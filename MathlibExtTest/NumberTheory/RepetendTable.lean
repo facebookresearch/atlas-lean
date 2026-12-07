@@ -58,4 +58,37 @@ example : ¬ ((1 : ℚ) / 2 =
       ((1 * 0 ^ 1 % 2 : ℕ) : ℚ) / (2 * (0 : ℚ) ^ 1)) := by
   norm_num
 
+-- For `1/7 = 0.142857…`, the two-digit blocks are `14`, `28`, `57` and the
+-- starting remainders are `1`, `2`, `4`. Compute the two sides independently.
+example :
+    let S := ∑ j ∈ Finset.range 3, ∑ i ∈ Finset.range 2,
+      (10 ^ (j * 2 + i + 1) / 7 % 10) * 10 ^ (2 - 1 - i)
+    let R := ∑ j ∈ Finset.range 3, 10 ^ (j * 2) % 7
+    S * 7 = 693 ∧ R * (10 ^ 2 - 1) = 693 ∧ (10 ^ 2 - 1 : ℕ) ∣ S := by
+  decide
+
+-- For `1/27 = 0.037037…`, the one-digit blocks sum to `10` and the remainders
+-- sum to `30`. The identity still holds, but `9` does not divide `10`.
+example :
+    let S := ∑ j ∈ Finset.range 3, ∑ i ∈ Finset.range 1,
+      (10 ^ (j * 1 + i + 1) / 27 % 10) * 10 ^ (1 - 1 - i)
+    let R := ∑ j ∈ Finset.range 3, 10 ^ (j * 1) % 27
+    S * 27 = 270 ∧ R * (10 - 1) = 270 ∧ ¬ (10 - 1 : ℕ) ∣ S := by
+  decide
+
+-- A client obtains divisibility for the two-digit blocks of `1/7`.
+example : (99 : ℕ) ∣ ∑ j ∈ Finset.range 3, ∑ i ∈ Finset.range 2,
+    (10 ^ (j * 2 + i + 1) / 7 % 10) * 10 ^ (2 - 1 - i) := by
+  have hperiod (i : ℕ) : 1 * 10 ^ (i + 3 * 2 + 1) / 7 % 10 = 1 * 10 ^ (i + 1) / 7 % 10 := by
+    have hshift : i + 3 * 2 + 1 = (i + 1) + 6 := by omega
+    simp only [hshift, pow_add (10 : ℕ) (i + 1) 6, pow_succ (10 : ℕ) i, one_mul]
+    have hp : (10 : ℕ) ^ 6 = 1 + 142857 * 7 := by decide
+    have hprod : (10 ^ i * 10) * 10 ^ 6 = 10 ^ i * 10 + (10 ^ i * 142857 * 10) * 7 := by
+      rw [hp, mul_add, mul_one]
+      congr 1
+      ac_rfl
+    rw [hprod, Nat.add_mul_div_right _ _ (by decide), Nat.add_mul_mod_self_right]
+  exact (repetend_block_sum_eq 10 7 1 3 2 (by decide) (by decide) (by decide) (by decide) hperiod).2
+    (by decide)
+
 end MathlibExtTest.RepetendTable

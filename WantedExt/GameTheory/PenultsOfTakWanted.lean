@@ -23,32 +23,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **The first player wins Impartial Tak on the $5 \times 5$ board.** Impartial Tak is the
-impartial placement game on the $n \times n$ board in which the players alternately place a token
-on an empty cell, play ends once the tokens contain a road, and the player unable to move loses.
-On the $5 \times 5$ board the first player wins from the empty board.
-
-Source: Boris Alexeev, Paul Ellis, Michael Richter, and Thotsaporn Aek Thanatipanonda, *The
-Penults of Tak: Adventures in Impartial, Normal-Play, Positional Games*, INTEGERS 25 (2025),
-Article G1, Proposition 3 (`integers-2025-G1-prop-3`). -/
-public theorem_wanted impartialTak_five_firstPlayerWins :
-    placementFirstPlayerWins takHasRoad (∅ : Finset (Fin 5 × Fin 5))
-
-/-- **Token counts of dual Impartial Tic penults.** Let $n \ge 5$ and let $x$ be a natural number
-with $2n \le x \le 4(n - 2)$. Then there is a penult $S$ of Impartial Tic on the $n \times n$
-board such that exactly $x$ cells of the board lie outside $S$.
-
-In the dual of Impartial Tic, tokens are removed from a full board and play ends once some row or
-column is empty; its penults are the sets of empty cells of Impartial Tic penults, so this gives a
-penult of the dual game on the $n \times n$ board with exactly $x$ tokens.
-
-Source: Boris Alexeev, Paul Ellis, Michael Richter, and Thotsaporn Aek Thanatipanonda, *The
-Penults of Tak: Adventures in Impartial, Normal-Play, Positional Games*, INTEGERS 25 (2025),
-Article G1, Proposition 5 (`integers-2025-G1-prop-5`). -/
-public theorem_wanted impartialTic_exists_dual_penult_card {n x : ℕ} (hn : 5 ≤ n)
-    (hlo : 2 * n ≤ x) (hhi : x ≤ 4 * (n - 2)) :
-    ∃ S : Finset (Fin n × Fin n), placementPenult (ticEnded n) S ∧ (Finset.univ \ S).card = x
-
 /-- **Impartial Tak penults with about $n^2/3$ tokens.** Impartial Tak is the placement game on
 the $n \times n$ board whose play ends once the tokens contain a road. For every $n \ge 6$ there
 is an Impartial Tak penult $S$ on the $n \times n$ board whose number of tokens $|S|$ satisfies

@@ -262,16 +262,21 @@ private def charge (χ : ℕ → ℕ → ℤ) (M k : ℕ) (rep : ℕ → ℕ) (g
 private lemma abs_mul_le_one {a b : ℤ} (ha : |a| ≤ 1) (hb : b = 1 ∨ b = -1) : |a * b| ≤ 1 := by
   rcases hb with rfl | rfl <;> simpa using ha
 
+/-- For a level satisfying `Good χ M k rep g`, if `|χ i n| ≤ 1` for every `i` and `n`, then
+the sum of `χ k n * g n` over any finset `s` has absolute value at most `s.card`. -/
+private lemma Good.abs_sum_le_card {χ : ℕ → ℕ → ℤ} {M k : ℕ} {rep : ℕ → ℕ} {g : ℕ → ℤ}
+    (h : Good χ M k rep g) (hχ : ∀ i n, |χ i n| ≤ 1) (s : Finset ℕ) :
+    |∑ n ∈ s, χ k n * g n| ≤ s.card := by
+  calc |∑ n ∈ s, χ k n * g n| ≤ ∑ n ∈ s, |χ k n * g n| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ n ∈ s, (1 : ℤ) := Finset.sum_le_sum fun n _ => abs_mul_le_one (hχ k n) (h.sign n)
+    _ = s.card := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+
 private lemma Good.abs_charge_le {χ : ℕ → ℕ → ℤ} {M k : ℕ} {rep : ℕ → ℕ} {g : ℕ → ℤ}
     (h : Good χ M k rep g) (hχ : ∀ i n, |χ i n| ≤ 1) (r : ℕ) :
     |charge χ M k rep g r| ≤ bound k + 1 := by
-  calc |charge χ M k rep g r| ≤ ∑ n ∈ (range M).filter (fun n => rep n = r), |χ k n * g n| :=
-        Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ n ∈ (range M).filter (fun n => rep n = r), (1 : ℤ) :=
-        Finset.sum_le_sum fun n _ => abs_mul_le_one (hχ k n) (h.sign n)
-    _ ≤ bound k + 1 := by
-        rw [Finset.sum_const, nsmul_eq_mul, mul_one]
-        exact_mod_cast h.card_unit r
+  calc |charge χ M k rep g r| ≤ ((range M).filter (fun n => rep n = r)).card :=
+        h.abs_sum_le_card hχ ((range M).filter (fun n => rep n = r))
+    _ ≤ bound k + 1 := by exact_mod_cast h.card_unit r
 
 private lemma Good.rep_eq_of_charge_ne_zero {χ : ℕ → ℕ → ℤ} {M k : ℕ} {rep : ℕ → ℕ}
     {g : ℕ → ℤ} (h : Good χ M k rep g) {r : ℕ} (hr : charge χ M k rep g r ≠ 0) : rep r = r := by
@@ -293,6 +298,25 @@ private lemma charge_eq_add (N : ℕ) (hN : N ≤ M) (r : ℕ) :
 private lemma abs_sign_mul (a b c : ℤ) (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
     |a * b * c| = |c| := by
   rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp
+
+/-- A finset `S` of indices with `|q p| ≤ B + 1` for every `p ∈ S`, such that no two indices
+`p₁ < p₂` of `S` have `q p₁ = q p₂`, has at most `2 * B + 3` elements. -/
+private lemma card_le_of_charge_inj (q : ℕ → ℤ) (B : ℕ) (S : Finset ℕ)
+    (hb : ∀ p ∈ S, |q p| ≤ B + 1) (hlt : ∀ p₁ ∈ S, ∀ p₂ ∈ S, q p₁ = q p₂ → ¬ p₁ < p₂) :
+    S.card ≤ 2 * B + 3 := by
+  have hmaps : Set.MapsTo q S (Finset.Icc (-(B + 1 : ℤ)) (B + 1) : Set ℤ) := by
+    intro p hp
+    simp only [Finset.coe_Icc, Set.mem_Icc]
+    exact abs_le.1 (hb p hp)
+  have hinj : Set.InjOn q S := by
+    intro p₁ h₁ p₂ h₂ he
+    rcases lt_trichotomy p₁ p₂ with h | h | h
+    · exact absurd h (hlt p₁ h₁ p₂ h₂ he)
+    · exact h
+    · exact absurd h (hlt p₂ h₂ p₁ h₁ he.symm)
+  calc S.card ≤ (Finset.Icc (-(B + 1 : ℤ)) (B + 1)).card :=
+        Finset.card_le_card_of_injOn q hmaps hinj
+    _ = 2 * B + 3 := by rw [Int.card_Icc]; omega
 
 private lemma Good.disc_new (h : Good χ M k rep g) (hχ : ∀ i n, |χ i n| ≤ 1)
     (σ : ℕ → ℤ) (hσ : ∀ r, σ r = 1 ∨ σ r = -1) (N : ℕ) (hN : N ≤ M) :
@@ -327,13 +351,6 @@ private lemma Good.disc_new (h : Good χ M k rep g) (hχ : ∀ i n, |χ i n| ≤
     ring
   -- the units of level `k` that start below `N` and end after `N`
   have h3 : |∑ r ∈ range N, σ (rho q r) * eps q r * T r| ≤ bound k := by
-    have hT1 : ∀ r, |T r| ≤ ((Ico N M).filter (fun n => rep n = r)).card := by
-      intro r
-      calc |T r| ≤ ∑ n ∈ (Ico N M).filter (fun n => rep n = r), |χ k n * g n| :=
-            Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ n ∈ (Ico N M).filter (fun n => rep n = r), (1 : ℤ) :=
-            Finset.sum_le_sum fun n _ => abs_mul_le_one (hχ k n) (h.sign n)
-        _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
     have hcard : ∑ r ∈ range N, ((Ico N M).filter (fun n => rep n = r)).card ≤ bound k := by
       have : ∑ r ∈ range N, ((Ico N M).filter (fun n => rep n = r)).card =
           ((Ico N M).filter (fun n => rep n < N)).card := by
@@ -358,7 +375,8 @@ private lemma Good.disc_new (h : Good χ M k rep g) (hχ : ∀ i n, |χ i n| ≤
       _ = ∑ r ∈ range N, |T r| :=
           Finset.sum_congr rfl fun r _ => abs_sign_mul _ _ _ (hσ _) (eps_sign q r)
       _ ≤ ∑ r ∈ range N, (((Ico N M).filter (fun n => rep n = r)).card : ℤ) :=
-          Finset.sum_le_sum fun r _ => hT1 r
+          Finset.sum_le_sum fun r _ =>
+            h.abs_sum_le_card hχ ((Ico N M).filter (fun n => rep n = r))
       _ ≤ bound k := by exact_mod_cast hcard
   -- the couples cancel, except at most one unit for each charge
   have h4 : |∑ r ∈ range N, σ (rho q r) * eps q r * q r| ≤
@@ -438,27 +456,11 @@ private lemma Good.disc_new (h : Good χ M k rep g) (hχ : ∀ i n, |χ i n| ≤
           · rw [ite_eq_left ⟨hq0, hps, hex⟩, hIq]
             exact hqb p
     have hBadcard : ((range N).filter Bad).card ≤ 2 * bound k + 3 := by
-      have hmaps : Set.MapsTo q ((range N).filter Bad : Set ℕ)
-          (Finset.Icc (-(bound k + 1 : ℤ)) (bound k + 1) : Set ℤ) := by
-        intro p _
-        simp only [Finset.coe_Icc, Set.mem_Icc]
-        exact abs_le.1 (hqb p)
-      have key : ∀ {p₁ p₂}, p₁ ∈ (range N).filter Bad → p₂ ∈ (range N).filter Bad →
-          q p₁ = q p₂ → ¬ p₁ < p₂ := by
-        intro p₁ p₂ h₁ h₂ he hlt
-        simp only [Finset.mem_filter, Finset.mem_range] at h₁ h₂
-        obtain ⟨s, hs, hss, hsp⟩ := exists_isSecond_prev_eq hlt he h₁.2.1 h₁.2.2.1
-        exact h₁.2.2.2 s (by omega) hss hsp
-      have hinj : Set.InjOn q ((range N).filter Bad : Set ℕ) := by
-        intro p₁ h₁ p₂ h₂ he
-        rw [Finset.mem_coe] at h₁ h₂
-        rcases lt_trichotomy p₁ p₂ with hlt | heq | hgt
-        · exact absurd hlt (key h₁ h₂ he)
-        · exact heq
-        · exact absurd hgt (key h₂ h₁ he.symm)
-      calc _ ≤ (Finset.Icc (-(bound k + 1 : ℤ)) (bound k + 1)).card :=
-            Finset.card_le_card_of_injOn q hmaps hinj
-        _ = 2 * bound k + 3 := by rw [Int.card_Icc]; omega
+      refine card_le_of_charge_inj q (bound k) ((range N).filter Bad) (fun p _ => hqb p) ?_
+      intro p₁ h₁ p₂ h₂ he hlt
+      simp only [Finset.mem_filter, Finset.mem_range] at h₁ h₂
+      obtain ⟨s, hs, hss, hsp⟩ := exists_isSecond_prev_eq hlt he h₁.2.1 h₁.2.2.1
+      exact h₁.2.2.2 s (by omega) hss hsp
     rw [hgroup]
     calc _ ≤ ∑ p ∈ range N, |σ p * I p| := Finset.abs_sum_le_sum_abs _ _
       _ = ∑ p ∈ range N, |I p| := by
@@ -513,25 +515,12 @@ private lemma Good.step (h : Good χ M k rep g) (hχ : ∀ i n, |χ i n| ≤ 1) 
       rw [show rho q (rep n) = prev q (rep n) from ite_eq_left hsec] at h2
       exact ⟨hsec, h2, h1⟩
     have himage : (F.image rep).card ≤ 2 * bound k + 3 := by
-      have hmaps : Set.MapsTo q (F.image rep : Set ℕ)
-          (Finset.Icc (-(bound k + 1 : ℤ)) (bound k + 1) : Set ℤ) := by
-        intro s _
-        simp only [Finset.coe_Icc, Set.mem_Icc]
-        exact abs_le.1 (hqb s)
-      have hinj : Set.InjOn q (F.image rep : Set ℕ) := by
-        intro s₁ hs₁ s₂ hs₂ he
-        rw [Finset.mem_coe] at hs₁ hs₂
-        obtain ⟨-, h1p, h1N⟩ := key s₁ hs₁
-        obtain ⟨-, h2p, h2N⟩ := key s₂ hs₂
-        rcases lt_trichotomy s₁ s₂ with hlt | heq | hgt
-        · have := le_prev (mem_same.2 ⟨hlt, he⟩)
-          omega
-        · exact heq
-        · have := le_prev (mem_same.2 ⟨hgt, he.symm⟩)
-          omega
-      calc (F.image rep).card ≤ (Finset.Icc (-(bound k + 1 : ℤ)) (bound k + 1)).card :=
-            Finset.card_le_card_of_injOn q hmaps hinj
-        _ = 2 * bound k + 3 := by rw [Int.card_Icc]; omega
+      refine card_le_of_charge_inj q (bound k) (F.image rep) (fun s _ => hqb s) ?_
+      intro s₁ hs₁ s₂ hs₂ he hlt
+      obtain ⟨-, -, h1N⟩ := key s₁ hs₁
+      obtain ⟨-, h2p, -⟩ := key s₂ hs₂
+      have := le_prev (mem_same.2 ⟨hlt, he⟩)
+      omega
     have hFcard : F.card ≤ (bound k + 1) * (2 * bound k + 3) := by
       refine (Finset.card_le_mul_card_image F (bound k + 1) ?_).trans
         (Nat.mul_le_mul_left _ himage)

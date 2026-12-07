@@ -1,0 +1,3 @@
+# Leapfrog Pair Error zero
+
+On the $N$-cell periodic grid with real $h, c, \Delta t$, let $u, v : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ have exact staggered samples $U^n_j = u(n\Delta t, jh)$ and $V^n_j = v(n\Delta t - \Delta t/2, jh - h/2)$, and let $(u^n, v^n)$ be the $n$-th leapfrog iterate from initial grid data $(u_0, v_0)$, so that $(u^0, v^0) = (u_0, v_0)$. The pair error at step $n$ is $e_n = \lVert (U^n - u^n, V^n - v^n) \rVert_h$ in the weighted pair norm $\lVert (a, b) \rVert_h = \sqrt{h \sum_j a_j^2 + h \sum_j b_j^2}$ (with $\sqrt{y} = 0$ for $y < 0$). At step zero it is the initial pair mismatch: $e_0 = \lVert (U^0 - u_0, V^0 - v_0) \rVert_h$.

@@ -11,3 +11,5 @@ Magmas, semigroups and monoids and their morphisms: units and invertible element
 - [Decision problems in semigroups and monoids](decision-problems-in-semigroups/README.md)
 - [Word problems in semigroup varieties](word-problems-in-semigroup-varieties/README.md)
 - [Decision problems for matrix semigroups](decision-problems-for-matrix-semigroups/README.md)
+- [Synchronous transducer state actions](synchronous-transducer-state-actions/README.md)
+- [Decidable word problem](decide-word-problem.md)

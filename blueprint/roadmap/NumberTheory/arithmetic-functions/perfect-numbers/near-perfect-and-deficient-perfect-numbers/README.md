@@ -2,6 +2,7 @@
 
 - [$(k,\ell)$-deficient-perfect with a given divisor](kldeficient-perfect-with.md)
 - [$(k,\ell)$-deficient-perfect numbers](is-kldeficient-perfect.md)
+- [Deficient-perfect numbers via their proper divisors](is-kldeficient-perfect-iff-exists-mem-pr.md)
 - [$(k,\ell)$-near-perfect with a given divisor](klnear-perfect-with.md)
 - [$(k,\ell)$-near-perfect numbers](is-klnear-perfect.md)
 - [Deficient $F_k$-perfect numbers](is-deficient-fk-perfect.md)

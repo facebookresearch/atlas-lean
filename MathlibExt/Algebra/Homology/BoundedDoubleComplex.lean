@@ -28,6 +28,7 @@ removed and the names restated in Mathlib style.
 module
 
 public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Data.Finset.NatAntidiagonal
 public import Mathlib.Algebra.Module.LinearMap.Basic
 import Mathlib.Tactic.Ring
 
@@ -49,6 +50,17 @@ about those families.
 @[expose] public section
 
 set_option autoImplicit false
+
+namespace DoubleComplex
+
+/-- The bidegrees on the `n`-th antidiagonal. -/
+abbrev Diag (n : ℕ) : Type := {pq : ℕ × ℕ // pq.1 + pq.2 = n}
+
+/-- Finset.antidiagonal n computably enumerates the bidegrees Diag n. -/
+instance diagFintype (n : ℕ) : Fintype (Diag n) :=
+  Fintype.subtype (Finset.antidiagonal n) (fun _ => Finset.mem_antidiagonal)
+
+end DoubleComplex
 
 noncomputable section
 
@@ -90,9 +102,6 @@ attribute [instance] Bounded.abGrp Bounded.modR
 section Tot
 
 variable {R : Type u} [CommRing R] (D : Bounded R)
-
-/-- The bidegrees on the `n`-th antidiagonal. -/
-abbrev Diag (n : ℕ) : Type := {pq : ℕ × ℕ // pq.1 + pq.2 = n}
 
 /-- The `n`-th term of the total complex. -/
 abbrev Tot (n : ℕ) : Type u :=

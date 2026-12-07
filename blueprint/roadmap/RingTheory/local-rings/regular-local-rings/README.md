@@ -1,8 +1,16 @@
 # Regular local rings
 
+- [Regular local ring](regular-local-ring.md)
+- [The associated graded ring of a regular local ring is a polynomial ring](associated-graded-polynomial.md)
+- [Localizations of a regular local ring are regular](localization-regular.md)
+- [A regular local ring is a unique factorization domain](regular-local-ufd.md)
+- [A regular local ring is Gorenstein](regular-local-gorenstein.md)
 - [Quotient of a regular local ring by a regular parameter is regular](quotient-span-singleton-of-not-mem-sq-of.md)
+- [Smooth algebras over a Dedekind domain at the generic points of a closed fibre](is-discrete-valuation-ring-localization.md)
 - [Power series over a regular local ring](power-series-over-a-regular-local-ring/README.md)
 - [Regular local rings are domains](regular-local-rings-are-domains/README.md)
+- [Smooth algebras over regular rings are regular](smooth-algebras-over-regular-rings-are-regular/README.md)
+- [Smooth algebras at the generic points of the special fibre](smooth-algebras-at-the-generic-points-of-the-spe/README.md)
 - [Unique factorization from a principal ideal ring quotient](unique-factorization-monoid-of-is-princi.md)
 - [Multivariable power series over a regular local ring are regular local](mv-power-series-fin.md)
 - [Regular local rings of dimension at most one are normal domains](is-domain-and-is-integrally-closed-of-ri.md)

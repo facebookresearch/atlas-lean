@@ -59,6 +59,35 @@ def Legal (available : S → Set A) : (t : ℕ) → History S A t → Prop
   | 0, _ => True
   | t + 1, h => Legal available t h.1 ∧ h.2.1 ∈ available (last t h.1)
 
+-- Sequences of `t + 1` states and `t` actions read as histories with `t` transitions: the
+-- states `(s₀, …, s_t)` and actions `(a₀, …, a_{t-1})` give `(…((s₀, (a₀, s₁)), (a₁, s₂)) …)`.
+def pathEquiv (S A : Type u) : (t : ℕ) → ((Fin (t + 1) → S) × (Fin t → A)) ≃ History S A t
+  | 0 =>
+    { toFun := fun p => p.1 0
+      invFun := fun s => (fun _ => s, Fin.elim0)
+      left_inv := fun p => Prod.ext (funext fun | ⟨0, _⟩ => rfl) (funext fun i => i.elim0)
+      right_inv := fun _ => rfl }
+  | t + 1 =>
+    { toFun := fun p => (pathEquiv S A t (Fin.init p.1, Fin.init p.2),
+        (p.2 (Fin.last t), p.1 (Fin.last (t + 1))))
+      invFun := fun h => (Fin.snoc ((pathEquiv S A t).symm h.1).1 h.2.2,
+        Fin.snoc ((pathEquiv S A t).symm h.1).2 h.2.1)
+      left_inv := fun p => by simp [Fin.snoc_init_self]
+      right_inv := fun h => by simp [Fin.init_snoc, Fin.snoc_last] }
+
+-- The history of a sequence of `t + 2` states and `t + 1` actions: that of its first `t + 1`
+-- states and `t` actions, then its last action and state.
+theorem pathEquiv_succ (t : ℕ) (p : (Fin (t + 2) → S) × (Fin (t + 1) → A)) :
+    pathEquiv S A (t + 1) p = (pathEquiv S A t (Fin.init p.1, Fin.init p.2),
+      (p.2 (Fin.last t), p.1 (Fin.last (t + 1)))) :=
+  rfl
+
+-- The last state of the history of a sequence is its last state.
+theorem last_pathEquiv : ∀ (t : ℕ) (p : (Fin (t + 1) → S) × (Fin t → A)),
+    last t (pathEquiv S A t p) = p.1 (Fin.last t)
+  | 0, _ => rfl
+  | _ + 1, _ => rfl
+
 end History
 
 /-- A history-dependent randomized policy chooses an action law after every finite history.
@@ -74,6 +103,13 @@ structure HistoryPolicy {S A : Type u} (available : S → Set A) where
 namespace HistoryPolicy
 
 variable {S A : Type u} {available : S → Set A}
+
+/- Every set of available actions is nonempty when a policy exists: the action law at the history
+made of a state `s` is a PMF that gives mass `0` to the actions not available at `s`. -/
+theorem available_nonempty (π : HistoryPolicy available) (s : S) : (available s).Nonempty := by
+  obtain ⟨a, ha⟩ := (π.actionLaw 0 s).support_nonempty
+  exact ⟨a, Classical.by_contradiction fun h ↦
+    (PMF.mem_support_iff _ _).1 ha (π.available_mass 0 s a h)⟩
 
 /-- The alternating policy and transition factors for a finite history, in temporal order. -/
 noncomputable def factors (M : MDP S A ℝ) (π : HistoryPolicy available) :

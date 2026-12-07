@@ -74,11 +74,16 @@ three-dimensional Euclidean space has full Hausdorff dimension. -/
 /-- **Wang–Zahl theorem: the Kakeya conjecture in three dimensions.** Every Kakeya set in
 three-dimensional Euclidean space has Hausdorff dimension $3$.
 
-Source: H. Wang and J. Zahl, 'Volume estimates for unions of convex sets, and the Kakeya set
-conjecture in three dimensions', Theorem 1.1, arXiv:2502.17655 (2025),
-https://arxiv.org/abs/2502.17655. The proof builds on their 'Sticky Kakeya sets and the sticky
-Kakeya conjecture', arXiv:2210.09581, and 'The Assouad dimension of Kakeya sets in R^3',
-arXiv:2401.12337. Via leanprover/lean-eval@38361be, problem `wang_zahl_kakeya_dimH`. -/
+Source: L. Guth, H. Wang and J. Zahl, 'A streamlined proof of the Kakeya set conjecture in ℝ³',
+Mathematika 73(1) (2027), e70138, Remark 1.2 (from Theorem 1.1), https://doi.org/10.1112/mtk.70138
+(arXiv:2601.14411), a streamlined and simplified proof of the Kakeya set conjecture in ℝ³. The
+result is Theorem 1.1 of H. Wang and J. Zahl, 'Volume estimates for unions of convex sets, and the
+Kakeya set conjecture in three dimensions', arXiv:2502.17655 (2025),
+https://arxiv.org/abs/2502.17655, an unrefereed preprint. Their proof builds on their 'Sticky
+Kakeya sets and the sticky Kakeya conjecture', J. Amer. Math. Soc. 39(2) (2026), 515–585,
+https://doi.org/10.1090/jams/1067 (arXiv:2210.09581), and 'The Assouad dimension of Kakeya sets
+in R^3', Invent. Math. 241(1) (2025), 153–206, https://doi.org/10.1007/s00222-025-01336-x
+(arXiv:2401.12337). Via leanprover/lean-eval@38361be, problem `wang_zahl_kakeya_dimH`. -/
 public theorem_wanted wang_zahl_kakeya_dimH {K : Set Space} (hK : IsKakeya K) :
     dimH K = 3
 

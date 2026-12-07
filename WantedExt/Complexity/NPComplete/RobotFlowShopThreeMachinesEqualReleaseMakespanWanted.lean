@@ -24,6 +24,7 @@ doi:10.1016/S0166-218X(00)00316-4 (the robot model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -74,11 +75,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Start times `a`, `c`, `f` (operations on `M_1`, `M_2`, `M_3`, each of length `p`) and `b`,
@@ -140,12 +139,19 @@ noncomputable def robotFlowShopThreeMachinesEqualReleaseMakespanDec :
   | none => false
 
 /-- **ROBOT FLOW SHOP, EQUAL PROCESSING TIMES, MAKESPAN WITH RELEASE DATES
-`F3;R1|p_ij=p;t_ik;r_i|C_max` is NP-complete.** Source: Knust (1999), as recorded by Brucker
-and Knust; Hurink and Knust (2001) for the model. -/
-public theorem_wanted robotFlowShopThreeMachinesEqualReleaseMakespan_npComplete :
-    robotFlowShopThreeMachinesEqualReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L robotFlowShopThreeMachinesEqualReleaseMakespanDec
+`F3;R1|p_ij=p;t_ik;r_i|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted robotFlowShopThreeMachinesEqualReleaseMakespan_mem_NP :
+    robotFlowShopThreeMachinesEqualReleaseMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ROBOT FLOW SHOP, EQUAL PROCESSING TIMES, MAKESPAN WITH RELEASE DATES
+`F3;R1|p_ij=p;t_ik;r_i|C_max`.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Knust (1999), as recorded by Brucker and Knust; Hurink and
+Knust (2001) for the model. -/
+public theorem_wanted satDec_polyManyOneRed_robotFlowShopThreeMachinesEqualReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec robotFlowShopThreeMachinesEqualReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesEqualReleaseMakespan

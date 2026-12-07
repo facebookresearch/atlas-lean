@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/KeyTheorems/PHCollapseWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "423d72860e4d3c5730d86cea74bd2051c8656f22f28b05673c5d17ea14288ed4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Move the proved `ph_collapses` to CSLibExt/Complexity/KeyTheorems/PHCollapse.lean and re-export it here. Also: Date Stockmeyer's paper 1976, its publication year.", "upstream_sha256": "6808211b2029ddcca376b4496d464a25e8c13da90d4e05616e6af10e559de8cb"}
+  ]
+}

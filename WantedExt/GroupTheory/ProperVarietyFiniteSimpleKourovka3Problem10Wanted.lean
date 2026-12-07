@@ -31,7 +31,7 @@ Gorchakov). UnsolvedMath record UM-00700164 (`KOU-3.10`), dataset ulamai/Unsolve
 
 A proper variety satisfies some non-trivial law `w = 1`, `w ∈ FreeGroup (Fin n)`, and is contained
 in the variety of that law, which is itself proper; so the statement is made for the variety of a
-single non-trivial law. "Finitely many" (up to isomorphism) is a bound on the orders.
+single non-trivial law. "Finitely many" (up to isomorphism) is stated as a bound on the orders.
 -/
 
 /-- Kourovka 3.10 (Yu. M. Gorchakov): a proper variety of groups contains only finitely many

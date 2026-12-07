@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RingTheory/Kaehler/HochschildPresentation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "02eccc8a0bc3cfae0fb4bd2e42cf7e2fd118ad021c5128cde1df86837f559fd8", "rationale": "Meta header and standalone mathematical documentation; use native TensorProduct.inductionOn with pure-tensor and addition branches, deriving the zero case automatically, while preserving the Hochschild boundary quotient, Kaehler derivation and both inverse laws.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "08a05c88251908699f3557961c003f6d89a8d29de09cc86fd612ad1df73dc380"}
+  ]
+}

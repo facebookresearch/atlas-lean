@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/ThreePartitionWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "783611e89ea88134c6255b52709ad9d6d8ab224ee1f074d4d359c46bcb983aec", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `ThreePartitionInstance`, `WellFormed`, `ThreePartitionFeasible`, `threePartitionDec` to CSLibExt/Complexity/NPComplete/ThreePartitionDefs.lean and import them here.", "upstream_commit": "89178bdc9f4b21d1e09149726192071fa2e14b12", "upstream_sha256": "cb0132f50d61fe4f6e830c4f17b5be88f9c42df1234e9d7c70280063e80dfca4"}
+  ]
+}

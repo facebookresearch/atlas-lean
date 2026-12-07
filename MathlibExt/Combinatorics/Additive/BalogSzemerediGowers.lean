@@ -109,6 +109,15 @@ private lemma card_filter_real {α : Type*} (A : Finset α) (p : α → Prop) [D
   rw [← sum_filter]
   simp
 
+/-- If `g` is injective and `g x - h x = w` for every `x`, then at most `diffReps S w` elements
+`x ∈ X` satisfy both `g x ∈ S` and `h x ∈ S`. -/
+private lemma card_common_le_diffReps (S X : Finset G) (g h : G → G) (hg : Function.Injective g)
+    (w : G) (hw : ∀ x, g x - h x = w) :
+    ((X.filter (fun x => g x ∈ S ∧ h x ∈ S)).card : ℝ) ≤ diffReps S w := by
+  refine Nat.cast_le.mpr (card_le_card_of_injOn (fun x => (g x, h x)) ?_ ?_)
+  · exact fun x hx => mem_filter.mpr ⟨mem_product.mpr (mem_filter.mp hx).2, hw x⟩
+  · exact fun x _ x' _ he => hg (congrArg Prod.fst he)
+
 -- A pair with an unpopular difference has few common neighbors. Sum first over such pairs.
 private lemma bad_triples (A S D : Finset G) (t : ℝ) (ht : 0 ≤ t)
     (hD : ∀ y ∈ A, ∀ z ∈ A, y - z ∉ D → diffReps S (y - z) ≤ t) :
@@ -120,13 +129,7 @@ private lemma bad_triples (A S D : Finset G) (t : ℝ) (ht : 0 ≤ t)
     · simpa [triple, hd] using ht
     · apply le_trans _ (hD y hy z hz hd)
       simp only [triple, hd, not_false_eq_true, and_true, ← card_filter_real]
-      apply Nat.cast_le.mpr
-      apply card_le_card_of_injOn (fun x => (x + y, x + z))
-      · intro x hx
-        obtain ⟨hxy, hxz⟩ := (mem_filter.mp hx).2
-        exact mem_filter.mpr ⟨mem_product.mpr ⟨hxy, hxz⟩, by simp⟩
-      · intro x _ x' _ he
-        exact add_right_cancel (congrArg Prod.fst he : x + y = x' + y)
+      exact card_common_le_diffReps S A (· + y) (· + z) (add_left_injective y) (y - z) (by simp)
   have hcenter (x : G) :
       ∑ y ∈ neighbors A S x, badCount (neighbors A S x) D y =
         ∑ y ∈ A, ∑ z ∈ A, triple x y z := by
@@ -196,13 +199,8 @@ private lemma differences_bound (B U D : Finset G) (k : ℝ) (hB : 4 * k ≤ B.c
           intro z _
           by_cases hu' : u - z ∈ D <;> by_cases hv' : v - z ∈ D <;> simp [hu', hv']
     have hgood : 2 * k ≤ good.card := by linarith [hU u hu, hU v hv]
-    apply hgood.trans
-    apply Nat.cast_le.mpr
-    apply card_le_card_of_injOn (fun z => (u - z, v - z))
-    · intro z hz
-      exact mem_filter.mpr ⟨mem_product.mpr (mem_filter.mp hz).2, by simp⟩
-    · intro z _ z' _ he
-      exact sub_right_inj.mp (congrArg Prod.fst he : u - z = u - z')
+    exact hgood.trans (card_common_le_diffReps D B (u - ·) (v - ·) sub_right_injective (u - v)
+      (by simp))
   simpa [sq] using popular_bound (D ×ˢ D) (fun p => p.1 - p.2) (U - U) (2 * k) hrep
 
 private lemma extract_subset (A : Finset G) (d : ℝ) (hd : 0 < d) (hA : A.Nonempty)

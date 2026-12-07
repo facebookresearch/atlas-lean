@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Manifold/Riemannian/MetricInCoordinates.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f94802236f98b4a4a50c6ee02f652370f28d296045c37f3382f9e39ba5de0aeb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5a3b051a879cadcccde392fa809302a7eb7dd79357006d20c9b43ed170b67c7a"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DivisorSummatoryAsymptotic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83406bbc7fce6c6cc054b6497738fb454570fe90b8ac3199faa303c35ba30db1", "rationale": "Moved from WantedExt/NumberTheory/RoundedShiftedFractionResiduesWanted.lean when Dirichlet's divisor asymptotic was proved, with the same name, statement and docstring."}
+  ]
+}
