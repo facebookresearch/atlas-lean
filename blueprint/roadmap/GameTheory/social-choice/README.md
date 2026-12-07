@@ -6,6 +6,7 @@ For a semester course with worked problems, start with [Social choice and rank a
 
 - [Approval-based committee elections](approval-based-committee-elections/README.md)
 - [Arrow's impossibility theorem](arrow-s-impossibility-theorem/README.md)
+- [Binary voting rules on three labeled voters](binary-voting-rules-on-three-labeled-voters/README.md)
 - [Voting rules and majority relations](voting-rules-and-majority-relations/README.md)
 - [Cake cutting and the Robertson–Webb model](cake-cutting-and-the-robertson-webb-model/README.md)
 - [Condorcet's jury theorem](condorcet-s-jury-theorem/README.md)
@@ -26,6 +27,10 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Random Assignment](random-assignment/README.md)
 - [Strategy-Proofness on Single-Peaked Domains](strategy-proofness-on-single-peaked-domains/README.md)
 - [Ultrafilter aggregation of strict preferences](ultrafilter-aggregation-of-strict-preferences/README.md)
+- [Fair division frontiers](fair-division-frontiers/README.md)
+- [Proportional representation and metric distortion](proportional-representation-and-distortion/README.md)
+- [Aggregation theorems: Condorcet winners, impartiality and binary evaluations](aggregation-theorems/README.md)
+- [Bibliography: social choice, voting and fair division, 2001–2026](bibliography-2001-2026-social-choice.md)
 
 ## Related topics
 
