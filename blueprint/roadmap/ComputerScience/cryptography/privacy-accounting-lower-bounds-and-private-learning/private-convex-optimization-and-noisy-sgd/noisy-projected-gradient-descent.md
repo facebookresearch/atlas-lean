@@ -24,7 +24,9 @@ Privacy: each step releases a gradient of $\ell_2$-sensitivity at most $2Ln$ plu
 
 ## Proof depends on
 
-- [Tight privacy amplification by subsampling](../shuffle-model-and-privacy-amplification/privacy-amplification-by-subsampling.md)
+- [Privacy amplification by Poisson subsampling](../shuffle-model-and-privacy-amplification/privacy-amplification-by-poisson-subsampling.md)
+- [Amplification by sampling without replacement](../shuffle-model-and-privacy-amplification/amplification-by-sampling-without-replacement.md)
+- [Tightness of amplification by subsampling](../shuffle-model-and-privacy-amplification/tightness-of-amplification-by-subsampling.md)
 - [Advanced composition](../../differential-privacy/differentially-private-pi-advanced.md)
 - [Regularized Follow-the-Leader / Online Mirror Descent regret](../../../machine-learning/online-learning-and-boosting/regularized-follow-the-leader-online-mirror-descent-regret.md)
 
