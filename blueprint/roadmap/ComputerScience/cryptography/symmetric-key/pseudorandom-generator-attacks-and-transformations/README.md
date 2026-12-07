@@ -5,6 +5,7 @@
 - [Step](step.md)
 - [Output](output.md)
 - [Generator](generator.md)
+- [Linear feedback shift register recurrence](output-recurrence.md)
 - [Linear feedback shift register](linear-feedback-shift-register.md)
 - [Three outputs of the Java linear congruential generator determine its seed](java-lcg-seed-recovery.md)
 - [Seed recovery distinguishes the one-step linear congruential generator](lcg-one-step-distinguisher.md)

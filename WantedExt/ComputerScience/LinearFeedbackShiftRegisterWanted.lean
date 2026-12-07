@@ -17,8 +17,9 @@ public import Mathlib.Logic.Function.Iterate
 
 namespace Cslib.Crypto.LFSR
 
-/-- One clock transition of an `n`-bit register, with coordinate `0` the output end.
-Addition of `Bool`s is XOR; the empty tap sum is `false`. -/
+/-- One clock transition of an `n`-bit register, with coordinate `0` the output end. Each cell
+except the last copies its next higher neighbour; the last cell receives the XOR of the old
+tapped bits. Addition of `Bool`s is XOR; the empty tap sum is `false`. -/
 def step (n : ℕ) (taps : Finset (Fin n)) (state : Fin n → Bool) : Fin n → Bool :=
   fun j => if h : j.val + 1 < n then state ⟨j.val + 1, h⟩ else ∑ v ∈ taps, state v
 
