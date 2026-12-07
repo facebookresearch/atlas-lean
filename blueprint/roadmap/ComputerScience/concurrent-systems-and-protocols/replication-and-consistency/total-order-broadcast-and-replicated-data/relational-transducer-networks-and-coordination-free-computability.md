@@ -9,12 +9,14 @@ Following Ameloot, Neven, and Van den Bussche, fix a finite relational input sch
 - **Fair runs, consistency, and distributed computation.** Nodes transition asynchronously either by receiving one fact from their incoming multiset buffer (messages may be arbitrarily delayed or reordered, without loss or duplication) or by a *heartbeat* transition reading no message. A *fair run* performs infinitely many heartbeats at every node and eventually delivers every sent message; its output is the union of all output tuples emitted across $V$. A transducer $\Pi$ *distributedly computes* a query $Q$ if it is consistent and network-topology independent: for every finite connected network $\mathcal{N}$, every input $I$, every horizontal partition $H$ of $I$ on $\mathcal{N}$, and every fair run of $(\mathcal{N}, \Pi)$ on $H$, the run's output equals $Q(I)$.
 - **Coordination-freeness.** A network-topology independent transducer $\Pi$ is *coordination-free* if for every finite connected network $\mathcal{N}$ and every input instance $I$, there exists a horizontal partition $H$ of $I$ on $\mathcal{N}$ and a run of $(\mathcal{N}, \Pi)$ on $H$ that reaches a quiescence point (already emitting the complete output $Q(I)$) using *only heartbeat transitions*—i.e., without receiving any inter-node messages.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Asynchronous message-passing systems](../../distributed-execution-models/asynchronous-message-passing-systems.md)
 - [Weak and strong fairness](../../distributed-execution-models/weak-and-strong-fairness.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Asynchronous message-passing systems](../../distributed-execution-models/asynchronous-message-passing-systems.md)
 - [Weak and strong fairness](../../distributed-execution-models/weak-and-strong-fairness.md)
