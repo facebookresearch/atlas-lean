@@ -1,6 +1,6 @@
 # Moment-matched reference distributions for linear and quadratic gene-set statistics
 
-**Statistics.** For a gene set $G$ with weights $w_g$ and gene-level covariances $\hat\beta_g$ as in [permutation moments of gene-level covariance statistics](permutation-moments-of-gene-level-covariance-statistics.md), define
+**Statistics.** For a gene set $G$ with weights $w_g$ and gene-level covariances $\hat\beta_g$ as in [permutation moments of gene-level covariance statistics](permutation-covariance-of-gene-associations.md), define
 
 $$\hat T_{G,w} = \sum_{g\in G} w_g\hat\beta_g,\qquad \hat C_{G,w} = \sum_{g\in G} w_g\hat\beta_g^2\quad (w_g \ge 0 \text{ for } C).$$
 
@@ -24,7 +24,8 @@ and report $\mathbb{P}\{\sigma^2\chi^2_{(\nu)} \ge \hat C\}$.
 
 ## Depends on
 
-- [Permutation moments of gene-level covariance statistics](permutation-moments-of-gene-level-covariance-statistics.md)
+- [Permutation covariance of gene associations](permutation-covariance-of-gene-associations.md)
+- [Permutation fourth moments of gene associations](permutation-fourth-moments-of-gene-associations.md)
 
 ## Expansion
 
