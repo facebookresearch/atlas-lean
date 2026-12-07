@@ -364,18 +364,14 @@ end Packing
 
 open Packing in
 /--
-Resolved false: erdosproblems.com/106 records that Claude Opus 5 (prompted by Silverstein) proved
-`f(17) > 4`, refuting `f(k² + 1) = k` at `k = 4`: an explicit packing of `17` squares (sixteen
-axis-parallel, one tilted with `cos t = 255/257`, `sin t = 32/257`) in the unit square with pairwise
-disjoint interiors and total side length `2190452873/547596200 > 4`; the site lists the problem as
-disproved with a Lean proof. Source: T. F. Bloom, Erdős Problems, Problem #106,
-https://www.erdosproblems.com/106 (status DISPROVED (LEAN)); resolution: erdosproblems.com/106
-(status DISPROVED (LEAN)): counterexample by Claude Opus 5 (prompted by Silverstein),
-github.com/Sprite143/erdos-106-counterexample, page: 'A negative answer to the original question was
-provided by Claude Opus 5 (prompted by Silverstein), which proved that f(17) > 4'; the repository
-gives 17 squares in the unit square with pairwise disjoint interiors, sixteen axis-parallel and one
-tilted (cos t = 255/257, sin t = 32/257), with exact rational coordinates and total side length
-2190452873/547596200 = 4.000124... > 4, https://github.com/Sprite143/erdos-106-counterexample.
+Erdős Problem 106 has a negative answer: seventeen squares in the unit square, sixteen axis-parallel
+and one turned by `θ` with `cos θ = 255/257` and `sin θ = 32/257`, have pairwise disjoint interiors
+and total side length `2190452873/547596200 > 4`, so `f(k² + 1) = k` fails at `k = 4` (`f(17) > 4`).
+The kernel checks containment, pairwise separation and the sum on the rational data `Packing.data`.
+Source: T. F. Bloom, Erdős Problems, Problem #106, https://www.erdosproblems.com/106; resolution:
+the packing is due to Silverstein and Claude Opus 5, github.com/Sprite143/erdos-106-counterexample,
+which gives exact rational coordinates and total side length 2190452873/547596200 = 4.000124...; the
+proof here does not use that repository's code.
 -/
 theorem squarePackingConjecture_refuted : ¬ squarePackingConjecture := by
   intro h
