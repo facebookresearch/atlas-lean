@@ -32,7 +32,8 @@ refutes this characterization.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.58 (J.
-McKay). UnsolvedMath record UM-00701250 (`KOU-16.58`), dataset ulamai/UnsolvedMath v1.8.0.
+McKay). UnsolvedMath record UM-00701250 (`KOU-16.58`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Representations are all homomorphisms `G →* GLₙ(ℂ)` of the abstract group, without continuity, as in
 the Archive's answer; irreducible means no invariant subspace other than `0` and `ℂⁿ`, and "just
