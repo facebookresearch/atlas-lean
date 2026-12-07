@@ -4,6 +4,8 @@ Algorithms that decide propositional satisfiability and the proof systems behind
 
 - [Failing DPLL search trees give tree-like resolution refutations](failing-dpll-search-trees-give-tree-like.md)
 - [DPLL search trees and tree-like resolution simulate each other](dpll-search-trees-and-tree-like-resolution.md)
+- [Entails Clause](entails-clause.md)
+- [Dpll With Learning](dpll-with-learning.md)
 - [Abstract DPLL with learning](abstract-dpll-with-learning.md)
 - [Certificates from abstract DPLL with learning](certificates-from-abstract-dpll-with-learning.md)
 - [DPLL with learning and restarts decides satisfiability](dpll-with-learning-and-restarts-decides-satisfiability.md)
