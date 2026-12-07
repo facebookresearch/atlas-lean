@@ -8,6 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 /-
 # Local isometric embedding of smooth surface metrics in Euclidean three-space
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `AMR-069-0009`),
+CC BY 4.0.
 -/
 module
 
