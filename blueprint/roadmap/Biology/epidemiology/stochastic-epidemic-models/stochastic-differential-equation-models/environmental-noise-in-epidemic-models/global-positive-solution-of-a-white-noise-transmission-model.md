@@ -18,13 +18,13 @@ $$
 
 **Proposition (local solution).** The coefficients of the system are locally Lipschitz, so for every initial value $(s(0),i(0),r(0),w(0))\in\mathbb{R}^4_{+}$ there is a unique local solution $(s,i,r,w)$ on $[0,\tau_e)$, where $\tau_e$ is the explosion time.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 The drift and diffusion coefficients are polynomials in $(s,i,r,w)$, hence locally Lipschitz, and the standard existence theorem for Itô equations with locally Lipschitz coefficients gives a unique solution up to the explosion time $\tau_e$. The noise enters $ds$ and $di$ with opposite signs, so $s+i+r$ satisfies the noise-free equation $d(s+i+r)=(\Pi-d(s+i+r)-d_1 i)\,dt$; this gives $d(s+i+r)\le(\Pi-d(s+i+r))\,dt$ only while $i\ge 0$, and the noise can drive $i$ below zero (see the Remarks). Setting $\eta_1=\eta_2=0$ gives the deterministic model; at its disease-free state $(\Pi/d,0,0,0)$ the new-infection and transition matrices for $(i,w)$ are $F=\begin{pmatrix}\beta_1\Pi/d & \beta_2\Pi/d\\ 0 & 0\end{pmatrix}$ and $V=\begin{pmatrix}d+d_1+\sigma & 0\\ -\alpha & \eta\end{pmatrix}$, and $R_0$ is the spectral radius of $FV^{-1}$.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Remarks
 

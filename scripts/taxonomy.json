@@ -23072,6 +23072,7 @@
   "WantedExt/Biology/VirusReproductionNumberWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Cell and tumour populations"},
   "WantedExt/Biology/WaveInstabilityWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "WantedExt/Biology/WeightedEfficiencyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
+  "WantedExt/Biology/WhiteNoiseTransmissionWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Stochastic differential equation models"},
   "WantedExt/Biology/WicksellKibbleBetaValueWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/WrightFisherCriticalCurveWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/ZeroRangeChemotaxisWanted": {"to": "Biology/pattern-formation", "title": "Nonlocal taxis and its local limit"},
