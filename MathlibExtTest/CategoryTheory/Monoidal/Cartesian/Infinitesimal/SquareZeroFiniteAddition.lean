@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroAdditionDomain
 import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroFiniteAddition
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 import Mathlib.Algebra.BigOperators.Fin
@@ -97,8 +98,12 @@ private def admittedTotal : T ⟶ finiteAdditionDomain R stage :=
 example : admittedTotal ≫ finiteAdditionInput R stage = input (-1) :=
   pullback.lift_fst _ _ _
 
+example : finiteAddition R stage ≫ ι R = finiteAdditionInput R stage ≫ finiteCarrierSum R stage :=
+  finiteAddition_ι R stage
+
 example : (admittedTotal ≫ finiteAddition R stage ≫ ι R) PUnit.unit = eta := by
-  rw [finiteAddition_ι, ← Category.assoc, show admittedTotal ≫ finiteAdditionInput R stage =
+  unfold finiteAddition
+  rw [lift_ι, ← Category.assoc, show admittedTotal ≫ finiteAdditionInput R stage =
     input (-1) from pullback.lift_fst _ _ _]
   change evaluate (sample (-1)) (finiteCarrierSum R stage) = eta
   rw [finiteCarrierSum, map_sum, Fin.sum_univ_three]
