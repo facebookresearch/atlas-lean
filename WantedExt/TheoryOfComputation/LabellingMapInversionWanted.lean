@@ -46,10 +46,13 @@ The positivity of `δ` is the domain condition for the logarithmic refinement. T
 conjunct records the deterministic instance using the existing `LearnsUniformExamples` API:
 a uniform inconsistency bound `η` gives failure bound `η + |κ| (1 - ε)^m`.
 
-Sources: Avrim Blum, Merrick Furst, Michael Kearns and Richard J. Lipton,
-"Cryptographic Primitives Based on Hard Learning Problems", CRYPTO 1993;
-Russell Impagliazzo and Leonid A. Levin, "No Better Ways to Generate Hard NP Instances than
-Picking Uniformly at Random", FOCS 1990. -/
+The inequality is derived here by applying the finite-class Occam bound
+`pi_exists_bad_consistent_le` to the inverter's output; it is not credited to a theorem of the
+background sources. Background: Avrim Blum, Merrick Furst, Michael Kearns and Richard J.
+Lipton, "Cryptographic Primitives Based on Hard Learning Problems", CRYPTO 1993; Russell
+Impagliazzo and Leonid A. Levin, "No Better Ways to Generate Hard NP Instances than Picking
+Uniformly at Random", FOCS 1990, §5, Lemma 1 and Proposition 1, which estimate preimage mass
+under a computational inversion hypothesis. -/
 theorem_wanted labelling_map_inverter_learns_wanted {κ : Type*} [Fintype κ] (n m : ℕ)
     (F : κ → (Fin n → Bool) → Bool)
     (I : LabeledSample (Fin n → Bool) Bool m → PMF κ) (ρ : PMF κ) (ε : ℝ≥0) :
