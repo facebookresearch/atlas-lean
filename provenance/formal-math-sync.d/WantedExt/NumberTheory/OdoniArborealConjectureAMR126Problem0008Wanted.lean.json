@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/OdoniArborealConjectureAMR126Problem0008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ae643201c9b172742ebfb171b893803a5d874d7a8d88d2354218e4be98cb304f", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "10c771a1081b98f61aac4ea9d528eb2f0987f020832d324cf6449d6e086302b1"}
+  ]
+}
