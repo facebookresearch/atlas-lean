@@ -15,7 +15,9 @@ The projection inequalities for $z_{t+1/2}$ and $z_{t+1}$ give $\lVert z_{t+1} -
 ## Depends on
 
 - [Extragradient and optimistic gradient descent-ascent](extragradient-and-optimistic-gradient.md)
-- [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md)
+- [Smooth monotone game](smooth-monotone-game.md)
+- [Variational inequality form of Nash equilibrium](variational-inequality-form-of-nash-equilibrium.md)
+- [Convex-concave zero-sum games are monotone](convex-concave-zero-sum-games-are-monotone.md)
 
 ## Sources
 

@@ -18,7 +18,9 @@ By the summability bound, some iterate among the first $T$ has $\lVert z_{t+1/2}
 
 - [Extragradient and optimistic gradient descent-ascent](extragradient-and-optimistic-gradient.md)
 - [Gap function and tangent residual for monotone variational inequalities](gap-function-and-tangent-residual.md)
-- [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md)
+- [Smooth monotone game](smooth-monotone-game.md)
+- [Variational inequality form of Nash equilibrium](variational-inequality-form-of-nash-equilibrium.md)
+- [Convex-concave zero-sum games are monotone](convex-concave-zero-sum-games-are-monotone.md)
 
 ## Proof depends on
 
