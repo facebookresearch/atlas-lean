@@ -22,7 +22,7 @@ open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.PoissonWeakConvergence
 open scoped NNReal ENNReal
 
-/-- Multiplicative fitness of a haploid individual carrying `k` deleterious mutations. -/
+/-- Multiplicative fitness `(1 - s)^k` of a haploid individual carrying `k` deleterious mutations: each mutation multiplies fitness by `1 - s`. -/
 noncomputable def fitness (s : ℝ) (k : ℕ) : ℝ := (1 - s) ^ k
 
 /-- Selection reweights the census law by fitness divided by its mean.
