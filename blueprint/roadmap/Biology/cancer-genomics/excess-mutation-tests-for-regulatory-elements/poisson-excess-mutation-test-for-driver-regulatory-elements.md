@@ -16,7 +16,9 @@ Because $n$ is discrete, the null distribution of $p$ is not uniform; it is obta
 
 $$\mathrm{FDR}(p^*) = \frac{F_{\mathrm{exp}}(p^*)}{F_{\mathrm{obs}}(p^*)}. \tag{4}$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Pooled Poisson rate](../../../Probability/statistical-estimation/existence-and-uniqueness-of-the-gamma-poisson-ml/pooled-mean.md)
 
