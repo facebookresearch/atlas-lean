@@ -11,8 +11,9 @@ declarations).
 
 Statements that need no AxQM definitions, and are neither proved elsewhere in this repository's
 imports nor provable in a few lines from Mathlib, are ported: 12 of them. Those proved since are in
-`MathlibExt` or `CSLibExt`, and the others are wanted, grouped by Nielsen and Chuang chapter in
-`WantedExt/QuantumInformation/NielsenChuang/`; the table below gives each one's current file.
+`MathlibExt` or `CSLibExt`; those retired as duplicates of a theorem of this repository say so in
+their rows; the others are wanted, grouped by Nielsen and Chuang chapter in
+`WantedExt/QuantumInformation/NielsenChuang/`. The table below gives each one's current file.
 Another 2 are restated on
 `MathlibExt` definitions or on Mathlib matrices, each after a duplicate screen, a triviality
 check and a faithfulness check against its AxQM statement; they are listed under
