@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/UnboundedDyadicCoextensionValues.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "77a8c48925a6380fbd671efc91c690f29d7990ba34139d7f2e211f565b5a2eb5",
+      "rationale": "Import the genuine unbounded Q/Z constant zero family and compute its nonzero dyadic coefficient values in every degree."
+    }
+  ]
+}

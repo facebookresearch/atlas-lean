@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroDifferentialFamilyMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "fe6b33bf62d7d8ba46d3f925fc269a694a0ef89c9fa100599be40ab1e64f59ed",
+      "rationale": "Retain literal degree homology maps, additive coefficient charts and computation by the original native derived unit."
+    }
+  ]
+}

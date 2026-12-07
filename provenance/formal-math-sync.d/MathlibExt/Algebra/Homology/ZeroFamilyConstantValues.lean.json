@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroFamilyConstantValues.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "4366412a22311a36223bf4f73e7e94567507d5442bc990f64962903824aed7c4",
+      "rationale": "Use actual constant limit projections to compute both original derived-limit coefficient orders and their native comparison."
+    }
+  ]
+}

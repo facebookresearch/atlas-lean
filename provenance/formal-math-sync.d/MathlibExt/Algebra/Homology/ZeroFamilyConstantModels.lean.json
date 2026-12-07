@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroFamilyConstantModels.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "aa3d0386949c4a89e82806cbb8e475df43d865868c779db71109f374f03eaacf",
+      "rationale": "Earn K-injectivity and native Rlim/composed-unit computation on actual unbounded constant-system zero families."
+    }
+  ]
+}

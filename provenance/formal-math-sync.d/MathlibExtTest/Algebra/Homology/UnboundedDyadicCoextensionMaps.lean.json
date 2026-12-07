@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/UnboundedDyadicCoextensionMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "9627cf3dda7fef3b6e98da47f755e10da3c951eb1a7be7455b8d74966e60fb09",
+      "rationale": "Retain nonzero original doubling and its Rlim value while earning zero actual coextension-derived maps in both orders."
+    }
+  ]
+}

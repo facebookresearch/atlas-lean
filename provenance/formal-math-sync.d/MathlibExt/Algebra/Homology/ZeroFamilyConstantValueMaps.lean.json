@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroFamilyConstantValueMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "2bbad6a7647a0f93900267c8bec401ec568db220dc3e6e8b0a09f57ecf56b835",
+      "rationale": "Identify literal family-map values in both native derived constant-limit coefficient orders."
+    }
+  ]
+}

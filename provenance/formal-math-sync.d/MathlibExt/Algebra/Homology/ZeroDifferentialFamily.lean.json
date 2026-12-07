@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroDifferentialFamily.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "826aa342921c13a9e8774dd8522bc30aafb41cebcfea1f1553285b9d50629644",
+      "rationale": "Construct the literal all-integer zero-differential complex and its original native single maps and homology factors."
+    }
+  ]
+}

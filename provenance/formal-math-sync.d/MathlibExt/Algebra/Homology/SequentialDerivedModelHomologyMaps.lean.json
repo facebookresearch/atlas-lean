@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialDerivedModelHomologyMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "5c04d023f45daaf716819b680d56b245933423c2224e19edba072a2b472ddac8",
+      "rationale": "Use original composed-unit naturality and native homology factors for actual maps between K-injective system models."
+    }
+  ]
+}

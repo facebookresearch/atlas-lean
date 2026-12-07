@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroFamilyConstantCoefficientValues.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "b0dd60cfcc967fb236a066819106976bac40e9757a384d1d66de9a74a9c4a89f",
+      "rationale": "Earn original coefficient-component values from native composed-unit factors and the coefficient-natural comparison."
+    }
+  ]
+}
