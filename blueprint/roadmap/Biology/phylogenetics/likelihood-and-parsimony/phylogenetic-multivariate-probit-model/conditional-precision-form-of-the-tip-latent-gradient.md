@@ -22,7 +22,7 @@ where $\mathbf{m}_i$ and $\mathbf{P}_i$ are the mean and precision of the condit
 
 The identity is the coordinate form of the Gaussian conditional: with $\boldsymbol{\Lambda} = \boldsymbol{\Omega}^{-1}$ in $P\times P$ blocks, $\mathbf{P}_i = \boldsymbol{\Lambda}_{ii}$ and $\mathbf{m}_i = \boldsymbol{\mu}_0 - \boldsymbol{\Lambda}_{ii}^{-1}\sum_{k\ne i}\boldsymbol{\Lambda}_{ik}(\mathbf{x}_k - \boldsymbol{\mu}_0)$. Rearranging gives row $i$ of $\boldsymbol{\Lambda}(\mathbf{x} - \boldsymbol{\mu})$. On a tree, conditioning tip $i$ on all others amounts to Gaussian message passing. Post-order passes summarize each subtree and pre-order passes summarize its complement, both in $O(P^2)$ per node after a one-time $P^3$ factorization of $\boldsymbol{\Sigma}$. The model was applied to HIV immune-escape traits, estimating correlations between binary and continuous phenotypes while the tree is sampled jointly from sequence data.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
 
