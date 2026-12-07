@@ -47,9 +47,10 @@ structure Admissible (p : Parameters) : Prop where
   βF_nonneg : 0 ≤ p.βF
   N_pos : 0 < p.N
 
-/-- The seven right-hand sides in order `(S, E, I_A, I_S, R, D, F)`.
-Mask factors multiply the corresponding rates; factors below one reduce a rate,
-and the fomite factor may exceed one. Droplet loss feeds the fomite pool. -/
+/-- The seven right-hand sides in order `(S, E, I_A, I_S, R, D, F)`, with `λ = βF mF F + βD mD D`:
+`S' = -λ S`, `E' = λ S - E/τE`, `I_A' = E/τE - I_A/τA`, `I_S' = I_A/τA - I_S/τS`, `R' = I_S/τS`,
+`D' = βA mA I_A + βS mS I_S - D/τD`, `F' = D/τD - F/τF`. Mask factors multiply the corresponding
+rates; droplet loss feeds the fomite pool. -/
 noncomputable def vectorField (p : Parameters) (mA mS mD mF : ℝ)
     (x : Fin 7 → ℝ) : Fin 7 → ℝ :=
   let pressure := p.βF * mF * x 6 + p.βD * mD * x 5
@@ -68,8 +69,9 @@ noncomputable def infectedField (p : Parameters) (mA mS mD mF : ℝ)
   let y := vectorField p mA mS mD mF ![p.N, x 0, x 1, x 2, 0, x 3, x 4]
   ![y 1, y 2, y 3, y 5, y 6]
 
-/-- New host exposures at the fully susceptible state `S = N`, in infected-coordinate
-order `(E, I_A, I_S, D, F)`. -/
+/-- New host exposures at the fully susceptible state `S = N`, in infected-coordinate order
+`(E, I_A, I_S, D, F)`: the only nonzero row is `E`, with `βD mD N` in column `D` and `βF mF N` in
+column `F`. -/
 noncomputable def newInfectionMatrix (p : Parameters) (mD mF : ℝ) :
     Matrix (Fin 5) (Fin 5) ℝ :=
   !![0, 0, 0, p.βD * mD * p.N, p.βF * mF * p.N;
@@ -78,8 +80,10 @@ noncomputable def newInfectionMatrix (p : Parameters) (mD mF : ℝ) :
     0, 0, 0, 0, 0;
     0, 0, 0, 0, 0]
 
-/-- Transfers in order `(E, I_A, I_S, D, F)`: progression, shedding, deposition and clearance.
-Only host exposures are new infections; shedding belongs to this transfer matrix. -/
+/-- Transfers in order `(E, I_A, I_S, D, F)`: diagonal `1/τE, 1/τA, 1/τS, 1/τD, 1/τF`; off-diagonal
+entries `-1/τE` at `(I_A, E)`, `-1/τA` at `(I_S, I_A)`, `-βA mA` at `(D, I_A)`, `-βS mS` at
+`(D, I_S)` and `-1/τD` at `(F, D)`, all others zero. Only host exposures are new infections;
+shedding belongs to this transfer matrix. -/
 noncomputable def transitionMatrix (p : Parameters) (mA mS : ℝ) :
     Matrix (Fin 5) (Fin 5) ℝ :=
   !![1 / p.τE, 0, 0, 0, 0;
@@ -93,10 +97,11 @@ noncomputable def reproductionNumber (p : Parameters) (mA mS mD mF : ℝ) : ℝ 
   MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0
     (newInfectionMatrix p mD mF) (transitionMatrix p mA mS)
 
-/-- The unmasked inoculum shed by an individual passing through both infectious stages. -/
+/-- `βA τA + βS τS`, the unmasked inoculum shed by an individual passing through both infectious
+stages. -/
 noncomputable def sheddingPerCase (p : Parameters) : ℝ := p.βA * p.τA + p.βS * p.τS
 
-/-- The droplet fraction of unmasked transmission. Its interpretation requires `0 < μ < 1`. -/
+/-- `μ = βD τD / (βD τD + βF τF)`, the droplet fraction of unmasked transmission. -/
 noncomputable def dropletFraction (p : Parameters) : ℝ :=
   p.βD * p.τD / (p.βD * p.τD + p.βF * p.τF)
 
@@ -117,7 +122,9 @@ the fully susceptible, unmasked reproduction number is
 `βA τA + βS τS` units, all of which pass through the fomite pool; the integrated droplet
 and fomite amounts are respectively `τD` and `τF` times this total.
 
-Replacing every rate by its mask-scaled rate gives the masked spectral radius below.
+Replacing every rate by its mask-scaled rate gives the masked spectral radius below. This masked
+form, like the equal-shedding form `m (μ mD + (1 - μ) mF) R₀`, is obtained by substituting the
+mask-scaled rates into the source's `R₀` and is not stated in the source.
 Scaling all four transmission rates by a nonnegative lockdown factor `q` gives `q² R₀`.
 For `μ = βD τD / (βD τD + βF τF)` in `(0, 1)`, the uptake rates and their ratio are
 recovered from `R₀`; equal shedding factors `mA = mS = m` give

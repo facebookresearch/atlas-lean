@@ -19,7 +19,7 @@ Droplets that are not inhaled deposit and become fomites. A mask factor below $1
 
 $$R_0 = (\beta_D \tau_D + \beta_F \tau_F)\,(\beta_A \tau_A + \beta_S \tau_S)\,N .$$
 
-If $\mu = \beta_D \tau_D / (\beta_D \tau_D + \beta_F \tau_F) \in (0,1)$ is the fraction of transmission via droplets, the uptake rates are determined by $R_0$, $\mu$ and the durations:
+If $\beta_A \tau_A + \beta_S \tau_S > 0$ and $\mu = \beta_D \tau_D / (\beta_D \tau_D + \beta_F \tau_F) \in (0,1)$ is the fraction of transmission via droplets, the uptake rates are determined by $R_0$, $\mu$ and the durations:
 
 $$\beta_D = \frac{\mu\, R_0}{(\beta_A \tau_A + \beta_S \tau_S)\, N\, \tau_D}, \qquad \beta_F = \frac{(1 - \mu)\, R_0}{(\beta_A \tau_A + \beta_S \tau_S)\, N\, \tau_F}, \qquad \frac{\beta_D}{\beta_F} = \frac{\mu}{1 - \mu}\,\frac{\tau_F}{\tau_D}.$$
 
