@@ -10,6 +10,8 @@ module
 
 import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroWideOverlapCriterion
 import all
+  MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroWideSelectedOverlap
+import all
   MathlibExtTest.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroWideFactorFamilyTests
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 
@@ -117,5 +119,84 @@ example : ¬ ∀ i : I, (∀ a b : occurs i, path i a b) ∨
     (fun _ ↦ ⟨0, trivial⟩) initial).2 h
   obtain ⟨z, _, hz⟩ := allGlue points pointsBase agreement
   exact nongluing ⟨z, hz⟩
+
+/-- The same disconnected block graph permits gluing when every factor is the identity
+on the base disk, so its fiber over the prescribed point has exactly one lift. -/
+private abbrev identityMap (_ : I) : A ⟶ A := 𝟙 A
+private abbrev identityArrows {J : Type} (_ : J → I) := fun _ : J ↦ map (𝟙 A)
+private abbrev identityWide {J : Type} (u : J → I) :=
+  widePullback (D A) (fun _ : J ↦ D A) (identityArrows u)
+private abbrev identitySelect {J K : Type} (u : J → I) (v : K → J) :
+    identityWide u ⟶ identityWide (u ∘ v) :=
+  WidePullback.lift (arrows := identityArrows (u ∘ v)) (WidePullback.base (identityArrows u))
+    (fun j ↦ WidePullback.π (identityArrows u) (v j))
+    (fun j ↦ WidePullback.π_arrow (identityArrows u) (v j))
+
+private theorem identityOver : disk 4 sq4 ≫ map (𝟙 A) = disk 4 sq4 := by
+  rw [firstOrderInfinitesimals.map_id, Category.comp_id]
+
+private theorem identityFiberUnique :
+    Subsingleton {x : PUnit ⟶ D A // x ≫ map (𝟙 A) = disk 4 sq4} := by
+  constructor
+  intro x y
+  apply Subtype.ext
+  have cancel (p : PUnit ⟶ D A) : p ≫ map (𝟙 A) = p := by
+    rw [firstOrderInfinitesimals.map_id, Category.comp_id]
+  exact ((cancel x.val).symm.trans x.property).trans
+    ((cancel y.val).symm.trans y.property).symm
+
+private theorem identityOverlap (a b : I) (_ : edges a b) :
+    HasWidePullback (D A) (fun _ : (blocks a ∩ blocks b : Set I) ↦ D A)
+      (identityArrows (inter a b)) := inferInstance
+
+private def identityPoint (a : I) : PUnit ⟶ identityWide (block a) :=
+  WidePullback.lift (arrows := identityArrows (block a)) (disk 4 sq4)
+    (fun _ ↦ disk 4 sq4) (fun _ ↦ identityOver)
+
+private theorem identityBase (a : I) :
+    identityPoint a ≫ WidePullback.base (identityArrows (block a)) = disk 4 sq4 :=
+  WidePullback.lift_base _ _ _ _
+
+private theorem identityLeg (a : I) (j : blocks a) :
+    identityPoint a ≫ WidePullback.π (identityArrows (block a)) j = disk 4 sq4 :=
+  WidePullback.lift_π _ _ _ _ j
+
+private theorem identityAgreement (a b : I) (h : edges a b) :
+    letI := identityOverlap a b h
+    identityPoint a ≫ identitySelect (block a) (left a b) =
+      identityPoint b ≫ identitySelect (block b) (right a b) := by
+  let := identityOverlap a b h
+  apply WidePullback.hom_ext (identityArrows (inter a b))
+  · intro j
+    simp only [identitySelect, Category.assoc, WidePullback.lift_π, identityLeg]
+  · simp only [identitySelect, Category.assoc, WidePullback.lift_base, identityBase]
+
+private abbrev identityCover (i : I) : ∃ a, i ∈ blocks a := ⟨0, trivial⟩
+
+example : ∃ z : PUnit ⟶ identityWide (id : I → I),
+    z ≫ WidePullback.base (identityArrows id) = disk 4 sq4 ∧
+    ∀ a, z ≫ identitySelect (id : I → I) (block a) = identityPoint a := by
+  have glues := (diskWide_selectedOverlap_glues_iff identityMap blocks edges identityOverlap
+    (disk 4 sq4) identityCover (fun _ ↦ ⟨disk 4 sq4, identityOver⟩)).2
+      (fun _ ↦ Or.inr identityFiberUnique)
+  exact glues identityPoint identityBase identityAgreement
+
+private abbrev identityGlued :=
+  glueSelected identityMap blocks identityPoint (disk 4 sq4) identityBase identityCover
+
+example : (identityGlued ≫ WidePullback.base (identityArrows id) ≫ ι A) PUnit.unit = 4 ∧
+    (identityGlued ≫ WidePullback.π (identityArrows id) 0 ≫ ι A) PUnit.unit = 4 := by
+  constructor
+  · unfold identityGlued glueSelected
+    rw [WidePullback.lift_base_assoc, SquareZeroWideFactorFamilyTests.disk_coord]
+    rfl
+  · unfold identityGlued glueSelected
+    rw [WidePullback.lift_π_assoc]
+    unfold chosenLeg
+    let h := identityCover (0 : I)
+    change (((identityPoint h.choose ≫ WidePullback.π (identityArrows (block h.choose))
+      ⟨0, h.choose_spec⟩) ≫ ι A) PUnit.unit) = 4
+    rw [identityLeg, SquareZeroWideFactorFamilyTests.disk_coord]
+    rfl
 
 end SquareZeroWideOverlapCriterionTest
