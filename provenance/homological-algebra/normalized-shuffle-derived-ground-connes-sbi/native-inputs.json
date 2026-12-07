@@ -1,0 +1,19 @@
+{
+  "Native": "UNPERFORMED",
+  "actual_public_provider_heads": [
+    "fbd6579c6ff04efd81c6bd6e4bb49714261f194f",
+    "db3fd138834ec46787ff37d7a85512d822a5018b"
+  ],
+  "algebra_flatness_criterion": "ground projectivity earns fixed-term flatness",
+  "arbitrary_bimodule_Connes_operator_claim": false,
+  "full_mixed_provider_1761_received": true,
+  "integrity": "UNPERFORMED",
+  "mathlib_pin": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "native_model": "native projectiveResolution, map\u2082HomologicalComplex, tensor homotopies and Connes SBI",
+  "new_unit_source_aggregate_sha256": "f8dc8778918fb56c0075f87c270c5db92f54b7d94738ac2aef59422f254e563a",
+  "normalization_for_nonflat_algebras": "native normalization homotopy; no flat-term comparison assumed",
+  "older_alternating_cyclic_model_preserved_without_unproved_identification": true,
+  "output_isomorphism_inputs": false,
+  "regular_cyclic_coefficient_scope": "arbitrary ground-ring modules tensoring the regular b/B model",
+  "source_snapshot": "b6773e44ef54ace30582856a88e84b4f775a26a5"
+}
