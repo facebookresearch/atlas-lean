@@ -312,21 +312,20 @@ private theorem tableP3Bin20 :
     TableOK (expBin (SimpleGraph.starGraph (1 : Fin 3)) 2 (1 / 20)) phiP3Bin20 thetaP3Bin20 := by
   decide +kernel
 
-/-- **The fixation time of a proliferation process can increase with `p`.** On the path
+/-- **Fixation times of proliferation on the path with three vertices.** On the path
 `0 - 1 - 2` (the star with centre `1` on `Fin 3`, `SimpleGraph.starGraph 1`), with mutant fitness
 `r = 2` and a single mutant at the leaf `0`, the fixation time (`fixationTime`) of Bernoulli
 proliferation (`bernoulliMatrix`) is `T(1/40) = 2780/211` for `p = 1/40` and
 `T(1/20) = 185/14` for `p = 1/20`, and binomial proliferation (`binomialMatrix`) has the same two
-fixation times. Since `2780/211 < 185/14`, there exist a graph, a start vertex, a fitness `r > 0`
-and parameters `0 < p' < p ≤ 1` with `T(r, p') < T(r, p)`, for each of the two processes.
+fixation times, and `2780/211 < 185/14`.
 
 Source's version: Alcalde Cuesta, Guerberoff and Lozano Rojo state that for any graph, any
 fitness `r > 0` and any vertex `v`, `T^β_{v}(r, p') ≥ T^β_{v}(r, p)` if `0 < p' ≤ p`, for Bernoulli
 and binomial proliferation (Theorem 2.3). The values above are derived here.
 
 Source: F. Alcalde Cuesta, G. Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for
-evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the
-version read), Section 2, Theorem 2.3. -/
+evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, numbering of
+arXiv:2601.09737v1 (the version read), Section 2, Theorem 2.3. -/
 theorem fixationTime_path_increasing :
     fixationTime (bernoulliMatrix (SimpleGraph.starGraph (1 : Fin 3)) 2 (1 / 40)) {0} =
         2780 / 211 ∧
@@ -366,13 +365,14 @@ section Paw
 /-- **The paw graph.** The simple graph on `Fin 4` whose edges are `0 1`, `0 2`, `1 2` and `0 3`:
 a triangle on `0`, `1`, `2` with the pendant vertex `3` attached to `0`.
 
-Source: introduced here, for the counterexample `meanFixationTime_paw_ratio` to Theorem 2.4 of
+Source: introduced here, for evaluating the fixation time ratio `P` of Theorem 2.4 of
 F. Alcalde Cuesta, G. Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for
-evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the
-version read). -/
+evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, numbering of
+arXiv:2601.09737v1 (the version read). -/
 def pawGraph : SimpleGraph (Fin 4) :=
   SimpleGraph.fromRel fun a b => (a = 0 ∧ b ≠ 0) ∨ (a = 1 ∧ b = 2)
 
+-- Adjacency in the paw graph is decidable.
 instance : DecidableRel pawGraph.Adj := fun a b =>
   inferInstanceAs (Decidable (a ≠ b ∧ (((a = 0 ∧ b ≠ 0) ∨ (a = 1 ∧ b = 2)) ∨
     ((b = 0 ∧ a ≠ 0) ∨ (b = 1 ∧ a = 2)))))
@@ -548,7 +548,7 @@ private theorem meanFixationTime_of_table {P : Matrix (Finset (Fin 4)) (Finset (
   push_cast
   rfl
 
-/-- **The fixation time ratio of Bernoulli proliferation can cross `1` twice.** On the paw graph
+/-- **The fixation time ratio on the paw graph.** On the paw graph
 (`pawGraph`), with mutant fitness `r = 2`, write `T^M_1` for the mean fixation time
 (`meanFixationTime`) of the birth-death Moran process (`BirthDeathMoran.transitionMatrix`) and
 `T^B_1(p)` for that of Bernoulli proliferation with parameter `p` (`bernoulliMatrix`). Then
@@ -562,8 +562,8 @@ fitness `r > 0` there is a parameter `p_t^β(r)` with `P^β(r, p) ≤ 1` for `p 
 `P^β(r, p) ≥ 1` for `p ≥ p_t^β` (Theorem 2.4). The values above are derived here.
 
 Source: F. Alcalde Cuesta, G. Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for
-evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the
-version read), Section 2, Theorem 2.4. -/
+evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, numbering of
+arXiv:2601.09737v1 (the version read), Section 2, Theorem 2.4. -/
 theorem meanFixationTime_paw_ratio :
     meanFixationTime (Domains.Biology.Ecology.BirthDeathMoran.transitionMatrix pawGraph
         (fun _ => 2) (fun _ => 1)) = 28802580870260271787 / 1920227459977583632 ∧

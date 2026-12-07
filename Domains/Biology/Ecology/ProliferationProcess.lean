@@ -10,7 +10,6 @@ module
 public import Domains.Biology.Ecology.BdDbMoran
 public import Domains.Biology.Ecology.BirthDeathMoran
 import MathlibExt.Probability.MarkovChain.AbsorptionComparison
-import MathlibExt.Probability.MarkovChain.AbsorptionDerivative
 import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 import MathlibExt.Probability.MarkovChain.AbsorptionTimes
 import MathlibExt.Combinatorics.SimpleGraph.EdgeBoundary
@@ -44,9 +43,9 @@ proliferation).
   `r > 0`, each of the two processes has a unique parameter `p_c ∈ (0, 1]` at which its mean
   fixation probability equals that of the Moran process; proliferation fixes more often above
   `p_c` and less often below.
-* `tendsto_atTop_fixation_absorption`: as `r → ∞`, fixation from any set other than `∅` and `V`
-  becomes certain, and the absorption and fixation times converge to the same limit, for the
-  Moran process and for both proliferation processes.
+* `tendsto_atTop_fixation_absorption`: on a connected graph and for `0 < p ≤ 1`, as `r → ∞`,
+  fixation from any set other than `∅` and `V` becomes certain, and the absorption and fixation
+  times converge to the same limit, for the Moran process and for both proliferation processes.
 
 ## Implementation notes
 
@@ -61,7 +60,9 @@ mutants through the lazy chain `lazyMatrix`, and kernels are compared with super
 `StochasticMatrix.meanAbsorptionTime` and `StochasticMatrix.meanConditionalAbsorptionTime` for a
 matrix indexed by the sets of vertices rather than by `Fin (M + 1)`; `hasSum_absorptionTime` and
 `hasSum_fixationTime` transport to `StochasticMatrix` through an enumeration of the sets with `∅`
-first and `V` last.
+first and `V` last. For the matrix of the two-graph Moran process, `absorptionTime` is
+`TwoGraphMoranBounds.absorptionTime` of pull request #25692; whichever of the two merges second can
+reuse the first.
 
 ## References
 
@@ -114,16 +115,16 @@ individual at `v` has fitness `f_S(v) = r` if `v ∈ S` and `f_S(v) = 1` otherwi
 - for a mutant `v ∈ S`, `p` if `S ∪ N(v) = T`, plus `1 - p` if `S = T`, where `N(v)` is the set
   of neighbours of `v`,
 
-with `x / 0` read as `0`. When `r > 0`, `0 ≤ p ≤ 1` and `G` has a vertex, these are the
-probabilities of one step of the source's process: a vertex is chosen with probability
-proportional to its fitness; a chosen resident replaces a uniformly random neighbour by a resident;
-a chosen mutant turns all its neighbours into mutants with probability `p`, and nothing happens
-otherwise.
+with `x / 0` read as `0`. When `r > 0`, `0 ≤ p ≤ 1`, `G` has a vertex and no vertex of `G` is
+isolated, these are the probabilities of one step of the source's process: a vertex is chosen with
+probability proportional to its fitness; a chosen resident replaces a uniformly random neighbour by
+a resident; a chosen mutant turns all its neighbours into mutants with probability `p`, and
+nothing happens otherwise.
 
-Source: introduced here, for Bernoulli proliferation of F. Alcalde Cuesta, G. Guerberoff and
-Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs",
-R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the version read), Section 2, which is
-stated there for a connected undirected graph, `r > 0` and `p ∈ [0, 1]`. -/
+Source: introduced here, for Bernoulli proliferation of F. Alcalde Cuesta, G. Guerberoff and Á.
+Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open Sci.
+13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is stated
+there for a connected undirected graph, `r > 0` and `p ∈ [0, 1]`. -/
 noncomputable def bernoulliMatrix (r p : ℝ) : Matrix (Finset V) (Finset V) ℝ :=
   transitionMatrix G (bernoulliKernel G p) r
 
@@ -137,15 +138,16 @@ individual at `v` has fitness `f_S(v) = r` if `v ∈ S` and `f_S(v) = 1` otherwi
 - for a mutant `v ∈ S`, the sum of `p ^ |A| (1 - p) ^ (deg v - |A|)` over the sets `A` of
   neighbours of `v` with `S ∪ A = T`,
 
-with `x / 0` read as `0`. When `r > 0`, `0 ≤ p ≤ 1` and `G` has a vertex, these are the
-probabilities of one step of the source's process: a vertex is chosen with probability
-proportional to its fitness; a chosen resident replaces a uniformly random neighbour by a resident;
-a chosen mutant turns each of its neighbours into a mutant with probability `p`, independently.
+with `x / 0` read as `0` and, in the weights at `p = 0` and `p = 1`, `0⁰` read as `1`. When `r > 0`,
+`0 ≤ p ≤ 1`, `G` has a vertex and no vertex of `G` is isolated, these are the probabilities of one
+step of the source's process: a vertex is chosen with probability proportional to its fitness; a
+chosen resident replaces a uniformly random neighbour by a resident; a chosen mutant turns each of
+its neighbours into a mutant with probability `p`, independently.
 
-Source: introduced here, for binomial proliferation of F. Alcalde Cuesta, G. Guerberoff and
-Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs",
-R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the version read), Section 2, which is
-stated there for a connected undirected graph, `r > 0` and `p ∈ [0, 1]`. -/
+Source: introduced here, for binomial proliferation of F. Alcalde Cuesta, G. Guerberoff and Á.
+Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open Sci.
+13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is stated
+there for a connected undirected graph, `r > 0` and `p ∈ [0, 1]`. -/
 noncomputable def binomialMatrix (r p : ℝ) : Matrix (Finset V) (Finset V) ℝ :=
   transitionMatrix G (binomialKernel G p) r
 
@@ -158,10 +160,10 @@ an empty vertex set gives `0`. When `P` is a stochastic matrix under which `V` i
 fixation probability of a single mutant placed at a uniformly random vertex; with one vertex `v`,
 `{v} = V` and the average is `1`.
 
-Source: introduced here, for the mean fixation probability `Φ₁` of F. Alcalde Cuesta,
-G. Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on
-graphs", R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the version read), Section 2,
-which is stated there for the Moran process and the two proliferation processes. -/
+Source: introduced here, for the mean fixation probability `Φ₁` of F. Alcalde Cuesta, G. Guerberoff
+and Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc.
+Open Sci. 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is
+stated there for the Moran process and the two proliferation processes. -/
 noncomputable def meanFixationProb (P : Matrix (Finset V) (Finset V) ℝ) : ℝ :=
   (∑ v, fixationProbFrom P {v}) / Fintype.card V
 
@@ -172,10 +174,10 @@ and `V` are absorbing and the process started at `S` is absorbed with probabilit
 index `t` is the probability `P(τ > t)` that the process started at `S` has not reached `∅` or `V`
 by step `t`, and the sum is the mean `E[τ]` of the absorption time `τ`.
 
-Source: introduced here, for the absorption time `τ_S` of F. Alcalde Cuesta, G. Guerberoff and
-Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs",
-R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the version read), Section 2, which is
-stated there for the Moran process and the two proliferation processes. -/
+Source: introduced here, for the absorption time `τ_S` of F. Alcalde Cuesta, G. Guerberoff and Á.
+Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open Sci.
+13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is stated
+there for the Moran process and the two proliferation processes. -/
 noncomputable def absorptionTime (P : Matrix (Finset V) (Finset V) ℝ) (S : Finset V) : ℝ :=
   ∑' t : ℕ, (1 - (P ^ t) S ∅ - (P ^ t) S univ)
 
@@ -190,10 +192,10 @@ index `t` is the probability `P(τ > t ∣ fixation)` that the process started a
 `V` by step `t`, given that it reaches `V`, and the sum is the mean `E[τ ∣ fixation]` of the
 absorption time given fixation.
 
-Source: introduced here, for the fixation time `T_S` of F. Alcalde Cuesta, G. Guerberoff and
-Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs",
-R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the version read), Section 2, which is
-stated there for the Moran process and the two proliferation processes. -/
+Source: introduced here, for the fixation time `T_S` of F. Alcalde Cuesta, G. Guerberoff and Á.
+Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open Sci.
+13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is stated
+there for the Moran process and the two proliferation processes. -/
 noncomputable def fixationTime (P : Matrix (Finset V) (Finset V) ℝ) (S : Finset V) : ℝ :=
   ∑' t : ℕ, (1 - (P ^ t) S univ / fixationProbFrom P S)
 
@@ -202,9 +204,9 @@ vertices of a finite vertex set `V`, the average `(1/N) ∑_v τ_{v}` over the `
 absorption times `τ_{v} = absorptionTime P {v}` from a single mutant, with `x / 0` read as `0`.
 With one vertex `v`, `{v} = V`, and the average is `0` when `P(V, V) = 1` and `P(V, ∅) = 0`.
 
-Source: introduced here, for the mean absorption time `τ₁` of F. Alcalde Cuesta, G. Guerberoff
-and Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs",
-R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the version read), Section 2, which is
+Source: introduced here, for the mean absorption time `τ₁` of F. Alcalde Cuesta, G. Guerberoff and
+Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open
+Sci. 13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2, which is
 stated there for the Moran process and the two proliferation processes. -/
 noncomputable def meanAbsorptionTime (P : Matrix (Finset V) (Finset V) ℝ) : ℝ :=
   (∑ v, absorptionTime P {v}) / Fintype.card V
@@ -212,15 +214,14 @@ noncomputable def meanAbsorptionTime (P : Matrix (Finset V) (Finset V) ℝ) : �
 /-- **Mean fixation time of a single mutant.** For a real matrix `P` indexed by the sets of
 vertices of a finite vertex set `V`, the plain average `(1/N) ∑_v T_{v}` over the `N` vertices of
 the fixation times `T_{v} = fixationTime P {v}` from a single mutant, with `x / 0` read as `0`.
-It is not weighted by the fixation probabilities: it is not the mean absorption time given
-fixation of a mutant placed at a uniformly random vertex. With one vertex `v`, `{v} = V`, and the
-average is `0` when `P(V, V) = 1` and `P(V, ∅) = 0`.
+It is the plain average, not the average weighted by the fixation probabilities `Φ_{v}`. With one
+vertex `v`, `{v} = V`, and the average is `0` when `P(V, V) = 1` and `P(V, ∅) = 0`.
 
-Source: introduced here, for the mean fixation time `T₁` of F. Alcalde Cuesta, G. Guerberoff and
-Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs",
-R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the version read), Section 2 (the
-average of `T_S` over the sets `S` with one element), which is stated there for the Moran process
-and the two proliferation processes. -/
+Source: introduced here, for the mean fixation time `T₁` of F. Alcalde Cuesta, G. Guerberoff and Á.
+Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", R. Soc. Open Sci.
+13 (2026) 260131, numbering of arXiv:2601.09737v1 (the version read), Section 2 (the average of
+`T_S` over the sets `S` with one element), which is stated there for the Moran process and the two
+proliferation processes. -/
 noncomputable def meanFixationTime (P : Matrix (Finset V) (Finset V) ℝ) : ℝ :=
   (∑ v, fixationTime P {v}) / Fintype.card V
 
@@ -234,6 +235,7 @@ section Kernels
 
 variable {G}
 
+-- For `0 ≤ p ≤ 1`, the Bernoulli weights form a kernel.
 theorem bernoulliKernel_isKernel {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     IsKernel G (bernoulliKernel G p) := by
   refine ⟨fun v A => ?_, fun v => ?_⟩
@@ -245,6 +247,7 @@ theorem bernoulliKernel_isKernel {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     ring
 
 omit [DecidableEq V] in
+-- For `0 ≤ p ≤ 1`, the binomial weights form a kernel.
 theorem binomialKernel_isKernel {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     IsKernel G (binomialKernel G p) := by
   refine ⟨fun v A => ?_, fun v => ?_⟩
@@ -355,16 +358,9 @@ variable {G} {q : V → Finset V → ℝ} {r : ℝ}
 private theorem pow_succ_apply_pos {X : Type*} [Fintype X] [DecidableEq X] {P : Matrix X X ℝ}
     (hP : ∀ x y, 0 ≤ P x y) {x y z : X} {n : ℕ} (h1 : 0 < P x y) (h2 : 0 < (P ^ n) y z) :
     0 < (P ^ (n + 1)) x z := by
-  have hnn : ∀ m a b, 0 ≤ (P ^ m) a b := fun m => by
-    induction m with
-    | zero => intro a b; rw [pow_zero, Matrix.one_apply]; split_ifs <;> norm_num
-    | succ m ih =>
-      intro a b
-      rw [pow_succ', Matrix.mul_apply]
-      exact sum_nonneg fun c _ => mul_nonneg (hP a c) (ih c b)
   rw [pow_succ', Matrix.mul_apply]
   exact lt_of_lt_of_le (mul_pos h1 h2) (single_le_sum (f := fun c => P x c * (P ^ n) c z)
-    (fun c _ => mul_nonneg (hP x c) (hnn n c z)) (mem_univ y))
+    (fun c _ => mul_nonneg (hP x c) (Matrix.pow_apply_nonneg hP n c z)) (mem_univ y))
 
 -- A resident at `u` adjacent to a mutant at `w` replaces it with positive probability.
 private theorem transitionMatrix_erase_pos (hq : IsKernel G q) (hr : 0 < r) {S : Finset V} {u w : V}
@@ -965,6 +961,7 @@ section MoranKernel
 
 variable {G}
 
+-- Without isolated vertices, the Moran weights form a kernel.
 theorem moranKernel_isKernel (hdeg : ∀ v, G.degree v ≠ 0) : IsKernel G (moranKernel G) := by
   refine ⟨fun v A => sum_nonneg fun u _ => mul_nonneg (dispersal_nonneg (G := G) v u)
     (by split_ifs <;> norm_num), fun v => ?_⟩
@@ -983,6 +980,7 @@ theorem moranKernel_isKernel (hdeg : ∀ v, G.degree v ≠ 0) : IsKernel G (mora
       · exact (Domains.Biology.Ecology.BirthDeathMoran.dispersal_eq_zero (G := G) hvu huv).symm
   rw [sum_congr rfl fun u _ => h u, sum_dispersal (G := G)]
 
+-- The Moran kernel gives positive weight to each single neighbour.
 theorem moranKernel_spreads : Spreads G (moranKernel G) := by
   intro v w hvw
   refine ⟨{w}, singleton_subset_iff.mpr ((G.mem_neighborFinset v w).mpr hvw), mem_singleton_self w,
@@ -1044,6 +1042,7 @@ section ProliferationKernels
 
 variable {G}
 
+-- For `p > 0`, the Bernoulli kernel gives positive weight to the whole neighbourhood.
 theorem bernoulliKernel_spreads {p : ℝ} (hp : 0 < p) : Spreads G (bernoulliKernel G p) := by
   intro v w hvw
   refine ⟨G.neighborFinset v, subset_refl _, (G.mem_neighborFinset v w).mpr hvw, ?_⟩
@@ -1194,6 +1193,7 @@ private theorem tendsto_transitionMatrix_atTop_of_tendsto [Nonempty V] {qr : ℝ
     rw [hb] at hlim'
     exact hlim'
 
+-- On a connected graph, the chain in which only mutants reproduce is good.
 theorem redMatrix_isGood [Nonempty V] (hG : G.Connected) (hq : IsKernel G q)
     (hspread : Spreads G q) : IsGood (redMatrix G q) := by
   have hnn : ∀ S T, 0 ≤ redMatrix G q S T := fun S T => by
@@ -1395,19 +1395,6 @@ theorem one_le_absorptionTime [Nonempty V] {P : Matrix (Finset V) (Finset V) ℝ
   rw [hsum.tsum_eq]
   exact h0t
 
-omit [DecidableEq V] in
--- On a connected graph with two vertices, no vertex is isolated.
-theorem degree_ne_zero_of_connected (hG : G.Connected) {u w : V} (huw : u ≠ w) (v : V) :
-    G.degree v ≠ 0 := by
-  obtain ⟨y, hy⟩ : ∃ y, y ≠ v := by
-    by_cases hu : u = v
-    · exact ⟨w, fun h => huw (hu.trans h.symm)⟩
-    · exact ⟨u, hu⟩
-  obtain ⟨x, hx, z, hz, hxz⟩ := hG.preconnected.exists_adj_of_mem_of_notMem
-    (s := ({v} : Set V)) (Set.mem_singleton v) (by simpa using hy)
-  rw [Set.mem_singleton_iff.mp hx] at hxz
-  exact ((G.degree_pos_iff_exists_adj v).mpr ⟨z, hxz⟩).ne'
-
 /-- **Fixation becomes certain for a large mutant fitness.** Let `G` be a connected finite simple
 graph, `S` a set of vertices other than `∅` and `V`, and `0 < p ≤ 1`. For each of the birth-death
 Moran process on `G` with mutant fitness `r` (`BirthDeathMoran.transitionMatrix`, with fitness `r`
@@ -1421,8 +1408,8 @@ Source's version: Alcalde Cuesta, Guerberoff and Lozano Rojo state, for any grap
 `lim τ_S = lim T_S` as `r → ∞` (Proposition 2.1); the existence of the limits is derived here.
 
 Source: F. Alcalde Cuesta, G. Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for
-evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the
-version read), Section 2, Proposition 2.1. -/
+evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, numbering of
+arXiv:2601.09737v1 (the version read), Section 2, Proposition 2.1. -/
 theorem tendsto_atTop_fixation_absorption (hG : G.Connected) {S : Finset V} (hS0 : S ≠ ∅)
     (hSU : S ≠ univ) {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) :
     (Tendsto (fun r => fixationProbFrom
@@ -1447,7 +1434,8 @@ theorem tendsto_atTop_fixation_absorption (hG : G.Connected) {S : Finset V} (hS0
     exact hSU (eq_univ_of_forall hc)
   have : Nonempty V := ⟨u⟩
   have huw : u ≠ w := fun h => hw (h ▸ hu)
-  have hdeg := degree_ne_zero_of_connected hG huw
+  have : Nontrivial V := nontrivial_of_ne u w huw
+  have hdeg : ∀ v, G.degree v ≠ 0 := fun v => (hG.preconnected.degree_pos_of_nontrivial v).ne'
   have hM : ∀ r, Domains.Biology.Ecology.BirthDeathMoran.transitionMatrix G (fun _ => r)
       (fun _ => 1) = transitionMatrix G (moranKernel G) r := fun r =>
     (transitionMatrix_moranKernel hdeg r).symm
@@ -1478,6 +1466,7 @@ section Monotone
 
 variable {G} {q : V → Finset V → ℝ} {r : ℝ}
 
+-- The one-step average as a sum over the vertex that acts.
 theorem sum_transitionMatrix_mul_eq_moveExp (S : Finset V) (g : Finset V → ℝ) :
     ∑ T, transitionMatrix G q r S T * g T =
       ∑ v, fitness r S v / (∑ w, fitness r S w) * moveExp G q S v g := by
@@ -1991,7 +1980,8 @@ private theorem fixationProbFrom_singleton_lt [Nonempty V] (hG : G.Connected) (h
     by_contra hc
     push Not at hc
     exact hv (eq_univ_of_forall fun w => by simp [hc w])
-  have hdeg : G.degree v ≠ 0 := degree_ne_zero_of_connected hG hw₀ v
+  have : Nontrivial V := nontrivial_of_ne w₀ v hw₀
+  have hdeg : G.degree v ≠ 0 := (hG.preconnected.degree_pos_of_nontrivial v).ne'
   obtain ⟨z, hz⟩ := (G.degree_pos_iff_exists_adj v).mp (Nat.pos_of_ne_zero hdeg)
   have hκ : 0 < ∑ w ∈ univ.erase v, fitness r {v} w / (∑ x, fitness r {v} x) * dispersal G w v := by
     have hterm : ∀ w ∈ univ.erase v, 0 ≤ fitness r {v} w / (∑ x, fitness r {v} x) *
@@ -2070,6 +2060,7 @@ theorem binomialMatrix_one : binomialMatrix G r 1 = bernoulliMatrix G r 1 := by
     simp only [binomialKernel, bernoulliKernel, one_pow, one_mul, sub_self, zero_pow hA0, hAN,
       ↓reduceIte, zero_add, ite_self]
 
+-- With `p = 0` the two processes coincide too.
 theorem binomialMatrix_zero : binomialMatrix G r 0 = bernoulliMatrix G r 0 := by
   refine transitionMatrix_congr fun v A hA => ?_
   by_cases hA0 : A = ∅
@@ -2356,8 +2347,8 @@ disadvantageous if `p < p_c`; the statement for connected graphs with at least t
 `p_c ∈ (0, 1]` and the order on `[0, 1]` is derived here.
 
 Source: F. Alcalde Cuesta, G. Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for
-evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the
-version read), Section 2, Theorem 2.1. -/
+evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, numbering of
+arXiv:2601.09737v1 (the version read), Section 2, Theorem 2.1. -/
 theorem existsUnique_criticalProliferation (hG : G.Connected) (hV : 2 ≤ Fintype.card V)
     (hr : 0 < r) :
     (∃! pc : ℝ, pc ∈ Set.Ioc (0 : ℝ) 1 ∧
@@ -2382,7 +2373,8 @@ theorem existsUnique_criticalProliferation (hG : G.Connected) (hV : 2 ≤ Fintyp
     push Not at hc
     have : Fintype.card V ≤ 1 := Fintype.card_le_one_iff.mpr hc
     omega
-  have hdeg := degree_ne_zero_of_connected hG huw
+  have : Nontrivial V := nontrivial_of_ne u w huw
+  have hdeg : ∀ v, G.degree v ≠ 0 := fun v => (hG.preconnected.degree_pos_of_nontrivial v).ne'
   have hsingle : ∀ v : V, ({v} : Finset V) ≠ univ := fun v h => by
     have := congrArg card h
     rw [card_singleton, card_univ] at this
