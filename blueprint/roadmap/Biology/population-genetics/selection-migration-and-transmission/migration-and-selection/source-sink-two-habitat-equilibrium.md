@@ -18,11 +18,11 @@ Because $m_1 > 0$, the square root exceeds $|r_{\max,2} - 4 s_2\theta^2|$, so th
 
 Integrating the PDE in $z$ kills the mutation term (the kernel preserves mass) and $\int n_i (z - \theta_i)^2 = N_i((\mu_i - \theta_i)^2 + \sigma_i^2)$ gives the $N_i$ equation. With $m_2 = 0$, habitat 1 is closed except for emigration, and at $\mu_1 = -\theta$, $\sigma_1 = 0$ its equation is $0 = N_1(r_{\max,1} - m_1 - \kappa_1 N_1)$. In habitat 2, $(\mu_2 - \theta_2)^2 = 4\theta^2$ and $0 = N_2(r_{\max,2} - 4s_2\theta^2 - \kappa_2 N_2) + m_1 N_1^*$, a quadratic whose positive root is $N_2^*$. With $a = r_{\max,2} - 4 s_2\theta^2$ and $b = m_1 N_1^* > 0$, the roots of $\kappa_2 N^2 - a N - b = 0$ are $(a \pm \sqrt{a^2 + 4\kappa_2 b})/(2\kappa_2)$, of which exactly one is positive since $b > 0$. The haploid [island model](migration-selection-balance-on-an-island.md) is the population-genetic analogue of a habitat that receives one-way migration.
 
-## Depends on
+Statement prerequisites:
 
 Its statement uses only the notions recalled above.
 
-## Proof depends on
+Proof prerequisites:
 
 Its proof integrates the equation in $z$ and solves a quadratic, as the Expansion describes.
 

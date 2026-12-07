@@ -12,3 +12,4 @@
 - [Two-locus clines under diffusion](two-locus-clines-under-diffusion/README.md)
 - [SPDE on metric graphs](spde-on-metric-graphs/README.md)
 - [Multilocus barriers to gene flow](multilocus-barriers-to-gene-flow/README.md)
+- [Is Monomorphic Equilibrium](is-monomorphic-equilibrium.md)
