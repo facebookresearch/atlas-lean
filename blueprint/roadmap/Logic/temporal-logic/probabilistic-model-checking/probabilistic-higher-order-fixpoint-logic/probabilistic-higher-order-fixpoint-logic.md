@@ -14,9 +14,9 @@ where $J$ is either $> r$ for a rational $0 \le r < 1$ or $\ge r$ for a rational
 
 The source's claims beyond the statement above.
 
-- The order of a type is given by $\mathrm{order}(\mathrm{Prop}) = 0$ and $\mathrm{order}(\tau_1 \to \tau_2) = \max(\mathrm{order}(\tau_1) + 1, \mathrm{order}(\tau_2))$, the order of a formula is the largest order of a type in its typing derivation, and order-0 PHFL is the $\mu^p$-calculus (Section 2.2).
-- For a closed formula $\varphi$ of type $\mathrm{Prop}$, $M \models \varphi$ holds iff the value of $\varphi$ at the initial state is $1$ (Section 2.3), and the model-checking problem asks, given $M$ and $\varphi$, whether $M \models \varphi$ (Definition 3.1).
-- Only the thresholds $> r$ and $\ge r$ are allowed, which keeps every formula monotone, so the fixpoints exist. Order-1 PHFL is strictly more expressive than the $\mu^p$-calculus (Theorem 2.9 of the source), and model checking is decidable for the $\mu^p$-calculus and for non-probabilistic higher-order fixpoint logic.
+- [Formula order](order.md) and [the order-zero fragment](mu-pformula.md). For the type-order equations, see Mitani, Kobayashi and Tsukada, §2.2, p. 15:4.
+- [Initial-state satisfaction](problem.md) and [model-checking inputs](model-checking-input.md). See §2.3, p. 15:6, and Definition 3.1.
+- “Order-1 PHFL is strictly more expressive than the $\mu^p$-calculus” (Mitani, Kobayashi and Tsukada, Theorem 2.9, p. 15:6). See also Remark 2.7 on monotonicity and the comparison immediately after Definition 3.1 on decidability.
 
 ## Sources
 
