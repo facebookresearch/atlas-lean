@@ -27147,6 +27147,7 @@
   "WantedExt/GroupTheory/CountableAbelianVerbalSubgroupKourovka8Problem18Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Verbal subgroups of relatively free groups"},
   "WantedExt/GroupTheory/CountableFamilyGeneratingVarietiesKourovka4Problem47Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Generation of varieties of groups"},
   "WantedExt/GroupTheory/CyclicCentreTwoGroupAbelianRankKourovka3Problem28Wanted": {"to": "GroupTheory/finite-p-groups", "title": "Abelian subgroups of p-groups"},
+  "WantedExt/GroupTheory/CyclicSumOfElementOrdersWanted": {"to": "GroupTheory/orders-and-spectra", "title": "Sums of element orders"},
   "WantedExt/GroupTheory/DPiGroupExtensionKourovka3Problem62Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Hall π-subgroups"},
   "WantedExt/GroupTheory/DenseTorsionFreeGroupsKourovka1Problem63Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Isolated subgroups of torsion-free groups"},
   "WantedExt/GroupTheory/DiffeomorphismCriticalRegularityAMR120Problem0012Wanted": {"to": "GroupTheory/orderable-groups", "title": "Group actions on one-manifolds"},

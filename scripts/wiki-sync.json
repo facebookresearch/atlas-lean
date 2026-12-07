@@ -97854,6 +97854,7 @@
 "MathlibExt.GroupTheory.CyclicAmalgamPolycyclicConjugacySeparableKourovka8Problem70Wanted.cyclicAmalgamPolycyclicByFiniteConjugacySeparable_holds": "9511e8da197d82d5",
 "MathlibExt.GroupTheory.CyclicCentreTwoGroupAbelianRankKourovka3Problem28Wanted.cyclicCentreTwoGroupAbelianThreeGenerated": "24e996e14b385985",
 "MathlibExt.GroupTheory.CyclicCentreTwoGroupAbelianRankKourovka3Problem28Wanted.cyclicCentreTwoGroupAbelianThreeGenerated_refuted": "b090383896c698ff",
+"MathlibExt.GroupTheory.CyclicSumOfElementOrdersWanted.sum_of_element_orders_eq_sum_divisors": "4217951567b2a8bb",
 "MathlibExt.GroupTheory.DPiGroupExtensionKourovka3Problem62Wanted.dPiGroupExtensionClosed": "f6c39656760a7f28",
 "MathlibExt.GroupTheory.DPiGroupExtensionKourovka3Problem62Wanted.dPiGroupExtensionClosed_holds": "71fa33fc27b5f2cc",
 "MathlibExt.GroupTheory.DPiHallIntersectionKourovka18Problem31Wanted.IsDPiGroup": "25068586200cc594",
