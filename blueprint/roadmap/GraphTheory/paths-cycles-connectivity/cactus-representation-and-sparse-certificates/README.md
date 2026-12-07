@@ -1,5 +1,9 @@
 # Cactus Representations and Sparse Connectivity Certificates
 
+- [Is Cycle](is-cycle.md)
+- [Is Cactus](is-cactus.md)
+- [Is Cycle Edge](is-cycle-edge.md)
+- [Is Tree Edge](is-tree-edge.md)
 - [Weighted cactus graphs with tree edges and cycle edges](weighted-cactus-graph.md)
 - [Crossing pairs of vertex bipartitions](crossing-vertex-bipartitions.md)
 - [Flow-equivalent and cut-equivalent trees of weighted graphs](flow-equivalent-and-cut-equivalent-trees.md)

@@ -6,7 +6,9 @@ Let $\mathbb{F}$ be a finite field with $q$ elements. The Reed-Muller code $\mat
 
 A nonzero polynomial of total degree at most $d$ vanishes on at most a $d/q$ fraction of $\mathbb{F}^m$ by the Schwartz-Zippel lemma, which gives the lower bound for the difference of two codewords. For $d < q$ the product $\prod_{j=1}^{d}(X_1 - t_j)$ over $d$ distinct field elements vanishes exactly on $d q^m$ points, so the bound is attained.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear code](../linear-codes/linear-code.md)
 - [Minimum distance](../linear-codes/min-dist.md)
