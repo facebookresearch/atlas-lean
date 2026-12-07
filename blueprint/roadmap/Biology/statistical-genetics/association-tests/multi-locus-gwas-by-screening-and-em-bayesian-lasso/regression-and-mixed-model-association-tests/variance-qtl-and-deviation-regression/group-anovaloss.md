@@ -1,4 +1,4 @@
 # Group ANOVALoss
 
-Genotype-group one-way ANOVA fits a separate mean to the deviations in each group.
+The sum Σᵢ Σⱼ (|Y_ij − c_i| − μ_i)² for arbitrary group values μ_i.
 Brown–Forsythe uses `center = median`, with `IsGroupMedian n Y median`.
