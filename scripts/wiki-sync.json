@@ -40577,6 +40577,8 @@
 "Cslib.Languages.LambdaCalculus.PTS.lambda2": "d48cc35533c4aa64",
 "Cslib.Languages.LambdaCalculus.PTS.lambdaArrow": "00444e163dd937c2",
 "Cslib.Languages.LambdaCalculus.PTS.lambdaC": "60b367b9223cd15e",
+"Cslib.Languages.LambdaCalculus.PTS.lambdaOmega": "5d66293dc673c4e0",
+"Cslib.Languages.LambdaCalculus.PTS.lambdaOmega_strong_normalization": "4e6176844b4f8f0d",
 "Cslib.Languages.LambdaCalculus.References.HasType": "d15a9f62da28e200",
 "Cslib.Languages.LambdaCalculus.References.HasType.extendStore": "063c42963d052d36",
 "Cslib.Languages.LambdaCalculus.References.HasType.instantiate": "c55cf1750a7c9b2d",
