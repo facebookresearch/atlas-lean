@@ -23,7 +23,9 @@ open scoped ENNReal
 
 namespace Cslib.Probabilistic.MarkovDecisionProcessWanted
 
-/-- A labelled finite MDP with partial transitions and no deadlocks. -/
+/-- A Markov decision process has finite state and action sets, an initial state, and a set of
+labels at each state. Each state/action pair either is disabled or specifies a probability
+distribution on successor states; every state has an enabled action. -/
 structure MDP (S A AP : Type*) [Fintype S] [Fintype A] where
   initial : S
   transition : S → A → Option (PMF S)
@@ -34,14 +36,17 @@ def Enabled {S A AP : Type*} [Fintype S] [Fintype A]
     (M : MDP S A AP) (s : S) (a : A) : Prop :=
   ∃ p, M.transition s a = some p
 
-/-- Disabled actions have zero weight; their transition distribution remains undefined. -/
+/-- The weight from `s` to `t` under action `a` is `p t` if the transition at `(s, a)` supplies the
+distribution `p`, and zero if the action is disabled. -/
 def weight {S A AP : Type*} [Fintype S] [Fintype A]
     (M : MDP S A AP) (s : S) (a : A) (t : S) : ℝ≥0∞ :=
   match M.transition s a with
   | none => 0
   | some p => p t
 
-/-- A list of action/successor pairs is legal from its preceding state. -/
+/-- The empty list is legal from any state. A list beginning with `(a, t)` is legal from `s` exactly
+when `a` is enabled at `s`, the transition to `t` has positive weight, and the remaining list is
+legal from `t`. -/
 def Legal {S A AP : Type*} [Fintype S] [Fintype A]
     (M : MDP S A AP) (s : S) : List (A × S) → Prop
   | [] => True
