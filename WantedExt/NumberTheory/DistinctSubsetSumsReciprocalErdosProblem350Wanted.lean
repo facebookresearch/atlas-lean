@@ -19,7 +19,7 @@ public import MathlibExt.NumberTheory.DistinctSubsetSumsReciprocal
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #350, https://www.erdosproblems.com/350 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006833 (`EP-350`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006833 (`EP-350`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Distinct subset sums means that distinct subsets `X ≠ Y` of `A` have distinct sums; this forces `0 ∉
 A` (the subsets `∅` and `{0}` have equal sums), so `A` consists of positive integers. Compared with
