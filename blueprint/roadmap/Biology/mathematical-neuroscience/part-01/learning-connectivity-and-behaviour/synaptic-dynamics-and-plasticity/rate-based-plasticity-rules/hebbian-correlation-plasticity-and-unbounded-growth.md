@@ -24,14 +24,6 @@ $$
 
 **Derivation.** Diagonalizing $Q$ in the orthonormal eigenbasis decouples the linear ODE into scalar equations $\tau_w \dot{c}_k = \lambda_k c_k$ with $c_k(t) = c_k(0)e^{\lambda_k t / \tau_w}$. Factoring out $|c_1(0)|e^{\lambda_1 t / \tau_w}$ shows that every subleading component decays relative to $c_1(t)$ as $e^{-(\lambda_1 - \lambda_k)t/\tau_w} \to 0$. Unbounded growth motivates multiplicative stabilization such as Oja's rule or sliding-threshold rules.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - P. Dayan and L. F. Abbott, *Theoretical Neuroscience*, MIT Press, 2001, Ch. 8, §8.2, Eqs. (8.5)–(8.11). <https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/>
