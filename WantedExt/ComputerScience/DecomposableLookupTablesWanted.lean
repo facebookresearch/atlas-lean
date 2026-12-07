@@ -28,7 +28,8 @@ noncomputable def tableMultilinearExt {F : Type*} [Field F] {m : ℕ}
     MetaMathlibExt.Complexity.KeyTheorems.Algebrization.multilinearExt
       (fun b => decide (b = a)) x
 
-/-- **Decomposable lookup tables.** For fixed `c > 0` and `k`, a family of tables
+/-- **Decomposability of lookup-table families into small subtables.**
+For fixed `c > 0` and `k`, a family of tables
 `T m` of size `N = 2^(c*m)` is `c`-decomposable with `k` subtables when each `T m`
 can be reconstructed from `k` tables of size `2^m = N^(1/c)` by a multilinear
 polynomial in `k` variables of total degree at most `k`, using fixed chunk

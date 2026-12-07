@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/CentralBinomialProductsErdosProblem397Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1e94502a352ae2bd7dc080e5b6498da3c757f78efe47b1e1bfed4a533e50481b", "rationale": "Moved `finitelyManyCentralBinomialProductEqualities` from WantedExt/NumberTheory/CentralBinomialProductsErdosProblem397Wanted.lean when `finitelyManyCentralBinomialProductEqualities_refuted` was proved, preserving its name, definition and namespace."}
+    {"path": "MathlibExt/NumberTheory/CentralBinomialProductsErdosProblem397Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "294350304964e3b441e50d83b42a9813cd8dcb478a3bf3e53271a59e2354bc96", "rationale": "Moved `finitelyManyCentralBinomialProductEqualities` from WantedExt/NumberTheory/CentralBinomialProductsErdosProblem397Wanted.lean when `finitelyManyCentralBinomialProductEqualities_refuted` was proved, preserving its name, definition and namespace. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
   ]
 }
