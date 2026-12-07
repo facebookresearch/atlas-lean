@@ -5,6 +5,8 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 ## Explore or exploit
 
 - [Epsilon-return mixing time](epsilon-return-mixing-time.md)
+- [Truncated Value](truncated-value.md)
+- [Epsilon Truncation Horizon Time](epsilon-truncation-horizon-time.md)
 - [Epsilon-horizon time truncation](epsilon-horizon-time-truncation.md)
 - [Known-state MDP](known-state-mdp.md)
 - [Explore or Exploit Lemma](explore-or-exploit-lemma.md)
