@@ -1,4 +1,4 @@
 # Kurtosis
 
-Kurtosis, including the Gaussian baseline of three, from the fourth central moment.
-The statistical interpretation requires finite fourth moment and positive variance.
+Kurtosis, including the Gaussian baseline of three: the fourth central moment divided by
+the square of the variance.
