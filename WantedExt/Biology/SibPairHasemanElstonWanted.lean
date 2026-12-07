@@ -48,7 +48,9 @@ noncomputable def slopeEstimate {n : ℕ} (x d : Fin n → ℝ) : ℝ :=
 def squaredDifferences {n : ℕ} (y : Fin n → ℝ × ℝ) (i : Fin n) : ℝ :=
   ((y i).1 - (y i).2) ^ 2
 
-/-- The narrow-sense heritability estimate for a supplied phenotypic variance estimate. -/
+/-- The narrow-sense heritability estimate `-slopeEstimate x (squaredDifferences y) / (2 pHat)`:
+minus the regression slope of the squared phenotype differences on the sharing, divided by twice
+the supplied phenotypic variance estimate `pHat`. -/
 noncomputable def heritabilityEstimate {n : ℕ} (x : Fin n → ℝ)
     (y : Fin n → ℝ × ℝ) (pHat : ℝ) : ℝ :=
   -slopeEstimate x (squaredDifferences y) / (2 * pHat)
@@ -83,9 +85,9 @@ noncomputable def linearizedHeritability {n : ℕ} (x : Fin n → ℝ)
 Condition on the observed sharing of `n` full-sib pairs with non-inbred parents. In the
 additive model, the two phenotypes of each pair have equal means, variance `p = sigma_P^2`,
 and covariance `p t + a (pi - 1/2)`, where `a = sigma_A^2`; dominance is absent. Independent
-pairs and joint normality are the sampling assumptions. Positive phenotypic variance and a
-nonconstant sharing design are needed to identify the regression slope. The intercept absorbs
-the common covariance `p t - a/2`, which is not required to vanish.
+pairs and joint normality are the sampling assumptions. The hypotheses `hp` and `hDesign`
+assume positive phenotypic variance and a nonconstant sharing design. The intercept absorbs the
+common covariance `p t - a/2`, which is not required to vanish.
 
 The centered regression has expected slope `-2 a` and gives `h2Hat = -betaHat / (2 pHat)`.
 The normal squared-difference calculation gives the page's working variances and Wald
