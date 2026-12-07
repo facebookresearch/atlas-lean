@@ -20,7 +20,7 @@ None; this page states the reaction-diffusion model directly.
 
 ## Expansion
 
-The total per-capita birth factor is $p(1-s)(2 - p) + (1-p)^2 = 1 - s + s(1-p)^2$, which gives the equation for $n$; the equation for $p$ follows from the quotient rule, the gradient term coming from diffusion of the ratio $n_D / n$. The density feedback multiplies the selection term by $r(1 - n) + 1$, which drops as the drive suppresses the population.
+The source introduces the frequency form with: "Defining $n(t, x) = n_D(t, x) + n_O(t, x)$ the total population density and $p(t, x) = \frac{n_D(t, x)}{n(t, x)}$ the proportion of allele $D$, we find that the equivalent system satisfied by $(p, n)$ is" its System (3), with general birth and death rates (Section 1.3); its Section 1.6 takes "$D(n) = 1$, $B(n) = r(1 - n) + 1$". The density feedback multiplies the selection term by the wild-type birth rate $r(1 - n) + 1$, as in the source's System (10), whose frequency equation has the right-hand side $(r(1-n)+1)sp(1-p)\left(p - \frac{2s-1}{s}\right)$.
 
 ## Sources
 
