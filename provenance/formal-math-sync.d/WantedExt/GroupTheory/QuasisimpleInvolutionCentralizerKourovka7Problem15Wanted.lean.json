@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/QuasisimpleInvolutionCentralizerKourovka7Problem15Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "fd9188d1c5efcb86cedce8b5dd48012d2aedd56c03cd136d698e9d2adfeb0774", "rationale": "Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1675cdf920614cfcfbad71690ba52a0bb79050f598b9bfad5de0c63e7ac1a71e"}
+  ]
+}

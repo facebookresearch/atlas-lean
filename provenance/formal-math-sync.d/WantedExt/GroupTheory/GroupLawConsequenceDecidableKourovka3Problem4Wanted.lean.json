@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/GroupLawConsequenceDecidableKourovka3Problem4Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "af1d904b2b55782cec6306569b81e2f45c4343bc299b0dbc98512b0bbee16bb1", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1ce38398dae77fc7eb61b12763d4947382e844b1dfb8f019ff69ea7de9b14786"}
+  ]
+}
