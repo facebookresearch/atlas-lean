@@ -10,5 +10,5 @@
 - [Next-step probability on a discrete-time Markov chain](next-step-probability.md)
 - [The until probability operator](until-probability-operator.md)
 - [Until probability is the least fixed point](until-probability-is-the-least-fixed-point.md)
-- [Weak-until probability is the greatest fixed point](weak-until-probability-is-the-greatest-fixed-point.md)
+- [Invariance probability is the greatest fixed point](invariance-probability-is-the-greatest-fixed-point.md)
 - [The threshold μp-calculus expresses positive-form PCTL](threshold-mu-p-calculus-expresses-positive-pctl.md)
