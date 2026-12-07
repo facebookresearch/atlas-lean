@@ -369,6 +369,31 @@ private lemma nested (N : U → Finset W) (threshold D : ℕ) (hD : 1 < D)
     rw [hform, inv_mul_eq_div] at h
     exact_mod_cast (le_div_iff₀' (hdpos j)).mp h
 
+/-- For an index type with decidable equality: if `P a (f a)` holds for every `a ∈ t` and
+`P x v` holds, then `P a (Function.update f x v a)` holds for every `a ∈ insert x t`. -/
+private lemma forall_mem_insert_update {ι β : Type*} [DecidableEq ι] (P : ι → β → Prop)
+    {t : Finset ι} {x : ι} {f : ι → β} {v : β} (hold : ∀ a ∈ t, P a (f a)) (hnew : P x v) :
+    ∀ a ∈ insert x t, P a (Function.update f x v a) :=
+  (Function.forall_update_iff f (a := x) (b := v) (fun a u => a ∈ insert x t → P a u)).2
+    ⟨fun _ => hnew, fun a hax ha => hold a ((mem_insert.mp ha).resolve_left hax)⟩
+
+/-- Let `R` be a symmetric relation on an index type with decidable equality, and `Rel` a
+symmetric relation on values. If `Rel (f a) (f b)` for all `a, b ∈ t` with `R a b`,
+`Rel v (f b)` for all `b ∈ t` with `R x b`, and `R x x → Rel v v`, then
+`Rel (Function.update f x v a) (Function.update f x v b)` for all `a, b ∈ insert x t`
+with `R a b`. -/
+private lemma pairwise_insert_update {ι β : Type*} [DecidableEq ι] (R : ι → ι → Prop)
+    (Rel : β → β → Prop) (hR : ∀ ⦃a b⦄, R a b → R b a) (hRel : ∀ ⦃u w⦄, Rel u w → Rel w u)
+    {t : Finset ι} {x : ι} {f : ι → β} {v : β} (hold : ∀ a ∈ t, ∀ b ∈ t, R a b → Rel (f a) (f b))
+    (hnew : ∀ b ∈ t, R x b → Rel v (f b)) (hdiag : R x x → Rel v v) :
+    ∀ a ∈ insert x t, ∀ b ∈ insert x t, R a b →
+      Rel (Function.update f x v a) (Function.update f x v b) := by
+  refine forall_mem_insert_update
+    (fun a u => ∀ b ∈ insert x t, R a b → Rel u (Function.update f x v b)) (fun a ha => ?_) ?_
+  · exact forall_mem_insert_update (fun b w => R a b → Rel (f a) w) (hold a ha)
+      fun h => hRel (hnew a ha (hR h))
+  · exact forall_mem_insert_update (fun b w => R x b → Rel v w) hnew hdiag
+
 -- Embed in decreasing order of weight. The logarithmic level balances the size
 -- of the candidate set against the number of exclusions for each requirement.
 private lemma embed_requirements {α : Type*} [Fintype α] [Nonempty U]
@@ -477,35 +502,15 @@ private lemma embed_requirements {α : Type*} [Fintype α] [Nonempty U]
       rw [inter_comm]
       exact le_of_not_gt (fun h => hvnew
         (mem_biUnion.mpr ⟨y, mem_filter.mpr ⟨hy, hxy⟩, mem_filter.mpr ⟨hvJ, h⟩⟩))
-    have hothers {y : α} (hy : y ∈ s) (hyx : y ≠ x) : y ∈ t := mem_erase.mpr ⟨hyx, hy⟩
-    refine ⟨Function.update f x v, ?_, ?_, ?_⟩
-    · intro a ha b hb hab
-      by_cases hax : a = x <;> by_cases hbx : b = x
-      · exact hax.trans hbx.symm
-      · subst a
-        rw [Function.update_self, Function.update_of_ne hbx] at hab
-        exact (hvold (mem_image.mpr ⟨b, hothers hb hbx, hab.symm⟩)).elim
-      · subst b
-        rw [Function.update_of_ne hax, Function.update_self] at hab
-        exact (hvold (mem_image.mpr ⟨a, hothers ha hax, hab⟩)).elim
-      · rw [Function.update_of_ne hax, Function.update_of_ne hbx] at hab
-        exact hfi (hothers ha hax) (hothers hb hbx) hab
-    · intro y hy
-      by_cases hyx : y = x
-      · subst y; simpa using hvJ
-      · rw [Function.update_of_ne hyx]
-        exact hfA y (hothers hy hyx)
-    · intro a ha b hb hab
-      by_cases hax : a = x <;> by_cases hbx : b = x
-      · subst a; subst b
-        simp only [Function.update_self]
-        exact hdiag v (hzero ▸ hnest (Nat.zero_le _) hvJ)
-      · subst a
-        simpa [Function.update_of_ne hbx] using hedge b (hothers hb hbx) hab
-      · subst b
-        simpa [Function.update_of_ne hax, inter_comm] using hedge a (hothers ha hax) (hR hab)
-      · rw [Function.update_of_ne hax, Function.update_of_ne hbx]
-        exact hfR a (hothers ha hax) b (hothers hb hbx) hab
+    rw [← insert_erase hx]
+    refine ⟨Function.update f x v, ?_,
+      forall_mem_insert_update (fun a u => u ∈ A (tier a)) hfA hvJ, ?_⟩
+    · exact Set.injOn_iff_pairwise_ne.mpr <| pairwise_insert_update (· ≠ ·) (· ≠ ·)
+        (fun _ _ => Ne.symm) (fun _ _ => Ne.symm) (fun c hc d hd => hfi.ne hc hd)
+        (fun c hc _ hvc => hvold (mem_image.mpr ⟨c, hc, hvc.symm⟩)) (fun h => (h rfl).elim)
+    · exact pairwise_insert_update R (fun u w => threshold ≤ #(N u ∩ N w)) hR
+        (fun _ _ h => by rwa [inter_comm]) hfR hedge
+        (fun _ => hdiag v (hzero ▸ hnest (Nat.zero_le _) hvJ))
 
 end Embedding
 
@@ -675,27 +680,12 @@ private lemma choose_edges (n : ℕ) (occupied : Finset U) (hoccupied : #occupie
       · exact he' (mem_union_right _ (mem_product.mpr ⟨mem_univ _, hv'⟩))
     have hdisPart (b' : B) (hb' : b' ∈ s) : Disjoint (endpoints e) (endpoints (g b')) :=
       hdis.mono_right fun v hv => mem_union_right _ (mem_biUnion.mpr ⟨b', hb', hv⟩)
-    have hne_s {a : B} (ha : a ∈ s) : a ≠ b := fun h => hb (h ▸ ha)
-    refine ⟨Function.update g b e, ?_, ?_, ?_⟩
-    · intro a ha
-      rcases mem_insert.mp ha with rfl | ha
-      · simpa using he
-      · simpa [Function.update_of_ne (hne_s ha)] using hg a ha
-    · intro a ha
-      rcases mem_insert.mp ha with rfl | ha
-      · simpa using hdis.mono_right (subset_union_left (s₂ := s.biUnion fun b => endpoints (g b)))
-      · simpa [Function.update_of_ne (hne_s ha)] using hd a ha
-    · intro a ha a' ha' hne
-      by_cases ha₀ : a = b <;> by_cases ha₁ : a' = b
-      · exact (hne (ha₀.trans ha₁.symm)).elim
-      · subst a
-        simpa [Function.update_of_ne ha₁] using hdisPart a' ((mem_insert.mp ha').resolve_left ha₁)
-      · subst a'
-        simpa [Function.update_of_ne ha₀] using
-          (hdisPart a ((mem_insert.mp ha).resolve_left ha₀)).symm
-      · simpa [Function.update_of_ne ha₀, Function.update_of_ne ha₁] using
-          hpair a ((mem_insert.mp ha).resolve_left ha₀)
-            a' ((mem_insert.mp ha').resolve_left ha₁) hne
+    refine ⟨Function.update g b e, forall_mem_insert_update (fun a p => p ∈ C a) hg he,
+      forall_mem_insert_update (fun _ p => Disjoint (endpoints p) occupied) hd
+        (hdis.mono_right subset_union_left), ?_⟩
+    exact pairwise_insert_update (· ≠ ·) (fun p q => Disjoint (endpoints p) (endpoints q))
+      (fun _ _ => Ne.symm) (fun _ _ h => h.symm) hpair (fun b' hb' _ => hdisPart b' hb')
+      (fun h => (h rfl).elim)
 
 end EdgeReservoirs
 

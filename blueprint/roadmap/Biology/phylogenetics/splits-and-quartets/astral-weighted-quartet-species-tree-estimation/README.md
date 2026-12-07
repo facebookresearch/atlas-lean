@@ -6,3 +6,5 @@ Summary methods that estimate the species tree as the tree sharing the most quar
 - [Constrained dynamic programming for the weighted quartet score](constrained-dynamic-programming-for-weighted-quartet-score.md)
 - [Polynomial-time quartet species-tree dynamic programming](polynomial-time-quartet-species-tree-dynamic-programming/README.md)
 - [Quartet max-cut species tree estimation](quartet-max-cut-species-tree-estimation/README.md)
+- [SVD quartet score](svd-quartet-score.md)
+- [Flattening rank under the multispecies coalescent](flattening-rank-under-the-multispecies-coalescent.md)

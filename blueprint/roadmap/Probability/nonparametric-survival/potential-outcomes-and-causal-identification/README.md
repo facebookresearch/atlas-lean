@@ -80,6 +80,7 @@
 - [Violations of parallel trends and their dependence on the outcome scale](parallel-trends-violations-and-scale-dependence.md)
 - [A discontinuous untreated mean produces a jump with no treatment effect](discontinuous-untreated-mean-in-regression-discontinuity.md)
 - [Worst-case bounds for a mean with missing outcomes](worst-case-bounds-for-a-mean-with-missing-outcomes.md)
+- [Manski's bounds on a treatment effect](manski-treatment-bounds/README.md)
 - [A defier model in which the Wald ratio is not the complier effect](wald-ratio-with-defiers.md)
 
 ## Related topics
@@ -89,3 +90,27 @@
   ignorability.
 - [Structural causal models and counterfactuals](../../../ComputerScience/machine-learning/probabilistic-graphical-models/structural-causal-models-and-counterfactuals/README.md):
   potential outcomes defined as solutions of submodels, with consistency as a theorem.
+
+- [Expected Exposure Effect of consistent](expected-exposure-effect-of-consistent.md)
+
+- [Expected Exposure Effect of sufficient](expected-exposure-effect-of-sufficient.md)
+
+- [Expected Exposure Outcome eq of consistent](expected-exposure-outcome-eq-of-consiste.md)
+
+- [Expected Exposure Outcome eq sum div](expected-exposure-outcome-eq-sum-div.md)
+
+- [Exposure Probability eq measure Real](exposure-probability-eq-measure-real.md)
+
+- [Integrable exposure HTTotal](integrable-exposure-httotal.md)
+
+- [Unbiasedness under misspecification](integral-exposure-httotal-contrast.md)
+
+- [Integral exposure HTTotal eq sum expected Exposure Outcome](integral-exposure-httotal-eq-sum-expecte.md)
+
+- [Pop Var add const](pop-var-add-const.md)
+
+- [Pop Var eq zero iff](pop-var-eq-zero-iff.md)
+
+- [Set Integral eq exposure Probability mul](set-integral-eq-exposure-probability-mul.md)
+
+- [Set Integral exposure Specification Error](set-integral-exposure-specification-erro.md)

@@ -12,6 +12,7 @@ Inequalities relating entropies, divergences and mutual information, such as the
 - [Total variation and Pinsker's inequality](total-variation-and-pinsker-s-inequality/README.md)
 - [Gaussian channels and KL divergence](gaussian-channels-and-kl-divergence/README.md)
 - [Hypothesis testing, hashing and typicality](hypothesis-testing-hashing-and-typicality/README.md)
+- [Bosonic Fock states and passive beam splitters](bosonic-fock-states-and-passive-beam-splitters/README.md)
 - [Strong data processing and Dobrushin's coefficient](strong-data-processing-and-dobrushin-s-coefficie/README.md)
 - [Binary Pinsker inequality on the closed interval](binary-pinsker-of-mem-icc.md)
 - [I-projections](i-projections/README.md)

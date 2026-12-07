@@ -55,3 +55,4 @@
 - [PATHWIDTH belongs to NP](pathwidth-mem-np.md)
 - [SAT reduces to PATHWIDTH](sat-dec-poly-many-one-red-pathwidth.md)
 - [PATHWIDTH is NP-complete](pathwidth-np-complete.md)
+- [GATE MATRIX LAYOUT](gate-matrix-layout/README.md)

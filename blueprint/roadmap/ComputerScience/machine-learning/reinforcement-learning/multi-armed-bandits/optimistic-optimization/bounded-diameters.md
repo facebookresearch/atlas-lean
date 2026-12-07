@@ -18,8 +18,3 @@ strictly. They write the bound as $\sup_{x \in X_{h,i}} \ell(x_{h,i}, x) \le \de
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
   <https://hal.science/hal-00747575v5>), Section 3.2.2, Assumption 3 ("decreasing diameters").
-
-## Depends on
-
-- [Hierarchical partition](hierarchical-partition.md)
-- [Semi-metric](semi-metric.md)

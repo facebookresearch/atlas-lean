@@ -9,3 +9,4 @@
 - [MONROE MULTIWINNER (approval misrepresentation) belongs to NP](monroe-approval-mem-np.md)
 - [SAT reduces to MONROE MULTIWINNER (approval misrepresentation)](sat-dec-poly-many-one-red-monroe-approva.md)
 - [MONROE MULTIWINNER (approval misrepresentation) is NP-complete](monroe-approval-np-complete.md)
+- [CHAMBERLIN-COURANT WINNER DETERMINATION](chamberlin-courant-winner-determination/README.md)

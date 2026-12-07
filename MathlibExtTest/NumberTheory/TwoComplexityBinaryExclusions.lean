@@ -9,10 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.TwoComplexityBinaryExclusions
+import MathlibExt.NumberTheory.TwoComplexityComplexityLEqAddOneIff
+import MathlibExt.NumberTheory.TwoComplexityComplexityLPowAddPow
 import MathlibExt.NumberTheory.TwoComplexityLowerBound
+import MathlibExt.NumberTheory.TwoComplexityMax
 import Mathlib.Tactic.Linarith
 
-/-! # The 2-complexity of an even number with five set bits -/
+/-! # Tests for binary exclusions and powers of six -/
 
 namespace MathlibExtTest.NumberTheory.TwoComplexityBinaryExclusions
 
@@ -54,5 +57,71 @@ example : Real.logb 2 62 + 2 ≤ (complexityL 2 62 : ℝ) := by
   · decide
   · decide
   · decide
+
+-- The second power of six is independently a sum of two powers of two.
+example : complexityL 2 36 = 6 :=
+  complexityL_pow_add_pow 2 5 2 (by decide) (by decide) (by decide)
+
+-- The first exponent past the two-power cases has four set bits, not five.
+example : (216 : ℕ).bitIndices = [3, 4, 6, 7] := by decide
+
+-- At the upper endpoint, the displayed five powers and an explicit product give matching costs.
+example : complexityL 2 279936 = 21 := by
+  have hlower := logb_two_add_two_le_of_five_powers 279936 {7, 8, 10, 14, 18}
+    (by decide) (by decide) (by decide) (by decide)
+  have hlog : ((18 : ℕ) : ℝ) < Real.logb 2 (279936 : ℕ) := by
+    rw [Real.lt_logb_iff_rpow_lt (by norm_num) (by norm_num), Real.rpow_natCast]
+    norm_num
+  have hcost : 20 < complexityL 2 279936 := by
+    have h18 : ((18 : ℕ) : ℝ) = 18 := by norm_num
+    rw [h18] at hlog
+    exact_mod_cast (show (20 : ℝ) < (complexityL 2 279936 : ℝ) by linarith only [hlog, hlower])
+  have six : CanBuild 2 3 6 := CanBuild.base.add (CanBuild.base.mul CanBuild.base)
+  have square := six.mul six
+  have cube := square.mul six
+  have fourth := square.mul square
+  exact le_antisymm (complexityL_min_le (cube.mul fourth)) hcost
+
+-- Clients exercise the two-power case, the four-bit case, and the upper endpoint after a shift.
+example : complexityL 2 6 = 3 := complexityL_two_pow_mul_six_pow_eq 0 1 (by decide) (by decide)
+
+example : complexityL 2 432 = 10 := complexityL_two_pow_mul_six_pow_eq 1 3 (by decide) (by decide)
+
+example : complexityL 2 559872 = 22 :=
+  complexityL_two_pow_mul_six_pow_eq 1 7 (by decide) (by decide)
+
+-- At 6^8, the size bound rules out costs below 21, and the exact-cost classifications
+-- rule out both 21 and 22. Three squarings give a concrete 24-copy build.
+example : 23 ≤ complexityL 2 1679616 ∧ complexityL 2 1679616 ≤ 24 := by
+  have six : CanBuild 2 3 6 := CanBuild.base.add (CanBuild.base.mul CanBuild.base)
+  have square := six.mul six
+  have fourth := square.mul square
+  have build : CanBuild 2 24 1679616 := fourth.mul fourth
+  refine ⟨?_, complexityL_min_le build⟩
+  have best := complexityL_spec ⟨24, build⟩
+  have hsize := (canBuild_max 2 _ (by decide) best.one_le).2 _ best
+  have h21 : 21 ≤ complexityL 2 1679616 := by
+    by_contra! hc
+    have hp := Nat.pow_le_pow_right (by decide : 0 < 2)
+      (show complexityL 2 1679616 ≤ 20 by omega)
+    exact (by decide : ¬ (1679616 : ℕ) ≤ 2 ^ 20) (hsize.trans hp)
+  obtain ⟨hpow, hform⟩ := not_twoComplexity_forms_of_four_lt_bitIndices_length
+    (m := 20) (n := 1679616) (by decide)
+  have hne21 : complexityL 2 1679616 ≠ 21 := by
+    intro hc
+    obtain ⟨t, _, ht, heq⟩ := (complexityL_eq_add_one_iff 20 1679616
+      (by decide) (by decide) (by decide) (by decide)).mp hc
+    exact hpow ⟨t, 20, ht, heq.trans (add_comm _ _)⟩
+  have hne22 : complexityL 2 1679616 ≠ 22 := by
+    intro hc
+    exact hform ((complexityL_eq_add_two_iff 20 1679616
+      (by decide) (by decide) (by decide) (by decide)).mp hc)
+  omega
+
+example : 23 ≤ complexityL 2 1679616 ∧ complexityL 2 1679616 ≤ 24 :=
+  complexityL_two_pow_mul_six_pow_bounds 0 8 (by decide) (by decide)
+
+example : 29 ≤ complexityL 2 80621568 ∧ complexityL 2 80621568 ≤ 30 :=
+  complexityL_two_pow_mul_six_pow_bounds 3 9 (by decide) (by decide)
 
 end MathlibExtTest.NumberTheory.TwoComplexityBinaryExclusions

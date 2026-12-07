@@ -12,7 +12,7 @@ With $\varepsilon = \theta/(K - 1)$ and $\theta = 2Nu$ fixed, $K\varepsilon \to 
 
 - [Uniqueness of the Dirichlet stationary law under parent-independent mutation](dirichlet-stationary-law-under-parent-independent-mutation.md)
 - [Ranked masses of the stationary Fleming–Viot measure](../fleming-viot-processes/ranked-frequencies-are-poisson-dirichlet.md)
-- [Kimura–Crow limit](../../infinite-alleles-model-and-homozygosity/tendsto-eq-homozygosity.md)
+- [Kimura–Crow limit](../../allelic-diversity-and-sampling-formulas/infinite-alleles-model-and-homozygosity/tendsto-eq-homozygosity.md)
 
 ## Expansion
 

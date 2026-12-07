@@ -131,4 +131,33 @@ public theorem ramanujanTau_succ_modEq_triangular_sum_seven (n : ℕ) (hn : 0 < 
   simpa only [show ∀ t : ℕ, T[t] = t * (t + 1) / 2 from fun t => by
     rw [Nat.choose_two_right, Nat.add_sub_cancel, Nat.mul_comm (t + 1) t]] using hc
 
+-- At a contributing index, (2m + 1)² = 8Tₘ + 1 is divisible by seven.
+private theorem seven_dvd_triangle_weight {m t n : ℕ}
+    (h : m * (m + 1) / 2 + 7 * t + 1 = 7 * n) : 7 ∣ 2 * m + 1 := by
+  apply Nat.prime_seven.dvd_of_dvd_pow (n := 2)
+  have hs : (2 * m + 1) ^ 2 = 8 * (m * (m + 1) / 2) + 1 := by
+    rw [show 8 = 4 * 2 by decide, Nat.mul_assoc 4, Nat.mul_div_cancel' (Nat.two_dvd_mul_add_one m)]
+    ring
+  rw [hs]
+  omega
+
+/-- **Ramanujan's congruence modulo $7$.** Let $\tau(n) = \tau_{24}(n)$ be Ramanujan's tau
+function, the generalized tau function with $k = 24$. For every positive integer $n$,
+$\tau(7n) \equiv 0 \pmod 7$.
+
+Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
+Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
+Article A39, Corollary 8 (`integers-2024-A39-cor-8`). -/
+public theorem ramanujanTau_seven_mul_modEq_zero (n : ℕ) (hn : 0 < n) :
+    generalizedTau 24 (7 * n) ≡ 0 [ZMOD 7] := by
+  obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero (show 7 * n ≠ 0 by omega)
+  rw [hj]
+  refine (ramanujanTau_succ_modEq_triangular_sum_seven j (by omega)).trans ?_
+  apply Int.modEq_zero_iff_dvd.mpr
+  refine Finset.dvd_sum fun m _ => Finset.dvd_sum fun r _ => ?_
+  split_ifs with h
+  · have hw := seven_dvd_triangle_weight ((congrArg Nat.succ h).trans hj.symm)
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (Int.natCast_dvd_natCast.mpr hw) _) _
+  · exact dvd_zero _
+
 end MetaMathlibExt

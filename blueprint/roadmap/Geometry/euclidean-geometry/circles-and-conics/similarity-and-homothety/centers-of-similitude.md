@@ -1,22 +1,22 @@
 # Centers of similitude of two circles
 
-Let $\omega_1$ and $\omega_2$ be circles in the Euclidean plane with distinct centers $O_1 \ne O_2$ and distinct radii $r_1 \ne r_2$, both positive. For a point $Z$ and a real number $k \notin \{0, 1\}$ let $h_{Z,k}(X) = Z + k(X - Z)$ be the homothety with center $Z$ and ratio $k$. Put
+Let $V$ be a nontrivial real inner product space and $P$ a Euclidean affine space over $V$ (a metric space that is a normed additive torsor over $V$). Let $\omega_1$ and $\omega_2$ be spheres in $P$ with centers $O_1, O_2$ and positive radii $r_1, r_2$. For a point $Z$ and a real number $k \notin \{0, 1\}$ let $h_{Z,k}(X) = Z + k(X - Z)$ be the homothety with center $Z$ and ratio $k$. Put
 
-$$E = \frac{r_2 O_1 - r_1 O_2}{r_2 - r_1}, \qquad I = \frac{r_2 O_1 + r_1 O_2}{r_1 + r_2}.$$
+$$E = \frac{r_2 O_1 - r_1 O_2}{r_2 - r_1} \text{ if } r_1 \ne r_2, \quad E = O_1 \text{ if } r_1 = r_2, \qquad I = \frac{r_2 O_1 + r_1 O_2}{r_1 + r_2}.$$
 
-Then $h_{Z,k}$ maps $\omega_1$ onto $\omega_2$ if and only if $(Z, k) = (E, r_2/r_1)$ or $(Z, k) = (I, -r_2/r_1)$. Moreover, every line tangent to both $\omega_1$ and $\omega_2$ passes through $E$ or through $I$.
+Then $h_{Z,k}$ maps $\omega_1$ onto $\omega_2$ if and only if $(Z, k) = (E, r_2/r_1)$ or $(Z, k) = (I, -r_2/r_1)$. When $r_1 = r_2$ the first case would need $k = 1$, which is excluded.
+
+## Remarks
+
+In the Euclidean plane the spheres are circles, and for circles with distinct centers and distinct radii this says that two circles are homothetic in two ways, about the external and internal centers of similitude, which divide the line of centers externally and internally in the ratio of the radii (Johnson, §25, pp. 18–19).
+
+Moreover, every line tangent to both $\omega_1$ and $\omega_2$ passes through $E$ or through $I$.
 
 $E$ and $I$ are the external and internal centers of similitude: they divide $O_1 O_2$ externally and internally in the ratio $r_1 : r_2$. When $r_1 = r_2$ only $I$, the midpoint of $O_1 O_2$, remains, and the common external tangents are parallel to $O_1 O_2$. That a homothety maps a circle onto a circle is Mathlib's [`Metric.image_homothety_sphere`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Affine/AddTorsor.lean#L168 "Metric.image_homothety_sphere").
 
-Proof sketch: $h_{Z,k}$ maps $\omega_1$ onto the circle with center $Z + k(O_1 - Z)$ and radius $|k| r_1$, so it maps $\omega_1$ onto $\omega_2$ exactly when $|k| = r_2/r_1$ and $Z + k(O_1 - Z) = O_2$. A common tangent line is not parallel to $O_1 O_2$, since $r_1 \ne r_2$, and the point where it meets $O_1 O_2$ divides $O_1 O_2$ in the ratio $r_1 : r_2$ by similar right triangles.
+## Proof sketch
 
-## Depends on
-
-None among the pages; homotheties are defined in the statement.
-
-## Proof depends on
-
-None among the pages; the proof sketch above uses the image of a circle under a homothety, which Mathlib proves, and similar triangles.
+$h_{Z,k}$ maps $\omega_1$ onto the circle with center $Z + k(O_1 - Z)$ and radius $|k| r_1$, so it maps $\omega_1$ onto $\omega_2$ exactly when $|k| = r_2/r_1$ and $Z + k(O_1 - Z) = O_2$. A common tangent line is not parallel to $O_1 O_2$, since $r_1 \ne r_2$, and the point where it meets $O_1 O_2$ divides $O_1 O_2$ in the ratio $r_1 : r_2$ by similar right triangles.
 
 ## Related results
 

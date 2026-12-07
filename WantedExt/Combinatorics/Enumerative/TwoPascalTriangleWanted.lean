@@ -37,6 +37,7 @@ public import MathlibExt.NumberTheory.TribonacciEveryThirdTerm
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.TrinomialCoefficientRationalSeries
+public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingProgression
 
 /-!
 # The 2-Pascal triangle (Otmani)
@@ -57,63 +58,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Roots-of-unity filter for trinomial coefficients.** Write $\binom{n}{k}_2$ for the trinomial
-coefficient, the coefficient of $t^k$ in $(1 + t + t^2)^n$. Let $n$, $x$, $b$ be natural
-numbers with $x < b$, let $z \ne 0$ be a complex number, and let $w = e^{2\pi i/b}$. Then
-
-$$\sum_{k=0}^{\lfloor (2n - x)/b \rfloor} \binom{n}{x + bk}_2 z^{x + bk} =
-\frac{z^n}{b} \sum_{j=1}^{b} w^{j(n - x)} \left(1 + z w^j + \frac{1}{z w^j}\right)^n,$$
-
-where for $x > 2n$ the left side is $0$. The hypothesis $z \ne 0$ is implicit in the
-paper's $(z w^j)^{-1}$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 9 (`jis-2025-25.3.5-thm-9`). -/
-public theorem_wanted sum_trinomialCoefficient_arith_prog (n x b : ℕ) (hxb : x < b) (z : ℂ)
-    (hz : z ≠ 0) :
-    let w := Complex.exp (2 * Real.pi * Complex.I / b)
-    ∑ k ∈ Finset.range ((2 * n - x) / b + 1), (trinomialCoefficient n (x + b * k) : ℂ) *
-        z ^ (x + b * k) =
-      z ^ n * (1 / b) * ∑ j ∈ Finset.Icc 1 b,
-        w ^ ((j : ℤ) * ((n : ℤ) - x)) * (1 + z * w ^ j + (z * w ^ j)⁻¹) ^ n
-
-/-- **Alternating sums of trinomial coefficients in an arithmetic progression.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1 + t + t^2)^n$.
-For natural numbers $n$, $x$, $b$ with $b$ even and $x < b$,
-
-$$\sum_{k=0}^{2n} (-1)^k \binom{n}{x + bk}_2 = \frac{1}{b} \sum_{j=1}^{b}
-\cos\frac{\pi(n - x)(1 + 2j)}{b} \left(1 + 2\cos\frac{\pi(2j + 1)}{b}\right)^n.$$
-
-The paper sums over all $k \ge 0$ (the terms with $k > 2n$ vanish) and does not state
-$x < b$; without it the identity fails: for $n = 3$ and $b = x = 2$ the left side is $1$ and
-the right side is $0$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Corollary 11 (`jis-2025-25.3.5-cor-11`). -/
-public theorem_wanted sum_trinomialCoefficient_arith_prog_alternating (n x b : ℕ)
-    (hb : Even b) (hxb : x < b) :
-    ∑ k ∈ Finset.range (2 * n + 1), (trinomialCoefficient n (x + b * k) : ℝ) * (-1) ^ k =
-      1 / b * ∑ j ∈ Finset.Icc 1 b,
-        Real.cos (Real.pi * ((n : ℝ) - x) * (1 + 2 * j) / b) *
-          (1 + 2 * Real.cos (Real.pi * (2 * j + 1) / b)) ^ n
-
-/-- **Weighted diagonal sums of trinomial coefficients by coefficient extraction.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$,
-$[t^m]\,g$ for the coefficient of $t^m$ in a power series $g$, and $f_k = [t^k]\,f$. For every
-integer $n > 0$ and every formal power series $f \in \mathbb{Q}[[t]]$
-$$\sum_{k=0}^{\lfloor 2n/3 \rfloor} \binom{n-k}{k}_2 \frac{n}{n-k} f_k =
-[t^{2n}]\, \frac{(1-t+t^2)^{n-1}(3-4t+2t^2)}{1-t}\,
-f\!\left(\frac{t^3}{(1-t+t^2)(1-t)}\right).$$
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 32 (`jis-2025-25.3.5-thm-32`). -/
-public theorem_wanted sum_trinomialCoefficient_diagonal_weighted (n : ℕ) (hn : 0 < n)
-    (f : PowerSeries ℚ) :
-    ∑ k ∈ Finset.range (2 * n / 3 + 1),
-        (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * coeff k f =
-      coeff (2 * n) ((1 - X + X ^ 2) ^ (n - 1) * (3 - 4 * X + 2 * X ^ 2) * (1 - X)⁻¹ *
-        f.subst (X ^ 3 * ((1 - X + X ^ 2) * (1 - X))⁻¹))
 
 /-- **Trinomial coefficients along lines from a square-root series.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$, and
@@ -177,43 +121,6 @@ public theorem_wanted trinomialCoefficient_eq_coeff_alpha_mul_beta_pow (S Q : Po
     let α := -2 * (2 * Q + X ^ 2 * S - X) * (Q * (3 * X ^ 4 + 2 * X * S - X ^ 2 - 4))⁻¹
     let β := X * (X + S) * (2 * (1 - X ^ 2))⁻¹
     (trinomialCoefficient n k : ℚ) = coeff (2 * n) (α * β ^ k)
-
-/-- **Weighted diagonal sums of trinomial coefficients and the sequence A075115.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$. Let
-$(\lambda_m)$ be the integer sequence with $\lambda_0 = 3$, $\lambda_1 = 2$, $\lambda_2 = 0$ and
-$\lambda_{m+3} = 2\lambda_{m+2} - 2\lambda_{m+1} + 2\lambda_m$ (OEIS A075115). For every natural
-number $n \ge 1$,
-$2^n \sum_{k=0}^{\lfloor 2n/3 \rfloor} \binom{n-k}{k}_2 \frac{n}{n-k} = \lambda_{3n}$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Corollary 33 (`jis-2025-25.3.5-cor-33`). -/
-public theorem_wanted two_pow_mul_sum_trinomialCoefficient_diagonal_weighted (l : ℕ → ℤ)
-    (hl0 : l 0 = 3) (hl1 : l 1 = 2) (hl2 : l 2 = 0)
-    (hl : ∀ n, l (n + 3) = 2 * l (n + 2) - 2 * l (n + 1) + 2 * l n) (n : ℕ) (hn : 0 < n) :
-    2 ^ n * ∑ k ∈ Finset.range (2 * n / 3 + 1),
-        (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) = l (3 * n)
-
-/-- **Power-sum formula for weighted diagonal sums of trinomial coefficients.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$. Let
-$z, w \in \mathbb{C}$ and let $r_1, r_2, r_3 \in \mathbb{C}$ satisfy $r_1 + r_2 + r_3 = 2w$,
-$r_1 r_2 + r_1 r_3 + r_2 r_3 = 2w^2$ and $r_1 r_2 r_3 = z + w^3$, that is, let $r_1, r_2, r_3$
-be the zeros, with multiplicity, of $t^3 - 2wt^2 + 2w^2 t - (z + w^3)$. Then for every integer
-$n > 0$
-$$\sum_{k=0}^{\lfloor 2n/3 \rfloor} \binom{n-k}{k}_2 \frac{n}{n-k} w^{2n-3k} z^k =
-(w^2 - w r_1 + r_1^2)^n + (w^2 - w r_2 + r_2^2)^n + (w^2 - w r_3 + r_3^2)^n.$$
-
-The zeros (Cardano's $\alpha_{z,w}, \beta_{z,w}, \bar\beta_{z,w}$ in the paper) are given by
-Vieta's relations.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Corollary 36 (`jis-2025-25.3.5-cor-36`). -/
-public theorem_wanted sum_trinomialCoefficient_diagonal_weighted_power_sum (z w r₁ r₂ r₃ : ℂ)
-    (h₁ : r₁ + r₂ + r₃ = 2 * w) (h₂ : r₁ * r₂ + r₁ * r₃ + r₂ * r₃ = 2 * w ^ 2)
-    (h₃ : r₁ * r₂ * r₃ = z + w ^ 3) (n : ℕ) (hn : 0 < n) :
-    ∑ k ∈ Finset.range (2 * n / 3 + 1),
-        (trinomialCoefficient (n - k) k : ℂ) * n / (n - k : ℕ) * w ^ (2 * n - 3 * k) * z ^ k =
-      (w ^ 2 - w * r₁ + r₁ ^ 2) ^ n + (w ^ 2 - w * r₂ + r₂ ^ 2) ^ n +
-        (w ^ 2 - w * r₃ + r₃ ^ 2) ^ n
 
 end
 

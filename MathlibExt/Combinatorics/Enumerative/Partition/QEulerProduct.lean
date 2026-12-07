@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 public import Mathlib.RingTheory.PowerSeries.Expand
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.IsSquare
 
 /-!
 # The Euler products `f_k = (q^k; q^k)_∞`
@@ -21,6 +23,8 @@ congruence papers, as an infinite product in the coefficientwise topology.
 
 * James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
   Journal of Integer Sequences 27 (2024), Article 24.4.7, Section 2 (Euler product notation).
+* The first three positive-degree coefficients of the pentagonal series were checked in
+  `MathlibExtTest.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection`.
 * The proof of `qEulerProduct_eq_expand` is extracted from `represents_euler` in
   `MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection`.
 -/
@@ -51,6 +55,30 @@ theorem qEulerProduct_one : qEulerProduct 1 = pentagonalSeries ℤ := by
   simp only [qEulerProduct, one_mul]
   exact WithPiTopology.tprod_one_sub_X_pow ℤ
 
+/-- **The linear coefficient of the integral pentagonal series.** The coefficient of $q$
+is $-1$, from the pentagonal index $1$. -/
+theorem coeff_pentagonalSeries_one : coeff 1 (pentagonalSeries ℤ) = -1 := by
+  rw [show 1 = pentagonal 1 by norm_num [pentagonal_def], coeff_pentagonalSeries_pentagonal,
+    Int.negOnePow_one]
+  rfl
+
+/-- **The quadratic coefficient of the integral pentagonal series.** The coefficient of $q^2$
+is $-1$, from the pentagonal index $-1$. -/
+theorem coeff_pentagonalSeries_two : coeff 2 (pentagonalSeries ℤ) = -1 := by
+  rw [show 2 = pentagonal (-1) by norm_num [pentagonal_def], coeff_pentagonalSeries_pentagonal,
+    Int.negOnePow_neg, Int.negOnePow_one]
+  rfl
+
+/-- **The cubic coefficient of the integral pentagonal series.** The coefficient of $q^3$
+is zero, since $3$ is not a generalized pentagonal number. -/
+theorem coeff_pentagonalSeries_three : coeff 3 (pentagonalSeries ℤ) = 0 := by
+  apply coeff_pentagonalSeries_eq_zero
+  rintro ⟨j, hj⟩
+  have h := two_mul_natCast_pentagonal j
+  rw [hj] at h
+  norm_num at h
+  exact (show ¬ IsSquare (73 : ℤ) by norm_num) ⟨6 * j - 1, by nlinarith only [h]⟩
+
 /-- **Pentagonal series expansion of an Euler product.** For `k ≠ 0`, the Euler product
 $f_k$ is obtained from Euler's pentagonal series by substituting $q^k$ for $q$. -/
 theorem qEulerProduct_eq_expand (k : ℕ) (hk : k ≠ 0) :
@@ -65,6 +93,13 @@ theorem qEulerProduct_eq_expand (k : ℕ) (hk : k ≠ 0) :
     · simp [coeff_expand, hd]
   have prod := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) cont
   simpa [qEulerProduct, Function.comp_def, pow_mul] using prod.tprod_eq
+
+/-- **Substitution in an Euler product.** For positive indices $a$ and $b$, replacing $q$
+by $q^a$ in $f_b$ gives $f_{ab}$. -/
+theorem expand_qEulerProduct (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
+    expand a ha (qEulerProduct b) = qEulerProduct (a * b) := by
+  rw [qEulerProduct_eq_expand b hb, qEulerProduct_eq_expand (a * b) (Nat.mul_ne_zero ha hb),
+    expand_mul]
 
 /-- **Constant term of the Euler products.** For every natural number $k \ge 1$, the integer power
 series $f_k = \prod_{m \ge 1} (1 - q^{km})$ has constant coefficient $1$.

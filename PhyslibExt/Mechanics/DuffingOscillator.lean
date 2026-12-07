@@ -199,19 +199,26 @@ lemma duffingEnergy_orbital {m : ℝ} (hm : 0 < m) (c k β : ℝ) (p : ℝ × �
   field_simp
   ring
 
+/-- For `m > 0` and `c ≥ 0` the energy is nonincreasing on a convex set `s` along every curve
+`γ` with derivative `duffingField m c k β (γ t)` within `s` at each `t ∈ s`. -/
+private lemma duffingEnergy_antitoneOn_of_hasDerivWithinAt {m c k β : ℝ} (hm : 0 < m)
+    (hc : 0 ≤ c) {s : Set ℝ} (hs : Convex ℝ s) {γ : ℝ → ℝ × ℝ}
+    (hγ : ∀ t ∈ s, HasDerivWithinAt γ (duffingField m c k β (γ t)) s t) :
+    AntitoneOn (fun t => duffingEnergy m k β (γ t)) s := by
+  refine antitoneOn_of_hasDerivWithinAt_nonpos
+    (f' := fun t => duffingEnergyDeriv m k β (γ t) (duffingField m c k β (γ t))) hs
+    (fun t ht => (hasFDerivAt_duffingEnergy m k β (γ t)).continuousAt.comp_continuousWithinAt
+      (hγ t ht).continuousWithinAt) (fun t ht => ?_) (fun t _ => ?_)
+  · exact ((hasFDerivAt_duffingEnergy m k β (γ t)).comp_hasDerivWithinAt t
+      (hγ t (interior_subset ht))).mono interior_subset
+  · rw [duffingEnergy_orbital hm]
+    nlinarith [sq_nonneg (γ t).2]
+
 /-- For `m > 0` and `c ≥ 0` the energy is nonincreasing along every forward solution. -/
 lemma duffingEnergy_antitoneOn {m c k β : ℝ} (hm : 0 < m) (hc : 0 ≤ c) {γ : ℝ → ℝ × ℝ}
     (hγ : IsIntegralCurveOn γ (fun _ => duffingField m c k β) (Ici 0)) :
-    AntitoneOn (fun t => duffingEnergy m k β (γ t)) (Ici 0) := by
-  refine antitoneOn_of_hasDerivWithinAt_nonpos
-    (f' := fun t => duffingEnergyDeriv m k β (γ t) (duffingField m c k β (γ t))) (convex_Ici 0)
-    (fun t ht => (hasFDerivAt_duffingEnergy m k β (γ t)).continuousAt.comp_continuousWithinAt
-      (hγ.continuousWithinAt ht)) (fun t ht => ?_) (fun t _ => ?_)
-  · rw [interior_Ici] at ht
-    exact ((hasFDerivAt_duffingEnergy m k β (γ t)).comp_hasDerivWithinAt t
-      (hγ t (Set.mem_Ici.mpr (le_of_lt ht)))).mono interior_subset
-  · rw [duffingEnergy_orbital hm]
-    nlinarith [sq_nonneg (γ t).2]
+    AntitoneOn (fun t => duffingEnergy m k β (γ t)) (Ici 0) :=
+  duffingEnergy_antitoneOn_of_hasDerivWithinAt hm hc (convex_Ici 0) hγ
 
 /-- The energy derivative gives no exponential decay rate: for `m, k, β > 0`, no `α > 0` has
 `V' ≤ -α V` everywhere (at `v = 0`, `x ≠ 0` the left side is `0` and the right side negative). -/
@@ -252,16 +259,8 @@ lemma isForwardInvariant_duffingSublevel {m c k β : ℝ} (hm : 0 < m) (hk : 0 <
   have hen : ∀ t ∈ I, 0 ≤ t → duffingEnergy m k β (x t) ≤ duffingEnergy m k β p := by
     intro t ht ht0
     have hsub : Set.Icc 0 t ⊆ I := hIcc 0 h0I t ht
-    have hanti : AntitoneOn (fun s => duffingEnergy m k β (x s)) (Set.Icc 0 t) := by
-      refine antitoneOn_of_hasDerivWithinAt_nonpos
-        (f' := fun s => duffingEnergyDeriv m k β (x s) (duffingField m c k β (x s)))
-        (convex_Icc 0 t) (fun s hs => ?_) (fun s hs => ?_) (fun s _ => ?_)
-      · exact ((hasFDerivAt_duffingEnergy m k β (x s)).comp_hasDerivAt s
-          (hderiv s (hsub hs))).continuousAt.continuousWithinAt
-      · exact ((hasFDerivAt_duffingEnergy m k β (x s)).comp_hasDerivAt s
-          (hderiv s (hsub (interior_subset hs)))).hasDerivWithinAt
-      · rw [duffingEnergy_orbital hm]
-        nlinarith [sq_nonneg (x s).2]
+    have hanti := duffingEnergy_antitoneOn_of_hasDerivWithinAt hm hc (convex_Icc 0 t)
+      fun s hs => (hderiv s (hsub hs)).hasDerivWithinAt
     have := hanti ⟨le_refl 0, ht0⟩ ⟨ht0, le_refl t⟩ ht0
     simpa [hx0] using this
   have hS : IsCompact {q : ℝ × ℝ | duffingEnergy m k β q ≤ r} :=
