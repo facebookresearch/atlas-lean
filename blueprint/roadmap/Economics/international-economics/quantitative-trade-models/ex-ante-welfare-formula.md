@@ -10,9 +10,8 @@ the change in country $j$'s domestic expenditure share is
 
 $$\hat\lambda_{jj} = \frac{1}{\sum_{i=1}^{n}\lambda_{ij}(\hat w_i\hat\tau_{ij})^{\varepsilon}},$$
 
-and, if the path hypothesis (P) of the [welfare formula](ex-post-welfare-formula.md) holds for this change, the change in real income is $\hat W_j = \hat\lambda_{jj}^{1/\varepsilon}$.
+and the change in real income is $\hat W_j = \hat\lambda_{jj}^{1/\varepsilon}$.
 
-**Proof.** The first two displays are parts 3 and 2 of [ex ante changes in trade shares under the strong CES restriction](ex-ante-trade-shares.md) (with $y_i = Y_i$). Since only variable trade costs change and $\tau'_{jj} = \tau_{jj}$, the change is a foreign shock in country $j$. R3′ implies R3 with the same $\varepsilon$, so under (P) the [welfare formula](ex-post-welfare-formula.md) gives $\hat W_j = \hat\lambda_{jj}^{1/\varepsilon}$.
 
 ## Depends on
 

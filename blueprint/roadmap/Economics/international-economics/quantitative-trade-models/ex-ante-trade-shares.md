@@ -14,21 +14,10 @@ Let a [quantitative trade model](quantitative-trade-model.md) satisfy R1, R2 and
 
     (11)
 
-3. For every country $i$,
+3. For every country $i \ne j$,
 
     $$\hat w_iY_i = \sum_{j'=1}^n\frac{\lambda_{ij'}(\hat w_i\hat\tau_{ij'})^{\varepsilon}}{\sum_{i'=1}^n\lambda_{i'j'}(\hat w_{i'}\hat\tau_{i'j'})^{\varepsilon}}\,\hat w_{j'}Y_{j'}. \tag{12}$$
 
-**Proof.** By [home income and entry under balanced trade and constant profit shares](home-income-and-entry-under-r1-r2.md), applied to every country, $\hat N_i = 1$ and $\hat Y_i = \hat w_i$ for all $i$. The coefficients $\chi_{ij'}$ of R3′ depend only on structural parameters other than $\tau$, so they are the same in both equilibria.
-
-(1) R3′ in the new equilibrium gives
-
-$$\lambda'_{ij'} = \chi_{ij'}N_i(w'_i\tau'_{ij'})^\varepsilon/\sum_{i'}\chi_{i'j'}N_{i'}(w'_{i'}\tau'_{i'j'})^\varepsilon.$$
-
-Write $w'_i\tau'_{ij'} = (w_i\tau_{ij'})\hat w_i\hat\tau_{ij'}$, and divide numerator and denominator by $D_{j'} = \sum_{i'}\chi_{i'j'}N_{i'}(w_{i'}\tau_{i'j'})^\varepsilon$. R3′ in the initial equilibrium says $\chi_{ij'}N_i(w_i\tau_{ij'})^\varepsilon/D_{j'} = \lambda_{ij'}$.
-
-(2) Take $i = j' = j$ in (1) and use $\hat w_j\hat\tau_{jj} = 1$.
-
-(3) By R1 in the new equilibrium, $Y'_i = \sum_{j'}X'_{ij'} = \sum_{j'}\lambda'_{ij'}Y'_{j'}$. Substitute (1), $Y'_i = \hat w_iY_i$ and $Y'_{j'} = \hat w_{j'}Y_{j'}$.
 
 ## Depends on
 
@@ -36,7 +25,7 @@ Write $w'_i\tau'_{ij'} = (w_i\tau_{ij'})\hat w_i\hat\tau_{ij'}$, and divide nume
 
 ## Proof depends on
 
-- [Home income and entry under balanced trade and constant profit shares](home-income-and-entry-under-r1-r2.md)
+No page.
 
 ## Sources
 

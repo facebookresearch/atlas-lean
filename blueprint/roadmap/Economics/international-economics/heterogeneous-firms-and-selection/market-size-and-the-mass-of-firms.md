@@ -17,11 +17,6 @@ In the [industry equilibrium with heterogeneous firms](melitz-industry-model.md)
 
     the CES quantity and price indices equal $M^{\sigma/(\sigma-1)} q(\tilde\varphi)$ and $M^{1/(1-\sigma)} p(\tilde\varphi)$: those of $M$ identical firms of productivity $\tilde\varphi$.
 
-**Proof (following the chapter).** Free entry and $\pi(\varphi) = 0$ for $\varphi < \varphi^*$ give $\int_{\varphi^*}^\infty \pi \, dG = w f_E$, so active firms earn on average $\bar\pi = w f_E/(1 - G(\varphi^*))$; each active firm has $\pi(\varphi) = r(\varphi)/\sigma - wf$, so $\bar r = \sigma(\bar\pi + wf)$. Aggregate profit is $\Pi = M\bar\pi = [1 - G(\varphi^*)]M_E\bar\pi = wM_E f_E$, and factor-market clearing $L = (R - \Pi)/w + M_E f_E$ gives $R = wL$; then $M = R/\bar r$. For part 3, $p(\varphi)^{1-\sigma}$ is proportional to $\varphi^{\sigma-1}$, so
-
-$$P^{1-\sigma} = M\int_{\varphi^*}^\infty p(\varphi)^{1-\sigma} dG(\varphi)/(1 - G(\varphi^*)) = M p(\tilde\varphi)^{1-\sigma},$$
-
-and similarly for the quantity index.
 
 ## Depends on
 

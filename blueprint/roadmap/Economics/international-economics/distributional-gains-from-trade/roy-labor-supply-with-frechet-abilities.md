@@ -12,15 +12,6 @@ and $\xi_{ig} = \Gamma(1 - 1/\kappa_{ig})$.
 2. The efficiency units they supply are $Z_{igs} = \xi_{ig} \Phi_{ig} \pi_{igs} L_{ig}/w_{is}$.
 3. Consequently expected income per worker, $w_{is} Z_{igs}/(\pi_{igs} L_{ig}) = \xi_{ig} \Phi_{ig}$, is the same in every sector, sector $s$'s share of group income is $\pi_{igs}$, and $Y_{ig} = \xi_{ig} \Phi_{ig} L_{ig}$.
 
-**Proof.** Write $\kappa = \kappa_{ig}$ and $a_k = A_{igk} w_{ik}^{\kappa}$, so that $\Phi_{ig}^{\kappa} = \sum_k a_k$. The earnings $w_{ik} z_k$ in the different sectors are independent with $\Pr[w_{ik} z_k \le x] = e^{-a_k x^{-\kappa}}$ for $x > 0$. For the maximum $Y = \max_k w_{ik} z_k$, and for $x > 0$,
-
-$$\Pr\bigl[Y \le x \text{ and } s \text{ is chosen}\bigr] = \int_0^x \prod_{k \ne s} e^{-a_k y^{-\kappa}} \, d\bigl(e^{-a_s y^{-\kappa}}\bigr) = \frac{a_s}{\Phi_{ig}^{\kappa}} e^{-\Phi_{ig}^{\kappa} x^{-\kappa}},$$
-
-so sector $s$ is chosen with probability $\pi_{igs} = a_s/\Phi_{ig}^{\kappa}$, and conditionally on that choice $Y$ has the Fréchet law $e^{-\Phi_{ig}^{\kappa} x^{-\kappa}}$, whose mean is $\Phi_{ig}\Gamma(1 - 1/\kappa) = \xi_{ig}\Phi_{ig}$ (finite as $\kappa > 1$; substitute $u = \Phi_{ig}^{\kappa} y^{-\kappa}$ in Euler's integral). Hence
-
-$$w_{is} Z_{igs} = L_{ig} E[Y \, \mathbf 1\{s \text{ chosen}\}] = \xi_{ig}\Phi_{ig}\pi_{igs}L_{ig},$$
-
-which is part 2, and part 3 follows by dividing and summing over $s$.
 
 ## Depends on
 

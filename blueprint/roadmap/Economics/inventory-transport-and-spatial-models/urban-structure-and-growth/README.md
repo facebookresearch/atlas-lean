@@ -4,7 +4,7 @@ Rossi-Hansberg and Wright build a stochastic growth model in which production ha
 
 ## Idea
 
-Cities trade a local external effect in production against commuting costs that rise with city size, and the number of cities in each industry is a choice. The source shows that, with the optimal number of cities, industry output has constant returns in industry aggregates ([Proposition 2](aggregate-constant-returns-to-scale.md)); the existence and uniqueness of the efficient allocation is stated on a page that still has to be broken down into ready statements.
+Cities trade a local external effect in production against commuting costs that rise with city size, and the number of cities in each industry is a choice. The source shows that, with the optimal number of cities, industry output has constant returns in industry aggregates ([Proposition 2](aggregate-constant-returns-to-scale.md)); the existence and uniqueness of the symmetric Pareto-efficient allocation, the first part of the source's Proposition 1, is stated on [its own page](existence-and-efficiency-of-equilibrium.md).
 
 ## Statements
 

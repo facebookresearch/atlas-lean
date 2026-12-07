@@ -16,7 +16,6 @@ Utility multiplies the quantity $z$ of the homogeneous good by the quality $q$ o
 - [Demand for an entrant into an empty quality segment is unbounded](empty-segment-entrant-demand.md)
 - [Upward shift in incomes and the numbers of varieties in autarky](income-shift-and-autarky-varieties.md)
 - [Scale and composition decomposition of the welfare index](welfare-index-decomposition.md)
-- [A shift of variety toward high quality favors high incomes](variety-shift-favors-high-incomes.md)
 - [Trade equilibrium with incomplete specialization and two quality levels](trade-equilibrium-with-incomplete-specialization.md)
 - [Incomplete specialization when trade costs are high](incomplete-specialization-for-high-trade-costs.md)
 - [Larger country exports high quality in the two-quality trade equilibrium](larger-country-exports-high-quality.md)

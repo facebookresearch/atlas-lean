@@ -7,7 +7,6 @@ In the [small open economy with internal geography](small-open-economy-with-inte
 1. the country exports $X$ if $p_A/p^* < e^{-2\tau_0}$ and is in international autarky if $e^{-2\tau_0} < p_A/p^* < e^{2\tau_0}$, whatever the internal geography ($\tau_1$, $\bar\ell$ and the land distribution);
 2. if the country exports $X$ but is not fully specialized, there is a boundary $b$ such that the coastal region $[0, b)$ trades with RoW and specializes in $X$, while the interior region $[b, \bar\ell]$ is in autarky and incompletely specialized; relative prices are $p(\ell) = p^* e^{-2(\tau_0 + \tau_1 \min(\ell, b))}$, and the interior region exists if and only if $e^{-2(\tau_0 + \tau_1\bar\ell)} < p_A/p^*$.
 
-**Proof sketch (the source's).** If the country exports $X$, every location trading with RoW produces $X$, and no-arbitrage gives $p(\ell) \ge p^* e^{-2(\tau_0 + \tau_1\ell)}$. Locations where this bound exceeds $p_A$ cannot be in autarky and specialize in $X$, while autarkic locations have $p(\ell) = p_A$. The bound is continuous and strictly decreasing in $\ell$, so the boundary $b$ is the point where it equals $p_A$ if there is one in $[0, \bar\ell]$, and $b = \bar\ell$ otherwise; given $b$, labor-market clearing determines the real wage. A country with $p_A/p^* < e^{-2\tau_0}$ that did not export $X$, or one with $e^{-2\tau_0} < p_A/p^* < e^{2\tau_0}$ that traded, would violate the no-arbitrage conditions at the ports.
 
 ## Depends on
 

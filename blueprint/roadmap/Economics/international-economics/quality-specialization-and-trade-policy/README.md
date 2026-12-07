@@ -9,7 +9,6 @@ With zero trade costs consumers in both countries face the same varieties, so th
 ## Statements
 
 - [Integrated equilibrium of the two-country quality model](integrated-equilibrium.md)
-- [Opening to costless trade: the welfare index changes monotonically in income](opening-to-costless-trade-welfare-pattern.md)
 - [National demands at the integrated equilibrium: size and income comparisons](integrated-demand-comparisons.md)
 - [Two-quality trade with each quality made in one country](specialized-trade-configuration.md)
 - [A tariff with rebated revenue shifts variety toward high quality](tariff-with-revenue-rebate.md)

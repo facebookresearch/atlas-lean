@@ -8,17 +8,6 @@ be the domestic sales of a firm of country $k$, so that each of its varieties se
 
 **Theorem.** $X_H > 0$: the larger country is a net exporter of the high-quality good.
 
-**Proof.** *Net exports.* The equilibrium conditions say $d^R_q = d^P_q = x_q/(1 + \lambda_q)$, so $X_q = \frac{\lambda_qx_q}{1 + \lambda_q}(n^R_q - n^P_q)$, which by part 3 of the [trade-equilibrium theorem](trade-equilibrium-with-incomplete-specialization.md) has the sign of $\tilde n^R_q - \tilde n^P_q$. It remains to show $\tilde n^R_H > \tilde n^P_H$.
-
-*Reduction to one variable.* Write $x'_q = x_q/(1 + \lambda_q)$. As in the proof of the [unique autarky equilibrium](unique-autarky-equilibrium-with-two-qualities.md), applied with $x'_q$ in place of $x_q$, the positive solution in country $k$ is $\tilde n^k_L = t^kN^k/x'_L$, $\tilde n^k_H = (1 - t^k)N^k/x'_H$, where $t^k \in (0, 1)$ is the unique zero of $h^k(t) = \mathbb E[r^k(y; t)] - t$ (the expectation under the common distribution $G^R = G^P$), with
-
-$$r^k(y; t) = \frac{1}{1 + \beta^k(t)\,\phi_H(y)/\phi_L(y)}, \qquad \beta^k(t) = \frac{\bigl((1 - t)N^k/x'_H\bigr)^{\theta_H}}{\bigl(tN^k/x'_L\bigr)^{\theta_L}} = \frac{\bigl((1 - t)/x'_H\bigr)^{\theta_H}}{\bigl(t/x'_L\bigr)^{\theta_L}}\,(N^k)^{\theta_H - \theta_L};$$
-
-that proof also shows that $h^k$ is continuous, positive near $0$ and negative near $1$, so by the intermediate value theorem $h^k > 0$ on $(0, t^k)$ and $h^k < 0$ on $(t^k, 1)$.
-
-*Comparison.* Fix $t \in (0, 1)$. Since $\theta_H - \theta_L > 0$ and $N^R > N^P$, $\beta^R(t) > \beta^P(t)$, so $r^R(y; t) < r^P(y; t)$ for every income $y$. Both functions take values in $(0, 1)$, so $\mathbb E[r^P(y; t) - r^R(y; t)] > 0$, the expectation of a positive function; hence $h^R(t) < h^P(t)$ for every $t \in (0, 1)$.
-
-*Conclusion.* $h^P(t^R) > h^R(t^R) = 0$, so $t^R \in (0, t^P)$ by the sign pattern of $h^P$. Therefore $\tilde n^R_H = (1 - t^R)N^R/x'_H > (1 - t^P)N^P/x'_H = \tilde n^P_H$.
 
 ## Depends on
 

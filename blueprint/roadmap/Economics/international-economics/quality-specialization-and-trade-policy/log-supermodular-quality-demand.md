@@ -8,25 +8,6 @@ $$\frac{G^{k'}_{q'}(\tilde n)}{G^{k'}_q(\tilde n)} > \frac{G^k_{q'}(\tilde n)}{G
 
 that is, $G^k_q(\tilde n)$ is strictly log-supermodular in $(q, k)$. The same holds with $G^k_q$ multiplied by any populations $N^k > 0$.
 
-**Proof.** Put $D(y) = \sum_\omega\tilde n_\omega^{\theta_\omega}\phi_\omega(y) > 0$; it does not depend on the country. For each country $j$ define the density on $[y_{\min}, \infty)$
-
-$$w^j(y) = \frac{\phi_q(y)g^j(y)/D(y)}{\int_{y_{\min}}^\infty\phi_q(z)g^j(z)/D(z)\,dz};$$
-
-the integral is finite and positive, since $0 < \phi_q/D \le \tilde n_q^{-\theta_q}$ and $g^j > 0$ there. Let
-
-$$\psi(y) = \phi_{q'}(y)/\phi_q(y) = e^{(q' - q)y + c_qq - c_{q'}q' + \theta_q - \theta_{q'}},$$
-
-which is continuous and strictly increasing because $q' > q$. Then $\psi w^j$ is integrable, since $\phi_{q'}/D \le \tilde n_{q'}^{-\theta_{q'}}$, and by (22)
-
-$$\frac{G^j_{q'}(\tilde n)}{G^j_q(\tilde n)} = \frac{\tilde n_{q'}^{\theta_{q'} - 1}}{\tilde n_q^{\theta_q - 1}}\int_{y_{\min}}^\infty\psi(y)w^j(y)\,dy.$$
-
-So it suffices to show $\int\psi w^{k'} > \int\psi w^k$.
-
-The ratio $R(y) = w^{k'}(y)/w^k(y)$ is a positive constant times $g^{k'}(y)/g^k(y)$, so by Assumption 2 it is strictly increasing on $[y_{\min}, \infty)$. Since $\int w^{k'} = \int w^k = 1$, $R$ cannot be $< 1$ everywhere, nor $\ge 1$ everywhere: in that case $R > 1$ except possibly at $y_{\min}$, and $\int w^{k'} > \int w^k$. So $y_0 = \inf\{y \ge y_{\min} : R(y) \ge 1\}$ is a finite number, $R < 1$ on $[y_{\min}, y_0)$ and $R > 1$ on $(y_0, \infty)$. Hence $w^{k'} - w^k < 0$ on $[y_{\min}, y_0)$ and $> 0$ on $(y_0, \infty)$, while $\psi - \psi(y_0)$ has the same signs there. Therefore
-
-$$\int\psi w^{k'} - \int\psi w^k = \int_{y_{\min}}^\infty\bigl(w^{k'}(y) - w^k(y)\bigr)\bigl(\psi(y) - \psi(y_0)\bigr)\,dy > 0,$$
-
-because the integrand is positive except at $y_0$ (and the term $\psi(y_0)\int(w^{k'} - w^k)$ vanishes). Multiplying $G^j_q$ by $N^j$ does not change the ratio over $q$.
 
 ## Depends on
 
@@ -34,7 +15,7 @@ because the integrand is positive except at $y_0$ (and the term $\psi(y_0)\int(w
 
 ## Proof depends on
 
-No page: the proof compares two integrals through a single sign change, as shown above.
+No page.
 
 ## Sources
 

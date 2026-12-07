@@ -4,7 +4,6 @@ In the [small open economy with internal geography](small-open-economy-with-inte
 
 **Theorem.** A reduction in the international trade cost $\tau_0$ or in the domestic trade cost $\tau_1$ moves the boundary inland, to some $b' > b$, and causes migration from the region $[c, \bar\ell]$ into the region $[0, c]$ for some $c \in (b, b')$. A lower $\tau_0$ raises the population density $n(0)$ at the ports, while a lower $\tau_1$ lowers it.
 
-**Proof sketch (the source's).** By the boundary condition, $b$ decreases in $\tau_0$ and $\tau_1$, so lower trade costs give $b' > b$. In the new equilibrium density falls with distance in the coastal region no faster, in relative terms, than before, and national labor-market clearing forces $n'(b) > n(b)$ while $n'(b') < n(b')$; continuity gives $c \in (b, b')$ with $n'(\ell) > n(\ell)$ exactly for $\ell < c$. At the ports, a lower $\tau_0$ raises the relative price of $X$ uniformly and raises $n(0)$, while a lower $\tau_1$ flattens the price gradient and lowers $n(0)$.
 
 ## Depends on
 

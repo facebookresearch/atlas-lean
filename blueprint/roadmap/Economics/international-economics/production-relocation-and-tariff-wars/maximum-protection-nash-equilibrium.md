@@ -4,7 +4,6 @@ In [Ossa's two-country model](ossa-two-country-model.md), suppose the two govern
 
 **Theorem.** The game has a unique Nash equilibrium, $(t_{21}, t_{12}) = (\bar t, \bar t)$.
 
-**Proof.** By the [equilibrium price indices](equilibrium-price-indices.md), $G_1$ is strictly decreasing in $t_{21}$ for every $t_{12}$, so $V_1 = \mu^{\mu}(1-\mu)^{1-\mu}L_1G_1^{-\mu}$ is strictly increasing in $t_{21}$, and $t_{21} = \bar t$ is country $1$'s strictly dominant strategy; symmetrically for country $2$.
 
 ## Depends on
 

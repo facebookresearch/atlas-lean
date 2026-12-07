@@ -16,17 +16,6 @@ the index with which, in the source, the average welfare of consumers with incom
 3. *(Autarky, (13).)* If $m_q = n_q$ are the numbers of varieties of an economy with population $N(s) > 0$ (differentiable) and break-even sales $x_q$ satisfying the aggregate demand condition $n_Lx_L + n_Hx_H = N$, and $r_q = n_qx_q/N$, then $S = \dot N$.
 4. *(Trade, (17).)* If $m_q = \tilde n^k_q$ are the effective numbers of country $k$, with fixed population $N^k$ and differentiable $\lambda_q(s) \in (0, 1)$, satisfying $\tilde n^k_Lx_L/(1 + \lambda_L) + \tilde n^k_Hx_H/(1 + \lambda_H)$ ${}= N^k$, and $r_q = \tilde n^k_qx_q/\bigl((1 + \lambda_q)N^k\bigr)$, then $S = r_H\,\dot{(1 + \lambda_H)} + r_L\,\dot{(1 + \lambda_L)}$.
 
-**Proof.** (1) $\ln v = \ln\sum_q e^{\theta_q\ln m_q}\phi_q$, so $d\ln v/ds = \sum_q\theta_q\dot m_q\,m_q^{\theta_q}\phi_q/v$.
-
-(2) Since $r_H + r_L = 1$, $\dot m_H = S + r_L(\dot m_H - \dot m_L)$ and $\dot m_L = S - r_H(\dot m_H - \dot m_L)$. Substituting in (1) gives the coefficient $\theta_H\rho_H + \theta_L\rho_L$ for $S$ and
-
-$$\theta_H\rho_Hr_L - \theta_L\rho_Lr_H = r_Hr_L(\theta_H\rho_H/r_H - \theta_L\rho_L/r_L)$$
-
-for $\dot m_H - \dot m_L$.
-
-(3) Differentiating $n_Lx_L + n_Hx_H = N$ and dividing by $N$ gives $r_L\dot n_L + r_H\dot n_H = \dot N$; the $r_q$ are positive and sum to $1$.
-
-(4) Differentiating the constraint and dividing by $N^k$ gives $\sum_qr_q(\dot{\tilde n}{}^k_q - \dot{(1 + \lambda_q)}) = 0$; the $r_q$ are positive and sum to $1$.
 
 ## Depends on
 
@@ -34,7 +23,7 @@ for $\dot m_H - \dot m_L$.
 
 ## Proof depends on
 
-No page: the proof differentiates and substitutes, as shown above.
+No page.
 
 ## Sources
 

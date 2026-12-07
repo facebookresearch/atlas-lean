@@ -11,9 +11,6 @@ with $\rho_q(y)$ held at its given value, and its profit is $\pi(p) = (p - c_q)\
 1. $\pi$ has a unique maximizer on $\mathbb R$, the price $p_q = c_q + \theta_q/q$; so the absolute mark-up $\theta_q/q$ is common to all varieties of quality $q$.
 2. For two qualities $L < H$, the mark-up on quality $H$ exceeds that on quality $L$ if and only if $\theta_H/H > \theta_L/L$.
 
-**Proof.** (1) Put $s = (p - c_q)q/\theta_q$, an increasing affine bijection of $p$ onto $\mathbb R$. Then $\pi(p) + f_q = A\,(\theta_q/q)\,e^{-c_qq/\theta_q}\,s\,e^{-s}$, with a positive constant factor. For $s \le 0$, $se^{-s} \le 0 < e^{-1}$. For $s > 0$, the inequality $e^u \ge 1 + u$, with equality only at $u = 0$, applied at $u = s - 1$ gives $e^{s - 1} \ge s$, that is $se^{-s} \le e^{-1}$, with equality only at $s = 1$. So $se^{-s}$ is uniquely maximized at $s = 1$, that is at $p = c_q + \theta_q/q$.
-
-(2) The mark-ups are $\theta_H/H$ and $\theta_L/L$ by (1).
 
 ## Depends on
 
@@ -21,7 +18,7 @@ with $\rho_q(y)$ held at its given value, and its profit is $\pi(p) = (p - c_q)\
 
 ## Proof depends on
 
-No page: the proof uses the inequality $e^u \ge 1 + u$, as shown above.
+No page.
 
 ## Sources
 
