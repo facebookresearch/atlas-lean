@@ -43,7 +43,10 @@ nonnegative. The initial backlog is measured at time zero before any arrivals at
 `postwork n` includes the demand at index `n` but not any later indexed demands, even those
 at the same time. The real-time observation `workload` is specified only at nonnegative times.
 At a time with tied arrivals, it observes the workload after the entire batch: earlier ties
-have empty half-open gaps. -/
+have empty half-open gaps.
+
+Source: I. Adan and J. Resing, *Queueing Systems*, §9.4, for the workload laws.
+The indexed ties and initial-backlog conventions are specified here. -/
 structure IsWorkConservingTrace (arrival demand : ℕ → ℝ) (initial : ℝ)
     (postwork : ℕ → ℝ) (workload : ℝ → ℝ) : Prop where
   arrival_mono : Monotone arrival
@@ -63,7 +66,9 @@ variable {arrival demand : ℕ → ℝ} {initial : ℝ}
 
 /-- For two traces that both satisfy `IsWorkConservingTrace` and have the same arrival times,
 demands and initial backlog, the workloads immediately after processing each indexed arrival
-agree, including intermediate values at simultaneous arrivals. -/
+agree, including intermediate values at simultaneous arrivals.
+
+Source: Derived here. -/
 lemma workloadAtArrival_eq_of_same_arrivals
     (h₁ : IsWorkConservingTrace arrival demand initial postwork₁ workload₁)
     (h₂ : IsWorkConservingTrace arrival demand initial postwork₂ workload₂) :
@@ -75,7 +80,10 @@ lemma workloadAtArrival_eq_of_same_arrivals
 
 /-- The real-time workloads of two work-conserving unit-rate traces with the same arrival times,
 service demands and initial backlog agree at every `t ≥ 0`. At an arrival time, this is the
-workload after all arrivals at that time. -/
+workload after all arrivals at that time.
+
+Source: I. Adan and J. Resing, *Queueing Systems*, §9.4, for the workload observation.
+The equality for indexed traces is derived here. -/
 lemma workload_eq_of_same_arrivals
     (h₁ : IsWorkConservingTrace arrival demand initial postwork₁ workload₁)
     (h₂ : IsWorkConservingTrace arrival demand initial postwork₂ workload₂) :
@@ -97,7 +105,9 @@ lemma workload_eq_of_same_arrivals
       workloadAtArrival_eq_of_same_arrivals h₁ h₂]
 
 /-- The busy times (nonnegative times with strictly positive workload) are the same for two
-work-conserving unit-rate traces with the same arrival times, demands and initial backlog. -/
+work-conserving unit-rate traces with the same arrival times, demands and initial backlog.
+
+Source: Derived here. -/
 lemma busySet_eq_of_same_arrivals
     (h₁ : IsWorkConservingTrace arrival demand initial postwork₁ workload₁)
     (h₂ : IsWorkConservingTrace arrival demand initial postwork₂ workload₂) :
@@ -115,13 +125,20 @@ private lemma degree_nonneg {ι : Type*} {pool : ι →₀ ℝ} (h : ∀ j, 0 �
 `served s j` records cumulative service to customer `j` by elapsed time `s`, capped by that
 customer's starting requirement. Service and unused capacity start at zero and are nondecreasing.
 Together they use exactly `s` units of time; unused capacity is positive only if every customer
-has been exhausted. Monotonicity and the unit capacity rule prevent jumps in any allocation.
+has been exhausted.
 The model permits both nonpreemptive and preemptive-resume service, as well as sharing the unit
-capacity among customers; it does not prescribe how that capacity is allocated. -/
+capacity among customers; it does not prescribe how that capacity is allocated.
+
+Source: I. Adan and J. Resing, *Queueing Systems*, §§9.2 and 9.4, for the service regimes and
+work-conservation principle. The per-customer service accounting is defined here. -/
 structure ServiceGap {ι : Type*} (duration : ℝ) (pool : ι →₀ ℝ) where
-  /-- Cumulative service by customer. -/
+  /-- Cumulative service by customer.
+
+  Source: The formal model is defined here. -/
   served : ℝ → ι →₀ ℝ
-  /-- Cumulative unused time. -/
+  /-- Cumulative unused time.
+
+  Source: The formal model is defined here. -/
   idle : ℝ → ℝ
   duration_nonneg : 0 ≤ duration
   served_zero : served 0 = 0
@@ -136,7 +153,9 @@ namespace ServiceGap
 
 variable {ι : Type*} {duration : ℝ} {pool : ι →₀ ℝ} (G : ServiceGap duration pool)
 
-/-- The remaining service of each customer is its start-of-gap requirement less service so far. -/
+/-- The remaining service of each customer is its start-of-gap requirement less service so far.
+
+Source: The formal model is defined here. -/
 noncomputable def residual (s : ℝ) : ι →₀ ℝ := pool - G.served s
 
 private lemma served_nonneg {s : ℝ} (hs : s ∈ Set.Icc 0 duration) (j : ι) : 0 ≤ G.served s j := by
@@ -149,7 +168,9 @@ private lemma residual_eq_zero {s : ℝ} (hs : s ∈ Set.Icc 0 duration) {j : ι
   simp [residual, hj, hj']
 
 /-- At elapsed time `0 ≤ s ≤ duration`, the sum of the residual requirements is
-`max 0 (pool.degree - s)`: it decreases at unit rate until exhaustion. -/
+`max 0 (pool.degree - s)`: it decreases at unit rate until exhaustion.
+
+Source: Derived here. -/
 lemma degree_residual {s : ℝ} (hs : s ∈ Set.Icc 0 duration) :
     (G.residual s).degree = max 0 (pool.degree - s) := by
   have heq : (G.residual s).degree = pool.degree - s + G.idle s := by
@@ -178,19 +199,35 @@ infinity and nonnegative demands. Initially present customers use `Sum.inl` labe
 residual, adding only the new customer's demand. Ties are processed in index order, with no
 service between them. Within each gap, cumulative service to each customer is capped by that
 customer's starting requirement, and the server idles only after all those requirements are
-exhausted. Jobs may be served in any order, with or without preemption and resumption. -/
+exhausted. Jobs may be served in any order, with or without preemption and resumption.
+
+Source: I. Adan and J. Resing, *Queueing Systems*, §§9.2 and 9.4, for work-conserving
+schedules and remaining work. The labels, gap data, and tied-arrival conventions are defined
+here. -/
 structure WorkConservingSchedule where
-  /-- Time of each indexed arrival. -/
+  /-- Time of each indexed arrival.
+
+  Source: The formal model is defined here. -/
   arrival : ℕ → ℝ
-  /-- Service requirement of each indexed arrival. -/
+  /-- Service requirement of each indexed arrival.
+
+  Source: The formal model is defined here. -/
   demand : ℕ → ℝ
-  /-- Remaining requirements at time zero, before any arrivals at zero. -/
+  /-- Remaining requirements at time zero, before any arrivals at zero.
+
+  Source: The formal model is defined here. -/
   initial : (ℕ ⊕ ℕ) →₀ ℝ
-  /-- Remaining requirements just after each indexed arrival, before any later ties. -/
+  /-- Remaining requirements just after each indexed arrival, before any later ties.
+
+  Source: The formal model is defined here. -/
   post : ℕ → (ℕ ⊕ ℕ) →₀ ℝ
-  /-- Service up to, but not including any demand from, the first arrival. -/
+  /-- Service up to, but not including any demand from, the first arrival.
+
+  Source: The formal model is defined here. -/
   initialGap : ServiceGap (arrival 0) initial
-  /-- Service from arrival `n` up to, but not including any demand from, arrival `n + 1`. -/
+  /-- Service from arrival `n` up to, but not including any demand from, arrival `n + 1`.
+
+  Source: The formal model is defined here. -/
   gap : ∀ n, ServiceGap (arrival (n + 1) - arrival n) (post n)
   arrival_mono : Monotone arrival
   arrival_tendsto : Tendsto arrival atTop atTop
@@ -204,7 +241,9 @@ namespace WorkConservingSchedule
 
 variable (S : WorkConservingSchedule)
 
-/-- A future arrival's label carries no work before that arrival has been processed. -/
+/-- A future arrival's label carries no work before that arrival has been processed.
+
+Source: Derived here. -/
 lemma post_eq_zero_of_lt {n k : ℕ} (hk : n < k) : S.post n (Sum.inr k) = 0 := by
   induction n with
   | zero =>
@@ -221,19 +260,25 @@ private lemma exists_arrival_gt (t : ℝ) : ∃ n, t < S.arrival n := by
   exact ⟨n, (lt_add_of_pos_right t zero_lt_one).trans_le (hn n le_rfl)⟩
 
 /-- Customer residuals at time `t ≥ 0`. At an arrival time this includes all arrivals in its
-batch: the first arrival strictly after `t` determines the gap to observe. -/
+batch: the first arrival strictly after `t` determines the gap to observe.
+
+Source: The observation rule at tied arrivals is defined here. -/
 @[no_expose] noncomputable def residual (t : ℝ) : (ℕ ⊕ ℕ) →₀ ℝ :=
   match Nat.find (exists_arrival_gt S t) with
   | 0 => S.initialGap.residual t
   | n + 1 => (S.gap n).residual (t - S.arrival n)
 
-/-- Residuals before the first arrival come from the initial service gap. -/
+/-- Residuals before the first arrival come from the initial service gap.
+
+Source: Derived here. -/
 lemma residual_before_first {t : ℝ} (ht : t < S.arrival 0) :
     S.residual t = S.initialGap.residual t := by
   have h : Nat.find (exists_arrival_gt S t) = 0 := Nat.eq_zero_of_le_zero (Nat.find_min' _ ht)
   simp only [residual, h]
 
-/-- Residuals on a half-open arrival gap come from that gap's cumulative customer allocations. -/
+/-- Residuals on a half-open arrival gap come from that gap's cumulative customer allocations.
+
+Source: Derived here. -/
 lemma residual_on_gap {n : ℕ} {t : ℝ} (hlo : S.arrival n ≤ t) (hhi : t < S.arrival (n + 1)) :
     S.residual t = (S.gap n).residual (t - S.arrival n) := by
   have h : Nat.find (exists_arrival_gt S t) = n + 1 := by
@@ -242,10 +287,15 @@ lemma residual_on_gap {n : ℕ} {t : ℝ} (hlo : S.arrival n ≤ t) (hhi : t < S
       (not_lt_of_ge ((S.arrival_mono hle).trans hlo)) (Nat.find_spec (exists_arrival_gt S t))
   simp only [residual, h]
 
-/-- Actual workload: the sum of the remaining customer service requirements at time `t ≥ 0`. -/
+/-- Actual workload: the sum of the remaining customer service requirements at time `t ≥ 0`.
+
+Source: I. Adan and J. Resing, *Queueing Systems*, §9.4, for the definition of workload
+as the sum of remaining service requirements. -/
 noncomputable def workload (t : ℝ) : ℝ := (S.residual t).degree
 
-/-- The local workload laws follow from customer-level unit-capacity service accounting. -/
+/-- The local workload laws follow from customer-level unit-capacity service accounting.
+
+Source: Derived here. -/
 lemma isWorkConservingTrace :
     IsWorkConservingTrace S.arrival S.demand S.initial.degree
       (fun n ↦ (S.post n).degree) S.workload where
@@ -269,8 +319,11 @@ lemma isWorkConservingTrace :
       (S.gap n).degree_residual ⟨sub_nonneg.mpr hlo, sub_le_sub_right hhi.le _⟩]
 
 /-- With the same arrivals and demands and equal total initial work, any two such schedules
-have the same actual workload at every nonnegative time, even if their customer residuals differ. -/
-lemma workload_eq {S₁ S₂ : WorkConservingSchedule}
+have the same actual workload at every nonnegative time, even if their customer residuals differ.
+
+Source: I. Adan and J. Resing, *Queueing Systems*, §9.4, for workload invariance.
+The coupled schedule equality under the stated hypotheses is derived here. -/
+lemma workload_eqOn_of_same_inputs {S₁ S₂ : WorkConservingSchedule}
     (ha : S₁.arrival = S₂.arrival) (hd : S₁.demand = S₂.demand)
     (hi : S₁.initial.degree = S₂.initial.degree) :
     Set.EqOn S₁.workload S₂.workload (Set.Ici 0) := by
@@ -279,8 +332,10 @@ lemma workload_eq {S₁ S₂ : WorkConservingSchedule}
   exact workload_eq_of_same_arrivals S₁.isWorkConservingTrace h₂
 
 /-- With the same arrivals and demands and equal total initial work, two schedules have the same
-set of nonnegative times with positive workload and hence the same busy intervals. -/
-lemma busySet_eq {S₁ S₂ : WorkConservingSchedule}
+set of nonnegative times with positive workload and hence the same busy intervals.
+
+Source: Derived here. -/
+lemma busySet_eq_of_same_inputs {S₁ S₂ : WorkConservingSchedule}
     (ha : S₁.arrival = S₂.arrival) (hd : S₁.demand = S₂.demand)
     (hi : S₁.initial.degree = S₂.initial.degree) :
     {t : ℝ | 0 ≤ t ∧ 0 < S₁.workload t} = {t : ℝ | 0 ≤ t ∧ 0 < S₂.workload t} := by
@@ -296,23 +351,28 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 /-- For two schedules coupled on a common probability space, assume their arrivals, demands
 and total initial work agree almost surely. At any fixed nonnegative observation time, if the
 first actual residual sum is integrable (including a.e. strong measurability), so is the second,
-and their means agree. No stationarity is needed for this same-time comparison. -/
-lemma integral_workload_eq [IsProbabilityMeasure μ]
+and their means agree. No stationarity is needed for this same-time comparison.
+
+Source: Derived here. -/
+lemma integral_workload_eq_of_ae_same_inputs [IsProbabilityMeasure μ]
     (h : ∀ᵐ ω ∂μ, (S₁ ω).arrival = (S₂ ω).arrival ∧ (S₁ ω).demand = (S₂ ω).demand ∧
       (S₁ ω).initial.degree = (S₂ ω).initial.degree)
     {t : ℝ} (ht : 0 ≤ t) (hInt : Integrable (fun ω ↦ (S₁ ω).workload t) μ) :
     Integrable (fun ω ↦ (S₂ ω).workload t) μ ∧
       (∫ ω, (S₁ ω).workload t ∂μ) = ∫ ω, (S₂ ω).workload t ∂μ := by
   have heq : (fun ω ↦ (S₁ ω).workload t) =ᵐ[μ] (fun ω ↦ (S₂ ω).workload t) :=
-    h.mono fun _ ⟨ha, hd, hi⟩ ↦ workload_eq ha hd hi ht
+    h.mono fun _ ⟨ha, hd, hi⟩ ↦ workload_eqOn_of_same_inputs ha hd hi ht
   exact ⟨hInt.congr heq, integral_congr_ae heq⟩
 
-/-- For two schedules whose arrivals, demands and total initial work agree almost surely, assume
-the first workload has a.e. measurable observations and a stationary marginal law on
-nonnegative times (its law at each such time is its law at zero). Integrability at zero suffices
-for finite means: the first schedule's mean at any nonnegative time equals the second schedule's
-mean at any nonnegative time. No existence of a stationary regime is asserted. -/
-lemma stationaryMean_workload_eq [IsProbabilityMeasure μ]
+/-- For two schedules on a common probability space whose arrivals, demands and total initial work
+agree almost surely, assume the first workload has a.e. measurable observations and a stationary
+marginal law on nonnegative times (its law at each such time is its law at zero). Integrability
+at zero suffices for finite means: the first schedule's mean at any nonnegative time equals the
+second schedule's mean at any nonnegative time. No existence of a stationary regime is asserted.
+
+Source: I. Adan and J. Resing, *Queueing Systems*, §9.4, for the stationary workload
+observation. The coupling and finite-mean result under the stated hypotheses is derived here. -/
+lemma stationaryMean_workload_eq_of_ae_same_inputs [IsProbabilityMeasure μ]
     (h : ∀ᵐ ω ∂μ, (S₁ ω).arrival = (S₂ ω).arrival ∧ (S₁ ω).demand = (S₂ ω).demand ∧
       (S₁ ω).initial.degree = (S₂ ω).initial.degree)
     (hMeas : ∀ u, 0 ≤ u → AEMeasurable (fun ω ↦ (S₁ ω).workload u) μ)
@@ -335,7 +395,7 @@ lemma stationaryMean_workload_eq [IsProbabilityMeasure μ]
   have hLaw (u : ℝ) (hu : 0 ≤ u) : (∫ x, id x ∂law u) = ∫ ω, (S₁ ω).workload u ∂μ :=
     integral_map (hMeas u hu) (hId u)
   have heq : law s = law t := (hStationary s hs).trans (hStationary t ht).symm
-  obtain ⟨hInt₂, hMean⟩ := integral_workload_eq h ht (hIntAt t ht)
+  obtain ⟨hInt₂, hMean⟩ := integral_workload_eq_of_ae_same_inputs h ht (hIntAt t ht)
   refine ⟨hIntAt s hs, hInt₂, ?_⟩
   calc
     (∫ ω, (S₁ ω).workload s ∂μ) = ∫ x, id x ∂law s := (hLaw s hs).symm

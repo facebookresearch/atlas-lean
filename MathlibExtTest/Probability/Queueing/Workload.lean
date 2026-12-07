@@ -318,12 +318,12 @@ example : (orderSchedule false).workload 3 = 0 := by
   exact order_workload_exhausted false 3 le_rfl (by norm_num)
 
 example : Set.EqOn (orderSchedule false).workload (orderSchedule true).workload (Set.Ici 0) :=
-  WorkConservingSchedule.workload_eq rfl rfl rfl
+  WorkConservingSchedule.workload_eqOn_of_same_inputs rfl rfl rfl
 
 example :
     {t : ℝ | 0 ≤ t ∧ 0 < (orderSchedule false).workload t} =
       {t : ℝ | 0 ≤ t ∧ 0 < (orderSchedule true).workload t} :=
-  WorkConservingSchedule.busySet_eq rfl rfl rfl
+  WorkConservingSchedule.busySet_eq_of_same_inputs rfl rfl rfl
 
 private noncomputable def sharingGap (d : ℝ) (hd : 0 ≤ d) (j k : Customer)
     (w : ℝ) (hw : 0 ≤ w) : ServiceGap d (Finsupp.single j w + Finsupp.single k w) where
@@ -402,7 +402,7 @@ example : (orderSchedule false).residual 2 ≠ sharingSchedule.residual 2 := by
   norm_num [secondJob, Finsupp.add_apply, Finsupp.single_apply] at hj
 
 example : Set.EqOn (orderSchedule false).workload sharingSchedule.workload (Set.Ici 0) :=
-  WorkConservingSchedule.workload_eq rfl rfl sharing_initial_degree
+  WorkConservingSchedule.workload_eqOn_of_same_inputs rfl rfl sharing_initial_degree
 
 -- With one unit of starting work, the server cannot have idled by time 1/2.
 example (G : ServiceGap 1 (Finsupp.single (Sum.inl 0 : Customer) 1)) : G.idle (1 / 2) = 0 := by
@@ -435,7 +435,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     exact integrable_const 1
   have hMean : (∫ _ : Ω, (orderSchedule false).workload 2 ∂μ) = 1 := by
     simp [order_workload_mid, integral_const]
-  obtain ⟨_, heq⟩ := WorkConservingSchedule.integral_workload_eq
+  obtain ⟨_, heq⟩ := WorkConservingSchedule.integral_workload_eq_of_ae_same_inputs
     (S₁ := fun _ ↦ orderSchedule false) (S₂ := fun _ ↦ orderSchedule true)
     (Filter.Eventually.of_forall fun _ ↦ ⟨rfl, rfl, rfl⟩) (by norm_num) hInt
   refine ⟨hMean, heq.symm.trans hMean, ?_⟩
@@ -473,7 +473,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     Integrable (fun _ : Ω ↦ emptySchedule.workload 1) μ ∧
       Integrable (fun _ : Ω ↦ emptySchedule.workload 2) μ ∧
       (∫ _ : Ω, emptySchedule.workload 1 ∂μ) = ∫ _ : Ω, emptySchedule.workload 2 ∂μ := by
-  exact WorkConservingSchedule.stationaryMean_workload_eq
+  exact WorkConservingSchedule.stationaryMean_workload_eq_of_ae_same_inputs
     (S₁ := fun _ ↦ emptySchedule) (S₂ := fun _ ↦ emptySchedule)
     (Filter.Eventually.of_forall fun _ ↦ ⟨rfl, rfl, rfl⟩)
     (fun _ _ ↦ measurable_const.aemeasurable)
