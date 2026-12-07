@@ -41,13 +41,23 @@ def IsProjectedConeElementaryMode {m p q : ℕ}
   x ≠ 0 ∧ IsExtreme ℝ (projectedFluxCone S)
     ((fun a : ℝ => a • x) '' Set.Ici 0)
 
-/-- For a finite metabolic network with all reactions irreversible, every elementary flux
-pattern is the support of a projected cone elementary mode (ProCEM). More precisely, the
-elementary flux patterns are obtained from the set of ProCEM supports by discarding supports
-that are unions of other ProCEM supports. Taking the image of `Function.support` identifies
-equal supports, even when their extreme rays differ. ProCEMs retain the flux ratios, and their
-supports need not all be elementary flux patterns. The projected cone is pointed because its
-coordinates are nonnegative.
+/-- Consider a finite metabolic network with irreversible reactions only, its flux cone $C$, and the
+projection $P_X(C)$ onto a subnetwork of interesting reactions. A *flux pattern* is a nonempty set
+of subnetwork reactions that equals the support (restricted to the subnetwork) of some steady-state
+flux vector of the whole network; an *elementary flux pattern* (EFP) is a flux pattern that is not a
+union of flux patterns each different from it. If $\mathcal{E}$ is the set of EFPs and $\mathcal{J}$
+the set of ProCEMs, the nonzero vectors $u$ whose ray $\{au : a \ge 0\}$ is an extreme ray of the
+pointed cone $P_X(C)$, then $\mathcal{E} \subseteq \{\operatorname{supp}(u) : u \in \mathcal{J}\}$.
+So every EFP is recovered from the ProCEMs. Given the ProCEMs, the EFPs are obtained by discarding
+every ProCEM support that is a union of other ProCEM supports: a set $F$ of subnetwork reactions is
+an EFP if and only if $F = \operatorname{supp}(u)$ for some $u \in \mathcal{J}$ and $F$ is not a
+union of sets $\operatorname{supp}(v)$, $v \in \mathcal{J}$, each different from $F$.
+
+The source compares ProCEMs with EFPs (Results and Discussion, "Mathematical Relationships among
+PEMs, EFPs and ProCEMs"): "Firstly, ProCEMs can tell us about the flux ratio of different reactions
+in an elementary mode, while EFPs can only tell us whether the reaction has a non-zero value in that
+mode. Secondly, enumeration of ProCEMs may result in modes which cannot be obtained by EFP
+analysis."
 
 Source: S.-A. Marashi, L. David, A. Bockmayr, "Analysis of metabolic subnetworks by flux cone
 projection", Algorithms for Molecular Biology 7 (2012), 17, Theorem 2 and Algorithm 1 (Table 2),
