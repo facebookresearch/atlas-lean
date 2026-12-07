@@ -18,7 +18,7 @@ More generally, if $n$ is the number of positions at which the two structural mo
 
 The reactivities are independent, so the Fisher information about $p$ is additive across positions, $I_n(p)=nI(p)$. Differentiating $g(x,p)$ under the integral sign and integrating numerically at $p=1/2$ gives $I(1/2)\approx2.15$ per position (the source's Fig. 5 and the text after it), and the Cramér–Rao inequality $\operatorname{Var}(\hat p)\ge1/I_n(p)$ yields the bound. A model in which each reactivity is instead a draw from the two-component mixture $pf_{\mathrm{un}}+(1-p)f_{\mathrm{pair}}$ is a different one, with smaller information (about $1.54$ at $p=1/2$). Positions where both structures agree carry no information about $p$. The result quantifies an intrinsic limit: the overlap of paired and unpaired reactivity distributions caps how precisely probing data can pin down a mixture weight, independent of the folding algorithm.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Cramér–Rao inequality with minimal hypotheses](../../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/cramer-rao-general.md)
 
