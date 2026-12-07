@@ -25926,6 +25926,7 @@
   "WantedExt/Probability/BranchingProcess/GeneralizedLogisticCoalescentWanted": {"to": "Biology/coalescent-theory/site-frequency-spectrum", "title": "Site frequency spectrum under exponential growth"},
   "WantedExt/Probability/BranchingProcess/LogisticTwoTypeWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Wright–Fisher diffusion with selection and mutation"},
   "WantedExt/Probability/BranchingProcess/SizeDependentSplittingWanted": {"to": "Probability/branching-processes", "title": "Galton–Watson process"},
+  "WantedExt/Probability/BrownianBridgeWanted": {"to": "Probability/stochastic-calculus", "title": "Strong Markov property and reflection principle"},
   "WantedExt/Probability/CauchySelfNormalizedBoundAIMProbabilityProblem23Wanted": {"to": "Probability/martingales", "title": "Self-normalized bounds for symmetric random walks"},
   "WantedExt/Probability/CompactFellerStochasticContinuityWanted": {"to": "Probability/markov-chains", "title": "Markov processes from transition semigroups"},
   "WantedExt/Probability/ConvexSubGaussianComparisonWanted": {"to": "Probability/concentration-inequalities", "title": "Convex comparison under sub-Gaussian tails"},

@@ -146855,6 +146855,7 @@
 "ProbabilityTheory.IsBrownianReal.ae_not_boundedVariationOn": "abfdba27955d946e",
 "ProbabilityTheory.IsBrownianReal.ae_tendsto_ou_itoIntegral_riemann": "9b5923b75f2b0630",
 "ProbabilityTheory.IsBrownianReal.ae_unbounded_atTop": "e2e308f11579aeb9",
+"ProbabilityTheory.IsBrownianReal.exists_brownianBridge": "46c488a47164a8ab",
 "ProbabilityTheory.IsBrownianReal.isGaussianProcess_ouPathSolution": "fa9bb12df29b4cd3",
 "ProbabilityTheory.IsBrownianReal.isOrnsteinUhlenbeckFromZero_ouPathSolution": "851c39992e23c418",
 "ProbabilityTheory.IsBrownianReal.isStationaryOrnsteinUhlenbeck_ouPathSolution": "0abc915af35bc27f",

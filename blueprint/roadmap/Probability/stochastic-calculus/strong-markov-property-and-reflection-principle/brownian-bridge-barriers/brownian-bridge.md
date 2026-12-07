@@ -90,12 +90,14 @@ Let $\Phi(z,b)=\bigl(x+\frac{t}{T}(z-x)+b_t\bigr)_{t\le T}$ for $z\in\mathbb{R}$
 
 *Positive-probability approximation.* Since $B$ is independent of $W_T$, conditioning on $E_\varepsilon$ leaves the law of $B$ unchanged. The conditional law of $x+W$ given $E_\varepsilon$ is therefore the mixture of $\mathbb{Q}^{x,z}_T$ over $z$ distributed as $x+W_T$ conditioned on $|x+W_T-y|<\varepsilon$. These $z$ lie in $(y-\varepsilon,y+\varepsilon)$, so weak continuity of $z\mapsto\mathbb{Q}^{x,z}_T$ gives convergence to $\mathbb{Q}^{x,y}_T$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Regular conditional distribution (kernel form)](../../../foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Regular conditional distribution (kernel form)](../../../foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
