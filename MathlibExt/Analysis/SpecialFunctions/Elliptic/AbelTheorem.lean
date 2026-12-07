@@ -365,6 +365,36 @@ private theorem mk_sum_out {L : PeriodPair} {D : ℂ ⧸ L.lattice →₀ ℤ} (
   have hmk : ∀ q : ℂ ⧸ L.lattice, Submodule.Quotient.mk (Quotient.out q) = q := Quotient.out_eq
   simp [hmk]
 
+/-- Splitting a divisor into its positive and negative parts. Let `Λ` be the lattice of a period
+pair, `D : ℂ ⧸ Λ →₀ ℤ` a divisor, `M` an additive commutative group and `g : ℂ ⧸ Λ → M`. Then
+`∑ₚ (D p).toNat • g p - ∑ₚ (-D p).toNat • g p = ∑ₚ D p • g p`, the sums running over the support
+of `D`. -/
+private theorem sum_toNat_smul_sub_sum_toNat_neg_smul {L : PeriodPair} {M : Type*}
+    [AddCommGroup M] (D : ℂ ⧸ L.lattice →₀ ℤ) (g : ℂ ⧸ L.lattice → M) :
+    ∑ p : D.support, ((D p).toNat : ℤ) • g p - ∑ p : D.support, ((-D p).toNat : ℤ) • g p =
+      D.sum fun p n => n • g p := by
+  rw [← Finset.sum_sub_distrib]
+  simp only [← sub_smul, Int.toNat_sub_toNat_neg]
+  exact Finset.sum_coe_sort D.support fun p => D p • g p
+
+/-- Let `Λ` be the lattice of a period pair, `D : ℂ ⧸ Λ →₀ ℤ` a divisor and `z : ℂ`. Among the
+representatives `Quotient.out p` of the points `p` of the support of `D`, count those congruent to
+`z` modulo `Λ`, first with each `p` repeated `(D p).toNat` times, then with each `p` repeated
+`(-D p).toNat` times. The first count minus the second, taken in `ℤ`, is `D [z]`. -/
+private theorem card_out_sub_mem_sub_card_out_sub_mem {L : PeriodPair} (D : ℂ ⧸ L.lattice →₀ ℤ)
+    (z : ℂ) :
+    (Nat.card {x : Σ p : D.support, Fin (D p).toNat //
+        z - Quotient.out (x.1 : ℂ ⧸ L.lattice) ∈ L.lattice} : ℤ) -
+      Nat.card {x : Σ p : D.support, Fin (-D p).toNat //
+        z - Quotient.out (x.1 : ℂ ⧸ L.lattice) ∈ L.lattice} =
+      D (Submodule.Quotient.mk z) := by
+  rw [card_out_sub_mem (D := D) (fun p => (D p).toNat) z,
+    card_out_sub_mem (D := D) (fun p => (-D p).toNat) z]
+  split_ifs with hz
+  · exact Int.toNat_sub_toNat_neg _
+  · rw [Finsupp.notMem_support_iff.mp hz]
+    simp
+
 end AbelTheorem
 
 /-- **Abel's theorem on a complex torus, existence part, for divisors.** Let `L` be a period pair
@@ -383,42 +413,24 @@ theorem exists_isEllipticFunction_meromorphicOrderAt_eq_divisor (L : PeriodPair)
   set nB : D.support → ℕ := fun p => (-D p).toNat
   set a : (Σ p, Fin (nA p)) → ℂ := fun x => Quotient.out (x.1 : ℂ ⧸ L.lattice)
   set b₀ : (Σ p, Fin (nB p)) → ℂ := fun x => Quotient.out (x.1 : ℂ ⧸ L.lattice)
-  have hdeg' : ∑ p : D.support, (D p : ℤ) = 0 := by
-    rw [Finset.sum_coe_sort D.support (fun p => D p)]
-    exact hdeg
   have hcard : Fintype.card (Σ p, Fin (nB p)) = Fintype.card (Σ p, Fin (nA p)) := by
+    have h := sum_toNat_smul_sub_sum_toNat_neg_smul D fun _ => (1 : ℤ)
+    simp only [smul_eq_mul, mul_one, hdeg, sub_eq_zero] at h
     simp only [Fintype.card_sigma, Fintype.card_fin]
-    have h' : ∑ p : D.support, ((nA p : ℤ) - nB p) = 0 := by
-      simpa only [nA, nB, Int.toNat_sub_toNat_neg] using hdeg'
-    rw [Finset.sum_sub_distrib, sub_eq_zero] at h'
-    exact_mod_cast h'.symm
+    exact_mod_cast h.symm
   set eB := Fintype.equivOfCardEq hcard
   set b : (Σ p, Fin (nA p)) → ℂ := b₀ ∘ eB.symm
   -- The balance condition.
   have hbal : ∑ x, a x - ∑ x, b x ∈ L.lattice := by
     rw [← Submodule.Quotient.mk_eq_zero, Submodule.Quotient.mk_sub,
-      show ∑ x, b x = ∑ x, b₀ x from eB.symm.sum_comp b₀]
-    have hA : (Submodule.Quotient.mk (∑ x, a x) : ℂ ⧸ L.lattice) =
-        ∑ p : D.support, (nA p : ℤ) • (p : ℂ ⧸ L.lattice) := mk_sum_out nA
-    have hB : (Submodule.Quotient.mk (∑ x, b₀ x) : ℂ ⧸ L.lattice) =
-        ∑ p : D.support, (nB p : ℤ) • (p : ℂ ⧸ L.lattice) := mk_sum_out nB
-    rw [hA, hB, ← Finset.sum_sub_distrib]
-    simp only [← sub_smul, nA, nB, Int.toNat_sub_toNat_neg]
-    rw [Finset.sum_coe_sort D.support (fun p => D p • p)]
-    exact hsum
+      show ∑ x, b x = ∑ x, b₀ x from eB.symm.sum_comp b₀, mk_sum_out nA, mk_sum_out nB]
+    exact (sum_toNat_smul_sub_sum_toNat_neg_smul D id).trans hsum
   obtain ⟨f, hf, hord⟩ := exists_isEllipticFunction_meromorphicOrderAt_eq L a b hbal
   refine ⟨f, hf, fun z => ?_⟩
-  rw [hord z]
   have hbcount : Nat.card {x // z - b x ∈ L.lattice} =
       Nat.card {x : Σ p, Fin (nB p) // z - Quotient.out (x.1 : ℂ ⧸ L.lattice) ∈ L.lattice} :=
     Nat.card_congr (eB.symm.subtypeEquiv fun _ => Iff.rfl)
-  rw [hbcount, show Nat.card {x // z - a x ∈ L.lattice} = _ from card_out_sub_mem nA z,
-    card_out_sub_mem nB z]
-  split_ifs with hz
-  · simp only [nA, nB]
-    rw [Int.toNat_sub_toNat_neg]
-  · rw [Finsupp.notMem_support_iff.mp hz]
-    simp
+  rw [hord z, hbcount, ← card_out_sub_mem_sub_card_out_sub_mem D z]
 
 /-! ### Necessity -/
 
@@ -713,35 +725,18 @@ private theorem AbelTheorem.divisor_conditions {L : PeriodPair} {f : ℂ → ℂ
   set a : (Σ p, Fin (nA p)) → ℂ := fun x => Quotient.out (x.1 : ℂ ⧸ L.lattice)
   set b : (Σ p, Fin (nB p)) → ℂ := fun x => Quotient.out (x.1 : ℂ ⧸ L.lattice)
   have hord : ∀ z, meromorphicOrderAt f z =
-      ((Nat.card {i // z - a i ∈ L.lattice} : ℤ) - Nat.card {j // z - b j ∈ L.lattice} : ℤ) := by
-    intro z
-    rw [hD z, show Nat.card {i // z - a i ∈ L.lattice} = _ from card_out_sub_mem nA z,
-      show Nat.card {j // z - b j ∈ L.lattice} = _ from card_out_sub_mem nB z]
-    split_ifs with hz
-    · simp only [nA, nB]
-      rw [Int.toNat_sub_toNat_neg]
-    · rw [Finsupp.notMem_support_iff.mp hz]
-      simp
+      ((Nat.card {i // z - a i ∈ L.lattice} : ℤ) - Nat.card {j // z - b j ∈ L.lattice} : ℤ) :=
+    fun z => by rw [hD z, ← card_out_sub_mem_sub_card_out_sub_mem D z]
   obtain ⟨hcard, hsum⟩ := card_eq_and_sum_sub_sum_mem L hf a b hord
   constructor
-  · have hc : (∑ p : D.support, (nA p : ℤ)) = ∑ p : D.support, (nB p : ℤ) := by
-      simp only [Fintype.card_sigma, Fintype.card_fin] at hcard
-      exact_mod_cast hcard
-    have h0 : ∑ p : D.support, ((nA p : ℤ) - nB p) = 0 := by
-      rw [Finset.sum_sub_distrib, hc, sub_self]
-    simp only [nA, nB, Int.toNat_sub_toNat_neg] at h0
-    rw [Finsupp.sum, ← Finset.sum_coe_sort]
-    exact h0
-  · have h0 : (Submodule.Quotient.mk (∑ x, a x - ∑ x, b x) : ℂ ⧸ L.lattice) = 0 :=
-      (Submodule.Quotient.mk_eq_zero _).mpr hsum
-    have hA : (Submodule.Quotient.mk (∑ x, a x) : ℂ ⧸ L.lattice) =
-        ∑ p : D.support, (nA p : ℤ) • (p : ℂ ⧸ L.lattice) := mk_sum_out nA
-    have hB : (Submodule.Quotient.mk (∑ x, b x) : ℂ ⧸ L.lattice) =
-        ∑ p : D.support, (nB p : ℤ) • (p : ℂ ⧸ L.lattice) := mk_sum_out nB
-    rw [Submodule.Quotient.mk_sub, hA, hB, ← Finset.sum_sub_distrib] at h0
-    simp only [← sub_smul, nA, nB, Int.toNat_sub_toNat_neg] at h0
-    rw [Finsupp.sum, ← Finset.sum_coe_sort]
-    exact h0
+  · have h := sum_toNat_smul_sub_sum_toNat_neg_smul D fun _ => (1 : ℤ)
+    simp only [smul_eq_mul, mul_one] at h
+    simp only [Fintype.card_sigma, Fintype.card_fin] at hcard
+    rw [← h, sub_eq_zero]
+    exact_mod_cast hcard
+  · rw [← Submodule.Quotient.mk_eq_zero, Submodule.Quotient.mk_sub, mk_sum_out nA,
+      mk_sum_out nB] at hsum
+    exact (sum_toNat_smul_sub_sum_toNat_neg_smul D id).symm.trans hsum
 
 /-- **The divisor of an elliptic function has degree zero.** Let `L` be a period pair with lattice
 `Λ`, `f` an elliptic function for `L`, and `D : ℂ ⧸ Λ →₀ ℤ` with `meromorphicOrderAt f z = D [z]`

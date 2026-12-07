@@ -21,6 +21,8 @@ public import MathlibExt.Combinatorics.Enumerative.OrdinaryEhrhartCount
 public import WantedExt.Combinatorics.WeightedProjectiveSimplexIDPWanted
 import Mathlib
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartPBasisCanonicalLineProperties
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartSortedClParametersAreSnn
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartClParameterBoundedByPBasisRoot
 
 namespace MetaMathlibExt
 
@@ -248,26 +250,6 @@ public theorem_wanted coefficientwise_limit_interlaces
     (hint : ∀ n, RealInterlaces (fs n) (gs n)) :
     RealInterlaces f g
 
-/-- **Small sorted CL parameters give an SNN polynomial.** Let $f$ be a complex polynomial of
-degree $d$, let $a > 0$ be real, and let $c_0 \le c_1 \le \dots \le c_{m-1}$ be real numbers, each
-at least $1/4$, with $m = \lfloor d/2 \rfloor$, such that $f = a \prod_{k=0}^{m-1} (X^2 + X + c_k)$
-if $d$ is even and $f = a (2X + 1) \prod_{k=0}^{m-1} (X^2 + X + c_k)$ if $d$ is odd. Suppose that
-$c_k \le 2k + 2$ for every $k$ when $d$ is odd, and $c_k \le 2k + 1$ for every $k$ when $d$ is
-even. Then $f$ is an SNN polynomial.
-
-The hypothesis $a > 0$ is needed: for $d = 1$, $a = -1$ and no parameters, $f = -(2X + 1)$ is not
-SNN, since its zeroth $h^*$-coefficient is $f(0) = -1 < 0$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Proposition 5.
--/
-public theorem_wanted sorted_cl_parameters_are_snn (f : Polynomial ℂ) (a : ℝ) (cs : List ℝ)
-    (d : ℕ) (hdeg : f.natDegree = d) (ha : 0 < a) (hcl : IsCLWithParameters f a cs)
-    (hsorted : List.Pairwise (· ≤ ·) cs)
-    (hupper : ∀ (k : ℕ) (c : ℝ), cs[k]? = some c →
-      if Odd d then c ≤ 2 * (k : ℝ) + 2 else c ≤ 2 * (k : ℝ) + 1) :
-    IsSNN f
-
 /-- **Classical bounds on Ehrhart roots.** Let $P \subseteq \mathbb{R}^d$ be a full-dimensional
 lattice polytope, the convex hull of a finite set of points of $\mathbb{Z}^d$, and let $E$ be a
 complex polynomial with $E(k) = |kP \cap \mathbb{Z}^d|$ for every natural number $k$. Then every
@@ -331,22 +313,6 @@ INTEGERS 25 (2025), Article A68, Theorem 6.
 -/
 public theorem_wanted canonicalLineRootSet_isConnected (d : ℕ) (hd : 0 < d) :
     IsConnected (canonicalLineRootSet d)
-
-/-- **Parameter bound for SNN CL-polynomials.** Let $f$ be a complex polynomial of degree $d$
-that is a CL-polynomial with real scale $a$ and list of real parameters $c_1, \dots, c_m$, and
-suppose that $f$ is SNN. Then for each parameter $c_k$ there is a real number $\beta$ such that
-$-\tfrac12 + \beta i$ is a root of the symmetric basis polynomial $p^d_0$ and
-$c_k \le \tfrac14 + \beta^2$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 7 (restatement of Theorem 4).
--/
-public theorem_wanted cl_parameter_bounded_by_pBasis_root (f : Polynomial ℂ) (a : ℝ)
-    (cs : List ℝ) (d : ℕ) (hdeg : f.natDegree = d)
-    (hcl : IsCLWithParameters f a cs) (hsnn : IsSNN f) :
-    ∀ c ∈ cs, ∃ β : ℝ,
-      (pBasis d 0).IsRoot (-(1 / 2 : ℝ) + (β : ℂ) * Complex.I) ∧
-        c ≤ 1 / 4 + β ^ 2
 
 /-- The zero polynomial has empty CL-span (its root multiset is empty).
 Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,

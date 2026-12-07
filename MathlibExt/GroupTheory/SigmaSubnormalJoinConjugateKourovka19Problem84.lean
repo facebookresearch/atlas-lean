@@ -18,6 +18,9 @@ import Mathlib.Tactic.FinCases
 
 Tyutyanov's transposition subgroup of the symmetric group on five letters refutes
 `sigmaSubnormalFromJoinsWithConjugates` from Kourovka Notebook Problem 19.84.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `KOU-19.84`), CC BY 4.0.
 -/
 
 @[expose] public section
