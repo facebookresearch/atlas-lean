@@ -120,9 +120,8 @@ public theorem_wanted upperBound_T2026_TogetherAI_holds : upperBound_T2026_Toget
 **SimpleTES 2026 upper bound for the minimum-overlap constant.** The statement that the continuous
 Erdős minimum-overlap constant $C_{1b}$ is at most $0.380868$.
 
-The catalogue Optimization Constants in Mathematics (constant 1b, at the commit named in the module
-header) lists the upper bound $0.380868$ for SimpleTES (H. Ye et al., 2026, arXiv:2604.19341v1,
-unrefereed).
+The catalogue Optimization Constants in Mathematics (constant 1b, at commit 2c1968cd) lists the
+upper bound $0.380868$ for SimpleTES (H. Ye et al., 2026, arXiv:2604.19341v1, unrefereed).
 
 Source: H. Ye et al., Evaluation-driven Scaling for Scientific Discovery, arXiv:2604.19341v1
 (21 April 2026, unrefereed); Optimization Constants in Mathematics, constant 1b
