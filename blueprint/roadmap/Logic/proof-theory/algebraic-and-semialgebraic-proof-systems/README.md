@@ -24,6 +24,6 @@ Proof systems that reason with polynomial equations and inequalities, from the I
 - [Degree-`d` SoS derivation in multiplier-bound form](multiplier-bound-derivation.md)
 - [Degree-`d` SoS refutation in multiplier-bound form](multiplier-bound-refutation.md)
 - [Mixed derivation in multiplier-bound form](multiplier-bound-mixed-derivation.md)
-- [Equational refutation in page form](page-equation-refutation.md)
 - [Sos Certificate Model](sos-certificate-model.md)
+- [Sos Certificate Model holds](sos-certificate-model-holds.md)
 - [Sum-of-squares certificate of nonnegativity](sum-of-squares-certificate-of-nonnegativity.md)
