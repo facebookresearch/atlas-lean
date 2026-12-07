@@ -18,9 +18,9 @@ version of this library: the import `Mathlib.Tactic.LinearCombinationPrime` beca
 is the new `HSetPowSet`, used where the source wrote `x ∈ HSetPow N H`, with `change` steps before
 `apply` and `induction`); the `Nat.strong_induction_on` case is named `ind`; `linear_combination'`
 became `linear_combination`; `set_option maxHeartbeats 1000000` is set for
-`second_interpolation_bound` (with a comment saying why); the `n = 1` step of `lemma1` is rewritten. The docstrings of
-`HasControlledIntegerApproximants` and `lemma2` and the module overview ("Kemperman inequality")
-are rewritten, with no change to a statement.
+`second_interpolation_bound` (with a comment saying why); the `n = 1` step of `lemma1` is rewritten.
+The docstrings of `HasControlledIntegerApproximants` and `lemma2` and the module overview
+("Kemperman inequality") are rewritten, with no change to a statement.
 -/
 
 /-
