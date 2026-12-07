@@ -10,7 +10,9 @@ module
 
 import MathlibExt.LinearAlgebra.TensorProduct.FaithfullyFlatSubalgebraDescentMap
 import Mathlib.Algebra.Algebra.Prod
+import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Basis.Fin
+import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!
 The split coefficient algebra has two independent coordinates. Projection from a
@@ -135,3 +137,36 @@ example : tensorContract image = (tensorContract U).map project :=
 #print axioms tensorContract_map_of_ranges_eq
 
 end FaithfullyFlatSubalgebraDescentMapTests
+
+namespace NonflatSubalgebraImageTests
+
+private abbrev K := ZMod 5
+private def project : ℤ × ℤ →ₐ[ℤ] ℤ := AlgHom.snd ℤ ℤ ℤ
+private def extendProject : K ⊗[ℤ] (ℤ × ℤ) →ₐ[K] K ⊗[ℤ] ℤ :=
+  Algebra.TensorProduct.map (AlgHom.id K K) project
+private abbrev V : Subalgebra ℤ (ℤ × ℤ) := ⊥
+private def U : Subalgebra K (K ⊗[ℤ] (ℤ × ℤ)) := V.baseChange K
+private def image : Subalgebra K (K ⊗[ℤ] ℤ) := U.map extendProject
+
+/-- Multiplication by `5` is injective on a flat `ℤ`-module, but not on `ZMod 5`. -/
+example : ¬ Module.Flat ℤ K := by
+  intro hflat
+  let _ := hflat
+  have h := Module.Flat.isSMulRegular_of_isRegular (M := K)
+    (IsRegular.of_ne_zero (by decide : (5 : ℤ) ≠ 0))
+  exact (by decide : (1 : K) ≠ 0) (h (by decide : (5 : ℤ) • (1 : K) = (5 : ℤ) • (0 : K)))
+
+/-- Projection of the diagonal point sends the tensor with coefficient `4` to `2` modulo `5`. -/
+example : extendProject ((4 : K) ⊗ₜ[ℤ] ((3, 3) : ℤ × ℤ)) ∈ image ∧
+    Algebra.TensorProduct.rid ℤ K K (extendProject ((4 : K) ⊗ₜ[ℤ] ((3, 3) : ℤ × ℤ))) = 2 := by
+  have hm : ((3, 3) : ℤ × ℤ) ∈ V := Algebra.mem_bot.mpr ⟨3, rfl⟩
+  refine ⟨mem_map.mpr ⟨_, V.tmul_mem_baseChange hm 4, rfl⟩, ?_⟩
+  rw [extendProject, Algebra.TensorProduct.map_tmul, AlgHom.id_apply,
+    Algebra.TensorProduct.rid_tmul]
+  change (3 : ℤ) • (4 : K) = 2
+  decide
+
+example : (tensorExtendFirst image).range = (tensorExtendSecond image).range :=
+  tensorExtend_ranges_eq_map U project (tensorExtend_ranges_eq_of_baseChange V)
+
+end NonflatSubalgebraImageTests
