@@ -22,14 +22,17 @@ namespace MathlibExt.Analysis.Numerical
 open scoped BigOperators
 
 /-- The one-leg step relation for the autonomous equation `y' = f(y)`, with
-normalizing weight sum `∑ j, β j`. It evaluates `f` once, at the weighted mean of the samples. -/
+normalizing weight sum `s = ∑ j, β j`. Writing `A = ∑ j, α j * y (n + j)` and
+`B = ∑ j, β j * y (n + j)`, the window `y n, …, y (n + k)` is a step exactly when
+`A = h * s * f (B / s)`. It evaluates `f` once, at the weighted mean `B / s` of the samples. -/
 def IsOneLegStep (k : ℕ) (α β : Fin (k + 1) → ℝ) (f : ℝ → ℝ) (h : ℝ)
     (y : ℕ → ℝ) (n : ℕ) : Prop :=
   (∑ j, α j * y (n + j.val)) =
     h * (∑ j, β j) * f ((∑ j, β j * y (n + j.val)) / (∑ j, β j))
 
-/-- The normalizing weight sum of the one-leg step is the second characteristic
-polynomial of the associated multistep method evaluated at `1`. -/
+/-- For admissible coefficients of a linear `k`-step method (`0 < k`, `α k ≠ 0`, and `α 0 ≠ 0`
+or `β 0 ≠ 0`), with `σ` the method's second characteristic polynomial, `IsOneLegStep` holds
+exactly when `∑ j, α j * y (n + j) = h * σ(1) * f ((∑ j, β j * y (n + j)) / σ(1))`. -/
 theorem isOneLegStep_iff (k : ℕ) (hk : 0 < k) (α β : Fin (k + 1) → ℝ)
     (hα : α (Fin.last k) ≠ 0) (h₀ : α 0 ≠ 0 ∨ β 0 ≠ 0)
     (f : ℝ → ℝ) (h : ℝ) (y : ℕ → ℝ) (n : ℕ) :
