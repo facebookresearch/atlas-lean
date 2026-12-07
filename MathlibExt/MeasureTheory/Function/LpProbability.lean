@@ -102,7 +102,7 @@ theorem weightedIntegral_apply (φ : α → ℝ) (hφ : AEStronglyMeasurable φ 
     weightedIntegral φ hφ hC f = ∫ x, φ x * f x ∂μ := rfl
 
 /-- **Inclusion between Lebesgue spaces of a probability measure.** For a probability measure `μ`
-and `1 ≤ q ≤ p`, the inclusion `Lᵖ(μ) → L^q(μ)`, a bounded linear map of norm at most `1`.
+and `1 ≤ q ≤ p`, the inclusion `Lᵖ(μ) → L^q(μ)`, as a bounded linear map.
 
 Source: introduced here. -/
 noncomputable def lpInclusion {q : ℝ≥0∞} [Fact (1 ≤ q)] (hqp : q ≤ p) : Lp ℝ p μ →L[ℝ] Lp ℝ q μ :=
