@@ -26,10 +26,8 @@ by `C(d, k - 1) / C(N, k)`, where `N = Fintype.card G`, `d` is the old frequency
 `1 ≤ k ≤ N`. Both expectations average over the same uniformly sampled `k`-element row sets.
 The absent entry implies `N ≥ 1` and `d < N`; families absent from every row are allowed.
 
-For either count to increase, the changed row must be selected. Every other selected row
-must lack the family for the pan count to increase, and must contain it for the core count
-to increase. Binomial coefficients vanish outside their range. These are sensitivity
-identities, not probabilities of recording errors.
+Binomial coefficients vanish outside their range. These are sensitivity identities, not
+probabilities of recording errors.
 
 Sources: Colwell et al. (2012), sample-based rarefaction, Equation (17),
 https://www.uvm.edu/~ngotelli/manuscriptpdfs/Colwell_et_al_2012_JPE.pdf;
