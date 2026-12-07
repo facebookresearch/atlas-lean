@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.TransientHyperbolicGraphTransientSubtreeAMR99Pr
 
 /-!
 Source: I. Benjamini, Coarse Geometry and Randomness (Saint-Flour lecture notes), Open problem 1.62.
-UnsolvedMath record UM-10000008 (`AMR-099-0008`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-10000008 (`AMR-099-0008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are connected simple graphs with bounded degree; hyperbolicity is Gromov's four-point
 condition `(x | z)_w ≥ min((x | y)_w, (y | z)_w) - δ` for the graph metric (equivalent to thin
