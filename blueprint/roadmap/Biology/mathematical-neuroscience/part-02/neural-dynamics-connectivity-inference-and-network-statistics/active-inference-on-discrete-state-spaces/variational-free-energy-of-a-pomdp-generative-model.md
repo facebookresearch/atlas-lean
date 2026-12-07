@@ -10,6 +10,8 @@ with categorical transitions and likelihood $P(o_\tau \mid s_\tau, A)$ given by 
 
 $$Q(s_{1:T}, A, \pi) = Q(A)\,Q(\pi)\prod_{\tau=1}^{T}Q(s_\tau \mid \pi).$$
 
+Assume $P(s_1)$, $P(\pi)$ and the transition probabilities are strictly positive, and that $Q(A)$ has a density $q$ with respect to $P(A)$ with $\mathbb{E}_{Q(A)}|\log q| < \infty$ and $\mathbb{E}_{Q(A)}|\log A_{o_\tau s}| < \infty$ for every $\tau \le t$ and state $s$.
+
 **Decomposition.** The variational free energy $F[Q] = \mathbb{E}_{Q}\big[\log Q(s_{1:T},A,\pi) - \log P(o_{1:t}, s_{1:T}, A, \pi)\big]$ equals
 
 $$F[Q] = D_{KL}[Q(A)\,\|\,P(A)] + D_{KL}[Q(\pi)\,\|\,P(\pi)] + \mathbb{E}_{Q(\pi)}\big[F_\pi[Q(s_{1:T}\mid\pi)]\big],$$
