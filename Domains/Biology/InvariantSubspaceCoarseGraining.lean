@@ -102,8 +102,8 @@ private theorem map_invariance (N n : ℕ) (P : Matrix (Fin N) (Fin N) ℝ)
 
 /-- The restriction of the complexified transition matrix to the complexified column space
 of `χ`, with its spectrum. The column space is invariant by the complexified invariance;
-conjugating by the membership embedding identifies the restriction's eigenvalues with those
-of `Λ`, hence their spectra agree. -/
+conjugating by the membership embedding identifies the restriction with the operator
+associated to `Λ`, and algebra equivalences preserve their spectra. -/
 private theorem exists_invariantRestrict_spectrum (N n : ℕ)
     (P : Matrix (Fin N) (Fin N) ℝ) (χ : Matrix (Fin N) (Fin n) ℝ)
     (Λ : Matrix (Fin n) (Fin n) ℝ)
@@ -162,42 +162,14 @@ private theorem exists_invariantRestrict_spectrum (N n : ℕ)
       (fun M : Matrix (Fin N) (Fin n) ℂ => M *ᵥ w) hInvC
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec] at hcongr
     exact hcongr
-  have hEV : ∀ k : ℂ, Module.End.HasEigenvalue ((Λ.map (algebraMap ℝ ℂ)).mulVecLin) k ↔
-      Module.End.HasEigenvalue f k := by
-    intro k
-    constructor
-    · intro hEV
-      obtain ⟨x, hx_mem, hx_ne⟩ :=
-        Module.End.HasEigenvalue.exists_hasEigenvector hEV
-      have hx_eq : (Λ.map (algebraMap ℝ ℂ)).mulVecLin x = k • x :=
-        Module.End.mem_eigenspace_iff.mp hx_mem
-      refine Module.End.hasEigenvalue_of_hasEigenvector (x := E x) ⟨?_, ?_⟩
-      · rw [Module.End.mem_eigenspace_iff]
-        calc f (E x) = E ((Λ.map (algebraMap ℝ ℂ)).mulVecLin x) := hinter x
-          _ = E (k • x) := by rw [hx_eq]
-          _ = k • E x := map_smul E k x
-      · intro h0
-        apply hx_ne
-        apply E.injective
-        rw [h0, map_zero]
-    · intro hEV
-      obtain ⟨v, hv_mem, hv_ne⟩ :=
-        Module.End.HasEigenvalue.exists_hasEigenvector hEV
-      have hv_eq : f v = k • v := Module.End.mem_eigenspace_iff.mp hv_mem
-      refine Module.End.hasEigenvalue_of_hasEigenvector (x := E.symm v) ⟨?_, ?_⟩
-      · rw [Module.End.mem_eigenspace_iff]
-        apply E.injective
-        rw [← hinter, E.apply_symm_apply, hv_eq, map_smul, E.apply_symm_apply]
-      · intro h0
-        apply hv_ne
-        have hcongr := congrArg (fun x : Fin n → ℂ => E x) h0
-        rwa [E.apply_symm_apply, map_zero] at hcongr
+  have hf_conj : f = E.conjAlgEquiv ℂ (Λ.map (algebraMap ℝ ℂ)).mulVecLin := by
+    apply LinearMap.ext
+    intro v
+    simpa only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply,
+      LinearEquiv.coe_coe, E.apply_symm_apply] using hinter (E.symm v)
   refine ⟨f, hf_apply, ?_⟩
-  rw [← Matrix.spectrum_toLin', Matrix.toLin'_apply']
-  ext k
-  rw [← Module.End.hasEigenvalue_iff_mem_spectrum,
-    ← Module.End.hasEigenvalue_iff_mem_spectrum]
-  exact hEV k
+  rw [hf_conj, AlgEquiv.spectrum_eq, ← Matrix.toLin'_apply']
+  exact (Matrix.spectrum_toLin' _).symm
 
 -- `hN`, `hn` and `hDdiag` are modeling hypotheses of the frozen statement, unused by the proof.
 set_option linter.unusedVariables false in
