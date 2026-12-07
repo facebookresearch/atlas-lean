@@ -19,6 +19,9 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.ListHadwigerLinearBoundWanted
 
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-59943`), CC BY 4.0. -/
+
 /-- A branch-set model of a complete graph minor: `t` nonempty, connected, pairwise disjoint
 vertex sets, with an edge between each two distinct branch sets. -/
 def HasCliqueMinor {V : Type} (G : SimpleGraph V) (t : ℕ) : Prop :=
