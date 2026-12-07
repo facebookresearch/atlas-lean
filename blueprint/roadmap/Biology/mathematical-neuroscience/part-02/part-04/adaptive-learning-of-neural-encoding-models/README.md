@@ -10,4 +10,5 @@ Closed-loop neurotechnologies track drifting relations between neural activity a
 - [Steady Error Covariance](steady-error-covariance.md)
 - [Averaged Belief](averaged-belief.md)
 - [Encoding Error](encoding-error.md)
+- [Adaptive Kalman learning Rate tradeoff](adaptive-kalman-learning-rate-tradeoff.md)
 - [Learning-rate trade-off in adaptive Kalman estimation of encoding parameters](learning-rate-trade-off-in-adaptive-kalman-estimation-of-encoding-parameters.md)
