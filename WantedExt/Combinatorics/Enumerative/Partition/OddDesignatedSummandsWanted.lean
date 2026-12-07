@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSumman
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsModFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountFourDissection
 
 /-!
 # Congruences modulo powers of 2 for 2-regular partitions with designated summands
@@ -45,6 +46,8 @@ Lemma 3 is `one_div_f1_f3_two_dissection`, and its second identity is
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve`.
 `oddDesignatedSummandsCount_two_pow_mul_four_mul_add_three` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree`.
+`oddDesignatedSummandsCount_four_dissection` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountFourDissection`.
 -/
 
 open PowerSeries
@@ -65,34 +68,6 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 2
 (`integers-2024-A16-thm-2`). -/
 public theorem_wanted oddDesignatedSummandsCount_two_pow_mul_eight_mul_add_seven (α n : ℕ) :
     oddDesignatedSummandsCount (2 ^ α * (8 * n + 7)) ≡ 0 [ZMOD 8]
-
-/-- **The 4-dissection of the generating function of $PD_2$.** Let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$ in the ring of integer power series in $q$, and let $PD_2(n)$
-be the number of partitions of $n$ with designated summands in which every part is odd. Then
-$f_1^8 f_3^4 f_4^4 f_6^4 f_{12}^4 \sum_{n \ge 0} PD_2(4n) q^n =
-f_1^4 f_4^8 f_6^{12} + q f_2^{12} f_3^4 f_{12}^8$,
-$f_1^8 f_3^2 f_4^4 \sum_{n \ge 0} PD_2(4n + 1) q^n = f_2^{12} f_6^2$,
-$f_1^6 f_3^2 \sum_{n \ge 0} PD_2(4n + 2) q^n = 2 f_2^6 f_6^2$, and
-$f_1^4 f_3^2 \sum_{n \ge 0} PD_2(4n + 3) q^n = 4 f_4^4 f_6^2$.
-
-Since every $f_k$ with $k \ge 1$ is invertible, these are the source's quotient formulas for the
-four generating functions $\sum_{n \ge 0} PD_2(4n + r) q^n$, $r = 0, 1, 2, 3$, with denominators
-cleared.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 4
-(`integers-2024-A16-thm-4`). -/
-public theorem_wanted oddDesignatedSummandsCount_four_dissection :
-    𝔣 1 ^ 8 * 𝔣 3 ^ 4 * 𝔣 4 ^ 4 * 𝔣 6 ^ 4 * 𝔣 12 ^ 4 *
-        PowerSeries.mk (fun n => oddDesignatedSummandsCount (4 * n)) =
-      𝔣 1 ^ 4 * 𝔣 4 ^ 8 * 𝔣 6 ^ 12 + X * 𝔣 2 ^ 12 * 𝔣 3 ^ 4 * 𝔣 12 ^ 8 ∧
-    𝔣 1 ^ 8 * 𝔣 3 ^ 2 * 𝔣 4 ^ 4 *
-        PowerSeries.mk (fun n => oddDesignatedSummandsCount (4 * n + 1)) =
-      𝔣 2 ^ 12 * 𝔣 6 ^ 2 ∧
-    𝔣 1 ^ 6 * 𝔣 3 ^ 2 * PowerSeries.mk (fun n => oddDesignatedSummandsCount (4 * n + 2)) =
-      2 * 𝔣 2 ^ 6 * 𝔣 6 ^ 2 ∧
-    𝔣 1 ^ 4 * 𝔣 3 ^ 2 * PowerSeries.mk (fun n => oddDesignatedSummandsCount (4 * n + 3)) =
-      4 * 𝔣 4 ^ 4 * 𝔣 6 ^ 2
 
 /-- **The 2-dissection of $\mathrm{PD}_2$ modulo 4.** Write $\mathrm{PD}_2(m)$ for the number of
 partitions of $m$ with designated summands in which every part is odd, and write
