@@ -34,7 +34,7 @@ This file proves the existence of such a presentation using an explicit four-gen
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.65 (R.
 Mikhailov, I. B. S. Passi). UnsolvedMath record UM-00701257 (`KOU-16.65`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A free presentation is a free group `F = FreeGroup α` on any type `α` with a normal subgroup `R`;
 `[F, R]` is the commutator subgroup `⁅⊤, R⁆`. Residually (torsion-free) nilpotent means that every
