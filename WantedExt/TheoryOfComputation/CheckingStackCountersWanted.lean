@@ -49,7 +49,9 @@ inductive StackInstruction (γ : Type) where
   | read (direction : SignType)
   deriving DecidableEq
 
-/-- The head scans the symbol immediately to its left in the source's `#` notation. -/
+/-- A checking stack: its written contents (a word over the stack alphabet), the position of its
+head (0 scans the bottom marker, the contents length + 1 the top marker), and whether reading mode
+has begun. As with the source's ↓ marker, the head scans the symbol immediately to its left. -/
 structure Stack (γ : Type) where
   contents : List γ
   head : ℕ
@@ -160,10 +162,11 @@ def NCSACM (a g k : ℕ) : Set (Machine a g k) :=
 def DCSACM (a g k : ℕ) : Set (Machine a g k) :=
   {M | M ∈ NCSACM a g k ∧ Deterministic M}
 
-/-- Checking-stack machines without counters. -/
+/-- One-way nondeterministic checking-stack machines without counters, that is, NCSACM with
+k = 0. -/
 def NCSA (a g : ℕ) : Set (Machine a g 0) := NCSACM a g 0
 
-/-- Deterministic checking-stack machines without counters. -/
+/-- One-way deterministic checking-stack machines without counters, that is, DCSACM with k = 0. -/
 def DCSA (a g : ℕ) : Set (Machine a g 0) := DCSACM a g 0
 
 /-- Two-way deterministic counter machines. The unused stack has empty alphabet, is never

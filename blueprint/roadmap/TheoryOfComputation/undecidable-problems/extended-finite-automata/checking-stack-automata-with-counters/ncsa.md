@@ -1,3 +1,4 @@
 # NCSA
 
-Checking-stack machines without counters.
+One-way nondeterministic checking-stack machines without counters, that is, NCSACM with
+k = 0.
