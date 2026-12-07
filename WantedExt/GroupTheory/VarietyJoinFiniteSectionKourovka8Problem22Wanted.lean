@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.VarietyJoinFiniteSectionKourovka8Problem22Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.22 (L. G.
-Kovács). UnsolvedMath record UM-00700474 (`KOU-8.22`), dataset ulamai/UnsolvedMath v1.8.0.
+Kovács). UnsolvedMath record UM-00700474 (`KOU-8.22`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A variety is given by its set of laws, a fully invariant subgroup of `FreeGroup ℕ`
 (`IsFullyInvariant` of Kourovka 3.53); membership is `SatisfiesLaws`
