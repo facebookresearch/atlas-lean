@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Identification.Sigma
+public import CSLibExt.Crypto.Identification.SigmaLanguageReduction.Basic
 
 @[expose] public section
 
@@ -17,24 +18,17 @@ namespace Cslib.Crypto.Identification.SigmaProtocol
 
 open Cslib.Crypto.Framework
 
-/-- Run a Sigma protocol on the mapped statement and witness, for the source relation. -/
-def reduceLanguage {X W X' W' K Cm Ch Z : Type*}
-    (P : SigmaProtocol X' W' K Cm Ch Z) (Rel : X → W → Prop)
-    (f : W → X → W') (g : X → X') : SigmaProtocol X W K Cm Ch Z where
-  Rel := Rel
-  commit x w k := P.commit (g x) (f w x) k
-  respond x w k e := P.respond (g x) (f w x) k e
-  verify x a e z := P.verify (g x) a e z
-
-/-- Language soundness against every prover with finite, nonempty uniform coins, with no
-computational restriction, when the verifier samples its challenge uniformly. -/
+/-- Statistical soundness with error $\varepsilon$: for every statement with no witness and every
+prover with finite, nonempty uniform coins and arbitrary commitment and response functions, the
+probability of acceptance against an independent uniform challenge is at most $\varepsilon$. There
+is no computational restriction on the prover. -/
 def StatisticallySound {X W K Cm Ch Z : Type*} [Fintype Ch] [Nonempty Ch]
     (P : SigmaProtocol X W K Cm Ch Z) (ε : ℝ) : Prop :=
   ∀ (R : Type) [Fintype R] [Nonempty R], ∀ x, (∀ w, ¬ P.Rel x w) →
     ∀ (a : R → Cm) (z : R → Ch → Z), winProb (P.cheatGame x a z) ≤ ε
 
 /-- **Language reductions transfer the security properties of Sigma protocols.**
-The derived protocol `reduceLanguage P Rel f g` runs `P` on `g x` with witness `f w x`.
+The derived protocol `P.derive Rel g (fun x w => f w x)` runs `P` on `g x` with witness `f w x`.
 Condition (i), preservation of related statement–witness pairs, transfers completeness and
 perfect special honest-verifier zero knowledge, using the simulator on the mapped statement.
 Condition (ii), reflection of membership in the language, transfers any statistical soundness
@@ -53,7 +47,7 @@ theorem_wanted reduceLanguage_security {X W X' W' K Cm Ch Z : Type*}
     [Fintype K] [Nonempty K] [Fintype Ch] [Nonempty Ch]
     (P : SigmaProtocol X' W' K Cm Ch Z) (Rel : X → W → Prop)
     (f : W → X → W') (g : X → X') :
-    let Q := reduceLanguage P Rel f g
+    let Q := P.derive Rel g (fun x w => f w x)
     ((∀ x w, Rel x w → P.Rel (g x) (f w x)) →
       (P.Complete → Q.Complete) ∧
       (∀ sim : X' → Ch → PMF (Cm × Z),
