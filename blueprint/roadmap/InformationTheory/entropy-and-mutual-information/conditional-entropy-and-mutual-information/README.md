@@ -13,3 +13,7 @@
 - [Conditional entropy of a finite joint law](finite-conditional-entropy.md)
 - [Chain rule for entropy](shannon-entropy-eq-add-finite-conditiona.md)
 - [Conditioning does not increase entropy](finite-conditional-entropy-le.md)
+- [Entropy of a block of a feature](block-entropy.md)
+- [Conditional entropy given a feature](feature-conditional-entropy.md)
+- [Entropy reduction of a feature](entropy-reduction.md)
+- [Distinguished-outcome bound](distinguished-bound.md)
