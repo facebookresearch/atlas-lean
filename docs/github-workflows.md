@@ -69,7 +69,7 @@ and there.
 | CI | Compiles and checks the Lean libraries, the tools and the graph | Every pull request, merge group and change to `main` | Yes: three required checks |
 | Source diagnostics | Lists possible duplicate definitions and deferred statements | Every pull request, merge group and change to `main` | Only if it breaks: its lists are for information |
 | Bump guard | Checks changes to the versions of Lean and its libraries, and that each author has signed the CLA | Every pull request, again when its labels change, and every merge group | Yes |
-| Auto-merge | Turns on auto-merge, so that a pull request joins the queue once its approvals and required checks pass | When a pull request into `main` opens, is reopened, becomes ready for review, gets new commits or is retargeted to `main`, and by hand for all of them; it acts only once auto-merge is allowed | No |
+| Auto-merge | Turns on auto-merge, so that a pull request joins the queue once its approvals and required checks pass | When a pull request into `main` opens, is reopened, becomes ready for review, gets new commits or is retargeted to `main`, and by hand for all of them or for one; it acts only once auto-merge is allowed | No |
 | Merge queue retry | Retries a queue test that failed for a technical reason | When a queue test fails; it acts only once switched on | No |
 | Build cache | Saves the queue's build for the next pull requests | Every change to `main` | No |
 | Blueprint Pages | Builds and publishes the website | Every six hours on `main`, which can publish once its wiki build succeeds; on every pull request, where it builds the site only if the change can affect it, and never publishes | No |
@@ -141,8 +141,11 @@ on auto-merge for every pull request into `main` that is not a draft, so that
 GitHub adds it to the merge queue as soon as it has its approvals and its
 required checks pass. It changes none of those rules, and it reads the pull
 request without running any of its code. A manual run turns auto-merge on for
-every open pull request that lacks it. It acts only once the repository allows
-auto-merge and an Actions policy lets it run on pull requests.
+every open pull request that lacks it, or only for the one that its `pr` input
+names; with `dry_run` it lists those pull requests and changes nothing. It
+needs the repository to allow auto-merge. It runs on pull request events
+unless an Actions event policy limits it to manual runs, which is the first of
+the steps that its header comment gives for switching it on.
 
 **Merge queue retry**
 ([`merge-queue-retry.yml`](../.github/workflows/merge-queue-retry.yml)). When a

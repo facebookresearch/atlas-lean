@@ -19,3 +19,7 @@
 - [`G` has index `2` in `G ⊔ ⟨τ⟩` when `τ ∉ G`](index-subgroup-of-sup-zpowers.md)
 - [`G ⊔ ⟨τ⟩` is the generalized dihedral group of `G`](exists-mul-equiv-generalized-dihedral-gr.md)
 - [An involution inverting a simply transitive abelian action gives a generalized dihedral group](sup-zpowers-properties.md)
+- [The homomorphism of a continuous action on a discrete set is continuous](continuous-commuting-hom.md)
+- [Principal homogeneous sets with a commuting action are determined up to isomorphism by their homomorphisms](exists-equivariant-equiv-iff-commuting-h.md)
+- [The principal homogeneous set of a homomorphism](torsor-of-hom.md)
+- [Every homomorphism arises](commuting-hom-torsor-of-hom.md)

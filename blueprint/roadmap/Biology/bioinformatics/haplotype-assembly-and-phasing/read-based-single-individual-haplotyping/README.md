@@ -37,3 +37,6 @@ Single-individual haplotyping phases the heterozygous sites of one diploid genom
 - [Number of allele flips](flips.md)
 - [Minimum error correction solution](is-mec.md)
 - [Joint law](joint-prob.md)
+- [Bipartite graph with light self-edges](double-cover-with-self-edges.md)
+- [Weight of a matching of $B^\varepsilon$](matching-weight.md)
+- [Components of a contracted matching](contracted-components.md)

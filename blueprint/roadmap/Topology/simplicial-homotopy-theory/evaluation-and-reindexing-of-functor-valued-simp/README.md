@@ -1,0 +1,17 @@
+# Evaluation and reindexing of functor-valued simplicial data
+
+- [Eval Obj](eval-obj.md)
+- [Eval Hom](eval-hom.md)
+- [Eval Functor](eval-functor.md)
+- [Eval Obj Map](eval-obj-map.md)
+- [Curry Obj](curry-obj.md)
+- [Curry Map](curry-map.md)
+- [Curry Functor](curry-functor.md)
+- [Uncurry Obj Obj](uncurry-obj-obj.md)
+- [Uncurry Objδ](uncurry-obj.md)
+- [Uncurry Objσ](uncurry-obj-2.md)
+- [Uncurry Obj](uncurry-obj-3.md)
+- [Uncurry Map App](uncurry-map-app.md)
+- [Uncurry Map](uncurry-map.md)
+- [Uncurry Functor](uncurry-functor.md)
+- [Eval To Simplicial Iso](eval-to-simplicial-iso.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/LongestPathWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "88869fca057d575fbee48cdecbbc541c8e1fe7dbbbc7ed8aa3470ebf21a8a052", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Align the module docstring with the split statement. Also: Move the definitions `LongestPathInstance`, `Graph`, `WellFormed`, `LongestPathFeasible`, `longestPathDec` to CSLibExt/Complexity/NPComplete/LongestPathDefs.lean and import them here.", "upstream_commit": "e55a011755a4dde16470fe165b3ed449ee80b300", "upstream_sha256": "c3dc09b675f6b6655bb811a72c648deae7bb9d3b0d93ad1e02749ce363586d7f"}
+  ]
+}

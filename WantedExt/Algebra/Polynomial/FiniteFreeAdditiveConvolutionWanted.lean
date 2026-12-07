@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.MeasureTheory.Group.Measure
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import MathlibExt.Algebra.Polynomial.FiniteFreeAdditiveConvolutionHaar
 import Batteries.Util.ProofWanted
 
 /-!
@@ -36,22 +37,5 @@ open scoped Matrix
 
 namespace Polynomial
 
-/-- **Finite free additive convolution as a Haar expectation.** For complex matrices $A$ and $B$
-of size $d$, the finite free additive convolution of their characteristic polynomials is the
-expected characteristic polynomial of $A + UBU^*$ for $U$ distributed according to normalized
-Haar measure on the unitary group. The identity is coefficientwise.
-
-Source: Marcus, Spielman, and Srivastava, [arXiv:1504.00350v2](https://arxiv.org/abs/1504.00350v2),
-Theorem 2.10 and Corollary 2.7. -/
-public theorem_wanted finiteFreeAdditiveConvolution_charpoly_coeff_haar {d : ℕ}
-    (A B : Matrix (Fin d) (Fin d) ℂ)
-    [MeasurableSpace (Matrix.unitaryGroup (Fin d) ℂ)]
-    [BorelSpace (Matrix.unitaryGroup (Fin d) ℂ)]
-    (μ : Measure (Matrix.unitaryGroup (Fin d) ℂ)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
-    (k : ℕ) :
-    (finiteFreeAdditiveConvolution d A.charpoly B.charpoly).coeff k =
-      ∫ U : Matrix.unitaryGroup (Fin d) ℂ,
-        let Q : Matrix (Fin d) (Fin d) ℂ := U
-        (A + Q * B * Qᴴ).charpoly.coeff k ∂μ
 
 end Polynomial

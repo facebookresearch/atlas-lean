@@ -21,9 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.OpenShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorOpenShopSchedulingDefs
 
 @[expose] public section
 
@@ -41,7 +39,7 @@ such that for each `j ∈ J` the intervals `[σ_i(j), σ_i(j) + l(t_i[j]))` are 
 such that `σ_i(j) + l(t_i[j]) ≤ D` for `1 ≤ i ≤ 3`, `1 ≤ j ≤ |J|`?
 
 This is the restriction of OPEN-SHOP SCHEDULING
-(`WantedExt.Complexity.NPComplete.OpenShopSchedulingWanted`) to `m = 3`. The instance type, the
+(`CSLibExt.Complexity.NPComplete.OpenShopSchedulingDefs`) to `m = 3`. The instance type, the
 parent well-formedness condition and the question are that module's
 (`OpenShopScheduling.OpenShopSchedulingInstance`, `NoWaitFlowShopScheduling.WellFormed`,
 `OpenShopScheduling.OpenShopSchedulingFeasible`); the restriction is added to `WellFormed`.
@@ -55,20 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: it is a well-formed OPEN-SHOP SCHEDULING instance (`0 < m`,
-every job has `m` tasks, `0 < D`) with `m = 3` processors. -/
-def WellFormed (i : OpenShopScheduling.OpenShopSchedulingInstance) : Prop :=
-  NoWaitFlowShopScheduling.WellFormed i ∧ i.1 = 3
-
-open Classical in
-/-- THREE-PROCESSOR OPEN-SHOP SCHEDULING as a decision problem over bitstrings. -/
-noncomputable def threeProcessorOpenShopSchedulingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := OpenShopScheduling.OpenShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ OpenShopScheduling.OpenShopSchedulingFeasible i)
-  | none => false
 
 /-- **THREE-PROCESSOR OPEN-SHOP SCHEDULING belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

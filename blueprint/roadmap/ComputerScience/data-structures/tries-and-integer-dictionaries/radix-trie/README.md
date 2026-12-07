@@ -38,3 +38,6 @@
 - [Lookups in a radix trie built from a list come from the list](mem-of-lookup-build-from.md)
 - [Keys of a radix trie built from a list](mem-keys-build-from.md)
 - [Lookup in a radix trie built from a list with distinct keys](lookup-build-from-of-mem.md)
+- [Labeled nodes of a radix trie](labeled-nodes.md)
+- [Number of children of a radix-trie node](num-children.md)
+- [Branching prefix of a radix trie](is-branching-prefix.md)

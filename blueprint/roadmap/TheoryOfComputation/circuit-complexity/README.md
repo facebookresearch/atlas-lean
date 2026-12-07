@@ -29,3 +29,5 @@ Boolean circuits as a model of computation, including arithmetic circuits built 
 - [Meta-Complexity and Circuit Minimization](meta-complexity-and-circuit-minimization/README.md)
 
 - [Circuit lower bounds by failure frequency](circuit-lower-bounds-by-failure-frequency/README.md)
+
+- [Non-trivial circuit analysis](non-trivial-circuit-analysis/README.md)

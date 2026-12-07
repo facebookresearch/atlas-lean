@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.KruskalWallis
+import Mathlib.Data.Bool.Basic
+import Mathlib.Logic.Equiv.Fintype
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -42,46 +44,47 @@ distribution). -/
 noncomputable def permAverage (f : Equiv.Perm (Fin N) → ℝ) : ℝ :=
   (∑ σ, f σ) / (N.factorial : ℝ)
 
-private lemma permAverage_add (f g : Equiv.Perm (Fin N) → ℝ) :
+/-- The average of the pointwise sum of two functions is the sum of their averages. -/
+theorem permAverage_add (f g : Equiv.Perm (Fin N) → ℝ) :
     permAverage (fun σ => f σ + g σ) = permAverage f + permAverage g := by
   simp only [permAverage, Finset.sum_add_distrib, add_div]
 
-private lemma permAverage_sum {ι : Type*} (s : Finset ι) (f : ι → Equiv.Perm (Fin N) → ℝ) :
+/-- The average of the pointwise difference of two functions is the difference of their averages. -/
+theorem permAverage_sub (f g : Equiv.Perm (Fin N) → ℝ) :
+    permAverage (fun σ => f σ - g σ) = permAverage f - permAverage g := by
+  simp only [permAverage, Finset.sum_sub_distrib, sub_div]
+
+/-- Averaging commutes with summing a family of functions over a finite set. -/
+theorem permAverage_sum {ι : Type*} (s : Finset ι) (f : ι → Equiv.Perm (Fin N) → ℝ) :
     permAverage (fun σ => ∑ i ∈ s, f i σ) = ∑ i ∈ s, permAverage (f i) := by
   simp only [permAverage, div_eq_mul_inv, ← Finset.sum_mul]
   rw [Finset.sum_comm]
 
-private lemma permAverage_const_mul (a : ℝ) (f : Equiv.Perm (Fin N) → ℝ) :
+/-- The average of `a * f` is `a` times the average of `f`. -/
+theorem permAverage_const_mul (a : ℝ) (f : Equiv.Perm (Fin N) → ℝ) :
     permAverage (fun σ => a * f σ) = a * permAverage f := by
   simp only [permAverage, ← Finset.mul_sum, mul_div_assoc]
 
-private lemma permAverage_const (a : ℝ) : permAverage (fun _ : Equiv.Perm (Fin N) => a) = a := by
+/-- The average of `f / a` is the average of `f` divided by `a`. -/
+theorem permAverage_div (f : Equiv.Perm (Fin N) → ℝ) (a : ℝ) :
+    permAverage (fun σ => f σ / a) = permAverage f / a := by
+  simpa only [div_eq_inv_mul] using permAverage_const_mul a⁻¹ f
+
+/-- The average of the constant function with value `a` equals `a`. -/
+theorem permAverage_const (a : ℝ) : permAverage (fun _ : Equiv.Perm (Fin N) => a) = a := by
   have h : (N.factorial : ℝ) ≠ 0 := by positivity
   simp only [permAverage, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
     Fintype.card_fin, nsmul_eq_mul]
   field_simp
 
-private lemma permAverage_mul_right (f : Equiv.Perm (Fin N) → ℝ) (π : Equiv.Perm (Fin N)) :
+/-- Reindexing the rankings by right multiplication by a fixed permutation preserves the average. -/
+theorem permAverage_mul_right (f : Equiv.Perm (Fin N) → ℝ) (π : Equiv.Perm (Fin N)) :
     permAverage (fun σ => f (σ * π)) = permAverage f := by
   simp only [permAverage]
   rw [Fintype.sum_equiv (Equiv.mulRight π) (fun x => f (x * π)) f (fun x => rfl)]
 
-/-- Two positions can be sent to any two other positions by a permutation. -/
-private lemma exists_perm_pair {k l k' l' : Fin N} (h : k ≠ l) (h' : k' ≠ l') :
-    ∃ π : Equiv.Perm (Fin N), π k = k' ∧ π l = l' := by
-  classical
-  have hl : Equiv.swap k k' l ≠ k' := by
-    intro e
-    rw [Equiv.swap_apply_eq_iff, Equiv.swap_apply_right] at e
-    exact h e.symm
-  refine ⟨Equiv.swap (Equiv.swap k k' l) l' * Equiv.swap k k', ?_, ?_⟩
-  · simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne hl.symm h'
-  · simp only [Equiv.Perm.coe_mul, Function.comp_apply]
-    exact Equiv.swap_apply_left _ _
-
-/-- The marginal law of the rank at a position is uniform. -/
-private lemma permAverage_apply (φ : Fin N → ℝ) (k : Fin N) :
+/-- The average of `φ (σ k)` over rankings is the uniform average of `φ` over the `N` ranks. -/
+theorem permAverage_apply (φ : Fin N → ℝ) (k : Fin N) :
     permAverage (fun σ => φ (σ k)) = (∑ a, φ a) / N := by
   have hA (k' : Fin N) : permAverage (fun σ => φ (σ k')) = permAverage (fun σ => φ (σ k)) := by
     have := permAverage_mul_right (fun σ => φ (σ k)) (Equiv.swap k k')
@@ -98,12 +101,17 @@ private lemma permAverage_apply (φ : Fin N → ℝ) (k : Fin N) :
   field_simp
   linear_combination hsum
 
-/-- The covariance of the values at two different positions does not depend on the pair. -/
-private lemma permAverage_pair {k l k' l' : Fin N} (h : k ≠ l) (h' : k' ≠ l') (φ : Fin N → ℝ) :
-    permAverage (fun σ => φ (σ k') * φ (σ l')) = permAverage (fun σ => φ (σ k) * φ (σ l)) := by
-  obtain ⟨π, hk, hl⟩ := exists_perm_pair h h'
-  have := permAverage_mul_right (fun σ => φ (σ k) * φ (σ l)) π
-  simpa [hk, hl] using this
+/-- The average of `F (σ k) (σ l)` over rankings is the same for every ordered pair of distinct
+positions. -/
+theorem permAverage_pair {k l k' l' : Fin N} (h : k ≠ l) (h' : k' ≠ l') (F : Fin N → Fin N → ℝ) :
+    permAverage (fun σ => F (σ k') (σ l')) = permAverage (fun σ => F (σ k) (σ l)) := by
+  obtain ⟨π, hπ⟩ := Equiv.Perm.exists_extending_pair
+    (fun b => cond b l k) (fun b => cond b l' k')
+    (Bool.injective_iff.mpr h) (Bool.injective_iff.mpr h')
+  have hk : π k = k' := hπ false
+  have hl : π l = l' := hπ true
+  simpa only [Equiv.Perm.mul_apply, hk, hl] using
+    permAverage_mul_right (fun σ => F (σ k) (σ l)) π
 
 /-- The centred rank `a + 1 - (N + 1)/2` of the zero-based rank `a`. -/
 private noncomputable def centred (N : ℕ) (a : Fin N) : ℝ := ((a : ℕ) : ℝ) + 1 - ((N : ℝ) + 1) / 2
@@ -175,7 +183,8 @@ private lemma permAverage_centred_pair (hN : 2 ≤ N) {k l : Fin N} (h : k ≠ l
         Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub (by omega)]
       simp
     · intro l' hl'
-      exact permAverage_pair h (Finset.ne_of_mem_erase hl').symm (centred N)
+      exact permAverage_pair h (Finset.ne_of_mem_erase hl').symm
+        (fun a b => centred N a * centred N b)
   rw [hrest, permAverage_centred_sq hN k] at hzero
   have hN1 : (N : ℝ) - 1 ≠ 0 := by
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN

@@ -3,6 +3,7 @@
 Groups carrying a compatible topology: metrizability, profinite groups and profinite completions, and functions on locally compact groups.
 
 - [Completion of topological groups](completion-of-topological-groups/README.md)
+- [Continuous general linear groups and kernel commutators](continuous-general-linear-groups-and-kernel-comm/README.md)
 - [Continuous homomorphisms from compact groups to the reals](continuous-homomorphisms-from-compact-groups-to/README.md)
 - [Continuous monoid and group actions](continuous-monoid-and-group-actions/README.md)
 - [Open subgroups of topological groups](open-subgroups-of-topological-groups/README.md)

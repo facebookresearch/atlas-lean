@@ -6,6 +6,7 @@
 - [First term and difference of a set arithmetic progression](eq.md)
 - [Zero](zero.md)
 - [One](one.md)
+- [Three increasing integers form a progression exactly when their gaps agree](range-fin-three-iff.md)
 - [List arithmetic progressions with given start and difference](is-apof-length-with-2.md)
 - [Arithmetic progressions of lists](is-apof-length-2.md)
 - [Monotone arithmetic progressions in a function](has-monotone-ap.md)

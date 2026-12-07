@@ -1,6 +1,6 @@
 # Invariant laws and positive recurrence for countable continuous-time chains
 
-Let $Q=(q_{ij})$ be a stable conservative irreducible $Q$-matrix on a nonempty countable set $I$. Let $P(t)$ be the transition function of the [minimal chain](minimal-ctmc-on-a-countable-state-space.md), assumed non-explosive from every state, and set $q_j=-q_{jj}$. For a probability vector $\pi$, the coordinate equations
+Let $Q=(q_{ij})$ be a stable conservative irreducible $Q$-matrix on a nonempty countable set $I$. Let $P(t)$ be the transition function of the [minimal chain](jump-and-holding-time-construction-for-minimal-ctmcs.md), assumed non-explosive from every state, and set $q_j=-q_{jj}$. For a probability vector $\pi$, the coordinate equations
 
 $$\sum_{i\in I}\pi_iq_{ij}=0\quad(j\in I)$$
 
@@ -14,7 +14,7 @@ If positive weights $\theta_i$ satisfy detailed balance $\theta_iq_{ij}=\theta_j
 
 ## Depends on
 
-- [Minimal continuous-time Markov chain on a countable state space](minimal-ctmc-on-a-countable-state-space.md)
+- [Minimal continuous-time Markov chain on a countable state space](jump-and-holding-time-construction-for-minimal-ctmcs.md)
 
 ## Proof depends on
 

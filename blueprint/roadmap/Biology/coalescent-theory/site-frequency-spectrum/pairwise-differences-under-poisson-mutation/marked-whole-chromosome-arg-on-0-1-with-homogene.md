@@ -17,7 +17,8 @@ General finite recombination measures, with atoms, are a separate target: [the c
 
 ## Proof depends on
 
-- [A Markov kernel run on a Poisson clock is a pure-jump Markov process](../../../../Probability/markov-chains/construction-of-markov-chains/uniformized-pure-jump-markov-process-on-a-polish.md)
+- [Semigroup and generator of a Markov chain on a Poisson clock](../../../../Probability/markov-chains/construction-of-markov-chains/poissonized-markov-chain-semigroup.md)
+- [Expected marked ring count at a stopping time](../../../../Probability/markov-chains/construction-of-markov-chains/expected-marked-jump-count-at-a-stopping-time.md)
 
 ## Expansion
 
