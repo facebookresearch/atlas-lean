@@ -32,6 +32,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasDiscriminantCoprimality
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUCompositeOfDiscrPos
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsStrongLucasPseudoprime
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasRankOfAppearanceProperties
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityNatAbsLucasUPrimeCompositeCriteria
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
@@ -330,50 +331,6 @@ public theorem_wanted isSuperPseudoprime_natAbs_lucasU_prime
     IsSuperPseudoprime L (IsStrongLucasPseudoprime L) (lucasU L p).natAbs ∧
       (L.q = 1 ∨ L.q = -1 →
         IsSuperPseudoprime L (IsLucasFrobeniusPseudoprime L) (lucasU L p).natAbs)
-
-/-- **Compositeness criteria for $|U_p|$.** Let $P$ and $Q$ be coprime integers such that the
-Lucas pair $(P, Q)$ is nondegenerate, let $U_n$ be the Lucas sequence $U(P, Q)$, let
-$D = P^2 - 4Q$, and write $\left(\frac{a}{b}\right)$ for the Jacobi symbol. Call a prime $p$
-admissible if $p \ge 5$ and $\gcd(p, PQD) = 1$. Then the following hold.
-
-First, if $Q$ is the square of an integer and $D > 0$, then for every admissible prime $p$, $|U_p|$
-is greater than $1$, is not prime, and has at least two distinct prime factors.
-
-Second, let $p$ be an admissible prime such that $2p + 1$ is prime and
-$\left(\frac{D}{2p+1}\right) = \left(\frac{Q}{2p+1}\right) = 1$. Then $2p + 1 \mid |U_p|$ if
-$|U_p| > 2p + 1$; and if $D > 0$, then $|U_p| > 2p + 1$ unless $p = 5$, $|P| = 1$ and $Q = -2$.
-
-Third, if $D < 0$, there is a constant $C$ such that $|U_p| > 2p + 1$ for every prime $p \ge C$.
-
-Fourth, let $p$ be an admissible prime such that $2p - 1$ is prime,
-$\left(\frac{D}{2p-1}\right) = -1$ and $\left(\frac{Q}{2p-1}\right) = 1$. Then $2p - 1 \mid |U_p|$
-if $|U_p| > 2p - 1$; and if $D > 0$, then $|U_p| > 2p - 1$ unless $p = 7$, $|P| = 1$ and $Q = -1$.
-
-The source states the bound for $D < 0$ in both parts (ii) and (iii) of Theorem 5.1, as printed
-with $2p + 1$ in each; the third claim above is that bound.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 5.1 (i)–(iii) (`integers-2025-A107-thm-5-1`). -/
-public theorem_wanted natAbs_lucasU_prime_composite_criteria
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hcop : Int.gcd L.p L.q = 1) :
-    (∀ p : ℕ, p.Prime → 5 ≤ p → Int.gcd p (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1 →
-      (∃ c : ℤ, L.q = c ^ 2) → 0 < L.p ^ 2 - 4 * L.q →
-        1 < (lucasU L p).natAbs ∧ ¬ (lucasU L p).natAbs.Prime ∧
-          2 ≤ (lucasU L p).natAbs.primeFactors.card) ∧
-    (∀ p : ℕ, p.Prime → 5 ≤ p → Int.gcd p (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1 →
-      (2 * p + 1).Prime → jacobiSym (L.p ^ 2 - 4 * L.q) (2 * p + 1) = 1 →
-        jacobiSym L.q (2 * p + 1) = 1 →
-          (2 * p + 1 < (lucasU L p).natAbs → 2 * p + 1 ∣ (lucasU L p).natAbs) ∧
-          (0 < L.p ^ 2 - 4 * L.q → ¬ (p = 5 ∧ |L.p| = 1 ∧ L.q = -2) →
-            2 * p + 1 < (lucasU L p).natAbs)) ∧
-    (L.p ^ 2 - 4 * L.q < 0 → ∃ C : ℕ, ∀ p : ℕ, p.Prime → C ≤ p →
-      2 * p + 1 < (lucasU L p).natAbs) ∧
-    (∀ p : ℕ, p.Prime → 5 ≤ p → Int.gcd p (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1 →
-      (2 * p - 1).Prime → jacobiSym (L.p ^ 2 - 4 * L.q) (2 * p - 1) = -1 →
-        jacobiSym L.q (2 * p - 1) = 1 →
-          (2 * p - 1 < (lucasU L p).natAbs → 2 * p - 1 ∣ (lucasU L p).natAbs) ∧
-          (0 < L.p ^ 2 - 4 * L.q → ¬ (p = 7 ∧ |L.p| = 1 ∧ L.q = -1) →
-            2 * p - 1 < (lucasU L p).natAbs))
 
 /-- **Super strong Lucas pseudoprimes from composed Lucas pairs.** Let $P_1, Q_1$ be integers
 with $\gcd(P_1, Q_1) = 1$ such that the Lucas pair $(P_1, Q_1)$ is nondegenerate, with Lucas
