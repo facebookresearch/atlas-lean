@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GraphTheory/OpenGardenProblem46634Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "372cd1c974cc9e988805ceb5ac110035078a9220117f74fad43408477fea9991", "rationale": "Moved `conjecture` from WantedExt/GraphTheory/OpenGardenProblem46634Wanted.lean when `conjecture_refuted` was proved, preserving its name, definition and namespace. Also: dated status lines, with the axiom check, for the proved `conjecture_refuted`, and a neutral bold title, the planarity meaning and an Open Problem Garden source for `conjecture` (Atlas status follow-ups, #25272)"}
+    {"path": "MathlibExt/GraphTheory/OpenGardenProblem46634Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eca26e7607691ec818781a9fb40a72904e55b01a9becb2fe6d34bd8cafe9af64", "rationale": "Moved `conjecture` from WantedExt/GraphTheory/OpenGardenProblem46634Wanted.lean when `conjecture_refuted` was proved, preserving its name, definition and namespace. Also: dated status lines, with the axiom check, for the proved `conjecture_refuted`, and a neutral bold title, the planarity meaning and an Open Problem Garden source for `conjecture` (Atlas status follow-ups, #25272)"}
   ]
 }
