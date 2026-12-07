@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Data.ZMod.Basic
-import MathlibExt.LinearAlgebra.TensorProduct.FunctionEvaluationTrivSqZero
+import all MathlibExt.LinearAlgebra.TensorProduct.FunctionEvaluationTrivSqZero
 
 open scoped TensorProduct
 
@@ -56,6 +56,15 @@ example : S.tensorEvalPi W sectionTensor false = ((6, 4) : W) ∧
       Subalgebra.tensorEval_tmul, Subalgebra.tensorEval_tmul]
   constructor <;> rw [h] <;> apply TrivSqZeroExt.ext <;> decide
 
+private theorem nativeSplit_tmul (f : S) (w : W) :
+    S.trivSqZeroTensorSplit M (f ⊗ₜ[ℤ] w) = (w.fst • f, f ⊗ₜ[ℤ] w.snd) := by
+  have hprod := TensorProduct.prodRight_tmul ℤ ℤ S ℤ M f (w.fst, w.snd)
+  have hrid := TensorProduct.rid_tmul f w.fst
+  simp only [Subalgebra.trivSqZeroTensorSplit, LinearEquiv.trans_apply, LinearEquiv.refl_apply,
+    LinearEquiv.prodCongr_apply]
+  exact (congrArg (fun p : (S ⊗[ℤ] ℤ) × (S ⊗[ℤ] M) ↦
+    (TensorProduct.rid ℤ S p.1, p.2)) hprod).trans (Prod.ext hrid rfl)
+
 -- In the split tensor the scalar and module comparisons give the same numbers independently.
 example :
     let z := S.trivSqZeroTensorSplit M sectionTensor
@@ -64,8 +73,7 @@ example :
   have hs : S.trivSqZeroTensorSplit M sectionTensor =
       ((3 : ℤ) • leftFn + (5 : ℤ) • rightFn,
         leftFn ⊗ₜ[ℤ] (2 : M) + rightFn ⊗ₜ[ℤ] (4 : M)) := by
-    rw [sectionTensor, map_add, Subalgebra.trivSqZeroTensorSplit_tmul,
-      Subalgebra.trivSqZeroTensorSplit_tmul]
+    rw [sectionTensor, map_add, nativeSplit_tmul, nativeSplit_tmul]
     rfl
   have hm (x : Bool) : moduleEval (leftFn ⊗ₜ[ℤ] (2 : M) + rightFn ⊗ₜ[ℤ] (4 : M)) x =
       leftFn.val x • (2 : M) + rightFn.val x • (4 : M) := by
@@ -86,8 +94,7 @@ example : (S.tensorEvalPi W nilpotentTensor false).snd = 2 ∧
   · rw [nilpotentTensor, Subalgebra.tensorEvalPi_apply, Subalgebra.tensorEval_tmul,
       TrivSqZeroExt.snd_smul, TrivSqZeroExt.snd_inr]
     decide
-  · simp only [nilpotentTensor, Subalgebra.trivSqZeroTensorSplit_tmul, TrivSqZeroExt.snd_inr,
-      moduleEval_tmul]
+  · simp only [nilpotentTensor, nativeSplit_tmul, TrivSqZeroExt.snd_inr, moduleEval_tmul]
     decide
 
 example : S.tensorEvalPi W nilpotentTensor false ≠ 0 := by
@@ -96,6 +103,16 @@ example : S.tensorEvalPi W nilpotentTensor false ≠ 0 := by
   rw [nilpotentTensor, Subalgebra.tensorEvalPi_apply, Subalgebra.tensorEval_tmul,
     TrivSqZeroExt.snd_smul, TrivSqZeroExt.snd_inr, TrivSqZeroExt.snd_zero] at hz
   exact (by decide : leftFn.val false • (1 : M) ≠ 0) hz
+
+-- The pure-tensor and evaluation laws also apply directly to the nilpotent tensor.
+example : S.trivSqZeroTensorSplit M nilpotentTensor = (0, leftFn ⊗ₜ[ℤ] (1 : M)) := by
+  rw [nilpotentTensor, Subalgebra.trivSqZeroTensorSplit_tmul,
+    TrivSqZeroExt.fst_inr, TrivSqZeroExt.snd_inr, zero_smul]
+
+example : S.tensorEvalPi W nilpotentTensor false =
+    (((S.trivSqZeroTensorSplit M nilpotentTensor).1).val false,
+      moduleEval (S.trivSqZeroTensorSplit M nilpotentTensor).2 false) :=
+  S.tensorEvalPi_trivSqZero M nilpotentTensor false
 
 private abbrev Constants : Subalgebra ℤ (Bool → ℤ) := ⊥
 
