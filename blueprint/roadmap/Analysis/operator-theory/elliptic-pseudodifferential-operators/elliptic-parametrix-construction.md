@@ -10,7 +10,7 @@ Every properly supported elliptic pseudodifferential operator $P \in \Psi^m_{\rh
     QP - I \in \Psi^{-\infty}(U), \qquad PQ - I \in \Psi^{-\infty}(U).
     $$
 
-Any other left or right parametrix differs from $Q$ by an element of $\Psi^{-\infty}(U)$.
+    Any other left or right parametrix differs from $Q$ by an element of $\Psi^{-\infty}(U)$.
 
 2. **Microlocal parametrix.** If $K \subseteq \operatorname{Ell}_m(P)$ is a closed conic subset of $T^*U \setminus 0$, then there exists a properly supported $Q \in \Psi^{-m}_{\rho,\delta}(U)$ such that the symbols of $QP - I$ and $PQ - I$ are rapidly decreasing (in $S^{-\infty}$) on an open conic neighborhood of $K$.
 

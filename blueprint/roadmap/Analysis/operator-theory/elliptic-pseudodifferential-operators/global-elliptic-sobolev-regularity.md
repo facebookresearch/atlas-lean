@@ -11,7 +11,7 @@ If $P \in \Psi^m_{1,0}(U)$ is a properly supported elliptic pseudodifferential o
     \|\chi_1 u\|_{H^{s + m}(\mathbb{R}^n)} \le C \left( \|\chi_2 P u\|_{H^s(\mathbb{R}^n)} + \|\chi_2 u\|_{H^t(\mathbb{R}^n)} \right)
     $$
 
-    for every $u \in \mathcal{D}'(U)$ with $\chi_2 P u \in H^s(\mathbb{R}^n)$ and $\chi_2 u \in H^t(\mathbb{R}^n)$. (The pseudolocal estimate for a general $\Psi\mathrm{DO}$ needs a second cutoff depending on the kernel supports of $P$ and its parametrix, or a fixed compact support for $u$.)
+    for every $u \in \mathcal{D}'(U)$ with $\chi_2 P u \in H^s(\mathbb{R}^n)$ and $\chi_2 u \in H^t(\mathbb{R}^n)$.
 
 ## Depends on
 
