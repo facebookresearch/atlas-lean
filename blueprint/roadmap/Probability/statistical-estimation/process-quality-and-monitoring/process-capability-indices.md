@@ -13,10 +13,6 @@ standard deviation $b\sigma$ both indices are unchanged; $b < 0$ reverses the li
 $\mu = 10$ gives $C_p = C_{pk} = 1$ and $\mu = 11$ gives $C_{pk} = 2/3$. These are population quantities: replacing $\mu$ and
 $\sigma$ by sample estimates needs a separate inference result.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - NIST/SEMATECH *e-Handbook of Statistical Methods*, Section 6.1.6, process capability indices $C_p$ and $C_{pk}$ and $C_{pk} = C_p(1 - k)$, <https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm>.

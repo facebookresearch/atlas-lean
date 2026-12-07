@@ -25967,6 +25967,7 @@
   "WantedExt/Probability/Process/LevyCharacterizationWanted": {"to": "Probability/stochastic-calculus", "title": "Itô's formula"},
   "WantedExt/Probability/Process/LipschitzSDEWanted": {"to": "Probability/stochastic-calculus", "title": "Stochastic differential equations"},
   "WantedExt/Probability/Process/PoissonPointProcessWanted": {"to": "Probability/point-processes", "title": "Poisson point processes"},
+  "WantedExt/Probability/ProcessCapabilityWanted": {"to": "Probability/statistical-estimation", "title": "Process quality and monitoring"},
   "WantedExt/Probability/QueueingTransformMomentsWanted": {"to": "Probability/queueing-theory", "title": "The M/G/1 queue"},
   "WantedExt/Probability/RamanujanGraphShortCycleDensityAMR11Problem0011Wanted": {"to": "Probability/random-walks", "title": "Random walks on Ramanujan graphs"},
   "WantedExt/Probability/RandomArcCoveringErdosProblem526Wanted": {"to": "Probability/point-processes", "title": "Random coverings of the circle"},
