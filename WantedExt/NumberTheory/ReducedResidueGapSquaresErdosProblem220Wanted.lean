@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.ReducedResidueGapSquaresErdosProblem220Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #220, https://www.erdosproblems.com/220 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006773 (`EP-220`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006773 (`EP-220`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The residues are listed in increasing order and the gaps are those of consecutive entries; the
 implied constant is absolute. Compared with the formal-conjectures statement
