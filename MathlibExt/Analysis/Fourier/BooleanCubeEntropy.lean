@@ -48,7 +48,12 @@ noncomputable def spectralSample {n : ℕ} (f : BoolCube n → Bool) : PMF (Fins
       simp [Function.comp_def, hval]
     rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ => sq_nonneg _), hsum, ENNReal.ofReal_one])
 
-/-- The atom at $S$ has mass $\hat f(S)^2$. -/
+/-- **Mass at a coordinate subset of the spectral sample.** Let $f$ be a Boolean-valued
+function on the $n$-dimensional Boolean cube, and let $S$ be a subset of its $n$ coordinates.
+Encode `true` as $1$ and `false` as $-1$ for both the inputs and the output. Let $\hat f(S)$
+be the uniform average over the cube of the signed output times the product of the signed
+inputs in $S$. The spectral sample assigns mass $\hat f(S)^2$ to $S$, so a zero Fourier
+coefficient gives zero mass. -/
 @[simp] theorem spectralSample_apply {n : ℕ} (f : BoolCube n → Bool) (S : Finset (Fin n)) :
     spectralSample f S = ENNReal.ofReal (boolFourierCoeff n (cubeVal ∘ f) S ^ 2) := by
   simp only [spectralSample, PMF.ofFintype_apply]
