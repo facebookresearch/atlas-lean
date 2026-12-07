@@ -25,7 +25,10 @@ def HasRainbowCycle {n k : ℕ} (G : Digraph (Fin n)) (part : Fin n → Fin k) :
   ∃ (m : ℕ) (cycle : Fin (m + 1) → Fin n),
     Function.Injective (part ∘ cycle) ∧ ∀ i, G.Adj (cycle i) (cycle (i + 1))
 
-/-- The part counts of finite partite digraphs satisfying the rainbow cycle conditions. -/
+/-- `AdmissiblePartCount d k` means that there is a digraph on finitely many vertices, with its
+vertices split into `k` nonempty parts of at most `d` vertices each and arcs only between different
+parts, in which every vertex has an incoming neighbor in each other part and no directed cycle of
+positive length has its vertices in pairwise distinct parts (no rainbow cycle). -/
 def AdmissiblePartCount (d k : ℕ) : Prop :=
   ∃ (n : ℕ) (G : Digraph (Fin n)) (part : Fin n → Fin k),
     Function.Surjective part ∧
