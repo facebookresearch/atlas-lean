@@ -186980,6 +186980,8 @@
 "WantedExt.Biology.AnisotropicParallelLinesWanted.parallelLines_steadyState": "b41cffd900cca98e",
 "WantedExt.Biology.AnisotropicParallelLinesWanted.sVec": "01d74ae5ed43d2ee",
 "WantedExt.Biology.AnisotropicParallelLinesWanted.torusDisp": "f68e04c7f2d146ec",
+"WantedExt.Biology.AntigenDrivenEffectorMemoryWanted.antigen_driven_effector_memory": "eb7ccf6cfaafa096",
+"WantedExt.Biology.AntigenDrivenEffectorMemoryWanted.effectorMemoryRates": "d488178e5686d5a2",
 "WantedExt.Biology.AspirationIndependentSigmaRuleWanted.aspiration_independent_sigma_rule": "561f829516b5b1a5",
 "WantedExt.Biology.AspirationIndependentSigmaRuleWanted.stationaryAverageAbundance": "b1863ff1b5261c9c",
 "WantedExt.Biology.AsymptomaticContactProcessWanted.Configuration": "7d9db1f3b85f9942",
