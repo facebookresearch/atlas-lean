@@ -18,7 +18,8 @@ public import Mathlib.Data.Vector.Defs
 
 namespace Cslib.Crypto.HMACBytes
 
-/-- Hash a key longer than the block size, then append zero bytes to the block size. -/
+/-- Hash a key longer than the block size `B`, then append zero bytes up to length `B` when the
+resulting key is shorter than `B`; otherwise return it unchanged. -/
 def normalizeKey (H : List UInt8 → List UInt8) (B : ℕ) (K : List UInt8) : List UInt8 :=
   let k := if B < K.length then H K else K
   k ++ List.replicate (B - k.length) 0
