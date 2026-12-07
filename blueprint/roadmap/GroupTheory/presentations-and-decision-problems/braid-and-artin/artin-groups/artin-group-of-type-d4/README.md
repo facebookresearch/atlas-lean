@@ -15,5 +15,5 @@
 - [Three generators for the normal closure](subgroup-n-eq-closure.md)
 - [Kourovka Problem 8.11 (H acts faithfully on N)](subgroup-hacts-faithfully.md)
 - [Free normal subgroup of rank 3 in the Artin group of type D4](subgroup-nfree-of-rank-three-holds.md)
-- [The normal subgroup N of Kourovka Problem 8.11 is not of infinite rank](subgroup-nfree-of-countable-rank-refuted.md)
+- [Negation of $N$ being free of countably infinite rank (Kourovka 8.11), as a statement](subgroup-nfree-of-countable-rank-refuted.md)
 - [Faithful conjugation action in the Artin group of type D4](subgroup-hacts-faithfully-holds.md)
