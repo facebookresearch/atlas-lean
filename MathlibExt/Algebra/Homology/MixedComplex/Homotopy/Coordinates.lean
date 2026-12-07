@@ -61,7 +61,7 @@ theorem connesSummandι_hom (h : MixedComplex.Homotopy f g)
   simp only [Linear.units_smul_comp, Category.assoc,
     HomologicalComplex₂.totalMapHomotopy₁]
   rw [HomologicalComplex₂.ιTotal_totalHomotopy₁Hom_assoc h.connesFlip c
-    (q + 1) q p j (j + 1) (by change q + p = j; omega) rfl]
+    (q + 1) q p j (j + 1) (by change q + p = j; omega) ((ComplexShape.down ℕ).prev_eq' (by rfl))]
   have hε : ComplexShape.ε₁ c c c (q + 1, p) = (1 : ℤˣ) := rfl
   simp only [hε, one_smul, connesFlip, connesFlipComponent_f]
   rw [N.connesBicomplex.flip.ιTotalOrZero_eq c (q + 1) p (j + 1)

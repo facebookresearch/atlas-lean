@@ -193,11 +193,11 @@ theorem up_down : up ≫ down = 𝟙 Z := by ext x <;> rfl
 theorem P_down : P ≫ down = 0 := by ext x <;> rfl
 
 def ordinaryClass : Z ⟶ chain.homology 0 :=
-  chain.liftCycles up 0 rfl
+  chain.liftCycles up 0 (c.next_eq_self' 0 (by intro k; change ¬ (k + 1 = 0); omega))
       (by rw [chain.shape 0 0 (by decide), comp_zero]) ≫ chain.homologyπ 0
 
 def ordinaryRead : chain.homology 0 ⟶ Z :=
-  chain.homologyι 0 ≫ chain.descOpcycles down 1 rfl
+  chain.homologyι 0 ≫ chain.descOpcycles down 1 (c.prev_eq' (by rfl))
     (by rw [chain_d_succ]; exact P_down)
 
 theorem ordinaryClass_read : ordinaryClass ≫ ordinaryRead = 𝟙 Z := by

@@ -90,7 +90,7 @@ instance (F : C ⥤ D) [F.Additive] : F.mapMixedComplex.Additive where
   map_add {M N f g} := by
     apply MixedComplex.hom_ext
     exact (F.mapHomologicalComplex (ComplexShape.down ℕ)).map_add
-      f.underlying g.underlying
+      (f := f.underlying) (g := g.underlying)
 
 instance (F : C ⥤ D) [F.Additive] [F.Faithful] : F.mapMixedComplex.Faithful where
   map_injective {M N} f g h := by

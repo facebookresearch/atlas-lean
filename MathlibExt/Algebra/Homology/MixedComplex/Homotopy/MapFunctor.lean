@@ -61,14 +61,14 @@ theorem map_hom (h : MixedComplex.Homotopy f g) (F : C ⥤ D) [F.Additive]
 theorem map_symm (h : MixedComplex.Homotopy f g) (F : C ⥤ D) [F.Additive] :
     h.symm.map F = (h.map F).symm := by
   ext i j
-  exact F.map_neg _
+  exact F.map_neg
 
 /-- Additive transport commutes with composition of successive mixed homotopies. -/
 theorem map_trans (h : MixedComplex.Homotopy f g) (h' : MixedComplex.Homotopy g k)
     (F : C ⥤ D) [F.Additive] :
     (h.trans h').map F = (h.map F).trans (h'.map F) := by
   ext i j
-  exact F.map_add _ _
+  exact F.map_add
 
 /-- Naturality acts on the original homotopy components themselves, rather than
 only on the induced degree-zero maps. -/
@@ -76,7 +76,7 @@ theorem map_naturality (h : MixedComplex.Homotopy f g)
     {F G : C ⥤ D} [F.Additive] [G.Additive] (α : F ⟶ G) (i j : ℕ) :
     (α.mapMixedComplex.app M).underlying.f i ≫ (h.map G).underlying.hom i j =
       (h.map F).underlying.hom i j ≫ (α.mapMixedComplex.app N).underlying.f j :=
-  α.naturality (h.underlying.hom i j)
+  (α.naturality (h.underlying.hom i j)).symm
 
 end MixedComplex.Homotopy
 
