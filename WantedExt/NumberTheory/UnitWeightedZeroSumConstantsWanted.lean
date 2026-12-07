@@ -30,6 +30,7 @@ public import MathlibExt.NumberTheory.UnitWeightedConsecutiveExtremalHalves
 public import MathlibExt.NumberTheory.ConsecutiveOddWeights
 public import MathlibExt.NumberTheory.WeightOrthogonal
 public import MathlibExt.NumberTheory.PowerWeightedDavenportPrime
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsUnitEquivProfileOfEExtremal
 
 /-!
 # Unit-weighted zero-sum constants of `ℤ_n`: wishlist
@@ -139,29 +140,6 @@ of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 6.3 (`integers-2024-A38-th
 public theorem_wanted gao_unit_constant_of_even {n : ℕ} (hn : 0 < n) (he : Even n) :
     IsLeast {k : ℕ | 0 < k ∧ ∀ x : Fin k → ZMod n, HasUnitWeightedZeroSumOfCard n n x}
       (n + Ω n)
-
-/-- **Structure of extremal sequences for unit-weighted zero sums of length $2^r$.** Let $r \ge 1$,
-let $n = 2^r$, let $U(n)$ be the set of units of $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and let
-$x = (x_1, \dots, x_{n+r-1})$ be a sequence in $\mathbb{Z}_n$ with no $U(n)$-weighted zero-sum
-subsequence of length $n$: there is no set $I$ of exactly $n$ indices with units $a_i \in U(n)$
-for $i \in I$ such that $\sum_{i \in I} a_i x_i = 0$. Then $x$ is $U(n)$-equivalent to a sequence
-$(y_1, \dots, y_{n+r-1})$ in $\mathbb{Z}_n$ in which $2^i$ occurs exactly once for each
-$i \in [0, r - 2]$, $2^{r-1}$ occurs an odd number of times and every other term is $0$: there
-are a unit $c$, units $b_1, \dots, b_{n+r-1}$ and a permutation $\sigma$ of the indices with
-$c \, y_{\sigma(i)} = b_i x_i$ for every $i$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 6.6 (`integers-2024-A38-thm-6-6`). -/
-public theorem_wanted unitEquiv_profile_of_eExtremal {r : ℕ} (hr : 1 ≤ r)
-    (x : Fin (2 ^ r + r - 1) → ZMod (2 ^ r))
-    (hx : ¬ HasUnitWeightedZeroSumOfCard (2 ^ r) (2 ^ r) x) :
-    ∃ y : Fin (2 ^ r + r - 1) → ZMod (2 ^ r),
-      ((∀ i < r - 1, (Finset.univ.filter fun j => y j = 2 ^ i).card = 1) ∧
-        Odd (Finset.univ.filter fun j => y j = 2 ^ (r - 1)).card ∧
-        ∀ j, y j = 0 ∨ ∃ i < r, y j = 2 ^ i) ∧
-      ∃ c : ZMod (2 ^ r), IsUnit c ∧ ∃ σ : Equiv.Perm (Fin (2 ^ r + r - 1)),
-        ∃ b : Fin (2 ^ r + r - 1) → ZMod (2 ^ r), (∀ i, IsUnit (b i)) ∧
-          ∀ i, c * y (σ i) = b i * x i
 
 /-- **Weighted zero-sum free pairs for a proper subgroup of $F^\times$.** Let $F$ be a field and
 $A$ a proper subgroup of the multiplicative group $F^\times$. Then some sequence $x_1, x_2$ in
