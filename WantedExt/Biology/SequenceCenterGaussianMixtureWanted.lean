@@ -23,11 +23,14 @@ open MeasureTheory ProbabilityTheory Set
 open Domains.Biology.ComputationalBiology.SequenceCenterGaussianMixture
 open scoped ENNReal NNReal
 
-/-- A state with `n + 1` components; centers are indices into the observations. -/
+/-- A state for `N` observations: a number `n` and a parameter `(π, σ², c)` for `n + 1` clusters,
+with weights `π : Fin (n + 1) → ℝ`, variances `σ² : Fin (n + 1) → ℝ` and centers
+`c : Fin (n + 1) → Fin N` given as indices into the observations. -/
 abbrev State (N : ℕ) :=
   Σ n : ℕ, (Fin (n + 1) → ℝ) × (Fin (n + 1) → ℝ) × (Fin (n + 1) → Fin N)
 
-/-- A sampler state also records the cluster currently assigned to each observation. -/
+/-- A sampler state: a number `n`, a parameter `(π, σ², c)` for `n + 1` clusters as in `State`, and
+labels `z : Fin N → Fin (n + 1)`, the cluster currently assigned to each observation. -/
 abbrev SamplerState (N : ℕ) :=
   Σ n : ℕ, ((Fin (n + 1) → ℝ) × (Fin (n + 1) → ℝ) ×
     (Fin (n + 1) → Fin N)) × (Fin N → Fin (n + 1))
@@ -36,12 +39,17 @@ abbrev SamplerState (N : ℕ) :=
 def parameters {N : ℕ} (s : SamplerState N) : State N :=
   ⟨s.1, s.2.1⟩
 
-/-- Positive simplex weights, bounded variances and centers without replacement. -/
+/-- For bounds `L` and `U`, a state `(n, (π, σ², c))` is valid when every weight is positive and the
+weights sum to `1`, every variance lies in `[L, U]`, and `c` is injective (centers chosen
+without replacement among the observation indices). -/
 def Valid {N : ℕ} (L U : ℝ) (s : State N) : Prop :=
   (∀ j, 0 < s.2.1 j) ∧ (∑ j, s.2.1 j) = 1 ∧
     (∀ j, s.2.2.1 j ∈ Icc L U) ∧ Function.Injective s.2.2.2
 
-/-- The joint posterior combines the existing conditional and cluster-count posteriors. -/
+/-- The joint posterior on states: for each `n`, the posterior `paramPosterior D x n γ α β L U` of
+the parameters given `n + 1` clusters, placed on the states with `n + 1` clusters and weighted
+by `clusterWeight r D x γ α β L U n` divided by the total
+`∑' m, clusterWeight r D x γ α β L U m`. -/
 noncomputable def jointPosterior {X : Type*} {N : ℕ} (r : ℝ≥0) (D : X → X → ℝ)
     (x : Fin N → X) (γ α β L U : ℝ) : Measure (State N) :=
   (∑' n, clusterWeight r D x γ α β L U n)⁻¹ • Measure.sum (fun n =>
@@ -49,7 +57,7 @@ noncomputable def jointPosterior {X : Type*} {N : ℕ} (r : ℝ≥0) (D : X → 
       (paramPosterior D x n γ α β L U).map (Sigma.mk n))
 
 /-- Conditional label law given the parameters and observations: the product of the
-existing responsibilities, written as complete-data likelihood divided by mixture likelihood. -/
+responsibilities, written as complete-data likelihood divided by mixture likelihood. -/
 noncomputable def conditionalLabels {X : Type*} {N : ℕ} (D : X → X → ℝ)
     (x : Fin N → X) (s : State N) : Measure (Fin N → Fin (s.1 + 1)) :=
   Measure.count.withDensity fun z =>
@@ -69,8 +77,12 @@ noncomputable def referenceMeasure (N : ℕ) : Measure (State N) :=
       ((volume : Measure (Fin (n + 1) → ℝ)).prod
         (Measure.count : Measure (Fin (n + 1) → Fin N)))).map (Sigma.mk n)
 
-/-- Unnormalized joint posterior density in simplex coordinates. The inverse-gamma factor
-uses the existing gamma density under inversion, including its Jacobian and interval mass. -/
+/-- For a state `s = (n, (π, σ², c))`, the score is `0` unless `s` is `Valid L U`, and otherwise the
+product of the Poisson(`r`) mass of `n + 1`; the Dirichlet(`γ, …, γ`) density of
+`(π 0, …, π (n - 1))` (unnormalized density divided by the multivariate Beta function); for each
+`j`, the inverse-gamma(`α`, `β`) density at `σ² j`, `gammaPDF α β (σ² j)⁻¹ * ((σ² j)⁻¹) ^ 2`,
+divided by the inverse-gamma mass of `[L, U]`; the center prior mass of `c`; and the likelihood
+of `(π, σ², c)`. -/
 noncomputable def posteriorScore {X : Type*} {N : ℕ} (r : ℝ≥0) (D : X → X → ℝ)
     (x : Fin N → X) (γ α β L U : ℝ) (s : State N) : ℝ≥0∞ := by
   classical
@@ -107,10 +119,20 @@ noncomputable def otuState {X : Type*} {N : ℕ} (r : ℝ≥0) (D : X → X → 
     (burnin : ℕ) : Option (State N) :=
   ((samples.drop burnin).map parameters).argmax (posteriorScore r D x γ α β L U)
 
-/-- Posterior-targeting birth–death sampling. The accepted birth/death kernel `B` uses
-proposal `Q` and acceptance probability `a`; `G` then updates labels and parameters at fixed
-count. A lower assigned-component density gives at least as much birth proposal mass. The
-complete iteration `K` converges in total variation from every valid start, without a rate. -/
+/-- Posterior-targeting birth–death sampling with proposal `Q`, acceptance probability `a`, accepted
+birth/death kernel `B`, fixed-count update `G` and complete iteration `K`: `Q`, `B`, `G`, `K`
+are Markov kernels; `a` is measurable with `a s t ≤ 1`;
+`B s = (Q s).withDensity (a s) + (1 - ∫⁻ t, a s t ∂Q s) • dirac s`; `K = G ∘ₖ B`; `K` leaves
+`augmentedPosterior` invariant; and from every sampler state with valid parameters, `K ^ n`
+converges to `augmentedPosterior` in total variation.
+
+Moreover, for every sampler state `s` with valid parameters: `Q s`-almost every `t` is valid,
+has the same count or satisfies `IsBirthAt s i t` or `IsBirthAt t i s` for some `i`, and has
+`0 < a s t`; `G s`-almost every `t` is valid with the same count; `K s`-almost every `t` is
+valid with `IsMove s t`; every unused index `i` has `0 < Q s {t | IsBirthAt s i t}`; if `s` has
+at least two clusters, `0 < Q s {t | ∃ i, IsBirthAt t i s}`; and for unused `i`, `j`,
+`assignedDensity D x s j ≤ assignedDensity D x s i` implies
+`Q s {t | IsBirthAt s i t} ≤ Q s {t | IsBirthAt s j t}`. -/
 def IsSampler {X : Type*} {N : ℕ} (r : ℝ≥0) (D : X → X → ℝ) (x : Fin N → X)
     (γ α β L U : ℝ) (K B Q G : Kernel (SamplerState N) (SamplerState N))
     (a : SamplerState N → SamplerState N → ℝ≥0∞) : Prop :=
@@ -152,7 +174,7 @@ have zero posterior mass. Positive hyperparameters and `0 < L < U` ensure normal
 The requested data are a birth/death proposal `Q`, its accepted transition `B`, a fixed-count
 update kernel `G`, and the complete iteration `K = G ∘ₖ B`, satisfying `IsSampler`. The
 sampler records the current labels and targets `augmentedPosterior`, whose conditional label
-law uses the existing responsibilities; its parameter marginal is `jointPosterior`. Birth
+law uses the responsibilities; its parameter marginal is `jointPosterior`. Birth
 mass is nonincreasing in the density at each sequence's assigned center with its assigned
 cluster's variance, rather than ordered by raw distance across different clusters. The
 birth/death stage preserves existing centers when adding a proposed center, while the
