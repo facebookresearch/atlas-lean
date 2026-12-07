@@ -21,7 +21,9 @@ abbrev Literal := Nat × Bool
 
 def complement (l : Literal) : Literal := (l.1, !l.2)
 
-/-- Unit resolution treats repeated occurrences of a literal as one clause literal. -/
+/-- A clause is unit-derivable from Δ if it is an input clause or follows by repeatedly resolving
+two previously derived clauses on opposite pivot literals, with one parent a unit clause on the
+pivot. Duplicate literals are removed from input clauses and resolvents. -/
 inductive UnitDerivable (Δ : CNF) : CNFClause → Prop
   | initial (C : CNFClause) : C ∈ Δ → UnitDerivable Δ C.eraseDups
   | resolve (x : Nat) (C E : CNFClause) :
@@ -36,7 +38,8 @@ def OneInconsistent (Δ : CNF) : Prop := UnitDerivable Δ []
 
 def OneConsistent (Δ : CNF) : Prop := ¬ OneInconsistent Δ
 
-/-- Normality is an additional property, not a condition for being a SAT state. -/
+/-- A SAT state consists of an input CNF, a learned CNF entailed by the input, and an ordered list
+of decision literals. Normality is a separate property. -/
 structure SATState where
   input : CNF
   learned : CNF
@@ -73,7 +76,8 @@ def Trail.falseOn (τ : Trail) (l : Literal) : Prop := τ.trueOn (complement l)
 def Trail.unassigned (τ : Trail) (x : Nat) : Prop :=
   ∀ e ∈ τ, e.literal.1 ≠ x
 
-/-- A variable's level is shared by both polarities, irrespective of their derivability. -/
+/-- The level of a variable is the recorded level of its first entry on the trail, or `none` if
+the variable has no entry. The lookup ignores polarity. -/
 def Trail.variableLevel (τ : Trail) (x : Nat) : Option Nat :=
   (τ.find? (fun e => e.literal.1 == x)).map Entry.level
 
@@ -83,7 +87,8 @@ def Trail.literalLevel (τ : Trail) (l : Literal) : Option Nat :=
 def Conflict (F : CNF) (τ : Trail) : Prop :=
   ∃ C ∈ F, ∀ l ∈ C, τ.falseOn l
 
-/-- All distinct literals other than `l` are false; duplicates of `l` are harmless. -/
+/-- A formula propagates `l` on a trail if the variable of `l` is unassigned and some clause of
+the formula contains `l` with every literal different from `l` false on the trail. -/
 def Propagates (F : CNF) (τ : Trail) (l : Literal) : Prop :=
   τ.unassigned l.1 ∧ ∃ C ∈ F, l ∈ C ∧ ∀ q ∈ C, q ≠ l → τ.falseOn q
 
@@ -108,7 +113,13 @@ def Terminal (S : SATState) (i : Nat) (τ : Trail) : Prop :=
 def AssignmentTrail (S : SATState) (i : Nat) (τ : Trail) : Prop :=
   Reaches S i τ ∧ Terminal S i τ
 
-/-- Properties of a completed operational trail, compared with unit derivations. -/
+/-- All decision levels are complete. Trail variables are distinct; their recorded levels are
+nondecreasing, bounded by the final level, and returned by variable lookup for either polarity.
+Each literal is true, false, or unassigned, never both true and false, and each decision is true
+at its own level. Trail conflict is equivalent to unit inconsistency of the state. Earlier prefixes
+are 1-consistent; at every 1-consistent prefix the recorded literals up to that level are exactly
+the unit-derived literals. An entry whose level prefix is 1-consistent has its least derivation
+level. -/
 structure TrailProperties (S : SATState) (i : Nat) (τ : Trail) : Prop where
   completedLevels : i = S.decisions.length
   uniqueVariables : τ.Pairwise (fun e f => e.literal.1 ≠ f.literal.1)
@@ -133,7 +144,8 @@ def nonNormalState : SATState where
   decisions := [(0, false)]
   entails := fun v _ => CNF.satisfies_nil v
 
-/-- The variables `0`, `1`, and `2` stand for `p`, `a`, and `u`. -/
+/-- With `p`, `a`, and `u` denoting variables 0, 1, and 2, the input clauses are `p`, `¬a ∨ u`,
+and `¬a ∨ ¬u ∨ ¬p`; there are no learned clauses and the sole decision is `a`. -/
 def conflictState : SATState where
   input := [[(0, true)], [(1, false), (2, true)],
     [(1, false), (2, false), (0, false)]]
@@ -146,11 +158,11 @@ def positiveTrail : Trail := [⟨(0, true), 0⟩, ⟨(1, true), 1⟩, ⟨(2, tru
 def negativeTrail : Trail := [⟨(0, true), 0⟩, ⟨(1, true), 1⟩, ⟨(2, false), 1⟩]
 
 /--
-Every normal SAT state admits a trail obtained by exhaustive unit propagation at each
-decision level and stopped at the first falsified clause. Every such trail assigns each
-variable once, gives both polarities one assignment level, and makes each decision true at
-its level. At every consistent prefix, its assignments are exactly the unit-derived literals
-and have their least derivation levels. Normality permits each next decision after propagation.
+Every normal SAT state admits a trail obtained by exhaustive unit propagation at each decision level
+and stopped at the first falsified clause. Every such trail assigns each variable at most once,
+gives both polarities of each assigned variable its recorded level, and makes each decision true at
+its level. At every consistent prefix, its assignments are exactly the unit-derived literals and
+have their least derivation levels. Normality permits each next decision after propagation.
 
 At the final inconsistent level this correspondence need not hold: the displayed state
 derives `p` at level zero and its complement at level one, while either displayed propagation

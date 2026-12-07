@@ -1,3 +1,4 @@
 # Variable Level
 
-A variable's level is shared by both polarities, irrespective of their derivability.
+The level of a variable is the recorded level of its first entry on the trail, or `none` if
+the variable has no entry. The lookup ignores polarity.
