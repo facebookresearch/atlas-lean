@@ -3772,6 +3772,7 @@
   "CSLibExt/Crypto/PublicKey/AcyclicKeyChain": {"to": "ComputerScience/cryptography/public-key", "title": "Homomorphic encryption"},
   "CSLibExt/Crypto/PublicKey/Assumptions": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "CSLibExt/Crypto/PublicKey/BitwiseEncryption": {"to": "ComputerScience/cryptography/public-key", "title": "Homomorphic encryption"},
+  "CSLibExt/Crypto/PublicKey/BitwiseSubroutine": {"to": "ComputerScience/cryptography/public-key", "title": "Homomorphic encryption"},
   "CSLibExt/Crypto/PublicKey/CompositeResiduosity": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "CSLibExt/Crypto/PublicKey/DDHRerandomization": {"to": "ComputerScience/cryptography/public-key", "title": "Discrete-Logarithm and Diffie–Hellman Problems"},
   "CSLibExt/Crypto/PublicKey/DHManInTheMiddle": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Protocol analysis"},
