@@ -1,4 +1,5 @@
 # Binomial Probability
 
-The conditional vaccine-arm case probability for surveillance-time ratio `r > 0`
-and efficacy `v < 1`. Outside this domain the formula uses totalized real division.
+For a surveillance-time ratio `r > 0` and a vaccine efficacy `v < 1`, the probability
+`r (1 - v) / (1 + r (1 - v))` that a case falls in the vaccine arm, given the total number of
+cases. The same formula is used for all real `r`, `v`, with `x / 0 = 0`.
