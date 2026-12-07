@@ -8,6 +8,7 @@
 - [Paperfolding letters at odd indices](paperfolding-seq-odd.md)
 - [Reduced factor complexity](rho-red.md)
 - [Reduced abelian complexity](rho-ab-red.md)
+- [Reduced factor complexity as a count over starting positions](rho-red-eq-ncard-range.md)
 - [Reduced abelian complexity as a count over starting positions](rho-ab-red-eq-ncard-range.md)
 - [Minimum number of alternations in Thue–Morse factors](min-alt.md)
 - [Maximum number of alternations in Thue–Morse factors](max-alt.md)

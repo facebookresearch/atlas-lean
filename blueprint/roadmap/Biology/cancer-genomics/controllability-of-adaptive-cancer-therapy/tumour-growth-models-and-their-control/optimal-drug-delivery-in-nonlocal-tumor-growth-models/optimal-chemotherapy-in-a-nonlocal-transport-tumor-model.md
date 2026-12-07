@@ -22,15 +22,23 @@ with terminal data $q(T,\cdot) = \gamma$ and $r(T,\cdot) = 0$. (The source's (48
 
 **Theorem.**
 
-1. *(Well-posedness.)* For each fixed $I$, the system has a unique solution $(p,d)\in C(0,T;L^1(\mathbb{R}^N))\times C(0,T;H^1(\mathbb{R}^N))$ with $\|p(t)\|_{L^1}\le C_1(\|p_0\|_{L^1}+T)$, $\|p(t)\|_{L^\infty}\le C_2(\|p_0\|_{L^\infty}+T)$ and $\|d\|_{L^\infty L^\infty}\le C_4(1+\|d_0\|_{L^\infty}+\|I\|_{L^\infty})$; nonnegative data give nonnegative $p,d$.
+1. *(Well-posedness.)* For each fixed $I\in L^\infty(0,T)$, the system has a unique solution $(p,d)\in C(0,T;L^1(\mathbb{R}^N))\times C(0,T;H^1(\mathbb{R}^N))$ with $\|p(t)\|_{L^1}\le C_1(\|p_0\|_{L^1}+T)$, $\|p(t)\|_{L^\infty}\le C_2(\|p_0\|_{L^\infty}+T)$, $\|d(t)\|_{L^2}\le C_3(1+\|d_0\|_{L^2}+\|I\|_{L^2(0,T)})$ and $\|d\|_{L^\infty L^\infty}\le C_4(1+\|d_0\|_{L^\infty}+\|I\|_{L^\infty(0,T)})$; for $I\in U_{ad}$, nonnegative data give nonnegative $p,d$.
 2. *(Existence.)* There is an optimal infusion $I^*\in U_{ad}$ minimizing $J$.
 3. *(Optimality.)* The control-to-state map and $J$ are Gâteaux differentiable, and with the adjoint state $(q,r)$ of $I^*$ defined above,
 
 $$I^*(t)=\max\Bigl\{0,\ \min\Bigl\{M_{tol},\ -\frac{1}{2\beta}\int_{\mathbb{R}^N}\partial_1\Gamma(I^*,d^*)\,r(t,x)\,dx\Bigr\}\Bigr\}\quad\text{a.e. }t\in[0,T].$$
 
+## Remarks
+
+Bouhamidi, El Harraki and Melouani state Theorem 3.1 "for $I \in L^\infty(\mathbb{R}^N)$ fixed"; its estimates (9) and (10) take the norms $\|I\|_{L^2(0,T)}$ and $\|I\|_{L^\infty(0,T)}$ of the infusion rate, a function of $t$. They prove the non-negativity "For $I \in U_{ad}$ fixed" (Lemma 3.1).
+
+Their assumptions (A4) and (A7) read "There exists $g \in L^2(\mathbb{R}^N) \cap L^\infty(\mathbb{R}^N)$ such that: $\forall (t,x) \in [0,T]\times\mathbb{R}^N$, $|\Gamma(I(t)),d(t,x))| \le g(x)(1 + |I(t)| + |d(t,x)|)$" and "There exists $h \in L^1(\mathbb{R}^N) \cap L^\infty(\mathbb{R}^N)$ such that: $\forall (t,x) \in [0,T]\times\mathbb{R}^N$, $|F(p(t,x)) - C(d(t,x),p(t,x))| \le h(x)(1 + |p(t,x)|)$" (Section 2), and the hypotheses above state them as written, along the solution $(p,d)$. Read as conditions on $\Gamma$, $F$ and $C$ for all values of their arguments, they force $\Gamma = 0$ and $F(p) = C(d,p)$ for all $d, p$; see the Expansion.
+
 ## Expansion
 
 The drug equation is solved first by the analytic semigroup of the uniformly elliptic operator $-\operatorname{div}(D\nabla\cdot)$ plus Gronwall; with $d$ frozen, the nonlocal balance law is solved along characteristics $\mathrm X[t,x]$ of the velocity $\mathrm V[w_p]$ with a fixed-point argument, the Jacobian $\det D_x\mathrm X=\exp(-\int\operatorname{div}\mathrm V)$ giving the $L^\infty$ bound. Existence of a minimizer follows from weak-$*$ compactness of $U_{ad}$, continuity of the control-to-state map, and convexity of the quadratic toxicity term. The variational inequality $\int_0^T(2\beta I^*+\int\partial_1\Gamma\,r\,dx)(v-I^*)\,dt\ge0$ for all $v\in U_{ad}$ is equivalent to the projection formula in item 3: the dose is the unconstrained stationary point clipped to $[0,M_{tol}]$.
+
+Derived here, not stated in the source: for $N\ge1$, read for all $x\in\mathbb{R}^N$ and all values of the arguments, (A4) and (A7) force $\Gamma=0$ and $F(p)=C(d,p)$. For every $\varepsilon>0$ the set $\{|g|\ge\varepsilon\}$ has measure at most $\|g\|_{L^2}^2/\varepsilon^2$, which is finite, while $\mathbb{R}^N$ has infinite measure, so some $x$ has $|g(x)|<\varepsilon$; then $|\Gamma(i,\delta)|\le\varepsilon(1+|i|+|\delta|)$ for all real $i,\delta$, and letting $\varepsilon\to0$ gives $\Gamma(i,\delta)=0$. The same argument with $h\in L^1(\mathbb{R}^N)$, whose set $\{|h|\ge\varepsilon\}$ has measure at most $\|h\|_{L^1}/\varepsilon$, gives $|F(\pi)-C(\delta,\pi)|\le\varepsilon(1+|\pi|)$ for every $\varepsilon>0$, so $F(\pi)=C(\delta,\pi)$ for all real $\delta,\pi$.
 
 ## Sources
 
