@@ -66,10 +66,12 @@ private lemma sum_mul_indicator_sub_sq {α : Type*} [Fintype α] [DecidableEq α
       = if x ∈ S then ∑ y ∈ Finset.univ \ S, w y else ∑ y ∈ S, w y := by
   by_cases hx : x ∈ S <;> simp [hx, ite_sub, Finset.sum_ite, Finset.filter_not]
 
-/-- Cheeger's inequality, easy direction (test-function form): if
-`gap` is a Poincaré constant for `K` (every function's Dirichlet
-form dominates `gap` times its variance), then for every set `S`
-of stationary mass at most `1 / 2`, `gap ≤ 2 * conductance S`. -/
+/-- Cheeger's inequality, easy direction (test-function form): let `K` be a Markov kernel on a
+finite set `α` (nonnegative entries, each row summing to `1`) and `π` a probability vector on `α`
+(nonnegative, summing to `1`) for which `K` is reversible, `π x * K x y = π y * K y x`. If `gap`
+is a Poincaré constant for `K` (every function's Dirichlet form dominates `gap` times its
+variance), then for every set `S` of positive stationary mass at most `1 / 2`,
+`gap ≤ 2 * conductance S`. -/
 
 theorem gap_le_two_mul_conductance {α : Type*} [Fintype α] [DecidableEq α]
     {K : α → α → ℝ} {π : α → ℝ} {gap : ℝ}
