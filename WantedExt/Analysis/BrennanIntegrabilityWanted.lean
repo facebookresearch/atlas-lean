@@ -29,9 +29,8 @@ noncomputable section
 /-! This module combines the existing Brennan conjecture entry with
 Optimization Problems record 67a at frozen commit
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`. The numerical history from the
-record is retained as source-reported claims; its Hu–Chen reference was
-withdrawn in 2026 for an incorrect theorem statement and is not used as
-current-status evidence. -/
+record is retained as source-reported claims; its Hu–Chen reference (arXiv:1509.00270) was
+withdrawn (v2, 13 August 2026) and is not used as current-status evidence. -/
 
 /-- The boundary of `Omega` in the one-point compactification of the complex
 plane, so a boundary point at infinity is retained. -/
@@ -116,7 +115,7 @@ range `4 / 3 < q < 3.421` (§7.3, p. 101). -/
 def bertilssonHistoricalLowerBound : Prop :=
   B_Bre > ((1711 / 500 : ℝ) : EReal)
 
-/-- The conjectural endpoint equality `B_Bre = 4`. -/
+/-- The endpoint equality `B_Bre = 4`. -/
 def conjecturalEndpointEquality : Prop :=
   B_Bre = (4 : EReal)
 
@@ -133,8 +132,7 @@ def conformalDerivativeSquareIntegral : Prop :=
 def trivialLowerBound : Prop :=
   (2 : EReal) ≤ C67
 
-/-- The source's non-strict upper bound `C67 ≤ 4`. The equality at four is
-conjectural, but the upper direction is recorded separately. -/
+/-- The source's non-strict upper bound `C67 ≤ 4`. -/
 def upperBoundFour : Prop :=
   C67 ≤ (4 : EReal)
 
