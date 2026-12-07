@@ -13,35 +13,37 @@ public import MathlibExt.GameTheory.MechanismDesign.RevenueCurveTransform
 
 @[expose] public section
 
-/-! # Raise, flatten and chop a Lemma 2 curve (the Case I.1 parameter family)
+/-! # Raise, flatten and chop a Lemma 2 curve (a parameter family inspired by Case I.1)
 
-For a curve `r`, a peak quantile `a` and parameters `c, d`, `hullChop r a c d` raises the intercept
-of `r` to `c` (`interceptHull`), keeps it constant after `a` (`flatAfter`), subtracts `d` (the mass
-moved to the special buyer) and follows the chord to `(1, 0)` after `a` (`tailor`).
+Set `H(q) = interceptHull r c (min q a) - d`. At `q`, `hullChop r a c d` is the minimum of `H(q)`
+and `H(a) * (1 - q) / (1 - a)`, with division by zero interpreted as zero.
 
 * `interceptHull_eqOn_of_eq_zero`: for a Lemma 2 curve, raising to the curve's own value `r(0)`
   changes nothing on `[0, 1]`;
 * `interceptHull_shape_of_le`: for `r(0) ≤ c ≤ r(a)` the raise has the Lemma 2 shape with the same
   `a`, and its value at `0` is `c`;
-* `hullChop_shape`: for `r(0) ≤ c ≤ r(a)` and `d ≤ c`, `hullChop r a c d` has the Lemma 2 shape
-  with the same `a`; at `c = r(0)` and `d = 0` it is `r` (`hullChop_eqOn_self`);
-* `le_hullChop_add`, `hullChop_le_interceptHull`: `r ≤ hullChop r a c d + d`, and raising the
-  intercept of the family member `hullChop r a c d` to `e ≥ c' - d` dominates the family member
-  `hullChop r a c' d`.
+* `hullChop_shape`: for `r(0) ≤ c ≤ r(a)` and `d ≤ c`, `hullChop r a c d` has the Lemma 2 shape with
+  the same `a`; at `c = r(0)` and `d = 0` it agrees with `r` on `[0, 1]` (`hullChop_eqOn_self`);
+* Under the curve assumptions below, let `g = hullChop r a c d`. If `0 ≤ d ≤ interceptHull r c a`,
+  then `r(x) ≤ g(x) + d` for every `x ∈ [0, 1]` (`le_hullChop_add`). If also `g` is continuous on
+  `[0, 1]` and `c' - d ≤ e`, then `hullChop r a c' d q ≤ interceptHull g e q` for every `q ∈ [0, 1]`
+  (`hullChop_le_interceptHull`). Neither comparison requires `r` to be concave.
 
 Here a Lemma 2 curve is continuous and concave on `[0, 1]` with `r(0) ≥ 0`, nondecreasing on
 `[0, a]`, and linear from `(a, r(a))` to `(1, 0)`, with `0 < a < 1`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, "Tight approximation ratio of anonymous
-pricing", STOC 2019, arXiv:1811.00763v1, §4.3, Case I.1, and Lemma 6 (the chop).
+pricing", STOC 2019, arXiv:1811.00763v1, §4.3, Case I.1, and Lemma 6 (the chop). Lemma 2(2) supplies
+the increasing head and affine tail. Case I.1 motivates the raise, and the proof of Lemma 6 gives
+the full-intercept chop. The parameter family and the results stated here are derived here.
 -/
 
 open Set
 
 namespace MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 
-/-- Raise the intercept of `r` to `c`, flatten after `a`, subtract `d`, and chop to `(1, 0)` after
-`a`. -/
+/-- Set `H(q) = interceptHull r c (min q a) - d`. At `q`, `hullChop r a c d` is the minimum of
+`H(q)` and `H(a) * (1 - q) / (1 - a)`, with division by zero interpreted as zero. -/
 noncomputable def hullChop (r : ℝ → ℝ) (a c d : ℝ) : ℝ → ℝ :=
   tailor (fun q => flatAfter (interceptHull r c) a q - d) a
 
@@ -63,8 +65,9 @@ include hr hc h0 ha0 ha1 hmono hlin
 `r(0) ≥ 0`, knot `a ∈ (0, 1)`, nondecreasing on `[0, a]`, and `r(q) = r(a) (1 - q) / (1 - a)` on
 `[a, 1]`. Then `interceptHull r (r 0)` agrees with `r` on `[0, 1]`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
-§4.3, Case I.1. -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3,
+Case I.1. The cited construction motivates this result; the statement for the affine-majorant hull
+is derived here. -/
 theorem interceptHull_eqOn_of_eq_zero : EqOn (interceptHull r (r 0)) r (Icc 0 1) := by
   intro q hq
   refine le_antisymm ?_ (le_interceptHull hc hq)
@@ -87,8 +90,9 @@ continuous on `[0, 1]` with `r(0) ≥ 0`, knot `a ∈ (0, 1)`, nondecreasing on 
 concave and continuous on `[0, 1]`, `g(0) = c ≥ 0`, nondecreasing on `[0, a]`, and linear from
 `(a, g(a))` to `(1, 0)`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
-§4.3, Case I.1. -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3,
+Case I.1. The cited construction motivates this result; the statement for the affine-majorant hull
+is derived here. -/
 theorem interceptHull_shape_of_le {c : ℝ} (hc0 : r 0 ≤ c) (hca : c ≤ r a) :
     (ConcaveOn ℝ (Icc 0 1) (interceptHull r c) ∧ ContinuousOn (interceptHull r c) (Icc 0 1) ∧
       0 ≤ interceptHull r c 0 ∧ MonotoneOn (interceptHull r c) (Icc 0 a) ∧
@@ -121,8 +125,9 @@ theorem interceptHull_shape_of_le {c : ℝ} (hc0 : r 0 ≤ c) (hca : c ≤ r a) 
 continuous on `[0, 1]`, `g(0) = c - d ≥ 0`, nondecreasing on `[0, a]`, and linear from `(a,
 g(a))` to `(1, 0)`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
-§4.3, Case I.1, and Lemma 6. -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3,
+Case I.1, and Lemma 6. The cited construction motivates this result; the statement for the
+affine-majorant hull is derived here. -/
 theorem hullChop_shape {c d : ℝ} (hc0 : r 0 ≤ c) (hca : c ≤ r a) (hdc : d ≤ c) :
     ConcaveOn ℝ (Icc 0 1) (hullChop r a c d) ∧ ContinuousOn (hullChop r a c d) (Icc 0 1) ∧
       hullChop r a c d 0 = c - d ∧ 0 ≤ hullChop r a c d 0 ∧
@@ -164,8 +169,9 @@ theorem hullChop_shape {c d : ℝ} (hc0 : r 0 ≤ c) (hca : c ≤ r a) (hdc : d 
 `[0, 1]` with `r(0) ≥ 0`, knot `a ∈ (0, 1)`, nondecreasing on `[0, a]`, and `r(q) = r(a) (1 - q)
 / (1 - a)` on `[a, 1]`. Then `hullChop r a (r 0) 0` agrees with `r` on `[0, 1]`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
-§4.3, Case I.1. -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3,
+Case I.1. The cited construction motivates this result; the statement for the affine-majorant hull
+is derived here. -/
 theorem hullChop_eqOn_self : EqOn (hullChop r a (r 0) 0) r (Icc 0 1) := by
   have eq := interceptHull_eqOn_of_eq_zero hr hc h0 ha0 ha1 hmono hlin
   intro q hq
@@ -191,8 +197,9 @@ omit hr in
 ∈ (0, 1)`, nondecreasing on `[0, a]`, and `r(q) = r(a) (1 - q) / (1 - a)` on `[a, 1]`. If `0 ≤ d
 ≤ interceptHull r c a` and `x ∈ [0, 1]`, then `r(x) ≤ hullChop r a c d x + d`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
-§4.3, Case I.1. -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3,
+Case I.1. The cited construction motivates this result; the statement for the affine-majorant hull
+is derived here. -/
 theorem le_hullChop_add {c d : ℝ} (hd0 : 0 ≤ d) (hd : d ≤ interceptHull r c a) {x : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) :
     r x ≤ hullChop r a c d x + d := by
@@ -227,8 +234,9 @@ omit hr in
 = hullChop r a c d` is continuous on `[0, 1]`, and `c' - d ≤ e`, then `hullChop r a c' d q ≤
 interceptHull g e q` for every `q ∈ [0, 1]`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
-§4.3, Case I.1. -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3,
+Case I.1. The cited construction motivates this result; the statement for the affine-majorant hull
+is derived here. -/
 theorem hullChop_le_interceptHull {c d c' e : ℝ} (hd0 : 0 ≤ d) (hd : d ≤ interceptHull r c a)
     (hgc : ContinuousOn (hullChop r a c d) (Icc 0 1)) (he : c' - d ≤ e) {q : ℝ}
     (hq : q ∈ Icc (0 : ℝ) 1) : hullChop r a c' d q ≤ interceptHull (hullChop r a c d) e q := by
