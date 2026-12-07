@@ -51,3 +51,28 @@ example : IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) 2) ![0, 0, 7] := by
   have h : (![7, 0, 0] : Fin 3 → ℕ) ∘ Equiv.swap 0 2 = ![0, 0, 7] := by decide
   rw [← h]
   exact pebbling_completeThree_isP_twoKAddThree 2 (by decide) (Equiv.swap 0 2)
+
+-- At the smallest k, all three piles are at the terminal bound.
+example : IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) 1) ![1, 1, 1] :=
+  pebbling_completeThree_isP_twoKSubOne 1 0 0 (by decide) (by decide) (by decide) (Equiv.refl _)
+
+-- An asymmetric, nonterminal position with the source moved away from vertex zero.
+example : IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) 3) ![2, 3, 4] := by
+  have h : (![4, 3, 2] : Fin 3 → ℕ) ∘ Equiv.swap 0 2 = ![2, 3, 4] := by decide
+  rw [← h]
+  exact pebbling_completeThree_isP_twoKSubOne 3 0 1 (by decide) (by decide) (by decide)
+    (Equiv.swap 0 2)
+
+-- Lemma 5 at the upper endpoint of the sum bound, with a recipient of size one.
+example : IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) 3) ![3, 3, 1] :=
+  pebbling_completeThree_isP_twoKSubOne 3 0 2 (by decide) (by decide) (by decide) (Equiv.refl _)
+
+-- When k = 1 neither first move can be echoed, including after permuting the vertices.
+example : IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) 1) ![0, 5, 0] := by
+  have h : (![5, 0, 0] : Fin 3 → ℕ) ∘ Equiv.swap 0 1 = ![0, 5, 0] := by decide
+  rw [← h]
+  exact pebbling_completeThree_isP_fourKAddOne 1 (by decide) (Equiv.swap 0 1)
+
+-- For k > 1 a first move can be echoed, with a nonterminal positive-receiver fallback possible.
+example : IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) 3) ![13, 2, 2] :=
+  pebbling_completeThree_isP_fourKAddOne 3 (by decide) (Equiv.refl _)

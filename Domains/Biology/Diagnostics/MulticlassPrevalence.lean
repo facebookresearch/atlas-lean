@@ -121,7 +121,9 @@ private lemma affine_system :
   simp_rw [mul_comm (q.weights (Fin.castSucc _))]
   linear_combination (∫ x in {x | b x = j.castSucc}, P.density (Fin.last n) x ∂μ) * ht
 
-/-- The actual mixture bin probabilities recover every prevalence, including the omitted one. -/
+/-- If the bin label `b` is measurable and the reduced contrast `contrast P b` has nonzero
+determinant, the actual mixture probabilities of the retained bins (every bin but the last)
+recover every prevalence, including the omitted one. -/
 theorem recover_binProbabilities (hb : Measurable b) (hdet : (contrast P b).det ≠ 0) :
     recover P b (fun j ↦ (observationLaw P q).real {x | b x = j.castSucc}) = q.weights := by
   simp_rw [observationLaw_real P q (measurableSet_eq_fun hb measurable_const)]
@@ -135,7 +137,8 @@ theorem recover_binProbabilities (hb : Measurable b) (hdet : (contrast P b).det 
     simpa only [Fin.snoc_last] using (show 1 - ∑ j : Fin n, q.weights j.castSucc = _ by linarith)
   | cast i => simp
 
-/-- Fraction of the `S` observations in each retained bin, equation (8). -/
+/-- The number of the `S` observations in each retained bin, divided by `S`, equation (8). For
+`S > 0` this is the fraction of the observations in that bin; for `S = 0` it is `0`. -/
 def frequencies {S : ℕ} (sample : Fin S → X) (j : Fin n) : ℝ :=
   (S : ℝ)⁻¹ * ∑ t, {x | b x = j.castSucc}.indicator (fun _ ↦ (1 : ℝ)) (sample t)
 
@@ -199,8 +202,10 @@ private lemma score_mean (hb : Measurable b) (hdet : (contrast P b).det ≠ 0)
   rw [← recover_affine]
   exact congrFun (recover_binProbabilities P q b hb hdet) k
 
-/-- Under the `S`-fold product of the observation law, the raw estimator is unbiased in every
-coordinate, including the last. Independence is across observations, not across bin counts. -/
+/-- If the bin label `b` is measurable and `contrast P b` has nonzero determinant, then for every
+positive sample size `S`, with `S` independent observations each drawn from the mixture (the
+`S`-fold product of the observation law), the raw estimator is unbiased in every coordinate,
+including the last. Independence is across observations, not across bin counts. -/
 theorem estimate_unbiased (hb : Measurable b) (hdet : (contrast P b).det ≠ 0)
     {S : ℕ} (hS : S ≠ 0) (k : Fin (n + 1)) :
     ∫ s : Fin S → X, estimate P b s k ∂Measure.pi (fun _ ↦ observationLaw P q) = q.weights k := by
@@ -235,7 +240,10 @@ private lemma estimate_mse (hb : Measurable b) (hdet : (contrast P b).det ≠ 0)
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       field_simp [Nat.cast_ne_zero.mpr hS]
 
-/-- The mean squared error tends to zero for each of the original classes. -/
+/-- If the bin label `b` is measurable and `contrast P b` has nonzero determinant, then for each of
+the original classes, the mean squared error of the raw estimator from `S` independent
+observations each drawn from the mixture (the `S`-fold product of the observation law) tends to
+zero as the sample size `S` tends to infinity. -/
 theorem estimate_tendsto_meanSquare (hb : Measurable b) (hdet : (contrast P b).det ≠ 0)
     (k : Fin (n + 1)) : Tendsto (fun S : ℕ ↦
       ∫ s : Fin S → X, (estimate P b s k - q.weights k) ^ 2
@@ -245,8 +253,10 @@ theorem estimate_tendsto_meanSquare (hb : Measurable b) (hdet : (contrast P b).d
   filter_upwards [eventually_ne_atTop (0 : ℕ)] with S hS
   exact (estimate_mse P q b hb hdet hS k).symm
 
-/-- The expected sum of squared coordinate errors tends to zero. This vector form uses finiteness
-of the class set and does not assume independence of the prevalence coordinates. -/
+/-- If the bin label `b` is measurable and `contrast P b` has nonzero determinant, the expected
+sum of squared coordinate errors of the raw estimator from `S` independent observations each drawn
+from the mixture (the `S`-fold product of the observation law) tends to zero as the sample size `S`
+tends to infinity. The coordinate errors need not be independent. -/
 theorem estimate_tendsto_totalMeanSquare (hb : Measurable b) (hdet : (contrast P b).det ≠ 0) :
     Tendsto (fun S : ℕ ↦ ∫ s : Fin S → X, ∑ k, (estimate P b s k - q.weights k) ^ 2
       ∂Measure.pi (fun _ ↦ observationLaw P q)) atTop (𝓝 0) := by
@@ -320,9 +330,10 @@ private lemma correct_unique {D : Fin (n + 1) → Set X} {x : X} {i : Fin (n + 1
   · exact fun j _ hji ↦ indicator_of_notMem (fun hj ↦ hji (hu j hj)) _
   · simp
 
-/-- Any measurable score-maximizing assignment is optimal for the actual integrated loss.
-Competitors need only cover uniquely almost everywhere under **each class law**: the reference
-measure itself may charge uncovered or overlapping regions of zero class density. -/
+/-- Any measurable assignment maximizing the prior-weighted class density at every measurement is
+optimal for the actual integrated loss among competing families of cells such that each cell is
+measurable and, under **each class law**, almost every measurement lies in exactly one cell. The
+reference measure itself may charge uncovered or overlapping regions of zero class density. -/
 theorem loss_minimal_of_maximizes (a : X → Fin (n + 1)) (ha : Measurable a)
     (hmax : ∀ x j, q.weights j * P.density j x ≤ q.weights (a x) * P.density (a x) x)
     (D : Fin (n + 1) → Set X) (hD : ∀ j, MeasurableSet (D j))
@@ -347,8 +358,10 @@ theorem loss_minimal_of_maximizes (a : X → Fin (n + 1)) (ha : Measurable a)
     intro j _
     by_cases hj : x ∈ D j <;> simp [hj, hz]
 
-/-- The measurable lowest-index rule minimizes weighted misclassification, including when ties
-have positive probability. This statement does not require invertibility of any bin matrix. -/
+/-- Among competing families of cells such that each cell is measurable and, under each class law,
+almost every measurement lies in exactly one cell, the lowest-index maximizer of the
+prior-weighted class density minimizes weighted misclassification, including when ties have
+positive probability. No bin matrix need be invertible. -/
 theorem classify_minimizes_loss (D : Fin (n + 1) → Set X) (hD : ∀ j, MeasurableSet (D j))
     (hpart : ∀ l, ∀ᵐ x ∂μ.withDensity (fun y ↦ ENNReal.ofReal (P.density l y)), ∃! j, x ∈ D j) :
     loss P q (fun j ↦ {x | classify P q x = j}) ≤ loss P q D :=
@@ -380,8 +393,9 @@ private lemma class_integral_congr (j : Fin (n + 1)) {s t : Set X} (hs : Measura
       ENNReal.toReal_ofReal (integral_nonneg (P.nonneg j))]
   rw [← h hs, ← h ht, measureReal_def, measureReal_def, measure_congr hst]
 
-/-- If maximal ties are null under each class, strict-winner domains attain the same loss as
-the measurable classifier. The strict cells are not asserted to cover positive-mass ties. -/
+/-- If maximal ties are null under each class law, strict-winner domains attain the same loss as
+the lowest-index maximizer `classify`. The strict cells leave out every measurement at which
+several labels attain the maximum. -/
 theorem loss_strict_of_unique_ae
     (hu : ∀ l, ∀ᵐ x ∂μ.withDensity (fun y ↦ ENNReal.ofReal (P.density l y)),
       ∃! j, ∀ i, q.weights i * P.density i x ≤ q.weights j * P.density j x) :
@@ -411,13 +425,17 @@ theorem loss_strict_of_unique_ae
     intro heq
     exact hne ((hk i (fun l ↦ heq ▸ hc l)).trans (hk j hc).symm)
 
-/-- Multiclass prevalence estimation and optimal diagnostic classification. The inverse recovers
-the prior from bin integrals. Replacing the integrals by observed frequencies is unbiased and
-mean-square consistent, including the last coordinate. Independently of the bins, the measurable
-least maximizer and every other measurable maximizing assignment minimize loss among partitions
-up to common class-null sets. Strict-winner cells attain that same minimum if the maximum is
-unique almost everywhere under each class law. In particular a reference-null set of maximal
-ties is null for every class law, since each has a density relative to the reference measure. -/
+/-- Multiclass prevalence estimation and optimal diagnostic classification. For every measurable
+bin label whose reduced contrast has nonzero determinant, the inverse recovers the prior from the
+actual mixture probabilities of the retained bins (every bin but the last), and replacing these by
+the observed frequencies of `S` independent observations each drawn from the mixture (the `S`-fold
+product of the observation law) gives an estimate that is unbiased for every positive `S` and whose
+mean squared error tends to zero as `S` tends to infinity, in every coordinate including the last.
+Independently of the bins, the least maximizer is measurable, and it and every other measurable
+assignment maximizing the prior-weighted class density at every measurement minimize loss among
+competing families of cells such that each cell is measurable and, under each class law, almost
+every measurement lies in exactly one cell. Strict-winner cells attain that same minimum if the
+maximum is unique almost everywhere under each class law. -/
 theorem multiclassPrevalenceEstimation_and_optimalDiagnosticClassification :
     (∀ b : X → Fin (n + 1), Measurable b → (contrast P b).det ≠ 0 →
       recover P b (fun j ↦ (observationLaw P q).real {x | b x = j.castSucc}) = q.weights ∧

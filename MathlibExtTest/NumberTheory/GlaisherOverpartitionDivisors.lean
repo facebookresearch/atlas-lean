@@ -100,3 +100,20 @@ example : 2 * ∑ i ∈ Finset.Icc 1 5, (dD (5 - i)) * dD i =
     ∑ i ∈ squareIndices 5,
       (-1) ^ (i + 1) * (i : ℤ) ^ 2 * ((5 : ℤ) - (i : ℤ) ^ 2) * pbar (5 - i ^ 2) :=
   (overpartition_glaisher_dD_formulas (n := 5)).2
+
+-- The partitions 3, 2 + 1, and 1 + 1 + 1 give 2 + 4 + 2 overpartitions.
+example : Nat.card (Nat.Overpartition 3) = 8 := by
+  rw [overpartitionCard_eq_enumeration]
+  decide +kernel
+
+-- The odd-cofactor divisor sums at 1, 2, and 3 are 1, 2, and 4.
+example : (∑ i ∈ Finset.Ioo 0 4, (dD i) * dD (4 - i)) = 12 := by
+  decide +kernel
+
+-- The other congruence also includes the empty convolution at zero.
+example : (∑ i ∈ Finset.Ioo 0 0, (dD i) * dD (0 - i)) = 0 := by
+  decide +kernel
+
+example (h : ∀ m : ℕ, Nat.card (Nat.Overpartition (4 * m + 3)) ≡ 0 [MOD 8]) :
+    ∑ i ∈ Finset.Ioo 0 4, (dD i) * dD (4 - i) ≡ 0 [ZMOD 4] :=
+  overpartition_mod_eight_iff_dD_convolution.mp h 1

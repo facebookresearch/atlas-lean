@@ -23,6 +23,7 @@ individual authors for these portions.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Physics.QuantumMechanics.PlanarAndersonOperator
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -45,26 +46,5 @@ namespace WantedExt.Physics
 
 open MeasureTheory
 open scoped ENNReal lp
-
-/-- **Almost-sure existence of the planar Anderson operator.** Let $h>0$ and sample the
-values $V_{i,j}$ independently and uniformly in $[-h,h]$. For almost every configuration $V$,
-there is a bounded self-adjoint operator $H$ on $\ell^2(\mathbb Z^2;\mathbb C)$ with
-
-$$
-(Hu)_{i,j}=u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1}+V_{i,j}u_{i,j}
-$$
-
-for every $u$ and every site $(i,j)$. This assertion specifies the operator, not its spectrum.
-
-Source: OpenAI, [square-lattice Anderson model, bounded realization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/MathematicalPhysics/PlanarAnderson/Spectrum.lean#L179-L208),
-the existence and self-adjointness part of the
-[Comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PlanarAndersonSpectrum.lean#L11-L28). -/
-theorem_wanted anderson_operator_exists_ae {h : ℝ} (hh : 0 < h) :
-    ∀ᵐ v ∂Measure.infinitePi (fun _ : ℤ × ℤ =>
-      ProbabilityTheory.cond (volume : Measure ℝ) (Set.Icc (-h) h)),
-      ∃ H : ℓ²(ℤ × ℤ, ℂ) →L[ℂ] ℓ²(ℤ × ℤ, ℂ), IsSelfAdjoint H ∧
-        ∀ (u : ℓ²(ℤ × ℤ, ℂ)) (x : ℤ × ℤ),
-          (H u) x = u (x.1 + 1, x.2) + u (x.1 - 1, x.2) +
-            u (x.1, x.2 + 1) + u (x.1, x.2 - 1) + (v x : ℂ) * u x
 
 end WantedExt.Physics

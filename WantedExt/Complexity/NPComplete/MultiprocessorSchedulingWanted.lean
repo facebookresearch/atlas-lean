@@ -22,10 +22,9 @@ doi:10.1016/S0167-5060(08)70743-X, Theorem 3(a).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Defs
+public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
 
 @[expose] public section
 
@@ -47,55 +46,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
 
-/-- An instance: the task lengths `l(t)` (task `t` is the `t`-th entry), the number `m` of
-processors, and the deadline `D`. -/
-abbrev MultiprocessorSchedulingInstance := List ℕ × ℕ × ℕ
+/-- **MULTIPROCESSOR SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorScheduling_mem_NP :
+    multiprocessorSchedulingDec ∈ Cslib.Complexity.NP
 
-/-- The tasks of the instance, `Fin n` for `n` listed lengths. -/
-abbrev Task (i : MultiprocessorSchedulingInstance) : Type := Fin i.1.length
+/-- **PARTITION reduces to MULTIPROCESSOR SCHEDULING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- The length `l(t)` of task `t`. -/
-def taskLength (i : MultiprocessorSchedulingInstance) (t : Task i) : ℕ :=
-  i.1.get t
-
-/-- The tasks running at time `u` under `σ`: those with `σ(t) ≤ u < σ(t) + l(t)`. -/
-def running (i : MultiprocessorSchedulingInstance) (σ : Task i → ℕ) (u : ℕ) :
-    Finset (Task i) :=
-  Finset.univ.filter fun t => σ t ≤ u ∧ u < σ t + taskLength i t
-
-/-- Well-formedness of an instance: every task length is positive, and `m` and `D` are
-positive. -/
-def WellFormed (i : MultiprocessorSchedulingInstance) : Prop :=
-  (∀ l ∈ i.1, 0 < l) ∧ 0 < i.2.1 ∧ 0 < i.2.2
-
-/-- Some `m`-processor schedule meets the overall deadline: at every time `u` at most `m`
-tasks run, and every task ends by `D`. -/
-def MultiprocessorSchedulingFeasible (i : MultiprocessorSchedulingInstance) : Prop :=
-  ∃ σ : Task i → ℕ, (∀ u, (running i σ u).card ≤ i.2.1) ∧
-    ∀ t, σ t + taskLength i t ≤ i.2.2
-
-open Classical in
-/-- MULTIPROCESSOR SCHEDULING as a decision problem over bitstrings. -/
-noncomputable def multiprocessorSchedulingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultiprocessorSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorSchedulingFeasible i)
-  | none => false
-
-/-- **MULTIPROCESSOR SCHEDULING is NP-complete.** Source: Garey and Johnson (1979), [SS8];
-Garey and Johnson (1978); Lenstra, Rinnooy Kan, and Brucker (1977), Theorem 3(a). -/
-public theorem_wanted multiprocessorScheduling_npComplete :
-    multiprocessorSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorSchedulingDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS8]; Garey and Johnson (1978);
+Lenstra, Rinnooy Kan, and Brucker (1977), Theorem 3(a). -/
+public theorem_wanted partitionDec_polyManyOneRed_multiprocessorScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec multiprocessorSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorScheduling

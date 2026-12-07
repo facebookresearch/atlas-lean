@@ -1,6 +1,6 @@
 # Mass-action rates are locally Lipschitz
 
-Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finite species set $S$ and reaction set $\rho$, let $\kappa \in \mathbb{R}^\rho$ be any real rate
 constants (nonnegative in the model) and $r$ a reaction. The
 [mass-action rate](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/rate.md)

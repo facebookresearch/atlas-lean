@@ -179,7 +179,10 @@ end Core
 
 section Cover
 
-/-- The strong law for the sample average of a measurable function of the observations. -/
+/-- The strong law for the sample average of a measurable function `g` (`hg`) of the
+observations: if `g (X 0)` is integrable (`hint`) and the `X i` are pairwise independent
+(`hindep`) and identically distributed (`hident`), then `n⁻¹ ∑ i < n, g (X i)` converges to
+`E g (X 0)` `P`-almost everywhere. -/
 theorem ae_tendsto_avg {X : ℕ → Ω → α} {g : α → ℝ} (hg : Measurable g)
     (hint : Integrable (fun ω => g (X 0 ω)) P) (hindep : Pairwise ((· ⟂ᵢ[P] ·) on X))
     (hident : ∀ i, IdentDistrib (X i) (X 0) P P) :
@@ -192,7 +195,7 @@ theorem ae_tendsto_avg {X : ℕ → Ω → α} {g : α → ℝ} (hg : Measurable
 /-- **Wald consistency of the MLE from finite covers**, almost surely. Let the observations be
 pairwise independent and identically distributed, `θ₀ ∈ S`, `ℓ θ₀` measurable with `ℓ θ₀ (X 0)`
 integrable, and suppose that for every `ε > 0` the set `S \ ball θ₀ ε` has a Wald cover: finitely
-many sets with integrable upper envelopes of the log-likelihood whose means are below
+many sets with measurable, integrable upper envelopes of the log-likelihood whose means are below
 `E ℓ θ₀ (X 0)`. Then every maximum-likelihood estimator on `S` converges to `θ₀` almost surely.
 No compactness of `S` and no uniform law of large numbers is assumed. -/
 theorem ae_tendsto_of_isMLEOn_of_isWaldCover {ℓ : Θ → α → ℝ} {X : ℕ → Ω → α} {S : Set Θ}
@@ -253,8 +256,8 @@ theorem exists_ball_envelope_lt {S : Set Θ} {ℓ : Θ → α → ℝ} {X : ℕ 
 /-- **Wald covers from local envelopes on a compact set.** Let `X 0` be almost everywhere
 measurable, `K` compact, and at every
 `θ ∈ K` other than `θ₀` let `ℓ θ (X 0)` be integrable with `E ℓ θ (X 0) < E ℓ θ₀ (X 0)` and let
-local envelopes exist. If one integrable envelope `uT` of `ℓ θ` for all `θ ∈ S \ K` has mean
-below `E ℓ θ₀ (X 0)`, then `S` has a Wald cover at every radius `ε > 0`. -/
+local envelopes exist. If one measurable (`huT`), integrable envelope `uT` of `ℓ θ` for all
+`θ ∈ S \ K` has mean below `E ℓ θ₀ (X 0)`, then `S` has a Wald cover at every radius `ε > 0`. -/
 theorem exists_isWaldCover {S K : Set Θ} (hK : IsCompact K) {ℓ : Θ → α → ℝ} {X : ℕ → Ω → α}
     (hX : AEMeasurable (X 0) P) {θ₀ : Θ}
     (hint : ∀ θ ∈ K, θ ≠ θ₀ → Integrable (fun ω => ℓ θ (X 0 ω)) P)
@@ -316,10 +319,10 @@ end Local
 section Tail
 
 /-- **The envelope at infinity has small mean far out.** Let `P` be a probability measure and
-`X 0` almost everywhere measurable. From an envelope at infinity `v`, some
-`n` and some integrable envelope of `ℓ θ` for every `θ ∈ S` at distance `> n` from `θc` have mean
-below `E ℓ θ₀ (X 0)`. The envelope is the truncation `max (v n) c` with
-`c = E ℓ θ₀ (X 0) - 1`, whose mean tends to `c` by dominated convergence. -/
+`X 0` almost everywhere measurable. From an envelope at infinity `v` and for any `θ₀` (with
+`E ℓ θ₀ (X 0)` the Bochner integral `popCrit P ℓ X θ₀`, taken as `0` when `ℓ θ₀ (X 0)` is not
+integrable), some `n` and some measurable, integrable envelope of `ℓ θ` for every `θ ∈ S` at
+distance `> n` from `θc` have mean below `E ℓ θ₀ (X 0)`. -/
 theorem exists_tail_envelope_lt [IsProbabilityMeasure P] {S : Set Θ} {ℓ : Θ → α → ℝ}
     {X : ℕ → Ω → α} (hX : AEMeasurable (X 0) P) {θc θ₀ : Θ}
     (htail : HasTailEnvelope P S ℓ X θc) :
