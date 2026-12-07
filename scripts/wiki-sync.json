@@ -47826,6 +47826,7 @@
 "Cslib.Semantics.LinearLoop.integerPoints": "8aeea9a6320be809",
 "Cslib.Semantics.LinearLoop.integerStep_iff": "d851c40fdaccc4a6",
 "Cslib.Semantics.LinearLoop.isRationalPolyhedron_integerHull_and_isLeast_sizes": "6e5d84622bfbf892",
+"Cslib.Semantics.LinearLoop.mlc_mem_transitionPolyhedron_iff": "c9984b7d8ce66d41",
 "Cslib.Semantics.LinearLoop.ratBitSize": "637f4a75fa8cfbae",
 "Cslib.Semantics.LinearLoop.rationalStep_iff": "785c7af694349e04",
 "Cslib.Semantics.LinearLoop.terminating_iff_change_of_variables": "e0b4f698b97e1ad8",
