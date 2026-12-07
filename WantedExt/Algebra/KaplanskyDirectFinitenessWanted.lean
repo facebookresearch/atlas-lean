@@ -35,8 +35,9 @@ def conjecture : Prop :=
     a * b = 1 → b * a = 1
 
 /--
-**The negation of `conjecture`, as a statement:** there are a field `K`, a group `G` and elements
-`a` and `b` of `MonoidAlgebra K G` with `a * b = 1` and `b * a ≠ 1`.
+**Negation of Kaplansky's direct finiteness conjecture.** The negation of `conjecture`, as a
+statement: there are a field `K`, a group `G` and elements `a` and `b` of `MonoidAlgebra K G` with
+`a * b = 1` and `b * a ≠ 1`.
 
 Phung (arXiv:2111.07930v1, 15 November 2021, §1) writes that Kaplansky's conjecture "was settled by
 Kaplansky himself … in characteristic zero but is still open in positive characteristic", citing
