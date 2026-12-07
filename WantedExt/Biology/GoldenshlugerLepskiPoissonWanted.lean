@@ -30,7 +30,8 @@ noncomputable def lpNorm (f : ℝ → ℝ) (p : ℝ≥0∞) : ℝ :=
 /-- The rescaled kernel `K_h(x) = K(x / h) / h`. -/
 noncomputable def scaledKernel (K : ℝ → ℝ) (h : ℝ) (x : ℝ) : ℝ := K (x / h) / h
 
-/-- Cumulative intensity, used as a deterministic change of time of a unit-rate process. -/
+/-- Cumulative intensity `Λ(t) = max(0, ∫_{[0, t]} λ(x) dx)` for `t ≥ 0`, used as a deterministic
+change of time of a unit-rate process. -/
 noncomputable def cumulativeIntensity (intensity : ℝ → ℝ) (t : ℝ≥0) : ℝ≥0 :=
   Real.toNNReal (∫ x in Set.Icc 0 (t : ℝ), intensity x)
 
@@ -55,19 +56,26 @@ def PoissonObservations {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 def totalCount {Ω : Type*} {n : ℕ} (count : Fin n → Ω → ℕ) (ω : Ω) : ℕ :=
   ∑ i, count i ω
 
-/-- Kernel estimate from the superposition of `n` observations. -/
+/-- Kernel estimate from the superposition of the `n` observations: `(1 / n) Σ_T K_h(x - T)`,
+summed over all observed points `T` of the `n` processes, with `K_h(y) = K(y / h) / h`
+(the value is `0` when `n = 0`). -/
 noncomputable def kernelEstimate {Ω : Type*} {n : ℕ} (K : ℝ → ℝ)
     (count : Fin n → Ω → ℕ) (spike : Fin n → ℕ → Ω → ℝ)
     (h : ℝ) (ω : Ω) (x : ℝ) : ℝ :=
   (∑ i, ∑ j ∈ Finset.range (count i ω), scaledKernel K h (x - spike i j ω)) / n
 
-/-- The random Goldenshluger–Lepski penalty. -/
+/-- The random Goldenshluger–Lepski penalty `pen(h) = (1 + η)(1 + ‖K‖₁)‖K‖₂ √N / (n √h)`, where `N`
+is the total number of observed points of the `n` processes (the value is `0` when `n = 0` or
+`h ≤ 0`). -/
 noncomputable def penalty {Ω : Type*} {n : ℕ} (K : ℝ → ℝ) (η : ℝ)
     (count : Fin n → Ω → ℕ) (h : ℝ) (ω : Ω) : ℝ :=
   (1 + η) * (1 + lpNorm K 1) * lpNorm K 2 * Real.sqrt (totalCount count ω) /
     ((n : ℝ) * Real.sqrt h)
 
-/-- Positive-part supremum of the discrepancy between double and single smoothing. -/
+/-- For a finite family `H` of bandwidths, `A(h)` is the supremum over `h' ∈ H` of
+`max(0, ‖K_h ⋆ λ̂_{h'} - λ̂_{h'}‖₂ - pen(h'))`, where `λ̂_{h'}` is the kernel estimate with
+bandwidth `h'` and `pen` is the penalty: the positive part of the discrepancy between double
+and single smoothing, minus the penalty (the value is `0` when `H` is empty). -/
 noncomputable def discrepancy {Ω : Type*} {n : ℕ} (K : ℝ → ℝ) (η : ℝ)
     (H : Finset ℝ) (count : Fin n → Ω → ℕ) (spike : Fin n → ℕ → Ω → ℝ)
     (h : ℝ) (ω : Ω) : ℝ :=
@@ -128,9 +136,9 @@ def UniformRiskBound (K intensity : ℝ → ℝ) (Tmax η : ℝ) (n : ℕ) (H : 
 from `n` independent observations, and its adaptive Sobolev-rate refinement.
 The intensity is zero almost everywhere outside the finite observation window `[0, Tmax]`.
 Kernels are measurable, normalized and in `L¹ ∩ L²`; intensities are in `L¹ ∩ L∞`.
-Bandwidth families are finite, nonempty subsets of the reciprocal grid. Selectors use the
-specified penalty; a measurable minimizing tie-breaking rule exists, and the bound holds
-for every such rule.
+Bandwidth families are finite, nonempty subsets of the reciprocal grid for `δ > 0`. Selectors use
+the specified penalty with `η > 0`; a measurable minimizing tie-breaking rule exists, and the
+bound holds for every such rule.
 
 There are positive constants `C₁(‖K‖₁, η)` and
 `C₂(δ, η, ‖K‖₁, ‖K‖₂, ‖intensity‖₁, ‖intensity‖∞)`, uniform in sample size,
