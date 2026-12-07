@@ -26768,7 +26768,7 @@
 "Cslib.Algorithms.Lean.SkipList.erase_cons_of_lt": "f01ed5e5a4a54809",
 "Cslib.Algorithms.Lean.SkipList.erase_empty": "a7099040fb0f8f54",
 "Cslib.Algorithms.Lean.SkipList.erase_entries_filter": "8311782a571061b0",
-"Cslib.Algorithms.Lean.SkipList.expected_search_navigation_cost": "7185b02fa4f011bd",
+"Cslib.Algorithms.Lean.SkipList.expected_search_navigation_cost": "e0a9df1344f21ec3",
 "Cslib.Algorithms.Lean.SkipList.heightOf": "3950ade4c7888fa2",
 "Cslib.Algorithms.Lean.SkipList.heightOf_erase": "3087ab8e835c1412",
 "Cslib.Algorithms.Lean.SkipList.heightOf_erase_of_ne": "8c21b221206b604f",
