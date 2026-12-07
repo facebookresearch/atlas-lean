@@ -13,3 +13,9 @@ A cue can predict an outcome, an example can stand for a category, and a studied
 - [Prediction Error](prediction-error.md)
 
 - [Simultaneous Update](simultaneous-update.md)
+
+- [False Alarm Rate](false-alarm-rate.md)
+
+- [Hit Rate](hit-rate.md)
+
+- [Normal Score](normal-score.md)
