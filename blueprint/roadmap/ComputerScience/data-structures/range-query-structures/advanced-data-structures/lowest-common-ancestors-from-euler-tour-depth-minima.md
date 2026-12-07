@@ -4,12 +4,14 @@ Let $T$ be a nonempty rooted ordered tree with $n$ vertices. Use the vertices th
 
 For vertices $u,v$, let $a$ and $b$ be the smaller and larger of their first occurrence indices in $E$. The lowest common ancestor is the deepest vertex on both root-to-vertex paths, with a vertex counted as its own ancestor. If $a\le i\le b$ and $D_i$ is minimum over those indices, then $E_i$ is the lowest common ancestor of $u$ and $v$. Ties may change the index but not the returned vertex. This includes $u=v$, when the interval contains just one visit.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Rooted ordered tree](../../disjoint-sets-and-dynamic-trees/euler-tour-tree/tree.md)
 - [Depth-annotated Euler tour](../../disjoint-sets-and-dynamic-trees/depth-annotated-euler-tours/depth-tour.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The node equation for the depth-annotated tour](../../disjoint-sets-and-dynamic-trees/depth-annotated-euler-tours/depth-tour-node.md)
 - [Length of the depth-annotated tour](../../disjoint-sets-and-dynamic-trees/depth-annotated-euler-tours/depth-tour-length-add-one.md)
