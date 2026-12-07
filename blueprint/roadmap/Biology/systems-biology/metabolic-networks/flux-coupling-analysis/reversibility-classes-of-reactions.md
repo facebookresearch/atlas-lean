@@ -7,7 +7,9 @@ Let $(S, \mathrm{Irr})$ be a metabolic network with steady-state flux cone $C$, 
 - $\mathrm{Irev}$, the reactions outside $\mathrm{Frev} \cup \mathrm{Prev}$ with $v_i \ne 0$ for some $v \in C$ (the unblocked irreversible reactions and the reversible ones whose flux has constant sign on $C$);
 - $\mathrm{Blk}$, the blocked reactions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Flux Cone](flux-cone.md)
 - [Is Blocked](is-blocked.md)
