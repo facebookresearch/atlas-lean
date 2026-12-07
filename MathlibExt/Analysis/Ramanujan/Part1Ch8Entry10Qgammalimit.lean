@@ -86,20 +86,23 @@ private lemma helper_x_ne (x : ℂ) (hx : x.re < 0) : x ≠ 0 := by
   rw [h] at hx
   simp at hx
 
--- Helper: Gamma (1 - 1 / x) ≠ 0 since Re (1 - 1 / x) > 1.
-private lemma helper_Gamma_ne (x : ℂ) (hx : x.re < 0) :
-    Complex.Gamma (1 - 1 / x) ≠ 0 := by
-  apply Complex.Gamma_ne_zero
-  intro m h
+private lemma helper_s_re (x : ℂ) (hx : x.re < 0) :
+    1 < (1 - 1 / x).re := by
   have hx0 : x ≠ 0 := helper_x_ne x hx
   have hns : 0 < Complex.normSq x := Complex.normSq_pos.mpr hx0
   have h1 : (1 / x).re < 0 := by
     rw [one_div, Complex.inv_re]
     exact div_neg_of_neg_of_pos hx hns
-  have h2 : (1 - 1 / x).re > 1 := by
-    have : (1 - 1 / x).re = 1 - (1 / x).re := by
-      simp [Complex.sub_re, Complex.one_re]
-    linarith
+  have heq : (1 - 1 / x).re = 1 - (1 / x).re := by
+    simp [Complex.sub_re, Complex.one_re]
+  linarith
+
+-- Helper: Gamma (1 - 1 / x) ≠ 0 since Re (1 - 1 / x) > 1.
+private lemma helper_Gamma_ne (x : ℂ) (hx : x.re < 0) :
+    Complex.Gamma (1 - 1 / x) ≠ 0 := by
+  apply Complex.Gamma_ne_zero
+  intro m h
+  have h2 : (1 - 1 / x).re > 1 := helper_s_re x hx
   have h3 : ((-((m : ℕ) : ℂ))).re ≤ 0 := by
     simp [Complex.natCast_re]
   rw [h] at h2
@@ -432,18 +435,23 @@ private def intExp1 (x : ℂ) (m : ℕ) : ℂ := intExp2 x m - 1
 private def intTerm (x : ℂ) (m : ℕ) (u : ℝ) : ℂ :=
   (u : ℂ) ^ intExp1 x m - (u : ℂ) ^ intExp2 x m
 
-private lemma helper_intExp_re (x : ℂ) (hx : x.re < 0) (m : ℕ) :
-    -1 < (intExp1 x m).re ∧ -1 < (intExp2 x m).re := by
-  have ha : (0 : ℝ) < -x.re := neg_pos.mpr hx
-  have hm : (0 : ℝ) < ((m : ℕ) : ℝ) + 1 := by positivity
-  have hre2 : (intExp2 x m).re = (((m : ℕ) : ℝ) + 1) * (-x.re) := by
+private lemma helper_intExp2_pos (x : ℂ) (hx : x.re < 0)
+    (m : ℕ) :
+    0 < (intExp2 x m).re := by
+  have ha : (0:ℝ) < -x.re := neg_pos.mpr hx
+  have hm : (0:ℝ) < ((m : ℕ) : ℝ) + 1 := by positivity
+  have hre2 : (intExp2 x m).re
+      = (((m : ℕ) : ℝ) + 1) * (-x.re) := by
     simp only [intExp2, Complex.mul_re, Complex.neg_re, Complex.neg_im,
       Complex.add_re, Complex.add_im, Complex.natCast_re, Complex.natCast_im,
       Complex.one_re, Complex.one_im]
     ring
-  have hpos : (0 : ℝ) < (intExp2 x m).re := by
-    rw [hre2]
-    positivity
+  rw [hre2]
+  positivity
+
+private lemma helper_intExp_re (x : ℂ) (hx : x.re < 0) (m : ℕ) :
+    -1 < (intExp1 x m).re ∧ -1 < (intExp2 x m).re := by
+  have hpos : (0 : ℝ) < (intExp2 x m).re := helper_intExp2_pos x hx m
   refine ⟨?_, by linarith⟩
   simp only [intExp1, Complex.sub_re, Complex.one_re]
   linarith
@@ -678,58 +686,37 @@ private lemma helper_intTerm_norm (x : ℂ)
     rw [helper_intTerm_pointwise x u huIoo m, norm_mul, hC, hq]
     exact le_of_eq heq
 
+/-- For real `a > 0`, the function `u ↦ (1 - u) * u ^ (a - 1)` is interval integrable on
+`[0, 1]`, and its integral over `[0, 1]` equals `1 / a - 1 / (a + 1)`. -/
+private lemma helper_one_sub_mul_rpow_intervalIntegrable_and_integral_eq (a : ℝ) (ha : 0 < a) :
+    IntervalIntegrable (fun u : ℝ => (1 - u) * u ^ (a - 1)) volume 0 1 ∧
+      ∫ u in (0:ℝ)..1, (1 - u) * u ^ (a - 1) = 1 / a - 1 / (a + 1) := by
+  have hint1 : IntervalIntegrable (fun u : ℝ => u ^ (a - 1)) volume 0 1 :=
+    intervalIntegral.intervalIntegrable_rpow' (by linarith)
+  have hint2 : IntervalIntegrable (fun u : ℝ => u ^ a) volume 0 1 :=
+    intervalIntegral.intervalIntegrable_rpow' (by linarith)
+  have heq : Set.EqOn (fun u : ℝ => u ^ (a - 1) - u ^ a)
+      (fun u : ℝ => (1 - u) * u ^ (a - 1)) (Set.uIcc 0 1) := by
+    intro u hu
+    rw [Set.uIcc_of_le zero_le_one] at hu
+    have hexp : u ^ a = u ^ (a - 1) * u := by
+      rw [← Real.rpow_add_one' hu.1 (by rw [sub_add_cancel]; exact ha.ne'), sub_add_cancel]
+    simp only [hexp]
+    ring
+  refine ⟨(hint1.sub hint2).congr (heq.mono Set.uIoc_subset_uIcc), ?_⟩
+  rw [← intervalIntegral.integral_congr heq, intervalIntegral.integral_sub hint1 hint2,
+    integral_rpow (Or.inl (by linarith)), integral_rpow (Or.inl (by linarith)), sub_add_cancel,
+    Real.one_rpow, Real.one_rpow, Real.zero_rpow ha.ne', Real.zero_rpow (add_pos ha one_pos).ne',
+    sub_zero]
+
 private lemma helper_bound_integral (x : ℂ) (hx : x.re < 0)
     (m : ℕ) :
     (∫ u in (0:ℝ)..1, (1 - u) * u ^ ((-x.re) * ((m : ℝ) + 1) - 1))
       = 1 / (((m : ℝ) + 1) * (-x.re))
         - 1 / (((m : ℝ) + 1) * (-x.re) + 1) := by
-  have ha : (0:ℝ) < -x.re := neg_pos.mpr hx
-  have hm : (0:ℝ) < ((m : ℕ) : ℝ) + 1 := by positivity
-  set p : ℝ := (-x.re) * ((m : ℝ) + 1) - 1 with hpdef
-  have hp : (-1:ℝ) < p := by
-    rw [hpdef]
-    have hpos : (0:ℝ) < (-x.re) * ((m : ℝ) + 1) :=
-      mul_pos ha hm
-    linarith
-  have hp1 : (-1:ℝ) < p + 1 := by linarith
-  have hint1 : IntervalIntegrable (fun u : ℝ => u ^ p)
-      volume 0 1 :=
-    intervalIntegral.intervalIntegrable_rpow' hp
-  have hint2 : IntervalIntegrable (fun u : ℝ => u ^ (p + 1))
-      volume 0 1 :=
-    intervalIntegral.intervalIntegrable_rpow' hp1
-  have hae1 : ∀ᵐ u ∂(volume : Measure ℝ), u ∈ Set.Ioc 0 1 →
-      (1 - u) * u ^ p = u ^ p - u ^ (p + 1) := by
-    filter_upwards with u
-    intro hu
-    have hu0 : (0:ℝ) < u := hu.1
-    have hexp : u ^ (p + 1) = u ^ p * u := by
-      rw [Real.rpow_add hu0, Real.rpow_one]
-    rw [sub_mul, one_mul, hexp]
-    ring
-  have hae2 : ∀ᵐ u ∂(volume : Measure ℝ), u ∈ Set.Ioc 1 0 →
-      (1 - u) * u ^ p = u ^ p - u ^ (p + 1) := by
-    filter_upwards with u
-    intro hu
-    rw [Set.mem_Ioc] at hu
-    have h10 : (1:ℝ) < 0 := lt_of_lt_of_le hu.1 hu.2
-    norm_num at h10
-  have hcongr := intervalIntegral.integral_congr_ae' (μ := volume)
-    (f := fun u : ℝ => (1 - u) * u ^ p)
-    (g := fun u : ℝ => u ^ p - u ^ (p + 1)) hae1 hae2
-  have hsub : (∫ u in (0:ℝ)..1, (u ^ p - u ^ (p + 1)))
-      = (∫ u in (0:ℝ)..1, u ^ p)
-        - (∫ u in (0:ℝ)..1, u ^ (p + 1)) :=
-    intervalIntegral.integral_sub hint1 hint2
-  have h01 : p + 1 ≠ 0 := ne_of_gt (by linarith : (0:ℝ) < p + 1)
-  have h02 : (p + 1) + 1 ≠ 0 :=
-    ne_of_gt (by linarith : (0:ℝ) < (p + 1) + 1)
-  have hpp : p + 1 = ((m : ℝ) + 1) * (-x.re) := by
-    rw [hpdef]
-    ring
-  rw [hcongr, hsub, integral_rpow (Or.inl hp),
-    integral_rpow (Or.inl hp1), Real.one_rpow, Real.one_rpow,
-    Real.zero_rpow h01, Real.zero_rpow h02, hpp, sub_zero]
+  rw [mul_comm ((m : ℝ) + 1) (-x.re)]
+  exact (helper_one_sub_mul_rpow_intervalIntegrable_and_integral_eq ((-x.re) * ((m : ℝ) + 1))
+    (mul_pos (neg_pos.mpr hx) (Nat.cast_add_one_pos m))).2
 
 private lemma helper_value_le_majorant (x : ℂ) (hx : x.re < 0)
     (m : ℕ) :
@@ -772,44 +759,13 @@ private lemma helper_norm_integral_le (x : ℂ) (hx : x.re < 0)
     (∫ u in Set.Ioc (0:ℝ) 1, ‖intTerm x m u‖ ∂volume)
       ≤ 1 / (((m : ℝ) + 1) * (-x.re))
         - 1 / (((m : ℝ) + 1) * (-x.re) + 1) := by
-  have hTInt : Integrable (intTerm x m)
-      (volume.restrict (Set.Ioc 0 1)) :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp
-      (helper_intTerm_intble x hx m)
   have hnormInt : Integrable (fun u => ‖intTerm x m u‖)
-      (volume.restrict (Set.Ioc 0 1)) := hTInt.norm
-  have ha : (0:ℝ) < -x.re := neg_pos.mpr hx
-  have hm : (0:ℝ) < ((m : ℕ) : ℝ) + 1 := by positivity
+      (volume.restrict (Set.Ioc 0 1)) := (helper_intTerm_intble x hx m).1.norm
   set p : ℝ := (-x.re) * ((m : ℝ) + 1) - 1 with hpdef
-  have hp : (-1:ℝ) < p := by
-    rw [hpdef]
-    have hpos : (0:ℝ) < (-x.re) * ((m : ℝ) + 1) :=
-      mul_pos ha hm
-    linarith
-  have hp1 : (-1:ℝ) < p + 1 := by linarith
-  have hint1 : IntervalIntegrable (fun u : ℝ => u ^ p)
-      volume 0 1 :=
-    intervalIntegral.intervalIntegrable_rpow' hp
-  have hint2 : IntervalIntegrable (fun u : ℝ => u ^ (p + 1))
-      volume 0 1 :=
-    intervalIntegral.intervalIntegrable_rpow' hp1
-  have hdiffInt : Integrable (fun u : ℝ => u ^ p - u ^ (p + 1))
-      (volume.restrict (Set.Ioc 0 1)) :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp
-      (hint1.sub hint2)
-  have hae_eq : (fun u : ℝ => u ^ p - u ^ (p + 1))
-      =ᵐ[volume.restrict (Set.Ioc 0 1)]
-      (fun u : ℝ => (1 - u) * u ^ p) := by
-    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc]
-      with u hu
-    have hu0 : (0:ℝ) < u := hu.1
-    have hexp : u ^ (p + 1) = u ^ p * u := by
-      rw [Real.rpow_add hu0, Real.rpow_one]
-    rw [sub_mul, one_mul, hexp]
-    ring
   have hboundInt : Integrable (fun u : ℝ => (1 - u) * u ^ p)
       (volume.restrict (Set.Ioc 0 1)) :=
-    hdiffInt.congr hae_eq
+    (helper_one_sub_mul_rpow_intervalIntegrable_and_integral_eq ((-x.re) * ((m : ℝ) + 1))
+      (mul_pos (neg_pos.mpr hx) (Nat.cast_add_one_pos m))).1.1
   have hae_le : ∀ᵐ u ∂(volume.restrict (Set.Ioc 0 1)),
       ‖intTerm x m u‖ ≤ (1 - u) * u ^ p := by
     filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc]
@@ -852,31 +808,6 @@ private lemma helper_norm_integral_summable (x : ℂ)
     exact (helper_norm_integral_le x hx m).trans
       (helper_value_le_majorant x hx m)
   exact Summable.of_nonneg_of_le h0 hle hmaj
-
-private lemma helper_s_re (x : ℂ) (hx : x.re < 0) :
-    1 < (1 - 1 / x).re := by
-  have hx0 : x ≠ 0 := helper_x_ne x hx
-  have hns : 0 < Complex.normSq x := Complex.normSq_pos.mpr hx0
-  have h1 : (1 / x).re < 0 := by
-    rw [one_div, Complex.inv_re]
-    exact div_neg_of_neg_of_pos hx hns
-  have heq : (1 - 1 / x).re = 1 - (1 / x).re := by
-    simp [Complex.sub_re, Complex.one_re]
-  linarith
-
-private lemma helper_intExp2_pos (x : ℂ) (hx : x.re < 0)
-    (m : ℕ) :
-    0 < (intExp2 x m).re := by
-  have ha : (0:ℝ) < -x.re := neg_pos.mpr hx
-  have hm : (0:ℝ) < ((m : ℕ) : ℝ) + 1 := by positivity
-  have hre2 : (intExp2 x m).re
-      = (((m : ℕ) : ℝ) + 1) * (-x.re) := by
-    simp only [intExp2, Complex.mul_re, Complex.neg_re, Complex.neg_im,
-      Complex.add_re, Complex.add_im, Complex.natCast_re, Complex.natCast_im,
-      Complex.one_re, Complex.one_im]
-    ring
-  rw [hre2]
-  positivity
 
 private lemma helper_term_algebra (x : ℂ) (hx : x.re < 0)
     (m : ℕ) :
@@ -953,16 +884,24 @@ private lemma helper_term_algebra (x : ℂ) (hx : x.re < 0)
   simp only [intExp2]
   ring
 
+/-- For `Re x < 0`, the integrals `∫ u in 0..1, intTerm x m u` over `m : ℕ` sum to the
+integral over `(0, 1]` of `∑' m, intTerm x m u`. -/
+private lemma helper_hasSum_integral (x : ℂ) (hx : x.re < 0) :
+    HasSum (fun m : ℕ => ∫ u in (0:ℝ)..1, intTerm x m u)
+      (∫ u in Set.Ioc (0:ℝ) 1, ∑' m : ℕ, intTerm x m u ∂volume) := by
+  have hsum := MeasureTheory.hasSum_integral_of_summable_integral_norm
+    (fun m => (helper_intTerm_intble x hx m).1) (helper_norm_integral_summable x hx)
+  have hfun : (fun m : ℕ =>
+        ∫ u in Set.Ioc 0 1, intTerm x m u ∂volume)
+      = fun m : ℕ => ∫ u in (0:ℝ)..1, intTerm x m u :=
+    funext (fun m =>
+      (intervalIntegral.integral_of_le zero_le_one).symm)
+  rwa [hfun] at hsum
+
 private lemma helper_integral_tsum (x : ℂ) (hx : x.re < 0) :
     (∫ u in (0:ℝ)..1, chapter8Entry10Kernel x u)
       = ∑' m : ℕ, (∫ u in (0:ℝ)..1, intTerm x m u) := by
-  have hTInt : ∀ m : ℕ, Integrable (intTerm x m)
-      (volume.restrict (Set.Ioc 0 1)) := fun m =>
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp
-      (helper_intTerm_intble x hx m)
-  have hsum := MeasureTheory.hasSum_integral_of_summable_integral_norm
-    hTInt (helper_norm_integral_summable x hx)
-  have htsum := hsum.tsum_eq
+  have htsum := (helper_hasSum_integral x hx).tsum_eq
   have hae : (chapter8Entry10Kernel x)
       =ᵐ[volume.restrict (Set.Ioc 0 1)]
       (fun u => ∑' m : ℕ, intTerm x m u) := by
@@ -989,24 +928,12 @@ private lemma helper_integral_tsum (x : ℂ) (hx : x.re < 0) :
   have hLHS : (∫ u in (0:ℝ)..1, chapter8Entry10Kernel x u)
       = ∫ u in Set.Ioc 0 1, chapter8Entry10Kernel x u ∂volume :=
     intervalIntegral.integral_of_le zero_le_one
-  have hfun : (fun m : ℕ =>
-        ∫ u in Set.Ioc 0 1, intTerm x m u ∂volume)
-      = fun m : ℕ => ∫ u in (0:ℝ)..1, intTerm x m u :=
-    funext (fun m =>
-      (intervalIntegral.integral_of_le zero_le_one).symm)
-  rw [hLHS, hcongr, ← htsum, hfun]
+  rw [hLHS, hcongr, ← htsum]
 
 private lemma helper_J_summable (x : ℂ) (hx : x.re < 0) :
     Summable (fun m : ℕ =>
-      ∫ u in (0:ℝ)..1, intTerm x m u) := by
-  have hTInt : ∀ m : ℕ, Integrable (intTerm x m)
-      (volume.restrict (Set.Ioc 0 1)) := fun m =>
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp
-      (helper_intTerm_intble x hx m)
-  have hsum := MeasureTheory.hasSum_integral_of_summable_integral_norm
-    hTInt (helper_norm_integral_summable x hx)
-  refine hsum.summable.congr (fun m => ?_)
-  exact (intervalIntegral.integral_of_le zero_le_one).symm
+      ∫ u in (0:ℝ)..1, intTerm x m u) :=
+  (helper_hasSum_integral x hx).summable
 
 private lemma helper_integral_eq_series (x : ℂ) (hx : x.re < 0) :
     (-x) * (∫ u in (0:ℝ)..1, chapter8Entry10Kernel x u)

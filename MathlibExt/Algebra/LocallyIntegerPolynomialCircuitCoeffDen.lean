@@ -198,9 +198,15 @@ private theorem topCoeff_integral_of_replacement (f : ℤ → ℤ) (Y : Finset �
   apply mul_right_cancel₀ (sub_ne_zero.mpr (Int.cast_injective.ne hab : (a : ℚ) ≠ b))
   linear_combination hAB - hAW + hBW
 
--- The two-set gluing argument. Replacing an exclusive node by a common node lowers the
--- number of nodes outside the intersection, even though the total number does not change.
-private theorem lip_union_of_infinite_progression_intersections {U V : Set ℤ} (f : ℤ → ℤ)
+/-- **Gluing locally integer polynomial functions on two sets.** Let $U,V \subseteq \mathbb{Z}$
+and let $f : \mathbb{Z} \to \mathbb{Z}$ be locally integer polynomial on each set. Suppose that
+for every $a \in U$ and $b \in V$ with $a \ne b$, the intersection $U \cap V$ contains infinitely
+many points of the progression $a+(b-a)\mathbb{Z}$. Then $f$ is locally integer polynomial on
+$U \cup V$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
+the two-set argument in the proof of Theorem 9 (p. 13). -/
+public theorem lip_union_of_infinite_progression_intersections {U V : Set ℤ} (f : ℤ → ℤ)
     (hU : U.domRestrict f ∈ lipSubring U) (hV : V.domRestrict f ∈ lipSubring V)
     (hUV : ∀ a ∈ U, ∀ b ∈ V, a ≠ b →
       (U ∩ V ∩ {w | ∃ m : ℤ, w = a + (b - a) * m}).Infinite) :

@@ -20,7 +20,7 @@ The filament number and mass concentrations are the principal experimentally acc
 
 This page is a definition: the moment pair is the source's reduced model, obtained under the stated neglect. The source states the neglect of the contribution $\sim k_{\mathrm{off}}f(t, n_c)$ in the text after the number equation; the mass equation is stated as found similarly, and its printed form contains no corresponding term. A statement relating the pair to the exact moments of the master equation would be a separate page with its own source. The source's self-consistent solutions, early-time linearization and higher-moment closure are further approximations and are not stated here.
 
-Related main pages: the [nucleated polymerization models of prion strains](../../../systems-biology/nucleated-polymerization-models-of-prion-strains/README.md) are a moment-closed aggregate number and mass system with breakage and the return of sub-nucleus fragments to monomers, but with production and clearance and without secondary nucleation or end depolymerization; a different model, not a duplicate.
+Related pages: the [nucleated polymerization models of prion strains](../../../systems-biology/nucleated-polymerization-models-of-prion-strains/README.md) are a moment-closed aggregate number and mass system with breakage and the return of sub-nucleus fragments to monomers, but with production and clearance and without secondary nucleation or end depolymerization.
 
 ## Depends on
 

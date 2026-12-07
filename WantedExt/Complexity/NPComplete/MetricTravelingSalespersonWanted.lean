@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TspWanted
+public import CSLibExt.Complexity.NPComplete.MetricTravelingSalespersonDefs
 
 @[expose] public section
 
@@ -60,25 +58,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed TRAVELING SALESPERSON instance (a symmetric
-`m × m` distance matrix with zero diagonal, `0 < m`) whose distances between distinct cities are
-positive and satisfy the triangle inequality `d(a, c) ≤ d(a, b) + d(b, c)`, and `0 < B`. -/
-def WellFormed (i : TspInstance) : Prop :=
-  Tsp.WellFormed i ∧
-    (∀ a < i.1, ∀ b < i.1, a ≠ b → 0 < (i.2.1.getD a []).getD b 0) ∧
-    (∀ a < i.1, ∀ b < i.1, ∀ c < i.1,
-      (i.2.1.getD a []).getD c 0 ≤ (i.2.1.getD a []).getD b 0 + (i.2.1.getD b []).getD c 0) ∧
-    0 < i.2.2
-
-open Classical in
-/-- METRIC TRAVELING SALESPERSON as a decision problem over bitstrings. -/
-noncomputable def metricTravelingSalespersonDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TspInstance) x with
-  | some i => decide (WellFormed i ∧ TspFeasible i)
-  | none => false
 
 /-- **METRIC TRAVELING SALESPERSON belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

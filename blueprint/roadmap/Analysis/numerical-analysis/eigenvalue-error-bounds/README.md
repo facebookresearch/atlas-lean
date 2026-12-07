@@ -18,12 +18,14 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 - [Convergence of the power method](convergence-of-the-power-method.md)
 - [Convergence of the power method with max-component normalization](normalized-power-method-converges.md)
 - [Convergence of inverse iteration](convergence-of-inverse-iteration.md)
+- [Spectral Projector](spectral-projector.md)
 - [Convergence of subspace iteration](subspace-iteration-converges.md)
 - [Wielandt deflation](wielandt-deflation.md)
 - [Gerschgorin's circle theorem](gerschgorin-circle-theorem.md)
 
 ## Spectral projectors from an internal sum of generalized eigenspaces
 
+- [Spectral projector onto a generalized eigenspace](projector.md)
 - [Projector apply mem](projector-apply-mem.md)
 - [Projector eq self of mem](projector-eq-self-of-mem.md)
 - [Projector eq zero of mem](projector-eq-zero-of-mem.md)
@@ -36,10 +38,6 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 ## Davis–Kahan bounds with a population eigengap
 
 - [Sin Principal Angles Norm](sin-principal-angles-norm.md)
-
-## Spectral projectors of a square matrix
-
-- [Spectral projectors of a complex square matrix](spectral-projectors-2.md)
 
 ## Related topics
 

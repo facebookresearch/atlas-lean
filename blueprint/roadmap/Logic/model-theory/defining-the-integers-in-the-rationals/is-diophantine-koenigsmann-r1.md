@@ -1,4 +1,4 @@
-# Koenigsmann's Remark 8(b) for $R^{(1)}$
+# Koenigsmann's Remark 8(b) for $R^{\lbrack 1\rbrack}$
 
 The set
 $\{(p, q, x) \in \mathbb{Q}^\times \times \mathbb{Q}^\times \times \mathbb{Q} \mid

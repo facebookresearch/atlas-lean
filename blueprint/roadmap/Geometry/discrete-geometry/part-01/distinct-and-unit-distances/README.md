@@ -2,6 +2,7 @@
 
 - [Multiplicity of a distance](distance-multiplicity.md)
 - [Number of unit distances](unit-dist-num.md)
+- [Ordered and unordered unit-distance counts](ordered-and-unordered-unit-distance-counts.md)
 - [Distance set of a finite point set](distance-set.md)
 - [Number of distinct distances](distinct-distances.md)
 - [Minimum number of distinct distances](minimal-distinct-distances.md)
@@ -32,6 +33,8 @@
 - [Statement of Erdős Problem 756 on rich distances](conjecture-2.md)
 - [Bhowmick's theorem on rich distances](conjecture-holds-2.md)
 
-- [Uniform rarity of large pinned distance fibers](rare-rich-pinned-distance-pairs.md)
+- [The uniform rarity question for large pinned distance fibers](rare-rich-pinned-distance-pairs.md)
 
-- [Power saving over the four-thirds planar unit-distance bound](power-saving-unit-distance-bound.md)
+- [Counting ordered pairs in large pinned-distance fibers](large-pinned-fibers-weighted-count.md)
+
+- [Is there a power saving over the four-thirds planar unit-distance bound?](power-saving-unit-distance-bound.md)

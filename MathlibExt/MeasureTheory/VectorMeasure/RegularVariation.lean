@@ -68,6 +68,16 @@ theorem neg {μ : VectorMeasure X V} (hμ : HasRegularVariation μ) :
   rw [HasRegularVariation, variation_neg]
   exact hμ
 
+/-- Let `X` be an R₁ topological space with its Borel measurable structure. Let `V` be a
+normed additive commutative group. If the variation of `μ : VectorMeasure X V` is dominated
+by `m₁ + m₂`, where `m₁` and `m₂` are finite regular measures, then `μ` has regular
+variation. -/
+private theorem of_variation_le_add [R1Space X] [BorelSpace X] {μ : VectorMeasure X V}
+    {m₁ m₂ : Measure X} [IsFiniteMeasure m₁] [IsFiniteMeasure m₂]
+    (h : μ.variation ≤ m₁ + m₂) (h₁ : m₁.Regular) (h₂ : m₂.Regular) :
+    HasRegularVariation μ :=
+  Measure.Regular.of_le h
+
 /-- **Regular variation of a sum with finite variations.** Let `X` have a topology and
 measurable structure and `V` be a normed additive commutative group. Assume `X` is an R₁
 space and its measurable structure is Borel. if `μ,ν : VectorMeasure X V` have finite
@@ -75,12 +85,8 @@ regular variations, then `μ+ν` has regular variation. -/
 theorem add [R1Space X] [BorelSpace X] {μ ν : VectorMeasure X V}
     (hμ : HasRegularVariation μ)
     (hν : HasRegularVariation ν) [IsFiniteMeasure μ.variation]
-    [IsFiniteMeasure ν.variation] : HasRegularVariation (μ + ν) := by
-  let : μ.variation.Regular := hμ
-  let : ν.variation.Regular := hν
-  let : (μ.variation + ν.variation).Regular :=
-    Measure.Regular.add_of_finite μ.variation ν.variation
-  exact Measure.Regular.of_le variation_add_le
+    [IsFiniteMeasure ν.variation] : HasRegularVariation (μ + ν) :=
+  of_variation_le_add variation_add_le hμ hν
 
 /-- **Regular variation of a difference with finite variations.** Let `X` have a topology and
 measurable structure and `V` be a normed additive commutative group. Assume `X` is an R₁
@@ -89,12 +95,8 @@ regular variations, then `μ-ν` has regular variation. -/
 theorem sub [R1Space X] [BorelSpace X] {μ ν : VectorMeasure X V}
     (hμ : HasRegularVariation μ)
     (hν : HasRegularVariation ν) [IsFiniteMeasure μ.variation]
-    [IsFiniteMeasure ν.variation] : HasRegularVariation (μ - ν) := by
-  let : μ.variation.Regular := hμ
-  let : ν.variation.Regular := hν
-  let : (μ.variation + ν.variation).Regular :=
-    Measure.Regular.add_of_finite μ.variation ν.variation
-  exact Measure.Regular.of_le variation_sub_le
+    [IsFiniteMeasure ν.variation] : HasRegularVariation (μ - ν) :=
+  of_variation_le_add variation_sub_le hμ hν
 
 /-- **Regular variation under normed-field scalar multiplication.** Let `X` have a topology
 and measurable structure and `V` be a normed additive commutative group. if `V` is a
@@ -191,13 +193,8 @@ theorem hasRegularVariation_iff_jordanParts_regular (s : SignedMeasure X) :
       exact Measure.le_add_left le_rfl
     exact ⟨Measure.Regular.of_le hpos, Measure.Regular.of_le hneg⟩
   · rintro ⟨hpos, hneg⟩
-    let : s.toJordanDecomposition.posPart.Regular := hpos
-    let : s.toJordanDecomposition.negPart.Regular := hneg
-    have htotal : s.totalVariation.Regular := by
-      rw [totalVariation]
-      exact Measure.Regular.add_of_finite _ _
-    rw [VectorMeasure.HasRegularVariation, ← s.totalVariation_eq_variation]
-    exact htotal
+    exact VectorMeasure.HasRegularVariation.of_variation_le_add
+      s.totalVariation_eq_variation.symm.le hpos hneg
 
 omit [R1Space X] [BorelSpace X] in
 /-- **Finite regular positive measure as a regular-variation signed measure.** Let `X` have a
@@ -249,29 +246,25 @@ theorem variation_le_re_add_im (c : ComplexMeasure X) :
         (VectorMeasure.eNorm_measure_le_variation _ _)
 
 omit [TopologicalSpace X] [R1Space X] [BorelSpace X] in
+/-- Let `X` be a measurable space, `s : SignedMeasure X` and `c : ComplexMeasure X`. If
+`‖s A‖ ≤ ‖c A‖` for every measurable set `A`, then `|s| ≤ |c|` as positive measures. -/
+private theorem variation_le_of_forall_norm_le {s : SignedMeasure X} {c : ComplexMeasure X}
+    (h : ∀ A, MeasurableSet A → ‖s A‖ ≤ ‖c A‖) : s.variation ≤ c.variation :=
+  VectorMeasure.variation_le_of_forall_eNorm_le fun A hA =>
+    (eNorm_le_iff_norm_le.mpr (h A hA)).trans (VectorMeasure.eNorm_measure_le_variation c A)
+
+omit [TopologicalSpace X] [R1Space X] [BorelSpace X] in
 /-- **Real-part variation bounded by complex variation.** Let `X` be a measurable space and `c
 : ComplexMeasure X`. `|Re c|≤|c|` as positive measures, without a topology assumption. -/
-theorem variation_re_le (c : ComplexMeasure X) : c.re.variation ≤ c.variation := by
-  apply VectorMeasure.variation_le_of_forall_eNorm_le
-  intro s hs
-  calc
-    ‖c.re s‖ₑ ≤ ‖c s‖ₑ := by
-      simp only [ComplexMeasure.re_apply, eNorm_eq_nnNorm]
-      exact_mod_cast Complex.abs_re_le_norm (c s)
-    _ ≤ c.variation s := VectorMeasure.eNorm_measure_le_variation _ _
+theorem variation_re_le (c : ComplexMeasure X) : c.re.variation ≤ c.variation :=
+  variation_le_of_forall_norm_le fun A _ => Complex.abs_re_le_norm (c A)
 
 omit [TopologicalSpace X] [R1Space X] [BorelSpace X] in
 /-- **Imaginary-part variation bounded by complex variation.** Let `X` be a measurable space
 and `c : ComplexMeasure X`. `|Im c|≤|c|` as positive measures, without a topology
 assumption. -/
-theorem variation_im_le (c : ComplexMeasure X) : c.im.variation ≤ c.variation := by
-  apply VectorMeasure.variation_le_of_forall_eNorm_le
-  intro s hs
-  calc
-    ‖c.im s‖ₑ ≤ ‖c s‖ₑ := by
-      simp only [ComplexMeasure.im_apply, eNorm_eq_nnNorm]
-      exact_mod_cast Complex.abs_im_le_norm (c s)
-    _ ≤ c.variation s := VectorMeasure.eNorm_measure_le_variation _ _
+theorem variation_im_le (c : ComplexMeasure X) : c.im.variation ≤ c.variation :=
+  variation_le_of_forall_norm_le fun A _ => Complex.abs_im_le_norm (c A)
 
 omit [TopologicalSpace X] [R1Space X] [BorelSpace X] in
 /-- **Finite total variation of a complex measure.** Let `X` be a measurable space and `c :
@@ -295,13 +288,9 @@ theorem hasRegularVariation_iff_re_im (c : ComplexMeasure X) :
     exact ⟨Measure.Regular.of_le (variation_re_le c),
       Measure.Regular.of_le (variation_im_le c)⟩
   · rintro ⟨hre, him⟩
-    let : c.re.variation.Regular := hre
-    let : c.im.variation.Regular := him
     let : IsFiniteMeasure c.re.variation := SignedMeasure.isFiniteMeasure_variation c.re
     let : IsFiniteMeasure c.im.variation := SignedMeasure.isFiniteMeasure_variation c.im
-    let : (c.re.variation + c.im.variation).Regular :=
-      Measure.Regular.add_of_finite _ _
-    exact Measure.Regular.of_le (variation_le_re_add_im c)
+    exact VectorMeasure.HasRegularVariation.of_variation_le_add (variation_le_re_add_im c) hre him
 
 /-- **Regular complex measure from two real-valued signed measures.** Let `X` be an R₁
 topological space with its Borel measurable structure. If real-valued signed measures
