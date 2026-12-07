@@ -37,7 +37,9 @@ noncomputable def averageDegree {N : ℕ} (K : AbstractSimplicialComplex (Fin N)
     (ω : ℕ) : ℝ :=
   (∑ i : Fin N, (generalizedDegree K ω i : ℝ)) / N
 
-/-- Infection through one simplex requires a susceptible vertex and infectious co-members.
+/-- The probability that the vertex `i` is infected through the face `σ`: `β (σ.card - 1)`,
+that is `β_ω` for the dimension `ω = σ.card - 1` of `σ`, when `σ ∈ K`, `2 ≤ σ.card ≤ D + 1`,
+`i ∈ σ`, `i` is susceptible and every other vertex of `σ` is infectious, and `0` otherwise.
 This is a channel probability, rather than the combined probability of all channels. -/
 noncomputable def infectionProbability {N : ℕ} (K : AbstractSimplicialComplex (Fin N))
     (D : ℕ) (β : ℕ → ℝ) (x : Fin N → Bool) (i : Fin N) (σ : Finset (Fin N)) : ℝ := by
@@ -54,13 +56,17 @@ noncomputable def recoveryProbability {N : ℕ} (μ : ℝ) (x : Fin N → Bool)
 noncomputable def density {N : ℕ} (x : Fin N → Bool) : ℝ :=
   (∑ i : Fin N, if x i then (1 : ℝ) else 0) / N
 
-/-- The additive infection/recovery balance used in the continuous-time mean-field closure. -/
+/-- The additive infection/recovery balance used in the continuous-time mean-field closure:
+the average over the `N` vertices `i` of
+`(∑_σ infectionProbability K D β x i σ) - recoveryProbability μ x i`, with `σ` running over
+all faces. -/
 noncomputable def microscopicDrift {N : ℕ} (K : AbstractSimplicialComplex (Fin N))
     (D : ℕ) (β : ℕ → ℝ) (μ : ℝ) (x : Fin N → Bool) : ℝ :=
   (∑ i : Fin N, ((∑ σ : Finset (Fin N), infectionProbability K D β x i σ) -
     recoveryProbability μ x i)) / N
 
-/-- The homogeneous mean-field vector field, summed over dimensions `1` through `D`. -/
+/-- The homogeneous mean-field vector field `r ↦ -μ r + ∑_{ω=1}^{D} β_ω ⟨k_ω⟩ r^ω (1 - r)`,
+where `β_ω = β ω` and `⟨k_ω⟩ = averageDegree K ω`. -/
 noncomputable def meanField {N : ℕ} (K : AbstractSimplicialComplex (Fin N))
     (D : ℕ) (β : ℕ → ℝ) (μ r : ℝ) : ℝ :=
   -μ * r + ∑ ω ∈ Finset.Icc 1 D, β ω * averageDegree K ω * r ^ ω * (1 - r)
