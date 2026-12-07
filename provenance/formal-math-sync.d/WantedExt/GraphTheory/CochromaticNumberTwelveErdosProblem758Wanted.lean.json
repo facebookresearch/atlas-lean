@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/CochromaticNumberTwelveErdosProblem758Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "06e0397a56011713af682920cf58af0d740dd4d5c12a4b9a89eff9a37218e8d0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6eb6f0252e4dc7b3f3b5a3de3c9ea8ffd7c67f611067ec885a1cf6837c0436f2"}
+  ]
+}

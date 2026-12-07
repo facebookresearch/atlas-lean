@@ -212,6 +212,28 @@ lemma osf_peeledBoxForest_of_acyclic (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ
     rw [osf_spanForest_degree_of_acyclic F₀ hac] at hv
     exact hleaf v hv
 
+/-- An injective labelling `lab : Fin k → Site d` carries a graph `H` on `Fin k` to a copy `F₀` on
+the finite set of labels: there is an equivalence `e` from `Fin k` onto the image of `lab` with
+`e i = lab i`, such that `e u` and `e v` are adjacent in `F₀` exactly when `u` and `v` are adjacent
+in `H`, `F₀` is acyclic when `H` is, and, for each `i` and any `Fintype` instances on the
+neighbour sets of `e i` in `F₀` and of `i` in `H`, `e i` has the same degree in `F₀` as `i` has
+in `H`. -/
+private lemma osf_exists_labelled_copy {k : ℕ} (H : SimpleGraph (Fin k)) {lab : Fin k → Site d}
+    (hlabinj : Function.Injective lab) :
+    ∃ (Vset : Finset (Site d)) (e : Fin k ≃ (↑Vset : Type)) (F₀ : SimpleGraph (↑Vset : Type)),
+      (∀ i, (e i : Site d) = lab i) ∧ (∀ u v, F₀.Adj (e u) (e v) ↔ H.Adj u v) ∧
+      (H.IsAcyclic → F₀.IsAcyclic) ∧
+      ∀ i [Fintype (F₀.neighborSet (e i))] [Fintype (H.neighborSet i)],
+        F₀.degree (e i) = H.degree i := by
+  classical
+  let Vset : Finset (Site d) := Finset.univ.image lab
+  have hVset : (↑Vset : Set (Site d)) = Set.range lab := Fintype.coe_image_univ
+  let e : Fin k ≃ (↑Vset : Type) :=
+    (Equiv.ofInjective lab hlabinj).trans (Set.equivOfEq hVset.symm)
+  refine ⟨Vset, e, H.map e.toEmbedding, fun i => rfl, fun u v => map_adj_apply,
+    fun hH => (SimpleGraph.Iso.map e H).isAcyclic_iff.mp hH,
+    fun i _ _ => degree_map_apply H e.toEmbedding i⟩
+
 open Classical in
 lemma osf_peeledBoxForest_star (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x : Site d} (a : Fin 3 → Site d)
@@ -236,47 +258,14 @@ lemma osf_peeledBoxForest_star (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
         | (exact absurd huv (hxne 2).symm) | (exact absurd huv.symm (hxne 0).symm)
         | (exact absurd huv.symm (hxne 1).symm) | (exact absurd huv.symm (hxne 2).symm)
         | (exact absurd (hainj huv) (by decide))
-  set Vset : Finset (Site d) := Finset.univ.image lab with hVset
-  have hmem : ∀ i : Fin 4, lab i ∈ Vset := fun i => by
-    rw [hVset, Finset.mem_image]; exact ⟨i, Finset.mem_univ _, rfl⟩
-  set e : Fin 4 ≃ (↑Vset : Type) :=
-    Equiv.ofBijective (fun i => (⟨lab i, hmem i⟩ : (↑Vset : Type)))
-      ⟨fun u v huv => hlabinj (Subtype.ext_iff.mp huv),
-        fun ⟨y, hy⟩ => by
-          rw [hVset, Finset.mem_image] at hy
-          obtain ⟨i, _, rfl⟩ := hy
-          exact ⟨i, rfl⟩⟩ with he
-  have heval : ∀ i, (e i : Site d) = lab i := fun i => rfl
-  let F₀ : SimpleGraph (↑Vset : Type) := Flc2Witness.starG.map e.toEmbedding
-  let hisoF : Flc2Witness.starG ≃g F₀ := SimpleGraph.Iso.map e Flc2Witness.starG
-  have hisoApp : ∀ i : Fin 4, hisoF i = e i := fun i =>
-    SimpleGraph.Iso.map_apply e Flc2Witness.starG i
-  have hF₀adj : ∀ u v : Fin 4, F₀.Adj (e u) (e v) ↔ Flc2Witness.starG.Adj u v := by
-    intro u v
-    have := hisoF.map_adj_iff (v := u) (w := v)
-    simpa [hisoApp] using this
-  have hF₀ac : F₀.IsAcyclic := (hisoF.symm.isAcyclic_iff).mpr Flc2Witness.starG_isTree.isAcyclic
-  have hsurj : ∀ w : (↑Vset : Type), ∃ i : Fin 4, e i = w := fun w => e.surjective w
-  have hF₀dec : DecidableRel F₀.Adj := Classical.decRel _
-  have hdeg : ∀ i : Fin 4, F₀.degree (e i) = Flc2Witness.starG.degree i := by
-    intro i
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
-    have hnbhd : F₀.neighborFinset (e i) = (Flc2Witness.starG.neighborFinset i).image e := by
-      ext w
-      rw [SimpleGraph.mem_neighborFinset, Finset.mem_image]
-      constructor
-      · intro hw
-        obtain ⟨j, rfl⟩ := e.surjective w
-        exact ⟨j, by rw [SimpleGraph.mem_neighborFinset]; exact (hF₀adj i j).mp hw, rfl⟩
-      · rintro ⟨j, hj, rfl⟩
-        rw [SimpleGraph.mem_neighborFinset] at hj
-        exact (hF₀adj i j).mpr hj
-    rw [hnbhd, Finset.card_image_of_injective _ e.injective]
+  obtain ⟨Vset, e, F₀, heval, hF₀adj, hF₀ac, hdeg⟩ :=
+    osf_exists_labelled_copy Flc2Witness.starG hlabinj
+  replace hF₀ac : F₀.IsAcyclic := hF₀ac Flc2Witness.starG_isTree.isAcyclic
   refine osf_peeledBoxForest_of_acyclic ω n Vset ⟨e 0⟩ F₀ hF₀ac
     (fun _ => e 0) (fun _ i => e i.succ) ?_ ?_ ?_ ?_
   · intro u v huv
-    obtain ⟨iu, rfl⟩ := hsurj u
-    obtain ⟨iv, rfl⟩ := hsurj v
+    obtain ⟨iu, rfl⟩ := e.surjective u
+    obtain ⟨iv, rfl⟩ := e.surjective v
     rw [hF₀adj] at huv
     rw [Flc2Witness.starG, fromRel_adj] at huv
     obtain ⟨hne, hor⟩ := huv
@@ -288,13 +277,13 @@ lemma osf_peeledBoxForest_star (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
         | exact (hadj 0).symm | exact (hadj 1).symm | exact (hadj 2).symm
         | (exfalso; revert hor; simp only [Flc2Witness.starE]; decide)
   · intro v
-    obtain ⟨i, rfl⟩ := hsurj v
+    obtain ⟨i, rfl⟩ := e.surjective v
     rw [hdeg]
     fin_cases i <;> decide
   · intro x' hx'box htri'
     have hxx : x' = x := hsingle x' hx'box htri'
     subst x'
-    refine ⟨?_, ?_, hsep⟩
+    refine ⟨?_, ?_, by simp only [heval]; exact hsep⟩
     · rw [heval]
     · intro i
       refine ⟨?_, ?_⟩
@@ -303,7 +292,7 @@ lemma osf_peeledBoxForest_star (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
         exact ⟨(Fin.succ_ne_zero i).symm, Or.inl (Or.inl ⟨rfl, Fin.succ_ne_zero i⟩)⟩
       · intro hh; exact Fin.succ_ne_zero i (e.injective hh)
   · intro v hv
-    obtain ⟨i, rfl⟩ := hsurj v
+    obtain ⟨i, rfl⟩ := e.surjective v
     rw [hdeg] at hv
     fin_cases i
     · exact absurd hv (by decide)
@@ -376,41 +365,9 @@ lemma osf_peeledBoxForest_twoStar (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     osf_PeeledBoxForest ω n := by
   classical
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := hlab
-  set Vset : Finset (Site d) := Finset.univ.image lab with hVset
-  have hmem : ∀ i : Fin 8, lab i ∈ Vset := fun i => by
-    rw [hVset, Finset.mem_image]; exact ⟨i, Finset.mem_univ _, rfl⟩
-  set e : Fin 8 ≃ (↑Vset : Type) :=
-    Equiv.ofBijective (fun i => (⟨lab i, hmem i⟩ : (↑Vset : Type)))
-      ⟨fun u v huv => hlabinj (Subtype.ext_iff.mp huv),
-        fun ⟨y, hy⟩ => by
-          rw [hVset, Finset.mem_image] at hy
-          obtain ⟨i, _, rfl⟩ := hy
-          exact ⟨i, rfl⟩⟩ with he
-  have heval : ∀ i, (e i : Site d) = lab i := fun i => rfl
-  let F₀ : SimpleGraph (↑Vset : Type) := OsfDoubleStar.dsG.map e.toEmbedding
-  let hisoF : OsfDoubleStar.dsG ≃g F₀ := SimpleGraph.Iso.map e OsfDoubleStar.dsG
-  have hisoApp : ∀ i : Fin 8, hisoF i = e i := fun i =>
-    SimpleGraph.Iso.map_apply e OsfDoubleStar.dsG i
-  have hF₀adj : ∀ u v : Fin 8, F₀.Adj (e u) (e v) ↔ OsfDoubleStar.dsG.Adj u v := by
-    intro u v
-    have := hisoF.map_adj_iff (v := u) (w := v)
-    simpa [hisoApp] using this
-  have hF₀ac : F₀.IsAcyclic := (hisoF.symm.isAcyclic_iff).mpr OsfDoubleStar.dsG_acyclic
-  have hsurj : ∀ w : (↑Vset : Type), ∃ i : Fin 8, e i = w := fun w => e.surjective w
-  have hdeg : ∀ i : Fin 8, F₀.degree (e i) = OsfDoubleStar.dsG.degree i := by
-    intro i
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
-    have hnbhd : F₀.neighborFinset (e i) = (OsfDoubleStar.dsG.neighborFinset i).image e := by
-      ext w
-      rw [SimpleGraph.mem_neighborFinset, Finset.mem_image]
-      constructor
-      · intro hw
-        obtain ⟨j, rfl⟩ := e.surjective w
-        exact ⟨j, by rw [SimpleGraph.mem_neighborFinset]; exact (hF₀adj i j).mp hw, rfl⟩
-      · rintro ⟨j, hj, rfl⟩
-        rw [SimpleGraph.mem_neighborFinset] at hj
-        exact (hF₀adj i j).mpr hj
-    rw [hnbhd, Finset.card_image_of_injective _ e.injective]
+  obtain ⟨Vset, e, F₀, heval, hF₀adj, hF₀ac, hdeg⟩ :=
+    osf_exists_labelled_copy OsfDoubleStar.dsG hlabinj
+  replace hF₀ac : F₀.IsAcyclic := hF₀ac OsfDoubleStar.dsG_acyclic
   set lf0 : Fin 3 → Fin 8 := fun i => match i with | 0 => 1 | 1 => 2 | 2 => 3 with hlf0
   set lf4 : Fin 3 → Fin 8 := fun i => match i with | 0 => 5 | 1 => 6 | 2 => 7 with hlf4
   set vx : Site d → (↑Vset : Type) := fun y => if y = x then e 0 else e 4 with hvxdef
@@ -418,8 +375,8 @@ lemma osf_peeledBoxForest_twoStar (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     fun y i => if y = x then e (lf0 i) else e (lf4 i) with hbdef
   refine osf_peeledBoxForest_of_acyclic ω n Vset ⟨e 0⟩ F₀ hF₀ac vx b ?_ ?_ ?_ ?_
   · intro u v huv
-    obtain ⟨iu, rfl⟩ := hsurj u
-    obtain ⟨iv, rfl⟩ := hsurj v
+    obtain ⟨iu, rfl⟩ := e.surjective u
+    obtain ⟨iv, rfl⟩ := e.surjective v
     rw [hF₀adj, OsfDoubleStar.dsG, fromRel_adj] at huv
     obtain ⟨hne, hor⟩ := huv
     rw [heval, heval]
@@ -433,7 +390,7 @@ lemma osf_peeledBoxForest_twoStar (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
             | exact (hadj' 0).symm | exact (hadj' 1).symm | exact (hadj' 2).symm)
         | (simp only [OsfDoubleStar.dsAdj, reduceCtorEq, or_self] at hor)
   · intro v
-    obtain ⟨i, rfl⟩ := hsurj v
+    obtain ⟨i, rfl⟩ := e.surjective v
     rw [hdeg]; exact OsfDoubleStar.dsG_deg_pos i
   · intro y hybox htri
     have hxe0 : (vx x : Site d) = x := by
@@ -482,7 +439,7 @@ lemma osf_peeledBoxForest_twoStar (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
             exact absurd (e.injective hh) (by fin_cases i <;> simp only [hlf4] <;> decide)
         · rw [hbvalx' 0, hbvalx' 1, hbvalx' 2]; exact hx'sep
   · intro v hv
-    obtain ⟨i, rfl⟩ := hsurj v
+    obtain ⟨i, rfl⟩ := e.surjective v
     rw [hdeg] at hv
     rw [heval]
     fin_cases i <;>
