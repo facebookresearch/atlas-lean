@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.LinearGroupVirtuallyResiduallyPKourovka2Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
-Merzlyakov). UnsolvedMath record UM-00700119 (`KOU-2.46`), dataset ulamai/UnsolvedMath v1.8.0.
+Merzlyakov). UnsolvedMath record UM-00700119 (`KOU-2.46`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Matrix groups are subgroups of `GLₙ(K)` for a (commutative) field `K`; almost residually a finite
 `p`-group means having a subgroup of finite index in which every non-identity element survives in
