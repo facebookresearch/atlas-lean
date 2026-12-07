@@ -26,7 +26,7 @@ namespace MathlibExt.Topology.StickyCantorSetOpenGardenProblem37293Wanted
 /-!
 Source: Open Problem Garden, Sticky Cantor sets (node 37293; posted by porton),
 http://www.openproblemgarden.org/op/sticky_cantor_sets. UnsolvedMath record UM-00003422
-(`OPG-37293`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OPG-37293`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A Cantor set is a subset homeomorphic to the Cantor space `ℕ → Bool`. Stickiness follows the
 resolving paper: Krushkal calls a set sticky if it cannot be isotoped off itself by any sufficiently

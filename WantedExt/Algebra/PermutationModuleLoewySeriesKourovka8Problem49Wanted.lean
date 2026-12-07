@@ -31,7 +31,8 @@ namespace MathlibExt.Algebra.PermutationModuleLoewySeriesKourovka8Problem49Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.49 (P. M.
-Neumann). UnsolvedMath record UM-00700499 (`KOU-8.49`), dataset ulamai/UnsolvedMath v1.8.0.
+Neumann). UnsolvedMath record UM-00700499 (`KOU-8.49`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G` and `Ω` are finite and `FΩ` is realized as `Ω → F` with `g` acting by `(g · m)(ω) = m(g⁻¹ ω)`.
 For a finite `p`-group in characteristic `p` the Jacobson radical `J` of `FG` is the augmentation
