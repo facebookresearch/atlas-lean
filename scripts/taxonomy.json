@@ -25938,6 +25938,7 @@
   "WantedExt/Probability/ExpanderLimitPercolationThresholdAMR99Problem0027Wanted": {"to": "Probability/percolation/phase-transition", "title": "Locality of the critical probability"},
   "WantedExt/Probability/FiniteMarkovChainHarmonicWanted": {"to": "Probability/markov-chains", "title": "Convergence theorem for finite Markov chains"},
   "WantedExt/Probability/FiniteStatePathIntegralWanted": {"to": "Probability/markov-chains", "title": "Finite continuous-time Markov chains"},
+  "WantedExt/Probability/FirstOrderSamplingModelWanted": {"to": "Probability/high-dimensional-probability", "title": "Log-concave sampling"},
   "WantedExt/Probability/FosterRecurrenceWanted": {"to": "Probability/markov-chains", "title": "Foster–Lyapunov criteria"},
   "WantedExt/Probability/GaussianMatrixNormMaxColumnAMR27Problem0402Wanted": {"to": "Probability/high-dimensional-probability", "title": "Norms of nonhomogeneous Gaussian random matrices"},
   "WantedExt/Probability/GaussianRandomMatrixWanted": {"to": "Probability/high-dimensional-probability", "title": "Singular values of Gaussian random matrices"},
