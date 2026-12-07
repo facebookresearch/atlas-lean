@@ -31,15 +31,17 @@ open MeasureTheory
 namespace MathlibExt.Analysis.Numerical
 
 /-- **Strong order of convergence at terminal time.** Let `X` be the exact terminal value
-and `Y N` the terminal approximation on an `N`-step grid, both defined on the same probability
-space with probability measure `μ`. A strong approximation of an Itô SDE uses the same
-Brownian motion as the exact solution; this predicate takes that coupling as given. The order
-`γ` is positive, and `X` and all positive-grid approximations are almost everywhere measurable. There are a
-nonnegative constant `C` and a positive threshold `N₀` such that for every `N ≥ N₀` the
-absolute error is integrable and $\mathbb{E}|Y_N-X| \le C N^{-\gamma}$.
+and `Y N` the terminal approximation on an `N`-step grid. Both are given on the same
+probability space with measure `μ`. The predicate uses that supplied coupling; it does not
+construct a numerical scheme or require proof that the two values use the same Brownian
+driver. The order `γ` is positive, and `X` and all positive-grid approximations are almost
+everywhere measurable. There are a nonnegative constant `C` and a positive threshold `N₀`
+such that for every `N ≥ N₀` the absolute error is integrable and
+$\mathbb{E}|Y_N-X| \le C N^{-\gamma}$.
 
-Source: D. J. Higham, *An algorithmic introduction to numerical simulation of stochastic
-differential equations*, SIAM Review 43 (2001), 525–546, §5, equations (5.1)–(5.2).
+Source for the terminal mean-absolute-error rate: D. J. Higham, *An algorithmic introduction
+to numerical simulation of stochastic differential equations*, SIAM Review 43 (2001),
+525–546, §5, equations (5.1)–(5.2).
 https://www.maths.ed.ac.uk/~dhigham/Publications/P42.pdf -/
 def HasStrongConvergenceOrder {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → ℝ) (Y : ℕ → Ω → ℝ) (γ : ℝ) : Prop :=
@@ -54,12 +56,15 @@ positive order `β`, each `g` in the class of real-valued test functions `G` mus
 under `μ`. For each such `g` there are a nonnegative constant `C` and a positive threshold `N₀`
 such that for every `N ≥ N₀`, `g` is integrable under `ν N` and the absolute difference of its
 expectations is at most $C N^{-\beta}$. The constant and threshold may depend on `g`; no joint
-coupling of the exact and approximate values is required.
+coupling of the exact and approximate values is required. The predicate abstracts the
+terminal expectation-rate formula: it neither constructs an ODE or SDE scheme nor imposes
+the smoothness and polynomial-growth conditions on test functions discussed by Higham.
 
-Sources: D. J. Higham, *An algorithmic introduction to numerical simulation of stochastic
-differential equations*, SIAM Review 43 (2001), 525–546, §5, equations (5.5)–(5.6),
-https://www.maths.ed.ac.uk/~dhigham/Publications/P42.pdf; for the fixed-test-function
-convention, S. Larsson, *Numerical Methods for Stochastic ODEs* (2009), §2 and Theorem 7,
+Sources for the expectation-rate formula: D. J. Higham, *An algorithmic introduction to numerical
+simulation of stochastic differential equations*, SIAM Review 43 (2001), 525–546, §5,
+equations (5.5)–(5.6),
+https://www.maths.ed.ac.uk/~dhigham/Publications/P42.pdf. For the fixed-test-function convention,
+see S. Larsson, *Numerical Methods for Stochastic ODEs* (2009), §2 and Theorem 7,
 https://www.math.chalmers.se/~stig/underv/halmstad/NumericalLectureNotes.pdf. -/
 def HasWeakConvergenceOrder (μ : ProbabilityMeasure ℝ) (ν : ℕ → ProbabilityMeasure ℝ)
     (G : Set (ℝ → ℝ)) (β : ℝ) : Prop :=
