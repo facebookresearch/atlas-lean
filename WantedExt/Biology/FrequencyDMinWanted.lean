@@ -18,24 +18,30 @@ open MathlibExt.Biology.PopulationGenetics.FStatistics
 
 namespace WantedExt.Biology.FrequencyDMin
 
-/-- Polarized expected pattern totals, ordered as ABBA, BABA, BBAA. -/
+/-- For derived-allele frequencies `q i j` at site `i` (coordinates 0, 1, 2 are P1, P2, P3;
+coordinate 3, the outgroup, is not used), the ABBA, BABA and BBAA totals ∑ᵢ (1 − qᵢ₀) qᵢ₁ qᵢ₂,
+∑ᵢ qᵢ₀ (1 − qᵢ₁) qᵢ₂ and ∑ᵢ qᵢ₀ qᵢ₁ (1 − qᵢ₂); with the outgroup fixed for the ancestral allele
+these are the expected site-pattern counts (Malinsky, Matschiner and Svardal, equations 1a–c). -/
 def polarizedTotals {n : ℕ} (q : Fin n → Fin 4 → ℝ) : Fin 3 → ℝ :=
   ![∑ i, (1 - q i 0) * q i 1 * q i 2,
     ∑ i, q i 0 * (1 - q i 1) * q i 2,
     ∑ i, q i 0 * q i 1 * (1 - q i 2)]
 
-/-- Unpolarized ABBA and BABA totals, including complementary allele orientations. -/
+/-- Unpolarized ABBA and BABA totals, including complementary allele orientations:
+∑ᵢ ((1 − qᵢ₀) qᵢ₁ qᵢ₂ (1 − qᵢ₃) + qᵢ₀ (1 − qᵢ₁) (1 − qᵢ₂) qᵢ₃) and
+∑ᵢ (qᵢ₀ (1 − qᵢ₁) qᵢ₂ (1 − qᵢ₃) + (1 − qᵢ₀) qᵢ₁ (1 − qᵢ₂) qᵢ₃). -/
 def unpolarizedTotals {n : ℕ} (q : Fin n → Fin 4 → ℝ) : Fin 2 → ℝ :=
   ![∑ i, ((1 - q i 0) * q i 1 * q i 2 * (1 - q i 3) +
       q i 0 * (1 - q i 1) * (1 - q i 2) * q i 3),
     ∑ i, (q i 0 * (1 - q i 1) * q i 2 * (1 - q i 3) +
       (1 - q i 0) * q i 1 * (1 - q i 2) * q i 3)]
 
-/-- The three choices of P3, keeping the outgroup in coordinate 3. -/
+/-- The three choices of P3, keeping the outgroup in coordinate 3: the reorderings
+(0, 1, 2, 3), (0, 2, 1, 3) and (1, 2, 0, 3). -/
 def trioOrder : Fin 3 → Fin 4 → Fin 4 :=
   ![![0, 1, 2, 3], ![0, 2, 1, 3], ![1, 2, 0, 3]]
 
-/-- The pattern-total pair for each choice of P3. -/
+/-- The pattern-total pair for each choice of P3: (t₀, t₁), (t₀, t₂) and (t₁, t₂). -/
 def trioPair (t : Fin 3 → ℝ) : Fin 3 → Fin 2 → ℝ :=
   ![![t 0, t 1], ![t 0, t 2], ![t 1, t 2]]
 
@@ -43,7 +49,8 @@ def trioPair (t : Fin 3 → ℝ) : Fin 3 → Fin 2 → ℝ :=
 def positivePairSums (t : Fin 3 → ℝ) : Prop :=
   0 < t 0 + t 1 ∧ 0 < t 0 + t 2 ∧ 0 < t 1 + t 2
 
-/-- Green/Durand signed D, with a positive denominator required at use sites. -/
+/-- Green/Durand signed D, (u − v)/(u + v), with a positive denominator u + v > 0 required at use
+sites. -/
 noncomputable def signedD (u v : ℝ) (_h : 0 < u + v) : ℝ :=
   (u - v) / (u + v)
 
@@ -51,7 +58,8 @@ noncomputable def signedD (u v : ℝ) (_h : 0 < u + v) : ℝ :=
 noncomputable def orderedD (u v : ℝ) (h : 0 < u + v) : ℝ :=
   if v ≤ u then signedD u v h else signedD v u (by simpa [add_comm] using h)
 
-/-- The minimum of the three normalized absolute differences, defined for valid trios. -/
+/-- For totals t with positive pairwise sums,
+min(|t₀ − t₁|/(t₀ + t₁), |t₀ − t₂|/(t₀ + t₂), |t₁ − t₂|/(t₁ + t₂)). -/
 noncomputable def minimumD (t : Fin 3 → ℝ) (_h : positivePairSums t) : ℝ :=
   min (|t 0 - t 1| / (t 0 + t 1))
     (min (|t 0 - t 2| / (t 0 + t 2)) (|t 1 - t 2| / (t 1 + t 2)))
