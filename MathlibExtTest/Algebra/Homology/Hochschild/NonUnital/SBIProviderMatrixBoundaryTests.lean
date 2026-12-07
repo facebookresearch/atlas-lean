@@ -247,7 +247,7 @@ private lemma signed_bottom_identity :
   rw [dNext_eq _ (show (.down ℕ).Rel 1 0 from rfl),
     prevD_eq _ (show (.down ℕ).Rel 2 1 from rfl), hd] at h
   simpa only [HomologicalComplex.id_f, HomologicalComplex.zero_f_apply,
-    Category.zero_comp, zero_add, add_zero] using h.symm
+    CategoryTheory.Limits.zero_comp, zero_add, add_zero] using h.symm
 
 private def oddInput : Odd.X 1 := oddBottom.inv (word0 a)
 private def oddRead : W 0 := oddBottom.hom
