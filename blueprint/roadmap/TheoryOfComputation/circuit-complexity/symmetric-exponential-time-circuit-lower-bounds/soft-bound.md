@@ -1,5 +1,5 @@
 # Soft Bound
 
-A uniform soft-O bound, with one constant and polylogarithmic exponent for all instances.
-The hidden factor is polylogarithmic in `s * (1 + Nat.clog 2 T)`.
-The volume `s` includes inputs, gates and designated outputs.
+The bound `a * s * (1 + Nat.clog 2 T) * (1 + Nat.clog 2 (s * (1 + Nat.clog 2 T))) ^ d`:
+the main term `s * (1 + Nat.clog 2 T)` times a factor polylogarithmic in it, with constant `a`
+and exponent `d`.

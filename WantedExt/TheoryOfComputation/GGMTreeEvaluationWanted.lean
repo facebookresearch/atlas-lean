@@ -29,7 +29,9 @@ def generator {n : ℕ} (C : Circuit Boolean.signature n (2 * n))
   (fun q => C.eval Boolean.interpretation x ⟨q.val, by omega⟩,
    fun q => C.eval Boolean.interpretation x ⟨n + q.val, by omega⟩)
 
-/-- The vertex at level `i`, index `j`, with the address read most significant bit first. -/
+/-- The label of vertex `(i, j)` of the GGM tree of `C` with root label `x`: starting from `x`,
+read the `i` low bits of `j` from the most significant one down, and on each bit replace the
+label by the first half of `C`'s output on it for `0` and by the second half for `1`. -/
 def vertex {n : ℕ} (C : Circuit Boolean.signature n (2 * n))
     (x : Fin n → Bool) (i j : ℕ) : Fin n → Bool :=
   Cslib.Crypto.GGM.walk (generator C)
@@ -45,9 +47,9 @@ most-significant-first order. -/
 def indexedBit (T : ℕ) (y : List Bool) (address : Fin (Nat.clog 2 T) → Bool) : Bool :=
   y.getD (Nat.ofBits (address ∘ Fin.rev)) false
 
-/-- A uniform soft-O bound, with one constant and polylogarithmic exponent for all instances.
-The hidden factor is polylogarithmic in `s * (1 + Nat.clog 2 T)`.
-The volume `s` includes inputs, gates and designated outputs. -/
+/-- The bound `a * s * (1 + Nat.clog 2 T) * (1 + Nat.clog 2 (s * (1 + Nat.clog 2 T))) ^ d`:
+the main term `s * (1 + Nat.clog 2 T)` times a factor polylogarithmic in it, with constant `a`
+and exponent `d`. -/
 def softBound (a d s T : ℕ) : ℕ :=
   a * s * (1 + Nat.clog 2 T) * (1 + Nat.clog 2 (s * (1 + Nat.clog 2 T))) ^ d
 
@@ -111,11 +113,12 @@ For non-power-of-two `T`, the truth table is padded with zero bits. The supplied
 conditions also cover `n = T = 0` and exclude `n = 0 < T` without a positivity assumption.
 
 Sources: Z. Li, "Symmetric Exponential Time Requires Near-Maximum Circuit Size: Simplified,
-Truly Uniform", STOC 2024, arXiv:2310.17762, Section 1.2.1;
+Truly Uniform", STOC 2024, arXiv:2310.17762, Section 3.1 (Definition 3.1 and Lemma 3.2);
 L. Chen, S. Hirahara and H. Ren, "Symmetric Exponential Time Requires Near-Maximum Circuit
-Size", STOC 2024, arXiv:2309.12912; O. Korten, "The Hardest Explicit Construction",
-FOCS 2021, arXiv:2106.00875. The prefix/padding convention extends the full-leaf-length
-construction in Li's description. -/
+Size", STOC 2024, arXiv:2309.12912 (Li's Section 3.1 cites its Lemma 3.2 for the circuit
+bound on the output); O. Korten, "The Hardest Explicit Construction", FOCS 2021,
+arXiv:2106.00875. The source does not fix the zero padding of the truth table for
+non-power-of-two `T`. -/
 public theorem_wanted ggm_tree_vertex_evaluation :
   ∃ a d : ℕ, 0 < a ∧
     ∀ (n T k : ℕ) (C : Circuit Boolean.signature n (2 * n))
