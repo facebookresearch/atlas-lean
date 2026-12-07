@@ -14,5 +14,3 @@ Choice reveals which boundary accumulated evidence reaches; response time also i
 - [Decision Time](decision-time.md)
 
 - [Free Evidence](free-evidence.md)
-
-- [Two Boundary Wiener Diffusion Decision Process](two-boundary-wiener-diffusion-decision-p.md)
