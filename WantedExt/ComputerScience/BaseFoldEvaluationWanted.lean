@@ -30,7 +30,8 @@ def halfIndex (k i : ℕ) :
     Fin (k * 2 ^ i) ⊕ Fin (k * 2 ^ i) ≃ Fin (k * 2 ^ (i + 1)) :=
   finSumFinEquiv.trans (finCongr (by rw [pow_succ, ← Nat.mul_assoc, Nat.mul_two]))
 
-/-- Fold a word using only its paired coordinates and the two distinct scales. -/
+/-- At position `j`, evaluate at `r` the affine polynomial through `(t, a)` and `(t′, b)`,
+where `a = w[j]`, `b = w[j + n]` and `t ≠ t′` are the two scales. -/
 def foldWord {F : Type*} [Field F] {c k₀ d : ℕ}
     (C : FoldableLinearCode F c k₀ d) (i : Fin d) (r : F)
     (w : Fin ((c * k₀) * 2 ^ i.succ.val) → F) :
