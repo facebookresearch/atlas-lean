@@ -10,15 +10,11 @@ the comoving distance of a radial light ray, its redshift, and the luminosity di
 
 $$d_L = \frac{c}{H_0}\Big(z + \frac{1 - q_0}{2}\, z^2\Big) + O(z^3) \qquad (z \to 0^+).$$
 
-The coefficient of $z^3$ depends on the jerk parameter $\dddot a\, a^2/\dot a^3$ at $t_0$ and on $K c^2/(H_0^2 a(t_0)^2)$.
+Refining this, with the jerk parameter $j_0 = \dddot a(t_0)\, a(t_0)^2/\dot a(t_0)^3$,
 
-## Depends on
+$$d_L = \frac{c}{H_0}\Big(z + \frac{1 - q_0}{2}\, z^2 - \frac{1 - q_0 - 3q_0^2 + j_0 + K c^2/(H_0^2 a(t_0)^2)}{6}\, z^3\Big) + o(z^3) \qquad (z \to 0^+),$$
 
-None.
-
-## Proof depends on
-
-None.
+the source's Eq. (46) to this order, so the coefficient of $z^3$ depends on $j_0$ and on $K c^2/(H_0^2 a(t_0)^2)$.
 
 ## Expansion
 
@@ -26,4 +22,4 @@ Expand $a(t_e)/a(t_0) = 1 - H_0 s - \tfrac12 q_0 H_0^2 s^2 + O(s^3)$ in $s = t_0
 
 ## Sources
 
-- M. Visser, *Jerk, snap and the cosmological equation of state*, [arXiv:gr-qc/0309109v4](https://arxiv.org/abs/gr-qc/0309109v4), 2004, Section 4, Eqs. (31)–(46).
+- M. Visser, *Jerk, snap and the cosmological equation of state*, Classical and Quantum Gravity 21 (2004) 2603–2616; equation numbers as in [arXiv:gr-qc/0309109v4](https://arxiv.org/abs/gr-qc/0309109v4), Section 4, Eqs. (31)–(46).
