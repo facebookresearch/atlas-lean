@@ -20,11 +20,9 @@ VERTEX COVER).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.Group.Int
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.EnvyFreePricingUnitDemandDefs
 
 @[expose] public section
 
@@ -71,52 +69,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `envyFreePricingDec` in `Cslib.Complexity.NP`, and
+a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `envyFreePricingDec`
+from SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-/-- An instance: the number `m` of items, the valuations (for each consumer the list
-`[vᵢ(0), …, vᵢ(m - 1)]`), and the revenue bound `R`. -/
-abbrev EnvyFreePricingInstance := ℕ × List (List ℕ) × ℕ
+/-- **ENVY-FREE PRICING for unit-demand consumers with unlimited supply belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted envyFreePricing_mem_NP :
+    envyFreePricingDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every consumer values each of the `m` items. -/
-def WellFormed (i : EnvyFreePricingInstance) : Prop :=
-  ∀ v ∈ i.2.1, v.length = i.1
+/-- **SAT reduces to ENVY-FREE PRICING for unit-demand consumers with unlimited supply.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- The utility `v(j) - pⱼ` of item `j` to a consumer with valuations `v` under prices `p`. -/
-def utility {m : ℕ} (v : List ℕ) (p : Fin m → ℕ) (j : Fin m) : ℤ :=
-  (v.getD j 0 : ℤ) - p j
-
-/-- The option `x` (`none`: no purchase, utility `0`; `some j`: item `j`) is in the demand set
-of a consumer with valuations `v` under prices `p`: no option has larger utility. -/
-def InDemandSet {m : ℕ} (v : List ℕ) (p : Fin m → ℕ) : Option (Fin m) → Prop
-  | none => ∀ j', utility v p j' ≤ 0
-  | some j => 0 ≤ utility v p j ∧ ∀ j', utility v p j' ≤ utility v p j
-
-/-- Some prices and envy-free allocation give the seller a profit of at least `R`. -/
-def EnvyFreePricingFeasible (i : EnvyFreePricingInstance) : Prop :=
-  ∃ p : Fin i.1 → ℕ, ∃ a : Fin i.2.1.length → Option (Fin i.1),
-    (∀ c, InDemandSet (i.2.1.get c) p (a c)) ∧ i.2.2 ≤ ∑ c, (a c).elim 0 p
-
-open Classical in
-/-- ENVY-FREE PRICING for unit-demand consumers with unlimited supply as a decision problem over
-bitstrings. -/
-noncomputable def envyFreePricingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := EnvyFreePricingInstance) x with
-  | some i => decide (WellFormed i ∧ EnvyFreePricingFeasible i)
-  | none => false
-
-/-- **ENVY-FREE PRICING for unit-demand consumers with unlimited supply is NP-complete.**
-Source: Guruswami et al. (2005), Section 1 and Theorem 3.1 (hardness with unlimited supply). -/
-public theorem_wanted envyFreePricing_npComplete :
-    envyFreePricingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L envyFreePricingDec
+For the underlying NP-hardness result: Guruswami et al. (2005), Section 1 and Theorem 3.1
+(hardness with unlimited supply). -/
+public theorem_wanted satDec_polyManyOneRed_envyFreePricing :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec envyFreePricingDec
 
 end MetaMathlibExt.Complexity.NPComplete.EnvyFreePricingUnitDemand

@@ -566,9 +566,9 @@ theorem integral_ipwCellMean {ι : Type*} [Fintype ι] [DecidableEq ι]
   unfold popMean
   rw [Finset.sum_div]
 
-/-- **The IPW main effect of `A` is unbiased**: under independent assignment with known positive,
-normalized cell probabilities, `mainEffectA` of the four IPW cell means has expectation
-`mainEffectA` of the population cell means. -/
+/-- **The IPW main effect of `A` is unbiased**: for a nonempty finite set of units, under
+independent assignment with known positive, normalized cell probabilities, `mainEffectA` of the
+four IPW cell means has expectation `mainEffectA` of the population cell means. -/
 theorem integral_ipwMainEffectA {ι : Type*} [Fintype ι] [DecidableEq ι]
     (y₀₀ y₀₁ y₁₀ y₁₁ : ι → ℝ) (π : ι → Fin 4 → ℝ)
     (hpos : ∀ i c, 0 < π i c) (hnorm : ∀ i, ∑ c, π i c = 1)
@@ -606,9 +606,9 @@ theorem integral_ipwMainEffectA {ι : Type*} [Fintype ι] [DecidableEq ι]
     integral_ipwCellMean y₀₁ π hpos hnorm hN 1,
     integral_ipwCellMean y₀₀ π hpos hnorm hN 0]
 
-/-- **The IPW main effect of `B` is unbiased**: under independent assignment with known positive,
-normalized cell probabilities, `mainEffectB` of the four IPW cell means has expectation
-`mainEffectB` of the population cell means. -/
+/-- **The IPW main effect of `B` is unbiased**: for a nonempty finite set of units, under
+independent assignment with known positive, normalized cell probabilities, `mainEffectB` of the
+four IPW cell means has expectation `mainEffectB` of the population cell means. -/
 theorem integral_ipwMainEffectB {ι : Type*} [Fintype ι] [DecidableEq ι]
     (y₀₀ y₀₁ y₁₀ y₁₁ : ι → ℝ) (π : ι → Fin 4 → ℝ)
     (hpos : ∀ i c, 0 < π i c) (hnorm : ∀ i, ∑ c, π i c = 1)

@@ -231,6 +231,13 @@ theorem tendsto_natCast_mul_one_div_of_kimuraForm (u : ℝ → ℝ → ℝ) (K :
     rw [hKα]
     exact (tendsto_congr' hmain).mpr (hN.div tendsto_const_nhds hD)
 
+/-- `1 - Real.exp (-2 * σ i) → 1` along any filter `l` on which `σ i → ∞`. -/
+private theorem tendsto_one_sub_exp_neg_two_mul {ι : Type*} {l : Filter ι} {σ : ι → ℝ}
+    (h : Tendsto σ l atTop) : Tendsto (fun i => 1 - Real.exp (-2 * σ i)) l (𝓝 1) := by
+  have hsub : Tendsto (fun i => 1 - Real.exp (-2 * σ i)) l (𝓝 (1 - 0)) :=
+    tendsto_const_nhds.sub (tendsto_exp_neg_two_mul_atTop.comp h)
+  simpa using hsub
+
 /-- **Haldane regime of the slope constant.** If `K σ = 2σ / (1 - e^{-2σ})` for `σ ≠ 0`, then
 `K α ~ 2α` as `α → ∞`. -/
 theorem isEquivalent_two_mul_of_kimuraSlopeForm (K : ℝ → ℝ)
@@ -246,15 +253,30 @@ theorem isEquivalent_two_mul_of_kimuraSlopeForm (K : ℝ → ℝ)
     rw [hK α hα']
     field_simp
   have hlim : Tendsto (fun α : ℝ => 1 / (1 - Real.exp (-2 * α))) atTop (𝓝 1) := by
-    have he : Tendsto (fun α : ℝ => Real.exp (-2 * α)) atTop (𝓝 0) :=
-      tendsto_exp_neg_two_mul_atTop
-    have h1 : Tendsto (fun α : ℝ => 1 - Real.exp (-2 * α)) atTop (𝓝 1) := by
-      have hsub : Tendsto (fun α : ℝ => 1 - Real.exp (-2 * α)) atTop (𝓝 (1 - 0)) :=
-        tendsto_const_nhds.sub he
-      simpa using hsub
-    have h1inv := h1.inv₀ (by norm_num : (1 : ℝ) ≠ 0)
-    simpa using h1inv
+    have h1 : Tendsto (fun α : ℝ => 1 - Real.exp (-2 * α)) atTop (𝓝 1) :=
+      tendsto_one_sub_exp_neg_two_mul tendsto_id
+    simpa using h1.inv₀ one_ne_zero
   exact (tendsto_congr' heq).mpr hlim
+
+/-- If `s M → 0` and `s M > 0` for all large `M`, then `(1 - e^{-2 s M}) / (2 s M) → 1`. -/
+private theorem tendsto_one_sub_exp_neg_two_mul_div (s : ℕ → ℝ) (hs : Tendsto s atTop (𝓝 0))
+    (hpos : ∀ᶠ M in atTop, 0 < s M) :
+    Tendsto (fun M : ℕ => (1 - Real.exp (-2 * s M)) / (2 * s M)) atTop (𝓝 1) := by
+  have ht0 : Tendsto (fun M : ℕ => -2 * s M) atTop (𝓝 0) := by
+    have hcm : Tendsto (fun M : ℕ => -2 * s M) atTop (𝓝 (-2 * 0)) := hs.const_mul (-2)
+    simpa using hcm
+  have htne : ∀ᶠ (M : ℕ) in atTop, -2 * s M ≠ 0 := by
+    filter_upwards [hpos] with M hM
+    exact mul_ne_zero (by norm_num) (ne_of_gt hM)
+  have hslope := tendsto_exp_sub_one_div (fun M : ℕ => -2 * s M) ht0 htne
+  have heqf : (fun M : ℕ => (Real.exp (-2 * s M) - 1) / (-2 * s M)) =ᶠ[atTop]
+      (fun M : ℕ => (1 - Real.exp (-2 * s M)) / (2 * s M)) := by
+    filter_upwards [hpos] with M hM
+    have h2s : (2 : ℝ) * s M ≠ 0 := mul_ne_zero (by norm_num) (ne_of_gt hM)
+    have ht : -2 * s M ≠ 0 := mul_ne_zero (by norm_num) (ne_of_gt hM)
+    field_simp
+    ring
+  exact (tendsto_congr' heqf).mp hslope
 
 /-- **Haldane's `2s` in the joint regime.** Let `u σ x = (1 - e^{-2σx}) / (1 - e^{-2σ})` for
 `σ ≠ 0`. If the per-generation selection coefficients satisfy `s M → 0` and `M * s M → ∞`, then
@@ -280,31 +302,12 @@ theorem tendsto_div_two_mul_of_kimuraForm (u : ℝ → ℝ → ℝ)
         (1 / (1 - Real.exp (-2 * ((M : ℝ) * s M))))) := by
     filter_upwards [eventually_ne_atTop (0 : ℕ), hpos] with M hM hposM
     exact kimura_ratio_eq u hu s M (Nat.cast_ne_zero.mpr hM) (ne_of_gt hposM)
-  have hf : Tendsto (fun M : ℕ => (1 - Real.exp (-2 * s M)) / (2 * s M)) atTop (𝓝 1) := by
-    have ht0 : Tendsto (fun M : ℕ => -2 * s M) atTop (𝓝 0) := by
-      have hcm : Tendsto (fun M : ℕ => -2 * s M) atTop (𝓝 (-2 * 0)) := hs.const_mul (-2)
-      simpa using hcm
-    have htne : ∀ᶠ (M : ℕ) in atTop, -2 * s M ≠ 0 := by
-      filter_upwards [hpos] with M hM
-      exact mul_ne_zero (by norm_num) (ne_of_gt hM)
-    have hslope := tendsto_exp_sub_one_div (fun M : ℕ => -2 * s M) ht0 htne
-    have heqf : (fun M : ℕ => (Real.exp (-2 * s M) - 1) / (-2 * s M)) =ᶠ[atTop]
-        (fun M : ℕ => (1 - Real.exp (-2 * s M)) / (2 * s M)) := by
-      filter_upwards [hpos] with M hM
-      have h2s : (2 : ℝ) * s M ≠ 0 := mul_ne_zero (by norm_num) (ne_of_gt hM)
-      have ht : -2 * s M ≠ 0 := mul_ne_zero (by norm_num) (ne_of_gt hM)
-      field_simp
-      ring
-    exact (tendsto_congr' heqf).mp hslope
+  have hf : Tendsto (fun M : ℕ => (1 - Real.exp (-2 * s M)) / (2 * s M)) atTop (𝓝 1) :=
+    tendsto_one_sub_exp_neg_two_mul_div s hs hpos
   have hg : Tendsto (fun M : ℕ => 1 / (1 - Real.exp (-2 * ((M : ℝ) * s M)))) atTop (𝓝 1) := by
-    have he : Tendsto (fun M : ℕ => Real.exp (-2 * ((M : ℝ) * s M))) atTop (𝓝 0) :=
-      tendsto_exp_neg_two_mul_seq _ hMs
-    have h1 : Tendsto (fun M : ℕ => 1 - Real.exp (-2 * ((M : ℝ) * s M))) atTop (𝓝 1) := by
-      have hsub : Tendsto (fun M : ℕ => 1 - Real.exp (-2 * ((M : ℝ) * s M))) atTop (𝓝 (1 - 0)) :=
-        tendsto_const_nhds.sub he
-      simpa using hsub
-    have h1inv := h1.inv₀ (by norm_num : (1 : ℝ) ≠ 0)
-    simpa using h1inv
+    have h1 : Tendsto (fun M : ℕ => 1 - Real.exp (-2 * ((M : ℝ) * s M))) atTop (𝓝 1) :=
+      tendsto_one_sub_exp_neg_two_mul hMs
+    simpa using h1.inv₀ one_ne_zero
   have hmul := hf.mul hg
   rw [mul_one] at hmul
   exact (tendsto_congr' heq).mpr hmul
@@ -363,15 +366,9 @@ theorem tendsto_zero_and_tendsto_atTop_of_kimuraForm (u : ℝ → ℝ → ℝ)
     have hgM : Tendsto (fun M : ℕ => 1 / (1 - Real.exp (-2 * ((M : ℝ) * ε)))) atTop (𝓝 1) := by
       have hMε : Tendsto (fun M : ℕ => (M : ℝ) * ε) atTop atTop :=
         tendsto_natCast_atTop_atTop.atTop_mul_const hε
-      have he : Tendsto (fun M : ℕ => Real.exp (-2 * ((M : ℝ) * ε))) atTop (𝓝 0) :=
-        tendsto_exp_neg_two_mul_seq _ hMε
-      have h1 : Tendsto (fun M : ℕ => 1 - Real.exp (-2 * ((M : ℝ) * ε))) atTop (𝓝 1) := by
-        have hsub : Tendsto (fun M : ℕ => 1 - Real.exp (-2 * ((M : ℝ) * ε))) atTop
-            (𝓝 (1 - 0)) :=
-          tendsto_const_nhds.sub he
-        simpa using hsub
-      have h1inv := h1.inv₀ (by norm_num : (1 : ℝ) ≠ 0)
-      simpa using h1inv
+      have h1 : Tendsto (fun M : ℕ => 1 - Real.exp (-2 * ((M : ℝ) * ε))) atTop (𝓝 1) :=
+        tendsto_one_sub_exp_neg_two_mul hMε
+      simpa using h1.inv₀ one_ne_zero
     have hB : Tendsto (fun M : ℕ => ((1 - Real.exp (-2 * ε)) / (2 * ε)) *
         (1 / (1 - Real.exp (-2 * ((M : ℝ) * ε))))) atTop
         (𝓝 (((1 - Real.exp (-2 * ε)) / (2 * ε)) * 1)) :=
@@ -420,23 +417,8 @@ theorem tendsto_zero_and_tendsto_atTop_of_kimuraForm (u : ℝ → ℝ → ℝ)
     have hm' : 1 < m' ∧ m' < 1 / (1 - Real.exp (-2 * max C 1)) := by
       rw [hm']
       constructor <;> linarith
-    have hf1 : Tendsto (fun M : ℕ => (1 - Real.exp (-2 * s M)) / (2 * s M)) atTop (𝓝 1) := by
-      have ht0 : Tendsto (fun M : ℕ => -2 * s M) atTop (𝓝 0) := by
-        have hcm : Tendsto (fun M : ℕ => -2 * s M) atTop (𝓝 (-2 * 0)) :=
-          hs0.const_mul (-2)
-        simpa using hcm
-      have htne : ∀ᶠ (M : ℕ) in atTop, -2 * s M ≠ 0 := by
-        filter_upwards [hpos] with M hM
-        exact mul_ne_zero (by norm_num) (ne_of_gt hM)
-      have hslope := tendsto_exp_sub_one_div (fun M : ℕ => -2 * s M) ht0 htne
-      have heqf : (fun M : ℕ => (Real.exp (-2 * s M) - 1) / (-2 * s M)) =ᶠ[atTop]
-          (fun M : ℕ => (1 - Real.exp (-2 * s M)) / (2 * s M)) := by
-        filter_upwards [hpos] with M hM
-        have h2s : (2 : ℝ) * s M ≠ 0 := mul_ne_zero (by norm_num) (ne_of_gt hM)
-        have ht : -2 * s M ≠ 0 := mul_ne_zero (by norm_num) (ne_of_gt hM)
-        field_simp
-        ring
-      exact (tendsto_congr' heqf).mp hslope
+    have hf1 : Tendsto (fun M : ℕ => (1 - Real.exp (-2 * s M)) / (2 * s M)) atTop (𝓝 1) :=
+      tendsto_one_sub_exp_neg_two_mul_div s hs0 hpos
     have hfg : Tendsto (fun M : ℕ => ((1 - Real.exp (-2 * s M)) / (2 * s M)) *
         (1 / (1 - Real.exp (-2 * max C 1)))) atTop
         (𝓝 (1 * (1 / (1 - Real.exp (-2 * max C 1))))) :=
@@ -493,12 +475,8 @@ theorem tendsto_one_sub_exp_of_kimuraForm (u : ℝ → ℝ → ℝ)
           = -2 * s * ((M : ℝ) * (1 / (M : ℝ))) := by ring
         _ = -2 * s := by rw [mul_one_div_cancel hM', mul_one]
     rw [hexp]
-  have he : Tendsto (fun M : ℕ => Real.exp (-2 * ((M : ℝ) * s))) atTop (𝓝 0) :=
-    tendsto_exp_neg_two_mul_seq _ hMs
-  have hden : Tendsto (fun M : ℕ => 1 - Real.exp (-2 * ((M : ℝ) * s))) atTop (𝓝 1) := by
-    have hsub : Tendsto (fun M : ℕ => 1 - Real.exp (-2 * ((M : ℝ) * s))) atTop (𝓝 (1 - 0)) :=
-      tendsto_const_nhds.sub he
-    simpa using hsub
+  have hden : Tendsto (fun M : ℕ => 1 - Real.exp (-2 * ((M : ℝ) * s))) atTop (𝓝 1) :=
+    tendsto_one_sub_exp_neg_two_mul hMs
   have hlim : Tendsto (fun M : ℕ => (1 - Real.exp (-2 * s)) /
       (1 - Real.exp (-2 * ((M : ℝ) * s)))) atTop (𝓝 ((1 - Real.exp (-2 * s)) / 1)) :=
     tendsto_const_nhds.div hden (by norm_num)

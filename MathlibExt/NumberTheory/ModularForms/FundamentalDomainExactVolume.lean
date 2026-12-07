@@ -74,6 +74,13 @@ private lemma arcsin_one_half : Real.arcsin (1 / 2) = Real.pi / 6 := by
   rw [← Real.sin_pi_div_six]
   exact Real.arcsin_sin (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
 
+/-- For `x ∈ [-1/2, 1/2]`, the quantity `1 - x ^ 2` is positive. -/
+private lemma one_sub_sq_pos_of_mem_Icc {x : ℝ} (hx : x ∈ Set.Icc (-(1 / 2) : ℝ) (1 / 2)) :
+    0 < 1 - x ^ 2 := by
+  have habs : |x| ≤ (1 / 2 : ℝ) := abs_le.mpr hx
+  have habs_lt : |x| < 1 := lt_of_le_of_lt habs (by norm_num)
+  exact sub_pos.mpr ((sq_lt_one_iff_abs_lt_one x).mpr habs_lt)
+
 private lemma continuousOn_inv_sqrt :
     ContinuousOn (fun x : ℝ => (Real.sqrt (1 - x ^ 2))⁻¹)
       (Set.uIcc (-(1 / 2) : ℝ) (1 / 2)) := by
@@ -81,12 +88,7 @@ private lemma continuousOn_inv_sqrt :
   · exact (Real.continuous_sqrt.comp (by fun_prop)).continuousOn
   · intro x hx
     rw [Set.uIcc_of_le (by norm_num : (-(1 / 2) : ℝ) ≤ 1 / 2)] at hx
-    have hx2 : x ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by
-      apply sq_le_sq'
-      · linarith [hx.1]
-      · linarith [hx.2]
-    have hpos : (0 : ℝ) < 1 - x ^ 2 := by nlinarith
-    exact ne_of_gt (Real.sqrt_pos.mpr hpos)
+    exact ne_of_gt (Real.sqrt_pos.mpr (one_sub_sq_pos_of_mem_Icc hx))
 
 /-- The integral of `1 / √(1 - x ^ 2)` over `[-1/2, 1/2]` is `π / 3`: the antiderivative is
 `arcsin`, and `arcsin (1 / 2) = π / 6`. -/
@@ -114,13 +116,8 @@ public def lowerArc (x : ℝ) : ℝ := Real.sqrt (1 - x ^ 2)
 public theorem lowerArc_zero : lowerArc 0 = 1 := by simp [lowerArc]
 
 public theorem lowerArc_pos {x : ℝ} (hx : x ∈ Set.Icc (-(1 / 2) : ℝ) (1 / 2)) :
-    0 < lowerArc x := by
-  have hx2 : x ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by
-    apply sq_le_sq'
-    · linarith [hx.1]
-    · linarith [hx.2]
-  have hpos : (0 : ℝ) < 1 - x ^ 2 := by nlinarith
-  exact Real.sqrt_pos.mpr hpos
+    0 < lowerArc x :=
+  Real.sqrt_pos.mpr (one_sub_sq_pos_of_mem_Icc hx)
 
 /-- The image of the standard fundamental domain in real coordinates:
 points above the lower arc and between `-1/2` and `1/2`. -/
@@ -165,12 +162,7 @@ public theorem image_image_fd :
         _ = z.im := by rw [Real.sqrt_sq him.le]
   · rintro ⟨hx, hy⟩
     have hypos : (0 : ℝ) < p.2 := lt_of_lt_of_le (lowerArc_pos hx) hy
-    have h1x : (0 : ℝ) ≤ 1 - p.1 ^ 2 := by
-      have hx2 : p.1 ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by
-        apply sq_le_sq'
-        · linarith [hx.1]
-        · linarith [hx.2]
-      nlinarith
+    have h1x : (0 : ℝ) ≤ 1 - p.1 ^ 2 := (one_sub_sq_pos_of_mem_Icc hx).le
     have himC : (0 : ℝ) < (Complex.measurableEquivRealProd.symm p).im := by
       rw [Complex.measurableEquivRealProd_symm_apply]
       exact hypos

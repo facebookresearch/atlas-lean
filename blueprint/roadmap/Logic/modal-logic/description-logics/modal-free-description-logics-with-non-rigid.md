@@ -16,7 +16,8 @@ where $u$ is the universal role and $i \in I$; $\Box_i C = \neg\Diamond_i\neg C$
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../alc-description-logic/concept.md)
+- [Interpretation](../alc-description-logic/interpretation.md)
 - [Kripke model](../kripke-semantics/kripke-model.md)
 
 ## Proof depends on

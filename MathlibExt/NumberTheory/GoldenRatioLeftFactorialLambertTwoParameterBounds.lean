@@ -22,11 +22,16 @@ real division and exponentiation. The left factorial minus Kurepa's partial inte
 is strictly between `0` and `1 / m`. The proof compares the remainder, scaled by `m`,
 term by term with the remainder at the one-parameter cutoff.
 
+The strict bounds give a floor formula at the golden factorial exponent for every $n \ge 1$,
+and at the one- and two-parameter Lambert cutoffs for $n \ge 5$ (with $m \ge 1$ in the
+second case). The Lambert cutoffs are characterized by the equations on the lower real branch.
+
 ## References
 
 * Aleksandar Petojević, Marjana Gorjanac Ranitović, Dragan Rastovac, and Milinko Mandić,
   *The Golden Ratio, Factorials, and the Lambert W Function*, Journal of Integer Sequences
-  27 (2024), Article 24.5.7, pp. 1–11, Theorems 10 and 14 (Sections 3.1 and 3.3).
+  27 (2024), Article 24.5.7, pp. 1–11, Theorems 10 (p. 7), 12 (p. 9), and 14 (p. 10),
+  and Corollary 15 (p. 10). https://cs.uwaterloo.ca/journals/JIS/VOL27/Petojevic/peto5.pdf
 * Đ. Kurepa, *On the left factorial function !n*, Mathematica Balkanica 1 (1971), pp. 147–153,
   especially p. 151 for the integral representation.
 * The proof reuses `kurepaPartialIntegral_lambertSequence_bounds` from the `MathlibExt.NumberTheory`
@@ -131,5 +136,50 @@ public theorem kurepaPartialIntegral_lambertSequence_two_bounds (n m : ℕ)
   have hdiv : (∑ k ∈ Finset.range n, (k.factorial : ℝ)) - kurepaPartialIntegral n A < 1 / m :=
     (lt_div_iff₀ hm₀).mpr (by simpa only [mul_comm (m : ℝ)] using hlt)
   linarith only [hdiv]
+
+/-- **Floor formulas for the left factorial.** Let $!n = \sum_{k=0}^{n-1} k!$ be the left
+factorial, let $K_n(x) = \int_0^x e^{-t} \sum_{k=0}^{n-1} t^k \, dt$ be Kurepa's partial integral,
+let $h(y) = y e^y$ be the Lambert map, and let $\alpha(n)$ be the least positive integer $m$ with
+$n! \le \varphi^m$, where $\varphi$ is the golden ratio. Then the following hold.
+(i) For every integer $n \ge 1$, $\lfloor K_n(\alpha(n)) \rfloor + 1 = {!n}$.
+(ii) For every integer $n > 4$ and every real $a \ge n - 1$ with
+$h(-\frac{a}{n-1}) = -\frac{1}{n-1} (\frac{4}{7})^{1/(n-1)}$, we have
+$\lfloor K_n(a) \rfloor + 1 = {!n}$.
+(iii) For all integers $n > 4$ and $m \ge 1$ and every real $A \ge n - 1$ with
+$h(-\frac{A}{n-1}) = -\frac{1}{n-1} (\frac{4}{7m})^{1/(n-1)}$, we have
+$\lfloor K_n(A) + \frac{1}{m} \rfloor = {!n}$.
+
+Source: Petojević, Gorjanac Ranitović, Rastovac and Mandić, *The Golden Ratio,
+Factorials, and the Lambert W Function*, Journal of Integer Sequences 27 (2024),
+Article 24.5.7, Corollary 15 (`jis-2024-24.5.7-cor-15`). -/
+public theorem leftFactorial_eq_floor_kurepaPartialIntegral :
+    (∀ n : ℕ, 1 ≤ n →
+      ⌊kurepaPartialIntegral n (goldenFactorialExponent n)⌋ + 1 =
+        ∑ k ∈ Finset.range n, (k.factorial : ℤ)) ∧
+    (∀ n : ℕ, 4 < n → ∀ a : ℝ, (n : ℝ) - 1 ≤ a →
+      lambertMap (-a / ((n : ℝ) - 1)) =
+        -(1 / ((n : ℝ) - 1)) * (4 / 7 : ℝ) ^ (1 / ((n : ℝ) - 1)) →
+      ⌊kurepaPartialIntegral n a⌋ + 1 = ∑ k ∈ Finset.range n, (k.factorial : ℤ)) ∧
+    (∀ n m : ℕ, 4 < n → 1 ≤ m → ∀ A : ℝ, (n : ℝ) - 1 ≤ A →
+      lambertMap (-A / ((n : ℝ) - 1)) =
+        -(1 / ((n : ℝ) - 1)) * (4 / (7 * m) : ℝ) ^ (1 / ((n : ℝ) - 1)) →
+      ⌊kurepaPartialIntegral n A + 1 / m⌋ = ∑ k ∈ Finset.range n, (k.factorial : ℤ)) := by
+  have hround {x : ℝ} {z : ℤ} (h₁ : x < z) (h₂ : (z : ℝ) < x + 1) : ⌊x⌋ + 1 = z := by
+    have hf : ⌊x⌋ = z - 1 := Int.floor_eq_iff.mpr (by push_cast; constructor <;> linarith)
+    omega
+  refine ⟨?_, ?_, ?_⟩
+  · intro n hn
+    obtain ⟨h₁, h₂⟩ := kurepaPartialIntegral_goldenFactorialExponent_bounds n hn
+    apply hround <;> push_cast <;> assumption
+  · intro n hn a ha hW
+    obtain ⟨h₁, h₂⟩ := kurepaPartialIntegral_lambertSequence_bounds n hn a ha hW
+    apply hround <;> push_cast <;> assumption
+  · intro n m hn hm A hA hW
+    obtain ⟨h₁, h₂⟩ := kurepaPartialIntegral_lambertSequence_two_bounds n m hn hm A hA hW
+    have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+    have hrecip : 1 / (m : ℝ) ≤ 1 := (div_le_iff₀ (by positivity)).2 (by simpa using hm')
+    apply Int.floor_eq_iff.mpr
+    push_cast
+    exact ⟨h₂.le, add_lt_add_of_lt_of_le h₁ hrecip⟩
 
 end MetaMathlibExt

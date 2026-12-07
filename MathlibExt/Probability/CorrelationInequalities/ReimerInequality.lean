@@ -20,11 +20,13 @@ import Mathlib.Order.Extension.Linear
 
 We prove Reimer's inequality for arbitrary events and product probability weights on the finite
 Boolean cube. The proof uses the butterfly argument and partitions pairs of configurations by
-their common coordinates. The linear algebra adapts the archived proofs in
+their common coordinates. The linear algebra adapts the proofs in
 `Atlas/StatisticalMechanics/Code/Walls/rbtbutterfly.lean` and
-`Atlas/StatisticalMechanics/Code/Walls/rb2butterflyclose.lean`. The proof of the counting bound
+`Atlas/StatisticalMechanics/Code/Walls/rb2butterflyclose.lean`, archived at revision
+`b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d`. The proof of the counting bound
 `|A □ B| ≤ |A ∩ flipCfg ⁻¹' B|` follows `Atlas/StatisticalMechanics/Code/Walls/rb3reimerclose.lean`
-in choosing complementary witnesses and using them to construct the butterfly body.
+at the same revision in choosing complementary witnesses and using them to construct the butterfly
+body.
 
 ## Main statements
 

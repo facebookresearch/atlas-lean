@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/LinearAlgebra/TensorPower/ShuffleCutDescents.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "499995444516c5a23cfb97ef0bd1ab3d05dc0512607f259e7aec70a15ede5e6c", "rationale": "Replace the original header with the canonical Atlas Meta header and rewrite self-contained mathematical documentation for compatible two-cuts, cut-indexed shuffle/permutation equivalences and integral descent multiplicities. Use the canonical DoubleComplex.Diag weak-cut type in place of the removed ShuffleDegreeCut alias. Convert its addition-equality predicate with Finset.mem_antidiagonal and obtain the coordinate map from pinned Finset.Nat.antidiagonalEquivFin, instead of rebuilding its maps and inverse proofs. Preserve all shuffle-specific declarations and proof bodies, signs, hypotheses and independent carrier universes; wrap comments and continuation lines to 100 columns where needed.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "3601b7130459644eba89dda2deccddf93a4ade2fd93ef460af5fd588c80e34aa"}
+  ]
+}

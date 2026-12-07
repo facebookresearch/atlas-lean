@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/CoprimalityDensityIndependentSet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a1e7f14571c60352cd685d4a4ec0703fde47bdc7b94515c28e79f48a8ef3ae5d", "rationale": "Moved from WantedExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesWanted.lean when Hu's independent-set formula was proved. The moved declaration retains its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Share weighted inclusion–exclusion and the prescribed-weights lemma with the vertex-cover proof, and derive Hu’s grouped formula from the ungrouped product proved directly from the edge-subset product."}
+  ]
+}

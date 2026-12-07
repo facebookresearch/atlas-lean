@@ -66,12 +66,23 @@ namespace Cslib.Decidability
 open Computability
 open Nat.Partrec (Code)
 
+/-- Let the index set of `C` be recognizable, let `f ∈ C`, and let `h : Code → Code` be computable
+with `(h c).eval = f` for every code `c` that does not halt on `0`. Then some code `c` that halts
+on `0` has `(h c).eval ∈ C`, since otherwise `h` reduces non-halting to the index set of `C`. -/
+private theorem exists_halting_eval_mem (C : Set (ℕ →. ℕ))
+    (hC : TM2Recognizable fun c : Code ↦ c.eval ∈ C) {f : ℕ →. ℕ} (hfC : f ∈ C) {h : Code → Code}
+    (hh : Computable h) (hhf : ∀ c : Code, ¬(c.eval 0).Dom → (h c).eval = f) :
+    ∃ c : Code, (c.eval 0).Dom ∧ (h c).eval ∈ C := by
+  by_contra! H
+  have hred : ManyOneReducible (fun c : Code ↦ ¬(c.eval 0).Dom) fun c : Code ↦ c.eval ∈ C :=
+    ⟨h, hh, fun c ↦ ⟨fun hc ↦ by simpa only [hhf c hc] using hfC, fun hC' hc ↦ H c hc hC'⟩⟩
+  exact not_tm2CoRecognizable_halting 0 (tm2Recognizable_of_manyOneReducible hred hC)
+
 /-- **Rice–Shapiro, upward closure**: in a class with a recognizable index set, every partial
 recursive extension of a partial recursive member is a member. -/
 theorem rice_shapiro_mono (C : Set (ℕ →. ℕ)) (hC : TM2Recognizable fun c : Code ↦ c.eval ∈ C)
     {f g : ℕ →. ℕ} (hf : Nat.Partrec f) (hg : Nat.Partrec g) (hfC : f ∈ C)
     (hfg : ∀ x, ∀ y ∈ f x, y ∈ g x) : g ∈ C := by
-  by_contra hgC
   have hf' : Partrec fun p : Code × ℕ ↦ f p.2 := (Partrec.nat_iff.2 hf).comp Computable.snd
   have hg' : Partrec fun p : Code × ℕ ↦ (p.1.eval 0).bind fun _ ↦ g p.2 :=
     Partrec.bind (Code.eval_part.comp Computable.fst (Computable.const 0))
@@ -80,68 +91,56 @@ theorem rice_shapiro_mono (C : Set (ℕ →. ℕ)) (hC : TM2Recognizable fun c :
     obtain ⟨_, -, hz⟩ := Part.mem_bind_iff.mp hz
     exact Part.mem_unique (hfg p.2 y hy) hz
   obtain ⟨h, hh, hheval⟩ := MetaMathlibExt.exists_computable_code (F := fun c x ↦ k (c, x)) hk
-  have hred : ManyOneReducible (fun c : Code ↦ ¬(c.eval 0).Dom) fun c : Code ↦ c.eval ∈ C := by
-    refine ⟨h, hh, fun c ↦ ⟨fun hc ↦ ?_, fun hC' hc ↦ hgC ?_⟩⟩
-    · have : (h c).eval = f := by
-        funext x
-        refine Part.ext fun y ↦ ?_
-        rw [hheval, hkmem]
-        refine ⟨fun H ↦ H.resolve_right fun hy ↦ hc ?_, Or.inl⟩
-        obtain ⟨a, ha, -⟩ := Part.mem_bind_iff.mp hy
-        exact Part.dom_iff_mem.mpr ⟨a, ha⟩
-      simp only [this]
-      exact hfC
-    · have : (h c).eval = g := by
-        funext x
-        refine Part.ext fun y ↦ ?_
-        rw [hheval, hkmem]
-        constructor
-        · rintro (hy | hy)
-          · exact hfg x y hy
-          · obtain ⟨_, -, hy⟩ := Part.mem_bind_iff.mp hy
-            exact hy
-        · exact fun hy ↦ Or.inr (Part.mem_bind_iff.mpr ⟨_, Part.get_mem hc, hy⟩)
-      simpa only [this] using hC'
-  exact not_tm2CoRecognizable_halting 0 (tm2Recognizable_of_manyOneReducible hred hC)
+  obtain ⟨c, hc, hcC⟩ := exists_halting_eval_mem C hC hfC hh fun c hc ↦ by
+    funext x
+    refine Part.ext fun y ↦ ?_
+    rw [hheval, hkmem]
+    refine ⟨fun H ↦ H.resolve_right fun hy ↦ hc ?_, Or.inl⟩
+    obtain ⟨a, ha, -⟩ := Part.mem_bind_iff.mp hy
+    exact Part.dom_iff_mem.mpr ⟨a, ha⟩
+  have : (h c).eval = g := by
+    funext x
+    refine Part.ext fun y ↦ ?_
+    rw [hheval, hkmem]
+    constructor
+    · rintro (hy | hy)
+      · exact hfg x y hy
+      · obtain ⟨_, -, hy⟩ := Part.mem_bind_iff.mp hy
+        exact hy
+    · exact fun hy ↦ Or.inr (Part.mem_bind_iff.mpr ⟨_, Part.get_mem hc, hy⟩)
+  simpa only [this] using hcC
 
 /-- **Rice–Shapiro, finite approximation**: every partial recursive member of a class with a
 recognizable index set has a partial recursive finite subfunction in the class. -/
 theorem rice_shapiro_finite (C : Set (ℕ →. ℕ)) (hC : TM2Recognizable fun c : Code ↦ c.eval ∈ C)
     {f : ℕ →. ℕ} (hf : Nat.Partrec f) (hfC : f ∈ C) :
     ∃ θ : ℕ →. ℕ, Nat.Partrec θ ∧ (∀ x, ∀ y ∈ θ x, y ∈ f x) ∧ θ.Dom.Finite ∧ θ ∈ C := by
-  by_contra H
-  push Not at H
   have hk : Partrec₂ fun (c : Code) (x : ℕ) ↦
       bif (Code.evaln x c 0).isSome then Part.none else f x :=
     Partrec.cond (Primrec.option_isSome.comp (Code.primrec_evaln.comp (Primrec.pair
       (Primrec.pair Primrec.snd Primrec.fst) (Primrec.const 0)))).to_comp Partrec.none
       ((Partrec.nat_iff.2 hf).comp Computable.snd)
   obtain ⟨h, hh, hheval⟩ := MetaMathlibExt.exists_computable_code hk
-  have hred : ManyOneReducible (fun c : Code ↦ ¬(c.eval 0).Dom) fun c : Code ↦ c.eval ∈ C := by
-    refine ⟨h, hh, fun c ↦ ⟨fun hc ↦ ?_, fun hC' hc ↦ ?_⟩⟩
-    · have : (h c).eval = f := by
-        funext x
-        rw [hheval]
-        cases he : Code.evaln x c 0 with
-        | none => rfl
-        | some z => exact absurd (Part.dom_iff_mem.mpr ⟨z, Code.evaln_sound he⟩) hc
-      simp only [this]
-      exact hfC
-    · obtain ⟨z, hz⟩ := Part.dom_iff_mem.mp hc
-      obtain ⟨s, hs⟩ := Code.evaln_complete.mp hz
-      refine H (h c).eval (Code.exists_code.2 ⟨h c, rfl⟩) (fun x y hy ↦ ?_) ?_ hC'
-      · rw [hheval] at hy
-        revert hy
-        cases (Code.evaln x c 0).isSome
-        · exact id
-        · intro hy
-          simp at hy
-      · refine (Set.finite_lt_nat s).subset fun x hx ↦ ?_
-        by_contra hxs
-        have hsx : Code.evaln x c 0 = some z := Code.evaln_mono (Nat.le_of_not_lt hxs) hs
-        have hx' : ((h c).eval x).Dom := hx
-        simp [hheval, hsx] at hx'
-  exact not_tm2CoRecognizable_halting 0 (tm2Recognizable_of_manyOneReducible hred hC)
+  obtain ⟨c, hc, hcC⟩ := exists_halting_eval_mem C hC hfC hh fun c hc ↦ by
+    funext x
+    rw [hheval]
+    cases he : Code.evaln x c 0 with
+    | none => rfl
+    | some z => exact absurd (Part.dom_iff_mem.mpr ⟨z, Code.evaln_sound he⟩) hc
+  obtain ⟨z, hz⟩ := Part.dom_iff_mem.mp hc
+  obtain ⟨s, hs⟩ := Code.evaln_complete.mp hz
+  refine ⟨(h c).eval, Code.exists_code.2 ⟨h c, rfl⟩, fun x y hy ↦ ?_, ?_, hcC⟩
+  · rw [hheval] at hy
+    revert hy
+    cases (Code.evaln x c 0).isSome
+    · exact id
+    · intro hy
+      simp at hy
+  · refine (Set.finite_lt_nat s).subset fun x hx ↦ ?_
+    by_contra hxs
+    have hsx : Code.evaln x c 0 = some z := Code.evaln_mono (Nat.le_of_not_lt hxs) hs
+    have hx' : ((h c).eval x).Dom := hx
+    simp [hheval, hsx] at hx'
 
 
 /-! ### The effective form -/
@@ -168,32 +167,30 @@ when, for every pair $(x, y)$ in $\theta$, the finite function of $\theta$ takes
 $x$; that is, the first pair in $\theta$ with first component $x$ is $(x, y)$. -/
 def IsGraph (θ : List (ℕ × ℕ)) : Prop := ∀ p ∈ θ, p.2 ∈ finFun θ p.1
 
+/-- The list lookup behind `finFun`: the first value listed at `x` in `θ`, as an `Option`, is
+primitive recursive in `θ` and `x`. -/
+private theorem primrec₂_finFun_option : Primrec₂ fun (θ : List (ℕ × ℕ)) (x : ℕ) ↦
+    (θ.filterMap fun p ↦ if p.1 = x then some p.2 else none).head? := by
+  refine (Primrec.listLookup.comp₂ Primrec₂.right Primrec₂.left).of_eq ?_
+  intro θ x
+  simp only [List.lookup_eq_findSome?, List.head?_filterMap, beq_iff_eq, @eq_comm _ x]
+
 /-- **Being a graph is recursively enumerable.** The set of finite lists of pairs of natural
 numbers that are graphs is recursively enumerable.
 
 This set is in fact decidable. -/
 theorem rePred_isGraph : REPred IsGraph := by
-  have hsel : Primrec₂ fun (q : List (ℕ × ℕ) × (ℕ × ℕ)) (r : ℕ × ℕ) ↦
-      if r.1 = q.2.1 then some r.2 else none :=
-    Primrec.ite (Primrec.eq.comp (Primrec.fst.comp Primrec.snd)
-      (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)))
-      (Primrec.option_some.comp (Primrec.snd.comp Primrec.snd)) (Primrec.const none)
   have hdec : PrimrecPred fun q : List (ℕ × ℕ) × (ℕ × ℕ) ↦
       (q.1.filterMap fun r ↦ if r.1 = q.2.1 then some r.2 else none).head? = some q.2.2 :=
-    Primrec.eq.comp (Primrec.list_head?.comp (Primrec.listFilterMap Primrec.fst hsel))
+    Primrec.eq.comp (primrec₂_finFun_option.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
       (Primrec.option_some.comp (Primrec.snd.comp Primrec.snd))
   obtain ⟨d, hd⟩ := hdec
   have hR : REPred fun q : List (ℕ × ℕ) × (ℕ × ℕ) ↦ q.2.2 ∈ finFun q.1 q.2.1 :=
     (ComputablePred.to_re ⟨d, hd.to_comp⟩).of_eq fun q ↦ by simp [finFun]
   exact MetaMathlibExt.REPred.forall_mem (c := id) hR Primrec.id
 
-theorem partrec₂_finFun : Partrec₂ fun (θ : List (ℕ × ℕ)) (x : ℕ) ↦ finFun θ x := by
-  have hsel : Primrec₂ fun (q : List (ℕ × ℕ) × ℕ) (p : ℕ × ℕ) ↦
-      if p.1 = q.2 then some p.2 else none :=
-    Primrec.ite (Primrec.eq.comp (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.fst))
-      (Primrec.option_some.comp (Primrec.snd.comp Primrec.snd)) (Primrec.const none)
-  exact (Computable.ofOption (Primrec.list_head?.comp
-    (Primrec.listFilterMap Primrec.fst hsel)).to_comp).of_eq fun _ ↦ rfl
+theorem partrec₂_finFun : Partrec₂ fun (θ : List (ℕ × ℕ)) (x : ℕ) ↦ finFun θ x :=
+  (Computable.ofOption primrec₂_finFun_option.to_comp).of_eq fun _ ↦ rfl
 
 theorem nat_partrec_finFun (θ : List (ℕ × ℕ)) : Nat.Partrec (finFun θ) :=
   Partrec.nat_iff.mp (partrec₂_finFun.comp (Computable.const θ) Computable.id)
