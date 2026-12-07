@@ -123,18 +123,34 @@ example (strand : Strand) (a : Nat) : ¬ Ordered strand [a, a] := by
     FreeGray.SupportedCrossingWords.ordered_pair strand [] [] a a hl rfl
   exact (Nat.lt_asymm haa) haa
 
+private def SameStrand (strand : Strand) {l m : List Nat} (c : Crossing l m) : Prop :=
+  match c with
+  | .swap _ _ a b _ => strand a = strand b
+
+private theorem not_sameStrand_of_supported {strand : Strand} {l m : List Nat}
+    {c : Crossing l m} (hc : Supported strand c) : ¬ SameStrand strand c := by
+  cases hc with
+  | swap _ _ _ _ _ hdiff => exact hdiff
+
 example (strand : Strand) (p q : List Nat) (a b : Nat) (hab : a ≠ b)
     (hs : strand a = strand b) : ¬ Supported strand (Crossing.swap p q a b hab) := by
   intro hc
-  cases hc with
-  | swap p q a b hab hdiff => exact hdiff hs
+  exact not_sameStrand_of_supported hc hs
 
 private def twoStrands : Strand := fun a => a % 2
 
 private def individualStrands : Strand := fun a => a
 
+private theorem twoStrands_ordered : Ordered twoStrands [0, 2, 1, 3, 4, 5] := by
+  unfold Ordered
+  decide
+
+private theorem individualStrands_ordered : Ordered individualStrands [3, 2, 1] := by
+  unfold Ordered
+  decide
+
 -- Two fixed strands each keep their own occurrence order inside the whole word.
-example : Ordered twoStrands [0, 2, 1, 3, 4, 5] := by decide
+example : Ordered twoStrands [0, 2, 1, 3, 4, 5] := twoStrands_ordered
 
 example : Supported twoStrands
     (Crossing.swap [0] [3, 4, 5] 2 1 (by decide)) :=
@@ -142,10 +158,10 @@ example : Supported twoStrands
 
 example : Ordered twoStrands [0, 1, 2, 3, 4, 5] :=
   FreeGray.SupportedCrossingWords.ordered_swap twoStrands [0] [3, 4, 5] 2 1
-    (by decide) (by decide)
+    twoStrands_ordered (by decide)
 
 example : SupportedPath twoStrands (sortingPath [0, 2, 1, 3, 4, 5]).toPath :=
-  FreeGray.SupportedCrossingWords.sortingPath_supported twoStrands _ (by decide)
+  FreeGray.SupportedCrossingWords.sortingPath_supported twoStrands _ twoStrands_ordered
 
 example : ¬ Ordered twoStrands [2, 0] := by
   intro hl
@@ -169,15 +185,17 @@ private def rightBraid : DownPath [3, 2, 1] [1, 2, 3] :=
     (overlapRight 3 2 1 [] (by decide) (by decide))
 
 example : SupportedPath individualStrands leftBraid.toPath :=
-  FreeGray.SupportedCrossingWords.DownPath.supported individualStrands leftBraid (by decide)
+  FreeGray.SupportedCrossingWords.DownPath.supported individualStrands leftBraid
+    individualStrands_ordered
 
 example : SupportedPath individualStrands rightBraid.toPath :=
-  FreeGray.SupportedCrossingWords.DownPath.supported individualStrands rightBraid (by decide)
+  FreeGray.SupportedCrossingWords.DownPath.supported individualStrands rightBraid
+    individualStrands_ordered
 
 example : FreeGray.SupportedCrossingWords.Rel individualStrands
     leftBraid.toPath rightBraid.toPath :=
   FreeGray.SupportedCrossingWords.DownPath.supported_sorted_coherence individualStrands
-    leftBraid rightBraid (by decide) (by decide)
+    leftBraid rightBraid individualStrands_ordered (by decide)
 
 -- Full prefix/suffix braid and distant regions require the appropriate strand inequalities.
 example : FreeGray.SupportedCrossingWords.Rel individualStrands
