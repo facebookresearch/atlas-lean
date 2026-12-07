@@ -28,4 +28,4 @@ None.
 
 - Andreu Mas-Colell, Michael D. Whinston, and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, ISBN 978-0-19-507340-9, Section 13.C (pp. 450–454).
 - Michael Spence, "Job Market Signaling", *The Quarterly Journal of Economics* 87(3):355–374, 1973, [doi:10.2307/1882010](https://doi.org/10.2307/1882010), Section 5 ("Properties of informational equilibria: an example", pp. 361–368, linear-cost example).
-- Joel Sobel, "Signaling Games", *Encyclopedia of Complexity and Systems Science*, Springer, 2009, [doi:10.1007/978-0-387-30440-3_481](https://doi.org/10.1007/978-0-387-30440-3_481), Sections 4 and 6 (pp. 8127–8131, standard signaling game with single crossing).
+- Joel Sobel, "Signaling Games", *Encyclopedia of Complexity and Systems Science*, Springer, 2009, [doi:10.1007/978-0-387-30440-3_481](https://doi.org/10.1007/978-0-387-30440-3_481), "The Basic Model" (pp. 8127–8130, standard signaling game with single crossing).

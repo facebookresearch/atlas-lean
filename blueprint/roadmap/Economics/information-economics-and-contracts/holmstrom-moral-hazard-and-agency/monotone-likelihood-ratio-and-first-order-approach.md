@@ -39,4 +39,4 @@ Decomposing Rogerson's first-order-approach theorem into self-contained steps re
 
 ## Sources
 
-- William P. Rogerson, "The First-Order Approach to Principal-Agent Problems", *Econometrica* 53(6):1357–1367, 1985, [doi:10.2307/1913212](https://doi.org/10.2307/1913212), Section 2 (Assumptions (A.1)–(A.8), Equation (2.4), and footnote 5, pp. 1358–1359), Section 4 (MLRC and CDFC, pp. 1361–1363), and Section 5 (Assumptions (A.9)–(A.10), Proposition 1, Corollaries 1–3, and Lemmas 2–5, pp. 1363–1367).
+- William P. Rogerson, "The First-Order Approach to Principal-Agent Problems", *Econometrica* 53(6):1357–1367, 1985, [doi:10.2307/1913212](https://doi.org/10.2307/1913212), Section 2 (Assumptions (A.1)–(A.8), Equation (2.4), and footnote 5, pp. 1358–1359), Section 4 (MLRC and CDFC, pp. 1361–1363), and Section 5 (Assumptions (A.9)–(A.10), Proposition 1, Corollaries 1–3, and Lemmas 2–5, pp. 1362–1367).

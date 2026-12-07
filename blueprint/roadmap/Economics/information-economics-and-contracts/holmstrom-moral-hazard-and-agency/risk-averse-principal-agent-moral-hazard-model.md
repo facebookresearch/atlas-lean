@@ -12,7 +12,7 @@ A **finite-outcome Holmström moral-hazard problem** consists of:
     \sum_{j=1}^n u(w_j) p_j(a) - c(a) \ge \bar{u}, \qquad a \in \arg\max_{\tilde{a} \in A} \left\{ \sum_{j=1}^n u(w_j) p_j(\tilde{a}) - c(\tilde{a}) \right\}.
     $$
 
-The **relaxed (first-order) program** replaces global IC by the first-order equality $\sum_{j=1}^n u(w_j) p_j'(a) = c'(a)$, and the **doubly-relaxed program** replaces global IC by the inequality $\sum_{j=1}^n u(w_j) p_j'(a) \ge c'(a)$. The **first-order approach is valid** for an interior action region when a pair $(w, a)$ with $a \in (\underline{a}, \bar{a})$ solves the relaxed (respectively doubly-relaxed) program if and only if it solves the unrelaxed problem.
+The **relaxed (first-order) program** replaces global IC by the first-order equality $\sum_{j=1}^n u(w_j) p_j'(a) = c'(a)$, and the **doubly-relaxed program** replaces global IC by the inequality $\sum_{j=1}^n u(w_j) p_j'(a) \ge c'(a)$. At an interior action $a^* \in (\underline{a}, \bar{a})$, the **first-order approach is valid for the relaxed program** when a pair $(w^*, a^*)$ solves the relaxed program if and only if it solves the unrelaxed problem, and the **first-order approach is valid for the doubly-relaxed program** when $(w^*, a^*)$ solves the doubly-relaxed program if and only if it solves the unrelaxed problem.
 
 ## Depends on
 
@@ -25,4 +25,4 @@ None.
 ## Sources
 
 - Bengt Holmström, "Moral Hazard and Observability", *The Bell Journal of Economics* 10(1):74–91, 1979, [doi:10.2307/3003320](https://doi.org/10.2307/3003320), Section 2 (pp. 75–77, footnote 9 for discrete outcome distributions).
-- William P. Rogerson, "The First-Order Approach to Principal-Agent Problems", *Econometrica* 53(6):1357–1367, 1985, [doi:10.2307/1913212](https://doi.org/10.2307/1913212), Sections 2, 3, and 5 (pp. 1358–1360, 1363–1364).
+- William P. Rogerson, "The First-Order Approach to Principal-Agent Problems", *Econometrica* 53(6):1357–1367, 1985, [doi:10.2307/1913212](https://doi.org/10.2307/1913212), Sections 2, 3, and 5 (pp. 1358–1360, 1362–1364).
