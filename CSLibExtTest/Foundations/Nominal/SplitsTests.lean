@@ -176,4 +176,9 @@ example (P : Finset (FSSet ℕ ℕ))
   card_le_of_isFinitePartition singleCoSingleFam_inv singleCoSingleFam_orbits
     singleCoSingleFam_dim hsub hne hdisj hcov
 
+-- Direct recursion evaluations of `splitSupportBound`.
+example : splitSupportBound 0 1 1 = 0 := rfl
+
+example : splitSupportBound 2 1 1 = 3 := rfl
+
 end Cslib.Nominal.Tests
