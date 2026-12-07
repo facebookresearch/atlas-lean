@@ -211,14 +211,18 @@ end SnapshotHistory
 
 /-- **Partially persistent linked structures.** For fixed numbers of information fields,
 pointer fields, and named entry pointers, construct a reference representation of the
-linked-structure model. Access follows entries or pointers of nodes already accessed in
-that operation. Primitive updates allocate a fresh node with explicitly supplied information
-and null pointers, change one field of an accessed node, or change an entry; pointer writes
-target null or an already accessed node. Version zero is empty. Read-only access can use any
-published version, but updates only use the newest version. Each legal update can publish its
+linked-structure model. Each operation starts with no accessed addresses. Access starts from
+an entry or follows a pointer of a node already accessed in that operation. Primitive updates
+allocate a fresh node with explicitly supplied information and null pointers, change one field
+of an accessed node, or change an entry. Allocation marks its new address accessed immediately,
+so a single update can create and link a node. Pointer writes can target only null or an address
+already accessed in the same operation.
+
+Version zero is empty. Read-only access can use any published version without modifying the
+persistent state, but updates only use the newest version. Each legal update can publish its
 result as the next version, preserving all earlier entry pointers and node fields exactly.
-Full persistence also permits updates to old versions; that contrast explains the restriction
-in `update_spec`.
+Zero-step operations are legal, so a no-op update can publish an identical snapshot. Full
+persistence also permits updates to old versions; that contrast explains `update_spec`.
 
 Source: J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan,
 *Making Data Structures Persistent*, Journal of Computer and System Sciences 38(1):86–124
