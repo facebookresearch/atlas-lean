@@ -4,12 +4,15 @@ For coherent DBMs $m^+$ and $n^+$, in the notation of [difference-bound matrices
 
 1. $D^+(m^+ \wedge n^+) = D^+(m^+) \cap D^+(n^+)$.
 2. $D^+(m^+ \vee n^+) \supseteq D^+(m^+) \cup D^+(n^+)$.
-3. If both octagons are nonempty, then $(m^+)^\bullet \vee (n^+)^\bullet$ is the least coherent DBM, for the pointwise order, whose octagon contains $D^+(m^+) \cup D^+(n^+)$, where $\bullet$ is the [strong closure](strong-closure-is-a-normal-form-for-octagons.md). In particular it is strongly closed.
+3. If both octagons are nonempty, then $(m^+)^\bullet \vee (n^+)^\bullet$ is the least coherent DBM, for the pointwise order, whose octagon contains $D^+(m^+) \cup D^+(n^+)$, where $\bullet$ is the [strong closure](strong-closure-fixes-the-strongly-closed-dbms.md). In particular it is strongly closed.
 
 ## Depends on
 
 - [Difference-bound matrices and octagons](difference-bound-matrices-and-octagons.md)
-- [Strong closure is a normal form for octagons](strong-closure-is-a-normal-form-for-octagons.md)
+- [Strong closure fixes the strongly closed DBMs](strong-closure-fixes-the-strongly-closed-dbms.md)
+- [Saturation of the octagon strong closure](saturation-of-the-octagon-strong-closure.md)
+- [Strong closure gives the least octagon DBM](strong-closure-gives-the-least-octagon-dbm.md)
+- [Octagon inclusion and equality by strong closure](octagon-inclusion-and-equality-by-strong-closure.md)
 
 ## Sources
 
