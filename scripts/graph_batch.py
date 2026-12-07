@@ -119,8 +119,11 @@ is `Merge pull request #N from …` (merged_pull_requests). On a main that merge
 parent or within a merge of integrated trees, --merged gives the list of every pull request the batch's range merged,
 each with its commit (read_merged), which adds them: verify needs the list make took. The list can only add: make and
 verify refuse one that leaves out or renumbers a merge queue's merge on the first-parent history, that names a commit
-outside the range, a number or a commit twice, a merge that is not that pull request's or a squash of more than one
-parent, or that is not oldest first; scripts/merged_list.py writes it from git's history.
+outside the range or twice, a merge that is not that pull request's, a fix-merge whose second parent is no review fix
+or a squash of more than one parent, or that is not oldest first; a pull request merged twice is listed twice.
+scripts/merged_list.py writes it from git's history. A batch's own pull request lands as a merge queue's merge whose
+second parent is its head, never as a fix-merge, a squash or within a merge of trees: base, make and verify take the
+second parents of those merges for the heads that may be batches (merged_heads).
 
 Run it with a Python that has Autoform installed, as sync_wiki.py, and the site's Markdown
 (scripts/requirements-blueprint.txt).
@@ -226,7 +229,10 @@ TRAIL_PATHS = re.compile(r"blueprint/roadmap/(?:[^/]+/)*README\.md|blueprint/lin
 REPOSITORY = "facebookresearch/atlas-lean"
 # A merged-PR list (--merged, read_merged): its schema, and the kinds of commit that merge a pull request.
 MERGED_SCHEMA = "atlas-merged/v1"
-MERGED_KINDS = frozenset({"merge", "squash", "fix-squash"})
+MERGED_KINDS = frozenset({"merge", "fix-merge", "squash", "fix-squash"})
+# How the message of a review fix starts: a commit of one parent, the pull request's head, that a `fix-merge` merges in
+# its place (read_merged).
+REVIEW_FIX = "review fixes applied by atlas reviewers:"
 MERGE = re.compile(r"Merge pull request #(\d+) from \S+")
 PLACE = re.compile(r"Place:[ \t]*(.*?)[ \t]*")
 GRAPH = re.compile(r"Graph:[ \t]*(.*?)[ \t]*")
@@ -802,16 +808,20 @@ MERGED: MergedList | None = None
 
 def read_merged(path: Path, base: str, head: str) -> MergedList:
     """The merged-PR list *path* gives for a batch from *base* up to *head* (--merged): JSON {"schema": MERGED_SCHEMA,
-    "head": "<head>", "merged": [{"number": N, "commit": "<commit>", "kind": "merge" | "squash" | "fix-squash"}, ...]},
-    oldest first, for a main whose first-parent history merges pull requests in other ways than the merge queue's own
-    merges, which merged_pull_requests reads: as squashes, or within merges of integrated trees. It can only add pull
-    requests. BatchError, saying why, unless it is that JSON, with no other member, for *head* itself, and:
+    "head": "<head>", "merged": [{"number": N, "commit": "<commit>", "kind": "merge" | "fix-merge" | "squash" |
+    "fix-squash"}, ...]}, oldest first, for a main whose first-parent history merges pull requests in other ways than
+    the merge queue's own merges, which merged_pull_requests reads: as squashes, or within merges of integrated trees.
+    It can only add pull requests. BatchError, saying why, unless it is that JSON, with no other member, for *head*
+    itself, and:
     - every commit it lists is in *head*'s history and not in *base*'s;
-    - no number and no commit is listed twice;
-    - each `merge` is a commit of two or more parents whose first line is the merge queue's for its number (MERGE), and
-      each `squash` or `fix-squash` a commit of one parent;
+    - no commit is listed twice; a number may be, for a pull request merged twice, as main's first-parent history may
+      merge one, which merged_pull_requests then gives twice too;
+    - each `merge` and `fix-merge` is a commit of two or more parents whose first line is the merge queue's for its
+      number (MERGE); a `fix-merge`'s second parent is a review fix, a commit of one parent, the pull request's head,
+      whose message starts as REVIEW_FIX says, so that the merge's change from its first parent is the pull request's
+      with the fix; and each `squash` or `fix-squash` is a commit of one parent;
     - every merge after *base* on *head*'s first-parent history whose first line is the merge queue's is listed, with
-      its number;
+      its number, as a `merge` or a `fix-merge`;
     - no commit it lists is an ancestor of one it lists before it."""
     try:
         data = DISTINCT_JSON.decode(path.read_text(encoding="utf-8"))
@@ -835,10 +845,8 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
             raise refuse(f"has an entry that is not {{\"number\": N, \"commit\": \"<full commit name>\", \"kind\": "
                          f"{' | '.join(sorted(MERGED_KINDS))}}}: {json.dumps(entry)[:200]}")
         entries.append((entry["number"], entry["commit"], entry["kind"]))
-    for position, name in ((0, "number"), (1, "commit")):
-        if repeated := sorted(str(key) for key, count in Counter(entry[position] for entry in entries).items()
-                              if count > 1):
-            raise refuse(f"lists the {name} {', '.join(repeated[:10])} more than once")
+    if repeated := sorted(key for key, count in Counter(commit for _, commit, _ in entries).items() if count > 1):
+        raise refuse(f"lists the commit {', '.join(repeated[:10])} more than once")
     # One walk of the range, with each commit's parents, answers the rest.
     parents = {line.split()[0]: line.split()[1:]
                for line in git("rev-list", "--parents", f"{base}..{head}").decode().splitlines()}
@@ -850,12 +858,27 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
         lines = git("log", "--no-walk=unsorted", "--format=%H %s", "--stdin",
                     data="".join(f"{commit}\n" for commit in listed).encode()).decode("utf-8", "replace").splitlines()
         subjects = dict(line.partition(" ")[::2] for line in lines)
+    # The parents and the message of each fix-merge's second parent, which need not be in the range.
+    fixes: dict[str, tuple[int, str]] = {}
+    if seconds := sorted({parents[commit][1] for _, commit, kind in entries
+                          if kind == "fix-merge" and len(parents[commit]) > 1}):
+        records = git("log", "--no-walk=unsorted", "--format=%H%x00%P%x00%B%x00", "--stdin",
+                      data="".join(f"{commit}\n" for commit in seconds).encode()).decode("utf-8", "replace")
+        fields = records.split("\0")
+        fixes = {fields[at].strip(): (len(fields[at + 1].split()), fields[at + 2])
+                 for at in range(0, len(fields) - 2, 3)}
     for number, commit, kind in entries:
         match = MERGE.match(subjects.get(commit, ""))
-        if kind == "merge" and (len(parents[commit]) < 2 or not match or int(match.group(1)) != number):
-            raise refuse(f"lists {commit} as the merge of #{number}, which it is not: a merge's first line is "
+        if kind in ("merge", "fix-merge") and (len(parents[commit]) < 2 or not match or int(match.group(1)) != number):
+            raise refuse(f"lists {commit} as the {kind} of #{number}, which it is not: a merge's first line is "
                          f"`Merge pull request #{number} from …` and it has two parents or more")
-        if kind != "merge" and len(parents[commit]) != 1:
+        if kind == "fix-merge":
+            second = parents[commit][1]
+            fix_parents, message = fixes.get(second, (0, ""))
+            if fix_parents != 1 or not message.startswith(REVIEW_FIX):
+                raise refuse(f"lists {commit} as the fix-merge of #{number}, but its second parent {second} is no "
+                             f"review fix: a commit of one parent whose message starts `{REVIEW_FIX}`")
+        if kind in ("squash", "fix-squash") and len(parents[commit]) != 1:
             raise refuse(f"lists {commit} as a {kind} of #{number}, which has {len(parents[commit])} parents, not one")
     for number, commit in merged_pull_requests(base, head):
         if commit not in listed:

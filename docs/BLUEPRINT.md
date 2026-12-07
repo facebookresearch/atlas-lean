@@ -1147,15 +1147,23 @@ from …`. A `main` that merges some pull requests otherwise, as a squash of one
 parent or within a merge of integrated trees, needs `--merged merged.json`
 with both commands: a list of every pull request the range merged, each with
 its number, its commit, whose change from its first parent is the pull
-request's own, and its kind, `merge`, `squash` or `fix-squash`, oldest first,
-for the commit the batch is made on. `python3 scripts/merged_list.py <base>
-<head>` writes it from git's history alone, so that a reviewer can regenerate
-it and compare. The list can only add pull requests: both commands refuse one
-that leaves out or renumbers a merge queue's merge on the first-parent
-history, that names a commit outside the range, a number or a commit twice, a
-`merge` that is not that pull request's merge or a squash of more than one
-parent, or that lists a commit after one of its descendants. `verify` must be
-given the list `make` took.
+request's own, and its kind, oldest first, for the commit the batch is made
+on. A `merge` is a merge queue's merge; a `fix-merge` is one whose second
+parent is a review fix, a commit of one parent, the pull request's head, whose
+message starts `review fixes applied by atlas reviewers:`, so that the merge
+brings the pull request with the fix; a `squash` or a `fix-squash` is a commit
+of one parent. A pull request merged twice is listed twice.
+`python3 scripts/merged_list.py <base> <head>` writes the list from git's
+history alone, so that a reviewer can regenerate it and compare. The list can
+only add pull requests: both commands refuse one that leaves out or renumbers
+a merge queue's merge on the first-parent history, that names a commit outside
+the range or twice, a `merge` or `fix-merge` that is not that pull request's
+merge, a `fix-merge` whose second parent is no review fix, a squash of more
+than one parent, or that lists a commit after one of its descendants. `verify`
+must be given the list `make` took. A batch's own pull request lands as a
+plain merge queue's merge whose second parent is its head, never as a
+fix-merge, a squash or within a merge of trees: the tools take the second
+parents of those merges for the heads that may be batches.
 
 ### Mathlib-credited pages
 
