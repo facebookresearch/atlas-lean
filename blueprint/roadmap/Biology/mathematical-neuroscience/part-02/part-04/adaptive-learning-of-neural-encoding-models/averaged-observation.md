@@ -1,4 +1,4 @@
 # Averaged Observation
 
-Observation matrix of the averaged model, with unit observation-noise covariance.
-Its information matrix is `U * diagonal h * Uᵀ`.
+The observation matrix `B = diag(√h₁, …, √hₙ) Uᵀ` of the averaged model, used with unit
+observation-noise covariance. For orthogonal `U` and `hᵢ ≥ 0`, `Bᵀ B = U diag(h) Uᵀ`.
