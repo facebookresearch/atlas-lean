@@ -90,4 +90,62 @@ example : sourceMap ≫ second.hom = first.hom ≫ targetMap :=
   resolutionAugmentedTransportIso_twoCell G H flaggedFlip flip dropFlag (fun _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ ↦ rfl) flip_counit flip_comult
 
+private abbrev flaggedSource :=
+  (whiskeringObj (Type 0) (Type 1) flagged).obj (resolutionAugmented G Bool)
+private abbrev dropThenTransport (n : ℕ) := ((sourceMap ≫ second.hom).app Bool).left.app (Δ n)
+private abbrev transportThenDrop (n : ℕ) := ((first.hom ≫ targetMap).app Bool).left.app (Δ n)
+
+private lemma flagged_face_zero : flaggedSource.left.δ (0 : Fin 2) =
+    (↾fun x : ULift.{1} (Bool × Bool × Bool × Bool) ↦ ULift.up (x.down.1, x.down.2.2)) := by
+  rw [whiskeringObj_obj_left_δ]
+  change flagged.map ((resolutionBar G Bool).map (SimplexCategory.δ (0 : Fin 2)).op) = _
+  rw [resolutionBar_face_zero_degree_one]
+  rfl
+
+private lemma flagged_face_one : flaggedSource.left.δ (1 : Fin 2) =
+    (↾fun x : ULift.{1} (Bool × Bool × Bool × Bool) ↦
+      ULift.up (x.down.1, x.down.2.1, x.down.2.2.2)) := by
+  rw [whiskeringObj_obj_left_δ]
+  change flagged.map ((resolutionBar G Bool).map (SimplexCategory.δ (1 : Fin 2)).op) = _
+  rw [resolutionBar_face_one_degree_one]
+  rfl
+
+/-- The two native degree-one faces retain different tags. Taking the face in the
+flagged source and then dropping the flag agrees with transporting and taking the face. -/
+example : (flaggedSource.left.δ (0 : Fin 2) ≫ dropThenTransport 0) a = (false, payload) ∧
+    (transportThenDrop 1 ≫ target.left.δ (0 : Fin 2)) a = (false, payload) ∧
+    (flaggedSource.left.δ (1 : Fin 2) ≫ dropThenTransport 0) a = (true, payload) ∧
+    (transportThenDrop 1 ≫ target.left.δ (1 : Fin 2)) a = (true, payload) := by
+  rw [flagged_face_zero, flagged_face_one, BarResolutionTransportTests.target_zero,
+    BarResolutionTransportTests.target_one]
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+private abbrev keepTag (i : Fin 2) := target.left.δ i ≫ target.left.σ (0 : Fin 1)
+
+/-- The two composites of a face followed by the degeneracy do not commute on the
+transported simplex. The first face determines which tag is duplicated. -/
+example : (dropThenTransport 1 ≫ keepTag 0 ≫ keepTag 1) a = (false, false, payload) ∧
+    (dropThenTransport 1 ≫ keepTag 1 ≫ keepTag 0) a = (true, true, payload) := by
+  simp only [keepTag, BarResolutionTransportTests.target_zero,
+    BarResolutionTransportTests.target_one, BarResolutionTransportTests.target_sigma]
+  exact ⟨rfl, rfl⟩
+
+/-- Continue the original degree-one face routes through the two augmentations. Both
+forget the tags and flag and return the original payload. -/
+example : (flaggedSource.left.δ (0 : Fin 2) ≫ flaggedSource.hom.app (Δ 0) ≫
+      ((sourceMap ≫ second.hom).app Bool).right) a = payload ∧
+    (transportThenDrop 1 ≫ target.left.δ (0 : Fin 2) ≫ target.hom.app (Δ 0)) a = payload := by
+  rw [flagged_face_zero, BarResolutionTransportTests.target_zero, whiskeringObj_obj_hom_app_mk,
+    resolutionAugmented_hom_zero, resolutionAugmented_hom_zero]
+  exact ⟨rfl, rfl⟩
+
+/-- The other degree-one face also returns the original payload through both
+native augmentations. -/
+example : (flaggedSource.left.δ (1 : Fin 2) ≫ flaggedSource.hom.app (Δ 0) ≫
+      ((sourceMap ≫ second.hom).app Bool).right) a = payload ∧
+    (transportThenDrop 1 ≫ target.left.δ (1 : Fin 2) ≫ target.hom.app (Δ 0)) a = payload := by
+  rw [flagged_face_one, BarResolutionTransportTests.target_one, whiskeringObj_obj_hom_app_mk,
+    resolutionAugmented_hom_zero, resolutionAugmented_hom_zero]
+  exact ⟨rfl, rfl⟩
+
 end BarResolutionTransportTwoCellTests
