@@ -21,6 +21,8 @@ The Shapley value (Shapley 1953) divides the worth of the grand coalition of a g
 
 ## Weber set and core geometry
 
+- [Marginal Vector](marginal-vector.md)
+- [Weber Set](weber-set-2.md)
 - [Weber set](weber-set.md)
 - [The core is contained in the Weber set](core-subset-weber-set.md)
 - [A game whose marginal vectors are all core allocations is convex](convex-of-marginal-vectors-in-core.md)

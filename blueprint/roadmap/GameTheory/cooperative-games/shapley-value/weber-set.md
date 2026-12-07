@@ -14,7 +14,9 @@ $$
 
 where both sums run over all orders of arrival $\sigma$. Equivalently, $W(v)$ is the smallest convex subset of $\mathbb{R}^N$ that contains every marginal vector.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cooperative game with transferable utility](coop-game.md)
 - [Convex set](../../../Geometry/convex-geometry/convex-set.md)
