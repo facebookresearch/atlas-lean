@@ -25235,6 +25235,7 @@
   "WantedExt/Biology/CancerGenomics/UniversalCloneSizeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CellECMViscoelasticWanted": {"to": "Biology/pattern-formation", "title": "Mechanochemical models of pattern formation"},
   "WantedExt/Biology/CensoredClusterLikelihoodWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
+  "WantedExt/Biology/ChainBinomialSEIRWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/ChemicalMasterMomentBoundsWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/ChemicalOrganizationCyclesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Pseudo-RAF sets of catalytic reaction systems"},
   "WantedExt/Biology/ChemotaxisMayNowakBoundednessWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Chemotaxis May–Nowak model with saturated conversion"},
