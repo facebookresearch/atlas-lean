@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 public import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
+public import MathlibExt.Probability.ErgodicMarkovChain
 public import MathlibExt.Probability.FiniteMarkovChain
 public import MathlibExt.Probability.MarkovWindowAgreement
 public import MathlibExt.Probability.MarkovWordCollision
@@ -73,7 +74,7 @@ Source: R. Arratia and M. S. Waterman, *An Erdős–Rényi law with shifts*, Adv
 55 (1985), 13–23, Theorem 3, equation (9) and the upper-bound argument, pp. 18–19. The statement
 isolates the window estimate, without the subsequent longest-match limit law. -/
 public theorem_wanted windowAgreementProbability_exponential_bounds {M : ℕ}
-    (P : StochasticMatrix M) (hP : (Matrix.of fun i j => P.prob i j).IsPrimitive) :
+    (P : StochasticMatrix M) (hP : P.toMatrix.IsPrimitive) :
     let Q : Matrix (Fin (M + 1)) (Fin (M + 1)) ℝ := Matrix.of fun i j => (P.prob i j) ^ 2
     ∃ (r c C : ℝ) (a : Fin (M + 1) → ℝ), 0 < r ∧ 0 < c ∧ c ≤ C ∧
       (∀ i, 0 < a i) ∧ Q *ᵥ a = r • a ∧

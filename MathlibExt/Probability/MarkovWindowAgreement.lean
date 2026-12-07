@@ -15,8 +15,9 @@ public import Mathlib.MeasureTheory.Measure.Real
 /-!
 # Agreement of two finite-state windows
 
-The two sequences live on separate sample spaces. Agreement is measured under the product law,
-so the definition does not require a separate independence witness or a common sample space.
+The two sequences live on separate sample spaces. Agreement is measured under the product of
+their measures. When both measures are probability measures, the product law supplies the
+independent joint law without a separate independence hypothesis.
 -/
 
 @[expose] public section
@@ -27,9 +28,11 @@ open MeasureTheory
 
 variable {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ] {M : ℕ}
 
-/-- The product-law mass of agreement of `k` consecutive letters, starting at time `s` in `X`
-and time `t` in `Y`. The first compared letters are `X s` and `Y t`; there are no comparisons for
-`k = 0`. When the coordinates are measurable (as for finite Markov chains), the set is an event.
+/-- The real-valued mass under the product measure `μ.prod ν` of agreement of `k` consecutive
+letters, starting at time `s` in `X` and time `t` in `Y`. The first compared letters are `X s` and
+`Y t`; there are no comparisons for `k = 0`. For general measures this is `Measure.real` of the
+agreement set, which sends infinite mass to zero. When both measures are probability measures
+and the compared coordinates are measurable, it is the probability of the agreement event.
 
 Source: R. Arratia and M. S. Waterman, *An Erdős–Rényi law with shifts*, Advances in Mathematics
 55 (1985), 13–23, Theorem 3 and equation (9), <https://doi.org/10.1016/0001-8708(85)90003-9>. -/
@@ -37,7 +40,8 @@ public noncomputable def windowAgreementProbability (μ : Measure Ω) (ν : Meas
     (X : ℕ → Ω → Fin (M + 1)) (Y : ℕ → Ξ → Fin (M + 1)) (s t k : ℕ) : ℝ :=
   (μ.prod ν).real {ω | ∀ j < k, X (s + j) ω.1 = Y (t + j) ω.2}
 
-/-- Empty windows agree with probability one, independently of their starting times. -/
+/-- Under probability measures `μ` and `ν`, empty windows agree with probability one,
+independently of their starting times. No coordinate measurability is needed for an empty window. -/
 public theorem windowAgreementProbability_zero (μ : Measure Ω) (ν : Measure Ξ)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (X : ℕ → Ω → Fin (M + 1)) (Y : ℕ → Ξ → Fin (M + 1)) (s t : ℕ) :
