@@ -25352,6 +25352,7 @@
   "WantedExt/Biology/DescribingFunctionErrorWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Describing function approximation of biomolecular systems", "folder": "describing-function-approximation-of-biomolecular-systems"},
   "WantedExt/Biology/DetectionAndGuessingWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/DeviationRegressionModelWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO", "folder": "multi-locus-gwas-by-screening-and-em-bayesian-lasso"},
+  "WantedExt/Biology/DifferenceVersusMeanWanted": {"to": "Biology/physiology", "title": "Health Science and Technology"},
   "WantedExt/Biology/DiffusiveSISConcentrationWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/DirectEnvironmentalReproductionWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Fomite-mediated transmission with vaccination"},
   "WantedExt/Biology/DirichletCanningsHaldaneWanted": {"to": "Biology/population-genetics", "title": "Haldane's survival probability of a beneficial mutation"},
