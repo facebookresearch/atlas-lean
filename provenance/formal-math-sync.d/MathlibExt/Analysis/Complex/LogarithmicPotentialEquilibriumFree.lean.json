@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/LogarithmicPotentialEquilibriumFree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8300b3309073af98d2868ae324b8b51abdeeaaf77cdc8af3f838765d3c71fc93", "rationale": "Moved from WantedExt/Analysis/LogarithmicPotentialEquilibriumFreeWanted.lean when the wanted statement was proved; same names and statements. Also: a dated status line records that the Lean statement is proved in this library. The credit quotes Eremenko's 2015 note on equilibrium points."}
+  ]
+}

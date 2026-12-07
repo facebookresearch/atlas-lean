@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/RealZerosParityChangeBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "41b3494801a87a1eed3cee0510382411fc0645435f4163947df721c4331117ce", "rationale": "Move the public definitions and historical docstrings from WantedExt/Algebra/RealZerosParityChangeBoundWanted.lean and prove the unchanged refutation using the split-root counterexample and exact integer certificates. Also: Correct the module introduction to distinguish the conjecture from its refutation. Also: a dated status line records that the Lean statement is proved in this library."}
+  ]
+}
