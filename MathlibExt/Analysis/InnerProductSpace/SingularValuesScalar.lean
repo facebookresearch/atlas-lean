@@ -111,8 +111,6 @@ theorem IsSymmetric.eigenvalues_smul_nonneg {E : Type uE} [NormedAddCommGroup E]
       _ = Matrix.diagonal (rC • fun i => (hT.eigenvalues hm i : 𝕜)) := by
           rw [Matrix.diagonal_smul]
       _ = _ := by rw [hInner]
-  have hC1 : U.charpoly = Finset.univ.prod fun i : Fin m =>
-      (X - C ((hU.eigenvalues hm i : 𝕜)) : 𝕜[X]) := hU.charpoly_eq hm
   have hC2 : U.charpoly = Finset.univ.prod fun i : Fin m =>
       (X - C (((r * hT.eigenvalues hm i : ℝ) : 𝕜)) : 𝕜[X]) := by
     calc U.charpoly = (U.toMatrix b.toBasis b.toBasis).charpoly := by
@@ -121,108 +119,29 @@ theorem IsSymmetric.eigenvalues_smul_nonneg {E : Type uE} [NormedAddCommGroup E]
           (fun i => ((r * hT.eigenvalues hm i : ℝ) : 𝕜))).charpoly := by
           rw [hUmat]
       _ = _ := by rw [Matrix.charpoly_diagonal]
-  have hP :
-      Finset.univ.prod
-          (fun i : Fin m => (X - C ((hU.eigenvalues hm i : 𝕜)) : 𝕜[X])) =
-        Finset.univ.prod fun i : Fin m =>
-          (X - C (((r * hT.eigenvalues hm i : ℝ) : 𝕜)) : 𝕜[X]) := by
-    rw [← hC1, ← hC2]
-  have hR1 :
-      (Finset.univ.prod fun i : Fin m =>
-          (X - C ((hU.eigenvalues hm i : 𝕜)) : 𝕜[X])).roots =
-        (Finset.univ.val.map fun i : Fin m =>
-          (hU.eigenvalues hm i : 𝕜)) := by
-    have heq :
-        Finset.univ.prod
-            (fun i : Fin m => (X - C ((hU.eigenvalues hm i : 𝕜)) : 𝕜[X])) =
-          ((Finset.univ.val.map fun i : Fin m =>
-              (hU.eigenvalues hm i : 𝕜)).map fun a => X - C a).prod := by
-      rw [Finset.prod_eq_multiset_prod, Multiset.map_map]; rfl
-    rw [heq, Polynomial.roots_multiset_prod_X_sub_C]
-  have hR2 :
-      (Finset.univ.prod fun i : Fin m =>
-          (X - C (((r * hT.eigenvalues hm i : ℝ) : 𝕜)) : 𝕜[X])).roots =
-        (Finset.univ.val.map fun i : Fin m =>
-          ((r * hT.eigenvalues hm i : ℝ) : 𝕜)) := by
-    have heq :
-        Finset.univ.prod (fun i : Fin m =>
-            (X - C (((r * hT.eigenvalues hm i : ℝ) : 𝕜)) : 𝕜[X])) =
-          ((Finset.univ.val.map fun i : Fin m =>
-              ((r * hT.eigenvalues hm i : ℝ) : 𝕜)).map
-            fun a => X - C a).prod := by
-      rw [Finset.prod_eq_multiset_prod, Multiset.map_map]; rfl
-    rw [heq, Polynomial.roots_multiset_prod_X_sub_C]
-  have hRoots :
-      (Finset.univ.val.map fun i : Fin m =>
-          (hU.eigenvalues hm i : 𝕜) : Multiset 𝕜) =
-        (Finset.univ.val.map fun i : Fin m =>
-          ((r * hT.eigenvalues hm i : ℝ) : 𝕜)) := by
-    rw [← hR1, ← hR2, hP]
-  have hOf :
-      (Finset.univ.val.map fun i : Fin m =>
-          hU.eigenvalues hm i : Multiset ℝ).map ((↑) : ℝ → 𝕜) =
-        (Finset.univ.val.map fun i : Fin m =>
-            r * hT.eigenvalues hm i).map ((↑) : ℝ → 𝕜) := by
-    have hl :
-        (Finset.univ.val.map fun i : Fin m =>
-            hU.eigenvalues hm i).map ((↑) : ℝ → 𝕜) =
-          Finset.univ.val.map fun i : Fin m =>
-            (hU.eigenvalues hm i : 𝕜) := by
-      rw [Multiset.map_map]; rfl
-    have hr2 :
-        (Finset.univ.val.map fun i : Fin m =>
-            r * hT.eigenvalues hm i).map ((↑) : ℝ → 𝕜) =
-          Finset.univ.val.map fun i : Fin m =>
-            ((r * hT.eigenvalues hm i : ℝ) : 𝕜) := by
-      rw [Multiset.map_map]; rfl
-    rw [hl, hr2, hRoots]
-  have hRe :
-      (Finset.univ.val.map fun i : Fin m =>
-          hU.eigenvalues hm i : Multiset ℝ) =
-        (Finset.univ.val.map fun i : Fin m =>
-          r * hT.eigenvalues hm i) :=
-    (Multiset.map_injective RCLike.ofReal_injective) hOf
-  have h_ofFn1 :
-      (List.ofFn (hU.eigenvalues hm) : Multiset ℝ) =
-        Finset.univ.val.map fun i : Fin m => hU.eigenvalues hm i := by
-    calc (List.ofFn (hU.eigenvalues hm) : Multiset ℝ)
-        = ↑(List.ofFn (hU.eigenvalues hm)) := rfl
-      _ = ↑((List.finRange m).map (hU.eigenvalues hm)) := by
-          rw [List.ofFn_eq_map]
-      _ = (↑(List.finRange m) : Multiset (Fin m)).map
-          (hU.eigenvalues hm) := rfl
-      _ = Finset.univ.val.map fun i : Fin m =>
-          hU.eigenvalues hm i := by
-          rw [← Finset.val_univ_fin]
-  have h_ofFn2 :
-      (List.ofFn (fun i => r * hT.eigenvalues hm i) : Multiset ℝ) =
-        Finset.univ.val.map fun i : Fin m =>
-          r * hT.eigenvalues hm i := by
-    calc (List.ofFn (fun i => r * hT.eigenvalues hm i) : Multiset ℝ)
-        = ↑(List.ofFn (fun i => r * hT.eigenvalues hm i)) := rfl
-      _ = ↑((List.finRange m).map
-          (fun i => r * hT.eigenvalues hm i)) := by
-          rw [List.ofFn_eq_map]
-      _ = (↑(List.finRange m) : Multiset (Fin m)).map
-          (fun i => r * hT.eigenvalues hm i) := rfl
-      _ = Finset.univ.val.map fun i : Fin m =>
-          r * hT.eigenvalues hm i := by
-          rw [← Finset.val_univ_fin]
-  have hPerm : List.Perm (List.ofFn (hU.eigenvalues hm))
-      (List.ofFn fun i => r * hT.eigenvalues hm i) := by
-    rw [← Multiset.coe_eq_coe]
-    calc (List.ofFn (hU.eigenvalues hm) : Multiset ℝ)
-        = Finset.univ.val.map _ := h_ofFn1
-       _ = Finset.univ.val.map fun i => r * hT.eigenvalues hm i := hRe
-       _ = (List.ofFn fun i => r * hT.eigenvalues hm i : Multiset ℝ) :=
-          h_ofFn2.symm
-  have hs1 : (List.ofFn (hU.eigenvalues hm)).SortedGE := by
-    exact (hU.eigenvalues_antitone hm).sortedGE_ofFn
+  have hRoots : U.charpoly.roots =
+      Finset.univ.val.map fun i : Fin m => ((r * hT.eigenvalues hm i : ℝ) : 𝕜) := by
+    rw [hC2, Finset.prod_eq_multiset_prod]
+    simpa only [Multiset.map_map, Function.comp_def] using
+      (Polynomial.roots_multiset_prod_X_sub_C
+        (Finset.univ.val.map fun i : Fin m => ((r * hT.eigenvalues hm i : ℝ) : 𝕜)))
   have hs2 : (List.ofFn fun i => r * hT.eigenvalues hm i).SortedGE := by
     apply Antitone.sortedGE_ofFn
     intro i j hij
     exact mul_le_mul_of_nonneg_left (hT.eigenvalues_antitone hm hij) hr
-  have hEqList := hPerm.eq_of_sortedGE hs1 hs2
+  have hEqList :
+      List.ofFn (hU.eigenvalues hm) = List.ofFn fun i => r * hT.eigenvalues hm i := by
+    rw [← hU.sort_roots_charpoly_eq_eigenvalues hm, hRoots, Multiset.map_map]
+    calc (Finset.univ.val.map (RCLike.re ∘ fun i : Fin m =>
+            ((r * hT.eigenvalues hm i : ℝ) : 𝕜))).sort (· ≥ ·)
+        = ((List.ofFn fun i => r * hT.eigenvalues hm i : List ℝ) : Multiset ℝ).sort
+            (· ≥ ·) := by
+          rw [← Fin.univ_val_map]
+          congr
+          funext i
+          exact RCLike.ofReal_re (r * hT.eigenvalues hm i)
+      _ = List.ofFn fun i => r * hT.eigenvalues hm i := by
+          rw [Multiset.coe_sort, List.mergeSort_eq_self _ hs2.pairwise]
   have hEqFun : hU.eigenvalues hm = fun i => r * hT.eigenvalues hm i := by
     rw [← List.ofFn_inj]
     exact hEqList
