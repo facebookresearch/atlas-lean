@@ -14,4 +14,5 @@
 - TOPP 64: [Unfolding a genus-zero polycube on the square grid](unfolding-a-genus-zero-polycube-on-the-square-grid.md)
 - TOPP 72: [Immersed polyhedral spheres made from regular pentagons](immersed-polyhedral-spheres-made-from-regular-pentagons.md)
 - TOPP 76: [Polyhedra with a constant number of silhouette edges](polyhedra-with-a-constant-number-of-silhouette-edges.md)
-- TOPP 77: [Single-path unfoldings of convex polyhedra](single-path-unfoldings-of-convex-polyhedra.md)
+- [TOPP 77: Zipper unfoldings of convex polyhedra](zipper-unfoldings-of-convex-polyhedra.md)
+- [A convex polyhedron without a Hamiltonian path in its edge graph](convex-polyhedron-without-hamiltonian-path.md) — the edge-only obstruction.
