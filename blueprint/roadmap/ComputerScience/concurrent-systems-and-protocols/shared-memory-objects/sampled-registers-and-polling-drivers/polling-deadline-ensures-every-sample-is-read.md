@@ -11,7 +11,9 @@ $$\frac{C_{\mathrm{poll}} + C_{\mathrm{read}} + C_{\mathrm{irq}} + C_{\mathrm{bu
 then every publication is read before the next one occurs: no publication is overwritten, and the $k$-th successful read
 returns publication $k$. So the driver may pair the $k$-th sample it reads with the acquisition time $t_k$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Reads of an overwrite-newest register return increasing publications](overwrite-register-reads-return-increasing-publications.md)
 

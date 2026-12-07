@@ -27414,6 +27414,7 @@
   "WantedExt/ComputerScience/PlaintextIntegrityWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Symmetric encryption security notions"},
   "WantedExt/ComputerScience/PlanarConvexHullWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
+  "WantedExt/ComputerScience/PollingDeadlineWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Shared-memory objects"},
   "WantedExt/ComputerScience/PolygonTriangulationWanted": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "WantedExt/ComputerScience/PrefixFreePRFEncodingWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
   "WantedExt/ComputerScience/PrefixFreePRFWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
