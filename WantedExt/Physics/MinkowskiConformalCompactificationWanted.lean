@@ -37,11 +37,12 @@ public abbrev Ambient := Fin 6 → ℝ
 public noncomputable def minkowskiQuad (x : Minkowski) : ℝ :=
   (x 0) ^ 2 - (x 1) ^ 2 - (x 2) ^ 2 - (x 3) ^ 2
 
-/-- The Minkowski bilinear form `η(x, y)`. -/
+/-- The Minkowski bilinear form `η(x, y) = x_0 y_0 - x_1 y_1 - x_2 y_2 - x_3 y_3`. -/
 public noncomputable def minkowskiBilin (x y : Minkowski) : ℝ :=
   x 0 * y 0 - x 1 * y 1 - x 2 * y 2 - x 3 * y 3
 
-/-- The standard Minkowski bilinear form on `Fin 4 → ℝ`, used for signatures. -/
+/-- The standard Minkowski bilinear form `x_0 y_0 - x_1 y_1 - x_2 y_2 - x_3 y_3` on
+`Fin 4 → ℝ`, used for signatures. -/
 public noncomputable def stdBilin (x y : Fin 4 → ℝ) : ℝ :=
   x 0 * y 0 - x 1 * y 1 - x 2 * y 2 - x 3 * y 3
 
@@ -65,7 +66,7 @@ public noncomputable def iotaRep (x : Minkowski) : Ambient :=
 public noncomputable def nullQuadric : Set (ℙ ℝ Ambient) :=
   {p | ∃ X : Ambient, ∃ _hX : X ≠ 0, Projectivization.mk ℝ X _hX = p ∧ ambientQuad X = 0}
 
-/-- The conformal embedding `ι(x) = [x : 1 : η(x, x)]` of Minkowski space into `Q`. -/
+/-- The map `ι(x) = [x : 1 : η(x, x)]` from Minkowski space into `Q`. -/
 public noncomputable def iota (x : Minkowski) : ↥nullQuadric :=
   have hne : iotaRep x ≠ 0 := by
     intro h
