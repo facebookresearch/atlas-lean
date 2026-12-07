@@ -22,6 +22,7 @@ import Mathlib.Data.Nat.Prime.Int
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Tauto
 
 /-!
 # Polynomial lifts modulo a prime square
@@ -431,6 +432,204 @@ public theorem card_common_lift_padicVal_of_gradients_independent {p : ℕ} (hp 
     rw [hS]
     refine (card_filter_preimage E hE _).trans ?_
     exact Finset.card_singleton _
+
+-- For dependent nonzero gradients, the two affine zero sets either agree or are disjoint.
+private lemma dependent_affine_zero {K : Type*} [Field K]
+    (a b c d e f x y : K) (h₁ : ¬ (a = 0 ∧ b = 0)) (h₂ : ¬ (d = 0 ∧ e = 0))
+    (hdet : a * e - b * d = 0) :
+    let R := a * f - c * d = 0 ∧ b * f - c * e = 0
+    let u := x * a + y * b + c
+    let v := x * d + y * e + f
+    (R → (u = 0 ↔ v = 0)) ∧ (¬ R → ¬ (u = 0 ∧ v = 0)) := by
+  intro R u v
+  have compare (s t offset : K) (hs : s ≠ 0) (ht : t ≠ 0) (hc : R ↔ offset = 0)
+      (h : s * v = t * u + offset) :
+      (R → (u = 0 ↔ v = 0)) ∧ (¬ R → ¬ (u = 0 ∧ v = 0)) := by
+    constructor
+    · intro hR
+      rw [hc.mp hR, add_zero] at h
+      constructor
+      · intro hu
+        rw [hu, mul_zero] at h
+        exact (mul_eq_zero.mp h).resolve_left hs
+      · intro hv
+        rw [hv, mul_zero] at h
+        exact (mul_eq_zero.mp h.symm).resolve_left ht
+    · rintro hR ⟨hu, hv⟩
+      apply hR ∘ hc.mpr
+      simpa only [hu, hv, mul_zero, zero_add] using h.symm
+  by_cases ha : a = 0
+  · have hb : b ≠ 0 := fun h ↦ h₁ ⟨ha, h⟩
+    have hd : d = 0 := (mul_eq_zero.mp (by simpa only [ha, zero_mul] using
+      (sub_eq_zero.mp hdet).symm)).resolve_left hb
+    have he : e ≠ 0 := fun h ↦ h₂ ⟨hd, h⟩
+    apply compare b e (b * f - c * e) hb he
+    · simp [R, ha, hd]
+    · dsimp only [u, v]
+      rw [ha, hd]
+      ring
+  · have hd : d ≠ 0 := by
+      intro h
+      have he : a * e = 0 := by simpa only [h, mul_zero] using sub_eq_zero.mp hdet
+      exact h₂ ⟨h, (mul_eq_zero.mp he).resolve_left ha⟩
+    apply compare a d (a * f - c * d) ha hd
+    · change (a * f - c * d = 0 ∧ b * f - c * e = 0) ↔ a * f - c * d = 0
+      refine ⟨And.left, fun h ↦ ⟨h, (mul_eq_zero.mp ?_).resolve_left ha⟩⟩
+      linear_combination b * h - c * hdet
+    · dsimp only [u, v]
+      linear_combination y * hdet
+
+/-- **Common lifts of two points with dependent gradients.** Let $p$ be a prime, let
+$f \in \mathbb{Z}[x, y]$ have partial derivatives $f_x$ and $f_y$, and let $(r_1, s_1)$ and
+$(r_2, s_2)$ be pairs of integers in $\{0, \dots, p - 1\}$ with $p \mid f(r_i, s_i)$ for
+$i = 1, 2$. Write $a_i = f_x(r_i, s_i)$, $b_i = f_y(r_i, s_i)$ and $c_i = f(r_i, s_i)/p$.
+Suppose that for each $i$ the integers $a_i$ and $b_i$ are not both divisible by $p$, and that
+$p \mid a_1 b_2 - b_1 a_2$. Write $F_i(k, l) = f(r_i + kp, s_i + lp)$, and among the pairs
+$(k, l)$ with $0 \le k, l < p$ let $n_1$ be the number with $p \mid F_i(k, l)$ and
+$p^2 \nmid F_i(k, l)$ for both $i$, let $n_2$ be the number with $p^2 \mid F_1(k, l)$,
+$p \mid F_2(k, l)$ and $p^2 \nmid F_2(k, l)$, and let $n_3$ be the number with
+$p^2 \mid F_1(k, l)$ and $p^2 \mid F_2(k, l)$. If $p$ divides both $a_1 c_2 - c_1 a_2$ and
+$b_1 c_2 - c_1 b_2$ (the matrix with rows $(a_i, b_i, c_i)$ has rank $1$ modulo $p$), then
+$n_1 = p(p - 1)$, $n_2 = 0$ and $n_3 = p$. Otherwise (rank $2$) $n_1 = p(p - 2)$, $n_2 = p$
+and $n_3 = 0$.
+
+The source assumes only that $f$ has no zero modulo $p^2$ at which $f_x \equiv f_y \equiv 0
+\pmod p$ and that one column is non-zero. The counts need both gradients $(a_i, b_i)$ non-zero
+modulo $p$, which the paper's Case 2 uses. Without this they fail for $f = -x^2 + y^2 - x - 1$,
+$p = 3$, $(r_1, s_1) = (0, 1)$, $(r_2, s_2) = (1, 0)$: the gradient vanishes at $(1, 0)$, the
+rank is $2$, and $(n_1, n_2, n_3) = (6, 3, 0)$ rather than $(3, 3, 0)$.
+
+Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
+Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82,
+Proposition 4 (`integers-2026-A82-prop-4`). -/
+public theorem card_common_lift_padicVal_of_gradients_dependent {p : ℕ} (hp : p.Prime)
+    (f : MvPolynomial (Fin 2) ℤ) {r₁ s₁ r₂ s₂ : ℕ} (hr₁ : r₁ < p) (hs₁ : s₁ < p) (hr₂ : r₂ < p)
+    (hs₂ : s₂ < p) (h₁ : (p : ℤ) ∣ MvPolynomial.eval ![(r₁ : ℤ), s₁] f)
+    (h₂ : (p : ℤ) ∣ MvPolynomial.eval ![(r₂ : ℤ), s₂] f)
+    (hns₁ : ¬ ((p : ℤ) ∣ MvPolynomial.eval ![(r₁ : ℤ), s₁] (MvPolynomial.pderiv 0 f) ∧
+      (p : ℤ) ∣ MvPolynomial.eval ![(r₁ : ℤ), s₁] (MvPolynomial.pderiv 1 f)))
+    (hns₂ : ¬ ((p : ℤ) ∣ MvPolynomial.eval ![(r₂ : ℤ), s₂] (MvPolynomial.pderiv 0 f) ∧
+      (p : ℤ) ∣ MvPolynomial.eval ![(r₂ : ℤ), s₂] (MvPolynomial.pderiv 1 f)))
+    (hdep : (p : ℤ) ∣
+      MvPolynomial.eval ![(r₁ : ℤ), s₁] (MvPolynomial.pderiv 0 f) *
+          MvPolynomial.eval ![(r₂ : ℤ), s₂] (MvPolynomial.pderiv 1 f) -
+        MvPolynomial.eval ![(r₁ : ℤ), s₁] (MvPolynomial.pderiv 1 f) *
+          MvPolynomial.eval ![(r₂ : ℤ), s₂] (MvPolynomial.pderiv 0 f)) :
+    let a₁ := MvPolynomial.eval ![(r₁ : ℤ), s₁] (MvPolynomial.pderiv 0 f)
+    let b₁ := MvPolynomial.eval ![(r₁ : ℤ), s₁] (MvPolynomial.pderiv 1 f)
+    let c₁ := MvPolynomial.eval ![(r₁ : ℤ), s₁] f / p
+    let a₂ := MvPolynomial.eval ![(r₂ : ℤ), s₂] (MvPolynomial.pderiv 0 f)
+    let b₂ := MvPolynomial.eval ![(r₂ : ℤ), s₂] (MvPolynomial.pderiv 1 f)
+    let c₂ := MvPolynomial.eval ![(r₂ : ℤ), s₂] f / p
+    let rankOne : Prop := (p : ℤ) ∣ a₁ * c₂ - c₁ * a₂ ∧ (p : ℤ) ∣ b₁ * c₂ - c₁ * b₂
+    let F₁ : ℕ × ℕ → ℤ := fun kl =>
+      MvPolynomial.eval ![(r₁ : ℤ) + kl.1 * p, (s₁ : ℤ) + kl.2 * p] f
+    let F₂ : ℕ × ℕ → ℤ := fun kl =>
+      MvPolynomial.eval ![(r₂ : ℤ) + kl.1 * p, (s₂ : ℤ) + kl.2 * p] f
+    let one : ℤ → Prop := fun v => (p : ℤ) ∣ v ∧ ¬ (p : ℤ) ^ 2 ∣ v
+    let n₁ := ((Finset.range p ×ˢ Finset.range p).filter fun kl : ℕ × ℕ =>
+      one (F₁ kl) ∧ one (F₂ kl)).card
+    let n₂ := ((Finset.range p ×ˢ Finset.range p).filter fun kl : ℕ × ℕ =>
+      (p : ℤ) ^ 2 ∣ F₁ kl ∧ one (F₂ kl)).card
+    let n₃ := ((Finset.range p ×ˢ Finset.range p).filter fun kl : ℕ × ℕ =>
+      (p : ℤ) ^ 2 ∣ F₁ kl ∧ (p : ℤ) ^ 2 ∣ F₂ kl).card
+    (rankOne → n₁ = p * (p - 1) ∧ n₂ = 0 ∧ n₃ = p) ∧
+      (¬ rankOne → n₁ = p * (p - 2) ∧ n₂ = p ∧ n₃ = 0) := by
+  letI : Fact p.Prime := ⟨hp⟩
+  intro a₁ b₁ c₁ a₂ b₂ c₂ rankOne F₁ F₂ one n₁ n₂ n₃
+  let S := Finset.range p ×ˢ Finset.range p
+  let Z₁ := S.filter fun z => (p : ℤ) ^ 2 ∣ F₁ z
+  let Z₂ := S.filter fun z => (p : ℤ) ^ 2 ∣ F₂ z
+  let L₁ (z : ℕ × ℕ) : ZMod p := (z.1 : ZMod p) * a₁ + (z.2 : ZMod p) * b₁ + c₁
+  let L₂ (z : ℕ × ℕ) : ZMod p := (z.1 : ZMod p) * a₂ + (z.2 : ZMod p) * b₂ + c₂
+  have he₁ : eval ![(r₁ : ℤ), s₁] f = (p : ℤ) * c₁ := by
+    rw [mul_comm]
+    exact (Int.ediv_mul_cancel h₁).symm
+  have he₂ : eval ![(r₂ : ℤ), s₂] f = (p : ℤ) * c₂ := by
+    rw [mul_comm]
+    exact (Int.ediv_mul_cancel h₂).symm
+  have hl₁ (z : ℕ × ℕ) : (p : ℤ) ∣ F₁ z ∧ ((p : ℤ) ^ 2 ∣ F₁ z ↔ L₁ z = 0) :=
+    lift_char f r₁ s₁ z.1 z.2 a₁ b₁ c₁ rfl rfl he₁
+  have hl₂ (z : ℕ × ℕ) : (p : ℤ) ∣ F₂ z ∧ ((p : ℤ) ^ 2 ∣ F₂ z ↔ L₂ z = 0) :=
+    lift_char f r₂ s₂ z.1 z.2 a₂ b₂ c₂ rfl rfl he₂
+  have cast_dvd (v : ℤ) : (v : ZMod p) = 0 ↔ (p : ℤ) ∣ v :=
+    ZMod.intCast_zmod_eq_zero_iff_dvd _ _
+  have cast_minor (a b c d : ℤ) :
+      (p : ℤ) ∣ a * d - b * c ↔ (a : ZMod p) * d - (b : ZMod p) * c = 0 := by
+    simpa only [Int.cast_sub, Int.cast_mul] using (cast_dvd (a * d - b * c)).symm
+  have hn₁ : ¬ ((a₁ : ZMod p) = 0 ∧ (b₁ : ZMod p) = 0) :=
+    fun h => hns₁ ⟨(cast_dvd a₁).mp h.1, (cast_dvd b₁).mp h.2⟩
+  have hn₂ : ¬ ((a₂ : ZMod p) = 0 ∧ (b₂ : ZMod p) = 0) :=
+    fun h => hns₂ ⟨(cast_dvd a₂).mp h.1, (cast_dvd b₂).mp h.2⟩
+  have hdet := (cast_minor a₁ b₁ a₂ b₂).mp hdep
+  have hR : rankOne ↔ (a₁ : ZMod p) * c₂ - (c₁ : ZMod p) * a₂ = 0 ∧
+      (b₁ : ZMod p) * c₂ - (c₁ : ZMod p) * b₂ = 0 :=
+    and_congr (cast_minor a₁ c₁ a₂ c₂) (cast_minor b₁ c₁ b₂ c₂)
+  have hline (z : ℕ × ℕ) : (rankOne → (L₁ z = 0 ↔ L₂ z = 0)) ∧
+      (¬ rankOne → ¬ (L₁ z = 0 ∧ L₂ z = 0)) := by
+    have h := dependent_affine_zero (a₁ : ZMod p) b₁ c₁ a₂ b₂ c₂ z.1 z.2 hn₁ hn₂ hdet
+    exact ⟨fun hr => h.1 (hR.mp hr), fun hr => h.2 (fun hr' => hr (hR.mpr hr'))⟩
+  have hS : S.card = p * p := by simp only [S, Finset.card_product, Finset.card_range]
+  have hsize (m : ℕ) (hm : m ≤ p) : p * p = p * (p - m) + p * m := by
+    rw [← Nat.mul_add, Nat.sub_add_cancel hm]
+  -- The complements of these zero sets are the single-point valuation-one lifts.
+  have zero_card (F : ℕ × ℕ → ℤ) (hdiv : ∀ z, (p : ℤ) ∣ F z)
+      (hc : (S.filter fun z => one (F z)).card = p * (p - 1)) :
+      (S.filter fun z => (p : ℤ) ^ 2 ∣ F z).card = p := by
+    have hcom : (S.filter fun z => one (F z)) =
+        S.filter (fun z => ¬ (p : ℤ) ^ 2 ∣ F z) := by
+      apply Finset.filter_congr
+      intro z _
+      simp only [one, hdiv z, true_and]
+    have h := Finset.card_filter_add_card_filter_not (s := S) (fun z => (p : ℤ) ^ 2 ∣ F z)
+    rw [← hcom, hc, hS, hsize 1 hp.pos, Nat.mul_one] at h
+    omega
+  have hc₁ : Z₁.card = p := zero_card F₁ (fun z => (hl₁ z).1)
+    (card_lift_padicVal_eq_one hp f hr₁ hs₁ h₁ hns₁)
+  have hc₂ : Z₂.card = p := zero_card F₂ (fun z => (hl₂ z).1)
+    (card_lift_padicVal_eq_one hp f hr₂ hs₂ h₂ hns₂)
+  have hsub₁ : Z₁ ⊆ S := Finset.filter_subset _ _
+  have hsub₂ : Z₂ ⊆ S := Finset.filter_subset _ _
+  have hcount₁ : n₁ = (S \ (Z₁ ∪ Z₂)).card := by
+    apply congrArg Finset.card
+    ext z
+    simp only [n₁, Z₁, Z₂, Finset.mem_sdiff, Finset.mem_union, Finset.mem_filter,
+      one, (hl₁ z).1, (hl₂ z).1, true_and]
+    tauto
+  have hcount₂ : n₂ = (Z₁ \ Z₂).card := by
+    apply congrArg Finset.card
+    ext z
+    simp only [n₂, Z₁, Z₂, Finset.mem_sdiff, Finset.mem_filter, one, (hl₂ z).1, true_and]
+    tauto
+  have hcount₃ : n₃ = (Z₁ ∩ Z₂).card := by
+    apply congrArg Finset.card
+    ext z
+    simp only [n₃, Z₁, Z₂, Finset.mem_inter, Finset.mem_filter]
+    tauto
+  rw [hcount₁, hcount₂, hcount₃]
+  constructor
+  · intro hr
+    have heq : Z₁ = Z₂ := by
+      ext z
+      simp only [Z₁, Z₂, Finset.mem_filter, (hl₁ z).2, (hl₂ z).2,
+        (hline z).1 hr]
+    have hunion : Z₁ ∪ Z₂ = Z₂ := by simp [heq]
+    refine ⟨?_, by simp [heq], by simpa [heq] using hc₂⟩
+    rw [hunion, Finset.card_sdiff_of_subset hsub₂, hS, hc₂, hsize 1 hp.pos, Nat.mul_one]
+    omega
+  · intro hr
+    have hdis : Disjoint Z₁ Z₂ := Finset.disjoint_left.mpr fun z hz₁ hz₂ =>
+      (hline z).2 hr ⟨(hl₁ z).2.mp (Finset.mem_filter.mp hz₁).2,
+        (hl₂ z).2.mp (Finset.mem_filter.mp hz₂).2⟩
+    have hs : Z₁ ∪ Z₂ ⊆ S := Finset.union_subset hsub₁ hsub₂
+    have hd : Z₁ \ Z₂ = Z₁ := by
+      ext z
+      exact ⟨fun hz => (Finset.mem_sdiff.mp hz).1, fun hz =>
+        Finset.mem_sdiff.mpr ⟨hz, fun hz₂ => Finset.disjoint_left.mp hdis hz hz₂⟩⟩
+    rw [Finset.disjoint_iff_inter_eq_empty.mp hdis, Finset.card_empty, hd, hc₁]
+    rw [Finset.card_sdiff_of_subset hs, Finset.card_union_of_disjoint hdis, hc₁, hc₂, hS,
+      hsize 2 hp.two_le, Nat.mul_two]
+    exact ⟨by omega, rfl, rfl⟩
 
 /-- Divisibility by `p` of a polynomial value is unchanged by a lift. -/
 private lemma padicVal_dvd_eval_lift_iff (f : MvPolynomial (Fin 2) ℤ) (r s k l p : ℤ) :
