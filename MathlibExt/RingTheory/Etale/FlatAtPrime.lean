@@ -16,8 +16,8 @@ public import Mathlib.RingTheory.Unramified.LocalRing
 
 * `Algebra.isEtaleAt_iff_map_eq_of_flat`: a flat algebra `S` of finite presentation over `R` is
   étale at a prime `q` over `p` if and only if the residue field extension `κ(q) / κ(p)` is
-  separable and `p S_q` is the maximal ideal of `S_q`, that is, if and only if its fibre over `p`
-  is unramified, hence étale, at `q`.
+  finite separable and `p S_q` is the maximal ideal of `S_q`, that is, if and only if its fibre
+  over `p` is unramified, hence étale, at `q`.
 
 An étale algebra is unramified, and Mathlib's `Algebra.IsEtaleAt.of_isUnramifiedAt_of_flat` gives
 the converse for a flat algebra of finite presentation; `Algebra.isUnramifiedAt_iff_map_eq`
@@ -37,10 +37,10 @@ variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
 /-- **Étaleness of a flat algebra at a prime.** Let `S` be a flat `R`-algebra of finite
 presentation, `q` a prime of `S` and `p` the prime of `R` under it. Then `S` is étale over `R` at
-`q` if and only if the residue field extension `κ(q) / κ(p)` is separable and `p S_q` is the maximal
-ideal of `S_q`, that is, if and only if the fibre of `S` over `p` is unramified, hence étale, at
-`q`. This is the Stacks project, Morphisms of Schemes, Lemma 29.37.15 (Tag 02GU), conditions (1)
-and (6), for a flat morphism. -/
+`q` if and only if the residue field extension `κ(q) / κ(p)` is finite separable and `p S_q` is the
+maximal ideal of `S_q`, that is, if and only if the fibre of `S` over `p` is unramified, hence
+étale, at `q`. This is the Stacks project, Morphisms of Schemes, Lemma 29.37.15 (Tag 02GU),
+conditions (1) and (6), for a flat morphism. -/
 theorem isEtaleAt_iff_map_eq_of_flat [Module.Flat R S] [Algebra.FinitePresentation R S]
     (p : Ideal R) [p.IsPrime] (q : Ideal S) [q.IsPrime] [q.LiesOver p]
     [Algebra (Localization.AtPrime p) (Localization.AtPrime q)]
