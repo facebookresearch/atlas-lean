@@ -42,9 +42,21 @@ private def nonunitSeparator : sameFirst := ⟨fun x ↦ if x then (0, 1) else (
 
 example : nonunitSeparator.val true ≠ nonunitSeparator.val false := by decide
 
+private def outsideFirst (x : Bool) : R := if x then (1, 0) else (0, 0)
+
+private theorem outsideFirst_not_mem : outsideFirst ∉ sameFirst := by
+  intro h
+  change (0 : ZMod 2) = 1 at h
+  exact zero_ne_one h
+
 example : sameFirst ≠ ⊤ := by
   intro ht
-  obtain ⟨f, hf⟩ := (sameFirst.eq_top_iff_unit_difference).mp ht false true (by decide)
+  apply outsideFirst_not_mem
+  rw [ht]
+  trivial
+
+example (f : sameFirst) : ¬ IsUnit (f.val false - f.val true) := by
+  intro hf
   have hzero : (RingHom.fst (ZMod 2) (ZMod 3)) (f.val false - f.val true) = 0 := by
     change (f.val false).1 - (f.val true).1 = 0
     exact sub_eq_zero.mpr f.property
@@ -102,6 +114,30 @@ example : generated.tensorEvalPi (K × K) (indicator ⊗ₜ[K] ((2, 4) : K × K)
     exact one_smul K _
   · rw [Subalgebra.tensorEvalPi_apply, Subalgebra.tensorEval_tmul]
     exact zero_smul K _
+
+private def oppositeIndicator : generated :=
+  (algebraMap K generated 5 - ⟨firstCoordinate, first_mem⟩) *
+    (algebraMap K generated 2 - ⟨secondCoordinate, second_mem⟩)
+
+private def profile (p : Point) : K × K :=
+  if p = (false, true) then (2, 4) else if p = (true, false) then (5, 1) else 0
+
+private def profileTensor : generated ⊗[K] (K × K) :=
+  indicator ⊗ₜ[K] ((2, 4) : K × K) + oppositeIndicator ⊗ₜ[K] ((5, 1) : K × K)
+
+example : generated.tensorEvalPi (K × K) profileTensor = profile := by
+  funext p
+  change (generated.tensorEval (K × K) p) profileTensor = profile p
+  rw [profileTensor, map_add, Subalgebra.tensorEval_tmul, Subalgebra.tensorEval_tmul]
+  have firstRead : indicator.val p = if p = (false, true) then 1 else 0 := by
+    rcases p with ⟨x, y⟩
+    cases x <;> cases y <;> rfl
+  have secondRead : oppositeIndicator.val p = if p = (true, false) then 1 else 0 := by
+    rcases p with ⟨x, y⟩
+    cases x <;> cases y <;> rfl
+  rw [firstRead, secondRead]
+  rcases p with ⟨x, y⟩
+  cases x <;> cases y <;> simp [profile]
 
 example (S : Subalgebra K (Empty → K)) : S = ⊤ :=
   S.eq_top_iff_unit_difference.mpr fun x ↦ x.elim
