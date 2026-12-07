@@ -59,7 +59,7 @@ namespace MathlibExt.GroupTheory.DirectProductFactorCardinalityKourovka21Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 21.58 (M. H. Hooshmand). UnsolvedMath
-record UM-00002567 (`KOU-21.58`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00002567 (`KOU-21.58`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Maximal is Mathlib's `Maximal` for inclusion of subsets; cardinalities are `Cardinal.mk`. Groups are
 taken in `Type`.
