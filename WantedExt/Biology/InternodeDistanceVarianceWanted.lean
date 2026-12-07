@@ -47,15 +47,17 @@ def unrootedSplits {n : ℕ} (G : Finset (Finset (Fin n))) :
     Finset (Finset (Finset (Fin n))) :=
   (G.erase Finset.univ).image fun A => {A, Finset.univ \ A}
 
-/-- Number of unrooted edges separating `x` and `y`, including pendant edges. On the cluster
-set of a labelled binary tree, this is its unrooted graph distance. -/
+/-- Number of unrooted edges separating `x` and `y`, including pendant edges: the splits of
+`unrootedSplits G` that put `x` and `y` on different sides. -/
 noncomputable def internodeDistance {n : ℕ} (G : Finset (Finset (Fin n)))
     (x y : Fin n) : ℕ := by
   classical
   exact ((unrootedSplits G).filter fun s => ∃ A ∈ s, x ∈ A ∧ y ∉ A).card
 
-/-- Atomic product probability for `m` independent MSC gene topologies. Rooted cluster sets
-are sampled, and `internodeDistance` depends only on their unrooted edge splits. -/
+/-- Product over the `m` genes of the MSC weight `geneTreeProb T (· = sample j)` of the rooted
+cluster set `sample j`: the probability of this sample when `T.NonnegLengths`, a signed
+weight otherwise. `internodeDistance` depends only on the unrooted edge splits of these
+cluster sets. -/
 noncomputable def geneSampleProb {n m : ℕ} (T : SpeciesTree n)
     (sample : Fin m → Finset (Finset (Fin n))) : ℝ :=
   ∏ j, geneTreeProb T (· = sample j)
@@ -65,7 +67,8 @@ noncomputable def internodeEstimator {n m : ℕ}
     (sample : Fin m → Finset (Finset (Fin n))) (x y : Fin n) : ℝ :=
   (∑ j, (internodeDistance (sample j) x y : ℝ)) / (m : ℝ)
 
-/-- Expected estimator under the finite product MSC law. -/
+/-- Mean of `internodeEstimator` under the product MSC weights `geneSampleProb`: its
+expectation under the MSC law when `T.NonnegLengths`. -/
 noncomputable def internodeMean {n : ℕ} (T : SpeciesTree n) (m : ℕ) (x y : Fin n) : ℝ :=
   ∑ sample : Fin m → Finset (Finset (Fin n)),
     geneSampleProb T sample * internodeEstimator sample x y
@@ -76,13 +79,13 @@ noncomputable def internodeVariance {n : ℕ} (T : SpeciesTree n) (m : ℕ) (x y
   ∑ sample : Fin m → Finset (Finset (Fin n)),
     geneSampleProb T sample * (internodeEstimator sample x y - internodeMean T m x y) ^ 2
 
-/-- There are universal positive constants `C` and `f₀` such that for every `n ≥ 4` and
-`0 < f ≤ f₀` a rooted binary species tree on exactly `n` distinctly labelled leaves has
-shortest branch length `f` and, for every `m ≥ 1` and every species pair, the variance of
-the average internode distance from `m` independent MSC genes is at least
-`C * d(x,y) / m`. Here `d` counts edges in the unrooted species topology. The maximum
-variance over all pairs is also at least `C * n / m`; its supremum is a maximum because
-the set of pairs is finite and nonempty.
+/-- There are universal positive constants `C` and `f₀` such that for every `n ≥ 4` and `0 < f ≤
+f₀` there is a rooted binary species tree on exactly `n` distinctly labelled leaves, with
+nonnegative stored lengths and shortest branch length `f`, such that for every `m ≥ 1` and every
+species pair the variance of the average internode distance from `m` independent MSC genes is at
+least `C * d(x,y) / m`. Here `d` counts edges in the unrooted species topology. The maximum
+variance over all pairs is also at least `C * n / m`; its supremum is a maximum because the set
+of pairs is finite and nonempty.
 
 The MSC prerequisite samples one lineage per species with pairwise coalescence rate one.
 Pendant lengths are supplied separately, and the unused root value is excluded from the
@@ -90,9 +93,7 @@ minimum. No ultrametricity is assumed. All sums are finite, so no measurability 
 square-integrability hypotheses are needed for these moments.
 
 The sufficiently-small-`f` restriction follows the planned statement: the source prints
-all `f > 0`, but the proof's per-block estimate is a small-`f` estimate. As all branches
-grow long, gene topologies concentrate on the species topology and their variance tends
-to zero, precluding a uniform positive lower bound for all `f > 0`.
+all `f > 0`, but the proof's per-block estimate is a small-`f` estimate.
 
 Source: S. Roch, "On the Variance of Internode Distance Under the Multispecies Coalescent",
 Lecture Notes in Computer Science (2018), 196–206,
