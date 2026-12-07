@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.MixedModel
 public import Mathlib.Probability.Distributions.Gamma
+public import MathlibExt.Probability.Distributions.InverseGamma
 
 @[expose] public section
 
@@ -20,20 +21,18 @@ open Matrix MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.StatisticalGenetics.MixedModel
 open scoped ENNReal
 
-/-- Multiplicative shrinkage, with factors numbered from zero. -/
+/-- The cumulative product `τ_r = δ_0 δ_1 ⋯ δ_r` of the increments up to factor `r` (factors
+numbered from zero). -/
 noncomputable def shrinkage {k : ℕ} (δ : Fin k → ℝ) (r : Fin k) : ℝ :=
   ∏ h ∈ Finset.univ.filter (fun h => h ≤ r), δ h
 
-/-- Environmental regression means, arranged as environments by factors. -/
+/-- The environments-by-factors matrix whose entry `(j, r)` is `∑ l, (W_l a_{l,r})_j`: the covariate
+regression of factor `r`'s loadings, evaluated at environment `j`. -/
 noncomputable def loadingMean {t k L : ℕ} {d : Fin L → ℕ}
     (W : (l : Fin L) → Matrix (Fin t) (Fin (d l)) ℝ)
     (A : (l : Fin L) → Fin k → EuclideanSpace ℝ (Fin (d l))) :
     Matrix (Fin t) (Fin k) ℝ :=
   fun j r => ∑ l, (W l *ᵥ (A l r).ofLp) j
-
-/-- Inverse-gamma law with shape `a` and scale `b`. -/
-noncomputable def inverseGamma (a b : ℝ) : Measure ℝ :=
-  (gammaMeasure a b).map (fun x : ℝ => x⁻¹)
 
 /-- Restriction to measured entries; unmeasured entries are absent from the observation vector. -/
 def observations {n t : ℕ} (mask : Fin n → Fin t → Bool)
@@ -41,7 +40,11 @@ def observations {n t : ℕ} (mask : Fin n → Fin t → Bool)
     {ij : Fin n × Fin t // mask ij.1 ij.2 = true} → ℝ :=
   fun ij => Y ij.1.1 ij.1.2
 
-/-- The environmental factor hierarchy and its genetic-value prediction maps.
+/-- The environmental factor hierarchy and its genetic-value prediction maps: `Y = F Λ + E`; the
+`k + t` independent univariate mixed models with their Gaussian laws; loading rows
+`Λ = ∑ l, W_l a_l + ε` with Gaussian coefficient and residual laws given the scales, precisions and
+increments; inverse-gamma scale, `Gamma(ν/2, ν/2)` precision and Gamma increment priors; and the
+predictions `G_on = F (∑ l, W_nl a_l)ᵀ`, `F_n = K_no K⁻¹ F` and `G_nn = F_n (∑ l, W_nl a_l)ᵀ`.
 The scale index `group` permits either shared or factor-specific regression variances. -/
 structure Model (n m t v k L p s : ℕ) (d : Fin L → ℕ)
     (group : Fin L → Fin k → Fin s)
@@ -109,7 +112,7 @@ structure Model (n m t v k L p s : ℕ) (d : Fin L → ℕ)
     (fun ω => ((fun l r => A l r ω), (fun r => ε r ω), σ2 ω, ψ ω, δ ω)) P
   positive_hyperparameters : ∀ᵐ ω ∂P,
     (∀ q, 0 < σ2 ω q) ∧ (∀ j r, 0 < ψ ω j r) ∧ (∀ r, 0 < δ ω r)
-  scale_prior : ∀ q, P.map (fun ω => σ2 ω q) = inverseGamma a b
+  scale_prior : ∀ q, P.map (fun ω => σ2 ω q) = invGammaMeasure a b
   precision_prior : ∀ j r, P.map (fun ω => ψ ω j r) = gammaMeasure (ν / 2) (ν / 2)
   increment_prior : ∀ r,
     P.map (fun ω => δ ω r) = gammaMeasure (δshape r) (δrate r)
@@ -165,8 +168,8 @@ Construct the hierarchical factor model and its posterior-sample genetic predict
 and new genotypes. `Model` records the factorization, the `k + t` independent univariate mixed
 models, the Gaussian environmental regression conditional on scales and precisions, inverse-gamma
 scale priors, gamma precision priors, and multiplicative-gamma shrinkage. `Gon` uses the new
-covariate designs; `Gnn` uses the kriged factors `Kno * K⁻¹ * F`. Missing observations are selected
-by `observations`, and their conditional prediction law is `posteriorPredictionLaw`.
+covariate designs; `Gnn` uses the kriged factors `Kno * K⁻¹ * F`. Measured entries are selected by
+`observations`; the law of `Gon` and `Gnn` given them is `posteriorPredictionLaw`.
 
 The finite dimensions and positive parameters ensure proper Gaussian and gamma laws. `K` is
 positive definite, so its inverse is an ordinary inverse. Gamma arguments are shape and rate;

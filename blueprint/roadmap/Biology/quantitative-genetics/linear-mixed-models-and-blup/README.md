@@ -47,10 +47,10 @@ See [Henderson's mixed-model equations](../../../Probability/linear-models-multi
 
 - [Shrinkage](shrinkage.md)
 - [Loading Mean](loading-mean.md)
-- [Inverse Gamma](inverse-gamma.md)
 - [Observations](observations.md)
 - [Model](model.md)
 - [Posterior Prediction Law](posterior-prediction-law.md)
+- [Environmental factor-loading regression and prediction](model-2.md)
 
 ## Related topics
 
