@@ -1,4 +1,4 @@
 # Next State
 
-Simultaneous updates from the old state, in susceptible, exposed, infectious,
-and removed order. Binomial support and the exposure cap ensure valid subtraction.
+The next state `(S - ΔE, E + ΔE - ΔI, I + ΔI - ΔR, R + ΔR)`, computed simultaneously from the
+old state.
