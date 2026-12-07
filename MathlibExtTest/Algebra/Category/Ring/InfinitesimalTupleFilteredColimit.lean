@@ -124,8 +124,8 @@ example : ∃ y : Fin 2 → diagram.obj (2 : Fin 3),
     rw [hid] at h
     exact h
   refine ⟨y, ?_, ?_, ?_⟩
-  · have hprod : (∏ i : Fin 2, y i) = 0 := hwords id
-    exact (Fin.prod_univ_two y).symm.trans hprod
+  · rw [hvalue 0, hvalue 1]
+    exact TrivSqZeroExt.inr_mul_inr ℤ 2 6
   · exact congrArg (fun z : ℤ[ε] ↦ z.snd) (hvalue 0)
   · exact congrArg (fun z : ℤ[ε] ↦ z.snd) (hvalue 1)
 
