@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PermutingConjugatesSimpleGroupKourovka10Problem66.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "84d3c9ad0f759bd6a14aa7aaa4b38b71887f5b385974fb8697ab95a2f2cf991e", "rationale": "Moved from WantedExt/GroupTheory/PermutingConjugatesSimpleGroupKourovka10Problem66Wanted.lean (retired row) when its theorem_wanted permutingConjugatesNotSimple_refuted was proved: same declaration names and statements for permutingConjugatesNotSimple and permutingConjugatesNotSimple_refuted, narrower imports, and the proof Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

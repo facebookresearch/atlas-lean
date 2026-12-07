@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/PlaneSpanningTreePartitionOpenGardenProblem37086Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0c024109402751a0987fe2fa60021eb85e2cbe63023ba7f17f35c8c6112990d6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7ca6e38672bbfa0039b12fb110b08173578df718b8a3a177bb7362c95355f163"}
+  ]
+}
