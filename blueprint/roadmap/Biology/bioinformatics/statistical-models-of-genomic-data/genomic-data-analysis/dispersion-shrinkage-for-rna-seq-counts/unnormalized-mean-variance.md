@@ -1,3 +1,4 @@
 # Unnormalized Mean Variance
 
-Estimated variance of an arithmetic group mean when all normalization factors are one.
+The estimated variance `(μ + φμ²)/N` of an arithmetic group mean of `N` counts when all
+normalization factors are one.

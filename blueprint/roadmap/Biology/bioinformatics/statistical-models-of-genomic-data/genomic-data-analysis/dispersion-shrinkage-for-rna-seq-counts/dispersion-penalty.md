@@ -1,3 +1,3 @@
 # Dispersion Penalty
 
-The penalty for a posterior mode in dispersion coordinates.
+The penalty `(log φ - m)²/(2v) + log φ` for a posterior mode in dispersion coordinates.
