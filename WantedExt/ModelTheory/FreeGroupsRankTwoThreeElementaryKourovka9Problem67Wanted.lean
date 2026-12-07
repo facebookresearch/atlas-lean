@@ -26,7 +26,8 @@ namespace MathlibExt.ModelTheory.FreeGroupsRankTwoThreeElementaryKourovka9Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.67 (A. D.
-Taimanov). UnsolvedMath record UM-00700600 (`KOU-9.67`), dataset ulamai/UnsolvedMath v1.8.0.
+Taimanov). UnsolvedMath record UM-00700600 (`KOU-9.67`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Elementary equivalence is Mathlib's `ElementarilyEquivalent` for the first-order language of groups
 `groupLanguage` (MathlibExt) with the canonical structures on `FreeGroup (Fin 2)` and `FreeGroup
