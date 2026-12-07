@@ -139,4 +139,30 @@ example : selected = assembled second := by
   unfold selected assembled
   rw [Category.assoc, concatIndexed_select_enumeration]
 
+private def rotation : Equiv.Perm (Fin 4) := (Equiv.swap 0 1).trans (Equiv.swap 1 3)
+private def rotated : Label ≃ Fin 4 := first.trans rotation
+
+example : read (assembled rotated) 0 = 4 ∧
+    read (assembled first ≫ select R total (fun i ↦ first (rotated.symm i))) 0 = 4 ∧
+    read (assembled first ≫ select R total (fun i ↦ rotated (first.symm i))) 0 = 24 := by
+  have hb : rotated b = 0 := by unfold rotated; rw [Equiv.trans_apply, first_b]; decide
+  have hback : rotated.symm 0 = b := by rw [← hb, Equiv.symm_apply_apply]
+  have hwrong : rotated (first.symm 0) = first d := by
+    unfold rotated
+    rw [Equiv.trans_apply, Equiv.apply_symm_apply, first_d]
+    decide
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← hb]
+    exact read_assembled rotated b
+  · unfold read
+    rw [Category.assoc, select_coord]
+    change read (assembled first) (first (rotated.symm 0)) = 4
+    rw [hback]
+    exact read_assembled first b
+  · unfold read
+    rw [Category.assoc, select_coord]
+    change read (assembled first) (rotated (first.symm 0)) = 24
+    rw [hwrong]
+    exact read_assembled first d
+
 end HigherTupleConcatEnumerationTest
