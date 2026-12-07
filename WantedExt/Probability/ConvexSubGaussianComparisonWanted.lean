@@ -17,7 +17,7 @@ public import MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerSharpL
 /-!
 # Sharp one-dimensional convex sub-Gaussian comparison: literature requests
 
-The three results below are unproved data, not proofs. The implemented probability
+The two results below are unproved data, not proofs. The implemented probability
 model and characteristic APIs are upstream. The numerical approximations in Davis–Power
 Remark 2 are not asserted here, and the solved one-dimensional problem is not an open target.
 The finiteness of the comparison constant is proved in
@@ -84,22 +84,5 @@ equals $c_0^2$, where $c_0$ is the Davis–Power constant.
 Source: Davis–Power (2026), the exact solved one-dimensional catalogue constant. -/
 public theorem_wanted comparisonConstant_eq_davisPowerC0_sq :
     comparisonConstant = ENNReal.ofReal (davisPowerC0 ^ 2)
-
-/-- **Davis–Power extremal variable.** Let $c_0$ be the Davis–Power constant and $G$ a standard
-Gaussian, and say that a real random variable $X$ is dominated by $Y$ in the convex order when
-$\mathbb{E} f(X) \le \mathbb{E} f(Y)$ for every convex $f : \mathbb{R} \to \mathbb{R}$ such that
-$f(X)$ and $f(Y)$ are integrable. There is a real random variable $X$ on a probability space that
-is measurable and integrable, has mean $0$ and satisfies $\mathbb{P}(|X| > t) \le 2e^{-t^2/2}$ for
-all $t \ge 0$, whose tail saturates the capped envelope,
-$\mathbb{P}(|X| > t) = \min(1, 2e^{-t^2/2})$ for every $t \ge 0$, and such that for every real $c$
-with $0 < c < c_0$, $X$ is not dominated by $cG$ in the convex order.
-
-Source: Davis–Power (2026), the tail-saturating extremizer and smaller-factor sharpness. -/
-public theorem_wanted davisPowerExtremalAttainment :
-    ∃ (Ω : Type) (m : MeasurableSpace Ω)
-      (μ : @Measure Ω m) (hμ : @IsProbabilityMeasure Ω m μ) (X : Ω → ℝ),
-      @IsOneSubGaussianTail Ω m μ hμ X ∧ SaturatesGaussianTail μ X ∧
-        ∀ c : ℝ, 0 < c → c < davisPowerC0 →
-          ¬ConvexDominated μ X (gaussianReal 0 1) (fun g : ℝ => c * g)
 
 end MathlibExt.Probability.ConvexSubGaussianComparisonWanted

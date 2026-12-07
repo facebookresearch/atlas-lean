@@ -36,4 +36,18 @@ example (v : ℝ) (hv : 0 < v) (hbelow : v < davisPowerC0 ^ 2) :
     (ENNReal.ofReal_lt_ofReal_iff (lt_trans hv hbelow)).mpr hbelow
   exact (not_lt_of_ge hlower) hstrict
 
+-- One witness rules out both smaller Gaussian scales and has no mass at zero.
+open MeasureTheory ProbabilityTheory in
+example {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
+    (h₁ : c₁ < davisPowerC0) (h₂ : c₂ < davisPowerC0) :
+    ∃ (Ω : Type) (m : MeasurableSpace Ω) (μ : @Measure Ω m) (X : Ω → ℝ),
+      μ {ω | |X ω| > 0} = 1 ∧
+      ¬ConvexDominated μ X (gaussianReal 0 1) (fun g : ℝ => c₁ * g) ∧
+      ¬ConvexDominated μ X (gaussianReal 0 1) (fun g : ℝ => c₂ * g) := by
+  obtain ⟨Ω, m, μ, _, X, _, htail, hsharp⟩ := davisPowerExtremalAttainment
+  refine ⟨Ω, m, μ, X, ?_, hsharp c₁ hc₁ h₁, hsharp c₂ hc₂ h₂⟩
+  have hzero := htail 0 le_rfl
+  norm_num [gaussianTailEnvelope] at hzero
+  exact hzero
+
 end MathlibExtTest.Probability.ConvexSubGaussianComparisonDavisPowerSharpLower

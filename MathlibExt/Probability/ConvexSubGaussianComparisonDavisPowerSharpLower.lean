@@ -14,13 +14,15 @@ import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Davis–Power lower bound for admissible variance factors
+# Davis–Power lower bound and extremal variable
 
 The Davis–Power constant is defined from its equation system. The lower-bound argument
 uses an exponential random variable to construct a radius with the capped Gaussian tail,
 then selects signs at the Davis–Power threshold and compares a convex hinge with a Gaussian.
+The same signed radius is an explicit witness against every smaller positive scale.
 
-Source: Davis–Power (2026), Theorem 1, sharpness for every admissible variance factor.
+Source: Davis and Power, *The sharp one-dimensional convex sub-Gaussian comparison constant*,
+<https://arxiv.org/abs/2604.03170v1>, Lemma 10 and the sharpness proof of Theorem 1.
 -/
 
 @[expose] public section
@@ -203,6 +205,12 @@ private lemma signedRadius_abs (a x : ℝ) : |signedRadius a x| = radius x := by
     rw [show 2 * radius x - radius x = radius x by ring, abs_of_nonneg hn]
   · simp [signedRadius, indicator_of_notMem hx, abs_of_nonneg hn]
 
+private lemma signedRadius_saturates (a : ℝ) :
+    SaturatesGaussianTail (expMeasure 1) (signedRadius a) := by
+  intro t ht
+  simp only [signedRadius_abs]
+  rw [← ofReal_measureReal, radius_tail t ht]
+
 private lemma signedRadius_subgaussian (q : DavisPowerSolution) (hq : q.IsValid) :
     IsOneSubGaussianTail (expMeasure 1) (signedRadius q.a) := by
   have hm : MeasurableSet {x | q.a < radius x} :=
@@ -216,8 +224,7 @@ private lemma signedRadius_subgaussian (q : DavisPowerSolution) (hq : q.IsValid)
       integral_const_mul, radius_truncated q hq, radius_mean, davisPowerB]
     ring
   · intro t ht
-    simp only [signedRadius_abs]
-    rw [← ofReal_measureReal, radius_tail t ht]
+    rw [signedRadius_saturates q.a t ht]
     exact ENNReal.ofReal_le_ofReal (min_le_right _ _)
 
 private lemma signedRadius_hinge_lower (q : DavisPowerSolution) (hq : q.IsValid) (t : ℝ) :
@@ -303,6 +310,41 @@ private lemma gaussian_hinge_integral (c z : ℝ) (hc : 0 ≤ c) :
     integral_const_mul, integral_const_mul, hm, standardNormalTail,
     integral_Ici_eq_integral_Ioi]
 
+-- This hinge at `c * z` is the same test for every positive comparison scale.
+private lemma solution_c0_le_of_signedRadius_dominated (q : DavisPowerSolution) (hq : q.IsValid)
+    {c : ℝ} (hc : 0 ≤ c)
+    (hdom : ConvexDominated (expMeasure 1) (signedRadius q.a) (gaussianReal 0 1)
+      (fun g : ℝ => c * g)) :
+    q.c0 ≤ c := by
+  have hf : ConvexOn ℝ univ (fun x : ℝ => max (x - c * q.z) 0) := by
+    simpa only [Pi.sup_def, Pi.add_def, id_eq, sub_eq_add_neg] using
+      ((convexOn_id convex_univ).add_const (-(c * q.z))).sup (convexOn_const 0 convex_univ)
+  have hXi : Integrable (fun x => max (signedRadius q.a x - c * q.z) 0) (expMeasure 1) :=
+    ((signedRadius_subgaussian q hq).integrable.sub (integrable_const (c * q.z))).pos_part
+  have hGi : Integrable (fun g => max (c * g - c * q.z) 0) (gaussianReal 0 1) :=
+    (((memLp_id_gaussianReal (μ := 0) (v := 1) 1).integrable (by norm_num)).const_mul c
+      |>.sub (integrable_const (c * q.z))).pos_part
+  have hcomp := hdom (fun x => max (x - c * q.z) 0) hf hXi hGi
+  change (∫ x, max (signedRadius q.a x - c * q.z) 0 ∂expMeasure 1) ≤
+    ∫ g, max (c * g - c * q.z) 0 ∂gaussianReal 0 1 at hcomp
+  rw [gaussian_hinge_integral c q.z hc, hq.2.2.2.2.2.1] at hcomp
+  have hlower := signedRadius_hinge_lower q hq (c * q.z)
+  have hbound : davisPowerB ≤ c * gaussianPDFReal 0 1 q.z := by linarith
+  rw [hq.2.2.2.2.2.2]
+  exact (div_le_iff₀ (gaussianPDFReal_pos 0 1 q.z one_ne_zero)).mpr hbound
+
+private lemma davisPowerC0_bounds (q : DavisPowerSolution) (hq : q.IsValid) :
+    0 ≤ davisPowerC0 ∧ davisPowerC0 ≤ q.c0 := by
+  have hB : 0 ≤ davisPowerB := by
+    rw [davisPowerB, ← radius_mean]
+    exact div_nonneg (integral_nonneg fun x => Real.sqrt_nonneg _) (by norm_num)
+  have hvalues : ∀ x ∈ davisPowerC0Values, 0 ≤ x := by
+    rintro x ⟨r, hr, rfl⟩
+    rw [hr.2.2.2.2.2.2]
+    exact div_nonneg hB (gaussianPDFReal_nonneg 0 1 r.z)
+  have hmember : q.c0 ∈ davisPowerC0Values := ⟨q, hq, rfl⟩
+  exact ⟨le_csInf ⟨q.c0, hmember⟩ hvalues, csInf_le ⟨0, hvalues⟩ hmember⟩
+
 /-- **Davis–Power lower bound for admissible variance factors.** Every admissible variance factor
 $C \in [0, \infty]$ satisfies $c_0^2 \le C$, where $c_0$ is the Davis–Power constant. Here $C$ is
 admissible when $0 < C < \infty$ and every real random variable $X$ on a probability space that
@@ -317,37 +359,11 @@ public theorem davisPowerSharpLower (C : ENNReal) (hC : IsAdmissibleConstant C) 
     ENNReal.ofReal (davisPowerC0 ^ 2) ≤ C
     := by
   obtain ⟨q, hq, _⟩ := davisPowerSystem_existsUnique
-  have hB : 0 ≤ davisPowerB := by
-    rw [davisPowerB, ← radius_mean]
-    exact div_nonneg (integral_nonneg fun x => Real.sqrt_nonneg _) (by norm_num)
-  have hvalues : ∀ x ∈ davisPowerC0Values, 0 ≤ x := by
-    rintro x ⟨r, hr, rfl⟩
-    rw [hr.2.2.2.2.2.2]
-    exact div_nonneg hB (gaussianPDFReal_nonneg 0 1 r.z)
-  have hmember : q.c0 ∈ davisPowerC0Values := ⟨q, hq, rfl⟩
-  have hnonneg : 0 ≤ davisPowerC0 := le_csInf ⟨q.c0, hmember⟩ hvalues
-  have hle : davisPowerC0 ≤ q.c0 := csInf_le ⟨0, hvalues⟩ hmember
+  obtain ⟨hnonneg, hle⟩ := davisPowerC0_bounds q hq
   let c := Real.sqrt C.toReal
   have hc : 0 ≤ c := Real.sqrt_nonneg _
-  have hX := signedRadius_subgaussian q hq
-  have hf : ConvexOn ℝ univ (fun x : ℝ => max (x - c * q.z) 0) := by
-    simpa only [Pi.sup_def, Pi.add_def, id_eq, sub_eq_add_neg] using
-      ((convexOn_id convex_univ).add_const (-(c * q.z))).sup (convexOn_const 0 convex_univ)
-  have hXi : Integrable (fun x => max (signedRadius q.a x - c * q.z) 0) (expMeasure 1) :=
-    (hX.integrable.sub (integrable_const (c * q.z))).pos_part
-  have hGi : Integrable (fun g => max (c * g - c * q.z) 0) (gaussianReal 0 1) :=
-    (((memLp_id_gaussianReal (μ := 0) (v := 1) 1).integrable (by norm_num)).const_mul c
-      |>.sub (integrable_const (c * q.z))).pos_part
-  have hcomp := hC.2.2 ℝ (expMeasure 1) (signedRadius q.a) hX
-    (fun x => max (x - c * q.z) 0) hf hXi hGi
-  change (∫ x, max (signedRadius q.a x - c * q.z) 0 ∂expMeasure 1) ≤
-    ∫ g, max (c * g - c * q.z) 0 ∂gaussianReal 0 1 at hcomp
-  rw [gaussian_hinge_integral c q.z hc, hq.2.2.2.2.2.1] at hcomp
-  have hlower := signedRadius_hinge_lower q hq (c * q.z)
-  have hbound : davisPowerB ≤ c * gaussianPDFReal 0 1 q.z := by linarith
-  have hqc : q.c0 ≤ c := by
-    rw [hq.2.2.2.2.2.2]
-    exact (div_le_iff₀ (gaussianPDFReal_pos 0 1 q.z one_ne_zero)).mpr hbound
+  have hqc := solution_c0_le_of_signedRadius_dominated q hq hc
+    (hC.2.2 ℝ (expMeasure 1) (signedRadius q.a) (signedRadius_subgaussian q hq))
   have hscale := hle.trans hqc
   have hsquare : davisPowerC0 ^ 2 ≤ C.toReal := by
     have hs : c ^ 2 = C.toReal := Real.sq_sqrt ENNReal.toReal_nonneg
@@ -355,5 +371,28 @@ public theorem davisPowerSharpLower (C : ENNReal) (hC : IsAdmissibleConstant C) 
   calc ENNReal.ofReal (davisPowerC0 ^ 2) ≤ ENNReal.ofReal C.toReal :=
       ENNReal.ofReal_le_ofReal hsquare
     _ = C := ENNReal.ofReal_toReal hC.1
+
+/-- **Davis–Power extremal variable.** Let $c_0$ be the Davis–Power constant and $G$ a standard
+Gaussian, and say that a real random variable $X$ is dominated by $Y$ in the convex order when
+$\mathbb{E} f(X) \le \mathbb{E} f(Y)$ for every convex $f : \mathbb{R} \to \mathbb{R}$ such that
+$f(X)$ and $f(Y)$ are integrable. There is a real random variable $X$ on a probability space that
+is measurable and integrable, has mean $0$ and satisfies $\mathbb{P}(|X| > t) \le 2e^{-t^2/2}$ for
+all $t \ge 0$, whose tail saturates the capped envelope,
+$\mathbb{P}(|X| > t) = \min(1, 2e^{-t^2/2})$ for every $t \ge 0$, and such that for every real $c$
+with $0 < c < c_0$, $X$ is not dominated by $cG$ in the convex order.
+
+Source: Davis–Power (2026), the tail-saturating extremizer and smaller-factor sharpness. -/
+public theorem davisPowerExtremalAttainment :
+    ∃ (Ω : Type) (m : MeasurableSpace Ω)
+      (μ : @Measure Ω m) (hμ : @IsProbabilityMeasure Ω m μ) (X : Ω → ℝ),
+      @IsOneSubGaussianTail Ω m μ hμ X ∧ SaturatesGaussianTail μ X ∧
+        ∀ c : ℝ, 0 < c → c < davisPowerC0 →
+          ¬ConvexDominated μ X (gaussianReal 0 1) (fun g : ℝ => c * g) := by
+  obtain ⟨q, hq, _⟩ := davisPowerSystem_existsUnique
+  refine ⟨ℝ, inferInstance, expMeasure 1, inferInstance, signedRadius q.a,
+    signedRadius_subgaussian q hq, signedRadius_saturates q.a, ?_⟩
+  intro c hc hlt hdom
+  have hqc := solution_c0_le_of_signedRadius_dominated q hq hc.le hdom
+  exact (not_lt_of_ge ((davisPowerC0_bounds q hq).2.trans hqc)) hlt
 
 end MathlibExt.Probability.ConvexSubGaussianComparisonWanted
