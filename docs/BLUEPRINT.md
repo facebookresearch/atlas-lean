@@ -1043,11 +1043,26 @@ batch left read the hold list from these trailers alone, and `verify` refuses a
 batch whose trailers are not exactly the pages its link plan then holds. An id
 on the list that no such line names, or that names no planned page, changes
 nothing: with none held, the commit, its message and the description are as
-without `--held`. Every batch trailer, base, through, release or held, is read
-from the commit's trailer block, its last paragraph, as git reads it: a line
-that looks like a trailer anywhere else in the message is prose, and a block
-with a `Graph-sync-` key in any other spelling than `make`'s, which git reads
-in any case, holds no trailer.
+without `--held`. Every batch trailer, base, through, release, held or
+withheld, is read from the commit's trailer block, its last paragraph, as git
+reads it: a line that looks like a trailer anywhere else in the message is
+prose, and a block with a `Graph-sync-` key in any other spelling than
+`make`'s, which git reads in any case, holds no trailer.
+
+**Withheld declarations.** `make --withhold FILE` gives some declarations no
+page by request, when their page cannot be written well yet: one Lean
+declaration name a line, maybe followed by a `#` comment, with blank lines and
+`#` comments between. The scoped sync withholds each, as it withholds the
+candidates of a page left for an editor. `make` refuses a name that is no
+declaration on the commit the batch is made on, that the batch withholds for a
+planned page already, that the file names twice, that a `--release` gives a
+page, or that the batch would give no new page anyway: one a page stands for, or
+that is not documented. The commit records each in a `Graph-sync-withheld:`
+trailer, sorted by name, and the description names them; `verify`, of the
+batch or of a refresh of it, reads them from these trailers alone and takes no
+file, and a trailing merge copies them with the batch's other trailers. A batch
+made later with `--base` set to this one's base gives them their pages once
+nothing withholds them, as for the candidates of a page left for an editor.
 
 The held file lists the planned pages on the project's hold lists: every page
 id named in the hold sections of the descriptions of pull requests #10721,
@@ -1197,13 +1212,15 @@ declaration may be credited twice once the split merges. A release that does not
 match is a finding: close the batch, and make it again with the release
 corrected.
 
-A batch is never updated but by a refresh. When `verify`, run from an
-up-to-date `main`, fails, or when the merge queue removes the batch, close it
-and make the next one from a fresh `main`: the next batch starts where the last
-merged one ended, so a closed batch loses nothing. Never merge `main` into a
-batch any other way: `verify` refuses anything but one commit on the commit it
-names, or a refresh of it. If a merged batch is reverted, make the next one with
-`--base` set to the reverted batch's base.
+A batch is never updated but by a refresh, or by trailing merges of `main` as
+below. When `verify`, run from an up-to-date `main`, fails, or when the merge
+queue removes the batch, close it and make the next one from a fresh `main`:
+the next batch starts where the last merged one ended, so a closed batch loses
+nothing. Never merge `main` into a batch any other way: `verify` refuses
+anything but one commit on the commit it names, or a refresh of it, and a
+trailing merge is checked before it lands as its paragraph below says. If a
+merged batch is reverted, make the next one with `--base` set to the reverted
+batch's base.
 
 **Refreshing a batch.** A batch writes thousands of lines of
 `scripts/wiki-sync.json`, one a declaration, and of placements in
@@ -1266,6 +1283,87 @@ author and committer are whoever runs `refresh`, as for `make`. The comment that
 `--keys-file` writes goes with the push. The push dismisses the approvals: the
 code owner approves the new head once its reviewer has run `verify` on it and
 read the digests and placements taken from `main`.
+
+**Trailing merges.** A batch's pull request may also trail `main`, brought up
+to date by hand: each trailing merge merges a commit of `main`'s first-parent
+history, later than the one before, into the pull request's head, the batch or
+the trailing merge before, never a refresh. The first line of its message is
+`Merge main at <12 hex> into the graph-sync batch <12 hex>`, the first digits
+of that commit of `main` and of the batch, and its message ends with the batch
+commit's `Graph-sync-` trailers, copied byte for byte, so that the batch still
+ends at its own `Graph-sync-through:` commit. Every file git merges cleanly
+stays exactly as git merges it, mode included. Only folder pages, links files,
+`scripts/taxonomy.json` and `scripts/wiki-sync.json` may be resolved by hand,
+each with its parents' mode, as the exact three-way merge of the two sides from
+their merge base: the two JSON files byte for byte as `refresh` writes them,
+the digests key by key and the placements placement by placement; the links
+rows by article id, every raw line exactly as many times as the merge gives it,
+in any order; and a folder page's entries, its non-blank lines, likewise
+counted, as the merge base's, with what either side added and without what
+either removed, in the order each side gives them. An article id, a key or an
+entry that the two sides changed differently, or that one removed while the
+other changed it, is a real conflict, which no trailing merge resolves. A
+folder page whose entries one side reorders cannot keep both sides' orders, so
+no trailing merge resolves it either: make a new batch then. A batch merged
+through such a chain counts as merged: `base`, `make` and `verify` re-check each
+trailing merge from git alone, and stop, naming its merge, on a merged head
+whose first line is a trailing merge's subject but that fails that check, and
+on one whose message carries `Graph-sync-` trailers but that is no batch,
+refresh or trailing merge, until `scripts/graph-batch-resolved.txt` lists that
+merge, as for a refresh. A batch's pull request lands with a merge commit, as
+the merge queue lands it, never squashed or rebased: the tools read a pull
+request's head as the second parent of the merge that landed it.
+
+Before a trailing head lands, as batch 6's did, it gets the check `base` runs on
+a landed chain, on its landing simulated: `git merge-tree --write-tree
+origin/main <head>`, then `git commit-tree <tree> -p origin/main -p <head> -m
+'Merge pull request #N from …'`, then `python3 scripts/graph_batch.py base <that
+commit>`, which re-checks each trailing merge exactly three-way against its two
+parents and must print the batch, not the one before it. `git merge-tree` must
+merge cleanly (exit 0): if it does not, add a trailing merge of that `main` or
+make a new batch. Re-run the check whenever `main` moves before the head lands.
+A code owner then certifies the head before it lands. `verify` refuses a
+trailing head, as it is no refresh, so an unchecked trailing head cannot pass as
+one.
+
+**Merged-PR lists.** `make` and `verify` find the pull requests a batch's range
+merged, whose descriptions give `Place:` lines and `Graph:` claims, from the
+merge queue's merges on `main`'s first-parent history, `Merge pull request #N
+from …`. A `main` that merges some pull requests otherwise, as a squash of one
+parent or within a merge of integrated trees, needs `--merged merged.json`
+with both commands: a list of every pull request the range merged, each with
+its number, its commit, whose change from its first parent is the pull
+request's own, and its kind, oldest first, for the commit the batch is made
+on. A `merge` is a merge queue's merge; a `fix-merge` is one whose second
+parent is a review fix, a commit of one parent, the pull request's head, whose
+message starts `review fixes applied by atlas reviewers:`, so that the merge
+brings the pull request with the fix; a `squash` or a `fix-squash` is a commit
+of one parent whose first line is `Squashes #N at <commit>`, or `Merge pull
+request #N from …`, for its number. A pull request merged twice is listed
+twice.
+`python3 scripts/merged_list.py <base> <head>` writes the list from git's
+history alone, so that a reviewer can regenerate it and compare: the merges and
+squashes on the first-parent history, a `Merge branch …` merge giving nothing,
+and for any other merge there, a merge of integrated trees, those on its second
+parent's own first-parent line after its first parent, by the same rules; a
+merge of trees on such a line, which `main`'s history since batch 1's base
+(42d1c776) does not hold, stops it.
+Both commands take the same entries from git and refuse a list that is not
+exactly them, by number, commit and kind, a `fix-squash` standing for a squash
+as git cannot tell the two apart; they also refuse one that names a commit
+outside the range or twice, a `merge` or `fix-merge` that is not that pull
+request's merge, a `fix-merge` whose second parent is no review fix, a squash
+that is not that pull request's, or that lists a commit after one of its
+descendants. `verify`
+must be given the list `make` took, and both then read every description from
+`--bodies`: it must give an entry for every pull request the range merged, and
+the rendering (`html`) of every description it does not withhold. An entry
+whose `author_route` marks its description withheld has an empty body, and
+that pull request's `Place:` and `Graph:` lines count for nothing, which the
+batch's notes say. A batch's own pull request lands as a plain merge queue's
+merge whose second parent is its head, never as a fix-merge, a squash or within
+a merge of trees: the tools take the second parents of those merges for the
+heads that may be batches, and one landed otherwise is not seen.
 
 ### Mathlib-credited pages
 
