@@ -15,7 +15,9 @@ $a : X \to \{0,1\}$:
 No requirement is made on the running time of $P$. In Dinur's proof of the PCP theorem, an assignment tester applied to constant-size circuits
 reduces the alphabet of a constraint graph by composition.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [2CSP instances](../dinur-s-gap-amplification/cspinstance.md)
 - [Evaluation of a flat Boolean circuit](../../complexity-classes/time-and-space-complexity-classes/circuit-eval.md)
