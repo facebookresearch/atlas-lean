@@ -51,7 +51,8 @@ that can be factorized in this way.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.70 (N. F.
-Sesekin). UnsolvedMath record UM-00700140 (`KOU-2.70`), dataset ulamai/UnsolvedMath v1.8.0.
+Sesekin). UnsolvedMath record UM-00700140 (`KOU-2.70`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G` is required to be nontrivial: for `A = B = 1` there is no non-trivial subgroup at all. Locally
 cyclic means any two elements lie in a common cyclic subgroup; torsion-free means non-identity
