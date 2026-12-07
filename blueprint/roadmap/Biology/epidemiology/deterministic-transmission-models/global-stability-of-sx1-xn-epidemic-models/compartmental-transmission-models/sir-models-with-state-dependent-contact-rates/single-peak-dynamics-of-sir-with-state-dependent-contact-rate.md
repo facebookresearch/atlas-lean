@@ -13,7 +13,11 @@ $$R(t) = \frac{x(t)\, f(x(t), y(t))}{\gamma}.$$
 1. If $R(0) < 1$, then $R(t) < 1$ for all $t \ge 0$, and $y(t)$ decreases monotonically to $0$.
 2. If $R(0) > 1$ and $y(0) > 0$, there is $t^* > 0$ such that $y$ is increasing on $[0,t^*]$ and decreasing on $[t^*,\infty)$ with $y(t) \to 0$.
 
-So any contact-rate feedback that does not increase contacts as susceptibles are depleted keeps the classical single-wave behaviour; multiple waves require $f$ to increase as $x$ decreases. For constant $f = \beta$ this is the classical result, with peak $y^{\max} = M(\epsilon,\rho) = 1 - \rho + \rho\ln\rho - \rho\ln(1-\epsilon)$ from initial data $(1-\epsilon,\epsilon,0)$ and $\rho = \gamma/\beta < 1 - \epsilon$.
+For constant $f = \beta > 0$ this is the classical result, with peak $y^{\max} = M(\epsilon,\rho) = 1 - \rho + \rho\ln\rho - \rho\ln(1-\epsilon)$ from initial data $(1-\epsilon,\epsilon,0)$ with $\epsilon > 0$ and $\rho = \gamma/\beta < 1 - \epsilon$.
+
+## Remarks
+
+The source's claims beyond the statement above. Alutto, Como and Fagnani, arXiv:2105.01538, Section I: "as long as the contact rate is a smooth function of the state that is nondecreasing in the fraction of susceptible individuals, we retrieve the same threshold behavior of the SIR model".
 
 ## Expansion
 
