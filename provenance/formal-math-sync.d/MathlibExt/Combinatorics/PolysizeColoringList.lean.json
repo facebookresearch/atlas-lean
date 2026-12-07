@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/PolysizeColoringList.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d119ccdae7b4763fc16bd5bc5c1334fca8291a82707998f9d2eacd711426c334", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Moved from WantedExt/Combinatorics/PolysizeColoringListWanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: Add a dated status line to the docstring of conjecture_refuted: the Lean statement is proved in this library."}
+  ]
+}

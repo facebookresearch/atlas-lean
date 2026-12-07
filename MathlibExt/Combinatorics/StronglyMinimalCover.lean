@@ -99,6 +99,14 @@ Hollom and Randall Shaw (Section 3.4) show that the graph on $\mathbb{N}$ whose 
 pairs $\{u, v\}$ with $2u \le v$ has no strongly minimal vertex cover, so already hypergraphs with
 all edges of size $2$ need not have a strongly minimal cover.
 
+As of 7 December 2026, the Lean statement `boundedEdgesStronglyMinimalCover_refuted` is proved in
+this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee). L. Hollom and B. Randall Shaw, “Counterexamples to
+conjectures on strong maximality and minimality”, Electron. J. Combin. 33(2) (2026), #P2.11,
+doi:10.37236/14948, write (abstract): “we construct 3-uniform hypergraphs without strongly maximal
+matchings and without strongly minimal covers”.
+
 Source: Open Problem Garden, Strong
 matchings and covers (node 690; R. Aharoni),
 http://www.openproblemgarden.org/op/strong_matchings_and_covers; resolution: L. Hollom and B.
