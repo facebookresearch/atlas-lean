@@ -8,4 +8,6 @@ Lyapunov stable for and attracts every solution in the closed nonnegative orthan
 
 ## Sources
 
-- Korobeinikov and Maini (2005), Theorem 4.1.
+- Korobeinikov and Maini (2005), Lemma 3.8, p. 120 (the uniqueness of the equilibrium, for the
+  SEIRS model (3.6), of which (4.2) is the case `α = 0`, `N = 1`) and Theorem 4.1, p. 123, with the
+  proof of (ii) on pp. 125–126.
