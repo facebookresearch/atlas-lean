@@ -160,6 +160,98 @@ example : ∃ (T : Sieve singleton) (W : Opens space) (k : W ⟶ singleton)
   rw [ht, PresheafOfModules.naturality_apply]
   exact signed
 
+/-- The native connecting map on the explicit lift reads `-1` by the snake formula. -/
+example : read.val.app onePoint image pt = (-1 : ℤ) := by
+  have hcycle : (𝟙 Z : Z ⟶ Z) ≫ sequence.X₃.d 0 1 = 0 := by
+    change (𝟙 Z : Z ⟶ Z) ≫ endComplex.d 0 1 = 0
+    rw [end_d, comp_zero]
+  have hproj : (biprod.inr : Z ⟶ Z ⊞ Z) ≫ sequence.g.f 0 = 𝟙 Z := biprod.inr_snd
+  have hleft : (-(𝟙 Z) : Z ⟶ Z) ≫ sequence.f.f 1 = biprod.inr ≫ sequence.X₂.d 0 1 := by
+    change (-(𝟙 Z) : Z ⟶ Z) ≫ biprod.inl = biprod.inr ≫ middle.d 0 1
+    rw [middle_d]
+    simp
+  have hnext := ComplexShape.next_eq' (ComplexShape.up ℕ)
+    (show (ComplexShape.up ℕ).Rel 1 2 from rfl)
+  let leftCycle : Z ⟶ endComplex.cycles 1 :=
+    endComplex.liftCycles (-(𝟙 Z)) 2 hnext (by rw [end_d, comp_zero])
+  have hδ : cycleArrow ≫ endComplex.homologyπ 0 ≫ exactSequence.δ 0 1 rel =
+      leftCycle ≫ endComplex.homologyπ 1 :=
+    exactSequence.δ_eq 0 1 rel (𝟙 Z) hcycle biprod.inr hproj (-(𝟙 Z)) hleft 2 hnext
+  have himage := congrArg (fun f : Z ⟶ endComplex.homology 1 ↦ f.val.app onePoint z) hδ
+  change image = (endComplex.homologyπ 1).val.app onePoint (leftCycle.val.app onePoint z) at himage
+  rw [himage, read_class]
+  have hread : leftCycle ≫ endComplex.iCycles 1 = -(𝟙 Z) :=
+    endComplex.liftCycles_i (-(𝟙 Z)) 2 hnext _
+  exact congrArg (fun f : Z ⟶ Z ↦ f.val.app onePoint z pt) hread
+
+private def zWhole : Z.val.obj whole :=
+  fun (p : (⊤ : Opens space)) ↦ if (p.val : Fin 2).val = 0 then 1 else 3
+
+private def cycleWhole : (endComplex.cycles 0).val.obj whole :=
+  cycleArrow.val.app whole zWhole
+
+/-- The returned cover contains the proper singleton restriction, and the lift, differential,
+and left cycle on that arrow have the indicated native coordinate values. -/
+example : ∃ (T : Sieve (⊤ : Opens space)) (b : (Z ⊞ Z).val.obj onePoint)
+    (t : (endComplex.cycles 1).val.obj onePoint),
+    T ∈ site ⊤ ∧ T restriction.unop ∧ singleton ≠ (⊤ : Opens space) ∧
+      (sequence.g.f 0).val.app onePoint b pt = (1 : ℤ) ∧
+      (biprod.fst : Z ⊞ Z ⟶ Z).val.app onePoint ((middle.d 0 1).val.app onePoint b) pt =
+        (-1 : ℤ) ∧
+      (sequence.f.f 1).val.app onePoint ((endComplex.iCycles 1).val.app onePoint t) =
+        (middle.d 0 1).val.app onePoint b ∧
+      read.val.app onePoint ((endComplex.homologyπ 1).val.app onePoint t) pt = (-1 : ℤ) := by
+  obtain ⟨T, hT, witnesses⟩ := ModuleObj.internalHomology_connecting_exists_local_witness
+    site ringSheaf exactSequence rel (U := (⊤ : Opens space)) cycleWhole
+  let a : space := (0 : Fin 2)
+  obtain ⟨W, k, hk, hpoint⟩ :=
+    (Opens.mem_grothendieckTopology space).mp hT a (Set.mem_univ a)
+  have hle : singleton ≤ W := by
+    intro p hp
+    have he : p = a := hp
+    simpa only [he] using hpoint
+  have hk' : T restriction.unop := by
+    have he : homOfLE hle ≫ k = restriction.unop := Subsingleton.elim _ _
+    exact he ▸ T.downward_closed hk (homOfLE hle)
+  obtain ⟨b, t, hb, ht, _⟩ := witnesses restriction.unop hk'
+  have proper : singleton ≠ (⊤ : Opens space) := by
+    intro he
+    have hm : (1 : Fin 2) ∈ (InternalRingSheafTests.singleton : Set space) := by
+      rw [he]
+      exact Set.mem_univ _
+    exact (by decide : (1 : Fin 2) ≠ 0) hm
+  have cycleWhole_read : (endComplex.iCycles 0).val.app whole cycleWhole = zWhole :=
+    congrArg (fun f : Z ⟶ Z ↦ f.val.app whole zWhole)
+      (endComplex.liftCycles_i (i := 0) (𝟙 Z) 1 (ComplexShape.next_eq' _ rel)
+        (by rw [end_d, comp_zero]))
+  change (sequence.g.f 0).val.app onePoint b =
+    (endComplex.iCycles 0).val.app onePoint ((endComplex.cycles 0).val.map restriction cycleWhole)
+    at hb
+  rw [PresheafOfModules.naturality_apply, cycleWhole_read] at hb
+  have hlift : (sequence.g.f 0).val.app onePoint b pt = (1 : ℤ) :=
+    (congrFun hb pt).trans (by
+      change zWhole ⟨(0 : Fin 2), Set.mem_univ _⟩ = (1 : ℤ)
+      simp [zWhole])
+  have hdiff : middle.d 0 1 ≫ (biprod.fst : Z ⊞ Z ⟶ Z) = -(sequence.g.f 0) := by
+    change middle.d 0 1 ≫ (biprod.fst : Z ⊞ Z ⟶ Z) = -(biprod.snd : Z ⊞ Z ⟶ Z)
+    rw [middle_d]
+    simp
+  have hvalue := congrArg (fun f : Z ⊞ Z ⟶ Z ↦ f.val.app onePoint b pt) hdiff
+  change (biprod.fst : Z ⊞ Z ⟶ Z).val.app onePoint ((middle.d 0 1).val.app onePoint b) pt =
+    -((sequence.g.f 0).val.app onePoint b pt) at hvalue
+  rw [hlift] at hvalue
+  have hproj : sequence.f.f 1 ≫ (biprod.fst : Z ⊞ Z ⟶ Z) = 𝟙 Z := biprod.inl_fst
+  have hread := congrArg (fun u : (Z ⊞ Z).val.obj onePoint ↦
+    (biprod.fst : Z ⊞ Z ⟶ Z).val.app onePoint u pt) ht
+  have hcancel := congrArg (fun f : Z ⟶ Z ↦
+    f.val.app onePoint ((endComplex.iCycles 1).val.app onePoint t) pt) hproj
+  change (biprod.fst : Z ⊞ Z ⟶ Z).val.app onePoint
+      ((sequence.f.f 1).val.app onePoint ((endComplex.iCycles 1).val.app onePoint t)) pt =
+    ((endComplex.iCycles 1).val.app onePoint t) pt at hcancel
+  refine ⟨T, b, t, hT, hk', proper, hlift, hvalue, ht, ?_⟩
+  rw [read_class]
+  exact hcancel.symm.trans (hread.trans hvalue)
+
 #print axioms ModuleObj.internalHomology_connecting_of_section_lift
 #print axioms ModuleObj.internalHomology_connecting_on_cover
 #print axioms ModuleObj.internalHomology_connecting_exists_local_witness
