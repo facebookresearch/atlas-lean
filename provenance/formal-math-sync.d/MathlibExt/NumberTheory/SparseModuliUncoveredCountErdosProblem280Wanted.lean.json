@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SparseModuliUncoveredCountErdosProblem280Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6669781091e126b33665542803a7fbb999c38c727310a399807f8bef7adda42b", "rationale": "Moved `uncoveredBelow` and `uncoveredCountNotLittleO` from WantedExt/NumberTheory/SparseModuliUncoveredCountErdosProblem280Wanted.lean when `uncoveredCountNotLittleO_refuted` was proved, preserving their names, definitions and namespace."}
+  ]
+}
