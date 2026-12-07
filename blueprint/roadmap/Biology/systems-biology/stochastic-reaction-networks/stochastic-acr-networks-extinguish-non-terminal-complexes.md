@@ -1,19 +1,19 @@
 # Stochastic networks with absolute concentration robustness extinguish non-terminal complexes
 
-Anderson, Enciso and Johnston (2014, Theorem 2) consider a reaction network that is conservative, has deficiency one, and whose deterministic mass action model admits a positive equilibrium for some rate constants, and which has two non-terminal complexes $y_1 \preceq y_2$, meaning that $y_1$ is dominated by $y_2$: $(y_2)_i \le (y_1)_i$ for every species $i$ (the definition just before their Theorem 2). Two complexes that differ in only one species are a special case, since one of them then dominates the other; this is the structural condition of the deterministic absolute concentration robustness theorem, recalled as their Theorem 1. They prove that for any stoichiometrically admissible kinetics, all non-terminal complexes are turned off at each positive recurrent state of the stochastic model; hence a trajectory is absorbed with probability one by a set of states on which all non-terminal complexes are turned off, and in particular the reactions out of $y_1$ and $y_2$ have zero propensity. So the stochastic model of such a network goes extinct where its deterministic model is robust. Theorem 2 is an extinction result only; that the robustness reappears in quasi-stationary distributions is observed for the two examples studied in Section 4 of the source and is not part of the theorem.
+Let a reaction network have finitely many species $S$ and reactions $y \to y'$, with complexes in $\mathbb{N}^S$. A complex $y$ is *terminal* if every complex reachable from $y$ by a directed path of reactions reaches $y$ back, and *non-terminal* if it is a complex of the network that is not terminal; it is *turned off* at a state $x \in \mathbb{N}^S$ if $x_s < y_s$ for some species $s$. A state $x$ is *recurrent* if every state reachable from $x$ by firing reactions, a reaction $y \to y'$ moving a state $z$ with $y \le z$ to $z - y + y'$, reaches $x$ back. Suppose that
 
-## Depends on
+1. the network is conservative: some $w \in \mathbb{R}^S$ with positive entries is orthogonal to every reaction vector $y' - y$;
+2. it has deficiency one;
+3. for some positive rate constants $k$, its deterministic mass-action system has a positive equilibrium: some $c \in \mathbb{R}^S$ with positive entries has mass-action vector field $0$ at $c$;
+4. there are two distinct non-terminal complexes $y_1 \ne y_2$ with $y_2 \le y_1$ componentwise.
 
-- [Absolute concentration robustness (Shinar–Feinberg)](../chemical-reaction-network-theory/absolute-concentration-robustness-shinar-feinberg.md)
-- [Deficiency of a chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/deficiency.md)
-- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+Then every non-terminal complex is turned off at every recurrent state.
 
-## Expansion
+## Remarks
 
-1. The model: the stochastic reaction network as a continuous-time Markov chain on a finite compatibility class, stoichiometrically admissible kinetics, terminal and non-terminal complexes, and positive recurrent states.
-2. The structural argument that from any state some sequence of reactions leads to states where all non-terminal complexes are off, proved in the supplementary material of the source.
-3. Theorem 2 and the absorption statement.
-4. Quasi-stationary distributions of the robust species for the two examples of Section 4 of the source, as separate statements; no general quasi-stationary robustness theorem is claimed.
+Anderson, Enciso and Johnston (Section 3 and Theorem 2) consider the stochastic model of such a network with any stoichiometrically admissible kinetics, and prove that all non-terminal complexes are turned off at each positive recurrent state. Their condition $y_1 \ll y_2$, "$y_1$ is dominated by $y_2$", is $(y_2)_i \le (y_1)_i$ for every species $i$; two complexes that differ in only one species are a special case, and this is the structural condition of the deterministic [absolute concentration robustness theorem](../chemical-reaction-network-theory/absolute-concentration-robustness-shinar-feinberg.md), their Theorem 1. With admissible kinetics the chain jumps from $x$ to $x - y + y'$ exactly for the reactions with $y \le x$, and for a conservative network the states reachable from $x$ form a finite set, so a state is positive recurrent if and only if it is recurrent in the sense above.
+
+Hence a trajectory is absorbed with probability one by a set of states on which all non-terminal complexes are turned off ([the absorption statement](stochastic-complex-balance-and-deficiency-zero/extinction-of-stochastic-absolute-concentration-robust-networks.md)), and in particular the reactions out of $y_1$ and $y_2$ have zero propensity: the stochastic model of such a network goes extinct where its deterministic model is robust. That the robustness reappears in quasi-stationary distributions is observed for the two examples studied in Section 4 of the source and is not part of the theorem.
 
 ## Sources
 

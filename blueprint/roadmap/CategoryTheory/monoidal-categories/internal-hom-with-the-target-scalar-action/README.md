@@ -1,0 +1,15 @@
+# Internal Hom with the target scalar action
+
+- [Internal Hom Auxiliary Of Mon Obj](internal-hom-auxiliary-of-mon-obj.md)
+- [Internal Hom Auxiliary Of Mon Obj obj](internal-hom-auxiliary-of-mon-obj-obj.md)
+- [Internal Hom Auxiliary Of Mon Obj Map](internal-hom-auxiliary-of-mon-obj-map.md)
+- [Internal Hom Auxiliary](internal-hom-auxiliary.md)
+- [Internal Hom Auxiliary obj](internal-hom-auxiliary-obj.md)
+- [Internal Hom Auxiliary smul](internal-hom-auxiliary-smul.md)
+- [Internal Hom Auxiliary pre linear](internal-hom-auxiliary-pre-linear.md)
+- [Internal Hom Pre Linear](internal-hom-pre-linear.md)
+- [Internal Hom Post Linear](internal-hom-post-linear.md)
+- [Internal Hom To Target SMul](internal-hom-to-target-smul.md)
+- [Internal Hom To Target Mod Obj](internal-hom-to-target-mod-obj.md)
+- [Internal Hom To Target](internal-hom-to-target.md)
+- [Internal Hom To Target smul comp ihomι](internal-hom-to-target-smul-comp-ihom.md)

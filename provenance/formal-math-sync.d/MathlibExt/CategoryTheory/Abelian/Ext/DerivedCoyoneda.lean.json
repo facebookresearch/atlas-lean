@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyoneda.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f3b374a571ca9f09e5921c3b5e4ae48b51417b0d98a3c836158e04602b72b0d5",
+      "rationale": "Present cocycles modulo incoming boundaries as resolution Ext classes, and compare them naturally with the actual right-derived Coyoneda functor. Use the native AddCommGrpCat.kernelCone and kernelIsLimit for the outgoing Hom differential, transporting its successor index to the raw representative interface; use the native Abelian.extFunctorObj coefficient map. Describe supplied resolutions separately from the category-wide hypotheses required to define the right-derived functor, retaining the cocycle insertion, projection and coefficient laws. Mark the native mapped-kernel data noncomputable, prove its subgroup transport inside the kernel construction, and expose typed representative equations for the incoming-boundary proof. Transport the raw successor-index cocycle subgroup to the native kernel fork through the standard subgroup congruence and Fork.ext, then reuse kernelIsLimit via IsLimit.ofIsoLimit. Restore the omitted unused category-wide resolution hypothesis of the cycle-map commutativity lemma. Apply the inverse of the earned fork isomorphism in the native limit transport direction. Restrict the incoming-differential docstring to its stated postcomposition formula. The cycle-map commutation formula omits both unused category-wide HasInjectiveResolutions and HasExt assumptions; its insertion and coefficient hypotheses remain unchanged. Remove the unsupported adapted-portions authorship line and the ordinary Avocado representative-calculation credit; retain the original author block and Meta legal header. Document cyclesLiftMap as the native-kernel cocycle t composed with the incoming differential. State both supplied injective resolutions, the exact morphism-over-g augmentation equation and the independent category worlds in the coefficient-naturality docstring. All noncomment mathematical tokens and proof bodies remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3ffcd0d40b820b0ea9ab1e420881c7f2e54716b4948de45bafdbcfbb1f3f8478"
+    }
+  ]
+}

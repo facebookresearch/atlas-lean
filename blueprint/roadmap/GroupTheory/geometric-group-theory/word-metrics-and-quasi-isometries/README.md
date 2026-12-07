@@ -27,6 +27,10 @@ Word metrics of finitely generated groups, their independence of the finite gene
 - [A finitely generated group is quasi-isometric to a finite group if and only if it is finite](groups-quasi-isometric-to-a-finite-group.md)
 - [The group Z^n is quasi-isometric to Euclidean space R^n](free-abelian-groups-are-quasi-isometric-to-euclidean-space.md)
 - [A finitely generated group is quasi-isometric to Z if and only if it is virtually Z](quasi-isometric-rigidity-of-the-integers.md)
+- [Finite generation from a word-metric quasi-isometry](fg-2.md)
+- [Any finite generating family tests quasi-isometry to a space](word-metric-quasi-isometric-to-iff-of-ge.md)
+- [Quasi-isometric groups: some pair of finite generating families](word-metric-quasi-isometric-to-iff-exist.md)
+- [Quasi-isometric groups: every pair of finite generating families](word-metric-quasi-isometric-to-iff-foral.md)
 
 ## Related topics
 

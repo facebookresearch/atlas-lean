@@ -241,29 +241,8 @@ def blockLabels {u v l n : ℕ} (h : u + v + l = n) : (Fin u ⊕ Fin v) ⊕ Fin 
 def blockEmbedding {u v l n : ℕ} (h : u + v + l = n) :
     SymmetricGroup u × SymmetricGroup v × SymmetricGroup l →* SymmetricGroup n where
   toFun p := (blockLabels h).permCongr ((p.1.sumCongr p.2.1).sumCongr p.2.2)
-  map_one' := by
-    apply Equiv.ext
-    intro x
-    let e := blockLabels h
-    let p : SymmetricGroup u × SymmetricGroup v × SymmetricGroup l := 1
-    change e (((p.1.sumCongr p.2.1).sumCongr p.2.2) (e.symm x)) = x
-    calc
-      _ = e (e.symm x) := by
-        congr 1
-        generalize e.symm x = y
-        rcases y with (a | c)
-        · rcases a with (a | b) <;> rfl
-        · rfl
-      _ = x := e.apply_symm_apply x
-  map_mul' p q := by
-    apply Equiv.ext
-    intro x
-    simp only [Equiv.Perm.mul_apply, Equiv.permCongr_apply, Equiv.symm_apply_apply]
-    congr 1
-    generalize (blockLabels h).symm x = y
-    rcases y with (a | c)
-    · rcases a with (a | b) <;> rfl
-    · rfl
+  map_one' := by simpa using map_one (blockLabels h).permCongrHom
+  map_mul' p q := by simp [← Equiv.permCongr_mul]
 
 /-- The outer tensor product with the middle Specht factor taken on the transposed diagram. -/
 noncomputable def signedTensorRepresentation {u v l : ℕ}

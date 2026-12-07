@@ -11,6 +11,8 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.NumberTheory.BronzeMetallicIdentities
 import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurrence
+import MathlibExt.Data.Nat.GreedyDigits
+import Mathlib.Order.Filter.AtTopBot.Tendsto
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
@@ -416,5 +418,238 @@ public theorem floor_greedy_mixed_bronze_sum_mul (R R' : ℕ → ℤ)
     simp_rw [e, mul_sub, ← mul_assoc, sum_sub_distrib, sum_mul]
   rw [hSum] at h₀ h₁
   exact Int.floor_eq_iff.mpr ⟨by linarith only [h₀], by linarith only [h₁]⟩
+
+private theorem bronze_rows (R : ℕ → ℤ)
+    (hR : ∀ k, R k = if k % 3 = 0 then D (2 * (k / 3))
+      else if k % 3 = 1 then 3 * B (2 * (k / 3) + 1)
+      else B (2 * (k / 3) + 1) + C (2 * (k / 3) + 2)) (m : ℕ) :
+    R (3 * m) = B (2 * m + 1) - B (2 * m) ∧ R (3 * m + 1) = 3 * B (2 * m + 1) ∧
+      R (3 * m + 2) = 5 * B (2 * m + 1) + B (2 * m) := by
+  obtain ⟨hD, hC⟩ := mixedBronze_even_weights m
+  have he (i : ℕ) (hi : i < 3) : (3 * m + i) / 3 = m ∧ (3 * m + i) % 3 = i := by omega
+  have h0 : (3 * m) / 3 = m := by omega
+  have h0' : (3 * m) % 3 = 0 := by omega
+  constructor
+  · simpa only [hR, h0, h0', ite_true] using hD
+  · constructor
+    · rw [hR, (he 1 (by decide)).1, (he 1 (by decide)).2]
+      simp
+    · rw [hR, (he 2 (by decide)).1, (he 2 (by decide)).2]
+      simpa using hC
+
+
+private theorem bronze_window {p b u x y z : ℤ}
+    (hp : 0 ≤ p) (hb : 3 * p < b) (hu : 0 ≤ u) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
+    (h₁ : u + x * (b - p) < 3 * b)
+    (h₂ : u + x * (b - p) + y * (3 * b) < 5 * b + p)
+    (h₃ : u + x * (b - p) + y * (3 * b) + z * (5 * b + p) < 7 * b + 2 * p) :
+    x ≤ 4 ∧ y ≤ 1 ∧ z ≤ 1 ∧ (x = 4 → y = 0) ∧
+      (y = 1 → z = 0) ∧ (z = 1 → y = 0) := by
+  have h₀ := mixedBronze_digit_budget hp hb hu hx hy hz h₁ h₂ h₃
+  have hx4 : x ≤ 4 := by rcases h₀.1 with h | h <;> omega
+  have hxr := mul_nonneg hx (show 0 ≤ b-p by omega)
+  have hyr := mul_nonneg hy (show 0 ≤ 3*b by omega)
+  have hy1 : y ≤ 1 := by
+    by_contra! h
+    have hmul := mul_le_mul_of_nonneg_right (show 2 ≤ y by omega) (show 0 ≤ 3*b by omega)
+    linarith
+  have hz1 : z ≤ 1 := by
+    by_contra! h
+    have hmul := mul_le_mul_of_nonneg_right (show 2 ≤ z by omega) (show 0 ≤ 5*b+p by omega)
+    linarith
+  refine ⟨hx4, hy1, hz1, (fun h => ?_), (fun h => ?_), (fun h => ?_)⟩
+  · rcases h₀.1 with h | h <;> omega
+  · by_contra! hne
+    have zz : z = 1 := by omega
+    rw [h, zz] at h₃
+    linarith
+  · by_contra! hne
+    have yy : y = 1 := by omega
+    rw [h, yy] at h₃
+    linarith
+
+private theorem bronze_digit_blocks (R : ℕ → ℤ) (a : ℕ → ℕ)
+    (rows : ∀ m, R (3 * m) = B (2 * m + 1) - B (2 * m) ∧
+      R (3 * m + 1) = 3 * B (2 * m + 1) ∧ R (3 * m + 2) = 5 * B (2 * m + 1) + B (2 * m))
+    (hR₀ : ∀ k, 0 ≤ R k) (ha : ∀ j, ∑ k ∈ range j, (a k : ℤ) * R k < R j) :
+    ∀ m, a (3 * m) ≤ 4 ∧ a (3 * m + 1) ≤ 1 ∧ a (3 * m + 2) ≤ 1 ∧
+      (a (3 * m) = 4 → a (3 * m + 1) = 0) ∧
+      (a (3 * m + 1) = 1 → a (3 * m + 2) = 0) ∧
+      (a (3 * m + 2) = 1 → a (3 * m + 1) = 0) ∧
+      (4 ≤ a (3 * m + 3) + a (3 * m + 4) + a (3 * m + 5) →
+        a (3 * m) < 4 ∧ a (3 * m + 1) = 0 ∧ a (3 * m + 2) = 0) := by
+  let S (j : ℕ) := ∑ k ∈ range j, (a k : ℤ) * R k
+  have hS (j : ℕ) : S (j + 1) = S j + a j * R j := sum_range_succ _ _
+  have hpos (j : ℕ) : 0 ≤ S j := sum_nonneg fun k _ => mul_nonneg (Int.natCast_nonneg _) (hR₀ k)
+  have hW (m : ℕ) : R (3 * m + 3) = 7 * B (2 * m + 1) + 2 * B (2 * m) := by
+    rw [show 3 * m + 3 = 3 * (m + 1) by omega, (rows (m + 1)).1,
+      (bronzePair_step m).1, (bronzePair_step m).2]
+    omega
+  have hlow (i : ℕ) := ha (3 * i + 1)
+  have hmid (i : ℕ) := ha (3 * i + 2)
+  have hhigh (i : ℕ) := ha (3 * i + 3)
+  have budgets (m : ℕ) :
+      (a (3*m) ≤ 4 ∧ a (3*m+1) ≤ 1 ∧ a (3*m+2) ≤ 1 ∧ (a (3*m)=4 → a (3*m+1)=0) ∧
+        (a (3*m+1)=1 → a (3*m+2)=0) ∧ (a (3*m+2)=1 → a (3*m+1)=0)) ∧
+      (4 ≤ a (3*m) + a (3*m+1) + a (3*m+2) → S (3*m) < 4 * B (2*m) - B (2*m+1)) := by
+    obtain ⟨h0,h1,h2⟩ := rows m
+    have h₁ := hlow m; have h₂ := hmid m; have h₃ := hhigh m
+    change S _ < _ at h₁ h₂ h₃
+    rw [hS (3*m), h0, h1] at h₁
+    rw [hS (3*m+1), hS (3*m), h0, h1, h2] at h₂
+    rw [hS (3*m+2), hS (3*m+1), hS (3*m), h0, h1, h2, hW m] at h₃
+    obtain ⟨hp,hb⟩ := bronzePair_bounds m
+    have h := bronze_window hp hb (hpos _) (Int.natCast_nonneg _) (Int.natCast_nonneg _)
+      (Int.natCast_nonneg _) h₁ h₂ h₃
+    have h' := (mixedBronze_digit_budget hp hb (hpos _) (Int.natCast_nonneg _)
+      (Int.natCast_nonneg _) (Int.natCast_nonneg _) h₁ h₂ h₃).1
+    constructor
+    · exact_mod_cast h
+    · intro ht
+      rcases h' with h' | h' <;> omega
+  intro m
+  obtain ⟨⟨hx,hy,hz,hxy,hyz,hzy⟩,-⟩ := budgets m
+  refine ⟨hx,hy,hz,hxy,hyz,hzy,?_⟩
+  intro hfour
+  have h := (budgets (m+1)).2 (by simpa only [Nat.mul_add, Nat.mul_one, Nat.add_assoc,
+    Nat.reduceAdd] using hfour)
+  rw [show 3*(m+1) = 3*m+3 by omega, (bronzePair_step m).1, (bronzePair_step m).2] at h
+  have bound (i : ℕ) (hi : i < 3*m+3) : (a i : ℤ) * R i ≤ S (3*m+3) :=
+    single_le_sum (fun j _ => mul_nonneg (Int.natCast_nonneg _) (hR₀ j)) (mem_range.mpr hi)
+  obtain ⟨r0,r1,r2⟩ := rows m
+  obtain ⟨hp,hb⟩ := bronzePair_bounds m
+  refine ⟨?_,?_,?_⟩
+  · by_contra! hn
+    have eq : a (3*m) = 4 := by omega
+    have q := bound (3*m) (by omega)
+    rw [eq,r0] at q
+    norm_num at q
+    linarith
+  · by_contra! hn
+    have eq : a (3*m+1) = 1 := by omega
+    have q := bound (3*m+1) (by omega)
+    rw [eq,r1] at q
+    norm_num at q
+    linarith
+  · by_contra! hn
+    have eq : a (3*m+2) = 1 := by omega
+    have q := bound (3*m+2) (by omega)
+    rw [eq,r2] at q
+    norm_num at q
+    linarith
+
+
+/-- **Mixed bronze numeration.** Let $B_n$ be the bronze numbers ($B_0 = 0$, $B_1 = 1$,
+$B_{n+2} = 3B_{n+1} + B_n$, the Lucas sequence $U(3, -1)$), and let $C_n = B_{n+1} - 2B_n$ and
+$D_n = B_{n+1} - B_n$ be the companion bronze numbers of the first and second type. Let $R$ be
+the integer sequence with $R_{3m} = D_{2m}$, $R_{3m+1} = 3B_{2m+1}$ and
+$R_{3m+2} = B_{2m+1} + C_{2m+2}$ for all $m \ge 0$. Then for every positive integer $t$ there are
+a natural number $n$ and natural numbers $a_0, a_1, a_2, \dots$ such that $R_n \le t < R_{n+1}$,
+$t = \sum_{k=0}^{n} a_k R_k$, $a_k = 0$ for every $k > n$, and: (3) $a_0 \le 2$, and
+$a_0 \le 1$ if $a_1 = 1$ or $a_2 = 1$; (4) for every $k > 0$, $a_k \le 4$ if $3 \mid k$ and
+$a_k \le 1$ otherwise; (5) for every $k$ with $a_k = 4$, $a_{k-1} = a_{k+1} = 0$,
+$a_{k-3} < 4$ and $a_{k+3} < 4$; (6) for every $m \ge 0$, if $a_{3m+1} = 1$ then
+$a_{3m+2} = 0$, and if $a_{3m+2} = 1$ then $a_{3m+1} = 0$; (7) for every $m \ge 1$ with
+$a_{3m} = 3$, if $a_{3m+1} = 1$ or $a_{3m+2} = 1$ then $a_{3m-1} = a_{3m-2} = 0$, and if
+$a_{3m-1} = 1$ or $a_{3m-2} = 1$ then $a_{3m+1} = a_{3m+2} = 0$.
+
+Source: Michael Fisher, Keith Hazen, and Craig Tennenhouse, *Olympic Games: Three Impartial
+Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, Theorem 8. -/
+public theorem exists_mixed_bronze_representation (R : ℕ → ℤ)
+    (hR : ∀ k, R k =
+      if k % 3 = 0 then bronzeCompanionSecond (2 * (k / 3))
+      else if k % 3 = 1 then 3 * lucasU bronzeLucasParams (2 * (k / 3) + 1)
+      else lucasU bronzeLucasParams (2 * (k / 3) + 1) + bronzeCompanionFirst (2 * (k / 3) + 2))
+    {t : ℕ} (ht : 0 < t) :
+    ∃ (n : ℕ) (a : ℕ → ℕ), R n ≤ t ∧ (t : ℤ) < R (n + 1) ∧
+      (t : ℤ) = ∑ k ∈ range (n + 1), (a k : ℤ) * R k ∧ (∀ k, n < k → a k = 0) ∧
+      a 0 ≤ 2 ∧ ((a 1 = 1 ∨ a 2 = 1) → a 0 ≤ 1) ∧
+      (∀ k, 0 < k → (k % 3 = 0 → a k ≤ 4) ∧ (k % 3 ≠ 0 → a k ≤ 1)) ∧
+      (∀ k, a k = 4 → a (k - 1) = 0 ∧ a (k + 1) = 0 ∧ a (k - 3) < 4 ∧ a (k + 3) < 4) ∧
+      (∀ m, (a (3 * m + 1) = 1 → a (3 * m + 2) = 0) ∧ (a (3 * m + 2) = 1 → a (3 * m + 1) = 0)) ∧
+      ∀ m, 1 ≤ m → a (3 * m) = 3 →
+        ((a (3 * m + 1) = 1 ∨ a (3 * m + 2) = 1) → a (3 * m - 1) = 0 ∧ a (3 * m - 2) = 0) ∧
+        ((a (3 * m - 1) = 1 ∨ a (3 * m - 2) = 1) → a (3 * m + 1) = 0 ∧ a (3 * m + 2) = 0) := by
+  have rows := bronze_rows R hR
+  have hmono : StrictMono R := by
+    apply strictMono_nat_of_lt_succ
+    intro k
+    obtain ⟨m, rfl | rfl | rfl⟩ : ∃ m, k = 3*m ∨ k = 3*m+1 ∨ k = 3*m+2 := ⟨k/3, by omega⟩
+    all_goals obtain ⟨hp,hb⟩ := bronzePair_bounds m
+    · rw [(rows m).1, (rows m).2.1]; omega
+    · rw [(rows m).2.1, (rows m).2.2]; omega
+    · rw [(rows m).2.2, show 3*m+2+1=3*(m+1) by omega, (rows (m+1)).1,
+        (bronzePair_step m).1, (bronzePair_step m).2]; omega
+  have h0 : R 0 = 1 := (rows 0).1.trans (by decide)
+  have h1 : R 1 = 3 := (rows 0).2.1.trans (by decide)
+  have h2 : R 2 = 5 := (rows 0).2.2.trans (by decide)
+  have h3 : R 3 = 7 := (rows 1).1.trans (by decide)
+  have hpos (k : ℕ) : 0 < R k := by have := hmono.monotone (Nat.zero_le k); omega
+  let w (k : ℕ) := (R k).toNat
+  have hw (k : ℕ) : (w k : ℤ) = R k := Int.toNat_of_nonneg (hpos k).le
+  have hwm : StrictMono w := by
+    intro k l hkl
+    have h := hmono hkl
+    rw [← hw k, ← hw l] at h
+    exact_mod_cast h
+  have hw0 : w 0 = 1 := by simp [w,h0]
+  obtain ⟨n, -, hlo, hhi⟩ := hwm.tendsto_atTop.exists_le_lt_succ (show w 0 ≤ t by omega)
+  obtain ⟨a,ha⟩ := exists_nat_greedy_digits w hw0 hwm (n+1) t hhi
+  have hcast (j : ℕ) : (∑ k ∈ range j, (a k : ℤ) * R k) = ((∑ k ∈ range j, a k * w k : ℕ) : ℤ) := by
+    push_cast; simp only [hw]
+  have bound (j : ℕ) : (∑ k ∈ range j, (a k : ℤ) * R k) < R j := by
+    rw [hcast, ← hw j]; exact_mod_cast (ha j).1
+  have hz (k : ℕ) (hk : n < k) : a k = 0 := by
+    have h := (ha (k+1)).2 (by omega)
+    rw [sum_range_succ, (ha k).2 (by omega)] at h
+    have hp : 0 < w k := by exact_mod_cast (hw k ▸ hpos k)
+    have : a k * w k = 0 := by omega
+    exact (Nat.mul_eq_zero.mp this).resolve_right hp.ne'
+  have hb := bronze_digit_blocks R a rows (fun k => (hpos k).le) bound
+  have lo : a 0 ≤ 2 := by
+    have h := bound 1
+    simp [h0, h1] at h
+    omega
+  have lowpair : (a 1 = 1 ∨ a 2 = 1) → a 0 ≤ 1 := by
+    rintro (h | h)
+    · have h' := bound 2; simp [sum_range_succ, h0,h1,h2,h] at h'; omega
+    · have h' := bound 3; simp [sum_range_succ, h0,h1,h2,h3,h] at h'; omega
+  refine ⟨n,a,?_,?_,?_,hz,lo,lowpair,?_,?_,?_,?_⟩
+  · rw [← hw n]; exact_mod_cast hlo
+  · rw [← hw (n+1)]; exact_mod_cast hhi
+  · rw [hcast]; exact_mod_cast ((ha (n+1)).2 le_rfl).symm
+  · intro k _
+    have q := hb (k/3)
+    have cases : k = 3*(k/3) ∨ k = 3*(k/3)+1 ∨ k = 3*(k/3)+2 := by omega
+    rcases cases with h | h | h
+    · exact ⟨fun _ => h ▸ q.1, by omega⟩
+    · exact ⟨by omega, fun _ => h ▸ q.2.1⟩
+    · exact ⟨by omega, fun _ => h ▸ q.2.2.1⟩
+  · intro k hk
+    obtain ⟨m, rfl | rfl | rfl⟩ : ∃ m, k = 3*m ∨ k = 3*m+1 ∨ k = 3*m+2 := ⟨k/3, by omega⟩
+    · cases m with
+      | zero => simp at hk; omega
+      | succ i =>
+        have q := hb i; have q' := hb (i+1)
+        simp only [Nat.mul_add, Nat.mul_one, Nat.add_assoc, Nat.reduceAdd] at q' hk ⊢
+        have low := q.2.2.2.2.2.2 (by omega)
+        have hi : a (3*i+6) < 4 := by
+          by_contra! h
+          have := q'.2.2.2.2.2.2 (by omega)
+          omega
+        simpa only [show 3*i+3-1 = 3*i+2 by omega, show 3*i+3-3 = 3*i by omega] using
+          And.intro low.2.2 (And.intro (q'.2.2.2.1 hk) (And.intro low.1 hi))
+    · have := (hb m).2.1; omega
+    · have := (hb m).2.2.1; omega
+  · intro m; exact ⟨(hb m).2.2.2.2.1,(hb m).2.2.2.2.2.1⟩
+  · intro m hm h3m
+    obtain ⟨i,rfl⟩ : ∃ i, m = i+1 := ⟨m-1,by omega⟩
+    have q := hb i; have q' := hb (i+1)
+    have h3' : a (3*i+3) = 3 := by simpa [Nat.mul_add] using h3m
+    have cut : 4 ≤ a (3*i+3) + a (3*i+4) + a (3*i+5) →
+        a (3*i+1) = 0 ∧ a (3*i+2) = 0 := fun h => (q.2.2.2.2.2.2 h).2
+    simp only [show 3*(i+1)-1 = 3*i+2 by omega, show 3*(i+1)-2 = 3*i+1 by omega,
+      show 3*(i+1)+1 = 3*i+4 by omega, show 3*(i+1)+2 = 3*i+5 by omega]
+    constructor <;> intro h <;> constructor <;> by_contra! hne <;> omega
 
 end MetaMathlibExt

@@ -1,18 +1,20 @@
-# Adding ℵ₂ Cohen reals violates CH
+# Adding at least ℵ₂ Cohen reals violates CH in the extension
 
-Let $M$ be a countable transitive model of ZFC and $\lambda \in M$ an ordinal with
-$\lambda \ge \omega_2^M$. Let $P = \mathrm{Fn}(\lambda \times \omega, 2, \aleph_0)^M$, ordered by
-reverse inclusion, and let $G$ be $M$-generic on $P$. Then $F = \bigcup G$ is a function from
-$\lambda \times \omega$ to $2$; the reals $c_\alpha \colon \omega \to 2$, $c_\alpha(n) = F(\alpha, n)$,
-are pairwise distinct for $\alpha < \lambda$; $M$ and $M[G]$ have the same cardinals; and
+Let $M$ be an externally countable transitive set model of ZFC. Choose in $M$ an ordinal $\lambda\geq\omega_2^M$ and let $G$ be $M$-generic for the partial order of finite partial functions from $\lambda\times\omega$ to $2$, ordered by reverse inclusion in $M$. Then
 
-$$M[G] \models 2^{\aleph_0} \ge \aleph_2, \quad\text{so } M[G] \models \lnot\mathrm{CH}.$$
+$$
+M[G]\models 2^{\aleph_0}\geq\aleph_2.
+$$
+
+In particular, [CH is false in this extension](../../axiomatic-set-theory/zermelo-fraenkel-axioms/continuum-hypothesis-in-a-model.md). The coordinates of the generic function supply distinct reals, and the countable chain condition preserves the ground model's cardinals. The conclusion does not compare ambient cardinals or assert that an externally countable transitive model exists.
 
 ## Depends on
 
 - [The generic model theorem](generic-model-theorem.md)
+- [Generic extension](generic-extension.md)
+- [Generic filter over the ground model](generic-filter.md)
 - [Cohen forcing Fn(I, 2, ℵ₀)](cohen-forcing-conditions.md)
-- [CH and GCH as sentences of the language of set theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
+- [Truth of CH in a model](../../axiomatic-set-theory/zermelo-fraenkel-axioms/continuum-hypothesis-in-a-model.md)
 
 ## Proof depends on
 

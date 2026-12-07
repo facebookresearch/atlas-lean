@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Languages/ContextFree/PDA.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0af760d33a3a2c7e63ae70e23a51971a1dcf03dd566957147a34487bce60bf0f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a36b8722208cde92990fcb72a3cff2b70f56d38c45fd0760e836eb84aad592e4"}
+  ]
+}

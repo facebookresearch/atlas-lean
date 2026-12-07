@@ -250,6 +250,14 @@ theorem mul_length_le_of_nodup {A : Type u} [Fintype A] (hA : 2 ≤ Fintype.card
     have h3 := mul_length_add_le_of_nodup hA hws hne m
     omega
 
+/-- For `k ≥ 2` and `n ≠ 0`, `ε_n = 2 (1 + log_k (1 + log_k n)) / log_k n`, using
+`log_k (k n) = 1 + log_k n`. -/
+private theorem phraseCountEps_eq {k n : ℕ} (hk : 2 ≤ k) (hn : n ≠ 0) :
+    phraseCountEps k n = 2 * (1 + Real.logb k (1 + Real.logb k n)) / Real.logb k n := by
+  have hb : (1 : ℝ) < (k : ℝ) := by exact_mod_cast (lt_of_lt_of_le (by norm_num) hk)
+  unfold phraseCountEps
+  rw [Real.logb_mul (by positivity) (by exact_mod_cast hn), Real.logb_self_eq_one hb]
+
 /-- The analytic step: if `m c ≤ n + 2 k ^ m` for every `m`, `k ≥ 2`, and
 `(1 - ε_n) log_k n > 0` (hypothesis `hpos`), then `(1 - ε_n) log_k n · c < n`. -/
 private theorem mul_lt_of_forall_mul_le {k c n : ℕ} (hk : 2 ≤ k)
@@ -269,12 +277,8 @@ private theorem mul_lt_of_forall_mul_le {k c n : ℕ} (hk : 2 ≤ k)
   have hnne : (n : ℝ) ≠ 0 := by rintro h; simp [hLdef, h] at hLne
   have hnpos : (0 : ℝ) < (n : ℝ) := lt_of_le_of_ne (Nat.cast_nonneg _) (Ne.symm hnne)
   have h1Lpos : (0 : ℝ) < 1 + L := by linarith
-  have hmul : Real.logb (k : ℝ) ((k : ℝ) * (n : ℝ)) = 1 + L := by
-    rw [Real.logb_mul (ne_of_gt hkpos) hnne, Real.logb_self_eq_one hb]
-  have hEps : phraseCountEps k n = 2 * (1 + Real.logb (k : ℝ) (1 + L)) / L := by
-    simp only [phraseCountEps]; rw [hmul, ← hLdef]
   have hD_eq : (1 - phraseCountEps k n) * L = L - 2 - 2 * Real.logb (k : ℝ) (1 + L) := by
-    rw [hEps]; field_simp; ring
+    rw [phraseCountEps_eq hk (Nat.cast_ne_zero.mp hnne), ← hLdef]; field_simp; ring
   have hTnonneg : (0 : ℝ) ≤ L - 2 * Real.logb (k : ℝ) (1 + L) := by linarith
   set T := L - 2 * Real.logb (k : ℝ) (1 + L) with hTdef
   set m := ⌊T⌋₊ with hmdef
@@ -325,7 +329,6 @@ theorem tendsto_phraseCountEps (k : ℕ) :
   · have hb : (1 : ℝ) < (k : ℝ) := by
       have h2 : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
       linarith
-    have hkne : (k : ℝ) ≠ 0 := by positivity
     have hbase : Tendsto (fun x : ℝ => Real.logb (k : ℝ) x ^ 1 / (1 * x + -1))
         atTop (𝓝 0) :=
       Real.tendsto_pow_logb_div_mul_add_atTop 1 (-1) 1 one_ne_zero
@@ -364,14 +367,7 @@ theorem tendsto_phraseCountEps (k : ℕ) :
         (1 + Real.logb (k : ℝ) (1 + Real.logb (k : ℝ) (n : ℝ))) /
         Real.logb (k : ℝ) (n : ℝ)) =ᶠ[atTop] (phraseCountEps k) := by
       filter_upwards [eventually_ge_atTop 1] with n hn
-      have hnne : (n : ℝ) ≠ 0 := by
-        have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-        positivity
-      have hmul2 : Real.logb (k : ℝ) ((k : ℝ) * (n : ℝ)) =
-          1 + Real.logb (k : ℝ) (n : ℝ) := by
-        rw [Real.logb_mul hkne hnne, Real.logb_self_eq_one hb]
-      simp only [phraseCountEps]
-      rw [hmul2]
+      exact (phraseCountEps_eq hk (by omega)).symm
     exact Filter.Tendsto.congr' heq1 hcomp1
   · have hk01 : k = 0 ∨ k = 1 := by omega
     have heq : phraseCountEps k = fun _ => 0 := by
@@ -401,6 +397,13 @@ theorem eventually_one_sub_phraseCountEps_mul_logb_pos {k : ℕ} (hk : 2 ≤ k) 
   have hpos : (0 : ℝ) < 1 - phraseCountEps k n := by linarith
   exact mul_pos hpos hn2
 
+/-- `(1 - ε_n) log_k n > 0` forces `k ≥ 2`, since `Real.logb k` is identically `0` for `k ≤ 1`. -/
+private theorem two_le_of_pos_mul_logb {k n : ℕ}
+    (hpos : 0 < (1 - phraseCountEps k n) * Real.logb k n) : 2 ≤ k := by
+  by_contra hlt
+  have hk01 : k = 0 ∨ k = 1 := by omega
+  rcases hk01 with rfl | rfl <;> simp_all
+
 /-- **Phrase-count bound from the counting inequality.** Let `k`, `c` and `n` be natural
 numbers with `m c ≤ n + 2 k ^ m` for every `m` (hypothesis `h`). If
 `(1 - ε_n) log_k n > 0` (hypothesis `hpos`), where `ε_n = phraseCountEps k n`, then
@@ -409,11 +412,7 @@ theorem length_lt_div_of_forall_mul_le {k c n : ℕ}
     (h : ∀ m : ℕ, m * c ≤ n + 2 * k ^ m)
     (hpos : 0 < (1 - phraseCountEps k n) * Real.logb k n) :
     (c : ℝ) < n / ((1 - phraseCountEps k n) * Real.logb k n) := by
-  have hk : 2 ≤ k := by
-    by_contra hlt
-    have hk01 : k = 0 ∨ k = 1 := by omega
-    rcases hk01 with rfl | rfl <;> simp_all
-  have hmul := mul_lt_of_forall_mul_le hk h hpos
+  have hmul := mul_lt_of_forall_mul_le (two_le_of_pos_mul_logb hpos) h hpos
   rw [lt_div_iff₀ hpos, mul_comm (c : ℝ)]
   exact hmul
 
@@ -431,11 +430,7 @@ theorem length_lt_div_of_nodup {A : Type u} [Fintype A] {ws : List (List A)}
       Real.logb (Fintype.card A) ws.flatten.length) :
     (ws.length : ℝ) < ws.flatten.length /
       ((1 - phraseCountEps (Fintype.card A) ws.flatten.length) *
-        Real.logb (Fintype.card A) ws.flatten.length) := by
-  have hk : 2 ≤ Fintype.card A := by
-    by_contra hlt
-    have hk01 : Fintype.card A = 0 ∨ Fintype.card A = 1 := by omega
-    rcases hk01 with h0 | h1 <;> simp_all
-  exact length_lt_div_of_forall_mul_le (mul_length_le_of_nodup hk hws) hpos
+        Real.logb (Fintype.card A) ws.flatten.length) :=
+  length_lt_div_of_forall_mul_le (mul_length_le_of_nodup (two_le_of_pos_mul_logb hpos) hws) hpos
 
 end MathlibExt.InformationTheory.DistinctParsing

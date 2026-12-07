@@ -11,7 +11,7 @@ Weighted maximum agreement subtree is solved by the usual maximum agreement subt
 
 ## Depends on
 
-- [Is LCAReconciliation](../../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
+- [Is LCAReconciliation](../lcareconciliation/is-lcareconciliation.md)
 
 ## Expansion
 

@@ -11,7 +11,7 @@ The age of an allele observed at frequency $x$ depends on what is counted. Maruy
 
 ## Expansion
 
-1. The mean age including and the mean age excluding the possibility that the mutant had been at frequency $1$, from the Maruyama–Kimura moment formulas, as two statements.
+1. The mean age including and the mean age excluding the possibility that the mutant had been at frequency $1$, from the Maruyama–Kimura moment formulas, as two statements: the [mean age before fixation](mean-age-before-fixation-under-mutation.md) and the [mean age including fixation](mean-age-including-fixation-under-mutation.md) under recurrent mutation.
 2. The constant neutral sojourn profile below the current frequency, from the neutral Green's function.
 3. Dominance, with fitnesses $1$, $1 + hs$, $1 + s$, where the symmetry in the sign of selection need not hold, as a separate statement with its own source.
 4. Variable population size, as separate statements with their own sources.

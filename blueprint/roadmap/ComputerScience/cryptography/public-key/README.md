@@ -29,3 +29,4 @@ Diffie–Hellman key agreement; ElGamal encryption and its security under the de
 - [Isogeny and lattice foundations](isogeny-and-lattice-foundations/README.md)
 - [Obfuscation and witness encryption](obfuscation-and-witness-encryption/README.md)
 - [Elliptic-curve cryptography](elliptic-curve-cryptography/README.md)
+- [The quaternion algebra `B_{p,∞}` and its maximal orders](ramified-at-prime-and-infinity.md)

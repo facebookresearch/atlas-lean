@@ -53,6 +53,7 @@ public import MathlibExt.Combinatorics.Enumerative.TriangularNearSquareBeattySqr
 public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour
 public import MathlibExt.NumberTheory.Digits.DecimalDigitInsertion
 public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersections
+public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersectionsDiag
 
 namespace MetaMathlibExt
 
@@ -96,26 +97,6 @@ public theorem_wanted cevian_max_regions_intersection_count (A B C : ℝ × ℝ)
     ∀ c : Fin n → Set (ℝ × ℝ), (∀ i, IsCevian (c i)) →
       Nat.card (ConnectedComponents ↥(interior T \ ⋃ i, c i)) = ⌈((n + 1) * (n + 2) : ℚ) / 3⌉₊ →
         {X | X ∈ interior T ∧ ∃ i j, i ≠ j ∧ X ∈ c i ∧ X ∈ c j}.ncard = n ^ 2 / 3
-
-/-- **Blomberg's conjecture on intersection points of two equal fans.** Let $n \ge 1$,
-$P = (-1, 0)$ and $Q = (1, 0)$. From $P$ draw the $n$ closed rays at angles $\pi - 2\pi s/n$ for
-$0 \le s < n$, and from $Q$ the $n$ closed rays at angles $2\pi t/n$ for $0 \le t < n$. Then the
-number of points that are $P$, $Q$, or a point off the $x$-axis lying on a ray from $P$ and on a
-ray from $Q$ is $(n^2 + 7)/4$ for odd $n$ and $(n^2 - 6n + 16)/4$ for even $n$ (A338042).
-
-Off the $x$-axis these are exactly the points where two rays meet; on the axis, rays meet only at
-$P$, $Q$ or along overlapping segments, which are not counted.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Corollary 17 (`jis-2026-26.1.8-cor-17`). -/
-public theorem_wanted two_fan_ray_intersection_count_diag (n : ℕ) (hn : 1 ≤ n) :
-    let rayP : ℕ → Set (ℝ × ℝ) := fun s => {X | ∃ r : ℝ, 0 ≤ r ∧
-      X = (-1 + r * Real.cos (Real.pi - 2 * Real.pi * s / n), r * Real.sin (Real.pi - 2 * Real.pi * s / n))}
-    let rayQ : ℕ → Set (ℝ × ℝ) := fun t => {X | ∃ r : ℝ, 0 ≤ r ∧
-      X = (1 + r * Real.cos (2 * Real.pi * t / n), r * Real.sin (2 * Real.pi * t / n))}
-    let pts : Set (ℝ × ℝ) := {(-1, 0), (1, 0)} ∪
-      {X | X.2 ≠ 0 ∧ ∃ s < n, ∃ t < n, X ∈ rayP s ∧ X ∈ rayQ t}
-    (pts.ncard : ℚ) = if Odd n then ((n : ℚ) ^ 2 + 7) / 4 else ((n : ℚ) ^ 2 - 6 * n + 16) / 4
 
 /-- **Blomberg's conjecture on regions cut out by two equal fans.** Let $n \ge 3$, $P = (-1, 0)$
 and $Q = (1, 0)$. From $P$ draw the $n$ closed rays at angles $\pi - 2\pi s/n$ for $0 \le s < n$,

@@ -11,7 +11,5 @@
 - [Prepending the key to a random oracle gives a PRF](prepend-key-prf-in-the-random-oracle-model.md)
 - [A prefix-free PRF composed with a prefix-free encoding is a variable-length PRF](prefix-free-prf-with-prefix-free-encoding.md)
 - [Selected-product formula for Naor–Reingold evaluation](eval-eq-pow.md)
-- [Pseudorandom coins derived from a pseudorandom function](pseudorandom-coins-from-prf.md)
-- [Prefix-free encoding of messages](is-bounded-prefix-free-encoding.md)
 - [Injectivity, proper prefixes and the length bound](is-bounded-prefix-free-encoding-iff.md)
 - [Prepending the block count](is-bounded-prefix-free-encoding-prepend.md)

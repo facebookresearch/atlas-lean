@@ -1,4 +1,4 @@
-# Hodge–Tate representations, comparison form
+# Hodge–Tate criterion by the comparison map
 
 For `K` finite over `ℚ_p` and a
 finite-dimensional `V`, `V` is Hodge–Tate over `K` if and only if the comparison map

@@ -17,6 +17,7 @@ public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.Data.Nat.Totient
 public import MathlibExt.NumberTheory.HurwitzQuaternionGreedy
 public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeQuaternionGreedyNeNormPreimage
+public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeCardHurwitzNormEq
 
 /-!
 # Avoiding 3-term geometric progressions in Hurwitz quaternions: wishlist
@@ -88,20 +89,6 @@ set_option quotPrecheck false in
 /-- `Q = U R²` for a unit `U ∈ Q_Hur` and some `R ∈ Q_Hur` of norm `r`. -/
 local notation "IsUnitMulSq" Q:max r:max => ∃ U ∈ 𝐇, Quaternion.normSq U = 1 ∧
   ∃ R ∈ 𝐇, Quaternion.normSq R = ((r : ℕ) : ℚ) ∧ Q = U * R ^ 2
-
-/-- **Number of Hurwitz quaternions of a given norm.** A Hurwitz quaternion is a quaternion
-$q = x_0 + x_1 i + x_2 j + x_3 k$ whose rational coordinates $x_0, x_1, x_2, x_3$ are either all
-integers or all halves of odd integers, and its norm is
-$\mathrm{Nm}(q) = x_0^2 + x_1^2 + x_2^2 + x_3^2$. For every positive integer $N$, the number of
-Hurwitz quaternions of norm $N$ is $24 \sum_{d \mid N,\ d \text{ odd}} d$, that is, $24$ times
-the sum of the odd divisors of $N$.
-
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Lemma 1. -/
-public theorem_wanted card_hurwitz_norm_eq (N : ℕ) (hN : 0 < N) :
-    (Set.ofPred fun q : Quaternion ℚ => q ∈ 𝐇 ∧ Quaternion.normSq q = (N : ℚ)).ncard =
-      24 * ∑ d ∈ N.divisors with Odd d, d
 
 /-- **Counting Hurwitz quaternions of bounded norm.** A Hurwitz quaternion is a quaternion whose
 four rational coordinates are either all integers or all halves of odd integers; its norm is the

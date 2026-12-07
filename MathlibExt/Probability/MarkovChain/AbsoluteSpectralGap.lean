@@ -12,6 +12,8 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Basic.ENNReal.Inv
 public import MathlibExt.Probability.DirichletForm.SpectralGap
 
+import Mathlib.Analysis.InnerProductSpace.Spectrum
+
 /-!
 # Absolute spectral gap of a finite reversible chain
 
@@ -19,6 +21,12 @@ This file defines the absolute spectral gap, contraction factors, and relaxation
 for finite-state chains. It also defines the lazy transition `lazyTransition` and proves
 that the absolute spectral gap is nonnegative for reversible stochastic matrices with
 nonnegative weights.
+
+For a finite row-stochastic matrix on at least two states and a strictly positive probability
+law whose weights sum to one and satisfy detailed balance with the matrix,
+`contractionFactor_spec` shows that the absolute Rayleigh supremum and the weighted $L^2$ norm
+contraction factor both equal the largest modulus of a mean-zero eigenvalue, and that the absolute
+spectral gap lies in `[0, 1]`.
 
 The Rayleigh quotients use the prescribed weighted pairing. For strictly positive stationary
 weights, the norm ratios use that pairing's norm rather than the unweighted Euclidean norm.
@@ -303,5 +311,164 @@ theorem absoluteGap_nonneg
       weightedPairing_self_nonneg hπ f.val
     exact div_le_one_of_le₀ hpair hA
   · norm_num
+
+private noncomputable def weightedCoordinates {π : S → ℝ} (hπ : ∀ x, 0 < π x) :
+    (S → ℝ) ≃ₗ[ℝ] EuclideanSpace ℝ S :=
+  (LinearEquiv.piCongrRight fun x =>
+    LinearEquiv.smulOfNeZero ℝ ℝ (√(π x)) (Real.sqrt_pos.2 (hπ x)).ne').trans
+      (WithLp.linearEquiv 2 ℝ (S → ℝ)).symm
+
+open scoped RealInnerProductSpace in
+private theorem inner_weightedCoordinates {π : S → ℝ} (hπ : ∀ x, 0 < π x)
+    (f g : S → ℝ) :
+    ⟪weightedCoordinates hπ f, weightedCoordinates hπ g⟫ = weightedPairing π f g := by
+  rw [EuclideanSpace.inner_eq_star_dotProduct, weightedPairing, dotProduct]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  change (√(π x) * g x) * star (√(π x) * f x) = π x * f x * g x
+  rw [star_trivial]
+  calc
+    _ = (√(π x)) ^ 2 * f x * g x := by ring
+    _ = _ := by rw [Real.sq_sqrt (hπ x).le]
+
+private theorem exists_meanZeroVector [Nontrivial S] {π : S → ℝ} (hπ₁ : ∑ x, π x = 1) :
+    Nonempty (MeanZeroVector π) := by
+  classical
+  obtain ⟨a, b, hab⟩ := exists_pair_ne S
+  let f (x : S) : ℝ := (if x = a then 1 else 0) - π a
+  refine ⟨⟨f, ?_, ?_⟩⟩
+  · intro hf
+    have ha := congrFun hf a
+    have hb := congrFun hf b
+    simp [f] at ha
+    simp [f, hab.symm] at hb
+    linarith
+  · simp_rw [f, mul_sub]
+    simp [Finset.sum_sub_distrib, mul_ite, ← Finset.sum_mul, hπ₁]
+
+-- The largest eigenvalue modulus bounds the norm, by expanding in the orthonormal eigenbasis.
+private theorem exists_eigenvector_norm_bound {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
+    {T : E →ₗ[ℝ] E} (hT : T.IsSymmetric) :
+    ∃ (r : ℝ) (v : E), v ≠ 0 ∧ T v = r • v ∧ ∀ x, ‖T x‖ ≤ |r| * ‖x‖ := by
+  let n := Module.finrank ℝ E
+  let b := hT.eigenvectorBasis (rfl : Module.finrank ℝ E = n)
+  let r := hT.eigenvalues (rfl : Module.finrank ℝ E = n)
+  let : Nonempty (Fin n) := Fin.pos_iff_nonempty.1 Module.finrank_pos
+  obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ (fun j => |r j|)
+    Finset.univ_nonempty
+  refine ⟨r i, b i, b.orthonormal.ne_zero i, hT.apply_eigenvectorBasis rfl i, fun x => ?_⟩
+  have hcoord (j : Fin n) : b.repr (T x) j = r j * b.repr x j :=
+    hT.eigenvectorBasis_apply_self_apply rfl x j
+  apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (abs_nonneg _) (norm_nonneg _))).1
+  rw [← b.repr.norm_map (T x), ← b.repr.norm_map x, mul_pow,
+    EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq, Finset.mul_sum]
+  refine Finset.sum_le_sum fun j hj => ?_
+  rw [hcoord, mul_pow, ← sq_abs (r j)]
+  exact mul_le_mul_of_nonneg_right
+    ((sq_le_sq₀ (abs_nonneg _) (abs_nonneg _)).2 (hi j hj)) (sq_nonneg _)
+
+open scoped RealInnerProductSpace in
+/-- For a stochastic matrix on at least two states and a strictly positive probability law
+satisfying detailed balance with it, the absolute Rayleigh supremum equals the weighted norm
+contraction factor and is the greatest modulus of a mean-zero eigenvalue. The absolute gap lies
+in `[0, 1]`. -/
+theorem contractionFactor_spec [DecidableEq S] [Nontrivial S] (π : S → ℝ) (P : Matrix S S ℝ)
+    (hπ : ∀ x, 0 < π x) (hπ₁ : ∑ x, π x = 1)
+    (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
+    contractionFactor π P = l2ContractionFactor π P ∧
+      IsGreatest {a : ℝ | ∃ r : ℝ, a = |r| ∧
+        ∃ f : MeanZeroVector π, P *ᵥ f.val = r • f.val} (contractionFactor π P) ∧
+      absoluteGap π P ∈ Set.Icc 0 1 := by
+  -- Scale each coordinate by √π, then restrict the conjugated map to the mean-zero subspace.
+  let e := weightedCoordinates hπ
+  let Q := e.conj P.mulVecLin
+  have hQ (f : S → ℝ) : Q (e f) = e (P *ᵥ f) := by
+    simp [Q]
+  have hsym : Q.IsSymmetric := by
+    intro u v
+    obtain ⟨f, rfl⟩ := e.surjective u
+    obtain ⟨g, rfl⟩ := e.surjective v
+    rw [hQ, hQ, inner_weightedCoordinates, inner_weightedCoordinates]
+    -- By detailed balance, each pairing is the negative of the corresponding Dirichlet form;
+    -- symmetry of the form gives equality.
+    have h := congrArg (fun x : ℝ => -x) (DirichletForm.form_comm π P g f)
+    simpa [DirichletForm.form_eq_neg_sum_mul_mulVec hrev, weightedPairing, mul_comm, mul_left_comm,
+      mul_assoc] using h
+  let U := (ℝ ∙ e (1 : S → ℝ))ᗮ
+  have hmean (f : S → ℝ) : e f ∈ U ↔ ∑ x, π x * f x = 0 := by
+    rw [Submodule.mem_orthogonal_singleton_iff_inner_right, inner_weightedCoordinates]
+    simp [weightedPairing]
+  have hU : ∀ x ∈ U, Q x ∈ U := by
+    intro x hx
+    rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at hx ⊢
+    rw [← hsym, hQ, one_vecMul_of_mem_rowStochastic hP]
+    exact hx
+  let T := Q.restrict hU
+  have hT : T.IsSymmetric := fun x y => hsym x.val y.val
+  let z (f : MeanZeroVector π) : U := ⟨e f.val, (hmean f.val).2 f.property.2⟩
+  have hz (f : MeanZeroVector π) : z f ≠ 0 := by
+    intro he
+    exact f.property.1 (e.map_eq_zero_iff.mp (congrArg Subtype.val he))
+  obtain ⟨f₀⟩ := exists_meanZeroVector hπ₁
+  let : Nontrivial U := ⟨⟨z f₀, 0, hz f₀⟩⟩
+  obtain ⟨r, v, hv, heig, hbound⟩ := exists_eigenvector_norm_bound hT
+  let f : MeanZeroVector π := ⟨e.symm v.val, by
+    intro he
+    apply hv
+    apply Subtype.ext
+    simpa using congrArg e he, (hmean _).1 (by simp [v.property])⟩
+  have hzf : z f = v := Subtype.ext (e.apply_symm_apply v.val)
+  have hmul (g : MeanZeroVector π) : (T (z g)).val = e (P *ᵥ g.val) := hQ g.val
+  have hf : P *ᵥ f.val = r • f.val := by
+    apply e.injective
+    rw [← hmul, hzf, heig, map_smul, ← hzf]
+    rfl
+  have hself (g : MeanZeroVector π) : weightedPairing π g.val g.val = ‖z g‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq]
+    exact (inner_weightedCoordinates hπ _ _).symm
+  have himage (g : MeanZeroVector π) :
+      weightedPairing π (P *ᵥ g.val) (P *ᵥ g.val) = ‖T (z g)‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq]
+    change _ = ⟪(T (z g)).val, (T (z g)).val⟫
+    rw [hmul, inner_weightedCoordinates]
+  let ratio (g : MeanZeroVector π) :=
+    √(weightedPairing π (P *ᵥ g.val) (P *ᵥ g.val) / weightedPairing π g.val g.val)
+  have hnorm (g : MeanZeroVector π) : ratio g = ‖T (z g)‖ / ‖z g‖ := by
+    dsimp only [ratio]
+    rw [hself, himage, ← div_pow, Real.sqrt_sq (by positivity)]
+  have hratio (g : MeanZeroVector π) : ratio g ≤ |r| := by
+    rw [hnorm, div_le_iff₀ (norm_pos_iff.mpr (hz g))]
+    exact hbound (z g)
+  have hray (g : MeanZeroVector π) : absRayleigh π P g.val ≤ ratio g := by
+    have hpair : weightedPairing π g.val (P *ᵥ g.val) = ⟪z g, T (z g)⟫ := by
+      change _ = ⟪e g.val, (T (z g)).val⟫
+      rw [hmul, inner_weightedCoordinates]
+    rw [absRayleigh_eq, hpair, hself, hnorm, div_le_iff₀ (sq_pos_of_pos (norm_pos_iff.mpr (hz g)))]
+    rw [pow_two, ← mul_assoc, div_mul_cancel₀ _ (norm_ne_zero_iff.mpr (hz g)),
+      mul_comm ‖T (z g)‖]
+    simpa only [Real.norm_eq_abs] using norm_inner_le_norm (𝕜 := ℝ) (z g) (T (z g))
+  have heigenRay (s : ℝ) (g : MeanZeroVector π) (hg : P *ᵥ g.val = s • g.val) :
+      absRayleigh π P g.val = |s| := by
+    have hs : 0 < weightedPairing π g.val g.val := by
+      rw [hself]; exact sq_pos_of_pos (norm_pos_iff.mpr (hz g))
+    have hp : weightedPairing π g.val (s • g.val) = s * weightedPairing π g.val g.val := by
+      simp only [weightedPairing, Finset.mul_sum, Pi.smul_apply, smul_eq_mul]
+      exact Finset.sum_congr rfl fun x _ => by ring
+    rw [absRayleigh_eq, hg, hp, abs_mul, abs_of_pos hs, mul_div_cancel_right₀ _ hs.ne']
+  have hRayMax : IsGreatest (Set.range fun g : MeanZeroVector π => absRayleigh π P g.val) |r| :=
+    ⟨⟨f, heigenRay r f hf⟩, fun _ ⟨g, hg⟩ => hg ▸ (hray g).trans (hratio g)⟩
+  have hRatioMax : IsGreatest (Set.range ratio) |r| :=
+    ⟨⟨f, le_antisymm (hratio f) (heigenRay r f hf ▸ hray f)⟩,
+      fun _ ⟨g, hg⟩ => hg ▸ hratio g⟩
+  have hfactor : contractionFactor π P = |r| := hRayMax.csSup_eq
+  have hl2 : l2ContractionFactor π P = |r| := hRatioMax.csSup_eq
+  refine ⟨hfactor.trans hl2.symm, ?_, absoluteGap_nonneg (fun x => (hπ x).le) hP hrev, ?_⟩
+  · rw [hfactor]
+    refine ⟨⟨r, rfl, f, hf⟩, ?_⟩
+    rintro a ⟨s, rfl, g, hg⟩
+    rw [← heigenRay s g hg]
+    exact (hray g).trans (hratio g)
+  · rw [absoluteGap_eq_one_sub, hfactor]
+    exact sub_le_self _ (abs_nonneg _)
 
 end MathlibExt.Probability.AbsoluteSpectralGap

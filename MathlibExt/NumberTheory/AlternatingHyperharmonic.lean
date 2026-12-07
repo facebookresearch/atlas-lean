@@ -132,6 +132,13 @@ end
 
 namespace alternatingHyperharmonic_typeII_isEquivalent
 
+/-- For natural $p \ge 2$, the series $\sum_{k \ge 0} 1/(k+1)^p$ has sum
+$\sum_{n \ge 0} 1/n^p$, where the term at $n = 0$ is taken to be $0$. -/
+private theorem hasSum_one_div_nat_succ_pow {p : ℕ} (hp : 2 ≤ p) :
+    HasSum (fun k : ℕ => 1 / ((k + 1 : ℕ) : ℝ) ^ p) (∑' n : ℕ, 1 / (n : ℝ) ^ p) := by
+  apply (hasSum_nat_add_iff (f := fun n : ℕ => 1 / (n : ℝ) ^ p) 1).2
+  simpa [ne_of_gt (show 0 < p by omega)] using (Real.summable_one_div_nat_pow.mpr hp).hasSum
+
 private theorem harmonic_limit {p : ℕ} (hp : 1 ≤ p) :
     Tendsto (alternatingGeneralizedHarmonic p) atTop (𝓝 (alternatingZeta p)) := by
   have reindex (n : ℕ) : alternatingGeneralizedHarmonic p n =
@@ -149,19 +156,14 @@ private theorem harmonic_limit {p : ℕ} (hp : 1 ≤ p) :
   have hf : Summable f := Real.summable_one_div_nat_pow.mpr h
   have heven : HasSum (fun k => f (2 * k)) (c * Z) := by
     simpa [Z, f, c, mul_pow, one_div, mul_comm] using hf.hasSum.mul_left c
-  have ho := (hf.comp_injective (show Function.Injective (fun k : ℕ => 2 * k + 1) by
-    intro a b hab
-    dsimp at hab
-    omega)).hasSum
+  have ho := (hf.comp_injective
+    ((add_left_injective 1).comp (mul_right_injective₀ (two_ne_zero' ℕ)))).hasSum
   have hsplit := (heven.even_add_odd (f := f) ho).tsum_eq
-  have hfshift : HasSum (fun k => f (k + 1)) Z := by
-    apply (hasSum_nat_add_iff 1).2
-    simpa [Z, f, ne_of_gt (show 0 < p by omega)] using hf.hasSum
   let g (k : ℕ) := (-1 : ℝ) ^ k / ((k + 1 : ℕ) : ℝ) ^ p
   have hge : HasSum (fun k => g (2 * k)) (∑' k, f (2 * k + 1)) := by
     simpa [g, pow_mul, f, Function.comp_def] using ho
   have hgo : HasSum (fun k => g (2 * k + 1)) (-(c * Z)) := by
-    refine ((hfshift.mul_left c).neg).congr_fun ?_
+    refine (((hasSum_one_div_nat_succ_pow h).mul_left c).neg).congr_fun ?_
     intro k
     suffices ((2 * (k : ℝ) + 1 + 1) ^ p)⁻¹ = (2 ^ p)⁻¹ * ((k + 1 : ℝ) ^ p)⁻¹ by
       simpa [g, f, c, pow_succ (-1 : ℝ), pow_mul, div_eq_mul_inv] using this
@@ -177,6 +179,11 @@ private theorem harmonic_limit {p : ℕ} (hp : 1 ≤ p) :
   rw [← hvalue]
   exact (hge.even_add_odd (f := g) hgo).tendsto_sum_nat
 
+/-- For a natural number $p \ge 2$, the $p$-series $\sum_{n \ge 0} 1/n^p$, whose term at
+$n = 0$ is taken to be $0$, is positive. -/
+private theorem tsum_one_div_nat_pow_pos {p : ℕ} (hp : 2 ≤ p) : 0 < ∑' n : ℕ, 1 / (n : ℝ) ^ p :=
+  (Real.summable_one_div_nat_pow.mpr hp).tsum_pos (fun n => by positivity) 1 (by simp)
+
 private theorem zeta_pos {p : ℕ} (hp : 1 ≤ p) : 0 < alternatingZeta p := by
   rcases eq_or_lt_of_le hp with h | h
   · subst p
@@ -185,7 +192,7 @@ private theorem zeta_pos {p : ℕ} (hp : 1 ≤ p) : 0 < alternatingZeta p := by
   apply mul_pos
   · apply sub_pos.mpr (Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) ?_)
     exact sub_neg.mpr (by exact_mod_cast h)
-  · exact (Real.summable_one_div_nat_pow.mpr h).tsum_pos (fun n => by positivity) 1 (by simp)
+  · exact tsum_one_div_nat_pow_pos h
 
 -- Pascal's identity makes the first difference of the binomial denominator
 -- exactly the denominator of the preceding order at the next index.
@@ -239,17 +246,10 @@ Article 24.4.1, Lemma 2 (`jis-2024-24.4.1-lem-2`). -/
 public theorem generalizedHyperharmonic_isEquivalent {p r : ℕ} (hp : 2 ≤ p) (hr : 1 ≤ r) :
     (fun n : ℕ => signedIteratedPartialSum false (generalizedHarmonic p) r n) ~[atTop]
       fun n : ℕ => (n : ℝ) ^ (r - 1) * (∑' i : ℕ, 1 / (i : ℝ) ^ p) / (r - 1).factorial := by
-  let f (i : ℕ) : ℝ := 1 / (i : ℝ) ^ p
-  have hs : Summable f := Real.summable_one_div_nat_pow.mpr hp
-  have hsum : HasSum (fun i => f (i + 1)) (∑' i, f i) := by
-    apply (hasSum_nat_add_iff (f := f) 1).2
-    simpa [f, ne_of_gt (show 0 < p by omega)] using hs.hasSum
-  have hlim : Tendsto (generalizedHarmonic p) atTop (𝓝 (∑' i, f i)) := by
-    refine hsum.tendsto_sum_nat.congr' (.of_forall fun n => ?_)
-    simp [f, generalizedHarmonic_eq_sum_range, Real.rpow_natCast, one_div]
-  have hpos : 0 < ∑' i, f i := by
-    exact hs.tsum_pos (fun i => by dsimp [f]; positivity) 1 (by simp [f])
-  exact iterated_isEquivalent hlim hpos.ne' hr
+  have hlim : Tendsto (generalizedHarmonic p) atTop (𝓝 (∑' i : ℕ, 1 / (i : ℝ) ^ p)) := by
+    refine (hasSum_one_div_nat_succ_pow hp).tendsto_sum_nat.congr' (.of_forall fun n => ?_)
+    simp [generalizedHarmonic_eq_sum_range, Real.rpow_natCast, one_div]
+  exact iterated_isEquivalent hlim (tsum_one_div_nat_pow_pos hp).ne' hr
 
 open alternatingHyperharmonic_typeII_isEquivalent in
 /-- **Asymptotic of type II alternating hyperharmonic numbers.** For a natural number $p$ let

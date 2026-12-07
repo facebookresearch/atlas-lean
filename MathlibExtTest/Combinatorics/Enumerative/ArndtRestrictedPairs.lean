@@ -213,3 +213,54 @@ example : arndtGF (fun i => 2 ≤ i) *
     (1 - X - X ^ 2 + X ^ 3 - X ^ 5 * C (Polynomial.X ^ 2)) =
     (1 - X ^ 2) * (1 - X + X ^ 2 * C Polynomial.X) :=
   arndtGF_ge_mul 2 (by decide)
+
+-- At weight six the even alphabet admits the singleton (6) and the descending pair
+-- (4,2); at weight four there is only the singleton (4). Compute the pair fibers
+-- directly rather than using the cleared generating-function identity.
+example : coeff 4 (arndtGF (fun i => i % 2 = 0)) = Polynomial.X ∧
+    coeff 6 (arndtGF (fun i => i % 2 = 0)) = Polynomial.X + Polynomial.X ^ 2 := by
+  let E (i : ℕ) := 0 < i ∧ i % 2 = 0
+  let w (i : ℕ) := if i = 6 then 1 else 0
+  have hw : ∀ i ≤ 6, pairCount E i = w i := by
+    intro i hi
+    interval_cases i <;> decide
+  have step (n : ℕ) (hn : n ≤ 6) :=
+    coeff_with_pairs E (by decide) n w fun i hi => hw i (hi.trans hn)
+  have hpos (n : ℕ) : coeff n (arndtGF (fun i => i % 2 = 0)) = coeff n (arndtGF E) := by
+    simp only [E, coeff_arndtGF, arndtCompositionCount_pos_and]
+  have h0 : coeff 0 (arndtGF E) = 1 := by
+    rw [step 0 (by decide)]
+    norm_num [E, w, Finset.sum_range_succ]
+  constructor
+  · rw [hpos, step 4 (by decide)]
+    norm_num [E, w, Finset.sum_range_succ]
+  · rw [hpos, step 6 (by decide)]
+    norm_num [E, w, Finset.sum_range_succ, h0]
+
+-- The odd alphabet has neither a singleton nor a descending pair at weight two.
+-- At weight four, (3,1) is the only contribution.
+example : coeff 2 (arndtGF (fun i => i % 2 = 1)) = 0 ∧
+    coeff 4 (arndtGF (fun i => i % 2 = 1)) = Polynomial.X ^ 2 := by
+  let O (i : ℕ) := i % 2 = 1
+  let w (i : ℕ) := if i = 4 then 1 else 0
+  have hw : ∀ i ≤ 4, pairCount O i = w i := by
+    intro i hi
+    interval_cases i <;> decide
+  have step (n : ℕ) (hn : n ≤ 4) :=
+    coeff_with_pairs O (by decide) n w fun i hi => hw i (hi.trans hn)
+  have h0 : coeff 0 (arndtGF O) = 1 := by
+    rw [step 0 (by decide)]
+    norm_num [O, w, Finset.sum_range_succ]
+  constructor
+  · rw [step 2 (by decide)]
+    norm_num [O, w, Finset.sum_range_succ]
+  · rw [step 4 (by decide)]
+    norm_num [O, w, Finset.sum_range_succ, h0]
+
+example : arndtGF (fun i => i % 2 = 0) *
+    (1 - X ^ 2 - X ^ 4 + X ^ 6 * (1 - C (Polynomial.X ^ 2))) =
+    (1 - X ^ 4) * (1 - X ^ 2 * (1 - C Polynomial.X)) := arndtGF_even_odd_mul.1
+
+example : arndtGF (fun i => i % 2 = 1) *
+    (1 - X ^ 2 + X ^ 6 - X ^ 4 * (1 + C (Polynomial.X ^ 2))) =
+    (1 - X ^ 4) * (1 - X ^ 2 + X * C Polynomial.X) := arndtGF_even_odd_mul.2

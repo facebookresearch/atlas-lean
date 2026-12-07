@@ -11,17 +11,19 @@ module
 public import MathlibExt.NumberTheory.SPerfect
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
-# Lifting weighted perfect numbers with weights zero and a fixed natural number
+# Infinitely many weighted perfect numbers with weights zero and a fixed positive integer
 
 The old proper divisors keep their weights, the original number receives weight `m`, and all
-other proper divisors of the larger number receive weight zero.
+other proper divisors of the larger number receive weight zero. For `m ≥ 1`, starting from
+`(m + 1) * (m² + m + 1)` and iterating this lift gives infinitely many positive examples.
 
 ## References
 
 * Tyler Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*,
-  Journal of Integer Sequences 27 (2024), Article 24.7.5, Lemma 5.
+  Journal of Integer Sequences 27 (2024), Article 24.7.5, Lemma 5 and Theorem 6.
   https://cs.uwaterloo.ca/journals/JIS/VOL27/Ross/ross3.pdf
 -/
 
@@ -96,5 +98,54 @@ public theorem isSPerfect_zero_mul_succ (m : ℕ) (hm : 1 ≤ m) (n : ℤ)
       exact Finset.sum_congr rfl fun d hd => by rw [hweight_old d hd]
     rw [hcomp]
     linarith
+
+-- Weight the two distinct factors A and B by m and every other proper divisor by zero.
+private theorem isSPerfect_zero_seed (m : ℕ) (hm : 1 ≤ m) :
+    IsSPerfect {0, (m : ℤ)} ((m + 1) * (m ^ 2 + m + 1) : ℕ) := by
+  let A := m + 1
+  let B := m ^ 2 + m + 1
+  have hA : 1 < A := by dsimp [A]; omega
+  have hAB : A < B := by dsimp [A, B]; nlinarith [show 0 < m ^ 2 by positivity]
+  have hB := hA.trans hAB
+  let D := (A * B).properDivisors.erase 1
+  have ha : A ∈ D := Finset.mem_erase.mpr ⟨hA.ne', Nat.mem_properDivisors.mpr
+    ⟨dvd_mul_right A B, by simpa using Nat.mul_lt_mul_of_pos_left hB (by omega : 0 < A)⟩⟩
+  have hb : B ∈ D := Finset.mem_erase.mpr ⟨hB.ne', Nat.mem_properDivisors.mpr
+    ⟨dvd_mul_left B A, by simpa using Nat.mul_lt_mul_of_pos_right hA (by omega : 0 < B)⟩⟩
+  have hsub : {A, B} ⊆ D := Finset.insert_subset ha (Finset.singleton_subset_iff.mpr hb)
+  let w (d : ℕ) : ℤ := if d ∈ ({A, B} : Finset ℕ) then m else 0
+  change IsSPerfect {0, (m : ℤ)} ((A * B : ℕ) : ℤ)
+  rw [IsSPerfect, Int.natAbs_natCast]
+  refine ⟨by nlinarith, w, fun d _ => ?_, ?_⟩
+  · dsimp only [w]
+    split <;> simp
+  · change _ = 1 + ∑ d ∈ D, w d * (d : ℤ)
+    rw [← Finset.sum_subset hsub (fun d _ hd => by simp only [w, ite_eq_right hd, zero_mul]),
+      Finset.sum_pair hAB.ne]
+    simp [w, A, B]
+    ring
+
+/-- There are infinitely many (positive) `{0, m}`-perfect numbers for every
+`m ≥ 1`.
+
+Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
+Article 24.7.5, Theorem 6 (`jis-2024-24.7.5-thm-6`). -/
+public theorem setOf_isSPerfect_zero_infinite (m : ℕ) (hm : 1 ≤ m) :
+    {n : ℕ | IsSPerfect {0, (m : ℤ)} n}.Infinite := by
+  let seed := (m + 1) * (m ^ 2 + m + 1)
+  let f (j : ℕ) := (m + 1) ^ j * seed
+  have hstep (j : ℕ) : f (j + 1) = (m + 1) * f j := by
+    simp only [f, pow_succ']; ac_rfl
+  have hmem (j : ℕ) : IsSPerfect {0, (m : ℤ)} (f j) := by
+    induction j with
+    | zero => simpa [f, seed] using isSPerfect_zero_seed m hm
+    | succ j ih =>
+      rw [hstep, Nat.cast_mul, Nat.cast_add_one]
+      exact isSPerfect_zero_mul_succ m hm _ ih
+  have hmono : StrictMono f := strictMono_nat_of_lt_succ fun j => by
+    have hpos : 0 < f j := by dsimp [f, seed]; positivity
+    rw [hstep]
+    simpa using Nat.mul_lt_mul_of_pos_right (by omega : 1 < m + 1) hpos
+  exact Set.infinite_of_injective_forall_mem hmono.injective hmem
 
 end MetaMathlibExt

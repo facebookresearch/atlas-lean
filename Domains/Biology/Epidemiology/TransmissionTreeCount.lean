@@ -174,6 +174,23 @@ private theorem labelOf_of_mem {P : Finpartition V} {v : List Bool} (hv : v ∈ 
     labelOf P τ v = tipOf P τ v := by
   simp [labelOf, hv]
 
+/-- For an admissible partition `P`, the nodes of `V` with the same label as a node `v ∈ V` form
+the part of `P` containing `v`. -/
+private theorem filter_labelOf_eq_part {P : Finpartition V} (hP : P ∈ admissiblePartitions V τ)
+    {v : List Bool} (hv : v ∈ V) :
+    ({w ∈ V | labelOf P τ w = labelOf P τ v} : Finset (List Bool)) = P.part v := by
+  ext w
+  simp only [Finset.mem_filter]
+  constructor
+  · rintro ⟨hw, h⟩
+    rw [labelOf_of_mem hw, labelOf_of_mem hv] at h
+    exact (tipOf_eq_iff hP hv hw).1 h.symm
+  · intro hw
+    have hwV : w ∈ V := P.part_subset v hw
+    refine ⟨hwV, ?_⟩
+    rw [labelOf_of_mem hwV, labelOf_of_mem hv]
+    exact ((tipOf_eq_iff hP hv hwV).2 hw).symm
+
 private theorem isLabeling_labelOf (hτ : τ ⊆ V) {P : Finpartition V}
     (hP : P ∈ admissiblePartitions V τ) : IsLabeling V τ (labelOf P τ) where
   mem v hv := by rw [labelOf_of_mem hv]; exact (tipOf_mem hP hv).2
@@ -181,18 +198,9 @@ private theorem isLabeling_labelOf (hτ : τ ⊆ V) {P : Finpartition V}
   conn t ht := by
     have hset : {v | v ∈ V ∧ labelOf P τ v = t} = ((P.part t : Finset (List Bool)) :
         Set (List Bool)) := by
+      rw [← filter_labelOf_eq_part hP (hτ ht), labelOf_of_mem (hτ ht), tipOf_tip hP (hτ ht) ht]
       ext v
-      simp only [Set.mem_ofPred_eq, Finset.mem_coe]
-      constructor
-      · rintro ⟨hv, hvt⟩
-        rw [labelOf_of_mem hv, ← tipOf_tip hP (hτ ht) ht] at hvt
-        have := (tipOf_eq_iff hP (hτ ht) hv).1 hvt.symm
-        exact this
-      · intro hv
-        have hvV : v ∈ V := P.part_subset t hv
-        refine ⟨hvV, ?_⟩
-        rw [labelOf_of_mem hvV, ← tipOf_tip hP (hτ ht) ht]
-        exact ((tipOf_eq_iff hP (hτ ht) hvV).2 hv).symm
+      simp
     rw [hset]
     exact ((mem_admissiblePartitions.1 hP) _ (P.part_mem.2 (hτ ht))).2
   out v hv := by simp [labelOf, hv]
@@ -250,38 +258,12 @@ private noncomputable def labelingEquiv (hτ : τ ⊆ V) :
     constructor
     · intro hs
       obtain ⟨v, hv, rfl⟩ := (ofLabeling V (labelOf P τ)).part_surjOn hs
-      rw [part_ofLabeling hv]
-      have : ({w ∈ V | labelOf P τ w = labelOf P τ v} : Finset (List Bool)) = P.part v := by
-        ext w
-        simp only [Finset.mem_filter]
-        constructor
-        · rintro ⟨hw, h⟩
-          rw [labelOf_of_mem hw, labelOf_of_mem hv] at h
-          exact (tipOf_eq_iff hP hv hw).1 h.symm
-        · intro hw
-          have hwV : w ∈ V := P.part_subset v hw
-          refine ⟨hwV, ?_⟩
-          rw [labelOf_of_mem hwV, labelOf_of_mem hv]
-          exact ((tipOf_eq_iff hP hv hwV).2 hw).symm
-      rw [this]
+      rw [part_ofLabeling hv, filter_labelOf_eq_part hP hv]
       exact P.part_mem.2 hv
     · intro hs
       obtain ⟨v, hv, rfl⟩ := P.part_surjOn hs
       have hv' : v ∈ V := hv
-      have : P.part v = (ofLabeling V (labelOf P τ)).part v := by
-        rw [part_ofLabeling hv']
-        ext w
-        simp only [Finset.mem_filter]
-        constructor
-        · intro hw
-          have hwV : w ∈ V := P.part_subset v hw
-          refine ⟨hwV, ?_⟩
-          rw [labelOf_of_mem hwV, labelOf_of_mem hv']
-          exact ((tipOf_eq_iff hP hv' hwV).2 hw).symm
-        · rintro ⟨hw, h⟩
-          rw [labelOf_of_mem hw, labelOf_of_mem hv'] at h
-          exact (tipOf_eq_iff hP hv' hw).1 h.symm
-      rw [this]
+      rw [← filter_labelOf_eq_part hP hv', ← part_ofLabeling hv']
       exact (ofLabeling V (labelOf P τ)).part_mem.2 hv'
   right_inv f := by
     obtain ⟨f, hf⟩ := f
@@ -756,6 +738,14 @@ private theorem mem_fork_left {v : List Bool} (hv : v ∈ A) : v ∈ insert ρ (
 private theorem mem_fork_right {v : List Bool} (hv : v ∈ B) : v ∈ insert ρ (A ∪ B) :=
   Finset.mem_insert_of_mem (Finset.mem_union_right _ hv)
 
+/-- For branches `A` and `B` hanging from `ρ` in different directions, a tip of `τA ∪ τB` lying
+below a node of `A` is a tip of `τA`. -/
+private theorem Branch.desc_mem (hA : Branch ρ a A τA) (hB : Branch ρ b B τB) (hab : a ≠ b)
+    {x y : List Bool} (hx : x ∈ A) (hy : y ∈ τA ∪ τB) (h : x <+: y) : y ∈ τA := by
+  rcases Finset.mem_union.1 hy with h' | h'
+  · exact h'
+  · exact absurd h (hA.incomp hB hab hx (hB.sub h'))
+
 -- Splitting at a binary node whose label comes from one side.
 private noncomputable def forkEquiv (hA : Branch ρ a A τA) (hB : Branch ρ b B τB) (hab : a ≠ b) :
     {f // IsLocalLabeling ρ (insert ρ (A ∪ B)) (τA ∪ τB) f ∧ f ρ ∈ τA} ≃
@@ -771,18 +761,15 @@ private noncomputable def forkEquiv (hA : Branch ρ a A τA) (hB : Branch ρ b B
       (hf.up v (mem_fork_left hv)).imp_right And.right
     have upB : ∀ v ∈ B, v <+: f v ∨ f v = f v.dropLast := fun v hv =>
       (hf.up v (mem_fork_right hv)).imp_right And.right
-    have descA : ∀ w ∈ A, w <+: f w → f w ∈ τA := fun w hw h => by
-      rcases Finset.mem_union.1 (hf.mem w (mem_fork_left hw)) with h' | h'
-      · exact h'
-      · exact absurd h (hA.incomp hB hab hw (hB.sub h'))
+    have descA : ∀ w ∈ A, w <+: f w → f w ∈ τA := fun w hw h =>
+      hA.desc_mem hB hab hw (hf.mem w (mem_fork_left hw)) h
     refine ⟨fun v hv => ?_, Branch.label_cases hB upB ?_, ?_⟩
     · rcases Branch.label_cases hA upA descA v hv with h | h
       · exact h
       · exact h ▸ hρ
     · intro w hw h
-      rcases Finset.mem_union.1 (hf.mem w (mem_fork_right hw)) with h' | h'
-      · exact absurd h (hB.incomp hA (Ne.symm hab) hw (hA.sub h'))
-      · exact h'
+      exact hB.desc_mem hA (Ne.symm hab) hw
+        (Finset.union_comm τA τB ▸ hf.mem w (mem_fork_right hw)) h
     · have := hf.down _ (mem_fork_left hA.root) (hA.ne_root hA.root)
         (by rw [List.dropLast_concat]; exact hA.ext _ (hA.sub hρ))
       rwa [List.dropLast_concat] at this
@@ -954,15 +941,11 @@ private theorem planted_cases (hA : Branch (ρ ++ [c]) a A τA) (hB : Branch (ρ
   · intro w hw h
     rcases Finset.mem_insert.1 (hf.mem w (memA hw)) with h' | h'
     · exact absurd (h' ▸ h) (not_prefix_short hA hw)
-    rcases Finset.mem_union.1 h' with h' | h'
-    · exact h'
-    · exact absurd h (hA.incomp hB hab hw (hB.sub h'))
+    exact hA.desc_mem hB hab hw h' h
   · intro w hw h
     rcases Finset.mem_insert.1 (hf.mem w (memB hw)) with h' | h'
     · exact absurd (h' ▸ h) (not_prefix_short hB hw)
-    rcases Finset.mem_union.1 h' with h' | h'
-    · exact absurd h (hB.incomp hA (Ne.symm hab) hw (hA.sub h'))
-    · exact h'
+    exact hB.desc_mem hA (Ne.symm hab) hw (Finset.union_comm τA τB ▸ h') h
 
 -- A planted tree whose root keeps its own label.
 private theorem planted_iff (hA : Branch (ρ ++ [c]) a A τA) (hB : Branch (ρ ++ [c]) b B τB)

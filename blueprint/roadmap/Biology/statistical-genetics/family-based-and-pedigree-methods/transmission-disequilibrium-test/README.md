@@ -12,3 +12,4 @@
 - [McNemar's test under the equal-rate Poisson null](is-valid-pvalue-mcnemar-pvalue-total.md)
 - [Transmitted and non-transmitted polygenic scores separate direct effects from genetic nurture](transmitted-and-non-transmitted-polygenic-scores-and-genetic-nurture.md)
 - [Standardized sib transmission/disequilibrium statistic](sib-transmission-disequilibrium-test-s-tdt.md)
+- [Sib Transmission Disequilibrium](sib-transmission-disequilibrium/README.md)

@@ -7,6 +7,7 @@ Low-dimensional dynamics covers maps of the interval and circle, continued-fract
 - [Return sections of circle rotations](return-sections-of-circle-rotations/README.md)
 - [Interval maps and digit laws](interval-maps-and-digit-laws/README.md)
 - [Dynamics of the ordinary Gauss map](ordinary-gauss-map/README.md)
+- [Finite-branch interval models](finite-branch-interval-models/README.md)
 - [N-continued fraction expansions](n-continued-fraction-expansions/README.md)
 - [Natural duals of Möbius maps](natural-duals-of-m-bius-maps/README.md)
 - [Poincaré–Bendixson theorem](poincar-bendixson-theorem/README.md)

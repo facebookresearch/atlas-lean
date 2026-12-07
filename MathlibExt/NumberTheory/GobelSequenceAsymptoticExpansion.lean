@@ -114,6 +114,13 @@ private lemma weight_sum {k : ℕ} (hk : 2 ≤ k) :
 private noncomputable def logSeries (k : ℕ) (x : ℝ) : ℝ :=
   ∑' m : ℕ, Real.log (1 + (m + 1 : ℝ) * x) / (k : ℝ) ^ (m + 1)
 
+/-- The coefficient of `X ^ (d + s)` in `∑ j ∈ range N, monomial (j + s) (a j)` is `a d`
+if `d < N`, and `0` otherwise. -/
+private lemma sum_monomial_coeff (a : ℕ → ℝ) (N s d : ℕ) :
+    (∑ j ∈ range N, monomial (j + s) (a j)).coeff (d + s) = if d < N then a d else 0 := by
+  simp_rw [finsetSum_coeff, coeff_monomial_apply, add_left_inj, Finset.sum_ite_eq',
+    Finset.mem_range]
+
 private noncomputable def logPoly (k R : ℕ) : ℝ[X] :=
   ∑ j ∈ range R, monomial (j + 1) ((-1 : ℝ) ^ j / (j + 1) * moment k (j + 1))
 
@@ -161,16 +168,8 @@ private lemma logPoly_remainder {k : ℕ} (hk : 2 ≤ k) (R : ℕ) {x : ℝ} (hx
 
 private lemma logPoly_coeff (k R j : ℕ) : (logPoly k R).coeff (j + 1) =
     if j < R then (-1 : ℝ) ^ j / (j + 1) * moment k (j + 1) else 0 := by
-  rw [logPoly, finsetSum_coeff]
-  by_cases hj : j < R
-  · rw [ite_eq_left hj, Finset.sum_eq_single_of_mem j (mem_range.mpr hj)]
-    · simp
-    · intro i _ hij
-      rw [coeff_monomial_apply, ite_eq_right (by omega)]
-  · rw [ite_eq_right hj]
-    apply Finset.sum_eq_zero
-    intro i hi
-    rw [coeff_monomial_apply, ite_eq_right (by have := mem_range.mp hi; omega)]
+  rw [logPoly]
+  exact sum_monomial_coeff (fun j => (-1 : ℝ) ^ j / (j + 1) * moment k (j + 1)) R 1 j
 
 private lemma logPoly_coeff_zero (k R : ℕ) : (logPoly k R).coeff 0 = 0 := by
   simp [logPoly]
@@ -225,11 +224,7 @@ private lemma expPoly_sub_truncation (k R : ℕ) :
     intro d hd
     rw [coeff_sub, sub_eq_zero, expPoly_coeff k (by omega : d ≤ R)]
     change coeff k d = p.coeff d
-    dsimp only [p]
-    rw [finsetSum_coeff, Finset.sum_eq_single_of_mem d (mem_range.mpr hd)]
-    · simp
-    · intro r _ hr
-      rw [coeff_monomial_apply, ite_eq_right hr]
+    exact ((sum_monomial_coeff (coeff k) (R + 1) 0 d).trans (ite_eq_left hd)).symm
   simpa only [eval_sub, p, eval_finsetSum, eval_monomial] using eval_isBigO_of_X_pow_dvd h
 
 private lemma exp_logSeries_isBigO {k : ℕ} (hk : 2 ≤ k) (R : ℕ) :

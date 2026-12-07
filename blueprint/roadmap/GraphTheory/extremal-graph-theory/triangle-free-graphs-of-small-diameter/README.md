@@ -13,6 +13,7 @@
 - [The Boolean flip graph is triangle-free](flip-grid-clique-free.md)
 - [The Boolean flip graph has diameter at most two for `2 ≤ k`](flip-grid-adj-or-exists-common-neighbor.md)
 - [Degree in the Boolean flip graph](flip-grid-ncard-neighbor-set.md)
+- [The Boolean flip construction with independent twins](exists-flip-grid-with-twins.md)
 - [Erdős Problem 133, second question](triangle-free-diameter-two-degree-super.md)
 - [Triangle-free graphs of diameter two have least maximum degree of order $\sqrt n$](triangle-free-diameter-two-degree-order-2.md)
 - [Resolution of Erdős Problem 133, second question](triangle-free-diameter-two-degree-super-2.md)

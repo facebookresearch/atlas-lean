@@ -25,16 +25,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeWanted
+public import CSLibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTime
-
-open MetaMathlibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTime
-  (SchedulingToMinimizeWeightedCompletionTimeInstance Task taskLength weight)
 
 /-!
 # PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME is NP-complete
@@ -46,7 +41,7 @@ QUESTION: is there an `m`-processor "preemptive" schedule for `T` such that the 
 
 The instance and its well-formedness (`m > 0`, positive lengths and weights, `K > 0`) are those
 of SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME
-(`WantedExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeWanted`); the
+(`CSLibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeDefs`); the
 question allows preemption. Following Garey and Johnson's definition in [SS12], a preemptive
 schedule subdivides each task `t` into subtasks `t₁, …, t_k` with `∑ l(tᵢ) = l(t)`, requires
 `σ(tᵢ₊₁) ≥ σ(tᵢ) + l(tᵢ)`, and is an ordinary `m`-processor schedule [SS8] of the subtasks: for
@@ -71,42 +66,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The pieces of every task form a preemptive subdivision: each piece `(s, d)` (start `s`,
-length `d`) has `d > 0`, the lengths of a task's pieces sum to its length, and each piece starts
-no earlier than the previous piece of the same task ends. -/
-def IsPreemptiveSubdivision (i : SchedulingToMinimizeWeightedCompletionTimeInstance)
-    (pieces : Task i → List (ℕ × ℕ)) : Prop :=
-  ∀ t, (∀ p ∈ pieces t, 0 < p.2) ∧ ((pieces t).map Prod.snd).sum = taskLength i t ∧
-    (pieces t).IsChain fun p q => p.1 + p.2 ≤ q.1
-
-/-- The number of pieces, over all tasks, running at time `u`. -/
-def runningPieces (i : SchedulingToMinimizeWeightedCompletionTimeInstance)
-    (pieces : Task i → List (ℕ × ℕ)) (u : ℕ) : ℕ :=
-  ∑ t, (pieces t).countP fun p => p.1 ≤ u ∧ u < p.1 + p.2
-
-/-- The completion time of task `t`: the end of its last piece. -/
-def completionTime (i : SchedulingToMinimizeWeightedCompletionTimeInstance)
-    (pieces : Task i → List (ℕ × ℕ)) (t : Task i) : ℕ :=
-  (((pieces t).getLast?).map fun p => p.1 + p.2).getD 0
-
-/-- Some `m`-processor preemptive schedule has weighted sum of completion times at most `K`. -/
-def PreemptiveWeightedCompletionTimeFeasible
-    (i : SchedulingToMinimizeWeightedCompletionTimeInstance) : Prop :=
-  ∃ pieces : Task i → List (ℕ × ℕ), IsPreemptiveSubdivision i pieces ∧
-    (∀ u, runningPieces i pieces u ≤ i.1) ∧
-    ∑ t, completionTime i pieces t * weight i t ≤ i.2.2
-
-open Classical in
-/-- PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME as a decision problem over
-bitstrings. -/
-noncomputable def preemptiveWeightedCompletionTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SchedulingToMinimizeWeightedCompletionTimeInstance) x with
-  | some i => decide (SchedulingToMinimizeWeightedCompletionTime.WellFormed i ∧
-      PreemptiveWeightedCompletionTimeFeasible i)
-  | none => false
 
 /-- **PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/

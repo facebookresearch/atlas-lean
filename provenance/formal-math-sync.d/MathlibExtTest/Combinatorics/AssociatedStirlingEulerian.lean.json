@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/Combinatorics/AssociatedStirlingEulerian.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cc4d24b47e47cb7ad2cc7bea06ba0b5d8a2bac452c18c62bcc640d65a4f35e00", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 93f20f31c (Apply the copyright header rule to MathlibExt, MathlibExtTest, CSLibExt, CSLibExtTest and WantedExt) Also: Test the associated Stirling Eulerian convolution at the empty sum and empty complement boundaries and with two contributing block sizes.", "upstream_sha256": "0141dd8e02e3d2593643ac057e84146348ad8ede9dcb6e667ee6579b0af17d39"}
+  ]
+}

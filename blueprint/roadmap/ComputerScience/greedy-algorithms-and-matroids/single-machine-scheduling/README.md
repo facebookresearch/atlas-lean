@@ -1,6 +1,8 @@
 # Single-machine scheduling
 
-- [Shortest processing time first minimizes total completion time](shortest-processing-time-first-minimizes-total.md)
+- [Total completion time as a position-weighted sum](total-completion-time-by-position.md)
+- [Adjacent interchange for total completion time](adjacent-interchange-for-total-completion-time.md)
+- [Shortest processing time first minimizes total completion time](spt-minimizes-total-completion-time.md)
 - [Shortest remaining processing time minimizes total flow time](shortest-remaining-processing-time-minimizes.md)
 - [Single-machine schedule](is-schedule.md)
 - [Completion time on a single machine](completion-time.md)

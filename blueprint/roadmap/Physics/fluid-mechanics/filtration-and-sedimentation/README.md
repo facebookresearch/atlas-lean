@@ -1,6 +1,12 @@
 # Filtration and sedimentation
 
 - [Reverse-osmosis membrane flux](membrane-flux-with-a-reflection-coefficient.md)
+- [Measurements](measurements.md)
+- [Fits](fits.md)
+- [Diffusion Product](diffusion-product.md)
+- [Viscosity Product](viscosity-product.md)
+- [Inferred Radius](inferred-radius.md)
+- [Inferred Avogadro](inferred-avogadro.md)
 - [Constant-pressure cake filtration](constant-pressure-cake-filtration.md)
 - [Floor contact in an ideal settler](floor-contact.md)
 - [Capture in an ideal settler](capture-in-an-ideal-settler.md)

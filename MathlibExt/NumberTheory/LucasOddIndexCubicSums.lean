@@ -70,6 +70,19 @@ public theorem aeval_one_lucasPoly {n : ℕ} (hn : 0 < n) : L[n] = (lucasNumber 
       one_mul] at ih₀ ih₁ ⊢
     linear_combination ih₀ + ih₁
 
+/-- **Telescoping over the Lucas Catalan identity.** For natural numbers $k \le m$ and reals
+$c, D, N$ with $L_{m-k} \ne 0$, $L_{m+k} \ne 0$, $D = L_m^2 + (-1)^{m+k} \cdot 5 F_k^2$ and
+$N = c (L_{m+k}^3 - L_{m-k}^3)$, we have $N / D^3 = c (1 / L_{m-k}^3 - 1 / L_{m+k}^3)$. -/
+private theorem div_cube_lucasPoly_catalan {m k : ℕ} (hk : k ≤ m) {c D N : ℝ}
+    (hlo : L[m - k] ≠ 0) (hhi : L[m + k] ≠ 0) (hD : D = L[m] ^ 2 + (-1) ^ (m + k) * 5 * F[k] ^ 2)
+    (hN : N = c * (L[m + k] ^ 3 - L[m - k] ^ 3)) :
+    N / D ^ 3 = c * (1 / L[m - k] ^ 3 - 1 / L[m + k] ^ 3) := by
+  have hcat := congrArg (aeval (1 : ℝ)) (gibonacciPoly_mul_sub_sq hk).2
+  norm_num [map_ofNat] at hcat
+  have hprod : D = L[m - k] * L[m + k] := by linear_combination hD - hcat
+  rw [hprod, hN]
+  field_simp
+
 /-- **Cubic series over odd-indexed Lucas numbers.** Let $F_n$ and $L_n$ denote the Fibonacci and
 Lucas numbers, given by $F_0 = 0$, $F_1 = 1$, $L_0 = 2$, $L_1 = 1$ and the recurrence
 $z_{n+2} = z_{n+1} + z_n$ for both. Then
@@ -110,22 +123,15 @@ public theorem tsum_lucas_cube_odd_index :
         have hhi : m + 1 = 2 * n + 2 + 2 := by dsimp [m]; omega
         have hmul : m * 3 = 6 * (n + 1) + 3 := by dsimp [m]; omega
         have he : Even (m + 1) := ⟨n + 2, by dsimp [m]; omega⟩
-        have hden := congrArg (aeval (1 : ℝ)) (gibonacciPoly_mul_sub_sq hk).2
-        simp only [map_sub, map_mul, map_pow, map_add, map_neg, map_one] at hden
-        rw [he.neg_one_pow, hlo, hhi, hf₁] at hden
-        norm_num only [map_ofNat, aeval_X] at hden
-        have hprod : L[m] ^ 2 + 5 = L[2 * n + 2] * L[2 * n + 2 + 2] := by
-          linear_combination -hden
         have hnum := congrArg (aeval (1 : ℝ)) ((lucasPoly_pow_odd_sub hk 1).1 (by decide))
         norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, map_add,
           map_sub, map_mul, map_pow, map_neg, map_one, map_natCast, map_ofNat, aeval_X,
           Nat.choose_zero_right, Nat.choose_one_right, Nat.mul_zero, Nat.mul_one, hl₁, hl₃] at hnum
-        rw [he.neg_one_pow, hlo, hhi, hmul] at hnum
+        rw [he.neg_one_pow, hmul] at hnum
         change (4 * L[6 * (n + 1) + 3] + 3 * L[m]) / (L[m] ^ 2 + 5) ^ 3 = _
-        rw [hprod, div_sub_div _ _ (pow_ne_zero _ (hne _)) (pow_ne_zero _ (hne _)),
-          one_mul, mul_one, ← mul_pow]
-        congr 1
-        linear_combination -hnum
+        rw [← hhi, ← hlo, ← one_mul (1 / L[m - 1] ^ 3 - 1 / L[m + 1] ^ 3)]
+        exact div_cube_lucasPoly_catalan hk (hne _) (hne _)
+          (by rw [he.neg_one_pow, hf₁]; ring) (by linear_combination -hnum)
       _ = _ := by
         rw [tsum_inv_pow_gibonacciPoly_succ_sub_odd hx (Or.inr rfl)
           (k := 1) (lam := 3) (by decide) (by decide)]
@@ -141,23 +147,15 @@ public theorem tsum_lucas_cube_odd_index :
         have hmul : m * 3 = 6 * (n + 1) + 3 := by dsimp [m]; omega
         have ho : Odd m := ⟨n + 1, rfl⟩
         have hs : Odd (m + 2) := ⟨n + 2, by dsimp [m]; omega⟩
-        have hden := congrArg (aeval (1 : ℝ)) (gibonacciPoly_mul_sub_sq hk).2
-        simp only [map_sub, map_mul, map_pow, map_add, map_neg, map_one] at hden
-        rw [hs.neg_one_pow, hlo, hhi, hf₂] at hden
-        norm_num only [map_ofNat, aeval_X] at hden
-        have hprod : L[m] ^ 2 - 5 = L[2 * n + 1] * L[2 * n + 1 + 4] := by
-          linear_combination -hden
         have hnum := congrArg (aeval (1 : ℝ)) ((lucasPoly_pow_odd_sub hk 1).2 (by decide))
         norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, map_add,
           map_sub, map_mul, map_pow, map_neg, map_one, map_natCast, map_ofNat, aeval_X,
-          hlo, hhi, hmul, Nat.choose_zero_right, Nat.choose_one_right, Nat.mul_zero,
+          hmul, Nat.choose_zero_right, Nat.choose_one_right, Nat.mul_zero,
           Nat.mul_one, ho.neg_one_pow, hf₂, hf₆] at hnum
-        have hscaled : 8 * F[6 * (n + 1) + 3] - 3 * F[m] =
-            1 / 5 * (L[2 * n + 1 + 4] ^ 3 - L[2 * n + 1] ^ 3) := by
-          linear_combination -(1 / 5 : ℝ) * hnum
         change (8 * F[6 * (n + 1) + 3] - 3 * F[m]) / (L[m] ^ 2 - 5) ^ 3 = _
-        rw [hscaled, hprod, div_sub_div _ _ (pow_ne_zero _ (hne _)) (pow_ne_zero _ (hne _)),
-          one_mul, mul_one, ← mul_pow, ← mul_div_assoc]
+        rw [← hhi, ← hlo]
+        exact div_cube_lucasPoly_catalan hk (hne _) (hne _)
+          (by rw [hs.neg_one_pow, hf₂]; ring) (by linear_combination -(1 / 5 : ℝ) * hnum)
       _ = _ := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_succ_sub_even hx (Or.inr rfl)
           (k := 2) (lam := 3) (by decide) (by decide),

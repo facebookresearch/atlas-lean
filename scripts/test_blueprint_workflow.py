@@ -876,20 +876,23 @@ elif "/compare/" in path:
 
     def test_the_nodes_to_expand_are_published_with_the_task_lists_commit(self):
         # CONTRIBUTING.md, Picking a task: graph-tasks.json, from the index the render wrote, after tasks.json and
-        # before MkDocs copies site-src/ into the site. Only `next_task.py --graph` needs it, so it cannot fail the job.
+        # before MkDocs copies site-src/ into the site. The default picker needs both inventories, so a failed
+        # graph-list step must block publication and keep the previous consistent pair live.
         name = "List the nodes still to expand"
         step = self.step(name)
         names = [s.get("name") for s in self.steps]
         self.assertEqual(names.index(name), names.index("Keep the task list") + 1)
         self.assertLess(names.index(name), names.index("Build the Markdown site"))
-        self.assertTrue(step["continue-on-error"])
+        self.assertNotIn("continue-on-error", step)
+        self.assertNotIn("if", step)
         if shutil.which("jq") is None:
             self.skipTest("jq is not installed")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "build").mkdir()
             (root / "site-src" / "dependencies").mkdir(parents=True)
-            (root / "build" / "tasks.json").write_text(json.dumps({"commit": "c" * 40, "commit_date": "2026-11-27"}))
+            (root / "build" / "tasks.json").write_text(json.dumps({"commit": "c" * 40,
+                "commit_date": "2026-11-27", "items": [{"node_id": "Algebra/b"}]}))
             nodes = [{"id": "Algebra", "kind": "scope", "status": "not_ready", "route": "../roadmap/Algebra/"},
                      {"id": "Algebra/a", "kind": "node", "status": "not_ready", "title": "A",
                       "route": "../roadmap/Algebra/index.html#a"},
@@ -914,17 +917,27 @@ elif "/compare/" in path:
                 self.assertEqual([item["node_id"] for item in next_task.load_graph({"commit": "c" * 40,
                                                                                     "commit_date": "2026-11-27"})],
                                  ["Algebra/a", "Algebra/c", "Algebra/d"])
+            # A cross-pool overlap is rejected before replacing the last usable graph list.
+            overlap = dict(nodes[2], status="not_ready", title="B")
+            index.write_text(json.dumps({"schema": "autoform-dag-search/v1", "nodes": [overlap]}))
+            result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("both a task and a node to expand", result.stderr)
+            self.assertEqual(json.loads((root / "site-src" / "graph-tasks.json").read_text()), published)
             # An index with no node to expand gives an empty list.
             index.write_text(json.dumps({"schema": "autoform-dag-search/v1", "nodes": [nodes[2]]}))
             result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads((root / "site-src" / "graph-tasks.json").read_text())["nodes"], [])
-            # Another format, a node without its kind or status, or a node to expand without an id, or one id twice,
+            # Another format, a node without its kind or status, or a node to expand without an id, with a line break
+            # in its id (which next_task.py refuses too, as a `Nodes:` claim line cannot spell it), or one id twice,
             # leaves no file.
             for wrong in ({"nodes": nodes}, {"schema": "autoform-dag-search/v1", "nodes": "x"},
                           {"schema": "autoform-dag-search/v1", "nodes": [{"id": "Algebra/c", "kind": "node"}]},
                           {"schema": "autoform-dag-search/v1", "nodes": [nodes[1], nodes[1]]},
-                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id=" ")]}):
+                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id=" ")]},
+                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id="Algebra/a\nb")]},
+                          {"schema": "autoform-dag-search/v1", "nodes": [dict(nodes[1], id="Algebra/a\r")]}):
                 (root / "site-src" / "graph-tasks.json").unlink(missing_ok=True)
                 index.write_text(json.dumps(wrong))
                 result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)
@@ -1436,11 +1449,13 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                 self.assertRegex(step["uses"], r"@[0-9a-f]{40}\Z")
 
     def run_check(self, status: int, report: str | None = None, extra: str = "", fix_fetch: str = "refs/heads/main",
-                  changed: str | None = None, event: str = "pull_request", lean: bool = True):
+                  changed: str | None = None, event: str = "pull_request", lean: bool = True, existing: str = "",
+                  removed: str = ""):
         """Run the check's step with a uv that prints a verdict, writes *report* as the check's JSON report, if any,
         and exits with *status*, in a repository whose HEAD changes the files *changed* names, beside a README and,
-        when *lean*, a Lean file, from the commit BASE names; with a git that fails when *changed* is None. Returns the
-        result, the job summary and the arguments uv got."""
+        when *lean*, a Lean file, and deletes those *removed* names, from the commit BASE names, which holds the files
+        *existing* and *removed* name; with a git that fails when *changed* is None. Returns the result, the job
+        summary and the arguments uv got."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
@@ -1453,11 +1468,17 @@ class GraphSyncWorkflowTests(unittest.TestCase):
             git = lambda *args: subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t",
                                                 *args], check=True, capture_output=True, text=True).stdout.strip()
             git("init", "-q", "-b", "main")
+            for path in [*existing.split(), *removed.split()]:
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text("before\n")
+            git("add", "-A")
             git("commit", "-q", "--allow-empty", "-m", "base")
             base = git("rev-parse", "HEAD")
             for path in [*(["MathlibExt/Algebra/Changed.lean"] if lean else []), "README.md", *changed.split()]:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text("changed\n")
+            for path in removed.split():
+                (root / path).unlink()
             git("add", "-A")
             git("commit", "-q", "-m", "change")
         if report is not None:
@@ -1530,10 +1551,17 @@ class GraphSyncWorkflowTests(unittest.TestCase):
         if shutil.which("jq") is None:
             self.skipTest("jq is not installed")
         pages = '{"in_step": false, "errors": [], "missing": ["Ext.fresh"], "changed": ["Ext.edited (Algebra/edited.md)"]}'
-        for changed, event in (("", "pull_request"), ("blueprint/links/Algebra.jsonl", "pull_request"),
-                               ("blueprint/roadmap/Algebra/fresh.md", "merge_group")):
+        # It may also edit pages the base has, as when it fixes the linked page of a declaration it restates and that
+        # page's item on its folder page: an edit of pages the base has, and of no other graph file, keeps it a Lean
+        # pull request.
+        page, folder = "blueprint/roadmap/Algebra/edited.md", "blueprint/roadmap/Algebra/README.md"
+        for changed, event, existing in (("", "pull_request", ""), ("blueprint/links/Algebra.jsonl", "pull_request", ""),
+                                         ("blueprint/roadmap/Algebra/fresh.md", "merge_group", ""),
+                                         (page, "pull_request", page),
+                                         (f"{page} {folder}", "pull_request", f"{page} {folder}"),
+                                         (f"blueprint/links/Algebra.jsonl {page}", "pull_request", page)):
             with self.subTest(changed=changed, event=event):
-                result, summary, _ = self.run_check(1, pages, changed=changed, event=event)
+                result, summary, _ = self.run_check(1, pages, changed=changed, event=event, existing=existing)
                 self.assertEqual(result.returncode, 0)
                 self.assertNotIn("::warning", result.stdout)
                 self.assertIn("the next graph-sync\nbatch writes its new declarations' pages", summary)
@@ -1553,6 +1581,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                               result.stdout)
                 self.assertIn("\n    blueprint/links/Algebra.jsonl:3 links Ext.gone\n    two\n    ```\n", summary)
                 self.assertIn("A Lean pull request runs no sync", summary)
+                self.assertIn("by hand the linked pages of the\ndeclarations it restates", summary)
                 self.assertIn("\n    Ext.edited (Algebra/edited.md)\n", summary)
                 self.assertNotIn("In step: no", summary)
                 self.assertNotIn("error: a link", summary)
@@ -1568,6 +1597,21 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                               ("blueprint/links/Algebra.jsonl", False), (None, True)):
             with self.subTest(changed=changed, lean=lean):
                 result, summary, _ = self.run_check(1, pages, changed=changed, lean=lean)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("::warning title=Graph sync::The graph is not in step", result.stdout)
+                self.assertIn('--base "$(git merge-base FETCH_HEAD HEAD)"', summary)
+        # An edited page with no Lean, a page it adds beside one it edits, a page it deletes or moves (a deletion
+        # beside an addition, with no renames), and an edited file of the roadmap that is no page are a graph pull
+        # request's.
+        for changed, existing, removed, lean in ((page, page, "", False),
+                                                 (f"{page} blueprint/roadmap/Algebra/fresh.md", page, "", True),
+                                                 ("", "", page, True),
+                                                 ("blueprint/roadmap/Algebra/moved/edited.md", "", page, True),
+                                                 ("blueprint/roadmap/Algebra/figure.svg", "blueprint/roadmap/Algebra/"
+                                                  "figure.svg", "", True)):
+            with self.subTest(changed=changed, removed=removed, lean=lean):
+                result, summary, _ = self.run_check(1, pages, changed=changed, lean=lean, existing=existing,
+                                                    removed=removed)
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("::warning title=Graph sync::The graph is not in step", result.stdout)
                 self.assertIn('--base "$(git merge-base FETCH_HEAD HEAD)"', summary)

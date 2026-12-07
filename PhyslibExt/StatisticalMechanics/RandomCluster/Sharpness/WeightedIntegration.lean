@@ -135,6 +135,25 @@ lemma weightedLocalizedTheta_one_sub_lower
     simpa [weightedLocalizedTheta, G, C, Jbox, mu, full] using
       sub_le_sub_left hmean 1))
 
+/-- For `n ≥ 1`, a finite nonempty phase type `P`, strictly positive couplings `J`, a
+surjective phase map `phase` with `PhaseCovariant J phase phaseJ`, `q ≥ 1` and `β > 0`,
+the phase envelope sum `weightedPhaseEnvelopeSig d n phaseJ q β` is strictly positive. -/
+private lemma weightedPhaseEnvelopeSig_pos
+    (d n : Nat) (hn : 1 <= n)
+    {P : Type*} [Fintype P] [Nonempty P]
+    (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
+    (phase : Site d -> P) (phaseJ : P -> Sym2 (Site d) -> Real)
+    (hsurj : Function.Surjective phase)
+    (hcov : PhaseCovariant J phase phaseJ)
+    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta) :
+    0 < weightedPhaseEnvelopeSig d n phaseJ q beta := by
+  have hD := (weightedStrictDenom_pos d n hn J hJ q beta hq hbeta).trans_le
+    (weightedStrictDenom_le_phaseEnvelopeSig d n J hJ phase phaseJ hsurj hcov
+      q beta hq hbeta)
+  have hnR : (0 : Real) < n := Nat.cast_pos.mpr hn
+  rw [div_pos_iff_of_pos_right hnR] at hD
+  linarith
+
 lemma weighted_outer_inner_differential_absorbed
     (d n : Nat) (hn : 1 <= n)
     {P : Type*} [Fintype P] [Nonempty P]
@@ -158,12 +177,9 @@ lemma weighted_outer_inner_differential_absorbed
   let kappa := Real.exp (-(beta0 * Jmax)) ^ (2 * d)
   have htheta : 0 <= theta := weightedLocalizedTheta_nonneg
     d n J (fun e => hJmin.trans_le (hJlo e)) q beta hq hbeta
-  have hstrict := weightedStrictDenom_pos d n hn J
-    (fun e => hJmin.trans_le (hJlo e)) q beta hq hbeta
-  have hdenle := weightedStrictDenom_le_phaseEnvelopeSig
-    d n J (fun e => hJmin.trans_le (hJlo e)) phase phaseJ hsurj hcov
-      q beta hq hbeta
-  have hD : 0 < D := hstrict.trans_le (by simpa [D] using hdenle)
+  have hS := weightedPhaseEnvelopeSig_pos d n hn J
+    (fun e => hJmin.trans_le (hJlo e)) phase phaseJ hsurj hcov q beta hq hbeta
+  have hD : 0 < D := div_pos (mul_pos (by norm_num) hS) (Nat.cast_pos.mpr hn)
   have hkappa : 0 < kappa := by unfold kappa; positivity
   have hgap : kappa <= 1 - theta := by
     simpa [kappa, theta] using weightedLocalizedTheta_one_sub_lower
@@ -202,20 +218,8 @@ lemma weighted_outer_inner_differential_integration
   have hmain := weighted_outer_inner_differential_absorbed
     d n hn J Jmin Jmax hJmin hJlo hJhi phase phaseJ hsurj hcov
       q beta beta0 hq hbeta hbeta0
-  let S := weightedPhaseEnvelopeSig d n phaseJ q beta
-  have hnR : (0 : Real) < n := by
-    exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one hn)
-  have hstrict := weightedStrictDenom_pos d n hn J
-    (fun e => hJmin.trans_le (hJlo e)) q beta hq hbeta
-  have hdenle := weightedStrictDenom_le_phaseEnvelopeSig
-    d n J (fun e => hJmin.trans_le (hJlo e)) phase phaseJ hsurj hcov
-      q beta hq hbeta
-  have hD : 0 < 8 * S / (n : Real) :=
-    hstrict.trans_le (by simpa [S] using hdenle)
-  have hS : 0 < S := by
-    rcases (div_pos_iff.mp hD) with h | h
-    · nlinarith
-    · linarith
+  have hS := weightedPhaseEnvelopeSig_pos d n hn J
+    (fun e => hJmin.trans_le (hJlo e)) phase phaseJ hsurj hcov q beta hq hbeta
   convert hmain using 1
   field_simp
 
@@ -371,19 +375,8 @@ lemma weightedPhaseSum_differential_integration
   have hp : forall a e, 0 < phaseJ a e :=
     hcov.phaseCoupling_pos hsurj (fun e => hJmin.trans_le (hJlo e))
   have hc : 0 < c := by unfold c; positivity
-  have hEpos : 0 < E := by
-    have hstrict := weightedStrictDenom_pos d n hn J
-      (fun e => hJmin.trans_le (hJlo e)) q beta hq hbeta
-    have hle := weightedStrictDenom_le_phaseEnvelopeSig
-      d n J (fun e => hJmin.trans_le (hJlo e)) phase phaseJ hsurj hcov
-        q beta hq hbeta
-    have hnR : (0 : Real) < n := by exact_mod_cast
-      (Nat.lt_of_lt_of_le Nat.zero_lt_one hn)
-    have hD : 0 < 8 * E / (n : Real) := hstrict.trans_le (by
-      simpa [E] using hle)
-    rcases (div_pos_iff.mp hD) with h | h
-    · nlinarith
-    · linarith
+  have hEpos : 0 < E := weightedPhaseEnvelopeSig_pos d n hn J
+    (fun e => hJmin.trans_le (hJlo e)) phase phaseJ hsurj hcov q beta hq hbeta
   have hES : E <= S := weightedPhaseEnvelopeSig_le_sumSig
     d n phaseJ hp q beta hq hbeta
   have hSpos : 0 < S := hEpos.trans_le hES

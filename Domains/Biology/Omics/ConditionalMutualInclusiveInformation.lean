@@ -398,18 +398,27 @@ lemma map_withDensity_swapXY (f : ℝ × ℝ × (Fin d → ℝ) → ℝ≥0∞) 
   rw [MetaMathlibExt.map_withDensity_measurableEquiv, measurePreserving_swapXY.map_eq]
   rfl
 
-lemma lawZ_eq : lawZ P = volume.withDensity fun z => ENNReal.ofReal (densZ P z) := by
-  have hmap : lawZ P = ((jointLaw P).map eZXY).map Prod.fst := by
-    rw [lawZ, Measure.map_map measurable_fst eZXY.measurable]
-    rfl
-  have hF : Measurable fun v : (Fin d → ℝ) × ℝ × ℝ => ENNReal.ofReal (P.p (v.2.1, v.2.2, v.1)) :=
-    (P.measurable.comp (measurable_snd.fst.prodMk
-      (measurable_snd.snd.prodMk measurable_fst))).ennreal_ofReal
-  rw [hmap, jointLaw, map_withDensity_eZXY, Measure.volume_eq_prod,
-    Measure.map_fst_withDensity_prod _ _ hF]
+/-- Let `μ` and `ν` be s-finite measures on measurable spaces `α` and `β`. For a measurable
+nonnegative `F : α × β → ℝ` such that `b ↦ F (a, b)` is `ν`-integrable for `μ`-almost every `a`,
+the first marginal of `(μ.prod ν).withDensity (ofReal ∘ F)` is the measure
+with density `a ↦ ofReal (∫ F (a, b) ∂ν)` with respect to `μ`. -/
+private lemma map_fst_withDensity_ofReal_prod {α β : Type*} [MeasurableSpace α]
+    [MeasurableSpace β] (μ : Measure α) [SFinite μ] (ν : Measure β) [SFinite ν] {F : α × β → ℝ}
+    (hF : Measurable F) (hF0 : ∀ v, 0 ≤ F v) (hint : ∀ᵐ a ∂μ, Integrable (fun b => F (a, b)) ν) :
+    ((μ.prod ν).withDensity fun v => ENNReal.ofReal (F v)).map Prod.fst =
+      μ.withDensity fun a => ENNReal.ofReal (∫ b, F (a, b) ∂ν) := by
+  rw [Measure.map_fst_withDensity_prod μ ν hF.ennreal_ofReal]
   refine withDensity_congr_ae ?_
-  filter_upwards [ae_integrable_sectionXY P] with z hz
-  exact (ofReal_integral_eq_lintegral_ofReal hz (ae_of_all _ fun _ => P.nonneg _)).symm
+  filter_upwards [hint] with a ha
+  exact (ofReal_integral_eq_lintegral_ofReal ha (ae_of_all _ fun b => hF0 (a, b))).symm
+
+lemma lawZ_eq : lawZ P = volume.withDensity fun z => ENNReal.ofReal (densZ P z) := by
+  have hmap : lawZ P = ((jointLaw P).map eZXY).map Prod.fst :=
+    (Measure.map_map (μ := jointLaw P) measurable_fst eZXY.measurable).symm
+  have hF : Measurable fun v : (Fin d → ℝ) × ℝ × ℝ => P.p (v.2.1, v.2.2, v.1) :=
+    P.measurable.comp (measurable_snd.fst.prodMk (measurable_snd.snd.prodMk measurable_fst))
+  rw [hmap, jointLaw, map_withDensity_eZXY, Measure.volume_eq_prod]
+  exact map_fst_withDensity_ofReal_prod _ _ hF (fun _ => P.nonneg _) (ae_integrable_sectionXY P)
 
 instance : IsProbabilityMeasure (lawZ P) := by
   unfold lawZ
@@ -659,10 +668,11 @@ lemma ae_ae_integrable_sectionX :
 -- `CMI(X; Y | Z) = KL(p ‖ p(x, z) p(y, z) / p(z))`.
 theorem cmi_eq_klDiv_ciLaw : cmi P = klDiv (jointLaw P) (ciLaw P) := by
   have hG : Measurable (Function.uncurry fun (z : Fin d → ℝ) (xy : ℝ × ℝ) =>
-      ENNReal.ofReal (P.p (xy.1, xy.2, z) / densZ P z)) :=
-    ((P.measurable.comp (measurable_snd.fst.prodMk (measurable_snd.snd.prodMk
-      measurable_fst))).div ((measurable_densZ P).comp measurable_fst)).ennreal_ofReal
-  obtain ⟨κ, _, hκ⟩ := Kernel.exists_isMarkovKernel_eq_withDensity (volume : Measure (ℝ × ℝ)) hG
+      P.p (xy.1, xy.2, z) / densZ P z) :=
+    (P.measurable.comp (measurable_snd.fst.prodMk (measurable_snd.snd.prodMk
+      measurable_fst))).div ((measurable_densZ P).comp measurable_fst)
+  obtain ⟨κ, _, hκ⟩ := Kernel.exists_isMarkovKernel_eq_withDensity (volume : Measure (ℝ × ℝ))
+    (G := fun z xy => ENNReal.ofReal (P.p (xy.1, xy.2, z) / densZ P z)) hG.ennreal_ofReal
   have hn : ∀ᵐ z : Fin d → ℝ,
       ∫⁻ xy : ℝ × ℝ, ENNReal.ofReal (P.p (xy.1, xy.2, z) / densZ P z) = 1 := by
     filter_upwards [ae_integrable_sectionXY P] with z h
@@ -676,36 +686,29 @@ theorem cmi_eq_klDiv_ciLaw : cmi P = klDiv (jointLaw P) (ciLaw P) := by
   have hQ : (jointLaw P).map eZXY = C ⊗ₘ κ := by
     rw [jointLaw, map_withDensity_eZXY]
     symm
-    refine compProd_eq_withDensity volume volume hmC hG (fun _ _ => ENNReal.ofReal_ne_top) κ hκ
-      hn ?_
+    refine compProd_eq_withDensity volume volume hmC hG.ennreal_ofReal
+      (fun _ _ => ENNReal.ofReal_ne_top) κ hκ hn ?_
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_densZ_pos P)] with v hv
     rw [← ENNReal.ofReal_mul (densZ_nonneg P _), mul_div_cancel₀ _ hv.ne']
   have hQfst : ((jointLaw P).map eZXY).fst = C := by rw [hQ, Measure.fst_compProd]
   -- the marginal kernels
+  have hmz : ∀ z, Measurable fun xy : ℝ × ℝ => P.p (xy.1, xy.2, z) / densZ P z := fun z =>
+    hG.comp (measurable_prodMk_left (x := z))
   have hfst : ∀ᵐ z ∂C,
       κ.fst z = volume.withDensity fun x => ENNReal.ofReal (densXZ P x z / densZ P z) := by
     filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le hn,
-      (withDensity_absolutelyContinuous _ _).ae_le (ae_ae_integrable_sectionY P),
-      (withDensity_absolutelyContinuous _ _).ae_le (ae_densZ_pos P)] with z hz hsec hpos
-    have hmz : Measurable fun xy : ℝ × ℝ => ENNReal.ofReal (P.p (xy.1, xy.2, z) / densZ P z) :=
-      ((P.measurable.comp (measurable_fst.prodMk (measurable_snd.prodMk
-        measurable_const))).div_const _).ennreal_ofReal
+      (withDensity_absolutelyContinuous _ _).ae_le (ae_ae_integrable_sectionY P)] with z hz hsec
     rw [Kernel.fst_apply, hκ z hz, Measure.volume_eq_prod,
-      Measure.map_fst_withDensity_prod _ _ hmz]
-    refine withDensity_congr_ae ?_
-    filter_upwards [hsec] with x hx
-    rw [densXZ, ← integral_div, ofReal_integral_eq_lintegral_ofReal (hx.div_const _)
-      (ae_of_all _ fun y => div_nonneg (P.nonneg _) (densZ_nonneg P _))]
+      map_fst_withDensity_ofReal_prod _ _ (hmz z)
+        (fun _ => div_nonneg (P.nonneg _) (densZ_nonneg P _))
+        (hsec.mono fun x hx => hx.div_const _)]
+    simp only [densXZ, integral_div]
   have hsnd : ∀ᵐ z ∂C,
       κ.snd z = volume.withDensity fun y => ENNReal.ofReal (densYZ P y z / densZ P z) := by
     filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le hn,
-      (withDensity_absolutelyContinuous _ _).ae_le (ae_ae_integrable_sectionX P),
-      (withDensity_absolutelyContinuous _ _).ae_le (ae_densZ_pos P)] with z hz hsec hpos
-    have hmz : Measurable fun xy : ℝ × ℝ => ENNReal.ofReal (P.p (xy.1, xy.2, z) / densZ P z) :=
-      ((P.measurable.comp (measurable_fst.prodMk (measurable_snd.prodMk
-        measurable_const))).div_const _).ennreal_ofReal
+      (withDensity_absolutelyContinuous _ _).ae_le (ae_ae_integrable_sectionX P)] with z hz hsec
     rw [Kernel.snd_apply, hκ z hz, Measure.volume_eq_prod,
-      Measure.map_snd_withDensity_prod _ _ hmz]
+      Measure.map_snd_withDensity_prod _ _ (hmz z).ennreal_ofReal]
     refine withDensity_congr_ae ?_
     filter_upwards [hsec] with y hy
     rw [densYZ, ← integral_div, ofReal_integral_eq_lintegral_ofReal (hy.div_const _)
@@ -827,11 +830,8 @@ lemma condKLX_swap : condKLX P.swap = condKLY P := by
 
 lemma lawX_eq : (jointLaw P).map Prod.fst =
     volume.withDensity fun x => ENNReal.ofReal (densX P x) := by
-  rw [jointLaw, Measure.volume_eq_prod,
-    Measure.map_fst_withDensity_prod _ _ P.measurable.ennreal_ofReal]
-  refine withDensity_congr_ae ?_
-  filter_upwards [P.integrable.prod_right_ae] with x hx
-  exact (ofReal_integral_eq_lintegral_ofReal hx (ae_of_all _ fun _ => P.nonneg _)).symm
+  rw [jointLaw, Measure.volume_eq_prod]
+  exact map_fst_withDensity_ofReal_prod _ _ P.measurable P.nonneg P.integrable.prod_right_ae
 
 lemma lawY_eq : (jointLaw P).map (fun w => w.2.1) =
     volume.withDensity fun y => ENNReal.ofReal (densY P y) := by
@@ -841,17 +841,12 @@ lemma lawY_eq : (jointLaw P).map (fun w => w.2.1) =
 lemma lawZY_eq : (jointLaw P).map (fun w => (w.2.2, w.2.1)) =
     volume.withDensity fun zy : (Fin d → ℝ) × ℝ => ENNReal.ofReal (densYZ P zy.2 zy.1) := by
   have hmap : (jointLaw P).map (fun w => (w.2.2, w.2.1)) =
-      ((jointLaw P).map eZYX).map Prod.fst := by
-    rw [Measure.map_map measurable_fst eZYX.measurable]
-    rfl
-  have hF : Measurable fun v : ((Fin d → ℝ) × ℝ) × ℝ => ENNReal.ofReal (P.p (v.2, v.1.2, v.1.1)) :=
-    (P.measurable.comp (measurable_snd.prodMk (measurable_fst.snd.prodMk
-      measurable_fst.fst))).ennreal_ofReal
-  rw [hmap, jointLaw, map_withDensity_eZYX, Measure.volume_eq_prod,
-    Measure.map_fst_withDensity_prod _ _ hF]
-  refine withDensity_congr_ae ?_
-  filter_upwards [ae_integrable_sectionX P] with zy hzy
-  exact (ofReal_integral_eq_lintegral_ofReal hzy (ae_of_all _ fun _ => P.nonneg _)).symm
+      ((jointLaw P).map eZYX).map Prod.fst :=
+    (Measure.map_map (μ := jointLaw P) measurable_fst eZYX.measurable).symm
+  have hF : Measurable fun v : ((Fin d → ℝ) × ℝ) × ℝ => P.p (v.2, v.1.2, v.1.1) :=
+    P.measurable.comp (measurable_snd.prodMk (measurable_fst.snd.prodMk measurable_fst.fst))
+  rw [hmap, jointLaw, map_withDensity_eZYX, Measure.volume_eq_prod]
+  exact map_fst_withDensity_ofReal_prod _ _ hF (fun _ => P.nonneg _) (ae_integrable_sectionX P)
 
 -- If `Y` is independent of `Z`, then `p(y, z) = p(z) p(y)` almost everywhere.
 lemma ae_densYZ_eq_of_indepFun

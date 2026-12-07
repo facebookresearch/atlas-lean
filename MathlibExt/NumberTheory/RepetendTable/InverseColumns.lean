@@ -19,10 +19,17 @@ import Mathlib.Tactic.Ring
 
 For a modulus `n` and a length `L`, the rows of a repetend table are the bases `b` with
 `1 ≤ b < n`, `gcd(b, n) = 1` and multiplicative order `L` modulo `n`, and column `j` holds the
-digits `⌊b^(j+1)/n⌋ mod b`. If `j j' ≡ 1 (mod L)`, then columns `j` and `j'` are equal as
-multisets (`MetaMathlibExt.repetend_column_eq_column_of_mul_modEq_one`; its docstring gives the
-source). Column `L - 1` is its own inverse column: in it, each row `b` has the same digit as the
+digits `⌊b^(j+1)/n⌋ mod b`. If `L > 0`, `j` is coprime to `L`, `j^2 ≢ 1 (mod L)` and
+`j j' ≡ 1 (mod L)`, then columns `j` and `j'` are equal as multisets.
+
+Column `L - 1` is its own inverse column: in it, each row `b` has the same digit as the
 row `b ^ (L - 1) % n` (`MetaMathlibExt.repetend_last_column_inv_eq`).
+
+For `L > 0`, `orderOf (b : ZMod n) = L`, `j` coprime to `L` and `j j' ≡ 1 (mod L)`, the pointwise
+identity equates the digit-formula value at index `j` for `b^x mod n` with the value at index `j'`
+for `b^(xj) mod n`. These are entries of the length-`L` table only when the corresponding bases
+are rows and the indices are below `L`. The identity holds for every natural `x`, not just those
+coprime to `L`. At `n = 0` both expressions are zero by the convention for natural-number division.
 
 ## Proof outline
 
@@ -31,6 +38,10 @@ The digit `⌊c^(k+1)/n⌋ mod c` is the long-division digit `⌊c (c^k mod n)/n
 (mod `n`), so `c^(j') mod n = b`. Hence the digit of `c` in column `j'` is
 `⌊c b/n⌋ = ⌊b (b^j mod n)/n⌋`, the digit of `b` in column `j`. The map `b ↦ b^j mod n` permutes
 the rows, with inverse `c ↦ c^(j') mod n`, so the two columns are equal as multisets.
+
+For the pointwise identity with `n > 0`, raising `b^(xj) mod n` to `j'` modulo `n` recovers
+`b^x mod n` because `(xj)j' ≡ x (mod L)`. The two digit formulas then have the same product
+in the numerator.
 
 ## References
 
@@ -164,5 +175,41 @@ theorem repetend_column_eq_column_of_mul_modEq_one (n L j j' : ℕ) (hL : 0 < L)
   simp only [Function.comp_apply]
   rw [repetend_column_digit_eq _ _ _ hn, repetend_column_digit_eq _ _ _ hn,
     (repetend_column_row_pow_mod hjj hb).2, Nat.mul_comm]
+
+/-- **Repetend digits are symmetric under inverse indices.** Let $n, b, x, j, j'$ be natural
+numbers and $L \ge 1$, and suppose $b$ has multiplicative order $L$ modulo $n$. For $y, c \ge 0$
+put $b_y = b^y \bmod n$ and $r_{y,c} = \lfloor b_y^{c+1}/n \rfloor \bmod b_y$, the $c$-th digit
+of $1/n$ in base $b_y$ when $n > 0$ and $b_y \ge 2$. If $\gcd(j, L) = 1$ and
+$j j' \equiv 1 \pmod L$, then $r_{xj, j'} = r_{x, j}$.
+
+Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
+Article A26, Lemma 6 (`integers-2025-A26-lem-6`). -/
+theorem repetend_digit_pow_mul_eq_of_mul_modEq_one (n b L x j j' : ℕ) (hL : 0 < L)
+    (hb : orderOf (b : ZMod n) = L) (hj : Nat.Coprime j L) (hjj : j * j' ≡ 1 [MOD L]) :
+    (b ^ (x * j) % n) ^ (j' + 1) / n % (b ^ (x * j) % n) = (b ^ x % n) ^ (j + 1) / n % (b ^ x % n)
+    := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  let c := b ^ x % n
+  let d := b ^ (x * j) % n
+  change d ^ (j' + 1) / n % d = c ^ (j + 1) / n % c
+  have hc : c ^ j % n = d := by
+    dsimp only [c, d]
+    rw [pow_mul, Nat.pow_mod (b ^ x)]
+  have hpow : (b : ZMod n) ^ (x * j * j') = (b : ZMod n) ^ x := by
+    by_cases hj0 : j = 0
+    · have hL1 : L = 1 := by simpa [hj0] using hj
+      have hb1 := orderOf_eq_one_iff.mp (hb.trans hL1)
+      simp [hb1]
+    · have hfinite : IsOfFinOrder (b : ZMod n) := orderOf_pos_iff.mp (hb.symm ▸ hL)
+      apply hfinite.pow_eq_pow_iff_modEq.mpr
+      rw [hb]
+      simpa only [Nat.mul_assoc, Nat.mul_one] using hjj.mul_left x
+  have hd : d ^ j' % n = c := by
+    dsimp only [c, d]
+    rw [← Nat.pow_mod, ← pow_mul]
+    apply (ZMod.natCast_eq_natCast_iff' _ _ _).mp
+    simpa only [Nat.cast_pow] using hpow
+  rw [repetend_column_digit_eq _ _ _ hn, repetend_column_digit_eq _ _ _ hn, hc, hd, mul_comm d c]
 
 end MetaMathlibExt
