@@ -1,3 +1,3 @@
 # D
 
-The denominator in the disease-free equilibrium.
+The denominator `D = (η+μ)(ρ+σ+μ) − ρη` of the disease-free equilibrium.
