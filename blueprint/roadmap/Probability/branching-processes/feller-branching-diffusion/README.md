@@ -19,3 +19,7 @@
 - [Has Deriv At laplace Exponent zero](has-deriv-at-laplace-exponent-zero.md)
 - [The generator on exponentials](has-pointwise-generator-exp-neg-mul.md)
 - [Has Pointwise Generator const](has-pointwise-generator-const.md)
+- [Has Deriv At laplace Exponent right](has-deriv-at-laplace-exponent-right.md)
+- [Has Deriv At laplace Exponent left](has-deriv-at-laplace-exponent-left.md)
+- [Extinction probability](transition-kernel-singleton-zero.md)
+- [The first moment against `e^{-u y}`](integral-mul-exp-neg-mul-transition-kern.md)

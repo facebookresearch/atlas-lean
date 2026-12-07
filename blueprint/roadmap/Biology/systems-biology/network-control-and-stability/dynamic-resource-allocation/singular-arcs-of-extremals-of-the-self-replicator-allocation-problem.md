@@ -23,7 +23,7 @@ $\alpha(t)$ maximizes $v\mapsto H(p(t),r(t),\lambda(t),\lambda_0,v)$ over $v\in[
 2. if the extremal is abnormal, it has no singular arc;
 3. if the extremal is normal, then on every singular arc $p=\sqrt{E_MK}$, $r=\alpha^*_{\mathrm{opt}}=\dfrac{E_M+\sqrt{KE_M}}{E_M+2\sqrt{KE_M}+1}$, and $\alpha=\alpha^*_{\mathrm{opt}}$ almost everywhere.
 
-The source identifies the point of part 3 with the growth-optimal steady state. It applies these properties to an overtaking-optimal control, for which the infinite-horizon maximum principle that it cites supplies such multipliers; that application, the order of singular arc $q=2$ with the Kelley condition, which the source states without the computation, entry into a singular arc by chattering, and the conjectured global structure of optimal trajectories are not part of this page.
+The source identifies the point of part 3 with its optimal steady state, the state attaining the optimal growth rate. It applies these properties to an overtaking-optimal control, for which the infinite-horizon maximum principle that it cites supplies such multipliers; that application, the order of singular arc $q=2$ with the Kelley condition, which the source states without the computation, entry into a singular arc by chattering, and the conjectured global structure of optimal trajectories are not part of this page.
 
 ## Depends on
 

@@ -24,7 +24,7 @@ applying Bollobás's inequality. This bounds the degree by six.
 From `WantedExt/Combinatorics/TransversalCriticalTripleSystemDegreeErdosProblem834Wanted.lean`:
 
 Source: T. F. Bloom, Erdős Problems, Problem #834, https://www.erdosproblems.com/834 (status
-SOLVED). UnsolvedMath record UM-30007054 (`EP-834`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007054 (`EP-834`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Erdős and Lovász did not define `3`-critical. The page gives two definitions and records Li's
 resolution of both. This module states the transversal one: there is a set of `3` vertices meeting
