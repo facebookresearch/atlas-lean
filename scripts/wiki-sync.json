@@ -109388,6 +109388,7 @@
 "MathlibExt.Probability.Statistics.LogisticRegression.logisticNLL_eq_sum_margin_loss": "19259f208ae5b8f1",
 "MathlibExt.Probability.Statistics.LogisticRegression.logisticNLL_gap_eq_zero_of_X_eq_zero": "52ce9c0d657dd46f",
 "MathlibExt.Probability.Statistics.LogisticRegression.logisticNLL_infimum_zero_not_attained_of_separable": "823b9c8ec6625fbf",
+"MathlibExt.Probability.Statistics.LogisticRegression.logisticNLL_infimum_zero_not_attained_of_signed_separable": "974484057efc1f4e",
 "MathlibExt.Probability.Statistics.LogisticRegression.not_exists_isMinOn_of_separable": "4c606e5b88a9553d",
 "MathlibExt.Probability.Statistics.LogisticRegression.tendsto_logisticNLL_smul_of_separable": "d3df2c3b4a8b320f",
 "MathlibExt.Probability.Statistics.LogitLapnet.Network": "b1781a07d77994fa",
