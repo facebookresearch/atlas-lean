@@ -12,12 +12,14 @@ Both $p_1$ and $p_2$ are strictly positive and strictly decreasing in $c$, so th
 
 For fixed projections, the floors of $x + b$ and $y + b$ at width $w$ agree exactly when no multiple of $w$ falls between them, an interval of length $|x - y|$. Fubini integrates over the projection, and stability turns $\langle a, u - v\rangle$ into a scaled standard variable; the closed forms are elementary integrals of the Gaussian and Cauchy densities.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Locality-sensitive hash families](locality-sensitive-hash-families.md)
 - [Gaussian measures are stable of index 2](../../../Probability/infinite-divisibility-regular-variation/stable-distributions-and-domains-of-attraction/is-stable-gaussian-real.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Gaussian measures are stable of index 2](../../../Probability/infinite-divisibility-regular-variation/stable-distributions-and-domains-of-attraction/is-stable-gaussian-real.md)
 
