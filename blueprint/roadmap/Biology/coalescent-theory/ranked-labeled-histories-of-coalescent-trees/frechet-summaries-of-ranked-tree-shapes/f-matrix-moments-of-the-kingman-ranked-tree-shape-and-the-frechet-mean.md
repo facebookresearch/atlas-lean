@@ -25,7 +25,9 @@ The variance formula vanishes on the deterministic diagonal and subdiagonal. For
 
 - [Kingman's coalescent](../../coalescents/merger-rate-dirac-zero.md)
 - [Ranked labeled history](../ranked-history.md)
-- [F-matrix encoding and metrics on ranked tree shapes](../f-matrix-distances-between-ranked-tree-shapes/f-matrix-encoding-and-metrics-on-ranked-tree-shapes.md)
+- [Unique F-matrix encoding of ranked tree shapes](../f-matrix-distances-between-ranked-tree-shapes/unique-f-matrix-encoding-of-ranked-tree-shapes.md)
+- [Ranked tree shape F-matrix distances are metrics](../f-matrix-distances-between-ranked-tree-shapes/ranked-tree-shape-f-matrix-distances-are-metrics.md)
+- [Weighted ranked genealogy distances are metrics](../f-matrix-distances-between-ranked-tree-shapes/weighted-ranked-genealogy-distances-are-metrics.md)
 
 ## Proof depends on
 

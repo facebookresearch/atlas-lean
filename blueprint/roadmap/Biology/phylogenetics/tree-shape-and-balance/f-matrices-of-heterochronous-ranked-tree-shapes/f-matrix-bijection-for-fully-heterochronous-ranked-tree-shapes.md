@@ -27,7 +27,9 @@ The diagonal records the lineage-through-time count, which rises at each coalesc
 
 ## Depends on
 
-- [F-matrix encoding and metrics on ranked tree shapes](../../../coalescent-theory/ranked-labeled-histories-of-coalescent-trees/f-matrix-distances-between-ranked-tree-shapes/f-matrix-encoding-and-metrics-on-ranked-tree-shapes.md)
+- [Unique F-matrix encoding of ranked tree shapes](../../../coalescent-theory/ranked-labeled-histories-of-coalescent-trees/f-matrix-distances-between-ranked-tree-shapes/unique-f-matrix-encoding-of-ranked-tree-shapes.md)
+- [Ranked tree shape F-matrix distances are metrics](../../../coalescent-theory/ranked-labeled-histories-of-coalescent-trees/f-matrix-distances-between-ranked-tree-shapes/ranked-tree-shape-f-matrix-distances-are-metrics.md)
+- [Weighted ranked genealogy distances are metrics](../../../coalescent-theory/ranked-labeled-histories-of-coalescent-trees/f-matrix-distances-between-ranked-tree-shapes/weighted-ranked-genealogy-distances-are-metrics.md)
 
 ## Sources
 
