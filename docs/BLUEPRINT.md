@@ -561,6 +561,16 @@ the rendered site as a whole stay that build's and `check the graph`'s. It reads
 rows with the checkout's annotation reader and renders with the checkout's
 `mkdocs.yml`, so run it from `main`.
 
+The advisory `graph sync` job runs it on every pull request and merge group, in
+a step after its sync check, against the commit that check compares with: a
+pull request's merge commit against its first parent, a merge group against the
+queue's base. The step only reports, and cannot fail the job: its findings go to
+the job's summary, and its report to the `graph-sync` artifact, as
+`check-pages.json` and `check-pages.txt`. It runs the change's own copy of the
+check, so on a pull request that edits `scripts/check_pages.py` or a script it
+imports, a reviewer runs `main`'s copy over the merge commit, as above, rather
+than reading the job's result.
+
 ## The Mathlib layer
 
 The graph's Mathlib layer has a node for each Mathlib declaration a
