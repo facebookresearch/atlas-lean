@@ -1,3 +1,3 @@
 # Round
 
-A stochastic rounding step driven by a fresh uniform sample in `[0, 1]`.
+Return `upper` if `sample < probabilityUp x lower upper`, and `lower` otherwise.
