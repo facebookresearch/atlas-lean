@@ -65,8 +65,8 @@ open ReserveBuyer
 
 variable {n : ℕ} {μ : Measure ℝ} {v q : ℝ}
 
-/-- The reserve-buyer kind of a finite triangular law: a triangular buyer or a point mass, never
-`TRI(∞)`, with the single finite top `v`. -/
+/-- If `IsFiniteTriangularLawWith μ v q`, there exists a `ReserveBuyer` kind `k` realizing `μ`
+with sole top value `v` and `k ≠ equalRevenue`. -/
 theorem IsFiniteTriangularLawWith.exists_kind (h : IsFiniteTriangularLawWith μ v q) :
     ∃ k : ReserveBuyer, k.IsLaw μ ∧ k.tops = {v} ∧ k ≠ equalRevenue := by
   cases h with
@@ -161,8 +161,9 @@ theorem isGreatest_iid_finiteTriangular_optimalRevenue (h : IsFiniteTriangularLa
     rw [Finset.prod_const, Finset.filter_gt_eq_Iio, Fin.card_Iio]
   rwa [hval] at hG
 
-/-- **The raw i.i.d. optimum** `BulowKlemperer.rawOptimalRevenue μ n` of identical finite
-triangular buyers is `v (1 - (1 - q) ^ n)`. -/
+/-- **The raw i.i.d. optimum.** For `n` buyers (`n = 0` allowed) with independent values, each
+with law `μ` satisfying `IsFiniteTriangularLawWith μ v q`, the raw i.i.d. optimum
+`BulowKlemperer.rawOptimalRevenue μ n` is `ENNReal.ofReal (v * (1 - (1 - q) ^ n))`. -/
 theorem rawOptimalRevenue_iid_finiteTriangular (h : IsFiniteTriangularLawWith μ v q) :
     BulowKlemperer.rawOptimalRevenue μ n = ENNReal.ofReal (v * (1 - (1 - q) ^ n)) := by
   rw [← bayesianOptimalRevenue_const (n := n) μ]
@@ -174,8 +175,9 @@ values, each with the same law `μ` satisfying `IsFiniteTriangularLawWith μ v q
 optimum `BulowKlemperer.rawOptimalRevenue μ n` equals the anonymous reserve benchmark.
 
 Source: Unit 15, Proposition 15.2(b) of the course *Simple versus optimal mechanisms*, which
-specializes Lemmas 1 and 9 of Jin, Lu, Tang and Xiao (*SIAM J. Comput.* 49(5) (2020), 927–958;
-arXiv:1804.00480v2) to identical buyers. -/
+specializes Lemma 1 of Jin, Lu, Tang and Xiao (*SIAM J. Comput.* 49(5) (2020), 927–958;
+arXiv:1804.00480v2) to identical buyers; for the anonymous-reserve side, see Lemma 9 of the same
+paper. -/
 theorem rawOptimalRevenue_eq_anonymousReserveBenchmark_iid [Nonempty (Fin n)]
     (h : IsFiniteTriangularLawWith μ v q) :
     BulowKlemperer.rawOptimalRevenue μ n = anonymousReserveBenchmark (fun _ : Fin n => μ) := by
