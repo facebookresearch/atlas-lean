@@ -26,7 +26,7 @@ namespace MathlibExt.Geometry.UnitDistanceAvoidingDensityErdosProblem232Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #232, https://www.erdosproblems.com/232 (status
-PROVED). UnsolvedMath record UM-30006784 (`EP-232`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006784 (`EP-232`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `B_R` is the open ball of radius `R` about the origin and the ratio is taken in `ℝ≥0∞`. Only `m₁ ≤
 1/4` is formalized, not the open-ended estimate. This is the upper density of Ambrus, Csiszárik,

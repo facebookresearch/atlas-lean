@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.DensePartitionExpansiveSequenceKourovka15Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.80 (I. V. Protasov). UnsolvedMath record
-UM-00701168 (`KOU-15.80`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701168 (`KOU-15.80`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G` is a topological group (`IsTopologicalGroup`, not necessarily Hausdorff). "Every open subset"
 means every nonempty open subset, since the empty set meets nothing. "Countably many" is read as a
