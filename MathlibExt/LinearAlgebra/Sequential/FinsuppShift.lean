@@ -11,7 +11,7 @@ module
 public import MathlibExt.LinearAlgebra.Sequential.TriangularCokernel
 public import Mathlib.LinearAlgebra.Finsupp.Defs
 public import Mathlib.Data.Finsupp.Basic
-public import Mathlib.Tactic.Omega
+public meta import Lean.Elab.Tactic.Omega
 
 /-!
 # The prepend-zero tower on finitely supported vectors
