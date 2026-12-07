@@ -4,7 +4,9 @@ Let $n \ge 1$ and let $R_1, \dots, R_n$ be square-integrable returns with covari
 
 Proof. Expand the variance of the linear combination as the double sum of covariances; for uncorrelated returns only the diagonal terms remain.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Variance of a linear combination as a double sum of covariances](../../../../Biology/coalescent-theory/site-frequency-spectrum/covariances-of-the-site-frequency-spectrum/variance-sum-eq-sum-covariance.md): variance of a linear combination as a double sum of covariances.
 
