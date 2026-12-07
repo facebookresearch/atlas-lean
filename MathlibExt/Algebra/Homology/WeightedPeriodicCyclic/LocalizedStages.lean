@@ -64,7 +64,7 @@ theorem differential_square (n : ℤ) (k : ℕ) :
     differential p n k ≫ differential p (n + 1) k = 0 := by
   apply (cancel_mono (LaurentProduct.embed (factors G p (n + 1 + 1)) k)).1
   rw [Category.assoc, differential_embed, ← Category.assoc, differential_embed,
-    Category.assoc, LaurentDifferential.differential_square M, Category.comp_zero, Category.zero_comp]
+    Category.assoc, LaurentDifferential.differential_square M, CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp]
 
 /-- The actual cochain stage allows the fixed finite negative tail and the complete positive tail. -/
 def stage (k : ℕ) : CochainComplex (ModuleCat.{u} R) ℤ :=
