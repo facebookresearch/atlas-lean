@@ -60,23 +60,9 @@ def IsMESOutput {V C : Type*} [Fintype V] [DecidableEq C]
   ∃ b : V → ℝ, IsMESRun A k W b ∧
     ∀ c : C, c ∉ W → ¬ IsMESAffordable A b c
 
-/-- A price system with a common positive voter budget, approved payments only, full unit
-funding of winners, no payments to losers, and insufficient leftover supporter funds to
-buy any loser. The weak inequality permits a loser costing exactly the remaining funds. -/
-def IsPriceable {V C : Type*} [Fintype V] [Fintype C] [DecidableEq C]
-    (A : V → Finset C) (W : Finset C) : Prop :=
-  ∃ B : ℝ, 0 < B ∧ ∃ p : V → C → ℝ,
-    (∀ i c, 0 ≤ p i c) ∧
-    (∀ i c, c ∉ A i → p i c = 0) ∧
-    (∀ i c, c ∉ W → p i c = 0) ∧
-    (∀ i, ∑ c, p i c ≤ B) ∧
-    (∀ c ∈ W, ∑ i, p i c = 1) ∧
-    ∀ c : C, c ∉ W →
-      (∑ i, if c ∈ A i then B - ∑ d, p i d else 0) ≤ 1
-
-/-- **Method of Equal Shares for approval committees.** For finite candidates and a finite,
-nonempty electorate, approval ballots `A` (possibly empty), and `1 ≤ k ≤ |C|`, MES starts
-with no selected candidates and budget `k / |V|` per voter. Each candidate costs one.
+/-- **Existence and priceability of Method of Equal Shares outputs.** For finite candidates
+and a finite, nonempty electorate, approval ballots `A` (possibly empty), and `1 ≤ k ≤ |C|`,
+MES starts with no selected candidates and budget `k / |V|` per voter. Each candidate costs one.
 A candidate outside the selected set is affordable exactly when its supporters' remaining
 budgets sum to at least one. Its price is the least nonnegative `ρ` for which their capped
 payments `min (b i) ρ` sum to one. Each round chooses an affordable candidate with minimum
@@ -84,7 +70,10 @@ price, adds it, and subtracts these payments from its supporters' budgets. Any m
 tie choice is allowed. The rule stops exactly when no unselected candidate is affordable.
 
 A terminal output exists, and every such output has at most `k` members and is priceable
-in the common-budget payment-certificate sense. In particular, empty ballots give the
+in the sense that `priceableCommittee` specifies: there are a common price `p > 0` and
+nonnegative payments from voters to approved candidates such that each voter spends at most
+one, each member receives `p`, each non-member receives zero, and the approving voters of each
+non-member have combined remaining budget at most `p`. In particular, empty ballots give the
 empty output. The nonempty-electorate assumption makes the initial budget division valid.
 The voter types, ballots, and committee sets follow `resoluteApprovalCommittee`; MES may
 return fewer than `k` candidates.
@@ -98,6 +87,17 @@ theorem_wanted exists_isMESOutput_and_priceable
     (A : V → Finset C) (k : ℕ) (hk : 1 ≤ k) (hkC : k ≤ Fintype.card C) :
     (∃ W : Finset C, IsMESOutput A k W) ∧
       ∀ W : Finset C, IsMESOutput A k W →
-        W.card ≤ k ∧ IsPriceable A W ∧ ((∀ i, A i = ∅) → W = ∅)
+        W.card ≤ k ∧
+        (∃ (p : ℝ) (payment : V → C → ℝ),
+          0 < p ∧
+          (∀ (i : V) (c : C), 0 ≤ payment i c) ∧
+          (∀ i : V, ∑ c : C, payment i c ≤ 1) ∧
+          (∀ (i : V) (c : C), c ∉ A i → payment i c = 0) ∧
+          (∀ c : C, c ∈ W → ∑ i : V, payment i c = p) ∧
+          (∀ c : C, c ∉ W → ∑ i : V, payment i c = 0) ∧
+          (∀ c : C, c ∉ W →
+            ∑ i ∈ Finset.univ.filter (fun i : V => c ∈ A i),
+              (1 - ∑ c' : C, payment i c') ≤ p)) ∧
+        ((∀ i, A i = ∅) → W = ∅)
 
 end MathlibExt.GameTheory.SocialChoice.ApprovalCommittee
