@@ -5,7 +5,9 @@ Let $N$ be an ordinary [Petri net](../place-transition-petri-nets.md) and let $M
 1. If $M [\sigma\rangle M'$ for a finite sequence of transitions $\sigma$, then $M + L [\sigma\rangle M' + L$.
 2. If an infinite sequence $\sigma = t_1 t_2 \cdots$ is enabled at $M$, that is, $M [t_1\rangle M_1 [t_2\rangle M_2 \cdots$ for some markings $M_1, M_2, \dots$, then $\sigma$ is enabled at $M + L$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Place/transition Petri nets](../place-transition-petri-nets.md)
 
