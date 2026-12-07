@@ -12,14 +12,6 @@ where $\delta_{n0}$ is $1$ for $n=0$ and $0$ otherwise. This defines a linear ma
 
 For $F=0$ the plane waves $a_n=e^{iknb}$ are formal solutions of energy $E_0-2A\cos kb$, which sweeps out the band $[E_0-2A,E_0+2A]$. Feynman plots the band for positive $A$ and notes that a negative $A$ only inverts the curve; the assumption $A>0$ loses nothing, since replacing $a_n$ by $(-1)^na_n$ turns hopping $-A$ into $+A$ and leaves the site energies alone. The operator is Feynman's model of an electron in a one-dimensional crystal with one impurity atom, where for simplicity the hopping to and from the impurity is the same as elsewhere.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Boundedness follows from $\|a_{\cdot+1}\|_2=\|a_{\cdot-1}\|_2=\|a\|_2$ and $|F\,a_0|\le|F|\,\|a\|_2$; self-adjointness from the fact that the two shifts are adjoint to each other and the diagonal part is real.
