@@ -10,3 +10,4 @@
 - [Associativity of the sum convolution](sum-conv-assoc.md)
 - [Ordered representation count](ordered-representation-count.md)
 - [Positivity of the ordered representation count](ordered-representation-count-pos-iff.md)
+- [Ordered Representation Count coe finset](ordered-representation-count-coe-finset.md)

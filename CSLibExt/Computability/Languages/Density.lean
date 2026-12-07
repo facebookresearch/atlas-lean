@@ -44,8 +44,9 @@ def infixClosure (L : Language α) : Language α :=
 
 /-- **Density under a language operation.** `L` is dense under `ρ` if `ρ L` is the language of
 all finite words, including the empty word. For the right quotient by all words, `suffixClosure`,
-and `infixClosure`, this is prefix, suffix, and infix density, respectively. With `ρ = id` it
-is universality. See Eremondi, Ibarra and McQuillan, Sections 1–2. -/
+and `infixClosure`, this is prefix, suffix, and infix density, respectively (`IsPrefixDense`,
+`IsSuffixDense`, `IsInfixDense`). With `ρ = id` it is universality. See Eremondi, Ibarra and
+McQuillan, Sections 1–2. -/
 def IsDenseUnder (ρ : Language α → Language α) (L : Language α) : Prop :=
   ρ L = ⊤
 
@@ -79,5 +80,20 @@ theorem isDenseUnder_iff {ρ : Language α → Language α} {L : Language α} :
     trivial
   · intro h
     exact _root_.Language.ext fun w => iff_true_intro (h w)
+
+/-- **Prefix density.** `L` is prefix-dense if it is dense under the right quotient by all words,
+`rightQuotientLang L ⊤`. See Eremondi, Ibarra and McQuillan, Sections 1–2. -/
+def IsPrefixDense (L : Language α) : Prop :=
+  IsDenseUnder (fun L => rightQuotientLang L ⊤) L
+
+/-- **Suffix density.** `L` is suffix-dense if it is dense under the suffix closure,
+`suffixClosure`. See Eremondi, Ibarra and McQuillan, Sections 1–2. -/
+def IsSuffixDense (L : Language α) : Prop :=
+  IsDenseUnder suffixClosure L
+
+/-- **Infix density.** `L` is infix-dense if it is dense under the infix closure, `infixClosure`.
+See Eremondi, Ibarra and McQuillan, Sections 1–2. -/
+def IsInfixDense (L : Language α) : Prop :=
+  IsDenseUnder infixClosure L
 
 end Cslib.Language

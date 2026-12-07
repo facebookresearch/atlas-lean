@@ -45,23 +45,15 @@ def RequestFree (Γ : ServiceEnv) : Proc → Prop
 
 private theorem free_lift (Γ : ServiceEnv) (k : Nat) (a : Name) :
     (∀ s sig, Γ.lookup s = some sig → liftName k a ≠ .const s) ↔
-      (∀ s sig, Γ.lookup s = some sig → a ≠ .const s) := by
-  constructor
-  · intro h s sig hs he
-    subst a
-    exact h s sig hs rfl
-  · intro h s sig hs he
-    exact h s sig hs (liftName_injective k he)
+      (∀ s sig, Γ.lookup s = some sig → a ≠ .const s) :=
+  forall₃_congr fun s _ _ =>
+    (liftName_injective k).ne_iff' (rfl : liftName k (.const s) = .const s)
 
 private theorem free_swap (Γ : ServiceEnv) (k : Nat) (a : Name) :
     (∀ s sig, Γ.lookup s = some sig → swapNameAt k a ≠ .const s) ↔
-      (∀ s sig, Γ.lookup s = some sig → a ≠ .const s) := by
-  constructor
-  · intro h s sig hs he
-    subst a
-    exact h s sig hs rfl
-  · intro h s sig hs he
-    exact h s sig hs (swapNameAt_injective k he)
+      (∀ s sig, Γ.lookup s = some sig → a ≠ .const s) :=
+  forall₃_congr fun s _ _ =>
+    (swapNameAt_injective k).ne_iff' (rfl : swapNameAt k (.const s) = .const s)
 
 /-- Literal shared constants are unaffected by canonical lifting. -/
 theorem RequestFree.lift_iff (Γ : ServiceEnv) (k : Nat) (p : Proc) :

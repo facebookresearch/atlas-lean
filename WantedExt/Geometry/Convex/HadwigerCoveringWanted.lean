@@ -54,17 +54,4 @@ arXiv:2404.00547v1, introduction. -/
 theorem_wanted lassak1984SymmetricExactValue :
   IsLeast {q : ℕ | UniformSymmetricInteriorTranslateBound 3 q} 8
 
-
-/-- **Directional and exterior-point illumination numbers are equal.** For every $n \ge 1$ and
-every convex body $K \subseteq \mathbb{R}^n$, the directional illumination number of $K$ equals
-its exterior-point illumination number. These are the least $q$ such that some $q$ unit vectors,
-respectively some $q$ points outside $K$, illuminate $K$, with the value $\infty$ when no finite
-family does.
-
-Source: Bezdek and Khan, arXiv:1602.06040v2, introduction; follows from its finite-count
-equivalence, whose Lean proof is also requested here. -/
-theorem_wanted directionalExternalIlluminationNumbersEqual (n : ℕ) (hn : 0 < n)
-    (K : Set (EuclideanSpace ℝ (Fin n))) (hK : IsConvexBody K) :
-    directionalIlluminationNumber K = externalPointIlluminationNumber K
-
 end ConvexCovering

@@ -10,10 +10,6 @@ the conjugate end forces and moments $(EI\,y'''(0),-EI\,y''(0),-EI\,y'''(L),EI\,
 $\frac12\int_0^L EI\,(y'')^2\,dx = \frac12 d^{\mathsf T} K_e d$. Axial and bending degrees of freedom are separate; shear deformation, hinge
 releases and geometric stiffness are outside this result.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - University of Manitoba, *ME 478 Finite Element Method*, Chapter 4, *Beam Elements* (the title printed on the PDF): Hermite shape functions, element stiffness matrix and internal strain energy, University of Manitoba, <https://home.cc.umanitoba.ca/~labossip/4510/notes/ch4.pdf>.

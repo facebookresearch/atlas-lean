@@ -26,16 +26,6 @@ Special cases: $k_4 = k_{-4} = 0$ with $z \equiv 0$ is the
 is the uncompetitive mechanism $E + S \rightleftharpoons ES \to E + P$,
 $ES + I \rightleftharpoons ESI$.
 
-## Depends on
-
-- [Chemical reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
-- [Michaelis constant](../michaelis-constant.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The enzyme forms $E, ES, EI, ESI$ are joined by the binding steps $E$–$ES$, $E$–$EI$ and $ES$–$ESI$
@@ -44,6 +34,12 @@ a cycle; that mechanism is a different model and is not covered here. Mixed inhi
 arise from mechanisms in which the inhibitor binds only the active site, for example tight-binding
 inhibition analysed with free and total inhibitor confused, or enzymes with a slow isomerization
 step.
+
+Statement prerequisites:
+
+- [Chemical reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Michaelis constant](../michaelis-constant.md)
 
 ## Sources
 

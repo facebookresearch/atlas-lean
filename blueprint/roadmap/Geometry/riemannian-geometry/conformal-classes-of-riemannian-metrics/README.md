@@ -16,3 +16,13 @@
 - [Conformal scalings lie in the conformal class](conformal-scale-mem-conformal-class.md)
 - [Conformal equivalence is symmetric](mem-conformal-class-symm.md)
 - [Conformal equivalence is transitive](mem-conformal-class-trans.md)
+
+## The round metric on the unit sphere and stereographic projection
+
+- [Round Sphere Metric](round-sphere-metric.md)
+- [Inner mvfderiv stereographic'](inner-mvfderiv-stereographic.md)
+- [Stereographic Partial Diffeomorph](stereographic-partial-diffeomorph.md)
+- [Stereographic Conformal Factor](stereographic-conformal-factor.md)
+- [Stereographic Conformal Factor pos](stereographic-conformal-factor-pos.md)
+- [Cont MDiff On stereographic Conformal Factor](cont-mdiff-on-stereographic-conformal-fa.md)
+- [Exists conformal partial Diffeomorph round Sphere Metric](exists-conformal-partial-diffeomorph-rou.md)

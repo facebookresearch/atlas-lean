@@ -50,4 +50,50 @@ private def brokenCalls : QueueCalls Unit 4 where
 -- A queue with no return from extract-min must not yield an apparently complete run.
 #guard !(runWithQueue brokenCalls testGraph testWeights 0).isSome
 
+-- A valid one-slot queue exercises the public bounds without any binary-heap assumptions.
+private def oneSlotCalls : QueueCalls (Option (WithTop ℕ)) 1 where
+  empty := none
+  insert := fun _ _ a => some (some a)
+  extractMin := fun q => q.map fun a => ((a, 0), none)
+  decreaseKey := fun _ _ b => some (some (b : WithTop ℕ))
+
+private theorem oneSlotCalls_valid : oneSlotCalls.Valid (fun q _ => q) := by
+  constructor
+  · intro v
+    rfl
+  · intro q v a _
+    refine ⟨some a, rfl, fun w => ?_⟩
+    simp [Subsingleton.elim w v]
+  · rintro q ⟨v, a, ha⟩
+    change q = some a at ha
+    subst q
+    refine ⟨a, 0, none, rfl, rfl, ?_, ?_⟩
+    · intro _ b hb
+      exact le_of_eq (Option.some.inj hb)
+    · intro w
+      simp [Subsingleton.elim w 0]
+  · intro q v a b _ _
+    refine ⟨some (b : WithTop ℕ), rfl, fun w => ?_⟩
+    simp [Subsingleton.elim w v]
+
+private def edgelessSingleton : DirectedAdjacency (Fin 1) where
+  vertices := List.finRange 1
+  vertices_nodup := List.nodup_finRange _
+  vertices_complete := by simp
+  adjacency := fun _ => []
+
+-- With one vertex and no entries, there are no scans or decreases (at any decrease price).
+example (ins ext dec : ℕ) :
+    ∃ r, runWithQueue oneSlotCalls edgelessSingleton (fun _ _ => 0) 0 = some r ∧
+      r.counts.insertions = 1 ∧ r.counts.extractions = 1 ∧ r.counts.scans = 0 ∧
+      r.counts.decreases = 0 ∧ r.counts.chargedCost ins ext dec ≤ ins + ext + 4 := by
+  obtain ⟨r, hr, hi, he, hscan, hdec, _, _⟩ :=
+    runWithQueue_operation_bounds oneSlotCalls _ oneSlotCalls_valid edgelessSingleton
+      (fun _ _ => 0) 0
+  have hentries : edgelessSingleton.adjacencyEntryCount = 0 := rfl
+  refine ⟨r, hr, hi, he, hscan.trans hentries, Nat.eq_zero_of_le_zero (hentries ▸ hdec), ?_⟩
+  simpa [hentries] using
+    runWithQueue_chargedCost_le oneSlotCalls _ oneSlotCalls_valid edgelessSingleton
+      (fun _ _ => 0) 0 r hr ins ext dec
+
 end Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraPriorityQueue
