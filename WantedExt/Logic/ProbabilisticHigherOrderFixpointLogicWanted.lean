@@ -120,7 +120,12 @@ noncomputable def indicator (P : Prop) : unitInterval := by
   classical
   exact if P then 1 else 0
 
-/-- All semantic clauses, with monotonicity in environments built into `eval`. -/
+/-- A semantics of PHFL formulas over the Markov chain `M`: `eval` sends a formula of type `τ`
+in context `Γ` to a map from environments to the domain of `τ`, monotone in the environment,
+such that atoms are the indicators of their labels, variables read the environment, disjunction
+and conjunction are pointwise maximum and minimum, `[φ]_J` is the indicator of `J`, `□` and `♦`
+are the minimum and maximum over successors, `○` is the transition-weighted sum, `μ` and `ν` are
+least and greatest fixpoints, and `λ` and application are abstraction and application. -/
 structure Semantics {S AP : Type} [Fintype S] (M : Cslib.Probabilistic.DTMC S AP) where
   eval : {Γ : List Ty} → {τ : Ty} → Formula AP Γ τ → (Environment S Γ →o Domain S τ)
   atom_eq : ∀ {Γ : List Ty} (p : AP) (η : Environment S Γ) (s : S),
