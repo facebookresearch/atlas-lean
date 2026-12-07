@@ -66,4 +66,66 @@ example : ¬ ValidEntailment sample falsePure := by
   have hp := hbad.1 (.eq (.var 0) .nil) (by simp [falsePure])
   simpa [PureAtom.HoldsAt, Expr.eval, store] using hp
 
+private def cycleHeap : Heap := twoCells ∪ oneCell 3 1
+
+private def framed : SymbolicHeap :=
+  ⟨[], [.segment (.var 0) (.var 1), .pointsTo (.var 1) (.var 0)]⟩
+
+-- At the same stack, the frame may allocate the segment end and point back to its start.
+example : framed.denote store cycleHeap := by
+  have hd : Heap.Disjoint twoCells (oneCell 3 1) :=
+    ((Heap.disjoint_singleton_left (a := 3) (v := 1) (h := twoCells)).mpr
+      (by simp [twoCells, oneCell, Finmap.mem_union, Finmap.mem_singleton])).symm
+  have split : HAssertion.star (listSegment 1 3) (cell 3 1) store cycleHeap :=
+    ⟨twoCells, oneCell 3 1, hd, rfl, ⟨2, twoSegment⟩, ⟨by decide, rfl⟩⟩
+  refine ⟨by simp [framed], ?_, ?_⟩
+  · simp [cycleHeap, twoCells, oneCell, Finmap.mem_union, Finmap.mem_singleton]
+  · simpa [framed, spatialDenote, SpatialAtom.denote, Expr.eval, store, HAssertion.star_emp]
+      using split
+
+-- That same heap cannot satisfy the bare segment.
+example : ¬ listSegment 1 3 store cycleHeap := by
+  intro h
+  exact listSegment_end_not_allocated h (Finmap.mem_union.mpr
+    (Or.inr (by simp [oneCell, Finmap.mem_singleton])))
+
+private def extraHeap : Heap := twoCells ∪ oneCell 4 0
+
+-- The endpoint is still dangling, but the unrelated allocated cell is not in the path.
+example : ¬ listSegment 1 3 store extraHeap := by
+  have inFirst : 1 ∈ oneCell 1 2 := by simp [oneCell, Finmap.mem_singleton]
+  have inSecond : 2 ∈ oneCell 2 3 := by simp [oneCell, Finmap.mem_singleton]
+  have notFirst : 2 ∉ oneCell 1 2 := by simp [oneCell, Finmap.mem_singleton]
+  have h12 : extraHeap.lookup 1 = some 2 := by
+    have h₁ : 1 ∈ twoCells := Finmap.mem_union.mpr (Or.inl inFirst)
+    rw [extraHeap, Finmap.lookup_union_left h₁, twoCells, Finmap.lookup_union_left inFirst] <;>
+      exact Finmap.lookup_singleton_eq
+  have h23 : extraHeap.lookup 2 = some 3 := by
+    have h₂ : 2 ∈ twoCells := Finmap.mem_union.mpr (Or.inr inSecond)
+    rw [extraHeap, Finmap.lookup_union_left h₂, twoCells, Finmap.lookup_union_right notFirst] <;>
+      exact Finmap.lookup_singleton_eq
+  have h₄ : 4 ∈ extraHeap := Finmap.mem_union.mpr (Or.inr (by simp [oneCell, Finmap.mem_singleton]))
+  rintro ⟨n, hseg⟩
+  obtain ⟨trace, _, hend, _, hwalk, hmem, hnot⟩ := listSegmentLength_path hseg
+  cases trace with
+  | nil =>
+    have absurdEnd : (1 : Nat) = 3 := hend
+    cases absurdEnd
+  | cons v trace =>
+    have hv : v = 2 := Option.some.inj (hwalk.1.symm.trans h12)
+    subst v
+    cases trace with
+    | nil =>
+      have absurdEnd : (2 : Nat) = 3 := hend
+      cases absurdEnd
+    | cons v trace =>
+      have hv : v = 3 := Option.some.inj (hwalk.2.1.symm.trans h23)
+      subst v
+      cases trace with
+      | nil =>
+        have h := (hmem 4).2 (Or.inl h₄)
+        simp at h
+      | cons v _ =>
+        exact hnot (Finmap.mem_of_lookup_eq_some hwalk.2.2.1)
+
 end Cslib.SymbolicHeaps.Tests
