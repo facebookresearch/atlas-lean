@@ -1,4 +1,4 @@
-# Within Sibship decomposition and direct effects
+# Within-sibship decomposition and direct genetic effects
 
 Within-sibship centering, fixed-effects least-squares identification, and the direct-effect
 interpretation of within-sibship regression. Each family contains at least two full siblings,
