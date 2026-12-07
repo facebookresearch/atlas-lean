@@ -8,14 +8,6 @@ $$
 m_\mu(z) := \int_{\mathbb{R}} \frac{1}{x - z}\, d\mu(x), \qquad z \in \mathbb{C}_+.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 2, Section 2.4.
