@@ -18,8 +18,15 @@ set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
 
-/-- For an ordered subtree, retain its requests in order and label them `false` (left
-subtree or root) or `true` (right subtree). Repeated requests remain repeated. -/
+/-- Label a finite request list relative to a raw `BinaryTree` of keys. Keep requests found by
+binary search (`contains`) in the subtree, preserving order and duplicates, and label each
+retained request `true` exactly when binary search finds it in the right child. An empty tree
+returns no labels. A raw unordered tree can contain a key that binary search misses. Strict
+BST ordering justifies interpreting search as subtree membership: `true` means right, and
+`false` means left, including hits on the root key.
+
+Convention: Wilber, *Lower Bounds for Accessing Binary Search Trees with Rotations* (1989),
+and Demaine et al., *Dynamic Optimality—Almost* (2007), as cited in ATLAS's interleave article. -/
 def interleaveLabels {n : ℕ} (subtree : BinaryTree (Fin n))
     (requests : List (Fin n)) : List Bool :=
   match subtree with
@@ -27,13 +34,25 @@ def interleaveLabels {n : ℕ} (subtree : BinaryTree (Fin n))
   | .node key left right =>
       (requests.filter (contains · (.node key left right))).map (contains · right)
 
-/-- The number of changes between consecutive labels in a node's restricted sequence. -/
+/-- At one subtree, keep the requests found by binary search in their original order and with
+repetitions. Label them right if found by binary search in the right child and left otherwise.
+For a strict BST these are the right-child keys versus the left-child keys and root hits.
+Count the adjacent pairs with different labels; fewer than two labels give zero.
+
+Convention: Wilber, *Lower Bounds for Accessing Binary Search Trees with Rotations* (1989),
+and Demaine et al., *Dynamic Optimality—Almost* (2007), as cited in ATLAS's interleave article. -/
 def interleaveAlternations {n : ℕ} (subtree : BinaryTree (Fin n))
     (requests : List (Fin n)) : ℕ :=
   let labels := interleaveLabels subtree requests
   (labels.zip labels.tail).countP (fun pair => pair.1 != pair.2)
 
-/-- Sum the alternation counts once per node of the fixed reference tree. -/
+/-- Sum the alternation counts once per node of a fixed reference tree. At each node, keep the
+requests found by binary search in its subtree, in order and with duplicates, label them by
+whether right-child search succeeds, and count adjacent label changes. On a strict BST these
+are right versus left-or-root labels. The sum is zero for an empty tree or an empty request list.
+
+Convention: Wilber, *Lower Bounds for Accessing Binary Search Trees with Rotations* (1989),
+and Demaine et al., *Dynamic Optimality—Almost* (2007), as cited in ATLAS's interleave article. -/
 def interleaveSum {n : ℕ} (requests : List (Fin n)) : BinaryTree (Fin n) → ℕ
   | .nil => 0
   | .node key left right =>
