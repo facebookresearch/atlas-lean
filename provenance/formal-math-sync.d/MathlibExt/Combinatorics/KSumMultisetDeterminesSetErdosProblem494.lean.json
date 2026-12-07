@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/KSumMultisetDeterminesSetErdosProblem494.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2e3b8c3269236161ccb8c4d332afb5f39aa3fc833b0ef099681f8ed4e63b846f", "rationale": "Moved from WantedExt/Combinatorics/KSumMultisetDeterminesSetErdosProblem494Wanted.lean when the large-set reconstruction theorem was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/KSumMultisetDeterminesSetErdosProblem494Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `kSumMultisetDeterminesLargeSet_holds` a neutral bold title naming the statement."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ErdosProblem760.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e581369f9800e8278918975524b7a63f93b3d8b61e614047f9dc33cd13745372", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Moved from WantedExt/Combinatorics/ErdosProblem760Wanted.lean when the wanted statement was proved, preserving the declaration names, statements, and docstrings. Also: Scoped the private helpers to preserve the universe parameters of conjecture_holds. Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
+  ]
+}

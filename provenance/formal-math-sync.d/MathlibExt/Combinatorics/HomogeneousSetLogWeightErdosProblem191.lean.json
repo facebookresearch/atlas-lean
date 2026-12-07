@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/HomogeneousSetLogWeightErdosProblem191.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ab0b89928453716ffe80f2dba69e154e5dc188666b3d7dbb184b90f776fbfcae", "rationale": "Moved from WantedExt/Combinatorics/HomogeneousSetLogWeightErdosProblem191Wanted.lean when the wanted theorem was proved, preserving the declaration names and statements. Also: give the docstring of `homogeneousSetLargeLogWeight_holds` a neutral bold title naming the statement."}
+  ]
+}

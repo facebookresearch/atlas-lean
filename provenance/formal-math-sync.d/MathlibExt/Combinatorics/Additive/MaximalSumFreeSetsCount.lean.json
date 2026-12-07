@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/MaximalSumFreeSetsCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "485ccfbb81b0d8f6cc8b0221cd4ce32fdbb224d847ec975a3aaf179aef587148", "rationale": "Moved from WantedExt/Combinatorics/MaximalSumFreeSetsCountErdosProblem877Wanted.lean after proving the wanted statement. The declarations retain their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/MaximalSumFreeSetsCountErdosProblem877Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The proof unfolds `IsSumFree` through `MetaMathlibExt.IsSumFreeSet`, of which it is now an abbreviation. Also: The predicate is opened from `MetaMathlibExt`, its new namespace, and the module docstring names it there. Also: give the docstring of `maximalSumFreeCountSmall_holds` a neutral bold title naming the statement."}
+  ]
+}

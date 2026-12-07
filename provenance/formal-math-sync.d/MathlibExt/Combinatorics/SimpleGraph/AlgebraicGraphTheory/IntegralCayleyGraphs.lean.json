@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/AlgebraicGraphTheory/IntegralCayleyGraphs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4593a4ee7918ec52cc57e6b415be036e1a3c2354946485d1a6fd8bfaecf70676", "rationale": "Moved involutionCayleyGraphIntegral_holds and the definitions HasIntegralSpectrum and involutionCayleyGraphIntegral from WantedExt/GroupTheory/IntegralCayleyGraphsKourovka19Problem50Wanted.lean when the wanted statement was proved; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/IntegralCayleyGraphsKourovka19Problem50Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `involutionCayleyGraphIntegral_holds` a neutral bold title naming the statement."}
+  ]
+}

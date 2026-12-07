@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/MonochromaticSumsOfProductsErdosProblem1198.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe8e4b1098d8e47894361593a493c05e1090d5413461904bf668f0871315cb6f", "rationale": "Moved from WantedExt/Combinatorics/MonochromaticSumsOfProductsErdosProblem1198Wanted.lean when the wanted theorem was proved. The declaration names and statements are unchanged. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/MonochromaticSumsOfProductsErdosProblem1198Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `monochromaticSumsOfProducts_refuted` a neutral bold title naming the statement."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ErdosRainbowAPGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "696c07658774d9a8eb7fb52b393c55617c515225dd4bbe954823d6f46144ce3d", "rationale": "Moved from WantedExt/Combinatorics/ErdosRainbowAPGrowthWanted.lean when the wanted statement was proved, retaining the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ErdosRainbowAPGrowthWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
+  ]
+}

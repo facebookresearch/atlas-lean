@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ShortMonochromaticProgressions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95bcf3f535a32fbaa62db2ef97c966309404f1c4ea104359787bd06cf60d83a0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: moved from WantedExt/Combinatorics/ShortMonochromaticProgressionsErdosProblem984Wanted.lean when the wanted theorem was proved, preserving declaration names, statements and docstrings. Also: The module docstring now also carries the module docstring of WantedExt/Combinatorics/ShortMonochromaticProgressionsErdosProblem984Wanted.lean (record id UM-30007110, with its source and scope notes), which was lost when #6948 deleted that file as this module took its theorem. Also: give the docstring of `twoColouringShortProgressions_holds` a neutral bold title naming the statement."}
+  ]
+}

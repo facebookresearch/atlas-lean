@@ -817,10 +817,10 @@ private theorem main_count_ge (n : ℕ) (hn : 0 < n) (z : Fin n → ℂ) (hz : �
     linarith
 
 /--
-**Erdős Problem 395 holds: the reverse Littlewood–Offord bound.** There is a real constant
-$c > 0$ such that for every natural number $n \ge 1$ and all complex numbers $z_1, \dots, z_n$
-with $|z_i| = 1$ for every $i$, at least a $c/n$ fraction of the $2^n$ sign vectors
-$(\varepsilon_1, \dots, \varepsilon_n) \in \{-1, 1\}^n$ satisfy
+**The reverse Littlewood–Offord form of Erdős Problem 395, as a statement.** There is a real
+constant $c > 0$ such that for every natural number $n \ge 1$ and all complex numbers
+$z_1, \dots, z_n$ with $|z_i| = 1$ for every $i$, at least a $c/n$ fraction of the $2^n$ sign
+vectors $(\varepsilon_1, \dots, \varepsilon_n) \in \{-1, 1\}^n$ satisfy
 $|\varepsilon_1 z_1 + \dots + \varepsilon_n z_n| \le \sqrt{2}$. That is, for independent uniformly
 random signs this inequality holds with probability at least $c/n$.
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/TriangleGoodSparseConnectedGraphsErdosProblem1182.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "11dd6d87f5d12125a2adb9e5bef5325baf8c2218e7576146070d150ac19f2bc0", "rationale": "Moved from WantedExt/Combinatorics/TriangleGoodSparseConnectedGraphsErdosProblem1182Wanted.lean when the wanted statement was proved, with the same names and statements. Also: give the docstring of `triangleGoodnessSuperlinearThreshold_refuted` a neutral bold title naming the statement."}
+  ]
+}

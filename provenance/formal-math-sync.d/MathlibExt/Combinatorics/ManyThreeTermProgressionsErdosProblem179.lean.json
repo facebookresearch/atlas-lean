@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ManyThreeTermProgressionsErdosProblem179.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2c4ad465a79d80f6914f55254c3f28abe8f1c7a112a62a4adcd5d2fa687466f4", "rationale": "Move the definitions and logarithmic limit theorem from WantedExt/Combinatorics/ManyThreeTermProgressionsErdosProblem179Wanted.lean when proving the limit, preserving the names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ManyThreeTermProgressionsErdosProblem179Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `threeAPThresholdExponentTwo_holds` a neutral bold title naming the statement."}
+  ]
+}

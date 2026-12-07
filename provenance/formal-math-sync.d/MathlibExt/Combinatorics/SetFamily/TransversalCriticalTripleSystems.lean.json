@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SetFamily/TransversalCriticalTripleSystems.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2f114cdc3c3c49ec4663cccfd72166358847ed08b74f0171d1ed822cb58b1c3a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: move the definition and statement from WantedExt/Combinatorics/TransversalCriticalTripleSystemDegreeErdosProblem834Wanted.lean when proving the refutation, preserving their names and statements. Also: The module docstring now also carries the module docstring of WantedExt/Combinatorics/TransversalCriticalTripleSystemDegreeErdosProblem834Wanted.lean (record id UM-30007054, with its source and scope notes), which was lost when #6845 deleted that file as this module took its theorem. Also: give the docstring of `transversalCriticalMinDegreeSeven_refuted` a neutral bold title naming the statement."}
+  ]
+}

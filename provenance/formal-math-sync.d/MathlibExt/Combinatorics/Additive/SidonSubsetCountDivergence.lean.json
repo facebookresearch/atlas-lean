@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/SidonSubsetCountDivergence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fa63fb76a50305b38ee0e0e556bcd34f22e07d825926732f687b01586e49cbbd", "rationale": "Move the divergence statement from WantedExt/Combinatorics/SidonSubsetCountErdosProblem861Wanted.lean when proving it, preserving its name and statement. Also: give the docstring of `sidonCountOverTwoPowMaxDiverges_holds` a neutral bold title naming the statement."}
+  ]
+}

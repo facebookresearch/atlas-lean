@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SumFreeSubsetCountErdosProblem748.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7dbc9e1896844876736bf6c483870c6eab4522d6edfbb3c6ef1e4933a1e5e87d", "rationale": "Moved from WantedExt/Combinatorics/SumFreeSubsetCountErdosProblem748Wanted.lean when the wanted statement was proved; same names and statements. Also: give the docstring of `sumFreeCountExponent_holds` a neutral bold title naming the statement."}
+  ]
+}
