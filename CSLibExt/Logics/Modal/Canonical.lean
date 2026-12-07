@@ -33,8 +33,9 @@ as worlds, `M R N` iff `φ ∈ N` whenever `□φ ∈ M`, and `p` true at `M` if
   reflexive transitive, equivalence), that satisfies `Γ`, then `Γ` deduces `φ`. In
   satisfiability form (`satisfiable_K` and siblings), every consistent set is satisfiable in the
   class. With soundness
-  (`Hilbert.lean`) this gives `deduces_K_iff` and `derivable_K_iff` and their siblings: local
-  consequence and theoremhood coincide with their semantic counterparts on the class.
+  (`Hilbert.lean`) this gives `deduces_K_iff` and `derivable_K_iff` and their siblings:
+  deducibility from hypotheses and theoremhood coincide with their semantic counterparts on the
+  class.
 * `derivable_ofProposition_K_iff`, `_T_iff`, `_S4_iff`, `_S5_iff`: the same for CSLib's own modal
   syntax and semantic cube logics (`Cslib.Logic.Modal.Unimodal.K`, `T`, `S4`, `S5`): a CSLib
   proposition belongs to the logic for every type of worlds in the universe of the atoms iff its
@@ -58,7 +59,7 @@ variable {Atom : Type u} {Λ : Set (Formula Atom)}
 
 /-- **Consistency relative to a normal modal logic.** For sets of formulas $\Lambda$ and
 $\Gamma$, the set $\Gamma$ is consistent relative to $K \oplus \Lambda$ when $\bot$ is not
-deducible from $\Gamma$ in $K \oplus \Lambda$. -/
+deducible in $K \oplus \Lambda$ from $\Gamma$. -/
 def Consistent (Λ Γ : Set (Formula Atom)) : Prop := ¬Deduces Λ Γ .bot
 
 /-- **Consistency is of finite character.** For every set $\Lambda$ of extra axioms, a set of
@@ -92,10 +93,10 @@ theorem not_consistent_insert {phi : Formula Atom} (h : phi ∉ M) :
     ¬Consistent Λ (insert phi M) := fun hc ↦
   h (hM.2 hc (Set.subset_insert _ _) (Set.mem_insert _ _))
 
-/-- **Maximal consistent sets of modal formulas are deductively closed.** Let $\Lambda$ be a set
-of modal formulas and $M$ a set of modal formulas that is maximal among the sets consistent
-relative to the normal modal logic K extended by the axioms $\Lambda$. Every formula that is a
-local consequence of $M$ in that logic belongs to $M$. -/
+/-- **Maximal consistent sets of modal formulas are deductively closed.** Let $\Lambda$ be a set of
+modal formulas and $M$ a set of modal formulas that is maximal among the sets consistent relative to
+the normal modal logic K extended by the axioms $\Lambda$. Every formula that is deducible in that
+logic from $M$ belongs to $M$. -/
 theorem mem_of_deduces {phi : Formula Atom} (h : Deduces Λ M phi) : phi ∈ M := by
   by_contra hphi
   have hneg := Deduces.neg_of_insert (not_not.mp (not_consistent_insert hM hphi))
@@ -142,11 +143,11 @@ end MaximalConsistent
 /-! ### Implication chains -/
 
 /-- **Discharging a list of hypotheses.** Let $\Lambda$ and $\Gamma$ be sets of modal formulas,
-$\varphi$ a modal formula and $\gamma_1, \dots, \gamma_n$ a list of modal formulas. If $\varphi$
-is a local consequence of $\Gamma \cup \{\gamma_1, \dots, \gamma_n\}$ in the normal modal logic K
-extended by the axioms $\Lambda$, then
-$\gamma_1 \to (\gamma_2 \to \cdots \to (\gamma_n \to \varphi) \cdots)$ is a local consequence of
-$\Gamma$ in the same logic. -/
+$\varphi$ a modal formula and $\gamma_1, \dots, \gamma_n$ a list of modal formulas. If $\varphi$ is
+deducible in the normal modal logic K extended by the axioms $\Lambda$ from
+$\Gamma \cup \{\gamma_1, \dots, \gamma_n\}$, then
+$\gamma_1 \to (\gamma_2 \to \cdots \to (\gamma_n \to \varphi) \cdots)$ is deducible in the same
+logic from $\Gamma$. -/
 theorem Deduces.foldr_imp {Γ : Set (Formula Atom)} {l : List (Formula Atom)}
     {phi : Formula Atom} (h : Deduces Λ (Γ ∪ {x | x ∈ l}) phi) :
     Deduces Λ Γ (l.foldr .imp phi) := by
@@ -321,11 +322,15 @@ section Completeness
 
 variable {Γ : Set (Formula Atom)} {phi : Formula Atom}
 
-/-- **Local semantic consequence over a class of Kripke models.** Let $C$ be a class of Kripke
-models, given as a predicate on models. A set $\Gamma$ of modal formulas locally entails a formula
-$\varphi$ over $C$ when, for every Kripke model $M$ in $C$ whose type of worlds lies in the
-universe of the atoms and every world $w$ of $M$, if every formula of $\Gamma$ is satisfied at $w$
-in $M$, then $\varphi$ is satisfied at $w$ in $M$. -/
+/-- **Local semantic consequence over a class of Kripke models.** Fix a set $A$ of atoms and a class
+$C$ of Kripke models over $A$, given as a predicate on models, with world types in the universe of
+$A$. Write $M, w \models \psi$ when the formula $\psi$ is satisfied at the world $w$ of $M$. For any
+set $\Gamma$ of modal formulas, finite or infinite, and any modal formula $\varphi$, $\Gamma$
+locally entails $\varphi$ over $C$ when, at every world $w$ of every model $M$ in $C$, if
+$M, w \models \gamma$ for each $\gamma \in \Gamma$, then $M, w \models \varphi$. The same world $w$
+is used throughout; the premises need not be true at other worlds. Taking $\Gamma = \varnothing$
+says that $\varphi$ holds at all worlds of all models in $C$; it does not assert that a particular
+proof calculus derives $\varphi$. -/
 def LocallyEntails (C : ∀ {W : Type u}, KripkeModel W Atom → Prop) (Γ : Set (Formula Atom))
     (phi : Formula Atom) : Prop :=
   ∀ (W : Type u) (M : KripkeModel W Atom) (w : W), C M → (∀ psi ∈ Γ, M.Satisfies w psi) →
@@ -339,14 +344,14 @@ theorem Deduces.of_locallyEntails {C : ∀ {W : Type u}, KripkeModel W Atom → 
 /-- **Strong completeness of K.** Let $\Gamma$ be a set of formulas and $\varphi$ a formula.
 Suppose that for every Kripke model whose worlds form a type in the universe of the atoms, and
 every world $w$ of it at which all formulas of $\Gamma$ hold, $\varphi$ holds at $w$. Then
-$\varphi$ is deducible from $\Gamma$ in K. -/
+$\varphi$ is deducible in K from $\Gamma$. -/
 theorem completeness_K (hsem : LocallyEntails (fun _ ↦ True) Γ phi) : Deduces Axioms.K Γ phi :=
   Deduces.of_locallyEntails not_derivable_bot_K trivial hsem
 
 /-- **Strong completeness of T.** Let $\Gamma$ be a set of formulas and $\varphi$ a formula.
 Suppose that for every Kripke model with reflexive accessibility relation whose worlds form a
 type in the universe of the atoms, and every world $w$ of it at which all formulas of $\Gamma$
-hold, $\varphi$ holds at $w$. Then $\varphi$ is deducible from $\Gamma$ in T. -/
+hold, $\varphi$ holds at $w$. Then $\varphi$ is deducible in T from $\Gamma$. -/
 theorem completeness_T (hsem : LocallyEntails (fun M ↦ ∀ w, M.rel w w) Γ phi) :
     Deduces Axioms.T Γ phi :=
   Deduces.of_locallyEntails not_derivable_bot_T
@@ -355,7 +360,7 @@ theorem completeness_T (hsem : LocallyEntails (fun M ↦ ∀ w, M.rel w w) Γ ph
 /-- **Strong completeness of S4.** Let $\Gamma$ be a set of formulas and $\varphi$ a formula.
 Suppose that for every Kripke model with reflexive and transitive accessibility relation whose
 worlds form a type in the universe of the atoms, and every world $w$ of it at which all formulas
-of $\Gamma$ hold, $\varphi$ holds at $w$. Then $\varphi$ is deducible from $\Gamma$ in S4. -/
+of $\Gamma$ hold, $\varphi$ holds at $w$. Then $\varphi$ is deducible in S4 from $\Gamma$. -/
 theorem completeness_S4 (hsem : LocallyEntails (fun M ↦ (∀ w, M.rel w w) ∧
     ∀ {a b c}, M.rel a b → M.rel b c → M.rel a c) Γ phi) : Deduces Axioms.S4 Γ phi :=
   Deduces.of_locallyEntails not_derivable_bot_S4
@@ -365,8 +370,8 @@ theorem completeness_S4 (hsem : LocallyEntails (fun M ↦ (∀ w, M.rel w w) ∧
 /-- **Strong completeness of S5.** Let $\Gamma$ be a set of formulas and $\varphi$ a formula.
 Suppose that for every Kripke model whose accessibility relation is an equivalence relation and
 whose worlds form a type in the universe of the atoms, and every world $w$ of it at which all
-formulas of $\Gamma$ hold, $\varphi$ holds at $w$. Then $\varphi$ is deducible from $\Gamma$ in
-S5. -/
+formulas of $\Gamma$ hold, $\varphi$ holds at $w$. Then $\varphi$ is deducible in S5 from
+$\Gamma$. -/
 theorem completeness_S5 (hsem : LocallyEntails (fun M ↦ Equivalence M.rel) Γ phi) :
     Deduces Axioms.S5 Γ phi :=
   Deduces.of_locallyEntails not_derivable_bot_S5
@@ -465,29 +470,41 @@ theorem satisfiable_S5 (hΓ : Consistent Axioms.S5 Γ) :
     CanonicalWorld.rel_equivalence (fun phi ↦ .extra (Axioms.axiomT_mem_S5 phi))
       fun phi ↦ .extra (Axioms.axiomFive_mem_S5 phi)) hΓ
 
-/-- **Strong soundness and completeness of K.** For every set $\Gamma$ of modal formulas and every
-modal formula $\varphi$, $\varphi$ is a local consequence of $\Gamma$ in K if and only if $\Gamma$
-locally entails $\varphi$ over all Kripke models: $\varphi$ holds at every world of every Kripke
-model, with worlds in the universe of the atoms, at which every formula of $\Gamma$ holds. -/
+/-- **Strong soundness and completeness of K.** For any set $\Gamma$ of modal formulas over a set
+$A$ of atoms (the hypotheses), with no finiteness condition on $\Gamma$, and any such formula
+$\varphi$, $\varphi$ is deducible in the normal modal logic K from $\Gamma$ if and only if $\Gamma$
+locally entails $\varphi$ over all nonempty frames: for every nonempty frame $(W, R)$ with $W$ in
+the universe of $A$, every valuation $V$ on it and every world $w \in W$, if every formula of
+$\Gamma$ holds at $w$ in $(W, R, V)$, then $\varphi$ holds at $w$ in $(W, R, V)$. The logic K has no
+extra modal axiom. A deduction from $\Gamma$ uses the hypotheses, the theorems of K and modus
+ponens; necessitation applies to theorems, not to hypotheses. -/
 theorem deduces_K_iff : Deduces Axioms.K Γ phi ↔ LocallyEntails (fun _ ↦ True) Γ phi :=
   ⟨fun h _ _ _ _ hΓ ↦ h.satisfies (fun _ h ↦ absurd h (Set.notMem_empty _)) hΓ, completeness_K⟩
 
-/-- **Strong soundness and completeness of T.** For every set $\Gamma$ of modal formulas and every
-modal formula $\varphi$, $\varphi$ is a local consequence of $\Gamma$ in T if and only if $\Gamma$
-locally entails $\varphi$ over reflexive Kripke models: $\varphi$ holds at every world of every
-Kripke model with reflexive accessibility relation, with worlds in the universe of the atoms, at
-which every formula of $\Gamma$ holds. -/
+/-- **Strong soundness and completeness of T.** For any set $\Gamma$ of modal formulas over a set
+$A$ of atoms (the hypotheses), with no finiteness condition on $\Gamma$, and any such formula
+$\varphi$, $\varphi$ is deducible in the normal modal logic T from $\Gamma$ if and only if $\Gamma$
+locally entails $\varphi$ over nonempty reflexive frames: for every nonempty reflexive frame
+$(W, R)$ with $W$ in the universe of $A$, every valuation $V$ on it and every world $w \in W$, if
+every formula of $\Gamma$ holds at $w$ in $(W, R, V)$, then $\varphi$ holds at $w$ in $(W, R, V)$.
+The logic T adds to K every formula $\Box\psi \to \psi$. A deduction from $\Gamma$ uses the
+hypotheses, the theorems of T and modus ponens; necessitation applies to theorems, not to
+hypotheses. -/
 theorem deduces_T_iff :
     Deduces Axioms.T Γ phi ↔ LocallyEntails (fun M ↦ ∀ w, M.rel w w) Γ phi :=
   ⟨fun h _ M _ hrefl hΓ ↦ h.satisfies (fun _ hpsi ↦ by
     obtain ⟨psi, rfl⟩ := hpsi
     exact M.valid_axiomT hrefl psi) hΓ, completeness_T⟩
 
-/-- **Strong soundness and completeness of S4.** For every set $\Gamma$ of modal formulas and every
-modal formula $\varphi$, $\varphi$ is a local consequence of $\Gamma$ in S4 if and only if $\Gamma$
-locally entails $\varphi$ over reflexive transitive Kripke models: $\varphi$ holds at every world of
-every Kripke model with reflexive and transitive accessibility relation, with worlds in the
-universe of the atoms, at which every formula of $\Gamma$ holds. -/
+/-- **Strong soundness and completeness of S4.** For any set $\Gamma$ of modal formulas over a set
+$A$ of atoms (the hypotheses), with no finiteness condition on $\Gamma$, and any such formula
+$\varphi$, $\varphi$ is deducible in the normal modal logic S4 from $\Gamma$ if and only if $\Gamma$
+locally entails $\varphi$ over nonempty reflexive transitive frames: for every nonempty reflexive
+and transitive frame $(W, R)$ with $W$ in the universe of $A$, every valuation $V$ on it and every
+world $w \in W$, if every formula of $\Gamma$ holds at $w$ in $(W, R, V)$, then $\varphi$ holds at
+$w$ in $(W, R, V)$. The logic S4 adds to K every formula $\Box\psi \to \psi$ and every formula
+$\Box\psi \to \Box\Box\psi$. A deduction from $\Gamma$ uses the hypotheses, the theorems of S4 and
+modus ponens; necessitation applies to theorems, not to hypotheses. -/
 theorem deduces_S4_iff :
     Deduces Axioms.S4 Γ phi ↔ LocallyEntails (fun M ↦ (∀ w, M.rel w w) ∧
       ∀ {a b c}, M.rel a b → M.rel b c → M.rel a c) Γ phi :=
@@ -496,11 +513,16 @@ theorem deduces_S4_iff :
     · exact M.valid_axiomT hM.1 psi
     · exact M.valid_axiomFour hM.2 psi) hΓ, completeness_S4⟩
 
-/-- **Strong soundness and completeness of S5.** For every set $\Gamma$ of modal formulas and every
-modal formula $\varphi$, $\varphi$ is a local consequence of $\Gamma$ in S5 if and only if $\Gamma$
-locally entails $\varphi$ over Kripke models whose accessibility relation is an equivalence
-relation: $\varphi$ holds at every world of every such Kripke model, with worlds in the universe of
-the atoms, at which every formula of $\Gamma$ holds. -/
+/-- **Strong soundness and completeness of S5.** For any set $\Gamma$ of modal formulas over a set
+$A$ of atoms (the hypotheses), with no finiteness condition on $\Gamma$, and any such formula
+$\varphi$, $\varphi$ is deducible in the normal modal logic S5 from $\Gamma$ if and only if $\Gamma$
+locally entails $\varphi$ over nonempty frames whose relation is an equivalence relation: for every
+nonempty frame $(W, R)$ such that $R$ is an equivalence relation and $W$ is in the universe of $A$,
+every valuation $V$ on it and every world $w \in W$, if every formula of $\Gamma$ holds at $w$ in
+$(W, R, V)$, then $\varphi$ holds at $w$ in $(W, R, V)$. The logic S5 adds to K every formula
+$\Box\psi \to \psi$ and every formula $\Diamond\psi \to \Box\Diamond\psi$, where $\Diamond\psi$
+abbreviates $\neg\Box\neg\psi$. A deduction from $\Gamma$ uses the hypotheses, the theorems of S5
+and modus ponens; necessitation applies to theorems, not to hypotheses. -/
 theorem deduces_S5_iff :
     Deduces Axioms.S5 Γ phi ↔ LocallyEntails (fun M ↦ Equivalence M.rel) Γ phi :=
   ⟨fun h _ M _ hM hΓ ↦ h.satisfies (fun _ hpsi ↦ by
