@@ -48,8 +48,9 @@ namespace MetaMathlibExt
 
 variable {d k l : ℕ}
 
-/-- A partition of standard Gaussian space is a family of measurable parts with exactly one
-containing label at almost every point for standard Gaussian measure. Parts may be empty.
+/-- A partition of standard Gaussian space `ℝ^d` consists of `k` measurable sets labelled by
+`Fin k`. Almost every point for standard Gaussian measure belongs to exactly one part.
+Parts may be empty.
 
 Source: OpenAI, [Gaussian propeller comparator, `IsPartition`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianPropeller.lean#L14-L15). -/
 def IsStdGaussianPartition (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) : Prop :=
@@ -64,8 +65,9 @@ noncomputable def stdGaussianFirstMoment (part : Set (EuclideanSpace ℝ (Fin d)
     EuclideanSpace ℝ (Fin d) :=
   ∫ x in part, x ∂(stdGaussian (EuclideanSpace ℝ (Fin d)))
 
-/-- The energy of a family of Gaussian parts: the sum of the squared norms of their
-unnormalized first moments, without dividing by the mass of any part.
+/-- The energy of a family of `k` subsets of `ℝ^d` labelled by `Fin k`: the sum of the squared
+norms of their unnormalized first moments for standard Gaussian measure, without dividing by the
+mass of any part.
 
 Source: OpenAI, [Gaussian propeller comparator, `value`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianPropeller.lean#L20-L21). -/
 noncomputable def stdGaussianPartitionEnergy (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
