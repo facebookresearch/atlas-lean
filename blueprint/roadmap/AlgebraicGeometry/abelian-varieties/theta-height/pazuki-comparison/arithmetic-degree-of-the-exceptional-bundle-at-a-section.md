@@ -44,7 +44,7 @@ This node has no prerequisites.
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: the proof of Proposition 4.1, pp. 35–36, equation (10); the
   numbering agrees with arXiv:0907.1458v2, §4.1, p. 14 there ("On the other hand, the arithmetic
-  line bundle P̃⋆(O(E), ‖.‖) on S is defined by the arithmetic cycle (Σ_{p∤∞} β_p(L, F, P)p,
-  Σ_{σ|∞} β_σ(L, F, P)‖.‖_σ). Indeed, the multiplicity β_p(L, F, P) defined as the length at p of
-  P⋆B_K, coincides with the length at p of P̃⋆E. This implies : (10) deĝ P̃⋆(O(E), ‖.‖) =
-  Σ_{p∤∞} β_p(L, F, P) log(Np) + Σ_{σ|∞} β_σ(L, F, P)").
+  line bundle P̃⋆(O(E), ‖.‖) on S is defined by the arithmetic cycle
+  `(Σ_{p∤∞} β_p(L, F, P)p, Σ_{σ|∞} β_σ(L, F, P)‖.‖_σ)`. Indeed, the multiplicity β_p(L, F, P)
+  defined as the length at p of P⋆B_K, coincides with the length at p of P̃⋆E. This implies : (10)
+  `deĝ P̃⋆(O(E), ‖.‖) = Σ_{p∤∞} β_p(L, F, P) log(Np) + Σ_{σ|∞} β_σ(L, F, P)`").

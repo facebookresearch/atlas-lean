@@ -39,5 +39,5 @@ This node has no prerequisites.
   numbering agrees with arXiv:0907.1458v2, §4.1, p. 14 there ("Moreover, the canonical isomorphism
   of line bundles over X_K : L_K ≃ i⋆_K O_F̌(1) extends to an isometric isomorphism of hermitian
   line bundles over X : (7) ν⋆L̄ ≃ i⋆Ō_F̌(1) ⊗ (O(E), ‖.‖) if ‖.‖ denotes the hermitian metric on
-  O(E) defined by : ‖u‖²_σ = Σ_{i=1}^n ‖u_i‖²_{L,σ} on X_σ, for any orthonormal basis (u_i)_{1≤i≤n}
-  of F_σ").
+  O(E) defined by : `‖u‖²_σ = Σ_{i=1}^n ‖u_i‖²_{L,σ}` on X_σ, for any orthonormal basis
+  `(u_i)_{1≤i≤n}` of F_σ").
