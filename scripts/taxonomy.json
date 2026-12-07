@@ -25224,6 +25224,7 @@
   "WantedExt/Biology/ComputationalBiology/ContextPairHMMConsistencyWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Pair hidden Markov models"},
   "WantedExt/Biology/ConcordanceWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks"},
   "WantedExt/Biology/ConflictFreeRowSplitsWanted": {"to": "Biology/cancer-genomics", "title": "Minimum uncovering branching"},
+  "WantedExt/Biology/ConnectomeLaplacianWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
   "WantedExt/Biology/ConstrainedAlleleSpecificCopyNumberFactorizationWanted": {"to": "Biology/cancer-genomics", "title": "Tumour phylogenies and copy-number evolution"},
   "WantedExt/Biology/ConstrainedAllocationFluxBalanceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Enzyme cost and proteome allocation"},
   "WantedExt/Biology/ContinuousWagnerWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
