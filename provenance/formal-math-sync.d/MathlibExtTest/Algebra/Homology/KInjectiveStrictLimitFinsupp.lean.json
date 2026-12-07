@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/KInjectiveStrictLimitFinsupp.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "de7ad2953f0bd4458f040d2abeb6edd1114d892101bb781aef36224165d44d85",
+      "rationale": "Construct the original F2 native injective replacement and earn a nonzero stage-invisible strict-limit H1 class on the actual K-injective system model, retaining the original source unit failure."
+    }
+  ]
+}

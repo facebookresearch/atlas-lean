@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemDerivedHolimPlus.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "10f6cdfeff13324a2f61ab69d4f66ca52d21f30adc15d6c755d027453901adc1",
+      "rationale": "Bind the actual bounded right-derived inverse-limit unit to native holim localization descent and earn their comparison isomorphism by native injective derivability."
+    }
+  ]
+}

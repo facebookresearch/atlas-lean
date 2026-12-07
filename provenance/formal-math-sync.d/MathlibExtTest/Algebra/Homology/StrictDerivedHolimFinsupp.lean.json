@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/StrictDerivedHolimFinsupp.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "5300a6a997bbb8df953b511ed612e6ddc545928bf867253cd080ff9669682ff8",
+      "rationale": "Bind the original F2 finite-support tower as an actual degree-zero system complex and earn failure of strict comparison, native derived-unit computation and system K-injectivity from its nonzero phantom."
+    }
+  ]
+}

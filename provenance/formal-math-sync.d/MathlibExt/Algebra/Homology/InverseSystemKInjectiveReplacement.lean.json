@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemKInjectiveReplacement.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "40ea6d588b30be83ec97ce371b74cb93a641ee70a3375e0381ab072480513558",
+      "rationale": "Earn unbounded strict-limit/native-holim computation from actual termwise-injective K-injective replacement maps through native unbounded homotopy equivalence and the original comparison square."
+    }
+  ]
+}
