@@ -37,7 +37,7 @@ a cyclic-interval argument for `n < 2 * k`.
 
 Source: D. Mubayi, in Combinatorics, Probability and Computing, Oberwolfach Reports 3 (2006), no.
 48, p. 2922, Conjecture 3, DOI 10.4171/OWR/2006/48. UnsolvedMath record UM-30000604
-(`OWR-1386-011`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-1386-011`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A `K(d)`-family (source's definition): any `d` distinct members with union of size at most `2k` have
 a common element. `[n]` is `Fin n`; `d` distinct members are an injective map from `Fin d`.
