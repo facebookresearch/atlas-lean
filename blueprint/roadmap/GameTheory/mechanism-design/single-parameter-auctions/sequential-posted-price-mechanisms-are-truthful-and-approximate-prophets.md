@@ -1,6 +1,10 @@
 # Sequential posted-price mechanisms are truthful and approximate prophets
 
-A sequential posted-price mechanism offers bidders in a fixed order take-it-or-leave-it prices $p_i \ge 0$, selling to the first who accepts. With nonnegative prices it is DSIC, individually rational and normalized. For independent values, the single uniform price equal to half the expected maximum value yields expected welfare at least half the expected maximum value, and posting the maximum of a single independent sample of each value distribution also yields at least half the expected maximum welfare. For independent regular distributions with virtual valuations $\varphi_i$, the prices $p_i = \varphi_i^{-1}(t)$ with $t = \tfrac12\,\mathbb{E}[\max_i \varphi_i(v_i)^+]$ achieve at least half the optimal expected revenue; a matching example shows that fixed-order posted prices cannot beat $1/2$ in general.
+A sequential posted-price mechanism offers bidders in a fixed order take-it-or-leave-it prices $p_i \ge 0$, selling to the first who accepts. With nonnegative prices it is DSIC, individually rational and normalized. For independent values, the single uniform price equal to half the expected maximum value, when that expectation is finite, yields expected welfare at least half the expected maximum value, and posting the maximum of a single independent sample of each value distribution also yields at least half the expected maximum welfare. For independent regular distributions with virtual valuations $\varphi_i$, the prices $p_i = \varphi_i^{-1}(t)$ with $t = \tfrac12\,\mathbb{E}[\max_i \varphi_i(v_i)^+]$ achieve at least half the optimal expected revenue; a matching example shows that fixed-order posted prices cannot beat $1/2$ in general.
+
+## Remarks
+
+Rubinstein, Wang and Weinberg write that "it was later shown that a threshold of $\mathbb{E}[\max_{i}\{X_{i}\}]/2$ suffices as well" (Section 1). They state no hypothesis on the expectations; this threshold presupposes that the expected maximum is finite.
 
 ## Proof sketch
 

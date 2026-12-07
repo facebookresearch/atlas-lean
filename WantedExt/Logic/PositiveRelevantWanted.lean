@@ -9,13 +9,16 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Logic.PositiveRelevant.Correspondence
+public import MathlibExt.Logic.PositiveRelevant.Separation
 
 /-!
-# Completeness and strict separations for positive relevant logics
+# Completeness for positive relevant logics
 
-These are the canonical-model and separation results reported in S. B. Knudstorp,
+These are the canonical-model results reported in S. B. Knudstorp,
 *Undecidability in relevant logic*, [§2.2](https://arxiv.org/abs/2605.29880v2). The soundness
-inclusions go in the opposite direction and do not imply these claims.
+inclusions go in the opposite direction and do not imply these claims. The strict inclusions
+`C⁺ ⊊ T⁺ ⊊ E⁺ ⊊ R⁺` stated in the same section are `properExtensions`, in
+`MathlibExt.Logic.PositiveRelevant.Separation`.
 -/
 
 public section
@@ -33,11 +36,5 @@ public theorem_wanted complete_of_ne_e (L : System) (hne : L ≠ .e) :
 schemes and rules. No TWJ⁺ relational laws are assumed. -/
 public theorem_wanted basic_complete :
     classLogic.{0} (fun _ => True) ⊆ {a | BasicDerives a}
-
-/-- The theorem sets satisfy the strict chain `C⁺ ⊊ T⁺ ⊊ E⁺ ⊊ R⁺`: at each of the three
-steps every theorem of the smaller calculus belongs to the larger, and at least one formula
-of the larger calculus does not belong to the smaller. -/
-public theorem_wanted properExtensions : System.c.logic ⊂ System.t.logic ∧
-    System.t.logic ⊂ System.e.logic ∧ System.e.logic ⊂ System.r.logic
 
 end MathlibExt.Logic.PositiveRelevant
