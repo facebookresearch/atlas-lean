@@ -13,18 +13,18 @@ public import MathlibExt.Dynamics.Ergodic.KolmogorovSinaiEntropy
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.MeasureTheory.Measure.MeasuredSets
 import Mathlib.Tactic.Linarith
-import MathlibExt.Dynamics.KolmogorovSinaiKsEntropyAddCircleRotationEqZero
 
 /-!
 # Entropy of the time-zero partition of a Bernoulli shift
 
-For the Bernoulli shift on a finite alphabet `S` with distribution `p`, the time-zero partition
-`ξ = {[s] : s ∈ S}`, `[s] = {x | x 0 = s}`, refines under the shift into the partition into
-cylinders of length `n`, whose atoms have measure `p(w₀) ⋯ p(w_{n-1})`. Its entropy is therefore
-`n · H(p)`, so `h(σ, ξ) = H(p) = -∑ p(s) log p(s)`, and the Kolmogorov–Sinai entropy of the
-Bernoulli shift is at least `H(p)`. This is the computation in the proof of O. Sarig, *Lecture
-Notes on Ergodic Theory*, Proposition 4.6. The matching upper bound below uses approximation
-by finite cylinders and does not require the general generator theorem.
+Let `S` be a finite discrete alphabet and `p` a probability law on `S`. The one-sided left shift
+`σ` sends `x : ℕ → S` to `k ↦ x (k + 1)` under the i.i.d. product law `p^ℕ`. The time-zero
+partition `ξ`, whose atoms are `{x | x 0 = s}`, refines by successive pullbacks to the partition
+into length-`n` cylinders. Each word has mass `p(w₀) ⋯ p(w_{n-1})`, giving entropy `n · H(p)`
+with `H(p) = -∑ p(s) log p(s)` (natural logarithms; zero-mass terms are zero). This computes
+`h(σ, ξ)` and gives the lower bound on `h(σ)`. The matching upper bound uses finite-cylinder
+approximation rather than the general generator theorem (O. Sarig, *Lecture Notes on Ergodic
+Theory*, Proposition 4.6, states the formula in bits).
 
 ## Main results
 
@@ -157,10 +157,11 @@ theorem entropyRel_timeZero (p : Measure S) [IsProbabilityMeasure p] :
   rw [partitionEntropy_iterateJoin_timeZero, mul_div_cancel_left₀]
   exact_mod_cast (Nat.one_le_iff_ne_zero.1 hn)
 
-/-- **Lower bound for the entropy of a Bernoulli shift.** The Kolmogorov–Sinai entropy of the
-Bernoulli shift with distribution `p` on a finite alphabet is at least
-`H(p) = -∑ p(s) log p(s)`. The equality theorem below proves the matching upper bound directly
-by finite-cylinder approximation (O. Sarig, *Lecture Notes on Ergodic Theory*, Proposition 4.6). -/
+/-- **Lower bound for the entropy of a Bernoulli shift.** On sequences from a finite discrete
+alphabet with i.i.d. law `p^ℕ`, the Kolmogorov–Sinai entropy of the one-sided left shift
+`x ↦ (k ↦ x (k + 1))` is at least the entropy `H(p) = -∑ p(s) log p(s)` of a single letter.
+The logarithm is natural, zero-mass letters contribute zero, and the bound is witnessed by the
+time-zero partition (O. Sarig, *Lecture Notes on Ergodic Theory*, Proposition 4.6). -/
 theorem ofReal_le_ksEntropy_shift (p : Measure S) [IsProbabilityMeasure p] :
     ENNReal.ofReal (∑ s, Real.negMulLog (p {s}).toReal) ≤
       ksEntropy (Measure.infinitePi fun _ : ℕ => p) shift := by
@@ -254,16 +255,6 @@ private theorem prefix_refines_signatures {S : Type*} {r L : ℕ} {B : Fin r →
   choose select hsub using hselect
   exact ⟨select, hsub⟩
 
-private theorem iterateJoin_pairwise_disjoint {X ι : Type*} {T : X → X} {ξ : ι → Set X}
-    (hξ : Pairwise fun a b => Disjoint (ξ a) (ξ b)) (n : ℕ) :
-    Pairwise fun a b => Disjoint (iterateJoin T ξ n a) (iterateJoin T ξ n b) := by
-  intro a b hab
-  obtain ⟨k, hk⟩ := Function.ne_iff.1 hab
-  refine Set.disjoint_left.2 fun x hx hy => ?_
-  change x ∈ ⋂ j : Fin n, T^[j.val] ⁻¹' ξ (a j) at hx
-  change x ∈ ⋂ j : Fin n, T^[j.val] ⁻¹' ξ (b j) at hy
-  exact Set.disjoint_left.1 (hξ hk) (Set.mem_iInter.1 hx k) (Set.mem_iInter.1 hy k)
-
 private theorem ksEntropy_bernoulli_upper {S : Type*} [Fintype S] [MeasurableSpace S]
     [MeasurableSingletonClass S] (p : Measure S) [IsProbabilityMeasure p] :
     ksEntropy (Measure.infinitePi fun _ : ℕ => p) (shift : (ℕ → S) → ℕ → S) ≤
@@ -323,10 +314,11 @@ private theorem ksEntropy_bernoulli_upper {S : Type*} [Fintype S] [MeasurableSpa
       _ = _ := hlim.limsup_eq
   rwa [ENNReal.ofReal_add h₀ (NNReal.coe_nonneg ε), ENNReal.ofReal_coe_nnreal] at hrel
 
-/-- **Entropy of a Bernoulli shift.** The one-sided Bernoulli shift on a finite alphabet `S`
-with letter law `p` has Kolmogorov–Sinai entropy `-∑_{s ∈ S} p(s) log p(s)` (natural logarithm,
-with zero-probability letters contributing zero). The lower bound uses the time-zero partition;
-the upper bound approximates every finite measurable partition by finite-coordinate cylinders.
+/-- **Entropy of a Bernoulli shift.** For a finite discrete alphabet `S` with letter law `p`,
+the one-sided left shift `x ↦ (k ↦ x (k + 1))` on sequences with the i.i.d. law `p^ℕ` has
+Kolmogorov–Sinai entropy `-∑_{s ∈ S} p(s) log p(s)`. The logarithm is natural and zero-mass
+letters contribute zero. The lower bound uses the time-zero partition; the upper bound
+approximates every finite measurable partition by finite-coordinate cylinders.
 
 Source: O. Sarig, *Lecture Notes on Ergodic Theory*, Proposition 4.6 (stated with base-two logs). -/
 public theorem ksEntropy_bernoulliShift {S : Type*} [Fintype S] [MeasurableSpace S]
