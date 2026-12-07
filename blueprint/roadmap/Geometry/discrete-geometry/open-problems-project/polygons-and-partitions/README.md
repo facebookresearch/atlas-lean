@@ -2,7 +2,11 @@
 
 - [TOPP 18: Endpoint contractions of labeled centers](endpoint-contractions-of-labeled-centers.md)
 - [TOPP 18: A four-dimensional motion of planar centers](a-four-dimensional-motion-of-planar-centers.md)
-- [TOPP 18: Union and intersection areas after contraction](union-and-intersection-areas-after-contraction.md)
+- [TOPP 18: Squared-radius variation for centers in a flat subspace](squared-radius-variation-for-flat-center-configurations.md)
+- [TOPP 18: Radius derivatives under an analytic ball expansion](radius-derivatives-under-analytic-ball-expansion.md)
+- [TOPP 18: Ball volumes under expansion in two extra dimensions](ball-volumes-under-codimension-two-expansion.md)
+- [TOPP 18: Union area of disks under contraction](union-area-of-disks-under-contraction.md)
+- [TOPP 18: Intersection area of disks under contraction](intersection-area-of-disks-under-contraction.md)
 - TOPP 37: [Counting and growth of polyominoes](counting-and-growth-of-polyominoes.md)
 - TOPP 38: [Compatible triangulations without a prescribed correspondence](compatible-triangulations-without-a-prescribed-correspondence.md)
 - TOPP 40: [Counting pointed pseudotriangulations](counting-pointed-pseudotriangulations.md)
