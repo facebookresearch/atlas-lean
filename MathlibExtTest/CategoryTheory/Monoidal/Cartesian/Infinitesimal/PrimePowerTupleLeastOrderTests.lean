@@ -96,6 +96,19 @@ example : coord A 0 2 1 (zeroAtZero PUnit.unit) = 0 :=
 
 private def unitTuple : Fin 2 → A := ![1, 8]
 
+/-- In every order, the word repeating the first coordinate of `(1,8)` evaluates to one. -/
+example (k : ℕ) : ¬ ∃ z : Disk k, ∀ i, coord A k 2 i z = unitTuple i := by
+  rintro ⟨z, hz⟩
+  let w : Fin (k + 1) → Fin 2 := fun _ ↦ 0
+  have h := prod_coord A k 2 (𝟙 (Disk k)) w
+  simp only [Category.id_comp] at h
+  have hword : (∏ j, coord A k 2 (w j) z) = (0 : A) := by
+    rw [← productAt]
+    exact ConcreteCategory.congr_hom h z
+  have hone : ∀ j : Fin (k + 1), coord A k 2 (w j) z = (1 : A) := fun j ↦ hz (w j)
+  simp only [hone, Finset.prod_const_one] at hword
+  exact (by decide : (1 : A) ≠ 0) hword
+
 example : {k : ℕ | ∃ x : Disk k, ∀ i, coord A k 2 i x = unitTuple i} = ∅ := by
   have ht : commonPrimePowerThreshold unitTuple = 0 :=
     (commonPrimePowerThreshold_eq_zero_iff Nat.prime_two (by decide) _).mpr
