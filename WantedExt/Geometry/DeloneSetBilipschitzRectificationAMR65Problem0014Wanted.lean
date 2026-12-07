@@ -28,7 +28,7 @@ namespace MathlibExt.Geometry.DeloneSetBilipschitzRectificationAMR65Problem0014W
 Source: F. Adiceam, D. Damanik, F. Gähler, U. Grimm, A. Haynes, A. Julien, A. Navas, L. Sadun and B.
 Weiss, Open Problems and Conjectures Related to the Theory of Mathematical Quasicrystals (2016),
 arXiv:1604.06280, Problem 2.6.1 (A. Navas). UnsolvedMath record UM-06600014 (`AMR-065-0014`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A Delone set (uniformly discrete and relatively dense) is Mathlib's `Delone.DeloneSet`. "BL to `ℤ²`"
 means there is a bijection `D → ℤ²` that is bi-Lipschitz for the Euclidean metric: `LipschitzWith`
