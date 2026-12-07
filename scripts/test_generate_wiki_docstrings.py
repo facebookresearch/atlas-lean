@@ -319,10 +319,10 @@ class SafeMathMarkdown(unittest.TestCase):
 class NameTitle(unittest.TestCase):
     """A page whose docstring opens with no bold title takes its title from its declaration's name."""
 
-    def check(self, cases: dict[str, str], declared=()) -> None:
+    def check(self, cases: dict[str, str], declared=(), folder=()) -> None:
         for name, title in cases.items():
             with self.subTest(name=name):
-                self.assertEqual(wiki.name_title(name.split(".")[-1], name, declared), title)
+                self.assertEqual(wiki.name_title(name.split(".")[-1], name, declared, folder), title)
 
     def test_a_verdict_name_gives_what_it_states(self) -> None:
         self.check({
@@ -362,11 +362,19 @@ class NameTitle(unittest.TestCase):
         }, declared)
         self.check({"Ext.OtherWanted.fourPropAll_holds": "Four Prop All"}, {"fourPropAll_holds"})
 
+    def test_a_title_repeating_its_folder_is_a_claim(self) -> None:
+        self.check({
+            "Ext.OeisA113255Wanted.conjecture_holds": "Oeis A113255 (claim)",
+            "Ext.OeisA113255Wanted.conjecture_refuted": "Negation of Oeis A113255",
+            "Ext.OeisA113255Wanted.square_terms_holds": "Square terms",
+        }, folder=("Oeis A113255", "OEIS A113255 square terms"))
+
     def test_other_names_are_humanized_as_before(self) -> None:
         for name in ("plain_statement", "refuted_count", "holds_of_le", "holds", "refuted", "_holds", "_refuted",
                      "upperBound", "x_refuted_twice", "conjecture", "statement_of_bound", "problem2017Bound"):
             with self.subTest(name=name):
-                self.assertEqual(wiki.name_title(name, f"Ext.SomeWanted.{name}", {name}), wiki.humanize(name))
+                self.assertEqual(wiki.name_title(name, f"Ext.SomeWanted.{name}", {name}, (wiki.humanize(name),)),
+                                 wiki.humanize(name))
                 self.assertEqual(wiki.name_title(name), wiki.humanize(name))
 
 
