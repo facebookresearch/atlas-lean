@@ -11,7 +11,7 @@ Author: @toskua, Avocado
 -/
 module
 
-public import MathlibExt.Algebra.Homology.LinearHomCochainPairingHeterogeneous
+public import MathlibExt.Algebra.Homology.LinearHomCochainPairingHeterogeneousEngine
 public import MathlibExt.Algebra.Homology.LinearHomCochainChainPairing
 
 /-!
@@ -45,13 +45,6 @@ open LinearHomCochainPairingHeterogeneous
 
 variable (R : Type u) [CommRing R]
 
-/-- Let R be commutative in universe u, with all modules and nonnegative chain-complex terms in u.
-Nonnegative R-module chain complexes carry the monoidal total tensor product, with scalar
-single-complex unit and differential d(x_p⊗y_q)=dx_p⊗y_q+(-1)^p x_p⊗dy_q. Its canonical left
-unitor is the chain map used in the unit-diagram condition. -/
-noncomputable local instance linearHomCochainChainUnitMonoidalCategory :
-    MonoidalCategory (ChainComplex (ModuleCat.{u} R) ℕ) :=
-  HomologicalComplex.monoidalCategory (ModuleCat.{u} R) (ComplexShape.down ℕ)
 
 /-- Let R be commutative in universe u, with all modules and nonnegative chain-complex terms in u.
 For K₁,K₂,L, A, ρ_q:A⊗K₂,q→L_q and φ:K₁,p→A, the cochain–chain descriptor (K₁⊗K₂)_{p+q}→L_q
@@ -62,7 +55,7 @@ lemma linearHomCochainChainPairDesc_eq_linearHomPairingDesc
     {A : ModuleCat.{u} R} [HasTensor K₁ K₂]
     (ρ : ∀ q, A ⊗ K₂.X q ⟶ L.X q) (p q : ℕ) (φ : K₁.X p ⟶ A) :
     linearHomCochainChainPairDesc R ρ p q φ =
-      linearHomPairingDesc R (ρ q) p q φ (𝟙 (K₂.X q)) := rfl
+      linearYonedaPairingDesc (ModuleCat.{u} R) (ρ q) p q φ (𝟙 (K₂.X q)) := rfl
 
 /-- Let R be commutative in universe u, with all modules and nonnegative chain-complex terms in u.
 Let Δ:K→K_u⊗K, ε:K_u→𝟙 satisfy Δ≫(ε⊗id_K)≫λ_K=id_K, and let e:𝟙→U with actions ρ_q:U⊗K_q→K_q
@@ -103,7 +96,7 @@ theorem linearHomCochainChainPair_left_unit_of_diagrams
   simp only [Category.comp_id] at hdesc
   have hmain :
       (K.XIsoOfEq (Nat.zero_add q)).inv ≫ Δ.f (0 + q) ≫
-          linearHomPairingDesc R (ρ q) 0 q
+          linearYonedaPairingDesc (ModuleCat.{u} R) (ρ q) 0 q
             (linearHomCochainUnitOfCounit R Kᵤ ε U e) (𝟙 (K.X q)) =
         𝟙 (K.X q) := by
     rw [htransport]

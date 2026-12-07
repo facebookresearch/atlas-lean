@@ -1,13 +1,15 @@
 # FINEMAP marginal likelihood and causal-subset Bayes factor
 
-Let $\hat z \in \mathbb R^m$ be single-SNP $z$-scores and $R$ the $m \times m$ SNP correlation matrix of a region, from a sample of size $n$. A causal configuration is $\gamma \in \{0,1\}^m$ with $k = \sum_\ell \gamma_\ell$ causal SNPs, indexed by $C$, and $N$ the non-causal SNPs. Assume the summary-data likelihood $\hat z \mid \lambda \sim N(\sqrt n\, R \lambda, R)$ for standardized causal effects $\lambda$ (equivalent to $\hat\lambda \mid \lambda \sim N(\lambda, \sigma^2 (nR)^{-1})$ with $\sigma^2 = 1$), and the prior $\lambda \mid \gamma \sim N(0, s_\lambda^2 \Delta_\gamma)$ with $\Delta_\gamma = \operatorname{diag}(\gamma)$. Put $\Sigma_\gamma = n s_\lambda^2 \Delta_\gamma$. Then:
+Let $\hat z \in \mathbb R^m$ be single-SNP $z$-scores and $R$ the $m \times m$ SNP correlation matrix of a region, from a sample of size $n$. A causal configuration is $\gamma \in \{0,1\}^m$ with $k = \sum_\ell \gamma_\ell$ causal SNPs, indexed by $C$, and $N$ the non-causal SNPs. Assume the summary-data likelihood $\hat z \mid \lambda \sim N(\sqrt n\, R \lambda, R)$ for standardized causal effects $\lambda$ (equivalent to $\hat\lambda \mid \lambda \sim N(\lambda, \sigma^2 (nR)^{-1})$ with $\sigma^2 = 1$), and the prior $\lambda \mid \gamma \sim N(0, s_\lambda^2 \Delta_\gamma)$ with $\Delta_\gamma = \operatorname{diag}(\gamma)$. Put $\Sigma_\gamma = n s_\lambda^2 \Delta_\gamma$, and assume that $R$ is positive definite, so that $R + R\Sigma_\gamma R$ is positive definite too and every Gaussian density below exists on $\mathbb R^m$. Then:
 
 1. the marginal likelihood of $\gamma$ is $p(\hat z \mid \gamma) = N(\hat z \mid 0, R + R \Sigma_\gamma R)$;
-2. if $R_{CC}$ is invertible, the Bayes factor against the null configuration depends only on the causal SNPs:
+2. the Bayes factor against the null configuration depends only on the causal SNPs ($R_{CC}$ is invertible, as a principal submatrix of the positive definite $R$):
 
 $$\mathrm{BF}(\gamma : \mathrm{NULL}) = \frac{N(\hat z \mid 0, R + R\Sigma_\gamma R)}{N(\hat z \mid 0, R)} = \frac{N\bigl(\hat z_C \mid 0, R_{CC} + n s_\lambda^2 R_{CC} R_{CC}\bigr)}{N(\hat z_C \mid 0, R_{CC})};$$
 
-3. if $R$ is invertible and $a = R^{-1} \hat z$, then $\det(I_m + \Sigma_\gamma R) = \det(I_k + n s_\lambda^2 R_{CC})$, and the quadratic form $\hat z^\top (R + R\Sigma_\gamma R)^{-1} \hat z = \hat z^\top b$ where $b_N = a_N$ and $(I_k + n s_\lambda^2 R_{CC}) b_C = a_C - n s_\lambda^2 R_{CN} a_N$; evaluation costs $O(k^3)$ rather than $O(m^3)$.
+3. with $a = R^{-1} \hat z$, $\det(I_m + \Sigma_\gamma R) = \det(I_k + n s_\lambda^2 R_{CC})$, and the quadratic form $\hat z^\top (R + R\Sigma_\gamma R)^{-1} \hat z = \hat z^\top b$ where $b_N = a_N$ and $(I_k + n s_\lambda^2 R_{CC}) b_C = a_C - n s_\lambda^2 R_{CN} a_N$; evaluation costs $O(k^3)$ rather than $O(m^3)$.
+
+Assuming $R$ is positive definite ensures that the middle expression above is a well-defined ratio of Lebesgue densities on $\mathbb{R}^m$. For singular $R$ with $R_{CC}$ invertible (as in Benner et al., Section 2.3.2, Option 2), both marginal laws are non-degenerate Gaussians on the common subspace $\operatorname{col}(R)$ with the same conditional law of $\hat z_N$ given $\hat z_C$, so their density ratio on $\operatorname{col}(R)$ still equals the reduced right-hand side.
 
 With the prior $p(\gamma) = p_k / \binom{m}{k}$ for a distribution $(p_k)_{k=1}^{K}$ on the number of causal SNPs, the unnormalized posterior is $p_k \binom{m}{k}^{-1} \mathrm{BF}(\gamma : \mathrm{NULL})$.
 
@@ -21,4 +23,4 @@ With the prior $p(\gamma) = p_k / \binom{m}{k}$ for a distribution $(p_k)_{k=1}^
 
 ## Sources
 
-- C. Benner, C. C. A. Spencer, A. S. Havulinna et al., "FINEMAP: efficient variable selection using summary data from genome-wide association studies", *Bioinformatics* 32 (2016), 1493–1501, <https://doi.org/10.1093/bioinformatics/btw018> (PMC4866522). Sections 2.1–2.4 (likelihood, priors, Options 1 and 2 for the marginal likelihood, posterior).
+- C. Benner, C. C. A. Spencer, A. S. Havulinna et al., "FINEMAP: efficient variable selection using summary data from genome-wide association studies", *Bioinformatics* 32 (2016), 1493–1501, <https://doi.org/10.1093/bioinformatics/btw018> (PMC4866522). Sections 2.1–2.4 (likelihood, priors, Options 1 and 2 for the marginal likelihood, including the remark on non-invertible $R_{CC}$, posterior).

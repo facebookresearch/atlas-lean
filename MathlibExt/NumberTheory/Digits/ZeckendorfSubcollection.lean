@@ -20,18 +20,27 @@ import Mathlib.Order.Interval.Set.Nat
 /-!
 # Counting a Zeckendorf subcollection
 
-Replacing a nonzero expansion by the successor of its predecessor in a subcollection preserves
-the set of represented integers strictly below its value. The two evaluations then identify
-the same lower segment of coefficient functions with the counted set and with a natural interval.
+Representing an element of a Zeckendorf collection by its rank in ascending lexicographic order
+constructs the unique strictly increasing sequence of positive weights whose evaluation bijects
+that collection with `ℕ`. The rank of each basis digit is one more than the rank of its immediate
+predecessor. Any such evaluation preserves and reflects the order.
+
+Replacing a nonzero expansion in a larger Zeckendorf collection by the immediate successor of
+its immediate predecessor in a Zeckendorf subcollection, when both exist, preserves the set of
+integers represented by the subcollection strictly below its value under the larger collection's
+fundamental sequence. The two collections' fundamental sequences then identify the same lower
+segment of coefficient functions with the counted set and with a natural interval.
 
 ## References
 
 * Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25.
-  Section 2.2, Definition 6 and the order-preservation part of Theorem 5; Section 3.2,
+  Section 2.2, Definitions 6–9 and Theorem 5 (p. 9); Section 3.2,
   Definitions 20–21, Lemma 7, and Theorem 8 (Duality Formula).
   <https://math.colgate.edu/~integers/z25/z25.pdf>
 * Sungkon Chang, *The weak converse of Zeckendorf’s theorem*, Research in Number Theory 7
   (2021), Article 48, Theorem 16 and Lemmas 3 and 37, credited in Theorem 5 above.
+  The successor evaluation step follows Lemma 37.
+  <https://doi.org/10.1007/s40993-021-00275-9>
 * Édouard Zeckendorf, *Représentation des nombres naturels par une somme des nombres de
   Fibonacci ou de nombres de Lucas*, Bulletin de la Société Royale des Sciences de Liège 41
   (1972), pp. 179–182, for the classical representation theorem.
@@ -240,7 +249,169 @@ private theorem eval_order {E : Set Digits} (hE : IsZeckendorfCollection E)
     rw [hstep, Nat.lt_succ_iff]
     exact eval_le_pred hbij.injOn hp (ih _ hpx hp.1) hz
 
+-- The finite strict lower segment gives the position in the collection, starting at zero.
+private noncomputable def digitRank (E : Set Digits) (x : Digits) : ℕ :=
+  {z | z ∈ E ∧ AscLexLT z x}.ncard
+
+private theorem digitRank_zero (E : Set Digits) : digitRank E 0 = 0 := by
+  simp [digitRank, asc_iff]
+
+private theorem digitRank_lt {E : Set Digits} (hE : IsZeckendorfCollection E) {x y : Digits}
+    (hx : x ∈ E) (hy : y ∈ E) (hxy : toColex x < toColex y) :
+    digitRank E x < digitRank E y := by
+  apply Set.ncard_lt_ncard _ (hE.2.2.1 y hy)
+  refine lt_of_le_not_ge (fun z hz => ⟨hz.1, asc_iff.mpr ((asc_iff.mp hz.2).trans hxy)⟩) ?_
+  intro h
+  have hx' := h (show x ∈ {z | z ∈ E ∧ AscLexLT z y} from ⟨hx, asc_iff.mpr hxy⟩)
+  exact (lt_irrefl _) (asc_iff.mp hx'.2)
+
+private theorem digitRank_eq_succ {E : Set Digits} (hE : IsZeckendorfCollection E) {x p : Digits}
+    (hp : IsImmediatePredecessor E x p) : digitRank E x = digitRank E p + 1 := by
+  have hcut : {z | z ∈ E ∧ AscLexLT z x} = insert p {z | z ∈ E ∧ AscLexLT z p} := by
+    ext z
+    constructor
+    · intro hz
+      exact (hp.2.2 z hz.1 hz.2).elim (fun he => Or.inl he) (fun hlt => Or.inr ⟨hz.1, hlt⟩)
+    · rintro (rfl | hz)
+      · exact ⟨hp.1, hp.2.1⟩
+      · exact ⟨hz.1, asc_iff.mpr ((asc_iff.mp hz.2).trans (asc_iff.mp hp.2.1))⟩
+  simp only [digitRank, hcut]
+  exact Set.ncard_insert_of_notMem (fun h => (lt_irrefl _) (asc_iff.mp h.2)) (hE.2.2.1 p hp.1)
+
+private theorem digitRank_first {E : Set Digits} (hE : IsZeckendorfCollection E) :
+    digitRank E (Finsupp.single 0 1) = 1 := by
+  have hp : IsImmediatePredecessor E (Finsupp.single 0 1) 0 := by
+    refine ⟨hE.1, ⟨0, by simp, fun j hj => by simp [hj.ne']⟩, ?_⟩
+    rintro z _ ⟨k, hk, hgt⟩
+    have hk0 : k = 0 := by
+      by_contra hne
+      simp [Finsupp.single_eq_of_ne hne] at hk
+    subst k
+    left
+    ext j
+    cases j with
+    | zero => simpa using (Nat.lt_one_iff.mp (by simpa using hk))
+    | succ j => simpa using hgt (j + 1) (Nat.zero_lt_succ j)
+  rw [digitRank_eq_succ hE hp, digitRank_zero, zero_add]
+
+-- Each ordinary step or carry increases the evaluation of the rank weights by one.
+private theorem eval_rank_weights {E : Set Digits} (hE : IsZeckendorfCollection E)
+    (x : Digits) (hx : x ∈ E) :
+    zeckendorfEval (fun k => digitRank E (Finsupp.single k 1)) x = digitRank E x := by
+  let H : ℕ → ℕ := fun k => digitRank E (Finsupp.single k 1)
+  change zeckendorfEval H x = digitRank E x
+  have wf := InvImage.wf (@toColex Digits) (wellFounded_lt (α := Colex Digits))
+  induction x using wf.induction with
+  | h x ih =>
+    by_cases hx0 : x = 0
+    · simp [hx0, digitRank_zero, zeckendorfEval]
+    obtain ⟨p, hp⟩ := predecessor_exists hE hx hx0
+    have hpx := asc_iff.mp hp.2.1
+    have hep := ih p hpx hp.1
+    rw [digitRank_eq_succ hE hp, ← hep]
+    by_cases hs : x = Finsupp.single 0 1 + p
+    · rw [hs, eval_add, eval_single, show H 0 = 1 from digitRank_first hE, Nat.add_comm]
+    obtain ⟨m, _, hlow, hcarry⟩ := hE.2.2.2 p hp.1 x (succ_of_pred hx hp) hs
+    have hle : p.filter (· < m) ≤ p := by
+      intro k
+      by_cases hk : k < m <;> simp [hk]
+    have helow := ih _ ((Finsupp.toColex_monotone hle).trans_lt hpx) hlow.1
+    have hw : H m = zeckendorfEval H (p.filter (· < m)) + 1 := by
+      exact (digitRank_eq_succ hE hlow).trans (congrArg (· + 1) helow.symm)
+    have hsplit : p.filter (· < m) + p.filter (m ≤ ·) = p := by
+      simpa using p.filter_add_filter_not (· < m)
+    have he := congrArg (zeckendorfEval H) hsplit
+    rw [eval_add] at he
+    rw [hcarry, eval_add, eval_single, hw]
+    omega
+
+private theorem digitRank_exists_le {E : Set Digits} (hE : IsZeckendorfCollection E) (n : ℕ)
+    (x : Digits) (hx : x ∈ E) (hn : n ≤ digitRank E x) :
+    ∃ z ∈ E, digitRank E z = n := by
+  have wf := InvImage.wf (@toColex Digits) (wellFounded_lt (α := Colex Digits))
+  induction x using wf.induction with
+  | h x ih =>
+    by_cases he : digitRank E x = n
+    · exact ⟨x, hx, he⟩
+    have hx0 : x ≠ 0 := by
+      rintro rfl
+      rw [digitRank_zero] at hn he
+      omega
+    obtain ⟨p, hp⟩ := predecessor_exists hE hx hx0
+    have hstep := digitRank_eq_succ hE hp
+    exact ih p (asc_iff.mp hp.2.1) hp.1 (by omega)
+
+-- An increasing bijective evaluation takes the strict lower segment onto a natural interval.
+private theorem digitRank_eq_of_bijOn {E : Set Digits} (hE : IsZeckendorfCollection E)
+    {H : ℕ → ℕ} (hmono : StrictMono H) (hpos : ∀ k, 0 < H k)
+    (hbij : Set.BijOn (zeckendorfEval H) E Set.univ) {x : Digits} (hx : x ∈ E) :
+    digitRank E x = zeckendorfEval H x := by
+  have hord (z : Digits) (hz : z ∈ E) := asc_iff.trans (eval_order hE hmono hpos hbij x hx z hz)
+  have hsmall : Set.BijOn (zeckendorfEval H) {z | z ∈ E ∧ AscLexLT z x}
+      (Set.Iio (zeckendorfEval H x)) := by
+    refine ⟨fun z hz => (hord z hz.1).mp hz.2, hbij.injOn.mono (fun _ hz => hz.1), ?_⟩
+    intro n hn
+    obtain ⟨z, hz, rfl⟩ := hbij.surjOn (Set.mem_univ n)
+    exact ⟨z, ⟨hz, (hord z hz).mpr hn⟩, rfl⟩
+  exact hsmall.ncard_eq.trans (Set.ncard_Iio_nat _)
+
 end subcollectionLT_eval_eq_eval_bar
+
+open subcollectionLT_eval_eq_eval_bar in
+/-- **Fundamental sequences of Zeckendorf collections.** Let $E$ be a Zeckendorf collection and
+index coefficient functions and sequences from $0$. Suppose that, for each $m \ge 1$,
+$\theta^{(m)}$ is the immediate predecessor in $E$ of the coefficient function with entry $1$ at
+index $m$ and $0$ elsewhere. For a sequence $H$ write $\mathrm{eval}_H(\mu) = \sum_k \mu_k H_k$.
+Then there is a unique strictly increasing sequence $H$ of positive integers such that
+$\mathrm{eval}_H$ is a bijection from $E$ onto $\mathbb N$. Moreover, every such $H$ satisfies
+$H_m = H_0 + \mathrm{eval}_H(\theta^{(m)})$ for all $m \ge 1$, and for all $\mu, \nu \in E$,
+$\mu <_a \nu$ (that is, $\mu_k < \nu_k$ at the largest index $k$ where $\mu$ and $\nu$ differ)
+if and only if $\mathrm{eval}_H(\mu) < \mathrm{eval}_H(\nu)$.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Theorem 5 (`integers-2025-A25-thm-5`; arXiv:2308.12872v1, Section 2.2, quoting Chang 2021). -/
+public theorem existsUnique_zeckendorf_fundamentalSequence {E : Set (ℕ →₀ ℕ)}
+    (hE : IsZeckendorfCollection E) (θ : ℕ → ℕ →₀ ℕ)
+    (hθ : ∀ m, 1 ≤ m → IsImmediatePredecessor E (Finsupp.single m 1) (θ m)) :
+    (∃! H : ℕ → ℕ, StrictMono H ∧ (∀ k, 0 < H k) ∧ Set.BijOn (zeckendorfEval H) E Set.univ) ∧
+      ∀ H : ℕ → ℕ, StrictMono H → (∀ k, 0 < H k) → Set.BijOn (zeckendorfEval H) E Set.univ →
+        (∀ m, 1 ≤ m → H m = H 0 + zeckendorfEval H (θ m)) ∧
+          ∀ μ ∈ E, ∀ ν ∈ E, (AscLexLT μ ν ↔ zeckendorfEval H μ < zeckendorfEval H ν) := by
+  let H : ℕ → ℕ := fun k => digitRank E (Finsupp.single k 1)
+  have hmono : StrictMono H := by
+    intro i j hij
+    exact digitRank_lt hE (hE.2.1 i) (hE.2.1 j) (Finsupp.Colex.single_strictMono hij)
+  have hfirst : H 0 = 1 := digitRank_first hE
+  have hpos (k : ℕ) : 0 < H k := by
+    have h := hmono.monotone (Nat.zero_le k)
+    omega
+  have hev (x : Digits) (hx : x ∈ E) : zeckendorfEval H x = digitRank E x :=
+    eval_rank_weights hE x hx
+  have hbij : Set.BijOn (zeckendorfEval H) E Set.univ := by
+    refine ⟨Set.mapsTo_univ _ _, ?_, ?_⟩
+    · intro x hx y hy he
+      rw [hev x hx, hev y hy] at he
+      rcases lt_trichotomy (toColex x) (toColex y) with hlt | heq | hgt
+      · exact ((digitRank_lt hE hx hy hlt).ne he).elim
+      · exact toColex.injective heq
+      · exact ((digitRank_lt hE hy hx hgt).ne he.symm).elim
+    · intro n _
+      have hcofinal (k : ℕ) : k ≤ H k := by
+        induction k with
+        | zero => exact Nat.zero_le _
+        | succ k ih => exact ih.trans_lt (hmono k.lt_succ_self)
+      obtain ⟨x, hx, hr⟩ := digitRank_exists_le hE n _ (hE.2.1 n) (hcofinal n)
+      exact ⟨x, hx, (hev x hx).trans hr⟩
+  have hweights {G : ℕ → ℕ} (hG : StrictMono G) (hGpos : ∀ k, 0 < G k)
+      (hGbij : Set.BijOn (zeckendorfEval G) E Set.univ) (k : ℕ) : G k = H k := by
+    rw [← eval_single G k]
+    exact (digitRank_eq_of_bijOn hE hG hGpos hGbij (hE.2.1 k)).symm
+  refine ⟨⟨H, ⟨hmono, hpos, hbij⟩, fun G hG => funext (hweights hG.1 hG.2.1 hG.2.2)⟩, ?_⟩
+  intro G hG hGpos hGbij
+  refine ⟨fun m hm => ?_, fun μ hμ ν hν => asc_iff.trans (eval_order hE hG hGpos hGbij ν hν μ hμ)⟩
+  rw [hweights hG hGpos hGbij m, hweights hG hGpos hGbij 0, hfirst,
+    ← digitRank_eq_of_bijOn hE hG hGpos hGbij (hθ m hm).1, Nat.add_comm]
+  exact digitRank_eq_succ hE (hθ m hm)
 
 open subcollectionLT_eval_eq_eval_bar in
 set_option linter.unusedVariables false in

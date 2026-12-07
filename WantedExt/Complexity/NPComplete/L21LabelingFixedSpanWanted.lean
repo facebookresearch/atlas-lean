@@ -16,6 +16,7 @@ Applied Mathematics 113 (2001), 59-72, doi:10.1016/S0166-218X(00)00387-5.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -43,11 +44,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`) and edge list. -/
@@ -80,12 +79,17 @@ noncomputable def l21LabelingFixedSpanDec (K : ℕ) :
   | some i => decide (WellFormed i ∧ L21LabelingFixedSpanFeasible K i)
   | none => false
 
-/-- **L(2,1)-LABELING WITH FIXED SPAN `K` is NP-complete for every fixed `K ≥ 4`.** Source:
-Fiala, Kloks and Kratochvíl (2001). -/
-public theorem_wanted l21LabelingFixedSpan_npComplete (K : ℕ) (_hK : 4 ≤ K) :
-    l21LabelingFixedSpanDec K ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (l21LabelingFixedSpanDec K)
+/-- **L(2,1)-LABELING WITH FIXED SPAN `K` belongs to NP for every fixed `K ≥ 4`.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted l21LabelingFixedSpan_mem_NP (K : ℕ) (_hK : 4 ≤ K) :
+    l21LabelingFixedSpanDec K ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to L(2,1)-LABELING WITH FIXED SPAN `K` for every fixed `K ≥ 4`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Fiala, Kloks and Kratochvíl (2001). -/
+public theorem_wanted satDec_polyManyOneRed_l21LabelingFixedSpan (K : ℕ) (_hK : 4 ≤ K) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (l21LabelingFixedSpanDec K)
 
 end MetaMathlibExt.Complexity.NPComplete.L21LabelingFixedSpan

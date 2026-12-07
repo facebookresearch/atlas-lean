@@ -262,13 +262,13 @@ private theorem linearHomCochainChainPair_associativity_ordered_of_diagrams_of_d
       Δₗ.f ((p + q) + r) ≫
           linearHomCochainChainPairDesc R ρₗ (p + q) r
             (Δ₁₂.f (p + q) ≫
-              linearHomPairingDesc R μ₁₂ p q φ ψ) ≫
+              linearYonedaPairingDesc (ModuleCat.{u} R) μ₁₂ p q φ ψ) ≫
           outputX =
         inputX ≫ Δ₁.f (p + (q + r)) ≫
           linearHomCochainChainPairDesc R ρ₁ p (q + r) φ ≫
           Δ₂.f (q + r) ≫
           linearHomCochainChainPairDesc R ρ₂ q r ψ) :
-    ((linearHomCochainGradedPairing R Δ₁₂ μ₁₂).pair p q ⊗ₘ
+    ((linearYonedaCochainGradedPairing R (ModuleCat.{u} R) Δ₁₂ μ₁₂).pair p q ⊗ₘ
           𝟙 (L.X ((p + q) + r))) ≫
         linearHomCochainChainPair R Δₗ ρₗ (p + q) r ≫ outputX =
       ((β_
@@ -293,14 +293,14 @@ private theorem linearHomCochainChainPair_associativity_ordered_of_diagrams_of_d
   intro φ ψ x
   change outputX.hom
       ((linearHomCochainChainPair R Δₗ ρₗ (p + q) r).hom
-        (((linearHomCochainGradedPairing R Δ₁₂ μ₁₂).pair p q).hom
+        (((linearYonedaCochainGradedPairing R (ModuleCat.{u} R) Δ₁₂ μ₁₂).pair p q).hom
             (φ ⊗ₜ[R] ψ) ⊗ₜ[R] x)) =
     (linearHomCochainChainPair R Δ₂ ρ₂ q r).hom
       (ψ ⊗ₜ[R]
         (linearHomCochainChainPair R Δ₁ ρ₁ p (q + r)).hom
           (φ ⊗ₜ[R] inputX.hom x))
-  erw [linearHomCochainGradedPairing_pair,
-    linearHomCochainPair_tmul,
+  erw [linearYonedaCochainGradedPairing_pair,
+    linearYonedaCochainPair_tmul,
     linearHomCochainChainPair_tmul,
     linearHomCochainChainPair_tmul,
     linearHomCochainChainPair_tmul]
@@ -338,7 +338,7 @@ public theorem linearHomCochainChainPair_associativity_ordered_of_diagrams
     (hρ : (μ₁₂ ▷ Jₗ.X r) ≫ ρₗ r ≫ outputX =
       ((β_ A₁ A₂).hom ▷ Jₗ.X r) ≫ (α_ A₂ A₁ (Jₗ.X r)).hom ≫
         (A₂ ◁ σ) ≫ ρ₂ r) :
-    ((linearHomCochainGradedPairing R Δ₁₂ μ₁₂).pair p q ⊗ₘ
+    ((linearYonedaCochainGradedPairing R (ModuleCat.{u} R) Δ₁₂ μ₁₂).pair p q ⊗ₘ
         𝟙 (L.X ((p + q) + r))) ≫
       linearHomCochainChainPair R Δₗ ρₗ (p + q) r ≫ outputX =
     ((β_ (((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A₁).obj
@@ -381,7 +381,7 @@ public theorem linearHomCochainChainPair_associativity_ordered_of_diagrams
   have hTheta := project_post p (q + r) (𝟙 (K₁.X p)) θ (𝟙 _)
   rw [hTheta] at chain
   have action := hρΔ
-  dsimp only [linearHomCochainChainPairDesc, linearHomPairingDesc]
+  dsimp only [linearHomCochainChainPairDesc]
   have hCup := project_post p q φ ψ μ₁₂
   have hLeft := project_post (p + q) r
     (Δ₁₂.f (p + q) ≫ linearYonedaPairingDesc (ModuleCat.{u} R) μ₁₂ p q φ ψ)

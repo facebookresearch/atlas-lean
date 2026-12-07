@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch7Entry17Bernoullipolysymmetry.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e88fdc89dbd75da17d3feff2751bb3625151adc1521fdee12539494fa048bb47", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: make `sinZeta_quarter_eq_beta` public with a docstring stating what it proves, so the Dirichlet beta module reuses it instead of a second proof. Also: proves the Abel-summation limit for the beta coefficients once, removing the duplicate proof and then the private alias `betaIcc_abel_limit` so its uses call `betaIcc_tendsto_raw`, and proves the repeated partial-sum limit steps once in private lemmas (quality pass); no public statement or docstring changes.", "upstream_sha256": "5c8d4024c40f6fbde2e5b149da289761850f321ce83b52a19f11bb47ba695c58"}
+  ]
+}

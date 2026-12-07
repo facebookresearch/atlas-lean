@@ -3,7 +3,7 @@
 This node is still to be broken down. It covers the representability theorems for relative Picard
 functors, and the bound on the cohomology of the structure sheaf of a group variety, that the
 constructions of the [dual abelian variety](dual-abelian-variety.md) and of the
-[dual abelian scheme](dual-abelian-scheme.md) use.
+[dual abelian scheme](abelian-schemes/dual-abelian-scheme.md) use.
 
 For a morphism $f \colon X \to S$ the relative Picard functor $\mathcal{P}ic_{X/S}$ is the fppf
 sheaf associated with $T \mapsto \operatorname{Pic}(X \times_S T)$. If $f$ is proper, flat and of
@@ -47,7 +47,7 @@ over a field to a scheme, through its dense schematic open subspace.
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md), for the abelian schemes of 4 and the abelian varieties of 5
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for the abelian schemes of 4 and the abelian varieties of 5
 - [The fppf topology on schemes](../grothendieck-topologies/fppf-topology-on-schemes.md), for the
   fppf sheaves in which the statement places the relative Picard functors
 - [The topology induced on an over category](../../CategoryTheory/sites-and-sheaves/topology-on-an-over-category.md),

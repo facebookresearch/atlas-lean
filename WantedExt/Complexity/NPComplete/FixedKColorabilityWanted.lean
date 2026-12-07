@@ -21,6 +21,7 @@ Computations*, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -63,11 +64,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from 3-COLOR (`Cslib.Complexity.Karp.col3Dec`).
 -/
 
 /-- Well-formedness of an instance for the fixed number of colors `k`: a well-formed GRAPH
@@ -84,12 +83,18 @@ noncomputable def fixedKColorabilityDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **GRAPH K-COLORABILITY is NP-complete for every fixed `K ≥ 4`.** Source: Garey and Johnson
-(1979), [GT4]; Garey, Johnson and Stockmeyer (1976); Karp (1972). -/
-public theorem_wanted fixedKColorability_npComplete (k : ℕ) (_hk : 4 ≤ k) :
-    fixedKColorabilityDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (fixedKColorabilityDec k)
+/-- **GRAPH K-COLORABILITY belongs to NP for every fixed `K ≥ 4`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted fixedKColorability_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
+    fixedKColorabilityDec k ∈ Cslib.Complexity.NP
+
+/-- **3-COLOR reduces to GRAPH K-COLORABILITY for every fixed `K ≥ 4`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Garey, Johnson and
+Stockmeyer (1976); Karp (1972). -/
+public theorem_wanted col3Dec_polyManyOneRed_fixedKColorability (k : ℕ) (_hk : 4 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.col3Dec (fixedKColorabilityDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.FixedKColorability

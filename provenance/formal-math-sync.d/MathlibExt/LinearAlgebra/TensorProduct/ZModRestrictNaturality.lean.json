@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"disposition": "retired", "line_fingerprint": ["06aea71fc126", "08f2a4951f4c", "1aba8e10dbd3", "21f29224bb65", "25a4bef71cfc", "38ef1f9abecf", "393e8ec6bafa", "3be05dd40078", "3d60d055de4f", "3dff840b8298", "40b59945b858", "4cd226daafb7", "5a6b901ab90e", "5a78ea61b3da", "6271e2a59701", "62b46e5c0504", "630a233c038a", "6bea65c9a177", "6cebac4481a3", "6db1e68a575f", "6e1e5f72a0bc", "742b1208ccee", "794d0f1fb6f9", "7ea0a36e9a14", "88e8d416c4fa", "9822509b8f3d", "ad5039cb7b24", "c362077f33f3", "cfdcba1e61a9", "e0023d94b0ac", "e2728748a0be", "e3eed6c918c6", "e5123388545e", "ea2fb9744c25", "ec6c05d69807", "f28184b95557", "f28921704283", "f3b0fc0f5772", "fc7f1eb65f9e"], "path": "MathlibExt/LinearAlgebra/TensorProduct/ZModRestrictNaturality.lean", "published_sha256": "984f96fa3745dbcef342031dbb743381e5e1deae7e5812e3924d78a37124f310", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0e567d4a778d87885ea545d7bdbd29213493d32d52979f7ac6baa1e27f2d52d3"}
+  ]
+}

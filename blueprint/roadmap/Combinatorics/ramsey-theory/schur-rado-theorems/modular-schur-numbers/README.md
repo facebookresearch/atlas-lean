@@ -2,6 +2,7 @@
 
 - [Sum-free sets modulo $m$](is-sum-free-mod.md)
 - [Sum-free partitions modulo $m$](has-sum-free-partition-mod.md)
+- [Finite coloring criterion for modular sum-free partitions](has-sum-free-partition-mod-iff-exists-fi.md)
 - [Modular Schur number](modular-schur-number.md)
 - [The empty range has a sum-free partition](has-sum-free-partition-mod-zero.md)
 - [Sets containing a multiple of the modulus are not sum-free](not-is-sum-free-mod-of-dvd-mem.md)
@@ -16,6 +17,7 @@
 - [Modular Schur numbers modulo a prime](modular-schur-number-prime.md)
 - [Singletons are sum-free modulo a prime power](is-sum-free-mod-singleton-prime-pow.md)
 - [Elements of a sum-free pair are congruent modulo $p$](mod-eq-of-is-sum-free-mod-pair.md)
+- [Attainable lengths for modular Schur numbers](le-modular-schur-number-iff.md)
 - [Modular Schur numbers modulo $2$](modular-schur-number-two.md)
 - [Modular Schur numbers modulo 3](modular-schur-number-three.md)
 - [Solutions of a linear congruence](linear-congruence-solutions.md)

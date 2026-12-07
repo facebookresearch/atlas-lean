@@ -38,8 +38,6 @@ use the tensor unitors and identify 0 + q = q or p + 0 = p.
 @[expose] public section
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -52,10 +50,6 @@ namespace HomologicalComplex
 open LinearHomCochainPairingHeterogeneous
 
 variable (R : Type u) [CommRing R]
-
-noncomputable local instance linearHomHeterogeneousLawsChainComplexMonoidalCategory :
-    MonoidalCategory (ChainComplex (ModuleCat.{u} R) ℕ) :=
-  HomologicalComplex.monoidalCategory (ModuleCat.{u} R) (ComplexShape.down ℕ)
 
 theorem linearHomCochainPair_associativity_of_diagrams
     {K₁ K₂ K₃ K₁₂ K₂₃ Kₗ Kᵣ :
@@ -84,66 +78,8 @@ theorem linearHomCochainPair_associativity_of_diagrams
       (𝟙 ((linearHomCochainComplex R K₁ M₁).X p) ⊗ₘ
         (linearHomCochainGradedPairing R Δ₂₃ μ₂₃).pair q r) ≫
       (linearHomCochainGradedPairing R Δᵣ μᵣ).pair p (q + r) := by
-  apply ModuleCat.MonoidalCategory.tensor_ext₃'
-  intro φ ψ χ
-  change (K₁.X p ⟶ M₁) at φ
-  change (K₂.X q ⟶ M₂) at ψ
-  change (K₃.X r ⟶ M₃) at χ
-  change ((((linearHomCochainComplexFunctor R (ModuleCat.{u} R) Mᵣ).obj
-      (op Kᵣ)).XIsoOfEq (Nat.add_assoc p q r)).hom).hom
-        (((linearHomCochainComparison R c a).f ((p + q) + r)).hom
-          (((linearHomCochainGradedPairing R Δₗ μₗ).pair (p + q) r).hom
-            ((((linearHomCochainGradedPairing R Δ₁₂ μ₁₂).pair p q).hom
-              (φ ⊗ₜ[R] ψ)) ⊗ₜ[R] χ))) =
-    ((linearHomCochainGradedPairing R Δᵣ μᵣ).pair p (q + r)).hom
-      (φ ⊗ₜ[R] (((linearHomCochainGradedPairing R Δ₂₃ μ₂₃).pair q r).hom
-        (ψ ⊗ₜ[R] χ)))
-  erw [linearHomCochainGradedPairing_pair, linearHomCochainPair_tmul,
-    linearHomCochainGradedPairing_pair, linearHomCochainPair_tmul,
-    linearHomCochainComplex_XIsoOfEq_hom_apply',
-    linearHomCochainGradedPairing_pair, linearHomCochainPair_tmul,
-    linearHomCochainGradedPairing_pair, linearHomCochainPair_tmul]
-  change (Kᵣ.XIsoOfEq (Nat.add_assoc p q r).symm).hom ≫
-      c.f ((p + q) + r) ≫ Δₗ.f ((p + q) + r) ≫
-        linearHomPairingDesc R μₗ (p + q) r
-          (Δ₁₂.f (p + q) ≫ linearHomPairingDesc R μ₁₂ p q φ ψ) χ ≫ a =
-    Δᵣ.f (p + (q + r)) ≫ linearHomPairingDesc R μᵣ p (q + r) φ
-      (Δ₂₃.f (q + r) ≫ linearHomPairingDesc R μ₂₃ q r ψ χ)
-  change (Kᵣ.XIsoOfEq (Nat.add_assoc p q r).symm).hom ≫
-      (c ≫ Δₗ).f ((p + q) + r) ≫
-        linearHomPairingDesc R μₗ (p + q) r
-          (Δ₁₂.f (p + q) ≫ linearHomPairingDesc R μ₁₂ p q φ ψ) χ ≫ a = _
-  rw [XIsoOfEq_comp_heterogeneousLinearHomPairingDesc_assoc R
-    (c ≫ Δₗ) μₗ (p + q) r (p + (q + r))
-    (Nat.add_assoc p q r).symm
-    (Δ₁₂.f (p + q) ≫ linearHomPairingDesc R μ₁₂ p q φ ψ) χ]
-  have hleftNat := heterogeneousLinearHomPairingDescOfEq_naturality
-    (R := R) Δ₁₂ (𝟙 K₃) μₗ (p + q) r (p + (q + r))
-    (Nat.add_assoc p q r)
-    (linearHomPairingDesc R μ₁₂ p q φ ψ) χ
-  simp only [id_f, Category.id_comp] at hleftNat
-  have hrightNat := heterogeneousLinearHomPairingDescOfEq_naturality
-    (R := R) (𝟙 K₁) Δ₂₃ μᵣ p (q + r) (p + (q + r)) rfl φ
-    (linearHomPairingDesc R μ₂₃ q r ψ χ)
-  simp only [id_f, Category.id_comp] at hrightNat
-  rw [← hleftNat]
-  rw [linearHomPairingDesc_eq_heterogeneous R μᵣ p (q + r) φ
-    (Δ₂₃.f (q + r) ≫ linearHomPairingDesc R μ₂₃ q r ψ χ)]
-  erw [← hrightNat]
-  simp only [Category.assoc]
-  rw [← heterogeneousLinearHomPairingDesc_assoc R μ₁₂ μₗ μ₂₃ μᵣ a hμ
-    p q r (p + (q + r)) (Nat.add_assoc p q r) rfl φ ψ χ]
-  have hΔn := congrArg (fun f => f.f (p + (q + r))) hΔ
-  dsimp only [HomologicalComplex.comp_f] at hΔn
-  change c.f (p + (q + r)) ≫ Δₗ.f (p + (q + r)) ≫
-      (tensorHom Δ₁₂ (𝟙 K₃)).f (p + (q + r)) ≫
-        (HomologicalComplex.associator K₁ K₂ K₃).hom.f (p + (q + r)) =
-    Δᵣ.f (p + (q + r)) ≫
-      (tensorHom (𝟙 K₁) Δ₂₃).f (p + (q + r)) at hΔn
-  simpa only [HomologicalComplex.comp_f, Category.assoc] using
-    congrArg (fun f => f ≫
-      heterogeneousLinearHomPairingDescOfEq R μᵣ p (q + r) (p + (q + r))
-        rfl φ (linearHomPairingDesc R μ₂₃ q r ψ χ)) hΔn
+  exact linearYonedaCochainPair_associativity_of_diagrams R (ModuleCat.{u} R)
+    Δ₁₂ Δₗ Δ₂₃ Δᵣ c μ₁₂ μₗ μ₂₃ μᵣ a hΔ hμ p q r
 
 
 theorem linearHomCochainPair_left_unit_of_diagrams

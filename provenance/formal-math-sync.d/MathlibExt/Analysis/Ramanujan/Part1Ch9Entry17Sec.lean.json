@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry17Sec.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "088e3573cb318351ceed7542675605dd0d3aac0da5c2d0f34c06f6067dc7ebd5", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0); Restate docstrings to match the Lean statements (Atlas wiki audit, #969) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "c36c6376d1398d246db99ba7172f422c0607701238e3aa63545108d04453c10f"}
+  ]
+}

@@ -1,0 +1,5 @@
+# Oeis A78590
+
+- [A](a.md)
+- [Conjecture](conjecture.md)
+- [Conjecture holds](conjecture-holds.md)

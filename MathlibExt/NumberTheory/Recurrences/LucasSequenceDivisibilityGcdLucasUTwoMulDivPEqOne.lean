@@ -31,9 +31,19 @@ import Mathlib.Tactic.Ring
 This module proves `gcd_lucasU_two_mul_div_p_eq_one`: for Lucas sequence parameters
 `(P, Q)` with `gcd P Q = 1` and `P ≠ 0`, if `n` is a positive natural number with
 `gcd n P = 1`, then `gcd (U_{2n} / P) P = 1`.
+For the same coprime parameters and any positive $n$, if $p$ is prime, $i \ge 1$, and $p^i$
+exactly divides $P$, then $p^{i+1}$ divides $U_{2n}$ precisely when $p$ divides $n$.
+Both proofs use the congruence for $U_{2n}$ modulo $P^2$.
 
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Lemma 2.6, "in particular" claim.
+## References
+
+* Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*, INTEGERS 25
+  (2025), Article A107, pp. 1–32, Lemma 2.6 (p. 5), both claims.
+  <https://math.colgate.edu/~integers/z107/z107.pdf#page=5>
+* R. D. Carmichael, *On the Numerical Factors of the Arithmetic Forms $\alpha^n \pm \beta^n$*,
+  Annals of Mathematics 15 (1913–1914), pp. 30–70, Theorem X (p. 42), is the source cited for
+  Lemma 2.6. <https://doi.org/10.2307/1967797> The proofs here use the even-subsequence recurrence
+  directly.
 -/
 
 namespace MetaMathlibExt
@@ -144,5 +154,47 @@ public theorem gcd_lucasU_two_mul_div_p_eq_one
       have hlt := hq.one_lt
       omega
   exact hnat
+
+/-- **When $p^{i+1}$ divides $U_{2n}$, for a prime power $p^i$ exactly dividing $P$.** Let $P$ and
+$Q$ be coprime integers with $Q \ne 0$, and let $U_n$ be the Lucas sequence $U(P, Q)$. Let $p$ be
+a prime and $i \ge 1$ such that $p^i \mid P$ and $p^{i+1} \nmid P$. Then for every positive
+integer $n$, $p^{i+1} \mid U_{2n}$ if and only if $p \mid n$.
+
+Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
+INTEGERS 25 (2025), Article A107, Lemma 2.6, first claim
+(`integers-2025-A107-lem-2-6`). -/
+public theorem prime_pow_succ_dvd_lucasU_two_mul_iff
+    (L : LucasSequenceParams) (hcop : Int.gcd L.p L.q = 1)
+    (p i : ℕ) (hp : p.Prime) (hi : 1 ≤ i)
+    (hpi : (p : ℤ) ^ i ∣ L.p) (hpi' : ¬ (p : ℤ) ^ (i + 1) ∣ L.p)
+    (n : ℕ) (hn : 0 < n) :
+    (p : ℤ) ^ (i + 1) ∣ lucasU L (2 * n) ↔ p ∣ n := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn.ne'
+  have hpZ := Nat.prime_iff_prime_int.mp hp
+  have hpP : (p : ℤ) ∣ L.p :=
+    (by simpa only [pow_one] using pow_dvd_pow (p : ℤ) hi : (p : ℤ) ∣ (p : ℤ) ^ i).trans hpi
+  have hpQ : ¬ (p : ℤ) ∣ (-L.q) ^ m := fun h =>
+    hpZ.not_dvd_one (dvd_one_of_dvd_of_gcd_eq_one hpP (dvd_neg.mp (hpZ.dvd_of_dvd_pow h)) hcop)
+  have hpow : (p : ℤ) ^ (i + 1) ∣ L.p ^ 2 := by
+    calc
+      (p : ℤ) ^ (i + 1) ∣ (p : ℤ) ^ (i + i) := pow_dvd_pow _ (by omega)
+      _ ∣ L.p ^ 2 := by rw [pow_add, pow_two L.p]; exact mul_dvd_mul hpi hpi
+  let a : ℤ := ((m + 1 : ℕ) : ℤ) * (-L.q) ^ m
+  have hcongr : L.p ^ 2 ∣ lucasU L (2 * (m + 1)) - L.p * a := by
+    have ha : a = (-1 : ℤ) ^ m * ((m + 1 : ℕ) : ℤ) * L.q ^ m := by
+      dsimp only [a]
+      rw [← neg_one_mul L.q, mul_pow]
+      ac_rfl
+    rw [ha, show 2 * (m + 1) = 2 * m + 2 by omega]
+    exact lucasU_two_mul_sub L m
+  obtain ⟨s, hs⟩ := hpi
+  have hs' : ¬ (p : ℤ) ∣ s := by
+    rintro ⟨t, rfl⟩
+    exact hpi' ⟨t, by rw [hs, pow_succ, mul_assoc]⟩
+  rw [dvd_iff_dvd_of_dvd_sub (hpow.trans hcongr), hs, pow_succ, mul_assoc,
+    mul_dvd_mul_iff_left (pow_ne_zero _ hpZ.ne_zero)]
+  rw [hpZ.dvd_mul, or_iff_right hs']
+  change (p : ℤ) ∣ ((m + 1 : ℕ) : ℤ) * (-L.q) ^ m ↔ p ∣ m + 1
+  rw [hpZ.dvd_mul, or_iff_left hpQ, Int.natCast_dvd_natCast]
 
 end MetaMathlibExt

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/SimplicialObject/DataEvaluation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "93b78c0e52f4154b2fdd4401c7d19e7697aab37df25c1f18a2a274bc4a3fb6e4", "rationale": "Atlas replaces the parallel evaluated-data encodings with abbreviations of the existing Data.mapObj, mapHom, mapFunctor and toSimplicialObject_mapObjIso APIs at the evaluation functor. Thirteen unused duplicate evaluation/projection and identity/composition lemmas are removed; their canonical generic statements remain in the existing Data API. The genuinely new evalObjMap and curry/uncurry constructions and their naturality are preserved with independent object/morphism worlds. This canonical API reuse and Atlas mathematical documentation differ from the recorded upstream implementation; original source-origin fields and legal credits are retained.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "1c7bc2d1f8dc80502014b8356f1824902996ed9ae074a9622963a6d2c5841e5f"}
+  ]
+}

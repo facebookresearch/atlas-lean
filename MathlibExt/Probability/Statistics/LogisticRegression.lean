@@ -381,52 +381,6 @@ private theorem log_one_add_exp_sub (t : ℝ) :
   rw [e, Real.log_mul (Real.exp_pos t).ne' hpos.ne', Real.log_exp]
   ring
 
-/-- Strictly separable binary data have no finite unregularized logistic
-NLL minimizer. The separator hypothesis is
-`(2yᵢ - 1)(xᵢ ⬝ βsep) > 0` for every observation. -/
-theorem not_exists_isMinOn_of_separable {n m : ℕ} [Nonempty (Fin n)]
-    (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (hy : ∀ i, y i = 0 ∨ y i = 1)
-    {βsep : Fin m → ℝ}
-    (hsep : ∀ i, 0 < (2 * y i - 1) * ((X.mulVec βsep) i)) :
-    ¬ ∃ β, IsMinOn (logisticNLL X y) Set.univ β := by
-  rintro ⟨β, hmin⟩
-  have hlt : logisticNLL X y (β + βsep) < logisticNLL X y β := by
-    unfold logisticNLL
-    refine Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ => ?_
-    have hpi : (∑ j, X i j * (β + βsep) j) =
-        (X.mulVec β) i + (X.mulVec βsep) i := by
-      simp [Matrix.mulVec, dotProduct, Finset.sum_add_distrib, mul_add]
-    have hpβ : (∑ j, X i j * β j) = (X.mulVec β) i := by
-      simp [Matrix.mulVec, dotProduct]
-    rw [hpi, hpβ]
-    rcases hy i with h0 | h1
-    · have hd : (X.mulVec βsep) i < 0 := by
-        have h := hsep i
-        rw [h0] at h
-        nlinarith
-      have hexp : Real.exp ((X.mulVec β) i + (X.mulVec βsep) i) <
-          Real.exp ((X.mulVec β) i) :=
-        Real.exp_lt_exp.mpr (by linarith)
-      have hlog : Real.log (1 + Real.exp ((X.mulVec β) i + (X.mulVec βsep) i)) <
-          Real.log (1 + Real.exp ((X.mulVec β) i)) :=
-        Real.log_lt_log (by positivity) (by linarith [hexp])
-      rw [h0]
-      simpa using hlog
-    · have hd : 0 < (X.mulVec βsep) i := by
-        have h := hsep i
-        rw [h1] at h
-        nlinarith
-      have hexp : Real.exp (-((X.mulVec β) i + (X.mulVec βsep) i)) <
-          Real.exp (-(X.mulVec β) i) :=
-        Real.exp_lt_exp.mpr (by linarith)
-      have hlog : Real.log (1 + Real.exp (-((X.mulVec β) i + (X.mulVec βsep) i))) <
-          Real.log (1 + Real.exp (-(X.mulVec β) i)) :=
-        Real.log_lt_log (by positivity) (by linarith [hexp])
-      rw [h1]
-      simpa [log_one_add_exp_sub] using hlog
-  exact (not_lt_of_ge (hmin (Set.mem_univ (β + βsep)))) hlt
-
 /-- For `0/1` labels, the logistic negative log-likelihood is the sum of the margin losses
 `log (1 + exp (-(2yᵢ - 1)(xᵢ ⬝ β)))`. The sign `2yᵢ - 1` converts to `±1` labels. -/
 theorem logisticNLL_eq_sum_margin_loss {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
@@ -439,6 +393,27 @@ theorem logisticNLL_eq_sum_margin_loss {n m : ℕ} (X : Matrix (Fin n) (Fin m) �
   rcases hy i with h | h
   · simp [h, neg_mul]
   · simpa [h, show (2 : ℝ) - 1 = 1 by norm_num] using log_one_add_exp_sub ((X.mulVec β) i)
+
+/-- Strictly separable binary data have no finite unregularized logistic
+NLL minimizer. The separator hypothesis is
+`(2yᵢ - 1)(xᵢ ⬝ βsep) > 0` for every observation. -/
+theorem not_exists_isMinOn_of_separable {n m : ℕ} [Nonempty (Fin n)]
+    (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
+    (hy : ∀ i, y i = 0 ∨ y i = 1)
+    {βsep : Fin m → ℝ}
+    (hsep : ∀ i, 0 < (2 * y i - 1) * ((X.mulVec βsep) i)) :
+    ¬ ∃ β, IsMinOn (logisticNLL X y) Set.univ β := by
+  rintro ⟨β, hmin⟩
+  have hlt : logisticNLL X y (β + βsep) < logisticNLL X y β := by
+    rw [logisticNLL_eq_sum_margin_loss X y hy, logisticNLL_eq_sum_margin_loss X y hy]
+    refine Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ => ?_
+    rw [Matrix.mulVec_add, Pi.add_apply, mul_add]
+    have hexp : Real.exp (-((2 * y i - 1) * (X.mulVec β) i +
+          (2 * y i - 1) * (X.mulVec βsep) i)) <
+        Real.exp (-((2 * y i - 1) * (X.mulVec β) i)) :=
+      Real.exp_lt_exp.mpr (by linarith [hsep i])
+    exact Real.log_lt_log (by positivity) (by linarith [hexp])
+  exact (not_lt_of_ge (hmin (Set.mem_univ (β + βsep)))) hlt
 
 section SeparableInfimum
 

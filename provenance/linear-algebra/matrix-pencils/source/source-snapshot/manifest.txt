@@ -1,0 +1,74 @@
+{
+  "schema": "atlas.mathlibext-source-snapshot.v1",
+  "library": "MathlibExt",
+  "encoding": "UTF-8 JSON Lines with literal source_text strings; standard JSON escaping only",
+  "source_version": "Selected exact original records for the existing matrix-pencils theme; original source hashes and authors remain unchanged.",
+  "file_count": 8,
+  "original_bytes": 101205,
+  "chunks": [
+    {
+      "file": "part-0001.txt",
+      "sha256": "a4132250098986e4ecacbbaa5b82c720bcfb47162be3e1fc2126dd952aa5a05b",
+      "bytes": 104998,
+      "rows": 8
+    }
+  ],
+  "files": [
+    {
+      "original_path": "MathlibExt/LinearAlgebra/Matrix/KroneckerRank.lean",
+      "original_sha256": "94f8453ff100fc56a6bfc9799ff27c56d1e0a790802711988cf1f67c9bcc6179",
+      "original_bytes": 2935,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 1
+    },
+    {
+      "original_path": "MathlibExt/LinearAlgebra/MatrixSpace/Blowup.lean",
+      "original_sha256": "11e02a358ee43e7c8991635dde224e318dd7b7882b5f63427cbc577dd103878c",
+      "original_bytes": 18338,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 2
+    },
+    {
+      "original_path": "MathlibExt/LinearAlgebra/MatrixSpace/DataReduction.lean",
+      "original_sha256": "985a65b563ebfeccef74325b9ae14696b7d6246f8f92f29376b7452e6d2feaa8",
+      "original_bytes": 13141,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 3
+    },
+    {
+      "original_path": "MathlibExt/LinearAlgebra/MatrixSpace/FirstExit.lean",
+      "original_sha256": "143ff3a5dfa0efe24835b61b733542837221dcc78a7059c96325d101dcbcb5ce",
+      "original_bytes": 25744,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 4
+    },
+    {
+      "original_path": "MathlibExt/LinearAlgebra/MatrixSpace/PencilRank.lean",
+      "original_sha256": "d8ab4df77f2e9e7336d33c981b235863622509ad1386f881c5d87bb4b0e7746d",
+      "original_bytes": 17450,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 5
+    },
+    {
+      "original_path": "MathlibExt/LinearAlgebra/MatrixSpace/RankBounds.lean",
+      "original_sha256": "1e710b6485482ed55cb6bf4b71010cc63ec60eb8971c312d8ac2b0225bc558f2",
+      "original_bytes": 6869,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 6
+    },
+    {
+      "original_path": "MathlibExt/LinearAlgebra/MatrixSpace/RankIncrement.lean",
+      "original_sha256": "76a2c144201d9e7dd22869e9e52ea489601a6142c2e6abceab974699949ea90a",
+      "original_bytes": 4462,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 7
+    },
+    {
+      "original_path": "MathlibExt/LinearAlgebra/MatrixSpace/Wong.lean",
+      "original_sha256": "cf87ffd937d3dae5c6256219adc4315543297e9b82cbc9e5624ac6bfce0b070d",
+      "original_bytes": 12266,
+      "snapshot_file": "part-0001.txt",
+      "snapshot_line": 8
+    }
+  ]
+}

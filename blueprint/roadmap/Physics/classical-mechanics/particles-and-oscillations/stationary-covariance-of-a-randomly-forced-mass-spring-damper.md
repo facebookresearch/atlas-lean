@@ -31,7 +31,11 @@ Solving the Lyapunov equation alone does not show that a stationary process exis
 
 ## Depends on
 
-- [Ornstein–Uhlenbeck process](../../../Probability/stochastic-calculus/ornstein-uhlenbeck-process/README.md)
+- [Stationary law of a linear stochastic system](../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-system-and-the-lyapunov-equation.md): the stationary law of the two-component state.
+
+## Proof depends on
+
+- [Stationary law and Lyapunov equation](../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-system-and-the-lyapunov-equation.md): existence and uniqueness for Hurwitz drift, before solving for the three covariance entries.
 
 ## Background
 
@@ -40,10 +44,8 @@ Solving the Lyapunov equation alone does not show that a stationary process exis
 
 ## Expansion
 
-This page becomes ready once these prerequisites are stated:
-
-- Stationary law of the vector Ornstein–Uhlenbeck process: for Hurwitz $A$, the process $dX = AX\,dt + B\,dW$ has a unique stationary Gaussian law, with mean zero and covariance equal to the solution of $A\Sigma + \Sigma A^\top + BB^\top = 0$. It is planned as [Stationary law of a linear stochastic system and the Lyapunov equation](../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-system-and-the-lyapunov-equation.md), which is not yet ready (statement prerequisite).
+The three scalar equations determine the covariance **conditional on stationarity**. To obtain the claim about a stationary law, apply the multidimensional result to the displayed $A$ and $B$ after checking the roots of the drift polynomial. A sample covariance from a finite trajectory is an estimate, not the population formula above.
 
 ## Sources
 
-- S. Särkkä and A. Solin, *Applied Stochastic Differential Equations*, Cambridge University Press, 2019, author copy <https://users.aalto.fi/~asolin/sde-book/sde-book.pdf>, Section 6.5: a stationary solution of $dx = Fx\,dt + L\,d\beta$ exists only for Hurwitz $F$; its stationary mean is zero and its covariance solves $FP + PF^\top + LQL^\top = 0$, equations (6.68)–(6.69); and the stationary covariance function is given in (6.72). The mass–spring–damper instance is computed here.
+- S. Särkkä and A. Solin, *Applied Stochastic Differential Equations*, Cambridge University Press, 2019, author copy <https://users.aalto.fi/~asolin/sde-book/sde-book.pdf>, Section 6.5, Eqs. (6.68)–(6.69): for the linear system $dx=Fx\,dt+L\,d\beta$ with Hurwitz drift $F$ and driving-noise covariance rate $Q$, the stationary mean is zero and the stationary covariance $P$ satisfies $FP+PF^\top+LQL^\top=0$. The mass–spring–damper instance is computed here.

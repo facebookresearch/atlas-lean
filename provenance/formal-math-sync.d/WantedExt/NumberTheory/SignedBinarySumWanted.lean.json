@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SignedBinarySumWanted.lean", "disposition": "retired", "line_fingerprint": ["011a1024e1f8", "0a30a04e2d72", "21f29224bb65", "224b0bf86652", "38ef1f9abecf", "397a76a6a8b2", "3a14531487c9", "3dff840b8298", "46554e0e0b50", "47e4a1ed7392", "4f87b2125b4f", "5f560babb4b7", "61ab4efd25d8", "63050bdb358f", "6da66fa95eac", "6db1e68a575f", "6e68d91ccddf", "7548f65c3108", "7c1bf99e790d", "80d16c8a353e", "848ad948091b", "89f20ce0f143", "a404800a1a4f", "b4757c25c721", "b51adfaafd69", "dfb09ebed8b8", "dfc702a597ce", "eb4f09674b24", "f28184b95557", "fdc04c2d2638"], "published_sha256": "c2acf42da06bc65925b2cb10d468c76642eb749ec6f93004fef834556c5b54d4", "upstream_sha256": "07787500b66f44b49a64514aef01ef26948f3339d472407cc677663a8e0113b3"}
+  ]
+}
