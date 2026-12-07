@@ -17,7 +17,7 @@ The page assumes $\kappa \ge 2$, $\sigma > 1$, $a \in (0,\infty)$.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Dalmau's model section writes "κ ≥ 1" and "σ ≥ 1" (arXiv:1411.4488v4, p. 4), and his theorem takes "ℓq → a ∈ [0, ∞]" (p. 6). He calls the limit law on $\{0,1,2,\dots\}$ the quasispecies distribution $\mathcal Q(\sigma,a)$ and reads the condition $\sigma e^{-a} > 1$ as the error threshold.
+The source's claims beyond the statement above. Dalmau's model section writes "κ ≥ 1" and "σ ≥ 1" (arXiv:1411.4488v4, p. 4), and his theorem takes "ℓq → a ∈ [0, ∞]" (p. 6).
 
 ## Sources
 
