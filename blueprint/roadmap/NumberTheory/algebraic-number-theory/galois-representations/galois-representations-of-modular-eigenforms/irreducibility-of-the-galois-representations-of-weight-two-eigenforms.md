@@ -23,7 +23,7 @@ which is irreducible.
 ## Proof depends on
 
 - [Galois representations attached to weight-two eigenforms](galois-representations-attached-to-weight-two-eigenforms.md), for the representation $\rho_{f,\lambda}$ of Shimura's construction
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../deligne-serre-theorem-on-weight-one-forms/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the comparison of the semisimplification of a reducible $\rho$ with $\rho_{f,\lambda}$, irreducible and so semisimple: both are representations over $K_{f,\lambda}$, unramified with the same Frobenius characteristic polynomials at the primes $p \nmid \ell N$, a set of density $1$
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../deligne-serre-theorem-on-weight-one-forms/image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the comparison of the semisimplification of a reducible $\rho$ with $\rho_{f,\lambda}$, irreducible and so semisimple: both are representations over $K_{f,\lambda}$, unramified with the same Frobenius characteristic polynomials at the primes $p \nmid \ell N$, a set of density $1$
 - [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md), for the density in $G_{\mathbb{Q}}$ of the Frobenius elements at those primes, on which that comparison rests
 
 ## Expansion

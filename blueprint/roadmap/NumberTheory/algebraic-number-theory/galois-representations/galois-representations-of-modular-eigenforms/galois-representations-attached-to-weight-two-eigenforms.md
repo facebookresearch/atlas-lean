@@ -4,7 +4,7 @@ This node is still to be broken down. Let $N \ge 1$ and let $f = \sum_{n \ge 1} 
 $q = e^{2\pi i \tau}$, be a normalized eigenform with nebentypus $\chi$: a
 [cusp form](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md) of weight $2$ for
 [$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md) with $a_1(f) = 1$ that is an
-eigenvector of the [Hecke operators](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md) $T_p$
+eigenvector of the [Hecke operators](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md) $T_p$
 for all primes $p$ and of the diamond operators, with $f \mid_2 \gamma = \chi(d) f$ for every
 $\gamma = \left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right)$ in
 [$\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md). Let
@@ -38,7 +38,7 @@ For $N \le 4$ there is no such $f$, as $S_2(\Gamma_1(N)) = 0$.
 - [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 - [Congruence subgroup $\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for the nebentypus
 - [Modular forms of type (k, ε) on Γ₀(N)](../deligne-serre-theorem-on-weight-one-forms/modular-forms-of-type-k-epsilon.md), for the nebentypus transformation law $f \mid_2 \gamma = \chi(d) f$ on $\Gamma_0(N)$
-- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md), for the eigenform condition
+- [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the eigenform condition
 
 ## Proof depends on
 
