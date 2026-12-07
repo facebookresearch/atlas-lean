@@ -3,6 +3,7 @@
 - [Offspring segregation deviation](segregation-deviation.md)
 - [Mendelian offspring law at one locus](mendel-law.md)
 - [Variance of the segregation deviation at independent loci](variance-segregation-deviation.md)
+- [Dihybrid F2 ratio 9:3:3:1 from independent assortment](dihybrid-f2-ratio-from-independent-assortment.md)
 - [Berry–Esseen bound for the segregation deviation](abs-segregation-cdf-sub-le.md)
 - [The Mendelian offspring law puts no mass outside 0 ≤ x ≤ 2](mendel-law-compl-icc.md)
 - [Diploid parental counts give a probability measure](is-probability-measure-mendel-law.md)
