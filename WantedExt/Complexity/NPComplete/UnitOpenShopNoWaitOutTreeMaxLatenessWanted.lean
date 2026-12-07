@@ -22,10 +22,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnitFlowShopOutTreeMaxLatenessWanted
-public import WantedExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessWanted
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopNoWaitOutTreeMaxLatenessDefs
 
 @[expose] public section
 
@@ -50,10 +47,10 @@ lateness `max_j (C_j - d_j)` is at most `K`, where `C_j` is the completion time 
 its last operation)?
 
 The instance and its well-formedness are those of the unit-time flow shop with out-tree
-precedence and due dates (`UnitFlowShopOutTreeMaxLatenessWanted`: `m ≥ 1`, each job listed with
+precedence and due dates (`UnitFlowShopOutTreeMaxLatenessDefs`: `m ≥ 1`, each job listed with
 its `m` unit processing times and its due date, acyclic precedence arcs generating an out-tree
 relation, integers as pairs `(a, b)` standing for `a - b`); the schedule is the open-shop
-schedule `IsUnitOpenShopSchedule` of `UnitOpenShopOutTreeMaxLatenessWanted` (integer start times
+schedule `IsUnitOpenShopSchedule` of `UnitOpenShopOutTreeMaxLatenessDefs` (integer start times
 `σ k j` of operation `O_jk`). A job's `m` unit operations start at distinct integer times, so the
 job waits between none of them exactly when they occupy the `m` consecutive unit slots starting at
 some time `s`: `s ≤ σ k j < s + m` for every machine `k`. Numbers use the binary encoding.
@@ -74,25 +71,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- Some no-wait open-shop schedule completes every operation of every job `j` by time
-`d_j + K`: each job's operations fill `m` consecutive unit slots, and the maximum lateness
-`max_j (C_j - d_j)` is at most `K`. -/
-def UnitOpenShopNoWaitOutTreeMaxLatenessFeasible (i : UnitFlowShopOutTreeMaxLatenessInstance) :
-    Prop :=
-  ∃ σ : Fin i.1 → Fin i.2.1.length → ℕ, IsUnitOpenShopSchedule i.1 i.2.1.length i.2.2.1 σ ∧
-    (∀ j, ∃ s, ∀ k, s ≤ σ k j ∧ σ k j < s + i.1) ∧
-    ∀ (k : Fin i.1) (j : Fin i.2.1.length),
-      ((σ k j + 1 : ℕ) : ℤ) - toInt (i.2.1.getD j ([], (0, 0))).2 ≤ toInt i.2.2.2
-
-open Classical in
-/-- NO-WAIT OPEN SHOP O|p_ij=1;outtree;no-wait|Lmax as a decision problem over bitstrings. -/
-noncomputable def unitOpenShopNoWaitOutTreeMaxLatenessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitFlowShopOutTreeMaxLatenessInstance) x with
-  | some i => decide (WellFormed i ∧ UnitOpenShopNoWaitOutTreeMaxLatenessFeasible i)
-  | none => false
 
 /-- **NO-WAIT OPEN SHOP O|p_ij=1;outtree;no-wait|Lmax is NP-complete.** Source: Brucker and
 Knust's classification (strongly NP-hard), citing Brucker, Garey and Johnson (1977); membership

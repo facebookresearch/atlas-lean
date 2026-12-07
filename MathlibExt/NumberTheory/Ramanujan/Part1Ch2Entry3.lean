@@ -23,6 +23,20 @@ namespace MathlibExt.NumberTheory.Ramanujan.Part1Ch2
 
 namespace Entry3
 
+/-- Arctangent addition for two quotients: if `0 < q`, `0 < s` and `p * r < q * s`, then
+`arctan (p / q) + arctan (r / s) = arctan ((p * s + q * r) / (q * s - p * r))`. -/
+private lemma arctan_div_add_arctan_div {p q r s : ℝ} (hq : 0 < q) (hs : 0 < s)
+    (h : p * r < q * s) :
+    Real.arctan (p / q) + Real.arctan (r / s)
+      = Real.arctan ((p * s + q * r) / (q * s - p * r)) := by
+  have hlt : p / q * (r / s) < 1 := by
+    rw [div_mul_div_comm, div_lt_one (mul_pos hq hs)]
+    exact h
+  have hD : q * s - p * r ≠ 0 := ne_of_gt (sub_pos.2 h)
+  rw [Real.arctan_add hlt]
+  congr 1
+  field_simp
+
 private lemma arctan_three_add {m : ℝ} (hm : 1 ≤ m) :
     Real.arctan (1 / (3 * m - 1)) + Real.arctan (1 / (3 * m)) +
       Real.arctan (1 / (3 * m + 1))
@@ -36,94 +50,30 @@ private lemma arctan_three_add {m : ℝ} (hm : 1 ≤ m) :
   have h5 : (0:ℝ) < 9 * m ^ 2 - 1 := by nlinarith [hm, sq_nonneg m]
   have h7 : (0:ℝ) < 27 * m ^ 3 - 12 * m := by nlinarith [hm, sq_nonneg m]
   have h8 : (1:ℝ) < (3 * m - 1) * (3 * m + 1) := by nlinarith [hm, sq_nonneg m]
-  have h9 : (2:ℝ) < 9 * m ^ 2 - 2 := by nlinarith [hm, sq_nonneg m]
   have h10 : (10:ℝ) < (3 * m ^ 2 + 2) * (9 * m ^ 2 - 1) := by
     nlinarith [hm, sq_nonneg m, sq_nonneg (m ^ 2)]
   have hGpos : (0:ℝ) < (3 * m ^ 2 + 2) * (9 * m ^ 2 - 1) :=
     mul_pos (by positivity) h5
-  have nm : m ≠ 0 := ne_of_gt hm0
-  have n1 : (3:ℝ) * m - 1 ≠ 0 := ne_of_gt h1
-  have n2 : (3:ℝ) * m + 1 ≠ 0 := ne_of_gt h2
-  have n3 : (3:ℝ) * m ≠ 0 := ne_of_gt h3
   have n4 : (9:ℝ) * m ^ 2 - 2 ≠ 0 := ne_of_gt h4
   have n7 : (27:ℝ) * m ^ 3 - 12 * m ≠ 0 := ne_of_gt h7
-  have hG : (3 * m ^ 2 + 2) * (9 * m ^ 2 - 1) ≠ 0 := ne_of_gt hGpos
-  have hDA : (3 * m - 1) * (3 * m + 1) ≠ 0 := mul_ne_zero n1 n2
-  have hD3 : (9 * m ^ 2 - 2) * (3 * m) ≠ 0 := mul_ne_zero n4 n3
-  have hDG : m * ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1)) ≠ 0 := mul_ne_zero nm hG
-  have cancel : ∀ (N M D : ℝ), D ≠ 0 → M ≠ 0 → (N / D) / (M / D) = N / M := by
-    intro N M D hD hM
-    have hMD : M / D ≠ 0 := div_ne_zero hM hD
-    rw [div_eq_iff hMD, div_mul_div_comm, div_eq_div_iff hD (mul_ne_zero hM hD)]
-    ring
-  have hA : (1 / (3 * m - 1)) * (1 / (3 * m + 1)) < 1 := by
-    have hpos : (0:ℝ) < (3 * m - 1) * (3 * m + 1) := mul_pos h1 h2
-    rw [one_div_mul_one_div, div_lt_one hpos]
-    linarith
-  have hMA : (3 * m - 1) * (3 * m + 1) - 1 ≠ 0 :=
-    ne_of_gt (by linarith)
   have eA : Real.arctan (1 / (3 * m - 1)) + Real.arctan (1 / (3 * m + 1))
       = Real.arctan (6 * m / (9 * m ^ 2 - 2)) := by
-    have eAnum : 1 / (3 * m - 1) + 1 / (3 * m + 1)
-        = (1 * (3 * m + 1) + (3 * m - 1) * 1) / ((3 * m - 1) * (3 * m + 1)) := by
-      rw [div_add_div _ _ n1 n2]
-    have eAden : 1 - 1 / (3 * m - 1) * (1 / (3 * m + 1))
-        = ((3 * m - 1) * (3 * m + 1) - 1) / ((3 * m - 1) * (3 * m + 1)) := by
-      rw [one_div_mul_one_div, eq_div_iff hDA, sub_mul, div_mul_cancel₀ _ hDA,
-        one_mul]
-    rw [Real.arctan_add hA, eAnum, eAden, cancel _ _ _ hDA hMA]
+    rw [arctan_div_add_arctan_div h1 h2 (by linarith)]
     congr 1
-    rw [div_eq_div_iff hMA n4]
+    rw [div_eq_div_iff (by nlinarith) n4]
     ring
-  have hB : (6 * m / (9 * m ^ 2 - 2)) * (1 / (3 * m)) < 1 := by
-    have heqB2 : (6 * m / (9 * m ^ 2 - 2)) * (1 / (3 * m))
-        = 2 / (9 * m ^ 2 - 2) := by
-      rw [div_mul_div_comm, div_eq_div_iff hD3 n4]
-      ring
-    rw [heqB2, div_lt_one h4]
-    linarith
-  have hMB : (9 * m ^ 2 - 2) * (3 * m) - 6 * m * 1 ≠ 0 :=
-    ne_of_gt (by nlinarith [h7])
   have eB : Real.arctan (6 * m / (9 * m ^ 2 - 2)) + Real.arctan (1 / (3 * m))
       = Real.arctan ((27 * m ^ 2 - 2) / (27 * m ^ 3 - 12 * m)) := by
-    have eBnum : 6 * m / (9 * m ^ 2 - 2) + 1 / (3 * m)
-        = (6 * m * (3 * m) + (9 * m ^ 2 - 2) * 1) / ((9 * m ^ 2 - 2) * (3 * m)) := by
-      rw [div_add_div _ _ n4 n3]
-    have eBden : 1 - 6 * m / (9 * m ^ 2 - 2) * (1 / (3 * m))
-        = ((9 * m ^ 2 - 2) * (3 * m) - 6 * m * 1) / ((9 * m ^ 2 - 2) * (3 * m)) := by
-      rw [div_mul_div_comm, eq_div_iff hD3, sub_mul, div_mul_cancel₀ _ hD3,
-        one_mul]
-    rw [Real.arctan_add hB, eBnum, eBden, cancel _ _ _ hD3 hMB]
+    rw [arctan_div_add_arctan_div h4 h3 (by nlinarith)]
     congr 1
-    rw [div_eq_div_iff hMB n7]
+    rw [div_eq_div_iff (by nlinarith) n7]
     ring
-  have heqC : (1 / m) * ((10 * m) / ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1)))
-      = 10 / ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1)) := by
-    rw [div_mul_div_comm, div_eq_div_iff hDG hG]
-    ring
-  have hC : (1 / m) * ((10 * m) / ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1))) < 1 := by
-    rw [heqC, div_lt_one hGpos]
-    linarith
-  have hMC : m * ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1)) - 1 * (10 * m) ≠ 0 := by
-    have h1' : (0:ℝ) < ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1)) - 10 := by linarith
-    have h2' := mul_pos hm0 h1'
-    apply ne_of_gt
-    linarith
   have eC : Real.arctan (1 / m) +
         Real.arctan ((10 * m) / ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1)))
       = Real.arctan ((27 * m ^ 2 - 2) / (27 * m ^ 3 - 12 * m)) := by
-    have eCnum : 1 / m + (10 * m) / ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1))
-        = (1 * ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1)) + m * (10 * m)) /
-          (m * ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1))) := by
-      rw [div_add_div _ _ nm hG]
-    have eCden : 1 - (1 / m) * ((10 * m) / ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1)))
-        = (m * ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1)) - 1 * (10 * m)) /
-          (m * ((3 * m ^ 2 + 2) * (9 * m ^ 2 - 1))) := by
-      rw [div_mul_div_comm, eq_div_iff hDG, sub_mul, div_mul_cancel₀ _ hDG,
-        one_mul]
-    rw [Real.arctan_add hC, eCnum, eCden, cancel _ _ _ hDG hMC]
+    rw [arctan_div_add_arctan_div hm0 hGpos (by nlinarith)]
     congr 1
-    rw [div_eq_div_iff hMC n7]
+    rw [div_eq_div_iff (by nlinarith) n7]
     ring
   calc Real.arctan (1 / (3 * m - 1)) + Real.arctan (1 / (3 * m)) +
         Real.arctan (1 / (3 * m + 1))
