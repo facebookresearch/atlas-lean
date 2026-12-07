@@ -344,7 +344,7 @@ recovery rate positive.
 Source: R. McVinish, P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered
 migration patterns", J. Theor. Biol. 393 (2016), 60–66; numbering of arXiv:1508.00293v2 (the
 version read), §2.1, Theorem 2.1, Corollary 2.2 and the remark between them; item 1 for recovery
-rates of any sign is derived here. -/
+rates of any sign and item 3 for a negative common rate are derived here. -/
 theorem minimax_growthRate [Nonempty ι] {β γ : ι → ℝ} (hβ : ∀ i, 0 < β i) :
     ((∀ i, -minimaxRate β γ < γ i) →
       optimalDistribution β γ ∈ susceptibleDistributions ∧
