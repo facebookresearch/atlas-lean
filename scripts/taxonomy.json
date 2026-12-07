@@ -22982,6 +22982,7 @@
   "WantedExt/Biology/OLAMeasureBoundWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Order-dependent tree dissimilarities"},
   "WantedExt/Biology/PartitionedDStatisticWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/PartitionedLikelihoodInconsistencyWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
+  "WantedExt/Biology/PartnerStrategiesWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/PassiveDonnanEquilibriumWanted": {"to": "Biology/systems-biology", "title": "Two-compartment pump–leak model"},
   "WantedExt/Biology/PerturbedLaplacianInverseWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Monotone systems and sign consistency"},
   "WantedExt/Biology/PhenotypePartitionBayesFactorWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
