@@ -9,6 +9,11 @@ The interval is the image of the [t-interval](../../../Chemistry/analytical-chem
 
 The source uses a 90 per cent level, $\alpha = 0.1$. The interval is symmetric about $\tilde E$, with half-width $t\,s/\sqrt n$.
 
+## Depends on
+
+- [Student t-interval for a mean](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/t-interval.md)
+- [Sample standard deviation](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/sample-std-dev.md)
+
 ## Sources
 
 - W. L. Oberkampf and M. F. Barone, *Measures of Agreement Between Computation and Experiment: Validation Metrics*, Sandia Report SAND2005-4302, Sandia National Laboratories, August 2005, Section 4, "Validation Metric for One Condition": Subsection 4.1.1 (the confidence interval for a mean, following Devore, Chapter 7) and Subsection 4.1.2 (the estimated error, Eq. (7); the true error, Eq. (9); the interval for the true error, Eq. (14), and at 90 per cent, Eq. (15); the characteristics of the metric and the primacy of the experimental referent, including the risk of an undetected experimental bias), with the example of Section 4.2. Published as *Journal of Computational Physics* 217(1) (2006), 5–36, doi:10.1016/j.jcp.2006.03.037; the section and equation numbers given here are those of the report. <https://www.osti.gov/servlets/purl/876365>
