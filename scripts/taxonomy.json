@@ -28747,6 +28747,7 @@
   "WantedExt/Probability/BranchingProcess/SizeDependentSplittingWanted": {"to": "Probability/branching-processes", "title": "Galton–Watson process"},
   "WantedExt/Probability/CauchySelfNormalizedBoundAIMProbabilityProblem23Wanted": {"to": "Probability/martingales", "title": "Self-normalized bounds for symmetric random walks"},
   "WantedExt/Probability/ConvexSubGaussianComparisonWanted": {"to": "Probability/concentration-inequalities", "title": "Convex comparison under sub-Gaussian tails"},
+  "WantedExt/Probability/CubicBondAndSitePercolationWanted": {"to": "Probability/percolation/phase-transition", "title": "Labeled Bond Percolation"},
   "WantedExt/Probability/DirectedConfigurationMeeting": {"to": "Biology/coalescent-theory", "title": "Structured coalescent"},
   "WantedExt/Probability/DirichletProcessWanted": {"to": "Probability/bayesian-statistics", "title": "Dirichlet process"},
   "WantedExt/Probability/EllipsoidGaussianSurfaceAreaAIMConvexGeometryProblem30Wanted": {"to": "Probability/high-dimensional-probability", "title": "Gaussian surface area of ellipsoids"},
