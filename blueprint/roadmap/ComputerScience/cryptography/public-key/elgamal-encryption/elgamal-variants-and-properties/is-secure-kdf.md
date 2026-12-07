@@ -9,8 +9,8 @@ indistinguishable, where `U` is uniform on `ℓ n` bits and independent of `z`.
 including their input encodings; it must bound computation, not merely oracle queries.
 Distinguishers are randomized kernels, and their distinguishing advantage must eventually
 be at most every inverse power of the security parameter. No independence between `s` and
-`z` is assumed. Exact uniformity, as in `DHSecurity.IsUniformKDF`, is a stronger condition
-for a uniform secret without correlated side information.
+`z` is assumed. `DHSecurity.IsUniformKDF` requires the image of a uniform input under `H` to be
+exactly uniform.
 
 Krawczyk's Definition 6 also requires the source to be efficiently samplable, and his
 Definition 7 gives the attacker both the side information and the salt, allows a bounded number
