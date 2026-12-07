@@ -24,13 +24,13 @@ $$T_{\mathrm{linear}} = \frac{\tilde g^\top\tilde y_{\mathrm{resid,LOCO}}}{\hat\
 
 compared with $N(0,1)$ (with $N-C\approx N$ in practice), treating the polygenic prediction as fixed. For binary traits, level 1 is a logistic ridge regression and Step 2 is a logistic score test with the LOCO prediction as an offset, with Firth-penalized likelihood ratio or saddle-point corrections for rare or unbalanced cases.
 
-## Depends on
-
-- [Proximal contamination](../proximal-contamination-in-mixed-model-associatio/mm-chi-sq-add-smul-vec-mul-vec.md)
-
 ## Expansion
 
 Ridge regression on a block is the Gaussian-prior posterior mode (with unit error variance), so a grid of $\lambda$ spans plausible per-block architectures; stacking learns how much of each block-level fit to trust. Removing the tested chromosome's blocks from the polygenic predictor avoids proximal contamination: if the tested SNP (or SNPs in LD with it) contributed to $\hat y^*$, the residual would absorb part of its effect and deflate the statistic.
+
+Statement prerequisites:
+
+- [Proximal contamination](../proximal-contamination-in-mixed-model-associatio/mm-chi-sq-add-smul-vec-mul-vec.md)
 
 ## Sources
 
