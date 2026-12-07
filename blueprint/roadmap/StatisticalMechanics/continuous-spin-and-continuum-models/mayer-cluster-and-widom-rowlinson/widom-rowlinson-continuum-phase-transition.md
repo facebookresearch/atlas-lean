@@ -1,8 +1,8 @@
 # Widom–Rowlinson continuum model and Ruelle's demixing phase transition
 
-In the symmetric two-species hard-core Widom–Rowlinson fluid on $\mathbb{R}^d$ ($d \ge 2$), particles of opposite species cannot approach closer than $R > 0$; Ruelle proved that at high activity the species spontaneously demix into distinct infinite-volume Gibbs phases.
+In the symmetric two-species hard-core Widom–Rowlinson fluid on $\mathbb{R}^2$, particles of opposite species cannot approach closer than $R > 0$; Ruelle proved that at high activity the species spontaneously demix into distinct infinite-volume Gibbs phases.
 
-Let $d \ge 2$, fix an exclusion radius $R > 0$, and consider two species $A$ and $B$ of classical point particles in a bounded measurable domain $\Lambda \subset \mathbb{R}^d$ at equal activities $z_A = z_B = z > 0$. Particles of the same species do not interact, while every $A$-particle at $x_i$ and $B$-particle at $y_j$ experience a hard-core repulsion:
+Let $d = 2$, fix an exclusion radius $R > 0$, and consider two species $A$ and $B$ of classical point particles in a bounded measurable domain $\Lambda \subset \mathbb{R}^d$ at equal activities $z_A = z_B = z > 0$. Particles of the same species do not interact, while every $A$-particle at $x_i$ and $B$-particle at $y_j$ experience a hard-core repulsion:
 
 $$
 U_{N_A, N_B}(x, y) = \begin{cases} 0 & \text{if } \|x_i - y_j\|_2 \ge R \text{ for all } 1 \le i \le N_A,\; 1 \le j \le N_B, \\ +\infty & \text{otherwise.} \end{cases}
@@ -16,15 +16,13 @@ $$
 
 With free boundary conditions, integrating out the $B$-particles yields the equivalent one-component *area-interaction* (penetrable-sphere) model for species $A$ alone with effective weight $\exp(z |\Lambda \setminus \bigcup_{i=1}^{N_A} B(x_i, R)|)$.
 
-**Theorem (Ruelle, 1971).** For every dimension $d \ge 2$ and exclusion radius $R > 0$, there exists a critical activity threshold $z_0 = z_0(d, R) < \infty$ such that for all $z > z_0$, the symmetric Widom–Rowlinson model admits at least two distinct translation-invariant infinite-volume Gibbs measures $\mu_z^A \neq \mu_z^B$ exchanged by species swap $A \leftrightarrow B$, with strictly unequal species densities:
+**Theorem (Ruelle, 1971).** In dimension $d = 2$, for every exclusion radius $R > 0$, there exists a critical activity threshold $z_0 = z_0(R) < \infty$ such that for all $z > z_0$, the symmetric Widom–Rowlinson model admits at least two distinct translation-invariant infinite-volume Gibbs measures $\mu_z^A \neq \mu_z^B$ exchanged by species swap $A \leftrightarrow B$, with strictly unequal species densities:
 
 $$
 \rho_A(\mu_z^A) > \rho_B(\mu_z^A),
 \qquad
 \rho_B(\mu_z^B) > \rho_A(\mu_z^B).
 $$
-
-This provides the first rigorous proof of a liquid–vapor / demixing phase transition for a translation-invariant continuum particle system with finite-range interactions.
 
 ## Depends on
 

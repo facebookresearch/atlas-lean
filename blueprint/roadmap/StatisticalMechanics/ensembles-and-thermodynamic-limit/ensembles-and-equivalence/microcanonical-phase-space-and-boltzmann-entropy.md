@@ -26,7 +26,7 @@ $$
 
 taking values in $[-\infty, +\infty]$ with $\log 0 = -\infty$. When $\underline{s}(u) = \overline{s}(u)$ for all $u \in \mathbb{R}$, their common value $s(u)$ is the microcanonical Boltzmann entropy density; when $\nu_n$ is a probability measure and the laws of $h_n$ satisfy a large deviation principle at speed $V_n$, its rate function satisfies $I(u) = -s(u) \in [0, +\infty]$.
 
-For a classical $N$-particle continuum system in a bounded domain $\Lambda \subset \mathbb{R}^d$ with phase space $\Lambda^N \times \mathbb{R}^{dN}$, the standard reference measure is the corrected Liouville measure $(N!\, h^{dN})^{-1} dx\,dp$ (where $h > 0$ is a fixed action scale). It is $\sigma$-finite with infinite total mass, so it fits the definitions above only where the energy shells have finite measure, for example when $H$ is the kinetic energy plus a potential bounded below.
+For a classical $N$-particle continuum system in a bounded domain $\Lambda \subset \mathbb{R}^d$ with phase space $\Lambda^N \times \mathbb{R}^{dN}$, the reference measure used here is the corrected Liouville measure $(N!\, h^{dN})^{-1} dx\,dp$ (where $h > 0$ is a fixed action scale). It is $\sigma$-finite with infinite total mass, so it fits the definitions above only where the energy shells have finite measure, for example when $H$ is the kinetic energy plus a potential bounded below.
 
 ## Depends on
 
