@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "70208442e25806b597795c5257c977e03987e2f737c773b26f0743d57aef40ef", "rationale": "Move and prove the statement of Tóth’s Corollary 12 previously recorded in WantedExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesWanted.lean; retain its public re-export."}
+  ]
+}
