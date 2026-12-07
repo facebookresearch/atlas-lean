@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionTribonacciTetranacci.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "91a0cd93cf9fc229ab872dfc6593d15366b1014301a13178eb7140e85bc14b61", "rationale": "Move and prove sum_trib_mul_tetra from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean, preserving its statement and docstring. Also: Use the shared consecutive-order coefficient lemma at order three, preserving the theorem statement and docstring. Also: Move the proved power-of-two weighted Tribonacci–Tetranacci convolution from WantedExt, keeping the corrected statement and public re-export."}
+  ]
+}
