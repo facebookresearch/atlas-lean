@@ -1,0 +1,136 @@
+{
+  "family": "shifted_finite_cd_tail_exact_sequence",
+  "source_snapshot": "0e0a7adf4b52300564be5cc26a271c788ef9a6c4",
+  "source_tree": "420f27ca562b4f9ac440971aa7cfc89512bcddad",
+  "authored_general_source": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/BoundedShiftedTruncationSequenceComparison.lean",
+      "blob": "0b791d1398aa03afe0c39bfd36835471a89298d1",
+      "sha256": "a8b37ddff35b6a6148288a69ad5a1744c6fcd5c4961ff2858323554f242b65e1",
+      "bytes": 9449,
+      "lines": 191,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalFiniteCDShiftedTailExactComparison"
+      ],
+      "client_cases": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/CanonicalDerivedCoefficientComparison.lean",
+      "blob": "c115f7a07a156136c114d927be2f80ceff06f062",
+      "sha256": "6a458b5c28db688b54b14f3102e649189464b86c083218b084efb78aad82a4d5",
+      "bytes": 11522,
+      "lines": 217,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalShiftedUpperTailModels",
+        "Mathlib.CategoryTheory.Functor.Derived.RightDerivedCommShift"
+      ],
+      "client_cases": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/CanonicalFiniteCDShiftedTailExactComparison.lean",
+      "blob": "ef608ab46dd0ba84572caeb5f20af8f3f01b46dc",
+      "sha256": "5f5c7bcbac730e97c21f30536b1fb73355f9094f8bceaa83b8a87ad34fa50f71",
+      "bytes": 9566,
+      "lines": 179,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.ShiftedTruncationHomologySequence",
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalDerivedCoefficientComparison",
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalFiniteCDUpperTailMaps"
+      ],
+      "client_cases": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/ShiftedTruncationHomologySequence.lean",
+      "blob": "1cbab536c6310b99e856ad33a7d70c4803021c48",
+      "sha256": "bace5c0e73e68c9e09071c10ea98cc89c1556728ad9d05eb82edb6f63ab2ed12",
+      "bytes": 9603,
+      "lines": 195,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.ShiftedUpperTruncationComparison",
+        "Mathlib.Algebra.Homology.DerivedCategory.HomologySequence"
+      ],
+      "client_cases": 0
+    },
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleFiniteCDShiftedTailSequence.lean",
+      "blob": "f00c60cbb4e52c6838eab489feccbd74226f2f25",
+      "sha256": "a6a6f7c7ff1f645f4f993904539286b4c274318d3bef281681eb7082a90c8369",
+      "bytes": 9670,
+      "lines": 186,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.BoundedShiftedTruncationSequenceComparison",
+        "MathlibExt.AlgebraicGeometry.Sites.SmallEtaleFiniteCDShiftedUpperTail"
+      ],
+      "client_cases": 0
+    },
+    {
+      "path": "MathlibExtTest/AlgebraicGeometry/Sites/SmallEtaleFiniteCDShiftedTailSequenceTests.lean",
+      "blob": "d7c7ef2862e67d60d32215d094fea4693153c10e",
+      "sha256": "75c4503ab1f521daae2b31f001d290c089d0007f030d738b7ab6c966fdaf3985",
+      "bytes": 7759,
+      "lines": 152,
+      "imports": [
+        "MathlibExt.AlgebraicGeometry.Sites.SmallEtaleFiniteCDShiftedTailSequence"
+      ],
+      "client_cases": 11
+    }
+  ],
+  "mathematical_inputs": [
+    "Native distinguished-triangle homology sequence",
+    "Native rightDerivedNatTrans and actual bounded-to-total universal units",
+    "Existing canonical finite-cohomological-amplitude and shift-first tail APIs"
+  ],
+  "source_authors": [
+    "Toskua"
+  ],
+  "native_authors_retained_in_imported_source": [
+    "Joël Riou"
+  ],
+  "mathematical_hypotheses": [
+    "External RightDerivedVanishingAbove estimate",
+    "Independent source and target derived-category universes",
+    "Bounded computation only for an actual bounded-below derived input"
+  ],
+  "current_canonical_api_source": [
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleFiniteCDShiftedTailSequence.lean",
+      "predecessor_blob": "f00c60cbb4e52c6838eab489feccbd74226f2f25",
+      "predecessor_sha256": "a6a6f7c7ff1f645f4f993904539286b4c274318d3bef281681eb7082a90c8369",
+      "sha256": "08f48d15cf95621bb16d0153cd1debf5bf297015d40c435ce0a9e75dac17670a",
+      "changes": [
+        {
+          "old": "smallEtaleP264DerivedShiftTwoTruncNegOne",
+          "new": "smallEtaleDerivedShiftTwoTruncNegOne",
+          "line": 62
+        },
+        {
+          "old": "smallEtaleP264DerivedShiftTwoTruncNegOne",
+          "new": "smallEtaleDerivedShiftTwoTruncNegOne",
+          "line": 159
+        },
+        {
+          "old": "smallEtaleP264DerivedShiftTwoTruncNegOne",
+          "new": "smallEtaleDerivedShiftTwoTruncNegOne",
+          "line": 170
+        }
+      ],
+      "only_exact_public_identifier_substitution": true
+    },
+    {
+      "path": "MathlibExtTest/AlgebraicGeometry/Sites/SmallEtaleFiniteCDShiftedTailSequenceTests.lean",
+      "predecessor_blob": "d7c7ef2862e67d60d32215d094fea4693153c10e",
+      "predecessor_sha256": "75c4503ab1f521daae2b31f001d290c089d0007f030d738b7ab6c966fdaf3985",
+      "sha256": "d0c3a7919799bbb8c1a5fb8310e9da945c265df9296d6d3c58de296b28e4f897",
+      "changes": [
+        {
+          "old": "smallEtaleP264DerivedShiftTwoTruncNegOne",
+          "new": "smallEtaleDerivedShiftTwoTruncNegOne",
+          "line": 149
+        }
+      ],
+      "only_exact_public_identifier_substitution": true
+    }
+  ],
+  "canonical_public_api_parent": "a0fa8af52c7cb07fc2585b70532a9f711ea548ac",
+  "original_authored_general_source_rows_retained": true
+}
