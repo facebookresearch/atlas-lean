@@ -1,5 +1,5 @@
 # Market
 
-Hospital quotas and strict preferences. `none` is the outside option; a partner is
-acceptable exactly when preferred to `none`. Ordering unacceptable partners does not affect
-matchings or blocking pairs.
+Each hospital has a positive integer quota. Each resident strictly ranks hospitals and the
+outside option; each hospital strictly ranks residents and the outside option. A partner is
+acceptable when ranked above the outside option.
