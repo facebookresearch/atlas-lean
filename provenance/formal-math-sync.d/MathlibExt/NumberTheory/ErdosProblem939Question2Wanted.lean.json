@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/ErdosProblem939Question2Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6e80ffccea8f13230a3bda9d8f05d9e7cf30fe75dad8df45ee325b587677bb07", "rationale": "Moved `IsCoprime`, `Erdos939Sums` and `conjecture` from WantedExt/NumberTheory/ErdosProblem939Question2Wanted.lean when `conjecture_refuted` was proved, preserving their names, definitions and namespace."}
+    {"path": "MathlibExt/NumberTheory/ErdosProblem939Question2Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "19e4a3b186f474e783e6de60ca2751777d3f0a46e176c0cc63717ff85b7716f5", "rationale": "Moved `IsCoprime`, `Erdos939Sums` and `conjecture` from WantedExt/NumberTheory/ErdosProblem939Question2Wanted.lean when `conjecture_refuted` was proved, preserving their names, definitions and namespace."}
   ]
 }
