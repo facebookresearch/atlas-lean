@@ -93,6 +93,13 @@ theorem norm_star_mul_self_sub_le (x y : A) :
       gcongr <;> exact norm_mul_le _ _
     _ = ‖x - y‖ * (‖x‖ + ‖y‖) := by simp only [norm_star]; ring
 
+/-- In a ring, if `e` is idempotent and `b * e = b`, then `(1 - (e - a * b)) * e = a * b`. -/
+private theorem one_sub_sub_mul_mul_eq {B : Type*} [Ring B] {e a b : B}
+    (he : e * e = e) (hb : b * e = b) : (1 - (e - a * b)) * e = a * b := by
+  calc
+    _ = e - e * e + a * (b * e) := by noncomm_ring
+    _ = a * b := by rw [he, hb]; abel
+
 /-- **Projection equivalence from an approximate intertwiner.** Let `A` be a nonunital complex
 C*-algebra. If self-adjoint idempotents `p,q` and `x ∈ A` satisfy `x p = x`, `q x = x`, `‖p - x* x‖
 < 1`, and `‖q - x x*‖ < 1`, then `p` and `q` are Murray-von Neumann equivalent. -/
@@ -130,18 +137,8 @@ theorem murrayVonNeumannEquivalent_of_approximate_intertwiner
   let T : (Unitization ℂ A)ˣ := Units.oneSub (Q - X * star X) hright
   have hSval : S.val = 1 - (P - star X * X) := by simp only [S, Units.val_oneSub]
   have hTval : T.val = 1 - (Q - X * star X) := by simp only [T, Units.val_oneSub]
-  have hSp : S.val * P = star X * X := by
-    have hz : (star X * X) * P = star X * X := by rw [mul_assoc, hXP]
-    rw [hSval]
-    calc
-      _ = P - P * P + (star X * X) * P := by noncomm_ring
-      _ = star X * X := by rw [hPid, hz]; abel
-  have hTq : T.val * Q = X * star X := by
-    have hz : (X * star X) * Q = X * star X := by rw [mul_assoc, hstarXQ]
-    rw [hTval]
-    calc
-      _ = Q - Q * Q + (X * star X) * Q := by noncomm_ring
-      _ = X * star X := by rw [hQid, hz]; abel
+  have hSp : S.val * P = star X * X := by rw [hSval, one_sub_sub_mul_mul_eq hPid hXP]
+  have hTq : T.val * Q = X * star X := by rw [hTval, one_sub_sub_mul_mul_eq hQid hstarXQ]
   have hTX : T.val * X = X * S.val := by
     rw [hTval, hSval]
     calc

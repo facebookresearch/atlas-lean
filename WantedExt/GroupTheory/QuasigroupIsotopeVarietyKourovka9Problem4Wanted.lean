@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.QuasigroupIsotopeVarietyKourovka9Problem4Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 9.4 (A. A. Gvaramiya). UnsolvedMath record
-UM-00700539 (`KOU-9.4`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700539 (`KOU-9.4`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The variety case is formalized; the quasivariety and pseudovariety readings are not. Quasigroups are
 the ordinary equational quasigroups (operations `*`, `\`, `/` with the four cancellation laws), the
