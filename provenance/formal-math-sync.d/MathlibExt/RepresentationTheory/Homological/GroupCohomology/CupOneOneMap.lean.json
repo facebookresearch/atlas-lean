@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/CupOneOneMap.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "7dbf6188a1e946a511aefad9fe31686f8eae432533410274bc23d3723d67d44a",
+      "rationale": "Reuse the existing degree-(1,1) cup comparison from Main in the equivariant coefficient-naturality proof; the public statement is unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "fe47324b59844056fa44a314c26af4e006877f0e62d8371d881637d89972d874"
+    }
+  ]
+}

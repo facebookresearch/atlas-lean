@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/CupCocycleOneTwo.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "31a8c0cb4fe79179f56ebc65a58d155da3bbccd9b515d059360c166685693fd9",
+      "rationale": "Expand the documentation of the degree-(1,2) tensor cocycle and its two signed boundary identities while retaining the definitions, proof terms and original group/coefficient parameters.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "0d38517bd3e2b0052ca2cdd24400c6e7027ce3a0931e0514103abb5be4d255c6"
+    }
+  ]
+}

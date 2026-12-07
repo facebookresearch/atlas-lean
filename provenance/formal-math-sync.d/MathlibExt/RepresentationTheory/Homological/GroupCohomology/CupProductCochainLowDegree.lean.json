@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/CupProductCochainLowDegree.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "46c75550df40157d24c38454c69eda4f5dc48ce65a2597ef7594ea04adc64956",
+      "rationale": "Keep the two function equalities for the (1,1) and (1,2) inhomogeneous cup formulas, remove their pointwise congrFun wrappers, and document the acted-on tensor formulas for arbitrary cochains.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "bdfbb7d4eaf99a7c63fba066883a5d07fda3b644f82693c115c12b68028a63c6"
+    }
+  ]
+}
