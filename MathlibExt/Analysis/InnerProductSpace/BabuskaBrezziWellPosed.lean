@@ -288,16 +288,21 @@ private theorem solve_with_estimates
           (inv_nonneg.mpr hβ.le)
       _ = _ := by field_simp [hα.ne', hβ.ne'] <;> ring
 
-/-- **Babuška–Brezzi theorem for saddle-point problems.** On real Hilbert spaces `V` and `Q`,
-let `a` and `b` be bounded bilinear forms on `V × V` and `V × Q`. The mixed equations
-`a u w + b w p = f w` and `b u q = g q` have a unique solution `(u, p)` for every pair
-of continuous linear functionals `f` and `g` if and only if `a` on the constraint kernel
-satisfies a lower inf–sup bound and right nondegeneracy, and `b` satisfies a lower inf–sup
-bound in the multiplier variable. The lower bounds use the dual norm, i.e., the supremum
-of the absolute value on the closed unit ball. This formulation also covers the zero spaces.
+/-- **Babuška–Brezzi theorem for saddle-point problems.** Let `V` and `Q` be real Hilbert spaces,
+and let `a` and `b` be bounded bilinear forms on `V × V` and `V × Q`. Define the constraint kernel
+`K = {v ∈ V | b v q = 0 for every q ∈ Q}`. The equations `a u w + b w p = f w` for all `w ∈ V`
+and `b u q = g q` for all `q ∈ Q` have a unique solution `(u, p)` for every pair of continuous
+linear functionals `f` and `g` if and only if the following conditions hold:
 
-If `a` is right nondegenerate on the constraint kernel, then for any positive lower bounds
-`α` and `β` as above, the unique solution exists and satisfies
+* There is `α > 0` such that `α ‖v‖ ≤ ‖w ↦ a v w‖` for all `v ∈ K`, with `w` ranging over `K`.
+  This bounds the **first** kernel argument. Right nondegeneracy separately requires that
+  `w ∈ K` with `a v w = 0` for every `v ∈ K` must be zero.
+* There is `β > 0` such that `β ‖p‖ ≤ ‖v ↦ b v p‖` for all `p ∈ Q`, with `v` ranging over `V`.
+  This bounds the multiplier, not the trial vector.
+
+Each dual norm is the supremum of the absolute value on the closed unit ball of its indicated
+domain. The formulation also covers zero spaces. For any positive constants `α` and `β` satisfying
+the two lower bounds, and assuming right nondegeneracy, the unique solution satisfies
 `‖u‖ ≤ α⁻¹ ‖f‖ + β⁻¹ (1 + ‖a‖ / α) ‖g‖` and
 `‖p‖ ≤ β⁻¹ (1 + ‖a‖ / α) ‖f‖ + (‖a‖ / β²) (1 + ‖a‖ / α) ‖g‖`,
 where `‖a‖` is the operator norm of the curried form.
