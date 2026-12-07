@@ -1,0 +1,70 @@
+{
+  "kind": "source-only homological-algebra extraction",
+  "Native": "UNPERFORMED",
+  "own_source_set_sha256": "9e21aa5938fa7a72ea802098d69354ec399862eb05e7b0ed4f1d628a1bdf82f9",
+  "own_source_files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/CartanEilenberg/SecondPage.lean",
+      "sha256": "28ca7b5b400b76c62ecae4b35ce16e10e6a421ae875594563cfc1511a0c8505d",
+      "lines": 243
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalSecondPageVerticalHomology.lean",
+      "sha256": "9617219699011ecb508d5b7f79480d0bc27cc4887cfd157c8f36ce676bbab031",
+      "lines": 1940
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/PartialTotalSecondPageCoordinatesTests.lean",
+      "sha256": "076f1a148533c52d6482254ee02d88e7763f760730f04a959df30f6ddc0e20af",
+      "lines": 75
+    }
+  ],
+  "input_source": {
+    "lines": 3118,
+    "sha256": "01787782e0f1503395e4c4eeb459301569e454c3a0214f2579055077af3711c5",
+    "git_blob": "94d2db73f7c3c4f97aafbb264e5f0b01fe409be5",
+    "extraction": "Native first-page connecting coordinates are in the preceding prerequisite; every signed-row/E2 coordinate API and proof is retained here."
+  },
+  "public_source_history": [
+    {
+      "PR": 8235,
+      "head": "0836ddf5b9709c6b7bcda4234e3b5c6aacea15a3",
+      "blob": "e048106c1977bd28c6f655a7b0fc0bedf1f230cc",
+      "bytes": 168737,
+      "lines": 3699,
+      "sha256": "320e3897af3c5f346c9ff925eba43d98e08bdd4f0e3aeab8bcbb5265e630ae00",
+      "full_delta_sha256": "73412386ee88e611f4fe1d5a87e018727f9cc402cabba33808cf972d4f66bc95"
+    },
+    {
+      "PR": 7629,
+      "head": "857342bc6db8eb718c6677b93b09ee7c38c1f249",
+      "blob": "526e238cd82928cc01b08a18f20f6abed4f35e78",
+      "bytes": 173614,
+      "lines": 3804,
+      "sha256": "6f24cef7c0377aed03739cbf950138fb08a0c7ea30324a84d7082e4bef85ec07",
+      "full_delta_sha256": "54532f3e9d3bdca280184b134d47c66a3efeb3e9075bcab50f70e96695f411e0"
+    }
+  ],
+  "API_preservation": "All public 62/63 declarations are retained by their original names or by the Main native TensorSigns generalization. Full source variants and exact deltas are preserved in source custody.",
+  "actual_Main_reuse": {
+    "head": "8f0192d677028b79dd11a6ddbfb184fc5f3166d1",
+    "integer_owner_path": "MathlibExt/Algebra/Homology/CartanEilenberg/SecondPage.lean",
+    "integer_owner_sha256": "0048c06aa06721ef40e872bd9508026866ec10af69bdf9962a02816c31a57b51",
+    "native_integer_sign_owner": "MathlibExt/Algebra/Homology/TensorSignsDownInt.lean",
+    "native_integer_sign_blob": "d1837771ead0d40482884127921fc59310d4e7b5",
+    "change": "Generalize the signed complex with native TensorSigns and import the existing integer sign instance; preserve the entire integer API and its other proof bodies."
+  },
+  "clients": [
+    "Shared zero-column representative reaches actual native E2 and its native opcycles quotient.",
+    "Actual negative integer differential commutes with the original signed normalization."
+  ],
+  "source_history_policy": "No broad public source head is joined while omitting its other mathematics; full original blobs are preserved separately.",
+  "Graph_Place": "PR body only",
+  "actual_first_prerequisite": {
+    "PR": 25100,
+    "head": "c8b41486fc3e93fc6f1c4c1b35933671c4ce5f38",
+    "url": "https://github.com/facebookresearch/atlas-lean/pull/25100",
+    "Native": "UNPERFORMED",
+    "Root_ACK_sha256": "2a5702da69d8500dee4bbfe6580fa6fcabb0c56c074476ae1670937d8f14b7d8"
+  }
+}
