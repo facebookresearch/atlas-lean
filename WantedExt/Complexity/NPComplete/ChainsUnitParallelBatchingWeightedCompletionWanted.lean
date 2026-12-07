@@ -29,17 +29,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TwoProcessorUnitChainsWeightedCompletionWanted
+public import CSLibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedCompletion
-
-open MetaMathlibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTime
-  (TwoProcessorTreePrecedenceCompletionTimeInstance
-    TwoProcessorTreePrecedenceCompletionTimeFeasible)
 
 /-!
 # PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i` is NP-complete
@@ -64,7 +58,7 @@ part of the instance class.
 Brucker and Knust derive the strong NP-hardness of this problem from the parallel machine
 problem: with unit processing times, a batch of at most `b` jobs is a time slot on `b` identical
 parallel machines. Its case `b = 2` is `P2|p_i=1;chains|Σw_iC_i`
-(`TwoProcessorUnitChainsWeightedCompletionWanted`), which Brucker and Knust and Brucker's
+(`TwoProcessorUnitChainsWeightedCompletionDefs`), which Brucker and Knust and Brucker's
 Table 5.3 list as NP-hard in the strong sense, crediting Timkovsky (2003).
 
 The instance and the question are those of `P2|p_i=1;chains|Σw_iC_i`, reused unchanged with
@@ -90,22 +84,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: with its batch capacity replaced by `2`, it is well formed
-for `P2|p_i=1;chains|Σw_iC_i` (unit processing times, the listed pairs name jobs and form a
-strict partial order consisting of chains), and the batch capacity satisfies `0 < b < n`. -/
-def WellFormed (i : TwoProcessorTreePrecedenceCompletionTimeInstance) : Prop :=
-  TwoProcessorUnitChainsWeightedCompletion.WellFormed (2, i.2) ∧ 0 < i.1 ∧
-    i.1 < i.2.1.length
-
-open Classical in
-/-- `1|chains;p_i=1;p-batch;b<n|Σw_iC_i` as a decision problem over bitstrings. -/
-noncomputable def chainsUnitParallelBatchingWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoProcessorTreePrecedenceCompletionTimeInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i)
-  | none => false
 
 /-- **PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i` belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

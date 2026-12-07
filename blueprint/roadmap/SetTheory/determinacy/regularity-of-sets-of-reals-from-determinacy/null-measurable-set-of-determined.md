@@ -1,14 +1,8 @@
 # Measurability from determinacy
 
-Let `Γ` be a family of subsets of Baire space `ℕ^ℕ`,
-closed under preimages by Borel maps `ℕ^ℕ → ℕ^ℕ`, all of whose members are determined. Then every
-member of `Γ` is `μ`-measurable for every σ-finite Borel measure `μ` on `ℕ^ℕ`
-(J. Mycielski and S. Świerczkowski, *On the Lebesgue measurability and the axiom of
-determinateness*, Fund. Math. 54 (1964) 67–71; Moschovakis, *Descriptive Set Theory*, 2nd ed.,
-AMS 2009, 6A.17–6A.18, with Harrington's covering game).
+Let $X=\mathbb N^{\mathbb N}$ have its usual Borel structure, and let $\Gamma$ be a family of subsets closed under preimages by every Borel measurable map $X\to X$. If every payoff in $\Gamma$ is determined, then every $S\in\Gamma$ is measurable in the completion of every $\sigma$-finite Borel measure on $X$.
 
-The proof first carries the measure from `ℕ^ℕ` to Cantor space `2^ℕ` along a Borel isomorphism (Moschovakis 6A.18). There it uses Harrington's covering game: player I plays the bits of a point and player II plays finite unions of basic open sets of rapidly decreasing measure, trying to cover I's point. The game is applied to `B = S̃ \ S`, where `S̃` is a Borel hull of `S` such that `B` contains no Borel set of positive measure; if that game is determined, `B` is null (6A.17), so `S` is measurable. Player I's payoff in that game is the complement of a Borel preimage of `S`, a set of the dual class. It is determined because the game with an extra dummy first move, whose payoff is a continuous preimage of a member of `Γ`, is determined (the shift argument of Moschovakis 6A.4).
+## Sources
 
-The family of all subsets of `ℕ^ℕ` satisfies the closure hypothesis, but there the determinacy hypothesis is the axiom of determinacy, which contradicts the axiom of choice ([the axiom of determinacy contradicts choice](../non-determined-games/not-forall-determined.md)).
-
-Any family satisfying the closure hypothesis that contains a set other than `∅` and `ℕ^ℕ` contains every Borel set. A non-trivial instance therefore needs [Martin's Borel determinacy](../borel-and-analytic-determinacy/determined-of-measurable-set-borel.md), by which the Borel sets form such a family.
+- Y. N. Moschovakis, [*Descriptive Set Theory*](https://www.math.ucla.edu/~ynm/lectures/dst2009/dst2009.pdf), 2nd ed., AMS, 2009, Exercises 6A.17-6A.18, pp. 228-229.
+- [`MathlibExt.SetTheory.DeterminacyWanted.nullMeasurableSet_of_determined`](https://github.com/facebookresearch/atlas-lean/blob/0da66c1f084735bec7271ba9366a689fd3509d33/WantedExt/SetTheory/Determinacy/RegularityWanted.lean#L70).

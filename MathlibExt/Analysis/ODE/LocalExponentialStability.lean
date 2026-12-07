@@ -10,7 +10,9 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -41,6 +43,13 @@ they agree with Khalil's definitions.
   close to `x⋆` makes `x⋆` unstable.
 * `mul_exp_le_of_hasDerivAt`: if `u(0) > 0` and `u' ≥ k u` wherever `u > 0`, then
   `u(t) ≥ u(0) e^{k t}` for `t ≥ 0`.
+* `not_isLyapunovStable_of_growth`: on `ℝ^ι`, a point is unstable when, near it, one coordinate
+  grows at least at a fixed positive rate wherever it is positive, and forward solutions start
+  arbitrarily close to the point with that coordinate positive.
+* `not_isLyapunovStable_of_signed_growth`: the same for the signed distance `σ (y i - x⋆ i)` of a
+  coordinate from that of `x⋆`, with `σ = ±1`.
+* `IsLocallyExponentiallyStable.of_continuousLinearEquiv`: local exponential stability transfers
+  along a continuous linear change of coordinates.
 
 Lyapunov's indirect method in this form is
 `MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`: for
@@ -182,5 +191,112 @@ theorem mul_exp_le_of_hasDerivAt {u u' : ℝ → ℝ} {k : ℝ}
     ((hev.filter_mono (nhdsWithin_le_nhds (s := Ioi 0))).and (Ioo_mem_nhdsGT h0)).exists
   have := key (u 0 - s) (k - s) (by linarith [hs0.2]) (by linarith [hs0.1]) (by linarith [hs0.1])
   linarith
+
+/-- **Instability from a growing coordinate.** Let `f : ℝ^ι → ℝ^ι` (sup norm), `xs : ℝ^ι`, `i` a
+coordinate and `ρ, c > 0`. Suppose that `c * y i ≤ f y i` for every `y` with `‖y - xs‖ < ρ` and
+`0 < y i`, and that for every `r > 0` some forward solution `x` of `x' = f(x)` has
+`‖x 0 - xs‖ < r` and `0 < x 0 i`. Then `xs` is not Lyapunov stable: while such a solution stays
+within `ρ` of `xs`, its `i`-th coordinate is at least `x 0 i * exp (c * t)`, so it leaves that
+ball.
+
+Source: derived here, from `mul_exp_le_of_hasDerivAt` and `not_isLyapunovStable_of_escape`. -/
+theorem not_isLyapunovStable_of_growth {ι : Type*} [Fintype ι] {f : (ι → ℝ) → ι → ℝ}
+    {xs : ι → ℝ} {i : ι} {ρ c : ℝ} (hρ : 0 < ρ) (hc : 0 < c)
+    (hgrow : ∀ y, ‖y - xs‖ < ρ → 0 < y i → c * y i ≤ f y i)
+    (hsol : ∀ r > 0, ∃ x : ℝ → ι → ℝ, IsForwardSolution f x ∧ ‖x 0 - xs‖ < r ∧ 0 < x 0 i) :
+    ¬ IsLyapunovStable f xs := by
+  refine not_isLyapunovStable_of_escape hρ fun r hr => ?_
+  obtain ⟨x, hx, hx0, hpos⟩ := hsol r hr
+  refine ⟨x, hx, hx0, ?_⟩
+  by_contra! hstay
+  have hbound (t : ℝ) (ht : 0 ≤ t) : x t i < xs i + ρ := by
+    have h1 := norm_le_pi_norm (x t - xs) i
+    rw [Pi.sub_apply, Real.norm_eq_abs] at h1
+    linarith [le_abs_self (x t i - xs i), hstay t ht]
+  have hlim : Tendsto (fun T => x 0 i * Real.exp (c * T)) atTop atTop :=
+    (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop hc)).const_mul_atTop hpos
+  obtain ⟨T, hT0, hT⟩ := ((eventually_ge_atTop 0).and (hlim.eventually_ge_atTop (xs i + ρ))).exists
+  have hgrowth := mul_exp_le_of_hasDerivAt (u := fun s => x s i) (u' := fun s => f (x s) i)
+    (fun t ht => hasDerivAt_pi.1 (hx t ht) i) hpos (fun t ht hp => hgrow (x t) (hstay t ht) hp)
+    hT0
+  linarith [hbound T hT0]
+
+/-- **Instability from a coordinate moving away.** Let `f : ℝ^ι → ℝ^ι` (sup norm), `xs : ℝ^ι`, `i`
+a coordinate, `σ = ±1` and `ρ, c > 0`. Suppose that `c σ (y i - xs i) ≤ σ f(y) i` for every `y`
+with `‖y - xs‖ < ρ` and `0 < σ (y i - xs i)`, and that for every `r > 0` some forward solution `x`
+of `x' = f(x)` has `‖x 0 - xs‖ < r` and `0 < σ (x 0 i - xs i)`. Then `xs` is not Lyapunov stable.
+
+Source: derived here. -/
+theorem not_isLyapunovStable_of_signed_growth {ι : Type*} [Fintype ι] {f : (ι → ℝ) → ι → ℝ}
+    {xs : ι → ℝ} {i : ι} {σ ρ c : ℝ} (hσ : |σ| = 1) (hρ : 0 < ρ) (hc : 0 < c)
+    (hgrow : ∀ y, ‖y - xs‖ < ρ → 0 < σ * (y i - xs i) → c * (σ * (y i - xs i)) ≤ σ * f y i)
+    (hsol : ∀ r > 0, ∃ x : ℝ → ι → ℝ, IsForwardSolution f x ∧ ‖x 0 - xs‖ < r ∧
+      0 < σ * (x 0 i - xs i)) :
+    ¬ IsLyapunovStable f xs := by
+  refine not_isLyapunovStable_of_escape hρ fun r hr => ?_
+  obtain ⟨x, hx, hx0, hpos⟩ := hsol r hr
+  refine ⟨x, hx, hx0, ?_⟩
+  by_contra! hstay
+  have hbound (t : ℝ) (ht : 0 ≤ t) : σ * (x t i - xs i) < ρ := by
+    have h1 := norm_le_pi_norm (x t - xs) i
+    rw [Pi.sub_apply, Real.norm_eq_abs] at h1
+    calc σ * (x t i - xs i) ≤ |σ * (x t i - xs i)| := le_abs_self _
+      _ = |x t i - xs i| := by rw [abs_mul, hσ, one_mul]
+      _ ≤ ‖x t - xs‖ := h1
+      _ < ρ := hstay t ht
+  have hlim : Tendsto (fun T => σ * (x 0 i - xs i) * Real.exp (c * T)) atTop atTop :=
+    (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop hc)).const_mul_atTop hpos
+  obtain ⟨T, hT0, hT⟩ := ((eventually_ge_atTop 0).and (hlim.eventually_ge_atTop ρ)).exists
+  have hgrowth := mul_exp_le_of_hasDerivAt (u := fun s => σ * (x s i - xs i))
+    (u' := fun s => σ * f (x s) i)
+    (fun t ht => ((hasDerivAt_pi.1 (hx t ht) i).sub_const (xs i)).const_mul σ) hpos
+    (fun t ht hp => hgrow (x t) (hstay t ht) hp) hT0
+  linarith [hbound T hT0]
+
+/-- **Local exponential stability under a linear change of coordinates.** Let `e : E ≃L[ℝ] F` be a
+continuous linear equivalence, `f : F → F` and `xs : F`. If the field `x ↦ e⁻¹ (f (e x))` on `E`
+is locally exponentially stable at `e⁻¹ xs`, then `f` is locally exponentially stable at `xs`.
+
+Source: derived here: if `x` solves `x' = f(x)`, then `t ↦ e⁻¹ (x t)` solves the transported
+equation, and `e` and `e⁻¹` stretch distances by at most `‖e‖` and `‖e⁻¹‖`. -/
+theorem IsLocallyExponentiallyStable.of_continuousLinearEquiv {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (e : E ≃L[ℝ] F) {f : F → F} {xs : F}
+    (h : IsLocallyExponentiallyStable (fun x => e.symm (f (e x))) (e.symm xs)) :
+    IsLocallyExponentiallyStable f xs := by
+  obtain ⟨r, C, α, hr, hC, hα, hdec⟩ := h
+  set a := ‖(e : E →L[ℝ] F)‖
+  set b := ‖(e.symm : F →L[ℝ] E)‖
+  have ha : 0 ≤ a := norm_nonneg _
+  have hb : 0 ≤ b := norm_nonneg _
+  refine ⟨r / (b + 1), (a + 1) * C * (b + 1), α, by positivity, by positivity, hα,
+    fun x hx hx0 t ht => ?_⟩
+  have hw : IsForwardSolution (fun y => e.symm (f (e y))) (fun s => e.symm (x s)) := by
+    intro s hs
+    have := (e.symm : F →L[ℝ] E).hasFDerivAt.comp_hasDerivAt s (hx s hs)
+    simp only [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.apply_symm_apply] at this ⊢
+    exact this
+  have hsub (s : ℝ) : e.symm (x s) - e.symm xs = e.symm (x s - xs) := (map_sub e.symm _ _).symm
+  have hle0 : ‖e.symm (x 0) - e.symm xs‖ ≤ b * ‖x 0 - xs‖ := by
+    rw [hsub]
+    exact (e.symm : F →L[ℝ] E).le_opNorm _
+  have hw0 : ‖e.symm (x 0) - e.symm xs‖ < r := by
+    have h1 : b * ‖x 0 - xs‖ ≤ b * (r / (b + 1)) := mul_le_mul_of_nonneg_left hx0.le hb
+    have h2 : b * (r / (b + 1)) < r := by
+      rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+      nlinarith
+    linarith
+  have hdt := hdec _ hw hw0 t ht
+  have hxt : ‖x t - xs‖ ≤ a * ‖e.symm (x t) - e.symm xs‖ := by
+    calc ‖x t - xs‖ = ‖e (e.symm (x t) - e.symm xs)‖ := by simp
+      _ ≤ a * ‖e.symm (x t) - e.symm xs‖ := (e : E →L[ℝ] F).le_opNorm _
+  have hexp : 0 ≤ Real.exp (-(α * t)) := (Real.exp_pos _).le
+  calc ‖x t - xs‖ ≤ a * (C * Real.exp (-(α * t)) * ‖e.symm (x 0) - e.symm xs‖) :=
+        hxt.trans (mul_le_mul_of_nonneg_left hdt ha)
+    _ ≤ a * (C * Real.exp (-(α * t)) * (b * ‖x 0 - xs‖)) := by gcongr
+    _ ≤ (a + 1) * C * (b + 1) * Real.exp (-(α * t)) * ‖x 0 - xs‖ := by
+      have hn : 0 ≤ ‖x 0 - xs‖ := norm_nonneg _
+      have hCe : 0 ≤ C * Real.exp (-(α * t)) := by positivity
+      nlinarith [mul_nonneg hCe hn, mul_nonneg (mul_nonneg hCe hn) hb,
+        mul_nonneg (mul_nonneg hCe hn) ha, mul_nonneg (mul_nonneg (mul_nonneg hCe hn) ha) hb]
 
 end MathlibExt.Analysis.ODE

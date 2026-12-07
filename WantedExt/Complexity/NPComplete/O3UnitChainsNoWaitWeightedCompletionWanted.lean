@@ -23,11 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.F3UnitChainsWeightedCompletionWanted
-public import WantedExt.Complexity.NPComplete.O3UnitChainsNoWaitLateJobsWanted
+public import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitWeightedCompletionDefs
 
 @[expose] public section
 
@@ -52,13 +48,13 @@ question is whether some feasible schedule has total weighted completion time `�
 
 The instance (weights `w_i` of the jobs listed one per entry, chain arcs, `K`) and its
 well-formedness (the arcs form chains on the jobs) are those of `F3|p_ij=1;chains|Σw_iC_i`
-(`F3UnitChainsWeightedCompletionWanted`).
+(`F3UnitChainsWeightedCompletionDefs`).
 The no-wait schedule is that of `O3|p_ij=1;chains;no-wait|ΣU_i`
 (`O3UnitChainsNoWaitLateJobs.IsNoWaitSchedule` with `m = 3`): `σ k j` is the start time of
 operation `O_jk`, the operations on one machine and the operations of one job start at pairwise
 different times, chain arcs are obeyed, and all operations of job `j` start in
 `[S j, S j + 3)`, so they run back to back and `C_j = S j + 3`. Time is discrete and some optimal
-schedule has all start times below `3n`, as explained in `O3UnitChainsNoWaitLateJobsWanted`.
+schedule has all start times below `3n`, as explained in `O3UnitChainsNoWaitLateJobsDefs`.
 Numbers use the binary encoding.
 
 Encoding: the instance is decoded from a bitstring with the repository's
@@ -69,22 +65,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some no-wait schedule has total weighted completion time at most `K`, with
-`C_j = S j + 3`. -/
-def O3UnitChainsNoWaitWeightedCompletionFeasible (i : F3UnitChainsWeightedCompletionInstance) :
-    Prop :=
-  ∃ (S : Fin i.1.length → ℕ) (σ : Fin 3 → Fin i.1.length → ℕ),
-    IsNoWaitSchedule 3 i.1.length i.2.1 S σ ∧ ∑ j, i.1.get j * (S j + 3) ≤ i.2.2
-
-open Classical in
-/-- `O3|p_ij=1;chains;no-wait|Σw_iC_i` as a decision problem over bitstrings. -/
-noncomputable def o3UnitChainsNoWaitWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := F3UnitChainsWeightedCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ O3UnitChainsNoWaitWeightedCompletionFeasible i)
-  | none => false
 
 /-- **NO-WAIT OPEN SHOP `O3|p_ij=1;chains;no-wait|Σw_iC_i` belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
