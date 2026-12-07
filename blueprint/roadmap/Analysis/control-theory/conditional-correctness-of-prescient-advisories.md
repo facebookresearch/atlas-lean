@@ -35,7 +35,7 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 ## Related topics
 
-- [Interactive device state machines](../../ComputerScience/program-logics-and-verification/interactive-device-state-machines.md)
+- [Interactive device state machines](../../ComputerScience/computer-systems/human-computer-interaction/interactive-device-state-machines.md)
 
 ## Sources
 

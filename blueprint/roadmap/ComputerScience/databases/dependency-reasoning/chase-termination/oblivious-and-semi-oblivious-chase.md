@@ -21,7 +21,7 @@ Both variants are eager, in contrast with the [standard (restricted) chase](rest
 ## Depends on
 
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
-- [Least Herbrand model](../../../programming-language-semantics/effects-modules-and-logic-programming/least-model.md)
+- [Least Herbrand model](../../../programming-languages/synchronous-and-logic-programming/effects-modules-and-logic-programming/part-03/least-model.md)
 
 ## Proof depends on
 

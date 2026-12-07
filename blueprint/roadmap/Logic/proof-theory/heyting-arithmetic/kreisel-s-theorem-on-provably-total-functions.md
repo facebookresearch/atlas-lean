@@ -13,7 +13,7 @@ $\mathrm{HA} \vdash \exists y\, t_f(\underline{n}, y) = 0$ for each numeral $n$ 
 ## Depends on
 
 - [Heyting arithmetic](heyting-arithmetic.md)
-- [Provably total functions of Peano arithmetic](../../../ComputerScience/type-systems-and-lambda-calculi/system-t/provably-total-functions-of-peano-arithmetic.md)
+- [Provably total functions of Peano arithmetic](../../../ComputerScience/programming-languages/simply-typed-lambda-calculus-and-nbe/system-t/part-01/provably-total-functions-of-peano-arithmetic.md)
 
 ## Proof depends on
 

@@ -11,7 +11,7 @@ Second-order unification asks whether finitely many equations between terms cont
 ## Depends on
 
 - [E-unification problems](../../first-order-logic/equational-unification/equational-unification-problems.md)
-- [β-reduction](../../../ComputerScience/type-systems-and-lambda-calculi/untyped-lambda-calculus/beta-reduction-and-confluence/beta-reduction.md)
+- [β-reduction](../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/untyped-lambda-calculus/beta-reduction-and-confluence/beta-reduction.md)
 
 ## Proof depends on
 

@@ -1,0 +1,17 @@
+# Part 2 of 2
+
+- [Lexicographic-linear ranking functions](lexicographic-linear-ranking-functions.md)
+- [Linear-constraint loops](linear-constraint-loops.md)
+- [Linear ranking functions over the rationals are decidable in polynomial time](linear-ranking-functions-over-the-rationals-are-decidable-in-polynomial-time.md)
+- [Linear ranking functions](linear-ranking-functions.md)
+- [Podelski–Rybalchenko certificates for linear ranking functions](podelski-rybalchenko-certificates-for-linear-ranking-functions.md)
+- [Bit size of a rational](rat-bit-size.md)
+- [Restriction to positive-eigenvalue blocks](restriction-to-positive-eigenvalue-blocks.md)
+- [Termination of linear loops over the reals is decidable](termination-of-linear-loops-over-the-reals-is-decidable.md)
+- [Termination of linear loops with polynomial guards over the integers is undecidable](termination-of-linear-loops-with-polynomial-guards-over-z.md)
+- [Termination of multipath linear-constraint loops is undecidable](termination-of-multipath-loops-is-undecidable.md)
+- [Termination of two-piece affine integer loops is undecidable](termination-of-two-piece-affine-integer-loops.md)
+- [Bit size of a vector](vec-bit-size.md)
+- [Vertex size](vertex-size.md)
+- [Weak lexicographic-linear ranking functions](weak-lexicographic-linear-ranking-functions.md)
+- [Weak LLRFs yield LLRFs over the rationals](weak-llrfs-yield-llrfs-over-the-rationals.md)

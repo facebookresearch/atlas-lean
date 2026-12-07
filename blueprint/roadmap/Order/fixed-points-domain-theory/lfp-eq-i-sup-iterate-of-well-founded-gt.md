@@ -12,7 +12,7 @@ Every iterate lies below $\operatorname{lfp} f$, by induction, since $f$ is mono
 
 ## Remarks
 
-No continuity of $f$ is assumed. For Scott-continuous maps, the supremum of the iterates is the least fixed point without the chain condition ([Kleene's fixed-point theorem for pointed dcpos](scott-continuous-maps-and-least-fixed-points/map-i-sup-iterate-bot.md), [Kleene's fixed point is the least prefixed point](scott-continuous-maps-and-least-fixed-points/i-sup-iterate-bot-le.md)). On a finite partial order with a least element, [Kleene iteration from the bottom stabilizes](../../ComputerScience/programming-language-semantics/dataflow-analysis-by-kleene-iteration/kildall-stabilizes.md) without a lattice structure.
+No continuity of $f$ is assumed. For Scott-continuous maps, the supremum of the iterates is the least fixed point without the chain condition ([Kleene's fixed-point theorem for pointed dcpos](scott-continuous-maps-and-least-fixed-points/map-i-sup-iterate-bot.md), [Kleene's fixed point is the least prefixed point](scott-continuous-maps-and-least-fixed-points/i-sup-iterate-bot-le.md)). On a finite partial order with a least element, [Kleene iteration from the bottom stabilizes](../../ComputerScience/programming-languages/static-program-analysis-and-termination/dataflow-analysis-by-kleene-iteration/kildall-stabilizes.md) without a lattice structure.
 
 ## Sources
 

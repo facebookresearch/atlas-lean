@@ -1,13 +1,13 @@
 # Realizable fairness preserves linear-time safety
 
-Let $T$ be a state-labelled transition system without terminal states, with labelling $L$ into $2^{AP}$, and let $A$ be a conjunction of [LTL fairness constraints](fair-satisfaction.md). A state is reachable when it is [reachable from an initial state](../../../../ComputerScience/program-logics-and-verification/safety-verification/reachable-from.md) by a finite path fragment of zero or more transitions, so every initial state is reachable. $A$ is *realizable* for $T$ when every reachable state $s$ begins a fair path, a path $s=s_0s_1\dots$ on which $A$ holds. The trace of a path $s_0s_1\dots$ is its label word $L(s_0)L(s_1)\dots\in(2^{AP})^\omega$. A safety property is a set $P$ of infinite words over $2^{AP}$ such that every word outside $P$ has a *bad prefix*: a finite prefix none of whose infinite extensions lies in $P$. If $A$ is realizable for $T$, then the traces of all initial paths of $T$ lie in $P$ if and only if the traces of all **fair** initial paths do. The safety property need not be expressible in LTL.
+Let $T$ be a state-labelled transition system without terminal states, with labelling $L$ into $2^{AP}$, and let $A$ be a conjunction of [LTL fairness constraints](fair-satisfaction.md). A state is reachable when it is [reachable from an initial state](../../../../ComputerScience/formal-verification/refinement-and-safety-verification/safety-verification/part-02/reachable-from.md) by a finite path fragment of zero or more transitions, so every initial state is reachable. $A$ is *realizable* for $T$ when every reachable state $s$ begins a fair path, a path $s=s_0s_1\dots$ on which $A$ holds. The trace of a path $s_0s_1\dots$ is its label word $L(s_0)L(s_1)\dots\in(2^{AP})^\omega$. A safety property is a set $P$ of infinite words over $2^{AP}$ such that every word outside $P$ has a *bad prefix*: a finite prefix none of whose infinite extensions lies in $P$. If $A$ is realizable for $T$, then the traces of all initial paths of $T$ lie in $P$ if and only if the traces of all **fair** initial paths do. The safety property need not be expressible in LTL.
 
 The implication from all initial paths to fair initial paths holds without realizability.
 
 ## Depends on
 
 - [Fair initial paths and fair LTL satisfaction](fair-satisfaction.md)
-- [Reachable From](../../../../ComputerScience/program-logics-and-verification/safety-verification/reachable-from.md)
+- [Reachable From](../../../../ComputerScience/formal-verification/refinement-and-safety-verification/safety-verification/part-02/reachable-from.md)
 
 ## Proof depends on
 
