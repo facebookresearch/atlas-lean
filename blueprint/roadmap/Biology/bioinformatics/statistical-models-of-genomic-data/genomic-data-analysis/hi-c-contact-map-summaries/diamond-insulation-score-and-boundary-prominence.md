@@ -15,7 +15,9 @@ prominences with an automatic histogram threshold (for example Li or Otsu).
 
 ## Depends on
 
-- [Contact-probability scaling and observed-over-expected maps](contact-probability-scaling-and-observed-over-expected-maps.md)
+- [Expected P(s) and observed-over-expected map](expected-p-s-and-observed-over-expected-map.md)
+- [Cis compartment profile](cis-compartment-profile.md)
+- [Saddle summary of the observed-over-expected map](saddle-summary-of-the-observed-over-expected-map.md)
 
 ## Expansion
 
