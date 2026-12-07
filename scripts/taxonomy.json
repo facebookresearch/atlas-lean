@@ -27621,6 +27621,7 @@
   "WantedExt/ComputerScience/SearchTreesOnTreesWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Tango Trees and O(log log n)-Competitive BSTs", "folder": "tango-trees-and-loglog-competitive-bsts"},
   "WantedExt/ComputerScience/SemilinearInvariantProblemWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/ShamirSecretSharingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
+  "WantedExt/ComputerScience/ShamirSharingPropertiesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
   "WantedExt/ComputerScience/ShamirTrickWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/ShoupGenericDlogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
