@@ -37,20 +37,24 @@ bound zero, and membership requires a strict upper bound in every coordinate. -/
 def anchoredBox (a : ι → unitInterval) : Set (ι → unitInterval) :=
   {x | ∀ i, (x i : ℝ) < (a i : ℝ)}
 
-variable [Fintype ι] [Fintype κ] [Nonempty κ]
+variable [Fintype ι] [Fintype κ]
 
 open Classical in
 /-- Local star discrepancy: the fraction of sample indices in `[0, a)` minus the product
 of the corner coordinates, which is the volume of the box. -/
-noncomputable def localDiscrepancy (x : κ → ι → unitInterval) (a : ι → unitInterval) : ℝ :=
+noncomputable def localDiscrepancy [Nonempty κ]
+    (x : κ → ι → unitInterval) (a : ι → unitInterval) : ℝ :=
   ((univ.filter fun j => x j ∈ anchoredBox a).card : ℝ) / Fintype.card κ -
     ∏ i, (a i : ℝ)
 
 /-- Star discrepancy of a nonempty indexed sample: the supremum of the absolute local
 discrepancies over corners in the closed unit cube. Corners, unlike the boxes they index,
-may include their upper endpoints. -/
-noncomputable def starDiscrepancy (x : κ → ι → unitInterval) : ℝ :=
+may include their upper endpoints. The formula also allows zero dimensions: the empty
+product is one and the unique box contains every sample point, so the discrepancy is zero. -/
+noncomputable def starDiscrepancy [Nonempty κ] (x : κ → ι → unitInterval) : ℝ :=
   sSup (Set.range fun a => |localDiscrepancy x a|)
+
+variable [Nonempty κ]
 
 private theorem abs_localDiscrepancy_le_one (x : κ → ι → unitInterval) (a : ι → unitInterval) :
     |localDiscrepancy x a| ≤ 1 := by
