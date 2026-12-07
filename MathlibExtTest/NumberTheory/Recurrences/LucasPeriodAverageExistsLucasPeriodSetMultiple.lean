@@ -15,7 +15,7 @@ import Mathlib.Analysis.Normed.Ring.Finite
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageThree
+import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 
 /-!
 # Tests for least multiples in the Lucas period set
