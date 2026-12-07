@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectMinFac
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectSteuerwald
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectHBCAdmissible
 public import MathlibExt.NumberTheory.ArithmeticFunction.HBCThreeQuarterProductBound
+public import MathlibExt.NumberTheory.ArithmeticFunction.HBCSevenTenthsProductBound
 
 namespace MetaMathlibExt
 
@@ -90,19 +91,6 @@ public theorem_wanted oddPerfect_exists_three_large_prime_divisors (N : ℕ) (ho
     (hperf : N.Perfect) :
     ∃ p ∈ N.primeFactors, ∃ q ∈ N.primeFactors, ∃ r ∈ N.primeFactors,
       p ≠ q ∧ p ≠ r ∧ q ≠ r ∧ 10 ^ 8 ≤ p ∧ 10 ^ 4 ≤ q ∧ 100 ≤ r
-
-/-- **Product bound for HBC-admissible tuples at $7/10$.** Let $k \ge 3$ and let
-$y_1 < y_2 < \dots < y_k$ be positive integers with
-$\prod_{i=1}^{k} (1 - 1/y_i) \le 7/10 < \prod_{i=1}^{k-1} (1 - 1/y_i)$. Then
-$\prod_{i=1}^{k} y_i \le \frac{2}{7}\bigl(\sqrt{15}^{\,2^k} - \sqrt{15}^{\,2^{k-1}}\bigr)$.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Lemma 4. -/
-public theorem_wanted hbcAdmissible_seven_tenths_prod_le (k : ℕ) (hk : 3 ≤ k) (y : ℕ → ℕ) (hy0 : 0 < y 1) (hmono : ∀ i, 1 ≤ i → i < k → y i < y (i + 1))
-    (hle : ∏ i ∈ Finset.Icc 1 k, (1 - 1 / (y i : ℝ)) ≤ 7 / 10)
-    (hlt : 7 / 10 < ∏ i ∈ Finset.Icc 1 (k - 1), (1 - 1 / (y i : ℝ))) :
-    ∏ i ∈ Finset.Icc 1 k, (y i : ℝ) ≤
-      2 / 7 * (Real.sqrt 15 ^ 2 ^ k - Real.sqrt 15 ^ 2 ^ (k - 1))
 
 end
 

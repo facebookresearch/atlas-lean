@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/HBCSevenTenthsProductBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27f2e3d1cd69f750aa324ec0a70ee6b4b180e2d73a6488de6555fe87dbe555c0", "rationale": "Move and prove Stone’s seven-tenths product bound (Lemma 4) from WantedExt/NumberTheory/ArithmeticFunction/OddPerfectHBCAdmissibleWanted.lean using the existing prefix and range bounds."}
+  ]
+}
