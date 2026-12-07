@@ -12,6 +12,8 @@ public import MathlibExt.LinearAlgebra.Matrix.MetzlerPerron
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.EReal.Basic
 import MathlibExt.LinearAlgebra.Matrix.MetzlerDecayCertificate
+import MathlibExt.LinearAlgebra.Matrix.MetzlerGershgorin
+import MathlibExt.LinearAlgebra.Matrix.MetzlerPerronBounds
 
 /-!
 # Minimax growth rate of a metapopulation epidemic
@@ -34,11 +36,6 @@ maximise it.
   point `τ(π, Q*) ≥ τ(π*, Q*) = τ(π*, Q) = χ`; if every `γ i` is positive and `χ < 0`, then
   `inf_π sup_Q τ(π, Q) < 0`; and equal recovery rates `γ i = g` satisfy the condition, with
   `χ = (∑ j, 1 / β j)⁻¹ - g`.
-* `tendsto_log_sum_div_growthRate`: the expected numbers of infectives, which solve
-  `m' = m A(π, Q)`, have total growing at the rate `τ(π, Q)`.
-* `vecMul_admission_eq_zero`: admission controls at the group borders that satisfy detailed balance
-  with a distribution of susceptibles make it stationary for the controlled migration, which
-  applies to anyone crossing a border, infected or not.
 
 ## Implementation notes
 
@@ -50,19 +47,26 @@ maximise it.
   with positive entries has it as its eigenvalue (`growthRate_eq_of_mulVec_eq_smul`).
 * The proof is not the source's, which uses the strict convexity of `τ(·, Q)` (Friedland) and its
   derivative. Since every row of `diag(β) diag(π*) - diag(γ)` equals `χ`, `A(π*, Q) 𝟏 = χ 𝟏` and
-  `τ(π*, Q) = χ`. For the lower bound, let `v` be the right Perron vector of `A(π, Q*)` and
-  `s_i = 1 / β_i`, which is stationary for `Q*`: dividing the rows of `A v = τ v` by `v_i`,
-  weighting them by `s_i` and bounding `v_j / v_i - 1 ≥ log v_j - log v_i` gives
+  `τ(π*, Q) = χ`. For the lower bound, `s_i = 1 / β_i` is stationary for `Q*`, and
+  `MetaMathlibExt.Matrix.sum_mul_le_mul_sum_of_mulVec_eq_smul` (the Perron root of `diag(d) + Q`
+  is at least the `s`-average of `d`) gives
   `τ(π, Q*) ∑ i, s i ≥ ∑ i, s i (β i π i - γ i) = 1 - ∑ i, γ i / β i`, so `τ(π, Q*) ≥ χ`. For the
-  second item, at `π̃_i ∝ γ_i / β_i` the growth rate is at most the largest row of
-  `diag(β) diag(π̃) - diag(γ)` (look at the largest entry of the Perron vector), which is negative
-  when `χ < 0` and every `γ i > 0`.
+  second item, at `π̃_i ∝ γ_i / β_i` the growth rate is at most the largest row sum of
+  `A(π̃, Q)` (`Matrix.exists_re_le_sum_row_of_mem_spectrum`), which is a row of
+  `diag(β) diag(π̃) - diag(γ)` and is negative when `χ < 0` and every `γ i > 0`.
 * The second item needs every recovery rate to be positive: if `γ k = 0`, then for every `π ∈ 𝒮`
   the rate matrices `Q` with small rates out of `k` give growth rates close to `β k π k > 0`
-  (`le_growthRate`), so the infimum of the suprema is at least `0`, even when `χ < 0`. The test
-  module checks this for two groups. The first item holds for all real recovery rates with
+  (`le_growthRate`, from `MetaMathlibExt.Matrix.diag_le_of_vecMul_eq_smul`: a diagonal entry is
+  at most the Perron root), so the infimum of the suprema is at least `0`, even when `χ < 0`. The
+  test module checks this for two groups. The first item holds for all real recovery rates with
   `γ i > -χ`.
 * The contact rates are positive throughout, so that `1 / β j` is defined.
+* Also proved, without documentation: `tendsto_log_sum_div_growthRate`, the expected numbers of
+  infectives, defined as the solutions of `m' = m A(π, Q)` from a nonnegative nonzero initial
+  vector, have total growing at the rate `τ(π, Q)` (for `Q ∈ 𝒬`); and
+  `vecMul_admission_eq_zero`, admission controls at the group borders that satisfy detailed
+  balance `R j i * p j i * ν j = R i j * p i j * ν i` with a distribution `ν` make `ν` stationary
+  for the controlled migration, which applies to anyone crossing a border, infected or not.
 
 ## References
 
@@ -130,7 +134,7 @@ noncomputable def growthRate (β γ π : ι → ℝ) (Q : Matrix ι ι ℝ) : �
   sSup (Complex.re '' spectrum ℂ ((meanGenerator β γ π Q).map (algebraMap ℝ ℂ)))
 
 /-- **Minimax growth rate of a metapopulation epidemic.**
-`χ(β, γ) = (1 - ∑ j, γ j / β j) (∑ j, 1 / β j)⁻¹`.
+`χ(β, γ) = (1 - ∑ j, γ j / β j) (∑ j, 1 / β j)⁻¹`, with `x / 0` and `0⁻¹` read as `0`.
 
 Source: introduced here, for `χ(β, γ)` of R. McVinish, P. K. Pollett and A. Shausan, "Limiting
 the spread of disease through altered migration patterns", J. Theor. Biol. 393 (2016), 60–66;
@@ -140,7 +144,8 @@ noncomputable def minimaxRate (β γ : ι → ℝ) : ℝ :=
   (1 - ∑ j, γ j / β j) * (∑ j, (β j)⁻¹)⁻¹
 
 /-- **Minimax distribution of susceptibles in a metapopulation.**
-`π*_i = (γ_i + χ(β, γ)) / β_i`, with `χ(β, γ)` the minimax growth rate (`minimaxRate`).
+`π*_i = (γ_i + χ(β, γ)) / β_i`, with `χ(β, γ)` the minimax growth rate (`minimaxRate`) and
+`x / 0` read as `0`.
 
 Source: introduced here, for `π*` of R. McVinish, P. K. Pollett and A. Shausan, "Limiting the
 spread of disease through altered migration patterns", J. Theor. Biol. 393 (2016), 60–66;
@@ -149,9 +154,9 @@ contact and recovery rates of the groups. -/
 noncomputable def optimalDistribution (β γ : ι → ℝ) : ι → ℝ :=
   fun i => (γ i + minimaxRate β γ) / β i
 
-/-- **Saddle-point migration of infectives in a metapopulation.** The rate matrix `Q*` with
+/-- **Saddle-point migration of infectives in a metapopulation.** The matrix `Q*` with
 `Q*_ij = 1 / β_j` for `i ≠ j` and diagonal entries `Q*_ii = -∑_{k ≠ i} 1 / β_k`, which make every
-row sum to zero.
+row sum to zero, with `1 / 0` read as `0`.
 
 Source: introduced here, for `Q*` of R. McVinish, P. K. Pollett and A. Shausan, "Limiting the
 spread of disease through altered migration patterns", J. Theor. Biol. 393 (2016), 60–66;
@@ -174,13 +179,6 @@ private theorem meanGenerator_mulVec (β γ π : ι → ℝ) (Q : Matrix ι ι �
     (meanGenerator β γ π Q *ᵥ v) i = (β i * π i - γ i) * v i + ∑ j, Q i j * v j := by
   simp only [mulVec, dotProduct, meanGenerator_apply, add_mul, sum_add_distrib, ite_mul, zero_mul,
     sum_ite_eq, mem_univ, ↓reduceIte]
-
-private theorem vecMul_meanGenerator (β γ π : ι → ℝ) (Q : Matrix ι ι ℝ) (u : ι → ℝ) (j : ι) :
-    (u ᵥ* meanGenerator β γ π Q) j = u j * (β j * π j - γ j) + ∑ i, u i * Q i j := by
-  simp only [vecMul, dotProduct, meanGenerator_apply, mul_add, sum_add_distrib, mul_ite, mul_zero]
-  congr 1
-  rw [Finset.sum_eq_single j (fun i _ hij => by simp [hij]) (by simp)]
-  simp
 
 private theorem metzler_meanGenerator {β γ π : ι → ℝ} {Q : Matrix ι ι ℝ}
     (hQ : Q ∈ migrationRateMatrices) (i j : ι) (hij : i ≠ j) :
@@ -226,95 +224,28 @@ theorem exists_perron_growthRate [Nonempty ι] {β γ π : ι → ℝ} {Q : Matr
   rw [growthRate_eq_of_mulVec_eq_smul hQ hv hAv]
   exact ⟨u, v, hu, hv, hAv, huA⟩
 
--- The growth rate is at least every diagonal entry of `A(π, Q)`.
+-- For an irreducible migration rate matrix `Q`, the growth rate is at least every diagonal entry
+-- of `A(π, Q)`.
 theorem le_growthRate [Nonempty ι] {β γ π : ι → ℝ} {Q : Matrix ι ι ℝ}
     (hQ : Q ∈ migrationRateMatrices) (k : ι) :
     β k * π k - γ k + Q k k ≤ growthRate β γ π Q := by
   obtain ⟨u, -, hu, -, -, huA⟩ := exists_perron_growthRate (β := β) (γ := γ) (π := π) hQ
-  have hk := congrFun huA k
-  rw [vecMul_meanGenerator, Pi.smul_apply, smul_eq_mul] at hk
-  have hrest : u k * Q k k ≤ ∑ i, u i * Q i k := by
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k), le_add_iff_nonneg_right]
-    exact Finset.sum_nonneg fun i hi => mul_nonneg (hu i).le (hQ.1 i k (Finset.ne_of_mem_erase hi))
-  have hpos := hu k
-  nlinarith
+  have h := MetaMathlibExt.Matrix.diag_le_of_vecMul_eq_smul (metzler_meanGenerator hQ) hu huA k
+  rwa [meanGenerator_apply, ite_eq_left rfl] at h
 
-/-- The growth rate is at most some diagonal entry of `diag(β) diag(π) - diag(γ)`. -/
-private theorem exists_growthRate_le [Nonempty ι] {β γ π : ι → ℝ} {Q : Matrix ι ι ℝ}
-    (hQ : Q ∈ migrationRateMatrices) : ∃ k, growthRate β γ π Q ≤ β k * π k - γ k := by
-  obtain ⟨-, v, -, hv, hAv, -⟩ := exists_perron_growthRate (β := β) (γ := γ) (π := π) hQ
-  obtain ⟨k, -, hk⟩ := Finset.exists_max_image Finset.univ v Finset.univ_nonempty
-  refine ⟨k, ?_⟩
-  have hrow := congrFun hAv k
-  rw [meanGenerator_mulVec, Pi.smul_apply, smul_eq_mul] at hrow
-  have hsum : ∑ j, Q k j * v j ≤ 0 := by
-    calc ∑ j, Q k j * v j ≤ ∑ j, Q k j * v k := by
-          refine Finset.sum_le_sum fun j _ => ?_
-          by_cases hj : j = k
-          · rw [hj]
-          · exact mul_le_mul_of_nonneg_left (hk j (Finset.mem_univ j)) (hQ.1 k j (Ne.symm hj))
-      _ = 0 := by rw [← Finset.sum_mul, hQ.2.1 k, zero_mul]
-  have hvk := hv k
-  nlinarith
+private theorem meanGenerator_eq_diagonal_add (β γ π : ι → ℝ) (Q : Matrix ι ι ℝ) :
+    meanGenerator β γ π Q = diagonal (fun i => β i * π i - γ i) + Q := by
+  ext i j
+  rw [meanGenerator_apply, Matrix.add_apply, diagonal_apply]
 
-/-- A stationary weighting `s ≥ 0` of `Q` bounds the growth rate below:
-`∑ i, s i (β i π i - γ i) ≤ τ(π, Q) ∑ i, s i`. -/
+/-- For an irreducible migration rate matrix `Q`, a stationary weighting `s ≥ 0` of `Q` bounds
+the growth rate below: `∑ i, s i (β i π i - γ i) ≤ τ(π, Q) ∑ i, s i`. -/
 private theorem sum_le_growthRate_mul [Nonempty ι] {β γ π : ι → ℝ} {Q : Matrix ι ι ℝ}
     (hQ : Q ∈ migrationRateMatrices) {s : ι → ℝ} (hs : ∀ i, 0 ≤ s i) (hsQ : s ᵥ* Q = 0) :
     ∑ i, s i * (β i * π i - γ i) ≤ growthRate β γ π Q * ∑ i, s i := by
   obtain ⟨-, v, -, hv, hAv, -⟩ := exists_perron_growthRate (β := β) (γ := γ) (π := π) hQ
-  set τ := growthRate β γ π Q
-  -- each row of `A v = τ v`, divided by `v i`
-  have hrow : ∀ i, τ = (β i * π i - γ i) + ∑ j, Q i j * (v j / v i) := by
-    intro i
-    have h := congrFun hAv i
-    rw [meanGenerator_mulVec, Pi.smul_apply, smul_eq_mul] at h
-    have hvi := (hv i).ne'
-    have : ∑ j, Q i j * (v j / v i) = (∑ j, Q i j * v j) / v i := by
-      rw [Finset.sum_div]
-      exact Finset.sum_congr rfl fun j _ => by ring
-    rw [this]
-    field_simp
-    linarith
-  -- `x - 1 ≥ log x` on each off-diagonal term
-  have hlog : ∀ i, ∑ j, Q i j * Real.log (v j) ≤ ∑ j, Q i j * (v j / v i) := by
-    intro i
-    have hsplit : ∑ j, Q i j * (v j / v i) - ∑ j, Q i j * Real.log (v j) =
-        ∑ j, Q i j * (v j / v i - 1 - (Real.log (v j) - Real.log (v i))) +
-          (∑ j, Q i j) * (1 - Real.log (v i)) := by
-      rw [Finset.sum_mul, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun j _ => by ring
-    have hnonneg : 0 ≤ ∑ j, Q i j * (v j / v i - 1 - (Real.log (v j) - Real.log (v i))) := by
-      refine Finset.sum_nonneg fun j _ => ?_
-      by_cases hj : j = i
-      · subst hj
-        simp [div_self (hv j).ne']
-      · have hx : 0 < v j / v i := div_pos (hv j) (hv i)
-        have hl := Real.log_le_sub_one_of_pos hx
-        rw [Real.log_div (hv j).ne' (hv i).ne'] at hl
-        exact mul_nonneg (hQ.1 i j (Ne.symm hj)) (by linarith)
-    rw [hQ.2.1 i, zero_mul, add_zero] at hsplit
-    linarith
-  -- the stationary weighting kills the logarithmic terms
-  have hstat : ∑ i, s i * ∑ j, Q i j * Real.log (v j) = 0 := by
-    calc ∑ i, s i * ∑ j, Q i j * Real.log (v j)
-        = ∑ j, (∑ i, s i * Q i j) * Real.log (v j) := by
-          simp only [Finset.mul_sum, Finset.sum_mul]
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
-      _ = 0 := Finset.sum_eq_zero fun j _ => by
-          have := congrFun hsQ j
-          simp only [vecMul, dotProduct, Pi.zero_apply] at this
-          rw [this, zero_mul]
-  calc ∑ i, s i * (β i * π i - γ i)
-      = ∑ i, s i * (β i * π i - γ i) + ∑ i, s i * ∑ j, Q i j * Real.log (v j) := by
-        rw [hstat, add_zero]
-    _ ≤ ∑ i, s i * (β i * π i - γ i) + ∑ i, s i * ∑ j, Q i j * (v j / v i) :=
-        add_le_add le_rfl (Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hlog i) (hs i))
-    _ = ∑ i, s i * τ := by
-        rw [← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun i _ => by rw [hrow i]; ring
-    _ = τ * ∑ i, s i := by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
+  rw [meanGenerator_eq_diagonal_add] at hAv
+  exact MetaMathlibExt.Matrix.sum_mul_le_mul_sum_of_mulVec_eq_smul hQ.1 hQ.2.1 hs hsQ _ hv hAv
 
 /-! ### The saddle point -/
 
@@ -407,7 +338,8 @@ positive contact rates and `γ` recovery rates on a nonempty finite set of group
    `χ = (∑ j, 1 / β j)⁻¹ - g`.
 
 Source's version: Theorem 2.1 (item 1) and Corollary 2.2 (item 2) are stated for the model, whose
-recovery rates are nonnegative, and the remark between them gives item 3.
+recovery rates are nonnegative, and the remark between them gives item 3. Corollary 2.2 fails when
+a recovery rate is zero, which is why item 2 assumes every recovery rate positive.
 
 Source: R. McVinish, P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered
 migration patterns", J. Theor. Biol. 393 (2016), 60–66; numbering of arXiv:1508.00293v2 (the
@@ -451,7 +383,12 @@ theorem minimax_growthRate [Nonempty ι] {β γ : ι → ℝ} (hβ : ∀ i, 0 < 
       linarith
     have hbound : ∀ Q ∈ migrationRateMatrices, growthRate β γ π' Q ≤ γ k₀ * c := by
       intro Q hQ
-      obtain ⟨k, hk⟩ := exists_growthRate_le (β := β) (γ := γ) (π := π') hQ
+      obtain ⟨-, v, -, hv, hAv, -⟩ := exists_perron_growthRate (β := β) (γ := γ) (π := π') hQ
+      have hv0 : v ≠ 0 := fun h => (hv (Classical.arbitrary ι)).ne' (by simp [h])
+      obtain ⟨k, hk⟩ := Matrix.exists_re_le_sum_row_of_mem_spectrum (metzler_meanGenerator hQ)
+        (MetaMathlibExt.Matrix.mem_spectrum_of_mulVec_eq_smul hv0 hAv)
+      replace hk : growthRate β γ π' Q ≤ β k * π' k - γ k := by
+        simpa [meanGenerator_apply, Finset.sum_add_distrib, hQ.2.1 k] using hk
       have hrow : β k * π' k - γ k = γ k * c := by
         simp only [π', c]
         field_simp [(hβ k).ne']
