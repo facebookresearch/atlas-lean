@@ -21,10 +21,10 @@ import Mathlib.Tactic.Abel
 /-!
 # Gluing the flow segments of a hybrid execution
 
-The flow segments of a hybrid trajectory over a finite hybrid time set glue
-into a single continuous trajectory satisfying an integral equation driven
-by the active vector field. Consecutive boundary values agree even across
-zero-length segments; only the positive-length segments select the field.
+On a finite chain of closed intervals with at least one positive-length interval, C¹ flow
+segments for continuous fields glue when consecutive endpoint states match. That matching
+propagates across zero-length slots; the last positive-length slot containing a time selects
+its field.
 -/
 
 open Set MeasureTheory
