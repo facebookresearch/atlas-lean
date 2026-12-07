@@ -6113,8 +6113,8 @@ class Batches(unittest.TestCase):
         self.assertIn(f"error: --merged {path} {cases[1][2]}", result.stderr)
 
     def test_a_merge_of_trees_within_a_merge_of_trees_stops_the_list(self) -> None:
-        # No history of main holds a merge of trees on the line another merges: merged_list.py and the list's check
-        # stop on one, naming it, rather than skip its pull requests.
+        # Main's history since batch 1's base holds no merge of trees on the line another merges: merged_list.py and
+        # the list's check stop on one, naming it, rather than skip its pull requests.
         self.lean_only_merges()
         start = self.git("rev-parse", "main")
         self.git("switch", "-q", "-c", "trees")

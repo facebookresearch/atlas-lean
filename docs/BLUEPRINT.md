@@ -1161,14 +1161,17 @@ merge, as for a refresh. A batch's pull request lands with a merge commit, as
 the merge queue lands it, never squashed or rebased: the tools read a pull
 request's head as the second parent of the merge that landed it.
 
-Before a trailing head lands, as batch 6's did, it gets the check `base` runs
-on a landed chain, on its landing simulated: `git merge-tree --write-tree
+Before a trailing head lands, as batch 6's did, it gets the check `base` runs on
+a landed chain, on its landing simulated: `git merge-tree --write-tree
 origin/main <head>`, then `git commit-tree <tree> -p origin/main -p <head> -m
-'Merge pull request #N from …'`, then `python3 scripts/graph_batch.py base
-<that commit>`, which re-checks each trailing merge exactly three-way against
-its two parents and must print the batch, not the one before it. A code owner
-then certifies the head before it lands. `verify` refuses a trailing head, as
-it is no refresh, so an unchecked trailing head cannot pass as one.
+'Merge pull request #N from …'`, then `python3 scripts/graph_batch.py base <that
+commit>`, which re-checks each trailing merge exactly three-way against its two
+parents and must print the batch, not the one before it. `git merge-tree` must
+merge cleanly (exit 0): if it does not, add a trailing merge of that `main` or
+make a new batch. Re-run the check whenever `main` moves before the head lands.
+A code owner then certifies the head before it lands. `verify` refuses a
+trailing head, as it is no refresh, so an unchecked trailing head cannot pass as
+one.
 
 **Merged-PR lists.** `make` and `verify` find the pull requests a batch's range
 merged, whose descriptions give `Place:` lines and `Graph:` claims, from the
@@ -1190,7 +1193,8 @@ history alone, so that a reviewer can regenerate it and compare: the merges and
 squashes on the first-parent history, a `Merge branch …` merge giving nothing,
 and for any other merge there, a merge of integrated trees, those on its second
 parent's own first-parent line after its first parent, by the same rules; a
-merge of trees on such a line, which no history of `main` holds, stops it.
+merge of trees on such a line, which `main`'s history since batch 1's base
+(42d1c776) does not hold, stops it.
 Both commands take the same entries from git and refuse a list that is not
 exactly them, by number, commit and kind, a `fix-squash` standing for a squash
 as git cannot tell the two apart; they also refuse one that names a commit
