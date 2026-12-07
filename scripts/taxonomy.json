@@ -25482,6 +25482,7 @@
   "WantedExt/Biology/MoranBetaApproximationWanted": {"to": "Biology/population-genetics", "title": "Moran model"},
   "WantedExt/Biology/MoranGraphicalRepresentationWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Selection duality and general one-dimensional diffusions"},
   "WantedExt/Biology/MoranQuasispeciesWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models"},
+  "WantedExt/Biology/MorphogenPositionalErrorWanted": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
   "WantedExt/Biology/MotifCumulantResummingWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/MultiCommunityGiantComponentWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Stochastic and network epidemic models"},
   "WantedExt/Biology/MultiHostMultiStageMultiVectorWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
