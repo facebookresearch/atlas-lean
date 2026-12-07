@@ -16,6 +16,8 @@
 - [A fixed mutant stays fixed](moran-fixation-self.md)
 - [First-step equation of the Moran fixation probability](moran-fixation-eq-first-step.md)
 - [Uniqueness of the fixation probability](eq-moran-fixation.md)
+- [Lower bound on the Moran fixation probability of an advantageous mutant](one-sub-inv-pow-le-moran-fixation.md)
+- [Upper bound on the Moran fixation probability of a disadvantageous mutant](moran-fixation-le-pow.md)
 - [Fixation probability of the chain](tendsto-mat-pow-moran-matrix-last.md)
 - [Loss probability of the chain](tendsto-mat-pow-moran-matrix-zero.md)
 - [Closed form of Kimura's fixation probability](kimura-fixation-half.md)
