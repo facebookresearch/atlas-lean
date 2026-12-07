@@ -35,7 +35,8 @@ def conjecture : Prop :=
     (∀ x : ℝ, ∀ h : ℝ, h > 0 → 2 * f x ≤ f (x + h) + f (x + 2 * h)) →
     Monotone f
 
-/-- Resolved: Laczkovich's theorem. -/
+/-- Resolved (Laczkovich): a real function `f` with `2 f(x) ≤ f(x + h) + f(x + 2h)` for every real
+`x` and every `h > 0` is monotone (nondecreasing). -/
 public theorem conjecture_holds : conjecture :=
   fun _ hf => ErdosProblem1125.erdos_1125 hf
 
