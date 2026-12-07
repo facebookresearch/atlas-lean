@@ -24,9 +24,9 @@ otherwise) are symmetrized by the probabilistic union `B = A + Aᵀ - A ∘ Aᵀ
 `b_{ij} ≥ max(a_{ij}, a_{ji})`, and every point is joined to at least one other point, a nearest
 neighbour at positive distance, by an edge of weight `1`.
 
-`exists_unique_localScale_and_fuzzyGraph` states the source's construction with the properties
-the source states: directed weights in `[0, 1]`, a symmetric `B`, and the weight-`1` edge to a
-nearest neighbour. `localScale_properties_and_fuzzyGraph_bounds` states the rest, derived here:
+`exists_unique_localScale_and_fuzzyGraph` is proved in
+`Domains.Biology.FuzzyKnnSpikeGraphExistsUniqueLocalScaleAndFuzzyGraph`.
+`localScale_properties_and_fuzzyGraph_bounds` states the properties derived here:
 the existence and uniqueness of `σᵢ` with the monotonicity, continuity and limits behind it, the
 entries of `B` in `[0, 1]`, and `b_{ij} ≥ max(a_{ij}, a_{ji})`.
 
@@ -55,92 +55,13 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.LinearAlgebra.Matrix.Defs
 public import Mathlib.Topology.MetricSpace.Basic
+public import Domains.Biology.FuzzyKnnSpikeGraphExistsUniqueLocalScaleAndFuzzyGraph
 
 @[expose] public section
 
 namespace WantedExt.Biology.FuzzyKnnSpikeGraphWanted
 
 open Filter Topology
-
-/-- The neighbours of `i` lying at positive distance from `x i`. -/
-noncomputable def posNbrs {N : ℕ} {X : Type*} [PseudoMetricSpace X] (x : Fin N → X)
-    (nbrs : Fin N → Finset (Fin N)) (i : Fin N) : Finset (Fin N) :=
-  (nbrs i).filter (fun j => 0 < dist (x i) (x j))
-
-/-- Local scale `ρᵢ`: the least positive distance from `xᵢ` to one of its neighbours. -/
-noncomputable def localScale {N : ℕ} {X : Type*} [PseudoMetricSpace X] (x : Fin N → X)
-    (nbrs : Fin N → Finset (Fin N)) (i : Fin N)
-    (h : (posNbrs x nbrs i).Nonempty) : ℝ :=
-  (posNbrs x nbrs i).inf' h (fun j => dist (x i) (x j))
-
-/-- The scale equation's left-hand side at `i`:
-`σ ↦ ∑_{j ∈ nbrs i} exp(-max(0, d(xᵢ,xⱼ) - ρᵢ)/σ)`. -/
-noncomputable def scaleSum {N : ℕ} {X : Type*} [PseudoMetricSpace X] (x : Fin N → X)
-    (nbrs : Fin N → Finset (Fin N)) (i : Fin N)
-    (h : (posNbrs x nbrs i).Nonempty) (σ : ℝ) : ℝ :=
-  ∑ j ∈ nbrs i, Real.exp (-(max 0 (dist (x i) (x j) - localScale x nbrs i h) / σ))
-
-/-- Directed edge weights: `a_{pj} = exp(-max(0, d(x_p,xⱼ) - ρ_p)/σ_p)` for `j` among the
-neighbours of `p`, and `0` otherwise. -/
-noncomputable def dirMatrix {N : ℕ} {X : Type*} [PseudoMetricSpace X] (x : Fin N → X)
-    (nbrs : Fin N → Finset (Fin N)) (h : ∀ p, (posNbrs x nbrs p).Nonempty)
-    (σ : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
-  Matrix.of fun p j =>
-    if j ∈ nbrs p then
-      Real.exp (-(max 0 (dist (x p) (x j) - localScale x nbrs p (h p)) / σ p))
-    else 0
-
-/-- Probabilistic-union symmetrization: `b_{pq} = 1 - (1 - a_{pq})(1 - a_{qp})`, i.e.
-`B = A + Aᵀ - A ∘ Aᵀ` with `∘` the entrywise product. -/
-noncomputable def symMatrix {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
-    Matrix (Fin N) (Fin N) ℝ :=
-  Matrix.of fun p q => 1 - (1 - A p q) * (1 - A q p)
-
-/-- The fuzzy graph `B`: `dirMatrix` symmetrized by `symMatrix`. -/
-noncomputable def fuzzyGraph {N : ℕ} {X : Type*} [PseudoMetricSpace X] (x : Fin N → X)
-    (nbrs : Fin N → Finset (Fin N)) (h : ∀ p, (posNbrs x nbrs p).Nonempty)
-    (σ : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
-  symMatrix (dirMatrix x nbrs h σ)
-
-/-- **Fuzzy k-nearest-neighbour graph of spike waveforms** (Lee et al. 2021). Let `xᵢ` be
-waveforms in a pseudometric space, each with a set of `k` neighbours, let
-`ρᵢ = min {d(xᵢ, xⱼ) : xⱼ a neighbour of xᵢ, d(xᵢ, xⱼ) > 0}`, and assume that every point has a
-neighbour at positive distance and that fewer than `log₂ k` of its neighbours lie within distance
-`ρᵢ`. For any scales `σᵢ > 0` with `∑ⱼ exp(-max(0, d(xᵢ, xⱼ) - ρᵢ)/σᵢ) = log₂ k` over the
-neighbours of each `xᵢ`, let `a_{ij} = exp(-max(0, d(xᵢ, xⱼ) - ρᵢ)/σᵢ)` for `xⱼ` a neighbour of
-`xᵢ` and `a_{ij} = 0` otherwise, and `B = A + Aᵀ - A ∘ Aᵀ`, that is
-`b_{ij} = 1 - (1 - a_{ij})(1 - a_{ji})`. Then every `a_{ij}` lies in `[0, 1]`, `B` is symmetric,
-and every point `xᵢ` is joined by an edge of weight `1` in `B` to a neighbour `xⱼ ≠ xᵢ` at the
-positive distance `ρᵢ`.
-
-The source takes a metric `d`, the `k` nearest neighbours of each point, and `ρᵢ` and `σᵢ` as
-given, without stating these assumptions.
-
-Source: E. K. Lee et al., "Non-linear dimensionality reduction on extracellular waveforms
-reveals cell type diversity in premotor cortex", eLife 10 (2021), e67490,
-`https://doi.org/10.7554/eLife.67490`: Appendix 1, "UMAP dimensionality reduction", "Graph
-construction", for `ρᵢ`, `σᵢ`, the weights and `B`; the legend of Figure 2 ("The 1-nearest
-neighbors are connected by en edge of weight 1.0", "These edges, a and b, are made symmetric
-according to a+b−a⋅b") and, in the Materials and methods, "A step-by-step guide to UMAP and
-Louvain clustering in WaveMAP", Figure 2A–ii.b, ii.d and ii.e ("This ensures that every point is
-connected to at least one other point", "an asymmetric directed graph with edge weights between
-zero and one", "a graph that now has symmetric edge weights") for the weights in `[0, 1]`, the
-symmetry of `B` and the weight-`1` edge. -/
-public theorem_wanted exists_unique_localScale_and_fuzzyGraph
-    {N : ℕ} {X : Type*} [PseudoMetricSpace X]
-    (x : Fin N → X) (nbrs : Fin N → Finset (Fin N)) (k : ℕ)
-    (hcard : ∀ i, (nbrs i).card = k)
-    (hpos : ∀ p, (posNbrs x nbrs p).Nonempty)
-    (hcount : ∀ p, (((nbrs p).filter
-      (fun j => dist (x p) (x j) ≤ localScale x nbrs p (hpos p))).card : ℝ) <
-      Real.logb 2 (k : ℝ)) :
-    ∀ σ : Fin N → ℝ,
-      (∀ i, 0 < σ i ∧ scaleSum x nbrs i (hpos i) (σ i) = Real.logb 2 (k : ℝ)) →
-      (∀ p q, dirMatrix x nbrs hpos σ p q ∈ Set.Icc (0 : ℝ) 1)
-      ∧ (∀ p q, fuzzyGraph x nbrs hpos σ p q = fuzzyGraph x nbrs hpos σ q p)
-      ∧ ∀ p, ∃ j, j ∈ nbrs p ∧ j ≠ p ∧ 0 < dist (x p) (x j) ∧
-          dist (x p) (x j) = localScale x nbrs p (hpos p) ∧
-          fuzzyGraph x nbrs hpos σ p j = 1
 
 /-- **The local scales and the bounds of the fuzzy k-nearest-neighbour graph of spike
 waveforms.** Let `xᵢ` be waveforms in a pseudometric space, each with a set of `k` neighbours,
