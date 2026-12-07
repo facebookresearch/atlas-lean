@@ -93,8 +93,9 @@ noncomputable def enumerateTables (N r c : ℕ) (q : Fin (r + 1) → ℕ)
   exact ((freeBlocks N r c).image fun block =>
     completeTable r c q n (fun a b => block a b)).filter fun t => HasMargins (r + 1) (c + 1) t q n
 
-/-- Correctness of the fixed-margin enumeration: the tables with the given margins are exactly
-those `enumerateTables` returns, and each is the completion of its own upper-left block. -/
+/-- Correctness of the fixed-margin enumeration: for margins `q` and `n` that each sum to `N`,
+the tables with those margins are exactly those `enumerateTables N r c q n` returns, and each is
+the completion of its own upper-left block. -/
 def EnumerationSpec (r c : ℕ) : Prop :=
   ∀ (N : ℕ) (q : Fin (r + 1) → ℕ) (n : Fin (c + 1) → ℕ),
     (∑ a, q a = N) → (∑ b, n b = N) →
