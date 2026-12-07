@@ -43,8 +43,8 @@ structure IsAdmissibleKernel (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ)
   nonneg : ∀ x, 0 ≤ φ x
   integral_eq_one : ∫ x, φ x ∂volume = 1
 
-/-- Rescaled kernel `φ_σ(x) = σ⁻ᵈ φ(x / σ)` for `σ > 0`, concentrating to a Dirac mass as
-`σ → 0⁺`. Totalized at `σ = 0`, where `nonlocalTerm` uses the local value `u x` instead. -/
+/-- Rescaled kernel `φ_σ(x) = σ⁻ᵈ φ(x / σ)` for `σ ≠ 0`. `nonlocalTerm` does not use its value
+at `σ = 0`. -/
 noncomputable def scaledKernel (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) (σ : ℝ) :
     EuclideanSpace ℝ (Fin d) → ℝ :=
   fun x => (σ ^ d)⁻¹ * φ (σ⁻¹ • x)
@@ -60,7 +60,7 @@ noncomputable def nonlocalTerm (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → �
 /-- `C²_b` bound `‖u‖_{C²_b} ≤ K`: `u` is twice continuously differentiable, and `u`, its
 derivative and its second derivative are pointwise bounded by `K` in absolute value and
 operator norm respectively. This is the a priori bound of the source, up to the norm
-convention on the three components; the thresholds `σ₀` and `μ₀` depend on `K`. -/
+convention on the three components. -/
 structure IsC2Bounded (d : ℕ) (u : EuclideanSpace ℝ (Fin d) → ℝ) (K : ℝ) : Prop where
   contDiff : ContDiff ℝ 2 u
   bound : ∀ x, |u x| ≤ K
@@ -74,27 +74,21 @@ def IsStationarySolution (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) (σ
   ∀ x, (Δ u) x + u x * (1 - nonlocalTerm d φ σ u x) = 0
 
 /-- Stationary unscaled nonlocal Fisher–KPP equation `0 = Δu + μu(1 - φ ∗ u)` on `ℝᵈ`, with
-the unscaled kernel `φ`. Under `x̃ = σx` with `μ = σ²` this rescales to
-`IsStationarySolution`. -/
+the unscaled kernel `φ`. -/
 def IsStationarySolutionMu (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) (μ : ℝ)
     (u : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∀ x, (Δ u) x + μ * u x * (1 - (φ ⋆ u) x) = 0
 
 /-- **Only constant bounded stationary states for small nonlocality** (Achleitner–Kuehn,
 Theorem 2.1). Assume (A): `φ ∈ L¹(ℝᵈ)`, `φ ≥ 0`, `∫ φ = 1`. For every `K > 1` there
-is `σ₀ > 0` (equivalently `μ₀ > 0`) such that, for `σ ∈ [0, σ₀]` (respectively
+is `σ₀ > 0` (and `μ₀ > 0`) such that, for `σ ∈ [0, σ₀]` (respectively
 `μ ∈ (0, μ₀]`), the only nonnegative bounded classical solutions `u ∈ C²_b(ℝᵈ)` with
 `‖u‖_{C²_b} ≤ K` of the stationary nonlocal Fisher–KPP equation are `u ≡ 0` and `u ≡ 1`.
 
 The first conjunct is the rescaled form `0 = Δu + u (1 - φ_σ ∗ u)` with
 `φ_σ(x) = σ⁻ᵈ φ(x / σ)`; at `σ = 0` the competition term is the local value `u x`. The
-second conjunct is the unscaled form `0 = Δu + μu(1 - φ ∗ u)`; the two are related by
-`x̃ = σx` with `μ = σ²`. The `C²_b` bound is `IsC2Bounded`: `u` is `C²` and `u`, `Du`,
+second conjunct is the unscaled form `0 = Δu + μu(1 - φ ∗ u)`. The `C²_b` bound is `IsC2Bounded`: `u` is `C²` and `u`, `Du`,
 `D²u` are each bounded by `K`.
-
-For `d = 1` and kernels with `φ(0) > 0`, `∇φ ∈ C_b` and a finite second moment,
-Berestycki–Nadin–Perthame–Ryzhik had shown the same conclusion without the a priori `C²_b`
-bound; this theorem extends it to all dimensions under integrability alone.
 
 Source: Franz Achleitner and Christian Kuehn, "On Bounded Positive Stationary Solutions
 for a Nonlocal Fisher-KPP Equation", arXiv:1307.3480v4 (2014), assumption (A), equations (3),
