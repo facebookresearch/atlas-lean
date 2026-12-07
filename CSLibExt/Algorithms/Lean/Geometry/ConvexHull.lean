@@ -146,41 +146,54 @@ private theorem snd_le_of_lex_le {a b : 𝕜 × 𝕜} (h : toLex a ≤ toLex b) 
   · exact absurd he h.ne
   · exact h.2
 
+/-- Let `u₀ < u₁`, `w₀ ≤ w₁` and `z₀ ≤ z₁` in `(x, y)` order, so the vectors `u₁ - u₀`,
+`w₁ - w₀` and `z₁ - z₀` point forward. If `w₁ - w₀` is on or right of `u₁ - u₀` and `z₁ - z₀` is
+on or left of it, then `z₁ - z₀` is on or left of `w₁ - w₀`. -/
+private theorem cross_nonneg_of_lex {u₀ u₁ w₀ w₁ z₀ z₁ : 𝕜 × 𝕜} (hu : toLex u₀ < toLex u₁)
+    (hw : toLex w₀ ≤ toLex w₁) (hz : toLex z₀ ≤ toLex z₁)
+    (huw : cross (u₁ - u₀) (w₁ - w₀) ≤ 0) (huz : 0 ≤ cross (u₁ - u₀) (z₁ - z₀)) :
+    0 ≤ cross (w₁ - w₀) (z₁ - z₀) := by
+  have hu1 := fst_le_of_lex_lt hu
+  have hw1 := fst_le_of_lex_le hw
+  have hz1 := fst_le_of_lex_le hz
+  simp only [cross, Prod.fst_sub, Prod.snd_sub] at *
+  -- `u.1 * cross w z = w.1 * cross u z - z.1 * cross u w` with `u = u₁ - u₀`, `w = w₁ - w₀`,
+  -- `z = z₁ - z₀`
+  have hid : (u₁.1 - u₀.1) * ((w₁.1 - w₀.1) * (z₁.2 - z₀.2) - (z₁.1 - z₀.1) * (w₁.2 - w₀.2)) =
+      (w₁.1 - w₀.1) * ((u₁.1 - u₀.1) * (z₁.2 - z₀.2) - (z₁.1 - z₀.1) * (u₁.2 - u₀.2)) -
+        (z₁.1 - z₀.1) * ((u₁.1 - u₀.1) * (w₁.2 - w₀.2) - (w₁.1 - w₀.1) * (u₁.2 - u₀.2)) := by
+    ring
+  rcases lt_or_eq_of_le hu1 with hu1 | hu1
+  · have hu1 : 0 < u₁.1 - u₀.1 := by linarith
+    by_contra hneg
+    push Not at hneg
+    have h1 := mul_neg_of_pos_of_neg hu1 hneg
+    have h2 := mul_nonneg (show 0 ≤ w₁.1 - w₀.1 by linarith) huz
+    have h3 := mul_nonneg (show 0 ≤ z₁.1 - z₀.1 by linarith) (neg_nonneg.2 huw)
+    linarith
+  · -- `u₁ - u₀` points straight up, so `z₁ - z₀` is vertical too
+    have hu2 := snd_lt_of_lex_lt hu hu1
+    have hu0 : u₁.1 - u₀.1 = 0 := by linarith
+    rw [hu0, zero_mul, zero_sub] at huz
+    have hz0 : z₁.1 = z₀.1 := by
+      by_contra hne
+      have hpos : 0 < z₁.1 - z₀.1 := lt_of_le_of_ne (by linarith) (fun h => hne (by linarith))
+      have := mul_pos hpos (show 0 < u₁.2 - u₀.2 by linarith)
+      linarith
+    have hz2 := snd_le_of_lex_le hz hz0.symm
+    rw [hz0, sub_self, zero_mul, sub_zero]
+    exact mul_nonneg (by linarith) (by linarith)
+
 /-- A left turn at `b` and `p` on or left of the edge `b → c` put `p` on or left of `a → b`. -/
 private theorem left_of_prev_edge {a b c p : 𝕜 × 𝕜} (hturn : 0 < cross (b - a) (c - a))
     (hleft : 0 ≤ cross (c - b) (p - b)) (hab : toLex a < toLex b) (hbc : toLex b < toLex c)
     (hcp : toLex c < toLex p) : 0 ≤ cross (b - a) (p - a) := by
-  have hu := fst_le_of_lex_lt hab
-  have hv := fst_le_of_lex_lt hbc
-  have hw := fst_le_of_lex_lt hcp
-  simp only [cross, Prod.fst_sub, Prod.snd_sub] at *
-  -- `v.1 * cross u w = u.1 * cross v w + w.1 * cross u v` with `u = b - a`, `v = c - b`,
-  -- `w = p - b`
-  have hid : (c.1 - b.1) * ((b.1 - a.1) * (p.2 - a.2) - (p.1 - a.1) * (b.2 - a.2)) =
-      (b.1 - a.1) * ((c.1 - b.1) * (p.2 - b.2) - (p.1 - b.1) * (c.2 - b.2)) +
-        (p.1 - b.1) * ((b.1 - a.1) * (c.2 - a.2) - (c.1 - a.1) * (b.2 - a.2)) := by ring
-  rcases lt_or_eq_of_le hv with hv | hv
-  · have hv : 0 < c.1 - b.1 := by linarith
-    by_contra hneg
-    push Not at hneg
-    have h1 := mul_neg_of_pos_of_neg hv hneg
-    have h2 := mul_nonneg (show 0 ≤ b.1 - a.1 by linarith) hleft
-    have h3 := mul_nonneg (show 0 ≤ p.1 - b.1 by linarith) hturn.le
-    linarith
-  · -- the edge `b → c` is vertical, so `p` is directly above `b`
-    have hv2 := snd_lt_of_lex_lt hbc hv
-    have hv0 : c.1 - b.1 = 0 := by linarith
-    rw [hv0, zero_mul, zero_sub] at hleft
-    have hw0 : p.1 = b.1 := by
-      by_contra hne
-      have hpos : 0 < p.1 - b.1 := lt_of_le_of_ne (by linarith) (fun h => hne (by linarith))
-      have := mul_pos hpos (show 0 < c.2 - b.2 by linarith)
-      linarith
-    have hp2 := snd_lt_of_lex_lt hcp (by linarith)
-    have : (b.1 - a.1) * (p.2 - a.2) - (p.1 - a.1) * (b.2 - a.2) =
-        (b.1 - a.1) * (p.2 - b.2) := by rw [hw0]; ring
-    rw [this]
-    exact mul_nonneg (by linarith) (by linarith)
+  have hcba : cross (c - b) (b - a) = -cross (b - a) (c - a) := by
+    simp only [cross, Prod.fst_sub, Prod.snd_sub]; ring
+  have hgoal : cross (b - a) (p - a) = cross (b - a) (p - b) := by
+    simp only [cross, Prod.fst_sub, Prod.snd_sub]; ring
+  rw [hgoal]
+  exact cross_nonneg_of_lex hbc hab.le (hbc.trans hcp).le (by linarith) hleft
 
 /-- One pop, `s` at or after the popped top `a`: the new edge from `o` still has `s` on its left. -/
 private theorem pop_left_of_ge {o a p s : 𝕜 × 𝕜} (hs : 0 ≤ cross (p - a) (s - a))
@@ -194,67 +207,22 @@ private theorem pop_left_of_ge {o a p s : 𝕜 × 𝕜} (hs : 0 ≤ cross (p - a
 /-- One pop, `s` between the new top `o` and the popped top `a`. -/
 private theorem pop_left_of_between {o a p s : 𝕜 × 𝕜} (hedge : 0 ≤ cross (a - o) (s - o))
     (hpop : cross (a - o) (p - o) ≤ 0) (hos : toLex o ≤ toLex s) (hsa : toLex s < toLex a)
-    (hap : toLex a < toLex p) : 0 ≤ cross (p - o) (s - o) := by
-  have hz := fst_le_of_lex_le hos
-  have hzu := fst_le_of_lex_lt hsa
-  have hwa := fst_le_of_lex_lt hap
-  simp only [cross, Prod.fst_sub, Prod.snd_sub] at *
-  -- `u.1 * cross w z = w.1 * cross u z - z.1 * cross u w` with `u = a - o`, `w = p - o`,
-  -- `z = s - o`
-  have hid : (a.1 - o.1) * ((p.1 - o.1) * (s.2 - o.2) - (s.1 - o.1) * (p.2 - o.2)) =
-      (p.1 - o.1) * ((a.1 - o.1) * (s.2 - o.2) - (s.1 - o.1) * (a.2 - o.2)) -
-        (s.1 - o.1) * ((a.1 - o.1) * (p.2 - o.2) - (p.1 - o.1) * (a.2 - o.2)) := by ring
-  rcases lt_or_eq_of_le (show o.1 ≤ a.1 by linarith) with hu | hu
-  · have hu : 0 < a.1 - o.1 := by linarith
-    by_contra hneg
-    push Not at hneg
-    have h1 := mul_neg_of_pos_of_neg hu hneg
-    have h2 := mul_nonneg (show 0 ≤ p.1 - o.1 by linarith) hedge
-    have h3 := mul_nonneg (show 0 ≤ s.1 - o.1 by linarith) (neg_nonneg.2 hpop)
-    linarith
-  · -- vertical edge `o → a`: `s` is on it, above `o`
-    have hz0 : s.1 - o.1 = 0 := by linarith
-    have hz2 := snd_le_of_lex_le hos (by linarith)
-    rw [hz0, zero_mul, sub_zero]
-    exact mul_nonneg (by linarith) (by linarith)
+    (hap : toLex a < toLex p) : 0 ≤ cross (p - o) (s - o) :=
+  cross_nonneg_of_lex (hos.trans_lt hsa) (hos.trans_lt (hsa.trans hap)).le hos hpop hedge
 
 /-- After the pops: `s` at or before the kept top `o`, where `q → o → p` turns strictly left and
 `s` is on or left of the edge `q → o`. -/
 private theorem left_of_new_edge {q o p s : 𝕜 × 𝕜} (hturn : 0 < cross (o - q) (p - q))
     (hedge : 0 ≤ cross (o - q) (s - q)) (hqo : toLex q < toLex o) (hop : toLex o < toLex p)
     (hso : toLex s ≤ toLex o) : 0 ≤ cross (p - o) (s - o) := by
-  have hu := fst_le_of_lex_lt hqo
-  have hw := fst_le_of_lex_lt hop
-  have hz := fst_le_of_lex_le hso
-  simp only [cross, Prod.fst_sub, Prod.snd_sub] at *
-  -- with `u = q - o`, `w = p - o`, `z = s - o`:
-  -- `u.1 * cross w z = w.1 * cross u z - z.1 * cross u w`
-  have hid : (q.1 - o.1) * ((p.1 - o.1) * (s.2 - o.2) - (s.1 - o.1) * (p.2 - o.2)) =
-      (p.1 - o.1) * ((q.1 - o.1) * (s.2 - o.2) - (s.1 - o.1) * (q.2 - o.2)) -
-        (s.1 - o.1) * ((q.1 - o.1) * (p.2 - o.2) - (p.1 - o.1) * (q.2 - o.2)) := by ring
-  have huw : (q.1 - o.1) * (p.2 - o.2) - (p.1 - o.1) * (q.2 - o.2) < 0 := by
-    have : (o.1 - q.1) * (p.2 - q.2) - (p.1 - q.1) * (o.2 - q.2) =
-        -((q.1 - o.1) * (p.2 - o.2) - (p.1 - o.1) * (q.2 - o.2)) := by ring
-    linarith
-  have huz : (q.1 - o.1) * (s.2 - o.2) - (s.1 - o.1) * (q.2 - o.2) ≤ 0 := by
-    have : (o.1 - q.1) * (s.2 - q.2) - (s.1 - q.1) * (o.2 - q.2) =
-        -((q.1 - o.1) * (s.2 - o.2) - (s.1 - o.1) * (q.2 - o.2)) := by ring
-    linarith
-  rcases lt_or_eq_of_le hu with hu | hu
-  · have hu : q.1 - o.1 < 0 := by linarith
-    by_contra hneg
-    push Not at hneg
-    have h1 := mul_pos_of_neg_of_neg hu hneg
-    have h2 := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ p.1 - o.1 by linarith) huz
-    have h3 := mul_nonneg_of_nonpos_of_nonpos (show s.1 - o.1 ≤ 0 by linarith) huw.le
-    linarith
-  · -- a vertical edge `q → o` cannot turn left towards a point to its right
-    exfalso
-    have hq2 := snd_lt_of_lex_lt hqo hu
-    have hu0 : q.1 - o.1 = 0 := by linarith
-    rw [hu0, zero_mul, zero_sub] at huw
-    have := mul_nonneg (show 0 ≤ p.1 - o.1 by linarith) (show 0 ≤ o.2 - q.2 by linarith)
-    nlinarith
+  have hqs : cross (o - q) (o - s) = -cross (o - q) (s - q) := by
+    simp only [cross, Prod.fst_sub, Prod.snd_sub]; ring
+  have hqp : cross (o - q) (p - o) = cross (o - q) (p - q) := by
+    simp only [cross, Prod.fst_sub, Prod.snd_sub]; ring
+  have hgoal : cross (p - o) (s - o) = cross (o - s) (p - o) := by
+    simp only [cross, Prod.fst_sub, Prod.snd_sub]; ring
+  rw [hgoal]
+  exact cross_nonneg_of_lex hqo hso hop.le (by linarith) (by linarith)
 
 /-! ## Stack invariants
 
