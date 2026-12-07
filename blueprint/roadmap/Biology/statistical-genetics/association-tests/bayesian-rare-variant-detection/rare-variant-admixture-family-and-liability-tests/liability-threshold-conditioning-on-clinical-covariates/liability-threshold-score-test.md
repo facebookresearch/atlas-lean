@@ -12,13 +12,13 @@ $$U = \ell'(0) = \sum_i g_i\, \hat\varepsilon_i, \qquad \hat\varepsilon_i = \mat
 
 the genotype-weighted sum of posterior mean residual liabilities. Under $H_0: \gamma = 0$, $\mathbb{E}[\hat\varepsilon_i \mid t_i] = 0$, so $U$ has mean zero conditionally on the genotypes and covariates; the statistic $U^2 / \widehat{\operatorname{Var}}(U)$, equivalently $n$ times the squared sample correlation between $g$ and $\hat\varepsilon$ (the LT statistic), is asymptotically $\chi^2_1$.
 
-## Depends on
-
-- [Posterior mean residual liability](posterior-mean-residual-liability.md)
-
 ## Expansion
 
 Differentiating, $\partial_\gamma \log \Phi(\mu_i + \gamma g_i)|_{0} = g_i \varphi(\mu_i)/\Phi(\mu_i)$ for a case and $\partial_\gamma \log(1 - \Phi(\mu_i + \gamma g_i))|_0 = -g_i \varphi(\mu_i)/(1 - \Phi(\mu_i))$ for a control; these are $g_i$ times the posterior means of the [previous proposition](posterior-mean-residual-liability.md). Under the null, $\mathbb{E}[\hat\varepsilon_i \mid t_i] = \Phi(\mu_i) \cdot \varphi(\mu_i)/\Phi(\mu_i) - (1 - \Phi(\mu_i)) \cdot \varphi(\mu_i)/(1-\Phi(\mu_i)) = 0$. The power gain over logistic regression comes from using externally estimated covariate effects: in covariate-matched designs, logistic regression estimates a covariate effect near zero, while the LT residuals still weight low-risk cases more heavily. Zaitlen et al. report the retrospective likelihood equals this prospective one and that the test keeps its null distribution under mis-specified covariate parameters.
+
+Statement prerequisites:
+
+- [Posterior mean residual liability](posterior-mean-residual-liability.md)
 
 ## Sources
 
