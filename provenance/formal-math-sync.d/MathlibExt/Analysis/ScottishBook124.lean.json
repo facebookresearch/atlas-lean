@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/ScottishBook124.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "58dee24c38f7867b97c05d2a8ebe5fca64724e29daa7d6039aced96b0b7878b9", "rationale": "Moved from WantedExt/Analysis/ScottishBook124Wanted.lean when the Volterra-form statement was proved, preserving both declaration names and statements. ATLAS-side docstring edit not in formal-math: the theorem docstring quotes the posed statement and its sources, and labels our own readings."}
+  ]
+}
