@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/Analysis/SpecialFunctions/QPochhammer.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6639fc444a7a57390320aaa862ccfc0703e210e7b416c388101fb2216d0f956e", "rationale": "Exercise the shared diagonal identification through the public q-Pochhammer API, without unfolding imported definitions.", "upstream_sha256": "28c79530b91d05664387281925ce7450934cab16d4b2f0e541f5b066deac26ba"}
+  ]
+}

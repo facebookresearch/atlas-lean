@@ -12,3 +12,4 @@ Properties of finite words: Lyndon and primitive words, equilibrious words, Ulam
 - [Reverse-permute equivalence of strings](reverse-permute-equivalence-of-strings/README.md)
 - [Ulam words](ulam-words/README.md)
 - [Universal cycles for k-subsets](universal-cycles-for-k-subsets/README.md)
+- [Finite enumeration of ascent sequences avoiding 001 and 210](apk-card-succ-eq-card-image.md)

@@ -10,6 +10,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.HomologicalComplexBiprod
+public import Mathlib.Algebra.Homology.CochainComplexPlus
+public import Mathlib.Algebra.Homology.CochainComplexMinus
+public import Mathlib.CategoryTheory.ObjectProperty.CompleteLattice
 public import Mathlib.CategoryTheory.ObjectProperty.ContainsZero
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 public import Mathlib.CategoryTheory.MorphismProperty.Composition
@@ -49,19 +52,27 @@ variable [HasZeroMorphisms C]
 exist a,b ∈ ℤ such that K^j is a zero object whenever j<a or b<j. This is a condition on the
 cochain terms, with both endpoint degrees included in the support window. -/
 protected def bounded : ObjectProperty (CochainComplex C ℤ) :=
-  fun K => ∃ a b : ℤ, ∀ j : ℤ, j < a ∨ b < j → IsZero (K.X j)
+  CochainComplex.plus C ⊓ CochainComplex.minus C
 
 /-- For a category C with zero morphisms and an integer cochain complex K, CochainComplex.bounded
 C K is equivalent to existence of integers a,b such that IsZero(K^j) for every j<a or j>b. No
 homology-support condition is substituted for this termwise condition. -/
 theorem bounded_iff (K : CochainComplex C ℤ) :
-    CochainComplex.bounded C K ↔ ∃ a b : ℤ, ∀ j : ℤ, j < a ∨ b < j → IsZero (K.X j) :=
-  Iff.rfl
+    CochainComplex.bounded C K ↔ ∃ a b : ℤ, ∀ j : ℤ, j < a ∨ b < j → IsZero (K.X j) := by
+  constructor
+  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
+    refine ⟨a, b, ?_⟩
+    intro j hj
+    rcases hj with hj | hj
+    · exact (isStrictlyGE_iff K a).1 ha j hj
+    · exact (isStrictlyLE_iff K b).1 hb j hj
+  · rintro ⟨a, b, hK⟩
+    exact ⟨⟨a, (isStrictlyGE_iff K a).2 (fun j hj => hK j (Or.inl hj))⟩,
+      ⟨b, (isStrictlyLE_iff K b).2 (fun j hj => hK j (Or.inr hj))⟩⟩
 
-instance : (CochainComplex.bounded C).IsClosedUnderIsomorphisms where
-  of_iso := by
-    rintro K L e ⟨a, b, hK⟩
-    exact ⟨a, b, fun j hj => (hK j hj).of_iso (HomologicalComplex.Hom.isoApp e j).symm⟩
+instance : (CochainComplex.bounded C).IsClosedUnderIsomorphisms := by
+  dsimp only [CochainComplex.bounded]
+  infer_instance
 
 /-- Let C be a category with zero morphisms. Define Bounded C as the full subcategory of
 CochainComplex C ℤ consisting of complexes whose terms vanish outside some finite integer
@@ -73,6 +84,7 @@ abbrev Bounded := (CochainComplex.bounded C).FullSubcategory
 term is zero, so the interval [0,0] is a support witness. -/
 theorem bounded_zero [HasZeroObject C] :
     CochainComplex.bounded C (0 : CochainComplex C ℤ) := by
+  apply (bounded_iff C _).2
   refine ⟨0, 0, ?_⟩
   intro j _
   exact (HomologicalComplex.eval C (.up ℤ) j).map_isZero
@@ -89,7 +101,7 @@ underlying cochain complex remains K. -/
 @[simps! obj]
 def of (K : CochainComplex C ℤ) (a b : ℤ)
     (hK : ∀ j : ℤ, j < a ∨ b < j → IsZero (K.X j)) : Bounded C :=
-  ⟨K, ⟨a, b, hK⟩⟩
+  ⟨K, (bounded_iff C K).2 ⟨a, b, hK⟩⟩
 
 /-- For a category C with zero morphisms, the canonical functor Bounded C → CochainComplex C ℤ
 sends a bounded object to its underlying cochain complex and a morphism to its underlying
@@ -210,9 +222,10 @@ the window [min(a,c),max(b,d)]. -/
 theorem bounded_biprod (K L : CochainComplex C ℤ)
     (hK : CochainComplex.bounded C K) (hL : CochainComplex.bounded C L) :
     CochainComplex.bounded C (K ⊞ L) := by
-  obtain ⟨a, b, hK⟩ := hK
-  obtain ⟨c, d, hL⟩ := hL
-  exact ⟨min a c, max b d, biprod_isZero_outside C K L a b c d hK hL⟩
+  obtain ⟨a, b, hK⟩ := (bounded_iff C K).1 hK
+  obtain ⟨c, d, hL⟩ := (bounded_iff C L).1 hL
+  exact (bounded_iff C _).2
+    ⟨min a c, max b d, biprod_isZero_outside C K L a b c d hK hL⟩
 
 namespace Bounded
 
@@ -260,8 +273,11 @@ for K is also a support interval for F(K), because F carries zero terms to zero 
 theorem bounded_mapHomologicalComplex_obj (K : CochainComplex C ℤ)
     (hK : CochainComplex.bounded C K) :
     CochainComplex.bounded D ((F.mapHomologicalComplex (.up ℤ)).obj K) := by
-  obtain ⟨a, b, hK⟩ := hK
-  exact ⟨a, b, fun j hj => F.map_isZero (hK j hj)⟩
+  change CochainComplex.plus D ((F.mapHomologicalComplex (.up ℤ)).obj K) ∧
+    CochainComplex.minus D ((F.mapHomologicalComplex (.up ℤ)).obj K)
+  constructor
+  · exact ((F.mapCochainComplexPlus).obj ⟨K, hK.1⟩).property
+  · exact ((F.mapCochainComplexMinus).obj ⟨K, hK.2⟩).property
 
 /-- For categories C,D with zero morphisms and F : C → D preserving them, the degreewise cochain
 functor restricts to Bounded C → Bounded D. It sends K^j to F(K^j), its differentials to

@@ -51,6 +51,21 @@ divisor of `x`, using the fundamental identity and the description of the places
 ## Main statement
 
 * `AlgebraicCurve.RationalFunctionField.stichtenothGenusExists`
+
+## Steps of Riemann–Roch proved along the way
+
+Under `RiemannGenusReachedAt γ D₀` (`deg D - ℓ(D)` attains its maximum `γ - 1`), following the
+adelic proof in A. V. Sutherland's MIT 18.782 notes, Lecture #22:
+
+* `AlgebraicCurve.finrank_adeleBdd_quotient`: `dim 𝔸(D₂)/𝔸(D₁) = deg D₂ - deg D₁` (Lemma 22.8);
+* `AlgebraicCurve.indexOfSpecialty_eq_of_genusReached`: Riemann's theorem in index form
+  (Theorem 22.11);
+* `AlgebraicCurve.genusFF_eq_of_genusReached`: `genusFF K F = γ`;
+* `AlgebraicCurve.weilDifferentialRankOne_of_genusReached`: every nonzero Weil differential
+  generates all Weil differentials over `F`, with a unique coefficient (the generation part of
+  Theorem 22.14);
+* `AlgebraicCurve.residuePairing_bijective_of_rankOne_max`: duality `L(W - D) ≅ Ω(D)` for a
+  maximal `W` (Theorem 22.20).
 -/
 
 namespace CurveGenus.RatFuncGenusExists
@@ -529,7 +544,19 @@ private theorem finrank_adeleBdd_quotient_single [IsCurveOver K F] (D : Divisor 
   exact ⟨Module.Finite.equiv (adeleBddQuotSingleEquivResidueField D P).symm,
     (adeleBddQuotSingleEquivResidueField D P).finrank_eq⟩
 
-private theorem finrank_adeleBdd_quotient [IsCurveOver K F] {D₁ D₂ : Divisor K F} (hD : D₁ ≤ D₂) :
+/-- **The adèle spaces of two divisors differ by the difference of degrees.** On a curve over `K`
+(`IsCurveOver K F`), for divisors `D₁ ≤ D₂` the quotient `𝔸(D₂) / 𝔸(D₁)` of the adèle spaces
+`adeleBdd D₂` and `adeleBdd D₁` is finite-dimensional over `K`, of dimension
+`deg D₂ - deg D₁`.
+
+Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
+21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
+Lemma 22.8, p. 3: "For any two divisors $A \le B$ we have
+$\mathbb{A}(A) \subseteq \mathbb{A}(B)$ and
+$\dim \mathbb{A}(B)/\mathbb{A}(A) = \deg B - \deg(A)$". -/
+public theorem _root_.AlgebraicCurve.finrank_adeleBdd_quotient [IsCurveOver K F]
+    {D₁ D₂ : Divisor K F}
+    (hD : D₁ ≤ D₂) :
     Module.Finite K (adeleBdd D₂ ⧸ (adeleBdd D₁).comap (adeleBdd D₂).subtype) ∧
       (finrank K (adeleBdd D₂ ⧸ (adeleBdd D₁).comap (adeleBdd D₂).subtype) : ℤ)
         = Divisor.degree D₂ - Divisor.degree D₁ := by
@@ -929,7 +956,19 @@ private theorem indexOfSpecialty_eq_zero_of_genusReached [IsCurveOver K F] [None
     Submodule.Quotient.subsingleton_iff.mpr rfl
   exact Module.finrank_zero_of_subsingleton
 
-private theorem indexOfSpecialty_eq_of_genusReached [IsCurveOver K F] [Nonempty (Place K F)]
+/-- **Riemann's theorem in index form.** On a curve over `K` with a place and `L(0)`
+finite-dimensional, assume that `deg D - ℓ(D)` attains its maximum `γ - 1` at `D₀`
+(`RiemannGenusReachedAt γ D₀`). Then for every divisor `D` the quotient `𝔸 / (𝔸(D) + F)` is
+finite-dimensional, and its dimension, the index of specialty `i(D)` (`indexOfSpecialty D`), is
+`ℓ(D) - (deg D + 1 - γ)`.
+
+Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
+21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
+Definition 22.4 ($i(D) := g - 1 - r(D)$), p. 2, Lemmas 22.9 and 22.10, p. 3, and
+Theorem 22.11, p. 4: "For any divisor $D \in \operatorname{Div}_k F$ we have
+$i(D) = \dim \mathbb{A}/(\mathbb{A}(D) + F)$". -/
+public theorem _root_.AlgebraicCurve.indexOfSpecialty_eq_of_genusReached [IsCurveOver K F]
+    [Nonempty (Place K F)]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
     {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀) (D : Divisor K F) :
     Module.Finite K (adeleSpace K F ⧸ adeleBddPrincipal K F D) ∧
@@ -975,6 +1014,33 @@ private theorem indexOfSpecialty_eq_of_genusReached [IsCurveOver K F] [Nonempty 
   rw [hieq]
   push_cast [hdimCA, hdimCB]
   linarith [hdimBA, heqD']
+
+/-- **The genus is the maximum of `deg D - ℓ(D) + 1`.** On a curve over `K` with a place, whose
+constants are `K` (`ConstantsAreBase K F`), if `deg D - ℓ(D)` attains its maximum `γ - 1` at `D₀`
+(`RiemannGenusReachedAt γ D₀`), then the genus `genusFF K F`, the index of specialty of the zero
+divisor, is `γ`.
+
+The proof: `genusFF K F = i(0)` (`AlgebraicCurve.genusFF_eq_indexOfSpecialty`), and Riemann's
+theorem in index form at `D = 0` gives `i(0) = ℓ(0) - 1 + γ = γ`, as `ℓ(0) = 1`.
+
+Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
+21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
+Definition 22.1, p. 1: "The genus of the curve $C/k$ is defined by
+$g := \max\{r(D) + 1 : D \in \operatorname{Div}_k(C)\}$", and the remark after Definition 22.4,
+p. 2, that $i(0) = g$. -/
+public theorem _root_.AlgebraicCurve.genusFF_eq_of_genusReached [IsCurveOver K F]
+    [Nonempty (Place K F)]
+    (hC : ConstantsAreBase K F) {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀) :
+    (genusFF K F : ℤ) = γ := by
+  have : FiniteDimensional K (LSpace (0 : Divisor K F)) :=
+    Module.finite_of_finrank_pos (by
+      change 0 < ell (0 : Divisor K F)
+      rw [ell_zero_eq_one_of_constantsAreBase hC]
+      exact one_pos)
+  rw [genusFF_eq_indexOfSpecialty, (indexOfSpecialty_eq_of_genusReached h 0).2,
+    ell_zero_eq_one_of_constantsAreBase hC, map_zero]
+  push_cast
+  ring
 
 private theorem gate_indexOfSpecialty_at_witness [IsCurveOver K F] [Nonempty (Place K F)]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
@@ -1179,7 +1245,19 @@ private theorem exists_weilSmul_eq_of_genusReached
   rw [hiD] at hdbl
   nlinarith [habsγ.1, habsγ.2, habsW.1, habsW.2]
 
-private theorem weilDifferentialRankOne_of_genusReached
+/-- **Every nonzero Weil differential generates all Weil differentials uniquely.** On a curve
+over `K` with a place and `L(0)` finite-dimensional, if `deg D - ℓ(D)` attains its maximum
+(`RiemannGenusReachedAt γ D₀`), then for a nonzero Weil differential `φ` and any Weil
+differential `μ` there is a unique `f ∈ F` with `μ = f φ` (`WeilDifferentialRankOne K F`).
+This is the generation part of Theorem 22.14 in the source below.
+
+Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
+21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
+Definition 22.12, p. 4, and Theorem 22.14 with its proof, p. 5. The theorem states "Let $F/k$ be a
+function field and let $\Omega$ be its space of Weil differentials. Then $\dim_F \Omega = 1$";
+its proof notes that $\Omega \neq 0$ and then shows that any two nonzero Weil differentials
+differ by a factor in $F$, which is the part stated here. -/
+public theorem _root_.AlgebraicCurve.weilDifferentialRankOne_of_genusReached
     {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀) :
     WeilDifferentialRankOne K F := by
   intro φ hφmem hφ0 μ hμmem
@@ -1221,6 +1299,30 @@ private theorem residuePairing_surjective_of_rankOne_max [HasPrincipalDivisors K
       rw [Finsupp.add_apply, Finsupp.neg_apply, hPord v] at hv
       rw [Finsupp.sub_apply]; linarith
     exact ⟨⟨f, hfL⟩, Subtype.ext hf.symm⟩
+
+
+/-- **Duality: `L(W - D)` is the space of Weil differentials of `D`.** Assume that every nonzero
+function has a principal divisor (`HasPrincipalDivisors K F`) and that every nonzero Weil
+differential generates all Weil differentials uniquely (`WeilDifferentialRankOne K F`), and let
+`φ` be a nonzero Weil differential in `Ω(W)` with `W` maximal: every `E` with `φ ∈ Ω(E)` has
+`E ≤ W`. Then for every divisor `D`, `f ↦ f φ` (`AlgebraicCurve.residuePairing`) is a bijection
+from `L(W - D)` onto `Ω(D)`.
+
+Source: A. V. Sutherland, *Introduction to Arithmetic Geometry* (MIT 18.782), Lecture #22 notes,
+21 November 2013 (<https://math.mit.edu/classes/18.782/2023sp/LectureNotes22.pdf>),
+Lemma 22.17, p. 6, and Theorem 22.20 (Duality), p. 7: "For any divisor $D$
+and canonical divisor $W = \operatorname{div} \omega$, the linear map
+$\varphi : L(W - D) \to \Omega(D)$ defined by $\varphi(f) = f\omega$ is an isomorphism of
+$k$-vector spaces". -/
+public theorem _root_.AlgebraicCurve.residuePairing_bijective_of_rankOne_max
+    [HasPrincipalDivisors K F]
+    (hRankOne : WeilDifferentialRankOne K F)
+    {W : Divisor K F} {φ : Module.Dual K (adeleSpace K F)}
+    (hφ : φ ∈ omegaSpace W) (hφ0 : φ ≠ 0)
+    (hWmax : ∀ E : Divisor K F, φ ∈ omegaSpace E → E ≤ W) (D : Divisor K F) :
+    Function.Bijective (residuePairing K F W D hφ) :=
+  ⟨residuePairing_injective W D hφ hφ0,
+    residuePairing_surjective_of_rankOne_max hRankOne hφ hφ0 hWmax D⟩
 
 end AlgebraicCurve
 

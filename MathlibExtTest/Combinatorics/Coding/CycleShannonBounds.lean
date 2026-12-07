@@ -20,6 +20,9 @@ example : ENNReal.rpow 343 ((5 : ℝ)⁻¹) ≤ shannonCapacityCycle 7 ∧
     shannonCapacityCycle 7 ≤ (7 : ENNReal) / 2 :=
   ⟨bmrrst1971LowerBound, shannon1956UpperBound⟩
 
+example : ENNReal.rpow 108 ((4 : ℝ)⁻¹) ≤ shannonCapacityCycle 7 :=
+  veselZerovnik2002LowerBound
+
 -- A one-letter code cannot have four codewords: its rate is its cardinality.
 example (A : CycleCode 7 1) : A.1.card ≤ 3 := by
   have hrate : (A.1.card : ENNReal) ≤ (7 : ENNReal) / 2 := by

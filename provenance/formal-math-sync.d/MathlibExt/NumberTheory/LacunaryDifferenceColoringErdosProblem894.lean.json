@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/LacunaryDifferenceColoringErdosProblem894.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fcc917dd12da853c6d86d86c60364f262dbc5aa18950d18f773a48d9d69833bf", "rationale": "Move the lacunary difference coloring predicate and proved theorem from WantedExt, retaining their names and statements. Also: Give the separate source path and pinned commit URL for the prior Lean formalization."}
+  ]
+}

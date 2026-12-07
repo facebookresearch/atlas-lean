@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.RepresentationTheory.Homological.GroupCohomology.CupProduct
+import MathlibExt.RepresentationTheory.Homological.GroupCohomology.CupProductLowDegree
+import MathlibExt.RepresentationTheory.Homological.GroupCohomology.CupProductNaturality
 import MathlibExt.RepresentationTheory.Homological.GroupCohomology.CupOneOneFunctoriality
 import Mathlib.Algebra.Group.TypeTags.Basic
 meta import Mathlib.Tactic.NormNum
@@ -20,8 +22,9 @@ The two coordinate characters of the additive square of a commutative ring are o
 for its trivial representation. Their cup has value one tensor one on the ordered basis
 pair and zero on the reversed pair. Every two-coboundary has equal values on these commuting
 elements, so the cup class is nonzero whenever the ring is nontrivial. The integer instance
-is a positive-degree cohomology product over a ring, and the all-degree cup cochain gives the
-same ordered coordinate. A nonidentity integer group map doubles the first coordinate.
+is a positive-degree cohomology product over a ring. The general graded cup agrees on the
+represented classes and is nonzero. A nonidentity integer group map doubles the public cup
+class and its ordered value; the reversed value remains zero.
 -/
 
 open CategoryTheory MonoidalCategory groupCohomology
@@ -135,6 +138,18 @@ example : tensorCoordinate R
   rw [first_ordered, second_ordered] at hc
   simpa [tensorCoordinate, smul_eq_mul] using hc
 
+private abbrev publicCup : H2 (T R) :=
+  (cup (G R) R (A R) (A R) 1 1).hom
+    (H1π (A R) (first R) ⊗ₜ[R] H1π (A R) (second R))
+
+private lemma publicCup_eq_cross : publicCup R = H2π (T R) (cross R) :=
+  cup_one_one_H1π (A R) (A R) (first R) (second R)
+
+/-- The public graded cup is nonzero on actual positive-degree cohomology classes. -/
+example [Nontrivial R] : publicCup R ≠ 0 := by
+  rw [publicCup_eq_cross]
+  exact cross_class_nonzero R
+
 end General
 
 private abbrev doubleFirst : G ℤ →* G ℤ where
@@ -147,6 +162,13 @@ private abbrev doubleFirst : G ℤ →* G ℤ where
 
 private abbrev resIdentity : Rep.res doubleFirst (A ℤ) ⟶ A ℤ :=
   Rep.ofHom ⟨LinearMap.id, fun g => by rfl⟩
+
+private abbrev tensorResIdentity : Rep.res doubleFirst (T ℤ) ⟶ T ℤ :=
+  resIdentity ⊗ₘ resIdentity
+
+private lemma tensorResIdentity_eq :
+    (Rep.resTensorIso doubleFirst (A ℤ) (A ℤ)).inv ≫ (resIdentity ⊗ₘ resIdentity) =
+      tensorResIdentity := rfl
 
 private lemma pulledCross :
     mapCocycles₂ (A := T ℤ) (B := T ℤ) doubleFirst (resIdentity ⊗ₘ resIdentity) (cross ℤ) =
@@ -171,6 +193,69 @@ private lemma pulledSecond (g : G ℤ) :
     resIdentity.hom ((second ℤ) (doubleFirst g)) at h
   exact h.trans (by rfl)
 
+private lemma pulledFirst_cocycle :
+    mapCocycles₁ doubleFirst resIdentity (first ℤ) = (2 : ℕ) • first ℤ := by
+  apply cocycles₁_ext
+  intro g
+  rw [pulledFirst]
+  change 2 * g.toAdd.1 = (2 : ℕ) • g.toAdd.1
+  simp only [nsmul_eq_mul, Nat.cast_ofNat]
+
+private lemma pulledSecond_cocycle :
+    mapCocycles₁ doubleFirst resIdentity (second ℤ) = second ℤ := by
+  apply cocycles₁_ext
+  intro g
+  exact pulledSecond g
+
+private lemma pulledFirst_class :
+    (map doubleFirst resIdentity 1).hom (H1π (A ℤ) (first ℤ)) =
+      (2 : ℕ) • H1π (A ℤ) (first ℤ) := by
+  have h := H1π_comp_map_apply (A := A ℤ) (B := A ℤ)
+    (f := doubleFirst) (φ := resIdentity) (first ℤ)
+  rw [pulledFirst_cocycle, map_nsmul] at h
+  exact h
+
+private lemma pulledSecond_class :
+    (map doubleFirst resIdentity 1).hom (H1π (A ℤ) (second ℤ)) =
+      H1π (A ℤ) (second ℤ) := by
+  have h := H1π_comp_map_apply (A := A ℤ) (B := A ℤ)
+    (f := doubleFirst) (φ := resIdentity) (second ℤ)
+  rw [pulledSecond_cocycle] at h
+  exact h
+
+private lemma publicCup_pullback_pair :
+    (map doubleFirst tensorResIdentity 2).hom (publicCup ℤ) =
+      (cup (G ℤ) ℤ (A ℤ) (A ℤ) 1 1).hom
+        ((map doubleFirst resIdentity 1).hom (H1π (A ℤ) (first ℤ)) ⊗ₜ[ℤ]
+          (map doubleFirst resIdentity 1).hom (H1π (A ℤ) (second ℤ))) := by
+  have hn := cup_naturality_of_hom (k := ℤ) doubleFirst resIdentity resIdentity 1 1
+  rw [tensorResIdentity_eq] at hn
+  have h := congrArg
+    (fun m : H1 (A ℤ) ⊗ H1 (A ℤ) ⟶ H2 (T ℤ) =>
+      m.hom (H1π (A ℤ) (first ℤ) ⊗ₜ[ℤ] H1π (A ℤ) (second ℤ))) hn
+  exact h
+
+private lemma publicCup_pullback_class :
+    (map doubleFirst tensorResIdentity 2).hom (publicCup ℤ) =
+      H2π (T ℤ) (mapCocycles₂ doubleFirst tensorResIdentity (cross ℤ)) := by
+  rw [publicCup_pullback_pair]
+  have hx := H1π_comp_map_apply (A := A ℤ) (B := A ℤ)
+    (f := doubleFirst) (φ := resIdentity) (first ℤ)
+  have hy := H1π_comp_map_apply (A := A ℤ) (B := A ℤ)
+    (f := doubleFirst) (φ := resIdentity) (second ℤ)
+  rw [hx, hy, cup_one_one_H1π]
+  exact congrArg (H2π (T ℤ)).hom pulledCross.symm
+
+/-- The actual nonidentity group pullback doubles the public cup class. -/
+example : (map doubleFirst tensorResIdentity 2).hom (publicCup ℤ) =
+    (2 : ℕ) • publicCup ℤ := by
+  rw [publicCup_pullback_pair, pulledFirst_class, pulledSecond_class]
+  change (cup (G ℤ) ℤ (A ℤ) (A ℤ) 1 1).hom
+      (((2 : ℕ) • H1π (A ℤ) (first ℤ)) ⊗ₜ[ℤ] H1π (A ℤ) (second ℤ)) =
+    (2 : ℕ) • (cup (G ℤ) ℤ (A ℤ) (A ℤ) 1 1).hom
+      (H1π (A ℤ) (first ℤ) ⊗ₜ[ℤ] H1π (A ℤ) (second ℤ))
+  simp only [two_nsmul, TensorProduct.add_tmul, map_add]
+
 private lemma pulledCup_coordinate :
     tensorCoordinate ℤ
       (cupCocycleOneOne (A ℤ) (A ℤ)
@@ -191,5 +276,37 @@ example : tensorCoordinate ℤ
       doubleFirst (resIdentity ⊗ₘ resIdentity) (cross ℤ)) (e₁ ℤ, e₂ ℤ)) = 2 :=
   (congrArg (fun z : cocycles₂ (T ℤ) => tensorCoordinate ℤ (z (e₁ ℤ, e₂ ℤ)))
     pulledCross).trans pulledCup_coordinate
+
+private lemma pulledCup_reverse :
+    tensorCoordinate ℤ
+      ((mapCocycles₂ doubleFirst tensorResIdentity (cross ℤ)) (e₂ ℤ, e₁ ℤ)) = 0 := by
+  rw [pulledCross]
+  have h := congrArg (tensorCoordinate ℤ)
+    (cupCocycleOneOne_apply (A ℤ) (A ℤ)
+      (mapCocycles₁ doubleFirst resIdentity (first ℤ))
+      (mapCocycles₁ doubleFirst resIdentity (second ℤ)) (e₂ ℤ) (e₁ ℤ))
+  rw [pulledFirst, pulledSecond] at h
+  exact h.trans (by
+    change (TensorProduct.lid ℤ ℤ) ((0 : ℤ) ⊗ₜ[ℤ] (0 : ℤ)) = 0
+    simp)
+
+/-- The doubled public cup class is nonzero: its ordered value is two and reversed value zero. -/
+example : (map doubleFirst tensorResIdentity 2).hom (publicCup ℤ) ≠ 0 := by
+  rw [publicCup_pullback_class]
+  intro hz
+  obtain ⟨f, hf⟩ := (H2π_eq_zero_iff
+    (mapCocycles₂ doubleFirst tensorResIdentity (cross ℤ))).1 hz
+  have hfwd := congrFun hf (e₁ ℤ, e₂ ℤ)
+  have hrev := congrFun hf (e₂ ℤ, e₁ ℤ)
+  have heq : (mapCocycles₂ doubleFirst tensorResIdentity (cross ℤ)) (e₁ ℤ, e₂ ℤ) =
+      (mapCocycles₂ doubleFirst tensorResIdentity (cross ℤ)) (e₂ ℤ, e₁ ℤ) :=
+    hfwd.symm.trans ((boundary_symmetric ℤ f (e₁ ℤ) (e₂ ℤ)).trans hrev)
+  have hc := congrArg (tensorCoordinate ℤ) heq
+  have hforward : tensorCoordinate ℤ
+      ((mapCocycles₂ doubleFirst tensorResIdentity (cross ℤ)) (e₁ ℤ, e₂ ℤ)) = 2 :=
+    (congrArg (fun z : cocycles₂ (T ℤ) => tensorCoordinate ℤ (z (e₁ ℤ, e₂ ℤ)))
+      pulledCross).trans pulledCup_coordinate
+  rw [hforward, pulledCup_reverse] at hc
+  norm_num at hc
 
 end CupOneOneNonzeroTests

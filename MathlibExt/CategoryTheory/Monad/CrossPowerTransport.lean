@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
-public import MathlibExt.CategoryTheory.Monad.Coresolution
+public import MathlibExt.CategoryTheory.Monad.Bar
 
 /-!
 # Monad power comparisons across a functor
@@ -18,15 +18,14 @@ A natural isomorphism `T ⋙ J ≅ J ⋙ S` compares `J(T^n F)` with `S^n(J F)` 
 powers. The recursive coordinates are natural in `F`.
 
 If the comparison also respects monad units, it commutes with unit insertion at every
-position. Composition of three compatible coordinate squares gives the final comparison
-square, including reversal of the last isomorphism.
+position.
 -/
 
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
 universe uC vC uD vD
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory
 
 namespace CategoryTheory.Monad
 
@@ -111,28 +110,5 @@ theorem crossMonadPowerIso_etaAtPos {C : Type uC} [Category.{vC} C]
               (Monad.monadPow S (n + 1)).map (e.hom.app F) :=
             Monad.etaAtPos_naturality S n j (e.hom.app F)
           rw [← Category.assoc, ih j (T.obj F), Category.assoc, ← hn, ← Category.assoc]
-
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Three compatible coordinate squares compose.
-
-Two forward coordinate squares and a third square with reversed endpoint isomorphism give the
-commutative square for the composite coordinate isomorphism. -/
-theorem threeCoordinateSquares {C : Type uC} [Category.{vC} C]
-    {A₀ A₁ B₀ B₁ C₀ C₁ D₀ D₁ : C}
-    (f : A₀ ⟶ A₁) (g : B₀ ⟶ B₁) (h : C₀ ⟶ C₁) (k : D₀ ⟶ D₁)
-    (a₀ : A₀ ≅ B₀) (a₁ : A₁ ≅ B₁) (b₀ : B₀ ≅ C₀) (b₁ : B₁ ≅ C₁)
-    (c₀ : D₀ ≅ C₀) (c₁ : D₁ ≅ C₁)
-    (ha : f ≫ a₁.hom = a₀.hom ≫ g)
-    (hb : g ≫ b₁.hom = b₀.hom ≫ h)
-    (hc : k ≫ c₁.hom = c₀.hom ≫ h) :
-    f ≫ (a₁ ≪≫ b₁ ≪≫ c₁.symm).hom = (a₀ ≪≫ b₀ ≪≫ c₀.symm).hom ≫ k := by
-  have hab : f ≫ a₁.hom ≫ b₁.hom = a₀.hom ≫ b₀.hom ≫ h := by
-    rw [← Category.assoc, ha, Category.assoc, hb]
-  rw [← cancel_mono c₁.hom]
-  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id,
-    Category.comp_id]
-  rw [hc]
-  simp only [← Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  simpa only [Category.assoc] using hab
 
 end CategoryTheory.Monad

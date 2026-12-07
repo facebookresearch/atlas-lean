@@ -31,6 +31,7 @@ public import Mathlib.Logic.Equiv.Defs
 public import Mathlib.Logic.Equiv.Prod
 public import MathlibExt.CategoryTheory.NerveSingleObj
 public import MathlibExt.CategoryTheory.Monad.MonoidalBar
+public import MathlibExt.CategoryTheory.Monad.CartesianClassifyingBarNaturality
 public import MathlibExt.AlgebraicTopology.SimplicialObject.FromData
 public import MathlibExt.AlgebraicTopology.SimplicialObject.DataEvaluation
 public import MathlibExt.AlgebraicTopology.SimplicialObject.DataIso
@@ -80,21 +81,24 @@ The one-point type PUnit is a left module over the cartesian monoid object G, wi
 action map. -/
 @[instance_reducible]
 noncomputable def pointModObj : ModObj (M := G) (X := (PUnit : Type u)) :=
-  ModObj.trivialAction G PUnit
+  ClassifyingBar.pointModObj (MonTypeEquivalenceMon.inverse.obj (MonCat.of G))
 
 attribute [local instance] pointModObj
+
+noncomputable section
 
 /-- The trivial right action on the point.
 
 The right action PUnit × G → PUnit is the unique map to the point. -/
-def ractPt : PUnit ⊗ G ⟶ (PUnit : Type u) := ↾(fun _ => PUnit.unit)
+def ractPt : PUnit ⊗ G ⟶ (PUnit : Type u) :=
+  ClassifyingBar.pointRightAction (MonTypeEquivalenceMon.inverse.obj (MonCat.of G))
 
 /-- The right unit law of the point action.
 
 Acting on the point by the monoid unit equals the cartesian right unitor. -/
 theorem ractPt_one :
-    (PUnit ◁ MonObj.one (X := G)) ≫ ractPt G = (ρ_ (PUnit : Type u)).hom := by
-  ext x
+    (PUnit ◁ MonObj.one (X := G)) ≫ ractPt G = (ρ_ (PUnit : Type u)).hom :=
+  ClassifyingBar.pointRightAction_one (MonTypeEquivalenceMon.inverse.obj (MonCat.of G))
 
 /-- The associativity law of the point right action.
 
@@ -102,8 +106,10 @@ The two maps from (PUnit × G) × G to PUnit, obtained by multiplying in G or ac
 agree after the cartesian associator. -/
 theorem ractPt_assoc :
     (α_ PUnit G G).hom ≫ (PUnit ◁ MonObj.mul (X := G)) ≫ ractPt G =
-      (ractPt G ▷ G) ≫ ractPt G := by
-  ext x
+      (ractPt G ▷ G) ≫ ractPt G :=
+  ClassifyingBar.pointRightAction_assoc (MonTypeEquivalenceMon.inverse.obj (MonCat.of G))
+
+end
 
 open Opposite
 
@@ -845,9 +851,10 @@ noncomputable def barEvalData (a : Discrete PUnit.{1}) :
     SimplicialObject.Data (Type u) :=
   (SimplicialObject.Data.evalFunctor a).obj
     (barData (tensorMonad G)
-      (rightModuleOfRightAction PUnit G (ractPt G) (ractPt_one G)
-        (ractPt_assoc G))
-      (leftPointModule G PUnit))
+      (ClassifyingBar.pointRightModule
+        (MonTypeEquivalenceMon.inverse.obj (MonCat.of G)))
+      (ClassifyingBar.pointLeftModule
+        (MonTypeEquivalenceMon.inverse.obj (MonCat.of G))))
 
 /-- Tuple coordinates of the evaluated classifying bar.
 
@@ -916,9 +923,10 @@ theorem barTuple_zero_face (a : Discrete PUnit.{1}) :
       rightActionPow (tensorMonad G)
         (rightModuleOfRightAction PUnit G (ractPt G) (ractPt_one G)
           (ractPt_assoc G)) n PUnit := by
-    simp only [barEvalData, SimplicialObject.Data.evalFunctor_obj_δ,
+    simp only [barEvalData, SimplicialObject.Data.evalFunctor,
+      SimplicialObject.Data.mapFunctor_obj_δ,
       barData_δ_app]
-    exact barFaceApp_of_val_zero (by simp)
+    exact barFaceApp_of_val_zero (n := n) (a := a) (i := (0 : Fin (n + 2))) rfl
   rw [hδm, barTupleEquiv_gen_fst, barTupleEquiv_gen_fst]
   exact genZeroFst G n (PUnit.{u+1} : Type u)
     ((rCastOut G ((monadPow (tensorMonad G) (n + 1)).obj PUnit))
@@ -938,7 +946,8 @@ theorem barTuple_last_face (a : Discrete PUnit.{1}) (n : ℕ)
         (ractPt_assoc G)).functor.map
         ((monadPow (tensorMonad G) n).map
           ((leftPointModule G PUnit).action.app a)) := by
-    simp only [barEvalData, SimplicialObject.Data.evalFunctor_obj_δ,
+    simp only [barEvalData, SimplicialObject.Data.evalFunctor,
+      SimplicialObject.Data.mapFunctor_obj_δ,
       barData_δ_app]
     exact barFaceApp_of_val_last hL
   rw [hδ, barTupleEquiv_gen_fst, barTupleEquiv_gen_fst]
@@ -960,7 +969,8 @@ theorem barTuple_middle_face (a : Discrete PUnit.{1}) (n : ℕ)
       (rightModuleOfRightAction PUnit G (ractPt G) (ractPt_one G)
         (ractPt_assoc G)).functor.map
         (barMuAtPos (tensorMonad G) n k PUnit) := by
-    simp only [barEvalData, SimplicialObject.Data.evalFunctor_obj_δ,
+    simp only [barEvalData, SimplicialObject.Data.evalFunctor,
+      SimplicialObject.Data.mapFunctor_obj_δ,
       barData_δ_app]
     exact barFaceApp_of_middle hk
   rw [hδ, barTupleEquiv_gen_fst, barTupleEquiv_gen_fst, barMuAtPos_rev]
@@ -987,7 +997,8 @@ theorem barTuple_degen (a : Discrete PUnit.{1}) (n : ℕ)
       (rightModuleOfRightAction PUnit G (ractPt G) (ractPt_one G)
         (ractPt_assoc G)).functor.map
         (barEtaAtPos (tensorMonad G) n i PUnit) := by
-    simp only [barEvalData, SimplicialObject.Data.evalFunctor_obj_σ,
+    simp only [barEvalData, SimplicialObject.Data.evalFunctor,
+      SimplicialObject.Data.mapFunctor_obj_σ,
       barData_σ_app]
     exact barData_σ_app (tensorMonad G)
       (rightModuleOfRightAction PUnit G (ractPt G) (ractPt_one G)

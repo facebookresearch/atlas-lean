@@ -16,6 +16,7 @@ public import Mathlib.NumberTheory.Divisors
 public import Mathlib.RingTheory.PowerSeries.Inverse
 
 public import MathlibExt.NumberTheory.SquareRepresentationCongruences
+public import MathlibExt.NumberTheory.SquareRepresentationWindow
 public import MathlibExt.NumberTheory.SquareTriangularRepresentationDivisibility
 public import MathlibExt.NumberTheory.TriangularRepresentationWindow
 public import MathlibExt.NumberTheory.SquaresTriangularRepresentationsSumOfSquaresRepCountIntegerRoot
@@ -52,18 +53,6 @@ Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
 public theorem sumOfTriangularRepCount_one (n : ℕ) :
     sumOfTriangularRepCount 1 n = PowerSeries.coeff n triangularThetaSeries := by
   simp [sumOfTriangularRepCount]
-
-/-- **Window congruence for sums of squares.** For an integer $k$, let $r_k(n)$ be the coefficient
-of $q^n$ in $\theta(q)^k$, where $\theta(q) = \sum_{m \in \mathbb{Z}} q^{m^2}$. Let $n \ge 1$, let
-$p$ be an odd prime with $p - 1 \ge n + 1$, and let $s \ge p$ be an integer. Then $p$ divides
-$\sum_{i=0}^{p-1} r_{s-i}(n)$.
-
-Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
-Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
-26 (2026), Article A93, Theorem 5 (`integers-2026-A93-thm-5`). -/
-public theorem_wanted sum_sumOfSquaresRepCount_window {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime)
-    (hp2 : p ≠ 2) (hpn : n + 1 ≤ p - 1) {s : ℤ} (hs : (p : ℤ) ≤ s) :
-    (p : ℤ) ∣ ∑ i ∈ Finset.range p, sumOfSquaresRepCount (s - i) n
 
 /-- **Logarithmic coefficients of the triangular theta series.** For a natural number $n$, let
 $b_n$ be the rational number
@@ -132,23 +121,6 @@ public theorem_wanted sumOfTriangularRepCount_succ (k : ℤ) (n : ℕ) :
     (sumOfTriangularRepCount k (n + 1) : ℚ) =
       ∑ j ∈ Finset.range (n + 1),
         (k : ℚ) * (j + 1) * triangularLogCoeff (j + 1) / (n + 1) * sumOfTriangularRepCount k (n - j)
-
-/-- **Integer roots of triangular representation numbers.** For an integer $k$, let $t_k(n)$ be the
-coefficient of $q^n$ in $\psi(q)^k$, where $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$. For every
-natural number $n$ there is a polynomial $P(z) = \sum_i a_i z^i$ with integer coefficients such that
-$P(z) = n!\, t_z(n)$ for every integer $z$, and every nonzero integer $k$ with $t_k(n) = 0$ divides
-$a_1$ and satisfies $|k| < 2 |a_i|^{1/(n-i)}$ for some $i < n$.
-
-For $n \ge 1$ the bound says $|k| < 2 \max_{0 \le i \le n-1} |a_i|^{1/(n-i)}$.
-
-Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
-Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
-26 (2026), Article A93, Theorem 10 (`integers-2026-A93-thm-10`). -/
-public theorem_wanted sumOfTriangularRepCount_integer_root (n : ℕ) :
-    ∃ P : Polynomial ℤ, (∀ z : ℤ, P.eval z = n.factorial * sumOfTriangularRepCount z n) ∧
-      ∀ k : ℤ, k ≠ 0 → sumOfTriangularRepCount k n = 0 →
-        k ∣ P.coeff 1 ∧
-          ∃ i < n, (|k| : ℝ) < 2 * (|P.coeff i| : ℝ) ^ ((1 : ℝ) / ((n : ℝ) - i))
 
 end
 

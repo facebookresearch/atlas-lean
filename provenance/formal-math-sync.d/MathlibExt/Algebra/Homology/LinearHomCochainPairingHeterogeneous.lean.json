@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/LinearHomCochainPairingHeterogeneous.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "40e7df510ae1263d2d2c19b00529acd0e12b2399fa1ba706dc3b8cfa030509de",
+      "rationale": "The associativity diagram theorem is a short specialization of the existing generic linear Yoneda theorem. The heterogeneous left/right unit laws retain the original chain-counit and coefficient-unit hypotheses and output comparisons. The redundant monoidal instance and file-wide backward-transparency overrides are removed; native tensor objects, associators, degree transports, coefficient maps and common-universe contracts remain. Immutable upstream fields are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "2daa2083d8f85a6b5e98b816f29181aa278003868ab1f367cabe320420678ef0"
+    }
+  ]
+}

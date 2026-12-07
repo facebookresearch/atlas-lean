@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/HomologyMapComponent.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "afe78ec76da399f76809f12718c9b648b7f6d6b4a00b76c523c40fd1c2f8ad78",
+      "rationale": "The homology map of a short-complex morphism depends only on its middle component. The general zero-morphism-category statement uses the native short-complex API, while complex-level clients reuse the existing CyclicComplexHomology laws.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "e4313fb3aa1e447732ebef7143b5b3e86b36f82b71271c3aa87790d2cee4f794"
+    }
+  ]
+}

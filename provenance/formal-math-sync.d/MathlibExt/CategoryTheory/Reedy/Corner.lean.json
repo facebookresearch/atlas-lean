@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Reedy/Corner.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "28a7f026592bf95987fa4bfb7fc5f78d245215cd9edf08cd4d8d60e7b29e25d2", "rationale": "Reflow the literal source to satisfy the pinned Lean style gate; the original declarations and proofs are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "b8a2436bc795be8a548e8c4627578b7f97b9bdc2ba9a3f17e64f37502f2bad81"}
+  ]
+}

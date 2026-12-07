@@ -59,35 +59,32 @@ private theorem sum_sqrt_mul_sqrt (p q : S → ℝ) (hp0 : ∀ x, 0 ≤ p x) :
     ∑ x, Real.sqrt (p x) * Real.sqrt (q x) = bhattacharyyaCoeff p q :=
   Finset.sum_congr rfl fun x _ => (Real.sqrt_mul (hp0 x) _).symm
 
+/-- For nonnegative `p` and `q` with `∑ x, p x = 1` and `∑ x, q x = 1`, and a sign `ε` with
+`ε ^ 2 = 1`, `∑ x, (√(p x) + ε * √(q x)) ^ 2 = 2 + 2 * ε * bhattacharyyaCoeff p q`. -/
+private theorem sum_sqrt_add_mul_sqrt_sq (p q : S → ℝ)
+    (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x)
+    (hp1 : ∑ x, p x = 1) (hq1 : ∑ x, q x = 1) (ε : ℝ) (hε : ε ^ 2 = 1) :
+    ∑ x, (Real.sqrt (p x) + ε * Real.sqrt (q x)) ^ 2 = 2 + 2 * ε * bhattacharyyaCoeff p q := by
+  have e : ∀ x, (Real.sqrt (p x) + ε * Real.sqrt (q x)) ^ 2 =
+      p x + q x + 2 * ε * (Real.sqrt (p x) * Real.sqrt (q x)) := by
+    intro x
+    rw [add_sq, mul_pow, hε, one_mul, Real.sq_sqrt (hp0 x), Real.sq_sqrt (hq0 x)]
+    ring
+  rw [Finset.sum_congr rfl fun x _ => e x, Finset.sum_add_distrib, Finset.sum_add_distrib,
+    ← Finset.mul_sum, sum_sqrt_mul_sqrt p q hp0, hp1, hq1]
+  ring
+
 private theorem sum_sub_sq (p q : S → ℝ)
     (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x)
     (hp1 : ∑ x, p x = 1) (hq1 : ∑ x, q x = 1) :
     ∑ x, (Real.sqrt (p x) - Real.sqrt (q x)) ^ 2 = 2 - 2 * bhattacharyyaCoeff p q := by
-  have e : ∀ x, (Real.sqrt (p x) - Real.sqrt (q x)) ^ 2 =
-      p x + q x - 2 * (Real.sqrt (p x) * Real.sqrt (q x)) := by
-    intro x
-    have h : (Real.sqrt (p x) - Real.sqrt (q x)) ^ 2
-        = Real.sqrt (p x) ^ 2 + Real.sqrt (q x) ^ 2
-          - 2 * (Real.sqrt (p x) * Real.sqrt (q x)) := by ring
-    rw [h, Real.sq_sqrt (hp0 x), Real.sq_sqrt (hq0 x)]
-  rw [Finset.sum_congr rfl fun x _ => e x, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-    ← Finset.mul_sum, sum_sqrt_mul_sqrt p q hp0, hp1, hq1]
-  ring
+  simpa [← sub_eq_add_neg] using sum_sqrt_add_mul_sqrt_sq p q hp0 hq0 hp1 hq1 (-1) neg_one_sq
 
 private theorem sum_add_sq (p q : S → ℝ)
     (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x)
     (hp1 : ∑ x, p x = 1) (hq1 : ∑ x, q x = 1) :
     ∑ x, (Real.sqrt (p x) + Real.sqrt (q x)) ^ 2 = 2 + 2 * bhattacharyyaCoeff p q := by
-  have e : ∀ x, (Real.sqrt (p x) + Real.sqrt (q x)) ^ 2 =
-      p x + q x + 2 * (Real.sqrt (p x) * Real.sqrt (q x)) := by
-    intro x
-    have h : (Real.sqrt (p x) + Real.sqrt (q x)) ^ 2
-        = Real.sqrt (p x) ^ 2 + Real.sqrt (q x) ^ 2
-          + 2 * (Real.sqrt (p x) * Real.sqrt (q x)) := by ring
-    rw [h, Real.sq_sqrt (hp0 x), Real.sq_sqrt (hq0 x)]
-  rw [Finset.sum_congr rfl fun x _ => e x, Finset.sum_add_distrib, Finset.sum_add_distrib,
-    ← Finset.mul_sum, sum_sqrt_mul_sqrt p q hp0, hp1, hq1]
-  ring
+  simpa using sum_sqrt_add_mul_sqrt_sq p q hp0 hq0 hp1 hq1 1 (one_pow 2)
 
 /-- `|a - b| = |√a - √b| (√a + √b)` for nonnegative `a` and `b`. -/
 private theorem abs_sub_eq (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :

@@ -1,0 +1,10 @@
+# Stochastic approximation and temporal-difference learning
+
+Tsitsiklis's asynchronous stochastic-approximation iteration with the boundedness and convergence of its iterates, the convergence of tabular Q-learning and TD(0) that follows from it, the convergence of linear TD(λ) on absorbing chains, and the single-cue error-correction rule as TD(0) with zero discount.
+
+- [Boundedness of asynchronous stochastic-approximation iterates](boundedness-of-asynchronous-stochastic-approximation-iterate.md)
+- [Asynchronous stochastic approximation: convergence by box shrinking](asynchronous-stochastic-approximation-convergence-by-box-shr.md)
+- [Tabular Q-learning and TD(0) converge](tabular-q-learning-and-td-converge.md)
+- [Single-cue error-correction learning and zero-discount TD(0)](td0-with-zero-discount-is-error-correction-learning.md)
+- [Return-based off-policy learning](return-based-off-policy-learning/README.md)
+- [Two forms of the state–action transition operator of a stochastic policy](state-action-kernel-mul-vec-apply.md)

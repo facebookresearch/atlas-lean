@@ -39,103 +39,18 @@ namespace CategoryTheory.SimplicialObject.Data
 
 variable {A : Type u₁} [Category.{v₁} A] {D : Type u₂} [Category.{v₂} D]
 
-/-- Let A,D be categories with independent object and morphism universes. Let X be simplicial
-face-and-degeneracy data in the functor category A→D, with degree functors X_n, natural faces
-d_i:X_{n+1}→X_n and degeneracies s_i:X_n→X_{n+1}. For a∈A, this evaluated datum has degree-n
-object X_n(a), face (d_i)_a and degeneracy (s_i)_a. Applying component evaluation to the
-natural-transformation identities gives all simplicial identities in D. -/
-def evalObj (a : A) (X : Data (A ⥤ D)) : Data D where
-  obj n := (X.obj n).obj a
-  δ i := (X.δ i).app a
-  σ i := (X.σ i).app a
-  δ_comp_δ h := by
-    exact congrArg (fun f => f.app a) (X.δ_comp_δ h)
-  δ_comp_σ_of_le h := by
-    exact congrArg (fun f => f.app a) (X.δ_comp_σ_of_le h)
-  δ_comp_σ_self := by
-    intro n i
-    exact congrArg (fun f => f.app a) (X.δ_comp_σ_self (i := i))
-  δ_comp_σ_succ := by
-    intro n i
-    exact congrArg (fun f => f.app a) (X.δ_comp_σ_succ (i := i))
-  δ_comp_σ_of_gt h := by
-    exact congrArg (fun f => f.app a) (X.δ_comp_σ_of_gt h)
-  σ_comp_σ h := by
-    exact congrArg (fun f => f.app a) (X.σ_comp_σ h)
+/-- Evaluation of simplicial data uses the canonical functor-map construction. -/
+abbrev evalObj (a : A) (X : Data (A ⥤ D)) : Data D :=
+  mapObj ((evaluation A D).obj a) X
 
-@[simp]
-theorem evalObj_obj (a : A) (X : Data (A ⥤ D)) (n : ℕ) :
-    (evalObj a X).obj n = (X.obj n).obj a :=
-  rfl
+/-- Evaluation of a data morphism uses the canonical mapped morphism. -/
+abbrev evalHom (a : A) {X Y : Data (A ⥤ D)} (f : X ⟶ Y) :
+    evalObj a X ⟶ evalObj a Y :=
+  mapHom ((evaluation A D).obj a) f
 
-@[simp]
-theorem evalObj_δ (a : A) (X : Data (A ⥤ D)) {n : ℕ} (i : Fin (n + 2)) :
-    (evalObj a X).δ i = (X.δ i).app a :=
-  rfl
-
-@[simp]
-theorem evalObj_σ (a : A) (X : Data (A ⥤ D)) {n : ℕ} (i : Fin (n + 1)) :
-    (evalObj a X).σ i = (X.σ i).app a :=
-  rfl
-
-/-- Let A,D be categories with independent object and morphism universes. For data X,Y in A→D, a
-morphism f:X→Y and a∈A, the evaluated data morphism has degree-n component
-(f_n)_a:X_n(a)→Y_n(a). It commutes with the evaluated faces and degeneracies. -/
-def evalHom (a : A) {X Y : Data (A ⥤ D)} (f : X ⟶ Y) :
-    evalObj a X ⟶ evalObj a Y where
-  app n := (f.app n).app a
-  w_δ := by
-    intro n i
-    exact congrArg (fun g => g.app a) (f.w_δ i)
-  w_σ := by
-    intro n i
-    exact congrArg (fun g => g.app a) (f.w_σ i)
-
-@[simp]
-theorem evalHom_app (a : A) {X Y : Data (A ⥤ D)} (f : X ⟶ Y) (n : ℕ) :
-    (evalHom a f).app n = (f.app n).app a :=
-  rfl
-
-theorem evalHom_id (a : A) (X : Data (A ⥤ D)) :
-    evalHom a (𝟙 X) = 𝟙 (evalObj a X) := by
-  apply Hom.ext
-  intro n
-  rfl
-
-theorem evalHom_comp {X Y Z : Data (A ⥤ D)} (a : A) (f : X ⟶ Y) (g : Y ⟶ Z) :
-    evalHom a (f ≫ g) = evalHom a f ≫ evalHom a g := by
-  apply Hom.ext
-  intro n
-  rfl
-
-/-- Let A,D be categories with independent object and morphism universes. For a∈A, evaluation
-defines a functor Data(A→D)→Data(D), sending degree functor X_n to X_n(a) and data morphism f to
-components (f_n)_a. Identity and composition are preserved. -/
-def evalFunctor (a : A) : Data (A ⥤ D) ⥤ Data D where
-  obj X := evalObj a X
-  map f := evalHom a f
-  map_id X := evalHom_id a X
-  map_comp f g := evalHom_comp a f g
-
-@[simp]
-theorem evalFunctor_obj_obj (a : A) (X : Data (A ⥤ D)) (n : ℕ) :
-    ((evalFunctor a).obj X).obj n = (X.obj n).obj a :=
-  rfl
-
-@[simp]
-theorem evalFunctor_obj_δ (a : A) (X : Data (A ⥤ D)) {n : ℕ} (i : Fin (n + 2)) :
-    ((evalFunctor a).obj X).δ i = (X.δ i).app a :=
-  rfl
-
-@[simp]
-theorem evalFunctor_obj_σ (a : A) (X : Data (A ⥤ D)) {n : ℕ} (i : Fin (n + 1)) :
-    ((evalFunctor a).obj X).σ i = (X.σ i).app a :=
-  rfl
-
-@[simp]
-theorem evalFunctor_map_app (a : A) {X Y : Data (A ⥤ D)} (f : X ⟶ Y) (n : ℕ) :
-    ((evalFunctor a).map f).app n = (f.app n).app a :=
-  rfl
+/-- Evaluation on the data category is the canonical functor induced by evaluation. -/
+abbrev evalFunctor (a : A) : Data (A ⥤ D) ⥤ Data D :=
+  mapFunctor ((evaluation A D).obj a)
 
 /-- Let A,D be categories with independent object and morphism universes. Let X be simplicial
 face-and-degeneracy data in the functor category A→D, with degree functors X_n, natural faces
@@ -474,46 +389,13 @@ theorem uncurryFunctor_map_app_app {X Y : A ⥤ Data D} (α : X ⟶ Y) (n : ℕ)
 
 /-- Let A,D be categories with independent object and morphism universes. Let X be simplicial
 face-and-degeneracy data in the functor category A→D, with degree functors X_n, natural faces
-d_i:X_{n+1}→X_n and degeneracies s_i:X_n→X_{n+1}. For a∈A and a simplex morphism f:[m]→[n],
-evaluating the map of the associated simplicial object along fᵒᵖ equals the map along fᵒᵖ of the
-associated evaluated datum. Both maps have source X_n(a) and target X_m(a). -/
-theorem evalToSimplicial_map_eq (X : Data (A ⥤ D)) (a : A)
-    {m n : SimplexCategory} (f : m ⟶ n) :
-    (X.toSimplicialObject ⋙ (evaluation A D).obj a).map f.op =
-      (((evalFunctor a).obj X).toSimplicialObject).map f.op :=
-  (toSimplicialObject_mapObj_map ((evaluation A D).obj a) X (f := f.op)).symm
-
-/-- Let A,D be categories with independent object and morphism universes. Let X be simplicial
-face-and-degeneracy data in the functor category A→D, with degree functors X_n, natural faces
 d_i:X_{n+1}→X_n and degeneracies s_i:X_n→X_{n+1}. For a∈A, evaluating the associated simplicial
 object of X is naturally isomorphic to the simplicial object associated to its evaluated data at
 a. Every simplex component of this comparison is identity. -/
-noncomputable def evalToSimplicialIso (X : Data (A ⥤ D)) (a : A) :
+noncomputable abbrev evalToSimplicialIso (X : Data (A ⥤ D)) (a : A) :
     (X.toSimplicialObject ⋙ (evaluation A D).obj a) ≅
       (((evalFunctor a).obj X).toSimplicialObject) :=
-  (toSimplicialFunctor_mapFunctorIso ((evaluation A D).obj a)).app X
-
-/-- Let A,D be categories with independent object and morphism universes. Let X be simplicial
-face-and-degeneracy data in the functor category A→D, with degree functors X_n, natural faces
-d_i:X_{n+1}→X_n and degeneracies s_i:X_n→X_{n+1}. For a∈A and Δ∈SimplexCategoryᵒᵖ, the forward
-component of the comparison between associated simplicial objects after evaluation is id on the
-common degree object X_{dim Δ}(a). -/
-@[simp]
-theorem evalToSimplicialIso_hom_app (X : Data (A ⥤ D)) (a : A)
-    (Δ : SimplexCategoryᵒᵖ) :
-    (evalToSimplicialIso X a).hom.app Δ = 𝟙 _ :=
-  rfl
-
-/-- Let A,D be categories with independent object and morphism universes. Let X be simplicial
-face-and-degeneracy data in the functor category A→D, with degree functors X_n, natural faces
-d_i:X_{n+1}→X_n and degeneracies s_i:X_n→X_{n+1}. For a∈A and Δ∈SimplexCategoryᵒᵖ, the inverse
-component of the evaluation/associated-simplicial-object comparison is the identity of X_{dim
-Δ}(a). -/
-@[simp]
-theorem evalToSimplicialIso_inv_app (X : Data (A ⥤ D)) (a : A)
-    (Δ : SimplexCategoryᵒᵖ) :
-    (evalToSimplicialIso X a).inv.app Δ = 𝟙 _ :=
-  rfl
+  toSimplicialObject_mapObjIso ((evaluation A D).obj a) X
 
 end CategoryTheory.SimplicialObject.Data
 

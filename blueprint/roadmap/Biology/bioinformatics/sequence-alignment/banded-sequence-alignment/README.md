@@ -25,3 +25,5 @@
 - [Alignment score is at most minus the number of gap columns](alignment-score-le-neg-gap-columns.md)
 - [The band lemma](is-banded-of-neg-le-alignment-score.md)
 - [The banded optimum is exact](banded-score-eq-nw-score-of-neg-le.md)
+- [Banded edit distance](banded-edit-distance.md)
+- [Correctness and cost of the banded edit distance](banded-edit-distance-eq.md)

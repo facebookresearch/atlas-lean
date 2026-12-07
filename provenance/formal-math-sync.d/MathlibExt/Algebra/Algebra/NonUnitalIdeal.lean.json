@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Algebra/NonUnitalIdeal.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f64082a80100425b5a07db46cf31f952a51fd0c85d31e826bc9995120a101837",
+      "rationale": "Linear quotient sections and induced ideal and quotient homomorphisms with independent carrier universes. Uses the native subtype carriers, quotient APIs and nonunital codomain restriction; preserves the explicit residue-class and inclusion formulas.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b9bdb7a0ae2aff763885880afd2c4a29d96db3539d4e8de934315dcf9cf5ef0f"
+    }
+  ]
+}

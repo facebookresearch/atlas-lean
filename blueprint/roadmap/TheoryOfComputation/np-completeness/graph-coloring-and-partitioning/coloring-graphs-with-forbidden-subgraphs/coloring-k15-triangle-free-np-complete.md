@@ -2,6 +2,22 @@
 
 The decision problem GRAPH COLORING ON $(K_{1,5}, K_3)$-FREE GRAPHS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [GRAPH K-COLORABILITY on `(K_{1,5}, triangle)`-free graphs belongs to NP](coloring-k15-triangle-free-mem-np.md), and [SAT reduces to GRAPH K-COLORABILITY on `(K_{1,5}, triangle)`-free graphs](sat-dec-poly-many-one-red-coloring-k15-t.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [GRAPH COLORING ON (K1,5, K3)-FREE GRAPHS as a decision problem](coloring-k15-triangle-free-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [GRAPH K-COLORABILITY on `(K_{1,5}, triangle)`-free graphs belongs to NP](coloring-k15-triangle-free-mem-np.md)
+- [SAT reduces to GRAPH K-COLORABILITY on `(K_{1,5}, triangle)`-free graphs](sat-dec-poly-many-one-red-coloring-k15-t.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - F. Maffray and M. Preissmann, "On the NP-completeness of the k-colorability problem for triangle-free graphs", Discrete Mathematics 162 (1996), 313-317, doi:10.1016/S0012-365X(97)89267-9 (3-colorability is NP-complete for triangle-free graphs of maximum degree 4).

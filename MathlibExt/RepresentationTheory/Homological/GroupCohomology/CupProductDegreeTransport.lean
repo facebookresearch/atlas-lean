@@ -18,7 +18,7 @@ public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.CupPro
 Let `G` be a group, `k` a commutative ring, and `A` a representation. An equality `h : p = q`
 induces a canonical map `E_A(h) : H^p(G,A) → H^q(G,A)` from the homology isomorphism of the
 inhomogeneous cochain complex. Successive identifications compose along the transitive
-equality.
+equality by `HomologicalComplex.homologyIsoOfEq_hom_trans`.
 
 The cup morphism commutes with these identifications in either input. Changing the left degree
 by `p = p'` changes the output by `p + q = p' + q`; changing the right degree by `q = q'`
@@ -38,19 +38,6 @@ namespace groupCohomology
 universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
-
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Let `A` be a representation of a group `G` over a commutative ring `k`, `p,q,r : ℕ`, `h : p =
-q`, and `h' : q = r`. The canonical maps `E_A(h) : H^p(G,A) → H^q(G,A)` induced by
-`homologyIsoOfEq` satisfy `E_A(h) ≫ E_A(h') = E_A(h.trans h')`. -/
-theorem homologyIsoOfEq_hom_comp
-    (A : Rep k G) {p q r : ℕ} (h : p = q) (h' : q = r) :
-    ((inhomogeneousCochains A).homologyIsoOfEq h).hom ≫
-        ((inhomogeneousCochains A).homologyIsoOfEq h').hom =
-      ((inhomogeneousCochains A).homologyIsoOfEq (h.trans h')).hom := by
-  subst q
-  subst r
-  simp [HomologicalComplex.homologyIsoOfEq]
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Let `A,B` be representations of a group `G` over a commutative ring `k`, `p,p',q : ℕ`, and `h

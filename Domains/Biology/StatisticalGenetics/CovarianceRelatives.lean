@@ -365,19 +365,20 @@ theorem falconer_eq (C : ℝ) :
     norm_num
   · simp [h]
 
-private theorem coefficient_nonneg (i j : ℕ) :
-    0 ≤ 2 * (1 - (1 / 2 : ℝ) ^ i * (1 / 4 : ℝ) ^ j) := by
+/-- For all natural numbers `i` and `j`, `(1/2)^i * (1/4)^j ≤ 1`. -/
+private theorem half_pow_mul_quarter_pow_le_one (i j : ℕ) :
+    (1 / 2 : ℝ) ^ i * (1 / 4 : ℝ) ^ j ≤ 1 := by
   have hi : (1 / 2 : ℝ) ^ i ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   have hj : (1 / 4 : ℝ) ^ j ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-  have h : (1 / 2 : ℝ) ^ i * (1 / 4 : ℝ) ^ j ≤ 1 :=
-    (mul_le_mul_of_nonneg_right hi (pow_nonneg (by norm_num) j)).trans
-      (by simpa only [one_mul] using hj)
-  linarith
+  exact (mul_le_of_le_one_left (pow_nonneg (by norm_num) j) hi).trans hj
+
+private theorem coefficient_nonneg (i j : ℕ) :
+    0 ≤ 2 * (1 - (1 / 2 : ℝ) ^ i * (1 / 4 : ℝ) ^ j) := by
+  linarith [half_pow_mul_quarter_pow_le_one i j]
 
 private theorem coefficient_bound (i j : ℕ) (h00 : (i, j) ≠ (0, 0))
     (h10 : (i, j) ≠ (1, 0)) :
     3 / 2 ≤ 2 * (1 - (1 / 2 : ℝ) ^ i * (1 / 4 : ℝ) ^ j) := by
-  have hi : (1 / 2 : ℝ) ^ i ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   cases j with
   | zero =>
     cases i with
@@ -390,13 +391,8 @@ private theorem coefficient_bound (i j : ℕ) (h00 : (i, j) ≠ (0, 0))
         simp only [pow_zero, mul_one, pow_succ]
         nlinarith
   | succ j =>
-    have h : (1 / 2 : ℝ) ^ i * (1 / 4 : ℝ) ^ j ≤ 1 :=
-      (mul_le_mul_of_nonneg_right hi (pow_nonneg (by norm_num) j)).trans
-        (by simpa only [one_mul] using
-          (pow_le_one₀ (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) :
-            (1 / 4 : ℝ) ^ j ≤ 1))
     rw [pow_succ]
-    nlinarith
+    nlinarith [half_pow_mul_quarter_pow_le_one i j]
 
 private theorem remainder_nonneg (c : CockerhamComponents) (i j : ℕ) :
     0 ≤ (if (i, j) = (1, 0) then 0 else

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/TensorSignsDownInt.lean", "disposition": "diverged", "backport": "pending", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "f302535c9b69698326d67ec93fd8b4e1a20874d401fa513d8e00b47d3cec128f", "rationale": "Import the missing integer down-complex tensor signs at the pinned toolchain, retain the actual epsilon character and every integer relation, preserve source credits and give the new instance an explicit unique name.", "published_sha256": "a3fcc1e209f552ca6893a9a418759c62b45847a6d536432678880b2d5372a2e6"}
+  ]
+}

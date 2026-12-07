@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/FiniteGroupAveragingH23.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "feb0ab68c6ed68b9930a6aa55358ffddeb2f5c614f1a2397f56c536ed5d4c3e2",
+      "rationale": "Meta license/header adaptation and expanded mathematical module/declaration documentation describing explicit signed averaging boundaries and degree-two/three vanishing when group order is a coefficient unit. Lean declaration/proof tokens outside header/comments are unchanged from the recorded upstream body; original source identities, legal credits and resource options are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "37549ad18d1623462f2f41b8a81d41e1d975e492135058ad7e90553fec170212"
+    }
+  ]
+}

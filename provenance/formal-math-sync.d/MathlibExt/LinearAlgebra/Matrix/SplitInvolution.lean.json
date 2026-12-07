@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/LinearAlgebra/Matrix/SplitInvolution.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "01d54f3f0d793b879755ad52a7550c1dc69bb05e70f3d1d705b50c79cd04204f",
+      "rationale": "A rectangular split pair UV = I over a possibly noncommutative ring gives the block involution and its self-inverse unit. Native replicated rows and columns preserve the corner formula v_i*x*u_j and independent index and singleton universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "d1b47866f5a473adbb7746c27d609ae77ba454d4984e02604ffd7b2142644083"
+    }
+  ]
+}

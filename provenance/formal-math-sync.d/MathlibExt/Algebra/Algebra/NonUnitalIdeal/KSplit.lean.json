@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Algebra/NonUnitalIdeal/KSplit.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ea454c1caa5fbce6bf74558f6a4f17c90efe7635e0ca51893f7db97cd3dce54a",
+      "rationale": "Projection and reconstruction for a linear section of a nonunital ideal quotient. The product equivalence is built from Function.Exact.splitSurjectiveEquiv with the same explicit forward and inverse formulas; no multiplicativity of the section is assumed.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "14664a5ea5d3cdf82f5a5de492099b9fda632c72bf7527077742d1fd1bc0281d"
+    }
+  ]
+}

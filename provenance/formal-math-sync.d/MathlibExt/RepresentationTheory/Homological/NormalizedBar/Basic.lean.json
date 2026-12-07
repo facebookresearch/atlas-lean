@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/NormalizedBar/Basic.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "bbc99156497476bbc71935c149d7442e1a15aeb77854f12317668f4377805b6e",
+      "rationale": "Retain the independent-universe group-algebra bar chain complex, its basis coordinates and quotient by tuples containing an identity entry. Mathematical documentation states the actual signed differential, free-coordinate generator formulas and normalized quotient maps. Preserve the existing proofs, coefficient order, scalar conventions and applicable source credits.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "24c31c1aa01248d548a1c91d82e5cedbb6f2a1dfc5fecb1bca75daefb7842253"
+    }
+  ]
+}

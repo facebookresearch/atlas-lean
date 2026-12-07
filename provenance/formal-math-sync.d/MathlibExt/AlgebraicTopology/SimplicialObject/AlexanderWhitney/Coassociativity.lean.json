@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/AlexanderWhitney/Coassociativity.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "7c3a76b6f030b520cb69655d5f96fcdce5861e953765ef70bf3493b31c6a3447",
+      "rationale": "Retain the Alexander–Whitney associativity comparison on simplicial objects with its simplicial and chain associators. Rewrite the mathematical documentation to specify the finite-antidiagonal reindexing (k,p) to (p,k-p), component maps and standing category/tensor hypotheses. Preserve the existing repaired implementation and applicable source credits.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "db68faea251f889f100f0ad8b21605fa2e33d840037ca16c180c4d3310eb916f"
+    }
+  ]
+}

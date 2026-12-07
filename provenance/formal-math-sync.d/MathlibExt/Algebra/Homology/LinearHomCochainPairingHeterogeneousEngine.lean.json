@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/LinearHomCochainPairingHeterogeneousEngine.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "4bd732d7eda65272b1c7fd9ce30e35ce0a1158d6edea74ea36f44242e270400a",
+      "rationale": "Only the heterogeneous cochain-level counit/unit descriptor laws and their application proofs remain. Descriptor construction is a direct specialization of the generic linear Yoneda descriptor; copied summand, coordinate, comparison, naturality and associativity proofs are removed, and their actual internal/client uses migrate to the generic declarations. The displayed unit equations, ordered maps, signs, degree transports and original common-universe hypotheses are retained. The redundant monoidal instance and file-wide backward-transparency overrides are removed. Immutable upstream fields are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "1eab2c12cadd4386392e2171f5bc5806a594944878c630cc84769da820f25d26"
+    }
+  ]
+}
