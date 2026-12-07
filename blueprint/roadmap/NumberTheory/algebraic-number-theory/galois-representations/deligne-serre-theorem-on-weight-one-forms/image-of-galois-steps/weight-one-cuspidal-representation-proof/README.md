@@ -12,6 +12,7 @@ representation with the right Frobenius polynomials.
 - [Lifting a representation through a square-zero extension](lifting-a-representation-through-a-square-zero-extension.md)
 - [Lifting a representation of order prime to the residue characteristic over a complete ring](lifting-a-representation-over-a-complete-ring.md)
 - [Conjugating a representation to a lift with the same characteristic polynomials](conjugating-a-representation-to-a-lift.md)
+- [Bounded Root Unity Factors](bounded-root-unity-factors.md)
 - [Eigenvalues of a representation of a finite group are roots of unity](eigenvalues-of-a-representation-of-a-finite-group-are-roots-of-unity.md)
 - [Embedding a completion of a number field into the complex numbers](embedding-a-completion-of-a-number-field-into-the-complex-numbers.md)
 - [A matrix of finite order with trace 2 in characteristic zero is the identity](a-matrix-of-finite-order-with-trace-two-is-the-identity.md)
