@@ -131,4 +131,77 @@ example : (commonRight.2.val ≫ additionDomainAdd R ≫ ι R) PUnit.unit = epsi
 
 example : (epsilon 6).fst.snd = (6 : ℤ) := rfl
 
+section OuterPullbacks
+
+open _root_.CategoryTheory.CartesianMonoidalCategory
+  (snd lift_whiskerRight lift_whiskerLeft whiskerLeft_snd)
+
+local notation "P" => additionDomain R
+local notation "inputPair" => additionDomainPair R
+local notation "diskAdd" => additionDomainAdd R
+local notation "pair" => CartesianMonoidalCategory.lift
+
+private def oppositeOuter : T ⟶ leftAdditionDomain R :=
+  pullback.lift (pair leftOnly.1.val f) leftOnly.2.val (by
+    rw [lift_whiskerRight, leftOnly.2.property])
+
+example : oppositeOuter ≫ leftAdditionTriple R = pair (pair (e 1) (e (-1))) f := by
+  unfold oppositeOuter leftAdditionTriple
+  rw [pullback.lift_fst_assoc, lift_whiskerRight, leftOnly.1.property]
+
+example :
+    (oppositeOuter ≫ pullback.snd (diskAdd ▷ D) inputPair ≫ diskAdd ≫ ι R) PUnit.unit = eta := by
+  unfold oppositeOuter
+  rw [pullback.lift_snd_assoc, readNative, Category.assoc, readNative,
+    point_coord, point_coord, f_coord]
+  rfl
+
+example : ¬ ∃ q : T ⟶ rightAdditionDomain R, q ≫ rightAdditionTriple R =
+    pair (e 1) (pair (e (-1)) f) := by
+  rintro ⟨q, hq⟩
+  let binary : T ⟶ P := q ≫ pullback.fst (D ◁ diskAdd) inputPair ≫ snd D P
+  have hbinary : binary ≫ inputPair = pair (e (-1)) f := by
+    have h := congrArg (· ≫ snd D (D ⊗ D)) hq
+    simpa only [binary, rightAdditionTriple, Category.assoc, whiskerLeft_snd,
+      CartesianMonoidalCategory.lift_snd] using h
+  have hzero : pair (e (-1)) f ≫ doubledProductCoord R = 0 := by
+    rw [← hbinary, Category.assoc]
+    simp only [additionDomainPair, pullback.condition, AddMonObj.comp_zero]
+  rw [rawDouble, point_coord, f_coord] at hzero
+  have h := congrArg (fun g : T ⟶ R ↦ (g PUnit.unit).snd.snd) hzero
+  change (-2 : ℤ) = 0 at h
+  exact (by decide : (-2 : ℤ) ≠ 0) h
+
+private def commonOuterLeft : T ⟶ leftAdditionDomain R :=
+  pullback.lift (pair commonLeft.1.val (e 3)) commonLeft.2.val (by
+    rw [lift_whiskerRight, commonLeft.2.property])
+
+private def commonOuterRight : T ⟶ rightAdditionDomain R :=
+  pullback.lift (pair (e 1) commonRight.1.val) commonRight.2.val (by
+    rw [lift_whiskerLeft, commonRight.2.property])
+
+example : commonOuterLeft ≫ leftAdditionTriple R = pair (pair (e 1) (e 2)) (e 3) := by
+  unfold commonOuterLeft leftAdditionTriple
+  rw [pullback.lift_fst_assoc, lift_whiskerRight, commonLeft.1.property]
+
+example : commonOuterRight ≫ rightAdditionTriple R = pair (e 1) (pair (e 2) (e 3)) := by
+  unfold commonOuterRight rightAdditionTriple
+  rw [pullback.lift_fst_assoc, lift_whiskerLeft, commonRight.1.property]
+
+example : (commonOuterLeft ≫ pullback.snd (diskAdd ▷ D) inputPair ≫ diskAdd ≫ ι R)
+    PUnit.unit = epsilon 6 := by
+  unfold commonOuterLeft
+  rw [pullback.lift_snd_assoc, readNative, Category.assoc, readNative,
+    point_coord, point_coord, point_coord]
+  rfl
+
+example : (commonOuterRight ≫ pullback.snd (D ◁ diskAdd) inputPair ≫ diskAdd ≫ ι R)
+    PUnit.unit = epsilon 6 := by
+  unfold commonOuterRight
+  rw [pullback.lift_snd_assoc, readNative, Category.assoc, readNative,
+    point_coord, point_coord, point_coord]
+  rfl
+
+end OuterPullbacks
+
 end SquareZeroIteratedAdditionTest
