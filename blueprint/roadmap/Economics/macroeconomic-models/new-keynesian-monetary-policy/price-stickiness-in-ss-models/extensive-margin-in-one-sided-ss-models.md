@@ -48,7 +48,7 @@ A numerical check confirms part 2 on a fine uniform grid and the identities of p
 In the source, $x$ is the gap between a firm's price and its target $m_t + S$; firms raise their price by $S - s$ when the gap reaches $s - S$. Section 3 adds Poisson shocks with probability $\lambda$ per period at
 which firms adjust regardless of their gap, money grows by $\mu$ per period, and the ODE for $f_A$ is the source's first-order approximation of the ergodic density, taken as given here. Its ergodic
 argument that macro and micro flexibility coincide (Property 2), its generalized hazard-function model and intensive–extensive decomposition (Sections 4–5), and its numerical results are not
-stated here. The page is read from the article-in-press version, with its page numbers; the final article may differ. The proofs are this page's own.
+stated here. The proofs are this page's own.
 
 ## Depends on
 
