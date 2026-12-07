@@ -8,13 +8,13 @@ In a multilayer network with supra-adjacency $M = A + C$ (within-layer part $A$,
 2. Global centrality splits over target layers: $\sum_{i=1}^{L} g_i = g$, and similarly $\sum_{i=1}^{L} l_i = l$.
 3. If the sets $Q_1, \dots, Q_K$ partition the nodes of layer $i$, then $\sum_{k=1}^{K} l_i^{(k)} = l_i$ and $\sum_{k=1}^{K} g_i^{(k)} = g_i$.
 
-## Depends on
-
-- [Local and global PageRank centralities of multilayer networks](local-and-global-pagerank-centralities-of-multilayer-networks.md)
-
 ## Expansion
 
 Each identity follows from linearity and uniqueness of the fixed points. For (1), add the equations for $l$ and $g$: $l + g = p\big[Al + Cl + (A + C)g\big] + (1-p)\big(\tfrac1n + \tfrac1N\big)\mathbf{1} = pM(l + g) + \tfrac{(L+1)(1-p)}{N}\mathbf{1}$, using $1/n = L/N$; the unique solution is $(L+1)(I - pM)^{-1}\tfrac{1-p}{N}\mathbf{1} = (L+1)x$. For (2), summing the layer-specific equations over $i$ uses $\sum_i \mathbf{1}^{[i]} = \mathbf{1}$ and $\sum_i l_i = l$ (because $A$ is block diagonal), so the sum solves the equation for $g$. For (3), summing over a partition uses $\sum_k \mathbf{1}_{Q_k} = \mathbf{1}^{[i]}$, first for the local-set vectors and then for the query-set vectors. Because centralities are used only as rankings, the factor $L + 1$ in (1) is immaterial: the global centrality of a gene is exactly its versatility minus its purely within-tissue part, and it further splits into contributions toward each tissue and each query set.
+
+Statement prerequisites:
+
+- [Local and global PageRank centralities of multilayer networks](local-and-global-pagerank-centralities-of-multilayer-networks.md)
 
 ## Sources
 

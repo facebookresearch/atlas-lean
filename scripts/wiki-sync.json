@@ -189411,6 +189411,7 @@
 "WantedExt.Biology.MulticopyPlasmidEstablishmentWanted.pairProb": "5fdca7670a302402",
 "WantedExt.Biology.MulticopyPlasmidEstablishmentWanted.pairRepresentatives": "00858651d1a7ae63",
 "WantedExt.Biology.MulticopyPlasmidEstablishmentWanted.segregationProb": "45703e6f5c06af19",
+"WantedExt.Biology.MultilayerDecomposabilityWanted.multicens_decomposability": "9ff3eeceed879750",
 "WantedExt.Biology.MultilayerPageRankWanted.allOnesVec": "ed70bbefa57fe099",
 "WantedExt.Biology.MultilayerPageRankWanted.colBlockZero": "2eb7cfc1acf0b6ca",
 "WantedExt.Biology.MultilayerPageRankWanted.layerIndicator": "10938c40d06f8860",
