@@ -32,21 +32,21 @@ available here (including the super FiboCatalan half of
 Corollary 5). The product identities, FiboCatalan numbers and their identity,
 super FiboCatalan integrality, fibonomial coefficients and the integral fibonomial quotient,
 Lucas factorial and Lucas Catalan identity are imported from
-`MathlibExt.NumberTheory.SuperFibocatalan`. One further statement is already covered in
+`MathlibExt.NumberTheory.SuperFibocatalan`, and
+`lucasAtom_pow_dvd_lucasFactorial` is proved in
+`MathlibExt.NumberTheory.SuperFibocatalanLucasAtomPowDvdLucasFactorial`. One further statement is
+already covered in
 MathlibExt and is not restated: Corollary 9, via
 `MetaMathlibExt.generalizedFibonacciCatalan_isPosInt` (with
 `generalizedFibonacciCatalan_r1`), which also proves the
 generalized half of Corollary 5. Theorem 1 and Lemma 2 (quoted
 from Sagan and Tirrell) use the Lucas atoms `P_d`, which the
-paper introduces only through `{n} = ∏_{d ∣ n} P_d(s,t)`; in
-Lemma 2 they enter as a function `P` with that property for
-`n ≥ 1`, which determines `P d` for every `d ≥ 1`
-(`MvPolynomial (Fin 2) ℤ` is a domain). Theorem 1's criterion
+paper introduces only through `{n} = ∏_{d ∣ n} P_d(s,t)`.
+Theorem 1's criterion
 is stated through the exponents alone, so it takes no atoms.
 The exponent `log_d` of `P_d` in a product of Lucas
 polynomials is the number of factors `{n_i}` with `d ∣ n_i`
-(Theorem 1), and in Lemma 2 it is the exact power of `P d`
-dividing `{n}!`.
+(Theorem 1).
 -/
 module
 
@@ -57,6 +57,7 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.GeneralizedFibocatalanNumber
 public import MathlibExt.NumberTheory.SuperFibocatalan
+public import MathlibExt.NumberTheory.SuperFibocatalanLucasAtomPowDvdLucasFactorial
 
 set_option autoImplicit false
 
@@ -175,20 +176,5 @@ theorem_wanted lucasPoly_prod_quotient_iff
     ∀ q : MvPolynomial (Fin 2) ℤ,
       q * (ks.map lucasPoly).prod = (ns.map lucasPoly).prod →
         ∀ σ : Fin 2 →₀ ℕ, 0 ≤ q.coeff σ
-
-/-- **Lemma 2** (Sagan and Tirrell, Lemma 3.1, quoted): for
-`d ≥ 2`, `log_d {n}! = ⌊n/d⌋`, i.e. `P_d^{⌊n/d⌋}` exactly divides
-`{n}!`, where `P` is the Lucas atoms (`{n} = ∏_{d ∣ n} P_d` for
-`n ≥ 1`); and
-`⌊m/d⌋ + ⌊n/d⌋ ≤ ⌊(m+n)/d⌋` for integers `m`, `n`, `d`.
-
-Source: Kendra Killpatrick, *Super FiboCatalan Numbers and Their
-Lucas Analogues*, Journal of Integer Sequences 28 (2025), Article
-25.5.8, Lemma 2. -/
-theorem_wanted lucasAtom_pow_dvd_lucasFactorial (P : ℕ → MvPolynomial (Fin 2) ℤ)
-    (hP : ∀ n, 1 ≤ n → lucasPoly n = ∏ d ∈ n.divisors, P d) :
-    (∀ d n : ℕ, 2 ≤ d →
-      P d ^ (n / d) ∣ lucasFactorial n ∧ ¬ P d ^ (n / d + 1) ∣ lucasFactorial n) ∧
-    ∀ m n d : ℤ, ⌊(m : ℚ) / d⌋ + ⌊(n : ℚ) / d⌋ ≤ ⌊((m + n : ℤ) : ℚ) / d⌋
 
 end MathlibExt.NumberTheory.SuperFibocatalanWanted
