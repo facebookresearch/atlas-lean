@@ -23070,6 +23070,7 @@
   "WantedExt/Biology/ReplicatorVolumeConservationWanted": {"to": "Biology/population-dynamics", "title": "Replicator dynamics"},
   "WantedExt/Biology/ReproductionNumberRatioWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Transmission advantage of an emerging variant"},
   "WantedExt/Biology/ResourceConsumerGlobalAttractionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/RibosomeFlowUniversalityWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Ribosome flow model with random rates"},
   "WantedExt/Biology/SEIARDAnnuityWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/SIRClusterDualityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
