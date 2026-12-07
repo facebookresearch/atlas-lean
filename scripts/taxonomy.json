@@ -27502,7 +27502,6 @@
   "WantedExt/GameTheory/LeastCoreWanted": {"to": "GameTheory/cooperative-games", "title": "Nucleolus and NTU games"},
   "WantedExt/GameTheory/LocalSwapInequalityWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/MarginalVectorsCoreConvexWanted": {"to": "GameTheory/cooperative-games", "title": "Shapley value"},
-  "WantedExt/GameTheory/MeanFieldGameSystemWanted": {"to": "GameTheory/noncooperative-games", "title": "Mean field games"},
   "WantedExt/GameTheory/MethodOfEqualSharesWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion", "folder": "proportional-representation-and-distortion"},
   "WantedExt/GameTheory/MondererShapleyCycleWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/NashSocialWelfareApproximationRatioWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
