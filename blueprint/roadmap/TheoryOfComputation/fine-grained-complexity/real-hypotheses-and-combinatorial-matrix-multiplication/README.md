@@ -20,4 +20,5 @@
 - [Left-lower-bounded matrices](is-left-lower-bounded.md)
 - [Normalized product](normalized-product.md)
 - [Moment ($L^k$) norm](lp-norm.md)
+- [A Boolean matrix's grid norm is at least its density](grid-norm-ge-density.md)
 - [Regular matrices have uniform products (Kelley–Lovett–Meka)](grid-regular-product-uniform.md)
