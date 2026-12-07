@@ -58,3 +58,4 @@ two characters (§8.1).
 - [An eigenvalue of a matrix of finite order is a root of unity](pow-eq-one-of-is-root-charpoly.md)
 - [The characteristic polynomial of a matrix of finite order splits over roots of unity](exists-charpoly-eq-prod-of-pow-eq-one.md)
 - [Hecke Type Coefficient](hecke-type-coefficient.md)
+- [Modular forms of type `(k, ε)` on `Γ₀(N)` and their Hecke eigenvectors](exists-hecke-operators-of-type-kepsilon.md)
