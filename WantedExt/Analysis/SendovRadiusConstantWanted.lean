@@ -82,8 +82,8 @@ def upperBoundTwo : Prop :=
   sendovRadius ≤ 2
 
 /--
-**Sendov's conjecture.** The statement that the Sendov radius is at most $1$, that is,
-`sendovConjecture`.
+**Sendov's conjecture, as a statement to prove.** The statement that the Sendov radius is at most
+$1$, that is, `sendovConjecture`.
 
 T. Tao writes: "The following conjecture was first introduced by Sendov in 1958 (see [17, p. 267]),
 and first reported in the literature by Hayman [11, Problem 4.5], who incorrectly attributed it to
