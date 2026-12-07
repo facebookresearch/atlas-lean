@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/ZModRestrictDegreeThree.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "8b8d084fe33b792145add19ac540faa1b0a948ba97ee30cf96fd792aaff0d827",
+      "rationale": "Receive the degree-three scalar-restriction API on the canonical residue/integer representation supplier. Preserve every public binder, the original coefficient carrier and group action, degree-three differential signs, cocycle and coboundary witnesses, representative-class maps, inverse and additive laws, and n=0. Use explicitly typed unchanged cochain, cocycle and witness values in place of the removed coefficient-identity wrappers. Import native AddEquiv scalar transport at the actual H3 transporting client. All public declarations, mathematical documentation, source credit and copyright remain; no coefficient-identity API, module instance premise or comparison outcome is added.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "be05fd2aa684dda0286d96cc5abe20c53d9a924f551c9b97d2aceb03507fc8ff"
+    }
+  ]
+}

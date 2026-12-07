@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupHomology/NerveComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "6d14bcd322a89698cd96cd6220af9471a8bc94a8420d420d336178e864dafc41",
+      "rationale": "Retain the chain and homology comparisons between trivial-coefficient group homology and the direct/opposite nerves. Mathematical documentation states the face convention, entrywise inversion with tuple order preserved, and the actual naturality maps; long docstring lines are wrapped. Preserve the existing repaired chain maps and source credits.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "46d5f5f04ce981812304b5443681b4d1e447713ed531355379599d5a5d1ceacd"
+    }
+  ]
+}

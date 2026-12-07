@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/LinearHomCochainPairing.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c7f1c2ea9a24fb2438cf728a90eddd25a8cdc50572f60bd8ddf6b07147a75175",
+      "rationale": "The homogeneous Hom-cochain unit is the counit construction from the heterogeneous API. Its differential and left/right unit laws specialize the existing counit and coefficient-unit diagrams, and associativity reuses the generic linear Yoneda theorem. The core pairing and naturality declarations move without changing their QNames to LinearHomCochainPairingCore to keep the import graph acyclic. The original ring/carrier universe, tensor hypotheses, coefficient/source maps, signs and public homogeneous statements are retained; copied descriptor and unit proofs are removed. The immutable upstream commit and source digest remain attached to this original owner.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "432fa46ce1ec4d5ac3b16db507f0c8cd20275373f598ee1dee80574f1da73d36"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/LowDegreeThree.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "b777552280426e199a348b6854bd72436abc73010475faea0f741dcaf49f31a9",
+      "rationale": "Meta license/header adaptation and expanded mathematical module/declaration documentation describing literal degree-three/four inhomogeneous differentials, cocycles, boundaries and third-cohomology projections. Lean declaration/proof tokens outside header/comments are unchanged from the recorded upstream body; original source identities, legal credits and resource options are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ea917ed5c8ba13efa26b2d709504eac01865c82079211101a2ccd3444f07bace"
+    }
+  ]
+}

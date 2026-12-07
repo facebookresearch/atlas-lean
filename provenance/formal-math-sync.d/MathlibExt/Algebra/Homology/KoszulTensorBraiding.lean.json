@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/KoszulTensorBraiding.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "5af4198c05d494da0ca964c2e206f59c92bdc9607d6916bfb3f0232dad21af7a",
+      "rationale": "Signed braiding of tensor complexes with the actual total-complex cell sign, naturality and involution law. Imports the public integer-cochain symmetry involution; preserves arbitrary compatible shapes and independent category and index universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "64b315e7fbe28c5aafc24527a262cd63bdd16de869b56fb933ec4c71c87847dc"
+    }
+  ]
+}

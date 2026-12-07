@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/LinearHomCochainPairingHeterogeneousBasic.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "220d4c87fefc1b98468412fe13410004a5af077c7206d2481e39b55e21015f79",
+      "rationale": "The counit cochain, its cycles lift, and the selected degree/cycle/cohomology maps retain the original common-universe contracts. The three genuine cochain-to-cohomology descent proofs are byte-exact. The comparison is an abbreviation of the generic linear Yoneda comparison. Importing the extracted core instead of the homogeneous unit facade avoids a cycle. The redundant monoidal instance and file-wide backward-transparency overrides are removed; no mathematical hypothesis or outcome premise is added. Immutable upstream fields are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "2354b4087cffe0672894961bef034c1eed6bada05a30fc1a5f1a8524b3531911"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/LinearHomCochainPairingCore.lean",
+      "disposition": "diverged",
+      "published_sha256": "227f6532d71377dae8cafe587a6027e95b5192631c3139d248c2b9ade1fd974c",
+      "rationale": "This neutral owner contains the core module-Hom pairing declarations extracted from LinearHomCochainPairing, with their existing QNames, coefficient/source maps, differential signs, common ring/carrier universe and tensor hypotheses. The generic linear Yoneda descriptor and graded-pairing engine remain canonical; no second engine is introduced. The split makes counit-based heterogeneous units available below the homogeneous specialization without an import cycle. Historical source origin remains recorded in the original LinearHomCochainPairing row; this new path has no invented upstream-path or upstream-digest claim.",
+      "backport": "pending"
+    }
+  ]
+}

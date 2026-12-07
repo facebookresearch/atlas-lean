@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupHomology/InfiniteCyclic.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "109bc8d46717515f14d1b4458e3f5880657923b018571daaec1d09df81b61c67",
+      "rationale": "Repair native normal-subgroup and Group.Abelianization API names used in the oriented first-homology comparison. Rewrite the documentation for trivial coefficients and the finitely supported class formula. Correct the positive generator to e.symm (Multiplicative.ofAdd 1), distinct from the group identity. The present revision changes no proof or public hypothesis; applicable source credits remain intact.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "6f28ad7d4a67a6e115166614a8b66737100eb86a8eb44e5bc49742e5d90e4537"
+    }
+  ]
+}

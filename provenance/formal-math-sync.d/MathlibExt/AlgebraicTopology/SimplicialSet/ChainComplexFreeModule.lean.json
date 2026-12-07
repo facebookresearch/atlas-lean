@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialSet/ChainComplexFreeModule.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ee9c6449d462dcf4874ad7c2b08e438fdcfac73038c9815ec9ac131efbda8024",
+      "rationale": "Retain the free-coordinate model of a simplicial-set chain complex with independent coefficient and simplex universes. Mathematical documentation specifies the actual coproduct inclusions, free-module basis, ULift and coefficient-shrink comparisons and their generator formulas. Preserve existing source credits and the repaired coordinate maps.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "16c43414545eff88cdb20ac581baf4b037c285378749c063dbd8746808e31072"
+    }
+  ]
+}

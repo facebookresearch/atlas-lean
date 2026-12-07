@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Data/List/EraseIdxOfFn.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f40dc930e528c1fe683a2a77ea85d2357b1d7f41c5282c31c82ee2968dbbb450",
+      "rationale": "One- and two-entry deletion from finite-tuple lists preserves the order of the remaining entries, using the stated successor/removal indices and i ≤ j guard. Entry types and their universes remain arbitrary.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "53c55949a3fa15324ea24aec714baf3b2ee1a29f55309e814a93600d332b4558"
+    }
+  ]
+}
