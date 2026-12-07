@@ -542,6 +542,49 @@
     {"path": "MathlibExt/Algebra/VirtualRackConjugacy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76fde2d76571078fbcc91c992ef85d0595667b91b9a68b6507463fc42de605fc", "rationale": "Move VirtualRackIso unchanged from VirtualQuandleWanted and prove virtualRackIso_iff_isConj in the production library, preserving the theorem statement and docstring. Also: Reuse the VirtualRackIso definition already moved to MathlibExt/Algebra/VirtualQuandle.lean rather than defining it here."},
     {"path": "MathlibExt/Algebra/WeightedHawaiiConjecture.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "588fa75f6ba8fa28e3d76aecc50e6a5fec54fc0e89a3399662bc960182743182", "rationale": "Move the upstream-derived proposition `weightedHawaiiConjecture` and its docstring from `WantedExt/Algebra/WeightedHawaiiConjectureAMR21Problem0018Wanted.lean` and prove the counterexample under its existing qualified name. Also: the docstrings cite Shapiro's Conjecture 11 and Katkova–Tyaglov–Vishnyakova's Conjecture 1.4, and the refutation's docstring states the quartic its proof uses, with the sources of its count and factorisation."},
     {"path": "MathlibExt/Algebra/ZModPermutationPolynomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "00560bd17a5cc8e928111a7bdb3bc7575e3eb5a3aa90996961c59091cd3cb864", "rationale": "Move the prime-field permutation polynomial theorem from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its name and statement. The moved docstring keeps ATLAS-side text from WantedExt/Algebra/PermutationPolynomialsWanted.lean that Formal-Math does not have yet (its backport is still owed)."},
-    {"path": "MathlibExt/Algebra/ZModPowerSum.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8ab9c640eb8b9ccb22badb7a81afa45a66b5a03479faca3e753e343db8cc0124", "rationale": "Move the prime-field power sum lemma from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its full name, statement and docstring."}
+    {"path": "MathlibExt/Algebra/ZModPowerSum.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8ab9c640eb8b9ccb22badb7a81afa45a66b5a03479faca3e753e343db8cc0124", "rationale": "Move the prime-field power sum lemma from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its full name, statement and docstring."},
+    {
+      "path": "MathlibExt/Algebra/Homology/LinearHomCochainPairing.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c7f1c2ea9a24fb2438cf728a90eddd25a8cdc50572f60bd8ddf6b07147a75175",
+      "rationale": "The homogeneous Hom-cochain unit is the counit construction from the heterogeneous API. Its differential and left/right unit laws specialize the existing counit and coefficient-unit diagrams, and associativity reuses the generic linear Yoneda theorem. The core pairing and naturality declarations move without changing their QNames to LinearHomCochainPairingCore to keep the import graph acyclic. The original ring/carrier universe, tensor hypotheses, coefficient/source maps, signs and public homogeneous statements are retained; copied descriptor and unit proofs are removed. The immutable upstream commit and source digest remain attached to this original owner.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "432fa46ce1ec4d5ac3b16db507f0c8cd20275373f598ee1dee80574f1da73d36"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/LinearHomCochainPairingCore.lean",
+      "disposition": "diverged",
+      "published_sha256": "227f6532d71377dae8cafe587a6027e95b5192631c3139d248c2b9ade1fd974c",
+      "rationale": "This neutral owner contains the core module-Hom pairing declarations extracted from LinearHomCochainPairing, with their existing QNames, coefficient/source maps, differential signs, common ring/carrier universe and tensor hypotheses. The generic linear Yoneda descriptor and graded-pairing engine remain canonical; no second engine is introduced. The split makes counit-based heterogeneous units available below the homogeneous specialization without an import cycle. Historical source origin remains recorded in the original LinearHomCochainPairing row; this new path has no invented upstream-path or upstream-digest claim.",
+      "backport": "pending"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/LinearHomCochainPairingHeterogeneous.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "40e7df510ae1263d2d2c19b00529acd0e12b2399fa1ba706dc3b8cfa030509de",
+      "rationale": "The associativity diagram theorem is a short specialization of the existing generic linear Yoneda theorem. The heterogeneous left/right unit laws retain the original chain-counit and coefficient-unit hypotheses and output comparisons. The redundant monoidal instance and file-wide backward-transparency overrides are removed; native tensor objects, associators, degree transports, coefficient maps and common-universe contracts remain. Immutable upstream fields are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "2daa2083d8f85a6b5e98b816f29181aa278003868ab1f367cabe320420678ef0"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/LinearHomCochainPairingHeterogeneousBasic.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "220d4c87fefc1b98468412fe13410004a5af077c7206d2481e39b55e21015f79",
+      "rationale": "The counit cochain, its cycles lift, and the selected degree/cycle/cohomology maps retain the original common-universe contracts. The three genuine cochain-to-cohomology descent proofs are byte-exact. The comparison is an abbreviation of the generic linear Yoneda comparison. Importing the extracted core instead of the homogeneous unit facade avoids a cycle. The redundant monoidal instance and file-wide backward-transparency overrides are removed; no mathematical hypothesis or outcome premise is added. Immutable upstream fields are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "2354b4087cffe0672894961bef034c1eed6bada05a30fc1a5f1a8524b3531911"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/LinearHomCochainPairingHeterogeneousEngine.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "4bd732d7eda65272b1c7fd9ce30e35ce0a1158d6edea74ea36f44242e270400a",
+      "rationale": "Only the heterogeneous cochain-level counit/unit descriptor laws and their application proofs remain. Descriptor construction is a direct specialization of the generic linear Yoneda descriptor; copied summand, coordinate, comparison, naturality and associativity proofs are removed, and their actual internal/client uses migrate to the generic declarations. The displayed unit equations, ordered maps, signs, degree transports and original common-universe hypotheses are retained. The redundant monoidal instance and file-wide backward-transparency overrides are removed. Immutable upstream fields are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "1eab2c12cadd4386392e2171f5bc5806a594944878c630cc84769da820f25d26"
+    }
   ]
 }
