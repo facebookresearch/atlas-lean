@@ -18,13 +18,15 @@ taken from Axiomatic-AI/AxQM at commit 2ccf167efca86eb5164f1df8cedb72b84626b479 
 `independent`), "AxQM, a proof-synthesis benchmark for quantum computing and quantum
 information, Copyright (c) 2026 Axiomatic AI", whose source files carry the header "Copyright
 (c) 2026 Axiomatic_AI. All rights reserved. Released under Apache 2.0 license as described in
-the file LICENSE. Authors: Winston Yin, Frank Koppens." Files:
-`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`,
+the file LICENSE. Authors: Winston Yin, Frank Koppens." File:
 `AxQM/ToMathlib/RingTheory/ZMod/OrderFinding.lean`. (The statement taken from
 `AxQM/ToMathlib/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean`, Exercise 5.26, is
 proved as `sum_pi_subgroup_zmod_eq_natCard_iff` in
 `MathlibExt/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean`, which also takes the
-source's `DecidablePred` instance on `AddSubgroup.pi`.)
+source's `DecidablePred` instance on `AddSubgroup.pi`. The statement taken from
+`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`, that Theorem 5.1 fails
+when read with its non-strict hypothesis, is proved as `not_forall_exists_convs_eq_of_abs_sub_le` in
+`MathlibExt/NumberTheory/DiophantineApproximation/LegendreSharp.lean`, which this file imports.)
 AxQM's NOTICE file states that each task is
 a Lean 4 statement of a result or exercise from *Quantum Computation and Quantum Information* by
 Michael A. Nielsen and Isaac L. Chuang (Cambridge University Press), cited by item number, that
@@ -40,29 +42,11 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.NumberTheory.DiophantineApproximation.LegendreSharp
 
 @[expose] public section
 
 namespace MathlibExt.QuantumInformation.NielsenChuang.Chapter5Wanted
-
-section
-open GenContFract
-open Real
-/-- **Sharpness of Legendre's Theorem.** The strict inequality cannot be relaxed to `≤`: it is
-*not* true that every rational `q` with `|ξ - q| ≤ 1 / (2 * q.den ^ 2)` is a convergent of `ξ`.
-
-This is *Nielsen & Chuang* Theorem 5.1 read literally, with its non-strict hypothesis `≤`; the
-faithful, correct statement is the strict form.
-
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Theorem 5.1;
-formalized by Axiomatic AI as `Real.not_forall_exists_convs_eq_of_abs_sub_le` in
-`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean` (Axiomatic-AI/AxQM,
-branch `independent`, 2ccf167; difficulty band small).
--/
-public theorem_wanted not_forall_exists_convs_eq_of_abs_sub_le :
-    ¬ ∀ (ξ : ℝ) (q : ℚ), |ξ - (q : ℝ)| ≤ 1 / (2 * (q.den : ℝ) ^ 2) →
-      ∃ n, (GenContFract.of ξ).convs n = (q : ℝ)
-end
 
 section
 open Finset

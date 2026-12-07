@@ -15,12 +15,14 @@ natural in $A$ and compatible with the connecting homomorphisms of short exact s
 `Rep.coind H.subtype A`, isomorphic to the induced representation `Rep.ind H.subtype A` since $H$ has finite index
 (`Rep.indCoindIso`).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Tate cohomology groups of a finite group](../../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
   for $\hat H^n$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Tate cohomology groups of a finite group](../../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
   for the complete resolution computing $\hat H^n$, to which the comparison of cochains in the proof of Shapiro's
