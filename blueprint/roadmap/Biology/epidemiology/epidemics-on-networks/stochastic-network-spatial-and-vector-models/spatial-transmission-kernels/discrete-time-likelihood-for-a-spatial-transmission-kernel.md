@@ -12,7 +12,8 @@ Maximizing $\ell$ gives the kernel estimate, with confidence regions from the pr
 
 ## Depends on
 
-- [Unit-level reproduction number from a transmission kernel](unit-level-reproduction-number-from-a-transmission-kernel.md)
+- [Unit reproduction number and gamma closed form](unit-reproduction-number-and-gamma-closed-form.md)
+- [Critical density from a transmission kernel](critical-density-from-a-transmission-kernel.md)
 
 ## Expansion
 
