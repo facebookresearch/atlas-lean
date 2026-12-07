@@ -59,6 +59,7 @@
 - [Asymptotic formula for higher $a$-numbers](higher-anumber-lattice-count-asymptotic.md)
 - [Explicit linear term and period for higher $a$-numbers](higher-anumber-lattice-count-eq-explicit.md)
 - [Period of higher $a$-numbers for $d = 1$ or $d = 2$](higher-anumber-lattice-count-period-smal.md)
+- [The source's Corollary 6 for $d = 1$ or $d = 2$](higher-anumber-lattice-count-corollary-6.md)
 - [The lattice-point count for $r = p + 1$](higher-anumber-lattice-count-r-eq-succ.md)
 - [The linear coefficient times a period is an integer](higher-anumber-lattice-count-linear-coef.md)
 - [Passing from $r_0$ to $(r_0 + 1)p + 1$](higher-anumber-lattice-count-shift.md)
