@@ -166580,6 +166580,8 @@
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.generalizedMatrixDecomposition_biplot": "a673beefeb5ab3c6",
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.reconstruction": "0121da0230ee6b3c",
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.squaredRowDistances": "291ac144678be7b5",
+"WantedExt.Biology.GenomicControlPopulationDivergenceWanted.genomicControl_population_divergence": "82d324ee396809fb",
+"WantedExt.Biology.GenomicControlPopulationDivergenceWanted.hweRow": "fa5e4b7a94fbff79",
 "WantedExt.Biology.GenotypeCovarianceEigenstructureWanted.centeredCount": "acb2eeff7439ca24",
 "WantedExt.Biology.GenotypeCovarianceEigenstructureWanted.centeredCov": "ebd28ef8727d6305",
 "WantedExt.Biology.GenotypeCovarianceEigenstructureWanted.closedForm": "5ff958bb772c7e8c",
