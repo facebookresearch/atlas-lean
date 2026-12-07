@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.UniversalCloneSize
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Domains.Biology.CancerGenomics.UniversalCloneSizeTendstoRpowMulLimitMass
 
 /-!
 # Large-time moments, limit law and tail of the clone size under general growth
@@ -31,9 +32,9 @@ mutant fitness is `λ = 1 - β` and `γ = δ / λ`. The law of `Y_t` is `clonePm
 * `tendsto_clonePmf_hypergeometric` (Corollary 1): for `δ > 0`,
   `P(Y_t = 0) → 1 - λ ₂F₁(1, γ; 1 + γ; β)` and, for `k ≥ 1`,
   `P(Y_t = k) → δ Γ(k) / (γ + 1)_k · ₂F₁(k, γ; 1 + γ + k; β)`.
-* `tendsto_rpow_mul_limitMass` (Corollary 3): `k^{γ + 1} · limitMass β δ k → Γ(1 + γ) / λ^γ`
-  as `k → ∞`, where `limitMass β δ k` is the large-time limit of `(a_t / n_t) P(Y_t = k)`
-  (`tendsto_clonePmf`).
+
+`tendsto_rpow_mul_limitMass` is proved in
+`Domains.Biology.CancerGenomics.UniversalCloneSizeTendstoRpowMulLimitMass`.
 
 ## References
 
@@ -105,17 +106,5 @@ public theorem_wanted tendsto_clonePmf_hypergeometric {n : ℝ → ℝ} {β δ :
       ∀ k : ℕ, 1 ≤ k → Tendsto (fun t => clonePmf n β t k) atTop
         (𝓝 (δ * Gamma k / (ascPochhammer ℝ k).eval (δ / (1 - β) + 1) *
           ordinaryHypergeometric (k : ℝ) (δ / (1 - β)) (1 + δ / (1 - β) + k) β))
-
-/-- **Power-law tail of the limiting clone size law.** For death rate `0 ≤ β < 1` and growth
-exponent `δ ≥ 0`, with `γ = δ / (1 - β)`, the large-time limit
-`limitMass β δ k = lim_{t → ∞} (a_t / n_t) P(Y_t = k)` (`tendsto_clonePmf`) satisfies
-`k^{γ + 1} · limitMass β δ k → Γ(1 + γ) / (1 - β)^γ` as `k → ∞`.
-
-Source: M. D. Nicholson, T. Antal, Bull. Math. Biol. 78 (2016) 2243–2276, arXiv:1604.04936v2,
-Corollary 3. -/
-public theorem_wanted tendsto_rpow_mul_limitMass {β δ : ℝ} (hδ : 0 ≤ δ) (hβ0 : 0 ≤ β)
-    (hβ : β < 1) :
-    Tendsto (fun k : ℕ => (k : ℝ) ^ (δ / (1 - β) + 1) * limitMass β δ k) atTop
-      (𝓝 (Gamma (1 + δ / (1 - β)) / (1 - β) ^ (δ / (1 - β))))
 
 end WantedExt.Biology.CancerGenomics.UniversalCloneSizeWanted
