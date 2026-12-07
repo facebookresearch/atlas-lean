@@ -1123,8 +1123,6 @@
   }
  },
  "placements": {
-  "MathlibExt/Probability/Statistics/CountCusum": {"to": "Probability/hypothesis-testing", "title": "Sequential tests and quickest change detection"},
-  "WantedExt/Biology/PoissonCusumWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCutConditional": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
@@ -23308,6 +23306,7 @@
   "MathlibExt/Probability/Statistics/Contiguity": {"to": "Probability/statistical-estimation", "title": "Contiguity and Le Cam's lemmas"},
   "MathlibExt/Probability/Statistics/ContinuousProductIntegral": {"to": "Probability/nonparametric-survival", "title": "Product integrals and the functional delta method"},
   "MathlibExt/Probability/Statistics/CorrelatedFixedEffectMetaAnalysis": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
+  "MathlibExt/Probability/Statistics/CountCusum": {"to": "Probability/hypothesis-testing", "title": "Sequential tests and quickest change detection"},
   "MathlibExt/Probability/Statistics/CovarianceBanding": {"to": "Probability/linear-models-multivariate", "title": "Regularized covariance estimation by banding"},
   "MathlibExt/Probability/Statistics/CovarianceMatrix": {"to": "Probability/moments", "title": "Covariance matrices"},
   "MathlibExt/Probability/Statistics/CusumOptimality": {"to": "Probability/hypothesis-testing", "title": "Sequential tests and quickest change detection"},
@@ -25401,6 +25400,7 @@
   "WantedExt/Biology/PhylogeneticShapleyRankingWanted": {"to": "Biology/phylogenetics", "title": "Versions of the phylogenetic Shapley value"},
   "WantedExt/Biology/PhylogeographicDiffusionWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/PointNormalPosteriorMeanWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
+  "WantedExt/Biology/PoissonCusumWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/PoissonExcessRelativeRiskWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PolyaAeppliFellerWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/PooledProportionWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
