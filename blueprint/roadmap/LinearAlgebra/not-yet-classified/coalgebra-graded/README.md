@@ -3,7 +3,6 @@
 - [Graded Unit](graded-unit.md)
 - [Graded Unit Zero Iso](graded-unit-zero-iso.md)
 - [Zero Unit Iso](zero-unit-iso.md)
-- [Augmentation eq algebra Map Inv](augmentation-eq-algebra-map-inv.md)
 - [Augmentation eq projection](augmentation-eq-projection.md)
 - [Graded Counit](graded-counit.md)
 - [Graded Coaug](graded-coaug.md)

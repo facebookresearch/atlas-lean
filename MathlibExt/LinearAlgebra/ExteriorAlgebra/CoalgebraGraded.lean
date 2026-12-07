@@ -97,10 +97,6 @@ theorem augmentation_degree_zero (a : ⋀[R]^0 M) :
     exact (exteriorPower.zeroEquiv_ιMulti (R := R) (M := M) w).symm
   exact LinearMap.congr_fun h a
 
-/-- The semantic augmentation name denotes Mathlib's existing canonical scalar retraction. -/
-theorem augmentation_eq_algebraMapInv : ε =
-    ExteriorAlgebra.algebraMapInv (R := R) (M := M) := rfl
-
 theorem augmentation_ιMulti_positive (n : ℕ) (w : Fin (n + 1) → M) :
     ε (ιMulti R (n + 1) w) = 0 := by
   rw [ιMulti_succ_apply, map_mul, algebraMapInv_ι, zero_mul]
