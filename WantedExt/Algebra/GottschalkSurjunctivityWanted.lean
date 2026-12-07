@@ -42,10 +42,10 @@ def conjecture : Prop :=
     Function.Injective φ → Function.Surjective φ
 
 /--
-**The negation of `conjecture`, as a statement:** there are a group `G : Type`, a finite type `A`
-with the discrete topology and a map `φ : (G → A) → (G → A)` that is continuous for the product
-topology, satisfies `φ (shiftMap G g x) = shiftMap G g (φ x)` for all `g` and `x`, and is injective
-but not surjective.
+**Negation of Gottschalk's conjecture.** The negation of `conjecture`, as a statement: there are a
+group `G : Type`, a finite type `A` with the discrete topology and a map `φ : (G → A) → (G → A)`
+that is continuous for the product topology, satisfies `φ (shiftMap G g x) = shiftMap G g (φ x)` for
+all `g` and `x`, and is injective but not surjective.
 
 Ceccherini-Silberstein, Coornaert and Phung (2025, §1) write that "Gromov … and Weiss … proved that
 every sofic group is surjunctive. A conjecture going back to Gottschalk … is that every group is
