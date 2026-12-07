@@ -485,7 +485,9 @@ Source: G. Russo, M. di Bernardo and E. D. Sontag, "Global entrainment of transc
 to periodic inputs", PLoS Comput. Biol. 6(4) (2010), e1000739, Introduction, "Mathematical tools",
 Theorem 1; G. Russo and J.-J. E. Slotine, "Global convergence of quorum-sensing networks",
 Phys. Rev. E 82 (2010), 041919, numbering of arXiv:1003.5704v2 (the version read), §2.1,
-Theorem 1 (the generalized Jacobian); the extension to real normed spaces is derived here. -/
+Theorem 1 (the generalized Jacobian); the extension to real normed spaces, to any start time, to
+a set that holds just the two solutions and to fields with only a derivative in `x` is derived
+here. -/
 theorem norm_sub_le_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ → E →L[ℝ] E} {s : Set E}
     (hs : Convex ℝ s) {t₀ c : ℝ}
     (hJ : ∀ t, t₀ ≤ t → ∀ x ∈ s, HasFDerivAt (fun y => f y t) (J x t) x) (Θ : E ≃L[ℝ] E)
@@ -579,7 +581,8 @@ and `|·|∞`.
 
 Source: G. Russo and J.-J. E. Slotine, "Global convergence of quorum-sensing networks", Phys.
 Rev. E 82 (2010), 041919, numbering of arXiv:1003.5704v2 (the version read), §2.1, Theorem 1 and
-Table 1; the extension to real normed spaces is derived here. -/
+Table 1; the extension to real normed spaces and to fields with only a derivative in `x` is derived
+here. -/
 theorem isContractingSystem_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ → E →L[ℝ] E}
     (hJ : ∀ t, 0 ≤ t → ∀ x, HasFDerivAt (fun y => f y t) (J x t) x) (Θ : E ≃L[ℝ] E) {c : ℝ}
     (hc : 0 < c)
