@@ -37,7 +37,7 @@ Consequently, the deterministic ODE $\dot{x}_t = \tilde{f}(x_t, t)$ initialized 
 ## Background
 
 - [Exact probability-flow solution for Gaussian data](../gaussian-probability-flow-exact-solution.md): exact Gaussian probability-flow ODE solution
-- [Probability flow ODE and non-identifiability of force fields](../../../../Biology/systems-biology/stochastic-biochemical-dynamics/probability-flow-inference-from-cross-sectional-snapshots/probability-flow-ode-and-nonidentifiability-of-force-fields.md): time-homogeneous probability-flow ODE and nonidentifiability of force fields
+- [Probability flow ODE and non-identifiability of force fields](../../../../Biology/systems-biology/stochastic-biochemical-dynamics/probability-flow-inference-from-cross-sectional-snapshots/probability-flow-ode-shares-the-sde-marginals.md): time-homogeneous probability-flow ODE and nonidentifiability of force fields
 
 ## Sources
 
