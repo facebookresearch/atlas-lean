@@ -14,7 +14,6 @@ counts additions, subtractions and multiplications; constants and input access
 are free, and circuit construction and bit operations are outside this model.
 Circuits may depend on the size and subtable, but not on the evaluation point.
 The additive constant includes `m = 0` (`N = 1`); `c = 0` is excluded.
-The wanted data is a predicate together with its complete defining equivalence.
 
 ## Sources
 
