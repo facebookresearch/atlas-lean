@@ -26,6 +26,7 @@ Cryptographic schemes and their correctness and security reductions: the game-ba
 - [Matrix mechanisms](matrix-mechanisms/README.md)
 - [Unclonable Quantum Cryptography](unclonable-quantum-cryptography/README.md)
 - [Cryptographic private machine learning](privacy-preserving-machine-learning/README.md)
+- [Privacy Accounting, Lower Bounds and Private Learning](privacy-accounting-lower-bounds-and-private-learning/README.md)
 
 ## Related topics
 

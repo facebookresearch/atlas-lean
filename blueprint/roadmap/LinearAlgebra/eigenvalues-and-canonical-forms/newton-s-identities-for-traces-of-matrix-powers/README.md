@@ -5,6 +5,7 @@ Newton's identities relate the traces of the powers of a square matrix to the co
 - [Newton's identities for traces of matrix powers](newton-s-identities/README.md)
 - [Sums of powers as traces of diagonal matrices, even case](sum-pow-eq-sum-trace-of-even.md)
 - [Sums of powers as traces of diagonal matrices, odd case](sum-pow-eq-sum-trace-add-of-odd.md)
+- [Pow add one sub pow eq sum](pow-add-one-sub-pow-eq-sum.md)
 - [A formula for sums of powers through the sums W(n, r)](sum-pow-eq-w-formula.md)
 - [Asymptotic formula for sums of powers](sum-pow-is-equivalent.md)
 - [An alternating sum of ratios of binomial coefficients](sum-choose-div-choose-eq.md)
