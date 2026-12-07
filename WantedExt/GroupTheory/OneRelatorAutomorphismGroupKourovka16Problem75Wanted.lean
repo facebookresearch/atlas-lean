@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.OneRelatorAutomorphismGroupKourovka16Problem75W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.75 (M. V.
-Neshchadim). UnsolvedMath record UM-00701267 (`KOU-16.75`), dataset ulamai/UnsolvedMath v1.8.0.
+Neshchadim). UnsolvedMath record UM-00701267 (`KOU-16.75`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A one-relator group is `⟨x₀, …, x_{n-1} | r⟩` for some `n` and `r ∈ Fₙ` (`PresentedGroup {r}`);
 being the automorphism group of `H` means being isomorphic to `MulAut H` for a group `H` in `Type`.
