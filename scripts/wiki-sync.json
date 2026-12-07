@@ -190201,6 +190201,8 @@
 "WantedExt.Biology.RibosomeFlowWanted.existsUnique_globallyAttracting_equilibrium": "456dac5b329756a4",
 "WantedExt.Biology.RibosomeFlowWanted.translationRate": "d70c252cbb6569ef",
 "WantedExt.Biology.RibosomeFlowWanted.vectorField": "fe339bcd96dab456",
+"WantedExt.Biology.RieszRepresenterWanted.Represents": "2dc908c0f6b448de",
+"WantedExt.Biology.RieszRepresenterWanted.exists_minimalRepresenter_and_doublyRobustMoment": "52d026ace6b61fdb",
 "WantedExt.Biology.RootedSpeciesTreeIdentifiabilityWanted.GeneDistances": "2aff3fa2742aaa28",
 "WantedExt.Biology.RootedSpeciesTreeIdentifiabilityWanted.addSegments": "fb44b5ab1433ecd6",
 "WantedExt.Biology.RootedSpeciesTreeIdentifiabilityWanted.clusters_eq_of_weightedGeneProb_eq": "b487fe6455e94ef0",
