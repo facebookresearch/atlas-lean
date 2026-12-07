@@ -60,12 +60,7 @@ monomorphic variants in this refinement.
 `c > 0` is a supplied reference for platform, imputation panel and ancestry; each study's
 median inverse genotype standard deviation must agree with it for calibration. An off-band
 point implies failure of calibration or at least one quantified approximation, conditional on
-the fixed-design moment model. It does not identify a unique cause. The source lists
-phenotypic variance, minor allele frequencies, imputation quality, effective versus stated
-sample size, a different statistical test, and a misspecified transformation or regression model
-as possible causes.
-Recomputing a separate reference per study can conceal frequency-distribution discrepancies;
-imputed dosage variances need not equal the unimputed Hardy–Weinberg variances.
+the fixed-design moment model.
 
 Source: T. W. Winkler et al., "Quality control and conduct of genome-wide association
 meta-analyses", Nature Protocols 9 (2014), 1192–1212, SE–N plot, Steps 19–20,
