@@ -19,12 +19,14 @@ for every $L > 0$.
 
 3. **Guaranteed patterning and asymptotic growth:** Whenever $L > \frac{\pi}{k_+ - k_-}$, the open interval $(k_- L / \pi, k_+ L / \pi)$ has length strictly exceeding $1$, so $N(L) \ge 1$ unconditionally; moreover $\lim_{L \to \infty} N(L) / L = (k_+ - k_-) / \pi$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Turing instability](../../turing-patterns-and-diffusion-driven-instability/turing-instability.md)
 - [Existence of an unstable Neumann wavenumber](../../turing-patterns-and-diffusion-driven-instability/exists-is-unstable-mode-neumann-wavenumb.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Existence of an unstable Neumann wavenumber](../../turing-patterns-and-diffusion-driven-instability/exists-is-unstable-mode-neumann-wavenumb.md)
 

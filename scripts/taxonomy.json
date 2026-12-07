@@ -25370,6 +25370,7 @@
   "WantedExt/Biology/Epidemiology/SISRecruitmentFreeBoundaryWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/Epidemiology/ThresholdDelayEpidemicWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/CriticalBirthDeathSampleWanted": {"to": "Biology/coalescent-theory", "title": "Kingman's coalescent and Watterson's estimator"},
+  "WantedExt/Biology/CriticalDomainSizeWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
   "WantedExt/Biology/CriticalFitnessLILWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models"},
   "WantedExt/Biology/EqualDiffusionStabilityWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
   "WantedExt/Biology/ErlangReproductionNumberWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Growth rate and staged infection periods"},
