@@ -11,9 +11,7 @@ $$\Pr_{x, \mathrm{id}, \tau}\left[A(\mathrm{id}(g), \mathrm{id}(g^x)) = x\right]
 
 Consequently a generic algorithm needs $\Omega(\sqrt p)$ group operations to compute discrete logarithms with constant success probability.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Discrete-logarithm experiment](dlog-game.md)
 

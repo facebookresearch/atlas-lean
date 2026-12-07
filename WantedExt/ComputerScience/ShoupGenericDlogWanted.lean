@@ -24,7 +24,8 @@ namespace Cslib.Crypto.Framework.ShoupGenericDlog
 /-- Identification strings of length `n`. -/
 abbrev Bits (n : ℕ) := Fin n → Bool
 
-/-- The three operations exposed by the generic group black box. -/
+/-- A query asks for the identity, the inverse of one `n`-bit word, or the composition of two
+`n`-bit words. -/
 inductive Query (n : ℕ) where
   | identity
   | inverse (a : Bits n)
@@ -72,9 +73,12 @@ noncomputable def success {G : Type u} [CommGroup G] [Fintype G]
       (fun h (id : G ↪ Bits n) =>
         run (blackBox id) (A N (id g) (id h) τ)))
 
-/-- Shoup's generic discrete-logarithm lower bound, as stated in A. V. Sutherland,
-*18.783 Elliptic Curves*, Lecture 11 (MIT, 2013), Theorem 11.1 and its complexity
-corollary: https://math.mit.edu/classes/18.783/2013/LectureNotes11.pdf.
+/-- Shoup's generic discrete-logarithm lower bound, after A. V. Sutherland, *18.783 Elliptic
+Curves*, Lecture 11 (MIT, 2013): https://math.mit.edu/classes/18.783/2013/LectureNotes11.pdf.
+Theorem 11.1 there gives the strict finite bound, for queries on the input or previously
+returned identifiers; §11.1 and Corollaries 11.3–11.5 give the complexity consequence for
+success above 1/2 and prime order. The query model on arbitrary words, composite orders and
+every positive success threshold are extensions made by this statement.
 
 For a finite cyclic group of order `N`, `p` its largest prime divisor, independent uniform
 injective `n`-bit encodings, and independent random coins, an algorithm making at
