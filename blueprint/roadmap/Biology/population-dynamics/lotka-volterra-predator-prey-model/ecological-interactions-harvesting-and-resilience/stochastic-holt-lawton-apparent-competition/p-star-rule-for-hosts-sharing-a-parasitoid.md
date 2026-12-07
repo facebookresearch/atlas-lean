@@ -26,7 +26,8 @@ At a stationary distribution supporting host $1$ and the parasitoid, the mean pa
 
 ## Depends on
 
-- [Stochastic persistence of a host in the Holt–Lawton parasitoid model](stochastic-persistence-of-a-host-in-the-holt-lawton-parasitoid-model.md)
+- [Dissipativity of the Holt–Lawton model](dissipativity-of-the-holt-lawton-model.md)
+- [Single-host persistence in the Holt–Lawton model](single-host-persistence-in-the-holt-lawton-model.md)
 
 ## Sources
 
