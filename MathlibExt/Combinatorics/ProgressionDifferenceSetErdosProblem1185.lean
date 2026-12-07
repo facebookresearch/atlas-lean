@@ -25,6 +25,9 @@ import Mathlib.Tactic.Ring
 
 We refute Erdős Problem 1185 with three-term progressions and density at least one eighth.
 The construction uses the second difference of a quadratic modulo the integers.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `EP-1185`), CC BY 4.0.
 -/
 
 @[expose] public section

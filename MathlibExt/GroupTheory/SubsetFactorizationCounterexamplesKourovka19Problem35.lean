@@ -19,6 +19,9 @@ import Mathlib.GroupTheory.SemidirectProduct
 
 We prove the counterexamples to subset factorization of every length at least three
 from McCulloch's answer to Kourovka Notebook Problem 19.35.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `KOU-19.35`), CC BY 4.0.
 -/
 
 @[expose] public section
