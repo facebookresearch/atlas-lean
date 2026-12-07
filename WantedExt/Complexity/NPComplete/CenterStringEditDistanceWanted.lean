@@ -22,10 +22,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CenterStringEditDistanceDefs
 
 @[expose] public section
 
@@ -55,28 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the alphabet size `|Σ|`, the strings `s₁, …, sₙ`, and the bound `K`. -/
-abbrev CenterStringEditDistanceInstance := ℕ × List (List ℕ) × ℕ
-
-/-- Well-formedness of an instance: the alphabet is nonempty, the list of strings is nonempty,
-and every letter of every string lies in `Σ`. -/
-def WellFormed (i : CenterStringEditDistanceInstance) : Prop :=
-  0 < i.1 ∧ i.2.1 ≠ [] ∧ ∀ s ∈ i.2.1, ∀ a ∈ s, a < i.1
-
-/-- Some string `t` over `Σ` is within edit distance `K` of every `sᵢ`. -/
-def CenterStringEditDistanceFeasible (i : CenterStringEditDistanceInstance) : Prop :=
-  ∃ t : List ℕ, (∀ a ∈ t, a < i.1) ∧
-    ∀ s ∈ i.2.1, (Cslib.Algorithms.Lean.editDistance t s).ret.distance ≤ i.2.2
-
-open Classical in
-/-- CENTER STRING under the edit distance as a decision problem over bitstrings. -/
-noncomputable def centerStringEditDistanceDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CenterStringEditDistanceInstance) x with
-  | some i => decide (WellFormed i ∧ CenterStringEditDistanceFeasible i)
-  | none => false
 
 /-- **CENTER STRING under the edit distance belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

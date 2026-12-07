@@ -49,7 +49,7 @@ convention on each page that uses them. The main source is Fontaine–Ouyang's b
 - [Crystalline comparison for prismatic cohomology](crystalline-comparison-for-prismatic-cohomology.md)
 - [Absolute prismatic site and prismatic F-crystals](absolute-prismatic-site-and-prismatic-f-crystals.md)
 - [Prismatic F-crystals and lattices in crystalline representations](prismatic-f-crystals-and-crystalline-lattices.md)
-- [Structure of the rings of periods](structure-of-the-period-rings.md)
+- [Structure of the rings of periods](period-rings/README.md)
 - [(φ, Γ)-modules and p-adic differential equations](phi-gamma-modules-and-p-adic-differential-equations.md)
 - [Prod](prod-3.md)
 - [Prod φ apply](prod-apply.md)

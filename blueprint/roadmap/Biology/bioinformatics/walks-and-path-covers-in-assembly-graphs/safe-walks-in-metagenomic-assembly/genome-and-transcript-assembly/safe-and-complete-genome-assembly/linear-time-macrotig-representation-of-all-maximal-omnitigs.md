@@ -24,7 +24,7 @@ The graph is decomposed around *bivalent* nodes (both in- and out-degree at leas
 
 ## Proof depends on
 
-- [An omnitig whose first arc is a join arc has at most one extension to the right](extension-property-of-omnitigs.md)
+- [Extension property of omnitigs](../../is-omnitig-extension-property.md)
 - [Y-intersection property of omnitigs](y-intersection-property-of-omnitigs.md)
 
 ## Sources

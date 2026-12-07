@@ -7,3 +7,6 @@ naive reasoning with elements used in
 [synthetic differential geometry](../../../Geometry/synthetic-differential-geometry/README.md).
 
 ## Topics
+
+- [Generalized elements and satisfaction](generalized-elements-and-satisfaction/README.md)
+- [Geometric theories and topologies](geometric-theories-and-topologies/README.md)
