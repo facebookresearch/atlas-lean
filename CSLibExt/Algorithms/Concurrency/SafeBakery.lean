@@ -38,17 +38,13 @@ does not fail enter its critical section; the module
 * `Waiting`, `IsTrying`: the process waits in its loop L2–L3; the process has left its
   noncritical section and not yet entered its critical section.
 
-## Main results
-
-The results are undocumented, as the page theorem `safeBakery_correctness` collects them:
-
-* `safeBakery_mutualExclusion`: in every reachable state, at most one process is in its critical
-  section;
-* `safeBakery_firstComeFirstServed`: first come, first served, unless the waiting process fails;
-* `safeBakery_starvationFree`: starvation freedom under weak fairness with finitely many failures.
-
 ## Implementation notes
 
+* *Results:* the three properties are undocumented, as the page theorem `safeBakery_correctness`
+  collects them: `safeBakery_mutualExclusion` (in every reachable state, at most one process is in
+  its critical section), `safeBakery_firstComeFirstServed` (first come, first served, unless the
+  waiting process fails) and `safeBakery_starvationFree` (starvation freedom under weak fairness
+  with finitely many failures).
 * *Registers:* process `i` writes only `choosing[i]` and `number[i]`. A write has a start event
   and an end event; the stored value changes at the end. Whether a register is being written is
   determined by the program counter of its writer (`writingChoosing`, `writingNumber`).
@@ -215,7 +211,8 @@ open SafeBakeryState
 /-- **One step of the bakery algorithm over safe registers**: in state `s`, the step with label
 `ℓ` gives the process `ℓ.proc` the new local part. The read steps `readEnd`, `l2Busy`,
 `l2Free`, `l3Wait` and `l3Pass` return the stored value when the read overlapped no write, and any
-value otherwise.
+value otherwise. A failure (`fail`) starts writes of zero to both registers of the process, and
+its recovery (`recover`) ends them and returns the process to its noncritical section.
 
 Source: introduced here, for the program and the failures of L. Lamport, *A New Solution of
 Dijkstra's Concurrent Programming Problem*, Comm. ACM 17(8), 1974, 453–455, p. 454, which are
