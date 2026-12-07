@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Cslib.Probability.PMF
-public import MathlibExt.Computability.BinaryNatEncoding
+public import CSLibExt.Computability.RandomAccess
 
 @[expose] public section
 
@@ -18,82 +18,19 @@ set_option autoImplicit false
 
 namespace Cslib.LocallySamplableDistributionsWanted
 
-/-- A finite multi-stack machine with a read-only, randomly accessible Boolean oracle.
-The address stack holds a binary natural number. At a read label, one oracle bit is
-returned to the finite control; all address manipulation uses ordinary stack instructions. -/
-structure RandomAccessMachine extends Turing.TM2ComputableAux Bool Bool where
-  finiteAlphabet : ∀ k : tm.K, Finite (tm.Γ k)
-  addressStack : tm.K
-  addressAlphabet : tm.Γ addressStack ≃ Bool
-  readLabel : tm.Λ → Option (tm.σ → Bool → tm.σ × tm.Λ)
+open Cslib.Computability.RandomAccess
 
-/-- A configuration with the remaining statement exposed, so each primitive costs one step. -/
-structure Configuration (M : RandomAccessMachine) where
-  code : Option M.tm.Stmt
-  state : M.tm.σ
-  stk : (k : M.tm.K) → List (M.tm.Γ k)
-
-/-- Execute one local primitive or one random-access read, recording the queried address. -/
-def step (M : RandomAccessMachine) (r : ℕ → Bool)
-    (c : Configuration M) : Configuration M × Option ℕ :=
-  match c.code with
-  | none => (c, none)
-  | some (.push k f q) =>
-      ({ c with
-          code := some q
-          stk := Function.update c.stk k (f c.state :: c.stk k) }, none)
-  | some (.peek k f q) =>
-      ({ c with code := some q, state := f c.state (c.stk k).head? }, none)
-  | some (.pop k f q) =>
-      ({ c with
-          code := some q
-          state := f c.state (c.stk k).head?
-          stk := Function.update c.stk k (c.stk k).tail }, none)
-  | some (.load f q) => ({ c with code := some q, state := f c.state }, none)
-  | some (.branch f q₁ q₂) =>
-      ({ c with code := some (if f c.state then q₁ else q₂) }, none)
-  | some (.goto f) =>
-      let l := f c.state
-      match M.readLabel l with
-      | none => ({ c with code := some (M.tm.m l) }, none)
-      | some receive =>
-          let j := Computability.decodeNat ((c.stk M.addressStack).map M.addressAlphabet)
-          let v := receive c.state (r j)
-          ({ c with code := some (.goto fun _ => v.2), state := v.1 }, some j)
-  | some .halt => ({ c with code := none }, none)
-
-/-- Run for at most the supplied number of primitive steps; return the output bit and
-the adaptive read transcript only after halting with a singleton Boolean output. -/
-def run (M : RandomAccessMachine) (r : ℕ → Bool) :
-    ℕ → Configuration M → Option (Bool × List ℕ)
-  | fuel, c =>
-      match c.code with
-      | none =>
-          match (c.stk M.tm.k₁).map M.outputAlphabet with
-          | [b] => some (b, [])
-          | _ => none
-      | some _ =>
-          match fuel with
-          | 0 => none
-          | fuel + 1 =>
-              let next := step M r c
-              (run M r fuel next.1).map fun p => (p.1, next.2.toList ++ p.2)
-
-/-- Interpret a finite seed as a read-only oracle, with zero padding outside its length. -/
-def seedOracle (m : ℕ) (r : Fin m → Bool) (j : ℕ) : Bool :=
-  if h : j < m then r ⟨j, h⟩ else false
-
-/-- Evaluate an output bit from the canonically binary-encoded output length and index,
-with random access to the seed. -/
-def eval (M : RandomAccessMachine) (m : ℕ) (r : Fin m → Bool) (N i t : ℕ) :
-    Option (Bool × List ℕ) :=
-  run M (seedOracle m r) t
-    { code := some (.goto fun _ => M.tm.main)
-      state := M.tm.initialState
-      stk := (Turing.initList M.tm
-        ((MetaMathlibExt.BitstringEncoding.bitEncode (N, i)).map M.inputAlphabet.symm)).stk }
-
-/-- The local-sampling predicates together with their operational specification. -/
+/-- A record of the predicates `localSampler m t S` and `locallySamplable t D`, required to
+satisfy these fields: `sampler_iff`, a family `S` is a local sampler exactly when one finite
+random-access machine evaluates every output bit `S N r i` from the encoded pair `(N, i)` within
+`t N` primitive steps with random access to the seed `r`; `distribution_iff`, a distribution family
+is locally samplable exactly when it is the uniform-seed image of a local sampler; `read_bound`, a
+successful evaluation within `t` steps reads at most `t` addresses; `read_locality`, a seed of the
+same length agreeing at the read addresses gives the same bit and the same address transcript;
+`uniform`, for some `C > 0` the identity sampler is a local sampler and the uniform distribution
+is locally samplable within `C * (N.size + 1)` steps; and `keyed`, a keyed family with one such
+`t N`-step evaluator is a local sampler and induces a locally samplable distribution under a
+uniform key. These are requirements of the record, not proved results. -/
 structure LocalSamplingTheory where
   localSampler : (m : ℕ → ℕ) → (ℕ → ℕ) →
     ((N : ℕ) → (Fin (m N) → Bool) → (Fin N → Bool)) → Prop
@@ -138,8 +75,7 @@ uniform seed distribution. Every execution reads at most `t N` seed coordinates,
 output depends only on the coordinates in that execution's adaptive transcript.
 
 The identity sampler induces the uniform distribution in `O(log N)` time, expressed by
-the bound `C * (N.size + 1)` with one global constant `C`. The existing binary pair encoding
-has length `2 * N.size + i.size + 1`, which is logarithmic for `i < N`. A keyed Boolean
+the bound `C * (N.size + 1)` with one global constant `C`. A keyed Boolean
 function family with one `t N`-time random-access evaluator shared across all lengths,
 keys and indices induces a `t`-locally samplable distribution when its key is uniform;
 this includes pseudorandom function families and does not require pseudorandomness for
