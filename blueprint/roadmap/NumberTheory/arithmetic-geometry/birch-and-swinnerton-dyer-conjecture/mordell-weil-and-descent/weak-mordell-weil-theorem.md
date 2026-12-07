@@ -18,11 +18,13 @@ $$
 
 Because $\operatorname{Sel}^{(n)}(E/K)$ is finite for every $n \ge 1$, the quotient $E(K)/nE(K)$ is finite.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Mordell Weil](../../../../AlgebraicGeometry/not-yet-classified/mordell-weil.md), for the finitely generated group $E(K)$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Mordell Weil](../../../../AlgebraicGeometry/not-yet-classified/mordell-weil.md), since $G / nG$ is finite for every finitely generated abelian group $G$
 
