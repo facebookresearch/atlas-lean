@@ -22,14 +22,6 @@ Saturation means all pores are water-filled. Field capacity is a drainage refere
 
 The content-domain assumption bounds storage at the instant described. It does not prove that a time-evolution law preserves that domain. The [field water budget with capped losses](field-water-budget-with-capped-losses.md) supplies a different dynamical closure, not a transcription of FAO's coefficients. Spatial soil-water transport is a graduate continuation.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Brouwer, C., Goffeau, A. and Heibloem, M. (1985), *Irrigation Water Management: Training Manual No. 1, Introduction to Irrigation*, FAO, provisional edition, [Chapter 2, “Soil and water”](https://www.fao.org/4/R4082E/r4082e03.htm), §§2.3.1–2.3.4 and 2.4: equivalent-depth and volumetric moisture content, saturation, field capacity, wilting point and available water. The storage formula is the fixed-depth volume-to-area conversion illustrated in §2.3.1.
