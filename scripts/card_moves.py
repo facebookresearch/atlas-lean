@@ -538,7 +538,7 @@ def order_problems(rows: list[LedgerRow], fresh: set[str] | None) -> list[str]:
     errors = []
     for position, row in enumerate(rows):
         if row.kind in ("page", "folder"):
-            bases = moved_in[(row.kind, row.left, row.article)] + [
+            bases = moved_in[(row.kind, row.left, row.article)] + handed[(row.left, row.article)] + [
                 at for at, retired in retired_at[row.fields["to"]]
                 if retired != row.article and leads_to(retired, row.article)]
         else:
@@ -808,7 +808,9 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
                 break
             seen.add(at)
             at = (statements if at in statements else retired)[at][0]
-        if address in chains["page"] or address in chains["folder"] or address in folders:
+        page_move = chains["page"].get(address)
+        page_conflict = page_move is not None and (at is None or page_move[1] != at)
+        if page_conflict or address in chains["folder"] or address in folders:
             errors.append(f"{MOVES}: {address} is the last address of the retired statement {statement} and moved or "
                           "was a retired card's too; an address has one owner")
         for kind, old, article in holders.get(address, []):

@@ -3304,6 +3304,27 @@ class StatementRetirement(Vault):
         self.assertTrue(any(f"{g}/node was {af(20)} and now holds {af(24)}" in error
                             for error in cards.check(base_annotations=base)[0]))
 
+    def test_a_replacement_moves_out_of_the_retired_address_only_after_the_retirement(self) -> None:
+        # Statement 20 was retired in place at g/node, replaced by 24; later 24 moves out of g/node to g/moved.
+        # Moving out as 24 after the retirement is accepted (and both old and new resolve to g/moved); moving before
+        # the retirement or moving another article out of g/node is refused.
+        g = self.g
+        self.leaf(f"{g}/moved.md", 24, facts=None)
+        self.write()
+        retire = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(24)}
+        move = {"page": f"{g}/node", "to": f"{g}/moved", "article_id": af(24)}
+        status, errors, made = self.check(retire, move)
+        self.assertEqual((status, errors), (0, ""))
+        self.assertEqual(made["replacements"], {af(24): {"kind": "page", "node": f"{g}/moved"}})
+        # Reversing order is refused by order_problems.
+        status, errors, _ = self.check(move, retire)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{cards.MOVES}:1: it builds on line 2, below it; a file's rows come in the order they happened",
+                      errors)
+        # Moving a different article out of g/node stays refused.
+        self.assertRefused(retire, {"page": f"{g}/node", "to": f"{g}/moved", "article_id": af(22)},
+                           error=f"{g}/node is the last address of the retired statement {af(20)} and moved")
+
 
 class Fragments(Vault):
     """The move ledger as its frozen file and one fragment per change (docs/cards.md#move-ledger): read as one logical
