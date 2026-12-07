@@ -19,11 +19,9 @@ doi:10.1016/S0020-0190(00)00151-4.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.QuadraticAssignmentWanted
+public import CSLibExt.Complexity.NPComplete.MaximumQuadraticAssignmentDefs
 
 @[expose] public section
 
@@ -53,52 +51,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the size `n`, the matrices `A` and `B` as lists of rows, and the bound `K`. -/
-abbrev MaximumQuadraticAssignmentInstance :=
-  QuadraticAssignment.QuadraticAssignmentInstance
+/-- **MAXIMUM QUADRATIC ASSIGNMENT belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted maximumQuadraticAssignment_mem_NP :
+    maximumQuadraticAssignmentDec ∈ Cslib.Complexity.NP
 
-/-- The entry in row `k` and column `l` of a matrix given as a list of rows. -/
-def entry (M : List (List ℕ)) (k l : ℕ) : ℕ :=
-  (M.getD k []).getD l 0
+/-- **SAT reduces to MAXIMUM QUADRATIC ASSIGNMENT.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- The `n × n` matrix `M` is symmetric. -/
-def IsSymmetric (n : ℕ) (M : List (List ℕ)) : Prop :=
-  ∀ k < n, ∀ l < n, entry M k l = entry M l k
-
-/-- Well-formedness of an instance: `A` and `B` are `n × n` matrices
-(`QuadraticAssignment.WellFormed`), both are symmetric, and `K` is positive. -/
-def WellFormed (i : MaximumQuadraticAssignmentInstance) : Prop :=
-  QuadraticAssignment.WellFormed i ∧ IsSymmetric i.1 i.2.1 ∧ IsSymmetric i.1 i.2.2.1 ∧
-    0 < i.2.2.2
-
-/-- Some permutation `π` of `[0, ..., n - 1]` has `∑_{i ≠ j} a_{π(i),π(j)} b_{i,j} ≥ K`. -/
-def MaximumQuadraticAssignmentFeasible (i : MaximumQuadraticAssignmentInstance) : Prop :=
-  ∃ perm : List ℕ, perm.Perm (List.range i.1) ∧
-    i.2.2.2 ≤ ∑ a ∈ Finset.range i.1, ∑ b ∈ (Finset.range i.1).filter (· ≠ a),
-      entry i.2.1 (perm.getD a 0) (perm.getD b 0) * entry i.2.2.1 a b
-
-open Classical in
-/-- MAXIMUM QUADRATIC ASSIGNMENT as a decision problem over bitstrings. -/
-noncomputable def maximumQuadraticAssignmentDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaximumQuadraticAssignmentInstance) x with
-  | some i => decide (WellFormed i ∧ MaximumQuadraticAssignmentFeasible i)
-  | none => false
-
-/-- **MAXIMUM QUADRATIC ASSIGNMENT is NP-complete.** Source: Crescenzi and Kann, MAXIMUM QUADRATIC
-ASSIGNMENT; Arkin, Hassin and Sviridenko (2001). -/
-public theorem_wanted maximumQuadraticAssignment_npComplete :
-    maximumQuadraticAssignmentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumQuadraticAssignmentDec
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM QUADRATIC ASSIGNMENT; Arkin,
+Hassin and Sviridenko (2001). -/
+public theorem_wanted satDec_polyManyOneRed_maximumQuadraticAssignment :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumQuadraticAssignmentDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumQuadraticAssignment

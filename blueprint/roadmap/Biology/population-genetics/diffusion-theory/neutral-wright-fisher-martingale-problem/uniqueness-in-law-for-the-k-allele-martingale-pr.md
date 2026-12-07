@@ -1,6 +1,6 @@
 # Uniqueness in law for the K-allele martingale problem with a general bounded mutation matrix
 
-Let $K \ge 2$, let $Q = (q_{ij})$ be a $K \times K$ rate matrix (nonnegative off-diagonal entries, zero row sums), and let $L$ be the [$K$-allele Wright–Fisher generator](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md) on $\Delta_{K-1}$ without selection,
+Let $K \ge 2$, let $Q = (q_{ij})$ be a $K \times K$ rate matrix (nonnegative off-diagonal entries, zero row sums), and let $L$ be the [$K$-allele Wright–Fisher generator](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md) on $\Delta_{K-1}$ without selection,
 
 $$L\varphi(x) = \frac12 \sum_{i,j=1}^K x_i(\delta_{ij} - x_j)\, \partial_i \partial_j \varphi(x) + \sum_{i=1}^K \Bigl(\sum_{j=1}^K x_j q_{ji}\Bigr) \partial_i \varphi(x).$$
 
@@ -8,7 +8,7 @@ Since the drift is linear and the diffusion coefficients are quadratic, $L$ maps
 
 ## Depends on
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
 - [Conditional polynomial-semigroup identity for martingale-problem solutions with triangular generators](conditional-polynomial-semigroup-identity-for-ma.md)
 - [Semigroup-free uniqueness: conditional polynomial identities determine finite-dimensional laws](semigroup-free-uniqueness-conditional-polynomial.md)
 - [Moment determinacy on compact subsets of Euclidean space](moment-determinacy-on-compact-subsets-of-r-d-sim.md)

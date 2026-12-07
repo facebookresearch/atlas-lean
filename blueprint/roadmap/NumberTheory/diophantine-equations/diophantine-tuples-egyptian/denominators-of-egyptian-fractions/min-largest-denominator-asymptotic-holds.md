@@ -7,4 +7,4 @@ This resolves [Erdős Problem 285 (least largest denominator of an Egyptian frac
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #285, https://www.erdosproblems.com/285.
-- G. Martin, Denser Egyptian fractions, Acta Arith. (2000), 231–260.
+- G. Martin, Denser Egyptian fractions, Acta Arith. 95 (2000), 231–260, Theorem 1 with r = 1.

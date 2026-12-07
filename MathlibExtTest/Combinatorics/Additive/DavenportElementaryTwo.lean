@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.BigOperators.Pi
 import MathlibExt.Combinatorics.Additive.DavenportElementaryTwo
 
 namespace MetaMathlibExt
@@ -36,5 +37,25 @@ example (x : Fin 3 → Fin 2 → ZMod 2) :
       rw [show w i = 1 from hw i hi]
       exact (one_smul (ZMod 2) (x i)).symm
     _ = 0 := hsum
+
+-- The first two entries of (1, 1, 0) give a length-two zero sum in rank one.
+example :
+    let x : Fin 3 → Fin 1 → ZMod 2 := fun i _ => if i = 2 then 0 else 1
+    let I : Finset (Fin 3) := {0, 1}
+    I.card = 2 ∧ ∑ i ∈ I, x i = 0 := by
+  intro x I
+  refine ⟨by decide, ?_⟩
+  funext j
+  rw [Finset.sum_apply, Pi.zero_apply]
+  decide
+
+-- The rank-zero group is trivial, so both indices can be taken.
+example (x : Fin 2 → Fin 0 → ZMod 2) :
+    (Finset.univ : Finset (Fin 2)).card = 2 ∧ ∑ i, x i = 0 :=
+  ⟨by decide, funext fun j => Fin.elim0 j⟩
+
+example (x : Fin 3 → Fin 1 → ZMod 2) :
+    ∃ I : Finset (Fin 3), I.card = 2 ∧ ∑ i ∈ I, x i = 0 :=
+  exists_zeroSum_card_zmod_two_pow (a := 1) (m := 2) (by decide) (by decide) x
 
 end MetaMathlibExt
