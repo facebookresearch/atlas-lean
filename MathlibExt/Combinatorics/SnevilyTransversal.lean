@@ -273,7 +273,7 @@ private lemma weightCoeff_zero [Fintype G] (hodd : Odd (Fintype.card G)) (a b : 
     _ = 0 := by rw [symmetrize_mul _ _ hv, pow_succ', ← mul_assoc, hz, zero_mul, zero_mul, map_zero]
 
 /--
-**Snevily's conjecture is true.** Let $G$ be a finite abelian group of odd order, written
+**Snevily's conjecture, as a statement.** Let $G$ be a finite abelian group of odd order, written
 additively, and let $A, B \subseteq G$ be subsets with $|A| = |B|$. Then there is a bijection
 $f \colon A \to B$ such that the sums $a + f(a)$, for $a \in A$, are pairwise distinct.
 

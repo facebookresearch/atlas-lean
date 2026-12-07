@@ -431,9 +431,9 @@ private lemma count_transversals (F : Finset (Finset ℕ)) :
   simp_all
 
 /--
-**Erdős Problem 1027 holds.** For every real $c > 0$ there is a real $\delta > 0$ such that, for
-all sufficiently large $n$, every finite family $F$ of finite sets of natural numbers, each of
-size $n$, with $|F| \le c \cdot 2^n$ and with union $X$, has at least $\delta \cdot 2^{|X|}$
+**Erdős Problem 1027, as a statement.** For every real $c > 0$ there is a real $\delta > 0$ such
+that, for all sufficiently large $n$, every finite family $F$ of finite sets of natural numbers,
+each of size $n$, with $|F| \le c \cdot 2^n$ and with union $X$, has at least $\delta \cdot 2^{|X|}$
 subsets $B \subseteq X$ that meet every member of $F$ and contain none of them.
 
 As of 7 December 2026, the Lean statement `manyTransversalNonCoverSets_holds` is proved in this
