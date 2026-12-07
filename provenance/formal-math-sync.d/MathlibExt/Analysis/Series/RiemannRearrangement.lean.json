@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Series/RiemannRearrangement.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "253ce9651b90e9dc1bd4e9f687deb62094a91b7da10d5eaa6b17168d12ee0e9d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "dfcb8e77abaaae634f82d3935d5115d7c6980e370b9281d692ec24227937ceee"}
+  ]
+}
