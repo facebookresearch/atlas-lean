@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.Probability.ConditionalProbability
 public import MathlibExt.Probability.KolmogorovCycleNecessity
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Stationary
 import Mathlib.Tactic.FieldSimp
@@ -27,6 +29,12 @@ vocabulary of `KolmogorovCycleNecessity` and of the continuous-time
 stationary-distribution API are included, with the matrix form of the
 stationary distributions of a `StochasticMatrix`
 (`StochasticMatrix.isStationary_iff`, `StochasticMatrix.existsUnique_isStationary_iff`).
+
+When `π` has positive entries, the reversed matrix is `diag(π)⁻¹ Pᵀ diag(π)`, it fixes `π`, and it
+is the conditional law of the earlier of two states with joint law `π a * P a b` given the later
+one. For a vector `π` with nonzero entries and the inner product `⟨x, y⟩_π = xᵀ diag(π) y`, the
+adjoint of any real matrix `P` is the matrix with entries `π j * P j i / π i`, and the self-adjoint
+matrices are those in detailed balance with `π`.
 
 ## References
 
@@ -139,6 +147,107 @@ theorem timeReversal_eq_self_iff_isDetailedBalance {ι : Type*} [Fintype ι] [De
     (hπ : (∀ i, 0 < π i) ∧ ∑ i, π i = 1) (hstat : π ᵥ* P = π) :
     Matrix.of (fun i j => π j * P j i / π i) = P ↔ IsDetailedBalance π P :=
   (timeReversal_of_vecMul_eq_self_of_pos hP hπ hstat).2
+
+end ProbabilityTheory
+
+namespace ProbabilityTheory
+
+open Matrix MeasureTheory
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {π : ι → ℝ}
+
+/-- **The time reversal in matrix form.** For a vector `π` with nonzero entries on a finite type
+`ι` and a real matrix `P` on `ι`, the matrix with entries `π j * P j i / π i` is
+`diag(π)⁻¹ Pᵀ diag(π)`.
+
+Source: derived here: `diag(π)⁻¹ = diag(1 / π)`, and the `(i, j)` entry of
+`diag(1 / π) Pᵀ diag(π)` is `π j * P j i / π i`. -/
+theorem timeReversal_eq_inv_diagonal_mul (hπ : ∀ i, π i ≠ 0) (P : Matrix ι ι ℝ) :
+    Matrix.of (fun i j => π j * P j i / π i) = (diagonal π)⁻¹ * Pᵀ * diagonal π := by
+  have hinv : (diagonal π)⁻¹ = diagonal π⁻¹ := by
+    refine inv_eq_left_inv ?_
+    rw [diagonal_mul_diagonal, ← diagonal_one]
+    exact congrArg diagonal (funext fun i => inv_mul_cancel₀ (hπ i))
+  ext i j
+  rw [hinv, mul_diagonal, diagonal_mul, transpose_apply, of_apply, Pi.inv_apply]
+  ring
+
+omit [DecidableEq ι] in
+/-- **The time reversal fixes its vector.** For a vector `π` with nonzero entries on a finite type
+`ι` and a real matrix `P` on `ι` whose rows sum to `1`, the matrix `P*` with entries
+`π j * P j i / π i` satisfies `π ᵥ* P* = π`.
+
+Source: derived here: `∑ i, π i * (π j * P j i / π i) = π j * ∑ i, P j i = π j`. -/
+theorem vecMul_timeReversal (hπ : ∀ i, π i ≠ 0) {P : Matrix ι ι ℝ} (hP : ∀ i, ∑ j, P i j = 1) :
+    π ᵥ* Matrix.of (fun i j => π j * P j i / π i) = π := by
+  funext j
+  simp only [vecMul, dotProduct, of_apply, mul_div_assoc']
+  rw [Finset.sum_congr rfl fun i _ => mul_div_cancel_left₀ (π j * P j i) (hπ i), ← Finset.mul_sum,
+    hP j, mul_one]
+
+/-- **The time reversal is the adjoint for the weighted inner product.** Let `π` be a vector with
+nonzero entries on a finite type `ι`, and write `⟨x, y⟩_π = xᵀ diag(π) y`. Real matrices `A` and
+`P` on `ι` satisfy `⟨A x, y⟩_π = ⟨x, P y⟩_π` for all vectors `x` and `y` if and only if `A` has
+the entries `π j * P j i / π i`.
+
+Source: derived here: the two sides are `xᵀ (Aᵀ diag(π)) y` and `xᵀ (diag(π) P) y`, which agree
+for all `x` and `y` exactly when `A i j * π i = π j * P j i` for all `i` and `j`. -/
+theorem adjoint_iff_eq_timeReversal (hπ : ∀ i, π i ≠ 0) (A P : Matrix ι ι ℝ) :
+    (∀ x y : ι → ℝ, (A *ᵥ x) ⬝ᵥ (diagonal π *ᵥ y) = x ⬝ᵥ (diagonal π *ᵥ (P *ᵥ y))) ↔
+      A = Matrix.of (fun i j => π j * P j i / π i) := by
+  have key : ∀ (B : Matrix ι ι ℝ) (x y : ι → ℝ),
+      (B *ᵥ x) ⬝ᵥ (diagonal π *ᵥ y) = x ⬝ᵥ ((Bᵀ * diagonal π) *ᵥ y) := fun B x y => by
+    rw [← mulVec_mulVec, dotProduct_mulVec x Bᵀ, vecMul_transpose]
+  simp_rw [key, mulVec_mulVec]
+  constructor
+  · intro h
+    ext i j
+    have hij := h (Pi.single j 1) (Pi.single i 1)
+    simp only [mulVec_single_one, single_one_dotProduct, col_apply, mul_diagonal, diagonal_mul,
+      transpose_apply] at hij
+    rw [of_apply, eq_div_iff (hπ i)]
+    exact hij
+  · rintro rfl x y
+    congr 2
+    ext i j
+    rw [mul_diagonal, diagonal_mul, transpose_apply, of_apply, div_mul_cancel₀ _ (hπ j)]
+
+/-- **Self-adjoint matrices are those in detailed balance.** For a vector `π` with nonzero entries
+on a finite type `ι` and a real matrix `A` on `ι`, `⟨A x, y⟩_π = ⟨x, A y⟩_π` for all vectors `x`
+and `y`, where `⟨x, y⟩_π = xᵀ diag(π) y`, if and only if `π i * A i j = π j * A j i` for all `i`
+and `j`.
+
+Source: derived here from `adjoint_iff_eq_timeReversal` with `P = A`. -/
+theorem selfAdjoint_iff_detailedBalance (hπ : ∀ i, π i ≠ 0) (A : Matrix ι ι ℝ) :
+    (∀ x y : ι → ℝ, (A *ᵥ x) ⬝ᵥ (diagonal π *ᵥ y) = x ⬝ᵥ (diagonal π *ᵥ (A *ᵥ y))) ↔
+      ∀ i j, π i * A i j = π j * A j i := by
+  rw [adjoint_iff_eq_timeReversal hπ, ← Matrix.ext_iff]
+  refine forall_congr' fun i => forall_congr' fun j => ?_
+  rw [of_apply, eq_div_iff (hπ i), mul_comm (A i j)]
+
+omit [DecidableEq ι] in
+/-- **The time reversal is the conditional law of the earlier state.** Let `π` be a vector with
+positive entries on a finite type `ι`, and `P` a matrix with nonnegative entries such that
+`π ᵥ* P = π`. Let `X` and `Y` be maps from a measure space to `ι` with measurable fibres such that
+`μ(X = a, Y = b) = π a * P a b` for all `a` and `b`. Then `μ(X = a | Y = b) = π a * P a b / π b`.
+
+Source: derived here: `μ(Y = b) = ∑ a, π a * P a b = π b`, and `μ(X = a | Y = b)` is
+`μ(X = a, Y = b) / μ(Y = b)`. -/
+theorem cond_preimage_eq_timeReversal (hπ : ∀ i, 0 < π i) {P : Matrix ι ι ℝ}
+    (hP : ∀ i j, 0 ≤ P i j) (hstat : π ᵥ* P = π) {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} {X Y : Ω → ι} (hX : ∀ a, MeasurableSet (X ⁻¹' {a}))
+    (hY : ∀ b, MeasurableSet (Y ⁻¹' {b}))
+    (hlaw : ∀ a b, μ (X ⁻¹' {a} ∩ Y ⁻¹' {b}) = ENNReal.ofReal (π a * P a b)) (a b : ι) :
+    (μ[X ⁻¹' {a} | Y ⁻¹' {b}]).toReal = π a * P a b / π b := by
+  have hsum := sum_measure_preimage_singleton (μ := μ.restrict (Y ⁻¹' {b})) Finset.univ
+    (fun a _ => hX a)
+  simp only [Finset.coe_univ, Set.preimage_univ, Measure.restrict_apply_univ,
+    Measure.restrict_apply (hX _), hlaw] at hsum
+  rw [← ENNReal.ofReal_sum_of_nonneg fun a _ => mul_nonneg (hπ a).le (hP a b),
+    show ∑ a, π a * P a b = π b from congrFun hstat b] at hsum
+  rw [cond_apply (hY b), Set.inter_comm, hlaw, ← hsum, ENNReal.toReal_mul, ENNReal.toReal_inv,
+    ENNReal.toReal_ofReal (hπ b).le, ENNReal.toReal_ofReal (mul_nonneg (hπ a).le (hP a b)),
+    div_eq_inv_mul]
 
 end ProbabilityTheory
 
