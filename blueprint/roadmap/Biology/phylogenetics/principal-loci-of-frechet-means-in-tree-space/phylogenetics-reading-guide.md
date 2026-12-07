@@ -6,7 +6,9 @@ The minimizer can lie on a face shared by several orthants; the mean tree can th
 
 ## Depends on
 
-- [Locus of the weighted Fréchet mean in BHV tree space](locus-of-the-weighted-frechet-mean-in-bhv-tree-space.md)
+- [Fréchet mean locus is flat for simple geodesics](fr-chet-mean-locus-is-flat-for-simple-geodesics.md)
+- [Fréchet objective has positive definite Hessian](fr-chet-objective-has-positive-definite-hessian.md)
+- [Dimension of the weighted Fréchet mean locus](dimension-of-the-weighted-fr-chet-mean-locus.md)
 - [The space of phylogenetic trees is CAT(0)](../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-is-cat0.md)
 
 ## Sources

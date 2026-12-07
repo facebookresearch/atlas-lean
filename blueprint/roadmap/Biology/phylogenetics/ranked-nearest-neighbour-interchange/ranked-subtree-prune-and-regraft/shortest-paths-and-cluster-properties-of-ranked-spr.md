@@ -16,7 +16,11 @@ Let $d_{\mathrm{HSPR}}$ and $d_{\mathrm{RSPR}}$ be the horizontal and ranked SPR
 
 ## Depends on
 
-- [Horizontal and ranked SPR treespaces](horizontal-and-ranked-spr-treespaces.md)
+- [Edge-set characterisation of HSPR moves](edge-set-characterisation-of-hspr-moves.md)
+- [Connectivity of the HSPR and RSPR treespaces](connectivity-of-the-hspr-and-rspr-treespaces.md)
+- [Neighbourhood sizes in HSPR and RSPR](neighbourhood-sizes-in-hspr-and-rspr.md)
+- [Lower bound on the HSPR diameter](lower-bound-on-the-hspr-diameter.md)
+- [NP-completeness of rooted SPR distance](np-completeness-of-rooted-spr-distance.md)
 
 ## Expansion
 
