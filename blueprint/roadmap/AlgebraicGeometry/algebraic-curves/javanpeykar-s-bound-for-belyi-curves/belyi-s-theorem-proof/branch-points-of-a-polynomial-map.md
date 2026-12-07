@@ -9,14 +9,12 @@ unramified over
 
 $$\mathbb{P}^1_k \setminus \bigl( \{\infty\} \cup \{p(r) : r \in k, \ p'(r) = 0\} \bigr).$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Étale morphisms of schemes](../../../schemes-and-morphisms/etale-morphism-of-schemes.md), for the étale
   restriction
-
-## Proof depends on
-
-None among the pages.
 
 ## Proof sketch
 
