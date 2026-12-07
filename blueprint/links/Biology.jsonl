@@ -66,10 +66,10 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/preclinical-model-systems/structural-definition-and-batch-heterogeneity.md"}], "id": "af_3ea33c87a69543e48c1560a8", "extensions": {"org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/README.md"}], "id": "af_02a0b21c18aacd9533e67ad3"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-products/README.md"}], "id": "af_cf4ef1f4e33ea8454f8a62ef"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-products/net-reaction-of-heme-synthesis.md"}], "id": "af_ba9339eeb8d2e9a9809cb664", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-products/net-reaction-of-catecholamine-synthesis-from-tyrosine.md"}], "id": "af_af3a04991ecd9500ba903194", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-products/net-reaction-of-serotonin-synthesis-from-tryptophan.md"}], "id": "af_795516f419b627cd078c7c09", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-products/net-reaction-of-creatine-synthesis.md"}], "id": "af_7491c309b369cdf86807f75d", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-products/enzyme-steps-of-heme-synthesis.md"}], "id": "af_ba9339eeb8d2e9a9809cb664"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-products/enzyme-steps-of-catecholamine-synthesis-from-tyrosine.md"}], "id": "af_af3a04991ecd9500ba903194"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-products/enzyme-steps-of-serotonin-synthesis-from-tryptophan.md"}], "id": "af_795516f419b627cd078c7c09"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-products/enzyme-steps-of-creatine-synthesis.md"}], "id": "af_7491c309b369cdf86807f75d"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/adenylate-energy-charge.md"}], "id": "af_53755ac4e51aacd2c67bf80d", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md"}], "id": "af_d862fa88840e34fc3e70c664"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/atp-hydrolysis-gibbs-energy-at-stated-concentrations.md"}], "id": "af_f7084eb012a0499dc5fd7eeb", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
