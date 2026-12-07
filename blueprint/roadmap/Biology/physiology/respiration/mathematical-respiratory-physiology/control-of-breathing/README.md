@@ -12,4 +12,9 @@ spontaneously from hypoxia (autoresuscitation); these are numerical results of t
 
 - [Minimal model of heart period and vagal tone](minimal-model-of-heart-period-and-vagal-tone.md)
 - [Linear sinusoidally modulated reduction of the heart-period model](linear-sinusoidally-modulated-reduction-of-the-heart-period-model.md)
+- [Parameters](parameters.md)
+- [State](state.md)
+- [Gate Infinity](gate-infinity.md)
+- [Gate Time](gate-time.md)
+- [Is Solution](is-solution.md)
 - [Closed-loop model of respiratory rhythm, lung oxygen and chemosensory feedback](closed-loop-model-of-respiratory-rhythm-lung-oxygen-and-chemosensory-feedback.md)

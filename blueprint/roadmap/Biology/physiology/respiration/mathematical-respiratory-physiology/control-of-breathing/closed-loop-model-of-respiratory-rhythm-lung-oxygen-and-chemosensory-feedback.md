@@ -34,11 +34,11 @@ Here $C$, the conductances, $r_a$, $r_d$, $T_{max}$, $K_p$, $E_1$, $E_2$, $vol_0
 $\beta_{O_2}$, $M$, $\phi$, $\sigma_g$ and the gas constant $R$ and body temperature $T_{body}$ are positive constants (page restriction; the source gives positive values),
 $P_{ext}O_2$ is the inspired oxygen partial pressure, and $M$ is the metabolic oxygen demand.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Hill response function](../../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md), for hemoglobin saturation with positive pressure, half-saturation constant and exponent
-
-## Proof depends on
 
 ## Sources
 
