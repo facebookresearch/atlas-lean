@@ -28,19 +28,21 @@ namespace WantedExt.Biology.DegradeAndFireSynchronyWanted
 
 open Filter Topology
 
-/-- Effective reset intercept, Fernandez–Tanzi (10). -/
+/-- The effective reset intercept `Rτ = R + ν (1 + βτ − e^{βτ}) / β²`, Fernandez–Tanzi (10). -/
 noncomputable def Rtau (R β ν τ : ℝ) : ℝ :=
   R + ν * (1 + β * τ - Real.exp (β * τ)) / β ^ 2
 
-/-- Effective feedback strength, Fernandez–Tanzi (10). -/
+/-- The effective feedback strength `ντ = ν e^{βτ}`, Fernandez–Tanzi (10). -/
 noncomputable def nutau (β ν τ : ℝ) : ℝ :=
   ν * Real.exp (β * τ)
 
-/-- Lower endpoint of the scalar return map's domain, Fernandez–Tanzi §3.1. -/
+/-- `A₀(τ) = (1 − (1 + βτ) e^{−βτ}) / β²`, the lower end of the domain `A ≥ A₀(τ)` of the
+scalar return map, Fernandez–Tanzi §3.1. -/
 noncomputable def Alow (β τ : ℝ) : ℝ :=
   (1 - (1 + β * τ) * Real.exp (-β * τ)) / β ^ 2
 
-/-- Upper endpoint of the scalar invariant interval, Fernandez–Tanzi §3.1. -/
+/-- `Aτ = Rτ / (β − ντ)`, with `Rτ = R + ν (1 + βτ − e^{βτ}) / β²` and `ντ = ν e^{βτ}`, the
+upper end of the interval `[A₀(τ), Aτ]` of Fernandez–Tanzi §3.1. -/
 noncomputable def Ahigh (R β ν τ : ℝ) : ℝ :=
   Rtau R β ν τ / (β - nutau β ν τ)
 
@@ -101,7 +103,8 @@ noncomputable def returnMap (R β ν τ : ℝ) (n : ℕ) (p : (Fin (n + 2) → �
       (actVal β n p.1 p.2 resets (p.1 i - τ) - actVal β n p.1 p.2 resets (-τ))
   (x', flowFwd (meanTraj n p.1 resets) β tR p.2)
 
-/-- Activator upper bound of the invariant region `Q`, Fernandez–Tanzi (6). -/
+/-- `Amax = R / (β − ν)`, the activator bound of the region `Q = [0, R + ν Amax]^N × [0, Amax]`
+of Fernandez–Tanzi (6). -/
 noncomputable def Amax (R β ν : ℝ) : ℝ :=
   R / (β - ν)
 

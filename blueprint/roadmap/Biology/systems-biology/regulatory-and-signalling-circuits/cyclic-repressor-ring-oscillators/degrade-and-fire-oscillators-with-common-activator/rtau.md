@@ -1,3 +1,3 @@
 # Rtau
 
-Effective reset intercept, Fernandez–Tanzi (10).
+The effective reset intercept `Rτ = R + ν (1 + βτ − e^{βτ}) / β²`, Fernandez–Tanzi (10).
