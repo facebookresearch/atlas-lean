@@ -1,3 +1,4 @@
 # Diffusive Flux
 
-The diffusive flux appearing on the right of the Cahn–Hilliard equation.
+The diffusive flux `m(φ) ∇μ`: the mobility at the phase field times the spatial gradient of
+the chemical potential.

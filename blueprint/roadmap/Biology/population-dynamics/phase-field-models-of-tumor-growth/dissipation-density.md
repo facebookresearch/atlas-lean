@@ -1,3 +1,4 @@
 # Dissipation Density
 
-The nonnegative mobility-weighted squared chemical-potential gradient.
+The mobility-weighted squared chemical-potential gradient `m(φ) |∇μ|²` (nonnegative where
+`m(φ) ≥ 0`).
