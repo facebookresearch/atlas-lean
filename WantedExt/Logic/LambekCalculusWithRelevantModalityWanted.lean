@@ -62,7 +62,10 @@ inductive Derivation (allowUnder : Bool) : List Formula → Formula → Prop whe
       Derivation allowUnder (Δ₁ ++ .bang A :: .bang A :: Δ₂) C →
       Derivation allowUnder (Δ₁ ++ .bang A :: Δ₂) C
 
-/-- Exact rule generation and conservativity of the `/`, `!` fragment. -/
+/-- A sequent relation R satisfies this predicate when (1) for every Γ and A, R(Γ, A) holds
+exactly when Γ ⇒ A is derivable with all the rules of `!L*`, and (2) whenever A and every
+formula in Γ contain no left division `\`, R(Γ, A) holds exactly when Γ ⇒ A is derivable
+without the two left-division rules. -/
 def IsRelevantLambekCalculus (R : List Formula → Formula → Prop) : Prop :=
   (∀ (Γ : List Formula) (A : Formula), R Γ A ↔ Derivation true Γ A) ∧
   (∀ (Γ : List Formula) (A : Formula), OverOnly A → (∀ B ∈ Γ, OverOnly B) →
