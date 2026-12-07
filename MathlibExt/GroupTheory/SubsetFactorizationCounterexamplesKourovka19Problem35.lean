@@ -203,11 +203,12 @@ private theorem no_bijective_endpoint_product {K : Type} [Field K] {M : Type}
   exact Bool.false_ne_true (congrArg Prod.fst he.symm)
 
 /--
-**Finite groups without subset factorizations exist for every length.** For every natural number
-$k \ge 3$ there are a finite group $G$ and natural numbers $a_0, \dots, a_{k-1}$, each at least
-$2$, with $a_0 a_1 \cdots a_{k-1} = |G|$, such that there are no subsets $A_0, \dots, A_{k-1}$ of
-$G$ with $|A_i| = a_i$ for every $i$ and $G = A_0 A_1 \cdots A_{k-1}$, that is, with every element
-of $G$ a product $x_0 x_1 \cdots x_{k-1}$ where $x_i \in A_i$ for every $i$.
+**Counterexamples to subset factorization of every length (Kourovka 19.35), as a statement.** For
+every natural number $k \ge 3$ there are a finite group $G$ and natural numbers
+$a_0, \dots, a_{k-1}$, each at least $2$, with $a_0 a_1 \cdots a_{k-1} = |G|$, such that there are
+no subsets $A_0, \dots, A_{k-1}$ of $G$ with $|A_i| = a_i$ for every $i$ and
+$G = A_0 A_1 \cdots A_{k-1}$, that is, with every element of $G$ a product $x_0 x_1 \cdots x_{k-1}$
+where $x_i \in A_i$ for every $i$.
 
 In McCulloch's Theorem 2.3, $G$ is a Frobenius group of order $2^{k-1}(2^{k-1} - 1)$ and the
 factors are $(2, \dots, 2, 2^{k-1} - 1, 2)$; the case $k = 3$ is Bergman's example in the
