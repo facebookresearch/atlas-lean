@@ -2141,6 +2141,7 @@
   "WantedExt/Geometry/PolygonExtensionComplexityOpenGardenProblem37341Wanted": {"to": "Geometry/convex-geometry", "title": "Linear programming"},
   "WantedExt/Geometry/PolygonRaySeparationWanted": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "WantedExt/Geometry/ProjectivelyUniquePolytopesOWR11136Problem019Wanted": {"to": "Geometry/convex-geometry", "title": "Hanner polytopes"},
+  "WantedExt/Geometry/RadicalAxisWanted": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Radical axes and coaxal circles"},
   "WantedExt/Geometry/RandomSimplexVolumeMonotonicityOWR15215Problem006Wanted": {"to": "Geometry/convex-geometry", "title": "Extremal volume and area bounds"},
   "WantedExt/Geometry/RichLinesSzemerediTrotterErdosProblem1069Wanted": {"to": "Geometry/discrete-geometry", "title": "Rich lines and the Szemerédi–Trotter bound"},
   "WantedExt/Geometry/RupertPropertyConvexPolyhedraWanted": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "Rupert property of convex polyhedra"},

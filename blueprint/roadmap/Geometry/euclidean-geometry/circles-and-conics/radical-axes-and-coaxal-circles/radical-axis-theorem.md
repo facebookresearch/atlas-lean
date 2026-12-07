@@ -12,11 +12,13 @@ Every common point of $\omega_1$ and $\omega_2$ lies on $L$; in particular, if t
 
 Concentric circles are excluded: for $O_1 = O_2$ the set $L$ is empty or the whole plane. The proof is the computation $\Pi_{\omega_1}(X) - \Pi_{\omega_2}(X) = 2\langle X, O_2 - O_1 \rangle + |O_1|^2 - |O_2|^2 - r_1^2 + r_2^2$, an affine function of $X$ with nonzero linear part.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None among the pages; the power of a point is Mathlib's definition, written out in the statement.
 
-## Proof depends on
+Proof prerequisites:
 
 None among the pages; the proof is the computation in the statement's last paragraph.
 
