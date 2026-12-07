@@ -18,14 +18,6 @@ $$
 
 $\mathrm{NN}_\tau$-TRAINING asks whether a satisfying solution exists; $\mathrm{NN}_f$-TRAINING abbreviates $\mathrm{NN}_{\{f\}}$-TRAINING, and the variant $\mathrm{NN}_\tau$-TRAINING$^<$ allows only $\prec$ equal to $<$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For linear (identity) activations the problem is the training problem known to be complete for the existential theory of the reals; with a faithful non-negative cost, threshold $0$ and equality, a satisfying solution is a network fitting every data point exactly. The source shows that for every $\tau$ the problem is complete for the class of problems reducible in polynomial time to existential sentences over the reals with the functions of $\tau$ (its Theorem 23).
