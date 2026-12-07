@@ -30,8 +30,13 @@ noncomputable def zygoteFrequencies (x y z : ℝ) (k : Fin 5) : ℝ :=
   ∑ i : Fin 3, ∑ j : Fin 3,
     if i.val + j.val = k.val then ![x, 2 * y, z] i * ![x, 2 * y, z] j else 0
 
-/-- Haldane's Table I for tetraploids. Rows count copies of `a` in the zygote;
-columns correspond to the gametes `AA, Aa, aa`. -/
+/-- Gametic output of an autotetraploid zygote under random chromosome
+segregation (no double reduction): each gamete receives two of the zygote's
+four homologous chromosomes, all six pairs being equally likely. Row `k`
+(`k = 0, …, 4` copies of `a`, that is `AAAA, AAAa, AAaa, Aaaa, aaaa`) gives the
+proportions of the gametes `AA, Aa, aa`: `1, 0, 0`; `1/2, 1/2, 0`;
+`1/6, 2/3, 1/6`; `0, 1/2, 1/2`; `0, 0, 1`. These are the tetraploid series of
+Haldane's Table I. -/
 noncomputable def segregation : Fin 5 → Fin 3 → ℝ :=
   ![![1, 0, 0], ![1 / 2, 1 / 2, 0], ![1 / 6, 2 / 3, 1 / 6],
     ![0, 1 / 2, 1 / 2], ![0, 0, 1]]
