@@ -122,9 +122,9 @@ private theorem edgeCount_monotone : Monotone edgeCount := by
   intro m n hmn
   exact_mod_cast extremalNumber_le_of_le_of_no_isolated (cycleGraph 4) hcycle hmn
 
-/-- **Asymptotic formula for the four-cycle extremal number.** For simple graphs on $n$ vertices
-with no copy of $C_4$, the greatest possible number of edges is asymptotic to $n^{3/2}/2$ as
-$n$ tends to infinity. This is Erdős Problem 765. -/
+/-- **Erdős Problem 765 on the four-cycle extremal number, as a statement.** For simple graphs on
+$n$ vertices with no copy of $C_4$, the greatest possible number of edges is asymptotic to
+$n^{3/2}/2$ as $n$ tends to infinity. This is Erdős Problem 765. -/
 public theorem fourCycleExtremalAsymptotic_holds : fourCycleExtremalAsymptotic := by
   let prime := Nat.nth Nat.Prime
   let p := prime ∘ prime

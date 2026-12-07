@@ -342,8 +342,8 @@ def triangleFreeDiameterTwoDegreeSuperSqrt : Prop :=
 
 end
 
-/-- **Refutation of Erdős Problem 133, second question.** There is a real `K` such that for
-arbitrarily large `n` some triangle-free graph on `n` vertices has diameter at most two and
+/-- **Negation of Erdős Problem 133, second question, as a statement.** There is a real `K` such
+that for arbitrarily large `n` some triangle-free graph on `n` vertices has diameter at most two and
 all its degrees are strictly less than `K * √n`.
 
 The negative answer is due to D. Hanson and K. Seyffarth (1984, cited above): their triangle-free
@@ -405,9 +405,9 @@ def triangleFreeDiameterTwoDegreeOrderSqrt : Prop :=
 
 end
 
-/-- **The least maximum degree is of order `√n` (Erdős Problem 133, first question).**
-There exist `c, C > 0` such that `c * √n ≤ f(n) ≤ C * √n` for every sufficiently large
-order `n`. The proof takes `c = 1 / 2`, `C = 4`, and `36` as the threshold.
+/-- **Erdős Problem 133, first question, as a statement.** There exist `c, C > 0` such that
+`c * √n ≤ f(n) ≤ C * √n` for every sufficiently large order `n`. The proof takes `c = 1 / 2`,
+`C = 4`, and `36` as the threshold.
 
 Source: T. F. Bloom, *Erdős Problems*, Problem #133, first question,
 https://www.erdosproblems.com/133, following Erdős's 1997 paper. Bloom records the Moore

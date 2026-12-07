@@ -157,8 +157,8 @@ theorem pikhurko613Graph_exists_monochromatic_neighbors (c : Fin 16 → Fin 2) :
   · exact hob R false (filter_subset _ _) (fun v hv => by simpa using (mem_filter.mp hv).2)
       (by omega)
 
-/-- **Refutation of Erdős Problem 613.** For `n = 5`, Pikhurko's graph with 44 edges is not
-the union of a bipartite graph and a graph of maximum degree less than `5`.
+/-- **Negation of Erdős Problem 613, as a statement.** For `n = 5`, Pikhurko's graph with 44 edges
+is not the union of a bipartite graph and a graph of maximum degree less than `5`.
 
 Source: O. Pikhurko, Size Ramsey numbers of stars versus 3-chromatic graphs,
 Combinatorica (2001), 403-412, p. 405, https://pikhurko.github.io/E/Pikhurko01c.pdf. -/
