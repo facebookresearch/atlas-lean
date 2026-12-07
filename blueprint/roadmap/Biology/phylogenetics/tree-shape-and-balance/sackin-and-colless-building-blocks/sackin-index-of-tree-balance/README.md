@@ -1,4 +1,14 @@
 # Sackin index of tree balance
 
-- [Extremal values of the Sackin index](extremal-values-of-the-sackin-index.md)
-- [Number of trees with minimal Sackin index](number-of-sackin-minimal-trees.md)
+The Sackin index of a rooted tree, its extreme values among trees with a given number of leaves, the trees that attain them, and how many such trees there are, counted as unlabelled shapes or as ordered trees.
+
+- [Sackin index of a rooted tree](sackin-index.md)
+- [Minimum Sackin index of a binary tree](extremal-values-of-the-sackin-index.md)
+- [Leaf depths of binary trees with minimal Sackin index](leaf-depths-of-binary-trees-with-minimal-sackin-index.md)
+- [The caterpillar uniquely maximizes the Sackin index](caterpillar-uniquely-maximizes-the-sackin-index.md)
+- [The star uniquely minimizes the Sackin index](star-uniquely-minimizes-the-sackin-index.md)
+- [Recursive characterization of binary trees with minimal Sackin index](recursive-characterization-of-sackin-minimal-binary-trees.md)
+- [Number of binary tree shapes with minimal Sackin index](number-of-sackin-minimal-trees.md)
+- [When the binary tree with minimal Sackin index is unique](uniqueness-of-the-binary-tree-with-minimal-sackin-index.md)
+- [Number of ordered binary trees with minimal Sackin index](number-of-ordered-binary-trees-with-minimal-sackin-index.md)
+- [Number of ordered trees with maximal Sackin index](number-of-ordered-trees-with-maximal-sackin-index.md)

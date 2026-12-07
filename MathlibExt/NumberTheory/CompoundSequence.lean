@@ -12,11 +12,13 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Group.Submonoid.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Nat.ModEq
+public import Mathlib.Data.Set.Card
 import Mathlib.Algebra.BigOperators.Associated
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.Nat.GCD.BigOperators
 import Mathlib.NumberTheory.FrobeniusNumber
+import Mathlib.Order.Interval.Set.Monotone
 import MathlibExt.NumberTheory.BrauerShockley
 
 /-!
@@ -454,5 +456,157 @@ public theorem compoundSequence_apery_and_frobenius (n : ℕ) (a b : ℕ → ℕ
         exact ⟨x, by have : x ≤ c 0 - 1 := (mem_Icc.mp hx).2; omega, hm⟩
     simpa only [hrange] using frobenius_eq_max_apery_sub A
       (fun i ↦ hc (Nat.le_of_lt_succ i.isLt)) hgcd i₀ h2 M hbound
+
+-- Truncating at `i` removes a common tail from every term up to `i`.
+private theorem compoundSequence_split {n i j : ℕ} (a b : ℕ → ℕ) (hji : j ≤ i) (hin : i ≤ n) :
+    compoundSequence n a b j = compoundSequence i a b j * ∏ k ∈ Ioc i n, a k := by
+  simp only [compoundSequence, mul_assoc, prod_Ioc_consecutive a hji hin]
+
+private theorem compoundSequence_strictMonoOn {n : ℕ} {a b : ℕ → ℕ}
+    (hab : ∀ i ∈ Icc 1 n, 0 < a i ∧ a i < b i) :
+    StrictMonoOn (compoundSequence n a b) (Set.Iic n) := by
+  apply strictMonoOn_Iic_of_lt_succ
+  intro j hj
+  change compoundSequence n a b j < compoundSequence n a b (j + 1)
+  have hsub : Icc 1 j ⊆ Icc 1 n := Icc_subset_Icc le_rfl (Nat.le_of_lt hj)
+  have hp := compoundSequence_pos (a := a) (b := b) (le_rfl : j ≤ j)
+    (fun i hi ↦ hab i (hsub hi))
+  have ht : 0 < ∏ k ∈ Ioc (j + 1) n, a k := prod_pos fun k hk ↦
+    (hab k (mem_Icc.mpr ⟨by have := (mem_Ioc.mp hk).1; omega, (mem_Ioc.mp hk).2⟩)).1
+  rw [compoundSequence_split a b (Nat.le_succ j) hj,
+    compoundSequence_split a b (le_rfl : j + 1 ≤ j + 1) hj,
+    compoundSequence_succ_of_le a b le_rfl, compoundSequence_succ_self]
+  exact Nat.mul_lt_mul_of_pos_right
+    (Nat.mul_lt_mul_of_pos_right (hab _ (mem_Icc.mpr ⟨by omega, hj⟩)).2 hp) ht
+
+-- A sum below a cutoff involves only generators below that cutoff.
+private theorem dvd_of_mem_closure_lt {G : Set ℕ} {d c s : ℕ}
+    (hG : ∀ g ∈ G, g < c → d ∣ g) (hs : s ∈ AddSubmonoid.closure G) (hlt : s < c) : d ∣ s := by
+  induction hs using AddSubmonoid.closure_induction with
+  | mem g hg => exact hG g hg hlt
+  | zero => exact dvd_zero _
+  | add x y _ _ hx hy => exact dvd_add (hx (by omega)) (hy (by omega))
+
+-- A divisor common to all earlier terms but not to `c i` rules out a nontrivial split.
+private theorem compoundSequence_no_split {n i : ℕ} {a b : ℕ → ℕ} (hi : i ≤ n)
+    (hab : ∀ k ∈ Icc 1 n, 0 < a k ∧ a k < b k)
+    (hcop : ∀ k ∈ Icc 1 n, ∀ j ∈ Icc 1 n, j ≤ k → Nat.Coprime (a k) (b j))
+    (hkeep : i = 0 ∨ a i ≠ 1) {x y : ℕ}
+    (hx : x ∈ compoundMonoid n a b) (hy : y ∈ compoundMonoid n a b)
+    (he : x + y = compoundSequence n a b i) : x = 0 ∨ y = 0 := by
+  let c := compoundSequence n a b
+  have hm := compoundSequence_strictMonoOn hab
+  suffices ∃ d : ℕ, (∀ j < i, d ∣ c j) ∧ ¬d ∣ c i by
+    obtain ⟨d, hd, hn⟩ := this
+    have hdiv {s : ℕ} (hs : s ∈ compoundMonoid n a b) (hlt : s < c i) : d ∣ s := by
+      apply dvd_of_mem_closure_lt _ hs hlt
+      rintro _ hg hj
+      obtain ⟨j, hjn, rfl⟩ := mem_image.mp hg
+      exact hd j ((hm.lt_iff_lt (Nat.le_of_lt_succ (mem_range.mp hjn)) hi).mp hj)
+    by_contra! h
+    change x + y = c i at he
+    exact hn (he ▸ dvd_add (hdiv hx (by omega)) (hdiv hy (by omega)))
+  rcases Nat.eq_zero_or_pos i with rfl | hpos
+  · exact ⟨0, by simp, by simpa [c] using (compoundSequence_pos hi hab).ne'⟩
+  · let t := ∏ k ∈ Ioc i n, a k
+    have ht : 0 < t := prod_pos fun k hk ↦
+      (hab k (mem_Icc.mpr ⟨by have := (mem_Ioc.mp hk).1; omega, (mem_Ioc.mp hk).2⟩)).1
+    refine ⟨a i * t, fun j hj ↦ ?_, ?_⟩
+    · rw [show c j = compoundSequence i a b j * t from compoundSequence_split a b hj.le hi]
+      exact mul_dvd_mul (dvd_mul_of_dvd_right
+        (dvd_prod_of_mem a (mem_Ioc.mpr ⟨hj, le_rfl⟩)) _) dvd_rfl
+    · rw [show c i = compoundSequence i a b i * t from compoundSequence_split a b le_rfl hi,
+        mul_dvd_mul_iff_right ht.ne']
+      intro hd
+      have hs : Icc 1 i ⊆ Icc 1 n := Icc_subset_Icc le_rfl hi
+      exact hkeep.resolve_left hpos.ne' (Nat.eq_one_of_dvd_coprimes
+        (coprime_compoundSequence_self hpos (fun k hk j hj ↦ hcop k (hs hk) j (hs hj)))
+        dvd_rfl hd)
+
+-- When `a (j+1) = 1`, the next term is a proper multiple of its predecessor.
+private theorem compoundSequence_split_of_one {n j : ℕ} {a b : ℕ → ℕ} (hj : j < n)
+    (hab : ∀ k ∈ Icc 1 n, 0 < a k ∧ a k < b k) (ha : a (j + 1) = 1) :
+    ∃ x ∈ compoundMonoid n a b, ∃ y ∈ compoundMonoid n a b,
+      x ≠ 0 ∧ y ≠ 0 ∧ x + y = compoundSequence n a b (j + 1) := by
+  let c := compoundSequence n a b
+  have hstep : c (j + 1) = b (j + 1) * c j := by
+    dsimp only [c]
+    rw [compoundSequence_split a b (le_rfl : j + 1 ≤ j + 1) hj,
+      compoundSequence_split a b (Nat.le_succ j) hj, compoundSequence_succ_self,
+      compoundSequence_succ_of_le a b le_rfl, ha, one_mul, mul_assoc]
+  have hb : 1 < b (j + 1) := ha.symm.trans_lt (hab (j + 1) (mem_Icc.mpr ⟨by omega, hj⟩)).2
+  obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (n := b (j + 1)) (by omega)
+  have hkpos : 0 < k := by omega
+  have hc : 0 < c j := compoundSequence_pos hj.le hab
+  have hm : c j ∈ compoundMonoid n a b := compoundSequence_mem hj.le
+  exact ⟨c j, hm, k • c j, (compoundMonoid n a b).nsmul_mem hm k, hc.ne',
+    (Nat.mul_pos hkpos hc).ne', by
+      change c j + k * c j = c (j + 1)
+      rw [hstep, hk, Nat.succ_mul, add_comm]⟩
+
+/-- **Embedding dimension of the semigroup of a compound sequence.** Let $n$ be a natural number
+and let $a_1, \dots, a_n$ and $b_1, \dots, b_n$ be natural numbers with $0 < a_i < b_i$ for
+$1 \le i \le n$ and $\gcd(a_i, b_j) = 1$ whenever $1 \le j \le i \le n$; let $c_0, \dots, c_n$
+be their compound sequence and $S$ the additive submonoid of $\mathbb{N}$ generated by
+$c_0, \dots, c_n$. Let $k$ be the number of indices $1 \le i \le n$ with $a_i = 1$. Then the
+minimal generating set of $S$, the set of nonzero elements of $S$ that are not a sum of two
+nonzero elements of $S$, has exactly $n - k + 1$ elements; that is, the embedding dimension of
+$S$ is $n - k + 1$.
+
+Source: Edgar Federico Elizeche and Amitabha Tripathi, *A Note on Deletions from Compound
+Sequences That Leave the Frobenius Number Invariant*, INTEGERS 25 (2025), Article A6,
+Theorem 5 (`integers-2025-A6-thm-5`). -/
+public theorem compoundSequence_embeddingDimension (n : ℕ) (a b : ℕ → ℕ)
+    (hab : ∀ i ∈ Finset.Icc 1 n, 0 < a i ∧ a i < b i)
+    (hcop : ∀ i ∈ Finset.Icc 1 n, ∀ j ∈ Finset.Icc 1 n, j ≤ i → Nat.Coprime (a i) (b j)) :
+    let S := AddSubmonoid.closure (((Finset.range (n + 1)).image (compoundSequence n a b) :
+      Finset ℕ) : Set ℕ)
+    {s | s ∈ S ∧ s ≠ 0 ∧ ∀ x ∈ S, ∀ y ∈ S, x + y = s → x = 0 ∨ y = 0}.ncard =
+      n - ((Finset.Icc 1 n).filter fun i => a i = 1).card + 1 := by
+  let c := compoundSequence n a b
+  let S := compoundMonoid n a b
+  let keep := insert 0 ((Icc 1 n).filter fun i ↦ a i ≠ 1)
+  have hkeep {i : ℕ} : i ∈ keep ↔ i ≤ n ∧ (i = 0 ∨ a i ≠ 1) := by
+    simp only [keep, mem_insert, mem_filter, mem_Icc]
+    omega
+  have hatoms : {s | s ∈ S ∧ s ≠ 0 ∧ ∀ x ∈ S, ∀ y ∈ S, x + y = s → x = 0 ∨ y = 0} =
+      (keep.image c : Set ℕ) := by
+    ext s
+    constructor
+    · rintro ⟨hs, hne, hsplit⟩
+      have hgen : s ∈ (range (n + 1)).image c := by
+        induction hs using AddSubmonoid.closure_induction with
+        | mem _ hg => exact hg
+        | zero => exact (hne rfl).elim
+        | add x y hx hy ix iy =>
+          rcases hsplit x hx y hy rfl with rfl | rfl
+          · simpa using iy (by simpa using hne) (by simpa using hsplit)
+          · simpa using ix (by simpa using hne) (by simpa using hsplit)
+      obtain ⟨i, hi, rfl⟩ := mem_image.mp hgen
+      have hin : i ≤ n := Nat.le_of_lt_succ (mem_range.mp hi)
+      apply mem_image_of_mem
+      apply hkeep.mpr
+      refine ⟨hin, ?_⟩
+      cases i with
+      | zero => exact Or.inl rfl
+      | succ j =>
+        refine Or.inr fun ha ↦ ?_
+        obtain ⟨x, hx, y, hy, hx₀, hy₀, he⟩ := compoundSequence_split_of_one hin hab ha
+        exact (hsplit x hx y hy he).elim hx₀ hy₀
+    · intro hs
+      obtain ⟨i, hi, rfl⟩ := mem_image.mp hs
+      obtain ⟨hin, hok⟩ := hkeep.mp hi
+      exact ⟨compoundSequence_mem hin, (compoundSequence_pos hin hab).ne',
+        fun _ hx _ hy ↦ compoundSequence_no_split hin hab hcop hok hx hy⟩
+  change {s | s ∈ S ∧ s ≠ 0 ∧ ∀ x ∈ S, ∀ y ∈ S, x + y = s → x = 0 ∨ y = 0}.ncard = _
+  have hinj : Set.InjOn c keep := (compoundSequence_strictMonoOn hab).injOn.mono
+    fun _ hi ↦ (hkeep.mp hi).1
+  have hzero : 0 ∉ (Icc 1 n).filter fun i ↦ a i ≠ 1 := by simp
+  rw [hatoms, Set.ncard_coe_finset, card_image_of_injOn hinj, card_insert_of_notMem hzero]
+  have hcard : ((Icc 1 n).filter fun i ↦ a i = 1).card +
+      ((Icc 1 n).filter fun i ↦ a i ≠ 1).card = n := by
+    simpa only [Nat.card_Icc, Nat.add_sub_cancel] using
+      (Icc 1 n).card_filter_add_card_filter_not (fun i ↦ a i = 1)
+  omega
 
 end MetaMathlibExt

@@ -417,6 +417,15 @@ private lemma measureReal_counts_add_counts [IsProbabilityMeasure μ] {X : ℕ �
     multinomialReal_eq_factorial_div hsum]
   simp [Fin.prod_univ_two, q20, q21]
 
+omit [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι] in
+/-- For two distinct cells `a ≠ b`, if the event that `d` of the first `n` draws land in
+`{a, b}` has nonzero measure, then `d ≤ n`. -/
+private lemma le_of_measure_counts_add_counts_ne_zero (X : ℕ → Ω → ι) {a b : ι} (hab : a ≠ b)
+    {n d : ℕ} (hd : μ {ω | #{k ∈ range n | X k ω = a} + #{k ∈ range n | X k ω = b} = d} ≠ 0) :
+    d ≤ n := by
+  obtain ⟨ω, hω⟩ := nonempty_of_measure_ne_zero hd
+  exact hω ▸ counts_add_counts_le X hab n ω
+
 omit [Fintype ι] in
 /-- **Conditional binomial law in the fixed-total model.** For two distinct cells `a ≠ b` and
 `n` i.i.d. draws, given that `d` of the draws land in `{a, b}` (an event of positive
@@ -456,15 +465,7 @@ theorem cond_measureReal_counts_eq_binomial [Finite ι] [IsProbabilityMeasure μ
   have q32 : ∑ i with g3 i = 2, p i = r := by simp only [hg2, hr]
   have hSm : MeasurableSet S :=
     (measurable_counts_add_counts hXm a b n) (measurableSet_singleton d)
-  have hdn : d ≤ n := by
-    by_contra hdn
-    apply hd
-    have : S = ∅ := by
-      ext ω
-      simp only [hS, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-      have : Ca ω + Cb ω ≤ n := counts_add_counts_le X hab n ω
-      omega
-    rw [this, measure_empty]
+  have hdn : d ≤ n := le_of_measure_counts_add_counts_ne_zero X hab hd
   have hSreal := measureReal_counts_add_counts hXm hind hX hab hdn
   rw [← hr] at hSreal
   have hSpos : μ.real S ≠ 0 := by
@@ -560,15 +561,7 @@ theorem hasLaw_cond_counts_binomial [Finite ι] [IsProbabilityMeasure μ] {X : �
     by_cases hs : p a + p b = 0
     · have hd0 : d = 0 := by
         by_contra hd0
-        have hdn : d ≤ n := by
-          by_contra hdn
-          apply hd
-          have : {ω | #{k ∈ range n | X k ω = a} + #{k ∈ range n | X k ω = b} = d} = ∅ := by
-            ext ω
-            simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-            have := counts_add_counts_le X hab n ω
-            omega
-          rw [this, measure_empty]
+        have hdn : d ≤ n := le_of_measure_counts_add_counts_ne_zero X hab hd
         apply hd
         have h := measureReal_counts_add_counts hXm hind hX hab hdn
         rw [hs, zero_pow hd0, zero_mul, mul_zero] at h

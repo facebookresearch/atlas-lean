@@ -13,7 +13,7 @@ https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
 `Theorems/Thm_Polynomial_aeval_pow_card_eq_pow_card.lean` and
 `P2M/Sol/S_Polynomial_aeval_pow_card_eq_pow_card.lean`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source is machine-generated proof code built around a proof-extraction
 framework; the statement and proof are reused here with that machinery
