@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialDerivedAdjointShifts.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "59be7eba5a2238126fa53b19277168e3de762ef55d970eec546694a98afb2022",
+      "rationale": "Earn native integer-shift compatibility of the actual sequential derived right-coefficient comparison through original shift and composed-unit factors."
+    }
+  ]
+}

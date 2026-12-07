@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialAdjointModelData.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "03c6abadef7610ca9891a459ef16c03b1257eb5947ce814755e9d418c21042c1",
+      "rationale": "Earn exact constant left-adjoint and pointwise coefficient system adjunction data, strict-limit K-injectivity and original native limit.post comparison."
+    }
+  ]
+}

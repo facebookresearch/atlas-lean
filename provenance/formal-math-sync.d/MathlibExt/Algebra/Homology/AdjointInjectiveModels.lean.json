@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/AdjointInjectiveModels.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d5ca649e51cd9ee4a53c7c2cab349a115eb930789e31c890f5e6c77dfacdf091",
+      "rationale": "Map the existing actual model categories and model weak maps through earned right-adjoint K-injectivity and injective degrees, and retain original native derived-unit realizations."
+    }
+  ]
+}
