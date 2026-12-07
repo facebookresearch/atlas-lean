@@ -20,9 +20,7 @@ $$
 f(x) = Y/(MR) = \big(\gamma x^{\frac{\sigma-1}{\sigma}} + 1 - \gamma\big)^{\frac{\sigma}{\sigma-1}}.
 $$
 
-The last condition is the Hotelling rule. The rates $\dot N/N$ and $\dot M/M$ are the rates of capital-augmenting and resource-augmenting technical progress. A *balanced growth equilibrium* is a competitive equilibrium in which $Y$, $M$, $R$ and $x$ all grow at constant rates.
-
-The source defines a balanced growth equilibrium as a competitive equilibrium in which all endogenous variables grow at finite constant rates; this page requires it only of $Y$, $M$, $R$ and $x$, the variables the source's proofs use. The source's production function allows any elasticity $\sigma$; this page restricts to $0 < \sigma < 1$, the case its results treat.
+The last condition is the Hotelling rule. The rates $\dot N/N$ and $\dot M/M$ are the rates of capital-augmenting and resource-augmenting technical progress. A *balanced growth equilibrium* is a competitive equilibrium in which all endogenous variables grow at finite constant rates. The source's production function allows any elasticity $\sigma$; this page restricts to $0 < \sigma < 1$, the case its results treat.
 
 ## Depends on
 

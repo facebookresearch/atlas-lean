@@ -23,14 +23,6 @@ with $r = \rho - n + (\eta - 1)g$, under the balanced-growth hypothesis (BG) $\d
     k_1 + k_2 = S_0 - \frac{c}{b_0}, \qquad k_1 e^{r_1\bar t} + k_2 e^{r_2\bar t} = \bar S - \frac{c}{b_0}, \qquad r_1 k_1 e^{r_1\bar t} + r_2 k_2 e^{r_2\bar t} = 0.
     $$
 
-4. For each $\bar t > 0$, the first two equations have exactly one solution $(k_1, k_2)$:
-
-    $$
-    k_1 = \frac{(S_0 - c/b_0)e^{r_2\bar t} - (\bar S - c/b_0)}{e^{r_2\bar t} - e^{r_1\bar t}}, \qquad k_2 = \frac{(\bar S - c/b_0) - (S_0 - c/b_0)e^{r_1\bar t}}{e^{r_2\bar t} - e^{r_1\bar t}},
-    $$
-
-    and $\bar t$ is a root of the third equation with these $k_1, k_2$.
-
 **Proof.** *Part 1.* Put $m = \phi - \varphi E$, so $wm = \lambda_S + \theta$. Differentiating and using the second condition,
 
 $$
@@ -42,8 +34,6 @@ Under (BG), $\dot w/w = -(\eta - 1)(\tilde g - g)$, so $r - \dot w/w = a$. Divid
 *Part 2.* Put $\theta = \dot\theta = 0$.
 
 *Part 3.* The argument of part 2 of [solutions of the cumulative-emissions equation](solutions-of-the-cumulative-emissions-equation-and-the-stable-transition.md) uses the equation only on the open interval where it holds, together with the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md) on closed subintervals. Run on $(0, \bar t)$, it gives the representation on $[0, \bar t]$. For uniqueness, if $d_1 e^{r_1 t} + d_2 e^{r_2 t} = 0$ on $[0, \bar t]$, then evaluating at $0$ and at $\bar t$ gives $d_1 + d_2 = 0$ and $d_1(e^{r_1\bar t} - e^{r_2\bar t}) = 0$, so $d_1 = d_2 = 0$. The three equations are $S(0) = S_0$, $S(\bar t) = \bar S$ and $\dot S(\bar t) = 0$ in this form.
-
-*Part 4.* The determinant of the first two equations in $(k_1, k_2)$ is $e^{r_2\bar t} - e^{r_1\bar t} > 0$ for $\bar t > 0$, and Cramer's rule gives the formulas.
 
 This is the exact content of the source's Appendix E: the modified equation (45), and the three boundary conditions for $(k_1, k_2, \bar t)$ in the regime where the constraint is slack on $[0, \bar t)$ and binds from $\bar t$ on. Three points are not claimed here and are held:
 

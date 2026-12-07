@@ -27,6 +27,10 @@ The source presents the first two conditions as the conditions under which no ge
 
 - [Hotelling arbitrage conditions under resource taxes](hotelling-arbitrage-conditions-under-resource-taxes.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - H.-W. Sinn, "Public policies against global warming: a supply side approach", *International Tax and Public Finance* 15(4):360–394, 2008, <https://doi.org/10.1007/s10797-008-9082-z>; published version: Section 3.1, equations (2)–(6), printed pp. 367–369; Section 3.4, equations (8)–(9), printed p. 372.

@@ -21,7 +21,7 @@ Then:
 
 1. $Y(t) = (R - G(t))\,\Omega(t)$ and $Q_t(t) = w(t)\,\Omega(t)$;
 2. $Y^\dagger(t) = Y(t)\Big(1 + \dfrac{w(t)}{R - G(t)}\Big)$;
-3. if $Q(t)\cdot I^\ast(t) \le -Y(t)\,w(t)/(R - G(t))$, then $Q(t)\cdot I^\ast(t) + Q_t(t) \le 0$, so under the hypotheses of the augmented-tests page the economy is unsustainable at $t$;
+3. if $G$ and $w$ are constant and $Q(t)\cdot I^\ast(t) \le -Y(t)\,w/(R - G)$, then $Q(t)\cdot I^\ast(t) + Q_t(t) \le 0$, so under the hypotheses of the augmented-tests page the economy is unsustainable at $t$;
 4. if part 2 holds on a neighbourhood of $t$ with $w$ and $G$ constant there, $w \ge 0$, $R > G$, $R > 0$ and $\dot Y(t) \le 0$, then $\dot Y^\dagger(t) \le 0$, so under the same hypotheses the economy is unsustainable at $t$.
 
 **Proof.** *Part 1.* By (i), $R\,P\cdot C^\ast = RY - \dot Y$. So
@@ -38,7 +38,7 @@ where the integral of the difference is the difference of the two convergent int
 
 *Part 4.* With $w$ and $G$ constant near $t$, part 2 gives $\dot Y^\dagger = \dot Y\,(1 + w/(R - G))$ there. The factor is at least $1$, so $\dot Y(t) \le 0$ gives $\dot Y^\dagger(t) \le 0$, that is $\dot Y(t) + \dot Q_t(t) \le 0$. Part 3 of the theorem on the augmented-tests page applies, since $R > 0$.
 
-Parts 1 and 2 are the source's Proposition 6 (after Weitzman), equations (24)–(26), and parts 3 and 4 are its simplified tests (27). The source calls $w/(R - G)$ the time premium. Its (27) is stated for constant $G$ and $w$. Part 3 does not need that, while part 4 uses it together with $w \ge 0$ and $R > G$, under which the factor $1 + w/(R - G)$ is positive.
+Parts 1 and 2 are the source's Proposition 6 (after Weitzman), equations (24)–(26), and parts 3 and 4 are its simplified tests (27). The source calls $w/(R - G)$ the time premium. Its (27) is stated for constant $G$ and $w$; part 4 also states explicitly $w \ge 0$ and $R > G$, under which the factor $1 + w/(R - G)$ is positive.
 
 ## Depends on
 

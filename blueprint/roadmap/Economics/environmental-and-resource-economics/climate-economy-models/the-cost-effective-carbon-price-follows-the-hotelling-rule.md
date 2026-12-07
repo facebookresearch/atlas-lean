@@ -10,13 +10,13 @@ Work in the [model without the warming delay](peak-warming-when-warming-responds
     E(t) = \frac{\phi}{\varphi} - \big(\frac{\phi}{\varphi} - E(0)\big)e^{at};
     $$
 
-2. $p(t) = Q(0)\,(\phi - \varphi E(0))\, e^{(\rho + \eta\tilde g)t}$.
+2. In share form, $p(t)/Q(t) = (\phi - \varphi E(0))\, e^{at}$.
 
 **Proof.** *Part 1.* With $\gamma = 0$, the computation of part 2 on the model page gives $-\varphi\dot E = a(\phi - \varphi E)$ on $(0, \bar t)$. So $m = \phi - \varphi E$ satisfies $\dot m = am$, and $m(t)e^{-at}$ has zero derivative on $(0, \bar t)$. By the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md) on each $[s, t] \subset [0, \bar t]$, it is constant, which gives part 1.
 
-*Part 2.* By part 1 of the carbon-price page, $Q(t) = Q(0)e^{(\tilde g + n)t}$. Also $a + \tilde g + n = \rho + \eta\tilde g$.
+*Part 2.* Follows directly from $p(t)/Q(t) = \phi - \varphi E(t)$ and part 1.
 
-So the cost-effective price share grows at the rate $a$, and the price in levels grows at a constant rate. This is the simple Hotelling rule, with no adjustment for decay of atmospheric CO₂: in this model warming is linear in cumulative emissions, which do not decay. Part 1 is the source's equation (49), in which $c/a = \phi/\varphi$, and part 2 is its Proposition 4 (equation (34)). The source's (34) prints the growth factor as $e^{(\rho - n + \eta\tilde g)t}$; part 2 here has $e^{(\rho + \eta\tilde g)t}$, which is what follows when aggregate output grows at $\tilde g + n$, as in the source's Proposition 2. Measured against output per capita, which grows at $\tilde g$, the rate is $\rho - n + \eta\tilde g$.
+So the cost-effective price share grows at the rate $a$. This is the simple Hotelling rule, with no adjustment for decay of atmospheric CO₂: in this model warming is linear in cumulative emissions, which do not decay. Part 1 is the source's equation (49), in which $c/a = \phi/\varphi$, and part 2 is the corresponding share form (from equations (8) and (49)). In levels, the source's Proposition 4 (equation (34), p. 122) writes $p(t) = Q_0(\phi - \varphi E_0)e^{(\rho - n + \eta\tilde g)t}$, which differs in the $-n$ term from multiplying the share form by aggregate output $Q(t)$ growing at $\tilde g + n$.
 
 ## Depends on
 
