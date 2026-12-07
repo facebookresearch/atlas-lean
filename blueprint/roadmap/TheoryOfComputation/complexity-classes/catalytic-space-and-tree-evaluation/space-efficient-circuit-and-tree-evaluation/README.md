@@ -8,6 +8,7 @@
 - [Branching Program](branching-program.md)
 - [Eval From](eval-from.md)
 - [Eval](eval.md)
+- [Williams–Shalunov circuit simulation](circuit-branching-program-size-bound.md)
 - [Williams: bounded fan-in circuits of size s have branching programs of size 2^{O(sqrt(s) polylog s)}](williams-circuits-to-subexponential-branching-programs.md)
 - [Hopcroft–Paul–Valiant: multitape time t is simulable in space O(t / log t)](hopcroft-paul-valiant-time-in-space.md)
 - [Shalunov: a block quotient of a circuit unfolds into a Tree Evaluation instance](circuit-quotient-unfolds-to-tree-evaluation.md)
