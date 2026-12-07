@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroDifferentialFamilyDerivedValues.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "c0f677c9bdd08d7700d5d058dca410412cef2b8e7f9f3cdb6f8026222890d45a",
+      "rationale": "Compute all original native derived homology values, family maps and coefficient components on injective zero families."
+    }
+  ]
+}

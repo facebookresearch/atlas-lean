@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroFamilyConstantMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "2644fea5c22dc3d1df1f9b7309a357e136328a06c664fcb5ca7d0a2a028b9cba",
+      "rationale": "Bind actual constant-system maps to original strict limit projections and coefficient source maps."
+    }
+  ]
+}

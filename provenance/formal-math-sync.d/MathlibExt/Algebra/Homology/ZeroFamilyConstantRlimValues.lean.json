@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroFamilyConstantRlimValues.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "2c0dc4402b557e31673f7327fc8ad941fa27c3a9489184e9c546d40f3891e169",
+      "rationale": "Compute original unbounded Rlim and native holim values and maps using earned units and the actual realization."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroDifferentialFamilyProduct.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d3f204caa6ed37159d86eff151c8e1344ac7b7579d36d8690ec233166925a8c6",
+      "rationale": "Earn its varying-degree single product chart through the actual active slot and native evaluation limit; reuse public product K-injectivity."
+    }
+  ]
+}

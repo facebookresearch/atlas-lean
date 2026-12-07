@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroDifferentialFamilyRigidity.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "8152520ee34d01c248ed95b63c4c9554836506f444e382331d566c03b1c2bd60",
+      "rationale": "Detect original literal maps through zero-differential homotopies and earned degreewise quasi-isomorphism computations."
+    }
+  ]
+}

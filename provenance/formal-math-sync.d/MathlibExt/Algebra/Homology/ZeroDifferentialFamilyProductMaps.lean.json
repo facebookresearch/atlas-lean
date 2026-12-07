@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ZeroDifferentialFamilyProductMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "b2ded804bb416cdb2c1d5e1f8844ea9e61e08a4218f1e1033818b72ec9ef7e19",
+      "rationale": "Bind native product lifts to family maps and earn additive coefficient comparison for the one-active-factor product."
+    }
+  ]
+}
