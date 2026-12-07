@@ -1,7 +1,6 @@
-# Scottish Book Problem 7 fails: closed convex sets need not be homeomorphic
+# Negation of Scottish Book Problem 7 on closed convex sets, as a statement
 
-The Scottish Book
-Problem 7 claim is false: there are a real Banach space $E$ and closed convex subsets
+There are a real Banach space $E$ and closed convex subsets
 $A, B \subseteq E$, each with infinite-dimensional linear span, that are not homeomorphic.
 
 For example, a compact infinite-dimensional closed convex set, such as the Hilbert cube, is not
