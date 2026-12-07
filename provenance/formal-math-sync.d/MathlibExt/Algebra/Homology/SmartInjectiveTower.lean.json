@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SmartInjectiveTower.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "80fd35a93071bed686520185e31756d3a84d9deffdb0cfe19c655c45c98d2fa7",
+      "rationale": "Use actual native bounded right resolutions and trivial-cofibration/fibration factorizations to construct literal compatible injective model units, K-injective stages and degreewise split transition sections."
+    }
+  ]
+}

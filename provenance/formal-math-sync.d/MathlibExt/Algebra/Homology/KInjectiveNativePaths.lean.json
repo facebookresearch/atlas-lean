@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/KInjectiveNativePaths.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "20082f2db07a39b3477409d29af1a2d3ebd7a037b1206334e25fa660f6c67b66",
+      "rationale": "Earn native path-object K-injectivity and termwise injectivity, reflect actual native Q equality to cochain homotopy and supply the exact model-localization path data."
+    }
+  ]
+}

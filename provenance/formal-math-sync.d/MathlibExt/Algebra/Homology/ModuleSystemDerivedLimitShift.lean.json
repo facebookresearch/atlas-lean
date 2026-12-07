@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ModuleSystemDerivedLimitShift.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "5beb107c00dcb03c4c6a9223e1aa158e408daf1f4821e1298194fdf22b5f8bc5",
+      "rationale": "Earn the canonical native integer-shift structure and actual unbounded Rlim unit shift square through native universal right-derived commutation."
+    }
+  ]
+}

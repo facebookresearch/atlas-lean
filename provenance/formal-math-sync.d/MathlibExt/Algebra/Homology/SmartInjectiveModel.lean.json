@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SmartInjectiveModel.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "0a4bed5773094fd474fd1f42733027c781a8f0c1b06616f9f33e190fc7777114",
+      "rationale": "Earn the actual unbounded mono quasi-isomorphism into the native shifted product-difference cone, using the original strict Milnor row and computed model cohomology cone."
+    }
+  ]
+}

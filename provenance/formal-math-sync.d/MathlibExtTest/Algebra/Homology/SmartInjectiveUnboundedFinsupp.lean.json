@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SmartInjectiveUnboundedFinsupp.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "0277941ed18abf0e365e2bddcf9e5d44ba9af141ffc653b00ae7c797067d81d6",
+      "rationale": "Use the original F2 finite-support shift system in every integer degree and actual generated unbounded K-injective model to earn a nonzero stage-invisible strict-limit H1 class; preserve original phantom operators."
+    }
+  ]
+}

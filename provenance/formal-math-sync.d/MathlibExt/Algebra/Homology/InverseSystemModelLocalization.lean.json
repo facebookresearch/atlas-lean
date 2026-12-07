@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemModelLocalization.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "6ea09a35e152cef14124413935bbd36588d0e3663b562987d2b87ca8c585d187",
+      "rationale": "Earn actual cochain-model localization, localized equivalence and Guitart/right-derivability transfer for inverse systems of modules from native path objects and constructed literal resolutions."
+    }
+  ]
+}

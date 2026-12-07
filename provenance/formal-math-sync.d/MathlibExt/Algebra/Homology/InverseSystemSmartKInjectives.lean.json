@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemSmartKInjectives.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "29b895834a1dab167b0cc8b4b89c8cb5ed4e745040940806bb666e25d5cf0dba",
+      "rationale": "Earn native unbounded module inverse-system model, object and literal arrow right-resolution data, and connected common-span resolution categories from module AB4Star and actual model units."
+    }
+  ]
+}
