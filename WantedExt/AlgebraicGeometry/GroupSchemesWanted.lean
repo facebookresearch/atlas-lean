@@ -56,11 +56,9 @@ def isFiniteTypeOverField (k : Type u) [Field k]
 `Over S` with multiplication `m`; bundled group schemes are `Grp (Over S)`.
 A morphism over `S` is a group-scheme homomorphism precisely when it preserves multiplication:
 identity preservation in `IsMonHom` follows from this condition for group objects.
-The refinements `isSmooth`, `isFlat`, and `isSeparated` refer to the structure morphism;
-`isFiniteTypeOverField` specializes to `Spec k` for a field `k` and includes quasi-compactness.
 
-Source: Stacks Project, Groupoid Schemes, Section 39.4, Tag 022R, Definitions 39.4.1 and 39.4.5,
-and the two paragraphs following Definition 39.4.1, version of 14 July 2026,
+Source: Stacks Project, Groupoid Schemes, Section 39.4, Tag 022R, Definition 39.4.1 and the
+two paragraphs following it, version of 14 July 2026,
 commit `4ac4815d5a00dc2eacab7824cf4e4baafe2773ac`.
 https://stacks.math.columbia.edu/tag/022R -/
 theorem_wanted groupSchemeCharacterization (S : Scheme.{u}) :
