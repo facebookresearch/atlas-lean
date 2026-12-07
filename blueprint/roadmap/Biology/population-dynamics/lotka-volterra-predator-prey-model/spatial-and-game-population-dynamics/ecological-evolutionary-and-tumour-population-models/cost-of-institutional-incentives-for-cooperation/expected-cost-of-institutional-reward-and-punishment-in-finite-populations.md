@@ -21,9 +21,17 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Duong and Han (2021) assume $\beta>0$ (§2(b)), and their Theorem 3.1(II), eq. (3.3), prints the public goods limit as $1+e^{-\beta|\theta-c|}e^{\beta cr/n}$.
+The source's claims beyond the statement above.
+
+> We consider non-neutral selection, i.e. β>0 (under neutral selection, there is no need to use incentives).
+
+— Duong and Han (2021), §2(b)(ii).
+
+> $1+e^{-\beta|\theta-c|}e^{\beta cr/n}$
+
+— Duong and Han (2021), Theorem 3.1(II), eq. (3.3), the public goods game.
 
 ## Sources
 
 - Manh Hong Duong, The Anh Han, "Cost efficiency of institutional incentives for promoting cooperation in finite populations", Proc. R. Soc. A 477 (2021), 20210568: §2 (cooperation dilemmas, institutional incentives and cost of incentives; smoothness in §2(b)); Theorem 3.1 (I)–(III), eqs. (3.2)–(3.4). <https://doi.org/10.1098/rspa.2021.0568>
-- The same work as arXiv:2103.01131v1: Theorem 3.1(1)–(4), eq. (11), and Proposition 1.11. <https://doi.org/10.48550/arXiv.2103.01131>
+- The same work as arXiv:2103.01131v1: Theorem 3.1(1)–(4), eq. (11). <https://doi.org/10.48550/arXiv.2103.01131>
