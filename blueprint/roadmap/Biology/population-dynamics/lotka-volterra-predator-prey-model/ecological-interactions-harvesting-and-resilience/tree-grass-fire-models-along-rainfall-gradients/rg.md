@@ -1,3 +1,3 @@
 # RG
 
-Tree invasion threshold `R_G` at grassland.
+Tree invasion threshold at grassland `R_G = g_T / (δ_T + λ_fT^max f ω(G*))`.

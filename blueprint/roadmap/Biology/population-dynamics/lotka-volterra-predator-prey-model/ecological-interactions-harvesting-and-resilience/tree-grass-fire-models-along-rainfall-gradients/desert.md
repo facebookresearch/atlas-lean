@@ -1,3 +1,3 @@
 # Desert
 
-Desert equilibrium `E₀`.
+Desert equilibrium `E₀ = (0, 0)`.
