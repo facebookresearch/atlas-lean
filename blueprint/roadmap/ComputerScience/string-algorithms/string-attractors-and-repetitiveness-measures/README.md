@@ -4,6 +4,7 @@
 - [Computing small string attractors is NP-complete](attractor-np-completeness.md)
 - [Number $r$ of runs in the Burrows–Wheeler transform](bwt-run-count.md)
 - [Size $z$ of the greedy LZ77 factorization](lz77-factorization-size.md)
+- [Distinct Substring Count](distinct-substring-count.md)
 - [Substring complexity $\delta$](substring-complexity.md)
 - [Thue–Morse words have smallest attractors of size four](thue-morse-gamma.md)
 - [Grammar size $g$ and bidirectional macro scheme size $b$](grammar-and-macro-measures.md)
