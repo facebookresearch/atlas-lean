@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemHolimPlus.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "fa76e4ba7df63b4393f42493e64ee29bcd7411b37fc3f248d32e283dac1db123",
+      "rationale": "Construct bounded native holim and earn quasi-isomorphism preservation through exact countable products and the existing native five-object homology sequence."
+    }
+  ]
+}

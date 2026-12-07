@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemUnboundedDerivedHolim.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "26d5d270693f77d31d17d9c2ffddc9731642f1e64eb8633809bf60ceeeb1263d",
+      "rationale": "Construct full native holim descent and its actual strict-comparison unit; derive actual full Rlim and its earned comparison under the explicit native right-derivability condition for the actual unbounded system model inclusion."
+    }
+  ]
+}

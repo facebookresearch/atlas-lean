@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemAcyclicComputations.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "3ea33d486cb1d03c4e20df1a4c2b83737699306f44e58a2cd4786403494d8df3",
+      "rationale": "Earn actual strict-limit and native derived-unit computation on lim-acyclic degrees and bounded system K-injectives through native injective right resolutions."
+    }
+  ]
+}
