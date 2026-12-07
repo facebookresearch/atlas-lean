@@ -14,13 +14,13 @@ import MathlibExt.NumberTheory.ModularForms.HeckeAlgebra
 import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 
 /-!
-# Weight-two newforms on `Γ₀(N)` are `U_p`- and Fricke eigenforms
+# Weight-two newforms on `Γ₀(N)` are `U_p`-eigenforms
 
 A normalized newform `f = ∑ aₙ qⁿ` of weight `2` on `Γ₀(N)` (`CuspForm.IsGamma0Newform`) satisfies
 `U_p f = a_p f` for every prime `p ∣ N` (`CuspForm.IsGamma0Newform.heckeULin_eq_smul`), so it is a
 normalized eigenform (`CuspForm.IsGamma0Newform.isNormalizedEigenform`).
-`CuspForm.IsGamma0Newform.heckeULin_fricke_eigen` states this together with `f ∣ W_N = -ε f`,
-`ε = ±1` (`CuspForm.IsGamma0Newform.exists_fricke_eq_neg_smul`).
+`CuspForm.IsGamma0Newform.heckeULin_eigen` states both. The Fricke sign `f ∣ W_N = -ε f`,
+`ε = ±1`, is `CuspForm.IsGamma0Newform.exists_fricke_eq_neg_smul`.
 
 The form `U_p f` is new (`CuspForm.heckeULin_mem_newSubmoduleGamma0`) and has the
 `T_ℓ`-eigenvalues of `f`, since `U_p` commutes with every `T_ℓ`, `ℓ ∤ N`
@@ -70,20 +70,21 @@ theorem IsGamma0Newform.isNormalizedEigenform (hf : IsGamma0Newform f) :
   (isNormalizedEigenform_iff_heckeTLin f).2
     ⟨hf.2.1, fun _ hp => ⟨fun hpN => hf.2.2 _ hp hpN, fun hpN => hf.heckeULin_eq_smul hp hpN⟩⟩
 
-/-- **Newforms are U_p- and Fricke eigenforms.** Let `f = ∑ aₙ qⁿ` be a normalized newform of
-weight `2` and level `N` (`CuspForm.IsGamma0Newform`).
-1. For every prime `p ∣ N`, `U_p f = a_p f` (`CuspForm.heckeULin`); hence `f` is a normalized
-   eigenform of weight `2` on `Γ₀(N)` (`CuspForm.IsNormalizedEigenform`), an eigenform of every
-   `T_ℓ` (primes `ℓ ∤ N`) and every `U_p` (primes `p ∣ N`) with `a₁ = 1`.
-2. There is `ε ∈ {-1, 1}` with `W_N f = -ε f`, where `(W_N f)(τ) = N⁻¹ τ⁻² f(-1/(Nτ))`
-   (`CuspForm.fricke`); equivalently, `f(-1/(Nτ)) = -ε N τ² f(τ)` for all `τ` in the upper
-   half-plane. -/
-theorem IsGamma0Newform.heckeULin_fricke_eigen (hf : IsGamma0Newform f) :
-    ((∀ (p : ℕ) (_ : p.Prime) (hpN : p ∣ N), heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
-      f.IsNormalizedEigenform) ∧
-    ∃ ε : ℂ, (ε = 1 ∨ ε = -1) ∧ fricke N 2 f = -ε • f :=
-  ⟨⟨fun _ hp hpN => hf.heckeULin_eq_smul hp hpN, hf.isNormalizedEigenform⟩,
-    hf.exists_fricke_eq_neg_smul⟩
+/-- **Weight-two newforms are `U_p`-eigenforms.** Let `f = ∑ aₙ qⁿ` be a normalized newform of
+weight `2` and level `N ≥ 1` (`CuspForm.IsGamma0Newform`), `aₙ` being
+`ModularFormClass.qCoeff f n`. For every prime `p ∣ N`, `U_p f = a_p f`, where
+`U_p f = Σ_{j < p} f ∣₂ !![1, j; 0, p]` (`CuspForm.heckeULin`); hence `f` is a normalized
+eigenform of weight `2` on `Γ₀(N)` (`CuspForm.IsNormalizedEigenform`), an eigenform of every
+`T_ℓ` (primes `ℓ ∤ N`) and every `U_p` (primes `p ∣ N`) with `a₁ = 1`.
+
+Sources: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003),
+Theorem 11.1.10(1), p. 96, for `U_p f = a_p f` at every level (statement only; trivial character,
+`k = 2`); M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 3.7 and its proof, p. 4,
+for the argument, for `Γ₁(N)`. -/
+theorem IsGamma0Newform.heckeULin_eigen (hf : IsGamma0Newform f) :
+    (∀ (p : ℕ) (_ : p.Prime) (hpN : p ∣ N), heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
+      f.IsNormalizedEigenform :=
+  ⟨fun _ hp hpN => hf.heckeULin_eq_smul hp hpN, hf.isNormalizedEigenform⟩
 
 end CuspForm
 
