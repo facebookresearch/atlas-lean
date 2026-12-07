@@ -12,8 +12,6 @@ there; they describe it as "conjectured by D. Shlyakhtenko". Their unrefereed pr
 Information Inequalities", arXiv:2602.15822v2 (2026), states the finite free Stam inequality as
 Theorem 1.4 and derives this form from it (Remark 1.5).
 
-Source: J. Garza Vargas, N. Srivastava and Z. Stier, *The finite free Stam inequality*, Appendix B.4
-of M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026, unrefereed), Theorem B.1,
-https://arxiv.org/abs/2602.05192v2; J. Garza-Vargas, N. Srivastava and Z. Stier, *Finite Free
-Information Inequalities*, arXiv:2602.15822v2 (2026, unrefereed), Theorem 1.4 and Remark 1.5,
-https://arxiv.org/abs/2602.15822v2.
+## Sources
+
+- J. Garza Vargas, N. Srivastava and Z. Stier, *The finite free Stam inequality*, Appendix B.4 of M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026, unrefereed), Theorem B.1, https://arxiv.org/abs/2602.05192v2; J. Garza-Vargas, N. Srivastava and Z. Stier, *Finite Free Information Inequalities*, arXiv:2602.15822v2 (2026, unrefereed), Theorem 1.4 and Remark 1.5, https://arxiv.org/abs/2602.15822v2.

@@ -17,6 +17,7 @@ conjecture*, in *A celebration of algebraic geometry*, Clay Math. Proc. 18, Amer
 OpenAI's preprint *Nagata's conjecture for plane curves* (OpenAI Math Release, 23 September 2026),
 an unrefereed manuscript, writes in its abstract: "We prove that a nonzero effective plane curve of
 degree `d` at `r ≥ 10` very general complex points has total multiplicity strictly less than `d√r`."
-Source: <https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Nagatas-Conjecture-for-Plane-Curves-September-23-2026>.
-J. Tevelev, *On OpenAI's proof of the Nagata conjecture*, arXiv:2610.30050 (2026), is another
-unrefereed preprint.
+
+## Sources
+
+- <https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Nagatas-Conjecture-for-Plane-Curves-September-23-2026>. J. Tevelev, *On OpenAI's proof of the Nagata conjecture*, arXiv:2610.30050 (2026), is another unrefereed preprint.

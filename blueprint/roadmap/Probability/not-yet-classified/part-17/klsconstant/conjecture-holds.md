@@ -21,9 +21,6 @@ Presenting a proof of the Kannan-Lovasz-Simonovits conjecture, arXiv:2610.05474 
 Balasubramanian and S. Kasiviswanathan, A Dimension-Free Bound on the Poincaré Constant of Isotropic
 Log-Concave Measures, arXiv:2610.07728 (v1 6 October 2026).
 
-Source: R. Kannan, L. Lovász and M. Simonovits, Isoperimetric problems for convex bodies and a
-localization lemma, Discrete Comput. Geom. 13 (1995), no. 3–4, 541–559, doi:10.1007/BF02574061; B.
-Klartag and J. Lehec, Isoperimetric inequalities in high-dimensional convex sets, Bull. Amer. Math.
-Soc. 62 (2025), no. 4, 575–642, doi:10.1090/bull/1869 (quoted from arXiv:2406.01324v2, §1); B.
-Klartag, Logarithmic bounds for isoperimetry and slices of convex sets, Ars Inveniendi Analytica
-(2023), Paper No. 4, 17 pp., doi:10.15781/jsjy-0b06 (arXiv:2303.14938).
+## Sources
+
+- R. Kannan, L. Lovász and M. Simonovits, Isoperimetric problems for convex bodies and a localization lemma, Discrete Comput. Geom. 13 (1995), no. 3–4, 541–559, doi:10.1007/BF02574061; B. Klartag and J. Lehec, Isoperimetric inequalities in high-dimensional convex sets, Bull. Amer. Math. Soc. 62 (2025), no. 4, 575–642, doi:10.1090/bull/1869 (quoted from arXiv:2406.01324v2, §1); B. Klartag, Logarithmic bounds for isoperimetry and slices of convex sets, Ars Inveniendi Analytica (2023), Paper No. 4, 17 pp., doi:10.15781/jsjy-0b06 (arXiv:2303.14938).

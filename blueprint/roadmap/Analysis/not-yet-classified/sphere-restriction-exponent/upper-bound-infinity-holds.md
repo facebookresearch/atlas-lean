@@ -2,5 +2,6 @@
 
 The trivial endpoint row holds: the extension estimate at `p = ∞`.
 
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `∞` (trivial).
+## Sources
+
+- Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`, upper-bound row `∞` (trivial).

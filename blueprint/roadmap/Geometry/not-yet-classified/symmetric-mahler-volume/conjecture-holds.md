@@ -17,10 +17,6 @@ Shibata (2020).
 OpenAI, The symmetric Mahler conjecture and its equality cases, OpenAI Math Release preprint
 (22 September 2026, github.com/openai/math), claims a proof in every dimension; it is unrefereed.
 
-Source: M. Fradelizi, M. Meyer and A. Zvavitch, Volume product, in Harmonic Analysis and Convexity,
-De Gruyter (2023), 163–222, doi:10.1515/9783110775389-005 (quoted from arXiv:2301.06131v1); K.
-Mahler, Ein Minimalproblem für konvexe Polygone, Mathematica (Zutphen) B 7 (1938), 118–127, and Ein
-Übertragungsprinzip für konvexe Körper, Časopis Pěst. Mat. Fys. 68 (1939), no. 3, 93–102,
-doi:10.21136/CPMF.1939.109441, as cited by Fradelizi, Meyer and Zvavitch; H. Iriyeh and M. Shibata,
-Symmetric Mahler's conjecture for the volume product in the 3-dimensional case, Duke Math. J. 169
-(2020), no. 6, 1077–1134, doi:10.1215/00127094-2019-0072.
+## Sources
+
+- M. Fradelizi, M. Meyer and A. Zvavitch, Volume product, in Harmonic Analysis and Convexity, De Gruyter (2023), 163–222, doi:10.1515/9783110775389-005 (quoted from arXiv:2301.06131v1); K. Mahler, Ein Minimalproblem für konvexe Polygone, Mathematica (Zutphen) B 7 (1938), 118–127, and Ein Übertragungsprinzip für konvexe Körper, Časopis Pěst. Mat. Fys. 68 (1939), no. 3, 93–102, doi:10.21136/CPMF.1939.109441, as cited by Fradelizi, Meyer and Zvavitch; H. Iriyeh and M. Shibata, Symmetric Mahler's conjecture for the volume product in the 3-dimensional case, Duke Math. J. 169 (2020), no. 6, 1077–1134, doi:10.1215/00127094-2019-0072.

@@ -16,10 +16,6 @@ September 2026; unrefereed) claims in its abstract a smooth compactly supported 
 on ℝ³ "for which the three-marginal Coulomb transport minimum is not attained by any pair of
 measure-preserving Borel maps".
 
-Source: M. Colombo and F. Stra, Counterexamples in multimarginal optimal transport with Coulomb cost
-and spherically symmetric data, Math. Models Methods Appl. Sci. 26(6) (2016), 1025–1049, §1,
-https://doi.org/10.1142/S021820251650024X (quoted from the accepted manuscript, §1); C. Cotar, G.
-Friesecke and C. Klüppelberg, Density functional theory and optimal transportation with Coulomb
-cost, Comm. Pure Appl. Math. 66(4) (2013), 548–599, https://doi.org/10.1002/cpa.21437; M. Colombo,
-L. De Pascale and S. Di Marino, Multimarginal optimal transport maps for one-dimensional repulsive
-costs, Canad. J. Math. 67(2) (2015), 350–368, https://doi.org/10.4153/CJM-2014-011-x.
+## Sources
+
+- M. Colombo and F. Stra, Counterexamples in multimarginal optimal transport with Coulomb cost and spherically symmetric data, Math. Models Methods Appl. Sci. 26(6) (2016), 1025–1049, §1, https://doi.org/10.1142/S021820251650024X (quoted from the accepted manuscript, §1); C. Cotar, G. Friesecke and C. Klüppelberg, Density functional theory and optimal transportation with Coulomb cost, Comm. Pure Appl. Math. 66(4) (2013), 548–599, https://doi.org/10.1002/cpa.21437; M. Colombo, L. De Pascale and S. Di Marino, Multimarginal optimal transport maps for one-dimensional repulsive costs, Canad. J. Math. 67(2) (2015), 350–368, https://doi.org/10.4153/CJM-2014-011-x.

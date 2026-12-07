@@ -25,20 +25,6 @@ e(R)≤e(S)". A proof in general is claimed in the unrefereed preprint OpenAI, "
 conjecture" (23 September 2026, released in the openai/math repository), Theorem 1.1, and presented
 in L. Ma's unrefereed, undated note "Lech's conjecture in all characteristics", Theorem 1.1.
 
-Source: C. Lech, Note on multiplicities of ideals, Ark. Mat. 4(1) (1960), 63–86,
-https://doi.org/10.1007/BF02591323; C. Lech, Inequalities related to certain couples of local rings,
-Acta Math. 112 (1964), 69–89, https://doi.org/10.1007/BF02391765; J. Herzog, B. Ulrich and J.
-Backelin, Linear maximal Cohen-Macaulay modules over strict complete intersections, J. Pure Appl.
-Algebra 71(2–3) (1991), 187–202, https://doi.org/10.1016/0022-4049(91)90147-T; D. Hanes, Special
-conditions on maximal Cohen-Macaulay modules, and applications to the theory of multiplicities,
-Thesis, University of Michigan (1999), as cited by Ma (2017); L. Ma, Lech's conjecture in dimension
-three, Adv. Math. 322 (2017), 940–970, https://doi.org/10.1016/j.aim.2017.10.032, abstract, §1 and
-Theorems 1.2 and 1.3 (§1 and the theorems quoted from arXiv:1609.00095v3); L. Ma, Lim Ulrich
-sequences and Lech's conjecture, Invent. Math. 231(1) (2023), 407–429,
-https://doi.org/10.1007/s00222-022-01149-2, abstract; C. Meng, Strongly Lech-independent ideals and
-Lech's conjecture, Trans. Amer. Math. Soc. 379(3) (2026), 1627–1647,
-https://doi.org/10.1090/tran/9618, abstract (quoted from arXiv:2112.09849v3); OpenAI, Lech's
-multiplicity conjecture (preprint, 23 September 2026), Theorem 1.1,
-https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Lechs-multiplicity-conjecture-September-23-2026/paper.pdf;
-L. Ma, Lech's conjecture in all characteristics (undated note), Theorem 1.1,
-https://lquanma1019.github.io/Lech.pdf.
+## Sources
+
+- C. Lech, Note on multiplicities of ideals, Ark. Mat. 4(1) (1960), 63–86, https://doi.org/10.1007/BF02591323; C. Lech, Inequalities related to certain couples of local rings, Acta Math. 112 (1964), 69–89, https://doi.org/10.1007/BF02391765; J. Herzog, B. Ulrich and J. Backelin, Linear maximal Cohen-Macaulay modules over strict complete intersections, J. Pure Appl. Algebra 71(2–3) (1991), 187–202, https://doi.org/10.1016/0022-4049(91)90147-T; D. Hanes, Special conditions on maximal Cohen-Macaulay modules, and applications to the theory of multiplicities, Thesis, University of Michigan (1999), as cited by Ma (2017); L. Ma, Lech's conjecture in dimension three, Adv. Math. 322 (2017), 940–970, https://doi.org/10.1016/j.aim.2017.10.032, abstract, §1 and Theorems 1.2 and 1.3 (§1 and the theorems quoted from arXiv:1609.00095v3); L. Ma, Lim Ulrich sequences and Lech's conjecture, Invent. Math. 231(1) (2023), 407–429, https://doi.org/10.1007/s00222-022-01149-2, abstract; C. Meng, Strongly Lech-independent ideals and Lech's conjecture, Trans. Amer. Math. Soc. 379(3) (2026), 1627–1647, https://doi.org/10.1090/tran/9618, abstract (quoted from arXiv:2112.09849v3); OpenAI, Lech's multiplicity conjecture (preprint, 23 September 2026), Theorem 1.1, https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Lechs-multiplicity-conjecture-September-23-2026/paper.pdf; L. Ma, Lech's conjecture in all characteristics (undated note), Theorem 1.1, https://lquanma1019.github.io/Lech.pdf.

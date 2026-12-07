@@ -5,4 +5,4 @@ The Malle–Navarro–Robinson conjecture, that the number of irreducible $p$-Br
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group
 Theory: The Kourovka Notebook, arXiv:1401.0300v50 (2 Nov 2026), Problem 21.92: refuted for
 PSL3(4).6 and p = 5 or 7 (H. P. Tong-Viet, letter of 28 October 2026),
-https://arxiv.org/abs/1401.0300v50.
+https://arxiv.org/abs/1401.0300v50; E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory. The Kourovka Notebook, arXiv:1401.0300v51 (30 Nov 2026), Problem 21.92, https://arxiv.org/abs/1401.0300v51.

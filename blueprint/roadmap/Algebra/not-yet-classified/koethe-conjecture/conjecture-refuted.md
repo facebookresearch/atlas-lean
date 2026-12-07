@@ -15,11 +15,6 @@ Greenfeld, G. King and L. Vendramin, "The Köthe conjecture via point modules", 
 (2026), claims "a finitely generated, graded, nil algebra, admitting a point module, and therefore
 refuting the Köthe Conjecture" (Theorem 1.1).
 
-Source: G. Köthe, Die Struktur der Ringe, deren Restklassenring nach dem Radikal vollständig
-reduzibel ist, Math. Z. 32 (1930), 161–186, https://doi.org/10.1007/BF01194626; A. Smoktunowicz,
-Some results in noncommutative ring theory, in Proceedings of the International Congress of
-Mathematicians (Madrid, 2006), Vol. II, European Mathematical Society, 2006, 259–269, §2,
-https://doi.org/10.4171/022-2/12; T. Adamczewski, B. Böhmler and R. Marczinzik, A counterexample to
-Köthe's conjecture and a question of Rowen, arXiv:2609.07996 (2026),
-https://arxiv.org/abs/2609.07996; B. Greenfeld, G. King and L. Vendramin, The Köthe conjecture via
-point modules, arXiv:2609.15080 (2026), https://arxiv.org/abs/2609.15080.
+## Sources
+
+- G. Köthe, Die Struktur der Ringe, deren Restklassenring nach dem Radikal vollständig reduzibel ist, Math. Z. 32 (1930), 161–186, https://doi.org/10.1007/BF01194626; A. Smoktunowicz, Some results in noncommutative ring theory, in Proceedings of the International Congress of Mathematicians (Madrid, 2006), Vol. II, European Mathematical Society, 2006, 259–269, §2, https://doi.org/10.4171/022-2/12; T. Adamczewski, B. Böhmler and R. Marczinzik, A counterexample to Köthe's conjecture and a question of Rowen, arXiv:2609.07996 (2026), https://arxiv.org/abs/2609.07996; B. Greenfeld, G. King and L. Vendramin, The Köthe conjecture via point modules, arXiv:2609.15080 (2026), https://arxiv.org/abs/2609.15080.
