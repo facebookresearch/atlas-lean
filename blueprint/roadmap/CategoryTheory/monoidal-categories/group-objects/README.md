@@ -48,3 +48,5 @@
 - [Curry' one](curry-one.md)
 - [Curry' inv](curry-inv.md)
 - [Curry' inv mul](curry-inv-mul.md)
+- [Yoneda Add Comm Grp Obj](yoneda-add-comm-grp-obj.md)
+- [Yoneda Add Comm Grp Obj map apply](yoneda-add-comm-grp-obj-map-apply.md)
