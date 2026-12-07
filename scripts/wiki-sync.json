@@ -166058,6 +166058,8 @@
 "WantedExt.Biology.CellECMViscoelasticWanted.timeDeriv2": "8b11a5005298a4df",
 "WantedExt.Biology.CellECMViscoelasticWanted.tractionStress": "a30b22de39a877f8",
 "WantedExt.Biology.CellECMViscoelasticWanted.viscoOp": "c5ca34874641bc36",
+"WantedExt.Biology.CensoredClusterLikelihoodWanted.censored_cluster_likelihood": "221360099412b029",
+"WantedExt.Biology.CensoredClusterLikelihoodWanted.nbClusterPmf": "d288702d5a87e1fe",
 "WantedExt.Biology.ChemicalMasterMomentBoundsWanted.IsStationarySolution": "b172d80e9af378e9",
 "WantedExt.Biology.ChemicalMasterMomentBoundsWanted.dotTrunc": "16a40af52c3b6d89",
 "WantedExt.Biology.ChemicalMasterMomentBoundsWanted.gPoly": "3c784ddb735b8e40",
