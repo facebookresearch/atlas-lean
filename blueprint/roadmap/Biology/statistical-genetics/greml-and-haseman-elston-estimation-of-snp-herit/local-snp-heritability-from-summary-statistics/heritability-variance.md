@@ -1,4 +1,7 @@
 # Heritability Variance
 
-Variance of the local SNP heritability estimator in the Gaussian approximation;
-`h` denotes heritability itself, conventionally written `h²`.
+For natural numbers `n` and `p` and a real `h`, the number
+`(n / (n - p))² (2p(1 - h)/n + 4h)(1 - h)/n`, taken to be `0` when `n = p` or `n = 0`.
+Shi, Kichaev and Pasaniuc give it (their Equation 6, with `h` the local heritability, written
+`h²` there) as the variance of their estimator under the normal approximation of the marginal
+effect estimates.
