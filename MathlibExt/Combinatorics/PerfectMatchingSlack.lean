@@ -123,7 +123,8 @@ have no symmetry constraints beyond being positive semidefinite. -/
     (∀ i, (rowFactor i).PosSemidef) ∧ (∀ M, (columnFactor M).PosSemidef) ∧
       ∀ i M, Matrix.trace (rowFactor i * columnFactor M) = slack i M
 
-/-- Diagonal factors give a positive order even when the row type is empty. -/
+/-- The unshifted slack matrix has a real PSD factorization of some positive order, even when it
+has no rows. -/
 theorem exists_positive_factorization (n : ℕ) : ∃ r : ℕ, 0 < r ∧ HasFactorization n r := by
   classical
   let code := Fintype.equivFin (Option (SlackRow n))
