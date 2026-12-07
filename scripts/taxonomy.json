@@ -14997,6 +14997,7 @@
   "Domains/Biology/Dynamics/ODEBridge": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global behaviour of the SIR model"},
   "Domains/Biology/Dynamics/Quasispecies": {"to": "Biology/population-dynamics", "title": "Eigen's quasispecies error threshold"},
   "Domains/Biology/Dynamics/QuasispeciesLongGenome": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
+  "Domains/Biology/Dynamics/QuasispeciesSharpPeak": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models", "folder": "stochastic-evolutionary-and-interacting-population-models"},
   "Domains/Biology/Dynamics/RandomSocialDilemmaMutation": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "Domains/Biology/Dynamics/Replicator": {"to": "Biology/population-dynamics", "title": "Replicator dynamics"},
   "Domains/Biology/Dynamics/ReplicatorExpStep": {"to": "GameTheory/noncooperative-games", "title": "No-regret dynamics"},
