@@ -21,27 +21,28 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Bounds on finite differences of products and compositions
 
 For a real sequence `u : ℕ → ℝ`, write `Δʲ u` for its order-`j` forward difference
-`(fwdDiff 1)^[j] u`. Suppose that on the window of times `t, …, t + n` the finite differences of
-some sequences decay like `ε aʲ j^{B j}`. Then the order-`n` finite difference at `t` of their
-product (`abs_fwdDiff_iter_prod_le`), and of their composition with a power series of positive
-radius of convergence (`abs_fwdDiff_iter_comp_le`), decays like `aⁿ n^{B n}`, with the same `a`
-and the same exponent `B`. These are the forms of the product rule and of the boundedness chain
-rule of Daskalakis, Fishelson and Golowich that their bound on the finite differences of the loss
-sequences of Optimistic Hedge needs.
+`(fwdDiff 1)^[j] u`. Let `B ≥ 3` and `a ≥ 0`, and suppose that on the window of times
+`t, …, t + n` the finite differences of some sequences decay like `ε aʲ j^{B j}`. Then the order-`n`
+finite difference at `t` of their product decays like `aⁿ n^{B n}` (`abs_fwdDiff_iter_prod_le`).
+So does that of their composition with a power series `∑ₖ cₖ yᵏ`, `|cₖ| ≤ Q Rᵏ`, that converges
+for `|y| ≤ ρ`, when `n ≥ 1`, `ε ≤ ρ` and `6 R ε ≤ 1` (`abs_fwdDiff_iter_comp_le`). These are the
+forms of the product rule and of the boundedness chain rule of Daskalakis, Fishelson and Golowich
+that their bound on the finite differences of the loss sequences of Optimistic Hedge needs.
 
 ## Implementation notes
 
-* The discrete Leibniz rule `Δⁿ (f g) (t) = ∑_{i + j = n} C(n, i) Δⁱ f (t) Δʲ g (t + i)`
-  (`fwdDiff_iter_mul`) gives, by induction on the number of factors, a bound by a recursively
-  defined sum (`leib`). That sum is at most `∏ᵣ (βᵣ + 2 εᵣ) aⁿ n^{B n}` when `B ≥ 3`, because
-  `C(n, i) iⁱ jʲ ≤ nⁿ` (a term of the binomial expansion of `(i + j)ⁿ`) and
+* The discrete Leibniz rule `Δⁿ (f g) (t) = ∑_{i + j = n} (n choose i) Δⁱ f (t) Δʲ g (t + i)`
+  gives, by induction on the number of factors, a bound by a recursively defined sum. That sum is
+  at most `∏ᵣ (βᵣ + 2 εᵣ) aⁿ n^{B n}` when `B ≥ 3`, because `(n choose i) iⁱ jʲ ≤ nⁿ` (a term of
+  the binomial expansion of `(i + j)ⁿ`) and
   `i^{(B - 1) i} j^{(B - 1) j} ≤ n^{(B - 1) n} (4⁻ⁱ + 4⁻ʲ)` for `i, j ≥ 1`.
 * For the composition, `Δⁿ (f ∘ u) (t) = ∑ₖ cₖ Δⁿ (uᵏ) (t)`, and `uᵏ` is a product of `k` factors.
 
 ## References
 
 * C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
-  Games*, NeurIPS 2021, arXiv:2108.06924, Lemmas 4.5 and 4.6 and Appendix B.
+  Games*, NeurIPS 2021; numbering of arXiv:2108.06924v2 (the version read), Lemmas 4.5 and 4.6 and
+  Appendix B.
 -/
 
 @[expose] public section
@@ -50,18 +51,18 @@ namespace MathlibExt.Analysis.FiniteDifferenceChainRule
 
 open Finset
 
-theorem fwdDiff_iter_succ_apply (f : ℕ → ℝ) (n t : ℕ) :
+private theorem fwdDiff_iter_succ_apply (f : ℕ → ℝ) (n t : ℕ) :
     (fwdDiff 1)^[n + 1] f t = (fwdDiff 1)^[n] f (t + 1) - (fwdDiff 1)^[n] f t := by
   rw [Function.iterate_succ_apply']
   rfl
 
-theorem fwdDiff_iter_const_succ (c : ℝ) (n t : ℕ) :
+private theorem fwdDiff_iter_const_succ (c : ℝ) (n t : ℕ) :
     (fwdDiff 1)^[n + 1] (fun _ : ℕ => c) t = 0 := by
   rw [Function.iterate_succ_apply, fwdDiff_const]
   simp [fwdDiff_iter_eq_sum_shift]
 
 -- The discrete Leibniz rule.
-theorem fwdDiff_iter_mul (f g : ℕ → ℝ) (n t : ℕ) :
+private theorem fwdDiff_iter_mul (f g : ℕ → ℝ) (n t : ℕ) :
     (fwdDiff 1)^[n] (fun τ => f τ * g τ) t =
       ∑ ij ∈ antidiagonal n, (n.choose ij.1 : ℝ) *
         ((fwdDiff 1)^[ij.1] f t * (fwdDiff 1)^[ij.2] g (t + ij.1)) := by
@@ -91,7 +92,7 @@ theorem fwdDiff_iter_mul (f g : ℕ → ℝ) (n t : ℕ) :
     rw [hc, e1, e2, e3]
     ring
 
-theorem abs_fwdDiff_iter_mul_le {f g : ℕ → ℝ} {F G : ℕ → ℝ} {n t : ℕ}
+private theorem abs_fwdDiff_iter_mul_le {f g : ℕ → ℝ} {F G : ℕ → ℝ} {n t : ℕ}
     (hf : ∀ j ≤ n, |(fwdDiff 1)^[j] f t| ≤ F j)
     (hg : ∀ j s, j + s ≤ n → |(fwdDiff 1)^[j] g (t + s)| ≤ G j) :
     |(fwdDiff 1)^[n] (fun τ => f τ * g τ) t| ≤
@@ -106,12 +107,12 @@ theorem abs_fwdDiff_iter_mul_le {f g : ℕ → ℝ} {F G : ℕ → ℝ} {n t : �
     (mul_le_mul h1 h2 (abs_nonneg _) ((abs_nonneg _).trans h1)) (Nat.cast_nonneg _)
 
 -- The recursive bound on the finite differences of a product of `k` sequences.
-noncomputable def leib : (k : ℕ) → (Fin k → ℕ → ℝ) → ℕ → ℝ
+private noncomputable def leib : (k : ℕ) → (Fin k → ℕ → ℝ) → ℕ → ℝ
   | 0, _, n => if n = 0 then 1 else 0
   | k + 1, M, n => ∑ ij ∈ antidiagonal n,
       (n.choose ij.1 : ℝ) * (M 0 ij.1 * leib k (fun r => M r.succ) ij.2)
 
-theorem abs_fwdDiff_iter_prod_le_leib : ∀ (k : ℕ) (f : Fin k → ℕ → ℝ) (M : Fin k → ℕ → ℝ)
+private theorem abs_fwdDiff_iter_prod_le_leib : ∀ (k : ℕ) (f : Fin k → ℕ → ℝ) (M : Fin k → ℕ → ℝ)
     (n t : ℕ), (∀ r j s, j + s ≤ n → |(fwdDiff 1)^[j] (f r) (t + s)| ≤ M r j) →
     |(fwdDiff 1)^[n] (fun τ => ∏ r, f r τ) t| ≤ leib k M n
   | 0, f, M, n, t, _ => by
@@ -129,7 +130,7 @@ theorem abs_fwdDiff_iter_prod_le_leib : ∀ (k : ℕ) (f : Fin k → ℕ → ℝ
     exact abs_fwdDiff_iter_prod_le_leib k (fun r => f r.succ) (fun r => M r.succ) j (t + s)
       fun r j' s' h' => by simpa [add_assoc] using hyp r.succ j' (s + s') (by omega)
 
-theorem choose_mul_pow_le (i j : ℕ) :
+private theorem choose_mul_pow_le (i j : ℕ) :
     ((i + j).choose i : ℝ) * ((i : ℝ) ^ i * (j : ℝ) ^ j) ≤ ((i + j : ℕ) : ℝ) ^ (i + j) := by
   have h := add_pow (i : ℝ) (j : ℝ) (i + j)
   push_cast
@@ -163,7 +164,7 @@ private theorem pow_mul_pow_le_aux {D i j : ℕ} (hD : 2 ≤ D) (hij : 2 * i ≤
         mul_le_mul e1 e2 (by positivity) (by positivity)
     _ = h ^ (D * (i + j)) * (1 / 4 : ℝ) ^ i := by rw [mul_add, pow_add]; ring
 
-theorem pow_mul_pow_le {D i j : ℕ} (hD : 2 ≤ D) :
+private theorem pow_mul_pow_le {D i j : ℕ} (hD : 2 ≤ D) :
     (i : ℝ) ^ (D * i) * (j : ℝ) ^ (D * j) ≤
       ((i + j : ℕ) : ℝ) ^ (D * (i + j)) * ((1 / 4 : ℝ) ^ i + (1 / 4 : ℝ) ^ j) := by
   rcases le_total i j with h | h
@@ -259,7 +260,7 @@ private theorem sum_choose_pow_le {B : ℕ} (hB : 3 ≤ B) (n : ℕ) :
               show n - (n - 1 - i) = i + 1 by omega]
   linarith [sum_geom_quarter_le n]
 
-theorem leib_le {B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 0 ≤ a) :
+private theorem leib_le {B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 0 ≤ a) :
     ∀ (k : ℕ) (M : Fin k → ℕ → ℝ) (β ε : Fin k → ℝ), (∀ r j, 0 ≤ M r j) →
       (∀ r, M r 0 ≤ β r) → (∀ r j, 1 ≤ j → M r j ≤ ε r * (a ^ j * (j : ℝ) ^ (B * j))) →
       (∀ r, 0 ≤ ε r) → ∀ n, leib k M n ≤ (∏ r, (β r + 2 * ε r)) * (a ^ n * (n : ℝ) ^ (B * n))
@@ -332,15 +333,16 @@ theorem leib_le {B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 0 ≤ a) :
             _ = (β 0 + 2 * ε 0) * (a ^ n * (n : ℝ) ^ (B * n)) := by ring
       _ = (β 0 + 2 * ε 0) * K * (a ^ n * (n : ℝ) ^ (B * n)) := by ring
 
-/-- **Finite differences of a product.** Let `B ≥ 3` and `a ≥ 0` be real, `n` and `t` natural
-numbers, and `f r : ℕ → ℝ` for `r : Fin k` sequences such that, for all `j` and `s` with
+/-- **Finite differences of a product.** Let `B ≥ 3`, `n` and `t` be natural numbers, `a ≥ 0`
+real, and `f r : ℕ → ℝ` for `r : Fin k` sequences such that, for all `j` and `s` with
 `j + s ≤ n`, `|f r (t + s)| ≤ β r` and, if `j ≥ 1`, `|Δʲ (f r) (t + s)| ≤ ε r · aʲ · j^{B j}` with
 `ε r ≥ 0`. Then `|Δⁿ (∏ᵣ f r) (t)| ≤ ∏ᵣ (β r + 2 ε r) · aⁿ · n^{B n}`. Here `Δʲ` is the order-`j`
 forward difference with step `1` and `0⁰ = 1`.
 
 Source: C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
-Games*, NeurIPS 2021, arXiv:2108.06924, Lemmas B.2, 4.6 and B.4 (a product rule for finite
-differences and a bound on the resulting sum); this form and its constants are derived here. -/
+Games*, NeurIPS 2021; numbering of arXiv:2108.06924v2 (the version read), Lemmas B.2, 4.6 and B.4
+(a product rule for finite differences and a bound on the resulting sum); this form and its
+constants are derived here. -/
 theorem abs_fwdDiff_iter_prod_le {k n t B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 0 ≤ a)
     (f : Fin k → ℕ → ℝ) {β ε : Fin k → ℝ} (hε : ∀ r, 0 ≤ ε r)
     (h0 : ∀ r s, s ≤ n → |f r (t + s)| ≤ β r)
@@ -363,16 +365,16 @@ theorem abs_fwdDiff_iter_prod_le {k n t B : ℕ} (hB : 3 ≤ B) {a : ℝ} (ha : 
   · simp [M, show j ≠ 0 by omega]
 
 /-- **Finite differences of a composition with a power series.** Let `f : ℝ → ℝ` satisfy
-`f y = ∑ₖ cₖ yᵏ` for `|y| ≤ ρ`, with `|cₖ| ≤ Q Rᵏ` and `R ≥ 0`. Let `B ≥ 3` and `a ≥ 0` be real,
-`n ≥ 1` and `t` natural numbers, and `0 ≤ ε ≤ ρ` with `6 R ε ≤ 1`, and let `u : ℕ → ℝ` satisfy
+`f y = ∑ₖ cₖ yᵏ` for `|y| ≤ ρ`, with `|cₖ| ≤ Q Rᵏ` and `R ≥ 0`. Let `B ≥ 3`, `n ≥ 1` and `t` be
+natural numbers, `a ≥ 0` real, and `0 ≤ ε ≤ ρ` with `6 R ε ≤ 1`, and let `u : ℕ → ℝ` satisfy
 `|Δʲ u (t + s)| ≤ ε · aʲ · j^{B j}` for all `j` and `s` with `j + s ≤ n`, where `Δʲ` is the
 order-`j` forward difference with step `1` and `0⁰ = 1`. Then
 `|Δⁿ (f ∘ u) (t)| ≤ 6 Q R ε · aⁿ · n^{B n}`.
 
 Source: C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
-Games*, NeurIPS 2021, arXiv:2108.06924, Lemma 4.5 (the boundedness chain rule, for functions of
-several variables with bounded Taylor coefficients); this one-variable form and its constants are
-derived here. -/
+Games*, NeurIPS 2021; numbering of arXiv:2108.06924v2 (the version read), Lemma 4.5 (the
+boundedness chain rule, for functions of several variables with bounded Taylor coefficients); this
+one-variable form and its constants are derived here. -/
 theorem abs_fwdDiff_iter_comp_le {c : ℕ → ℝ} {f : ℝ → ℝ} {ρ Q R ε a : ℝ} {B n t : ℕ}
     (hB : 3 ≤ B) (ha : 0 ≤ a) (hR : 0 ≤ R) (hε : 0 ≤ ε) (hερ : ε ≤ ρ) (hsmall : 6 * R * ε ≤ 1)
     (hc : ∀ k, |c k| ≤ Q * R ^ k) (hf : ∀ y, |y| ≤ ρ → HasSum (fun k => c k * y ^ k) (f y))
