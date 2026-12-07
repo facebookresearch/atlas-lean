@@ -2,6 +2,7 @@
 
 The abstract-interpretation view of program analysis: an analysis lattice related to a collecting semantics by an abstraction function and a concretization function forming a Galois connection, and the notions of soundness, optimality and completeness for the abstract counterparts of semantic operations. The optimal abstraction $\alpha \circ f \circ \gamma$ is the most precise sound one, and sound and complete abstractions transfer least fixed points exactly. Difference-bound matrices have normal forms computed by shortest-path closure; the octagon domain, a relational abstract domain of constraints $\pm x \pm y \le c$, needs the strong closure, which also derives bounds such as $x + y \le 3$ from $x \le 1$ and $y \le 2$.
 
+- [Abstraction Predicates](abstraction-predicates.md)
 - [Sound, optimal and complete abstractions](sound-optimal-and-complete-abstractions.md)
 - [Soundness via abstraction or concretization](soundness-via-abstraction-or-concretization.md)
 - [The optimal abstraction is the most precise sound one](the-optimal-abstraction-is-the-most-precise-sound.md)
