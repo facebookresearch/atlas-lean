@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch8Entry10Qgammalimit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "44387fb06ffb2b2fe016fe70a014275952fe9c73ae2f3ceed6d93aea8980fda1", "rationale": "Record the ATLAS-side changes already merged in a795867a1b8c20598f67e3949f71177acbac4bfd (Restate Ramanujan docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "866ff5da850631021876191a28ce8d41a4d94e5b08ac56a1908b9bc041b3b1b0"}
+  ]
+}
