@@ -607,10 +607,15 @@ multiplication on the complex vectors indexed by a finite type. Index the summan
 distinct roots `λᵢ` of the characteristic polynomial of `A`. The maximal generalized
 eigenspaces form an internal direct sum, and `Pᵢ` is the projector onto the summand at
 `λᵢ` along all the other summands. Put `Dᵢ = (A - λᵢ I) Pᵢ`. Its least positive nilpotency
-exponent is the size of the largest Jordan block at `λᵢ`. Then `A = ∑ᵢ (λᵢ Pᵢ + Dᵢ)`.
+exponent is `maxGenEigenspaceIndex` for `A` acting by column multiplication at `λᵢ`: the
+kernel-stabilisation index at which the kernels of powers of `A - λᵢ I` reach the maximal
+generalized eigenspace. Then `A = ∑ᵢ (λᵢ Pᵢ + Dᵢ)`.
 Both `Pᵢ Dⱼ` and `Dⱼ Pᵢ` equal `Dᵢ` when `i = j` and are zero otherwise.
 Also `A Pᵢ = Pᵢ A = λᵢ Pᵢ + Dᵢ`, and for every natural number `k` (including zero),
 `Aᵏ Pᵢ = Pᵢ Aᵏ = (λᵢ I + Dᵢ)ᵏ Pᵢ`.
+
+Given a Jordan presentation, the Jordan-basis clause of `spectral_projectors` identifies
+that kernel-stabilisation index with the size of the largest Jordan block at `λᵢ`.
 
 Source: Yousef Saad, *Numerical Methods for Large Eigenvalue Problems*, revised edition,
 SIAM, 2011, §1.8.2, Theorem 1.3 and equations (1.21)–(1.23), pp. 17–18. In (1.21) the book
