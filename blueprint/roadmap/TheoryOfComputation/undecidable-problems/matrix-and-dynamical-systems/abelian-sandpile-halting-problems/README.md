@@ -28,3 +28,4 @@ An abelian sandpile on $\mathbb{Z}^3$ that starts from a periodic configuration 
 - [Vertex prediction for periodic-plus-finite sandpiles on ℤ³ is undecidable](sandpile-vertex-prediction-is-undecidable.md)
 - [Global halting of periodic-plus-finite sandpiles on ℤ³ is undecidable](sandpile-global-halting-is-undecidable.md)
 - [Local halting of periodic-plus-finite sandpiles on ℤ³ is undecidable](sandpile-local-halting-is-undecidable.md)
+- [Sandpile abelian property wanted](sandpile-abelian-property-wanted.md)
