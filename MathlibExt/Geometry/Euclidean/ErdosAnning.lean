@@ -65,6 +65,30 @@ private theorem collinear_of_forall_triple_collinear (S : Set (EuclideanSpace �
       calc P = (P -ᵥ A) +ᵥ A := (vsub_vadd P A).symm
         _ = ((rP - rA) * (rB - rA)⁻¹) • (B -ᵥ A) +ᵥ A := by rw [hPv]
 
+/-- In a real inner product space, if `dist P A - dist P X = a`, then
+`⟪P - A, X - A⟫ = dist P A * a + (‖X - A‖ ^ 2 - a ^ 2) / 2`. -/
+private theorem inner_vsub_vsub_eq_of_dist_sub {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (A X P : E) (a : ℝ) (h : dist P A - dist P X = a) :
+    inner ℝ (P -ᵥ A) (X -ᵥ A) = dist P A * a + (‖X -ᵥ A‖^2 - a^2)/2 := by
+  have hs : dist P X = dist P A - a := by linarith
+  have hexpand := norm_sub_sq_real (P -ᵥ A) (X -ᵥ A)
+  rw [vsub_sub_vsub_cancel_right, ← dist_eq_norm_vsub, ← dist_eq_norm_vsub, hs] at hexpand
+  linear_combination hexpand / 2
+
+/-- In a real inner product space, if `‖u‖ = 1`, `⟪u, w⟫ = a` and `‖w‖ ^ 2 = a ^ 2`,
+then `w = a • u`. -/
+private theorem eq_smul_of_norm_eq_one_of_inner_eq {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {u w : E} {a : ℝ} (hu : ‖u‖ = 1) (hin : inner ℝ u w = a)
+    (hw : ‖w‖^2 = a^2) : w = a • u := by
+  have hnorm : ‖w‖ = |a| := by
+    apply (sq_eq_sq₀ (norm_nonneg w) (abs_nonneg a)).mp
+    simpa only [sq_abs] using hw
+  have hcs : ‖inner ℝ u w‖ = ‖u‖ * ‖w‖ := by
+    rw [hin, Real.norm_eq_abs, hu, one_mul, hnorm]
+  rcases ((norm_inner_eq_norm_tfae ℝ u w).out 1 2).mp hcs with hzero | hsmul
+  · simp [hzero] at hu
+  · rwa [hin, inner_self_eq_one_of_norm_eq_one hu, div_one] at hsmul
+
 private theorem fiber_finite (A B C : EuclideanSpace ℝ (Fin 2))
     (haff : AffineIndependent ℝ ![A, B, C]) (k' v' : ℝ) :
     Set.Finite {P : EuclideanSpace ℝ (Fin 2) |
@@ -104,16 +128,8 @@ private theorem fiber_finite (A B C : EuclideanSpace ℝ (Fin 2))
       φ p i = ![inner ℝ p (B -ᵥ A), inner ℝ p (C -ᵥ A)] i := fun p i => rfl
   have hker : ∀ x : EuclideanSpace ℝ (Fin 2), φ x = 0 → x = 0 := by
     intro x hx
-    have hb0 : inner ℝ x (B -ᵥ A) = 0 := by
-      have h0 := hφapp x 0
-      rw [hx] at h0
-      simp only [Matrix.cons_val_zero, Pi.zero_apply] at h0
-      exact h0.symm
-    have hc0 : inner ℝ x (C -ᵥ A) = 0 := by
-      have h1 := hφapp x 1
-      rw [hx] at h1
-      simp only [Matrix.cons_val_one, Matrix.cons_val_zero, Pi.zero_apply] at h1
-      exact h1.symm
+    have hb0 : inner ℝ x (B -ᵥ A) = 0 := congrFun hx 0
+    have hc0 : inner ℝ x (C -ᵥ A) = 0 := congrFun hx 1
     have hmem : x ∈ Submodule.span ℝ (Set.range ![B -ᵥ A, C -ᵥ A]) := by
       rw [hspan]
       exact Submodule.mem_top
@@ -144,66 +160,13 @@ private theorem fiber_finite (A B C : EuclideanSpace ℝ (Fin 2))
   obtain ⟨u1, hu1⟩ := hsurj ![k', v']
   obtain ⟨u0, hu0⟩ := hsurj
     ![ (‖B -ᵥ A‖^2 - k'^2)/2, (‖C -ᵥ A‖^2 - v'^2)/2 ]
-  have hkb : inner ℝ u1 (B -ᵥ A) = k' := by
-    have h := hφapp u1 0
-    rw [hu1] at h
-    simp only [Matrix.cons_val_zero] at h
-    exact h.symm
-  have hI1 : ∀ P : EuclideanSpace ℝ (Fin 2),
-      dist P A - dist P B = k' →
-      inner ℝ (P -ᵥ A) (B -ᵥ A) =
-        dist P A * k' + (‖B -ᵥ A‖^2 - k'^2)/2 := by
-    intro P hdiff
-    have hs : dist P B = dist P A - k' := by linarith [hdiff]
-    have hPB : (P -ᵥ A) - (B -ᵥ A) = P - B := by
-      rw [vsub_eq_sub, vsub_eq_sub]
-      abel
-    have hnorm : ‖(P -ᵥ A) - (B -ᵥ A)‖ = dist P B := by
-      rw [hPB, dist_eq_norm]
-    have hexpand := norm_sub_sq_real (P -ᵥ A) (B -ᵥ A)
-    rw [hnorm] at hexpand
-    have hPA : ‖P -ᵥ A‖ = dist P A := by
-      rw [vsub_eq_sub, dist_eq_norm]
-    rw [hPA] at hexpand
-    have e1 : 2 * inner ℝ (P -ᵥ A) (B -ᵥ A)
-        = (dist P A)^2 - (dist P B)^2 + ‖B -ᵥ A‖^2 := by
-      linarith [hexpand]
-    have e2 : (dist P A)^2 - (dist P B)^2 = (2 * dist P A - k') * k' := by
-      rw [sq_sub_sq, hs]
-      ring
-    have e3 : (2 * dist P A - k') * k' = 2 * (dist P A * k') - k'^2 := by ring
-    linarith [e1, e2, e3]
-  have hI2 : ∀ P : EuclideanSpace ℝ (Fin 2),
-      dist P A - dist P C = v' →
-      inner ℝ (P -ᵥ A) (C -ᵥ A) =
-        dist P A * v' + (‖C -ᵥ A‖^2 - v'^2)/2 := by
-    intro P hdiff
-    have hs : dist P C = dist P A - v' := by linarith [hdiff]
-    have hPC : (P -ᵥ A) - (C -ᵥ A) = P - C := by
-      rw [vsub_eq_sub, vsub_eq_sub]
-      abel
-    have hnorm : ‖(P -ᵥ A) - (C -ᵥ A)‖ = dist P C := by
-      rw [hPC, dist_eq_norm]
-    have hexpand := norm_sub_sq_real (P -ᵥ A) (C -ᵥ A)
-    rw [hnorm] at hexpand
-    have hPA : ‖P -ᵥ A‖ = dist P A := by
-      rw [vsub_eq_sub, dist_eq_norm]
-    rw [hPA] at hexpand
-    have e1 : 2 * inner ℝ (P -ᵥ A) (C -ᵥ A)
-        = (dist P A)^2 - (dist P C)^2 + ‖C -ᵥ A‖^2 := by
-      linarith [hexpand]
-    have e2 : (dist P A)^2 - (dist P C)^2 = (2 * dist P A - v') * v' := by
-      rw [sq_sub_sq, hs]
-      ring
-    have e3 : (2 * dist P A - v') * v' = 2 * (dist P A * v') - v'^2 := by ring
-    linarith [e1, e2, e3]
   have hφeq : ∀ P : EuclideanSpace ℝ (Fin 2),
       dist P A - dist P B = k' → dist P A - dist P C = v' →
       φ (P -ᵥ A) = (dist P A) • ![k', v'] +
         ![ (‖B -ᵥ A‖^2 - k'^2)/2, (‖C -ᵥ A‖^2 - v'^2)/2 ] := by
     intro P h1 h2
-    have e1 := hI1 P h1
-    have e2 := hI2 P h2
+    have e1 := inner_vsub_vsub_eq_of_dist_sub A B P k' h1
+    have e2 := inner_vsub_vsub_eq_of_dist_sub A C P v' h2
     funext i
     fin_cases i
     · rw [hφapp]
@@ -265,56 +228,13 @@ private theorem fiber_finite (A B C : EuclideanSpace ℝ (Fin 2))
         · exfalso
           have hnn := norm_nonneg u1
           linarith
-      have hBb2 : ‖B -ᵥ A‖^2 = k'^2 := by
-        have hw : (‖B -ᵥ A‖^2 - k'^2)/2 = 0 := by
-          have h := congrFun hu0 0
-          rw [hu0zero, map_zero] at h
-          simp only [Matrix.cons_val_zero] at h
-          have h0 : ((0 : Fin 2 → ℝ)) 0 = 0 := rfl
-          rw [h0] at h
-          exact h.symm
-        linarith [hw]
-      have hCc2 : ‖C -ᵥ A‖^2 = v'^2 := by
-        have hw : (‖C -ᵥ A‖^2 - v'^2)/2 = 0 := by
-          have h := congrFun hu0 1
-          rw [hu0zero, map_zero] at h
-          simp only [Matrix.cons_val_one, Matrix.cons_val_zero] at h
-          have h0 : ((0 : Fin 2 → ℝ)) 1 = 0 := rfl
-          rw [h0] at h
-          exact h.symm
-        linarith [hw]
-      have hcomm : inner ℝ (B -ᵥ A) u1 = k' := by
-        rw [real_inner_comm]
-        exact hkb
-      have hu1sq : ‖u1‖^2 = 1 := by rw [hu1norm, one_pow]
-      have hbeq : B -ᵥ A = k' • u1 := by
-        have hnsmul : ‖k' • u1‖^2 = k'^2 := by
-          rw [norm_smul, hu1norm, mul_one, Real.norm_eq_abs, sq_abs]
-        have hexpand : inner ℝ (B -ᵥ A - k' • u1) (B -ᵥ A - k' • u1) = 0 := by
-          simp only [inner_sub_left, inner_sub_right, real_inner_smul_left,
-            real_inner_smul_right, real_inner_self_eq_norm_sq,
-            hcomm, hkb, hBb2, hnsmul]
-          ring
-        have hzero : B -ᵥ A - k' • u1 = 0 := inner_self_eq_zero.mp hexpand
-        rwa [sub_eq_zero] at hzero
-      have hkcv : inner ℝ u1 (C -ᵥ A) = v' := by
-        have h := hφapp u1 1
-        rw [hu1] at h
-        simp only [Matrix.cons_val_one, Matrix.cons_val_zero] at h
-        exact h.symm
-      have hcommC : inner ℝ (C -ᵥ A) u1 = v' := by
-        rw [real_inner_comm]
-        exact hkcv
-      have hceq : C -ᵥ A = v' • u1 := by
-        have hnsmul : ‖v' • u1‖^2 = v'^2 := by
-          rw [norm_smul, hu1norm, mul_one, Real.norm_eq_abs, sq_abs]
-        have hexpand : inner ℝ (C -ᵥ A - v' • u1) (C -ᵥ A - v' • u1) = 0 := by
-          simp only [inner_sub_left, inner_sub_right, real_inner_smul_left,
-            real_inner_smul_right, real_inner_self_eq_norm_sq,
-            hcommC, hkcv, hCc2, hnsmul]
-          ring
-        have hzero : C -ᵥ A - v' • u1 = 0 := inner_self_eq_zero.mp hexpand
-        rwa [sub_eq_zero] at hzero
+      obtain ⟨hBb2, hCc2⟩ : ‖B -ᵥ A‖^2 = k'^2 ∧ ‖C -ᵥ A‖^2 = v'^2 := by
+        rw [hu0zero, map_zero] at hu0
+        simpa [sub_eq_zero] using hu0.symm
+      have hkb : inner ℝ u1 (B -ᵥ A) = k' := congrFun hu1 0
+      have hkcv : inner ℝ u1 (C -ᵥ A) = v' := congrFun hu1 1
+      have hbeq : B -ᵥ A = k' • u1 := eq_smul_of_norm_eq_one_of_inner_eq hu1norm hkb hBb2
+      have hceq : C -ᵥ A = v' • u1 := eq_smul_of_norm_eq_one_of_inner_eq hu1norm hkcv hCc2
       have hcol : Collinear ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) := by
         rw [collinear_iff_of_mem (by simp : A ∈ ({A, B, C} : Set _))]
         refine ⟨u1, fun P hP => ?_⟩
@@ -380,30 +300,16 @@ theorem erdos_anning :
     obtain ⟨nPA, hnPA⟩ := hdist P hP A hA
     obtain ⟨nPB, hnPB⟩ := hdist P hP B hB
     obtain ⟨nPC, hnPC⟩ := hdist P hP C hC
-    have hleB : |dist P A - dist P B| ≤ dist A B := by
-      have h := abs_dist_sub_le A B P
-      rwa [dist_comm A P, dist_comm B P] at h
-    have hleC : |dist P A - dist P C| ≤ dist A C := by
-      have h := abs_dist_sub_le A C P
-      rwa [dist_comm A P, dist_comm C P] at h
-    rw [hnPA, hnPB, hnAB] at hleB
-    rw [hnPA, hnPC, hnAC] at hleC
-    have hcastB : ((((nPA : ℤ) - nPB : ℤ)) : ℝ)
-        = (nPA : ℝ) - (nPB : ℝ) := by norm_cast
-    have hcastC : ((((nPA : ℤ) - nPC : ℤ)) : ℝ)
-        = (nPA : ℝ) - (nPC : ℝ) := by norm_cast
-    have hkIcc : (nPA : ℤ) - nPB ∈ Finset.Icc (-(nAB : ℤ)) nAB := by
-      rw [Finset.mem_Icc]
-      have hmem : |((((nPA : ℤ) - nPB : ℤ)) : ℝ)| ≤ (((nAB : ℤ)) : ℝ) := by
-        rw [hcastB]
-        exact_mod_cast hleB
-      exact_mod_cast abs_le.mp hmem
-    have hvIcc : (nPA : ℤ) - nPC ∈ Finset.Icc (-(nAC : ℤ)) nAC := by
-      rw [Finset.mem_Icc]
-      have hmem : |((((nPA : ℤ) - nPC : ℤ)) : ℝ)| ≤ (((nAC : ℤ)) : ℝ) := by
-        rw [hcastC]
-        exact_mod_cast hleC
-      exact_mod_cast abs_le.mp hmem
+    have hIcc : ∀ X : EuclideanSpace ℝ (Fin 2), ∀ nPX nAX : ℕ,
+        dist P X = nPX → dist A X = nAX →
+        (nPA : ℤ) - nPX ∈ Finset.Icc (-(nAX : ℤ)) nAX := by
+      intro X nPX nAX hnPX hnAX
+      have hle := abs_dist_sub_le A X P
+      rw [dist_comm A P, dist_comm X P, hnPA, hnPX, hnAX] at hle
+      rw [Finset.mem_Icc, ← abs_le]
+      exact_mod_cast hle
+    have hkIcc := hIcc B nPB nAB hnPB hnAB
+    have hvIcc := hIcc C nPC nAC hnPC hnAC
     have hmemF : ((nPA : ℤ) - nPB, (nPA : ℤ) - nPC) ∈ (↑F : Set (ℤ × ℤ)) := by
       rw [Finset.mem_coe, hFdef]
       exact Finset.mem_product.mpr ⟨hkIcc, hvIcc⟩
