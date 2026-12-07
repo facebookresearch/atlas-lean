@@ -9,6 +9,11 @@
 - [Ranks are independent of the order statistics](rank-indep-of-sorted.md)
 - [The Kruskal–Wallis test](kruskal-wallis/README.md)
 - [The Wilcoxon signed-rank test](wilcoxon-signed-rank/README.md)
+- [Empirical p-value against null scores](empirical-pvalue.md)
+- [Monte Carlo permutation p-values are empirical p-values](monte-carlo-permutation-pvalue-eq-empiri.md)
+- [Uniform strict rank count of an i.i.d. continuous sample](measure-rank-count-lt-eq.md)
+- [Empirical p-value with one dependent null score](abs-measure-real-empirical-pvalue-le-sub.md)
+- [Lower-tail empirical p-value with one dependent null score](abs-measure-real-empirical-pvalue-neg-le.md)
 
 ## Related topics
 
