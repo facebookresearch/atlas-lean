@@ -27509,7 +27509,6 @@
   "WantedExt/GameTheory/PotentialMethodPriceOfStabilityWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
   "WantedExt/GameTheory/RainbowCycleNumberWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
-  "WantedExt/GameTheory/StrongEpsilonCoreWanted": {"to": "GameTheory/cooperative-games", "title": "Nucleolus and NTU games"},
   "WantedExt/GameTheory/UncoveredSetWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "WantedExt/GameTheory/UtilityGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
   "WantedExt/GameTheory/WeightedEnvyFreenessWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
