@@ -12,3 +12,4 @@
 - [Optimal biorefinery configuration](optimal-biorefinery-configuration.md)
 - [Species balances of variable-volume reactors](species-balances-of-variable-volume-reactors/README.md)
 - [Species balance of a finite flowsheet](species-balance-of-a-finite-flowsheet/README.md)
+- [Industrial ecology and life-cycle assessment](industrial-ecology/README.md)
