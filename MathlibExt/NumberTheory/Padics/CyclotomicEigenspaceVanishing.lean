@@ -48,6 +48,7 @@ public import Mathlib.NumberTheory.Padics.Complex
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 public import MathlibExt.NumberTheory.Padics.DecompositionSubgroup
 
+import MathlibExt.Algebra.BigOperators.PeriodicSum
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.GaloisField
@@ -1697,34 +1698,6 @@ lemma pow_mem_fixingSubgroup_succ_iff (n : ℕ) (σ : Γ) (hσ : IsGen p Km n σ
     rw [pow_mul]
     exact Subgroup.pow_mem _ (hcyc n σ hσ.1 hσ.2).1 k
 
-lemma sum_range_add_of_periodic {M : Type*} [AddCommMonoid M] (f : ℕ → M) (P : ℕ)
-    (hf : ∀ i, f (i + P) = f i) (j : ℕ) :
-    ∑ i ∈ Finset.range P, f (i + j) = ∑ i ∈ Finset.range P, f i := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-      have h1 : ∑ i ∈ Finset.range P, f (i + (j + 1)) = ∑ i ∈ Finset.range P, f (i + 1 + j) := by
-        refine Finset.sum_congr rfl fun i _ => ?_
-        congr 1; ring
-      rw [h1]
-
-      set g : ℕ → M := fun i => f (i + j) with hg
-      have hgp : ∀ i, g (i + P) = g i := fun i => by
-        simp only [hg]
-        rw [show i + P + j = i + j + P by ring, hf]
-      have h2 : ∑ i ∈ Finset.range P, f (i + 1 + j) = ∑ i ∈ Finset.range P, g (i + 1) := by
-        refine Finset.sum_congr rfl fun i _ => ?_
-        simp only [hg]
-      rw [h2, ← ih]
-      show ∑ i ∈ Finset.range P, g (i + 1) = ∑ i ∈ Finset.range P, g i
-      rcases Nat.eq_zero_or_pos P with hP | hP
-      · subst hP; simp
-      · obtain ⟨Q, rfl⟩ : ∃ Q, P = Q + 1 := ⟨P - 1, by omega⟩
-        rw [Finset.sum_range_succ, Finset.sum_range_succ' g]
-        have h0 := hgp 0
-        rw [zero_add] at h0
-        rw [h0]
-
 lemma norm_algEquiv (σ : Γ) (z : Ω) : ‖σ z‖ = ‖z‖ :=
   (spectralNorm_eq_of_equiv σ z).symm
 
@@ -1897,9 +1870,9 @@ lemma sum_pow_apply_mem (n : ℕ) (σ : Γ) (hσ : IsGen p Km n σ) (y : Ω) (hy
       rw [hj _ (hstab _ _ (Subgroup.pow_mem _ hσ0 _) y hy), ← AlgEquiv.mul_apply, ← pow_add,
         add_comm]
     rw [Finset.sum_congr rfl h1]
-    apply sum_range_add_of_periodic (fun i => (σ ^ i) y) p
+    apply Function.Periodic.sum_range_add (f := fun i => (σ ^ i) y) (p := p)
     intro i
-    show (σ ^ (i + p)) y = (σ ^ i) y
+    change (σ ^ (i + p)) y = (σ ^ i) y
     rw [pow_add, AlgEquiv.mul_apply, apply_eq_of_mem_fixingSubgroup p (hcyc n σ hσ.1 hσ.2).1 hy]
   have hmem : (∑ i ∈ Finset.range p, (σ ^ i) y) ∈
       IntermediateField.fixedField (Km n).fixingSubgroup := by
@@ -2066,9 +2039,9 @@ lemma Ssum_apply_of_mem (m : ℕ) (σ : Γ) (hσ : IsGen p Km m σ) (k : ℕ) (�
   have h1 : ∀ j ∈ Finset.range (p ^ k), (σ ^ j) ((σ ^ j₀) y) = (σ ^ (j + j₀)) y := by
     intro j _; rw [← AlgEquiv.mul_apply, ← pow_add]
   rw [Finset.sum_congr rfl h1]
-  apply sum_range_add_of_periodic (fun j => (σ ^ j) y) (p ^ k)
+  apply Function.Periodic.sum_range_add (f := fun j => (σ ^ j) y) (p := p ^ k)
   intro j
-  show (σ ^ (j + p ^ k)) y = (σ ^ j) y
+  change (σ ^ (j + p ^ k)) y = (σ ^ j) y
   rw [pow_add, AlgEquiv.mul_apply,
     apply_eq_of_mem_fixingSubgroup p (isGen_pow p hcyc m σ hσ k).1 hy]
 
