@@ -27,3 +27,8 @@ experimental scope rather than being asserted as universal mathematical theorems
 - [Microstructural transport and macroscopic stress](muscle-and-tissue-biomechanics-reading-guide.md)
 - [Renal transport: forward balances and inverse spectral estimation](renal-and-epithelial-transport-reading-guide.md)
 - [Bulk ventilation versus flow heterogeneity](respiratory-physiology-reading-guide.md)
+
+## Related topics
+
+- [Tomographic imaging](../../Physics/tomographic-imaging/README.md)
+- [Nonparametric statistics and survival analysis](../../Probability/nonparametric-survival/README.md)
