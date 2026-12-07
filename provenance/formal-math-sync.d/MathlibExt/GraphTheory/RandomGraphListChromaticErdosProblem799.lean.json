@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/RandomGraphListChromaticErdosProblem799.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "014c32f0a8913352d01b0ff99d47ae5ce671e4a0b58705f95ff1cc3426dc0379", "rationale": "Moved `smallListChromaticProportion`, `listChromaticNumberSublinearAlmostAll` from WantedExt/GraphTheory/RandomGraphListChromaticErdosProblem799Wanted.lean when `listChromaticNumberSublinearAlmostAll_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
