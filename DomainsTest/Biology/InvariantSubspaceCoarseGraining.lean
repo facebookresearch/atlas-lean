@@ -9,8 +9,6 @@ module
 
 import Domains.Biology.InvariantSubspaceCoarseGraining
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
 
 /-!
