@@ -1,6 +1,6 @@
 # Convergence to the tumor-free equilibrium under trajectory bounds
 
-In the [glioblastoma–immune model](gbm-immune-model-tumour-free-equilibrium.md), fix a solution $(C, T, M)$ with positive initial values, and let $\bar C$, $\bar T$, $\bar M > 0$ be upper bounds with $C(t) \le \bar C$, $T(t) \le \bar T$, $M(t) \le \bar M$ for all $t \ge 0$ along this solution (such bounds exist by boundedness, with $\bar C = \max\{C(0), C_{\max}\}$; in general they depend on the initial state). Define
+In the [glioblastoma–immune model](gbm-immune-model-positivity-of-solutions.md), fix a solution $(C, T, M)$ with positive initial values, and let $\bar C$, $\bar T$, $\bar M > 0$ be upper bounds with $C(t) \le \bar C$, $T(t) \le \bar T$, $M(t) \le \bar M$ for all $t \ge 0$ along this solution (such bounds exist by boundedness, with $\bar C = \max\{C(0), C_{\max}\}$; in general they depend on the initial state). Define
 
 $$\beta = \frac{a_T}{\big(1 + \rho\bar T(\bar T + \varepsilon_C\bar C)\big)\big(r\bar M + d_T\big)}.$$
 
@@ -14,7 +14,10 @@ For a given trajectory, the condition requires T-cell activation and killing to 
 
 ## Depends on
 
-- [Tumor-free equilibrium of the glioblastoma–immune model](gbm-immune-model-tumour-free-equilibrium.md)
+- [GBM–immune model: positivity of solutions](gbm-immune-model-positivity-of-solutions.md)
+- [GBM–immune model: boundedness of solutions](gbm-immune-model-boundedness-of-solutions.md)
+- [GBM–immune tumor-free equilibrium: uniqueness](gbm-immune-tumor-free-equilibrium-uniqueness.md)
+- [GBM–immune tumor-free equilibrium: stability](gbm-immune-tumor-free-equilibrium-stability.md)
 
 ## Expansion
 
