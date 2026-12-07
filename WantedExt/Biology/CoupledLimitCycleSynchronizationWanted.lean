@@ -61,7 +61,10 @@ noncomputable def transverseLinearization {n : ℕ}
   (transverseFrame O t).transpose * orbitJacobian f u t * transverseFrame O t -
     (transverseFrame O t).transpose * deriv (transverseFrame O) t
 
-/-- Medvedev's symmetric block matrix `L₁ˢ`; `c = vᵀ Df(u) v`. -/
+/-- Medvedev's symmetric block matrix
+`L₁ˢ = [[c/2, vᵀ (Df)ˢ Z], [Zᵀ (Df)ˢ v, Aˢ − (c/2) I]]` in the frame `O = (v, Z)`, where
+`c = vᵀ Df(u) v`, `(Df)ˢ` is the symmetric part of `Df(u(t))` and `A` is the transverse
+linearization (Medvedev (2.27)). -/
 noncomputable def partialStabilityMatrix {n : ℕ}
     (f : State (n + 1) → State (n + 1)) (u : ℝ → State (n + 1))
     (O : ℝ → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (t : ℝ) :
