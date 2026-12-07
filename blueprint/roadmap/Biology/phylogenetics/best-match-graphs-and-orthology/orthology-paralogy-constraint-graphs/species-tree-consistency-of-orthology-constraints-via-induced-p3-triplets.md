@@ -1,7 +1,7 @@
 # Species-tree consistency of orthology constraints via induced P3 triplets
 
 **Setting.** Use the DS-trees and constraint graphs $R = (V, E, U)$ of
-[satisfiability of partial orthology and paralogy constraints](satisfiability-of-partial-orthology-and-paralogy-constraints.md).
+[satisfiability of partial orthology and paralogy constraints](full-constraint-graphs-satisfiable-iff-p4-free.md).
 A **species tree** $S$ is a rooted tree on the species set $\Sigma$. A DS-tree $G$ is **consistent** with
 $S$ if, for every speciation node $x$ of $G$ and children $y, z$ of $x$, the nodes
 $\mathrm{lca}_S(s(L_y))$ and $\mathrm{lca}_S(s(L_z))$ are unrelated in $S$ (neither is an ancestor of the
@@ -36,7 +36,11 @@ is consistent (with the star species tree).
 
 ## Depends on
 
-- [Satisfiability of partial orthology and paralogy constraints](satisfiability-of-partial-orthology-and-paralogy-constraints.md)
+- [Full constraint graphs: satisfiable iff P4-free](full-constraint-graphs-satisfiable-iff-p4-free.md)
+- [P4-free graphs: induced disconnection criterion](p4-free-graphs-induced-disconnection-criterion.md)
+- [Heredity of constraint graph satisfiability](heredity-of-constraint-graph-satisfiability.md)
+- [Satisfiability of partial constraint graphs](satisfiability-of-partial-constraint-graphs.md)
+- [Cubic-time construction of a satisfying DS-tree](cubic-time-construction-of-a-satisfying-ds-tree.md)
 - [Rooted triplet](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/triplet.md)
 - [Cluster system displaying a triplet](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/displays-triplet.md)
 
