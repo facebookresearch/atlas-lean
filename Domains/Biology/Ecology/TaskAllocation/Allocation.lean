@@ -37,8 +37,9 @@ the allocation-weighted mortality, the inside allocation changes at the rate
 `D̂₁ μ₂ allocationGap(x₁) / Σ`. The monotonicity of `x₁*` follows from that of `allocationGap` in
 the parameters: it decreases with `ρ` and `μ₁`, and when `allocationGap(x) = 0` for `μ₂`, it equals
 `(1 - x) (1 - μ₂ / μ₂') / x > 0` for `μ₂' > μ₂`. For the threshold,
-`μ₁ x (1 - x) allocationGap μ₁ μ₁ ρ x = μ₁ (1 - x)² + (1 + ρ) x q(x)`, where `q` is the threshold's
-quadratic, so `x̂₁` lies below the inside allocation for `μ₂ = μ₁`, hence for every `μ₂ ≥ μ₁`.
+`μ₂ x (1 - x) allocationGap μ₁ μ₂ ρ x = μ₂ (1 - x)² + (1 + ρ) x q(x)`, where `q` is the threshold's
+quadratic, which does not involve `μ₂`; so `allocationGap μ₁ μ₂ ρ x̂₁ > 0`, and `x̂₁` lies below the
+inside allocation.
 
 ## References
 
@@ -340,18 +341,18 @@ theorem allocationThreshold_spec {μ₁ ρ : ℝ} (hμ₁ : 0 < μ₁) (hρ : 0 
     rw [← hSdef, div_lt_div_iff₀ (by positivity) hρ1]
     nlinarith
 
-theorem allocationThreshold_lt_insideAllocation {μ₁ μ₂ ρ : ℝ} (hμ₁ : 0 < μ₁) (hμ : μ₁ ≤ μ₂)
+theorem allocationThreshold_lt_insideAllocation {μ₁ μ₂ ρ : ℝ} (hμ₁ : 0 < μ₁) (hμ₂ : 0 < μ₂)
     (hρ : 0 < ρ) : allocationThreshold μ₁ ρ < insideAllocation μ₁ μ₂ ρ := by
   obtain ⟨hq, -, hpos, hlt⟩ := allocationThreshold_spec hμ₁ hρ
   set y := allocationThreshold μ₁ ρ
   have hρ1 : 0 < 1 + ρ := by linarith
   have hy1 : y < 1 := hlt.trans (by rw [div_lt_one hρ1]; linarith)
   have hy : y ∈ Ioo 0 1 := ⟨hpos, hy1⟩
-  -- `μ₁ y (1 - y) allocationGap μ₁ μ₁ ρ y = μ₁ (1 - y)² + (1 + ρ) y q(y)`
-  have key := allocationGap_mul (μ₁ := μ₁) (ρ := ρ) hμ₁ hy
-  have hgap : 0 < allocationGap μ₁ μ₁ ρ y := by
-    have e : (1 - y) ^ 2 - (μ₁ * ρ / μ₁ * y ^ 2 + y * (1 - y) / μ₁ * ((1 + ρ) * y - 1)) =
-        (1 - y) ^ 2 + (1 + ρ) * y / μ₁ *
+  -- `y (1 - y) allocationGap μ₁ μ₂ ρ y = (1 - y)² + (1 + ρ) y q(y) / μ₂`, where `q(y) = 0`
+  have key := allocationGap_mul (μ₁ := μ₁) (ρ := ρ) hμ₂ hy
+  have hgap : 0 < allocationGap μ₁ μ₂ ρ y := by
+    have e : (1 - y) ^ 2 - (μ₁ * ρ / μ₂ * y ^ 2 + y * (1 - y) / μ₂ * ((1 + ρ) * y - 1)) =
+        (1 - y) ^ 2 + (1 + ρ) * y / μ₂ *
           (y ^ 2 - (ρ * (1 + μ₁) + 2) / (1 + ρ) * y + 1 / (1 + ρ)) := by
       field_simp
       ring
@@ -360,18 +361,9 @@ theorem allocationThreshold_lt_insideAllocation {μ₁ μ₂ ρ : ℝ} (hμ₁ :
     have h2 : 0 < y * (1 - y) := mul_pos hpos (sub_pos.2 hy1)
     by_contra h
     push Not at h
-    have : allocationGap μ₁ μ₁ ρ y * (y * (1 - y)) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg h h2.le
+    have : allocationGap μ₁ μ₂ ρ y * (y * (1 - y)) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg h h2.le
     linarith
-  have h1 := lt_insideAllocation hμ₁ hμ₁ hρ hy hgap
-  rcases eq_or_lt_of_le hμ with h | h
-  · rw [← h]
-    exact h1
-  · exact h1.trans (insideAllocation_strictMonoOn_mortality_outside hμ₁ hρ hμ₁ (hμ₁.trans h) h)
-
--- The allocation-weighted mortality lies strictly between the two mortalities.
-private theorem mubar_mem_Ioo {μ₁ μ₂ x : ℝ} (hμ : μ₁ < μ₂) (hx : x ∈ Ioo 0 1) :
-    μ₁ < μ₁ * x + μ₂ * (1 - x) ∧ μ₁ * x + μ₂ * (1 - x) < μ₂ := by
-  constructor <;> nlinarith [hx.1, hx.2]
+  exact lt_insideAllocation hμ₁ hμ₂ hρ hy hgap
 
 /-! ### Equilibria of the model with two task groups -/
 
@@ -404,6 +396,26 @@ theorem alleeGap_criticalSize_neg_iff {ι : Type*} {Q : ResponseThresholdColony 
     · linarith
   · intro h
     exact Or.inr ⟨by linarith, by positivity⟩
+
+-- For `N ≥ 0` and `x ∈ (0, 1)`, the point with colony size `N`, inside allocation `x` and the
+-- equilibrium demands lies in the state space.
+theorem twoTaskPoint_mem_stateSpace (hP : P.Positive) {N x : ℝ} (hN : 0 ≤ N) (hx : x ∈ Ioo 0 1) :
+    P.twoTaskPoint N x ∈ stateSpace (Fin 2) := by
+  obtain ⟨-, -, -, -, -, hγ, hα⟩ := hP
+  have h1 := sub_pos.2 hx.2
+  have h0 := hx.1
+  refine ⟨hN, fun i => ?_, ?_, fun i => ?_⟩
+  · fin_cases i
+    · exact h0.le
+    · exact h1.le
+  · simp [twoTaskPoint, Fin.sum_univ_two]
+  · fin_cases i
+    · have := hγ 0; have := hα 0
+      change 0 ≤ P.γ 0 / (P.α 0 * x)
+      positivity
+    · have := hγ 1; have := hα 1
+      change 0 ≤ P.γ 1 / (P.α 1 * (1 - x))
+      positivity
 
 theorem recruitment_of_two (hs : P.s = 2) (N : ℝ) : P.recruitment N = P.r * N / (P.b + N ^ 2) := by
   unfold recruitment
@@ -525,7 +537,9 @@ theorem colonyField_eq_zero_iff (hP : P.Positive) (hs : P.s = 2) (hμ : P.μ 0 <
   obtain ⟨hxsI, hgaps⟩ := insideAllocation_spec (hμp 0) (hμp 1) hρ
   set xs := insideAllocation (P.μ 0) (P.μ 1) (P.relativeDemand 1 / P.relativeDemand 0)
   set μbar := P.μ 0 * xs + P.μ 1 * (1 - xs)
-  obtain ⟨hμlo, hμhi⟩ := mubar_mem_Ioo hμ hxsI
+  obtain ⟨hμlo, hμhi⟩ : P.μ 0 < μbar ∧ μbar < P.μ 1 := by
+    simp only [μbar]
+    constructor <;> nlinarith [hxsI.1, hxsI.2]
   have hμbar : 0 < μbar := (hμp 0).trans hμlo
   have hD : 4 * P.b * μbar ^ 2 < P.r ^ 2 := by
     have : μbar ^ 2 < P.μ 1 ^ 2 := by nlinarith
@@ -620,8 +634,10 @@ theorem colonySizePlus_strictAntiOn_mortality_inside {r b μ₂ ρ : ℝ} (hr : 
   simp only at hdec
   set x := insideAllocation m μ₂ ρ
   set x' := insideAllocation m' μ₂ ρ
-  obtain ⟨hlo, hhi⟩ := mubar_mem_Ioo hm.2 hx
-  obtain ⟨hlo', hhi'⟩ := mubar_mem_Ioo hm'.2 hx'
+  obtain ⟨hlo, hhi⟩ : m < m * x + μ₂ * (1 - x) ∧ m * x + μ₂ * (1 - x) < μ₂ := by
+    constructor <;> nlinarith [hx.1, hx.2, hm.2]
+  obtain ⟨hlo', hhi'⟩ : m' < m' * x' + μ₂ * (1 - x') ∧ m' * x' + μ₂ * (1 - x') < μ₂ := by
+    constructor <;> nlinarith [hx'.1, hx'.2, hm'.2]
   apply colonySizePlus_strictAntiOn hr hb (mem_domain hb hH (hm.1.trans hlo) hhi.le)
     (mem_domain hb hH (hm'.1.trans hlo') hhi'.le)
   -- `μ₂ - (μ₂ - m) x < μ₂ - (μ₂ - m') x'`
@@ -640,8 +656,12 @@ theorem colonySizePlus_strictAntiOn_ratio {r b μ₁ μ₂ : ℝ} (hr : 0 < r) (
   obtain ⟨hx, -⟩ := insideAllocation_spec hμ₁ hμ₂ hρ
   obtain ⟨hx', -⟩ := insideAllocation_spec hμ₁ hμ₂ hρ'
   have hdec := insideAllocation_strictAntiOn_ratio hμ₁ hμ₂ hρ hρ' hlt
-  obtain ⟨hlo, hhi⟩ := mubar_mem_Ioo hμ hx
-  obtain ⟨hlo', hhi'⟩ := mubar_mem_Ioo hμ hx'
+  set x := insideAllocation μ₁ μ₂ ρ
+  set x' := insideAllocation μ₁ μ₂ ρ'
+  obtain ⟨hlo, hhi⟩ : μ₁ < μ₁ * x + μ₂ * (1 - x) ∧ μ₁ * x + μ₂ * (1 - x) < μ₂ := by
+    constructor <;> nlinarith [hx.1, hx.2]
+  obtain ⟨hlo', hhi'⟩ : μ₁ < μ₁ * x' + μ₂ * (1 - x') ∧ μ₁ * x' + μ₂ * (1 - x') < μ₂ := by
+    constructor <;> nlinarith [hx'.1, hx'.2]
   apply colonySizePlus_strictAntiOn hr hb (mem_domain hb hH (hμ₁.trans hlo) hhi.le)
     (mem_domain hb hH (hμ₁.trans hlo') hhi'.le)
   nlinarith

@@ -10,6 +10,10 @@ module
 
 public import Domains.Biology.Ecology.TaskAllocation.Basic
 import Mathlib.Algebra.BigOperators.Field
+import MathlibExt.Analysis.ODE.BandBarrier
+import MathlibExt.Analysis.ODE.BarrierDissipation
+import MathlibExt.Analysis.ODE.ScalarLinearForcing
+import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -22,7 +26,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Basic dynamics of the response threshold colony model
 
-For positive parameters, `s > 1` and mortalities `μ₁ ≤ μ i ≤ μₘ`, let `N₁⁻ < N₁⁺` and
+For positive parameters, `s > 1` and mortalities `0 < μ₁ ≤ μ i ≤ μₘ`, let `N₁⁻ < N₁⁺` and
 `Nₘ⁻ < Nₘ⁺` be the positive roots of `f(·, μ₁)` and `f(·, μₘ)`, where
 `f(N, μ) = μ (b + N^s) - r N^(s-1)` (`ResponseThresholdColony.exists_alleeRoots`). Kang and
 Theraulaz show that a colony larger than `Nₘ⁻` stays in the state space, stays bounded, and ends up
@@ -42,12 +46,14 @@ Solutions are main's forward solutions, `MathlibExt.Analysis.ODE.IsForwardSoluti
 `0`, where the field is defined. The proof follows the source, with complete arguments where the
 source's are not.
 
-* **Invariance.** `N`, the demands and the proportions keep their signs by first-exit arguments:
-  each of them satisfies `y' = g y + h` with `h ≥ 0` and `g` bounded on compact intervals, and the
-  sum of the proportions satisfies `(∑ x - 1)' = -c (∑ x - 1)`.
+* **Invariance.** `N`, the demands and the proportions keep their signs: each of them satisfies
+  `y' = g y + h` with `h ≥ 0` and `g` bounded on compact intervals
+  (`MathlibExt.Analysis.ODE.ScalarLinearForcing`), and the sum of the proportions satisfies
+  `(∑ x - 1)' = -c (∑ x - 1)`, so it stays `1` (`MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul`).
 * **Colony size.** Since `μ₁ ≤ ∑ μ j x j ≤ μₘ`, `N' ≤ -N f(N, μ₁) / (b + N^s)` and
   `N' ≥ -N f(N, μₘ) / (b + N^s)`: `N` decreases above `N₁⁺` and increases between `Nₘ⁻` and
-  `Nₘ⁺`, at a rate bounded away from `0` on compact ranges, which gives the bounds on its lower and
+  `Nₘ⁺` (`MathlibExt.Analysis.ODE.BandBarrier`), at a rate bounded away from `0` on compact
+  ranges (`MathlibExt.Analysis.ODE.BarrierDissipation`), which gives the bounds on its lower and
   upper limits and its decay to `0` below `N₁⁻`. (The source's `N' ≤ N (r N^(s-1) / (b + N^s) - μₘ)`
   has the inequality the wrong way round; the bound with `μ₁` is the one that holds.)
 * **Demands.** `D i' ≥ N (γ i - α i D i)` gives the lower limit. For boundedness, which the source
@@ -55,7 +61,7 @@ source's are not.
   stimulus; once `N` is in a compact range of `(0, ∞)`,
   `x i' ≥ φ₀ p i - K x i` and `L i = D i (1 - c x i)` satisfies `L i' ≤ N₁ γ i - c φ₀ p i D i` for a
   small `c > 0`. At a largest `L i / θ i`, `p i ≥ (1 - c) / m`, so the largest `L i / θ i` cannot
-  cross a high enough level.
+  cross a high enough level (`MathlibExt.Analysis.ODE.BandBarrier.forall_lt_of_deriv_neg_at_max`).
 
 `ResponseThresholdColony.Positive` (all parameters positive) and `stateSpace` are undocumented
 parts of the statement. Supporting public lemmas: `ResponseThresholdColony.sum_colonyField_x` and
@@ -92,201 +98,6 @@ private theorem le_of_deriv_nonneg {y y' : ℝ → ℝ} {a b : ℝ} (hab : a ≤
       rw [(hd t (Ioo_subset_Icc_self ht)).deriv]
       exact h t ht) ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
 
--- `y' = g y + h` with `h ≥ 0` and `g` bounded above where `y < 0`: `y` stays nonnegative.
-private theorem nonneg_of_hasDerivAt {y g h : ℝ → ℝ} {a T K : ℝ} (haT : a ≤ T)
-    (hd : ∀ t ∈ Icc a T, HasDerivAt y (g t * y t + h t) t)
-    (hh : ∀ t ∈ Icc a T, y t < 0 → 0 ≤ h t) (hg : ∀ t ∈ Icc a T, y t < 0 → g t ≤ K)
-    (hy0 : 0 ≤ y a) : 0 ≤ y T := by
-  by_contra hneg
-  push Not at hneg
-  have hcont : ContinuousOn y (Icc a T) := fun t ht => (hd t ht).continuousAt.continuousWithinAt
-  set S := {t ∈ Icc a T | 0 ≤ y t}
-  have hSc : IsClosed S := hcont.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
-  have hSne : S.Nonempty := ⟨a, ⟨le_rfl, haT⟩, hy0⟩
-  have hSbdd : BddAbove S := ⟨T, fun t ht => ht.1.2⟩
-  set σ := sSup S
-  have hσS : σ ∈ S := hSc.csSup_mem hSne hSbdd
-  have hσT : σ < T := lt_of_le_of_ne hσS.1.2 (fun h => by rw [← h] at hneg; linarith [hσS.2])
-  have hneg' : ∀ t ∈ Ioc σ T, y t < 0 := fun t ht => by
-    by_contra h
-    push Not at h
-    exact absurd (le_csSup hSbdd ⟨⟨hσS.1.1.trans ht.1.le, ht.2⟩, h⟩) (not_le.2 ht.1)
-  -- `w = y e^{-K t}` does not decrease on `[σ, T]`
-  have hw := le_of_deriv_nonneg (y := fun t => y t * exp (-(K * t)))
-    (y' := fun t => (g t * y t + h t) * exp (-(K * t)) + y t * (exp (-(K * t)) * (-K)))
-    hσT.le (fun t ht => by
-      have hd' := hd t ⟨hσS.1.1.trans ht.1, ht.2⟩
-      have he : HasDerivAt (fun t => exp (-(K * t))) (exp (-(K * t)) * (-K)) t := by
-        have := ((hasDerivAt_id t).const_mul K).neg.exp
-        simpa using this
-      exact hd'.mul he)
-    (fun t ht => by
-      have hy := hneg' t ⟨ht.1, ht.2.le⟩
-      have ht' : t ∈ Icc a T := ⟨hσS.1.1.trans ht.1.le, ht.2.le⟩
-      have h1 := hh t ht' hy
-      have h2 := hg t ht' hy
-      have he := exp_pos (-(K * t))
-      have : 0 ≤ (g t - K) * y t + h t := by nlinarith
-      nlinarith)
-  have := hσS.2
-  have h1 : 0 ≤ y σ * exp (-(K * σ)) := mul_nonneg this (exp_pos _).le
-  have h2 : y T * exp (-(K * T)) < 0 := mul_neg_of_neg_of_pos hneg (exp_pos _)
-  linarith
-
--- `y' = g y + h` with `h ≥ 0` and `g` bounded below where `y > 0`: `y` stays positive.
-private theorem pos_of_hasDerivAt {y g h : ℝ → ℝ} {a T K : ℝ} (haT : a ≤ T)
-    (hd : ∀ t ∈ Icc a T, HasDerivAt y (g t * y t + h t) t)
-    (hh : ∀ t ∈ Icc a T, 0 < y t → 0 ≤ h t) (hg : ∀ t ∈ Icc a T, 0 < y t → -K ≤ g t)
-    (hy0 : 0 < y a) : 0 < y T := by
-  by_contra hneg
-  push Not at hneg
-  have hcont : ContinuousOn y (Icc a T) := fun t ht => (hd t ht).continuousAt.continuousWithinAt
-  set S := {t ∈ Icc a T | y t ≤ 0}
-  have hSc : IsClosed S := hcont.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic
-  have hSne : S.Nonempty := ⟨T, ⟨haT, le_rfl⟩, hneg⟩
-  have hSbdd : BddBelow S := ⟨a, fun t ht => ht.1.1⟩
-  set τ := sInf S
-  have hτS : τ ∈ S := hSc.csInf_mem hSne hSbdd
-  have haτ : a < τ := lt_of_le_of_ne hτS.1.1 (fun h => by rw [← h] at hτS; linarith [hτS.2])
-  have hpos : ∀ t ∈ Ico a τ, 0 < y t := fun t ht => by
-    by_contra h
-    push Not at h
-    exact absurd (csInf_le hSbdd ⟨⟨ht.1, ht.2.le.trans hτS.1.2⟩, h⟩) (not_le.2 ht.2)
-  have hw := le_of_deriv_nonneg (y := fun t => y t * exp (K * t))
-    (y' := fun t => (g t * y t + h t) * exp (K * t) + y t * (exp (K * t) * K))
-    haτ.le (fun t ht => by
-      have hd' := hd t ⟨ht.1, ht.2.trans hτS.1.2⟩
-      have he : HasDerivAt (fun t => exp (K * t)) (exp (K * t) * K) t := by
-        have := ((hasDerivAt_id t).const_mul K).exp
-        simpa using this
-      exact hd'.mul he)
-    (fun t ht => by
-      have hy := hpos t ⟨ht.1.le, ht.2⟩
-      have ht' : t ∈ Icc a T := ⟨ht.1.le, ht.2.le.trans hτS.1.2⟩
-      have h1 := hh t ht' hy
-      have h2 := hg t ht' hy
-      have he := exp_pos (K * t)
-      have : 0 ≤ (g t + K) * y t + h t := by nlinarith
-      nlinarith)
-  have h1 : 0 < y a * exp (K * a) := mul_pos hy0 (exp_pos _)
-  have h2 : y τ * exp (K * τ) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hτS.2 (exp_pos _).le
-  linarith
-
--- `u' = -c u` with `c` bounded below: `u` stays `0` once it is `0`.
-private theorem eq_zero_of_hasDerivAt {u c : ℝ → ℝ} {a T K : ℝ} (haT : a ≤ T)
-    (hd : ∀ t ∈ Icc a T, HasDerivAt u (-(c t * u t)) t) (hc : ∀ t ∈ Icc a T, -K ≤ c t)
-    (hu0 : u a = 0) : u T = 0 := by
-  have hw := le_of_deriv_nonneg (y := fun t => -(u t * u t * exp (-(2 * K * t))))
-    (y' := fun t => -((-(c t * u t) * u t + u t * -(c t * u t)) * exp (-(2 * K * t)) +
-      u t * u t * (exp (-(2 * K * t)) * (-(2 * K)))))
-    haT (fun t ht => by
-      have hd' := hd t ht
-      have he : HasDerivAt (fun t => exp (-(2 * K * t))) (exp (-(2 * K * t)) * (-(2 * K))) t := by
-        have := ((hasDerivAt_id t).const_mul (2 * K)).neg.exp
-        simpa using this
-      exact ((hd'.mul hd').mul he).neg)
-    (fun t ht => by
-      have h1 := hc t (Ioo_subset_Icc_self ht)
-      have he := exp_pos (-(2 * K * t))
-      have : 0 ≤ (c t + K) * (u t * u t) := mul_nonneg (by linarith) (mul_self_nonneg _)
-      nlinarith)
-  rw [hu0] at hw
-  have hsq : u T * u T * exp (-(2 * K * T)) ≤ 0 := by linarith
-  have := nonpos_of_mul_nonpos_left hsq (exp_pos _)
-  exact mul_self_eq_zero.1 (le_antisymm this (mul_self_nonneg _))
-
--- A barrier from below: if `y' > 0` wherever `a < y < m` on `[t₀, T]`, and `y t₀ ≥ m > a`,
--- then `y T ≥ m`.
-private theorem ge_of_deriv_pos {y y' : ℝ → ℝ} {t₀ T a m : ℝ} (hT : t₀ ≤ T) (ham : a < m)
-    (hd : ∀ t ∈ Icc t₀ T, HasDerivAt y (y' t) t)
-    (hpos : ∀ t ∈ Icc t₀ T, a < y t → y t < m → 0 < y' t) (hy0 : m ≤ y t₀) : m ≤ y T := by
-  by_contra hlt
-  push Not at hlt
-  have hcont : ContinuousOn y (Icc t₀ T) := fun t ht => (hd t ht).continuousAt.continuousWithinAt
-  set S := {t ∈ Icc t₀ T | m ≤ y t}
-  have hSc : IsClosed S := hcont.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
-  have hSne : S.Nonempty := ⟨t₀, ⟨le_rfl, hT⟩, hy0⟩
-  have hSbdd : BddAbove S := ⟨T, fun t ht => ht.1.2⟩
-  set σ := sSup S
-  have hσS : σ ∈ S := hSc.csSup_mem hSne hSbdd
-  have hσT : σ < T := lt_of_le_of_ne hσS.1.2 (fun h => by rw [← h] at hlt; linarith [hσS.2])
-  have hbelow : ∀ t ∈ Ioc σ T, y t < m := fun t ht => by
-    by_contra h
-    push Not at h
-    exact absurd (le_csSup hSbdd ⟨⟨hσS.1.1.trans ht.1.le, ht.2⟩, h⟩) (not_le.2 ht.1)
-  -- near `σ`, `y > a`
-  have hcσ : ContinuousAt y σ := (hd σ hσS.1).continuousAt
-  have hev : ∀ᶠ t in 𝓝 σ, a < y t := hcσ.eventually (lt_mem_nhds (ham.trans_le hσS.2))
-  obtain ⟨η, hη, hηball⟩ := Metric.eventually_nhds_iff.1 hev
-  set t₁ := min (σ + η / 2) T
-  have hσt₁ : σ < t₁ := lt_min (by linarith) hσT
-  have ht₁T : t₁ ≤ T := min_le_right _ _
-  have hmono := le_of_deriv_nonneg (y := y) (y' := y') hσt₁.le
-    (fun t ht => hd t ⟨hσS.1.1.trans ht.1, ht.2.trans ht₁T⟩)
-    (fun t ht => by
-      have hya : a < y t := hηball (by
-        rw [Real.dist_eq, abs_lt]
-        constructor <;> linarith [ht.1, ht.2, min_le_left (σ + η / 2) T])
-      exact (hpos t ⟨hσS.1.1.trans ht.1.le, ht.2.le.trans ht₁T⟩ hya
-        (hbelow t ⟨ht.1, ht.2.le.trans ht₁T⟩)).le)
-  linarith [hbelow t₁ ⟨hσt₁, ht₁T⟩, hσS.2]
-
--- A barrier from above: if `y' < 0` wherever `M < y < A` on `[t₀, T]`, and `y t₀ ≤ M < A`,
--- then `y T ≤ M`.
-private theorem le_of_deriv_neg {y y' : ℝ → ℝ} {t₀ T M A : ℝ} (hT : t₀ ≤ T) (hMA : M < A)
-    (hd : ∀ t ∈ Icc t₀ T, HasDerivAt y (y' t) t)
-    (hneg : ∀ t ∈ Icc t₀ T, M < y t → y t < A → y' t < 0) (hy0 : y t₀ ≤ M) : y T ≤ M := by
-  have := ge_of_deriv_pos (y := fun t => -y t) (y' := fun t => -y' t) (a := -A) (m := -M) hT
-    (by linarith) (fun t ht => (hd t ht).neg)
-    (fun t ht h1 h2 => by have := hneg t ht (by linarith) (by linarith); linarith) (by linarith)
-  linarith
-
--- At the first time `τ > t₀` that `y` reaches `v` from below, `y' τ ≥ 0`.
-private theorem deriv_nonneg_of_first {y : ℝ → ℝ} {d t₀ τ v : ℝ} (hτ : t₀ < τ)
-    (hd : HasDerivAt y d τ)
-    (hbelow : ∀ t ∈ Ico t₀ τ, y t < v) (hτv : y τ = v) : 0 ≤ d := by
-  have hslope := hd.tendsto_slope_zero_left
-  refine ge_of_tendsto hslope ?_
-  have : ∀ᶠ h in 𝓝[<] (0 : ℝ), t₀ - τ < h := by
-    have := (Ioo_mem_nhdsLT (show t₀ - τ < 0 by linarith))
-    filter_upwards [this] with h hh using hh.1
-  filter_upwards [this, self_mem_nhdsWithin] with h h1 h2
-  have h2' : h < 0 := h2
-  have hy : y (τ + h) < v := hbelow _ ⟨by linarith, by linarith⟩
-  have : 0 ≤ h⁻¹ * (y (τ + h) - y τ) := by
-    rw [hτv]
-    exact mul_nonneg_of_nonpos_of_nonpos (inv_nonpos.2 h2'.le) (by linarith)
-  simpa [smul_eq_mul] using this
-
--- If `y' ≥ δ > 0` wherever `y < ℓ` after `t₀`, then `y` reaches `ℓ`.
-private theorem exists_ge_of_deriv_ge {y y' : ℝ → ℝ} {t₀ ℓ δ : ℝ} (hδ : 0 < δ)
-    (hd : ∀ t, t₀ ≤ t → HasDerivAt y (y' t) t) (h : ∀ t, t₀ ≤ t → y t < ℓ → δ ≤ y' t) :
-    ∃ T, t₀ ≤ T ∧ ℓ ≤ y T := by
-  by_contra hall
-  push Not at hall
-  set T := t₀ + |ℓ - y t₀| / δ + 1
-  have hT : t₀ ≤ T := by
-    have := div_nonneg (abs_nonneg (ℓ - y t₀)) hδ.le
-    linarith
-  have hmono := le_of_deriv_nonneg (y := fun t => y t - δ * t) (y' := fun t => y' t - δ * 1) hT
-    (fun t ht => (hd t ht.1).sub ((hasDerivAt_id' t).const_mul δ))
-    (fun t ht => by have := h t ht.1.le (hall t ht.1.le); linarith)
-  have hδT : δ * T = δ * t₀ + |ℓ - y t₀| + δ := by
-    simp only [T]
-    field_simp
-  have h2 := le_abs_self (ℓ - y t₀)
-  have := hall T hT
-  linarith
-
--- If `y' ≤ -δ < 0` wherever `y > ℓ` after `t₀`, then `y` comes down to `ℓ`.
-private theorem exists_le_of_deriv_le {y y' : ℝ → ℝ} {t₀ ℓ δ : ℝ} (hδ : 0 < δ)
-    (hd : ∀ t, t₀ ≤ t → HasDerivAt y (y' t) t) (h : ∀ t, t₀ ≤ t → ℓ < y t → y' t ≤ -δ) :
-    ∃ T, t₀ ≤ T ∧ y T ≤ ℓ := by
-  obtain ⟨T, hT, hle⟩ := exists_ge_of_deriv_ge (y := fun t => -y t) (y' := fun t => -y' t)
-    (ℓ := -ℓ) hδ (fun t ht => (hd t ht).neg)
-    (fun t ht hlt => by have := h t ht (by linarith); linarith)
-  exact ⟨T, hT, by linarith⟩
-
 -- A positive function continuous on `[a, b]` has a positive lower bound there.
 private theorem exists_pos_le {φ : ℝ → ℝ} {a b : ℝ} (hc : ContinuousOn φ (Icc a b))
     (hpos : ∀ x ∈ Icc a b, 0 < φ x) : ∃ δ, 0 < δ ∧ ∀ x ∈ Icc a b, δ ≤ φ x := by
@@ -294,48 +105,6 @@ private theorem exists_pos_le {φ : ℝ → ℝ} {a b : ℝ} (hc : ContinuousOn 
   · exact ⟨1, one_pos, fun x hx => by simp [h] at hx⟩
   obtain ⟨x₀, hx₀, hmin⟩ := isCompact_Icc.exists_isMinOn h hc
   exact ⟨φ x₀, hpos x₀ hx₀, fun x hx => hmin hx⟩
-
--- Finitely many functions that start below `v`, and decrease wherever the largest of them
--- reaches `v`, stay below `v`.
-private theorem forall_lt_of_deriv_neg {ι : Type*} [Finite ι] {F F' : ι → ℝ → ℝ} {T₀ v : ℝ}
-    (hd : ∀ i, ∀ t, T₀ ≤ t → HasDerivAt (F i) (F' i t) t) (h0 : ∀ i, F i T₀ < v)
-    (hneg : ∀ i, ∀ t, T₀ ≤ t → F i t = v → (∀ k, F k t ≤ v) → F' i t < 0) :
-    ∀ t, T₀ ≤ t → ∀ i, F i t < v := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨t₁, ht₁, i₁, hi₁⟩ := hcon
-  have hFc : ∀ i, ContinuousOn (F i) (Icc T₀ t₁) := fun i t ht =>
-    (hd i t ht.1).continuousAt.continuousWithinAt
-  set S := {t ∈ Icc T₀ t₁ | ∃ i, v ≤ F i t}
-  have hSeq : S = ⋃ i, {t ∈ Icc T₀ t₁ | v ≤ F i t} :=
-    Set.ext fun t => ⟨fun ⟨ht, i, hi⟩ => Set.mem_iUnion.2 ⟨i, ht, hi⟩, fun h => by
-      obtain ⟨i, ht, hi⟩ := Set.mem_iUnion.1 h
-      exact ⟨ht, i, hi⟩⟩
-  have hSc : IsClosed S := by
-    rw [hSeq]
-    exact isClosed_iUnion_of_finite fun i =>
-      (hFc i).preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
-  have hSne : S.Nonempty := ⟨t₁, ⟨ht₁, le_rfl⟩, i₁, hi₁⟩
-  have hSbdd : BddBelow S := ⟨T₀, fun t ht => ht.1.1⟩
-  have hτS : sInf S ∈ S := hSc.csInf_mem hSne hSbdd
-  obtain ⟨⟨hτ1, hτ2⟩, i₂, hi₂⟩ := hτS
-  have hbefore : ∀ t ∈ Ico T₀ (sInf S), ∀ i, F i t < v := fun t ht i => by
-    by_contra h
-    push Not at h
-    exact absurd (csInf_le hSbdd ⟨⟨ht.1, ht.2.le.trans hτ2⟩, i, h⟩) (not_le.2 ht.2)
-  have hT₀τ : T₀ < sInf S := by
-    rcases eq_or_lt_of_le hτ1 with h | h
-    · rw [← h] at hi₂
-      exact absurd (h0 i₂) (not_lt.2 hi₂)
-    · exact h
-  have hat : ∀ i, F i (sInf S) ≤ v := fun i => by
-    have hc' : ContinuousWithinAt (F i) (Iio (sInf S)) (sInf S) :=
-      (hd i _ hτ1).continuousAt.continuousWithinAt
-    refine le_of_tendsto hc' ?_
-    filter_upwards [Ioo_mem_nhdsLT hT₀τ] with t ht using (hbefore t ⟨ht.1.le, ht.2⟩ i).le
-  have heq : F i₂ (sInf S) = v := le_antisymm (hat i₂) hi₂
-  have hd' := deriv_nonneg_of_first hT₀τ (hd i₂ _ hτ1) (fun t ht => hbefore t ht i₂) heq
-  exact absurd (hneg i₂ _ hτ1 heq hat) (not_lt.2 hd')
 
 end Comparison
 
@@ -421,7 +190,7 @@ private theorem invariant_aux (hP : P.Positive) (hz : IsForwardSolution P.colony
   obtain ⟨Kμ, hKμ⟩ := exists_bound (T := T) (f := fun t => ∑ j, P.μ j * (z t).2.1 j)
     (continuousOn_finsetSum _ fun j _ => continuousOn_const.mul (continuousOn_x hz j))
   have hN : ∀ t ∈ Icc 0 T, 0 < (z t).1 := fun t ht =>
-    pos_of_hasDerivAt (y := fun t => (z t).1)
+    ScalarLinearForcing.pos_of_hasDerivAt_eq_mul_add_of_nonneg (y := fun t => (z t).1)
       (g := fun t => P.recruitment (z t).1 - ∑ j, P.μ j * (z t).2.1 j) (h := fun _ => 0)
       (K := Kμ) ht.1 (fun u hu => by
         have := hasDerivAt_N hz hu.1
@@ -443,7 +212,7 @@ private theorem invariant_aux (hP : P.Positive) (hz : IsForwardSolution P.colony
     ring
   have hD : ∀ i, ∀ t ∈ Icc 0 T, 0 ≤ (z t).2.2 i := fun i t ht => by
     obtain ⟨K, hK⟩ := hDbound i
-    exact nonneg_of_hasDerivAt (K := K) ht.1
+    exact ScalarLinearForcing.nonneg_of_hasDerivAt_eq_mul_add_of_nonneg (K := K) ht.1
       (fun u hu => hDderiv i u ⟨hu.1, hu.2.trans ht.2⟩)
       (fun u hu _ => (mul_pos (hN u ⟨hu.1, hu.2.trans ht.2⟩) (hγ i)).le)
       (fun u hu _ => by
@@ -458,7 +227,7 @@ private theorem invariant_aux (hP : P.Positive) (hz : IsForwardSolution P.colony
     linarith
   have hDk : ∀ t ∈ Icc 0 T, 0 < (z t).2.2 k := fun t ht => by
     obtain ⟨K, hK⟩ := hDbound k
-    exact pos_of_hasDerivAt (K := K) ht.1
+    exact ScalarLinearForcing.pos_of_hasDerivAt_eq_mul_add_of_nonneg (K := K) ht.1
       (fun u hu => hDderiv k u ⟨hu.1, hu.2.trans ht.2⟩)
       (fun u hu _ => (mul_pos (hN u ⟨hu.1, hu.2.trans ht.2⟩) (hγ k)).le)
       (fun u hu _ => by
@@ -491,7 +260,8 @@ private theorem invariant_aux (hP : P.Positive) (hz : IsForwardSolution P.colony
       ((hΦc.neg.add (((hwc i).sub hQc).div hWc fun t ht => (hW t ht).ne')).sub
         continuousOn_const).add hμc
     obtain ⟨K, hK⟩ := exists_bound hgc
-    refine nonneg_of_hasDerivAt (y := fun t => (z t).2.1 i) (g := g)
+    refine ScalarLinearForcing.nonneg_of_hasDerivAt_eq_mul_add_of_nonneg (y := fun t => (z t).2.1 i)
+      (g := g)
       (h := fun t => P.recruitment (z t).1 * ((z t).2.2 i / P.θ i / P.totalStimulus (z t).2.2))
       (K := K) hT (fun u hu => ?_) (fun u hu _ => ?_) (fun u hu _ => (abs_le.1 (hK u hu)).2)
       (hx0 i)
@@ -508,8 +278,8 @@ private theorem invariant_aux (hP : P.Positive) (hz : IsForwardSolution P.colony
         ∑ j, P.μ j * (z t).2.1 j
     have hcc : ContinuousOn c (Icc 0 T) :=
       (hΦc.add (hQc.div hWc fun t ht => (hW t ht).ne')).sub hμc
-    obtain ⟨K, hK⟩ := exists_bound hcc
-    have := eq_zero_of_hasDerivAt (u := fun t => ∑ i, (z t).2.1 i - 1) (c := c) (K := K) hT
+    have := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul (I := Icc 0 T) isPreconnected_Icc
+      (d := fun t => ∑ i, (z t).2.1 i - 1) (g := fun t => -c t) hcc.neg
       (fun u hu => by
         have hs := (HasDerivAt.sum (u := Finset.univ) (A := fun i t => (z t).2.1 i)
           fun i _ => hasDerivAt_x hz hu.1 i).sub_const 1
@@ -517,8 +287,8 @@ private theorem invariant_aux (hP : P.Positive) (hz : IsForwardSolution P.colony
         convert hs using 1
         · funext t
           simp only [Finset.sum_apply]
-        · rw [← he])
-      (fun u hu => by have := (abs_le.1 (hK u hu)).1; linarith) (by simp only [hsum0, sub_self])
+        · rw [he]; simp only [c]; ring)
+      ⟨le_rfl, hT⟩ (by simp only [hsum0, sub_self]) T ⟨hT, le_rfl⟩
     linarith
   exact ⟨⟨(hN T ⟨hT, le_rfl⟩).le, hx, hsumT, fun i => hD i T ⟨hT, le_rfl⟩⟩,
     hN T ⟨hT, le_rfl⟩, hW T ⟨hT, le_rfl⟩⟩
@@ -591,7 +361,7 @@ private theorem continuousOn_mul_sub (hP : P.Positive) {a b c : ℝ} (ha : 0 < a
 private theorem N_le (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ N₁m N₁p : ℝ} (hμ₁ : 0 < μ₁)
     (hlo : ∀ i, μ₁ ≤ P.μ i) (hhi : ∀ i, P.μ i ≤ μₘ) (h₁ : Roots P μ₁ N₁m N₁p)
     (hz : Admissible P z) {t : ℝ} (ht : 0 ≤ t) : (z t).1 ≤ max (z 0).1 N₁p :=
-  le_of_deriv_neg (t₀ := 0) (A := max (z 0).1 N₁p + 1) ht (by linarith)
+  BandBarrier.le_of_band_deriv_neg (t₀ := 0) (A := max (z 0).1 N₁p + 1) ht (by linarith)
     (fun u hu => hasDerivAt_N hz.1 hu.1)
     (fun u hu h1 _ => deriv_N_neg hP hs hμ₁ hlo hhi h₁ hz hu.1 ((le_max_right _ _).trans_lt h1))
     (le_max_left _ _)
@@ -600,38 +370,30 @@ private theorem eventually_N_le (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ N�
     (hμ₁ : 0 < μ₁) (hlo : ∀ i, μ₁ ≤ P.μ i) (hhi : ∀ i, P.μ i ≤ μₘ) (h₁ : Roots P μ₁ N₁m N₁p)
     (hz : Admissible P z) {ε : ℝ} (hε : 0 < ε) :
     ∃ T, 0 ≤ T ∧ ∀ t, T ≤ t → (z t).1 ≤ N₁p + ε := by
-  -- once at most `N₁⁺ + ε`, the colony stays so
-  have hbar : ∀ T₀, 0 ≤ T₀ → (z T₀).1 ≤ N₁p + ε → ∀ t, T₀ ≤ t → (z t).1 ≤ N₁p + ε :=
-    fun T₀ hT₀ h t ht => le_of_deriv_neg (t₀ := T₀) (A := N₁p + ε + 1) ht (by linarith)
-      (fun u hu => hasDerivAt_N hz.1 (hT₀.trans hu.1))
-      (fun u hu h1 _ => deriv_N_neg hP hs hμ₁ hlo hhi h₁ hz (hT₀.trans hu.1) (by linarith)) h
-  by_cases hc : (z 0).1 ≤ N₁p + ε
-  · exact ⟨0, le_rfl, hbar 0 le_rfl hc⟩
-  push Not at hc
   have hpos0 : 0 < N₁p + ε := by linarith [h₁.1, h₁.2.1]
   obtain ⟨δ, hδ, hδle⟩ := Comparison.exists_pos_le (continuousOn_mul_sub hP (c := μ₁)
-    (b := (z 0).1) hpos0) (fun N hN => mul_pos (hpos0.trans_le hN.1) (by
+    (b := max (z 0).1 (N₁p + ε)) hpos0) (fun N hN => mul_pos (hpos0.trans_le hN.1) (by
       have := recruitment_lt_of_gt hP hs hμ₁ h₁.1.le h₁.2.1 h₁.2.2.1 h₁.2.2.2
         (show N₁p < N by linarith [hN.1])
       linarith))
-  obtain ⟨T₀, hT₀, hle⟩ := exists_le_of_deriv_le (t₀ := 0) (ℓ := N₁p + ε) hδ
-    (fun t ht => hasDerivAt_N hz.1 ht) (fun t ht hlt => by
-      have hinv := hz.inv hP ht
-      have hmax := N_le hP hs hμ₁ hlo hhi h₁ hz ht
-      rw [max_eq_left (by linarith)] at hmax
-      have h1 := hδle (z t).1 ⟨hlt.le, hmax⟩
-      have h2 := (mubar_mem hlo hhi hinv.1).1
-      have h3 : (z t).1 * (P.recruitment (z t).1 - ∑ j, P.μ j * (z t).2.1 j) ≤
-          (z t).1 * (P.recruitment (z t).1 - μ₁) :=
-        mul_le_mul_of_nonneg_left (by linarith) hinv.2.1.le
-      linarith)
-  exact ⟨T₀, hT₀, hbar T₀ hT₀ hle⟩
+  obtain ⟨T₀, hT₀⟩ := Filter.eventually_atTop.1
+    (MathlibExt.Analysis.ODE.BarrierDissipation.eventually_le_of_deriv_le (t₀ := 0)
+      (L := N₁p + ε) hδ (fun t ht => hasDerivAt_N hz.1 ht.le) (fun t ht hle => by
+        have hinv := hz.inv hP ht.le
+        have hmax := N_le hP hs hμ₁ hlo hhi h₁ hz ht.le
+        have h1 := hδle (z t).1 ⟨hle, hmax.trans (max_le_max le_rfl (by linarith))⟩
+        have h2 := (mubar_mem hlo hhi hinv.1).1
+        have h3 : (z t).1 * (P.recruitment (z t).1 - ∑ j, P.μ j * (z t).2.1 j) ≤
+            (z t).1 * (P.recruitment (z t).1 - μ₁) :=
+          mul_le_mul_of_nonneg_left (by linarith) hinv.2.1.le
+        linarith))
+  exact ⟨max T₀ 0, le_max_right _ _, fun t ht => hT₀ t ((le_max_left _ _).trans ht)⟩
 
 private theorem N_ge (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ Nmm Nmp : ℝ} (hμ₁ : 0 < μ₁)
     (hlo : ∀ i, μ₁ ≤ P.μ i) (hhi : ∀ i, P.μ i ≤ μₘ) (hₘ : Roots P μₘ Nmm Nmp)
     (hz : Admissible P z) (hNm0 : Nmm < (z 0).1) {t : ℝ} (ht : 0 ≤ t) :
     min (z 0).1 Nmp ≤ (z t).1 :=
-  ge_of_deriv_pos (t₀ := 0) (a := Nmm) ht (lt_min hNm0 hₘ.2.1)
+  BandBarrier.le_of_band_deriv_pos (t₀ := 0) (a := Nmm) ht (lt_min hNm0 hₘ.2.1)
     (fun _ hu => hasDerivAt_N hz.1 hu.1)
     (fun _ hu h1 h2 => deriv_N_pos hP hs hμ₁ hlo hhi hₘ hz hu.1 h1 (h2.trans_le (min_le_right _ _)))
     (min_le_left _ _)
@@ -640,36 +402,31 @@ private theorem eventually_N_ge (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ Nm
     (hμ₁ : 0 < μ₁) (hlo : ∀ i, μ₁ ≤ P.μ i) (hhi : ∀ i, P.μ i ≤ μₘ) (hₘ : Roots P μₘ Nmm Nmp)
     (hz : Admissible P z) (hNm0 : Nmm < (z 0).1) {ε : ℝ} (hε : 0 < ε) (hε' : ε < Nmp - Nmm) :
     ∃ T, 0 ≤ T ∧ ∀ t, T ≤ t → Nmp - ε ≤ (z t).1 := by
-  have hbar : ∀ T₀, 0 ≤ T₀ → Nmp - ε ≤ (z T₀).1 → ∀ t, T₀ ≤ t → Nmp - ε ≤ (z t).1 :=
-    fun T₀ hT₀ h t ht => ge_of_deriv_pos (t₀ := T₀) (a := Nmm) ht (by linarith)
-      (fun u hu => hasDerivAt_N hz.1 (hT₀.trans hu.1))
-      (fun u hu h1 h2 => deriv_N_pos hP hs hμ₁ hlo hhi hₘ hz (hT₀.trans hu.1) h1 (by linarith)) h
-  by_cases hc : Nmp - ε ≤ (z 0).1
-  · exact ⟨0, le_rfl, hbar 0 le_rfl hc⟩
-  push Not at hc
   have hinv0 := hz.inv hP le_rfl
   obtain ⟨i⟩ := nonempty_of_mem hinv0.1
   have hμₘ : 0 < μₘ := hμ₁.trans_le ((hlo i).trans (hhi i))
+  have ha0 : Nmm < min (z 0).1 (Nmp - ε) := lt_min hNm0 (by linarith)
+  have hapos : 0 < min (z 0).1 (Nmp - ε) := hₘ.1.trans ha0
   obtain ⟨δ, hδ, hδle⟩ := Comparison.exists_pos_le
-    (φ := fun N => -(N * (μₘ - P.recruitment N))) (a := (z 0).1) (b := Nmp - ε)
-    (continuousOn_mul_sub hP hz.2.2.1).neg (fun N hN => by
-      have hN0 : 0 < N := hz.2.2.1.trans_le hN.1
+    (φ := fun N => -(N * (μₘ - P.recruitment N))) (a := min (z 0).1 (Nmp - ε)) (b := Nmp - ε)
+    (continuousOn_mul_sub hP hapos).neg (fun N hN => by
+      have hN0 : 0 < N := hapos.trans_le hN.1
       have := (lt_recruitment_iff hP hs hμₘ hₘ.1.le hₘ.2.1 hₘ.2.2.1 hₘ.2.2.2 hN0.le).2
-        ⟨hNm0.trans_le hN.1, by linarith [hN.2]⟩
+        ⟨ha0.trans_le hN.1, by linarith [hN.2]⟩
       have : 0 < N * (P.recruitment N - μₘ) := mul_pos hN0 (by linarith)
       linarith)
-  obtain ⟨T₀, hT₀, hge⟩ := exists_ge_of_deriv_ge (t₀ := 0) (ℓ := Nmp - ε) hδ
-    (fun t ht => hasDerivAt_N hz.1 ht) (fun t ht hlt => by
-      have hinv := hz.inv hP ht
-      have hmin := N_ge hP hs hμ₁ hlo hhi hₘ hz hNm0 ht
-      rw [min_eq_left (by linarith)] at hmin
-      have h1 := hδle (z t).1 ⟨hmin, hlt.le⟩
-      have h2 := (mubar_mem hlo hhi hinv.1).2
-      have h3 : (z t).1 * (P.recruitment (z t).1 - μₘ) ≤
-          (z t).1 * (P.recruitment (z t).1 - ∑ j, P.μ j * (z t).2.1 j) :=
-        mul_le_mul_of_nonneg_left (by linarith) hinv.2.1.le
-      linarith)
-  exact ⟨T₀, hT₀, hbar T₀ hT₀ hge⟩
+  obtain ⟨T₀, hT₀⟩ := Filter.eventually_atTop.1
+    (MathlibExt.Analysis.ODE.BarrierDissipation.eventually_ge_of_deriv_ge (t₀ := 0)
+      (L := Nmp - ε) hδ (fun t ht => hasDerivAt_N hz.1 ht.le) (fun t ht hle => by
+        have hinv := hz.inv hP ht.le
+        have hmin := N_ge hP hs hμ₁ hlo hhi hₘ hz hNm0 ht.le
+        have h1 := hδle (z t).1 ⟨(min_le_min le_rfl (by linarith)).trans hmin, hle⟩
+        have h2 := (mubar_mem hlo hhi hinv.1).2
+        have h3 : (z t).1 * (P.recruitment (z t).1 - μₘ) ≤
+            (z t).1 * (P.recruitment (z t).1 - ∑ j, P.μ j * (z t).2.1 j) :=
+          mul_le_mul_of_nonneg_left (by linarith) hinv.2.1.le
+        linarith))
+  exact ⟨max T₀ 0, le_max_right _ _, fun t ht => hT₀ t ((le_max_left _ _).trans ht)⟩
 
 /-! ### Demands -/
 
@@ -688,7 +445,7 @@ private theorem eventually_D_ge (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ Nm
   obtain ⟨T₁, hT₁, hN⟩ := eventually_N_ge hP hs hμ₁ hlo hhi hₘ hz hNm0
     (ε := (Nmp - Nmm) / 2) (by linarith [hₘ.2.1]) (by linarith [hₘ.2.1])
   set ℓ := P.γ i / P.α i - ε
-  have hderiv : ∀ t, T₁ ≤ t → (z t).2.2 i < ℓ →
+  have hderiv : ∀ t, T₁ ≤ t → (z t).2.2 i ≤ ℓ →
       n₀ * (P.α i * ε) ≤ (z t).1 * (P.γ i - P.α i * (z t).2.1 i * (z t).2.2 i) :=
     fun t ht hlt => by
       have hinv := hz.inv hP (hT₁.trans ht)
@@ -699,7 +456,7 @@ private theorem eventually_D_ge (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ Nm
         have := mul_le_mul_of_nonneg_right hx1 hD0
         rw [mul_assoc]
         exact mul_le_mul_of_nonneg_left (by linarith) hα.le
-      have h2 : P.α i * (z t).2.2 i < P.α i * ℓ := mul_lt_mul_of_pos_left hlt hα
+      have h2 : P.α i * (z t).2.2 i ≤ P.α i * ℓ := mul_le_mul_of_nonneg_left hlt hα.le
       have h3 : P.α i * ℓ = P.γ i - P.α i * ε := by
         simp only [ℓ]
         field_simp
@@ -708,11 +465,10 @@ private theorem eventually_D_ge (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ Nm
             mul_le_mul_of_nonneg_right hNt (by positivity)
         _ ≤ _ := mul_le_mul_of_nonneg_left h4 (hn₀.le.trans hNt)
   have hδ : 0 < n₀ * (P.α i * ε) := by positivity
-  obtain ⟨T₀, hT₀, hge⟩ := exists_ge_of_deriv_ge (t₀ := T₁) (ℓ := ℓ) hδ
-    (fun t ht => hasDerivAt_D hz.1 (hT₁.trans ht) i) hderiv
-  exact ⟨T₀, hT₁.trans hT₀, fun t ht => ge_of_deriv_pos (t₀ := T₀) (a := ℓ - 1) ht (by linarith)
-    (fun u hu => hasDerivAt_D hz.1 (hT₁.trans (hT₀.trans hu.1)) i)
-    (fun u hu _ h2 => hδ.trans_le (hderiv u (hT₀.trans hu.1) h2)) hge⟩
+  obtain ⟨T₀, hT₀⟩ := Filter.eventually_atTop.1
+    (MathlibExt.Analysis.ODE.BarrierDissipation.eventually_ge_of_deriv_ge (t₀ := T₁) (L := ℓ) hδ
+      (fun t ht => hasDerivAt_D hz.1 (hT₁.trans ht.le) i) fun t ht => hderiv t ht.le)
+  exact ⟨max T₀ 0, le_max_right _ _, fun t ht => hT₀ t ((le_max_left _ _).trans ht)⟩
 
 -- A lower bound for `x i'` once the recruitment lies in `[φ₀, φ₁]`.
 private theorem colonyField_x_ge {μₘ φ₀ φ₁ : ℝ} (hP : P.Positive) (hhi : ∀ i, P.μ i ≤ μₘ)
@@ -878,7 +634,8 @@ private theorem D_bounded (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ N₁m N�
         (fun j _ => by have := hγ j; have := hθ j; positivity) (Finset.mem_univ i)
       linarith
   -- no `F i` reaches `v` after `T₃`
-  have hclaim := forall_lt_of_deriv_neg (F := fun i t => (z t).2.2 i * (1 - c * (z t).2.1 i) /
+  have hclaim := BandBarrier.forall_lt_of_deriv_neg_at_max
+    (F := fun i t => (z t).2.2 i * (1 - c * (z t).2.1 i) /
       P.θ i) (T₀ := T₃) (v := v) (fun i t ht => hLd i t (hT₃.trans ht)) hv1 (by
     intro i t ht heq hall
     have hinv := hz.inv hP (hT₃.trans ht)
@@ -964,7 +721,8 @@ private theorem tendsto_N_zero (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ N�
     Tendsto (fun t => (z t).1) atTop (𝓝 0) := by
   -- the colony never exceeds `N(0)`
   have hle : ∀ t, 0 ≤ t → (z t).1 ≤ (z 0).1 := fun t ht =>
-    le_of_deriv_neg (t₀ := 0) (A := N₁m) ht hN1 (fun _ hu => hasDerivAt_N hz.1 hu.1)
+    BandBarrier.le_of_band_deriv_neg (t₀ := 0) (A := N₁m) ht hN1
+      (fun _ hu => hasDerivAt_N hz.1 hu.1)
       (fun u hu _ h2 => by
         have hinv := hz.inv hP hu.1
         have h3 := recruitment_lt_of_lt hP hs hμ₁ h₁.1.le h₁.2.1 h₁.2.2.1 h₁.2.2.2
@@ -1044,10 +802,10 @@ solution `(N, x, D)` started in the state space (`N ≥ 0`, `x` in the simplex, 
 1. stays in the state space, with `N > 0` and not all demands `0`;
 2. if `N(0) > Nₘ⁻`, is bounded and satisfies `Nₘ⁺ ≤ liminf N ≤ limsup N ≤ N₁⁺` and
    `liminf D i ≥ γ i / α i` for every task `i`;
-3. if `N(0) < N₁⁻`, satisfies `liminf N = 0`.
+3. if `N(0) < N₁⁻`, satisfies `N → 0`, so `liminf N = 0`.
 
-Every equilibrium with `N ≠ 0` has `x i ≠ 0` and `D i = γ i / (α i x i)` for every task `i`, and
-`r N^(s-1) / (b + N^s) = ∑ j, μ j x j`.
+Every equilibrium in the state space with `N > 0` has `x i ≠ 0` and `D i = γ i / (α i x i)` for
+every task `i`, and `r N^(s-1) / (b + N^s) = ∑ j, μ j x j`.
 
 Source: Y. Kang and G. Theraulaz, Bull. Math. Biol. 78 (2016) 879–915, numbering of
 arXiv:1511.04769v1 (the version read): Section 3, Theorem 3.1 and Lemma 3.2.
@@ -1065,14 +823,16 @@ theorem basic_dynamics (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ N₁m N₁p
       (Nmm < (z 0).1 → (∃ B, ∀ t, 0 ≤ t → ‖z t‖ ≤ B) ∧
         Nmp ≤ liminf (fun t => (z t).1) atTop ∧ limsup (fun t => (z t).1) atTop ≤ N₁p ∧
         ∀ i, P.γ i / P.α i ≤ liminf (fun t => (z t).2.2 i) atTop) ∧
-      ((z 0).1 < N₁m → liminf (fun t => (z t).1) atTop = 0)) ∧
-    ∀ w : ℝ × (ι → ℝ) × (ι → ℝ), P.colonyField w = 0 → w.1 ≠ 0 →
+      ((z 0).1 < N₁m → Tendsto (fun t => (z t).1) atTop (𝓝 0) ∧
+        liminf (fun t => (z t).1) atTop = 0)) ∧
+    ∀ w ∈ stateSpace ι, P.colonyField w = 0 → 0 < w.1 →
       P.recruitment w.1 = ∑ j, P.μ j * w.2.1 j ∧
         ∀ i, w.2.1 i ≠ 0 ∧ w.2.2 i = P.γ i / (P.α i * w.2.1 i) := by
-  refine ⟨fun z hz h0 hN0 hW0 => ?_, fun w hw hN => equilibrium_relations hP hw hN⟩
+  refine ⟨fun z hz h0 hN0 hW0 => ?_, fun w _ hw hN => equilibrium_relations hP hw hN.ne'⟩
   have hadm : Admissible P z := ⟨hz, h0, hN0, hW0⟩
-  refine ⟨fun t ht => hadm.inv hP ht, fun hNm0 => ?_,
-    fun hN1 => (tendsto_N_zero hP hs hμ₁ hlo hhi h₁ hadm hN1).liminf_eq⟩
+  refine ⟨fun t ht => hadm.inv hP ht, fun hNm0 => ?_, fun hN1 =>
+    ⟨tendsto_N_zero hP hs hμ₁ hlo hhi h₁ hadm hN1,
+      (tendsto_N_zero hP hs hμ₁ hlo hhi h₁ hadm hN1).liminf_eq⟩⟩
   obtain ⟨BD, hBD⟩ := D_bounded hP hs hμ₁ hlo hhi h₁ hₘ hadm hNm0
   have hNle : ∀ t, 0 ≤ t → (z t).1 ≤ max (z 0).1 N₁p := fun t ht =>
     N_le hP hs hμ₁ hlo hhi h₁ hadm ht

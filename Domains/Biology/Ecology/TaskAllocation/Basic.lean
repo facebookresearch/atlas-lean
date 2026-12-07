@@ -44,9 +44,9 @@ roots of `f(N, μ) = μ (b + N^s) - r N^(s-1)`, whose sign compares the per-capi
 
 ## Main results
 
-* `ResponseThresholdColony.exists_alleeRoots`: for `s > 1`, `μ₁ ≤ μₘ` and
+* `ResponseThresholdColony.exists_alleeRoots`: for `r, b > 0`, `s > 1`, `0 < μ₁ ≤ μₘ` and
   `f(N_c(μₘ), μₘ) < 0`, where `N_c(μ) = r (s - 1) / (μ s)`, each of `f(·, μ₁)` and `f(·, μₘ)` has
-  exactly two nonnegative roots `N₁⁻ < N₁⁺` and `Nₘ⁻ < Nₘ⁺`, and
+  exactly two nonnegative roots `N₁⁻ < N₁⁺` and `Nₘ⁻ < Nₘ⁺`, all positive, and
   `N₁⁻ ≤ Nₘ⁻ < Nₘ⁺ ≤ N₁⁺`, with the outer inequalities strict when `μ₁ < μₘ`.
 
 ## Implementation notes
@@ -56,21 +56,21 @@ roots of `f(N, μ) = μ (b + N^s) - r N^(s-1)`, whose sign compares the per-capi
 `μ, N`, `ResponseThresholdColony.criticalSize`, the size `N_c(μ)` at which `f(·, μ)` is smallest,
 `ResponseThresholdColony.totalStimulus`, `ResponseThresholdColony.Positive` (all parameters
 positive) and `stateSpace` (`N ≥ 0`, `x` in the simplex, `D ≥ 0`) are undocumented parts of the
-statements; powers are real powers (`Real.rpow`). The
-field divides by `Σ = ∑ k, D k / θ k`, which vanishes when every demand is `0`; there the model is
-not defined, and the division is read as `0`. For `N > 0`,
+statements; powers are real powers (`Real.rpow`). The parameters may be any reals, and the field
+reads every division by `0` as `0`: the source's model divides by `Σ = ∑ k, D k / θ k`, which
+vanishes when every demand is `0`, and is not defined there. For `b > 0` and `N ≥ 0`,
 `f(N, μ) = (b + N^s) (μ - r N^(s-1) / (b + N^s))` (`alleeGap_eq_mul`): `f(N, μ) < 0` exactly when
 recruitment exceeds the mortality `μ`.
 
-`f(·, μ)` decreases on `[0, N_c(μ)]` and increases on `[N_c(μ), ∞)` (its derivative is
-`N^(s-2) (μ s N - r (s - 1))`), with `f(0, μ) = μ b > 0` and `f(r/μ, μ) = μ b > 0`; so when
-`f(N_c(μ), μ) < 0` it has exactly two nonnegative roots, one in `(0, N_c(μ))` and one in
-`(N_c(μ), r/μ)`, and it is negative exactly between them (`alleeGap_neg_iff`,
-`alleeGap_pos_of_lt`, `alleeGap_pos_of_gt`). It increases with `μ`, which orders the roots for
-two mortalities. Supporting public lemmas: `alleeGap_eq_mul`, `alleeGap_neg_iff`,
-`alleeGap_pos_of_lt`, `alleeGap_pos_of_gt`, `alleeGap_eq_zero_iff`, `recruitment_pos`,
-`continuousAt_recruitment`, `continuousAt_recruitment_of_nonneg`, `recruitment_sub_eq`,
-`lt_recruitment_iff`, `recruitment_lt_of_lt` and `recruitment_lt_of_gt`.
+Let `r, b > 0`, `s > 1` and `μ > 0`. Then `f(·, μ)` decreases on `[0, N_c(μ)]` and increases on
+`[N_c(μ), ∞)` (its derivative is `N^(s-2) (μ s N - r (s - 1))`), with `f(0, μ) = μ b > 0` and
+`f(r/μ, μ) = μ b > 0`; so when `f(N_c(μ), μ) < 0` it has exactly two nonnegative roots, one in
+`(0, N_c(μ))` and one in `(N_c(μ), r/μ)`, and it is negative exactly between them
+(`alleeGap_neg_iff`, `alleeGap_pos_of_lt`, `alleeGap_pos_of_gt`). It increases with `μ`, which
+orders the roots for two mortalities. Supporting public lemmas: `alleeGap_eq_mul`,
+`alleeGap_neg_iff`, `alleeGap_pos_of_lt`, `alleeGap_pos_of_gt`, `alleeGap_eq_zero_iff`,
+`recruitment_pos`, `continuousAt_recruitment`, `continuousAt_recruitment_of_nonneg`,
+`recruitment_sub_eq`, `lt_recruitment_iff`, `recruitment_lt_of_lt` and `recruitment_lt_of_gt`.
 
 ## References
 
@@ -130,8 +130,9 @@ noncomputable def totalStimulus [Fintype ι] (D : ι → ℝ) : ℝ :=
 `Σ = ∑ k, D k / θ k`,
 `N' = N (r N^(s-1) / (b + N^s) - ∑ j, μ j x j)`,
 `x i' = r N^(s-1) / (b + N^s) ((D i / θ i) / Σ - x i) + x i (D i / θ i - ∑ j, x j D j / θ j) / Σ
-- μ i x i + x i ∑ j, μ j x j` and `D i' = N (γ i - α i x i D i)`, with a division by `Σ = 0` read
-as `0`.
+- μ i x i + x i ∑ j, μ j x j` and `D i' = N (γ i - α i x i D i)`. Any real values of the parameters
+and the state are allowed: every division by `0` is read as `0`, and the powers of `N` are real
+powers (`Real.rpow`), so that `N^y = |N|^y cos(π y)` for `N < 0`.
 
 Source: introduced here, for the model of Y. Kang and G. Theraulaz (Bull. Math. Biol. 78 (2016)
 879–915; numbering of arXiv:1511.04769v1, the version read: Section 2, Model (2)), which is stated

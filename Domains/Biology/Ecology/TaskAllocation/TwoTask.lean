@@ -10,12 +10,11 @@ module
 
 public import Domains.Biology.Ecology.TaskAllocation.Allocation
 public import MathlibExt.Analysis.ODE.LinearizedInstability
+import MathlibExt.LinearAlgebra.Matrix.Charpoly.PositiveEigenvalue
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Polynomial.Order
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -54,8 +53,8 @@ equilibrium. The Jacobian matrix `A` is not computed entry by entry: with `B` th
 columns are the directions of `N`, of the curve `x ↦ (N₋*, x, γ₁ / (α₁ x), γ₂ / (α₂ (1 - x)))` and
 of `D₁` and `D₂`, the product `A B` has the block form `[[a, b, 0, 0], [c, ψ, *, *], [0, 0, d₁, 0],
 [0, 0, 0, d₂]]` with `d₁, d₂ < 0` and `a ψ - b c = N Φ'(N) D̂₁ μ₂ allocationGap'(x₁*) / Σ < 0`,
-where `Φ(N) = r N / (b + N²)` increases at `N₋* < √b`. So `det A = det (A B) < 0`, and the monic
-characteristic polynomial of degree `4`, negative at `0`, has a positive root. Solutions of the
+where `Φ(N) = r N / (b + N²)` increases at `N₋* < √b`. So `det A = det (A B) < 0`, and `A` has a
+positive real eigenvalue (`Matrix.exists_re_pos_mem_spectrum_map_of_det_neg`). Solutions of the
 reduced field that escape are lifted to the model, where `x₂' = -x₁'` because the proportions keep
 summing to `1`.
 
@@ -71,11 +70,6 @@ summing to `1`.
 open Set Filter Topology Metric
 
 namespace Domains.Biology.Ecology.TaskAllocation
-
--- The allocation-weighted mortality lies strictly between the two mortalities.
-private theorem mubar_bounds {μ₁ μ₂ x : ℝ} (hμ : μ₁ < μ₂) (hx : x ∈ Ioo 0 1) :
-    μ₁ < μ₁ * x + μ₂ * (1 - x) ∧ μ₁ * x + μ₂ * (1 - x) < μ₂ := by
-  constructor <;> nlinarith [hx.1, hx.2]
 
 namespace ResponseThresholdColony
 
@@ -354,30 +348,6 @@ private theorem det_lower {v₂ v₃ : ℝ} :
   rw [Matrix.det_succ_row_zero]
   simp [Fin.sum_univ_succ, Matrix.det_fin_three, Matrix.submatrix]
 
--- A real `4 × 4` matrix with negative determinant has a positive real eigenvalue.
-private theorem exists_pos_eigenvalue {A : Matrix (Fin 4) (Fin 4) ℝ} (hA : A.det < 0) :
-    ∃ μ ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ)), 0 < μ.re := by
-  have h0 : A.charpoly.eval 0 < 0 := by
-    rw [← Polynomial.coeff_zero_eq_eval_zero]
-    have := Matrix.det_eq_sign_charpoly_coeff A
-    simp only [Fintype.card_fin] at this
-    norm_num at this
-    linarith
-  obtain ⟨y, hy, hy0⟩ : ∃ y, A.charpoly.IsRoot y ∧ 0 ≤ y := by
-    by_contra h
-    push Not at h
-    have := Polynomial.zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg (P := A.charpoly) (x := 0)
-      (fun y hy => h y hy) (by rw [(Matrix.charpoly_monic A).leadingCoeff]; norm_num)
-    linarith
-  have hypos : 0 < y := lt_of_le_of_ne hy0 fun h => by
-    rw [← h] at hy
-    exact absurd hy.eq_zero h0.ne
-  refine ⟨(y : ℂ), ?_, by simpa using hypos⟩
-  rw [Matrix.mem_spectrum_iff_isRoot_charpoly, Matrix.charpoly_map, Polynomial.IsRoot,
-    Polynomial.eval_map]
-  have : (y : ℂ) = algebraMap ℝ ℂ y := rfl
-  rw [this, Polynomial.eval₂_hom, hy.eq_zero, map_zero]
-
 -- The inside allocation and the smaller colony size of the two-task equilibria.
 private noncomputable def insideStar (P : ResponseThresholdColony (Fin 2)) : ℝ :=
   insideAllocation (P.μ 0) (P.μ 1) (P.relativeDemand 1 / P.relativeDemand 0)
@@ -403,7 +373,9 @@ private theorem smaller_facts (hP : P.Positive) (hs : P.s = 2) (hμ : P.μ 0 < P
     div_pos (relativeDemand_pos hP 1) (relativeDemand_pos hP 0)
   obtain ⟨hxs, hgap⟩ := insideAllocation_spec (hμp 0) (hμp 1) hρ
   have hxs' : P.insideStar ∈ Ioo 0 1 := hxs
-  obtain ⟨hlo, hhi⟩ := mubar_bounds hμ hxs'
+  obtain ⟨hlo, hhi⟩ : P.μ 0 < P.μ 0 * P.insideStar + P.μ 1 * (1 - P.insideStar) ∧
+      P.μ 0 * P.insideStar + P.μ 1 * (1 - P.insideStar) < P.μ 1 := by
+    constructor <;> nlinarith [hxs'.1, hxs'.2]
   have hμbar : 0 < P.μ 0 * P.insideStar + P.μ 1 * (1 - P.insideStar) := (hμp 0).trans hlo
   have hD : 4 * P.b * (P.μ 0 * P.insideStar + P.μ 1 * (1 - P.insideStar)) ^ 2 < P.r ^ 2 := by
     have : (P.μ 0 * P.insideStar + P.μ 1 * (1 - P.insideStar)) ^ 2 < P.μ 1 ^ 2 := by nlinarith
@@ -765,7 +737,8 @@ private theorem smallerEquilibrium_unstable (hP : P.Positive) (hs : P.s = 2) (h�
     simp only [f, hφid u hu.le]
   obtain ⟨ε₀, hε₀, hinst⟩ :=
     MathlibExt.Analysis.ODE.LinearizedInstability.exists_unstable_of_hasFDerivAt
-      hf0 hfC1 hfA (exists_pos_eigenvalue (det_jacobian_neg hP hs hμ hH))
+      hf0 hfC1 hfA (Matrix.exists_re_pos_mem_spectrum_map_of_det_neg (by decide)
+        (det_jacobian_neg hP hs hμ hH))
   -- the escape radius
   refine ⟨min ε₀ (r₀ / 4), lt_min hε₀ (by positivity), fun δ hδ => ?_⟩
   set ε := min ε₀ (r₀ / 4)
@@ -831,11 +804,11 @@ Let `x₁* ∈ (0, 1)` be the inside allocation, `μ = μ₁ x₁* + μ₂ (1 - 
 
 1. `x₁*` is the only solution in `(0, 1)` of
    `(1 - x)² = μ₁ ρ x² / μ₂ + x (1 - x) ((1 + ρ) x - 1) / μ₂`;
-2. the equilibria in the state space with `N ≠ 0` are exactly the two points with inside
-   allocation `x₁*`, demands `D i = γ i / (α i x i*)` and colony sizes `0 < N₋* < N₊*`, where
-   `N±* = N±(μ)`;
+2. the two points with inside allocation `x₁*`, demands `D i = γ i / (α i x i*)` and colony sizes
+   `0 < N₋* < N₊*`, where `N±* = N±(μ)`, lie in the state space and are equilibria, and they are the
+   only equilibria in the state space with `N ≠ 0`;
 3. the equilibrium with `N₋*` is unstable: for some `ε > 0`, arbitrarily close to it there are
-   initial points in the state space whose solutions reach distance `ε` from it;
+   initial points in the state space from which a solution segment reaches distance `ε` from it;
 4. `N₊(μ₂) < N₊* < N₊(μ₁)`; `N₊(μ₁ x + μ₂ (1 - x))` increases with the inside allocation `x` and
    decreases with the outside allocation; and `N₊*` decreases with `μ₁ ∈ (0, μ₂)` and with `ρ`;
 5. the threshold `x̂₁ = (ρ (1 + μ₁) + 2 - √(ρ² (1 + μ₁)² + 4 ρ μ₁)) / (2 (1 + ρ))` is the smaller
@@ -857,6 +830,10 @@ theorem two_task_allocation (hP : P.Positive) (hs : P.s = 2) (hμ : P.μ 0 < P.�
       (1 - x) ^ 2 = P.μ 0 * ρ / P.μ 1 * x ^ 2 + x * (1 - x) / P.μ 1 * ((1 + ρ) * x - 1) ↔
         x = x₁) ∧
     (0 < colonySizeMinus P.r P.b μ ∧ colonySizeMinus P.r P.b μ < colonySizePlus P.r P.b μ ∧
+      P.twoTaskPoint (colonySizePlus P.r P.b μ) x₁ ∈ stateSpace (Fin 2) ∧
+      P.colonyField (P.twoTaskPoint (colonySizePlus P.r P.b μ) x₁) = 0 ∧
+      P.twoTaskPoint (colonySizeMinus P.r P.b μ) x₁ ∈ stateSpace (Fin 2) ∧
+      P.colonyField (P.twoTaskPoint (colonySizeMinus P.r P.b μ) x₁) = 0 ∧
       ∀ w ∈ stateSpace (Fin 2), w.1 ≠ 0 → (P.colonyField w = 0 ↔
         w = P.twoTaskPoint (colonySizePlus P.r P.b μ) x₁ ∨
           w = P.twoTaskPoint (colonySizeMinus P.r P.b μ) x₁)) ∧
@@ -886,21 +863,32 @@ theorem two_task_allocation (hP : P.Positive) (hs : P.s = 2) (hμ : P.μ 0 < P.�
   have hH' : 4 * P.b * P.μ 1 ^ 2 < P.r ^ 2 := (alleeGap_criticalSize_neg_iff hs (hμp 1)).1 hH
   have hρ : 0 < ρ := div_pos (relativeDemand_pos hP 1) (relativeDemand_pos hP 0)
   obtain ⟨hxs, hgap⟩ := insideAllocation_spec (hμp 0) (hμp 1) hρ
-  obtain ⟨hlo, hhi⟩ := mubar_bounds hμ hxs
+  obtain ⟨hlo, hhi⟩ : P.μ 0 < μ ∧ μ < P.μ 1 := by
+    simp only [μ]
+    constructor <;> nlinarith [hxs.1, hxs.2]
   have hμpos : 0 < μ := (hμp 0).trans hlo
   have hD : 4 * P.b * μ ^ 2 < P.r ^ 2 := by
     have : μ ^ 2 < P.μ 1 ^ 2 := by nlinarith
     nlinarith
-  obtain ⟨hNm, hNlt, -⟩ := colonySize_spec hr hb hμpos hD
+  obtain ⟨hNm, hNlt, hiff⟩ := colonySize_spec hr hb hμpos hD
+  have hΦp : P.recruitment (colonySizePlus P.r P.b μ) = P.μ 0 * x₁ + P.μ 1 * (1 - x₁) := by
+    rw [recruitment_of_two hs]
+    exact (hiff _ (hNm.trans hNlt)).2 (Or.inr rfl)
+  have hΦm : P.recruitment (colonySizeMinus P.r P.b μ) = P.μ 0 * x₁ + P.μ 1 * (1 - x₁) := by
+    rw [recruitment_of_two hs]
+    exact (hiff _ hNm).2 (Or.inl rfl)
   refine ⟨⟨hxs, fun x hx => ?_⟩,
-    ⟨hNm, hNlt, fun w hw hN => colonyField_eq_zero_iff hP hs hμ hH' hw hN⟩,
+    ⟨hNm, hNlt, twoTaskPoint_mem_stateSpace hP (hNm.trans hNlt).le hxs,
+      colonyField_twoTaskPoint_eq_zero hP hxs hΦp hgap,
+      twoTaskPoint_mem_stateSpace hP hNm.le hxs, colonyField_twoTaskPoint_eq_zero hP hxs hΦm hgap,
+      fun w hw hN => colonyField_eq_zero_iff hP hs hμ hH' hw hN⟩,
     smallerEquilibrium_unstable hP hs hμ hH', ⟨?_, ?_, colonySizePlus_strictMonoOn_inside hr hb
       (hμp 0) hμ hH', colonySizePlus_strictAntiOn_outside hr hb (hμp 0) hμ hH',
       colonySizePlus_strictAntiOn_mortality_inside hr hb (hμp 1) hρ hH',
       colonySizePlus_strictAntiOn_ratio hr hb (hμp 0) hμ hH'⟩,
     ⟨(allocationThreshold_spec (hμp 0) hρ).1, (allocationThreshold_spec (hμp 0) hρ).2.1,
       (allocationThreshold_spec (hμp 0) hρ).2.2.1, (allocationThreshold_spec (hμp 0) hρ).2.2.2,
-      allocationThreshold_lt_insideAllocation (hμp 0) hμ.le hρ⟩,
+      allocationThreshold_lt_insideAllocation (hμp 0) (hμp 1) hρ⟩,
     ⟨fun σ hσ σ' hσ' hlt => ?_, insideAllocation_strictMonoOn_mortality_outside (hμp 0) hρ,
       insideAllocation_strictAntiOn_mortality_inside (hμp 1) hρ⟩⟩
   · rw [← allocationGap_eq_zero_iff (hμp 1) hx]
