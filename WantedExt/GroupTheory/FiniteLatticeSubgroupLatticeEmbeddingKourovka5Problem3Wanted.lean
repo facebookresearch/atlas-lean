@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.FiniteLatticeSubgroupLatticeEmbeddingKourovka5P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.3 (G. M.
-Bergman). UnsolvedMath record UM-00700287 (`KOU-5.3`), dataset ulamai/UnsolvedMath v1.8.0.
+Bergman). UnsolvedMath record UM-00700287 (`KOU-5.3`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 An embedding is an injective lattice homomorphism (preserving `⊔` and `⊓`, not necessarily the
 bounds) into `Subgroup G`; this is the sublattice question, not the open Pálfy-Pudlák question about
