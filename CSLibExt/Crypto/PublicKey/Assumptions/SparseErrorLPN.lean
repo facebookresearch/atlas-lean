@@ -34,9 +34,9 @@ open scoped ENNReal
 abbrev Transcript (p ℓ n : ℕ) :=
   Matrix (Fin ℓ) (Fin n) (ZMod p) × (Fin n → ZMod p)
 
-/-- The mass of one sparse error coordinate at `x`, with rate `r = ℓ^(-δ)`: `1 - r + r / p` at
-`x = 0` and `r / p` elsewhere. It is the law `(1 - r)` times a point mass at zero plus `r` times
-uniform on `ZMod p`, so the uniform branch also puts mass on zero. -/
+/-- The mass of one sparse error coordinate at `x`. Let r = ℓ^(−δ). The weight at x is r · p⁻¹,
+with an additional 1 ∸ r when x = 0. Arithmetic is in the extended nonnegative reals; ∸ is
+truncated subtraction. -/
 noncomputable def errorMass (p ℓ : ℕ) (δ : ℝ) (x : ZMod p) : ℝ≥0∞ :=
   (if x = 0 then 1 - ENNReal.ofReal ((ℓ : ℝ) ^ (-δ)) else 0) +
     ENNReal.ofReal ((ℓ : ℝ) ^ (-δ)) * (p : ℝ≥0∞)⁻¹
