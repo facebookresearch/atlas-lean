@@ -26,21 +26,25 @@ open scoped NNReal
 (`ν = u * n`) and copy-dependent establishment probabilities `establishmentProb` feeding
 the rescue model `IsRescueProcess` / `rescueProbability`.
 
-*No dosage effect:* mutant homozygotes are supercritical (`muHom < lambdaHom`) for both
-copy numbers. Heterozygote fitness at or below homozygote fitness gives
-`p_est(1) > p_est(2)`; more generally this holds iff
-`muHet / lambdaHet > 2 / 3 * (muHom / lambdaHom)`. Rescue is likelier with two copies
-iff `lambdaHet / muHet > 3 * R / (1 + 2 * R)` with `R = lambdaHom / muHom`, which for
-`muHom = muHet = 1`, `lambdaHom = 1 + s`, `lambdaHet = 1 + α * s` reads
+*No dosage effect:* mutant homozygotes have the same rates `lambdaHom`, `muHom` for both
+copy numbers, with `muHom < lambdaHom`, and the two-copy heterozygote has rates
+`lambdaHet`, `muHet`. Heterozygotes no fitter than homozygotes in the birth–death ratio
+(`lambdaHet / muHet ≤ lambdaHom / muHom`) gives `p_est(1) > p_est(2)`; more generally this
+holds iff `muHet / lambdaHet > 2 / 3 * (muHom / lambdaHom)`. Rescue is likelier with two
+copies iff `lambdaHet / muHet > 3 * R / (1 + 2 * R)` with `R = lambdaHom / muHom`, which
+for `muHom = muHet = 1`, `lambdaHom = 1 + s`, `lambdaHet = 1 + α * s` reads
 `1 / (3 + 2 * s) < α`.
-*Dosage effect:* one-copy rates are supercritical (`mu1 < lambda1`) and two-copy rates
-satisfy `lambda1 ≤ lambda2`, `mu2 ≤ mu1`. Then `p_est(2) > p_est(1)` iff
-`lambda2 / mu2 > (lambda1 / mu1) ^ 2`, and rescue is always likelier with two copies.
+*Dosage effect:* rates depend only on the number of mutant copies: a cell with one mutant
+copy has rates `lambda1`, `mu1` for both copy numbers, with `mu1 < lambda1`, and the
+two-copy cell with two mutant copies has rates `lambda2`, `mu2`, with `lambda1 ≤ lambda2`
+and `mu2 ≤ mu1`. Then `p_est(2) > p_est(1)` iff `lambda2 / mu2 > (lambda1 / mu1) ^ 2`, and
+rescue is always likelier with two copies.
 
-Positive death rates and the `[0, 1]`-membership of the establishment probabilities are
-the source's standard conditions needed to write the ratio forms and to feed the rescue
-model. Strict positivity of `u`, `lambda0`, `Nbar` and `u * 2 ≤ 1` are the nondegenerate
-source regime of the rescue comparison.
+Positive death rates, a positive heterozygote division rate (`0 < lambdaHet`) and the
+`[0, 1]`-membership of the establishment probabilities are the source's standard
+conditions needed to write the ratio forms and to feed the rescue model. Strict positivity
+of `u`, `lambda0`, `Nbar` and `u * 2 ≤ 1` are the nondegenerate source regime of the
+rescue comparison.
 
 Source: M. Santer and H. Uecker, "Evolutionary Rescue and Drug Resistance on Multicopy
 Plasmids", Genetics 215 (2020), 847–868, section "Analytical solutions for one and two
