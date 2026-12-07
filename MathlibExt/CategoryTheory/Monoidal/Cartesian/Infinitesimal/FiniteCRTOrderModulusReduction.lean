@@ -28,10 +28,6 @@ namespace CategoryTheory.higherInfinitesimals
 
 local notation "coord" => higherInfinitesimals.ι
 
-/-- Divisibility at each factor gives divisibility of the product moduli. -/
-theorem finiteCRTModulus_dvd {I : Type} [Fintype I] {m n : I → ℕ} (h : ∀ i, m i ∣ n i) :
-    (∏ i, m i) ∣ ∏ i, n i := Finset.prod_dvd_prod_of_dvd m n (fun i _ ↦ h i)
-
 /-- Lift literal modulus reduction through the actual power equalizers. -/
 def orderDiskCast {m n : ℕ} [RingObj (C := Type) (ZMod n)] [RingObj (C := Type) (ZMod m)]
     (h : m ∣ n) [IsRingHom (↾(ZMod.castHom h (ZMod m)) : ZMod n ⟶ ZMod m)] (k : ℕ) :
@@ -53,24 +49,26 @@ variable {I : Type} [Fintype I] (m n : I → ℕ) (h : ∀ i, m i ∣ n i)
 local notation "A[" m "]" => ZMod (∏ i, m i)
 local notation "B[" m "," i "]" => ZMod (m i)
 local notation "F[" m "," k "]" => (fun i ↦ higherInfinitesimals B[m,i] k)
-local notation "Q[" m "," k "]" => (∏ᶜ F[m,k])
+local notation "prodDvd[" m "," n "," h "]" =>
+  (Finset.prod_dvd_prod_of_dvd m n (fun i _ ↦ h i))
 
 /-- The two routes in the original ring CRT square agree on each factor. -/
 theorem finiteCRT_cast_apply
-    (hm : Pairwise fun i j ↦ (m i).Coprime (m j))
     (hn : Pairwise fun i j ↦ (n i).Coprime (n j)) (a : A[n]) (i : I) :
-    ZMod.prodEquivPi m hm (ZMod.castHom (finiteCRTModulus_dvd h) A[m] a) i =
+    ZMod.prodEquivPi m (by
+        intro j k hjk
+        exact Nat.Coprime.of_dvd (h j) (h k) (hn hjk)) (ZMod.castHom prodDvd[m,n,h] A[m] a) i =
       ZMod.castHom (h i) B[m,i] (ZMod.prodEquivPi n hn a i) := by
   rw [ZMod.prodEquivPi_apply, ZMod.prodEquivPi_apply]
   let left := (ZMod.castHom (Finset.dvd_prod_of_mem m (Finset.mem_univ i)) B[m,i]).comp
-    (ZMod.castHom (finiteCRTModulus_dvd h) A[m])
+    (ZMod.castHom prodDvd[m,n,h] A[m])
   let right := (ZMod.castHom (h i) B[m,i]).comp
     (ZMod.castHom (Finset.dvd_prod_of_mem n (Finset.mem_univ i)) B[n,i])
   exact congrArg (fun f : A[n] →+* B[m,i] ↦ f a) (RingHom.ext_zmod left right)
 
 variable [RingObj (C := Type) A[n]] [RingObj (C := Type) A[m]]
   [∀ i, RingObj (C := Type) (ZMod (n i))] [∀ i, RingObj (C := Type) (ZMod (m i))]
-  [IsRingHom (↾(ZMod.castHom (finiteCRTModulus_dvd h) (ZMod (∏ i, m i))) :
+  [IsRingHom (↾(ZMod.castHom prodDvd[m,n,h] (ZMod (∏ i, m i))) :
     ZMod (∏ i, n i) ⟶ ZMod (∏ i, m i))]
   [∀ i, IsRingHom (↾(ZMod.castHom (h i) (ZMod (m i))) : ZMod (n i) ⟶ ZMod (m i))]
 
@@ -86,9 +84,11 @@ theorem finiteCRTOrderIso_cast
     (hzeroM : ∀ a : A[m], (0 : A[m] ⟶ A[m]) a = 0)
     (hmulMi : ∀ i (a b : B[m,i]), μ[B[m,i]] (a, b) = a * b)
     (hzeroMi : ∀ i (a : B[m,i]), (0 : B[m,i] ⟶ B[m,i]) a = 0)
-    (hcM : Pairwise fun i j ↦ (m i).Coprime (m j)) (k : ℕ) :
-    orderDiskCast (finiteCRTModulus_dvd h) k ≫
-        (finiteCRTOrderIso m hmulM hzeroM hmulMi hzeroMi hcM k).hom =
+    (k : ℕ) :
+    orderDiskCast prodDvd[m,n,h] k ≫
+        (finiteCRTOrderIso m hmulM hzeroM hmulMi hzeroMi (by
+          intro i j hij
+          exact Nat.Coprime.of_dvd (h i) (h j) (hcN hij)) k).hom =
       (finiteCRTOrderIso n hmulN hzeroN hmulNi hzeroNi hcN k).hom ≫
         Pi.lift (fun i ↦ Pi.π F[n,k] i ≫ orderDiskCast (h i) k) := by
   apply Pi.hom_ext
@@ -97,8 +97,11 @@ theorem finiteCRTOrderIso_cast
   intro x
   apply (mono_iff_injective (coord (B[m,i]) k)).mp inferInstance
   let before := (finiteCRTOrderIso n hmulN hzeroN hmulNi hzeroNi hcN k).hom
+  have hcM : Pairwise fun i j ↦ (m i).Coprime (m j) := by
+    intro i j hij
+    exact Nat.Coprime.of_dvd (h i) (h j) (hcN hij)
   let after := (finiteCRTOrderIso m hmulM hzeroM hmulMi hzeroMi hcM k).hom
-  change coord B[m,i] k (Pi.π F[m,k] i (after (orderDiskCast (finiteCRTModulus_dvd h) k x))) =
+  change coord B[m,i] k (Pi.π F[m,k] i (after (orderDiskCast prodDvd[m,n,h] k x))) =
     coord B[m,i] k (Pi.π F[m,k] i
       (Pi.lift (fun j ↦ Pi.π F[n,k] j ≫ orderDiskCast (h j) k) (before x)))
   have step (a b : ℕ) (d : a ∣ b) [RingObj (C := Type) (ZMod a)]
@@ -108,10 +111,10 @@ theorem finiteCRTOrderIso_cast
       coord (ZMod a) k (orderDiskCast d k y) = ZMod.castHom d (ZMod a) (coord (ZMod b) k y) :=
     ConcreteCategory.congr_hom (orderDiskCast_coord d k) y
   rw [Types.pi_lift_π_apply]
-  change coord B[m,i] k (Pi.π F[m,k] i (after (orderDiskCast (finiteCRTModulus_dvd h) k x))) =
+  change coord B[m,i] k (Pi.π F[m,k] i (after (orderDiskCast prodDvd[m,n,h] k x))) =
     coord B[m,i] k (orderDiskCast (h i) k (Pi.π F[n,k] i (before x)))
   unfold after before
   rw [finiteCRTOrderIso_hom_coord, step, step, finiteCRTOrderIso_hom_coord]
-  simpa only [ZMod.prodEquivPi_apply] using finiteCRT_cast_apply m n h hcM hcN (coord A[n] k x) i
+  simpa only [ZMod.prodEquivPi_apply] using finiteCRT_cast_apply m n h hcN (coord A[n] k x) i
 
 end CategoryTheory.higherInfinitesimals

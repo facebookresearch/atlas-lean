@@ -42,10 +42,11 @@ private def m : Fin 3 → ℕ := ![4, 9, 1]
 private theorem hcN : Pairwise fun i j ↦ (n i).Coprime (n j) := by
   show ∀ i j : Fin 3, i ≠ j → (n i).Coprime (n j)
   decide
-private theorem hcM : Pairwise fun i j ↦ (m i).Coprime (m j) := by
-  show ∀ i j : Fin 3, i ≠ j → (m i).Coprime (m j)
-  decide
 private theorem divides : ∀ i, m i ∣ n i := by decide
+private theorem hcM : Pairwise fun i j ↦ (m i).Coprime (m j) :=
+  fun {i j} hij ↦ Nat.Coprime.of_dvd (divides i) (divides j) (hcN hij)
+
+local notation "prodDvd" => (Finset.prod_dvd_prod_of_dvd m n (fun i _ ↦ divides i))
 
 private abbrev A (v : Fin 3 → ℕ) := ZMod (∏ i, v i)
 private abbrev B (v : Fin 3 → ℕ) (i : Fin 3) := ZMod (v i)
@@ -76,7 +77,7 @@ private theorem castCoord {a b : ℕ} (d : a ∣ b) (x : D (ZMod b)) :
   exact ConcreteCategory.congr_hom (lift_ι (ZMod a) 2 _ _) x
 
 private abbrev productPath : D (A n) ⟶ Q m :=
-  orderDiskCast (finiteCRTModulus_dvd divides) 2 ≫ targetCRT.hom
+  orderDiskCast prodDvd 2 ≫ targetCRT.hom
 
 private abbrev factorPath : D (A n) ⟶ Q m :=
   sourceCRT.hom ≫ Pi.lift (fun i ↦ Pi.π (F n) i ≫ orderDiskCast (divides i) 2)
@@ -86,10 +87,10 @@ private def read (f : D (A n) ⟶ Q m) (i : Fin 3) : B m i :=
 
 private theorem readProduct (i : Fin 3) : read productPath i = (30 : B m i) := by
   change coord (B m i) 2 (Pi.π (F m) i
-    (targetCRT.hom (orderDiskCast (finiteCRTModulus_dvd divides) 2 (point PUnit.unit)))) = _
+    (targetCRT.hom (orderDiskCast prodDvd 2 (point PUnit.unit)))) = _
   rw [finiteCRTOrderIso_hom_coord, castCoord, pointCoord]
   exact (congrArg (ZMod.castHom (Finset.dvd_prod_of_mem m (Finset.mem_univ i)) (B m i))
-    (map_natCast (ZMod.castHom (finiteCRTModulus_dvd divides) (A m)) 30)).trans (map_natCast _ 30)
+    (map_natCast (ZMod.castHom prodDvd (A m)) 30)).trans (map_natCast _ 30)
 
 private theorem readFactors (i : Fin 3) : read factorPath i = (30 : B m i) := by
   change coord (B m i) 2 (Pi.π (F m) i (Pi.lift (fun j ↦ Pi.π (F n) j ≫
@@ -112,6 +113,6 @@ example : read factorPath 0 = 2 ∧ read factorPath 1 = 3 ∧ read factorPath 2 
 
 example : productPath = factorPath :=
   finiteCRTOrderIso_cast m n divides (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
-    (fun _ _ ↦ rfl) hcN (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ _ ↦ rfl) (fun _ _ ↦ rfl) hcM 2
+    (fun _ _ ↦ rfl) hcN (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ _ ↦ rfl) (fun _ _ ↦ rfl) 2
 
 end FiniteCRTOrderModulusReductionTest
