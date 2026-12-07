@@ -22,7 +22,9 @@ with logistic regrowth (maximal rate $r$, carrying capacity $K$ shared by uninfe
 
 ## Depends on
 
-- [Threshold and stability of the infected equilibrium](../within-host-effector-t-cell-model/threshold-and-stability-of-the-infected-equilibrium.md)
+- [Stability of the virus-free equilibrium](../within-host-effector-t-cell-model/stability-of-the-virus-free-equilibrium.md)
+- [Existence of a unique infected equilibrium](../within-host-effector-t-cell-model/existence-of-a-unique-infected-equilibrium.md)
+- [Stability of the infected equilibrium](../within-host-effector-t-cell-model/stability-of-the-infected-equilibrium.md)
 
 ## Proof depends on
 
