@@ -41,7 +41,7 @@ abbrev Observations (N L : ℕ) (J : Fin L → ℕ) :=
 def IsSimplex {K L : ℕ} {J : Fin L → ℕ} (p : Frequencies K L J) : Prop :=
   (∀ t j, 0 ≤ p t j) ∧ (∀ t, ∑ j, p t j = 1)
 
-/-- The allele PMF associated to a simplex vector. -/
+/-- The law on alleles that gives allele $j$ probability $p_j$, for a vector $p$ in the simplex. -/
 noncomputable def alleleLaw {n : ℕ} (p : Fin (n + 1) → ℝ)
     (hpos : ∀ j, 0 ≤ p j) (hsum : ∑ j, p j = 1) : PMF (Fin (n + 1)) :=
   PMF.ofFintype (fun j => ENNReal.ofReal (p j)) (by
@@ -66,20 +66,24 @@ noncomputable def frequencyPrior {K L : ℕ} {J : Fin L → ℕ}
     (α : (l : Fin L) → Fin (J l + 1) → ℝ) : Measure (Frequencies K L J) :=
   Measure.pi fun t : Fin (K + 1) × Fin L => dirichletMeasure (α t.2)
 
-/-- Labels and frequency vectors are independent a priori. -/
+/-- The prior: the product of the label prior and the frequency prior. -/
 noncomputable def prior (N K L : ℕ) (J : Fin L → ℕ)
     (α : (l : Fin L) → Fin (J l + 1) → ℝ) :
     Measure (Labels N K × Frequencies K L J) :=
   (labelPrior N K).prod (frequencyPrior α)
 
-/-- The likelihood of both allele copies of one individual in a proposed population. -/
+/-- The likelihood of both allele copies of individual $i$ in population $k$:
+$\prod_l p_{k,l}(a_{il})\, p_{k,l}(b_{il})$, where $(a_{il}, b_{il})$ is the individual's ordered
+genotype at locus $l$ and each frequency is read through `ENNReal.ofReal`. -/
 noncomputable def labelWeight {N K L : ℕ} {J : Fin L → ℕ}
     (x : Observations N L J) (p : Frequencies K L J) (i : Fin N) (k : Fin (K + 1)) :
     ℝ≥0∞ :=
   ∏ l, ENNReal.ofReal (p (k, l) (x (i, l)).1) *
     ENNReal.ofReal (p (k, l) (x (i, l)).2)
 
-/-- The independent diploid likelihood, extended off the simplex by `ENNReal.ofReal`. -/
+/-- The likelihood of the observations given labels $z$ and frequencies $p$: the product over
+individuals $i$ of the likelihood of individual $i$ in population $z_i$, extended off the simplex
+by `ENNReal.ofReal`. -/
 noncomputable def likelihood {N K L : ℕ} {J : Fin L → ℕ}
     (x : Observations N L J) (s : Labels N K × Frequencies K L J) : ℝ≥0∞ :=
   ∏ i, labelWeight x s.2 i (s.1 i)
@@ -92,7 +96,8 @@ noncomputable def modelLaw {N K L : ℕ} {J : Fin L → ℕ}
   Measure.sum fun x : Observations N L J =>
     ((prior N K L J α).withDensity (likelihood x)).map (fun s => (s, x))
 
-/-- Bayes' posterior, with its evidence normalizer supplied by `cond`. -/
+/-- The posterior given observations $x$: the prior weighted by the likelihood of $x$, normalized
+by `cond` to total mass one. -/
 noncomputable def posterior {N K L : ℕ} {J : Fin L → ℕ}
     (α : (l : Fin L) → Fin (J l + 1) → ℝ) (x : Observations N L J) :
     Measure (Labels N K × Frequencies K L J) :=
@@ -126,7 +131,8 @@ noncomputable def individualLabelDraw {N K L : ℕ} {J : Fin L → ℕ}
   else Measure.sum fun k : Fin (K + 1) =>
     (labelWeight x p i k / ∑ k', labelWeight x p i k') • Measure.dirac k
 
-/-- The proposed independent label block draw given observations and frequencies. -/
+/-- The label block draw given observations and frequencies: the labels of the individuals are
+independent, each drawn from its individual label draw. -/
 noncomputable def labelDraw {N K L : ℕ} {J : Fin L → ℕ}
     (x : Observations N L J) (p : Frequencies K L J) : Measure (Labels N K) :=
   Measure.pi fun i : Fin N => individualLabelDraw x p i
@@ -148,10 +154,6 @@ specified by disintegration over the frequency marginal. Zero-evidence label sta
 use an arbitrary uniform extension; the posterior has positive evidence almost
 everywhere. Both Markov block updates, and a frequency-then-label sweep, preserve
 the posterior.
-
-The constructions reuse Hardy–Weinberg `offspring_apply` and Dirichlet–multinomial
-conjugacy `ProbabilityTheory.withDensity_prod_pow_dirichletMeasure`; the latter's
-unnormalized measure must be normalized in the full conditional.
 
 Source: J. K. Pritchard, M. Stephens and P. Donnelly, "Inference of population
 structure using multilocus genotype data", Genetics 155 (2000), 945–959,
