@@ -170930,6 +170930,7 @@
 "RingHom.rightModule_smul": "3c5eff7b40bf4309",
 "RingTheory.Sequence.IsRegular.map_pow": "00531b4a4b9f34b0",
 "RingTheory.Sequence.IsWeaklyRegular.map_pow": "78a28e824e7a9eb5",
+"RozenmanVadhan.derandomized_square": "a556f65db46f844c",
 "RubinSilverberg.IsKleinDatum": "2e891fde49a19b03",
 "RubinSilverberg.Psi3_eval_ne_zero_of_rsFamily": "cc01b0fe86c35872",
 "RubinSilverberg.kleinCurve": "a29007d34d4e74cf",
