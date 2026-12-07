@@ -29101,6 +29101,7 @@
 "Cslib.BusyBeaver.step": "3abfd9e7bbdd2a32",
 "Cslib.BusyBeaver.stepsOf": "81bd354131050d17",
 "Cslib.BusyBeaver.tape_eq_zero_of_abs_gt": "c50e0ab333364fef",
+"Cslib.BusyBeaverComputabilityWanted.exists_machine_computes_unary_wanted": "41a832c5fd8ea606",
 "Cslib.BusyBeaverWanted.busyBeaverOnes_five_wanted": "73c251399d4741ec",
 "Cslib.BusyBeaverWanted.busyBeaverOnes_four_wanted": "ef5024e0626ceb4d",
 "Cslib.BusyBeaverWanted.busyBeaverOnes_three_wanted": "8709b550b3c9ceb5",
