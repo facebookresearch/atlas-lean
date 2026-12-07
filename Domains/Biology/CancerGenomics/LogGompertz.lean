@@ -42,7 +42,10 @@ open Set Filter Topology
 compartment volume `V > 0`, elimination rates `ξ_d > 0`, real thresholds `c_{d,eff}`,
 growth rate `Λ > 0`, potencies `η_{d,q} > 0` and resistance rates `ρ_{d,q} ≥ 0`.
 Drugs are indexed by `D` and cell types by `Q`; initial values and capacities are supplied
-separately on the log scale. -/
+separately on the log scale.
+
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
+Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, the model and its parameters. -/
 structure Model (D Q : Type*) where
   /-- Effect-compartment volume `V` (the paper's `𝒱`). -/
   volume : ℝ
@@ -64,17 +67,23 @@ structure Model (D Q : Type*) where
   potency_pos : ∀ d q, 0 < potency d q
   /-- Rate `ρ_{d,q}` of exponential decay in the effectiveness of drug `d` on type `q`. -/
   resistance : D → Q → ℝ
-  /-- Each decay rate satisfies `0 ≤ ρ_{d,q}`; zero allows constant effectiveness. -/
+  /-- Each decay rate satisfies `0 ≤ ρ_{d,q}`. -/
   resistance_nonneg : ∀ d q, 0 ≤ resistance d q
 
 variable {D Q : Type*}
 
 /-- Effective concentration of drug `d` at concentration `c`: `max 0 (c − threshold d)`.
-It is zero exactly when `c ≤ threshold d`. -/
+
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
+Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, the effective concentration. -/
 noncomputable def Model.effective (m : Model D Q) (d : D) (c : ℝ) : ℝ := max 0 (c - m.threshold d)
 
 /-- For cell type `q` at time `t` and effective concentrations `E`, the forcing is the finite
-sum `F_q(t) = ∑ d, potency d q · exp(−resistance d q · t) · E d`. -/
+sum `F_q(t) = ∑ d, potency d q · exp(−resistance d q · t) · E d`.
+
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
+Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, the forcing term of the log-population
+equation. -/
 noncomputable def Model.forcing [Fintype D] (m : Model D Q) (q : Q) (t : ℝ) (E : D → ℝ) : ℝ :=
   ∑ d, m.potency d q * Real.exp (-m.resistance d q * t) * E d
 
@@ -107,7 +116,10 @@ drug has a unique concentration on `[0,T]` satisfying `C_d(0) = 0` and
 For every cell type `q`, initial value `initial q` and log-capacity `capacity q`, the problem
 `P_q(0) = initial q`, `P′_q(t) = Λ (capacity q − P_q(t)) − F_q(t)` has a unique solution on
 `[0,T]`. Derivatives are taken within `[0,T]`, both uniqueness statements concern only the
-interval, and input rates may be signed. -/
+interval, and input rates may be signed.
+
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
+Optimization with Discrete Dosing”, arXiv:2111.02000v1, §3.3, Theorems 1–2. -/
 theorem Model.wellPosed [Fintype D] (m : Model D Q) {T : ℝ} (hT : 0 ≤ T) (U : D → ℝ → ℝ)
     (hU : ∀ d, ContinuousOn (U d) (Icc 0 T)) (initial capacity : Q → ℝ) :
     (∀ d, WellPosedOn T 0 (fun t c ↦ -m.elim d * c + U d t / m.volume)) ∧
@@ -133,7 +145,9 @@ open MathlibExt.Biology.Biophysics.CompartmentKinetics in
 /-- For every `T` and constant input rate `R`, let `C` be the one-compartment curve
 `CompartmentKinetics.concentration` with clearance `elim d * volume`, volume `volume` and
 initial amount zero. Then `C(0) = 0` and `C′(t) = −elim d · C(t) + R / volume` within
-`[0,T]`. -/
+`[0,T]`.
+
+Derived here: the source does not state this lemma. -/
 theorem Model.solvesOn_concentration (m : Model D Q) (d : D) (R T : ℝ) :
     SolvesOn T 0 (fun _ c ↦ -m.elim d * c + R / m.volume)
       (concentration (m.elim d * m.volume) m.volume R 0) := by
@@ -152,7 +166,10 @@ theorem Model.solvesOn_concentration (m : Model D Q) (d : D) (R T : ℝ) :
 /-- Euler concentration (equation (12b)) with elimination rate `ξ`, volume `V` and step `h`:
 `c(0) = c₀` and `c(s+1) = c(s) − h ξ c(s) + U(s)/V`, where `U(s)` is the amount delivered in
 step `s`, not a rate. The source starts from `c₀ = 0`; an arbitrary `c₀` allows initial
-perturbations. -/
+perturbations.
+
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
+Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, equation (12b). -/
 noncomputable def concentrationEuler (ξ V h : ℝ) (U : ℕ → ℝ) (c₀ : ℝ) : ℕ → ℝ
   | 0 => c₀
   | s + 1 =>
@@ -161,7 +178,10 @@ noncomputable def concentrationEuler (ξ V h : ℝ) (U : ℕ → ℝ) (c₀ : �
 
 /-- Euler log-population (equation (15d)) with growth rate `Λ` and step `h`: `p(0) = p₀` and
 `p(s+1) = p(s) + h (Λ (pCap − p(s)) − F(s))`, where `pCap` is the fixed log-capacity and
-`F(s)` is the forcing applied in step `s`. -/
+`F(s)` is the forcing applied in step `s`.
+
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
+Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, equation (15d). -/
 noncomputable def logEuler (Λ h pCap : ℝ) (F : ℕ → ℝ) (p₀ : ℝ) : ℕ → ℝ
   | 0 => p₀
   | s + 1 =>
@@ -212,7 +232,10 @@ private theorem forced_stable {a h : ℝ} (ha : 0 < a) (hh : 0 < h) (hstep : h <
 volume `V > 0`, the step `0 < h < 2/ξ`, and the per-step amounts satisfy `|U(s)| ≤ B` for
 every `s`, then every Euler concentration trajectory is bounded. The difference between
 trajectories with any two initial values and the same `U` tends to zero as the step index tends
-to infinity. -/
+to infinity.
+
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
+Optimization with Discrete Dosing”, arXiv:2111.02000v1, §3.3, Theorem 3. -/
 theorem concentrationEuler_stable {ξ V h : ℝ} (hξ : 0 < ξ) (hV : 0 < V) (hh : 0 < h)
     (hstep : h < 2 / ξ) {U : ℕ → ℝ} {B : ℝ} (hU : ∀ s, |U s| ≤ B) :
     Stable (concentrationEuler ξ V h U) := by
@@ -229,7 +252,10 @@ theorem concentrationEuler_stable {ξ V h : ℝ} (hξ : 0 < ξ) (hV : 0 < V) (hh
 `0 < h < 2/Λ`, and `|F(s)| ≤ B` for every `s`, then for any fixed log-capacity all Euler
 log-population trajectories are bounded. With the same forcing and capacity, the difference
 between trajectories from any two initial values tends to zero. This includes steps with
-`1/Λ < h < 2/Λ`. -/
+`1/Λ < h < 2/Λ`.
+
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
+Optimization with Discrete Dosing”, arXiv:2111.02000v1, §3.3, Theorem 4. -/
 theorem logEuler_stable {Λ h : ℝ} (hΛ : 0 < Λ) (hh : 0 < h) (hstep : h < 2 / Λ)
     (pCap : ℝ) {F : ℕ → ℝ} {B : ℝ} (hF : ∀ s, |F s| ≤ B) : Stable (logEuler Λ h pCap F) := by
   apply forced_stable hΛ hh hstep (b := fun s ↦ h * (Λ * pCap - F s))
@@ -246,7 +272,10 @@ theorem logEuler_stable {Λ h : ℝ} (hΛ : 0 < Λ) (hh : 0 < h) (hstep : h < 2 
 concentrations `E(d,s)` at step `s`: `p(0) = initial q` and
 `p(s+1) = p(s) + h (Λ (capacity q − p(s)) − F_q(s))`, with the forcing evaluated at the left
 grid time `t = s · h`: `F_q(s) = ∑ d, η_{d,q} exp(−ρ_{d,q} s h) E(d,s)`. A scenario supplies
-the initial values `initial` and the log-capacities `capacity`. -/
+the initial values `initial` and the log-capacities `capacity`.
+
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
+Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, equation (15d). -/
 noncomputable def Model.logPopulation [Fintype D] (m : Model D Q) (h : ℝ)
     (initial capacity : Q → ℝ) (E : D → ℕ → ℝ) (q : Q) : ℕ → ℝ :=
   logEuler m.growth h (capacity q) (fun s ↦ m.forcing q (s * h) (fun d ↦ E d s)) (initial q)
@@ -257,7 +286,10 @@ In each scenario `k`, let `Pᵢ` be the log-population `Model.logPopulation` wit
 profile `Eᵢ`, initial values `initial k` and log-capacities `capacity k`. Then
 `P₁(q,S) ≤ P₂(q,S)` for every cell type `q`.
 The source also assumes feasible solutions and the order at `s = S`; this statement needs
-neither. -/
+neither.
+
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
+Optimization with Discrete Dosing”, arXiv:2111.02000v1, §3.3, Theorem 5. -/
 theorem Model.logPopulation_le_of_profile_le [Fintype D] (m : Model D Q) {K S : ℕ} {h : ℝ}
     (hh : 0 < h) (hstep : m.growth * h ≤ 1) (initial capacity : Fin K → Q → ℝ)
     {E₁ E₂ : D → ℕ → ℝ} (hE : ∀ d s, s < S → E₂ d s ≤ E₁ d s) (k : Fin K) (q : Q) :
