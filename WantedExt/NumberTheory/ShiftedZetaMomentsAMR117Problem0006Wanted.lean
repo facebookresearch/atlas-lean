@@ -101,7 +101,7 @@ presents as removing the ε loss of Chandee's bound in general (Chandee's bounds
 $(\log T)^{\varepsilon}$ loss', Ng, Shen and Wong 'removed the $(\log T)^{\varepsilon}$ loss in the
 special case where $\boldsymbol{\beta}=(\beta,\beta)$', and the paper extends their work 'to
 arbitrary $\boldsymbol{\alpha}$ and $\boldsymbol{\beta}$', quoted as rendered in arXiv:2303.10123v2,
-§1, `\bm` typeset as `\boldsymbol`); the problem list (arXiv:2405.17800v1, Problem 5, p. 6) records
+§1, `\bm` typeset as `\boldsymbol`); the problem list (arXiv:2405.17800v1, Problem 5) records
 'Michael Curran [25] has solved this problem.', https://doi.org/10.1112/mtk.12268; formula
 as rendered in arXiv:2303.10123v2 (`\bm` typeset as `\boldsymbol`), Theorem 1.1, (1) and the Remark
 after Theorem 1.1, https://arxiv.org/html/2303.10123v2;
