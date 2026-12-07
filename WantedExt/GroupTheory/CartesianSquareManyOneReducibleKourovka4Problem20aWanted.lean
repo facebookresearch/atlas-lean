@@ -32,7 +32,7 @@ namespace MathlibExt.GroupTheory.CartesianSquareManyOneReducibleKourovka4Problem
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.20(a) (M. K.
 Valiev). UnsolvedMath record UM-00700230 (`KOU-4.20`, both parts; part a) only here), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Words over a generating set `α` are lists of letters `(a, ε)` (`ε` selects `a` or `a⁻¹`); algorithms
 are Mathlib's computable functions, so `α` carries a `Primcodable` structure (every free group on a
