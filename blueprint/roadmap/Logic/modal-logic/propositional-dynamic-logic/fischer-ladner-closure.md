@@ -34,4 +34,4 @@ applying this definition.
 
 ## Sources
 
-- D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic*, MIT Press, 2000, §6.1, pp. 191–192, clauses (a)–(i), where $B(\alpha,\psi)$ is written $\operatorname{FL}_2([\alpha]\psi)$.
+- D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic*, MIT Press, 2000, §6.1, pp. 191–192, clauses (a)–(i).

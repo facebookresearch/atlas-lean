@@ -12,7 +12,8 @@ To compute $\operatorname{satSearch}(\varphi)$, run the following finite search:
    Boolean matrix to each collected atomic program. All other symbols are interpreted as
    empty.
 2. Evaluate $\varphi$ as an $n$-bit vector by mutual recursion on the formula and program
-   syntax. Use an all-false vector for falsity, pointwise implication for implication, and
+   syntax. An atom evaluates to its assigned truth vector and an atomic program to its
+   assigned matrix. Use an all-false vector for falsity, pointwise implication for implication, and
    for a box take at each world the conjunction of the body bits for all successors in the
    program matrix. For program choice use entrywise disjunction, for sequence use Boolean
    matrix composition in execution order, and for a test use the diagonal matrix of the
