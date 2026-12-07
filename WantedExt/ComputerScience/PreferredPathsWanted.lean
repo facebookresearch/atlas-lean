@@ -20,7 +20,9 @@ set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.BinarySearchTree.PreferredPaths
 
-/-- Root-to-node addresses use `false` for left and `true` for right. -/
+/-- The path code of the node at a root-to-node address (false = left, true = right): the root has
+code 1, and an address whose first step is left (right), followed by an address a, has code 2c
+(2c + 1), where c is the code of a. -/
 def addressIndex : List Bool → PosNum
   | [] => .one
   | false :: address => .bit0 (addressIndex address)
@@ -44,7 +46,9 @@ def rightRegion {n : ℕ} (P : BinaryTree (Fin n)) (address : List Bool) : Set (
 
 /-- A complete BST on all keys: occupied breadth-first positions are exactly `1, …, n`,
 each key occurs once, and left/right descendants are strictly smaller/larger than their root.
-`Fin n` represents the source's `[n]` by `key ↦ key.val + 1`. -/
+`Fin n` represents the source's `[n]` by `key ↦ key.val + 1`.
+Demaine, Harmon, Iacono and Pătraşcu (FOCS 2004, Sec. 2) take the reference tree perfect, with n
+one less than a power of two. -/
 def IsReferenceTree {n : ℕ} (P : BinaryTree (Fin n)) : Prop :=
   (∀ address, (P.get (addressIndex address)).isSome ↔ heapIndex address ≤ n) ∧
   (∀ key, ∃! address, P.get (addressIndex address) = some key) ∧
