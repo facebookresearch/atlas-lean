@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/JacobiAgreementCoprimeLift.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a219ab9810b0917a4ce258baa6557fc751faa1b8acf7cb7866ffcf6c7555e21d", "rationale": "Move the statement and docstring of jacobi_kernel_subset_image_jacobi_eq_legendre from WantedExt/NumberTheory/JacobiZeroSumConstantsWanted.lean and prove it by the Chinese remainder theorem. Name the two sets expressed by the original local notation. The moved docstring retains ATLAS-side documentation whose backport is pending. Also: Prove the Jacobi agreement Davenport constant for a product of two distinct primes at least seven."}
+  ]
+}

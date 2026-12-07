@@ -22,7 +22,7 @@ Graduate biomaterials. At substrate concentrations well below $K_m$, the Michael
 
 The following is a conceptual prerequisite (the rate law used to analyse the assay), not a derivation of the data:
 
-- [Michaelis–Menten rate](../../../../Biology/systems-biology/michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
+- [Michaelis–Menten rate](../../../systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
 
 ## Proof depends on
 

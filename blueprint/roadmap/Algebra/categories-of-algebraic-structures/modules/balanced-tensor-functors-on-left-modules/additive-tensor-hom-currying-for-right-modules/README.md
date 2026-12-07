@@ -1,0 +1,15 @@
+# Additive tensor–Hom currying for right modules
+
+- [Group Curry](group-curry.md)
+- [Group Uncurry](group-uncurry.md)
+- [Group Uncurry mk](group-uncurry-mk.md)
+- [Group Curry mk](group-curry-mk.md)
+- [Group Hom ext](group-hom-ext.md)
+- [Group Tensor Hom Equiv](group-tensor-hom-equiv.md)
+- [Group Curry naturality source](group-curry-naturality-source.md)
+- [Group Curry naturality coefficient](group-curry-naturality-coefficient.md)
+- [Group Hom Obj](group-hom-obj.md)
+- [Group Hom Map](group-hom-map.md)
+- [Group Hom Map apply](group-hom-map-apply.md)
+- [Group Hom Functor](group-hom-functor.md)
+- [Group Tensor Adjunction](group-tensor-adjunction.md)

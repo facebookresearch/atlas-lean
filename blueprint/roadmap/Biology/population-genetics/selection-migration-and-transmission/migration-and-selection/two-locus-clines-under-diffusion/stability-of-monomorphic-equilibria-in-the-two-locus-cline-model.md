@@ -13,6 +13,10 @@ where $\eta_1=\eta_4=-\eta_2=-\eta_3=1$, $D=p_1p_4-p_2p_3$, $w_i=\sum_j w_{ij}p_
 
 The threshold $\lambda_i^*(\rho)$ is nondecreasing in $\rho$, so stronger recombination enlarges the range of selection-to-diffusion ratios over which fixation of the gamete with the highest mean fitness is stable. In the non-generic case where two gametes share the largest average and the other two the smallest, all monomorphic equilibria are linearly unstable for every $\rho\ge0$. In the unscaled model (diffusion $d$, selection $s$, recombination $r$), for fixed $r\ge0$ and $s>0$, $M_i$ is globally asymptotically stable once $d$ is large enough.
 
+## Depends on
+
+- [Linkage disequilibrium of a two-locus gamete law](../../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+
 ## Expansion
 
 At $M_j$ the linearization decouples: each gamete $k$ sharing an allele with $j$ gives a scalar Neumann problem $\Delta\phi+\lambda h\phi+\mu\phi=0$ with indefinite weight $h=s_k-s_j$, while the complementary gamete $\tilde j$ is also fed by recombination and contributes eigenvalues shifted by $+\rho$. For an indefinite weight with $\bar h<0$ the principal eigenvalue is positive for small $\lambda$ and negative beyond a threshold; for $\bar h\ge0$ it is negative for all $\lambda>0$. Only the gamete with the largest spatial average has all its weights with negative mean, which gives instability of the other vertices and a finite threshold for $M_i$. The shift by $\rho$ raises the threshold coming from the complementary gamete, hence the monotonicity in $\rho$.

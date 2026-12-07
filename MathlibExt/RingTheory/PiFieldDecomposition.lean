@@ -145,6 +145,38 @@ private theorem exists_factor_of_surjective {K : Type*} [Field K] {ι : Type*}
   simp only [AlgEquiv.apply_symm_apply, AlgEquiv.trans_apply]
   exact (hcoord x s0).symm
 
+/-- Let $K$ be a field. If $e : \prod_i F_i \to \prod_j G_j$ is a $K$-algebra isomorphism of
+products of fields with finitely many source factors, then each target coordinate $j$ comes from
+one source coordinate $i$: some $K$-algebra isomorphism $F_i \to G_j$ carries $x_i$ to $e(x)_j$
+for every $x$. -/
+private theorem exists_coord_algEquiv {K : Type*} [Field K] {ι : Type*} [Finite ι] {κ : Type*}
+    {F : ι → Type*} [∀ i, Field (F i)] [∀ i, Algebra K (F i)]
+    {G : κ → Type*} [∀ j, Field (G j)] [∀ j, Algebra K (G j)]
+    (e : (∀ i, F i) ≃ₐ[K] (∀ j, G j)) (j : κ) :
+    ∃ i : ι, ∃ ef : F i ≃ₐ[K] G j, ∀ x, ef (x i) = e x j :=
+  exists_factor_of_surjective ((Pi.evalAlgHom K G j).comp e.toAlgHom)
+    ((evalAlgHom_surjective (K := K) (F := G) j).comp e.surjective)
+
+/-- Let $K$ be a field. Let $e : \prod_i F_i \to \prod_j G_j$ be a $K$-algebra isomorphism of
+products of fields, and let $f : J \to I$, $g : I \to J$ come with $K$-algebra isomorphisms
+$F_{f(j)} \to G_j$ carrying $x_{f(j)}$ to $e(x)_j$ and $G_{g(i)} \to F_i$ carrying $y_{g(i)}$ to
+$e^{-1}(y)_i$. Then $g(f(j)) = j$ for every $j$. -/
+private theorem coord_index_leftInverse {K : Type*} [Field K] {ι κ : Type*}
+    {F : ι → Type*} [∀ i, Field (F i)] [∀ i, Algebra K (F i)]
+    {G : κ → Type*} [∀ j, Field (G j)] [∀ j, Algebra K (G j)]
+    (e : (∀ i, F i) ≃ₐ[K] (∀ j, G j)) (f : κ → ι) (g : ι → κ)
+    (ef : ∀ j, F (f j) ≃ₐ[K] G j) (eg : ∀ i, G (g i) ≃ₐ[K] F i)
+    (hf' : ∀ j x, ef j (x (f j)) = e x j) (hg' : ∀ i y, eg i (y (g i)) = e.symm y i) (j : κ) :
+    g (f j) = j := by
+  classical
+  by_contra hne
+  -- `Pi.single j 1` vanishes at `g (f j)`, so `e.symm (Pi.single j 1)` vanishes at `f j`.
+  have h1 : e.symm (Pi.single j (1 : G j)) (f j) = 0 := by
+    rw [← hg', Pi.single_eq_of_ne hne, map_zero]
+  have h2 := hf' j (e.symm (Pi.single j (1 : G j)))
+  rw [AlgEquiv.apply_symm_apply, h1, map_zero, Pi.single_eq_same] at h2
+  exact zero_ne_one h2
+
 /-- **Uniqueness of a finite product of fields up to permutation.** Let $K$ be a field, and let
 $(F_i)_{i \in I}$ and $(G_j)_{j \in J}$ be families of fields that are $K$-algebras, indexed by
 finite types $I$ and $J$. If $e : \prod_{i \in I} F_i \to \prod_{j \in J} G_j$ is an isomorphism
@@ -160,47 +192,11 @@ public theorem exists_indexEquiv_algEquiv
     {G : κ → Type y} [∀ j, Field (G j)] [∀ j, Algebra K (G j)]
     (e : (∀ i, F i) ≃ₐ[K] (∀ j, G j)) :
     ∃ σ : ι ≃ κ, ∀ i, Nonempty (F i ≃ₐ[K] G (σ i)) := by
-  classical
-  have he : Function.Surjective (e.toAlgHom) := by
-    intro y
-    exact ⟨e.symm y, AlgEquiv.apply_symm_apply e y⟩
-  have heSymm : Function.Surjective (e.symm.toAlgHom) := by
-    intro y
-    exact ⟨e y, AlgEquiv.symm_apply_apply e y⟩
-  have hf : ∀ j : κ, ∃ i : ι, ∃ ef : F i ≃ₐ[K] G j, ∀ x, ef (x i) = e x j := by
-    intro j
-    exact exists_factor_of_surjective ((Pi.evalAlgHom K G j).comp e.toAlgHom)
-      ((evalAlgHom_surjective (K := K) (F := G) j).comp he)
-  have hg : ∀ i : ι, ∃ k : κ, ∃ eg : G k ≃ₐ[K] F i, ∀ y, eg (y k) = e.symm y i := by
-    intro i
-    exact exists_factor_of_surjective ((Pi.evalAlgHom K F i).comp e.symm.toAlgHom)
-      ((evalAlgHom_surjective (K := K) (F := F) i).comp heSymm)
-  choose f ef hf' using hf
-  choose g eg hg' using hg
-  have hgf : ∀ j : κ, g (f j) = j := by
-    intro j
-    by_contra hne
-    have h0 : (Pi.single j (1 : G j)) (g (f j)) = 0 := Pi.single_eq_of_ne hne _
-    have h1 : e.symm (Pi.single j (1 : G j)) (f j) = 0 := by
-      have h := hg' (f j) (Pi.single j (1 : G j))
-      rw [h0, map_zero] at h
-      exact h.symm
-    have h2 := hf' j (e.symm (Pi.single j (1 : G j)))
-    rw [AlgEquiv.apply_symm_apply] at h2
-    rw [h1, map_zero, Pi.single_eq_same] at h2
-    exact zero_ne_one h2
-  have hfg : ∀ i : ι, f (g i) = i := by
-    intro i
-    by_contra hne
-    have h0 : (Pi.single i (1 : F i)) (f (g i)) = 0 := Pi.single_eq_of_ne hne _
-    have h1 : e (Pi.single i (1 : F i)) (g i) = 0 := by
-      have h := hf' (g i) (Pi.single i (1 : F i))
-      rw [h0, map_zero] at h
-      exact h.symm
-    have h2 := hg' i (e (Pi.single i (1 : F i)))
-    rw [AlgEquiv.symm_apply_apply] at h2
-    rw [h1, map_zero, Pi.single_eq_same] at h2
-    exact zero_ne_one h2
+  choose f ef hf' using exists_coord_algEquiv e
+  choose g eg hg' using exists_coord_algEquiv e.symm
+  have hgf : ∀ j : κ, g (f j) = j := coord_index_leftInverse e f g ef eg hf' hg'
+  have hfg : ∀ i : ι, f (g i) = i :=
+    coord_index_leftInverse e.symm g f eg ef hg' (by simpa only [AlgEquiv.symm_symm] using hf')
   exact ⟨Equiv.mk g f (fun i => hfg i) (fun j => hgf j), fun i => ⟨(eg i).symm⟩⟩
 
 end PiFieldQuotient

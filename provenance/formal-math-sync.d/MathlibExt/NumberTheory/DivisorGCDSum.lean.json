@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DivisorGCDSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "53be4d5d73209e882edd92285a861156a862c2adf68def1b07fa28c7b163ff9f", "rationale": "Preserve the Formal-Math-derived statement and cited docstring from WantedExt/NumberTheory/ModularInverseProductMeanWanted.lean while proving the Bordellès–Tóth gcd sum identity in ATLAS."}
+  ]
+}

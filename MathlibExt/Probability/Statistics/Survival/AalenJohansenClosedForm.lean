@@ -108,7 +108,9 @@ private lemma hasDerivAt_line (a b : ℝ) :
     HasDerivAt (fun t : ℝ => a + t * b) b 0 := by
   simpa using ((hasDerivAt_id (0 : ℝ)).mul_const b).const_add a
 
-/-- The derivative of one Kaplan–Meier factor along the line `u + t v` at `t = 0`. -/
+/-- If the at-risk coordinate `u (Sum.inr l)` is nonzero, the derivative of the Kaplan–Meier
+factor at `l` along the line `u + t v` at `t = 0` is
+`-(∑ c, cellIncrement u v l c) / u (Sum.inr l)`. -/
 theorem hasDerivAt_factor_line {u : EuclideanSpace ℝ (Cell k r)} {l : Fin k}
     (hl : u (Sum.inr l) ≠ 0) (v : EuclideanSpace ℝ (Cell k r)) :
     HasDerivAt (fun t : ℝ => factor (u + t • v) l)
@@ -123,8 +125,8 @@ theorem hasDerivAt_factor_line {u : EuclideanSpace ℝ (Cell k r)} {l : Fin k}
   simp only [zero_mul, add_zero, cellIncrement, cellRatio, sum_sub_distrib, ← sum_mul, ← sum_div]
   field_simp
 
-/-- The derivative of one Aalen–Johansen ratio `u_{l,c} / u_l` along the line `u + t v` at
-`t = 0`. -/
+/-- If the at-risk coordinate `u (Sum.inr l)` is nonzero, the derivative of the Aalen–Johansen
+ratio `u_{l,c} / u_l` along the line `u + t v` at `t = 0` is `cellIncrement u v l c / u_l`. -/
 theorem hasDerivAt_ratio_line {u : EuclideanSpace ℝ (Cell k r)} {l : Fin k}
     (hl : u (Sum.inr l) ≠ 0) (v : EuclideanSpace ℝ (Cell k r)) (c : Fin r) :
     HasDerivAt (fun t : ℝ => (u + t • v) (Sum.inl (l, c)) / (u + t • v) (Sum.inr l))
@@ -162,7 +164,10 @@ noncomputable def influenceCoeff (u : EuclideanSpace ℝ (Cell k r)) (m : Fin k)
   | (none, j) => fun l _ => kmCoeff u j.1 l
   | (some c, j) => ajCoeff u j.1 c
 
-/-- The coordinate `a` of the derivative of `ajMap m` is the derivative along lines. -/
+/-- If the at-risk coordinates of `u` up to the horizon are nonzero (`u (Sum.inr l) ≠ 0` for
+`l ≤ m`), the coordinate `a` of the derivative of `ajMap m` at `u` in a direction `v` is the
+derivative along the line `u + t v`: if `ajMap m (u + t • v) a = g t` for every `t` and `g` has
+derivative `d` at `0`, then `fderiv ℝ (ajMap m) u v a = d`. -/
 theorem fderiv_ajMap_apply_of_hasDerivAt {m : Fin k} {u : EuclideanSpace ℝ (Cell k r)}
     (hu : ∀ l ≤ m, u (Sum.inr l) ≠ 0) (v : EuclideanSpace ℝ (Cell k r)) (a : Coord k r m)
     {g : ℝ → ℝ} {d : ℝ} (hg : ∀ t : ℝ, ajMap m (u + t • v) a = g t) (h : HasDerivAt g d 0) :
@@ -500,9 +505,10 @@ theorem covariance_influence_eq_incrementCov [IsProbabilityMeasure μ] (m : Fin 
   simp only [influence, fderiv_ajMap_apply hu]
   exact covariance_incrementSum _ _
 
-/-- **Closed form of the influence covariance under the subject law of a sample.** If `W 0` has
-law `μ` under `P`, the covariance of the influence coordinates `a, b` of `W 0` is the increment
-Gram form `incrementCov` of the influence coefficients at the mean cell vector. -/
+/-- **Closed form of the influence covariance under the subject law of a sample.** If `W₀` has
+law `μ` under the probability measure `P` and the at-risk mass at the horizon is nonzero
+(`causeAtRiskMass μ m ≠ 0`), the covariance of the influence coordinates `a, b` of `W₀` is the
+increment Gram form `incrementCov` of the influence coefficients at the mean cell vector. -/
 theorem covariance_influence_comp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {W₀ : Ω → (Fin k × Fin r) × Fin k} (hW : HasLaw W₀ μ P) (m : Fin k)
     (hm : causeAtRiskMass μ m ≠ 0) (a b : Coord k r m) :

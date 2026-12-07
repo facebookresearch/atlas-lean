@@ -90,11 +90,9 @@ formed. -/
 def RatNet.WellFormed (r : RatNet) : Prop :=
   r ≠ [] ∧ ∀ k (hk : k < r.length), RatNode.WellFormed k r[k]
 
-/-- **Table entry.** The stored value `num / den` of the first row whose key is `u`, and `0` when
-no row has key `u`; a later row with the same key is never read. Well-formedness
-(`RatNode.WellFormed`) guarantees that each assignment `u` to the listed parents matches exactly
-one row, so the entry is then the probability `P(node = true | u)`. For the single-row table
-`[([], 2, 1)]` of a parentless node the entry at `[]` is `2`. -/
+/-- **Table entry.** The stored value `num / den` (`0` when `den = 0`) of the first row whose key
+is `u`, and `0` when no row has key `u`; a later row with the same key is never read. For the
+single-row table `[([], 2, 1)]` of a parentless node the entry at `[]` is `2`. -/
 def RatNode.prob (v : RatNode) (u : List Bool) : ℚ :=
   match v.2.find? (fun row => row.1 == u) with
   | some row => (row.2.1 : ℚ) / row.2.2
@@ -2844,7 +2842,9 @@ theorem eval_congr_of_forall_roots_eq {s : CoopSt} {σ₁ σ₂ : ℕ → Bool}
   unfold CoopSt.eval
   rw [evalList_congr_of_forall_roots_eq h]
 
-/-- **Instance evaluation on `3SAT_ex`**: 10 of the 16 assignments of `u₁, …, u₄` satisfy it. -/
+/-- **Instance evaluation on `3SAT_ex`**: the output probability of Cooper's network is `(1/2)^4`
+times the number of assignments of `u₁, …, u₄` under which the network's output node evaluates to
+true. -/
 theorem outProb_cooperEx_card :
     (cooperNet cooperEx).outProb =
       (((Finset.univ : Finset (Fin 4 → Bool)).filter (fun r =>
@@ -3021,7 +3021,7 @@ theorem outProb_cooperEx_card :
   have hC : ((((1 / 2 : ℚ) ^ 4 : ℚ)) : ℝ) = (1 / 2 : ℝ) ^ 4 := by norm_num
   rw [hC]
 
-/-- **Instance evaluation on `3SAT_ex`**: 10 of the 16 assignments of `u₁, …, u₄` satisfy it. -/
+/-- **Instance evaluation on `3SAT_ex`**: the output probability of Cooper's network is `5 / 8`. -/
 theorem outProb_cooperEx : (cooperNet cooperEx).outProb = 5 / 8 := by
   rw [outProb_cooperEx_card]
   have hsem : ∀ r : Fin 4 → Bool, (coopSt cooperEx).eval (fun v => match v with

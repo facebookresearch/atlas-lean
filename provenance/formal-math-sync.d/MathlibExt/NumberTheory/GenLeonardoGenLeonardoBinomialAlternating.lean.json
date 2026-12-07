@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GenLeonardoGenLeonardoBinomialAlternating.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fa8f5d0729358a7b333405ca74d49e93dd8290836be7f26d9f13ec58e511de1e", "rationale": "Move and prove genLeonardo_binomial_sum from WantedExt/NumberTheory/GenLeonardoWanted.lean, preserving the declaration name and statement. Its docstring describes only the two non-alternating identities proved here. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

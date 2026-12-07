@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/KJacobsthalBinet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e25d24b64a087937da12963ffafb02501ca4a805b17ce1aef6a12606664676ad", "rationale": "Move the Binet-type identities from WantedExt/NumberTheory/Recurrences/KJacobsthalIntegralWanted.lean after proving them, preserving the declaration name, statement and docstring. The moved docstring retains the pending documentation backport from the wanted file. Also: Move and prove the k-Jacobsthal addition formulas by specializing both Lucas addition formulas over the integers at (k, -2), preserving the name, statement and docstring and documenting the misprint in Uygun’s equation (2.5). Also: Reuse the companion addition formula made public on main and the public coefficient identities, without unfolding the parameters. Also: Import the module that declares the companion Lucas addition formula directly."}
+  ]
+}

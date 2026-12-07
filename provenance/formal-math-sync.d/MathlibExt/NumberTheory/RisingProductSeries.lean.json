@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/NumberTheory/RisingProductSeries.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "27e6023f8705acb195eaf45851e411966eb4c28ce7336d204c349d6e9b02b603",
+      "rationale": "Move the original definitions without changing their terms and prove the refutation by choosing a rational target and taking finite subsums on disjoint dyadic progressions. Retain the original declaration documentation and source and encoding note."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Cross products and scalar triple products
+
+- [Cross](cross.md)
+- [Inner eq of Lp dot Product](inner-eq-of-lp-dot-product.md)
+- [Cross anticomm](cross-anticomm.md)
+- [Cross self](cross-self.md)
+- [Inner self cross](inner-self-cross.md)
+- [Inner cross self](inner-cross-self.md)
+- [Inner cross permutation](inner-cross-permutation.md)
+- [Inner cross eq det](inner-cross-eq-det.md)
+- [Inner cross cross](inner-cross-cross.md)
+- [Cross cross eq smul sub smul](cross-cross-eq-smul-sub-smul.md)
+- [Cross cross cross eq inner smul](cross-cross-cross-eq-inner-smul.md)
+- [Norm cross](norm-cross.md)
+- [Linear Independent of inner cross ne zero](linear-independent-of-inner-cross-ne-zer.md)
+- [Exists linear Isometry Equiv of inner eq](exists-linear-isometry-equiv-of-inner-eq.md)

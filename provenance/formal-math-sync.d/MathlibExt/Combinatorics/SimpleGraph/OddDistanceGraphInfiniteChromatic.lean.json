@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/OddDistanceGraphInfiniteChromatic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a79c63724dc44ae73b463095c9189b802bbcc62c9c3d8981f990a425edc1fe27", "rationale": "Moved from WantedExt/GraphTheory/OddDistanceGraphInfiniteChromaticWanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GraphTheory/OddDistanceGraphInfiniteChromaticWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

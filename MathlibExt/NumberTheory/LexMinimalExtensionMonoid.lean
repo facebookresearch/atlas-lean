@@ -15,6 +15,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.NumberTheory.FrobeniusNumber
 import Mathlib.Order.Int.LeastGreatest
 public import MathlibExt.NumberTheory.BinomidIndex
+import MathlibExt.NumberTheory.BinomidIndexAdd
 
 /-!
 # The monoid of lex-minimal extensions
@@ -23,19 +24,33 @@ We use zero-based indexing for the binomid indices of Caalim and Tanaka. The gcd
 maximizing prefix lengths divides every length attaining the same average in a lex-minimal
 extension. For a nonempty prefix, this gcd is the least positive eventual period. We also show
 that the atoms of an atom-generated submonoid of natural-valued functions form its unique basis.
+In the submonoid of all lex-minimal extensions, the atomic binomid indices that are lex-minimal
+extensions form its unique basis: splitting a nonzero element into nonzero summands decreases the
+sum on a fixed determining prefix.
 
 For a lex-minimal extension of a prefix of length $m \ge 1$ and a capacity $c \ge 1$, the $c$-th
 partial sum is the optimal unbounded knapsack value, attained at total weight $c$, with the
-first $m$ partial sums as values and their lengths as weights.
+first $m$ partial sums as values and their lengths as weights. For the lex-minimal extension
+of any prefix of length $k \ge 1$, the same tight splits give a path on every interval $(k,l]$,
+with $l$ arbitrary.
+
+For a sequence of nonnegative integers whose first $k ≥ 1$ entries have superadditive partial
+sums, lexicographic minimality among binomid extensions is equivalent to superadditivity and
+attainment at a positive split at every length $r > k$.
 
 ## References
 
 * Jonathan Caalim and Yu-ichi Tanaka, *Generalized Binomial Coefficients and the Monoid of
   Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113, pp. 1–14.
-  The knapsack result is Proposition 2 (pp. 4–5), which uses Proposition 1 for the tight split.
+  The partial-sum criterion is Proposition 1(2) (p. 3); the knapsack result is Proposition 2
+  (pp. 4–5), and the tight-split path is Lemma 4 (p. 12). For the basis result
+  (Proposition 5, first claim, p. 11), we use the
+  fixed-prefix summand property (Proposition 3, pp. 9–10) and the atom-basis criterion
+  (Proposition 4, p. 11).
 * Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite Binomid
   Index*, INTEGERS 24 (2024), Article A53, pp. 1–13, Lemma 1 (p. 5): the partial-sum criterion
-  and recurrence behind Proposition 1 of the later paper.
+  and recurrence behind Proposition 1 of the later paper; Proposition 2 is the greedy
+  construction used for the converse.
 -/
 
 namespace MetaMathlibExt
@@ -65,6 +80,19 @@ public noncomputable def maxAverageIndices (η : ℕ → ℕ) (m : ℕ) : Finset
   open scoped Classical in
   (Finset.Icc 1 m).filter fun i =>
     ∀ j ∈ Finset.Icc 1 m, binomidAverage η j ≤ binomidAverage η i
+
+/-- **Maximal-average membership via natural-number inequalities.** A length `k` maximizes
+prefix average among the lengths from `1` to `m` exactly when it lies in that range and for each
+length `i` in the range, the sum at `k` times `i` is at least the sum at `i` times `k`. -/
+public theorem mem_maxAverageIndices_iff {η : ℕ → ℕ} {m k : ℕ} :
+    k ∈ maxAverageIndices η m ↔
+      k ∈ Finset.Icc 1 m ∧ ∀ i ∈ Finset.Icc 1 m,
+        (∑ l ∈ Finset.range i, η l) * k ≤ (∑ l ∈ Finset.range k, η l) * i := by
+  classical
+  simp only [maxAverageIndices, Finset.mem_filter]
+  constructor <;> rintro ⟨hk, h⟩ <;> refine ⟨hk, fun i hi => ?_⟩
+  · exact (binomidAverage_le_iff (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hk).1).mp (h i hi)
+  · exact (binomidAverage_le_iff (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hk).1).mpr (h i hi)
 
 /-- **Maximal-average indices for $m = 1$.** Let $\eta = (e_1, e_2, \dots)$ be a sequence of
 nonnegative integers and $A_i = (e_1 + \dots + e_i)/i$. For $m = 1$, the set of indices
@@ -135,6 +163,39 @@ private theorem exists_tight_split {η : ℕ → ℕ} {m r : ℕ}
     · exact (hearly j h).not_gt hlt
     · exact (not_lt_of_gt hdrop) hlt
     · exact (hj n h).not_gt hdrop
+
+end IsLexMinimalExtensionOf
+
+/-- **Late partial sums of a lex-minimal extension split.** Let $k \ge 1$, let
+$\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $k$ entries, and write
+$S_i = e_1 + \dots + e_i$. Then for every $l$ there is a map
+$\pi \colon \mathbb{N} \to \mathbb{N}$
+such that $1 \le \pi(i) < i$ and $S_i = S_{\pi(i)} + S_{i - \pi(i)}$ for every $i$ with
+$k < i \le l$.
+
+The paper takes the specific bound $l = l(k)$ from its proof of Lemma 5 (p. 12); the
+statement here holds for every $l$.
+
+Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
+of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
+Lemma 4 (`integers-2026-A113-lem-4`). -/
+public theorem IsLexMinimalExtensionOf.exists_path {η : ℕ → ℕ} {k : ℕ}
+    (hη : IsLexMinimalExtensionOf η k) (hk : 1 ≤ k) (l : ℕ) :
+    ∃ π : ℕ → ℕ, ∀ i, k < i → i ≤ l → 1 ≤ π i ∧ π i < i ∧
+      ∑ t ∈ Finset.range i, η t
+        = ∑ t ∈ Finset.range (π i), η t + ∑ t ∈ Finset.range (i - π i), η t := by
+  classical
+  let S := IsLexMinimalExtensionOf.prefixSum η
+  have hsplit (i : ℕ) (hi : k < i) :
+      ∃ a : ℕ, 1 ≤ a ∧ a < i ∧ S i = S a + S (i - a) := by
+    obtain ⟨a, b, ha, hb, hab, heq⟩ := hη.exists_tight_split hk hi
+    have hsub : i - a = b := by omega
+    exact ⟨a, ha, by omega, by simpa only [hsub] using heq.symm⟩
+  choose a ha using hsplit
+  refine ⟨fun i => if hi : k < i then a i hi else 0, fun i hi _ => ?_⟩
+  simpa only [dite_eq_left hi] using ha i hi
+
+namespace IsLexMinimalExtensionOf
 
 /-- **Partial sums of a lex-minimal extension solve a knapsack problem.** Let $m \ge 1$, let
 $\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, and write
@@ -219,6 +280,71 @@ private theorem prefixSum_bound_and_dvd {η : ℕ → ℕ} {m j : ℕ}
       exact dvd_add (ha_dvd ha_eq) (hb_dvd hb_eq)
 
 end IsLexMinimalExtensionOf
+
+/-- **Partial-sum criterion for lex-minimal extensions.** Let $k \ge 1$, let
+$\eta = (e_1, e_2, \dots)$ be a sequence of nonnegative integers and write
+$S_i = e_1 + \dots + e_i$. Suppose $S_i + S_j \le S_{i+j}$ for all $i, j \ge 1$ with
+$i + j \le k$. Then $\eta$ is the lex-minimal extension of $(e_1, \dots, e_k)$ if and only if,
+for every $r > k$, $S_i + S_j \le S_r$ for all $i, j \ge 1$ with $i + j = r$, with equality for
+at least one such pair $(i, j)$.
+
+In the paper's notation, the condition says that $\Delta_\eta(r) = 0$ for every $r > k$, where
+$\Delta_\eta(r) = \min \{S_r - S_i - S_j : i + j = r,\ i, j \ge 1\}$.
+
+Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
+of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
+Proposition 1 (`integers-2026-A113-prop-1`). -/
+public theorem isLexMinimalExtensionOf_iff_forall_lt {η : ℕ → ℕ} {k : ℕ}
+    (hk : 1 ≤ k)
+    (hpre : ∀ i j : ℕ, 1 ≤ i → 1 ≤ j → i + j ≤ k →
+      ∑ l ∈ Finset.range i, η l + ∑ l ∈ Finset.range j, η l
+        ≤ ∑ l ∈ Finset.range (i + j), η l) :
+    IsLexMinimalExtensionOf η k ↔ ∀ r : ℕ, k < r →
+      (∀ i j : ℕ, 1 ≤ i → 1 ≤ j → i + j = r →
+        ∑ l ∈ Finset.range i, η l + ∑ l ∈ Finset.range j, η l
+          ≤ ∑ l ∈ Finset.range r, η l) ∧
+      ∃ i j : ℕ, 1 ≤ i ∧ 1 ≤ j ∧ i + j = r ∧
+        ∑ l ∈ Finset.range i, η l + ∑ l ∈ Finset.range j, η l
+          = ∑ l ∈ Finset.range r, η l := by
+  constructor
+  · intro hη r hr
+    refine ⟨?_, IsLexMinimalExtensionOf.exists_tight_split hη hk hr⟩
+    intro i j _ _ hij
+    exact hij ▸ IsLexMinimalExtensionOf.prefixSum_superadditive hη.isBinomidIndex i j
+  · intro h
+    have hsplit (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
+        (∑ i ∈ Finset.range a, η i) + (∑ i ∈ Finset.range b, η i) ≤
+          ∑ i ∈ Finset.range (a + b), η i := by
+      by_cases hle : a + b ≤ k
+      · exact hpre a b ha hb hle
+      · exact (h (a + b) (lt_of_not_ge hle)).1 a b ha hb rfl
+    have hstep (j b : ℕ) (hb : 1 ≤ b) :
+        (∑ i ∈ Finset.range (j + 1), η i) =
+          (∑ i ∈ Finset.range (j + 1 - b), η i) +
+          (η j + ∑ i ∈ Finset.Ico (j + 1 - b) j, η i) := by
+      rw [← Finset.sum_range_add_sum_Ico η (Nat.sub_le (j + 1) b),
+        Finset.sum_Ico_succ_top (show j + 1 - b ≤ j by omega),
+        Nat.add_comm (η j)]
+    apply isLexMinimalExtensionOf_of_greedy hk
+    · intro b n hbn hnk
+      rcases eq_or_lt_of_le hbn with rfl | hbn
+      · simp
+      rcases Nat.eq_zero_or_pos b with rfl | hb
+      · simp
+      have hle := hpre (n - b) b (by omega) hb (by omega)
+      rw [Nat.sub_add_cancel hbn.le, ← Finset.sum_range_add_sum_Ico η (Nat.sub_le n b)] at hle
+      exact Nat.le_of_add_le_add_left hle
+    · intro j hj b hb hbj
+      have hle := hsplit (j + 1 - b) b (by omega) hb
+      rw [Nat.sub_add_cancel (by omega : b ≤ j + 1), hstep j b hb] at hle
+      exact Nat.le_of_add_le_add_left hle
+    · intro j hj
+      obtain ⟨a, b, ha, hb, hab, heq⟩ := (h (j + 1) (by omega)).2
+      refine ⟨b, hb, by omega, ?_⟩
+      have ha' : j + 1 - b = a := by omega
+      have hstep' := hstep j b hb
+      rw [ha'] at hstep'
+      simpa only [ha'] using Nat.add_left_cancel (heq.trans hstep')
 
 /-- **Every index with maximal average is a multiple of the gcd of those up to $m$.** Let
 $m \ge 0$, let $\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries,
@@ -575,6 +701,86 @@ public theorem IsLexMinimalExtensionOf.of_add {η₁ η₂ : ℕ → ℕ} {k : �
     (h₂ : IsBinomidIndex η₂) :
     IsLexMinimalExtensionOf η₁ k ∧ IsLexMinimalExtensionOf η₂ k :=
   ⟨h.left_of_add h₁ h₂, left_of_add (add_comm η₁ η₂ ▸ h) h₂ h₁⟩
+
+/-- A lex-minimal extension of a length-$k$ prefix is a finite sum of atomic binomid indices
+that are themselves lex-minimal extensions of length-$k$ prefixes.
+
+Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid of
+Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
+proof of Proposition 5. -/
+public theorem IsLexMinimalExtensionOf.mem_closure_atomicExtensions {η : ℕ → ℕ} {k : ℕ}
+    (hη : IsLexMinimalExtensionOf η k) :
+    η ∈ AddSubmonoid.closure {x | IsAtomicBinomidIndex x ∧ IsLexMinimalExtensionOf x k} := by
+  classical
+  let S (x : ℕ → ℕ) := ∑ i ∈ Finset.range k, x i
+  -- A zero prefix sum determines the zero extension, even when the prefix is empty.
+  have hpos {x : ℕ → ℕ} (hx : IsLexMinimalExtensionOf x k) (hne : x ≠ 0) : 0 < S x := by
+    by_contra! hz
+    apply hne (hx.eq_of_prefix_eq (isLexMinimalExtensionOf_zero k) ?_)
+    intro i hi
+    have hle : x i ≤ S x := Finset.single_le_sum (fun _ _ => Nat.zero_le _)
+      (Finset.mem_range.mpr hi)
+    exact Nat.eq_zero_of_le_zero (hle.trans hz)
+  generalize hS : S η = n
+  induction n using Nat.strong_induction_on generalizing η with
+  | ind n ih =>
+    by_cases hzero : η = 0
+    · rw [hzero]
+      exact AddSubmonoid.zero_mem _
+    by_cases hatom : IsAtomicBinomidIndex η
+    · exact AddSubmonoid.subset_closure ⟨hatom, hη⟩
+    rw [IsAtomicBinomidIndex, and_iff_right hη.isBinomidIndex, and_iff_right hzero] at hatom
+    push Not at hatom
+    obtain ⟨y, z, hy, hz, rfl, hy₀, hz₀⟩ := hatom
+    obtain ⟨hy', hz'⟩ := hη.of_add hy hz
+    have hadd : S y + S z = n := by
+      simpa only [S, Pi.add_apply, Finset.sum_add_distrib] using hS
+    exact add_mem (ih _ (hadd ▸ Nat.lt_add_of_pos_right (hpos hz' hz₀)) hy' rfl)
+      (ih _ (hadd ▸ Nat.lt_add_of_pos_left (hpos hy' hy₀)) hz' rfl)
+
+/-- **Basis of the monoid of lex-minimal extensions.** Let $L$ be the set of lex-minimal
+extensions, viewed inside the sequences of nonnegative integers under componentwise addition.
+A set $B$ of sequences of nonnegative integers is a basis of $L$ if and only if $B$ is the set
+of nonzero atomic binomid indices that belong to $L$. Hence that set is the unique basis of $L$.
+
+Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
+of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
+Proposition 5 (`integers-2026-A113-prop-5`). -/
+public theorem isAddMonoidBasis_lexMinimalExtensions_iff (B : Set (ℕ → ℕ)) :
+    IsAddMonoidBasis {η | IsLexMinimalExtension η} B ↔
+      B = {η | IsAtomicBinomidIndex η ∧ IsLexMinimalExtension η} := by
+  let L : AddSubmonoid (ℕ → ℕ) :=
+    { carrier := {η | IsLexMinimalExtension η}
+      zero_mem' :=
+        isLexMinimalExtension_iff_exists_pos.mpr ⟨1, Nat.one_pos, isLexMinimalExtensionOf_zero 1⟩
+      add_mem' := fun h₁ h₂ => IsLexMinimalExtension.add h₁ h₂ }
+  let A : Set (ℕ → ℕ) := {η | IsAtomicBinomidIndex η ∧ IsLexMinimalExtension η}
+  have hAtoms :
+      {x | x ∈ L ∧ x ≠ 0 ∧ ∀ y ∈ L, ∀ z ∈ L, x = y + z → y = 0 ∨ z = 0} = A := by
+    ext x
+    constructor
+    · rintro ⟨hx, hzero, hsplit⟩
+      obtain ⟨k, hk, hmin⟩ := isLexMinimalExtension_iff_exists_pos.mp hx
+      refine ⟨⟨hmin.isBinomidIndex, hzero, ?_⟩, hx⟩
+      intro y z hy hz heq
+      have hsum : IsLexMinimalExtensionOf (y + z) k := heq ▸ hmin
+      obtain ⟨hy', hz'⟩ := hsum.of_add hy hz
+      exact hsplit y (isLexMinimalExtension_iff_exists_pos.mpr ⟨k, hk, hy'⟩)
+        z (isLexMinimalExtension_iff_exists_pos.mpr ⟨k, hk, hz'⟩) heq
+    · rintro ⟨hx, hlex⟩
+      refine ⟨hlex, hx.2.1, ?_⟩
+      intro y hy z hz heq
+      exact hx.2.2 y z (isLexMinimalExtension_iff_exists_pos.mp hy).choose_spec.2.isBinomidIndex
+        (isLexMinimalExtension_iff_exists_pos.mp hz).choose_spec.2.isBinomidIndex heq
+  have hgen : ∀ x ∈ L, x ∈ AddSubmonoid.closure A := by
+    intro x hx
+    obtain ⟨k, hmin⟩ := (show IsLexMinimalExtension x from hx)
+    have hsubset : {y | IsAtomicBinomidIndex y ∧ IsLexMinimalExtensionOf y k} ⊆ A :=
+      fun _ hy => ⟨hy.1, k, hy.2⟩
+    exact AddSubmonoid.closure_mono hsubset hmin.mem_closure_atomicExtensions
+  rw [← hAtoms] at hgen
+  change IsAddMonoidBasis (L : Set (ℕ → ℕ)) B ↔ B = A
+  rw [isAddMonoidBasis_iff_eq_atoms L hgen, hAtoms]
 
 end
 

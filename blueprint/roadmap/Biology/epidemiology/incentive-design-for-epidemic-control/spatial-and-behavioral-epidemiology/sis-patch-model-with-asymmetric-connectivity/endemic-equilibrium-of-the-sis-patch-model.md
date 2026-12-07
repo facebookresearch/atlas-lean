@@ -11,7 +11,7 @@ The paper also gives a necessary and sufficient condition (in terms of an auxili
 
 - [SIS patch model and its basic reproduction number](sis-patch-model-and-its-basic-reproduction-number.md)
 - [Monotonicity and limits of R0 in the infected dispersal rate](monotonicity-and-limits-of-r0-in-the-infected-dispersal-rate.md)
-- [Endemic equilibrium of the SIS model](../../../sis-epidemic-model/is-solution-const-endemic.md)
+- [Endemic equilibrium of the SIS model](../../../sir-seir-and-sis-models/sis-epidemic-model/is-solution-const-endemic.md)
 
 ## Expansion
 

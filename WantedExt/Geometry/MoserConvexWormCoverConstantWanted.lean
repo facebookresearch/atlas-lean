@@ -12,6 +12,9 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.MoserWormCover
 public import MathlibExt.Geometry.MoserWormCover.HalfDisk
 public import MathlibExt.Geometry.MoserWormCover.HalfSemidisk
+public import MathlibExt.Geometry.MoserWormCover.MinimalConvexCover
+public import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour
+public import MathlibExt.Geometry.MoserConvexWormCoverConstantUpperBoundWetzel1973Holds
 
 /-!
 # Moser's convex worm cover constant: literature requests
@@ -21,13 +24,18 @@ Wetzel's sector covers unit arcs (2021); Fässler and Orponen,
 Curve packing and modulus estimates (2018).
 
 The completed geometry is imported from its canonical upstream implementation.
-The 18 remaining literature propositions have corresponding proof requests.
+The remaining literature propositions have corresponding proof requests.
 Two conditional witness corollaries stay with their source claims.
 There is no source-supplied exact-value conjecture. The PWW2007 polygonal-testing
 companion remains an explicit partial-scope gap.
 
 The covering results for the disk and half-disk of diameter one are in the imported modules
 `MathlibExt.Geometry.MoserWormCover.HalfDisk` and `MathlibExt.Geometry.MoserWormCover.HalfSemidisk`.
+The upper bound `upperBoundPiOverFour` and its proof (`upperBoundPiOverFour_holds`) are in
+`MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour`, which this module imports.
+The upper bound `upperBoundWetzel1973` and its proof (`upperBoundWetzel1973_holds`) are in
+`MathlibExt.Geometry.MoserConvexWormCoverConstantUpperBoundWetzel1973Holds`, which this module
+imports.
 -/
 
 @[expose] public section
@@ -36,38 +44,6 @@ open MeasureTheory Set
 
 namespace MoserConvexWormCoverConstant
 
-/-- **Proposition: the convex worm cover constant is at most π/4.** A unit arc is a
-continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover
-constant is the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$
-that contain, for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by
-a translation. This proposition states that the convex worm cover constant is at most $\pi/4$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def upperBoundPiOverFour : Prop := convexWormCoverConstant ≤ Real.pi / 4
-
-/-- **Proposition: the convex worm cover constant is at most π/8.** A unit arc is a
-continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover
-constant is the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$
-that contain, for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by
-a translation. This proposition states that the convex worm cover constant is at most $\pi/8$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def upperBoundPiOverEight : Prop := convexWormCoverConstant ≤ Real.pi / 8
-
-/-- **Proposition: the convex worm cover constant is at most 0.34501.** A unit arc is a
-continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover
-constant is the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$
-that contain, for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by
-a translation. This proposition states that the convex worm cover constant is at most $0.34501$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def upperBoundWetzel1973 : Prop := convexWormCoverConstant ≤ (34501 : ℝ) / 100000
 
 /-- **Statement of Gerriets' upper bound $0.3214$ for convex worm covers.** The proposition that
 Moser's convex worm cover constant, the infimum of the areas of convex planar sets containing a
@@ -156,23 +132,6 @@ adaptation.
 -/
 def lowerBoundKhandhawitPagonakisSriswasdi2013 : Prop :=
   (232239 : ℝ) / 1000000 ≤ convexWormCoverConstant
-
-/-- **The minimal-convex-cover claim.** Call a nonempty convex set $\Omega \subseteq \mathbb{C}$ a
-convex universal cover if every continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length
-exactly $1$ can be moved into $\Omega$ by some rotation followed by a translation, and let the
-convex worm cover constant be the infimum of the areas (Lebesgue measures) of all convex
-universal covers, which is a finite real number. This is the proposition that some convex
-universal cover has area equal to the convex worm cover constant.
-
-Attainment of the minimum is a claim to be proved; it is not built into the definition of the
-constant.
-
-Source:
-Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc adaptation.
--/
-def minimalConvexCoverExists : Prop :=
-  ∃ Ω : Set ℂ, IsConvexUniversalCover Ω ∧
-    volume Ω = ENNReal.ofReal convexWormCoverConstant
 
 /-- **The Norwood–Poole cover claim.** Call a nonempty set $\Omega \subseteq \mathbb{C}$ a
 universal cover if every continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$
@@ -271,35 +230,6 @@ theorem nonconvexUpperBoundPloymaklamWichiramala2018_of_cover
     nonconvexUpperBoundPloymaklamWichiramala2018 :=
   nonconvexUpperBound_of_cover (by norm_num) h
 
-/-- **The convex worm cover constant is at most π/4.** A unit arc is a continuous
-curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover constant,
-the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$ that contain,
-for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by a translation,
-is at most $\pi/4$.
-
-Source: Optimization Problems, constant 13a, closed claim `upperBoundPiOverFour`.
--/
-theorem_wanted upperBoundPiOverFour_holds : upperBoundPiOverFour
-
-/-- **The convex worm cover constant is at most π/8.** A unit arc is a continuous
-curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover constant,
-the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$ that contain,
-for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by a translation,
-is at most $\pi/8$.
-
-Source: Optimization Problems, constant 13a, closed claim `upperBoundPiOverEight`.
--/
-theorem_wanted upperBoundPiOverEight_holds : upperBoundPiOverEight
-
-/-- **The convex worm cover constant is at most 0.34501.** A unit arc is a continuous
-curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover constant,
-the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$ that contain,
-for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by a translation,
-is at most $0.34501$.
-
-Source: Optimization Problems, constant 13a, closed claim `upperBoundWetzel1973`.
--/
-theorem_wanted upperBoundWetzel1973_holds : upperBoundWetzel1973
 
 /-- **Gerriets' upper bound for the convex worm cover constant.** Moser's convex worm cover
 constant, the infimum of the areas of convex planar sets containing a rotated and translated copy
@@ -375,17 +305,6 @@ Source: Optimization Problems, constant 13a, closed claim
 -/
 theorem_wanted lowerBoundKhandhawitPagonakisSriswasdi2013_holds :
     lowerBoundKhandhawitPagonakisSriswasdi2013
-
-/-- **A minimal convex cover for unit arcs exists.** Call a nonempty convex set
-$\Omega \subseteq \mathbb{C}$ a convex universal cover if every continuous curve
-$\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$ can be moved into $\Omega$ by some rotation
-followed by a translation, and let the convex worm cover constant be the infimum of the areas
-(Lebesgue measures) of all convex universal covers, which is a finite real number. Then some
-convex universal cover has area equal to the convex worm cover constant.
-
-Source: Optimization Problems, constant 13a, closed claim `minimalConvexCoverExists`.
--/
-theorem_wanted minimalConvexCoverExists_holds : minimalConvexCoverExists
 
 /-- **Norwood–Poole universal cover for unit arcs.** There is a nonempty set
 $\Omega \subseteq \mathbb{C}$ of area (Lebesgue outer measure) at most $0.260437$ such that every

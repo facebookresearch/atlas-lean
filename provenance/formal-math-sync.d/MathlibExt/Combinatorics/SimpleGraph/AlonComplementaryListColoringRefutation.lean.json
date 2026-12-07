@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/AlonComplementaryListColoringRefutation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0ce41b9bc910ca5487cee5e60e4181d59014a63609e2d5f56d3fbe43f941fbf4", "rationale": "Split the lower-bound claim, its companion, and the refutation statement from WantedExt/GraphTheory/ErdosProblem753Wanted.lean, and prove the refutation using the existing Alon upper bound. Also: State the existential counterexample in the theorem docstring and distinguish it from the eventual comparison used in the proof."}
+  ]
+}

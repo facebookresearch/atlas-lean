@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Topology/Category/TopCat/Colimits/FilteredClosedColimit.lean", "disposition": "diverged", "published_sha256": "ca61f46ba3e9c0bfcada60f39f84615d69ecd71365f000b400f2da6c32c75d23", "upstream_sha256": "d48a1d386518ee55a4da4fe1f6c0b59ce65536ecfd470f67bdb88b9afeb7ffd2", "upstream_commit": "290ce6981c6a215c5892666d549a63ed130bd178", "rationale": "Publish the filtered closed-colimit theorem from upstream snapshot 290ce6981c6a215c5892666d549a63ed130bd178 without moving the newer shared sync snapshot; retain its original module origin and reviewed Lean bytes.", "backport": "not-needed"}
+  ]
+}

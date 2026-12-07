@@ -265,6 +265,15 @@ theorem kummerHom_apply_mk (a : Kˣ) (α : Lˣ)
 
 variable [FiniteDimensional K L] [IsGalois K L]
 
+/-- In a finite Galois extension `L/K`, a unit of `L` fixed by every `K`-automorphism of `L`
+is the image of a unit of `K`. -/
+private lemma exists_unit_algebraMap_eq_of_fixed {u : Lˣ}
+    (h : ∀ σ : L ≃ₐ[K] L, σ (u : L) = u) :
+    ∃ c : Kˣ, algebraMap K L (c : K) = (u : L) := by
+  obtain ⟨c, hc⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (u : L)).mpr h
+  have hc0 : c ≠ 0 := (map_ne_zero (algebraMap K L)).mp (hc ▸ u.ne_zero)
+  exact ⟨Units.mk0 c hc0, hc⟩
+
 theorem exists_kummerCocycle_eq_of_isMulCocycle1
     {f : (L ≃ₐ[K] L) → Lˣ} (hf : IsMulCocycle₁ f)
     (hfp : ∀ σ : L ≃ₐ[K] L, f σ ^ p = 1) :
@@ -279,14 +288,8 @@ theorem exists_kummerCocycle_eq_of_isMulCocycle1
       rw [← hα σ, div_pow, mul_div_assoc']
       rw [mul_comm, mul_div_assoc, div_self', mul_one]
     rw [h1, hfp σ, mul_one]
-  obtain ⟨c, hc⟩ :=
-    (IsGalois.mem_range_algebraMap_iff_fixed ((α ^ p : Lˣ) : L)).mpr hfix
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    exact (α ^ p).ne_zero (by rw [← hc, map_zero])
-  exact ⟨Units.mk0 c hc0, α,
-    by rw [Units.val_mk0, hc, Units.val_pow_eq_pow_val],
-    fun σ => (hα σ).symm⟩
+  obtain ⟨a, ha⟩ := exists_unit_algebraMap_eq_of_fixed hfix
+  exact ⟨a, α, by rw [ha, Units.val_pow_eq_pow_val], fun σ => (hα σ).symm⟩
 
 theorem exists_kummerClass_eq (x : H1 (kummerRep K L p)) :
     ∃ (a : Kˣ) (α : Lˣ) (hα : algebraMap K L (a : K) = (α : L) ^ p),
@@ -337,16 +340,12 @@ theorem exists_pow_eq_iff_exists_rootOfUnity_coboundary
         div_eq_div_iff_mul_eq_mul.mp (hζ σ)
       rw [mul_comm (α : Lˣ) (σ • ζ)]
       exact h1.symm
-    obtain ⟨c, hc⟩ :=
-      (IsGalois.mem_range_algebraMap_iff_fixed ((α / ζ : Lˣ) : L)).mpr hfix
-    have hc0 : c ≠ 0 := by
-      rintro rfl
-      exact (α / ζ).ne_zero (by rw [← hc, map_zero])
-    refine ⟨Units.mk0 c hc0, ?_⟩
+    obtain ⟨b, hb⟩ := exists_unit_algebraMap_eq_of_fixed hfix
+    refine ⟨b, ?_⟩
     ext
-    rw [Units.val_pow_eq_pow_val, Units.val_mk0]
+    rw [Units.val_pow_eq_pow_val]
     apply (algebraMap K L).injective
-    rw [map_pow, hc, hα, Units.val_div_eq_div_val, div_pow,
+    rw [map_pow, hb, hα, Units.val_div_eq_div_val, div_pow,
       ← Units.val_pow_eq_pow_val, ← Units.val_pow_eq_pow_val, hζp,
       Units.val_one, div_one]
 
@@ -387,8 +386,10 @@ theorem kummerHom_surjective (p : ℕ) :
   rw [kummerHom_apply_mk a α hα, ← hx]
   exact ofAdd_toAdd x
 
-/-- The first cohomology of the roots-of-unity representation has the
-same cardinal as the Kummer quotient `Δ / Kˣⁿ`. -/
+/-- Kummer theory: for a finite Galois extension `L/K` and a natural number `p`, the first
+cohomology of the Galois group with coefficients in the `p`-th roots of unity of `L` has the same
+`Nat.card` as the quotient of `Δ` by its subgroup of `p`-th powers of elements of `Kˣ`, where `Δ`
+is the subgroup of `Kˣ` of elements that become `p`-th powers in `L`. -/
 theorem natCard_H1_eq_natCard_quotient (p : ℕ) :
     Nat.card (H1 (kummerRep K L p))
       = Nat.card (powerSubgroup K L p ⧸
