@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Basic.Real.Basic
+import Mathlib.Order.Fin.InsertNth
 
 @[expose] public section
 
@@ -206,14 +207,8 @@ theorem idx_le_last {N k : ℕ} {q : Fin N} {φ : Fin k → Fin N}
     (hlast : φ ⟨k - 1, sub_one_lt_of_pos hk⟩ = q)
     {i : Fin (k + 1)} (hik : i.val < k) :
     φ ⟨i.val, hik⟩ ≤ q := by
-  have hval : i.val ≤ k - 1 := by omega
-  have hle : (⟨i.val, hik⟩ : Fin k) ≤ ⟨k - 1, sub_one_lt_of_pos hk⟩ :=
-    Fin.le_def.mpr hval
-  rcases lt_or_eq_of_le hle with h | h
-  · have hlt := hidx _ _ h
-    rw [hlast] at hlt
-    exact le_of_lt hlt
-  · rw [h, hlast]
+  rw [← hlast]
+  exact StrictMono.monotone (f := φ) hidx (Fin.mk_le_mk.mpr (by omega))
 
 /-- **The last value is the largest along a strictly increasing selection.** Let $f$ be a real
 sequence indexed by $\{0, \dots, N-1\}$, let $k \ge 1$, and let $\varphi$ map
@@ -225,14 +220,8 @@ theorem val_le_last_incr {N k : ℕ} {f : Fin N → ℝ} {q : Fin N}
     (hlast : φ ⟨k - 1, sub_one_lt_of_pos hk⟩ = q)
     {i : Fin (k + 1)} (hik : i.val < k) :
     f (φ ⟨i.val, hik⟩) ≤ f q := by
-  have hval0 : i.val ≤ k - 1 := by omega
-  have hle : (⟨i.val, hik⟩ : Fin k) ≤ ⟨k - 1, sub_one_lt_of_pos hk⟩ :=
-    Fin.le_def.mpr hval0
-  rcases lt_or_eq_of_le hle with h | h
-  · have hlt := hval _ _ h
-    rw [hlast] at hlt
-    exact le_of_lt hlt
-  · rw [h, hlast]
+  rw [← hlast]
+  exact StrictMono.monotone (f := fun m => f (φ m)) hval (Fin.mk_le_mk.mpr (by omega))
 
 /-- **The last value is the smallest along a strictly decreasing selection.** Let $f$ be a real
 sequence indexed by $\{0, \dots, N-1\}$, let $k \ge 1$, and let $\varphi$ map
@@ -244,14 +233,26 @@ theorem last_le_val_decr {N k : ℕ} {f : Fin N → ℝ} {q : Fin N}
     (hlast : φ ⟨k - 1, sub_one_lt_of_pos hk⟩ = q)
     {i : Fin (k + 1)} (hik : i.val < k) :
     f q ≤ f (φ ⟨i.val, hik⟩) := by
-  have hval0 : i.val ≤ k - 1 := by omega
-  have hle : (⟨i.val, hik⟩ : Fin k) ≤ ⟨k - 1, sub_one_lt_of_pos hk⟩ :=
-    Fin.le_def.mpr hval0
-  rcases lt_or_eq_of_le hle with h | h
-  · have hlt := hval _ _ h
-    rw [hlast] at hlt
-    exact le_of_lt hlt
-  · rw [h, ← hlast]
+  rw [← hlast]
+  exact StrictAnti.antitone (f := fun m => f (φ m)) hval (Fin.mk_le_mk.mpr (by omega))
+
+/-- **Appending a larger entry keeps a selection strictly increasing.** Let $\alpha$ be a preorder,
+let $g : \{0, \dots, N-1\} \to \alpha$, let $k \ge 1$, and let
+$\varphi : \{0, \dots, k-1\} \to \{0, \dots, N-1\}$ be such that $i \mapsto g(\varphi(i))$ is
+strictly increasing. If $g(\varphi(k-1)) < g(p)$, then $i \mapsto g(\psi(i))$ is strictly
+increasing on $\{0, \dots, k\}$, where $\psi$ is the map obtained by appending $p$ to
+$\varphi$. -/
+private theorem strictMono_extendMap {α : Type*} [Preorder α] {N k : ℕ} (g : Fin N → α)
+    {φ : Fin k → Fin N} {p : Fin N} (hk : 0 < k) (hφ : StrictMono fun i => g (φ i))
+    (hp : g (φ ⟨k - 1, sub_one_lt_of_pos hk⟩) < g p) :
+    StrictMono fun i => g (extendMap φ p i) := by
+  obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
+  have hsnoc : extendMap φ p = Fin.snoc φ p := by
+    funext i
+    simp [extendMap, Fin.snoc, Fin.castLT]
+  change StrictMono (g ∘ extendMap φ p)
+  rw [hsnoc, Fin.comp_snoc, ← Fin.insertNth_last']
+  exact Fin.strictMono_insertNth_last hφ (g p) hp
 
 /-- **Appending a later index keeps indices increasing.** Let $k \ge 1$ and let
 $\varphi : \{0, \dots, k-1\} \to \{0, \dots, N-1\}$ be strictly increasing with last value
@@ -262,16 +263,8 @@ theorem extend_idx {N k : ℕ} {q p : Fin N} {φ : Fin k → Fin N}
     (hk : 0 < k) (hidx : ∀ i j : Fin k, i < j → φ i < φ j)
     (hlast : φ ⟨k - 1, sub_one_lt_of_pos hk⟩ = q) (hqp : q < p)
     (i j : Fin (k + 1)) (hij : i < j) :
-    extendMap φ p i < extendMap φ p j := by
-  have hiv : i.val < j.val := Fin.lt_def.mp hij
-  have hik : i.val < k := by omega
-  change (if h : i.val < k then φ ⟨i.val, h⟩ else p) <
-    (if h : j.val < k then φ ⟨j.val, h⟩ else p)
-  by_cases hjk : j.val < k
-  · rw [dite_eq_left hik, dite_eq_left hjk]
-    exact hidx _ _ (Fin.lt_def.mpr hiv)
-  · rw [dite_eq_left hik, dite_eq_right hjk]
-    exact lt_of_le_of_lt (idx_le_last hk hidx hlast hik) hqp
+    extendMap φ p i < extendMap φ p j :=
+  strictMono_extendMap id hk hidx (hlast ▸ hqp) hij
 
 /-- **The last entry of an appended map.** For every map
 $\varphi : \{0, \dots, k-1\} \to \{0, \dots, N-1\}$ and every $p \in \{0, \dots, N-1\}$, the map
@@ -296,26 +289,8 @@ theorem incrExtend {N k : ℕ} {f : Fin N → ℝ} {q p : Fin N} {φ : Fin k →
     (hlast : φ ⟨k - 1, sub_one_lt_of_pos hk⟩ = q)
     (hqp : q < p) (hval : f q < f p) : IsIncrEnd f p (k + 1) := by
   refine ⟨by omega, extendMap φ p, ⟨?_, ?_⟩, extend_last φ (by omega)⟩
-  · intro i j hij
-    have hiv : i.val < j.val := Fin.lt_def.mp hij
-    have hik : i.val < k := by omega
-    change (if h : i.val < k then φ ⟨i.val, h⟩ else p) <
-      (if h : j.val < k then φ ⟨j.val, h⟩ else p)
-    by_cases hjk : j.val < k
-    · rw [dite_eq_left hik, dite_eq_left hjk]
-      exact hsub.1 _ _ (Fin.lt_def.mpr hiv)
-    · rw [dite_eq_left hik, dite_eq_right hjk]
-      exact lt_of_le_of_lt (idx_le_last hk hsub.1 hlast hik) hqp
-  · intro i j hij
-    have hiv : i.val < j.val := Fin.lt_def.mp hij
-    have hik : i.val < k := by omega
-    change f (if h : i.val < k then φ ⟨i.val, h⟩ else p) <
-      f (if h : j.val < k then φ ⟨j.val, h⟩ else p)
-    by_cases hjk : j.val < k
-    · rw [dite_eq_left hik, dite_eq_left hjk]
-      exact hsub.2 _ _ (Fin.lt_def.mpr hiv)
-    · rw [dite_eq_left hik, dite_eq_right hjk]
-      exact lt_of_le_of_lt (val_le_last_incr hk hsub.2 hlast hik) hval
+  · exact extend_idx hk hsub.1 hlast hqp
+  · exact strictMono_extendMap f hk hsub.2 (hlast ▸ hval)
 
 /-- **Extending a decreasing subsequence.** Let $f$ be a real sequence indexed by
 $\{0, \dots, N-1\}$, let $k \ge 1$, and let $\varphi$ be a decreasing subsequence of $f$ of length
@@ -328,18 +303,9 @@ theorem decrExtend {N k : ℕ} {f : Fin N → ℝ} {q p : Fin N} {φ : Fin k →
     (hlast : φ ⟨k - 1, sub_one_lt_of_pos hk⟩ = q)
     (hqp : q < p) (hval : f p < f q) : IsDecrEnd f p (k + 1) := by
   refine ⟨by omega, extendMap φ p, ⟨?_, ?_⟩, extend_last φ (by omega)⟩
-  · intro i j hij
-    exact extend_idx hk hsub.1 hlast hqp i j hij
-  · intro i j hij
-    have hiv : i.val < j.val := Fin.lt_def.mp hij
-    have hik : i.val < k := by omega
-    change f (if h : j.val < k then φ ⟨j.val, h⟩ else p) <
-      f (if h : i.val < k then φ ⟨i.val, h⟩ else p)
-    by_cases hjk : j.val < k
-    · rw [dite_eq_left hik, dite_eq_left hjk]
-      exact hsub.2 _ _ (Fin.lt_def.mpr hiv)
-    · rw [dite_eq_left hik, dite_eq_right hjk]
-      exact lt_of_lt_of_le hval (last_le_val_decr hk hsub.2 hlast hik)
+  · exact extend_idx hk hsub.1 hlast hqp
+  · exact strictMono_extendMap (α := ℝᵒᵈ) (fun m => OrderDual.toDual (f m)) hk hsub.2
+      (hlast ▸ hval)
 
 /-- **Longest increasing subsequence lengths increase strictly along increasing pairs.** Let
 $f : \{0, \dots, N-1\} \to \mathbb{R}$ and let $q < p$ be positions with $f(q) < f(p)$. Then the
@@ -362,6 +328,19 @@ theorem decrMono {N : ℕ} (f : Fin N → ℝ) {q p : Fin N}
   have hle : decrLen f q + 1 ≤ decrLen f p :=
     le_decrLen f p _ (decrExtend hk hsub hlast hqp hval)
   omega
+
+/-- **Ordered positions of an injective sequence differ in some length.** Let $f$ be an injective
+real sequence indexed by $\{0, \dots, N-1\}$ and let $x < y$ be positions. Then the longest
+increasing subsequences of $f$ ending at $x$ and at $y$ have different lengths, or the longest
+decreasing subsequences of $f$ ending at $x$ and at $y$ have different lengths. -/
+private theorem lengths_ne_of_lt {N : ℕ} {f : Fin N → ℝ} (hinj : Function.Injective f)
+    {x y : Fin N} (hxy : x < y) :
+    ¬ (incrLen f x = incrLen f y ∧ decrLen f x = decrLen f y) := by
+  rintro ⟨ha_eq, hb_eq⟩
+  rcases lt_trichotomy (f x) (f y) with hltf | heqf | hgtf
+  · exact (incrMono f hxy hltf).ne ha_eq
+  · exact hxy.ne (hinj heqf)
+  · exact (decrMono f hxy hgtf).ne hb_eq
 
 /-- **Increasing subsequences of every smaller length.** Let $f$ be a real sequence indexed by
 $\{0, \dots, N-1\}$. If $f$ has a strictly increasing subsequence of length $k$, then for every
@@ -467,28 +446,8 @@ public theorem erdos_szekeres {r s : ℕ} (hr : 0 < r) (hs : 0 < s)
             have h1 := decrLen_ge_one f x
             have h2 := decrLen_ge_one f y
             omega
-          have hval_ne : x.val ≠ y.val := fun h => hne (Fin.ext_iff.mpr h)
-          rcases lt_trichotomy x.val y.val with hlt | heq_val | hgt
-          · have hxy : x < y := Fin.lt_def.mpr hlt
-            have hfne : f x ≠ f y := fun h => hne (hinj h)
-            rcases lt_trichotomy (f x) (f y) with hltf | heqf | hgtf
-            · exfalso
-              have hm := incrMono f hxy hltf
-              omega
-            · exact absurd heqf hfne
-            · exfalso
-              have hm := decrMono f hxy hgtf
-              omega
-          · exact absurd heq_val hval_ne
-          · have hyx : y < x := Fin.lt_def.mpr hgt
-            have hfne : f y ≠ f x := fun h => hne (hinj h).symm
-            rcases lt_trichotomy (f y) (f x) with hltf | heqf | hgtf
-            · exfalso
-              have hm := incrMono f hyx hltf
-              omega
-            · exact absurd heqf hfne
-            · exfalso
-              have hm := decrMono f hyx hgtf
-              omega
+          rcases lt_or_gt_of_ne hne with hxy | hyx
+          · exact absurd ⟨ha_eq, hb_eq⟩ (lengths_ne_of_lt hinj hxy)
+          · exact absurd ⟨ha_eq.symm, hb_eq.symm⟩ (lengths_ne_of_lt hinj hyx)
 
 end MathlibExt.Combinatorics.Order.ErdosSzekeres
