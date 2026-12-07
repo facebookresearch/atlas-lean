@@ -16,8 +16,10 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 
 namespace Chemistry.TetrahedralConfigurationWanted
 
-/-- Proper tetrahedral rotations move labels by inverse reindexing of vertex addresses. -/
-instance placementMulAction (L : Type*) :
+/-- Proper tetrahedral rotations move labels by inverse reindexing of vertex addresses:
+`(r • p) w = p (r⁻¹ w)`. This is a definition, not an instance, so that importing the module
+does not add a second action of the alternating group on `Fin 4 ≃ L`. -/
+def placementMulAction (L : Type*) :
     MulAction (alternatingGroup (Fin 4)) (Fin 4 ≃ L) where
   smul r p := (r.val⁻¹).trans p
   one_smul p := by
@@ -29,6 +31,7 @@ instance placementMulAction (L : Type*) :
 
 /-- The configuration of a bijective labeling is its orbit under proper rotations. -/
 def configuration (L : Type*) (p : Fin 4 ≃ L) : Set (Fin 4 ≃ L) :=
+  letI := placementMulAction L
   MulAction.orbit (alternatingGroup (Fin 4)) p
 
 /-- **Configurations of a labeled tetrahedral center.** Number the vertices of a fixed regular
