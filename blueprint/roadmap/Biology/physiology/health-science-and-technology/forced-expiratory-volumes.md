@@ -12,11 +12,9 @@ $$
 
 Do not subtract $V(t_0)$ from the first reading: the back-extrapolated volume is included. For example, if the trace reads 0.08 L at time zero, 2.80 L one second later and 3.60 L at the end, FEV₁ is 2.80 L, not 2.72 L. This description assumes an acceptable start and end and an interval long enough for this reading; it is not a rule for salvaging an incomplete trace.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None; these are measurement definitions.
 
