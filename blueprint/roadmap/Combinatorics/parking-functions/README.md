@@ -31,3 +31,27 @@ Parking functions and their variants (partial, weakly increasing, k-Naples, mete
 - [Lucky set from a certified parking assignment](stirling-lucky-set-of-greedy-assignment.md)
 
 - [Metered parking outcomes](metered-parking-outcomes/README.md)
+
+- [Lin Assign](lin-assign.md)
+
+- [Lin Assign injective](lin-assign-injective.md)
+
+- [Lin Assign spec](lin-assign-spec.md)
+
+- [Lin First Free mem](lin-first-free-mem.md)
+
+- [Lin Occ Aux eq some of is Some](lin-occ-aux-eq-some-of-is-some.md)
+
+- [Lin Occ Aux some of le](lin-occ-aux-some-of-le.md)
+
+- [Lin Occ Aux succ failed](lin-occ-aux-succ-failed.md)
+
+- [Lin Occ Aux succ none take](lin-occ-aux-succ-none-take.md)
+
+- [Lin Occ Aux succ some](lin-occ-aux-succ-some.md)
+
+- [Lin Take](lin-take.md)
+
+- [Lin Take eq](lin-take-eq.md)
+
+- [Lin Take some of success](lin-take-some-of-success.md)
