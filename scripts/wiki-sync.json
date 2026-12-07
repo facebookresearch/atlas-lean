@@ -129955,7 +129955,6 @@
 "MathlibExt.QuantumInformation.MutuallyUnbiasedBasesSixWanted.conjecture": "5167b26ce51a2836",
 "MathlibExt.QuantumInformation.MutuallyUnbiasedBasesSixWanted.conjecture_holds": "0f0a22408a357d3b",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter2Wanted.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul": "fbc012c30151ad90",
-"MathlibExt.QuantumInformation.NielsenChuang.Chapter5Wanted.orderFinding_good_units_card_ge": "b4feb9d8cd4c370e",
 "MathlibExt.QuantumInformation.PartialBooleanAlgebra.ClosedUnderCollapse": "2f49f35f1bb1a50e",
 "MathlibExt.QuantumInformation.PartialBooleanAlgebra.PBAFormula": "02eb02e92cf664fb",
 "MathlibExt.QuantumInformation.PartialBooleanAlgebra.PartialBooleanStructure": "11719c1bf8ff5410",
