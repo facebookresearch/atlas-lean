@@ -17,6 +17,12 @@ open scoped Matrix
 
 namespace WantedExt.Physics
 
+private theorem foucault_force_balance (ω v a r f : Fin 3 → ℝ)
+    (hforce : (a + ω ⨯₃ v) + ω ⨯₃ (v + ω ⨯₃ r) = f + ω ⨯₃ (ω ⨯₃ r)) :
+    a + 2 • (ω ⨯₃ v) = f := by
+  rw [EarthScience.rotating_acceleration_decomposition] at hforce
+  exact add_right_cancel hforce
+
 /-- Small-amplitude Foucault pendulum equations in east/north/up coordinates, with the origin
 at the hanging equilibrium and the fixed suspension point at `(0, 0, ℓ)`. The mass `m`, cable
 length `ℓ`, effective gravity `g`, and constant Earth rotation rate `Ω` are positive;
@@ -67,12 +73,17 @@ public theorem_wanted foucault_pendulum_small_amplitude :
         (a t + ω ⨯₃ v t) + ω ⨯₃ (v t + ω ⨯₃ r t) =
           ![0, 0, -g] - (T t / (m * ℓ)) • (r t - ![0, 0, ℓ]) +
             ω ⨯₃ (ω ⨯₃ r t)),
+    let hbalance : ∀ t ∈ J,
+        a t + 2 • (ω ⨯₃ v t) = ![0, 0, -g] - (T t / (m * ℓ)) • (r t - ![0, 0, ℓ]) :=
+      fun t ht => foucault_force_balance ω (v t) (a t) (r t)
+        (![0, 0, -g] - (T t / (m * ℓ)) • (r t - ![0, 0, ℓ])) (hforce t ht)
     let Rₓ : ℝ → ℝ := fun t =>
       -(T t / (m * ℓ) - ω₀ ^ 2) * r t 0 - 2 * Ω * Real.cos lat * v t 2
     let Rᵧ : ℝ → ℝ := fun t => -(T t / (m * ℓ) - ω₀ ^ 2) * r t 1
     let E := ε ^ 3 * ω₀ ^ 2 * ℓ + ε ^ 2 * Ω * ω₀ * ℓ
     let ζ : ℝ → ℂ := fun t => (r t 0 : ℂ) + Complex.I * (r t 1 : ℂ)
-    ∀ t ∈ J,
+    ∀ t (ht : t ∈ J),
+      let _ := hbalance t ht
       |r t 2| ≤ C * ε ^ 2 * ℓ ∧
       |T t / (m * g) - 1| ≤ C * (ε ^ 2 + ε * Ω / ω₀) ∧
       a t 0 = -ω₀ ^ 2 * r t 0 + 2 * Ω * Real.sin lat * v t 1 + Rₓ t ∧
