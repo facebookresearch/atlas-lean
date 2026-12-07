@@ -188781,7 +188781,7 @@
 "WantedExt.Biology.MultiHostMultiStageMultiVectorWanted.transitionMatrix": "48aaaa426cd35b8e",
 "WantedExt.Biology.MultiHostMultiStageMultiVectorWanted.vectorCycleMatrix": "4c48270dbaf49c3b",
 "WantedExt.Biology.MultiHostMultiStageMultiVectorWanted.vectorPopulation": "6542035871e65199",
-"WantedExt.Biology.MultiResourceChemostatWanted.exists_equilibrium_globalConvergence": "a552e2acb9c4c774",
+"WantedExt.Biology.MultiResourceChemostatWanted.exists_equilibrium_globalConvergence": "9970377366a8a864",
 "WantedExt.Biology.MulticopyPlasmidEstablishmentWanted.Population": "ca19824ebcacb3f5",
 "WantedExt.Biology.MulticopyPlasmidEstablishmentWanted.cellEventLaw": "85f5e302c939ba2c",
 "WantedExt.Biology.MulticopyPlasmidEstablishmentWanted.daughterLaw": "d1a6a61a6dc61a8e",
