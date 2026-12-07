@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import MathlibExt.Probability.Statistics.SequentialAnalysis
+public import MathlibExt.Probability.Statistics.CountCusum
 
 /-! # Poisson CUSUM with a likelihood-ratio reference value -/
 
@@ -20,39 +21,24 @@ namespace WantedExt.Biology.PoissonCusumWanted
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-/-- The count CUSUM with reference value `k`: `C 0 = 0` and
-`C (n + 1) = max 0 (C n + y n - k)`. Coordinate `y n` is the source observation `y_{n+1}`, so
-the statistic at time `n` uses the first `n` observations. -/
-noncomputable def countCusum (k : ℝ) : ℕ → (ℕ → ℕ) → ℝ
-  | 0 => fun _ => 0
-  | n + 1 => fun y => max 0 (countCusum k n y + (y n : ℝ) - k)
-
-/-- The EWMA statistic with forgetting factor `γ`: `z 0 = 0` and
-`z (n + 1) = γ * y n + (1 - γ) * z n`. Coordinate `y n` is the source observation
-`y_{n+1}`. -/
-noncomputable def ewma (γ : ℝ) : ℕ → (ℕ → ℕ) → ℝ
-  | 0 => fun _ => 0
-  | n + 1 => fun y => γ * (y n : ℝ) + (1 - γ) * ewma γ n y
-
-/-- For Poisson counts with positive means `μ₀ < μ₁`, the single-observation log-likelihood
-ratio is `y * log (μ₁ / μ₀) - (μ₁ - μ₀)`. The reference
-`k = (μ₁ - μ₀) / (log μ₁ - log μ₀)` lies strictly between the means. Page's likelihood-ratio
-CUSUM equals the count CUSUM multiplied by the positive factor `a = log (μ₁ / μ₀)`; its strict
-alarm threshold is correspondingly `a * h`. Both alarms occur at the first positive time
-with statistic strictly above the threshold, or at `⊤` if there is no such time.
-
-The EWMA alternative with `0 < γ ≤ 1` has geometric past-observation weights and a strict
-alarm threshold `h`. Both recurrences start at zero, and coordinate `y n` represents `y_{n+1}`.
-The hypothesis `0 < μ₀`, implicit in the finite Poisson likelihood-ratio formula, is explicit
-here; together with `μ₀ < μ₁` it excludes the zero-mean boundary. Mutual absolute continuity
-of the Poisson laws is a conclusion, not an additional assumption on the means.
+/-- For Poisson counts with positive means `μ₀ < μ₁`, write `a = log (μ₁ / μ₀)` and
+`k = (μ₁ - μ₀) / (log μ₁ - log μ₀)`, and let `h > 0` and `0 < γ ≤ 1`. Then `0 < a`,
+`μ₀ < k < μ₁`, and for every count `m` the log-ratio of the Poisson point masses at `m` is
+`m * a - (μ₁ - μ₀)`. The Poisson laws are mutually absolutely continuous, `llr` of the `μ₁` law
+against the `μ₀` law at `m` equals that log-ratio, Page's likelihood-ratio CUSUM `pageCusum` is
+`a` times `countCusum k`, and its first time `n ≥ 1` strictly above `a * h` is the first time
+`n ≥ 1` with `countCusum k` strictly above `h`. The count-CUSUM alarm time is the first `n ≥ 1`
+with `countCusum k n y > h`, or `⊤` if there is none. The EWMA has the closed form
+`ewma γ n y = ∑_{i < n} γ (1 - γ)^(n - 1 - i) y i`, and its alarm time is the first `n ≥ 1`
+with `ewma γ n y > h`, or `⊤` if there is none.
 
 Source: C. I. Siettos and L. Russo, "Mathematical modeling of infectious disease dynamics",
 Virulence 4 (2013), 295–306, https://doi.org/10.4161/viru.24041, section "Statistical-Based
 Methods for Epidemic Surveillance", subsection "Statistical process control methods including
 cumulative sum (CUSUM) charts and exponentially weighted moving average (EWMA)-based methods":
 the CUSUM recursion and alarm, the likelihood-ratio reference value and its Poisson form, and
-the EWMA recursion and alarm. -/
+the EWMA recursion and alarm. The source does not prove `μ₀ < k < μ₁`, the identity with Page's
+CUSUM, the log-likelihood-ratio formula, mutual absolute continuity or the EWMA closed form. -/
 public theorem_wanted poissonCusum_likelihoodRatio (μ₀ μ₁ : ℝ≥0)
     (hμ₀ : 0 < μ₀) (hμ₁ : μ₀ < μ₁) (h γ : ℝ) (hh : 0 < h)
     (hγ₀ : 0 < γ) (hγ₁ : γ ≤ 1) :
