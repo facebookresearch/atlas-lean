@@ -6,16 +6,16 @@ Let $D$, $P$, $S$ and $f$ be the dictionary, parse, dictionary-suffix set and pr
 
 **Lemma 7.** Let two suffixes of $\#T\dashv^{w}$ start with occurrences of the same $s \in S$, and let $q, q'$ be the suffixes of $P$ encoding the last $w$ characters of those occurrences of $s$ and the remainders. If the text suffixes compare as $t \prec t'$ then $q \prec q'$; so characters mapped to an ambiguous $s$ appear in the BWT in the order of the corresponding suffixes of $P$.
 
-**Theorem.** $\mathrm{BWT}(T\dashv)$, the [Burrows–Wheeler transform](../../../../../../ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/bwt.md) of $T$ with the sentinel $\dashv$, can be computed from $D$ and $P$ using workspace proportional to the total length of $P$ plus the elements of $D$, in $O(n)$ time when working in internal memory.
+**Theorem.** $\mathrm{BWT}(T\dashv)$, the [Burrows–Wheeler transform](../../../../../../ComputerScience/algorithmic-models-and-classical-problems/text-indexing-and-compression/burrows-wheeler-transform-and-fm-index/bwt.md) of $T$ with the sentinel $\dashv$, can be computed from $D$ and $P$ using workspace proportional to the total length of $P$ plus the elements of $D$, in $O(n)$ time when working in internal memory.
 
 ## Depends on
 
-- [Burrows–Wheeler transform](../../../../../../ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/bwt.md)
+- [Burrows–Wheeler transform](../../../../../../ComputerScience/algorithmic-models-and-classical-problems/text-indexing-and-compression/burrows-wheeler-transform-and-fm-index/bwt.md)
 - [Prefix-free parse of a text](prefix-free-parse-of-a-text.md)
 
 ## Proof depends on
 
-- [The transform from the suffix array](../../../../../../ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/bwt-eq-map-suffix-array.md)
+- [The transform from the suffix array](../../../../../../ComputerScience/algorithmic-models-and-classical-problems/text-indexing-and-compression/burrows-wheeler-transform-and-fm-index/bwt-eq-map-suffix-array.md)
 
 ## Expansion
 

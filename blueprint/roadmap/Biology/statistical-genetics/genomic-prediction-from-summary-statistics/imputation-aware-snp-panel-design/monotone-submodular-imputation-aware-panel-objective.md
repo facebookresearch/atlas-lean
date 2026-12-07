@@ -14,11 +14,11 @@ with $\alpha,\beta,\gamma \ge 0$ (Xu and Tan 2026, Eqs. 2–6).
 
 ## Depends on
 
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on
 
-- [Nemhauser-Wolsey-Fisher: greedy is a (1 - 1/e)-approximation under a cardinality constraint](../../../../ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/nemhauser-wolsey-fisher-greedy.md)
+- [Nemhauser-Wolsey-Fisher: greedy is a (1 - 1/e)-approximation under a cardinality constraint](../../../../ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/nemhauser-wolsey-fisher-greedy.md)
 
 ## Expansion
 

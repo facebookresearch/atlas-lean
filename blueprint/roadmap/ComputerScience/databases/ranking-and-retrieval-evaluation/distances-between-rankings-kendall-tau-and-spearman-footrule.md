@@ -9,8 +9,8 @@ A sound expansion has separate pages for:
 1. **Permutations.** On permutations of $n$ items, the Kendall tau distance $K$ (number of discordant pairs)
    and the Spearman footrule $F$ (sum of absolute rank differences) are metrics and satisfy
    $K \le F \le 2K$ (Diaconis–Graham). For rearrangements of a list without duplicates, $K$ is the
-   [number of inversions](../../online-algorithms/list-update-problem/inv.md), which satisfies the
-   [triangle inequality](../../online-algorithms/list-update-problem/inv-triangle.md).
+   [number of inversions](../../algorithmic-models-and-classical-problems/paging-k-server-and-list-update/list-update-problem/inv.md), which satisfies the
+   [triangle inequality](../../algorithmic-models-and-classical-problems/paging-k-server-and-list-update/list-update-problem/inv-triangle.md).
 2. **Top-$k$ lists.** The extensions of Fagin, Kumar and Sivakumar, each with its penalty parameter (for
    example the parameter $p$ of $K^{(p)}$ for pairs whose order one list does not determine): which of them are
    metrics (the footrule $F^{(\ell)}$ with location parameter $\ell > k$) and which are only near-metrics

@@ -11,7 +11,7 @@ Let $\mathcal{A}$ be a randomized dynamic algorithm processing an online sequenc
 
 - [Dynamic graph problems](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
 - [Amortized cost of an operation](../../amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md)
-- [Las Vegas and Monte Carlo algorithms](../../../randomized-algorithms/probabilistic-analysis-tools/las-vegas-and-monte-carlo-algorithms.md)
+- [Las Vegas and Monte Carlo algorithms](../../../algorithm-design-and-optimization/randomized-algorithms/probabilistic-analysis-tools/part-02/las-vegas-and-monte-carlo-algorithms.md)
 
 ## Sources
 

@@ -8,7 +8,7 @@ Compute an $O(\Delta^2)$-colouring by Linial's colour reduction. A recursive pro
 
 ## Depends on
 
-- [The (deg + 1)-list-coloring problem (D1LC)](../../../randomized-algorithms/sketching-streaming-and-sublinear-algorithms/palette-sparsification-and-sublinear-coloring/degree-plus-one-list-coloring.md)
+- [The (deg + 1)-list-coloring problem (D1LC)](../../../algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/sketching-streaming-and-sublinear-algorithms/palette-sparsification-and-sublinear-coloring/degree-plus-one-list-coloring.md)
 - [The LOCAL model](../../distributed-execution-models/the-local-model.md)
 - [Deterministic (Δ + 1)-colouring in the LOCAL model](../local-model-symmetry-and-lcl/deterministic-1-colouring-in-the-local-model.md)
 

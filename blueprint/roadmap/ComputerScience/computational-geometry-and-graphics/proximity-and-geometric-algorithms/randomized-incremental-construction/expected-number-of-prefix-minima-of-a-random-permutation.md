@@ -6,11 +6,11 @@ This is the simplest instance of *backwards analysis*: one fixes the set of the 
 
 ## Depends on
 
-- [Uniformly random rearrangement of a list](../../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
+- [Uniformly random rearrangement of a list](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/uniform-permutation.md)
 
 ## Related topics
 
-- [Average formula for the expected time over random orderings](../../../randomized-algorithms/average-case-running-time/expected-time-uniform-permutation.md)
+- [Average formula for the expected time over random orderings](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/expected-time-uniform-permutation.md)
 
 ## Sources
 

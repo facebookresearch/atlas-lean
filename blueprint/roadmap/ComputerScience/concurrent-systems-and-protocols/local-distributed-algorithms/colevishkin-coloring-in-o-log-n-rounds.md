@@ -13,8 +13,8 @@ To know when to switch to the second stage, the nodes need an upper bound on $\l
 
 ## Proof depends on
 
-- [A Cole–Vishkin step keeps the coloring proper](../../parallel-algorithms/cole-vishkin-deterministic-coin-tossing/cv-color-proper.md)
-- [A Cole–Vishkin step shrinks the palette](../../parallel-algorithms/cole-vishkin-deterministic-coin-tossing/cv-color-lt.md)
+- [A Cole–Vishkin step keeps the coloring proper](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/cole-vishkin-deterministic-coin-tossing/cv-color-proper.md)
+- [A Cole–Vishkin step shrinks the palette](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/cole-vishkin-deterministic-coin-tossing/cv-color-lt.md)
 
 ## Sources
 

@@ -21,7 +21,7 @@ Then $A = R^{\mathsf T} R$ is equivalent to $r_{11}^2 = a_{11}$, $r_{11} r = a$ 
 - [Sylvester's criterion](../../positive-definite-matrices/sylvester-s-criterion/pos-def-iff-leading-principal-minors-pos.md): positive leading principal minors, which make $A = LU$ without pivoting and, by symmetry, $A = LDL^{\mathsf T}$ with $D > 0$, so $R = D^{1/2} L^{\mathsf T}$.
 - [LU decomposition without pivoting](../lu-decomposition/exists-lu-decomposition-of-minors-ne-zer.md)
 - The $LDL^{\mathsf H}$ decomposition of a positive definite matrix, with $L$ lower triangular and $D$ diagonal, is [`LDL.lower_conj_diag`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/LDL.lean#L116 "LDL.lower_conj_diag") in Mathlib, for real and complex positive definite matrices; the existence of $R$ follows from it by scaling with $D^{1/2}$, while uniqueness does not.
-- [No element growth in Cholesky factorization](../../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/sum-abs-mul-abs-le-sqrt-mul-sqrt.md): why the factorization is stable without pivoting.
+- [No element growth in Cholesky factorization](../../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/rounding-error-analysis/sum-abs-mul-abs-le-sqrt-mul-sqrt.md): why the factorization is stable without pivoting.
 - [Conjugate gradient method](../conjugate-gradient-method/README.md): the iterative alternative for large sparse positive definite systems, often preconditioned by an incomplete Cholesky factor.
 
 ## Sources

@@ -51,7 +51,7 @@ $i \not\equiv 0 \pmod 3$ and pad the text so that the last name of the first par
 
 ## Proof depends on
 
-- [Cost bound for radix sort](../../../sorting-and-searching/radix-sort/radix-sort-time.md)
+- [Cost bound for radix sort](../../../algorithmic-models-and-classical-problems/distribution-sorting-and-searching/radix-sort/radix-sort-time.md)
 
 ## Sources
 

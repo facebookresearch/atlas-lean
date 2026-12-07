@@ -2,7 +2,7 @@
 
 In the comparison-based external-memory model, any dictionary achieving sub-logarithmic amortized insertion I/Os must pay a compensating lower bound on worst-case point-query I/Os, delimiting the fundamental update–query frontier spanned by B-trees, $B^\varepsilon$-trees, and LSM-trees.
 
-Consider any comparison-based external-memory dictionary in the [external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md) with block size $B \ge 2$ and internal memory size $M \ge 2B$ supporting insertions and membership queries on $N > M$ keys. Suppose a sequence of $N$ insertions into an initially empty dictionary performs at most $\delta \cdot (N / B)$ I/Os in total (amortized $\delta / B$ I/Os per insertion) for a parameter $\delta > 0$.
+Consider any comparison-based external-memory dictionary in the [external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md) with block size $B \ge 2$ and internal memory size $M \ge 2B$ supporting insertions and membership queries on $N > M$ keys. Suppose a sequence of $N$ insertions into an initially empty dictionary performs at most $\delta \cdot (N / B)$ I/Os in total (amortized $\delta / B$ I/Os per insertion) for a parameter $\delta > 0$.
 
 **Theorem (Brodal and Fagerberg, Theorem 1.1).**
 
@@ -28,11 +28,11 @@ For (1), an adversary maintains all inserted elements at nodes of an infinite bi
 
 ## Depends on
 
-- [The external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
+- [The external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
 
 ## Proof depends on
 
-- [The external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
+- [The external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
 
 ## Sources
 

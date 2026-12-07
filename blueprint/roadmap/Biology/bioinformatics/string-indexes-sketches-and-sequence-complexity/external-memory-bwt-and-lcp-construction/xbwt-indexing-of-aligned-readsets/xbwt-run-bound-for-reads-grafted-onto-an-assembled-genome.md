@@ -20,7 +20,7 @@ Derived here, not stated in the source: with its end-of-string symbol kept, the 
 
 ## Depends on
 
-- [Burrows–Wheeler transform](../../../../../ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/bwt.md)
+- [Burrows–Wheeler transform](../../../../../ComputerScience/algorithmic-models-and-classical-problems/text-indexing-and-compression/burrows-wheeler-transform-and-fm-index/bwt.md)
 
 ## Sources
 

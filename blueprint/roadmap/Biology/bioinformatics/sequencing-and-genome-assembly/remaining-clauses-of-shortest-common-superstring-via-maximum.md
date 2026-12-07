@@ -16,7 +16,7 @@ A sound expansion has separate pages for:
 
 ## Related topics
 
-- [Approximation ratio of the greedy superstring algorithm](../../../ComputerScience/approximation-algorithms/approximation-ratio-of-the-greedy-superstring-algorithm.md)
+- [Approximation ratio of the greedy superstring algorithm](../../../ComputerScience/algorithmic-models-and-classical-problems/string-matching-and-edit-distance/shortest-common-superstring/approximation-ratio-of-the-greedy-superstring-algorithm.md)
 
 ## Sources
 

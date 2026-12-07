@@ -16,7 +16,7 @@ By the lemma, after reading the prefix $y = x_1 \cdots x_i$ the automaton sits a
 
 Proof prerequisites:
 
-- [Specified Aho-Corasick reports are exactly the occurrences](../../../../ComputerScience/string-algorithms/aho-corasick-semantic-specification-of-the-state/reports-spec-iff-occurs.md)
+- [Specified Aho-Corasick reports are exactly the occurrences](../../../../ComputerScience/algorithmic-models-and-classical-problems/string-matching-and-edit-distance/aho-corasick-semantic-specification-of-the-state/reports-spec-iff-occurs.md)
 
 ## Sources
 

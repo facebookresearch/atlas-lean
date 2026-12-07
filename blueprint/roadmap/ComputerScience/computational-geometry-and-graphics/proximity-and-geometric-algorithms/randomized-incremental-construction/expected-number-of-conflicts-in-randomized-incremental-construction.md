@@ -11,7 +11,7 @@ In the Delaunay and trapezoidal-map applications, the location cost of the algor
 ## Depends on
 
 - [Configuration space](configuration-space.md)
-- [Uniformly random rearrangement of a list](../../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
+- [Uniformly random rearrangement of a list](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/uniform-permutation.md)
 
 ## Proof depends on
 

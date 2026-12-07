@@ -12,7 +12,7 @@ Itai, Konheim and Rodeh impose a balanced tree of windows on the array and keep 
 
 ## Proof depends on
 
-- [Amortized cost of packed memory arrays](../../../memory-hierarchy-algorithms/cache-oblivious-search-trees-and-layouts/packed-memory-array-cost.md)
+- [Amortized cost of packed memory arrays](../../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/cache-oblivious-search-trees-and-layouts/packed-memory-array-cost.md)
 
 ## Sources
 

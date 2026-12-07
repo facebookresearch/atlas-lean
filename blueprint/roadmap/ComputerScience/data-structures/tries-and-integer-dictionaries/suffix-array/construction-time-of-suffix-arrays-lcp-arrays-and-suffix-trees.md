@@ -21,7 +21,7 @@ comparison.
   in $O(n)$ time.
 - Given the suffix array in reverse order, the algorithm compares each suffix with its predecessor
   in suffix-array order instead, and the bound $4n$ holds for that order too.
-  [Kasai et al.: the LCP array in linear time](../../../string-algorithms/palindromes-lcp-arrays-and-multipattern-matching/kasai-linear-time-lcp.md)
+  [Kasai et al.: the LCP array in linear time](../../../algorithmic-models-and-classical-problems/string-matching-and-edit-distance/palindromes-lcp-arrays-and-multipattern-matching/kasai-linear-time-lcp.md)
   states the correctness and the word-RAM bound of that predecessor variant.
 
 ## Proof sketch

@@ -2,7 +2,7 @@
 
 The edit distance from a language $L_1$ to a language $L_2$ is the supremum over words of $L_1$ of the least number of letter insertions, deletions and substitutions turning the word into some word of $L_2$; it can be infinite and is not symmetric.
 
-For words $w_1,w_2$ over a finite alphabet $\Sigma$, the *edit distance* $\mathrm{ed}(w_1,w_2)$ is the least $k$ such that $w_2$ is obtained from $w_1$ by a sequence of $k$ single-letter operations, each an insertion, a deletion or a substitution of one letter: the [edit distance with letter costs](../../../ComputerScience/string-algorithms/edit-distance-with-general-costs/general-cost-edit-distance.md) for unit insertion, deletion and substitution costs and cost $0$ for keeping a letter. For languages $L_1,L_2\subseteq\Sigma^*$, the edit distance *from* $L_1$ *to* $L_2$ is
+For words $w_1,w_2$ over a finite alphabet $\Sigma$, the *edit distance* $\mathrm{ed}(w_1,w_2)$ is the least $k$ such that $w_2$ is obtained from $w_1$ by a sequence of $k$ single-letter operations, each an insertion, a deletion or a substitution of one letter: the [edit distance with letter costs](../../../ComputerScience/algorithmic-models-and-classical-problems/string-matching-and-edit-distance/edit-distance-with-general-costs/general-cost-edit-distance.md) for unit insertion, deletion and substitution costs and cost $0$ for keeping a letter. For languages $L_1,L_2\subseteq\Sigma^*$, the edit distance *from* $L_1$ *to* $L_2$ is
 
 $$
 \mathrm{ed}(L_1,L_2)=\sup_{w_1\in L_1}\ \inf_{w_2\in L_2}\ \mathrm{ed}(w_1,w_2)\in\mathbb N\cup\{\infty\}.
@@ -18,7 +18,7 @@ The edit distance between languages is not a metric: $\mathrm{ed}(\{a\}^*,\{a,b\
 
 ## Depends on
 
-- [Edit distance under general letter costs](../../../ComputerScience/string-algorithms/edit-distance-with-general-costs/general-cost-edit-distance.md)
+- [Edit distance under general letter costs](../../../ComputerScience/algorithmic-models-and-classical-problems/string-matching-and-edit-distance/edit-distance-with-general-costs/general-cost-edit-distance.md)
 - [Language of an encoded DFA](../../decision-procedures/encoded-finite-automata/language.md)
 - [Language of an encoded NFA](../../decision-procedures/encoded-finite-automata/language-2.md)
 

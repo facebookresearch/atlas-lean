@@ -17,7 +17,7 @@ unless the Strong Exponential Time Hypothesis (SETH) is false.
 ## Depends on
 
 - [The Li–Stephens copying model](../../../../../population-structure/li-stephens-haplotype-copying-model/hmm.md)
-- [Edit distance algorithm](../../../../../../ComputerScience/string-algorithms/edit-distance/edit-distance.md)
+- [Edit distance algorithm](../../../../../../ComputerScience/algorithmic-models-and-classical-problems/string-matching-and-edit-distance/edit-distance/edit-distance.md)
 - [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
 
 ## Proof depends on

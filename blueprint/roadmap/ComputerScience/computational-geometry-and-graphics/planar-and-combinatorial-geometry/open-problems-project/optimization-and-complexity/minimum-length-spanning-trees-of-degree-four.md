@@ -4,7 +4,7 @@
 
 **Published result.** Francke and Hoffmann proved NP-hardness for the planar degree-four problem.
 
-Related Atlas material: [Minimum spanning tree of a vertex list](../../../../approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md).
+Related Atlas material: [Minimum spanning tree of a vertex list](../../../../algorithm-design-and-optimization/approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md).
 
 ## Depends on
 

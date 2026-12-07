@@ -19,4 +19,4 @@ root of each square modulo $n$ factors $n$ with probability $1/2$ per random tri
   most as hard as factoring but was not known to be equivalent to it.
 - [Goldwasser–Micali encryption](../goldwasser-micali-encryption/README.md): another scheme on
   $n = pq$ whose security rests on squares modulo $n$ (quadratic residuosity).
-- [Miller–Rabin primality test](../../../algebraic-and-numerical-algorithms/miller-rabin-primality-test/README.md): how the primes $p$, $q$ of a key are generated.
+- [Miller–Rabin primality test](../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/miller-rabin-primality-test/README.md): how the primes $p$, $q$ of a key are generated.

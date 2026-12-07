@@ -9,7 +9,7 @@ Normalize $\mu_i = 1$ and first allocate any single good worth at least the targ
 ## Depends on
 
 - [Alpha-maximin share allocation](alpha-maximin-share-allocation.md)
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 - [XOS set functions, demand queries and value queries](../../../mechanism-design/contracts-and-rational-cryptography/combinatorial-and-multi-agent-contracts/xos-functions-demand-and-value-queries.md)
 
 ## Proof depends on

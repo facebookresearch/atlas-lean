@@ -1,0 +1,15 @@
+# Part 3 of 3
+
+- [Optimum](optimum.md)
+- [Primal–dual algorithm for weighted set cover](primal-dual-algorithm-for-weighted-set-cover.md)
+- [Problem](problem.md)
+- [Relaxation Value](relaxation-value.md)
+- [Rounding Step ret](rounding-step-ret.md)
+- [Rounding Step time](rounding-step-time.md)
+- [Rounding Step](rounding-step.md)
+- [Run](run.md)
+- [Slack](slack.md)
+- [State](state.md)
+- [Step](step.md)
+- [Threshold Scan](threshold-scan.md)
+- [Threshold Set min one](threshold-set-min-one.md)

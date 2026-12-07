@@ -4,14 +4,14 @@ Let $G$ be a connected graph with $n$ vertices, $m$ edges and real edge weights 
 
 ## Related topics
 
-- [Minimum spanning tree of a vertex list](../../../../approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md)
+- [Minimum spanning tree of a vertex list](../../../../algorithm-design-and-optimization/approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md)
 
 ## Proof depends on
 
 - [Kruskal's output is a spanning forest](../../../../graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/kruskal-is-spanning-forest.md)
 - [Kruskal's algorithm gives a minimum spanning forest](../../../../graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/kruskal-minimal.md)
-- [Median of medians makes linearly many comparisons](../../../../sorting-and-searching/median-of-medians/median-of-medians-time.md)
-- [Correctness of median-of-medians selection](../../../../sorting-and-searching/median-of-medians/median-of-medians-correct.md)
+- [Median of medians makes linearly many comparisons](../../../../algorithmic-models-and-classical-problems/comparison-sorting-and-selection/median-of-medians/median-of-medians-time.md)
+- [Correctness of median-of-medians selection](../../../../algorithmic-models-and-classical-problems/comparison-sorting-and-selection/median-of-medians/median-of-medians-correct.md)
 
 
 ## Sources

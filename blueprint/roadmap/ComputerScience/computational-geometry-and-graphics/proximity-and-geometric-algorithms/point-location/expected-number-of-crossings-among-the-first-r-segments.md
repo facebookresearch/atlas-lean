@@ -8,7 +8,7 @@ since each crossing pair is among the first $r$ segments with probability $\bino
 
 ## Depends on
 
-- [Uniformly random rearrangement of a list](../../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
+- [Uniformly random rearrangement of a list](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/uniform-permutation.md)
 
 ## Sources
 

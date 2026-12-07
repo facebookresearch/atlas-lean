@@ -6,7 +6,7 @@ Related Atlas material: [Euclidean minimum spanning tree in O(n log n) time](../
 
 ## Depends on
 
-- [Minimum spanning tree of a vertex list](../../../../approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md)
+- [Minimum spanning tree of a vertex list](../../../../algorithm-design-and-optimization/approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md)
 - [Algebraic decision tree](../../convex-hull-algorithms/part-01/algebraic-decision-tree.md)
 
 ## Proof depends on

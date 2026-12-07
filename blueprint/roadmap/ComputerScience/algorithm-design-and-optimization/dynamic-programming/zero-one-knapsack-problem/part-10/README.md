@@ -1,0 +1,18 @@
+# Part 10 of 10
+
+- [The best singleton dominates every retained item](value-le-best-singleton.md)
+- [Value le fit Max](value-le-fit-max.md)
+- [Correctness of the walk](walk-correct.md)
+- [Correctness of the recurrence-level algorithm](walk-opt-profit-correct.md)
+- [Walking back through the table](walk.md)
+- [Weight le of feasible](weight-le-of-feasible.md)
+- [Feasible sets contain no discarded item](weight-le-of-mem-feasible.md)
+- [Within insert](within-insert.md)
+- [Within length](within-length.md)
+- [Within mono](within-mono.md)
+- [Within of succ of not mem](within-of-succ-of-not-mem.md)
+- [Within zero eq empty](within-zero-eq-empty.md)
+- [Selection from a prefix](within.md)
+- [Word bound](word-bound.md)
+- [Write the next word](wr.md)
+- [An all-false bit vector](zeros.md)

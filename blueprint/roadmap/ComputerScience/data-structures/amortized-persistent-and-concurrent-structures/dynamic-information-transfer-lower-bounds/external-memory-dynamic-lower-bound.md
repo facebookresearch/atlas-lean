@@ -10,7 +10,7 @@ With $b$-bit cells, the basic information-transfer argument shows only that $\Om
 
 - [Dynamic partial sums over a group](dynamic-partial-sums-problem.md)
 - [Fully dynamic connectivity, spanning forest and minimum spanning forest problems](../../disjoint-sets-and-dynamic-trees/fully-dynamic-connectivity-and-spanning-forests/fully-dynamic-connectivity-problems.md)
-- [The external-memory model](../../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
+- [The external-memory model](../../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
 - [The cell-probe model](../../range-query-and-spatial-structures/advanced-data-structures/the-cell-probe-model.md)
 - [Amortized update and query cost of a dynamic cell-probe structure](amortized-cell-probe-costs.md)
 

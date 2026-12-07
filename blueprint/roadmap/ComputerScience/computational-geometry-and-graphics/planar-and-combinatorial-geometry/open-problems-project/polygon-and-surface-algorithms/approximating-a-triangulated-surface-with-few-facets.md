@@ -4,7 +4,7 @@
 
 ## Depends on
 
-- [Approximation algorithms and approximation ratios](../../../../approximation-algorithms/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../../../algorithm-design-and-optimization/approximation-algorithms/lp-based-approximation/part-01/approximation-algorithms-and-approximation-ratios.md)
 
 A triangulated surface in three-space, an approximation tolerance and the size of a candidate surface.
 

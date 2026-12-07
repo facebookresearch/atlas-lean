@@ -2,7 +2,7 @@
 
 A log-structured merge-tree (LSM-tree) buffers incoming writes in memory and flushes them sequentially into exponentially growing sorted runs on disk across $L$ levels, trading write, read, and space amplification via its size ratio $T$ and merge policy.
 
-Consider an LSM-tree in the [external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md) with block size $B \ge 1$ entries, an in-memory write buffer of capacity $M_0 \ge B$ entries (level $0$), an integer size ratio $T \ge 2$, and $L \ge 1$ on-disk levels $1, 2, \dots, L$ where level $i$ has maximum capacity $M_i = M_0 \cdot T^i$ entries. For a dataset of $N \ge M_0$ entries, the number of disk levels satisfies
+Consider an LSM-tree in the [external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md) with block size $B \ge 1$ entries, an in-memory write buffer of capacity $M_0 \ge B$ entries (level $0$), an integer size ratio $T \ge 2$, and $L \ge 1$ on-disk levels $1, 2, \dots, L$ where level $i$ has maximum capacity $M_i = M_0 \cdot T^i$ entries. For a dataset of $N \ge M_0$ entries, the number of disk levels satisfies
 
 $$
 L = \left\lceil \log_T\!\left(\frac{N (T - 1)}{M_0 \cdot T} + 1\right) \right\rceil = \Theta\!\left(1 + \log_T \frac{N}{M_0}\right).
@@ -17,12 +17,12 @@ Three dimensionless amplification metrics quantify storage-engine efficiency: *w
 
 ## Depends on
 
-- [The external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
-- [External merge sort](../../memory-hierarchy-algorithms/external-memory-algorithms/external-merge-sort.md)
+- [The external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
+- [External merge sort](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/external-merge-sort.md)
 
 ## Proof depends on
 
-- [The external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
+- [The external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
 
 ## Sources
 

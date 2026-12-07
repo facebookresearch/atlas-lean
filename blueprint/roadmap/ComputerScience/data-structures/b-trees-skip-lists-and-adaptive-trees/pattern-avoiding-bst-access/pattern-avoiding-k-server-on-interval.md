@@ -9,7 +9,7 @@ The proof uses a *distance-balanced* merge sequence, a variant of the Guillemotâ
 ## Depends on
 
 - [Classical pattern containment in a sequence](../../../../Combinatorics/permutations/permutation-patterns/cyclic-pattern-avoiding-stack-sorting/contains-pattern-seq.md)
-- [The k-server problem](../../../online-algorithms/paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../../../algorithmic-models-and-classical-problems/paging-k-server-and-list-update/paging-and-k-server/part-02/the-k-server-problem.md)
 - [Marcusâ€“Tardos theorem on excluded permutation matrices](marcus-tardos-theorem.md)
 
 ## Sources

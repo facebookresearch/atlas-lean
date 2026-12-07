@@ -10,7 +10,7 @@ Guarantees are stated for a fixed adversary model (oblivious or adaptive) and wi
 ## Depends on
 
 - [The augmenting-path maximum matching](../../../spanning-trees-and-matchings/maximum-bipartite-matching/max-matching.md)
-- [Approximation algorithms and approximation ratios](../../../../approximation-algorithms/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../../../algorithm-design-and-optimization/approximation-algorithms/lp-based-approximation/part-01/approximation-algorithms-and-approximation-ratios.md)
 - [Oblivious and adaptive adversaries; amortized and worst-case update time](../../../../data-structures/disjoint-sets-and-dynamic-trees/fully-dynamic-connectivity-and-spanning-forests/adversary-and-update-time-models.md)
 
 ## Sources

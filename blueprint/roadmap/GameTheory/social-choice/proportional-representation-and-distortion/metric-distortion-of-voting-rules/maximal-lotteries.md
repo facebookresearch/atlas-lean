@@ -4,7 +4,7 @@ Given a ranking profile on candidates $C$, let $M \in \mathbb{R}^{C \times C}$ b
 
 ## Proof depends on
 
-- [Von Neumann's minimax theorem over every linearly ordered field](../../../../ComputerScience/algebraic-and-numerical-algorithms/linear-programs-as-symmetric-zero-sum-games/minimax-theorem-over-ordered-fields.md)
+- [Von Neumann's minimax theorem over every linearly ordered field](../../../../ComputerScience/algorithm-design-and-optimization/linear-integer-and-combinatorial-optimization/linear-programs-as-symmetric-zero-sum-games/minimax-theorem-over-ordered-fields.md)
 
 ## Sources
 

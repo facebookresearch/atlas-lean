@@ -22,7 +22,7 @@ the Multibridging algorithm (Alg. 2) is $\epsilon$-feasible. When all long flank
 
 ## Depends on
 
-- [Edit distance algorithm](../../../../../../ComputerScience/string-algorithms/edit-distance/edit-distance.md)
+- [Edit distance algorithm](../../../../../../ComputerScience/algorithmic-models-and-classical-problems/string-matching-and-edit-distance/edit-distance/edit-distance.md)
 
 ## Proof depends on
 

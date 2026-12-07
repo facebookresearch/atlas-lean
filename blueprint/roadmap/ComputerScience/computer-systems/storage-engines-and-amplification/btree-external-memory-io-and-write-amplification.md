@@ -2,7 +2,7 @@
 
 A B-tree of minimum degree $t = \Theta(B)$ storing $N$ key-value entries in disk blocks of capacity $B$ achieves $O(\log_B N)$ point-query and $O(\log_B N + K/B)$ range-scan I/Os, while random single-entry in-place updates incur $\Theta(B)$ amortized byte-level write amplification (and $O(B \log_B N)$ worst-case on a full split cascade).
 
-Consider an ordered [B-tree](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/is-btree.md) in the [external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md) whose disk pages store at most $2t - 1 = \Theta(B)$ entries of fixed size $E$ bytes (with minimum degree $t \ge 2$ and block size $B = 2t - 1$), storing $N \ge B$ entries with internal memory $M \ge B$.
+Consider an ordered [B-tree](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/is-btree.md) in the [external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md) whose disk pages store at most $2t - 1 = \Theta(B)$ entries of fixed size $E$ bytes (with minimum degree $t \ge 2$ and block size $B = 2t - 1$), storing $N \ge B$ entries with internal memory $M \ge B$.
 
 **Theorem (B-Tree I/O Complexity, Write Amplification, and Space Bound).**
 
@@ -18,13 +18,13 @@ Every non-root node of a B-tree of minimum degree $t \ge 2$ has at least $t - 1$
 
 - [B-trees of a given minimum degree](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/is-btree.md)
 - [Height of a B-tree along first children](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/tree-height.md)
-- [The external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
+- [The external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
 
 ## Proof depends on
 
 - [B-trees of a given minimum degree](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/is-btree.md)
 - [Height of a B-tree along first children](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/tree-height.md)
-- [The external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
+- [The external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
 
 ## Sources
 

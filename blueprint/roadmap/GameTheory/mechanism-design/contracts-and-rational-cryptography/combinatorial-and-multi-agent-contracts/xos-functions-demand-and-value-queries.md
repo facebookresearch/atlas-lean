@@ -4,7 +4,7 @@ A set function $f : 2^A \to \mathbb{R}_{\ge 0}$ is XOS (fractionally subadditive
 
 ## Depends on
 
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

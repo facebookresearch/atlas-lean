@@ -22,7 +22,7 @@ FIFO does not have this property. With 3 and 4 frames on the reference string $1
 
 ## Background
 
-- [Belady's anomaly for FIFO page replacement](../../online-algorithms/competitive-paging/belady-s-anomaly-for-fifo-page-replacement.md)
+- [Belady's anomaly for FIFO page replacement](../../algorithmic-models-and-classical-problems/paging-k-server-and-list-update/competitive-paging/belady-s-anomaly-for-fifo-page-replacement.md)
 
 ## Sources
 

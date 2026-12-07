@@ -4,7 +4,7 @@ Consider a linear program in two variables with $n$ constraints. Include fixed b
 
 ## Depends on
 
-- [Expected running time](../../../../randomized-algorithms/average-case-running-time/expected-time.md)
+- [Expected running time](../../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/expected-time.md)
 
 ## Proof depends on
 

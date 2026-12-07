@@ -22,12 +22,12 @@ Part (2) follows immediately from (1) by replacing each edge $e$ of weight $w(e)
 
 ## Depends on
 
-- [T-joins and the T-join dominant polyhedron](../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/t-join-dominant.md)
+- [T-joins and the T-join dominant polyhedron](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/part-02/t-join-dominant.md)
 - [Every T-join meets every T-cut in an odd number of edges](t-join-and-t-cut.md)
 
 ## Proof depends on
 
-- [Edmonds-Johnson theorem: a minimum T-join costs the minimum of the T-join dominant](../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/edmonds-johnson-t-join-dominant.md)
+- [Edmonds-Johnson theorem: a minimum T-join costs the minimum of the T-join dominant](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/part-01/edmonds-johnson-t-join-dominant.md)
 - [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
