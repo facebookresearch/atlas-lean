@@ -251,7 +251,8 @@ private theorem integral_exp_neg_mul_sub_of_pos {δ : ℝ} (hδ : 0 < δ) (a t :
   rw [show (1 - Real.exp (-(δ * (t - a)))) / δ = (1 - Real.exp (-δ * (t - a))) / δ by ring_nf, ← h]
   exact intervalIntegral.integral_congr fun s _ => by ring_nf
 
-/-- **A stable scalar linear equation follows a convergent forcing.** Let `δ > 0` and let `h` be a
+/-- **Exponentially weighted integrals of a convergent function converge.** Let `δ > 0` and let
+`h` be a
 continuous real function with `h(s) → L` as `s → ∞`. Then for every real `T`,
 `∫_T^t e^{-δ (t - s)} h(s) ds → L / δ` as `t → ∞`.
 

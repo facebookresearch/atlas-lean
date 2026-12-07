@@ -1225,10 +1225,9 @@ theorem tendsto_plasmidProfile {p : Fin P.maxCopies → ℝ} [NeZero P.maxCopies
 `[0, 1/2]` and the plasmid-bearing block `A` (`plasmidBlock`) be irreducible
 (`IsSupportIrreducible`), with spectral bound `λ₁` (`plasmidGrowthBound`) and a vector `ŷ` with
 positive entries and `A ŷ = λ₁ ŷ`, and let `α` be a measurable environment with `α(t) = a` for
-every `t ≥ T`, so that `λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds` is
-`β(0, a) - μ(0, a)` (`tendsto_freeNetRate_average_of_eventually_const`). Let `u` be a solution of
+every `t ≥ T`. Let `u` be a solution of
 the plasmid-load model (`IsPlasmidLoadSolution`) with `u(0) ≥ 0` and
-`y(0) = (u_1(0), …, u_ẑ(0)) ≠ 0`, and let `N(t) = ∑_z u_z(t)`. If `λ̂₀ < λ₁`, then
+`y(0) = (u_1(0), …, u_ẑ(0)) ≠ 0`, and let `N(t) = ∑_z u_z(t)`. If `β(0, a) - μ(0, a) < λ₁`, then
 `y(t) / N(t) → c ŷ` for some `c > 0`: a stable plasmid-bearing subpopulation.
 
 Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
@@ -1554,7 +1553,8 @@ private theorem plasmidBlock_eq_zero_of_maxCopies_eq_one {P : PlasmidLoadParams}
     one_mul, Nat.sub_self, pow_zero, mul_one, Nat.choose_zero_right, Nat.sub_zero]
   ring
 
-/-- **Plasmid loss needs a source of plasmid-free cells.** There are parameters `P` with `ẑ = 1`,
+/-- **Without a source of plasmid-free cells the plasmid need not be lost.** There are
+parameters `P` with `ẑ = 1`,
 `b = 0` and `β(1) = 0`, a segregation strategy with values in `[0, 1/2]`, a constant environment
 and a solution `u` of the plasmid-load model (`IsPlasmidLoadSolution`) with `u(0) ≥ 0`, `u_0(0) = 0`
 and `y(0) ≠ 0`, such that the plasmid-bearing block (`plasmidBlock`) is irreducible
