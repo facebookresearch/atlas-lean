@@ -48,7 +48,9 @@ def Permitted {z : ℕ} (s : State z) (e : Mutation z) : Prop :=
     | .inl (j, c) => c ∈ (s j).val ∧ ¬SoleCarrier s c j
     | .inr c => ∀ j : Fin z, ¬SoleCarrier s c j
 
-/-- Carrier sets after a mutation; permitted mutations preserve their nonemptiness. -/
+/-- The carrier sets after mutation `e` in state `s`: the loss of subfunction `j` by copy `c`
+removes `c` from the carrier set of `j` and leaves the other sets unchanged; a coding-null
+mutation of copy `c` removes `c` from every carrier set. -/
 def mutationResult {z : ℕ} (s : State z) (e : Mutation z) : Fin z → Finset Copy :=
   match e with
   | .inl (j, c) => fun k => if k = j then (s k).val.erase c else (s k).val
@@ -63,7 +65,9 @@ noncomputable def totalRate {z : ℕ} (μ_r μ_c : ℝ) (s : State z) : ℝ := b
   classical
   exact ∑ e : Mutation z, if Permitted s e then mutationRate μ_r μ_c e else 0
 
-/-- Sum over mutation events, including distinct events with the same destination. -/
+/-- The sum, over the mutation events permitted in state `s` whose result is the state `t`, of
+their rates: `μ_r` for each subfunction loss and `μ_c` for each coding-null mutation. Distinct
+events with the same destination are counted separately. -/
 noncomputable def destinationRate {z : ℕ} (μ_r μ_c : ℝ) (s t : State z) : ℝ := by
   classical
   exact ∑ e : Mutation z,
