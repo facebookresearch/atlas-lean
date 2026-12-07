@@ -10,14 +10,6 @@ For a solution on $[0, 1]$, the **single-nephron glomerular filtration rate** an
 
 $$\mathrm{SNGFR} = Q_p(0) - Q_p(1) = K_f \int_0^1 \bigl(\Delta P - \Pi(C_p(x))\bigr)\,dx, \qquad \mathrm{FF} = \frac{\mathrm{SNGFR}}{Q_p(0)}.$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - W. M. Deen, C. R. Robertson, and B. M. Brenner, "A model of glomerular ultrafiltration in the rat", *American Journal of Physiology* 223(5) (1972), 1178–1183 (Starling balance and protein conservation along a glomerular capillary), <https://doi.org/10.1152/ajplegacy.1972.223.5.1178>.

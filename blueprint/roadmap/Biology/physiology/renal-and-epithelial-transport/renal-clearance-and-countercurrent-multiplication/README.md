@@ -2,6 +2,8 @@
 
 Glomerular capillary Starling filtration balance, whole-kidney solute clearance and fractional excretion, and Stephenson's steady-state central-core model of countercurrent multiplication in the loop of Henle.
 
+- [Sngfr](sngfr.md)
+- [Filtration Fraction](filtration-fraction.md)
 - [Glomerular filtration Starling balance](glomerular-filtration-starling-balance.md)
 - [Renal clearance and fractional excretion](renal-clearance-and-fractional-excretion.md)
 - [Loop of Henle steady-state countercurrent multiplier model](loop-of-henle-countercurrent-multiplier.md)
