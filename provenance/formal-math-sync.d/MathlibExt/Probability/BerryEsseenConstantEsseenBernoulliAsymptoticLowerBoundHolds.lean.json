@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/BerryEsseenConstantEsseenBernoulliAsymptoticLowerBoundHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4aea5167b149797f60c7e0eac59b4d46bd5d837d827dd290bf2515925a6e58fc", "rationale": "Moved `esseenBernoulliAsymptoticLowerBound` from WantedExt/Probability/BerryEsseenConstantWanted.lean when `esseenBernoulliAsymptoticLowerBound_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
