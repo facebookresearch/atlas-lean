@@ -36,7 +36,8 @@ the free group of rank `3`, linear?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.86 (V. A.
-Roman'kov). UnsolvedMath record UM-00701515 (`KOU-18.86`), dataset ulamai/UnsolvedMath v1.8.0.
+Roman'kov). UnsolvedMath record UM-00701515 (`KOU-18.86`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `[x, y] = x⁻¹ y⁻¹ x y` (the other convention gives an isomorphic group, via `a ↦ a⁻¹`, `b ↦ b⁻¹`);
 linear means a faithful homomorphism into `GLₙ(K)` for some field `K` and some `n`.
