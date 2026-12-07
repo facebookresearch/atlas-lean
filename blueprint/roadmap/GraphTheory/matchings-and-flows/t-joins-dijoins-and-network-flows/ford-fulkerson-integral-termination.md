@@ -10,11 +10,13 @@ Every intermediate flow is integral, so every bottleneck residual capacity is a 
 
 That a maximum flow can be taken integral is the [Integral flow theorem](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/exists-nat-max-flow.md). For shortest augmenting paths the number of augmentations is bounded independently of the capacities, by the [Edmonds–Karp augmentation bound](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/four-mul-le-of-reachable.md) and [Edmonds–Karp terminates within $(n^3 - n)/4$ augmentations](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/exists-not-reachable-iterate-step.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Max-flow min-cut theorem](../max-flow-min-cut-theorem/max-flow-min-cut.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Max-flow min-cut theorem](../max-flow-min-cut-theorem/max-flow-min-cut.md)
 
