@@ -1,4 +1,5 @@
 # Inverted Dirichlet Density
 
-The proposed inverted Dirichlet density, zero outside the positive orthant.
-Its coefficient is `1 / B(Θ)`, where `B(Θ) = (∏ i, Γ(Θ i)) / Γ(∑ i, Θ i)`.
+The inverted Dirichlet density with parameters `Θ 0, …, Θ L`: on the positive orthant,
+`x ↦ (1 / B(Θ)) ∏ᵢ xᵢ ^ (Θ (i + 1) - 1) · (1 + ∑ᵢ xᵢ) ^ (-∑ᵢ Θᵢ)`, where
+`B(Θ) = (∏ᵢ Γ(Θᵢ)) / Γ(∑ᵢ Θᵢ)`, and zero outside it.
