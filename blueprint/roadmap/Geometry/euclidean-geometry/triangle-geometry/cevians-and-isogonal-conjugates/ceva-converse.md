@@ -1,6 +1,6 @@
 # Converse of Ceva's theorem
 
-Let $A$, $B$, $C$ be affinely independent points of a real affine plane. For distinct points $X$ and $Y$ and a point $Z \ne Y$ of the line $XY$, write $\overline{XZ}/\overline{ZY}$ for the signed ratio, the unique real number $\lambda$ with $Z - X = \lambda (Y - Z)$. Let $D$ be a point of the line $BC$ with $D \ne C$, $E$ a point of the line $CA$ with $E \ne A$, and $F$ a point of the line $AB$ with $F \ne B$, and suppose that
+Let $A$, $B$, $C$ be affinely independent points in a real affine space. For distinct points $X$ and $Y$ and a point $Z \ne Y$ of the line $XY$, write $\overline{XZ}/\overline{ZY}$ for the signed ratio, the unique real number $\lambda$ with $Z - X = \lambda (Y - Z)$. Let $D$ be a point of the line $BC$ with $D \ne C$, $E$ a point of the line $CA$ with $E \ne A$, and $F$ a point of the line $AB$ with $F \ne B$, and suppose that
 
 $$
 \frac{\overline{AF}}{\overline{FB}} \cdot \frac{\overline{BD}}{\overline{DC}} \cdot \frac{\overline{CE}}{\overline{EA}} = 1.
@@ -8,9 +8,9 @@ $$
 
 Then the three lines $AD$, $BE$ and $CF$ either pass through one common point or are pairwise parallel.
 
-The product condition forces $D \ne B$, $E \ne C$ and $F \ne A$, since a vanishing factor would make the product $0$, so the three lines are well defined. Both conclusions occur: the midpoints of the sides give three medians through the centroid, while for $D$ the midpoint of $BC$, $E = 2A - C$ and $F = 2A - B$ the ratios are $1$, $-2$ and $-1/2$ and the three lines are all parallel to $D - A$. No Euclidean structure is used.
+Moreover, $D \ne B$, $E \ne C$ and $F \ne A$.
 
-The forward direction, that concurrent cevians satisfy the product condition, is Ceva's theorem in Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md).
+For the forward direction, see the [triangle geometry reading guide](../reading-guide.md).
 
 ## Proof sketch
 
@@ -20,7 +20,7 @@ Johnson proves the converse with the parallel case included (§215): if no two o
 
 Statement prerequisites:
 
-None among the graph's pages: the statement uses only points, lines and signed ratios of an affine plane, defined in its opening.
+None among the graph's pages: the statement uses only points, lines and signed ratios of a real affine space, defined in its opening.
 
 Proof prerequisites:
 
