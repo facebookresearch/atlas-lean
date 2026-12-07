@@ -30,25 +30,28 @@ structure Stage where
 
 attribute [instance] Stage.commRing Stage.algebra
 
-/-- The quadratic polynomial defining the next stage. -/
+/-- The polynomial X² + p·X + 1 over a stage, where p is the stage's preceding generator; the
+next stage is the quotient by it. -/
 def quadratic (s : Stage) : Polynomial s.Carrier :=
   Polynomial.X ^ 2 + Polynomial.C s.previous * Polynomial.X + 1
 
-/-- The base stage, with the convention that the preceding generator is one. -/
+/-- The base stage: the two-element field F₂, with preceding generator 1. -/
 def base : Stage where
   Carrier := ZMod 2
   commRing := inferInstance
   algebra := inferInstance
   previous := 1
 
-/-- Adjoin the next generator by the prescribed polynomial quotient. -/
+/-- The next stage: the quotient s[X]/(X² + p·X + 1) of the polynomial ring over the stage s,
+where p is the preceding generator of s; its preceding generator is the class of X. -/
 def next (s : Stage) : Stage where
   Carrier := AdjoinRoot (quadratic s)
   commRing := inferInstance
   algebra := inferInstance
   previous := AdjoinRoot.root (quadratic s)
 
-/-- The recursively constructed Wiedemann stages. -/
+/-- The stages of the tower: stage 0 is the base stage F₂, and stage n + 1 is the next stage of
+stage n. -/
 def stage : ℕ → Stage
   | 0 => base
   | n + 1 => next (stage n)

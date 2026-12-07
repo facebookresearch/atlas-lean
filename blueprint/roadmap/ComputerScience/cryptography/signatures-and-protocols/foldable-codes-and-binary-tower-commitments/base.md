@@ -1,3 +1,3 @@
 # Base
 
-The base stage, with the convention that the preceding generator is one.
+The base stage: the two-element field F₂, with preceding generator 1.
