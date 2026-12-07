@@ -167093,6 +167093,7 @@
 "WantedExt.Biology.FitnessThresholdGlivenkoCantelliWanted.posMean": "47f7cc4019275845",
 "WantedExt.Biology.FitnessThresholdGlivenkoCantelliWanted.runningMin": "d08aec90c101f6fc",
 "WantedExt.Biology.FitnessThresholdGlivenkoCantelliWanted.tendsto_empiricalFitness_uniform": "dd8e12faac1a0024",
+"WantedExt.Biology.FitnessVarianceMutationSelectionBalanceWanted.fitnessVariance_at_mutationSelectionBalance": "669755700f099607",
 "WantedExt.Biology.FluxCouplingWanted.DirectionalCoupling": "eb5ea2bb99d58624",
 "WantedExt.Biology.FluxCouplingWanted.FullyCoupled": "7b24ffb59922602a",
 "WantedExt.Biology.FluxCouplingWanted.IsBlocked": "eed16bcd2089dcdb",

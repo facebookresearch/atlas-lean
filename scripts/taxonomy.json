@@ -22959,6 +22959,7 @@
   "WantedExt/Biology/FastSlowProtocellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "WantedExt/Biology/FilamentAngleBistabilityWanted": {"to": "Biology/systems-biology", "title": "Actin–myosin bistability of lamellipodia"},
   "WantedExt/Biology/FitnessThresholdGlivenkoCantelliWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models"},
+  "WantedExt/Biology/FitnessVarianceMutationSelectionBalanceWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/FluxCouplingWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Flux coupling analysis"},
   "WantedExt/Biology/ForcedLinearRecurrencePeriodicOrbitWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/FordAlphaCherryPitchforkWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Cherries and pitchforks under the Ford model"},
