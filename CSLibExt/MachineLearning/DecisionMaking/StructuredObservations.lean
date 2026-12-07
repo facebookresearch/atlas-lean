@@ -170,8 +170,7 @@ rounds is `∑_{t < T} ∫ (⨆ π, f^M(π) - f^M(π_t)) dℙ`, the expectation 
 `ℙ = historyLaw M p T` of the history of the sum of the gaps, where `π_t` is the decision of round
 `t + 1`. The supremum `⨆ π, f^M(π)` is taken in `ℝ`, read as `0` when the mean rewards are not
 bounded above, and the integral is a Bochner integral, read as `0` when its integrand is not
-integrable; when the model has bounded means (`Model.HasBoundedMeans`), both are the true
-supremum and expectation.
+integrable.
 
 Source: introduced here, for the regret of D. J. Foster and A. Rakhlin, lecture notes,
 arXiv:2312.16730v2, Section 7.1, Eq. (7.3), which is stated there as the random sum
