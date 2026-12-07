@@ -34,7 +34,8 @@ rank of `P/N` is bounded in terms of `p` only?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.103 (E. I.
-Khukhro). UnsolvedMath record UM-00701294 (`KOU-16.103`), dataset ulamai/UnsolvedMath v1.8.0.
+Khukhro). UnsolvedMath record UM-00701294 (`KOU-16.103`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The rank of a finite group is the largest minimal number of generators of a subgroup; with the
 minimal number of generators of `P/N` itself the question would be trivial, `P/N` being

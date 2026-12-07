@@ -32,7 +32,7 @@ namespace MathlibExt.Analysis.NeighboringNewtonEdgesAIMSeveralComplexVariablesPr
 Source: AIM workshop Emerging applications of complexity for CR mappings, problem list,
 Plurisubharmonic polynomials, https://aimath.org/WWN/crmappings/crmappings.pdf, Problem 2 (B.
 Stensønes) and its remark. UnsolvedMath record UM-20002871 (`AIM-SEVERAL_COMPLEX_VARIABLES-0029`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Polynomials are `MvPolynomial (Fin 4) ℂ` in the variables `z, z̄, w, w̄`, evaluated at `(z, z̄, w,
 w̄)`; real-valued means the value is always real, and plurisubharmonic means that the complex
