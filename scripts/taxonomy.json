@@ -13744,6 +13744,7 @@
   "Domains/Biology/Epidemiology/HingeViralLoad": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
   "Domains/Biology/Epidemiology/HostVectorContactNetwork": {"to": "Biology/epidemiology/vector-borne-disease-models", "title": "Multigroup Bailey–Dietz vector-borne model"},
   "Domains/Biology/Epidemiology/NextGenerationMatrix": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Next-generation matrix and the basic reproduction number"},
+  "Domains/Biology/Epidemiology/PoissonLinearChain": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Peak prevalence in multistage SIR models"},
   "Domains/Biology/Epidemiology/SIR": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Kermack–McKendrick SIR model"},
   "Domains/Biology/Epidemiology/SIRAsymptotics": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global behaviour of the SIR model"},
   "Domains/Biology/Epidemiology/SIRExistence": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global behaviour of the SIR model"},
