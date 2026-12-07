@@ -1,0 +1,69 @@
+{
+  "source_unit_sha256": "94b34723446bceaadfc05e3d44bd28695bedc0af079048ffe1c67c52b8b0eff9",
+  "source_commit": "d2536b50b753284d42ad1f4376b95da30fa69e90",
+  "authored_for": "Atlas MathlibExt general integer cochain APIs",
+  "formal_math_backport": "pending; no formal-math upstream commit is asserted",
+  "OWN_lines": 1879,
+  "owned_files": 7,
+  "client_clauses": 14,
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/Cohomology.lean",
+      "sha256": "dfdfdd9b3f786987f6284159f9e63fc8c952f3dbdea7469622069fe9d1e5d306",
+      "blob": "d300a250ee0c20280e5bcb1232893e066c2383c2",
+      "lines": 258,
+      "role": "production"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/Degreewise.lean",
+      "sha256": "b6c8d8f9051c2c57c62903f09ee6d398017d813f1b3e8494498f1a7ffc2fef41",
+      "blob": "74d77142c5ca0976097c2a95963ac223a2598f31",
+      "lines": 343,
+      "role": "production"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/Filtered.lean",
+      "sha256": "6cbf8c52663f33317bce72345a560ad7aa08d292190ce887d1343857cdee2326",
+      "blob": "2e817cb4b6e50fcb4058cd786ec05a930bdca920",
+      "lines": 224,
+      "role": "production"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/Naturality.lean",
+      "sha256": "454ec0a65c90f9edd756c6df2c8919a098f6f920246f104aef1ac34a6484713d",
+      "blob": "a10e27e0619ca0c40d076184f01de614f4adbad5",
+      "lines": 305,
+      "role": "production"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/PageEdges.lean",
+      "sha256": "05a36c141d8f8a8a81e7aea7923f7ad2d6727bfd1f0b7a453a7e727957f82a2c",
+      "blob": "a88a9d06084057c43fd9edd568afde8bcaba6989",
+      "lines": 279,
+      "role": "production"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/RelativeCohomology.lean",
+      "sha256": "76be1df32ea9f57cbd0da2e9015151f3d20d8b2ba21e87442f48b748cf0a20b5",
+      "blob": "913d2d61a860b8ebfdad29bf11c551a6d5035a41",
+      "lines": 148,
+      "role": "production"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/FilteredDGPairing/IntegralNativePages.lean",
+      "sha256": "59d95566a282060328d973d86a2d6c937cf260cc23ac8f2d1c56de56063f8791",
+      "blob": "1d41f6c12e71bb4fca10a19e645209b4b5b4772f",
+      "lines": 322,
+      "role": "client"
+    }
+  ],
+  "actual_public_provider_heads": [
+    "d24183892a69db8c643952f7d335601c241eb883",
+    "d0f796083afa8129e62c8202262c659cd7aa4a68",
+    "342cc3a0626dc5542c3469e373fe3bf5a9844ec6",
+    "a2cd8acbeb79fac7f71b5fb461d59f290644c473"
+  ],
+  "source_receiver_parent_union": "bad9dffe4b84c1e255ca859b387d71770da363dd",
+  "native": "UNPERFORMED",
+  "public_source_provider_full_API_history_retained": true
+}
