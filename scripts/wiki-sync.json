@@ -22405,6 +22405,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.eq_mrpValue": "d51c4955c54dda74",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.eq_stochValue": "6ce64505da6e3058",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.exists_bellmanConsistentDistributionShift_le_one_le_iSup_div": "d19dd60a81da4e7c",
+"Cslib.Algorithms.Lean.MarkovDecision.Simplex.generativeModelSampleBound": "c90dca5cff58a88b",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.hStepValue": "e1b5daf8af340764",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.hasDerivAt_softmaxObjective": "048cb08e1ca9c0e4",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.hasFDerivAt_policyObjective": "13c3bededace140f",
