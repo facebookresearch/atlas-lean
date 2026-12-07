@@ -2,7 +2,9 @@
 
 Let $N$ be a group, $Q$ a finite cyclic group and $\theta, \theta'\colon Q \to \operatorname{Aut}(N)$ homomorphisms such that the subgroups $\theta(Q)$ and $\theta'(Q)$ of $\operatorname{Aut}(N)$ are conjugate. Then $N \rtimes_\theta Q \cong N \rtimes_{\theta'} Q$.
 
-The finiteness of $Q$ is needed: Milne records a counterexample with $N$ cyclic of order $25$ and $Q$ infinite cyclic.
+## Remarks
+
+The source's claims beyond the statement above. Milne, the notes after Summary 3.20, p. 50: "If $Q$ is infinite, the proof Lemma 3.19 fails (it may not be possible to choose $a'$ to generate $Q$). The following counterexample was provided by Thomas Lamm. Let $N = C_{25}$ with generator $a$, $Q = C_\infty$ with generator $b$."
 
 ## Expansion
 
