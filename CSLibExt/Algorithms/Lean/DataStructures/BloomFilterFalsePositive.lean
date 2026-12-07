@@ -486,68 +486,57 @@ theorem expApprox_at_optimum {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
   rw [this, Real.exp_neg, Real.exp_log (by norm_num)]
   norm_num
 
+/-- For `m, n > 0` and real `κ > 0`, with `t = exp (-κ n / m) ∈ (0, 1)` we have
+`κ = -(log t) m / n` and `expApprox m n κ = exp (-(m / n) (log t * log (1 - t)))`. -/
+private lemma expApprox_eq_exp_log_mul_log {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {κ : ℝ}
+    (hκ : 0 < κ) : ∃ t : ℝ, 0 < t ∧ t < 1 ∧ κ = -Real.log t * m / n ∧
+      expApprox m n κ = Real.exp (-((m : ℝ) / n) * (Real.log t * Real.log (1 - t))) := by
+  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  set t : ℝ := Real.exp (-κ * n / m) with ht
+  have ht1 : t < 1 := by
+    rw [ht, Real.exp_lt_one_iff]
+    have : 0 < κ * n / m := by positivity
+    linarith [show -κ * n / m = -(κ * n / m) by ring]
+  have hlogt : Real.log t = -κ * n / m := by rw [ht, Real.log_exp]
+  have hκ_eq : κ = -Real.log t * m / n := by
+    rw [hlogt]
+    field_simp
+  refine ⟨t, Real.exp_pos _, ht1, hκ_eq, ?_⟩
+  unfold expApprox
+  rw [← ht, Real.rpow_def_of_pos (by linarith), hκ_eq]
+  congr 1
+  ring
+
+/-- For `m, n > 0`, the value at the optimum is
+`expApprox m n ((m / n) log 2) = exp (-(m / n) (log 2) ^ 2)`. -/
+private lemma expApprox_at_optimum_eq_exp {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
+    expApprox m n (m / n * Real.log 2) = Real.exp (-((m : ℝ) / n) * Real.log 2 ^ 2) := by
+  rw [expApprox_at_optimum hm hn, Real.rpow_def_of_pos (by norm_num), one_div, Real.log_inv]
+  congr 1
+  ring
+
 /-- **The optimal number of hash functions** for the exponential approximation: on real
 `κ > 0`, `(1 - exp (-κ n / m)) ^ κ` is minimal at `κ = (m / n) log 2`. -/
 theorem expApprox_optimal {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {κ : ℝ} (hκ : 0 < κ) :
     expApprox m n (m / n * Real.log 2) ≤ expApprox m n κ := by
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  set r : ℝ := n / m with hr
-  have hr0 : 0 < r := by positivity
-  set t : ℝ := Real.exp (-κ * n / m) with ht
-  have ht0 : 0 < t := Real.exp_pos _
-  have hexp_arg : -κ * n / m = -(κ * r) := by rw [hr]; ring
-  have ht1 : t < 1 := by
-    rw [ht, hexp_arg, Real.exp_lt_one_iff]
-    exact neg_lt_zero.mpr (by positivity)
-  have hlogt : Real.log t = -(κ * r) := by rw [ht, hexp_arg, Real.log_exp]
-  have hκ_eq : κ = -Real.log t / r := by rw [hlogt]; field_simp
-  rw [expApprox_at_optimum hm hn]
-  unfold expApprox
-  rw [← ht, Real.rpow_def_of_pos (show (0 : ℝ) < 1 - t by linarith),
-    Real.rpow_def_of_pos (show (0 : ℝ) < 1 / 2 by norm_num)]
-  apply Real.exp_le_exp.mpr
-  have hkey := log_mul_log_one_sub_le ht0 ht1
-  have hlhs : Real.log (1 / 2) * ((m : ℝ) / n * Real.log 2) = -(Real.log 2 ^ 2) / r := by
-    rw [one_div, Real.log_inv, hr]
-    field_simp
-  rw [hlhs, hκ_eq]
-  have : Real.log (1 - t) * (-Real.log t / r) = -(Real.log t * Real.log (1 - t)) / r := by
-    ring
-  rw [this]
-  exact div_le_div_of_nonneg_right (by linarith) hr0.le
+  obtain ⟨t, ht0, ht1, -, hκt⟩ := expApprox_eq_exp_log_mul_log hm hn hκ
+  rw [expApprox_at_optimum_eq_exp hm hn, hκt, Real.exp_le_exp]
+  have hmn : -((m : ℝ) / n) ≤ 0 := neg_nonpos.mpr (by positivity)
+  exact mul_le_mul_of_nonpos_left (log_mul_log_one_sub_le ht0 ht1) hmn
 
 -- The minimiser of `expApprox_optimal` is the only one: on real `κ > 0`, the approximation takes
 -- its minimum value only at `κ = (m / n) log 2`.
 theorem eq_of_expApprox_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {κ : ℝ} (hκ : 0 < κ)
     (heq : expApprox m n κ = expApprox m n (m / n * Real.log 2)) :
     κ = m / n * Real.log 2 := by
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  set t : ℝ := Real.exp (-κ * n / m) with ht
-  have ht0 : 0 < t := Real.exp_pos _
-  have ht1 : t < 1 := by
-    rw [ht, Real.exp_lt_one_iff]
-    have : 0 < κ * n / m := by positivity
-    linarith [show -κ * n / m = -(κ * n / m) by ring]
-  have hlogt : Real.log t = -κ * n / m := by rw [ht, Real.log_exp]
-  rw [expApprox_at_optimum hm hn, Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 1 / 2), one_div,
-    Real.log_inv, expApprox, ← ht, Real.rpow_def_of_pos (by linarith), Real.exp_eq_exp] at heq
-  have hprod : Real.log t * Real.log (1 - t) = Real.log 2 ^ 2 := by
-    have hκ' : κ = -Real.log t * m / n := by
-      rw [hlogt]
-      field_simp
-    rw [hκ'] at heq
-    have h2 : Real.log (1 - t) * (-Real.log t * m / n) * (n / m) =
-        -Real.log 2 * (m / n * Real.log 2) * (n / m) := by rw [heq]
-    field_simp at h2
-    linarith
+  obtain ⟨t, ht0, ht1, hκ_eq, hκt⟩ := expApprox_eq_exp_log_mul_log hm hn hκ
+  rw [expApprox_at_optimum_eq_exp hm hn, hκt, Real.exp_eq_exp] at heq
+  have hmn : -((m : ℝ) / n) ≠ 0 := neg_ne_zero.mpr (by positivity)
+  have hprod : Real.log t * Real.log (1 - t) = Real.log 2 ^ 2 := mul_left_cancel₀ hmn heq
   have hhalf : t = 1 / 2 := (log_mul_log_one_sub_eq_iff ht0 ht1).1 hprod
-  have hlog : -κ * n / m = -Real.log 2 := by
-    rw [← hlogt, hhalf, one_div, Real.log_inv]
-  field_simp at hlog
-  field_simp
-  linarith
+  rw [hκ_eq, hhalf, one_div, Real.log_inv]
+  ring
 
 end OptimalK
 
