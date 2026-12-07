@@ -47,8 +47,9 @@ a set `I` is a map `x : ℝ → Fin 3 → ℝ` with `HasDerivAt x (field p (x t)
   `k_f - k_e(L) L - k_e(RL) RL` and `R + RL` has derivative `k_in - k_out R - k_e(RL) RL`.
 * `nonneg_of_nonneg`: for nonnegative `k_f`, `k_on`, `k_off` and `k_in`, a solution on a convex set
   that is nonnegative at some time stays nonnegative at every later time of the set.
-* `antitoneOn_totalLigand_of_bolus`: for a bolus dose (`k_f = 0`) from the baseline target and
-  complex levels, `L + RL` is non-increasing at times after the dose.
+* `antitoneOn_totalLigand_of_bolus`: for `k_f = 0` and nonnegative `k_on`, `k_off`, `k_e(L)`,
+  `k_in`, `k_out` and `k_e(RL)`, a solution on a convex set `I` that equals `(L₀, k_in / k_out, 0)`
+  with `L₀ ≥ 0` at some `t₀ ∈ I` has `L + RL` non-increasing on the times of `I` after `t₀`.
 
 ## Implementation notes
 
@@ -58,9 +59,9 @@ them as rate constants, with `k_f = 0` for a bolus dose and `k_f = In_L / V_c > 
 constant-rate infusion.
 
 Nonnegativity is `MetaMathlibExt.orthant_invariant_of_boundary_nonneg`: the field is polynomial,
-hence locally Lipschitz, and each component is nonnegative on its zero face of the nonnegative
-orthant (`L' = k_f + k_off RL` where `L = 0`, `R' = k_in + k_off RL` where `R = 0`, and
-`RL' = k_on L R` where `RL = 0`).
+hence locally Lipschitz, and when `k_f`, `k_on`, `k_off` and `k_in` are nonnegative, each component
+is nonnegative on its zero face of the nonnegative orthant (`L' = k_f + k_off RL` where `L = 0`,
+`R' = k_in + k_off RL` where `R = 0`, and `RL' = k_on L R` where `RL = 0`).
 
 ## References
 
@@ -125,14 +126,16 @@ def baseline (p : Rates) : Fin 3 → ℝ := ![0, p.kin / p.kout, 0]
 
 /-- **Basic TMDD model: total ligand.** For a state `x : Fin 3 → ℝ`, `totalLigand x = x 0 + x 2`.
 
-Source: L. A. Peletier and J. Gabrielsson, Journal of Pharmacokinetics and Pharmacodynamics 39
-(2012), 429–451 (PMC3446204, the version read), `L_tot = L + RL` in (3). -/
+Source: introduced here, for `L_tot = L + RL` of (3) of L. A. Peletier and J. Gabrielsson, Journal
+of Pharmacokinetics and Pharmacodynamics 39 (2012), 429–451 (PMC3446204, the version read), which
+is defined there for the concentrations `L`, `R`, `RL` of system (1) (Introduction). -/
 def totalLigand (x : Fin 3 → ℝ) : ℝ := x 0 + x 2
 
 /-- **Basic TMDD model: total target.** For a state `x : Fin 3 → ℝ`, `totalTarget x = x 1 + x 2`.
 
-Source: L. A. Peletier and J. Gabrielsson, Journal of Pharmacokinetics and Pharmacodynamics 39
-(2012), 429–451 (PMC3446204, the version read), `R_tot = R + RL` in (3). -/
+Source: introduced here, for `R_tot = R + RL` of (3) of L. A. Peletier and J. Gabrielsson, Journal
+of Pharmacokinetics and Pharmacodynamics 39 (2012), 429–451 (PMC3446204, the version read), which
+is defined there for the concentrations `L`, `R`, `RL` of system (1) (Introduction). -/
 def totalTarget (x : Fin 3 → ℝ) : ℝ := x 1 + x 2
 
 /-- **The baseline is an equilibrium without infusion.** For `p : Rates` with `k_f = 0`
@@ -140,7 +143,8 @@ and `k_out ≠ 0`, `field p (baseline p) = 0`.
 
 Source: L. A. Peletier and J. Gabrielsson, Journal of Pharmacokinetics and Pharmacodynamics 39
 (2012), 429–451 (PMC3446204, the version read), Introduction, (2): for `k_f = 0` the steady state
-of system (1) is `L = 0`, `R = k_in / k_out`, `RL = 0`. -/
+of system (1) is `L = 0`, `R = k_in / k_out`, `RL = 0`, stated there for the rate constants of
+system (1). Derived here for any real constants with `k_f = 0` and `k_out ≠ 0`. -/
 theorem field_baseline (p : Rates) (hkf : p.kf = 0) (hkout : p.kout ≠ 0) :
     field p (baseline p) = 0 := by
   funext i
@@ -158,7 +162,8 @@ derivative `field p (x t)` at `t`, then at `t` the total ligand `s ↦ x s 0 + x
 
 Source: L. A. Peletier and J. Gabrielsson, Journal of Pharmacokinetics and Pharmacodynamics 39
 (2012), 429–451 (PMC3446204, the version read), Introduction, the conservation laws (4), deduced
-there from system (1). -/
+there from system (1) and stated for its rate constants and the concentrations `L`, `R`, `RL`.
+Derived here for any real constants and any map `x` with derivative `field p (x t)` at `t`. -/
 theorem hasDerivAt_totalLigand_totalTarget (p : Rates) {x : ℝ → Fin 3 → ℝ} {t : ℝ}
     (hx : HasDerivAt x (field p (x t)) t) :
     HasDerivAt (fun s => totalLigand (x s)) (p.kf - p.keL * x t 0 - p.keRL * x t 2) t ∧
@@ -229,9 +234,12 @@ theorem nonneg_of_nonneg (p : Rates) (hkf : 0 ≤ p.kf) (hkon : 0 ≤ p.kon) (hk
 `t₀ ∈ I` and `L₀ ≥ 0`. Then `t ↦ x t 0 + x t 2` is antitone on the times `t ∈ I` with `t₀ ≤ t`.
 
 Source: L. A. Peletier and J. Gabrielsson, Journal of Pharmacokinetics and Pharmacodynamics 39
-(2012), 429–451 (PMC3446204, the version read), Appendix 3, proof of Lemma 2, for the initial
-values (5) of a bolus dose: "From the conservation law (4) we deduce that `L_tot(t)` is a
-decreasing function of `t`". The nonnegativity of `L` and `RL` that this uses is derived here. -/
+(2012), 429–451 (PMC3446204, the version read), Appendix 3, proof of Lemma 2: "From the
+conservation law (4) we deduce that `L_tot(t)` is a decreasing function of `t`", stated there for
+the rate constants of system (1) with `k_f = 0` and the initial values `L(0) = L₀ = D / V_c`,
+`R(0) = R₀`, `RL(0) = 0` at time `0` (Introduction, (5)). Derived here for nonnegative constants,
+`L₀ ≥ 0`, any convex set `I` and any `t₀ ∈ I`, with the nonnegativity of `L` and `RL` that it
+uses. -/
 theorem antitoneOn_totalLigand_of_bolus (p : Rates) (hkf : p.kf = 0) (hkon : 0 ≤ p.kon)
     (hkoff : 0 ≤ p.koff) (hkeL : 0 ≤ p.keL) (hkin : 0 ≤ p.kin) (hkout : 0 ≤ p.kout)
     (hkeRL : 0 ≤ p.keRL) {I : Set ℝ} (hI : Convex ℝ I) {x : ℝ → Fin 3 → ℝ}
