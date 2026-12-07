@@ -66,7 +66,7 @@ abbrev RealGeTwo : Type := {x : ℝ // 2 ≤ x}
 def TwoPositive (f : RealGeTwo → ℝ) : Prop := ∀ x, 0 < f x
 
 open Classical in
-/-- Data and defining identities for the first-order clade size statistic. -/
+/- Data and defining identities for the first-order clade size statistic. -/
 structure CladeSizeMetaconcept (n : ℕ) where
   cladeSize_ge_two : ∀ (T : RootedTree n) (v : Fin T.vertexCount),
     v ∈ internalVertices T → 2 ≤ (cladeSize T v : ℝ)

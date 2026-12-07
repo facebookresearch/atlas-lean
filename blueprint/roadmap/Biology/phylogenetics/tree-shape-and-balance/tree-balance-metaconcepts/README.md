@@ -13,7 +13,6 @@ Families of tree shape statistics of the form $\Phi^{Seq}_f(T)=\sum_i f(Seq(T)_i
 - [Clade Size](clade-size.md)
 - [Tree Shape](tree-shape.md)
 - [Clade size metaconcept](clade-size-metaconcept.md)
-- [Clade Size Metaconcept](clade-size-metaconcept-2.md)
 - [The caterpillar maximizes the clade size metaconcept on arbitrary trees](csm-caterpillar-maximizes.md)
 - [Maximum value of the clade size metaconcept](csm-maximum-value.md)
 - [Affine clade size metaconcepts and the Sackin index](csm-affine-and-sackin.md)
