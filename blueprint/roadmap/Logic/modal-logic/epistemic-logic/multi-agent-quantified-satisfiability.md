@@ -12,12 +12,10 @@
 ## Proof depends on
 
 - [Quadrant tiling reduces to quantified announcement satisfiability](quadrant-tiling-reduces-to-announcement-satisfiability.md)
-- [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
-- [Compactness criterion for Wang tilings](../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
 
 ## Proof sketch
 
-The reduction uses the quadrant $\mathbb N^2$, whereas the undecidable plane problem is stated on $\mathbb Z^2$. A plane tiling restricts to a quadrant tiling. Conversely, translating larger and larger squares inside a tiled quadrant gives tilings of every finite square, and compactness gives a plane tiling. Thus the reduction from quadrant tiling suffices for undecidability.
+Quadrant tiling is co-r.e.-complete and reduces to satisfiability for each of APAL, GAL and CAL (Galimullin and Kuijer, §1, p. 261). Hence none of these satisfiability problems is decidable.
 
 ## Remarks
 
