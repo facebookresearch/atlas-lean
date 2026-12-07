@@ -1,3 +1,3 @@
 # Fill Rest
 
-Fill the excluded tip arbitrarily: its own conditional parameters do not use it.
+The tip data on all of `Fin N` built from data `y` on the other tips, with tip `i` set to 0.
