@@ -11,7 +11,8 @@ module
 public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.Dynamics.EquilibriumStability
-import MathlibExt.Analysis.ODE.ScalarAutonomous
+import Domains.Biology.Ecology.LevinsMetapopulation
+import MathlibExt.Analysis.ODE.BarrierDissipation
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -46,9 +47,12 @@ the bad one (`cobbDouglasUtility`, `monomorphicUtility`).
 The results of this module are undocumented, as the page theorem
 `Domains.Biology.Epidemiology.CoupledContagionSociality.socialDilemma_sociality` collects them:
 
-* `isGloballyStable_monomorphicPrevalence`: `(1 - 1/R)_+` is globally stable for the SIS dynamics
-  `I' = γ (R (1 - I) I - I)`, from every positive initial prevalence.
-* `monomorphicUtility_lt_optimalSociality`: `R_opt` is the unique maximizer of the monomorphic
+* `isGloballyStable_monomorphicPrevalence`: for `γ > 0` and `R > 0`, `(1 - 1/R)_+` is globally
+  stable for the SIS dynamics `I' = γ (R (1 - I) I - I)`, from every positive initial prevalence.
+  These dynamics are main's Levins metapopulation model
+  (`MathlibExt.Biology.Ecology.LevinsMetapopulation`) with colonization rate `γ R` and extinction
+  rate `γ`, whose `extinction_isGloballyStable` and `persistence_isGloballyStable` give the result.
+* `monomorphicUtility_lt_of_ne_optimalSociality`: `R_opt` is the unique maximizer of the monomorphic
   utility, through the sign of the derivative of `α log(1 - 1/R) - (1 - α) log R`.
 * `selectionGradient_eq`: the selection gradient is `α / R_r²` for `1 < R_r ≤ 1/c` and
   `(α - (1 - α)(R_r - 1/c)) / R_r²` for `R_r > max(1, 1/c)`; hence its sign
@@ -60,10 +64,13 @@ The results of this module are undocumented, as the page theorem
 * `optimalSociality_lt_essSociality`, `essSociality_eq_optimalSociality`,
   `essSociality_lt_optimalSociality`: the ordering of `R_ESS` and `R_opt` according to `c`.
 * `lt_of_isLocalMax_of_lt_one`, `eq_of_isLocalMax_of_eq_one`, `lt_of_isLocalMax_of_one_lt`: the
-  same ordering for every utility `U(I, S)` with a positive partial derivative in `S` whose
-  monomorphic utility has a unique optimum. The derivative of the mutant utility at `R_m = R_r` is
-  `(R_r - 1)/R_r` times that of the monomorphic utility plus `(1 - c)/(c² R_r³) ∂U/∂S`, the
-  source's Eq. (35).
+  same ordering for an ESS `R* > 1` with `c R* > 1` and every utility `U(I, S)` differentiable at
+  `(1 - 1/R*, 1/(c R*))` with `∂U/∂S > 0` there, whose monomorphic utility where both contagions
+  spread, `R ↦ U(1 - 1/R, 1/(c R))`, has a positive derivative on `(max(1, 1/c), R_opt)` and a
+  negative one on `(R_opt, ∞)`, with a local maximum at `R_opt` or, for `c < 1`,
+  `R_opt ≤ max(1, 1/c)`. Where both contagions spread, the derivative of the mutant utility at
+  `R_m = R_r` is `(R_r - 1)/R_r` times that of the monomorphic utility plus
+  `(1 - c)/(c² R_r³) ∂U/∂S`, the source's Eq. (35).
 
 ## References
 
@@ -81,25 +88,28 @@ open scoped Topology
 namespace Domains.Biology.Epidemiology.CoupledContagionSociality
 
 open MathlibExt.Dynamics.EquilibriumStability MathlibExt.Analysis.ODE
+open MathlibExt.Biology.Ecology
 
 /-! ### The model -/
 
 /-- **Reproduction number of an SIS contagion.** `R = σ p / γ` for the social contact rate `σ`,
-the per-contact transmission probability `p` and the recovery rate `γ`.
+the per-contact transmission probability `p` and the recovery rate `γ`, with `x / 0 = 0`, so
+`R = 0` when `γ = 0`.
 
 Source: introduced here, for the reproduction numbers of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
-contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (3), which is stated there for the
-good and the bad contagion. -/
+contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (2), which is stated there for the
+good and the bad contagion, with positive rates. -/
 noncomputable def reproductionNumber (σ p γ : ℝ) : ℝ := σ * p / γ
 
 /-- **Relative transmissibility of the bad contagion.** `c = p_b γ_g / (p_g γ_b)` for the
 per-contact transmission probabilities `p_g`, `p_b` and the recovery rates `γ_g`, `γ_b` of the
-good and the bad contagion.
+good and the bad contagion, with `x / 0 = 0`, so `c = 0` when `p_g γ_b = 0`.
 
 Source: introduced here, for the relative transmissibility of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
-costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (4). -/
+costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (3), which is stated there for
+positive transmission probabilities and recovery rates. -/
 noncomputable def relativeTransmissibility (pg pb γg γb : ℝ) : ℝ := pb * γg / (pg * γb)
 
 -- The bad contagion's reproduction number is `c` times the good contagion's.
@@ -112,12 +122,13 @@ theorem reproductionNumber_bad {σ pg pb γg γb : ℝ} (hpg : pg ≠ 0) (hγg :
 -- The SIS field `I' = γ (R (1 - I) I - I)` of a monomorphic population.
 noncomputable def sisField (γ R I : ℝ) : ℝ := γ * (R * (1 - I) * I - I)
 
-/-- **Monomorphic SIS prevalence.** `(1 - 1/R)_+`, the equilibrium prevalence of an SIS contagion
-with reproduction number `R` in a monomorphic population.
+/-- **Monomorphic SIS prevalence.** `(1 - 1/R)_+ = max(1 - 1/R, 0)` for a reproduction number `R`,
+with `1 / 0 = 0`, so the value is `1` at `R = 0`; it exceeds `1` for `R < 0`.
 
-Source: introduced here, for the endemic equilibria of D. B. Cooney, D. H. Morris, S. A. Levin,
-D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
-contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (5). -/
+Source: introduced here, for the equilibrium prevalence of an SIS contagion in a monomorphic
+population of D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social
+dilemmas of sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022),
+e1010670, Eq. (5), which is stated there for nonnegative reproduction numbers. -/
 noncomputable def monomorphicPrevalence (R : ℝ) : ℝ := max (1 - 1 / R) 0
 
 -- For `0 < R ≤ 1` the monomorphic prevalence is `0`.
@@ -144,95 +155,89 @@ theorem monomorphicPrevalence_lt_one {R : ℝ} (hR : 0 < R) : monomorphicPrevale
 
 /-! ### The monomorphic SIS dynamics -/
 
-private theorem sisField_eq (γ R I : ℝ) (hR : R ≠ 0) :
-    sisField γ R I = γ * R * I * ((1 - 1 / R) - I) := by
-  unfold sisField
-  field_simp
+-- The monomorphic SIS field is the Levins balance `γ R p (1 - p) - γ p`.
+private theorem balance_eq_sisField (γ R p : ℝ) :
+    LevinsMetapopulation.balance (γ * R) γ p = sisField γ R p := by
+  simp only [LevinsMetapopulation.balance, sisField]
   ring
 
-private theorem locallyLipschitz_sisField (γ R : ℝ) : LocallyLipschitz (sisField γ R) := by
-  have : ContDiff ℝ 1 (sisField γ R) := by unfold sisField; fun_prop
-  exact this.locallyLipschitz
+-- The global stability of the monomorphic prevalence for main's Levins solutions.
+private theorem isGloballyStable_levins {γ R : ℝ} (hγ : 0 < γ) (hR : 0 < R) :
+    IsGloballyStable (LevinsMetapopulation.IsSolution (γ * R) γ) (monomorphicPrevalence R)
+      (Ioc 0 1) := by
+  rcases le_or_gt R 1 with h | h
+  · rw [monomorphicPrevalence_of_le_one hR h]
+    obtain ⟨hs, ha⟩ := LevinsMetapopulation.extinction_isGloballyStable (c := γ * R) (e := γ)
+      (by positivity) hγ (by nlinarith)
+    exact ⟨fun ε hε => let ⟨δ, hδ, H⟩ := hs ε hε
+        ⟨δ, hδ, fun p hp h0 => H p hp (Ioc_subset_Icc_self h0)⟩,
+      fun p hp h0 => ha p hp (Ioc_subset_Icc_self h0)⟩
+  · have hpe : LevinsMetapopulation.persistenceEq (γ * R) γ = monomorphicPrevalence R := by
+      rw [monomorphicPrevalence_of_one_le h.le, LevinsMetapopulation.persistenceEq]
+      field_simp
+    rw [← hpe]
+    exact LevinsMetapopulation.persistence_isGloballyStable hγ.le (by nlinarith)
 
 -- **Global stability of the monomorphic prevalence.** For a positive recovery rate and a
 -- positive reproduction number `R`, `(1 - 1/R)_+` is Lyapunov stable for the SIS dynamics
--- `I' = γ (R (1 - I) I - I)` and attracts every solution starting in `(0, 1]`.
+-- `I' = γ (R (1 - I) I - I)` and attracts every solution starting in `(0, 1]`. This is main's
+-- Levins model with colonization rate `γ R` and extinction rate `γ`.
 theorem isGloballyStable_monomorphicPrevalence {γ R : ℝ} (hγ : 0 < γ) (hR : 0 < R) :
     IsGloballyStable (fun I => IsIntegralCurveOn I (fun _ => sisField γ R) (Ici 0))
       (monomorphicPrevalence R) (Ioc 0 1) := by
-  have hF := locallyLipschitz_sisField γ R
-  rcases le_or_gt R 1 with h1 | h1
-  · rw [monomorphicPrevalence_of_le_one hR h1]
-    have hneg : ∀ y, 0 < y → sisField γ R y < 0 := by
-      intro y hy
-      rw [sisField_eq γ R y hR.ne']
-      have : (1 - 1 / R) - y < 0 := by
-        have : 1 ≤ 1 / R := by rw [le_div_iff₀ hR]; linarith
-        linarith
-      have := mul_pos (mul_pos hγ hR) hy
-      nlinarith
-    have hF0 : sisField γ R 0 = 0 := by simp [sisField]
-    have key : ∀ x : ℝ → ℝ, IsIntegralCurveOn x (fun _ => sisField γ R) (Ici 0) →
-        x 0 ∈ Ioc 0 1 → (∀ t ∈ Ici (0 : ℝ), x t ∈ Icc 0 (x 0)) ∧ Tendsto x atTop (𝓝 0) :=
-      fun x hx hx0 => by
-        obtain ⟨-, hmem, hlim⟩ := tendsto_of_forall_mem_Ioc_neg hF hx hx0.1.le hF0
-          fun y hy => hneg y hy.1
-        exact ⟨hmem, hlim⟩
-    refine ⟨fun ε hε => ⟨ε, hε, fun x hx hx0 hδ t ht => ?_⟩, fun x hx hx0 => (key x hx hx0).2⟩
-    obtain ⟨hmem, -⟩ := key x hx hx0
-    have h := hmem t ht
-    rw [sub_zero] at hδ ⊢
-    rw [abs_of_nonneg h.1]
-    rw [abs_of_pos hx0.1] at hδ
-    linarith [h.2]
-  · rw [monomorphicPrevalence_of_one_le h1.le]
-    set a := 1 - 1 / R with ha
-    have ha0 : 0 < a := by
-      rw [ha, sub_pos, div_lt_one hR]
-      exact h1
-    have ha1 : a < 1 := by
-      have : 0 < 1 / R := by positivity
-      linarith
-    have hFa : sisField γ R a = 0 := by rw [sisField_eq γ R a hR.ne', ← ha]; ring
-    have hpos : ∀ y ∈ Ioo 0 a, 0 < sisField γ R y := fun y hy => by
-      rw [sisField_eq γ R y hR.ne', ← ha]
-      have := mul_pos (mul_pos hγ hR) hy.1
-      exact mul_pos this (by linarith [hy.2])
-    have hneg : ∀ y ∈ Ioo a 2, sisField γ R y < 0 := fun y hy => by
-      rw [sisField_eq γ R y hR.ne', ← ha]
-      have := mul_pos (mul_pos hγ hR) (ha0.trans hy.1)
-      exact mul_neg_of_pos_of_neg this (by linarith [hy.1])
-    obtain ⟨hstab, hattr⟩ := isLyapunovStable_of_pos_of_neg hF ha0 (by linarith) hFa hpos hneg
-      (Ioc 0 1)
-    exact ⟨hstab, fun x hx hx0 => hattr x hx ⟨hx0, hx0.1, by linarith [hx0.2]⟩⟩
+  obtain ⟨hs, ha⟩ := isGloballyStable_levins hγ hR
+  -- a solution on `[0, ∞)` continues linearly to a Levins solution
+  have ext : ∀ x : ℝ → ℝ, IsIntegralCurveOn x (fun _ => sisField γ R) (Ici 0) →
+      ∃ y : ℝ → ℝ, LevinsMetapopulation.IsSolution (γ * R) γ y ∧ ∀ t, 0 ≤ t → y t = x t := by
+    intro x hx
+    refine ⟨fun s => if 0 ≤ s then x s else x 0 + s • sisField γ R (x 0), ⟨fun t ht => ?_⟩,
+      fun t ht => ite_eq_left ht⟩
+    rw [show (if 0 ≤ t then x t else x 0 + t • sisField γ R (x 0)) = x t from ite_eq_left ht,
+      balance_eq_sisField]
+    exact BarrierDissipation.hasDerivAt_extend (F := fun s => sisField γ R (x s))
+      (fun s hs => hx s hs) ht
+  refine ⟨fun ε hε => ?_, fun x hx hx0 => ?_⟩
+  · obtain ⟨δ, hδ, H⟩ := hs ε hε
+    refine ⟨δ, hδ, fun x hx hx0 hd t ht => ?_⟩
+    obtain ⟨y, hyS, hyx⟩ := ext x hx
+    have := H y hyS (by rw [hyx 0 le_rfl]; exact hx0) (by rw [hyx 0 le_rfl]; exact hd) t ht
+    rwa [hyx t ht] at this
+  · obtain ⟨y, hyS, hyx⟩ := ext x hx
+    refine (ha y hyS (by rw [hyx 0 le_rfl]; exact hx0)).congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    exact hyx t ht
 
 /-! ### Utility and the social optimum -/
 
-/-- **Cobb–Douglas utility.** `U(I, S) = I^α S^{1 - α}` of the prevalence `I` of the good contagion
-and the fraction `S` susceptible to the bad contagion, with weight `α` on the good contagion.
+/-- **Cobb–Douglas utility.** `U(I, S) = I^α S^{1 - α}`, with real powers (`Real.rpow`) and weight
+`α` on the first argument.
 
 Source: introduced here, for the Cobb–Douglas utility of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
 contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (6), which is stated there for
-`α ∈ [0, 1]`. -/
+`α ∈ [0, 1]`, the prevalence `I` of the good contagion and the fraction `S` susceptible to the bad
+contagion. -/
 noncomputable def cobbDouglasUtility (α I S : ℝ) : ℝ := I ^ α * S ^ (1 - α)
 
-/-- **Monomorphic utility.** The Cobb–Douglas utility `(Î_g)^α (Ŝ_b)^{1 - α}` of a monomorphic
-population with good-contagion reproduction number `R`, where `Î_g = (1 - 1/R)_+` and
-`Ŝ_b = 1 - (1 - 1/(c R))_+` for the relative transmissibility `c` of the bad contagion.
+/-- **Monomorphic utility.** The Cobb–Douglas utility `(Î_g)^α (Ŝ_b)^{1 - α}`, where
+`Î_g = (1 - 1/R)_+` and `Ŝ_b = 1 - (1 - 1/(c R))_+` (`monomorphicPrevalence`, with `1 / 0 = 0`)
+for a good-contagion reproduction number `R` and a relative transmissibility `c`.
 
-Source: introduced here, for the utility `U(R)` of D. B. Cooney, D. H. Morris, S. A. Levin,
-D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
-contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (7). -/
+Source: introduced here, for the utility `U(R)` of a monomorphic population of D. B. Cooney,
+D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to
+beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (7), which is
+stated there for nonnegative reproduction numbers and `c > 0`. -/
 noncomputable def monomorphicUtility (α c R : ℝ) : ℝ :=
   cobbDouglasUtility α (monomorphicPrevalence R) (1 - monomorphicPrevalence (c * R))
 
 /-- **Socially optimal sociality.** `R_opt = max(1/c, 1/(1 - α))` for the weight `α` of the good
-contagion and the relative transmissibility `c` of the bad contagion.
+contagion and the relative transmissibility `c` of the bad contagion, with `x / 0 = 0`, so `1/c`
+is `0` at `c = 0` and `1/(1 - α)` is `0` at `α = 1`.
 
 Source: introduced here, for the socially optimal reproduction number of D. B. Cooney,
 D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to
-beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (8). -/
+beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (8), which is
+stated there for the Cobb–Douglas utility with `α < 1` and `c > 0`. -/
 noncomputable def optimalSociality (α c : ℝ) : ℝ := max (1 / c) (1 / (1 - α))
 
 -- The log of the monomorphic utility where both contagions spread, up to the constant
@@ -315,7 +320,7 @@ private theorem monomorphicUtility_of_le_one {α c R : ℝ} (hα : 0 < α) (hR0 
 
 -- **The social optimum.** For `α ∈ (0, 1)` and `c > 0`, `R_opt` is the unique maximizer of the
 -- monomorphic utility over positive reproduction numbers.
-theorem monomorphicUtility_lt_optimalSociality {α c R : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
+theorem monomorphicUtility_lt_of_ne_optimalSociality {α c R : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hc : 0 < c) (hR : 0 < R) (hne : R ≠ optimalSociality α c) :
     monomorphicUtility α c R < monomorphicUtility α c (optimalSociality α c) := by
   have h1α : 0 < 1 - α := by linarith
@@ -377,53 +382,62 @@ theorem monomorphicUtility_lt_optimalSociality {α c R : ℝ} (hα0 : 0 < α) (h
 
 /-! ### Rare mutants and adaptive dynamics -/
 
-/-- **Prevalence of a rare mutant.** The equilibrium prevalence of the good contagion among rare
-mutants with reproduction number `R_m` in a resident population with reproduction number `R_r` at
-its monomorphic equilibrium: `R_m Λ / (1 + R_m Λ)` for `Λ = (1 - 1/R_r)_+`, that is,
-`R_m (R_r - 1) / (R_m (R_r - 1) + R_r)` for `R_r ≥ 1`.
+/-- **Prevalence of a rare mutant.** `R_m Λ / (1 + R_m Λ)` for `Λ = (1 - 1/R_r)_+`
+(`monomorphicPrevalence`), with `x / 0 = 0`; for `R_r ≥ 1` this is
+`R_m (R_r - 1) / (R_m (R_r - 1) + R_r)`.
 
-Source: introduced here, for the mutant equilibrium of D. B. Cooney, D. H. Morris, S. A. Levin,
-D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
-contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (14). -/
+Source: introduced here, for the equilibrium prevalence of the good contagion among rare mutants
+with reproduction number `R_m` in a resident population with reproduction number `R_r` of
+D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of
+sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670,
+Eq. (14), which is stated there for nonnegative reproduction numbers with `R_r ≥ 1`. -/
 noncomputable def rareMutantPrevalence (Rm Rr : ℝ) : ℝ :=
   Rm * monomorphicPrevalence Rr / (1 + Rm * monomorphicPrevalence Rr)
 
-/-- **Susceptible fraction of a rare mutant.** The equilibrium fraction susceptible to the bad
-contagion among rare mutants with good-contagion reproduction number `R_m` in a resident population
-with reproduction number `R_r`, for the relative transmissibility `c`: `1 / (1 + c R_m Λ)` for
-`Λ = (1 - 1/(c R_r))_+`, that is, `R_r / (R_m (c R_r - 1) + R_r)` for `c R_r ≥ 1`.
+/-- **Susceptible fraction of a rare mutant.** `1 / (1 + c R_m Λ)` for
+`Λ = (1 - 1/(c R_r))_+` (`monomorphicPrevalence`), with `x / 0 = 0`; for `c R_r ≥ 1` this is
+`R_r / (R_m (c R_r - 1) + R_r)`.
 
-Source: introduced here, for the mutant equilibrium of D. B. Cooney, D. H. Morris, S. A. Levin,
+Source: introduced here, for the equilibrium fraction susceptible to the bad contagion among rare
+mutants with good-contagion reproduction number `R_m` in a resident population with reproduction
+number `R_r`, for the relative transmissibility `c`, of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
-contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (16). -/
+contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (16), which is stated there for
+nonnegative reproduction numbers and `c > 0`. -/
 noncomputable def rareMutantSusceptible (c Rm Rr : ℝ) : ℝ :=
   1 / (1 + c * Rm * monomorphicPrevalence (c * Rr))
 
-/-- **Utility of a rare mutant.** The Cobb–Douglas utility of rare mutants with reproduction
-number `R_m` in a resident population with reproduction number `R_r`, at their equilibrium
-prevalence and susceptible fraction.
+/-- **Utility of a rare mutant.** The Cobb–Douglas utility of `rareMutantPrevalence R_m R_r` and
+`rareMutantSusceptible c R_m R_r`.
 
-Source: introduced here, for the mutant utility of D. B. Cooney, D. H. Morris, S. A. Levin,
+Source: introduced here, for the utility of rare mutants with reproduction number `R_m` in a
+resident population with reproduction number `R_r` of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
-contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (19). -/
+contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (19), which is stated there for
+nonnegative reproduction numbers. -/
 noncomputable def rareMutantUtility (α c Rm Rr : ℝ) : ℝ :=
   cobbDouglasUtility α (rareMutantPrevalence Rm Rr) (rareMutantSusceptible c Rm Rr)
 
-/-- **Selection gradient of sociality.** The derivative at `R_m = R_r` of the log-utility
-`R_m ↦ log U(R_m, R_r)` of a rare mutant in a resident population with reproduction number `R_r`.
+/-- **Selection gradient of sociality.** The derivative at `R_m = R_r` of
+`R_m ↦ log (rareMutantUtility α c R_m R_r)`, with Lean's `deriv` (`0` where the function is not
+differentiable) and `log 0 = 0`; so it is `0` for `0 < R_r ≤ 1` when `α > 0`, where the mutant
+utility vanishes.
 
 Source: introduced here, for the local selection gradient of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
-costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, after Eq. (21). -/
+costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (22), which is stated there for
+residents with `R_r > 1`. -/
 noncomputable def selectionGradient (α c Rr : ℝ) : ℝ :=
   deriv (fun Rm => log (rareMutantUtility α c Rm Rr)) Rr
 
 /-- **Evolutionarily stable sociality.** `R_ESS = max(1, 1/c + α/(1 - α))` for the weight `α` of
-the good contagion and the relative transmissibility `c` of the bad contagion.
+the good contagion and the relative transmissibility `c` of the bad contagion, with `x / 0 = 0`, so
+`1/c` is `0` at `c = 0` and `α/(1 - α)` is `0` at `α = 1`.
 
 Source: introduced here, for the evolutionarily stable reproduction number of D. B. Cooney,
 D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to
-beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (27). -/
+beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (27), which is
+stated there for the Cobb–Douglas utility with `α < 1` and `c > 0`. -/
 noncomputable def essSociality (α c : ℝ) : ℝ := max 1 (1 / c + α / (1 - α))
 
 -- The resident's utility: a mutant with the resident's strategy has the monomorphic utility.
@@ -878,7 +892,7 @@ theorem lt_of_isLocalMax_of_one_lt {Ropt Rs : ℝ} (hc : 1 < c) (hRs : 1 < Rs)
     (hS : 0 < DU (1 - 1 / Rs, 1 / (c * Rs)) (0, 1))
     (hdec : ∀ R ∈ Ioi Ropt, deriv (generalMonomorphicUtility U c) R < 0)
     (hmax : IsLocalMax (fun Rm => generalMutantUtility U c Rm Rs) Rs)
-    (hopt : IsLocalMax (generalMonomorphicUtility U c) Ropt) :
+    (hopt : IsLocalMax (generalMonomorphicUtility U c) Ropt ∨ (c < 1 ∧ Ropt ≤ max 1 (1 / c))) :
     Rs < Ropt := by
   have hc0 : 0 < c := by linarith
   have hRs0 : 0 < Rs := by linarith
@@ -894,9 +908,11 @@ theorem lt_of_isLocalMax_of_one_lt {Ropt Rs : ℝ} (hc : 1 < c) (hRs : 1 < Rs)
     linarith
   by_contra! hle
   rcases eq_or_lt_of_le hle with heq | hlt
-  · rw [heq] at hopt
-    have := hopt.hasDerivAt_eq_zero hd
-    linarith
+  · rcases hopt with hloc | ⟨hc1, -⟩
+    · rw [heq] at hloc
+      have := hloc.hasDerivAt_eq_zero hd
+      linarith
+    · linarith
   · have := hdec Rs hlt
     rw [hd.deriv] at this
     linarith

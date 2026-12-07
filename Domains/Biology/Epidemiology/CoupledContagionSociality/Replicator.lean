@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Epidemiology.CoupledContagionSociality.Basic
 public import Domains.Biology.Epidemiology.ProportionateMixingSIS
+import MathlibExt.Analysis.ODE.ReplicatorSignChange
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -70,53 +71,57 @@ open scoped Topology
 namespace Domains.Biology.Epidemiology.CoupledContagionSociality
 
 open MathlibExt.Dynamics.EquilibriumStability Domains.Biology.Epidemiology.ProportionateMixingSIS
+open MathlibExt.Analysis.ODE (isGloballyStable_of_replicator)
 
 /-! ### The dimorphic model -/
 
--- The population fractions `(f, 1 - f)` of mutants and residents.
+-- The weights `(f, 1 - f)` of mutants and residents.
 def strategyFractions (f : ℝ) : Fin 2 → ℝ := ![f, 1 - f]
 
 -- The reproduction numbers `(R_m, R_r)` of mutants and residents.
 def strategyR (Rm Rr : ℝ) : Fin 2 → ℝ := ![Rm, Rr]
 
-/-- **Dimorphic prevalence of the good contagion.** The equilibrium prevalence of the good contagion
-among mutants (`i = 0`) and residents (`i = 1`), at mutant frequency `f`, for good-contagion
-reproduction numbers `R_m` and `R_r` and contacts mixing in proportion to contact rates: the
-endemic equilibrium when the net reproduction number exceeds `1`, and `0` otherwise.
+/-- **Dimorphic prevalence of the good contagion.** The endemic prevalences under proportionate
+mixing (`endemicPrevalence`) of mutants (`i = 0`) and residents (`i = 1`), for the weights
+`(f, 1 - f)` and the good-contagion reproduction numbers `(R_m, R_r)`.
 
-Source: introduced here, for the equilibrium `Î^(g)_m, Î^(g)_r` of D. B. Cooney, D. H. Morris,
-S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
-costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, after Eq. (10). -/
+Source: introduced here, for the equilibrium prevalences `Î^(g)_m, Î^(g)_r` of the good contagion
+of D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of
+sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670,
+after Eq. (10), which is stated there for a mutant frequency `f ∈ [0, 1]` and nonnegative
+reproduction numbers. -/
 noncomputable def goodPrevalence (Rm Rr f : ℝ) (i : Fin 2) : ℝ :=
   endemicPrevalence (strategyFractions f) (strategyR Rm Rr) i
 
-/-- **Dimorphic prevalence of the bad contagion.** The equilibrium prevalence of the bad contagion
-among mutants (`i = 0`) and residents (`i = 1`), at mutant frequency `f`, for good-contagion
-reproduction numbers `R_m` and `R_r` and relative transmissibility `c`, so bad-contagion
-reproduction numbers `c R_m` and `c R_r`.
+/-- **Dimorphic prevalence of the bad contagion.** The endemic prevalences under proportionate
+mixing (`endemicPrevalence`) of mutants (`i = 0`) and residents (`i = 1`), for the weights
+`(f, 1 - f)` and the bad-contagion reproduction numbers `(c R_m, c R_r)`.
 
-Source: introduced here, for the equilibrium `Î^(b)_m, Î^(b)_r` of D. B. Cooney, D. H. Morris,
-S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
-costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, after Eq. (10). -/
+Source: introduced here, for the equilibrium prevalences `Î^(b)_m, Î^(b)_r` of the bad contagion
+of D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of
+sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670,
+after Eq. (10), which is stated there for a mutant frequency `f ∈ [0, 1]`, nonnegative reproduction
+numbers and `c > 0`. -/
 noncomputable def badPrevalence (c Rm Rr f : ℝ) (i : Fin 2) : ℝ :=
   endemicPrevalence (strategyFractions f) (strategyR (c * Rm) (c * Rr)) i
 
 /-- **Utility of a strategy in a dimorphic population.** The Cobb–Douglas utility
-`U_i(f) = (Î^(g)_i)^α (1 - Î^(b)_i)^{1 - α}` of mutants (`i = 0`) and residents (`i = 1`) at mutant
-frequency `f`.
+`U_i(f) = (Î^(g)_i)^α (1 - Î^(b)_i)^{1 - α}` of mutants (`i = 0`) and residents (`i = 1`), with
+the dimorphic prevalences for the weights `(f, 1 - f)`.
 
 Source: introduced here, for the utilities `U_m(f), U_r(f)` of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
-costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (11). -/
+costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (11), which is stated there for
+a mutant frequency `f ∈ [0, 1]`. -/
 noncomputable def strategyUtility (α c Rm Rr f : ℝ) (i : Fin 2) : ℝ :=
   cobbDouglasUtility α (goodPrevalence Rm Rr f i) (1 - badPrevalence c Rm Rr f i)
 
-/-- **Replicator equation for sociality.** The field `f (1 - f) (U_m(f) - U_r(f))` of the mutant
-frequency `f`.
+/-- **Replicator equation for sociality.** The field `f ↦ f (1 - f) (U_m(f) - U_r(f))`.
 
 Source: introduced here, for the replicator equation of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
-contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (12). -/
+contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (12), which is stated there for the
+mutant frequency `f ∈ [0, 1]`. -/
 noncomputable def replicatorField (α c Rm Rr f : ℝ) : ℝ :=
   f * (1 - f) * (strategyUtility α c Rm Rr f 0 - strategyUtility α c Rm Rr f 1)
 
@@ -474,278 +479,6 @@ private theorem continuousOn_strategyUtility {α c Rm Rr : ℝ} (hα0 : 0 < α) 
   exact (hg.rpow_const fun _ _ => Or.inr hα0.le).mul
     ((continuousOn_const.sub hb).rpow_const fun _ _ => Or.inr (by linarith))
 
-/-! ### The replicator dynamics of a frequency -/
-
-section Replicator
-
-variable {G : ℝ → ℝ} {x : ℝ → ℝ}
-
--- Solutions of `x' = x (1 - x) G(x)` with `|G| ≤ 1` stay in `(0, 1)`.
-private theorem mem_Ioo_of_replicator (hGb : ∀ y, |G y| ≤ 1)
-    (hx : IsIntegralCurveOn x (fun _ y => y * (1 - y) * G y) (Ici 0)) (hx0 : x 0 ∈ Ioo (0 : ℝ) 1)
-    {t : ℝ} (ht : 0 ≤ t) : x t ∈ Ioo (0 : ℝ) 1 := by
-  have hcont : ContinuousOn x (Ici 0) := fun s hs => (hx s hs).continuousWithinAt
-  by_contra hout
-  set S := {s ∈ Icc 0 t | x s ∉ Ioo (0 : ℝ) 1} with hS
-  have hSne : S.Nonempty := ⟨t, ⟨ht, le_rfl⟩, hout⟩
-  have hSclosed : IsClosed S := by
-    have : IsClosed {s ∈ Icc 0 t | x s ∈ (Ioo (0 : ℝ) 1)ᶜ} :=
-      ((hcont.mono Icc_subset_Ici_self).preimage_isClosed_of_isClosed isClosed_Icc
-        isOpen_Ioo.isClosed_compl)
-    exact this
-  set T := sInf S with hT
-  have hTS : T ∈ S := hSclosed.csInf_mem hSne ⟨0, fun s hs => hs.1.1⟩
-  have hT0 : 0 < T := by
-    rcases eq_or_lt_of_le hTS.1.1 with h | h
-    · exact absurd (h ▸ hx0) hTS.2
-    · exact h
-  have hbefore : ∀ s ∈ Ico 0 T, x s ∈ Ioo (0 : ℝ) 1 := by
-    intro s hs
-    by_contra h
-    have : T ≤ s := csInf_le ⟨0, fun s hs => hs.1.1⟩ ⟨⟨hs.1, hs.2.le.trans hTS.1.2⟩, h⟩
-    linarith [hs.2]
-  -- exponential lower bounds on `x` and `1 - x` before `T`
-  have hderiv : ∀ s ∈ Ioo 0 T, HasDerivAt x (x s * (1 - x s) * G (x s)) s := fun s hs =>
-    (hx s (le_of_lt hs.1)).hasDerivAt (Ici_mem_nhds hs.1)
-  have hlow : ∀ s ∈ Ico 0 T, x 0 * exp (-s) ≤ x s := by
-    have hmono : MonotoneOn (fun s => exp s * x s) (Ico 0 T) := by
-      refine monotoneOn_of_hasDerivWithinAt_nonneg
-        (f' := fun s => exp s * x s + exp s * (x s * (1 - x s) * G (x s))) (convex_Ico 0 T)
-        (fun s hs => ((continuous_exp.continuousAt.continuousWithinAt).mul
-          ((hcont s hs.1).mono Ico_subset_Ici_self))) (fun s hs => ?_) (fun s hs => ?_)
-      · rw [interior_Ico] at hs
-        exact ((hasDerivAt_exp s).mul (hderiv s hs)).hasDerivWithinAt
-      · rw [interior_Ico] at hs
-        have hxs := hbefore s ⟨le_of_lt hs.1, hs.2⟩
-        have hG := abs_le.1 (hGb (x s))
-        have : -(x s) ≤ x s * (1 - x s) * G (x s) := by
-          have h1 : 0 ≤ x s * (1 - x s) := mul_nonneg hxs.1.le (by linarith [hxs.2])
-          have h2 : x s * (1 - x s) ≤ x s := by nlinarith [hxs.1]
-          nlinarith [hG.1]
-        have := exp_pos s
-        nlinarith
-    intro s hs
-    have := hmono ⟨le_rfl, hT0⟩ hs hs.1
-    simp only [exp_zero, one_mul] at this
-    rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos s), mul_comm]
-    exact this
-  have hlow' : ∀ s ∈ Ico 0 T, (1 - x 0) * exp (-s) ≤ 1 - x s := by
-    have hmono : MonotoneOn (fun s => exp s * (1 - x s)) (Ico 0 T) := by
-      refine monotoneOn_of_hasDerivWithinAt_nonneg
-        (f' := fun s => exp s * (1 - x s) + exp s * -(x s * (1 - x s) * G (x s)))
-        (convex_Ico 0 T) (fun s hs => ((continuous_exp.continuousAt.continuousWithinAt).mul
-          (continuousWithinAt_const.sub ((hcont s hs.1).mono Ico_subset_Ici_self))))
-        (fun s hs => ?_) (fun s hs => ?_)
-      · rw [interior_Ico] at hs
-        exact ((hasDerivAt_exp s).mul ((hderiv s hs).const_sub 1)).hasDerivWithinAt
-      · rw [interior_Ico] at hs
-        have hxs := hbefore s ⟨le_of_lt hs.1, hs.2⟩
-        have hG := abs_le.1 (hGb (x s))
-        have : -(1 - x s) ≤ -(x s * (1 - x s) * G (x s)) := by
-          have h1 : 0 ≤ x s * (1 - x s) := mul_nonneg hxs.1.le (by linarith [hxs.2])
-          have h2 : x s * (1 - x s) ≤ 1 - x s := by nlinarith [hxs.2]
-          nlinarith [hG.2]
-        have := exp_pos s
-        nlinarith
-    intro s hs
-    have := hmono ⟨le_rfl, hT0⟩ hs hs.1
-    simp only [exp_zero, one_mul] at this
-    rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos s), mul_comm]
-    exact this
-  -- pass to the limit at `T`
-  have hcT : ContinuousWithinAt x (Iio T) T :=
-    ((hcont T hTS.1.1).mono_of_mem_nhdsWithin (by
-      filter_upwards [Ioo_mem_nhdsLT hT0] with s hs using le_of_lt hs.1))
-  have hlim : Tendsto x (𝓝[<] T) (𝓝 (x T)) := hcT.tendsto
-  have hev : ∀ᶠ s in 𝓝[<] T, s ∈ Ico 0 T := by
-    filter_upwards [Ioo_mem_nhdsLT hT0] with s hs using ⟨le_of_lt hs.1, hs.2⟩
-  have hexpT : Tendsto (fun s => exp (-s)) (𝓝[<] T) (𝓝 (exp (-T))) :=
-    (continuous_exp.comp continuous_neg).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  have h1 : x 0 * exp (-T) ≤ x T :=
-    le_of_tendsto_of_tendsto (hexpT.const_mul (x 0)) hlim
-      (hev.mono fun s hs => hlow s hs)
-  have h2 : (1 - x 0) * exp (-T) ≤ 1 - x T :=
-    le_of_tendsto_of_tendsto (hexpT.const_mul (1 - x 0)) (tendsto_const_nhds.sub hlim)
-      (hev.mono fun s hs => hlow' s hs)
-  have hp1 : 0 < x 0 * exp (-T) := mul_pos hx0.1 (exp_pos _)
-  have hp2 : 0 < (1 - x 0) * exp (-T) := mul_pos (by linarith [hx0.2]) (exp_pos _)
-  exact hTS.2 ⟨by linarith, by linarith⟩
-
--- A solution starting at or below a point `a ∈ (0, 1]` where `G` changes sign from positive to
--- negative stays between its start and `a`, increases, and tends to `a`.
-private theorem tendsto_of_replicator_le (hGb : ∀ y, |G y| ≤ 1) (hGc : ContinuousOn G (Ioo 0 1))
-    {a : ℝ} (ha : a ∈ Ioc (0 : ℝ) 1) (hpos : ∀ y ∈ Ioo (0 : ℝ) 1, y < a → 0 < G y)
-    (hneg : ∀ y ∈ Ioo (0 : ℝ) 1, a < y → G y < 0)
-    (hx : IsIntegralCurveOn x (fun _ y => y * (1 - y) * G y) (Ici 0)) (hx0 : x 0 ∈ Ioo (0 : ℝ) 1)
-    (hxa : x 0 ≤ a) :
-    (∀ t, 0 ≤ t → x t ∈ Icc (x 0) a) ∧ Tendsto x atTop (𝓝 a) := by
-  have hin := fun t (ht : 0 ≤ t) => mem_Ioo_of_replicator hGb hx hx0 ht
-  have hcont : ContinuousOn x (Ici 0) := fun s hs => (hx s hs).continuousWithinAt
-  have hderiv : ∀ s, 0 < s → HasDerivAt x (x s * (1 - x s) * G (x s)) s := fun s hs =>
-    (hx s (le_of_lt hs)).hasDerivAt (Ici_mem_nhds hs)
-  -- no crossing of `a`
-  have hle : ∀ t, 0 ≤ t → x t ≤ a := by
-    intro t ht
-    by_contra! hgt
-    set S := {s ∈ Icc 0 t | x s ≤ a}
-    have hSne : S.Nonempty := ⟨0, ⟨le_rfl, ht⟩, hxa⟩
-    have hSclosed : IsClosed S :=
-      (hcont.mono Icc_subset_Ici_self).preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic
-    set τ := sSup S
-    have hτS : τ ∈ S := hSclosed.csSup_mem hSne ⟨t, fun s hs => hs.1.2⟩
-    have hτt : τ < t := lt_of_le_of_ne hτS.1.2 (fun h => by rw [h] at hτS; linarith [hτS.2])
-    have hafter : ∀ s ∈ Ioc τ t, a < x s := by
-      intro s hs
-      by_contra! h
-      have : s ≤ τ := le_csSup ⟨t, fun s hs => hs.1.2⟩ ⟨⟨hτS.1.1.trans hs.1.le, hs.2⟩, h⟩
-      linarith [hs.1]
-    have hanti : AntitoneOn x (Icc τ t) := by
-      refine antitoneOn_of_hasDerivWithinAt_nonpos (f' := fun s => x s * (1 - x s) * G (x s))
-        (convex_Icc τ t) ((hcont.mono fun s hs => hτS.1.1.trans hs.1)) (fun s hs => ?_)
-        (fun s hs => ?_)
-      · rw [interior_Icc] at hs
-        exact (hderiv s (lt_of_le_of_lt hτS.1.1 hs.1)).hasDerivWithinAt
-      · rw [interior_Icc] at hs
-        have hxs := hin s (hτS.1.1.trans hs.1.le)
-        have := hneg (x s) hxs (hafter s ⟨hs.1, hs.2.le⟩)
-        have h1 : 0 < x s * (1 - x s) := mul_pos hxs.1 (by linarith [hxs.2])
-        nlinarith
-    have := hanti ⟨le_rfl, hτt.le⟩ ⟨hτt.le, le_rfl⟩ hτt.le
-    linarith [hτS.2]
-  -- `x` increases
-  have hGa : ∀ y ∈ Ioo (0 : ℝ) 1, y ≤ a → 0 ≤ G y := by
-    intro y hy hya
-    rcases eq_or_lt_of_le hya with h | h
-    · -- `G a ≥ 0` by continuity, as `G > 0` on the left of `a`
-      rw [h] at hy ⊢
-      have hc : ContinuousAt G a := hGc.continuousAt (Ioo_mem_nhds hy.1 hy.2)
-      have hev : ∀ᶠ z in 𝓝[<] a, 0 < G z := by
-        filter_upwards [Ioo_mem_nhdsLT hy.1] with z hz using
-          hpos z ⟨hz.1, hz.2.trans hy.2⟩ hz.2
-      exact ge_of_tendsto (hc.tendsto.mono_left nhdsWithin_le_nhds) (hev.mono fun z hz => hz.le)
-    · exact (hpos y hy h).le
-  have hmono : MonotoneOn x (Ici 0) := by
-    refine monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun s => x s * (1 - x s) * G (x s))
-      (convex_Ici 0) hcont (fun s hs => ?_) (fun s hs => ?_)
-    · rw [interior_Ici] at hs; exact (hderiv s hs).hasDerivWithinAt
-    · rw [interior_Ici] at hs
-      have hxs := hin s (le_of_lt hs)
-      exact mul_nonneg (mul_nonneg hxs.1.le (by linarith [hxs.2]))
-        (hGa (x s) hxs (hle s (le_of_lt hs)))
-  have hbetween : ∀ t, 0 ≤ t → x t ∈ Icc (x 0) a := fun t ht =>
-    ⟨hmono (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht, hle t ht⟩
-  refine ⟨hbetween, ?_⟩
-  -- `x` comes within `ε` of `a`
-  have hclose : ∀ ε > 0, ∃ t₀, 0 ≤ t₀ ∧ a - ε < x t₀ := by
-    intro ε hε
-    by_contra! hfar
-    have hx0ε : x 0 ≤ a - ε := hfar 0 le_rfl
-    -- `G` has a positive minimum on `[x 0, a - ε]`
-    have hsub : Icc (x 0) (a - ε) ⊆ Ioo 0 1 := fun y hy =>
-      ⟨hx0.1.trans_le hy.1, by linarith [hy.2, ha.2]⟩
-    obtain ⟨y₀, hy₀, hmin⟩ := isCompact_Icc.exists_isMinOn ⟨x 0, le_rfl, hx0ε⟩
-      (hGc.mono hsub)
-    have hδ : 0 < G y₀ := hpos y₀ (hsub hy₀) (by linarith [hy₀.2])
-    set η := x 0 * ε with hη
-    have hη0 : 0 < η := mul_pos hx0.1 hε
-    have hrate : ∀ s, 0 < s → G y₀ * η ≤ x s * (1 - x s) * G (x s) := by
-      intro s hs
-      have hxs : x s ∈ Icc (x 0) (a - ε) := ⟨(hbetween s hs.le).1, hfar s hs.le⟩
-      have h1 : η ≤ x s * (1 - x s) := by
-        rw [hη]
-        have : ε ≤ 1 - x s := by linarith [hxs.2, ha.2]
-        exact mul_le_mul hxs.1 this hε.le (hx0.1.le.trans hxs.1)
-      have h2 : G y₀ ≤ G (x s) := hmin hxs
-      have := mul_le_mul h1 h2 hδ.le (mul_nonneg (hx0.1.le.trans hxs.1)
-        (by linarith [hxs.2, ha.2]))
-      linarith
-    have hgrow : MonotoneOn (fun s => x s - G y₀ * η * s) (Ici 0) := by
-      refine monotoneOn_of_hasDerivWithinAt_nonneg
-        (f' := fun s => x s * (1 - x s) * G (x s) - G y₀ * η * 1) (convex_Ici 0)
-        (hcont.sub (continuousOn_const.mul continuousOn_id)) (fun s hs => ?_) (fun s hs => ?_)
-      · rw [interior_Ici] at hs
-        exact ((hderiv s hs).sub ((hasDerivAt_id s).const_mul (G y₀ * η))).hasDerivWithinAt
-      · rw [interior_Ici] at hs
-        have := hrate s hs
-        linarith
-    set t₁ := (a - x 0) / (G y₀ * η) + 1 with ht₁
-    have ht₁0 : 0 ≤ t₁ := by
-      have : 0 ≤ (a - x 0) / (G y₀ * η) := div_nonneg (by linarith) (mul_pos hδ hη0).le
-      linarith
-    have := hgrow (mem_Ici.2 le_rfl) (mem_Ici.2 ht₁0) ht₁0
-    simp only [mul_zero, sub_zero] at this
-    have hkey : G y₀ * η * t₁ = (a - x 0) + G y₀ * η := by
-      rw [ht₁, mul_add, mul_div_cancel₀ _ (mul_pos hδ hη0).ne', mul_one]
-    have := hfar t₁ ht₁0
-    nlinarith [mul_pos hδ hη0]
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨t₀, ht₀, hxt₀⟩ := hclose ε hε
-  refine ⟨t₀, fun t ht => ?_⟩
-  have h1 := hmono (mem_Ici.2 ht₀) (mem_Ici.2 (ht₀.trans ht)) ht
-  have h2 := hle t (ht₀.trans ht)
-  rw [Real.dist_eq, abs_lt]
-  constructor <;> linarith
-
--- **Replicator dynamics with one sign change.** If `|G| ≤ 1`, `G` is continuous on `(0, 1)`,
--- positive on `(0, a)` and negative on `(a, 1)` for some `a ∈ [0, 1]`, every solution of
--- `x' = x (1 - x) G(x)` starting in `(0, 1)` approaches `a` monotonically and tends to it.
-private theorem tendsto_of_replicator (hGb : ∀ y, |G y| ≤ 1) (hGc : ContinuousOn G (Ioo 0 1))
-    {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) (hpos : ∀ y ∈ Ioo (0 : ℝ) 1, y < a → 0 < G y)
-    (hneg : ∀ y ∈ Ioo (0 : ℝ) 1, a < y → G y < 0)
-    (hx : IsIntegralCurveOn x (fun _ y => y * (1 - y) * G y) (Ici 0)) (hx0 : x 0 ∈ Ioo (0 : ℝ) 1) :
-    (∀ t, 0 ≤ t → |x t - a| ≤ |x 0 - a|) ∧ Tendsto x atTop (𝓝 a) := by
-  rcases le_or_gt (x 0) a with hxa | hxa
-  · obtain ⟨hb, hlim⟩ := tendsto_of_replicator_le hGb hGc ⟨hx0.1.trans_le hxa, ha.2⟩ hpos hneg
-      hx hx0 hxa
-    refine ⟨fun t ht => ?_, hlim⟩
-    have := hb t ht
-    rw [abs_of_nonpos (by linarith [this.2]), abs_of_nonpos (by linarith)]
-    linarith [this.1]
-  · -- reflect `x ↦ 1 - x`
-    set G' : ℝ → ℝ := fun y => -G (1 - y)
-    have hG'b : ∀ y, |G' y| ≤ 1 := fun y => by simp only [G', abs_neg]; exact hGb _
-    have hG'c : ContinuousOn G' (Ioo 0 1) := by
-      refine (hGc.comp (f := fun y => 1 - y) (continuousOn_const.sub continuousOn_id)
-        fun y hy => ?_).neg
-      simp only [mem_Ioo]
-      constructor <;> linarith [hy.1, hy.2]
-    have hx' : IsIntegralCurveOn (fun t => 1 - x t) (fun _ y => y * (1 - y) * G' y) (Ici 0) := by
-      intro t ht
-      have := (hx t ht).const_sub 1
-      convert this using 1
-      simp only [G', sub_sub_cancel]
-      ring
-    have ha' : 1 - a ∈ Ioc (0 : ℝ) 1 := ⟨by linarith [hx0.2], by linarith [ha.1]⟩
-    obtain ⟨hb, hlim⟩ := tendsto_of_replicator_le hG'b hG'c ha'
-      (fun y hy hya => by
-        simp only [G']
-        have := hneg (1 - y) ⟨by linarith [hy.2], by linarith [hy.1]⟩ (by linarith)
-        linarith)
-      (fun y hy hya => by
-        simp only [G']
-        have := hpos (1 - y) ⟨by linarith [hy.2], by linarith [hy.1]⟩ (by linarith)
-        linarith)
-      hx' ⟨by linarith [hx0.2], by linarith [hx0.1]⟩ (by linarith)
-    refine ⟨fun t ht => ?_, ?_⟩
-    · have := hb t ht
-      rw [abs_of_nonneg (by linarith [this.2]), abs_of_nonneg (by linarith)]
-      linarith [this.1]
-    · have := (tendsto_const_nhds (x := (1 : ℝ))).sub hlim
-      simp only [sub_sub_cancel] at this
-      exact this
-
-private theorem isGloballyStable_of_replicator (hGb : ∀ y, |G y| ≤ 1)
-    (hGc : ContinuousOn G (Ioo 0 1)) {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1)
-    (hpos : ∀ y ∈ Ioo (0 : ℝ) 1, y < a → 0 < G y) (hneg : ∀ y ∈ Ioo (0 : ℝ) 1, a < y → G y < 0) :
-    IsGloballyStable (fun x => IsIntegralCurveOn x (fun _ y => y * (1 - y) * G y) (Ici 0)) a
-      (Ioo 0 1) :=
-  ⟨fun ε hε => ⟨ε, hε, fun _y hx hx0 hδ t ht =>
-      ((tendsto_of_replicator hGb hGc ha hpos hneg hx hx0).1 t ht).trans_lt hδ⟩,
-    fun _y hx hx0 => (tendsto_of_replicator hGb hGc ha hpos hneg hx hx0).2⟩
-
-end Replicator
-
 /-! ### Pairwise competition -/
 
 -- **Pairwise competition.** If `R_r, R_m ≥ 1`, `R_r ≠ R_m` and one of them exceeds `1`, then
@@ -895,18 +628,23 @@ transmissibility of the bad contagion.
 7. (The ordering) `R_ESS > R_opt` if `c < 1`, `R_ESS = R_opt` if `c = 1`, and `R_ESS < R_opt` if
    `c > 1`.
 8. (General utilities) Let `U(I, S)` have a derivative at `(1 - 1/R*, 1/(c R*))` with a positive
-   partial derivative in `S` there, and let the monomorphic utility `R ↦ U(1 - 1/R, 1/(c R))`
-   increase strictly before `R_opt` and decrease strictly after it, with a local maximum at
-   `R_opt`. If `R* > 1` with `c R* > 1` is an ESS, that is, the mutant utility
+   partial derivative in `S` there. Where both contagions spread, `R > max(1, 1/c)`, the
+   monomorphic utility is `R ↦ U(1 - 1/R, 1/(c R))`; let this function have a positive derivative
+   on `(max(1, 1/c), R_opt)` and a negative one on `(R_opt, ∞)`, with a local maximum at `R_opt`
+   or, for `c < 1`, with `R_opt ≤ max(1, 1/c)`, the threshold below which the bad contagion dies
+   out. If `R* > 1` with `c R* > 1` is an ESS, that is, the mutant utility
    `R_m ↦ U(Î_m(R_m, R*), Ŝ_m(R_m, R*))` has a local maximum at `R_m = R*`, then `R* > R_opt` if
    `c < 1`, `R* = R_opt` if `c = 1` and `R* < R_opt` if `c > 1`.
 
-Source's version: Proposition 1 compares the utilities at the endpoints `f = 0` and `f = 1`; when
-a reproduction number is `1` both utilities vanish at that end, so the cases are stated here by
-the sign of `U_m - U_r` at interior frequencies. The source's ESS is a local maximum of the
-invasion fitness; here it is a global strict maximum. The source states its general result under
-"assumptions guaranteeing a unique social optimum", such as strict concavity of `U`; here they are
-the monotonicity of the monomorphic utility around `R_opt`.
+Source's version: Proposition 1 compares the utilities at the endpoints `f = 0` and `f = 1`; they
+tie at an end when a reproduction number is `1`, and on a curve of `(R_m, R_r)` with both above
+`1`, so the cases are stated here by the sign of `U_m - U_r` at interior frequencies. The source's
+ESS is a local maximum of the invasion fitness; here it is a global strict maximum. The source
+states its general result for `U` with continuous partial derivatives `∂U/∂I > 0` and
+`∂U/∂S > 0`, under "assumptions guaranteeing a unique social optimum", such as strict concavity
+of `U`, and derives `c R* > 1` from `∂U/∂I > 0`; here `U` is differentiable at the ESS with
+`∂U/∂S > 0` there, `c R* > 1` is assumed, and the assumptions on the optimum are the monotonicity
+of the monomorphic utility around `R_opt`.
 
 Source: D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social
 dilemmas of sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022),
@@ -977,12 +715,12 @@ theorem socialDilemma_sociality {α c : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hc
       0 < DU (1 - 1 / Rs, 1 / (c * Rs)) (0, 1) →
       (∀ R ∈ Ioo (max 1 (1 / c)) Ropt, 0 < deriv (generalMonomorphicUtility U c) R) →
       (∀ R ∈ Ioi Ropt, deriv (generalMonomorphicUtility U c) R < 0) →
-      IsLocalMax (generalMonomorphicUtility U c) Ropt →
+      (IsLocalMax (generalMonomorphicUtility U c) Ropt ∨ (c < 1 ∧ Ropt ≤ max 1 (1 / c))) →
       IsLocalMax (fun Rm => generalMutantUtility U c Rm Rs) Rs →
         (c < 1 → Ropt < Rs) ∧ (c = 1 → Rs = Ropt) ∧ (1 < c → Rs < Ropt)) := by
   refine ⟨fun σ pg pb γg γb hpg hγg hγb => reproductionNumber_bad hpg hγg hγb,
     fun γ R hγ hR => isGloballyStable_monomorphicPrevalence hγ hR,
-    fun R hR hne => monomorphicUtility_lt_optimalSociality hα0 hα1 hc hR hne,
+    fun R hR hne => monomorphicUtility_lt_of_ne_optimalSociality hα0 hα1 hc hR hne,
     fun γ f Rm Rr hγ hf hm hr => ?_,
     fun Rm Rr hm hr hne h1 => pairwise_competition hα0 hα1 hc hm hr hne h1,
     fun Rr hRr => ⟨selectionGradient_pos_iff hα0 hα1 hc hRr,
@@ -999,12 +737,12 @@ theorem socialDilemma_sociality {α c : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hc
       netReproductionNumber_strategy_mul hc.ne' f Rm Rr,
       fun h1 I hI h0 t ht i => exp_bound_of_netReproductionNumber_lt_one hγ hq hR h1 hI h0 ht i,
       fun h1 => ⟨fun h0 => ?_, field_endemicPrevalence hq hR γ,
-        fun J hJ hJ0 => eq_endemicPrevalence_of_field_eq_zero hq hR hγ hJ hJ0,
+        fun J hJ hJ0 => eq_zero_or_eq_endemicPrevalence_of_field_eq_zero hq hR hγ hJ hJ0,
         fun I hI h0 hne => tendsto_endemicPrevalence hγ hq hR h1 hI h0 hne⟩⟩
     have := endemicPrevalence_pos hq hR h1 0
     rw [h0] at this
     exact lt_irrefl 0 this
-  · exact lt_of_isLocalMax_of_lt_one hc hc1 hRs hcR hU hS hinc hmax (Or.inl hopt)
+  · exact lt_of_isLocalMax_of_lt_one hc hc1 hRs hcR hU hS hinc hmax (hopt.imp id And.right)
   · subst hc1
     exact eq_of_isLocalMax_of_eq_one hRs hU (fun R hR => hinc R ⟨by simpa using hR.1, hR.2⟩)
       hdec hmax
