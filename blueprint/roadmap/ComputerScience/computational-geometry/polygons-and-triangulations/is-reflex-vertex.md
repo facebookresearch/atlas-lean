@@ -1,5 +1,6 @@
 # Is Reflex Vertex
 
-For a simple polygon, a turn opposite to its boundary orientation is precisely a
-reflex vertex (interior angle strictly greater than `π`). The signed-area factor makes
-this test independent of whether the supplied boundary order is clockwise or counterclockwise.
+Vertex `i` of `v` passes the reflex test when
+`signedArea2 v · cross (vᵢ − vᵢ₋₁, vᵢ₊₁ − vᵢ) < 0` (indices modulo `n`): the turn at `vᵢ` has
+the sign opposite to the shoelace area. For a simple polygon this test is meant to pick out the
+reflex vertices (interior angle greater than `π`); this declaration does not prove that.
