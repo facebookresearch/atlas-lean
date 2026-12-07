@@ -48,3 +48,4 @@
 - [Extend mono](extend-mono.md)
 - [Denote mu](denote-mu.md)
 - [Denote nu](denote-nu.md)
+- [Disjunctive modal automata](disjunctive-modal-automata/README.md)

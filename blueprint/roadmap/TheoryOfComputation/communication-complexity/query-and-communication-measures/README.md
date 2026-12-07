@@ -18,3 +18,4 @@
 - [Certificate Complexity le decision Tree Depth](certificate-complexity-le-decision-tree.md)
 - [Certificate Complexity For eq zero of absent](certificate-complexity-for-eq-zero-of-ab.md)
 - [Certificate Complexity eq max](certificate-complexity-eq-max.md)
+- [Query, Communication, and Boolean-Function Frontiers](query-communication-and-boolean-frontiers/README.md)
