@@ -10,11 +10,13 @@ Deterministic cleanup: if $12 \le k < n/6$ and every vertex outside $Q$ has fewe
 
 Variant for the signed adjacency matrix $M$ ($M_{uv} = 1$ for an edge, $-1$ for a non-edge, $0$ on the diagonal): if $\|M - \mathbf{1}_Q\mathbf{1}_Q^\top\|_{\mathrm{op}} \le k/16$, then for a unit eigenvector $x$ for the largest eigenvalue of $M$, and more generally for every unit vector $x$ with $\|x - \sigma\,\mathbf{1}_Q/\sqrt{k}\|_2 \le 1/8$ for some sign $\sigma \in \{\pm 1\}$, the set $T$ of the $k$ largest coordinates of $x$ in absolute value misses at most $k/16$ vertices of $Q$; if moreover every vertex outside $Q$ has at most $5k/8$ neighbours in $Q$, the cleanup with threshold $3k/4$ and $T$ in place of $W$ equals $Q$. Proof: write $M = \mathbf{1}_Q\mathbf{1}_Q^\top + E$ and $u = \mathbf{1}_Q/\sqrt{k}$. The largest eigenvalue is $\lambda \ge u^\top M u \ge 15k/16$; projecting $Mx = \lambda x$ onto $u^\perp$ gives $\lambda \sin\theta \le \|E\|_{\mathrm{op}} \le k/16$ for the angle $\theta$ between $x$ and $\pm u$, so $\|x - \sigma u\|_2^2 \le 2\sin^2\theta \le 2/225 < 1/64$. Each pair of a missed vertex of $Q$ and a vertex of $T \setminus Q$ contributes at least $1/(4k)$ to $\|x - \sigma u\|_2^2$, so at most $k/16$ vertices are missed. The diagonal of $M$ is $0$, so $\|E\|_{\mathrm{op}} \ge 1$ and the hypothesis forces $k \ge 16$; vertices of $Q$ then have at least $15k/16 - 1 \ge 3k/4$ neighbours in $T$, and outsiders at most $5k/8 + k/16 < 3k/4$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Planted clique model, search and detection problems](../../../GraphTheory/random-graphs/planted-clique/planted-clique-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Hoeffding's inequality for averages of bounded variables](../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
 
