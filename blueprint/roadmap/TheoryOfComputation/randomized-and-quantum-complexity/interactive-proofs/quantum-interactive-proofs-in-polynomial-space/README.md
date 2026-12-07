@@ -6,6 +6,7 @@
 - [Polynomial-space computable functions](poly-space-computable.md)
 - [Polynomial-space uniform circuit families](poly-space-uniform-circuit-family.md)
 - [The class NC(poly) of polynomial-depth bounded fan-in circuit families](polynomial-depth-circuit-class-nc-poly.md)
+- [Membership in NC(poly)](mem-ncpoly.md)
 - [Kitaev-Watrous: quantum interactive proofs parallelize to three messages](kitaev-watrous-three-message-parallelization.md)
 - [Quantum Merlin-Arthur-Merlin games (QMAM)](quantum-merlin-arthur-merlin-games.md)
 - [Borodin: NC(poly) = PSPACE](borodin-polynomial-depth-equals-polynomial-space.md)
