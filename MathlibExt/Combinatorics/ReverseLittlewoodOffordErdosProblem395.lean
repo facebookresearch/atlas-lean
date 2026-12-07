@@ -27,7 +27,7 @@ Erdős Problem 395: if `z₁, …, zₙ ∈ ℂ` with `|zᵢ| = 1`, is the proba
 for every `n ≥ 1` and all complex numbers `z₁, …, zₙ` of modulus `1`.
 
 Source: T. F. Bloom, Erdős Problems, Problem #395, https://www.erdosproblems.com/395 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006851 (`EP-395`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006851 (`EP-395`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The probability is the proportion of the `2ⁿ` sign vectors, encoded as `Fin n → Bool`; the constant
 is absolute and `n ≥ 1`. Compared with the formal-conjectures statement `ErdosProblems/395.lean`

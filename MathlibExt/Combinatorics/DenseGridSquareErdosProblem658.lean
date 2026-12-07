@@ -27,7 +27,7 @@ import MathlibExt.Combinatorics.DensityHalesJewett
 Every sufficiently large grid subset of fixed positive density contains an axis-parallel square.
 
 Source: T. F. Bloom, Erdős Problems, Problem #658, https://www.erdosproblems.com/658 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006972 (`EP-658`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006972 (`EP-658`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The square is axis-parallel, `(a, b), (a + d, b), (a, b + d), (a + d, b + d)` with `d ≥ 1` (Graham's
 version); this implies the version allowing squares in any orientation, so it is the stronger

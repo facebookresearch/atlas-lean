@@ -29,7 +29,8 @@ The sumset of a sufficiently large finite Sidon set contains arbitrarily many is
 
 namespace MathlibExt.Combinatorics.ErdosSidonIsolatedSumsWanted
 
-/-! Source record `EP-152`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-152`), CC BY 4.0. -/
 
 /-- **Finite Sidon sets of natural numbers.** A finite set $A$ of natural numbers is a Sidon set
 when every equality $a + b = c + d$ with $a, b, c, d \in A$ is trivial, that is, $a = c$ and

@@ -73,7 +73,8 @@ namespace MathlibExt.GroupTheory.SolubleTypeRecognitionKourovka12Problem37Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 12.37 (J. G. Thompson; A. S. Kondratiev, W.
-J. Shi). UnsolvedMath record UM-00700856 (`KOU-12.37`), dataset ulamai/UnsolvedMath v1.8.0.
+J. Shi). UnsolvedMath record UM-00700856 (`KOU-12.37`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The types are compared at every `n ≥ 1` (at `n = 0` both values are the group orders, which already
 agree at `n = |G| |H|`). Groups are finite and in `Type`.

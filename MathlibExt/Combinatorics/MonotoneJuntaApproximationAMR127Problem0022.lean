@@ -29,7 +29,7 @@ is false, following Kane's counterexample.
 
 Source: R. O'Donnell, Open Problems in Analysis of Boolean Functions (2012), arXiv:1204.6447,
 Problem 24 (Servedio–Tan–Verbin Conjecture). UnsolvedMath record UM-00800453 (`AMR-127-0022`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Boolean functions are `f : {0,1}ⁿ → {0,1}` on `Fin n → Bool` with the coordinatewise order (`false <
 true`), as in Kane's paper; the `{-1,1}` encoding of the source is the same up to relabeling and

@@ -31,7 +31,7 @@ from the centralizer of a characteristic cyclic subgroup.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.32 (Ya. G. Berkovich). UnsolvedMath
-record UM-00701120 (`KOU-15.32`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701120 (`KOU-15.32`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The function is replaced by the explicit threshold `f(k) = 64k + 2` of the resolution, which does
 not depend on `p` and implies the existential reading. `m - k` is natural subtraction, harmless

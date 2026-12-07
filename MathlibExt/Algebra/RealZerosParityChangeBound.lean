@@ -31,7 +31,8 @@ namespace MathlibExt.Algebra.RealZerosParityChangeBoundWanted
 
 @[expose] public section
 
-/-! Source record `AMR-021-0014`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-021-0014`), CC BY 4.0. -/
 
 /-- **Newton-type coefficient differences.** For a real polynomial $f = \sum_k a_k x^k$ and a
 natural number $k$, $\tilde c_k(f) = (k+1)\,a_k^2 - k\,a_{k-1}a_{k+1}$, where $a_j = 0$ for $j$

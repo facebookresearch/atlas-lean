@@ -38,7 +38,8 @@ cursor position for each allowed configuration.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.27 (A. G.
-Vaillant). UnsolvedMath record UM-00701012 (`KOU-14.27`), dataset ulamai/UnsolvedMath v1.8.0.
+Vaillant). UnsolvedMath record UM-00701012 (`KOU-14.27`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The sequence is indexed from `0` (`F k` is `F_(k+1)`), so the size condition reads `|F k| ≤ c (k +
 1)ᵈ`. Polynomial growth is stated for the given generating set `S` (balls of products of at most `n`

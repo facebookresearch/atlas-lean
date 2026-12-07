@@ -2774,7 +2774,8 @@ end Prism8339
 
 namespace MathlibExt.Combinatorics.PlanarGraphPrismHamiltonicityWanted
 
-/-! Source record `OPG-47285`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-47285`), CC BY 4.0. -/
 
 /-- **Prism-Hamiltonicity conjecture for 3-connected planar graphs.** For every finite simple
 graph $G$ that is $3$-vertex-connected and straight-line planar, the prism

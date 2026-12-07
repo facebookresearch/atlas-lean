@@ -18,14 +18,14 @@ namespace WantedExt.Biology.CopyNumberGainTimingWanted
 
 open Domains.Biology.CancerGenomics.CopyNumberGainTiming
 
-/-- **Copy-number gain timing: singular histories and families with different numbers of
-gains.** For a square history matrix `G : HistoryMatrix (Fin (K + 1)) K` with
-`G.toMatrix.det = 0`, the allele-state distribution `G.stateFreq` is not injective on the time
-simplex `timeSimplex K`. For a finite family of history matrices `H h : HistoryMatrix ι (K h)`,
-where history `h` has `K h` gains, and an allele-state distribution `q` with some nonempty
-feasible set `(H h).feasible q`, every choice of a stage `endpoint h` for each history has an
-attained maximum over the family: some history `h` and timing `t` feasible for it give the
-greatest value of `u (endpoint h')` over all histories `h'` and timings `u` feasible for `H h'`.
+/-- **Copy-number gain timing for singular and mixed-length histories.** For a square history
+matrix `G : HistoryMatrix (Fin (K + 1)) K` with `G.toMatrix.det = 0`, the allele-state
+distribution `G.stateFreq` is not injective on the time simplex `timeSimplex K`. For a finite
+family of history matrices `H h : HistoryMatrix ι (K h)`, where history `h` has `K h` gains,
+and an allele-state distribution `q` with some nonempty feasible set `(H h).feasible q`, every
+choice of a stage `endpoint h` for each history has an attained maximum over the family: some
+history `h` and timing `t` feasible for it give the greatest value of `u (endpoint h')` over all
+histories `h'` and timings `u` feasible for `H h'`.
 
 The cases of an invertible square history matrix, of one history, and of a family with the same
 number of gains are proved in `Domains.Biology.CancerGenomics.CopyNumberGainTiming`
