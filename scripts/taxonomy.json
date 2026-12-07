@@ -23132,6 +23132,7 @@
   "WantedExt/Biology/StatisticalGenetics/SimpleMedianMendelianRandomizationWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/StatisticalGenetics/ZeroModalPleiotropyWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/SteadyStateDataConsistencyWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Semidefinite classification of parameter regions"},
+  "WantedExt/Biology/SuccessiveNeutralMutationMoranWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Fitness landscapes"},
   "WantedExt/Biology/SupervisedPCAWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/SupportTreeRankingWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/SuprathresholdOrnsteinUhlenbeckWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Single-neuron dynamics and excitability"},
