@@ -224,6 +224,89 @@ example : cell true false separated = offDiagonal ∧ cell false true separated 
     have he : cell true false separated = offDiagonal := by simp [separated, cell_tmul, proj, e]
     exact offDiagonal_not_mem (he ▸ hm)
 
+/-- Read the first extension on its own preimage in both off-diagonal positions. -/
+example : cell true false (tensorExtendFirst repeated (e false ⊗ₜ[ℚ] repeatedEntry true)) =
+      equalPoint ∧
+    cell false true (tensorExtendFirst repeated (e false ⊗ₜ[ℚ] repeatedEntry true)) = 0 := by
+  have hu : (repeatedEntry true : N) = e true ⊗ₜ[ℚ] equalPoint := rfl
+  constructor <;>
+    simp only [tensorExtendFirst, tensorExtendSecond, tensorCoefficientSwap, AlgHom.comp_apply,
+      AlgEquiv.coe_toAlgHom, Algebra.TensorProduct.map_tmul, AlgHom.id_apply, Subalgebra.val_apply,
+      hu, Algebra.TensorProduct.assoc_symm_tmul, Algebra.TensorProduct.congr_apply,
+      Algebra.TensorProduct.comm_tmul, cell_tmul] <;>
+    simp [proj, e]
+
+/-- Read the second extension independently on its own preimage. -/
+example : cell true false (tensorExtendSecond repeated (e true ⊗ₜ[ℚ] repeatedEntry false)) =
+      equalPoint ∧
+    cell false true (tensorExtendSecond repeated (e true ⊗ₜ[ℚ] repeatedEntry false)) = 0 := by
+  have hu : (repeatedEntry false : N) = e false ⊗ₜ[ℚ] equalPoint := rfl
+  constructor <;>
+    simp only [tensorExtendSecond, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
+      Algebra.TensorProduct.map_tmul, AlgHom.id_apply, Subalgebra.val_apply, hu,
+      Algebra.TensorProduct.assoc_symm_tmul, cell_tmul] <;>
+    simp [proj, e]
+
+/-- The native comap contracts each coordinate at the unit of the split algebra. -/
+example : tensorContract repeated = diagonal := by
+  ext a
+  unfold tensorContract
+  change splitEval A false ((1 : B) ⊗ₜ[ℚ] a) ∈ diagonal ∧
+    splitEval A true ((1 : B) ⊗ₜ[ℚ] a) ∈ diagonal ↔ a ∈ diagonal
+  simp only [splitEval_tmul, map_one, one_smul, and_self]
+
+private def unequalEntry : unequal.restrictScalars ℚ := by
+  refine ⟨e false ⊗ₜ[ℚ] offDiagonal, ?_⟩
+  change splitEval A false (e false ⊗ₜ[ℚ] offDiagonal) ∈ (⊤ : Subalgebra ℚ A) ∧
+    splitEval A true (e false ⊗ₜ[ℚ] offDiagonal) ∈ diagonal
+  exact ⟨Algebra.mem_top, by simp [splitEval_basis]⟩
+
+private theorem first_output_constrained (t : B ⊗[ℚ] unequal.restrictScalars ℚ) :
+    cell true false (tensorExtendFirst unequal t) ∈ diagonal := by
+  induction t using TensorProduct.inductionOn with
+  | add x y hx hy => simpa only [map_add, cell_add] using add_mem hx hy
+  | tmul b u =>
+    have hu : splitEval A true (u : N) ∈ diagonal := u.property.2
+    have he : cell true false (tensorExtendFirst unequal (b ⊗ₜ[ℚ] u)) =
+        proj false b • splitEval A true (u : N) := by
+      simp only [tensorExtendFirst, tensorExtendSecond, tensorCoefficientSwap,
+        AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, Algebra.TensorProduct.map_tmul,
+        AlgHom.id_apply, Subalgebra.val_apply]
+      generalize (u : N) = z
+      induction z using TensorProduct.inductionOn with
+      | add x y hx hy =>
+        simp only [TensorProduct.tmul_add, map_add, cell_add, hx, hy, smul_add]
+      | tmul c a =>
+        simp only [Algebra.TensorProduct.assoc_symm_tmul, Algebra.TensorProduct.congr_apply,
+          Algebra.TensorProduct.map_tmul, AlgEquiv.coe_toAlgHom, Algebra.TensorProduct.comm_tmul,
+          cell_tmul, splitEval_tmul, smul_smul, mul_comm (proj true c)]
+        rfl
+    rw [he]
+    exact diagonal.smul_mem hu (proj false b)
+
+/-- An explicit second-range preimage produces an output forbidden in the first range. -/
+example : let z := tensorExtendSecond unequal (e true ⊗ₜ[ℚ] unequalEntry)
+    cell true false z = offDiagonal ∧ cell false true z = 0 ∧
+      z ∈ (tensorExtendSecond unequal).range ∧ z ∉ (tensorExtendFirst unequal).range := by
+  let t := e true ⊗ₜ[ℚ] unequalEntry
+  have hu : (unequalEntry : N) = e false ⊗ₜ[ℚ] offDiagonal := rfl
+  have hval : cell true false (tensorExtendSecond unequal t) = offDiagonal := by
+    simp only [t, tensorExtendSecond, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
+      Algebra.TensorProduct.map_tmul, AlgHom.id_apply, Subalgebra.val_apply, hu,
+      Algebra.TensorProduct.assoc_symm_tmul, cell_tmul]
+    simp [proj, e]
+  have hzero : cell false true (tensorExtendSecond unequal t) = 0 := by
+    simp only [t, tensorExtendSecond, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
+      Algebra.TensorProduct.map_tmul, AlgHom.id_apply, Subalgebra.val_apply, hu,
+      Algebra.TensorProduct.assoc_symm_tmul, cell_tmul]
+    simp [proj, e]
+  refine ⟨hval, hzero, ⟨t, rfl⟩, ?_⟩
+  rintro ⟨s, hs⟩
+  change tensorExtendFirst unequal s = tensorExtendSecond unequal t at hs
+  have hc := first_output_constrained s
+  rw [hs, hval] at hc
+  exact offDiagonal_not_mem hc
+
 #print axioms tensorContract_baseChange_of_ranges_eq
 #print axioms tensorExtend_ranges_eq_of_baseChange
 #print axioms tensorExtend_ranges_eq_iff
