@@ -45,19 +45,19 @@ For the pH-only variant, omit the magnesium reservoir terms and its specified-po
 
 Holding further component potentials fixed, such as that of solvent water or of coenzymes, gives the 2011 manuscript's further transformed Gibbs energies $G''$; those transforms are not part of this page.
 
-## Depends on
+## Expansion
+
+Consequence 1 is $\mu(\mathrm{H^+})-1\cdot\mu(\mathrm{H^+})-0=0$ and the same for $\mathrm{Mg^{2+}}$. For consequence 2, the Euler relation $U=TS-PV+\sum_j\mu_jn_j$ gives $G=\sum_j\mu_jn_j$; substituting the definitions of $n_c(\mathrm H)$ and $n_c(\mathrm{Mg})$ and collecting the coefficient of each $n_j$ gives $\sum_j\mu_j'n_j$. The Euler relation is written with particle numbers and potentials per particle; with amounts in moles and molar potentials it is the same identity after rescaling both by the Avogadro constant.
+
+Statement prerequisites:
 
 - [Euler relation for the internal energy](../fundamental-relation-of-thermodynamics/euler-relation.md)
 - [Chemical potential from the entropy](../fundamental-relation-of-thermodynamics/chem-pot.md)
 - [Molarity of a solution](../../solutions-and-aqueous-equilibria/concentration-units-of-solutions/molarity.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Euler relation for the internal energy](../fundamental-relation-of-thermodynamics/euler-relation.md)
-
-## Expansion
-
-Consequence 1 is $\mu(\mathrm{H^+})-1\cdot\mu(\mathrm{H^+})-0=0$ and the same for $\mathrm{Mg^{2+}}$. For consequence 2, the Euler relation $U=TS-PV+\sum_j\mu_jn_j$ gives $G=\sum_j\mu_jn_j$; substituting the definitions of $n_c(\mathrm H)$ and $n_c(\mathrm{Mg})$ and collecting the coefficient of each $n_j$ gives $\sum_j\mu_j'n_j$. The Euler relation is written with particle numbers and potentials per particle; with amounts in moles and molar potentials it is the same identity after rescaling both by the Avogadro constant.
 
 ## Sources
 
