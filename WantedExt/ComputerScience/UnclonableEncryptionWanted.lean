@@ -72,8 +72,7 @@ all pairs of equal-length challenge messages chosen before that bit is sampled. 
 `ε` is nonnegative and has superpolynomial decay in the security parameter.
 
 The splitter receives neither the key nor the plaintext or challenge bit as an additional
-input. Only the subsequent local measurements depend on the revealed key. Their tensor product
-retains entanglement correlations and permits no communication. Local ancillas and shared
+input. Only the subsequent local measurements depend on the revealed key. Local ancillas and shared
 randomness may be included in the splitter's output. All finite-dimensional channels and POVMs
 are quantified over, without a computational restriction, as in the page's all-channel
 formulation. Positive finite register dimensions are represented by `Fin (d + 1)`; message
