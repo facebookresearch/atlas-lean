@@ -34,7 +34,7 @@ namespace MathlibExt.GroupTheory.InvolutionCentralizerPSLTwoKourovka18Problem59W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.59 (D. V. Lytkina). UnsolvedMath record
-UM-00701488 (`KOU-18.59`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701488 (`KOU-18.59`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `L₂(P) = PSL₂(P)` is Mathlib's `Matrix.ProjectiveSpecialLinearGroup (Fin 2) P`, the quotient of
 `SL₂(P)` by its centre; a locally finite field is one whose finitely generated subfields are finite;
