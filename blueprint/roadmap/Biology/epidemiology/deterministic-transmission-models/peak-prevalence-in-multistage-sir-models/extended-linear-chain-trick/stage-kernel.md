@@ -1,3 +1,4 @@
 # Stage Kernel
 
-Weight for exactly `j - 1` events after entry, for stage indices `j ≥ 1`.
+The stage weight `I ^ (j - 1) / (j - 1)! * exp (-I)` with `I = intensity r t τ`, for stage
+indices `j ≥ 1`.
