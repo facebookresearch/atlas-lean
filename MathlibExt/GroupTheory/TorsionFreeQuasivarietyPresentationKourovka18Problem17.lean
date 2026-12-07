@@ -118,18 +118,14 @@ private theorem Generators.rootWord_sq {G : Type*} [Group G] (x : Generators G)
   let u : MulAut G := MulAut.conj x.t⁻¹
   let v := MulAut.conj x.s
   have huv : Commute u v := hts.inv_left.map MulAut.conj
-  have hu_a (k : ℕ) : (u ^ k) x.a = x.a := by
-    rw [show u = MulAut.conj _ from rfl, ← map_pow]
-    exact conj_eq_self_of_commute (hta.inv_left.pow_left k)
-  have hu_e (k : ℕ) : (u ^ k) x.e = x.e := by
-    rw [show u = MulAut.conj _ from rfl, ← map_pow]
-    exact conj_eq_self_of_commute (hte.inv_left.pow_left k)
-  have hv_c (k : ℕ) : (v ^ k) x.c = x.c := by
-    rw [show v = MulAut.conj _ from rfl, ← map_pow]
-    exact conj_eq_self_of_commute (hsc.pow_left k)
-  have hv_d (k : ℕ) : (v ^ k) x.d = x.d := by
-    rw [show v = MulAut.conj _ from rfl, ← map_pow]
-    exact conj_eq_self_of_commute (hsd.pow_left k)
+  have hu_a (k : ℕ) : (u ^ k) x.a = x.a :=
+    (MulAction.stabilizer (MulAut G) x.a).pow_mem (x := u) (conj_eq_self_of_commute hta.inv_left) k
+  have hu_e (k : ℕ) : (u ^ k) x.e = x.e :=
+    (MulAction.stabilizer (MulAut G) x.e).pow_mem (x := u) (conj_eq_self_of_commute hte.inv_left) k
+  have hv_c (k : ℕ) : (v ^ k) x.c = x.c :=
+    (MulAction.stabilizer (MulAut G) x.c).pow_mem (x := v) (conj_eq_self_of_commute hsc) k
+  have hv_d (k : ℕ) : (v ^ k) x.d = x.d :=
+    (MulAction.stabilizer (MulAut G) x.d).pow_mem (x := v) (conj_eq_self_of_commute hsd) k
   have hu_b (k : ℕ) : (u ^ k) x.b = (v ^ k) x.b := by
     induction k with
     | zero => rfl
