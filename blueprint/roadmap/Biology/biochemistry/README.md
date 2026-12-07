@@ -8,6 +8,7 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 - [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
 - [Molecular biophysics](molecular-biophysics/README.md): reduced aggregation kinetics and irreversibility inferred from semi-Markov waiting-time statistics.
 - [Spatial biochemistry](spatial-biochemistry/README.md): narrow escape and surface capture, diffusion across a semi-permeable barrier and reaction-controlled droplet exchange.
+- [Fatty acid oxidation](fatty-acid-oxidation/README.md): β-oxidation of odd-chain saturated fatty acids and the conversion of propionyl-CoA to succinyl-CoA.
 - [Biomaterials and transport](biomaterials-and-transport/README.md): polymer networks and swelling, diffusion and release models, responsive materials, and tissue adhesion.
 - [Immune and nucleic-acid engineering](immune-and-nucleic-acid-engineering/README.md): non-procedural pathway concepts, model-qualified therapeutic findings and structural-nanomedicine research questions.
 
