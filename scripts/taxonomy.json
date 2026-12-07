@@ -23020,6 +23020,7 @@
   "WantedExt/Biology/KestenStigumMaxLikelihoodWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/KmerCompositionalDiversityWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/LaplacianDynamicsMatrixTreeWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "WantedExt/Biology/LassosumWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/LckBogdanovTakensWanted": {"to": "Biology/systems-biology", "title": "Autophosphorylation dynamics of Lck"},
   "WantedExt/Biology/LifetimeReproductiveOutputWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/LinearZROCWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
