@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/RamanujanPartitionCongruenceModEleven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a3628ff0f029db363eab637ba10d028283ab4cf804b0fb1e565df764a6a018b2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9d5cfd7a3806afe8f13b5ef63b68e996c6fc346c24b88e1adac41d952181030d"}
+  ]
+}
