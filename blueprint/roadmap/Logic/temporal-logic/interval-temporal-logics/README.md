@@ -9,3 +9,8 @@ The Halpern–Shoham logic of Allen's interval relations and its Horn fragments,
 - [Satisfiability of the logic of subintervals over discrete orders is undecidable](satisfiability-of-the-logic-of-subintervals-over.md)
 - [Synthesis problem for interval temporal logic with an equivalence over points](synthesis-problem-for-interval-temporal-logic.md)
 - [Synthesis for fragments of interval temporal logic is undecidable](synthesis-for-fragments-of-interval-temporal.md)
+- [Not holds strict self](not-holds-strict-self.md)
+- [Holds weak punctual self](holds-weak-punctual-self.md)
+- [Holds weak of strict](holds-weak-of-strict.md)
+- [Satisfies At mono](satisfies-at-mono.md)
+- [Clause satisfies At iff](clause-satisfies-at-iff.md)

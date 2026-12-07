@@ -171,8 +171,6 @@ theorem packing_lower_bound_approx {D Ω I : Type*} [Fintype I] {M : D → PMF �
     have hle := hch.trans hmono
     have hfin0 : (M d₀).toOuterMeasure (G i) ≠ ⊤ :=
       toOuterMeasure_ne_top _ _
-    have hLHSfin : (M (d i)).toOuterMeasure (G i) ≠ ⊤ :=
-      toOuterMeasure_ne_top _ _
     have hAfin : (ENNReal.ofReal (Real.exp ((m : ℝ) * ε)) *
         (M d₀).toOuterMeasure (G i)) ≠ ⊤ :=
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin0
@@ -183,7 +181,7 @@ theorem packing_lower_bound_approx {D Ω I : Type*} [Fintype I] {M : D → PMF �
           (M d₀).toOuterMeasure (G i) +
         ENNReal.ofReal (δ * ∑ j ∈ Finset.range m, Real.exp ((j : ℝ) * ε))) ≠ ⊤ :=
       ENNReal.add_ne_top.mpr ⟨hAfin, hBfin⟩
-    have htoReal := (ENNReal.toReal_le_toReal hLHSfin hRHSfin).mpr hle
+    have htoReal := ENNReal.toReal_mono hRHSfin hle
     have hexp_nonneg : 0 ≤ Real.exp ((m : ℝ) * ε) := (Real.exp_pos _).le
     have hδsum_nonneg : 0 ≤ δ * ∑ j ∈ Finset.range m, Real.exp ((j : ℝ) * ε) :=
       mul_nonneg hδ (Finset.sum_nonneg fun j _ => (Real.exp_pos _).le)
@@ -196,14 +194,8 @@ theorem packing_lower_bound_approx {D Ω I : Type*} [Fintype I] {M : D → PMF �
       toOuterMeasure_sum_le_one _ _ hdisj
     have hfin : ∀ i ∈ Finset.univ, (M d₀).toOuterMeasure (G i) ≠ ⊤ :=
       fun i _ => toOuterMeasure_ne_top _ _
-    have htoReal : (∑ i : I, ((M d₀).toOuterMeasure (G i)).toReal)
-        = (∑ i : I, (M d₀).toOuterMeasure (G i)).toReal := by
-      rw [ENNReal.toReal_sum hfin]
-    have hsumfin : (∑ i : I, (M d₀).toOuterMeasure (G i)) ≠ ⊤ :=
-      ne_of_lt (hle1.trans_lt ENNReal.one_lt_top)
-    have h := (ENNReal.toReal_le_toReal hsumfin ENNReal.one_ne_top).mpr hle1
-    rw [← htoReal, ENNReal.toReal_one] at h
-    exact h
+    rw [← ENNReal.toReal_sum hfin, ← ENNReal.toReal_one]
+    exact ENNReal.toReal_mono ENNReal.one_ne_top hle1
   have hcard : (Fintype.card I : ℝ) * p = ∑ i : I, p := by
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   rw [hcard]
@@ -273,9 +265,7 @@ theorem packing_lower_bound_pure_log {D Ω I : Type*} [Fintype I] {M : D → PMF
   have hbase := packing_lower_bound_pure hM d₀ d G hchain hdisj hprob
   have hpos : 0 < (Fintype.card I : ℝ) * p :=
     mul_pos (Nat.cast_pos.mpr hI) hp
-  calc Real.log ((Fintype.card I : ℝ) * p)
-      ≤ Real.log (Real.exp ((m : ℝ) * ε)) := Real.log_le_log hpos hbase
-    _ = (m : ℝ) * ε := Real.log_exp _
+  exact (Real.log_le_iff_le_exp hpos).mpr hbase
 
 theorem packing_lower_bound_pure_eps_ge {D Ω I : Type*} [Fintype I] {M : D → PMF Ω} {adj : D → D → Prop} {ε p : ℝ} {m : ℕ} (hM : IsDP M adj ε) (d₀ : D) (d : I → D) (G : I → Set Ω) (hchain : ∀ i : I, ∃ k ≤ m, Relation.RelatesInSteps adj (d i) d₀ k) (hdisj : Pairwise (fun i j => Disjoint (G i) (G j))) (hprob : ∀ i : I, p ≤ ((M (d i)).toOuterMeasure (G i)).toReal) (hI : 0 < Fintype.card I) (hp : 0 < p) (hm : 0 < m) : Real.log ((Fintype.card I : ℝ) * p) / (m : ℝ) ≤ ε := by
   have h := packing_lower_bound_pure_log hM d₀ d G hchain hdisj hprob hI hp
@@ -475,31 +465,29 @@ theorem histogram_packing_lower_bound {n N : ℕ} (c₀ : Fin N) {M : (Fin n →
     (fun c => hprob _)
   rwa [Fintype.card_fin] at hbase
 
-theorem histogram_sample_complexity_lower_bound {n N : ℕ} (c₀ : Fin N) {M : (Fin n → Fin N) → PMF (Fin N → ℝ)} {ε p α : ℝ} (hα : 2 * α < (n : ℝ)) (hM : IsDP M ReplaceOne ε) (hprob : ∀ d : Fin n → Fin N, p ≤ ((M d).toOuterMeasure (histAccurate α d)).toReal) (hp : 0 < p) (hε : 0 < ε) : Real.log ((N : ℝ) * p) / ε ≤ (n : ℝ) := by
-  have hbase : (N : ℝ) * p ≤ Real.exp ((n : ℝ) * ε) :=
-    histogram_packing_lower_bound (m := n) c₀ le_rfl hα hM hprob
+/-- Let there be a bin `c₀ : Fin N` (so `N ≥ 1`), and let `M` be `ε`-DP with respect to
+`ReplaceOne` with `0 < ε`. Suppose that for every dataset `d` the output of `M d` lies in
+`histAccurate α d` with probability at least `p`, where `0 < p`. Then
+`log (N p) / ε ≤ m` for every `m ≤ n` with `2 α < m`. -/
+private theorem histogram_log_div_le {n N : ℕ} (c₀ : Fin N)
+    {M : (Fin n → Fin N) → PMF (Fin N → ℝ)} {ε p α : ℝ} {m : ℕ} (hmn : m ≤ n)
+    (hα : 2 * α < (m : ℝ)) (hM : IsDP M ReplaceOne ε)
+    (hprob : ∀ d : Fin n → Fin N, p ≤ ((M d).toOuterMeasure (histAccurate α d)).toReal)
+    (hp : 0 < p) (hε : 0 < ε) :
+    Real.log ((N : ℝ) * p) / ε ≤ (m : ℝ) := by
+  have hbase := histogram_packing_lower_bound c₀ hmn hα hM hprob
   have hpos : 0 < (N : ℝ) * p := mul_pos (Nat.cast_pos.mpr c₀.pos) hp
-  have hlog : Real.log ((N : ℝ) * p) ≤ (n : ℝ) * ε := by
-    calc Real.log ((N : ℝ) * p)
-        ≤ Real.log (Real.exp ((n : ℝ) * ε)) := Real.log_le_log hpos hbase
-      _ = (n : ℝ) * ε := Real.log_exp _
   rw [div_le_iff₀ hε]
-  exact hlog
+  exact (Real.log_le_iff_le_exp hpos).mpr hbase
+
+theorem histogram_sample_complexity_lower_bound {n N : ℕ} (c₀ : Fin N) {M : (Fin n → Fin N) → PMF (Fin N → ℝ)} {ε p α : ℝ} (hα : 2 * α < (n : ℝ)) (hM : IsDP M ReplaceOne ε) (hprob : ∀ d : Fin n → Fin N, p ≤ ((M d).toOuterMeasure (histAccurate α d)).toReal) (hp : 0 < p) (hε : 0 < ε) : Real.log ((N : ℝ) * p) / ε ≤ (n : ℝ) := by
+  exact histogram_log_div_le (m := n) c₀ le_rfl hα hM hprob hp hε
 
 theorem histogram_error_lower_bound {n N : ℕ} (c₀ : Fin N) {M : (Fin n → Fin N) → PMF (Fin N → ℝ)} {ε p α : ℝ} (hα0 : 0 ≤ α) (hmn : ⌊2 * α⌋₊ + 1 ≤ n) (hM : IsDP M ReplaceOne ε) (hprob : ∀ d : Fin n → Fin N, p ≤ ((M d).toOuterMeasure (histAccurate α d)).toReal) (hp : 0 < p) (hε : 0 < ε) : (Real.log ((N : ℝ) * p) / ε - 1) / 2 ≤ α := by
   have h2α : (2 : ℝ) * α < ((⌊2 * α⌋₊ + 1 : ℕ) : ℝ) := by
     exact_mod_cast Nat.lt_floor_add_one (2 * α)
-  have hbase : (N : ℝ) * p ≤ Real.exp (((⌊2 * α⌋₊ + 1 : ℕ) : ℝ) * ε) :=
-    histogram_packing_lower_bound (m := ⌊2 * α⌋₊ + 1) c₀ hmn h2α hM hprob
-  have hpos : 0 < (N : ℝ) * p := mul_pos (Nat.cast_pos.mpr c₀.pos) hp
-  have hlog : Real.log ((N : ℝ) * p) ≤ ((⌊2 * α⌋₊ + 1 : ℕ) : ℝ) * ε := by
-    calc Real.log ((N : ℝ) * p)
-        ≤ Real.log (Real.exp (((⌊2 * α⌋₊ + 1 : ℕ) : ℝ) * ε)) :=
-          Real.log_le_log hpos hbase
-      _ = ((⌊2 * α⌋₊ + 1 : ℕ) : ℝ) * ε := Real.log_exp _
-  have hdiv : Real.log ((N : ℝ) * p) / ε ≤ ((⌊2 * α⌋₊ + 1 : ℕ) : ℝ) := by
-    rw [div_le_iff₀ hε]
-    exact hlog
+  have hdiv : Real.log ((N : ℝ) * p) / ε ≤ ((⌊2 * α⌋₊ + 1 : ℕ) : ℝ) :=
+    histogram_log_div_le (m := ⌊2 * α⌋₊ + 1) c₀ hmn h2α hM hprob hp hε
   have hfloor : (⌊2 * α⌋₊ : ℝ) ≤ 2 * α := Nat.floor_le (by positivity)
   have hcast : ((⌊2 * α⌋₊ + 1 : ℕ) : ℝ) = (⌊2 * α⌋₊ : ℝ) + 1 := by
     rw [Nat.cast_add, Nat.cast_one]
@@ -544,10 +532,7 @@ theorem histogram_freq_error_lower_bound {n N : ℕ} (c₀ : Fin N) {M : (Fin n 
     have hfin : (M d).toOuterMeasure
         ((fun v c => (n : ℝ) * v c) ⁻¹' histAccurate (α * (n : ℝ)) d) ≠ ⊤ :=
       toOuterMeasure_ne_top _ _
-    have hfinS : (M d).toOuterMeasure
-        {v : Fin N → ℝ | ∀ c : Fin N, |v c - histFreq d c| ≤ α} ≠ ⊤ :=
-      toOuterMeasure_ne_top _ _
-    have hle := (ENNReal.toReal_le_toReal hfinS hfin).mpr hmono
+    have hle := ENNReal.toReal_mono hfin hmono
     exact (hprob d).trans hle
   have h2αn : 2 * (α * (n : ℝ)) < (n : ℝ) := by
     have h2α : 2 * α < 1 := by linarith [hα1]

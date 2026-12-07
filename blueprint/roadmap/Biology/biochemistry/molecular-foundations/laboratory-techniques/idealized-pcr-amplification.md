@@ -24,14 +24,6 @@ The recurrence is an idealization. Real reactions follow it only in an exponenti
 
 Undergraduate molecular biology. Item 3 with $E=2$ is the rule "one cycle earlier means twice as much template"; the dependence of the ratio on $E$ raised to the threshold cycle is why small errors in assumed efficiencies cause large errors in relative quantification.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Item 1 by induction. Item 2: for $E>1$, $c\mapsto N_0E^c$ is a strictly increasing bijection of $[0,\infty)$ onto $[N_0,\infty)$, and taking logarithms of $N_0E^c=N_t$ gives the formula. Item 3: divide the two expressions $N_0=N_tE^{-C_t}$. Item 4: $C_t=\log_{10}N_t/\log_{10}E-\log_{10}N_0/\log_{10}E$. A formal counterpart fixes $N_0,E,N_t$ as reals with the stated bounds and states items 1–4 about the function $c\mapsto N_0E^c$; nothing about reaction chemistry enters.

@@ -133,11 +133,8 @@ private theorem isBounded_of_isGE_of_isLE (k : Type) [Field k] (X Y : TopCat.{0}
         (i - 1) i (sub_add_cancel i 1)).isZero_of_both_isZero hX₁ hX₃
     have hAle' : A.IsLE c :=
       (DerivedCategory.TStructure.t.le_iff_isLE A c).mp hAle
-    obtain ⟨Y₀, ⟨eA⟩⟩ :=
-      DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE A c
     have hFA : IsBounded k Y ((derivedIndProperImage k f P D E).obj A) :=
-      isBounded_of_iso k Y (isBounded_map_single k X Y f P D E h c Y₀)
-        (((derivedIndProperImage k f P D E).mapIso eA).symm)
+      ih c A hAge (DerivedCategory.TStructure.t.isLE_of_le A c (c + m))
     have hBle' : B.IsLE (c + 1 + m) := by
       rw [DerivedCategory.isLE_iff]
       intro i hi

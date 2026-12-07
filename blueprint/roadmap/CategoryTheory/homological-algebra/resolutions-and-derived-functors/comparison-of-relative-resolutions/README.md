@@ -23,3 +23,5 @@
 - [Null Succ](null-succ.md)
 - [Null Homotopy](null-homotopy.md)
 - [Comparison Homotopy](comparison-homotopy.md)
+- [Homotopy coherence of split relative-resolution comparisons](homotopy-coherence-of-split-relative-resolution/README.md)
+- [Homology maps of split relative-resolution comparisons](homology-maps-of-split-relative-resolution-compa/README.md)

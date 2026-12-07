@@ -239,14 +239,19 @@ private theorem extension_apply {f : Hyperboloid n → Hyperboloid n} (hf : Isom
       exact hp x _
   exact (hL x z).trans (LinearMap.congr_fun he z).symm
 
+/-- A Lorentz map `f` is positive as soon as it sends some future-pointing time-like vector `p`
+to a future-pointing time-like vector. -/
+private theorem isPositive_of_isFutureTimelike_apply
+    {f : Minkowski n → Minkowski n} (hf : IsLorentzMap f) {p : Minkowski n}
+    (hp : IsFutureTimelike p) (hfp : IsFutureTimelike (f p)) : IsPositiveLorentzMap f := by
+  rcases hf.isPositive_or_isNegative with hpos | hneg
+  · exact hpos
+  · exact False.elim (lt_asymm hfp.2 (hneg.2 p hp).2)
+
 private theorem isPositiveLorentzMap_extension {f : Hyperboloid n → Hyperboloid n}
-    (hf : Isometry f) : IsPositiveLorentzMap (extension f) := by
-  have hL := isLorentzMap_extension hf
-  refine ⟨hL, fun v hv => ?_⟩
-  have ht : IsTimelike (extension f v) := by rw [IsTimelike, hL]; exact hv.1
-  refine (isFutureTimelike (f (origin n))).isFutureTimelike_of_lorentzForm_neg ht ?_
-  rw [← extension_apply hf, hL]
-  exact (isFutureTimelike (origin n)).lorentzForm_neg hv
+    (hf : Isometry f) : IsPositiveLorentzMap (extension f) :=
+  isPositive_of_isFutureTimelike_apply (isLorentzMap_extension hf)
+    (isFutureTimelike (origin n)) (by rw [extension_apply hf]; exact isFutureTimelike _)
 
 /-- **Isometries of the hyperboloid extend uniquely.** Every isometry `f` of the hyperboloid (not
 assumed surjective) is the restriction of exactly one positive Lorentz map of `ℝ × ℝⁿ`. -/
@@ -343,20 +348,10 @@ private theorem lorentzReflection_sub_apply {x y : Hyperboloid n} (hxy : x ≠ y
     (isSpacelike_sub hxy).ne'
 
 private theorem isPositiveLorentzMap_lorentzReflection_sub {x y : Hyperboloid n} (hxy : x ≠ y) :
-    IsPositiveLorentzMap (lorentzReflection (isSpacelike_sub hxy).ne') := by
-  have hR := isLorentzMap_lorentzReflection (isSpacelike_sub hxy).ne'
-  refine (isPositiveLorentzMap_iff hR).mpr ?_
-  have hO : IsTimelike (lorentzReflection (isSpacelike_sub hxy).ne' (1, 0)) := by
-    rw [IsTimelike, hR]
-    simp [lorentzForm_apply]
-  have hf : IsFutureTimelike (lorentzReflection (isSpacelike_sub hxy).ne' (1, 0)) := by
-    refine (isFutureTimelike y).isFutureTimelike_of_lorentzForm_neg hO ?_
-    have he := (congrArg (fun t => lorentzForm t
-      (lorentzReflection (isSpacelike_sub hxy).ne' (1, 0)))
-        (lorentzReflection_sub_apply hxy)).symm.trans (hR (x : Minkowski n) (1, 0))
-    rw [he]
-    exact (isFutureTimelike x).lorentzForm_neg (by rw [isFutureTimelike_iff]; simp)
-  exact hf.2
+    IsPositiveLorentzMap (lorentzReflection (isSpacelike_sub hxy).ne') :=
+  isPositive_of_isFutureTimelike_apply
+    (isLorentzMap_lorentzReflection (isSpacelike_sub hxy).ne') (isFutureTimelike x)
+    (by rw [lorentzReflection_sub_apply hxy]; exact isFutureTimelike y)
 
 /-- **Transitivity.** For any two points `x, y` of the hyperboloid there is an element of the
 positive Lorentz group mapping `x` to `y`; for `x ≠ y`, the Lorentz reflection in the space-like

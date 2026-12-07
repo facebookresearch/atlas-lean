@@ -9,10 +9,31 @@ In an atomic congestion game each player is a unit of traffic. With affine delay
 - [Price of anarchy 5/2 for affine congestion games](social-cost-le-of-is-pure-nash-of-affine.md)
 - [Price of anarchy 5/2 for no-regret play in affine congestion games](average-social-cost-le-of-affine.md)
 - [Efficiency of Atomic Congestion Games](atomic-congestion-efficiency/README.md)
+- [PLS-Hardness of Pure Nash Equilibria in Congestion Games](pls-hardness-of-pure-equilibria-in-congestion-games/README.md)
 
 ## Subtopics
 
 - [Price of anarchy in singleton congestion games](price-of-anarchy-in-singleton-congestion-games/README.md)
+
+## Coarse correlated equilibria and tightness of the price of anarchy 5/2
+
+- [Tight Game](tight-game.md)
+
+## Fair connection games
+
+- [Is Feasible used Edges](is-feasible-used-edges.md)
+- [Exists used Edges subset](exists-used-edges-subset.md)
+- [Network Cost eq subnetwork Cost](network-cost-eq-subnetwork-cost.md)
+- [Exists feasible cost le iff](exists-feasible-cost-le-iff.md)
+
+## Smoothness of polynomial congestion games
+
+- [Smooth Mu](smooth-mu.md)
+- [Smooth Lambda](smooth-lambda.md)
+
+## Fair Connection Game
+
+- [The social optimum of a fair connection game](fair-connection-game-optimum-iff-minimum.md)
 
 ## Related topics
 
