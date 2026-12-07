@@ -75,7 +75,7 @@ noncomputable def invertedDirichletDensity {L : ℕ} (Θ : Fin (L + 1) → ℝ)
       (1 + ∑ i, x i) ^ (-(∑ i, Θ i)))
   else 0
 
-/-- **Inverted Dirichlet law of adaptive allele-frequency ratios.**
+/-- **Inverted Dirichlet limit of lineage-count ratios in the Yule establishment approximation, and its preservation in the deterministic phase.**
 For finitely many loci with positive mutation parameters `Θ i = 2 * Nₑ * μ i`,
 the Yule establishment approximation, initialized with no immortal lineages,
 has joint ratio limit given by independent gamma ratios and the displayed
