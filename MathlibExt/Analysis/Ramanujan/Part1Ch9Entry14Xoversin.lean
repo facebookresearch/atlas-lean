@@ -78,15 +78,9 @@ $s_m = \sin$ if $m$ is even and $s_m = \cos$ if $m$ is odd. Then for every real 
 $\sum_{k \ge 0} s_m((2k+1)x)/(2k+1)^m$ is summable. -/
 theorem chapter9OddClausenTerm_summable_of_two_le (m : ℕ) (x : ℝ) (hm : 2 ≤ m) :
     Summable (chapter9OddClausenTerm m x) := by
-  have hbase : Summable (fun k : ℕ => 1 / (((2 * k + 1 : ℕ) : ℝ) ^ m)) := by
-    have hfull : Summable (fun n' : ℕ => 1 / ((n' : ℝ) ^ m)) :=
-      Real.summable_one_div_nat_pow.mpr (by omega)
-    have hinj : Function.Injective (fun k : ℕ => 2 * k + 1) := by
-      intro a b h
-      simp only at h
-      omega
-    simpa [Function.comp_def] using hfull.comp_injective hinj
-  exact Summable.of_norm_bounded hbase (chapter9OddClausenTerm_norm_bound m x)
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+  exact Summable.of_norm_bounded (helper_chi_summable n (by omega))
+    (chapter9OddClausenTerm_norm_bound (n + 1) x)
 
 /-- **The odd Clausen function vanishes at $m = 0$.** For an integer $m \ge 0$ let $s_m = \sin$ if
 $m$ is even and $s_m = \cos$ if $m$ is odd. The odd Clausen functions $O_m$, for integers
@@ -283,6 +277,13 @@ private lemma xs_odd_clausen_term_eq (m : ℕ) (x : ℝ) (k : ℕ) :
   unfold chapter9OddClausenTerm chapter9ClausenTerm
   rfl
 
+/-- For natural numbers $k$ and $m$, $(2k+2)^m = 2^m (k+1)^m$ in $\mathbb{R}$. -/
+private lemma xs_cast_two_mul_add_two_pow (k m : ℕ) :
+    (((2 * k + 1 + 1 : ℕ) : ℝ) ^ m) = (2 : ℝ) ^ m * (((k + 1 : ℕ) : ℝ) ^ m) := by
+  rw [← mul_pow]
+  push_cast
+  ring
+
 private lemma xs_even_clausen_term_eq (m : ℕ) (x : ℝ) (k : ℕ) :
     chapter9ClausenTerm m x (2 * k + 1) =
       (1 / (2 : ℝ) ^ m) * chapter9ClausenTerm m (2 * x) k := by
@@ -290,14 +291,23 @@ private lemma xs_even_clausen_term_eq (m : ℕ) (x : ℝ) (k : ℕ) :
       (((k + 1 : ℕ) : ℝ) * (2 * x)) := by
     push_cast
     ring
-  have hden : (((2 * k + 1 + 1 : ℕ) : ℝ) ^ m) =
-      (2 : ℝ) ^ m * (((k + 1 : ℕ) : ℝ) ^ m) := by
-    rw [show ((2 * k + 1 + 1 : ℕ) : ℝ) = 2 * ((k + 1 : ℕ) : ℝ) by
-      push_cast
-      ring]
-    rw [mul_pow]
   unfold chapter9ClausenTerm
-  split_ifs <;> rw [harg, hden] <;> ring
+  split_ifs <;> rw [harg, xs_cast_two_mul_add_two_pow k m] <;> ring
+
+/-- Splitting a summable real series into even and odd indices, where the odd-indexed terms
+are a constant multiple of another sequence: if `f : ℕ → ℝ` is summable and
+`f (2 * k + 1) = c * g k` for every `k`, then `∑' k, f k = ∑' k, f (2 * k) + c * ∑' k, g k`. -/
+private lemma xs_tsum_eq_even_add_mul_tsum (f g : ℕ → ℝ) (c : ℝ) (hf : Summable f)
+    (hodd : ∀ k : ℕ, f (2 * k + 1) = c * g k) :
+    ∑' k : ℕ, f k = ∑' k : ℕ, f (2 * k) + c * ∑' k : ℕ, g k := by
+  have hinj_even : Function.Injective (fun k : ℕ => 2 * k) := by
+    intro a b hab
+    exact Nat.mul_left_cancel (by omega) hab
+  have hinj_odd : Function.Injective (fun k : ℕ => 2 * k + 1) := by
+    intro a b hab
+    exact hinj_even (Nat.add_right_cancel hab)
+  rw [← tsum_even_add_odd (hf.comp_injective hinj_even) (hf.comp_injective hinj_odd),
+    tsum_congr hodd, tsum_mul_left]
 
 /-- **Odd-frequency part of a Clausen series for $m \ge 2$.** Let $m \ge 2$ be an integer, and let
 $s_m = \sin$ if $m$ is even and $s_m = \cos$ if $m$ is odd. For real $x$ write
@@ -306,38 +316,15 @@ for every real $x$, $O_m(x) = C_m(x) - 2^{-m} C_m(2x)$. -/
 theorem chapter9OddClausen_eq_clausen_sub_of_two_le (m : ℕ) (x : ℝ) (hm : 2 ≤ m) :
     chapter9OddClausen m x = chapter9Clausen m x -
       (1 / (2 : ℝ) ^ m) * chapter9Clausen m (2 * x) := by
-  have hfull := chapter9ClausenTerm_summable_of_two_le m x hm
-  have hinj_even : Function.Injective (fun k : ℕ => 2 * k) := by
-    intro a b hab
-    exact Nat.mul_left_cancel (by omega) hab
-  have hinj_odd : Function.Injective (fun k : ℕ => 2 * k + 1) := by
-    intro a b hab
-    exact hinj_even (Nat.add_right_cancel hab)
-  have heven : Summable (fun k : ℕ => chapter9ClausenTerm m x (2 * k)) := by
-    simpa [Function.comp_def] using hfull.comp_injective hinj_even
-  have hodd : Summable (fun k : ℕ => chapter9ClausenTerm m x (2 * k + 1)) := by
-    simpa [Function.comp_def] using hfull.comp_injective hinj_odd
-  have hsplit := tsum_even_add_odd heven hodd
+  have hsplit := xs_tsum_eq_even_add_mul_tsum (chapter9ClausenTerm m x)
+    (chapter9ClausenTerm m (2 * x)) (1 / (2 : ℝ) ^ m)
+    (chapter9ClausenTerm_summable_of_two_le m x hm) (xs_even_clausen_term_eq m x)
   have hodd_tsum : (∑' k : ℕ, chapter9ClausenTerm m x (2 * k)) =
       chapter9OddClausen m x := by
-    calc
-      (∑' k : ℕ, chapter9ClausenTerm m x (2 * k)) =
-          ∑' k : ℕ, chapter9OddClausenTerm m x k :=
-        tsum_congr (fun k => (xs_odd_clausen_term_eq m x k).symm)
-      _ = chapter9OddClausen m x := by
-        unfold chapter9OddClausen
-        simp only [show m ≠ 0 by omega, show m ≠ 1 by omega, ↓reduceIte]
-  have heven_tsum : (∑' k : ℕ, chapter9ClausenTerm m x (2 * k + 1)) =
-      (1 / (2 : ℝ) ^ m) * chapter9Clausen m (2 * x) := by
-    calc
-      (∑' k : ℕ, chapter9ClausenTerm m x (2 * k + 1)) =
-          ∑' k : ℕ, (1 / (2 : ℝ) ^ m) * chapter9ClausenTerm m (2 * x) k :=
-        tsum_congr (xs_even_clausen_term_eq m x)
-      _ = (1 / (2 : ℝ) ^ m) *
-          (∑' k : ℕ, chapter9ClausenTerm m (2 * x) k) := tsum_mul_left
-      _ = (1 / (2 : ℝ) ^ m) * chapter9Clausen m (2 * x) := by
-        rw [chapter9Clausen_of_two_le m (2 * x) hm]
-  rw [hodd_tsum, heven_tsum, ← chapter9Clausen_of_two_le m x hm] at hsplit
+    rw [chapter9OddClausen_of_two_le m x hm]
+    exact tsum_congr (fun k => (xs_odd_clausen_term_eq m x k).symm)
+  rw [hodd_tsum, ← chapter9Clausen_of_two_le m x hm,
+    ← chapter9Clausen_of_two_le m (2 * x) hm] at hsplit
   linarith
 
 private lemma xs_odd_clausen_one_eq (x : ℝ) (hx0 : x ≠ 0)
@@ -505,40 +492,19 @@ theorem chapter9ChiAtOne_eq_zeta (m : ℕ) (hm : 2 ≤ m) :
     Real.summable_one_div_nat_pow.mpr (by omega)
   have hfull : Summable f := by
     exact (summable_nat_add_iff 1).mpr hbase
-  have heven : Summable (fun k : ℕ => f (2 * k)) := by
-    exact hfull.comp_injective (by
-      intro a b hab
-      exact Nat.mul_left_cancel (by omega) hab)
-  have hodd : Summable (fun k : ℕ => f (2 * k + 1)) := by
-    exact hfull.comp_injective (by
-      intro a b hab
-      exact Nat.add_right_cancel hab |> Nat.mul_left_cancel (by omega))
-  have hsplit := tsum_even_add_odd heven hodd
-  have heven_tsum : (∑' k : ℕ, f (2 * k)) = chapter9ChiAtOne m := by
-    unfold f chapter9ChiAtOne
-    rfl
   have hodd_term : ∀ k : ℕ, f (2 * k + 1) =
       (1 / (2 : ℝ) ^ m) * f k := by
     intro k
-    have hden : (((2 * k + 1 + 1 : ℕ) : ℝ) ^ m) =
-        (2 : ℝ) ^ m * (((k + 1 : ℕ) : ℝ) ^ m) := by
-      rw [show ((2 * k + 1 + 1 : ℕ) : ℝ) = 2 * ((k + 1 : ℕ) : ℝ) by
-        push_cast
-        ring]
-      rw [mul_pow]
     unfold f
-    rw [hden]
+    rw [xs_cast_two_mul_add_two_pow k m]
     ring
-  have hodd_tsum : (∑' k : ℕ, f (2 * k + 1)) =
-      (1 / (2 : ℝ) ^ m) * ∑' k : ℕ, f k := by
-    calc
-      (∑' k : ℕ, f (2 * k + 1)) =
-          ∑' k : ℕ, (1 / (2 : ℝ) ^ m) * f k := tsum_congr hodd_term
-      _ = (1 / (2 : ℝ) ^ m) * ∑' k : ℕ, f k := tsum_mul_left
-  rw [heven_tsum, hodd_tsum] at hsplit
+  have hsplit := xs_tsum_eq_even_add_mul_tsum f f (1 / (2 : ℝ) ^ m) hfull hodd_term
+  have heven_tsum : (∑' k : ℕ, f (2 * k)) = chapter9ChiAtOne m := by
+    unfold f chapter9ChiAtOne
+    rfl
   have hzeta : (∑' k : ℕ, f k) = (riemannZeta (m : ℂ)).re := by
     exact xs_zeta_re m hm
-  rw [hzeta] at hsplit
+  rw [heven_tsum, hzeta] at hsplit
   linarith
 
 private lemma xs_integrand_eq_entry13 (n : ℕ) (u : ℝ) (hu0 : u ≠ 0)
