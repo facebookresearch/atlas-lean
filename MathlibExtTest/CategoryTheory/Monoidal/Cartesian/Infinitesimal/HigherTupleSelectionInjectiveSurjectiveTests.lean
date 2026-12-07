@@ -131,4 +131,15 @@ example : Function.Surjective
     (fun z : T ⟶ D 3 ↦ z ≫ select R 2 (fun i : Fin 0 ↦ (i.elim0 : Fin 3))) :=
   (surjective_select_iff_injective R 2 scalar scalar_ne _).mpr fun {i} ↦ i.elim0
 
+private def emptyLabels (i : Fin 0) : Fin 3 := i.elim0
+
+/-- The two distinct native source points agree after selecting no coordinates. -/
+example : x ≠ y ∧ x ≫ select R 2 emptyLabels = y ≫ select R 2 emptyLabels := by
+  constructor
+  · intro h
+    have hc := congrArg (fun z : T ⟶ D 3 ↦ read z 2) h
+    rw [read_point, read_point] at hc
+    exact (by decide : input 2 ≠ changed 2) hc
+  · exact higherInfinitesimalsTuple.hom_ext R 2 0 fun i ↦ i.elim0
+
 end HigherTupleSelectionInjectiveSurjectiveTests
