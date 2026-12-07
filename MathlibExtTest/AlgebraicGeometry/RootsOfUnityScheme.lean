@@ -26,11 +26,11 @@ example (X : Scheme.{0}) (h : IsUnit (2 : Γ(X, ⊤))) :
     IsFinite (rootsOfUnitySchemeHom X 2) ∧ Etale (rootsOfUnitySchemeHom X 2) :=
   isFinite_and_etale_rootsOfUnitySchemeHom X 2 (by exact_mod_cast h)
 
-/-- `μ₁` is finite étale over every scheme. -/
+/-- `μ₁` is étale over every scheme. -/
 example (X : Scheme.{0}) : Etale (rootsOfUnitySchemeHom X 1) :=
   etale_rootsOfUnitySchemeHom X 1 (by simp)
 
-/-- Over a ring in which `3` is a unit, adjoining a cube root of unity is étale. -/
+/-- Adjoining a cube root of unity to `ℚ` is étale. -/
 example : Algebra.Etale ℚ (TensorProduct ℤ ℚ (rootsOfUnityAlgebra 3)) :=
   etale_tensor_rootsOfUnityAlgebra 3 ℚ (by norm_num)
 
