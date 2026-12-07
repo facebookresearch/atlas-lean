@@ -5,6 +5,7 @@
 - [Residual Palette](residual-palette.md)
 - [The (deg + 1)-list-coloring problem (D1LC)](degree-plus-one-list-coloring.md)
 - [Sparse-dense decomposition of graphs of maximum degree Delta into sparse vertices and almost-cliques](sparse-dense-decomposition-of-bounded-degree-graphs.md)
+- [List Size](list-size.md)
 - [List sizes inversely proportional to a random rank have average O(log^2 n)](asymmetric-list-sizes-from-random-ranks.md)
 - [Almost-cliques are list-colorable from random samples via saturating matchings of the palette graph](almost-cliques-colored-via-palette-graph-matchings.md)
 - [Concentration of the number of later-processed neighbors under a random order](random-order-back-degree-concentration.md)

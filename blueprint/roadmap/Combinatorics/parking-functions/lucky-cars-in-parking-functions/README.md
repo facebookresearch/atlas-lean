@@ -27,6 +27,7 @@
 - [Card monotone le id eq self](card-monotone-le-id-eq-self.md)
 - [Ballot paths](ballot-path.md)
 - [Number of ballot paths](card-ballot-path.md)
+- [Lucky of lt before](lucky-of-lt-before.md)
 - [Lucky cars in decreasing order are the first to prefer their spot](is-lucky-car-iff-lt-before-of-antitone.md)
 - [Decreasing lucky-car counts (Lemma 22)](q-dec-eq.md)
 - [Lucky spots of weakly decreasing parking functions as a sum](card-dec-lucky-spot-eq-sum.md)
