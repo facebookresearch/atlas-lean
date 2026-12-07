@@ -28,7 +28,7 @@ positions for the containing core. Both comparisons give the required row-length
 Source: J. B. Olsson (joint with D. Stanton, C. Bessenrodt, G. Navarro, P. H. Tiep), On block
 identities and block inclusions, in Representations of Finite Groups, Oberwolfach Reports 3 (2006),
 no. 15, p. 912 ff., section 2 (Block identities), DOI 10.4171/OWR/2006/15. UnsolvedMath record
-UM-30000448 (`OWR-1265-006`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-30000448 (`OWR-1265-006`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Young diagrams are Mathlib's `YoungDiagram` (finite down-sets of `ℕ × ℕ`, containment is `≤`, size
 is `card`); an `s`-core is a diagram with no hook length divisible by `s`. The report itself defines
