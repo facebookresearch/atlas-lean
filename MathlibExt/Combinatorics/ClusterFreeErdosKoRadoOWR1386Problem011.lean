@@ -1292,24 +1292,23 @@ private theorem card_le_of_no_arc_cover {r d : ℕ} (hr : 0 < r) (hrn : r < n)
     exact mem_map.mpr ⟨x - a, hx, sub_add_cancel _ _⟩
   simpa [T] using selected_compl_card_le hr hrn hd hn T h0 hT
 
+omit [NeZero n] in
+/-- For `r ≤ n`, summing a constant `m` over all permutations of `Fin n` gives
+`m * n.choose r * (r! * (n - r)!)`, since `n! = n.choose r * r! * (n - r)!`. -/
+private theorem sum_perm_const {r : ℕ} (hr : r ≤ n) (m : ℕ) :
+    ∑ _p : Equiv.Perm (Fin n), m = m * n.choose r * (r.factorial * (n - r).factorial) := by
+  rw [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, smul_eq_mul,
+    ← Nat.choose_mul_factorial_mul_factorial hr]
+  ring
+
 private theorem card_le_of_max_selected {r m : ℕ} (hr : r ≤ n)
     {G : Finset (Finset (Fin n))} (hG : ∀ A ∈ G, A.card = r)
     (hmax : ∀ p, (selected r G p).card ≤ m) :
     n * G.card ≤ m * n.choose r := by
   have hsum : (∑ p : Equiv.Perm (Fin n), (selected r G p).card) ≤
       ∑ _p : Equiv.Perm (Fin n), m := sum_le_sum fun p _ ↦ hmax p
-  rw [sum_selected_card hr G hG] at hsum
-  simp only [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul] at hsum
-  have hfact := Nat.choose_mul_factorial_mul_factorial hr
-  have hpos : 0 < r.factorial * (n - r).factorial :=
-    Nat.mul_pos (Nat.factorial_pos _) (Nat.factorial_pos _)
-  apply Nat.le_of_mul_le_mul_right _ hpos
-  have hrhs : m * n.choose r * (r.factorial * (n - r).factorial) = n.factorial * m := by
-    calc
-      _ = m * (n.choose r * r.factorial * (n - r).factorial) := by ring
-      _ = _ := by rw [hfact, mul_comm]
-  rw [hrhs]
-  simpa only [mul_assoc, Nat.cast_id] using hsum
+  rw [sum_selected_card hr G hG, ← mul_assoc, sum_perm_const hr] at hsum
+  exact Nat.le_of_mul_le_mul_right hsum (by positivity)
 
 private theorem card_eq_of_card_eq_weight {r m : ℕ} (hr : r ≤ n)
     {G : Finset (Finset (Fin n))} (hG : ∀ A ∈ G, A.card = r)
@@ -1320,14 +1319,8 @@ private theorem card_eq_of_card_eq_weight {r m : ℕ} (hr : r ≤ n)
   have hsum : (∑ p : Equiv.Perm (Fin n), (selected r G p).card) <
       ∑ _p : Equiv.Perm (Fin n), m :=
     sum_lt_sum (fun q _ ↦ hmax q) ⟨p, mem_univ _, lt_of_le_of_ne (hmax p) hne⟩
-  rw [sum_selected_card hr G hG, ← mul_assoc, he] at hsum
-  simp only [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul,
-    Nat.cast_id] at hsum
-  have hf := Nat.choose_mul_factorial_mul_factorial hr
-  have hfalse : m * (n.choose r * r.factorial * (n - r).factorial) < m * n.factorial := by
-    simpa only [mul_assoc, mul_left_comm, mul_comm] using hsum
-  rw [hf] at hfalse
-  exact (lt_irrefl _) hfalse
+  rw [sum_selected_card hr G hG, ← mul_assoc, he, sum_perm_const hr] at hsum
+  exact (lt_irrefl _) hsum
 
 private theorem no_arc_cover_of_no_cover {r d : ℕ} (G : Finset (Finset (Fin n)))
     (hno : ∀ C : Finset (Finset (Fin n)), C ⊆ G → C.card ≤ d → C.biUnion id ≠ univ)
@@ -1364,16 +1357,18 @@ private theorem val_sub_ite (x a : Fin n) :
     change ¬ a.val ≤ x.val at ha
     omega
 
+/-- For `n ≠ 0` and `r ≤ n`, the two length-`r` arcs in `Fin n` are disjoint if and only if the
+arcs obtained by translating both starting points by the same `b` are disjoint. -/
+private theorem disjoint_arc_add_right_iff {r : ℕ} (hr : r ≤ n) (u v b : Fin n) :
+    Disjoint (arc r (u + b)) (arc r (v + b)) ↔ Disjoint (arc r u) (arc r v) := by
+  rw [← arc_rotate hr, ← arc_rotate hr, disjoint_map]
+
 private theorem arc_disjoint_iff {r : ℕ} (hr : 0 < r) (hrn : 2 * r ≤ n)
     (a b : Fin n) :
     Disjoint (arc r a) (arc r b) ↔ r ≤ (b - a).val ∧ (b - a).val ≤ n - r := by
   have hle : r ≤ n := by omega
   have h : Disjoint (arc r a) (arc r b) ↔ Disjoint (arc r 0) (arc r (b - a)) := by
-    have h₁ : (arc r a).map (Equiv.addRight (-a)).toEmbedding = arc r 0 := by
-      rw [arc_rotate hle, add_neg_cancel]
-    have h₂ : (arc r b).map (Equiv.addRight (-a)).toEmbedding = arc r (b - a) := by
-      rw [arc_rotate hle, sub_eq_add_neg]
-    rw [← h₁, ← h₂, disjoint_map]
+    rw [← disjoint_arc_add_right_iff hle 0 (b - a) a, zero_add, sub_add_cancel]
   rw [h]
   set c := b - a
   constructor
@@ -1633,8 +1628,7 @@ private theorem common_point_of_max_arcs {r : ℕ} (hr : 0 < r) (hrn : 2 * r < n
       ¬ Disjoint (arc r u) (arc r v) := by
     obtain ⟨u', hu', rfl⟩ := mem_map.mp hu
     obtain ⟨v', hv', rfl⟩ := mem_map.mp hv
-    change ¬ Disjoint (arc r (u' + -a)) (arc r (v' + -a))
-    simpa only [← arc_rotate hrle, disjoint_map] using hpair u' hu' v' hv'
+    exact (disjoint_arc_add_right_iff hrle u' v' (-a)).not.mpr (hpair u' hu' v' hv')
   obtain ⟨z, hz⟩ := common_point_of_max_arcs_zero hr hrn T hTc h0 hpairT
   refine ⟨z + a, fun u hu ↦ ?_⟩
   have h := hz (u + -a) (mem_map.mpr ⟨u, hu, rfl⟩)

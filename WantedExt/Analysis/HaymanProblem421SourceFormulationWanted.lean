@@ -91,25 +91,25 @@ def statement : Prop :=
       (UniformAutocorrelationGap A → UniformFourthMomentBound A)
 
 /--
-Claimed not to hold (unrefereed): Statement is exists A>0 with UniformAutocorrelationGap A and
-UniformMeritFactorBound and two ancillary clauses; the first conjunct fails for every A>0 by the
-same Parseval argument as Keogh, so the whole statement is false (Turyn's bounded merit factor
-is also refuted). The replayed Lean theorem (signs with max |P| <= (1+eta) sqrt N for all large
-N) gives sum_{k>=1} b_k^2 <= ((1+eta)^2-1) N^2/2, so UniformAutocorrelationGap A fails for every
-A>0 and the conjunction is false. The statement-to-paper match for the Littlewood challenge was
-checked here (it is a plain existence statement). Note: an unendorsed 2025 arXiv preprint (el
-Abdalaoui) claims the opposite, but the two-kernel replay of an explicit Lean statement
-outweighs it. This records only the registered targets as reported, unrefereed. Retained
-companion definitions are not promoted to proved or wanted assertions; no external proof was
-replayed or imported by this migration. Source: OpenAI, "Asymptotically minimal maxima of real
-Littlewood polynomials" (Sep 23 2026); see also "Ultraflat real Littlewood polynomials" (Oct 5
-2026),
-https://github.com/openai/math/blob/main/preprints/Asymptotically-minimal-maxima-of-real-Littlewood-polynomials-September-23-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling), comparator as shipped, Lean kernel,
-independent replay of ComparatorChallenges/AsymptoticallyMinimalLittlewood.json (solution module
-OAI.Analysis.Littlewood.Main),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv.
-Moved from `OpenConjectures/Analysis/HaymanProblem421SourceFormulation`.
+The negation of `statement`, as a statement: for no `A > 0` do the uniform autocorrelation gap with
+constant `A`, the uniform merit-factor bound, the boundary energy identity and the implication from
+the gap to the fourth-moment bound all hold.
+
+The unrefereed preprints OpenAI, "Asymptotically minimal maxima of real Littlewood polynomials"
+(2026),
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Asymptotically-minimal-maxima-of-real-Littlewood-polynomials-September-23-2026/paper.pdf,
+and OpenAI, "Ultraflat real Littlewood polynomials" (2026),
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/ultraflat-real-littlewood-polynomials.pdf,
+claim, for every `η > 0` and every large `N`, a polynomial with `N` coefficients `±1` whose maximum
+modulus on the unit circle is at most `(1 + η) √N`. The first of them (23 September 2026, abstract
+and Corollary 8.1, p. 22) states that "the largest binary merit factor at length N tends to infinity
+through all integer lengths, disproving Turyn's conjecture". The unrefereed preprint E. H. el
+Abdalaoui, "A generalization of Littlewood's L^α flat theorem, α > 0", arXiv:2509.04212 (2025),
+https://arxiv.org/abs/2509.04212, claims the opposite: it claims to confirm Erdős's conjecture that,
+for some `c > 0`, every polynomial of large degree `n` with coefficients `±1` has maximum modulus
+greater than `(1 + c) √n` on the unit circle, and it states (p. 3) that "there is a positive
+constant `d` such that for any polynomial `P` from type (1) we have `‖P‖₄ ≥ (1+d)`", its type (1)
+being the normalized polynomials `n ^ (-1/2) ∑_{m=1}^{n} ε_m z ^ m` with `ε_m = ±1`.
 -/
 public theorem_wanted statement_refuted : ¬ statement
 
