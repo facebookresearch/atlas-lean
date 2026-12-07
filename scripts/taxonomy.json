@@ -22828,6 +22828,7 @@
   "WantedExt/Biology/BDeuPurityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BQuartetInferenceWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
   "WantedExt/Biology/BangBangChemoImmunotherapyWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
+  "WantedExt/Biology/BangBangSequentialActivationWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/BarrierCertificateWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/BayesianMissingInformationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "WantedExt/Biology/BayesianNMFClusteringWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
