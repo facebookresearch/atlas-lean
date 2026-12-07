@@ -3677,6 +3677,7 @@
   "CSLibExt/Crypto/Framework/HashFunction": {"to": "ComputerScience/cryptography/security-games", "title": "Collision-resistant and target-collision-resistant hash functions"},
   "CSLibExt/Crypto/Framework/HybridLemma": {"to": "ComputerScience/cryptography/security-games", "title": "Games and advantages"},
   "CSLibExt/Crypto/Framework/IdenticalUntilBad": {"to": "ComputerScience/cryptography/security-games", "title": "Identical-until-bad oracle handlers"},
+  "CSLibExt/Crypto/Framework/KeyRecovery": {"to": "ComputerScience/cryptography/security-games", "title": "Games and advantages"},
   "CSLibExt/Crypto/Framework/LazySampling": {"to": "ComputerScience/cryptography/security-games", "title": "Lazy sampling and the PRP/PRF switching lemma"},
   "CSLibExt/Crypto/Framework/Migration": {"to": "ComputerScience/cryptography/security-games", "title": "Specific security experiments as instances of the generic games"},
   "CSLibExt/Crypto/Framework/Monadic": {"to": "ComputerScience/cryptography/security-games", "title": "Monadic adversaries: sampling as an operation"},
