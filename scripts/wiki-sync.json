@@ -92991,6 +92991,7 @@
 "MathlibExt.Dynamics.SymbolicDynamics.IsMemorySet": "8496f488032c4f1f",
 "MathlibExt.Dynamics.SymbolicDynamics.IsMemorySet.eq_of_mem_cylinder": "585c719d6072c7de",
 "MathlibExt.Dynamics.SymbolicDynamics.IsMemorySet.mono": "e5c3ab641711ee5c",
+"MathlibExt.Dynamics.SymbolicDynamics.cellular_automaton_subshifts_wanted": "13fa3fb53c0118b1",
 "MathlibExt.Dynamics.SymbolicDynamics.exists_rightTranslation_subshift": "5ddbf46aeb95a265",
 "MathlibExt.Dynamics.SymbolicDynamics.isCellularAutomaton_iff_exists_fullShift_extension": "09311722ab6c76c7",
 "MathlibExt.Dynamics.SymbolicDynamics.isMemorySet_id": "6685178fde2c30b3",
