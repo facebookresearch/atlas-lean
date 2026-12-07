@@ -51,12 +51,13 @@ noncomputable def inwardDifferential
   mfderiv (𝓡∂ (k + 1)) 𝓘(ℝ)
     (fun q : M => (c q).val 0) p
 
-/-- Outward transversality, measured in the preferred inward half-space chart. -/
+/-- Outward transversality of a tangent vector `v` at a boundary point `p`: `dt(v) < 0`, where `t`
+is the first, nonnegative coordinate of the preferred inward half-space chart at `p`. -/
 noncomputable def IsOutward
     {k : ℕ} {M : Type*} [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace (k + 1)) M]
-    (p : M) (v : TangentSpace (𝓡∂ (k + 1)) p) : Prop :=
-  inwardDifferential (chartAt (EuclideanHalfSpace (k + 1)) p) p v < 0
+    (p : (𝓡∂ (k + 1)).boundary M) (v : TangentSpace (𝓡∂ (k + 1)) p.val) : Prop :=
+  inwardDifferential (chartAt (EuclideanHalfSpace (k + 1)) p.val) p.val v < 0
 
 /-- **Outward-first orientation of a smooth boundary.** An oriented smooth real manifold of
 positive dimension has a unique smooth boundary orientation: the sign of an ordered boundary
@@ -93,13 +94,13 @@ theorem_wanted outward_first_boundary_orientation
         (v : TangentSpace (𝓡∂ (k + 1)) p.val)
         (c : OpenPartialHomeomorph M (EuclideanHalfSpace (k + 1))),
       c ∈ maximalAtlas (𝓡∂ (k + 1)) ∞ M → p.val ∈ c.source →
-      (IsOutward p.val v ↔ inwardDifferential c p.val v < 0)) ∧
+      (IsOutward p v ↔ inwardDifferential c p.val v < 0)) ∧
     ∃! ob : (p : ((𝓡∂ (k + 1)).boundary M)) →
         Orientation ℝ (TangentSpace (𝓡 k) p) (Fin k),
       IsSmoothOrientation (𝓡 k) ((𝓡∂ (k + 1)).boundary M) k ob ∧
       ∀ (p : ((𝓡∂ (k + 1)).boundary M))
         (w : Module.Basis (Fin k) ℝ (TangentSpace (𝓡 k) p))
-        (v : TangentSpace (𝓡∂ (k + 1)) p.val), IsOutward p.val v →
+        (v : TangentSpace (𝓡∂ (k + 1)) p.val), IsOutward p v →
         ∃ b : Module.Basis (Fin (k + 1)) ℝ (TangentSpace (𝓡∂ (k + 1)) p.val),
           (fun i => b i) = Fin.cons v
             (fun i => mfderiv (𝓡 k) (𝓡∂ (k + 1)) Subtype.val p (w i)) ∧
