@@ -1,10 +1,11 @@
 # Performance estimation and verifiable modeling
 
-Graduate-to-frontier roadmap for Performance Estimation Problems (PEP) and computer-assisted worst-case optimization proofs, covering exact interpolation conditions, the PEP semidefinite framework, and tight rates for first-order and operator-splitting algorithms.
+Graduate-to-frontier roadmap for Performance Estimation Problems (PEP) and Integral Quadratic Constraints (IQC), covering exact interpolation conditions, Gram-matrix SDP lifting, tight first-order and splitting rates, and automated Lyapunov LMI certificates.
 
 - [Function and operator interpolation](function-and-operator-interpolation/README.md)
 - [Performance estimation semidefinite framework](performance-estimation-semidefinite-framework/README.md)
 - [PEP rates for first-order and splitting methods](pep-rates-for-first-order-and-splitting-methods/README.md)
+- [IQC and automated Lyapunov LMI certificates](iqc-and-automated-lyapunov-lmi-certificates/README.md)
 
 ## Related topics
 
