@@ -6,7 +6,9 @@ A polynomial-time function $H$ mapping $n$-bit inputs to $\mathrm{out}(n)$-bit d
 
 The implication from collision resistance is stated, for polynomial-time unkeyed hash families and an admissibility condition on the collision finders, in [collision resistance implies second-preimage resistance](of-collision-resistant.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Collision resistance](../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 - [Negligible functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/negligible.md)
