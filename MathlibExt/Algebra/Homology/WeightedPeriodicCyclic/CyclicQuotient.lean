@@ -127,7 +127,7 @@ theorem differential_square (p n : ℤ) : differential G p n ≫ differential G 
   apply (cancel_epi (project G p n)).1
   rw [← Category.assoc, ← differential_project, Category.assoc,
     ← differential_project, ← Category.assoc, LaurentDifferential.differential_square M,
-    Category.zero_comp, Category.comp_zero]
+    CategoryTheory.Limits.zero_comp, CategoryTheory.Limits.comp_zero]
 
 /-- The actual finite-nonpositive cyclic cochain complex. -/
 def complex (p : ℤ) : CochainComplex (ModuleCat.{u} R) ℤ :=

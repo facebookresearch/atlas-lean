@@ -161,7 +161,7 @@ theorem kernel_LaurentS (p : ℤ) : (quotientSequence M p).f ≫ LaurentS M p = 
   have h := congrArg (fun f => f.f n) (quotientSequence M p).zero
   change ((quotientSequence M p).f).f n ≫ (CyclicQuotient.projection M p).f n = 0 at h
   change ((quotientSequence M p).f).f n ≫ (LaurentS M p).f n = 0
-  rw [← quotient_termS, ← Category.assoc, h, Category.zero_comp]
+  rw [← quotient_termS, ← Category.assoc, h, CategoryTheory.Limits.zero_comp]
 
 /-- Native cokernel factorization constructs the actual cochain S map. -/
 def S (p : ℤ) : CyclicQuotient.complex M p ⟶
