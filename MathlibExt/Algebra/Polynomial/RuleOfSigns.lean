@@ -58,7 +58,7 @@ lists after a common first entry.
 ## References
 
 * M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation in
-  deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663, Lemma 2.5 and
+  deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663, Lemma 2.5 and
   Theorem 2.7 in the numbering of arXiv:1904.09805v2.
 * M. Avendaño, *Descartes' rule of signs is exact!*, Journal of Algebra 324 (2010) 2884–2892, as
   credited there for Theorem 2.7.
@@ -251,7 +251,7 @@ positive roots of `P` counted with multiplicity plus an even number:
 
 Source: derived here. M. H. Duong and T. A. Han, *On equilibrium properties of the
 replicator–mutator equation in deterministic and random games*, Dynamic Games and Applications 10
-(2019) 641–663, Lemma 2.5 in the numbering of arXiv:1904.09805v2, state the rule in this form, as
+(2020) 641–663, Lemma 2.5 in the numbering of arXiv:1904.09805v2, state the rule in this form, as
 Descartes' rule of signs, for the polynomial whose positive roots count the equilibria of the
 replicator–mutator dynamics. -/
 theorem exists_signVariations_eq_roots_countP_pos_add_two_mul {P : ℝ[X]} (hP : P ≠ 0) :
@@ -406,7 +406,7 @@ theorem signVariations_X_add_one_mul_le (P : R[X]) :
 over a linearly ordered ring, `n ↦ ((X + 1) ^ n * P).signVariations` is antitone.
 
 Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation
-in deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663,
+in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Theorem 2.7(ii) in the numbering of arXiv:1904.09805v2, which states it for a nonzero real
 polynomial and credits M. Avendaño, *Descartes' rule of signs is exact!*, Journal of Algebra 324
 (2010) 2884–2892; the proof is derived here. -/

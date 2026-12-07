@@ -32,7 +32,7 @@ number of positive roots of a Gaussian polynomial.
 ## References
 
 * M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation in
-  deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663, Theorem 2.7,
+  deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663, Theorem 2.7,
   Corollary 2.8, Theorem 3.1 and Propositions 3.2 and 3.3 in the numbering of
   arXiv:1904.09805v2.
 * M. Avendaño, *Descartes' rule of signs is exact!*, Journal of Algebra 324 (2010) 2884–2892, as
@@ -53,7 +53,7 @@ zero coefficients disregarded, equals the number of positive roots of `P` counte
 multiplicity.
 
 Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
-equation in deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663,
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Theorem 2.7(ii) in the numbering of arXiv:1904.09805v2, which states that for a nonzero real
 polynomial these numbers of sign changes decrease monotonically to the number of positive roots
 counted with multiplicity, and credits M. Avendaño, *Descartes' rule of signs is exact!*, Journal
@@ -79,7 +79,7 @@ equilibria, that is of distinct positive roots of the equilibrium polynomial, is
 
 for `q ≠ 1/2`, and one more than that for `q = 1/2`.
 
-Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2019) 641–663,
+Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2020) 641–663,
 Theorem 3.1 and Propositions 3.2 and 3.3 in the numbering of arXiv:1904.09805v2, which derive
 the formula from the Edelman–Kostlan expected number of real roots, for a mutation probability
 `0 ≤ q ≤ 1/2`. For `q = 1/2` the source writes the kernel through the cofactor `t A + B` of a
