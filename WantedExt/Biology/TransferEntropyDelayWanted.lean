@@ -61,9 +61,8 @@ come from the same probability space.
 
 The single-delay hypothesis states that, given the source state at `t - δ` and the target state
 at `t - 1`, the target sample is conditionally independent of every finite selection of source
-samples strictly before `t`. This expresses dependence on the source's causal past only through
-the driving state. No independence or absence of coupling from `Y` back to `X` is assumed.
-Overlapping source states can yield ties; uniqueness is a separate condition.
+samples strictly before `t`. No independence or absence of coupling from `Y` back to `X` is
+assumed.
 
 Sources: M. Wibral et al., "Measuring information-transfer delays", PLoS ONE 8(2) (2013), e55809,
 Theorem 1 and Methods, Eqs. (6)–(12), https://doi.org/10.1371/journal.pone.0055809;
