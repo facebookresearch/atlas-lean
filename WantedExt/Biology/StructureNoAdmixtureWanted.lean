@@ -84,7 +84,8 @@ noncomputable def likelihood {N K L : ℕ} {J : Fin L → ℕ}
     (x : Observations N L J) (s : Labels N K × Frequencies K L J) : ℝ≥0∞ :=
   ∏ i, labelWeight x s.2 i (s.1 i)
 
-/-- The joint model of labels, frequencies, and finite observations. -/
+/-- The joint law of labels, frequencies and observations: labels and frequencies follow the
+prior, and given them the observation $x$ has probability equal to the likelihood of $x$. -/
 noncomputable def modelLaw {N K L : ℕ} {J : Fin L → ℕ}
     (α : (l : Fin L) → Fin (J l + 1) → ℝ) :
     Measure ((Labels N K × Frequencies K L J) × Observations N L J) :=
@@ -105,7 +106,9 @@ noncomputable def alleleCount {N K L : ℕ} {J : Fin L → ℕ}
   exact (Finset.univ.filter fun t : Fin N × Fin 2 =>
     z t.1 = k ∧ (if t.2 = 0 then (x (t.1, l)).1 else (x (t.1, l)).2) = j).card
 
-/-- The proposed frequency block draw given the observations and labels. -/
+/-- Given observations $x$ and labels $z$, independently for each population $k$ and locus $l$, the
+Dirichlet law with parameters $\alpha_{l,j} + n_{klj}$, where $n_{klj}$ counts the copies of allele
+$j$ at locus $l$ among individuals with label $k$. -/
 noncomputable def frequencyDraw {N K L : ℕ} {J : Fin L → ℕ}
     (α : (l : Fin L) → Fin (J l + 1) → ℝ) (x : Observations N L J)
     (z : Labels N K) : Measure (Frequencies K L J) :=
