@@ -1,6 +1,12 @@
 # Additive decomposition of multilayer versatility
 
-In a multilayer network with supra-adjacency $M = A + C$ (within-layer part $A$, between-layer part $C$), $L$ layers of $n$ nodes each ($N = nL$), and $0 \le p < 1$ with $\rho(pM) < 1$, let $x$, $l$, $g$, $l_i$, $g_i$ and the local-set and query-set vectors $l_i^{(k)}$, $g_i^{(k)}$ be the versatility, local, global, layer-specific and query-set centralities defined by their PageRank-type fixed-point equations.
+In a multilayer network with $L \ge 1$ layers of $n \ge 1$ nodes each ($N = nL$), let the supra-adjacency matrix split as $M = A + C$, where $A$ is block diagonal (within-layer edges), $C$ has zero diagonal blocks (between-layer edges), and $A, C \ge 0$ entrywise. Fix $0 \le p < 1$ with $\rho(pM) < 1$. Let $\mathbf{1}$ be the all-ones vector, $\mathbf{1}^{[i]}$ its restriction to layer $i$, $\mathbf{1}_{Q}$ the indicator of a set $Q$ of nodes of layer $i$, and $A^{[i]}$ the matrix $A$ with all column blocks except block $i$ set to zero. Let the versatility $x$, local centrality $l$, per-layer local centralities $l_i$, global centrality $g$, layer-specific centralities $g_i$, and, for sets $Q_k$ of nodes of layer $i$, the local-set and query-set vectors $l_i^{(k)}$, $g_i^{(k)}$ satisfy
+
+$$x = pMx + \tfrac{1-p}{N}\mathbf{1}, \qquad l = pAl + \tfrac{1-p}{n}\mathbf{1}, \qquad l_i = pA^{[i]} l_i + \tfrac{1-p}{n}\mathbf{1}^{[i]},$$
+
+$$g = p\big[(A + C)g + Cl\big] + \tfrac{1-p}{N}\mathbf{1}, \qquad g_i = p\big[(A + C)g_i + Cl_i\big] + \tfrac{1-p}{N}\mathbf{1}^{[i]},$$
+
+$$l_i^{(k)} = pA^{[i]} l_i^{(k)} + \tfrac{1-p}{n}\mathbf{1}_{Q_k}, \qquad g_i^{(k)} = p\big[(A + C)g_i^{(k)} + Cl_i^{(k)}\big] + \tfrac{1-p}{N}\mathbf{1}_{Q_k}.$$
 
 **Theorem (decomposability).**
 
@@ -15,6 +21,18 @@ Each identity follows from linearity and uniqueness of the fixed points. For (1)
 Statement prerequisites:
 
 - [Local and global PageRank centralities of multilayer networks](local-and-global-pagerank-centralities-of-multilayer-networks.md)
+
+## Remarks
+
+The source's claims beyond the statement above, quoted from Kumar et al. (2023):
+
+- Methods, "Decomposability of MultiCens centrality measures", Theorem 2 (Decomposability of MultiCens): "In a multilayer network, versatility can be decomposed into local and global centrality, and global centrality into layer-specific centrality of all layers. Furthermore, layer-specific centrality of any layer can be decomposed into the query-set centrality of sets that collectively partition the nodes in the layer."
+
+- Methods, proof of Lemma 5: "Since $l$, $g$, and $x$ are centrality vectors, they are scale-agnostic, so the constant factor $(L + 1)$ on the right side of the equation can be ignored."
+
+- Methods, "Multilayer network representation": "In this work, we assume our multilayer network to be undirected; thus $M$, $A$, $C$, and $A[i,i]$ for each $i$ are symmetric matrices."
+
+- Methods, proof of Lemma 1: "We know that $(A + C)$ is a row stochastic matrix and the product $(p(A + C))$ can have maximum eigenvalue, $|\lambda'| < 1$."
 
 ## Sources
 
