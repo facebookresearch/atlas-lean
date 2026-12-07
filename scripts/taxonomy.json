@@ -27524,6 +27524,7 @@
   "WantedExt/ComputerScience/TerminationSensitiveNoninterferenceWanted": {"to": "ComputerScience/computer-security", "title": "Information flow"},
   "WantedExt/ComputerScience/TotallyAsynchronousIterationModelWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Routing protocols"},
   "WantedExt/ComputerScience/TreapExpectedDepthWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Randomized search trees"},
+  "WantedExt/ComputerScience/TreeSwapWanted": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Fast Swap Regret and Correlated Equilibria"},
   "WantedExt/ComputerScience/UnclonableEncryptionWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
   "WantedExt/ComputerScience/UniformProbeFailureWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Open Addressing Without Reordering"},
   "WantedExt/ComputerScience/UnsuccessfulSearchExpectedProbesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Hashing analysis"},
