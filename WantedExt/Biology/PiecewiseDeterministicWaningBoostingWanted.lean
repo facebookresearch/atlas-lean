@@ -32,7 +32,8 @@ open scoped ENNReal NNReal Topology
 /-- Positive immune levels, with their inherited Borel measurable space. -/
 abbrev ImmuneLevel := {y : ℝ // 0 < y}
 
-/-- Sequences of exponential interarrival times. -/
+/-- Real sequences, read as the interarrival times of the exposure clock; `exposureLaw` makes
+them independent exponential waits. -/
 abbrev ExposureNoise := ℕ → ℝ
 
 /-- The exogenous exposure law: independent exponential waits of constant rate `Λ > 0`.
@@ -55,9 +56,9 @@ def postExposure (π : Flow ℝ ImmuneLevel) (F : ImmuneLevel → ImmuneLevel)
   | 0 => y
   | n + 1 => F (π (ω n) (postExposure π F y ω n))
 
-/-- Right-continuous immune trajectory driven by the exposure count. Between arrivals it
-follows the waning flow from the last post-exposure state. Mathlib's count returns `0` on
-infinite arrival sets; this supplies a totalized value on the null event of explosion. -/
+/-- Immune trajectory driven by the exposure count. Between arrivals it follows the waning
+flow from the last post-exposure state. `PoissonProcess.count` (MathlibExt) returns `0` on
+infinite arrival sets; this supplies a totalized value on the explosion event. -/
 noncomputable def immunePath (π : Flow ℝ ImmuneLevel) (F : ImmuneLevel → ImmuneLevel)
     (t : ℝ≥0) (y : ImmuneLevel) (ω : ExposureNoise) : ImmuneLevel :=
   let n := PoissonProcess.count (fun i ω => ω i) t ω
@@ -87,8 +88,9 @@ noncomputable def firstExposureCumulative (Λ : ℝ≥0) (π : Flow ℝ ImmuneLe
     (F : ImmuneLevel → ImmuneLevel) (t : ℝ≥0) (y : ImmuneLevel) : Measure ImmuneLevel :=
   Measure.map Prod.snd ((firstExposure Λ π F y).restrict (Icc 0 (t : ℝ) ×ˢ univ))
 
-/-- Renewal convolution of a time-state measure and a family of state measures.
-On the integration domain, `toNNReal` represents precisely the remaining time `t-s`. -/
+/-- Renewal convolution `(Φ ⊗ Ψ)_t(y, Γ) = ∫_{[0,t] × (0,∞)} Ψ_{t-s}(z, Γ) Φ_{ds}(y, dz)` of a
+time-state measure `Φ y` and a family of state measures `Ψ s z`. On the integration domain,
+`toNNReal` represents precisely the remaining time `t-s`. -/
 noncomputable def renewalConvolution (Φ : ImmuneLevel → Measure (ℝ × ImmuneLevel))
     (Ψ : ℝ≥0 → ImmuneLevel → Measure ImmuneLevel)
     (t : ℝ≥0) (y : ImmuneLevel) (Γ : Set ImmuneLevel) : ℝ≥0∞ :=
