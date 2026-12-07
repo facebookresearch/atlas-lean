@@ -27,7 +27,9 @@ noncomputable def migrationMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   fun j k => if j = k then -∑ r ∈ Finset.univ.erase j, A j r else A j k
 
-/-- The frequency-dependent SIS patch field with common migration rate `ν`.
+/-- The vector field with components
+`-β_j s_j i_j / (s_j + i_j) + γ_j i_j + ν ∑_{k ≠ j} (a_kj s_k - a_jk s_j)` for `s_j` and
+`β_j s_j i_j / (s_j + i_j) - γ_j i_j + ν ∑_{k ≠ j} (a_kj i_k - a_jk i_j)` for `i_j`.
 At an empty patch, `s_j = i_j = 0`, division by zero gives the continuous extension
 of the incidence term on nonnegative states, namely zero. -/
 noncomputable def field {ι : Type*} [Fintype ι] [DecidableEq ι]
