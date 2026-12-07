@@ -35,5 +35,5 @@ None.
 
 ## Sources
 
-- A. K. Simpson, [*The Proof Theory and Semantics of Intuitionistic Modal Logic*](https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/fp/courses/15816-s10/papers/Simpson94.pdf), PhD thesis, University of Edinburgh, 1994, §2.2, printed p. 22 (intuitionistic forcing); §3.3, printed pp. 47–53 (clauses (3.2), (3.3) and (3.5), the birelation model definition, (F1), (F2), Lemma 3.3.1 and Figure 3–6); see in particular pp. 51 and 53 for (F2) and the canonical-model argument.
+- A. K. Simpson, [*The Proof Theory and Semantics of Intuitionistic Modal Logic*](https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/fp/courses/15816-s10/papers/Simpson94.pdf), PhD thesis, University of Edinburgh, 1994, §2.2, printed p. 22 (intuitionistic forcing); §3.3, printed p. 46 (clause (3.2)) and pp. 47–53 (clauses (3.3) and (3.5), the birelation model definition, (F1), (F2), Lemma 3.3.1 and Figure 3–6); see in particular pp. 51 and 53 for (F2) and the canonical-model argument.
 - G. Plotkin and C. Stirling, [*A Framework for Intuitionistic Modal Logics*](https://doi.org/10.1016/B978-0-934613-04-0.50032-6), TARK 1986, §1, pp. 400–402 (frame conditions 1 and 3 and the forcing clauses).
