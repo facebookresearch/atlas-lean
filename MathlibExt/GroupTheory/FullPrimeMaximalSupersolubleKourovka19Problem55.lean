@@ -375,10 +375,10 @@ end
 @[expose] public section
 
 /--
-**Moretó: soluble groups in Kourovka 19.55 have unbounded Fitting height.** For every natural
-number $h$ there is a finite soluble group $G$ whose Fitting height is greater than $h$ and in
-which every maximal subgroup $M$ with $\pi(M) = \pi(G)$ is supersoluble, where $\pi(X)$ is the set
-of primes dividing the order of $X$.
+**Kourovka Problem 19.55(b) on unbounded Fitting height, as a statement.** For every natural number
+$h$ there is a finite soluble group $G$ whose Fitting height is greater than $h$ and in which every
+maximal subgroup $M$ with $\pi(M) = \pi(G)$ is supersoluble, where $\pi(X)$ is the set of primes
+dividing the order of $X$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.55 (V. S.
