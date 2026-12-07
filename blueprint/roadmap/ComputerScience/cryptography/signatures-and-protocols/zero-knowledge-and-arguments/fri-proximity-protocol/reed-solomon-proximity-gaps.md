@@ -12,7 +12,9 @@ then $u_0, \dots, u_{l-1}$ have *correlated agreement*: there is a set $S \subse
 
 In the unique-decoding regime, the decoded codewords for different $z$ are interpolated by a polynomial of degree $l-1$ in $z$, which yields codewords for the $u_r$ agreeing on a common large set. In the Johnson regime, the Guruswami–Sudan algorithm over the rational function field in $z$ produces the same interpolating structure.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Reed-Solomon code](../../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/code.md)
 - [Johnson bound](../../../../../InformationTheory/error-correcting-codes/list-decoding/johnson-bound.md)
