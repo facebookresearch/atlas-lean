@@ -17,10 +17,10 @@ import Mathlib.Tactic.NormNum
 * The Snowdrift game with `T = 3/2`, `S = 1/2` and `q = 1/4` has two equilibria in `[0, 1]`.
 * The Harmony game with `T = S = 1/2`, where the quadratic factor degenerates to a linear
   function, also has two.
-* The two-player field at `x = 1` is `-q`, which is `-1/4` at `q = 1/4`, so `x = 1` is no
+* The two-player field with `T = S = 1/2` and `q = 1/4` is `-1/4` at `x = 1`, so `x = 1` is no
   equilibrium there.
-* For two players with the payoffs of a social dilemma, the equilibrium polynomial has constant
-  coefficient `0` and leading coefficient `c 3 = q`.
+* For two players with the payoffs of a social dilemma, the coefficients of the equilibrium
+  polynomial are `c 0 = 0` and `c 3 = q`.
 -/
 
 namespace DomainsTest.Biology.Dynamics.ReplicatorMutatorEquilibria
