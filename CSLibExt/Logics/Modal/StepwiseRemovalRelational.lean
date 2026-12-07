@@ -226,8 +226,10 @@ satisfaction at worlds of nonempty indexed relational models. Atoms use the valu
 holds nowhere, negation and disjunction are classical, and a diamond searches the corresponding
 accessibility relation. A removal formula `⟨-φ⟩ψ` holds at `s` exactly when some other world `t`
 satisfies `φ` in the original model and `ψ` holds at `s` in the submodel without `t`. A formula
-is satisfiable when it holds at a world in some model. The basic modal embedding at any index
-preserves and reflects truth when that index interprets the original Kripke relation.
+is satisfiable when it holds at a world in some model. For a basic Kripke model `M`,
+`RelModel.ofKripke M` keeps its worlds and valuation and repeats `M.rel` at every index.
+In that relational model the basic modal embedding at any index preserves and reflects truth
+at the same world of `M`.
 
 Source: van Benthem, Mierzewski and Zaffora Blando, *The Modal Logic of Stepwise Removal*,
 <https://arxiv.org/abs/2103.05117v1>, Definition 1.1 and the indexed version of Definition 2.1
