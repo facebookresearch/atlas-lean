@@ -127276,6 +127276,7 @@
 "MetaMathlibExt.LogFactorialExpansion.weightedLog": "b593fcee1376e92f",
 "MetaMathlibExt.LogFactorialExpansion.weightedLog_succ": "b3c2625e446d5fe5",
 "MetaMathlibExt.LogFactorialExpansion.weightedMain": "db3d5ca9962047cd",
+"MetaMathlibExt.Logic.StableModelsIncomparableWanted.isAntichain_stableModels": "1e3df86b98bb8597",
 "MetaMathlibExt.LucasLeonardoBracelets.splitLast": "cc5ae7b021dd1822",
 "MetaMathlibExt.LucasParameters": "d656d609bffd4d6b",
 "MetaMathlibExt.LucasPeriodOrbitCloses": "8d4bb6c44ea3ddbd",
