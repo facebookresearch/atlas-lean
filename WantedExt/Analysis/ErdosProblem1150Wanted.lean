@@ -46,7 +46,8 @@ https://github.com/teorth/erdosproblems/blob/3c68f89625581208d3f2b47d754403d5893
 see `conjecture_refuted`. -/
 
 /-- Erdős's conjecture: there is `c > 0` such that, for all large `n`, every polynomial of degree
-`n` with coefficients `±1` has maximum modulus greater than `(1 + c) √n` on the unit circle. -/
+`n` with coefficients `±1` has maximum modulus greater than `(1 + c) √n` on the unit circle.
+It is posed in T. F. Bloom, Erdős Problem 1150, https://www.erdosproblems.com/1150. -/
 def conjecture : Prop :=
   ∃ c > 0, ∀ᶠ n in Filter.atTop,
     ∀ P : ℂ[X], (∀ i ≤ P.natDegree, P.coeff i = -1 ∨ P.coeff i = 1) → P.natDegree = n →
