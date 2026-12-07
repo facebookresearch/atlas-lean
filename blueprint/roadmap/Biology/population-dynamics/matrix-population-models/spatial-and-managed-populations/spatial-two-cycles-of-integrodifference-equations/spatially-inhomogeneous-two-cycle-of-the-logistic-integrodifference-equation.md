@@ -18,7 +18,9 @@ An eigenfunction $h$ for eigenvalue $\lambda$ solves $\lambda\ddot h=\lambda h-F
 
 ## Depends on
 
-- [ODE reduction of Laplace-kernel integrodifference two-cycles](ode-reduction-of-laplace-kernel-integrodifference-two-cycles.md)
+- [IDE-ODE equivalence for Laplace-kernel 2-cycles](ide-ode-equivalence-for-laplace-kernel-2-cycles.md)
+- [Spatial 2-cycles as heteroclinic orbits](spatial-2-cycles-as-heteroclinic-orbits.md)
+- [Reversor maps stable to unstable manifolds](reversor-maps-stable-to-unstable-manifolds.md)
 
 ## Expansion
 
