@@ -294,10 +294,13 @@ theorem IsCommonEquitableColoring.isEquitableColoring_right {C : Type u}
   have e2 := hnb v' v hcv
   rw [← e1, ← e2]
 
-/-- A color-preserving graph isomorphism `φ : G ≃g H` preserves exact 1-WL colors at every round. -/
-theorem wlColor_iso {C : Type u} (initialG : V → C) (initialH : W → C)
-    (φ : G ≃g H) (hinit : ∀ v : V, initialH (φ v) = initialG v) :
-    ∀ (k : ℕ) (v : V), wlColor H initialH k (φ v) = wlColor G initialG k v := by
+/-- Let `G` and `H` be finite simple graphs with decidable adjacency. If an embedding
+`f : V ↪ W` preserves initial colors and maps the neighbor set of each `v` in `G` onto the
+neighbor set of `f v` in `H`, then it preserves exact 1-WL colors at every round. -/
+private theorem wlColor_map_of_neighborFinset_map {C : Type u} (initialG : V → C)
+    (initialH : W → C) (f : V ↪ W) (hinit : ∀ v : V, initialH (f v) = initialG v)
+    (hnbr : ∀ v : V, H.neighborFinset (f v) = (G.neighborFinset v).map f) :
+    ∀ (k : ℕ) (v : V), wlColor H initialH k (f v) = wlColor G initialG k v := by
   intro k
   induction k with
   | zero =>
@@ -305,33 +308,40 @@ theorem wlColor_iso {C : Type u} (initialG : V → C) (initialH : W → C)
     exact hinit v
   | succ k ih =>
     intro v
-    have hmap : H.neighborFinset (φ v) =
-        (G.neighborFinset v).map φ.toEquiv.toEmbedding := by
-      ext w'
-      rw [SimpleGraph.mem_neighborFinset, Finset.mem_map]
-      constructor
-      · intro h
-        refine ⟨φ.toEquiv.symm w', ?_, ?_⟩
-        · rw [SimpleGraph.mem_neighborFinset]
-          have h2 : H.Adj (φ v) (φ (φ.toEquiv.symm w')) := by
-            change H.Adj (φ.toEquiv v) (φ.toEquiv (φ.toEquiv.symm w'))
-            rw [φ.toEquiv.apply_symm_apply]
-            exact h
-          exact φ.map_adj_iff.mp h2
-        · exact φ.toEquiv.apply_symm_apply w'
-      · rintro ⟨x, hx, hfx⟩
-        rw [SimpleGraph.mem_neighborFinset] at hx
-        rw [← hfx]
-        exact φ.map_adj_iff.mpr hx
-    change (wlColor H initialH k (φ v),
-        neighborFeatures H (wlColor H initialH k) (φ v)) =
+    change (wlColor H initialH k (f v),
+        neighborFeatures H (wlColor H initialH k) (f v)) =
       (wlColor G initialG k v, neighborFeatures G (wlColor G initialG k) v)
     rw [ih v]
     congr 1
-    simp only [neighborFeatures, hmap, Finset.map_val, Multiset.map_map]
+    simp only [neighborFeatures, hnbr, Finset.map_val, Multiset.map_map]
     apply Multiset.map_congr rfl
     intro x _
     exact ih x
+
+/-- A color-preserving graph isomorphism `φ : G ≃g H` preserves exact 1-WL colors at every round. -/
+theorem wlColor_iso {C : Type u} (initialG : V → C) (initialH : W → C)
+    (φ : G ≃g H) (hinit : ∀ v : V, initialH (φ v) = initialG v) :
+    ∀ (k : ℕ) (v : V), wlColor H initialH k (φ v) = wlColor G initialG k v := by
+  have hmap : ∀ v : V, H.neighborFinset (φ v) =
+      (G.neighborFinset v).map φ.toEquiv.toEmbedding := by
+    intro v
+    ext w'
+    rw [SimpleGraph.mem_neighborFinset, Finset.mem_map]
+    constructor
+    · intro h
+      refine ⟨φ.toEquiv.symm w', ?_, ?_⟩
+      · rw [SimpleGraph.mem_neighborFinset]
+        have h2 : H.Adj (φ v) (φ (φ.toEquiv.symm w')) := by
+          change H.Adj (φ.toEquiv v) (φ.toEquiv (φ.toEquiv.symm w'))
+          rw [φ.toEquiv.apply_symm_apply]
+          exact h
+        exact φ.map_adj_iff.mp h2
+      · exact φ.toEquiv.apply_symm_apply w'
+    · rintro ⟨x, hx, hfx⟩
+      rw [SimpleGraph.mem_neighborFinset] at hx
+      rw [← hfx]
+      exact φ.map_adj_iff.mpr hx
+  exact wlColor_map_of_neighborFinset_map G H initialG initialH φ.toEquiv.toEmbedding hinit hmap
 
 /-- A color-preserving graph isomorphism preserves 1-WL color multisets at every round. -/
 theorem wlColors_iso {C : Type u} (initialG : V → C) (initialH : W → C)
@@ -542,41 +552,13 @@ theorem wlColors_forall_eq_iff_exists_isCommonEquitableColoring {C : Type u}
           rw [← haw]
           exact ha
     have hresG : ∀ (j : ℕ) (v : V),
-        wlColor U initU j (Sum.inl v) = wlColor G initialG j v := by
-      intro j
-      induction j with
-      | zero => intro v; rfl
-      | succ j ih =>
-        intro v
-        change (wlColor U initU j (Sum.inl v),
-            neighborFeatures U (wlColor U initU j) (Sum.inl v)) =
-          (wlColor G initialG j v,
-            neighborFeatures G (wlColor G initialG j) v)
-        rw [ih v]
-        congr 1
-        simp only [neighborFeatures, hleft, Finset.map_val,
-          Multiset.map_map]
-        apply Multiset.map_congr rfl
-        intro x _
-        exact ih x
+        wlColor U initU j (Sum.inl v) = wlColor G initialG j v :=
+      wlColor_map_of_neighborFinset_map G U initialG initU
+        ⟨Sum.inl, Sum.inl_injective⟩ (fun _ => rfl) hleft
     have hresH : ∀ (j : ℕ) (w : W),
-        wlColor U initU j (Sum.inr w) = wlColor H initialH j w := by
-      intro j
-      induction j with
-      | zero => intro w; rfl
-      | succ j ih =>
-        intro w
-        change (wlColor U initU j (Sum.inr w),
-            neighborFeatures U (wlColor U initU j) (Sum.inr w)) =
-          (wlColor H initialH j w,
-            neighborFeatures H (wlColor H initialH j) w)
-        rw [ih w]
-        congr 1
-        simp only [neighborFeatures, hright, Finset.map_val,
-          Multiset.map_map]
-        apply Multiset.map_congr rfl
-        intro x _
-        exact ih x
+        wlColor U initU j (Sum.inr w) = wlColor H initialH j w :=
+      wlColor_map_of_neighborFinset_map H U initialH initU
+        ⟨Sum.inr, Sum.inr_injective⟩ (fun _ => rfl) hright
     refine ⟨WLColor C (Fintype.card (V ⊕ W) - 1),
       fun v => wlColor U initU (Fintype.card (V ⊕ W) - 1) (Sum.inl v),
       fun w => wlColor U initU (Fintype.card (V ⊕ W) - 1) (Sum.inr w),
