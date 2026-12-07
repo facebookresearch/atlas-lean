@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.GrahamGcdProblemErdosProblem402Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #402, https://www.erdosproblems.com/402 (status
-PROVED). UnsolvedMath record UM-30006856 (`EP-402`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006856 (`EP-402`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A` is nonempty and consists of positive integers (`0 ∈ A` would make `a = b = 0` a trivial
 witness). `a = b` is allowed, which matters only for `|A| = 1`. The inequality is written `gcd(a, b)
