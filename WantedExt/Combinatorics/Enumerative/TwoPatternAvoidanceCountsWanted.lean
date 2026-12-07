@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.PermutationStatistics
 public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import WantedExt.Combinatorics.Enumerative.OddFibonacciWanted
+public import MathlibExt.Combinatorics.Enumerative.TwoPatternAvoidanceCountsTwoPatternAvoiderCountLengthThree
 
 /-!
 # Permutations avoiding two patterns of length three
@@ -26,7 +27,10 @@ public import WantedExt.Combinatorics.Enumerative.OddFibonacciWanted
 The enumeration of `S_n(τ, ρ)` for pairs of length-`3` patterns (Simion and
 Schmidt), as recalled in Han, *Joint Distributions of 10 Classical Statistics
 over Permutations Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article
-A18, Theorem 1. Patterns are permutations of `Fin 3` built from zero-based
+A18, Theorem 1. The definition `twoPatternAvoiderCount` is defined, and the theorem
+`twoPatternAvoiderCount_length_three` is proved, in
+`MathlibExt.Combinatorics.Enumerative.TwoPatternAvoidanceCountsTwoPatternAvoiderCountLengthThree`.
+Patterns are permutations of `Fin 3` built from zero-based
 one-line values by `pattern3` (e.g. `pattern3 ![0, 1, 2]` is `123`); containment is
 the classical `HasPattern` of `OddFibonacciWanted`.
 
@@ -41,17 +45,6 @@ namespace MetaMathlibExt
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
 
 @[expose] public section
-
-/-- **Number of permutations avoiding two patterns of length three.** For a natural number $n$
-and permutations $\tau$ and $\rho$ of $\{0, 1, 2\}$, $A_n(\tau, \rho)$ is the number of
-permutations of $\{0, 1, \dots, n - 1\}$ that contain neither $\tau$ nor $\rho$ as a classical
-pattern.
-
-Source: Han, *Joint Distributions of 10 Classical Statistics over Permutations
-Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Theorem 1. -/
-public def twoPatternAvoiderCount (n : ℕ) (τ ρ : Equiv.Perm (Fin 3)) : ℕ :=
-  (Finset.univ.filter fun σ : Equiv.Perm (Fin n) =>
-    ¬ HasPattern σ τ ∧ ¬ HasPattern σ ρ).card
 
 /-- **Permutations of length three avoiding $123$ and $132$.** Exactly $4$ permutations of
 $\{0, 1, 2\}$ avoid both patterns $123$ and $132$, that is, $A_3(123, 132) = 4$: of the six
@@ -72,38 +65,6 @@ Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Theorem 1. 
 public theorem twoPatternAvoiderCount_four_132_321 :
     twoPatternAvoiderCount 4 (pattern3 ![0, 2, 1]) (pattern3 ![2, 1, 0]) = 7 := by
   decide +kernel
-
-/-- **Simion–Schmidt enumeration of permutations avoiding two patterns of length three.** For
-every $n \ge 1$, writing $A_n(\tau, \rho)$ for the number of permutations of
-$\{0, 1, \dots, n - 1\}$ avoiding both patterns $\tau$ and $\rho$:
-(a) $A_n(123, 132) = A_n(123, 213) = A_n(321, 231) = A_n(321, 312) = 2^{n-1}$;
-(b) $A_n(231, 312) = A_n(132, 213) = 2^{n-1}$;
-(c) $A_n(213, 312) = A_n(132, 231) = 2^{n-1}$;
-(d) $A_n(213, 231) = A_n(132, 312) = 2^{n-1}$;
-(e) $A_n(132, 321) = A_n(123, 231) = A_n(123, 312) = A_n(213, 321) = 1 + \binom{n}{2}$;
-(f) $A_n(123, 321)$ equals $n$ if $n \le 2$, equals $4$ if $n \in \{3, 4\}$, and equals $0$ if
-$n \ge 5$.
-
-Source: Han, *Joint Distributions of 10 Classical Statistics over Permutations
-Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Theorem 1
-(`integers-2026-A18-thm-1`), citing Simion and Schmidt. -/
-public theorem_wanted twoPatternAvoiderCount_length_three {n : ℕ} (hn : 1 ≤ n) :
-    (twoPatternAvoiderCount n (pattern3 ![0, 1, 2]) (pattern3 ![0, 2, 1]) = 2 ^ (n - 1) ∧
-      twoPatternAvoiderCount n (pattern3 ![0, 1, 2]) (pattern3 ![1, 0, 2]) = 2 ^ (n - 1) ∧
-      twoPatternAvoiderCount n (pattern3 ![2, 1, 0]) (pattern3 ![1, 2, 0]) = 2 ^ (n - 1) ∧
-      twoPatternAvoiderCount n (pattern3 ![2, 1, 0]) (pattern3 ![2, 0, 1]) = 2 ^ (n - 1)) ∧
-    (twoPatternAvoiderCount n (pattern3 ![1, 2, 0]) (pattern3 ![2, 0, 1]) = 2 ^ (n - 1) ∧
-      twoPatternAvoiderCount n (pattern3 ![0, 2, 1]) (pattern3 ![1, 0, 2]) = 2 ^ (n - 1)) ∧
-    (twoPatternAvoiderCount n (pattern3 ![1, 0, 2]) (pattern3 ![2, 0, 1]) = 2 ^ (n - 1) ∧
-      twoPatternAvoiderCount n (pattern3 ![0, 2, 1]) (pattern3 ![1, 2, 0]) = 2 ^ (n - 1)) ∧
-    (twoPatternAvoiderCount n (pattern3 ![1, 0, 2]) (pattern3 ![1, 2, 0]) = 2 ^ (n - 1) ∧
-      twoPatternAvoiderCount n (pattern3 ![0, 2, 1]) (pattern3 ![2, 0, 1]) = 2 ^ (n - 1)) ∧
-    (twoPatternAvoiderCount n (pattern3 ![0, 2, 1]) (pattern3 ![2, 1, 0]) = 1 + n.choose 2 ∧
-      twoPatternAvoiderCount n (pattern3 ![0, 1, 2]) (pattern3 ![1, 2, 0]) = 1 + n.choose 2 ∧
-      twoPatternAvoiderCount n (pattern3 ![0, 1, 2]) (pattern3 ![2, 0, 1]) = 1 + n.choose 2 ∧
-      twoPatternAvoiderCount n (pattern3 ![1, 0, 2]) (pattern3 ![2, 1, 0]) = 1 + n.choose 2) ∧
-    twoPatternAvoiderCount n (pattern3 ![0, 1, 2]) (pattern3 ![2, 1, 0]) =
-      if n ≤ 2 then n else if n ≤ 4 then 4 else 0
 
 /-- **Ascents and descents of $123$ and $132$.** Writing permutations of $\{0, 1, 2\}$ in
 one-based one-line notation, the identity $123$ has two ascents and no descents,
