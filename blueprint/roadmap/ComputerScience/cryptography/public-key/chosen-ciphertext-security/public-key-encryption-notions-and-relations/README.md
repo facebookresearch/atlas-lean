@@ -5,6 +5,7 @@
 - [Scheme](scheme.md)
 - [Adversary](adversary.md)
 - [Valid](valid.md)
+- [Functional-encryption semantic-security experiment](semantic-security-experiment.md)
 - [Functional encryption and its semantic security](functional-encryption.md)
 - [Identity-based encryption and its security notions](identity-based-encryption.md)
 - [CCA-secure key encapsulation from CCA-secure public-key encryption](kem-from-pke-cca.md)
