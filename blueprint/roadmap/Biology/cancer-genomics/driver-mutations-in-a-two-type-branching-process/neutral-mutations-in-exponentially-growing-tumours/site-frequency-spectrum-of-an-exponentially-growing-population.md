@@ -8,15 +8,31 @@ $$ F(x) = \frac{\nu}{\gamma x}. $$
 
 Without the normalization $a_0 = 1$ the result reads $F(x) = \nu/(\lambda_0 x)$: each period with $k$ surviving lineages carries $\nu/\lambda_0$ expected mutations, each above frequency $x$ with probability $(1-x)^{k-1}$. (The source writes $\nu/(\gamma x)$ and a Yule rate $\gamma$ without fixing $a_0 = 1$, which is correct only when $a_0 = 1$.)
 
-**Theorem 2 (sample spectrum).** Consider a Moran model whose population size $t$ units before the present is $N(t) = N e^{-\gamma t}$, with neutral mutation rate $\nu$, and let $\eta_{n,m}$ be the number of segregating sites at which exactly $m$ of $n$ sampled individuals carry the mutant base. As $N \to \infty$,
+**Theorem 2 (sample singletons).** Consider a Moran model whose population size $t$ units before the present is $N(t) = N e^{-\gamma t}$, with neutral mutation rate $\nu$, and let $\eta_{n,m}$ be the number of segregating sites at which exactly $m$ of $n$ sampled individuals carry the mutant base. As $N \to \infty$,
 
-$$ \mathbb E\,\eta_{n,m} \to \frac{n\nu}{\gamma}\cdot\frac{1}{m(m-1)} \quad (2 \le m < n), \qquad \mathbb E\,\eta_{n,1} \sim \frac{n\nu}{\gamma}\,\log(N\gamma). $$
+$$ \mathbb E\,\eta_{n,1} \sim \frac{n\nu}{\gamma}\,\log(N\gamma). $$
 
 **Theorem 3 (finite-size singletons).** The number of singletons is better approximated, for finite $N$, by
 
 $$ \mathbb E\,\eta_{n,1} \approx \frac{\nu}{\gamma}\sum_{k=1}^{N\gamma} \frac{n}{n+k}\cdot\frac{k}{n+k-1}. $$
 
-In contrast with the constant-size neutral spectrum $\mathbb E\,\eta_{n,m} = 2N\nu/m$, the non-singleton classes stay bounded as the final population grows, the sample size $n$ takes the place of the population size, and the spectrum decays like $1/m^2$.
+## Remarks
+
+The source's claims beyond the statement above.
+
+> Theorem 2. Suppose that the mutation rate is $\nu$ and the population size $t$ units before the present is $N(t) = Ne^{-\gamma t}$ then as $N \to \infty$
+>
+> $$ E\eta_{n,m} \to \frac{n\nu}{\gamma}\cdot\frac{1}{m(m-1)}, \quad 2 \le m < n, \qquad (5) $$
+
+(Durrett, arXiv:1302.2742, Section 1.1, Theorem 2, Eq. (5).)
+
+> Note that, (i) for a fixed sample size, $E\eta_{n,m}$, $2 \le m < n$ are bounded independent of the final population size, and (ii) in contrast to (4), the sample size replaces the population size in formula (5).
+
+(Durrett, arXiv:1302.2742, Section 1.1, after Theorem 2.) Formula (4) there reads:
+
+> If one considers the Moran model in a population of constant size $N$ then $E\eta_{n,m} = \frac{2N\nu}{m}$ (4) for $1 \le m < n$.
+
+(Durrett, arXiv:1302.2742, Section 1.1, before Theorem 2.)
 
 ## Expansion
 
