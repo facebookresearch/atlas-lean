@@ -15,6 +15,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.Topology.Basic
 import MathlibExt.Analysis.Asymptotics.SecondOrderExpansion
+import MathlibExt.Analysis.Calculus.DerivSignNearPoint
 import MathlibExt.Probability.MarkovChain.AbsorptionExpansion
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Asymptotics.Lemmas
@@ -51,13 +52,12 @@ for `r < 1` and above it for `r > 1` when `N_eff > N`, and the reverse holds whe
 
 * `statDist_mul_transProb_comm`, `sum_statDist_mul_transProb`: the random walk is reversible, and
   `π` is stationary.
-* `exists_pow_transitionMatrix_pos`: from every nonempty mutant set, the death-Birth chain is at the
-  all-mutant state after some number of steps with positive probability.
+* `exists_pow_transitionMatrix_pos`: for every `r > 0`, from every nonempty mutant set, the
+  death-Birth chain is at the all-mutant state after some number of steps with positive probability.
 * `fixationProbFrom_one`, `fixationProb_one`: the neutral chain started from `S` fixates with
   probability `∑_{i ∈ S} π_i`, and a uniformly placed neutral mutant with probability `1/N`.
 * `isCoalescenceTime_unique`: the coalescence-time equations have at most one solution.
 * `sum_statDist_mul_sum_sum_transProb_mul`: `∑_v π_v ∑_i ∑_j p_vi p_vj τ_ij = N_eff - 2`.
-* `isBigO_fixationProb_sub_sub`: `ρ(r) = 1/N + (r - 1) (N_eff - 2) / (2N) + O((r - 1)²)` as `r → 1`.
 * `fixationProb_weakSelection`: the expansion in `δ` and the comparison with the complete graph.
 
 ## Implementation notes
@@ -212,7 +212,10 @@ private theorem statDist_mul_transProb (hpos : ∀ i, 0 < vertexWeight W i) (i j
 degrees, the random walk `p_ij = w_ij / w_i` is reversible with respect to `π_i = w_i / ∑_k w_k`:
 `π_i p_ij = π_j p_ji`.
 
-Source: Allen et al. (2020), S1 Appendix, Eq. (1) with `n = 1`. -/
+Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
+D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
+fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (1) with `n = 1`. -/
 theorem statDist_mul_transProb_comm (hsymm : W.IsSymm) (hpos : ∀ i, 0 < vertexWeight W i)
     (i j : Fin N) : statDist W i * transProb W i j = statDist W j * transProb W j i := by
   rw [statDist_mul_transProb hpos, statDist_mul_transProb hpos, hsymm.apply i j]
@@ -221,7 +224,10 @@ theorem statDist_mul_transProb_comm (hsymm : W.IsSymm) (hpos : ∀ i, 0 < vertex
 weighted degrees, `π_i = w_i / ∑_k w_k` is stationary for the random walk `p_ij = w_ij / w_i`:
 `∑_i π_i p_ij = π_j`.
 
-Source: Allen et al. (2020), S1 Appendix, Section 1.2. -/
+Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
+D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
+fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Section 1.2. -/
 theorem sum_statDist_mul_transProb (hsymm : W.IsSymm) (hpos : ∀ i, 0 < vertexWeight W i)
     (j : Fin N) : ∑ i, statDist W i * transProb W i j = statDist W j := by
   simp only [statDist_mul_transProb hpos]
@@ -403,7 +409,10 @@ private theorem phi_harmonic (hsymm : W.IsSymm) (hpos : ∀ i, 0 < vertexWeight 
 weight matrix on `N ≥ 2` vertices with a connected graph, the neutral (`r = 1`) death-Birth chain
 started from the mutant set `S` fixates with probability `∑_{i ∈ S} π_i`.
 
-Source: derived here. Allen et al. (2020), S1 Appendix, Section 2.1, give `N π_i` as the
+Source: derived here. B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela,
+J. Kolodny, D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and
+reducers of fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Section 2.1, give `N π_i` as the
 reproductive value of vertex `i`. -/
 theorem fixationProbFrom_one (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) (S : Finset (Fin N)) :
@@ -425,7 +434,10 @@ theorem fixationProbFrom_one (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm :
 symmetric nonnegative weight matrix on `N ≥ 2` vertices with a connected graph, a neutral mutant
 placed at a uniformly random vertex fixates with probability `1/N`.
 
-Source: Allen et al. (2020), S1 Appendix, Section 2.2. -/
+Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
+D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
+fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Section 2.2. -/
 theorem fixationProb_one (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) :
     fixationProb W 1 = 1 / N := by
@@ -705,8 +717,11 @@ private theorem le_of_isCoalescenceTime (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i 
 vertices whose graph is connected, the coalescence-time equations have at most one solution: two
 solutions `τ`, `τ'` are equal.
 
-Source: Allen et al. (2020), S1 Appendix, Eq. (11), where the coalescence times are called the
-unique solution of these equations; derived here. -/
+Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
+D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
+fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (11), where the coalescence times are
+called the unique solution of these equations; derived here. -/
 theorem isCoalescenceTime_unique (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) {τ τ' : Fin N → Fin N → ℝ}
     (hτ : IsCoalescenceTime W τ) (hτ' : IsCoalescenceTime W τ') : τ = τ' :=
@@ -717,9 +732,12 @@ theorem isCoalescenceTime_unique (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsy
 weight matrix on `N ≥ 2` vertices with no self-loops and a connected graph, and a solution `τ` of
 the coalescence-time equations, `∑_v π_v ∑_i ∑_j p_vi p_vj τ_ij = N_eff - 2`.
 
-Source: Allen et al. (2020), S1 Appendix, Eq. (20), where the left side is written
-`τ⁽²⁾ = ∑_i ∑_j π_i p⁽²⁾_ij τ_ij` (Eq. (13), with `p⁽²⁾` the two-step walk); the two forms agree
-by reversibility (Eq. (1)). -/
+Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
+D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
+fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (20), where the left side is written
+`τ⁽²⁾ = ∑_i ∑_j π_i p⁽²⁾_ij τ_ij` (Eq. (13), with `p⁽²⁾` the two-step walk); the two forms agree by
+reversibility (Eq. (1)). -/
 theorem sum_statDist_mul_sum_sum_transProb_mul (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j)
     (hsymm : W.IsSymm) (hloop : ∀ i, W i i = 0)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) {τ : Fin N → Fin N → ℝ}
@@ -836,13 +854,8 @@ private theorem sum_pairDiff_singleton {i j : Fin N} (hij : i ≠ j) :
   simp only [h, sum_add_distrib, sum_ite_eq, mem_univ, ite_true]
   norm_num
 
-/-- **First-order expansion of the death-Birth fixation probability.** For a symmetric nonnegative
-weight matrix on `N ≥ 2` vertices with no self-loops and a connected graph, and a solution `τ` of
-the coalescence-time equations, the fixation probability of a uniformly placed single mutant of
-fitness `r` satisfies `ρ(r) = 1/N + (r - 1) (N_eff - 2) / (2N) + O((r - 1)²)` as `r → 1`.
-
-Source: Allen et al. (2020), S1 Appendix, Eq. (22), stated there with `r = 1 + δ`; derived
-here. -/
+-- The first-order expansion of the fixation probability in `r` at `r = 1`; part 1 of
+-- `fixationProb_weakSelection` is this expansion with `r = 1 + δ`.
 theorem isBigO_fixationProb_sub_sub (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hloop : ∀ i, W i i = 0) (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected)
     {τ : Fin N → Fin N → ℝ} (hτ : IsCoalescenceTime W τ) :
@@ -987,16 +1000,6 @@ theorem isBigO_fixationProb_sub_sub (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (
   refine havg.congr_left fun t => ?_
   rw [fixationProb_one hN hW hsymm hconn, hcoef]
 
--- `∑_{k < n} k = n (n - 1) / 2`, in `ℝ`.
-private theorem sum_range_cast_mul_two (n : ℕ) :
-    (∑ k ∈ range n, (k : ℝ)) * 2 = n * (n - 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_range_succ, add_mul, ih]
-    push_cast
-    ring
-
 -- The complete-graph closed form, written without the removable singularity at `r = 1`.
 private noncomputable def completeFixationSmooth (N : ℕ) (r : ℝ) : ℝ :=
   ((N : ℝ) - 1) / N * (∑ k ∈ range (N - 1), r⁻¹ ^ k)⁻¹
@@ -1032,8 +1035,11 @@ private theorem isBigO_completeFixationSmooth (hN : 2 ≤ N) :
   have hGinv := isBigO_inv_sub_sub_sq hsum (by rw [hG1]; exact hNm1)
   have hb : ∑ k ∈ range (N - 1), (k : ℝ) * (1 : ℝ)⁻¹ ^ (k - 1) * (-1 / 1 ^ 2) =
       -(((N : ℝ) - 1) * ((N : ℝ) - 2) / 2) := by
-    have h2 := sum_range_cast_mul_two (N - 1)
-    rw [hNcast] at h2
+    have h2 : (∑ k ∈ range (N - 1), (k : ℝ)) * 2 = ((N : ℝ) - 1) * ((N : ℝ) - 2) := by
+      have h := congrArg (fun m : ℕ => (m : ℝ)) (sum_range_id_mul_two (N - 1))
+      simp only [Nat.cast_mul, Nat.cast_sum, Nat.cast_ofNat] at h
+      rw [h, hNcast, Nat.cast_sub (by omega), hNcast]
+      ring
     simp only [inv_one, one_pow, mul_one, one_pow, div_one, mul_neg, sum_neg_distrib]
     rw [neg_inj]
     linear_combination h2 / 2
@@ -1044,44 +1050,6 @@ private theorem isBigO_completeFixationSmooth (hN : 2 ≤ N) :
     positivity
   simp only [completeFixationSmooth]
   field_simp
-
--- If `E r = (r - 1) κ + O((r - 1)²)` at `1` with `κ ≠ 0`, then near `1` (and away from `1`),
--- `E r` has the sign of `(r - 1) κ`.
-private theorem exists_pos_mul_of_isBigO {E : ℝ → ℝ} {κ : ℝ} (hκ : κ ≠ 0)
-    (hE : (fun r => E r - (r - 1) * κ) =O[𝓝 1] fun r => (r - 1) ^ 2) :
-    ∃ ε > 0, ε ≤ 1 / 2 ∧ ∀ r, |r - 1| < ε → r ≠ 1 → 0 < (r - 1) * κ * E r := by
-  obtain ⟨C, hC⟩ := hE.bound
-  obtain ⟨ε₁, hε₁, hball⟩ := Metric.eventually_nhds_iff.1 hC
-  set C' := max C 1 with hC'
-  have hC'pos : 0 < C' := lt_of_lt_of_le one_pos (le_max_right _ _)
-  have hκpos : 0 < |κ| := abs_pos.2 hκ
-  refine ⟨min ε₁ (min (1 / 2) (|κ| / (2 * C'))), by positivity,
-    (min_le_right _ _).trans (min_le_left _ _), fun r hr hr1 => ?_⟩
-  have hr₁ : |r - 1| < ε₁ := lt_of_lt_of_le hr (min_le_left _ _)
-  have hr₂ : |r - 1| < |κ| / (2 * C') :=
-    lt_of_lt_of_le hr ((min_le_right _ _).trans (min_le_right _ _))
-  have hb := hball (by rwa [Real.dist_eq])
-  simp only [Real.norm_eq_abs, abs_pow, sq_abs] at hb
-  have hr0 : 0 < |r - 1| := abs_pos.2 (sub_ne_zero.2 hr1)
-  set y := (r - 1) * κ with hy
-  have hyabs : |y| = |r - 1| * |κ| := by rw [hy, abs_mul]
-  -- `|E r - y| ≤ |y| / 2`
-  have hle : |E r - y| ≤ |y| / 2 := by
-    calc |E r - y| ≤ C * (r - 1) ^ 2 := hb
-      _ ≤ C' * (r - 1) ^ 2 := mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _)
-      _ = C' * |r - 1| * |r - 1| := by rw [mul_assoc, ← sq, sq_abs]
-      _ ≤ C' * |r - 1| * (|κ| / (2 * C')) :=
-          mul_le_mul_of_nonneg_left hr₂.le (by positivity)
-      _ = |y| / 2 := by rw [hyabs]; field_simp
-  have hy0 : y ≠ 0 := mul_ne_zero (sub_ne_zero.2 hr1) hκ
-  have hypos : 0 < y ^ 2 := by positivity
-  -- `y E = y² + (E - y) y ≥ y² - |y|² / 2 > 0`
-  have h1 : -(|E r - y| * |y|) ≤ (E r - y) * y := by
-    rw [← abs_mul]
-    exact neg_abs_le _
-  have h2 : |E r - y| * |y| ≤ |y| / 2 * |y| := mul_le_mul_of_nonneg_right hle (abs_nonneg _)
-  have h3 : |y| * |y| = y ^ 2 := by rw [← sq, sq_abs]
-  nlinarith
 
 /-- **Coalescence-time formula for weak-selection fixation under death-Birth updating**
 (Allen et al. 2020, Eqs. (4)–(10)). Let `G` be a connected weighted undirected graph on
@@ -1120,6 +1088,11 @@ theorem fixationProb_weakSelection {N : ℕ} (hN : 2 ≤ N)
       rw [hκ]
       field_simp
       ring
+  -- `E r = ρ_G(r) - ρ_{K_N}(r)` vanishes at `1` and has derivative `κ` there
+  obtain ⟨hE1, hEd⟩ := hasDerivAt_of_isBigO_sub_sub_sq
+    (f := fun r => fixationProb W r - completeFixationSmooth N r) (a := 0) (b := κ) (x₀ := 1)
+    (hE.congr_left fun r => by ring)
+  have hE1' : fixationProb W 1 - completeFixationSmooth N 1 = 0 := hE1
   have hcmp : ∀ r, r ≠ 1 →
       fixationProb W r - completeFixation N r = fixationProb W r - completeFixationSmooth N r :=
     fun r hr1 => by rw [completeFixation_eq hr1]
@@ -1133,32 +1106,32 @@ theorem fixationProb_weakSelection {N : ℕ} (hN : 2 ≤ N)
     · simp only [Function.comp, add_sub_cancel_left]
   · -- part 2: `κ > 0`
     have hκpos : 0 < κ := div_pos (by linarith) (by positivity)
-    obtain ⟨ε, hε, hε2, hsign⟩ := exists_pos_mul_of_isBigO hκpos.ne' hE
-    refine ⟨1 - ε, 1 + ε, by linarith, by linarith, fun r h1 h2 => ?_, fun r h1 h2 => ?_⟩
-    · have hr1 : r ≠ 1 := h2.ne
-      have hs := hsign r (by rw [abs_lt]; constructor <;> linarith) hr1
-      have := hcmp r hr1
-      have hneg : (r - 1) * κ < 0 := mul_neg_of_neg_of_pos (by linarith) hκpos
-      nlinarith
-    · have hr1 : r ≠ 1 := h1.ne'
-      have hs := hsign r (by rw [abs_lt]; constructor <;> linarith) hr1
-      have := hcmp r hr1
-      have hpos' : 0 < (r - 1) * κ := mul_pos (by linarith) hκpos
-      nlinarith
+    obtain ⟨hR, hL⟩ := MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_pos hEd hκpos
+    obtain ⟨b, hb, hbs⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 hR
+    obtain ⟨a, ha, has⟩ := mem_nhdsLT_iff_exists_Ioo_subset.1 hL
+    refine ⟨a, b, ha, hb, fun r h1 h2 => ?_, fun r h1 h2 => ?_⟩
+    · have h' := has ⟨h1, h2⟩
+      simp only [Set.mem_ofPred_eq] at h'
+      have := hcmp r h2.ne
+      linarith
+    · have h' := hbs ⟨h1, h2⟩
+      simp only [Set.mem_ofPred_eq] at h'
+      have := hcmp r h1.ne'
+      linarith
   · -- part 3: `κ < 0`
     have hκneg : κ < 0 := div_neg_of_neg_of_pos (by linarith) (by positivity)
-    obtain ⟨ε, hε, hε2, hsign⟩ := exists_pos_mul_of_isBigO hκneg.ne hE
-    refine ⟨1 - ε, 1 + ε, by linarith, by linarith, fun r h1 h2 => ?_, fun r h1 h2 => ?_⟩
-    · have hr1 : r ≠ 1 := h2.ne
-      have hs := hsign r (by rw [abs_lt]; constructor <;> linarith) hr1
-      have := hcmp r hr1
-      have hpos' : 0 < (r - 1) * κ := mul_pos_of_neg_of_neg (by linarith) hκneg
-      nlinarith
-    · have hr1 : r ≠ 1 := h1.ne'
-      have hs := hsign r (by rw [abs_lt]; constructor <;> linarith) hr1
-      have := hcmp r hr1
-      have hneg : (r - 1) * κ < 0 := mul_neg_of_pos_of_neg (by linarith) hκneg
-      nlinarith
+    obtain ⟨hR, hL⟩ := MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_neg hEd hκneg
+    obtain ⟨b, hb, hbs⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 hR
+    obtain ⟨a, ha, has⟩ := mem_nhdsLT_iff_exists_Ioo_subset.1 hL
+    refine ⟨a, b, ha, hb, fun r h1 h2 => ?_, fun r h1 h2 => ?_⟩
+    · have h' := has ⟨h1, h2⟩
+      simp only [Set.mem_ofPred_eq] at h'
+      have := hcmp r h2.ne
+      linarith
+    · have h' := hbs ⟨h1, h2⟩
+      simp only [Set.mem_ofPred_eq] at h'
+      have := hcmp r h1.ne'
+      linarith
 
 end Expansion
 

@@ -10,7 +10,9 @@ module
 
 public import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 public import Mathlib.Analysis.Asymptotics.Defs
+import MathlibExt.Analysis.Asymptotics.SecondOrderExpansion
 import MathlibExt.Analysis.Matrix.DeterminantDerivative
+import MathlibExt.Probability.MarkovChain.AbsorptionDerivative
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -18,7 +20,6 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -33,11 +34,11 @@ of harmonic functions with given boundary values, `Matrix.eq_of_harmonic`; exist
 the linear map behind the equations is injective on a finite-dimensional space.
 
 Let now `t ↦ P t` be a family of stochastic matrices, `B` absorbing under every `P t`, `z ∈ B`, and
-`h_t(x) = limUnder atTop fun n => (P t)ⁿ(x, z)` the probability that the chain with transition
-matrix `P t` started at `x` is absorbed at `z`. If the entries of `P t` have a second-order
-expansion `P t = P t₀ + (t - t₀) P' + O((t - t₀)²)` at `t₀` and the hypotheses hold near `t₀`, then
-so do the absorption probabilities: `h_t = h_{t₀} + (t - t₀) h' + O((t - t₀)²)`, where `h'` vanishes
-on `B` and solves `h'(x) = ∑_y P'(x, y) h_{t₀}(y) + ∑_y P_{t₀}(x, y) h'(y)` outside `B`
+`h_t(x) = lim_{n → ∞} (P t)ⁿ(x, z)` the probability that the chain with transition matrix `P t`
+started at `x` is absorbed at `z`. If the entries of `P t` have a second-order expansion
+`P t = P t₀ + (t - t₀) P' + O((t - t₀)²)` at `t₀` and the hypotheses hold near `t₀`, then so do the
+absorption probabilities: `h_t = h_{t₀} + (t - t₀) h' + O((t - t₀)²)`, where `h'` vanishes on `B`
+and solves `h'(x) = ∑_y P'(x, y) h_{t₀}(y) + ∑_y P_{t₀}(x, y) h'(y)` outside `B`
 (`Matrix.isBigO_limUnder_pow_apply_sub_sub`).
 
 ## Main results
@@ -69,7 +70,7 @@ namespace Matrix
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- **Poisson equations of an absorbing finite chain.** Let `P` be a stochastic matrix on a finite
+/-- **Poisson equations with a reachable boundary.** Let `P` be a stochastic matrix on a finite
 state space `X` and `B` a set of states such that every state outside `B` reaches `B`
 (`Pⁿ(x, b) > 0` for some `n ∈ ℕ` and `b ∈ B`). Then for every source `s : X → ℝ` and boundary values
 `g : X → ℝ` there is exactly one `M : X → ℝ` with `M(x) = s(x) + ∑_y P(x, y) M(y)` for every
@@ -132,62 +133,12 @@ theorem existsUnique_poisson {P : Matrix X X ℝ} (hP : P ∈ rowStochastic ℝ 
   obtain ⟨M, hM⟩ := (LinearMap.injective_iff_surjective.1 hinj) fun x => if x ∈ B then g x else s x
   exact ⟨M, (hsol M).2 hM, fun M' hM' => hinj (((hsol M').1 hM').trans hM.symm)⟩
 
--- The matrix of the absorption equations: the identity on `B`, and `I - P` restricted to the
--- states outside `B` on the other rows.
-private noncomputable def absorptionSystem (B : Set X) [DecidablePred (· ∈ B)] (P : Matrix X X ℝ) :
-    Matrix X X ℝ := fun x y =>
-  if x ∈ B then (if x = y then 1 else 0)
-  else (if x = y then 1 else 0) - (if y ∈ B then 0 else P x y)
-
--- The absorption system applied to a vector that vanishes on `B`.
-private theorem absorptionSystem_mulVec (B : Set X) [DecidablePred (· ∈ B)] (P : Matrix X X ℝ)
-    {v : X → ℝ} (hv : ∀ b ∈ B, v b = 0) (x : X) :
-    (absorptionSystem B P *ᵥ v) x = if x ∈ B then v x else v x - ∑ y, P x y * v y := by
-  have hsum : ∑ y, (if y ∈ B then 0 else P x y * v y) = ∑ y, P x y * v y :=
-    sum_congr rfl fun y _ => by
-      by_cases hy : y ∈ B
-      · simp [hy, hv y hy]
-      · simp [hy]
-  by_cases hx : x ∈ B
-  · simp [mulVec, dotProduct, absorptionSystem, hx]
-  · simp [mulVec, dotProduct, absorptionSystem, hx, sub_mul, sum_sub_distrib, ite_mul, hsum]
-
--- Under the reachability hypothesis the absorption system is nonsingular.
-private theorem det_absorptionSystem_ne_zero {P : Matrix X X ℝ} (hP : P ∈ rowStochastic ℝ X)
-    {B : Set X} [DecidablePred (· ∈ B)] (hB : ∀ x ∉ B, ∃ n, ∃ b ∈ B, 0 < (P ^ n) x b) :
-    (absorptionSystem B P).det ≠ 0 := by
-  intro h0
-  obtain ⟨v, hv0, hv⟩ := exists_mulVec_eq_zero_iff.mpr h0
-  apply hv0
-  have hrow : ∀ x, (absorptionSystem B P *ᵥ v) x =
-      if x ∈ B then v x else v x - ∑ y, (if y ∈ B then 0 else P x y * v y) := by
-    intro x
-    by_cases hx : x ∈ B
-    · simp [mulVec, dotProduct, absorptionSystem, hx]
-    · simp [mulVec, dotProduct, absorptionSystem, hx, sub_mul, sum_sub_distrib, ite_mul]
-  have hvB : ∀ b ∈ B, v b = 0 := fun b hb => by
-    have := congrFun hv b
-    rwa [hrow, ite_eq_left hb] at this
-  have hvh : ∀ x ∉ B, v x = ∑ y, P x y * v y := by
-    intro x hx
-    have h1 := congrFun hv x
-    rw [hrow, ite_eq_right hx] at h1
-    have h2 : ∑ y, P x y * v y = ∑ y, (if y ∈ B then 0 else P x y * v y) :=
-      sum_congr rfl fun y _ => by
-        by_cases hy : y ∈ B
-        · simp [hy, hvB y hy]
-        · simp [hy]
-    simp only [Pi.zero_apply] at h1
-    linarith
-  funext x
-  exact eq_of_harmonic hP hB hvh (g := fun _ => 0) (fun _ _ => by simp) hvB x
-
 /-- **Second-order expansion of absorption probabilities in a parameter.** Let
 `P : ℝ → Matrix X X ℝ` be a family of matrices on a finite state space `X`, `B` a set of states,
 `z ∈ B` and `t₀ : ℝ`, such that for every `t` near `t₀` the matrix `P t` is stochastic, every
 `b ∈ B` is absorbing (`P t b b = 1`), and every state `x ∉ B` reaches `B` (`(P t)ⁿ(x, b) > 0` for
-some `n ∈ ℕ` and `b ∈ B`). Let `h_t(x) = limUnder atTop fun n => (P t)ⁿ(x, z)`, and suppose that
-every entry has the expansion `P t x y = P t₀ x y + (t - t₀) P'(x, y) + O((t - t₀)²)` at `t₀`. Let
+some `n ∈ ℕ` and `b ∈ B`). Let `h_t(x) = lim_{n → ∞} (P t)ⁿ(x, z)`, and suppose that every entry
+has the expansion `P t x y = P t₀ x y + (t - t₀) P'(x, y) + O((t - t₀)²)` at `t₀`. Let
 `h' : X → ℝ` vanish on `B` and satisfy `h'(x) = ∑_y P'(x, y) h_{t₀}(y) + ∑_y P_{t₀}(x, y) h'(y)` for
 every `x ∉ B`. Then `h_t(x) = h_{t₀}(x) + (t - t₀) h'(x) + O((t - t₀)²)` at `t₀`, for every state
 `x`.
@@ -219,12 +170,8 @@ theorem isBigO_limUnder_pow_apply_sub_sub {P : ℝ → Matrix X X ℝ} {t₀ : �
       exact limUnder_pow_apply_eq_zero_of_absorbing hP (habs b hb) hbz
   have h₀ := hev.self_of_nhds
   -- the expansion makes the entries differentiable at `t₀`
-  have hderiv : ∀ x y, HasDerivAt (fun t => P t x y) (P' x y) t₀ := by
-    intro x y
-    refine HasDerivAt.of_isLittleO ?_
-    have h2 := (hP' x y).trans_isLittleO
-      (by simpa [Real.norm_eq_abs, sq_abs] using isLittleO_pow_sub_sub (E' := ℝ) t₀ one_lt_two)
-    simpa [smul_eq_mul, mul_comm] using h2
+  have hderiv : ∀ x y, HasDerivAt (fun t => P t x y) (P' x y) t₀ := fun x y =>
+    (hasDerivAt_of_isBigO_sub_sub_sq (hP' x y)).2
   -- the residual and its source
   set R : ℝ → X → ℝ := fun t y => hf t y - hf t₀ y - (t - t₀) * h' y with hR
   set σ : ℝ → X → ℝ := fun t y => if y ∈ B then 0 else
