@@ -41,7 +41,7 @@ Adding the first five equations gives $\dot N = \Lambda - \mu N - d I$, so $\Lam
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 
