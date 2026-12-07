@@ -66,7 +66,9 @@ part of the repository and that anyone can rewrite from this description:
    where `X = 2n P(0,0,1,0) + 2 P(0,0,0,1)` and `N = 2n + 2`, by `(r - 1)²` and by the largest power
    `rᵏ` of `r` that divides it; the quotient `G` has positive coefficients.
 Lean then checks each lumped equation and the identity of step 5 with `ring`, independently of how
-the polynomials were found.
+the polynomials were found. For `ℓ_6` the fixation probability given by the certificate, with its
+numerator and denominator made monic, is exactly the `Φ′ / Φ″` that the source gives in its S1 Text
+(Supporting Information, "Fixations functions for ℓ6, ℓ8 and ℓ10").
 
 `lGraphClass`, `lGraphClassAdj`, `lGraphClassSize`, `lGraphClassDegree`, `lGraphClassSwap`,
 `lGraphState`, `lGraphSym` and `lGraphPsi` are undocumented parts of the statements. Supporting
@@ -77,7 +79,7 @@ public lemmas: `lGraphClassAdj_comm`, `lGraph_adj_iff`, `classCount_univ_lGraph`
 ## References
 
 * F. Alcalde Cuesta, P. González Sequeiros and Á. Lozano Rojo, *Suppressors of selection*, PLoS ONE
-  12(7) (2017) e0180549, Results (Fig 2) and Methods, Eqs. (4)–(7),
+  12(7) (2017) e0180549, Results (Fig 2) and Methods, Eqs. (4)–(7), and S1 Text,
   <https://doi.org/10.1371/journal.pone.0180549>.
 -/
 

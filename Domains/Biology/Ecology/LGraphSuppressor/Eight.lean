@@ -1270,8 +1270,6 @@ noncomputable def lGraphEightGap (r : ℝ) : ℝ :=
   2722103384974238657576932911061920 * r ^ (2 : ℕ) + 334715852218223025613010814451200 * r +
   20374758527702701013791764480000
 
-set_option maxHeartbeats 4000000 in
--- `ring` normalises integer polynomials of degree about 39 in `r`.
 theorem lGraphEight_gap (r : ℝ) :
     (2 * 3 * lGraphEightNum r 0 0 1 0 + 2 * lGraphEightNum r 0 0 0 1) * (r ^ 8 - 1) -
         8 * lGraphEightDen r * r ^ 7 * (r - 1) =
@@ -1284,8 +1282,6 @@ theorem lGraphEightNum_zero (r : ℝ) : lGraphEightNum r 0 0 0 0 = 0 := rfl
 
 theorem lGraphEightNum_full (r : ℝ) : lGraphEightNum r 3 1 3 1 = lGraphEightDen r := rfl
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_0_0_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 0 0 1) = 0 := by
@@ -1296,8 +1292,6 @@ private theorem lumpedCut_lGraphEight_0_0_0_1 (r : ℝ) :
     lGraphEightNum_zero, lGraphEightNum_0_0_0_1, lGraphEightNum_0_0_1_1, lGraphEightNum_0_1_0_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_0_1_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 0 1 0) = 0 := by
@@ -1309,8 +1303,6 @@ private theorem lumpedCut_lGraphEight_0_0_1_0 (r : ℝ) :
     lGraphEightNum_0_0_2_0, lGraphEightNum_1_0_1_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_0_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 0 1 1) = 0 := by
@@ -1323,8 +1315,6 @@ private theorem lumpedCut_lGraphEight_0_0_1_1 (r : ℝ) :
     lGraphEightNum_0_1_1_1, lGraphEightNum_1_0_1_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_0_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 0 2 0) = 0 := by
@@ -1336,8 +1326,6 @@ private theorem lumpedCut_lGraphEight_0_0_2_0 (r : ℝ) :
     lGraphEightNum_0_0_2_0, lGraphEightNum_0_0_2_1, lGraphEightNum_0_0_3_0, lGraphEightNum_1_0_2_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_0_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 0 2 1) = 0 := by
@@ -1350,8 +1338,6 @@ private theorem lumpedCut_lGraphEight_0_0_2_1 (r : ℝ) :
     lGraphEightNum_0_1_2_1, lGraphEightNum_1_0_2_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_0_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 0 3 0) = 0 := by
@@ -1363,8 +1349,6 @@ private theorem lumpedCut_lGraphEight_0_0_3_0 (r : ℝ) :
     lGraphEightNum_0_0_3_1, lGraphEightNum_1_0_3_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_0_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 0 3 1) = 0 := by
@@ -1376,8 +1360,6 @@ private theorem lumpedCut_lGraphEight_0_0_3_1 (r : ℝ) :
     lGraphEightNum_0_0_3_0, lGraphEightNum_0_0_3_1, lGraphEightNum_0_1_3_1, lGraphEightNum_1_0_3_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_1_0_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 1 0 1) = 0 := by
@@ -1388,8 +1370,6 @@ private theorem lumpedCut_lGraphEight_0_1_0_1 (r : ℝ) :
     lGraphEightNum_0_0_0_1, lGraphEightNum_0_1_0_1, lGraphEightNum_0_1_1_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_1_1_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 1 1 0) = 0 := by
@@ -1402,8 +1382,6 @@ private theorem lumpedCut_lGraphEight_0_1_1_0 (r : ℝ) :
     lGraphEightNum_0_1_2_0, lGraphEightNum_1_0_1_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_1_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 1 1 1) = 0 := by
@@ -1416,8 +1394,6 @@ private theorem lumpedCut_lGraphEight_0_1_1_1 (r : ℝ) :
     lGraphEightNum_0_1_2_1, lGraphEightNum_1_1_1_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_1_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 1 2 0) = 0 := by
@@ -1430,8 +1406,6 @@ private theorem lumpedCut_lGraphEight_0_1_2_0 (r : ℝ) :
     lGraphEightNum_0_1_3_0, lGraphEightNum_1_1_2_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_1_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 1 2 1) = 0 := by
@@ -1444,8 +1418,6 @@ private theorem lumpedCut_lGraphEight_0_1_2_1 (r : ℝ) :
     lGraphEightNum_0_1_3_1, lGraphEightNum_1_1_2_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_1_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 1 3 0) = 0 := by
@@ -1457,8 +1429,6 @@ private theorem lumpedCut_lGraphEight_0_1_3_0 (r : ℝ) :
     lGraphEightNum_0_1_2_0, lGraphEightNum_0_1_3_0, lGraphEightNum_0_1_3_1, lGraphEightNum_1_1_3_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_0_1_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 0 1 3 1) = 0 := by
@@ -1470,8 +1440,6 @@ private theorem lumpedCut_lGraphEight_0_1_3_1 (r : ℝ) :
     lGraphEightNum_0_1_3_1, lGraphEightNum_1_1_3_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_0_1_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 0 1 0) = 0 := by
@@ -1483,8 +1451,6 @@ private theorem lumpedCut_lGraphEight_1_0_1_0 (r : ℝ) :
     lGraphEightNum_1_0_1_1, lGraphEightNum_1_0_2_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_0_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 0 1 1) = 0 := by
@@ -1498,8 +1464,6 @@ private theorem lumpedCut_lGraphEight_1_0_1_1 (r : ℝ) :
     lGraphEightNum_1_1_2_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_0_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 0 2 0) = 0 := by
@@ -1513,8 +1477,6 @@ private theorem lumpedCut_lGraphEight_1_0_2_0 (r : ℝ) :
     lGraphEightNum_2_0_2_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_0_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 0 2 1) = 0 := by
@@ -1528,8 +1490,6 @@ private theorem lumpedCut_lGraphEight_1_0_2_1 (r : ℝ) :
     lGraphEightNum_2_0_2_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_0_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 0 3 0) = 0 := by
@@ -1542,8 +1502,6 @@ private theorem lumpedCut_lGraphEight_1_0_3_0 (r : ℝ) :
     lGraphEightNum_1_1_3_0, lGraphEightNum_2_0_3_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_0_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 0 3 1) = 0 := by
@@ -1556,8 +1514,6 @@ private theorem lumpedCut_lGraphEight_1_0_3_1 (r : ℝ) :
     lGraphEightNum_1_1_3_1, lGraphEightNum_2_0_3_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_1_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 1 1 1) = 0 := by
@@ -1568,8 +1524,6 @@ private theorem lumpedCut_lGraphEight_1_1_1_1 (r : ℝ) :
     lGraphEightNum_0_1_1_1, lGraphEightNum_1_0_1_1, lGraphEightNum_1_1_1_1, lGraphEightNum_1_1_2_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_1_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 1 2 0) = 0 := by
@@ -1583,8 +1537,6 @@ private theorem lumpedCut_lGraphEight_1_1_2_0 (r : ℝ) :
     lGraphEightNum_2_0_2_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_1_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 1 2 1) = 0 := by
@@ -1597,8 +1549,6 @@ private theorem lumpedCut_lGraphEight_1_1_2_1 (r : ℝ) :
     lGraphEightNum_1_1_2_1, lGraphEightNum_1_1_3_1, lGraphEightNum_2_1_2_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_1_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 1 3 0) = 0 := by
@@ -1611,8 +1561,6 @@ private theorem lumpedCut_lGraphEight_1_1_3_0 (r : ℝ) :
     lGraphEightNum_1_1_3_1, lGraphEightNum_2_1_3_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_1_1_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 1 1 3 1) = 0 := by
@@ -1624,8 +1572,6 @@ private theorem lumpedCut_lGraphEight_1_1_3_1 (r : ℝ) :
     lGraphEightNum_1_1_2_1, lGraphEightNum_1_1_3_1, lGraphEightNum_2_1_3_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_2_0_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 2 0 2 0) = 0 := by
@@ -1637,8 +1583,6 @@ private theorem lumpedCut_lGraphEight_2_0_2_0 (r : ℝ) :
     lGraphEightNum_2_0_2_1, lGraphEightNum_2_0_3_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_2_0_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 2 0 2 1) = 0 := by
@@ -1652,8 +1596,6 @@ private theorem lumpedCut_lGraphEight_2_0_2_1 (r : ℝ) :
     lGraphEightNum_2_1_3_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_2_0_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 2 0 3 0) = 0 := by
@@ -1666,8 +1608,6 @@ private theorem lumpedCut_lGraphEight_2_0_3_0 (r : ℝ) :
     lGraphEightNum_2_1_3_0, lGraphEightNum_3_0_3_0]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_2_0_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 2 0 3 1) = 0 := by
@@ -1680,8 +1620,6 @@ private theorem lumpedCut_lGraphEight_2_0_3_1 (r : ℝ) :
     lGraphEightNum_2_1_3_1, lGraphEightNum_3_0_3_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_2_1_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 2 1 2 1) = 0 := by
@@ -1692,8 +1630,6 @@ private theorem lumpedCut_lGraphEight_2_1_2_1 (r : ℝ) :
     lGraphEightNum_1_1_2_1, lGraphEightNum_2_0_2_1, lGraphEightNum_2_1_2_1, lGraphEightNum_2_1_3_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_2_1_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 2 1 3 0) = 0 := by
@@ -1706,8 +1642,6 @@ private theorem lumpedCut_lGraphEight_2_1_3_0 (r : ℝ) :
     lGraphEightNum_2_1_3_1, lGraphEightNum_3_0_3_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_2_1_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 2 1 3 1) = 0 := by
@@ -1719,8 +1653,6 @@ private theorem lumpedCut_lGraphEight_2_1_3_1 (r : ℝ) :
     lGraphEightNum_2_1_3_1, lGraphEightDen]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_3_0_3_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 3 0 3 0) = 0 := by
@@ -1731,8 +1663,6 @@ private theorem lumpedCut_lGraphEight_3_0_3_0 (r : ℝ) :
     lGraphEightNum_2_0_3_0, lGraphEightNum_3_0_3_0, lGraphEightNum_3_0_3_1]
   ring
 
-set_option maxHeartbeats 1000000 in
--- `ring` normalises integer polynomials of degree about 32 in `r`.
 private theorem lumpedCut_lGraphEight_3_0_3_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 3) (lGraphClassDegree 3) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphEightNum r)) (lGraphState 3 0 3 1) = 0 := by

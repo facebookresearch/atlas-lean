@@ -47,8 +47,8 @@ for `r > 0`. At `r = 1` both fixation probabilities are `1/N`, while `moranFixat
 ## References
 
 * F. Alcalde Cuesta, P. González Sequeiros and Á. Lozano Rojo, *Suppressors of selection*, PLoS ONE
-  12(7) (2017) e0180549, Results ("Graphs ℓ6, ℓ8 and ℓ10 are suppressors of selection") and
-  Methods, Eqs. (1) and (4)–(7), <https://doi.org/10.1371/journal.pone.0180549>.
+  12(7) (2017) e0180549, Introduction, Eq. (1); Results ("Graphs ℓ6, ℓ8 and ℓ10 are suppressors of
+  selection"); Methods, Eqs. (4)–(7); <https://doi.org/10.1371/journal.pone.0180549>.
 -/
 
 @[expose] public section
@@ -136,8 +136,8 @@ probability `Φ_0(r) = (1 - r⁻¹) / (1 - r⁻ᴺ)` of the well-mixed populatio
 and larger when `r < 1`.
 
 Source: F. Alcalde Cuesta, P. González Sequeiros and Á. Lozano Rojo, *Suppressors of selection*,
-PLoS ONE 12(7) (2017) e0180549, Results ("Graphs ℓ6, ℓ8 and ℓ10 are suppressors of selection")
-and Methods, Eqs. (1) and (4)–(7). -/
+PLoS ONE 12(7) (2017) e0180549, Introduction, Eq. (1); Results ("Graphs ℓ6, ℓ8 and ℓ10 are
+suppressors of selection"); Methods, Eqs. (4)–(7). -/
 theorem lGraph_suppressor {n : ℕ} (hn : n = 2 ∨ n = 3 ∨ n = 4) {r : ℝ} (hr : 0 < r) :
     (1 < r → BirthDeathMoran.fixationProb (lGraph n) (fun _ => r) (fun _ => 1) <
       WantedExt.Biology.Ecology.IsothermalTheoremWanted.moranFixation r (2 * n + 2)) ∧
