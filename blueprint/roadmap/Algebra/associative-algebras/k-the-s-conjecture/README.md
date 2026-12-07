@@ -2,4 +2,4 @@
 
 - [Nil left ideal](is-nil-left-ideal.md)
 - [Köthe's conjecture](conjecture.md)
-- [The negation of Köthe's conjecture](conjecture-refuted.md)
+- [Negation of Köthe's conjecture for sums of nil left ideals](conjecture-refuted.md)
