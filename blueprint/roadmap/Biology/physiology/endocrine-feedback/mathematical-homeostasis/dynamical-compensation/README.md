@@ -5,4 +5,8 @@ Dynamical compensation is the property that a physiological circuit's whole resp
 - [Dynamical compensation](dynamical-compensation.md)
 - [Equivariance implies dynamical compensation](equivariance-implies-dynamical-compensation.md)
 - [Dynamical compensation of hormone–functional-mass circuits](dynamical-compensation-of-hormone-functional-mass-circuits.md)
+- [Net Growth](net-growth.md)
+- [Monophasic Rates](monophasic-rates.md)
+- [Biphasic Rates](biphasic-rates.md)
+- [Figure One Parameters](figure-one-parameters.md)
 - [Biphasic tissue-homeostasis circuit](biphasic-tissue-homeostasis-circuit.md)
