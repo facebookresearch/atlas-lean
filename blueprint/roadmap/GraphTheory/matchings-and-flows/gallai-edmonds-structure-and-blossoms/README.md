@@ -18,3 +18,4 @@
 - [Duan-Pettie linear-time approximation for maximum weight matching in general graphs](duan-pettie-linear-time-approximation.md)
 - [Vertex Set Deficiency](vertex-set-deficiency.md)
 - [Tutte Deficiency](tutte-deficiency.md)
+- [Tutte deficiency properties](tutte-deficiency-properties.md)
