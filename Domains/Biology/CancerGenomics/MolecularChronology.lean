@@ -260,7 +260,7 @@ theorem chronologicalTime_timing_eq (h : GainHistory) (c : TwoRateClock) (t : �
 /-- The retrospective paired-sample estimate is `(relapseOnly / shared) * (diagnosis / elapsed)`,
 where `elapsed` is time from diagnosis to relapse. It is `none` if the shared count is zero,
 if `diagnosis ≤ 0`, or if `elapsed ≤ 0`. The definition involves no clock and is not asserted
-to equal any clock's `factor`; with `relapseOnly = 0`, for example, it is `some 0`. -/
+to equal any clock's `factor`; when it is defined and `relapseOnly = 0`, it is `some 0`. -/
 noncomputable def pairedSampleAcceleration (shared relapseOnly : ℕ) (diagnosis elapsed : ℝ) :
     Option ℝ :=
   if 0 < shared ∧ 0 < diagnosis ∧ 0 < elapsed then
@@ -279,7 +279,7 @@ For a gain history, a nonzero per-copy rate `μ`, some copy amplified and every 
 at most `B ≥ 1`, the chronological time of the gain timing formula, evaluated on the expected
 multiplicity counts at molecular time `M(t) / M(d)`, is `t`. For a positive shared count `nD`
 and a positive time `tR` from diagnosis to relapse, the paired-sample estimate with
-relapse-only count `nR` is `(nR / nD) * (d / tR)`; the theorem does not relate it to `a`. -/
+relapse-only count `nR` is `some ((nR / nD) * (d / tR))`; the theorem does not relate it to `a`. -/
 theorem chronologicalTime_spec (c : TwoRateClock) :
     (∀ t, c.chronologicalTime (c.molecularTime t) = t) ∧
     (∀ T, c.molecularTime (c.chronologicalTime T) = T) ∧
