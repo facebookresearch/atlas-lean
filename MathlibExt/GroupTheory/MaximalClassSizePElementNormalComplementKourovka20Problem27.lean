@@ -168,11 +168,11 @@ private lemma noNormalComplement : ¬ HasNormalPComplement 2 G := by
   exact absurd (SemidirectProduct.inr_injective h) (by decide)
 
 /--
-**A maximal p-part of a class size does not force a normal p-complement.** For a prime $p$, the
-$p$-part of a positive integer $m$ is the largest power of $p$ dividing $m$. There exist a finite
-group $G$, a prime $p$ and a $p$-element $g$ of $G$ (that is, $g^{p^k} = 1$ for some natural
-number $k$) such that for every $x \in G$ the $p$-part of the size of the conjugacy class of $x$
-is at most the $p$-part of the size of the conjugacy class of $g$, but $G$ has no normal
+**Negation of Gorshkov's problem on maximal $p$-parts of class sizes, as a statement.** For a prime
+$p$, the $p$-part of a positive integer $m$ is the largest power of $p$ dividing $m$. There exist a
+finite group $G$, a prime $p$ and a $p$-element $g$ of $G$ (that is, $g^{p^k} = 1$ for some natural
+number $k$) such that for every $x \in G$ the $p$-part of the size of the conjugacy class of $x$ is
+at most the $p$-part of the size of the conjugacy class of $g$, but $G$ has no normal
 $p$-complement.
 
 Sambale's counterexample is the group $\mathrm{SL}(2, 3) \rtimes Q_8$ of order $192$ (number $945$
