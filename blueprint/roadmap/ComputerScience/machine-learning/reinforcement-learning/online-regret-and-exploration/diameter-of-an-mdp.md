@@ -10,17 +10,13 @@ $$
 
 with $D(M) = \infty$ when some state cannot be reached almost surely from another under any stationary policy. $M$ is communicating if $D(M) < \infty$.
 
-## Depends on
-
-- [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The diameter depends only on the transition structure, not on the rewards. It is the time scale on which a learner that has drifted into a poor part of the state space can return to a good part, which is why it enters the [regret bound of UCRL2](ucrl2-regret-bound.md) and the [regret lower bound for MDPs with a given diameter](regret-lower-bound-for-given-diameter.md). In a communicating MDP the optimal long-run average reward does not depend on the initial state. Jaksch, Ortner and Auer also show that, for an initial state drawn from one fixed distribution $d_0$, the minimal expected times to reach the states of a set $U$ from it, summed over $U$, are at least $\min\sum_k k\,n_k$ over integers $0 \le n_k \le A^k$ with $\sum_k n_k = |U|$; with $d_0$ a point mass and $U = \mathcal{S}$ this gives $D(M) \ge \log_A S - 3$ for every MDP with $S$ states and $A \ge 2$ actions, so the diameter cannot be small for large state spaces. The diameter can be arbitrarily large, and with $S$ and $A$ fixed it is not always minimized by an MDP with deterministic transitions.
+
+Statement prerequisites:
+
+- [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
 
 ## Sources
 
