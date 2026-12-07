@@ -32,14 +32,6 @@ $$\frac{d}{dt}\ln\Bigl(\frac{B_i}{B_1}\Bigr) = -\frac{\rho_{\max} (K_1 - K_i) A}
 
 on $[T, \infty)$, forcing $B_i(t) / B_1(t) \to 0$ exponentially; since $B_1(t)$ is bounded, $B_i(t) \to 0$, proving (2). Setting $B_i = 0$ for $i \ge 2$ and $\dot{B}_1 = \dot{A} = 0$ with $B_1^* > 0$ gives $A^* = A_1^*$ and $\gamma_1 d_B B_1^* = S_A - d_A A_1^* > 0$ iff $A_1^* < S_A / d_A$, proving (3).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. B. Hsu, S. Hubbell, and P. Waltman, "A mathematical theory for single-nutrient competition in continuous cultures of micro-organisms", *SIAM Journal on Applied Mathematics* 32(2) (1977), 366–383 (competitive exclusion for Monod/Michaelis–Menten uptake of a single shared resource), <https://doi.org/10.1137/0132030>.
