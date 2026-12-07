@@ -8,7 +8,9 @@ $$\widetilde\delta_N(t)=\inf_{N(x)=1}\sup_F\inf_{y\in F,\,N(y)=1}\left(\frac{N(x
 
 The order of the extrema is part of the definition. Both the center and the direction have $N$-norm exactly one. The midpoint expression uses the average of the two norms, not their maximum. In the infinite-dimensional applications, every such $F$ contains unit vectors and these extrema are over nonempty bounded sets; the source uses the total real infimum and supremum.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - Closed subspaces, finite-dimensional quotients, real seminorms, and the real infimum and supremum.
 
