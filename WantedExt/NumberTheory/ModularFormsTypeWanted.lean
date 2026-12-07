@@ -13,20 +13,17 @@ public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.NumberTheory.DirichletCharacter.Basic
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import MathlibExt.NumberTheory.ModularForms.TypeKEpsilon
 
 open CongruenceSubgroup UpperHalfPlane
 open scoped MatrixGroups ModularForm
 
 namespace ModularForm
 
-/-- The transformation law defining type `(k, ε)` on `Γ₀(N)` (Deligne–Serre, §1.5). -/
-public def hasTypeKEpsilon (N : ℕ) (k : ℤ) (ε : DirichletCharacter ℂ N)
-    (f : ModularForm (Gamma1 N) k) : Prop :=
-  ∀ γ : SL(2, ℤ), γ ∈ Gamma0 N → ∀ z : UpperHalfPlane,
-    f (γ • z) = ε ((γ 1 1 : ℤ) : ZMod N) *
-      ((((γ 1 0 : ℤ) : ℂ) * (z : ℂ) + ((γ 1 1 : ℤ) : ℂ)) ^ k * f z)
-
-/-- The coefficient of `qⁿ` in Deligne–Serre's formula (1.6.1). -/
+/-- For a function `f` with period-one expansion coefficients `c_j = [q^j] f`, natural numbers
+`p` and `n`, and an integer `k`, the value `c_(pn) + ε(p) p^(k-1) c_(n/p)`, with `c_(n/p) = 0`
+when `p ∤ n`. For a form of type `(k, ε)` and a prime `p ∤ N`, this is the coefficient of `qⁿ`
+in `T_p f` in Deligne–Serre's formula (1.6.1). -/
 public noncomputable def heckeTypeCoefficient (N : ℕ) (k : ℤ)
     (ε : DirichletCharacter ℂ N) (f : UpperHalfPlane → ℂ) (p n : ℕ) : ℂ :=
   (qExpansion 1 f).coeff (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) *
@@ -35,7 +32,7 @@ public noncomputable def heckeTypeCoefficient (N : ℕ) (k : ℤ)
 /-- **Modular forms of type `(k, ε)` on `Γ₀(N)` and their Hecke eigenvectors.**
 For a positive level `N`, integer weight `k`, and Dirichlet character `ε` with
 `ε(-1) = (-1)^k`, the forms are the complex subspace `S` of modular forms on `Γ₁(N)`
-satisfying `hasTypeKEpsilon`. The underlying `ModularForm` requires holomorphy on the
+satisfying `ModularForm.HasNebentypus ε`. The underlying `ModularForm` requires holomorphy on the
 upper half-plane, slash invariance under `Γ₁(N)`, and holomorphy at every cusp.
 Its integral slash translates have expansions in `exp(2πiz/N)` with nonnegative powers.
 It is periodic with period one, and its expansion at infinity is in `q = exp(2πiz)`.
@@ -71,9 +68,9 @@ public theorem_wanted exists_heckeOperators_of_typeKEpsilon
           Function.Periodic.qParam (N : ℝ) (z : ℂ) ^ n)
           (((f : UpperHalfPlane → ℂ) ∣[k] σ) z)) ∧
     (∀ ε' : DirichletCharacter ℂ N, ∀ f : ModularForm (Gamma1 N) k,
-      ε' (-1) ≠ (-1 : ℂ) ^ k → hasTypeKEpsilon N k ε' f → f = 0) ∧
+      ε' (-1) ≠ (-1 : ℂ) ^ k → HasNebentypus ε' f → f = 0) ∧
     ∃ S : Submodule ℂ (ModularForm (Gamma1 N) k),
-      (∀ f : ModularForm (Gamma1 N) k, f ∈ S ↔ hasTypeKEpsilon N k ε f) ∧
+      (∀ f : ModularForm (Gamma1 N) k, f ∈ S ↔ HasNebentypus ε f) ∧
       (∀ f : S,
         (∃ g : CuspForm (Gamma1 N) k, (g : UpperHalfPlane → ℂ) = (f.1 : UpperHalfPlane → ℂ)) ↔
           ∀ σ : SL(2, ℤ),
