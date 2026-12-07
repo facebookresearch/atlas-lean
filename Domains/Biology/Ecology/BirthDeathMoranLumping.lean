@@ -211,8 +211,8 @@ private theorem dispersal_eq_ite (hadj : ∀ u v, u ≠ v → (G.Adj u v ↔ A (
 
 /-- **Lumping the birth-death Moran process along classes of vertices.** Let the vertices of a
 finite simple graph `G` be sorted into classes by `cls : V → C`, with `s c` vertices in class `c`,
-so that two distinct vertices `u` and `v` are adjacent exactly when `A (cls u) (cls v)`; then every
-vertex of class `c` has `d c = ∑_{c'} [A c c'] (s c' - [c' = c])` neighbours. Let a mutant at a
+so that two distinct vertices `u` and `v` are adjacent exactly when `A (cls u) (cls v)`, and let
+`d c = ∑_{c'} [A c c'] (s c' - [c' = c])`. Let a mutant at a
 vertex of class `c` have fitness `α c` and a resident `β c`, and let `ψ` be a function of the
 numbers `m c` of mutants of `S` in each class `c`. Then the sum, over the mutants `u ∈ S` and
 residents `v ∉ S`, of `α (cls u)` times the dispersal weight from `u` to `v` times the change of
@@ -277,7 +277,7 @@ variable {G cls A d α β} [DecidableRel A] in
 /-- **The fixation probability from equations on class counts.** Let the vertices of a connected
 finite simple graph `G` be sorted into classes by `cls : V → C`, with `s c` vertices in class `c`,
 so that two distinct vertices `u` and `v` are adjacent exactly when `A (cls u) (cls v)`, and let
-`d c = ∑_{c'} [A c c'] (s c' - [c' = c])` be the degree of the vertices of class `c`. Let a mutant
+`d c = ∑_{c'} [A c c'] (s c' - [c' = c])`. Let a mutant
 at a vertex of class `c` have fitness `α c > 0` and a resident `β c > 0`. Let `ψ` be a function of
 the class counts `m` with `ψ 0 = 0` and `ψ s = 1` such that, at every `m ≤ s` other than `0` and
 `s`, the sum over the ordered pairs of classes `(c, c')` with `A c c'` of
