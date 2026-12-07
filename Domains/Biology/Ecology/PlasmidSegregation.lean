@@ -872,8 +872,8 @@ plasmid-free class is present at time `0` (`u_0(0) > 0`) or cells with `ẑ` pla
 
 Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
 unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, Theorem
-1, for `y(0) = ŷ` and the spectral bound `λ₁` of an irreducible `A`, without the condition on
-`u_0(0)` and `β(ẑ)`. -/
+1, for `y(0) = ŷ`, a vector with positive entries and `A ŷ = λ₁ ŷ`, and the spectral bound `λ₁`
+of an irreducible `A`, without the condition on `u_0(0)` and `β(ẑ)`. -/
 theorem tendsto_plasmidShare_zero [NeZero P.maxCopies] {p : Fin P.maxCopies → ℝ}
     (hb : 0 ≤ P.replicationRate) (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
     (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) (1 / 2)) (hirr : IsSupportIrreducible (P.plasmidBlock p))
@@ -1016,7 +1016,8 @@ unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019)
 1.
 
 Source's version: if the limit `λ̂₀` exists and `λ̂₀ < λ₁`, then `y(t) / N(t) → c ŷ` for some
-`c > 0`, and the population has a stable plasmid-bearing subpopulation. -/
+`c > 0`, where `y(t) = (u_1(t), …, u_ẑ(t))` and `ŷ` is a vector with positive entries and
+`A ŷ = λ₁ ŷ`, and the population has a stable plasmid-bearing subpopulation. -/
 theorem exists_frequently_le_plasmidShare [NeZero P.maxCopies] {p : Fin P.maxCopies → ℝ}
     (hb : 0 ≤ P.replicationRate) (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
     (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) (1 / 2)) (hirr : IsSupportIrreducible (P.plasmidBlock p))
@@ -1228,7 +1229,8 @@ positive entries and `A ŷ = λ₁ ŷ`, and let `α` be a measurable environment
 every `t ≥ T`. Let `u` be a solution of
 the plasmid-load model (`IsPlasmidLoadSolution`) with `u(0) ≥ 0` and
 `y(0) = (u_1(0), …, u_ẑ(0)) ≠ 0`, and let `N(t) = ∑_z u_z(t)`. If `β(0, a) - μ(0, a) < λ₁`, then
-`y(t) / N(t) → c ŷ` for some `c > 0`: a stable plasmid-bearing subpopulation.
+`y(t) / N(t) → c ŷ` for some `c > 0`, where `y(t) = (u_1(t), …, u_ẑ(t))`: a stable
+plasmid-bearing subpopulation.
 
 Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
 unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, Theorem
@@ -1481,8 +1483,10 @@ bounded for all large `t`.
 
 Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
 unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, after
-Definition 2, which states that under `λ̂₀ < λ₁(p⋆)` the population with segregation strategy
-`p⋆` cannot be invaded by another segregation strategy. -/
+Definition 2, which states that under `λ̂₀ < λ₁(p⋆)`, for the long-run growth rate
+`λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds` of plasmid-free cells and the spectral
+bound `λ₁(p⋆)` (`plasmidGrowthBound`) of the plasmid-bearing block of `p⋆`, the population with
+segregation strategy `p⋆` cannot be invaded by another segregation strategy. -/
 theorem IsSegregationESS.plasmidTotal_ratio_bounded [NeZero P.maxCopies]
     {pstar q : Fin P.maxCopies → ℝ} (hess : P.IsSegregationESS pstar)
     (hb : 0 ≤ P.replicationRate) (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
@@ -1555,9 +1559,10 @@ private theorem plasmidBlock_eq_zero_of_maxCopies_eq_one {P : PlasmidLoadParams}
 
 /-- **Without a source of plasmid-free cells the plasmid need not be lost.** There are
 parameters `P` with `ẑ = 1`, `b = 0` and `β(1) = 0`, a segregation strategy with values in
-`[0, 1/2]`, a constant environment `α` and a solution `u` of the plasmid-load model
-(`IsPlasmidLoadSolution`) with `u(0) ≥ 0`, `u_0(0) = 0` and `y(0) = (u_1(0), …, u_ẑ(0)) ≠ 0`, such
-that the plasmid-bearing block (`plasmidBlock`) is irreducible (`IsSupportIrreducible`) and
+`[0, 1/2]`, a constant environment `α` without the antibiotic and a solution `u` of the
+plasmid-load model (`IsPlasmidLoadSolution`) with `u(0) ≥ 0`, `u_0(0) = 0` and
+`y(0) = (u_1(0), …, u_ẑ(0)) ≠ 0`, such that the plasmid-bearing block (`plasmidBlock`) is
+irreducible (`IsSupportIrreducible`) and
 `λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds = 1 > λ₁` for the spectral bound `λ₁`
 (`plasmidGrowthBound`), but `∑_{z ≥ 1} u_z(t) / N(t)`, with `N(t) = ∑_z u_z(t)`, does not tend
 to `0`.
@@ -1620,7 +1625,7 @@ theorem exists_plasmidShare_not_tendsto_zero :
 /-- **Persistence can fail in a periodically switching environment.** There are parameters `P`
 with `ẑ = 1`, `b = 0`, `β(1) = 1`, `β(0, α) = 1` and `μ(0, α) = 0` without the antibiotic, and
 `β(0, α) = 0` and `μ(0, α) = 3` with it, a segregation strategy with values in `[0, 1/2]`, an
-environment of period `2` that has no antibiotic on `[2k, 2k + 1)` and the antibiotic on
+environment `α` of period `2` that has no antibiotic on `[2k, 2k + 1)` and the antibiotic on
 `[2k + 1, 2k + 2)`, and a solution `u` of the plasmid-load model (`IsPlasmidLoadSolution`) with
 `u(0) ≥ 0` and `y(0) ≠ 0`, where `y(t) = (u_1(t), …, u_ẑ(t))`, such that the plasmid-bearing block
 (`plasmidBlock`) is irreducible (`IsSupportIrreducible`) and
@@ -1630,7 +1635,8 @@ environment of period `2` that has no antibiotic on `[2k, 2k + 1)` and the antib
 
 Source: derived here, for Theorem 1 of K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller,
 "Evolutionary model for the unequal segregation of high copy plasmids", PLoS Computational Biology
-15 (2019), e1006724, which states that `y(t) / N(t) → c ŷ` for some `c > 0` whenever `λ̂₀ < λ₁`, for
+15 (2019), e1006724, which states that `y(t) / N(t) → c ŷ` for some `c > 0`, with `ŷ` a vector
+with positive entries and `A ŷ = λ₁ ŷ` for the plasmid-bearing block `A`, whenever `λ̂₀ < λ₁`, for
 the switching environment of its section "Long-term behavior and ESSS". -/
 theorem exists_plasmidProfile_not_tendsto :
     ∃ (P : PlasmidLoadParams) (p : Fin P.maxCopies → ℝ) (α : ℝ → Bool)
