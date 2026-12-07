@@ -14,8 +14,8 @@ public import MathlibExt.Combinatorics.EndpointMapMultigraph.FiniteMultigraph
 # Tests for finite multigraphs and cut conductance
 
 A self-loop has weight `1/2` and an edge between two distinct vertices has weight `1`; a
-self-loop and each endpoint of an edge have degree `1`; a one-vertex graph has conductance `1`;
-the induced graphs keep the expected vertices, and expanders bound the conductance.
+self-loop and each endpoint of an edge have degree `1`; a one-vertex graph has conductance `1`; the empty set is not an admissible cut and is nearly
+expanding; the induced graphs keep the expected vertices, and expanders bound the conductance.
 -/
 
 @[expose] public section
@@ -91,5 +91,17 @@ example : loopGraph.conductance = 1 := by
       cases w; cases u; exact hu
     subst hS'
     simp [FiniteMultigraph.volume, EndpointMapMultigraph.volume] at h2
+
+/-- The empty set is not an admissible cut: it has volume `0`. -/
+example (G : FiniteMultigraph) : ¬ G.IsAdmissibleCut ∅ := by
+  unfold FiniteMultigraph.IsAdmissibleCut
+  simp [FiniteMultigraph.volume, EndpointMapMultigraph.volume]
+
+/-- The empty set is nearly `φ`-expanding for every `0 < φ ≤ 1`: its only subset has volume `0`. -/
+example (G : FiniteMultigraph) (φ : ℝ) (h0 : 0 < φ) (h1 : φ ≤ 1) :
+    G.IsNearlyExpanding φ ∅ := by
+  refine ⟨h0, h1, fun T hT _ => ?_⟩
+  rw [Finset.subset_empty.mp hT]
+  simp [FiniteMultigraph.volume, EndpointMapMultigraph.volume]
 
 end EndpointMapMultigraphFiniteMultigraphTest

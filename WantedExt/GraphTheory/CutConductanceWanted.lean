@@ -20,7 +20,9 @@ open EndpointMapMultigraph
 /-- **Cut conductance and degree-preserving induced subgraphs.** For every finite multigraph `G`:
 * every vertex `v` has degree equal to the number of edges incident to `v`, a self-loop counted
   once;
-* for every vertex set `S` and `v ∈ S`, `boundaryDegree S v = deg_G(v) - deg_{G[S]}(v)`;
+* for every vertex set `S` and `v ∈ S`, writing `deg_G(v)` for the degree of `v` in `G` and
+  `deg_{G[S]}(v)` for its degree in the induced graph `G[S]`,
+  `boundaryDegree S v = deg_G(v) - deg_{G[S]}(v)`;
 * for every vertex set `S` and `v ∈ S`, the degree of `v` in the degree-preserving induced graph
   `G{S}` equals `deg_G(v)`;
 * for every vertex set `S`, the conductance of `G{S}` is at most that of `G[S]`.
