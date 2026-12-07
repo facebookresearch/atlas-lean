@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/EntireFiniteMeasureSuperlevelErdosProblem1118Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1cca7837d43d8e22fcb4d240ee9076569066d51f74b0d637e6ffa22142fdb521", "rationale": "ATLAS-side docstring edit not in formal-math: the resolution docstring says that Gol'dberg's counterexamples are non-constant, as the constant f = m has the same set. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "68544c9a0c2b5c727e756de06871f9ea85e6fc4185884d7900189b0ff3f11c0f"}
+  ]
+}
