@@ -3030,6 +3030,7 @@
 "BooleanCube.abs_cubeVal": "ced63ef56b1e7350",
 "BooleanCube.affinityAcceptProb": "0a50b1fd3ff404a0",
 "BooleanCube.affinity_test": "7ed62be8194e6f30",
+"BooleanCube.affinity_testing_wanted": "3207e67eb01bebb3",
 "BooleanCube.allTrueFunction": "5b35dfd056e925be",
 "BooleanCube.alternatingDifference": "6d7affa87e1b1f89",
 "BooleanCube.alternatingDifference_empty": "a869def0000312ef",
