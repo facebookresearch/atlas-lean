@@ -18,6 +18,7 @@ import Mathlib.Data.Fintype.Fin
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.EquivFin
 import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -27,8 +28,25 @@ import Mathlib.Tactic.Ring
 
 Colored finite multiple harmonic sums and their decomposition into consecutive level pieces.
 
-Source: Shin-ichiro Seki, *Regular Primes, Non-Wieferich Primes, and Finite
-Multiple Zeta Values of Level N*, INTEGERS 24 (2024), Article A22 (arXiv:2310.06809).
+For $N \ge 1$ and $0 \le j < N$, the sum on the open interval $(jp/N,(j+1)p/N)$ is
+$N^w$ times the level-$N$ sum with all residues $-jp$, where $w$ is the sum of the natural
+exponents. The interval proof reuses the same per-block substitution $n_i = Nm_i - jp$ as
+the decomposition. It works for every prime component (hence in the eventual quotient),
+also for zero exponents and the empty index.
+
+For positive levels $N \mid M$, a level-$N$ color map and an index with positive entries
+also give a sum of level-$M$ values with the same index and coefficients $1$. Each
+increasing tuple is counted by its unique tuple of residues modulo $M$, provided those
+residues reduce to the colors selected modulo $N$. The equality is pointwise for every
+prime, including primes dividing the levels: the color maps here are defined on all
+residues, extending the source's maps on units without changing the eventual identity.
+The same partition includes the empty index, of weight zero.
+
+## References
+
+* Shin-ichiro Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
+  Level N*, INTEGERS 24 (2024), Article A22, pp. 1–14, Section 2.2 (Definition 1,
+  pp. 3–4; Lemma 1, p. 5; Proposition 1 (ii), pp. 5–6; and Lemma 2, p. 6).
 -/
 
 namespace MetaMathlibExt
@@ -56,6 +74,77 @@ noncomputable def coloredFiniteMZV (p N : ℕ) {r : ℕ} (k : Fin r → ℕ) (α
       (fun m : Fin r → Fin p => StrictMono m ∧
         ∀ i, 0 < (m i : ℕ) ∧ ((m i : ℕ) : ZMod N) = α i),
     ∏ i, (((m i : ℕ) : ZMod p)⁻¹) ^ k i
+
+/-- **Finite multiple zeta value of level $N$ with a color map.** Let $p$ and $N$ be natural
+numbers, $k = (k_1, \dots, k_r)$ a tuple of natural numbers, and $c$ a color map, which sends
+each $a \in \mathbb{Z}/N\mathbb{Z}$ either to $\emptyset$ or to a tuple in
+$(\mathbb{Z}/N\mathbb{Z})^r$. The $p$-component
+$\zeta^c_{\mathcal{A},N}(k)_p \in \mathbb{Z}/p\mathbb{Z}$ is the colored finite multiple harmonic
+sum $\zeta^{\alpha}_{p,N}(k)$ when $c(p \bmod N) = \alpha$ is a tuple, and $0$ when
+$c(p \bmod N) = \emptyset$.
+
+Color maps are taken on all of $\mathbb{Z}/N\mathbb{Z}$. When $N > 0$, the residue of $p$ is a
+unit for all but finitely many primes $p$, so only values at units affect the eventual prime
+components.
+
+Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
+Level N*, INTEGERS 24 (2024), Article A22, Definition 2.1 (finite multiple zeta values of
+level `N` with color map). -/
+noncomputable def finiteMZVColored (p N : ℕ) {r : ℕ} (k : Fin r → ℕ)
+    (c : ZMod N → Option (Fin r → ZMod N)) : ZMod p :=
+  match c (p : ZMod N) with
+  | none => 0
+  | some α => coloredFiniteMZV p N k α
+
+/-- **The empty color map gives zero.** For all natural numbers $p$ and $N$ and every tuple
+$k = (k_1, \dots, k_r)$ of natural numbers, if $c$ is the color map sending every
+$a \in \mathbb{Z}/N\mathbb{Z}$ to $\emptyset$, then the $p$-component $\zeta^c_{\mathcal{A},N}(k)_p$
+of the finite multiple zeta value of level $N$ with color map $c$ is $0$.
+
+Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
+Level N*, INTEGERS 24 (2024), Article A22, Definition 2.1. -/
+theorem finiteMZVColored_none (p N : ℕ) {r : ℕ} (k : Fin r → ℕ) :
+    finiteMZVColored p N k (fun _ => none) = 0 :=
+  rfl
+
+/-- **A constant color map gives the colored harmonic sum.** For all natural numbers $p$ and $N$,
+every tuple $k = (k_1, \dots, k_r)$ of natural numbers and every
+$\alpha \in (\mathbb{Z}/N\mathbb{Z})^r$, if $c$ is the color map sending every
+$a \in \mathbb{Z}/N\mathbb{Z}$ to $\alpha$, then the $p$-component $\zeta^c_{\mathcal{A},N}(k)_p$
+of the finite multiple zeta value of level $N$ with color map $c$ equals the colored finite
+multiple harmonic sum $\zeta^{\alpha}_{p,N}(k)$.
+
+Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
+Level N*, INTEGERS 24 (2024), Article A22, Definition 2.1. -/
+theorem finiteMZVColored_some (p N : ℕ) {r : ℕ} (k : Fin r → ℕ) (α : Fin r → ZMod N) :
+    finiteMZVColored p N k (fun _ => some α) = coloredFiniteMZV p N k α :=
+  rfl
+
+/-- **Finite multiple zeta values as a sum with a color-map test.** A tuple in `Fin p`
+contributes its inverse-power product exactly when it is strictly increasing, all its entries are
+positive, and its tuple of residues is selected by the color map at the residue of `p`.
+This formula uses decidable tests on finite types, including for the empty index. -/
+public theorem finiteMZVColored_eq_sum_ite (p N : ℕ) {r : ℕ} (k : Fin r → ℕ)
+    (c : ZMod N → Option (Fin r → ZMod N)) :
+    finiteMZVColored p N k c =
+      ∑ m : Fin r → Fin p,
+        if (∀ i j, i < j → m i < m j) ∧ (∀ i, 0 < (m i : ℕ)) ∧
+            some (fun i => ((m i : ℕ) : ZMod N)) = c (p : ZMod N) then
+          ∏ i, (((m i : ℕ) : ZMod p)⁻¹) ^ k i
+        else 0 := by
+  classical
+  rw [finiteMZVColored]
+  cases c (p : ZMod N) with
+  | none => simp
+  | some α =>
+    change coloredFiniteMZV p N k α = _
+    unfold coloredFiniteMZV
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro m _
+    apply if_congr ?_ rfl rfl
+    simp only [Option.some.injEq, funext_iff, forall_and]
+    rfl
 
 private def cutVal (N r : ℕ) (i : Fin (N - 1) → Fin (r + 1)) (t : ℕ) : ℕ :=
   if t = 0 then 0 else if h : t - 1 < N - 1 then (i ⟨t - 1, h⟩ : ℕ) else r
@@ -213,19 +302,26 @@ private lemma partPos_lt_iff (N r : ℕ) (i : Fin (N - 1) → Fin (r + 1))
     have hh := cutVal_mono N r i hi (show z.1.val + 1 ≤ t by omega)
     omega
 
+/-- Let `i` be monotone, and let `z` and `z'` be block-offset pairs with each offset
+less than the length of its block. If `z` has position at most that of `z'`, then
+the block index of `z` is at most that of `z'`. -/
+private lemma block_le_of_partPos_le (N r : ℕ) (i : Fin (N - 1) → Fin (r + 1))
+    (hi : Monotone i)
+    (z z' : (j : Fin N) × Fin (cutVal N r i (j.val + 1) - cutVal N r i j))
+    (h : (partPos N r i hi z : ℕ) ≤ partPos N r i hi z') : z.1 ≤ z'.1 := by
+  by_contra hn
+  have hz' := (partPos_lt_iff N r i hi z' z.1.val).mpr (lt_of_not_ge hn)
+  change cutVal N r i z.1 + z.2.val ≤ _ at h
+  omega
+
 private lemma partPos_bijective (N r : ℕ) (hN : 0 < N)
     (i : Fin (N - 1) → Fin (r + 1)) (hi : Monotone i) :
     Function.Bijective (partPos N r i hi) := by
   constructor
   · intro a b hab
     have hv := congrArg Fin.val hab
-    have hj : a.1 = b.1 := by
-      apply Fin.ext
-      have ha := partPos_lt_iff N r i hi a (b.1.val + 1)
-      have hb := partPos_lt_iff N r i hi b (a.1.val + 1)
-      have haa := partPos_lt_iff N r i hi a (a.1.val + 1)
-      have hbb := partPos_lt_iff N r i hi b (b.1.val + 1)
-      omega
+    have hj : a.1 = b.1 := le_antisymm (block_le_of_partPos_le N r i hi a b hv.le)
+      (block_le_of_partPos_le N r i hi b a hv.ge)
     obtain ⟨a, ta⟩ := a
     obtain ⟨b, tb⟩ := b
     dsimp at hj
@@ -312,36 +408,18 @@ private noncomputable def concatenate (N p r : ℕ) (hN : 0 < N) (c : Cut N r)
   let f : Fin r → Fin p := fun u => (b (E.symm u).1).val (E.symm u).2
   refine ⟨f, ?_, ?_⟩
   · intro u v huv
-    let a := E.symm u
-    let d := E.symm v
-    have hua : cutVal N r c.val a.1 + a.2.val = u.val :=
-      congrArg Fin.val (E.apply_symm_apply u)
-    have hvd : cutVal N r c.val d.1 + d.2.val = v.val :=
-      congrArg Fin.val (E.apply_symm_apply v)
-    have hj : a.1 ≤ d.1 := by
-      by_contra h
-      have hx := partPos_lt_iff N r c.val c.property d a.1.val
-      have ha := a.2.isLt
-      have hh := partPos_lt_iff N r c.val c.property a a.1.val
-      have hd : d.1.val < a.1.val := by exact lt_of_not_ge h
-      have hx' := hx.mpr hd
-      change cutVal N r c.val d.1 + d.2.val < cutVal N r c.val a.1 at hx'
-      have huv' : u.val < v.val := huv
-      omega
-    change (b a.1).val a.2 < (b d.1).val d.2
+    obtain ⟨⟨aj, ta⟩, rfl⟩ := E.surjective u
+    obtain ⟨⟨dj, td⟩, rfl⟩ := E.surjective v
+    have hj : aj ≤ dj :=
+      block_le_of_partPos_le N r c.val c.property ⟨aj, ta⟩ ⟨dj, td⟩ huv.le
+    simp only [f]
+    rw [E.symm_apply_apply, E.symm_apply_apply]
     rcases lt_or_eq_of_le hj with h | h
-    · exact interval_order N p a.1.val d.1.val _ _ h
-        ((b a.1).property.2 a.2).2 ((b d.1).property.2 d.2).1
-    · have ht : a.2.val < d.2.val := by
-        have huv' : u.val < v.val := huv
-        have he : cutVal N r c.val a.1 = cutVal N r c.val d.1 :=
-          congrArg (fun j : Fin N => cutVal N r c.val j) h
-        omega
-      obtain ⟨aj, ta⟩ := a
-      obtain ⟨dj, td⟩ := d
-      dsimp at h
-      subst dj
-      exact (b aj).property.1 ht
+    · exact interval_order N p aj.val dj.val _ _ h
+        ((b aj).property.2 ta).2 ((b dj).property.2 td).1
+    · subst dj
+      change cutVal N r c.val aj + ta.val < cutVal N r c.val aj + td.val at huv
+      exact (b aj).property.1 (Nat.lt_of_add_lt_add_left huv)
   · intro u
     have h := ((b (E.symm u).1).property.2 (E.symm u).2).1
     change 0 < ((b (E.symm u).1).val (E.symm u).2 : ℕ)
@@ -605,6 +683,36 @@ private lemma perBlock (N p j s : ℕ) (hN : 0 < N) (hj : j < N) (hp : p.Prime)
     rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
     rfl
 
+open scoped Classical in
+/-- **Sums over a subinterval of $(0, p)$ as colored finite multiple zeta values.** Let
+$N \ge 1$, $0 \le j < N$, and let $k = (k_1, \dots, k_r)$ be a tuple of natural numbers of weight
+$w = k_1 + \dots + k_r$. For a prime $p$ and $\alpha \in (\mathbb{Z}/N\mathbb{Z})^r$ let
+$\zeta^{\alpha}_{p,N}(k) \in \mathbb{Z}/p\mathbb{Z}$ be the colored finite multiple harmonic sum,
+the sum of $1/(m_1^{k_1} \cdots m_r^{k_r})$ over the integers $0 < m_1 < \dots < m_r < p$ with
+$m_i \equiv \alpha_i \pmod{N}$ for all $i$. Then for all but finitely many primes $p$, with
+$\alpha = (-jp, \dots, -jp) \in (\mathbb{Z}/N\mathbb{Z})^r$,
+$\sum 1/(m_1^{k_1} \cdots m_r^{k_r}) = N^w \zeta^{\alpha}_{p,N}(k)$ in $\mathbb{Z}/p\mathbb{Z}$,
+where the sum is over the integers $m_1, \dots, m_r$ with
+$jp/N < m_1 < \dots < m_r < (j+1)p/N$.
+
+The entries of $k$ may be $0$; the paper's indices have positive entries.
+
+Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
+Level N*, INTEGERS 24 (2024), Article A22, Lemma 1 (`integers-2024-A22-lem-1`). -/
+public theorem sum_Ioo_eq_pow_mul_coloredFiniteMZV {N j r : ℕ} (hN : 0 < N) (hj : j < N)
+    (k : Fin r → ℕ) :
+    ∀ᶠ p in atTop, p.Prime →
+      (∑ m ∈ (Finset.univ : Finset (Fin r → Fin p)).filter
+          (fun m : Fin r → Fin p => StrictMono m ∧
+            ∀ i, j * p < N * (m i : ℕ) ∧ N * (m i : ℕ) < (j + 1) * p),
+        ∏ i, (((m i : ℕ) : ZMod p)⁻¹) ^ k i) =
+        (N : ZMod p) ^ (∑ i, k i) * coloredFiniteMZV p N k fun _ => -(j : ZMod N) * p := by
+  classical
+  refine Eventually.of_forall fun p hp => ?_
+  refine Eq.trans ?_ (perBlock N p j r hN hj hp k)
+  exact Finset.sum_subtype _
+    (by intro m; simp only [Finset.mem_filter, Finset.mem_univ, true_and]) _
+
 private lemma colored_cast (p N s t : ℕ) (h : s = t) (l : Fin t → ℕ) (a : ZMod N) :
     coloredFiniteMZV p N (fun u : Fin s => l (Fin.cast h u)) (fun _ => a) =
       coloredFiniteMZV p N l (fun _ => a) := by
@@ -706,6 +814,56 @@ public theorem coloredFiniteMZV_one_eq_pow_mul_sum_prod {N : ℕ} (hN : 0 < N)
     (fun i => ∏ j : Fin N, coloredFiniteMZV p N
       (fun t : Fin (slice κ N i j).length => (slice κ N i j).get t)
       (fun _ => -(j.val : ZMod N) * p))).symm
+
+/-- **Raising the level of finite multiple zeta values.** Let $N$ and $M$ be positive integers
+with $N \mid M$, let $k = (k_1, \dots, k_r)$ be an index of positive integers of weight
+$w = k_1 + \dots + k_r$, and let $c$ be a color map from $\mathbb{Z}/N\mathbb{Z}$ to
+$(\mathbb{Z}/N\mathbb{Z})^r \cup \{\varnothing\}$. Write $\zeta^{c}_{p,N}(k)$ for the
+$p$-component of the finite multiple zeta value of level $N$ with color map $c$. Then there are
+rationals $q_1, \dots, q_n$, indices $k^{(1)}, \dots, k^{(n)}$ of positive integers, each of
+weight $w$, and color maps $c_1, \dots, c_n$ of level $M$ (each $c_i$ from
+$\mathbb{Z}/M\mathbb{Z}$ to $(\mathbb{Z}/M\mathbb{Z})^{r_i} \cup \{\varnothing\}$, where $r_i$
+is the depth of $k^{(i)}$) such that for all sufficiently large primes $p$
+$$
+\zeta^{c}_{p,N}(k) = \sum_{i=1}^{n} q_i \, \zeta^{c_i}_{p,M}(k^{(i)}) \quad \text{in }
+\mathbb{Z}/p\mathbb{Z},
+$$
+where a rational $q = a/b$ in lowest terms with $b > 0$ is read modulo $p$ as $a b^{-1}$.
+
+Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
+Level N*, INTEGERS 24 (2024), Article A22, Lemma 2 (`integers-2024-A22-lem-2`). -/
+public theorem exists_finiteMZVColored_eq_sum_of_dvd {N M : ℕ} (hN : 0 < N) (hM : 0 < M)
+    (hNM : N ∣ M) {r : ℕ} (k : Fin r → ℕ) (hk : ∀ i, 0 < k i)
+    (c : ZMod N → Option (Fin r → ZMod N)) :
+    ∃ (n : ℕ) (q : Fin n → ℚ) (s : Fin n → ℕ) (k' : (i : Fin n) → Fin (s i) → ℕ)
+      (c' : (i : Fin n) → ZMod M → Option (Fin (s i) → ZMod M)),
+      (∀ i j, 0 < k' i j) ∧ (∀ i, ∑ j, k' i j = ∑ j, k j) ∧
+        ∀ᶠ p in atTop, p.Prime →
+          finiteMZVColored p N k c = ∑ i, ((q i).num : ZMod p) * ((q i).den : ZMod p)⁻¹ *
+            finiteMZVColored p M (k' i) (c' i) := by
+  obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
+  let : NeZero M := ⟨hM.ne'⟩
+  let ρ : ZMod M →+* ZMod (N + 1) := ZMod.castHom hNM (ZMod (N + 1))
+  let liftColor (β : Fin r → ZMod M) (a : ZMod M) : Option (Fin r → ZMod M) :=
+    if some (fun i => ρ (β i)) = c (ρ a) then some β else none
+  let e := Fintype.equivFin (Fin r → ZMod M)
+  refine ⟨_, fun _ => 1, fun _ => r, fun _ => k, fun i => liftColor (e.symm i),
+    fun _ => hk, fun _ => rfl, Eventually.of_forall fun p _ => ?_⟩
+  simp only [Rat.num_one, Rat.den_one, Int.cast_one, Nat.cast_one, ZMod.inv_one, one_mul]
+  rw [e.symm.sum_comp (fun β => finiteMZVColored p M k (liftColor β))]
+  simp only [finiteMZVColored_eq_sum_ite]
+  rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin r → ZMod M)))]
+  apply Finset.sum_congr rfl
+  intro m _
+  -- Only the tuple of actual residues modulo `M` can contribute for this `m`.
+  let βm : Fin r → ZMod M := fun i => (m i : ℕ)
+  rw [Finset.sum_eq_single_of_mem βm (Finset.mem_univ _)]
+  · by_cases h : some (fun i => ((m i : ℕ) : ZMod (N + 1))) = c (p : ZMod (N + 1)) <;>
+      simp [liftColor, βm, map_natCast, h]
+  · intro β _ hβ
+    have hne : (fun i => ((m i : ℕ) : ZMod M)) ≠ β := Ne.symm hβ
+    by_cases h : some (fun i => ρ (β i)) = c (p : ZMod (N + 1)) <;>
+      simp [liftColor, map_natCast, h, hne]
 
 end
 end MetaMathlibExt

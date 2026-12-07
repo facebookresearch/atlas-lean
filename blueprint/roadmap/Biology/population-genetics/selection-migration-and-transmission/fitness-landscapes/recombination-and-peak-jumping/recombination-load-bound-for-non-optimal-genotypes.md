@@ -1,8 +1,10 @@
 # Recombination-load bound for the non-optimal genotype class
 
-Let $w : \Sigma^L \to \mathbb{R}$ be a fitness landscape on $L$-locus genotypes over a finite allele alphabet $\Sigma$, and let $g_{\max}$ be the genotype of maximal fitness. Let $r \in [0,1]$ be the recombination rate, read deterministically as in the source: in a recombination step, a proportion $r$ of the individuals of each genotype class recombines (in particular, exactly $rM$ of the $M$ individuals with genotypes in $\Sigma^L \setminus \{g_{\max}\}$), the recombining individuals are paired among themselves, each pair is replaced by its two recombinant offspring, and the other individuals are unchanged. Then, as a result of recombination alone, the number of individuals carrying a genotype in $\Sigma^L \setminus \{g_{\max}\}$ increases by at most a factor $1 + r$ (Crona 2018, Lemma 1).
+Let $w : \Sigma^L \to \mathbb{R}$ be a fitness landscape on $L$-locus genotypes over a finite allele alphabet $\Sigma$, and let $g_{\max}$ be a genotype of maximal fitness (other maximisers count as non-optimal). Let $r \in [0,1]$ be the recombination rate, read deterministically as in the source: in a recombination step, a proportion $r$ of the individuals of each genotype class recombines (in particular, exactly $rM$ of the $M$ individuals with genotypes in $\Sigma^L \setminus \{g_{\max}\}$), the recombining individuals are paired among themselves, each pair is replaced by its two recombinant offspring, and the other individuals are unchanged. Then, as a result of recombination alone, the number of individuals carrying a genotype in $\Sigma^L \setminus \{g_{\max}\}$ increases by at most a factor $1 + r$ (Crona 2018, Lemma 1).
 
-If instead each individual recombined independently with probability $r$, the number of non-optimal recombiners would be random and the factor $1 + r$ would hold only in expectation, not surely.
+## Remarks
+
+A reading note, not part of the statement: if instead each individual recombined independently with probability $r$, the number of non-optimal recombiners would be random, and the deterministic count above would no longer apply as stated.
 
 ## Expansion
 

@@ -11,10 +11,11 @@ module
 public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositions
 
 /-!
-# Even colored compositions and binary runs
+# Colored compositions and binary runs
 
 The count of even colored compositions of `k + 1` is the sum of the products of the lengths
-of the runs of ones in binary strings of length `k`.
+of the runs of ones in binary strings of length `k`. For odd colored compositions of `k + 1`,
+the sum runs over strings of length `k + 1` starting with a one.
 -/
 
 namespace MetaMathlibExt
@@ -54,17 +55,18 @@ private theorem expand_runs (b : Bool) (n : ℕ) (xs : List Bool) :
   | cons x xs ih =>
     cases b <;> cases x <;> simp [runs, expand, ih, List.replicate_succ']
 
-/-- Prepend a zero, then take the lengths of its alternating zero and one runs. -/
-private def toComposition {k : ℕ} (f : Fin k → Bool) : Composition (k + 1) where
-  blocks := runs false 0 (List.ofFn f)
+/-- Prepend `b`, then take the lengths of the alternating runs. -/
+private def toComposition {k : ℕ} (b : Bool) (f : Fin k → Bool) : Composition (k + 1) where
+  blocks := runs b 0 (List.ofFn f)
   blocks_pos := runs_pos _ _ _ _
   blocks_sum := by simp [runs_sum, Nat.add_comm]
 
-private theorem toComposition_bijective (k : ℕ) : Function.Bijective (@toComposition k) := by
+private theorem toComposition_bijective (b : Bool) (k : ℕ) :
+    Function.Bijective (toComposition (k := k) b) := by
   apply (Fintype.bijective_iff_injective_and_card _).2
   constructor
   · intro f g h
-    have he := congrArg (fun c => expand false c.blocks) h
+    have he := congrArg (fun c => expand b c.blocks) h
     simpa [toComposition, expand_runs] using he
   · simp [composition_card]
 
@@ -94,6 +96,10 @@ private theorem weight_runs (b : Bool) (n : ℕ) (xs : List Bool) :
       simp [runs, weight, List.splitOnPPrepend_cons_eq_ite, ← List.splitOnPPrepend_nil_right,
         ih, List.replicate_succ]
 
+private theorem ofFn_cons_true {k : ℕ} (f : Fin k → Bool) :
+    List.ofFn (Fin.cons true f) = true :: List.ofFn f := by
+  simp [List.ofFn_succ]
+
 end PositionalColoredCompositionRuns
 
 open PositionalColoredCompositionRuns
@@ -110,7 +116,7 @@ public theorem even_succ_eq_sum_runLength_prod (k : ℕ) :
     positionalColoredCompositionCount 2 0 (k + 1) =
       ∑ f : Fin k → Bool,
         ((((List.ofFn f).splitOn false).map List.length).filter (· ≠ 0)).prod := by
-  let e := Equiv.ofBijective _ (toComposition_bijective k)
+  let e := Equiv.ofBijective _ (toComposition_bijective false k)
   unfold positionalColoredCompositionCount
   rw [← Equiv.sum_comp e]
   apply Finset.sum_congr rfl
@@ -118,5 +124,43 @@ public theorem even_succ_eq_sum_runLength_prod (k : ℕ) :
   change ((runs false 0 (List.ofFn f)).mapIdx _).prod = _
   rw [← weight_eq_mapIdx _ 1]
   simpa [List.splitOn_eq_splitOnP] using weight_runs false 0 (List.ofFn f)
+
+/-- **Odd colored compositions and runs in binary strings.** For every $k \ge 1$, the number
+$o(k) = c_{2,1}(k)$ of odd colored compositions of $k$, in which only the parts at odd positions
+are colored, equals the sum, over the binary strings of length $k$ whose first letter is $1$, of
+the product of the lengths of the maximal runs of $1$s in the string.
+
+Source: Andrew Li and Hua Wang, *Combinatorics of Positional Colored Compositions*, INTEGERS 26
+(2026), Article A49, Theorem 5 (`integers-2026-A49-thm-5`). -/
+public theorem odd_eq_sum_runLength_prod (k : ℕ) (hk : 1 ≤ k) :
+    positionalColoredCompositionCount 2 1 k =
+      ∑ f ∈ (Finset.univ : Finset (Fin k → Bool)).filter (fun f => (List.ofFn f).head? = some true),
+        ((((List.ofFn f).splitOn false).map List.length).filter (· ≠ 0)).prod := by
+  obtain ⟨t, rfl⟩ : ∃ t : ℕ, k = t + 1 := ⟨k - 1, by omega⟩
+  calc
+    positionalColoredCompositionCount 2 1 (t + 1) =
+        ∑ f : Fin t → Bool, weight true (runs true 0 (List.ofFn f)) := by
+      let e := Equiv.ofBijective _ (toComposition_bijective true t)
+      unfold positionalColoredCompositionCount
+      rw [← Equiv.sum_comp e]
+      apply Finset.sum_congr rfl
+      intro f _
+      change ((runs true 0 (List.ofFn f)).mapIdx _).prod = _
+      have shift (i : ℕ) : (i + 1) % 2 = 1 % 2 ↔ (i + 0) % 2 = 0 := by omega
+      simp only [shift]
+      exact (weight_eq_mapIdx _ 0).symm
+    _ = _ := by
+      refine Finset.sum_bij (fun f _ => Fin.cons true f) ?_ ?_ ?_ ?_
+      · intro f _
+        simp
+      · intro f _ g _ h
+        simpa only [Fin.tail_cons] using congrArg Fin.tail h
+      · intro f hf
+        have h : f 0 = true := by simpa [List.ofFn_succ] using hf
+        exact ⟨Fin.tail f, Finset.mem_univ _, by rw [← h, Fin.cons_self_tail]⟩
+      · intro f _
+        rw [ofFn_cons_true, List.splitOn_eq_splitOnP, ← List.splitOnPPrepend_nil_right,
+          List.splitOnPPrepend_cons_eq_ite]
+        simpa using weight_runs true 0 (List.ofFn f)
 
 end MetaMathlibExt
