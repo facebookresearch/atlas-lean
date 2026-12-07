@@ -67,7 +67,11 @@ theorem shear_image_segment (k : ℝ) (a b : ℝ × ℝ) :
     shear k '' segment ℝ a b = segment ℝ (shear k a) (shear k b) :=
   image_segment ℝ (shear k).toAffineMap a b
 
-/-- A horizontal shear can separate all vertex abscissae simultaneously. -/
+/-- For a finite family of vertices at distinct points of the plane (`point` is injective), some
+horizontal shear `(x, y) ↦ (x + k * y, y)` makes the abscissae of the vertices pairwise distinct.
+Both qualifications matter: two labels at the same point cannot be separated, and each shear
+identifies the abscissae of some pairs of points of the plane (for parameter `k`, of `(0, 0)` and
+`(-k, 1)`), so it is the finiteness of the family that provides a good `k`. -/
 theorem exists_separating_shear {V : Type*} [Finite V] {point : V → ℝ × ℝ}
     (hinj : Injective point) :
     ∃ k : ℝ, Injective (fun v => (point v).1 + k * (point v).2) := by
@@ -87,7 +91,9 @@ theorem exists_separating_shear {V : Type*} [Finite V] {point : V → ℝ × ℝ
     apply (div_eq_iff (sub_ne_zero.mpr hy)).mpr
     linarith
 
-/-- The height of the line through two points at abscissa `x`. -/
+/-- The height at abscissa `x` of the line through `a` and `b`, when the abscissae of `a` and `b`
+differ. If `a.1 = b.1` the line is vertical and has no point at a different abscissa; the formula
+divides by zero, and `height a b x = a.2` for every `x`. -/
 def height (a b : ℝ × ℝ) (x : ℝ) : ℝ :=
   a.2 + ((x - a.1) / (b.1 - a.1)) * (b.2 - a.2)
 
@@ -123,7 +129,9 @@ theorem eq_height_of_mem_segment {a b q : ℝ × ℝ} (hab : a.1 < b.1)
   rw [ht]
   ring
 
-/-- Two disjoint segment interiors retain their vertical order over their common span. -/
+/-- If the lines through `a, b` and through `c, d` have different heights at every abscissa of the
+common open span `(max a.1 c.1, min b.1 d.1)`, then their vertical order is the same at every
+abscissa of that span. -/
 theorem height_lt_of_height_lt {a b c d : ℝ × ℝ} {x y : ℝ}
     (hx : x ∈ Ioo (max a.1 c.1) (min b.1 d.1))
     (hy : y ∈ Ioo (max a.1 c.1) (min b.1 d.1))
@@ -213,8 +221,13 @@ theorem height_le_at_left {e f : SweepEdge} {l x : ℝ} (hlx : l < x)
     exact hl.ne' he)
   exact hsep z ⟨hzl, hz.2⟩ (sub_eq_zero.mp he)
 
-/-- An edge strictly between an outgoing pair either leaves the same vertex with
-an intermediate slope, or it starts later and strictly inside the gap. -/
+/-- Let `e` and `f` leave the same vertex and let `g` be strictly between them at an abscissa `x` at
+which all three edges are active. Suppose `g` stays disjoint from `e` and from `f` over their common
+open spans (`hne_left`, `hne_right`), the start of `e` lies on `g` only if it is the start of `g`
+(`hstart`), and when `g` starts to the right of the common start its start lies on neither `e` nor
+`f` (`hboundary_left`, `hboundary_right`). Then either `g` leaves the same vertex with a slope
+strictly between those of `e` and `f`, or it starts strictly to the right of that vertex and
+strictly inside the gap between `e` and `f` at its own starting abscissa. -/
 theorem intervening_edge_start {e f g : SweepEdge} {x : ℝ}
     (hs : e.start = f.start)
     (he : x ∈ Ioo e.start.1 e.finish.1) (hf : x ∈ Ioo f.start.1 f.finish.1)
@@ -289,8 +302,9 @@ open scoped Topology
 
 namespace PlanarSweep
 
-/-- Two open gaps between consecutive heights cannot overlap unless their
-lower and upper boundaries agree. -/
+/-- Let `h` be injective on the set `active` of labels (so equal heights give equal labels, not just
+equal heights). Two open gaps `(h e, h f)` and `(h g, h k)` between consecutive active heights that
+overlap have the same lower label and the same upper label: `(e, f) = (g, k)`. -/
 theorem eq_of_overlapping_gaps {A : Type*} {active : Set A} {h : A → ℝ}
     (hinj : Set.InjOn h active)
     {e f g k : A} (he : e ∈ active) (hf : f ∈ active)
@@ -312,7 +326,9 @@ theorem eq_of_overlapping_gaps {A : Type*} {active : Set A} {h : A → ℝ}
     · exact heq
     · exact (hn₁ k hk ⟨heK, hgt⟩).elim
 
-/-- A gap's two boundaries, together with the abscissa at which the gap ends. -/
+/-- A gap's two boundaries, together with its terminal point. The terminal point lies to the right
+of the starts of both boundaries and at or before both of their finishes; the boundaries are
+strictly separated at its abscissa and the point lies between them (inclusively). -/
 structure ChargedGap where
   lower : SweepEdge
   upper : SweepEdge
@@ -328,8 +344,10 @@ structure ChargedGap where
 def ChargedGap.upperSlot (gap : ChargedGap) : Prop :=
   gap.terminal.2 < gap.upper.atHeight gap.terminal.1
 
-/-- Two gaps charged to the same point and side overlap immediately before
-their common terminal vertex. -/
+/-- If two gaps have the same terminal point and are charged to the same side, there is a common
+slice `x` before that terminal point, after the starts of all four boundaries, at which the two gaps
+overlap: each gap is nonempty there, and each lower boundary is below the other gap's upper
+boundary. -/
 theorem ChargedGap.exists_overlap {a b : ChargedGap} (hpoint : a.terminal = b.terminal)
     (hslot : a.upperSlot ↔ b.upperSlot) :
     ∃ x < a.terminal.1,
@@ -387,7 +405,9 @@ open Set
 
 namespace PlanarSweep
 
-/-- A finite straight-line drawing after separating all vertex abscissae. -/
+/-- A finite straight-line drawing with distinct vertex abscissae. A segment contains no vertex
+other than its own two endpoints (`vertexOnEdge`), and two distinct segments meet only at a
+vertex (`vertexAtIntersection`); in particular they meet at a common endpoint or not at all. -/
 structure SweepDrawing where
   vertices : Finset (ℝ × ℝ)
   edges : Finset SweepEdge
@@ -456,8 +476,10 @@ theorem exists_candidate (gap : D.OutgoingGap) :
     exact ⟨gap.upper.finish, (D.endpoints _ gap.upperMem).2, hforward,
       le_min h le_rfl, hlt.le, gap.upper.atHeight_finish.symm.le⟩
 
-/-- Charge the gap at the leftmost vertex in its closed wedge, up to and
-including the earlier endpoint of its boundaries. -/
+/-- A gap has a leftmost terminal candidate: among the vertices strictly to the right of the common
+start of its two boundaries, whose abscissa is at most the earlier finish abscissa of the two, and
+that lie between the boundaries (inclusively) at their own abscissa, one has the least abscissa.
+The common start is excluded. -/
 theorem exists_first_terminal (gap : D.OutgoingGap) :
     ∃ v ∈ D.vertices, gap.TerminalCandidate v ∧
       ∀ w ∈ D.vertices, gap.TerminalCandidate w → v.1 ≤ w.1 := by
@@ -563,7 +585,7 @@ theorem eq_of_start_and_slope (D : SweepDrawing) {e f : SweepEdge}
   apply D.height_injective x
   · exact ⟨he, hxl, hxr.trans_le (min_le_left _ _)⟩
   · exact ⟨hf, by simpa only [← hstart] using hxl, hxr.trans_le (min_le_right _ _)⟩
-  · show e.atHeight x = f.atHeight x
+  · change e.atHeight x = f.atHeight x
     rw [e.atHeight_eq, f.atHeight_eq, hstart, hslope]
 
 private def IsFirst (D : SweepDrawing) (e : SweepEdge) : Prop :=
@@ -586,8 +608,10 @@ private theorem first_or_gap (D : SweepDrawing) (e : SweepEdge) (he : e ∈ D.ed
     rintro g hg hstart' ⟨hfg, hge⟩
     exact hfg.not_ge (hmax g (Finset.mem_filter.mpr ⟨hg, hstart'.trans hstart, hge⟩))
 
-/-- There are at most three edges per vertex. One slot is used by the first
-outgoing edge and two by the terminal sides of gaps between outgoing edges. -/
+/-- A total edge count: a sweep drawing has at most three times as many edges as vertices (not a
+bound on the degree of any one vertex). Each edge is labelled by the vertex it starts at, if it is
+the first outgoing edge there, and otherwise by the terminal vertex and one of the two sides of
+the gap that it bounds from above; distinct edges get distinct labels in `V ⊕ (V × Bool)`. -/
 theorem card_edges_le_three_mul (D : SweepDrawing) : D.edges.card ≤ 3 * D.vertices.card := by
   classical
   let V := ↥D.vertices
@@ -625,7 +649,8 @@ theorem card_edges_le_three_mul (D : SweepDrawing) : D.edges.card ≤ 3 * D.vert
       have hdec : decide a.charge.upperSlot = decide b.charge.upperSlot := congrArg Prod.snd heq
       have hslot : a.charge.upperSlot ↔ b.charge.upperSlot := by
         exact decide_eq_decide.mp hdec
-      exact Subtype.ext (ha.symm.trans (congrArg OutgoingGap.upper (OutgoingGap.eq_of_same_charge hp hslot) |>.trans hb))
+      exact Subtype.ext (ha.symm.trans
+        (congrArg OutgoingGap.upper (OutgoingGap.eq_of_same_charge hp hslot) |>.trans hb))
   have h := Fintype.card_le_of_injective label hinj
   have h2 : Fintype.card (V ⊕ (V × Bool)) = 3 * D.vertices.card := by
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_bool, V, Fintype.card_coe]

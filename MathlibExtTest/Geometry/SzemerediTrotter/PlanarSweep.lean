@@ -16,4 +16,13 @@ namespace MathlibExt.Geometry.SzemerediTrotter
 example (D : PlanarSweep.SweepDrawing) : D.edges.card ≤ 3 * D.vertices.card :=
   D.card_edges_le_three_mul
 
+/-- The height function interpolates linearly between two points with different abscissae. -/
+example : PlanarSweep.height (0, 0) (2, 4) 1 = 2 := by
+  norm_num [PlanarSweep.height]
+
+/-- For two points with the same abscissa the formula divides by zero and returns the first
+ordinate; the height of a vertical line is not a geometric quantity. -/
+example : PlanarSweep.height (0, 0) (0, 1) 1 = 0 := by
+  simp [PlanarSweep.height]
+
 end MathlibExt.Geometry.SzemerediTrotter
