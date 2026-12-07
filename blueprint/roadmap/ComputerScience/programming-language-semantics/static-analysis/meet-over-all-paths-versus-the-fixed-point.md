@@ -14,7 +14,9 @@ Suppose every node is reachable from $s$.
 
 In the dual convention of a meet semilattice, the dataflow solution is the greatest fixed point and is at most as informative as the meet over paths, with equality for distributive transfer functions. Live-variables analysis, with transfer functions $\ell \mapsto \mathit{use}[n] \cup (\ell \setminus \mathit{def}[n])$, is distributive. Constant propagation is not.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Monotone frameworks and the work-list algorithm](monotone-frameworks-and-the-worklist-algorithm.md)
 
