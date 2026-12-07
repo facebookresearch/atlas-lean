@@ -90,11 +90,11 @@ private abbrev singleCoefficient :=
 
 private def inclusion : singleCoefficient ⟶ coefficients :=
   HomologicalComplex.mkHomFromSingle (𝟙 X) (fun i _ => by
-    simp only [coefficients, Category.comp_zero])
+    simp only [coefficients, Limits.comp_zero])
 
 private def projection : coefficients ⟶ singleCoefficient :=
   HomologicalComplex.mkHomToSingle (𝟙 X) (fun i _ => by
-    simp only [coefficients, Category.zero_comp])
+    simp only [coefficients, Limits.zero_comp])
 
 private theorem inclusion_projection : inclusion ≫ projection = 𝟙 singleCoefficient := by
   apply HomologicalComplex.from_single_hom_ext

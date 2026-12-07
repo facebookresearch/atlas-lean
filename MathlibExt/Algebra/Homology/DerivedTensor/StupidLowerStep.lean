@@ -124,7 +124,7 @@ def stupidLowerStepDegreeSplitting (K : Complex R) (a i : ℤ) [K.IsStrictlyGE a
             exact e.hom_inv_id
           id := by
             change 0 ≫ _ + (stupidLowerStepProjection K a).f a ≫ e.hom = 𝟙 _
-            rw [Category.zero_comp, zero_add, stupidLowerStepProjection_f]
+            rw [Limits.zero_comp, zero_add, stupidLowerStepProjection_f]
             exact e.inv_hom_id }
     · have hai : a < i := by omega
       let n := (i - (a + 1)).toNat
@@ -144,7 +144,7 @@ def stupidLowerStepDegreeSplitting (K : Complex R) (a i : ℤ) [K.IsStrictlyGE a
           id := by
             change inv ((stupidLowerι K (a + 1)).f i) ≫
                 (stupidLowerι K (a + 1)).f i + _ ≫ 0 = 𝟙 _
-            rw [Category.comp_zero, add_zero, IsIso.inv_hom_id] }
+            rw [Limits.comp_zero, add_zero, IsIso.inv_hom_id] }
 
 /-- The actual lower stupid-truncation step is short exact in cochain complexes. -/
 theorem stupidLowerStep_shortExact (K : Complex R) (a : ℤ) [K.IsStrictlyGE a] :

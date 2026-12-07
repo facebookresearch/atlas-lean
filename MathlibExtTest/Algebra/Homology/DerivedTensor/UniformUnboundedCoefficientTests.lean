@@ -75,7 +75,7 @@ private theorem projection_ne_zero : projection ≠ 0 := by
   intro h
   have hid : (𝟙 coefficients : coefficients ⟶ coefficients) = 0 := by
     have hc := HomologicalComplex.cylinder.ι₀_π coefficients
-    rw [h, Category.comp_zero] at hc
+    rw [h, Limits.comp_zero] at hc
     exact hc.symm
   have hn : (𝟙 N : N ⟶ N) = 0 := congrArg (fun f => f.f 0) hid
   exact (by decide : (1 : ZMod 2) ≠ 0) (ConcreteCategory.congr_hom hn (1 : N))
