@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 
 /-! # Optimal auctions with an independent shifted equal-revenue buyer and finite triangular buyers
 
-Isolated limiting extension of Lemma 1 of Jin, Lu, Tang and Xiao ( *SIAM J. Comput.* 49(5)
+Isolated limiting extension of Lemma 1 of Jin, Lu, Tang and Xiao (*SIAM J. Comput.* 49(5)
 (2020), 927–958; arXiv:1804.00480v2, §2.1 (triangular laws and `TRI(∞)`), §2.2 Lemma 1, proved
 in Appendix B) to an environment `Fin.cons μ₀ ν` combining one shifted equal-revenue buyer
 `IsEqualRevenueLaw μ₀ c` (`c > 0`, matching `TRI(∞)` at `c = 1`) with `n` independent
@@ -107,13 +107,15 @@ namespace IsEqualRevenueLaw
 variable {μ : Measure ℝ} {c : ℝ} (h : IsEqualRevenueLaw μ c)
 include h
 
-/-- Every price `p ≤ 0` is accepted with probability `1`. -/
+/-- For the shifted equal-revenue law `μ` of scale `c` (`IsEqualRevenueLaw μ c`), every price `p
+≤ 0` is accepted with probability `1`. -/
 theorem acceptProb_of_nonpos {p : ℝ} (hp : p ≤ 0) : acceptProb μ p = 1 := by
   have := h.isProbabilityMeasure
   exact le_antisymm (acceptProb_le_one p)
     ((acceptProb_zero h.measure_Iio_zero).symm.trans_le (acceptProb_antitone hp))
 
-/-- Posted-price revenue at `p ≥ 0` is `p * c / (p + c)`. -/
+/-- For the shifted equal-revenue law `μ` of scale `c` (`IsEqualRevenueLaw μ c`), posting a
+price `p ≥ 0` earns `p * acceptProb μ p = p * c / (p + c)`. -/
 theorem postedRevenue_eq {p : ℝ} (hp : 0 ≤ p) : p * acceptProb μ p = p * c / (p + c) := by
   rw [h.acceptProb_eq p hp, mul_div_assoc]
 
@@ -122,7 +124,8 @@ theorem postedRevenue_lt {p : ℝ} (hp : 0 ≤ p) : p * acceptProb μ p < c := b
   rw [h.postedRevenue_eq hp, div_lt_iff₀ (by linarith [h.c_pos])]
   nlinarith [h.c_pos]
 
-/-- Posted-price revenue `p ↦ p * acceptProb μ p` is strictly increasing on `[0, ∞)`. -/
+/-- For the shifted equal-revenue law `μ` of scale `c` (`IsEqualRevenueLaw μ c`), posted-price
+revenue `p ↦ p * acceptProb μ p` is strictly increasing on `[0, ∞)`. -/
 theorem strictMonoOn_postedRevenue : StrictMonoOn (fun p => p * acceptProb μ p) (Ici 0) := by
   intro p₁ hp₁ p₂ hp₂ hlt
   dsimp only
@@ -132,7 +135,8 @@ theorem strictMonoOn_postedRevenue : StrictMonoOn (fun p => p * acceptProb μ p)
   rw [div_lt_div_iff₀ h1 h2]
   nlinarith [sq_pos_of_pos h.c_pos]
 
-/-- Posted-price revenue `p * acceptProb μ p` tends to `c` as `p → ∞`. -/
+/-- For the shifted equal-revenue law `μ` of scale `c` (`IsEqualRevenueLaw μ c`), posted-price
+revenue `p * acceptProb μ p` tends to `c` as `p → ∞`. -/
 theorem tendsto_postedRevenue_atTop : Tendsto (fun p => p * acceptProb μ p) atTop (𝓝 c) := by
   have hlim : Tendsto (fun p : ℝ => c * (1 + c / p)⁻¹) atTop (𝓝 c) := by
     have hinv : Tendsto (fun p : ℝ => c / p) atTop (𝓝 0) :=
@@ -162,7 +166,8 @@ theorem not_isFiniteTriangularLaw : ¬ IsFiniteTriangularLaw μ := by
     rw [acceptProb, measureReal_def, hzero, ENNReal.toReal_zero]
   linarith
 
-/-- For `0 < u ≤ 1`, the quantile price at `u` is `c * (1 - u) / u`. -/
+/-- For the shifted equal-revenue law `μ` of scale `c` (`IsEqualRevenueLaw μ c`) and `0 < u ≤
+1`, the quantile price at `u` is `quantilePrice μ u = c * (1 - u) / u`. -/
 theorem quantilePrice_eq {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) :
     quantilePrice μ u = c * (1 - u) / u := by
   have := h.isProbabilityMeasure
@@ -178,7 +183,8 @@ theorem quantilePrice_eq {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) :
       constructor <;> intro h' <;> nlinarith
   rw [quantilePrice, hset, csSup_Iic]
 
-/-- For `0 < u ≤ 1`, the revenue curve at `u` is `c * (1 - u)`. -/
+/-- For the shifted equal-revenue law `μ` of scale `c` (`IsEqualRevenueLaw μ c`) and `0 < u ≤
+1`, the raw revenue curve at `u` is `revenueCurve μ u = c * (1 - u)`. -/
 theorem revenueCurve_eq {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) :
     revenueCurve μ u = c * (1 - u) := by
   rw [revenueCurve, h.quantilePrice_eq hu0 hu1]
@@ -195,7 +201,8 @@ theorem isRegular : IsRegular μ := by
     rw [he]; exact h1
   exact hlin.congr fun u hu => (h.revenueCurve_eq hu.1 hu.2).symm
 
-/-- Endpoint mass at infinity: `limitAtZero (revenueCurve μ) = c`. -/
+/-- For the shifted equal-revenue law `μ` of scale `c` (`IsEqualRevenueLaw μ c`), the right
+limit at quantile `0` of the raw revenue curve is `c`: `limitAtZero (revenueCurve μ) = c`. -/
 theorem limitAtZero_revenueCurve : limitAtZero (revenueCurve μ) = c := by
   have := h.isProbabilityMeasure
   have hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ revenueCurve μ x := fun x hx =>
@@ -212,7 +219,8 @@ theorem limitAtZero_revenueCurve : limitAtZero (revenueCurve μ) = c := by
     exact (h.revenueCurve_eq hu.1 hu.2.le).symm
   exact tendsto_nhds_unique hlim1 hlim2
 
-/-- Everywhere on `(0, 1)`, the right slope of `revenueCurve μ` is `-c < 0`. -/
+/-- For the shifted equal-revenue law `μ` of scale `c` (`IsEqualRevenueLaw μ c`) and `u ∈ (0,
+1)`, the right slope of `revenueCurve μ` at `u` is `-c`. -/
 theorem rightSlope_revenueCurve {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) :
     rightSlope (revenueCurve μ) u = -c := by
   unfold rightSlope
@@ -225,9 +233,9 @@ theorem rightSlope_revenueCurve {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) :
   exact (hderiv.congr_of_eventuallyEq heq (h.revenueCurve_eq hu0 hu1.le)).derivWithin
     (uniqueDiffWithinAt_Ioi u)
 
-/-- **Single-agent payment upper bound on an equal-revenue law (carrier form).** Every
-carrier-truthful, carrier-IR single-agent mechanism with `Q ∈ [0, 1]` on `S` and integrable `P`
-earns at most `c`. -/
+/-- **Single-agent payment upper bound (carrier form).** For the shifted equal-revenue law `μ`
+of scale `c` (`IsEqualRevenueLaw μ c`) and a full-measure carrier `S`, every carrier-truthful,
+carrier-IR single-agent mechanism with `Q ∈ [0, 1]` on `S` and integrable `P` earns at most `c`. -/
 theorem integral_payment_le_support {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
     (hQ : ∀ t ∈ S, Q t ∈ Icc (0 : ℝ) 1) (hIR : ∀ t ∈ S, 0 ≤ truthfulUtility Q P t)
@@ -254,10 +262,10 @@ theorem integral_payment_le_support {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ 
     exact integral_nonpos_of_ae hle
   nlinarith [h.c_pos]
 
-/-- **Single-agent payment upper bound on an equal-revenue law (almost-everywhere form).**
-Suppose that for `μ`-almost every type `t`, truthful reporting dominates every nonnegative
-report, `Q t ∈ [0, 1]` and truthful utility is nonnegative, and that `P` is integrable. Then
-the expected payment `∫ P ∂μ` is at most `c`. -/
+/-- **Single-agent payment upper bound (almost-everywhere form).** For the shifted equal-revenue
+law `μ` of scale `c` (`IsEqualRevenueLaw μ c`), suppose that for `μ`-almost every type `t`,
+truthful reporting dominates every nonnegative report, `Q t ∈ [0, 1]` and truthful utility is
+nonnegative, and that `P` is integrable. Then the expected payment `∫ P ∂μ` is at most `c`. -/
 theorem integral_payment_le_ae {Q P : ℝ → ℝ}
     (hIC : ∀ᵐ t ∂μ, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t)
     (hQ : ∀ᵐ t ∂μ, Q t ∈ Icc (0 : ℝ) 1) (hIR : ∀ᵐ t ∂μ, 0 ≤ truthfulUtility Q P t)
@@ -400,12 +408,11 @@ private theorem le_of_postedRevenue_le {b : ℝ} (hb : ∀ p, 0 ≤ p → p * ac
     c ≤ b :=
   le_of_tendsto h.tendsto_postedRevenue_atTop ((eventually_ge_atTop 0).mono hb)
 
-/-- **Unattained revenue supremum on a carrier.** A single buyer has the shifted equal-revenue
-law `μ` of scale `c > 0`, with `Pr[V ≥ p] = c / (p + c)` for `p ≥ 0`. Consider mechanisms with
-integrable payments and some full-measure carrier on which the allocation lies in `[0, 1]`,
-truthful types weakly prefer truth to every report in the carrier, and truthful utility is
-nonnegative. Expected payments have least upper bound `c`. Finite posted prices approach `c`;
-no mechanism in this class earns `c`, by `integral_payment_lt_support`. -/
+/-- **Revenue supremum on a carrier.** For the shifted equal-revenue law `μ` of scale `c > 0`
+(`IsEqualRevenueLaw μ c`), consider mechanisms with integrable payments and some full-measure
+carrier on which the allocation lies in `[0, 1]`, truthful types weakly prefer truth to every
+report in the carrier, and truthful utility is nonnegative. Expected payments have least upper
+bound `c`. -/
 theorem isLUB_integral_payment_support :
     IsLUB {R | ∃ (S : Set ℝ) (Q P : ℝ → ℝ), μ Sᶜ = 0 ∧
         (∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t) ∧
@@ -418,12 +425,11 @@ theorem isLUB_integral_payment_support :
       fun t _ => postedPrice_mem p t, fun t _ => postedPrice_ir t, h.integrable_postedPrice p,
       integral_postedPrice (μ := μ) p⟩
 
-/-- **Unattained revenue supremum with almost-everywhere incentives.** A single buyer has the
-shifted equal-revenue law `μ` with scale `c > 0`. Among mechanisms with integrable payments,
+/-- **Revenue supremum with almost-everywhere incentives.** For the shifted equal-revenue law
+`μ` of scale `c > 0` (`IsEqualRevenueLaw μ c`), consider mechanisms with integrable payments,
 allocation in `[0, 1]` and nonnegative truthful utility almost everywhere, and truthfulness for
-almost every type against every nonnegative report, expected payments have least upper bound
-`c`. Posted prices approach this value. By `integral_payment_lt_ae` no member of the class
-attains it. This says nothing about nonattainment with additional bidders. -/
+almost every type against every nonnegative report. Expected payments have least upper bound
+`c`. -/
 theorem isLUB_integral_payment_ae :
     IsLUB {R | ∃ Q P : ℝ → ℝ,
         (∀ᵐ t ∂μ, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t) ∧
