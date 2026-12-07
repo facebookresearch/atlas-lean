@@ -29,7 +29,9 @@ open scoped NNReal ENNReal
 
 abbrev Configuration (N : ℕ) := Fin N → Fin 2
 
-/-- All graphical channels, including arrows from an individual to itself. -/
+/-- A graphical channel on `N` individuals: a neutral arrow from a tail to a tip, a selective
+arrow from a tail to a tip, or a mutation mark at an individual with a destination type `0` or
+`1`. Arrows from an individual to itself are included. -/
 inductive Channel (N : ℕ)
   | neutral (tail tip : Fin N)
   | selective (tail tip : Fin N)
@@ -40,14 +42,20 @@ instance (N : ℕ) : MeasurableSpace (Channel N) := ⊤
 
 abbrev EventStream (N : ℕ) := ℕ → ℝ≥0 × Channel N
 
-/-- The rate of a channel is independent of the type configuration. -/
+/-- The rate of a channel, for population size `N`, selection rate `s`, mutation rate `u` and
+mutation probabilities `ν`: `1 / (2 N)` for each neutral arrow, `s / N` for each selective arrow,
+and `u ν(a)` for each mutation mark with destination type `a`. It does not depend on the type
+configuration. -/
 noncomputable def channelRate (N : ℕ) (s u : ℝ≥0) (ν : Fin 2 → ℝ≥0) : Channel N → ℝ≥0
   | .neutral _ _ => 1 / (2 * N)
   | .selective _ _ => s / N
   | .mutation _ a => u * ν a
 
-/-- `viability = false` uses a selective arrow when its tail has type `0`;
-`viability = true` uses it when its tip has type `1`. -/
+/-- The effect of one channel on a configuration `x`. At a neutral arrow from `i` to `j`, the
+tip `j` takes the type of the tail `i`. A selective arrow from `i` to `j` is used when its tail has
+type `0` in the fecundity reading, or when its tip has type `1` in the viability reading; a used
+selective arrow gives `j` the type of `i`, and an unused one changes nothing. At a mutation mark
+at `i` with destination type `a`, the individual `i` takes type `a`. -/
 def update (N : ℕ) (viability : Bool) (e : Channel N) (x : Configuration N) :
     Configuration N :=
   match e with
@@ -56,7 +64,9 @@ def update (N : ℕ) (viability : Bool) (e : Channel N) (x : Configuration N) :
       if (if viability then x j = 1 else x i = 0) then Function.update x j (x i) else x
   | .mutation i a => Function.update x i a
 
-/-- The first `k` events are read in their stream order, including no-op events. -/
+/-- The configuration obtained from `x` by applying, in stream order, the channels of the first
+`k` events of the stream, each as `update` does in the given reading. Events that change nothing
+count among the `k`. -/
 def stateAfter (N : ℕ) (viability : Bool) (g : EventStream N) (x : Configuration N) :
     ℕ → Configuration N
   | 0 => x
@@ -68,18 +78,29 @@ noncomputable def eventCount (N : ℕ) (g : EventStream N) (t : ℝ≥0) : ℕ :
 noncomputable def channelCount (N : ℕ) (g : EventStream N) (e : Channel N) (t : ℝ≥0) : ℕ :=
   {k : ℕ | (g k).1 ≤ t ∧ (g k).2 = e}.ncard
 
-/-- On strictly increasing, positive, locally finite streams, this reads exactly the events
-in `(0,t]`. On other streams, `Set.ncard` and the recursion retain their totalized values. -/
+/-- The configuration at time `t` read from `x`: the channels of the first `m` events of the
+stream are applied to `x` in stream order, where `m` is the number of events at times at most `t`,
+and `m = 0` when there are infinitely many. For a stream with strictly increasing positive times
+and finitely many events in every bounded time interval, these are exactly the events in
+`(0, t]`. -/
 noncomputable def readPath (N : ℕ) (viability : Bool) (g : EventStream N)
     (x : Configuration N) (t : ℝ≥0) : Configuration N :=
   stateAfter N viability g x (eventCount N g t)
 
-/-- The reproduction rate in the fecundity reading, or death rate in the viability reading. -/
+/-- The rate of an individual of type `a` with selection rate `s`. In the fecundity reading it is
+the reproduction rate, `1/2 + s` for type `0` and `1/2` for type `1`; in the viability reading it
+is the death rate, `1/2 + s` for type `1` and `1/2` for type `0`. -/
 noncomputable def individualRate (viability : Bool) (s : ℝ≥0) (a : Fin 2) : ℝ≥0 :=
   1 / 2 + if (if viability then a = 1 else a = 0) then s else 0
 
-/-- The Moran generator: an offspring inherits the tail's type and uniformly replaces a tip;
-mutation chooses destination `a` with weight `ν a`. No-op events have zero contribution. -/
+/-- The Moran generator applied to a function `f` of the configuration, at `x`, for population size
+`N`, selection rate `s`, mutation rate `u` and mutation probabilities `ν`. For each ordered pair
+`(i, j)` of individuals, `i = j` included, `j` takes the type of `i` at rate `r / N`, where `r` is
+the individual rate of the type of `i` in the fecundity reading and of the type of `j` in the
+viability reading; and each individual `i` takes type `a` at rate `u ν(a)`. Thus the value is
+`∑ i, ∑ j, (r / N) (f (x[j ↦ x i]) - f x) + ∑ i, ∑ a, u ν(a) (f (x[i ↦ a]) - f x)`, where
+`x[j ↦ b]` is `x` with the type of `j` set to `b`; a change that leaves `x` as it is contributes
+zero. -/
 noncomputable def moranGenerator (N : ℕ) (viability : Bool) (s u : ℝ≥0)
     (ν : Fin 2 → ℝ≥0) (f : Configuration N → ℝ) (x : Configuration N) : ℝ :=
   (∑ i : Fin N, ∑ j : Fin N,
@@ -92,7 +113,9 @@ noncomputable def moranMatrix (N : ℕ) (viability : Bool) (s u : ℝ≥0)
   classical
   exact fun x y => moranGenerator N viability s u ν (fun z => if z = y then 1 else 0) x
 
-/-- The finite-state continuous-time Moran transition matrix `exp(t Q)`. -/
+/-- The transition matrix `exp(t Q)` at time `t` of the finite-state continuous-time Moran chain,
+where `Q` is its rate matrix: `Q(x, y)` is the Moran generator, for the same reading and parameters
+`N`, `s`, `u` and `ν`, applied to the indicator function of `y` and evaluated at `x`. -/
 noncomputable def moranTransition (N : ℕ) (viability : Bool) (s u : ℝ≥0)
     (ν : Fin 2 → ℝ≥0) (t : ℝ≥0) : Matrix (Configuration N) (Configuration N) ℝ := by
   classical
