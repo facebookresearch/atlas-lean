@@ -2,7 +2,7 @@
 
 Pair-based STDP modifies each synaptic weight as a sum over pre- and postsynaptic spike pairs weighted by an asymmetric temporal kernel that potentiates causal pre-before-post pairs and depresses anticausal post-before-pre pairs.
 
-**Definition.** Fix positive potentiation and depression amplitudes $A_+ > 0, A_- > 0$, positive time constants $\tau_+ > 0, \tau_- > 0$, and a synaptic weight cap $w_{\max} > 0$. The *asymmetric exponential pair-based STDP learning window* $W : \mathbb{R} \to \mathbb{R}$ is defined as a function of the spike-time difference $\Delta t = t_{\mathrm{post}} - t_{\mathrm{pre}}$ by
+**Definition.** Fix positive potentiation and depression amplitudes $A_+ > 0, A_- > 0$, positive time constants $\tau_+ > 0, \tau_- > 0$, a synaptic weight cap $w_{\max} > 0$, and an initial weight $w_j \in [0, w_{\max}]$. The *asymmetric exponential pair-based STDP learning window* $W : \mathbb{R} \to \mathbb{R}$ is defined as a function of the spike-time difference $\Delta t = t_{\mathrm{post}} - t_{\mathrm{pre}}$ by
 
 $$
 W(\Delta t) = \begin{cases} A_+\, e^{-\Delta t / \tau_+}, & \Delta t > 0, \\ -A_-\, e^{\Delta t / \tau_-}, & \Delta t < 0, \end{cases}

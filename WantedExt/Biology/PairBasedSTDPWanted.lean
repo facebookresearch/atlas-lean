@@ -23,7 +23,8 @@ noncomputable def learningWindow (APlus AMinus tauPlus tauMinus s : ℝ) : ℝ :
   else if s < 0 then -AMinus * Real.exp (s / tauMinus)
   else 0
 
-/-- A pair stores the presynaptic time first and the postsynaptic time second. -/
+/-- The application time of a spike pair, stored with the presynaptic time first and the
+postsynaptic time second: the later of the two spike times, `max pair.1 pair.2`. -/
 def applicationTime (pair : ℝ × ℝ) : ℝ :=
   max pair.1 pair.2
 
