@@ -2,7 +2,7 @@
 
 The COS method prices a European option from the characteristic function $\varphi(\omega; x)$ of the log-price at
 maturity: on a truncation interval $[a, b]$ the transition density is replaced by its Fourier-cosine series, whose
-coefficients are read off from $\varphi$, so that the price becomes the finite sum
+coefficients are read off from $\varphi$, so that the price is approximated by the finite sum
 
 $$
 e^{-r\Delta t}\sum_{k=0}^{N-1}{}' \operatorname{Re}\{\varphi(\frac{k\pi}{b-a}; x)e^{-ik\pi a/(b-a)}\}V_k,

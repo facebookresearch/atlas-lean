@@ -12,13 +12,13 @@ $$
 
 and the CGMY Lévy measure is $\nu(dx) = k_{\mathrm{CGMY}}(x)\,dx$ on $\mathbb{R}\setminus\{0\}$. It is a Lévy measure:
 $\int_{\mathbb{R}\setminus\{0\}}\min(1, x^2)\,\nu(dx) < \infty$, the condition $Y < 2$ giving integrability of $x^2$ near
-$0$ and the exponential factors giving integrability away from $0$. A *CGMY process* is a Lévy process (a process with
-independent and stationary increments) without Gaussian component whose Lévy measure is $\nu$; this page does not assert that
+$0$ and the exponential factors giving integrability away from $0$. A *CGMY process* is a [Lévy process](../../levy-processes-and-functional-limits/levy-process-definition.md) without Gaussian component whose [generating triplet](../../levy-processes-and-functional-limits/levy-khintchine-uniqueness-and-multivariate.md) has Lévy measure $\nu$; this page does not assert that
 one exists.
 
 ## Depends on
 
-None. Every notion the statement uses is defined on this page.
+- [Lévy process](../../levy-processes-and-functional-limits/levy-process-definition.md)
+- [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](../../levy-processes-and-functional-limits/levy-khintchine-uniqueness-and-multivariate.md)
 
 ## Proof depends on
 
