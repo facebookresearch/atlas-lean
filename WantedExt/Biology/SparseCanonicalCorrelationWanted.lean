@@ -26,16 +26,19 @@ open Cslib.MachineLearning.LeastSquares
 noncomputable def squareLength {p : ℕ} (w : Fin p → ℝ) : ℝ :=
   ∑ i, w i ^ 2
 
-/-- The diagonal CCA constraint for one weight vector. -/
+/-- A weight vector `w` is feasible for the bound `c` when its squared Euclidean length is at most
+`1` and its `ℓ₁` norm `∑ i, |w i|` is at most `c` (the diagonal CCA constraint). -/
 def Feasible {p : ℕ} (c : ℝ) (w : Fin p → ℝ) : Prop :=
   squareLength w ≤ 1 ∧ ∑ i, |w i| ≤ c
 
-/-- The CCA cross product objective. -/
+/-- The CCA cross-product objective `uᵀ C v`, that is `u ⬝ᵥ (C *ᵥ v)`, for a cross-product matrix
+`C` and weight vectors `u` and `v`. -/
 noncomputable def objective {p₁ p₂ : ℕ} (C : Matrix (Fin p₁) (Fin p₂) ℝ)
     (u : Fin p₁ → ℝ) (v : Fin p₂ → ℝ) : ℝ :=
   u ⬝ᵥ (C *ᵥ v)
 
-/-- The scalar lasso certificate and its exact threshold sparsity rule. -/
+/-- For `t ≥ 0`, the soft threshold `softThreshold t z` minimizes `(z - s) ^ 2 + 2 * t * |s|` over
+all real `s`, and it is `0` when `|z| ≤ t`. -/
 theorem softThreshold_certificate (t z : ℝ) (ht : 0 ≤ t) :
     (∀ s : ℝ, (z - softThreshold t z) ^ 2 + 2 * t * |softThreshold t z| ≤
       (z - s) ^ 2 + 2 * t * |s|) ∧ (|z| ≤ t → softThreshold t z = 0) := by
@@ -162,7 +165,8 @@ structure Workflow {n p₁ p₂ m k : ℕ} (G : Matrix (Fin n) (Fin p₁) ℝ)
     | some q => fits.Valid q ∧ (∀ j, fits.Valid j → fits.score j ≤ fits.score q) ∧
         ∀ j, fits.Valid j → fits.score j = fits.score q → q ≤ j
 
-/-- The three tissue expression features of a successful fit, in canonical-pair order. -/
+/-- The three expression features `X *ᵥ ω₂⁽ʳ⁾`, `r = 1, 2, 3`, of the selected grid point's fits, in
+canonical-pair order; `none` when no grid point is valid. -/
 noncomputable def Workflow.features {n p₁ p₂ m k : ℕ}
     {G : Matrix (Fin n) (Fin p₁) ℝ} {X : Matrix (Fin n) (Fin p₂) ℝ}
     {grid : Fin m → ℝ × ℝ} {permutations : Fin k → Equiv.Perm (Fin n)}
