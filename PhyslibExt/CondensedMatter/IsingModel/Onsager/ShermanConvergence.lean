@@ -77,25 +77,36 @@ private lemma factorMajorant_tail (q : ℝ) (n : ℕ) :
   ring
 
 omit [DecidableEq E] in
-lemma ons_summable_factorMajorant (q : ℝ) (hq : 0 ≤ q)
+/-- For a finite type `E` and a real `q` with `0 ≤ q` and `|E| q < 1`, the series over
+`m : ℕ` whose `m`th term is the sum of `ons_factorMajorant q (List.ofFn f)` over
+`f : Fin m → E` converges to `|E|² q / (1 - |E| q)`. -/
+private lemma hasSum_factorMajorant_fibres (q : ℝ) (hq : 0 ≤ q)
     (hsmall : (Fintype.card E : ℝ) * q < 1) :
-    Summable (ons_factorMajorant q : List E → ℝ) := by
+    HasSum (fun m : ℕ => ∑' f : Fin m → E, ons_factorMajorant q (List.ofFn f))
+      ((Fintype.card E : ℝ) ^ 2 * q / (1 - (Fintype.card E : ℝ) * q)) := by
   let C : ℝ := Fintype.card E
   have hC : 0 ≤ C := by positivity
   have hCq : ‖C * q‖ < 1 := by
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hC hq)]
     exact hsmall
-  have hgeo : Summable fun n : ℕ => (C * q) ^ n :=
-    summable_geometric_of_norm_lt_one hCq
   let J : ℕ → ℝ := fun m =>
     if m < 2 then 0 else C ^ m * q ^ (m - 1)
-  have htail : Summable fun n => J (n + 2) := by
-    have hmul := hgeo.mul_left (C ^ 2 * q)
-    apply hmul.congr
-    intro n
-    simp only [J, ite_eq_right (by omega : ¬ n + 2 < 2)]
-    exact (factorMajorant_tail (E := E) q n).symm
-  have hJ : Summable J := (summable_nat_add_iff 2).mp htail
+  have hfun : (fun m => ∑' f : Fin m → E,
+      ons_factorMajorant q (List.ofFn f)) = J := by
+    funext m
+    rw [tsum_fintype, ons_sum_factorMajorant_length]
+  have hprefix : ∑ i ∈ Finset.range 2, J i = 0 := by
+    simp [J, Finset.sum_range_succ]
+  rw [hfun, ← hasSum_nat_add_iff' 2, hprefix, sub_zero, div_eq_mul_inv]
+  convert (hasSum_geometric_of_norm_lt_one hCq).mul_left (C ^ 2 * q) using 1
+  funext n
+  simp only [J, ite_eq_right (by omega : ¬ n + 2 < 2)]
+  exact factorMajorant_tail (E := E) q n
+
+omit [DecidableEq E] in
+lemma ons_summable_factorMajorant (q : ℝ) (hq : 0 ≤ q)
+    (hsmall : (Fintype.card E : ℝ) * q < 1) :
+    Summable (ons_factorMajorant q : List E → ℝ) := by
   let equiv : (Sigma fun m : ℕ => Fin m → E) ≃ List E :=
     (List.equivSigmaTuple : List E ≃ Sigma fun m : ℕ => Fin m → E).symm
   apply equiv.summable_iff.mp
@@ -103,14 +114,7 @@ lemma ons_summable_factorMajorant (q : ℝ) (hq : 0 ≤ q)
   constructor
   · intro m
     exact (hasSum_fintype _).summable
-  · change Summable fun m => ∑' f : Fin m → E,
-        ons_factorMajorant q (List.ofFn f)
-    have hfun : (fun m => ∑' f : Fin m → E,
-        ons_factorMajorant q (List.ofFn f)) = J := by
-      funext m
-      rw [tsum_fintype, ons_sum_factorMajorant_length]
-    rw [hfun]
-    exact hJ
+  · exact (hasSum_factorMajorant_fibres q hq hsmall).summable
   intro p
   change 0 ≤ ons_factorMajorant q (List.ofFn p.2)
   unfold ons_factorMajorant
@@ -124,31 +128,11 @@ lemma ons_tsum_factorMajorant (q : ℝ) (hq : 0 ≤ q)
     (∑' s : List E, ons_factorMajorant q s) =
       (Fintype.card E : ℝ) ^ 2 * q /
         (1 - (Fintype.card E : ℝ) * q) := by
-  let C : ℝ := Fintype.card E
-  have hC : 0 ≤ C := by positivity
-  have hCq : ‖C * q‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hC hq)]
-    exact hsmall
   have hmajor := ons_summable_factorMajorant (E := E) q hq hsmall
   let equiv : (Sigma fun m : ℕ => Fin m → E) ≃ List E :=
     (List.equivSigmaTuple : List E ≃ Sigma fun m : ℕ => Fin m → E).symm
   have hsigma : Summable (ons_factorMajorant q ∘ equiv) :=
     equiv.summable_iff.mpr hmajor
-  let J : ℕ → ℝ := fun m =>
-    if m < 2 then 0 else C ^ m * q ^ (m - 1)
-  have hJ : Summable J := by
-    have hs := hsigma.sigma
-    have hfun : (fun m => ∑' f : Fin m → E,
-        ons_factorMajorant q (List.ofFn f)) = J := by
-      funext m
-      rw [tsum_fintype, ons_sum_factorMajorant_length]
-    change Summable fun m => ∑' f : Fin m → E,
-      ons_factorMajorant q (List.ofFn f) at hs
-    rw [hfun] at hs
-    exact hs
-  have hprefix : ∑ i ∈ Finset.range 2, J i = 0 := by
-    rw [show Finset.range 2 = {0, 1} by decide]
-    simp [J]
   calc
     (∑' s : List E, ons_factorMajorant q s) =
         ∑' p : Sigma fun m : ℕ => Fin m → E,
@@ -158,22 +142,7 @@ lemma ons_tsum_factorMajorant (q : ℝ) (hq : 0 ≤ q)
           ons_factorMajorant q (List.ofFn f) := by
             simpa only [equiv, List.equivSigmaTuple_symm_apply,
               Function.comp_apply] using hsigma.tsum_sigma
-    _ = ∑' m : ℕ, J m := by
-          apply tsum_congr
-          intro m
-          rw [tsum_fintype, ons_sum_factorMajorant_length]
-    _ = ∑' n : ℕ, J (n + 2) := by
-          have htail := hJ.sum_add_tsum_nat_add 2
-          rw [hprefix, zero_add] at htail
-          exact htail.symm
-    _ = ∑' n : ℕ, C ^ 2 * q * (C * q) ^ n := by
-          apply tsum_congr
-          intro n
-          simp only [J, ite_eq_right (by omega : ¬ n + 2 < 2)]
-          exact factorMajorant_tail (E := E) q n
-    _ = C ^ 2 * q * (1 - C * q)⁻¹ := by
-          rw [tsum_mul_left, tsum_geometric_of_norm_lt_one hCq]
-    _ = _ := by simp only [C, div_eq_mul_inv]
+    _ = _ := (hasSum_factorMajorant_fibres q hq hsmall).tsum_eq
 
 /-! ## B. First-return weights -/
 
@@ -236,6 +205,15 @@ lemma ons_tsum_norm_firstReturnWeight_le
         hmajor
     _ = _ := ons_tsum_factorMajorant (E := E) q hq hcard
 
+/-- If `1 ≤ C` and `q < (2 C²)⁻¹`, then `C q < 1` and `C² q < 1 - C q`. -/
+private lemma mul_lt_one_and_sq_mul_lt_of_lt_inv {C q : ℝ} (hC : 1 ≤ C)
+    (hsmall : q < (2 * C ^ 2)⁻¹) : C * q < 1 ∧ C ^ 2 * q < 1 - C * q := by
+  have hden : 0 < 2 * C ^ 2 := by positivity
+  have hmul : q * (2 * C ^ 2) < 1 := by
+    rw [inv_eq_one_div] at hsmall
+    exact (lt_div_iff₀ hden).mp hsmall
+  constructor <;> nlinarith
+
 lemma ons_firstReturnWeight_small
     (Lambda : Matrix E E ℂ) (e r : E) (q : ℝ)
     (hq : 0 ≤ q) (hentry : ∀ i j, ‖Lambda i j‖ ≤ q)
@@ -246,16 +224,11 @@ lemma ons_firstReturnWeight_small
   have hC1 : 1 ≤ C := by
     dsimp [C]
     exact_mod_cast (Fintype.card_pos_iff.mpr ⟨e⟩)
-  have hden : 0 < 2 * C ^ 2 := by positivity
-  have hmul : q * (2 * C ^ 2) < 1 := by
-    rw [inv_eq_one_div] at hsmall
-    exact (lt_div_iff₀ hden).mp hsmall
-  have hC0 : 0 ≤ C := le_trans zero_le_one hC1
-  have hcard : C * q < 1 := by nlinarith [mul_nonneg hq hC0]
+  obtain ⟨hcard, hsq⟩ := mul_lt_one_and_sq_mul_lt_of_lt_inv hC1 hsmall
   have hdenom : 0 < 1 - C * q := sub_pos.mpr hcard
   have hratio : C ^ 2 * q / (1 - C * q) < 1 := by
     rw [div_lt_one hdenom]
-    nlinarith [mul_nonneg hq hC0]
+    exact hsq
   have hsum := ons_firstReturnWeight_converges Lambda e r q hq hentry hcard
   refine ⟨hsum, ?_⟩
   exact lt_of_le_of_lt
@@ -375,19 +348,11 @@ lemma ons_summable_filteredLoopSeries (Lambda : Matrix E E ℂ) (q : ℝ)
 lemma ons_Sherman_card_mul_small (L : ℕ) [NeZero L]
     {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) (ons_ShermanRadius L)) :
     (Fintype.card (ons_Dart L) : ℝ) * ‖x‖ < 1 := by
-  let C : ℝ := Fintype.card (ons_Dart L)
-  have hC1 : 1 ≤ C := by
-    dsimp [C]
+  have hC1 : 1 ≤ (Fintype.card (ons_Dart L) : ℝ) := by
     exact_mod_cast (Fintype.card_pos_iff.mpr
       ⟨(((0, 0), 0) : ons_Dart L)⟩)
-  have hC0 : 0 ≤ C := le_trans zero_le_one hC1
-  have hden : 0 < 2 * C ^ 2 := by positivity
-  have hmul : x * (2 * C ^ 2) < 1 := by
-    have h := hx.2
-    rw [ons_ShermanRadius, inv_eq_one_div] at h
-    exact (lt_div_iff₀ hden).mp h
   rw [Real.norm_eq_abs, abs_of_pos hx.1]
-  nlinarith [mul_nonneg hx.1.le hC0]
+  exact (mul_lt_one_and_sq_mul_lt_of_lt_inv hC1 hx.2).1
 
 lemma ons_KWmat_eq_phase_zero (L : ℕ) (x omega : ℂ) :
     ons_KWmat L x omega =
