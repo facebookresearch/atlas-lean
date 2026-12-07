@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FreeGroupPermutationFiniteOrbitsKourovka12Problem10.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "68da96d39a136242938344ae07ae93d722e2a67307382f7265e2547a07ce0385", "rationale": "Moved `freeGroupEmbedsFiniteOrbits` from WantedExt/GroupTheory/FreeGroupPermutationFiniteOrbitsKourovka12Problem10Wanted.lean when `freeGroupEmbedsFiniteOrbits_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
