@@ -10,7 +10,7 @@ It is multilinear in each block of variables, and for $x,y\in\{0,1\}^{s}$ it equ
 
 ## Depends on
 
-- [Multilinear extension of a Boolean function](../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
+- [Multilinear extension of a Boolean function](../../../../TheoryOfComputation/structural-complexity/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
 
 ## Sources
 

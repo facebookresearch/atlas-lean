@@ -13,11 +13,11 @@ The proof has two independent parts: [MAXIMUM FIXED-LENGTH DISJOINT PATHS belong
 ## Depends on
 
 - [The decision problem MAXIMUM FIXED-LENGTH DISJOINT PATHS with a fixed path length](fixed-length-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MAXIMUM FIXED-LENGTH DISJOINT PATHS belongs to NP for every fixed `K ≥ 4`](maximum-fixed-length-disjoint-paths-fixe-2.md)
 - [SAT reduces to MAXIMUM FIXED-LENGTH DISJOINT PATHS for every fixed `K ≥ 4`](sat-dec-poly-many-one-red-maximum-fixed.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

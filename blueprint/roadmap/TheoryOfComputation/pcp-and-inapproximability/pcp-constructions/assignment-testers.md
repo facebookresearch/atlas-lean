@@ -18,7 +18,7 @@ reduces the alphabet of a constraint graph by composition.
 ## Depends on
 
 - [2CSP instances](../dinur-s-gap-amplification/cspinstance.md)
-- [Evaluation of a flat Boolean circuit](../../complexity-classes/time-and-space-complexity-classes/circuit-eval.md)
+- [Evaluation of a flat Boolean circuit](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/circuit-eval.md)
 
 ## Sources
 

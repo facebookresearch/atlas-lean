@@ -9,13 +9,13 @@ The proof has two independent parts: [OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p
 ## Depends on
 
 - [TWO-MACHINE UNIT-TIME OPEN SHOP WITH DELAYS AND RELEASE DATES, TOTAL COMPLETION TIME as a decision problem](unit-open-shop-transportation-delays-rel-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i;r_i|∑ C_i` belongs to NP](unit-open-shop-transportation-delays-rel-3-2.md)
 - [SAT reduces to OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i;r_i|∑ C_i`](sat-dec-poly-many-one-red-unit-open-shop-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

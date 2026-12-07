@@ -9,13 +9,13 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE TOTAL TARDINESS WIT
 ## Depends on
 
 - [SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES as a decision problem](total-tardiness-with-release-times-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES belongs to NP](part-03/total-tardiness-with-release-times-mem-n.md)
 - [SAT reduces to SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES](part-03/sat-dec-poly-many-one-red-total-tardines.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

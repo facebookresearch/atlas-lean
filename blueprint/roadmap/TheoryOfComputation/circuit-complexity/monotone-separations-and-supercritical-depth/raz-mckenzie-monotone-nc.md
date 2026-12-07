@@ -8,7 +8,7 @@ By the monotone Karchmer-Wigderson theorem, monotone depth equals the communicat
 
 ## Depends on
 
-- [Monotone circuits](../../complexity-classes/time-and-space-complexity-classes/is-monotone-circuit.md)
+- [Monotone circuits](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-monotone-circuit.md)
 
 ## Proof depends on
 

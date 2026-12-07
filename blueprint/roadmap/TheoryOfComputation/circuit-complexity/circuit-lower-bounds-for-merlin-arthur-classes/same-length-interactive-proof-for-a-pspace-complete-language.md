@@ -16,9 +16,9 @@ In the language of program checking, $L$ has a function-restricted interactive p
 
 ## Depends on
 
-- [Polynomial space for decision problems](../../complexity-classes/time-and-space-complexity-classes/pspace.md)
-- [The class IP](../../complexity-classes/time-and-space-complexity-classes/ip.md)
-- [Polynomial-time many-one reduction](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [Polynomial space for decision problems](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
+- [The class IP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/ip.md)
+- [Polynomial-time many-one reduction](../../structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
 

@@ -9,7 +9,7 @@ Williams's $\mathrm{ACC}^0$-SAT algorithm runs in time $2^{n - n^{\delta}}$ for 
 ## Depends on
 
 - [Nondeterministic quasi-polynomial time](nqp-class.md)
-- [The class $\mathsf{ACC}^0$](../../complexity-classes/time-and-space-complexity-classes/acc0.md)
+- [The class $\mathsf{ACC}^0$](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/acc0.md)
 
 ## Proof depends on
 

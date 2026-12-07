@@ -10,13 +10,13 @@ The proof has two independent parts: [HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPH
 ## Depends on
 
 - [HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS as a decision problem](hamiltonian-circuit-directed-path-graphs.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS belongs to NP](hamiltonian-circuit-directed-path-graphs-2-2.md)
 - [SAT reduces to HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS](sat-dec-poly-many-one-red-hamiltonian-ci.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -10,13 +10,13 @@ The proof has two independent parts: [HAMILTONIAN PATH on cubic planar graphs be
 ## Depends on
 
 - [HAMILTONIAN PATH on cubic planar graphs as a decision problem](hamiltonian-path-cubic-planar-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [HAMILTONIAN PATH on cubic planar graphs belongs to NP](hamiltonian-path-cubic-planar-mem-np.md)
 - [SAT reduces to HAMILTONIAN PATH on cubic planar graphs](sat-dec-poly-many-one-red-hamiltonian-pa.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

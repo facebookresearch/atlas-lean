@@ -9,7 +9,7 @@ The proof has two independent parts: [BIN PACKING belongs to NP for every fixed 
 ## Depends on
 
 - [Bin Packing Fixed Bins Dec](bin-packing-fixed-bins-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

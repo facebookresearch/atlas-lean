@@ -21,7 +21,7 @@ Compression generalizes polynomial kernelization from parameterized complexity, 
 ## Depends on
 
 - [Parameterized problems](param-problem.md)
-- [Polynomial-time computable functions](../the-classes-p-np-and-conp/is-poly-time.md)
+- [Polynomial-time computable functions](../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/is-poly-time.md)
 
 ## Proof depends on
 

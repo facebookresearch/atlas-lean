@@ -9,13 +9,13 @@ The proof has two independent parts: [TWO-PROCESSOR NO-WAIT OPEN-SHOP SCHEDULING
 ## Depends on
 
 - [TWO-PROCESSOR NO-WAIT OPEN-SHOP SCHEDULING as a decision problem](two-processor-no-wait-open-shop-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [TWO-PROCESSOR NO-WAIT OPEN-SHOP SCHEDULING belongs to NP](two-processor-no-wait-open-shop-mem-np.md)
 - [SAT reduces to TWO-PROCESSOR NO-WAIT OPEN-SHOP SCHEDULING](sat-dec-poly-many-one-red-two-processor-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

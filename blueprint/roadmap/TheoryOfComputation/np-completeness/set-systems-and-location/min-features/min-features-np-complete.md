@@ -12,7 +12,7 @@ The proof has two independent parts: [MIN-FEATURES belongs to NP](min-features-m
 ## Depends on
 
 - [The decision problem MIN-FEATURES](min-features-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

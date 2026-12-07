@@ -11,7 +11,7 @@ By contrast, emptiness is decidable, and EXPSPACE-complete, for NFA[Cover-DVASS]
 ## Depends on
 
 - [History-constrained systems](history-constrained-systems.md)
-- [The class EXPSPACE](../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
+- [The class EXPSPACE](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)
 - [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Pushdown automaton](../../context-free-grammars-and-parsing/pushdown-automata/pda.md)
 

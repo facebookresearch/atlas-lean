@@ -9,7 +9,7 @@ The proof has two independent parts: [CHINESE POSTMAN FOR MIXED GRAPHS belongs t
 ## Depends on
 
 - [CHINESE POSTMAN FOR PLANAR MIXED GRAPHS OF DEGREE AT MOST 3 as a decision problem](chinese-postman-mixed-graphs-planar-degr.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

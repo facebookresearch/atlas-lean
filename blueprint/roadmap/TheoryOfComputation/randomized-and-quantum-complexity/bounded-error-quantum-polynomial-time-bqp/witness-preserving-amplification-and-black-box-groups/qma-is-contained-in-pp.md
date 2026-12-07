@@ -9,7 +9,7 @@ After in-place amplification to error $2^{-(m+2)}$, the acceptance probability o
 ## Depends on
 
 - [QMA for promise problems](../../local-hamiltonian-problem/qmapromise.md)
-- [Probabilistic polynomial time with unbounded error](../../../complexity-classes/time-and-space-complexity-classes/pp.md)
+- [Probabilistic polynomial time with unbounded error](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pp.md)
 
 ## Proof depends on
 

@@ -9,13 +9,13 @@ The proof has two independent parts: [PATHWIDTH OF BIPARTITE DISTANCE-HEREDITARY
 ## Depends on
 
 - [PATHWIDTH ON BIPARTITE DISTANCE-HEREDITARY GRAPHS as a decision problem](pathwidth-bipartite-distance-hereditary.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PATHWIDTH OF BIPARTITE DISTANCE-HEREDITARY GRAPHS belongs to NP](pathwidth-bipartite-distance-hereditary-2-2.md)
 - [SAT reduces to PATHWIDTH OF BIPARTITE DISTANCE-HEREDITARY GRAPHS](sat-dec-poly-many-one-red-pathwidth-bipa.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

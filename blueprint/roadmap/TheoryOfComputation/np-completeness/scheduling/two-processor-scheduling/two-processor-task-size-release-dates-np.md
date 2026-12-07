@@ -9,13 +9,13 @@ The proof has two independent parts: [TWO-PROCESSOR TASKS WITH RELEASE DATES `P2
 ## Depends on
 
 - [TWO-PROCESSOR SCHEDULING WITH TASK SIZES AND RELEASE DATES, MAKESPAN as a decision problem](two-processor-task-size-release-dates-de.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [TWO-PROCESSOR TASKS WITH RELEASE DATES `P2|r_i;size_i|Cmax` belongs to NP](two-processor-task-size-release-dates-me.md)
 - [SAT reduces to TWO-PROCESSOR TASKS WITH RELEASE DATES `P2|r_i;size_i|Cmax`](sat-dec-poly-many-one-red-two-processor-13.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

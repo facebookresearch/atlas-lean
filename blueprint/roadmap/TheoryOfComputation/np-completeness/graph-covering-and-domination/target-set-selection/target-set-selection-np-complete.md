@@ -9,7 +9,7 @@ The proof has two independent parts: [TARGET SET SELECTION belongs to NP](target
 ## Depends on
 
 - [TARGET SET SELECTION as a decision problem](target-set-selection-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

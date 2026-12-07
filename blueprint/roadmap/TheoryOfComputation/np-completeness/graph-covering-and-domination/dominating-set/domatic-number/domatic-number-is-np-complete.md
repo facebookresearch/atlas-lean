@@ -9,7 +9,7 @@ The proof has two independent parts: [DOMATIC NUMBER belongs to NP](domatic-numb
 ## Depends on
 
 - [Domatic Number Dec](domatic-number-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

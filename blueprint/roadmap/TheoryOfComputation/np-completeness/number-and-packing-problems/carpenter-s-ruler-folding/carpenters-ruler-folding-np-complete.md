@@ -9,7 +9,7 @@ The proof has two independent parts: [CARPENTER'S RULER FOLDING belongs to NP](c
 ## Depends on
 
 - [CARPENTER'S RULER FOLDING as a decision problem](carpenters-ruler-folding-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

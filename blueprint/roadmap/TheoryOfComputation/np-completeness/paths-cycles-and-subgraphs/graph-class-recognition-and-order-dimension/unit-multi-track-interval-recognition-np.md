@@ -9,13 +9,13 @@ The proof has two independent parts: [UNIT d-TRACK INTERVAL GRAPH RECOGNITION be
 ## Depends on
 
 - [Unit Multi Track Interval Recognition Dec](unit-multi-track-interval-recognition-de.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [UNIT d-TRACK INTERVAL GRAPH RECOGNITION belongs to NP for every fixed `d ≥ 2`](part-02/unit-multi-track-interval-recognition-me.md)
 - [SAT reduces to UNIT d-TRACK INTERVAL GRAPH RECOGNITION for every fixed `d ≥ 2`](part-02/sat-dec-poly-many-one-red-unit-multi-tra.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

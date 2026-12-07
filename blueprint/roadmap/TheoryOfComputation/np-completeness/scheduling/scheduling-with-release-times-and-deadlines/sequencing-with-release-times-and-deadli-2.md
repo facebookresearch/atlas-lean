@@ -9,7 +9,7 @@ The proof has two independent parts: [SEQUENCING WITH RELEASE TIMES AND DEADLINE
 ## Depends on
 
 - [SEQUENCING WITH RELEASE TIMES AND DEADLINES, TWO VALUES EACH as a decision problem](sequencing-with-release-times-and-deadli.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

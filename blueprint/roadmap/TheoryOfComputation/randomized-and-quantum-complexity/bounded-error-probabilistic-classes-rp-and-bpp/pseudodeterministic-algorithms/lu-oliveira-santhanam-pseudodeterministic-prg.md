@@ -9,11 +9,11 @@ The construction builds on the techniques behind the Fortnow–Santhanam hierarc
 ## Depends on
 
 - [Pseudodeterministic algorithms for search problems (Gat–Goldwasser)](pseudodeterministic-algorithm-for-search-problem.md)
-- [Pseudorandom generators against circuits](../../../pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-against-circuits.md)
+- [Pseudorandom generators against circuits](../../../pseudorandomness/pseudorandom-generators-and-derandomization/derandomization/pseudorandom-generators-against-circuits.md)
 
 ## Proof depends on
 
-- [Impagliazzo-Wigderson: exponential circuit hardness in E derandomizes BPP](../../../pseudorandomness-and-one-way-functions/nisan-wigderson.md)
+- [Impagliazzo-Wigderson: exponential circuit hardness in E derandomizes BPP](../../../pseudorandomness/pseudorandom-generators-and-derandomization/derandomization/nisan-wigderson.md)
 
 ## Sources
 

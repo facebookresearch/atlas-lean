@@ -10,7 +10,7 @@ The proof has two independent parts: [1-IN-3-SAT belongs to NP](one-in-three-sat
 ## Depends on
 
 - [The 1-in-3-SAT decision problem](one-in-three-sat-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

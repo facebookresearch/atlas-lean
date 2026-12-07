@@ -9,13 +9,13 @@ The proof has two independent parts: [DIRECTED BANDWIDTH belongs to NP for roote
 ## Depends on
 
 - [DIRECTED BANDWIDTH for rooted directed trees with out-degree at most 2 as a decision problem](directed-bandwidth-rooted-trees-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [DIRECTED BANDWIDTH belongs to NP for rooted directed trees with maximum in-degree 1 and maximum out-degree at most 2](directed-bandwidth-rooted-trees-mem-np.md)
 - [SAT reduces to DIRECTED BANDWIDTH for rooted directed trees with maximum in-degree 1 and maximum out-degree at most 2](sat-dec-poly-many-one-red-directed-bandw.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

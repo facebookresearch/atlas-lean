@@ -9,13 +9,13 @@ The proof has two independent parts: [INDEPENDENT SET on `K_3,3`-free graphs bel
 ## Depends on
 
 - [INDEPENDENT SET ON GRAPHS WITHOUT A SUBDIVIDED K_{3,3} as a decision problem](independent-set-k33-free-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [INDEPENDENT SET on `K_3,3`-free graphs belongs to NP](independent-set-k33-free-mem-np.md)
 - [SAT reduces to INDEPENDENT SET on `K_3,3`-free graphs](sat-dec-poly-many-one-red-independent-se-3.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

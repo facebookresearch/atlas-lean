@@ -8,7 +8,7 @@ Amplify in place to error $2^{-r}$ with $r = m + 2$ where $m = O(\log n)$ is the
 
 ## Depends on
 
-- [BQP](../../../complexity-classes/time-and-space-complexity-classes/bqp.md)
+- [BQP](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md)
 
 ## Proof depends on
 

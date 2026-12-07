@@ -9,13 +9,13 @@ The proof has two independent parts: [CHROMATIC INDEX of cubic graphs belongs to
 ## Depends on
 
 - [CHROMATIC INDEX 3 OF CUBIC GRAPHS as a decision problem](cubic-chromatic-index-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [CHROMATIC INDEX of cubic graphs belongs to NP](cubic-chromatic-index-mem-np.md)
 - [SAT reduces to CHROMATIC INDEX of cubic graphs](sat-dec-poly-many-one-red-cubic-chromati.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

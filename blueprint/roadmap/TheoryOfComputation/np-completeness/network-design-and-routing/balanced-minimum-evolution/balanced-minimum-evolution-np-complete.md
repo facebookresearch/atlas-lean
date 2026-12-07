@@ -9,7 +9,7 @@ The proof has two independent parts: [BALANCED MINIMUM EVOLUTION belongs to NP](
 ## Depends on
 
 - [BALANCED MINIMUM EVOLUTION as a decision problem](balanced-minimum-evolution-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

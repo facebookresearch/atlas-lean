@@ -9,7 +9,7 @@ Since $\mathsf{IP} = \mathsf{PSPACE}$ and $\mathsf{PSPACE}$ is closed under comp
 ## Depends on
 
 - [Polynomial-time Turing (Cook) reduction](polynomial-time-turing-reduction.md)
-- [Interactive-proof game](../../../complexity-classes/time-and-space-complexity-classes/ipgame.md)
+- [Interactive-proof game](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/ipgame.md)
 
 ## Proof depends on
 

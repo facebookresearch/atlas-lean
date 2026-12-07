@@ -8,7 +8,7 @@ Polynomial interactive oracle proofs are compiled the same way, by replacing eac
 
 - [Succinct arguments and SNARKs](succinct-arguments-and-snarks.md)
 - [Polynomial commitment schemes](polynomial-commitment-schemes.md)
-- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
 

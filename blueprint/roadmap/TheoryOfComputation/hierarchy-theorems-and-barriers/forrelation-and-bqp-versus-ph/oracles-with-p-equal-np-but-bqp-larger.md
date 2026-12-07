@@ -8,12 +8,12 @@ Combine the Raz-Tal distribution with a PSPACE-complete component that collapses
 
 ## Depends on
 
-- [The polynomial hierarchy](../../complexity-classes/time-and-space-complexity-classes/ph.md)
+- [The polynomial hierarchy](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ph.md)
 
 ## Proof depends on
 
 - [Raz-Tal: an oracle relative to which BQP is not contained in PH](oracle-separation-of-bqp-and-ph.md)
-- [The polynomial hierarchy is contained in PSPACE](../../complexity-classes/polynomial-hierarchy/ph-subset-pspace.md)
+- [The polynomial hierarchy is contained in PSPACE](../../structural-complexity/time-and-space-classes/polynomial-hierarchy/ph-subset-pspace.md)
 
 ## Sources
 

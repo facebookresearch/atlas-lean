@@ -10,13 +10,13 @@ The proof has two independent parts: [DOMINO TATAMI COVERING belongs to NP](domi
 ## Depends on
 
 - [DOMINO TATAMI COVERING as a decision problem](domino-tatami-covering-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [DOMINO TATAMI COVERING belongs to NP](domino-tatami-covering-mem-np.md)
 - [SAT reduces to DOMINO TATAMI COVERING](sat-dec-poly-many-one-red-domino-tatami.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

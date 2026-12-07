@@ -9,7 +9,7 @@ The proof has two independent parts: [INDEPENDENT SET on `P`-free (banner-free) 
 ## Depends on
 
 - [INDEPENDENT SET ON BANNER-FREE GRAPHS as a decision problem](independent-set-banner-free-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

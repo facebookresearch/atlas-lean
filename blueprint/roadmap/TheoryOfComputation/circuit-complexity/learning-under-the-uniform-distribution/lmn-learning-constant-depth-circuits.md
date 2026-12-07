@@ -9,7 +9,7 @@ A random restriction leaving each variable alive with small probability collapse
 ## Depends on
 
 - [The low-degree algorithm learns classes with small Fourier weight above degree t](low-degree-algorithm.md)
-- [The class $\mathsf{AC}^0$](../../complexity-classes/time-and-space-complexity-classes/ac0.md)
+- [The class $\mathsf{AC}^0$](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/ac0.md)
 
 ## Proof depends on
 

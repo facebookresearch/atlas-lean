@@ -9,7 +9,7 @@ The proof has two independent parts: [TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS be
 ## Depends on
 
 - [TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS as a decision problem](two-machine-open-shop-equal-delays-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

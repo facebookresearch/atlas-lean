@@ -4,7 +4,7 @@ In the asymptotic setting, an *efficient adversary* is a probabilistic algorithm
 
 ## Depends on
 
-- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 - [Adaptive oracle algorithms](../oracle-algorithms/oracle-comp.md)
 - [Probabilistic polynomial-time Turing machines](probabilistic-polynomial-time-turing-machines.md)
 

@@ -9,13 +9,13 @@ The proof has two independent parts: [CONJUNCTIVE QUERY CONTAINMENT belongs to N
 ## Depends on
 
 - [Conjunctive query containment](conjunctive-query-containment-feasible.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [CONJUNCTIVE QUERY CONTAINMENT belongs to NP](conjunctive-query-containment-mem-np.md)
 - [SAT reduces to CONJUNCTIVE QUERY CONTAINMENT](sat-dec-poly-many-one-red-conjunctive-qu.md)
-- [Cook–Levin theorem](../../../../np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../../np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

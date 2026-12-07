@@ -21,11 +21,11 @@ The simulation and scheduling prerequisites are listed in the expansion below; t
 This page becomes ready once:
 
 - Time-constructible functions, including $T(n) \ge n$ (statement prerequisite; not yet stated)
-- Model scoping: the source's machines have a read-only input tape, work tapes and an output tape, while [deterministic time classes on multi-tape machines](../../../complexity-classes/time-and-space-classes-on-multi-tape-machines/dtime.md) uses CSLib's model with a separate read-only input tape, two-way infinite work tapes and a write-only output tape. Stating obliviousness for every head in that model, and relating the two models' time bounds, is part of the expansion (scoping obligation; not yet stated)
+- Model scoping: the source's machines have a read-only input tape, work tapes and an output tape, while [deterministic time classes on multi-tape machines](../../../structural-complexity/time-and-space-classes/time-and-space-classes-on-multi-tape-machines/dtime.md) uses CSLib's model with a separate read-only input tape, two-way infinite work tapes and a write-only output tape. Stating obliviousness for every head in that model, and relating the two models' time bounds, is part of the expansion (scoping obligation; not yet stated)
 - The input and output head schedule that makes every head oblivious, not only the work-tape sweeps (proof prerequisite; not yet stated)
-- Simulation of a $k$-tape machine by a machine with one work tape holding the $k$ tapes on tracks, in time $O(T(n)^2)$ (proof prerequisite; not yet stated). The existing [quadratic overhead of the single-tape emulation](../../../complexity-classes/quadratic-overhead-of-single-tape-simulation/exists-tm0-run-of-tm2-run.md) is for multi-stack machines and does not give oblivious head movement.
+- Simulation of a $k$-tape machine by a machine with one work tape holding the $k$ tapes on tracks, in time $O(T(n)^2)$ (proof prerequisite; not yet stated). The existing [quadratic overhead of the single-tape emulation](../../../structural-complexity/time-and-space-classes/quadratic-overhead-of-single-tape-simulation/exists-tm0-run-of-tm2-run.md) is for multi-stack machines and does not give oblivious head movement.
 
-This is the oblivious-simulation step used in the proof sketch of [P is contained in P/poly](../../../complexity-classes/time-and-space-complexity-classes/p-is-contained-in-p-poly.md).
+This is the oblivious-simulation step used in the proof sketch of [P is contained in P/poly](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/p-is-contained-in-p-poly.md).
 
 ## Sources
 

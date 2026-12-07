@@ -6,7 +6,7 @@ Berkholz writes that "Regarding the classical complexity, $L^k$-equivalence as w
 
 ## Depends on
 
-- [Finite multitape computation and full-tape binary output](../time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
+- [Finite multitape computation and full-tape binary output](../../structural-complexity/time-and-space-classes/time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
 - Joint tuple histogram equivalence, full binary encodings and their validity checks, and finite-alphabet local multitape EXPTIME and reduction semantics.
 
 ## Proof outline

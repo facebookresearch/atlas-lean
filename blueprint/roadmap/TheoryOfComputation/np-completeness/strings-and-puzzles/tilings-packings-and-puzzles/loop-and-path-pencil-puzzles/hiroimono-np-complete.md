@@ -9,7 +9,7 @@ The proof has two independent parts: [HIROIMONO (Goishi Hiroi) belongs to NP](hi
 ## Depends on
 
 - [Hiroimono Dec](hiroimono-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

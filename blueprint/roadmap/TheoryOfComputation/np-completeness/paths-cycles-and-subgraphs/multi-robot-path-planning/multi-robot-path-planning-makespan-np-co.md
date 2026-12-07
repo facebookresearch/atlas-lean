@@ -12,11 +12,11 @@ The proof has two independent parts: [MULTI-ROBOT PATH PLANNING with bounded mak
 ## Depends on
 
 - [The decision problem MULTI-ROBOT PATH PLANNING with bounded makespan](multi-robot-path-planning-makespan-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MULTI-ROBOT PATH PLANNING with bounded makespan belongs to NP](multi-robot-path-planning-makespan-mem-n.md)
 - [SAT reduces to MULTI-ROBOT PATH PLANNING with bounded makespan](sat-dec-poly-many-one-red-multi-robot-pa.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

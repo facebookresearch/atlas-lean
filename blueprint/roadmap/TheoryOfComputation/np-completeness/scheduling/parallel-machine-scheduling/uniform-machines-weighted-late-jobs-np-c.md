@@ -9,7 +9,7 @@ The proof has two independent parts: [UNIFORM PARALLEL MACHINE SCHEDULING, weigh
 ## Depends on
 
 - [UNIFORM MACHINES, WEIGHTED NUMBER OF LATE JOBS as a decision problem](uniform-machines-weighted-late-jobs-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

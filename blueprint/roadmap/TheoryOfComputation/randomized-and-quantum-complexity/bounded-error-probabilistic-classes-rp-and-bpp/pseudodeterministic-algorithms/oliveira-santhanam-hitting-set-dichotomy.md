@@ -15,7 +15,7 @@ The argument is a win-win over the Trevisan–Vadhan language $L_{\mathrm{TV}}$,
 
 ## Proof depends on
 
-- [Impagliazzo-Wigderson: exponential circuit hardness in E derandomizes BPP](../../../pseudorandomness-and-one-way-functions/nisan-wigderson.md)
+- [Impagliazzo-Wigderson: exponential circuit hardness in E derandomizes BPP](../../../pseudorandomness/pseudorandom-generators-and-derandomization/derandomization/nisan-wigderson.md)
 
 ## Sources
 

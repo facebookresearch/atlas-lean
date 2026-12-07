@@ -10,7 +10,7 @@ The proof has two independent parts: [SET COVER belongs to NP](set-cover-mem-np.
 ## Depends on
 
 - [The SET COVER decision problem](set-cover-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

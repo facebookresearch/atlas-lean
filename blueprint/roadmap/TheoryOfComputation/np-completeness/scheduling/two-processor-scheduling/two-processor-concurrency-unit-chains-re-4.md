@@ -9,13 +9,13 @@ The proof has two independent parts: [TWO-PROCESSOR UET CONCURRENT TASK SCHEDULI
 ## Depends on
 
 - [TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES as a decision problem](two-processor-concurrency-unit-chains-re-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES (`P2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max`) belongs to NP](two-processor-concurrency-unit-chains-re-4-2.md)
 - [SAT reduces to TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES (`P2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max`)](sat-dec-poly-many-one-red-two-processor.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

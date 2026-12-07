@@ -16,7 +16,7 @@ The proof follows the same template as the $\mathrm{pK}$ duality, but the encode
 ## Depends on
 
 - [Probabilistic time-bounded Kolmogorov complexity pK^t and its conditional form](pkt-probabilistic-time-bounded-kolmogorov-complexity.md)
-- [One-way functions exist](../../../pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/owfexists.md)
+- [One-way functions exist](../../../pseudorandomness/complexity-foundations-of-cryptography/impagliazzo-s-five-worlds/owfexists.md)
 
 ## Proof depends on
 

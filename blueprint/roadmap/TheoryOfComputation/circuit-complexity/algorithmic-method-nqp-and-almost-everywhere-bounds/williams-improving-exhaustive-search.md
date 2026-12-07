@@ -8,7 +8,7 @@ Assume $\mathrm{NEXP} \subseteq \mathrm{P}/\mathrm{poly}$; by the easy witness l
 
 ## Depends on
 
-- [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
+- [Polynomial time with polynomial advice](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ppoly.md)
 - [Non-trivial satisfiability and derandomization algorithms for a circuit class](nontrivial-circuit-analysis.md)
 
 ## Proof depends on

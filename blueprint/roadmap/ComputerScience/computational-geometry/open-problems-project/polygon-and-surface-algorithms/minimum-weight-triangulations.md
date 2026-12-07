@@ -9,7 +9,7 @@ Related Atlas material: [Delaunay triangulation](../../delaunay-triangulations/d
 ## Depends on
 
 - [Convex hull of a finite planar point set](../../convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 
 The weight of a triangulation is the total Euclidean length of its edges.
 

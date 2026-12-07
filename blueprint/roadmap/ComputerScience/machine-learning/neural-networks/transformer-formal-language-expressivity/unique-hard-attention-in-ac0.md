@@ -11,12 +11,12 @@ By contrast, for **average-hard (saturated) attention** (AHAT), which distribute
 ## Depends on
 
 - [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
-- [The class $\mathsf{AC}^0$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/ac0.md)
+- [The class $\mathsf{AC}^0$](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/ac0.md)
 
 ## Proof depends on
 
 - [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
-- [The class $\mathsf{AC}^0$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/ac0.md)
+- [The class $\mathsf{AC}^0$](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/ac0.md)
 
 ## Background
 

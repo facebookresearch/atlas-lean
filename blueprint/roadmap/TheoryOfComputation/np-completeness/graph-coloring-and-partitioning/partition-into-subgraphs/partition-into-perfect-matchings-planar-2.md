@@ -9,13 +9,13 @@ The proof has two independent parts: [PARTITION INTO PERFECT MATCHINGS belongs t
 ## Depends on
 
 - [PARTITION INTO PERFECT MATCHINGS FOR PLANAR CUBIC GRAPHS as a decision problem](partition-into-perfect-matchings-planar.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PARTITION INTO PERFECT MATCHINGS belongs to NP for planar cubic graphs](partition-into-perfect-matchings-planar-2-2.md)
 - [SAT reduces to PARTITION INTO PERFECT MATCHINGS for planar cubic graphs](sat-dec-poly-many-one-red-partition-into-8.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

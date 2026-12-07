@@ -8,12 +8,12 @@ In the definition of BPP the acceptance thresholds, at least $2/3$ on members an
 
 ## Depends on
 
-- [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
+- [BPP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bpp.md)
 
 ## Proof depends on
 
-- [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
-- [Polynomial-time computable functions](../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [BPP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bpp.md)
+- [Polynomial-time computable functions](../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/is-poly-time.md)
 
 ## Expansion
 

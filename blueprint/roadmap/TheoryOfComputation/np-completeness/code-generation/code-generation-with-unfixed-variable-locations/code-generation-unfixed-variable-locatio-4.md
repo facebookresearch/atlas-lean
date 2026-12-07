@@ -9,7 +9,7 @@ The proof has two independent parts: [CODE GENERATION WITH UNFIXED VARIABLE LOCA
 ## Depends on
 
 - [CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS as a decision problem](code-generation-unfixed-variable-locatio-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

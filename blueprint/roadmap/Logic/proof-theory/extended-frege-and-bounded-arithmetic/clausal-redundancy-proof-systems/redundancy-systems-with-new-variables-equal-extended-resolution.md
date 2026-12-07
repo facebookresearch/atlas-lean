@@ -16,7 +16,7 @@ Moreover, the canonical disjoint NP pair $(\mathrm{REF}(P),\mathrm{SAT})$ of ext
 
 - [DRAT, PR and related clausal proof systems](drat-and-pr-proof-systems.md)
 - [Extended resolution](../../../propositional-logic/sat-solving/extended-resolution.md)
-- [The complexity class NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class NP](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 

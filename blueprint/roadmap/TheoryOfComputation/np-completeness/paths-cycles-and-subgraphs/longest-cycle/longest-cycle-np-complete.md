@@ -10,13 +10,13 @@ The proof has two independent parts: [LONGEST CYCLE belongs to NP](longest-cycle
 ## Depends on
 
 - [The decision problem LONGEST CYCLE](longest-cycle-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [LONGEST CYCLE belongs to NP](longest-cycle-mem-np.md)
 - [SAT reduces to LONGEST CYCLE](sat-dec-poly-many-one-red-longest-cycle.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

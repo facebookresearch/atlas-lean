@@ -18,8 +18,8 @@ Fix a compression $f$ of OR-SAT into a set $A$, with compressed length $k\le(n+\
 ## Depends on
 
 - [Instance compression of parametric problems](instance-compression-of-parametric-problems.md)
-- [The class coNP](../the-classes-p-np-and-conp/co-np.md)
-- [The polynomial hierarchy](../time-and-space-complexity-classes/ph.md)
+- [The class coNP](../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/co-np.md)
+- [The polynomial hierarchy](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ph.md)
 
 ## Proof depends on
 

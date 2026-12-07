@@ -4,7 +4,7 @@ A language $L \subseteq \{0,1\}^*$ is *polynomial-time Turing reducible* (Cook r
 
 ## Depends on
 
-- [Polynomial-time many-one reduction](../../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [Polynomial-time many-one reduction](../../../structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Sources
 

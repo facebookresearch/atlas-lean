@@ -9,13 +9,13 @@ The proof has two independent parts: [TWO PARALLEL MACHINES WITH A SINGLE SERVER
 ## Depends on
 
 - [TWO MACHINES WITH A SINGLE SERVER AND EQUAL SETUP TIMES, TOTAL COMPLETION TIME as a decision problem](single-server-two-machines-equal-setup-t-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal setups, total completion time (`P2;S1|s_i=s|ΣC_i`) belongs to NP](single-server-two-machines-equal-setup-t-3-2.md)
 - [SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal setups, total completion time (`P2;S1|s_i=s|ΣC_i`)](sat-dec-poly-many-one-red-single-server-3.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [3-COLORABILITY on planar Hamiltonian graph
 ## Depends on
 
 - [3-COLORABILITY OF PLANAR HAMILTONIAN GRAPHS as a decision problem](three-colorability-planar-hamiltonian-de.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [3-COLORABILITY on planar Hamiltonian graphs belongs to NP](three-colorability-planar-hamiltonian-me.md)
 - [SAT reduces to 3-COLORABILITY on planar Hamiltonian graphs](sat-dec-poly-many-one-red-three-colorabi-5.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

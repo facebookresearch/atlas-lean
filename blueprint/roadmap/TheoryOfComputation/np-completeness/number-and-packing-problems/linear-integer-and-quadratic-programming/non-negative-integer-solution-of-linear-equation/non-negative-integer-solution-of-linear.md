@@ -9,13 +9,13 @@ The proof has two independent parts: [NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQ
 ## Depends on
 
 - [Nonnegative Integer Solution Linear Equations Dec](nonnegative-integer-solution-linear-equa-3.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS belongs to NP](nonnegative-integer-solution-linear-equa-4.md)
 - [SAT reduces to NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS](sat-dec-poly-many-one-red-nonnegative-in.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

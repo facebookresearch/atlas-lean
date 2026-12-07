@@ -9,7 +9,7 @@ The proof has two independent parts: [VERTEX COVER on planar graphs of maximum d
 ## Depends on
 
 - [VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3 as a decision problem](vertex-cover-planar-max-degree-three-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

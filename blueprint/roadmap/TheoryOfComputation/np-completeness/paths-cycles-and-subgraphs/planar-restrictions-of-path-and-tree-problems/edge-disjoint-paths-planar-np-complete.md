@@ -9,13 +9,13 @@ The proof has two independent parts: [EDGE-DISJOINT PATHS in planar graphs belon
 ## Depends on
 
 - [EDGE-DISJOINT PATHS FOR PLANAR GRAPHS as a decision problem](edge-disjoint-paths-planar-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [EDGE-DISJOINT PATHS in planar graphs belongs to NP](edge-disjoint-paths-planar-mem-np.md)
 - [SAT reduces to EDGE-DISJOINT PATHS in planar graphs](sat-dec-poly-many-one-red-edge-disjoint.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

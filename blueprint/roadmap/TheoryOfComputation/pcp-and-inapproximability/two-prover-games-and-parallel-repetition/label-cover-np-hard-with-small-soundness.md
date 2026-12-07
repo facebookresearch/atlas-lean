@@ -9,7 +9,7 @@ Start from the NP-hard constant-gap binary CSP given by the PCP theorem, remove 
 ## Depends on
 
 - [Label Cover (projection games)](label-cover-projection-games.md)
-- [NP-complete decision problems](../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

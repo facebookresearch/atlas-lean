@@ -9,7 +9,7 @@ The proof has two independent parts: [INDEPENDENT SET belongs to NP on triangle-
 ## Depends on
 
 - [INDEPENDENT SET ON TRIANGLE-FREE GRAPHS as a decision problem](triangle-free-independent-set-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

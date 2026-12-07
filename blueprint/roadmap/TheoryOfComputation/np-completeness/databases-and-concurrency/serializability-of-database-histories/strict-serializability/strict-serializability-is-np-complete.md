@@ -9,7 +9,7 @@ The proof has two independent parts: [STRICT SERIALIZABILITY belongs to NP](stri
 ## Depends on
 
 - [Strict Serializability Dec](strict-serializability-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

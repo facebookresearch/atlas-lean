@@ -12,7 +12,7 @@ Starting from the Chen–Tell layered-polynomial representation of the computati
 
 ## Proof depends on
 
-- [Chen–Tell instance-wise reconstruction: a targeted HSG from a shallow logspace-uniform circuit](../../../pseudorandomness-and-one-way-functions/instance-wise-hardness-versus-randomness/instance-wise-reconstruction-targeted-hsg.md)
+- [Chen–Tell instance-wise reconstruction: a targeted HSG from a shallow logspace-uniform circuit](../../../pseudorandomness/pseudorandom-generators-and-derandomization/instance-wise-hardness-versus-randomness/instance-wise-reconstruction-targeted-hsg.md)
 
 ## Sources
 

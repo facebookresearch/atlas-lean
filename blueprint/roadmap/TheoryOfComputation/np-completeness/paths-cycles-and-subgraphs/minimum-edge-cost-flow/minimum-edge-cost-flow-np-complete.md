@@ -12,11 +12,11 @@ The proof has two independent parts: [MINIMUM EDGE-COST FLOW belongs to NP](mini
 ## Depends on
 
 - [The decision problem MINIMUM EDGE-COST FLOW](minimum-edge-cost-flow-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MINIMUM EDGE-COST FLOW belongs to NP](minimum-edge-cost-flow-mem-np.md)
 - [SAT reduces to MINIMUM EDGE-COST FLOW](sat-dec-poly-many-one-red-minimum-edge-c-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

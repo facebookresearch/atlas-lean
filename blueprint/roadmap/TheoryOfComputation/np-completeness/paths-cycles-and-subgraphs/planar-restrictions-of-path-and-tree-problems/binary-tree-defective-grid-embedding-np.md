@@ -9,13 +9,13 @@ The proof has two independent parts: [EMBEDDING BINARY TREES IN A DEFECTIVE GRID
 ## Depends on
 
 - [EMBEDDING BINARY TREES IN A DEFECTIVE GRID as a decision problem](binary-tree-defective-grid-embedding-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [EMBEDDING BINARY TREES IN A DEFECTIVE GRID belongs to NP](binary-tree-defective-grid-embedding-mem.md)
 - [SAT reduces to EMBEDDING BINARY TREES IN A DEFECTIVE GRID](sat-dec-poly-many-one-red-binary-tree-de.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

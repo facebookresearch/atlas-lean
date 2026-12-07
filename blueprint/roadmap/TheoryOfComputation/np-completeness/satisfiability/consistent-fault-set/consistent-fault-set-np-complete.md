@@ -9,7 +9,7 @@ The proof has two independent parts: [CONSISTENT FAULT SET belongs to NP](consis
 ## Depends on
 
 - [CONSISTENT FAULT SET as a decision problem](consistent-fault-set-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

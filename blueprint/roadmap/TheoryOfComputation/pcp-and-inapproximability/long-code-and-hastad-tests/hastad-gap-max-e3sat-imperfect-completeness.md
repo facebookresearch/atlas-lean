@@ -9,7 +9,7 @@ Compose the NP-hardness of $\mathrm{GapE3LIN}_2(1 - 4\delta, 1/2 + 4\varepsilon)
 ## Depends on
 
 - [The MAX-3SAT objective](../approximability-of-max-3sat/max3-satval.md)
-- [NP-complete decision problems](../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

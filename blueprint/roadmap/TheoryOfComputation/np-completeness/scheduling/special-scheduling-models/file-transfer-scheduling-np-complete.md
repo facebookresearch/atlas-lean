@@ -9,13 +9,13 @@ The proof has two independent parts: [FILE TRANSFER SCHEDULING belongs to NP](fi
 ## Depends on
 
 - [FILE TRANSFER SCHEDULING as a decision problem](file-transfer-scheduling-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [FILE TRANSFER SCHEDULING belongs to NP](file-transfer-scheduling-mem-np.md)
 - [SAT reduces to FILE TRANSFER SCHEDULING](sat-dec-poly-many-one-red-file-transfer.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

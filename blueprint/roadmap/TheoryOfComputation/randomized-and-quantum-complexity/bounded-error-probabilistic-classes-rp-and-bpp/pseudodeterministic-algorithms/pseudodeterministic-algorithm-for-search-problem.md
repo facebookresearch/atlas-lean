@@ -10,8 +10,8 @@ Thus, on each input, independent runs of $A$ return the same solution with high 
 
 ## Depends on
 
-- [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
-- [Search relations](../../../complexity-classes/total-search-problems/search-rel.md)
+- [BPP](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bpp.md)
+- [Search relations](../../../structural-complexity/search-problems-and-tfnp/total-search-problems/search-rel.md)
 
 ## Sources
 

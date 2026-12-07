@@ -5,7 +5,7 @@ For finite similar structures $\mathbb{A}\to\mathbb{B}$, an $n$-ary **polymorphi
 ## Depends on
 
 - [Promise constraint satisfaction PCSP(A,B) for a pair of finite templates](promise-csp-of-a-template-pair.md)
-- [Minions, minion homomorphisms and pp-constructions](../finite-domain-csp-dichotomy/minions-minion-homomorphisms-pp-constructions.md)
+- [Minions, minion homomorphisms and pp-constructions](../../../structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-02/minions-minion-homomorphisms-pp-constructions.md)
 
 ## Sources
 

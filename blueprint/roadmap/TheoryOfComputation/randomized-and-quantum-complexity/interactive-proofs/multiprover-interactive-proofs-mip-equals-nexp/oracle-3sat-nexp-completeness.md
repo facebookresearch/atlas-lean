@@ -20,13 +20,13 @@ Membership in $\mathrm{NEXP}$ follows by guessing the truth table of $A$ (of siz
 
 ## Depends on
 
-- [Succinct 3SAT is NEXP-complete](../../../completeness-other-classes/succinct-3sat/succinct-three-sat-nexp-complete.md)
-- [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [Succinct 3SAT is NEXP-complete](../../../structural-complexity/completeness-beyond-np/succinct-3sat/succinct-three-sat-nexp-complete.md)
+- [The complexity class NEXP](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)
 
 ## Proof depends on
 
-- [Succinct 3SAT is NEXP-complete](../../../completeness-other-classes/succinct-3sat/succinct-three-sat-nexp-complete.md)
-- [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [Succinct 3SAT is NEXP-complete](../../../structural-complexity/completeness-beyond-np/succinct-3sat/succinct-three-sat-nexp-complete.md)
+- [The complexity class NEXP](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)
 
 ## Sources
 

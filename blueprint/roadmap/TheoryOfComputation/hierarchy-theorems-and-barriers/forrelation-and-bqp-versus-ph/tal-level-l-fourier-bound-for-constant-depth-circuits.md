@@ -14,7 +14,7 @@ Håstad's switching lemma shows that a random restriction with survival probabil
 
 ## Depends on
 
-- [The class $\mathsf{AC}^0$](../../complexity-classes/time-and-space-complexity-classes/ac0.md)
+- [The class $\mathsf{AC}^0$](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/ac0.md)
 
 ## Proof depends on
 

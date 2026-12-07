@@ -9,13 +9,13 @@ The proof has two independent parts: [COVERING BY COMPLETE BIPARTITE SUBGRAPHS b
 ## Depends on
 
 - [COVERING BY COMPLETE BIPARTITE SUBGRAPHS as a decision problem](covering-by-complete-bipartite-subgraphs-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [COVERING BY COMPLETE BIPARTITE SUBGRAPHS belongs to NP](covering-by-complete-bipartite-subgraphs-4-2.md)
 - [SAT reduces to COVERING BY COMPLETE BIPARTITE SUBGRAPHS](sat-dec-poly-many-one-red-covering-by-co.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,7 +9,7 @@ A pseudodeterministic CAPP algorithm gives each circuit a canonical estimate, wh
 ## Depends on
 
 - [Pseudodeterministic algorithms for search problems (Gat–Goldwasser)](pseudodeterministic-algorithm-for-search-problem.md)
-- [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
+- [BPP](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bpp.md)
 
 ## Sources
 

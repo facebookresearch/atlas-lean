@@ -9,13 +9,13 @@ The proof has two independent parts: [DELTOIDAL TRIHEXAGONAL SLITHER LINK belong
 ## Depends on
 
 - [DELTOIDAL TRIHEXAGONAL SLITHER LINK as a decision problem](deltoidal-trihexagonal-slither-link-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [DELTOIDAL TRIHEXAGONAL SLITHER LINK belongs to NP](deltoidal-trihexagonal-slither-link-mem.md)
 - [SAT reduces to DELTOIDAL TRIHEXAGONAL SLITHER LINK](sat-dec-poly-many-one-red-deltoidal-trih.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

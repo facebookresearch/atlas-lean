@@ -14,11 +14,11 @@ The proof has two independent parts: [MINIMUM MAXIMUM DISJOINT CONNECTING PATHS 
 ## Depends on
 
 - [The decision problem MINIMUM MAXIMUM DISJOINT CONNECTING PATHS](min-max-disjoint-connecting-paths-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MINIMUM MAXIMUM DISJOINT CONNECTING PATHS belongs to NP](min-max-disjoint-connecting-paths-mem-np.md)
 - [SAT reduces to MINIMUM MAXIMUM DISJOINT CONNECTING PATHS](sat-dec-poly-many-one-red-min-max-disjoi.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

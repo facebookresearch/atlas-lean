@@ -9,13 +9,13 @@ The proof has two independent parts: [RESOURCE CONSTRAINED SCHEDULING with an ar
 ## Depends on
 
 - [TWO-PROCESSOR ONE-RESOURCE SCHEDULING WITH PRECEDENCE AND ALL-OR-NOTHING REQUIREMENTS as a decision problem](resource-constrained-scheduling-preceden.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [RESOURCE CONSTRAINED SCHEDULING with an arbitrary partial order, `m = 2`, `r = 1` and every requirement `0` or `B_1` belongs to NP](resource-constrained-scheduling-preceden-2-2.md)
 - [SAT reduces to RESOURCE CONSTRAINED SCHEDULING with an arbitrary partial order, `m = 2`, `r = 1` and every requirement `0` or `B_1`](sat-dec-poly-many-one-red-resource-const-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [`OMPT|r_i; p_ij = 1|∑ U_i` belongs to NP
 ## Depends on
 
 - [MULTIPROCESSOR TASK OPEN SHOP WITH RELEASE DATES, LATE JOBS as a decision problem](multiprocessor-task-open-shop-release-la-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [`OMPT|r_i; p_ij = 1|∑ U_i` belongs to NP](multiprocessor-task-open-shop-release-la-4-2.md)
 - [SAT reduces to `OMPT|r_i; p_ij = 1|∑ U_i`](sat-dec-poly-many-one-red-multiprocessor-4.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

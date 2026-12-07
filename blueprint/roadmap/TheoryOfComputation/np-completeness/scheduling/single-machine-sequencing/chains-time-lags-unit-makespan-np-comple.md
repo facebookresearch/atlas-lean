@@ -9,13 +9,13 @@ The proof has two independent parts: [SINGLE-MACHINE MAKESPAN with chains, time 
 ## Depends on
 
 - [SINGLE-MACHINE UNIT JOBS WITH CHAINS AND TIME LAGS, MAKESPAN as a decision problem](chains-time-lags-unit-makespan-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP](part-01/chains-time-lags-unit-makespan-mem-np.md)
 - [SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times](part-01/sat-dec-poly-many-one-red-chains-time-la.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

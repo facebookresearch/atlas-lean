@@ -9,13 +9,13 @@ The proof has two independent parts: [EDGE-MATCHING PUZZLE belongs to NP](edge-m
 ## Depends on
 
 - [EDGE-MATCHING PUZZLE as a decision problem](edge-matching-puzzle-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [EDGE-MATCHING PUZZLE belongs to NP](edge-matching-puzzle-mem-np.md)
 - [SAT reduces to EDGE-MATCHING PUZZLE](sat-dec-poly-many-one-red-edge-matching.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

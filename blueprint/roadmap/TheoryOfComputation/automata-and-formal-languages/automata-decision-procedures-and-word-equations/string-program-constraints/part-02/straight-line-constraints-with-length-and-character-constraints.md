@@ -10,7 +10,7 @@ Let $\Sigma$ be a finite alphabet. Besides string variables, use integer variabl
 
 An assignment $\iota$ maps string variables to words and integer variables to natural numbers. It satisfies $\psi$ only if, for **every** term $x[u]$ occurring anywhere in $\psi$ (also under a negation, or in a disjunct that is not needed), the position is valid, $1 \le \iota(u) \le |\iota(x)|$; an assignment violating this guard satisfies no formula containing that term. When all positions are valid, $\psi$ is evaluated as usual, with $x[u]$ read as the letter of $\iota(x)$ at position $\iota(u)$. The size of an assignment is the total length of its words plus the total bit-length of its integers. Then:
 
-1. Satisfiability of $\mathrm{SL}_e$ is in [EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md).
+1. Satisfiability of $\mathrm{SL}_e$ is in [EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md).
 2. There is a polynomial $p$ such that every satisfiable formula $\psi$ of $\mathrm{SL}_e$ has a solution of size at most $2^{2^{p(|\psi|)}}$.
 
 This decidability concerns straight-line constraints only: for unrestricted word equations with linear length constraints, decidability is a long-standing open problem that neither source settles, and adding letter counting to word equations is undecidable (Büchi and Senger, as cited by Chen et al.). The guard is formula-wide; the replaceAll setting of Chen et al. instead makes an atom with an invalid position false, which behaves differently under negation.
@@ -18,13 +18,13 @@ This decidability concerns straight-line constraints only: for unrestricted word
 ## Depends on
 
 - [Straight-line string constraints](straight-line-string-constraints.md)
-- [The class EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
+- [The class EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)
 
 ## Proof depends on
 
 - [Straight-line transducer constraints are EXPSPACE-complete](straight-line-transducer-constraints-are-expspace-complete.md)
 - [Acyclic transducer constraints are PSPACE-complete](../part-01/acyclic-transducer-constraints-are-pspace-complete.md)
-- [Savitch's theorem](../../../../complexity-classes/savitch.md)
+- [Savitch's theorem](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
 
 ## Expansion
 

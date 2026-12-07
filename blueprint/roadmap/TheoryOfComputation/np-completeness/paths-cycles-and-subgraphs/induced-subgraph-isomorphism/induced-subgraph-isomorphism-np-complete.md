@@ -11,7 +11,7 @@ The proof has two independent parts: [INDUCED SUBGRAPH ISOMORPHISM belongs to NP
 ## Depends on
 
 - [INDUCED SUBGRAPH ISOMORPHISM as a decision problem](induced-subgraph-isomorphism-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

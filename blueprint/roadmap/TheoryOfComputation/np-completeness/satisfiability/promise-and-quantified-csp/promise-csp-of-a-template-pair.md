@@ -9,7 +9,7 @@ The decision version reduces to the search version. $\mathrm{PCSP}(\mathbb{A},\m
 
 ## Depends on
 
-- [Finite relational templates and the homomorphism problem CSP(A)](../finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
+- [Finite relational templates and the homomorphism problem CSP(A)](../../../structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-01/finite-templates-and-csp-of-a.md)
 - [GRAPH COLORING as a decision problem](../../graph-coloring-and-partitioning/graph-coloring/graph-coloring-dec.md)
 
 ## Sources

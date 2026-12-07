@@ -9,7 +9,7 @@ The proof has two independent parts: [CUT INTO ACYCLIC SUBGRAPHS belongs to NP](
 ## Depends on
 
 - [CUT INTO ACYCLIC SUBGRAPHS as a decision problem](cut-into-acyclic-subgraphs-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

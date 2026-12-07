@@ -9,7 +9,7 @@ The proof has two independent parts: [MULTIPLE CHOICE BRANCHING on strongly conn
 ## Depends on
 
 - [MULTIPLE CHOICE BRANCHING ON STRONGLY CONNECTED DIGRAPHS WITH EQUAL WEIGHTS as a decision problem](multiple-choice-branching-strongly-connected-equal-weights-d.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

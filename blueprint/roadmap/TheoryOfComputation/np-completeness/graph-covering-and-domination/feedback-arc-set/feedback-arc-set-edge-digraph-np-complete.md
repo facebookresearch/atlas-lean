@@ -9,13 +9,13 @@ The proof has two independent parts: [FEEDBACK ARC SET on edge digraphs belongs 
 ## Depends on
 
 - [FEEDBACK ARC SET on edge digraphs as a decision problem](feedback-arc-set-edge-digraph-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [FEEDBACK ARC SET on edge digraphs belongs to NP](feedback-arc-set-edge-digraph-mem-np.md)
 - [SAT reduces to FEEDBACK ARC SET on edge digraphs](sat-dec-poly-many-one-red-feedback-arc-s-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [F2;R1|p_ij=p;t_j|C_max belongs to NP](robo
 ## Depends on
 
 - [TWO-MACHINE ROBOT FLOW SHOP WITH EQUAL PROCESSING TIMES, MAKESPAN as a decision problem](robot-flow-shop-equal-processing-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [F2;R1|p_ij=p;t_j|C_max belongs to NP](robot-flow-shop-equal-processing-mem-np.md)
 - [SAT reduces to F2;R1|p_ij=p;t_j|C_max](sat-dec-poly-many-one-red-robot-flow-sho-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

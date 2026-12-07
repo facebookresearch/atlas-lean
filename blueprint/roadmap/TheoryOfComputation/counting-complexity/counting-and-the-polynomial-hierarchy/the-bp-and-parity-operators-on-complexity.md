@@ -4,8 +4,8 @@ Let $\mathcal{C}$ be a class of languages. A language $L$ is in $\mathsf{BP}\cdo
 
 ## Depends on
 
-- [The counting class $\#P$](../../complexity-classes/time-and-space-complexity-classes/sharp-p.md)
-- [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
+- [The counting class $\#P$](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/sharp-p.md)
+- [BPP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bpp.md)
 
 ## Sources
 

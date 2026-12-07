@@ -20,9 +20,9 @@ For $\exists \vec{x}\, \forall z .\, (z \lor \phi_f) \land (\overline{z} \lor \n
 
 - [Q-resolution and its long-distance and universal variants](q-resolution-calculi.md)
 - [Expansion-based QBF calculi: universal expansion resolution, IR-calc and IRM-calc](expansion-based-qbf-calculi.md)
-- [The class $\mathsf{AC}^0$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/ac0.md)
-- [Polynomial time with polynomial advice](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/ppoly.md)
-- [The polynomial hierarchy](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/ph.md)
+- [The class $\mathsf{AC}^0$](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/ac0.md)
+- [Polynomial time with polynomial advice](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ppoly.md)
+- [The polynomial hierarchy](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ph.md)
 
 ## Proof depends on
 

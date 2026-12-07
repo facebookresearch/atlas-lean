@@ -9,13 +9,13 @@ The proof has two independent parts: [CHAMBERLIN-COURANT WINNER DETERMINATION be
 ## Depends on
 
 - [Chamberlin Courant Winner Determination Dec](chamberlin-courant-winner-determination-3.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [CHAMBERLIN-COURANT WINNER DETERMINATION belongs to NP (Borda misrepresentation)](chamberlin-courant-winner-determination-4.md)
 - [SAT reduces to CHAMBERLIN-COURANT WINNER DETERMINATION (Borda misrepresentation)](sat-dec-poly-many-one-red-chamberlin-cou.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

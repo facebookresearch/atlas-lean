@@ -9,13 +9,13 @@ The proof has two independent parts: [DOMINATING SET on bipartite graphs of maxi
 ## Depends on
 
 - [DOMINATING SET ON BIPARTITE GRAPHS OF MAXIMUM DEGREE 3 as a decision problem](dominating-set-bipartite-max-degree-thre.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [DOMINATING SET on bipartite graphs of maximum degree 3 belongs to NP](dominating-set-bipartite-max-degree-thre-2-2.md)
 - [SAT reduces to DOMINATING SET on bipartite graphs of maximum degree 3](sat-dec-poly-many-one-red-dominating-set.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -10,13 +10,13 @@ The proof has two independent parts: [TENSOR RANK over the prime field `ZMod p` 
 
 - [Tensor Rank Prime Field Dec](tensor-rank-prime-field-dec.md)
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [TENSOR RANK over the prime field `ZMod p` belongs to NP, for every prime `p`](tensor-rank-prime-field-mem-np.md)
 - [SAT reduces to TENSOR RANK over the prime field `ZMod p`, for every prime `p`](sat-dec-poly-many-one-red-tensor-rank-pr.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [EARLINESS-TARDINESS WITH A RESTRICTIVE COM
 ## Depends on
 
 - [EARLINESS-TARDINESS WITH A RESTRICTIVE COMMON DUE DATE as a decision problem](earliness-tardiness-restrictive-common-d-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [EARLINESS-TARDINESS WITH A RESTRICTIVE COMMON DUE DATE belongs to NP](earliness-tardiness-restrictive-common-d-4-2.md)
 - [SAT reduces to EARLINESS-TARDINESS WITH A RESTRICTIVE COMMON DUE DATE](sat-dec-poly-many-one-red-earliness-tard.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

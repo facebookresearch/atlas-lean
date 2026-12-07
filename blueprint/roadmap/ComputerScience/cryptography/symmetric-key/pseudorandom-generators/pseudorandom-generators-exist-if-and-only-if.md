@@ -4,7 +4,7 @@ In the uniform probabilistic polynomial-time adversary model, there is a pseudor
 
 ## Depends on
 
-- [One-way function families](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
+- [One-way function families](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-one-way-function.md)
 - [PRG advantage](prg-advantage.md)
 - [Computational pseudoentropy](computational-pseudoentropy.md)
 

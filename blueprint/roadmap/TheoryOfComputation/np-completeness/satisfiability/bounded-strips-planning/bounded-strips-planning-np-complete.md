@@ -9,7 +9,7 @@ The proof has two independent parts: [BOUNDED STRIPS PLANNING with the plan leng
 ## Depends on
 
 - [BOUNDED STRIPS PLANNING (plan length in unary) as a decision problem](bounded-strips-planning-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

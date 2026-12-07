@@ -8,7 +8,7 @@ them sends fewer bits than there are rounds.
 the existential team has a forced win in the team DFA game with communication on $(D, P)$ (Theorem 4 of the source).
 
 The policy is fixed and the game automaton $D$ is the input. The bound is tight in the following sense: with a one-bit mid-round
-exchange every round in both directions, or from $\exists_0$ to $\exists_1$ only, the problem is decidable (in [PSPACE](../../../../complexity-classes/time-and-space-complexity-classes/pspace.md) and [EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
+exchange every round in both directions, or from $\exists_0$ to $\exists_1$ only, the problem is decidable (in [PSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md) and [EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)
 respectively). The source proves the analogous statement for the team formula game with communication.
 
 ## Depends on

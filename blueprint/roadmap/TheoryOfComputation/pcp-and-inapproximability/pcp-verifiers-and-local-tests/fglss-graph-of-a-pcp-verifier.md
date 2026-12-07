@@ -4,7 +4,7 @@ Let $V$ be a nonadaptive PCP verifier that on input $x$ uses $r$ random bits and
 
 ## Depends on
 
-- [Probabilistically checkable proofs](../../complexity-classes/time-and-space-complexity-classes/pcp.md)
+- [Probabilistically checkable proofs](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pcp.md)
 
 ## Sources
 

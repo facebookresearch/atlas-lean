@@ -12,11 +12,11 @@ The proof has two independent parts: [JOINT REPLENISHMENT (FINITE HORIZON) belon
 ## Depends on
 
 - [The decision problem JOINT REPLENISHMENT (FINITE HORIZON)](joint-replenishment-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [JOINT REPLENISHMENT (FINITE HORIZON) belongs to NP](joint-replenishment-mem-np.md)
 - [SAT reduces to JOINT REPLENISHMENT (FINITE HORIZON)](sat-dec-poly-many-one-red-joint-replenis.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

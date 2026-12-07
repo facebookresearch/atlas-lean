@@ -9,7 +9,7 @@ The proof has two independent parts: [ENSEMBLE COMPUTATION belongs to NP](ensemb
 ## Depends on
 
 - [Ensemble Computation Dec](ensemble-computation-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

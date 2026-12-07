@@ -9,7 +9,7 @@ The proof has two independent parts: [WEAK PARTITION with coefficients bounded b
 ## Depends on
 
 - [WEAK PARTITION WITH BOUNDED COEFFICIENTS as a decision problem](weak-partition-bounded-coefficients-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

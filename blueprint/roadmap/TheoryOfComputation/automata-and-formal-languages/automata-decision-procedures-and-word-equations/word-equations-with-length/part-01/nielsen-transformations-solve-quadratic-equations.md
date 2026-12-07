@@ -15,13 +15,13 @@ Only membership in PSPACE is claimed; quadratic equations without constraints ar
 - [Nielsen transformations of quadratic word equations](nielsen-transformations.md)
 - [Quadratic, regular and regular-ordered word equations](../part-02/restricted-classes-of-word-equations.md)
 - [Word equations with length and regular constraints](length-and-regular-constraints.md)
-- [Polynomial space for decision problems](../../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial space for decision problems](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on
 
 - [Length-directed Levi's lemma](../../string-constraints-and-word-equations/levi-of-le.md)
-- [Savitch's theorem: NPSPACE = PSPACE](../../../../complexity-classes/savitch.md)
+- [Savitch's theorem: NPSPACE = PSPACE](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
 
 ## Expansion
 

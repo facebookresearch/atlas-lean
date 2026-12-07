@@ -8,7 +8,7 @@ machines in polynomial space.
 
 ## Informally uses
 
-- [TQBF is PSPACE-complete](../completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md):
+- [TQBF is PSPACE-complete](../structural-complexity/completeness-beyond-np/true-quantified-boolean-formulas/tqbf-pspace-complete.md):
   the interactive proof is given for true quantified Boolean formulas, and every problem in PSPACE
   reduces to them.
 

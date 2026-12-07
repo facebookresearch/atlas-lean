@@ -9,13 +9,13 @@ The proof has two independent parts: [COMBINATORIAL AUCTION WINNER DETERMINATION
 ## Depends on
 
 - [Combinatorial Auction Winner Determination Dec](combinatorial-auction-winner-determinati-3.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [COMBINATORIAL AUCTION WINNER DETERMINATION belongs to NP](combinatorial-auction-winner-determinati-4.md)
 - [SAT reduces to COMBINATORIAL AUCTION WINNER DETERMINATION](sat-dec-poly-many-one-red-combinatorial.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

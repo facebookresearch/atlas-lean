@@ -10,13 +10,13 @@ The proof has two independent parts: [FLIP DISTANCE OF POINT-SET TRIANGULATIONS 
 ## Depends on
 
 - [FLIP DISTANCE OF POINT-SET TRIANGULATIONS as a decision problem](flip-distance-point-set-triangulation-de.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [FLIP DISTANCE OF POINT-SET TRIANGULATIONS belongs to NP](flip-distance-point-set-triangulation-me.md)
 - [SAT reduces to FLIP DISTANCE OF POINT-SET TRIANGULATIONS](sat-dec-poly-many-one-red-flip-distance.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

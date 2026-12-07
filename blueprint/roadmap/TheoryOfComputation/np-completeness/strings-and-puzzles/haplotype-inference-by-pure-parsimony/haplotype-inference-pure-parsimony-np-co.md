@@ -10,13 +10,13 @@ The proof has two independent parts: [HAPLOTYPE INFERENCE BY PURE PARSIMONY belo
 ## Depends on
 
 - [HAPLOTYPE INFERENCE BY PURE PARSIMONY as a decision problem](haplotype-inference-pure-parsimony-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [HAPLOTYPE INFERENCE BY PURE PARSIMONY belongs to NP](haplotype-inference-pure-parsimony-mem-n.md)
 - [SAT reduces to HAPLOTYPE INFERENCE BY PURE PARSIMONY](sat-dec-poly-many-one-red-haplotype-infe.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

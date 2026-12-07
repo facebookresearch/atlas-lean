@@ -12,7 +12,7 @@ The proof has two independent parts: [MINIMUM COMPLETE RESEARCH PROGRAM belongs 
 ## Depends on
 
 - [The decision problem MINIMUM COMPLETE RESEARCH PROGRAM](minimum-complete-research-program-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

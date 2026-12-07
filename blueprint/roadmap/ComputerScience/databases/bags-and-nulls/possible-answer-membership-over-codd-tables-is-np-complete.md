@@ -10,7 +10,7 @@ databases, possible-answer membership over c-tables is in NP.
 
 - [Conditional tables](conditional-tables.md)
 - [Relational calculus and domain independence](../relational-calculus/relational-calculus-and-domain-independence.md)
-- [NP-complete decision problems](../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

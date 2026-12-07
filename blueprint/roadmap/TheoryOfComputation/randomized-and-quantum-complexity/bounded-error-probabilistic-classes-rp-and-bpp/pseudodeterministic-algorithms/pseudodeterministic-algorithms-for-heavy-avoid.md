@@ -18,13 +18,13 @@ Item 1 rests on an equivalence between uniform lower bounds and deterministic He
 
 - [Heavy element avoidance problem](heavy-element-avoidance-problem.md)
 - [Pseudodeterministic algorithms for search problems (Gat–Goldwasser)](pseudodeterministic-algorithm-for-search-problem.md)
-- [The class $\mathsf{AC}^0(m)$](../../../complexity-classes/time-and-space-complexity-classes/ac0-mod.md)
-- [Log-space computable functions](../../../complexity-classes/time-and-space-complexity-classes/log-space-computable.md)
+- [The class $\mathsf{AC}^0(m)$](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/ac0-mod.md)
+- [Log-space computable functions](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/log-space-computable.md)
 
 ## Proof depends on
 
-- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
-- [Efficient coding theorem for rKt](../../../kolmogorov-complexity/resource-bounded-meta-complexity/randomized-levin-complexity/efficient-coding-theorem-for-rkt.md)
+- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../structural-complexity/meta-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
+- [Efficient coding theorem for rKt](../../../structural-complexity/meta-complexity/resource-bounded-meta-complexity/randomized-levin-complexity/efficient-coding-theorem-for-rkt.md)
 
 ## Sources
 

@@ -13,11 +13,11 @@ The proof has two independent parts: [IWD-STRATEGY-ELIMINATION belongs to NP (tw
 ## Depends on
 
 - [The decision problem IWD-STRATEGY-ELIMINATION (eliminability by iterated weak dominance)](iterated-weak-dominance-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [IWD-STRATEGY-ELIMINATION belongs to NP (two players, dominance by pure strategies)](iterated-weak-dominance-mem-np.md)
 - [SAT reduces to IWD-STRATEGY-ELIMINATION (two players, dominance by pure strategies)](sat-dec-poly-many-one-red-iterated-weak.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

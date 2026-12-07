@@ -9,13 +9,13 @@ The proof has two independent parts: [PARTIAL GRID GRAPH RECOGNITION belongs to 
 ## Depends on
 
 - [Partial Grid Recognition Dec](partial-grid-recognition-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PARTIAL GRID GRAPH RECOGNITION belongs to NP](part-02/partial-grid-recognition-mem-np.md)
 - [SAT reduces to PARTIAL GRID GRAPH RECOGNITION](part-02/sat-dec-poly-many-one-red-partial-grid-r.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

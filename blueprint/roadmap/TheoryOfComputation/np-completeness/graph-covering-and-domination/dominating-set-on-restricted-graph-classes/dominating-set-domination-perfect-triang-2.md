@@ -9,13 +9,13 @@ The proof has two independent parts: [DOMINATING SET on domination perfect trian
 ## Depends on
 
 - [DOMINATING SET ON TRIANGLE-FREE DOMINATION PERFECT GRAPHS as a decision problem](dominating-set-domination-perfect-triang.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [DOMINATING SET on domination perfect triangle-free graphs belongs to NP](dominating-set-domination-perfect-triang-2-2.md)
 - [SAT reduces to DOMINATING SET on domination perfect triangle-free graphs](sat-dec-poly-many-one-red-dominating-set-8.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

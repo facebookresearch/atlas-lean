@@ -9,7 +9,7 @@ The proof has two independent parts: [FEEDBACK VERTEX SET belongs to NP on tourn
 ## Depends on
 
 - [FEEDBACK VERTEX SET on tournaments as a decision problem](feedback-vertex-set-tournaments-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

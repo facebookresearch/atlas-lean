@@ -9,13 +9,13 @@ The proof has two independent parts: [EDGE PARTITION INTO TRIANGLES belongs to N
 ## Depends on
 
 - [EDGE PARTITION INTO TRIANGLES as a decision problem](edge-partition-into-triangles-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [EDGE PARTITION INTO TRIANGLES belongs to NP](edge-partition-into-triangles-mem-np.md)
 - [SAT reduces to EDGE PARTITION INTO TRIANGLES](sat-dec-poly-many-one-red-edge-partition-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

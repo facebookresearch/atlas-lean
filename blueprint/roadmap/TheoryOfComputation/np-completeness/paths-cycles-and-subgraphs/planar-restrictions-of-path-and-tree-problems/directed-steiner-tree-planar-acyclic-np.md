@@ -9,13 +9,13 @@ The proof has two independent parts: [DIRECTED STEINER TREE in planar acyclic gr
 ## Depends on
 
 - [DIRECTED STEINER TREE FOR PLANAR ACYCLIC DIGRAPHS as a decision problem](directed-steiner-tree-planar-acyclic-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [DIRECTED STEINER TREE in planar acyclic graphs with equal weights belongs to NP](directed-steiner-tree-planar-acyclic-mem.md)
 - [SAT reduces to DIRECTED STEINER TREE in planar acyclic graphs with equal weights](sat-dec-poly-many-one-red-directed-stein.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

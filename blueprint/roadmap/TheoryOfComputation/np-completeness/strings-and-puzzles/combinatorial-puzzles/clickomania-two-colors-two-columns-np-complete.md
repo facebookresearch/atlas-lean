@@ -9,13 +9,13 @@ The proof has two independent parts: [CLICKOMANIA with two colors and two column
 ## Depends on
 
 - [CLICKOMANIA WITH TWO COLORS AND TWO COLUMNS as a decision problem](clickomania-two-colors-two-columns-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [CLICKOMANIA with two colors and two columns belongs to NP](clickomania-two-colors-two-columns-mem-n.md)
 - [SAT reduces to CLICKOMANIA with two colors and two columns](sat-dec-poly-many-one-red-clickomania-tw.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

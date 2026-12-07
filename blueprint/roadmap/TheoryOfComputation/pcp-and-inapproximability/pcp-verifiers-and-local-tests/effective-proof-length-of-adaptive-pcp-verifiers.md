@@ -10,7 +10,7 @@ A decision tree of depth at most $q$ has at most $2^q - 1$ internal nodes, each 
 
 - [Local test on a proof string](local-test-on-a-proof-string.md)
 - [Binary decision tree](../../../Combinatorics/boolean-functions/osss-inequality-for-decision-trees/decision-tree.md)
-- [Probabilistically checkable proofs](../../complexity-classes/time-and-space-complexity-classes/pcp.md)
+- [Probabilistically checkable proofs](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pcp.md)
 
 ## Sources
 

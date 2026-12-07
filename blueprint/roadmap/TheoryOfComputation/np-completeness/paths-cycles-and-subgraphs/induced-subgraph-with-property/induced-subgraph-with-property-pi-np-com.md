@@ -16,14 +16,14 @@ The proof has two independent parts: [INDUCED SUBGRAPH WITH PROPERTY Π belongs 
 - [Is Hereditary](is-hereditary.md)
 - [Is Nontrivial](is-nontrivial.md)
 - [Recognizing a graph property](property-dec.md)
-- [The complexity class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [The complexity class P](../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [INDUCED SUBGRAPH WITH PROPERTY Π belongs to NP for every hereditary, nontrivial property `Π` that can be tested in polynomial time](induced-subgraph-with-property-pi-mem-np.md)
 - [SAT reduces to INDUCED SUBGRAPH WITH PROPERTY Π for every hereditary, nontrivial property `Π` that can be tested in polynomial time](sat-dec-poly-many-one-red-induced-subgra.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

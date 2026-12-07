@@ -8,11 +8,11 @@ The problem that asks, given a [live](../liveness-and-deadlock-freedom.md) and [
 - [Liveness and deadlock-freedom of Petri nets](../liveness-and-deadlock-freedom.md)
 - [Boundedness and safeness of Petri nets](../boundedness-and-safeness.md)
 - [Reachability set and reachability graph](../reachability-set-and-reachability-graph.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
-- [Cook–Levin theorem: SAT is NP-complete](../../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem: SAT is NP-complete](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/cook-levin-sat-np-complete.md)
 
 ## Sources
 

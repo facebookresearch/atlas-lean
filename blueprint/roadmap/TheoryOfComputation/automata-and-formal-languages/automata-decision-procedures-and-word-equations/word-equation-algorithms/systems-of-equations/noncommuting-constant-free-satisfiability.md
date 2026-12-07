@@ -9,7 +9,7 @@ In particular the problem is NP-hard, and if it lies in NP, then so does satisfi
 ## Depends on
 
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
-- [The complexity class NP](../../../../complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class NP](../../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 

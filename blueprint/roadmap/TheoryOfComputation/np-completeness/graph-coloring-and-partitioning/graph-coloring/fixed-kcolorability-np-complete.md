@@ -9,7 +9,7 @@ The proof has two independent parts: [GRAPH K-COLORABILITY belongs to NP for eve
 ## Depends on
 
 - [GRAPH k-COLORABILITY as a decision problem](fixed-kcolorability-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

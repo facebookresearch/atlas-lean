@@ -13,9 +13,9 @@ Lin and Majumdar call this class regular-oriented. Both statements are about a s
 
 - [Word equations with length and regular constraints](../part-01/length-and-regular-constraints.md)
 - [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
-- [The complexity class NEXP](../../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
-- [The complexity class NP](../../../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [Polynomial space for decision problems](../../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [The complexity class NEXP](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)
+- [The complexity class NP](../../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
+- [Polynomial space for decision problems](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on

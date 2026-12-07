@@ -3,13 +3,13 @@
 The mathematical study of what can be computed and at what cost: machine models, computability and undecidability, automata and formal languages, and computational complexity.
 
 The theory of [NP-completeness](np-completeness/README.md)
-starts from the [Cook–Levin theorem](np-completeness/cook-levin/README.md), that SAT is in NP and every problem in NP
+starts from the [Cook–Levin theorem](structural-complexity/cook-levin-and-np-theory/README.md), that SAT is in NP and every problem in NP
 reduces to it by a polynomial-time many-one reduction, and establishes NP-completeness problem by problem, from
 variants of [satisfiability](np-completeness/satisfiability/README.md) to Hamiltonian cycles, clique, graph coloring
 and subset sum. [Complexity classes](complexity-classes/README.md) has Savitch's theorem, the Immerman–Szelepcsényi
 theorem $\mathrm{NL} = \mathrm{coNL}$ and Ladner's theorem, and
 [hierarchy theorems and barriers](hierarchy-theorems-and-barriers/README.md) has the time hierarchy theorem and the
-Baker–Gill–Solovay [oracles](hierarchy-theorems-and-barriers/relativization-and-oracle-separations/README.md) relative
+Baker–Gill–Solovay [oracles](structural-complexity/hierarchy-theorems-and-barriers/relativization-and-oracle-separations/README.md) relative
 to which P and NP differ or coincide.
 
 In [regular languages](automata-and-formal-languages/README.md), Kleene's theorem identifies the languages of finite automata with
@@ -41,18 +41,16 @@ algorithms.
 - [Automata and formal languages](automata-and-formal-languages/README.md)
 - [Boolean circuit complexity](circuit-complexity/README.md)
 - [Communication complexity](communication-complexity/README.md)
-- [Completeness for other complexity classes](completeness-other-classes/README.md)
 - [Complexity classes](complexity-classes/README.md)
 - [Counting complexity](counting-complexity/README.md)
 - [Decision procedures for automata, grammars and strings](decision-procedures/README.md)
 - [Descriptive complexity](descriptive-complexity/README.md)
 - [Fine-grained and exponential-time complexity](fine-grained-complexity/README.md)
 - [Hierarchy theorems and proof barriers](hierarchy-theorems-and-barriers/README.md)
-- [Kolmogorov complexity](kolmogorov-complexity/README.md)
-- [Computability and undecidability](models-of-computation-and-computability/README.md)
+- [Models of computation and computability](models-of-computation-and-computability/README.md)
 - [Not yet classified](not-yet-classified/README.md)
 - [NP-completeness](np-completeness/README.md)
 - [Probabilistically checkable proofs and inapproximability](pcp-and-inapproximability/README.md)
-- [Problems solvable in polynomial time](polynomial-time-problems/README.md)
-- [Pseudorandomness and one-way functions](pseudorandomness-and-one-way-functions/README.md)
+- [Pseudorandomness and one-way functions](pseudorandomness/README.md)
 - [Randomized, interactive and quantum complexity](randomized-and-quantum-complexity/README.md)
+- [Structural complexity theory](structural-complexity/README.md)

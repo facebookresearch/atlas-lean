@@ -9,13 +9,13 @@ The proof has two independent parts: [NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|Cm
 ## Depends on
 
 - [UNIT-TIME NO-WAIT OPEN SHOP WITH PRECEDENCE, MAKESPAN as a decision problem](unit-open-shop-no-wait-precedence-makesp-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|Cmax belongs to NP](unit-open-shop-no-wait-precedence-makesp-3-2.md)
 - [SAT reduces to NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|Cmax](sat-dec-poly-many-one-red-unit-open-shop-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

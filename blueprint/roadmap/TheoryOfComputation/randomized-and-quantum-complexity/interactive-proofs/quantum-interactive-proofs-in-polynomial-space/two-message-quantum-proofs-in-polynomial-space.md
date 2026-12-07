@@ -9,7 +9,7 @@ The optimal acceptance probability of a two-message protocol is the value of a m
 ## Depends on
 
 - [Message-bounded quantum interactive proof classes QIP(m)](message-bounded-quantum-interactive-proof-classes.md)
-- [Polynomial space for decision problems](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial space for decision problems](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 

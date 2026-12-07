@@ -9,13 +9,13 @@ The proof has two independent parts: [MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cma
 ## Depends on
 
 - [MULTIPROCESSOR TASK OPEN SHOP WITH THREE JOBS as a decision problem](multiprocessor-task-open-shop-three-jobs-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax belongs to NP](multiprocessor-task-open-shop-three-jobs-3-2.md)
 - [SAT reduces to MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax](sat-dec-poly-many-one-red-multiprocessor-3.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

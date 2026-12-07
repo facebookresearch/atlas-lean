@@ -7,7 +7,7 @@ Let $\Sigma$ be a finite alphabet. Write $u \preceq w$ when $u$ is a scattered s
 A *string constraint* $C = (\Sigma, V, \mathrm{Mem}, \mathrm{Rel})$ consists of a finite set $V$ of variables; a map $\mathrm{Mem}$ assigning to each variable a pushdown automaton or a nondeterministic finite automaton; and a finite set $\mathrm{Rel}$ of *subword-order constraints* $(x, Y)$, where $x \in V$ and $Y$ is a finite multiset of pairs $(y, T)$ with $y \in V$ and $T$ a transducer, written $x \preceq \mathrm{Shuffle}(Y)$. An assignment $\sigma : V \to \Sigma^*$ satisfies $C$ if $\sigma(v) \in L(\mathrm{Mem}(v))$ for every $v$, and for every $(x, \{\{(y_1, T_1), \dots, (y_n, T_n)\}\}) \in \mathrm{Rel}$ there are words $u_1, \dots, u_n$, one for each occurrence in the multiset, with $(\sigma(y_i), u_i) \in R(T_i)$, and a word $w \in \mathrm{Shuffle}(\{\{u_1, \dots, u_n\}\})$ with $\sigma(x) \preceq w$. $C$ is *regular* if every $\mathrm{Mem}(v)$ is a finite automaton. Writing $x < y$ when some $(x, Y) \in \mathrm{Rel}$ has a pair $(y, T)$ in $Y$, $C$ is *acyclic* if the directed graph of $<$ has no cycle. The input lists the automata, transducers and every multiset occurrence explicitly. Let 2NEXPTIME be the class of problems decided by nondeterministic Turing machines in time $2^{2^{p(n)}}$ for a polynomial $p$.
 
 1. Satisfiability of acyclic string constraints (memberships by pushdown or finite automata) is 2NEXPTIME-complete.
-2. Satisfiability of acyclic regular string constraints is [NEXPTIME](../../../../complexity-classes/time-and-space-complexity-classes/nexp.md)-complete.
+2. Satisfiability of acyclic regular string constraints is [NEXPTIME](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)-complete.
 
 The upper bounds also hold with concatenation in place of shuffle, which shuffle simulates by a polynomial translation preserving acyclicity, and both lower bounds already hold without shuffle. Without acyclicity, satisfiability with shuffle is undecidable already for regular constraints with identity transducers only (an earlier result of the same authors).
 
@@ -15,7 +15,7 @@ The upper bounds also hold with concatenation in place of shuffle, which shuffle
 
 - [Rational relations and transducers](../../../regular-languages-and-finite-automata/rational-relations-and-transductions/part-02/rational-relations-and-transducers.md)
 - [Language accepted by a pushdown automaton](../../../context-free-grammars-and-parsing/pushdown-automata/accepts.md)
-- [The complexity class NEXP](../../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [The complexity class NEXP](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)
 
 ## Proof depends on
 

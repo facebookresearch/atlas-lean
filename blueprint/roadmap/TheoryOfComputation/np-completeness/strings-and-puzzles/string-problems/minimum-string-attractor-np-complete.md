@@ -9,13 +9,13 @@ The proof has two independent parts: [MINIMUM STRING ATTRACTOR belongs to NP](mi
 ## Depends on
 
 - [Minimum String Attractor Dec](minimum-string-attractor-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MINIMUM STRING ATTRACTOR belongs to NP](minimum-string-attractor-mem-np.md)
 - [SAT reduces to MINIMUM STRING ATTRACTOR](sat-dec-poly-many-one-red-minimum-string.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,7 +9,7 @@ is negligible in $n$. The relation is reflexive and symmetric, and it is transit
 ## Depends on
 
 - [Probabilistic polynomial-time Turing machines](../asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
-- [Negligible functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/negligible.md)
+- [Negligible functions](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/negligible.md)
 - [Distinguishing advantage](../games-and-advantages/advantage.md)
 
 ## Sources

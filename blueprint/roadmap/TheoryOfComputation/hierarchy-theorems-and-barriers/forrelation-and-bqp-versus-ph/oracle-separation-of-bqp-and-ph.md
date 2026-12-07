@@ -8,13 +8,13 @@ By the Furst-Saxe-Sipser connection, a $\mathrm{PH}$ machine with oracle queries
 
 ## Depends on
 
-- [The polynomial hierarchy](../../complexity-classes/time-and-space-complexity-classes/ph.md)
+- [The polynomial hierarchy](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ph.md)
 
 ## Proof depends on
 
 - [One quantum query distinguishes the Raz-Tal distribution from uniform](quantum-distinguisher-for-the-raz-tal-distribution.md)
 - [Constant-depth circuits cannot distinguish the Raz-Tal distribution from uniform](constant-depth-circuits-cannot-detect-forrelation.md)
-- [Baker-Gill-Solovay: oracles separate and collapse P vs NP](../relativization-and-oracle-separations/baker-gill-solovay.md)
+- [Baker-Gill-Solovay: oracles separate and collapse P vs NP](../../structural-complexity/hierarchy-theorems-and-barriers/relativization-and-oracle-separations/baker-gill-solovay.md)
 
 ## Sources
 

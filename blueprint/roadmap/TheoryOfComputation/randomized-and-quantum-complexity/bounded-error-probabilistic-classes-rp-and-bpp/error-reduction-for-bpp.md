@@ -9,7 +9,7 @@ constant $d$, or by any constant in $(0, 1/2)$.
 
 ## Depends on
 
-- [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
+- [BPP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bpp.md)
 
 ## Proof depends on
 

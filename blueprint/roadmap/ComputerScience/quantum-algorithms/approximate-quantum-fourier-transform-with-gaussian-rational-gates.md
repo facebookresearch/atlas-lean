@@ -30,9 +30,9 @@ A good expansion adds a page for each pending prerequisite below and links it un
 ## Depends on
 
 - [Quantum Fourier transform matrix](../../QuantumInformation/quantum-operations/quantum-fourier-transform/qft-matrix.md)
-- [Encoded 2-local quantum gate](../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/qgate.md)
-- [Well-formed quantum gate](../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/qgate-well-formed.md)
-- [Polynomial-time computable functions](../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [Encoded 2-local quantum gate](../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/qgate.md)
+- [Well-formed quantum gate](../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/qgate-well-formed.md)
+- [Polynomial-time computable functions](../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/is-poly-time.md)
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@ A conjunction of regular-membership atoms and transducer atoms whose transducer 
 
 Let $\Sigma$ be a finite alphabet. Consider conjunctions $\varphi$ of atoms $P(x)$, with $P \subseteq \Sigma^*$ given by a nondeterministic finite automaton, and atoms $R(x, y)$, with $R \subseteq \Sigma^* \times \Sigma^*$ a [rational relation](../../../regular-languages-and-finite-automata/rational-relations-and-transductions/part-02/rational-relations-and-transducers.md) given by a transducer, interpreted as in [string constraints with concatenation and transducers](../part-02/string-constraints-with-concatenation-and-transducers.md). Call $\varphi$ *acyclic* if $x \neq y$ in every atom $R(x, y)$ and the undirected multigraph whose vertices are the variables of $\varphi$, with one edge $\{x, y\}$ for each atom $R(x, y)$, has no cycle; in particular no two transducer atoms share both variables. The input is the list of atoms with explicitly written automata and transducers. Then:
 
-1. Satisfiability of acyclic conjunctions is in [PSPACE](../../../../complexity-classes/time-and-space-complexity-classes/pspace.md).
+1. Satisfiability of acyclic conjunctions is in [PSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md).
 2. It is PSPACE-hard, already when every transducer realizes the identity relation $\{(w, w) : w \in \Sigma^*\}$.
 3. There is a polynomial $p$ such that every satisfiable acyclic conjunction $\varphi$ has a solution in which every word has length at most $2^{p(|\varphi|)}$.
 
@@ -12,7 +12,7 @@ Let $\Sigma$ be a finite alphabet. Consider conjunctions $\varphi$ of atoms $P(x
 
 - [Rational relations and transducers](../../../regular-languages-and-finite-automata/rational-relations-and-transductions/part-02/rational-relations-and-transducers.md)
 - [String constraints with concatenation and transducers](../part-02/string-constraints-with-concatenation-and-transducers.md)
-- [The complexity class PSPACE](../../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [The complexity class PSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 

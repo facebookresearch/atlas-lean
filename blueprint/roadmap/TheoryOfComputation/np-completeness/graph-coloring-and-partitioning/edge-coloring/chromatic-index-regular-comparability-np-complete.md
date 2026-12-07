@@ -9,13 +9,13 @@ The proof has two independent parts: [CHROMATIC INDEX of k-regular comparability
 ## Depends on
 
 - [CHROMATIC INDEX of k-regular comparability graphs as a decision problem](chromatic-index-regular-comparability-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [CHROMATIC INDEX of k-regular comparability graphs belongs to NP for every fixed `k ≥ 3`](chromatic-index-regular-comparability-me.md)
 - [SAT reduces to CHROMATIC INDEX of k-regular comparability graphs for every fixed `k ≥ 3`](sat-dec-poly-many-one-red-chromatic-inde.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

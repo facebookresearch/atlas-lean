@@ -16,7 +16,7 @@ The result is due to Impagliazzo, Matthews and Paturi. The known lower bounds fo
 
 ## Depends on
 
-- [The class $\mathsf{AC}^0$](../../complexity-classes/time-and-space-complexity-classes/ac0.md)
+- [The class $\mathsf{AC}^0$](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/ac0.md)
 
 ## Proof depends on
 

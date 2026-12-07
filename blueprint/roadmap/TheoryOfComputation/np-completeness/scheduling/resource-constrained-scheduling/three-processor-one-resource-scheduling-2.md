@@ -9,13 +9,13 @@ The proof has two independent parts: [RESOURCE CONSTRAINED SCHEDULING belongs to
 ## Depends on
 
 - [THREE-PROCESSOR ONE-RESOURCE SCHEDULING as a decision problem](three-processor-one-resource-scheduling.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [RESOURCE CONSTRAINED SCHEDULING belongs to NP for one resource and three processors](three-processor-one-resource-scheduling-2-2.md)
 - [SAT reduces to RESOURCE CONSTRAINED SCHEDULING for one resource and three processors](sat-dec-poly-many-one-red-three-processo.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -14,7 +14,7 @@ the explicit normal form; that size is exponential in the number of players when
 
 This node states a precise result. A good expansion adds a page for the pending prerequisite below and links it under the dependency sections.
 
-- Proof prerequisite: an optimal solution of a feasible, bounded linear program with rational data is computable in time polynomial in its bit size (Khachiyan's ellipsoid method with the standard bit-size bounds); [Linear programming is in P (Khachiyan)](../../../TheoryOfComputation/polynomial-time-problems/linear-programming-feasibility/lp-in-p.md) states only the feasibility decision.
+- Proof prerequisite: an optimal solution of a feasible, bounded linear program with rational data is computable in time polynomial in its bit size (Khachiyan's ellipsoid method with the standard bit-size bounds); [Linear programming is in P (Khachiyan)](../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/linear-programming-feasibility/lp-in-p.md) states only the feasibility decision.
 
 ## Depends on
 
@@ -26,7 +26,7 @@ This node states a precise result. A good expansion adds a page for the pending 
 - [The set of correlated equilibria is convex](convex-set-of-is-correlated-eq.md)
 - [Nash's theorem](../nash-s-theorem/exists-is-mixed-nash.md)
 - [Mixed Nash equilibria are correlated equilibria](is-correlated-eq-product-dist-of-is-mixe.md)
-- [Linear programming is in P (Khachiyan)](../../../TheoryOfComputation/polynomial-time-problems/linear-programming-feasibility/lp-in-p.md)
+- [Linear programming is in P (Khachiyan)](../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/linear-programming-feasibility/lp-in-p.md)
 
 ## Sources
 

@@ -9,7 +9,7 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS belongs
 ## Depends on
 
 - [SEQUENCING TO MINIMIZE TARDY TASKS as a decision problem](sequencing-to-minimize-tardy-tasks-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

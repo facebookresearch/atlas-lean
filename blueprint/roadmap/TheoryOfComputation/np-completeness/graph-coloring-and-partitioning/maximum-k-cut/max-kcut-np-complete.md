@@ -10,13 +10,13 @@ The proof has two independent parts: [MAXIMUM k-CUT belongs to NP](max-kcut-mem-
 ## Depends on
 
 - [MAXIMUM k-CUT as a decision problem](max-kcut-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MAXIMUM k-CUT belongs to NP](max-kcut-mem-np.md)
 - [SAT reduces to MAXIMUM k-CUT](sat-dec-poly-many-one-red-max-kcut.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

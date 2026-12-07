@@ -9,13 +9,13 @@ The proof has two independent parts: [MPM FLOW SHOP FMPM2|chains;p_ij=1|Σw_iC_i
 ## Depends on
 
 - [TWO-MACHINE UNIT-TIME MULTI-PURPOSE MACHINE FLOW SHOP WITH CHAINS, WEIGHTED COMPLETION TIME as a decision problem](mpm-flow-shop-two-machines-unit-chains-w.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MPM FLOW SHOP FMPM2|chains;p_ij=1|Σw_iC_i belongs to NP](mpm-flow-shop-two-machines-unit-chains-w-2-2.md)
 - [SAT reduces to MPM FLOW SHOP FMPM2|chains;p_ij=1|Σw_iC_i](sat-dec-poly-many-one-red-mpm-flow-shop.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

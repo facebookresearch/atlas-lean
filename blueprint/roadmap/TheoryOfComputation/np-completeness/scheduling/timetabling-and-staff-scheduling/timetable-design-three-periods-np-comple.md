@@ -9,13 +9,13 @@ The proof has two independent parts: [TIMETABLE DESIGN belongs to NP with `|H| =
 ## Depends on
 
 - [TIMETABLE DESIGN WITH THREE PERIODS as a decision problem](timetable-design-three-periods-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [TIMETABLE DESIGN belongs to NP with `|H| = 3`, `A(t) = H` for every task, and `R(c, t) ∈ {0, 1}`](timetable-design-three-periods-mem-np.md)
 - [SAT reduces to TIMETABLE DESIGN with `|H| = 3`, `A(t) = H` for every task, and `R(c, t) ∈ {0, 1}`](sat-dec-poly-many-one-red-timetable-desi.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

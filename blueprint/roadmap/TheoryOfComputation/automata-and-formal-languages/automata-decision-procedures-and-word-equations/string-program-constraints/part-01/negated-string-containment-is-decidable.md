@@ -10,8 +10,8 @@ $$
 
 with terms $N$ (the needle) and $H$ (the haystack) and, for each variable, a regular language $L_x$ given by a deterministic finite automaton; the size of $\varphi$ counts the letters of $N$ and $H$ and the states of these automata. An assignment $\sigma : X \to \Sigma^*$, extended to terms by $\sigma(a) = a$ for letters and by concatenation, satisfies $\varphi$ if $\sigma(x) \in L_x$ for every $x$ and $\sigma(N)$ is not a factor of $\sigma(H)$, that is, $\sigma(H) \neq u \, \sigma(N) \, v$ for all words $u, v$. Since the empty word is a factor of every word, $\varphi$ is unsatisfiable whenever $\sigma(N)$ must be empty.
 
-1. Satisfiability of negated containment constraints is decidable in [EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md).
-2. It is [NP](../../../../complexity-classes/the-classes-p-np-and-conp/np.md)-hard, already over the alphabet $\{0, 1, \triangle\}$ with every $L_x = \{0, 1\}$.
+1. Satisfiability of negated containment constraints is decidable in [EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md).
+2. It is [NP](../../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)-hard, already over the alphabet $\{0, 1, \triangle\}$ with every $L_x = \{0, 1\}$.
 
 The space bound is in terms of deterministic automata: the source's analysis counts the states of the largest deterministic automaton of a variable. If the languages are given by nondeterministic automata, determinizing them first still decides satisfiability, but the source gives no space bound in the size of the nondeterministic automata.
 
@@ -19,13 +19,13 @@ The result covers exactly one negated containment together with regular membersh
 
 ## Depends on
 
-- [The class EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
-- [The complexity class NP](../../../../complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The class EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)
+- [The complexity class NP](../../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 
 - [Cooper's theorem](../../../../decision-procedures/presburger-arithmetic-and-real-addition/cooper-s-theorem.md)
-- [NEXP is contained in EXPSPACE](../../../../complexity-classes/containments-between-time-and-space-classes/nexp-subset-expspace.md)
+- [NEXP is contained in EXPSPACE](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/nexp-subset-expspace.md)
 - [3SAT is NP-hard](../../../../np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md)
 
 ## Expansion

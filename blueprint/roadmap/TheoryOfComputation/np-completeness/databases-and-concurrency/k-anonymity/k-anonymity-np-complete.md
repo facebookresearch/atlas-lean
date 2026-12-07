@@ -12,11 +12,11 @@ The proof has two independent parts: [k-ANONYMITY with entry suppression belongs
 ## Depends on
 
 - [The decision problem k-ANONYMITY (entry suppression)](k-anonymity-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [k-ANONYMITY with entry suppression belongs to NP](k-anonymity-mem-np.md)
 - [SAT reduces to k-ANONYMITY with entry suppression](sat-dec-poly-many-one-red-k-anonymity.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

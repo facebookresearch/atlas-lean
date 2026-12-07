@@ -13,12 +13,12 @@ Triangular discrimination and Jensen–Shannon divergence are tied to statistica
 ## Depends on
 
 - [Promise-SZK and HVSZK: statistical zero-knowledge proofs for promise problems](promise-szk-and-hvszk.md)
-- [One-way functions exist](../../../pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/owfexists.md)
+- [One-way functions exist](../../../pseudorandomness/complexity-foundations-of-cryptography/impagliazzo-s-five-worlds/owfexists.md)
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
-- [One-way function families](../../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
+- [One-way function families](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-one-way-function.md)
 
 ## Sources
 

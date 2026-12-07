@@ -9,7 +9,7 @@ The proof has two independent parts: [MULTIPROCESSOR SCHEDULING belongs to NP](p
 ## Depends on
 
 - [MULTIPROCESSOR SCHEDULING as a decision problem](multiprocessor-scheduling-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

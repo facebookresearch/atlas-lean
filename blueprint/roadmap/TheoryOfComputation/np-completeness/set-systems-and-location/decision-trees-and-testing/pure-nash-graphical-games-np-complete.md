@@ -9,13 +9,13 @@ The proof has two independent parts: [PURE NASH EQUILIBRIUM in graphical games (
 ## Depends on
 
 - [PURE NASH EQUILIBRIUM in graphical games (3-bounded neighbourhood) as a decision problem](pure-nash-graphical-games-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PURE NASH EQUILIBRIUM in graphical games (3-bounded neighbourhood) belongs to NP](pure-nash-graphical-games-mem-np.md)
 - [SAT reduces to PURE NASH EQUILIBRIUM in graphical games (3-bounded neighbourhood)](sat-dec-poly-many-one-red-pure-nash-grap.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,8 +9,8 @@ The algorithm maintains a small set of candidate proofs for one side and repeate
 ## Depends on
 
 - [Symmetric alternation: the classes S2TIME[T], S2P and S2E](symmetric-alternation-s2p-s2e.md)
-- [ZPP](../../complexity-classes/time-and-space-complexity-classes/zpp.md)
-- [Polynomial time with an oracle](../../complexity-classes/time-and-space-complexity-classes/pwith-oracle.md)
+- [ZPP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-07/zpp.md)
+- [Polynomial time with an oracle](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/pwith-oracle.md)
 
 ## Sources
 

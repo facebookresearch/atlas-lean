@@ -9,7 +9,7 @@ $\mathrm{S}_2\mathrm{P}=\bigcup_k\mathrm{S}_2\mathrm{TIME}[n^k]$ and $\mathrm{S}
 
 ## Depends on
 
-- [The universal levels of the polynomial hierarchy](../../complexity-classes/time-and-space-complexity-classes/pi-k.md)
+- [The universal levels of the polynomial hierarchy](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pi-k.md)
 
 ## Sources
 

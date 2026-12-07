@@ -1,13 +1,13 @@
 # ALC satisfiability with respect to general TBoxes is EXPTIME-complete
 
-The problem of deciding whether an ALC concept is satisfiable with respect to a TBox, in the sense of [concept satisfiability](../alc-description-logic/concept-satisfiable.md), where the TBox is an arbitrary finite set of general concept inclusions $C \sqsubseteq D$, is complete for [EXP](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/exp.md), deterministic exponential time, under [polynomial-time many-one reductions](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md). The same holds for general terminological axioms $C \doteq D$, which are pairs of inclusions; a TBox has the same models as the single axiom $\hat C \doteq \top$, where $\hat C$ is the conjunction of the concepts $\neg C \sqcup D$ over its inclusions.
+The problem of deciding whether an ALC concept is satisfiable with respect to a TBox, in the sense of [concept satisfiability](../alc-description-logic/concept-satisfiable.md), where the TBox is an arbitrary finite set of general concept inclusions $C \sqsubseteq D$, is complete for [EXP](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/exp.md), deterministic exponential time, under [polynomial-time many-one reductions](../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md). The same holds for general terminological axioms $C \doteq D$, which are pairs of inclusions; a TBox has the same models as the single axiom $\hat C \doteq \top$, where $\hat C$ is the conjunction of the concepts $\neg C \sqcup D$ over its inclusions.
 
 ## Depends on
 
 - [Concept Satisfiable](../alc-description-logic/concept-satisfiable.md)
 - [Models TBox](../alc-description-logic/models-tbox.md)
-- [The class EXP](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/exp.md)
-- [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [The class EXP](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/exp.md)
+- [Polynomial-time many-one reduction](../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Expansion
 

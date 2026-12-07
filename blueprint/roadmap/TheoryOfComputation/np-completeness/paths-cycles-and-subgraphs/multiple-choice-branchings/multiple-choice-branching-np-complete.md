@@ -9,13 +9,13 @@ The proof has two independent parts: [MULTIPLE CHOICE BRANCHING belongs to NP](m
 ## Depends on
 
 - [MULTIPLE CHOICE BRANCHING as a decision problem](multiple-choice-branching-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MULTIPLE CHOICE BRANCHING belongs to NP](multiple-choice-branching-mem-np.md)
 - [SAT reduces to MULTIPLE CHOICE BRANCHING](sat-dec-poly-many-one-red-multiple-choic.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [TWO-PROCESSOR PRECEDENCE CONSTRAINED SCHED
 ## Depends on
 
 - [TWO-PROCESSOR PRECEDENCE CONSTRAINED SCHEDULING WITH TASK LENGTHS 1 AND 2 as a decision problem](two-processor-precedence-scheduling-leng.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [TWO-PROCESSOR PRECEDENCE CONSTRAINED SCHEDULING (task lengths 1 and 2) belongs to NP](two-processor-precedence-scheduling-leng-2-2.md)
 - [SAT reduces to TWO-PROCESSOR PRECEDENCE CONSTRAINED SCHEDULING (task lengths 1 and 2)](sat-dec-poly-many-one-red-two-processor-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [COUNTRY ROAD belongs to NP](country-road-m
 ## Depends on
 
 - [COUNTRY ROAD as a decision problem](country-road-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [COUNTRY ROAD belongs to NP](country-road-mem-np.md)
 - [SAT reduces to COUNTRY ROAD](sat-dec-poly-many-one-red-country-road.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

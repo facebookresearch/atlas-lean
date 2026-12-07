@@ -13,11 +13,11 @@ The proof has two independent parts: [PLANAR INTERCONNECTION ON A GRID with hori
 ## Depends on
 
 - [The decision problem PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths](monotone-planar-interconnection-grid-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths belongs to NP](monotone-planar-interconnection-grid-mem.md)
 - [SAT reduces to PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths](sat-dec-poly-many-one-red-monotone-plana.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

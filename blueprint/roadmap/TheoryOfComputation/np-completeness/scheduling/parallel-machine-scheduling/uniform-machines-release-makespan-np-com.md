@@ -9,13 +9,13 @@ The proof has two independent parts: [UNIFORM PARALLEL MACHINE SCHEDULING with r
 ## Depends on
 
 - [UNIFORM MACHINES WITH RELEASE DATES, MAKESPAN as a decision problem](uniform-machines-release-makespan-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [UNIFORM PARALLEL MACHINE SCHEDULING with release dates (`Qm|r_i|C_max`) belongs to NP for every fixed number `m ≥ 2` of machines](part-02/uniform-machines-release-makespan-mem-np.md)
 - [SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING with release dates (`Qm|r_i|C_max`) for every fixed number `m ≥ 2` of machines](part-02/sat-dec-poly-many-one-red-uniform-machin.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

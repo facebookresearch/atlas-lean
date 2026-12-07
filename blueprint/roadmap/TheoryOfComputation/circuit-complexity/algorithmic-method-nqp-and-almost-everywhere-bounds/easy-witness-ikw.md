@@ -8,12 +8,12 @@ If some verifier had infinitely many instances without succinct witnesses, then 
 
 ## Depends on
 
-- [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
+- [Polynomial time with polynomial advice](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ppoly.md)
 
 ## Proof depends on
 
 - [Non-trivial satisfiability and derandomization algorithms for a circuit class](nontrivial-circuit-analysis.md)
-- [Pseudorandom generators against circuits](../../pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-against-circuits.md)
+- [Pseudorandom generators against circuits](../../pseudorandomness/pseudorandom-generators-and-derandomization/derandomization/pseudorandom-generators-against-circuits.md)
 
 ## Sources
 

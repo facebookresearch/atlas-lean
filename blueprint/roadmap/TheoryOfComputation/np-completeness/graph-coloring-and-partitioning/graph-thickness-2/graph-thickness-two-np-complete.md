@@ -10,13 +10,13 @@ The proof has two independent parts: [GRAPH THICKNESS 2 belongs to NP](graph-thi
 ## Depends on
 
 - [GRAPH THICKNESS 2 as a decision problem](graph-thickness-two-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [GRAPH THICKNESS 2 belongs to NP](graph-thickness-two-mem-np.md)
 - [SAT reduces to GRAPH THICKNESS 2](sat-dec-poly-many-one-red-graph-thicknes.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

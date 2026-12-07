@@ -9,7 +9,7 @@ The proof has two independent parts: [CODE GENERATION WITH ADDRESS EXPRESSIONS b
 ## Depends on
 
 - [CODE GENERATION WITH ADDRESS EXPRESSIONS as a decision problem](code-generation-with-address-expressions-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

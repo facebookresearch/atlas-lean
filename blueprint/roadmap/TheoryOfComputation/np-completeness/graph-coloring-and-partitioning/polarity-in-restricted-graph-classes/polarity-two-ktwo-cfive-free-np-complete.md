@@ -9,13 +9,13 @@ The proof has two independent parts: [POLARITY OF (2K₂, C₅)-FREE GRAPHS belo
 ## Depends on
 
 - [POLARITY OF (2K₂, C₅)-FREE GRAPHS as a decision problem](polarity-two-ktwo-cfive-free-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [POLARITY OF (2K₂, C₅)-FREE GRAPHS belongs to NP](polarity-two-ktwo-cfive-free-mem-np.md)
 - [SAT reduces to POLARITY OF (2K₂, C₅)-FREE GRAPHS](sat-dec-poly-many-one-red-polarity-two-k.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

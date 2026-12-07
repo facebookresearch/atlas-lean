@@ -9,13 +9,13 @@ The proof has two independent parts: [The three-color Tantrix rotation puzzle (3
 ## Depends on
 
 - [3-TRP as a decision problem](tantrix-rotation-puzzle-three-two-colors-three-color-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [The three-color Tantrix rotation puzzle (3-TRP) belongs to NP](three-color-mem-np.md)
 - [SAT reduces to The three-color Tantrix rotation puzzle (3-TRP)](sat-dec-poly-many-one-red-three-color.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

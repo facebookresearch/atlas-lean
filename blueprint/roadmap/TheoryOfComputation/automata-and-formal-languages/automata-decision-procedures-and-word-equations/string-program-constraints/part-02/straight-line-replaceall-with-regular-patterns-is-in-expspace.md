@@ -2,19 +2,19 @@
 
 When every pattern of replaceAll is a constant regular expression, while subjects and replacements may be variables, satisfiability of straight-line replaceAll constraints with regular-expression memberships is decidable in exponential space.
 
-Consider the class $\mathrm{SL}[\mathrm{replaceAll}]$ of [straight-line replaceAll constraints](straight-line-replaceall-constraints.md) under the [leftmost-longest replaceAll](../part-01/leftmost-longest-replaceall.md) semantics, over a finite alphabet given with the input, restricted to the *regular-expression case*: every pattern is a regular expression, subjects and replacements are variables or constant words, and the regular constraint is a conjunction of memberships $x \in e$ with regular expressions $e$. Satisfiability in this case is decidable in [EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md).
+Consider the class $\mathrm{SL}[\mathrm{replaceAll}]$ of [straight-line replaceAll constraints](straight-line-replaceall-constraints.md) under the [leftmost-longest replaceAll](../part-01/leftmost-longest-replaceall.md) semantics, over a finite alphabet given with the input, restricted to the *regular-expression case*: every pattern is a regular expression, subjects and replacements are variables or constant words, and the regular constraint is a conjunction of memberships $x \in e$ with regular expressions $e$. Satisfiability in this case is decidable in [EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md).
 
 This page states only the upper bound. A matching lower bound is known for a different input representation: when regular constraints are given by finite automata, the single-letter case is already EXPSPACE-hard (Chen, Hague, Lin, Rümmer and Wu, 2019, Proposition 5.5, recorded with the [EXPSPACE fragments with replaceAll, reverse and transducers](../part-01/expspace-fragments-with-replaceall-reverse-and-transducers.md)). That reduction uses polynomial-size automata, not regular expressions, and an alphabet that grows with the input; whether the regular-expression case with regular-expression memberships is EXPSPACE-hard is not settled by it.
 
 ## Depends on
 
 - [Straight-line replaceAll constraints](straight-line-replaceall-constraints.md)
-- [The class EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
+- [The class EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)
 
 ## Proof depends on
 
 - [Emptiness of NFAs is decidable](../../encoded-finite-automata/tm2-decidable-language-eq-zero.md)
-- [Savitch's theorem](../../../../complexity-classes/savitch.md)
+- [Savitch's theorem](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
 
 ## Expansion
 

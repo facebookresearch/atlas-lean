@@ -9,13 +9,13 @@ The proof has two independent parts: [PLANAR GRAPH 3-COLORABILITY (maximum degre
 ## Depends on
 
 - [3-COLORABILITY OF PLANAR GRAPHS OF MAXIMUM DEGREE 4 as a decision problem](planar-degree-four-three-colorability-de.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PLANAR GRAPH 3-COLORABILITY (maximum degree 4) belongs to NP](planar-degree-four-three-colorability-me.md)
 - [SAT reduces to PLANAR GRAPH 3-COLORABILITY (maximum degree 4)](sat-dec-poly-many-one-red-planar-degree.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

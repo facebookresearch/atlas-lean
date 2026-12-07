@@ -9,13 +9,13 @@ The proof has two independent parts: [COPELAND^α MANIPULATION with two manipula
 ## Depends on
 
 - [COPELAND^α MANIPULATION with two manipulators as a decision problem](copeland-manipulation-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [COPELAND^α MANIPULATION with two manipulators belongs to NP for every rational `α` with `0 < α < 1` and `α ≠ 1/2`](copeland-manipulation-mem-np.md)
 - [SAT reduces to COPELAND^α MANIPULATION with two manipulators for every rational `α` with `0 < α < 1` and `α ≠ 1/2`](sat-dec-poly-many-one-red-copeland-manip.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

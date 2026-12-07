@@ -9,13 +9,13 @@ The proof has two independent parts: [JOB-SHOP SCHEDULING belongs to NP with `m 
 ## Depends on
 
 - [THREE-PROCESSOR JOB-SHOP SCHEDULING WITH AT MOST TWO TASKS PER JOB as a decision problem](three-processor-job-shop-two-tasks-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors and at most two tasks per job](part-01/three-processor-job-shop-two-tasks-mem-n.md)
 - [SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors and at most two tasks per job](part-01/sat-dec-poly-many-one-red-three-processo-4.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

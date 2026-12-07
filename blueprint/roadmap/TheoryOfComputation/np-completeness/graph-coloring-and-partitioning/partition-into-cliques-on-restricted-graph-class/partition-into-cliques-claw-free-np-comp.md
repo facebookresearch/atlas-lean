@@ -9,13 +9,13 @@ The proof has two independent parts: [PARTITION INTO CLIQUES for claw-free graph
 ## Depends on
 
 - [PARTITION INTO CLIQUES ON CLAW-FREE GRAPHS as a decision problem](partition-into-cliques-claw-free-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PARTITION INTO CLIQUES for claw-free graphs belongs to NP](partition-into-cliques-claw-free-mem-np.md)
 - [SAT reduces to PARTITION INTO CLIQUES for claw-free graphs](sat-dec-poly-many-one-red-partition-into-3.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

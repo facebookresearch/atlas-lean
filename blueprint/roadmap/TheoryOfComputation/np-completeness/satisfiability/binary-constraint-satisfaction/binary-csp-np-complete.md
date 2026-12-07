@@ -11,13 +11,13 @@ The proof has two independent parts: [BINARY CONSTRAINT SATISFACTION belongs to 
 ## Depends on
 
 - [Binary constraint satisfaction as a decision problem](binary-csp-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [BINARY CONSTRAINT SATISFACTION belongs to NP](binary-csp-mem-np.md)
 - [SAT reduces to BINARY CONSTRAINT SATISFACTION](sat-dec-poly-many-one-red-binary-csp.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

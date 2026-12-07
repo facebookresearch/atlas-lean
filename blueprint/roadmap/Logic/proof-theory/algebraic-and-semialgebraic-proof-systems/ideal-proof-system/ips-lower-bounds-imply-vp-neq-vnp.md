@@ -34,9 +34,9 @@ whose summand is a polynomial-size constant-depth formula using only the constan
 - [Linear and circuit-restricted Ideal Proof Systems](linear-and-restricted-ideal-proof-systems.md)
 - [Polynomial calculus](../polynomial-calculus.md)
 - [CNF formula](../../../propositional-logic/conjunctive-normal-form/cnf.md)
-- [The complexity class NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
-- [The class MA (Merlin–Arthur)](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/ma.md)
-- [The class coMA](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/co-ma.md)
+- [The complexity class NP](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
+- [The class MA (Merlin–Arthur)](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/ma.md)
+- [The class coMA](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/co-ma.md)
 
 ## Proof depends on
 

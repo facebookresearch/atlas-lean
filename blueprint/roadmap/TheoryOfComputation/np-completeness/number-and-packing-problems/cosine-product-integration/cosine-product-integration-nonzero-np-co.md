@@ -9,7 +9,7 @@ The proof has two independent parts: [COSINE PRODUCT INTEGRATION (nonzero form) 
 ## Depends on
 
 - [COSINE PRODUCT INTEGRATION (nonzero form) as a decision problem](cosine-product-integration-nonzero-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

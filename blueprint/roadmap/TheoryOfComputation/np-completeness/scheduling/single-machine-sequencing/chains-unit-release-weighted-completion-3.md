@@ -9,13 +9,13 @@ The proof has two independent parts: [SINGLE-MACHINE WEIGHTED COMPLETION TIME wi
 ## Depends on
 
 - [SINGLE-MACHINE UNIT JOBS WITH CHAINS AND RELEASE DATES, WEIGHTED COMPLETION TIME as a decision problem](chains-unit-release-weighted-completion-2-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates belongs to NP](part-01/chains-unit-release-weighted-completion-3-2.md)
 - [SAT reduces to SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates](part-01/sat-dec-poly-many-one-red-chains-unit-re.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

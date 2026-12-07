@@ -12,7 +12,7 @@ The proof has two independent parts: [LARGEST COMMON SUBGRAPH belongs to NP](lar
 ## Depends on
 
 - [The decision problem LARGEST COMMON SUBGRAPH](largest-common-subgraph-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

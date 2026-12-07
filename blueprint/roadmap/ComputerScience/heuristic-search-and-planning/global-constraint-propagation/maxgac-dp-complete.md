@@ -10,9 +10,9 @@ A language $L$ is in $D^P$ when $L=L_1\cap L_2$ for some $L_1$ in NP and some $L
 ## Depends on
 
 - [Decision problems of generalized arc consistency](gac-reasoning-problems.md): the problem MaxGAC and the encoding model.
-- [The complexity class NP](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md): the first factor in the definition of $D^P$.
-- [The class coNP](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/co-np.md): the second factor in the definition of $D^P$.
-- [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the reductions in the completeness claim.
+- [The complexity class NP](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md): the first factor in the definition of $D^P$.
+- [The class coNP](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/co-np.md): the second factor in the definition of $D^P$.
+- [Polynomial-time many-one reduction](../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the reductions in the completeness claim.
 
 ## Proof depends on
 

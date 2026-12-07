@@ -19,13 +19,13 @@ A sound expansion has separate pages for:
 
 ## Depends on
 
-- [Encoded 2-local quantum gate](../../complexity-classes/time-and-space-complexity-classes/qgate.md)
-- [Well-formed quantum gate](../../complexity-classes/time-and-space-complexity-classes/qgate-well-formed.md)
-- [Applying a quantum circuit to a state](../../complexity-classes/time-and-space-complexity-classes/apply-circuit.md)
+- [Encoded 2-local quantum gate](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/qgate.md)
+- [Well-formed quantum gate](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/qgate-well-formed.md)
+- [Applying a quantum circuit to a state](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/apply-circuit.md)
 
 ## Related topics
 
-- [Applying a 2-local gate to a state](../../complexity-classes/time-and-space-complexity-classes/apply-gate.md)
+- [Applying a 2-local gate to a state](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/apply-gate.md)
 
 ## Sources
 

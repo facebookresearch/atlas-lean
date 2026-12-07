@@ -13,13 +13,13 @@ An entangled constraint satisfaction problem asks, for a constraint system built
 
 The variants $\mathrm{SuccinctCSP}_{c\text{-}c}$ and $\mathrm{CSP}_{c\text{-}c}$ use the constraint–constraint game. The source defines the yes and no instances through the defect of finite-dimensional tracial states on algebras attached to $S$; these correspond to the synchronous quantum values above.
 
-Classically, $\mathrm{CSP}(\Gamma)_{1,1}$ is either in P or NP-complete by the CSP dichotomy theorem of Bulatov and Zhuk. When $\Gamma$ has no [weak near-unanimity](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/wnu-taylor-siggers-cyclic-operations.md) polymorphism, which makes $\mathrm{CSP}(\Gamma)_{1,1}$ NP-complete, the succinct gap problem $\mathrm{SuccinctCSP}(\Gamma)_{1,s}$ is NEXP-complete for some constant $s < 1$ (Corollary 4.8 of the source, whose proof uses the constraint-by-constraint reductions of the hardness side of the dichotomy). The entangled problems replace satisfying assignments by quantum strategies, in which the measurements for different constraints need not commute. 1-in-3-SAT, with the constraint $\{(1,0,0), (0,1,0), (0,0,1)\}$, is NP-complete and TVF; 3SAT is not TVF.
+Classically, $\mathrm{CSP}(\Gamma)_{1,1}$ is either in P or NP-complete by the CSP dichotomy theorem of Bulatov and Zhuk. When $\Gamma$ has no [weak near-unanimity](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-02/wnu-taylor-siggers-cyclic-operations.md) polymorphism, which makes $\mathrm{CSP}(\Gamma)_{1,1}$ NP-complete, the succinct gap problem $\mathrm{SuccinctCSP}(\Gamma)_{1,s}$ is NEXP-complete for some constant $s < 1$ (Corollary 4.8 of the source, whose proof uses the constraint-by-constraint reductions of the hardness side of the dichotomy). The entangled problems replace satisfying assignments by quantum strategies, in which the measurements for different constraints need not commute. 1-in-3-SAT, with the constraint $\{(1,0,0), (0,1,0), (0,0,1)\}$, is NP-complete and TVF; 3SAT is not TVF.
 
 ## Depends on
 
 - [Two-player nonlocal games: classical and entangled values](../../two-player-nonlocal-games-classical-and-entangled-values.md)
 - [Synchronous two-prover games](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/synchronous-two-prover-games.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
