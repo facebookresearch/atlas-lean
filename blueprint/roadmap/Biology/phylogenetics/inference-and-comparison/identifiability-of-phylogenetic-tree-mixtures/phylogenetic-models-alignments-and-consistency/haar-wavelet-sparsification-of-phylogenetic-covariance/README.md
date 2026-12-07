@@ -1,3 +1,6 @@
 # Haar-wavelet sparsification of phylogenetic covariance
 
-- [Sparsification of $k$-regular phylogenetic covariance matrices by Haar-like wavelets](sparsification-of-k-regular-phylogenetic-covariance-matrices-by-haar-like-wavelets.md)
+- [Covariance acts diagonally on Haar-like wavelets](covariance-acts-diagonally-on-haar-like-wavelets.md)
+- [Wavelet sparsity bound via internal path length](wavelet-sparsity-bound-via-internal-path-length.md)
+- [IPL mean and variance of random $k$-regular trees](ipl-mean-and-variance-of-random-k-regular-trees.md)
+- [Sparsification of random $k$-regular trees](sparsification-of-random-k-regular-trees.md)
