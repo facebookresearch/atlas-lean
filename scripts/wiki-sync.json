@@ -37984,7 +37984,7 @@
 "Cslib.Crypto.Identification.linearSigma_verify_eq_true_iff": "56f2729734c651b1",
 "Cslib.Crypto.KeyRecovery.IsKeyRecoveryQueryBounded": "385403e1e83a02fb",
 "Cslib.Crypto.KeyRecovery.keyRecoveryGame": "1626880085f97469",
-"Cslib.Crypto.KeyRecovery.keyRecoverySuccessRate": "9004b87a8264b6bf",
+"Cslib.Crypto.KeyRecovery.keyRecoverySuccessRate": "7bd7bea1f39cfac1",
 "Cslib.Crypto.LeftoverHash.collisionProbability_eq_winProb": "48317eac8ebff168",
 "Cslib.Crypto.LeftoverHash.isBoundedUniversal_of_isUniversalOn": "642e8ee7579e9f66",
 "Cslib.Crypto.LeftoverHash.leftoverHash": "50051a727561fd7a",
