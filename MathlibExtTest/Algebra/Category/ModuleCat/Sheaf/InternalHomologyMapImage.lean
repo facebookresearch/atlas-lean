@@ -226,4 +226,75 @@ example : ¬ ∃ z : (image H).val.obj onePoint,
   have h := congrArg (fun z : pairs.val.obj onePoint ↦ (z a).2) (hread.symm.trans hzero)
   exact one_ne_zero h
 
+private def reverseSourceSection : pairs.val.obj onePoint := fun _ ↦ ((1 : ℤ), 0)
+private def reverseTargetSection : pairs.val.obj onePoint := fun _ ↦ ((5 : ℤ), 0)
+private def reverseBoundary : pairs.val.obj onePoint := fun _ ↦ ((1 : ℤ), 7)
+private def reverseSource : K.cycles.val.obj onePoint :=
+  (K.cyclesIsoX₂ rfl).inv.val.app onePoint reverseSourceSection
+private def reverseTarget : L.cycles.val.obj onePoint :=
+  (L.cyclesIsoX₂ rfl).inv.val.app onePoint reverseTargetSection
+
+/-- A prescribed source cycle gives `2` on the proper singleton. The target cycle gives `5`,
+so the correction is the boundary of `(1,7)`, not the zero boundary. The resulting image
+section includes to the class of the image of the prescribed source cycle. -/
+example : ∃ z : (image H).val.obj onePoint,
+    (image.ι H).val.app onePoint z = L.homologyπ.val.app onePoint reverseTarget ∧
+    (image.ι H).val.app onePoint z =
+      H.val.app onePoint (K.homologyπ.val.app onePoint reverseSource) ∧
+    (L.f.val.app onePoint reverseBoundary ⟨(0 : Fin 2), rfl⟩).1 = 3 := by
+  let inc := L.iCycles.val.app onePoint
+  have ht : inc reverseTarget = reverseTargetSection :=
+    congrArg (fun m : pairs ⟶ pairs ↦ m.val.app onePoint reverseTargetSection)
+      (L.cyclesIsoX₂ rfl).inv_hom_id
+  have hc : K.iCycles.val.app onePoint reverseSource = reverseSourceSection :=
+    congrArg (fun m : pairs ⟶ pairs ↦ m.val.app onePoint reverseSourceSection)
+      (K.cyclesIsoX₂ rfl).inv_hom_id
+  have hm : inc (Z.val.app onePoint reverseSource) =
+      doubled.val.app onePoint reverseSourceSection :=
+    (congrArg (fun m : K.cycles ⟶ pairs ↦ m.val.app onePoint reverseSource)
+      (ShortComplex.cyclesMap_i φ)).trans (congrArg (doubled.val.app onePoint) hc)
+  have hdiff : L.toCycles.val.app onePoint reverseBoundary =
+      reverseTarget - Z.val.app onePoint reverseSource := by
+    let ev := SheafOfModules.evaluation coefficients onePoint
+    apply (ev.mapIso (L.cyclesIsoX₂ rfl)).toLinearEquiv.injective
+    change inc (L.toCycles.val.app onePoint reverseBoundary) = inc _
+    exact (congrArg (fun m : pairs ⟶ pairs ↦ m.val.app onePoint reverseBoundary) L.toCycles_i).trans
+      ((show tripled.val.app onePoint reverseBoundary =
+        reverseTargetSection - doubled.val.app onePoint reverseSourceSection from rfl).trans
+        ((congrArg₂ (· - ·) ht hm).symm.trans (map_sub inc.hom _ _).symm))
+  let i₀ : singleton ⟶ (⊤ : Opens space) := homOfLE le_top
+  let D : Sieve singleton := (⊤ : Sieve (⊤ : Opens space)).pullback i₀
+  let c := L.homologyπ.val.app onePoint reverseTarget
+  obtain ⟨z, hz⟩ := (ModuleObj.homologyMap_image_iff_local_cycles site ringSheaf φ c ⊤
+    (site.top_mem _) (fun {_} i _ ↦ L.cycles.val.map i.op reverseTarget)
+    (fun {_} i _ ↦ PresheafOfModules.naturality_apply L.homologyπ.val i.op reverseTarget)).2 (by
+      refine ⟨D, site.pullback_stable i₀ (site.top_mem _), le_top, ?_⟩
+      intro V i _
+      refine ⟨K.cycles.val.map i.op reverseSource, ⊤, site.top_mem _, ?_⟩
+      intro W j _
+      let d : L.cycles.val.obj onePoint := reverseTarget - Z.val.app onePoint reverseSource
+      let tV : L.cycles.val.obj (op V) := L.cycles.val.map i.op reverseTarget
+      have hr : L.cycles.val.map i.op d = tV -
+          Z.val.app (op V) (K.cycles.val.map i.op reverseSource) :=
+        (map_sub (L.cycles.val.map i.op).hom _ _).trans
+          (congrArg (tV - ·) (PresheafOfModules.naturality_apply Z.val i.op reverseSource).symm)
+      refine ⟨pairs.val.map j.op (pairs.val.map i.op reverseBoundary), ?_⟩
+      exact (PresheafOfModules.naturality_apply L.toCycles.val j.op _).trans
+        (congrArg (L.cycles.val.map j.op)
+          ((PresheafOfModules.naturality_apply L.toCycles.val i.op reverseBoundary).trans
+            ((congrArg (L.cycles.val.map i.op) hdiff).trans hr))))
+  have hzero : L.homologyπ.val.app onePoint
+      (reverseTarget - Z.val.app onePoint reverseSource) = 0 :=
+    (congrArg (L.homologyπ.val.app onePoint) hdiff.symm).trans
+      (congrArg (fun m : pairs ⟶ L.homology ↦ m.val.app onePoint reverseBoundary)
+        L.toCycles_comp_homologyπ)
+  have hclass := sub_eq_zero.mp
+    ((map_sub (L.homologyπ.val.app onePoint).hom _ _).symm.trans hzero)
+  have hmap : L.homologyπ.val.app onePoint (Z.val.app onePoint reverseSource) =
+      H.val.app onePoint (K.homologyπ.val.app onePoint reverseSource) :=
+    (congrArg (fun m : K.cycles ⟶ L.homology ↦ m.val.app onePoint reverseSource)
+      (ShortComplex.homologyπ_naturality φ)).symm
+  change (image.ι H).val.app onePoint z = L.homologyπ.val.app onePoint reverseTarget at hz
+  exact ⟨z, hz, hz.trans (hclass.trans hmap), rfl⟩
+
 end InternalHomologyMapImageTests
