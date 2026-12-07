@@ -12,14 +12,6 @@ $$
 
 Replacing a representative $x$ by $x+Lh$ with $h\in\mathbb Z^3$ changes the phase by an integer multiple of $2\pi$. The map $j\mapsto 2\pi j/L$ is injective, so an occupation indexed by $J$ is the same data as one indexed by $K$. A zero mode is allowed but not required. If present it has $\omega_0=m>0$. Opposite momenta have equal frequencies, not identical labels unless $k=0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - David Tong, *Quantum Field Theory*, [§2.1, Eqs. (2.79)–(2.82)](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S2.html#SS1) and [§2.3, periodic volume before Eq. (2.100)](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S2.html#SS3).
