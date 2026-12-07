@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosProblem939Question2Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4194e8af2fb65c422fe75a807e6623ec01d051cdfcb3d21f527979f587f43b79", "rationale": "Move the proved `conjecture_refuted`, and the definitions it uses, to MathlibExt/NumberTheory/ErdosProblem939Question2Wanted.lean and re-export them here.", "upstream_sha256": "1f9f6dcb562183b2108b956729c8a4ef8460557c9cd147820fe84ff940f81962"}
+  ]
+}
