@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RamanujanKFunctionComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cfa64771e345cda5593e9d36a70abe8a10bd5edc7b06ef674119c8dc231ec66e", "rationale": "Replaces retired WantedExt/NumberTheory/RamanujanKFunctionWanted.lean with complete proofs of ramanujanK_eta_quotients and ramanujan_theta_level_ten."}
+  ]
+}
