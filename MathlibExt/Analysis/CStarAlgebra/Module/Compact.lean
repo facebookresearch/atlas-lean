@@ -212,33 +212,11 @@ theorem comp_mem_finiteRank_right (S : AdjointableOperator B F G)
     {T : AdjointableOperator B E F}
     (hT : T ∈ finiteRankSubmodule (B := B) (E := E) (F := F)) :
     S.comp T ∈ finiteRankSubmodule (B := B) (E := E) (F := G) := by
-  refine Submodule.span_induction (p := fun T _ ↦
-    S.comp T ∈ finiteRankSubmodule (B := B) (E := E) (F := G))
-    ?_ ?_ ?_ ?_ hT
-  · rintro _ ⟨⟨x, y⟩, rfl⟩
-    rw [comp_rankOne]
-    exact rankOne_mem_finiteRank (B := B) (E := E) (F := G) (S x) y
-  · change postcompCLM (B := B) (E := E) S 0 ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G)
-    simpa only [map_zero] using
-      (Submodule.zero_mem (finiteRankSubmodule
-        (B := B) (E := E) (F := G)))
-  · intro T U _ _ hT hU
-    change postcompCLM (B := B) (E := E) S (T + U) ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G)
-    change postcompCLM (B := B) (E := E) S T ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G) at hT
-    change postcompCLM (B := B) (E := E) S U ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G) at hU
-    simpa only [map_add] using
-      (Submodule.add_mem _ hT hU)
-  · intro c T _ hT
-    change postcompCLM (B := B) (E := E) S (c • T) ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G)
-    change postcompCLM (B := B) (E := E) S T ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G) at hT
-    simpa only [map_smul] using
-      (Submodule.smul_mem _ c hT)
+  refine (Submodule.image_span_subset (postcompCLM (B := B) (E := E) S).toLinearMap
+    (rankOneSet (B := B) (E := E) (F := F))
+    (finiteRankSubmodule (B := B) (E := E) (F := G))).2 ?_ ⟨T, hT, rfl⟩
+  rintro _ ⟨⟨x, y⟩, rfl⟩
+  simpa using rankOne_mem_finiteRank (B := B) (E := E) (F := G) (S x) y
 
 /--
 Let B be a possibly nonunital complex C*-algebra with a partial order on Bᵐᵒᵖ. Let E, F and G be
@@ -250,34 +228,12 @@ theorem comp_mem_finiteRank_left {S : AdjointableOperator B F G}
     (hS : S ∈ finiteRankSubmodule (B := B) (E := F) (F := G))
     (T : AdjointableOperator B E F) :
     S.comp T ∈ finiteRankSubmodule (B := B) (E := E) (F := G) := by
-  refine Submodule.span_induction (p := fun S _ ↦
-    S.comp T ∈ finiteRankSubmodule (B := B) (E := E) (F := G))
-    ?_ ?_ ?_ ?_ hS
-  · rintro _ ⟨⟨x, y⟩, rfl⟩
-    rw [rankOne_comp]
-    exact rankOne_mem_finiteRank (B := B) (E := E) (F := G)
-      x (T.adjointOperator y)
-  · change precompCLM (B := B) (G := G) T 0 ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G)
-    simpa only [map_zero] using
-      (Submodule.zero_mem (finiteRankSubmodule
-        (B := B) (E := E) (F := G)))
-  · intro S U _ _ hS hU
-    change precompCLM (B := B) (G := G) T (S + U) ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G)
-    change precompCLM (B := B) (G := G) T S ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G) at hS
-    change precompCLM (B := B) (G := G) T U ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G) at hU
-    simpa only [map_add] using
-      (Submodule.add_mem _ hS hU)
-  · intro c S _ hS
-    change precompCLM (B := B) (G := G) T (c • S) ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G)
-    change precompCLM (B := B) (G := G) T S ∈
-      finiteRankSubmodule (B := B) (E := E) (F := G) at hS
-    simpa only [map_smul] using
-      (Submodule.smul_mem _ c hS)
+  refine (Submodule.image_span_subset (precompCLM (B := B) (G := G) T).toLinearMap
+    (rankOneSet (B := B) (E := F) (F := G))
+    (finiteRankSubmodule (B := B) (E := E) (F := G))).2 ?_ ⟨S, hS, rfl⟩
+  rintro _ ⟨⟨x, y⟩, rfl⟩
+  simpa using rankOne_mem_finiteRank (B := B) (E := E) (F := G)
+    x (T.adjointOperator y)
 
 /--
 Let B be a possibly nonunital complex C*-algebra with a partial order on Bᵐᵒᵖ. Let E and F be
@@ -325,14 +281,8 @@ For adjointable S : F → G and compact module T : E → F, the composite S ∘ 
 theorem comp_mem_compact_right (S : AdjointableOperator B F G)
     {T : AdjointableOperator B E F}
     (hT : T ∈ compactSubmodule (B := B) (E := E) (F := F)) :
-    S.comp T ∈ compactSubmodule (B := B) (E := E) (F := G) := by
-  change T ∈ closure
-    (finiteRankSubmodule (B := B) (E := E) (F := F) :
-      Set (AdjointableOperator B E F)) at hT
-  change S.comp T ∈ closure
-    (finiteRankSubmodule (B := B) (E := E) (F := G) :
-      Set (AdjointableOperator B E G))
-  exact map_mem_closure (f := fun T ↦ S.comp T)
+    S.comp T ∈ compactSubmodule (B := B) (E := E) (F := G) :=
+  map_mem_closure (f := fun T ↦ S.comp T)
     (postcompCLM (B := B) (E := E) S).continuous hT
     (fun _ h ↦ comp_mem_finiteRank_right S h)
 
@@ -345,14 +295,8 @@ For compact module S : F → G and adjointable T : E → F, the composite S ∘ 
 theorem comp_mem_compact_left {S : AdjointableOperator B F G}
     (hS : S ∈ compactSubmodule (B := B) (E := F) (F := G))
     (T : AdjointableOperator B E F) :
-    S.comp T ∈ compactSubmodule (B := B) (E := E) (F := G) := by
-  change S ∈ closure
-    (finiteRankSubmodule (B := B) (E := F) (F := G) :
-      Set (AdjointableOperator B F G)) at hS
-  change S.comp T ∈ closure
-    (finiteRankSubmodule (B := B) (E := E) (F := G) :
-      Set (AdjointableOperator B E G))
-  exact map_mem_closure (f := fun S ↦ S.comp T)
+    S.comp T ∈ compactSubmodule (B := B) (E := E) (F := G) :=
+  map_mem_closure (f := fun S ↦ S.comp T)
     (precompCLM (B := B) (G := G) T).continuous hS
     (fun _ h ↦ comp_mem_finiteRank_left h T)
 
@@ -367,14 +311,8 @@ theorem adjointOperator_mem_compact [StarOrderedRing Bᵐᵒᵖ]
     {T : AdjointableOperator B E F}
     (hT : T ∈ compactSubmodule (B := B) (E := E) (F := F)) :
     T.adjointOperator ∈
-      compactSubmodule (B := B) (E := F) (F := E) := by
-  change T ∈ closure
-    (finiteRankSubmodule (B := B) (E := E) (F := F) :
-      Set (AdjointableOperator B E F)) at hT
-  change T.adjointOperator ∈ closure
-    (finiteRankSubmodule (B := B) (E := F) (F := E) :
-      Set (AdjointableOperator B F E))
-  exact map_mem_closure (f := fun T ↦ T.adjointOperator)
+      compactSubmodule (B := B) (E := F) (F := E) :=
+  map_mem_closure (f := fun T ↦ T.adjointOperator)
     (continuous_adjointOperator (B := B) (E := E) (F := F)) hT
     (fun _ h ↦ adjointOperator_mem_finiteRank h)
 

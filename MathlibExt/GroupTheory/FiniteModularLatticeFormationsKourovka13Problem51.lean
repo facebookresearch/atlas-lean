@@ -26,7 +26,7 @@ counterexample. Its two perspective triangles violate a Desargues implication fo
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 13.51 (A. N. Skiba). UnsolvedMath record
-UM-00700969 (`KOU-13.51`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700969 (`KOU-13.51`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A class of finite groups is a predicate on finite groups in `Type`; a formation is closed under
 homomorphic images and finite subdirect products (`G / N₁, G / N₂ ∈ 𝔉 → G / (N₁ ∩ N₂) ∈ 𝔉`), and the

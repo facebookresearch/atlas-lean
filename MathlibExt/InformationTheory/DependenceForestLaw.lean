@@ -332,7 +332,19 @@ variable [DecidableEq ι] [Fintype ι] [∀ i, Fintype (α i)] {τ : DependenceF
   {μ : ∀ i, α i → ℝ} {q : ∀ j i, α j → α i → ℝ}
 
 omit [DecidableEq ι] [∀ i, Fintype (α i)] in
--- The product is nonnegative when the `μ i` and the edge tables are.
+/-- **Nonnegativity of the product of pair tables along a dependence forest.** Let `τ` be a
+dependence forest on a finite type `ι`, let `α i` be types, and let `μ i : α i → ℝ` and
+`q j i : α j → α i → ℝ` be real functions with `0 ≤ μ i a` for all `i` and `a`, and
+`0 ≤ q j i a b` for all `a` and `b` whenever `j` is the parent of `i`. Then
+`0 ≤ τ.tableLaw μ q x` for every `x : ∀ i, α i`.
+
+Source: C. K. Chow and C. N. Liu, "Approximating discrete probability distributions with
+dependence trees", IEEE Trans. Inform. Theory 14 (1968), 462–467, form this product along a
+dependence tree from the second-order marginals of a joint law, as an approximating
+distribution; M. Ludwig, K. Dührkop and S. Böcker, "Bayesian networks for mass spectrometric
+metabolite identification via molecular fingerprints", Bioinformatics 34 (2018), i333–i340,
+Eq. (3), form it from pair tables given directly. Neither states this bound for arbitrary
+nonnegative functions. -/
 theorem tableLaw_nonneg (hμ0 : ∀ i a, 0 ≤ μ i a)
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b) (x : ∀ i, α i) :
     0 ≤ τ.tableLaw μ q x := by
@@ -341,9 +353,20 @@ theorem tableLaw_nonneg (hμ0 : ∀ i a, 0 ≤ μ i a)
   · simpa [h] using hμ0 i (x i)
   · simpa [h] using div_nonneg (hq0 i j h (x j) (x i)) (hμ0 j (x j))
 
--- The product sums to `1` when each `μ i` sums to `1` and the table of each edge is nonnegative
--- with marginals `μ j` and `μ i`. With `tableLaw_nonneg`, it is then a probability law when the
--- `μ i` are also nonnegative.
+/-- **Total mass of the product of pair tables along a dependence forest.** Let `τ` be a dependence
+forest on a finite type `ι`, let `α i` be finite types, and let `μ i : α i → ℝ` and
+`q j i : α j → α i → ℝ` be real functions such that `∑_a μ i a = 1` for every `i` and, whenever `j`
+is the parent of `i`, `0 ≤ q j i a b` for all `a` and `b`, `∑_b q j i a b = μ j a` for every `a` and
+`∑_a q j i a b = μ i b` for every `b`. Then `∑_x τ.tableLaw μ q x = 1`, the sum over `x : ∀ i, α i`.
+The `μ i` need not be nonnegative.
+
+Source: C. K. Chow and C. N. Liu, "Approximating discrete probability distributions with
+dependence trees", IEEE Trans. Inform. Theory 14 (1968), 462–467, form this product along a
+dependence tree from the second-order marginals of a joint law, as an approximating
+distribution; M. Ludwig, K. Dührkop and S. Böcker, "Bayesian networks for mass spectrometric
+metabolite identification via molecular fingerprints", Bioinformatics 34 (2018), i333–i340,
+Eq. (3), form it from pair tables given directly and use it as the joint law of a tree network.
+Neither states this result for arbitrary tables with consistent marginals. -/
 theorem sum_tableLaw (hμ1 : ∀ i, ∑ a, μ i a = 1)
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hql : ∀ i j, τ.parent i = some j → ∀ a, ∑ b, q j i a b = μ j a)
@@ -352,8 +375,21 @@ theorem sum_tableLaw (hμ1 : ∀ i, ∑ a, μ i a = 1)
   simpa [padded_univ] using
     (padded_spec hμ1 hq0 hql hqr _ univ rfl fun _ _ _ _ ↦ mem_univ _).1
 
--- Under the same hypotheses, `∑_x ψ (x k) * P(x) = ∑_a ψ a * μ k a` for every variable `k` and
--- every `ψ`: the sum of the product over the `x` with `x k = a` is `μ k a`.
+/-- **Marginals of the product of pair tables along a dependence forest.** Let `τ` be a dependence
+forest on a finite type `ι`, let `α i` be finite types, and let `μ i : α i → ℝ` and
+`q j i : α j → α i → ℝ` be real functions such that `∑_a μ i a = 1` for every `i` and, whenever `j`
+is the parent of `i`, `0 ≤ q j i a b` for all `a` and `b`, `∑_b q j i a b = μ j a` for every `a` and
+`∑_a q j i a b = μ i b` for every `b`. Then for every `k : ι` and every `ψ : α k → ℝ`,
+`∑_x ψ (x k) * τ.tableLaw μ q x = ∑_a ψ a * μ k a`, the sum over `x : ∀ i, α i`. For `ψ` the
+indicator of a value `a`, the sum of `τ.tableLaw μ q x` over the `x` with `x k = a` is `μ k a`.
+
+Source: C. K. Chow and C. N. Liu, "Approximating discrete probability distributions with
+dependence trees", IEEE Trans. Inform. Theory 14 (1968), 462–467, form this product along a
+dependence tree from the second-order marginals of a joint law, as an approximating
+distribution; M. Ludwig, K. Dührkop and S. Böcker, "Bayesian networks for mass spectrometric
+metabolite identification via molecular fingerprints", Bioinformatics 34 (2018), i333–i340,
+Eq. (3), form it from pair tables given directly and use it as the joint law of a tree network.
+Neither states this result for arbitrary tables with consistent marginals. -/
 theorem sum_mul_tableLaw (hμ1 : ∀ i, ∑ a, μ i a = 1)
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hql : ∀ i j, τ.parent i = some j → ∀ a, ∑ b, q j i a b = μ j a)
@@ -362,9 +398,22 @@ theorem sum_mul_tableLaw (hμ1 : ∀ i, ∑ a, μ i a = 1)
   simpa [padded_univ] using
     (padded_spec hμ1 hq0 hql hqr _ univ rfl fun _ _ _ _ ↦ mem_univ _).2.1 k (mem_univ k) ψ
 
--- Under the same hypotheses, for `j` the parent of `i`,
--- `∑_x ψ (x j) (x i) * P(x) = ∑_a ∑_b ψ a b * q j i a b` for every `ψ`: the sum of the product over
--- the `x` with `x j = a` and `x i = b` is `q j i a b`.
+/-- **Edge marginals of the product of pair tables along a dependence forest.** Let `τ` be a
+dependence forest on a finite type `ι`, let `α i` be finite types, and let `μ i : α i → ℝ` and
+`q j i : α j → α i → ℝ` be real functions such that `∑_a μ i a = 1` for every `i` and, whenever `j`
+is the parent of `i`, `0 ≤ q j i a b` for all `a` and `b`, `∑_b q j i a b = μ j a` for every `a` and
+`∑_a q j i a b = μ i b` for every `b`. Then for `j` the parent of `i` and every `ψ : α j → α i → ℝ`,
+`∑_x ψ (x j) (x i) * τ.tableLaw μ q x = ∑_a ∑_b ψ a b * q j i a b`, the sum over `x : ∀ i, α i`. For
+`ψ` the indicator of a pair of values `(a, b)`, the sum of `τ.tableLaw μ q x` over the `x` with
+`x j = a` and `x i = b` is `q j i a b`.
+
+Source: C. K. Chow and C. N. Liu, "Approximating discrete probability distributions with
+dependence trees", IEEE Trans. Inform. Theory 14 (1968), 462–467, form this product along a
+dependence tree from the second-order marginals of a joint law, as an approximating
+distribution; M. Ludwig, K. Dührkop and S. Böcker, "Bayesian networks for mass spectrometric
+metabolite identification via molecular fingerprints", Bioinformatics 34 (2018), i333–i340,
+Eq. (3), form it from pair tables given directly and use it as the joint law of a tree network.
+Neither states this result for arbitrary tables with consistent marginals. -/
 theorem sum_mul_tableLaw_of_parent (hμ1 : ∀ i, ∑ a, μ i a = 1)
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hql : ∀ i j, τ.parent i = some j → ∀ a, ∑ b, q j i a b = μ j a)

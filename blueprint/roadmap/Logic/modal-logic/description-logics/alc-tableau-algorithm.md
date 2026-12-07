@@ -1,6 +1,6 @@
 # Tableau algorithm for ALC
 
-Use the concepts, interpretations and ABoxes of [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md). A concept is in *negation normal form* if negation occurs only directly in front of concept names; every ALC concept can be transformed in linear time into an equivalent one in negation normal form. Let $C_0$ be an ALC concept in negation normal form. The algorithm works on finite sets of ABoxes, starting from $\{\{C_0(x_0)\}\}$; a rule takes one ABox $\mathcal A$ of the set and replaces it by one or two ABoxes:
+Use the ALC [concepts](../alc-description-logic/concept.md), [interpretations](../alc-description-logic/interpretation.md) and [ABoxes](../alc-description-logic/abox.md). A concept is in *negation normal form* if negation occurs only directly in front of concept names; every ALC concept can be transformed in linear time into an equivalent one in negation normal form. Let $C_0$ be an ALC concept in negation normal form. The algorithm works on finite sets of ABoxes, starting from $\{\{C_0(x_0)\}\}$; a rule takes one ABox $\mathcal A$ of the set and replaces it by one or two ABoxes:
 
 - **$\to_\sqcap$:** if $(C_1 \sqcap C_2)(x) \in \mathcal A$ but not both $C_1(x)$ and $C_2(x)$, replace $\mathcal A$ by $\mathcal A \cup \{C_1(x), C_2(x)\}$;
 - **$\to_\sqcup$:** if $(C_1 \sqcup C_2)(x) \in \mathcal A$ but neither $C_1(x)$ nor $C_2(x)$, replace $\mathcal A$ by the two ABoxes $\mathcal A \cup \{C_1(x)\}$ and $\mathcal A \cup \{C_2(x)\}$;
@@ -11,7 +11,11 @@ A finite set of ABoxes is consistent if one of its members is. An ABox is *compl
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../alc-description-logic/concept.md)
+- [Interpretation](../alc-description-logic/interpretation.md)
+- [ABox](../alc-description-logic/abox.md)
+- [Concept Satisfiable](../alc-description-logic/concept-satisfiable.md)
+- [Consistent](../alc-description-logic/consistent.md)
 
 ## Sources
 

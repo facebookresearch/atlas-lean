@@ -19,7 +19,8 @@ public import Mathlib.Analysis.Complex.Basic
 
 namespace MathlibExt.Analysis.AMR22Problem7082Wanted
 
-/-! Source record `AMR-022-7082__2307082`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-7082`), CC BY 4.0. -/
 
 /-- **Open unit disc.** The open unit disc $\mathbb{D}$ is the set of complex numbers $z$ with
 $|z| < 1$, the open ball of radius $1$ about $0$ in $\mathbb{C}$. -/

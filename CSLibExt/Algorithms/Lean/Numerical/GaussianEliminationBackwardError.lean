@@ -238,6 +238,17 @@ theorem exists_add_mulVec_eq_of_isFlUpperSolve {n : ℕ} (hn : (n : K) * 2 ^ (-(
   change (U i.rev.rev k.rev + δ i.rev k) * x k.rev = (U i k.rev + δ i.rev k.rev.rev) * x k.rev
   rw [Fin.rev_rev, Fin.rev_rev]
 
+omit [FloorRing K] in
+/-- **Weighted bound on a sum of products.** If `|Xₖ| ≤ a |Pₖ|` and `|Yₖ| ≤ b |Qₖ|` for every
+`k : Fin n`, with `0 ≤ a`, then `|∑ₖ Xₖ Yₖ| ≤ a b ∑ₖ |Pₖ| |Qₖ|`. -/
+private theorem abs_sum_mul_le_mul_sum {n : ℕ} {X Y P Q : Fin n → K} {a b : K} (ha : 0 ≤ a)
+    (hX : ∀ k, |X k| ≤ a * |P k|) (hY : ∀ k, |Y k| ≤ b * |Q k|) :
+    |∑ k, X k * Y k| ≤ a * b * ∑ k, |P k| * |Q k| := by
+  rw [mul_sum]
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun k _ => ?_)
+  rw [abs_mul, mul_mul_mul_comm a b |P k| |Q k|]
+  exact mul_le_mul (hX k) (hY k) (abs_nonneg _) (mul_nonneg ha (abs_nonneg _))
+
 /-- **Backward stability of Gaussian elimination.** Solve `A x = b` in `p`-bit floating point by
 computing `L̂, Û` by Gaussian elimination without pivoting (`IsFlLU`, nonzero pivots), then `ŷ`
 by forward substitution with `L̂` and `x̂` by back substitution with `Û`. If `n u < 1`, then
@@ -264,29 +275,12 @@ theorem exists_add_mulVec_eq_of_isFlLU {n : ℕ} (hn : (n : K) * 2 ^ (-(p : ℤ)
   · simp only [Matrix.add_apply, Matrix.mul_apply]
     set T := ∑ k, |L i k| * |U k j|
     have hT : 0 ≤ T := sum_nonneg fun _ _ => by positivity
-    have h2 : |∑ k, δL i k * U k j| ≤ gamma p n * T := by
-      refine (abs_sum_le_sum_abs _ _).trans ?_
-      rw [mul_sum]
-      refine sum_le_sum fun k _ => ?_
-      rw [abs_mul, ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (hδL i k) (abs_nonneg _)
-    have h3 : |∑ k, L i k * δU k j| ≤ gamma p n * T := by
-      refine (abs_sum_le_sum_abs _ _).trans ?_
-      rw [mul_sum]
-      refine sum_le_sum fun k _ => ?_
-      rw [abs_mul]
-      calc |L i k| * |δU k j| ≤ |L i k| * (gamma p n * |U k j|) := by gcongr; exact hδU k j
-        _ = _ := by ring
-    have h4 : |∑ k, δL i k * δU k j| ≤ gamma p n ^ 2 * T := by
-      refine (abs_sum_le_sum_abs _ _).trans ?_
-      rw [mul_sum]
-      refine sum_le_sum fun k _ => ?_
-      rw [abs_mul]
-      calc |δL i k| * |δU k j| ≤ (gamma p n * |L i k|) * (gamma p n * |U k j|) := by
-            gcongr
-            · exact hδL i k
-            · exact hδU k j
-        _ = _ := by ring
+    have h2 : |∑ k, δL i k * U k j| ≤ gamma p n * 1 * T :=
+      abs_sum_mul_le_mul_sum hγ (hδL i) fun k => (one_mul _).ge
+    have h3 : |∑ k, L i k * δU k j| ≤ 1 * gamma p n * T :=
+      abs_sum_mul_le_mul_sum zero_le_one (fun k => (one_mul _).ge) fun k => hδU k j
+    have h4 : |∑ k, δL i k * δU k j| ≤ gamma p n * gamma p n * T :=
+      abs_sum_mul_le_mul_sum hγ (hδL i) fun k => hδU k j
     have h1 := hEb i j
     calc |E i j + ∑ k, δL i k * U k j + ∑ k, L i k * δU k j + ∑ k, δL i k * δU k j|
         ≤ |E i j| + |∑ k, δL i k * U k j| + |∑ k, L i k * δU k j| +
@@ -296,7 +290,9 @@ theorem exists_add_mulVec_eq_of_isFlLU {n : ℕ} (hn : (n : K) * 2 ^ (-(p : ℤ)
           refine (abs_add_le _ _).trans ?_
           gcongr
           exact abs_add_le _ _
-      _ ≤ gamma p n * T + gamma p n * T + gamma p n * T + gamma p n ^ 2 * T := by gcongr
+      _ ≤ gamma p n * T + gamma p n * T + gamma p n * T + gamma p n ^ 2 * T := by
+          simpa only [mul_one, one_mul, pow_two] using
+            add_le_add (add_le_add (add_le_add h1 h2) h3) h4
       _ = (3 * gamma p n + gamma p n ^ 2) * T := by ring
 
 /-- **`3γₙ + γₙ² ≤ γ₃ₙ`** when `3 n u < 1`. -/

@@ -106,10 +106,14 @@ public theorem mersenne_reciprocal_block_recurrence (p : ℕ) (hM : (2 ^ p - 1).
         rw [← pow_mul, ← pow_add, Nat.mod_add_div]
       _ ≡ 2 ^ (i % p) * 1 ^ (i / p) [MOD M] := (htwo_mod.pow _).mul_left _
       _ = R i := by simp [R]
+  -- If `q ≡ 2 ^ r` modulo `M` and `R n` is the least residue of `2 ^ n` for every `n`,
+  -- then the least residue of `q ^ a * R b` is `R (r * a + b)`.
+  have mul_remainder_shift (a b : ℕ) : q ^ a * R b % M = R (r * a + b) := by
+    have hshift : q ^ a * R b ≡ 2 ^ (r * a + b) [MOD M] := by
+      simpa only [pow_add, pow_mul] using (hr.pow a).mul (hpow_mod b).symm
+    exact Nat.mod_eq_of_modEq (hshift.trans (hpow_mod (r * a + b))) (hR_lt (r * a + b))
   have hresidue (i : ℕ) : q ^ i % M = R (r * i) := by
-    have h : q ^ i ≡ R (r * i) [MOD M] :=
-      (hr.pow i).trans (by simpa only [← pow_mul] using hpow_mod (r * i))
-    exact ((Nat.mod_modEq _ _).trans h).eq_of_lt_of_lt (Nat.mod_lt _ hM₀) (hR_lt _)
+    simpa [R] using mul_remainder_shift i 0
   have hperiod : q ^ p % M = 1 := by
     rw [hresidue]
     simp [R]
@@ -124,12 +128,7 @@ public theorem mersenne_reciprocal_block_recurrence (p : ℕ) (hM : (2 ^ p - 1).
   -- The outgoing remainder determines the carry when the incoming one is doubled.
   have hbalance (i : ℕ) : (M : ℤ) * F i + R (i + r) = (q : ℤ) * R i := by
     have hmod : (q * R i) % M = R (i + r) := by
-      have h : q * R i ≡ R (i + r) [MOD M] := by
-        calc
-          q * R i ≡ 2 ^ r * 2 ^ i [MOD M] := hr.mul (hpow_mod i).symm
-          _ = 2 ^ (i + r) := by rw [← pow_add, add_comm r]
-          _ ≡ R (i + r) [MOD M] := hpow_mod _
-      exact ((Nat.mod_modEq _ _).trans h).eq_of_lt_of_lt (Nat.mod_lt _ hM₀) (hR_lt _)
+      simpa [add_comm i r] using mul_remainder_shift 1 i
     dsimp only [F]
     exact_mod_cast (by rw [add_comm, ← hmod, Nat.mod_add_div] :
       M * (q * R i / M) + R (i + r) = q * R i)
