@@ -21,7 +21,9 @@ $$p(V) = \frac{2 Q \tau}{\sigma} \exp\Big(-\frac{(V - V_L - \mu)^2}{\sigma^2}\Bi
 
 with $H$ the Heaviside function.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Period of the leaky integrate-and-fire neuron](../leaky-integrate-and-fire-neuron/lif-period.md)
 - [Probability flux of a diffusion](../../../Probability/stochastic-calculus/fokker-planck-equation/flux.md)
