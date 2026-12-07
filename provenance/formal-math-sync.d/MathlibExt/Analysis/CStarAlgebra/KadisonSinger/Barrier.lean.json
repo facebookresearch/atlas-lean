@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/CStarAlgebra/KadisonSinger/Barrier.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4baea57bbc009c67ea0bc39560af3cc1a3d9c914d20dcdaccffdc57e4e20bc07", "rationale": "Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f42dea3c51ff12029533775b267515347a614c8e3bd382d41c79a3416e4b5140"}
+  ]
+}
