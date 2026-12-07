@@ -10,7 +10,7 @@ $$
 \mathbb E^x\bigl[e^{\langle X_t, u\rangle}\bigr] = \Phi(t, u)\,\exp\langle x, \psi(t, u)\rangle \qquad\text{for all } x \in D \text{ and } (t, u) \in \mathbb{R}_{\ge0} \times i\mathbb{R}^d,
 $$
 
-where $i\mathbb{R}^d = \{u \in \mathbb{C}^d : \mathrm{Re}\,u = 0\}$. It is not assumed that $\Phi(t, u) \ne 0$. The process is *stochastically continuous* if
+where $i\mathbb{R}^d = \{u \in \mathbb{C}^d : \mathrm{Re}\,u = 0\}$. It is not assumed that $\Phi(t, u) \ne 0$. The Markov property holds: for all $s, t \ge 0$, $x \in D$, and bounded Borel $f$, $x \mapsto \mathbb{E}^x[f(X_t)]$ is measurable and $\mathbb{E}^x[f(X_{t+s}) \mid \mathcal{F}_s] = \mathbb{E}^{X_s}[f(X_t)]$ $\mathbb{P}^x$-almost surely. The process is *stochastically continuous* if
 $X_t \to X_s$ in probability as $t \to s$, with respect to every $\mathbb P^x$. Write
 
 $$
@@ -24,7 +24,7 @@ the definition here allows $\Phi(t, u) = 0$.
 
 ## Depends on
 
-None. Every notion the statement uses is defined on this page.
+- [Conditional expectation given a σ-field](../../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

@@ -20,6 +20,7 @@ $E\,\hat U_K = U$ and $\hat U_K \to U$ almost surely.
 
 - [Stopping times built from stopping decisions](decision-stopping-times.md)
 - [Martingale part of the value process of a stopping rule](martingale-part-of-the-value-of-a-stopping-rule.md)
+- [Conditional expectation given a σ-field](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

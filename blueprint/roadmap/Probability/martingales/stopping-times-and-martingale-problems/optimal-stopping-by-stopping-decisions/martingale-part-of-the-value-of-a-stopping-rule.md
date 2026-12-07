@@ -16,6 +16,8 @@ with the convention that the middle term is $0$ for $n = N$, where $1 - f_N(X_N)
 ## Depends on
 
 - [Stopping times built from stopping decisions](decision-stopping-times.md)
+- [Conditional expectation given a σ-field](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Martingales, submartingales and supermartingales](../../martingales-submartingales-and-supermartingales/martingale.md)
 
 ## Proof depends on
 

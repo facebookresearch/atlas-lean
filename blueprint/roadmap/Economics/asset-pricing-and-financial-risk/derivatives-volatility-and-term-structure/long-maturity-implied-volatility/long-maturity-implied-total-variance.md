@@ -31,6 +31,7 @@ The implied volatility is $\Sigma(k, \tau) = \sqrt{V(k, \tau)/\tau}$.
 
 - [Implied total variance](../implied-total-variance/implied-total-variance.md)
 - [Local martingales and localization](../../../../Probability/martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

@@ -19,6 +19,8 @@ $$
 
 - [Stopping times built from stopping decisions](decision-stopping-times.md)
 - [Snell envelope by backward induction](../../optimal-stopping-and-the-snell-envelope/snell-envelope.md)
+- [Conditional expectation given a σ-field](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Martingales, submartingales and supermartingales](../../martingales-submartingales-and-supermartingales/martingale.md)
 
 ## Proof depends on
 
