@@ -49,12 +49,16 @@ def WellFormed (i : FarthestStringInstance) : Prop :=
 /-- A string `t ∈ Σ^L` at Hamming distance at least `d` from every given string (the question of
 `toDistinguishing i`). Each given string `s` enters as `asWord L s`: it is compared with `t` on
 its first `L` positions, a missing position reading as `0`. In a well-formed instance every given
-string has length `L`, and this is the Hamming distance of the two strings. -/
+string has length `L`, and this is the Hamming distance of the two strings.
+
+Source: J. K. Lanctot, M. Li, B. Ma, S. Wang, and L. Zhang, "Distinguishing string selection
+problems", Information and Computation 185 (2003), 41-55, doi:10.1016/S0890-5401(03)00057-9.
+The `asWord L` reading of strings that do not have length `L` is this library's encoding. -/
 def FarthestStringFeasible (i : FarthestStringInstance) : Prop :=
   DistinguishingStringSelectionFeasible (toDistinguishing i)
 
 /-- The question unfolded: some word `t` of length `L` over `{0, ..., q - 1}` has Hamming
-distance at least `d` from every given string. -/
+distance at least `d` from `asWord L s` for every given string `s`. -/
 theorem farthestStringFeasible_iff (i : FarthestStringInstance) :
     FarthestStringFeasible i ↔ ∃ t : List ℕ, IsWord i.1 i.2.1 t ∧
       ∀ s ∈ i.2.2.1, i.2.2.2 ≤ hammingDist (asWord i.2.1 t) (asWord i.2.1 s) := by

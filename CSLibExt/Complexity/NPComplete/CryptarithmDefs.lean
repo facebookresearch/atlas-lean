@@ -46,7 +46,11 @@ def WellFormed (i : CryptarithmInstance) : Prop :=
   2 ≤ i.1 ∧ i.2.1 ≠ [] ∧ i.2.2.1 ≠ [] ∧ i.2.2.2 ≠ [] ∧ (letters i).dedup.length ≤ i.1
 
 /-- Some assignment of base-`b` digits to the letters of the puzzle, distinct digits to distinct
-letters, makes the sum `w₁ + w₂ = w₃` correct. -/
+letters, makes the sum `w₁ + w₂ = w₃` correct. A word may begin with a letter assigned `0`.
+
+Source: D. Eppstein, "On the NP-completeness of cryptarithms", ACM SIGACT News 18(3) (1987),
+38-40, doi:10.1145/24658.24662, whose puzzle asks only for such an assignment; the customary rule
+against leading zeros is not part of it. -/
 def CryptarithmFeasible (i : CryptarithmInstance) : Prop :=
   ∃ f : ℕ → ℕ, (∀ x ∈ letters i, f x < i.1) ∧ Set.InjOn f {x | x ∈ letters i} ∧
     wordValue i.1 f i.2.1 + wordValue i.1 f i.2.2.1 = wordValue i.1 f i.2.2.2

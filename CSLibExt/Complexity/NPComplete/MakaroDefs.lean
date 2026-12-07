@@ -44,7 +44,12 @@ def arrow (i : MakaroInstance) (p : Cell i) : ℕ :=
   (i.2.getD p.1 []).getD p.2 0
 
 /-- Well-formedness of an instance: the board is well formed as in `DosunFuwariDefs`, the
-arrow grid has the same shape with every direction below `4`, and room cells carry `0`. -/
+arrow grid has the same shape with every direction below `4`, and room cells carry `0`.
+
+Source: C. Iwamoto, M. Haruishi and T. Ibusuki, "Computational complexity of Herugolf and
+Makaro", IEICE Transactions on Fundamentals of Electronics, Communications and Computer Sciences
+E102-A(9) (2019), 1118-1125, doi:10.1587/transfun.E102.A.1118. The conditions on the arrow grid
+are this library's encoding. -/
 def WellFormed (i : MakaroInstance) : Prop :=
   DosunFuwari.WellFormed i.1 ∧ i.2.length = DosunFuwari.rows i.1 ∧
     (∀ row ∈ i.2, row.length = DosunFuwari.cols i.1) ∧ (∀ row ∈ i.2, ∀ d ∈ row, d < 4) ∧

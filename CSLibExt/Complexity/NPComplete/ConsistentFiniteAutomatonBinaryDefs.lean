@@ -37,7 +37,13 @@ namespace MetaMathlibExt.Complexity.NPComplete.ConsistentFiniteAutomatonBinary
 open MetaMathlibExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomaton
 
 /-- An instance: the strings `P` to accept and `N` to reject, as lists of natural numbers (the
-letters `0` and `1` in a well-formed instance), and the state bound `K`. -/
+letters `0` and `1` in a well-formed instance), and the state bound `K`.
+
+Source: P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, web edition
+(2000), problem MINIMUM CONSISTENT FINITE AUTOMATON; J. Lingg, M. de Oliveira Oliveira and
+P. Wolf, "Learning from positive and negative examples: New proof for binary alphabets",
+Information Processing Letters 184 (2024), 106427, doi:10.1016/j.ipl.2023.106427. Writing the
+letters as natural numbers is this library's encoding. -/
 abbrev ConsistentFiniteAutomatonBinaryInstance := List (List ℕ) × List (List ℕ) × ℕ
 
 /-- The MINIMUM INFERRED FINITE STATE AUTOMATON instance with alphabet `{0, 1}` and the same
