@@ -22,7 +22,8 @@ One invariant level alone could have probability zero. Instead look at the open 
 
 ## Depends on
 
-- [Billiard tables and billiard flows](../undecidable-billiard-trajectory-problems/billiard-tables-and-billiard-flows.md)
+- [Is Billiard Table](../undecidable-billiard-trajectory-problems/is-billiard-table.md)
+- [Billiard Flow](../undecidable-billiard-trajectory-problems/billiard-flow.md)
 
 ## Proof depends on
 
