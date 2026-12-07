@@ -12,11 +12,13 @@ In the inner loop, just before updating $r$, entries at indices $r+1,\ldots,m+1$
 
 For $N=3$ the successive active rows are $(1)$, $(1,1)$, $(1,2,1)$ and $(1,3,3,1)$. An ascending update would already give $(1,2,2)$ at $m+1=2$, assigning two states to the doubly excited shell instead of one. The positivity of $\epsilon$ ensures that distinct excitation counts describe distinct physical energy levels; the recurrence itself only counts occupations.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Two-level system](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/two-level-energy.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Fixed-size subsets with a prescribed overlap](../../Combinatorics/elementary-enumeration/fibre-and-double-counting/card-filter-powerset-card-inter-eq-choos.md): with empty distinguished set and zero overlap, this counts the possible excited subsets.
 
