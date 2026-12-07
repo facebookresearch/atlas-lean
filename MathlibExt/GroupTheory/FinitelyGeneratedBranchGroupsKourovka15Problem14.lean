@@ -45,7 +45,7 @@ For each finite generating family, choose a positive integer `L` bounding the wo
 both free generators. The `2^n` positive words of length `n` give distinct elements in the ball
 of radius `n * L`, so the growth rate for that family is at least `2^(1/L) > 1`.
 
-UnsolvedMath record UM-00701102 (`KOU-15.14`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701102 (`KOU-15.14`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 ## References
 
