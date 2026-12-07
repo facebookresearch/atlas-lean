@@ -20,4 +20,4 @@ How a simulation result is checked and qualified: verification that the code sol
 - [Validation Interval eq image](validation-interval-eq-image.md)
 - [Validation Interval coverage normal](validation-interval-coverage-normal.md)
 - [Simulation verification and validation](validation-interval-coverage-tendsto.md)
-- [Simulation verification and validation](validation-interval-metric-spec.md)
+- [Confidence-interval validation metric at one operating condition](validation-interval-metric-spec.md)
