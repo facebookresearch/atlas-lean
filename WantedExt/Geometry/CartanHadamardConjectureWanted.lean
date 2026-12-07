@@ -7,6 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `OWR-15578-008`),
+CC BY 4.0.
 # The Cartan–Hadamard conjecture: the Euclidean isoperimetric inequality (inequality only)
 
 F. Schulze, Oberwolfach Report 35/2017 (Partial Differential Equations), pp. 2195-2196: the
@@ -73,16 +75,20 @@ and `ω_{n+1}` the volume of the unit ball of `ℝⁿ⁺¹`.
 Ghomi and Spruck (2023, §1; arXiv:2206.06554v2, p. 2) write: "The isoperimetric inequality has been
 established in Cartan-Hadamard manifolds only up to dimension 4 [8, 27, 46], … The Cartan-Hadamard
 conjecture states that the isoperimetric inequality should hold in all dimensions [15, 28]." There
-[8], [27] and [46] are Croke (1984), Kleiner (1992) and Weil (1926), and [15] is Ghomi and Spruck
-(2022). Schulze (2020, §1), after recording these cases, writes: "The remaining cases are open."
-OpenAI's preprint "Sharp integral fillings in CAT(0) spaces" (OpenAI Math Release, 23 September
-2026; unrefereed) states in its abstract: "In particular, we prove the Euclidean Cartan-Hadamard
-isoperimetric conjecture in dimensions at least three." The unrefereed preprints of S. Chen, M.
-Ghomi and P. Wang, "The Cartan-Hadamard conjecture in dimension five" (arXiv:2609.11005, September
-2026) and "The isoperimetric inequality and CMC hypersurfaces in Cartan-Hadamard manifolds"
-(arXiv:2609.20517, September 2026), and of M. Agnoletto, M. F. Da Silva, S. Nardulli and R. Resende,
-"The generalized Cartan-Hadamard conjecture" (arXiv:2610.37817, October 2026), also claim proofs: in
-dimension 5, in dimensions from 3 to 9, and in general, respectively.
+[8], [27] and [46] are Croke (1984; dimension 4), Kleiner (1992; dimension 3) and Weil (1926;
+dimension 2), and [15] is Ghomi and Spruck (2022). Schulze (2020, §1), after listing the cases
+proved for sectional curvature bounded above by 0 or by a negative constant (Weil in dimension 2 for
+the bound 0, Bol in dimension 2 for a negative bound, Kleiner in dimension 3, Croke in dimension 4
+for the bound 0, with a partial extension in dimension 4 for a negative bound by Kloeckner and
+Kuperberg), writes: "The remaining cases are open." OpenAI's preprint "Sharp integral fillings in
+CAT(0) spaces" (OpenAI Math Release, 23 September 2026; unrefereed) states in its abstract: "In
+particular, we prove the Euclidean Cartan-Hadamard isoperimetric conjecture in dimensions at least
+three." The unrefereed preprints of S. Chen, M. Ghomi and P. Wang, "The Cartan-Hadamard conjecture
+in dimension five" (arXiv:2609.11005, September 2026) and "The isoperimetric inequality and CMC
+hypersurfaces in Cartan-Hadamard manifolds" (arXiv:2609.20517, September 2026), and of M. Agnoletto,
+M. F. Da Silva, S. Nardulli and R. Resende, "The generalized Cartan-Hadamard conjecture"
+(arXiv:2610.37817, October 2026), also claim proofs: in dimension 5, in dimensions from 3 to 9, and
+in general, respectively.
 
 Source: M. Ghomi and J. Spruck, Minkowski inequality in Cartan-Hadamard manifolds, Int. Math. Res.
 Not. IMRN 2023(20) (2023), 17892–17910, §1, https://doi.org/10.1093/imrn/rnad114; M. Ghomi and J.
