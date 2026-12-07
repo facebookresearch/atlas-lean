@@ -19,13 +19,16 @@ namespace WantedExt.Biology.CompoundCueLearningWanted
 
 open scoped BigOperators
 
-/-- The shared prediction error, computed from the pretrial associative strengths. -/
+/-- For finitely many cues with presences `x`, pretrial associative strengths `V` and outcome
+magnitude `λ`, the shared prediction error `λ - ∑ⱼ xⱼ Vⱼ`. -/
 noncomputable def predictionError {ι : Type*} [Fintype ι]
     (x V : ι → ℝ) (lam : ℝ) : ℝ :=
   lam - ∑ j, x j * V j
 
-/-- The elemental Rescorla–Wagner simultaneous update, with no additional context or
-compound-specific cues. Every cue uses the same pretrial prediction error. -/
+/-- The elemental Rescorla–Wagner simultaneous update `Vᵢ + αᵢ β xᵢ δ`, where
+`δ = λ - ∑ⱼ xⱼ Vⱼ` is the shared prediction error, with cue salience `α` and outcome learning
+rate `β`. Touretzky (lecture 5.1, slide 9) writes the rule with `xᵢ` the presence (0 or 1) of
+cue `i`. -/
 noncomputable def simultaneousUpdate {ι : Type*} [Fintype ι]
     (x V α : ι → ℝ) (β lam : ℝ) : ι → ℝ :=
   fun i => V i + α i * β * x i * predictionError x V lam
