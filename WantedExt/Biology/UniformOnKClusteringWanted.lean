@@ -23,7 +23,9 @@ open scoped ENNReal
 /-- Unlabeled partitions of the sequence indices into nonempty blocks. -/
 abbrev Partition (n : ℕ) := Finpartition (Finset.univ : Finset (Fin n))
 
-/-- Site `j` has `r j + 1` variants, ensuring a nonempty Dirichlet parameter vector. -/
+/-- An alignment of `n` sequences at `L` sites: to each sequence `i : Fin n` and site
+`j : Fin L` it assigns one of the `r j + 1` variants of site `j` (writing `r j + 1` keeps every
+Dirichlet parameter vector nonempty). -/
 abbrev Alignment (n L : ℕ) (r : Fin L → ℕ) :=
   Fin n → (j : Fin L) → Fin (r j + 1)
 
@@ -88,18 +90,6 @@ noncomputable def polymorphicSites {n L : ℕ} {r : Fin L → ℕ}
     (x : Alignment n L r) (c : Finset (Fin n)) : Finset (Fin L) := by
   classical
   exact Finset.univ.filter fun j ↦ ∃ i ∈ c, ∃ i' ∈ c, x i j ≠ x i' j
-
-/-- Total mass of the likelihood-weighted Dirichlet measure, by conjugacy. -/
-theorem siteIntegral_eq_multiBeta {m : ℕ} (α : Fin (m + 1) → ℝ)
-    (q : Fin (m + 1) → ℕ) (hα : ∀ a, 0 < α a) :
-    (∫⁻ θ, ∏ a, ENNReal.ofReal (θ a) ^ q a ∂dirichletMeasure α) =
-      ENNReal.ofReal (multiBeta (fun a ↦ α a + q a) / multiBeta α) := by
-  have : IsProbabilityMeasure (dirichletMeasure (fun a ↦ α a + q a)) :=
-    isProbabilityMeasure_dirichletMeasure (fun a ↦ by have := hα a; positivity)
-  have h := congrArg (fun μ : Measure (Fin (m + 1) → ℝ) ↦ μ Set.univ)
-    (withDensity_prod_pow_dirichletMeasure hα q)
-  simpa only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-    smul_apply, measure_univ, smul_eq_mul, mul_one] using h
 
 /-- The hierBAPS model for aligned sequences: the cluster count is uniform on `1,…,K`,
 conditionally each unlabeled partition is uniform, and integrating independent Dirichlet
