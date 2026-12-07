@@ -18,8 +18,9 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 `t ↦ t` does not solve `x' = x`; a curve that is a solution only for `t > -1` is still a
 forward solution; `x' = 0` is Lyapunov stable at `5` but not locally exponentially stable;
 `x' = x` is unstable at `0`, also by the growing-coordinate criterion on `ℝ¹`; `x' = -x` is
-locally exponentially stable at `0`, also after the change of coordinates `x ↦ -x`; and the
-exponential lower bound for `u = e^{2t}` with rate `1`. -/
+locally exponentially stable at `0`, also after the change of coordinates `x ↦ -x`; the
+exponential lower bound for `u = e^{2t}` with rate `1`; and `x' = x - 1` is unstable at `1` by the
+signed criterion with `σ = -1`. -/
 
 @[expose] public section
 
@@ -147,6 +148,22 @@ example : ¬ IsLyapunovStable (fun y : Fin 1 → ℝ => y) 0 := by
     rw [pi_norm_const, Real.norm_eq_abs, abs_of_pos (half_pos hr)]
     linarith
   · simp only [exp_zero, mul_one]
+    linarith
+
+-- `x' = x - 1` on `ℝ¹` is unstable at `1` by the signed criterion with `σ = -1`: below `1` the
+-- distance to `1` grows at rate `1`, and `t ↦ 1 - (r / 2) e^t` starts within `r` of `1`.
+example : ¬ IsLyapunovStable (fun y : Fin 1 → ℝ => y - 1) 1 := by
+  refine not_isLyapunovStable_of_signed_growth (i := 0) (σ := -1) (ρ := 1) (c := 1) (by simp)
+    one_pos one_pos (fun y _ _ => by simp) fun r hr =>
+      ⟨fun t _ => 1 - r / 2 * exp t, fun t _ => ?_, ?_, ?_⟩
+  · exact hasDerivAt_pi.2 fun _ => by
+      simpa using ((hasDerivAt_exp t).const_mul (r / 2)).const_sub 1
+  · rw [pi_norm_lt_iff hr]
+    intro i
+    simp only [Pi.sub_apply, Pi.one_apply, exp_zero, mul_one, sub_sub_cancel_left, norm_neg,
+      Real.norm_eq_abs, abs_of_pos (half_pos hr)]
+    linarith
+  · simp only [Pi.one_apply, exp_zero, mul_one, sub_sub_cancel_left, neg_mul, one_mul, neg_neg]
     linarith
 
 end MathlibExtTest.Analysis.ODE.LocalExponentialStability
