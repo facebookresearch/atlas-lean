@@ -420,7 +420,7 @@ private theorem phi_adic_coeff {K : Type*} [Field K] (ψ : PowerSeries K)
   have hterm : ∀ k ∈ Finset.range N,
       coeff j (C (w k) * (X * ψ⁻¹) ^ k * derivative (X * ψ⁻¹) * ψ ^ (j + 1))
         = w k * (if k = j then 1 else 0) := by
-    intro k hk
+    intro k _
     by_cases hkj : k = j
     · rw [hkj]
       have hrew : C (w j) * (X * ψ⁻¹) ^ j * derivative (X * ψ⁻¹) * ψ ^ (j + 1)
