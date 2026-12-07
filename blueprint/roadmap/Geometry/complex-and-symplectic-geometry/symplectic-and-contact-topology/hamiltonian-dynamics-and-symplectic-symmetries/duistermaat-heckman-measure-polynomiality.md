@@ -1,0 +1,36 @@
+# Duistermaat–Heckman cohomology variation and polynomiality theorem
+
+For a Hamiltonian torus action on a compact symplectic manifold, the reduced symplectic cohomology class varies linearly across each connected component of regular moment values, and the pushforward of the Liouville measure has a polynomial density there.
+
+Let $(M, \omega, T^k, \mu)$ be a compact connected $2n$-dimensional Hamiltonian $T^k$-manifold ($n \ge 1$, $k \ge 1$) with $T^k = \mathbb R^k / (2\pi \mathbb Z)^k$, and let $U \subseteq \mathfrak t^*$ be a connected component of the open set of regular values of $\mu$ in $\mu(M)$. Assume that $T^k$ acts freely on $\mu^{-1}(U)$ (the locally free case holds for orbifolds with rational cohomology classes). Fix $\xi_0 \in U$, and identify the reduced manifolds $M_\xi = \mu^{-1}(\xi)/T^k$ smoothly with $M_{\xi_0}$ across $U$ via a connection on the principal $T^k$-bundle $\mu^{-1}(U) \to U \times M_{\xi_0}$ with curvature class $c \in H^2(M_{\xi_0}; \mathfrak t)$.
+
+1. **Linear variation of cohomology class:** For every $\xi \in U$, the reduced symplectic form $\omega_\xi$ satisfies
+
+    $$
+    [\omega_\xi] = [\omega_{\xi_0}] + \langle \xi - \xi_0, c \rangle \in H^2_{\mathrm{dR}}(M_{\xi_0}; \mathbb R).
+    $$
+
+2. **Piecewise polynomiality:** Equip $\mathfrak t^*$ with the Lebesgue measure $d\xi$ normalized by the integer weight lattice $(\mathbb Z^k)^* \subset \mathfrak t^*$. On $U$, the **Duistermaat–Heckman measure** $\mu_*(\operatorname{vol}_\omega) = \mu_*(\omega^n / n!)$ is absolutely continuous with respect to $d\xi$, with density
+
+    $$
+    \mu_*(\operatorname{vol}_\omega) = (2\pi)^k \operatorname{Vol}(M_\xi, \omega_\xi)\,d\xi, \qquad \operatorname{Vol}(M_\xi, \omega_\xi) = \int_{M_\xi} \frac{\omega_\xi^{n-k}}{(n-k)!}
+    $$
+
+    (taking $\operatorname{Vol}(M_\xi, \omega_\xi) = 1$ when $n = k$, where $M_\xi$ is a point), which is a polynomial in $\xi$ of degree at most $n - k$ on $U$.
+
+## Depends on
+
+- [Moser's stability theorem](../linear-and-local-symplectic-geometry/moser-stability-theorem.md)
+- [Marsden–Weinstein–Meyer symplectic reduction theorem](marsden-weinstein-meyer-symplectic-reduction.md)
+- [Atiyah–Guillemin–Sternberg convexity theorem](atiyah-guillemin-sternberg-convexity-theorem.md)
+
+## Proof depends on
+
+- [Moser's stability theorem](../linear-and-local-symplectic-geometry/moser-stability-theorem.md)
+- [Marsden–Weinstein–Meyer symplectic reduction theorem](marsden-weinstein-meyer-symplectic-reduction.md)
+
+## Sources
+
+- J. J. Duistermaat and G. J. Heckman, *On the variation in the cohomology of the symplectic form of the reduced phase space*, Invent. Math. 69 (1982), 259–268, Theorem 1.1 and Corollary 2.2, [doi:10.1007/BF01399506](https://doi.org/10.1007/BF01399506).
+- D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd ed., Oxford University Press, 2017, [doi:10.1093/oso/9780198794899.001.0001](https://doi.org/10.1093/oso/9780198794899.001.0001), §5.5 (Duistermaat–Heckman theorem).
+- A. Cannas da Silva, *Lectures on Symplectic Geometry*, Lecture Notes in Mathematics 1764, Springer, 2001, [doi:10.1007/978-3-540-45330-7](https://doi.org/10.1007/978-3-540-45330-7), §30.1–30.3 (Duistermaat–Heckman measure and variation of symplectic volume).

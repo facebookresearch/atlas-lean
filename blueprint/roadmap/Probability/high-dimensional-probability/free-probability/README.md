@@ -34,6 +34,7 @@ and free semicircular families on the full Fock space.
 - [The R-transform of the semicircle law is $z$](r-transform-semicircle.md)
 - [Free cumulants are additive for free variables](free-cumulant-add-of-are-free.md)
 - [The free central limit theorem](free-central-limit.md)
+- [Analytic free convolutions, $R$- and $S$-transforms, and asymptotic freeness](free-convolution-and-asymptotic-freeness/README.md)
 
 ## Related topics
 
