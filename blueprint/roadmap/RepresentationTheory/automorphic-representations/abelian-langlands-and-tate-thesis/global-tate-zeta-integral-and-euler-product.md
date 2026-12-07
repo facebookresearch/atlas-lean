@@ -19,8 +19,6 @@ Let $f = \prod_v f_v \in \mathcal{S}(\mathbb{A}_K)$ be a factorizable Schwartz�
 
 3. Consequently, the partial Hecke $L$-function $L^S(s, \chi)$ (the product over $v \notin S$) and the completed $L$-function $\Lambda(s, \chi) = \prod_v L_v(s, \chi_v)$, whose archimedean factors $L_v$ are those of the [completed Hecke $L$-function](../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md) (for $\chi = \chi_0\lvert\cdot\rvert^{\sigma(\chi)}$ with $\chi_0$ unitary, $L_v(s, \chi_v)$ means $L_v(s + \sigma(\chi), \chi_{0,v})$), converge absolutely and are non-vanishing on $\mathrm{Re}(s) > 1 - \sigma(\chi)$.
 
-Boundary condition: absolute convergence requires $\mathrm{Re}(s) + \sigma(\chi) > 1$ because $\sum_{v \notin S} q_v^{-\sigma}$ converges if and only if $\sigma > 1$; at $\sigma = 1$ the Dedekind zeta function of $K$ has a simple pole.
-
 ## Depends on
 
 - [Schwartz–Bruhat functions on the adeles](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/schwartz-bruhat.md), for factorizable adelic Schwartz–Bruhat functions
