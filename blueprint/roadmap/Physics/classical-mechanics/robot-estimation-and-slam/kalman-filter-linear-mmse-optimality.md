@@ -28,12 +28,14 @@ $$
 \mathbb{E}\big[(x_k - \check x_k)(x_k - \check x_k)^\top\big] = P_k^+ + \mathbb{E}\big[(\hat x_k^+ - \check x_k)(\hat x_k^+ - \check x_k)^\top\big] \succeq P_k^+.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kalman gain](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/gain.md)
 - [Schur form of the updated covariance](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/update-cov-eq.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Kalman gain](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/gain.md)
 - [Schur form of the updated covariance](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/update-cov-eq.md)
