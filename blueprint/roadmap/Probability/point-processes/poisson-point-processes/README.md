@@ -18,5 +18,4 @@
 - [Mapping theorem](map-map.md)
 - [Restriction theorem](map-restrict-pi.md)
 - [Thinned Poisson Point Process](thinned-poisson-point-process.md)
-- [Position-dependent thinning](poisson-point-process-thinning.md)
 - [Thinning with a position-dependent retention probability](thinning-with-position-dependent-retention.md)
