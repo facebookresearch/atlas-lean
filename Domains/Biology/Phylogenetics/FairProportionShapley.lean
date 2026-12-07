@@ -238,9 +238,9 @@ private theorem pdGames_eq_span (𝒞 : Finset (Finset X)) :
     rintro _ ⟨C, rfl⟩
     exact intersectionGame_mem_pdGames C.2
 
-/-- **The space of phylogenetic diversity games has dimension `|𝒞|`.** For a family `𝒞` of
-nonempty subsets of `X`, the space `𝕻𝔻(𝒞)` of phylogenetic diversity games (`pdGames`) has
-dimension `|𝒞|`.
+/-- **The space of phylogenetic diversity games has dimension `|𝒞|`.** For a finite set `X` and a
+family `𝒞` of nonempty subsets of `X`, the space `𝕻𝔻(𝒞)` of phylogenetic diversity games
+(`pdGames`) has dimension `|𝒞|`.
 
 Source's version: for a cluster system `𝒞`, a nonempty set of nonempty subsets of a nonempty finite
 set `X`, `𝕻𝔻(𝒞)` is a linear subspace of the games on the subsets of `X` of dimension `|𝒞|`.
