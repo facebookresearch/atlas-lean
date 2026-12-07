@@ -20,14 +20,6 @@ The only denominator is the fixed nonzero constant $3$; there is no parameter-de
 - **Notation.** The source writes the interfacial term with $\gamma$ in the displayed formula for $W$ and switches to $\sigma$ in its later formulas. This page writes $\gamma$ throughout; the two symbols denote the same quantity.
 - **Scope.** $W$ is a model free-energy function of radius. It is not a nucleation rate, and it does not by itself show that any nucleus grows, since growth is a kinetic question outside this definition. The location and height of the maximum of $W$ on $r \ge 0$ are a separate result and are not part of this definition.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [University of Cambridge DoITPoMS, Avoidance of Crystallization in Biological Systems teaching and learning package, page "Nucleation and crystallization"](https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php), displayed free-energy formula $W$ for a spherical nucleus (volume term in $\Delta G_v$, surface term in $\gamma$).
