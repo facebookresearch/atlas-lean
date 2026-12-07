@@ -43,8 +43,8 @@ def statement : Prop :=
         hilbertSamuelMultiplicity R ≤ hilbertSamuelMultiplicity S
 
 /--
-**The statement that** for all Noetherian local rings `R` and `S` and every local ring homomorphism
-`f : R →+* S` that makes `S` a flat `R`-module,
+**Lech's conjecture.** The statement that for all Noetherian local rings `R` and `S` and every local
+ring homomorphism `f : R →+* S` that makes `S` a flat `R`-module,
 `hilbertSamuelMultiplicity R ≤ hilbertSamuelMultiplicity S`. Here `hilbertSamuelMultiplicity R` is
 the `limsup`, as `n → ∞`, of `d ! * ℓ(R ⧸ 𝔪 ^ n) / n ^ d` in `ℝ≥0∞`, where `𝔪` is the maximal ideal
 of `R`, `d` is the height of `𝔪` as a natural number and `ℓ` is the length of an `R`-module.
