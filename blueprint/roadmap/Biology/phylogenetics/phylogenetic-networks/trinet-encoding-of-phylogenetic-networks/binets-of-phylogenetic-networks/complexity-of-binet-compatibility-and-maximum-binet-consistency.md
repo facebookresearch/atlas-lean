@@ -1,6 +1,6 @@
 # Complexity of binet compatibility and maximum binet compatibility
 
-Use the definitions of binets, subnets and compatibility from [Compatibility of level-1 binets](compatibility-of-level-1-binets.md). For a digraph $G$ on $X$ let $\mathcal R(G) = \{R(x;y) : (x,y) \in E(G)\}$ be the set of reticulate binary level-1 binets it induces. The **maximum binet compatibility** problem (MBC) asks, for a set $\mathcal B$ of binary level-1 binets and an integer $k$, whether some binary network displays at least $k$ binets of $\mathcal B$, that is, whether $\mathcal B$ has a compatible subset of size at least $k$ (compatibility meaning display by a binary network; display by an arbitrary network is a different notion).
+Use the definitions of binets, subnets and compatibility from [Compatibility of level-1 binets](lsa-structure-of-the-root-biconnected-component.md). For a digraph $G$ on $X$ let $\mathcal R(G) = \{R(x;y) : (x,y) \in E(G)\}$ be the set of reticulate binary level-1 binets it induces. The **maximum binet compatibility** problem (MBC) asks, for a set $\mathcal B$ of binary level-1 binets and an integer $k$, whether some binary network displays at least $k$ binets of $\mathcal B$, that is, whether $\mathcal B$ has a compatible subset of size at least $k$ (compatibility meaning display by a binary network; display by an arbitrary network is a different notion).
 
 **Theorem.**
 1. (Acyclicity) $\mathcal R(G)$ is compatible if and only if $G$ is acyclic.
@@ -10,7 +10,11 @@ Use the definitions of binets, subnets and compatibility from [Compatibility of 
 
 ## Depends on
 
-- [Compatibility of level-1 binets](compatibility-of-level-1-binets.md)
+- [LSA structure of the root biconnected component](lsa-structure-of-the-root-biconnected-component.md)
+- [Arc-disjoint root paths in simple networks](arc-disjoint-root-paths-in-simple-networks.md)
+- [Binet compatibility reduces to level-1 networks](binet-compatibility-reduces-to-level-1-networks.md)
+- [Recursive typed-split test for level-1 binets](recursive-typed-split-test-for-level-1-binets.md)
+- [Binets determine the reticulation number](binets-determine-the-reticulation-number.md)
 
 ## Expansion
 
