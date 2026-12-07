@@ -1,6 +1,6 @@
 # Langlands–Shahidi method for meromorphic continuation of automorphic L-functions
 
-For a Chevalley group $G$ over $\mathbb{Q}$, a maximal parabolic $P = MN$ and an unramified cuspidal representation $\pi$ of $M(\mathbb{A})$, the constant terms of Eisenstein series express the unramified intertwining operator as a ratio of partial $L$-functions $L^S(s, \pi, r_i)$ and give the meromorphic continuation of $L^S(s, \pi, r_1)$.
+For a Chevalley group $G$ over $\mathbb{Q}$, a maximal parabolic $P = MN$ and an unramified cuspidal representation $\pi$ of $M(\mathbb{A})$, the constant terms of Eisenstein series express the unramified intertwining operator as a ratio of partial $L$-functions $L^S(s, \pi, r_i)$ and, when $r$ has a single constituent $r_1$, give the meromorphic continuation of $L^S(s, \pi, r_1)$.
 
 Let $G$ be a Chevalley group over $K = \mathbb{Q}$, and $P = MN$ a maximal parabolic subgroup with Levi subgroup $M$ and unipotent radical $N$. Let ${}^L M \subset {}^L P \subset {}^L G$ be the corresponding dual parabolic and Levi subgroups, and decompose the adjoint representation $r$ of ${}^L M$ on the Lie algebra ${}^L \mathfrak{n} = \mathrm{Lie}({}^L N)$ into irreducible constituents
 
@@ -14,7 +14,7 @@ ordered by the eigenvalue $i \in \{1, \dots, m\}$ of the fundamental weight atta
 
     $$\prod_{i=1}^{m} \frac{L^S(i s, \pi, r_i)}{L^S(1 + i s, \pi, r_i)},$$
 
-    and Langlands's meromorphic continuation of Eisenstein series implies that $L^S(s, \pi, r_1)$ extends meromorphically to $\mathbb{C}$.
+    and, if $m = 1$, Langlands's meromorphic continuation of Eisenstein series implies that $L^S(s, \pi, r_1)$ extends meromorphically to $\mathbb{C}$.
 
 ## Expansion
 
