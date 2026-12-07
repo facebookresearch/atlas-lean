@@ -602,7 +602,7 @@ transmissibility of the bad contagion.
    contagion's `R = σ p_g / γ_g`, with `c = p_b γ_g / (p_g γ_b)`.
 2. (Monomorphic prevalences) For a recovery rate `γ > 0` and a reproduction number `R > 0`, the
    prevalence `(1 - 1/R)_+` is globally stable for the SIS dynamics `I' = γ (R (1 - I) I - I)`,
-   from every positive initial prevalence; for the bad contagion, take `c R`.
+   from every initial prevalence in `(0, 1]`; for the bad contagion, take `c R`.
 3. (Social optimum) `R_opt = max(1/c, 1/(1 - α))` is the unique maximizer of the monomorphic
    utility over positive reproduction numbers.
 4. (Dimorphic competition) For a mutant frequency `f ∈ (0, 1)`, positive reproduction numbers
@@ -613,17 +613,15 @@ transmissibility of the bad contagion.
    prevalences are a nonzero equilibrium, the only one in `[0, 1]²` other than `0`, and they
    attract every solution starting in `[0, 1]²` other than `0`.
 5. (Pairwise competition) If `R_r, R_m ≥ 1`, `R_r ≠ R_m` and one of them exceeds `1`, then
-   `log U_m(f) - log U_r(f)` is strictly decreasing on `(0, 1)`, and exactly one of the following
+   `log U_m(f) - log U_r(f)` is strictly decreasing on `(0, 1)`, and one of the following
    holds for the replicator equation `f' = f (1 - f) (U_m(f) - U_r(f))`: the mutant is fitter at
    every interior frequency and `f = 1` is globally stable; the resident is fitter at every
    interior frequency and `f = 0` is globally stable; or the mutant is fitter below a unique
-   interior frequency `f*` and less fit above it, and `f*` is globally stable. In particular no
-   two states are both attracting.
+   interior frequency `f*` and less fit above it, and `f*` is globally stable.
 6. (Evolutionarily stable sociality) With `R* = 1/c + α/(1 - α)`, for every resident `R_r > 1`
-   the selection gradient is positive if `R_r < R*` and negative if `R_r > R*`; so `R*` is the
-   unique singular strategy on `(1, ∞)` when `R* > 1`, and is convergence stable there, and
-   sociality decreases on `(1, ∞)` when `R* ≤ 1`. If `R* > 1`, every mutant `R_m ≥ 0` other than
-   `R*` has a strictly lower utility in a resident population at `R*`. So
+   the selection gradient is positive if `R_r < R*` and negative if `R_r > R*`. If `R* > 1`,
+   every mutant `R_m ≥ 0` other than `R*` has a strictly lower utility in a resident population at
+   `R*`. So
    `R_ESS = max(1, R*)`.
 7. (The ordering) `R_ESS > R_opt` if `c < 1`, `R_ESS = R_opt` if `c = 1`, and `R_ESS < R_opt` if
    `c > 1`.
@@ -636,9 +634,8 @@ transmissibility of the bad contagion.
    `R_m ↦ U(Î_m(R_m, R*), Ŝ_m(R_m, R*))` has a local maximum at `R_m = R*`, then `R* > R_opt` if
    `c < 1`, `R* = R_opt` if `c = 1` and `R* < R_opt` if `c > 1`.
 
-Source's version: Proposition 1 compares the utilities at the endpoints `f = 0` and `f = 1`; they
-tie at an end when a reproduction number is `1`, and on a curve of `(R_m, R_r)` with both above
-`1`, so the cases are stated here by the sign of `U_m - U_r` at interior frequencies. The source's
+Source's version: Proposition 1 compares the utilities at the endpoints `f = 0` and `f = 1`; the
+cases are stated here by the sign of `U_m - U_r` at interior frequencies. The source's
 ESS is a local maximum of the invasion fitness; here it is a global strict maximum. The source
 states its general result for `U` with continuous partial derivatives `∂U/∂I > 0` and
 `∂U/∂S > 0`, under "assumptions guaranteeing a unique social optimum", such as strict concavity

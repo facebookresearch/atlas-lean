@@ -135,9 +135,7 @@ noncomputable def endemicForce (q R : ι → ℝ) : ℝ :=
 
 /-- **Endemic prevalences under proportionate mixing.** `I*_i = R_i Λ / (1 + R_i Λ)` (`x / 0 = 0`),
 where `Λ` is the supremum of the numbers in `[0, 1]` with `∑_j w_j R_j / (1 + R_j Λ) ≥ 1`, for
-`w_j = q_j R_j / ∑_k q_k R_k`, and `Λ = 0` if there is none. For positive weights and reproduction
-numbers, `Λ` is the root in `(0, 1)` of `∑_j w_j R_j / (1 + R_j Λ) = 1` when the net reproduction
-number exceeds `1`, and `0` otherwise.
+`w_j = q_j R_j / ∑_k q_k R_k`, and `Λ = 0` if there is none.
 
 Source: introduced here, for the endemic equilibrium of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
@@ -627,8 +625,9 @@ section DieOut
 
 variable [Nonempty ι] {γ : ℝ} {q R : ι → ℝ} {I : ℝ → ι → ℝ}
 
-/-- **Die-out under proportionate mixing.** If the net reproduction number `R_net` is below `1`,
-every solution starting in `[0, 1]^ι` decays exponentially: for every group `i` and `t ≥ 0`,
+/-- **Die-out under proportionate mixing.** For a recovery rate `γ > 0` and positive weights and
+reproduction numbers, if the net reproduction number `R_net` is below `1`, every solution starting
+in `[0, 1]^ι` decays exponentially: for every group `i` and `t ≥ 0`,
 `0 ≤ I_i(t) ≤ (I_i(0) + R_i Λ(0) / R_net) e^{-γ (1 - R_net) t}`, where `Λ(0) = ∑_j w_j I_j(0)`.
 
 Source's version: Hethcote and Yorke state the convergence to `0`, with no rate, and allow each
@@ -892,9 +891,10 @@ private theorem lower_rate {γ Rj Λs Ej Λ Ij r Rmin m₀ : ℝ} (hγ : 0 < γ)
     Rj * Λ * (1 - Ij) - Ij by linarith) hγ.le
   linarith [h4]
 
-/-- **Convergence to the endemic equilibrium under proportionate mixing.** If the net reproduction
-number `R_net` exceeds `1`, every solution starting in `[0, 1]^ι` other than the disease-free
-state converges to the endemic prevalences.
+/-- **Convergence to the endemic equilibrium under proportionate mixing.** For a recovery rate
+`γ > 0` and positive weights and reproduction numbers, if the net reproduction number `R_net`
+exceeds `1`, every solution starting in `[0, 1]^ι` other than the disease-free state converges to
+the endemic prevalences.
 
 Source's version: Hethcote and Yorke allow each group its own duration of infection; Cooney et al.
 state this for two groups.
