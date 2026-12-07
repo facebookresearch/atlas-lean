@@ -413,6 +413,38 @@ lemma PeriodicPlaneEmbedding.finiteRectangleJoinedVerticalEvent_measurableSet
     (E.rectanglePairMergeErrorUnion_measurableSet a b c d L R)
 
 omit [Countable V] in
+/-- If there is no merge error between `L` and `R` inside the rectangle, `x ∈ L` and `y ∈ R` both
+lie in infinite clusters, and `x` is joined to `u` by an open path inside the rectangle, then `y` is
+joined to `u` by an open path inside the rectangle. -/
+private lemma PeriodicPlaneEmbedding.mem_connectedWithinSet_of_notMem_mergeError
+    (E : PeriodicPlaneEmbedding P) {a b c d : Real} {L R : Finset V}
+    {omega : ConfigSpace (Sym2 V)} {x y u : V}
+    (hM : omega ∉ E.rectanglePairMergeErrorUnion a b c d L R)
+    (hxL : x ∈ L) (hxinf : (P.cluster omega x).Infinite)
+    (hyR : y ∈ R) (hyinf : (P.cluster omega y).Infinite)
+    (hxu : omega ∈ P.connectedWithinSet (E.rectVertices a b c d) x u) :
+    omega ∈ P.connectedWithinSet (E.rectVertices a b c d) y u := by
+  have hxy : omega ∈
+      P.connectedWithinSet (E.rectVertices a b c d) x y := by
+    by_contra hnot
+    apply hM
+    apply Set.mem_iUnion.2
+    refine ⟨x, Set.mem_iUnion.2 ⟨hxL, Set.mem_iUnion.2 ⟨y,
+      Set.mem_iUnion.2 ⟨hyR, ⟨⟨hxinf, hyinf⟩, hnot⟩⟩⟩⟩⟩
+  obtain ⟨qxy, hqxy⟩ := P.connectedWithinSet_exists_openSubgraphWalk hxy
+  obtain ⟨qxu, hqxu⟩ := P.connectedWithinSet_exists_openSubgraphWalk hxu
+  let q : (P.openSubgraph omega).Walk y u := qxy.reverse.append qxu
+  have hqRect : ∀ w ∈ q.support, w ∈ E.rectVertices a b c d := by
+    intro w hw
+    dsimp only [q] at hw
+    rw [SimpleGraph.Walk.support_append,
+      SimpleGraph.Walk.support_reverse] at hw
+    rcases List.mem_append.mp hw with hw | hw
+    · exact hqxy w (by simpa using hw)
+    · exact hqxu w (List.mem_of_mem_tail hw)
+  exact P.mem_connectedWithinSet_of_walk q hqRect
+
+omit [Countable V] in
 /-- The joined vertical event implies an open vertical crossing of the rectangle. -/
 lemma PeriodicPlaneEmbedding.finiteRectangleJoinedVerticalEvent_subset_verticalCrossing
     (E : PeriodicPlaneEmbedding P) (a b c d : Real) (L R : Finset V) :
@@ -421,44 +453,14 @@ lemma PeriodicPlaneEmbedding.finiteRectangleJoinedVerticalEvent_subset_verticalC
   intro omega homega
   obtain ⟨x, hxL, hxinf, xb, hxbBottom, hxxb⟩ := homega.1.1
   obtain ⟨y, hyR, hyinf, yt, hytTop, hyyt⟩ := homega.1.2
-  have hxy : omega ∈
-      P.connectedWithinSet (E.rectVertices a b c d) x y := by
-    by_contra hnot
-    apply homega.2
-    apply Set.mem_iUnion.2
-    refine ⟨x, Set.mem_iUnion.2 ⟨hxL, Set.mem_iUnion.2 ⟨y,
-      Set.mem_iUnion.2 ⟨hyR, ?_⟩⟩⟩⟩
-    exact ⟨⟨hxinf, hyinf⟩, hnot⟩
-  obtain ⟨qxb, hqxb⟩ := P.connectedWithinSet_exists_openSubgraphWalk hxxb
-  obtain ⟨qxy, hqxy⟩ := P.connectedWithinSet_exists_openSubgraphWalk hxy
+  obtain ⟨qyb, hqyb⟩ := P.connectedWithinSet_exists_openSubgraphWalk
+    (E.mem_connectedWithinSet_of_notMem_mergeError homega.2 hxL hxinf hyR hyinf hxxb)
   obtain ⟨qyt, hqyt⟩ := P.connectedWithinSet_exists_openSubgraphWalk hyyt
-  let q : (P.openSubgraph omega).Walk xb yt :=
-    qxb.reverse.append (qxy.append qyt)
-  have hqRect : ∀ v ∈ q.support, v ∈ E.rectVertices a b c d := by
-    intro v hv
-    dsimp only [q] at hv
-    rw [SimpleGraph.Walk.support_append,
-      SimpleGraph.Walk.support_reverse] at hv
-    rcases List.mem_append.mp hv with hv | hv
-    · exact hqxb v (by simpa using hv)
-    · rw [SimpleGraph.Walk.support_append] at hv
-      rcases List.mem_append.mp (List.mem_of_mem_tail hv) with hv | hv
-      · exact hqxy v hv
-      · exact hqyt v (List.mem_of_mem_tail hv)
-  have hxbRect := hqRect xb q.start_mem_support
-  have hytRect := hqRect yt q.end_mem_support
-  have hbottom : E.rectBottomBoundary a b c d ⟨xb, hxbRect⟩ := by
-    exact hxbBottom.2
-  have htop : E.rectTopBoundary a b c d ⟨yt, hytRect⟩ := by
-    exact hytTop.2
-  have hreach :
-      ((P.openSubgraph omega).induce (E.rectVertices a b c d)).Reachable
-        ⟨xb, hxbRect⟩ ⟨yt, hytRect⟩ :=
-    ⟨q.induce (E.rectVertices a b c d) hqRect⟩
   change E.rectRestrict a b c d omega ∈ E.finiteVerticalCrossing a b c d
-  refine ⟨⟨xb, hxbRect⟩, ⟨yt, hytRect⟩, hbottom, htop, ?_⟩
+  refine ⟨⟨xb, hxbBottom.1⟩, ⟨yt, hytTop.1⟩, hxbBottom.2, hytTop.2, ?_⟩
   rw [E.openSub_rectRestrict_eq_induce]
-  exact hreach
+  exact (qyb.induce (E.rectVertices a b c d) hqyb).reachable.symm.trans
+    (qyt.induce (E.rectVertices a b c d) hqyt).reachable
 
 /-- `L` reaches the left side, `R` reaches the right side, and there is no merge error between `L`
 and `R` inside the rectangle. -/
@@ -492,44 +494,33 @@ lemma PeriodicPlaneEmbedding.finiteRectangleJoinedHorizontalEvent_subset_horizon
   intro omega homega
   obtain ⟨x, hxL, hxinf, xl, hxlLeft, hxxl⟩ := homega.1.1
   obtain ⟨y, hyR, hyinf, yr, hyrRight, hyyr⟩ := homega.1.2
-  have hxy : omega ∈
-      P.connectedWithinSet (E.rectVertices a b c d) x y := by
-    by_contra hnot
-    apply homega.2
-    apply Set.mem_iUnion.2
-    refine ⟨x, Set.mem_iUnion.2 ⟨hxL, Set.mem_iUnion.2 ⟨y,
-      Set.mem_iUnion.2 ⟨hyR, ?_⟩⟩⟩⟩
-    exact ⟨⟨hxinf, hyinf⟩, hnot⟩
-  obtain ⟨qxl, hqxl⟩ := P.connectedWithinSet_exists_openSubgraphWalk hxxl
-  obtain ⟨qxy, hqxy⟩ := P.connectedWithinSet_exists_openSubgraphWalk hxy
+  obtain ⟨qyl, hqyl⟩ := P.connectedWithinSet_exists_openSubgraphWalk
+    (E.mem_connectedWithinSet_of_notMem_mergeError homega.2 hxL hxinf hyR hyinf hxxl)
   obtain ⟨qyr, hqyr⟩ := P.connectedWithinSet_exists_openSubgraphWalk hyyr
-  let q : (P.openSubgraph omega).Walk xl yr :=
-    qxl.reverse.append (qxy.append qyr)
-  have hqRect : ∀ v ∈ q.support, v ∈ E.rectVertices a b c d := by
-    intro v hv
-    dsimp only [q] at hv
-    rw [SimpleGraph.Walk.support_append,
-      SimpleGraph.Walk.support_reverse] at hv
-    rcases List.mem_append.mp hv with hv | hv
-    · exact hqxl v (by simpa using hv)
-    · rw [SimpleGraph.Walk.support_append] at hv
-      rcases List.mem_append.mp (List.mem_of_mem_tail hv) with hv | hv
-      · exact hqxy v hv
-      · exact hqyr v (List.mem_of_mem_tail hv)
-  have hxlRect := hqRect xl q.start_mem_support
-  have hyrRect := hqRect yr q.end_mem_support
-  have hleft : E.rectLeftBoundary a b c d ⟨xl, hxlRect⟩ := hxlLeft.2
-  have hright : E.rectRightBoundary a b c d ⟨yr, hyrRect⟩ := hyrRight.2
-  have hreach :
-      ((P.openSubgraph omega).induce (E.rectVertices a b c d)).Reachable
-        ⟨xl, hxlRect⟩ ⟨yr, hyrRect⟩ :=
-    ⟨q.induce (E.rectVertices a b c d) hqRect⟩
   change E.rectRestrict a b c d omega ∈ E.finiteHorizontalCrossing a b c d
-  refine ⟨⟨xl, hxlRect⟩, ⟨yr, hyrRect⟩, hleft, hright, ?_⟩
+  refine ⟨⟨xl, hxlLeft.1⟩, ⟨yr, hyrRight.1⟩, hxlLeft.2, hyrRight.2, ?_⟩
   rw [E.openSub_rectRestrict_eq_induce]
-  exact hreach
+  exact (qyl.induce (E.rectVertices a b c d) hqyl).reachable.symm.trans
+    (qyr.induce (E.rectVertices a b c d) hqyr).reachable
 
 /-! ## D. FKG lower bounds for crossings -/
+
+omit [DecidableEq V] [Countable V] in
+/-- FKG with an error term: for measurable increasing events `A` and `B` under a positively
+associated probability measure, if every outcome of `A ∩ B` outside `M` lies in `T`, then
+`μ(A) μ(B) - μ(M) ≤ μ(T)`. -/
+private lemma measureReal_mul_sub_le_of_inter_diff_subset
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hFKG : Universality.PositivelyAssociated mu) {A B M T : Set (ConfigSpace (Sym2 V))}
+    (hAm : MeasurableSet A) (hBm : MeasurableSet B)
+    (hA : IsIncreasing A) (hB : IsIncreasing B) (hT : (A ∩ B) \ M ⊆ T) :
+    mu.real A * mu.real B - mu.real M ≤ mu.real T := by
+  have hinter : mu.real A * mu.real B ≤ mu.real (A ∩ B) :=
+    hFKG.probability A B hAm hBm hA hB
+  have hdiff : mu.real (A ∩ B) - mu.real M ≤ mu.real ((A ∩ B) \ M) :=
+    le_measureReal_sdiff
+  have hT' : mu.real ((A ∩ B) \ M) ≤ mu.real T := measureReal_mono hT
+  linarith
 
 /-- FKG bound: `μ(L → bottom) μ(R → top) - μ(merge error) ≤ μ(vertical crossing)`. -/
 lemma PeriodicPlaneEmbedding.verticalCrossing_measureReal_ge_side_mul_sub_mergeError
@@ -541,31 +532,17 @@ lemma PeriodicPlaneEmbedding.verticalCrossing_measureReal_ge_side_mul_sub_mergeE
       mu.real (E.rectSideConnectionEvent a b c d (R : Set V)
         (E.rectTopBoundaryVertices a b c d)) -
       mu.real (E.rectanglePairMergeErrorUnion a b c d L R) ≤
-        mu.real (E.verticalCrossingEvent a b c d) := by
-  let A := E.rectSideConnectionEvent a b c d (L : Set V)
-    (E.rectBottomBoundaryVertices a b c d)
-  let B := E.rectSideConnectionEvent a b c d (R : Set V)
-    (E.rectTopBoundaryVertices a b c d)
-  let M := E.rectanglePairMergeErrorUnion a b c d L R
-  have hinter : mu.real A * mu.real B ≤ mu.real (A ∩ B) :=
-    hFKG.probability A B
-      (E.rectSideConnectionEvent_measurableSet a b c d (L : Set V)
-        (E.rectBottomBoundaryVertices a b c d))
-      (E.rectSideConnectionEvent_measurableSet a b c d (R : Set V)
-        (E.rectTopBoundaryVertices a b c d))
-      (E.rectSideConnectionEvent_isIncreasing a b c d (L : Set V)
-        (E.rectBottomBoundaryVertices a b c d))
-      (E.rectSideConnectionEvent_isIncreasing a b c d (R : Set V)
-        (E.rectTopBoundaryVertices a b c d))
-  have hdiff : mu.real (A ∩ B) - mu.real M ≤
-      mu.real ((A ∩ B) \ M) := le_measureReal_sdiff
-  have hjoined : mu.real ((A ∩ B) \ M) ≤
-      mu.real (E.verticalCrossingEvent a b c d) :=
-    measureReal_mono
-      (E.finiteRectangleJoinedVerticalEvent_subset_verticalCrossing
-        a b c d L R)
-  dsimp only [A, B, M] at hinter hdiff hjoined ⊢
-  linarith
+        mu.real (E.verticalCrossingEvent a b c d) :=
+  measureReal_mul_sub_le_of_inter_diff_subset mu hFKG
+    (E.rectSideConnectionEvent_measurableSet a b c d (L : Set V)
+      (E.rectBottomBoundaryVertices a b c d))
+    (E.rectSideConnectionEvent_measurableSet a b c d (R : Set V)
+      (E.rectTopBoundaryVertices a b c d))
+    (E.rectSideConnectionEvent_isIncreasing a b c d (L : Set V)
+      (E.rectBottomBoundaryVertices a b c d))
+    (E.rectSideConnectionEvent_isIncreasing a b c d (R : Set V)
+      (E.rectTopBoundaryVertices a b c d))
+    (E.finiteRectangleJoinedVerticalEvent_subset_verticalCrossing a b c d L R)
 
 /-- FKG bound: `μ(L → left) μ(R → right) - μ(merge error) ≤ μ(horizontal crossing)`. -/
 lemma PeriodicPlaneEmbedding.horizontalCrossing_measureReal_ge_side_mul_sub_mergeError
@@ -577,31 +554,17 @@ lemma PeriodicPlaneEmbedding.horizontalCrossing_measureReal_ge_side_mul_sub_merg
       mu.real (E.rectSideConnectionEvent a b c d (R : Set V)
         (E.rectRightBoundaryVertices a b c d)) -
       mu.real (E.rectanglePairMergeErrorUnion a b c d L R) ≤
-        mu.real (E.horizontalCrossingEvent a b c d) := by
-  let A := E.rectSideConnectionEvent a b c d (L : Set V)
-    (E.rectLeftBoundaryVertices a b c d)
-  let B := E.rectSideConnectionEvent a b c d (R : Set V)
-    (E.rectRightBoundaryVertices a b c d)
-  let M := E.rectanglePairMergeErrorUnion a b c d L R
-  have hinter : mu.real A * mu.real B ≤ mu.real (A ∩ B) :=
-    hFKG.probability A B
-      (E.rectSideConnectionEvent_measurableSet a b c d (L : Set V)
-        (E.rectLeftBoundaryVertices a b c d))
-      (E.rectSideConnectionEvent_measurableSet a b c d (R : Set V)
-        (E.rectRightBoundaryVertices a b c d))
-      (E.rectSideConnectionEvent_isIncreasing a b c d (L : Set V)
-        (E.rectLeftBoundaryVertices a b c d))
-      (E.rectSideConnectionEvent_isIncreasing a b c d (R : Set V)
-        (E.rectRightBoundaryVertices a b c d))
-  have hdiff : mu.real (A ∩ B) - mu.real M ≤
-      mu.real ((A ∩ B) \ M) := le_measureReal_sdiff
-  have hjoined : mu.real ((A ∩ B) \ M) ≤
-      mu.real (E.horizontalCrossingEvent a b c d) :=
-    measureReal_mono
-      (E.finiteRectangleJoinedHorizontalEvent_subset_horizontalCrossing
-        a b c d L R)
-  dsimp only [A, B, M] at hinter hdiff hjoined ⊢
-  linarith
+        mu.real (E.horizontalCrossingEvent a b c d) :=
+  measureReal_mul_sub_le_of_inter_diff_subset mu hFKG
+    (E.rectSideConnectionEvent_measurableSet a b c d (L : Set V)
+      (E.rectLeftBoundaryVertices a b c d))
+    (E.rectSideConnectionEvent_measurableSet a b c d (R : Set V)
+      (E.rectRightBoundaryVertices a b c d))
+    (E.rectSideConnectionEvent_isIncreasing a b c d (L : Set V)
+      (E.rectLeftBoundaryVertices a b c d))
+    (E.rectSideConnectionEvent_isIncreasing a b c d (R : Set V)
+      (E.rectRightBoundaryVertices a b c d))
+    (E.finiteRectangleJoinedHorizontalEvent_subset_horizontalCrossing a b c d L R)
 
 omit [Countable V] in
 /-- If `R` reaches the infinite cluster, `L` reaches `side`, and the two are not separated, then `R`
@@ -616,26 +579,8 @@ lemma PeriodicPlaneEmbedding.setHitsInfinite_inter_rectSide_diff_mergeError_subs
   intro omega homega
   obtain ⟨y, hyR, hyinf⟩ := homega.1.1
   obtain ⟨x, hxL, hxinf, v, hvside, hxv⟩ := homega.1.2
-  have hxy : omega ∈
-      P.connectedWithinSet (E.rectVertices a b c d) x y := by
-    by_contra hnot
-    apply homega.2
-    apply Set.mem_iUnion.2
-    refine ⟨x, Set.mem_iUnion.2 ⟨hxL, Set.mem_iUnion.2 ⟨y,
-      Set.mem_iUnion.2 ⟨hyR, ⟨⟨hxinf, hyinf⟩, hnot⟩⟩⟩⟩⟩
-  obtain ⟨qxy, hqxy⟩ := P.connectedWithinSet_exists_openSubgraphWalk hxy
-  obtain ⟨qxv, hqxv⟩ := P.connectedWithinSet_exists_openSubgraphWalk hxv
-  let q : (P.openSubgraph omega).Walk y v := qxy.reverse.append qxv
-  have hqRect : ∀ w ∈ q.support, w ∈ E.rectVertices a b c d := by
-    intro w hw
-    dsimp only [q] at hw
-    rw [SimpleGraph.Walk.support_append,
-      SimpleGraph.Walk.support_reverse] at hw
-    rcases List.mem_append.mp hw with hw | hw
-    · exact hqxy w (by simpa using hw)
-    · exact hqxv w (List.mem_of_mem_tail hw)
   exact ⟨y, hyR, hyinf, v, hvside,
-    P.mem_connectedWithinSet_of_walk q hqRect⟩
+    E.mem_connectedWithinSet_of_notMem_mergeError homega.2 hxL hxinf hyR hyinf hxv⟩
 
 /-- FKG bound transferring a side connection from `L` to `R`: `μ(R hits ∞) μ(L → side) - μ(merge
 error) ≤ μ(R → side)`. -/
@@ -647,24 +592,13 @@ lemma PeriodicPlaneEmbedding.rectSide_measureReal_ge_hits_mul_side_sub_mergeErro
     mu.real (P.setHitsInfinite (R : Set V)) *
       mu.real (E.rectSideConnectionEvent a b c d (L : Set V) side) -
       mu.real (E.rectanglePairMergeErrorUnion a b c d L R) ≤
-        mu.real (E.rectSideConnectionEvent a b c d (R : Set V) side) := by
-  let H := P.setHitsInfinite (R : Set V)
-  let A := E.rectSideConnectionEvent a b c d (L : Set V) side
-  let M := E.rectanglePairMergeErrorUnion a b c d L R
-  have hinter : mu.real H * mu.real A ≤ mu.real (H ∩ A) :=
-    hFKG.probability H A (P.setHitsInfinite_measurableSet (R : Set V))
-      (E.rectSideConnectionEvent_measurableSet a b c d (L : Set V) side)
-      (P.setHitsInfinite_isIncreasing (R : Set V))
-      (E.rectSideConnectionEvent_isIncreasing a b c d (L : Set V) side)
-  have hdiff : mu.real (H ∩ A) - mu.real M ≤
-      mu.real ((H ∩ A) \ M) := le_measureReal_sdiff
-  have htransfer : mu.real ((H ∩ A) \ M) ≤
-      mu.real (E.rectSideConnectionEvent a b c d (R : Set V) side) :=
-    measureReal_mono
-      (E.setHitsInfinite_inter_rectSide_diff_mergeError_subset_rectSide
-        a b c d L R side)
-  dsimp only [H, A, M] at hinter hdiff htransfer ⊢
-  linarith
+        mu.real (E.rectSideConnectionEvent a b c d (R : Set V) side) :=
+  measureReal_mul_sub_le_of_inter_diff_subset mu hFKG
+    (P.setHitsInfinite_measurableSet (R : Set V))
+    (E.rectSideConnectionEvent_measurableSet a b c d (L : Set V) side)
+    (P.setHitsInfinite_isIncreasing (R : Set V))
+    (E.rectSideConnectionEvent_isIncreasing a b c d (L : Set V) side)
+    (E.setHitsInfinite_inter_rectSide_diff_mergeError_subset_rectSide a b c d L R side)
 
 /-- Preferred-side transfer: if `R` reaches the top at least as often as the bottom, then
 `A (H A - M) - M ≤ μ(vertical crossing)` with `A = μ(L → bottom)`, `H = μ(R hits ∞)` and `M` the

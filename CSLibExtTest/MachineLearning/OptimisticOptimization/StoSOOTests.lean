@@ -19,7 +19,8 @@ hierarchical partition given by hypotheses on the centers of `(0, 0)`, `(1, 0)` 
 * With three distinct centers, `m_1 = 3` and the budget `n = 3`: StoSOO evaluates the center of
   the root, expands the root, evaluates the centers of `(1, 0)` and `(1, 1)` (the first by the
   rule, as both have b-value `+∞`), and returns the center of the root, its only expanded node;
-  this is its only run. The nine steps are computed one by one, for any `n` and `δ`.
+  this is its only run. The nine steps are computed one by one, for any `n` and `δ`, and the
+  first four sweeps start at the steps `0`, `2`, `4` and `7` (`sweepStart`).
 * When `(1, 0)` has the center of the root, `m_1 = 2` and `n = 2`: the count at the center of
   `(1, 0)` is already `1` after the first evaluation, so StoSOO evaluates the center of `(1, 1)`
   instead.
@@ -28,6 +29,8 @@ hierarchical partition given by hypotheses on the centers of `(0, 0)`, `(1, 0)` 
 * A run with `H = 2`, `n = 4 = k m_2` and rewards `0`, where three expanded nodes tie for the
   largest average and the rule chooses the root; after its evaluation `4` the steps of StoSOO go on
   with an expansion, and the longer list of actions is no run.
+* The confidence widths: for `k = 2`, `n = 3` and `δ = 6 e^{-4}`, the width of one reward is `√2`
+  and that of two rewards, `ε`, is `1`.
 -/
 
 namespace CSLibExtTest.MachineLearning.OptimisticOptimization.StoSOO
@@ -195,6 +198,50 @@ theorem actions_nine : actions P 1 1 (TieRule.lex 2) (bValue P 1 3 δ y) 9 =
     step_three, step_four, step_five (h₀ := h₀) (h₁ := h₁), step_six, step_seven,
     step_eight (h₀ := h₀) (h₁ := h₁) (h₂ := h₂)]
   rfl
+
+/-- The sweeps of the run: the first four start at the steps `0`, `2`, `4` and `7`. The first
+two sweeps have the largest depth `0`, the third the largest depth `1`. -/
+theorem sweepStart_run :
+    sweepStart P 1 1 (TieRule.lex 2) (bValue P 1 n δ y) 0 = 0 ∧
+      sweepStart P 1 1 (TieRule.lex 2) (bValue P 1 n δ y) 1 = 2 ∧
+      sweepStart P 1 1 (TieRule.lex 2) (bValue P 1 n δ y) 2 = 4 ∧
+      sweepStart P 1 1 (TieRule.lex 2) (bValue P 1 n δ y) 3 = 7 := by
+  have hs2 : state P 1 1 (TieRule.lex 2) (bValue P 1 n δ y) 2 =
+      ⟨{Node.root}, 0, 0, 0, [Node.root]⟩ := by
+    simp only [state, step_zero, step_one]
+  have hs4 : state P 1 1 (TieRule.lex 2) (bValue P 1 n δ y) 4 = ⟨T₁, 0, 1, 0, [Node.root]⟩ := by
+    simp only [state, step_zero, step_one, step_two, step_three]
+  have e0 : sweepStart P 1 1 (TieRule.lex 2) (bValue P 1 n δ y) 0 = 0 := rfl
+  have e1 : sweepStart P 1 1 (TieRule.lex 2) (bValue P 1 n δ y) 1 = 2 := by
+    rw [sweepStart, e0]
+    simp [state, init, depth_root']
+  have e2 : sweepStart P 1 1 (TieRule.lex 2) (bValue P 1 n δ y) 2 = 4 := by
+    rw [sweepStart, e1, hs2]
+    rfl
+  have e3 : sweepStart P 1 1 (TieRule.lex 2) (bValue P 1 n δ y) 3 = 7 := by
+    rw [sweepStart, e2, hs4]
+    rfl
+  exact ⟨e0, e1, e2, e3⟩
+
+/-- With `k = 2`, `n = 3` and `δ = 6 e^{-4}`, so that `log (n k / δ) = 4`, the width of an
+average of one reward is `√2`. -/
+example : width 2 3 (6 * Real.exp (-4)) 1 = √2 := by
+  have h : ((3 : ℕ) : ℝ) * (2 : ℕ) / (6 * Real.exp (-4)) = Real.exp 4 := by
+    rw [Real.exp_neg]
+    field_simp
+    norm_num
+  rw [width_eq_sqrt, h, Real.log_exp]
+  norm_num
+
+/-- With `k = 2`, `n = 3` and `δ = 6 e^{-4}`, the width `ε` of an average of `k = 2` rewards is
+`1`. -/
+example : eps 2 3 (6 * Real.exp (-4)) = 1 := by
+  have h : ((3 : ℕ) : ℝ) * (2 : ℕ) / (6 * Real.exp (-4)) = Real.exp 4 := by
+    rw [Real.exp_neg]
+    field_simp
+    norm_num
+  rw [eps, width_eq_sqrt, h, Real.log_exp]
+  norm_num
 
 theorem nodesUpTo_two_one : nodesUpTo 2 1 = T₁ := by decide
 

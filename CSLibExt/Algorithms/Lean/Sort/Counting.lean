@@ -177,6 +177,18 @@ private theorem keyIndex_lt_length {α : Type u} {k : Nat} (key : α → Fin k)
   rw [keyLessCount_succ] at hend
   omega
 
+/-- Let `counters` have size `k`, let `q r : Fin k`, and let `v : Nat`. Given `hq` showing that
+`q.val` is in bounds and `hs` showing that writing `v` there leaves the array with size `k`, the
+updated counter at `r` is `v` if `q = r` and equals the original counter at `r` otherwise. -/
+private theorem counterAt_set {k : Nat} (counters : {a : Array Nat // a.size = k})
+    (q r : Fin k) (v : Nat) (hq : q.val < counters.val.size)
+    (hs : (counters.val.set q.val v hq).size = k) :
+    counterAt ⟨counters.val.set q.val v hq, hs⟩ r =
+      if q = r then v else counterAt counters r := by
+  unfold counterAt
+  rw [Array.getElem_set]
+  simp [Fin.ext_iff]
+
 private theorem countKeys_ret_get {α : Type u} {k : Nat} (key : α → Fin k)
     (xs : List α) (counters : {a : Array Nat // a.size = k}) (q : Fin k) :
     counterAt (countingSort.countKeys key xs counters).ret q =
@@ -185,17 +197,12 @@ private theorem countKeys_ret_get {α : Type u} {k : Nat} (key : α → Fin k)
   | nil => simp [countingSort.countKeys, counterAt, keyCount]
   | cons x xs ih =>
       simp only [countingSort.countKeys, ret_bind]
-      rw [ih]
+      rw [ih, counterAt_set]
       by_cases h : key x = q
       · subst q
         simp [counterAt, keyCount]
         omega
-      · have hval : (key x).val ≠ q.val := by
-          intro heq
-          exact h (Fin.ext heq)
-        simp only [counterAt, keyCount, List.filter_cons]
-        rw [Array.getElem_set]
-        simp [h, hval]
+      · simp [h, keyCount]
 
 private theorem counted_get {α : Type u} {k : Nat} (key : α → Fin k)
     (xs : List α) (q : Fin k) :
@@ -236,21 +243,19 @@ private theorem cumulativeCounts_correct {α : Type u} {k : Nat}
         by_cases hre : r.val = start
         · have hrcurrent : r = current := Fin.ext hre
           subst r
-          simp [counterAt, next, nextData, nextTotal, hnextTotal, current]
+          rw [counterAt_set]
+          simp [hnextTotal, current]
         · have hrlt : r.val < start := by omega
-          rw [show counterAt next r = counterAt counters r by
-            unfold counterAt
-            rw [Array.getElem_set]
-            simp [current, Ne.symm hre]]
+          have hcr : current ≠ r := Fin.ne_of_val_ne (Ne.symm hre)
+          rw [counterAt_set]
+          simp only [hcr, ↓reduceIte]
           exact hbelow r hrlt
       have hnextAt : ∀ r : Fin k, start + 1 ≤ r.val →
           counterAt next r = keyCount key r xs := by
         intro r hr
-        have hre : current.val ≠ r.val := by simp [current]; omega
-        rw [show counterAt next r = counterAt counters r by
-          unfold counterAt
-          rw [Array.getElem_set]
-          simp [hre]]
+        have hcr : current ≠ r := Fin.ne_of_val_ne (by simp [current]; omega)
+        rw [counterAt_set]
+        simp only [hcr, ↓reduceIte]
         exact hat r (by omega)
       have hrec := ih (start := start + 1) (counters := next) (total := nextTotal)
         (by omega) hnextBelow hnextAt hnextTotal
@@ -287,26 +292,14 @@ private theorem placeRecords_counter {α : Type u} {k : Nat} (key : α → Fin k
       have iht := ih state
       rw [htail] at iht
       simp only [countingSort.placeRecords, ret_bind, htail, ret_pure]
+      rw [counterAt_set]
       by_cases h : key x = q
       · subst q
-        rw [show counterAt
-            ⟨tailCounters.val.set (key x).val
-                (tailCounters.val[(key x).val]'(tailCounters.property.symm ▸ (key x).isLt) - 1)
-                (tailCounters.property.symm ▸ (key x).isLt), by simp [tailCounters.property]⟩
-              (key x) = counterAt tailCounters (key x) - 1 by
-          simp [counterAt]]
-        rw [iht]
+        simp only [↓reduceIte]
+        rw [show tailCounters.val[(key x).val] = counterAt tailCounters (key x) from rfl, iht]
         simp [keyCount]
         omega
-      · have hval : (key x).val ≠ q.val := fun heq => h (Fin.ext heq)
-        rw [show counterAt
-            ⟨tailCounters.val.set (key x).val
-                (tailCounters.val[(key x).val]'(tailCounters.property.symm ▸ (key x).isLt) - 1)
-                (tailCounters.property.symm ▸ (key x).isLt), by simp [tailCounters.property]⟩
-              q = counterAt tailCounters q by
-          unfold counterAt
-          rw [Array.getElem_set]
-          simp [hval]]
+      · simp only [h, ↓reduceIte]
         rw [iht]
         simp [keyCount, h]
 

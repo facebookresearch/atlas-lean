@@ -77,6 +77,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Lines in three-dimensional Euclidean space](part-04/lines-in-three-dimensional-euclidean-space/README.md)
 - [Monochromatic rectangles of every area](part-04/monochromatic-rectangles-of-every-area/README.md)
 - [Obtuse angles among points in high dimension](part-04/obtuse-angles-among-points-in-high-dimension/README.md)
+- [Open competitors for continuous Turan bounds](part-04/open-competitors-for-continuous-turan-bounds/README.md)
 - [Growth of the number of ordinary lines](part-04/growth-of-the-number-of-ordinary-lines/README.md)
 - [Partitioning complete geometric graphs into plane trees](part-04/partitioning-complete-geometric-graphs-into-plan/README.md)
 - [Rich lines and the Szemerédi–Trotter bound](part-04/rich-lines-and-the-szemer-di-trotter-bound/README.md)
@@ -101,4 +102,6 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 
 - [Discrete subgroups of Euclidean space](discrete-subgroups-of-euclidean-space/README.md)
 - [Euclidean Steinitz–Bergström bound with one constant](euclidean-signed-and-reordered-prefix-bound.md)
+- [Signed prefixes imply bounded orderings](signed-prefixes-imply-bounded-orderings.md)
 - [Fair partitions of convex polygons](fair-partitions-of-convex-polygons/README.md)
+- [Discrete geometry in The Open Problems Project](open-problems-project/README.md)

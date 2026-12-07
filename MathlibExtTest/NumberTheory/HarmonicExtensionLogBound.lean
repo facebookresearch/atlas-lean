@@ -10,6 +10,7 @@ module
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import MathlibExt.NumberTheory.HarmonicExtensionLogBound
 
 open MetaMathlibExt Real
@@ -31,3 +32,14 @@ example : harmonicExtension 4 < 2 * log 4 / (1 + 6 / (π ^ 2 * 4)) := by
 -- Exercise the public theorem at a nonintegral input.
 example : harmonicExtension (9 / 2) < 2 * log (9 / 2) / (1 + 6 / (π ^ 2 * (9 / 2))) :=
   harmonicExtension_lt_two_log (9 / 2) (by norm_num)
+
+-- Independently compute H(1) = 1 and use γ > 1/2 for the right-hand side.
+example : harmonicExtension 1 < log 1 + eulerMascheroniConstant + 1 / (2 * 1) := by
+  have hvalue : harmonicExtension 1 = (1 : ℝ) := by
+    simpa using harmonicExtension_natCast 1
+  rw [hvalue, log_one]
+  linarith [one_half_lt_eulerMascheroniConstant]
+
+-- Exercise the upper bound at a nonintegral input.
+example : harmonicExtension (3 / 2) < log (3 / 2) + eulerMascheroniConstant + 1 / 3 := by
+  convert harmonicExtension_lt_log_add (3 / 2) (by norm_num) using 1; norm_num

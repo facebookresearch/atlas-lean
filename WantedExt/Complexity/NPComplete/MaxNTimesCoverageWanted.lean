@@ -18,8 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MaxNTimesCoverageDefs
 
 @[expose] public section
 
@@ -40,31 +39,6 @@ halves of NP-completeness described in `WantedExt/README.md`: membership in `Csl
 and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
 (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: `n`, the coverage rows of the overlays, element weights, `k`, `τ`. -/
-abbrev Instance := ℕ × List (List ℕ) × List ℕ × ℕ × ℕ
-
-/-- Well-formedness: every row has one entry per element. -/
-def WellFormed (i : Instance) : Prop :=
-  ∀ row ∈ i.2.1, row.length = i.2.2.1.length
-
-/-- The weight of the elements covered at least `n` times by the rows `sub`. -/
-def coveredWeight (n : ℕ) (sub : List (List ℕ)) (weights : List ℕ) : ℕ :=
-  ((List.range weights.length).filter fun e => n ≤ (sub.map fun row => row.getD e 0).sum).foldr
-    (fun e acc => weights.getD e 0 + acc) 0
-
-/-- At most `k` overlays cover weight at least `τ` at least `n` times. -/
-def Feasible (i : Instance) : Prop :=
-  ∃ sub : List (List ℕ), sub.Sublist i.2.1 ∧ sub.length ≤ i.2.2.2.1 ∧
-    i.2.2.2.2 ≤ coveredWeight i.1 sub i.2.2.1
-
-open Classical in
-/-- MAXIMUM n-TIMES COVERAGE as a decision problem over bitstrings. -/
-noncomputable def maxNTimesCoverageDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := Instance) x with
-  | some i => decide (WellFormed i ∧ Feasible i)
-  | none => false
 
 /-- **MAXIMUM n-TIMES COVERAGE belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

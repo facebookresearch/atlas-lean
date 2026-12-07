@@ -30,6 +30,8 @@
 - [Example of the ascent-to-descent rearrangement](ascent-to-descent-rearrangement-example.md)
 - [Ascents of a word are the descents of its rearrangement](asc-list-eq-des-list-ascent-to-descent-r.md)
 - [The ascent-to-descent rearrangement is injective](ascent-to-descent-rearrangement-injectiv.md)
+- [Tableau of a Dyck word](dyck-word-to-two-row-tableau.md)
+- [Row membership in the tableau of a Dyck word](dyck-word-to-two-row-tableau-row-entries.md)
 - [The ascent-to-descent rearrangement matches ascent and descent sets](ascent-to-descent-rearrangement-bij-on.md)
 - [Flicking valleyless-tieless parking functions](valleyless-tieless-flick-bij-on.md)
 - [Gudmundsson's bijection between Dyck words and standard Young tableaux](exists-dyck-word-standard-young-tableau.md)

@@ -7,13 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Adapted from AxiomMath/Stacks, retaining the original mathematical proof and source credits.
-Reference: StacksFrontier/Homology/Injectives/KInjective/Enlargement.lean
+Portions of this file are adapted from:
+
+StacksFrontier/Homology/Injectives/KInjective/Enlargement.lean (AxiomMath/Stacks).
 Revision: ea58435651f8d008abd1b5ec5e534e75a56957bb
 https://github.com/AxiomMath/Stacks
-Released under the Apache License, Version 2.0.
+Licensed under the Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
-Original contributors are credited by the pinned reference; port by Toskua.
+SPDX-License-Identifier: Apache-2.0
+Upstream project authors (formalization.yaml): Kenny Lau, Brian Nugent,
+Ashvin A. Swaminathan, Yunzhou Xie.
+The pinned upstream file contains no file-specific copyright or author notice.
+Adapted proof/source and API port by Toskua.
 -/
 
 module

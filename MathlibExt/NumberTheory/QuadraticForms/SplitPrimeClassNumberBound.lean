@@ -138,13 +138,15 @@ private theorem four_dvd_sq_sub {b D : ℤ} (h4 : D % 4 = 0 ∨ D % 4 = 1) (hb :
     rw [show (2 * m + 1) ^ 2 - D = 4 * (m ^ 2 + m) + (1 - D) by ring]
     exact dvd_add (dvd_mul_right _ _) hD
 
--- A square root of `D` modulo `4p^k` at a prime with Kronecker symbol `1`: for `D ≡ 0, 1 (mod 4)`
--- and a prime `p` with `(D/p) = 1`, every `k ≥ 0` has an integer `b` with `b^2 ≡ D (mod 4p^k)`.
--- For odd `p`, `D` is a nonzero square modulo `p` and Hensel's lemma lifts its square root to
--- `ℤ_p`; for `p = 2`, `D ≡ 1 (mod 8)` and Hensel's lemma applies in `ℤ_2` to the approximate
--- root `1`. Reducing modulo `p^k` (or `2^(k + 2)`), and for odd `p` adjusting `b` by `p^k` to
--- have `b ≡ D (mod 2)`, gives `b`.
-private theorem exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one {D : ℤ}
+/-- **A square root of `D` modulo `4p^k` at a prime with Kronecker symbol `1`.** Let
+`D ≡ 0, 1 (mod 4)` and let `p` be a prime with `(D/p) = 1`. Then for every `k ≥ 0` there is an
+integer `b` with `b² ≡ D (mod 4p^k)`.
+
+For odd `p`, `D` is a nonzero square modulo `p` and Hensel's lemma lifts its square root to
+`ℤ_p`; for `p = 2`, `D ≡ 1 (mod 8)` and Hensel's lemma applies in `ℤ_2` to the approximate
+root `1`. Reducing modulo `p^k` (or `2^(k + 2)`), and for odd `p` adjusting `b` by `p^k` to
+have `b ≡ D (mod 2)`, gives `b`. -/
+theorem exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one {D : ℤ}
     (h4 : D % 4 = 0 ∨ D % 4 = 1) {p : ℕ} (hp : p.Prime) (hk : kroneckerSym D p = 1) (k : ℕ) :
     ∃ b : ℤ, 4 * (p : ℤ) ^ k ∣ b ^ 2 - D := by
   have := Fact.mk hp

@@ -5,8 +5,9 @@ schema = "autoform-work-profile/v1"
 [tasks]
 # The repository's own picker: the published tasks.json, minus the tasks open and recently merged pull requests
 # take. The worker runs it once more, before it hands a draft in, and reads its taken_by. Each run gets one copy of
-# the task list, which the worker also maps the picker's answer with.
-command = ["python3", "scripts/next_task.py", "--json", "--count", "100000"]
+# the task list, which the worker also maps the picker's answer with. The worker is assigned proofs only, so it asks
+# for them with --type proof rather than taking the default allocation, whose next can hold graph rows.
+command = ["python3", "scripts/next_task.py", "--json", "--count", "100000", "--type", "proof"]
 tasks_option = "--tasks"
 source = "https://facebookresearch.github.io/atlas-lean/tasks.json"
 taken_module = "scripts/next_task.py"

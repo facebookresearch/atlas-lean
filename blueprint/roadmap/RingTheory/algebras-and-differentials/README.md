@@ -3,10 +3,13 @@
 Algebras over commutative rings: étale algebras and the trace form, norm and trace maps, Kähler differentials and derivations, the de Rham complex as a dg algebra, the Hochschild–Kostant–Rosenberg theorem, and the cotangent complex of a ring map.
 
 - [Algebra homomorphisms into an algebraically closed field](algebra-homomorphisms-into-an-algebraically-clos/README.md)
+- [Coefficient transport for Kähler differentials](coefficient-transport-for-k-hler-differentials/README.md)
 - [Conormal bases from finite weakly regular sequences](conormal-bases-from-finite-weakly-regular-sequen/README.md)
+- [Extended differentials in an algebra pushout](extended-differentials-in-an-algebra-pushout/README.md)
 - [Exterior presentations of the de Rham differential](exterior-presentations-of-the-de-rham-differenti/README.md)
 - [Flat base change for conormal modules](flat-base-change-for-conormal-modules/README.md)
 - [Iterated derivations and the Leibniz rule](iterated-derivations-and-the-leibniz-rule/README.md)
+- [Kähler differential maps from commuting ring squares](k-hler-differential-maps-from-commuting-ring-squ/README.md)
 - [Kähler differentials](k-hler-differentials/README.md)
 - [Localizations of smooth and étale algebras](localizations-of-smooth-and-tale-algebras/README.md)
 - [Norm and trace of algebras](norm-and-trace-of-algebras/README.md)

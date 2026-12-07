@@ -197,14 +197,7 @@ private theorem hasNSProperty_of_heightChocolateBarGrundy_eq_xor {s : ℕ}
     (hxor : ∀ x y, y ≤ F x → heightChocolateBarGrundy F x y = pileXor x ^^^ y)
     (x : Fin s → ℕ) (i : Fin s) : HasNSProperty fun u ↦ F (Function.update x i u) := by
   let f (u : ℕ) := F (Function.update x i u)
-  have hf : Monotone f := by
-    intro a b hab
-    apply hF
-    intro j
-    by_cases hj : j = i
-    · subst j
-      simpa only [Function.update_self] using hab
-    · simp only [Function.update_of_ne hj, le_refl]
+  have hf : Monotone f := hF.comp Function.update_mono
   have hfold (u : ℕ) :
       pileXor (Function.update x i u) = (pileXor x ^^^ x i) ^^^ u := by
     simpa only [Nat.xor_xor_cancel_left, ← Nat.xor_assoc] using foldl_xor_update x i (x i ^^^ u)
@@ -307,6 +300,23 @@ public theorem sections_hasNSProperty_iff_heightChocolateBarGrundy_eq_xor
       rw [col] at hn
       exact hn⟩
 
+/-- If every position `(x, y)` with `y ≤ F x` has Grundy value `pileXor x ^^^ y`, and `z` is a
+position with `1 ≤ F z` such that lowering coordinate `i` to any `t < z i` gives height `0`, then
+`z i` is even: for odd `z i`, the cut to `z i ^^^ 1 = z i - 1` would keep the Grundy value. -/
+private theorem even_of_heightChocolateBarGrundy_eq_xor {s : ℕ} {F : (Fin s → ℕ) → ℕ}
+    (hxor : ∀ x y, y ≤ F x → heightChocolateBarGrundy F x y = pileXor x ^^^ y)
+    {z : Fin s → ℕ} {i : Fin s} (hp : 1 ≤ F z)
+    (hcut : ∀ t < z i, F (Function.update z i t) = 0) : Even (z i) := by
+  by_contra hEven
+  have hOdd := Nat.not_even_iff_odd.mp hEven
+  have hu : z i ^^^ 1 < z i := by
+    rw [Nat.xor_one_of_odd hOdd]
+    obtain ⟨k, hk⟩ := hOdd
+    omega
+  apply heightChocolateBarGrundy_ne_cut F z 1 i hu
+  rw [hcut _ hu, Nat.zero_min, hxor _ 0 (Nat.zero_le _), hxor z 1 hp, Nat.xor_zero]
+  exact foldl_xor_update z i 1
+
 /-- **Height-one chocolate bars with nim-sum Grundy numbers.** Let $s \in \mathbb{N}$ and let
 $F : \mathbb{N}^s \to \mathbb{N}$ be monotone for the coordinatewise order, with $F(x) \le 1$ for
 all $x$. For $x \in \mathbb{N}^s$, $i < s$ and $t \in \mathbb{N}$ write $x[i \mapsto t]$ for $x$
@@ -330,14 +340,8 @@ public theorem indicator_sections_iff_heightChocolateBarGrundy_eq_xor {s : ℕ}
     (∀ (x : Fin s → ℕ) i, ∃ m, Even m ∧
         (fun t ↦ F (Function.update x i t)) = (Set.Ici m).indicator 1) ↔
       ∀ x y, y ≤ F x → heightChocolateBarGrundy F x y = (List.ofFn x).foldl (· ^^^ ·) 0 ^^^ y := by
-  have hmono (x : Fin s → ℕ) (i : Fin s) : Monotone fun t ↦ F (Function.update x i t) := by
-    intro u v huv
-    apply hF
-    intro j
-    by_cases hj : j = i
-    · subst j
-      simpa only [Function.update_self] using huv
-    · simp only [Function.update_of_ne hj, le_refl]
+  have hmono (x : Fin s → ℕ) (i : Fin s) : Monotone fun t ↦ F (Function.update x i t) :=
+    hF.comp Function.update_mono
   constructor
   · intro h x y hy
     exact heightChocolateBarGrundy_eq_xor_of_ns (fun z i ↦
@@ -351,21 +355,11 @@ public theorem indicator_sections_iff_heightChocolateBarGrundy_eq_xor {s : ℕ}
       have hcap := hle (Function.update x i t)
       omega
     refine ⟨m, ?_, ?_⟩
-    · by_contra hEven
-      have hOdd := Nat.not_even_iff_odd.mp hEven
-      let z := Function.update x i m
-      let u := m ^^^ 1
-      have hz : z i = m := Function.update_self ..
-      have hu : u < z i := by
-        rw [hz, show u = m ^^^ 1 from rfl, Nat.xor_one_of_odd hOdd]
-        obtain ⟨k, hk⟩ := hOdd
-        omega
-      have hcut : F (Function.update z i u) = 0 := by
-        simpa only [z, Function.update_idem] using hzero (hz ▸ hu)
-      have hp : 1 ≤ F z := hm.ge
-      apply heightChocolateBarGrundy_ne_cut F z 1 i hu
-      rw [hcut, Nat.zero_min, h _ 0 (Nat.zero_le _), h z 1 hp, Nat.xor_zero]
-      simpa only [hz] using foldl_xor_update z i 1
+    · have hcut (t : ℕ) (ht : t < Function.update x i m i) :
+          F (Function.update (Function.update x i m) i t) = 0 := by
+        rw [Function.update_self] at ht
+        simpa only [Function.update_idem] using hzero ht
+      simpa only [Function.update_self] using even_of_heightChocolateBarGrundy_eq_xor h hm.ge hcut
     · funext t
       simp only [Set.indicator, Set.mem_Ici, Pi.one_apply]
       split_ifs with ht
@@ -393,30 +387,19 @@ public theorem nimPassGrundy_eq_xor_iff {s : ℕ} {m : Fin s → ℕ} (hm : ∀ 
       ∀ i, Even (m i) := by
   constructor
   · intro h i
-    by_contra hi
-    have hodd := Nat.not_even_iff_odd.mp hi
     let x := Function.update (fun _ : Fin s ↦ 0) i (m i)
-    let u := x i ^^^ 1
     let F := nimPassIndicator m
     have hx : x i = m i := by simp [x]
-    have hu : u < x i := by
-      rw [show u = x i ^^^ 1 from rfl, hx, Nat.xor_one_of_odd hodd]
-      have := hm i
-      omega
     have hp : 1 ≤ F x :=
       (nimPassIndicator_eq_one_iff.mpr ⟨i, hx.ge⟩).ge
-    have hcut : F (Function.update x i u) = 0 := by
+    have hcut (t : ℕ) (ht : t < x i) : F (Function.update x i t) = 0 := by
       apply nimPassIndicator_eq_zero_iff.mpr
       intro j
       by_cases hj : j = i
       · subst j
-        simpa only [Function.update_self, hx] using hu
+        simpa only [Function.update_self, hx] using ht
       · simpa only [x, Function.update_of_ne hj] using hm j
-    have hsame : heightChocolateBarGrundy F (Function.update x i u)
-        (min (F (Function.update x i u)) 1) = heightChocolateBarGrundy F x 1 := by
-      rw [hcut, Nat.zero_min, h _ _ (Nat.zero_le _), h x 1 hp, Nat.xor_zero]
-      exact foldl_xor_update x i 1
-    exact heightChocolateBarGrundy_ne_cut F x 1 i hu hsame
+    exact hx ▸ even_of_heightChocolateBarGrundy_eq_xor h hp hcut
   · intro heven x p hp
     exact heightChocolateBarGrundy_eq_xor_of_ns
       ((nimPassIndicator_sections_hasNSProperty_iff hm).mpr heven) x p hp

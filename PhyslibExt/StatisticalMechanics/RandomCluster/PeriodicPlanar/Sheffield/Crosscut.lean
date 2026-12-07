@@ -270,16 +270,9 @@ lemma PeriodicPlaneEmbedding.finiteJoinedBoundaryArmEvent_simpleCrosscut
     linarith
   let joined : P.graph.Walk b u := lower.append upper.reverse
   let q : P.graph.Walk b u := joined.toPath
-  have hqEdges : q.edges ⊆ joined.edges := by
-    exact joined.edges_toPath_subset_edges
-  have hqSupport : q.support ⊆ joined.support := by
-    exact joined.support_toPath_subset_support
-  have hqNil : ¬ q.Nil := SimpleGraph.Walk.not_nil_of_ne hbu
-  have hqPath : q.IsPath := by
-    dsimp only [q]
-    exact joined.toPath.isPath
-  refine ⟨b, hb, u, hu, q, hqPath, hqNil,
-    E.simpleWalkArc_injective_of_isPath q hqPath hqNil, ?_, ?_⟩
+  obtain ⟨hqInj, hqEdges⟩ := E.exists_injective_walkArc_toPath joined hbu
+  refine ⟨b, hb, u, hu, q, joined.toPath.isPath,
+    SimpleGraph.Walk.not_nil_of_ne hbu, hqInj, ?_, ?_⟩
   · intro x y hxy
     have hxyJoined := hqEdges hxy
     simp only [joined, SimpleGraph.Walk.edges_append,
@@ -288,7 +281,7 @@ lemma PeriodicPlaneEmbedding.finiteJoinedBoundaryArmEvent_simpleCrosscut
     · exact hlowerOpen hxyLower
     · exact hupperOpen (by simpa using hxyUpper)
   · intro v hv
-    have hvJoined := hqSupport hv
+    have hvJoined := joined.support_toPath_subset_support hv
     simp only [joined, SimpleGraph.Walk.mem_support_append_iff] at hvJoined
     rcases hvJoined with hvLower | hvUpper
     · exact hlowerH v hvLower

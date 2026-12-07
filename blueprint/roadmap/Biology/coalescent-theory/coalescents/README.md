@@ -39,3 +39,6 @@
 - [Internal Length](internal-length.md)
 - [Poisson counts on the genealogy](mutation-kernel.md)
 - [Mutation Measure](mutation-measure.md)
+- [The finite-dimensional distribution of the Λ-coalescent](lambda-fdd.md)
+- [The finite-dimensional distributions of the path process](lambda-fdd-eq-input-measure-real.md)
+- [Lambda FDD nonneg](lambda-fdd-nonneg.md)

@@ -1,7 +1,6 @@
 # Embedding projection pairs
 
 - [Embedding–projection pairs](embeddingprojection-pairs.md)
-- [Embedding-projection pair](embedding-projection-pair.md)
 - [Extensionality](ext.md)
 - [The embedding is left adjoint to the projection](gc.md)
 - [An embedding-projection pair is a Galois coinsertion](to-galois-coinsertion.md)

@@ -11,3 +11,4 @@
 - [Deterministic service networks](deterministic-service-networks/README.md)
 - [Product-form queueing networks](product-form-networks/README.md)
 - [Poisson arrivals see time averages](poisson-arrivals-see-time-averages.md)
+- [Finite Waiting-Room and Finite-Source Queues](finite-birth-death-queues/README.md)

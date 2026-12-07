@@ -4,7 +4,7 @@ Model a circular DNA sequence of length $G$ with i.i.d. letters of distribution 
 
 ## Depends on
 
-- [Lander–Waterman limit for the uncovered fraction](../lander-waterman-coverage-model/tendsto-normalized-count-uncovered.md)
+- [Lander–Waterman limit for the uncovered fraction](../../coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/tendsto-normalized-count-uncovered.md)
 
 ## Expansion
 

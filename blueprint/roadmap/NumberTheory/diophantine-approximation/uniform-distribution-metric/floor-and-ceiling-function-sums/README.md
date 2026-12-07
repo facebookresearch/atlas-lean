@@ -8,6 +8,7 @@
 - [Tverberg's sum](tverberg-sum.md)
 - [Tverberg's sum of the empty tuple](tverberg-sum-zero.md)
 - [Tverberg's sum of a single integer](tverberg-sum-one.md)
+- [Tverberg's sum of two integers](tverberg-sum-two.md)
 - [Relations and periodicity of the inclusion-exclusion-like sums](incl-excl-like-sum-relations-and-periodi.md)
 - [Tverberg's sum in terms of the inclusion-exclusion-like sum](tverberg-sum-eq-incl-excl-like-sum.md)
 - [Periodicity of Tverberg's sum](tverberg-sum-periodic.md)

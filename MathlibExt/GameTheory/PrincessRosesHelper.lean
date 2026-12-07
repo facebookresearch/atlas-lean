@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.PrincessAndRosesSimplification
+public import Mathlib.Algebra.Ring.Parity
+import MathlibExt.GameTheory.SpragueGrundyZero
 
 /-!
 # Four-pile Princess and the Roses reduces to P&R Helper
@@ -17,10 +19,16 @@ On sorted piles, subtract the third pile height from each of the two largest and
 smallest. Together with the smallest pile these coordinates carry the seven simplified moves
 to the seven helper moves, in both directions. Matching moves in the game sum proves equivalence.
 
+For a sorted triple of natural numbers, P&R Helper has Sprague–Grundy value zero precisely
+when all coordinates are even. Each legal move changes a parity, and in every other parity
+class a legal decrement yields an all-even triple.
+
 ## References
 
 * Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*, INTEGERS 26 (2026),
-  Article G4, Section 3.1, Theorem 12.
+  Article G4, Section 3.1, Theorem 12, and Section 3.2, Theorem 13 (first bullet, p. 11)
+  and its proof (pp. 13–14, including Table 1).
+  <https://math.colgate.edu/~integers/aag4/aag4.pdf>
 -/
 
 namespace MetaMathlibExt
@@ -39,6 +47,12 @@ Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
 INTEGERS 26 (2026), Article G4, Section 3.1. -/
 public def princessRosesHelperMoveList : List (ℕ × ℕ × ℕ) :=
   [(1, 1, 1), (1, 0, 0), (1, 2, 1), (1, 1, 2), (0, 1, 0), (0, 1, 1), (0, 0, 1)]
+
+private theorem mem_princessRosesHelperMoveList {m : ℕ × ℕ × ℕ} :
+    m ∈ princessRosesHelperMoveList ↔
+      m = (1, 1, 1) ∨ m = (1, 0, 0) ∨ m = (1, 2, 1) ∨ m = (1, 1, 2) ∨
+        m = (0, 1, 0) ∨ m = (0, 1, 1) ∨ m = (0, 0, 1) := by
+  simp [princessRosesHelperMoveList]
 
 /-- **Options in P&R Helper.** The P&R Helper game is played on triples of natural numbers with
 the seven moves that subtract $(1, 1, 1)$, $(1, 0, 0)$, $(1, 2, 1)$, $(1, 1, 2)$, $(0, 1, 0)$,
@@ -75,6 +89,71 @@ public theorem mem_princessRosesHelperMoves {x y z x' y' z' : ℕ} :
   · rintro ⟨h₁, h₂, h₃, h₄, h₅, hm⟩
     exact ⟨x - x', y - y', z - z', ⟨hm, by omega⟩, by omega⟩
 
+/-- **Options of a sorted P&R Helper position.** For natural numbers $x \le y \le z$, the
+options of the P&R Helper position $[x, y, z]$ are exactly $[x - 1, y - 1, z - 1]$ and
+$[x - 1, y, z]$ when $x > 0$; $[x - 1, y - 2, z - 1]$ when $0 < x < y$;
+$[x - 1, y - 1, z - 2]$ when $x > 0$ and $y < z$; $[x, y - 1, z]$ and $[x, y - 1, z - 1]$
+when $x < y$; and $[x, y, z - 1]$ when $y < z$.
+
+Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
+INTEGERS 26 (2026), Article G4, Section 3.1. -/
+public theorem mem_princessRosesHelperMoves_of_le {x y z x' y' z' : ℕ}
+    (hxy : x ≤ y) (hyz : y ≤ z) :
+    (x', y', z') ∈ princessRosesHelperMoves (x, y, z) ↔
+      (0 < x ∧ (x', y', z') = (x - 1, y - 1, z - 1)) ∨
+      (0 < x ∧ (x', y', z') = (x - 1, y, z)) ∨
+      (0 < x ∧ x < y ∧ (x', y', z') = (x - 1, y - 2, z - 1)) ∨
+      (0 < x ∧ y < z ∧ (x', y', z') = (x - 1, y - 1, z - 2)) ∨
+      (x < y ∧ (x', y', z') = (x, y - 1, z)) ∨
+      (x < y ∧ (x', y', z') = (x, y - 1, z - 1)) ∨
+      (y < z ∧ (x', y', z') = (x, y, z - 1)) := by
+  simp only [mem_princessRosesHelperMoves, mem_princessRosesHelperMoveList, Prod.mk.injEq,
+    and_or_left]
+  refine or_congr ?_ (or_congr ?_ (or_congr ?_ (or_congr ?_ (or_congr ?_ (or_congr ?_ ?_))))) <;>
+    omega
+
+-- The seven options of a sorted triple `(x, y, z)`, in the order of `princessRosesHelperMoveList`,
+-- each under the condition of `mem_princessRosesHelperMoves_of_le` that makes its move legal. The
+-- name `sub_a_sub_b_sub_c_mem_princessRosesHelperMoves` gives the amounts removed from `x`, `y`
+-- and `z`.
+section moves
+
+variable {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
+include hxy hyz
+
+theorem sub_one_sub_one_sub_one_mem_princessRosesHelperMoves (hx : 0 < x) :
+    (x - 1, y - 1, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inl ⟨hx, rfl⟩)
+
+theorem sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves (hx : 0 < x) :
+    (x - 1, y, z) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inl ⟨hx, rfl⟩))
+
+theorem sub_one_sub_two_sub_one_mem_princessRosesHelperMoves (hx : 0 < x) (hxy' : x < y) :
+    (x - 1, y - 2, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inr (.inl ⟨hx, hxy', rfl⟩)))
+
+theorem sub_one_sub_one_sub_two_mem_princessRosesHelperMoves (hx : 0 < x) (hyz' : y < z) :
+    (x - 1, y - 1, z - 2) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr (.inr (.inr (.inr (.inl ⟨hx, hyz', rfl⟩))))
+
+theorem sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves (hxy' : x < y) :
+    (x, y - 1, z) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
+    (.inr (.inr (.inr (.inr (.inl ⟨hxy', rfl⟩)))))
+
+theorem sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves (hxy' : x < y) :
+    (x, y - 1, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
+    (.inr (.inr (.inr (.inr (.inr (.inl ⟨hxy', rfl⟩))))))
+
+theorem sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves (hyz' : y < z) :
+    (x, y, z - 1) ∈ princessRosesHelperMoves (x, y, z) :=
+  (mem_princessRosesHelperMoves_of_le hxy hyz).mpr
+    (.inr (.inr (.inr (.inr (.inr (.inr ⟨hyz', rfl⟩))))))
+
+end moves
+
 /-- **P&R Helper moves decrease the coordinate sum.** For all triples $(x, y, z)$ and
 $(x', y', z')$ of natural numbers, if $(x', y', z')$ is an option of $(x, y, z)$ in the P&R Helper
 game, then $x' + y' + z' < x + y + z$.
@@ -86,8 +165,7 @@ public theorem princessRosesHelperMoves_rank_lt {p q : ℕ × ℕ × ℕ}
   obtain ⟨x, y, z⟩ := p
   obtain ⟨x', y', z'⟩ := q
   have := mem_princessRosesHelperMoves.mp h
-  simp only [princessRosesHelperMoveList, List.mem_cons, List.not_mem_nil, or_false,
-    Prod.mk.injEq] at this
+  simp only [mem_princessRosesHelperMoveList, Prod.mk.injEq] at this
   change x' + y' + z' < x + y + z
   omega
 
@@ -206,6 +284,66 @@ public theorem princessRoses_equiv_princessRosesHelper (a b c d : ℕ) (hab : b 
     simpa only [hlift] using isP_liftPiles_sum (a, b, c, d) (d, b - c + d, a - c + d)
       d (b - c + d) (a - c + d) (c - d)
   exact fun K => (h₁ K).trans (h₂ K)
+
+-- For each nonzero parity vector, pick the move with that parity.
+private theorem exists_even_helper_move {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
+    (hne : ¬ (Even x ∧ Even y ∧ Even z)) :
+    ∃ x' y' z' : ℕ, (x', y', z') ∈ princessRosesHelperMoves (x, y, z) ∧
+      Even x' ∧ Even y' ∧ Even z' := by
+  let m : ℕ × ℕ × ℕ :=
+    if x % 2 = 0 then
+      if y % 2 = 0 then (0, 0, 1) else if z % 2 = 0 then (0, 1, 0) else (0, 1, 1)
+    else
+      if y % 2 = 0 then
+        if z % 2 = 0 then (1, 0, 0) else (1, 2, 1)
+      else if z % 2 = 0 then (1, 1, 2) else (1, 1, 1)
+  refine ⟨x - m.1, y - m.2.1, z - m.2.2, ?_⟩
+  simp only [Nat.even_iff] at hne
+  by_cases hx : x % 2 = 0 <;> by_cases hy : y % 2 = 0 <;> by_cases hz : z % 2 = 0 <;>
+    simp [m, hx, hy, hz, mem_princessRosesHelperMoves, mem_princessRosesHelperMoveList,
+      Nat.even_iff] <;> omega
+
+-- The ambient start `p` is fixed while the position's coordinate sum decreases.
+private theorem isP_princessRosesHelper_iff_even (p : ℕ × ℕ × ℕ) (x y z : ℕ)
+    (hxy : x ≤ y) (hyz : y ≤ z) :
+    IsP (princessRosesHelper p) (x, y, z) ↔ Even x ∧ Even y ∧ Even z := by
+  constructor
+  · intro hP
+    by_contra hne
+    obtain ⟨x', y', z', hm, he⟩ := exists_even_helper_move hxy hyz hne
+    obtain ⟨_, _, _, hxy', hyz', _⟩ := mem_princessRosesHelperMoves.mp hm
+    exact (isP_iff _ _).mp hP _ hm ((isP_princessRosesHelper_iff_even p x' y' z' hxy' hyz').mpr he)
+  · intro he
+    apply (isP_iff _ _).mpr
+    rintro ⟨x', y', z'⟩ hm hP
+    have hm' : (x', y', z') ∈ princessRosesHelperMoves (x, y, z) := hm
+    obtain ⟨_, _, _, hxy', hyz', _⟩ := mem_princessRosesHelperMoves.mp hm'
+    have he' := (isP_princessRosesHelper_iff_even p x' y' z' hxy' hyz').mp hP
+    have hstep := (mem_princessRosesHelperMoves_of_le hxy hyz).mp hm'
+    simp only [Prod.mk.injEq] at hstep
+    simp only [Nat.even_iff] at he he'
+    rcases hstep with h | h | h | h | h | h | h <;> omega
+termination_by x + y + z
+decreasing_by all_goals exact princessRosesHelperMoves_rank_lt hm
+
+/-- **P&R Helper positions of Sprague–Grundy value 0.** For natural numbers $x \le y \le z$,
+the P&R Helper game started at $[x, y, z]$ is equivalent to the Nim heap of size $0$ (that is,
+has Sprague–Grundy value $0$) if and only if $x$, $y$ and $z$ are all even.
+
+Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
+INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), first bullet. -/
+public theorem princessRosesHelper_equiv_nimHeap_zero_iff (x y z : ℕ) (hxy : x ≤ y)
+    (hyz : y ≤ z) :
+    Equiv (princessRosesHelper (x, y, z)) (nimHeap 0) ↔ Even x ∧ Even y ∧ Even z := by
+  let G := princessRosesHelper (x, y, z)
+  suffices Equiv G (nimHeap 0) ↔ IsP G G.start from
+    this.trans (isP_princessRosesHelper_iff_even (x, y, z) x y z hxy hyz)
+  constructor
+  · intro h
+    exact (isP_start_iff_of_equiv_nimHeap G 0 h).mpr rfl
+  · intro hP
+    obtain ⟨n, hn⟩ := sprague_grundy G
+    rwa [(isP_start_iff_of_equiv_nimHeap G n hn).mp hP] at hn
 
 end
 

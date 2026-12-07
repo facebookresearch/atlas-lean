@@ -8,6 +8,10 @@ $$\mathbb E|\mathbf x(t)-\mathbf x(0)|^2 = 2dD\left(t-\tau_p\left(1-e^{-t/\tau_p
 
 Hence it is $2dDt-2dD\tau_p+o(1)$ as $t\to\infty$ (diffusive) and $d\,(k_BT/m)\,t^2+O(t^3)$ as $t\to0$ (ballistic). For a sphere of radius $a$ in a fluid of viscosity $\eta$ with Stokes drag, $\mu = 1/(6\pi\eta a)$ and $D = k_BT/(6\pi\eta a)$.
 
+## Remarks
+
+The relation $D = k_BT/\zeta$, with $\zeta = 1/\mu$ the drag coefficient, is also stated from two balances, of the force density against the osmotic pressure gradient and of the drift flux against the diffusive flux, for a linear drag $\zeta$ in place of the Stokes drag $6\pi\eta a$: [the Einstein relation from the balance of fluxes](einstein-relation.md).
+
 ## Depends on
 
 - [Equipartition for a quadratic degree of freedom](equipartition-for-a-quadratic-degree-of-freedom.md)

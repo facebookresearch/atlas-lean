@@ -4,6 +4,7 @@ Properties of morphisms of schemes and how they behave under composition, base c
 
 - [Branch ideal of a specialization](branch-ideal-of-a-specialization/README.md)
 - [Chow's lemma](chow-s-lemma/README.md)
+- [Finite fields of definition of morphisms](finite-fields-of-definition-of-morphisms/README.md)
 - [Morphisms of schemes over a common base](morphisms-of-schemes-over-a-common-base/README.md)
 - [Equality of morphisms into a separated scheme is detected after field extension](eq-of-pullback-map-eq-pullback-map-of-is.md)
 - [Fibre rank of a composite of finite flat morphisms](finrank-comp-of-finrank-eq-const.md)

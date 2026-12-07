@@ -81,3 +81,11 @@
 ## Comparing Oesterlé's products over `P_U(d)` and `P(d)`
 
 - [Comparing Oesterlé's products over `P_U(d)` and `P(d)`](prod-norm-euler-factor-div-le.md)
+
+## A split prime is at least `(d/4)^{1/h}`
+
+- [A split prime is at least `(|D|/4)^{1/h}`](nat-abs-div-four-rpow-inv-gauss-class-nu.md)
+
+## The largest prime divisor of `d` is at least Oesterlé's `U`
+
+- [The largest prime divisor of `d` is at least `U`](oesterle-u-le-sup-prime-factors.md)

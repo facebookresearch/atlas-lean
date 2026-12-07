@@ -35,41 +35,27 @@ private theorem close_facts (heads : List ℕ) :
   exact Finset.Subset.antisymm (close_subset (Finset.empty_subset _) (by rw [step]))
     (step _ ▸ derive_close_subset _ _)
 
+/-- If no rule of `P` has a positive body, then `M` is a stable model of `P` exactly when `M` is
+the set of heads of the rules none of whose negated atoms lies in `M`. -/
+private theorem isStableModel_iff_of_empty_positive_bodies (P : StableModelExistenceInstance)
+    (hP : ∀ r ∈ P, r.2.1 = []) (M : Finset ℕ) :
+    IsStableModel P M ↔ M = ((P.filter fun r => r.2.2.all (· ∉ M)).map (·.1)).toFinset := by
+  have : reduct P M = ((P.filter fun r => r.2.2.all (· ∉ M)).map (·.1)).map
+      fun a ↦ [(a, true)] := by
+    rw [reduct, List.map_map]
+    refine List.map_congr_left fun r hr ↦ ?_
+    simp [hP r (List.mem_of_mem_filter hr)]
+  rw [IsStableModel, this, close_facts, eq_comm]
+
 private theorem no_self (p : ℕ) : ¬ ∃ M, IsStableModel [(p, [], [p])] M := by
   rintro ⟨M, h⟩
-  have c₀ : close [] ∅ = ∅ := close_facts []
-  have c₁ : close [[(p, true)]] ∅ = {p} := by simpa using close_facts [p]
-  unfold IsStableModel at h
-  by_cases hp : p ∈ M
-  · have eq : ∅ = M := by simpa [reduct, hp, c₀] using h
-    simp [← eq] at hp
-  · have eq : {p} = M := by simpa [reduct, hp, c₁] using h
-    exact hp (by simp [← eq])
+  rw [isStableModel_iff_of_empty_positive_bodies _ (by simp)] at h
+  by_cases hp : p ∈ M <;> simp [hp] at h <;> simp [h] at hp
 
 private theorem mutual_negation (p q : ℕ) (hpq : p ≠ q) (M : Finset ℕ) :
     IsStableModel [(p, [], [q]), (q, [], [p])] M ↔ M = {p} ∨ M = {q} := by
-  have c₀ : close [] ∅ = ∅ := close_facts []
-  have c₁ (a : ℕ) : close [[(a, true)]] ∅ = {a} := by simpa using close_facts [a]
-  have c₂ : close [[(p, true)], [(q, true)]] ∅ = {p, q} := by simpa using close_facts [p, q]
-  let program : StableModelExistenceInstance := [(p, [], [q]), (q, [], [p])]
-  change close (reduct program M) ∅ = M ↔ _
-  by_cases hp : p ∈ M <;> by_cases hq : q ∈ M
-  · rw [show close (reduct program M) ∅ = ∅ by simp [program, reduct, hp, hq, c₀]]
-    constructor
-    · rintro rfl; simp at hp
-    · rintro (rfl | rfl) <;> simp_all
-  · rw [show close (reduct program M) ∅ = {p} by simp [program, reduct, hp, hq, c₁]]
-    constructor
-    · exact fun h ↦ Or.inl h.symm
-    · rintro (rfl | rfl) <;> simp_all
-  · rw [show close (reduct program M) ∅ = {q} by simp [program, reduct, hp, hq, c₁]]
-    constructor
-    · exact fun h ↦ Or.inr h.symm
-    · rintro (rfl | rfl) <;> simp_all
-  · rw [show close (reduct program M) ∅ = {p, q} by simp [program, reduct, hp, hq, c₂]]
-    constructor
-    · rintro rfl; simp at hp
-    · rintro (rfl | rfl) <;> simp_all
+  rw [isStableModel_iff_of_empty_positive_bodies _ (by simp)]
+  by_cases hp : p ∈ M <;> by_cases hq : q ∈ M <;> simp [hp, hq] <;> aesop
 
 /-- The program `p ← not p` has no stable model. For distinct atoms `p` and `q`, the
 program `p ← not q, q ← not p` has exactly the singleton stable models `{p}` and `{q}`. -/

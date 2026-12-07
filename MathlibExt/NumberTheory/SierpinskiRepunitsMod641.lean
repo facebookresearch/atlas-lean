@@ -177,6 +177,20 @@ private theorem repunit_exponent_cover (n : ℕ) :
   · have hd : 2 ^ ((i : ℕ) + 1) ∣ 64 := by fin_cases i <;> decide
     exact Or.inr ⟨i, (hn.of_dvd hd).trans hi⟩
 
+/-- An odd `N` is a Sierpiński number if for every `n ≥ 1` some `d` with `2 ≤ d ≤ B ≤ N`
+satisfies `N * 2 ^ n + 1 = 0` in `ZMod d`. -/
+private theorem isSierpinskiNumber_of_residue_cover {N B : ℕ} (hodd : (N : ZMod 2) = 1)
+    (hBN : B ≤ N)
+    (hcover : ∀ n : ℕ, 1 ≤ n → ∃ d : ℕ, 2 ≤ d ∧ d ≤ B ∧ (N : ZMod d) * 2 ^ n + 1 = 0) :
+    IsSierpinskiNumber N := by
+  refine isSierpinskiNumber_of_proper_divisors (ZMod.natCast_eq_one_iff_odd.mp hodd)
+    (fun n hn => ?_)
+  obtain ⟨d, hd, hdB, hres⟩ := hcover n hn
+  have hsize : d < N * 2 ^ n + 1 := (hdB.trans hBN).trans_lt
+    (Nat.lt_succ_of_le (Nat.le_mul_of_pos_right N (by positivity)))
+  refine ⟨d, hd, hsize, (ZMod.natCast_eq_zero_iff _ _).mp ?_⟩
+  simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one] using hres
+
 private theorem sierpinski_of_repunit_cover {b t : ℕ} (hb : 2 < b) (ht : 6700417 < t)
     (htN : t ≤ repstring b 1 0 t) (htmod : t ≡ 1 [MOD repunitLengthModulus]) (h5 : ¬ b ≡ 1 [MOD 5])
     (h641 : (repstring b 1 0 t : ZMod 641) = -1) :
@@ -184,20 +198,11 @@ private theorem sierpinski_of_repunit_cover {b t : ℕ} (hb : 2 < b) (ht : 67004
   have htpos : 0 < t := by omega
   have hodd := cast_repunit_one_of_period hb htpos Nat.prime_two htmod (by decide)
     (fun _ => by decide)
-  refine isSierpinskiNumber_of_proper_divisors (ZMod.natCast_eq_one_iff_odd.mp hodd) (fun n _ => ?_)
-  have hlarge : 6700417 < repstring b 1 0 t * 2 ^ n + 1 := by
-    calc
-      6700417 < t := ht
-      _ ≤ repstring b 1 0 t := htN
-      _ ≤ repstring b 1 0 t * 2 ^ n := Nat.le_mul_of_pos_right _ (by positivity)
-      _ ≤ repstring b 1 0 t * 2 ^ n + 1 := Nat.le_succ _
+  refine isSierpinskiNumber_of_residue_cover hodd (ht.le.trans htN) (fun n _ => ?_)
   rcases repunit_exponent_cover n with hn | ⟨i, hi⟩
   · have hperiod : (2 : ZMod 641) ^ 64 = 1 := by decide
     have hnPow := pow_eq_pow_of_modEq hn hperiod
-    have hd : 641 ∣ repstring b 1 0 t * 2 ^ n + 1 := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      simp [hnPow, h641]
-    exact ⟨641, by decide, lt_trans (by decide) hlarge, hd⟩
+    exact ⟨641, by decide, by decide, by simp [hnPow, h641]⟩
   · obtain ⟨hp, hple, hperiod, hmul, hhalf⟩ := repunit_cover_prime_facts i
     have hbase : b ≡ 1 [MOD repunitCoverPrime i] → repunitCoverPrime i ∣ repunitLengthModulus := by
       intro h
@@ -212,10 +217,7 @@ private theorem sierpinski_of_repunit_cover {b t : ℕ} (hb : 2 < b) (ht : 67004
       rw [pow_succ (2 : ℕ), pow_mul, hhalf']
       simp
     have hnPow := pow_eq_pow_of_modEq hi hfull
-    have hd : repunitCoverPrime i ∣ repstring b 1 0 t * 2 ^ n + 1 := by
-      apply (ZMod.natCast_eq_zero_iff _ _).mp
-      simp [hnPow, hN, hhalf']
-    exact ⟨repunitCoverPrime i, hp.two_le, hple.trans_lt hlarge, hd⟩
+    exact ⟨repunitCoverPrime i, hp.two_le, hple, by simp [hnPow, hN, hhalf']⟩
 
 /-- **Infinitely many Sierpiński repunits in bases $b \equiv 1, 147, 265, 378 \pmod{641}$ with
 $b \not\equiv 1 \pmod 5$.** Let $b > 2$ be a natural number with $b \equiv c \pmod{641}$ for some
@@ -360,15 +362,7 @@ public theorem infinite_sierpinski_repunits_of_primitive_divisors (τ : ℕ) (p 
   refine ⟨N, ⟨t, ht, rfl, ?_⟩, (le_max_left bound _).trans_lt (hBt.trans_le htN)⟩
   have hodd := cast_repunit_one_of_period hb ht Nat.prime_two htL (by simp)
     (fun _ => Nat.dvd_lcm_left 2 (S.lcm ℓ))
-  refine isSierpinskiNumber_of_proper_divisors (ZMod.natCast_eq_one_iff_odd.mp hodd)
-    (fun n hn => ?_)
-  have hsize : B < N * 2 ^ n + 1 := hBt.trans_le (htN.trans
-    ((Nat.le_mul_of_pos_right N (by positivity)).trans (Nat.le_succ _)))
-  have finish {d : ℕ} (hd : 2 ≤ d) (hdB : d ≤ B)
-      (hres : (N : ZMod d) * (2 : ZMod d) ^ n + 1 = 0) :
-      ∃ d : ℕ, 2 ≤ d ∧ d < N * 2 ^ n + 1 ∧ d ∣ N * 2 ^ n + 1 := by
-    refine ⟨d, hd, hdB.trans_lt hsize, (ZMod.natCast_eq_zero_iff _ _).mp ?_⟩
-    simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one] using hres
+  refine isSierpinskiNumber_of_residue_cover hodd (hBt.le.trans htN) (fun n hn => ?_)
   by_cases hnτ : 2 ^ τ ∣ n
   · have hpow : (2 : ZMod q) ^ n = 1 := by
       have hperiod : (2 : ZMod q) ^ (2 ^ τ) = 1 := by
@@ -377,7 +371,7 @@ public theorem infinite_sierpinski_repunits_of_primitive_divisors (τ : ℕ) (p 
       obtain ⟨i, hi⟩ := hnτ
       rw [hi, pow_mul, hperiod, one_pow]
     have hNq : (N : ZMod q) = -1 := hqres
-    exact finish hq.two_le (le_B (Finset.mem_cons_self _ _)) (by simp [hpow, hNq])
+    exact ⟨q, hq.two_le, le_B (Finset.mem_cons_self _ _), by simp [hpow, hNq]⟩
   · obtain ⟨j, m, hm, he⟩ := Nat.exists_eq_two_pow_mul_odd (Nat.ne_of_gt hn)
     have hj : j < τ := by
       by_contra! hj
@@ -402,6 +396,6 @@ public theorem infinite_sierpinski_repunits_of_primitive_divisors (τ : ℕ) (p 
       rw [he, pow_mul, two_pow_half_period hd]
       simpa only [one_pow] using hm.neg_pow (1 : ZMod d)
     have hdB : d ≤ B := le_B (Finset.mem_cons_of_mem (Finset.mem_image_of_mem p hjS))
-    exact finish hd.two_le hdB (by simp [hN, hpow])
+    exact ⟨d, hd.two_le, hdB, by simp [hN, hpow]⟩
 
 end MetaMathlibExt

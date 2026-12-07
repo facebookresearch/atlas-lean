@@ -117,6 +117,16 @@ private theorem mul_choose_succ (r k : ℕ) (hr : 1 ≤ r) :
       have hA2 := Nat.add_one_mul_choose_eq r' s
       linear_combination (r' + 1) * hP1 + (r' + 1) * hP2 + (r' + 1) * hP3 + 2 * hA1 + hA2
 
+/-- For `f : ℕ → M` with values in an additive commutative monoid `M`: if `b ≤ c` and
+`f k = 0` for every `k > b`, then `∑_{k=a}^{b} f(k) = ∑_{k=a}^{c} f(k)`. -/
+private theorem sum_Icc_extend_of_eq_zero {M : Type*} [AddCommMonoid M] {a b c : ℕ}
+    (hbc : b ≤ c) {f : ℕ → M} (h : ∀ k, b < k → f k = 0) :
+    ∑ k ∈ Finset.Icc a b, f k = ∑ k ∈ Finset.Icc a c, f k := by
+  apply sum_subset (Icc_subset_Icc_right hbc)
+  intro k hkc hkb
+  simp only [Finset.mem_Icc] at hkc hkb
+  exact h k (by omega)
+
 private theorem stirlingSum_succ (r j : ℕ) (hr : 1 ≤ r) (hj : 2 ≤ j) :
     stirlingSum (r + 1) j = stirlingSum (r - 1) j + stirlingSum r (j - 1) / r := by
   by_cases hle : j ≤ r + 1
@@ -148,24 +158,20 @@ private theorem stirlingSum_succ (r j : ℕ) (hr : 1 ≤ r) (hj : 2 ≤ j) :
           (-2 : ℚ) ^ (k - j) / ((k - 1).factorial : ℚ) *
             (((k - 1 : ℕ) : ℚ) * (r.choose (k - 1) : ℚ)) *
             (Nat.stirlingFirst k j : ℚ) := by
-      apply Finset.sum_bij (fun k _ => k + 1)
-      · intro k hk
-        simp only [Finset.mem_Icc] at hk ⊢
-        omega
-      · intro a _ b _ hab
-        exact Nat.add_right_cancel hab
-      · intro b hb
-        simp only [Finset.mem_Icc] at hb
-        refine ⟨b - 1, by simp only [Finset.mem_Icc]; omega, by omega⟩
-      · intro k hk
-        simp only [Finset.mem_Icc] at hk
-        rw [Nat.add_sub_cancel, show (k + 1) - j = k - (j - 1) by omega]
-        obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-        simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul]
-        have ht0 : ((t.factorial : ℕ) : ℚ) ≠ 0 :=
-          Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-        have ht1 : ((t + 1 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-        field_simp [ht0, ht1]
+      rw [show Finset.Icc j (r + 1) = Finset.Icc (j - 1 + 1) (r + 1) by
+        rw [Nat.sub_add_cancel (by omega : 1 ≤ j)]]
+      simp_rw [← Finset.Ico_add_one_right_eq_Icc]
+      rw [← Finset.sum_Ico_add' _ (j - 1) (r + 1) 1]
+      apply sum_congr rfl
+      intro k hk
+      simp only [Finset.mem_Ico] at hk
+      rw [Nat.add_sub_cancel, show (k + 1) - j = k - (j - 1) by omega]
+      obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+      simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul]
+      have ht0 : ((t.factorial : ℕ) : ℚ) ≠ 0 :=
+        Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+      have ht1 : ((t + 1 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      field_simp [ht0, ht1]
     have hIcc : Finset.Icc (j - 1) r = insert (j - 1) (Finset.Icc j r) := by
       ext k
       simp only [Finset.mem_Icc, Finset.mem_insert]
@@ -205,21 +211,17 @@ private theorem stirlingSum_succ (r j : ℕ) (hr : 1 ≤ r) (hj : 2 ≤ j) :
         = ∑ k ∈ Finset.Icc j (r + 1),
           (-2 : ℚ) ^ (k - j) / ((k - 1).factorial : ℚ) *
             (2 * (k : ℚ) * (r.choose k : ℚ)) * (Nat.stirlingFirst k j : ℚ) := by
-      apply sum_subset (Icc_subset_Icc_right (by omega : r ≤ r + 1))
-      intro k hk hkn
-      simp only [Finset.mem_Icc] at hk hkn
-      have h0 : r.choose k = 0 := Nat.choose_eq_zero_of_lt (by omega : r < k)
-      simp [h0]
+      apply sum_Icc_extend_of_eq_zero (by omega : r ≤ r + 1)
+      intro k hk
+      simp [Nat.choose_eq_zero_of_lt hk]
     have hPrev : (r : ℚ) * stirlingSum (r - 1) j
         = ∑ k ∈ Finset.Icc j (r + 1),
           (r : ℚ) * ((-2 : ℚ) ^ (k - j) / ((k - 1).factorial : ℚ) *
             ((r - 1).choose k : ℚ) * (Nat.stirlingFirst k j : ℚ)) := by
       rw [stirlingSum, mul_sum]
-      apply sum_subset (Icc_subset_Icc_right (by omega : r - 1 ≤ r + 1))
-      intro k hk hkn
-      simp only [Finset.mem_Icc] at hk hkn
-      have h0 : (r - 1).choose k = 0 := Nat.choose_eq_zero_of_lt (by omega : r - 1 < k)
-      simp [h0]
+      apply sum_Icc_extend_of_eq_zero (by omega : r - 1 ≤ r + 1)
+      intro k hk
+      simp [Nat.choose_eq_zero_of_lt hk]
     have hSsplit : stirlingSum r (j - 1)
         = (∑ k ∈ Finset.Icc j (r + 1),
             (-2 : ℚ) ^ (k - j) / ((k - 1).factorial : ℚ) *
@@ -447,17 +449,9 @@ private theorem poly_step (r : ℕ) (hr : 1 ≤ r) :
       = ∑ j ∈ Finset.Icc 2 (r + 1),
         C ((cotangentPowerCoeff r (j - 1) : ℚ) : ℂ) * C Complex.I ^ (j - 1) *
           (cotDerivPoly (j - 1)).map Complex.ofRealHom := by
-    apply Finset.sum_bij (fun j _ => j + 1)
-    · intro k hk
-      simp only [Finset.mem_Icc] at hk ⊢
-      omega
-    · intro a _ b _ hab
-      exact Nat.add_right_cancel hab
-    · intro b hb
-      simp only [Finset.mem_Icc] at hb
-      refine ⟨b - 1, by simp only [Finset.mem_Icc]; omega, by omega⟩
-    · intro k hk
-      rw [Nat.add_sub_cancel]
+    simp_rw [← Finset.Ico_add_one_right_eq_Icc]
+    rw [← Finset.sum_Ico_add' _ 1 (r + 1) 1]
+    simp only [Nat.add_sub_cancel]
   have hsecond : (∑ j ∈ Finset.Icc 1 r, (-(1 + X ^ 2) : ℂ[X]) *
         (C ((cotangentPowerCoeff r j : ℚ) : ℂ) * C Complex.I ^ j *
           (cotDerivPoly (j - 1)).map Complex.ofRealHom).derivative)
@@ -478,12 +472,9 @@ private theorem poly_step (r : ℕ) (hr : 1 ≤ r) :
         (C ((cotangentPowerCoeff (r - 1) j : ℚ) : ℂ) * C Complex.I ^ j *
           (cotDerivPoly (j - 1)).map Complex.ofRealHom) := by
     rw [mul_sum]
-    apply sum_subset (Icc_subset_Icc_right (by omega : r - 1 ≤ r + 1))
-    intro j hjj hjnc
-    simp only [Finset.mem_Icc] at hjj hjnc
-    have h0 : cotangentPowerCoeff (r - 1) j = 0 :=
-      cotangentPowerCoeff_eq_zero_of_gt (by omega : r - 1 < j)
-    simp [h0]
+    apply sum_Icc_extend_of_eq_zero (by omega : r - 1 ≤ r + 1)
+    intro j hj
+    simp [cotangentPowerCoeff_eq_zero_of_gt hj]
   have hS2 : (∑ j ∈ Finset.Icc 2 (r + 1),
         C ((cotangentPowerCoeff r (j - 1) : ℚ) : ℂ) * C Complex.I ^ (j - 1) *
           (cotDerivPoly (j - 1)).map Complex.ofRealHom)

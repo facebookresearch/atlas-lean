@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/OddPrimeDeficientPerfect.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2d5cefad9da8324a3b33d4ccc9d4ce9eef7552019e85aa4a4741a1248dcc98f0", "rationale": "Move the deficient-perfect predicates and prove the odd-prime exclusion from WantedExt/NumberTheory/FkPerfectWanted.lean with identical names, transparency, statements and docstrings. Also: Prove Corollary 1 (isKLDeficientPerfect_two) here, preserving the statement and its docstring as restated in the Atlas wiki audit (#984). Also: Expose a proper-divisor sum characterization of IsKLDeficientPerfect for proofs and tests."}
+  ]
+}

@@ -7,13 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Adapted from AxiomMath/Stacks, retaining the original mathematical proof and source credits.
-Reference: StacksFrontier/Homology/Injectives/KInjective/Criterion.lean
+Portions of this file are adapted from:
+
+StacksFrontier/Homology/Injectives/KInjective/Criterion.lean (AxiomMath/Stacks).
 Revision: ea58435651f8d008abd1b5ec5e534e75a56957bb
 https://github.com/AxiomMath/Stacks
-Released under the Apache License, Version 2.0.
+Licensed under the Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
-Original contributors are credited by the pinned reference; port by Toskua.
+SPDX-License-Identifier: Apache-2.0
+Upstream project authors (formalization.yaml): Kenny Lau, Brian Nugent,
+Ashvin A. Swaminathan, Yunzhou Xie.
+The pinned upstream file contains no file-specific copyright or author notice.
+Adapted proof/source and API port by Toskua.
 -/
 
 module
@@ -29,15 +34,18 @@ public import Mathlib.CategoryTheory.Subobject.Limits
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 
 public import MathlibExt.Algebra.Homology.KInjective.AcyclicSubobjects
+public import MathlibExt.Algebra.Homology.HomComplex.Map
 public import MathlibExt.Algebra.Homology.KInjective.SmallAcyclicComplexes
 
 /-!
 # K-injectivity from a bound on acyclic test complexes
 
 Let `C` be a Grothendieck abelian category. A complex `I` of injective objects of `C` is
-K-injective as soon as every map to it from a bounded-above acyclic complex whose terms are
-uniformly small is null-homotopic. The uniform bound is `acyclicComplexSizeBound C` of
-Tag 079K.
+K-injective as soon as every map to it from a bounded-above acyclic complex is null-homotopic
+whenever each degree `n : ℤ` has at most `acyclicComplexSizeBound C` subobjects. The cardinality
+is measured by `Cardinal.mk (Shrink (Subobject (M.X n)))` in the stated universe.
+This is the small-test criterion used in the unbounded-resolution construction of Serpé,
+as presented by the Stacks Project.
 
 ## Main results
 
@@ -53,11 +61,10 @@ universe `w` in which the Grothendieck axioms hold, so that it is independent of
 of the objects and morphisms of `C`. Boundedness above is written as the vanishing of all terms
 above some degree, the same form as in Tag 079K.
 
-The two main theorems temporarily remove `CategoryTheory.catToReflQuiver`, respectively
-`CategoryTheory.ReflQuiver.toQuiver`, from instance search and supply the instance they need by
-hand. Those two instances send typeclass resolution around the whole quiver hierarchy on the
-way to the `Category` instance of `C`, which makes the Zorn argument below elaborate
-prohibitively slowly; naming the instance explicitly is what keeps it fast.
+The first main theorem temporarily removes `CategoryTheory.catToReflQuiver` from instance
+search and names its replacement instance explicitly. The second removes
+`CategoryTheory.ReflQuiver.toQuiver` around a term-mode proof. Both keep typeclass resolution
+from cycling through the quiver hierarchy while constructing the stated `Category` instance.
 
 ## References
 
@@ -177,30 +184,10 @@ private lemma acyclicSubobjectExtension_strict (M : CochainComplex C ℤ) (hM : 
     IsZero.of_epi_eq_zero _ hpzero
   exact d.nonzero (IsZero.of_iso hTzero (Subobject.underlyingIso d.f).symm)
 
-private noncomputable def homComplexPrecomp {K L I : CochainComplex C ℤ}
-    (f : K ⟶ L) : CochainComplex.HomComplex L I ⟶ CochainComplex.HomComplex K I := by
-  classical
-  refine
-    { f := fun n => AddCommGrpCat.ofHom
-        { toFun := fun z => (CochainComplex.HomComplex.Cochain.ofHom f).comp z (zero_add n)
-          map_zero' := by simp
-          map_add' := by simp }
-      comm' := ?_ }
-  intro n m hnm
-  ext z
-  change CochainComplex.HomComplex.δ n m
-      ((CochainComplex.HomComplex.Cochain.ofHom f).comp
-        (z : CochainComplex.HomComplex.Cochain L I n) (zero_add n)) =
-    (CochainComplex.HomComplex.Cochain.ofHom f).comp
-      (CochainComplex.HomComplex.δ n m
-        (z : CochainComplex.HomComplex.Cochain L I n)) (zero_add m)
-  exact CochainComplex.HomComplex.δ_ofHom_comp f
-    (z : CochainComplex.HomComplex.Cochain L I n) m
-
 omit [IsGrothendieckAbelian.{w, v, u} C] in
-private lemma homComplexPrecomp_surjective {K L I : CochainComplex C ℤ}
+private lemma homComplexMap_precomp_surjective {K L I : CochainComplex C ℤ}
     (f : K ⟶ L) (hf : ∀ n, Mono (f.f n)) (hI : ∀ n, Injective (I.X n)) (d : ℤ) :
-    Function.Surjective (ConcreteCategory.hom ((homComplexPrecomp (I := I) f).f d)) := by
+    Function.Surjective (ConcreteCategory.hom ((CochainComplex.HomComplex.map f (𝟙 I)).f d)) := by
   classical
   intro z
   let z' : CochainComplex.HomComplex.Cochain L I d :=
@@ -208,11 +195,11 @@ private lemma homComplexPrecomp_surjective {K L I : CochainComplex C ℤ}
       let := hI q
       exact Injective.factorThru (z.v p q hpq) (f.f p)
   refine ⟨z', ?_⟩
-  change (CochainComplex.HomComplex.Cochain.ofHom f).comp z' (zero_add d) = z
+  change CochainComplex.HomComplex.mapLinear f (𝟙 I) d z' = z
   ext p q hpq
   let := hI q
   let := hf p
-  simp [z']
+  simp [CochainComplex.HomComplex.mapLinear_v, HomologicalComplex.id_f, z']
 
 /-- Whiskering the cochain of a homotopy on the left by a morphism is the cochain of the
 whiskered homotopy. -/
@@ -238,11 +225,14 @@ private lemma homotopyZero_of_shortExact
   have hmono : ∀ n, Mono (S.f.f n) := by
     intro n
     exact (HomologicalComplex.eval C (ComplexShape.up ℤ) n).map_mono S.f
-  obtain ⟨z, hz⟩ := homComplexPrecomp_surjective S.f hmono hI (-1)
+  obtain ⟨z, hz⟩ := homComplexMap_precomp_surjective S.f hmono hI (-1)
       (Cochain.ofHomotopy H₁)
   let zB : Cochain S.X₂ I (-1) := z
   have hz' : (Cochain.ofHom S.f).comp zB (zero_add (-1)) =
-      Cochain.ofHomotopy H₁ := hz
+      Cochain.ofHomotopy H₁ := by
+    change ((Cochain.ofHom S.f).comp z (zero_add (-1))).comp
+      (Cochain.ofHom (𝟙 I)) (add_zero (-1)) = Cochain.ofHomotopy H₁ at hz
+    simpa only [Cochain.comp_id] using hz
   have hdefC : δ 0 1 (Cochain.ofHom f - δ (-1) 0 zB) = 0 := by
     simp only [Int.reduceNeg, δ_sub, δ_ofHom, zero_sub, neg_eq_zero]
     exact δ_δ (-1) 0 1 zB
@@ -699,8 +689,10 @@ private lemma partialNullHomotopy_chain_upperBound
   exact hjbase ▸ hlePair
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
-/-- A complex of injective objects is K-injective provided that all maps to it from
-bounded-above acyclic complexes within the uniform size bound are null-homotopic. -/
+/-- A complex of injective objects in a Grothendieck abelian category is K-injective if
+all maps to it from bounded-above acyclic complexes `M` are null-homotopic whenever each
+`M.X n`, for `n : ℤ`, has at most `acyclicComplexSizeBound C` subobjects. The subobject
+cardinality is measured after shrinking to the specified universe. -/
 theorem isKInjective_of_small_boundedAbove_acyclic (I : CochainComplex C ℤ)
     (hI : ∀ n : ℤ, Injective (I.X n))
     (hvanish : ∀ (M : CochainComplex C ℤ), M.Acyclic →
@@ -777,8 +769,10 @@ theorem isKInjective_of_small_boundedAbove_acyclic (I : CochainComplex C ℤ)
     have hlt : P.S < E := acyclicSubobjectExtension_strict M hM P.S P.acyclic htop
     exact False.elim ((not_le_of_gt hlt) hQmax.1)
 attribute [-instance] CategoryTheory.ReflQuiver.toQuiver in
-/-- A complex of injective objects in a Grothendieck abelian category is K-injective if every
-map to it in the homotopy category from a uniformly small bounded-above acyclic complex is zero. -/
+/-- A complex of injective objects in a Grothendieck abelian category is K-injective if
+every map to it in the homotopy category from a bounded-above acyclic complex `M` is zero
+whenever each `M.X n`, for `n : ℤ`, has at most `acyclicComplexSizeBound C` subobjects.
+The subobject cardinality is measured after shrinking to the specified universe. -/
 theorem isKInjective_of_injective_of_small_boundedAbove_acyclic
     (I : CochainComplex C ℤ) [∀ n : ℤ, Injective (I.X n)]
     (hI : ∀ (M : CochainComplex C ℤ), M.Acyclic →

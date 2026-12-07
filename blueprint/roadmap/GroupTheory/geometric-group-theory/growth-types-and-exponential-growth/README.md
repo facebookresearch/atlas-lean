@@ -23,6 +23,7 @@ Quasi-domination of growth functions, growth types and their quasi-isometry inva
 - [Bass–Guivarc’h formula for the growth of nilpotent groups](growth-of-nilpotent-groups.md)
 - [A finitely generated solvable group has polynomial growth exactly when it is virtually nilpotent](growth-of-solvable-groups.md)
 - [There is a finitely generated group of intermediate growth](existence-of-groups-of-intermediate-growth.md)
+- [To Generators](to-generators.md)
 
 ## Related topics
 

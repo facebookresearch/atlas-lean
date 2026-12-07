@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/NyirendaDistinctPartsModFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ae03774c54010fadbd2fc60afc333ad9bf0a911ad3e44821f26f6e256023bdda", "rationale": "Move Huang's Theorem 9 (Nyirenda's identity for distinct parts modulo a multiple of four) from EvenOddCompositionsWanted.lean and prove it from the Jacobi triple product, preserving its name, statement, and docstring."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/NyirendaDistinctPartsModFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "18362f93ae011dd3bf025cc7d066159ab498035b36d228eacfcaaf7ec37ee1e7", "rationale": "Move Huang's Theorem 9 (Nyirenda's identity for distinct parts modulo a multiple of four) from EvenOddCompositionsWanted.lean and prove it from the Jacobi triple product, preserving its name, statement, and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
   ]
 }

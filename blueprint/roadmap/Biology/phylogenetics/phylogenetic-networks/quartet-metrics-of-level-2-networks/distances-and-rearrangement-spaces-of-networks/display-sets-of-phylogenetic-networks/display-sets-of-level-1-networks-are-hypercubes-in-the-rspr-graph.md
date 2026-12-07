@@ -12,7 +12,7 @@ For trees $\mathcal T, \mathcal T'$ with $d_{\mathrm{rSPR}} = 1$, a *moving subt
 
 ## Depends on
 
-- [Rspr Dist](../../../../../not-yet-classified/rooted-spragreement-forest/rspr-dist.md)
+- [Rspr Dist](../../../../inference-and-comparison/kernelization-of-maximum-agreement-forests/rooted-spragreement-forest/rspr-dist.md)
 
 ## Expansion
 
