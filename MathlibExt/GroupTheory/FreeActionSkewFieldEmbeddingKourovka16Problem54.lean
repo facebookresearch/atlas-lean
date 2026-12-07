@@ -48,7 +48,8 @@ namespace MathlibExt.GroupTheory.FreeActionSkewFieldEmbeddingKourovka16Problem54
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.54 (V. D.
-Mazurov). UnsolvedMath record UM-00701246 (`KOU-16.54`), dataset ulamai/UnsolvedMath v1.8.0.
+Mazurov). UnsolvedMath record UM-00701246 (`KOU-16.54`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Actions are by automorphisms (`DistribMulAction`, written on the left); a skew-field is a division
 ring and embeddable means an injective homomorphism into its group of units. Groups, modules and

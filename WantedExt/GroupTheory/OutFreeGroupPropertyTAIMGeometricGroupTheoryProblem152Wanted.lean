@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.OutFreeGroupPropertyTAIMGeometricGroupTheoryPro
 /-!
 Source: The geometry of the outer automorphism group of a free group, AIM workshop problem list (ed.
 J. Mangahas), Problem 3.1, https://aimath.org/WWN/outerauto/outerauto.pdf. UnsolvedMath record
-UM-20001643 (`AIM-GEOMETRIC_GROUP_THEORY-0152`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-20001643 (`AIM-GEOMETRIC_GROUP_THEORY-0152`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Out(F_n)` is `OutFreeGroup n` of `OutFreeGroupShared`, shared with the other `Out(F_n)` entries:
 `MulAut (FreeGroup (Fin n))` modulo the normal closure of the inner automorphisms (which is the
