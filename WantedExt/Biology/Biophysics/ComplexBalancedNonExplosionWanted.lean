@@ -42,11 +42,9 @@ Conventions. As in `Domains.Biology.Dynamics.StochasticCRNNonExplosion`, absorbi
 (total rate `0`) are padded with a fictitious self-loop of rate `1`: the chain stays put and the
 holding time is a rate-`1` exponential clock. Jump times therefore count jump–hold clock epochs,
 including the fictitious ones, and diverge almost surely from an absorbing state even though the
-state never changes; this does not affect explosion. For Theorem 2 the countable-state chain uses
-the generic jump–hold construction `StochasticCRNNonExplosion.JumpHold` (i.i.d. steps with the
-jump kernel and rate-`1` exponential clocks), with the jump kernel given by the rates `q` and
-holding rate `q(x)` (or `1` at an absorbing state); it is stated for every initial state in the
-support of `π`, which covers every initial distribution supported there.
+state never changes; this does not affect explosion. Theorem 2 is proved in
+`Domains.Biology.Biophysics.ComplexBalancedNonExplosionAeTendstoJumpTimeOfStationary`, and the
+definitions `totalRate`, `holdRate` and `jumpProb` are defined there.
 
 Sources: D. F. Anderson, D. Cappelletti, M. Koyama, T. G. Kurtz, "Non-explosivity of
 stochastically modeled reaction networks that are complex balanced", Bull. Math. Biol. 80 (2018)
@@ -60,6 +58,7 @@ public import Domains.Biology.Dynamics.ComplexBalanced
 public import Domains.Biology.Dynamics.StochasticCRNNonExplosion
 public import Domains.Biology.Dynamics.StochasticCRNRegeneration
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Domains.Biology.Biophysics.ComplexBalancedNonExplosionAeTendstoJumpTimeOfStationary
 
 @[expose] public section
 
@@ -69,54 +68,6 @@ open MeasureTheory ProbabilityTheory Filter
 open MathlibExt.Biology.Dynamics MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion
 
 variable {σ : Type*} [DecidableEq σ]
-
-/-- The total jump rate `q(x) = ∑_{y ≠ x} q(x, y)`. -/
-noncomputable def totalRate (q : σ → σ → ℝ) (x : σ) : ℝ :=
-  ∑' y, if y = x then 0 else q x y
-
-/-- The holding rate: the total rate, or `1` when the total rate is `0`. When the off-diagonal row
-`y ↦ q x y` is nonnegative and summable, a zero total means that `x` is absorbing, and the `1` is
-a fictitious self-loop. In general a zero total need not mean that: a row that is not summable has
-total `0`, and real entries such as `1` and `-1` cancel. -/
-noncomputable def holdRate (q : σ → σ → ℝ) (x : σ) : ℝ :=
-  if totalRate q x = 0 then 1 else totalRate q x
-
-/-- The jump quotients of the rates: `q(x, y)/q(x)` for `y ≠ x`, and staying put (`1` at `y = x`,
-`0` elsewhere) when the total rate `q(x)` is `0`. When the off-diagonal row `y ↦ q x y` is
-nonnegative and summable, they are the transition probabilities of the jump chain. In general they
-are raw quotients: for a row with off-diagonal entries `2` and `-1` the total is `1` and one
-quotient is `-1`. -/
-noncomputable def jumpProb (q : σ → σ → ℝ) (x y : σ) : ℝ :=
-  if totalRate q x = 0 then (if y = x then 1 else 0)
-  else (if y = x then 0 else q x y / totalRate q x)
-
-/-- **A stationary weight with integrable rates prevents explosion** (Anderson–Cappelletti–
-Koyama–Kurtz 2018, Theorem 2). Let `σ` be countable with measurable singletons and let the rates
-`q` satisfy Condition 1: `q x y ≥ 0`; for every `x` the off-diagonal rates `y ↦ q x y` are
-summable; and for every `x`, `y ↦ q y x` is bounded above. Let `π` be a probability distribution
-(`π x ≥ 0`, `∑ π = 1`) that is a constant solution of the forward equation: for every `x`, the
-family `y ↦ π y q y x` (`y ≠ x`) is summable with sum `π x q(x)`; and assume `x ↦ π x q(x)` is
-summable. Let `P` be the jump kernel of the rates (`P x y = q(x, y)/q(x)` for `y ≠ x`, and
-`P x x = 1` at an absorbing state, `jumpProb q`), and run the jump–hold chain
-`StochasticCRNNonExplosion.JumpHold` with this kernel and holding rate `holdRate q` (the total
-rate `q(x)`, padded to `1` at an absorbing state by a fictitious self-loop, so that the jump
-times count jump–hold clock epochs, which diverge almost surely even from an absorbing state).
-Then from every initial state `x₀` in the support of `π` (`π x₀ ≠ 0`) the chain is
-non-explosive: almost surely its jump times tend to infinity.
-
-Source: D. F. Anderson, D. Cappelletti, M. Koyama, T. G. Kurtz, "Non-explosivity of
-stochastically modeled reaction networks that are complex balanced", Bull. Math. Biol. 80 (2018)
-2561–2579, Theorem 2. -/
-theorem_wanted ae_tendsto_jumpTime_of_stationary [Countable σ] [MeasurableSpace σ]
-    [MeasurableSingletonClass σ] {q : σ → σ → ℝ} (hq : ∀ x y, 0 ≤ q x y)
-    (hsum : ∀ x, Summable fun y => if y = x then 0 else q x y)
-    (hbdd : ∀ x, BddAbove (Set.range fun y => q y x)) {π : σ → ℝ} (hπ : ∀ x, 0 ≤ π x)
-    (hπ1 : HasSum π 1)
-    (hfwd : ∀ x, HasSum (fun y => if y = x then 0 else π y * q y x) (π x * totalRate q x))
-    (h13 : Summable fun x => π x * totalRate q x) (P : σ → PMF σ)
-    (hP : ∀ x y, (P x y).toReal = jumpProb q x y) (x₀ : σ) (hx₀ : π x₀ ≠ 0) :
-    ∀ᵐ ω ∂(JumpHold.inputMeasure P),
-      Tendsto (JumpHold.jumpTime (holdRate q) x₀ ω) atTop atTop
 
 open ComplexBalanced StochasticCRNRegeneration
 
