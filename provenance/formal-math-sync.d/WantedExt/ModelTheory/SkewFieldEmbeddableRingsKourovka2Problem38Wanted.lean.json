@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/ModelTheory/SkewFieldEmbeddableRingsKourovka2Problem38Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5892f55b96a8961359ddbb4205ed420d0996ecf1e17b82f28ef23a2828f20b67", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1bf80031fdd575cef0db9ca4807960199d1837d805108ebcae026ab36dd6888c"}
+  ]
+}
