@@ -1,3 +1,4 @@
 # Amax
 
-Activator upper bound of the invariant region `Q`, Fernandez–Tanzi (6).
+`Amax = R / (β − ν)`, the activator bound of the region `Q = [0, R + ν Amax]^N × [0, Amax]`
+of Fernandez–Tanzi (6).
