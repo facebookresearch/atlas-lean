@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/IndexFactorizationMultisectionGammaQuadraticRatioEqTprodTwoAdic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3bc45041731a623b731f70265a94a005f74174493f95dfb89e5657ed6fae0d88", "rationale": "Moved `gammaQuadraticRatio` from WantedExt/Combinatorics/Enumerative/IndexFactorizationMultisectionWanted.lean when `gammaQuadraticRatio_eq_tprod_twoAdic` was proved, preserving their names, definitions and statements."}
+  ]
+}
