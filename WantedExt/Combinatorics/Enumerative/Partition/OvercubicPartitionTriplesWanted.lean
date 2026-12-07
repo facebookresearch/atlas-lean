@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
 public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesTwoModFourArgs
+public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesF1SqTwoDissection
 
 /-!
 # Congruences for overcubic partition triples
@@ -35,19 +36,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **The 2-dissection of $f_1^2$.** For $k \ge 1$ let $f_k = \prod_{m \ge 1} (1 - q^{km})$, an
-integer power series in $q$. Then
-$$f_1^2 f_4^2 f_8 f_{16}^2 = f_2 f_8^6 - 2 q f_2 f_4^2 f_{16}^4.$$
-Dividing by $f_4^2 f_8 f_{16}^2$ gives
-$f_1^2 = \frac{f_2 f_8^5}{f_4^2 f_{16}^2} - 2q \frac{f_2 f_{16}^2}{f_8}$.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Lemma 1, eq. (39)
-(`integers-2024-A80-lem-1`). -/
-public theorem_wanted f1_sq_two_dissection :
-    𝔣 1 ^ 2 * 𝔣 4 ^ 2 * 𝔣 8 * 𝔣 16 ^ 2 =
-      𝔣 2 * 𝔣 8 ^ 6 - 2 * X * 𝔣 2 * 𝔣 4 ^ 2 * 𝔣 16 ^ 4
 
 /-- **The 3-dissection of $f_1^3$.** For $k \ge 1$ let $f_k = \prod_{m \ge 1} (1 - q^{km})$, an
 integer power series in $q$. Then
