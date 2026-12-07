@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/KleitmanSignedSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95747c28b52901cdad4241b1fae6d56102052a81674f116b3abf5566b41222cd", "rationale": "moved from WantedExt/Combinatorics/StrongLittlewoodOffordErdosProblem498Wanted.lean when the wanted statement was proved, retaining the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/StrongLittlewoodOffordErdosProblem498Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the module docstring credits the UnsolvedMath dataset (CC BY 4.0), from which the problem statement was adapted."}
+  ]
+}
