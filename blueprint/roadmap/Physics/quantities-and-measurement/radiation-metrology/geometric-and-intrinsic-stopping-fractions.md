@@ -10,6 +10,14 @@ $$
 
 Here $M$, $I$ and $K$ are natural numbers, taken as real numbers before division, with $0<M$, $0<I$, $K\leq I$ and $I\leq M$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - D. L. Bailey, J. L. Humm, A. Todd-Pokropek and A. van Aswegen (eds.), [*Nuclear Medicine Physics: A Handbook for Teachers and Students*](https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1617web-1294055.pdf), IAEA (2014), §10.3.1, “Sensitivity,” especially the geometric fraction and intrinsic stopping fraction.
