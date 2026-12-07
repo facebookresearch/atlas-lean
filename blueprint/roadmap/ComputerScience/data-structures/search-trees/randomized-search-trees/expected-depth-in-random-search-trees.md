@@ -7,7 +7,9 @@ $$
 \qquad H_j=\sum_{i=1}^j \frac{1}{i}.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Valid treap](../treap/valid.md)
 - [Binary search tree built from a list](../binary-search-tree/from-list.md)
@@ -15,7 +17,7 @@ $$
 - [Ordered-set specification](../dictionary-specification-records/ordered-set-spec.md)
 - [Expected running time](../../../randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of a finite count.
 
-## Proof depends on
+Proof prerequisites:
 
 - The relative order of independent priorities from the same continuous distribution is a uniform permutation; ties have probability zero.
 - Linearity of expectation for a finite sum of indicator variables.

@@ -57,7 +57,7 @@ namespace MathlibExt.Combinatorics.TriangleRemovalVectorSpaceAMR127Problem0013Wa
 /-!
 Source: R. O'Donnell, Open Problems in Analysis of Boolean Functions (2012), arXiv:1204.6447,
 Problem 14 (Triangle Removal in 𝔽₂ⁿ). UnsolvedMath record UM-00800444 (`AMR-127-0013`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "`ε 2ⁿ` elements must be removed" is read as: every triangle-free `B ⊆ A` misses at least `ε 2ⁿ`
 elements of `A`. Triangles are ordered and may be degenerate (`x = y` gives `x + y = 0`), as in the
