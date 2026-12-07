@@ -1,7 +1,8 @@
 # Within-sibship decomposition and direct genetic effects
 
-Within-sibship centering, fixed-effects least-squares identification, and the direct-effect
-interpretation of within-sibship regression. Each family contains at least two full siblings,
+Within-sibship centering,
+fixed-effects least-squares identification, and the direct-effect interpretation of
+within-sibship regression. Each family contains at least two full siblings,
 with allele counts in `Fin 3`. Coefficients minimize squared error; they are not defined by
 the asserted ratio. Divided coefficient formulas require nonzero within-family variation.
 
@@ -19,7 +20,7 @@ allele count while fixing the other inputs has direct effect `βD` per allele. F
 moments and explicit orthogonality of the adjustment covariates and residual error to the
 pooled within-sibship score are required for the population regression interpretation.
 These regression exogeneity conditions are separate from parental conditional centering.
-The same covariates (age, sex, and principal components) occur in both regression designs.
+The same covariates occur in both regression designs.
 Population-stratification, assortative-mating, and parental indirect contributions are shared
 by siblings and disappear from the within coefficient. A sibling-specific indirect
 contribution remains explicitly; if it is `θ` times the sum of the other siblings' allele
