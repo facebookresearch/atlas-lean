@@ -13,7 +13,7 @@ Let $X$ be a doubly standardized $p \times n$ expression compendium with gene-ge
 
 For independent bivariate normal samples Fisher's transform is variance-stabilizing, with variance approximately $(n - 3)^{-1}$ whatever the true correlation. When experiments are dependent the variance of sample correlations scales like $n_{\mathrm{eff}}^{-1}$ rather than $n^{-1}$, and the source substitutes $n_{\mathrm{eff}}$ in the nominal formula as an approximation in the spirit of empirical-null modeling. On the *E. coli* compendium, the nominal false discovery rate obtained this way closely matched the empirical false discovery rate measured against a curated database of known regulatory interactions.
 
-## Depends on
+Statement prerequisites:
 
 - [Doubly Standardized](doubly-standardized.md)
 - [Sample second-moment matrix](../../../../../Probability/linear-models-multivariate/gaussian-graphical-models/sample-cov.md)
