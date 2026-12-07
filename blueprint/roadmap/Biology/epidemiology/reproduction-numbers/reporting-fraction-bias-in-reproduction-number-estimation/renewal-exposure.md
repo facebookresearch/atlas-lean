@@ -1,4 +1,5 @@
 # Renewal Exposure
 
-Renewal exposure from the realized past, with initial cases `N 0` and no cases before
-day zero. The lag bounds exclude future cases and negative time indices.
+The renewal exposure on day t, Λ_t = Σ_{j=1}^{min(k,t)} p_j N_{t-j}: the
+serial-interval-weighted count of earlier cases, the initial cases N_0 included and no cases
+before day 0.

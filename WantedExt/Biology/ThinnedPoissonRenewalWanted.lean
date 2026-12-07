@@ -25,8 +25,9 @@ namespace WantedExt.Biology.ThinnedPoissonRenewalWanted
 
 open scoped BigOperators NNReal
 
-/-- Renewal exposure from the realized past, with initial cases `N 0` and no cases before
-day zero. The lag bounds exclude future cases and negative time indices. -/
+/-- The renewal exposure on day t, Λ_t = Σ_{j=1}^{min(k,t)} p_j N_{t-j}: the
+serial-interval-weighted count of earlier cases, the initial cases N_0 included and no cases
+before day 0. -/
 noncomputable def renewalExposure (k : ℕ) (p : ℕ → ℝ≥0) (N : ℕ → ℕ) (t : ℕ) : ℝ≥0 :=
   ∑ j ∈ Finset.Icc 1 (min k t), p j * N (t - j)
 
@@ -37,13 +38,14 @@ noncomputable def renewalLikelihood (T k : ℕ) (p : ℕ → ℝ≥0) (N : ℕ �
   ∏ t ∈ Finset.Icc 1 T,
     (ProbabilityTheory.poissonMeasure (R * renewalExposure k p N t)).real {N t}
 
-/-- Renewal exposure reconstructed from observed counts and reporting fractions, including
-day zero. Its reporting interpretation requires positive fractions and `M t = q t * N t`. -/
+/-- Λ̃_t = Σ_{j=1}^{min(k,t)} p_j M_{t-j}/q_{t-j}, the renewal exposure with each count replaced by
+the observed count over its reporting fraction (day 0 included). -/
 noncomputable def reportedExposure (k : ℕ) (p : ℕ → ℝ≥0) (M q : ℕ → ℝ) (t : ℕ) : ℝ :=
   ∑ j ∈ Finset.Icc 1 (min k t), (p j : ℝ) * (M (t - j) / q (t - j))
 
-/-- Likelihood after exact proportional reporting correction. On the reporting hypothesis,
-`M t / q t` is the natural count `N t`, so the natural floor in the factorial is exact.
+/-- Likelihood after exact proportional reporting correction: the product over t = 1, …, T of
+exp(−R L_t) (R L_t)^(M_t/q_t) / ⌊M_t/q_t⌋!, with L_t the reported exposure. On the reporting
+hypothesis, `M t / q t` is the natural count `N t`, so the natural floor in the factorial is exact.
 Outside that domain this totalized expression has no asserted likelihood interpretation. -/
 noncomputable def reportedLikelihood (T k : ℕ) (p : ℕ → ℝ≥0) (M q : ℕ → ℝ) (R : ℝ) : ℝ :=
   ∏ t ∈ Finset.Icc 1 T,
