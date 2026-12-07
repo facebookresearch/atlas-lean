@@ -8,6 +8,7 @@
 - [An oracle for the RSA half predicate inverts RSA](rsa-half-predicate-inversion.md)
 - [RSA moduli sharing a prime are factored by their gcd](rsa-shared-prime-gcd.md)
 - [The RSA assumption with a uniform unit preimage](rsa-unit-preimage-variant.md)
+- [Strong RSAGame](strong-rsagame.md)
 - [Strong RSA assumption](strong-rsa-assumption.md)
 - [BLS signatures are strongly unforgeable in the random oracle model](bls-signature-security.md)
 - [Paillier encryption](paillier-encryption.md)
