@@ -27588,6 +27588,7 @@
   "WantedExt/Dynamics/WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted": {"to": "Dynamics/complex-dynamics", "title": "Holomorphic dynamics on projective space"},
   "WantedExt/GameTheory/BinaryAdditiveValuationsWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/ChocolateBarNSPropertyWanted": {"to": "GameTheory/combinatorial-games", "title": "Chocolate bar games"},
+  "WantedExt/GameTheory/DynamicPivotWanted": {"to": "GameTheory/mechanism-design", "title": "Online Mechanism Design"},
   "WantedExt/GameTheory/EuclidGameCalkinWilfWanted": {"to": "GameTheory/combinatorial-games", "title": "Game of Euclid"},
   "WantedExt/GameTheory/ExactSlowNimRemotenessWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
   "WantedExt/GameTheory/LeastCoreWanted": {"to": "GameTheory/cooperative-games", "title": "Nucleolus and NTU games"},
