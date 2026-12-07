@@ -11,6 +11,9 @@ module
 import MathlibExt.Analysis.ODE.GatedOrthantInvariance
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FinCases
 
@@ -166,5 +169,44 @@ private theorem flat_crossing : HasDerivAt (fun t : ℝ => -(t ^ 3)) 0 0 ∧
     constructor
     · rw [show -((-t) ^ 3) = t ^ 3 by ring]; exact pow_pos ht _
     · exact neg_neg_of_pos (pow_pos ht _)
+
+/-! ### Fields that are Lipschitz only on bounded sets -/
+
+-- `x' = x²` coordinatewise is Lipschitz on every ball, though not on the whole plane.
+private theorem square_lipschitzOnWith (R : ℝ) :
+    ∃ L, LipschitzOnWith L (fun y : Plane => fun i => y i ^ 2) (Metric.closedBall 0 R) := by
+  have h : ContDiff ℝ 1 (fun y : Plane => fun i => y i ^ 2) := by fun_prop
+  exact LocallyLipschitzOn.exists_lipschitzOnWith_of_compact (isCompact_closedBall 0 R)
+    h.locallyLipschitz.locallyLipschitzOn
+
+-- Every solution on `[0, ∞)` that starts in the closed quadrant stays there.
+private theorem square_forward {x : ℝ → Plane}
+    (hx : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt x (fun i => x t i ^ 2) (Ici 0) t)
+    (h₀ : ∀ i, 0 ≤ x 0 i) : ∀ t ∈ Ici (0 : ℝ), 0 ≤ t → ∀ i, 0 ≤ x t i :=
+  preserves_nonnegative_of_lipschitzOnWith_of_inward (f := fun _ y i => y i ^ 2) ordConnected_Ici
+    (fun _ _ _ _ _ R => (square_lipschitzOnWith R).imp fun _ hL _ _ => hL)
+    (fun _ _ y _ i _ => sq_nonneg (y i)) hx (mem_Ici.2 le_rfl) h₀
+
+-- The hypotheses can be met: `t ↦ (1 / (2 - t), 0)` solves `x' = x²` on `[0, 1]`.
+private theorem pole_solution (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
+    HasDerivWithinAt (fun s : ℝ => (![(2 - s)⁻¹, 0] : Plane))
+      (fun i => (![(2 - t)⁻¹, 0] : Plane) i ^ 2) (Icc 0 1) t := by
+  have hne : (2 : ℝ) - t ≠ 0 := by linarith [ht.2]
+  refine HasDerivAt.hasDerivWithinAt (hasDerivAt_pi.2 fun i => ?_)
+  fin_cases i
+  · change HasDerivAt (fun s : ℝ => (2 - s)⁻¹) ((2 - t)⁻¹ ^ 2) t
+    have h := ((hasDerivAt_id t).const_sub 2).inv hne
+    convert h using 1
+    · funext s
+      simp
+    · simp only [id_eq]
+      field_simp
+  · simpa using hasDerivAt_const t (0 : ℝ)
+
+example : ∀ t ∈ Icc (0 : ℝ) 1, ∀ i, 0 ≤ (![(2 - t)⁻¹, 0] : Plane) i := fun t ht =>
+  preserves_nonnegative_of_lipschitzOnWith_of_inward (f := fun _ y i => y i ^ 2) ordConnected_Icc
+    (fun _ _ _ _ _ R => (square_lipschitzOnWith R).imp fun _ hL _ _ => hL)
+    (fun _ _ y _ i _ => sq_nonneg (y i)) pole_solution (left_mem_Icc.2 zero_le_one)
+    (fun i => by fin_cases i <;> norm_num) t ht ht.1
 
 end GatedOrthantTest
