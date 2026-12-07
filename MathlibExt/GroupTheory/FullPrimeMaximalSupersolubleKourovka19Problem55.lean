@@ -23,7 +23,8 @@ import Mathlib.RepresentationTheory.Maschke
 # Unbounded Fitting height under Monakhov's condition
 
 We prove the Fitting-height part of Alexander Moretó's Theorem B for Kourovka Notebook
-Problem 19.55(b), UnsolvedMath record UM-00701603 (`KOU-19.55`). The examples are built
+Problem 19.55(b), UnsolvedMath record UM-00701603 (`KOU-19.55`), dataset ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0. The examples are built
 by successive semidirect products with faithful irreducible elementary abelian kernels
 at fresh primes. Every proper subgroup of each example misses a prime divisor of the
 group order. Maschke's theorem supplies the modules from the regular representation.
