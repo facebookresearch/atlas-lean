@@ -163,7 +163,7 @@ def AllocatesToHighest (w : ∀ i, M i → ℝ) (f : (∀ j, M j) → (ι → �
     ((∃ i, 0 < w i (θ i)) → ∑ i, (f θ).1 i = 1)
 
 /-- **Revenue of a single-object auction.** For weights `p` on the type profiles, the revenue of
-the auction `f` is `∑_θ p θ ∑_j (f θ).2 j`; for a probability `p` it is the expected revenue.
+the auction `f` is `∑_θ p θ ∑_j (f θ).2 j`.
 
 Source: introduced here, for the expected payment `∑_v π(v) ∑_i Pᵢ(v)` of D. Mishra,
 *Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
@@ -173,8 +173,7 @@ def revenue (p : (∀ j, M j) → ℝ) (f : (∀ j, M j) → (ι → ℝ) × (ι
   ∑ θ, p θ * ∑ i, (f θ).2 i
 
 /-- **Full surplus of a single-object auction.** For weights `p` on the type profiles and values
-`w`, the full surplus is `∑_θ p θ max_j w j (θ j)`, with the maximum over no bidder read as `0`;
-for a probability `p` it is the expected highest value.
+`w`, the full surplus is `∑_θ p θ max_j w j (θ j)`, with the maximum over no bidder read as `0`.
 
 Source: introduced here, for the expected highest value `∑_v π(v) max_i vᵢ` of D. Mishra,
 *Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
