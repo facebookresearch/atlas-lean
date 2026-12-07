@@ -14,11 +14,11 @@ public import Mathlib.Data.Finset.Card
 /-!
 # Reference counting on finite heap graphs
 
-The collector starts with every allocated cell live. It reclaims a live cell only when no root
-reference or pointer from a live cell points to it. Reclaiming a cell removes its contribution to
-the counts of its successors. The graph and roots are fixed during reclamation; the state records
-which cells remain. Each graph edge denotes one pointer and each root contributes one external
-reference. The zero-count rule is independent of reclamation order.
+The collector starts with every allocated cell live; a live cell is one not yet reclaimed.
+It may reclaim a live cell only at count zero. Counts use the fixed directed graph and root set,
+not individual pointer slots or repeated external references. Reclaiming one cell can make
+another eligible. Both retention invariants hold for every finite legal schedule, without
+modeling pointer mutation.
 -/
 
 public section
@@ -34,13 +34,16 @@ local notation "Cell" => ↥H.cells
 
 variable [DecidableEq Addr] [DecidableRel H.graph.Adj] [DecidablePred (· ∈ H.roots)]
 
-/-- The incoming reference count of a cell in a finite heap: one external reference if it is a
-root, plus one for each live cell whose pointer targets it. -/
+/-- In a finite heap, count one for each distinct live predecessor of the allocated target `v`,
+plus one if `v` belongs to the root set. The live cells are those not yet reclaimed; `v` itself
+need not be live. Multiple pointer slots and repeated external references are not counted. -/
 def referenceCount (live : Finset Cell) (v : Cell) : ℕ :=
   (if v ∈ H.roots then 1 else 0) + (live.filter fun u => H.graph.Adj u v).card
 
-/-- Removing a live cell subtracts one from each successor's reference count and does not change
-any other count. The additive form avoids truncated subtraction. -/
+/-- Suppose `u` is live (not yet reclaimed). Removing it subtracts one from the count of an
+allocated target `v` exactly when `u` points to `v`, even if `v` is no longer live. For any
+other target the count is unchanged. This count identity does not assert that removing `u`
+is legal. -/
 theorem referenceCount_erase_add (live : Finset Cell) {u : Cell} (hu : u ∈ live) (v : Cell) :
     referenceCount H (live.erase u) v + (if H.graph.Adj u v then 1 else 0) =
       referenceCount H live v := by
@@ -56,8 +59,9 @@ theorem referenceCount_erase_add (live : Finset Cell) {u : Cell} (hu : u ∈ liv
       fun hm => h (Finset.mem_filter.mp hm).2
     simp only [if_neg h, Nat.add_zero, Finset.erase_eq_of_notMem hn]
 
-/-- One reference-count reclamation step removes a live cell of count zero, leaving all other
-live cells in place. A run is any finite sequence of such choices. -/
+/-- A legal reference-count reclamation step removes a cell that is still live and has count
+zero in the current state, leaving all other live cells in place. Removing another cell can
+change which cells are eligible. -/
 def ReferenceCountStep (live next : Finset Cell) : Prop :=
   ∃ v ∈ live, referenceCount H live v = 0 ∧ next = live.erase v
 
@@ -94,16 +98,17 @@ private theorem last_pointer {a b : Cell} (h : TransGen H.graph.Adj a b) :
   | single hab => exact ⟨a, Or.inl rfl, hab⟩
   | tail hau hub => exact ⟨_, Or.inr hau, hub⟩
 
-/-- **Reference-counting safety and retention of cyclic garbage.** In a finite directed heap
-with a fixed root set and all allocated cells initially live, consider any finite sequence of
-reclamations, each removing a live cell with no root reference and no incoming pointer from any
-live cell (`ReferenceCountStep`). Every cell reachable by a pointer walk from a root remains
-live. Also every cell on a nonempty directed closed pointer walk remains live, including a
-self-loop. In particular, an unreachable cell on a garbage cycle is never reclaimed.
+/-- **Reference-counting safety and retention of cyclic garbage.** Start with all allocated cells
+live in a finite heap with a fixed pointer graph and root set. A cell stays live until reclaimed.
+Each legal step reclaims a live cell with zero count: it is not a root and no edge from the
+current live set points to it. For every finite legal schedule, all root-reachable cells stay
+live and so do all cells on nonempty directed closed walks, including self-loops. An unreachable
+cycle therefore survives. A cell's eligibility to be reclaimed can depend on earlier steps.
 
-Sources: A. C. Myers, *Memory Management and Garbage Collection*, CS 4120 (2022), section
-“Reference counting”; P. R. Wilson, *Uniprocessor garbage collection techniques*, IWMM 92,
-extended version, §§2.1–2.1.1. -/
+The counting rule and cycle limitation are described by A. C. Myers, *Memory Management and
+Garbage Collection*, CS 4120 (2022), “Reference counting”, and P. R. Wilson, *Uniprocessor
+Garbage Collection Techniques*, IWMM 92, extended version, §§2.1–2.1.1. The fixed-graph
+invariant proof is derived here and does not model pointer mutation. -/
 theorem reference_counting_safety_and_cycles {live : Finset Cell}
     (run : ReflTransGen (ReferenceCountStep H) Finset.univ live) :
     (∀ v, H.Reachable v → v ∈ live) ∧

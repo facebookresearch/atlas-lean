@@ -72,4 +72,93 @@ example : referenceCount heap ((Finset.univ : Finset Cell).erase (cell 0)) (cell
     show referenceCount heap Finset.univ (cell 1) = 1 by decide] at h
   omega
 
+-- Cells 0 and 1 both point to 2; cell 3 has only a self-loop. There are no roots.
+private def countHeap : HeapGraph (Fin 4) where
+  cells := Finset.univ
+  graph := ⟨fun u v => ((u.val = 0 ∨ u.val = 1) ∧ v.val = 2) ∨ (u.val = 3 ∧ v.val = 3)⟩
+  roots := ∅
+
+private abbrev CountCell := ↥countHeap.cells
+
+private def countCell (i : Fin 4) : CountCell := ⟨i, Finset.mem_univ i⟩
+
+local instance : DecidableRel countHeap.graph.Adj := fun u v => by
+  change Decidable (((u.val = 0 ∨ u.val = 1) ∧ v.val = 2) ∨ (u.val = 3 ∧ v.val = 3))
+  infer_instance
+
+local instance : DecidablePred (· ∈ countHeap.roots) := fun _ => by
+  change Decidable False
+  infer_instance
+
+private def afterFirst : Finset CountCell := Finset.univ.erase (countCell 0)
+private def afterSecond : Finset CountCell := afterFirst.erase (countCell 1)
+
+private theorem firstStep : ReferenceCountStep countHeap Finset.univ afterFirst :=
+  ⟨countCell 0, Finset.mem_univ _, by decide, rfl⟩
+
+private theorem secondStep : ReferenceCountStep countHeap afterFirst afterSecond :=
+  ⟨countCell 1, by decide, by decide, rfl⟩
+
+-- These are legal zero-count removals, not just hypothetical changes to the counts.
+example : ReflTransGen (ReferenceCountStep countHeap) Finset.univ afterSecond ∧
+    referenceCount countHeap Finset.univ (countCell 2) = 2 ∧
+    referenceCount countHeap afterFirst (countCell 2) = 1 ∧
+    referenceCount countHeap afterSecond (countCell 2) = 0 ∧
+    referenceCount countHeap Finset.univ (countCell 3) = 1 ∧
+    referenceCount countHeap afterFirst (countCell 3) = 1 ∧
+    referenceCount countHeap afterSecond (countCell 3) = 1 := by
+  refine ⟨.tail (.single firstStep) secondStep, ?_⟩
+  decide
+
+-- Removing the already absent predecessor changes no count and cannot be a legal step.
+example : (∀ target, referenceCount countHeap (afterFirst.erase (countCell 0)) target =
+    referenceCount countHeap afterFirst target) ∧
+    ¬ ReferenceCountStep countHeap afterFirst (afterFirst.erase (countCell 0)) := by
+  have habsent : countCell 0 ∉ afterFirst := Finset.notMem_erase _ _
+  have hsame : afterFirst.erase (countCell 0) = afterFirst := Finset.erase_eq_of_notMem habsent
+  rw [hsame]
+  refine ⟨fun _ => rfl, ?_⟩
+  rintro ⟨v, hv, _, he⟩
+  have hmem : v ∈ afterFirst.erase v := he ▸ hv
+  exact (Finset.notMem_erase _ _) hmem
+
+-- One self-edge is a nonempty closed walk, even in a heap with no reachable cells.
+example : ¬ countHeap.Reachable (countCell 3) ∧ countCell 3 ∈ afterSecond := by
+  have run : ReflTransGen (ReferenceCountStep countHeap) Finset.univ afterSecond :=
+    .tail (.single firstStep) secondStep
+  refine ⟨?_, (reference_counting_safety_and_cycles countHeap run).2 _ (.single (by decide))⟩
+  rintro ⟨r, hr, _⟩
+  simpa [countHeap] using hr
+
+-- The chain 0 → 1 → 2 leads from the sole root 0. Cell 3 is isolated.
+private def chainHeap : HeapGraph (Fin 4) where
+  cells := Finset.univ
+  graph := ⟨fun u v => (u.val = 0 ∧ v.val = 1) ∨ (u.val = 1 ∧ v.val = 2)⟩
+  roots := {v | v.val = 0}
+
+private abbrev ChainCell := ↥chainHeap.cells
+
+private def chainCell (i : Fin 4) : ChainCell := ⟨i, Finset.mem_univ i⟩
+
+local instance : DecidableRel chainHeap.graph.Adj := fun u v => by
+  change Decidable ((u.val = 0 ∧ v.val = 1) ∨ (u.val = 1 ∧ v.val = 2))
+  infer_instance
+
+local instance : DecidablePred (· ∈ chainHeap.roots) := fun v => by
+  change Decidable (v.val = 0)
+  infer_instance
+
+example : ∃ live : Finset ChainCell,
+    ReflTransGen (ReferenceCountStep chainHeap) Finset.univ live ∧
+      chainCell 3 ∉ live ∧ chainCell 0 ∈ live ∧ chainCell 1 ∈ live ∧ chainCell 2 ∈ live := by
+  let live := (Finset.univ : Finset ChainCell).erase (chainCell 3)
+  have run : ReflTransGen (ReferenceCountStep chainHeap) Finset.univ live :=
+    .single ⟨chainCell 3, Finset.mem_univ _, by decide, rfl⟩
+  have hr : chainCell 0 ∈ chainHeap.roots := by decide
+  have h01 : chainHeap.graph.Adj (chainCell 0) (chainCell 1) := by decide
+  have h12 : chainHeap.graph.Adj (chainCell 1) (chainCell 2) := by decide
+  have keep := (reference_counting_safety_and_cycles chainHeap run).1
+  exact ⟨live, run, Finset.notMem_erase _ _, keep _ ⟨_, hr, .refl⟩,
+    keep _ ⟨_, hr, .single h01⟩, keep _ ⟨_, hr, .tail (.single h01) h12⟩⟩
+
 end ReferenceCountingTest
