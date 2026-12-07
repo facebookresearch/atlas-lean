@@ -51,7 +51,7 @@ namespace MathlibExt.Analysis.ErdosProblem1125
 /-!
 # Erdős Problem 1125
 
-We prove that any function `f : ℝ → ℝ` satisfying the midpoint-convexity inequality
+We prove that any function `f : ℝ → ℝ` satisfying the Kemperman inequality
 `2 f(x) ≤ f(x+h) + f(x+2h)` for all `x` and all `h > 0` is monotone non-decreasing.
 The proof uses dyadic induction, a covering lemma on `I(α)`, interpolation estimates,
 and Pell sequence approximants for `√2`.
@@ -64,7 +64,9 @@ open Filter Topology Set Real
 /-- The set `I(α) = {nα + k : n, k ∈ ℤ}`. -/
 def I (α : ℝ) : Set ℝ := {x : ℝ | ∃ n : ℤ, ∃ k : ℤ, x = ↑n * α + ↑k}
 
-/-- `α` has controlled integer approximants with appropriate constants and sequences. -/
+/-- `α` has controlled integer approximants: there are `A > 0`, `C > 1`, integers `pⱼ` and positive
+natural denominators `qⱼ → ∞` with `qⱼ₊₁ ≤ C * qⱼ`, whose errors `eⱼ = qⱼ * α - pⱼ` alternate
+strictly in sign (`eⱼ * eⱼ₊₁ < 0`) and satisfy `0 < |eⱼ| ≤ A / qⱼ`. -/
 def HasControlledIntegerApproximants (α : ℝ) : Prop :=
   ∃ (A C : ℝ) (p : ℕ → ℤ) (q : ℕ → ℕ),
     A > 0 ∧ C > 1 ∧
@@ -830,7 +832,10 @@ private lemma integers_below_are_in_closure {N : ℕ} {b : ℝ}
 
 set_option linter.style.setOption false in
 set_option linter.flexible false in
-/-- Covering lemma: there exists finite `H ⊆ I(α)` with `H^(N) ⊃ I(α) ∩ (-∞, b]`. -/
+/-- Covering lemma. If `α` has controlled integer approximants, then for every natural `N ≥ 2` and
+every real `b` there is a finite set `H ⊆ I(α)` such that `I(α) ∩ (-∞, b] ⊆ H^(N)`, where `H^(N)`
+(`HSetPowSet N H`) is the smallest set containing `H` and closed under `N`-step backward
+extension. -/
 lemma lemma2 (α : ℝ) (hα : HasControlledIntegerApproximants α)
     (N : ℕ) (hN : 2 ≤ N) (b : ℝ) :
     ∃ H : Set ℝ, H.Finite ∧ H ⊆ I α ∧ I α ∩ Iic b ⊆ HSetPowSet N H := by
