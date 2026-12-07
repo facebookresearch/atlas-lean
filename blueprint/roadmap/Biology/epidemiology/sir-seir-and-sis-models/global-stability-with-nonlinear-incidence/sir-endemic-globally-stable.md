@@ -9,4 +9,7 @@ for solutions in the closed nonnegative quadrant and attracts every such solutio
 
 ## Sources
 
-- Korobeinikov and Maini (2005), Theorem 4.1.
+- Korobeinikov and Maini (2005), Math. Med. Biol. 22, 113–128 (the published version, read in the
+  Oxford Research Archive's open copy): Lemma 3.3, p. 117 (the existence and uniqueness of the
+  endemic equilibrium, for the SIRS model (3.1), p. 116, of which (4.1) is the case `α = 0`,
+  `N = 1`) and Theorem 4.1, p. 123, with the proof of (i) for the SIR model on p. 125.
