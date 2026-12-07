@@ -1,9 +1,5 @@
 # The Minimum Circuit Size Problem
 
-- [De Morgan Gate](de-morgan-gate.md)
-- [De Morgan Signature](de-morgan-signature.md)
-- [De Morgan Interpretation](de-morgan-interpretation.md)
-- [De Morgan Circuit](de-morgan-circuit.md)
 - [Lex Input](lex-input.md)
 - [Truth Table](truth-table.md)
 - [Fan Out](fan-out.md)
