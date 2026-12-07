@@ -31,3 +31,19 @@
 - [Forward-backward coalescent with competitive interactions](forward-backward-coalescent-with-competitive-interactions/README.md)
 - [Classical, generalized and heterochronous skyline estimates](grouped-skyline-and-bayesian-skyline.md)
 - [Smoothed skyline models: skyride and skygrid](smoothed-skyline-skyride-skygrid.md)
+
+## The skygrid multilocus coalescent model
+
+- [Grouping the skygrid likelihood by grid cell](likelihood-eq-coal-constant-mul-exp.md)
+- [The exposures are nonnegative](exposure-nonneg.md)
+- [Coal Constant nonneg](coal-constant-nonneg.md)
+- [Coal Constant pos](coal-constant-pos.md)
+- [The skygrid posterior is nonnegative](posterior-nonneg.md)
+- [Concavity of the skygrid log-likelihood in each log population size](concave-on-log-likelihood-update.md)
+- [The skygrid log-likelihood, grouped by grid cell](log-likelihood-eq-add-sum.md)
+- [Joint concavity of the skygrid log-likelihood](concave-on-log-likelihood.md)
+- [Second derivative of the skygrid log-likelihood in one log population size](deriv-deriv-log-likelihood-update.md)
+- [Grid cells of a nondecreasing grid](cell-eq-iff.md)
+- [Measurable cell](measurable-cell.md)
+- [The parts of an interval add up to it](sum-cell-length.md)
+- [The skygrid factor of an interval in the variable-size coalescent form](interval-likelihood-eq-integral.md)

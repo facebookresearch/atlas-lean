@@ -34,3 +34,27 @@ an abstract simplicial complex.
   clusters, the zero-dimensional shadow of these complexes.
 - [Mapper](../mapper/README.md): another nerve construction on data, built from a filter function
   and a clustering.
+
+- [Balanced Flag Graph](balanced-flag-graph.md)
+
+- [Flag Betti One](flag-betti-one.md)
+
+- [Flag Betti One empty](flag-betti-one-empty.md)
+
+- [Flag Faces](flag-faces.md)
+
+- [Flag Faces is Simplicial Complex](flag-faces-is-simplicial-complex.md)
+
+- [Flag Faces mono](flag-faces-mono.md)
+
+- [Flag Pair Bound](flag-pair-bound.md)
+
+- [One Birth Multiplicity](one-birth-multiplicity.md)
+
+- [Rips One Pair Count](rips-one-pair-count.md)
+
+- [Rips One Pair Count empty](rips-one-pair-count-empty.md)
+
+- [Strict Flag Faces subset rips](strict-flag-faces-subset-rips.md)
+
+- [Strict Rips Graph](strict-rips-graph.md)

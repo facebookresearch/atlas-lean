@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SpecialFunctions/Log/Inequalities.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "725081a91c08f29f8d1d90b6fb21f904253555a5e633198f3918046b56149628", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969) Also: Add the shared strict logarithmic bound above one using Mathlib's hyperbolic sine bound. Also: Add the Lipschitz bound of the logarithm away from zero (Real.abs_log_sub_log_le), used by the epidemic population game modules.", "upstream_sha256": "2e71e4d2fde1dbb89e65e68b1fdb7fdcf5a836d195fdd5a52d63fca71f52b7d9"}
+  ]
+}

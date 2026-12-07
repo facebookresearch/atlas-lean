@@ -2,6 +2,13 @@
 
 Probability studies random phenomena through distributions, expectation, independence, concentration, and stochastic processes.
 
+## Study stochastic processes
+
+- **[Undergraduate course: model a service desk](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/stochastic-processes-undergraduate.md).** Start with [finite-chain hitting probabilities](markov-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md), use [renewal rewards](point-processes/renewal-processes/renewal-reward-theorem.md) to measure uptime, then predict [customer delay](queueing-theory/markovian-queues/waiting-time-in-the-mm1-queue.md). An event log lets you check the difference between time waiting and total time in the system.
+- **[Graduate course: approximate a random path](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/stochastic-processes-graduate.md).** Use [Donsker's principle](central-limit-theorems/donsker-s-invariance-principle/donsker-invariance-principle.md) and [Brownian reflection](stochastic-calculus/strong-markov-property-and-reflection-principle/reflection-principle.md) to predict a barrier crossing. Continue to stochastic integration and benchmark a simulated diffusion against the [exact mean-reverting transition](stochastic-calculus/ornstein-uhlenbeck-process/ornstein-uhlenbeck-process-from-a-deterministic-start.md).
+
+## Explore probability
+
 The subject starts from limit theorems for sums of independent variables.
 [Laws of large numbers](laws-of-large-numbers/README.md) give almost-sure convergence, with the
 [strong law](laws-of-large-numbers/strong-law-of-large-numbers/README.md) and Kolmogorov's three-series theorem, and
@@ -58,3 +65,5 @@ Kaplan–Meier estimator and the Cox proportional hazards model.
 - [Not yet classified](not-yet-classified/README.md)
 
 - [Queueing theory](queueing-theory/README.md)
+
+- [Stochastic processes and stopping times](stochastic-processes/README.md)

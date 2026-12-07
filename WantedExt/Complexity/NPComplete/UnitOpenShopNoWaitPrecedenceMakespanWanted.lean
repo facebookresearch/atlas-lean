@@ -21,9 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnitOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopNoWaitPrecedenceMakespanDefs
 
 @[expose] public section
 
@@ -46,7 +44,7 @@ between consecutive operations of a job. QUESTION: is there a schedule whose mak
 `max_j C_j` is at most `K`, where `C_j` is the completion time of job `j` (of its last
 operation)?
 
-This is OPEN SHOP O|p_ij=1;prec|Cmax (`UnitOpenShopPrecedenceMakespanWanted`) with the no-wait
+This is OPEN SHOP O|p_ij=1;prec|Cmax (`UnitOpenShopPrecedenceMakespanDefs`) with the no-wait
 condition added: the instance, its well-formedness (`m ≥ 1`, `m` unit operations per listed job,
 acyclic precedence arcs) and the open-shop schedule `IsUnitOpenShopSchedule` (integer start times
 `σ k j` of operation `O_jk`) are reused. A job's `m` unit operations start at distinct integer
@@ -67,22 +65,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some no-wait open-shop schedule completes every operation by time `K`: each job's operations
-fill `m` consecutive unit slots, and the makespan `max_j C_j` is at most `K`. -/
-def UnitOpenShopNoWaitPrecedenceMakespanFeasible (i : UnitFlowShopPrecedenceMakespanInstance) :
-    Prop :=
-  ∃ σ : Fin i.1 → Fin i.2.1.length → ℕ, IsUnitOpenShopSchedule i.1 i.2.1.length i.2.2.1 σ ∧
-    (∀ j, ∃ s, ∀ k, s ≤ σ k j ∧ σ k j < s + i.1) ∧ ∀ k j, σ k j + 1 ≤ i.2.2.2
-
-open Classical in
-/-- NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|Cmax as a decision problem over bitstrings. -/
-noncomputable def unitOpenShopNoWaitPrecedenceMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitFlowShopPrecedenceMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ UnitOpenShopNoWaitPrecedenceMakespanFeasible i)
-  | none => false
 
 /-- **NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|Cmax belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

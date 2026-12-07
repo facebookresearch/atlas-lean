@@ -771,4 +771,171 @@ theorem IsGMDSolution.duality (hs : IsGMDSolution H R X U S V) (hH : H.PosDef) (
   simp only [nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.mpr hR.det_pos.ne')] at rightEq
   exact ⟨leftEq, rightEq, eigen_equation_of_duality leftEq rightEq⟩
 
+variable {U₀ : Matrix (Fin n) (Fin q) ℝ} {V₀ : Matrix (Fin p) (Fin q) ℝ}
+variable {d : Fin q → ℝ}
+
+private theorem frame_coefficients (hV₀ : V₀ᵀ * R * V₀ = 1)
+    (he : U * diagonal S * Vᵀ = U₀ * diagonal d * V₀ᵀ) :
+    U * (diagonal S * (Vᵀ * R * V₀)) = U₀ * diagonal d := by
+  have h := congrArg (fun M ↦ M * R * V₀) he
+  simpa only [Matrix.mul_assoc, ← Matrix.mul_assoc V₀ᵀ R, hV₀, Matrix.mul_one] using h
+
+private theorem frame_coordinates {T : Matrix (Fin q) (Fin q) ℝ}
+    (hU : Uᵀ * H * U = 1) (he : U * (diagonal S * T) = U₀ * diagonal d) :
+    diagonal S * T = (Uᵀ * H * U₀) * diagonal d := by
+  have h := congrArg (fun M ↦ Uᵀ * H * M) he
+  simpa only [← Matrix.mul_assoc (Uᵀ * H), hU, Matrix.one_mul] using h
+
+private theorem overlap_commutes {T W : Matrix (Fin q) (Fin q) ℝ}
+    (hs : ∀ i, 0 ≤ S i) (hd : ∀ j, 0 < d j)
+    (ht : diagonal S * T = W * diagonal d) (hw : diagonal S * W = T * diagonal d) :
+    T = W := by
+  ext i j
+  have h₁ := congrFun (congrFun ht i) j
+  have h₂ := congrFun (congrFun hw i) j
+  simp only [diagonal_mul, mul_diagonal] at h₁ h₂
+  apply sub_eq_zero.mp
+  apply (mul_eq_zero.mp (show (S i + d j) * (T i j - W i j) = 0 by
+    linear_combination h₁ - h₂)).resolve_left (by linarith [hs i, hd j])
+
+private theorem cancel_pos_diagonal {F G : Matrix (Fin n) (Fin q) ℝ}
+    (hd : ∀ j, 0 < d j) (h : F * diagonal d = G * diagonal d) : F = G := by
+  ext i j
+  exact mul_right_cancel₀ (hd j).ne' (by simpa only [mul_diagonal] using congrFun (congrFun h i) j)
+
+private theorem exists_frame_overlap (hf : IsGMDFeasible H R U S V)
+    (hf₀ : IsGMDFeasible H R U₀ d V₀) (hd : ∀ j, 0 < d j)
+    (he : U * diagonal S * Vᵀ = U₀ * diagonal d * V₀ᵀ) :
+    ∃ T : Matrix (Fin q) (Fin q) ℝ, Tᵀ * T = 1 ∧ diagonal S * T = T * diagonal d ∧
+      U * T = U₀ ∧ V * T = V₀ := by
+  let T := Vᵀ * R * V₀
+  let W := Uᵀ * H * U₀
+  have hL : U * (diagonal S * T) = U₀ * diagonal d := frame_coefficients hf₀.2.1 he
+  have he' : V * diagonal S * Uᵀ = V₀ * diagonal d * U₀ᵀ := by
+    simpa only [transpose_mul, diagonal_transpose, transpose_transpose, Matrix.mul_assoc]
+      using congrArg transpose he
+  have hR' : V * (diagonal S * W) = V₀ * diagonal d := frame_coefficients hf₀.1 he'
+  have h₁ : diagonal S * T = W * diagonal d := frame_coordinates hf.1 hL
+  have h₂ : diagonal S * W = T * diagonal d := frame_coordinates hf.2.1 hR'
+  have hTW := overlap_commutes hf.2.2 hd h₁ h₂
+  rw [← hTW] at h₁ hR'
+  have hU : U * T = U₀ := cancel_pos_diagonal hd (by rwa [Matrix.mul_assoc, ← h₁])
+  have hV : V * T = V₀ := cancel_pos_diagonal hd (by rwa [Matrix.mul_assoc, ← h₁])
+  refine ⟨T, ?_, h₁, hU, hV⟩
+  have h := hf₀.2.1
+  rw [← hV, transpose_mul] at h
+  calc
+    Tᵀ * T = Tᵀ * (Vᵀ * R * V) * T := by rw [hf.2.1, Matrix.mul_one]
+    _ = Tᵀ * Vᵀ * R * (V * T) := by simp only [Matrix.mul_assoc]
+    _ = 1 := h
+
+private theorem matching_columns {T : Matrix (Fin q) (Fin q) ℝ} (hT : Tᵀ * T = 1)
+    (hcomm : diagonal S * T = T * diagonal d) (hd : Function.Injective d) :
+    ∃ π : Equiv.Perm (Fin q), ∀ j, S (π j) = d j ∧ (T (π j) j = 1 ∨ T (π j) j = -1) ∧
+      ∀ i, i ≠ π j → T i j = 0 := by
+  classical
+  have support (i j : Fin q) (hij : T i j ≠ 0) : S i = d j := by
+    apply mul_right_cancel₀ hij
+    simpa only [diagonal_mul, mul_diagonal, mul_comm (T i j)] using congrFun (congrFun hcomm i) j
+  have nonempty (j : Fin q) : ∃ i, T i j ≠ 0 := by
+    by_contra! hz
+    have h := congrFun (congrFun hT j) j
+    simp [Matrix.mul_apply, hz] at h
+  choose f hf using nonempty
+  have hinj : Function.Injective f := by
+    intro j k e
+    apply hd
+    rw [← support _ _ (hf j), ← support _ _ (hf k), e]
+  let π := Equiv.ofBijective f ⟨hinj, Finite.surjective_of_injective hinj⟩
+  refine ⟨π, fun j ↦ ?_⟩
+  have off (i : Fin q) (hne : i ≠ π j) : T i j = 0 := by
+    by_contra h
+    obtain ⟨k, rfl⟩ := π.surjective i
+    exact hne (congrArg π (hd ((support _ _ (hf k)).symm.trans (support _ _ h))))
+  refine ⟨support _ _ (hf j), ?_, off⟩
+  apply sq_eq_one_iff.mp
+  have h := congrFun (congrFun hT j) j
+  rw [Matrix.mul_apply, Finset.sum_eq_single (π j)] at h
+  · simpa only [transpose_apply, Matrix.one_apply_eq, pow_two] using h
+  · intro i _ hi; simp [off i hi]
+  · simp
+
+private theorem signed_column {F F₀ : Matrix (Fin n) (Fin q) ℝ} {T : Matrix (Fin q) (Fin q) ℝ}
+    (hF : F * T = F₀) {i j : Fin q} (hij : T i j = 1 ∨ T i j = -1)
+    (hoff : ∀ l, l ≠ i → T l j = 0) (k : Fin n) : F k i = T i j * F₀ k j := by
+  rw [← hF, Matrix.mul_apply, Finset.sum_eq_single i]
+  · rcases hij with h | h <;> simp [h]
+  · intro l _ hl; simp [hoff l hl]
+  · simp
+
+private theorem whiten_injective (hH : H.PosDef) (hR : R.PosDef) :
+    Function.Injective (whiten H R) := by
+  have unit {m : ℕ} {B : Matrix (Fin m) (Fin m) ℝ} (hb : B.PosDef) : IsUnit (CFC.sqrt B).det :=
+    (isUnit_iff_isUnit_det _).mp ((CFC.isUnit_sqrt_iff _ hb.posSemidef.nonneg).mpr hb.isUnit)
+  intro A B h
+  change CFC.sqrt H * A * CFC.sqrt R = CFC.sqrt H * B * CFC.sqrt R at h
+  have h' := congrArg (· * (CFC.sqrt R)⁻¹) h
+  simp only [mul_nonsing_inv_cancel_right _ _ (unit hR)] at h'
+  have hh := congrArg ((CFC.sqrt H)⁻¹ * ·) h'
+  simpa only [nonsing_inv_mul_cancel_left _ _ (unit hH)] using hh
+
+private theorem reconstruction_eq_canonical (hs : IsGMDSolution H R X U S V)
+    (hH : H.PosDef) (hR : R.PosDef) (hq : q ≤ (whiten H R X).rank)
+    (hgap : ∀ i < q, singularSeq (whiten H R X) q < singularSeq (whiten H R X) i) :
+    U * diagonal S * Vᵀ = canonicalLeft H R X hq *
+      diagonal (fun j : Fin q ↦ singularSeq (whiten H R X) j) * (canonicalRight H R X hq)ᵀ := by
+  apply whiten_injective hH hR
+  rw [whiten_canonical hq]
+  let A := whiten H R X
+  have hB : whiten H R (U * diagonal S * Vᵀ) =
+      (CFC.sqrt H * U) * diagonal S * (CFC.sqrt R * V)ᵀ := by
+    simp only [whiten, transpose_mul, sqrt_transpose, Matrix.mul_assoc]
+  rw [hB]
+  apply eq_truncSVD_of_frobenius_sub_sq_le A hgap (reconstruction_rank_le _ _ _)
+  have h := transformed_best_fit hH.posSemidef hR.posSemidef hs
+    (truncSVD A q) (rank_truncSVD_le _ _)
+  change frobSq (A - _) ≤ frobSq (A - truncSVD A q) at h
+  simpa only [frobSq_eq_norm_sq, frobenius_sub_truncSVD_sq] using h
+
+private theorem cutoff_gap {A : Matrix (Fin n) (Fin p) ℝ} (hq : q ≤ A.rank)
+    (hd : Function.Injective (fun j : Fin A.rank ↦ singularSeq A j)) :
+    ∀ i < q, singularSeq A q < singularSeq A i := by
+  intro i hi
+  rcases hq.lt_or_eq with h | rfl
+  · apply lt_of_le_of_ne ((toEuclideanLin A).singularValues_antitone hi.le)
+    intro he
+    exact hi.ne' (congrArg Fin.val (hd (a₁ := ⟨q, h⟩) (a₂ := ⟨i, hi.trans h⟩) he))
+  · change (toEuclideanLin A).singularValues A.rank < _
+    rw [component_zero _ le_rfl]
+    exact component_pos (q := A.rank) le_rfl (⟨i, hi⟩ : Fin A.rank)
+
+/-- **Uniqueness of GMD factors.** For positive definite `H,R`, let `A = √H X √R` and suppose
+`q ≤ rank X` and the nonzero singular values of `A` are distinct. For every minimizing triple
+`(U,S,V)` there is a permutation of the components taking the first `q` singular values of `A`
+(in decreasing order) to their slots in `S`. Each corresponding pair of columns of `U,V` equals
+its canonical pair multiplied by the same sign. No ordering of `S` is assumed.
+
+Source: Allen, Grosenick and Taylor, *A Generalized Least-Square Matrix Decomposition*,
+JASA 109 (2014), Corollary 4, p. 148, doi:10.1080/01621459.2013.852978. -/
+theorem IsGMDSolution.exists_signed_permutation (hs : IsGMDSolution H R X U S V)
+    (hH : H.PosDef) (hR : R.PosDef) (hq : q ≤ X.rank)
+    (hd : Function.Injective (fun j : Fin (whiten H R X).rank ↦ singularSeq (whiten H R X) j)) :
+    let hq' : q ≤ (whiten H R X).rank := (rank_whiten_of_posDef hH hR X).symm ▸ hq
+    ∃ (π : Equiv.Perm (Fin q)) (ε : Fin q → ℝ), ∀ j,
+      (ε j = 1 ∨ ε j = -1) ∧ S (π j) = singularSeq (whiten H R X) j ∧
+      U.col (π j) = ε j • (canonicalLeft H R X hq').col j ∧
+      V.col (π j) = ε j • (canonicalRight H R X hq').col j := by
+  intro hq'
+  let d (j : Fin q) := singularSeq (whiten H R X) j
+  have hinj : Function.Injective d := by
+    intro j k e
+    exact Fin.castLE_injective hq' (hd (a₁ := j.castLE hq') (a₂ := k.castLE hq') e)
+  obtain ⟨T, hT, ht, hU, hV⟩ := exists_frame_overlap hs.1
+    (canonical_solution hH.posSemidef hR.posSemidef hq').1 (component_pos hq')
+    (reconstruction_eq_canonical hs hH hR hq' (cutoff_gap hq' hd))
+  obtain ⟨π, hm⟩ := matching_columns hT ht hinj
+  refine ⟨π, fun j ↦ T (π j) j, fun j ↦ ?_⟩
+  obtain ⟨hv, hsign, hoff⟩ := hm j
+  exact ⟨hsign, hv, funext (signed_column hU hsign hoff), funext (signed_column hV hsign hoff)⟩
+
 end Matrix.GeneralizedMatrixDecomposition

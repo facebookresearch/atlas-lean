@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DeficientPerfectPrimePower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0d0f80255b39eaf76b42461771828fcae7b038786dfc7f0e9083cd44dd88a227", "rationale": "Move and prove isKLDeficientPerfect_prime_pow_imp (Theorem 5, k at least two) from WantedExt/NumberTheory/FkPerfectWanted.lean with identical name, statement, and docstring. Also: Use the proper-divisor sum characterization in the proof and cite the published source in the module references."}
+  ]
+}
