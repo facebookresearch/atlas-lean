@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SupremumOfSelectorProcesses.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "52cc19b74071ae7f9bd82775f4ce6577ddf9bbba6cab782b9d767dda04b4b493", "rationale": "Moved the selector-process theorem and its supporting definitions from WantedExt/Analysis/SupremumOfSelectorProcessesWanted.lean when the wanted statement was proved, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/SupremumOfSelectorProcessesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Restore David Ledvinka’s copyright notice for the adapted declarations. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
