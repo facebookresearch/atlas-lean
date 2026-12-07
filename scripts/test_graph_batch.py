@@ -5609,17 +5609,19 @@ class Batches(unittest.TestCase):
         self.bodies[str(number)] = body
         return self.commit(f"Squashes #{number} at {head}")
 
-    def trees(self, pulls: list[tuple[int, object, str]]) -> tuple[str, list[str]]:
-        """Merge the pull requests *pulls*, each a number, a change and a description, with the merge queue's merges on
-        a line of integrated trees that starts from main, then that line onto main with a merge of trees: (that merge,
-        the pull requests' merges)."""
+    def trees(self, pulls: list[tuple]) -> tuple[str, list[str]]:
+        """Merge the pull requests *pulls*, each a number, a change, a description and, for a fix-merge, a review fix
+        (review_fix), with the merge queue's merges on a line of integrated trees that starts from main, then that line
+        onto main with a merge of trees: (that merge, the pull requests' merges)."""
         start = self.git("rev-parse", "main")
         self.git("switch", "-q", "-c", "trees")
         inner = []
-        for number, change, body in pulls:
+        for number, change, body, *fix in pulls:
             self.git("switch", "-q", "-c", f"topic-{number}")
             change()
             self.commit(f"Pull request {number}")
+            if fix:
+                self.review_fix(fix[0])
             self.git("switch", "-q", "trees")
             self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}",
                      f"topic-{number}")
@@ -5628,6 +5630,28 @@ class Batches(unittest.TestCase):
         self.git("switch", "-q", "main")
         self.git("merge", "-q", "--no-ff", "-m", f"Merge internal-main trees 13 and 14 onto main {start[:12]}", "trees")
         return self.git("rev-parse", "HEAD"), inner
+
+    def review_fix(self, fix) -> str:
+        """Commit *fix*, run on the checkout, on the pull request's head as a review fix: one commit of one parent whose
+        message starts as graph_batch.REVIEW_FIX says."""
+        fix()
+        self.git("add", "-A")
+        self.git("commit", "-q", "--author=Atlas reviewers <reviewers@example.invalid>", "-m",
+                 f"{batch.REVIEW_FIX} give the claimed page its declaration")
+        return self.git("rev-parse", "HEAD")
+
+    def fix_merge(self, number: int, change, fix, body: str) -> str:
+        """Land pull request *number*, whose branch makes *change*, as a fix-merge on main: a merge queue's merge whose
+        second parent is a review fix (review_fix) on the pull request's head."""
+        self.git("switch", "-q", "-c", f"topic-{number}")
+        change()
+        self.commit(f"Pull request {number}")
+        self.review_fix(fix)
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}",
+                 f"topic-{number}")
+        self.bodies[str(number)] = body
+        return self.git("rev-parse", "HEAD")
 
     def merged_list(self, base: str, head: str = "HEAD") -> dict:
         """What scripts/merged_list.py prints for the pull requests merged after *base*, up to *head*."""
@@ -5701,8 +5725,8 @@ class Batches(unittest.TestCase):
 
     def test_a_merged_pr_list_that_drops_or_bends_a_merge_is_refused(self) -> None:
         # The list can only add pull requests: make and verify refuse one that leaves out, renumbers or moves a merge
-        # queue's merge, names a commit outside the range, a number or a commit twice, a kind its commit is not, or is
-        # not oldest first, before anything is written.
+        # queue's merge, names a commit outside the range or twice, a kind its commit is not, or is not oldest first,
+        # before anything is written.
         self.lean_only_merges()
         self.squash(5, lambda: self.module("MathlibExt/Algebra/Squashed.lean", ["squashed_one"]), "Graph: none\n")
         head = self.git("rev-parse", "HEAD")
@@ -5727,13 +5751,16 @@ class Batches(unittest.TestCase):
             ("names a commit outside the range", changed([*merges, squash, {"number": 9, "commit": self.base,
                                                                               "kind": "squash"}]),
              f"lists {self.base}, not in {head}'s history after {self.base}"),
-            ("lists a number twice", changed([*merges, entry(squash, number=1)]), "lists the number 1 more than once"),
             ("lists a commit twice", changed([*merges, squash, entry(squash, number=6)]),
              f"lists the commit {squash['commit']} more than once"),
             ("calls a merge a squash", changed([entry(merges[0], kind="squash"), *merges[1:], squash]),
              f"lists {merges[0]['commit']} as a squash of #1, which has 2 parents, not one"),
             ("calls a squash a merge", changed([*merges, entry(squash, kind="merge")]),
              f"lists {squash['commit']} as the merge of #5, which it is not"),
+            ("calls a plain merge a fix-merge", changed([entry(merges[0], kind="fix-merge"), *merges[1:], squash]),
+             f"lists {merges[0]['commit']} as the fix-merge of #1, but its second parent "
+             f"{self.git('rev-parse', merges[0]['commit'] + '^2')} is no review fix: a commit of one parent whose "
+             f"message starts `{batch.REVIEW_FIX}`"),
             ("is not oldest first", changed([merges[1], merges[0], *merges[2:], squash]),
              f"lists {merges[0]['commit']} after {merges[1]['commit']}, which it is an ancestor of"),
             ("is made for another main", changed(head=merges[3]["commit"]),
@@ -5754,6 +5781,93 @@ class Batches(unittest.TestCase):
         result = self.tool("verify", "--merged", path)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(f"error: --merged {path} {cases[0][2]}", result.stderr)
+
+    def test_a_pull_request_merged_twice_is_listed_twice(self) -> None:
+        # #25009's case on GitHub main: a pull request merged twice on the first-parent history, which
+        # merged_pull_requests gives twice. merged_list.py lists it twice, the list is taken, and make and verify run
+        # with it as without it; a list that leaves out either merge is refused. A `Merge branch …` merge with no
+        # number (f455ee32's case) is no pull request's, for merged_list.py and for the list's check alike.
+        self.lean_only_merges()
+        self.git("switch", "-q", "topic-2")
+        self.module("MathlibExt/Algebra/Again.lean", ["again_one"])
+        self.commit("Pull request 2, again")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #2 from someone/topic-2", "topic-2")
+        again = self.git("rev-parse", "HEAD")
+        branch = "viviencabannes/merge-queue-test-standard-runner"
+        self.git("switch", "-q", "-c", branch)
+        self.write("notes.txt", "The standard runner.\n")
+        self.commit("Expect the standard runner in the tests that pin ci.yml's runners")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge branch {branch}", branch)
+        head = self.git("rev-parse", "HEAD")
+        listing = self.merged_list(self.base)
+        self.assertEqual([(entry["number"], entry["kind"]) for entry in listing["merged"]],
+                         [(1, "merge"), (2, "merge"), (3, "merge"), (4, "merge"), (2, "merge")])
+        self.assertEqual(listing["merged"][-1]["commit"], again)
+        path = self.merged_file(listing)
+        compared = subprocess.run([sys.executable, "-c", "import sys; from pathlib import Path; sys.path.insert(0, "
+                                   "'scripts'); import graph_batch as batch; plain = batch.merged_pull_requests("
+                                   "sys.argv[2], sys.argv[3]); batch.use_merged(Path(sys.argv[1]), sys.argv[2], "
+                                   "sys.argv[3]); listed = batch.merged_pull_requests(sys.argv[2], sys.argv[3]); "
+                                   "print(plain == listed, [number for number, _ in listed])", path, self.base, head],
+                                  cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(compared.stdout, "True [1, 2, 3, 4, 2]\n", compared.stderr)
+        for extra in ((), ("--merged", path)):
+            result = self.tool("make", "--base", self.base, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            result = self.tool("verify", *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.git("reset", "-q", "--hard", head)
+        short = self.merged_file({**listing, "merged": listing["merged"][:-1]})
+        result = self.tool("make", "--base", self.base, "--merged", short)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: --merged {short} leaves out {again}, which merged #2 on {head}'s first-parent history",
+                      result.stderr)
+
+    def test_a_fix_merge_brings_its_review_fix(self) -> None:
+        # Workflow's default shape: a merge queue's merge whose second parent is a review fix on the pull request's
+        # head, so that the merge's change from its first parent is the pull request's with the fix. merged_list.py
+        # calls it a fix-merge, on the first-parent history and within a merge of trees; the declaration only #5's fix
+        # adds takes the page #5's `Graph:` line names, and the module only #6's fix adds takes the place #6's `Place:`
+        # line asks for, which make does not read without the list. A fix-merge listed as a plain merge is still #5's
+        # merge, which the list's check takes.
+        claimed = "af_" + "f1" * 12
+        self.planned("Algebra/groups/group-basics/fixed-claim.md", claimed)
+        self.base = self.commit("a planned page that a fix-merged pull request names")
+        self.lean_only_merges()
+        fixed = self.fix_merge(5, lambda: self.module("MathlibExt/Algebra/Reviewed.lean", ["reviewed_one"]),
+                               lambda: self.add("MathlibExt/Algebra/Groups.lean", "fixed_claim"),
+                               f"Graph: {claimed}\n")
+        fix, pull = self.git("rev-parse", f"{fixed}^2", f"{fixed}^2^1").split()
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", fix).split()[1:], [pull])
+        _, inner = self.trees([(6, lambda: self.write("notes.txt", "Notes.\n"),
+                                "Place: MathlibExt/Algebra/FixedInTree -> Algebra/groups\n",
+                                lambda: self.module("MathlibExt/Algebra/FixedInTree.lean", ["fixed_in_tree"]))])
+        head = self.git("rev-parse", "HEAD")
+        listing = self.merged_list(self.base)
+        self.assertEqual([(entry["number"], entry["kind"]) for entry in listing["merged"]],
+                         [(1, "merge"), (2, "merge"), (3, "merge"), (4, "merge"), (5, "fix-merge"), (6, "fix-merge")])
+        self.assertEqual([entry["commit"] for entry in listing["merged"][4:]], [fixed, inner[0]])
+        path = self.merged_file(listing)
+        placed = {}
+        for extra in ((), ("--merged", path)):
+            result = self.tool("make", "--base", self.base, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            placed[extra] = self.placements(), self.rows()[claimed]
+            if extra:
+                break
+            self.git("reset", "-q", "--hard", head)
+        for found in placed.values():
+            self.assertEqual(found[1]["object"], [{"location": {"declaration": "Ext.fixed_claim"}}])
+        self.assertNotIn("MathlibExt/Algebra/FixedInTree", placed[()][0])
+        self.assertEqual(placed[("--merged", path)][0]["MathlibExt/Algebra/FixedInTree"]["to"], "Algebra/groups")
+        result = self.tool("verify", "--merged", path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        as_merge = self.merged_file({**listing, "merged": [{**entry, "kind": "merge"} if entry["number"] == 5 else entry
+                                                           for entry in listing["merged"]]})
+        result = self.tool("verify", "--merged", as_merge)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_make_and_verify_agree_with_and_without_a_merged_pr_list_on_merges_alone(self) -> None:
         # On a main that merges every pull request with the merge queue's merges, the list adds nothing: make writes
