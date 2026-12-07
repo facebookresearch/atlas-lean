@@ -12,14 +12,6 @@ If release is at 120 ms and pulsing begins at 148 ms, the lag is +28 ms. If puls
 
 Try this with the Thai stops in the wideband spectrograms in Figure 1 of Abramson and Whalen: cover the category labels, mark the two events on each trace, and compare the sign of each interval with the descriptions of lead and lag in §1.1. The [speech signal model](../../signal-processing/speech-audio-and-music-computation/linear-predictive-model-of-speech.md) explains how a short stretch of voiced excitation differs from noise. Fitting that model is not required to place the landmarks, and neither a model coefficient nor a VOT value assigns a phoneme by itself.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. S. Abramson and D. H. Whalen, [“Voice Onset Time (VOT) at 50”](https://pmc.ncbi.nlm.nih.gov/articles/PMC5665574/), §1.1, “First definition,” and Figure 1: the acoustic landmarks, zero at release, voicing lead and lag, and the language-specific interpretation of boundaries.
