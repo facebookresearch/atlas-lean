@@ -1,21 +1,21 @@
 # Polyak–Łojasiewicz and quadratic-growth conditions
 
-A differentiable lower-bounded function $f : E \to \mathbb{R}$ satisfies the $\mu$-Polyak–Łojasiewicz condition if $\|\nabla f(x)\|^2 \ge 2\mu(f(x) - f^*)$ everywhere, without requiring convexity.
+A differentiable lower-bounded function $f : \mathbb{R}^d \to \mathbb{R}$ satisfies the $\mu$-Polyak–Łojasiewicz condition if $\|\nabla f(x)\|^2 \ge 2\mu(f(x) - f^*)$ everywhere, without requiring convexity.
 
-Let $E$ be a real Hilbert space, let $f : E \to \mathbb{R}$ be Fréchet differentiable with nonempty global minimizer set $X^* = \arg\min_{x \in E} f(x)$ and optimal value $f^* = \inf_{x \in E} f(x)$, and let $\mu > 0$.
+Let $f : \mathbb{R}^d \to \mathbb{R}$ be differentiable with nonempty global minimizer set $X^* = \arg\min_{x \in \mathbb{R}^d} f(x)$ and optimal value $f^* = \inf_{x \in \mathbb{R}^d} f(x)$, and let $\mu > 0$.
 
-1. **Global Polyak–Łojasiewicz (PL) condition.** The function $f$ satisfies the $\mu$-PL inequality on $E$ if
+1. **Global Polyak–Łojasiewicz (PL) condition.** The function $f$ satisfies the $\mu$-PL inequality on $\mathbb{R}^d$ if
 
     $$
-    \frac{1}{2} \|\nabla f(x)\|^2 \ge \mu \bigl(f(x) - f^*\bigr) \qquad \text{for all } x \in E.
+    \frac{1}{2} \|\nabla f(x)\|^2 \ge \mu \bigl(f(x) - f^*\bigr) \qquad \text{for all } x \in \mathbb{R}^d.
     $$
 
-2. **Local $\mu$-PL condition.** Given a subset $U \subseteq E$ with $\inf_{x \in U} f(x) = f^*$, $f$ satisfies the $\mu$-PL inequality on $U$ if $\frac{1}{2}\|\nabla f(x)\|^2 \ge \mu (f(x) - f^*)$ for all $x \in U$.
+2. **Local $\mu$-PL condition.** Given a subset $U \subseteq \mathbb{R}^d$ with $\inf_{x \in U} f(x) = f^*$, $f$ satisfies the $\mu$-PL inequality on $U$ if $\frac{1}{2}\|\nabla f(x)\|^2 \ge \mu (f(x) - f^*)$ for all $x \in U$.
 
 3. **Quadratic growth (QG).** The function $f$ satisfies $\mu$-quadratic growth if
 
     $$
-    f(x) - f^* \ge \frac{\mu}{2} \operatorname{dist}(x, X^*)^2 \qquad \text{for all } x \in E,
+    f(x) - f^* \ge \frac{\mu}{2} \operatorname{dist}(x, X^*)^2 \qquad \text{for all } x \in \mathbb{R}^d,
     $$
 
     where $\operatorname{dist}(x, X^*) = \inf_{x^* \in X^*} \|x - x^*\|$.
