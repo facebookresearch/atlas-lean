@@ -68,7 +68,7 @@ noncomputable def drawLaw {n : ℕ} (a : Fin n → ℝ) (r : ℝ) :
     Measure (Fin (n - 2) → ℝ) :=
   Measure.pi fun i => cond volume (Set.Ioo (intervalLower a i) r)
 
-/-- Order statistics retain multiplicities; coincident draws are null events under the prior. -/
+/-- Order statistics retain multiplicities. -/
 noncomputable def sortInterior {m : ℕ} (x : Fin m → ℝ) : Fin m → ℝ :=
   fun i => ((List.ofFn x).mergeSort fun u v => decide (u ≤ v)).getD i.val 0
 
@@ -121,8 +121,9 @@ noncomputable def generatedLaw {n : ℕ} (h : ℝ → ℝ) (a : Fin n → ℝ) :
   (rootLaw h a).bind fun r =>
     (fixedRootLaw a r).map fun p => ((r, p.1), p.2)
 
-/-- The complete prior retains the original labelled age vector. Its tree partitions
-in original labels are recovered by `labelledPartitions` using that vector. -/
+/-- The joint law of the labelled tip-age vector b, drawn from `tipLaw f extant`, and the
+ranked clock tree drawn from `generatedLaw h` at the sorted ages of b; b is kept unsorted, and
+`labelledPartitions b` recovers the tree's partitions in the original labels. -/
 noncomputable def fullPrior {n : ℕ} (f : Fin n → TipAgePrior)
     (extant : Finset (Fin n)) (h : ℝ → ℝ) :
     Measure ((Fin n → ℝ) × RankedClockTree n) :=
@@ -137,7 +138,8 @@ def compatible {n : ℕ} (a : Fin n → ℝ) (c : AgeCoordinates n)
     (H : RankedHistory n) : Prop :=
   ∀ i, H i ∈ eligiblePairs a H i (mergerAge c i)
 
-/-- `s_(ell.val + 1)` in the one-based formula. -/
+/-- The number of interior-age draws whose interval lower endpoint is below the (ell+1)-th
+interior age `t ell`. It is `s_(ell.val + 1)` in the one-based formula. -/
 noncomputable def availableDraws {n : ℕ} (a : Fin n → ℝ)
     (t : Fin (n - 2) → ℝ) (ell : Fin (n - 2)) : ℕ := by
   classical
@@ -156,7 +158,13 @@ noncomputable def referenceMeasure (n : ℕ) : Measure (RankedClockTree n) :=
   ((volume : Measure ℝ).prod (Measure.pi fun _ : Fin (n - 2) => (volume : Measure ℝ))).prod
     (Measure.count : Measure (RankedHistory n))
 
-/-- The formula is evaluated only on strict age order, compatible labelled mergers,
+/-- The density of the tree prior given the tip ages `a`: at a tree with root age $r$, it is
+$h(r) / \int_{a_n}^{\infty} h \cdot \prod_{i=1}^{n-2} 1/(r - a_{i+1}) \cdot
+\prod_{\ell=1}^{n-2} (s_\ell - \ell + 1)/\binom{k_\ell}{2}$ (through `ENNReal.ofReal`) on
+the stated support and $0$ elsewhere, with one-based indices: $a_n$ is the last entry of `a`
+(`oldestTip a`), $s_\ell$ is `availableDraws` at the $\ell$-th interior age, and $k_\ell$ is
+`lineageCount`, the number of lineages present at the $\ell$-th interior age.
+The formula is evaluated only on strict age order, compatible labelled mergers,
 and `s_ell ≥ ell`. Subtraction in the numerator is real subtraction after casting.
 Elsewhere, including age ties and tip-merger coincidences, this density version is zero. -/
 noncomputable def treeDensity {n : ℕ} (h : ℝ → ℝ) (a : Fin n → ℝ)
