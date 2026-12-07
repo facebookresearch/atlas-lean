@@ -36,7 +36,8 @@ def edgeName {n : ℕ} : Sym2 (Fin n) → BitVec (Nat.clog 2 n + Nat.clog 2 n) :
 def xorSum {α : Type*} {w : ℕ} (s : Finset α) (f : α → BitVec w) : BitVec w :=
   s.fold (· ^^^ ·) 0 f
 
-/-- Edges with exactly one endpoint in the vertex set. -/
+/-- Keep the edges of `E` with exactly one distinct endpoint vertex in `S`. When `E` is loopless,
+these are precisely the edges crossing the cut. -/
 def cutEdges {n : ℕ} (E : Finset (Sym2 (Fin n))) (S : Finset (Fin n)) :
     Finset (Sym2 (Fin n)) :=
   E.filter fun e => (e.toFinset ∩ S).card = 1
@@ -76,10 +77,10 @@ identities also apply to every retained subgraph.
 There is a positive absolute constant, uniform in the graph, vertex set and probability space,
 such that any fixed nonempty cut has a level with exactly one retained cut edge, whose name is
 recovered by that level's aggregate, with at least that probability. Levels range from zero
-through `Nat.clog 2 (n * n)`. `IsSetBernoulli` supplies measurability and the product Bernoulli
-law: edges are retained independently within each level with probability `2⁻ʲ`. Independence
-between levels is unnecessary for this guarantee. The probability space is assumed to have
-total mass one.
+through `Nat.clog 2 (n * n)`. `IsSetBernoulli` supplies almost-everywhere measurability and the
+product Bernoulli law: edges are retained independently within each level with probability
+`2⁻ʲ`. Independence between levels is unnecessary for this guarantee. The probability space is
+assumed to have total mass one.
 
 Source: Bruce M. Kapron, Valerie King and Ben Mountjoy,
 *Dynamic graph connectivity in polylogarithmic worst case time*, SODA 2013. -/
