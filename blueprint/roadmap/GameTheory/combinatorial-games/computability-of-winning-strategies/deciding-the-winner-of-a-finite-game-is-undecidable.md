@@ -1,6 +1,6 @@
 # Deciding the winner of a finite game with a computable winning function is undecidable
 
-No algorithm decides, given the number of moves and a program for the winning function, which player has a winning strategy in a finite game of perfect information whose moves are natural numbers.
+No algorithm decides, given the number of moves and a program for the winning function, whether the first player has a winning strategy in a finite game of perfect information whose moves are natural numbers.
 
 **Theorem.** The following problem is undecidable. Input: $m \ge 1$ and a program computing a total function $W \colon \mathbb{N}^m \to \{\mathrm{A}, \mathrm{B}\}$. Question: does player A have a [winning strategy](first-wins.md) in the [game](finite-games-with-a-computable-winning-function.md) $\mathcal{G}(m, W)$? That is, no program halts on every such input with the correct answer; on other inputs it may answer anything or run forever.
 
