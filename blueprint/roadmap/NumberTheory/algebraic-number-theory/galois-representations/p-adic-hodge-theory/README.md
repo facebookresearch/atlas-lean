@@ -51,6 +51,7 @@ convention on each page that uses them. The main source is Fontaine–Ouyang's b
 - [Prismatic F-crystals and lattices in crystalline representations](prismatic-f-crystals-and-crystalline-lattices.md)
 - [Structure of the rings of periods](period-rings/README.md)
 - [(φ, Γ)-modules and p-adic differential equations](phi-gamma-modules-and-p-adic-differential-equations.md)
+- [Steps of Fontaine's equivalence for étale (φ, Γ)-modules](phi-gamma-modules-proof/README.md)
 - [Prod](prod-3.md)
 - [Prod φ apply](prod-apply.md)
 - [Prod N apply](prod-n-apply.md)
