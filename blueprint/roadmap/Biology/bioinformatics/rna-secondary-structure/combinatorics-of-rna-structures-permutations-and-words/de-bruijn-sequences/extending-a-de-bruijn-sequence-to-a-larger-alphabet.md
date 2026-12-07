@@ -12,10 +12,6 @@ $$w = [122212111002202000120102101]$$
 
 contains $v$ as a subsequence, and every 6 consecutive symbols of $w$ contain a $2$.
 
-## Depends on
-
-- [Edmonds–Karp maximum flow](../../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/edmonds-karp.md)
-
 ## Remarks
 
 The source states its Theorem 1 with no condition on $n$ or $k$; its proof takes "the Eulerian cycle determined by $v$ in $G(k,n-1)$" and divides its head vertices "in $k^{n-1}$ consecutive sections, each has $k$ vertices" (Section 2.4), so it presupposes $n \ge 1$ and $k \ge 1$.
@@ -35,6 +31,10 @@ Derived here, not stated in the source: inside a petal, $n-1$ consecutive edges 
 Derived here, not stated in the source: the theorem needs $n \ge 1$ and $k \ge 1$. For $n = 0$ and $k \ge 1$, a de Bruijn sequence of order $0$ is a single symbol $[a]$, the only one of order $0$ over the enlarged alphabet that contains it is $[a]$, and its $2k-1 \ge 1$ consecutive symbols contain no new symbol. For $k = 0$ and $n = 1$, the empty sequence is de Bruijn of order $1$ over the empty alphabet, its only extension is $[s]$, and $n+2k-1 = 0$ consecutive symbols contain no symbol at all.
 
 Derived here, not stated in the source: Proposition 1 fails for $k = 1$, as $O(1^{3n-2}) = O(1)$ while a construction writes the $2^n$ symbols of $w$. The maximum-flow step is within the bound for every $k \ge 1$: its capacities are $1$ and its maximum flow is $k^{n-1}$, so the Edmonds–Karp algorithm finds it with at most $k^{n-1}$ augmenting paths, each found in $O(|V|+|E|)$ operations, which is $O(k^{2n-1})$ operations in all, within $O(k^{3n-2})$ as $n \ge 1$; this count of augmenting paths, which the unit capacities bound, gives the Complexity clause, rather than the running time the source applies. As a simple graph, with one edge for each vertex in a section, the distribution graph need not be regular: in the source's example in Section 2.3 the section $(00, 00)$ has the vertex $00$ twice.
+
+Statement prerequisites:
+
+- [Edmonds–Karp maximum flow](../../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/edmonds-karp.md)
 
 ## Sources
 
