@@ -41,7 +41,8 @@ def Admissible {n : ℕ} {S R : Type*} [MeasurableSpace S] [MeasurableSpace R]
     MeasurableSet[MeasurableSpace.comap (fun z : Arrival n S × R => (history i z.1, z.2))
       inferInstance] {z | τ z = some i}
 
-/-- Probability that the sole hire is best among all candidates, with an independent seed. -/
+/-- The product measure of the event that the sole hire is best among all candidates, with an
+independent seed; for probability laws and an admissible policy, this is the win probability. -/
 noncomputable def winProbability {n : ℕ} {S R : Type*}
     [MeasurableSpace S] [MeasurableSpace R]
     (μ : Measure (Arrival n S)) (ν : Measure R)
@@ -67,12 +68,13 @@ finiteness or countability on the advice space.
 Source: Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii,
 *Secretaries with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024),
 arXiv:2011.06726, Sections 1–2. -/
-def_wanted secretaryWithAdvice {n : ℕ} (hn : 0 < n) {S R : Type*}
+noncomputable def secretaryWithAdvice {n : ℕ} (_hn : 0 < n) {S R : Type*}
     [MeasurableSpace S] [MeasurableSpace R]
     (μ : Measure (Arrival n S)) [IsProbabilityMeasure μ]
     (ν : Measure R) [IsProbabilityMeasure ν] :
     {v : ℝ≥0∞ // IsLUB
       (Set.range (fun τ : {τ : Arrival n S × R → Option (Fin n) // Admissible τ} =>
-        winProbability μ ν τ.1)) v}
+        winProbability μ ν τ.1)) v} :=
+  ⟨sSup _, isLUB_sSup _⟩
 
 end MathlibExt.Probability.SecretaryWithAdvice
