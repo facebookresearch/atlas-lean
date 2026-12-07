@@ -7,11 +7,10 @@ In the standard genetic code the 61 sense codons are shared among the 20 amino a
 **Statement.**
 
 1. The numbers $n(a)$ are: 1 for Met and Trp; 2 for Asn, Asp, Cys, Gln, Glu, His, Lys, Phe and Tyr; 3 for Ile; 4 for Ala, Gly, Pro, Thr and Val; 6 for Arg, Leu and Ser. Hence $2\cdot1+9\cdot2+1\cdot3+5\cdot4+3\cdot6=61$.
-2. Since $61>3\cdot20$, some amino acid has at least four codons; and since $61>20$, the code is not one-to-one on sense codons.
 
 ## Context
 
-Undergraduate biochemistry. The source gives the 64 combinations of three bases, of which 61 code for the 20 standard amino acids and three are stop codons, as already recorded on the [standard genetic code](standard-genetic-code.md) page. Item 1 is read off the table, and item 2 is the pigeonhole principle. The fact that one amino acid can have several codons is what makes some base changes silent (see [outcomes of single-base changes](outcomes-of-single-base-changes-in-the-standard-genetic-code.md)).
+Undergraduate biochemistry. The source gives the 64 combinations of three bases, of which 61 code for the 20 standard amino acids and three are stop codons, as already recorded on the [standard genetic code](standard-genetic-code.md) page. Item 1 is read off the table.
 
 ## Depends on
 
@@ -23,7 +22,7 @@ Undergraduate biochemistry. The source gives the 64 combinations of three bases,
 
 ## Expansion
 
-Item 1: count the rows of the table on the [standard genetic code](standard-genetic-code.md) page; the counts were also checked by a short script over NCBI translation table 1. Item 2: if every amino acid had at most three codons there would be at most 60 sense codons.
+Item 1: count the rows of the table on the [standard genetic code](standard-genetic-code.md) page; the counts were also checked by a short script over NCBI translation table 1.
 
 ## Sources
 
