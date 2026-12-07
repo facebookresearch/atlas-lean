@@ -1,3 +1,4 @@
 # Weight
 
-Complete length includes the final singleton entry; subtraction is in the integers.
+The weight of a sequence on `n` taxa: its number of pairs, plus one for the final singleton
+entry, minus `n`, computed in the integers.
