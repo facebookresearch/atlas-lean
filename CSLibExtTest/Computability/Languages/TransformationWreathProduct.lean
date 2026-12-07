@@ -95,6 +95,54 @@ example :
       (e x).top = ConstMap.toA ∧ (e y).top = ConstMap.toB := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+-- Extend `ConstMap.eval` along the inclusion: coerced maps keep their old action,
+-- while the freshly adjoined identity fixes the base.
+private def liftedEval (m : WithOne ConstMap) (x : Base) : Base := by
+  cases m using WithOne.recOneCoe with
+  | one => exact x
+  | coe f => exact f.eval x
+
+private def constantBase : EndomorphismAction (WithOne ConstMap) Base where
+  action :=
+    { smul := liftedEval
+      one_smul := fun _ ↦ rfl
+      mul_smul := by
+        intro m n x
+        change liftedEval (m * n) x = liftedEval m (liftedEval n x)
+        cases m using WithOne.recOneCoe with
+        | one => rw [one_mul]
+        | coe f =>
+          cases n using WithOne.recOneCoe with
+          | one => rw [mul_one]
+          | coe g => rw [← WithOne.coe_mul] <;> cases f <;> rfl }
+  map_mul := fun _ _ _ ↦ rfl
+
+private def actionX : SemidirectProduct (withOneInclusion ConstMap) constantBase := ⟨.b, .toA⟩
+private def actionY : SemidirectProduct (withOneInclusion ConstMap) constantBase := ⟨.a, .toB⟩
+
+-- The two products twist the base in opposite ways. Check the homomorphism in both
+-- orders, and check the shifted lookup at a coerced constant distinct from the top.
+example :
+    let e := semidirectToWreath (withOneInclusion ConstMap) constantBase
+    let a : WithOne ConstMap := ↑ConstMap.toA
+    let b : WithOne ConstMap := ↑ConstMap.toB
+    actionX * actionY = ⟨.a, .toA⟩ ∧ actionY * actionX = ⟨.b, .toB⟩ ∧
+      e (actionX * actionY) = e actionX * e actionY ∧
+      e (actionY * actionX) = e actionY * e actionX ∧
+      ((e actionX * e actionY).base 1, (e actionX * e actionY).base b) = (Base.a, Base.b) ∧
+      ((e actionY * e actionX).base 1, (e actionY * e actionX).base a) = (Base.b, Base.a) := by
+  dsimp only
+  exact ⟨rfl, rfl, map_mul _ _ _, map_mul _ _ _, rfl, rfl⟩
+
+-- At the fresh unit the embedded base recovers x.base; the coerced toA instead
+-- evaluates to `a`, so choosing the wrong recovery index is observable.
+example :
+    let e := semidirectToWreath (withOneInclusion ConstMap) constantBase
+    (e actionX).base 1 = actionX.base ∧
+      (e actionX).base (↑ConstMap.toA : WithOne ConstMap) = Base.a ∧
+      (e actionX).base (↑ConstMap.toA : WithOne ConstMap) ≠ actionX.base := by
+  exact ⟨rfl, rfl, by decide⟩
+
 -- Evaluation at the adjoined identity recovers the base, and the top is unchanged.
 example (ρ : EndomorphismAction (WithOne ℕ) ℕ) :
     Function.Injective (semidirectToWreath (withOneInclusion ℕ) ρ) :=
