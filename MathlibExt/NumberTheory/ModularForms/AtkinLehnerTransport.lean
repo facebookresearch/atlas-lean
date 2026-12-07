@@ -79,6 +79,19 @@ private theorem mapGL_coe (s : SL(2, ℤ)) :
     ((SpecialLinearGroup.mapGL ℝ s : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ)
       = (s : Matrix (Fin 2) (Fin 2) ℤ).map (algebraMap ℤ ℝ) := rfl
 
+/-- For `M ≠ 0` and `γ δ : SL(2, ℤ)` whose entries satisfy `γ₀₀ = δ₀₀`, `γ₀₁ = M δ₀₁`,
+`δ₁₀ = M γ₁₀` and `γ₁₁ = δ₁₁`, we have `γ * diag(M, 1) = diag(M, 1) * δ` in `GL(2, ℝ)`. -/
+private theorem mapGL_mul_heckeDiagMatrix_of_entries {M : ℕ} (hM : M ≠ 0) {γ δ : SL(2, ℤ)}
+    (h00 : γ 0 0 = δ 0 0) (h01 : γ 0 1 = M * δ 0 1)
+    (h10 : δ 1 0 = M * γ 1 0) (h11 : γ 1 1 = δ 1 1) :
+    SpecialLinearGroup.mapGL ℝ γ * heckeDiagMatrix M =
+      heckeDiagMatrix M * SpecialLinearGroup.mapGL ℝ δ := by
+  apply Units.ext
+  rw [Units.val_mul, Units.val_mul, mapGL_coe γ, mapGL_coe δ, val_heckeDiagMatrix hM,
+    ← Matrix.diagonal_vec2]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [h00, h01, h10, h11, mul_comm]
+
 -- An integral matrix with `M ∣ b` is conjugated into `Γ₀(M)` by `diag(M, 1)`.
 theorem exists_mapGL_mul_heckeDiagMatrix {M : ℕ} (hM : M ≠ 0) {γ : SL(2, ℤ)}
     (hγ : (M : ℤ) ∣ (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1) :
@@ -87,20 +100,12 @@ theorem exists_mapGL_mul_heckeDiagMatrix {M : ℕ} (hM : M ≠ 0) {γ : SL(2, �
   obtain ⟨b, hb⟩ := hγ
   have hdet := γ.det_coe
   rw [det_fin_two] at hdet
-  have hdetδ : Matrix.det !![(γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0, b;
-      (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * M, (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1] = 1 := by
+  have hdetδ : Matrix.det !![γ 0 0, b; M * γ 1 0, γ 1 1] = 1 := by
     rw [det_fin_two_of]
-    linear_combination hdet + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * hb
+    linear_combination hdet + γ 1 0 * hb
   set δ : SL(2, ℤ) := ⟨_, hdetδ⟩
-  refine ⟨δ, Gamma0_mem.mpr (by simp [δ]), ?_⟩
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, mapGL_coe γ, mapGL_coe δ, val_heckeDiagMatrix hM]
-  have hδm : (δ : Matrix (Fin 2) (Fin 2) ℤ) = !![(γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0, b;
-      (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * M, (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1] := rfl
-  rw [hδm]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hb]
-  ring
+  exact ⟨δ, Gamma0_mem.mpr (by simp [δ]),
+    mapGL_mul_heckeDiagMatrix_of_entries hM rfl hb rfl rfl⟩
 
 -- Conversely `diag(M, 1)` conjugates `Γ₀(M)` into integral matrices with `M ∣ b`.
 theorem exists_heckeDiagMatrix_mul_mapGL {M : ℕ} (hM : M ≠ 0) {δ : SL(2, ℤ)}
@@ -112,20 +117,12 @@ theorem exists_heckeDiagMatrix_mul_mapGL {M : ℕ} (hM : M ≠ 0) {δ : SL(2, �
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (Gamma0_mem.mp hδ)
   have hdet := δ.det_coe
   rw [det_fin_two] at hdet
-  have hdetγ : Matrix.det !![(δ : Matrix (Fin 2) (Fin 2) ℤ) 0 0,
-      M * (δ : Matrix (Fin 2) (Fin 2) ℤ) 0 1; c, (δ : Matrix (Fin 2) (Fin 2) ℤ) 1 1] = 1 := by
+  have hdetγ : Matrix.det !![δ 0 0, M * δ 0 1; c, δ 1 1] = 1 := by
     rw [det_fin_two_of]
-    linear_combination hdet + (δ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * hcM
+    linear_combination hdet + δ 0 1 * hcM
   set γ : SL(2, ℤ) := ⟨_, hdetγ⟩
-  refine ⟨γ, ⟨(δ : Matrix (Fin 2) (Fin 2) ℤ) 0 1, by simp [γ]⟩, ?_⟩
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, mapGL_coe γ, mapGL_coe δ, val_heckeDiagMatrix hM]
-  have hγm : (γ : Matrix (Fin 2) (Fin 2) ℤ) = !![(δ : Matrix (Fin 2) (Fin 2) ℤ) 0 0,
-      M * (δ : Matrix (Fin 2) (Fin 2) ℤ) 0 1; c, (δ : Matrix (Fin 2) (Fin 2) ℤ) 1 1] := rfl
-  rw [hγm]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, hcM] <;> ring
+  exact ⟨γ, ⟨δ 0 1, by simp [γ]⟩,
+    (mapGL_mul_heckeDiagMatrix_of_entries (γ := γ) (δ := δ) hM rfl rfl hcM rfl).symm⟩
 
 end ModularForm
 
