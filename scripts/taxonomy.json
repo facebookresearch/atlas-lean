@@ -30211,7 +30211,7 @@
   "Domains/Biology/Omics/AlignmentColumnConservation": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Functional scores, enrichment and networks"},
   "Domains/Biology/Omics/AlleleSpecificReporter": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allele-specific reporter assays"},
   "Domains/Biology/Omics/AllelicImbalanceQualityCorrection": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
-  "Domains/Biology/Omics/AmbientInfectionCalling": {"to": "Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing", "title": "Ambient RNA in single-cell data"},
+  "Domains/Biology/Omics/AmbientInfectionCalling": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "Domains/Biology/Omics/BUSseq": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "Domains/Biology/Omics/BarnyardMultiplet": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "Domains/Biology/Omics/BinomialThinningSignal": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Differential expression and abundance testing"},
