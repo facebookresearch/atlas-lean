@@ -59,8 +59,8 @@ compares powers along this sequence.
 
 namespace MathlibExt.Combinatorics.ErdosProblem146Wanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-146`),
-CC BY 4.0. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-146`), CC BY 4.0. -/
 
 namespace EP146
 

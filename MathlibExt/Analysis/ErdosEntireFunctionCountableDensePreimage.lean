@@ -32,7 +32,7 @@ The theorem `conjecture_holds` realizes this preimage by a locally uniform limit
 
 namespace MathlibExt.Analysis.ErdosEntireFunctionCountableDensePreimageWanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
 `AMR-022-2031`), CC BY 4.0. -/
 
 /-- **Erdős's problem on countable dense preimages.** This is the statement that for any two

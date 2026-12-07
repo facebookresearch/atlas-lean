@@ -31,7 +31,7 @@ namespace MathlibExt.Algebra.RealZerosParityChangeBoundWanted
 
 @[expose] public section
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
 `AMR-021-0014`), CC BY 4.0. -/
 
 /-- **Newton-type coefficient differences.** For a real polynomial $f = \sum_k a_k x^k$ and a

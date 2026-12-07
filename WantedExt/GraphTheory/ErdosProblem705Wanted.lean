@@ -19,8 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GraphTheory.ErdosProblem705Wanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-705`),
-CC BY 4.0. Validated from hill-photon submission. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-705`), CC BY 4.0. -/
 
 namespace EP705
 
