@@ -25,7 +25,8 @@ Below $Y_P^*$ the lures do not push the established equilibrium out of male abun
 
 ## Depends on
 
-- [Basic offspring number of a mating-structured insect pest model](basic-offspring-number-of-a-mating-structured-insect-pest-model.md)
+- [Male-abundance pest model threshold dynamics](male-abundance-pest-model-threshold-dynamics.md)
+- [Equilibria of the full insect pest mating model](equilibria-of-the-full-insect-pest-mating-model.md)
 
 ## Sources
 

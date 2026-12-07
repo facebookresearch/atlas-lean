@@ -1,6 +1,6 @@
 # Robust permanence from a Morse decomposition of the extinction set
 
-**Setting.** The structured ecological map $X_{t+1} = X_t A(X_t)$ with species-wise growth rates $r_i(\mu)$, extinction set $S_0$ and $\delta$-perturbations as in [Robustly unsaturated boundary sets via Lyapunov exponents](robustly-unsaturated-boundary-sets-via-lyapunov-exponents.md). The model is *permanent* if there is $\eta > 0$ such that every orbit with all species present eventually stays in $\{x : \|x^i\| > \eta \ \forall i\}$, and *robustly permanent* if for some $\delta > 0$ all $\delta$-perturbations are permanent with a common $\eta$.
+**Setting.** The structured ecological map $X_{t+1} = X_t A(X_t)$ with species-wise growth rates $r_i(\mu)$, extinction set $S_0$ and $\delta$-perturbations as in [Robustly unsaturated boundary sets via Lyapunov exponents](robustly-unsaturated-boundary-sets-via-lyapunov.md). The model is *permanent* if there is $\eta > 0$ such that every orbit with all species present eventually stays in $\{x : \|x^i\| > \eta \ \forall i\}$, and *robustly permanent* if for some $\delta > 0$ all $\delta$-perturbations are permanent with a common $\eta$.
 
 **Theorem.** Let $\{M_1, \dots, M_k\}$ be a Morse decomposition of $S_0 \cap G_A$, where $G_A$ is the global attractor.
 
@@ -14,7 +14,8 @@ So for two species, when $x \mapsto xA(x)$ is of class $C^2$ and $\max_i r_i(0) 
 
 ## Depends on
 
-- [Robustly unsaturated boundary sets via Lyapunov exponents](robustly-unsaturated-boundary-sets-via-lyapunov-exponents.md)
+- [Robustly unsaturated boundary sets via Lyapunov exponents](robustly-unsaturated-boundary-sets-via-lyapunov.md)
+- [Necessary condition for robust unsaturation](necessary-condition-for-robust-unsaturation.md)
 
 ## Expansion
 
