@@ -4,7 +4,7 @@
 - [Is Response](is-response.md)
 - [Principal Utility](principal-utility.md)
 - [Is Optimal Contract](is-optimal-contract.md)
-- [Hidden-action principal-agent instance and contract](principal-agent-response.md)
+- [Principal-agent response selector](principal-agent-response.md)
 - [Hidden-action principal-agent instance and contract](hidden-action-principal-agent-instance.md)
 - [Ambiguous contract and max-min agent](ambiguous-contract.md)
 - [Linear contract and its critical values](linear-contract-critical-values.md)
