@@ -30,7 +30,10 @@ namespace MathlibExt.Analysis.DoublingHilbertEuclideanEmbeddingWanted
 (Embeddings), Problem 2.4, <http://aimpl.org/mappingmetric/2/>: "Suppose that X is a doubling
 space which admits a bi-Lipschitz embedding into Hilbert space. Does X necessarily admit a
 bi-Lipschitz embedding into some finite-dimensional Euclidean space?" The list adds: "This is a
-well known open problem, asked for instance by Naor and Neiman." -/
+well known open problem, asked for instance by Naor and Neiman."
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-ANALYSIS-0114`), CC BY 4.0. -/
 
 /-- Doubling metric spaces via uniform closed-ball coverings: every ball
 of radius `2 * r` is covered by at most `N` balls of radius `r`. -/
