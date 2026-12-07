@@ -28,6 +28,7 @@ association signals.
 - [Liability threshold conditioning on clinical covariates](liability-threshold-conditioning-on-clinical-covariates/README.md)
 - [Liability threshold model with family history](liability-threshold-model-with-family-history/README.md)
 - [Conjunction test for shared genetic association](conjunction-test-for-shared-genetic-association.md)
-- [Liability variance explained by a rare null-allele burden](liability-variance-explained-by-a-rare-null-allele-burden.md)
+- [Liability variance of a rare null-allele burden](liability-variance-of-a-rare-null-allele-burden.md)
+- [T1 rare-variant burden test](t1-rare-variant-burden-test.md)
 - [Collapsing ultra-rare variants](collapsing-ultra-rare-variants/README.md)
 - [STAAR annotation-weighted rare-variant tests](staar-annotation-weighted-rare-variant-tests/README.md)
