@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Order.Interval.Finset.Nat
@@ -297,5 +298,60 @@ public theorem pow_mod_eqs_of_orderOf_eq_six (p k t b₁ : ℕ) (hp : p.Prime) (
   · rw [hc₅]; dsimp only [d]; ring
   · rw [hc₂]; dsimp only [d]; linear_combination hu
   · rw [hc₂]; dsimp only [d]; linear_combination hu
+
+/-- **Relations among the powers $B^{zp^j} \bmod p^i$ for a base of order $6p^j$.** Let $p$ be a
+prime with $p \equiv 1 \pmod 6$, let $i$ and $j$ be natural numbers, put $n = p^i$ and $Q = p^j$,
+and let $B$ be a natural number whose multiplicative order modulo $n$ is $6Q$. Write
+$B_z = B^z \bmod n$. Then $B_{2Q} = B_Q - 1$, $B_{4Q} = B_{5Q} - 1$, $B_Q + B_{5Q} = n + 1$ and
+$B_{3Q} = n - 1$; moreover $Q^2 \equiv Q \pmod{6Q}$.
+
+Since $B^{6Q} \equiv 1 \pmod n$, the residues $B_{5Q}$ and $B_{4Q}$ are those of $B^{-Q}$ and
+$B^{-2Q}$. The paper assumes $j \ge 1$ and $i \ge 2j$; these are not needed here.
+
+Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
+Article A26, Lemma 13 (`integers-2025-A26-lem-13`). -/
+public theorem pow_mod_relations_of_orderOf_eq_six_mul (p i j B : ℕ) (hp : p.Prime)
+    (hp6 : p % 6 = 1)
+    (hB : orderOf (B : ZMod (p ^ i)) = 6 * p ^ j) :
+    let n := p ^ i
+    let Q := p ^ j
+    B ^ (2 * Q) % n = B ^ Q % n - 1 ∧ B ^ (4 * Q) % n = B ^ (5 * Q) % n - 1 ∧
+      B ^ Q % n + B ^ (5 * Q) % n = n + 1 ∧ B ^ (3 * Q) % n = n - 1 ∧ Q ^ 2 ≡ Q [MOD 6 * Q] := by
+  intro n Q
+  have hQ : 0 < Q := pow_pos hp.pos j
+  have hi : 0 < i := by
+    by_contra! h
+    have hi₀ : i = 0 := by omega
+    subst i
+    rw [pow_zero, Subsingleton.elim (B : ZMod 1) 1, orderOf_one] at hB
+    omega
+  have hn : 0 < n := pow_pos hp.pos i
+  change orderOf (B : ZMod n) = 6 * Q at hB
+  let b := B ^ Q % n
+  have hblt : b < n := Nat.mod_lt _ hn
+  have hb : orderOf (b : ZMod n) = 6 := by
+    dsimp only [b]
+    rw [ZMod.natCast_mod, Nat.cast_pow,
+      orderOf_pow_of_dvd hQ.ne' (by rw [hB]; exact dvd_mul_left _ _), hB,
+      Nat.mul_comm 6, Nat.mul_div_cancel_left _ hQ]
+  have hb' : orderOf (b : ZMod (1 * p ^ i)) = 6 := by
+    simpa only [one_mul] using hb
+  -- Taking the Q-th power gives an order-six base without changing the modulus.
+  obtain ⟨_, h₂, h₃, h₄, h₅, _⟩ := pow_mod_eqs_of_orderOf_eq_six p i 1 b hp hp6 hi
+    (Or.inl rfl) (by simpa only [one_mul] using hblt) hb'
+  simp only [one_mul, if_pos rfl, add_zero, sub_zero] at h₂ h₃ h₄ h₅
+  have hrem (k : ℕ) : b ^ k % n = B ^ (k * Q) % n := by
+    dsimp only [b]
+    rw [← Nat.pow_mod, ← pow_mul, Nat.mul_comm Q k]
+  rw [hrem 2] at h₂
+  rw [hrem 3] at h₃
+  rw [hrem 4] at h₄
+  rw [hrem 5] at h₅
+  change B ^ (2 * Q) % n = b - 1 ∧ B ^ (4 * Q) % n = B ^ (5 * Q) % n - 1 ∧
+    b + B ^ (5 * Q) % n = n + 1 ∧ B ^ (3 * Q) % n = n - 1 ∧ Q ^ 2 ≡ Q [MOD 6 * Q]
+  refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+  have hpmod : p ≡ 1 [MOD 6] := hp6
+  have hQmod : Q ≡ 1 [MOD 6] := by simpa only [one_pow] using hpmod.pow j
+  simpa only [pow_two, one_mul] using hQmod.mul_right' Q
 
 end MetaMathlibExt
