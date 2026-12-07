@@ -57,6 +57,9 @@ satisfying the other two hypotheses it meets the pest nullcline at a positive eq
   `β = 1/2`, `δ = 1`, `α = 1/10` and `ξ = 10`, the first two hypotheses of (1) hold while
   `β < δ`, `(6, 16/5)` is a zero of the field, and some solution with positive initial densities
   has a predator density that does not tend to infinity.
+* `infiniteTime_blowUp_of_lt`: **predator blow-up in infinite time under abundant additional
+  food**. If `β - δ α > 0`, `ξ > δ / (β - δ α)` and `β > δ`, every solution on `[0, ∞)` with
+  `x(0) > 0` and `y(0) > 0` has `(x(t), y(t)) → (0, ∞)`.
 
 ## Implementation notes
 
@@ -91,8 +94,8 @@ density for any curve whose pest density follows the pest equation, also used by
 
 * R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, *Additional food causes
   predators to explode — unless the predators compete*, Internat. J. Bifur. Chaos 33 (2023)
-  2350034, <https://doi.org/10.1142/s0218127423500347>; numbering as in arXiv:2208.00153, Section
-  2.3, system (2), and Section 2.4, Theorem 2.2.
+  2350034, <https://doi.org/10.1142/s0218127423500347>; numbering of arXiv:2208.00153v1 (the
+  version read), Section 2.3, system (2), and Section 2.4, Theorem 2.2.
 -/
 
 @[expose] public section
@@ -105,12 +108,11 @@ namespace Domains.Biology.Ecology.AdditionalFoodPredatorPest
 the predator's conversion efficiency `β > 0` and death rate `δ > 0`, the handling-time ratio
 `α ≥ 0` of the additional food and its quantity `ξ ≥ 0`.
 
-The source's version: the same parameters with `α > 0`, the additional food having quality
-`1 / α`.
+The source's version: the same parameters, the additional food having quality `1 / α`.
 
 Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
 causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
-2350034, arXiv:2208.00153, Sections 2.1 and 2.3. -/
+2350034, arXiv:2208.00153v1, Sections 2.1 and 2.3. -/
 structure Params where
   /-- Pest carrying capacity. -/
   γ : ℝ
@@ -141,9 +143,9 @@ variable (p : Params)
 `(x (1 - x/γ) - x y/(1 + α ξ + x), β x y/(1 + α ξ + x) + β ξ y/(1 + α ξ + x) - δ y)` at
 `(x, y)`, for all real `x` and `y`, with a quotient by `1 + α ξ + x = 0` read as `0`.
 
-The source's version: the same field at densities `x, y ≥ 0`, where `1 + α ξ + x > 0`.
+The source's version: the right-hand side of system (2).
 
-Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee (2023), arXiv:2208.00153,
+Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee (2023), arXiv:2208.00153v1,
 Section 2.3, system (2). -/
 noncomputable def field (z : ℝ × ℝ) : ℝ × ℝ :=
   (z.1 * (1 - z.1 / p.γ) - z.1 * z.2 / (1 + p.α * p.ξ + z.1),
@@ -156,7 +158,7 @@ initial point `z(0)`.
 
 The source's version: the solutions of system (2) for `t ≥ 0` from positive initial densities.
 
-Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee (2023), arXiv:2208.00153,
+Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee (2023), arXiv:2208.00153v1,
 Section 2.3, system (2), and Theorem 2.2. -/
 def IsSolution (z : ℝ → ℝ × ℝ) : Prop := ∀ t : ℝ, 0 ≤ t → HasDerivAt z (p.field (z t)) t
 
@@ -445,11 +447,12 @@ additional-food predator–pest model:
 
 The source's version: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee state part 1, as
 `(x(t), y(t)) → (0, ∞)` for every solution from a positive initial point, under `β - δ α > 0` and
-`ξ > δ / (β - δ α)` alone, for `α > 0`; their proof assumes `β > δ`.
+`ξ > δ / (β - δ α)` alone; their proof assumes `β > δ`. Their conclusion, under the three
+hypotheses of part 1, is `infiniteTime_blowUp_of_lt`.
 
 Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
 causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
-2350034, arXiv:2208.00153, Section 2.4, Theorem 2.2 (part 1), with Section 2.3 for the positivity
+2350034, arXiv:2208.00153v1, Section 2.4, Theorem 2.2 (part 1), with Section 2.3 for the positivity
 of the pest density; the proof of part 1, through the lower bound
 `min (β ξ / (1 + α ξ) - δ, β - δ)` on the predator's per-capita growth rate, and parts 2 and 3 are
 derived here. -/
@@ -478,5 +481,35 @@ theorem infiniteTime_blowUp :
   · intro h
     obtain ⟨t, ht⟩ := (h.eventually (eventually_gt_atTop (4 : ℝ))).exists
     norm_num at ht
+
+/-- **Predator blow-up in infinite time under abundant additional food.** Consider the
+additional-food predator–pest model
+
+  `x' = x (1 - x / γ) - x y / (1 + α ξ + x)`,
+  `y' = β x y / (1 + α ξ + x) + β ξ y / (1 + α ξ + x) - δ y`
+
+for a pest density `x` and a predator density `y`, with pest carrying capacity `γ > 0`,
+conversion efficiency `β > 0`, predator death rate `δ > 0`, handling-time ratio `α ≥ 0` of the
+additional food and quantity of additional food `ξ ≥ 0` (`Params`); the field is taken at all
+real `(x, y)`, a quotient by `1 + α ξ + x = 0` being read as `0`, which happens only at negative
+`x`. If `β - δ α > 0`, `ξ > δ / (β - δ α)` and `β > δ`, then every solution `(x, y)` on `[0, ∞)`,
+a curve whose derivative at every `t ≥ 0` is the field, two-sided at `t = 0`
+(`Params.IsSolution`), with `x(0) > 0` and `y(0) > 0` has `(x(t), y(t)) → (0, ∞)` as `t → ∞`:
+`x(t) → 0` and `y(t) → ∞`.
+
+The source's version: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee state this under
+`β - δ α > 0` and `ξ > δ / (β - δ α)` alone, and their proof begins "WLOG β > δ".
+Without `β > δ` the conclusion fails: part 3 of `infiniteTime_blowUp` gives parameters satisfying
+the other two hypotheses for which a solution with positive initial densities has a bounded
+predator density.
+
+Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
+causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
+2350034, arXiv:2208.00153v1, Section 2.4, Theorem 2.2, with the hypothesis `β > δ` of its proof. -/
+theorem infiniteTime_blowUp_of_lt (p : Params) (h₁ : 0 < p.β - p.δ * p.α)
+    (h₂ : p.δ / (p.β - p.δ * p.α) < p.ξ) (h₃ : p.δ < p.β) (z : ℝ → ℝ × ℝ) (hz : p.IsSolution z)
+    (h₀₁ : 0 < (z 0).1) (h₀₂ : 0 < (z 0).2) :
+    Tendsto (fun t => (z t).1) atTop (𝓝 0) ∧ Tendsto (fun t => (z t).2) atTop atTop :=
+  (p.blowUp_of_abundant_food h₁ h₂ h₃ z hz h₀₁ h₀₂).2
 
 end Domains.Biology.Ecology.AdditionalFoodPredatorPest

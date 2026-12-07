@@ -32,6 +32,7 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCa
 public import MathlibExt.NumberTheory.MultipleZeta.StanleyPartitions
 public import MathlibExt.NumberTheory.MultipleZeta.TBZToSZ
 public import MathlibExt.NumberTheory.MultipleZeta.OkounkovSpan
+public import MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -45,6 +46,8 @@ description of `𝒵_q` by polynomial functions on partitions in Stanley coordin
 and the quasi-shuffle and shuffle products the evaluation maps respect. The
 theorem `card_conjClasses_perm_eq_card_partition` on the partition function is
 proved in `MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition`.
+The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -664,33 +667,6 @@ public theorem_wanted biBracketGen_eq_szGen_subst (r : ℕ) :
               PowerSeries.subst (MvPowerSeries.X (Sum.inr i) :
                 MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧) logOneAddSeries))
         (biBracketGen r)
-
-/-- **Generating series of OOZ-qMZVs, coefficientwise.** Let $r$ and $N$ be natural numbers and
-let $k_1, \dots, k_r \ge 1$ and $d_1, \dots, d_r \ge 0$ be integers. Writing $\{0\}^d$ for $d$
-consecutive zeros, the coefficient of $q^N$ in the Ohno–Okuda–Zudilin qMZV
-$\zeta_q^{\mathrm{OOZ}}(k_1, \{0\}^{d_1}, \dots, k_r, \{0\}^{d_r})$ equals the coefficient of
-$q^N$ in
-$$\sum q^{m_1} \prod_{j=1}^r \binom{m_j - m_{j+1} - 1}{d_j} \frac{1}{(1 - q^{m_j})^{k_j}},$$
-the sum running over integers $N \ge m_1 > m_2 > \dots > m_r > 0$, where $m_{r+1} := 0$ and the
-factor $q^{m_1}$ is read as $1$ when $r = 0$.
-
-In the untruncated sum, the summands with $m_1 > N$ have $q$-adic order greater than $N$. Let
-$\mathfrak{oz}(X; Y)$ be the paper's generating series of OOZ-qMZVs of depth $r$ in the variables
-$X_1, \dots, X_r$ and $Y_1, \dots, Y_r$ over $\mathbb{Q}[[q]]$. The statement compares the
-coefficients of $\prod_j X_j^{k_j}/k_j! \, Y_j^{d_j}$ on both sides of the paper's identity
-$\mathfrak{oz}(X; Y) = \sum q^{m_1} \prod_j (1 + Y_j)^{m_j - m_{j+1} - 1}
-(e^{X_j/(1 - q^{m_j})} - 1)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 11 (`integers-2024-A6-prop-11`). -/
-public theorem_wanted coeff_oozQMZV_szBlockIndex_eq_sum_choose (r : ℕ) (k d : Fin r → ℕ)
-    (hk : ∀ j, 1 ≤ k j) (N : ℕ) :
-    coeff N (oozQMZV (szBlockIndex (List.ofFn fun j => (k j, d j + 1)))) =
-      coeff N (∑ m ∈ (Fintype.piFinset fun _ : Fin r => Finset.range (N + 1)) with
-          StrictAnti m ∧ ∀ j, 0 < m j,
-        X ^ (if h : 0 < r then m ⟨0, h⟩ else 0) *
-          ∏ j : Fin r, ((((m j - (if h : j.val + 1 < r then m ⟨j.val + 1, h⟩ else 0) - 1).choose
-            (d j) : ℕ) : ℚ⟦X⟧) * ((1 - X ^ m j)⁻¹) ^ k j))
 
 /-- **Brackets, Okounkov qMZVs and Bradley–Zhao qMZVs span $\mathcal{Z}^\circ_{q,1}$.** For an
 index $k = (k_1, \dots, k_r)$ of natural numbers let $g(k) = g(k_1, \dots, k_r; 0, \dots, 0)$ be
