@@ -6,6 +6,7 @@ Mathematical models of molecular biochemistry from undergraduate to graduate lev
 - [Ionization of drugs and bile acids](ionization-of-drugs-and-bile-acids/README.md)
 - [Ligand-binding equilibria](ligand-binding-equilibria/README.md)
 - [Laboratory techniques](laboratory-techniques/README.md)
+- [Peptide sequences](peptide-sequences/README.md)
 - [Cooperativity and allostery](cooperativity-and-allostery/README.md)
 - [Folding and hybridization thermodynamics](folding-and-hybridization-thermodynamics/README.md)
 - [Membrane equilibria and permeation](membrane-equilibria-and-permeation/README.md)
