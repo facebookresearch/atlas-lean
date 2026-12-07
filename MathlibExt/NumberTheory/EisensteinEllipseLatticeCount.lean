@@ -34,6 +34,9 @@ whose transformed radii differ from `√n` by at most three.
 * Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted Fractions with a Common
   Numerator*, Journal of Integer Sequences 27 (2024), Article 24.2.5, Corollary 45.
   https://cs.uwaterloo.ca/journals/JIS/VOL27/Shor/shor3.pdf
+* The two unit-cube inclusions, cardinality comparisons, and small-radius case split
+  adapt the Gauss-circle proof `gauss_circle_asymptotic` in
+  `MathlibExt/Geometry/LatticePointAsymptotics.lean`.
 -/
 
 open MeasureTheory LatticePointCubeSandwich
