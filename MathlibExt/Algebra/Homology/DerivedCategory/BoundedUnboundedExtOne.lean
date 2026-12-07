@@ -1,0 +1,342 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusUnboundedComparison
+public import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
+public import Mathlib.CategoryTheory.Abelian.Injective.Extend
+public import Mathlib.Algebra.Homology.FullSubcategory
+public import Mathlib.Algebra.Homology.SingleHomology
+
+/-!
+# First Ext through bounded and unbounded right derivation
+
+For an abelian category C with enough injectives, an injective resolution of Y
+computes the first right derived functor of Hom_C(X,-) on the degree-zero complex
+Y. The same resolution computes an unbounded right derived functor when every
+cochain complex admits a K-injective resolution.
+
+The two readers below use the augmentation to the supplied injective resolution
+and the computing units on that resolution. The Ext reader is the quotient of
+Hom cocycles by incoming boundaries. The bounded-to-unbounded comparison is used
+only to prove that these independently constructed readers agree. Y is not
+assumed injective and Hom_C(X,-) is not assumed exact.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+set_option autoImplicit false
+
+open CategoryTheory CategoryTheory.Limits
+
+universe u v wC wD
+
+namespace CategoryTheory.BoundedUnboundedExtOne
+
+variable {C : Type u} [Category.{v} C] [Abelian C] [EnoughInjectives C]
+  [HasExt.{v} C] [HasDerivedCategory.{wC} C]
+  [HasDerivedCategory.{wD} AddCommGrpCat.{v}]
+
+private abbrev D := AddCommGrpCat.{v}
+
+/-- The additive functor Hom_C(X,-), with its ordinary postcomposition maps. -/
+abbrev homFunctor (X : C) : C ⥤ D := preadditiveCoyoneda.obj (Opposite.op X)
+
+/-- An object of C regarded as a bounded-below complex concentrated in degree zero. -/
+def single (Y : C) : CochainComplex.Plus C :=
+  ⟨(CochainComplex.singleFunctor C 0).obj Y, 0, inferInstance⟩
+
+private def injectiveLift {Y : C} (R : InjectiveResolution Y) :
+    CochainComplex.Plus (InjectiveObject C) := by
+  let L : CochainComplex (InjectiveObject C) ℤ :=
+    HomologicalComplex.liftObjectProperty _ R.cochainComplex inferInstance
+  have hL : L.IsStrictlyGE 0 := by
+    rw [← CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff L
+      (InjectiveObject.ι C) 0]
+    change R.cochainComplex.IsStrictlyGE 0
+    infer_instance
+  exact ⟨L, 0, hL⟩
+
+/-- Extend an injective resolution by zero to integer degrees and regard it as
+a bounded-below complex of C. Its terms remain injective. -/
+def model {Y : C} (R : InjectiveResolution Y) : CochainComplex.Plus C :=
+  (InjectiveObject.ι C).mapCochainComplexPlus.obj (injectiveLift R)
+
+@[simp]
+theorem model_obj {Y : C} (R : InjectiveResolution Y) :
+    (model R).obj = R.cochainComplex := rfl
+
+/-- The injective-resolution augmentation, as a map of bounded-below complexes. -/
+def augmentation {Y : C} (R : InjectiveResolution Y) : single Y ⟶ model R :=
+  ObjectProperty.homMk R.ι'
+
+instance {Y : C} (R : InjectiveResolution Y) : QuasiIso (augmentation R).hom := by
+  change QuasiIso R.ι'
+  infer_instance
+
+instance {Y : C} (R : InjectiveResolution Y) : (model R).obj.IsKInjective := by
+  change R.cochainComplex.IsKInjective
+  infer_instance
+
+private abbrev H := DerivedCategory.homologyFunctor D (1 : ℤ)
+
+/-- The termwise Hom complex, followed by localization and inclusion. -/
+abbrev termwise (X : C) : CochainComplex.Plus C ⥤ DerivedCategory D :=
+  ((homFunctor X).mapCochainComplexPlus ⋙ DerivedCategory.Plus.Q) ⋙
+    DerivedCategory.Plus.ι
+
+/-- The included bounded-below right derived functor of Hom_C(X,-). -/
+abbrev bounded (X : C) : CochainComplex.Plus C ⥤ DerivedCategory D :=
+  DerivedCategory.Plus.Q ⋙
+    ((homFunctor X).rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι)
+
+/-- Restrict an unbounded right derived functor to bounded-below cochain complexes. -/
+abbrev unbounded (RF : DerivedCategory C ⥤ DerivedCategory D) :
+    CochainComplex.Plus C ⥤ DerivedCategory D :=
+  DerivedCategory.Plus.Q ⋙ (DerivedCategory.Plus.ι ⋙ RF)
+
+private def modelShortComplexIso (X : C) {Y : C} (R : InjectiveResolution Y) :
+    (((homFunctor X).mapHomologicalComplex (.up ℤ)).obj R.cochainComplex).sc 1 ≅
+      (DerivedCoyoneda.mappedCocomplex X R).sc 1 := by
+  let F := homFunctor X
+  let L := (F.mapHomologicalComplex (.up ℤ)).obj R.cochainComplex
+  let N := DerivedCoyoneda.mappedCocomplex X R
+  let e : L.sc' 0 1 2 ≅ N.sc' 0 1 2 := by
+    refine ShortComplex.isoMk
+      (F.mapIso (R.cochainComplexXIso 0 0 rfl))
+      (F.mapIso (R.cochainComplexXIso 1 1 rfl))
+      (F.mapIso (R.cochainComplexXIso 2 2 rfl)) ?_ ?_
+    · change F.map (R.cochainComplexXIso 0 0 rfl).hom ≫
+          F.map (R.cocomplex.d 0 1) =
+        F.map (R.cochainComplex.d 0 1) ≫ F.map (R.cochainComplexXIso 1 1 rfl).hom
+      rw [← F.map_comp, ← F.map_comp]
+      congr 1
+      rw [R.cochainComplex_d 0 1 0 1 rfl rfl]
+      simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    · change F.map (R.cochainComplexXIso 1 1 rfl).hom ≫
+          F.map (R.cocomplex.d 1 2) =
+        F.map (R.cochainComplex.d 1 2) ≫ F.map (R.cochainComplexXIso 2 2 rfl).hom
+      rw [← F.map_comp, ← F.map_comp]
+      congr 1
+      rw [R.cochainComplex_d 1 2 1 2 rfl rfl]
+      simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  exact (L.isoSc' 0 1 2
+      (ComplexShape.prev_eq' _ (ComplexShape.up_mk 0 1 rfl))
+      (ComplexShape.next_eq' _ (ComplexShape.up_mk 1 2 rfl))) ≪≫ e ≪≫
+    (N.isoSc' 0 1 2
+      (ComplexShape.prev_eq' _ (ComplexShape.up_mk 0 1 rfl))
+      (ComplexShape.next_eq' _ (ComplexShape.up_mk 1 2 rfl))).symm
+
+/-- First cohomology of Hom_C(X,I) for a supplied injective resolution I of Y
+is the first Ext group, using the quotient of resolution cocycles. -/
+def modelRawIso (X : C) {Y : C} (R : InjectiveResolution Y) :
+    (((homFunctor X).mapHomologicalComplex (.up ℤ)).obj R.cochainComplex).homology 1 ≅
+      AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) :=
+  ShortComplex.homologyMapIso (modelShortComplexIso X R) ≪≫
+    (DerivedCoyoneda.homologyDataExt X R 1).homologyIso
+
+private def modelReader (X : C) {Y : C} (R : InjectiveResolution Y) :
+    H.obj ((termwise X).obj (model R)) ≅ AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) :=
+  (DerivedCategory.homologyFunctorFactors D 1).app
+      (((homFunctor X).mapHomologicalComplex (.up ℤ)).obj R.cochainComplex) ≪≫
+    modelRawIso X R
+
+private def boundedUnit (X : C) (K : CochainComplex.Plus C) :
+    (termwise X).obj K ⟶ (bounded X).obj K :=
+  (DerivedCategory.Plus.ι (C := D)).map
+    ((homFunctor X).rightDerivedFunctorPlusUnit.app K)
+
+private instance bounded_model_unit_isIso (X : C) {Y : C} (R : InjectiveResolution Y) :
+    IsIso (boundedUnit X (model R)) := by
+  dsimp only [boundedUnit, model]
+  infer_instance
+
+private instance augmentation_Q_isIso {Y : C} (R : InjectiveResolution Y) :
+    IsIso (DerivedCategory.Plus.Q.map (augmentation R)) :=
+  Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C)
+    (augmentation R) (by change QuasiIso R.ι'; infer_instance)
+
+private instance bounded_augmentation_isIso (X : C) {Y : C} (R : InjectiveResolution Y) :
+    IsIso ((bounded X).map (augmentation R)) := by
+  dsimp only [bounded, Functor.comp_map]
+  infer_instance
+
+/-- First cohomology of the bounded-below right derived Hom functor on Y[0]
+is Ext¹_C(X,Y). The reader uses the supplied injective resolution and its computing unit. -/
+def boundedIso (X : C) {Y : C} (R : InjectiveResolution Y) :
+    H.obj ((bounded X).obj (single Y)) ≅ AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) :=
+  H.mapIso (asIso ((bounded X).map (augmentation R))) ≪≫
+    (H.mapIso (asIso (boundedUnit X (model R)))).symm ≪≫ modelReader X R
+
+section Unbounded
+
+variable (X : C)
+  (hC : ∀ K : CochainComplex C ℤ, ∃ (I : CochainComplex C ℤ) (q : K ⟶ I),
+    I.IsKInjective ∧ QuasiIso q)
+  (RF : DerivedCategory C ⥤ DerivedCategory D)
+  (α : (homFunctor X).mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh ⟶
+    DerivedCategory.Qh ⋙ RF)
+  [RF.IsRightDerivedFunctor α (HomotopyCategory.quasiIso C (.up ℤ))]
+
+/-- The unbounded cochain unit, transported directly from its homotopy-category unit.
+This definition uses neither the bounded-to-unbounded comparison nor its inverse. -/
+def unboundedUnit (K : CochainComplex.Plus C) :
+    (termwise X).obj K ⟶ (unbounded RF).obj K :=
+  (DerivedCategory.quotientCompQhIso D).inv.app
+      (((homFunctor X).mapHomologicalComplex (.up ℤ)).obj K.obj) ≫
+    DerivedCategory.Qh.map
+      (((homFunctor X).mapHomotopyCategoryFactors (.up ℤ)).inv.app K.obj) ≫
+    α.app ((HomotopyCategory.quotient C (.up ℤ)).obj K.obj) ≫
+    RF.map ((DerivedCategory.quotientCompQhIso C).hom.app K.obj)
+
+private theorem unbounded_model_unit_isIso {Y : C} (R : InjectiveResolution Y) :
+    IsIso (unboundedUnit X RF α (model R)) := by
+  let T := (homFunctor X).mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh
+  letI : T.HasPointwiseRightDerivedFunctor (HomotopyCategory.quasiIso C (.up ℤ)) :=
+    T.hasPointwiseRightDerivedFunctor_of_exists_kInjective_resolutions hC
+  letI : IsIso (α.app ((HomotopyCategory.quotient C (.up ℤ)).obj R.cochainComplex)) :=
+    T.isIso_rightDerivedUnit_app_of_isKInjective DerivedCategory.Qh RF α R.cochainComplex
+  dsimp only [unboundedUnit]
+  change IsIso
+    ((DerivedCategory.quotientCompQhIso D).inv.app
+        (((homFunctor X).mapHomologicalComplex (.up ℤ)).obj R.cochainComplex) ≫
+      DerivedCategory.Qh.map
+        (((homFunctor X).mapHomotopyCategoryFactors (.up ℤ)).inv.app R.cochainComplex) ≫
+      α.app ((HomotopyCategory.quotient C (.up ℤ)).obj R.cochainComplex) ≫
+      RF.map ((DerivedCategory.quotientCompQhIso C).hom.app R.cochainComplex))
+  infer_instance
+
+private instance unbounded_augmentation_isIso {Y : C} (R : InjectiveResolution Y) :
+    IsIso ((unbounded RF).map (augmentation R)) := by
+  dsimp only [unbounded, Functor.comp_map]
+  infer_instance
+
+/-- First cohomology of an unbounded right derived Hom functor on Y[0] is Ext¹_C(X,Y).
+The supplied injective resolution is K-injective, so its unbounded unit computes this reader. -/
+def unboundedIso {Y : C} (R : InjectiveResolution Y) :
+    H.obj ((unbounded RF).obj (single Y)) ≅ AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) := by
+  letI := unbounded_model_unit_isIso X hC RF α R
+  exact H.mapIso (asIso ((unbounded RF).map (augmentation R))) ≪≫
+    (H.mapIso (asIso (unboundedUnit X RF α (model R)))).symm ≪≫ modelReader X R
+
+private theorem unit_comparison (K : CochainComplex.Plus C) :
+    boundedUnit X K ≫
+      ((homFunctor X).rightDerivedFunctorPlusUnboundedIso hC RF α).hom.app
+        (DerivedCategory.Plus.Q.obj K) = unboundedUnit X RF α K :=
+  ((homFunctor X).rightDerivedFunctorPlusToUnbounded_app hC RF α K).symm.trans
+    ((homFunctor X).rightDerivedFunctorPlusToUnbounded_cochain_unit hC RF α K)
+
+/-- The bounded-to-unbounded comparison preserves the two independently computed
+Ext¹ readers on the degree-zero complex Y. -/
+theorem comparison_reader {Y : C} (R : InjectiveResolution Y) :
+    H.map (((homFunctor X).rightDerivedFunctorPlusUnboundedIso hC RF α).hom.app
+        (DerivedCategory.Plus.Q.obj (single Y))) ≫
+      (unboundedIso X hC RF α R).hom = (boundedIso X R).hom := by
+  letI := unbounded_model_unit_isIso X hC RF α R
+  let E := (homFunctor X).rightDerivedFunctorPlusUnboundedIso hC RF α
+  let P := single Y
+  let I := model R
+  let q := augmentation R
+  let b := asIso (boundedUnit X I)
+  let a := asIso (unboundedUnit X RF α I)
+  have hu : b.hom ≫ E.hom.app (DerivedCategory.Plus.Q.obj I) = a.hom :=
+    unit_comparison X hC RF α I
+  have htail : E.hom.app (DerivedCategory.Plus.Q.obj I) ≫ a.inv = b.inv := by
+    apply (cancel_mono a.hom).1
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    rw [← hu]
+    simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  have hn : E.hom.app (DerivedCategory.Plus.Q.obj P) ≫ (unbounded RF).map q =
+      (bounded X).map q ≫ E.hom.app (DerivedCategory.Plus.Q.obj I) :=
+    (E.hom.naturality (DerivedCategory.Plus.Q.map q)).symm
+  have ht : E.hom.app (DerivedCategory.Plus.Q.obj P) ≫ (unbounded RF).map q ≫ a.inv =
+      (bounded X).map q ≫ b.inv := by
+    rw [← Category.assoc, hn, Category.assoc, htail]
+  have hm := congrArg H.map ht
+  simp only [Functor.map_comp] at hm
+  change H.map (E.hom.app (DerivedCategory.Plus.Q.obj P)) ≫
+      (H.map ((unbounded RF).map q) ≫ H.map a.inv ≫ (modelReader X R).hom) =
+    H.map ((bounded X).map q) ≫ H.map b.inv ≫ (modelReader X R).hom
+  simpa only [Category.assoc] using congrArg (fun f => f ≫ (modelReader X R).hom) hm
+
+/-- A first Ext class enters the bounded model through the inverse of the
+independently earned bounded injective-resolution reader. -/
+def boundedClass {Y : C} (R : InjectiveResolution Y) (e : Abelian.Ext.{v} X Y 1) :
+    H.obj ((bounded X).obj (single Y)) := (boundedIso X R).inv.hom e
+
+/-- The corresponding unbounded class uses the unbounded computing unit on
+the supplied K-injective resolution. -/
+def unboundedClass {Y : C} (R : InjectiveResolution Y) (e : Abelian.Ext.{v} X Y 1) :
+    H.obj ((unbounded RF).obj (single Y)) := (unboundedIso X hC RF α R).inv.hom e
+
+/-- The comparison carries the bounded class of e to the independently
+constructed unbounded class of e. -/
+theorem comparison_class {Y : C} (R : InjectiveResolution Y)
+    (e : Abelian.Ext.{v} X Y 1) :
+    (H.map (((homFunctor X).rightDerivedFunctorPlusUnboundedIso hC RF α).hom.app
+      (DerivedCategory.Plus.Q.obj (single Y)))).hom (boundedClass X R e) =
+        unboundedClass X hC RF α R e := by
+  let B := boundedIso X R
+  let U := unboundedIso X hC RF α R
+  apply (Iso.addCommGroupIsoToAddEquiv U).injective
+  have hr := ConcreteCategory.congr_hom (comparison_reader X hC RF α R)
+    (boundedClass X R e)
+  have hB := ConcreteCategory.congr_hom B.inv_hom_id e
+  have hU := ConcreteCategory.congr_hom U.inv_hom_id e
+  change U.hom.hom
+      ((H.map (((homFunctor X).rightDerivedFunctorPlusUnboundedIso hC RF α).hom.app
+        (DerivedCategory.Plus.Q.obj (single Y)))).hom (B.inv.hom e)) =
+    U.hom.hom (U.inv.hom e)
+  exact hr.trans (hB.trans hU.symm)
+
+end Unbounded
+
+private theorem termwise_single_one_eq_zero (X Y : C)
+    (x : H.obj ((termwise X).obj (single Y))) : x = 0 := by
+  let F := homFunctor X
+  let K := (F.mapHomologicalComplex (.up ℤ)).obj ((single Y).obj)
+  let e : H.obj ((termwise X).obj (single Y)) ≅
+      ((CochainComplex.singleFunctor D 0).obj (F.obj Y)).homology 1 :=
+    (DerivedCategory.homologyFunctorFactors D 1).app K ≪≫
+      HomologicalComplex.homologyMapIso
+        ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).app Y) 1
+  have hz := HomologicalComplex.isZero_single_obj_homology (.up ℤ) 0 (F.obj Y) 1
+    (by decide : (1 : ℤ) ≠ 0)
+  have hv : e.hom.hom x = 0 := by
+    simpa using ConcreteCategory.congr_hom
+      (hz.eq_of_src (𝟙 _) 0) (e.hom.hom x)
+  apply (Iso.addCommGroupIsoToAddEquiv e).injective
+  change e.hom.hom x = e.hom.hom 0
+  rw [hv, map_zero]
+
+/-- If Ext¹_C(X,Y) has a nonzero class, the termwise-to-bounded unit at Y[0]
+is not invertible. Its source has zero first cohomology, while its target has the
+specified nonzero Ext class. -/
+theorem not_isIso_boundedUnit_of_ext_one_ne_zero (X : C) {Y : C}
+    (R : InjectiveResolution Y) (e : Abelian.Ext.{v} X Y 1) (he : e ≠ 0) :
+    ¬ IsIso ((homFunctor X).rightDerivedFunctorPlusUnit.app (single Y)) := by
+  intro h
+  letI : IsIso ((homFunctor X).rightDerivedFunctorPlusUnit.app (single Y)) := h
+  let u := asIso (H.map (boundedUnit X (single Y)))
+  let c := (boundedIso X R).inv.hom e
+  have hc : c ≠ 0 := by
+    intro hc0
+    have hc1 := congrArg (boundedIso X R).hom.hom hc0
+    have hi := ConcreteCategory.congr_hom (boundedIso X R).inv_hom_id e
+    exact he (hi.symm.trans (hc1.trans (map_zero _)))
+  let x := u.inv.hom c
+  have hx : x = 0 := termwise_single_one_eq_zero X Y x
+  have hc0 : c = 0 := by
+    calc
+      c = u.hom.hom x := (ConcreteCategory.congr_hom u.inv_hom_id c).symm
+      _ = 0 := by rw [hx]; exact map_zero _
+  exact hc hc0
+
+end CategoryTheory.BoundedUnboundedExtOne
