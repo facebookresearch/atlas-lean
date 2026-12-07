@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.PlanarBipartiteChoosabilityErdosProblem630Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #630, https://www.erdosproblems.com/630 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006958 (`EP-630`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006958 (`EP-630`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite. Planarity is MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free straight-line
 drawing), equivalent to planarity for finite simple graphs by Fáry's theorem; `χ_L(G) ≤ q` is
