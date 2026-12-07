@@ -24,7 +24,8 @@ namespace WantedExt.Biology.ImpulsiveMosquitoReleasesWanted
 open Filter MeasureTheory Set
 open scoped BigOperators Topology
 
-/-- The release rate for pulses of width `ε`, including both endpoints. -/
+/-- The release rate `u_ε(t) = ∑ᵢ (cᵢ / ε) 𝟙[tᵢ, tᵢ + ε](t)` of pulses of width `ε` starting at the
+release times `tᵢ`, each delivering its dose `cᵢ`; the intervals include both endpoints. -/
 noncomputable def pulseRate {n : ℕ} (times doses : Fin n → ℝ) (ε t : ℝ) : ℝ :=
   ∑ i, (Icc (times i) (times i + ε)).indicator (fun _ => doses i / ε) t
 
@@ -32,11 +33,14 @@ noncomputable def pulseRate {n : ℕ} (times doses : Fin n → ℝ) (ε t : ℝ)
 noncomputable def releaseAmount {n : ℕ} (times doses : Fin n → ℝ) (t : ℝ) : ℝ :=
   ∑ i, if times i = t then doses i else 0
 
-/-- The reciprocal-integral coordinate `G`, used on `[0, 1)`. -/
+/-- The coordinate `G(p) = ∫₀ᵖ dq / g(q)`, the antiderivative of `1 / g` vanishing at `0`, used on
+`[0, 1)`. -/
 noncomputable def releaseCoordinate (g : ℝ → ℝ) (p : ℝ) : ℝ :=
   ∫ q in (0 : ℝ)..p, (g q)⁻¹
 
-/-- A bounded-state solution in integral form, so pulse endpoints need no derivative. -/
+/-- `p` solves `p' = f(p) + u_ε(t) g(p)`, `p(0) = p₀`, on `t ≥ 0` in integral form, `u_ε` being the
+pulse rate: for every `t ≥ 0`, `p(t) ∈ [0, 1]`, the right-hand side is integrable on `[0, t]`, and
+`p(t) = p₀ + ∫₀ᵗ (f(p(s)) + u_ε(s) g(p(s))) ds`. So pulse endpoints need no derivative. -/
 def IsPulseSolution {n : ℕ} (f g : ℝ → ℝ) (times doses : Fin n → ℝ)
     (p₀ ε : ℝ) (p : ℝ → ℝ) : Prop :=
   (∀ t ∈ Ici (0 : ℝ), p t ∈ Icc (0 : ℝ) 1) ∧
@@ -45,8 +49,10 @@ def IsPulseSolution {n : ℕ} (f g : ℝ → ℝ) (times doses : Fin n → ℝ)
         volume 0 t ∧
       p t = p₀ + ∫ s in (0 : ℝ)..t, f (p s) + pulseRate times doses ε s * g (p s)
 
-/-- An impulsive trajectory with pre-release values and separate right-hand traces.
-At time zero the pre-release value is the initial state. -/
+/-- `p` solves the impulsive system on `t ≥ 0`: `p(0) = p₀`; `p(t) ∈ [0, 1)`; `p' = f(p)` at every
+`t ≥ 0` that is no release time (from the right at `0`); `p(tᵢ) = p(tᵢ⁻)` when `tᵢ > 0`; and
+`p(tᵢ⁺) = Ginv(G(p(tᵢ)) + c(tᵢ))`, where `G` is the release coordinate and `c(tᵢ)` is the combined
+dose at `tᵢ`. At time zero the pre-release value is the initial state. -/
 def IsImpulsiveSolution {n : ℕ} (f g : ℝ → ℝ) (times doses : Fin n → ℝ)
     (p₀ : ℝ) (Ginv p : ℝ → ℝ) : Prop :=
   p 0 = p₀ ∧ (∀ t ∈ Ici (0 : ℝ), p t ∈ Ico (0 : ℝ) 1) ∧
@@ -56,8 +62,10 @@ def IsImpulsiveSolution {n : ℕ} (f g : ℝ → ℝ) (times doses : Fin n → �
     ∀ i, Tendsto p (𝓝[>] (times i))
       (𝓝 (Ginv (releaseCoordinate g (p (times i)) + releaseAmount times doses (times i))))
 
-/-- **Impulsive limit of short mosquito releases.** For nonnegative finite ordered releases,
-solutions of `p' = f(p) + uε g(p)` converge pointwise as `ε → 0⁺` to the impulsive solution.
+/-- **Impulsive limit of short mosquito releases.** Let `f` and `g` be `C¹` on `[0, 1]`, with
+`g > 0` on `[0, 1)`, `f(0) ≥ 0` and `f(1) = g(1) = 0`, and let `p₀ ∈ [0, 1)`. For nonnegative doses
+at ordered release times `tᵢ ≥ 0`, solutions of `p' = f(p) + uε g(p)` converge pointwise as `ε → 0⁺`
+to the impulsive solution.
 The reciprocal-integral coordinate maps `[0, 1)` bijectively onto `[0, ∞)`; its inverse gives
 `p(tᵢ⁺) = G⁻¹(G(p(tᵢ⁻)) + cᵢ)`. Between releases the equation is `p' = f(p)`.
 
@@ -72,7 +80,9 @@ Source: L. Almeida, J. Bellver-Arnau, Y. Privat and C. Rebelo,
 *Vector-borne disease outbreak control via instant releases*, Journal of Mathematical Biology
 89:63 (2024), Section 3, Proposition 1 and equations (8)–(12),
 https://doi.org/10.1007/s00285-024-02159-9. The additive-control and sterile-male examples,
-and the Wolbachia coefficients and bistability threshold, provide model context. -/
+and the Wolbachia coefficients and bistability threshold, provide model context. The source does not
+prove that `G` maps `[0, 1)` onto `[0, ∞)`, that the solutions stay below `1`, or the uniqueness
+clause. -/
 theorem_wanted tendsto_pulse_solution (f g : ℝ → ℝ) {n : ℕ}
     (times doses : Fin n → ℝ) (p₀ : ℝ)
     (hf : ContDiffOn ℝ 1 f (Icc (0 : ℝ) 1))
