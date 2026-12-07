@@ -11,7 +11,7 @@
 
     $$\sum_{c \in \Sigma} \mathrm{app}_{cn}(q \cdot c, U) \ne 1 \quad \text{or} \quad \sum_{c \in \Sigma} \mathrm{app}_{cn}(c \cdot q, U) \ne 1.$$
 
-Without reverse complements and with $a = 1$ these conditions describe exactly the maximal unitigs of the edge-centric de Bruijn graph of $R$ (nodes are $(k-1)$-mers, edges are the $k$-mers of $R$): unitigs are paths whose internal nodes have in- and out-degree one, and the maximal ones partition the $k$-mers of $R$.
+Without reverse complements and with $a = 1$, these conditions hold exactly when the edge-centric de Bruijn graph of $R$ has no circular unitig and $U$ consists of the strings spelled by its maximal unitigs. The graph has $(k-1)$-mers as nodes and the $k$-mers of $R$ as edges. Unitigs are paths whose internal nodes have in- and out-degree one, and the maximal ones partition the $k$-mers of $R$.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ Without reverse complements and with $a = 1$ these conditions describe exactly t
 
 ## Expansion
 
-Condition 1 makes $U$ a spectrum-preserving string set for the solid $k$-mers. Condition 2 forbids merging across a $(k-1)$-mer that occurs more than once in $U$, which is precisely a branching node, and also excludes two cyclic shifts of the same cycle. Condition 3 says an end of a unitig must be a source, a sink or a branching node, since otherwise the string could be extended by its unique neighbour. The string-centric form avoids bidirected-graph formalism and matches bottom-up algorithms that grow unitigs by $k$-mer membership queries.
+Condition 1 makes $U$ a spectrum-preserving string set for the solid $k$-mers. Condition 2 forbids merging across a $(k-1)$-mer that occurs more than once in $U$, which is precisely a branching node, and also excludes two cyclic shifts of the same cycle. Condition 3 requires each end of a string in $U$ to be a source, a sink or a branching node. An isolated directed cycle has no such node, so cutting it at any vertex gives a string that fails this condition. The string-centric form avoids bidirected-graph formalism and matches bottom-up algorithms that grow unitigs by $k$-mer membership queries.
 
 ## Sources
 
