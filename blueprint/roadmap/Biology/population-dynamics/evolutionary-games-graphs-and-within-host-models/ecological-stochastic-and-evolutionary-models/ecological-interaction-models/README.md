@@ -22,3 +22,5 @@ Deterministic models of predation, competition and resource use: predator–prey
 - [Periodic Volterra predator-prey models with degenerate weights](periodic-volterra-predator-prey-with-degenerate-weights/README.md)
 - [Resource allocation in stream competition](resource-allocation-in-stream-competition/README.md)
 - [Two-patch Allee models with nonlinear dispersal](two-patch-allee-models-with-nonlinear-dispersal/README.md)
+- [Nicholson Bailey](nicholson-bailey/README.md)
+- [Rosenzweig Mac Arthur](rosenzweig-mac-arthur/README.md)

@@ -12,7 +12,6 @@ Random models of tree shapes and the geometry of tree space, and the enumeration
 - [Exact enumeration of networks with few reticulations](exact-enumeration-of-networks-with-few-reticulations/README.md)
 - [Enumeration of general phylogenetic networks](enumeration-of-general-phylogenetic-networks/README.md)
 - [Enumeration of galled tree-child networks](enumeration-of-galled-tree-child-networks/README.md)
-- [Enumeration of level-k phylogenetic networks](enumeration-of-level-k-phylogenetic-networks/README.md)
 - [Fringe patterns of random ranked tree-child networks](fringe-patterns-of-random-ranked-tree-child-networks/README.md)
 - [NNI and triangle operations on unrooted phylogenetic networks](nni-and-triangle-operations-on-unrooted-networks/README.md)
 - [Universal binary tree-based networks](universal-binary-tree-based-networks/README.md)

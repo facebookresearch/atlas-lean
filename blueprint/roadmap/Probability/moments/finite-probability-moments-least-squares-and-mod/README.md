@@ -45,6 +45,9 @@
 
 - [Divide-by-n sample variance](sample-var.md)
 - [Deviations from the sample mean sum to zero](sum-sub-sample-mean.md)
+- [Standardize](standardize.md)
+- [Sample Mean standardize](sample-mean-standardize.md)
+- [Sample Var standardize](sample-var-standardize.md)
 - [The sample mean as an expectation under the empirical weight](sample-mean-eq-expectation.md)
 - [The divide-by-n sample variance as a variance under the empirical weight](sample-var-eq-variance.md)
 - [The empirical weight of a nonempty finite index set sums to one](sum-inv-card-eq-one.md)

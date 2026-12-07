@@ -12,6 +12,7 @@ Cayley trees of free groups, free actions on graphs, the characterization of fre
 - [A free group on at least two generators contains free subgroups with arbitrarily large finite bases](free-groups-contain-free-subgroups-of-large-finite-rank.md)
 - [Torsion-free subgroups of a free product of two finite groups are free](torsion-free-subgroups-of-free-products-of-finite-groups.md)
 - [Bass–Serre theory: groups acting on trees without inversions](bass-serre-structure-theorem.md)
+- [Freeness on vertices and absence of inversions](is-free-graph-action-iff.md)
 
 ## Related topics
 

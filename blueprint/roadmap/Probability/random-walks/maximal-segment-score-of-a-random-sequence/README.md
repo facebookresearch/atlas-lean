@@ -78,6 +78,17 @@
 - [With lattice scores, the one-sequence tail forces K = 0](eq-zero-of-lattice.md)
 - [Lattice scores have no one-sequence tail with K ≠ 0](not-one-sequence-tail-of-lattice.md)
 
+## The signed local similarity score
+
+- [Lag Window](lag-window.md)
+- [Diagonal Product](diagonal-product.md)
+- [Diagonal Endpoint From](diagonal-endpoint-from.md)
+- [Cell](cell.md)
+- [Peak](peak.md)
+- [Score](score.md)
+- [Half Normal CDF](half-normal-cdf.md)
+- [Normal Tail Estimate](normal-tail-estimate.md)
+
 ## Related topics
 
 - [Two-sequence Karlin–Altschul statistics](../../../Biology/bioinformatics/sequence-alignment/two-sequence-karlin-altschul-statistics/README.md): ungapped alignment of two independent i.i.d. sequences, whose scores along each diagonal form an i.i.d. score sequence; the Karlin–Altschul E-value bound, and Gumbel limits given two kinds of input: a one-sequence tail of the pair score (a marginal input, with a positive Cramér root and length growth) and the vanishing at every order of the cross-diagonal dependence coefficients (a joint input).
