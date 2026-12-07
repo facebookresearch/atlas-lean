@@ -5,7 +5,6 @@ Decidability and complexity of satisfiability of word equations with constants o
 - [Encode Symbol](encode-symbol.md)
 - [Encode Equation](encode-equation.md)
 - [Encode System](encode-system.md)
-- [Word system to single equation wanted](word-system-to-single-equation-wanted.md)
 - [Systems of word equations over at least two letters reduce to one equation](system-of-word-equations-to-one-equation.md)
 - [Elimination of a word disequation](disequation-elimination.md)
 - [Satisfiability of word equations is in PSPACE](word-equation-satisfiability-in-pspace.md)
