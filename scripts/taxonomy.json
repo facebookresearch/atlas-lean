@@ -20029,7 +20029,7 @@
   "MathlibExt/MeasureTheory/Integral/CarlemanStieltjesCriterion": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Stieltjes moment problem"},
   "MathlibExt/MeasureTheory/Integral/CircleIntegralCompSq": {"to": "MeasureTheory/integration", "title": "Circle integrals"},
   "MathlibExt/MeasureTheory/Integral/CubeAbsSumIntegralAsymptotic": {"to": "Probability/central-limit-theorems", "title": "Mean absolute value of sums of uniform variables"},
-  "MathlibExt/MeasureTheory/Integral/CurveIntegral/StarConvexPoincare": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Poincare lemma for differential forms"},
+  "MathlibExt/MeasureTheory/Integral/CurveIntegral/StarConvexPoincare": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Poincaré lemma for differential forms"},
   "MathlibExt/MeasureTheory/Integral/DerivIntegralSeriesAbsCont": {"to": "MeasureTheory/integration", "title": "Differentiation under the integral sign"},
   "MathlibExt/MeasureTheory/Integral/DirichletIntegral": {"to": "Analysis/real-functions/integration", "title": "Improper integrals"},
   "MathlibExt/MeasureTheory/Integral/ExponentialKernelApproxIdentity": {"to": "MeasureTheory/integration", "title": "Convolution"},
