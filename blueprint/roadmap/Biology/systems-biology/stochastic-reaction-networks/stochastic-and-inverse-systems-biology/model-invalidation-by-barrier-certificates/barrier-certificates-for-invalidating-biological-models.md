@@ -2,7 +2,7 @@
 
 **Setting.** A candidate model is $\dot x = f(x, p)$ with state $x \in X \subseteq \mathbb R^n$ and unknown parameters $p \in P \subseteq \mathbb R^m$. Experimental data are summarized as sets: at time $t_1$ the state lies in $X_1$ and at time $t_\ell > t_1$ in $X_\ell$ (measurement uncertainty and unknown initial conditions are absorbed into these sets). The model and parameter set are *invalidated* by the data if no $p \in P$ admits a trajectory with $x(t_1) \in X_1$, $x(t_\ell) \in X_\ell$ and $x(t) \in X$ for $t \in [t_1, t_\ell]$.
 
-**Theorem (barrier certificate).** Suppose there is a function $B(x, p, t)$, differentiable in $(x,t)$, such that
+**Theorem (barrier certificate).** Suppose there is a function $B(x, p, t)$, differentiable with respect to $x$ and $t$, such that
 
 $$B(x_\ell, p, t_\ell) - B(x_1, p, t_1) > 0 \qquad \text{for all } x_1 \in X_1,\ x_\ell \in X_\ell,\ p \in P,$$
 
