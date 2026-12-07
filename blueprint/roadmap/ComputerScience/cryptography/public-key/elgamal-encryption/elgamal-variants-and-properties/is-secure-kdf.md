@@ -12,6 +12,11 @@ be at most every inverse power of the security parameter. No independence betwee
 `z` is assumed. Exact uniformity, as in `DHSecurity.IsUniformKDF`, is a stronger condition
 for a uniform secret without correlated side information.
 
+Krawczyk's Definition 6 also requires the source to be efficiently samplable, and his
+Definition 7 gives the attacker both the side information and the salt, allows a bounded number
+of adaptive queries at other contexts, and bounds its success in guessing a hidden bit. This
+definition keeps one fixed-length challenge with no query interface, for an arbitrary source law.
+
 ## Sources
 
 - H. Krawczyk, "Cryptographic Extraction and Key Derivation: The HKDF Scheme", Advances in Cryptology – CRYPTO 2010, LNCS 6223, Definitions 6 and 7.
