@@ -26,9 +26,11 @@ import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryCarmichae
 This module defines universal linear $D$-forms. For primes $3 < p_1 < p_2 < p_3$ whose product
 is $D$-Carmichael, let $g$ be the greatest common divisor of their local orders
 $p_i - \left(\frac{D}{p_i}\right)$ and suppose the integers $c_i$ satisfying
-$g c_i = p_i - \left(\frac{D}{p_i}\right)$ are pairwise coprime. The construction is universal
-with the original ordered Jacobi signature: its factors have coprime coefficients, its product
-has no fixed prime divisor, and every simultaneous positive prime value is $D$-Carmichael.
+$g c_i = p_i - \left(\frac{D}{p_i}\right)$ are pairwise coprime. Then
+$$(D c_1^2 c_2 c_3 x + p_1)(D c_1 c_2^2 c_3 x + p_2)(D c_1 c_2 c_3^2 x + p_3)$$
+is a universal $D$-form (`IsUniversalLinearDForm`) with respect to the signature
+$(\varepsilon_1, \varepsilon_2, \varepsilon_3)$, where
+$\varepsilon_i = \left(\frac{D}{p_i}\right)$.
 
 Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
 Section 1 and Theorem 5.
