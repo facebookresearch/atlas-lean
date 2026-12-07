@@ -149,4 +149,48 @@ example : ((points 2 ≫ (patchCone 2).base) ≫ coord Base 2 2 0) PUnit.unit = 
   rw [overBase, point_coord]
   rfl
 
+/-! Each block in the incomplete family contains only label zero. -/
+
+private abbrev partialBlock (_ : I) : Set I := {i | i = 0}
+private abbrev partialPiece (a : I) := cone (partialBlock a)
+private abbrev partialEdge (a b : I) (_ : edges a b) := cone ↥(partialBlock a ∩ partialBlock b)
+private abbrev partialCmp (i : I) :=
+  Relation.EqvGen.setoid (fun a b : {a : I // i ∈ partialBlock a} ↦ edges a.val b.val)
+
+private theorem noIncident {i : I} (h : i ≠ 0) (c : Quotient (partialCmp i)) : False := by
+  induction c using Quotient.inductionOn with
+  | _ a => exact h a.property
+
+example : ∀ a : I, (2 : I) ∉ partialBlock a := fun _ h ↦ (by decide : (2 : I) ≠ 0) h
+example : IsEmpty (Quotient (partialCmp 2)) := ⟨noIncident (by decide)⟩
+
+private def partialChoices (i : I) (c : Quotient (partialCmp i)) :
+    {p : T ⟶ D Factor // p ≫ map 2 2 (ringArrows I i) = commonPoint} :=
+  if h : i = 0 then ⟨patchFactor 2, sameBase 2⟩ else (noIncident h c).elim
+
+private abbrev partialComparison := wideTupleComponentChoicesEquiv (ringArrows I) 2 2
+  partialBlock partialPiece (fun _ ↦ limiting _) edges partialEdge (fun _ _ _ ↦ limiting _)
+  commonPoint
+
+private abbrev recovered := (partialComparison.symm partialChoices).val 0
+
+example : ((recovered ≫ (partialPiece 0).base) ≫ coord Base 2 2 0) PUnit.unit = (8 : Base) ∧
+    mixed (recovered ≫ (partialPiece 0).π ⟨0, rfl⟩) = 192 := by
+  let legs (i : partialBlock 0) := (partialChoices i.val (Quotient.mk _ ⟨0, i.property⟩)).val
+  let over (i : partialBlock 0) : legs i ≫ arrows (partialBlock 0) i = commonPoint :=
+    (partialChoices i.val (Quotient.mk _ ⟨0, i.property⟩)).property
+  let native := WidePullbackCone.IsLimit.lift (limiting (partialBlock 0)) commonPoint legs over
+  change ((native ≫ (partialPiece 0).base) ≫ coord Base 2 2 0) PUnit.unit = _ ∧
+    mixed (native ≫ (partialPiece 0).π ⟨0, rfl⟩) = _
+  constructor
+  · have hb : native ≫ (partialPiece 0).base = commonPoint :=
+      WidePullbackCone.IsLimit.lift_base (limiting (partialBlock 0)) _ _ _
+    rw [hb, point_coord]
+    rfl
+  · have hp : native ≫ (partialPiece 0).π ⟨0, rfl⟩ = legs ⟨0, rfl⟩ :=
+      WidePullbackCone.IsLimit.lift_π (limiting (partialBlock 0)) _ _ _ _
+    rw [hp]
+    change mixed (patchFactor 2) = _
+    exact (quadratic 2).trans (by decide)
+
 end HigherTupleSelectedComponentsTest
