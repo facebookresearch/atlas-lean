@@ -32,7 +32,7 @@ From `WantedExt/GroupTheory/ChernikovSubgroupLatticeDimensionKourovka11Problem11
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 11.116 (L. N. Shevrin). UnsolvedMath record
-UM-00700808 (`KOU-11.116`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700808 (`KOU-11.116`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A quasicyclic group is an infinite abelian group all of whose proper subgroups are finite (this
 characterizes the Prüfer groups `C_{p^∞}`). A Chernikov group is `IsChernikov` of
