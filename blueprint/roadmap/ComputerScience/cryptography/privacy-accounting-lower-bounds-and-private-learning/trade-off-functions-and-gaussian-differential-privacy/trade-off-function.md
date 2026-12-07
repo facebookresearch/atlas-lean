@@ -10,7 +10,7 @@ For probability distributions $P$ and $Q$, where $\phi$ gives the probability of
 
 ## Remarks
 
-The infimum is attained by a likelihood-ratio test: see [likelihood-ratio attainment of the trade-off function](tradeoff-likelihood-ratio-attainment.md).
+The source's claims beyond the statement above. For probability distributions, the remark after Definition 2.1: "the minimal β_φ can be achieved by the likelihood ratio test" ([Likelihood-ratio attainment of the trade-off function](tradeoff-likelihood-ratio-attainment.md)).
 
 ## Sources
 
