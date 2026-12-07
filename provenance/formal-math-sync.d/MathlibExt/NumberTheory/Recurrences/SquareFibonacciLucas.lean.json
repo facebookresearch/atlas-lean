@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/SquareFibonacciLucas.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6e576011a712fe6891fa59e52248cdf60fc60370443534377da24469db05702c", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039); Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "747c7bf2da39289ac62fe84338aa163e63b1acdd5658f706f01d55c8041c4548"}
+  ]
+}
