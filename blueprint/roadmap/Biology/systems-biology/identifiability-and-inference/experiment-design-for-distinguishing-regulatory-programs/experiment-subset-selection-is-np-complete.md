@@ -1,0 +1,19 @@
+# Experiment subset selection is NP-complete
+
+This page concerns the computational complexity of choosing a small subset of candidate experiments on a discrete logical model of a signaling pathway. The subset must separate the regulatory programs downstream of the pathway as well as the whole candidate set does.
+
+**Model.** A signaling pathway is a discrete logical model. Zero-indegree variables are *stimulators*, and every other variable's state is a fixed regulation function of its regulators' states. Here, as in the relaxed model of the source's Supplementary Information S1, variables may have any finite number of states. An *experiment* fixes the stimulator states and, optionally, the state of one non-stimulator (for example knockout or over-activation). A *predicted model state* of an experiment is an assignment that agrees with the experiment's fixed states (the stimulator states and the perturbed variable's state) and satisfies the regulation function of every other non-stimulator (a logical steady state): there is exactly one for an acyclic model, and possibly zero, one or several for a cyclic one. A *regulatory program* is a set of one or more regulators together with a regulation function giving the response of a target gene from its regulators' states; let $R$ be a set of programs. Under a predicted model state, a program's *predicted response* is the value of its regulation function at its regulators' predicted states. The *candidate experiments* form a given finite set $\mathcal{C}$ of experiments to choose from.
+
+**Distinguishability.** Each predicted model state partitions $R$ by equal predicted response. Order the partitions of $R$ by refinement. The supremum of a family of partitions is the finest partition that each of them refines. The meet $\wedge$ of two partitions is their coarsest common refinement, whose blocks are the nonempty intersections of their blocks. An experiment $e$ induces the partition $T(e)$, the supremum of the partitions of its predicted model states (the single-block partition if it has none). A list $E = \{e_1, \dots, e_n\}$ induces the meet $S(E) = T(e_1) \wedge \dots \wedge T(e_n)$ (the single-block partition when $E$ is empty), and two programs are distinguished by $E$ exactly when they lie in different blocks of $S(E)$. So a subset $E \subseteq \mathcal{C}$ distinguishes the same pairs of programs as the full candidate set exactly when $S(E) = S(\mathcal{C})$. An instance of the decision problem consists of a model, a set $R$ of programs, the candidate set $\mathcal{C}$ and a size bound $K$. It asks whether some $E \subseteq \mathcal{C}$ with at most $K$ elements has $S(E) = S(\mathcal{C})$.
+
+**Proposition.** In the relaxed model of the source's Supplementary Information S1, where variables may have any finite number of states and regulatory programs may have several regulators, deciding whether some subset of at most a given size of the candidate experiments distinguishes the same pairs of programs as the full candidate set is NP-complete.
+
+The source's reduction, from 3-dimensional matching, uses Boolean variables and programs with many regulators. So it does not cover the source's main model, in which variables take states in $\{-1, 0, 1\}$ and each program has a single regulator.
+
+## Expansion
+
+Selecting experiments that separate all pairs of programs is a set-cover problem over program pairs, which explains the NP-completeness.
+
+## Sources
+
+- E. Szczurek, I. Gat-Viks, J. Tiuryn, M. Vingron, "Elucidating regulatory mechanisms downstream of a signaling pathway using informative experiments", Molecular Systems Biology 5 (2009) 287, Proposition 1 of Supplementary information S1 (stated in Materials and methods, section "The MEED algorithm"), <https://doi.org/10.1038/msb.2009.45>, PMCID: PMC2724975.

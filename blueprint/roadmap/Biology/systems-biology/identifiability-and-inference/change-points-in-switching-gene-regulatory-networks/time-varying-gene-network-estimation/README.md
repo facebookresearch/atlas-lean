@@ -1,3 +1,4 @@
 # Time-varying gene network estimation
 
-- [Kernel-smoothed and total-variation neighbourhood selection for time-varying Ising networks](kernel-smoothed-and-total-variation-neighbourhood-selection-for-time-varying-ising-networks.md)
+- [Kernel-smoothed Ising neighbourhood estimator](kernel-smoothed-ising-neighbourhood-estimator.md)
+- [Total-variation Ising neighbourhood estimator](total-variation-ising-neighbourhood-estimator.md)
