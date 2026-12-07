@@ -73,7 +73,9 @@ def weightedQuiver {X : Type*} (N : WeightedDAG X) : Quiver (Fin N.vertexCount) 
   Hom u v := {p : Fin N.edgeCount × ℝ //
     N.source p.1 = u ∧ N.target p.1 = v ∧ p.2 ∈ N.lengths p.1}
 
-/-- NELP compares paths with their individual edge-length choices. -/
+/-- A weighted DAG has the NELP (no equally long paths) property when no two distinct weighted paths
+with the same endpoints, each edge taken with one of its lengths, have the same total length (Pardi
+and Scornavacca 2015, Definition 2). -/
 def NELP {X : Type*} (N : WeightedDAG X) : Prop :=
   letI : Quiver (Fin N.vertexCount) := weightedQuiver N
   ∀ u v : Fin N.vertexCount,
