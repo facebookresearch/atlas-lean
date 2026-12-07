@@ -24,7 +24,7 @@ namespace MathlibExt.Combinatorics.DensityRestrictedSumsetShiftErdosProblem656Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #656, https://www.erdosproblems.com/656 (status
-PROVED). UnsolvedMath record UM-30006971 (`EP-656`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006971 (`EP-656`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Positive upper density is `0 < A.upperDensity`, with MathlibExt's `Set.upperDensity` (the limsup
 of `|A ∩ [0, N)| / N`; whether `0 ∈ ℕ` does not matter); the shift `t` is an integer, and each `b₁ +
