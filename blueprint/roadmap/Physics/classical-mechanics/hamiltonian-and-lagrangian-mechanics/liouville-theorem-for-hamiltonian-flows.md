@@ -20,17 +20,17 @@ Write $X_H = (\partial H/\partial p, -\partial H/\partial q)$ for the time-depen
 
 The sum in part 3 is the Poisson bracket $\{\rho, H\}$ in the convention $\{f, g\} = \sum_i (\partial_{q_i} f\, \partial_{p_i} g - \partial_{p_i} f\, \partial_{q_i} g)$ of Tong's lecture notes (Eq. (4.60)). The [standard Poisson bracket](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md) of the graph uses the opposite sign, so in that convention the equation reads $\partial_t \rho = \{\rho, H\}$. Only the $C^2$ regularity of $H$ is used, to make the mixed partial derivatives in part 1 equal.
 
-## Depends on
-
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md): the bracket that writes the Liouville equation of part 3
-
-## Proof depends on
-
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md): the rewriting of the transport equation in part 3
-
 ## Expansion
 
 Part 1 is the symmetry of second derivatives of a $C^2$ function. For part 2, $J(t) = \det D\Phi_{t, s}(x)$ satisfies Jacobi's formula $\dot J = (\operatorname{div} X_H)(\Phi_{t, s}(x), t)\, J$ with $J(s) = 1$, so $J \equiv 1$; the change-of-variables formula then gives the equality of measures. Part 3 follows from the change of variables with unit Jacobian, and differentiating $\rho(\Phi_{t, s}(x), t) = \rho_s(x)$ in $t$ gives the transport equation $\partial_t \rho + X_H \cdot \nabla \rho = 0$, which is the displayed equation. A good set of subgoals: Jacobi's formula for the derivative of a determinant along a flow, the divergence-free lemma, the measure statement via change of variables, and the transport equation. The finite analogue is [reversible deterministic laws on a finite state space](reversible-laws-on-finite-state-spaces.md).
+
+Statement prerequisites:
+
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md): the bracket that writes the Liouville equation of part 3
+
+Proof prerequisites:
+
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md): the rewriting of the transport equation in part 3
 
 ## Sources
 
