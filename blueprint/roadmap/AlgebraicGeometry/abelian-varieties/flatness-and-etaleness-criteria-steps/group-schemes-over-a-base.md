@@ -8,9 +8,7 @@ compatible with the multiplications. A group scheme is smooth, flat or separated
 morphism to $S$ is, and of finite type over a field $k$ when $S = \operatorname{Spec} k$ and its
 structure morphism is of finite type.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
   for smooth group schemes
