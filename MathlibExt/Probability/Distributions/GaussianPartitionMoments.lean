@@ -21,8 +21,19 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 /-!
 # First moments of Gaussian partitions
 
-A Gaussian partition covers almost every point exactly once. Its energy sums the squares of
-its parts' unnormalized first moments; parts of zero mass do not require any special convention.
+A partition of standard Gaussian space covers almost every point exactly once. Its energy sums
+the squared norms of its parts' unnormalized first moments; parts of zero mass do not require
+any special convention.
+
+## References
+
+* S. Khot and A. Naor, *Approximate Kernel Clustering*, Mathematika 55 (2009), 129–165,
+  https://doi.org/10.1112/S002557930000098X (the Gaussian partition functional and propeller
+  conjecture).
+* S. Heilman, A. Jagannath, and A. Naor, *Solution of the Propeller Conjecture in ℝ³*,
+  Discrete & Computational Geometry 50 (2013), 263–305,
+  https://doi.org/10.1007/s00454-013-9530-0. This module defines the functional but does not
+  formalize the optimization result.
 
 The mathematical model follows `lean/ComparatorChallenges/GaussianPropeller.lean` in `openai/math`
 (Apache License 2.0), at revision `3344da59991ed94f9ba711217b29c1d760badfa6`, lines 10–21.
@@ -37,43 +48,57 @@ namespace MetaMathlibExt
 
 variable {d k l : ℕ}
 
-/-- A Gaussian partition is a family of measurable parts with exactly one containing label at
-almost every point for standard Gaussian measure. Individual parts may be empty. -/
-def IsGaussianPartition (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+/-- A partition of standard Gaussian space is a family of measurable parts with exactly one
+containing label at almost every point for standard Gaussian measure. Parts may be empty.
+
+Source: OpenAI, [Gaussian propeller comparator, `IsPartition`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianPropeller.lean#L14-L15). -/
+def IsStdGaussianPartition (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   (∀ i, MeasurableSet (parts i)) ∧
     ∀ᵐ x ∂(stdGaussian (EuclideanSpace ℝ (Fin d))), ∃! i : Fin k, x ∈ parts i
 
 /-- The unnormalized first moment of a part, integrating the position vector against standard
-Gaussian measure restricted to that part. -/
-noncomputable def gaussianPartitionFirstMoment (part : Set (EuclideanSpace ℝ (Fin d))) :
+Gaussian measure restricted to that part.
+
+Source: OpenAI, [Gaussian propeller comparator, `centroid`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianPropeller.lean#L17-L18). -/
+noncomputable def stdGaussianFirstMoment (part : Set (EuclideanSpace ℝ (Fin d))) :
     EuclideanSpace ℝ (Fin d) :=
   ∫ x in part, x ∂(stdGaussian (EuclideanSpace ℝ (Fin d)))
 
 /-- The energy of a family of Gaussian parts: the sum of the squared norms of their
-unnormalized first moments, without dividing by the mass of any part. -/
-noncomputable def gaussianPartitionEnergy (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
-  ∑ i, ‖gaussianPartitionFirstMoment (parts i)‖ ^ 2
+unnormalized first moments, without dividing by the mass of any part.
 
-/-- An empty part has zero first moment. -/
-@[simp] theorem gaussianPartitionFirstMoment_empty :
-    gaussianPartitionFirstMoment (∅ : Set (EuclideanSpace ℝ (Fin d))) = 0 := by
-  simp [gaussianPartitionFirstMoment]
+Source: OpenAI, [Gaussian propeller comparator, `value`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianPropeller.lean#L20-L21). -/
+noncomputable def stdGaussianPartitionEnergy (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
+  ∑ i, ‖stdGaussianFirstMoment (parts i)‖ ^ 2
 
-/-- The Gaussian partition energy is nonnegative, even without the partition hypothesis. -/
-theorem gaussianPartitionEnergy_nonneg (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) :
-    0 ≤ gaussianPartitionEnergy parts := by
+/-- An empty part has zero first moment.
+
+Source: derived here. -/
+@[simp] theorem stdGaussianFirstMoment_empty :
+    stdGaussianFirstMoment (∅ : Set (EuclideanSpace ℝ (Fin d))) = 0 := by
+  simp [stdGaussianFirstMoment]
+
+/-- The Gaussian partition energy is nonnegative, even without the partition hypothesis.
+
+Source: derived here. -/
+theorem stdGaussianPartitionEnergy_nonneg (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) :
+    0 ≤ stdGaussianPartitionEnergy parts := by
   exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
-/-- The Gaussian partition energy vanishes exactly when every part has zero first moment. -/
-theorem gaussianPartitionEnergy_eq_zero_iff (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) :
-    gaussianPartitionEnergy parts = 0 ↔ ∀ i, gaussianPartitionFirstMoment (parts i) = 0 := by
-  rw [gaussianPartitionEnergy, Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)]
+/-- The Gaussian partition energy vanishes exactly when every part has zero first moment.
+
+Source: derived here. -/
+theorem stdGaussianPartitionEnergy_eq_zero_iff (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) :
+    stdGaussianPartitionEnergy parts = 0 ↔ ∀ i, stdGaussianFirstMoment (parts i) = 0 := by
+  rw [stdGaussianPartitionEnergy, Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)]
   simp
 
-/-- Relabeling the parts by an equivalence preserves the Gaussian partition energy. -/
-theorem gaussianPartitionEnergy_reindex (e : Fin l ≃ Fin k)
+/-- Relabeling the parts by an equivalence preserves the Gaussian partition energy.
+
+Source: derived here. -/
+theorem stdGaussianPartitionEnergy_reindex (e : Fin l ≃ Fin k)
     (parts : Fin k → Set (EuclideanSpace ℝ (Fin d))) :
-    gaussianPartitionEnergy (parts ∘ e) = gaussianPartitionEnergy parts := by
-  exact e.sum_comp fun i ↦ ‖gaussianPartitionFirstMoment (parts i)‖ ^ 2
+    stdGaussianPartitionEnergy (parts ∘ e) = stdGaussianPartitionEnergy parts := by
+  exact e.sum_comp fun i ↦ ‖stdGaussianFirstMoment (parts i)‖ ^ 2
 
 end MetaMathlibExt
