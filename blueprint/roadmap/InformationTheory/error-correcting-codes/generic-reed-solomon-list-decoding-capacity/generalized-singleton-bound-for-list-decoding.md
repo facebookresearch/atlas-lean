@@ -6,7 +6,13 @@ $$
 |C| \le L\, q^{\,n - a} .
 $$
 
-If moreover $C$ is a linear $[n, k]$ code over $\mathbb{F}_q$ with $q > L$, the factor $L$ can be dropped: $k \le n - a$. Without $q > L$ the linear form fails: the full binary code of length one is $(1, 2)$-list decodable, with $e = a = 1$, but $k = 1 > n - a = 0$. Asymptotically, a $(\rho, L)$-list decodable code of rate $R = \log_q |C| / n$ satisfies $\rho \le \frac{L}{L+1}(1 - R) + o(1)$. For $L = 1$ this is the Singleton bound.
+If moreover $C$ is a linear $[n, k]$ code over $\mathbb{F}_q$ with $q > L$, the factor $L$ can be dropped: $k \le n - a$. For $\rho \ge 0$, $n > 0$, $C \ne \varnothing$ and $q \ge 2$, the rate $R = \log_q |C| / n$ satisfies, with $c = L/(L+1)$,
+
+$$
+\rho \le c\,(1 - R) + \frac{c\,(\log_q L + 1) + 1}{n} .
+$$
+
+For fixed $q$ and $L$ the last term tends to $0$, which gives the asymptotic form $\rho \le \frac{L}{L+1}(1 - R) + o(1)$. For $L = 1$ this is the Singleton bound.
 
 ## Proof sketch
 
