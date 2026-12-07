@@ -1048,6 +1048,11 @@ Muliarchyk constructs such groups for every $d \ge 2$, with $A$ and $B$ each nee
 generators and $G$ needing exactly $d + 2$; there $A$ and $B$ are metabelian of exponents $6$ and
 $55$ and lie inside a finite power of $\mathrm{PSL}_2(11)$.
 
+As of 7 December 2026, the Lean statement `coprimeGeneratedRankBound_refuted` is proved in this
+library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.53 (A. Lucchini); resolution: K.
 Muliarchyk, Coprime generation through coset counts: a counterexample to Kourovka Notebook
