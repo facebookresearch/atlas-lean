@@ -10,9 +10,11 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `lean/ComparatorChallenges/LogBrunnMinkowski.lean` in openai/math,
-revision `3344da59991ed94f9ba711217b29c1d760badfa6` (the definitions `IsConvexBody`,
-`OriginSymmetric`, `support`, `wulff` and `logCombination`, adapted here as `IsConvexBody`,
-`IsOriginSymmetric`, `supportValue`, `wulffBody` and the `p = 0` case of `lpWulffData`).
+revision `3344da59991ed94f9ba711217b29c1d760badfa6`: the abbreviation `Space` (here `Ambient`);
+the definitions `IsConvexBody`, `OriginSymmetric`, `support` and `wulff` (here `IsConvexBody`,
+`IsOriginSymmetric`, `supportValue` and `wulffBody`); `logCombination` (here the `p = 0` case of
+`lpWulffData`, together with `lpCombination`); and the statement of the theorem `main`,
+generalised here as `statement`.
 The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: OpenAI (project attribution in `lean/formalization.yaml`).
@@ -92,7 +94,10 @@ dimension."
 Source: E. Milman, Centro-affine differential geometry and the log-Minkowski problem, J. Eur. Math.
 Soc. 27(2) (2025), 709–772, §1, https://doi.org/10.4171/JEMS/1386; K. J. Böröczky, E. Lutwak, D.
 Yang and G. Zhang, The log-Brunn–Minkowski inequality, Adv. Math. 231(3-4) (2012), 1974–1997,
-https://doi.org/10.1016/j.aim.2012.07.015.
+https://doi.org/10.1016/j.aim.2012.07.015; OpenAI, The logarithmic Brunn–Minkowski conjecture
+(manuscript, 23 September 2026), openai/math commit 231fff3d84,
+https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/The-logarithmic-Brunn-Minkowski-conjecture-September-23-2026/paper.pdf,
+abstract.
 -/
 theorem_wanted statement_holds : statement
 
