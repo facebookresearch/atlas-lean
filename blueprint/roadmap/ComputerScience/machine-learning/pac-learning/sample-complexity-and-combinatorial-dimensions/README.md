@@ -15,3 +15,4 @@ Sample-complexity bounds for PAC learning governed by combinatorial dimensions o
 - [Graph dimension for Boolean labels](graph-dim-bool.md)
 - [Graph dimension and finite VC dimension](graph-dim-bool-eq-vc-dim.md)
 - [Finite-domain bound](graph-dim-le-card.md)
+- [Evaluation Dual](evaluation-dual.md)
