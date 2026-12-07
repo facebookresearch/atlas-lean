@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AlmostRegularAutomorphismPGroupKourovka8Problem81Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e83f8c687e154709f58249fdebd7cf6aa808cd47d788ec5dae80cfe61435b7c8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a5b803568354c25c37e143a6c6b0b31e45f16c1c6e3ce2e1b817e0dfecfbef8a"}
+  ]
+}
