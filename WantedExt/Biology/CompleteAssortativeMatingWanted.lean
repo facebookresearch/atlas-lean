@@ -46,8 +46,7 @@ has the displayed genotype weights in `G₂` and every `Gₙ` for `n ≥ 2`.
 The model uses the Mendelian law `transmit` and independent transmissions within each mating.
 Weights factor out the common positive reproduction multiplier: actual population numbers are
 proportional to these weights. No positive-total assumption is needed, so the empty population
-`r = s = t = 0` is included. When `r + s + t > 0`, dividing each displayed weight by
-`r + s + t` gives genotype frequencies. Real weights are finite.
+`r = s = t = 0` is included. Real weights are finite.
 
 Source: E. N. Wentworth and B. L. Remick, "Some breeding properties of the generalized Mendelian
 population", Genetics 1 (1916), 608–616, "Assortative mating in the absence of dominance",
