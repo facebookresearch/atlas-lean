@@ -12,7 +12,9 @@ composition is matched by one register step ($\mathsf{Publish}$, or the $\mathsf
 register. Moreover each $\mathsf{emit}(n, v)$ is preceded by a successful $\mathsf{Read}$ returning $(n, v)$ that no earlier emit
 used. Hence the emitted samples have strictly increasing publication numbers and carry the values of those publications.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Reads of an overwrite-newest register return increasing publications](overwrite-register-reads-return-increasing-publications.md)
 
