@@ -1,0 +1,259 @@
+{
+  "schema": "homological-algebra-authored-source-binding-v1",
+  "source_origin": "Atlas-authored reusable mathematical APIs and importing clients",
+  "source_snapshot": "5298501ff2f967f24b8079dd439fca2408061f23",
+  "source_tree": "1f332db936fb094f6e6637affa2ca7f874e991c8",
+  "source_aggregate": "d6792832c3fc73f3acc2b8b4d824d465a4b4f0dc610dd54b62e9be46477e5a93",
+  "retained_preliminary287_source_snapshot": "7ed58047ea9de8f9e86b5107dbc2221aa6900946",
+  "retained_preliminary287_source_tree": "d0e872197ce2ca6f88480d263c5113e341210b7a",
+  "retained_native_constructor_order_source_snapshot": "61a7befabe3c2a55f05dc3a6b360cf57a4d5e2ff",
+  "retained_native_constructor_order_source_tree": "27bc9ce0706a42d5993f11eb8288c168381552da",
+  "actual_public_input_commits": [
+    "f55c6a7a8b4ab9e383bc8467cf81a3a8d5ebfc6f",
+    "bb62e3c1b3242e61b58455e474c152049661b6f6",
+    "070a14a7e9cbda90a0b123a6b914595181b09cb1",
+    "89f8e392a77b15d1bba9a5f8e13c21965973fda6",
+    "610aa183cf1c876022687ccdb865f9ed3f494461",
+    "2d63a9670d55a45671a258463428bd2740c77b26"
+  ],
+  "canonical_reused_APIs": [
+    "TensorProduct.piRightHom",
+    "TensorProduct.piRightFiniteFactor",
+    "ModuleCat.tensorBifunctorAt",
+    "CochainComplex.HomComplex.Cochain.map",
+    "ColumnLimit.productLimitIso",
+    "CochainComplex.sequentialLimitToHomotopyLimit",
+    "CochainComplex.sequentialHomotopyLimitCoefficientIso",
+    "CategoryTheory.Limits.sequentialLimOneFunctorIso",
+    "HomologicalComplex.mapHomologyFunctorIso"
+  ],
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/FiniteProjectiveLimits.lean",
+      "module": "MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveLimits",
+      "sha256": "544fd735e80e91bca00376f0f898f159234013491993b537d53c0ea06c5e86ae",
+      "bytes": 5124,
+      "Lean_lines": 120,
+      "source_origin": "Atlas-authored",
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.LinearAlgebra.TensorProduct.FiniteProjectivePiNaturality",
+        "MathlibExt.Algebra.Category.ModuleCat.TensorBifunctor.Exact",
+        "Mathlib.Algebra.Category.ModuleCat.Products",
+        "Mathlib.Algebra.Category.ModuleCat.Limits",
+        "Mathlib.Algebra.Homology.ShortComplex.ExactFunctor",
+        "Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products",
+        "Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers"
+      ],
+      "blob": "13e87a7bf770282b3a84ff87a32431e0cc226578"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/TensorCoefficientNaturality.lean",
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorCoefficientNaturality",
+      "sha256": "d88dab8779426a76dfec282c987609d451c88e1ad4f3367d47db9cdf6b9be493",
+      "bytes": 6980,
+      "Lean_lines": 152,
+      "source_origin": "Atlas-authored",
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorCompletionCoefficients",
+        "MathlibExt.Algebra.Homology.Functor"
+      ],
+      "blob": "2fb7318411199d01a211212e86097cd42ae940d9"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/TensorCoefficients.lean",
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorCoefficients",
+      "sha256": "cf530adc40c355a9a10b223ac8fbf5d9a5b1889694aef50d7802b7c1d5fe43bf",
+      "bytes": 6905,
+      "Lean_lines": 166,
+      "source_origin": "Atlas-authored",
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveLimits",
+        "MathlibExt.Algebra.Homology.GradedMixedCochainModels",
+        "Mathlib.Algebra.Homology.HomologicalComplexAbelian"
+      ],
+      "blob": "5bea359ca9471e76f69fbbaf2ad1cb69eab4997c"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/TensorColumnCoefficients.lean",
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorColumnCoefficients",
+      "sha256": "a4b77e84c6d35371a8ff7f1b345ae64488be7ad9ebdfdfe56faa044b46abf538",
+      "bytes": 6380,
+      "Lean_lines": 159,
+      "source_origin": "Atlas-authored",
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorCoefficients",
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.ColumnLimit"
+      ],
+      "blob": "2d469300e989fe4db1aa1867e5dc549768541c6a"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/TensorCompletionCoefficients.lean",
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorCompletionCoefficients",
+      "sha256": "991f2a51cfcde651e1a85ede75454054be2bf6b82c651b584ae2f5e3cb683e35",
+      "bytes": 7310,
+      "Lean_lines": 159,
+      "source_origin": "Atlas-authored",
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorColumnCoefficients",
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.HomotopyCompletion",
+        "MathlibExt.Algebra.Homology.SequentialCompletionCoefficients",
+        "Mathlib.Algebra.Homology.HomologicalComplexLimits"
+      ],
+      "blob": "4442c22f8a646d62ada0fea3b8cfe20e738159b3"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOneCoefficientNaturality.lean",
+      "module": "MathlibExt.CategoryTheory.Limits.Shapes.SequentialLimOneCoefficientNaturality",
+      "sha256": "a7939ca1e490891d4c541311b82d7a74b074ec0859e97a5400d1a56b5ff6e3e9",
+      "bytes": 5654,
+      "Lean_lines": 126,
+      "source_origin": "Atlas-authored",
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.CategoryTheory.Limits.Shapes.SequentialFunctorComparison",
+        "Mathlib.Algebra.Homology.ShortComplex.ExactFunctor"
+      ],
+      "blob": "5bed9a09799aea5656a76067ae10e1a569f06478"
+    },
+    {
+      "path": "MathlibExt/LinearAlgebra/TensorProduct/FiniteProjectiveCoefficients.lean",
+      "module": "MathlibExt.LinearAlgebra.TensorProduct.FiniteProjectiveCoefficients",
+      "sha256": "824df073e9d768fb81214717ae1e4fed5d34039e780e8ab221b45729dfec67b7",
+      "bytes": 3051,
+      "Lean_lines": 89,
+      "source_origin": "Atlas-authored",
+      "written_examples": 0,
+      "imports": [
+        "Mathlib.Algebra.Module.Projective",
+        "Mathlib.RingTheory.Finiteness.Defs",
+        "Mathlib.LinearAlgebra.Finsupp.LinearCombination",
+        "Mathlib.LinearAlgebra.TensorProduct.Pi"
+      ],
+      "blob": "22950646e210cf0a9530aa18b9fd46e6713e3af5"
+    },
+    {
+      "path": "MathlibExt/LinearAlgebra/TensorProduct/FiniteProjectivePi.lean",
+      "module": "MathlibExt.LinearAlgebra.TensorProduct.FiniteProjectivePi",
+      "sha256": "591a1dcbc4de3d6d37bc8cdcaed977d2ff8a7e664cb1102352b4979acbf19b19",
+      "bytes": 3850,
+      "Lean_lines": 100,
+      "source_origin": "Atlas-authored",
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.LinearAlgebra.TensorProduct.FiniteProjectiveCoefficients",
+        "MathlibExt.LinearAlgebra.TensorProduct.PiFiniteFactor",
+        "Mathlib.Tactic"
+      ],
+      "blob": "c216fd80e79c802c974cfb57c3ce98a314902281"
+    },
+    {
+      "path": "MathlibExt/LinearAlgebra/TensorProduct/FiniteProjectivePiNaturality.lean",
+      "module": "MathlibExt.LinearAlgebra.TensorProduct.FiniteProjectivePiNaturality",
+      "sha256": "b365bc797e48f3f01a04aa88eb354f4b4ff27a2611e9fe6d7e61a23ef1eb468e",
+      "bytes": 3554,
+      "Lean_lines": 90,
+      "source_origin": "Atlas-authored",
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.LinearAlgebra.TensorProduct.FiniteProjectivePi"
+      ],
+      "blob": "ee85c55b44404a61f00daa88469bcc786635ab3c"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/FiniteProjectivePrecedingLimOneClients.lean",
+      "module": "MathlibExtTest.Algebra.Homology.FiniteProjectivePrecedingLimOneClients",
+      "sha256": "0025556040dcd7e1070bbf2a705614bfa66291abff0f1497c53f32522775279b",
+      "bytes": 3996,
+      "Lean_lines": 90,
+      "source_origin": "Atlas-authored",
+      "written_examples": 5,
+      "imports": [
+        "MathlibExt.CategoryTheory.Limits.Shapes.SequentialLimOneCoefficientNaturality",
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.CompletionMilnor",
+        "MathlibExtTest.Algebra.Homology.NegativeTensorCompletionClients"
+      ],
+      "blob": "e6c7c66fdae3f09ad04fa81f68a7810d92961f88"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/NegativeProductDiagonalObstruction.lean",
+      "module": "MathlibExtTest.Algebra.Homology.NegativeProductDiagonalObstruction",
+      "sha256": "b5303c2e3675f73b9e9cb52490a83e020da0547033998d25f432ba88591f5d2d",
+      "bytes": 8626,
+      "Lean_lines": 201,
+      "source_origin": "Atlas-authored",
+      "written_examples": 7,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorColumnCoefficients",
+        "MathlibExtTest.LinearAlgebra.TensorProduct.NonflatProductDiagonal",
+        "MathlibExtTest.Algebra.Homology.NegativeCyclicCompletionFixture"
+      ],
+      "blob": "407de48e4361d3d06d497d2f618547f3e491e6c5"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/NegativeTensorCompletionClients.lean",
+      "module": "MathlibExtTest.Algebra.Homology.NegativeTensorCompletionClients",
+      "sha256": "31986dd1df7a4b06129b58094dfe273023096283a440809b4fbb3c339027a5d3",
+      "bytes": 11164,
+      "Lean_lines": 191,
+      "source_origin": "Atlas-authored",
+      "written_examples": 11,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorCoefficientNaturality",
+        "MathlibExtTest.LinearAlgebra.TensorProduct.FiniteProjectiveProductInverseTests"
+      ],
+      "blob": "f9dba28ced9823fb2074a54aa6c2e37e809e3105"
+    },
+    {
+      "path": "MathlibExtTest/LinearAlgebra/TensorProduct/FiniteProjectiveProductInverseTests.lean",
+      "module": "MathlibExtTest.LinearAlgebra.TensorProduct.FiniteProjectiveProductInverseTests",
+      "sha256": "98d0e2106a5c67814a4e3fd39e89626ced64e8bf47f3fd7282639c772914a6b5",
+      "bytes": 5124,
+      "Lean_lines": 132,
+      "source_origin": "Atlas-authored",
+      "written_examples": 8,
+      "imports": [
+        "MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveLimits",
+        "Mathlib.Data.Fin.VecNotation",
+        "MathlibExtTest.Algebra.Homology.NegativeCyclicCompletionFixture"
+      ],
+      "blob": "df9462180385223ad6e0457c08435ded1bfc0c24"
+    },
+    {
+      "path": "MathlibExtTest/LinearAlgebra/TensorProduct/NonflatProductDiagonal.lean",
+      "module": "MathlibExtTest.LinearAlgebra.TensorProduct.NonflatProductDiagonal",
+      "sha256": "44e7637465a2a3b66e2950f11cae2e4c562d6c7e14044f2a4e5f59da6f9aa11a",
+      "bytes": 3427,
+      "Lean_lines": 98,
+      "source_origin": "Atlas-authored",
+      "written_examples": 4,
+      "imports": [
+        "MathlibExt.LinearAlgebra.TensorProduct.FiniteProjectivePi",
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.LinearAlgebra.Finsupp.Defs",
+        "Mathlib.RingTheory.Flat.TorsionFree",
+        "Mathlib.Tactic"
+      ],
+      "blob": "13178e7f108c6184283a24d316302807a89fe6d0"
+    }
+  ],
+  "Source_counts": {
+    "own_Lean_lines": 1873,
+    "production_Lean_lines": 1161,
+    "client_Lean_lines": 712,
+    "production_files": 9,
+    "client_files": 5,
+    "written_client_examples": 35
+  },
+  "mathematics": "Finite-projective tensor-product and limit preservation; actual negative-cyclic tensor coefficients and completion; tower and coefficient naturality of sequential lim-one",
+  "references": [
+    "Loday, Cyclic Homology, second edition, Sections 5.1.2, 5.1.7 and 5.1.9"
+  ],
+  "formal_upstream_origin_for_authored_source": null,
+  "Native": "UNPERFORMED",
+  "compiled": false
+}
