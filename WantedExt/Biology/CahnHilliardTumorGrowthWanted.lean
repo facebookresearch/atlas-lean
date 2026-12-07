@@ -41,7 +41,8 @@ def NoFluxDivergenceTheorem {d : ℕ} (Ω : Set (Fin d → ℝ))
     (∀ x ∈ frontier Ω, ∑ i, F x i * ν x i = 0) →
     ∫ x in Ω, divergence F x = 0
 
-/-- The Ginzburg–Landau energy density; the sum is the Euclidean squared gradient. -/
+/-- The Ginzburg–Landau energy density `Ψ(φ) + (ε²/2) |∇φ|²`, with `|∇φ|²` the Euclidean squared
+spatial gradient. -/
 noncomputable def energyDensity {d : ℕ} (Ψ : ℝ → ℝ) (ε : ℝ)
     (φ : ℝ → (Fin d → ℝ) → ℝ) (t : ℝ) (x : Fin d → ℝ) : ℝ :=
   Ψ (φ t x) + ε ^ 2 / 2 * ∑ i, (grad (φ t) x i) ^ 2
@@ -51,7 +52,8 @@ noncomputable def energy {d : ℕ} (Ω : Set (Fin d → ℝ)) (Ψ : ℝ → ℝ)
     (φ : ℝ → (Fin d → ℝ) → ℝ) (t : ℝ) : ℝ :=
   ∫ x in Ω, energyDensity Ψ ε φ t x
 
-/-- The diffusive flux appearing on the right of the Cahn–Hilliard equation. -/
+/-- The diffusive flux `m(φ) ∇μ`: the mobility at the phase field times the spatial gradient of
+the chemical potential. -/
 noncomputable def diffusiveFlux {d : ℕ} (m : ℝ → ℝ)
     (φ μ : ℝ → (Fin d → ℝ) → ℝ) (t : ℝ) (x : Fin d → ℝ) : Fin d → ℝ :=
   m (φ t x) • grad (μ t) x
@@ -62,12 +64,17 @@ noncomputable def conservativeFlux {d : ℕ} (m : ℝ → ℝ)
     (v : ℝ → (Fin d → ℝ) → Fin d → ℝ) (t : ℝ) (x : Fin d → ℝ) : Fin d → ℝ :=
   φ t x • v t x - diffusiveFlux m φ μ t x
 
-/-- The nonnegative mobility-weighted squared chemical-potential gradient. -/
+/-- The mobility-weighted squared chemical-potential gradient `m(φ) |∇μ|²` (nonnegative where
+`m(φ) ≥ 0`). -/
 noncomputable def dissipationDensity {d : ℕ} (m : ℝ → ℝ)
     (φ μ : ℝ → (Fin d → ℝ) → ℝ) (t : ℝ) (x : Fin d → ℝ) : ℝ :=
   m (φ t x) * ∑ i, (grad (μ t) x i) ^ 2
 
-/-- Classical solution data, with regularity near each interior time and the spatial closure. -/
+/-- Classical solution of the Cahn–Hilliard tumor-growth system on `I`: for `t ∈ I` and `x` in
+the closure of `Ω`, `φ` and `μ` are `C²` and `v` is `C¹` near `(t, x)`, and `φ ∈ [0, 1]`; in
+`Ω`, `∂ₜφ + div(φ v − m(φ) ∇μ) = S` and `μ = Ψ'(φ) − ε² Δφ`; on the boundary, `∇φ · ν = 0`,
+`m(φ) ∇μ · ν = 0` and `v · ν = 0`; and `φ`, `S`, the energy and dissipation densities, `μ S`
+and `φ v · ∇μ` are integrable on `Ω` at each `t ∈ I`. -/
 def IsNoFluxSolutionOn {d : ℕ} (Ω : Set (Fin d → ℝ))
     (ν : (Fin d → ℝ) → Fin d → ℝ) (I : Set ℝ) (Ψ m : ℝ → ℝ) (ε : ℝ)
     (φ μ S : ℝ → (Fin d → ℝ) → ℝ)
@@ -102,8 +109,8 @@ its zero-normal-flux form also supplies integration by parts for products.
 The unforced specialization conserves mass and dissipates energy. With source and
 impermeable advection, mass changes by the source integral, while both source work and
 advection work enter the energy balance. A spatially constant polynomial-potential
-example with zero velocity has strictly increasing energy. No existence or uniqueness
-claim is made.
+example with zero velocity has positive energy derivative `15/2048` at `t = 1/2`. No existence
+or uniqueness claim is made.
 
 Sources: M. Fritz, "Tumor evolution models of phase-field type with nonlocal effects and
 angiogenesis", Bull. Math. Biol. 85 (2023), 44, Section 2.1, Equations 2.1–2.2,
