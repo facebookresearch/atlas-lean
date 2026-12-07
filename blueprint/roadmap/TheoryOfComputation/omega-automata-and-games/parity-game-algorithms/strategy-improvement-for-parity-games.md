@@ -12,12 +12,14 @@ strategy without improving edges is optimal and wins from exactly Eve's winning 
 many positional strategies the algorithm terminates. The first discrete strategy improvement for parity games is due to Vöge and
 Jurdziński; Friedmann constructed exponential lower bounds for many switching rules.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Attractor](../parity-games/attractor.md)
 - [Parity game](../parity-games/parity-game.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Finite parity games are positionally determined](../parity-games/finite-parity-games-are-positionally-determined.md)
 
