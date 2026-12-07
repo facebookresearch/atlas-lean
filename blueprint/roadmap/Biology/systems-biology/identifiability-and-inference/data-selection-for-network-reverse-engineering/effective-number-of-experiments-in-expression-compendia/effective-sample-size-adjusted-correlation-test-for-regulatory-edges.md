@@ -1,6 +1,6 @@
 # Effective-sample-size adjusted correlation test for regulatory edges
 
-Let $X$ be a doubly standardized $p \times n$ expression compendium with gene-gene correlations $\hat\Sigma_{ii'}$ and [effective number of experiments](effective-numbers-of-genes-and-experiments-coincide.md) $n_{\mathrm{eff}} > 3$. The **$n_{\mathrm{eff}}$-adjusted relevance network** for transcriptional regulatory network inference is:
+Let $X$ be a doubly standardized $p \times n$ expression compendium with gene-gene correlations $\hat\Sigma_{ii'}$ and [effective number of experiments](n-eff.md) $n_{\mathrm{eff}} > 3$. The **$n_{\mathrm{eff}}$-adjusted relevance network** for transcriptional regulatory network inference is:
 
 1. compute the Fisher transforms $z_{ii'} = \frac12 \log \frac{1 + \hat\Sigma_{ii'}}{1 - \hat\Sigma_{ii'}}$ for all gene pairs $i < i'$;
 2. compute a two-sided p-value for each gene pair from the reference law $z_{ii'} \sim N\big(0, (n_{\mathrm{eff}} - 3)^{-1}\big)$;
@@ -15,7 +15,9 @@ For independent bivariate normal samples Fisher's transform is variance-stabiliz
 
 ## Depends on
 
-- [Effective numbers of genes and of experiments coincide](effective-numbers-of-genes-and-experiments-coincide.md)
+- [Doubly Standardized](doubly-standardized.md)
+- [Sample second-moment matrix](../../../../../Probability/linear-models-multivariate/gaussian-graphical-models/sample-cov.md)
+- [N Eff](n-eff.md)
 - [Benjamini–Hochberg rejection set](../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
 
 ## Sources
