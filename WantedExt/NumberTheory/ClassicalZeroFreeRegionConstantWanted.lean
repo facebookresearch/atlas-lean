@@ -229,16 +229,21 @@ constant such that there are no zeroes σ+it of the Riemann zeta function with |
 σ > 1 − 1/(R log|t|)".
 
 Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) show "that the zeta-function has
-no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2". As of commit 2c1968cd (26 September
-2026), the catalogue lists for C₈ the lower bound 2/log γ₁ ≈ 0.755106, which it calls "Optimal
-assuming RH", and the upper bound 4.896 from Bellotti, Trudgian and Yang (2026, unrefereed).
+no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2". As of commit 2c1968cd
+(26 September 2026), the catalogue lists for C₈ the lower bound 2/log γ₁ ≈ 0.755106, which it calls
+"Optimal assuming RH", and the upper bound 4.896 from Bellotti, Trudgian and Yang (2026,
+unrefereed). Yang's PhD thesis (2025, §1.3, p. 11) states as its Theorem 1.1: "One has ζ(σ + it) ≠ 0
+if t ≥ 2 and σ > 1 − 1/(4.862 log t)."
 
 Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
 constant C₈, `constants/8a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
 https://github.com/teorth/optimizationproblems, description of constant, known upper bounds and
 known lower bounds; M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for
 the Riemann zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
-https://doi.org/10.1007/s40993-023-00498-y.
+https://doi.org/10.1007/s40993-023-00498-y; A. Yang, Explicit zero-free regions for the Riemann
+zeta-function, PhD thesis, The University of New South Wales, Canberra, August 2025, §1.3, p. 11,
+https://doi.org/10.26190/unsworks/31825,
+https://unsworks.unsw.edu.au/server/api/core/bitstreams/5a1ee4c0-45d5-46c8-ba39-7d70bc8b72b1/content.
 -/
 theorem_wanted classicalZeroFreeRegionConstant_isLeast_holds : classicalZeroFreeRegionConstant_isLeast
 
@@ -385,14 +390,19 @@ theorem_wanted upperBound_MTY2022_holds : upperBound_MTY2022
 The statement that `classicalZeroFreeRegionConstant ≤ 4.896` (`upperBound_BTY2026`).
 
 Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) show "that the zeta-function has
-no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2". In an unrefereed preprint of 23
-March 2026, Bellotti, Trudgian and Yang state as their Theorem 1: "If t ≥ 3 then ζ(σ+it) ≠ 0 in the
-region σ > 1−1/(4.896 log t)", and write that this constant "improves on the previous best 5.559".
+no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2". In an unrefereed preprint of
+23 March 2026, Bellotti, Trudgian and Yang state as their Theorem 1: "If t ≥ 3 then ζ(σ+it) ≠ 0 in
+the region σ > 1−1/(4.896 log t)", and write that this constant "improves on the previous best
+5.559". Yang's PhD thesis (2025, §1.3, p. 11) states as its Theorem 1.1: "One has ζ(σ + it) ≠ 0 if
+t ≥ 2 and σ > 1 − 1/(4.862 log t)."
 
 Source: M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the Riemann
 zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
 https://doi.org/10.1007/s40993-023-00498-y; C. Bellotti, T. Trudgian and A. Yang, Zero-free regions
-inspired by work of Heath-Brown, arXiv:2603.21490v1 (23 March 2026, unrefereed), §1.
+inspired by work of Heath-Brown, arXiv:2603.21490v1 (23 March 2026, unrefereed), §1; A. Yang,
+Explicit zero-free regions for the Riemann zeta-function, PhD thesis, The University of New South
+Wales, Canberra, August 2025, §1.3, p. 11, https://doi.org/10.26190/unsworks/31825,
+https://unsworks.unsw.edu.au/server/api/core/bitstreams/5a1ee4c0-45d5-46c8-ba39-7d70bc8b72b1/content.
 -/
 theorem_wanted upperBound_BTY2026_holds : upperBound_BTY2026
 
@@ -403,13 +413,16 @@ The statement that `riemannZeta s ≠ 0` for every `s` with `3 ≤ s.im` and
 Yang (2024; arXiv:2301.03165v2, abstract) shows "that the zeta-function has no zeroes in the region
 σ > 1 − log log|t|/(21.233 log|t|), |t| ≥ 3". In an unrefereed preprint of 23 March 2026, Bellotti,
 Trudgian and Yang report that the constant 21.233 was "improved in the third author's thesis", where
-it is "replaced by 19.62".
+it is "replaced by 19.62". Yang's PhD thesis (2025, §1.3, p. 11) states as its Theorem 1.2: "One has
+ζ(σ + it) ≠ 0 if t ≥ 3 and σ > 1 − log log t/(19.62 log t)."
 
 Source: A. Yang, Explicit bounds on ζ(s) in the critical strip and a zero-free region, J. Math.
 Anal. Appl. 534 (2024), no. 2, 128124, https://doi.org/10.1016/j.jmaa.2024.128124; C. Bellotti, T.
-Trudgian and A. Yang, Zero-free regions inspired by work of Heath-Brown, arXiv:2603.21490v1 (23
-March 2026, unrefereed), §1; see also A. Yang, Explicit zero-free regions for the Riemann
-zeta-function, PhD thesis, UNSW Sydney, 2025, https://doi.org/10.26190/unsworks/31825.
+Trudgian and A. Yang, Zero-free regions inspired by work of Heath-Brown, arXiv:2603.21490v1
+(23 March 2026, unrefereed), §1; A. Yang, Explicit zero-free regions for the Riemann zeta-function,
+PhD thesis, The University of New South Wales, Canberra, August 2025, §1.3, p. 11,
+https://doi.org/10.26190/unsworks/31825,
+https://unsworks.unsw.edu.au/server/api/core/bitstreams/5a1ee4c0-45d5-46c8-ba39-7d70bc8b72b1/content.
 -/
 theorem_wanted ImprovedLittlewoodZeroFree_holds : ImprovedLittlewoodZeroFree
 
