@@ -2632,6 +2632,7 @@
   "CSLibExt/Algorithms/Lean/DynamicProgramming/ExactSubsetSum": {"to": "ComputerScience/dynamic-programming", "title": "Subset sum"},
   "CSLibExt/Algorithms/Lean/DynamicProgramming/Framework": {"to": "ComputerScience/dynamic-programming", "title": "Dynamic programming principles"},
   "CSLibExt/Algorithms/Lean/DynamicProgramming/Framework/RodCutting": {"to": "ComputerScience/dynamic-programming", "title": "Rod cutting"},
+  "CSLibExt/Algorithms/Lean/DynamicProgramming/HeldKarp": {"to": "ComputerScience/dynamic-programming", "title": "Dynamic programming principles"},
   "CSLibExt/Algorithms/Lean/DynamicProgramming/HirschbergAlignment": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Hirschberg's linear-space alignment"},
   "CSLibExt/Algorithms/Lean/DynamicProgramming/Knapsack": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/DynamicProgramming/KnuthYao/QuadrangleInequality": {"to": "ComputerScience/dynamic-programming", "title": "Knuth-Yao Quadrangle-Inequality Speedup"},
