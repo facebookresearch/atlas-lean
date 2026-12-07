@@ -16,7 +16,6 @@ v4 7 August 2026, marked there "This version is not peer-reviewed"), and E. Lori
 Schwenninger, A solution to Crouzeix's conjecture, arXiv:2608.03841 (v1 4 August 2026, v2
 17 August 2026), claim proofs that the constant is `2`; both are unrefereed.
 
-Source: M. Crouzeix, Bounds for analytical functions of matrices, Integral Equations Operator Theory
-48 (2004), no. 4, 461–477, doi:10.1007/s00020-002-1188-6; B. Malman, J. Mashreghi, R. O'Loughlin and
-T. Ransford, Double-layer potentials, configuration constants, and applications to numerical ranges,
-Int. Math. Res. Not. IMRN 2025, no. 8, rnaf084, doi:10.1093/imrn/rnaf084.
+## Sources
+
+- M. Crouzeix, Bounds for analytical functions of matrices, Integral Equations Operator Theory 48 (2004), no. 4, 461–477, doi:10.1007/s00020-002-1188-6; B. Malman, J. Mashreghi, R. O'Loughlin and T. Ransford, Double-layer potentials, configuration constants, and applications to numerical ranges, Int. Math. Res. Not. IMRN 2025, no. 8, rnaf084, doi:10.1093/imrn/rnaf084.

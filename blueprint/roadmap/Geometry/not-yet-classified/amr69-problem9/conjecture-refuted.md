@@ -35,6 +35,6 @@ references (pp. 322–323) are: [8] A. V. Pogorelov, Dokl. Akad. Nauk SSSR 198(1
 Math. Soc. 313(1) (1989), 1–51, https://doi.org/10.2307/2001064; [3] Q. Han, J.-X. Hong and C.-S.
 Lin, J. Differential Geom. 63(3) (2003), 475–520, https://doi.org/10.4310/jdg/1090426772.
 
-Source: N. Nadirashvili and Y. Yuan, Improving Pogorelov's isometric embedding counterexample, Calc.
-Var. Partial Differential Equations 32(3) (2008), 319–323, abstract, §1 (pp. 319–320) and references
-(pp. 322–323), https://doi.org/10.1007/s00526-007-0140-7.
+## Sources
+
+- N. Nadirashvili and Y. Yuan, Improving Pogorelov's isometric embedding counterexample, Calc. Var. Partial Differential Equations 32(3) (2008), 319–323, abstract, §1 (pp. 319–320) and references (pp. 322–323), https://doi.org/10.1007/s00526-007-0140-7.

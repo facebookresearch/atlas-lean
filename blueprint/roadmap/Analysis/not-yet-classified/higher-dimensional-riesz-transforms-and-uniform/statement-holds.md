@@ -18,12 +18,6 @@ other n." There [43] is Mattila, Melnikov and Verdera (1996) and [46] is Nazarov
 stating in its abstract that this "gives a positive answer to the David-Semmes Riesz-transform
 question".
 
-Source: G. David and S. Semmes, Singular integrals and rectifiable sets in ℝⁿ: au-delà des graphes
-lipschitziens, Astérisque 193 (1991), http://www.numdam.org/item?id=AST_1991__193__1_0; P. Mattila,
-M. S. Melnikov and J. Verdera, The Cauchy integral, analytic capacity, and uniform rectifiability,
-Ann. of Math. (2) 144(1) (1996), 127–136, https://doi.org/10.2307/2118585; F. Nazarov, X. Tolsa and
-A. Volberg, On the uniform rectifiability of AD-regular measures with bounded Riesz transform
-operator: the case of codimension 1, Acta Math. 213(2) (2014), 237–321,
-https://doi.org/10.1007/s11511-014-0120-7; D. Dąbrowski, Cones, rectifiability, and singular
-integral operators, Rev. Mat. Iberoam. 38(4) (2022), 1287–1334, §1,
-https://doi.org/10.4171/RMI/1301.
+## Sources
+
+- G. David and S. Semmes, Singular integrals and rectifiable sets in ℝⁿ: au-delà des graphes lipschitziens, Astérisque 193 (1991), http://www.numdam.org/item?id=AST_1991__193__1_0; P. Mattila, M. S. Melnikov and J. Verdera, The Cauchy integral, analytic capacity, and uniform rectifiability, Ann. of Math. (2) 144(1) (1996), 127–136, https://doi.org/10.2307/2118585; F. Nazarov, X. Tolsa and A. Volberg, On the uniform rectifiability of AD-regular measures with bounded Riesz transform operator: the case of codimension 1, Acta Math. 213(2) (2014), 237–321, https://doi.org/10.1007/s11511-014-0120-7; D. Dąbrowski, Cones, rectifiability, and singular integral operators, Rev. Mat. Iberoam. 38(4) (2022), 1287–1334, §1, https://doi.org/10.4171/RMI/1301.

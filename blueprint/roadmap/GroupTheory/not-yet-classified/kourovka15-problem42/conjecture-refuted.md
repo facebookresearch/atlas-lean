@@ -4,8 +4,6 @@ Whether the group algebra $k[F]$ of R. Thompson's group $F$ satisfies the Ore co
 
 Source: E. I. Khukhro and V.
 D. Mazurov (eds.), Unsolved Problems in Group Theory. The Kourovka Notebook, arXiv:1401.0300v50
-(2 Nov 2026), Problems 15.42 and 12.20, https://arxiv.org/abs/1401.0300v50; L. Bartholdi,
-Amenability of groups is characterized by Myhill's Theorem, with an appendix by D. Kielak,
-arXiv:1605.09133v2 (2016), Appendix A, Theorem A.1, https://arxiv.org/abs/1605.09133v2; S.-H.
+(2 Nov 2026), Problem 15.42, https://arxiv.org/abs/1401.0300v50; E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory. The Kourovka Notebook, arXiv:1401.0300v51 (30 Nov 2026), Problem 15.42, https://arxiv.org/abs/1401.0300v51; S.-H.
 Kim and Y. Lodha, A note on the proof of nonamenability of F, arXiv:2610.18360 (2026),
 https://arxiv.org/abs/2610.18360.

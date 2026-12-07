@@ -17,12 +17,6 @@ The unrefereed preprints F. Fournier-Facio, "A torsion-free non-sofic group", ar
 generalized wreath products and group doubles (abstract), and a torsion-free, two-dimensional,
 word-hyperbolic one (abstract).
 
-Source: T. Ceccherini-Silberstein, M. Coornaert and X. K. Phung, First-order model theory and
-Kaplansky's stable finiteness conjecture for surjunctive groups, Groups Geom. Dyn. 19(2) (2025),
-495–503, §1, https://doi.org/10.4171/ggd/885; OpenAI, Ten Advances in Mathematics and Theoretical
-Computer Science (preprint, updated 6 August 2026), Chapter 3, Nonsofic groups exist, Theorem 1.1,
-https://cdn.openai.com/pdf/ten-proofs-oai.pdf; F. Fournier-Facio, A torsion-free non-sofic group,
-arXiv:2608.02025v2 (2026), https://arxiv.org/abs/2608.02025v2; G. Kun and A. Thom, Nonsofic wreath
-products of residually finite groups, arXiv:2608.06222v3 (2026), https://arxiv.org/abs/2608.06222v3;
-H. Sandhu and A. Thom, An example of a non-sofic hyperbolic group, arXiv:2610.24836v1 (2026),
-https://arxiv.org/abs/2610.24836v1.
+## Sources
+
+- T. Ceccherini-Silberstein, M. Coornaert and X. K. Phung, First-order model theory and Kaplansky's stable finiteness conjecture for surjunctive groups, Groups Geom. Dyn. 19(2) (2025), 495–503, §1, https://doi.org/10.4171/ggd/885; OpenAI, Ten Advances in Mathematics and Theoretical Computer Science (preprint, updated 6 August 2026), Chapter 3, Nonsofic groups exist, Theorem 1.1, https://cdn.openai.com/pdf/ten-proofs-oai.pdf; F. Fournier-Facio, A torsion-free non-sofic group, arXiv:2608.02025v2 (2026), https://arxiv.org/abs/2608.02025v2; G. Kun and A. Thom, Nonsofic wreath products of residually finite groups, arXiv:2608.06222v3 (2026), https://arxiv.org/abs/2608.06222v3; H. Sandhu and A. Thom, An example of a non-sofic hyperbolic group, arXiv:2610.24836v1 (2026), https://arxiv.org/abs/2610.24836v1.

@@ -16,7 +16,6 @@ B. Klartag and J. Lehec, Presenting a proof of the Kannan-Lovasz-Simonovits conj
 arXiv:2610.05474 (4 October 2026), claim a proof of the KLS conjecture and write that it "implies
 (7) simply by applying the Poincaré inequality to x ↦ |x|²", (7) being `Var(|X|²) ≤ Cn`.
 
-Source: Mini-Workshop: Perspectives in High-Dimensional Probability and Convexity, Oberwolfach Rep.
-14 (2017), no. 1, 499–526, doi:10.4171/owr/2017/10; D. Alonso-Gutiérrez and J. Bastero, The variance
-conjecture on hyperplane projections of the ℓ_p^n balls, Rev. Mat. Iberoam. 34 (2018), no. 2,
-879–904, doi:10.4171/rmi/1007, §1.
+## Sources
+
+- Mini-Workshop: Perspectives in High-Dimensional Probability and Convexity, Oberwolfach Rep. 14 (2017), no. 1, 499–526, doi:10.4171/owr/2017/10; D. Alonso-Gutiérrez and J. Bastero, The variance conjecture on hyperplane projections of the ℓ_p^n balls, Rev. Mat. Iberoam. 34 (2018), no. 2, 879–904, doi:10.4171/rmi/1007, §1.

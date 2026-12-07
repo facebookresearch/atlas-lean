@@ -10,5 +10,6 @@ constants.
 Crouzeix and Palencia (2017, abstract) write: "It is shown that the numerical range of a linear
 operator on a Hilbert space is a (complete) (1+√2)-spectral set."
 
-Source: M. Crouzeix and C. Palencia, The numerical range is a (1+√2)-spectral set, SIAM J. Matrix
-Anal. Appl. 38 (2017), no. 2, 649–655, doi:10.1137/17M1116672.
+## Sources
+
+- M. Crouzeix and C. Palencia, The numerical range is a (1+√2)-spectral set, SIAM J. Matrix Anal. Appl. 38 (2017), no. 2, 649–655, doi:10.1137/17M1116672.

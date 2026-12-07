@@ -18,15 +18,6 @@ directly finite (Theorem 1.1), and the unrefereed preprint N. Mghirbi and S. Dou
 conjectures fail for torsion-free hyperbolic groups in positive characteristic", arXiv:2611.04599
 (2026), claims such a group that is moreover torsion-free (abstract).
 
-Source: I. Kaplansky, Fields and Rings, Chicago Lectures in Mathematics, University of Chicago
-Press, 1969, as cited by Phung; G. Elek and E. Szabó, Sofic groups and direct finiteness, J. Algebra
-280(2) (2004), 426–434, https://doi.org/10.1016/j.jalgebra.2004.06.023; X. K. Phung, A geometric
-generalization of Kaplansky's direct finiteness conjecture, Proc. Amer. Math. Soc. 151(7) (2023),
-2863–2871, https://doi.org/10.1090/proc/16333 (quoted from arXiv:2111.07930v1, §1); OpenAI, A
-Counterexample to Kaplansky's Direct-Finiteness Conjecture in Characteristic Two (preprint, 23
-September 2026), Theorem 1.1,
-https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Counterexample-to-Kaplanskys-Direct-Finiteness-Conjecture-in-Characteristic-Two-September-23-2026/paper.pdf;
-A. Jaikin-Zapirain, A Note on the OpenAI Construction of Counterexamples to the Kaplansky
-Direct-Finiteness Conjecture, arXiv:2611.08268 (2026), https://arxiv.org/abs/2611.08268; N. Mghirbi
-and S. Douglas, Kaplansky's conjectures fail for torsion-free hyperbolic groups in positive
-characteristic, arXiv:2611.04599 (2026), <https://arxiv.org/abs/2611.04599>.
+## Sources
+
+- I. Kaplansky, Fields and Rings, Chicago Lectures in Mathematics, University of Chicago Press, 1969, as cited by Phung; G. Elek and E. Szabó, Sofic groups and direct finiteness, J. Algebra 280(2) (2004), 426–434, https://doi.org/10.1016/j.jalgebra.2004.06.023; X. K. Phung, A geometric generalization of Kaplansky's direct finiteness conjecture, Proc. Amer. Math. Soc. 151(7) (2023), 2863–2871, https://doi.org/10.1090/proc/16333 (quoted from arXiv:2111.07930v1, §1); OpenAI, A Counterexample to Kaplansky's Direct-Finiteness Conjecture in Characteristic Two (preprint, 23 September 2026), Theorem 1.1, https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Counterexample-to-Kaplanskys-Direct-Finiteness-Conjecture-in-Characteristic-Two-September-23-2026/paper.pdf; A. Jaikin-Zapirain, A Note on the OpenAI Construction of Counterexamples to the Kaplansky Direct-Finiteness Conjecture, arXiv:2611.08268 (2026), https://arxiv.org/abs/2611.08268; N. Mghirbi and S. Douglas, Kaplansky's conjectures fail for torsion-free hyperbolic groups in positive characteristic, arXiv:2611.04599 (2026), <https://arxiv.org/abs/2611.04599>.

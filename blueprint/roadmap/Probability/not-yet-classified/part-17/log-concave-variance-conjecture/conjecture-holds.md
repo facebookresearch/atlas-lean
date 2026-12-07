@@ -20,7 +20,6 @@ Presenting a proof of the Kannan-Lovasz-Simonovits conjecture, arXiv:2610.05474 
 Balasubramanian and S. Kasiviswanathan, A Dimension-Free Bound on the Poincaré Constant of Isotropic
 Log-Concave Measures, arXiv:2610.07728 (v1 6 October 2026).
 
-Source: Convex Geometry and its Applications, Oberwolfach Rep. 9 (2012), no. 4, 3473–3548,
-doi:10.4171/owr/2012/59; D. Alonso-Gutiérrez and J. Bastero, The variance conjecture on hyperplane
-projections of the ℓ_p^n balls, Rev. Mat. Iberoam. 34 (2018), no. 2, 879–904, doi:10.4171/rmi/1007,
-§1.
+## Sources
+
+- Convex Geometry and its Applications, Oberwolfach Rep. 9 (2012), no. 4, 3473–3548, doi:10.4171/owr/2012/59; D. Alonso-Gutiérrez and J. Bastero, The variance conjecture on hyperplane projections of the ℓ_p^n balls, Rev. Mat. Iberoam. 34 (2018), no. 2, 879–904, doi:10.4171/rmi/1007, §1.

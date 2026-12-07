@@ -19,6 +19,7 @@ OpenAI's preprint *A counterexample to Naimark's problem in ZFC* (OpenAI Math Re
 infinite-dimensional simple complex C*-algebra with a faithful tracial state whose nonzero
 irreducible representations are all unitarily equivalent. This gives a negative answer to Naimark's
 problem without additional set-theoretic assumptions."
-Source: <https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/A-counterexample-to-Naimarks-problem-in-ZFC-September-24-2026>.
-R. Tanaka, *A separably representable counterexample to Naimark's problem in ZFC*, arXiv:2609.26930
-(2026), is another unrefereed preprint.
+
+## Sources
+
+- <https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/A-counterexample-to-Naimarks-problem-in-ZFC-September-24-2026>. R. Tanaka, *A separably representable counterexample to Naimark's problem in ZFC*, arXiv:2609.26930 (2026), is another unrefereed preprint.

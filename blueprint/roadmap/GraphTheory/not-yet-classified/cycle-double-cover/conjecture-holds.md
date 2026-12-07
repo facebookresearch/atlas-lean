@@ -11,10 +11,6 @@ announced a proof." Geelen's notes (arXiv:2607.15399, July 2026, unrefereed) cal
 their abstract, "my attempt to clarify, to myself, the OpenAI proof of the Cycle Double Cover
 Conjecture".
 
-Source: G. Szekeres, Polyhedral decompositions of cubic graphs, Bull. Austral. Math. Soc. 8 (1973),
-no. 3, 367–387, https://doi.org/10.1017/S0004972700042660; P. D. Seymour, Sums of circuits, in Graph
-Theory and Related Topics (J. A. Bondy and U. S. R. Murty, eds.), Academic Press, 1979, 341–355;
-C.-Q. Zhang, Circuit Double Cover of Graphs, London Math. Soc. Lecture Note Ser. 399, Cambridge
-University Press, 2012, https://doi.org/10.1017/CBO9780511863158, Section 1.1; J. Geelen, OpenAI's
-proof of the Cycle Double Cover Theorem, arXiv:2607.15399 (2026), abstract; S. Oum, A proof of the
-cycle double cover conjecture by OpenAI: An exposition, arXiv:2607.16356v3 (2026), abstract.
+## Sources
+
+- G. Szekeres, Polyhedral decompositions of cubic graphs, Bull. Austral. Math. Soc. 8 (1973), no. 3, 367–387, https://doi.org/10.1017/S0004972700042660; P. D. Seymour, Sums of circuits, in Graph Theory and Related Topics (J. A. Bondy and U. S. R. Murty, eds.), Academic Press, 1979, 341–355; C.-Q. Zhang, Circuit Double Cover of Graphs, London Math. Soc. Lecture Note Ser. 399, Cambridge University Press, 2012, https://doi.org/10.1017/CBO9780511863158, Section 1.1; J. Geelen, OpenAI's proof of the Cycle Double Cover Theorem, arXiv:2607.15399 (2026), abstract; S. Oum, A proof of the cycle double cover conjecture by OpenAI: An exposition, arXiv:2607.16356v3 (2026), abstract.

@@ -25,4 +25,6 @@ OpenAI's preprint *An isomorphism of the free group factors* (OpenAI Math Releas
 problem affirmatively by proving that `L(F₂)` and `L(F₃)` are isomorphic as tracial von Neumann
 algebras."
 
-Source: <https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/An-isomorphism-of-the-free-group-factors-September-23-2026>.
+## Sources
+
+- <https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/An-isomorphism-of-the-free-group-factors-September-23-2026>.

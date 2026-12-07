@@ -17,8 +17,6 @@ density-one triangular lattice minimizes the lower energy per particle for every
 completely monotone function of squared distance, among all locally finite planar configurations of
 centered disk density one".
 
-Source: H. Cohn, A. Kumar, S. D. Miller, D. Radchenko and M. Viazovska, Universal optimality of the
-E₈ and Leech lattices and interpolation formulas, Ann. of Math. (2) 196(3) (2022), 983–1082, §1.2,
-https://doi.org/10.4007/annals.2022.196.3.3; H. L. Montgomery, Minimal theta functions, Glasgow
-Math. J. 30(1) (1988), 75–85, https://doi.org/10.1017/S0017089500007047; AimPL: Discrete geometry
-and automorphic forms (AIM workshop, September 2018), Problem 1.1, http://aimpl.org/discreteaf/1/.
+## Sources
+
+- H. Cohn, A. Kumar, S. D. Miller, D. Radchenko and M. Viazovska, Universal optimality of the E₈ and Leech lattices and interpolation formulas, Ann. of Math. (2) 196(3) (2022), 983–1082, §1.2, https://doi.org/10.4007/annals.2022.196.3.3; H. L. Montgomery, Minimal theta functions, Glasgow Math. J. 30(1) (1988), 75–85, https://doi.org/10.1017/S0017089500007047; AimPL: Discrete geometry and automorphic forms (AIM workshop, September 2018), Problem 1.1, http://aimpl.org/discreteaf/1/.
