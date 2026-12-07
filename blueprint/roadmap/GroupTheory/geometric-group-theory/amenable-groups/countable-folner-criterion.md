@@ -8,12 +8,14 @@ Choose an increasing sequence of finite sets $K_n$ whose union is $G$. Apply the
 
 Conversely, given a finite $K\subseteq G$ and $\varepsilon>0$, choose one sufficiently late $F_n$ for all the finitely many elements of $K^{-1}$. Then $E=F_n^{-1}$ satisfies the left Følner condition for $K$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Amenable group (Følner condition)](is-amenable.md)
 - [Right Følner sequences](right-folner-sequences.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond these definitions and the diagonal choice over an enumeration of a countable set.
 
