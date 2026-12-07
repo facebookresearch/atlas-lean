@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSumman
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsModFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountEightDissectionModFour
 
 /-!
 # Congruences modulo powers of 2 for 2-regular partitions with designated summands
@@ -45,6 +46,8 @@ Lemma 3 is `one_div_f1_f3_two_dissection`, and its second identity is
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve`.
 `oddDesignatedSummandsCount_two_pow_mul_four_mul_add_three` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree`.
+`oddDesignatedSummandsCount_eight_dissection_mod_four` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountEightDissectionModFour`.
 -/
 
 open PowerSeries
@@ -141,23 +144,6 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Corollary
 (`integers-2024-A16-cor-2`). -/
 public theorem_wanted oddDesignatedSummandsCount_eight_mul_add_six (n : ℕ) :
     oddDesignatedSummandsCount (8 * n + 6) ≡ 0 [ZMOD 4]
-
-/-- **$PD_2(8n)$ and $PD_2(8n+4)$ modulo 4.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ in the ring
-of integer power series in $q$, and let $PD_2(n)$ be the number of partitions of $n$ with
-designated summands in which every part is odd. For every $n \ge 0$, the coefficient of $q^n$ in
-$f_3^2 \sum_{k \ge 0} PD_2(8k) q^k$ is congruent modulo $4$ to the coefficient of $q^n$ in
-$f_1^6$, and $PD_2(8n + 4)$ is congruent modulo $4$ to the coefficient of $q^n$ in $f_6^2$.
-
-Since $f_3$ is invertible, this says $\sum_{n \ge 0} PD_2(8n) q^n \equiv f_1^6 / f_3^2$ and
-$\sum_{n \ge 0} PD_2(8n + 4) q^n \equiv f_6^2$ coefficientwise modulo $4$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Corollary 3
-(`integers-2024-A16-cor-3`). -/
-public theorem_wanted oddDesignatedSummandsCount_eight_dissection_mod_four (n : ℕ) :
-    coeff n (𝔣 3 ^ 2 * PowerSeries.mk (fun k => oddDesignatedSummandsCount (8 * k))) ≡
-      coeff n (𝔣 1 ^ 6) [ZMOD 4] ∧
-    oddDesignatedSummandsCount (8 * n + 4) ≡ coeff n (𝔣 6 ^ 2) [ZMOD 4]
 
 /-- **$PD_2(4^\alpha (6n+5))$ is divisible by 4.** Let $PD_2(n)$ be the number of partitions of $n$
 with designated summands in which every part is odd. For all $\alpha \ge 0$ and $n \ge 0$,
