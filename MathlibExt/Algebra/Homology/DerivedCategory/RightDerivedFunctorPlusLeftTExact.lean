@@ -1,9 +1,17 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Released under Apache 2.0 license.
 
 The lower-bound argument is adapted from the proof of
 `isGE_rightDerivedFunctorPlus_obj` in AxiomMath/Stacks,
-`RightDerivedFunctorInjective/Leray.lean`, revision
+`StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/Leray.lean`, revision
 ea58435651f8d008abd1b5ec5e534e75a56957bb.
 -/
 module
@@ -49,6 +57,10 @@ theorem rightDerivedFunctorPlus_obj_isGE (X : DerivedCategory.Plus C) (n : ℤ)
   letI hunit : IsIso (F.rightDerivedFunctorPlusUnit.app I) := by
     dsimp only [I]
     infer_instance
+  letI hUnitSource : DerivedCategory.Plus.TStructure.t.IsGE
+      ((F.mapCochainComplexPlus ⋙ DerivedCategory.Plus.Q).obj I) n := by
+    change (DerivedCategory.Plus.Q.obj (F.mapCochainComplexPlus.obj I)).IsGE n
+    exact hQFI
   exact DerivedCategory.Plus.TStructure.t.isGE_of_iso
     (asIso (F.rightDerivedFunctorPlusUnit.app I) ≪≫
       F.rightDerivedFunctorPlus.mapIso e) n
