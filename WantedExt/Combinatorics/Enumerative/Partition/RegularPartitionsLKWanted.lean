@@ -15,6 +15,7 @@ public import WantedExt.Combinatorics.Enumerative.Partition.PondPendCongruencesW
 public import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3SqDivF1SqTwoDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF9DivF1TwoDissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineOddGeneratingFunction
 
 /-!
 # Congruences for `(ℓ, k)`-regular partitions
@@ -26,6 +27,8 @@ is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3SqDivF1SqTwoDissection`.
 The 2-dissection `f9_div_f1_two_dissection` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF9DivF1TwoDissection`.
+The theorem `regularPartitionCount_four_nine_odd_generatingFunction` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineOddGeneratingFunction`.
 
 `b_{ℓ,k}(n)` counts the partitions of `n` with no part divisible by `ℓ` or by `k`. The paper
 writes `f_k = (q^k; q^k)_∞`, which is `qEulerProduct k` (written `𝔣 k` below). Eta-quotient
@@ -65,22 +68,6 @@ Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of In
 public theorem_wanted f3_div_f1_cube_two_dissection :
     𝔣 3 * 𝔣 2 ^ 9 * 𝔣 12 ^ 2 =
       𝔣 1 ^ 3 * 𝔣 4 ^ 6 * 𝔣 6 ^ 3 + 3 * X * 𝔣 1 ^ 3 * 𝔣 2 ^ 2 * 𝔣 4 ^ 2 * 𝔣 6 * 𝔣 12 ^ 4
-
-/-- **Generating function of $b_{4,9}$ at odd arguments.** Let $b_{4,9}(n)$ be the number of
-partitions of $n$ with no part divisible by $4$ or by $9$, and write $f_k = (q^k; q^k)_\infty$
-for the Euler products. In the ring of integer power series in $q$,
-$$
-f_1^3 f_6 \sum_{n \ge 0} b_{4,9}(2n + 1) q^n = f_2^3 f_3.
-$$
-Since $f_1$ and $f_6$ have constant term $1$ and are therefore invertible, this says
-$\sum_{n \ge 0} b_{4,9}(2n + 1) q^n = f_2^3 f_3 / (f_1^3 f_6)$.
-
-Source: Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of Kathiravan,
-Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences
-28 (2025), Article 25.6.1, Theorem 12 (`jis-2025-25.6.1-thm-12`). -/
-public theorem_wanted regularPartitionCount_four_nine_odd_generatingFunction :
-    𝔣 1 ^ 3 * 𝔣 6 * PowerSeries.mk (fun n => (regularPartitionCount 4 9 (2 * n + 1) : ℤ)) =
-      𝔣 2 ^ 3 * 𝔣 3
 
 /-- **An internal congruence modulo $4$ for $b_{4,9}$.** Let $b_{4,9}(n)$ be the number of
 partitions of $n$ with no part divisible by $4$ or by $9$. For every natural number $n$,
