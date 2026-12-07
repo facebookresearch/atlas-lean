@@ -1,4 +1,4 @@
-# Affine Betweenness Structures
+# Line, flat and extension predicates for affine betweenness
 
 Affine betweenness structures, their unrestricted and finite unary expansion theories,
 lines, linearly regular flats, and linear extension, as defined by A. Kuusisto, J. Meyers,

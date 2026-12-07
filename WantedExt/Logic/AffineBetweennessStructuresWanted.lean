@@ -71,7 +71,8 @@ structure AffineBetweennessData (n : ℕ) where
     extendsLinearly m T ↔ ∃ S : Set (Point n), isRegularFlat m S ∧
       ∃ x ∈ S ∩ T, ∃ ε : ℝ, 0 < ε ∧ {u ∈ S | dist x u < ε} ⊆ T
 
-/-- Affine betweenness structures, their unrestricted and finite unary expansion theories,
+/-- **Line, flat and extension predicates for affine betweenness.**
+Affine betweenness structures, their unrestricted and finite unary expansion theories,
 lines, linearly regular flats, and linear extension, as defined by A. Kuusisto, J. Meyers,
 and J. Virtema, *Undecidable First-Order Theories of Affine Geometries*, Section 2.3,
 Logical Methods in Computer Science 9(4:26), 2013,
