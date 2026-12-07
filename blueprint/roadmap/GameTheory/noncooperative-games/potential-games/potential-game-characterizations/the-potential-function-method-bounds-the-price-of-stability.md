@@ -1,6 +1,6 @@
 # The potential function method bounds the price of stability
 
-Let $G$ be a finite cost game with social cost $C$ and an exact potential $\Phi$ such that $C(s)/A \le \Phi(s) \le B\, C(s)$ for all profiles $s$, with constants $A, B > 0$. Then every profile minimizing $\Phi$ is a pure Nash equilibrium $s$ with $C(s) \le AB \cdot C(s^*)$ for every profile $s^*$; in particular the price of stability is at most $AB$.
+Let $G$ be a finite cost game with nonempty strategy sets, social cost $C$ and an exact potential $\Phi$ such that $C(s)/A \le \Phi(s) \le B\, C(s)$ for all profiles $s$, with constants $A, B > 0$. Then every profile minimizing $\Phi$ is a pure Nash equilibrium $s$ with $C(s) \le AB \cdot C(s^*)$ for every profile $s^*$. If the minimum social cost is positive, the pure Nash price of stability exists and is at most $AB$.
 
 ## Proof sketch
 
