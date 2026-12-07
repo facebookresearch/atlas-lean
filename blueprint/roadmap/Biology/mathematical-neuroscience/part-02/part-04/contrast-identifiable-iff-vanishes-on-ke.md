@@ -5,11 +5,9 @@ a contrast `c` is identifiable from the mean voxel signal if and only if it vani
 null direction of `X`: its value is constant on all coefficient vectors giving the same
 prediction. No full column rank is required.
 
-In event-related fMRI, the intended application, with a specified causal, linear time-invariant
-response `h`, condition columns are predicted measurement responses
-`X i j = ∑ k, h (t i - e j k)`. The complete design includes nuisance columns and an intercept
-when appropriate. In the model `y = X *ᵥ β + ε`, mean-zero error makes `X *ᵥ β` the mean signal;
-it does not imply temporal independence.
+In event-related fMRI, the intended application, `X` is the design matrix, whose columns
+describe the experimental conditions, most often modelled by convolution with a haemodynamic
+response function, and the time series `y` of one voxel is modelled as `X *ᵥ β` plus an error `ε`.
 
 Source of the setting and of the block example, not of the general criterion: C. R. Pernet,
 "Misconceptions in the use of the General Linear Model applied to functional MRI", Frontiers in
