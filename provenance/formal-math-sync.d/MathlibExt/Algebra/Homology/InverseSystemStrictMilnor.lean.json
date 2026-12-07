@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemStrictMilnor.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "032135bcc5d2975edaa6c775187775df4d7a3abf5300150f6c62d583eb3bcf17",
+      "rationale": "Transfer the existing actual native Milnor row to strict-limit homology under earned lim-acyclic or bounded K-injective computation, with actual strict-map and coefficient row maps."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemInjectiveModels.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "9364a411964120c3b94083a0fc87a4d2fc5c6cf02575fb4dd4e74bc55b37c0eb",
+      "rationale": "Bind actual degreewise strict limit to the native tower limit and earn difference epimorphy and comparison on inverse-system injective degrees."
+    }
+  ]
+}

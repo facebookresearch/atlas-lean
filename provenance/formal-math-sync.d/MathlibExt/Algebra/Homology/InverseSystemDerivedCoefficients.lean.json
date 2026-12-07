@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemDerivedCoefficients.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "21196713b3ca7f1c131d17c0836906c00aae3e59aed529be47c98812f8aedebd",
+      "rationale": "Derive the actual coefficient limit comparison natively, prove its unit and connecting-sequence naturality and earn lim-acyclic coefficient images of injective system models."
+    }
+  ]
+}

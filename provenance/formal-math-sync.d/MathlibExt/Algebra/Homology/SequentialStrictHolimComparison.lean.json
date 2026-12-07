@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialStrictHolimComparison.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "02617d63767a98bac596a09728ce4f3e623b29c588f2d7e4c200050659df5eba",
+      "rationale": "Construct the actual chosen strict-limit-to-native-holim map and prove strict-tower and additive-coefficient naturality; an actual epi difference earns computation."
+    }
+  ]
+}

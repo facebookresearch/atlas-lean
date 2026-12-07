@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/InverseSystemHolimCoefficientDescent.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "1035b52fe28252f7ced4da9c9d1870799a7f2d4f1df884ee2925281a382d1762",
+      "rationale": "Descend the actual native cone/product coefficient map and compare actual derived-limit maps through earned factors; actual countable product preservation earns isomorphy."
+    }
+  ]
+}
