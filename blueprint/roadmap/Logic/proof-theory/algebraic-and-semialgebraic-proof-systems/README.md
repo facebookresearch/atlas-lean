@@ -20,3 +20,4 @@ Proof systems that reason with polynomial equations and inequalities, from the I
 - [Nonempty nullstellensatz Refutation iff](nonempty-nullstellensatz-refutation-iff.md)
 - [Exists satisfies comp label iff](exists-satisfies-comp-label-iff.md)
 - [Nonempty nullstellensatz Refutation iff not cnf Sat](nonempty-nullstellensatz-refutation-iff-2.md)
+- [Sum-of-squares certificate of nonnegativity](sum-of-squares-certificate-of-nonnegativity.md)

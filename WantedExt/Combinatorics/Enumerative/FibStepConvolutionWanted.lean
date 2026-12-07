@@ -28,6 +28,8 @@ are `compProdSum`, and ordinary generating functions are
 `MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven`.
 `compProdSum_pell_fib_trib` is proved in
 `MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTribCompProdSumPellFibTrib`.
+`compProdSum_pell_fibStep` is proved in
+`MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibStep`.
 Two printed statements are
 corrected, each found numerically and checked against the
 paper's own derivations: Theorem 8's inner coefficients
@@ -67,6 +69,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSum
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTribPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTribCompProdSumPellFibTrib
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibStep
 
 set_option autoImplicit false
 
@@ -138,31 +141,6 @@ theorem_wanted sum_trib_mul_tetra_eq (n : ℕ) :
     ∑ j ∈ Finset.range (n + 3), fibStep 3 j * fibStep 4 (n + 2 - j) =
       ∑ j ∈ Finset.range (n + 1), 2 ^ j *
         (fibStep 3 (n + 1 - j) - fibStep 4 (n - j))
-
-/-- **Triple convolution of Pell numbers with two consecutive Fibonacci step sequences.** Write
-$P_k$ for the Pell numbers ($P_0 = 0$, $P_1 = 1$, $P_{k+2} = 2P_{k+1} + P_k$), $F^{(s)}_k$ for
-the Fibonacci $s$-step numbers, and $\sum_{K(3,N)}$ for a sum over all
-$(k_1, k_2, k_3) \in \mathbb{N}^3$ with $k_1 + k_2 + k_3 = N$. For all natural numbers $m \ge 2$
-and $n \ge 1$,
-$$
-\sum_{K(3, n - 1)} P_{k_1} F^{(m-1)}_{k_2} F^{(m)}_{k_3} =
-\sum_{j=0}^{n} F^{(m-1)}_j \left(P_{n-j} - F^{(m)}_{n-j}\right) -
-\sum_{j=0}^{n-1} P_j F^{(m)}_{n-1-j}.
-$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 21. -/
-theorem_wanted compProdSum_pell_fibStep (m n : ℕ)
-    (hm : 2 ≤ m) (hn : 1 ≤ n) :
-    compProdSum
-        (fun i k => ![fun t => (MetaMathlibExt.pellNumber t : ℤ),
-          fibStep (m - 1), fibStep m] i k) (n - 1) =
-      ∑ j ∈ Finset.range (n + 1), fibStep (m - 1) j *
-          ((MetaMathlibExt.pellNumber (n - j) : ℤ) -
-            fibStep m (n - j)) -
-        ∑ j ∈ Finset.range n,
-          (MetaMathlibExt.pellNumber j : ℤ) * fibStep m (n - 1 - j)
 
 /-- **Convolution of the Pell numbers with the Fibonacci numbers.** Let $\mathcal{P}_j$ be the
 Pell numbers ($\mathcal{P}_0 = 0$, $\mathcal{P}_1 = 1$,
