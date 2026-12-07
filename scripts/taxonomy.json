@@ -23033,6 +23033,7 @@
   "WantedExt/Biology/ReplicatorVolumeConservationWanted": {"to": "Biology/population-dynamics", "title": "Replicator dynamics"},
   "WantedExt/Biology/ReproductionNumberRatioWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Transmission advantage of an emerging variant"},
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
+  "WantedExt/Biology/RadiationModelWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/SIRDPolicyUnconfoundednessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
   "WantedExt/Biology/PrionCompetitiveExclusionWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
   "WantedExt/Biology/ProfileLikelihoodPredictionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
