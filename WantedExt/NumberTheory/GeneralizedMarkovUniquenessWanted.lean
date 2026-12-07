@@ -30,6 +30,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessParent
 public import MathlibExt.NumberTheory.GeneralizedMarkovPrimePowerDiscriminant
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleOfCongruenceCountLeTwo
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTriplePrime
 
 namespace MetaMathlibExt
 
@@ -47,15 +48,6 @@ public theorem HasUniqueMaxGenMarkovTriple.isGenMarkovNumber {k b : ℕ}
     (h : HasUniqueMaxGenMarkovTriple k b) : IsGenMarkovNumber k b := by
   obtain ⟨a, c, h, -⟩ := h
   exact ⟨a, c, h⟩
-
-/-- **Generalized Markov numbers $p$ and $2p$ are unique maxima.** Let $k$ be a natural number
-and $p$ a prime. If $b$ is a $k$-generalized Markov number with $b = p$ or $b = 2p$, then $b$ is
-the maximum of a unique $k$-generalized Markov triple up to order.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 1.6. -/
-public theorem_wanted hasUniqueMaxGenMarkovTriple_prime {k b p : ℕ} (hb : IsGenMarkovNumber k b)
-    (hp : p.Prime) (hbp : b = p ∨ b = 2 * p) : HasUniqueMaxGenMarkovTriple k b
 
 /-- **Uniqueness for prime powers $p^m$ and $2p^m$ under conditions on $k$.** Let $k$ and $m$ be
 natural numbers with $m \ge 2$ and let $p$ be a prime. Suppose that $k = 2$; or that $k \ge 4$ is
