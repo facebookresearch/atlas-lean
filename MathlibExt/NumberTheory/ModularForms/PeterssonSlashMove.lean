@@ -25,6 +25,10 @@ the Hecke operators `T_p` that moves one coset representative across the pairing
 `H = Γ₀(N) ⊓ ±Γ(p²) ≤ H' = Γ₀(N) ⊓ ±Γ(p)` of
 `CuspForm.setIntegral_petersson_slash_eq_adjugate_of_le`.
 
+`CuspForm.setIntegral_petersson_slash_eq_adjugate` is the `Γ₀(N)`, weight-2 form of
+`⟨f ∣ α, g⟩ = ⟨f, g ∣ α⁻¹⟩` for `α ∈ GL₂(ℝ)⁺`: in weight `2` the scalar `det A` acts trivially, so
+the slash by `adj A = (det A) A⁻¹` is the slash by `A⁻¹`.
+
 `CuspForm.map_intMatrixToGL_mul`, `CuspForm.map_intMatrixToGL_coe_eq_mapGL`,
 `CuspForm.det_map_intMatrixToGL` and `CuspForm.map_intMatrixToGL_mul_mapGL` describe the images in
 `GL(2, ℝ)` of integral matrices of nonzero determinant;
@@ -178,7 +182,14 @@ matrix of positive determinant, with image `α` in `GL(2, ℝ)`, and let `H ≤ 
 `SL(2, ℤ)` with `-1 ∈ H`, `H` of finite index, such that `H ≤ conjGL H' α⁻¹` (the conjugate of
 `H'` by `A`), `H'` and `conjGL H' α⁻¹` lie in `Γ₀(N)`, and every `γ ∈ H'` has `A γ = δ A` for some
 `δ ∈ SL(2, ℤ)`. Then for cusp forms `f, g` of weight `2` on `Γ₀(N)`, the integrals over
-`gammaFundamentalSet H` of `petersson 2 (f ∣ A) g` and `petersson 2 f (g ∣ adj A)` agree. -/
+`gammaFundamentalSet H` of `petersson 2 (f ∣ A) g` and `petersson 2 f (g ∣ adj A)` agree, where
+`petersson 2 F G τ = conj (F τ) * G τ * (Im τ)²`, `∣` is the weight-2 slash by `α` and by the
+image of `adj A` in `GL(2, ℝ)`, and the integrals are for the hyperbolic measure `dx dy / y²` on
+`ℍ`.
+
+Source: J. S. Milne, *Modular Functions and Modular Forms*, version 1.31 (2017), Lemma 5.22
+(p. 76) and the remark after it (p. 77), at level one; this form, for subgroups `H ≤ H'` of
+`SL(2, ℤ)` in `Γ₀(N)`, is derived here. No source cited here states this step. -/
 theorem setIntegral_petersson_slash_eq_adjugate_of_le [NeZero N]
     {A : Matrix (Fin 2) (Fin 2) ℤ} (hdet : 0 < A.det)
     {H H' : Subgroup SL(2, ℤ)} [H.FiniteIndex] (hHH' : H ≤ H')
@@ -249,14 +260,12 @@ cusp forms of weight `2` on `Γ₀(N)`. With `H = Γ₀(N) ⊓ ±Γ(p²)` and `D
 `∫_{D_H} petersson 2 (f ∣ A) g = ∫_{D_H} petersson 2 f (g ∣ adj A)`,
 
 where `petersson 2 F G τ = conj (F τ) * G τ * (Im τ)²`, `∣` is the weight-2 slash by the images in
-`GL(2, ℝ)` of `A` and of its adjugate `adj A`, and the integrals are for the hyperbolic measure on
-`ℍ`.
-
-This is the `Γ₀(N)`, weight-2 form of `⟨f ∣ α, g⟩ = ⟨f, g ∣ α⁻¹⟩` for `α ∈ GL₂(ℝ)⁺`: in weight
-`2` the scalar `det A` acts trivially, so the slash by `adj A = (det A) A⁻¹` is the slash by `A⁻¹`.
+`GL(2, ℝ)` of `A` and of its adjugate `adj A`, and the integrals are for the hyperbolic measure
+`dx dy / y²` on `ℍ`.
 
 Source: J. S. Milne, *Modular Functions and Modular Forms*, version 1.31 (2017), Lemma 5.22
-(p. 76) and the remark after it (p. 77), at level one. -/
+(p. 76) and the remark after it (p. 77), at level one; the `Γ₀(N)` case is derived here. No
+source cited here states this step. -/
 theorem setIntegral_petersson_slash_eq_adjugate [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
     ∫ τ in gammaFundamentalSet (Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne),
         petersson 2 (⇑f ∣[(2 : ℤ)] glZ A (by rw [hdet]; exact_mod_cast hp.ne_zero)) ⇑g τ =
