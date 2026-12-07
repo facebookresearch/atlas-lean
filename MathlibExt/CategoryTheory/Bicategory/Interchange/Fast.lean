@@ -21,7 +21,7 @@ public meta section
 
 `interchange'` uses the same proof-producing procedure as `interchange`
 (`Interchange/Prove.lean`): collection with true strand-interval trace
-via `Item`/`collect`, geodesic reduction of inverse pairs via
+via `Item`/`collect`, bounded recognized inverse-pair reduction via
 `reduceWord`, bounded backtracking search for a disjoint-interval
 commutation sequence, and kernel-checked replay via `swap_blocks`,
 `cancel_block`, and coherence bridges `byBicategory`.
@@ -34,7 +34,8 @@ equal copies at distinct strand positions — non-strict search cannot
 distinguish the copies and explores factorial permutations. Strict
 matching distinguishes them by interval, so when it succeeds the second
 search is pure waste. This scheduling avoids factorial behavior on such
-goals while preserving completeness via fallback.
+goals while retaining the bounded non-strict fallback when strict search
+finds no candidate. No geodesic or completeness theorem is asserted.
 
 Soundness is unchanged: every step is a real proof built by `replay`, and
 the assembled term is `isDefEq`-checked against the goal before assignment
