@@ -7,6 +7,7 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 - [Molecular foundations](molecular-foundations/README.md): amino-acid charge and titration, binding equilibria, membrane partitioning and laboratory measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.
 - [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
 - [Molecular biophysics](molecular-biophysics/README.md): reduced aggregation kinetics and irreversibility inferred from semi-Markov waiting-time statistics.
+- [Nitrogen balance](nitrogen-balance/README.md): nitrogen intake against losses, the intake that gives zero balance, and the nitrogen-to-protein factor.
 - [Spatial biochemistry](spatial-biochemistry/README.md): narrow escape and surface capture, diffusion across a semi-permeable barrier and reaction-controlled droplet exchange.
 - [Biomaterials and transport](biomaterials-and-transport/README.md): polymer networks and swelling, diffusion and release models, responsive materials, and tissue adhesion.
 - [Immune and nucleic-acid engineering](immune-and-nucleic-acid-engineering/README.md): non-procedural pathway concepts, model-qualified therapeutic findings and structural-nanomedicine research questions.
