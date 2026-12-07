@@ -1,4 +1,4 @@
-# Pattern-avoidance conjecture for binary search trees
+# Pattern-avoidance conjecture for binary search trees, as a statement to prove.
 
 The *pattern-avoidance conjecture* (Chalermsook, Goswami, Kozma, Mehlhorn and Saranurak, FOCS 2015) asserts that for every fixed permutation $\pi$ there is a constant $c_\pi$ such that every $\pi$-avoiding permutation access sequence $X \in S_n$, served from any initial tree, satisfies $\mathrm{OPT}(X) \le c_\pi\, n$, i.e. pattern-avoiding inputs have $O(1)$ optimal amortized cost per access.
 
@@ -11,7 +11,7 @@ Statement prerequisites:
 
 ## Remarks
 
-The source's claims beyond the statement above. Berendsohn, Kozma and Opler (STOC 2024, abstract) write that Chalermsook, Goswami, Kozma, Mehlhorn and Saranurak "conjectured that the amortized search cost of an optimal binary search tree (BST) is constant whenever the search sequence is pattern-avoiding", and that "we resolve the conjecture, showing a tight $O(1)$ bound".
+The source's claims beyond the statement above. Berendsohn, Kozma and Opler (STOC 2024, abstract) write that Chalermsook, Goswami, Kozma, Mehlhorn and Saranurak "conjectured that the amortized search cost of an optimal binary search tree (BST) is constant whenever the search sequence is pattern-avoiding", and that "we resolve the conjecture, showing a tight $O(1)$ bound". They add that "any candidate online BST (e.g., splay trees or greedy trees) must match this optimum, but current analysis techniques only give superconstant bounds".
 
 ## Sources
 
