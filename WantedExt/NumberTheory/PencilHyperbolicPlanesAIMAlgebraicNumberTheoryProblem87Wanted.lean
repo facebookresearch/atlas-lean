@@ -49,9 +49,12 @@ the conditional variant with `X(k) ≠ ∅`, not a resolution of Question 3(b) a
 
 open Matrix
 
-/-- The intersection `f₁ = f₂ = 0` of the quadrics `fᵢ(x) = xᵀ Mᵢ x` (`Matrix.toQuadraticForm' Mᵢ`)
-in `ℙ⁷` is nonsingular: at every nonzero common zero over an algebraic closure of `k`, the gradients
-`2 M₁ x` and `2 M₂ x` are linearly independent. -/
+/-- Nonsingularity of the intersection `f₁ = f₂ = 0` of the quadrics `fᵢ(x) = xᵀ Mᵢ x`
+(`Matrix.toQuadraticForm' Mᵢ`) in `ℙ⁷`, stated through the matrices: at every nonzero common zero
+`x` over an algebraic closure of `k`, the vectors `M₁ x` and `M₂ x` are linearly independent. This
+matches the Jacobian criterion (gradients `2 Mᵢ x`) when the `Mᵢ` are symmetric and `k` has
+characteristic other than `2`, as in `pencilWithCommonZeroSplitsThreeHyperbolicPlanes`; neither is
+assumed here. -/
 def IsNonsingularPencil {k : Type*} [Field k] (M₁ M₂ : Matrix (Fin 8) (Fin 8) k) : Prop :=
   ∀ x : Fin 8 → AlgebraicClosure k, x ≠ 0 →
     (M₁.map (algebraMap k (AlgebraicClosure k))).toQuadraticForm' x = 0 →
@@ -60,12 +63,15 @@ def IsNonsingularPencil {k : Type*} [Field k] (M₁ M₂ : Matrix (Fin 8) (Fin 8
       ![M₁.map (algebraMap k (AlgebraicClosure k)) *ᵥ x,
         M₂.map (algebraMap k (AlgebraicClosure k)) *ᵥ x]
 
-/-- The conditional variant of AIM Question 3(b), with a nontrivial common zero over `k` (the local
-theorem of Heath-Brown and Colliot-Thélène): over every `p`-adic field `k`, if `f₁ = xᵀ M₁ x` and
-`f₂ = xᵀ M₂ x` (`M₁, M₂` symmetric) define a nonsingular intersection in `ℙ⁷` with a nontrivial
-common zero over `k`, then some nondegenerate form `λ f₁ + μ f₂` of the pencil splits off three
-hyperbolic planes, i.e. has a `3`-dimensional totally isotropic subspace. Question 3(b) as printed
-omits the common-zero hypothesis. -/
+/-- The conditional variant of AIM Question 3(b), with a nontrivial common zero over `k`: over every
+`p`-adic field `k`, if `f₁ = xᵀ M₁ x` and `f₂ = xᵀ M₂ x` (`M₁, M₂` symmetric) define a nonsingular
+intersection in `ℙ⁷` with a nontrivial common zero over `k`, then some nondegenerate form
+`λ f₁ + μ f₂` of the pencil splits off three hyperbolic planes, i.e. has a `3`-dimensional totally
+isotropic subspace. Question 3(b) as printed omits the common-zero hypothesis. Not proved here: this
+is Colliot-Thélène's Théorème 7.3(b) (arXiv:2208.04121v4), whose preceding paragraph credits
+Heath-Brown with it when the residue field of `k` has at least `32` elements; Heath-Brown's Theorem
+2 as printed gives a form `a₁ f₁ + a₂ f₂` containing three hyperbolic planes, without saying that it
+is nondegenerate. -/
 def pencilWithCommonZeroSplitsThreeHyperbolicPlanes : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [Algebra ℚ_[p] k] [FiniteDimensional ℚ_[p] k]
     (M₁ M₂ : Matrix (Fin 8) (Fin 8) k), M₁.IsSymm → M₂.IsSymm → IsNonsingularPencil M₁ M₂ →

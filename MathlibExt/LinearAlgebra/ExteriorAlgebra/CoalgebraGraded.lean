@@ -118,7 +118,7 @@ theorem augmentation_degree_zero (a : ⋀[R]^0 M) :
 
 theorem augmentation_ιMulti_positive (n : ℕ) (w : Fin (n + 1) → M) :
     ε (ιMulti R (n + 1) w) = 0 := by
-  rw [ιMulti_succ_apply, map_mul, augmentation_ι, zero_mul]
+  rw [ιMulti_succ_apply, map_mul, algebraMapInv_ι, zero_mul]
 
 /-- Let R be a commutative ring and M an R-module with additive inverses. Write
 E=ExteriorAlgebra(R,M), Eₙ=∧ⁿ_RM and Tₙ=⊕ₚ₊q₌ₙ(Eₚ⊗_RE_q). For every a ∈ E,
@@ -427,7 +427,7 @@ theorem gradedCoproduct_leftCounit (n : ℕ) :
     intro a
     change π n (TensorProduct.lid R E ((ε).toLinearMap.rTensor E
       (coproduct R M ((show ⋀[R]^n M from a) : E)))) = a
-    rw [augmentation_rTensor_coproduct, TensorProduct.lid_tmul, one_smul]
+    rw [rTensor_algebraMapInv_coproduct, TensorProduct.lid_tmul, one_smul]
     exact exteriorPower.projection_subtype_apply R M n (show ⋀[R]^n M from a))
 
 theorem gradedCoproduct_rightCounit (n : ℕ) :
@@ -444,7 +444,7 @@ theorem gradedCoproduct_rightCounit (n : ℕ) :
     intro a
     change π n (TensorProduct.rid R E ((ε).toLinearMap.lTensor E
       (coproduct R M ((show ⋀[R]^n M from a) : E)))) = a
-    rw [augmentation_lTensor_coproduct, TensorProduct.rid_tmul, one_smul]
+    rw [lTensor_algebraMapInv_coproduct, TensorProduct.rid_tmul, one_smul]
     exact exteriorPower.projection_subtype_apply R M n (show ⋀[R]^n M from a))
 
 /-- Let R be a commutative ring and M an R-module with additive inverses. Write

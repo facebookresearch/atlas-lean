@@ -10,13 +10,12 @@ Hence the rate-distortion function of the source $N(0, \sigma^2)$ under squared 
 laws of $(X, \hat X)$ with source marginal $N(0, \sigma^2)$ and $\mathbb E (X - \hat X)^2 \le D$, is at most
 $\tfrac12 \log_2(\sigma^2 / D)$.
 
-The mutual information is symmetric, and $I(\hat X; \hat X + Z) = \tfrac12 \log_2\big(1 + (\sigma^2 - D)/D\big)$ for the Gaussian
-input that attains the [capacity of the scalar Gaussian channel](../../channel-coding/scalar-gaussian-channel/capacity-of-the-scalar-additive-gaussian-noise-channel.md)
-with power $\sigma^2 - D$ and noise variance $D$.
+The mutual information is symmetric, and $I(\hat X; \hat X + Z) = \tfrac12 \log_2\big(1 + (\sigma^2 - D)/D\big)$ by the [mutual information of a Gaussian input through a scalar Gaussian channel](../../channel-coding/gaussian-mimo-channel/log-determinant-mutual-information-of-a-gaussian/measure-mutual-information-gaussian-inpu-5.md)
+with gain $1$, input variance $\sigma^2 - D$ and noise variance $D$.
 
 ## Proof depends on
 
-- [Capacity of the scalar additive Gaussian noise channel](../../channel-coding/scalar-gaussian-channel/capacity-of-the-scalar-additive-gaussian-noise-channel.md)
+- [Measure Mutual Information gaussian Input fin one](../../channel-coding/gaussian-mimo-channel/log-determinant-mutual-information-of-a-gaussian/measure-mutual-information-gaussian-inpu-5.md)
 
 ## Sources
 

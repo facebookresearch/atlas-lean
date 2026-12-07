@@ -1,6 +1,6 @@
 # Gale–Stewart games
 
-Two players alternately choose moves `x 0, x 1, x 2, …` from a set `A`, each seeing all earlier moves; player I wins if the play lies in the payoff set `S ⊆ A^ℕ`. A strategy maps finite histories to moves, and `S` is determined if one player has a winning strategy. The Gale–Stewart theorem says that open and closed payoff sets are determined; standard proofs of the Borel and projective determinacy theorems (Martin's for Borel sets, Martin–Steel's for projective sets under Woodin cardinals) reduce the game at hand to a closed game on a larger set of moves.
+Two players alternately choose moves `x 0, x 1, x 2, …` from a set `A`, each seeing all earlier moves; player I wins if the play lies in the payoff set `S ⊆ A^ℕ`. A strategy maps finite histories to moves, and `S` is determined if one player has a winning strategy. The Gale–Stewart theorem says that, for nonempty `A`, open and closed payoff sets are determined. In Woodin's account, Martin's proof of Borel determinacy and the large-cardinal arguments for projective sets use auxiliary **open** games on a larger set of moves (Woodin, *The continuum hypothesis, Part I*, Notices AMS 48 (2001), pp. 572–573).
 
 - [Determined game](determined.md)
 - [Following a strategy at the turns of one parity](follows.md)
@@ -22,3 +22,5 @@ Two players alternately choose moves `x 0, x 1, x 2, …` from a set `A`, each s
 - [Non-determined games](../non-determined-games/README.md): with the axiom of choice, the Gale–Stewart theorem cannot be extended to all payoff sets.
 - [Borel and analytic determinacy](../borel-and-analytic-determinacy/README.md): Martin's extensions of the theorem to Borel and, under a measurable cardinal, analytic payoff sets.
 - [Banach–Mazur game](../../../Topology/descriptive-set-theory/banach-mazur-game/README.md): a topological game on the reals, whose determinacy is tied to the property of Baire.
+- [Zermelo determinacy of finite two-person win-lose games](../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/perfect-information-refinements/zermelo-determinacy-of-finite-two-person-win-lose-games.md): the finite case, games of perfect information on a finite tree, where recursion on the tree gives the winner.
+- [Parity games](../../../TheoryOfComputation/omega-automata-and-games/parity-games/README.md): infinite games on finite graphs with a parity winning condition, which are positionally determined.

@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.RowCol
 public import Mathlib.Algebra.Group.Units.Defs
 
 /-!
@@ -106,18 +107,13 @@ section Row
 
 variable {J : Type m} [Fintype J] [DecidableEq J] (u v : J → A)
 
-/-- For a family u:J → A, normalizedRow u is the singleton-by-J matrix with entry (⋆,j)=u(j). -/
-def normalizedRow : Matrix PUnit J A := Matrix.of (fun _ j => u j)
-
-/-- For a family v:J → A, normalizedColumn v is the J-by-singleton matrix with entry (j,⋆)=v(j). -/
-def normalizedColumn : Matrix J PUnit A := Matrix.of (fun j _ => v j)
 omit [DecidableEq J] in
 theorem normalizedRow_mul_column (h : (∑ j, u j * v j) = 1) :
-    normalizedRow u * normalizedColumn v = 1 := by
+    replicateRow PUnit u * replicateCol PUnit v = 1 := by
+  rw [Matrix.replicateRow_mul_replicateCol]
   ext i j
   cases i
   cases j
-  rw [Matrix.mul_apply]
   change (∑ t : J, u t * v t) = 1
   exact h
 
@@ -127,22 +123,22 @@ by {⋆}⊕J, with W⁻¹=W. The singleton index may occupy a universe independe
 nonemptiness assumption on J is added. -/
 def normalizedFrameUnit (h : (∑ j, u j * v j) = 1) :
     (Matrix (PUnit ⊕ J) (PUnit ⊕ J) A)ˣ :=
-  splitInvolutionUnit (normalizedRow u) (normalizedColumn v)
+  splitInvolutionUnit (replicateRow PUnit u) (replicateCol PUnit v)
     (normalizedRow_mul_column u v h)
 
 @[simp]
 theorem normalizedFrameUnit_val (h : (∑ j, u j * v j) = 1) :
     (normalizedFrameUnit u v h).val =
-      fromBlocks 0 (normalizedRow u) (normalizedColumn v)
-        (1 - normalizedColumn v * normalizedRow u) := rfl
+      fromBlocks 0 (replicateRow PUnit u) (replicateCol PUnit v)
+        (1 - replicateCol PUnit v * replicateRow PUnit u) := rfl
 
 -- keeps the stored inverse-field getter for rw; Units.inv_eq_val_inv simplifies its left-hand
 -- side
 @[simp, nolint simpNF]
 theorem normalizedFrameUnit_inv (h : (∑ j, u j * v j) = 1) :
     (normalizedFrameUnit u v h).inv =
-      fromBlocks 0 (normalizedRow u) (normalizedColumn v)
-        (1 - normalizedColumn v * normalizedRow u) := rfl
+      fromBlocks 0 (replicateRow PUnit u) (replicateCol PUnit v)
+        (1 - replicateCol PUnit v * replicateRow PUnit u) := rfl
 
 @[simp]
 theorem normalizedFrameUnit_val_inl_inl (h : (∑ j, u j * v j) = 1)
@@ -197,7 +193,8 @@ theorem normalizedFrameUnit_conjugateCorner (h : (∑ j, u j * v j) = 1) (x : A)
     fromBlocks (0 : Matrix PUnit PUnit A) (0 : Matrix PUnit J A) (0 : Matrix J PUnit A) X)
   ext i j
   rw [Matrix.mul_apply]
-  simp only [normalizedRow, normalizedColumn, Matrix.mul_apply, Matrix.of_apply, Fintype.sum_unique]
+  simp only [Matrix.replicateRow, Matrix.replicateCol, Matrix.mul_apply, Matrix.of_apply,
+    Fintype.sum_unique]
 
 end Row
 

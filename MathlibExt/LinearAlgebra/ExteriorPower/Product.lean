@@ -63,13 +63,6 @@ private def productRegroupEquiv :
   (DirectSum.lequivCongrLeft R (Equiv.sigmaFiberEquiv (fun p : ℕ × ℕ => p.1 + p.2)).symm).trans
     (DirectSum.sigmaLcurryEquiv R (δ := fun (n : ℕ) (p : Fiber n) => β p.val))
 
-private theorem productRegroupEquiv_of (i j : ℕ) (z : (⋀[R]^i M) ⊗[R] (⋀[R]^j N)) :
-    productRegroupEquiv R M N (DirectSum.of β (i, j) z) =
-      DirectSum.of (productPieces R M N) (i + j)
-        (DirectSum.of (fun p : Fiber (i + j) => β p.val) ⟨(i, j), rfl⟩ z) := by
-  change DirectSum.sigmaFiberAddEquiv (fun p : ℕ × ℕ => p.1 + p.2) (DirectSum.of β (i, j) z) = _
-  exact DirectSum.sigmaFiberAddEquiv_of _ _ _
-
 private def productTotalEquiv : ExteriorAlgebra R (M × N) ≃ₗ[R] (⨁ n : ℕ, productPieces R M N n) :=
   (productBigEquiv R M N).trans (productRegroupEquiv R M N)
 
@@ -84,7 +77,10 @@ private theorem productTotalEquiv_mixed (i j : ℕ) (x : ⋀[R]^i M) (y : ⋀[R]
   simp only [LinearEquiv.trans_apply, AlgEquiv.toLinearEquiv_apply, AlgEquiv.apply_symm_apply]
   rw [GradedTensorProduct.auxEquiv_tmul, DirectSum.decompose_coe, DirectSum.decompose_coe]
   rw [← DirectSum.lof_eq_of R, ← DirectSum.lof_eq_of R, TensorProduct.directSum_lof_tmul_lof,
-    DirectSum.lof_eq_of, productRegroupEquiv_of]
+    DirectSum.lof_eq_of]
+  change DirectSum.sigmaFiberAddEquiv (fun p : ℕ × ℕ => p.1 + p.2)
+      (DirectSum.of β (i, j) (x ⊗ₜ[R] y)) = _
+  exact DirectSum.sigmaFiberAddEquiv_of _ _ _
 
 private theorem productTotalEquiv_symm_mixed (n : ℕ)
     (p : {p : ℕ × ℕ // p.1 + p.2 = n}) (x : ⋀[R]^p.val.1 M) (y : ⋀[R]^p.val.2 N) :

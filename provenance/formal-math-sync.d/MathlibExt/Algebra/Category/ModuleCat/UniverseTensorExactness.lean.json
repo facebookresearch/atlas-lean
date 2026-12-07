@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Category/ModuleCat/UniverseTensorExactness.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c2577f08f23a6811188648390d09202e18d0c9314b19aa63d9b64f8255156157", "rationale": "Transports the tensor-Hom adjunction along the lifted-scalar module equivalence to obtain a closed monoidal structure and tensor colimit preservation in the larger coefficient universe. The closed structure is instance-reducible; no arbitrary tensor-kernel preservation is claimed.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "eb2f4339785251fb60306bae62d15e0d9da27d177659f37071a0023c5085a04d"}
+  ]
+}

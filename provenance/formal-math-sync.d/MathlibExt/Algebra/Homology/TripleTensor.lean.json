@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/TripleTensor.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "5cbe8b90737a1b00a17fadb2f96c6628ebce14834ae15e499cb14b0fd23db505",
+      "rationale": "Give mathematical documentation of tridegree inclusions, tensor-map naturality and component associators under the actual coproduct-existence and preservation hypotheses. Preserve the independent category/index worlds, complex-shape signs and original author/license notices.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3ff9f4002166e4a2986340c1027b6bd9b4312bd06d92ba2ddc2f55a0dccc6286"
+    }
+  ]
+}

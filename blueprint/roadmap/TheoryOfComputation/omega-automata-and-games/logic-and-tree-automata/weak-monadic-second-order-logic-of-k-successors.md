@@ -9,6 +9,20 @@ second-order variables range over *finite* sets of words. The logic S$k$S is the
 arbitrary sets of words. A set of tuples of finite sets of words is *definable* in WS$k$S if it is the set of assignments to
 the free variables of some formula that satisfy it.
 
+## Depends on
+
+- [Nodes of the `k`-ary tree](wsks-syntax-and-semantics/node.md)
+- [Terms of WSkS](wsks-syntax-and-semantics/term.md)
+- [Formulas of WSkS](wsks-syntax-and-semantics/formula.md)
+- [Evaluation of terms](wsks-syntax-and-semantics/eval.md)
+- [Satisfaction in WSkS](wsks-syntax-and-semantics/realize.md)
+- [Satisfaction in SkS](wsks-syntax-and-semantics/realize-strong.md)
+- [WSkS-definable sets](wsks-syntax-and-semantics/wsk-sdefinable.md)
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and M. Tommasi, *Tree Automata Techniques and Applications*, 2008, <https://inria.hal.science/hal-03367725>: Sections 3.3.1 (syntax) and 3.3.2 (semantics, and the remark on S$k$S), and Definition 3.3.2.

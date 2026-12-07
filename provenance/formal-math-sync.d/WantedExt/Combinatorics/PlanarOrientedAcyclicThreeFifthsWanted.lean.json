@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/PlanarOrientedAcyclicThreeFifthsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b8a5c58d47d4127abf84614b77e72801d39fae114566925f2f57d1da84b2a583", "rationale": "Re-export the oriented-graph definitions and the proved counterexample to the three-fifths conjecture from MathlibExt under their original names.", "upstream_sha256": "421e793adb3c8a6aafbc685f8ebfd3ced84a563fea2b803d9771a565246fd20e"}
+  ]
+}

@@ -38,6 +38,7 @@ variable {X Y : C} [ComonObj X]
 
 For an epic `q : X → Y` from a comonoid, target comultiplication and counit maps commuting
 with `q` inherit both counit laws and coassociativity. -/
+@[instance_reducible]
 def ofEpi (q : X ⟶ Y) [Epi q] (delta : Y ⟶ Y ⊗ Y) (epsilon : Y ⟶ 𝟙_ C)
     (hδ : q ≫ delta = (ComonObj.comul (X := X)) ≫ (q ⊗ₘ q))
     (hε : q ≫ epsilon = (ComonObj.counit (X := X))) : ComonObj Y where

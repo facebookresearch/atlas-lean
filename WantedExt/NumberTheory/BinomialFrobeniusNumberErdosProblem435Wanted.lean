@@ -37,7 +37,8 @@ no code imported).
 def IsBinomialCombination (n : ℕ) (m : ℤ) : Prop :=
   ∃ c : ℕ → ℕ, m = ∑ i ∈ Finset.Ico 1 n, (c i : ℤ) * (n.choose i : ℤ)
 
-/-- `∑_{p ∣ n} (∑_{1 ≤ d ≤ v_p(n)} C(n, p^d)) (p - 1) - n`. -/
+/-- `∑_{p ∣ n} (∑_{1 ≤ d ≤ v_p(n)} C(n, p^d)) (p - 1) - n`, with `p` ranging over the prime factors
+of `n` (none for `n = 0`). -/
 def binomialFrobeniusFormula (n : ℕ) : ℤ :=
   (∑ p ∈ n.primeFactors,
     (∑ d ∈ Finset.Icc 1 (n.factorization p), (n.choose (p ^ d) : ℤ)) * ((p : ℤ) - 1)) - n

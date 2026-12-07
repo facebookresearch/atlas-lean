@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Preadditive/LocallyFiniteSplitCoproduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9c9de6fcdd18d0731c7bf6d5ea8cbd8cbcff7dd4436ab3ae9c87005b8b124672", "rationale": "Finite complete sums of orthogonal split maps invert coproduct descent in a preadditive category. Moves the original general API to the preadditive hierarchy, retains its source-origin fingerprints, derives the support bound, and keeps the old module as a public compatibility import.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "c2b326ea94cfd5648682303aa512a84ea4a8af57d3261ca412d6b4f2d1b16d93"}
+  ]
+}

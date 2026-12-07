@@ -33,80 +33,14 @@ open Entry9IiGeneralizedbellgeneratingDefining (generalizedBellGenerating)
 private theorem choose_helper (p j : ℕ) (h : j ≤ p) :
     ((p - j : ℕ) : ℚ) * (Nat.choose p j : ℚ)
       = (p : ℚ) * (Nat.choose (p - 1) j : ℚ) := by
-  rcases eq_or_lt_of_le h with hjp | hlt
-  · rw [hjp, Nat.sub_self, Nat.cast_zero, zero_mul]
-    by_cases hp : p = 0
-    · subst hp; simp
-    · have hz : (p - 1).choose p = 0 := Nat.choose_eq_zero_of_lt (by omega)
-      rw [hz, Nat.cast_zero, mul_zero]
-  · have h1 : j ≤ p - 1 := by omega
-    have e1 := Nat.choose_mul_factorial_mul_factorial h
-    have e2 := Nat.choose_mul_factorial_mul_factorial h1
-    have c1 : (Nat.choose p j : ℚ) * (Nat.factorial j : ℚ) * (Nat.factorial (p - j) : ℚ)
-        = (Nat.factorial p : ℚ) := by exact_mod_cast e1
-    have c2 : (Nat.choose (p - 1) j : ℚ) * (Nat.factorial j : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ)
-        = (Nat.factorial (p - 1) : ℚ) := by exact_mod_cast e2
-    have hsub : p - j - 1 = p - 1 - j := by omega
-    have hfact1 : (Nat.factorial (p - j) : ℚ)
-        = ((p - j : ℕ) : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ) := by
-      have e : p - j = (p - 1 - j) + 1 := by omega
-      rw [e, Nat.factorial_succ]
-      push_cast
-      ring
-    have hfact2 : (Nat.factorial p : ℚ) = (p : ℚ) * (Nat.factorial (p - 1) : ℚ) := by
-      have e : p = (p - 1) + 1 := by omega
-      rw [e, Nat.factorial_succ]
-      push_cast
-      ring
-    have jf : (Nat.factorial j : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j)
-    have mf : (Nat.factorial ((p - 1) - j) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have key1 : ((p - j : ℕ) : ℚ) * (Nat.choose p j : ℚ) * (Nat.factorial j : ℚ)
-          * (Nat.factorial ((p - 1) - j) : ℚ) = (Nat.factorial p : ℚ) := by
-      have : (Nat.factorial j : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ) * ((p - j : ℕ) : ℚ)
-          = (Nat.factorial j : ℚ) * (Nat.factorial (p - j) : ℚ) := by
-        rw [hfact1]; ring
-      calc ((p - j : ℕ) : ℚ) * (Nat.choose p j : ℚ) * (Nat.factorial j : ℚ)
-              * (Nat.factorial ((p - 1) - j) : ℚ)
-          = (Nat.choose p j : ℚ) * ((Nat.factorial j : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ)
-              * ((p - j : ℕ) : ℚ)) := by ring
-        _ = (Nat.choose p j : ℚ) * ((Nat.factorial j : ℚ) * (Nat.factorial (p - j) : ℚ)) := by
-            rw [this]
-        _ = (Nat.factorial p : ℚ) := by rw [← c1]; ring
-    have key2 : (p : ℚ) * (Nat.choose (p - 1) j : ℚ) * (Nat.factorial j : ℚ)
-          * (Nat.factorial ((p - 1) - j) : ℚ) = (Nat.factorial p : ℚ) := by
-      calc (p : ℚ) * (Nat.choose (p - 1) j : ℚ) * (Nat.factorial j : ℚ)
-              * (Nat.factorial ((p - 1) - j) : ℚ)
-          = (p : ℚ) * ((Nat.choose (p - 1) j : ℚ) * (Nat.factorial j : ℚ)
-              * (Nat.factorial ((p - 1) - j) : ℚ)) := by ring
-        _ = (p : ℚ) * (Nat.factorial (p - 1) : ℚ) := by rw [c2]
-        _ = (Nat.factorial p : ℚ) := hfact2.symm
-    have hfac : (Nat.factorial j : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ) ≠ 0 :=
-      mul_ne_zero jf mf
-    have heq : (((p - j : ℕ)) : ℚ) * (Nat.choose p j : ℚ)
-          * ((Nat.factorial j : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ))
-          = (p : ℚ) * (Nat.choose (p - 1) j : ℚ)
-          * ((Nat.factorial j : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ)) := by
-      have k1 := key1
-      have k2 := key2
-      have r1 : ((p - j : ℕ) : ℚ) * (Nat.choose p j : ℚ)
-          * ((Nat.factorial j : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ))
-          = (Nat.factorial p : ℚ) := by
-        calc ((p - j : ℕ) : ℚ) * (Nat.choose p j : ℚ)
-              * ((Nat.factorial j : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ))
-            = ((p - j : ℕ) : ℚ) * (Nat.choose p j : ℚ) * (Nat.factorial j : ℚ)
-              * (Nat.factorial ((p - 1) - j) : ℚ) := by ring
-          _ = (Nat.factorial p : ℚ) := k1
-      have r2 : (p : ℚ) * (Nat.choose (p - 1) j : ℚ)
-          * ((Nat.factorial j : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ))
-          = (Nat.factorial p : ℚ) := by
-        calc (p : ℚ) * (Nat.choose (p - 1) j : ℚ)
-              * ((Nat.factorial j : ℚ) * (Nat.factorial ((p - 1) - j) : ℚ))
-            = (p : ℚ) * (Nat.choose (p - 1) j : ℚ) * (Nat.factorial j : ℚ)
-              * (Nat.factorial ((p - 1) - j) : ℚ) := by ring
-          _ = (Nat.factorial p : ℚ) := k2
-      rw [r1, r2]
-    exact mul_right_cancel₀ hfac heq
+  cases p with
+  | zero => simp
+  | succ q =>
+    have e : (q.choose j : ℚ) * ((q + 1 : ℕ) : ℚ)
+        = ((q + 1).choose j : ℚ) * ((q + 1 - j : ℕ) : ℚ) := by
+      exact_mod_cast Nat.choose_mul_succ_eq q j
+    rw [Nat.add_sub_cancel]
+    linear_combination -e
 
 /-- Recurrence for the alternating binomial power sums. -/
 private theorem Rstep (p i : ℕ) :
@@ -169,6 +103,19 @@ private theorem Rstep (p i : ℕ) :
     simp
   linear_combination hsum + peel
 
+/-- The full alternating binomial row sum vanishes (for `p ≥ 1`). -/
+private theorem alt_sum_zero (p : ℕ) (hp : 1 ≤ p) :
+    (∑ j ∈ Finset.range (p + 1), ((-1 : ℚ) ^ (p - j)) * (Nat.choose p j : ℚ)) = 0 := by
+  have hap := add_pow (1 : ℚ) (-1) p
+  rw [show (1 : ℚ) + -1 = 0 by ring, zero_pow (by omega : p ≠ 0)] at hap
+  have hconv : (∑ j ∈ Finset.range (p + 1), ((-1 : ℚ) ^ (p - j)) * (Nat.choose p j : ℚ))
+      = (∑ m ∈ Finset.range (p + 1), (1 : ℚ) ^ m * (-1) ^ (p - m)
+        * (Nat.choose p m : ℚ)) := by
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [one_pow, one_mul]
+  rw [hconv, ← hap]
+
 /-- Explicit formula for Stirling numbers of the second kind. -/
 private theorem stirling_explicit (p : ℕ) : ∀ i : ℕ,
     (∑ j ∈ Finset.range (p + 1), ((-1 : ℚ) ^ (p - j)) * (Nat.choose p j : ℚ)
@@ -196,18 +143,7 @@ private theorem stirling_explicit (p : ℕ) : ∀ i : ℕ,
       have hR : (∑ j ∈ Finset.range (p + 2), ((-1 : ℚ) ^ (p + 1 - j))
           * (Nat.choose (p + 1) j : ℚ) * ((j : ℚ) ^ 0))
           = 0 := by
-        have hap := add_pow (1 : ℚ) (-1) (p + 1)
-        rw [show (1 : ℚ) + -1 = 0 by ring,
-          zero_pow (by omega : p + 1 ≠ 0)] at hap
-        rw [show p + 1 + 1 = p + 2 from by omega] at hap
-        have hconv : (∑ j ∈ Finset.range (p + 2), ((-1 : ℚ) ^ (p + 1 - j))
-            * (Nat.choose (p + 1) j : ℚ) * ((j : ℚ) ^ 0))
-            = (∑ m ∈ Finset.range (p + 2), (1 : ℚ) ^ m * (-1) ^ (p + 1 - m)
-              * ((Nat.choose (p + 1) m : ℕ) : ℚ)) := by
-          apply Finset.sum_congr rfl
-          intro j _
-          simp [pow_zero]
-        rw [hconv, ← hap]
+        simpa using alt_sum_zero (p + 1) (by omega)
       rw [hR, Nat.stirlingSecond_zero_succ]
       norm_num
     | succ i ih2 =>
@@ -229,19 +165,6 @@ private theorem stirling_explicit (p : ℕ) : ∀ i : ℕ,
         ring
       linear_combination (-(Nat.factorial (p + 1) : ℚ)) * ssQ
         - (Nat.stirlingSecond i p : ℚ) * fs
-
-/-- The full alternating binomial row sum vanishes (for `p ≥ 1`). -/
-private theorem alt_sum_zero (p : ℕ) (hp : 1 ≤ p) :
-    (∑ j ∈ Finset.range (p + 1), ((-1 : ℚ) ^ (p - j)) * (Nat.choose p j : ℚ)) = 0 := by
-  have hap := add_pow (1 : ℚ) (-1) p
-  rw [show (1 : ℚ) + -1 = 0 by ring, zero_pow (by omega : p ≠ 0)] at hap
-  have hconv : (∑ j ∈ Finset.range (p + 1), ((-1 : ℚ) ^ (p - j)) * (Nat.choose p j : ℚ))
-      = (∑ m ∈ Finset.range (p + 1), (1 : ℚ) ^ m * (-1) ^ (p - m)
-        * (Nat.choose p m : ℚ)) := by
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [one_pow, one_mul]
-  rw [hconv, ← hap]
 
 /-- Partial alternating binomial row sum. -/
 private theorem alt_sum_Ico (p : ℕ) (hp : 1 ≤ p) : ∀ l, l ≤ p →
@@ -501,57 +424,10 @@ private theorem star (n p : ℕ) (hn : 1 ≤ n) (hp : 1 ≤ p) :
 private theorem choose_div (n k : ℕ) :
     (Nat.choose (n + 1) (k + 1) : ℚ) / ((n : ℚ) + 1)
     = (Nat.choose n k : ℚ) / ((k : ℚ) + 1) := by
-  by_cases hkn : k ≤ n
-  · have h1 : k + 1 ≤ n + 1 := by omega
-    have e1 := Nat.choose_mul_factorial_mul_factorial h1
-    have e2 := Nat.choose_mul_factorial_mul_factorial hkn
-    rw [show (n + 1) - (k + 1) = n - k from by omega] at e1
-    have c1 : (Nat.choose (n + 1) (k + 1) : ℚ) * (Nat.factorial (k + 1) : ℚ)
-        * (Nat.factorial (n - k) : ℚ) = (Nat.factorial (n + 1) : ℚ) := by
-      exact_mod_cast e1
-    have c2 : (Nat.choose n k : ℚ) * (Nat.factorial k : ℚ) * (Nat.factorial (n - k) : ℚ)
-        = (Nat.factorial n : ℚ) := by
-      exact_mod_cast e2
-    have fk : (Nat.factorial (k + 1) : ℚ) = ((k : ℚ) + 1) * (Nat.factorial k : ℚ) := by
-      rw [Nat.factorial_succ]
-      push_cast
-      ring
-    have fn : (Nat.factorial (n + 1) : ℚ) = ((n : ℚ) + 1) * (Nat.factorial n : ℚ) := by
-      rw [Nat.factorial_succ]
-      push_cast
-      ring
-    have hk1 : ((k : ℚ) + 1) ≠ 0 := by
-      have hkk : k + 1 ≠ 0 := Nat.succ_ne_zero k
-      exact_mod_cast hkk
-    have hn1 : ((n : ℚ) + 1) ≠ 0 := by
-      have hnn : n + 1 ≠ 0 := Nat.succ_ne_zero n
-      exact_mod_cast hnn
-    have hkf : (Nat.factorial k : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
-    have hnkf : (Nat.factorial (n - k) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have c1' : (Nat.choose (n + 1) (k + 1) : ℚ) * (((k : ℚ) + 1) * (Nat.factorial k : ℚ))
-        * (Nat.factorial (n - k) : ℚ) = ((n : ℚ) + 1) * (Nat.factorial n : ℚ) := by
-      rw [← fk, ← fn]
-      exact c1
-    have key : ((Nat.choose (n + 1) (k + 1) : ℚ) * ((k : ℚ) + 1)
-        - (Nat.choose n k : ℚ) * ((n : ℚ) + 1))
-        * ((Nat.factorial k : ℚ) * (Nat.factorial (n - k) : ℚ)) = 0 := by
-      linear_combination c1' - ((n : ℚ) + 1) * c2
-    have hfac : (Nat.factorial k : ℚ) * (Nat.factorial (n - k) : ℚ) ≠ 0 :=
-      mul_ne_zero hkf hnkf
-    have hgoal : (Nat.choose (n + 1) (k + 1) : ℚ) * ((k : ℚ) + 1)
-        - (Nat.choose n k : ℚ) * ((n : ℚ) + 1) = 0 :=
-      (mul_eq_zero.mp key).resolve_right hfac
-    rw [div_eq_div_iff hn1 hk1]
-    linear_combination hgoal
-  · push Not at hkn
-    have hz1 : (Nat.choose n k : ℚ) = 0 := by
-      exact_mod_cast Nat.choose_eq_zero_of_lt hkn
-    have hz2 : (Nat.choose (n + 1) (k + 1) : ℚ) = 0 := by
-      exact_mod_cast Nat.choose_eq_zero_of_lt (by omega : n + 1 < k + 1)
-    rw [hz1, hz2]
-    simp
+  have e : ((n : ℚ) + 1) * Nat.choose n k = Nat.choose (n + 1) (k + 1) * ((k : ℚ) + 1) := by
+    exact_mod_cast Nat.add_one_mul_choose_eq n k
+  rw [div_eq_div_iff (by positivity) (by positivity)]
+  linear_combination -e
 
 private theorem exp_summ (x : ℂ) : Summable (fun n : ℕ => x ^ n / (Nat.factorial n : ℂ)) :=
   NormedSpace.expSeries_div_summable x

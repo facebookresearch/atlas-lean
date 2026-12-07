@@ -52,6 +52,9 @@ private def swapped : Shuffle 1 1 where
     · intro i j hij
       exact False.elim ((ne_of_lt hij) (Subsingleton.elim i j))
 
+example : Epi swapped.leftHom := inferInstance
+example : Epi swapped.rightHom := inferInstance
+
 example :
     Shuffle.cosetEquiv 1 1 (Quotient.mk'' (Shuffle.cosetRepresentative 1 1 swapped)) =
         swapped ∧

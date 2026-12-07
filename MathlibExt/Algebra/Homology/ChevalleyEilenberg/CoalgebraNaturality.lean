@@ -103,7 +103,7 @@ private theorem tensorMap_realize (f : L →ₗ⁅R⁆ L') (n : ℕ) :
   intro p q h
   change HomologicalComplex.ιTensorObj ((canonicalChainData R L).complex)
     ((canonicalChainData R L).complex) p q n h ≫ _ = _
-  have hT := HomologicalComplex.ιTensorObj_tensorHom
+  have hT := HomologicalComplex.ι_tensorHom
     (nativeComplexMap R L f) (nativeComplexMap R L f) p q n h
   have hT' := congrArg (fun z => z ≫ ExteriorAlgebra.tensorDegreeRealize R L' n) hT
   exact (Category.assoc _ _ _).symm.trans (hT'.trans (by

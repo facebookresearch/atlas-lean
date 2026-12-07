@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/LocallyFiniteSplitComplex.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "81fc0f0c02cc592fc63a85d75e0737505563dd583260383c6f5ea4eedb3e101d", "rationale": "Degreewise finite complete sums of orthogonal split chain maps invert the actual coproduct descent in a preadditive category. Derives support from the cross and sum equations for the isomorphism; the inverse-identity lemma without completeness retains its independent support premise.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "cbc4973437bb3767eb1c3ffb50a4880b8447808ae101ab149766109d419c4b12"}
+  ]
+}

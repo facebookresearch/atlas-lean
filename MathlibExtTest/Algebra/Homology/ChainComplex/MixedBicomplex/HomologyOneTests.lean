@@ -47,7 +47,7 @@ def raising : Homotopy (0 : K ⟶ K) 0 where
     split_ifs with hij
     · rcases hij with ⟨rfl, rfl⟩
       exact (h rfl).elim
-    · exact if_neg hij
+    · exact ite_eq_right hij
   comm i := by
     have hfrom : K.dFrom i = 0 := rfl
     have hto : K.dTo i = 0 := rfl

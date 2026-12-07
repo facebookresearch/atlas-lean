@@ -216,7 +216,7 @@ theorem augmentation_adjointAction (x : L) (a : E) :
   | algebraMap r => simp only [adjointAction_algebraMap, map_zero]
   | add a b ha hb => simp only [map_add, ha, hb, zero_add]
   | ι_mul a y _ =>
-      simp only [adjointAction_ι_mul, map_add, map_mul, ExteriorAlgebra.augmentation_ι,
+      simp only [adjointAction_ι_mul, map_add, map_mul, ExteriorAlgebra.algebraMapInv_ι,
         zero_mul, zero_add]
 
 /-- Let R be a commutative ring and L an R-Lie algebra.
@@ -232,7 +232,7 @@ theorem augmentation_boundary (a : E) :
   | add a b ha hb => simp only [map_add, ha, hb, zero_add]
   | ι_mul a x _ =>
       simp only [boundary_ι_mul, map_sub, map_neg, augmentation_adjointAction,
-        map_mul, ExteriorAlgebra.augmentation_ι, zero_mul, neg_zero, sub_zero]
+        map_mul, ExteriorAlgebra.algebraMapInv_ι, zero_mul, neg_zero, sub_zero]
 
 /-- Let R be a commutative ring and L an R-Lie algebra.
 Put E=ExteriorAlgebra_R(L), let ∂ be its Chevalley–Eilenberg

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/JacobsthalLucasOffsetIntegral.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "52af354e29d031e937d697a16fba794b6c883fb1fe88d89b91d1d8352ee4be23", "rationale": "Move the statement and docstring for `jacobsthalLucas_mul_add_eq_integral` from WantedExt/NumberTheory/Recurrences/KJacobsthalIntegralWanted.lean and prove it using the companion integral. Also: the final statement line is kept verbatim, with the proof keyword on its own line. Also: Move the statement and docstring for `jacobsthalLucas_mul_eq_integral` here and prove it at k = 1 using the general integral formula."}
+  ]
+}

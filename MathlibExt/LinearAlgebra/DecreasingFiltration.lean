@@ -38,6 +38,9 @@ Definition 8.36 (1) in dimension one.
 
 * `DecreasingFiltration.exists_fil_eq_bot`, `DecreasingFiltration.exists_fil_eq_top`: on a
   finite-dimensional space the filtration reaches `0` and `V`.
+* `DecreasingFiltration.finrank_eq_finsum_finrank_gr`: if `V` is finite-dimensional, then
+  `dim_K V = ∑_{i ∈ ℤ} dim_K gr^i V`, a sum with finite support
+  (`DecreasingFiltration.finite_support_finrank_gr`).
 * `DecreasingFiltration.hodgeNumber_eq_sum`: if `V` is finite-dimensional, `a ≤ b`, `Fil^a V = V`
   and `Fil^b V = 0`, then `t_H(V) = a · dim_K V + ∑_{a < i < b} dim_K Fil^i V`.
 * `DecreasingFiltration.hodgeNumber_of_finrank_eq_one`: in dimension one, `t_H(V)` is the
@@ -105,6 +108,17 @@ theorem fil_eq_bot_of_le (F : DecreasingFiltration K V) {i j : ℤ} (hi : F.Fil 
     (hij : i ≤ j) : F.Fil j = ⊥ :=
   bot_unique ((F.antitone hij).trans_eq hi)
 
+/-- The filtration is exhaustive: every `v : V` lies in `Fil^i V` for some `i : ℤ`. -/
+theorem exists_mem_fil (F : DecreasingFiltration K V) (v : V) : ∃ i, v ∈ F.Fil i :=
+  (Submodule.mem_iSup_of_directed _ F.antitone.directed_le).1
+    (F.iSup_eq_top ▸ Submodule.mem_top)
+
+/-- The filtration is separated: a vector `v : V` lying in `Fil^i V` for every `i : ℤ` is `0`. -/
+theorem eq_zero_of_forall_mem_fil (F : DecreasingFiltration K V) {v : V}
+    (hv : ∀ i, v ∈ F.Fil i) : v = 0 := by
+  have h : v ∈ ⨅ i, F.Fil i := (Submodule.mem_iInf _).2 hv
+  rwa [F.iInf_eq_bot, Submodule.mem_bot] at h
+
 /-- If `V` is finite-dimensional, then some step of the filtration vanishes: `Fil^i V = 0` for
 some `i : ℤ`. -/
 theorem exists_fil_eq_bot [FiniteDimensional K V] (F : DecreasingFiltration K V) :
@@ -160,6 +174,52 @@ theorem finrank_gr [FiniteDimensional K V] (F : DecreasingFiltration K V) (i : �
     Submodule.finrank_quotient_add_finrank _
   have h₂ := (Submodule.comapSubtypeEquivOfLe (F.antitone (show i ≤ i + 1 by omega))).finrank_eq
   omega
+
+/-- Telescoping over an integer interval: if `a ≤ b` and `d : ℤ → ℤ`, then
+`∑_{a ≤ i < b} (d i - d (i + 1)) = d a - d b`. -/
+private theorem sum_Ico_sub (d : ℤ → ℤ) {a b : ℤ} (hab : a ≤ b) :
+    ∑ i ∈ Finset.Ico a b, (d i - d (i + 1)) = d a - d b := by
+  obtain ⟨n, rfl⟩ := Int.le.dest hab
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have h : a ≤ a + n := by omega
+    rw [Nat.cast_succ, ← add_assoc, ← Finset.insert_Ico_right_eq_Ico_add_one h,
+      Finset.sum_insert (by rw [Finset.mem_Ico]; omega)]
+    linear_combination ih h
+
+/-- Let `V` be finite-dimensional and let `a, b` be integers with `Fil^a V = V` and
+`Fil^b V = 0`. Then `gr^i V = 0` unless `a ≤ i < b`. -/
+private theorem support_finrank_gr_subset [FiniteDimensional K V] (F : DecreasingFiltration K V)
+    {a b : ℤ} (ha : F.Fil a = ⊤) (hb : F.Fil b = ⊥) :
+    Function.support (fun i => finrank K (F.gr i)) ⊆ ↑(Finset.Ico a b) := by
+  intro i hi
+  rw [Function.mem_support, ← Nat.cast_ne_zero (R := ℤ), finrank_gr] at hi
+  rw [Finset.coe_Ico, Set.mem_Ico]
+  by_contra hcon
+  apply hi
+  rcases lt_or_ge i a with h | h
+  · rw [F.fil_eq_top_of_le ha h.le, F.fil_eq_top_of_le ha (show i + 1 ≤ a by omega), sub_self]
+  · rw [F.fil_eq_bot_of_le hb (show b ≤ i by omega),
+      F.fil_eq_bot_of_le hb (show b ≤ i + 1 by omega), sub_self]
+
+/-- If `V` is finite-dimensional, then `gr^i V = 0` for all but finitely many `i : ℤ`: the function
+`i ↦ dim_K gr^i V` has finite support. -/
+theorem finite_support_finrank_gr [FiniteDimensional K V] (F : DecreasingFiltration K V) :
+    (Function.support fun i => finrank K (F.gr i)).Finite := by
+  obtain ⟨a, b, -, ha, hb⟩ := F.exists_le_and_fil_eq_top_and_fil_eq_bot
+  exact (Finset.Ico a b).finite_toSet.subset (F.support_finrank_gr_subset ha hb)
+
+/-- If `V` is finite-dimensional, then `dim_K V = ∑_{i ∈ ℤ} dim_K gr^i V`, a sum with finitely many
+nonzero terms (`DecreasingFiltration.finite_support_finrank_gr`). -/
+theorem finrank_eq_finsum_finrank_gr [FiniteDimensional K V] (F : DecreasingFiltration K V) :
+    finrank K V = ∑ᶠ i, finrank K (F.gr i) := by
+  obtain ⟨a, b, hab, ha, hb⟩ := F.exists_le_and_fil_eq_top_and_fil_eq_bot
+  rw [finsum_eq_sum_of_support_subset _ (F.support_finrank_gr_subset ha hb)]
+  refine Nat.cast_injective (R := ℤ) ?_
+  rw [Nat.cast_sum, Finset.sum_congr rfl fun i _ => F.finrank_gr i,
+    sum_Ico_sub (fun i => (finrank K (F.Fil i) : ℤ)) hab, ha, hb, finrank_top, finrank_bot,
+    Nat.cast_zero, sub_zero]
 
 /-- The Hodge number `t_H(V) = ∑_{i ∈ ℤ} i · dim_K gr^i V` of the filtration. It is defined as a
 `finsum`, which is `0` if infinitely many terms are nonzero; when `V` is finite-dimensional only

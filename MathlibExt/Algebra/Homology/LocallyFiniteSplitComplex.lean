@@ -11,18 +11,17 @@ module
 
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import MathlibExt.CategoryTheory.Linear.LocallyFiniteSplitCoproduct
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Degreewise finite splittings of complex coproducts
 
-Let C be an abelian category with countable coproducts, and let K and
+Let C be a preadditive category with countable coproducts, and let K and
 F_j, j ∈ ℕ, be complexes of any common shape on ι. Suppose chain maps
 i_j : F_j → K and p_j : K → F_j satisfy
 p_j ∘ i_j = id_(F_j) and p_k ∘ i_j = 0 for j ≠ k.
-Let N : ι → ℕ bound the projections, so (p_j)_n = 0 for j > N(n),
-and assume ∑_(j=0)^(N(n)) (i_j)_n ∘ (p_j)_n = id_(K_n).
+Assume ∑_(j=0)^(N(n)) (i_j)_n ∘ (p_j)_n = id_(K_n).
+The cross and completeness equations force (p_j)_n = 0 for j > N(n).
 
 The coproduct map D : ⨁_j F_j → K has restriction i_j.
 Its inverse in degree n is
@@ -43,7 +42,7 @@ universe u v w
 
 namespace HomologicalComplex
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasColimitsOfShape (Discrete ℕ) C]
   {ι : Type w} {c : ComplexShape ι}
   (K : HomologicalComplex C c) (F : ℕ → HomologicalComplex C c)
@@ -54,13 +53,20 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (hsupport : ∀ n : ι, ∀ j : ℕ, N n < j → (p j).f n = 0)
   (hsum : ∀ n : ι, (∑ j : Fin (N n + 1), (p j).f n ≫ (i j).f n) = 𝟙 (K.X n))
 
-/-- For complexes F_j and K of a common shape in an abelian
-category C with countable coproducts, chain maps i_j : F_j → K
-define D : ⨁_(j∈ℕ) F_j → K by D ∘ ι_j = i_j.
-No projection or splitting data is needed to define this map. -/
-def splitComplexCoproductMap : (∐ F) ⟶ K := Sigma.desc i
+include hcross hsum in
+/-- Degreewise completeness and cross vanishing force all projections above the cutoff to zero. -/
+theorem splitComplex_support_of_sum (n : ι) (j : ℕ) (hj : N n < j) :
+    (p j).f n = 0 := by
+  rw [← Category.id_comp ((p j).f n), ← hsum n, Preadditive.sum_comp]
+  apply Finset.sum_eq_zero
+  intro k hk
+  have hkj : k.val ≠ j := by
+    have hkN := k.isLt
+    omega
+  rw [Category.assoc, ← HomologicalComplex.comp_f, hcross k.val j hkj,
+    HomologicalComplex.zero_f, comp_zero]
 
-/-- For complexes F_j and K in an abelian category with
+/-- For complexes F_j and K in a preadditive category with
 countable coproducts, projections p_j : K → F_j and a bound
 N : ι → ℕ define V_n : K_n → (⨁_j F_j)_n by
 V_n = ∑_(j=0)^(N(n)) ι_(j,n) ∘ (p_j)_n.
@@ -69,17 +75,17 @@ hold. -/
 def splitComplexCoproductInverseAt (n : ι) : K.X n ⟶ (∐ F).X n :=
   ∑ j : Fin (N n + 1), (p j.val).f n ≫ (Sigma.ι F j.val).f n
 
-/-- For chain maps i_j : F_j → K in an abelian category with
+/-- For chain maps i_j : F_j → K in a preadditive category with
 countable coproducts, the component D_n of the induced coproduct
 map satisfies D_n ∘ ι_(j,n) = (i_j)_n for every j and n.
 The complexes may have any common shape. -/
 @[reassoc]
 theorem splitComplexCoproduct_leg (j : ℕ) (n : ι) :
-    (Sigma.ι F j).f n ≫ (splitComplexCoproductMap K F i).f n = (i j).f n := by
+    (Sigma.ι F j).f n ≫ (Sigma.desc i).f n = (i j).f n := by
   exact congrArg (fun f => f.f n) (Sigma.ι_comp_desc i j)
 
 include hsum in
-/-- For complexes F_j,K in an abelian category with countable
+/-- For complexes F_j,K in a preadditive category with countable
 coproducts, let D be induced by i_j and
 V_n = ∑_(j=0)^(N(n)) ι_(j,n) ∘ (p_j)_n.
 If ∑_(j=0)^(N(n)) (i_j)_n ∘ (p_j)_n = id_(K_n), then
@@ -88,13 +94,13 @@ this right-inverse identity. -/
 @[reassoc]
 theorem splitComplexCoproductInverseAt_map (n : ι) :
     splitComplexCoproductInverseAt K F p N n ≫
-      (splitComplexCoproductMap K F i).f n = 𝟙 (K.X n) := by
+      (Sigma.desc i).f n = 𝟙 (K.X n) := by
   rw [splitComplexCoproductInverseAt, Preadditive.sum_comp]
   simp only [Category.assoc, splitComplexCoproduct_leg]
   exact hsum n
 
 include hsplit hcross hsupport in
-/-- For complexes F_j,K in an abelian category with countable
+/-- For complexes F_j,K in a preadditive category with countable
 coproducts, suppose p_j ∘ i_j = id_(F_j),
 p_k ∘ i_j = 0 for j ≠ k and (p_j)_n = 0 for j > N(n).
 Then V_n ∘ D_n = id_((⨁_j F_j)_n), where
@@ -102,14 +108,14 @@ D restricts to i_j and V_n = ∑_(j=0)^(N(n)) ι_(j,n) ∘ (p_j)_n.
 This identity uses the split, cross and degree-support conditions. -/
 @[reassoc]
 theorem splitComplexCoproductMap_inverseAt (n : ι) :
-    (splitComplexCoproductMap K F i).f n ≫ splitComplexCoproductInverseAt K F p N n =
+    (Sigma.desc i).f n ≫ splitComplexCoproductInverseAt K F p N n =
       𝟙 ((∐ F).X n) := by
   let E := HomologicalComplex.eval C c n
   have hc : IsColimit (E.mapCocone (colimit.cocone (Discrete.functor F))) :=
     isColimitOfPreserves E (colimit.isColimit (Discrete.functor F))
   apply hc.hom_ext
   rintro ⟨j⟩
-  change (Sigma.ι F j).f n ≫ ((splitComplexCoproductMap K F i).f n ≫
+  change (Sigma.ι F j).f n ≫ ((Sigma.desc i).f n ≫
       splitComplexCoproductInverseAt K F p N n) = (Sigma.ι F j).f n ≫ 𝟙 _
   rw [← Category.assoc, splitComplexCoproduct_leg, splitComplexCoproductInverseAt,
     Preadditive.comp_sum, Category.comp_id]
@@ -139,34 +145,34 @@ theorem splitComplexCoproductMap_inverseAt (n : ι) :
     have h := congrArg (fun f => f.f n) (hcross j k.val hjk)
     rw [← Category.assoc, ← HomologicalComplex.comp_f, h, HomologicalComplex.zero_f, zero_comp]
 
-include hsplit hcross hsupport hsum in
-/-- For complexes F_j,K of any common shape in an abelian
+include hsplit hcross hsum in
+/-- For complexes F_j,K of any common shape in a preadditive
 category with countable coproducts, assume split orthogonality
-p_j i_j = id and p_k i_j = 0 for j ≠ k, the bound
-(p_j)_n = 0 for j > N(n), and finite completeness
+p_j i_j = id and p_k i_j = 0 for j ≠ k and finite completeness
 ∑_(j=0)^(N(n)) (i_j)_n(p_j)_n = id_(K_n).
 Then every D_n : (⨁_j F_j)_n → K_n is an isomorphism, with inverse
 ∑_(j=0)^(N(n)) ι_(j,n)(p_j)_n. -/
 theorem isIso_splitComplexCoproductMap_f (n : ι) :
-    IsIso ((splitComplexCoproductMap K F i).f n) := by
+    IsIso ((Sigma.desc i).f n) := by
   let e : (∐ F).X n ≅ K.X n :=
-    { hom := (splitComplexCoproductMap K F i).f n
+    { hom := (Sigma.desc i).f n
       inv := splitComplexCoproductInverseAt K F p N n
-      hom_inv_id := splitComplexCoproductMap_inverseAt K F i p hsplit hcross N hsupport n
+      hom_inv_id := splitComplexCoproductMap_inverseAt K F i p hsplit hcross N
+        (splitComplex_support_of_sum K F i p hcross N hsum) n
       inv_hom_id := splitComplexCoproductInverseAt_map K F i p N hsum n }
   exact e.isIso_hom
 
-include hsplit hcross hsupport hsum in
-/-- Let C be abelian with countable coproducts and let F_j,K
+include hsplit hcross hsum in
+/-- Let C be preadditive with countable coproducts and let F_j,K
 be complexes of any common shape. If the chain maps i_j,p_j split
-orthogonally, (p_j)_n vanishes for j > N(n), and
+orthogonally and
 ∑_(j=0)^(N(n)) (i_j)_n ∘ (p_j)_n = id_(K_n), then the coproduct
 map with restrictions i_j is an isomorphism ⨁_j F_j ≅ K.
 The inverse has the stated finite projection formula in each degree. -/
 def locallyFiniteSplitComplexCoproductIso : (∐ F) ≅ K := by
-  letI : ∀ n : ι, IsIso ((splitComplexCoproductMap K F i).f n) :=
-    fun n => isIso_splitComplexCoproductMap_f K F i p hsplit hcross N hsupport hsum n
-  letI := HomologicalComplex.Hom.isIso_of_components (splitComplexCoproductMap K F i)
-  exact asIso (splitComplexCoproductMap K F i)
+  letI : ∀ n : ι, IsIso ((Sigma.desc i).f n) :=
+    fun n => isIso_splitComplexCoproductMap_f K F i p hsplit hcross N hsum n
+  letI := HomologicalComplex.Hom.isIso_of_components (Sigma.desc i)
+  exact asIso (Sigma.desc i)
 
 end HomologicalComplex

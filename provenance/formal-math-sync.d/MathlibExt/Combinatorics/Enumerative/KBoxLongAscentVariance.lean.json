@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/KBoxLongAscentVariance.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ed170980ff7ca315a8216b2c9e267b92d8299c2a9235a408cd8716bc90b25da", "rationale": "Move the long-ascent mean and variance statement from the wanted module and prove it by normalizing the first two moments."}
+  ]
+}
