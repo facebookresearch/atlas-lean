@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/FinsuppShiftConnecting.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "e9780f8dca5fd1d2ad647195cf9c6a6b65d39e8966374551e2c0bfae4a22eddc",
+      "rationale": "Authored general connecting, short-exact obstruction or finite-support boundary API using the existing native limit and derived-limit maps. Backport reconciliation is pending."
+    }
+  ]
+}

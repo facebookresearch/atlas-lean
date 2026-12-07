@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/SequentialObstruction.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "6210189f832ebae500fe6214b7baedac97463c956b416520c1a5249502a6d64c",
+      "rationale": "Authored general connecting, short-exact obstruction or finite-support boundary API using the existing native limit and derived-limit maps. Backport reconciliation is pending."
+    }
+  ]
+}
