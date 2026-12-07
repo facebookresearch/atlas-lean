@@ -168007,6 +168007,7 @@
 "WantedExt.CategoryTheory.DerivedQuiverStabilityWanted.finite_quiver_slicing": "8fb9fd9114a1d244",
 "WantedExt.CategoryTheory.TensorGeneratedMonodromy.tensorAutomorphism_generator_image": "5f18d95994ea2191",
 "WantedExt.Chemistry.exitAgeDistribution_steadyFlow": "68dba83508184ed1",
+"WantedExt.Chemistry.molarMassAverages": "d12992e71b96a97e",
 "WantedExt.Chemistry.pariserParrPopleModel": "0377edae162dacd6",
 "WantedExt.Chemistry.taylorAris_dispersion": "249578a82c61001b",
 "WantedExt.Dynamics.BilliardTablesAndFlows.BilliardFlow": "0449bd5e6611fa7e",
