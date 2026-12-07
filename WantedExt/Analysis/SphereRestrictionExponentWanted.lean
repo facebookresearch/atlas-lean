@@ -12,17 +12,20 @@ public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Geometry.Euclidean.Volume.Measure
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds
 
 @[expose] public section
 
 /-!
 # Restriction exponent for the unit two-sphere
 
-This file formalizes Optimization Problem 46a. It defines the Fourier
-extension estimate on the unit sphere, the infimal finite admissible exponent,
-all exact upper-bound rows, the lower-bound row, and Stein's conjectured value.
-The historical analytic bounds are recorded as propositions, not asserted as
-proved theorems.
+This file formalizes Optimization Problem 46a. It defines all exact upper-bound
+rows and Stein's conjectured value. The Fourier extension estimate on the unit
+sphere, the infimal finite admissible exponent, and the lower-bound row are
+defined in `MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`.
+The historical analytic bounds in this file are recorded as propositions, not
+asserted as proved theorems. The theorem `lowerBoundThree_holds` is proved in
+`MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`.
 
 Frozen source: Optimization Problems `constants/46a.md` at commit
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`.
@@ -34,40 +37,6 @@ open scoped ENNReal
 open MeasureTheory
 
 namespace MathlibExt.Analysis.SphereRestrictionExponentWanted
-
-/-- Three-dimensional real Euclidean space. -/
-abbrev AmbientSpace := EuclideanSpace ℝ (Fin 3)
-
-/-- The unit two-sphere in three-dimensional Euclidean space. -/
-def unitSphere : Set AmbientSpace := Metric.sphere 0 1
-
-/-- Standard two-dimensional Euclidean Hausdorff measure restricted to the unit sphere. -/
-def surfaceMeasure : Measure AmbientSpace :=
-  (Measure.euclideanHausdorffMeasure 2).restrict unitSphere
-
-/--
-The Fourier extension of a complex-valued representative on the sphere, with
-Mathlib's `exp (-2π i ⟨x, y⟩)` Fourier convention.
--/
-def extension (f : AmbientSpace → ℂ) : AmbientSpace → ℂ :=
-  VectorFourier.fourierIntegral Real.fourierChar surfaceMeasure
-    (innerₗ AmbientSpace) f
-
-/--
-The global extension estimate at exponent `p`. The finite constant can depend
-on `p`, but it is chosen before and uniformly over every `L∞(S²)`
-representative. The integrability conjunct makes explicit that the canonical
-Bochner integral is genuine for every source-domain function; it is a
-conclusion, not an added restriction on the quantified functions.
--/
-def ExtensionEstimate (p : ENNReal) : Prop :=
-  ∃ C : ENNReal, C < ⊤ ∧ ∀ f : AmbientSpace → ℂ,
-    MemLp f ⊤ surfaceMeasure →
-      (∀ x : AmbientSpace,
-        Integrable
-          (fun y => (Real.fourierChar (-(inner ℝ y x)) : ℂ) * f y)
-          surfaceMeasure) ∧
-      eLpNorm (extension f) p volume ≤ C * eLpNorm f ⊤ surfaceMeasure
 
 /--
 The source's explicit Stein--Tomas refinement: the exponent-four estimate has
@@ -81,20 +50,6 @@ def SteinTomasL2Estimate : Prop :=
           (fun y => (Real.fourierChar (-(inner ℝ y x)) : ℂ) * f y)
           surfaceMeasure) ∧
       eLpNorm (extension f) 4 volume ≤ C * eLpNorm f 2 surfaceMeasure
-
-/-- A finite exponent in the standard normed `Lᵖ` range satisfying the extension estimate. -/
-def FiniteAdmissibleExponent (p : ENNReal) : Prop :=
-  p ≠ ⊤ ∧ 1 ≤ p ∧ ExtensionEstimate p
-
-/-- The finite admissible exponents whose infimum is optimized. -/
-def admissibleExponents : Set ENNReal :=
-  {p | FiniteAdmissibleExponent p}
-
-/--
-The source constant `C₄₆`. Using `ENNReal` makes the infimum of an empty
-admissible family equal to `∞` rather than an unrelated default real value.
--/
-def restrictionExponent : ENNReal := sInf admissibleExponents
 
 /-- The trivial endpoint estimate at `p = ∞`. -/
 def upperBoundInfinity : Prop := ExtensionEstimate ⊤
@@ -140,9 +95,6 @@ def upperBoundThreeAddThreeFourteenths : Prop :=
 /-- Wang--Wu's 2024 row: `C₄₆ ≤ 22/7`. -/
 def upperBoundTwentyTwoSevenths : Prop :=
   restrictionExponent ≤ (22 : ENNReal) / 7
-
-/-- The stationary-phase / constant-function row: `3 ≤ C₄₆`. -/
-def lowerBoundThree : Prop := (3 : ENNReal) ≤ restrictionExponent
 
 /-- Stein's conjectured sharp value `C₄₆ = 3`. -/
 def conjectureRestrictionExponentEqThree : Prop :=
@@ -531,38 +483,6 @@ https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add96
 Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
 -/
 public theorem_wanted upperBoundTwentyTwoSevenths_holds : upperBoundTwentyTwoSevenths
-
-/--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-lowerBoundThree: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of finite
-admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a = infinity
-(conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension of the
-constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w) vs
-exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
--/
-public theorem_wanted lowerBoundThree_holds : lowerBoundThree
 
 /--
 Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
