@@ -33,7 +33,7 @@
 - [Statement of Erdős Problem 756 on rich distances](conjecture-2.md)
 - [Bhowmick's theorem on rich distances](conjecture-holds-2.md)
 
-- [Uniform rarity of large pinned distance fibers](rare-rich-pinned-distance-pairs.md)
+- [The uniform rarity question for large pinned distance fibers](rare-rich-pinned-distance-pairs.md)
 
 - [Counting ordered pairs in large pinned-distance fibers](large-pinned-fibers-weighted-count.md)
 
