@@ -12,6 +12,8 @@ public import MathlibExt.LinearAlgebra.Matrix.MetzlerWeakPerron
 public import MathlibExt.Analysis.ODE.ScalarLinearVariationOfConstants
 public import Mathlib.LinearAlgebra.Matrix.Block
 import MathlibExt.Analysis.ODE.IntegralEquationComparison
+import MathlibExt.Analysis.ODE.ConstantInputRelaxation
+import MathlibExt.MeasureTheory.Integral.IntervalIntegral.UnitIntervalLimit
 import Mathlib.Analysis.Calculus.Deriv.Pi
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -38,7 +40,8 @@ segregation strategies `p` that maximize the growth rate `λ₁(p)` of the plasm
 ## Main definitions
 
 * `PlasmidLoadParams`: the parameters `ẑ`, `b`, `β(z)`, `β(0, α)` and `μ(0, α)`.
-* `segregationProb`, `segregationKernel`: the binomial probabilities and the kernel `k(z; z₀)`.
+* `segregationProb`, `segregationKernel`: the binomial weights `C(z₀, z) q^z (1 - q)^(z₀ - z)` and
+  the kernel `k(z; z₀)`.
 * `PlasmidLoadParams.plasmidLoadField`: the vector field of the model;
   `PlasmidLoadParams.plasmidBlock` is the matrix `A` and `PlasmidLoadParams.plasmidFreeInflow`
   the vector `B`.
@@ -50,26 +53,42 @@ segregation strategies `p` that maximize the growth rate `λ₁(p)` of the plasm
 
 ## Main results
 
-* `plasmidLoadField_split`: the split into `x₀` and `y`.
+Except where stated, the results assume `ẑ ≥ 1`, `b ≥ 0`, `β(z) ≥ 0` for `1 ≤ z ≤ ẑ` and a strategy
+with values in `[0, 1]`, in `[0, 1/2]` for Theorem 1 and Definition 2; solutions start from
+`u(0) ≥ 0` with `y(0) ≠ 0` in a measurable environment.
+
+* `plasmidLoadField_split`: the split into `x₀` and `y`, for any parameters.
 * `plasmidBlock_offDiag_nonneg`, `isSupportIrreducible_plasmidBlock`: `A` is Metzler, and it is
   irreducible when `b > 0`, `β(z) > 0` and `p_z ∈ (0, 1/2]` for `2 ≤ z ≤ ẑ`.
 * `plasmidBlock_zero_reducible`, `plasmidBlock_reducible_of_divisionRate_eq_zero`: for `ẑ ≥ 2`,
-  `A` is reducible when `p ≡ 0`, and for every `p` when `β(ẑ) = 0`.
+  `A` is reducible when `b > 0` and `p ≡ 0`, and for every `p` when `β(ẑ) = 0`.
 * `plasmidGrowthBound_spec`, `plasmidGrowthBound_perron`: `λ₁` is the largest real part of an
   eigenvalue of `A` and an eigenvalue with an eigenvector `ŷ ≥ 0`; for irreducible `A` it is a
   simple root, with an eigenvector `ŷ > 0` unique up to scaling.
-* `tendsto_plasmidShare_zero`: Theorem 1, plasmid loss when `λ̂₀ > λ₁`.
-* `tendsto_plasmidProfile`: `y / ∑ y → ŷ / ∑ ŷ` in every environment.
-* `tendsto_plasmidProfile_of_eventually_const`: Theorem 1, persistence when `λ̂₀ < λ₁`, for an
-  environment that is constant after some time.
+* `tendsto_plasmidShare_zero`: Theorem 1, plasmid loss: for irreducible `A`, `λ̂₀ > λ₁`, and
+  `u_0(0) > 0` or `β(ẑ) > 0`, the plasmid share `∑_{z ≥ 1} u_z / N` tends to `0`.
+* `exists_frequently_le_plasmidShare`: Theorem 1, the plasmid is not lost: for irreducible `A` and
+  `λ̂₀ < λ₁`, the plasmid share is at least some `ε > 0` at arbitrarily late times.
+* `tendsto_plasmidProfile`: for irreducible `A`, `y / ∑ y → ŷ / ∑ ŷ` in every environment.
+* `tendsto_plasmidProfile_of_eventually_const`: Theorem 1, a stable plasmid-bearing subpopulation:
+  for irreducible `A` and an environment that is constant after some time, with
+  `λ̂₀ < λ₁`, `y / N → c ŷ` with `c > 0`.
 * `exists_plasmidShare_not_tendsto_zero`, `exists_plasmidProfile_not_tendsto`: both parts of
-  Theorem 1 fail as the source states them.
-* `tendsto_plasmidTotal_ratio_zero`: the strategy with the larger `λ₁` outgrows the other.
-* `IsSegregationESS.plasmidTotal_ratio_bounded`: a population with an evolutionarily stable
-  segregation strategy is not outgrown by another strategy.
+  Theorem 1 fail as the source states them, the first without `u_0(0) > 0` or `β(ẑ) > 0`, the
+  second in a periodically switching environment.
+* `tendsto_plasmidTotal_ratio_zero`: for irreducible blocks, the strategy with the larger `λ₁`
+  outgrows the other.
+* `IsSegregationESS.plasmidTotal_ratio_bounded`: for irreducible blocks, a population with an
+  evolutionarily stable segregation strategy is not outgrown by another strategy in
+  `[0, 1/2]^ẑ`.
 
 ## Implementation notes
 
+* **Probabilities.** For `q ∈ [0, 1]`, `segregationProb q z z₀` is the probability that a chosen
+  daughter of a mother cell with `z₀` plasmids receives `z` of them when each plasmid goes to it
+  independently with probability `q`, and for `z ≤ z₀` the kernel `segregationKernel q z z₀` is the
+  expected number of daughters with `z` plasmids, so that `plasmidFreeInflow p` collects the rates
+  at which the classes produce plasmid-free daughters. The definitions accept any real `q`.
 * **Indexing.** Plasmid-bearing classes and strategies are indexed by `Fin ẑ`, class `i`
   carrying `i + 1` plasmids, so `p i` is the source's `p_{i+1}`; densities of all classes are
   indexed by `Fin (ẑ + 1)`. The value `p_1` does not affect the model, as `k(0; 1) = k(1; 1) = 1`.
@@ -90,10 +109,18 @@ segregation strategies `p` that maximize the growth rate `λ₁(p)` of the plasm
   assumed to exist. Plasmid loss needs plasmid-free cells at time `0` or divisions of cells
   with `ẑ` plasmids: with `ẑ = 1`, `β(1) = 0` and `u_0(0) = 0` the population stays
   plasmid-bearing although `λ̂₀ > λ₁` (`exists_plasmidShare_not_tendsto_zero`). When `λ̂₀ < λ₁`,
-  `y / N` need not converge to a multiple of `ŷ`: in an environment switching between `1` and
-  `-3` for the net growth rate of plasmid-free cells, their density relative to `e^{λ₁ t}`
-  oscillates (`exists_plasmidProfile_not_tendsto`). The convergence holds for an environment that
-  is constant after some time, and the shape `y / ∑ y → ŷ / ∑ ŷ` holds in every environment.
+  the plasmid is not lost in any environment: the plasmid share is at least some `ε > 0` at
+  arbitrarily late times (`exists_frequently_le_plasmidShare`). But `y / N` need not converge to
+  a multiple of `ŷ`: in an environment switching between `1` and `-3` for the net growth rate of
+  plasmid-free cells, their density relative to `e^{λ₁ t}` oscillates
+  (`exists_plasmidProfile_not_tendsto`). The convergence holds for an environment that is
+  constant after some time, and the shape `y / ∑ y → ŷ / ∑ ŷ` holds in every environment. The
+  share may also come arbitrarily close to `0`: in the same model, with stretches of length
+  `n = 1, 2, …` without the antibiotic alternating with stretches of length `n + 1` with it,
+  `λ̂₀ = -1 < 0 = λ₁`, while at the end of the `n`-th stretch without the antibiotic
+  `x₀ ≥ e^n - 1` for `y ≡ 1`, so the share is at most `e^{-n}` there; this example is not proved
+  here. Eventual constancy is a sufficient condition
+  for the convergence, not a necessary one.
 * **Evolutionary stability.** The source states, after Definition 2, that a population with an
   evolutionarily stable segregation strategy `p⋆` cannot be invaded.
   `IsSegregationESS.plasmidTotal_ratio_bounded` makes this precise for strategies with irreducible
@@ -141,10 +168,8 @@ structure PlasmidLoadParams where
   /-- The death rate `μ(0, α)` of a plasmid-free cell in the environment `α`. -/
   freeDeathRate : Bool → ℝ
 
-/-- **Binomial segregation probability.** For a mother cell with `z₀` plasmids that sends each
-plasmid independently with probability `q` to a chosen daughter, the probability
-`g(z; z₀) = C(z₀, z) q^z (1 - q)^(z₀ - z)` that this daughter receives `z` plasmids, which is `0`
-when `z > z₀`.
+/-- **Binomial segregation weight.** For a real `q` and plasmid numbers `z` and `z₀`, the weight
+`g(z; z₀) = C(z₀, z) q^z (1 - q)^(z₀ - z)`, which is `0` when `z > z₀`.
 
 Source: introduced here, for the probability `g(z; z₀)` of K. Münch, R. Münch, R. Biedendieck,
 D. Jahn and J. Müller, "Evolutionary model for the unequal segregation of high copy plasmids",
@@ -153,10 +178,9 @@ segregation probability `q = p_{z₀}` of a mother cell with `z₀` plasmids. -/
 noncomputable def segregationProb (q : ℝ) (z z₀ : ℕ) : ℝ :=
   (z₀.choose z : ℝ) * q ^ z * (1 - q) ^ (z₀ - z)
 
-/-- **Segregation kernel.** For a mother cell with `z₀` plasmids and segregation probability `q`,
-the kernel `k(z; z₀) = g(z; z₀) + g(z₀ - z; z₀)`, with `g` the binomial segregation probability
-(`segregationProb`) and `z₀ - z` truncated at `0`; for `z ≤ z₀` it is the expected number of
-daughters with `z` plasmids.
+/-- **Segregation kernel.** For a real `q` and plasmid numbers `z` and `z₀`, the kernel
+`k(z; z₀) = g(z; z₀) + g(z₀ - z; z₀)`, with `g` the binomial segregation weight (`segregationProb`)
+and `z₀ - z` truncated at `0`.
 
 Source: introduced here, for the segregation kernel of K. Münch, R. Münch, R. Biedendieck,
 D. Jahn and J. Müller, "Evolutionary model for the unequal segregation of high copy plasmids",
@@ -209,9 +233,9 @@ there with only plasmid-free cells dying, at rate `μ₀ > 0` in the presence of
 def envDeathRate (a : Bool) (z : ℕ) : ℝ :=
   if z = 0 then P.freeDeathRate a else 0
 
-/-- **Segregation probability of a copy number.** For parameters `P`, a segregation strategy `p`,
-whose entry `p i` is the segregation probability `p_{i+1}` of a mother cell with `i + 1` plasmids,
-and a plasmid number `z₀`, the probability `p_{z₀}` for `1 ≤ z₀ ≤ ẑ`, and `0` otherwise.
+/-- **Segregation parameter of a copy number.** For parameters `P`, a segregation strategy `p`,
+whose entry `p i` is the value `p_{i+1}` for mother cells with `i + 1` plasmids, and a plasmid
+number `z₀`, the value `p_{z₀}` for `1 ≤ z₀ ≤ ẑ`, and `0` otherwise.
 
 Source: introduced here, for the segregation probabilities `p_z` of K. Münch, R. Münch,
 R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the unequal segregation of high copy
@@ -225,8 +249,8 @@ an environment `α` and densities `u_z` of cells carrying `z ∈ {0, …, ẑ}` 
 with entries
 `-r(z) u_z + r(z-1) u_{z-1} - (β(z, α) + μ(z, α)) u_z + ∑_{z₀ ≥ z} k(z; z₀) β(z₀, α) u_{z₀}`,
 where `r(z) = b z (1 - z/ẑ)` is the replication rate (`copyRate`), the second term is absent for
-`z = 0`, `k` is the segregation kernel (`segregationKernel`) for the segregation probability
-`p_{z₀}` (`segregationAt`), and `β`, `μ` are the division and death rates in the environment
+`z = 0`, `k` is the segregation kernel (`segregationKernel`) for `p_{z₀}` (`segregationAt`), and
+`β`, `μ` are the division and death rates in the environment
 (`envDivisionRate`, `envDeathRate`).
 
 Source: introduced here, for the model (4) of K. Münch, R. Münch, R. Biedendieck, D. Jahn and
@@ -245,8 +269,7 @@ noncomputable def plasmidLoadField (p : Fin P.maxCopies → ℝ) (a : Bool)
 strategy `p`, the matrix `A` indexed by the classes `i` of cells carrying `i + 1` plasmids, with
 entries `A_ii = -b z (1 - z/ẑ) - β(z) + k(z; z) β(z)` for `z = i + 1`,
 `A_ij = b (j + 1) (1 - (j + 1)/ẑ)` for `j + 1 = i`, `A_ij = k(i + 1; j + 1) β(j + 1)` for `i < j`,
-and `0` otherwise, where `k` is the segregation kernel (`segregationKernel`) for the segregation
-probability `p_{j+1}`.
+and `0` otherwise, where `k` is the segregation kernel (`segregationKernel`) for `p_{j+1}`.
 
 Source: introduced here, for the matrix `A` of K. Münch, R. Münch, R. Biedendieck, D. Jahn and
 J. Müller, "Evolutionary model for the unequal segregation of high copy plasmids", PLoS
@@ -260,10 +283,9 @@ noncomputable def plasmidBlock (p : Fin P.maxCopies → ℝ) :
     (if (i : ℕ) ≤ j then segregationKernel (p j) (i + 1) (j + 1) * P.divisionRate (j + 1)
       else 0)
 
-/-- **Segregation losses into the plasmid-free class.** For parameters `P` and a segregation
-strategy `p`, the vector `B` with entries `B_j = k(0; j + 1) β(j + 1)`, the rate at which a cell
-with `j + 1` plasmids produces plasmid-free daughters, where `k` is the segregation kernel
-(`segregationKernel`) for the segregation probability `p_{j+1}`.
+/-- **Inflow vector of the plasmid-free class.** For parameters `P` and a segregation strategy
+`p`, the vector `B` with entries `B_j = k(0; j + 1) β(j + 1)`, where `k` is the segregation kernel
+(`segregationKernel`) for `p_{j+1}`.
 
 Source: introduced here, for the vector `B` of K. Münch, R. Münch, R. Biedendieck, D. Jahn and
 J. Müller, "Evolutionary model for the unequal segregation of high copy plasmids", PLoS
@@ -302,7 +324,6 @@ private theorem copyRate_maxCopies : P.copyRate P.maxCopies = 0 := by
   · simp [copyRate, h]
   · simp [copyRate, div_self h]
 
--- Membership in the complex spectrum of a real matrix, as the vanishing of a determinant.
 private theorem copyRate_nonneg (hb : 0 ≤ P.replicationRate) {z : ℕ} (hz : z ≤ P.maxCopies) :
     0 ≤ P.copyRate z := by
   unfold copyRate
@@ -363,9 +384,10 @@ theorem plasmidLoadField_split (p : Fin P.maxCopies → ℝ) (a : Bool)
 `1 ≤ z ≤ ẑ`, and let the segregation strategy `p` take values in `[0, 1]`. Then every off-diagonal
 entry of the plasmid-bearing block `A` (`plasmidBlock`) is nonnegative.
 
-Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
-unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, section
-"Long-term behavior and ESSS", for segregation probabilities in `[0, 1/2]`. -/
+Source: derived here, for the matrix `A` of K. Münch, R. Münch, R. Biedendieck, D. Jahn and J.
+Müller, "Evolutionary model for the unequal segregation of high copy plasmids", PLoS Computational
+Biology 15 (2019), e1006724, Eqs. (3) and (6), which is stated there for segregation probabilities
+in `[0, 1/2]`. -/
 theorem plasmidBlock_offDiag_nonneg {p : Fin P.maxCopies → ℝ} (hb : 0 ≤ P.replicationRate)
     (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
     (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) (i j : Fin P.maxCopies) (hij : i ≠ j) :
@@ -607,10 +629,10 @@ noncomputable def plasmidGrowthBound (p : Fin P.maxCopies → ℝ) : ℝ :=
 complex eigenvalue of the plasmid-bearing block `A` (`plasmidBlock`), and there is a vector `v`
 with nonnegative entries summing to `1` such that `A v = λ₁(p) v`.
 
-Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
-unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, section
-"Long-term behavior and ESSS", before Eq. (8), which states that `λ₁` is real and has a positive
-eigenvector. -/
+Source: derived here, for the spectral bound `λ₁` of K. Münch, R. Münch, R. Biedendieck, D. Jahn and
+J. Müller, "Evolutionary model for the unequal segregation of high copy plasmids", PLoS
+Computational Biology 15 (2019), e1006724, section "Long-term behavior and ESSS", before Eq. (8),
+which states that `λ₁` is real and has a positive eigenvector. -/
 theorem plasmidGrowthBound_spec [NeZero P.maxCopies] {p : Fin P.maxCopies → ℝ}
     (hb : 0 ≤ P.replicationRate) (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
     (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) :
@@ -650,18 +672,17 @@ theorem plasmidGrowthBound_eq_of_mulVec_eq_smul [NeZero P.maxCopies] {p : Fin P.
   rw [hrr]
   exact re_le_of_mem_spectrum_of_le hW (fun i j => le_rfl) hu huA hμ
 
-/-- **The spectral bound of an irreducible block is a simple eigenvalue with a positive
-eigenvector.** Let `P` have `ẑ ≥ 1`, `b ≥ 0` and `β(z) ≥ 0` for `1 ≤ z ≤ ẑ`, let the segregation
-strategy `p` take values in `[0, 1]`, and let the plasmid-bearing block `A` (`plasmidBlock`) be
-irreducible (`IsSupportIrreducible`). Then there is a vector `ŷ` with positive entries such that
-`A ŷ = λ₁(p) ŷ` for the spectral bound `λ₁(p)` (`plasmidGrowthBound`); `λ₁(p)` is a simple root of
-the characteristic polynomial of `A`; and every real eigenvector of `A` for `λ₁(p)` is a multiple
-of `ŷ`.
+/-- **The spectral bound of an irreducible block is a simple Perron root.** Let `P` have `ẑ ≥ 1`,
+`b ≥ 0` and `β(z) ≥ 0` for `1 ≤ z ≤ ẑ`, let the segregation strategy `p` take values in `[0, 1]`,
+and let the plasmid-bearing block `A` (`plasmidBlock`) be irreducible (`IsSupportIrreducible`). Then
+there is a vector `ŷ` with positive entries such that `A ŷ = λ₁(p) ŷ` for the spectral bound `λ₁(p)`
+(`plasmidGrowthBound`); `λ₁(p)` is a simple root of the characteristic polynomial of `A`; and every
+real eigenvector of `A` for `λ₁(p)` is a multiple of `ŷ`.
 
-Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
-unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, section
-"Long-term behavior and ESSS", before Eq. (8), which states that `λ₁` is real and has a positive
-eigenvector `ŷ`. -/
+Source: derived here, for the spectral bound `λ₁` of K. Münch, R. Münch, R. Biedendieck, D. Jahn and
+J. Müller, "Evolutionary model for the unequal segregation of high copy plasmids", PLoS
+Computational Biology 15 (2019), e1006724, section "Long-term behavior and ESSS", before Eq. (8),
+which states that `λ₁` is real and has a positive eigenvector `ŷ`. -/
 theorem plasmidGrowthBound_perron [NeZero P.maxCopies] {p : Fin P.maxCopies → ℝ}
     (hb : 0 ≤ P.replicationRate) (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
     (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) (hirr : IsSupportIrreducible (P.plasmidBlock p)) :
@@ -683,8 +704,7 @@ theorem plasmidGrowthBound_perron [NeZero P.maxCopies] {p : Fin P.maxCopies → 
 an environment `α : ℝ → Bool`, which is `true` at the times the antibiotic is present, a
 continuous `u : ℝ → (Fin (ẑ + 1) → ℝ)` with `u_z(t) = u_z(0) + ∫₀ᵗ F(α(s), u(s))_z ds` for every
 plasmid number `z` and real `t`, where `F` is the vector field of the plasmid-load model
-(`plasmidLoadField`): a solution of the model in integral form, which holds in differential form
-at almost every time.
+(`plasmidLoadField`): a solution of the model in integral form.
 
 Source: introduced here, for the solutions of the model (4) of K. Münch, R. Münch, R. Biedendieck,
 D. Jahn and J. Müller, "Evolutionary model for the unequal segregation of high copy plasmids", PLoS
@@ -801,6 +821,43 @@ private theorem IsPlasmidLoadSolution.plasmid_nonneg {p : Fin P.maxCopies → �
     have h3 := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => h1 j
     rw [Finset.sum_neg_distrib] at h3
     linarith
+
+-- In an environment that is constant after `T`, the primitive of the net rate is affine after `T`.
+private theorem integral_freeNetRate_of_eventually_const {α : ℝ → Bool} (hα : Measurable α)
+    {T : ℝ} {a : Bool} (hTa : ∀ t, T ≤ t → α t = a) {t : ℝ} (ht : T ≤ t) :
+    ∫ s in (0 : ℝ)..t, P.freeNetRate (α s) =
+      (∫ s in (0 : ℝ)..T, P.freeNetRate (α s)) + P.freeNetRate a * (t - T) := by
+  have hi : ∀ c d, IntervalIntegrable (fun s => P.freeNetRate (α s)) volume c d := fun c d =>
+    ((freeNetRate_locallyIntegrable hα).integrableOn_isCompact isCompact_uIcc).intervalIntegrable
+  have hconst : ∫ s in T..t, P.freeNetRate (α s) = P.freeNetRate a * (t - T) := by
+    rw [intervalIntegral.integral_congr (g := fun _ => P.freeNetRate a) fun s hs => by
+      rw [hTa s (by rw [Set.uIcc_of_le ht] at hs; exact hs.1)]]
+    rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi 0 T) (hi T t), hconst]
+
+/-- **The long-run growth rate in an eventually constant environment.** For parameters `P` and a
+measurable environment `α` with `α(t) = a` for every `t ≥ T`, the average
+`(1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds` tends to `β(0, a) - μ(0, a)` (`freeNetRate`) as
+`t → ∞`.
+
+Source: derived here, for the average growth rate `λ̂₀` of K. Münch, R. Münch, R. Biedendieck, D.
+Jahn and J. Müller, "Evolutionary model for the unequal segregation of high copy plasmids", PLoS
+Computational Biology 15 (2019), e1006724, section "Long-term behavior and ESSS", which is stated
+there for the switching environment `α(τ)`. -/
+theorem tendsto_freeNetRate_average_of_eventually_const {α : ℝ → Bool} (hα : Measurable α)
+    {T : ℝ} {a : Bool} (hTa : ∀ t, T ≤ t → α t = a) :
+    Tendsto (fun t => (∫ s in (0 : ℝ)..t, P.freeNetRate (α s)) / t) atTop
+      (𝓝 (P.freeNetRate a)) := by
+  set R₀ := ∫ s in (0 : ℝ)..T, P.freeNetRate (α s)
+  have h1 : Tendsto (fun t : ℝ => (R₀ - P.freeNetRate a * T) / t + P.freeNetRate a) atTop
+      (𝓝 (0 + P.freeNetRate a)) :=
+    (tendsto_const_nhds.div_atTop tendsto_id).add tendsto_const_nhds
+  rw [zero_add] at h1
+  refine h1.congr' ?_
+  filter_upwards [eventually_ge_atTop T, eventually_gt_atTop 0] with t ht htpos
+  rw [integral_freeNetRate_of_eventually_const hα hTa ht]
+  field_simp
+  ring
 
 /-! ### Plasmid loss and persistence -/
 
@@ -946,6 +1003,198 @@ theorem tendsto_plasmidShare_zero [NeZero P.maxCopies] {p : Fin P.maxCopies → 
   rw [Fin.sum_univ_succ, ← mul_add, mul_div_mul_left _ _ (Real.exp_pos _).ne']
 
 
+/-- **Theorem 1, the plasmid is not lost when `λ̂₀ < λ₁`.** Let `P` have `ẑ ≥ 1`, `b ≥ 0` and
+`β(z) ≥ 0` for `1 ≤ z ≤ ẑ`, let the segregation strategy `p` take values in `[0, 1/2]` and the
+plasmid-bearing block `A` (`plasmidBlock`) be irreducible (`IsSupportIrreducible`), with spectral
+bound `λ₁` (`plasmidGrowthBound`), and let `α` be a measurable environment. Let `u` be a solution
+of the plasmid-load model (`IsPlasmidLoadSolution`) with `u(0) ≥ 0` and
+`y(0) = (u_1(0), …, u_ẑ(0)) ≠ 0`, let `N(t) = ∑_z u_z(t)`, and suppose that the long-run growth
+rate of plasmid-free cells `λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds` exists. If
+`λ̂₀ < λ₁`, there is an `ε > 0` with `∑_{z ≥ 1} u_z(t) / N(t) ≥ ε` at arbitrarily late times `t`.
+
+Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
+unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, Theorem
+1.
+
+Source's version: if the limit `λ̂₀` exists and `λ̂₀ < λ₁`, then `y(t) / N(t) → c ŷ` for some
+`c > 0`, and the population has a stable plasmid-bearing subpopulation. -/
+theorem exists_frequently_le_plasmidShare [NeZero P.maxCopies] {p : Fin P.maxCopies → ℝ}
+    (hb : 0 ≤ P.replicationRate) (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
+    (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) (1 / 2)) (hirr : IsSupportIrreducible (P.plasmidBlock p))
+    {α : ℝ → Bool} (hα : Measurable α) {u : ℝ → Fin (P.maxCopies + 1) → ℝ}
+    (hu : P.IsPlasmidLoadSolution p α u) (hu0 : ∀ z, 0 ≤ u 0 z)
+    (hy0 : ∃ i : Fin P.maxCopies, u 0 i.succ ≠ 0) {ρ₀ : ℝ}
+    (hρ₀ : Tendsto (fun t => (∫ s in (0 : ℝ)..t, P.freeNetRate (α s)) / t) atTop (𝓝 ρ₀))
+    (hlt : ρ₀ < P.plasmidGrowthBound p) :
+    ∃ ε : ℝ, 0 < ε ∧ ∃ᶠ t in atTop, ε ≤ (∑ i : Fin P.maxCopies, u t i.succ) / ∑ z, u t z := by
+  classical
+  have hp1 : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1 := fun i => ⟨(hp i).1, by linarith [(hp i).2]⟩
+  have hW := P.plasmidBlock_offDiag_nonneg hb hβ hp1
+  obtain ⟨r, w, v, hw, hv, hAv, hwA⟩ := hirr.exists_perron hW
+  rw [P.plasmidGrowthBound_eq_of_mulVec_eq_smul hb hβ hp1 hirr hv hAv] at hlt
+  set y : ℝ → Fin P.maxCopies → ℝ := fun t i => u t i.succ with hydef
+  have hylim := hirr.tendsto_exp_neg_mul_smul hW hw hv hAv hwA (x := y)
+    (fun t _ => hu.hasDerivAt_plasmid t)
+  set κ := (w ⬝ᵥ y 0) / (w ⬝ᵥ v) with hκdef
+  have hwv : 0 < w ⬝ᵥ v :=
+    Finset.sum_pos (fun i _ => mul_pos (hw i) (hv i)) Finset.univ_nonempty
+  have hwy : 0 < w ⬝ᵥ y 0 := by
+    obtain ⟨i, hi⟩ := hy0
+    have hyi : 0 < y 0 i := lt_of_le_of_ne (hu0 _) (Ne.symm hi)
+    exact lt_of_lt_of_le (mul_pos (hw i) hyi) (Finset.single_le_sum
+      (f := fun j => w j * y 0 j) (fun j _ => mul_nonneg (hw j).le (hu0 _)) (Finset.mem_univ i))
+  have hκ : 0 < κ := div_pos hwy hwv
+  have hynn : ∀ t, 0 ≤ t → ∀ i, 0 ≤ y t i := fun t ht i =>
+    hu.plasmid_nonneg hW (fun i => hu0 _) ht i
+  have hBnn : ∀ j, 0 ≤ P.plasmidFreeInflow p j := fun j =>
+    mul_nonneg (segregationKernel_nonneg (hp1 j) _ _) (hβ _ (by omega) (by omega))
+  set g : ℝ → ℝ := fun s => P.plasmidFreeInflow p ⬝ᵥ y s with hgdef
+  have hgnn : ∀ s, 0 ≤ s → 0 ≤ g s := fun s hs =>
+    Finset.sum_nonneg fun j _ => mul_nonneg (hBnn j) (hynn s hs j)
+  set R : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, P.freeNetRate (α s) with hRdef
+  have hRc : Continuous R := continuous_freeNetRate_primitive hα
+  have hR0 : R 0 = 0 := by simp [hRdef]
+  have hyc : Continuous y := continuous_pi fun j => (continuous_apply j.succ).comp hu.1
+  have hgc : Continuous g := continuous_const.dotProduct hyc
+  have hEgc : Continuous fun s => Real.exp (-R s) * g s := (hRc.neg.rexp).mul hgc
+  have hxeq : ∀ t, u t 0 = Real.exp (R t) * (u 0 0 + ∫ s in (0 : ℝ)..t, Real.exp (-R s) * g s) :=
+    fun t => hu.free_eq hα t
+  have hxnn : ∀ t, 0 ≤ t → 0 ≤ u t 0 := fun t ht => by
+    rw [hxeq t]
+    exact mul_nonneg (Real.exp_pos _).le (add_nonneg (hu0 0) (intervalIntegral.integral_nonneg ht
+      fun s hs => mul_nonneg (Real.exp_pos _).le (hgnn s hs.1)))
+  -- the rescaled plasmid-bearing part and inflow converge
+  set Sinf := κ * ∑ i, v i with hSinf
+  have hSinfpos : 0 < Sinf := mul_pos hκ (Finset.sum_pos (fun i _ => hv i) Finset.univ_nonempty)
+  have hS : Tendsto (fun t => Real.exp (-(r * t)) * ∑ i, y t i) atTop (𝓝 Sinf) := by
+    have hsum : Continuous fun z : Fin P.maxCopies → ℝ => ∑ i, z i :=
+      continuous_finsetSum _ fun i _ => continuous_apply i
+    have := (hsum.tendsto _).comp hylim
+    simpa [Function.comp_def, Finset.mul_sum, hSinf] using this
+  set H := κ * (P.plasmidFreeInflow p ⬝ᵥ v) with hHdef
+  have hG : Tendsto (fun s => Real.exp (-(r * s)) * g s) atTop (𝓝 H) := by
+    have hdot : Continuous fun z : Fin P.maxCopies → ℝ => P.plasmidFreeInflow p ⬝ᵥ z :=
+      continuous_const.dotProduct continuous_id
+    have := (hdot.tendsto _).comp hylim
+    simpa [Function.comp_def, dotProduct_smul, smul_eq_mul, hgdef, hHdef] using this
+  -- a bound `M` for the rescaled inflow on `[0, ∞)`
+  have hGc : Continuous fun s => Real.exp (-(r * s)) * g s :=
+    (Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).mul hgc
+  obtain ⟨M, hM0, hM⟩ : ∃ M : ℝ, 0 ≤ M ∧ ∀ s, 0 ≤ s → Real.exp (-(r * s)) * g s ≤ M := by
+    obtain ⟨T₁, hT₁⟩ := eventually_atTop.1 (hG.eventually (gt_mem_nhds (lt_add_one H)))
+    obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := max T₁ 0)).exists_bound_of_continuousOn
+      hGc.continuousOn
+    refine ⟨max (max C (H + 1)) 0, le_max_right _ _, fun s hs => ?_⟩
+    by_cases hsT : s ≤ max T₁ 0
+    · have h := hC s ⟨hs, hsT⟩
+      rw [Real.norm_eq_abs] at h
+      exact le_trans (le_abs_self _) (le_trans h (le_trans (le_max_left _ _) (le_max_left _ _)))
+    · push Not at hsT
+      exact le_trans (hT₁ s (le_trans (le_max_left _ _) hsT.le)).le
+        (le_trans (le_max_right _ _) (le_max_left _ _))
+  -- the exponent of the plasmid-free class relative to `e^{λ₁ t}`
+  set c := r - ρ₀ with hcdef
+  have hc : 0 < c := by linarith
+  set χ : ℝ → ℝ := fun t => R t - r * t + c / 2 * t with hχdef
+  have hχc : Continuous χ :=
+    (hRc.sub (continuous_const.mul continuous_id)).add (continuous_const.mul continuous_id)
+  have hχlim : Tendsto χ atTop atBot := by
+    have hev : ∀ᶠ t in atTop, R t / t < ρ₀ + c / 4 := hρ₀.eventually (gt_mem_nhds (by linarith))
+    refine tendsto_atBot_mono' atTop ?_
+      ((tendsto_id (α := ℝ)).const_mul_atTop_of_neg (show -(c / 4) < 0 by linarith))
+    filter_upwards [hev, eventually_gt_atTop 0] with t ht htpos
+    rw [div_lt_iff₀ htpos] at ht
+    simp only [hχdef, id]
+    nlinarith
+  -- at a record low of `χ`, the rescaled plasmid-free class is at most `u_0(0) + M / (c/2)`
+  have hbound : ∀ t, 0 ≤ t → (∀ s ∈ Set.Icc 0 t, χ t ≤ χ s) →
+      Real.exp (-(r * t)) * u t 0 ≤ u 0 0 + M / (c / 2) := by
+    intro t ht hrec
+    have hc2 : 0 < c / 2 := by linarith
+    have hform : Real.exp (-(r * t)) * u t 0 = Real.exp (R t - r * t) * u 0 0 +
+        ∫ s in (0 : ℝ)..t,
+          Real.exp (R t - r * t - (R s - r * s)) * (Real.exp (-(r * s)) * g s) := by
+      have hpt : ∀ s, Real.exp (R t - r * t) * (Real.exp (-R s) * g s) =
+          Real.exp (R t - r * t - (R s - r * s)) * (Real.exp (-(r * s)) * g s) := fun s => by
+        rw [← mul_assoc, ← mul_assoc, ← Real.exp_add, ← Real.exp_add]
+        congr 2
+        ring
+      have hexp : Real.exp (-(r * t)) * Real.exp (R t) = Real.exp (R t - r * t) := by
+        rw [← Real.exp_add]
+        congr 1
+        ring
+      rw [hxeq t, ← mul_assoc, hexp, mul_add, ← intervalIntegral.integral_const_mul]
+      congr 1
+      exact intervalIntegral.integral_congr fun s _ => hpt s
+    have h1 : Real.exp (R t - r * t) * u 0 0 ≤ u 0 0 := by
+      have hχt : χ t ≤ χ 0 := hrec 0 ⟨le_rfl, ht⟩
+      have hle : R t - r * t ≤ 0 := by
+        simp only [hχdef, hR0, mul_zero, sub_zero, add_zero] at hχt
+        nlinarith
+      calc Real.exp (R t - r * t) * u 0 0 ≤ 1 * u 0 0 :=
+            mul_le_mul_of_nonneg_right (Real.exp_le_one_iff.2 hle) (hu0 0)
+        _ = u 0 0 := one_mul _
+    have hi1 : IntervalIntegrable (fun s => Real.exp (R t - r * t - (R s - r * s)) *
+        (Real.exp (-(r * s)) * g s)) volume 0 t :=
+      ((Real.continuous_exp.comp (continuous_const.sub
+        (hRc.sub (continuous_const.mul continuous_id)))).mul hGc).intervalIntegrable _ _
+    have hi2 : IntervalIntegrable (fun s => M * Real.exp (-(c / 2) * (t - s))) volume 0 t :=
+      (continuous_const.mul (Real.continuous_exp.comp
+        (continuous_const.mul (continuous_const.sub continuous_id)))).intervalIntegrable _ _
+    have h2 : ∫ s in (0 : ℝ)..t, Real.exp (R t - r * t - (R s - r * s)) *
+        (Real.exp (-(r * s)) * g s) ≤ M / (c / 2) := by
+      calc ∫ s in (0 : ℝ)..t, Real.exp (R t - r * t - (R s - r * s)) * (Real.exp (-(r * s)) * g s)
+          ≤ ∫ s in (0 : ℝ)..t, M * Real.exp (-(c / 2) * (t - s)) := by
+            refine intervalIntegral.integral_mono_on ht hi1 hi2 fun s hs => ?_
+            have hχs := hrec s hs
+            have hexple : Real.exp (R t - r * t - (R s - r * s)) ≤
+                Real.exp (-(c / 2) * (t - s)) := by
+              rw [Real.exp_le_exp]
+              simp only [hχdef] at hχs
+              nlinarith
+            have hG0 : 0 ≤ Real.exp (-(r * s)) * g s :=
+              mul_nonneg (Real.exp_pos _).le (hgnn s hs.1)
+            calc Real.exp (R t - r * t - (R s - r * s)) * (Real.exp (-(r * s)) * g s)
+                ≤ Real.exp (-(c / 2) * (t - s)) * M :=
+                  mul_le_mul hexple (hM s hs.1) hG0 (Real.exp_pos _).le
+              _ = M * Real.exp (-(c / 2) * (t - s)) := mul_comm _ _
+        _ = M * ((1 - Real.exp (-(c / 2) * t)) / (c / 2)) := by
+            rw [intervalIntegral.integral_const_mul,
+              MathlibExt.Biology.Biophysics.CompartmentKinetics.integral_exp_neg_mul_sub hc2.ne']
+        _ ≤ M / (c / 2) := by
+            rw [mul_div_assoc']
+            refine div_le_div_of_nonneg_right ?_ hc2.le
+            have := Real.exp_pos (-(c / 2) * t)
+            nlinarith
+    linarith
+  -- the plasmid share at late record lows
+  obtain ⟨K₀, hK₀⟩ := eventually_atTop.1 (hS.eventually (Ioo_mem_nhds
+    (show Sinf / 2 < Sinf by linarith) (show Sinf < 2 * Sinf by linarith)))
+  set C := u 0 0 + M / (c / 2) with hCdef
+  have hC0 : 0 ≤ C := add_nonneg (hu0 0) (div_nonneg hM0 (by linarith))
+  refine ⟨(Sinf / 2) / (C + 2 * Sinf), div_pos (by linarith) (by linarith), ?_⟩
+  refine Filter.frequently_atTop.2 fun K => ?_
+  obtain ⟨t, htK, ht0, hrec⟩ :=
+    MathlibExt.Analysis.ODE.exists_ge_forall_le_of_tendsto_atBot hχc hχlim (max K K₀)
+  refine ⟨t, le_trans (le_max_left _ _) htK, ?_⟩
+  have hSt := hK₀ t (le_trans (le_max_right _ _) htK)
+  have hφ := hbound t ht0 hrec
+  have hφ0 : 0 ≤ Real.exp (-(r * t)) * u t 0 := mul_nonneg (Real.exp_pos _).le (hxnn t ht0)
+  have he : 0 < Real.exp (-(r * t)) := Real.exp_pos _
+  have hshare : (∑ i : Fin P.maxCopies, u t i.succ) / ∑ z, u t z =
+      (Real.exp (-(r * t)) * ∑ i, y t i) /
+        (Real.exp (-(r * t)) * u t 0 + Real.exp (-(r * t)) * ∑ i, y t i) := by
+    rw [Fin.sum_univ_succ, ← mul_add, mul_div_mul_left _ _ he.ne']
+  rw [hshare, le_div_iff₀ (by linarith [hSt.1])]
+  have hden : Real.exp (-(r * t)) * u t 0 + Real.exp (-(r * t)) * ∑ i, y t i ≤ C + 2 * Sinf := by
+    linarith [hSt.2]
+  calc Sinf / 2 / (C + 2 * Sinf) *
+        (Real.exp (-(r * t)) * u t 0 + Real.exp (-(r * t)) * ∑ i, y t i)
+      ≤ Sinf / 2 / (C + 2 * Sinf) * (C + 2 * Sinf) :=
+        mul_le_mul_of_nonneg_left hden (div_nonneg (by linarith) (by linarith))
+    _ = Sinf / 2 := div_mul_cancel₀ _ (by linarith)
+    _ ≤ Real.exp (-(r * t)) * ∑ i, y t i := hSt.1.le
+
 /-- **The plasmid-bearing profile settles on the Perron vector.** Let `P` have `ẑ ≥ 1`, `b ≥ 0`
 and `β(z) ≥ 0` for `1 ≤ z ≤ ẑ`, let the segregation strategy `p` take values in `[0, 1]` and the
 plasmid-bearing block `A` (`plasmidBlock`) be irreducible (`IsSupportIrreducible`), and let `ŷ` be
@@ -976,26 +1225,29 @@ theorem tendsto_plasmidProfile {p : Fin P.maxCopies → ℝ} [NeZero P.maxCopies
 `ẑ ≥ 1`, `b ≥ 0` and `β(z) ≥ 0` for `1 ≤ z ≤ ẑ`, let the segregation strategy `p` take values in
 `[0, 1/2]` and the plasmid-bearing block `A` (`plasmidBlock`) be irreducible
 (`IsSupportIrreducible`), with spectral bound `λ₁` (`plasmidGrowthBound`) and a vector `ŷ` with
-positive entries and `A ŷ = λ₁ ŷ`, and let `α` be a measurable environment that is constant after
-some time. Let `u` be a solution of the plasmid-load model (`IsPlasmidLoadSolution`) with
-`u(0) ≥ 0` and `y(0) = (u_1(0), …, u_ẑ(0)) ≠ 0`, let `N(t) = ∑_z u_z(t)`, and let
-`λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds`. If `λ̂₀ < λ₁`, then
+positive entries and `A ŷ = λ₁ ŷ`, and let `α` be a measurable environment with `α(t) = a` for
+every `t ≥ T`, so that `λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds` is
+`β(0, a) - μ(0, a)` (`tendsto_freeNetRate_average_of_eventually_const`). Let `u` be a solution of
+the plasmid-load model (`IsPlasmidLoadSolution`) with `u(0) ≥ 0` and
+`y(0) = (u_1(0), …, u_ẑ(0)) ≠ 0`, and let `N(t) = ∑_z u_z(t)`. If `λ̂₀ < λ₁`, then
 `y(t) / N(t) → c ŷ` for some `c > 0`: a stable plasmid-bearing subpopulation.
 
 Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
 unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, Theorem
-1, which states it for every environment for which the limit `λ̂₀` exists. -/
+1.
+
+Source's version: if the limit `λ̂₀` exists and `λ̂₀ < λ₁`, then `y(t) / N(t) → c ŷ` for some
+`c > 0`. -/
 theorem tendsto_plasmidProfile_of_eventually_const [NeZero P.maxCopies]
     {p : Fin P.maxCopies → ℝ} (hb : 0 ≤ P.replicationRate)
     (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
     (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) (1 / 2)) (hirr : IsSupportIrreducible (P.plasmidBlock p))
     {ŷ : Fin P.maxCopies → ℝ} (hŷ : ∀ i, 0 < ŷ i)
     (hAŷ : P.plasmidBlock p *ᵥ ŷ = P.plasmidGrowthBound p • ŷ)
-    {α : ℝ → Bool} (hα : Measurable α) (hconst : ∃ T a, ∀ t, T ≤ t → α t = a)
+    {α : ℝ → Bool} (hα : Measurable α) {T : ℝ} {a : Bool} (hTa : ∀ t, T ≤ t → α t = a)
     {u : ℝ → Fin (P.maxCopies + 1) → ℝ} (hu : P.IsPlasmidLoadSolution p α u)
-    (hu0 : ∀ z, 0 ≤ u 0 z) (hy0 : ∃ i : Fin P.maxCopies, u 0 i.succ ≠ 0) {ρ₀ : ℝ}
-    (hρ₀ : Tendsto (fun t => (∫ s in (0 : ℝ)..t, P.freeNetRate (α s)) / t) atTop (𝓝 ρ₀))
-    (hlt : ρ₀ < P.plasmidGrowthBound p) :
+    (hu0 : ∀ z, 0 ≤ u 0 z) (hy0 : ∃ i : Fin P.maxCopies, u 0 i.succ ≠ 0)
+    (hlt : P.freeNetRate a < P.plasmidGrowthBound p) :
     ∃ c : ℝ, 0 < c ∧
       Tendsto (fun t => (∑ z, u t z)⁻¹ • fun i => u t i.succ) atTop (𝓝 (c • ŷ)) := by
   classical
@@ -1032,32 +1284,9 @@ theorem tendsto_plasmidProfile_of_eventually_const [NeZero P.maxCopies]
   have hxeq : ∀ t, u t 0 = Real.exp (R t) * (u 0 0 + ∫ s in (0 : ℝ)..t, Real.exp (-R s) * g s) :=
     fun t => hu.free_eq hα t
   -- the environment after `T`
-  obtain ⟨T, a, hTa⟩ := hconst
   set ρ := P.freeNetRate a with hρdef
-  have hRT : ∀ t, T ≤ t → R t = R T + ρ * (t - T) := by
-    intro t ht
-    have hi : ∀ c d, IntervalIntegrable (fun s => P.freeNetRate (α s)) volume c d := fun c d =>
-      ((freeNetRate_locallyIntegrable hα).integrableOn_isCompact isCompact_uIcc).intervalIntegrable
-    have hconst : ∫ s in T..t, P.freeNetRate (α s) = ρ * (t - T) := by
-      rw [intervalIntegral.integral_congr (g := fun _ => ρ) fun s hs => by
-        simp only [hρdef]
-        rw [hTa s (by rw [Set.uIcc_of_le ht] at hs; exact hs.1)]]
-      rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm]
-    simp only [hRdef]
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hi 0 T) (hi T t), hconst]
-  -- `λ̂₀ = ρ`
-  have hρ₀ρ : ρ₀ = ρ := by
-    have hlimρ : Tendsto (fun t => R t / t) atTop (𝓝 ρ) := by
-      have h1 : Tendsto (fun t : ℝ => (R T - ρ * T) / t + ρ) atTop (𝓝 (0 + ρ)) :=
-        (tendsto_const_nhds.div_atTop tendsto_id).add tendsto_const_nhds
-      rw [zero_add] at h1
-      refine h1.congr' ?_
-      filter_upwards [eventually_ge_atTop T, eventually_gt_atTop 0] with t ht htpos
-      rw [hRT t ht]
-      field_simp
-      ring
-    exact tendsto_nhds_unique hρ₀ hlimρ
-  rw [hρ₀ρ] at hlt
+  have hRT : ∀ t, T ≤ t → R t = R T + ρ * (t - T) := fun t ht =>
+    integral_freeNetRate_of_eventually_const hα hTa ht
   set δ := r - ρ with hδdef
   have hδ : 0 < δ := by linarith
   -- the rescaled plasmid-free class converges
@@ -1243,7 +1472,7 @@ def IsSegregationESS (pstar : Fin P.maxCopies → ℝ) : Prop :=
     ∀ p ∈ Set.univ.pi (fun _ => Set.Icc (0 : ℝ) (1 / 2)),
       P.plasmidGrowthBound p ≤ P.plasmidGrowthBound pstar
 
-/-- **A population with the evolutionarily stable segregation strategy cannot be invaded.** Let
+/-- **A population with the evolutionarily stable segregation strategy is not outgrown.** Let
 `P` have `ẑ ≥ 1`, `b ≥ 0` and `β(z) ≥ 0` for `1 ≤ z ≤ ẑ`, let `p⋆` be an evolutionarily stable
 segregation strategy (`IsSegregationESS`) and `q ∈ [0, 1/2]^ẑ` another strategy, both with
 irreducible plasmid-bearing blocks (`plasmidBlock`, `IsSupportIrreducible`). Let `u` and `v` be
@@ -1320,7 +1549,7 @@ private theorem plasmidBlock_eq_zero_of_maxCopies_eq_one {P : PlasmidLoadParams}
   have hj : (j : ℕ) = 0 := by have := j.isLt; omega
   have hij : i = j := Fin.ext (by omega)
   subst hij
-  simp only [plasmidBlock, Matrix.of_apply, ↓reduceIte, hi, zero_add, 
+  simp only [plasmidBlock, Matrix.of_apply, ↓reduceIte, hi, zero_add,
     one_ne_zero, le_refl, Matrix.zero_apply, copyRate, h0, zero_mul, neg_zero,
     zero_sub, segregationKernel, segregationProb, Nat.choose_self, Nat.cast_one, pow_one,
     one_mul, Nat.sub_self, pow_zero, mul_one, Nat.choose_zero_right, Nat.sub_zero]
@@ -1339,10 +1568,11 @@ Source: derived here, for Theorem 1 of K. Münch, R. Münch, R. Biedendieck, D. 
 theorem exists_plasmidShare_not_tendsto_zero :
     ∃ (P : PlasmidLoadParams) (p : Fin P.maxCopies → ℝ) (α : ℝ → Bool)
       (u : ℝ → Fin (P.maxCopies + 1) → ℝ),
-      P.maxCopies = 1 ∧ 0 ≤ P.replicationRate ∧
+      P.maxCopies = 1 ∧ P.replicationRate = 0 ∧ P.divisionRate 1 = 0 ∧
       (∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z) ∧
       (∀ i, p i ∈ Set.Icc (0 : ℝ) (1 / 2)) ∧ IsSupportIrreducible (P.plasmidBlock p) ∧
-      Measurable α ∧ P.IsPlasmidLoadSolution p α u ∧ (∀ z, 0 ≤ u 0 z) ∧ u 0 0 = 0 ∧
+      (∀ t, α t = false) ∧ Measurable α ∧ P.IsPlasmidLoadSolution p α u ∧ (∀ z, 0 ≤ u 0 z) ∧
+      u 0 0 = 0 ∧
       (∃ i : Fin P.maxCopies, u 0 i.succ ≠ 0) ∧
       Tendsto (fun t => (∫ s in (0 : ℝ)..t, P.freeNetRate (α s)) / t) atTop (𝓝 1) ∧
       P.plasmidGrowthBound p < 1 ∧
@@ -1362,8 +1592,9 @@ theorem exists_plasmidShare_not_tendsto_zero :
       simp [hudef]
     · rw [(P.plasmidLoadField_split _ a _).2 i, hA]
       simp
-  refine ⟨P, fun _ => 1 / 2, fun _ => false, u, h1, le_rfl, fun z _ _ => le_rfl,
-    fun i => ⟨by norm_num, le_rfl⟩, IsSupportIrreducible.of_subsingleton _, measurable_const,
+  refine ⟨P, fun _ => 1 / 2, fun _ => false, u, h1, rfl, rfl, fun z _ _ => le_rfl,
+    fun i => ⟨by norm_num, le_rfl⟩, IsSupportIrreducible.of_subsingleton _, fun _ => rfl,
+    measurable_const,
     ⟨continuous_const, fun z t => ?_⟩, fun z => ?_, by simp [hudef], ⟨0, by simp [hudef]⟩, ?_,
     ?_, ?_⟩
   · have h0 : ∀ s, P.plasmidLoadField (fun _ => 1 / 2) false (u s) z = 0 := fun s =>
@@ -1402,7 +1633,9 @@ the switching environment of its section "Long-term behavior and ESSS". -/
 theorem exists_plasmidProfile_not_tendsto :
     ∃ (P : PlasmidLoadParams) (p : Fin P.maxCopies → ℝ) (α : ℝ → Bool)
       (u : ℝ → Fin (P.maxCopies + 1) → ℝ),
-      P.maxCopies = 1 ∧ 0 ≤ P.replicationRate ∧
+      P.maxCopies = 1 ∧ P.replicationRate = 0 ∧ P.divisionRate 1 = 1 ∧
+      P.freeDivisionRate false = 1 ∧ P.freeDeathRate false = 0 ∧
+      P.freeDivisionRate true = 0 ∧ P.freeDeathRate true = 3 ∧
       (∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z) ∧
       (∀ i, p i ∈ Set.Icc (0 : ℝ) (1 / 2)) ∧ IsSupportIrreducible (P.plasmidBlock p) ∧
       Measurable α ∧ (∀ t, α (t + 2) = α t) ∧ (∀ t, (α t = true ↔ Odd ⌊t⌋)) ∧
@@ -1543,7 +1776,8 @@ theorem exists_plasmidProfile_not_tendsto :
         exact hXeq t
       · simp only [hFs, intervalIntegral.integral_zero, add_zero]
         simp [hudef]
-  refine ⟨P, q, α, u, h1, le_rfl, fun z _ _ => zero_le_one, fun i => ⟨by norm_num, le_rfl⟩,
+  refine ⟨P, q, α, u, h1, rfl, rfl, rfl, rfl, rfl, rfl, fun z _ _ => zero_le_one,
+    fun i => ⟨by norm_num, le_rfl⟩,
     IsSupportIrreducible.of_subsingleton _, hα, fun t => ?_, fun t => ?_, hsol, fun z => ?_,
     ⟨0, by simp [hudef]⟩, havg, ?_, ?_⟩
   · -- the period
@@ -1583,7 +1817,7 @@ theorem exists_plasmidProfile_not_tendsto :
     have hD : Tendsto (fun n : ℕ => X (n + 1) - X n) atTop (𝓝 0) := by
       have := hXn1.sub hXn
       rwa [sub_self] at this
-    have hI := MathlibExt.Analysis.ODE.tendsto_intervalIntegral_nat_add_one_of_tendsto hXc hXlim
+    have hI := MathlibExt.tendsto_intervalIntegral_nat_add_one_of_tendsto hXc hXlim
     have hrel : ∀ n : ℕ, X (n + 1) - X n = (ρ n * ∫ s in (n : ℝ)..(n + 1), X s) + 1 := by
       intro n
       have hiA : ∀ a b : ℝ, IntervalIntegrable (fun s => rf s * X s) volume a b := fun a b =>

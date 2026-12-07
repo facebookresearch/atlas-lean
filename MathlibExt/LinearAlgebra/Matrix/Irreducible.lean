@@ -19,10 +19,10 @@ import Mathlib.Logic.Equiv.Set
 For a real or complex square matrix, irreducibility in the sense of its nonzero support means
 that its directed support is strongly connected. This is equivalent to having an edge out of
 every nonempty proper set of indices, or to not being block upper triangular after a simultaneous
-relabeling into two nonempty blocks. It holds when every off-diagonal entry is nonzero, and a
-matrix has it iff its transpose does. Only zero is needed on the entries. A matrix that is
-irreducible in Mathlib's sense (`Matrix.IsIrreducible`: nonnegative, with a strongly connected
-quiver of positive entries) is support-irreducible.
+relabeling into two nonempty blocks. It holds when every off-diagonal entry is nonzero or there
+is at most one index, and a matrix has it iff its transpose does. Only zero is needed on the
+entries. A matrix that is irreducible in Mathlib's sense (`Matrix.IsIrreducible`: nonnegative,
+with a strongly connected quiver of positive entries) is support-irreducible.
 
 ## References
 
@@ -75,6 +75,14 @@ theorem IsSupportIrreducible.of_forall_ne_zero {A : Matrix ι ι R}
   by_cases h : i = j
   · exact h ▸ .refl
   · exact .single h
+
+/-- **Support irreducibility on at most one index.** Every square matrix `A`, with entries in any
+type with a zero, on an index type with at most one element is support-irreducible.
+
+Source: derived here. -/
+theorem IsSupportIrreducible.of_subsingleton [Subsingleton ι] (A : Matrix ι ι R) :
+    IsSupportIrreducible A := fun i j =>
+  Subsingleton.elim i j ▸ .refl
 
 /-- **Support irreducibility passes to the transpose.** If a square matrix `A`, with entries in
 any type with a zero, is support-irreducible, then so is its transpose `Aᵀ`.
