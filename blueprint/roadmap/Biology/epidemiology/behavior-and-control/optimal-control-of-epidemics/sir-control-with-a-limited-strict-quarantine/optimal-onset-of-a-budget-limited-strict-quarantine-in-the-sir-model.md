@@ -27,7 +27,11 @@ where $(x_{t,\tau}, y_{t,\tau})$ is the trajectory under strict quarantine on $[
 
 ## Depends on
 
-- [Bang-bang optimal quarantine with a strict-phase time budget](bang-bang-optimal-quarantine-with-a-strict-phase-time-budget.md)
+- [Existence of an optimal quarantine control](existence-of-an-optimal-quarantine-control.md)
+- [Normality of the limited-quarantine problem](normality-of-the-limited-quarantine-problem.md)
+- [Optimal quarantine controls are bang-bang](optimal-quarantine-controls-are-bang-bang.md)
+- [Switching function changes sign at most twice](switching-function-changes-sign-at-most-twice.md)
+- [Optimal quarantine is mild, then strict, then mild](optimal-quarantine-is-mild-then-strict-then-mild.md)
 
 ## Expansion
 
