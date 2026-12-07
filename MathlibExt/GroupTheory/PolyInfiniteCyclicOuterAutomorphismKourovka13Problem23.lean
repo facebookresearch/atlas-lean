@@ -1534,7 +1534,7 @@ def polyInfiniteCyclicHasOuterAutomorphism : Prop :=
     ∃ φ : MulAut G, ∀ g : G, φ ≠ MulAut.conj g
 
 /--
-**Only inner automorphisms despite an infinite cyclic normal series (Kourovka 13.23 refuted).**
+**Negation of Kourovka 13.23 on automorphisms of poly-infinite-cyclic groups, as a statement.**
 There is a nontrivial group $G$ with a normal series with infinite cyclic factors such that every
 automorphism of $G$ is inner. So the conjecture of Kourovka Problem 13.23 is false.
 
