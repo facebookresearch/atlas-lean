@@ -129,8 +129,8 @@ has been exhausted.
 The model permits both nonpreemptive and preemptive-resume service, as well as sharing the unit
 capacity among customers; it does not prescribe how that capacity is allocated.
 
-Source: I. Adan and J. Resing, *Queueing Systems*, §§9.2 and 9.4, for the service regimes and
-work-conservation principle. The per-customer service accounting is defined here. -/
+Source: Adan and Resing, *Queueing Systems*, §9.2 for the priority comparison and §9.4 for the
+workload balance. The per-customer allocation model here also allows simultaneous sharing. -/
 structure ServiceGap {ι : Type*} (duration : ℝ) (pool : ι →₀ ℝ) where
   /-- Cumulative service by customer.
 
