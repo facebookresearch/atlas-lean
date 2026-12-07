@@ -10,6 +10,7 @@ module
 
 import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.PrimePowerOrderIdeal
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
+import Mathlib.CategoryTheory.Limits.Types.Equalizers
 
 /-! In modulus sixteen, orders one and two have ideal `(4)`, while order three has `(2)`. -/
 
@@ -106,5 +107,29 @@ example : Nat.card (D 1) = 4 ∧ Nat.card (D 2) = 4 ∧ Nat.card (D 3) = 8 := by
   have count (k : ℕ) := card_disk_zmod_primePower (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     Nat.prime_two (by decide : 0 < 4) k
   exact ⟨count 1, count 2, count 3⟩
+
+private def powerFiber (k : ℕ) : D k ≃ {a : A // a ^ (k + 1) = 0} :=
+  (Types.equalizerIso ((𝟙 A : A ⟶ A) ^ (k + 1)) (0 : A ⟶ A)).toEquiv.trans
+    (Equiv.subtypeEquivRight (fun a ↦ by
+      have h := ordinary_pow (𝟙 A) (k + 1) a
+      change ((𝟙 A : A ⟶ A) ^ (k + 1)) a = a ^ (k + 1) at h
+      change ((𝟙 A : A ⟶ A) ^ (k + 1)) a = (0 : A) ↔ _
+      rw [h]))
+
+private def residues (k : ℕ) : Finset A := Finset.univ.filter fun a ↦ a ^ (k + 1) = 0
+
+private theorem countByPowers (k : ℕ) : Nat.card (D k) = (residues k).card := by
+  rw [Nat.card_congr (powerFiber k), Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rfl
+
+-- Enumerate the solutions of the actual power equations in the fixed residue ring.
+private theorem squaredResidues : residues 1 = {0, 4, 8, 12} := by decide
+private theorem cubedResidues : residues 2 = {0, 4, 8, 12} := by decide
+private theorem fourthPowerResidues : residues 3 = {0, 2, 4, 6, 8, 10, 12, 14} := by decide
+
+example : Nat.card (D 1) = 4 ∧ Nat.card (D 2) = 4 ∧ Nat.card (D 3) = 8 := by
+  rw [countByPowers, countByPowers, countByPowers,
+    squaredResidues, cubedResidues, fourthPowerResidues]
+  decide
 
 end PrimePowerOrderIdealTest
