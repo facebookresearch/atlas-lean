@@ -140,7 +140,7 @@ example : oneDrug.growth * (-1) ≤ 1 ∧ (∀ d s, 0 ≤ pulse d s) ∧
   · by_cases hs : s = 0 <;> simp [pulse, hs]
   · norm_num [Model.logPopulation, logEuler, Model.forcing, oneDrug, pulse]
 
--- With no time elapsed, neither the chosen input nor the capacity modifies the initial log count.
+-- With no time elapsed, neither the chosen input nor the capacity modifies the initial value.
 example (h pCap z : ℝ) (F : ℕ → ℝ) : logEuler 1 h pCap F z 0 = z := rfl
 
 end DomainsTest.Biology.CancerGenomics.LogGompertz
