@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.AutomatedReasoning.StringConstraints.WordEquations
+public import CSLibExt.AutomatedReasoning.WordEquationAlgorithms.CombineWordEquations
 public import Mathlib.Computability.TuringMachine.Computable
 
 @[expose] public section
@@ -17,13 +18,6 @@ public import Mathlib.Computability.TuringMachine.Computable
 namespace Cslib.WordSystemToSingleEquationWanted
 
 open Cslib.AutomatedReasoning.StringConstraints
-
-/-- The separator construction for a finite system of word equations. -/
-def singleEquation {A V : Type*} (a b : A) (es : List (WordEq A V)) : WordEq A V where
-  lhs := es.flatMap (fun e => e.lhs ++ [Sum.inl a]) ++
-    es.flatMap WordEq.rhs ++ es.flatMap (fun e => e.lhs ++ [Sum.inl b])
-  rhs := es.flatMap (fun e => e.rhs ++ [Sum.inl a]) ++
-    es.flatMap WordEq.lhs ++ es.flatMap (fun e => e.rhs ++ [Sum.inl b])
 
 /-- Constants are single tokens; variable names are delimited binary natural numbers.
 Tags 0 and 3 delimit a variable, while tags 1 and 2 represent its bits. -/
@@ -43,7 +37,7 @@ def encodeSystem {A : Type} (es : List (WordEq A ℕ)) : List (Fin 6 ⊕ A) :=
   es.flatMap encodeEquation
 
 /-- Over a finite alphabet with distinct letters `a` and `b`, every finite system
-has exactly the same solutions as `singleEquation a b es`, including substitutions
+has exactly the same solutions as `WordEq.combineSystem a b es`, including substitutions
 with empty images. Its sides are respectively
 `L₁ a ⋯ Lₖ a R₁ ⋯ Rₖ L₁ b ⋯ Lₖ b` and
 `R₁ a ⋯ Rₖ a L₁ ⋯ Lₖ R₁ b ⋯ Rₖ b`; the empty system gives `ε = ε`.
@@ -63,10 +57,10 @@ https://doi.org/10.4230/LIPIcs.ICALP.2020.140. -/
 public theorem_wanted word_system_to_single_equation_wanted :
     ∀ {A : Type} [Fintype A] (a b : A) (hab : a ≠ b),
       (∀ {V : Type} (es : List (WordEq A V)) (σ : V → List A),
-        (∀ e ∈ es, e.Satisfies σ) ↔ (singleEquation a b es).Satisfies σ) ∧
-      (∀ {V : Type}, singleEquation a b ([] : List (WordEq A V)) = ⟨[], []⟩) ∧
+        (∀ e ∈ es, e.Satisfies σ) ↔ (WordEq.combineSystem a b es).Satisfies σ) ∧
+      (∀ {V : Type}, WordEq.combineSystem a b ([] : List (WordEq A V)) = ⟨[], []⟩) ∧
       Nonempty (Turing.TM2ComputableInPolyTime
         (encodeSystem (A := A)) (encodeEquation (A := A))
-        (singleEquation (V := ℕ) a b))
+        (WordEq.combineSystem (V := ℕ) a b))
 
 end Cslib.WordSystemToSingleEquationWanted
