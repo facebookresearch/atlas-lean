@@ -8,12 +8,6 @@ $$
 
 for any vertices $u,v$.
 
-## Depends on
-
-- [The graph of a polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/graph.md)
-- [Faces of a convex polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/faces.md)
-- [Dimension of a polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/dim.md)
-
 ## Remarks
 
 Each ordinary edge is itself a face of dimension one, so every ordinary walk is also an $m$-move walk of the same length. This gives connectedness and the distance inequality.
@@ -27,6 +21,12 @@ d_1(u,v)\leq L\,d_m(u,v).
 $$
 
 Taking maxima over vertex pairs gives the corresponding diameter inequalities. The replacement argument does not supply a bound on $L$.
+
+Statement prerequisites:
+
+- [The graph of a polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/graph.md)
+- [Faces of a convex polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/faces.md)
+- [Dimension of a polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/dim.md)
 
 ## Sources
 
