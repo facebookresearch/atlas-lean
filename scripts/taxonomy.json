@@ -23013,6 +23013,7 @@
   "WantedExt/Biology/InteractionRatesReplicatorWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/IntergeneIndelImbalanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
   "WantedExt/Biology/IntronClustersWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
+  "WantedExt/Biology/IntronJaccardWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Aberrant splicing detection"},
   "WantedExt/Biology/InvariantSubspaceCoarseGrainingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/IonEquationsWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Cell volume and pump–leak models", "folder": "cell-volume-and-pump-leak"},
   "WantedExt/Biology/JointAnalysisWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
