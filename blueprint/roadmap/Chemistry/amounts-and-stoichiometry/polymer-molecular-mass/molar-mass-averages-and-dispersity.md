@@ -44,11 +44,13 @@ $$
 
 Thus $M_n$ weights each class molar mass by its share of the chains, while $M_w$ weights it by its share of the total mass.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Molar mass of a sample](../amount-of-substance-and-molar-mass/molar-mass.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [For nᵢ ≥ 0 with ∑ nᵢ > 0 and Mᵢ > 0, the total mass is positive](../amount-of-substance-and-molar-mass/sum-amount-mul-molar-mass-pos.md)
 
