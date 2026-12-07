@@ -1,0 +1,127 @@
+{
+  "family": "composed_finite_cd_truncation_units",
+  "source_snapshot": "72ea71cfb4910ff7049ea5d0ae152c4f12c3b4df",
+  "source_tree": "25bc9ebb25e8b1173750880d35b2be04d40cb279",
+  "source_authors": [
+    "Toskua"
+  ],
+  "native_authors_retained_in_imported_sources": [
+    "Joël Riou"
+  ],
+  "authored_general_source": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/CanonicalCompositeCoefficientNaturality.lean",
+      "blob": "8c278ff51a3392ab4e47ebd4cdba298874d83911",
+      "sha256": "cbb3e55d11f75a5e22ffc7fbde6050d29aa3584ae09bd9b0f46d6cfd2c903b0b",
+      "bytes": 8578,
+      "lines": 163,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalCompositeComplexUnits"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/CanonicalCompositeComplexUnits.lean",
+      "blob": "ee1d68f98fb0c6ed11fbbc5fd199576a2c1286d7",
+      "sha256": "56b6c7b4e134749c22cfb6c652342c8a2620a2f2eb73a0a9208717530ec70e62",
+      "bytes": 8756,
+      "lines": 168,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalRightDerivedCompositionModels"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/CanonicalCompositeFiniteCohomologicalAmplitude.lean",
+      "blob": "4b254858662c29b58af575029bb9ff27275fa922",
+      "sha256": "82510f56302d99f0b7cf2f0f501b9348df20410ac2a68bdf14ae6efd914a30dd",
+      "bytes": 9510,
+      "lines": 179,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalFiniteCDShiftedTailExactComparison"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/CanonicalCompositeKInjectiveModelUnits.lean",
+      "blob": "ff95d83b71b5b49691b4874b2d935ed0a6f4a6ce",
+      "sha256": "3aedfb68c40052890b37c763f062e83767372b9adfd522b6a0ee014a111fa2d6",
+      "bytes": 17057,
+      "lines": 297,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalSequentialPlusTotalComparison"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/CanonicalRightDerivedCompositionModels.lean",
+      "blob": "56b3e8aa40d6eb99900647759efbf299bb5a867e",
+      "sha256": "c7401676cb0749dd1db95f4e8a7b970b00b03217dad4bb6573f9b33fb56cd8d2",
+      "bytes": 11820,
+      "lines": 206,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalCompositeFiniteCohomologicalAmplitude",
+        "Mathlib.CategoryTheory.Functor.Derived.RightDerivedComposition"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/CanonicalSequentialPlusTotalComparison.lean",
+      "blob": "7d7e564b3f525d4d9b516ebca027850805615f5e",
+      "sha256": "aee94107824a88b4a0912a349e7e5db9e047a5edd88bb78ffbb229fe601e0263",
+      "bytes": 9464,
+      "lines": 175,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalCompositeCoefficientNaturality",
+        "MathlibExt.Algebra.Homology.DerivedCategory.BoundedShiftedTruncationSequenceComparison"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/ComposedShiftedUpperCutUnitMaps.lean",
+      "blob": "a790b57b20871124a69b82124afeb9feb3adaf3e",
+      "sha256": "5091f372c1ee928e9d9e2d586ff3ce467bfb498d4caead0de58d4d1b0e0750f0",
+      "bytes": 8302,
+      "lines": 175,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.ShiftedTailAmplitudeBoundaryObjects"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/ShiftedTailAmplitudeBoundaryObjects.lean",
+      "blob": "dfda1b5995c05c7eaaad83d7ffc55a3ccf1b69f3",
+      "sha256": "02c1b88954dcd49ed69fcb15bb76b28a1ff34b9f213fa9ba1bbe221182d8477f",
+      "bytes": 7235,
+      "lines": 159,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalCompositeKInjectiveModelUnits",
+        "Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful",
+        "Mathlib.Data.ZMod.Basic"
+      ]
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/CanonicalCompositeFiniteCDTests.lean",
+      "blob": "e8c04a60fe55bbb22ab81befb192d82f8f96d369",
+      "sha256": "0a16bf76c723601ac9a8e5568a5ae4a4024dd4375f1b564f6eda3bfde422bdec",
+      "bytes": 12956,
+      "lines": 232,
+      "client_cases": 21,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.ComposedShiftedUpperCutUnitMaps"
+      ]
+    }
+  ],
+  "mathematical_inputs": [
+    "Native right-derived composition comparison and unit factorization",
+    "Existing canonical finite-CD factories and Plus/total model comparisons",
+    "Native shifted truncation homology sequence, support and single-object homology"
+  ],
+  "explicit_contracts": [
+    "Sequential estimates do not imply ordinary-composite comparison isomorphism",
+    "Injective preservation earns ordinary composite finite-CD estimate on actual bounded models",
+    "K-injective image computation earns the unbounded model comparison",
+    "Boundary modulus-two objects are upper-amplitude clients, not geometric Gamma nonvanishing claims"
+  ]
+}
