@@ -16,3 +16,5 @@ Deterministic, nondeterministic, two-way and ε-automata, transducers, regular e
 - [Pomset automata](pomset-automata/README.md)
 - [Positive first-order definability](positive-first-order-definability/README.md)
 - [Two-dimensional automata](two-dimensional-automata/README.md)
+- [Forest algebras](forest-algebras/README.md)
+- [Polyregular functions](polyregular-functions/README.md)

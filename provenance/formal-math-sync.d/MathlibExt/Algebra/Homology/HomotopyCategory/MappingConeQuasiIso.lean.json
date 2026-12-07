@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/HomotopyCategory/MappingConeQuasiIso.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "e565b614966af6bd2a000dd62576f55c2ce66464b20144cdd72c7f35d4af0368",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Preserve the general source in a small shared-provider cohort, wrapping long mathematical documentation.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "85ab138b905a602e6084a06f8ec48c38b4f6735519827c5eb8f5e1b7cfed99e6"
+    }
+  ]
+}

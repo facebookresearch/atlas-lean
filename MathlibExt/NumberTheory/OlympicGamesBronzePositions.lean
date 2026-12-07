@@ -246,6 +246,15 @@ private theorem bronze_record_candidate (n : ℕ) {k : ℤ} (hk₀ : 0 ≤ k) (h
   rw [add_mul, one_mul]
   omega
 
+/-- The values $B_{2n+1} + k B_{2n+2}$ for $k = 0, 1, 2$ are $B_{2n+1}$, $C_{2n+2}$, $D_{2n+2}$. -/
+private theorem bronze_block_value_iff (n : ℕ) (z : ℤ) :
+    (∃ k : ℤ, 0 ≤ k ∧ k < 3 ∧ z = B (2 * n + 1) + k * B (2 * n + 2)) ↔ z = B (2 * n + 1) ∨
+      z = bronzeCompanionFirst (2 * n + 2) ∨ z = bronzeCompanionSecond (2 * n + 2) := by
+  rw [bronzeCompanionFirst_succ (2 * n + 1), bronzeCompanionSecond_succ (2 * n + 1),
+    add_comm (B (2 * n + 1 + 1)), add_comm (2 * B (2 * n + 1 + 1))]
+  have hk (k : ℤ) : 0 ≤ k ∧ k < 3 ↔ k = 0 ∨ k = 1 ∨ k = 2 := by omega
+  simp [← and_assoc, hk, or_and_right, exists_or]
+
 private theorem bronze_record_iff (x : ℤ) : IsBronzeRecord x ↔
     ∃ n : ℕ, x = B (2 * n + 1) ∨ x = bronzeCompanionFirst (2 * n + 2) ∨
       x = bronzeCompanionSecond (2 * n + 2) := by
@@ -256,21 +265,10 @@ private theorem bronze_record_iff (x : ℤ) : IsBronzeRecord x ↔
     have heq : x = B (2 * n + 1) + k * B (2 * n + 2) := by
       by_contra hne
       exact (hrecord _ hpos (lt_of_le_of_ne hle (Ne.symm hne))).not_gt (hmin _ hx hu hne)
-    refine ⟨n, ?_⟩
-    interval_cases k
-    · left; simpa using heq
-    · right; left
-      rw [bronzeCompanionFirst_succ (2 * n + 1), add_comm]
-      simpa using heq
-    · right; right
-      rw [bronzeCompanionSecond_succ (2 * n + 1), add_comm]
-      exact heq
-  · rintro ⟨n, rfl | rfl | rfl⟩
-    · simpa using bronze_record_candidate n (k := 0) (by norm_num) (by norm_num)
-    · rw [bronzeCompanionFirst_succ (2 * n + 1), add_comm]
-      simpa using bronze_record_candidate n (k := 1) (by norm_num) (by norm_num)
-    · rw [bronzeCompanionSecond_succ (2 * n + 1), add_comm]
-      exact bronze_record_candidate n (k := 2) (by norm_num) (by norm_num)
+    exact ⟨n, (bronze_block_value_iff n x).mp ⟨k, hk₀, hk₃, heq⟩⟩
+  · rintro ⟨n, hx⟩
+    obtain ⟨k, hk₀, hk₃, rfl⟩ := (bronze_block_value_iff n x).mpr hx
+    exact bronze_record_candidate n hk₀ hk₃
 
 private theorem bronze_record_fract_le {x : ℤ} (hx : IsBronzeRecord x) : bronzeFract x ≤ γ := by
   have hone : bronzeFract 1 = γ := by
@@ -280,6 +278,24 @@ private theorem bronze_record_fract_le {x : ℤ} (hx : IsBronzeRecord x) : bronz
   · exact (h ▸ hone).le
   · rw [← hone]
     exact (hx.2 1 (by norm_num) (by have := hx.1; omega)).le
+
+/-- If $0 < y < x$ and $\{y\gamma\} < \{z\gamma\}$ for all $0 < z < y$, then moving from $x$ to $y$
+is legal iff $\{y\gamma\} \le \{x\gamma\}$ and $\{x\gamma\} - \{y\gamma\} \le 1 - \gamma$. -/
+private theorem bronze_move_to_record_iff {x y : ℕ} (hyx : y < x) (hy : IsBronzeRecord y) :
+    beattyOctalMove α β x y ↔
+      bronzeFract y ≤ bronzeFract x ∧ bronzeFract x - bronzeFract y ≤ 1 - γ := by
+  rw [beattyOctalMove_pos_iff (by exact_mod_cast hy.1), Int.ofNat_sub hyx.le,
+    beatty_beta_iff (by omega : 0 < (x : ℤ) - y), and_iff_right hyx, bronzeFract, Int.cast_sub,
+    sub_mul]
+  by_cases hle : bronzeFract y ≤ bronzeFract x
+  · rw [Int.fract_sub_eq_sub_of_le hle, and_iff_right hle]; rfl
+  · -- The wrap-around case is impossible: $\{y\gamma\} \le \gamma$ and $\{x\gamma\} > 0$.
+    have hpos : 0 < bronzeFract x :=
+      Int.fract_intCast_mul_pos_of_irrational gamma_irrational (by omega)
+    rw [Int.fract_sub_eq_one_add_sub_of_lt (not_le.mp hle)]
+    refine iff_of_false (fun (h : 1 + bronzeFract x - bronzeFract y ≤ 1 - γ) => ?_)
+      (fun h => hle h.1)
+    linarith only [h, hpos, bronze_record_fract_le hy]
 
 /-- **P-positions of the bronze game.** Let $\alpha = (3 + \sqrt{13})/2$ and
 $\beta = (5 + \sqrt{13})/6$, let $B_n$ be the bronze numbers, and let $C_n$ and $D_n$ be the
@@ -315,20 +331,9 @@ public theorem bronzeGame_pPositions (P : Set ℕ)
       have hx' : 0 < (x : ℤ) := by exact_mod_cast hxpos
       have ha := (beatty_alpha_iff hx').mp (beattyOctalMove_zero_iff.mp hmove).2
       linarith only [ha, bronze_record_fract_le hxr, gamma_bounds.2]
-    · have hypos := Nat.pos_of_ne_zero hyzero
-      have hyr := ((hP' y).mp hy).resolve_left hyzero
+    · have hyr := ((hP' y).mp hy).resolve_left hyzero
       have hxy := hxr.2 y hyr.1 (by exact_mod_cast hyx)
-      have hb := (beattyOctalMove_pos_iff hypos).mp hmove |>.2
-      rw [Int.ofNat_sub hyx.le] at hb
-      have hsub : 0 < (x : ℤ) - y := by omega
-      have hble := (beatty_beta_iff hsub).mp hb
-      have hwrap : bronzeFract ((x : ℤ) - y) = 1 + bronzeFract x - bronzeFract y := by
-        simpa only [bronzeFract, Int.cast_sub, sub_mul] using
-          Int.fract_sub_eq_one_add_sub_of_lt (x := ((x : ℤ) : ℝ) * γ) (y := ((y : ℤ) : ℝ) * γ) hxy
-      rw [hwrap] at hble
-      have hpos : 0 < bronzeFract x :=
-        Int.fract_intCast_mul_pos_of_irrational gamma_irrational hxr.1.ne'
-      linarith only [hble, bronze_record_fract_le hyr, hpos]
+      exact hxy.not_ge ((bronze_move_to_record_iff hyx hyr).mp hmove).1
   · intro x hx
     have hxne : x ≠ 0 := fun h => hx (h.symm ▸ hzero)
     have hxpos : 0 < (x : ℤ) := by exact_mod_cast Nat.pos_of_ne_zero hxne
@@ -346,18 +351,9 @@ public theorem bronzeGame_pPositions (P : Set ℕ)
         rw [← hyz]
         exact_mod_cast hyx.ne'
       have hdiff := (bronze_block_min n hk₀ hk₃).2 x hxpos hu hzne
-      have hypos : 0 < y := by
-        exact_mod_cast (hyz.symm ▸ hzr.1 : 0 < (y : ℤ))
-      refine ⟨y, (beattyOctalMove_pos_iff hypos).mpr ⟨hyx, ?_⟩, hy⟩
-      rw [Int.ofNat_sub hyx.le, hyz]
-      have hsub : 0 < (x : ℤ) - z := by omega
-      apply (beatty_beta_iff hsub).mpr
-      have hfrac : bronzeFract ((x : ℤ) - z) = bronzeFract x - bronzeFract z := by
-        simpa only [bronzeFract, Int.cast_sub, sub_mul] using
-          Int.fract_sub_eq_sub_of_le (x := ((x : ℤ) : ℝ) * γ) (y := (z : ℝ) * γ) hdiff.le
-      rw [hfrac]
-      have hpos : 0 < bronzeFract z :=
-        Int.fract_intCast_mul_pos_of_irrational gamma_irrational hzr.1.ne'
-      linarith only [le_of_not_gt ha, hpos]
+      refine ⟨y, (bronze_move_to_record_iff hyx (hyz.symm ▸ hzr)).mpr ?_, hy⟩
+      rw [hyz]
+      have hz : 0 ≤ bronzeFract z := Int.fract_nonneg _
+      exact ⟨hdiff.le, by linarith only [le_of_not_gt ha, hz]⟩
 
 end MetaMathlibExt

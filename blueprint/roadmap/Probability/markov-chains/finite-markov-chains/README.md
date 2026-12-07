@@ -8,5 +8,14 @@
 - [One-step forward equation](map-succ-eq-bind.md)
 
 - [Möhle's lemma on Markov chains with two time scales](mohle-s-separation-of-timescales-lemma-for-finit.md)
-- [Absorption probabilities and mean times of a finite Markov chain](absorption-probabilities-and-mean-absorption-tim.md)
 - [Strong lumpability onto the image of a finite Markov chain](strong-lumpability-of-finite-markov-chains.md)
+
+## Absorption
+
+For a closed set that the chain reaches almost surely, the first entrance
+has both a time and a location. The chain may move within the set afterward;
+that does not change either quantity.
+
+- [Geometric tail and finite mean of the absorption time](geometric-tail-of-the-absorption-time.md)
+- [Dirichlet equation for absorption probabilities](dirichlet-equation-for-absorption-probabilities.md)
+- [Poisson equation for the mean absorption time](poisson-equation-for-the-mean-absorption-time.md)

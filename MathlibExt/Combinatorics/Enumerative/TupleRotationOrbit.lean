@@ -42,6 +42,38 @@ rotation; necklaces are its orbits), used by Theorem 16 (`jis-2026-26.4.6-thm-16
 def tupleRotationOrbit {α : Type*} {n : ℕ} (x : Fin n → α) : Set (Fin n → α) :=
   {y | ∃ m : ℕ, y = x ∘ ⇑((finRotate n) ^ m)}
 
+/-- **Rotation orbit membership.** A tuple $y$ lies in the rotation orbit of an $n$-tuple $x$
+if and only if it is $x$ precomposed with some natural power of the rotation of `Fin n`. -/
+theorem mem_tupleRotationOrbit_iff {α : Type*} {n : ℕ} {x y : Fin n → α} :
+    y ∈ tupleRotationOrbit x ↔ ∃ m : ℕ, y = x ∘ ⇑(finRotate n ^ m) :=
+  Iff.rfl
+
+/- Rotating the indices `m` times by `finRotate n` adds `m` to them, modulo `n`. -/
+private theorem finRotate_pow_apply_val {n : ℕ} (m : ℕ) (i : Fin n) :
+    (((finRotate n) ^ m) i : ℕ) = (i.val + m) % n := by
+  induction m with
+  | zero => simp [Nat.mod_eq_of_lt i.isLt]
+  | succ m ih =>
+    have := i.neZero
+    rw [pow_succ', Equiv.Perm.mul_apply, finRotate_apply, Fin.val_add, ih, Fin.val_one',
+      Nat.mod_add_mod, Nat.add_mod_mod, Nat.add_assoc]
+
+/-- **Rotation orbits as bounded modular shifts.** For positive length `n`, all rotations of
+an `n`-tuple are obtained by adding a shift `m < n` to the indices modulo `n`. -/
+theorem tupleRotationOrbit_eq_shifts {α : Type*} {n : ℕ} (hn : 0 < n) (x : Fin n → α) :
+    tupleRotationOrbit x =
+      {y | ∃ m : ℕ, m < n ∧ ∀ i : Fin n, y i = x ⟨(i.val + m) % n, Nat.mod_lt _ hn⟩} := by
+  ext y
+  rw [mem_tupleRotationOrbit_iff]
+  constructor
+  · rintro ⟨m, rfl⟩
+    refine ⟨m % n, Nat.mod_lt _ hn, fun i => congrArg x (Fin.ext ?_)⟩
+    rw [finRotate_pow_apply_val]
+    exact (Nat.add_mod_mod _ _ _).symm
+  · rintro ⟨m, -, hm⟩
+    exact ⟨m, funext fun i =>
+      (hm i).trans (congrArg x (Fin.ext (finRotate_pow_apply_val m i).symm))⟩
+
 /-- **A tuple lies in its own rotation orbit.** Every tuple $x$ of length $n$ with entries in a
 type $\alpha$ belongs to the rotation orbit of $x$.
 

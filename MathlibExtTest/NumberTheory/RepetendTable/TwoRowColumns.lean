@@ -83,4 +83,28 @@ example :
   simp only [B, C, D, rows_eleven]
   decide
 
+-- The order-three rows modulo 7 are at bases 2 and 4; modulo 9 they are at 4 and 7.
+-- Compute all three column multisets independently from the digit formula in each table.
+example :
+    let B := (Finset.Ico 1 7).filter fun b => Nat.Coprime b 7 ∧ orderOf (b : ZMod 7) = 3
+    let C : ℕ → Multiset ℕ := fun j => B.val.map fun b => b ^ (j + 1) / 7 % b
+    C 0 = {0, 0} ∧ C 1 = {0, 2} ∧ C 2 = {1, 1} := by
+  simp only [orderOf_eq_iff (by decide : 0 < 3)]
+  decide
+
+example :
+    let B := (Finset.Ico 1 9).filter fun b => Nat.Coprime b 9 ∧ orderOf (b : ZMod 9) = 3
+    let C : ℕ → Multiset ℕ := fun j => B.val.map fun b => b ^ (j + 1) / 9 % b
+    C 0 = {0, 0} ∧ C 1 = {1, 5} ∧ C 2 = {3, 3} := by
+  simp only [orderOf_eq_iff (by decide : 0 < 3)]
+  decide
+
+example :
+    let B := (Finset.Ico 1 7).filter fun b => Nat.Coprime b 7 ∧ orderOf (b : ZMod 7) = 3
+    let C : ℕ → Multiset ℕ := fun j => B.val.map fun b => b ^ (j + 1) / 7 % b
+    C 1 ≠ C 2 :=
+  repetend_columns_ne_of_card_two_of_three 7 (by
+    simp only [orderOf_eq_iff (by decide : 0 < 3)]
+    decide) 1 (by decide) 2 (by decide) (by decide)
+
 end MathlibExtTest.RepetendTable.TwoRowColumns

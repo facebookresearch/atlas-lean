@@ -1,0 +1,18 @@
+# Limits and colimits of sheaves
+
+- [Cartesian Monoidal](cartesian-monoidal.md)
+- [Monoid Points](monoid-points.md)
+- [Units Presheaf](units-presheaf.md)
+- [Units Presheaf is Sheaf](units-presheaf-is-sheaf.md)
+- [Units Object](units-object.md)
+- [Units Group](units-group.md)
+- [Units Inclusion](units-inclusion.md)
+- [Units Inclusion one](units-inclusion-one.md)
+- [Units Inclusion mul](units-inclusion-mul.md)
+- [Automorphism Group](automorphism-group.md)
+- [Automorphism Inclusion](automorphism-inclusion.md)
+- [Automorphism Inclusion one](automorphism-inclusion-one.md)
+- [Automorphism Inclusion mul](automorphism-inclusion-mul.md)
+- [Monoid Points ulift Yoneda Equiv mul](monoid-points-ulift-yoneda-equiv-mul.md)
+- [Monoid Points ulift Yoneda Equiv symm mul](monoid-points-ulift-yoneda-equiv-symm-mu.md)
+- [Endomorphism Points uncurry mul](endomorphism-points-uncurry-mul.md)

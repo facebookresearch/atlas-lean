@@ -1,3 +1,4 @@
 # Integral max Birkhoff comp
 
-`∫ maxBirkhoff T f n ∘ T = ∫ maxBirkhoff T f n` by invariance of `μ`.
+For a measure-preserving `T` and an integrable `f`,
+`∫ maxBirkhoff T f n ∘ T dμ = ∫ maxBirkhoff T f n dμ`.

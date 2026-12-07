@@ -147,28 +147,30 @@ private lemma last_notMem_map_castSucc {n : ℕ} (B : Finset (Fin n)) :
     Fin.last n ∉ B.map Fin.castSuccEmb := by
   simp [Fin.castSucc_ne_last]
 
+/-- A finset of `Fin (n + 1)` containing `Fin.last n` is not the image under `Fin.castSucc` of
+any member of `S`. -/
+private lemma notMem_map_castSucc_of_last_mem {n : ℕ} {S : Finset (Finset (Fin n))}
+    {X : Finset (Fin (n + 1))} (hX : Fin.last n ∈ X) :
+    X ∉ S.map (mapEmbedding Fin.castSuccEmb).toEmbedding := by
+  intro h
+  obtain ⟨B, -, rfl⟩ := mem_map.1 h
+  exact last_notMem_map_castSucc B hX
+
 /-- After a new table, the blocks are those of `π` and one more. -/
 private lemma card_parts_seat_none {n : ℕ} (π : Finpartition (univ : Finset (Fin n))) :
     #(seat π none).parts = #π.parts + 1 := by
   simp only [seat, parts_newTable]
-  rw [card_insert_of_notMem, card_map]
-  intro h
-  obtain ⟨B, -, hB⟩ := mem_map.1 h
-  rw [RelEmbedding.coe_toEmbedding, mapEmbedding_apply] at hB
-  exact last_notMem_map_castSucc B (hB ▸ mem_singleton_self _)
+  rw [card_insert_of_notMem (notMem_map_castSucc_of_last_mem (mem_singleton_self _)), card_map]
 
 /-- Joining a table does not change the number of tables. -/
 private lemma card_parts_seat_some {n : ℕ} (π : Finpartition (univ : Finset (Fin n)))
     (B : π.parts) : #(seat π (some B)).parts = #π.parts := by
   obtain ⟨B, hB⟩ := B
   simp only [seat, parts_joinTable]
-  rw [card_insert_of_notMem, card_map, card_erase_of_mem hB]
-  · have := (show π.parts.Nonempty from ⟨B, hB⟩).card_pos
-    omega
-  · intro h
-    obtain ⟨C, -, hC⟩ := mem_map.1 h
-    rw [RelEmbedding.coe_toEmbedding, mapEmbedding_apply] at hC
-    exact last_notMem_map_castSucc C (hC ▸ mem_insert_self _ _)
+  rw [card_insert_of_notMem (notMem_map_castSucc_of_last_mem (mem_insert_self _ _)), card_map,
+    card_erase_of_mem hB]
+  have := (show π.parts.Nonempty from ⟨B, hB⟩).card_pos
+  omega
 
 /-- A block of `seat π c` that contains the new customer is the new table or the joined table
 with the new customer. -/
@@ -178,15 +180,8 @@ private lemma eq_of_last_mem_parts_seat {n : ℕ} (π : Finpartition (univ : Fin
     match c with
     | none => X = {Fin.last n}
     | some B => X = insert (Fin.last n) (B.1.map Fin.castSuccEmb) := by
-  rcases c with _ | ⟨B, hB⟩
-  · simp only [seat, parts_newTable, mem_insert, mem_map] at hX
-    rcases hX with rfl | ⟨C, -, rfl⟩
-    · rfl
-    · simp [Fin.castSucc_ne_last] at hl
-  · simp only [seat, parts_joinTable, mem_insert, mem_map] at hX
-    rcases hX with rfl | ⟨C, -, rfl⟩
-    · rfl
-    · simp [Fin.castSucc_ne_last] at hl
+  rcases c with _ | ⟨B, hB⟩ <;> simp only [seat, parts_newTable, parts_joinTable] at hX <;>
+    exact (mem_insert.1 hX).resolve_right (notMem_map_castSucc_of_last_mem hl)
 
 /-- The last customer alone is a table exactly after a new table. -/
 private lemma lastBlock_one_mem_seat_iff {k : ℕ} (π : Finpartition (univ : Finset (Fin k)))

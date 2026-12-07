@@ -6,3 +6,7 @@
 - [Combinatorial designs for the Nisan–Wigderson generator](combinatorial-designs-for-the-nisanwigderson.md)
 - [Nisan–Wigderson generator](nisanwigderson-generator.md)
 - [Average-case hardness in E derandomizes BPP](average-case-hardness-in-e-derandomizes-bpp.md)
+- [Block of a mask](block-from-mask.md)
+- [Greedy design](greedy-design.md)
+- [Combinatorial design](is-design.md)
+- [Encoding of a list of blocks](encode-design.md)

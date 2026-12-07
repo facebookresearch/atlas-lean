@@ -24,12 +24,9 @@ model) and Section 1.3 (precedence relations).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsTardinessDefs
 
 @[expose] public section
 
@@ -56,13 +53,13 @@ requiring a common machine cannot be processed simultaneously. QUESTION: is ther
 schedule whose total tardiness `∑_i max(0, C_i - d_i)` is at most `K`, where `C_i` is the
 completion time of job `i` (that of its last operation)?
 
-The MPT open shop is that of `MultiprocessorTaskOpenShopPrecedenceMakespanWanted`
+The MPT open shop is that of `MultiprocessorTaskOpenShopPrecedenceMakespanDefs`
 (`OMPT|prec; p_ij = 1|C_max`), reused here: the stage machine sets and their well-formedness
 `StagesWellFormed` (at least one stage, machine indices below `m`, pairwise different sets), the
 unit-job condition `UnitJobs`, the unit-time open-shop schedule with precedence
 `IsMPTOpenShopPrecedenceSchedule` and the completion time `completionTime`. The number of
 machines is fixed to `m = 2`. The chains are given by their arcs `(i, k)` (`i` the immediate
-predecessor of `k`), with the chain condition `ChainsWellFormed` of `F3UnitChainsLateJobsWanted`
+predecessor of `k`), with the chain condition `ChainsWellFormed` of `F3UnitChainsLateJobsDefs`
 (distinct arcs naming jobs, at most one immediate successor and one immediate predecessor per
 job, no cycle). Each job is listed with its processing times `(p_i1, …, p_ir)`, all equal to `1`,
 and its due date. With integer data, integer start times lose no generality. Binary encoding of
@@ -76,54 +73,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number of machines `m`, the stage machine sets `[μ_1, …, μ_r]`, the jobs
-(job `i` listed by its processing times `(p_i1, …, p_ir)` and its due date `d_i`), the chain
-arcs `(i, k)`, and the bound `K`. -/
-abbrev MultiprocessorTaskOpenShopChainsTardinessInstance :=
-  ℕ × List (List ℕ) × List (List ℕ × ℕ) × List (ℕ × ℕ) × ℕ
+/-- **`OMPT2|chains; p_ij = 1|∑ T_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopChainsTardiness_mem_NP :
+    multiprocessorTaskOpenShopChainsTardinessDec ∈ Cslib.Complexity.NP
 
-/-- The due date `d_i` of job `i`. -/
-def dueDate (i : MultiprocessorTaskOpenShopChainsTardinessInstance)
-    (j : Fin i.2.2.1.length) : ℕ :=
-  (i.2.2.1.get j).2
+/-- **SAT reduces to `OMPT2|chains; p_ij = 1|∑ T_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: two machines, a well-formed machine environment
-(`StagesWellFormed`), `r` unit processing times per job (`UnitJobs`), and chain arcs
-(`ChainsWellFormed`). -/
-def WellFormed (i : MultiprocessorTaskOpenShopChainsTardinessInstance) : Prop :=
-  i.1 = 2 ∧ StagesWellFormed i.1 i.2.1 ∧ UnitJobs i.2.1.length (i.2.2.1.map Prod.fst) ∧
-    ChainsWellFormed i.2.2.1.length i.2.2.2.1
-
-/-- Some MPT open-shop schedule of the unit-time jobs obeys the chains and has total tardiness
-`∑_j (C_j - d_j)` (truncated subtraction) at most `K`. -/
-def MultiprocessorTaskOpenShopChainsTardinessFeasible
-    (i : MultiprocessorTaskOpenShopChainsTardinessInstance) : Prop :=
-  ∃ σ : Fin i.2.2.1.length → Fin i.2.1.length → ℕ,
-    IsMPTOpenShopPrecedenceSchedule i.2.1 i.2.2.2.1 σ ∧
-      ∑ j, (completionTime (fun _ _ => 1) σ j - dueDate i j) ≤ i.2.2.2.2
-
-open Classical in
-/-- `OMPT2|chains; p_ij = 1|∑ T_i` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskOpenShopChainsTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultiprocessorTaskOpenShopChainsTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopChainsTardinessFeasible i)
-  | none => false
-
-/-- **`OMPT2|chains; p_ij = 1|∑ T_i` is NP-complete.** Source: Timkovsky (2003); Brucker and
-Knust, *Complexity results for scheduling problems*; Brucker (2004), Chapter 11. -/
-public theorem_wanted multiprocessorTaskOpenShopChainsTardiness_npComplete :
-    multiprocessorTaskOpenShopChainsTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopChainsTardinessDec
+For the underlying NP-hardness result: Timkovsky (2003); Brucker and Knust, *Complexity results
+for scheduling problems*; Brucker (2004), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopChainsTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopChainsTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsTardiness

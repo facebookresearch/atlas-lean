@@ -1,15 +1,15 @@
 # Deficiency zero in linear form
 
-Let $N$ be a [chemical reaction network](../../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $N$ be a [chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 species set $S$ and finite reaction set $\rho$. Its
-[deficiency](../../../../Dynamics/smooth-dynamics/deficiency.md) is $\delta = 0$ if and only if,
+[deficiency](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/deficiency.md) is $\delta = 0$ if and only if,
 whenever $\alpha \in \mathbb{R}^\rho$ satisfies
 $\sum_{r} \alpha_r (\mathrm{prod}(r) - \mathrm{src}(r)) = 0$ in $\mathbb{R}^S$, every function
 $\eta \colon \mathbb{N}^S \to \mathbb{R}$ satisfies
 
 $$\sum_{r \in \rho} \alpha_r \bigl(\eta(\mathrm{prod}(r)) - \eta(\mathrm{src}(r))\bigr) = 0.$$
 
-With $C$ the set of [complexes](../../../../Dynamics/smooth-dynamics/complexes.md) of $N$, let
+With $C$ the set of [complexes](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/complexes.md) of $N$, let
 $\partial \colon \mathbb{R}^\rho \to \mathbb{R}^C$ send $\alpha$ to
 $\sum_r \alpha_r (e_{\mathrm{prod}(r)} - e_{\mathrm{src}(r)})$ and let
 $Y \colon \mathbb{R}^C \to \mathbb{R}^S$ be the linear map with $Y(e_y) = y$. Then

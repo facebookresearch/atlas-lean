@@ -72,7 +72,7 @@ the sentences true in the standard model by the logic GLS.
 
 - [Hilbert–Bernays–Löb provability structure](hilbert-bernays-lob-structure.md)
 - [Arithmetical realization of a modal formula](realize.md)
-- [Realizations of theorems of a normal modal logic are theorems](thm-realize.md)
+- [Realizations of theorems of K with extra axioms are theorems](thm-realize.md)
 - [Realizations of K4 theorems are theorems](thm-realize-k4.md)
 - [Formalized Löb theorem](formalized-lob.md)
 - [Löb's theorem](lob-theorem.md)

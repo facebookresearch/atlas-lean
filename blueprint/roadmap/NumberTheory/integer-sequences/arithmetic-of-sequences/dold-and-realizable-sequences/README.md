@@ -20,5 +20,6 @@
 - [Helou–Terjanian congruence for $p = 2$](choose-two-mul-mod-eq.md)
 - [Binomial coefficients at multiples of a prime divisor](choose-mul-prime-mod-eq-choose-div.md)
 - [Möbius transforms of sequences growing by a factor of at least $1.221$ are nonnegative](moebius-conv-nonneg-of-geometric-growth.md)
+- [Divisor sum over a coprime prime-power product](sum-divisors-mul-prime-pow.md)
 - [Dold congruences via prime-power congruences](prime-power-congruence-iff-dold.md)
 - [Even-binomial-type sums are Dold realizable](dold-realizable-even-binomial-type-sum.md)
