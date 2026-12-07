@@ -2402,7 +2402,7 @@
   "WantedExt/TheoryOfComputation/ConcurrentLimitAverageWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
   "WantedExt/TheoryOfComputation/CongruenceClosureDecidesWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
   "WantedExt/TheoryOfComputation/CongruenceClosureWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
-  "WantedExt/TheoryOfComputation/ConstraintSatisfactionWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "The Finite-Domain CSP Dichotomy", "folder": "finite-domain-csp-dichotomy"},
+  "WantedExt/TheoryOfComputation/ConstraintSatisfactionWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Finite-Domain CSP Dichotomy"},
   "WantedExt/TheoryOfComputation/ContextFreeHypergrammarWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Context-free hypergrammars"},
   "WantedExt/TheoryOfComputation/CounterMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of counter machines"},
   "WantedExt/TheoryOfComputation/CounterNetsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Counter systems and vector addition systems", "folder": "counter-and-vector-addition-systems"},
