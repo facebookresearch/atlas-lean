@@ -12,14 +12,6 @@ on the periodic domain $[0,24]$ with $0$ and $24$ identified. Every evaluation o
 
 The map is one-dimensional whatever the dimension of the model, which lets it be computed for high-dimensional clock models and used to find the range of entrainment and the time to entrain, and, unlike a phase response curve, it applies to photoperiods with long stretches of both light and dark. The map is computed numerically from simulations; the properties of $\rho$ the source describes, such as continuity and periodicity at the endpoints, are stated for its models.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. The starting state and the approximate character of the iteration are the source's: "for each $x$, we start with an initial condition that lies on the intersection of $P$ and the LD-entrained solution", and the ensuing trajectory "will lie close to the LD-entrained solution for a finite amount of time" and crosses $P$ "in a neighborhood of the crossing point of the entrained solution". The uniqueness of the crossing point $u^*$ and the existence of the return time are assumed here; the source states that $\rho$ is continuous and periodic at the endpoints of its domain.
