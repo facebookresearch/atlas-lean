@@ -13,7 +13,9 @@ $\tfrac12 \log_2(\sigma^2 / D)$.
 The mutual information is symmetric, and $I(\hat X; \hat X + Z) = \tfrac12 \log_2\big(1 + (\sigma^2 - D)/D\big)$ by the [mutual information of a Gaussian input through a scalar Gaussian channel](../../channel-coding/gaussian-mimo-channel/log-determinant-mutual-information-of-a-gaussian/measure-mutual-information-gaussian-inpu-5.md)
 with gain $1$, input variance $\sigma^2 - D$ and noise variance $D$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Measure Mutual Information gaussian Input fin one](../../channel-coding/gaussian-mimo-channel/log-determinant-mutual-information-of-a-gaussian/measure-mutual-information-gaussian-inpu-5.md)
 
