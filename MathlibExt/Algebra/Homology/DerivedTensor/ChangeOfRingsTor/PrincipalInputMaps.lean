@@ -73,7 +73,7 @@ lemma leftMultiplication_one :
 lemma quotient_scalarMap_zero (a : R) :
     scalarMap R a (ModuleCat.RegularElement.quotient.{u, u} R a) = 0 := by
   apply (cancel_epi (cokernel.π (ModuleCat.RegularElement.leftMultiplication.{u, u} R a))).1
-  rw [scalarMap, Linear.comp_smul, Category.comp_id, Category.comp_zero]
+  rw [scalarMap, Linear.comp_smul, Category.comp_id, Limits.comp_zero]
   have h := cokernel.condition (ModuleCat.RegularElement.leftMultiplication.{u, u} R a)
   rw [leftMultiplication_eq_scalar, Linear.smul_comp, Category.id_comp] at h
   exact h
