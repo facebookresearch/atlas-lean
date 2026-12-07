@@ -39,10 +39,8 @@ The three displayed upper decimals and the displayed lower decimal are
 approximations to the exact converted expressions, not extra exact bounds.
 The primary tables call their center-density numbers bounds. Their numerical
 certificates have not been replayed here. The four deep bound statements are
-`theorem_wanted` goals, not proofs or axioms. The periodic approximation
-theorem `periodicApproximation_wanted` is proved, and `periodicApproximation`
-is defined, in
-`MathlibExt.Geometry.SpherePackingDensityFourPeriodicApproximationWanted`.
+`theorem_wanted` goals, not proofs or axioms. Periodic approximation is proved
+in `MathlibExt.Geometry.SpherePackingDensityFourPeriodicApproximationWanted`.
 The catalogue states no open exact-value conjecture, so this is a WantedExt
 entry, not an OpenConjectures entry.
 -/
