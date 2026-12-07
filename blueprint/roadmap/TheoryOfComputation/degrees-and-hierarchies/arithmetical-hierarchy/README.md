@@ -16,6 +16,7 @@
 - [Monotonicity of the Π hierarchy](pi-mono.md)
 - [Σₙ and Πₙ predicates are Δₙ₊₁](sigma-pi-subset-delta-succ.md)
 - [Σ₁ is the class of recursively enumerable predicates](sigma-one-eq-re.md)
+- [Emptiness Index Set](emptiness-index-set.md)
 - [The index set of uniformly c.e. families with finite teaching dimension is Σ⁰₅-complete](the-index-set-of-uniformly-c-e-families-with-fin.md)
 - [The cofiniteness index set is Σ⁰₃-complete](cofiniteness-index-set-is-sigma03-complete.md)
 - [The emptiness index set is Π⁰₁-complete](emptiness-index-set-is-pi01-complete.md)

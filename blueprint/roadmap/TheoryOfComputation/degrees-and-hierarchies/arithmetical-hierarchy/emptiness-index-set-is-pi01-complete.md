@@ -14,13 +14,15 @@ is $\Pi^0_1$-m-complete (Proposition 40.1 of the notes).
 
 So the emptiness problem is exactly as hard as the complement of the halting problem: it is co-recursively enumerable, and the complement of every recursively enumerable set reduces to it.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The arithmetical class $\Pi_n$](is-pi.md)
 - [Codes with empty domain](../../computability/emptiness-and-equivalence-problems-for-programs/empty-code.md)
 - [Co-recognizability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Parametrized s-m-n theorem](../../computability/exists-computable-code.md)
 - [Emptiness is co-recognizable](../../computability/emptiness-and-equivalence-problems-for-programs/tm2-co-recognizable-empty.md)
