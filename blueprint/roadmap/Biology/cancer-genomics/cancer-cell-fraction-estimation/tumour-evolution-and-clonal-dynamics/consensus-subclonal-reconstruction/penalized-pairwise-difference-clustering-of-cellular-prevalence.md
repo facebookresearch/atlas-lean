@@ -14,13 +14,13 @@ $$\hat\omega = \arg\min_{\omega} \; \frac12 \sum_{i=1}^{N} \frac{n_i (\theta_i -
 
 with $\hat\theta_i = r_i / n_i$ and a sparsity-inducing penalty $p_\lambda$ (lasso, MCP or SCAD). Variants with equal fitted $\hat\omega_i$ form a cluster (a subclonal lineage), $\lambda$ is chosen by an information criterion or a bootstrap likelihood-ratio test, and clusters holding fewer than $1\%$ of variants are merged into the nearest larger cluster.
 
-## Depends on
-
-- [Maximum-likelihood cancer cell fraction](../../ccf-mle.md)
-
 ## Expansion
 
 The quadratic term is the Gaussian (Wald) approximation to the binomial negative log-likelihood, since $\operatorname{Var}(\hat\theta_i) = \theta_i(1 - \theta_i)/n_i$. Penalizing all pairwise differences of the logit prevalences fuses variants with similar prevalence, so the number of clusters is an output of the fit rather than an input, as in convex clustering; the logit transform keeps $\phi_i$ in $(0,1)$. The problem is solved by the alternating direction method of multipliers along a path of $\lambda$ values. If the clonal cluster is assumed to have prevalence $1$, purity can be re-estimated as the largest fitted $\phi_i$ and the fit iterated until the purity estimate stabilizes.
+
+Statement prerequisites:
+
+- [Maximum-likelihood cancer cell fraction](../../ccf-mle.md)
 
 ## Sources
 
