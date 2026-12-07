@@ -11,7 +11,7 @@ Then exactly one pair $(a,N_A)\in(0,\infty)^2$ satisfies both, namely, with $q=\
 
 $$a=\sqrt{\frac{3M\kappa}{10\pi c\,q}},\qquad N_A=\frac qa .$$
 
-More generally, if the coefficient $\tfrac52$ in hypothesis 1 is replaced by any $\beta>0$, a pair $(a,N_A)$ satisfies both if and only if $a=\sqrt{3M\kappa/(4\pi\beta c q)}$ and $N_A=q/a$.
+More generally, if the coefficient $\tfrac52$ in hypothesis 1 is replaced by any $\beta>0$, a pair $(a,N_A)\in(0,\infty)^2$ satisfies both if and only if $a=\sqrt{3M\kappa/(4\pi\beta c q)}$ and $N_A=q/a$.
 
 ## Informally uses
 
