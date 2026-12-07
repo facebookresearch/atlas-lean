@@ -14,6 +14,12 @@ provide Hilbert-module constructions used in operator K-theory.
 - [Stable invertible homotopy K1](stable-invertible-homotopy-k1.md).
 - [Kasparov stabilization](kasparov-stabilization.md).
 
+## Cuntz pairs and split-exact differences
+
+- [A Cuntz pair modulo a fixed ideal](cuntz-quasihomomorphism.md).
+- [The split-exact difference of a Cuntz pair](cuntz-quasihomomorphism-difference.md).
+- [Compact corners and homotopy of the Cuntz difference](cuntz-quasihomomorphism-stable-homotopy.md).
+
 ## Unitization prerequisites
 
 - [Coefficient inclusion into a unitization](unitization-coefficient-inclusion.md).
