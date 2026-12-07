@@ -13,4 +13,5 @@ Tests for genetic variants associated with the variance, rather than the mean, o
 - [Levene Deviation](levene-deviation.md)
 - [Interaction Phenotype](interaction-phenotype.md)
 - [Is Variance QTL](is-variance-qtl.md)
+- [Interaction conditional moments](interaction-conditional-moments.md)
 - [Deviation regression model for variance QTLs](deviation-regression-model-for-variance-qtls.md)
