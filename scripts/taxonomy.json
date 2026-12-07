@@ -25147,6 +25147,7 @@
   "WantedExt/Analysis/UltraflatUnimodularPolynomialsAMR22Problem4031Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Unimodular polynomials"},
   "WantedExt/Analysis/UnboundedDiscrepancyIntervalErdosProblem255Wanted": {"to": "Analysis/real-functions/continuity-and-functional-equations", "title": "Uniform distribution and dilates of sets"},
   "WantedExt/Analysis/UnderdampedStepResponseWanted": {"to": "Analysis/control-theory", "title": "Feedback stability and classical design"},
+  "WantedExt/Analysis/UniformlyParabolicMaximumPrincipleWanted": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of parabolic equations"},
   "WantedExt/Analysis/UnimodularPolynomialSupNormErdosProblem230Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Unimodular polynomials"},
   "WantedExt/Analysis/UnionOfBallsShortCTwoAMR119Problem0013Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Long ℂ² and Fatou–Bieberbach domains"},
   "WantedExt/Analysis/UnivalentClassSShared": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
