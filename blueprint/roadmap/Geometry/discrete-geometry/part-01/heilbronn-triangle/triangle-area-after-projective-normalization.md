@@ -8,7 +8,9 @@ $$
 
 In particular, if each $w_j\leq K$ and $|\det M|\geq\tau\geq 0$, then $A(p_1,p_2,p_3)\geq\tau/(2K^3)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Oriented triangle area](../convex-and-general-position-of-point-sets/oriented-triangle-area.md)
 

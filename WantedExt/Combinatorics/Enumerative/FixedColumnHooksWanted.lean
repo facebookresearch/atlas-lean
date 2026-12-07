@@ -13,6 +13,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.FixedFirstColumnHook
+public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookDistinctGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookOddGenFun
 
 namespace MetaMathlibExt
@@ -298,36 +299,6 @@ public theorem_wanted fixedColumnHook_hook_genFun (n m k : ℕ) (h : ℤ) (hm : 
         X ^ (((m : ℤ) - 1) * (2 * k - h - l) + k + l * (k - h - 1)).toNat *
           (qPochFin (X : ℚ⟦X⟧) ((k : ℤ) - h - 1).toNat * qPochFin X (m - 1))⁻¹ *
           gaussBinom X (k - 1) (l - 1))
-
-/-- **Generating function for fixed column hooks of size $k$ in distinct partitions.** Let $n$,
-$m \ge 1$ and $k \ge 1$ be natural numbers and let $h < k$ be an integer.
-For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part ($0$ if it has fewer
-than $r$ parts), $\lambda'_m$ for the number of its parts that are at least $m$, and
-$h_{r,m}(\lambda) = \lambda_r + \lambda'_m - r - m + 1$ for the hook length of the square $(r, m)$.
-The partition $\lambda$ has an $h$-fixed hook in column $m$ at row $r$ when $r \ge 1$,
-$m \le \lambda_r$ and $h_{r,m}(\lambda) = r + h$.
-The number of partitions $\lambda$ of $n$ into distinct parts that have an $h$-fixed hook in
-column $m$ at some row $r \le n$ with $h_{r,m}(\lambda) = k$ equals the coefficient of $q^n$ in
-$$
-\sum_{l=\lceil (k+1)/2 \rceil}^{k}
-q^{k + l(k-h-1) + (m-1)(2k-h-l) + \binom{k-h}{2} + \binom{k-l}{2}}
-\frac{(-q;q)_{m-1}}{(q;q)_{k-h-1}} \binom{l-1}{k-l}_q,
-$$
-where $(q;q)_j = \prod_{i=1}^{j} (1 - q^i)$, $(-q;q)_j = \prod_{i=1}^{j} (1 + q^i)$ and
-$\binom{a}{b}_q$ is the Gaussian binomial coefficient.
-
-Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
-(2025), Article A28, Theorem 13 (`integers-2025-A28-thm-13`). -/
-public theorem_wanted fixedColumnHook_hook_distinct_genFun (n m k : ℕ) (h : ℤ) (hm : 1 ≤ m)
-    (hk : 1 ≤ k) (hh : h < k) :
-    (((Nat.Partition.distincts n).filter (fun p =>
-        ((Finset.Icc 1 n).filter (fun s =>
-          IsFixedColumnHook p m s h ∧ partitionHookLength p s m = k)).Nonempty)).card : ℚ) =
-      coeff n (∑ l ∈ Finset.Icc ((k + 2) / 2) k,
-        X ^ ((k : ℤ) + l * (k - h - 1) + (m - 1) * (2 * k - h - l) +
-            (((k : ℤ) - h).toNat.choose 2 : ℕ) + ((k - l).choose 2 : ℕ)).toNat *
-          (∏ i ∈ Finset.range (m - 1), (1 + (X : ℚ⟦X⟧) ^ (i + 1))) *
-          (qPochFin (X : ℚ⟦X⟧) ((k : ℤ) - h - 1).toNat)⁻¹ * gaussBinom X (l - 1) (k - l))
 
 /-- **Fixed column hooks of size $k$ in odd distinct partitions, even column.** Let $n$, $m$ and
 $k \ge 1$ be natural numbers with $m \ge 1$ even, and let $h < k$ be an integer.
