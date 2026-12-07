@@ -21,3 +21,4 @@
 - [Generic matrix](generic-matrix.md)
 - [Higher order MDS codes $\mathrm{MDS}(\ell)$](is-higher-order-mds.md)
 - [MDS code](is-mds.md)
+- [$\mathrm{MDS}(2)$ is MDS, and $\mathrm{MDS}(\ell)$ is monotone in $\ell$](is-higher-order-mds-two-iff-is-mds-and-o.md)
