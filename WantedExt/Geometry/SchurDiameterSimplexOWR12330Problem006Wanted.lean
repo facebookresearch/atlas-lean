@@ -27,7 +27,7 @@ namespace MathlibExt.Geometry.SchurDiameterSimplexOWR12330Problem006Wanted
 /-!
 Source: J. Pach, Geometric graph theory, in Graph Theory, Oberwolfach Reports 10 (2013), Report
 02/2013, p. 86, Conjecture 1, DOI 10.4171/OWR/2013/02. UnsolvedMath record UM-30002265
-(`OWR-12330-006`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-12330-006`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The diameter graph of a finite set `S ⊆ ℝ^d` of diameter `1` joins two points at distance `1`; its
 `(d - 1)`-dimensional simplices are the `d`-cliques, i.e. the `d`-element subsets of `S` whose

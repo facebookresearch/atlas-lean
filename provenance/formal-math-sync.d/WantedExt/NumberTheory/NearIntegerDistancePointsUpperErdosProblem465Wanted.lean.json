@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/NearIntegerDistancePointsUpperErdosProblem465Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f3228bb92dfe4aa0af3955efbe85285b3c5e24e356ebd5683e99a2869cd5e746", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2d9dd091ea92b733f475b47c2cdd49ed111eb7a49ef03e9e8c6350f36bf8e5ca"}
+  ]
+}
