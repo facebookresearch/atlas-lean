@@ -44,7 +44,9 @@ Theorem 2 is a counting bound. There are $\Omega(n^K)$ choices of inputs per nod
 
 ## Depends on
 
-- [Time-delay Boolean networks with prerequisite and similarity relations](time-delay-boolean-networks-with-prerequisite-and-similarity-relations.md)
+- [Time-delay Boolean network](time-delay-boolean-network.md)
+- [Noise-free consistency of basic relations](noise-free-consistency-of-basic-relations.md)
+- [p-score of a basic relation](p-score-of-a-basic-relation.md)
 
 ## Sources
 
