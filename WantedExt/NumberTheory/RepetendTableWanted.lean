@@ -36,6 +36,7 @@ public import MathlibExt.NumberTheory.RepetendTable.ShiftedSignBalance
 public import MathlibExt.NumberTheory.RepetendTable.UnitSquares
 public import MathlibExt.NumberTheory.RepetendTableRepetendDigitDiffsOfOrderOfEqSix
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsEqOfCrtSq
+public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToThreeNeZeroFive
 
 /-!
 # Repetend tables
@@ -94,6 +95,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 
 `MetaMathlibExt.repetend_columns_eq_of_crt_sq` is proved in
 `MathlibExt.NumberTheory.RepetendTableRepetendColumnsEqOfCrtSq`.
+
+`MetaMathlibExt.repetend_columns_one_to_three_ne_zero_five` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToThreeNeZeroFive`.
 -/
 
 namespace MetaMathlibExt
@@ -202,22 +206,6 @@ public theorem_wanted eq_of_card_small_bases_orderOf_six_eq_two (n : ℕ)
     (∃ k t : ℕ, (t = 1 ∨ t = 2) ∧ n = 3 ^ k * t ∧ 9 ≤ n) ∨
       ∃ p k t : ℕ, p.Prime ∧ p % 6 = 1 ∧ 0 < k ∧ (t = 1 ∨ t = 2) ∧ n = p ^ k * t
 
-
-/-- **Columns $1$, $2$, $3$ of the order-$6$ repetend table differ from columns $0$ and $5$.** Let
-$p \equiv 1 \pmod 6$ be prime, $k \ge 1$, $t \in \{1, 2\}$ and $n = t p^k$, and let $B$ be the set
-of integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $6$ modulo $n$. For
-$c \ge 0$ let column $c$ be the multiset of the digits $\lfloor b^{c+1}/n \rfloor \bmod b$ over
-$b \in B$. Then for every $i \in \{1, 2, 3\}$ and $j \in \{0, 5\}$, columns $i$ and $j$ are
-different multisets.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 38 (`integers-2025-A26-lem-38`). -/
-public theorem_wanted repetend_columns_one_to_three_ne_zero_five (p k t : ℕ) (hp : p.Prime)
-    (hp6 : p % 6 = 1) (hk : 0 < k) (ht : t = 1 ∨ t = 2) :
-    let n := t * p ^ k
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6
-    ∀ i ∈ ({1, 2, 3} : Finset ℕ), ∀ j ∈ ({0, 5} : Finset ℕ),
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
 
 /-- **Column $4$ of the order-$6$ repetend table of $t p^k$ differs from columns $0$ and $5$.**
 Let $p$ be a prime with $p \equiv 1 \pmod 6$, let $k \ge 1$ and $t \in \{1, 2\}$, and put

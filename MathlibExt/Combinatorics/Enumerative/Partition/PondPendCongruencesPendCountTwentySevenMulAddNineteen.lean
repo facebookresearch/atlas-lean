@@ -21,6 +21,7 @@ import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerP
 # Congruence modulo three for PEND partitions
 
 Proves Sellers' congruence `pendCount (27 * n + 19) ≡ 0 [MOD 3]` for every natural number `n`.
+It also proves the 3-dissection `f1_f2_dissection` of `f_1 f_2` that the proof uses.
 The analytic psi and Euler-product dissections are transferred to integer power series.
 Reduction modulo three and successive coefficient extractions give the congruence.
 
@@ -612,12 +613,27 @@ private theorem slice_two_zero_one : slice 2 (slice 0 (slice 1 pendSeries)) = 0 
 
 @[expose] public section
 
+/-- **3-dissection of $f_1 f_2$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the Euler
+products in $\mathbb{Z}[[q]]$. Then
+$f_1 f_2 f_3 f_6 f_9^2 f_{18}^2 = f_6^2 f_9^6 - q f_3 f_6 f_9^3 f_{18}^3 -
+2 q^2 f_3^2 f_{18}^6$.
+
+Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
+Journal of Integer Sequences 27 (2024), Article 24.4.7, Lemma 8. -/
+public theorem f1_f2_dissection :
+    qEulerProduct 1 * qEulerProduct 2 * qEulerProduct 3 * qEulerProduct 6 * qEulerProduct 9 ^ 2 *
+        qEulerProduct 18 ^ 2 =
+      qEulerProduct 6 ^ 2 * qEulerProduct 9 ^ 6
+      - X * qEulerProduct 3 * qEulerProduct 6 * qEulerProduct 9 ^ 3 * qEulerProduct 18 ^ 3
+      - 2 * X ^ 2 * qEulerProduct 3 ^ 2 * qEulerProduct 18 ^ 6 :=
+  formal_dissections.2
+
 /-- **Congruence modulo 3 for PEND partitions of 27n + 19.** Let $\mathrm{pend}(m)$ be the
 number of PEND partitions of $m$. For every natural number $n$,
 $\mathrm{pend}(27n + 19) \equiv 0 \pmod{3}$.
 
 Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 2 (`jis-2024-24.4.7-thm-2`). -/
+Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 2. -/
 public theorem pendCount_twentySeven_mul_add_nineteen (n : ℕ) :
     pendCount (27 * n + 19) ≡ 0 [MOD 3] := by
   have h := congrArg (coeff n) slice_two_zero_one
