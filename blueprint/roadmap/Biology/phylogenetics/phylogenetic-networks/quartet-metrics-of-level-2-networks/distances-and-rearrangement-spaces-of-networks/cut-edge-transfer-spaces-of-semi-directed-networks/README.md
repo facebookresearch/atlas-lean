@@ -1,4 +1,6 @@
 # Cut edge transfer spaces of semi directed networks
 
-- [Cut edge transfer connects tiers of level-1 networks](cet-connectedness-of-level-1-network-tiers.md)
+- [CET connectedness of rooted level-1 tiers](cet-connectedness-of-rooted-level-1-tiers.md)
+- [CET connectedness of semi-directed level-1 tiers](cet-connectedness-of-semi-directed-level-1-tiers.md)
+- [Two-leaf level-1 tier is not CET-connected](two-leaf-level-1-tier-is-not-cet-connected.md)
 - [Extended cut edge transfer metric on semi-directed networks](extended-cet-metric-on-semi-directed-networks.md)
