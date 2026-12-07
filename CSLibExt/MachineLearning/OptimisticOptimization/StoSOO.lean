@@ -63,10 +63,20 @@ node of largest average.
 ## Conventions
 
 Depths, indices and evaluations are counted from `0`: the rewards are a sequence `y : ℕ → [0, 1]`,
-`y j` the reward of the evaluation `j + 1`. The steps of a run are the depths of its sweeps, and
-the start of each sweep, one at a time (`step`). The definitions take any type `X`, any `k`, `H`,
-`n` and `δ`; a run (`IsRun`) asks for the parameters of the source. This is the algorithm of the
-monograph's Figure 4.8 with the constant depth function `h_max(t) = H` and `η = n δ / k`.
+`y j` the reward of the evaluation `j + 1`. The steps of a run are the depths of its sweeps, and the
+start of each sweep, one at a time (`step`). The definitions take any type `X`, any `k`, `H`, `n`
+and `δ`; a run (`IsRun`) adds the conditions `1 ≤ k`, `k + 1 ≤ n ≤ k m_H` and `0 < δ < 1`. These
+conditions are this formalization's: the sources ask for `k > 0` and `δ > 0`, or `η > 0`. The
+algorithm is a reading of the monograph's Figure 4.8 with the constant depth function `h_max(t) = H`
+and `η = n δ / k`, not a transcription of it. The figure computes the b-values at the start of each
+sweep ("For each leaf (h, j) ∈ L_t, compute the b-values b_{h,j}(t) according to (4.3)"), and does
+not say whether they are computed again after an evaluation within the sweep, nor which b-values the
+new leaves get, nor how ties are broken; here every b-value is that of the evaluations made so far,
+and a fixed rule breaks the ties. As in the figure, the evaluations are counted at each point,
+`v_max` starts at `0` and is set before an evaluation as before an expansion, and the returned point
+has the largest average among all the expanded nodes. The 2013 paper's Algorithm 1 differs further:
+it starts from `t ← 0` and `b_max ← −∞`, counts the evaluations of each node, sets `b_max` only when
+it expands a node, and returns the point of largest average among the deepest expanded nodes.
 
 ## References
 

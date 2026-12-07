@@ -4,7 +4,7 @@ A *distributional search problem* consists of a discrete distribution $D$ on a s
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../../../TheoryOfComputation/complexity-classes/total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [Search relations](../../../TheoryOfComputation/complexity-classes/total-search-problems/search-rel.md)
 
 ## Sources
 

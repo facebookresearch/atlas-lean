@@ -24,14 +24,22 @@ public import MathlibExt.Analysis.Series.TwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.TwoAdicMultiples
 public import MathlibExt.Analysis.Series.TwoAdicNonmultiples
 public import MathlibExt.Analysis.Series.TwoAdicTruncatedRegroup
+public import MathlibExt.Analysis.SpecialFunctions.Gamma.TwoAdicRatioProduct
 public import MathlibExt.Analysis.SpecialFunctions.LambertSeries
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+public import MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionTprodQPochhammerShiftedTwoAdic
+public import MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionGammaQuadraticRatioEqTprodTwoAdic
 
 /-!
 # Multisection identities by index factorization (statements)
 
 Statement-only targets from Vignat and Milgram, *Curious Multisection Identities by
-Index Factorization*. Every positive integer is written uniquely as
+Index Factorization*. The theorem `tprod_qPochhammer_shifted_twoAdic` is proved in
+`MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionTprodQPochhammerShiftedTwoAdic`.
+The theorem `gammaQuadraticRatio_eq_tprod_twoAdic` is proved, and the definition
+`gammaQuadraticRatio` is defined, in
+`MathlibExt.Combinatorics.Enumerative.IndexFactorizationMultisectionGammaQuadraticRatioEqTprodTwoAdic`.
+Every positive integer is written uniquely as
 `m = (2n - 1) 2^j` (more generally `m = (bn - k) b^j` with `1 ≤ k < b`), and the
 paper's identities regroup a sum or product over `m` along this factorization.
 
@@ -64,38 +72,6 @@ public theorem_wanted tprod_qPochhammer_threeAdic_parametric (q p : ℝ) (hq₀ 
         / (∏' k : ℕ, (1 - q ^ 3 ^ (j + 1) * (q ^ 3 ^ (j + 1)) ^ k)) ^ (p - 1)) ^ (p ^ j)
       = ∏' k : ℕ, (1 - q * q ^ k)
 
-/-- **$2$-adic multisection of the infinite $q$-Pochhammer symbol.** Write
-$(x; y)_\infty = \prod_{k \ge 0} (1 - x y^k)$ for the infinite $q$-Pochhammer symbol, where $x$
-and $y$ are complex and $|y| < 1$. For complex numbers $a$ and $q$ with $|q| < 1$,
-$\prod_{j \ge 0} \bigl((a q^{2^j - 1}; q^{2^{j+1}})_\infty /
-(a q^{2^{j+1} - 1}; q^{2^{j+1}})_\infty\bigr)^{2^j} = (a; q)_\infty$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 20 (`jis-2024-24.5.5-prop-20`). -/
-public theorem_wanted tprod_qPochhammer_shifted_twoAdic (a q : ℂ) (hq : ‖q‖ < 1) :
-    ∏' j : ℕ, (QPochhammer.qPochhammerInf (a * q ^ (2 ^ j - 1)) (q ^ 2 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))
-        / QPochhammer.qPochhammerInf (a * q ^ (2 ^ (j + 1) - 1)) (q ^ 2 ^ (j + 1))
-          (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))) ^ 2 ^ j
-      = QPochhammer.qPochhammerInf a q hq
-
-/-- **$2$-adic dissection of a ratio of Gamma functions.** For complex numbers $a$ and $z$ write
-$f(a, z) = \Gamma(a + 1)^2 / \bigl(\Gamma(a + 1 - iz)\, \Gamma(a + 1 + iz)\bigr)$. If $a$ is not a
-negative integer, then for every complex number $z$,
-$f(a, z) = \prod_{j \ge 0} f(a / 2^{j+1} - 1/2,\ z / 2^{j+1})$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 22 (`jis-2024-24.5.5-prop-22`). -/
-public theorem_wanted gamma_ratio_eq_tprod_twoAdic (a z : ℂ)
-    (ha : ∀ n : ℕ, a ≠ -((n : ℂ) + 1)) :
-    Complex.Gamma (a + 1) ^ 2
-        / (Complex.Gamma (a + 1 - Complex.I * z) * Complex.Gamma (a + 1 + Complex.I * z))
-      = ∏' j : ℕ, Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2) ^ 2
-          / (Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2 - Complex.I * (z / 2 ^ (j + 1)))
-            * Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2 + Complex.I * (z / 2 ^ (j + 1))))
-
 
 /-- **Borwein's eta–Lambert correspondence.** Let $(a_n)$ and $(b_n)$ be sequences of complex
 numbers and let $C$ and $K$ be real numbers with $|a_n| \le C n^K$ and $|b_n| \le C n^K$ for every
@@ -120,20 +96,6 @@ public theorem_wanted eta_mul_LSeries_iff_lambert (a b : ℕ → ℂ) (C K : ℝ
       ∑' n : ℕ, a (n + 1) * (x : ℂ) ^ (n + 1) / (1 + (x : ℂ) ^ (n + 1)) =
         ∑' n : ℕ, b (n + 1) * (x : ℂ) ^ (n + 1)
 
-/-- **The Gamma quadratic ratio.** For complex numbers $a$, $b$ and $z$, the Gamma quadratic ratio
-is $g(a, b, z) = \dfrac{b}{b - z} \cdot
-\dfrac{\Gamma(a - \sqrt{a^2 - b})\, \Gamma(a + \sqrt{a^2 - b})}
-{\Gamma(a - \sqrt{a^2 - b + z})\, \Gamma(a + \sqrt{a^2 - b + z})}$, where $\sqrt{\cdot}$ is the
-principal complex square root (the value does not depend on the choice of root).
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5, Proposition 23. -/
-public noncomputable def gammaQuadraticRatio (a b z : ℂ) : ℂ :=
-  b / (b - z) * (Complex.Gamma (a - (a ^ 2 - b) ^ (1 / 2 : ℂ))
-      * Complex.Gamma (a + (a ^ 2 - b) ^ (1 / 2 : ℂ)))
-    / (Complex.Gamma (a - (a ^ 2 - b + z) ^ (1 / 2 : ℂ))
-      * Complex.Gamma (a + (a ^ 2 - b + z) ^ (1 / 2 : ℂ)))
-
 /-- **The Gamma quadratic ratio at $z = 0$.** Let $a$ and $b$ be complex numbers with $b \ne 0$
 and $\Gamma(a - \sqrt{a^2 - b})\, \Gamma(a + \sqrt{a^2 - b}) \ne 0$, where $\sqrt{\cdot}$ denotes
 the principal complex square root. Then the Gamma quadratic ratio $g$ satisfies $g(a, b, 0) = 1$.
@@ -146,30 +108,6 @@ public theorem gammaQuadraticRatio_zero_right (a b : ℂ) (hb : b ≠ 0)
     gammaQuadraticRatio a b 0 = 1 := by
   simp only [gammaQuadraticRatio, sub_zero, add_zero]
   rw [div_self hb, one_mul, div_self hΓ]
-
-/-- **$2$-adic dissection of the Gamma quadratic ratio.** Let $a, b, z$ be complex numbers such
-that $m^2 + 2am + b \ne 0$ and $m^2 + 2am + b - z \ne 0$ for every integer $m$ that is nonnegative
-or of the form $m = -2^j$ with $j \ge 0$ an integer. For $j \ge 0$ put $a_j = a / 2^{j+1} - 1/2$
-and $b_j = 1/4 - a / 2^{j+1} + b / 2^{2j+2}$. Then the Gamma quadratic ratio $g$ satisfies
-$g(a, b, z) = \prod_{j \ge 0} g(a_j, b_j, z / 2^{2j+2})$.
-
-The source prints the parameters $a / 2^j - 1$ and $1 - a / 2^{j+1} + b / 2^{2j+2}$, which make
-the identity false: for $a = 3/10$, $b = -2$, $z = 7/10$ the left side is about $1.6283$ and the
-printed product about $6.18 \cdot 10^4$, while the product above matches. The parameters $a_j$,
-$b_j$ come from the penultimate line of the source's proof, which writes
-$m^2 + 2am + b = 2^{2j+2}(n^2 + 2 a_j n + b_j)$ for $m = (2n - 1) 2^j$. The hypotheses, absent
-from the source, exclude the poles of every Gamma factor on both sides and the vanishing of $b$
-and $b - z$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5, Proposition 23
-(`jis-2024-24.5.5-prop-23`). -/
-public theorem_wanted gammaQuadraticRatio_eq_tprod_twoAdic (a b z : ℂ)
-    (hb : ∀ m : ℤ, (0 ≤ m ∨ ∃ j : ℕ, m = -2 ^ j) → (m : ℂ) ^ 2 + 2 * a * m + b ≠ 0)
-    (hz : ∀ m : ℤ, (0 ≤ m ∨ ∃ j : ℕ, m = -2 ^ j) → (m : ℂ) ^ 2 + 2 * a * m + b - z ≠ 0) :
-    gammaQuadraticRatio a b z
-      = ∏' j : ℕ, gammaQuadraticRatio (a / 2 ^ (j + 1) - 1 / 2)
-          (1 / 4 - a / 2 ^ (j + 1) + b / 2 ^ (2 * j + 2)) (z / 2 ^ (2 * j + 2))
 
 end
 

@@ -4,7 +4,7 @@ A problem in $\mathsf{PLS}$ is given by a polynomial $p$, a polynomial-time reco
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](search-problems-fnp-fp-and-tfnp.md)
+- [The class TFNP](tfnp.md)
 
 ## Sources
 

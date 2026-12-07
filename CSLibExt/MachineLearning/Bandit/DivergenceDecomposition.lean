@@ -68,15 +68,17 @@ private theorem measurable_splitLast (t : ℕ) :
 measures on `ℝ` with its Borel σ-algebra, and let `π` be a policy (`Policy k`). Let
 `ℙ_{ν,π} = canonicalLaw ν π n` and `ℙ_{ν',π} = canonicalLaw ν' π n` be the canonical bandit models
 of `π` with `ν` and with `ν'`: the laws of the history `(A_1, X_1, …, A_n, X_n)` of `n` rounds,
-probability measures on `(Fin k × ℝ)^n` (`History k n`) with the product σ-algebra. For each arm
-`i`, write `𝔼_{ν,π}[T_i(n)] = ∑_{t=1}^{n} ℙ_{ν,π}(A_t = i)` for the expected number of rounds in
-which arm `i` is chosen, that is, of its pull count `T_i(n)` (`pullCount i`). Then
-`D(ℙ_{ν,π} ‖ ℙ_{ν',π}) = ∑_i 𝔼_{ν,π}[T_i(n)] D(P_i ‖ P'_i)`, an equality in `[0, ∞]`, where `D` is
-the relative entropy of measures (`klDiv`) and `0 · ∞ = 0`. In Lean, arms and rounds are counted
-from `0`: the arm `i` is stored as `i - 1`, and the coordinate `t : Fin n` of a history `h` holds
-round `t + 1`, so that `ℙ_{ν,π}(A_{t+1} = i + 1)` is `canonicalLaw ν π n {h | (h t).1 = i}`. The
-second conjunct states that this sum is the expectation `∫⁻ h, T_i(n)(h) ∂ℙ_{ν,π}` of the pull
-count.
+probability measures on `({1, …, k} × ℝ)^n` (`History k n`) with the product σ-algebra. For each
+arm `i`, write `𝔼_{ν,π}[T_i(n)] = ∑_{t=1}^{n} ℙ_{ν,π}(A_t = i)` for the expected number of rounds in
+which arm `i` is chosen. Then
+`D(ℙ_{ν,π} ‖ ℙ_{ν',π}) = ∑_{i=1}^{k} 𝔼_{ν,π}[T_i(n)] D(P_i ‖ P'_i)`, an equality in `[0, ∞]`, where
+`D` is the relative entropy of measures (`klDiv`) and `0 · ∞ = 0`; and, for each arm `i`,
+`𝔼_{ν,π}[T_i(n)]` is the expectation `∫ T_i(n) dℙ_{ν,π}` of the pull count `T_i(n)`
+(`pullCount i`), an integral in `[0, ∞]` (`lintegral`).
+
+In the formal statement, arms and rounds are counted from `0`: the arm `i` is stored as `i - 1`,
+and the coordinate `t : Fin n` of a history `h` holds round `t + 1`, so that
+`ℙ_{ν,π}(A_{t+1} = i + 1)` is `canonicalLaw ν π n {h | (h t).1 = i}`.
 
 The statement holds for every `k`; for `k = 0` there is no policy, since there is no probability
 measure on the empty set of arms. -/

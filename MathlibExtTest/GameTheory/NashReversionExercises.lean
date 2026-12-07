@@ -26,8 +26,12 @@ All equilibrium and normalized-payoff conclusions below use `0 ≤ δ < 1`.
   for the Nash punishment payoff would lower player 1's cutoff at `(U, L)` from `2/7` to `2/11`.
   Player 2 still needs `2/3`, so the two-draw profile's threshold remains `2/3`.
 * E13.3: chicken. Going straight with probability `1/2` is a mixed equilibrium with payoff `2`.
-  Reversion to it sustains `(3, 3)` exactly when `1/2 ≤ δ`, and the target `(7/2, 2)` is not
-  sustained by reversion to it for any `0 ≤ δ < 1`.
+  Reversion to it sustains `(3, 3)` exactly when `1/2 ≤ δ`. For the target `(7/2, 2)`, the
+  stationary rule that draws `(S, S)` or `(G, S)` with a fresh fair coin each period, with
+  reversion to the mixed equilibrium, is not subgame perfect for any `0 ≤ δ < 1`. This does not
+  rule out other profiles with the same punishment: at `δ = 1/2` the time-dependent profile that
+  plays `(G, S)` in the first period and `(S, S)` afterwards, reverting to the same mixed
+  equilibrium after any deviation, is subgame perfect with payoff exactly `(7/2, 2)`.
 
 Players `1` and `2` of the exercises are the indices `0` and `1` (E13.1, E13.3) or `false` and
 `true` (E13.2).
@@ -583,9 +587,12 @@ theorem e133_value (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (i : Fin 2) :
 /-- A second recommendation rule for `lot3`: `true ↦ (S, S)`, `false ↦ (G, S)`. -/
 def recSSGS : Bool → (∀ _ : Fin 2, Bool) := fun ω => if ω then ![false, false] else ![true, false]
 
-/-- Part 4: the target `(7/2, 2)` has `x₂ = e₂ = 2`. At `(G, S)` player 2 conforms (going
-straight would give `0 < 1`), but at `(S, S)` she gains `1` and loses nothing, so reversion to
-the mixed equilibrium is not subgame perfect for any `0 ≤ δ < 1`. -/
+/-- Part 4: with the fresh fair-coin rule `recSSGS`, the target `(7/2, 2)` has `x₂ = e₂ = 2`.
+At `(G, S)` player 2 conforms (going straight would give `0 < 1`), but at `(S, S)` she gains `1`
+and her continuation payoff stays `2` whether or not she deviates, so this stationary
+Nash-reversion profile is not subgame perfect for any `0 ≤ δ < 1`. The statement is about this
+rule only: `e133_timeDependent` gives a subgame perfect profile with the same target and the
+same punishment at `δ = 1/2` (`e133_not_every_profile`). -/
 theorem e133_not_sustained (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
     targetPayoff chicken lot3 recSSGS 0 = 7 / 2 ∧ targetPayoff chicken lot3 recSSGS 1 = 2 ∧
       chicken.payoff 1 (Function.update (recSSGS false) 1 true) <
@@ -601,6 +608,174 @@ theorem e133_not_sustained (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) :
   rw [t1, e133_e] at this
   simp [recSSGS, chicken] at this
   linarith
+
+/-! #### A time-dependent profile with the same target -/
+
+/-- The recommendation for the period that follows the history `h`: `(G, S)` in the first
+period, `(S, S)` afterwards. -/
+def recAt (h : History (fun _ : Fin 2 => Bool) Bool) : ∀ _ : Fin 2, Bool :=
+  if h = [] then ![true, false] else ![false, false]
+
+/-- Every past period followed its recommendation. -/
+def OnPath : History (fun _ : Fin 2 => Bool) Bool → Prop
+  | [] => True
+  | p :: t => OnPath t ∧ p.2 = recAt t
+
+/-- Play the period's recommendation on the path and the mixed equilibrium `half` after any
+deviation. -/
+noncomputable def timeProfile : Profile (fun _ : Fin 2 => Bool) Bool :=
+  fun i h _ => by classical exact if OnPath h then StdSimplex.single (recAt h i) else half i
+
+/-- Candidate values at `δ = 1/2`: `(1/2) u(G, S) + (1/2) 3` at the start, `3` later on the
+path, and the mixed-equilibrium payoff `2` after a deviation. -/
+noncomputable def timeValue (i : Fin 2) (h : History (fun _ : Fin 2 => Bool) Bool) : ℝ := by
+  classical exact
+    if OnPath h then (if h = [] then 1 / 2 * chicken.payoff i ![true, false] + 1 / 2 * 3 else 3)
+    else 2
+
+theorem onPath_cons (ω : Bool) (a : ∀ _ : Fin 2, Bool) (h : History (fun _ : Fin 2 => Bool) Bool) :
+    OnPath ((ω, a) :: h) ↔ OnPath h ∧ a = recAt h := Iff.rfl
+
+theorem timeProfile_on {h : History (fun _ : Fin 2 => Bool) Bool} (hp : OnPath h) (i : Fin 2)
+    (ω : Bool) : timeProfile i h ω = StdSimplex.single (recAt h i) := by
+  simp [timeProfile, hp]
+
+theorem timeProfile_off {h : History (fun _ : Fin 2 => Bool) Bool} (hp : ¬ OnPath h) (i : Fin 2)
+    (ω : Bool) : timeProfile i h ω = half i := by
+  simp [timeProfile, hp]
+
+theorem timeValue_on_nil (i : Fin 2) :
+    timeValue i [] = 1 / 2 * chicken.payoff i ![true, false] + 1 / 2 * 3 := by
+  simp [timeValue, OnPath]
+
+theorem timeValue_on_cons {h : History (fun _ : Fin 2 => Bool) Bool} (hp : OnPath h)
+    (hne : h ≠ []) (i : Fin 2) : timeValue i h = 3 := by
+  simp [timeValue, hp, hne]
+
+theorem timeValue_off {h : History (fun _ : Fin 2 => Bool) Bool} (hp : ¬ OnPath h) (i : Fin 2) :
+    timeValue i h = 2 := by
+  simp [timeValue, hp]
+
+/-- One period of `update timeProfile i τ` against the candidate values on the path: the other
+player follows the recommendation, so only player `i`'s own draw `b` matters. -/
+theorem oneShot_on {h : History (fun _ : Fin 2 => Bool) Bool} (hp : OnPath h) (i : Fin 2)
+    (τ : History (fun _ : Fin 2 => Bool) Bool → Bool → StdSimplex ℝ Bool) (ω : Bool) :
+    oneShotValue chicken (1 / 2) (Function.update timeProfile i τ) i (timeValue i) h ω =
+      ∑ b, (τ h ω).weights b * ((1 - 1 / 2) * chicken.payoff i (Function.update (recAt h) i b) +
+        1 / 2 * timeValue i ((ω, Function.update (recAt h) i b) :: h)) := by
+  unfold oneShotValue actionProb
+  rw [sum_prod_weights_eq_sum_update (fun j => Function.update timeProfile i τ j h ω) (recAt h) i
+    fun j hj => by rw [Function.update_of_ne hj, timeProfile_on hp]]
+  simp only [Function.update_self]
+
+/-- One period of `update timeProfile i τ` after a deviation: the other player draws from the
+mixed equilibrium and play stays off the path. -/
+theorem oneShot_off {h : History (fun _ : Fin 2 => Bool) Bool} (hp : ¬ OnPath h) (i : Fin 2)
+    (τ : History (fun _ : Fin 2 => Bool) Bool → Bool → StdSimplex ℝ Bool) (ω : Bool) :
+    oneShotValue chicken (1 / 2) (Function.update timeProfile i τ) i (timeValue i) h ω =
+      (1 - 1 / 2) * expectedPayoff chicken.payoff (Function.update half i (τ h ω)) i +
+        1 / 2 * 2 := by
+  have hprof : ∀ j, Function.update timeProfile i τ j h ω = Function.update half i (τ h ω) j := by
+    intro j
+    by_cases hj : j = i
+    · subst hj; simp only [Function.update_self]
+    · rw [Function.update_of_ne hj, Function.update_of_ne hj, timeProfile_off hp]
+  have hnext : ∀ a, timeValue i ((ω, a) :: h) = 2 := fun a =>
+    timeValue_off (fun h' => hp ((onPath_cons ω a h).mp h').1) i
+  unfold oneShotValue actionProb expectedPayoff
+  simp only [hprof, hnext, mul_add, Finset.sum_add_distrib]
+  rw [Finset.mul_sum]
+  congr 1
+  · exact Finset.sum_congr rfl fun a _ => by ring
+  · rw [← Finset.sum_mul]
+    have := sum_actionProb (fun j _ _ => Function.update half i (τ h ω) j) h ω
+    unfold actionProb at this
+    rw [this, one_mul]
+
+/-- **The target `(7/2, 2)` with the same punishment, at `δ = 1/2`.** The time-dependent profile
+`timeProfile` (`(G, S)` once, then `(S, S)`, reverting to the mixed equilibrium `half` after
+any deviation) is subgame perfect against arbitrary behavior-strategy deviations, and its
+expected normalized payoff is exactly `(7/2, 2)`, the target that the stationary rule `recSSGS`
+cannot sustain. -/
+theorem e133_timeDependent :
+    IsSubgamePerfect chicken lot3 (1 / 2) timeProfile ∧
+      value chicken lot3 (1 / 2) timeProfile 0 [] = 7 / 2 ∧
+      value chicken lot3 (1 / 2) timeProfile 1 [] = 2 := by
+  have hvq : ∀ i h, ∑ ω, lot3.weights ω * timeValue i h = timeValue i h :=
+    fun i h => sum_mul_const lot3.total_of_fintype _
+  have hB : ∀ i h, |timeValue i h| ≤ 4 := by
+    intro i h
+    unfold timeValue
+    split_ifs
+    · fin_cases i <;> simp [chicken] <;> norm_num [abs_of_nonneg]
+    · norm_num
+    · norm_num
+  have hdev : ∀ i (τ : History (fun _ : Fin 2 => Bool) Bool → Bool → StdSimplex ℝ Bool) h ω,
+      oneShotValue chicken (1 / 2) (Function.update timeProfile i τ) i (timeValue i) h ω ≤
+        timeValue i h := by
+    intro i τ h ω
+    by_cases hp : OnPath h
+    · rw [oneShot_on hp]
+      refine sum_mul_le_of_le (fun b => (τ h ω).weights_nonneg b) (τ h ω).total_of_fintype
+        fun b => ?_
+      by_cases hb : b = recAt h i
+      · have hnext : OnPath ((ω, Function.update (recAt h) i b) :: h) := by
+          rw [onPath_cons, hb, Function.update_eq_self]; exact ⟨hp, rfl⟩
+        rw [timeValue_on_cons hnext (List.cons_ne_nil _ _), hb, Function.update_eq_self]
+        by_cases hn : h = []
+        · subst hn
+          rw [timeValue_on_nil, show recAt [] = ![true, false] from rfl]
+          linarith
+        · rw [timeValue_on_cons hp hn]; fin_cases i <;> simp [recAt, hn, chicken] <;> norm_num
+      · have hoff : ¬ OnPath ((ω, Function.update (recAt h) i b) :: h) := by
+          rw [onPath_cons]
+          rintro ⟨-, he⟩
+          exact hb (by rw [← he, Function.update_self])
+        rw [timeValue_off hoff]
+        by_cases hn : h = []
+        · subst hn
+          rw [timeValue_on_nil]
+          fin_cases i <;> cases b <;> simp_all [recAt, chicken] <;> norm_num
+        · rw [timeValue_on_cons hp hn]
+          fin_cases i <;> cases b <;> simp_all [recAt, chicken] <;> norm_num
+    · rw [oneShot_off hp, timeValue_off hp]
+      linarith [e133_isMixedNash i (τ h ω), e133_e i]
+  have heq : ∀ i h ω,
+      oneShotValue chicken (1 / 2) timeProfile i (timeValue i) h ω = timeValue i h := by
+    intro i h ω
+    apply le_antisymm
+    · simpa only [Function.update_eq_self] using hdev i (timeProfile i) h ω
+    · by_cases hp : OnPath h
+      · have hs := oneShot_on hp i (timeProfile i) ω
+        rw [Function.update_eq_self] at hs
+        rw [hs, timeProfile_on hp, Finset.sum_eq_single (recAt h i)]
+        · have hnext : OnPath ((ω, recAt h) :: h) := ⟨hp, rfl⟩
+          simp only [StdSimplex.weights_single, Finsupp.single_eq_same, one_mul,
+            Function.update_eq_self, timeValue_on_cons hnext (List.cons_ne_nil _ _)]
+          by_cases hn : h = []
+          · subst hn
+            rw [timeValue_on_nil, show recAt [] = ![true, false] from rfl]
+            linarith
+          · rw [timeValue_on_cons hp hn]; fin_cases i <;> simp [recAt, hn, chicken] <;> norm_num
+        · intro b _ hb
+          rw [StdSimplex.weights_single, Finsupp.single_eq_of_ne hb, zero_mul]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem
+      · have hs := oneShot_off hp i (timeProfile i) ω
+        rw [Function.update_eq_self, timeProfile_off hp, Function.update_eq_self, e133_e] at hs
+        rw [hs, timeValue_off hp]; norm_num
+  obtain ⟨hspe, hval⟩ := isSubgamePerfect_of_oneShot chicken lot3 (by norm_num) (by norm_num)
+    timeProfile timeValue (fun i h _ => timeValue i h) (fun _ => 4) hvq hB heq hdev
+  refine ⟨hspe, ?_, ?_⟩
+  · rw [hval, timeValue_on_nil]; simp [chicken]; norm_num
+  · rw [hval, timeValue_on_nil]; simp [chicken]; norm_num
+
+/-- The reading of part 4 that covers every profile is false: it is not the case that every
+profile with expected normalized payoff `(7/2, 2)` at `δ = 1/2` fails to be subgame perfect. -/
+theorem e133_not_every_profile :
+    ¬ ∀ ρ : Profile (fun _ : Fin 2 => Bool) Bool,
+      value chicken lot3 (1 / 2) ρ 0 [] = 7 / 2 → value chicken lot3 (1 / 2) ρ 1 [] = 2 →
+        ¬ IsSubgamePerfect chicken lot3 (1 / 2) ρ :=
+  fun h => h timeProfile e133_timeDependent.2.1 e133_timeDependent.2.2 e133_timeDependent.1
 
 end E133
 
