@@ -7,7 +7,9 @@ name: Graph sync
 # pull request leaves those to the next graph-sync batch (docs/BLUEPRINT.md,
 # Maintaining articles). The check reads the Lean sources only, with no Lean build, and
 # writes nothing. It only reports for now (#4273, step 4): its step cannot
-# fail the job, and it is not a required check.
+# fail the job, and it is not a required check. A second step checks the pages,
+# annotation rows and move-ledger fragments the change touches as the site's
+# build would (scripts/check_pages.py), and only reports too.
 on:
   pull_request:
   merge_group:
@@ -83,9 +85,11 @@ jobs:
       # The verdicts come first: whether the pull request is in step, with the
       # command that fixes it, and whether its wiki changes are only what that
       # command writes. They go to the job summary and the graph-sync artifact.
-      # A Lean pull request, which changes Lean and no graph file but links files, and a
-      # merge group are held only to the check's errors: their missing pages are
-      # the next graph-sync batch's (docs/BLUEPRINT.md, Maintaining articles).
+      # A Lean pull request, which changes Lean and, of the graph files, at most links files and
+      # pages it edits (not adds, moves or deletes), and a merge group are held only to the
+      # check's errors: their missing pages are the next graph-sync batch's (docs/BLUEPRINT.md,
+      # Maintaining articles), and a Lean pull request fixes by hand the linked pages of the
+      # declarations it restates (CONTRIBUTING.md, Say how a pull request touches the graph).
       - name: Check that the graph is in step with the Lean
         continue-on-error: true
         env:
@@ -120,8 +124,10 @@ jobs:
           else
             failed=no
           fi
-          # A Lean pull request changes Lean, and among the graph files at most links files; any other change,
-          # links files alone included, and one git cannot read, is held to the sync, as a graph pull request.
+          # A Lean pull request changes Lean, and among the graph files at most links files and roadmap pages
+          # the base has that it edits (status M: not added, deleted, renamed or made another kind of file), such
+          # as the linked page of a declaration it restates and that page's folder page; any other change, links
+          # files or pages alone included, and one git cannot read, is held to the sync, as a graph pull request.
           # The graph files are blueprint/ and scripts/sync_wiki.py's GRAPH_FILES and GRAPH_FOLDERS.
           graph=yes
           if [[ "${EVENT:-}" == merge_group ]]; then
@@ -129,9 +135,13 @@ jobs:
           elif changed="$(git diff --name-only --no-renames "$BASE" HEAD -- blueprint scripts/taxonomy.json \
                             scripts/wiki-sync.json scripts/card-moves.jsonl scripts/card-moves.d \
                             scripts/mathgraph-map.jsonl)" \
+               && edited="$(git diff --name-only --no-renames --diff-filter=M "$BASE" HEAD -- \
+                              'blueprint/roadmap/*.md')" \
                && lean="$(git diff --name-only --no-renames "$BASE" HEAD -- '*.lean')"; then
-            if [[ -n "$lean" ]] \
-               && { [[ -z "$changed" ]] || ! grep -qvE '^blueprint/links/[^/]+[.]jsonl$' <<< "$changed"; }; then
+            # The graph files it changes, but the links files and the pages it edits.
+            other="$(grep -vxE 'blueprint/links/[^/]+[.]jsonl' <<< "$changed" \
+                       | grep -vxF -f <(printf '%s\n' "$edited") || true)"
+            if [[ -n "$lean" && -z "$other" ]]; then
               graph=no
             fi
           fi
@@ -151,9 +161,10 @@ jobs:
               echo "request runs no sync. The log has the check's full report."
             elif [[ "$failed" == no && "$status" -ne 0 && "$graph" == no ]]; then
               echo "This change's Lean leaves links or markers behind. A Lean pull request runs no sync: fix in it"
-              echo "only what these errors name, by relinking or updating rows; a page whose own declaration goes with"
-              echo "no successor is a graph pull request's (CONTRIBUTING.md, Say how a pull request touches the"
-              echo "graph). The next graph-sync batch writes its pages."
+              echo "what these errors name, by relinking or updating rows, and by hand the linked pages of the"
+              echo "declarations it restates, with a page's folder-page item when its title changes; a page whose own"
+              echo "declaration goes with no successor is a graph pull request's (CONTRIBUTING.md, Say how a pull"
+              echo "request touches the graph). The next graph-sync batch writes its pages."
               echo
               { jq -r '.errors // [] | .[]' build/graph-sync.json || true; } | shown 60000
             else
@@ -198,6 +209,62 @@ jobs:
           fi
           exit "$status"
 
+      # What the change does to the pages, annotation rows, move-ledger fragments and linked Lean
+      # declarations it touches, as the site's build would find it (docs/BLUEPRINT.md, Checking a pull
+      # request's pages), in seconds rather than the hours of that build. It reads the merge commit and
+      # its base from Git's objects alone, runs nothing of the change, and only reports: its step cannot
+      # fail the job. Its findings go to the log, the job summary and the graph-sync artifact.
+      - name: Check the pages the change touches
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          status=0
+          uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" \
+            --with PyYAML==6.0.3 \
+            --with mkdocs==1.6.1 \
+            --with mkdocs-material==9.8.0 \
+            --with mkdocs-literate-nav==0.6.2 \
+            --with pymdown-extensions==11.0.1 \
+            --with markdown==3.10.3 \
+            python scripts/check_pages.py --base "$BASE" --head HEAD \
+            --report build/check-pages.json > build/check-pages.txt 2>&1 || status=$?
+          # The output names the change's files: replayed with workflow commands stopped, and shown in the
+          # summary as an indented code block, it can neither issue a command nor end the block.
+          token="check-pages-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+          echo "::stop-commands::$token"
+          cat build/check-pages.txt
+          printf '\n::%s::\n' "$token"
+          # Exit 1 is findings only when the report says so: the check exits 2 when it cannot run, and Python exits 1
+          # on an error it raises before the check starts.
+          if [[ "$status" -eq 1 ]] \
+             && ! jq -e '.schema == "atlas-check-pages/v1" and .error_count > 0' build/check-pages.json \
+                  > /dev/null 2>&1; then
+            status=2
+          fi
+          {
+            echo "### Pages"
+            echo
+            if [[ "$status" -eq 0 ]]; then
+              echo "The site's build would find no error on the pages, rows and ledger rows this change touches."
+            elif [[ "$status" -eq 1 ]]; then
+              echo "The site's build would find these errors on the pages, rows or ledger rows this change touches."
+            else
+              echo "The page check could not run (exit $status): the log above says why."
+            fi
+            echo
+            head -c 60000 build/check-pages.txt | sed -e 's/\r$//' -e 's/\r/\n/g' | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$status" -eq 1 ]]; then
+            echo "::warning title=Pages::The site's build would find errors on this change's pages; the job summary names them."
+          elif [[ "$status" -ne 0 ]]; then
+            echo "::warning title=Pages::The page check could not run; the job summary says why."
+          fi
+          exit "$status"
+
       - name: Keep the report
         if: always()
         continue-on-error: true
@@ -207,5 +274,7 @@ jobs:
           path: |
             build/graph-sync.json
             build/graph-sync.txt
+            build/check-pages.json
+            build/check-pages.txt
           if-no-files-found: warn
           retention-days: 14
