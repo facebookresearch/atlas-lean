@@ -22,16 +22,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.BoundedParallelBatchingReleaseCompletionWanted
+public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedTardinessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedTardiness
-
-open BoundedParallelBatchingReleaseCompletion (IsBatchSequence completion)
 
 /-!
 # UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS WITH RELEASE DATES (1|p-batch;r_i|Σw_iT_i)
@@ -43,13 +38,13 @@ QUESTION: is there a parallel-batching schedule on one machine, with no bound on
 jobs in a batch and no job started before its release date, whose total weighted tardiness
 `∑_j w_j max{0, C_j - d_j}` is at most `K`, where `C_j` is the completion time of job `j`?
 
-Parallel batching is as in `BoundedParallelBatchingReleaseCompletionWanted`
+Parallel batching is as in `BoundedParallelBatchingReleaseCompletionDefs`
 (`1|p-batch;r_i;b<n|ΣC_i`): the jobs are partitioned into batches processed one after another;
 all jobs of a batch start together and complete together, and the processing time of a batch is
 the largest processing time of its jobs. That module's batch sequence `IsBatchSequence` (job `j`
 in batch `B j`, batch `k` started at `S k`) and job completion times `completion` are reused.
 This is the unbounded model (`b ≥ n`, Brucker et al. 1998): there is no capacity condition.
-Processing times are positive, as in `BoundedParallelBatchingReleaseCompletionWanted`.
+Processing times are positive, as in `BoundedParallelBatchingReleaseCompletionDefs`.
 Natural-number subtraction truncates at `0`, so `C_j - d_j` is the tardiness
 `max{0, C_j - d_j}`.
 
@@ -69,54 +64,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the jobs as quadruples `(p_j, r_j, d_j, w_j)` of processing time, release date,
-due date and weight, and the bound `K`. -/
-abbrev UnboundedParallelBatchingReleaseWeightedTardinessInstance :=
-  List (ℕ × ℕ × ℕ × ℕ) × ℕ
-
-/-- The jobs of the instance, `Fin n` for `n` listed quadruples. -/
-abbrev Job (i : UnboundedParallelBatchingReleaseWeightedTardinessInstance) : Type :=
-  Fin i.1.length
-
-/-- The processing time `p_j` of job `j`. -/
-def proc (i : UnboundedParallelBatchingReleaseWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.1.get j).1
-
-/-- The release date `r_j` of job `j`. -/
-def release (i : UnboundedParallelBatchingReleaseWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.1.get j).2.1
-
-/-- The due date `d_j` of job `j`. -/
-def dueDate (i : UnboundedParallelBatchingReleaseWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.1.get j).2.2.1
-
-/-- The weight `w_j` of job `j`. -/
-def weight (i : UnboundedParallelBatchingReleaseWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.1.get j).2.2.2
-
-/-- Well-formedness of an instance: every processing time is positive. -/
-def WellFormed (i : UnboundedParallelBatchingReleaseWeightedTardinessInstance) : Prop :=
-  ∀ x ∈ i.1, 0 < x.1
-
-/-- Some parallel-batching schedule starts every job (at the start `S (B j)` of its batch) no
-earlier than its release date and has total weighted tardiness `∑_j w_j (C_j - d_j)`
-(truncated subtraction) at most `K`. -/
-def UnboundedParallelBatchingReleaseWeightedTardinessFeasible
-    (i : UnboundedParallelBatchingReleaseWeightedTardinessInstance) : Prop :=
-  ∃ (B : Job i → ℕ) (S : ℕ → ℕ), IsBatchSequence (proc i) B S ∧
-    (∀ j, release i j ≤ S (B j)) ∧
-    ∑ j, weight i j * (completion (proc i) B S j - dueDate i j) ≤ i.2
-
-open Classical in
-/-- UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS WITH RELEASE DATES as a decision problem over
-bitstrings. -/
-noncomputable def unboundedParallelBatchingReleaseWeightedTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnboundedParallelBatchingReleaseWeightedTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ UnboundedParallelBatchingReleaseWeightedTardinessFeasible i)
-  | none => false
 
 /-- **UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS WITH RELEASE DATES (`1|p-batch;r_i|Σw_iT_i`)
 belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
