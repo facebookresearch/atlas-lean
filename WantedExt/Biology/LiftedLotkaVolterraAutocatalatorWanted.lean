@@ -32,7 +32,7 @@ structure Params where
 noncomputable def Params.delta (p : Params) : ℝ :=
   p.d * p.κ₂ ^ 2 - p.κ₁ * p.κ₃
 
-/-- Positive concentrations on the class `z = y + C`, in `(x,y)` coordinates. -/
+/-- The points `(x, y)` with `x > 0`, `y > 0` and `y + C > 0`. -/
 def originalClass (C : ℝ) : Set (ℝ × ℝ) :=
   {q | 0 < q.1 ∧ 0 < q.2 ∧ 0 < q.2 + C}
 
@@ -71,8 +71,8 @@ noncomputable def Params.field (p : Params) (C : ℝ) (q : ℝ × ℝ) : ℝ × 
 noncomputable def Params.equilibrium (p : Params) (C : ℝ) : ℝ × ℝ :=
   (p.κ₁ / p.κ₂, p.delta / (p.κ₂ * p.κ₃ * C))
 
-/-- The Volterra function of the class `C`: the Lotka–Volterra first integral with weights `κ₂` and
-`κ₃ C`, centred at the equilibrium. -/
+/-- The function `κ₂ (v - e₁ log v) + κ₃ C (w - e₂ log w)` of `(v, w)`, where
+`(e₁, e₂) = equilibrium C`: the Lotka–Volterra first integral with weights `κ₂` and `κ₃ C`. -/
 noncomputable def Params.volterra (p : Params) (C : ℝ) (q : ℝ × ℝ) : ℝ :=
   MathlibExt.Biology.Dynamics.LotkaVolterra.firstIntegral
     (p.κ₃ * C * (p.equilibrium C).2) (p.κ₃ * C)
@@ -128,8 +128,8 @@ noncomputable def Params.orbit (p : Params) (C h : ℝ) : Set (ℝ × ℝ × ℝ
   liftCoordinates C '' {q ∈ positiveClass C |
     p.volterra C q = p.volterra C (p.equilibrium C) + h}
 
-/-- The parameters with `κ₃` replaced by `κ₂ / r` and `d`, `κ₁`, `κ₂` unchanged, with `x / 0 = 0`;
-for `κ₂ ≠ 0` and `r ≠ 0` their ratio `κ₂/κ₃` is `r`. -/
+/-- The parameters with `κ₃` replaced by `κ₂ / r` and `d`, `κ₁`, `κ₂` unchanged, with
+`x / 0 = 0`. -/
 noncomputable def Params.atRatio (p : Params) (r : ℝ) : Params := {p with κ₃ := p.κ₂ / r}
 
 /-- The function `r ↦ κ₁ (1 - 1/r)` of the ratio `r = κ₂/κ₃`, with `1/0 = 0`. -/
