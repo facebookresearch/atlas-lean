@@ -187003,7 +187003,7 @@
 "WantedExt.Biology.CensoredClusterLikelihoodWanted.censored_cluster_likelihood": "221360099412b029",
 "WantedExt.Biology.CensoredClusterLikelihoodWanted.nbClusterPmf": "d288702d5a87e1fe",
 "WantedExt.Biology.ChainBinomialSEIRWanted.exposures": "803669bce76b774b",
-"WantedExt.Biology.ChainBinomialSEIRWanted.nextState": "c783530e3ed0f9da",
+"WantedExt.Biology.ChainBinomialSEIRWanted.nextState": "41f59e835bae4d02",
 "WantedExt.Biology.ChainBinomialSEIRWanted.scaledOffspring": "b9c42f4aeaba84bf",
 "WantedExt.Biology.ChainBinomialSEIRWanted.step_and_mean_correspondence": "2928945546b8e089",
 "WantedExt.Biology.ChemicalMasterMomentBoundsWanted.IsStationarySolution": "b172d80e9af378e9",
