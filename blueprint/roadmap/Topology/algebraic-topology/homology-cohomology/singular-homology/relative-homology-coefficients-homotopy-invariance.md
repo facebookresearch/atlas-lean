@@ -1,6 +1,6 @@
-# Homotopy invariance of relative singular homology with coefficients in an abelian group $G$: maps of pairs $(X, A) \to (Y, B)$ homotopic through maps of pairs induce the same homomorphisms $H_n(X, A; G) \to H_n(Y, B; G)$, so a homotopy equivalence of pairs induces isomorphisms
+# Homotopy invariance of relative singular homology with coefficients in an abelian group $G$: maps of pairs $(X, A) \to (Y, B)$ homotopic through maps of pairs induce the same homomorphisms $H_n(X, A; G) \to H_n(Y, B; G)$
 
-Let $G$ be an abelian group, let $(X, A)$ and $(Y, B)$ be pairs of topological spaces, and let $f_0, f_1\colon (X, A) \to (Y, B)$ be maps of pairs that are homotopic through maps of pairs. This means there is a continuous $F\colon X \times [0,1] \to Y$ with $F(\cdot, 0) = f_0$, $F(\cdot, 1) = f_1$ and $F(A \times [0,1]) \subseteq B$. Then for every integer $n \ge 0$ the induced homomorphisms on relative singular homology with coefficients in $G$ agree: $f_{0*} = f_{1*}\colon H_n(X, A; G) \to H_n(Y, B; G)$. Consequently, if $f\colon (X, A) \to (Y, B)$ is a homotopy equivalence of pairs, then $f_*\colon H_n(X, A; G) \to H_n(Y, B; G)$ is an isomorphism for every $n$.
+Let $G$ be an abelian group, let $(X, A)$ and $(Y, B)$ be pairs of topological spaces, and let $f_0, f_1\colon (X, A) \to (Y, B)$ be maps of pairs that are homotopic through maps of pairs. This means there is a continuous $F\colon X \times [0,1] \to Y$ with $F(\cdot, 0) = f_0$, $F(\cdot, 1) = f_1$ and $F(A \times [0,1]) \subseteq B$. Then for every integer $n \ge 0$ the induced homomorphisms on relative singular homology with coefficients in $G$ agree: $f_{0*} = f_{1*}\colon H_n(X, A; G) \to H_n(Y, B; G)$.
 
 ## Proof sketch
 

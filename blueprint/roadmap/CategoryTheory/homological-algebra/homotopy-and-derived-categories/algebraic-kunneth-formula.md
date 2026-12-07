@@ -1,6 +1,10 @@
 # Algebraic Künneth formula for chain complexes of free abelian groups: the homology of a tensor product, up to a Tor term, is the tensor product of the homologies
 
-Let $C$ and $C'$ be chain complexes of free abelian groups, and let $C \otimes C'$ be their tensor product chain complex. For every $n$ there is a short exact sequence $$0 \to \bigoplus_{i+j=n} H_i(C) \otimes H_j(C') \to H_n(C \otimes C') \to \bigoplus_{i+j=n-1} \operatorname{Tor}(H_i(C), H_j(C')) \to 0,$$ natural in $C$ and $C'$, whose first map sends $[z] \otimes [z']$ to $[z \otimes z']$; this sequence splits (by a splitting that is not natural).
+Let $C$ and $C'$ be chain complexes of free abelian groups, and let $C \otimes C'$ be their tensor product chain complex. For every $n$ there is a short exact sequence
+
+$$0 \to \bigoplus_{i+j=n} H_i(C) \otimes H_j(C') \to H_n(C \otimes C') \to \bigoplus_{i+j=n-1} \operatorname{Tor}(H_i(C), H_j(C')) \to 0,$$
+
+natural in $C$ and $C'$, whose first map sends $[z] \otimes [z']$ to $[z \otimes z']$; this sequence splits.
 
 ## Proof sketch
 

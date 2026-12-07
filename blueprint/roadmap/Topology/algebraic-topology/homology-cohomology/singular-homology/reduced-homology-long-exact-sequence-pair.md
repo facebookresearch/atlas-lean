@@ -1,7 +1,9 @@
 # Long exact sequence of reduced homology of a pair: for a nonempty subspace $A$ of $X$, $\cdots \to \tilde H_n(A) \to \tilde H_n(X) \to H_n(X, A) \to \tilde H_{n-1}(A) \to \cdots$ is exact
 
 Let $X$ be a topological space and $A \subseteq X$ a nonempty subspace. In integral singular homology, the sequence
+
 $$\cdots \to \tilde H_n(A) \to \tilde H_n(X) \to H_n(X, A) \xrightarrow{\ \partial\ } \tilde H_{n-1}(A) \to \tilde H_{n-1}(X) \to \cdots \to \tilde H_0(X) \to H_0(X, A) \to 0$$
+
 is exact. The first two maps in each degree are induced by the inclusions $A \to X$ and $(X, \varnothing) \to (X, A)$, and $\partial$ sends the class of a relative cycle to the class of its boundary.
 
 ## Proof sketch
