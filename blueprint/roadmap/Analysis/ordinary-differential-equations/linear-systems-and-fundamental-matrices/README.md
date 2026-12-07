@@ -13,6 +13,9 @@
 ## Scalar linear relaxation
 
 - [Variation-of-constants solution of a linear relaxation equation](relaxation.md)
+- [The relaxation with its decay factored out](relaxation-eq-exp-mul.md)
+- [Continuity of the relaxation](continuous-relaxation.md)
+- [The relaxation in integral form](relaxation-eq-add-integral.md)
 - [Relaxation solution satisfies its differential equation](has-deriv-at-relaxation.md)
 
 ## Steady transfer along a uniform passive cable
@@ -41,16 +44,21 @@
 - [A characteristic root with real part at least τ / 2](exists-is-char-root.md)
 - [The spectrum of a real 2 × 2 matrix is its set of characteristic roots](mem-spectrum-iff-is-char-root.md)
 - [The spectrum of a real 2 × 2 matrix through complex eigenvectors](mem-spectrum-iff-exists-mul-vec-eq-smul.md)
+- [Complex eigenvalues of a planar matrix with negative discriminant](spectrum-eq-conj-pair.md)
 - [Linear stability of a trace–determinant pair](is-linearly-stable.md)
 - [Linear instability of a trace–determinant pair](is-linearly-unstable.md)
 - [Routh–Hurwitz criterion for planar systems](is-linearly-stable-iff.md)
 - [Hurwitz 2 × 2 matrices are those with a stable trace–determinant pair](is-hurwitz-iff-is-linearly-stable.md)
 - [Routh–Hurwitz: a real 2 × 2 matrix is Hurwitz iff tr M < 0 < det M](is-hurwitz-iff-trace-neg-and-det-pos.md)
 - [Instability criterion for planar systems](is-linearly-unstable-iff.md)
+- [Eigenvalues of a planar matrix family crossing the imaginary axis](eigenvalues-cross-imaginary-axis.md)
 - [Types of a planar linearization](linear-type.md)
 - [Trace–determinant classification of a planar linearization](linear-type-2.md)
 - [Linear stability means the stable node or stable focus class](is-linearly-stable-iff-linear-type.md)
 - [Saddles, unstable nodes and unstable foci are linearly unstable](is-linearly-unstable-of-linear-type.md)
+- [Planar linearization: eigenvalues of a triangular matrix](mem-spectrum-iff-of-triangular.md)
+- [Planar linearization: type of a triangular matrix](linear-type-of-triangular.md)
+- [Planar linearization: type from the off-diagonal product](linear-type-of-mul-off-diag-nonneg.md)
 
 ## Constant-input scalar relaxation
 
@@ -85,7 +93,42 @@
 - [Is Solution](is-solution-2.md)
 - [Variation Of Constants](variation-of-constants.md)
 - [Matrix Operator](matrix-operator.md)
+- [Product rule in integral form](add-integral-mul-add-integral.md)
 
 ## Variation of constants for time-varying linear systems
 
 - [Transition formula with forcing](variation-of-constants-2.md)
+
+## Linear impulsive equations with periodic pulses
+
+- [Pulsed function](is-pulsed.md)
+- [Solution of the linear impulsive equation](is-solution-3.md)
+- [Post-pulse value of the periodic solution](fixed-point.md)
+- [Periodic solution of the linear impulsive equation](periodic-solution.md)
+- [Value of the periodic solution at the pulse times](periodic-max.md)
+- [The periodic solution on one period](periodic-solution-eq.md)
+- [Periodicity](periodic-solution-add-period.md)
+- [Periodicity over `n` periods](periodic-solution-add-nat-mul.md)
+- [Value at the pulse times](periodic-solution-mul-period.md)
+- [The jump of the periodic solution](one-sub-mul-periodic-max.md)
+- [Fixed-point equation of the stroboscopic map](fixed-point-eq-stroboscopic.md)
+- [Lower bound](fixed-point-le-periodic-solution.md)
+- [Upper bound](periodic-solution-le-periodic-max.md)
+- [Linearity in the input rate](periodic-solution-const-mul.md)
+- [The largest value is at most the equilibrium](periodic-max-le.md)
+- [Positivity](periodic-solution-pos.md)
+- [The periodic solution solves the impulsive equation](is-solution-periodic-solution.md)
+- [Decay of the positive part across pulses](le-max-mul-exp-of-pulses.md)
+- [Comparison from above](sub-periodic-solution-le.md)
+- [Comparison from below](periodic-solution-sub-le.md)
+- [Global exponential stability of the periodic solution](abs-sub-periodic-solution-le.md)
+- [Global attractivity of the periodic solution](tendsto-sub-periodic-solution.md)
+- [Uniqueness of the periodic solution](eq-periodic-solution-of-periodic.md)
+
+## Uniqueness for scalar linear equations through an integrating factor
+
+- [Uniqueness for scalar linear equations through an integrating factor](eq-on-icc-of-has-deriv-within-at-linear.md)
+
+## Vanishing solutions of scalar linear differential equations
+
+- [Vanishing solutions of scalar linear equations](eq-zero-of-has-deriv-at-eq-mul.md)
