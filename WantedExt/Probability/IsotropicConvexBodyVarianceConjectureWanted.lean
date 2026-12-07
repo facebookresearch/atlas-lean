@@ -11,6 +11,9 @@ LICENSE file in the root directory of this source tree.
 
 Mini-Workshop: Perspectives in High-Dimensional Probability and Convexity, Oberwolfach Rep. 14
 (2017), no. 1, 499–526, doi:10.4171/owr/2017/10.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-15215-005`), CC BY 4.0.
 -/
 module
 
