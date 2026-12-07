@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3SqDivF1SqTwoDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF9DivF1TwoDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineOddGeneratingFunction
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineModTwelve
 
 /-!
 # Congruences for `(ℓ, k)`-regular partitions
@@ -29,6 +30,8 @@ The 2-dissection `f9_div_f1_two_dissection` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF9DivF1TwoDissection`.
 The theorem `regularPartitionCount_four_nine_odd_generatingFunction` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineOddGeneratingFunction`.
+The theorem `regularPartitionCount_four_nine_mod_twelve` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineModTwelve`.
 
 `b_{ℓ,k}(n)` counts the partitions of `n` with no part divisible by `ℓ` or by `k`. The paper
 writes `f_k = (q^k; q^k)_∞`, which is `qEulerProduct k` (written `𝔣 k` below). Eta-quotient
@@ -42,16 +45,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **Congruences modulo $12$ for $b_{4,9}$ along powers of $2$.** Let $b_{4,9}(n)$ be the
-number of partitions of $n$ with no part divisible by $4$ or by $9$. For all natural numbers
-$\alpha \ge 3$ and $n$, $b_{4,9}(2^\alpha n + 6 \cdot 2^{\alpha - 3} + 1) \equiv 0 \pmod{12}$.
-
-Source: Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of Kathiravan,
-Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences
-28 (2025), Article 25.6.1, Theorem 3 (`jis-2025-25.6.1-thm-3`). -/
-public theorem_wanted regularPartitionCount_four_nine_mod_twelve {α : ℕ} (hα : 3 ≤ α) (n : ℕ) :
-    regularPartitionCount 4 9 (2 ^ α * n + 6 * 2 ^ (α - 3) + 1) ≡ 0 [MOD 12]
 
 /-- **The 2-dissection of $f_3/f_1^3$.** Write $f_k = (q^k; q^k)_\infty$ for the Euler products. In
 the ring of integer power series in $q$,
