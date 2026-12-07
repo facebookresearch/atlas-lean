@@ -48,11 +48,12 @@ open MeasureTheory Set ProbabilityTheory
 
 /-- **Combined sequenced and imputed statistic** (Quick et al. 2020, Section 2.3).
 With `Zseq ~ N(η√n, 1)` independent of `Zimp ~ N(η√(r2·m), 1)`, `r2 ∈ (0, 1]`, and
-`c = n / (n + r2·m)`, the statistic `Z = √c·Zseq + √(1-c)·Zimp` has law
+`c = n / (n + r2·m)` (`c = 0` when `n = m = 0`), the statistic `Z = √c·Zseq + √(1-c)·Zimp` has law
 `N(η√(n+r2·m), 1)`; for `η > 0` it maximizes the mean over `a·Zseq + b·Zimp` with
 `a²+b² = 1`, for every `η` it maximizes the absolute mean, and for `α ∈ (0, 1)`
 with `z_{1-α/2}` the standard-normal `1-α/2` quantile, the rejection probability
-`P(|Z| > z)` equals `1 - ∫_{-z}^{z} φ(u-μ) du`, with `φ` the standard normal density.
+`P(|Z| > z)` equals `1 - ∫_{-z}^{z} φ(u-μ) du`, with `μ = η√(n+r2·m)` and `φ` the standard
+normal density.
 
 Source: Quick et al. (2020), Section 2.3, for the combined statistic, its law and the power
 formula, which is printed there without the leading `1 -`; the two weight-optimality
