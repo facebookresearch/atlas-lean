@@ -1,4 +1,4 @@
-# Aharoni's strongly minimal cover conjecture is false
+# Negation of Aharoni's strongly minimal cover conjecture, as a statement
 
 There are a type $V$, a set $E$ of
 finite subsets of $V$ (the edges of a hypergraph) and a natural number $k$ such that every edge in
