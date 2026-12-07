@@ -13,6 +13,8 @@ public import Mathlib.RingTheory.Ideal.Quotient.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Idempotent
 import Mathlib.Algebra.MonoidAlgebra.MapDomain
+import Mathlib.Algebra.MvPolynomial.CommRing
+import Mathlib.Combinatorics.Nullstellensatz
 import Mathlib.RingTheory.Ideal.Operations
 
 /-!
@@ -21,7 +23,8 @@ import Mathlib.RingTheory.Ideal.Operations
 Multilinearization replaces positive exponents by one and adds the coefficients of
 monomials that become equal. It is additive and neither increases total degree nor
 increases the number of monomials. Over a commutative ring it preserves the residue
-class modulo the equations `X i ^ 2 - X i`.
+class modulo the equations `X i ^ 2 - X i`. Over an integral domain, a polynomial of
+degree at most one in each variable is determined by its values on the Boolean cube.
 -/
 
 @[expose] public section
@@ -180,5 +183,30 @@ theorem quotient_mk_multilinearize (f : MvPolynomial σ R) :
     _ = q f := by rw [← map_sum, ← f.as_sum]
 
 end CommRing
+
+/-- Over an integral domain with a finite set of variables, polynomials of degree at most one
+in every variable are determined by their evaluations on the Boolean cube `{0, 1}^σ`.
+This is the two-point case of the finite-grid vanishing theorem.
+See [Buhrman and de Wolf, §2.2, Lemma 1](https://homepages.cwi.nl/~rdewolf/publ/qc/dectree.pdf)
+for the corresponding uniqueness of the real representation of a Boolean function. -/
+theorem multilinear_eq_of_eval_on_cube [Finite σ] [CommRing R] [IsDomain R]
+    (p q : MvPolynomial σ R) (hp : ∀ i, p.degreeOf i ≤ 1) (hq : ∀ i, q.degreeOf i ≤ 1)
+    (he : ∀ x : σ → Bool, eval (fun i => bit R (x i)) p = eval (fun i => bit R (x i)) q) :
+    p = q := by
+  classical
+  apply sub_eq_zero.mp
+  apply eq_zero_of_eval_zero_at_prod_finset (S := fun _ => {0, 1})
+  · intro i
+    have hd := (degreeOf_sub_le i p q).trans (max_le (hp i) (hq i))
+    simpa using Nat.lt_succ_of_le hd
+  · intro a ha
+    let x : σ → Bool := fun i => decide (a i = 1)
+    have e : (fun i => bit R (x i)) = a := by
+      funext i
+      rcases Finset.mem_insert.mp (ha i) with h | h
+      · simp [x, h, bit]
+      · have hi : a i = 1 := Finset.mem_singleton.mp h
+        simp [x, hi, bit]
+    rw [map_sub, ← e, he x, sub_self]
 
 end MvPolynomial

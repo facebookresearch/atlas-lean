@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Convex.Strict
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import MathlibExt.Analysis.SpecialFunctions.LogSumExp
 import MathlibExt.Analysis.Calculus.DotProductGradient
+import MathlibExt.LinearAlgebra.Matrix.DotProductNorm
 import MathlibExt.Analysis.Convex.FirstOrderCondition
 import MathlibExt.Analysis.SpecialFunctions.SoftmaxLimits
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -263,18 +264,6 @@ private theorem bary_mem_core [Nonempty ι] {ε : ℝ} (hε : ε ≤ (Fintype.ca
     bary (ι := ι) ∈ core ε :=
   ⟨fun _ => hε, sum_bary⟩
 
--- `|v ⬝ᵥ w| ≤ card ι * ‖v‖ * ‖w‖` for the sup norm.
-private theorem abs_dotProduct_le (v w : ι → ℝ) :
-    |v ⬝ᵥ w| ≤ Fintype.card ι * ‖v‖ * ‖w‖ := by
-  calc |v ⬝ᵥ w| = |∑ i, v i * w i| := rfl
-    _ ≤ ∑ i, |v i * w i| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _i : ι, ‖v‖ * ‖w‖ := by
-        gcongr with i
-        rw [abs_mul]
-        exact mul_le_mul (norm_le_pi_norm v i) (norm_le_pi_norm w i) (abs_nonneg _)
-          (norm_nonneg _)
-    _ = Fintype.card ι * ‖v‖ * ‖w‖ := by simp [mul_assoc]
-
 -- Two points with coordinates in `[0, 1]` are at sup distance at most `1`.
 private theorem norm_sub_le_one {z w : ι → ℝ} (hz0 : ∀ i, 0 ≤ z i) (hz1 : ∀ i, z i ≤ 1)
     (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∀ i, w i ≤ 1) : ‖z - w‖ ≤ 1 := by
@@ -488,7 +477,7 @@ private theorem exists_core_ge (hQ : IsAdmissiblePerturbation Q) (P : ℝ) :
   rw [hzw, map_smul, smul_eq_mul] at hgi
   -- `|d ⬝ᵥ p| ≤ n |P|`
   have hdp : |d ⬝ᵥ p| ≤ n * |P| := by
-    have h1 := abs_dotProduct_le d p
+    have h1 := Matrix.abs_dotProduct_le_card_mul_norm_mul_norm d p
     have h2 : ‖d‖ ≤ 1 := norm_sub_le_one bary_bounds.1 bary_bounds.2 (mem_bounds hz).1
       (mem_bounds hz).2
     have h3 : ‖p‖ ≤ |P| := hp.trans (le_abs_self P)
@@ -756,7 +745,7 @@ theorem dotProduct_choice_bounds (hQ : IsAdmissiblePerturbation Q) (β p₀ : ι
     set y := choice Q (q • β + p₀)
     have h1 := hymax z hz
     simp only [dotProduct_add, dotProduct_smul, smul_eq_mul] at h1
-    have h2 := abs_dotProduct_le (z - y) p₀
+    have h2 := Matrix.abs_dotProduct_le_card_mul_norm_mul_norm (z - y) p₀
     have h3 : ‖z - y‖ ≤ 1 := norm_sub_le_one (mem_bounds hz).1 (mem_bounds hz).2
       (mem_bounds hy).1 (mem_bounds hy).2
     have h4 : (Fintype.card ι : ℝ) * ‖z - y‖ * ‖p₀‖ ≤ Fintype.card ι * 1 * ‖p₀‖ := by gcongr
@@ -878,7 +867,7 @@ theorem hasDerivWithinAt_storage (hQ : IsAdmissiblePerturbation Q) {x p : ℝ �
     set y' := choice Q (p t + h)
     have hl := (choice_spec hQ (p t + h)).2 y (choice_spec hQ (p t)).1
     have hu := (choice_spec hQ (p t)).2 y' (choice_spec hQ (p t + h)).1
-    have hb := abs_dotProduct_le (y' - y) h
+    have hb := Matrix.abs_dotProduct_le_card_mul_norm_mul_norm (y' - y) h
     have hb2 : (Fintype.card ι : ℝ) * ‖y' - y‖ * ‖h‖ ≤ c * ‖h‖ := by
       calc (Fintype.card ι : ℝ) * ‖y' - y‖ * ‖h‖ ≤ Fintype.card ι * (c / Fintype.card ι) * ‖h‖ := by
             gcongr
