@@ -80,6 +80,13 @@ private theorem goodWords (w : Fin 4 → Fin 2) : (∏ j, entries goodEps (w j))
 
 private def goodLift : P ⟶ locus D := lift D 3 2 (entries goodEps) goodWords
 
+example : goodLift ≫ inc[D] = Pi.lift (entries goodEps) := by
+  apply Pi.hom_ext
+  intro i
+  exact (Category.assoc goodLift (inc[D]) (Pi.π _ i)).trans
+    ((lift_coord D 3 2 (entries goodEps) goodWords i).trans
+      (Pi.lift_comp_π (entries goodEps) i).symm)
+
 example : goodLift ≫ map 3 2 aug = targetPoint := by
   apply hom_ext A 3 2
   intro i
