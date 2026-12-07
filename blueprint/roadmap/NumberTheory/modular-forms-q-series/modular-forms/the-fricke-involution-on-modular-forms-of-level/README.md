@@ -24,3 +24,4 @@
 - [The functional equation of `Λ(f, s)`](completed-lfunction-two-sub.md)
 - [Decay along the strip](exists-norm-comp-i-mul-exp-neg-le.md)
 - [Rapid decay of `Λ(f, ·)` in vertical strips](rapid-decay-in-strips-completed-lfunctio.md)
+- [The Fricke involution commutes with `T_p` away from the level, in weight two](fricke-hecke-tlin.md)
