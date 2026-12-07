@@ -59,9 +59,8 @@ lemma channel_eq_of_phaseEquivalent {n : ℕ} {C D : UnitaryCircuit n}
   rw [he, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul,
     smul_smul, hunit, one_smul]
 
-/-- For distinct wires `p, q < n`, the legacy Gaussian-rational `embeddedGate omegaH p q` induces
-the same unitary channel as `hadamardOn p`, even though its exact matrix carries an extra global
-phase `exp (πi/4)`. -/
+/-- For distinct wires `p, q < n`, the legacy Gaussian-rational gate `embeddedGate omegaH p q`
+induces the same unitary channel as `hadamardOn p`. -/
 lemma ofUnitary_encodedHadamard {n p q : ℕ} (hne : p ≠ q) (hp : p < n) (hq : q < n) :
     CPTPMap.ofUnitary (UnitaryCircuit.ofLegacy [QuantumGates.embeddedGate QuantumGates.omegaH p q]
       (fun g hg => by
