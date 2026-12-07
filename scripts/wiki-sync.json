@@ -93198,6 +93198,7 @@
 "MathlibExt.Economics.ExchangeEquilibriumExistence.priceSimplex": "f1b672d7a33b9ca0",
 "MathlibExt.Economics.ExchangeEquilibriumExistence.priceSimplex_eq_range_weights": "2de2f2332c5ed066",
 "MathlibExt.Economics.ExchangeEquilibriumExistence.priceSimplex_nonempty": "f415a80cfffb4df0",
+"MathlibExt.Economics.ExpectedUtility.AffineTransformationsWanted.expectedUtility_affine_invariance_and_cubic_counterexample": "9049b752ef8cb920",
 "MathlibExt.Economics.ExpectedUtility.Allais.L1": "e5c96a5135507070",
 "MathlibExt.Economics.ExpectedUtility.Allais.L2": "8fdf6ff7bd77b4cc",
 "MathlibExt.Economics.ExpectedUtility.Allais.L3": "06a4a0ae2a830825",
