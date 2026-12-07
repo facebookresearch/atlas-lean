@@ -25,9 +25,9 @@ def orderedReads (k l : ℕ) : Fin k → Bool :=
   fun j => decide (j.val < l)
 
 /-- Observed-read law conditional on a fixed reference dosage `g` among `m` copies.
-Copies numbered below `g` carry reference. Each read independently draws a uniform copy
-and an independent Bernoulli error flag; a true flag flips the sampled allele.
-For `m ≥ 1` and `g ≤ m`, this is a probability law, including zero coverage. -/
+Copies numbered below `g` carry reference. Each read `j` independently draws a uniform copy
+and an independent error flag that is `true` with probability `ε j`; a true flag flips the
+sampled allele. -/
 noncomputable def readLaw (m g k : ℕ) (ε : Fin k → unitInterval) :
     Measure (Fin k → Bool) :=
   Measure.map
@@ -37,7 +37,9 @@ noncomputable def readLaw (m g k : ℕ) (ε : Fin k → unitInterval) :
       (Measure.uniformOfFinset (Finset.univ : Finset (Fin m))).prod
         (bernoulliMeasure true false (ε j)))
 
-/-- The ordered-vector likelihood formula, with separate reference and alternative factors. -/
+/-- The likelihood of `k` ordered reads of which the first `l` report reference: `1 / m ^ k`
+times the product, over reads `j` with `j.val < l`, of `(m - g) ε j + g (1 - ε j)` and the
+product, over reads `j` with `l ≤ j.val`, of `(m - g) (1 - ε j) + g ε j`, computed in `ℝ`. -/
 noncomputable def likelihoodFormula (m g k l : ℕ) (ε : Fin k → unitInterval) : ℝ :=
   1 / (m : ℝ) ^ k *
     (∏ j ∈ Finset.univ.filter (fun j : Fin k => j.val < l),
@@ -45,7 +47,9 @@ noncomputable def likelihoodFormula (m g k l : ℕ) (ε : Fin k → unitInterval
     (∏ j ∈ Finset.univ.filter (fun j : Fin k => l ≤ j.val),
       (((m : ℝ) - g) * (1 - (ε j : ℝ)) + g * (ε j : ℝ)))
 
-/-- Independent samples, each conditional on its own fixed genotype and read depth. -/
+/-- Joint read law of `n` independent samples: the product measure over samples `i` of
+`readLaw (m i) (g i) (k i) (ε i)`, each sample conditional on its own fixed ploidy, reference
+dosage, read depth and error rates. -/
 noncomputable def jointReadLaw (n : ℕ) (m g k : Fin n → ℕ)
     (ε : (i : Fin n) → Fin (k i) → unitInterval) :
     Measure ((i : Fin n) → Fin (k i) → Bool) :=
