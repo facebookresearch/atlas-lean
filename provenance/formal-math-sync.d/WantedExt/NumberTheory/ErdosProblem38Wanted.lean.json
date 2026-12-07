@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosProblem38Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1800b9fd3d73040e5d757323d428109345c8676d2a8f05076c24ad3d514bdb47", "rationale": "The statement and its Lean proof (Del Vecchio, Aristotle/Harmonic, via plby/lean-proofs) moved to MathlibExt.NumberTheory.ErdosProblem38; this module re-exports it under the same names."}
+  ]
+}
