@@ -27481,6 +27481,7 @@
   "WantedExt/ComputerScience/UniformProbeFailureWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Open Addressing Without Reordering"},
   "WantedExt/ComputerScience/UnsuccessfulSearchExpectedProbesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Hashing analysis"},
   "WantedExt/ComputerScience/VanEmdeBoasLayoutWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-Oblivious Search Trees and Recursive Layouts", "folder": "cache-oblivious-search-trees-and-layouts"},
+  "WantedExt/ComputerScience/VoronoiDiagramWanted": {"to": "ComputerScience/computational-geometry", "title": "Voronoi diagrams"},
   "WantedExt/ComputerScience/WcagContrastAndTargetSizeWanted": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
   "WantedExt/ComputerScience/WiedemannTowerWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Foldable codes and binary-tower commitments"},
   "WantedExt/ComputerScience/WiesnerQuantumMoneyWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
