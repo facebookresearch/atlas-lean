@@ -191853,6 +191853,7 @@
 "WantedExt.Chemistry.molarMassAverages": "d12992e71b96a97e",
 "WantedExt.Chemistry.molarReaction_gibbsEnergy": "a72e2471124e3e9a",
 "WantedExt.Chemistry.pariserParrPopleModel": "0377edae162dacd6",
+"WantedExt.Chemistry.rachford_rice_monotonicity": "4436c5af44aebcb0",
 "WantedExt.Chemistry.taylorAris_dispersion": "249578a82c61001b",
 "WantedExt.Combinatorics.Enumerative.SymmetricNoncrossingArcDiagramsWanted.symmetricArcDiagram_enumeration": "c25272396ee34938",
 "WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted.chordSeries_eq_chordFormula": "458c3cd8cdc8056f",
