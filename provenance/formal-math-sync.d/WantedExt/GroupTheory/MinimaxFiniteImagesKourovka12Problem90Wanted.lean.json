@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MinimaxFiniteImagesKourovka12Problem90Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8c93c9df0e2dc64b0e4dd236b3bfdb06cab6eaaf0dff05f273a737a013551ebb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cfe9a662eb076d3ead79bc9d020c89e82d26e795cdca337b0b3610055512aaa7"}
+  ]
+}
