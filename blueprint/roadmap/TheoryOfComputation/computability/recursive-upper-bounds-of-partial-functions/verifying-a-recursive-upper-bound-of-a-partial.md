@@ -29,7 +29,9 @@ and its value is at most $F(z)$; the matrix is decidable because $F$ is total re
 converges and $\varphi_{f(x)}(z)$ is undefined otherwise. Then $\varphi_x(0)\uparrow$ iff $\varphi_{f(x)}$ is nowhere
 defined iff $f(x) \in SI(F)$. The complement of the halting set is $\Pi^0_1$-complete because every recognizable set many-one reduces to the halting set and the recognizable sets are the $\Sigma^0_1$ sets.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The arithmetical class Πₙ](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../decidable-and-recognizable-predicates/tm2-decidable.md)
@@ -37,8 +39,7 @@ defined iff $f(x) \in SI(F)$. The complement of the halting set is $\Pi^0_1$-com
 - [Halting of a code on an input](../halting-problem-and-rice-s-theorem/halts.md)
 - [Halting set](../../degrees-and-hierarchies/turing-reducibility/halting-set.md)
 
-
-## Proof depends on
+Proof prerequisites:
 
 - [Parametrized s-m-n theorem](../exists-computable-code.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
