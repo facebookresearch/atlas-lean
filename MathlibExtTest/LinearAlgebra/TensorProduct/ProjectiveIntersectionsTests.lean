@@ -122,4 +122,52 @@ example : Polynomial.eval 3 (readAt 0 excluded) = 0 ∧
 example : (inclusion common).range = ⨅ i, (inclusion (constraint i)).range :=
   Subalgebra.range_tensorProduct_map_iInf_of_projective constraint
 
+private def emptyFamily (i : Fin 0) : Subalgebra ℚ A := i.elim0
+private abbrev emptyIntersection : Subalgebra ℚ A := ⨅ i, emptyFamily i
+
+private def emptyWitness : B ⊗[ℚ] emptyIntersection :=
+  x ⊗ₜ[ℚ] ⟨spike, Algebra.mem_iInf.mpr fun i ↦ i.elim0⟩
+
+/-- The empty intersection admits the spike without imposing any coordinate equality. -/
+example : inclusion emptyIntersection emptyWitness = excluded ∧
+    Polynomial.eval 3 (readAt 0 (inclusion emptyIntersection emptyWitness)) = 0 ∧
+    Polynomial.eval 3 (readAt 7 (inclusion emptyIntersection emptyWitness)) = 15 := by
+  refine ⟨rfl, ?_, ?_⟩
+  · change Polynomial.eval 3 ((0 : ℚ) • x) = 0
+    simp
+  · change Polynomial.eval 3 ((5 : ℚ) • x) = 15
+    norm_num [Polynomial.eval_smul]
+
+private abbrev Block (i : ℕ) := Fin (i + 1) → ℚ
+
+private def linearPart (i : ℕ) : Block i := fun _ ↦ if i = 0 then 2 else 5
+private def quadraticPart (i : ℕ) : Block i := fun _ ↦ if i = 0 then 1 else 2
+
+private def productInput : B ⊗[ℚ] (∀ i, Block i) :=
+  x ⊗ₜ[ℚ] linearPart + (x ^ 2) ⊗ₜ[ℚ] quadraticPart
+
+private abbrev productMap := TensorProduct.piRightHom ℚ ℚ B Block
+
+private def readBlock (i : ℕ) : B ⊗[ℚ] Block i →ₗ[ℚ] B :=
+  (TensorProduct.rid ℚ B).toLinearMap.comp ((LinearMap.proj (0 : Fin (i + 1))).lTensor B)
+
+/-- The infinite product comparison gives different values from two monomial contributions. -/
+example : Polynomial.eval 3 (readBlock 0 (productMap productInput 0)) = 15 ∧
+    Polynomial.eval 3 (readBlock 7 (productMap productInput 7)) = 33 := by
+  constructor
+  · simp only [productInput, map_add, Pi.add_apply, TensorProduct.piRightHom_tmul]
+    change Polynomial.eval 3 ((2 : ℚ) • x + (1 : ℚ) • x ^ 2) = 15
+    norm_num [Polynomial.eval_smul, Polynomial.eval_add, Polynomial.eval_pow]
+  · simp only [productInput, map_add, Pi.add_apply, TensorProduct.piRightHom_tmul]
+    change Polynomial.eval 3 ((5 : ℚ) • x + (2 : ℚ) • x ^ 2) = 33
+    norm_num [Polynomial.eval_smul, Polynomial.eval_add, Polynomial.eval_pow]
+
+/-- The specified family of block tensors determines the input uniquely. -/
+example (z : B ⊗[ℚ] (∀ i, Block i))
+    (h : ∀ i, productMap z i = x ⊗ₜ[ℚ] linearPart i + (x ^ 2) ⊗ₜ[ℚ] quadraticPart i) :
+    z = productInput := by
+  apply TensorProduct.piRightHom_injective_of_projective Block B
+  funext i
+  simpa only [productInput, map_add, Pi.add_apply, TensorProduct.piRightHom_tmul] using h i
+
 end ProjectiveIntersectionsTests
