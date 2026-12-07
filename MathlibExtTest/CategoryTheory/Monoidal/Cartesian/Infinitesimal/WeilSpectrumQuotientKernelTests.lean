@@ -154,6 +154,138 @@ example :
   rw [hy, good_y]
   rfl
 
+-- Transport between equal subfunctors does not change the section in the ambient presheaf.
+private theorem transport_inclusion {P : (Type 0)ᵒᵖ ⥤ Type}
+    {G H : Subfunctor P} (e : G = H) :
+    (eqToIso (congrArg Subfunctor.toFunctor e)).hom ≫ H.ι = G.ι := by
+  subst H
+  exact Category.id_comp _
+
+private theorem nativeRange_eq :
+    Subfunctor.range (quotientPresheafMap scalars I) = quotientKernel scalars I := by
+  ext T p
+  let := PolynomialLocus.scalarAlgebra ℚ scalars T.unop
+  change (∃ q : PointHom scalars (A ⧸ I) T.unop,
+    q.comp (Ideal.Quotient.mkₐ ℚ I) = p) ↔ ∀ a ∈ I, p a = 0
+  constructor
+  · rintro ⟨q, rfl⟩ a ha
+    have hz : Ideal.Quotient.mkₐ ℚ I a = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr ha
+    rw [AlgHom.comp_apply, hz, map_zero]
+  · intro hp
+    exact ⟨Ideal.Quotient.liftₐ I p hp, Ideal.Quotient.liftₐ_comp I p hp⟩
+
+-- Unfold the actual comparison: transport preserves the section, and the native range
+-- isomorphism reads back the supplied quotient point by precomposition.
+private theorem forward_value {T : Type} (q : PointHom scalars (A ⧸ I) T) :
+    ((quotientKernelIso scalars I).hom.app (op T) q).val =
+      (quotientPresheafMap scalars I).app (op T) q := by
+  have h : (quotientKernelIso scalars I).hom ≫ (quotientKernel scalars I).ι =
+      quotientPresheafMap scalars I := by
+    unfold quotientKernelIso
+    simp only [Iso.trans_hom, Category.assoc, asIso_hom,
+      transport_inclusion nativeRange_eq, Subfunctor.toRange_ι]
+  exact ConcreteCategory.congr_hom (NatTrans.congr_app h (op T)) q
+
+private theorem inverse_of_supplied_lift {T : Type}
+    (p : (quotientKernel scalars I).toFunctor.obj (op T))
+    (q : PointHom scalars (A ⧸ I) T)
+    (hq : (quotientPresheafMap scalars I).app (op T) q = p.val) :
+    (quotientKernelIso scalars I).inv.app (op T) p = q := by
+  let e := quotientKernelIso scalars I
+  have h : e.hom.app (op T) q = p := Subtype.ext ((forward_value q).trans hq)
+  have hcancel := ConcreteCategory.congr_hom (NatTrans.congr_app e.hom_inv_id (op T)) q
+  change e.inv.app (op T) (e.hom.app (op T) q) = q at hcancel
+  exact (congrArg (e.inv.app (op T)) h.symm).trans hcancel
+
+private theorem quotientPoint_comp :
+    (quotientPresheafMap scalars I).app (op Bool) quotientPoint = good := by
+  let := PolynomialLocus.scalarAlgebra ℚ scalars Bool
+  exact Ideal.Quotient.liftₐ_comp I good good_kills
+
+private theorem quotientPoint_y : quotientPoint (Ideal.Quotient.mkₐ ℚ I y) = goodValues true :=
+  (congrArg (fun p : PointHom scalars A Bool ↦ p y) quotientPoint_comp).trans good_y
+
+example :
+    let p := (quotientKernelIso scalars I).hom.app (op Bool) quotientPoint
+    p.val y false = 2 ∧ p.val y true = 3 := by
+  dsimp only
+  have hp := (forward_value quotientPoint).trans quotientPoint_comp
+  have hy := (congrArg (fun p : PointHom scalars A Bool ↦ p y) hp).trans good_y
+  exact ⟨ConcreteCategory.congr_hom hy false, ConcreteCategory.congr_hom hy true⟩
+
+example :
+    let q := (quotientKernelIso scalars I).inv.app (op Bool) ⟨good, good_kills⟩
+    q (Ideal.Quotient.mkₐ ℚ I y) false = 2 ∧ q (Ideal.Quotient.mkₐ ℚ I y) true = 3 := by
+  dsimp only
+  rw [inverse_of_supplied_lift _ _ quotientPoint_comp, quotientPoint_y]
+  exact ⟨rfl, rfl⟩
+
+-- Compare with a native quotient lift supplied directly at the restricted stage.
+example :
+    let p := (quotientKernel scalars I).toFunctor.map first.op
+      (⟨good, good_kills⟩ : (quotientKernel scalars I).toFunctor.obj (op Bool))
+    ((quotientKernelIso scalars I).inv.app (op PUnit) p)
+      (Ideal.Quotient.mkₐ ℚ I y) PUnit.unit = 2 := by
+  dsimp only
+  let := PolynomialLocus.scalarAlgebra ℚ scalars PUnit
+  let p := (quotientKernel scalars I).toFunctor.map first.op
+    (⟨good, good_kills⟩ : (quotientKernel scalars I).toFunctor.obj (op Bool))
+  let q : PointHom scalars (A ⧸ I) PUnit := Ideal.Quotient.liftₐ I p.val p.property
+  have hq := Ideal.Quotient.liftₐ_comp I p.val p.property
+  have hi := inverse_of_supplied_lift p q hq
+  have hy := AlgHom.congr_fun hq y
+  change q (Ideal.Quotient.mkₐ ℚ I y) = (presheaf scalars A).map first.op good y at hy
+  change ((quotientKernelIso scalars I).inv.app (op PUnit) p)
+    (Ideal.Quotient.mkₐ ℚ I y) PUnit.unit = 2
+  rw [hi, hy, presheaf_map_apply, good_y]
+  rfl
+
+-- A range witness would vanish on the generator at both points, which this point does not.
+example : bad ∉ (Subfunctor.range (quotientPresheafMap scalars I)).obj (op Bool) := by
+  rintro ⟨q, hq⟩
+  let := PolynomialLocus.scalarAlgebra ℚ scalars Bool
+  have killed : Ideal.Quotient.mkₐ ℚ I x = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr x_mem
+  have hx := congrArg (fun p : PointHom scalars A Bool ↦ p x) hq
+  change q (Ideal.Quotient.mkₐ ℚ I x) = bad x at hx
+  rw [killed, map_zero, bad_x] at hx
+  exact (one_ne_zero : (1 : ℚ) ≠ 0) (ConcreteCategory.congr_hom hx true).symm
+
+private def restrictedBad : PointHom scalars A PUnit := (presheaf scalars A).map first.op bad
+
+private theorem restrictedBad_kills (a : A) (ha : a ∈ I) : restrictedBad a = 0 := by
+  let := PolynomialLocus.scalarAlgebra ℚ scalars PUnit
+  have h : I ≤ RingHom.ker restrictedBad.toRingHom := by
+    apply Ideal.span_le.2
+    intro p hp
+    have he : p = x := hp
+    subst p
+    change ((presheaf scalars A).map first.op bad : PointHom scalars A PUnit) x = 0
+    rw [presheaf_map_apply, bad_x]
+    rfl
+  exact h ha
+
+-- Supply an actual restricted quotient lift and consume it by evaluating its quotient coordinate.
+example : ∃ q : PointHom scalars (A ⧸ I) PUnit,
+    (quotientPresheafMap scalars I).app (op PUnit) q =
+      (presheaf scalars A).map first.op bad ∧ q (Ideal.Quotient.mkₐ ℚ I y) PUnit.unit = 2 := by
+  let := PolynomialLocus.scalarAlgebra ℚ scalars PUnit
+  let q := Ideal.Quotient.liftₐ I restrictedBad restrictedBad_kills
+  have hq := Ideal.Quotient.liftₐ_comp I restrictedBad restrictedBad_kills
+  refine ⟨q, hq, ?_⟩
+  have h := AlgHom.congr_fun hq y
+  change q (Ideal.Quotient.mkₐ ℚ I y) = (presheaf scalars A).map first.op bad y at h
+  have hy : bad y = badValues true := by
+    let := PolynomialLocus.scalarAlgebra ℚ scalars Bool
+    exact MvPolynomial.aeval_X badValues true
+  rw [h, presheaf_map_apply, hy]
+  rfl
+
+example : (presheaf scalars A).map first.op bad ∈
+    (Subfunctor.range (quotientPresheafMap scalars I)).obj (op PUnit) := by
+  let := PolynomialLocus.scalarAlgebra ℚ scalars PUnit
+  exact ⟨Ideal.Quotient.liftₐ I restrictedBad restrictedBad_kills,
+    Ideal.Quotient.liftₐ_comp I restrictedBad restrictedBad_kills⟩
+
 end
 
 end WeilSpectrumQuotientKernelTests
