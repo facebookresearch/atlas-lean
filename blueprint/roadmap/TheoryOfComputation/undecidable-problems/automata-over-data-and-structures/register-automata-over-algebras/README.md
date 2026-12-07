@@ -16,5 +16,6 @@ Register automata whose registers range over an algebra and are updated by its p
 - [Monadic](monadic.md)
 - [Composition Language](composition-language.md)
 - [Composition Algebra](composition-algebra.md)
+- [Bottom up register automata deterministic functional](bottom-up-register-automata-deterministi.md)
 - [Bottom-up register automata over an algebra](bottom-up-register-automata-over-an-algebra.md)
 - [Equivalence of register automata over polynomials with composition is undecidable](equivalence-of-register-automata-over-polynomials.md)
