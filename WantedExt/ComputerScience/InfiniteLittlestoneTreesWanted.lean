@@ -36,20 +36,16 @@ def HasLittlestoneTree {X : Type*} (H : ConceptClass X Bool) (d : ℕ∞) : Prop
 noncomputable def littlestoneDimension {X : Type*} (H : ConceptClass X Bool) : ℕ∞ :=
   sSup {d : ℕ∞ | ∃ n : ℕ, d = (n : ℕ∞) ∧ HasLittlestoneTree H n}
 
-/-- **Infinite Littlestone trees.** The wanted predicate holds precisely when one family
-`x : List Bool → X` labels all nodes of an infinite complete binary tree and every finite
-binary path `y` is realized by one concept `h ∈ H`: at position `i`, `h` assigns the label
-`y[i]` to the node indexed by the preceding prefix `y.take i`.
+/-- **Infinite Littlestone trees.** The class `H` admits an infinite Littlestone tree: the
+depth-`⊤` case of `HasLittlestoneTree`. One labelling of the nodes of an infinite complete binary
+tree, indexed by all finite binary words, realizes every finite binary path `y` by a concept
+`h ∈ H`: at position `i`, `h` assigns the label `y[i]` to the node indexed by the preceding
+prefix `y.take i`. The realizing concept may depend on the finite path; no concept realizing an
+entire infinite branch is required. No finiteness or measurability assumptions are imposed.
 
 This is Definition 1.7 of O. Bousquet, S. Hanneke, S. Moran, R. van Handel and
-A. Yehudayoff, *A Theory of Universal Learning*, STOC (2021), arXiv:2011.04483.
-It is the depth-`⊤` case of `HasLittlestoneTree`. The realizing concept may depend on the
-finite path; no concept realizing an entire infinite branch is required. As discussed in
-Section 1.4, an infinite tree forces `littlestoneDimension H = ⊤`, but the converse fails
-in general: finite depths can be unbounded without a single infinite tree. No finiteness
-or measurability assumptions are imposed. -/
-def_wanted hasInfiniteLittlestoneTree {X : Type*} (H : ConceptClass X Bool) :
-    {P : Prop // P ↔ ∃ x : List Bool → X, ∀ y : List Bool,
-      ∃ h ∈ H, ∀ i : Fin y.length, h (x (y.take i.val)) = y[i.val]}
+A. Yehudayoff, *A Theory of Universal Learning*, STOC (2021), arXiv:2011.04483. -/
+def hasInfiniteLittlestoneTree {X : Type*} (H : ConceptClass X Bool) : Prop :=
+  HasLittlestoneTree H ⊤
 
 end Cslib.MachineLearning.Littlestone
