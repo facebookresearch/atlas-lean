@@ -11,14 +11,16 @@ Let $(M, \omega)$ be a closed symplectic manifold with smooth $\omega$-tame almo
 ## Depends on
 
 - [Energy–area identity for $J$-holomorphic curves](energy-identity-for-j-holomorphic-curves.md)
-- [Mean-value inequality for $J$-holomorphic curves](mean-value-inequality-for-j-holomorphic-curves.md)
-- [Removal of singularities for $J$-holomorphic curves](removal-of-singularities-for-j-holomorphic-curves.md)
 
 ## Proof depends on
 
 - [Energy–area identity for $J$-holomorphic curves](energy-identity-for-j-holomorphic-curves.md)
 - [Mean-value inequality for $J$-holomorphic curves](mean-value-inequality-for-j-holomorphic-curves.md)
 - [Removal of singularities for $J$-holomorphic curves](removal-of-singularities-for-j-holomorphic-curves.md)
+
+## Expansion
+
+The $C^\infty_{\mathrm{loc}}$ convergence of the rescaled maps in item 2 uses the compactness of $J_\nu$-holomorphic curves with uniformly bounded derivatives (McDuff–Salamon, Appendix B.4), which no page states yet; it needs a planned page before this node is ready.
 
 ## Sources
 

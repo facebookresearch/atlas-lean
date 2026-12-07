@@ -26,6 +26,10 @@ The proof combines the mean-value inequality on shrinking annuli (yielding $|du(
 - [Mean-value inequality for $J$-holomorphic curves](mean-value-inequality-for-j-holomorphic-curves.md)
 - [Monotonicity lemma for $J$-holomorphic curves](monotonicity-lemma-for-j-holomorphic-curves.md)
 
+## Expansion
+
+The last step of the proof, elliptic bootstrapping in a chart around $\tilde u(0)$, uses the elliptic regularity of $J$-holomorphic curves (McDuff–Salamon, Appendix B.4, "Elliptic bootstrapping"), which no page states yet; it needs a planned page before this node is ready.
+
 ## Sources
 
 - D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*, 2nd ed., AMS Colloquium Publications 52, American Mathematical Society, 2012, [doi:10.1090/coll/052](https://doi.org/10.1090/coll/052), Theorem 4.1.2 and §4.5 (Removal of singularities).
