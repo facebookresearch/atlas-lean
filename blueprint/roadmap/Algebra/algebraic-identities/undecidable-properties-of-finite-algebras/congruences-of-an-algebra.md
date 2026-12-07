@@ -4,14 +4,12 @@ A congruence of an algebra is an equivalence relation on it that is compatible w
 
 Let $A$ be an [algebra](algebras-of-a-finite-type.md) of a finite type. A *congruence* of $A$ is an [equivalence relation](../../../Order/ordered-sets/equivalence-relation.md) $\theta$ on $A$ such that, for every operation symbol $\omega$ of arity $n$ and all $(a_1, b_1), \dots, (a_n, b_n) \in \theta$, the pair $(\omega^A(a_1, \dots, a_n), \omega^A(b_1, \dots, b_n))$ lies in $\theta$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Algebras of a finite type](algebras-of-a-finite-type.md)
 - [Equivalence relation](../../../Order/ordered-sets/equivalence-relation.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
