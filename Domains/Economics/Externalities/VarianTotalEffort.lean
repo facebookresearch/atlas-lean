@@ -341,7 +341,7 @@ with the highest benefit-cost ratio, all other agents free riding on it.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
-read): §3.1 (Fact 1); the case of more than two agents is derived here. -/
+read): §3.1 (Fact 1); the case of other numbers of agents is derived here. -/
 theorem isNash_iff {G : Params ι} (hagg : G.agg = .totalEffort)
     (hconc : StrictConcaveOn ℝ (Ici 0) G.P) (hdiff : DifferentiableOn ℝ G.P (Ici 0))
     {xbar : ι → ℝ≥0} (hxbar : ∀ i, IsStandaloneOptimum G i (xbar i)) (x : ι → ℝ≥0) :
@@ -376,7 +376,7 @@ contributes effort, except in the degenerate case of equal benefit-cost ratios.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
-read): §3.1; the case of more than two agents is derived here. -/
+read): §3.1; the case of other numbers of agents is derived here. -/
 theorem isNash_iff_eq_single {G : Params ι} (hagg : G.agg = .totalEffort)
     (hconc : StrictConcaveOn ℝ (Ici 0) G.P) (hdiff : DifferentiableOn ℝ G.P (Ici 0))
     {xbar : ι → ℝ≥0} (hxbar : ∀ i, IsStandaloneOptimum G i (xbar i)) {k : ι}
@@ -454,7 +454,7 @@ equilibrium as compared with the optimum.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
-read): §4.1 (Fact 3); the case of more than two agents is derived here. -/
+read): §4.1 (Fact 3); the case of other numbers of agents is derived here. -/
 theorem sum_le_sum_of_isNash_of_isSocialOptimum {G : Params ι} (hagg : G.agg = .totalEffort)
     (hconc : StrictConcaveOn ℝ (Ici 0) G.P) (hdiff : DifferentiableOn ℝ G.P (Ici 0))
     {x y : ι → ℝ≥0} (hx : (game G).IsNash x) (hy : IsSocialOptimum G y) :
