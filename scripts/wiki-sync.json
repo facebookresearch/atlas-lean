@@ -167630,6 +167630,7 @@
 "WantedExt.Physics.loading_record_mass_and_moment": "e515b9b6cf6c6513",
 "WantedExt.Physics.mem_projTwistor_iff_twistorForm": "9808ef5f086bc28d",
 "WantedExt.Physics.minkowski_hermitian_parametrisation": "555b653ec0113082",
+"WantedExt.Physics.monteCarlo_canonicalAverage": "07cad71bbb2afba2",
 "WantedExt.Physics.nablaDown": "9d0c4f460e07963b",
 "WantedExt.Physics.nablaUp": "edbd5635920feaea",
 "WantedExt.Physics.negativeKillingEnergy": "0cfab3ae92b807ce",

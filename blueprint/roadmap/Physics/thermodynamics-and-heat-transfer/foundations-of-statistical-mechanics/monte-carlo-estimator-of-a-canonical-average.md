@@ -18,20 +18,16 @@ Example. For a one-dimensional harmonic oscillator with spring constant $\kappa 
 
 The estimator assumes exact independent samples from $\mu$. Samples produced by a Markov chain, as in the Metropolis algorithm, are correlated, and their averages need an ergodic theorem for the chain and a variance that includes autocorrelations.
 
-## Depends on
+## Expansion
 
-None.
+Parts 1–3 instantiate the four linked pages with $Y_k = f(X_k)$, which are independent with common law the image of $\mu$ under $f$, mean $I$ and variance $\sigma^2$; independence and identical distribution pass from $X_k$ to $f(X_k)$ because $f$ is measurable. The example: $\mathbb E X^2 = s^2$ and $\mathbb E X^4 = 3 s^4$ for a centered Gaussian, so $\operatorname{Var} X^2 = 2 s^4$ and $\sigma^2 = \kappa^2 s^4 / 2 = (k_B T)^2 / 2$, while $I = \kappa s^2 / 2 = k_B T / 2$.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Expectation of a sample mean with a common mean](../../../Probability/laws-of-large-numbers/variance-of-the-sample-mean/integral-sample-mean.md)
 - [Variance of the sample mean of i.i.d. samples](../../../Probability/laws-of-large-numbers/variance-of-the-sample-mean/variance-sample-mean-of-iid.md)
 - [Chebyshev's inequality](../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
-
-## Expansion
-
-Parts 1–3 instantiate the four linked pages with $Y_k = f(X_k)$, which are independent with common law the image of $\mu$ under $f$, mean $I$ and variance $\sigma^2$; independence and identical distribution pass from $X_k$ to $f(X_k)$ because $f$ is measurable. The example: $\mathbb E X^2 = s^2$ and $\mathbb E X^4 = 3 s^4$ for a centered Gaussian, so $\operatorname{Var} X^2 = 2 s^4$ and $\sigma^2 = \kappa^2 s^4 / 2 = (k_B T)^2 / 2$, while $I = \kappa s^2 / 2 = k_B T / 2$.
 
 ## Sources
 
