@@ -8,6 +8,8 @@ bound variables. Then $h$ applied to the instantiation of $t$ for the outermost 
 (the one with index $0$) of $s$ equals the instantiation of $h(t)$ for the outermost bound
 variable of $h(s)$.
 
+The formal statement takes the function symbols of $L'$ in the same universe as those of $L$, and likewise for the relation symbols.
+
 ## Sources
 
-- D. van Dalen, *Logic and Structure*, 5th ed., Springer 2013, §3.1.
+- [`Cslib.Logic.FOL.onTerm_instantiateTerm`](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/CompletenessUncountable.lean#L429-L443), the exact formal statement and proof. The operation on bound index zero is defined in [the first-order syntax module](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/Syntax.lean#L70-L91).

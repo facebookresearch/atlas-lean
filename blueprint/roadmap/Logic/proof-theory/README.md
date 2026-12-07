@@ -33,3 +33,4 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Algebraic and Semialgebraic Proof Systems](algebraic-and-semialgebraic-proof-systems-2/README.md)
 - [Extended Frege and bounded arithmetic](extended-frege-and-bounded-arithmetic/README.md)
 - [Bounded-depth Frege, Res(k) and algebraic proofs](bounded-depth-frege-and-resk/README.md)
+- [Sum-of-Squares Lower Bounds and Pseudocalibration](sum-of-squares-lower-bounds-and-pseudocalibration/README.md)
