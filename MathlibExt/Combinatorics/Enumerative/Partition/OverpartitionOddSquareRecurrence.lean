@@ -284,16 +284,7 @@ private lemma coeff_expanded_pentagonal_mul (d : ℕ) (hd : d ≠ 0) (F : ℤ⟦
     _ = ∑ j ∈ s.filter (fun j => d * pentagonal j ≤ n),
           (j.negOnePow : ℤ) * coeff (n - d * pentagonal j) F := by
       rw [Finset.sum_comm, Finset.sum_filter]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      by_cases hj : d * pentagonal j ≤ n
-      · rw [ite_eq_left hj, Finset.sum_eq_single_of_mem (d * pentagonal j)
-          (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))]
-        · simp
-        · intro i _ hi
-          simp [Ne.symm hi]
-      · rw [ite_eq_right hj]
-        refine Finset.sum_eq_zero fun i hi => ite_eq_right fun h => hj ?_
-        exact h ▸ Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+      simp only [Finset.sum_ite_eq, Finset.mem_range, Nat.lt_succ_iff]
     _ = _ := by
       symm
       refine Finset.sum_nbij' (fun k => -k) (fun j => -j) ?_ ?_ ?_ ?_ ?_
@@ -465,16 +456,7 @@ public theorem overpartitionOdd_eq_sum_partition_pentagonal (n : ℕ) :
       simp only [ite_mul, zero_mul]
     _ = _ := by
       rw [Finset.sum_comm, Finset.sum_filter]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      by_cases hk : e k ≤ n
-      · rw [ite_eq_left hk, Finset.sum_eq_single_of_mem (e k)
-          (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))]
-        · simp
-        · intro i _ hi
-          simp [Ne.symm hi]
-      · rw [ite_eq_right hk]
-        refine Finset.sum_eq_zero fun i hi => ite_eq_right fun h => hk ?_
-        exact h ▸ Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+      simp only [Finset.sum_ite_eq, Finset.mem_range, Nat.lt_succ_iff]
 
 /-- **Pentagonal recurrence for overpartitions into odd parts.** Let $\mathrm{po}(j)$ be the
 number of overpartitions of $j$ into odd parts. For every natural number $n$, the sum
