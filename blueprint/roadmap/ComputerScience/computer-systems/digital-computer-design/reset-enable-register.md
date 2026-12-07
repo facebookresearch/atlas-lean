@@ -6,7 +6,7 @@ $$
 R(q,r,e,d)=\begin{cases}0 & r=1,\\ d & r=0,\ e=1,\\ q & r=0,\ e=0.\end{cases}
 $$
 
-Here $0$ is the all-zero word of width $w$. In this discrete-time model the stored word does not change between rising edges. No power-on value is assumed.
+Here $0$ is the all-zero word of width $w$. Time is discrete: the step from $n$ to $n + 1$ is a rising edge when the clock is low at $n$ and high at $n + 1$, and reset, enable and data are sampled at $n + 1$. Between rising edges the stored word does not change. No power-on value is assumed: the run starts at step $0$ from an arbitrary word $q_0$.
 
 ## Sources
 

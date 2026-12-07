@@ -14,4 +14,4 @@ First specify what the register samples. Then describe the instruction without c
 - [Instruction step of a three-bit accumulator](accumulator-instruction-step.md)
 - [A three-bit datapath realizes the accumulator trace](accumulator-trace.md)
 - [Next state of a reset-enable register](next.md)
-- [Rising Edge](rising-edge.md)
+- [Rising edge of a clock](rising-edge.md)
