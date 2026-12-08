@@ -15702,6 +15702,7 @@
   "Domains/Economics/FisherEquilibriumGeometry": {"to": "Economics/general-equilibrium", "title": "Fisher markets"},
   "Domains/Economics/FisherEquilibriumOptimality": {"to": "Economics/general-equilibrium", "title": "Fisher markets"},
   "Domains/Economics/HiddenAction": {"to": "GameTheory/mechanism-design", "title": "Hidden action and observable outcomes"},
+  "Domains/Economics/HiddenActionPrincipalAgent": {"to": "GameTheory/mechanism-design", "title": "Contracts and Rational Cryptography"},
   "Domains/Economics/ImplementableAction": {"to": "GameTheory/mechanism-design", "title": "Hidden action and observable outcomes"},
   "Domains/Economics/IndustrialOrganization/Bertrand": {"to": "Economics/imperfect-competition", "title": "Bertrand duopoly"},
   "Domains/Economics/IndustrialOrganization/LinearMonopoly": {"to": "Economics/imperfect-competition", "title": "Monopoly with linear demand"},
