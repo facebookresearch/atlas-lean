@@ -2,7 +2,14 @@
 
 Genetic hitchhiking when the beneficial allele's dominance coefficient is arbitrary. Incompletely dominant sweeps behave like co-dominant ones with an effective selection coefficient $2hs$, but recessive sweeps are qualitatively different: they last of order $\sqrt{N/s}$ generations and leave a narrower, non-star-like footprint in linked diversity.
 
-- [Sweep duration and hitchhiking genealogy under dominance](sweep-duration-and-hitchhiking-genealogy-under-dominance.md)
+- [Recessive sweep fixation probability](recessive-sweep-fixation-probability.md)
+- [Length of the recessive sweep](length-of-the-recessive-sweep.md)
+- [Rescaled recessive sweep path limit](rescaled-recessive-sweep-path-limit.md)
+- [Structured coalescent for a recessive sweep](structured-coalescent-for-a-recessive-sweep.md)
+- [Fixation probability for dominance h > 0](fixation-probability-for-dominance-h-0.md)
+- [Sweep length for dominance 0 < h < 1](sweep-length-for-dominance-0-h-1.md)
+- [Sweep length for a dominant allele (h = 1)](sweep-length-for-a-dominant-allele-h-1.md)
+- [Diversity under incomplete dominance sweeps](diversity-under-incomplete-dominance-sweeps.md)
 - [Allele frequency after diploid selection](selected-freq.md)
 - [Wright–Fisher transition probability with dominance](wf-transition.md)
 - [Wright–Fisher transition probabilities sum to one](sum-wf-transition.md)
