@@ -77925,7 +77925,7 @@
 "InformationTheory.gaussianRowKL_messageRefinement": "bd88aaaed2fe7cb4",
 "InformationTheory.generalConditionalEntropy": "90861914c3be4b7a",
 "InformationTheory.generalRecoveryEntropy": "9bc064bff9e71bc9",
-"InformationTheory.generalizedSingletonBound": "d72e630d5f934080",
+"InformationTheory.generalizedSingletonBound": "e2455e6d08cddb1b",
 "InformationTheory.inputAuxiliaryConditioning": "787d07929511379d",
 "InformationTheory.inv_two_mul_exp_neg_klDiv_le_measure_add_measure_compl": "370b80c8c17d3d65",
 "InformationTheory.jensenShannonBits": "c1e5dd95eb85be58",
