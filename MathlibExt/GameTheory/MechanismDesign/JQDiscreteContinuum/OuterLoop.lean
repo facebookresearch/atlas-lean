@@ -85,13 +85,13 @@ theorem exists_terminates {S : Type*} (step : S → S) (T : S → ℝ) (c : S �
 
 /-! ### One outer iteration -/
 
-/-- For a finite active set `s`, `k ∈ s`, potentials `Ψ i, Ψb i`, positive monopoly prices `v i
-≤ v k ≤ ub` with `0 < Ψ i (v i)`, `0 < Ds`, `D = min Ds (∑ i ∈ s, Ψ i (v k))`, nonnegative
-shares `d i` summing to `D` with `Ψb i p = Ψ i p - d i` on `(0, ub]` when `d i > 0` and `Ψb i =
-Ψ i` when `d i = 0`, `0 ≤ Ψb i (v i)`, and `Ψb k (v k) = 0` when `∑ i ∈ s, Ψ i (v k) ≤ Ds`:
-letting `s' = s.filter (fun i => 0 < Ψb i (v i))`, the total monopoly potential drops by `D` (`∑
-i ∈ s', Ψb i (v i) = (∑ i ∈ s, Ψ i (v i)) - D`), `s'.card ≤ s.card`, and either `D = Ds` or
-`s'.card < s.card`. -/
+/-- For a finite set `s`, `k ∈ s`, functions `Ψ i, Ψb i : ℝ → ℝ` and reals `v i, d i, ub, D,
+Ds`, let the following hold for `i ∈ s`: `0 < Ψ i (v i)`, `0 < v i`, `v i ≤ v k`, `0 ≤ d i`, `Ψb
+i p = Ψ i p - d i` for `p ∈ (0, ub]` when `0 < d i`, `Ψb i = Ψ i` when `d i = 0`, and `0 ≤ Ψ i
+p` and `0 ≤ Ψb i p` for every `p > 0`. Let also `v k ≤ ub`, `0 < Ds`, `D = min Ds (∑ i ∈ s, Ψ i
+(v k))` and `∑ i ∈ s, d i = D`. Then, with `s' = s.filter (fun i => 0 < Ψb i (v i))`: `0 < D`,
+`∑ i ∈ s', Ψb i (v i) = ∑ i ∈ s, Ψ i (v i) - D` and `s'.card ≤ s.card`. Moreover, either `D =
+Ds`, or `D < Ds`, `D = ∑ i ∈ s, Ψ i (v k)`, `Ψb k (v k) = 0` and `s'.card < s.card`. -/
 theorem outer_step {ι : Type*} (s : Finset ι) {Ψ Ψb : ι → ℝ → ℝ} {v d : ι → ℝ} {k : ι}
     {ub D Ds : ℝ} (hk : k ∈ s) (hact : ∀ i ∈ s, 0 < Ψ i (v i))
     (hvpos : ∀ i ∈ s, 0 < v i) (hvmax : ∀ i ∈ s, v i ≤ v k) (hvkub : v k ≤ ub)
@@ -237,12 +237,18 @@ theorem innerCurveEq_retired {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {la
       ⟨hv0, hvub⟩]
     linarith
 
-/-- **One outer iteration on actual curves.** Over the active set `s` with the per-buyer state
-of the inner pass (`v_i ≤ ū` for every buyer, equality allowed), `v = v_k` the largest monopoly
-price, `∆ = min (∆*, Ψ(v))` and selected shares `d` (from `multiBuyer_selection` on the clamped
-potentials): the conclusions of `outer_step` for `Ψ_i = buyerPot (rr i)` and the new curves
-`innerCurveEq`, every buyer leaving the active set is the zero buyer, and the slack identity
-of `outer_slack_next` holds on `(0, ū]`. -/
+/-- For a finite set `s`, `k ∈ s`, curves `rr i`, reals `vv i, lam i, d i, ub, D, Ds, γ, γ'`:
+assume for every `i ∈ s` that `rr i` is concave and continuous on `[0, 1]` with `rr i 0 = 0`, `1
+< vv i ≤ ub`, `0 < lam i`, `(valueLaw (rr i)).real (Iio p) < 1` on `(0, ub)`, `odds (rr i) p = p
+/ lam i` on `(0, vv i]`, `p / (1 + odds (rr i) p) < vv i / (1 + vv i / lam i)` for `p ∈ (vv i,
+ub)`, `0 < buyerPot (rr i) (vv i)`, `vv i ≤ vv k`, and `0 ≤ d i`; assume `0 < Ds`, `D = min Ds
+(∑ i ∈ s, buyerPot (rr i) (vv k))`, `∑ i ∈ s, d i = D`, `d i ≤ buyerPotC (rr i) (vv i) q` for `q
+< ub` when `0 < d i`, and `R γ' = R γ + D`. Writing `rb i = innerCurveEq rr vv d ub i` and `s' =
+s.filter (fun i => 0 < buyerPot (rb i) (vv i))`: `0 < D`, `∑ i ∈ s', buyerPot (rb i) (vv i) = ∑
+i ∈ s, buyerPot (rr i) (vv i) - D`, `s'.card ≤ s.card`, either `D = Ds` or (`D < Ds`, `D = ∑ i ∈
+s, buyerPot (rr i) (vv k)`, `buyerPot (rb k) (vv k) = 0`, and `s'.card < s.card`), `rb i = fun _
+=> 0` for every `i ∈ s` with `¬ 0 < buyerPot (rb i) (vv i)`, and `R γ' + ∑ i ∈ s', buyerPot (rb
+i) p = R γ + ∑ i ∈ s, buyerPot (rr i) p` for all `p ∈ (0, ub]`. -/
 theorem outer_step_curves {s : Finset ℕ} {rr : ℕ → ℝ → ℝ} {vv d lam : ℕ → ℝ} {k : ℕ}
     {ub D Ds γ γ' : ℝ} (hk : k ∈ s)
     (hr : ∀ i ∈ s, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i ∈ s, ContinuousOn (rr i) (Icc 0 1))

@@ -87,6 +87,8 @@ theorem htop_of_cap (hr : ConcaveOn ℝ (Icc 0 1) r) (hr0 : r 0 = 0) {u γk : �
 
 /-! ### Zero share under the alternative rule -/
 
+/-- For `r` continuous on `[0, 1]` with `r(0) ≥ 0`, `p > 0`, `sellQuantile r p < 1` and
+`buyerPot r p ≤ 0`, `sellQuantile r p = 0`. -/
 theorem sellQuantile_eq_zero_of_pot (hc : ContinuousOn r (Icc 0 1)) (hr0 : 0 ≤ r 0) {p : ℝ}
     (hp : 0 < p) (hs1 : sellQuantile r p < 1) (h : buyerPot r p ≤ 0) : sellQuantile r p = 0 := by
   have hs0 := (sellQuantile_mem hc hr0 p).1.1
@@ -143,11 +145,11 @@ theorem BuyerState.sell_lt_one {lam v u : ℝ} (h : BuyerState r lam v u) :
     (h.lin v ⟨by linarith [h.one_lt], le_rfl⟩)
 
 /-- For a finite active set `s` with `BuyerState (rr i) (lam i) (vv i) u` (`i ∈ s`), `k ∈ s`
-with `0 < buyerPot (rr k) (vv k)`, `0 < Ds`, and `D = min Ds (∑ i ∈ s, buyerPotC (rr i) (vv i)
-(vv k))`, there exist `ub ∈ [vv k, u]` and shares `d : ℕ → ℝ` with `0 ≤ d i`, `Function.rightLim
-(buyerPotC (rr i) (vv i)) ub ≤ d i ≤ Function.leftLim (buyerPotC (rr i) (vv i)) ub`, `∑ i ∈ s, d
-i = D`, `d i ≤ buyerPotC (rr i) (vv i) q` (`q < ub`), and `buyerPotC (rr i) (vv i) p ≤ d i` (`p
-> ub`). -/
+with `vv i ≤ vv k` for every `i ∈ s` and `0 < buyerPot (rr k) (vv k)`, `0 < Ds`, and `D = min Ds
+(∑ i ∈ s, buyerPotC (rr i) (vv i) (vv k))`, there exist `ub ∈ [vv k, u]` and shares `d : ℕ → ℝ`
+with `0 ≤ d i`, `Function.rightLim (buyerPotC (rr i) (vv i)) ub ≤ d i ≤ Function.leftLim
+(buyerPotC (rr i) (vv i)) ub`, `∑ i ∈ s, d i = D`, `d i ≤ buyerPotC (rr i) (vv i) q` (`q < ub`),
+and `buyerPotC (rr i) (vv i) p ≤ d i` (`p > ub`). -/
 theorem shares_exist {s : Finset ℕ} {rr : ℕ → ℝ → ℝ} {lam vv : ℕ → ℝ} {k : ℕ} {u D Ds : ℝ}
     (hst : ∀ i ∈ s, BuyerState (rr i) (lam i) (vv i) u) (hk : k ∈ s)
     (_hvmax : ∀ i ∈ s, vv i ≤ vv k) (hact : 0 < buyerPot (rr k) (vv k)) (hDs : 0 < Ds)
