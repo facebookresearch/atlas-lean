@@ -13,12 +13,14 @@ qubit, while every codeword is a product there). The ideal decoder reads off the
 $t$-filter; these two maps, applied to each block, express the definitions of fault-tolerant
 gadgets as equalities between circuits.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Weight of a Pauli operator](../distance-of-a-quantum-code/pauli-weight.md)
 - [$[[n, k, d]]$ quantum code](../distance-of-a-quantum-code/n-k-d-quantum-code.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A code of distance $2t + 1$ corrects $t$ errors](../distance-of-a-quantum-code/is-correctable-of-has-distance-at-least.md): one recovery corrects every error of weight at most $t$
 
