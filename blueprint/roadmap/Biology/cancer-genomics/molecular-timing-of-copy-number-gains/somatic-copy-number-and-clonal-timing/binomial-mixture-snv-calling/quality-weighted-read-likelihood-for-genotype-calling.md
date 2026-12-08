@@ -8,11 +8,19 @@ for reads whose base call matches the reference; for a read showing the non-refe
 
 ## Depends on
 
-- [Binomial mixture genotype model with MAP-EM parameter fitting](snvmix-binomial-mixture-genotype-model.md)
+- [Binomial mixture genotype model with EM parameter fitting](snvmix-binomial-mixture-genotype-model.md)
 
-## Expansion
+## Remarks
 
-A correctly aligned read reports the reference base either when the true allele is reference and the call is right ($q \mu_k$) or when the allele is non-reference and the call is wrong, which for a biallelic site gives $(1 - q)(1 - \mu_k)$; a misaligned read contributes the constant $\tfrac12$. Each factor therefore interpolates between the informative SNVMix1 term ($q = r = 1$) and no information ($r = 0$), soft-weighting low-quality evidence instead of discarding it. Simulations showed that calling is robust once mean base-call certainty reaches about $80\%$, suggesting that the common hard filters at Phred Q20 (99%) or Q30 (99.9%) discard usable data.
+**The source's version.**
+
+> We have specified how to encode base and mapping uncertainty into the model, obviating the need for thresholding these quantities.
+
+— R. Goya et al. (2010), Section 2.4.
+
+> In Figure 2, we show the theoretical behavior of this model using simulated data with varying base qualities. The model performs equally well for datasets where the mean certainty of the base calls is ∼80% and higher. This suggests that thresholding base calls at Phred Q20 [99% certainty (Morin *et al.*, 2008)] or Q30 [99.9% certainty (Ley *et al.*, 2008)] may be overly stringent.
+
+— R. Goya et al. (2010), Section 2.4.
 
 ## Sources
 
