@@ -8,9 +8,10 @@ Let $w \ge 1$ and $0 \le q < w$, and decode a $w$-bit word $u = (u_{w-1} \dots u
 4. **One step.** A step adds the rounded product, narrowed to $w$ bits, to the accumulator with wraparound. Its **fresh** overflow test is raised exactly when the rounded product, or the running sum of the accumulator and the rounded product, leaves $[-2^{w-1}, 2^{w-1})$. From a clear flag, the word step's flag equals the flag of a step of the integer [fixed-point FIR filter](error-bound-for-a-fixed-point-fir-filter.md) at scale $2^{-q}$, and when the fresh test is clear the new word decodes to the integer filter's new value.
 5. **The fold.** For all tap and input words and every step $n$, the word fold's **sticky** flag equals the integer filter's flag, and while it is clear the decoded accumulator equals the integer filter's value and the fresh test at step $n$ is raised exactly when the rounded product or the running sum leaves the $w$-bit range.
 6. **Output.** Let $\delta = 1/(2 \cdot 2^q)$, and suppose the coefficient words $h^c_k$ and input words $x^c_k$ ($k < m$) decode, at scale $2^{-q}$, within $\delta$ of reals $h_k$ and $x_k$. If the word flag is clear after $m$ steps, then the integer filter does not overflow either, and the word output decodes to $2^q \hat y$ with $\hat y$ the decoded integer output, where
-   $$
-   \Bigl|\hat y - \sum_{k<m} h_k x_k\Bigr| \le \delta \sum_{k<m} |h_k| + \delta \sum_{k<m} |x_k| + m\delta^2 + m\delta .
-   $$
+
+    $$
+    \Bigl|\hat y - \sum_{k<m} h_k x_k\Bigr| \le \delta \sum_{k<m} |h_k| + \delta \sum_{k<m} |x_k| + m\delta^2 + m\delta .
+    $$
 
 ## Sources
 
