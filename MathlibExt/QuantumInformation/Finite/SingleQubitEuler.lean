@@ -35,7 +35,8 @@ open scoped Matrix ComplexConjugate
 
 local notation "Mat₂" => Matrix (Fin 2) (Fin 2) ℂ
 
-/-- Rotation about the $y$ axis in Barenco's convention. -/
+/-- Rotation about the $y$ axis in Barenco's convention: the matrix
+$\begin{pmatrix} \cos(θ/2) & \sin(θ/2) \\ -\sin(θ/2) & \cos(θ/2) \end{pmatrix}$. -/
 def rotationY (θ : ℝ) : Mat₂ :=
   !![(Real.cos (θ / 2) : ℂ), Real.sin (θ / 2); -(Real.sin (θ / 2) : ℂ), Real.cos (θ / 2)]
 
@@ -46,7 +47,8 @@ def rotationZ (α : ℝ) : Mat₂ :=
 /-- The scalar phase $e^{iδ} I$, not a relative phase between the basis states. -/
 def phase (δ : ℝ) : Mat₂ := (Circle.exp δ : ℂ) • 1
 
-/-- The Pauli $X$ matrix, which exchanges the two basis states. -/
+/-- The Pauli $X$ matrix $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, which exchanges the two
+basis states. -/
 def bitFlip : Mat₂ := !![0, 1; 1, 0]
 
 private lemma rotationY_mul (t u : ℝ) : rotationY t * rotationY u = rotationY (t + u) := by
