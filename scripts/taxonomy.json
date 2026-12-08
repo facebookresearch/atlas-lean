@@ -27727,6 +27727,7 @@
   "WantedExt/ComputerScience/SigmaLanguageReductionWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma protocols and Fiat-Shamir"},
   "WantedExt/ComputerScience/SignPreservationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibration Distance and Sequential Calibration"},
   "WantedExt/ComputerScience/SiteReliabilityWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Site reliability at an attained forecast value"},
+  "WantedExt/ComputerScience/SortingReducesToPlanarConvexHullWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/SpanningTreePolytopeWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "WantedExt/ComputerScience/SpectralVertexSparsifierWanted": {"to": "ComputerScience/graph-algorithms/shortest-paths", "title": "Decremental SSSP and Dynamic Vertex Sparsifiers"},
   "WantedExt/ComputerScience/SplayTreeDictionaryAmortizedWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Splay Tree Locality Theorems"},
