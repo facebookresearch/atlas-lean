@@ -20,6 +20,8 @@ $$
 \mu(t)=\frac{p(t)}{K+p(t)}\,r(t).
 $$
 
+A solution has $(p(t),r(t))\in\Omega$ for every $t\ge0$. Both state functions are absolutely continuous on every finite interval $[0,T]$. The two differential equations hold for Lebesgue-almost every $t\ge0$; the growth-rate identity holds for every $t\ge0$.
+
 ## Expansion
 
 *Domain, as in the source.* The source's S3 Text (Section S3.1) takes the state space $\Omega=\mathbb R_+^*\times(0,1)$ and the admissible controls $\mathcal U=\{\alpha:\mathbb R\to[0,1]\mid\alpha\text{ measurable}\}$. Only the restriction of $\alpha$ to $[0,\infty)$ enters the system, so the page states controls on $[0,\infty)$. Existence, uniqueness and invariance statements for solutions are not part of this page.
