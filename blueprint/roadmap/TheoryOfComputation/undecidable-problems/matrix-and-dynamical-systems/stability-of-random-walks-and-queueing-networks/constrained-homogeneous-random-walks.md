@@ -12,9 +12,11 @@ None.
 
 None.
 
-## Remarks
+## Related topics
 
-These walks are the embedded chains of many Markovian queueing networks. Their stability (positive recurrence) and linear Lyapunov functions are defined on the theorem pages of this folder that use them.
+- [Transition probabilities by signed addition](../transition-apply.md)
+- [Mass of a prescribed increment](../transition-apply-of-step.md)
+- [Point-mass rows](../deterministic-iff-point-mass.md)
 
 ## Sources
 
