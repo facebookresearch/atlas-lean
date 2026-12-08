@@ -7,3 +7,4 @@ Foundational pinned upstream references include [`Mathlib/AlgebraicGeometry/Proj
 ## Topics
 
 - [Stable curves and the Deligne–Mumford compactification](stable-curves-and-deligne-mumford/README.md)
+- [The tautological ring $R^*(\overline{\mathcal{M}}_{g,n})$](tautological-ring/README.md)
