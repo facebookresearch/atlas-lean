@@ -15,13 +15,10 @@ adversary receives one encryption of the paired secret key before choosing its o
 messages. This refinement uses `pubCpaGame` and its guessing normalization `|Pr[win] - 1/2|`;
 `CPAClass = none` specifies only the ciphertext distinguishing definition.
 
-`CircularAdmissible` and the optional CPA class must supply the intended efficient adversary
-families (including their coin sampling) relative to the chosen efficient encoding and scheme
-algorithms.
-The framework does not yet formalize probabilistic polynomial time; neither unrestricted
-adversaries nor a polynomial query bound is substituted for it. Nonempty coin types and inhabited
-admissible classes exclude vacuous security. Semantic security alone does not imply circular
-security in general; that observation is context for this definition, not a construction here.
+For the computational interpretation, the caller supplies the intended efficient adversary
+families (including their coin sampling) as `CircularAdmissible` and the optional CPA class,
+relative to the chosen efficient encoding and scheme algorithms. Nonempty coin types and inhabited
+admissible classes exclude vacuous security.
 
 ## Sources
 
