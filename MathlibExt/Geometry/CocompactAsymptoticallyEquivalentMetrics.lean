@@ -338,10 +338,10 @@ private lemma gap_at (t : ℝ) (ht : 0 ≤ t) :
   exact le_trans (by linarith : Real.sqrt t ≤ dist (reflect 0) (reflect y) - t) (le_abs_self _)
 
 /--
-**Refutation of the unrestricted bounded-difference conjecture for cocompact metrics.**
-There exist a group $\Gamma$, a complete metric space $(M, d_1)$ on which $\Gamma$ acts, and a
-cocompact asymptotically equivalent length-space pair on $M$ with second metric $d_2$, such that
-for every real number $C$ there are points $x, y \in M$ with $|d_1(x, y) - d_2(x, y)| > C$.
+**Negation of the unrestricted cocompact bounded-difference conjecture, as a statement.** There
+exist a group $\Gamma$, a complete metric space $(M, d_1)$ on which $\Gamma$ acts, and a cocompact
+asymptotically equivalent length-space pair on $M$ with second metric $d_2$, such that for every
+real number $C$ there are points $x, y \in M$ with $|d_1(x, y) - d_2(x, y)| > C$.
 
 To refute `conjecture`, take the supremum product metric on
 $\mathbb{R}\times C_b(\mathbb{R},\mathbb{R})$, where $C_b$
