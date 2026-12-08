@@ -118,22 +118,17 @@ theorem heap_node {l r : BinaryTree α} {a : α} :
       (∀ x ∈ msetTree l, a ≤ x) ∧ (∀ x ∈ msetTree r, a ≤ x) ∧ Heap l ∧ Heap r :=
   Iff.rfl
 
-/-- The set of elements of a tree. The `Heap`
-    definition above uses `msetTree` membership instead of `setTree`
-    membership; `mem_setTree` shows the two are exactly equivalent,
-    so the two renderings of the heap invariant coincide. -/
-def setTree : BinaryTree α → Set α
-  | nil => ∅
-  | node a l r => {a} ∪ setTree l ∪ setTree r
-
 omit [LinearOrder α] in
-theorem mem_setTree {t : BinaryTree α} {x : α} :
-    x ∈ setTree t ↔ x ∈ msetTree t := by
+/-- Existing `BinaryTree` membership agrees with multiset membership:
+    `x ∈ t ↔ x ∈ msetTree t`. -/
+theorem mem_msetTree {t : BinaryTree α} {x : α} :
+    x ∈ t ↔ x ∈ msetTree t := by
   induction t with
-  | nil => simp [setTree, msetTree]
+  | nil => simp [msetTree]
   | node a l r ihl ihr =>
-      simp only [setTree, msetTree, Set.mem_union, Set.mem_singleton_iff,
-        Multiset.mem_add, Multiset.mem_singleton, ihl, ihr]
+      simp only [BinarySearchTree.mem_node, msetTree, Multiset.mem_add,
+        Multiset.mem_singleton, ihl, ihr]
+      tauto
 
 /-- `Min_mset`: `Min (set_mset m)`, the minimum of a
     multiset, as an `Option` (`none` for the empty multiset).
@@ -202,14 +197,19 @@ omit [LinearOrder α] in
 theorem delLeft_node_leaf (x : α) (r : BinaryTree α) :
     delLeft (Node Leaf x r) = some (x, r) := rfl
 
-/-- Sift the element `a` down through the children `l`, `r`: if `a`
-    is `≤` both child roots, keep `Node l a r`; otherwise swap `a`
-    with the smaller child root and recurse into that child. The
-    result is defined for arbitrary `l`, `r` (see the totalisation
-    note below); its correctness needs the `braun` parent hypothesis
-    (`siftDown_spec`). Well-founded recursion on `numNodes l + numNodes r`
-    (the tighter measure `max (height l) (height r)` is used
-    for the running-time bound in `T_siftDown_le` below). -/
+/-- Sift the element `a` down through the children `l`, `r`. An empty
+    left child gives the singleton `a`. For `l = Node Leaf x u` and
+    `r = Leaf`, return a two-node tree with the smaller of `a, x` at the
+    root and the larger at its left child, without recursing; the
+    supplied subtree `u` is ignored in that equation. In the remaining
+    equations, keep `a` at the root when it is `≤` the relevant child
+    root or roots; otherwise swap `a` with the chosen child root and
+    recurse into that child. The result is defined for arbitrary `l`,
+    `r` (see the totalisation note below); its correctness needs the
+    `braun` parent hypothesis (`siftDown_spec`). Well-founded recursion
+    on `numNodes l + numNodes r` (the tighter measure
+    `max (height l) (height r)` is used for the running-time bound in
+    `T_siftDown_le` below). -/
 def siftDown : BinaryTree α → α → BinaryTree α → BinaryTree α
   | Leaf, a, _ => Node Leaf a Leaf
   | Node Leaf x _, a, Leaf =>
@@ -473,21 +473,24 @@ theorem delLeft_mset_sub {t : BinaryTree α} {x : α} {t' : BinaryTree α}
     exact (Multiset.mem_add).mpr (Or.inl (Multiset.mem_singleton.mpr rfl))
   · rw [delLeft_mset h, add_tsub_cancel_left]
 
-/-- The set version of `delLeft_mset`: `setTree t = {x} ∪ setTree t'`. This does not say `x`
-    leaves the set: if `x` also occurs in `t'`, it remains in `setTree t'`. -/
+/-- The set version of `delLeft_mset`: `{y | y ∈ t} = {x} ∪ {y | y ∈ t'}`.
+    This does not say `x` leaves the set: if `x` also occurs in `t'`, it
+    remains in `{y | y ∈ t'}`. -/
 theorem delLeft_set {t : BinaryTree α} {x : α} {t' : BinaryTree α}
     (h : delLeft t = some (x, t')) :
-    setTree t = ({x} : Set α) ∪ setTree t' := by
+    {y | y ∈ t} = ({x} : Set α) ∪ {y | y ∈ t'} := by
   ext y
-  rw [mem_setTree, delLeft_mset h]
-  simp [mem_setTree]
+  simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_singleton_iff]
+  rw [mem_msetTree, delLeft_mset h]
+  simp [mem_msetTree]
 
 /-- Insertion, at the level of element sets: inserting `a` adds `a` to the set. -/
 theorem set_insert (a : α) (t : BinaryTree α) :
-    setTree (insert a t) = ({a} : Set α) ∪ setTree t := by
+    {y | y ∈ insert a t} = ({a} : Set α) ∪ {y | y ∈ t} := by
   ext y
-  rw [mem_setTree, mset_insert]
-  simp [mem_setTree]
+  simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_singleton_iff]
+  rw [mem_msetTree, mset_insert]
+  simp [mem_msetTree]
 
 
 
@@ -781,14 +784,16 @@ theorem heap_siftDown {l : BinaryTree α} {a : α} {r : BinaryTree α}
     Heap (siftDown l a r) :=
   (siftDown_spec h).2.2.2 hl hr
 
-/-- Sifting down preserves the element set: `setTree (siftDown l a r) = {a} ∪ (setTree l ∪
-    setTree r)` when `Node l a r` is `braun`. -/
+/-- Sifting down preserves the element set:
+    `{y | y ∈ siftDown l a r} = {a} ∪ ({y | y ∈ l} ∪ {y | y ∈ r})` when
+    `Node l a r` is `braun`. -/
 theorem set_siftDown {l : BinaryTree α} {a : α} {r : BinaryTree α}
     (h : braun (Node l a r)) :
-    setTree (siftDown l a r) = ({a} : Set α) ∪ (setTree l ∪ setTree r) := by
+    {y | y ∈ siftDown l a r} = ({a} : Set α) ∪ ({y | y ∈ l} ∪ {y | y ∈ r}) := by
   ext y
-  rw [mem_setTree, mset_siftDown h]
-  simp [mem_setTree]
+  simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_singleton_iff]
+  rw [mem_msetTree, mset_siftDown h]
+  simp [mem_msetTree]
 
 /-! ### Correctness of `delMin` -/
 

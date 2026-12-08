@@ -596,19 +596,23 @@ theorem mergeHeaps_size (l r : BinaryTree α) :
 
 /-- The element set of a mergeHeaps is the union of the element sets. -/
 theorem set_mergeHeaps (l r : BinaryTree α) :
-    setTree (mergeHeaps l r) = setTree l ∪ setTree r := by
+    {y | y ∈ mergeHeaps l r} = {y | y ∈ l} ∪ {y | y ∈ r} := by
   induction l, r using mergeHeaps.induct with
-  | case1 r => simp [mergeHeaps, setTree]
-  | case2 l => simp [mergeHeaps, setTree]
+  | case1 r => simp [mergeHeaps]
+  | case2 l => simp [mergeHeaps]
   | case3 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
       simp only [mergeHeaps, hle, ite_true]
       ext y
-      simp [setTree, ih]
+      have hmerge : y ∈ mergeHeaps l₁ r₁ ↔ y ∈ l₁ ∨ y ∈ r₁ := by
+        simpa using Set.ext_iff.mp ih y
+      simp [hmerge]
       tauto
   | case4 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
       simp only [mergeHeaps, hle, ite_false]
       ext y
-      simp [setTree, ih]
+      have hmerge : y ∈ mergeHeaps l₂ r₂ ↔ y ∈ l₂ ∨ y ∈ r₂ := by
+        simpa using Set.ext_iff.mp ih y
+      simp [hmerge]
       tauto
 
 /-- The multiset of a mergeHeaps is the sum of the multisets. -/
@@ -709,19 +713,19 @@ theorem listOfA_node (l : BinaryTree α) (a : α) (r : BinaryTree α) :
   simp [listOfA]
 
 /-- Extraction by repeated merging, at the level of element sets:
-    `y ∈ listOfA t ↔ y ∈ setTree t`, for every `t`, proved by strong
+    `y ∈ listOfA t ↔ y ∈ t`, for every `t`, proved by strong
     induction on `numNodes t`. Stated as an `Iff` over `List.Mem`
     (the List→Set coercion is not in scope with this file's narrow
     imports). -/
 theorem set_listOfA : ∀ (t : BinaryTree α) (y : α),
-    y ∈ listOfA t ↔ y ∈ setTree t := by
+    y ∈ listOfA t ↔ y ∈ t := by
   intro t
   induction h : numNodes t using Nat.strong_induction_on generalizing t with
   | _ m ih =>
       cases t with
       | nil =>
           intro y
-          simp [listOfA, setTree]
+          simp [listOfA]
       | node a l r =>
           intro y
           have hlt : numNodes (mergeHeaps l r) < m := by
@@ -732,8 +736,10 @@ theorem set_listOfA : ∀ (t : BinaryTree α) (y : α),
           have h1 := ih (numNodes (mergeHeaps l r)) hlt (mergeHeaps l r) rfl
           rw [listOfA_node]
           simp only [List.mem_cons]
-          rw [h1 y, set_mergeHeaps]
-          simp only [setTree, Set.mem_union, Set.mem_singleton_iff]
+          have hmerge : y ∈ mergeHeaps l r ↔ y ∈ l ∨ y ∈ r := by
+            simpa using Set.ext_iff.mp (set_mergeHeaps l r) y
+          rw [h1 y, hmerge]
+          simp
           tauto
 
 /-- Extraction by repeated merging preserves the multiset, for every `t` and with no hypotheses,
@@ -776,14 +782,14 @@ theorem sorted_listOfA : ∀ (t : BinaryTree α), Heap t → List.Pairwise (· �
           rw [listOfA_node]
           refine List.pairwise_cons.mpr ⟨?_, ?_⟩
           · intro b hb
-            have hb' : b ∈ setTree (mergeHeaps l r) := by
+            have hb' : b ∈ mergeHeaps l r := by
               have hs := set_listOfA (mergeHeaps l r) b
               exact hs.mp hb
-            rw [set_mergeHeaps] at hb'
-            simp only [Set.mem_union] at hb'
-            rcases hb' with hb1 | hb1
-            · exact heap_root_le htNode b (mem_setTree.mp (by simp [setTree, hb1]))
-            · exact heap_root_le htNode b (mem_setTree.mp (by simp [setTree, hb1]))
+            have hmerge : b ∈ mergeHeaps l r ↔ b ∈ l ∨ b ∈ r := by
+              simpa using Set.ext_iff.mp (set_mergeHeaps l r) b
+            rcases hmerge.mp hb' with hb1 | hb1
+            · exact heap_root_le htNode b (mem_msetTree.mp (by simp [hb1]))
+            · exact heap_root_le htNode b (mem_msetTree.mp (by simp [hb1]))
           · have hlt : numNodes (mergeHeaps l r) < m := by
               have hms := mergeHeaps_size l r
               have : numNodes (Node l a r) = m := h
@@ -996,21 +1002,21 @@ theorem mset_listOfB : ∀ (t : BinaryTree α), braun t →
           rw [hcoe, h1, hdelm, add_tsub_cancel_of_le hle]
 
 /-- Extraction by repeated deletion, at the level of element sets:
-    `y ∈ listOfB' t ↔ y ∈ setTree t` when `braun t`. -/
+    `y ∈ listOfB' t ↔ y ∈ t` when `braun t`. -/
 theorem set_listOfB : ∀ (t : BinaryTree α), braun t →
-    ∀ (y : α), y ∈ listOfB' t ↔ y ∈ setTree t := by
+    ∀ (y : α), y ∈ listOfB' t ↔ y ∈ t := by
   intro t
   induction h : numNodes t using Nat.strong_induction_on generalizing t with
   | _ m ih =>
       cases t with
-      | nil => intro _ y; simp [listOfB', listOfB, setTree]
+      | nil => intro _ y; simp [listOfB', listOfB]
       | node a l r =>
           intro hb y
           rw [listOfB'_node hb]
           simp only [List.mem_cons]
           constructor
           · rintro (rfl | hy)
-            · simp [setTree]
+            · simp
             · have hlt : numNodes (delMin (Node l a r)) < m := by
                 have hsz := size_delMin (t := Node l a r) hb
                 have : numNodes (Node l a r) = m := h
@@ -1018,16 +1024,16 @@ theorem set_listOfB : ∀ (t : BinaryTree α), braun t →
                 omega
               have h1 := ih (numNodes (delMin (Node l a r))) hlt
                 (delMin (Node l a r)) rfl (braun_delMin hb) y
-              have hy' : y ∈ setTree (delMin (Node l a r)) := h1.mp hy
+              have hy' : y ∈ delMin (Node l a r) := h1.mp hy
               have hy_mset : y ∈ msetTree (delMin (Node l a r)) :=
-                mem_setTree.mp hy'
+                mem_msetTree.mp hy'
               have hy_le : y ∈ msetTree (Node l a r) := by
                 have hdelm : msetTree (delMin (Node l a r)) =
                     msetTree (Node l a r) - {a} :=
                   mset_delMin hb l a r rfl
                 rw [hdelm] at hy_mset
                 exact Multiset.mem_of_le (Multiset.sub_le_self _ _) hy_mset
-              exact mem_setTree.mpr hy_le
+              exact mem_msetTree.mpr hy_le
           · intro hy
             by_cases hya : y = a
             · exact Or.inl hya
@@ -1041,11 +1047,11 @@ theorem set_listOfB : ∀ (t : BinaryTree α), braun t →
                 (delMin (Node l a r)) rfl (braun_delMin hb) y
               apply h1.mpr
               have hy_mset : y ∈ msetTree (Node l a r) :=
-                mem_setTree.mp hy
+                mem_msetTree.mp hy
               have hdelm : msetTree (delMin (Node l a r)) =
                   msetTree (Node l a r) - {a} :=
                 mset_delMin hb l a r rfl
-              rw [mem_setTree, hdelm]
+              rw [mem_msetTree, hdelm]
               have hcount : (msetTree (Node l a r) - {a}).count y =
                   (msetTree (Node l a r)).count y := by
                 rw [Multiset.count_sub, Multiset.count_singleton]
@@ -1076,11 +1082,11 @@ theorem sorted_listOfB : ∀ (t : BinaryTree α), braun t → Heap t →
             (delMin (Node l a r)) rfl (braun_delMin hb) (heap_delMin ht hb)
           refine List.pairwise_cons.mpr ⟨?_, h1⟩
           intro b hb_mem
-          have hb' : b ∈ setTree (delMin (Node l a r)) := by
+          have hb' : b ∈ delMin (Node l a r) := by
             have hs := set_listOfB (delMin (Node l a r)) (braun_delMin hb) b
             exact hs.mp hb_mem
           have hb_mset : b ∈ msetTree (delMin (Node l a r)) :=
-            mem_setTree.mp hb'
+            mem_msetTree.mp hb'
           have hb_le : b ∈ msetTree (Node l a r) := by
             have hdelm : msetTree (delMin (Node l a r)) =
                 msetTree (Node l a r) - {a} :=
