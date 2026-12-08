@@ -1,30 +1,14 @@
 # Density-ratio-tilted surrogate efficient score for multi-site data with site-specific nuisance parameters
 
-For equations (2.1), (2.2) and Algorithm 1 of Duan, Ning and Chen, there is a construction that
-supplies the efficient scores, their pooled score,
-the fixed-true-parameter tilt, the empirical plug-in surrogate, and the message protocol.
-The nuisance derivative has zero expectation at the true parameter. For every finite order
-`k`, including zero, the site-1 tilt and the pooled score have the same expected derivative
-whenever the order-`k` scores are smooth and integrable as specified below.
+Let $K, n \ge 1$ and $p \le d$. Write parameters as $\theta = (\beta, \gamma) \in \mathbb R^p \times \mathbb R^{d-p}$, with $\nabla_\beta$, $\nabla_\gamma$ the block gradients, $\nabla^2$ the Hessian in the standard coordinates, and $H_{\beta\gamma}$, $H_{\gamma\gamma}$ the blocks of a $d \times d$ matrix $H$. Let $\mu$ be a measure on a measurable space $Y$, let $\Theta$ be a set of parameters, and let $f_\theta \colon Y \to \mathbb R$ be given for every parameter $\theta$, measurable, nonnegative and with $\int f_\theta\,d\mu = 1$ for $\theta \in \Theta$. Write $P_\theta$ for the law with density $f_\theta$, $\ell_\theta(y) = \log f_\theta(y)$, and $L_z(\theta) = n^{-1}\sum_i \log f_\theta(z_i)$ for $z \in Y^n$. Let $\beta^*$ and $\Gamma^*_1, \dots, \Gamma^*_K$ be true parameters with $\theta^*_j = (\beta^*, \Gamma^*_j) \in \Theta$, such that for every $j$, $\mu$-almost every $y$ with $f_{\theta^*_1}(y) = 0$ has $f_{\theta^*_j}(y) = 0$. Let $Y_{ji}$ ($j \le K$, $i \le n$) be independent random variables on a probability space, with $Y_{ji} \sim P_{\theta^*_j}$. Suppose that for every $j$, $\theta \mapsto \ell_\theta(y)$ is twice continuously differentiable at $\theta^*_j$ for $\mu$-almost every $y$, the entries of $\nabla^2 \ell_{\theta^*_j}$ are $P_{\theta^*_j}$-integrable, and $I_j = \int -\nabla^2 \ell_{\theta^*_j}\,dP_{\theta^*_j}$ is positive definite. Let $x = (x_{ji})$ be data, and let each $\hat\theta_j = (\hat\beta_j, \hat\Gamma_j)$ lie in $\Theta_j = \{\theta \in \Theta : f_\theta(x_{ji}) > 0 \text{ for all } i\}$ and maximize $L_{x_j}$ there.
 
-Local MLE initialization and each nuisance refit maximize the real-valued log-likelihood
-only over parameters in the parameter domain with strictly positive density at every local
-observation, and the selected estimates must belong to these restricted domains. This
-observed-support restriction excludes impossible observations from maximization, since
-`Real.log 0 = 0`.
+Write $S_j(y; \theta) = \nabla_\beta \ell_\theta(y) - I_{j,\beta\gamma} I_{j,\gamma\gamma}^{-1} \nabla_\gamma \ell_\theta(y)$ for the efficient score of site $j$, $S(\beta, \Gamma) = (Kn)^{-1}\sum_{j,i} S_j(Y_{ji}; \beta, \Gamma_j)$ for the pooled score, and $g^*(y; \beta) = K^{-1}\sum_j \frac{f_{\theta^*_j}(y)}{f_{\theta^*_1}(y)}\,S_j(y; \beta, \Gamma^*_j)$ for the tilted score. Then:
 
-Densities are measurable probability densities on their parameter domain. The support
-condition makes every true site law dominated by the reference site's law, so zero
-denominators do not discard positive mass. The twice differentiable log-likelihood,
-integrable Hessian, and positive definite information express the regularity needed for
-nuisance orthogonality. The derivative clause requires only its stated finite-order
-regularity, and does not assume analyticity or assert that arbitrary models are infinitely
-smooth. Algorithm traces describe solutions on rounds with positive observed reference
-densities and nonsingular nuisance Hessian blocks; no unconditional existence or uniqueness
-of likelihood maximizers or score roots is asserted. Initial local estimates precede the first
-shared-vector broadcast and score uploads; later broadcasts precede nuisance-and-score uploads.
-The transcript also includes the broadcast shared vector. Its actual list lengths are bounded
-by `3 * K * d`, independently of `n`, giving the claimed `O(Kd)` scalars per round.
+1. $I_j = E[-\nabla^2 L_{(Y_{j1}, \dots, Y_{jn})}(\theta^*_j)]$, and $\int \partial_\gamma S_j(y; \beta^*, \gamma)\big|_{\gamma = \Gamma^*_j}\,dP_{\theta^*_j}(y) = 0$.
+2. Let $k \ge 0$ and $\beta$ be such that, for every $j$, $b \mapsto S_j(y; b, \Gamma^*_j)$ is $k$ times continuously differentiable at $\beta$ for $\mu$-almost every $y$, with a $k$-th derivative at $\beta$ that is $\mu$-almost everywhere strongly measurable and $P_{\theta^*_j}$-integrable. Then $\int \nabla^k_\beta g^*(y; \beta)\,dP_{\theta^*_1}(y) = E[\nabla^k_\beta S(\beta, \Gamma^*)]$, and $E[\nabla^k_\beta g^*(Y_{1i}; \beta)] = E[\nabla^k_\beta S(\beta, \Gamma^*)]$ for every $i$.
+3. *Surrogate.* For a center $\bar\beta$ and nuisances $\Gamma$, let $\hat H_j = -n^{-1}\sum_i \frac{f_{(\bar\beta, \Gamma_j)}(x_{1i})}{f_{(\bar\beta, \Gamma_1)}(x_{1i})}\,\nabla^2 \ell_{(\bar\beta, \Gamma_j)}(x_{1i})$, $\hat g(y; \beta) = K^{-1}\sum_j \frac{f_{(\bar\beta, \Gamma_j)}(y)}{f_{(\bar\beta, \Gamma_1)}(y)}\big(\nabla_\beta \ell_{(\beta, \Gamma_j)}(y) - \hat H_{j,\beta\gamma}\hat H_{j,\gamma\gamma}^{-1}\nabla_\gamma \ell_{(\beta, \Gamma_j)}(y)\big)$, $\hat G(\beta) = n^{-1}\sum_i \hat g(x_{1i}; \beta)$, and $U_j(\theta) = \nabla_\beta L_{x_j}(\theta) - H_{\beta\gamma}H_{\gamma\gamma}^{-1}\nabla_\gamma L_{x_j}(\theta)$ with $H = -\nabla^2 L_{x_j}(\theta)$. The surrogate score is $\tilde S(\beta) = \hat G(\beta) + K^{-1}\sum_j U_j(\bar\beta, \Gamma_j) - \hat G(\bar\beta)$, and the initial center is $\bar\beta_0 = K^{-1}\sum_j \hat\beta_j$.
+4. *Messages.* In the first round each site $j \ne 1$ sends $\hat\theta_j$. In every round site $1$ sends $\bar\beta$ to each site $j \ne 1$, which returns $U_j(\bar\beta, \Gamma_j)$, preceded after the first round by $\Gamma_j$. A round's transcript has at most $3Kd$ scalars, whatever $n$.
+5. *Runs.* A run of $T$ rounds, with centers $\bar\beta_t$, nuisances $\Gamma^{(t)}$ and solutions $\beta_t$, starts from $\bar\beta_0$ and $\Gamma^{(0)} = \hat\Gamma$. In each round $t < T$, $f_{(\bar\beta_t, \Gamma^{(t)}_1)}(x_{1i}) > 0$ for all $i$, the $\gamma\gamma$-blocks of $-\nabla^2 L_{x_j}(\bar\beta_t, \Gamma^{(t)}_j)$ and of $\hat H_j$ are nonsingular for every $j$, and $\tilde S(\beta_t) = 0$. For $t + 1 < T$, $\bar\beta_{t+1} = \beta_t$, and each $\Gamma^{(t+1)}_j$ lies in $\{\gamma : (\bar\beta_{t+1}, \gamma) \in \Theta,\ f_{(\bar\beta_{t+1}, \gamma)}(x_{ji}) > 0 \text{ for all } i\}$ and maximizes $\gamma \mapsto L_{x_j}(\bar\beta_{t+1}, \gamma)$ there.
 
 ## Remarks
 
