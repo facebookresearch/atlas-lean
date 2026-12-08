@@ -32,7 +32,6 @@ The Lebesgue integral and its convergence theorems, modes of convergence of meas
 - [Monotonicity of Lorentzian integrals in the width](lorentzian-width-monotonicity/README.md)
 - [Swapping an interval integral with the integral against a finite measure](integral-interval-integral-swap-of-conti.md)
 
-- [Dominated convergence theorem along a countably generated filter](dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
 ## Sources
 

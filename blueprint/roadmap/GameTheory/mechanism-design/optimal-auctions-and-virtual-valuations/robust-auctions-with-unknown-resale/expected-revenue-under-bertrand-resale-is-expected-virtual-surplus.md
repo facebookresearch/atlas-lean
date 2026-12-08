@@ -43,7 +43,7 @@ $$
 ## Proof depends on
 
 - [Integral envelope formula under an integrable bound](../../../../Analysis/real-functions/differential-calculus/envelope-theorems-for-arbitrary-choice-sets/integral-envelope-formula-under-an-integrable-bound.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 
 ## Sources
