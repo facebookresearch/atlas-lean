@@ -1,3 +1,4 @@
 # Unexplained Fraction
 
-The unexplained exposure fraction using the structural first-stage errors.
+The ratio `(ε ⬝ᵥ ε) / (x ⬝ᵥ x)` of the squared norm of the first-stage structural errors to
+the squared norm of the exposures: the unexplained exposure fraction.
