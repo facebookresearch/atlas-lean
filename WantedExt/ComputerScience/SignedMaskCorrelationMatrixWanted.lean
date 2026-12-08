@@ -27,15 +27,15 @@ namespace Cslib.Crypto.SymmetricKey.MaskCorrelation
 
 open Cslib.Crypto.SymmetricKey.PilingUp
 
-/-- The integer Walsh matrix, indexed by the input mask first and the output mask second.
-The exponent is the combined parity bit, interpreted as zero or one. -/
+/-- In input row $u$ and output column $v$, count inputs $x$ with $u\cdot x=v\cdot S(x)$ modulo two,
+minus those with unequal parities. -/
 noncomputable def walshMatrix {n m : ℕ} (S : (Fin n → Bool) → (Fin m → Bool)) :
     Matrix (Fin n → Bool) (Fin m → Bool) ℤ :=
   Matrix.of fun u v =>
     ∑ x : Fin n → Bool, (-1 : ℤ) ^ (parity u x ^^ parity v (S x)).toNat
 
-/-- The signed mask-correlation matrix with rational entries, normalized by the number
-`2 ^ n` of inputs. -/
+/-- The rational entry $C_S(u,v)=W_S(u,v)/2^n$ is the signed Walsh sum divided by the input
+count. -/
 noncomputable def correlationMatrix {n m : ℕ} (S : (Fin n → Bool) → (Fin m → Bool)) :
     Matrix (Fin n → Bool) (Fin m → Bool) ℚ :=
   Matrix.of fun u v => (walshMatrix S u v : ℚ) / 2 ^ n
