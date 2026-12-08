@@ -158,6 +158,19 @@ theorem aStar_distance_get (v : Fin n) :
     w).map (· + h source - h w))[v.1] = _
   rw [Vector.getElem_ofFn]
 
+/-- For a consistent heuristic $h$, if A* from $s$ returns a finite $g(v)$, then Dijkstra's distance
+$g'(v)$ from $s$ on the reduced weights is finite, $g(v) + h(v) = g'(v) + h(s)$, and some path in
+$G$ from $s$ to $v$ has weight exactly $g(v)$. -/
+private theorem aStar_key_realized (hc : Consistent graph weight h) {v : Fin n} {g : ℕ}
+    (hv : (aStar graph weight h source).ret.g.get v = some g) :
+    ∃ g', (dijkstra graph (reducedWeight weight h) source).ret.distance.get v = some g' ∧
+      g + h v = g' + h source ∧ HasPathWeight graph weight source v g := by
+  rw [aStar_distance_get, Option.map_eq_some_iff] at hv
+  obtain ⟨g', hd, rfl⟩ := hv
+  obtain ⟨path, hp, hw⟩ := dijkstra_distance_realized graph _ source v g' hd
+  have := pathWeight_reducedWeight hc path source v hp
+  exact ⟨g', hd, by omega, path, hp, by omega⟩
+
 /-- **The final keys of A\*.** Let $G$ be a directed graph on the vertices $\{0, \dots, n-1\}$ with
 natural edge weights $w$, let $h$ be a consistent heuristic with natural values and let $s$ be a
 source vertex. If the path weight $g(v)$ that A* from $s$ returns for a vertex $v$ is finite, then
@@ -169,14 +182,8 @@ theorem aStar_key (hc : Consistent graph weight h) {v : Fin n} {g : ℕ}
     (hv : (aStar graph weight h source).ret.g.get v = some g) :
     ∃ g', (dijkstra graph (reducedWeight weight h) source).ret.distance.get v = some g' ∧
       g + h v = g' + h source := by
-  rw [aStar_distance_get] at hv
-  cases hd : (dijkstra graph (reducedWeight weight h) source).ret.distance.get v with
-  | none => simp [hd] at hv
-  | some g' =>
-      simp only [hd, Option.map_some, Option.some.injEq] at hv
-      obtain ⟨path, hp, hw⟩ := dijkstra_distance_realized graph _ source v g' hd
-      have := pathWeight_reducedWeight hc path source v hp
-      exact ⟨g', rfl, by omega⟩
+  obtain ⟨g', hd, heq, -⟩ := aStar_key_realized source hc hv
+  exact ⟨g', hd, heq⟩
 
 /-- **A\*'s finite path weights are realized by paths.** Let $G$ be a directed graph on the vertices
 $\{0, \dots, n-1\}$ with natural edge weights $w$, let $h$ be a consistent heuristic with natural
@@ -185,14 +192,8 @@ vertex $v$ is finite, then some path in $G$ from $s$ to $v$ has weight exactly $
 theorem aStar_distance_realized (hc : Consistent graph weight h) {v : Fin n} {g : ℕ}
     (hv : (aStar graph weight h source).ret.g.get v = some g) :
     HasPathWeight graph weight source v g := by
-  rw [aStar_distance_get] at hv
-  cases hd : (dijkstra graph (reducedWeight weight h) source).ret.distance.get v with
-  | none => simp [hd] at hv
-  | some g' =>
-      simp only [hd, Option.map_some, Option.some.injEq] at hv
-      obtain ⟨path, hp, hw⟩ := dijkstra_distance_realized graph _ source v g' hd
-      have := pathWeight_reducedWeight hc path source v hp
-      exact ⟨path, hp, by omega⟩
+  obtain ⟨-, -, -, hpath⟩ := aStar_key_realized source hc hv
+  exact hpath
 
 /-- **A\* with a consistent heuristic is optimal.** Let $G$ be a directed graph on the vertices
 $\{0, \dots, n-1\}$ with natural edge weights $w$, let $h$ be a consistent heuristic with natural
@@ -201,15 +202,11 @@ vertex $v$ is finite, then $g(v) \le d$ for every weight $d$ of a path in $G$ fr
 theorem aStar_distance_minimal (hc : Consistent graph weight h) {v : Fin n} {g d : ℕ}
     (hv : (aStar graph weight h source).ret.g.get v = some g)
     (hpath : HasPathWeight graph weight source v d) : g ≤ d := by
-  rw [aStar_distance_get] at hv
-  cases hd : (dijkstra graph (reducedWeight weight h) source).ret.distance.get v with
-  | none => simp [hd] at hv
-  | some g' =>
-      simp only [hd, Option.map_some, Option.some.injEq] at hv
-      obtain ⟨path, hp, rfl⟩ := hpath
-      have hmin := dijkstra_distance_minimal graph _ source v g' _ hd ⟨path, hp, rfl⟩
-      have := pathWeight_reducedWeight hc path source v hp
-      omega
+  obtain ⟨g', hd, heq⟩ := aStar_key source hc hv
+  obtain ⟨path, hp, rfl⟩ := hpath
+  have hmin := dijkstra_distance_minimal graph _ source v g' _ hd ⟨path, hp, rfl⟩
+  have := pathWeight_reducedWeight hc path source v hp
+  omega
 
 /-- **A\* leaves exactly the unreachable vertices at infinity.** Let $G$ be a directed graph on the
 vertices $\{0, \dots, n-1\}$ with natural edge weights $w$, let $h$ be any heuristic with natural

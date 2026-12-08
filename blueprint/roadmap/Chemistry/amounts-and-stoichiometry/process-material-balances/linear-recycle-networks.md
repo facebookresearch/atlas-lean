@@ -10,15 +10,11 @@ $f \in \mathbb{R}^n_{\ge 0}$ be the fresh feeds and $K_{ij} = \sum_{e = (j \to i
    $x \ge 0$ because $(I - K)^{-1}$ has nonnegative entries;
 3. the terminal flows add up to the fresh feed: $\sum_j \bigl(1 - \sum_{e \text{ from } j} r_e\bigr) x_j = \sum_i f_i$.
 
-Part 3 follows by summing $x - Kx = f$, since the column sums of $K$ are the fractions returned by each unit. The condition on the
-spectral radius is sufficient, not necessary, for a particular feed to admit a nonnegative solution.
+Part 3 follows by summing $x - Kx = f$, since the column sums of $K$ are the fractions returned by each unit.
 
-## Depends on
-
-## Proof depends on
-
-- [Invertibility of 1 − K when the spectral radius is below one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit-one-sub-of-spectral-radius-lt-on.md)
-- [Neumann series](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-one-sub-nonneg.md), for nonnegativity
+**Remark.** The spectral-radius bound is sufficient, not necessary, for a particular feed to admit a nonnegative solution.
+For example, one unit returning its full throughput to itself with zero fresh feed has $K = [1]$ and spectral radius $1$.
+Its throughput $x = 1$ still satisfies the balance $1 = 0 + 1 \cdot 1$.
 
 ## Sources
 

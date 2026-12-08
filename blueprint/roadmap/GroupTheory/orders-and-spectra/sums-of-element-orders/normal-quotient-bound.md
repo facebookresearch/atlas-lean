@@ -6,18 +6,18 @@ $$
 \psi(G)\leq |N|^2\psi(G/N).
 $$
 
-Equivalently, $\sigma(G)\leq\sigma(G/N)$. For each $g\in G$, the order of $g$ is at most $|N|$ times the order of its image in $G/N$; every quotient element has $|N|$ preimages. The endpoints $N=1$ and $N=G$ are included.
+Equivalently, $\sigma(G)\leq\sigma(G/N)$. The endpoints $N=1$ and $N=G$ are included.
 
-This is a **normal quotient** inequality. It does not assert the generally false inequality $\psi(G)\leq [G:H]^2\psi(H)$ for an arbitrary subgroup $H$; a counterexample is given in [Section 3 of Baniasad Azad–Khosravi](https://arxiv.org/abs/1905.00815).
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Sum of element orders](sum-of-element-orders.md)
 - [Normalization by the square of the group order](square-normalized-sum.md)
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
 - [Quotient group](../../group-basics/quotient-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Lagrange's theorem](../../group-basics/lagrange-theorem.md)
 

@@ -26,6 +26,18 @@ theorem GuardMin.retype {Δ Ξ : Context} {e : Key} {k : Nat} (hg : GuardMin Δ 
   rw [hr.1]
   exact hg d v hv hvactive hd
 
+/-- If `ContextEquivalent Δ Ξ`, `Δ` binds `e` to `c` with `c.protocol.unfold = X` and
+`GuardMin Δ e c.rank`, then `Ξ` binds `e` to some `c'` of the same rank with
+`GuardMin Ξ e c'.rank`, whose unfolding `u` head-matches `X` up to tree equivalence. -/
+private theorem ContextEquivalent.lookup_head {Δ Ξ : Context} {e : Key} {c : Capability}
+    {X : Protocol} (he : ContextEquivalent Δ Ξ) (hg : GuardMin Δ e c.rank)
+    (hc : Δ.lookup e = some c) (hh : c.protocol.unfold = X) :
+    ∃ c' u, Ξ.lookup e = some c' ∧ c'.protocol.unfold = u ∧ c.rank = c'.rank ∧
+      GuardMin Ξ e c'.rank ∧ HeadMatch Protocol.TreeEquiv X u := by
+  obtain ⟨c', hc', hr⟩ := he.lookup hc
+  have hm : HeadMatch Protocol.TreeEquiv X c'.protocol.unfold := hh ▸ hr.2.head
+  exact ⟨c', c'.protocol.unfold, hc', rfl, hr.1, by rw [← hr.1]; exact hg.retype he, hm⟩
+
 namespace Conversion
 
 open PiCalculus
@@ -37,44 +49,31 @@ theorem RankedType.retype {n : Nat} {Δ Ξ : Context} {p : Proc}
   induction h generalizing Ξ with
   | nil hc hs => exact RankedType.nil (he.completed hc) (he.scope hs)
   | @outName n Δ e c b s p hg hc hh ha hb hp ih =>
-    obtain ⟨c', hc', hr⟩ := he.lookup hc
-    have hm := hr.2.head
-    rw [hh] at hm
-    generalize hu : c'.protocol.unfold = u at hm
+    obtain ⟨c', u, hc', hu, hrk, hg', hm⟩ := he.lookup_head hg hc hh
     cases hm with
     | sendName hs =>
-      exact RankedType.outName (by rw [← hr.1]; exact hg.retype he) hc' hu ha hb
-        (ih (he.insert e ⟨hr.1, hs⟩))
+      exact RankedType.outName hg' hc' hu ha hb (ih (he.insert e ⟨hrk, hs⟩))
   | @inpName n Δ e c s p hg hc hh ha hp ih =>
-    obtain ⟨c', hc', hr⟩ := he.lookup hc
-    have hm := hr.2.head
-    rw [hh] at hm
-    generalize hu : c'.protocol.unfold = u at hm
+    obtain ⟨c', u, hc', hu, hrk, hg', hm⟩ := he.lookup_head hg hc hh
     cases hm with
     | @recvName _ t hs =>
-      exact RankedType.inpName (by rw [← hr.1]; exact hg.retype he) hc' hu ha
-        (ih ((he.insert e (c := ⟨c.rank, s⟩) (d := ⟨c'.rank, t⟩) ⟨hr.1, hs⟩).lift 0))
+      exact RankedType.inpName hg' hc' hu ha
+        (ih ((he.insert e (c := ⟨c.rank, s⟩) (d := ⟨c'.rank, t⟩) ⟨hrk, hs⟩).lift 0))
   | @outEndpoint n Δ e d c v k t s p hg hc hh hv hvt hne ha hb hp ih =>
-    obtain ⟨c', hc', hr⟩ := he.lookup hc
+    obtain ⟨c', u, hc', hu, hrk, hg', hm⟩ := he.lookup_head hg hc hh
     obtain ⟨v', hv', hrv⟩ := he.lookup hv
-    have hm := hr.2.head
-    rw [hh] at hm
-    generalize hu : c'.protocol.unfold = u at hm
     cases hm with
     | @sendEndpoint _ _ _ t' _ s' ht hs =>
       have hpayload : (⟨k, t⟩ : Capability).Equivalent ⟨k, t'⟩ := ⟨rfl, ht⟩
       have hvnew := (hrv.symm.trans hvt).trans hpayload
-      exact RankedType.outEndpoint (by rw [← hr.1]; exact hg.retype he) hc' hu hv' hvnew hne ha hb
-        (ih ((he.erase d).insert e (c := ⟨c.rank, s⟩) (d := ⟨c'.rank, s'⟩) ⟨hr.1, hs⟩))
+      exact RankedType.outEndpoint hg' hc' hu hv' hvnew hne ha hb
+        (ih ((he.erase d).insert e (c := ⟨c.rank, s⟩) (d := ⟨c'.rank, s'⟩) ⟨hrk, hs⟩))
   | @inpEndpoint n Δ e c r k t s p hg hc hh ha hp ih =>
-    obtain ⟨c', hc', hr⟩ := he.lookup hc
-    have hm := hr.2.head
-    rw [hh] at hm
-    generalize hu : c'.protocol.unfold = u at hm
+    obtain ⟨c', u, hc', hu, hrk, hg', hm⟩ := he.lookup_head hg hc hh
     cases hm with
     | @recvEndpoint _ _ _ t' _ s' ht hs =>
-      exact RankedType.inpEndpoint (by rw [← hr.1]; exact hg.retype he) hc' hu ha
-        (ih (((he.insert e (c := ⟨c.rank, s⟩) (d := ⟨c'.rank, s'⟩) ⟨hr.1, hs⟩).lift 0).insert
+      exact RankedType.inpEndpoint hg' hc' hu ha
+        (ih (((he.insert e (c := ⟨c.rank, s⟩) (d := ⟨c'.rank, s'⟩) ⟨hrk, hs⟩).lift 0).insert
           ⟨.var 0, r⟩ (c := ⟨k, t⟩) (d := ⟨k, t'⟩) ⟨rfl, ht⟩))
   | par hd hp hq ihp ihq =>
     obtain ⟨Γ', Θ', hwhole, hd', hΓ, hΘ⟩ := he.split hd

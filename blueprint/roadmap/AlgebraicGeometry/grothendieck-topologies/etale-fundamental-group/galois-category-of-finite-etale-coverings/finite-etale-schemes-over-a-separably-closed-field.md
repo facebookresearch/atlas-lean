@@ -4,14 +4,9 @@ Let $k$ be a separably closed field. The functor $Y \mapsto Y(k)$, the set of mo
 $\operatorname{Spec} k \to Y$ over $\operatorname{Spec} k$, is an equivalence from the category
 $\mathrm{F\acute{E}t}_{\operatorname{Spec} k}$ to the category of finite sets.
 
-Every finite étale scheme $Y$ over $\operatorname{Spec} k$ is isomorphic to the constant scheme on
-a finite set
-([A finite étale scheme over a separably closed field is constant](../../../group-schemes/constant-group-schemes/finite-etale-iso-constant.md)),
-whose $k$-points are the elements of that set
-([Points Equiv Of Iso Constant](../../../group-schemes/constant-group-schemes/points-equiv-of-iso-constant.md));
-morphisms of constant schemes over $\operatorname{Spec} k$ are the maps of their index sets.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Finite Étale Over](../../../not-yet-classified/etale-fibre-frobenius/finite-etale-over.md), for
   the category $\mathrm{F\acute{E}t}_{\operatorname{Spec} k}$
