@@ -16,7 +16,7 @@ $$
 
 ## Proof sketch
 
-Restricting $H(s)$ to $\operatorname{span}\{|m\rangle, |m^\perp\rangle\}$ gives a $2 \times 2$ Hermitian matrix of trace $1$ and determinant $s(1 - s)(1 - 1/N)$, yielding eigenvalues $\frac{1 \pm \Delta(s)}{2}$ with $\Delta(s) = \sqrt{1 - 4(1-1/N)s(1-s)}$.
+Let $|m^\perp\rangle = \frac{1}{\sqrt{N-1}}\sum_{x \neq m} |x\rangle$. Restricting $H(s)$ to the invariant subspace $\operatorname{span}\{|m\rangle, |m^\perp\rangle\}$ gives a $2 \times 2$ Hermitian matrix of trace $1$ and determinant $s(1 - s)(1 - 1/N)$, yielding eigenvalues $\frac{1 \pm \Delta(s)}{2}$ with $\Delta(s) = \sqrt{1 - 4(1-1/N)s(1-s)}$.
 
 ## Depends on
 
@@ -29,4 +29,4 @@ Restricting $H(s)$ to $\operatorname{span}\{|m\rangle, |m^\perp\rangle\}$ gives 
 
 ## Sources
 
-- J. Roland and N. J. Cerf, *Quantum search by local adiabatic evolution*, Phys. Rev. A 65 (2002), 042308, Section III. <https://doi.org/10.1103/PhysRevA.65.042308>
+- J. Roland and N. J. Cerf, *Quantum search by local adiabatic evolution*, Phys. Rev. A 65 (2002), 042308, section "Global vs local adiabatic evolution". <https://doi.org/10.1103/PhysRevA.65.042308>
