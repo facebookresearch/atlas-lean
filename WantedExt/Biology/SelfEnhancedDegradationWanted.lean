@@ -53,11 +53,13 @@ noncomputable def powerProfile (D k n j x : ℝ) : ℝ :=
 noncomputable def powerThresholdPosition (D k n j θ : ℝ) : ℝ :=
   (powerAmplitude D k n / θ) ^ (1 / powerExponent n) - powerShift D k n j
 
-/-- Self-enhanced nonlinear morphogen degradation yields an exact power-law steady state
-whose French-flag threshold stays bounded under arbitrarily large source flux, in contrast
-to the unbounded logarithmic drift of linear gradients. See A. Eldar, D. Rosin, B.-Z. Shilo
-and N. Barkai, "Self-Enhanced Ligand Degradation Underlies Robustness of Morphogen
-Gradients", Developmental Cell 5(4) (2003), 635–646, Theoretical Analysis. -/
+/-- For diffusivity `D > 0`, degradation coefficient `k > 0`, cooperativity `n > 1`, source fluxes
+`0 < j₀ < j₀'` and a threshold `0 < θ < c(0)`, where `c` is the power-law profile at flux `j₀`,
+self-enhanced nonlinear morphogen degradation yields an exact power-law steady state whose
+French-flag threshold stays bounded under arbitrarily large source flux, in contrast to the
+unbounded logarithmic drift of linear gradients. See A. Eldar, D. Rosin, B.-Z. Shilo and N. Barkai,
+"Self-Enhanced Ligand Degradation Underlies Robustness of Morphogen Gradients", Developmental Cell
+5(4) (2003), 635–646, Theoretical Analysis. -/
 theorem_wanted selfEnhancedDegradation_robustness (D k n j₀ j₀' θ : ℝ)
     (hD : 0 < D) (hk : 0 < k) (hn : 1 < n) (hj₀ : 0 < j₀) (hj : j₀ < j₀')
     (hθ : 0 < θ) (hθc : θ < powerProfile D k n j₀ 0) :
