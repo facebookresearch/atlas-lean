@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/CurvePointsHeightDegreeAIMAlgebraicNumberTheoryProblem112Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6dbd8944b66eada5e065b682f1b56d8185731a15c74e6ce8f3f9bdcb0732c200", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7aff27d5ce5ab11a329dd509d131163522961f229e99dcdba5a8825f67664e2f"}
+  ]
+}

@@ -1,6 +1,6 @@
 # Upper Bound Three Add Three Thirteenths holds
 
-Wang's row holds: `C₄₆ ≤ 3 + 3/13`.
+The statement that Wang's row holds: `C₄₆ ≤ 3 + 3/13`.
 
 ## Sources
 
