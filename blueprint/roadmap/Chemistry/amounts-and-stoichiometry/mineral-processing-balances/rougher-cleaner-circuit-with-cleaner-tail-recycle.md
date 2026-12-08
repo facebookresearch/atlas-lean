@@ -9,9 +9,9 @@ $$\frac{r_1 r_2}{1 - r_1(1 - r_2)} \in [0, 1].$$
 When $r_1 = 1$ and $r_2 = 0$ the gain is one and there is no finite steady flow. These are fractions of the valuable material; they do
 not determine the gangue or the grades, and flotation kinetics are outside this result.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Scalar recycle, purge and bypass loop](../process-material-balances/scalar-recycle-purge-and-bypass-loop.md)
 
