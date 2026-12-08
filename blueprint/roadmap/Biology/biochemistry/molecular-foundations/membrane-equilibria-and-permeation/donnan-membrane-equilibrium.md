@@ -4,6 +4,10 @@ In a two-compartment Gibbs–Donnan equilibrium, every permeating ion obeys the 
 
 **Setting.** Work in the [two-compartment Gibbs–Donnan equilibrium model](donnan-two-compartment-equilibrium-model.md) with $R, T, F > 0$, membrane potential $\Delta\phi = \phi_2 - \phi_1$, permeating ions $i = 1, \dots, n$ ($z_i \in \mathbb{Z} \setminus \{0\}$, $c_{i,1}, c_{i,2} > 0$), and impermeant charge equivalents $Q_1, Q_2$.
 
+Initially compartment 1 contains NaCl at concentration $c_1>0$ and compartment 2 contains $\mathrm{R^+Cl^-}$ at $c_2\ge0$. At equilibrium a concentration $\alpha$ of NaCl has moved from 1 to 2:
+
+$$\text{1: }[\mathrm{Na^+}]=[\mathrm{Cl^-}]=c_1-\alpha;\qquad \text{2: }[\mathrm{Na^+}]=\alpha,\ [\mathrm{R^+}]=c_2,\ [\mathrm{Cl^-}]=c_2+\alpha.$$
+
 **Theorem.**
 
 1. *Multi-ion Gibbs–Donnan ratio law.* For every permeating ion species $i \in \{1, \dots, n\}$,
@@ -18,7 +22,7 @@ In a two-compartment Gibbs–Donnan equilibrium, every permeating ion obeys the 
     \left(\frac{c_{i,2}}{c_{i,1}}\right)^{1/z_i} = \exp\!\left(-\frac{F\,\Delta\phi}{R T}\right) \qquad (i = 1, \dots, n).
     $$
 
-2. *Uni-univalent product rule and closed-form transfer.* In the equal-volume uni-univalent specialization ($V_1 = V_2 > 0$, $\mathrm{Na}^+$ and $\mathrm{Cl}^-$ with $Q_1 = 0$, $Q_2 = c_2 \ge 0$, initial NaCl concentration $c_1 > 0$ in compartment 1), under the $\alpha$-parametrization there exists a membrane potential $\Delta\phi$ satisfying both ions' electrochemical equilibria if and only if the Donnan product rule holds:
+2. *Uni-univalent product rule and closed-form transfer.* In the equal-volume uni-univalent specialization ($V_1 = V_2 > 0$, $\mathrm{Na}^+$ and $\mathrm{Cl}^-$ with $Q_1 = 0$, $Q_2 = c_2 \ge 0$, initial NaCl concentration $c_1 > 0$ in compartment 1), with the set-up above, equality of the electrochemical potentials of $\mathrm{Na}^+$ and of $\mathrm{Cl}^-$ across the membrane implies the Donnan product rule:
 
     $$
     c_{\mathrm{Na},1}\,c_{\mathrm{Cl},1} = c_{\mathrm{Na},2}\,c_{\mathrm{Cl},2}, \qquad (c_1 - \alpha)^2 = \alpha(c_2 + \alpha),
@@ -50,10 +54,11 @@ In a two-compartment Gibbs–Donnan equilibrium, every permeating ion obeys the 
 - [Two-compartment Gibbs–Donnan equilibrium model](donnan-two-compartment-equilibrium-model.md)
 - [For zF ≠ 0, equal electrochemical potentials iff the Nernst voltage](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential-eq-iff.md)
 
-## Proof sketch
+## Expansion
 
-Applying [for zF ≠ 0, equal electrochemical potentials iff the Nernst voltage](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential-eq-iff.md) with compartment 2 as inside and compartment 1 as outside gives $\Delta\phi = \frac{RT}{z_i F}\ln(c_{i,1}/c_{i,2})$ for every permeating ion $i$. Multiplying by $-z_i F/(RT)$, exponentiating, and taking the $1/z_i$ power yields part 1. In the equal-volume uni-univalent specialization ($z_{\mathrm{Na}} = +1$, $z_{\mathrm{Cl}} = -1$), equating the two ratios in part 1 gives the Donnan product rule $(c_1 - \alpha)^2 = \alpha(c_2 + \alpha)$ (equivalently Waniewski et al. Eqs. (40), (47)–(48) at $B = 1$, $\phi_{\mathrm{np},1} = 0$, $\phi_{\mathrm{np},2} = c_2/c_1$, which give $x = c_1/(c_1 + c_2)$). Expanding cancels $\alpha^2$ and leaves $c_1^2 = (2 c_1 + c_2)\alpha$, giving the unique root $\alpha = c_1^2/(2 c_1 + c_2) \in (0, c_1)$ and part 2. Finally, $(c_1 - \alpha)/\alpha = (c_1 + c_2)/c_1 = 1 + c_2/c_1$, which substituted into part 1 for $\mathrm{Na}^+$ gives part 3.
+Remaining decomposition before the page can be marked ready: one page each for the multi-ion ratio law, the uni-univalent product rule and salt transfer, and the uni-univalent membrane potential, each resting on a source whose text states it.
 
 ## Sources
 
 - J. Waniewski, M. Pietribiasi and L. Pstras, "Calculation of the Gibbs–Donnan factors for multi-ion solutions with non-permeating charge on both sides of a permselective membrane", *Scientific Reports* 11 (2021), 22150, <https://doi.org/10.1038/s41598-021-00899-y> (PMC8589849): section "The Gibbs–Donnan theory for multi-ion solutions", Eqs. (1)–(4) and (7) (Nernst potential and common valence-normalized Gibbs–Donnan ratio); section "Equilibrium distribution of permeating ions among compartments", Eqs. (34)–(40) and (46)–(48) (closed-form mass-balanced uni-univalent equilibrium).
+- M. J. Blandamer and J. C. R. Reis, *Topics in Thermodynamics of Solutions and Liquid Mixtures*, LibreTexts, Section 1.14.21 "Donnan Membrane Equilibria" (read at [chem.libretexts.org](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Topics_in_Thermodynamics_of_Solutions_and_Liquid_Mixtures/01%3A_Modules/1.24%3A_Misc/1.14.21%3A_Donnan_Membrane_Equilibria)): the two-compartment set-up at common $T$ and $p$, the chemical-potential equality, the product relation, Donnan's equation $\alpha^{\mathrm{eq}}/c_1=c_1/(2c_1+c_2)$ and its footnote derivation (the membrane potential is not stated in this section).
