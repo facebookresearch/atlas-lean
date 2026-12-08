@@ -19,8 +19,9 @@ import Mathlib.Tactic.Ring
 Baker, Gibbons and Murphy's model of a relational contract between an upstream party, who takes
 costly actions and produces a good with an asset, and a downstream party, who owns the asset under
 employment. Each period the good's value to the downstream party is `Q_H` or `Q_L` and its value
-in an alternative use is `P_H` or `P_L`, with probabilities `q(a)` and `p(a)` of the high values
-under the upstream party's actions `a`, and both parties discount at the interest rate `r`. A
+in an alternative use is `P_H` or `P_L`, with weights `q(a)` and `p(a)` of the high values
+(probabilities in the source) under the upstream party's actions `a`, and both parties discount
+at the interest rate `r`. A
 relational-employment contract pays a salary `s` each period and a bonus `b_{ij}` when
 `(Q, P) = (Q_i, P_j)`; it is self-enforcing when neither party prefers to renege on a bonus, a
 party that reneges triggering spot governance forever, under the ownership that is then
@@ -50,7 +51,7 @@ The payoffs are the source's expectations under given actions: the spot-outsourc
 `U_SO` and `D_SO` of the price `(Q_i + P_j) / 2` (its (2) and (3)), the spot-employment payoffs
 `U_SE = 0` and `D_SE = Q_L`, and the relational-employment payoffs `U_RE` and `D_RE` (its (4) and
 (5)). The theorem holds for any actions `a^SO` and `a^RE`, in particular for the upstream party's
-optimal ones, and uses no property of the values, the probabilities or the cost: the salary moves
+optimal ones, and uses no property of the values, the weights or the cost: the salary moves
 `U_RE` and `D_RE` in opposite directions and leaves their sum `S_RE` unchanged, so it only shifts
 slack between the two parties' constraints.
 
@@ -74,7 +75,8 @@ inductive Level
 
 -- The environment: the values `Q_L, Q_H` of the good to the downstream party and `P_L, P_H` in its
 -- alternative use, the interest rate `r`, and, for the upstream party's actions `a`, the cost
--- `c(a)` and the probabilities `q(a)` and `p(a)` of the high values `Q_H` and `P_H`.
+-- `c(a)` and the weights `q(a)` and `p(a)` of the high values `Q_H` and `P_H` (probabilities in
+-- the source).
 structure Model (Act : Type*) where
   QL : ℝ
   QH : ℝ
@@ -89,8 +91,8 @@ namespace Model
 
 variable {Act : Type*} (M : Model Act)
 
--- The probability `Pr(Q_i, P_j | a)` of the realization `(Q_i, P_j)`, the two values being
--- independent given the actions.
+-- The weight `w_{ij}(a)` of the realization `(Q_i, P_j)`, the product of the weights of its two
+-- values (in the source, its probability, the two values being independent given the actions).
 def prob (a : Act) (i j : Level) : ℝ :=
   (match i with
     | .high => M.q a
@@ -122,7 +124,7 @@ def dSE : ℝ := M.QL
 def sSE : ℝ := M.QL
 
 -- The upstream party's expected payoff under the relational-employment contract `(s, {b_{ij}})`,
--- `U_RE = s + ∑_{i,j} b_{ij} Pr(Q_i, P_j | a) - c(a)`.
+-- `U_RE = s + ∑_{i,j} b_{ij} w_{ij}(a) - c(a)`.
 def uRE (b : Level → Level → ℝ) (a : Act) (s : ℝ) : ℝ :=
   s + (b .high .high * M.prob a .high .high + b .high .low * M.prob a .high .low +
     b .low .high * M.prob a .low .high + b .low .low * M.prob a .low .low) - M.c a
@@ -240,16 +242,18 @@ theorem exists_salary_iff (r : ℝ) (hr : 0 < r) (b : Level → Level → ℝ) (
 /-- **Self-enforcing relational employment contracts.** An upstream and a downstream party, both
 risk neutral with interest rate `r > 0` per period, trade a good produced each period with an
 asset. Under the upstream party's actions `a`, at cost `c(a)`, the good's value to the downstream
-party is `Q_H` with probability `q(a)` and `Q_L` otherwise, and its value in an alternative use is
-`P_H` with probability `p(a)` and `P_L` otherwise, independently; write `ΔQ = Q_H - Q_L` and
-`ΔP = P_H - P_L`. Under spot outsourcing with the actions `a^SO` the price is `(Q_i + P_j) / 2`,
+party is `Q_H` or `Q_L` and its value in an alternative use is `P_H` or `P_L`, with real weights
+`q(a)` and `p(a)` of the high values; the realization `(Q_i, P_j)` has the weight `w_{ij}(a)`, the
+product of `q(a)` or `1 - q(a)` (for `i = H` or `L`) and `p(a)` or `1 - p(a)` (for `j = H` or `L`).
+Write `ΔQ = Q_H - Q_L` and `ΔP = P_H - P_L`. Under spot outsourcing with the actions `a^SO`
+the price is `(Q_i + P_j) / 2`,
 so the upstream party gets `U_SO = (1/2)[Q_L + q ΔQ] + (1/2)[P_L + p ΔP] - c` and the downstream
 party `D_SO = (1/2)[Q_L + q ΔQ] - (1/2)[P_L + p ΔP]`, with `q, p, c` at `a^SO`, and the surplus is
 `S_SO = Q_L + q(a^SO) ΔQ - c(a^SO)`; under spot employment the upstream party gets `U_SE = 0`, the
 downstream party `D_SE = Q_L`, and the surplus is `S_SE = Q_L`. A relational-employment contract
 `(s, {b_{ij}})`, under which the downstream party owns the asset, pays the salary `s` each period
 and the bonus `b_{ij}` when `(Q, P) = (Q_i, P_j)`, `i, j ∈ {H, L}`; with the actions `a^RE` the
-upstream party gets `U_RE = s + ∑_{i,j} b_{ij} Pr(Q_i, P_j | a^RE) - c(a^RE)`, the downstream
+upstream party gets `U_RE = s + ∑_{i,j} b_{ij} w_{ij}(a^RE) - c(a^RE)`, the downstream
 party `D_RE = Q_L + q(a^RE) ΔQ - (U_RE + c(a^RE))`, and the surplus is
 `S_RE = Q_L + q(a^RE) ΔQ - c(a^RE)`. With trigger strategies, a party that reneges triggers spot
 governance forever, under an ownership that is then efficient: if the downstream party keeps the
@@ -262,8 +266,10 @@ self-enforcing if and only if
 
 Source's version: Baker, Gibbons and Murphy take `P_L < P_H < Q_L < Q_H`, actions a vector with
 `c(0) = q(0) = p(0) = 0`, `q` and `p` probabilities, and `a^SO` and `a^RE` the upstream party's
-optimal actions under spot outsourcing and under the contract; the theorem holds without these
-assumptions, for any values, functions and actions, and is stated here without them.
+optimal actions under spot outsourcing and under the contract, and treat the strict cases
+`S_SE > S_SO` (the asset is kept) and `S_SO > S_SE` (it is sold); the theorem holds without these
+assumptions, for any values, functions and actions, and also when `S_SE = S_SO`, with either
+ownership, and is stated here without them.
 
 Source: G. Baker, R. Gibbons and K. J. Murphy, *Relational contracts and the theory of the
 firm*, Quarterly Journal of Economics 117(1) (2002) 39–84; numbering of the authors' version,
