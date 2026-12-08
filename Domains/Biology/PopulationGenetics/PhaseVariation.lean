@@ -119,8 +119,8 @@ y \mapsto \frac{(\pi T)(y)\, \gamma(y)}{\sum_z \gamma(z)\, (\pi T)(z)},$$
 
 where $T$ is the mutation matrix (`mutationMatrix`) and $I_\gamma = \mathrm{diag}(\gamma)$ (with
 a quotient by $0$ read as $0$). Mutation acts first, then each genotype is reweighted by its
-fitness and the result is normalized. When $\pi$ is a genotype distribution, $0 < p_i, q_i < 1$
-and every $\gamma(y) > 0$, the image is again a genotype distribution.
+fitness and the result is normalized. When $\pi$ is the genotype distribution of the population,
+$0 < p_i, q_i < 1$ and every $\gamma(y) > 0$, the image is the distribution one generation later.
 
 Source: C. D. Bayliss, C. Fallaize, R. Howitt and M. V. Tretyakov, "Mutation and Selection in
 Bacteria: Modelling and Calibration", Bulletin of Mathematical Biology 81 (2019), 639–675,
@@ -394,8 +394,8 @@ distribution if its entries are nonnegative and sum to one.
     $\pi^{\infty,1}_{\mathrm{sel},i}$ is $-(p_i + q_i) + \sqrt{(p_i + q_i)^2} = 0$.
 
 Source's version: Bayliss et al. take every $\gamma(y) \ge 1$, and every
-$\gamma_i^1, \gamma_i^2 \ge 1$ with $\min(\gamma_i^1, \gamma_i^2) = 1$ (pp. 10–11); they prove that
-the limit in item 2 exists for every initial distribution (Proposition 2.2) and that it does not
+$\gamma_i^1, \gamma_i^2 \ge 1$ with $\min(\gamma_i^1, \gamma_i^2) = 1$ (p. 10). They state that the
+limit in item 2 exists for every initial distribution (Proposition 2.2), and prove that it does not
 depend on the initial distribution under the extra hypothesis that some number of steps of the
 model contracts the $\ell^1$ distance between distributions by a factor $c < 1$
 (Proposition 2.3). Here the limit never depends on the initial distribution, and the stationary
