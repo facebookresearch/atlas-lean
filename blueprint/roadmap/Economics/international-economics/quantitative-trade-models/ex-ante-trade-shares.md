@@ -29,4 +29,4 @@ No page.
 
 ## Sources
 
-- C. Arkolakis, A. Costinot and A. Rodríguez-Clare, "New trade models, same old gains?", *American Economic Review* 102(1):94–130, 2012, <https://doi.org/10.1257/aer.102.1.94>: Proposition 2, (11)–(12), p. 105, and its proof in the Appendix, pp. 127–128, (B1)–(B5). This page states the hypothesis $\tau'_{jj} = \tau_{jj}$ (country $j$'s domestic trade cost is unchanged) explicitly in part 2. Part 3 is stated for every $i$; for $i \ne j$ it is (12). Read in the published version.
+- C. Arkolakis, A. Costinot and A. Rodríguez-Clare, "New trade models, same old gains?", *American Economic Review* 102(1):94–130, 2012, <https://doi.org/10.1257/aer.102.1.94>: Proposition 2, (11)–(12), p. 105, and its proof in the Appendix, pp. 127–128, (B1)–(B5). This page states the hypothesis $\tau'_{jj} = \tau_{jj}$ (country $j$'s domestic trade cost is unchanged) explicitly in part 2. Read in the published version.

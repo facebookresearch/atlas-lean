@@ -17,4 +17,4 @@ None beyond the statement prerequisites.
 
 ## Sources
 
-- F. Robert-Nicoud, "The structure of simple ‘New Economic Geography’ models (or, On identical twins)", *Journal of Economic Geography* 5(2):201–234, 2005, <https://doi.org/10.1093/jnlecg/lbh037>: Section 2.6, Step 1, equation (16) ("multiply both sides of the wage equations in (11) by $w_j^{1-\sigma}$ and the result follows readily by using the income and price index equations"). The page writes the computation out. (Read in the published version.)
+- F. Robert-Nicoud, "The structure of simple ‘New Economic Geography’ models (or, On identical twins)", *Journal of Economic Geography* 5(2):201–234, 2005, <https://doi.org/10.1093/jnlecg/lbh037>: Section 2.6, Step 1, equation (16) ("multiply both sides of the wage equations in (11) by $w_j^{1-\sigma}$ and the result follows readily by using the income and price index equations"). (Read in the published version.)
