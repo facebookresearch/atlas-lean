@@ -19,7 +19,7 @@ $$
 
 A state is **acceptable** if $\nu\ge0$ and $\Delta\ge0$ (correlations are limits of variances).
 
-**Theorem (Touboul–Ermentrout, Theorem 2).** The one-population infinite-size model has no acceptable asymptotically stable fixed point with $\Delta>0$; in particular none is exponentially stable, the stability notion the source's proof uses ("This fixed point is never exponentially stable"). Lyapunov stability is not excluded in the degenerate case below. Precisely, a fixed point with $\Delta\ne0$ requires $wf'(s^*)=\alpha$ at $s^*=w\nu^*+I$; if $f''(s^*)\ne0$ it is unique on that line,
+**Theorem (Touboul–Ermentrout, Theorem 2).** The one-population infinite-size model has no acceptable asymptotically stable fixed point with $\Delta>0$; in particular none is exponentially stable. Precisely, a fixed point with $\Delta\ne0$ requires $wf'(s^*)=\alpha$ at $s^*=w\nu^*+I$; if $f''(s^*)\ne0$ it is unique on that line,
 
 $$
 \Delta^*=\frac{2\big(\alpha\nu^*-f(s^*)\big)}{w^2f''(s^*)},
@@ -31,17 +31,17 @@ $$
 \begin{pmatrix}\tfrac12 f^{(3)}(s^*)w^3\Delta^* & \tfrac12 f''(s^*)w^2\\ 2f''(s^*)w^2\Delta^* & 0\end{pmatrix}
 $$
 
-has determinant $-f''(s^*)^2w^4\Delta^*<0$ whenever $\Delta^*>0$, so the fixed point is a saddle; if $f''(s^*)=0$ and also $\alpha\nu^*=f(s^*)$, there is a line of non-hyperbolic fixed points with a zero eigenvalue, while if $f''(s^*)=0$ and $\alpha\nu^*\ne f(s^*)$ there is no fixed point with $\Delta\ne0$ (for logistic $f$, $\alpha=1$, $w=4$, $I=0$: $wf'(0)=1$ and $f''(0)=0$, but $\dot\nu=f(0)=\tfrac12$ on the line $\nu=0$). In the degenerate case the line can be acceptable and attracting: for logistic $f$, $\alpha=1$, $w=4$ and $I=-2$, the point $s^*=0$ has $wf'(0)=\alpha$, $f''(0)=0$ and $\alpha\nu^*=f(0)=\tfrac12$, so every $(\tfrac12,\Delta)$ is a fixed point; since $f^{(3)}(0)=-\tfrac18$, the Jacobian there is $\mathrm{diag}(-4\Delta,0)$, so for $\Delta>0$ the line is normally attracting and its points are Lyapunov stable but not asymptotically stable.
+has determinant $-f''(s^*)^2w^4\Delta^*<0$ whenever $\Delta^*>0$, so the fixed point is a saddle; if $f''(s^*)=0$ and also $\alpha\nu^*=f(s^*)$, there is a line of non-hyperbolic fixed points with a zero eigenvalue, while if $f''(s^*)=0$ and $\alpha\nu^*\ne f(s^*)$ there is no fixed point with $\Delta\ne0$.
 
-**Consequence.** Assume $f''(s^*)\ne0$ at every $s^*$ with $wf'(s^*)=\alpha$. By Poincaré index arguments there are then no acceptable limit cycles either (a cycle in $\{\Delta>0\}$ would have to enclose fixed points of total index $+1$, but all such points are saddles of index $-1$). Hence, under this assumption, in one population the only stable behaviors are the uncorrelated stable equilibria of the scalar WC equation (in the degenerate example above, the Lyapunov stable points of the attracting line with $\Delta>0$ are a further, non-generic exception); genuinely correlation-induced attractors (new cycles with roughly half the WC period, extra bistability) require at least two populations.
+## Remarks
+
+**The source's version.** J. D. Touboul and G. B. Ermentrout, arXiv:1008.2839v2, Section 2.2.1, Theorem 2: "In the one population infinite size system, there does not exist any acceptable stable fixed point with strictly positive correlation $\Delta$." This claim does not hold when stable means Lyapunov stable and $f''(s^*) = 0$; see the description for a counterexample. In the proof of Theorem 2, for the degenerate case: "In a very particular case (for precisely tuned values of the parameters), one can hence have $f''(w\nu^*+I) = 0$." and "This fixed point is never exponentially stable, since in that case the Jacobian matrix has a zero eigenvalue".
+
+**The source's claims beyond the statement above.** Section 2.2.1, after the proof of Theorem 2: "In conclusion, there are no acceptable limit cycles and all acceptable fixed points are saddles. Thus, the only stable behavior are the uncorrelated stationary states of the scalar WC equation." This claim does not hold when $f''(s^*) = 0$; see the description for a counterexample.
 
 ## Depends on
 
 - [Stability of uncorrelated Wilson–Cowan solutions in the infinite-size moment model](stability-of-uncorrelated-wilson-cowan-solutions-in-the-infinite-size-moment-model.md)
-
-## Proof sketch
-
-Setting $\dot\Delta=0$ with $\Delta\neq0$ pins $\nu^*$ by $wf'(w\nu^*+I)=\alpha$ independently of $\Delta$, and then the mean equation is linear in $\Delta$, with coefficient $\tfrac12 f''(s^*)w^2$ and constant term $f(s^*)-\alpha\nu^*$; when $f''(s^*)=0$ it has a solution only if that constant term vanishes, and then every $\Delta$ solves it. Using $wf'(s^*)=\alpha$ to simplify the linearization kills the $(2,2)$ entry, and the off-diagonal product $f''(s^*)^2w^4\Delta^*$ makes the determinant negative for every positive correlation.
 
 ## Sources
 
