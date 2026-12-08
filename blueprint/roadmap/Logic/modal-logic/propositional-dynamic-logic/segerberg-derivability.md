@@ -19,21 +19,9 @@ all programs and $\varphi,\psi$ over all formulas; Boolean connectives other tha
 and falsity are classical abbreviations. Generalization is a rule of theoremhood, not a rule
 for an assumption true only at the current world.
 
-## Remarks
+## Expansion
 
-Cornell CS 6861 Handout B, §2, pp. 4–5, states these axioms with $\langle\alpha\rangle$ primitive and
-$[\alpha]\varphi$ as $\neg\langle\alpha\rangle\neg\varphi$:
-$\langle\alpha\rangle\varphi \wedge [\alpha]\psi \to \langle\alpha\rangle(\varphi \wedge \psi)$,
-$\langle\alpha\rangle(\varphi \vee \psi) \leftrightarrow \langle\alpha\rangle\varphi \vee \langle\alpha\rangle\psi$,
-$\langle\alpha \cup \beta\rangle\varphi \leftrightarrow \langle\alpha\rangle\varphi \vee \langle\beta\rangle\varphi$,
-$\langle\alpha;\beta\rangle\varphi \leftrightarrow \langle\alpha\rangle\langle\beta\rangle\varphi$,
-$\langle\psi?\rangle\varphi \leftrightarrow \psi \wedge \varphi$,
-$\varphi \vee \langle\alpha\rangle\langle\alpha^*\rangle\varphi \to \langle\alpha^*\rangle\varphi$ and
-$\langle\alpha^*\rangle\varphi \to \varphi \vee \langle\alpha^*\rangle(\neg\varphi \wedge \langle\alpha\rangle\varphi)$,
-with the same two rules. Its Theorem 3(ii)–(viii) and (xiii), p. 5, derives the schemata above
-in that system, and p. 6 calls Theorem 3(ii)–(viii) the modal duals of those axioms.
-
-## Depends on
+Statement prerequisites:
 
 - [PDL formulas](propositional-dynamic-logic-pdl/formula.md)
 - [PDL programs](propositional-dynamic-logic-pdl/program.md)
