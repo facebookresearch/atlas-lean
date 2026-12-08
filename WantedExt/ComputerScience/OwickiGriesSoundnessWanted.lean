@@ -89,8 +89,9 @@ noncomputable def Command.atomics {State : Type u} :
   | .loop _ _ _ body => body.atomics
   | .await pre guard body => [(pre ∩ guard, body.eval)]
 
-/-- Every atomic action of one component preserves every assertion of each other outline,
-including its final postcondition. -/
+/-- Every atomic action of one component, started in a state that satisfies both its own effective
+precondition and an assertion of another component's outline (that outline's final postcondition
+included), ends in a state satisfying that assertion. -/
 def InterferenceFree {State : Type u} {n : Nat}
     (program : Fin n → Command State) (post : Fin n → Set State) : Prop :=
   ∀ i j, i ≠ j → ∀ assertion ∈ post j :: (program j).assertions,
