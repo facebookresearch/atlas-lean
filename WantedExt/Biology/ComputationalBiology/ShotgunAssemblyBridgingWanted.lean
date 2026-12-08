@@ -17,9 +17,9 @@ its bridging form replaces the length comparison by the weaker requirement that 
 repeats stay unbridged, and keeps the same conclusion: another sequence of the same length carries
 exactly the same reads.
 
-The statement here assumes that the repeated factor is nonempty, that the copies of the repeat
-are pairwise disjoint and lie inside the sequence (through `IsTripleRepeat`), that every read
-starts early enough to have its `L` letters inside the sequence, and that `2 ≤ L`. The
+The triple-repeat statement assumes that the repeated factor is nonempty, that the copies of the
+repeat are pairwise disjoint and lie inside the sequence (through `IsTripleRepeat`), that every
+read starts early enough to have its `L` letters inside the sequence, and that `2 ≤ L`. The
 triple-repeat statement assumes in addition that the letters following the first two copies
 differ, which is what makes the exchange of the two gaps change the sequence. The conclusion
 gives a different sequence of the same length together with a list of starting positions in it,
@@ -32,8 +32,8 @@ or below the critical length, where no read can reach across a copy, in
 (`exists_confusable_of_interleaved` and `exists_confusable_of_tripleRepeat`).
 `exists_confusable_of_unbridged_interleaved` is proved in
 `Domains.Biology.ComputationalBiology.ShotgunAssemblyBridgingExistsConfusableOfUnbridgedInterleaved`.
-What is deferred here is the general case for a triple repeat, in which reads may be longer than
-the repeats and the exchange has to be followed through the positions of the individual
+What is deferred here is the general case for the triple repeat, in which reads may be longer
+than the repeats and the exchange has to be followed through the positions of the individual
 unbridged reads rather than through the whole window multiset.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
