@@ -28,12 +28,14 @@ open scoped Topology NNReal ProbabilityTheory Matrix Matrix.Norms.Frobenius
 
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
-/-- The source's change of coordinates at a stable focus. -/
+/-- The source's change of coordinates at a stable focus: the matrix
+`!![-ω, M 0 0 + lam; 0, M 1 0]`, with rows `(-ω, m₁₁ + λ)` and `(0, m₂₁)`. -/
 def focusBasis (M : Matrix (Fin 2) (Fin 2) ℝ) (lam ω : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   !![-ω, M 0 0 + lam; 0, M 1 0]
 
-/-- Noise acting only on the potassium gating coordinate. -/
+/-- The diffusion matrix `!![0, 0; 0, σ]`: noise of amplitude `σ` acting only on the second
+(potassium gating) coordinate. -/
 def gatingNoise (σ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![0, 0; 0, σ]
 
 /-- Positive-angle rotation, using Mathlib's conformal matrix. -/
@@ -41,13 +43,15 @@ noncomputable def rotationMatrix (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.planeConformalMatrix (Real.cos θ) (Real.sin θ)
     (by rw [Real.cos_sq_add_sin_sq]; exact one_ne_zero)
 
-/-- Covariance of the diffusion after the source's change of coordinates. -/
+/-- The covariance `Q⁻¹ * G * Gᵀ * (Q⁻¹)ᵀ` of the diffusion after the source's change of
+coordinates, where `Q = focusBasis M lam ω` and `G = gatingNoise σ`. -/
 noncomputable def transformedCovariance (M : Matrix (Fin 2) (Fin 2) ℝ)
     (lam ω σ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   (focusBasis M lam ω)⁻¹ * gatingNoise σ * (gatingNoise σ)ᵀ *
     ((focusBasis M lam ω)⁻¹)ᵀ
 
-/-- Positive square-root normalization of the averaged diffusion covariance. -/
+/-- The averaging scale `√(trace B / 2)` (the nonnegative real square root), where
+`B = transformedCovariance M lam ω σ`. -/
 noncomputable def averagingScale (M : Matrix (Fin 2) (Fin 2) ℝ) (lam ω σ : ℝ) : ℝ :=
   Real.sqrt ((transformedCovariance M lam ω σ).trace / 2)
 
@@ -59,13 +63,15 @@ noncomputable def linearCovariance (M G : Matrix (Fin 2) (Fin 2) ℝ)
     NormedSpace.exp ((s - u) • M) * G * Gᵀ *
       (NormedSpace.exp ((t - u) • M))ᵀ
 
-/-- Stochastic averaging for the linearized Morris–Lecar diffusion near its stable focus.
-For any sequence of stable-focus matrices with eigenvalues `-λ n ± i ω n`, positive
-`λ n`, `ω n`, and gating-noise amplitudes `σ n`, assume `λ n / ω n → 0`. The eigenvalue
-condition is expressed by the real trace and determinant identities. The source's
-`Q n = focusBasis (M n) (lam n) (ω n)` is invertible and conjugates the drift to a damped
-clockwise rotation. Its averaged covariance has the stated positive normalization and
-closed form.
+/-- Stochastic averaging for the linearized Morris–Lecar diffusion near its stable focus. For any
+sequence of stable-focus matrices with eigenvalues `-λ n ± i ω n`, positive `λ n`, `ω n`, and
+gating-noise amplitudes `σ n`, assume `λ n / ω n → 0`. The eigenvalue condition is expressed by the
+real trace and determinant identities. The source's `Q n = focusBasis (M n) (lam n) (ω n)` is
+invertible and conjugates the drift to the damped clockwise rotation
+`(Q n)⁻¹ * M n * Q n = !![-lam n, ω n; -ω n, -lam n]`. With
+`B n = transformedCovariance (M n) (lam n) (ω n) (σ n)`, the scale
+`τ n = averagingScale (M n) (lam n) (ω n) (σ n)` is positive and
+`τ n ^ 2 = trace (B n) / 2 = -(σ n ^ 2 * M n 0 1) / (2 * ω n ^ 2 * M n 1 0)`.
 
 The linear SDE is specified by its equivalent continuous Gaussian solution law:
 `hXGaussian`, `hXMean`, and `hXCovariance` give joint Gaussianity, the matrix-exponential
@@ -76,11 +82,13 @@ The limit's joint Gaussianity, mean, and coordinate cross-covariances specify th
 standard two-dimensional OU law from the same arbitrary fixed `x`, including independent
 coordinate noises. These conditions specify laws rather than assuming averaging.
 
-On every finite interval `[0,T]`, the specified rescaled paths `U n` converge in law to
-this OU process in `C([0,T], Plane)`, whose compact-open topology is the uniform topology.
-The final identity reconstructs the original process exactly from `U n` at slow time;
-replacing `U n` by its OU limit is the distributional meaning of
-`X_t ≈ (τ / √λ) Q R_{-ωt} S_{λt}`, not an exact equality with `S` or a pathwise limit.
+The initial state is `X n 0 = (τ n / √(lam n)) • Q n x`, and almost surely
+`U n t = (√(lam n) / τ n) • (rotationMatrix (ω n * t / lam n) * (Q n)⁻¹) (X n (t / lam n))` for
+`t ∈ [0,T]`, so `U n 0 = x`. On every finite interval `[0,T]`, these paths `U n` converge in law to
+this OU process in `C([0,T], Plane)`, whose compact-open topology is the uniform topology. The final
+identity reconstructs the original process exactly from `U n` at slow time; replacing `U n` by its
+OU limit is the distributional meaning of `X_t ≈ (τ / √λ) Q R_{-ωt} S_{λt}`, not an exact equality
+with `S` or a pathwise limit.
 
 Source: Susanne Ditlevsen and Priscilla Greenwood, "The Morris–Lecar neuron model embeds
 a leaky integrate-and-fire model", Journal of Mathematical Biology 67 (2013), 239–259,
