@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -475,29 +475,63 @@ private lemma discriminant_qExpansion_coeff_zero :
     (qExpansion 1 ModularForm.discriminant).coeff 0 = 0 :=
   CuspFormClass.qExpansion_coeff_zero CuspForm.discriminant one_pos one_mem_strictPeriods_SL
 
-private lemma triangular_aux (m : ℕ) :
+section SubfieldCoeff
+
+variable (k : Subfield ℂ)
+
+private lemma kCoeff_mul {p q : PowerSeries ℂ} (hp : ∀ n : ℕ, p.coeff n ∈ k)
+    (hq : ∀ n : ℕ, q.coeff n ∈ k) : ∀ n : ℕ, (p * q).coeff n ∈ k := by
+  intro n
+  rw [PowerSeries.coeff_mul]
+  exact sum_mem fun ij _ => mul_mem (hp ij.1) (hq ij.2)
+
+private lemma kCoeff_pow {p : PowerSeries ℂ} (hp : ∀ n : ℕ, p.coeff n ∈ k) (m : ℕ) :
+    ∀ n : ℕ, (p ^ m).coeff n ∈ k := by
+  induction m with
+  | zero =>
+    intro n
+    rw [pow_zero, PowerSeries.coeff_one]
+    split <;> simp [one_mem, zero_mem]
+  | succ m ih =>
+    rw [pow_succ]
+    exact kCoeff_mul k ih hp
+
+private lemma kCoeff_of_rat {p : PowerSeries ℂ} (hp : ∀ n : ℕ, ∃ q : ℚ, p.coeff n = (q : ℂ)) :
+    ∀ n : ℕ, p.coeff n ∈ k := by
+  intro n
+  obtain ⟨q, hq⟩ := hp n
+  rw [hq]
+  exact SubfieldClass.ratCast_mem k q
+
+private lemma kCoeff_E4 : ∀ n : ℕ, (qExpansion 1 E₄).coeff n ∈ k :=
+  kCoeff_of_rat k (ratCoeff_E (by norm_num) (by decide))
+
+private lemma kCoeff_discriminant : ∀ n : ℕ, (qExpansion 1 ModularForm.discriminant).coeff n ∈ k :=
+  kCoeff_of_rat k ratCoeff_discriminant
+
+/-- Triangularity of `E₄ ^ (3 * i) * Δ ^ (m - i)` for a subfield `k` of `ℂ`: if `d ≤ m` and every
+q-expansion coefficient of `∑ i ∈ range (d + 1), C (c i) * E₄ ^ (3 * i) * Δ ^ (m - i)` lies in
+`k`, then `c i ∈ k` for every `i ≤ d`. -/
+private lemma triangular_coeff_mem_of_series_coeff_mem (m : ℕ) :
     ∀ d : ℕ, d ≤ m → ∀ c : ℕ → ℂ,
-      (∀ n : ℕ, ∃ q : ℚ, (∑ i ∈ Finset.range (d + 1),
+      (∀ n : ℕ, (∑ i ∈ Finset.range (d + 1),
         PowerSeries.C (c i) * (qExpansion 1 E₄) ^ (3 * i) *
-          (qExpansion 1 ModularForm.discriminant) ^ (m - i)).coeff n = (q : ℂ)) →
-      ∀ i : ℕ, i ≤ d → ∃ q : ℚ, c i = (q : ℂ) := by
+          (qExpansion 1 ModularForm.discriminant) ^ (m - i)).coeff n ∈ k) →
+      ∀ i : ℕ, i ≤ d → c i ∈ k := by
   intro d
   induction d with
   | zero =>
     intro _ c hser i hi
     obtain rfl : i = 0 := Nat.le_zero.mp hi
-    obtain ⟨q, hq⟩ := hser m
-    refine ⟨q, ?_⟩
-    rw [Finset.sum_range_one, Nat.mul_zero, pow_zero, mul_one, Nat.sub_zero,
+    have hq := hser m
+    rwa [Finset.sum_range_one, Nat.mul_zero, pow_zero, mul_one, Nat.sub_zero,
       coeff_mul_pow_at_order discriminant_qExpansion_coeff_zero,
       ModularForm.discriminant_qExpansion_coeff_one, one_pow, mul_one,
       PowerSeries.coeff_zero_C] at hq
-    exact hq
   | succ d ihd =>
     intro hd1 c hser
-    have htop : ∃ q : ℚ, c (d + 1) = (q : ℂ) := by
-      obtain ⟨q, hq⟩ := hser (m - (d + 1))
-      refine ⟨q, ?_⟩
+    have htop : c (d + 1) ∈ k := by
+      have hq := hser (m - (d + 1))
       rw [Finset.sum_range_succ, map_add] at hq
       have hlow : (∑ i ∈ Finset.range (d + 1),
           PowerSeries.C (c i) * (qExpansion 1 E₄) ^ (3 * i) *
@@ -506,44 +540,66 @@ private lemma triangular_aux (m : ℕ) :
         refine Finset.sum_eq_zero fun i hi' => ?_
         rw [Finset.mem_range] at hi'
         exact coeff_mul_pow_eq_zero_of_lt discriminant_qExpansion_coeff_zero (by omega)
-      rw [hlow, zero_add, coeff_mul_pow_at_order discriminant_qExpansion_coeff_zero,
+      rwa [hlow, zero_add, coeff_mul_pow_at_order discriminant_qExpansion_coeff_zero,
         ModularForm.discriminant_qExpansion_coeff_one, one_pow, mul_one,
         PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_eq_constantCoeff, map_pow,
         ← PowerSeries.coeff_zero_eq_constantCoeff,
         E_qExpansion_coeff_zero (by norm_num) ⟨2, rfl⟩, one_pow, mul_one] at hq
-      exact hq
     intro i hi
     rcases Nat.lt_or_ge i (d + 1) with hil | hig
-    · obtain ⟨qt, hqt⟩ := htop
-      refine ihd (by omega) c (fun n => ?_) i (by omega)
-      obtain ⟨q, hq⟩ := hser n
-      have hterm : ∀ n' : ℕ, ∃ q' : ℚ, (PowerSeries.C (c (d + 1)) *
+    · refine ihd (by omega) c (fun n => ?_) i (by omega)
+      have hq := hser n
+      have hterm : (PowerSeries.C (c (d + 1)) *
           (qExpansion 1 E₄) ^ (3 * (d + 1)) *
-          (qExpansion 1 ModularForm.discriminant) ^ (m - (d + 1))).coeff n' = (q' : ℂ) := by
-        refine ratCoeff_mul (ratCoeff_mul ?_
-          (ratCoeff_pow (ratCoeff_E (by norm_num) (by decide)) _))
-          (ratCoeff_pow ratCoeff_discriminant _)
+          (qExpansion 1 ModularForm.discriminant) ^ (m - (d + 1))).coeff n ∈ k := by
+        refine kCoeff_mul k (kCoeff_mul k ?_ (kCoeff_pow k (kCoeff_E4 k) _))
+          (kCoeff_pow k (kCoeff_discriminant k) _) n
         intro n'
-        refine ⟨if n' = 0 then qt else 0, ?_⟩
         rw [PowerSeries.coeff_C]
-        split <;> simp [hqt]
-      obtain ⟨q', hq'⟩ := hterm n
-      refine ⟨q - q', ?_⟩
-      rw [Finset.sum_range_succ, map_add, hq'] at hq
-      rw [eq_sub_of_add_eq hq]
-      push_cast
-      ring
+        split
+        · exact htop
+        · exact zero_mem k
+      rw [Finset.sum_range_succ, map_add] at hq
+      have := sub_mem hq hterm
+      rwa [add_sub_cancel_right] at this
     · obtain rfl : i = d + 1 := by omega
       exact htop
+
+/-- q-expansion principle for a subfield `k` of `ℂ`: if `P.natDegree ≤ m` and every coefficient
+of `polyDiscSeries m P` lies in `k`, then every coefficient of `P` lies in `k`. -/
+private theorem polynomial_coeff_mem_of_polyDiscSeries_coeff_mem (m : ℕ) (P : Polynomial ℂ)
+    (hdeg : P.natDegree ≤ m) (hrat : ∀ n : ℕ, (polyDiscSeries m P).coeff n ∈ k) :
+    ∀ i : ℕ, P.coeff i ∈ k := by
+  intro i
+  rcases Nat.lt_or_ge m i with him | him
+  · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
+    exact zero_mem k
+  · refine triangular_coeff_mem_of_series_coeff_mem k m m le_rfl (fun i => P.coeff i)
+      (fun n => ?_) i him
+    simpa [polyDiscSeries] using hrat n
+
+end SubfieldCoeff
+
+private lemma triangular_aux (m : ℕ) :
+    ∀ d : ℕ, d ≤ m → ∀ c : ℕ → ℂ,
+      (∀ n : ℕ, ∃ q : ℚ, (∑ i ∈ Finset.range (d + 1),
+        PowerSeries.C (c i) * (qExpansion 1 E₄) ^ (3 * i) *
+          (qExpansion 1 ModularForm.discriminant) ^ (m - i)).coeff n = (q : ℂ)) →
+      ∀ i : ℕ, i ≤ d → ∃ q : ℚ, c i = (q : ℂ) := by
+  intro d hd c hser i hi
+  obtain ⟨q, hq⟩ := RingHom.mem_fieldRange.mp
+    (triangular_coeff_mem_of_series_coeff_mem (Rat.castHom ℂ).fieldRange m d hd c
+      (kCoeff_of_rat (Rat.castHom ℂ).fieldRange hser) i hi)
+  exact ⟨q, hq.symm⟩
 
 private theorem levelOne_qexp_principle (m : ℕ) (P : Polynomial ℂ) (hdeg : P.natDegree ≤ m)
     (hrat : ∀ n : ℕ, ∃ q : ℚ, (polyDiscSeries m P).coeff n = (q : ℂ)) :
     ∀ i : ℕ, ∃ q : ℚ, P.coeff i = (q : ℂ) := by
   intro i
-  rcases Nat.lt_or_ge m i with him | him
-  · exact ⟨0, by rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]; simp⟩
-  · refine triangular_aux m m le_rfl (fun i => P.coeff i) (fun n => ?_) i him
-    simpa [polyDiscSeries] using hrat n
+  obtain ⟨q, hq⟩ := RingHom.mem_fieldRange.mp
+    (polynomial_coeff_mem_of_polyDiscSeries_coeff_mem (Rat.castHom ℂ).fieldRange m P hdeg
+      (kCoeff_of_rat (Rat.castHom ℂ).fieldRange hrat) i)
+  exact ⟨q, hq.symm⟩
 
 end A3_qexp_principle
 
@@ -788,98 +844,18 @@ open scoped MatrixGroups
 
 variable (k : Subfield ℂ)
 
-private lemma kCoeff_mul {p q : PowerSeries ℂ} (hp : ∀ n : ℕ, p.coeff n ∈ k)
-    (hq : ∀ n : ℕ, q.coeff n ∈ k) : ∀ n : ℕ, (p * q).coeff n ∈ k := by
-  intro n
-  rw [PowerSeries.coeff_mul]
-  exact sum_mem fun ij _ => mul_mem (hp ij.1) (hq ij.2)
-
-private lemma kCoeff_pow {p : PowerSeries ℂ} (hp : ∀ n : ℕ, p.coeff n ∈ k) (m : ℕ) :
-    ∀ n : ℕ, (p ^ m).coeff n ∈ k := by
-  induction m with
-  | zero =>
-    intro n
-    rw [pow_zero, PowerSeries.coeff_one]
-    split <;> simp [one_mem, zero_mem]
-  | succ m ih =>
-    rw [pow_succ]
-    exact kCoeff_mul k ih hp
-
-private lemma kCoeff_of_rat {p : PowerSeries ℂ} (hp : ∀ n : ℕ, ∃ q : ℚ, p.coeff n = (q : ℂ)) :
-    ∀ n : ℕ, p.coeff n ∈ k := by
-  intro n
-  obtain ⟨q, hq⟩ := hp n
-  rw [hq]
-  exact SubfieldClass.ratCast_mem k q
-
-private lemma kCoeff_E4 : ∀ n : ℕ, (qExpansion 1 E₄).coeff n ∈ k :=
-  kCoeff_of_rat k (ratCoeff_E (by norm_num) (by decide))
-
-private lemma kCoeff_discriminant : ∀ n : ℕ, (qExpansion 1 ModularForm.discriminant).coeff n ∈ k :=
-  kCoeff_of_rat k ratCoeff_discriminant
-
 private lemma triangular_aux_mem (m : ℕ) :
     ∀ d : ℕ, d ≤ m → ∀ c : ℕ → ℂ,
       (∀ n : ℕ, (∑ i ∈ Finset.range (d + 1),
         PowerSeries.C (c i) * (qExpansion 1 E₄) ^ (3 * i) *
           (qExpansion 1 ModularForm.discriminant) ^ (m - i)).coeff n ∈ k) →
-      ∀ i : ℕ, i ≤ d → c i ∈ k := by
-  intro d
-  induction d with
-  | zero =>
-    intro _ c hser i hi
-    obtain rfl : i = 0 := Nat.le_zero.mp hi
-    have hq := hser m
-    rwa [Finset.sum_range_one, Nat.mul_zero, pow_zero, mul_one, Nat.sub_zero,
-      coeff_mul_pow_at_order discriminant_qExpansion_coeff_zero,
-      ModularForm.discriminant_qExpansion_coeff_one, one_pow, mul_one,
-      PowerSeries.coeff_zero_C] at hq
-  | succ d ihd =>
-    intro hd1 c hser
-    have htop : c (d + 1) ∈ k := by
-      have hq := hser (m - (d + 1))
-      rw [Finset.sum_range_succ, map_add] at hq
-      have hlow : (∑ i ∈ Finset.range (d + 1),
-          PowerSeries.C (c i) * (qExpansion 1 E₄) ^ (3 * i) *
-            (qExpansion 1 ModularForm.discriminant) ^ (m - i)).coeff (m - (d + 1)) = 0 := by
-        rw [map_sum]
-        refine Finset.sum_eq_zero fun i hi' => ?_
-        rw [Finset.mem_range] at hi'
-        exact coeff_mul_pow_eq_zero_of_lt discriminant_qExpansion_coeff_zero (by omega)
-      rwa [hlow, zero_add, coeff_mul_pow_at_order discriminant_qExpansion_coeff_zero,
-        ModularForm.discriminant_qExpansion_coeff_one, one_pow, mul_one,
-        PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_eq_constantCoeff, map_pow,
-        ← PowerSeries.coeff_zero_eq_constantCoeff,
-        E_qExpansion_coeff_zero (by norm_num) ⟨2, rfl⟩, one_pow, mul_one] at hq
-    intro i hi
-    rcases Nat.lt_or_ge i (d + 1) with hil | hig
-    · refine ihd (by omega) c (fun n => ?_) i (by omega)
-      have hq := hser n
-      have hterm : (PowerSeries.C (c (d + 1)) *
-          (qExpansion 1 E₄) ^ (3 * (d + 1)) *
-          (qExpansion 1 ModularForm.discriminant) ^ (m - (d + 1))).coeff n ∈ k := by
-        refine kCoeff_mul k (kCoeff_mul k ?_ (kCoeff_pow k (kCoeff_E4 k) _))
-          (kCoeff_pow k (kCoeff_discriminant k) _) n
-        intro n'
-        rw [PowerSeries.coeff_C]
-        split
-        · exact htop
-        · exact zero_mem k
-      rw [Finset.sum_range_succ, map_add] at hq
-      have := sub_mem hq hterm
-      rwa [add_sub_cancel_right] at this
-    · obtain rfl : i = d + 1 := by omega
-      exact htop
+      ∀ i : ℕ, i ≤ d → c i ∈ k :=
+  triangular_coeff_mem_of_series_coeff_mem k m
 
 private theorem levelOne_qexp_principle_mem (m : ℕ) (P : Polynomial ℂ) (hdeg : P.natDegree ≤ m)
     (hrat : ∀ n : ℕ, (polyDiscSeries m P).coeff n ∈ k) :
-    ∀ i : ℕ, P.coeff i ∈ k := by
-  intro i
-  rcases Nat.lt_or_ge m i with him | him
-  · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
-    exact zero_mem k
-  · refine triangular_aux_mem k m m le_rfl (fun i => P.coeff i) (fun n => ?_) i him
-    simpa [polyDiscSeries] using hrat n
+    ∀ i : ℕ, P.coeff i ∈ k :=
+  polynomial_coeff_mem_of_polyDiscSeries_coeff_mem k m P hdeg hrat
 
 end A3K
 

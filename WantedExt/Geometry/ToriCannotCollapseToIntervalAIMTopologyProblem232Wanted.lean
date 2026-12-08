@@ -31,7 +31,7 @@ namespace MathlibExt.Geometry.ToriCannotCollapseToIntervalAIMTopologyProblem232W
 /-!
 Source: AimPL, Manifolds with non-negative sectional curvature, Problem 2.8 (Kerin's 2007 PDF list,
 Problem 19), https://aimpl.org/nnsectcurvature/2/. UnsolvedMath record UM-20003144
-(`AIM-TOPOLOGY-0232`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-TOPOLOGY-0232`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reading choices. A sequence of Riemannian metrics `g_i` on the standard smooth `n`-torus is
 represented by a sequence of closed `C^∞` Riemannian `n`-manifolds `M_i` (model `𝓡 n`) each
