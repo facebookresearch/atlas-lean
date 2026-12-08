@@ -25028,6 +25028,7 @@
   "PhyslibExt/EarthScience/RobustIrrigation": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Agricultural water and nutrient budgets"},
   "PhyslibExt/EarthScience/RossbyDispersion": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Rossby waves"},
   "PhyslibExt/EarthScience/RossbyWaves": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Rossby waves"},
+  "PhyslibExt/EarthScience/RotatingShallowWater": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Rotating shallow-water waves and geostrophic adjustment"},
   "PhyslibExt/EarthScience/SaturationPressure": {"to": "EarthScience/atmosphere-and-climate", "title": "Saturation vapour pressure"},
   "PhyslibExt/EarthScience/ScalarEnergyBalanceAttraction": {"to": "EarthScience/atmosphere-and-climate", "title": "Stability of nonlinear climate feedback"},
   "PhyslibExt/EarthScience/SeawaterStratification": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Buoyancy frequency of a stratified ocean"},
