@@ -29195,6 +29195,7 @@
   "WantedExt/NumberTheory/ZetaSubconvexityBoundsWanted": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Moments and subconvexity of the zeta function"},
   "WantedExt/Physics/AbsorbedPowerWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Forced damped oscillator and resonance"},
   "WantedExt/Physics/AdmissibleSpinlessSpectrumWanted": {"to": "Physics/quantum-mechanics", "title": "Modular bootstrap"},
+  "WantedExt/Physics/AllowedBetaSpectrumShapeWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/AllowedBetaSpectrumWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/BareSlabCriticalityWanted": {"to": "Physics/nuclear-reactor-physics", "title": "One-group criticality of a bare slab reactor"},
   "WantedExt/Physics/BinomialSurvivalWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Radioactive change and counting statistics", "folder": "radioactive-change"},

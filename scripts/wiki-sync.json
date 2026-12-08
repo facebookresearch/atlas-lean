@@ -194749,6 +194749,7 @@
 "WantedExt.Physics.admissibleSpinlessSpectrum": "1cbfb32f01d9876f",
 "WantedExt.Physics.affineHistorySpace": "c01a0b105a0f666d",
 "WantedExt.Physics.allowedBetaSpectrum_shape": "d6577605f6d9bd76",
+"WantedExt.Physics.allowedBetaSpectrum_shape_endpoints": "3e411751ae6afeb1",
 "WantedExt.Physics.ambientBilin": "d4a821662df2589d",
 "WantedExt.Physics.ambientQuad": "64770e870c4609f1",
 "WantedExt.Physics.anderson_operator_exists_ae": "7c06c4becfe1097b",
