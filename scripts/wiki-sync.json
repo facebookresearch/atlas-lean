@@ -39586,7 +39586,7 @@
 "Cslib.Crypto.SmoothingParameter.dualLattice": "d6b292de26153570",
 "Cslib.Crypto.SmoothingParameter.foldedDensity": "5f8d23fa031979f4",
 "Cslib.Crypto.SmoothingParameter.smoothingParameter": "60f964f26b21167d",
-"Cslib.Crypto.SmoothingParameter.smoothingParameter_uniformity": "2bf053e7673fdc04",
+"Cslib.Crypto.SmoothingParameter.smoothingParameter_uniformity": "0cf3c6e2a7b17b39",
 "Cslib.Crypto.SmoothingParameter.statisticalDistance": "4f1ea7a04c962fb1",
 "Cslib.Crypto.SmoothingParameter.uniformDensity": "6a214664a0829e2b",
 "Cslib.Crypto.Sponge.Padding": "f0709059783a22b8",
