@@ -29364,7 +29364,7 @@
   "Domains/Biology/Epidemiology/IndividualVaccinationTiming": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral-feedback epidemic models"},
   "Domains/Biology/Epidemiology/InfectionOnsetDeath": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
   "Domains/Biology/Epidemiology/InfectionRateFeedback": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral-feedback epidemic models"},
-  "Domains/Biology/Epidemiology/InformationVaccinationAsymptomatic": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Information-dependent vaccination with carriers"},
+  "Domains/Biology/Epidemiology/InformationVaccinationAsymptomatic": {"to": "Biology/epidemiology/behavior-and-control", "title": "COVID-19 vaccine hesitancy model"},
   "Domains/Biology/Epidemiology/InformationVaccinationFinalSize": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral-feedback epidemic models"},
   "Domains/Biology/Epidemiology/KineticCrowdContagion": {"to": "Biology/epidemiology/behavior-and-control", "title": "Kinetic crowd evacuation with contagion"},
   "Domains/Biology/Epidemiology/LeakyVaccineBackwardBifurcation": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Next-generation matrix and the basic reproduction number"},
