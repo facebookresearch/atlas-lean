@@ -16,15 +16,15 @@ where $U_{[0,1]}$ is uniform on $[0,1]$.
 
 Freund and Siri-Jégousse, arXiv:1301.2908v2, Section 2: "For a partition $\eta$ of $[n]$, let $C_i(\eta)$ denote the equivalence class of $i \in [n]$ and $|C_i(\eta)|$ its size."
 
-Freund and Siri-Jégousse, arXiv:1301.2908v2, Section 2: "Now, first define the length of a randomly chosen external branch (associated with the randomly chosen $I \in [n]$) by $E_n := \inf\{t \ge 0, C_I(\Pi_t^{(n)}) \ne \{I\}\}$."
+Freund and Siri-Jégousse, arXiv:1301.2908v2, Section 2: "Now, first define the length of a randomly chosen external branch (associated with the randomly chosen $I \in [n]$) by $E_n := \inf\{t \ge 0, C_I(\Pi_t^{(n)}) \ne \{I\}\}$" (display set inline).
 
-Freund and Siri-Jégousse, arXiv:1301.2908v2, Section 2, Eq. (1): "Now we define the size of the minimal clade of the randomly chosen allele $I$ as $X_n := |C_I(\Pi_{E_n}^{(n)})|$."
+Freund and Siri-Jégousse, arXiv:1301.2908v2, Section 2, Eq. (1): "Now we define the size of the minimal clade of the randomly chosen allele $I$ as $X_n := |C_I(\Pi_{E_n}^{(n)})|$" (display set inline).
 
 Freund and Siri-Jégousse, arXiv:1301.2908v2, Section 2, after Eq. (1): "Note that, due to exchangeability, we don't change the distributions of $E_n$ and $X_n$ if we assume $I = 1$."
 
 Freund and Siri-Jégousse, arXiv:1301.2908v2, Section 2: "Goldschmidt and Martin have analysed the behavior of the total mass $M_n$ of the equivalence classes not containing 1 at the last coalescence event in the Bolthausen-Sznitman $n$-coalescent"
 
-Freund and Siri-Jégousse, arXiv:1301.2908v2, Lemma 2.1: "the process … giving the relatives of individual 1 through time is distributed as the time-reversed process … giving the nonrelatives of individual 1"
+Freund and Siri-Jégousse, arXiv:1301.2908v2, Lemma 2.1: "the process $S^{(n)} \setminus \{1\} = (S_i^{(n)} \setminus \{1\})_{i \in [\kappa_n]_0}$ giving the relatives of individual 1 through time is distributed as the time-reversed process $[n] \setminus S^{(n)} = ([n] \setminus S_{\kappa_n-i}^{(n)})_{i \in [\kappa_n]_0}$ giving the nonrelatives of individual 1"
 
 Freund and Siri-Jégousse, arXiv:1301.2908v2, Section 2, after Lemma 2.1: "Lemma 2.1 shows that $X_n - 1$ and $M_n$ have the same distribution, namely that both are distributed as the size of a uniformly chosen table in a $CRP(n-1)$"
 
