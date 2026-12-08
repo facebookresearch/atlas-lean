@@ -32,9 +32,11 @@ The extended nonnegative mean can be infinite. The rate is its reciprocal, posit
 means a finite positive mean, and null recurrence means infinite mean and zero rate.
 Exponential gaps of rate `r > 0` have mean `1/r` and yield a Poisson counting process of rate `r`.
 
-Source: K. Sigman, *Some basic renewal theory: the renewal reward theorem*, IEOR 4106,
-Columbia University (2018), Section 1.1 and Remark 1,
-http://www.columbia.edu/~ks20/4106-18-Fall/Notes-RRT.pdf. -/
+Source for the renewal assumptions, epochs, count, rate and recurrence terminology: K. Sigman, *Some
+basic renewal theory: the renewal reward theorem*, IEOR 4106, Columbia University (2018), Section
+1.1 and Remark 1, http://www.columbia.edu/~ks20/4106-18-Fall/Notes-RRT.pdf. The cited passages do
+not prove the exponential-gap Poisson statement. The zero value for an infinite count is a
+convention. -/
 theorem_wanted renewalProcess_specification {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] (p : RenewalProcess P) :
     (∀ ω, PoissonProcess.arrivalTime p.gap 0 ω = 0 ∧
