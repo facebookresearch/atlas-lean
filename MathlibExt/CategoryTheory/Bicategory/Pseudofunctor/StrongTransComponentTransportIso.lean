@@ -51,7 +51,7 @@ def componentTransportIso : componentTransport τ c κ ≅ τ :=
 theorem componentTransportIso_hom_app (a : A) :
     (componentTransportIso τ c κ).hom.as.app a = (κ a).hom := rfl
 
-/-- Its inverse retains the same actual inverse component comparison. -/
+/-- The inverse of `componentTransportIso τ c κ` has component `(κ a).inv` at each object `a`. -/
 theorem componentTransportIso_inv_app (a : A) :
     (componentTransportIso τ c κ).inv.as.app a = (κ a).inv := rfl
 

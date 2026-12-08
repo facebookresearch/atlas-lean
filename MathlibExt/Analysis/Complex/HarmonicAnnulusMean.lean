@@ -61,18 +61,14 @@ lemma IsHarmonic.mono {u : ℂ → ℝ} {Ω₁ Ω₂ : Set ℂ} (hu : IsHarmonic
     IsHarmonic u Ω₂ :=
   HarmonicOnNhd.mono hu h
 
-theorem circleAverage_hasDerivAt_first
-    {u : ℂ → ℝ} {Ω : Set ℂ} {z₀ : ℂ} {r₁ r₂ r₀ : ℝ}
-    (hu : IsHarmonic u Ω) (hΩ : IsOpen Ω)
-    (hr₁ : 0 < r₁) (_hr₁₂ : r₁ ≤ r₂) (hr0 : r₁ ≤ r₀) (hr0' : r₀ ≤ r₂)
+/-- If `Ω` is open and contains the closed annulus `r₁ ≤ ‖z - z₀‖ ≤ r₂` with `0 < r₁`, and
+`r₁ ≤ r₀ ≤ r₂`, then for some `δ > 0` there is a compact set `L ⊆ Ω` containing every circle
+`circleMap z₀ x` with `|x - r₀| < δ`. -/
+private lemma exists_isCompact_circleMap_mem_of_annulus {Ω : Set ℂ} {z₀ : ℂ} {r₁ r₂ r₀ : ℝ}
+    (hΩ : IsOpen Ω) (hr₁ : 0 < r₁) (hr0 : r₁ ≤ r₀) (hr0' : r₀ ≤ r₂)
     (hannulus : ∀ z, r₁ ≤ ‖z - z₀‖ → ‖z - z₀‖ ≤ r₂ → z ∈ Ω) :
-    HasDerivAt (fun s => circleAverage u z₀ s)
-      ((2 * π)⁻¹ • ∫ θ in (0 : ℝ)..2 * π,
-        (fderiv ℝ u (circleMap z₀ r₀ θ)) (exp (↑θ * I))) r₀ := by
-  change HasDerivAt (fun s => (2 * π)⁻¹ • ∫ θ in (0 : ℝ)..2 * π, u (circleMap z₀ s θ)) _ r₀
-  suffices h : HasDerivAt (fun s => ∫ θ in (0 : ℝ)..2 * π, u (circleMap z₀ s θ))
-      (∫ θ in (0 : ℝ)..2 * π, (fderiv ℝ u (circleMap z₀ r₀ θ)) (exp (↑θ * I))) r₀ by
-    exact h.const_smul (2 * π)⁻¹
+    ∃ δ > 0, ∃ L : Set ℂ, IsCompact L ∧ L ⊆ Ω ∧
+      ∀ x ∈ ball r₀ δ, ∀ θ, circleMap z₀ x θ ∈ L := by
   set K := {z : ℂ | r₁ ≤ ‖z - z₀‖ ∧ ‖z - z₀‖ ≤ r₂}
   have hK_compact : IsCompact K := by
     apply IsCompact.of_isClosed_subset (isCompact_closedBall z₀ r₂)
@@ -98,8 +94,34 @@ theorem circleAverage_hasDerivAt_first
       Complex.norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, ← Complex.ofReal_sub,
       Complex.norm_real, Real.norm_eq_abs]
     exact le_of_lt (by rwa [mem_ball, Real.dist_eq] at hx)
-  have hmem_Ω : ∀ x ∈ ball r₀ (δ / 2), ∀ θ, circleMap z₀ x θ ∈ Ω := fun x hx θ =>
-    hK2_sub_Ω (hmem_cthick x hx θ)
+  exact ⟨δ / 2, by linarith, cthickening (δ / 2) K, hK_compact.cthickening, hK2_sub_Ω,
+    hmem_cthick⟩
+
+/-- The point `circleMap z₀ R t` has derivative `exp (t * I)` with respect to the radius `R`. -/
+private lemma hasDerivAt_circleMap_radius (z₀ : ℂ) (t x : ℝ) :
+    HasDerivAt (fun R : ℝ => circleMap z₀ R t) (exp (↑t * I)) x := by
+  have : HasDerivAt (fun R : ℝ => z₀ + (R : ℂ) * exp (↑t * I)) (exp (↑t * I)) x := by
+    simpa using (Complex.ofRealCLM.hasDerivAt.mul_const (exp (↑t * I))).const_add z₀
+  convert this using 1
+  funext R
+  simp [circleMap]
+
+theorem circleAverage_hasDerivAt_first
+    {u : ℂ → ℝ} {Ω : Set ℂ} {z₀ : ℂ} {r₁ r₂ r₀ : ℝ}
+    (hu : IsHarmonic u Ω) (hΩ : IsOpen Ω)
+    (hr₁ : 0 < r₁) (_hr₁₂ : r₁ ≤ r₂) (hr0 : r₁ ≤ r₀) (hr0' : r₀ ≤ r₂)
+    (hannulus : ∀ z, r₁ ≤ ‖z - z₀‖ → ‖z - z₀‖ ≤ r₂ → z ∈ Ω) :
+    HasDerivAt (fun s => circleAverage u z₀ s)
+      ((2 * π)⁻¹ • ∫ θ in (0 : ℝ)..2 * π,
+        (fderiv ℝ u (circleMap z₀ r₀ θ)) (exp (↑θ * I))) r₀ := by
+  change HasDerivAt (fun s => (2 * π)⁻¹ • ∫ θ in (0 : ℝ)..2 * π, u (circleMap z₀ s θ)) _ r₀
+  suffices h : HasDerivAt (fun s => ∫ θ in (0 : ℝ)..2 * π, u (circleMap z₀ s θ))
+      (∫ θ in (0 : ℝ)..2 * π, (fderiv ℝ u (circleMap z₀ r₀ θ)) (exp (↑θ * I))) r₀ by
+    exact h.const_smul (2 * π)⁻¹
+  obtain ⟨δ, hδ, L, hL_compact, hL_sub, hmem_L⟩ :=
+    exists_isCompact_circleMap_mem_of_annulus hΩ hr₁ hr0 hr0' hannulus
+  have hmem_Ω : ∀ x ∈ ball r₀ δ, ∀ θ, circleMap z₀ x θ ∈ Ω := fun x hx θ =>
+    hL_sub (hmem_L x hx θ)
   have hu_C2 : ContDiffOn ℝ 2 u Ω := hu.contDiffOn
   have hu_cont : ContinuousOn u Ω := hu_C2.continuousOn
   have hfderiv_cont : ContinuousOn (fderiv ℝ u) Ω :=
@@ -107,43 +129,32 @@ theorem circleAverage_hasDerivAt_first
   have hu_diff : ∀ z ∈ Ω, DifferentiableAt ℝ u z := fun z hz =>
     (hu_C2.differentiableOn (by norm_num : (2 : WithTop ℕ∞) ≠ 0)).differentiableAt
       (hΩ.mem_nhds hz)
-  obtain ⟨M, hM⟩ := (hK_compact.cthickening (r := δ / 2)).exists_bound_of_continuousOn
-    (hfderiv_cont.mono hK2_sub_Ω)
+  obtain ⟨M, hM⟩ := hL_compact.exists_bound_of_continuousOn (hfderiv_cont.mono hL_sub)
   have leibniz := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (𝕜 := ℝ) (a := 0) (b := 2 * π) (μ := MeasureTheory.MeasureSpace.volume)
     (bound := fun _ => M)
     (F := fun s θ => u (circleMap z₀ s θ))
     (F' := fun s θ => (fderiv ℝ u (circleMap z₀ s θ)) (exp (↑θ * I)))
-    (x₀ := r₀) (s := ball r₀ (δ / 2))
-    (ball_mem_nhds r₀ (by linarith))
-    (by apply eventually_of_mem (ball_mem_nhds r₀ (by linarith : δ / 2 > 0))
+    (x₀ := r₀) (s := ball r₀ δ)
+    (ball_mem_nhds r₀ hδ)
+    (by apply eventually_of_mem (ball_mem_nhds r₀ hδ)
         intro x hx
         exact (hu_cont.comp_continuous (continuous_circleMap z₀ x)
           (hmem_Ω x hx)).aestronglyMeasurable)
     ((hu_cont.comp_continuous (continuous_circleMap z₀ r₀)
-      (fun θ => hK_sub (hmem_K θ))).intervalIntegrable 0 _)
+      (hmem_Ω r₀ (mem_ball_self hδ))).intervalIntegrable 0 _)
     (by have h1 : Continuous (fun θ => fderiv ℝ u (circleMap z₀ r₀ θ)) :=
-          hfderiv_cont.comp_continuous (continuous_circleMap z₀ r₀) (fun θ => hK_sub (hmem_K θ))
+          hfderiv_cont.comp_continuous (continuous_circleMap z₀ r₀) (hmem_Ω r₀ (mem_ball_self hδ))
         have h2 : Continuous (fun θ : ℝ => exp ((θ : ℂ) * I)) := by fun_prop
         exact ((isBoundedBilinearMap_apply (𝕜 := ℝ)).continuous.comp
           (h1.prodMk h2)).aestronglyMeasurable)
     (by apply Eventually.of_forall; intro t _ x hx
-        calc ‖(fderiv ℝ u (circleMap z₀ x t)) (exp (↑t * I))‖
-            ≤ ‖fderiv ℝ u (circleMap z₀ x t)‖ * ‖exp (↑t * I)‖ :=
-              (fderiv ℝ u (circleMap z₀ x t)).le_opNorm _
-          _ = ‖fderiv ℝ u (circleMap z₀ x t)‖ := by
-              rw [Complex.norm_exp_ofReal_mul_I, mul_one]
-          _ ≤ M := hM _ (hmem_cthick x hx t))
+        exact ((fderiv ℝ u (circleMap z₀ x t)).unit_le_opNorm _
+          (norm_exp_ofReal_mul_I t).le).trans (hM _ (hmem_L x hx t)))
     intervalIntegrable_const
     (by apply Eventually.of_forall; intro t _ x hx
-        exact (hu_diff _ (hmem_Ω x hx t)).hasFDerivAt.comp_hasDerivAt x (by
-          have : HasDerivAt (fun R : ℝ => z₀ + (R : ℂ) * exp (↑t * I))
-              (exp (↑t * I)) x := by
-            simpa using (Complex.ofRealCLM.hasDerivAt.mul_const
-              (exp (↑t * I))).const_add z₀
-          convert this using 1
-          funext R
-          simp [circleMap]))
+        exact (hu_diff _ (hmem_Ω x hx t)).hasFDerivAt.comp_hasDerivAt x
+          (hasDerivAt_circleMap_radius z₀ t x))
   exact leibniz.2
 
 theorem circleAverage_hasDerivAt_second
@@ -164,33 +175,10 @@ theorem circleAverage_hasDerivAt_second
         (fderiv ℝ (fun z => (fderiv ℝ u z) (exp (↑θ * I))) (circleMap z₀ r₀ θ))
           (exp (↑θ * I))) r₀ by
     exact h.const_smul (2 * π)⁻¹
-  set K := {z : ℂ | r₁ ≤ ‖z - z₀‖ ∧ ‖z - z₀‖ ≤ r₂}
-  have hK_compact : IsCompact K := by
-    apply IsCompact.of_isClosed_subset (isCompact_closedBall z₀ r₂)
-    · exact (isClosed_le continuous_const
-        (continuous_norm.comp (continuous_id.sub continuous_const))).inter
-        (isClosed_le (continuous_norm.comp (continuous_id.sub continuous_const)) continuous_const)
-    · intro z ⟨_, h2⟩; exact mem_closedBall.mpr (by rwa [dist_comm, dist_eq_norm, norm_sub_rev])
-  have hK_sub : K ⊆ Ω := fun z ⟨h1, h2⟩ => hannulus z h1 h2
-  obtain ⟨δ, hδ_pos, hδ_sub⟩ := hK_compact.exists_thickening_subset_open hΩ hK_sub
-  have hr0_pos : 0 < r₀ := lt_of_lt_of_le hr₁ hr0
-  have hmem_K : ∀ θ, circleMap z₀ r₀ θ ∈ K := fun θ =>
-    ⟨by rw [circleMap_sub_center, norm_circleMap_zero, abs_of_pos hr0_pos]; exact hr0,
-     by rw [circleMap_sub_center, norm_circleMap_zero, abs_of_pos hr0_pos]; exact hr0'⟩
-  have hK2_sub_Ω : cthickening (δ / 2) K ⊆ Ω :=
-    (cthickening_subset_thickening' hδ_pos (by linarith) K).trans hδ_sub
-  have hmem_cthick : ∀ x ∈ ball r₀ (δ / 2), ∀ θ,
-      circleMap z₀ x θ ∈ cthickening (δ / 2) K := by
-    intro x hx θ
-    apply mem_cthickening_of_dist_le _ (circleMap z₀ r₀ θ) _ _ (hmem_K θ)
-    simp only [circleMap, dist_eq_norm]
-    rw [show z₀ + ↑x * exp (↑θ * I) - (z₀ + ↑r₀ * exp (↑θ * I)) =
-      (↑x - ↑r₀) * exp (↑θ * I) by ring,
-      Complex.norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, ← Complex.ofReal_sub,
-      Complex.norm_real, Real.norm_eq_abs]
-    exact le_of_lt (by rwa [mem_ball, Real.dist_eq] at hx)
-  have hmem_Ω : ∀ x ∈ ball r₀ (δ / 2), ∀ θ, circleMap z₀ x θ ∈ Ω := fun x hx θ =>
-    hK2_sub_Ω (hmem_cthick x hx θ)
+  obtain ⟨δ, hδ, L, hL_compact, hL_sub, hmem_L⟩ :=
+    exists_isCompact_circleMap_mem_of_annulus hΩ hr₁ hr0 hr0' hannulus
+  have hmem_Ω : ∀ x ∈ ball r₀ δ, ∀ θ, circleMap z₀ x θ ∈ Ω := fun x hx θ =>
+    hL_sub (hmem_L x hx θ)
   have hu_C2 : ContDiffOn ℝ 2 u Ω := hu.contDiffOn
   have hfderiv_cont : ContinuousOn (fderiv ℝ u) Ω :=
     hu_C2.continuousOn_fderiv_of_isOpen hΩ (by norm_num)
@@ -202,17 +190,17 @@ theorem circleAverage_hasDerivAt_second
     fun z hz v =>
       ((ContinuousLinearMap.apply ℝ ℝ v).contDiff.comp_contDiffOn hfderiv_C1).differentiableOn
         (by norm_num : (1 : WithTop ℕ∞) ≠ 0) |>.differentiableAt (hΩ.mem_nhds hz)
-  obtain ⟨M, hM⟩ := (hK_compact.cthickening (r := δ / 2)).exists_bound_of_continuousOn
-    (f := fderiv ℝ (fderiv ℝ u)) (hfderiv2_cont.mono hK2_sub_Ω)
+  obtain ⟨M, hM⟩ := hL_compact.exists_bound_of_continuousOn
+    (f := fderiv ℝ (fderiv ℝ u)) (hfderiv2_cont.mono hL_sub)
   have leibniz := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (𝕜 := ℝ) (a := 0) (b := 2 * π) (μ := MeasureTheory.MeasureSpace.volume)
     (bound := fun _ => M)
     (F := fun s θ => (fderiv ℝ u (circleMap z₀ s θ)) (exp (↑θ * I)))
     (F' := fun s θ => (fderiv ℝ (fun z => (fderiv ℝ u z) (exp (↑θ * I)))
         (circleMap z₀ s θ)) (exp (↑θ * I)))
-    (x₀ := r₀) (s := ball r₀ (δ / 2))
-    (ball_mem_nhds r₀ (by linarith))
-    (by apply eventually_of_mem (ball_mem_nhds r₀ (by linarith : δ / 2 > 0))
+    (x₀ := r₀) (s := ball r₀ δ)
+    (ball_mem_nhds r₀ hδ)
+    (by apply eventually_of_mem (ball_mem_nhds r₀ hδ)
         intro x hx
         have h1 : Continuous (fun θ => fderiv ℝ u (circleMap z₀ x θ)) :=
           hfderiv_cont.comp_continuous (continuous_circleMap z₀ x) (fun θ => hmem_Ω x hx θ)
@@ -220,7 +208,7 @@ theorem circleAverage_hasDerivAt_second
         exact ((isBoundedBilinearMap_apply (𝕜 := ℝ)).continuous.comp
           (h1.prodMk h2)).aestronglyMeasurable)
     (by have h1 : Continuous (fun θ => fderiv ℝ u (circleMap z₀ r₀ θ)) :=
-          hfderiv_cont.comp_continuous (continuous_circleMap z₀ r₀) (fun θ => hK_sub (hmem_K θ))
+          hfderiv_cont.comp_continuous (continuous_circleMap z₀ r₀) (hmem_Ω r₀ (mem_ball_self hδ))
         have h2 : Continuous (fun θ : ℝ => exp ((θ : ℂ) * I)) := by fun_prop
         exact ((isBoundedBilinearMap_apply (𝕜 := ℝ)).continuous.comp
           (h1.prodMk h2)).intervalIntegrable 0 _)
@@ -237,10 +225,11 @@ theorem circleAverage_hasDerivAt_second
               (fderiv ℝ (fderiv ℝ u) (circleMap z₀ r₀ θ)) := by
           intro θ
           exact ((ContinuousLinearMap.apply ℝ ℝ (exp (↑θ * I))).hasFDerivAt.comp
-            (circleMap z₀ r₀ θ) (hfdu_diff_at _ (hK_sub (hmem_K θ))).hasFDerivAt).fderiv
+            (circleMap z₀ r₀ θ)
+            (hfdu_diff_at _ (hmem_Ω r₀ (mem_ball_self hδ) θ)).hasFDerivAt).fderiv
         simp_rw [hrewrite, ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply]
         have hA : Continuous (fun θ => fderiv ℝ (fderiv ℝ u) (circleMap z₀ r₀ θ)) :=
-          hfderiv2_cont.comp_continuous (continuous_circleMap z₀ r₀) (fun θ => hK_sub (hmem_K θ))
+          hfderiv2_cont.comp_continuous (continuous_circleMap z₀ r₀) (hmem_Ω r₀ (mem_ball_self hδ))
         have hB : Continuous (fun θ : ℝ => exp ((θ : ℂ) * I)) := by fun_prop
         exact (((isBoundedBilinearMap_apply (𝕜 := ℝ)).continuous.comp
           (((isBoundedBilinearMap_apply (𝕜 := ℝ)).continuous.comp (hA.prodMk hB)).prodMk hB))))
@@ -257,25 +246,17 @@ theorem circleAverage_hasDerivAt_second
           exact (ContinuousLinearMap.apply ℝ ℝ (exp (↑t * I))).hasFDerivAt.comp
             (circleMap z₀ x t) hfdu_diff_at.hasFDerivAt
         rw [hkey.fderiv, ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply]
+        have he : ‖exp (↑t * I)‖ ≤ 1 := (norm_exp_ofReal_mul_I t).le
         calc ‖(fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)) (exp (↑t * I)) (exp (↑t * I))‖
-            ≤ ‖(fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)) (exp (↑t * I))‖ *
-              ‖exp (↑t * I)‖ :=
-              ((fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)) (exp (↑t * I))).le_opNorm _
-          _ = ‖(fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)) (exp (↑t * I))‖ := by
-              rw [Complex.norm_exp_ofReal_mul_I, mul_one]
-          _ ≤ ‖fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)‖ * ‖exp (↑t * I)‖ :=
-              (fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)).le_opNorm _
-          _ = ‖fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)‖ := by
-              rw [Complex.norm_exp_ofReal_mul_I, mul_one]
-          _ ≤ M := hM _ (hmem_cthick x hx t))
+            ≤ ‖(fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)) (exp (↑t * I))‖ :=
+              ((fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)) (exp (↑t * I))).unit_le_opNorm _ he
+          _ ≤ ‖fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)‖ :=
+              (fderiv ℝ (fderiv ℝ u) (circleMap z₀ x t)).unit_le_opNorm _ he
+          _ ≤ M := hM _ (hmem_L x hx t))
     intervalIntegrable_const
     (by apply Eventually.of_forall; intro t _ x hx
-        exact (hg_diff _ (hmem_Ω x hx t) (exp (↑t * I))).hasFDerivAt.comp_hasDerivAt x (by
-          have : HasDerivAt (fun R : ℝ => z₀ + (R : ℂ) * exp (↑t * I))
-              (exp (↑t * I)) x := by
-            simpa using (Complex.ofRealCLM.hasDerivAt.mul_const
-              (exp (↑t * I))).const_add z₀
-          convert this using 1))
+        exact (hg_diff _ (hmem_Ω x hx t) (exp (↑t * I))).hasFDerivAt.comp_hasDerivAt x
+          (hasDerivAt_circleMap_radius z₀ t x))
   exact leibniz.2
 
 lemma bilinear_trace_rotation (B : ℂ →L[ℝ] ℂ →L[ℝ] ℝ) (z : ℂ) :
@@ -410,21 +391,15 @@ theorem euler_ode_from_laplacian
           (exp (↑θ * I))
     V''₀ + V'₀ / r₀ = 0 := by
   have hr₀_pos : 0 < r₀ := lt_of_lt_of_le hr₁ hr0
-  have hC2 : ∀ θ : ℝ, ContDiffAt ℝ 2 u (circleMap z₀ r₀ θ) := by
-    intro θ
-    have h_in_Ω : circleMap z₀ r₀ θ ∈ Ω := by
-      apply hannulus
-      · rw [circleMap_sub_center]; simp [abs_of_pos hr₀_pos]; linarith
-      · rw [circleMap_sub_center]; simp [abs_of_pos hr₀_pos]; linarith
-    exact (hu.harmonicAt h_in_Ω).1
-  have hdiff2 : ∀ θ : ℝ, DifferentiableAt ℝ (fderiv ℝ u) (circleMap z₀ r₀ θ) := by
-    intro θ; exact (hC2 θ).fderiv_right le_rfl |>.differentiableAt one_ne_zero
   have hharm : ∀ θ : ℝ, HarmonicAt u (circleMap z₀ r₀ θ) := by
     intro θ
     apply hu.harmonicAt
     apply hannulus
     · rw [circleMap_sub_center]; simp [abs_of_pos hr₀_pos]; linarith
     · rw [circleMap_sub_center]; simp [abs_of_pos hr₀_pos]; linarith
+  have hC2 : ∀ θ : ℝ, ContDiffAt ℝ 2 u (circleMap z₀ r₀ θ) := fun θ => (hharm θ).1
+  have hdiff2 : ∀ θ : ℝ, DifferentiableAt ℝ (fderiv ℝ u) (circleMap z₀ r₀ θ) := by
+    intro θ; exact (hC2 θ).fderiv_right le_rfl |>.differentiableAt one_ne_zero
   have hV''_eq : ∀ θ : ℝ,
       (fderiv ℝ (fun z => (fderiv ℝ u z) (exp (↑θ * I))) (circleMap z₀ r₀ θ)) (exp (↑θ * I)) =
       (fderiv ℝ (fderiv ℝ u) (circleMap z₀ r₀ θ)) (exp (↑θ * I)) (exp (↑θ * I)) :=

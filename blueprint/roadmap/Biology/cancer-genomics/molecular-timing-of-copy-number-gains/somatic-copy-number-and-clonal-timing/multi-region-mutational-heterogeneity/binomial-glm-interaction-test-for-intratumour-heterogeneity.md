@@ -2,14 +2,13 @@
 
 With the read counts of the
 [purity-adjusted heterogeneity index](purity-adjusted-heterogeneity-index-for-multi-region-sequencing.md),
-model $X_{ij}$ as overdispersed binomial with $n_{ij}$ trials and success probability
+for a tumour with at least two genes, model $X_{ij}$ by quasi-binomial moments with depth $n_{ij}$, a dispersion $\varphi \ge 1$ fixed across fits and success probability
 
-$$\pi_{ij} = \operatorname{logit}^{-1}\!\big(\alpha_i + \beta_j + \gamma_{ij}\big), \qquad
-E[X_{ij}] = n_{ij}\,\pi_{ij},$$
+$$\pi_{ij} = \operatorname{logit}^{-1}\!\big(\alpha_i + \beta_j + \gamma_{ij}\big), \qquad E[X_{ij}] = n_{ij}\,\pi_{ij}, \qquad \operatorname{Var} X_{ij} = \varphi\, n_{ij}\,\pi_{ij}(1-\pi_{ij}),$$
 
 where $\alpha_i$ is the average frequency of gene $i$, $\beta_j$ is the common shift of all gene
 frequencies in sample $j$ (from tumour cellularity), and $\gamma_{ij}$ is the deviation of gene $i$
-in sample $j$ from that additive trend. With $g \cdot b$ observations and $g + b - 1$ identifiable
+in sample $j$ from that additive trend, under the sum-to-zero constraints $\sum_j \beta_j = 0$, $\sum_j \gamma_{ij} = 0$ for each $i$ and $\sum_i \gamma_{ij} = 0$ for each $j$. With $g \cdot b$ observations and $g + b - 1$ identifiable
 main-effect parameters, at most $(g-1)(b-1)$ interaction terms are identifiable. The tumour is
 called heterogeneous by the likelihood ratio test of
 
@@ -18,20 +17,6 @@ $$H_0:\ \gamma_{ij} = 0 \text{ for all } i, j,$$
 referred to a $\chi^2$ distribution with $(g-1)(b-1)$ degrees of freedom after scaling the deviance
 by a fixed dispersion factor; a gene-specific test uses interaction terms for that gene only, and
 $p$-values across tumours are corrected by the Benjamini–Hochberg procedure.
-
-## Depends on
-
-- [Purity-adjusted heterogeneity index for multi-region sequencing](purity-adjusted-heterogeneity-index-for-multi-region-sequencing.md)
-
-## Expansion
-
-On the logit scale, a change of tumour cellularity between samples shifts all mutations of a
-sample together, which is absorbed by $\beta_j$; a clonal tumour sampled at different purities
-therefore fits the main-effects model. Only a gene whose frequency moves differently from the
-others, a mutation private to one region or subclonal in some regions, requires $\gamma_{ij} \ne 0$.
-The interaction terms form a saturated model with $gb$ parameters, so the test compares the
-additive model's deviance with zero, and its degrees of freedom are $gb - (g + b - 1) = (g-1)(b-1)$. Overdispersion from library preparation is handled with a quasibinomial family and a
-fixed dispersion.
 
 ## Sources
 

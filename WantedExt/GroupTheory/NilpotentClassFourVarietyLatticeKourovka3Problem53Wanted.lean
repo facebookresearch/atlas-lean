@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.53 (D. M.
-Smirnov). UnsolvedMath record UM-00700202 (`KOU-3.53`), dataset ulamai/UnsolvedMath v1.8.0.
+Smirnov). UnsolvedMath record UM-00700202 (`KOU-3.53`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A subvariety of `𝔑₄` is determined by its laws, a fully invariant subgroup of the free group `F_ω =
 FreeGroup ℕ` of countable rank containing `γ₅(F_ω)` (Mathlib's `(⊤ : Subgroup _).lowerCentralSeries
