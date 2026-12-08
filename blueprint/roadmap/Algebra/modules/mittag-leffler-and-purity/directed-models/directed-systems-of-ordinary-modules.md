@@ -1,11 +1,12 @@
 # Directed systems of ordinary modules
 
-Fix a commutative unital ring $R$ and a small nonempty directed poset $I$.
+Fix a commutative unital ring $R$ and a small directed set $(I,\leq)$: a nonempty
+preordered set in which every pair of indices has a common upper bound.
 A directed system of ordinary $R$-modules consists of an $R$-module $M_i$ for each
 $i\in I$ and $R$-linear maps $u_{ij}:M_i\to M_j$ for $i\leq j$, with
 $u_{ii}=\mathrm{id}$ and $u_{jk}u_{ij}=u_{ik}$ for $i\leq j\leq k$.
-Every pair of indices has a common upper bound. The scalar ring may be the zero
-ring, and neither the index set nor any module is assumed countable.
+The scalar ring may be the zero ring, and neither the index set nor any module
+is assumed countable.
 
 ## Sources
 

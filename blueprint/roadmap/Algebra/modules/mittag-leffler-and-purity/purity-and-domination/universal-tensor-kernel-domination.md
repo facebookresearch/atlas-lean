@@ -4,9 +4,8 @@ For ordinary modules over a commutative unital ring $R$, let $f:P\to M$ and
 $g:P\to Q$ be $R$-linear maps with the same domain. Say that $g$ **dominates**
 $f$ if for every ordinary $R$-module $N$,
 $\ker(f\otimes_R\mathrm{id}_N)\subseteq\ker(g\otimes_R\mathrm{id}_N)$.
-Mutual domination means equality of these kernels for every $N$. The target
-modules and the test module need not be flat, finitely generated or finitely
-presented.
+The target modules and the test module need not be flat, finitely generated or
+finitely presented.
 
 ## Sources
 

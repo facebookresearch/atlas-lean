@@ -6,8 +6,7 @@ models of the colimits, the comparison
 $\operatorname{colim}_i(M_i\otimes_R Q)\to
 (\operatorname{colim}_i M_i)\otimes_R Q$
 induced by $\lambda_i\otimes\mathrm{id}_Q$ is an $R$-linear isomorphism.
-It sends $[x\otimes q]_i$ to $[x]_i\otimes q$, and is natural in both the
-system and $Q$.
+It sends $[x\otimes q]_i$ to $[x]_i\otimes q$.
 
 ## Proof
 
@@ -19,8 +18,6 @@ identifies the inclusions on each $q$, and the inclusions jointly determine
 maps out of the colimit. Use the inverse of the simultaneous equivalence,
 followed by evaluation in the second tensor factor. Its stage law gives
 exactly the displayed formula; transport back by the quotient comparisons.
-The formula on stage pure tensors also gives both naturality squares, since
-stage classes generate the colimit and pure tensors generate each stage.
 
 ## Sources
 
