@@ -49,7 +49,6 @@
 - [Midpoint Percentile](midpoint-percentile.md)
 - [Normalized IVWWeight](normalized-ivwweight.md)
 - [Weighted Median Interpolant](weighted-median-interpolant.md)
-- [Weighted Median MREstimator](weighted-median-mrestimator.md)
 - [Weighted median Mendelian randomization estimator](weighted-median-mr-estimator.md)
 - [Consistency of the weighted median MR estimator under a valid-weight margin](weighted-median-mr-consistency-under-a-valid-weight-margin.md)
 - [Penalized weighted median Mendelian randomization estimator](penalized-weighted-median-mr-estimator.md)

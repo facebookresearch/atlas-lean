@@ -1,3 +1,3 @@
 # Cumulative Weight
 
-The cumulative weight through the zero-based index `j`, including `j`.
+The sum of the weights `w k` over the zero-based indices `k ≤ j`.

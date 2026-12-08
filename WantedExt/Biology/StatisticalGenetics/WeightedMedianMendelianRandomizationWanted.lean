@@ -25,21 +25,26 @@ open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization (ratioEstimat
 open WantedExt.Biology.StatisticalGenetics.SimpleMedianMendelianRandomizationWanted
   (simpleMedianMREstimator)
 
-/-- The cumulative weight through the zero-based index `j`, including `j`. -/
+/-- The sum of the weights `w k` over the zero-based indices `k ≤ j`. -/
 noncomputable def cumulativeWeight {J : ℕ} (w : Fin J → ℝ) (j : Fin J) : ℝ :=
   ∑ k ∈ Finset.Iic j, w k
 
-/-- The midpoint percentile of the variant at the zero-based index `j`. -/
+/-- The midpoint percentile of the variant at the zero-based index `j`: its cumulative weight
+minus half its own weight, `cumulativeWeight w j - w j / 2`. Bowden, Davey Smith, Haycock and
+Burgess (2016) place the `j`-th ordered ratio estimate at the percentile `100 (s_j - w_j / 2)`;
+this is that value divided by 100. -/
 noncomputable def midpointPercentile {J : ℕ} (w : Fin J → ℝ) (j : Fin J) : ℝ :=
   cumulativeWeight w j - w j / 2
 
-/-- The usual normalized inverse-variance weights. Nonzero exposure estimates and positive
-outcome standard errors give positive weights for a nonempty collection of variants. -/
+/-- The normalized inverse-variance weight of variant `j`: its inverse-variance weight
+`ivwWeight bX se j` divided by the total `∑ k, ivwWeight bX se k` over all variants (the
+standardized weights `w_j = w'_j / ∑_j w'_j` of Bowden, Davey Smith, Haycock and Burgess, 2016). -/
 noncomputable def normalizedIVWWeight {J : ℕ} (bX se : Fin J → ℝ) (j : Fin J) : ℝ :=
   ivwWeight bX se j / ∑ k, ivwWeight bX se k
 
-/-- Linear interpolation at the midpoint percentiles of `n + 1` ordered estimates, extended
-constantly beyond the endpoint knots. For `n = 0`, this is the constant function `x 0`. -/
+/-- When the weights are positive, linear interpolation at the midpoint percentiles of `n + 1`
+ordered estimates, extended constantly beyond the endpoint knots. For `n = 0`, this is the
+constant function `x 0`. -/
 noncomputable def weightedMedianInterpolant {n : ℕ} (x w : Fin (n + 1) → ℝ)
     (t : ℝ) : ℝ :=
   x 0 + ∑ j : Fin n,
@@ -54,18 +59,19 @@ noncomputable def weightedMedianMREstimator {n : ℕ} (bX bY w : Fin (n + 1) →
     (σ : Equiv.Perm (Fin (n + 1))) : ℝ :=
   weightedMedianInterpolant (fun j => ratioEstimate bX bY (σ j)) (fun j => w (σ j)) (1 / 2)
 
-/-- **Weighted median Mendelian randomization estimator.** For `J = n + 1 ≥ 1` variants,
-let `σ` be a fixed ordering of their ratio estimates, allowing any fixed order among ties.
-With positive normalized weights, the midpoint percentiles bracket `1/2` and are strictly
-increasing. The interpolant is continuous on the interval between the endpoint percentiles,
-passes through each ordered ratio estimate, and is linear on every adjacent-knot interval.
-The weighted median estimator is its value at `1/2`; equal weights recover the existing
-simple median MR estimator, including both odd and even numbers of variants.
+/-- **Midpoint percentiles and interpolant of the weighted median Mendelian randomization
+estimator.** For `J = n + 1 ≥ 1` variants, let `σ` be a fixed ordering of their ratio
+estimates, allowing any fixed order among ties. With positive normalized weights, the midpoint
+percentiles bracket `1/2` and are strictly increasing. The interpolant is continuous on the
+interval between the endpoint percentiles, passes through each ordered ratio estimate, and is
+linear on every adjacent-knot interval. The weighted median estimator is its value at `1/2`;
+equal weights recover the simple median MR estimator, including both odd and even numbers of
+variants.
 
-The nonzero exposure hypothesis ensures genuine ratios rather than Lean's totalized value
-at a zero denominator. Weights are otherwise arbitrary; `normalizedIVWWeight bX se` is the
-usual choice when the outcome standard errors are positive. The case `n = 0` has a singleton
-interpolation interval and the estimator is the sole ratio estimate.
+The nonzero exposure hypothesis ensures genuine ratios rather than the value 0 that a zero
+denominator gives. Weights are otherwise arbitrary; `normalizedIVWWeight bX se` is the choice
+Bowden et al. suggest when the outcome standard errors are positive. The case `n = 0` has a
+singleton interpolation interval and the estimator is the sole ratio estimate.
 
 Source: J. Bowden, G. Davey Smith, P. C. Haycock, and S. Burgess, "Consistent Estimation in
 Mendelian Randomization with Some Invalid Instruments Using a Weighted Median Estimator",
