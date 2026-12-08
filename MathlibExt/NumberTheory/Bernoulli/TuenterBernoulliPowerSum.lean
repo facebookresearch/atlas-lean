@@ -260,6 +260,25 @@ private theorem per_side (r q : ℂ) (hr : r ≠ 0) (n i : ℕ) (hi : i ≤ n)
   have hkT := hT k hk
   linear_combination ((bernoulli (n - i) : ℂ) * (bernoulli k : ℂ) * (r ^ (n - k)) * (q ^ i)) * hkT
 
+/-- Let `r ≠ 0`, and let `sigma` satisfy `(j + 1) * sigma x j = B_{j+1}(x + 1) - B_{j+1}` for
+every complex `x` and natural `j`, where `B_m(t)` is the Bernoulli polynomial evaluated in `ℂ`
+and `B_m` is the Bernoulli number. Then the sum over `0 ≤ i ≤ n` of
+`(n + 1) * (n.choose i * B (n - i) * (r ^ (n - 1 - i) * q ^ i * sigma (r - 1) i))`, where
+`n - 1 - i` is an integer exponent, equals the sum over the pairs `(i, k)` with
+`0 ≤ k ≤ i ≤ n` of the terms given by `per_side`. -/
+private theorem side_sum_eq (r q : ℂ) (hr : r ≠ 0) (n : ℕ)
+    (sigma : ℂ → ℕ → ℂ)
+    (hsigma : ∀ x j, (((j + 1 : ℕ)) : ℂ) * sigma x j =
+      (Polynomial.bernoulli (j + 1)).eval₂ (algebraMap ℚ ℂ) (x + 1) - (bernoulli (j + 1) : ℂ)) :
+    ∑ i ∈ Finset.range (n + 1), ((n : ℂ) + 1) * ((n.choose i : ℂ) *
+      (bernoulli (n - i) : ℂ) * (r ^ ((n : ℤ) - 1 - (i : ℤ)) * q ^ i * sigma (r - 1) i))
+      = ∑ x ∈ (Finset.range (n + 1)).sigma (fun i => Finset.range (i + 1)),
+        (((n + 1).choose x.2 : ℂ) * ((((n + 1 - x.2).choose (n - x.1) : ℕ)) : ℂ)) *
+        (bernoulli (n - x.1) : ℂ) * (bernoulli x.2 : ℂ) * r ^ (n - x.2) * q ^ x.1 :=
+  (Finset.sum_congr rfl fun i hi =>
+    per_side r q hr n i (Nat.le_of_lt_succ (Finset.mem_range.mp hi)) sigma hsigma).trans
+    (Finset.sum_sigma' _ _ _)
+
 private theorem double_sum_eq (a b : ℂ) (ha : a ≠ 0) (hb : b ≠ 0) (n : ℕ)
     (sigma : ℂ → ℕ → ℂ)
     (hsigma : ∀ x j, (((j + 1 : ℕ)) : ℂ) * sigma x j =
@@ -271,37 +290,11 @@ private theorem double_sum_eq (a b : ℂ) (ha : a ≠ 0) (hb : b ≠ 0) (n : ℕ
   have hN1 := Nat.cast_add_one_ne_zero (R := ℂ) n
   apply mul_left_cancel₀ hN1
   rw [Finset.mul_sum, Finset.mul_sum]
-  have eA : (∑ i ∈ Finset.range (n + 1), ((n : ℂ) + 1) * ((n.choose i : ℂ) *
-      (bernoulli (n - i) : ℂ) * (a ^ ((n : ℤ) - 1 - (i : ℤ)) * b ^ i * sigma (a - 1) i)))
-      = ∑ x ∈ (Finset.range (n + 1)).sigma (fun i => Finset.range (i + 1)),
-        (((n + 1).choose x.2 : ℂ) * ((((n + 1 - x.2).choose (n - x.1) : ℕ)) : ℂ)) *
-        (bernoulli (n - x.1) : ℂ) * (bernoulli x.2 : ℂ) * a ^ (n - x.2) * b ^ x.1 := by
-    have h1 : (∑ i ∈ Finset.range (n + 1), ((n : ℂ) + 1) * ((n.choose i : ℂ) *
-        (bernoulli (n - i) : ℂ) * (a ^ ((n : ℤ) - 1 - (i : ℤ)) * b ^ i * sigma (a - 1) i)))
-        = ∑ i ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (i + 1),
-          (((n + 1).choose k : ℂ) * ((((n + 1 - k).choose (n - i) : ℕ)) : ℂ)) *
-          (bernoulli (n - i) : ℂ) * (bernoulli k : ℂ) * a ^ (n - k) * b ^ i :=
-      Finset.sum_congr rfl (fun i hi =>
-        per_side a b ha n i (Nat.le_of_lt_succ (Finset.mem_range.mp hi)) sigma hsigma)
-    rw [h1]
-    exact Finset.sum_sigma' _ _ _
-  have eB : (∑ i ∈ Finset.range (n + 1), ((n : ℂ) + 1) * ((n.choose i : ℂ) *
-      (bernoulli (n - i) : ℂ) * (a ^ i * b ^ ((n : ℤ) - 1 - (i : ℤ)) * sigma (b - 1) i)))
-      = ∑ x ∈ (Finset.range (n + 1)).sigma (fun i => Finset.range (i + 1)),
-        (((n + 1).choose x.2 : ℂ) * ((((n + 1 - x.2).choose (n - x.1) : ℕ)) : ℂ)) *
-        (bernoulli (n - x.1) : ℂ) * (bernoulli x.2 : ℂ) * b ^ (n - x.2) * a ^ x.1 := by
-    have h1 : (∑ i ∈ Finset.range (n + 1), ((n : ℂ) + 1) * ((n.choose i : ℂ) *
-        (bernoulli (n - i) : ℂ) * (a ^ i * b ^ ((n : ℤ) - 1 - (i : ℤ)) * sigma (b - 1) i)))
-        = ∑ i ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (i + 1),
-          (((n + 1).choose k : ℂ) * ((((n + 1 - k).choose (n - i) : ℕ)) : ℂ)) *
-          (bernoulli (n - i) : ℂ) * (bernoulli k : ℂ) * b ^ (n - k) * a ^ i :=
-      Finset.sum_congr rfl (fun i hi => by
-        have h := per_side b a hb n i
-          (Nat.le_of_lt_succ (Finset.mem_range.mp hi)) sigma hsigma
-        rwa [mul_comm (a ^ i) (b ^ ((n : ℤ) - 1 - (i : ℤ)))] )
-    rw [h1]
-    exact Finset.sum_sigma' _ _ _
-  rw [eA, eB]
+  have hswap : ∀ i : ℕ,
+      a ^ i * b ^ ((n : ℤ) - 1 - (i : ℤ)) = b ^ ((n : ℤ) - 1 - (i : ℤ)) * a ^ i :=
+    fun i => mul_comm (a ^ i) (b ^ ((n : ℤ) - 1 - (i : ℤ)))
+  simp_rw [hswap]
+  rw [side_sum_eq a b ha n sigma hsigma, side_sum_eq b a hb n sigma hsigma]
   have hmem : ∀ p (_ : p ∈ (Finset.range (n + 1)).sigma (fun i => Finset.range (i + 1))),
       ⟨n - p.2, n - p.1⟩ ∈ (Finset.range (n + 1)).sigma (fun i => Finset.range (i + 1)) := by
     intro p hp
