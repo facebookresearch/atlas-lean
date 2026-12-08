@@ -16,7 +16,7 @@ public import MathlibExt.Combinatorics.Additive.MPTQSetsCardFive
 public import MathlibExt.Combinatorics.Additive.MPTQSetsOneNegative
 public import MathlibExt.Combinatorics.Additive.MPTQSetsSmall
 public import MathlibExt.Combinatorics.Additive.MPTQSetsTwoNegative
-public import WantedExt.Combinatorics.Additive.UnionTwoAPNotMSTDWanted
+public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDComplete
 
 /-!
 # The minimum cardinality of MPTQ sets
