@@ -57,3 +57,5 @@ two characters (§8.1).
 - [Prime sums of a Galois character, from the Chebotarev density theorem](norm-tsum-le-of-chebotarev.md)
 - [An eigenvalue of a matrix of finite order is a root of unity](pow-eq-one-of-is-root-charpoly.md)
 - [The characteristic polynomial of a matrix of finite order splits over roots of unity](exists-charpoly-eq-prod-of-pow-eq-one.md)
+- [`heckeMult` is the prime-power extension of `heckeSeq`](hecke-mult-eq-of-prime-power-values.md)
+- [Hecke eigenvalues make the coefficients multiplicative](exists-mul-eq-mul-hecke-mult.md)
