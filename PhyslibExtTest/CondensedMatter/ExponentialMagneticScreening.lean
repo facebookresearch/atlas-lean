@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Physics.ExponentialMagneticScreening
+import PhyslibExt.CondensedMatter.ExponentialMagneticScreening
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -31,7 +31,7 @@ Volume III, New Millennium Edition, online edition, California Institute of Tech
 Sections 21-5 and 21-6: https://www.feynmanlectures.caltech.edu/III_21.html#Ch21-S6.
 -/
 
-namespace MathlibExtTest.Physics.ExponentialMagneticScreening
+namespace PhyslibExtTest.CondensedMatter.ExponentialMagneticScreening
 
 private noncomputable def bfun : ℝ → ℝ := fun x => 2 * Real.exp (-x)
 
@@ -244,7 +244,7 @@ private theorem screening_instance :
         ring
       rw [c2]
       exact e2.symm
-  have h := MathlibExt.Physics.exponential_magnetic_screening
+  have h := PhyslibExt.CondensedMatter.exponential_magnetic_screening
     (μ₀ := 1) (n := 1) (m := 1) (q := 1) (B₀ := 2) (lambda := 1)
     (b := bfun) (B := Bfun) (J := Jfun)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) hLam
@@ -409,7 +409,7 @@ private theorem screening_instance2 :
         ring
       rw [c2]
       exact e2.symm
-  have h := MathlibExt.Physics.exponential_magnetic_screening
+  have h := PhyslibExt.CondensedMatter.exponential_magnetic_screening
     (μ₀ := 1) (n := 1) (m := 4) (q := 1) (B₀ := 2) (lambda := 2)
     (b := bfun2) (B := Bfun2) (J := Jfun2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) hLam
@@ -430,4 +430,4 @@ example (p : Space) (hp : 0 < p 0) :
     Jfun2 p = WithLp.toLp 2 ![0, 2 / (1 * 2) * Real.exp (-(p 0) / 2), 0] :=
   screening_instance2.2 p hp
 
-end MathlibExtTest.Physics.ExponentialMagneticScreening
+end PhyslibExtTest.CondensedMatter.ExponentialMagneticScreening

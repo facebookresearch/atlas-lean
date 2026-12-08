@@ -22,6 +22,8 @@ import Mathlib.Order.Filter.AtTopBot.Field
 /-!
 # Exponential magnetic screening in the London model
 
+## i. Overview
+
 For positive `μ₀`, `n` and `m`, nonzero `q` and penetration depth `λ = √(m / (μ₀ n q²))`,
 a magnetic profile `b`, continuous and bounded on `[0, ∞)` and twice continuously
 differentiable on `(0, ∞)` with surface value `b 0 = B₀`, together with the field
@@ -39,14 +41,27 @@ the remaining constant to `B₀`. The current formula follows from the profile o
 The continuous differentiability of `J` is part of the interface but is not needed,
 since `J` is already determined on the half-space by Ampère's law.
 
-Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
-Volume III, New Millennium Edition, online edition, California Institute of Technology,
-Sections 21-5 and 21-6: https://www.feynmanlectures.caltech.edu/III_21.html#Ch21-S6.
+## ii. Key results
+
+- `exponential_magnetic_screening` : the London-model profile is `b x = B₀ exp (-x / λ)` for
+  `x ≥ 0`, with current `J p = (0, B₀ / (μ₀ λ) exp (-(p 0) / λ), 0)` for `p 0 > 0`.
+
+## iii. Table of contents
+
+- A. Exponential magnetic screening
+
+## iv. References
+
+* R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
+  Volume III, New Millennium Edition, online edition, California Institute of Technology,
+  Sections 21-5 and 21-6: https://www.feynmanlectures.caltech.edu/III_21.html#Ch21-S6.
 -/
 
 open Topology Filter
 
-namespace MathlibExt.Physics
+namespace PhyslibExt.CondensedMatter
+
+/-! ## A. Exponential magnetic screening -/
 
 private theorem curl_apply (F : Space → EuclideanSpace ℝ (Fin 3)) (p : Space) (i : Fin 3) :
     Space.curl F p i =
@@ -504,4 +519,4 @@ public theorem exponential_magnetic_screening
     rw [hJp, hXY]
   exact ⟨hb_final, hJ_final⟩
 
-end MathlibExt.Physics
+end PhyslibExt.CondensedMatter
