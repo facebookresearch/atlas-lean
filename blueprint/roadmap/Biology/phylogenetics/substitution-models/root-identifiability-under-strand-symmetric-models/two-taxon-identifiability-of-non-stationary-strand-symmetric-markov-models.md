@@ -16,7 +16,9 @@ equivalently $M=SMS$ with $S$ the reversal permutation. A probability vector $\p
 
 Then $\pi^m$, $P^{ma}$ and $P^{mb}$ are uniquely determined by the joint distribution of leaf states $J^{ab}=(P^{mb})^T\Pi^mP^{ma}$, up to one of eight permutations of the states at the hidden node $m$.
 
-A stationary strand-symmetric model is *not* identifiable from two taxa: explicit pairs of distinct stationary models give the same $J^{ab}$.
+## Remarks
+
+The source's claims beyond the statement above. Kaehler, arXiv:1610.05057v2, Example 3.1: “It is interesting that a non-reversible, stationary, strand-symmetric model is not identifiable for two taxa, as can be shown by counterexample.” The version cited here is an arXiv preprint.
 
 ## Expansion
 
@@ -26,7 +28,7 @@ $$
 G:=S\,(J^{ab})^{-1}S\,J^{ab}=(P^{ma})^{-1}\,\mathrm{diag}\Big(\tfrac{\pi^m(1)}{\pi^m(4)},\tfrac{\pi^m(2)}{\pi^m(3)},\tfrac{\pi^m(3)}{\pi^m(2)},\tfrac{\pi^m(4)}{\pi^m(1)}\Big)P^{ma},
 $$
 
-an eigendecomposition of a matrix computable from the data whose left eigenvectors are the rows of $P^{ma}$. Compositional asymmetry makes the four eigenvalues distinct, so the rows are determined up to scale, and row sums equal to one fix the scale. Only the order of the rows is lost, restricted to the $8$ orderings that keep $P^{ma}$ strand-symmetric; then $\pi^m=\mathbf 1J^{ab}(P^{ma})^{-1}$ and $P^{mb}$ follow by invertibility. In a stationary strand-symmetric model the (unique) stationary distribution satisfies $\pi=\pi S$, i.e. $\pi(1)=\pi(4)$ and $\pi(2)=\pi(3)$, so compositional asymmetry fails, $G$ has repeated eigenvalues, and identifiability is lost. Non-stationary composition is therefore the key to locating the root: base composition changes along the tree, and the direction of change points to where the process started.
+an eigendecomposition of a matrix computable from the data whose left eigenvectors are the rows of $P^{ma}$. Compositional asymmetry makes the four eigenvalues distinct, so the rows are determined up to scale, and row sums equal to one fix the scale. Only the order of the rows is lost, restricted to the $8$ orderings that keep $P^{ma}$ strand-symmetric; then $\pi^m=\mathbf 1J^{ab}(P^{ma})^{-1}$ and $P^{mb}$ follow by invertibility.
 
 ## Sources
 
