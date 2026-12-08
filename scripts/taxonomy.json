@@ -27811,6 +27811,7 @@
   "WantedExt/GraphTheory/DisjointQuadrilateralsMinDegreeErdosProblem577Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cycles in dense graphs"},
   "WantedExt/GraphTheory/DisjointSpanningTreesHamiltonianOpenGardenProblem567Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Hamiltonian cycles"},
   "WantedExt/GraphTheory/EdgeDisjointTrianglesAboveTuranErdosProblem1009Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán density of complete graphs"},
+  "WantedExt/GraphTheory/EdmondsDisjointArborescencesWanted": {"to": "GraphTheory/matchings-and-flows", "title": "T-joins, dijoins, arborescences, and multicommodity flows"},
   "WantedExt/GraphTheory/EndDevouringRaysOpenGardenProblem735Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Rays and ends of infinite graphs"},
   "WantedExt/GraphTheory/EqualDegreePathThreeErdosProblem816Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Paths with equal-degree endpoints"},
   "WantedExt/GraphTheory/ErdosGallaiCycleDecompositionWanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Linear Erdős–Gallai cycle and single-edge decomposition"},

@@ -12,15 +12,13 @@ $$
 
 Equivalently, the maximum number of pairwise arc-disjoint spanning $r$-arborescences equals $\min_U |\delta^{\mathrm{in}}(U)|$ over all nonempty $U \subseteq V \setminus \{r\}$ (taking the minimum to be $+\infty$ when $V = \{r\}$).
 
-## Proof idea
+## Expansion
 
-Necessity is immediate: every spanning $r$-arborescence contains at least one arc entering every nonempty $U \subseteq V \setminus \{r\}$. For sufficiency (Lovász's 1976 proof), induct on $k \ge 1$. Grow an $r$-arborescence $T$ on a vertex set $F \ni r$ while maintaining the invariant that in $D' = D \setminus E(T)$, every nonempty $U \subseteq V \setminus \{r\}$ has $|\delta^{{\mathrm{in}}}_{D'}(U)| \ge k - 1$ and every nonempty $U \subseteq V \setminus F$ has $|\delta^{{\mathrm{in}}}_{D'}(U)| \ge k$. While $F \ne V$, if some arc leaving $F$ enters no set $U \subseteq V \setminus \{r\}$ with $|\delta^{{\mathrm{in}}}_{D'}(U)| = k - 1$ and $U \setminus F \ne \emptyset$, add it to $T$. Otherwise, choose an inclusion-minimal set $U^*$ with $r \notin U^*$, $U^* \setminus F \ne \emptyset$, and $|\delta^{{\mathrm{in}}}_{D'}(U^*)| = k - 1$; since $|\delta^{{\mathrm{in}}}_{D'}(U^* \setminus F)| \ge k$, there is an arc $a = (u, v) \in E(D')$ with $u \in F \cap U^*$ and $v \in U^* \setminus F$, and submodularity of $|\delta^{{\mathrm{in}}}_{D'}(\cdot)|$ guarantees that $a$ enters no tight set $W$ with $W \setminus F \ne \emptyset$. Adding $a$ to $T$ preserves the invariant until $F = V$, producing one spanning $r$-arborescence and reducing $k$ to $k - 1$.
-
-## Depends on
+Statement prerequisites:
 
 - [Spanning out-arborescences as rooted trees](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/optimum-arborescences-and-branchings/is-branching-some-iff-is-rooted-tree.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Spanning out-arborescences as rooted trees](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/optimum-arborescences-and-branchings/is-branching-some-iff-is-rooted-tree.md)
 

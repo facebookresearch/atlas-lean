@@ -8,6 +8,7 @@ Polyhedral and min-max network optimization beyond single-commodity flow: $T$-jo
 - [Seymour's T-join and T-cut packing theorem](seymour-t-join-t-cut-packing-theorem.md)
 - [Directed cuts and dijoins](directed-cut-and-dijoin.md)
 - [Lucchesi–Younger theorem](lucchesi-younger-theorem.md)
+- [Is Spanning Arborescence](is-spanning-arborescence.md)
 - [Edmonds' disjoint arborescences theorem](edmonds-disjoint-arborescences-theorem.md)
 - [Edmonds' arborescence and branching polytope theorem](edmonds-arborescence-polytope-theorem.md)
 - [Ford–Fulkerson terminates on integral capacities](ford-fulkerson-integral-termination.md)
