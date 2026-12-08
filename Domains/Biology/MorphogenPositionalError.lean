@@ -47,6 +47,13 @@ at `x`, and a zero derivative gives `0` (`t / 0 = 0`). -/
 noncomputable def positionalError (D k j α x : ℝ) : ℝ :=
   Real.sqrt (α * profile D k j x) / |deriv (profile D k j) x|
 
+/-- For all real `D`, `k`, `j`, `α` and `x`, the positional error `positionalError D k j α x`
+equals `√(α c(x)) / |-c(x) / λ|`, where `c = profile D k j` and `λ = decayLength D k`. -/
+theorem positionalError_eq_slope (D k j α x : ℝ) :
+    positionalError D k j α x =
+      Real.sqrt (α * profile D k j x) / |-profile D k j x / decayLength D k| := by
+  rw [positionalError, (hasDerivAt_profile D k j x).deriv]
+
 /-- Positional error as decay length varies with fixed diffusion coefficient and source flux;
 `k = D / ℓ²` gives decay length `ℓ` and source amplitude `j₀ * ℓ / D` when `D, ℓ > 0`. -/
 noncomputable def fixedFluxError (D j₀ α x ℓ : ℝ) : ℝ :=
