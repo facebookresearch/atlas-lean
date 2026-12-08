@@ -3,7 +3,6 @@
 No stable mechanism is strategy-proof for colleges in a many-to-one market. A college can misreport its preferences or its quota, and Kojima and Pathak show that the outcome of any such report is matched or improved by simply declaring some students unacceptable. They then study sequences of random markets that are regular in their sense, which among other conditions bounds the length of students' preference lists and the colleges' quotas, and markets that are sufficiently thick. The pages here state those models, the stochastic version of deferred acceptance, and the finite-market steps of the analysis: a college can gain only if its rejection chains return to it, using the fact that the student-optimal outcome is every college's least preferred stable matching.
 
 - [College admissions with responsive preferences and dropping strategies](college-admissions-with-responsive-preferences-and-dropping-strategies.md)
-- [Every college has the same number of students at every stable matching](every-college-has-the-same-number-of-students-at-every-stable-matching.md)
 - [Dropping strategies are exhaustive for colleges](dropping-strategies-are-exhaustive-for-colleges.md)
 - [The student-optimal stable mechanism](the-student-optimal-stable-mechanism.md)
 - [The rejection-chains algorithm](the-rejection-chains-algorithm.md)

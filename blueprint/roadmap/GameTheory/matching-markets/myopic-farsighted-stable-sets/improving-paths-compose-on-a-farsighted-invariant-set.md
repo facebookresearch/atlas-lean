@@ -14,4 +14,4 @@ Concatenate a path from $\mu$ to $\mu'$ with a path from $\mu'$ to $\mu''$, shar
 
 ## Sources
 
-- Battal Doğan and Lars Ehlers, "Existence of myopic-farsighted stable sets in matching markets", Econometrica (2026), Section 3.1, Lemma 1; read in the authors' accepted manuscript. <https://doi.org/10.3982/ECTA24060>
+- Battal Doğan and Lars Ehlers, "Existence of myopic-farsighted stable sets in matching markets", Econometrica (2026), Section 3.1, Lemma 1 (stated there for $\mu, \mu', \mu''$ in a farsighted-invariant set) and its proof in Appendix A, which uses only that every farsighted agent has the same mate in $\mu'$ and $\mu''$; read in the authors' accepted manuscript. <https://doi.org/10.3982/ECTA24060>

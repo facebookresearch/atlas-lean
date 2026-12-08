@@ -6,11 +6,11 @@ A *contract* $x = (s, p, t)$ is *valid* if $t \le t_s$; $x_S$, $x_P$ and $x_T$ a
 
 - $C_p$ is *privilege monotonic* if for every $Y$ and every student $s$ with no contract in $Y$, $(s, p, t_s) \notin C_p(Y \cup \{(s, p, t_s)\})$ implies $(s, p, t') \notin C_p(Y \cup \{(s, p, t')\})$ for every $t' \le t_s$.
 - $C_p(Y)$ is *fair* if every $x \in Y_p \setminus C_p(Y)$ and $y \in C_p(Y)$ have $\theta_p(y_S) > \theta_p(x_S)$ or $x_T \not\ge y_T$; $C_p$ is fair if $C_p(Y)$ is fair for every $Y$. An allocation $Y$ is fair if for all $x, y \in Y$ with $y_P \succ^*_{x_S} x_P$, $\theta_{y_P}(y_S) > \theta_{y_P}(x_S)$ or $x_T \not\ge y_T$.
-- $C_p$ *legalistically satisfies the affirmative action objectives* if $|C_p(Y) \cap Y_t| \ge \min\{q^t_p, |Y_t|\}$ for every $Y$ and $t$, and satisfies them *in spirit* if
+- $C_p$ *legalistically satisfies the affirmative action objectives* if $|C_p(Y) \cap Y_{p,t}| \ge \min\{q^t_p, |Y_{p,t}|\}$ for every $Y \subseteq X_p$ with at most one contract per student and every $t$, and satisfies them *in spirit* if
 
-    $$\sum_{t' \ge t} |C_p(Y) \cap Y_{t'}| \ge \sum_{t' \ge t} \min\{q^{t'}_p, |Y_{t'}|\}$$
+    $$\sum_{t' \ge t} |C_p(Y) \cap Y_{p,t'}| \ge \sum_{t' \ge t} \min\{q^{t'}_p, |Y_{p,t'}|\}$$
 
-    for every $Y$ and $t$.
+    for every $Y \subseteq X_p$ with at most one contract per student and every $t$. The page assumes that $Y \subseteq X_p$ contains at most one contract per student in these two conditions.
 
 - $Y$ satisfies *weakly disadvantaged minorities* if for every program $p$ and vector $t$ with $|Y_{p,t}| > q^t_p$, the student with the $(q^t_p + 1)$-th highest grade at $p$ among $s(Y_{p,t})$ has a lower grade at $p$ than every student in $s(Y_{p,t'})$ for every $t' < t$.
 - An allocation $Y$ is *stable* under the students' preferences and choice functions $(C_p)$ if every student weakly prefers her contract in $Y$ to the null contract, $C_p(Y) = Y_p$ for every program, and no contract $x \in X \setminus Y$ has $x \in C_{x_P}((Y \setminus Y_{x_S}) \cup \{x\})$ and $x \succ_{x_S} Y_{x_S}$.

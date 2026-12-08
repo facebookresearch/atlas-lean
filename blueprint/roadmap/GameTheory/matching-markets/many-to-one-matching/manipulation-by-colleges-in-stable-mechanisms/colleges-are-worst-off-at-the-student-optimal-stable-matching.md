@@ -6,7 +6,7 @@ $$\nu(c) \succeq_c \mu^*(c).$$
 
 In particular, the outcome of the [student-optimal stable mechanism](the-student-optimal-stable-mechanism.md) is, for every college, its least preferred stable matching: $\nu(c) \succeq_c \varphi(P, q)(c)$ for every matching $\nu$ stable for $(P, q)$.
 
-The argument below is derived on these pages from the definitions; it does not rest on the original sources of this classical fact.
+The argument below is derived on these pages from the definitions; it does not rest on the original sources of this fact.
 
 ## Depends on
 

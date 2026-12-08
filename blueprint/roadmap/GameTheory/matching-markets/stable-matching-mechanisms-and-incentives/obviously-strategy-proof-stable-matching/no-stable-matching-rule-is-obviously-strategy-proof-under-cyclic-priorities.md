@@ -1,4 +1,4 @@
-# No stable matching rule is obviously strategy-proof under cyclic priorities
+# No stable matching rule is obviously strategy-proof for some cyclical priority profiles
 
 Let a two-sided matching market have three men $a, b, c$ and three women $x, y, z$ who find $a, b, c$ acceptable and rank them
 

@@ -25,4 +25,4 @@ None: a definition has no proof.
 ## Sources
 
 - Fuhito Kojima and Parag A. Pathak, "Incentives and stability in large two-sided matching markets", American Economic Review 99 (2009), 608–627, Section I.A and the definition of dropping strategies in Appendix B.1; read in the published article as posted by MIT Economics and its online appendix on the American Economic Association site. <https://doi.org/10.1257/aer.99.3.608>
-- Kojima and Pathak cite A. E. Roth, "The college admissions problem is not equivalent to the marriage problem", Journal of Economic Theory 36 (1985), 277–288, for the formal definition of responsiveness; the three conditions above spell out that standard condition.
+- Kojima and Pathak cite A. E. Roth, "The college admissions problem is not equivalent to the marriage problem", Journal of Economic Theory 36 (1985), 277–288, for the formal definition of responsiveness; the three conditions above spell out that condition.

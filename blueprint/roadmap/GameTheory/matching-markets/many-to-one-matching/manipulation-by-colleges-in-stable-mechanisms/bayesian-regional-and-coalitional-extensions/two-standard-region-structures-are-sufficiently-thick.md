@@ -1,4 +1,4 @@
-# Two standard region structures are sufficiently thick
+# Two region structures are sufficiently thick
 
 Let $(\tilde\Gamma^n)$ be a regular sequence of [random markets with student regions](random-markets-with-student-regions.md), with list length $k$ and bound $\bar q$, whose distributions have one of the following forms.
 

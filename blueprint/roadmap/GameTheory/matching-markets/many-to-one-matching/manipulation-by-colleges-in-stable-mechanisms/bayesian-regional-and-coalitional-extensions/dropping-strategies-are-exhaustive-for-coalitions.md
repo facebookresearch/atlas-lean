@@ -12,7 +12,7 @@ So whatever a coalition's members gain by a joint report, they gain at least as 
 
 ## Proof depends on
 
-- [Every college has the same number of students at every stable matching](../every-college-has-the-same-number-of-students-at-every-stable-matching.md)
+- [Stable assignments fill equally many seats at each college, including those with quota zero](../../../rural-hospitals-theorem/roster-card-eq-of-stable.md)
 
 Since $|\mu(c)| \le \tilde q_c \le q_c$, each $A_c$ has at most $q_c$ students, and $A_c \succeq_c \mu(c)$ by responsiveness, removing the unacceptable students one at a time. It suffices to show $\varphi(P', q)(c) = A_c$ for each $c \in \bar C$.
 

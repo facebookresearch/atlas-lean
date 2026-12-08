@@ -12,7 +12,7 @@ So whatever a college gains by some report, it gains at least as much by a dropp
 
 ## Proof depends on
 
-- [Every college has the same number of students at every stable matching](every-college-has-the-same-number-of-students-at-every-stable-matching.md)
+- [Stable assignments fill equally many seats at each college, including those with quota zero](../../rural-hospitals-theorem/roster-card-eq-of-stable.md)
 
 Write $P' = (P'_c, P_{-c})$. Every set of at most $q_c$ students acceptable under $P_c$ is ranked at least as high as $\varnothing$, by adding its students to $\varnothing$ one at a time. Also, removing an unacceptable student from a set of at most $q_c$ students moves it up. So if $|\mu(c)| > q_c$, then $\mu(c) \prec_c \varnothing \preceq_c \varphi(P', q)(c)$, since the latter has at most $q_c$ students acceptable under $P'_c$ and hence under $P_c$. If $|\mu(c)| \le q_c$, then $A \succeq_c \mu(c)$ by removing the unacceptable students of $\mu(c)$ one at a time. It therefore suffices to show that $\varphi(P', q)(c) = A$ when $|A| \le q_c$, which holds whenever $|\mu(c)| \le q_c$.
 
