@@ -18,11 +18,13 @@ $$
 
 Thus $3$ is the unique maximum element and $1$ is the unique minimum element of $(\mathbb{Z}_{\ge 1}, \succ_S)$. Write $m \succeq_S n$ when $m \succ_S n$ or $m = n$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 None. The definition uses only the unique $2$-adic factorization of positive integers.
+
+## Proof depends on
+
+None.
 
 ## Sources
 
