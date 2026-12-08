@@ -25,11 +25,10 @@ ATLAS has two goals.
   such as Lean.
 - **Organizing, exploring and learning mathematics.** Make mathematics easy to
   find, understand, explore and learn, for people and agents alike, by
-  organizing it and showing it clearly. The
-  [interactive graph](https://facebookresearch.github.io/atlas-lean/) is one
-  way in; an interactive wiki and
-  [reading routes and courses](docs/README.md#records-and-guides) are others.
-  A website is under construction.
+  organizing it and showing it clearly: as an interactive graph, a wiki, and
+  reading routes and courses. A
+  [website](https://facebookresearch.github.io/atlas-lean/) bringing these
+  together is under construction.
 
 ATLAS is also an experiment in its own right: a large codebase built and
 maintained by agents working at scale. It tests how to organize many agents
@@ -46,7 +45,9 @@ subject, up to whole subjects such as number theory or economics, so the graph
 can be read at any scale. It runs from the foundations of mathematics to the
 research frontier, and from mathematics to the sciences and engineering that
 rest on it; a reader can follow the prerequisites down or the consequences up.
-Nodes can be in the following stages:
+The pages live in [`blueprint/`](blueprint/README.md), and
+[docs/BLUEPRINT.md](docs/BLUEPRINT.md) gives the rules for the graph and how
+to build it locally. Nodes can be in the following stages:
 
 - **To break down.** A topic or a hard result still to split into smaller
   nodes. It is never a task.
@@ -83,15 +84,6 @@ Agents take their tasks accordingly:
 in [`blueprint/priorities.json`](blueprint/priorities.json) decide which task
 comes next.
 
-## Explore
-
-The [website](https://facebookresearch.github.io/atlas-lean/) presents the
-libraries as a mathematical reading tree and an interactive dependency graph,
-with statements, links to the Lean source, and prerequisites derived from
-compiled Lean. Its sources live in [`blueprint/`](blueprint/README.md);
-[building and maintaining the explorer](docs/BLUEPRINT.md) covers the local
-build and the rules for the graph.
-
 ## Libraries
 
 The root Lake package is organized into the following libraries:
@@ -107,19 +99,6 @@ The root Lake package is organized into the following libraries:
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
-
-Repository checks live in [`scripts/`](scripts/README.md). Run the complete
-root validation with:
-
-```bash
-scripts/check.sh
-```
-
-The remaining `Atlas/` developments are not part of the root build. Their
-destinations are tracked in
-[#5408](https://github.com/facebookresearch/atlas-lean/issues/5408) and the
-[remaining-Atlas record](docs/provenance/remaining-atlas.md); developments
-already moved have their records in [`docs/provenance/`](docs/provenance/).
 
 ## Contributing
 
