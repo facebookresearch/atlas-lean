@@ -192,7 +192,7 @@ private theorem selectionEq (N K : ℕ) (ν : Measure (Fin N → ℝ)) [IsProbab
   linarith
 
 open scoped Classical in
-/-- For values `v` on the permutations, at most `c` permutations `σ` can satisfy
+/-- For values `v` on the permutations and `0 ≤ c`, at most `c` permutations `σ` can satisfy
 `#{τ | v τ ≤ v σ} ≤ c`: among those, one maximizing `v` sees all the others below it. -/
 private theorem permCountLe (N : ℕ) (v : Equiv.Perm (Fin N) → ℝ) (c : ℝ) (hc : 0 ≤ c) :
     ((Finset.univ.filter (fun σ =>
@@ -302,8 +302,7 @@ private theorem permMeasSet (N K : ℕ) (Z : Matrix (Fin N) (Fin K) ℝ)
     exact MeasurableSet.iUnion (fun j => MeasurableSet.iInter (fun k => hbase j k))
   have hiff : ∀ y, (permutationPValue hK Z test y ≤ α) ↔
       (∀ u : Finset (Equiv.Perm (Fin N)), α * Fintype.card (Equiv.Perm (Fin N)) < (u.card : ℝ) →
-        ∃ π ∈ u, bestPValue hK Z test y <
-          bestPValue hK Z test (fun i => y (π i))) := by
+        ∃ π ∈ u, bestPValue hK Z test y < bestPValue hK Z test (fun i => y (π i))) := by
     intro y
     simp only [permutationPValue, div_le_iff₀ hMpos]
     constructor
@@ -342,8 +341,8 @@ private theorem permMeasSet (N K : ℕ) (Z : Matrix (Fin N) (Fin K) ℝ)
     Finset.measurableSet_biUnion u (fun π _ => hEmeas π))
 
 /-- Under a permutation-invariant null law, exhaustive permutation calibration of the
-selected minimum p-value controls type I error: averaging over the shifts and counting,
-for each phenotype, how many shifts reject. -/
+selected minimum p-value controls type I error: averaging over the phenotype permutations
+and counting, for each phenotype, how many phenotype permutations reject. -/
 private theorem permutationBound (N K : ℕ) (ν : Measure (Fin N → ℝ)) [IsProbabilityMeasure ν]
     (Z : Matrix (Fin N) (Fin K) ℝ) (test : (Fin N → ℝ) → (Fin N → ℝ) → ℝ)
     (htest : ∀ s, Measurable (test s)) (hK : 0 < K)
