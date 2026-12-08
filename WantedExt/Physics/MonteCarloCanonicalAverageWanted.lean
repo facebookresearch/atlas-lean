@@ -29,10 +29,10 @@ is the mean of the observable over the first `n` samples, indexed from zero. Wri
 Almost-sure convergence to `I` requires only integrability; no measurability assumption on
 `f` beyond that supplied by integrability is imposed.
 
-For positive spring constant `κ`, temperature `T`, and Boltzmann constant `k_B`, the canonical
-position law is `gaussianReal 0 (k_B * T / κ).toNNReal`. The potential energy `κ * x² / 2`
-has mean `k_B * T / 2` and variance `(k_B * T)² / 2`; on the independent product sample space,
-the estimator's standard deviation is `sqrt (2 / n)` times that mean.
+For positive spring constant `κ`, temperature `T`, and Boltzmann constant `k_B`, take the position
+law in the oscillator model to be `gaussianReal 0 (k_B * T / κ).toNNReal`. The potential energy
+`κ * x² / 2` has mean `k_B * T / 2` and variance `(k_B * T)² / 2`; on the independent product sample
+space, the estimator's standard deviation is `sqrt (2 / n)` times that mean.
 
 The sample-mean identities, Chebyshev inequality, and strong law apply to `f ∘ X k`.
 The coordinate formulation uses the Bernoulli product measure. Correlated Markov-chain
