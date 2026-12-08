@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.StatisticalGenetics.LDScore
 public import Mathlib.Probability.Moments.Variance
+import Domains.Biology.StatisticalGenetics.GenomicPrediction
 
 /-!
 # GRM-based heritability: Haseman–Elston regression
@@ -180,23 +181,22 @@ theorem heRSS_eq_heRSS_heEstimate_iff (A : Matrix (Fin N) (Fin N) ℝ) (y : Fin 
 variable {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- If every `f_p` with `p ∈ s` is square integrable, then
-`∫ (∑_{p ∈ s} a_p f_p) (∑_{q ∈ s} c_q f_q) = ∑_{p ∈ s} ∑_{q ∈ s} a_p c_q ∫ f_p f_q`. -/
+`∫ (∑_{p ∈ s} a_p f_p) (∑_{q ∈ s} c_q f_q) = ∑_{p ∈ s} ∑_{q ∈ s} a_p c_q ∫ f_p f_q`: the
+identity `GenomicPrediction.integral_sum_mul_sum`, reindexed from `↥s` to `s`. -/
 private theorem integral_sum_mul_sum {ι : Type*} (s : Finset ι) (f : ι → Ω → ℝ) (a c : ι → ℝ)
     (hf : ∀ p ∈ s, MemLp (f p) 2 μ) :
     ∫ ω, (∑ p ∈ s, a p * f p ω) * (∑ q ∈ s, c q * f q ω) ∂μ =
       ∑ p ∈ s, ∑ q ∈ s, a p * c q * ∫ ω, f p ω * f q ω ∂μ := by
-  have hp : ∀ p ∈ s, ∀ q ∈ s, Integrable (fun ω => (a p * c q) * (f p ω * f q ω)) μ :=
-    fun p hp q hq => ((hf p hp).integrable_mul (hf q hq)).const_mul _
-  simp_rw [Finset.sum_mul_sum, mul_mul_mul_comm (a _) (f _ _)]
-  rw [integral_finsetSum s (fun p hp' => integrable_finsetSum s (fun q hq => hp p hp' q hq))]
-  rw [Finset.sum_congr rfl fun p hp' => integral_finsetSum s (fun q hq => hp p hp' q hq)]
-  simp_rw [integral_const_mul]
+  simp_rw [← Finset.sum_coe_sort s]
+  exact GenomicPrediction.integral_sum_mul_sum
+    (fun p : s => f p) (fun p : s => f p) (fun p : s => a p) (fun p : s => c p)
+    (fun p => hf p.val p.property) (fun p => hf p.val p.property)
 
 private theorem integral_weighted_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : ι → Ω → ℝ) (a c b : ι → ℝ) (hf : ∀ k, MemLp (f k) 2 μ)
     (hm : ∀ k l, ∫ ω, f k ω * f l ω ∂μ = if k = l then b k else 0) :
     ∫ ω, (∑ k, a k * f k ω) * (∑ l, c l * f l ω) ∂μ = ∑ k, a k * c k * b k := by
-  rw [integral_sum_mul_sum Finset.univ f a c fun k _ => hf k]
+  rw [GenomicPrediction.integral_sum_mul_sum f f a c hf hf]
   simp_rw [hm, mul_ite, mul_zero]
   simp
 
