@@ -7,4 +7,4 @@
 - [Germ-wise nonconstant function](is-nonconstant.md)
 - [Bounded root counts](has-bounded-root-counts.md)
 - [Hayman's spherical-area ratio conjecture](conjecture.md)
-- [Hayman's spherical-area ratio conjecture is false](conjecture-refuted.md)
+- [Negation of Hayman's spherical-area ratio conjecture, as a statement to prove](conjecture-refuted.md)

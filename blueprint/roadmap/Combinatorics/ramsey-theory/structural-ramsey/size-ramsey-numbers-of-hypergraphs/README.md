@@ -4,4 +4,4 @@
 - [Diagonal 3-uniform Ramsey number](ramsey3.md)
 - [3-uniform size Ramsey number](size-ramsey3.md)
 - [Dudek–Rödl size Ramsey question](size-ramsey-equals-binomial.md)
-- [The Dudek–Rödl size Ramsey question has a negative answer](size-ramsey-equals-binomial-refuted.md)
+- [Negation of the Dudek–Rödl size Ramsey equality, as a statement to prove](size-ramsey-equals-binomial-refuted.md)

@@ -4,7 +4,7 @@
 - [Containing a copy of a graph](contains-copy.md)
 - [The extremal number of a graph](ex.md)
 - [The Conlon–Lee subdivision conjecture](conjecture.md)
-- [The Conlon–Lee subdivision conjecture holds](conjecture-holds.md)
+- [The Conlon–Lee subdivision conjecture, as a statement to prove](conjecture-holds.md)
 - [Erdős–Simonovits degeneracy conjecture (Erdős Problem 146)](degenerate-extremal-claim.md)
 - [Counterexample to the Erdős–Simonovits degeneracy conjecture](degenerate-extremal-claim-refuted.md)
 - [Erdős Problem 147 (Turán exponents and minimum degree)](bipartite-min-degree-turan-exponent.md)
