@@ -25592,6 +25592,7 @@
   "WantedExt/Biology/GeneralizedPropensityScoreSpatialInterferenceWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/GenerationIntervalContractionWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Generation interval contraction"},
   "WantedExt/Biology/GenerationStructuredBranchingSDEWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
+  "WantedExt/Biology/GenerationTimeWanted": {"to": "Biology/microbiology", "title": "Microbial growth", "folder": "microbial-growth"},
   "WantedExt/Biology/GeneticEffectImpactCorrelationWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
   "WantedExt/Biology/GenomicSEMWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "LD-score regression"},
   "WantedExt/Biology/GenotypeCovarianceEigenstructureWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},

@@ -190708,6 +190708,7 @@
 "WantedExt.Biology.GenerationStructuredBranchingSDEWanted.position": "0be45c78d96f6a31",
 "WantedExt.Biology.GenerationStructuredBranchingSDEWanted.totalIntensity": "75fd856784b63ea7",
 "WantedExt.Biology.GenerationStructuredBranchingSDEWanted.totalRHS": "f01706541d7590b5",
+"WantedExt.Biology.GenerationTimeWanted.exponential_growth_generation_time": "35e481165237b9cc",
 "WantedExt.Biology.GeneticEffectImpactCorrelationWanted.GeneticCorrelations": "0d9c9b7f6de5592a",
 "WantedExt.Biology.GeneticEffectImpactCorrelationWanted.geneticCorrelations": "3098bb7c0f8cb047",
 "WantedExt.Biology.GeneticEffectImpactCorrelationWanted.snpCorrelation": "020016d096b8343a",
