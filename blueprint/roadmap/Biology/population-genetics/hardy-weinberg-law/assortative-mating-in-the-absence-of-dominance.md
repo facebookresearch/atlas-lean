@@ -14,7 +14,9 @@ and, for every $n \ge 2$, the numbers of $AA$, $Aa$ and $aa$ individuals in gene
 
 $$\frac{2^n r + (2^{n-1} - 1)s}{2^n}, \qquad \frac{2s}{2^n}, \qquad \frac{(2^{n-1} - 1)s + 2^n t}{2^n}.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Mendel's law of segregation](transmit.md)
 
