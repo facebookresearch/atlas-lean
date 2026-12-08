@@ -20,9 +20,9 @@ two middle totals), one factor, unit shape and library sizes given by the row to
 by the median. The file instantiates the per-cell identities at a zero and a positive count,
 the strict antitonicity, the product law, the count-law mass formula and the masked-likelihood
 equality; derives the positive-count cell mass from the count-law mass; checks the block
-maximizer clause on the empty cell set; and, along the constant alternating EM path and a
-non-constant one that changes loadings, the masked-likelihood bounds, convergence, offset
-preservation and monotonicity.
+maximizer clause on the empty cell set; checks bounds and convergence along the constant path
+on all cells; and checks offset preservation, monotonicity, bounds and convergence along a
+parameter-changing alternating EM path on `{(0, 0), (1, 0)}`, covering zero and positive counts.
 -/
 
 public section
@@ -249,20 +249,10 @@ theorem masked_converges_test : ∃ L ∈ Set.Icc (0 : ℝ) 1,
   have h := h0.2.2.2.2.2.2.2.2.2.2 Finset.univ (fun _ => Ptest) rfl const_path
   exact h.2.2.2
 
-/-- Parameters agreeing with `Ptest` except for shifted taxon loadings. -/
-noncomputable def Qtest : Parameters 2 2 1 where
-  scores := fun i _ => (i.val : ℝ) + 1
-  loadings := fun j _ => (j.val : ℝ) + 2
-  offset := fun i =>
-    ⟨((∑ j, Atest (i, j) : ℕ) : ℝ) / libraryMedian Atest,
-      (div_pos (Nat.cast_pos.mpr (Atest_pos i)) Atest_median_pos).le⟩
-  offset_pos := fun i => by
-    have h : (0 : ℝ) < ((∑ j, Atest (i, j) : ℕ) : ℝ) / libraryMedian Atest :=
-      div_pos (Nat.cast_pos.mpr (Atest_pos i)) Atest_median_pos
-    exact h
-  shape := 1
-  shape_pos := by norm_num
-  dimension_lt := by decide
+/-- Parameters agreeing with `Ptest` except for taxon 1's loading. -/
+noncomputable def Qtest : Parameters 2 2 1 :=
+  { Ptest with loadings := fun j k =>
+      if j = 1 then Ptest.loadings j k + 1 else Ptest.loadings j k }
 
 theorem Qtest_offset : Qtest.offset = Ptest.offset := by
   simp only [Qtest, Ptest]
@@ -270,9 +260,12 @@ theorem Qtest_offset : Qtest.offset = Ptest.offset := by
 
 theorem Qtest_scores : Qtest.scores = Ptest.scores := by simp only [Qtest, Ptest]
 
+theorem Qtest_loading_one_changes : Ptest.loadings 1 0 < Qtest.loadings 1 0 := by
+  norm_num [Qtest, Ptest]
+
 theorem Qtest_loadings_ne : Qtest.loadings ≠ Ptest.loadings := by
   intro h
-  have h0 := congrFun (congrFun h 0) 0
+  have h0 := congrFun (congrFun h 1) 0
   norm_num [Qtest, Ptest] at h0
 
 theorem maximizer_gives_emStep_test : emStep Atest ∅ true Ptest Qtest := by
@@ -282,11 +275,41 @@ theorem maximizer_gives_emStep_test : emStep Atest ∅ true Ptest Qtest := by
     simp [Cslib.MachineLearning.LatentVariable.ExpectationMaximization.emQ])
   exact hmax
 
+/-- The column-zero cells, with zero and positive observed counts. -/
+def selectedCells : Finset (Fin 2 × Fin 2) := {(0, 0), (1, 0)}
+
+theorem selectedCells_observations : selectedCells.Nonempty ∧
+    (0, 0) ∈ selectedCells ∧ Atest (0, 0) = 0 ∧
+    (1, 0) ∈ selectedCells ∧ 0 < Atest (1, 0) := by
+  decide
+
+private theorem Qtest_latentMass (c : Fin 2 × Fin 2) (hc : c ∈ selectedCells)
+    (k : ℕ) (z : Bool) : latentMass Qtest (c, k) z = latentMass Ptest (c, k) z := by
+  have hj : c.2 = 0 := by
+    simp only [selectedCells, Finset.mem_insert, Finset.mem_singleton] at hc
+    rcases hc with rfl | rfl <;> rfl
+  simp [latentMass, Parameters.zeroProb, Parameters.mean, Parameters.logRate, Qtest, hj]
+
+private theorem Qtest_emQ :
+    Cslib.MachineLearning.LatentVariable.ExpectationMaximization.emQ
+      latentMass (emData Atest selectedCells) Qtest Ptest =
+    Cslib.MachineLearning.LatentVariable.ExpectationMaximization.emQ
+      latentMass (emData Atest selectedCells) Ptest Ptest := by
+  have hmass : ∀ (t : Fin (Fintype.card selectedCells)) (z : Bool),
+      latentMass Qtest (emData Atest selectedCells t) z =
+        latentMass Ptest (emData Atest selectedCells t) z := by
+    intro t z
+    exact Qtest_latentMass _ ((Fintype.equivFin selectedCells).symm t).property _ z
+  simp only [Cslib.MachineLearning.LatentVariable.ExpectationMaximization.emQ, hmass]
+
+theorem selectedCells_emStep : emStep Atest selectedCells true Ptest Qtest :=
+  ⟨Qtest_offset, Qtest_scores, Qtest_emQ.ge⟩
+
 /-- A non-constant alternating EM path: one loading-changing block, then constant. -/
 noncomputable def pathTest : ℕ → Parameters 2 2 1 :=
   fun t => if t = 0 then Ptest else Qtest
 
-theorem pathTest_alternating : alternatingEM Atest ∅ pathTest := by
+theorem pathTest_alternating : alternatingEM Atest selectedCells pathTest := by
   intro t
   by_cases ht : t = 0
   · subst ht
@@ -299,7 +322,7 @@ theorem pathTest_alternating : alternatingEM Atest ∅ pathTest := by
     rw [h01]
     have e1 : pathTest 1 = Qtest := by simp [pathTest]
     rw [htrue, e0, e1]
-    exact maximizer_gives_emStep_test
+    exact selectedCells_emStep
   · have e : pathTest t = Qtest := by simp [pathTest, ht]
     have e1 : pathTest (t + 1) = Qtest := by simp [pathTest]
     rw [e, e1]
@@ -314,13 +337,29 @@ theorem pathTest_changes : (pathTest 0).loadings ≠ (pathTest 1).loadings := by
 
 theorem pathTest_offset (t : ℕ) : (pathTest t).offset = Ptest.offset := by
   have h0 := zipfa_model_and_fitting Atest Atest_pos Ptest Ptest_offset
-  have h := h0.2.2.2.2.2.2.2.2.2.2 ∅ pathTest (by simp [pathTest]) pathTest_alternating
+  have h := h0.2.2.2.2.2.2.2.2.2.2 selectedCells pathTest
+    (by simp [pathTest]) pathTest_alternating
   exact h.1 t
 
 theorem pathTest_monotone :
-    Monotone (fun t => maskedLikelihood Atest ∅ (pathTest t)) := by
+    Monotone (fun t => maskedLikelihood Atest selectedCells (pathTest t)) := by
   have h0 := zipfa_model_and_fitting Atest Atest_pos Ptest Ptest_offset
-  have h := h0.2.2.2.2.2.2.2.2.2.2 ∅ pathTest (by simp [pathTest]) pathTest_alternating
+  have h := h0.2.2.2.2.2.2.2.2.2.2 selectedCells pathTest
+    (by simp [pathTest]) pathTest_alternating
   exact h.2.1
+
+theorem pathTest_bounds (t : ℕ) : 0 < maskedLikelihood Atest selectedCells (pathTest t) ∧
+    maskedLikelihood Atest selectedCells (pathTest t) ≤ 1 := by
+  have h0 := zipfa_model_and_fitting Atest Atest_pos Ptest Ptest_offset
+  have h := h0.2.2.2.2.2.2.2.2.2.2 selectedCells pathTest
+    (by simp [pathTest]) pathTest_alternating
+  exact h.2.2.1 t
+
+theorem pathTest_converges : ∃ L ∈ Set.Icc (0 : ℝ) 1,
+    Tendsto (fun t => maskedLikelihood Atest selectedCells (pathTest t)) atTop (𝓝 L) := by
+  have h0 := zipfa_model_and_fitting Atest Atest_pos Ptest Ptest_offset
+  have h := h0.2.2.2.2.2.2.2.2.2.2 selectedCells pathTest
+    (by simp [pathTest]) pathTest_alternating
+  exact h.2.2.2
 
 end DomainsTest.Biology.ZIPFA

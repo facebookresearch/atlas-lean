@@ -318,8 +318,8 @@ private theorem latentMass_true_pos_of_eq_zero {n m K : ℕ} (P : Parameters n m
   exact zeroProb_pos P c.1 c.2
 
 /-- Per-observation Gibbs inequality for the ZIPFA joint. The proof adapts
-`Cslib.MachineLearning.LatentVariable.ExpectationMaximization.emQ_sub_le_logLik_sub` and
-`Cslib.MachineLearning.LatentVariable.ExpectationMaximization.logLik_le_of_emQ_le` to a joint
+`Cslib.MachineLearning.LatentVariable.ExpectationMaximization.sum_mul_log_sub_le` and
+`Cslib.MachineLearning.LatentVariable.ExpectationMaximization.elbo_le_logLik` to a joint
 that vanishes on the structural branch at positive counts, where their positivity hypothesis
 does not hold. -/
 private theorem gibbs_cell {n m K : ℕ} (P Q : Parameters n m K) (c : Fin n × Fin m)
@@ -377,8 +377,8 @@ private theorem gibbs_cell {n m K : ℕ} (P Q : Parameters n m K) (c : Fin n × 
     rw [hcomp, hMQ]
 
 /-- Per-observation tightness for the ZIPFA joint. The proof adapts
-`Cslib.MachineLearning.LatentVariable.ExpectationMaximization.emQ_sub_le_logLik_sub` and
-`Cslib.MachineLearning.LatentVariable.ExpectationMaximization.logLik_le_of_emQ_le` to a joint
+`Cslib.MachineLearning.LatentVariable.ExpectationMaximization.sum_div_mul_log_sub` and
+`Cslib.MachineLearning.LatentVariable.ExpectationMaximization.elbo_posterior` to a joint
 that vanishes on the structural branch at positive counts, where their positivity hypothesis
 does not hold. -/
 private theorem tight_cell {n m K : ℕ} (P : Parameters n m K) (c : Fin n × Fin m) (k : ℕ) :
