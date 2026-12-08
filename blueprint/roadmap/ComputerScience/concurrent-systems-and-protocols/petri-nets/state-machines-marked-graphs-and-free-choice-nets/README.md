@@ -6,6 +6,7 @@ Efficient structure theory for three classes of nets: liveness, boundedness and 
 - [Is Strongly Connected](is-strongly-connected.md)
 - [Is Connected](is-connected-2.md)
 - [Is Strongly Connected of subsingleton](is-strongly-connected-of-subsingleton.md)
+- [Connected and strongly connected nets](is-strongly-connected-iff-arc-return.md)
 - [Connected and strongly connected nets](connected-and-strongly-connected-nets.md)
 - [State machines conserve the number of tokens](state-machines-conserve-tokens.md)
 - [Bounds of live state machines](bounds-of-live-state-machines.md)
