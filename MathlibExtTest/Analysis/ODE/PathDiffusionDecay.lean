@@ -54,7 +54,7 @@ example : ∑ i ∈ Icc (1 : ℕ) 2, (i : ℝ) / 1 *
 example : ∑ i ∈ Icc (1 : ℕ) 2, (1 : ℝ) * (i : ℝ) ^ 2 ≤
     (∑ _i ∈ Icc (1 : ℕ) 2, (1 : ℝ)) * (∑ _k ∈ Icc (1 : ℕ) 2, (1 : ℝ) / 1) *
       ∑ k ∈ Icc (1 : ℕ) 2, (1 : ℝ) * ((k : ℝ) - ((k - 1 : ℕ) : ℝ)) ^ 2 :=
-  sum_mul_sq_le_mul_sum_mul_sq_sub (w := fun _ => 1) (a := fun _ => 1) (g := fun i => (i : ℝ))
+  sum_mul_sq_le_mul_sum_mul_sub_sq (w := fun _ => 1) (a := fun _ => 1) (g := fun i => (i : ℝ))
     (fun _ _ => zero_le_one) (fun _ _ => zero_lt_one) (by simp)
 
 /-- On one unit site, `x(t) = e^{-t}` solves `x' = J 1 - J 2 = -x`, and the decay bound holds

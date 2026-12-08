@@ -531,9 +531,9 @@ Simple BDIM: let `b d > 0`, `θ = b / d`, `f_eq = bdimEquilibrium (j ↦ b j) (j
 `p i = f_eq i / ∑ⱼ f_eq j`. Then:
 * `f_eq i = (ν / b) θ ^ i / i` and `p i = (θ ^ i / i) / ∑ⱼ θ ^ j / j` for `1 ≤ i ≤ N`;
 * if `b = d`, then `p i = (i ∑ⱼ 1 / j)⁻¹` for `1 ≤ i ≤ N`;
-* if `N ≥ 3`, then for every real `γ` there is `C` with `p i = C i ^ (-γ)` for all `1 ≤ i ≤ N`
+* if `N ≥ 3`, then for every real `γ`: some `C` gives `p i = C i ^ (-γ)` for all `1 ≤ i ≤ N`
   if and only if `b = d` and `γ = 1`;
-* for every real `γ` there is `C > 0` with `f_eq i * i ^ γ → C` as `i → ∞` if and only if
+* for every real `γ`: some `C > 0` gives `f_eq i * i ^ γ → C` as `i → ∞` if and only if
   `b = d` and `γ = 1`.
 
 Source's version: Karev et al. state the truncated logarithmic distribution of the frequencies of
@@ -542,11 +542,13 @@ the simple BDIM for `θ < 1`.
 Source: G. P. Karev, Y. I. Wolf, A. Y. Rzhetsky, F. S. Berezovskaya and E. V. Koonin, "Birth and
 death of protein domains: a simple model of evolution explains power law behavior",
 BMC Evol. Biol. 2 (2002) 18: Proposition 1 (Eqs. (3.2) and (3.3), and global asymptotic
-stability with exponential approach), Eq. (2.3), Proposition 2 (Eqs. (3.4), (3.6) and (3.8)), and
-the remarks after Proposition 2 (a balanced simple BDIM has a power law of degree `-1`, and a power
-asymptotic of degree other than `-1` rules out a simple BDIM). Derived here: the positivity of the
-equilibrium and of the frequencies, the rate `c`, the constant `K` and the `ε`–`η` clause, and the
-exact power-law clause for `N ≥ 3`. -/
+stability, that is, stability and the convergence of every solution, with exponential approach),
+Eq. (2.3), Proposition 2 (Eqs. (3.4), (3.6) and (3.8)), and the remarks after Proposition 2 (a
+balanced simple BDIM has a power law of degree `-1`; a power asymptotic of the equilibrium
+frequencies needs asymptotically equal birth and death rates, and one of degree other than `-1`
+rules out a simple BDIM). Derived here: the positivity of the equilibrium and of the frequencies,
+the explicit rate `c` and the uniform constant `K` of the exponential bounds, and the exact
+power-law clause for `N ≥ 3`. -/
 theorem bdim_equilibrium_spec {N : ℕ} (hN : 2 ≤ N) {ν : ℝ} (hν : 0 < ν) :
     (∀ lam del : ℕ → ℝ, (∀ i ∈ Ico 1 N, 0 < lam i) → (∀ i ∈ Icc 1 N, 0 < del i) →
       let fEq := bdimEquilibrium lam del ν
