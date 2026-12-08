@@ -8,6 +8,8 @@ $$
 \sigma = \frac{q_v}{1 + q_0}.
 $$
 
+This forward formula is also smooth on the set of all real quaternions with $q_0 \neq -1$.
+
 In axis–angle form with principal unit axis $\hat e \in S^2$ and rotation angle $\phi \in (-2\pi, 2\pi)$ (where $q_0 = \cos(\phi/2)$ and $q_v = \hat e \sin(\phi/2)$), this satisfies $\sigma = \hat e \tan(\phi/4)$.
 
 The inverse stereographic projection $\mathbb{R}^3 \to S^3 \setminus \{(-1, 0)\}$ is globally smooth without denominators vanishing:
@@ -24,15 +26,7 @@ $$
 
 where $[\sigma]_\times v = \sigma \times v$ is the skew-symmetric cross-product matrix. The closed unit ball $\|\sigma\| \le 1$ covers all rotations of principal angle $|\phi| \le \pi$ ($q_0 \ge 0$), while the exterior $\|\sigma\| > 1$ covers $\pi < |\phi| < 2\pi$ ($q_0 < 0$), with the sole coordinate singularity at $|\phi| = 2\pi$ ($q_0 = -1$).
 
-## Depends on
-
-- [Unit quaternions to SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
-- [Rot Matrix](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix.md)
-
-## Proof depends on
-
-- [Unit quaternions to SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
-- [Rot Matrix](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix.md)
+For the endpoint singularity assertion, allow $\phi \in [-2\pi, 2\pi]$ with the same unit-quaternion and unit-axis relations; in this range, $q_0 = -1$ if and only if $|\phi| = 2\pi$.
 
 ## Sources
 
