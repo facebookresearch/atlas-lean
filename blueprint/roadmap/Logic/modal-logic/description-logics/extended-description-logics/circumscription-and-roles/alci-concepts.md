@@ -6,16 +6,14 @@ $$
 (r^-)^{\mathcal I}=\{(d,e)\mid (e,d)\in r^{\mathcal I}\}.
 $$
 
-Concepts use the ALC Boolean operations and the same role restrictions on these relations. An inverse is not a second, independently interpreted role name.
+An interpretation $\mathcal I$ has a nonempty domain. Concepts use the ALC Boolean operations and the same role restrictions on these relations. A universal restriction $\forall R.C$ is $\neg\exists R.\neg C$. An inverse is not a second, independently interpreted role name.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Concept](../../../alc-description-logic/concept.md)
 - [Interpretation](../../../alc-description-logic/interpretation.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
