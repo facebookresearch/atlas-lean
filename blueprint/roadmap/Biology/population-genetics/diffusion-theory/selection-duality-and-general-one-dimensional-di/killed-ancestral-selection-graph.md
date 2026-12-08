@@ -6,13 +6,11 @@ $$q(k, k + 1) = k\sigma, \qquad q(k, k - 1) = \binom k2 + k\vartheta\nu_1, \qqua
 
 and no other jumps; the states $0$ and $\Delta$ are absorbing.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Graphical representation of the two-type Moran model with selection and mutation](two-type-moran-model-graphical-representation.md)
-
-## Remarks
-
-Pruning and killing follow the first mutation met along a line, looking back from the sample: the type of an individual is that of the most recent mutation on its ancestral line, so a line that meets a mutation to the less fit type $1$ passes type $1$ to its descendants in the sample and need not be followed further, while a mutation to type $0$ on a line still present, which has priority at every branching event, gives some sampled individual type $0$. The killed graph therefore decides only whether all sampled individuals have type $1$ ([duality with the Wright–Fisher diffusion](killed-asg-duality-with-the-wright-fisher-diff.md)). It can be killed before it is reduced to one line, so the [almost sure reduction to one line](time-to-the-ultimate-ancestor-of-the-asg.md) of the [ancestral selection graph](ancestral-selection-graph-of-a-sample.md) is no statement about it. Without mutation, $\vartheta = 0$, its line count started at $n \ge 1$ is the [ancestral selection graph line count](realized-asg-line-counting-process-countable-ctm.md). In terms of the [Wright–Fisher generator with selection and mutation](../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator.md), $\sigma = \alpha$, $\vartheta\nu_0 = \theta_1/2$ and $\vartheta\nu_1 = \theta_2/2$.
 
 ## Sources
 
