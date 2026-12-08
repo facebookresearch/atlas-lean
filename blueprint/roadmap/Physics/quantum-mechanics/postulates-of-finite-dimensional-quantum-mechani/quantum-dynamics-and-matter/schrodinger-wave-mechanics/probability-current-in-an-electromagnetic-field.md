@@ -24,14 +24,6 @@ $$
 
 **The source's claims beyond the statement above.** Feynman, Leighton and Sands, Vol. III, Section 21-2: "Equation (21.11) shows that the probability is conserved locally. If a particle disappears from one region it cannot appear in another without something going on in between." and "Only if some of the probability approaches the boundary can some of it leak out. We can say that it only gets out by moving through the surface—and that is local conservation."
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Write $D=-i\hbar\nabla-qA$ and $L\psi=\frac1{2m}D\cdot D\psi+q\varphi\psi$. Then $\partial_t\rho=2\operatorname{Re}(\overline\psi\,\partial_t\psi)=\frac2\hbar\operatorname{Im}(\overline\psi\,L\psi)$, and $\operatorname{Im}(\overline\psi\,q\varphi\psi)=0$ because $\varphi$ is real. Since $\overline{D\psi}=i\hbar\nabla\overline\psi-qA\overline\psi$, the product rule gives the pointwise identity
