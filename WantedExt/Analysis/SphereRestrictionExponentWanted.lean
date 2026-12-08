@@ -101,450 +101,145 @@ def conjectureRestrictionExponentEqThree : Prop :=
   restrictionExponent = (3 : ENNReal)
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundInfinity: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of finite
-admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a = infinity
-(conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension of the
-constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w) vs
-exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that the trivial endpoint row holds: the extension estimate at `p = ∞`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `∞` (trivial).
 -/
 public theorem_wanted upperBoundInfinity_holds : upperBoundInfinity
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundSix: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of finite
-admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a = infinity
-(conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension of the
-constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w) vs
-exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that Stein's 1967 row holds: `C₄₆ ≤ 6`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `6`: E. M. Stein (1967), as it appears in C. Fefferman, Inequalities for strongly
+singular convolution operators, Acta Math. 124 (1970), 9–36.
 -/
 public theorem_wanted upperBoundSix_holds : upperBoundSix
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundFour: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of finite
-admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a = infinity
-(conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension of the
-constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w) vs
-exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that the Stein--Tomas row holds: `C₄₆ ≤ 4`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `4`: P. A. Tomas, A restriction theorem for the Fourier transform, Bull. Amer. Math.
+Soc. 81 (1975), no. 2, 477–478; E. M. Stein, Harmonic Analysis: Real-Variable Methods,
+Orthogonality, and Oscillatory Integrals, Princeton Math. Ser. 43, Princeton University Press, 1993.
 -/
 public theorem_wanted upperBoundFour_holds : upperBoundFour
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundFourSubTwoFifteenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 =
-inf of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
-infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
-of the constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w)
-vs exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that Bourgain's row holds: `C₄₆ ≤ 4 - 2/15`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `4 - 2/15`: J. Bourgain, On the restriction and multiplier problems in ℝ³, in
+Geometric Aspects of Functional Analysis (Israel Seminar 1989–90), Lecture Notes in Math. 1469,
+Springer, 1991, 179–191; Proposition 2.15 of its IHES preprint M/90/74 (1990) proves the extension
+bound for every `p > 58/15`.
 -/
 public theorem_wanted upperBoundFourSubTwoFifteenths_holds : upperBoundFourSubTwoFifteenths
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundFourSubTwoElevenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf
-of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
-infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
-of the constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w)
-vs exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that Wolff and Moyua--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/11`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `4 - 2/11`: T. Wolff, An improved bound for Kakeya type maximal functions, Rev. Mat.
+Iberoam. 11 (1995), no. 3, 651–674; A. Moyua, A. Vargas and L. Vega, Schrödinger maximal function
+and restriction properties of the Fourier transform, Int. Math. Res. Not. 1996, no. 16, 793–815.
 -/
 public theorem_wanted upperBoundFourSubTwoElevenths_holds : upperBoundFourSubTwoElevenths
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundFourSubTwoNinths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of
-finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
-infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
-of the constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w)
-vs exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that Tao--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/9`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `4 - 2/9`: T. Tao, A. Vargas and L. Vega, A bilinear approach to the restriction and
+Kakeya conjectures, J. Amer. Math. Soc. 11 (1998), no. 4, 967–1000.
 -/
 public theorem_wanted upperBoundFourSubTwoNinths_holds : upperBoundFourSubTwoNinths
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundFourSubTwoSevenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf
-of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
-infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
-of the constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w)
-vs exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that Tao--Vargas's row holds: `C₄₆ ≤ 4 - 2/7`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `4 - 2/7`: T. Tao and A. Vargas, A bilinear approach to cone multipliers I.
+Restriction estimates, Geom. Funct. Anal. 10 (2000), no. 1, 185–215.
 -/
 public theorem_wanted upperBoundFourSubTwoSevenths_holds : upperBoundFourSubTwoSevenths
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundTenThirds: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of finite
-admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a = infinity
-(conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension of the
-constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w) vs
-exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that Tao and Bourgain--Guth's row holds: `C₄₆ ≤ 10/3`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `10/3`: T. Tao, A sharp bilinear restriction estimate for paraboloids, Geom. Funct.
+Anal. 13 (2003), no. 6, 1359–1384; J. Bourgain and L. Guth, Bounds on oscillatory integral operators
+based on multilinear estimates, Geom. Funct. Anal. 21 (2011), no. 6, 1239–1295.
 -/
 public theorem_wanted upperBoundTenThirds_holds : upperBoundTenThirds
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundThirteenFourths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of
-finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
-infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
-of the constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w)
-vs exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that Guth's row holds: `C₄₆ ≤ 13/4`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `13/4`: L. Guth, A restriction estimate using polynomial partitioning, J. Amer.
+Math. Soc. 29 (2016), no. 2, 371–413.
 -/
 public theorem_wanted upperBoundThirteenFourths_holds : upperBoundThirteenFourths
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundThreeAddThreeThirteenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46
-= inf of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a
-= infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical
-(extension of the constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs
-(exp(i x.w) vs exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff
-measure; both changes are dilation/constant factors and do not affect admissibility.
-SteinTomasL2Estimate (L^2 -> L^4) is the classical Tomas-Stein endpoint, not the strict Lean
-range. The exponent conjecture only needs the strict range, which the Lean theorem covers; the
-remaining targets are classical published bounds. Normalization equivalence is a routine
-rescaling not itself formalized. Replayed Lean strict-range extension estimate (n = 3, a =
-infinity, every b > 3) gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results.
-Residual: Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not
-formalized; the formalization retains its partial-scope classification. Source: OpenAI, Local
-smoothing for the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier
-restriction for positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that Wang's row holds: `C₄₆ ≤ 3 + 3/13`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `3 + 3/13`: H. Wang, A restriction estimate in ℝ³ using brooms, Duke Math. J. 171
+(2022), no. 8, 1749–1822.
 -/
 public theorem_wanted upperBoundThreeAddThreeThirteenths_holds : upperBoundThreeAddThreeThirteenths
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundThreeAddThreeFourteenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46
-= inf of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a
-= infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical
-(extension of the constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs
-(exp(i x.w) vs exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff
-measure; both changes are dilation/constant factors and do not affect admissibility.
-SteinTomasL2Estimate (L^2 -> L^4) is the classical Tomas-Stein endpoint, not the strict Lean
-range. The exponent conjecture only needs the strict range, which the Lean theorem covers; the
-remaining targets are classical published bounds. Normalization equivalence is a routine
-rescaling not itself formalized. Replayed Lean strict-range extension estimate (n = 3, a =
-infinity, every b > 3) gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results.
-Residual: Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not
-formalized; the formalization retains its partial-scope classification. Source: OpenAI, Local
-smoothing for the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier
-restriction for positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that Wang--Wu's 2022 row holds: `C₄₆ ≤ 3 + 3/14`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `3 + 3/14`: H. Wang and S. Wu, An improved restriction estimate in ℝ³,
+arXiv:2210.03878 (2022), an unrefereed preprint.
 -/
 public theorem_wanted upperBoundThreeAddThreeFourteenths_holds : upperBoundThreeAddThreeFourteenths
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-upperBoundTwentyTwoSevenths: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf
-of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
-infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
-of the constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w)
-vs exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that Wang--Wu's 2024 row holds: `C₄₆ ≤ 22/7`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `22/7`: H. Wang and S. Wu, Restriction estimates using decoupling theorems and
+two-ends Furstenberg inequalities, arXiv:2411.08871 (2024), an unrefereed preprint.
 -/
 public theorem_wanted upperBoundTwentyTwoSevenths_holds : upperBoundTwentyTwoSevenths
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-conjectureRestrictionExponentEqThree: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension,
-C46 = inf of finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n =
-3, a = infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical
-(extension of the constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs
-(exp(i x.w) vs exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff
-measure; both changes are dilation/constant factors and do not affect admissibility.
-SteinTomasL2Estimate (L^2 -> L^4) is the classical Tomas-Stein endpoint, not the strict Lean
-range. The exponent conjecture only needs the strict range, which the Lean theorem covers; the
-remaining targets are classical published bounds. Normalization equivalence is a routine
-rescaling not itself formalized. Replayed Lean strict-range extension estimate (n = 3, a =
-infinity, every b > 3) gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results.
-Residual: Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not
-formalized; the formalization retains its partial-scope classification. Source: OpenAI, Local
-smoothing for the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier
-restriction for positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that `C₄₆ = 3`: Stein's restriction conjecture for the unit two-sphere.
+
+Optimization Problems `constants/46a.md` (at commit `f2042cd6`, 5 November 2026) lists the lower
+bound `3` as "Conjectured to be sharp [Ste1979]" and gives `22/7` as its best upper bound, from an
+unrefereed preprint of H. Wang and S. Wu.
+
+OpenAI's preprint *Local smoothing for the Euclidean wave equation* (OpenAI Math Release, 25 October
+2026), an unrefereed manuscript, claims Fourier extension estimates for the sphere "throughout the
+interior of the conjectured range" (its abstract and Section 9).
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+lower-bound row `3`, "Conjectured to be sharp [Ste1979]": E. M. Stein, Some problems in harmonic
+analysis, in Harmonic analysis in Euclidean spaces, Proc. Sympos. Pure Math. 35, Part 1, Amer. Math.
+Soc., 1979, 3–20.
 -/
 public theorem_wanted conjectureRestrictionExponentEqThree_holds : conjectureRestrictionExponentEqThree
 
 /--
-Claimed to hold (unrefereed): The exponent conjecture only needs the strict range, which the Lean theorem
-covers; the remaining targets are classical published bounds. Normalization equivalence is a
-routine rescaling not itself formalized. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-SteinTomasL2Estimate: Target: S^2 in R^3, L^infty(S^2) -> L^p(R^3) extension, C46 = inf of
-finite admissible p >= 1, conjecture C46 = 3. Lean spherical_restriction with n = 3, a =
-infinity (conjugate exponent 1) gives every b > 3, so C46 <= 3; C46 >= 3 is classical (extension
-of the constant decays like |x|^-1, not in L^3). Fourier sign/2pi convention differs (exp(i x.w)
-vs exp(-2 pi i <x,w>)) and sphere measure is volume.toSphere vs 2-dim Hausdorff measure; both
-changes are dilation/constant factors and do not affect admissibility. SteinTomasL2Estimate (L^2
--> L^4) is the classical Tomas-Stein endpoint, not the strict Lean range. The exponent
-conjecture only needs the strict range, which the Lean theorem covers; the remaining targets are
-classical published bounds. Normalization equivalence is a routine rescaling not itself
-formalized. Replayed Lean strict-range extension estimate (n = 3, a = infinity, every b > 3)
-gives C46 <= 3; C46 >= 3 and Tomas-Stein are classical published results. Residual:
-Fourier-sign/2pi and sphere-measure normalization bridge is routine rescaling, not formalized;
-the formalization retains its partial-scope classification. Source: OpenAI, Local smoothing for
-the Euclidean wave equation (25 Oct 2026), Section 9.1; also family 077 Fourier restriction for
-positively curved surfaces (L^p -> L^p, p > 3),
-https://mathcommunity.github.io/oai-math-revised/papers/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf;
-Published Lean statement and solution interface for SphereRestrictionExponent,
-https://raw.githubusercontent.com/openai/math/main/lean/OAI/Analysis/Fourier/LocalSmoothing/Comparator.lean;
-Andreas Maier, AI Morning Read (11 Nov 2026),
-https://akmaier.substack.com/p/openai-claims-local-smoothing-and; Papex explainer,
-https://papex.org/blog/claimed-verified-explained; Neal McBurnett (nealmcb), independent replay
-of LocalSmoothing (theorem spherical_restriction),
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/update-7ef5c0c/RUNS.md.
-Moved from `OpenConjectures/Analysis/SphereRestrictionExponent`.
+The statement that the Stein--Tomas `L²` estimate holds: the Fourier extension from the unit
+two-sphere is bounded from `L²(S²)` to `L⁴(ℝ³)`.
+
+Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
+upper-bound row `4` ("From the Stein–Tomas theorem") and its note that in the Tomas–Stein theorem
+the right-hand side can be the `L²(S²)` norm: P. A. Tomas, A restriction theorem for the Fourier
+transform, Bull. Amer. Math. Soc. 81 (1975), no. 2, 477–478; E. M. Stein, Harmonic Analysis:
+Real-Variable Methods, Orthogonality, and Oscillatory Integrals, Princeton Math. Ser. 43, Princeton
+University Press, 1993.
 -/
 public theorem_wanted SteinTomasL2Estimate_holds : SteinTomasL2Estimate
 

@@ -8,14 +8,12 @@ Let $L \in \mathsf{NP}$ and $\delta > 0$. Suppose there is an algorithm $R(1^n, 
 
 Let $L \in \mathsf{NTIME}[n^d]$, let $L'$ be decided by a nondeterministic machine in time $n^{c'}$, and choose a small enough constant $\gamma > 0$ depending on $d$ and $\varepsilon$. On input $x$ of length $n$, build a co-nondeterministic circuit $E'$ of size $n^{2c'}$ for the complement of $L'$ and the circuit $D_x(y)$ on $m = n^\gamma$ inputs that ignores $y$ and outputs $E'(x)$; its size $n^{2c'} = m^{2c'/\gamma}$ is at most $2^{m^\delta}$ for large $m$. Compute $w = R(1^m, D_x)$ in time $2^{O(n^\gamma)}$ and output $L(w)$ by brute force in time $2^{O(n^{\gamma d})} \le 2^{n^\varepsilon}$. Since $L(w) = 1 - D_x(w) = 1 - E'(x) = L'(x)$, the answer is correct. The proof only needs the refuter on circuits of size $n^{\alpha(n)}$ for some $\alpha(n) \to \infty$, as Chen, Li and Oliveira remark; Oliveira's survey states the lemma with size $n^{\log n}$. This is the simplest instance of the phenomenon behind unprovability results in $\mathsf{PV}$: a provable lower bound must be constructive, and constructive lower bounds yield algorithms.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 - [Deterministic time classes on multi-tape machines](../../../complexity-classes/time-and-space-classes-on-multi-tape-machines/dtime.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
