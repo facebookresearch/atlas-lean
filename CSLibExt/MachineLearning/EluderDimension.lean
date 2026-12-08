@@ -336,17 +336,21 @@ end Linear
 -- kept, but no later part of the statement refers to them, which the unused-variables linter
 -- reports. The linter is off for this reason.
 set_option linter.unusedVariables false in
-/-- **Linear Eluder dimension.** For functions represented by inner products in `d` dimensions,
-with Euclidean feature norms at most `L` and parameter norms at most `S`, the Eluder dimension
-is finite at every positive tolerance and is `O(d * log(1 / ε))` as `ε` tends to zero from above.
-The implied constant may depend on `L` and `S`, but is uniform in the action type, dimension,
-feature map and function class. The eventual neighborhood may depend on these data.
-Finiteness is stated separately so that `ENat.toNat` cannot hide infinite dimension.
+/-- **Logarithmic Eluder dimension bound for bounded linear classes.** For functions represented by
+inner products in `d` dimensions, with Euclidean feature norms at most `L` and parameter norms at
+most `S`, the Eluder dimension is finite at every positive tolerance `ε` and is
+$O(d\log(1/\varepsilon))$ as `ε` tends to zero from above. The implied constant may depend on `L`
+and `S`, but is uniform in the action type, dimension, feature map and function class. The eventual
+neighborhood may depend on these data. Finiteness is stated separately so that `ENat.toNat` cannot
+hide infinite dimension.
 
-Sources: D. Russo and B. Van Roy, *Learning to Optimize via Posterior Sampling*, Mathematics
-of Operations Research 39 (2014), arXiv:1301.2609, Definitions 2–3 and Example 7; C. Jin, Q. Liu
-and S. Miryoosefi, *Bellman Eluder Dimension: New Rich Classes of RL Problems, and
-Sample-Efficient Algorithms*, NeurIPS (2021), arXiv:2102.00815, Definitions 4–5. -/
+Source: D. Russo and B. Van Roy, *Learning to Optimize via Posterior Sampling*, Mathematics of
+Operations Research 39 (2014), arXiv:1301.2609, for dependence, Eluder dimension and the bounded
+linear-model example.
+
+Source: C. Jin, Q. Liu and S. Miryoosefi, *Bellman Eluder Dimension: New Rich Classes of RL
+Problems, and Sample-Efficient Algorithms*, NeurIPS (2021), arXiv:2102.00815, §2.2, for
+independence and Eluder dimension. -/
 public theorem eluderDimension_linear (L S : ℝ) (hL : 0 ≤ L) (hS : 0 ≤ S) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (A : Type u) (d : ℕ) (φ : A → EuclideanSpace ℝ (Fin d)) (F : Set (A → ℝ))
