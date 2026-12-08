@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Geometry/CATZeroSpaceSharedDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2db9b05c2aaa524d6310184b877dfaa40644a47165ab2beba5c9a039c97ee8ec", "rationale": "Moved `IsGeodesicSpace`, `IsCATZero` from WantedExt/Geometry/CATZeroSpaceShared.lean, preserving their names and definitions."}
+    {"path": "MathlibExt/Geometry/CATZeroSpaceSharedDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62c00f8abae4b0856eca6b367a03121c88ffdca720757c1dcc7bc1039fb77612", "rationale": "Docstring and comment lines rewrapped to 100 columns after the CAT(0) definitions moved to MathlibExt; no statement or definition changes."}
   ]
 }
