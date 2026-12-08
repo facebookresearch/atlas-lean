@@ -1,6 +1,6 @@
 # Heat capacity of a two-state unfolding transition
 
-In the constant-$\Delta C_p$ two-state unfolding model, the native-baseline excess heat capacity is $C_p(T) = \Delta H^\circ(T)\,d\Theta_U/dT + \Theta_U(T)\Delta C_p$; when $\Delta C_p = 0$ with positive midpoint $T_m$, its midpoint value is $(\Delta H^\circ)^2/(4 R T_m^2)$ and its integral over $[T_1, T_2]$ equals $\Delta H^\circ(\Theta_U(T_2) - \Theta_U(T_1))$.
+In the constant-$\Delta C_p$ two-state unfolding model, the native-baseline excess heat capacity is $C_p(T) = \Delta H^\circ(T)\,d\Theta_U/dT + \Theta_U(T)\Delta C_p$; when $\Delta C_p = 0$, its integral over $[T_1, T_2]$ equals $\Delta H^\circ(\Theta_U(T_2) - \Theta_U(T_1))$.
 
 **Setting.** Work in the constant-$\Delta C_p$ specialization of the [two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md) with gas constant $R > 0$, unfolding enthalpy $\Delta H^\circ(T)$ and stability curve from the [protein stability curve with constant heat-capacity change](protein-stability-curve.md), unfolded fraction $\Theta_U(T) = K_{NU}(T)/(1 + K_{NU}(T))$, and native-baseline excess heat capacity $C_p(T) = \frac{d}{dT}(\Theta_U(T)\Delta H^\circ(T))$ for $T > 0$.
 
@@ -21,7 +21,7 @@ In the constant-$\Delta C_p$ two-state unfolding model, the native-baseline exce
 2. *Zero-$\Delta C_p$ specialization.* When $\Delta C_p = 0$ (constant $\Delta H^\circ, \Delta S^\circ$) and a positive melting temperature $T_m = \Delta H^\circ/\Delta S^\circ > 0$ exists,
 
     $$
-    C_p(T) = \frac{(\Delta H^\circ)^2}{R T^2}\,\Theta_U(T)\big(1 - \Theta_U(T)\big) \qquad (T > 0), \qquad C_p(T_m) = \frac{(\Delta H^\circ)^2}{4 R T_m^2},
+    C_p(T) = \frac{(\Delta H^\circ)^2}{R T^2}\,\Theta_U(T)\big(1 - \Theta_U(T)\big) \qquad (T > 0),
     $$
 
     and for any $0 < T_1 < T_2$,
@@ -44,7 +44,7 @@ In the constant-$\Delta C_p$ two-state unfolding model, the native-baseline exce
 
 ## Proof sketch
 
-Differentiating $\Theta_U(T)\Delta H^\circ(T)$ by the product rule and using $d\Delta H^\circ/dT = \Delta C_p$ gives $C_p(T) = \Delta H^\circ(T)\,d\Theta_U/dT + \Theta_U(T)\Delta C_p$. By part 2 of the [protein stability curve with constant heat-capacity change](protein-stability-curve.md), $d\ln K_{NU}/dT = \Delta H^\circ(T)/(R T^2)$, and differentiating $\Theta_U = K_{NU}/(1 + K_{NU})$ gives $d\Theta_U/dT = \Theta_U(1 - \Theta_U)\Delta H^\circ(T)/(R T^2)$; substituting yields the closed form for $C_p(T)$, and the fundamental theorem of calculus on $[T_1, T_2]$ yields the window integral, proving part 1. Setting $\Delta C_p = 0$ and evaluating at $T_m$ (where $\Theta_U(T_m) = 1/2$ by [two-state unfolding equilibrium and the van 't Hoff slope at the melting temperature](two-state-unfolding-and-the-van-t-hoff-slope.md)) gives part 2.
+Differentiating $\Theta_U(T)\Delta H^\circ(T)$ by the product rule and using $d\Delta H^\circ/dT = \Delta C_p$ gives $C_p(T) = \Delta H^\circ(T)\,d\Theta_U/dT + \Theta_U(T)\Delta C_p$. By part 2 of the [protein stability curve with constant heat-capacity change](protein-stability-curve.md), $d\ln K_{NU}/dT = \Delta H^\circ(T)/(R T^2)$, and differentiating $\Theta_U = K_{NU}/(1 + K_{NU})$ gives $d\Theta_U/dT = \Theta_U(1 - \Theta_U)\Delta H^\circ(T)/(R T^2)$; substituting yields the closed form for $C_p(T)$, and the fundamental theorem of calculus on $[T_1, T_2]$ yields the window integral, proving part 1. Setting $\Delta C_p = 0$ gives part 2.
 
 ## Sources
 
