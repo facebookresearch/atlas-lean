@@ -2,6 +2,7 @@
 
 Reasoning in the description logic ALC and its extensions: the tableau algorithm for ALC concept satisfiability, the finite tree model property and the complexity of satisfiability, ABox consistency and reasoning with general TBoxes, and undecidable reasoning problems for extensions with number restrictions on complex roles, ALCQIO, SHOIF, cardinality constraints (ALCSCC), fuzzy description logics, circumscription and abstraction. ALC itself and its correspondence with multimodal K are on the [Modal logic](../README.md) page.
 
+- [ALC tableau algorithm in Lean](alc-tableau-algorithm-in-lean/README.md)
 - [Tableau algorithm for ALC](alc-tableau-algorithm.md)
 - [Correctness of the ALC tableau algorithm](correctness-of-the-alc-tableau-algorithm.md)
 - [Decidability of ALC concept satisfiability](decidability-of-alc-concept-satisfiability.md)
