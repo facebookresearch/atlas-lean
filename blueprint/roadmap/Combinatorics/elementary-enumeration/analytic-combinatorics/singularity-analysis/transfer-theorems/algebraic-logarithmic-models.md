@@ -6,7 +6,7 @@ $$
 M_{a,b}(w)=\exp(-a\operatorname{Log}(1-w))\,H(w)^b,\qquad a,b\in\mathbb C.
 $$
 
-Take $H^b=\exp(b\operatorname{Log}H)$ with the principal logarithm; this gives value $1$ at $0$. To see why this determination works throughout the slit plane, use $H(w)=\int_0^1(1-tw)^{-1}\,dt$. The value is positive for real $w<1$; for nonreal $w$ the imaginary part has the same sign as $\operatorname{Im}w$. Thus $H$ avoids the nonpositive real axis. Division by $w$ gives a holomorphic model at the origin even for nonintegral $b$.
+Take $H^b=\exp(b\operatorname{Log}H)$ with the principal logarithm; this gives value $1$ at $0$. Division by $w$ gives a holomorphic model at the origin even for nonintegral $b$.
 
 ## Depends on
 
