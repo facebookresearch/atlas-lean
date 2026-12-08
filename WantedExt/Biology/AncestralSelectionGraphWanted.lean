@@ -27,6 +27,7 @@ limit of the two-type Moran model with selection and mutation.
 
 namespace WantedExt.Biology.AncestralSelectionGraphWanted
 
+open Domains.Biology.PopulationGenetics.AncestralSelectionGraph
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
