@@ -62,7 +62,8 @@ noncomputable def additionChainLength (n : ℕ) : ℕ :=
   sInf {r : ℕ | ∃ c : List ℕ,
     IsAdditionChain c ∧ c.getLast? = some n ∧ c.length = r + 1}
 
-/-- Scholz–Brauer's proposed upper bound for the addition-chain length of `2 ^ n - 1`. -/
+/-- The Scholz–Brauer conjecture: for every positive natural n,
+`additionChainLength (2 ^ n - 1) ≤ n - 1 + additionChainLength n`. -/
 def scholz_brauer_addition_chain_bound : Prop :=
   ∀ n : ℕ, 0 < n → additionChainLength (2 ^ n - 1) ≤ n - 1 + additionChainLength n
 

@@ -37,9 +37,8 @@ public import Mathlib.Data.Int.ModEq
 /-!
 # Integer sums of three cubes
 
-Sources: https://en.wikipedia.org/wiki/Sums_of_three_cubes;
-https://mathoverflow.net/a/100324, question by David Feldman,
-https://mathoverflow.net/users/10909/david-feldman.
+Source: https://en.wikipedia.org/wiki/Sums_of_three_cubes, archived revision
+https://en.wikipedia.org/w/index.php?oldid=1386184396.
 The necessary residue obstruction is elementary; sufficiency is the open
 content of the stated equivalence. Integer cubes may be positive, zero or
 negative. No proof of the equivalence is supplied here.
@@ -52,7 +51,8 @@ namespace OpenConjectures.NumberTheory.SumOfThreeCubesIff
 def IsSumOfThreeCubes (n : ℤ) : Prop :=
   ∃ x y z : ℤ, n = x ^ 3 + y ^ 3 + z ^ 3
 
-/-- The proposed characterization of sums of three integer cubes by the residue obstruction. -/
+/-- An integer is a sum of three integer cubes if and only if it is not congruent to 4 or 5
+modulo 9. -/
 def three_integer_cubes_iff_allowed_residue : Prop :=
   ∀ n : ℤ, IsSumOfThreeCubes n ↔ ¬ (Int.ModEq 9 n 4 ∨ Int.ModEq 9 n 5)
 

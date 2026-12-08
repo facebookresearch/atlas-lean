@@ -59,7 +59,8 @@ def HasTwoNontrivialRepunitRepresentations (N : ℕ) : Prop :=
     2 ≤ base₁ ∧ 2 ≤ base₂ ∧ base₁ ≠ base₂ ∧ 3 ≤ digits₁ ∧ 3 ≤ digits₂ ∧
       repunit base₁ digits₁ = N ∧ repunit base₂ digits₂ = N
 
-/-- Goormaghtigh's proposed complete list of values with two nontrivial repunit representations. -/
+/-- Goormaghtigh's conjecture: every natural number that is a repunit with at least three digits in
+two different bases greater than one is 31 or 8191. -/
 def goormaghtigh_repunit_values : Prop :=
   ∀ N : ℕ, HasTwoNontrivialRepunitRepresentations N → N = 31 ∨ N = 8191
 

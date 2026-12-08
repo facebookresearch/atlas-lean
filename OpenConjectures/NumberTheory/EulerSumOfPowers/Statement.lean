@@ -49,7 +49,8 @@ All original bibliography, mathematical URLs and credits: SOURCE-CONTEXT.md.
 
 namespace OpenConjectures.NumberTheory.EulerSumOfPowers
 
-/-- Euler's proposed lower bound on positive like powers for exponents at least six. -/
+/-- Euler's sum of powers conjecture for exponents k ≥ 6: if n > 1, the naturals a₁, …, aₙ are
+positive and a₁ᵏ + ⋯ + aₙᵏ = bᵏ for a natural b, then k ≤ n. -/
 def euler_sum_of_like_powers_above_five : Prop :=
   ∀ n k b : ℕ, 1 < n → 5 < k → ∀ a : Fin n → ℕ,
     (∀ i, 0 < a i) → (∑ i, (a i) ^ k = b ^ k) → k ≤ n

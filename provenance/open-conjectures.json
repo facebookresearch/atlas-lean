@@ -785,7 +785,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/EulerSumOfPowers/Statement.lean",
-      "imported_sha256": "728b7da66e8ab9fd20534044080c352dafdcb826b710d6c5ac2ed3055629429b",
+      "imported_sha256": "eaca52de2d8aead1390d7859ea8deeba243acd06c4348559b780ceac83577ac2",
       "statements": [
         "OpenConjectures.NumberTheory.EulerSumOfPowers.euler_sum_of_like_powers_above_five"
       ],
@@ -1065,7 +1065,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/GoormaghtighConjecture/Statement.lean",
-      "imported_sha256": "2e70e49be02729d88440743a56381632f8986c992158bd0ab781d9b66a0b7267",
+      "imported_sha256": "605ef9a51c256e63bdb0bb30a6cd89db4d52dc99ee10976c9dedcb61d06f66d9",
       "statements": [
         "OpenConjectures.NumberTheory.GoormaghtighConjecture.goormaghtigh_repunit_values"
       ],
@@ -2024,7 +2024,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/ScholzBrauerConjecture/Statement.lean",
-      "imported_sha256": "2bf8088afea051652e83ff540d66e5152b1e6847896fea8df877d9b3b8a1ecbc",
+      "imported_sha256": "fdcf2ca184577b94c43669a8353f808fb36b83de1e6f3bcca9296bb4f8623269",
       "statements": [
         "OpenConjectures.NumberTheory.ScholzBrauerConjecture.scholz_brauer_addition_chain_bound"
       ],
@@ -2204,7 +2204,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/SumOfThreeCubesIff/Statement.lean",
-      "imported_sha256": "60ed274e68098141939042aecf7b91bd0c6e402ae2c859fbafe2fd242d11abcd",
+      "imported_sha256": "5fc6a704d36af99ad21ddbe7908a597bf2afc551ec988ca239ddd4e5b2fd6533",
       "statements": [
         "OpenConjectures.NumberTheory.SumOfThreeCubesIff.three_integer_cubes_iff_allowed_residue"
       ],
@@ -2252,10 +2252,6 @@
           {
             "citation": "Wikipedia, Sums of three cubes, revision 1386184396.",
             "url": "https://en.wikipedia.org/w/index.php?oldid=1386184396"
-          },
-          {
-            "citation": "MathOverflow answer 100324, to a question by David Feldman.",
-            "url": "https://mathoverflow.net/a/100324"
           },
           {
             "citation": "Source bibliography: [Ri1930] Richmond, H. W. \"On Rational Solutions of $x^3 + y^3 + z^3 = R$.\" Proceedings of the Edinburgh Mathematical Society 2.2 (1930): 92-100."
@@ -2705,7 +2701,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/ThirdCuboidConjecture/Statement.lean",
-      "imported_sha256": "243609bbe0a121b4415a4abffbad7b114b78cd6e64239dbc345d707c4e3f6bbe",
+      "imported_sha256": "b05eadffadc566cbc713b3f481f44fc477c20adeb15b2d9e7b39d508b814cca5",
       "statements": [
         "OpenConjectures.NumberTheory.ThirdCuboidConjecture.second_cuboid_polynomial_irreducible",
         "OpenConjectures.NumberTheory.ThirdCuboidConjecture.third_cuboid_polynomial_irreducible"
@@ -2953,7 +2949,7 @@
             "citation": "Full original bibliography, credits and source URLs: OpenConjectures/NumberTheory/ThirdCuboidConjecture/SOURCE-CONTEXT.md in this repository."
           }
         ],
-        "comparison": "Two closed propositions over ℤ[X]. second_cuboid_polynomial_irreducible: for natural a, b, coprime, positive and distinct (the source's p ≠ q, cast to ℤ), secondCuboidPolynomial a b is irreducible. Its coefficients are formula 5.13 with (p, q) = (a, b) term by term: degrees 10, 8, 6, 4, 2 and the constant −q^10 p^10. third_cuboid_polynomial_irreducible: for integers a, b, c > 0 with joint gcd 1 and none of the exclusions a = b, b = c, c = a, bc = a², ac = b², thirdCuboidPolynomial a b c is irreducible. Its coefficients are formula 5.1 with c the source's u; the source's case a = b = u is covered by a = b. Source to Lean: both conjectures, their domains, coprimality and exclusion lists are represented exactly. Lean to source: nothing is added. The first cuboid conjecture is established and excluded."
+        "comparison": "Two closed propositions over ℤ[X]. second_cuboid_polynomial_irreducible: for natural a, b, coprime, positive and distinct (the source's p ≠ q, cast to ℤ), secondCuboidPolynomial a b is irreducible. Its coefficients are formula 5.13 with (p, q) = (a, b) term by term: degrees 10, 8, 6, 4, 2 and the constant −q^10 p^10. third_cuboid_polynomial_irreducible: for integers a, b, c > 0 with joint gcd 1 and none of the exclusions a = b, b = c, c = a, bc = a², ac = b², thirdCuboidPolynomial a b c is irreducible. Its coefficients are formula 5.1 with c the source's u; the source's case a = b = u is covered by a = b. Source to Lean: both conjectures, their domains, coprimality and exclusion lists are represented exactly. Lean to source: nothing is added. Conjecture 5.1 is not stated here."
       }
     }
   ]

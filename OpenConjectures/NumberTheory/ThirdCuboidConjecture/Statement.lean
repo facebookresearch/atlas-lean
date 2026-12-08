@@ -46,7 +46,7 @@ naturals, cast into ℤ; the third family uses integers and a joint gcd of one,
 with exactly the source's excluded special cases. In the third family, the
 parameter c below is the paper's u, and is not an edge or diagonal.
 
-The first conjecture is established and is excluded. The unrelated Euler-brick
+Conjecture 5.1 is not stated here. The unrelated Euler-brick
 helpers and the duplicate third-target alias are omitted. These definitions
 supply no irreducibility proof. Full source bibliography and original credits,
 including the inherited spelling of the author's name, are in SOURCE-CONTEXT.md.
@@ -65,7 +65,8 @@ noncomputable def secondCuboidPolynomial (a b : ℤ) : Polynomial ℤ :=
     * X ^ 4 - C (a ^ 6 * b ^ 6 * (b ^ 2 + 2 * a ^ 2) * (-2 * b ^ 2 + 3 * a ^ 2))
     * X ^ 2 - C (b ^ 10 * a ^ 10)
 
-/-- Sharipov's second cuboid irreducibility conjecture. -/
+/-- Sharipov's Conjecture 5.2: for coprime positive naturals a ≠ b, `secondCuboidPolynomial a b`
+is irreducible in ℤ[X]. -/
 def second_cuboid_polynomial_irreducible : Prop :=
   ∀ a b : ℕ, a.Coprime b → 0 < a → 0 < b → a ≠ b →
     Irreducible (secondCuboidPolynomial a b)
@@ -81,7 +82,8 @@ noncomputable def thirdCuboidPolynomial (a b c : ℤ) : Polynomial ℤ :=
     + C (6 * a ^ 4 * c ^ 2 * b ^ 4 - 2 * c ^ 4 * a ^ 4 * b ^ 2 - 2 * c ^ 4 * a ^ 2 * b ^ 4)
     * X ^ 2 + C (c ^ 4 * a ^ 4 * b ^ 4)
 
-/-- Sharipov's third cuboid irreducibility conjecture under its exact exclusions. -/
+/-- Sharipov's Conjecture 5.3: for positive integers a, b, c with gcd(a, b, c) = 1, a ≠ b, b ≠ c,
+c ≠ a, bc ≠ a² and ac ≠ b², `thirdCuboidPolynomial a b c` is irreducible in ℤ[X]. -/
 def third_cuboid_polynomial_irreducible : Prop :=
   ∀ a b c : ℤ, Int.gcd a (Int.gcd b c) = 1 → 0 < a → 0 < b → 0 < c →
     a ≠ b → b ≠ c → c ≠ a → b * c ≠ a ^ 2 → a * c ≠ b ^ 2 →
