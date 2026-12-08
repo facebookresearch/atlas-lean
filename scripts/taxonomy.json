@@ -1140,7 +1140,6 @@
   }
  },
  "placements": {
-  "WantedExt/Biology/GlomerularFiltrationWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Renal clearance and countercurrent multiplication"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCutConditional": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
@@ -25761,6 +25760,7 @@
   "WantedExt/Biology/GeodesicTriangleDimensionWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/GerminalCenterAffinityExclusionWanted": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Lymphocyte clonal selection and memory"},
   "WantedExt/Biology/GlobalDeterminantCriterionWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks", "folder": "multistationarity-of-extended-and-semi-open-networks"},
+  "WantedExt/Biology/GlomerularFiltrationWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Renal clearance and countercurrent multiplication"},
   "WantedExt/Biology/GluedReactionNetworksWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/GoldenshlugerLepskiPoissonWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/GoodwinOperonWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Operon dynamics with state-dependent delays"},
