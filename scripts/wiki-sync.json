@@ -192923,7 +192923,7 @@
 "WantedExt.Biology.StochasticSIRBoundsWanted.deterministic_bounds": "e82f9887c3610f23",
 "WantedExt.Biology.StochasticSIRBoundsWanted.epidemicDuration": "2b28eaabae5a0f41",
 "WantedExt.Biology.StoichiometricFourSubspaceWanted.stoichiometricFourSubspace_conservationPools": "4620c8d902d8cde6",
-"WantedExt.Biology.StrainInvariantsWanted.strain_invariants": "446887b0c771a83d",
+"WantedExt.Biology.StrainInvariantsWanted.strain_invariants": "4ffc2759939882e5",
 "WantedExt.Biology.StrictlyPositiveEigenfunctionalWanted.exists_strictly_positive_eigenfunctional": "cf2cd9593d9cd198",
 "WantedExt.Biology.StrokeVolumeWanted.strokeVolume": "d84434a05778934a",
 "WantedExt.Biology.StructureNoAdmixtureWanted.IsSimplex": "52a348447d567c98",
