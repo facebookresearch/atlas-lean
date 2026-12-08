@@ -6,3 +6,5 @@
 - [Comp](comp.md)
 - [Hom ext](hom-ext.md)
 - [Underlying Functor](underlying-functor.md)
+
+- [Mixed complexes, Connes maps, and cyclic totalizations](cyclic-totalization-methods.md)

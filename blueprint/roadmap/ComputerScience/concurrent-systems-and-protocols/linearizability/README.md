@@ -12,3 +12,6 @@
 - [Projections of linearizable histories are linearizable](linearizable-project.md)
 - [Correctness for quiescent sequential consistency is undecidable](quiescent-sequential-consistency-correctness-undecidable.md)
 - [Linearizability of unboundedly concurrent finite-state libraries is undecidable](linearizability-of-unbounded-concurrent-libraries-undecidable.md)
+- [Rt Before](rt-before.md)
+- [Linearizable of forall proj](linearizable-of-forall-proj.md)
+- [Linearizable iff forall proj](linearizable-iff-forall-proj.md)

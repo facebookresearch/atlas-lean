@@ -40,4 +40,28 @@ example : pqRLucasSecond 1 2 (2 : ℚ) 4 2 3 1 2 =
       2 * 2 * pqRFibonacci 1 2 4 2 3 1 2 :=
   pqRLucasSecond_eq_succ_mul_sub (r := 1) le_rfl 2 2 4 2 3 (by norm_num) 1 2
 
+-- For the splitting formula the unshifted contribution is 25/2 and the shifted one is 9.
+example : pqRLucasSecond 1 2 (2 : ℚ) 3 2 3 0 2 = 43 / 2 ∧
+    pqRFibonacci 1 (2 / 2 : ℚ) (3 / 2) 2 3 0 3 + 2 * 3 * (3 / 2 : ℚ) ^ (2 - 1 : ℕ) *
+      pqRFibonacci 1 (2 : ℚ) (3 * 2 ^ 1 * 3 ^ 0 / 3 ^ 1) 2 3 0 (2 - 1) = 43 / 2 := by
+  constructor
+  · norm_num [pqRLucasSecond_at_order_succ, Nat.choose_succ_succ]
+  · norm_num [pqRFibonacci_succ_eq_right (r := 1) (n := 2) (by decide) (by decide),
+      pqRFibonacci_succ_eq_right (r := 1) (n := 1) (by decide) (by decide),
+      pqRFibonacci_zero, pqRFibonacci_one]
+
+-- At the lower endpoint n = r the shifted term vanishes, independently of s.
+example : pqRLucasSecond 1 2 (2 : ℚ) 3 2 3 0 1 = 2 ∧
+    pqRFibonacci 1 (2 / 2 : ℚ) (3 / 2) 2 3 0 2 + 2 * 3 * (3 / 2 : ℚ) ^ (1 - 1 : ℕ) *
+      pqRFibonacci 1 (2 : ℚ) (3 * 2 ^ 1 * 3 ^ 0 / 3 ^ 1) 2 3 0 (1 - 1) = 2 := by
+  rw [pqRLucasSecond_eq_succ_mul_sub (r := 1) (by decide) 2 (2 : ℚ) 3 2 3 (by norm_num) 0 1]
+  norm_num [pqRFibonacci_succ_eq_right (r := 1) (n := 1) (by decide) (by decide),
+    pqRFibonacci_zero, pqRFibonacci_one]
+
+example : pqRLucasSecond 1 2 (2 : ℚ) 3 2 3 0 2 =
+    pqRFibonacci 1 (2 / 2 : ℚ) (3 / 2) 2 3 0 3 + 2 * 3 * (3 / 2 : ℚ) ^ (2 - 1 : ℕ) *
+      pqRFibonacci 1 (2 : ℚ) (3 * 2 ^ 1 * 3 ^ 0 / 3 ^ 1) 2 3 0 (2 - 1) :=
+  pqRLucasSecond_eq_pqRFibonacci_add (r := 1) (n := 2) le_rfl (by decide) 2 2 3 2 3
+    (by norm_num) (by norm_num) 0
+
 end MetaMathlibExt

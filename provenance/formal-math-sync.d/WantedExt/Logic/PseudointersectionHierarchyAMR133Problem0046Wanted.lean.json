@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bbc7f76eb3c2013c3cec338ee1661cf4059eae845cc7472608b73fac8b9b2a58", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "86f544095811ab27895e3c2647682efc6eb33dba3d041615904b3ef38535adac"}
+  ]
+}

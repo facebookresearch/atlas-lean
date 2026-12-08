@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TribonacciCanonization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "494e5337b518141fd3393bfb377562fbdcf92a5042d06aa4da80ee1eb9aeb353", "rationale": "Move the carry, step and run definitions and the two accompanying examples from WantedExt/Combinatorics/Enumerative/TribonacciWythoffWanted.lean without changing their statements, bodies or docstrings. Move and prove MetaMathlibExt.tribonacciCanonizationRun_append_zeros (Chen et al., Corollary 17) in MathlibExt/Combinatorics/Enumerative/TribonacciCanonization.lean, preserving its statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

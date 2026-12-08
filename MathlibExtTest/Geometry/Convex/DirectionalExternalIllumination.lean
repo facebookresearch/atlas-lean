@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Geometry.Convex.CubeCovering
+import MathlibExt.Geometry.Convex.IlluminationInteriorCovering
 import MathlibExt.Geometry.Convex.IlluminationInteriorEquivalence
 import MathlibExt.Geometry.Convex.UniformSymmetricExternalIllumination
 import Mathlib.Tactic.Module
@@ -46,3 +47,9 @@ example : IlluminatedByExternalPoints (coordinateCube 3) 8 :=
   (directionalExternalFormulationsEquivalent 3 (by decide) _ (coordinateCube_isConvexBody 3) 8).mp
     ((directionalInteriorFormulationsEquivalent 3 (by decide) _ (coordinateCube_isConvexBody 3) 8).mpr
       coordinateCube_three_coveredByInteriorTranslates)
+
+-- Eight exterior point sources are necessary as well as sufficient for the cube.
+example : externalPointIlluminationNumber (coordinateCube 3) = (8 : WithTop ℕ) := by
+  rw [← directionalExternalIlluminationNumbersEqual 3 (by decide) _ (coordinateCube_isConvexBody 3),
+    directionalInteriorCoveringNumbersEqual 3 (by decide) _ (coordinateCube_isConvexBody 3)]
+  exact coordinateCube_three_translateCoveringNumber

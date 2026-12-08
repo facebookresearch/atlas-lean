@@ -59,3 +59,13 @@ example (a : ZMod 7) (ha : sampleColor a = sampleColor 0) : a = 0 := by
   have : Fact (Nat.Prime 7) := ⟨by decide⟩
   exact eq_zero_of_color_eq_color_zero_of_rainbowFree_powDiff 7 1 sampleColor
     sampleColor_surjective sampleColor_rainbowFree_odd a ha
+
+-- For this nonconstant example, the corollary returns a singleton, but the other
+-- two color classes are not singletons. Its conclusion is existential, not universal.
+example : ∃ i : Fin 3, Nat.card {a : ZMod 7 // sampleColor a = i} = 1 := by
+  have : Fact (Nat.Prime 7) := ⟨by decide⟩
+  exact exists_card_colorClass_eq_one_of_rainbowFree_powDiff 7 2 sampleColor
+    sampleColor_surjective sampleColor_rainbowFree_even
+
+example : (Finset.univ.filter fun x : ZMod 7 ↦ sampleColor x = 1).card = 2 ∧
+    (Finset.univ.filter fun x : ZMod 7 ↦ sampleColor x = 2).card = 4 := by decide

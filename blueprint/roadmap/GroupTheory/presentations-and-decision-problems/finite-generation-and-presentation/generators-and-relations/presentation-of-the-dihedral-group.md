@@ -8,16 +8,16 @@ $$
 
 and $x\mapsto s_0$, $y\mapsto s_1$ defines an isomorphism $\langle x,y\mid x^2,\ y^2,\ (xy)^n\rangle\cong D_n$. In particular the elements $1,a,\dots,a^{n-1},b,ab,\dots,a^{n-1}b$ of $\langle a,b\mid a^n,b^2,baba\rangle$ are pairwise distinct.
 
-**Remark (not part of the statement).** Here $D_n$ is the symmetry group of a regular $n$-gon, $r_1$ a rotation by $2\pi/n$ and $s_0$ a reflection.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the displayed isomorphisms
 
 - [Group given by generators and relations](presented-group.md)
 - [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](universal-property-of-presented-groups.md)
 

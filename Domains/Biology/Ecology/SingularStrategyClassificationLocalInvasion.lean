@@ -1,0 +1,160 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Ecology.SingularStrategyClassificationBranchingPoint
+import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Topology.NhdsWithin
+import MathlibExt.Analysis.Calculus.StrictSecondDerivativeTest
+
+/-!
+# Local ESS-stability and invasion potential of singular strategies
+
+For a `C²` invasion fitness `s : ℝ → ℝ → ℝ` with `s x x = 0` and singular strategy `x*`
+(`D(x*) = ∂s/∂y (x*, x*) = 0`), the strict second-derivative test applied to the mutant slice
+`y ↦ s x* y` gives ESS-stability when `s_yy(x*, x*) < 0` and local invadability when
+`s_yy(x*, x*) > 0`. Differentiating `t ↦ s t t = 0` along the diagonal shows `∂s/∂x (x*, x*) = 0`,
+so the same test applied to the resident slice `x ↦ s x x*` gives local invasion of nearby
+residents when `s_xx(x*, x*) > 0`.
+
+## Main results
+
+* `uninvadable_of_syy_neg_and_invadable_of_syy_pos`: ESS-stability / local invadability from the
+  sign of `s_yy` at `(x*, x*)`.
+* `invades_nearby_residents`: local invasion of nearby residents from `s_xx > 0` at `(x*, x*)`.
+* `mul_neg_of_fitnessGradient_ne_zero`: at a non-singular resident `x` (`∂s/∂y(x, x) ≠ 0`), for
+  `s` differentiable at `(x, x)` and vanishing on the diagonal near `x`, `s(x, y)` and `s(y, x)`
+  have opposite signs for `y ≠ x` near `x`.
+
+## References
+
+* S. A. H. Geritz, É. Kisdi, G. Meszéna and J. A. J. Metz, *Evolutionarily singular strategies and
+  the adaptive growth and branching of the evolutionary tree*, Evolutionary Ecology **12** (1998),
+  35–57, eqs. (5) and (9) and Table 1. https://doi.org/10.1023/a:1006554906681
+* Y. Yang, C. Ma and J. Zu, *Coevolutionary dynamics of host-pathogen interaction with
+  density-dependent mortality*, J. Math. Biol. 85 (2022), article 15, Appendix B.
+  https://doi.org/10.1007/s00285-022-01782-8
+-/
+
+@[expose] public section
+
+namespace Domains.Biology.Ecology.SingularStrategyClassification
+
+open Filter Topology
+open WantedExt.Biology.Ecology.SingularStrategyClassificationWanted
+  (IsSingular fitnessGradient sxx syy)
+
+/-- If `s` is differentiable at `(x, x)` and `s t t = 0` for `t` near `x`, then the mutant slice
+`y ↦ s x y` and the resident slice `t ↦ s t x` have opposite derivatives `a` and `-a` at `x`. -/
+private lemma hasDerivAt_slices_of_diag {s : ℝ → ℝ → ℝ} {x : ℝ}
+    (hs : DifferentiableAt ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x))
+    (hdiag : ∀ᶠ t in 𝓝 x, s t t = 0) :
+    ∃ a : ℝ, HasDerivAt (fun y => s x y) a x ∧ HasDerivAt (fun t => s t x) (-a) x := by
+  have hF := hs.hasFDerivAt
+  set L := fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x)
+  have hy : HasDerivAt (fun y => s x y) (L (0, 1)) x :=
+    hF.comp_hasDerivAt (f := fun y : ℝ => (x, y)) x
+      ((hasDerivAt_const x x).prodMk (hasDerivAt_id x))
+  have hr : HasDerivAt (fun t => s t x) (L (1, 0)) x :=
+    hF.comp_hasDerivAt (f := fun t : ℝ => (t, x)) x
+      ((hasDerivAt_id x).prodMk (hasDerivAt_const x x))
+  have hd : HasDerivAt (fun t => s t t) (L (1, 1)) x :=
+    hF.comp_hasDerivAt (f := fun t : ℝ => (t, t)) x ((hasDerivAt_id x).prodMk (hasDerivAt_id x))
+  have hd0 : HasDerivAt (fun t => s t t) 0 x :=
+    (hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq (hdiag.mono fun t ht => ht)
+  have h11 : L (1, 1) = 0 := hd.unique hd0
+  have hsplit : L (1, 0) = -L (0, 1) := by
+    have e : ((1 : ℝ), (1 : ℝ)) = (1, 0) + (0, 1) := by ext <;> simp
+    rw [e, map_add] at h11
+    linarith
+  exact ⟨L (0, 1), hy, hsplit ▸ hr⟩
+
+private lemma deriv_resident_eq_zero {s : ℝ → ℝ → ℝ} {xs : ℝ} (h : IsSingular s xs) :
+    deriv (fun x => s x xs) xs = 0 := by
+  obtain ⟨a, hy, hr⟩ := hasDerivAt_slices_of_diag (h.contDiff.differentiable (by simp) (xs, xs))
+    (Filter.Eventually.of_forall h.diag)
+  have ha : a = 0 := hy.deriv.symm.trans h.gradient_eq_zero
+  rw [hr.deriv, ha, neg_zero]
+
+/-- **ESS-stability and local invadability** (Geritz et al. 1998, eq. (5)). For an invasion fitness
+`s : ℝ → ℝ → ℝ` with singular strategy `xs : ℝ` (`IsSingular s xs`, i.e., `s` is `C²`, `s x x = 0`
+for all `x`, and `fitnessGradient s xs = 0`):
+- if `syy s xs xs < 0`, there exists `δ > 0` such that `s xs y < 0` for every `y : ℝ` with
+  `0 < |y - xs|` and `|y - xs| < δ`;
+- if `0 < syy s xs xs`, there exists `δ > 0` such that `0 < s xs y` for every `y : ℝ` with
+  `0 < |y - xs|` and `|y - xs| < δ`.
+
+Source: Geritz et al. (1998), eq. (5). -/
+public theorem uninvadable_of_syy_neg_and_invadable_of_syy_pos {s : ℝ → ℝ → ℝ} {xs : ℝ}
+    (h : IsSingular s xs) :
+    (syy s xs xs < 0 → ∃ δ > 0, ∀ y, 0 < |y - xs| → |y - xs| < δ → s xs y < 0) ∧
+      (0 < syy s xs xs → ∃ δ > 0, ∀ y, 0 < |y - xs| → |y - xs| < δ → 0 < s xs y) := by
+  have hc : ContinuousAt (fun y : ℝ => s xs y) xs :=
+    ((h.contDiff.comp (contDiff_const.prodMk contDiff_id)).differentiable
+      (by simp)).continuous.continuousAt
+  exact ⟨fun hyy => exists_radius_neg_of_deriv_deriv_neg (h.diag xs) h.gradient_eq_zero hyy hc,
+    fun hyy => exists_radius_pos_of_deriv_deriv_pos (h.diag xs) h.gradient_eq_zero hyy hc⟩
+
+/-- **Invasion potential** (Geritz et al. 1998, eq. (9)). For an invasion fitness `s : ℝ → ℝ → ℝ`
+with singular strategy `xs : ℝ` (`IsSingular s xs`, i.e., `s` is `C²`, `s x x = 0` for all `x`, and
+`fitnessGradient s xs = 0`), if `0 < sxx s xs xs`, then there exists `δ > 0` such that `0 < s x xs`
+for every resident `x : ℝ` with `0 < |x - xs|` and `|x - xs| < δ`.
+
+Source: Geritz et al. (1998), eq. (9). -/
+public theorem invades_nearby_residents {s : ℝ → ℝ → ℝ} {xs : ℝ}
+    (h : IsSingular s xs) (hxx : 0 < sxx s xs xs) :
+    ∃ δ > 0, ∀ x, 0 < |x - xs| → |x - xs| < δ → 0 < s x xs := by
+  have hc : ContinuousAt (fun x : ℝ => s x xs) xs :=
+    ((h.contDiff.comp (contDiff_id.prodMk contDiff_const)).differentiable
+      (by simp)).continuous.continuousAt
+  exact exists_radius_pos_of_deriv_deriv_pos (h.diag xs) (deriv_resident_eq_zero h) hxx hc
+
+/-- **A nearby mutant that invades a non-singular resident cannot be invaded back.** Let
+`s : ℝ → ℝ → ℝ` be an invasion fitness, `s(x, y)` the per-capita growth rate of a rare mutant `y`
+in a resident population `x`, that is differentiable at `(x, x)`, vanishes on the diagonal near `x`
+(`s(t, t) = 0` for `t` near `x`) and has a nonzero selection gradient `∂s/∂y(x, x) ≠ 0`, so that
+`x` is not a singular strategy. Then there is `δ > 0` such that `s(x, y) s(y, x) < 0` whenever
+`0 < |y - x| < δ`: a nearby mutant that invades the resident cannot be invaded by it.
+
+Source: derived here. Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access
+version (PMC9309463), Appendix B, eqs. (39)–(40), argue this way for the invasion fitnesses of a
+host–pathogen model. -/
+public theorem mul_neg_of_fitnessGradient_ne_zero {s : ℝ → ℝ → ℝ} {x : ℝ}
+    (hs : DifferentiableAt ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x))
+    (hdiag : ∀ᶠ t in 𝓝 x, s t t = 0) (hD : fitnessGradient s x ≠ 0) :
+    ∃ δ > 0, ∀ y, 0 < |y - x| → |y - x| < δ → s x y * s y x < 0 := by
+  obtain ⟨a, hy, hr⟩ := hasDerivAt_slices_of_diag hs hdiag
+  have hD' : a ≠ 0 := by
+    have : fitnessGradient s x = a := hy.deriv
+    rwa [this] at hD
+  have hsx : s x x = 0 := hdiag.self_of_nhds
+  have hneg : a * -a < 0 := by
+    have := pow_pos (abs_pos.2 hD') 2
+    rw [sq_abs] at this
+    nlinarith
+  have hlim := (hasDerivAt_iff_tendsto_slope.1 hy).mul (hasDerivAt_iff_tendsto_slope.1 hr)
+  have hev := hlim.eventually (gt_mem_nhds hneg)
+  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
+  obtain ⟨δ, hδ, hδ'⟩ := hev
+  refine ⟨δ, hδ, fun y hy0 hyδ => ?_⟩
+  have hne : y ≠ x := fun h => by simp [h] at hy0
+  have h1 := hδ' (by rwa [Real.dist_eq]) hne
+  simp only [slope_def_field, hsx, sub_zero] at h1
+  have hyx : y - x ≠ 0 := sub_ne_zero.2 hne
+  have e : s x y * s y x = s x y / (y - x) * (s y x / (y - x)) * (y - x) ^ 2 := by
+    field_simp
+  rw [e]
+  exact mul_neg_of_neg_of_pos h1 (by positivity)
+
+end Domains.Biology.Ecology.SingularStrategyClassification
