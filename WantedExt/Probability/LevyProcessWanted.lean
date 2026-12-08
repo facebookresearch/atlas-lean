@@ -33,7 +33,7 @@ stopped σ-algebra `F_τ` and has the same law as `X_t`.
 The source requires the filtration naturally enlarged; we record this as completeness
 (`F.IsComplete P`) and right continuity (`F.IsRightContinuous`). For `x ∈ ℝ`, `P_x` is the
 path-space law `MathlibExt.Probability.levyProcessLaw X P x` of `x + X` under `P`, and `E_x` is
-expectation (integration) against it; `P = P_0` identifies `P` with the path law of `X` itself.
+expectation (integration) against it.
 
 Source: A. Kuznetsov, A. E. Kyprianou and V. Rivero, “The theory of scale functions for spectrally
 negative Lévy processes”, arXiv:1104.1280v1 (2011), https://arxiv.org/abs/1104.1280v1, §1.1.
