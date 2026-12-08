@@ -96,14 +96,9 @@ private theorem valued_le_of_mem_maximalIdeal_pow (n : ℕ) {z : 𝔭.adicComple
     · have hy1 : Valued.v (y : 𝔭.adicCompletion K) < 1 :=
         (Valuation.mem_maximalIdeal_iff _ Valued.v).mp hy
       have hy1' : Valued.v (y : 𝔭.adicCompletion K) ≤ WithZero.exp (-1 : ℤ) := by
-        by_cases h0 : Valued.v (y : 𝔭.adicCompletion K) = 0
-        · rw [h0]
-          exact bot_le
-        · rw [← WithZero.exp_log h0, WithZero.exp_le_exp]
-          have h := (WithZero.log_lt_log h0 one_ne_zero).mpr hy1
-          rw [show (1 : WithZero (Multiplicative ℤ)).log = 0 from by
-            rw [← WithZero.exp_zero, WithZero.log_exp]] at h
-          omega
+        rw [← WithZero.lt_mul_exp_iff_le WithZero.exp_ne_zero, ← WithZero.exp_add,
+          neg_add_cancel, WithZero.exp_zero]
+        exact hy1
       rw [Subring.coe_mul, Valuation.map_mul,
         show (-((n + 1 : ℕ) : ℤ)) = -(n : ℤ) + (-1) by push_cast; ring, WithZero.exp_add]
       exact mul_le_mul' (ih hx) hy1'
