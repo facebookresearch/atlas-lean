@@ -38,7 +38,6 @@
 - [Holding-time rate of the ancestral selection graph](asg-step-rate.md)
 - [Jump probability of an ancestral selection graph event](asg-jump-prob.md)
 - [Graph state before an event of a kind prefix](asg-prefix-state-before.md)
-- [Existence of the ancestral selection graph law of a sample](ancestral-selection-graph.md)
 - [Ancestral selection graph of a sample](ancestral-selection-graph-of-a-sample.md)
 - [Time to the ultimate ancestor of the ancestral selection graph](time-to-the-ultimate-ancestor-of-the-asg.md)
 - [Typed ancestral selection graph and the true genealogy of a sample](typed-asg-and-the-true-genealogy-of-a-sample.md)

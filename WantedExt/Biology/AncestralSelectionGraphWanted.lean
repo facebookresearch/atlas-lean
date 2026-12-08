@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.AncestralSelectionGraph
+public import Domains.Biology.PopulationGenetics.AncestralSelectionGraph
 public import WantedExt.Biology.MoranGraphicalRepresentationWanted
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Probability.Distributions.Poisson.Basic
