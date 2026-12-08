@@ -192678,6 +192678,8 @@
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.measMatrix": "d8099355cffa5a52",
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.semidefiniteRelaxation_dataConsistency": "c3f9509e30ff0219",
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.xOf": "d9ffded91aea3316",
+"WantedExt.Biology.StochasticSIRBoundsWanted.deterministic_bounds": "e82f9887c3610f23",
+"WantedExt.Biology.StochasticSIRBoundsWanted.epidemicDuration": "2b28eaabae5a0f41",
 "WantedExt.Biology.StrokeVolumeWanted.strokeVolume": "d84434a05778934a",
 "WantedExt.Biology.StructureNoAdmixtureWanted.IsSimplex": "52a348447d567c98",
 "WantedExt.Biology.StructureNoAdmixtureWanted.alleleCount": "306be7b1372c445a",
