@@ -15,7 +15,8 @@ public import MathlibExt.Probability.HellySelection
 
 namespace WantedExt.Probability.GeneralizedExtremeValue
 
-/-- For real location `μ`, positive scale `σ`, and real shape `ξ`, the generalized
+/-- **Generalized extreme-value distribution function, as a statement.**
+For real location `μ`, positive scale `σ`, and real shape `ξ`, the generalized
 extreme-value law has a distribution function with the four displayed branches, where
 `z = (x - μ) / σ`. Shape zero is Gumbel, positive shape is Fréchet (a heavy right tail),
 and negative shape is reverse-Weibull (a finite upper endpoint). Endpoint equality belongs

@@ -24,7 +24,8 @@ namespace Cslib.Bioinformatics.Indexing.BWT
 def runCount {α : Type*} [LinearOrder α] (t : List α) : ℕ :=
   (List.destutter (· ≠ ·) (bwt t)).length
 
-/-- A valid zero-based row starts a run when it is first or differs from its predecessor. -/
+/-- A valid zero-based row starts a run when it is first or its last-column letter differs from
+the preceding row's letter. -/
 def isRunStart {α : Type*} [LinearOrder α] (t : List α) (j : ℕ) : Bool :=
   decide (j < (bwt t).length ∧
     (j = 0 ∨ (bwt t).getD j ⊥ ≠ (bwt t).getD (j - 1) ⊥))

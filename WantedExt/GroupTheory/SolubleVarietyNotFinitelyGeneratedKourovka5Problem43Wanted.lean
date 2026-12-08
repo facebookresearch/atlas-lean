@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SolubleVarietyNotFinitelyGeneratedKourovka5Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.43 (A. Yu.
-Olshanskii). UnsolvedMath record UM-00700325 (`KOU-5.43`), dataset ulamai/UnsolvedMath v1.8.0.
+Olshanskii). UnsolvedMath record UM-00700325 (`KOU-5.43`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Laws and varieties are `SatisfiesLaws` of the Kourovka 11.21 entry, reused here, and consequence is
 that of the shared module `WantedExt.GroupTheory.GroupLawsShared`: a law is a word of `FreeGroup ℕ`,
