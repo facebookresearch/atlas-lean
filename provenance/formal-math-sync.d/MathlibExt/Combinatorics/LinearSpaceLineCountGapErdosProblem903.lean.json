@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/LinearSpaceLineCountGapErdosProblem903.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "00be5a083b695d730ca3e4981e0941f6818a7ccd88a9dbd61440dff5e0477ec4", "rationale": "Moved from WantedExt/Combinatorics/LinearSpaceLineCountGapErdosProblem903Wanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+    {"path": "MathlibExt/Combinatorics/LinearSpaceLineCountGapErdosProblem903.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "749a9acab64575c7c3f53121d50749b434c4673394974932378fc50a3b8d7d94", "rationale": "Moved from WantedExt/Combinatorics/LinearSpaceLineCountGapErdosProblem903Wanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
   ]
 }

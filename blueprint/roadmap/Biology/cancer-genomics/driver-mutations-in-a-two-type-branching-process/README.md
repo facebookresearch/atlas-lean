@@ -665,17 +665,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 - [Cells with an infinite line of descent](immortal-count.md)
 - [Sample spectrum given the cell tree](sample-count.md)
 
-## Discrete-time Yule process with Poisson mutations
-
-- [Choice histories of the discrete-time Yule process](choice-history.md)
-- [One division step](divide.md)
-- [Cell lineages of the discrete-time Yule process](lineage.md)
-- [Division distribution](division-count.md)
-- [Mutational burden of a lineage](burden.md)
-- [Mutational burden distribution](burden-count.md)
-- [Probabilistic model of the discrete-time Yule process with mutations](is-yule-model.md)
-- [First-order birth–death division formula](first-order-division.md)
-
 ## Limit theorems for neutral mutations in an exponentially growing population
 
 - [Fraction of cells with an infinite line of descent (Eq. (2))](tendsto-immortal-fraction.md)

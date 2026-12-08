@@ -15,11 +15,13 @@ Write the polynomials of two terms in the indeterminates corresponding to the un
 
 On this positive carrier, a nonzero monomial with positive exponent of $X_i$ strictly increases if just its $i$-th argument increases. All other monomials are nondecreasing. This gives strict monotonicity in every argument and shows why nonnegative coefficients alone are not enough. For $P_b=3$, $P_f(X)=X^2$, and $P_g(X,Y,Z)=X+YZ$, the term $g(f(b),f(x),y)$ gives $9+X^2Y$. The [reduction-order theorem for monotone interpretations](../monotone-interpretations-give-reduction-orderings.md) is a separate claim.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Terms and the arities of their function symbols](../../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This page defines the interpretation.
 

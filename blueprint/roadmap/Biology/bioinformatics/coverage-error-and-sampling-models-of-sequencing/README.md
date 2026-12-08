@@ -4,7 +4,6 @@ Probability models of the sequencing experiment and its errors: Lander–Waterma
 
 - [Lander–Waterman coverage model](lander-waterman-coverage-model/README.md)
 - [Quality-aware paired-end read merging](quality-aware-paired-end-read-merging/README.md)
-- [Ambient RNA in single-cell data](ambient-rna-in-single-cell-data/README.md)
 - [Branching-process models of PCR amplification](branching-process-models-of-pcr-amplification/README.md)
 - [Novelty detection of non-B DNA from nanopore translocation times](novelty-detection-of-non-b-dna-from-nanopore-translocation-times/README.md)
 - [Rare variant discovery probability in population sequencing](rare-variant-discovery-probability-in-population-sequencing/README.md)
