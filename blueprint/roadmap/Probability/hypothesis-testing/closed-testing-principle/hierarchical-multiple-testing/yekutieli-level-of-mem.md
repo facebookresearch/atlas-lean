@@ -1,3 +1,8 @@
 # Siblings share their level
 
-Let $T$ be a family of clusters with p-values $p_C$ and a level $q$. The sibling family of $C$ is the set of members of $T$ with the same strict ancestors as $C$; Yekutieli's procedure tests each node at the Benjamini–Hochberg cutoff $qk_S/|S|$ of its family $S$ ($k_S$ the BH index of the family's p-values) and rejects a node when it and all its ancestors in $T$ pass their levels; a family is tested when every strict ancestor passed its level. Then every member of the sibling family of $C$ is tested at that family's Benjamini–Hochberg cutoff.
+Let $T$ be a family of clusters with p-values $p_C$ and a level
+$q$. The sibling family of $C$ is the set of members of $T$ with the same strict ancestors as $C$,
+and Yekutieli's procedure assigns each node the Benjamini–Hochberg cutoff $qk_S/|S|$ of its own
+family $S$ ($k_S$ the BH index of the family's p-values) as its level. Let $S$ be the sibling family
+of $C$. Then for every $D \in S$, the level assigned to $D$ equals the Benjamini–Hochberg cutoff of
+$S$.

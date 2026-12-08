@@ -3,7 +3,6 @@
 ## Likelihood and score
 
 - [Poisson mean with an exposure offset](count-mean.md)
-- [Log-probability of a Poisson count](log-poisson-measure-real-singleton.md)
 - [Poisson log-likelihood with an exposure offset](log-poisson-measure-count-mean.md)
 - [Score of the Poisson model with an exposure offset](has-deriv-at-log-poisson-measure-count-m.md)
 - [Score of replicate counts sharing one rate](has-deriv-at-sum-log-poisson-measure-cou.md)
