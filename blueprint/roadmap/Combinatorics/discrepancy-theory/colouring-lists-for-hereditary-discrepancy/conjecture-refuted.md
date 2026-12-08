@@ -1,4 +1,4 @@
-# The polynomial-size colouring list conjecture is false
+# Negation of the polynomial-size colouring list conjecture, as a statement
 
 There do not exist a real number
 $C > 0$ and a natural number $k$ such that for all positive integers $n$ and $m$ and every real

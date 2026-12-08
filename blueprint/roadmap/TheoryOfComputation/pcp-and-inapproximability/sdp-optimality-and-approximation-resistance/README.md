@@ -1,6 +1,10 @@
 # SDP Optimality and Approximation Resistance
 
 - [Generalized constraint satisfaction problems with payoff functions](generalized-csp.md)
+- [YES instances of small-set expansion](sseyes-inst.md)
+- [NO instances of small-set expansion](sseno-inst.md)
+- [YES bitstrings of small-set expansion](sseyes.md)
+- [NO bitstrings of small-set expansion](sseno.md)
 - [The small-set expansion hypothesis](small-set-expansion-hypothesis.md)
 - [Approximation-resistant predicates and balanced pairwise independence](approximation-resistance.md)
 - [The basic SDP relaxation of a generalized CSP](basic-sdp-relaxation.md)

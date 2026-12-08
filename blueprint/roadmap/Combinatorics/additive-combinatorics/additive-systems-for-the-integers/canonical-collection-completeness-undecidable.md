@@ -12,19 +12,24 @@ The source also gives a canonical collection whose completeness is equivalent to
 
 ## Depends on
 
+- [Fractran programs and their ordered step function](../../../TheoryOfComputation/computability/generalized-collatz-problem/fractran-programs.md)
 - [Canonical collections for the integers](canonical-collections-for-the-integers.md)
 - [Additive systems for a commutative monoid](additive-systems-for-a-commutative-monoid.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
+- [Completeness of the collection is equivalent to completeness of its indexed places](is-additive-system-collection-iff.md)
+- [Completeness of the indexed places is equivalent to every integer trajectory reaching zero](is-additive-system-iff.md)
+- [Uniform halting of Fractran programs is $\Pi^0_2$-complete](../../../TheoryOfComputation/computability/generalized-collatz-problem/uniform-halting-of-fractran-programs-is-pi02.md)
 
 ## Expansion
 
-By Corollary 1 of the source, $\mathcal A_F$ is complete iff every integer's trajectory under the canonical system is eventually $0$. A trajectory value $n_i$ in $[0,b_i-1)$ continues as the Fractran trajectory of $n_i$ and reaches $0$ iff $F$ halts on $n_i$, while $n_i=b_i-1$ jumps to $1$. Every positive integer eventually enters such an interval because $n_{i+1}<n_i$ as long as $n_i\ge(b-1)b_i$, and every negative integer strictly increases along its trajectory until it becomes nonnegative. Conversely every $n\in\mathbb N$ is reached: the trajectory of $n\,b^{L(L+1)/2}$ with $L=\lceil\log_b(n+1)\rceil$ arrives at $n$ after $L$ steps without hitting an exceptional value. Hence completeness is equivalent to $F$ halting on every input. Part 2 follows because the universal halting problem for Fractran programs is undecidable, as Fractran is Turing complete (Conway). A good expansion links the undecidability of universal halting for Fractran programs.
+For part 1, the trajectory criterion reduces completeness to every integer's trajectory reaching $0$. The Fractran-specific step is to compare these trajectories in both directions. In the forward simulation, a value $0\le n_i<b_i-1$ follows $f_F$, while the exceptional value $b_i-1$ is sent to $1$. The comparison must account for entry into the simulation range from arbitrary integer starts, including negative ones. In the converse direction, for each positive Fractran input $n$, the canonical trajectory starting at $n\,b^{L(L+1)/2}$ with $L=\lceil\log_b(n+1)\rceil$ reaches $n$ after $L$ steps. It is this trajectory comparison, not the general uniform-halting theorem, that an expansion of part 1 must supply.
+
+For part 2, suppose there were a completeness decider. To decide uniform halting on positive starting values, answer yes if the input program is empty: no fraction can apply. Otherwise the program $F$ is nonempty, so form $\mathcal A_F$ and use the decider. By part 1 its answer is yes exactly when $F$ halts on every positive start, since $0$ already halts by convention in the construction. This would decide the $\Pi^0_2$-complete uniform halting problem.
 
 ## Sources
 
 - Andrei Zabolotskii, "Additive systems for $\mathbb Z$ are undecidable", *Journal of Combinatorial Mathematics and Combinatorial Computing* 130:241–253, 2026, doi:[10.61091/jcmcc130-16](https://doi.org/10.61091/jcmcc130-16); read in arXiv:2508.17285v2, whose numbering is used here: Definition 6, Theorem 2 and its proof, Corollary 2, Section 2 (de Bruijn's theorem) and Theorem 1.
-- John H. Conway, "FRACTRAN: a simple universal programming language for arithmetic", in *Open Problems in Communication and Computation*, Springer, 1987, the source of the universality of Fractran, as cited in the source above; not read here.
+- J. Endrullis, C. Grabmayer and D. Hendriks, "Complexity of Fractran and productivity", in *Automated Deduction – CADE-22*, Springer, 2009, pp. 371–387, doi:10.1007/978-3-642-02959-2_28; Definition 2.1 and Theorem 2.2 in [arXiv:0903.4366v3](https://arxiv.org/abs/0903.4366v3).

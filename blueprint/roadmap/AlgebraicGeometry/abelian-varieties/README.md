@@ -8,6 +8,7 @@ Abelian varieties over fields: duals and polarizations, Zarhin's trick, the Nér
 - [Abelian varieties are projective](abelian-varieties-are-projective.md)
 - [Flatness and etaleness criteria](flatness-and-etaleness-criteria-steps/README.md)
 - [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md)
+- [Isogenies of abelian varieties over a field](isogenies-over-a-field/README.md)
 - [Quotient of an abelian variety by an abelian subvariety](quotient-by-an-abelian-subvariety.md)
 - [Representability of relative Picard functors](representability-of-picard-functors.md)
 - [Dual abelian variety](dual-abelian-variety.md)
