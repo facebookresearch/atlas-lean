@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/ScottishBook117.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "26c706e10e4ad9cc9107fa45da307cfd3fca23a0078cb0beecc367735088adc4", "rationale": "Moved from WantedExt/Geometry/ScottishBook117Wanted.lean (retired row) when its theorem_wanted frechet117_refuted was proved: same namespace, declaration names, statements and docstrings for HasTangentLineAt, ScottishBookProblem117Claim and frechet117_refuted, the same public Mathlib imports without Batteries.Util.ProofWanted, private imports for the proof, a module docstring, private helper lemmas and the proof. Also: give the docstring of `frechet117_refuted` a neutral bold title naming the statement."}
+  ]
+}
