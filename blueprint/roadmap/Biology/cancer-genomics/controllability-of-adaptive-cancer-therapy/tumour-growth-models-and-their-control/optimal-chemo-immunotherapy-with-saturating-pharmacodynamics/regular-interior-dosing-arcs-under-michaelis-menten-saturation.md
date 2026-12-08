@@ -2,11 +2,9 @@
 
 In the chemo-immunotherapy model of [Three-regime optimal dosing under Michaelis–Menten saturation in chemo-immunotherapy](three-regime-optimal-dosing-under-michaelis-menten-saturation.md), with exposure weights $A, B > 0$, on any interval where an optimal control lies strictly inside its bounds, its switching potential is negative and the strict Legendre condition holds, so that the interval is a regular interior arc, not a singular one, along which $u^*(t) = -1 + \sqrt{-\Phi_u(t)/A}$ (respectively $v^*(t) = -1 + \sqrt{-\Phi_v(t)/B}$). So saturating pharmacodynamics with only a linear dose penalty already produces regular, continuously modulated dosing arcs.
 
-## Remarks
+## Expansion
 
-The source: "on any interval where an optimal control lies strictly inside its bounds, the stationarity condition together with (5) implies that the corresponding switching potential must be negative whenever the associated exposure weight is positive. Consequently, interior segments satisfy the strict Legendre condition and therefore correspond to regular interior arcs rather than singular-control phenomena", and "continuously modulated dosing arises as a first-order PMP consequence of saturation–regularization interaction, without introducing quadratic smoothing terms or invoking singular-control phenomena" (Section 3).
-
-## Depends on
+Statement prerequisites:
 
 - [Three-regime optimal dosing under Michaelis–Menten saturation in chemo-immunotherapy](three-regime-optimal-dosing-under-michaelis-menten-saturation.md)
 
