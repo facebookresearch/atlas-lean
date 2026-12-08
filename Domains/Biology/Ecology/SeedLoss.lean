@@ -34,13 +34,14 @@ namespace Domains.Biology.Ecology.SeedLoss
 `seedLossProb H A f = (1/A) ∫_{x' ∈ H} ∫_{x ∈ Hᶜ} f(x - x') dx dx'`. When `A` is the area of `H`
 and `f` is the density of the seed displacement, independent of the parent's position, which is
 uniform on `H`, this is the probability that a seed lands outside `H` (Hafner and Meyer (2024),
-Proposition 1). -/
+Proposition 1). As conventions, `1/A = 0` when `A = 0`, so then `seedLossProb H A f = 0`, and
+each integral is a Bochner integral, `0` when its integrand is not integrable. -/
 noncomputable def seedLossProb (H : Set (Rn 2)) (A : ℝ) (f : Rn 2 → ℝ) : ℝ :=
   (1 / A) * ∫ x' in H, ∫ x in Hᶜ, f (x - x') ∂volume ∂volume
 
 /-- **Mean dispersal distance.** For a function `f : ℝ² → ℝ`, `meanDispersalDist f = ∫ ‖x‖ f(x) dx`.
 When `f` is the density of the displacement `X_d` and `E‖X_d‖ < ∞`, this is the expectation
-`E‖X_d‖`. -/
+`E‖X_d‖`. The integral is a Bochner integral, `0` when `x ↦ ‖x‖ f(x)` is not integrable. -/
 noncomputable def meanDispersalDist (f : Rn 2 → ℝ) : ℝ :=
   ∫ x, ‖x‖ * f x ∂volume
 
