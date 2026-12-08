@@ -83,22 +83,6 @@ theorem_wanted pubCPASecure_bitwiseScheme_with_time
           (bitwiseReductionRun choose guess encrypt b pk r j rs c).2 ≤
             tA + ℓ n * tEnc
 
-/-- The direct hybrid reduction: choose a uniform coordinate, challenge on the two message
-bits there, and encrypt all other coordinates independently with the public key. Coordinates
-before the challenge use the second word, and coordinates after it use the first word. For
-empty words, challenge on `false` twice. -/
-noncomputable def directBitwiseReduction {PK C R Rnd : Type*} {ℓ : ℕ}
-    (encR : PK → Bool → Rnd → C) (ρ : PMF Rnd)
-    (A : PubCPAAdversary (Fin ℓ → Bool) PK (Fin ℓ → C) R) :
-    PubCPAAdversary Bool PK C (R × ℕ × (Fin ℓ → Rnd)) where
-  coins := A.coins.bind fun r => (Bitwise.coordinate ℓ).bind fun j =>
-    (Bitwise.piPMF fun _ => ρ).map fun rs => (r, j, rs)
-  choose pk ω :=
-    (Bitwise.bitAt (A.choose pk ω.1).1 ω.2.1, Bitwise.bitAt (A.choose pk ω.1).2 ω.2.1)
-  guess pk c ω := A.guess pk (fun i => if (i : ℕ) = ω.2.1 then c else
-    encR pk (if (i : ℕ) < ω.2.1 then (A.choose pk ω.1).2 i else (A.choose pk ω.1).1 i)
-      (ω.2.2 i)) ω.1
-
 /-- **Bitwise encryption preserves CPA security with an ℓ-factor loss.** The scheme
 `bitwiseScheme (E n) (ℓ n)` encrypts each bit independently under the same public key. For every
 word adversary `A`, its CPA advantage is at most `ℓ n` times that of
