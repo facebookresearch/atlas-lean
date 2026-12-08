@@ -16,5 +16,5 @@ Serre graphs and inversion-free actions on trees, graphs of groups, path groups 
 - [Classification of tree automorphisms: elliptic versus hyperbolic](tree-automorphism-classification.md)
 - [Serre's fixed-point lemma for finitely generated groups acting on trees](serre-fixed-point-lemma-for-trees.md)
 - [Serre's Property (FA) and algebraic characterization](serre-property-fa-characterization.md)
-- [Bass–Serre subgroup theorem unifying Nielsen–Schreier and Kurosh](bass-serre-subgroup-theorem.md)
-- [Bass–Serre tree splitting of PSL_2(Z) and SL_2(Z)](psl2z-bass-serre-tree-splitting.md)
+- [Bass–Serre subgroup theorem](bass-serre-subgroup-theorem.md)
+- [Bass–Serre tree of PSL_2(Z)](psl2z-bass-serre-tree-splitting.md)

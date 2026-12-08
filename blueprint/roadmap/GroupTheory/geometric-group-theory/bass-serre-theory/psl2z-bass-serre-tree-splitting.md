@@ -1,4 +1,4 @@
-# Bass–Serre tree splitting of PSL_2(Z) and SL_2(Z)
+# Bass–Serre tree of PSL_2(Z)
 
 The modular group $\mathrm{PSL}_2(\mathbb{Z})$ acts without inversions on the $(2, 3)$-biregular tree embedded in $\mathbb{H}^2$ along the unit-circle arc from $i$ to $\rho = e^{2\pi i / 3}$, with that arc as strict fundamental domain and vertex stabilizers of orders $2$ and $3$, realizing the free-product and amalgam splittings of $\mathrm{PSL}_2(\mathbb{Z})$ and $\mathrm{SL}_2(\mathbb{Z})$.
 
@@ -19,12 +19,10 @@ in $\mathrm{SL}_2(\mathbb{Z})$, acting on the upper half-plane $\mathbb{H}^2$ by
 3. By the Bass–Serre segment characterization,
 
     $$
-    \mathrm{PSL}_2(\mathbb{Z}) \cong (\mathbb{Z}/2\mathbb{Z}) * (\mathbb{Z}/3\mathbb{Z}),
-    \qquad
-    \mathrm{SL}_2(\mathbb{Z}) \cong (\mathbb{Z}/4\mathbb{Z}) *_{\mathbb{Z}/2\mathbb{Z}} (\mathbb{Z}/6\mathbb{Z}),
+    \mathrm{PSL}_2(\mathbb{Z}) \cong (\mathbb{Z}/2\mathbb{Z}) * (\mathbb{Z}/3\mathbb{Z}).
     $$
 
-    where the lifted action of $\mathrm{SL}_2(\mathbb{Z})$ on $T$ has global edge stabilizer $\{\pm I\} \cong \mathbb{Z}/2\mathbb{Z}$.
+    The lifted action of $\mathrm{SL}_2(\mathbb{Z})$ on $T$ has edge stabilizer $\{\pm I\}$ and gives [the amalgam decomposition of $\mathrm{SL}(2,\mathbb{Z})$](../ping-pong-and-free-subgroups/sl2z-as-an-amalgamated-free-product.md).
 
 ## Background
 

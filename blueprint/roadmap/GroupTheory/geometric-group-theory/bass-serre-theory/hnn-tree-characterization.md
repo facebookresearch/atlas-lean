@@ -29,3 +29,4 @@ A group $G$ splits as an HNN extension over an isomorphism between subgroups of 
 
 - Jean-Pierre Serre, *Trees*, Springer Monographs in Mathematics, Springer, 2003, [DOI 10.1007/978-3-642-61856-7](https://doi.org/10.1007/978-3-642-61856-7), Chapter I, Section 5.4.
 - Ross Geoghegan, *Topological Methods in Group Theory*, Graduate Texts in Mathematics 243, Springer, 2008, [DOI 10.1007/978-0-387-74614-2](https://doi.org/10.1007/978-0-387-74614-2), Chapter 6, Section 6.2.
+- Lawk Mineh, *Geometric group theory*, Lecture 14 (January 2026), [lecture notes](https://lawk-mineh.github.io/files/course/Lecture_14.pdf), Section 1, Example 1.4 (on a single loop the fundamental group is an HNN extension).
