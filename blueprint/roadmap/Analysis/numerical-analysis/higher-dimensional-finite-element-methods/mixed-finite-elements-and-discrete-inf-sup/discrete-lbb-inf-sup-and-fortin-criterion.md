@@ -19,8 +19,6 @@ and the existence of a bounded linear Fortin operator $\Pi_h : V \to V_h$ satisf
 1. (**Sufficiency**) if such a Fortin operator exists with norm bound $C_F > 0$, then the discrete LBB inf-sup condition holds with $\beta_h \ge \beta / C_F$;
 2. (**Necessity**) conversely, if the discrete LBB inf-sup condition holds with constant $\beta_h > 0$, then there exists a linear Fortin operator $\Pi_h : V \to V_h$ with $\|\Pi_h\|_{\mathcal{L}(V, V_h)} \le \|b\| / \beta_h$.
 
-Note that conforming subspaces $V_h \subset V$ and $Q_h \subset Q$ do not automatically inherit the continuous inf-sup condition. For mixed Poisson in $H(\operatorname{div}; \Omega)$ (where the canonical Raviart–Thomas interpolant is not directly bounded on all of $H(\operatorname{div}; \Omega)$), a mesh-independent Fortin operator is built by combining the Raviart–Thomas interpolant with $H^1$-regular elliptic lifting $-\Delta \varphi = \operatorname{div} v$ on convex domains, or via a bounded commuting projection.
-
 ## Depends on
 
 - [Babuška–Brezzi theorem for saddle-point problems](../../banach-ne-as-babu-ka-theorem/babuska-brezzi-theorem-for-saddle-point-problems.md)

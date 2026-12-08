@@ -14,8 +14,6 @@ $$
 |v_h|_{H^1(\Omega)} \le C \, h^{-1} \|v_h\|_{L^2(\Omega)} \qquad \text{for all } v_h \in V_h.
 $$
 
-It underpins stability bounds for time-dependent and nonconforming discretizations. The proof maps to $\hat{T}$, uses equivalence of norms on the finite-dimensional space $P(\hat{T})$, and scales back to $T$.
-
 ## Depends on
 
 - [Unisolvence and H¹-conformity of simplicial Lagrange finite elements](simplicial-lagrange-finite-elements.md)
