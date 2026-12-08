@@ -16,4 +16,4 @@ For every fixed $s>0$, both derivatives in the radius parameter exist throughout
 
 ## Sources
 
-- K. Bezdek and R. Connelly, [*Pushing disks apart—the Kneser–Poulsen conjecture in the plane*](https://doi.org/10.1515/crll.2002.101), J. reine angew. Math. 553 (2002), 221–236, §5, Theorem 2, and §6, Lemmas 5–6. The statement above uses the monotonicity conclusion in the pairwise-distinct case.
+- K. Bezdek and R. Connelly, [*Pushing disks apart—the Kneser–Poulsen conjecture in the plane*](https://doi.org/10.1515/crll.2002.101), J. reine angew. Math. 553 (2002), 221–236, §5, Theorem 2, and §6, Lemmas 5–6; locators are those of arXiv:math/0108098v1. The statement above uses the monotonicity conclusion in the pairwise-distinct case.
