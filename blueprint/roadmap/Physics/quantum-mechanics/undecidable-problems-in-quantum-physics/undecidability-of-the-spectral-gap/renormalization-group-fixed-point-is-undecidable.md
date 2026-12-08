@@ -2,7 +2,7 @@
 
 For the Hamiltonians with undecidable spectral gap there is a real-space renormalization group map, computable at every step and preserving gapped and gapless behavior, under which each Hamiltonian flows to one of two fixed points; which one cannot be decided.
 
-For $n\in\mathbb N$ let $\varphi=\varphi(n)$ be the binary fraction of the reversed digits of $n$, let $h(\varphi)$ be the local interaction, for this $n$, of the [two-dimensional Hamiltonians with undecidable spectral gap](the-spectral-gap-of-two-dimensional-hamiltonians.md), and $H(\varphi)=\sum h(\varphi)^{(i,j)}$; $H(\varphi)$ is [gapped](gapped-and-gapless-families-of-hamiltonians.md) if the universal Turing machine encoded in the interactions halts on input $n$ and gapless if it never halts. The source's Theorem 9 writes $\varphi\in\mathbb Q$; the interactions it renormalizes are defined for each natural number $n$ (its Definition 5), so the page reads $\varphi$ as $\varphi(n)$, $n\in\mathbb N$.
+For $n\in\mathbb N$ let $\varphi=\varphi(n)$ be the binary fraction of the reversed digits of $n$, let $h(\varphi)$ be the local interaction, for this $n$, of the [two-dimensional Hamiltonians with undecidable spectral gap](the-spectral-gap-of-two-dimensional-hamiltonians.md), and $H(\varphi)=\sum h(\varphi)^{(i,j)}$; $H(\varphi)$ is [gapped](gapped-family-of-lattice-hamiltonians.md) if the universal Turing machine encoded in the interactions halts on input $n$ and gapless if it never halts. The source's Theorem 9 writes $\varphi\in\mathbb Q$; the interactions it renormalizes are defined for each natural number $n$ (its Definition 5), so the page reads $\varphi$ as $\varphi(n)$, $n\in\mathbb N$.
 
 **Theorem (Watson, Onorati and Cubitt).** There is a real-space renormalization group map $\mathcal R$ acting on such Hamiltonians, with $k$-fold iterate $\mathcal R^{(k)}$, such that:
 
@@ -18,7 +18,8 @@ Each individual step of the flow is computable; what cannot be computed is wheth
 ## Depends on
 
 - [The spectral gap of two-dimensional translation-invariant Hamiltonians is undecidable](the-spectral-gap-of-two-dimensional-hamiltonians.md)
-- [Gapped and gapless families of lattice Hamiltonians](gapped-and-gapless-families-of-hamiltonians.md)
+- [Gapped family of lattice Hamiltonians](gapped-family-of-lattice-hamiltonians.md)
+- [Gapless family of lattice Hamiltonians](gapless-family-of-lattice-hamiltonians.md)
 - [Halting of a code on an input](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/halts.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

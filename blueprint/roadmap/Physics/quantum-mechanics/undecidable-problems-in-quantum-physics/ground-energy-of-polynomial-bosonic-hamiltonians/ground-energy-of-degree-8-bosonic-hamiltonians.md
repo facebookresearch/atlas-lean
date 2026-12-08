@@ -2,13 +2,15 @@
 
 No algorithm decides, for a polynomial of degree 8 in the position and momentum operators of finitely many bosonic modes, whether its lowest energy is below one threshold or above another; the problem is RE-hard.
 
-**Theorem (Chabaud, Joseph, Mehraban and Motamedi).** There are a constant $C$ and a positive polynomial $p$ such that the ground-energy problem $\mathsf{CVLH}^8_{\mathcal H}$ for [polynomial bosonic Hamiltonians](polynomial-bosonic-hamiltonians.md) of degree $8$ with these bounds, with the infimum taken over all states, is $\mathbf{RE}$-hard, and therefore undecidable (Theorem 5.6 of arXiv:2410.04274v3, stated with the bounds of its Definition 5.2).
+**Theorem (Chabaud, Joseph, Mehraban and Motamedi).** There are a constant $C$ and a positive polynomial $p$ such that the ground-energy problem $\mathsf{CVLH}^8_{\mathcal H}$ for [polynomial bosonic Hamiltonians](polynomial-bosonic-hamiltonian.md) of degree $8$ with these bounds, with the infimum taken over all states, is $\mathbf{RE}$-hard, and therefore undecidable (Theorem 5.6 of arXiv:2410.04274v3, stated with the bounds of its Definition 5.2).
 
 The source also states that the hardness persists when the states are restricted to Fock states, giving an $\mathbf{RE}$-complete problem $\mathsf{CVLH}^8_{\mathcal F}$. It also remarks that the proof stays valid under a constant bound on the energy of the states; the reductions sketched below do not give this, since the zeros of the polynomial can have arbitrarily large particle number. The distinct eigenvalues of the Hamiltonians $Q(N_1,\dots,N_n)$ in the source's reduction are integers, so they differ by at least $1$; their ground level can be degenerate. For Gaussian Hamiltonians (degree $2$), with these bounds, the problem is solvable in polynomial time, and for degree $4$ over Gaussian states of exponentially bounded energy it is NP-complete.
 
 ## Depends on
 
-- [Polynomial bosonic Hamiltonians and their ground-energy problems](polynomial-bosonic-hamiltonians.md)
+- [Polynomial bosonic Hamiltonian](polynomial-bosonic-hamiltonian.md)
+- [Continuous-variable local Hamiltonian problem](continuous-variable-local-hamiltonian-problem.md)
+- [Hamiltonian boundedness problem](hamiltonian-boundedness-problem.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/randomized-and-quantum-complexity/local-hamiltonian-problem/promise-reduces.md)

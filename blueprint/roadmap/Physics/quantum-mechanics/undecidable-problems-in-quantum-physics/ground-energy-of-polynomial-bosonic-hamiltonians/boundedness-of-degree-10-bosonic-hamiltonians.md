@@ -2,13 +2,15 @@
 
 No algorithm decides whether a polynomial of degree 10 or more in the position and momentum operators of finitely many bosonic modes has spectrum bounded below; the problem is co-RE-hard.
 
-**Theorem (Chabaud, Joseph, Mehraban and Motamedi).** There is a constant $C$ such that, for every $d\ge10$, the boundedness problem $\mathsf{HBound}^d_{\mathcal H}$ for [polynomial bosonic Hamiltonians](polynomial-bosonic-hamiltonians.md) of degree $d$ with coefficients bounded by $C$, deciding whether $H$ is bounded below over all states, is undecidable; it is $\mathbf{co}$-$\mathbf{RE}$-hard (Corollary 5.2 of arXiv:2410.04274v3, stated with the coefficient bound of its Definitions 5.2 and 5.3).
+**Theorem (Chabaud, Joseph, Mehraban and Motamedi).** There is a constant $C$ such that, for every $d\ge10$, the boundedness problem $\mathsf{HBound}^d_{\mathcal H}$ for [polynomial bosonic Hamiltonians](polynomial-bosonic-hamiltonian.md) of degree $d$ with coefficients bounded by $C$, deciding whether $H$ is bounded below over all states, is undecidable; it is $\mathbf{co}$-$\mathbf{RE}$-hard (Corollary 5.2 of arXiv:2410.04274v3, stated with the coefficient bound of its Definitions 5.2 and 5.3).
 
 By contrast, boundedness is decidable in polynomial time for Gaussian Hamiltonians (degree $2$), and for degree $4$ it is $\mathbf{co}$-$\mathbf{NP}$-hard, by a reduction from matrix copositivity; the source leaves the precise complexity of boundedness open, conjecturing co-QMA-hardness, and asks whether its sound algorithm for degree $4$ has analogues for degrees above $4$.
 
 ## Depends on
 
-- [Polynomial bosonic Hamiltonians and their ground-energy problems](polynomial-bosonic-hamiltonians.md)
+- [Polynomial bosonic Hamiltonian](polynomial-bosonic-hamiltonian.md)
+- [Continuous-variable local Hamiltonian problem](continuous-variable-local-hamiltonian-problem.md)
+- [Hamiltonian boundedness problem](hamiltonian-boundedness-problem.md)
 - [Co-recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/randomized-and-quantum-complexity/local-hamiltonian-problem/promise-reduces.md)
