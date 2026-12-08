@@ -24,11 +24,15 @@ open scoped unitInterval
 noncomputable def dosageError (K : ℕ) (ε : ℝ) (d y : Fin (K + 1)) : ℝ :=
   if y = d then 1 - ε else ε / K
 
-/-- Allele-1 read probability with allele-2 dosage `d'` and per-read error `δ`. -/
+/-- Probability that a read shows allele 1 when the allele-2 dosage is `d'` out of `K` copies
+and each read shows the other allele with probability `δ`:
+`(1 - d' / K) * (1 - δ) + d' / K * δ`. -/
 noncomputable def readProbability (K : ℕ) (δ : ℝ) (d' : Fin (K + 1)) : ℝ :=
   (1 - (d'.val : ℝ) / K) * (1 - δ) + (d'.val : ℝ) / K * δ
 
-/-- Read-count likelihood conditional on the observed total depth `r₁ + r₂`. -/
+/-- Likelihood of `r₁` allele-1 reads and `r₂` allele-2 reads given the total depth `r₁ + r₂`:
+the binomial mass `(r₁ + r₂).choose r₁ * q ^ r₁ * (1 - q) ^ r₂` with
+`q = readProbability K δ d'`. -/
 noncomputable def readLikelihood (K : ℕ) (δ : ℝ) (r₁ r₂ : ℕ)
     (d' : Fin (K + 1)) : ℝ :=
   ((r₁ + r₂).choose r₁ : ℝ) * readProbability K δ d' ^ r₁ *
