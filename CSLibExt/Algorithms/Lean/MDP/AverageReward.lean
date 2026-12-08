@@ -17,14 +17,18 @@ import CSLibExt.Algorithms.Lean.MDP.AverageCost
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Average reward verification (Lattimore–Szepesvári, Theorem 38.2(b)).
+# Average reward verification
 
-Source: Lattimore and Szepesvári, *Bandit Algorithms*, Chapter 38, printed
-pp. 512–518, §38.2 and Theorem 38.2(b). Finite stochastic MDP, history-dependent
-randomized policies, finite-horizon expected mean rewards, limsup upper gains,
-optimal scalar as maximum over initial states of policy suprema, Bellman
-optimality equation at multiplier one, maximizing greedy selector, sign dual to
-`average_cost_verification` via cost = negative reward.
+For a finite stochastic Markov decision process, a supplied solution of
+the reward-maximizing Bellman average-reward equation certifies the
+optimal scalar gain and the optimality of the stationary policy built
+from the specific selector `greedy M 1 v`, which selects a maximizing
+action in each state. When several actions attain the maximum, this
+theorem's conclusion is about the chosen selector. Expectations
+are taken before the limsup over horizons. By negation, the
+average-reward statement corresponds to the average-cost verification
+applied to negated rewards. See Lattimore and Szepesvári,
+*Bandit Algorithms*, §38.2, Theorem 38.2(b), p. 518.
 -/
 
 @[expose] public section
@@ -40,32 +44,52 @@ variable {S A : Type u} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
 
 open HistoryPolicy
 
-/-- Finite-horizon expected mean reward for a history policy from `s₀`. -/
+/-- **Finite-horizon expected mean reward.**
+From `s₀` under fixed randomized history-dependent `π`, at `N > 0` this
+is `(1 / N)` times the sum, for `t = 0, …, N - 1`, of the expected
+one-stage reward. At `N = 0` the value is zero, by real division by zero
+and the empty sum. -/
 noncomputable def meanReward (M : MDP S A ℝ) (hM : M.Stochastic)
     (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S) (N : ℕ) : ℝ :=
   (∑ t ∈ Finset.range N, π.expectedReward M hM s₀ t) / N
 
-/-- Upper gain: limsup at infinity of finite-horizon expected means. -/
+/-- **Upper gain as limsup of expected means.**
+The limsup as `N → ∞` of the sequence of expected finite-horizon means
+from the given state and policy. This is not a pathwise sample mean, and
+no claim is made that the ordinary limit exists. -/
 noncomputable def upperGain (M : MDP S A ℝ) (hM : M.Stochastic)
     (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S) : ℝ :=
   limsup (fun N : ℕ => meanReward M hM π s₀ N) atTop
 
-/-- Optimal scalar: maximum over initial states of policy suprema of upper gains. -/
+/-- **Optimal gain over states and history-dependent policies.**
+The maximum over initial states of the supremum, over all randomized
+history-dependent policies with all actions allowed, of `upperGain`.
+The statewise supremum sits inside the outer maximum. -/
 noncomputable def optimalGain (M : MDP S A ℝ) (hM : M.Stochastic) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty
     (fun s₀ => sSup { g : ℝ | ∃ π : HistoryPolicy (fun _ : S => (Set.univ : Set A)),
       g = upperGain M hM π s₀ })
 
-/-- Sign-dual cost MDP: same transitions, negated rewards. -/
+/-- **Sign-dual model with negated rewards.**
+Same state and action types as `M`, with every state-action reward
+replaced by its negative and every real transition weight left
+unchanged. Hence for a stochastic model the transition probabilities
+are preserved. No stochasticity assumption is required. -/
 noncomputable def negMDP (M : MDP S A ℝ) : MDP S A ℝ where
   reward s a := -(M.reward s a)
   prob := M.prob
 
+/-- **The sign dual preserves stochasticity.**
+If the original kernel is stochastic then the sign-dual kernel is
+stochastic, since its transition probabilities are unchanged. -/
 theorem negMDP_stochastic {M : MDP S A ℝ} (hM : M.Stochastic) :
     (negMDP M).Stochastic :=
   hM
 
-/-- Finite history laws for reward are independent of the reward sign. -/
+/-- **Finite history laws agree under reward negation.**
+For the same policy, initial state, and finite time, the complete
+finite-history probability law under `negMDP` equals that under the
+original model. -/
 theorem history_law_reward_indep {M : MDP S A ℝ} (hM : M.Stochastic)
     (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S) (t : ℕ) :
     HistoryPolicy.law (negMDP M) (negMDP_stochastic hM) π s₀ t =
@@ -102,7 +126,10 @@ theorem history_law_reward_indep {M : MDP S A ℝ} (hM : M.Stochastic)
     _ = ENNReal.ofReal (HistoryPolicy.law M hM π s₀ t h).toReal := by rw [hTR]
     _ = HistoryPolicy.law M hM π s₀ t h := h2.symm
 
-/-- Finite expected stage payoff negates under the sign dual. -/
+/-- **Expected stage reward changes sign under the dual.**
+For the same randomized history policy, initial state, and time `t`, the
+expected stage reward under `negMDP` is minus the expected stage reward
+under `M`. -/
 theorem expectedReward_neg {M : MDP S A ℝ} (hM : M.Stochastic)
     (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S) (t : ℕ) :
     π.expectedReward (negMDP M) (negMDP_stochastic hM) s₀ t =
@@ -118,7 +145,11 @@ theorem expectedReward_neg {M : MDP S A ℝ} (hM : M.Stochastic)
     simp only [negMDP, mul_neg]
   simp only [HistoryPolicy.expectedReward, hterm, Finset.sum_neg_distrib]
 
-/-- Bounded finite-horizon means justify real limsup/sup operations. -/
+/-- **Expected finite-horizon means are uniformly bounded.**
+For each stochastic `M`, policy `π`, and initial `s₀`, the set of real
+expected finite-horizon means over all horizons `N` is bounded. A finite
+uniform bound is the sum of the absolute rewards over all state-action
+pairs. -/
 theorem meanReward_bounded {M : MDP S A ℝ} (hM : M.Stochastic)
     (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S) :
     Bornology.IsBounded (Set.range (fun N : ℕ => meanReward M hM π s₀ N)) := by
@@ -186,19 +217,49 @@ theorem meanReward_bounded {M : MDP S A ℝ} (hM : M.Stochastic)
     exact hmean N
   exact (Metric.isBounded_Icc (-C) C).subset hsub
 
-/-- Bellman optimality equation at multiplier one (reward-max form). -/
+/-- **Average-reward Bellman optimality equation.**
+For finite states and finite nonempty actions, for each current state
+`s`, `ρ + v s` equals the maximum over actions `a` of
+`r s a + ∑ s', P (s' | s, a) * v s'`. Here `r s a` is the raw real
+state-action reward and `P (s' | s, a)` is the raw real transition
+weight from `s` under `a` to `s'`; when `M.Stochastic` holds, these
+weights give the transition probabilities. The dummy index `s'` is
+bound inside the sum. -/
 def IsACOE (M : MDP S A ℝ) (ρ : ℝ) (v : S → ℝ) : Prop :=
   ∀ s : S, ρ + v s = bellman M (1 : ℝ) v s
 
-/-- A selector is a maximizing greedy selector if it attains the max in `qValue`. -/
+/-- **Stationary selector attaining the undiscounted one-step maximum.**
+For finite states and finite nonempty actions, for each current state
+`s`, `σ s` maximizes `r s a + ∑ s', P (s' | s, a) * v s'` over all
+actions `a`, without discount, where the sum ranges over next states
+`s'`. Here `r` is the raw real state-action reward and `P (s' | s, a)`
+is the raw real transition weight from `s` under `a` to `s'`; when
+`M.Stochastic` holds, these weights give the transition probabilities. -/
 def IsGreedySelector (M : MDP S A ℝ) (v : S → ℝ) (σ : S → A) : Prop :=
   ∀ s : S, qValue M (1 : ℝ) v s (σ s) = bellman M (1 : ℝ) v s
 
-/-- Main verification theorem: uniform upper bound, ordinary convergence of the
-native greedy selector from every state, `ρ = optimalGain`, and the upper gain
-of the constructed native greedy stationary history policy equals `optimalGain`
-for every initial state.
-Source: Theorem 38.2(b). Existence of a solution is not claimed here. -/
+/-- **Average-reward optimality from a Bellman solution.**
+Assume nonempty finite states and actions, with all actions available
+in every state. Rewards may be arbitrary real numbers. Transition
+weights are nonnegative and sum to one for each state-action pair.
+This theorem has a stochasticity hypothesis. Let the scalar `ρ` and
+real state potential `v` satisfy, for every current state `s`,
+`ρ + v s = max over a of [r s a + ∑ over s' of P (s' | s, a) * v s']`.
+Here `r s a` is the reward in state `s` for action `a`, and
+`P (s' | s, a)` is the probability of next state `s'` from `s` under
+`a`. For `N > 0`, the finite-horizon expected mean is the sum of
+expected stage rewards for `t < N`, divided by `N`; at `N = 0` it is
+zero. Upper gain is the limsup of those means. `optimalGain` is the
+maximum over starting states of the supremum of upper gain over all
+randomized history-dependent policies. Then (1) every such policy has
+upper gain at most `ρ` from each start state; (2) from each start
+state, the expected means under the stationary policy from
+`greedy M 1 v` converge ordinarily to `ρ`; (3) `ρ` equals
+`optimalGain`; (4) that stationary policy has upper gain equal to
+`optimalGain` from each start state. Source: Lattimore and Szepesvári,
+*Bandit Algorithms*, §38.2, Theorem 38.2(b), p. 518. The book assumes
+strong connectivity and rewards in [0, 1]; this conditional statement
+assumes neither, provided a Bellman solution is given. -/
 theorem average_reward_verification {M : MDP S A ℝ} (hM : M.Stochastic)
     {ρ : ℝ} {v : S → ℝ} (hsol : IsACOE M ρ v) :
     (∀ (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S),
