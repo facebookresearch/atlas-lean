@@ -33,6 +33,6 @@ needs neither distinct vertex abscissas nor the at-least-two assertion based on 
 J. Erickson, *Computational Topology* (2023), chapter 1, §1.2, Lemma ≤2, p. 3. -/
 public theorem_wanted simplePolygon_complement_components_le_two {n : ℕ}
     {v : Fin n → ℝ × ℝ} (hsimple : IsSimplePolygon v) :
-    (componentFamily (⋃ i, edge v i)ᶜ).encard ≤ 2
+    ENat.card (ConnectedComponents ↥(⋃ i, edge v i)ᶜ) ≤ 2
 
 end EuclideanGeometry

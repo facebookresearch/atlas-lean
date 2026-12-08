@@ -31,14 +31,10 @@ open Set
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- **Components of a subset as ambient sets.** Restrict base points to `s`: a point outside
-`s` would yield an empty component, which should not be counted. `encard` of this family
-counts distinct components and does not mistake an infinite family for zero. -/
-@[expose] noncomputable def componentFamily (s : Set X) : Set (Set X) := connectedComponentIn s '' s
+private noncomputable def componentFamily (s : Set X) : Set (Set X) := connectedComponentIn s '' s
 
-/-- The components of the subtype are in bijection with the nonempty ambient component sets.
-In particular the latter representation has the correct cardinality even for an empty set. -/
-noncomputable def componentFamilyEquiv (s : Set X) : ConnectedComponents s ≃ componentFamily s := by
+private noncomputable def componentFamilyEquiv (s : Set X) :
+    ConnectedComponents s ≃ componentFamily s := by
   let f : ConnectedComponents s → componentFamily s := fun c =>
     Quotient.liftOn c (fun x : s => ⟨connectedComponentIn s x, x.val, x.property, rfl⟩)
       (fun x y (h : connectedComponent x = connectedComponent y) => Subtype.ext (by
@@ -61,9 +57,7 @@ private theorem image_components_le_one {s t : Set X} (ht : IsPreconnected t) (h
   rintro _ _ ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩
   exact connectedComponentIn_eq (ht.subset_connectedComponentIn hx hsub hy)
 
-/-- **Two preconnected pieces give at most two components.** Overlap and empty pieces are
-allowed. The estimate is on the components of the union, not on the number of cells. -/
-theorem componentFamily_union_le_two {u v : Set X} (hu : IsPreconnected u)
+private theorem componentFamily_union_le_two {u v : Set X} (hu : IsPreconnected u)
     (hv : IsPreconnected v) : (componentFamily (u ∪ v)).encard ≤ 2 := by
   unfold componentFamily
   rw [image_union]
@@ -73,16 +67,31 @@ theorem componentFamily_union_le_two {u v : Set X} (hu : IsPreconnected u)
       (image_components_le_one hv subset_union_right)
     _ = 2 := rfl
 
-/-- **Wall-connected cell families.** If each label covers preconnected cells and its cell
-intersection graph is connected by finite chains, their combined union has at most two
-components. The intersection is required to contain a point; adjacent closures alone do not
-suffice. The two index types need not be inhabited or disjoint. -/
-theorem componentFamily_cells_le_two {ι κ : Type*} (left : ι → Set X) (right : κ → Set X)
-    (hl : ∀ i, IsPreconnected (left i)) (hr : ∀ j, IsPreconnected (right j))
+private theorem componentFamily_cells_le_two {ι κ : Type*} (left : ι → Set X)
+    (right : κ → Set X) (hl : ∀ i, IsPreconnected (left i)) (hr : ∀ j, IsPreconnected (right j))
     (hLeft : ∀ i j, Relation.ReflTransGen (fun a b => (left a ∩ left b).Nonempty) i j)
     (hRight : ∀ i j, Relation.ReflTransGen (fun a b => (right a ∩ right b).Nonempty) i j) :
     (componentFamily ((⋃ i, left i) ∪ (⋃ j, right j))).encard ≤ 2 :=
   componentFamily_union_le_two (IsPreconnected.iUnion_of_reflTransGen hl hLeft)
     (IsPreconnected.iUnion_of_reflTransGen hr hRight)
+
+/-- **Two preconnected pieces give at most two components.** Overlap and empty pieces are
+allowed. The estimate is on the components of the union, not on the number of cells. -/
+theorem connectedComponents_union_le_two {u v : Set X} (hu : IsPreconnected u)
+    (hv : IsPreconnected v) : ENat.card (ConnectedComponents ↥(u ∪ v)) ≤ 2 :=
+  (ENat.card_congr (componentFamilyEquiv (u ∪ v))).trans_le
+    ((ENat.card_coe_set_eq _).trans_le (componentFamily_union_le_two hu hv))
+
+/-- **Wall-connected cell families.** If each label covers preconnected cells and its cell
+intersection graph is connected by finite chains, their combined union has at most two
+components. The intersection is required to contain a point; adjacent closures alone do not
+suffice. The two index types need not be inhabited or disjoint. -/
+theorem connectedComponents_cells_le_two {ι κ : Type*} (left : ι → Set X) (right : κ → Set X)
+    (hl : ∀ i, IsPreconnected (left i)) (hr : ∀ j, IsPreconnected (right j))
+    (hLeft : ∀ i j, Relation.ReflTransGen (fun a b => (left a ∩ left b).Nonempty) i j)
+    (hRight : ∀ i j, Relation.ReflTransGen (fun a b => (right a ∩ right b).Nonempty) i j) :
+    ENat.card (ConnectedComponents ↥((⋃ i, left i) ∪ (⋃ j, right j))) ≤ 2 :=
+  (ENat.card_congr (componentFamilyEquiv _)).trans_le
+    ((ENat.card_coe_set_eq _).trans_le (componentFamily_cells_le_two left right hl hr hLeft hRight))
 
 end EuclideanGeometry
