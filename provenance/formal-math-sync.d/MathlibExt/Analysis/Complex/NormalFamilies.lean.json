@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/NormalFamilies.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "93662253af4d9bad91e6cb84ede47128c869b662ad7bd2589bb9a38ab1948d41", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change d3e24b8bc (Analysis: address review of the Mathlib-duplicate pilot) Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ddba8313cd9657c7e60160fb3a7694f235e4302e268e206fdc8717d744d9ceff"}
+  ]
+}
