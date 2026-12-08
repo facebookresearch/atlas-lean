@@ -20,7 +20,7 @@ $$\frac{P(n_{-+}+1)}{P(n_{-+})} = \frac{n_{+-}\,n_{-0}\,n_{0+}}{(n_{-+}+1)(n_{+0
 
 which is nonincreasing in $n_{-+}$ because each numerator factor decreases and each denominator factor increases along the family. Hence the probability rises, possibly stays level for one step when the ratio equals $1$, and then falls. This structure lets an algorithm locate the mode of each class by a few moves and add only the tables of non-negligible probability around it, approximating tail probabilities of the score far faster than the $O(n^4)$ full enumeration.
 
-## Depends on
+Statement prerequisites:
 
 - [Quaternary score and its generalized hypergeometric null](quaternary-score-and-its-hypergeometric-null.md)
 
