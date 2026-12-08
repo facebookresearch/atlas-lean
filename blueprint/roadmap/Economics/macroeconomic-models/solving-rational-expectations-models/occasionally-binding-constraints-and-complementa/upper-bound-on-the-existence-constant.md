@@ -55,4 +55,4 @@ None.
 
 ## Sources
 
-- T. D. Holden, "Existence and uniqueness of solutions to dynamic models with occasionally binding constraints", *The Review of Economics and Statistics* 105(6):1481–1499, 2023, <https://doi.org/10.1162/rest_a_01122>; read from the author's accepted manuscript, Section 4.4, the definition of $\varsigma$ before Proposition 2 (manuscript p.25), and from the author-hosted online appendix accompanying it, Appendix H.4 (appendix pp.66–69).
+- T. D. Holden, "Existence and uniqueness of solutions to dynamic models with occasionally binding constraints", *The Review of Economics and Statistics* 105(6):1481–1499, 2023, <https://doi.org/10.1162/rest_a_01122>; read from the author's accepted manuscript, Section 4.4, the definition of $\varsigma$ before Proposition 2 (manuscript p.25), and from the author-hosted online appendix accompanying it, Appendix H.4 (appendix pp.66–70).

@@ -28,4 +28,4 @@ None.
 
 ## Sources
 
-- T. Davig and E. M. Leeper, "Generalizing the Taylor principle", *American Economic Review* 97(3):607–635, 2007, <https://doi.org/10.1257/aer.97.3.607>, Section I.B, equation (57); and Appendix A, equations (43)–(70), Proposition 1, Definition 1, Lemma 1 and Proposition 2 (pp.611–612 and 626–630).
+- T. Davig and E. M. Leeper, "Generalizing the Taylor principle", *American Economic Review* 97(3):607–635, 2007, <https://doi.org/10.1257/aer.97.3.607>, Section I.B, equation (14); and Appendix A, equations (43)–(70), Proposition 1, Definition 1, Lemma 1 and Proposition 2 (pp.611–612 and 626–630).
