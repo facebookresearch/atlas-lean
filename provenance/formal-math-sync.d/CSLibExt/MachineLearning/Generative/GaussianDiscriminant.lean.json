@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/MachineLearning/Generative/GaussianDiscriminant.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0db9ce52c3f5b9efd87a8bb718a1be369f21cf55940fed72521dfc424237e190", "rationale": "Restate the generative-classifier docstrings to match their Lean statements.", "upstream_sha256": "210b9e658a4a5fb8069d091ea6c054b1381521cd8390e38322eaccfdd28e61e7"}
+  ]
+}
