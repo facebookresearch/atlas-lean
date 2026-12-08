@@ -20,18 +20,23 @@ The cube encodes its signed coordinates using `cubeVal`. For a function with val
 uniform probability that flipping that coordinate changes the value. Thus `boolTotalInfluence`
 is the sum of those probabilities, with no division by the number of coordinates.
 
+The bound stated here is the asymptotic Gotsman–Linial conjecture, in its uniform form with
+constant 8.
+
 ## References
 
 * OpenAI, *Average sensitivity of polynomial threshold functions*, September 25, 2026,
-  Theorem 1 (p. 1) and equation (1).
+  Theorem 1 (p. 1) and equation (1): a claimed proof that has not been peer reviewed.
 -/
 
 namespace BooleanCube
 
-/-- **Average sensitivity of a multilinear polynomial threshold.** For $1 \le d \le n$ and
+/-- **Asymptotic Gotsman–Linial conjecture (uniform form, constant 8).** For $1 \le d \le n$ and
 $n \ge 1$, a multilinear real polynomial of total degree at most $d$ defines a sign-valued
 function on the uniform $n$-cube with average sensitivity at most $8d\sqrt n$.
-The sign is $1$ at zero, so the polynomial need not be nonzero at any vertex. -/
+The sign is $1$ at zero, so the polynomial need not be nonzero at any vertex. A proof is claimed
+in OpenAI, *Average sensitivity of polynomial threshold functions* (25 September 2026,
+Theorem 1); that manuscript has not been peer reviewed. -/
 public theorem_wanted polynomialThreshold_totalInfluence_le {n d : ℕ}
     (hn : 1 ≤ n) (hd : 1 ≤ d) (hdn : d ≤ n) (p : MvPolynomial (Fin n) ℝ)
     (hmultilinear : ∀ a ∈ p.support, ∀ i : Fin n, a i ≤ 1) (hdegree : p.totalDegree ≤ d) :
