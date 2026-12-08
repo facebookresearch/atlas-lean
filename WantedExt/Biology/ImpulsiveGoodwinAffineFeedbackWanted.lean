@@ -52,7 +52,8 @@ structure Modulation where
   Φ_bounds : ∀ u : ℝ, Φ₁ ≤ Φ u ∧ Φ u ≤ Φ₂
   Ψ_bounds : ∀ u : ℝ, Ψ₁ ≤ Ψ u ∧ Ψ u ≤ Ψ₂
 
-/-- The continuous feedback matrix in coordinates `(R, L, T)`. -/
+/-- The matrix `A_k` of the dynamics between pulses in coordinates `(R, L, T)`, with rows
+`(-b₁, 0, 0)`, `(g₁, -b₂, -k)` and `(0, g₂, -b₃)`. -/
 noncomputable def A (p : Params) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![-p.b₁, 0, 0; p.g₁, -p.b₂, -p.k; 0, p.g₂, -p.b₃]
 
