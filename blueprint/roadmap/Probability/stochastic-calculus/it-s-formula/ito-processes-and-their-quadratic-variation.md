@@ -18,7 +18,7 @@ where $X_0$ is $\mathcal F_0$-measurable, and $b$ and $\sigma$ are progressively
 
 ## Proof depends on
 
-- [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
+- [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingale.md)
 
 ## Expansion
 

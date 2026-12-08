@@ -1,6 +1,6 @@
 # Quadratic variation of continuous local martingales
 
-Let $M$ be a [continuous local martingale](local-martingales-and-localization.md) with $M_0=0$ with respect to a filtration satisfying the usual conditions, and let $\tau_n=\inf\{t:|M_t|\ge n\}$. On $[0,\tau_n]$ the stopped martingale $M^{\tau_n}$ is bounded, and its [dyadic quadratic variation](dyadic-quadratic-variation-of-bounded-continuous.md) has a limit $\langle M^{\tau_n}\rangle$; these limits are consistent in $n$ and define a process $\langle M\rangle$ with the following properties:
+Let $M$ be a [continuous local martingale](local-martingale.md) with $M_0=0$ with respect to a filtration satisfying the usual conditions, and let $\tau_n=\inf\{t:|M_t|\ge n\}$. On $[0,\tau_n]$ the stopped martingale $M^{\tau_n}$ is bounded, and its [dyadic quadratic variation](dyadic-quadratic-variation-of-bounded-continuous.md) has a limit $\langle M^{\tau_n}\rangle$; these limits are consistent in $n$ and define a process $\langle M\rangle$ with the following properties:
 
 1. $\langle M\rangle$ is continuous, nondecreasing and adapted, with $\langle M\rangle_0=0$;
 2. $M^2-\langle M\rangle$ is a continuous local martingale;
@@ -15,11 +15,12 @@ For two continuous local martingales $M,N$ vanishing at $0$, polarization $\lang
 
 ## Depends on
 
-- [Local martingales and localization](local-martingales-and-localization.md)
+- [Local martingales and localization](local-martingale.md)
 - [Dyadic quadratic variation of bounded continuous martingales](dyadic-quadratic-variation-of-bounded-continuous.md)
 
 ## Proof depends on
 
+- [Level hitting times localize a continuous local martingale from zero](continuous-zero-start-level-hit-localization.md)
 - [Itô processes and their quadratic variation](../../stochastic-calculus/it-s-formula/ito-processes-and-their-quadratic-variation.md)
 
 ## Expansion

@@ -17,7 +17,7 @@ If $\mathbb E\int_0^tH_u^2\,du<\infty$ for every $t$, the localized integral agr
 ## Depends on
 
 - [Continuous modification of the Itô integral](ito-integral-continuous-modification.md)
-- [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
+- [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingale.md)
 
 ## Expansion
 
