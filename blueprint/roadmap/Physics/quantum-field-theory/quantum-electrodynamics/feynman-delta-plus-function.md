@@ -12,7 +12,7 @@ The limit exists for every $\phi$ and defines a tempered distribution, by the co
 
 ## Expansion
 
-Its principal-value form $\delta_{+}(\phi) = \phi(0) + (\pi i)^{-1}\,\mathrm{p.v.}\int \phi(x)/x\, dx$ and positive-frequency form $\delta_{+}(\phi) = \pi^{-1}\int_0^\infty \hat\phi(\omega)\, d\omega$ are stated separately: [Principal-value and positive-frequency forms of Feynman's δ₊](feynman-positive-frequency-delta.md).
+See [Principal-value and positive-frequency forms of Feynman's δ₊](feynman-positive-frequency-delta.md).
 
 Statement prerequisites:
 
