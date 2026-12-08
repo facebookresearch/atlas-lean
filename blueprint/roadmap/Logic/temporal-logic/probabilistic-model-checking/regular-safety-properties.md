@@ -6,7 +6,9 @@ $$L(\Phi_P) = \{ w \in (\alpha_P)^\omega \mid \text{no prefix of } w \text{ is i
 
 For a [Markov decision process](markov-decision-processes-and-adversaries.md) $M$ with $\alpha_P \subseteq \alpha_M$, an adversary $\sigma$ and a state $s$, the probability of satisfying $\Phi_P$ is $\Pr^\sigma_{M,s}(\Phi_P) = \Pr^\sigma_{M,s}\{\pi \mid \mathrm{tr}(\pi){\restriction}_{\alpha_P} \in L(\Phi_P) \cup L^\ast(\Phi_P)\}$, where $\mathrm{tr}(\pi)$ is the action trace of $\pi$, $w{\restriction}_\alpha$ its projection onto $\alpha$, and $L^\ast(\Phi_P)$ the finite words with no prefix in $L(A^{\mathrm{err}}_P)$. A state satisfies the *probabilistic safety property* $P_{\ge p}[\Phi_P]$, for $p \in (0, 1]$, if $\Pr^\sigma_{M,s}(\Phi_P) \ge p$ for all adversaries $\sigma$, that is, if $\Pr^{\min}_{M,s}(\Phi_P) \ge p$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
 
