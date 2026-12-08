@@ -1,3 +1,5 @@
 # Answers of the XOR law
 
-The XOR law answers every endpoint-free query of distinct nodes as `xorTable` does.
+For any two distinct nodes i and j of the three-node XOR collider,
+and any conditioning set S containing neither, the population oracle of the joint law declares i and
+j independent given S if and only if S is empty.
