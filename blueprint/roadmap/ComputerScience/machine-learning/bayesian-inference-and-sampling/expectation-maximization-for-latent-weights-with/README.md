@@ -2,7 +2,6 @@
 
 - [Fixed item parameters on a latent grid](fixed-items.md)
 - [Two-parameter logistic items](two-pl.md)
-- [Response law of two-parameter logistic items](local-indep-pmf-two-pl.md)
 - [Valid latent weight functions](weight-valid.md)
 - [Joint probability of a response pattern and a latent state](item-joint.md)
 - [The joint probability of a response pattern and a latent state is positive](item-joint-pos.md)
