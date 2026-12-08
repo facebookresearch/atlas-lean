@@ -2193,6 +2193,7 @@
   "WantedExt/ComputerScience/CatoniLogLaplaceWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "PAC-Bayes bounds"},
   "WantedExt/ComputerScience/CenteredBinomialPolynomialNoiseWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/CircularQueueCacheWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-oblivious algorithms"},
+  "WantedExt/ComputerScience/CircularRegressionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/CircularSecurityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
   "WantedExt/ComputerScience/ClosureAnalysisCubicCost": {"to": "ComputerScience/programming-language-semantics", "title": "0-CFA control-flow analysis"},
   "WantedExt/ComputerScience/ClosureAnalysisCubicWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},

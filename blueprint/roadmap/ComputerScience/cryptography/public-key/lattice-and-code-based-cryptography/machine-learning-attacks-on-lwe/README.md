@@ -2,6 +2,12 @@
 
 Definitions of transformer-based and statistical secret-recovery procedures for LWE with small sparse secrets and of the quantities used to analyse them; their success is empirical.
 
+- [Angle](angle.md)
+- [Bessel I0](bessel-i0.md)
+- [Von Mises Density](von-mises-density.md)
+- [Grid Normalizer](grid-normalizer.md)
+- [Grid Mass](grid-mass.md)
+- [Procedure](procedure.md)
 - [Circular regression loss for one-dimensional LWE](circular-regression-for-modular-multiplication.md)
 - [Cruel and cool coordinates and greedy recovery of the cool bits](cruel-and-cool-coordinate-split.md)
 - [Direct secret recovery from a trained LWE model](direct-secret-recovery.md)
