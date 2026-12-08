@@ -20,15 +20,17 @@ Define $r_0(x) = 1$ and $r_d(x) = R_x(r_{d-1}(x))$ for $d \ge 1$. Let $\mu_\tau$
 
         $$|\rho(x, \mu_\tau) - r^*| \le \mu_\tau([0, \tau)) + \sup_{d \ge \tau}(r_d - r^*) \le 1/\tau + (r_\tau - r^*) \to 0.$$
 
-2. *Monotonicity.* $R_x(r)$ is nondecreasing in $x$. So for $x \le x'$, $r^*(x) = R_x(r^*(x)) \le R_{x'}(r^*(x))$. The iteration of $R_{x'}$ from $1$ stays above $r^*(x)$, by the same induction as in part 1, so $r^*(x') \ge r^*(x)$.
+2. Let $s = n^{-m/(m-1)}$ and $x_{\mathrm{crit}} = \inf\{x : r^*(x) > 0\}$.
 
-    *The lower bound.* By Bernoulli's inequality, $1 - (1 - xr)^n \le nxr \le nr$, so $R_x(r) \le (nr)^m$. If $0 < r < n^{-m/(m-1)}$, then $(nr)^m = n^mr^{m-1}r < r$, so $r$ is not a fixed point.
+    *Monotonicity.* $R_x(r)$ is nondecreasing in $x$. So for $x \le x'$, $r^*(x) = R_x(r^*(x)) \le R_{x'}(r^*(x))$. The iteration of $R_{x'}$ from $1$ stays above $r^*(x)$, by the same induction as in part 1, so $r^*(x') \ge r^*(x)$.
 
-3. *The lower bound on $x_{\mathrm{crit}}$.* If $x < 1/n$, then for $r \in (0, 1]$, $R_x(r) \le (nxr)^m < r$, using $nx < 1$ and $m \ge 2$. So $r^*(x) = 0$ and $x_{\mathrm{crit}} \ge 1/n$.
+    *The lower bound.* By Bernoulli's inequality, $1 - (1 - xr)^n \le nxr \le nr$, so $R_x(r) \le (nr)^m$. If $0 < r < s$, then $(nr)^m = n^mr^{m-1}r < r$, so $r$ is not a fixed point.
+
+    *The lower bound on $x_{\mathrm{crit}}$.* If $x < 1/n$, then for $r \in (0, 1]$, $R_x(r) \le (nxr)^m < r$, using $nx < 1$ and $m \ge 2$. So $r^*(x) = 0$ and $x_{\mathrm{crit}} \ge 1/n$.
 
     *The upper bound.* At $x = 1$, $R_1(1) = 1$, so $r^*(1) = 1$ and $x_{\mathrm{crit}} \le 1$.
 
-    *The jump.* For $x < x_{\mathrm{crit}}$, $r^*(x) = 0$ by definition of the infimum and monotonicity. For $x > x_{\mathrm{crit}}$, some $x' \in [x_{\mathrm{crit}}, x)$ has $r^*(x') > 0$. Then $r^*(x) \ge r^*(x') > 0$, and by part 2, $r^*(x) \ge r_{\mathrm{crit}}$. ∎
+    *Conclusion.* For $x < x_{\mathrm{crit}}$, $r^*(x) = 0$ by the definition of the infimum and monotonicity, so $\rho(x, \mu_\tau) \to 0$ by part 1. For $x > x_{\mathrm{crit}}$, some $x' \in [x_{\mathrm{crit}}, x)$ has $r^*(x') > 0$, so $r^*(x) \ge r^*(x') > 0$ and hence $r^*(x) \ge s$. Since $r_d(x) \ge r^*(x)$ for every $d$, $\rho(x, \mu_\tau) \ge s$ for every $\tau$. So part 2 holds with this $x_{\mathrm{crit}} \ge 1/n > 0$ and $r_{\mathrm{crit}} = s/2$. ∎
 
 For a regular network the source's functionality probabilities satisfy $\tilde\rho(x, d) = r_d(x)$; see [production equilibrium on a realized supply network](production-equilibrium-on-a-realized-supply-network.md).
 

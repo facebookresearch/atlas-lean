@@ -30,4 +30,4 @@ Nominal GDP is the wage bill, constant in the numeraire. For the steady-state ra
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 4, the corollary to Theorem 4.1 and Proposition 4.2. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Page 15.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 4, the corollary to Theorem 4.1 and Proposition 4.2. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402), whose numbering differs from the published article; the published wording may differ. Page 15.

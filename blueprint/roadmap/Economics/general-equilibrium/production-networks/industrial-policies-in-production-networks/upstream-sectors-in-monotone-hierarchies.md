@@ -7,6 +7,8 @@ Consider a [distorted equilibrium](distorted-equilibrium.md) with every $Q_i > 0
 1. If $\hat\Omega$ and $(D \circ \hat\Omega - \hat\Omega)$ have nonincreasing partial column sums, $\sum_{k \le K}a_{ki} \ge \sum_{k \le K}a_{kj}$ for all $i < j$ and $K \le S$, then $\xi_i \ge \xi_j$ for all $i < j$.
 2. Suppose $\hat\Omega$ is lower triangular and has nonincreasing partial column sums. Suppose also that, conditional on the diagonal distortions $(\chi_{kk})_k$, the off-diagonal $\chi_{ij}$ are i.i.d. with a distribution of finite support in $[0, \bar\chi]$, and $\chi_{ij} \ge \chi_{ii}$ almost surely. Then $E[\xi_i] \ge E[\xi_j]$ for all $i < j$.
 
+The page assumes that the off-diagonal distortions are i.i.d. conditional on the diagonal distortions, with finite support in $[0, \bar\chi]$; Case 2 of the source's Proposition 5 assumes i.i.d. cross-sector distortions without these two conditions.
+
 ## Depends on
 
 - [Distorted equilibrium](distorted-equilibrium.md)

@@ -1,6 +1,6 @@
 # Investment in relationship strength
 
-In a regular [supply network with specific sourcing](supply-network-with-specific-sourcing.md) with $n \ge 2$, let $\mu_\tau$ be depth distributions with $\mu_\tau([\tau, \infty)) \ge 1 - 1/\tau$. Let $C(x, \mu)$ be equilibrium consumption, as in [production equilibrium on a realized supply network](production-equilibrium-on-a-realized-supply-network.md), and let $x_{\mathrm{crit}}$ be as in [reliability of deep supply networks](reliability-of-deep-supply-networks.md).
+In a regular [supply network with specific sourcing](supply-network-with-specific-sourcing.md) with $n \ge 2$, let $\mu_\tau$ be depth distributions with $\mu_\tau([\tau, \infty)) \ge 1 - 1/\tau$. Let $\kappa > 0$ be a productivity parameter and $C(x, \mu) = \kappa h(\rho(x, \mu))$, with $h$ the gross output of [supply network with specific sourcing](supply-network-with-specific-sourcing.md) (the source's Property A), and let $x_{\mathrm{crit}}$ be as in [reliability of deep supply networks](reliability-of-deep-supply-networks.md).
 
 - *Planner.* A planner chooses a common strength $x \in [0, 1]$ to maximize $C(x, \mu) - c_P(x)$, where $c_P$ is continuously differentiable and weakly convex, with $c_P(0) = 0$, $c_P(x_{\mathrm{crit}}) > 0$, $c_P'(0) = 0$ and $c_P'(x) \to \infty$ as $x \to 1$.
 - *Firms.* Each firm $(i, f)$ chooses its strength $x_{if} \in [\underline x, 1]$ at private cost $c(x_{if} - \underline x)$, before the network is realized. Assumption 1:
@@ -45,7 +45,7 @@ A proof must:
 
 - for part 1, use the jump of the limiting reliability at $x_{\mathrm{crit}}$ from [reliability of deep supply networks](reliability-of-deep-supply-networks.md). Near $x_{\mathrm{crit}}$ the marginal social benefit becomes unbounded as $\tau$ grows while the marginal cost stays bounded, so the planner never stops at $x_{\mathrm{crit}}$;
 - for part 2, compute the marginal benefit of a deviation, show that the best response is single-peaked in the others' reliability (the source's Lemmas 9–13), and identify the regimes by comparing $\kappa$ with the marginal cost at $x_{\mathrm{crit}}$. Uniqueness among undominated equilibria uses the root count of the source's explicit first-order function, and $m \ge 3$ enters there;
-- derive part 3 from part 2 and part 3 of [reliability of deep supply networks](reliability-of-deep-supply-networks.md);
+- derive part 3 from part 2 and part 2 of [reliability of deep supply networks](reliability-of-deep-supply-networks.md);
 - for part 4, use the monotonicity of the equilibrium in $\kappa$ and its continuity in the baseline $\underline x$ (the source's Appendix C.7).
 
 ## Sources

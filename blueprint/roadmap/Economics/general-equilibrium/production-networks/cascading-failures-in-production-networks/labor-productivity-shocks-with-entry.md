@@ -4,7 +4,7 @@ Under the hypotheses of [equilibrium cascades and exit centrality](equilibrium-c
 
 **Theorem.**
 
-1. The equilibrium response of the masses of firms to a labor productivity shock in industry $k$ is
+1. The equilibrium response of the masses of firms to a labor productivity shock in industry $k$, at $z = \mathbf 1$, is
 
 $$\frac{d\log M}{d\log z_k} = (I - \Lambda)^{-1}\Bigl((\sigma - 1)\operatorname{diag}(\tilde\alpha)^{-1}\Psi^d\alpha_k e_k - (\sigma - 1)\,\mathbf 1\,\frac{d\log C}{d\log z_k}\Bigr)$$
 
@@ -26,4 +26,4 @@ A proof must differentiate the free-entry conditions in $z_k$. Unlike a fixed-co
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Appendix D (labor productivity shocks and the extensive margin), Propositions D.1 and D.2. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Pages 53–55.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Appendix D (labor productivity shocks and the extensive margin), Propositions D.1 and D.2. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402), whose numbering differs from the published article; the published wording may differ. Pages 53–55. Also the published Supplementary Material, proof of Proposition 2, equation (26).

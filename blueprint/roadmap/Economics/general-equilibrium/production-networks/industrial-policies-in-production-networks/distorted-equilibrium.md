@@ -33,4 +33,4 @@ None.
 
 ## Sources
 
-- E. Liu, "Industrial policies in production networks", *The Quarterly Journal of Economics* 134(4):1883–1948, 2019, <https://doi.org/10.1093/qje/qjz024>: Section II, equations (2)–(4) and Definition 1 (pp. 1889–1892); Section II.B (p. 1893) and Definition 2 (p. 1894); Section IV.A, the input-output demand matrix (p. 1908).
+- E. Liu, "Industrial policies in production networks", *The Quarterly Journal of Economics* 134(4):1883–1948, 2019, <https://doi.org/10.1093/qje/qjz024>: Section II, equations (2)–(4) and Definition 1 (pp. 1889–1892); Section II.C (p. 1893) and Definition 2 (p. 1894); Section IV, the input-output demand matrix (p. 1908).

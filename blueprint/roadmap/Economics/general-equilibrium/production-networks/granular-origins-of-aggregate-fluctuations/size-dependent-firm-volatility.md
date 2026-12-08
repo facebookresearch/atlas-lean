@@ -10,6 +10,10 @@ $$\frac{\Delta Y_t}{Y_t} = kN^{-\alpha'}g_t \ \text{ if } \zeta > 1, \qquad \fra
 
 where $g_t$ converges in distribution, as $N \to \infty$, to a nondegenerate law. When $\zeta > 1$ the limit is a Lévy stable law with exponent $\min\{\zeta/(1-\alpha), 2\}$. The page assumes the hypotheses on the shocks, $\alpha < 1$ and $\zeta \ne 2(1-\alpha)$; the source's Proposition 3 assumes an islands economy with $P(S > x) = x^{-\zeta}$, $\zeta \in [1, \infty)$, and $\sigma_{\mathrm{Firm}}(S) = kS^{-\alpha}$ "for some $\alpha > 0$". Consequently, under Zipf's law ($\zeta = 1$) with $\alpha \le 1/2$, $\alpha' = \alpha$: firm and GDP volatilities scale with the same exponent in size.
 
+## Remarks
+
+The source prints equation (13) as $\alpha' = \min\bigl(\frac12,\ 1 + \alpha - \frac1\zeta\bigr)$; its proof of Proposition 3 concludes $\alpha' = 1 - \max\bigl(\frac12, \frac{1-\alpha}{\zeta}\bigr) = \min\bigl(\frac12,\ 1 - \frac{1-\alpha}{\zeta}\bigr)$, the form above. The two agree when $\zeta = 1$.
+
 ## Depends on
 
 - [GDP volatility in an islands economy](gdp-volatility-in-an-islands-economy.md)

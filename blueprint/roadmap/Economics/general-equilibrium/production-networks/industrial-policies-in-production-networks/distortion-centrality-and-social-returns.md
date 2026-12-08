@@ -17,15 +17,9 @@ In a [distorted equilibrium](distorted-equilibrium.md) with every $Q_i > 0$, add
 
 A proof must:
 
-- note that the subsidy enters sector $i$'s unit cost exactly like a fall in $\ln(1 + \chi_{ik})$. So by [influence and sectoral shocks in a distorted equilibrium](influence-and-sectoral-shocks-in-a-distorted-equilibrium.md), $d\ln C/d\tau_{ik} = \mu_i\sigma_{ik}$ at $\tau_{ik} = 0$;
-- compute the marginal cost $P_kM_{ik}$ at $\tau_{ik} = 0$, and write
-
-    $$C\mu_i\sigma_{ik}/(P_kM_{ik}) = \mu_i\sigma_{ik}/(\gamma_i\omega_{ik}) = \xi_i\,PR_{ik},$$
-
-    using $C = WL$ and [production elasticities in a distorted equilibrium](production-elasticities-in-a-distorted-equilibrium.md);
-
-- for public expenditure, show that the lump-sum tax leaves the price system unchanged, so the same derivative applies;
-- for a set of inputs, sum over $k \in \Theta_i$.
+- show that, at $\tau = 0$, the subsidy raises factor income like an input-augmenting productivity shock to sector $i$: by [influence and sectoral shocks in a distorted equilibrium](influence-and-sectoral-shocks-in-a-distorted-equilibrium.md), $dC/d\tau_{ij} = d(WL)/d\tau_{ij} = WL\,\mu_i\,\omega_{ij}$ (for labor, $\omega^L_i$ in place of $\omega_{ij}$);
+- show that, since every subsidy is $0$ at $\tau = 0$, subsidy spending changes only through the targeted input, so that $dG/d\tau_{ij} = -P_jM_{ij} = -WL\,\gamma_i\,\omega_{ij}$;
+- divide the two: $SV_{ij} = \mu_i/\gamma_i = \xi_i$.
 
 ## Sources
 

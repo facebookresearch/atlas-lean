@@ -10,7 +10,7 @@ An exchange economy $\mathcal{E}$ has $m$ consumers, a commodity space $X$ and a
 6. each $U_i$ is $\tau$-continuous, strictly monotone and strictly concave;
 7. each $U_i$ is Gateaux differentiable, with Gateaux derivative $DU_i(x)$ a strictly positive element of $X^*$, at every $x \in P_i'(\bar e)$.
 
-A *feasible allocation* of $\bar e$ is a profile $x \in X_+^m$ with $\sum_i x_i = \bar e$. Here $P(\bar e) \subseteq X^m$ is the set of feasible Pareto optimal allocations of $\bar e$, $P'(\bar e)$ the subset of those with every $x_i \ne 0$, and $P_i(\bar e)$ and $P_i'(\bar e)$ their projections onto the $i$-th coordinate. Following the source's characterization (Section 4 and Lemma 4.3), an *equilibrium* of $\mathcal{E}$ is a Pareto optimal allocation $x$ with a supporting price $p$, a positive multiple of the supremum of the $\lambda_i DU_i(x_i)$, satisfying the budget equations $p \cdot (x_i - e_i) = 0$ for every $i$.
+A *feasible allocation* of $\bar e$ is a profile $x \in X_+^m$ with $\sum_i x_i = \bar e$. Here $P(\bar e) \subseteq X^m$ is the set of feasible Pareto optimal allocations of $\bar e$, $P'(\bar e)$ the subset of those with every $x_i \ne 0$, and $P_i(\bar e)$ and $P_i'(\bar e)$ their projections onto the $i$-th coordinate. Following the source's characterization (Section 4 and Lemma 4.3), an *equilibrium* of $\mathcal{E}$ is a Pareto optimal allocation $x$ with a supporting price $p$, a positive multiple of $\bigvee_i \lambda_i DU_i(x_i)$ for some strictly positive welfare weights $\lambda$ summing to $1$ for which $x$ maximizes $\sum_i \lambda_i U_i(y_i)$ over feasible allocations $y$, satisfying the budget equations $p \cdot (x_i - e_i) = 0$ for every $i$.
 
 ## Depends on
 

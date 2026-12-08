@@ -16,12 +16,7 @@ So $[I - (1 - \alpha) W^{\top}]^{-1} = I + \frac{1-\alpha}{\alpha} M$. Since $M\
 
 $$v = \frac{\alpha}{n}\Bigl(\mathbf 1 + \frac{1-\alpha}{\alpha}\, n e_1\Bigr) = \frac{\alpha}{n}\mathbf 1 + (1-\alpha) e_1.$$
 
-For the bounds:
-
-- $\|v\|_2 \ge |v_1| \ge 1 - \alpha$;
-- $v \ge 0$ with $\sum_i v_i = \alpha + (1 - \alpha) = 1$, so $\|v\|_2 \le \|v\|_1 = 1$. ∎
-
-So the Euclidean norm of the influence vector stays bounded away from zero as $n$ grows.
+∎
 
 ## Depends on
 
