@@ -25,6 +25,8 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 - [Verification theorem for average-cost Markov decision processes](average-cost-optimality-inequality.md)
 - [AIXI is incomputable, and its optimal policies are arithmetically hard](aixi-is-incomputable-and-arithmetically-hard.md)
 - [Distributional reinforcement learning](distributional-reinforcement-learning/README.md)
+- [Contextual Bandits and Bellman Complexity Measures](contextual-bandits-and-bellman-complexity-measures/README.md)
+- [Decision-Estimation Coefficient](decision-estimation-coefficient/README.md)
 
 
 - [Preference and group-relative policy optimization](preference-and-group-relative-optimization/README.md)

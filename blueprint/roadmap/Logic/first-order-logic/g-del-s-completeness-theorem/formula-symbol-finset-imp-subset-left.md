@@ -6,4 +6,4 @@ every symbol occurring in $\varphi$ occurs in $\varphi \to \psi$.
 
 ## Sources
 
-- D. van Dalen, *Logic and Structure*, 5th ed., Springer 2013, §3.1.
+- [`Cslib.Logic.FOL.formulaSymbolFinset_imp_subset_left`](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/CompletenessUncountable.lean#L207-L212), the exact formal statement and proof.

@@ -54,10 +54,6 @@ The uptake function $h$ is the source's simplification of a SERCA flux integral 
 assuming that cytosolic calcium decays to its baseline by the end of the cycle and that the baseline is much smaller
 than the peak; the source adopts it as the uptake function of the model, and so does this page.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - Z. Qu, M. B. Liu and M. Nivala, "A unified theory of calcium alternans in ventricular myocytes", *Scientific Reports* 6 (2016), article 35625, <https://doi.org/10.1038/srep35625>; published version: Eqs. (1)–(2) on p. 4, (7)–(18) on p. 5, (19)–(21)

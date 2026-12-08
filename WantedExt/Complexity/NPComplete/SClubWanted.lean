@@ -24,11 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Diam
-public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import CSLibExt.Complexity.NPComplete.SClubDefs
 
 @[expose] public section
 
@@ -65,34 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, and the size bound `K`. -/
-abbrev SClubInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : SClubInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-/-- Well-formedness of an instance: the edge list describes a simple graph (no duplicate edges in
-either orientation, no self-loops, endpoints in range), and `K` is positive. -/
-def WellFormed (i : SClubInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    1 ≤ i.2.2
-
-/-- There is a set `S` of at least `K` vertices whose induced subgraph has diameter at most
-`s`. -/
-def SClubFeasible (s : ℕ) (i : SClubInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), i.2.2 ≤ S.card ∧
-    ((Graph i).induce (S : Set (Fin i.1))).ediam ≤ (s : ℕ∞)
-
-open Classical in
-/-- s-CLUB, for the fixed diameter bound `s`, as a decision problem over bitstrings. -/
-noncomputable def sClubDec (s : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SClubInstance) x with
-  | some i => decide (WellFormed i ∧ SClubFeasible s i)
-  | none => false
 
 /-- **s-CLUB belongs to NP for every fixed `s ≥ 2`.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

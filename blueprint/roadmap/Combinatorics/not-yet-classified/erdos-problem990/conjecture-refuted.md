@@ -1,14 +1,7 @@
 # Conjecture refuted
 
-Claimed not to hold (unrefereed): APSSV arXiv:2604.06609 Theorem 5.1: no absolute C with |N_f([alpha,beta)) -
-(beta-alpha)d/2pi| <= C sqrt(nu(f) log M(f)); for each N there is f with nu(f)=N+2, M(f)<3 and a
-positive real zero of multiplicity N+1. Lean uses closed [a,b]; take [0, pi/d]: count >= N+1,
-prediction 1/2, while C sqrt((N+2) log 3) = O(sqrt N), so the local target fails for every C.
-Lean root count uses f.roots with multiplicity and arg 0 for positive reals. Polarity refuted.
-This records external mathematics; no external Lean proof was replayed or imported by this
-migration. Source: Alexeev, Putterman, Sawhney, Sellke, Valiant, Short proofs in combinatorics,
+Whether every polynomial $f=a_0+\cdots+a_dx^d\in\mathbb{C}[x]$ with root arguments $\theta_1,\ldots,\theta_d\in[0,2\pi]$ satisfies $\left|N_I-\frac{|I|}{2\pi}d\right|\ll(n\log M)^{1/2}$ for all intervals $I\subseteq[0,2\pi]$, where $N_I$ is the number of $\theta_i$ in $I$, $n$ is the number of non-zero coefficients of $f$ and $M=(|a_0|+\cdots+|a_d|)/(|a_0||a_d|)^{1/2}$, is posed in Erdős Problems, Problem 990 (erdosproblems.com/990), which reports (as of 28 November 2026) that “an internal OpenAI model … has disproved the conjecture” (B. Alexeev, M. Putterman, M. Sawhney, M. Sellke and G. Valiant, arXiv:2604.06609; unrefereed).
+
+Source: Alexeev, Putterman, Sawhney, Sellke, Valiant, Short proofs in combinatorics,
 probability and number theory II, Theorem 5.1, https://arxiv.org/abs/2604.06609v1;
-plby/lean-proofs Erdos990.lean (same bytes at 1268917 and 8822f7d),
-https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/v4.29.1/ErdosProblems/Erdos990.lean;
-Erdos Problems #990, https://www.erdosproblems.com/990. Moved from
-`OpenConjectures/Combinatorics/ErdosProblem990`.
+Erdos Problems #990, https://www.erdosproblems.com/990.

@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.ProductLocallyFiniteSubgroupsKourovka2Problem83
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.83 (V. P.
-Shunkov). UnsolvedMath record UM-00700153 (`KOU-2.83`), dataset ulamai/UnsolvedMath v1.8.0.
+Shunkov). UnsolvedMath record UM-00700153 (`KOU-2.83`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G = AB` means every element is a product `a b` with `a ∈ A`, `b ∈ B`; locally finite means every
 finitely generated subgroup is finite; periodic is `IsMulTorsion G`.

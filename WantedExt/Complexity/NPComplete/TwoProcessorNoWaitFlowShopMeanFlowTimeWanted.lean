@@ -22,10 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.NoWaitFlowShopMeanFlowTimeWanted
-public import WantedExt.Complexity.NPComplete.NoWaitFlowShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorNoWaitFlowShopMeanFlowTimeDefs
 
 @[expose] public section
 
@@ -41,7 +38,7 @@ bound `K ∈ ℤ⁺`. QUESTION: is there a flow-shop schedule for `J` with the p
 `σ₂(j) + l(t₂[j])` is at most `K`?
 
 This is NO-WAIT FLOW-SHOP MEAN FLOW TIME (Garey and Johnson's comment to [SS16],
-`NoWaitFlowShopMeanFlowTimeWanted`) restricted to instances with exactly two processors
+`NoWaitFlowShopMeanFlowTimeDefs`) restricted to instances with exactly two processors
 (`F2|no-wait|∑ Cⱼ`). Garey and Johnson record the problem as open for every fixed `m ≥ 2`;
 Röck (1984) proved the two-processor case NP-hard in the strong sense. The instance type,
 `NoWaitFlowShopScheduling.WellFormed` and
@@ -57,21 +54,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the parent's (`0 < m`, every job has `m` tasks, `0 < K`)
-and the instance has exactly `m = 2` processors. -/
-def WellFormed (i : NoWaitFlowShopScheduling.NoWaitFlowShopSchedulingInstance) : Prop :=
-  NoWaitFlowShopScheduling.WellFormed i ∧ i.1 = 2
-
-open Classical in
-/-- TWO-PROCESSOR NO-WAIT FLOW-SHOP MEAN FLOW TIME as a decision problem over bitstrings. -/
-noncomputable def twoProcessorNoWaitFlowShopMeanFlowTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := NoWaitFlowShopScheduling.NoWaitFlowShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧
-      NoWaitFlowShopMeanFlowTime.NoWaitFlowShopMeanFlowTimeFeasible i)
-  | none => false
 
 /-- **TWO-PROCESSOR NO-WAIT FLOW-SHOP MEAN FLOW TIME belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

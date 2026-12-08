@@ -40,6 +40,9 @@ interval starting at `x₀` (`strictAntiOn_of_deriv_neg`,
   test, minimum version.
 * `isStrictLocalMax_of_deriv_deriv_neg`: the strict second-derivative
   test, maximum version.
+* `exists_radius_pos_of_deriv_deriv_pos`, `exists_radius_neg_of_deriv_deriv_neg`: if `f` is
+  continuous at `x₀`, `f(x₀) = 0`, `f'(x₀) = 0` and `f''(x₀) > 0` (resp. `< 0`), then `f > 0`
+  (resp. `f < 0`) at every `z` with `0 < |z - x₀| < δ`, for some `δ > 0`.
 
 Source: `v1/Atlas/RealAnalysis/targets.yaml`, **Theorem (Second Derivative
 Test)**, "Taylor's Theorem section", and
@@ -92,7 +95,7 @@ theorem isStrictLocalMin_of_deriv_deriv_pos {f : ℝ → ℝ} {x₀ : ℝ}
     · subst hz0
       exact hc.continuousWithinAt
     · exact (hdiff_of_ne z hz0 hz).continuousAt.continuousWithinAt
-  show ∀ᶠ x in 𝓝[≠] x₀, f x₀ < f x
+  change ∀ᶠ x in 𝓝[≠] x₀, f x₀ < f x
   rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff]
   refine ⟨δ, hδ, fun {y} hy hyne => ?_⟩
   simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hyne
@@ -130,3 +133,39 @@ theorem isStrictLocalMax_of_deriv_deriv_neg {f : ℝ → ℝ} {x₀ : ℝ}
     (hc : ContinuousAt f x₀) : IsStrictLocalMax f x₀ := by
   simpa using isStrictLocalMin_of_deriv_deriv_pos (f := (-f ·))
     (by simpa) (by simpa) hc.neg |>.neg
+
+/-- **Sign near a critical zero with positive second derivative.** Let
+$f : \mathbb{R} \to \mathbb{R}$ and $x_0 \in \mathbb{R}$. If $f$ is continuous at $x_0$,
+$f(x_0) = 0$, $f'(x_0) = 0$ and $f''(x_0) > 0$ (a derivative that does not exist is read as $0$),
+then there is $\delta > 0$ such that $f(z) > 0$ for every $z$ with $0 < |z - x_0| < \delta$.
+
+Source: derived here from `isStrictLocalMin_of_deriv_deriv_pos`. -/
+theorem exists_radius_pos_of_deriv_deriv_pos {f : ℝ → ℝ} {x₀ : ℝ}
+    (hf0 : f x₀ = 0) (hf1 : deriv f x₀ = 0) (hf2 : 0 < deriv (deriv f) x₀)
+    (hc : ContinuousAt f x₀) :
+    ∃ δ > 0, ∀ z, 0 < |z - x₀| → |z - x₀| < δ → 0 < f z := by
+  have hmin := isStrictLocalMin_of_deriv_deriv_pos hf2 hf1 hc
+  simp only [IsStrictLocalMin, eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hmin
+  obtain ⟨δ, hδ, hmin⟩ := hmin
+  refine ⟨δ, hδ, fun z hz0 hzδ => ?_⟩
+  have hne : z ≠ x₀ := fun heq => by simp [heq] at hz0
+  have hlt := hmin (by rwa [Real.dist_eq]) (by simpa using hne)
+  simpa [hf0] using hlt
+
+/-- **Sign near a critical zero with negative second derivative.** Let
+$f : \mathbb{R} \to \mathbb{R}$ and $x_0 \in \mathbb{R}$. If $f$ is continuous at $x_0$,
+$f(x_0) = 0$, $f'(x_0) = 0$ and $f''(x_0) < 0$ (a derivative that does not exist is read as $0$),
+then there is $\delta > 0$ such that $f(z) < 0$ for every $z$ with $0 < |z - x_0| < \delta$.
+
+Source: derived here from `isStrictLocalMax_of_deriv_deriv_neg`. -/
+theorem exists_radius_neg_of_deriv_deriv_neg {f : ℝ → ℝ} {x₀ : ℝ}
+    (hf0 : f x₀ = 0) (hf1 : deriv f x₀ = 0) (hf2 : deriv (deriv f) x₀ < 0)
+    (hc : ContinuousAt f x₀) :
+    ∃ δ > 0, ∀ z, 0 < |z - x₀| → |z - x₀| < δ → f z < 0 := by
+  have hmax := isStrictLocalMax_of_deriv_deriv_neg hf2 hf1 hc
+  simp only [IsStrictLocalMax, eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hmax
+  obtain ⟨δ, hδ, hmax⟩ := hmax
+  refine ⟨δ, hδ, fun z hz0 hzδ => ?_⟩
+  have hne : z ≠ x₀ := fun heq => by simp [heq] at hz0
+  have hlt := hmax (by rwa [Real.dist_eq]) (by simpa using hne)
+  simpa [hf0] using hlt
