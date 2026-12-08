@@ -25,7 +25,8 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 namespace MathlibExt.Analysis.BergmanCyclicityWanted
 
-/-! Source record `AMR-022-8010`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-8010`), CC BY 4.0. -/
 open MeasureTheory
 
 /-- **The open unit disc.** The set $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$. -/
