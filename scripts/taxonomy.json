@@ -25238,6 +25238,7 @@
   "WantedExt/Biology/AncestralInitiationGraphWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection drives and polygenic adaptation"},
   "WantedExt/Biology/AndersonChaplainWanted": {"to": "Biology/pattern-formation", "title": "Continuum models of tumour-induced angiogenesis"},
   "WantedExt/Biology/AnisotropicParallelLinesWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains", "folder": "chemotaxis-alignment-and-wavetrains"},
+  "WantedExt/Biology/AntigenDrivenEffectorMemoryWanted": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Lymphocyte clonal selection and memory"},
   "WantedExt/Biology/AscertainmentClockCalibrationWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "SNP-based divergence-time estimation under the multispecies coalescent", "folder": "snp-based-divergence-time-estimation-under-the-msc"},
   "WantedExt/Biology/AspirationIndependentSigmaRuleWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "WantedExt/Biology/AsymptomaticContactProcessWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
