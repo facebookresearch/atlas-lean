@@ -78,13 +78,16 @@ private theorem mem_simplex_iff (K : ℕ) (π : Fin (K + 1) → ℝ) :
   simp only [simplex, Convexity.StdSimplex.range_toFun_comp_weights,
     Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
 
-private theorem simplex_eq_stdSimplex (K : ℕ) :
-    simplex K = stdSimplex ℝ (Fin (K + 1)) :=
-  Set.ext fun π => mem_simplex_iff K π
-
 private theorem convex_simplex (K : ℕ) : Convex ℝ (simplex K) := by
-  rw [simplex_eq_stdSimplex]
-  exact convex_stdSimplex ℝ (Fin (K + 1))
+  intro π hπ ρ hρ a b ha hb hab
+  obtain ⟨hπ₀, hπ₁⟩ := (mem_simplex_iff K π).mp hπ
+  obtain ⟨hρ₀, hρ₁⟩ := (mem_simplex_iff K ρ).mp hρ
+  apply (mem_simplex_iff K _).mpr
+  constructor
+  · intro k
+    exact add_nonneg (mul_nonneg ha (hπ₀ k)) (mul_nonneg hb (hρ₀ k))
+  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
+      ← Finset.mul_sum, hπ₁, hρ₁, mul_one, hab]
 
 private theorem compact_simplex (K : ℕ) : IsCompact (simplex K) := by
   exact isCompact_range (continuous_pi fun k =>
@@ -571,7 +574,10 @@ as is necessary for regular conditional distributions. The penalty family leaves
 unspecified, as in the page's practical refinement.
 
 Source: M. Stephens, "False discovery rates: a new deal", Biostatistics 18 (2017), 275–294,
-https://doi.org/10.1093/biostatistics/kxw041, Section 2, Equations (2.1)–(2.8). -/
+https://doi.org/10.1093/biostatistics/kxw041, Section 2, Equations (2.1)–(2.8). The positivity
+of the likelihood and the existence of its maximizer on the simplex, the posterior weights, means
+and variances, and the two properties of the penalized maximizer are derived here; Section 2
+describes its penalty only in words. -/
 public theorem adaptive_shrinkage_model {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (J K : ℕ)
     (σ : Fin (K + 1) → ℝ≥0) (hσ₀ : σ 0 = 0) (hσ : StrictMono σ)
