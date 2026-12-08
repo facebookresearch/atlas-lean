@@ -1,6 +1,6 @@
 # Complete additivity is preserved by modal reducts
 
-Every modal reduct of a $\mathcal V$-BAO is a $\mathcal V$-BAO. A reduct keeps the same Boolean algebra and the same operator on each retained index, so the join equation for each retained operator remains unchanged.
+Every modal reduct of a $\mathcal V$-BAO is a $\mathcal V$-BAO.
 
 ## Depends on
 

@@ -12,6 +12,7 @@ Its admissible subsets $\mathcal A$ are the finite subsets of $W$ omitting $\inf
 
 - [Normal polymodal logic](normal-polymodal-logic.md)
 - [Kripke model](../../kripke-semantics/kripke-model.md)
+- [Satisfaction in a Kripke model](../../kripke-semantics/satisfies.md)
 
 ## Proof depends on
 

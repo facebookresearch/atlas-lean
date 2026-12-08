@@ -6,12 +6,10 @@ Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to stud
 
 - [Normal polymodal logic](normal-polymodal-logic.md)
 - [Fusion of normal modal logics](fusion-of-normal-modal-logics.md)
-- [A property reflected by fusions](reflected-by-fusions.md)
 - [A finitely nontrivial property of normal modal logics](finitely-nontrivial-property.md)
 - [Adding unused modalities is conservative](adding-unused-modalities-is-conservative.md)
 - [A consistent logic adds no theorems in an independent signature](conservative-extension-by-fusion.md)
 - [Consistency of finitely axiomatized polymodal logics is undecidable](consistency-of-finitely-axiomatized-logics.md)
-- [Undecidability of finitely nontrivial properties reflected by fusions](fusion-reflected-property-undecidable.md)
 
 ## Completeness for algebras
 
@@ -21,7 +19,6 @@ Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to stud
 - [Completeness with respect to a class of modal algebras](bao-completeness.md)
 - [Modal reduct of a Boolean algebra with operators](modal-reduct.md)
 - [Complete additivity is preserved by modal reducts](v-bao-modal-reduct.md)
-- [Complete-additivity completeness reflects along consistent fusions](v-completeness-fusion-reflection.md)
 - [Van Benthem’s logic](van-benthem-logic.md)
 - [The logic of the van Benthem frame](van-benthem-frame-logic.md)
 - [Logics between vB and ID are incomplete for completely additive algebras](van-benthem-interval-v-incomplete.md)
