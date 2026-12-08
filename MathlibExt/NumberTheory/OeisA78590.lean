@@ -31,7 +31,7 @@ Source: OEIS A078590 (B. Cloitre, 2002), https://oeis.org/A078590; public Lean p
 seventh_step_fails and current_formal_conjectures_target_false,
 https://github.com/KitaKen1/oeis-a078590-counterexample/blob/3bdf1cee8e7e4cbc4fe83354e4be8ca1eee46de3/lean/OeisA78590CounterexampleFC.lean#L55-L61;
 formal-conjectures OEIS/78590.lean,
-https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OEIS/78590.lean.
+https://github.com/google-deepmind/formal-conjectures/blob/1bb238f2be65a7d796fb29a15f1c89f764062515/FormalConjectures/OEIS/78590.lean.
 Moved from `OpenConjectures/NumberTheory/OeisA78590`.
 -/
 
