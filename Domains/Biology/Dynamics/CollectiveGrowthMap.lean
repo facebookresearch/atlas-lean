@@ -10,12 +10,15 @@ module
 
 public import Domains.Biology.Dynamics.ReplicatorLotkaVolterra
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
+public import MathlibExt.Dynamics.FixedPointStability
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import MathlibExt.Analysis.ODE.MaximalSolution
 import MathlibExt.Analysis.ODE.GatedOrthantInvariance
 import MathlibExt.Analysis.ODE.PlanarCompetitive
+import MathlibExt.Analysis.ODE.RectangularInvariant
+import MathlibExt.Analysis.ODE.BarrierDissipation
 import Domains.Biology.Dynamics.PlanarStability
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -36,16 +39,18 @@ Two particle types, red `0` and blue `1`, grow inside a collective according to 
 Lotka–Volterra system `Nᵢ' = rᵢ Nᵢ (1 - aᵢ₀ N₀ - aᵢ₁ N₁)`, which is the generalized
 Lotka–Volterra field `lvField r M` with `Mᵢⱼ = -rᵢ aᵢⱼ`. A collective founded by `B` particles of
 colour `φ`, the fraction of red particles, grows for a time `T`; its colour then is
-`G(φ) = growthMap r a φ T B`. For `r₀ > r₁ > 0` and `aᵢⱼ ≥ 0`: `G` fixes `0` and `1`, and has a
+`G(φ) = growthMap r a φ T B`. A fixed point of `G` is stable when it is locally attracting
+relative to `[0, 1]` (`MathlibExt.Dynamics.FixedPointStability.IsLocallyAttractingOn`) and
+unstable otherwise. For `r₀ > r₁ > 0`, `aᵢⱼ ≥ 0` and `T, B > 0`: `G` fixes `0` and `1`, and has a
 fixed point in `(0, 1)` when `0` and `1` are both stable or both unstable; when
-`B aᵢⱼ e^{r₀ T}` is small (quasi-exponential growth), every colour in `(0, 1)` increases, so `1`
-is stable and `0` is not; and when the two types coexist, `G(φ)` tends to the colour of the
-coexistence equilibrium as `T → ∞`. The equilibria of the Lotka–Volterra system and their linear
-stability are listed as well (after Doulcier, Lambert, De Monte and Rainey).
+`B m e^{r₀ T} < 1 - r₁/r₀` for some `m ≥ aᵢⱼ` (all `i, j`; quasi-exponential growth), every
+colour in `(0, 1)` increases, so `1` is stable and `0` is unstable; and when the two types
+coexist, `G(φ)` tends to the colour of the coexistence equilibrium as `T → ∞`. The equilibria of
+the Lotka–Volterra system and their linear stability are listed as well (after Doulcier, Lambert,
+De Monte and Rainey).
 
 ## Main definitions
 
-* `IsStableFixedPt g p`: `p` is a fixed point of `g` that attracts a neighbourhood in `[0, 1]`.
 * `growthMap r a φ T B`: the colour after a growth phase.
 
 ## Main results
@@ -64,8 +69,9 @@ stability are listed as well (after Doulcier, Lambert, De Monte and Rainey).
 * Solutions exist on `[0, ∞)` from nonnegative initial points: the field is polynomial, the
   coordinates stay nonnegative (orthant invariance) and below `Nᵢ(0) e^{rᵢ t}`, so the maximal
   solution leaves no compact set in finite time. A coordinate that starts positive stays positive,
-  as `(Nᵢ e^{C t})' ≥ 0` for a large `C`; uniqueness and the continuity of `G` follow from
-  Grönwall's inequality.
+  since it solves a scalar linear equation `Nᵢ' = g(t) Nᵢ` with `g` continuous
+  (`MathlibExt.Analysis.ODE.BarrierDissipation.pos_of_hasDerivWithinAt_eq_mul`); uniqueness and
+  the continuity of `G` follow from Grönwall's inequality.
 * The interior fixed point: otherwise `G(φ) - φ` has one sign on `(0, 1)`. If `G(φ) > φ` there,
   every orbit from `(0, 1]` increases to a fixed point, which is `1`, so `1` is stable and `0` is
   not; the reflection `φ ↦ 1 - φ` gives the other sign. The source's proof uses the derivatives of
@@ -74,9 +80,11 @@ stability are listed as well (after Doulcier, Lambert, De Monte and Rainey).
   `(r₀ - r₁) - r₀ (a₀₀ N₀ + a₀₁ N₁) + r₁ (a₁₀ N₀ + a₁₁ N₁) ≥ (r₀ - r₁) - r₀ m (N₀ + N₁)`, which is
   positive while `N₀ + N₁ ≤ B e^{r₀ T}`.
 * Coexistence: each coordinate stays below `max (Nᵢ(0), 1/aᵢᵢ)`, is eventually below any level
-  above `1/aᵢᵢ`, and hence stays above a positive level, so the orbit stays in a compact subset of
-  the open quadrant. There the field is competitive (`∂F₀/∂N₁ ≤ 0` and `∂F₁/∂N₀ ≤ 0`), so the
-  orbit converges to a zero of the field
+  above `1/aᵢᵢ` (`MathlibExt.Analysis.ODE.BarrierDissipation.eventually_le_of_deriv_le`), and hence
+  stays above a positive level (barriers from
+  `MathlibExt.Analysis.ODE.nonneg_of_derivative_nonneg_below_zero`), so the orbit stays in a
+  compact subset of the open quadrant. There the field is competitive (`∂F₀/∂N₁ ≤ 0` and
+  `∂F₁/∂N₀ ≤ 0`), so the orbit converges to a zero of the field
   (`MathlibExt.Analysis.ODE.PlanarCompetitive.exists_tendsto_of_competitive`), which is the
   coexistence equilibrium.
 
@@ -95,6 +103,8 @@ namespace Domains.Biology.Dynamics.CollectiveGrowthMap
 
 open Filter Topology Set
 open MathlibExt.Biology.Dynamics.ReplicatorLotkaVolterra (lvField)
+open MathlibExt.Dynamics.FixedPointStability (IsLocallyAttractingOn)
+open MathlibExt.Biology.Dynamics.PlanarStability (isHurwitz_iff_trace_neg_and_det_pos)
 
 -- The interaction matrix `-rᵢ aᵢⱼ` that writes the competitive Lotka–Volterra system with growth
 -- rates `r` and competition coefficients `a` as the generalized Lotka–Volterra field `lvField`.
@@ -263,61 +273,18 @@ private lemma solution_pos {y₀ : Fin 2 → ℝ} (hy₀ : ∀ i, 0 ≤ y₀ i) 
     (hi : 0 < y₀ i) {t : ℝ} (ht : 0 ≤ t) : 0 < solution r a y₀ t i := by
   obtain ⟨h0, hd⟩ := solution_spec hr ha hy₀
   set y := solution r a y₀ with hy
-  set R : ℝ := y₀ 0 * Real.exp (r 0 * t) + y₀ 1 * Real.exp (r 1 * t) with hR
-  have hyR : ∀ s ∈ Icc 0 t, ∀ j, 0 ≤ y s j ∧ y s j ≤ R := by
-    intro s hs j
-    obtain ⟨h1, h2⟩ := solution_bounds hr ha hy₀ hs.1 j
-    refine ⟨h1, h2.trans ?_⟩
-    have e0 : y₀ 0 * Real.exp (r 0 * s) ≤ y₀ 0 * Real.exp (r 0 * t) :=
-      mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hs.2 (hr 0).le))
-        (hy₀ 0)
-    have e1 : y₀ 1 * Real.exp (r 1 * s) ≤ y₀ 1 * Real.exp (r 1 * t) :=
-      mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hs.2 (hr 1).le))
-        (hy₀ 1)
-    have p0 := mul_nonneg (hy₀ 0) (Real.exp_pos (r 0 * t)).le
-    have p1 := mul_nonneg (hy₀ 1) (Real.exp_pos (r 1 * t)).le
-    fin_cases j
-    · simp only [Fin.zero_eta, Fin.isValue] at e0 ⊢; linarith
-    · simp only [Fin.mk_one, Fin.isValue] at e1 ⊢; linarith
-  set C : ℝ := r i * ((a i 0 + a i 1) * R) with hC
-  have hw : MonotoneOn (fun s => y s i * Real.exp (C * s)) (Icc 0 t) := by
-    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 t)
-      (f' := fun s => lvField r (interaction r a) (y s) i * Real.exp (C * s) +
-        y s i * (Real.exp (C * s) * C)) ?_ ?_ ?_
-    · intro s hs
-      exact ((hasDerivAt_pi.1 (hd s hs.1) i).continuousAt.mul (Real.continuous_exp.comp
-        (continuous_const.mul continuous_id)).continuousAt).continuousWithinAt
-    · intro s hs
-      rw [interior_Icc] at hs
-      have he : HasDerivAt (fun s => Real.exp (C * s)) (Real.exp (C * s) * C) s := by
-        simpa using ((hasDerivAt_id s).const_mul C).exp
-      exact ((hasDerivAt_pi.1 (hd s hs.1.le) i).mul he).hasDerivWithinAt
-    · intro s hs
-      rw [interior_Icc] at hs
-      have hsI : s ∈ Icc 0 t := Ioo_subset_Icc_self hs
-      obtain ⟨hy0, hy0R⟩ := hyR s hsI 0
-      obtain ⟨hy1, hy1R⟩ := hyR s hsI 1
-      obtain ⟨hyi, -⟩ := hyR s hsI i
-      rw [field_apply]
-      have hE := Real.exp_pos (C * s)
-      have key : 0 ≤ r i * (1 - (a i 0 * y s 0 + a i 1 * y s 1)) + C := by
-        rw [hC]
-        have h1 : a i 0 * y s 0 ≤ a i 0 * R := mul_le_mul_of_nonneg_left hy0R (ha i 0)
-        have h2 : a i 1 * y s 1 ≤ a i 1 * R := mul_le_mul_of_nonneg_left hy1R (ha i 1)
-        have : r i * (1 - (a i 0 * y s 0 + a i 1 * y s 1)) + r i * ((a i 0 + a i 1) * R) =
-            r i * (1 + ((a i 0 * R - a i 0 * y s 0) + (a i 1 * R - a i 1 * y s 1))) := by ring
-        rw [this]
-        exact mul_nonneg (hr i).le (by linarith)
-      have : r i * y s i * (1 - (a i 0 * y s 0 + a i 1 * y s 1)) * Real.exp (C * s) +
-          y s i * (Real.exp (C * s) * C) =
-          y s i * (r i * (1 - (a i 0 * y s 0 + a i 1 * y s 1)) + C) * Real.exp (C * s) := by ring
-      rw [this]
-      exact mul_nonneg (mul_nonneg hyi key) hE.le
-  have h := hw ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
-  simp only [mul_zero, Real.exp_zero, mul_one] at h
-  rw [h0] at h
-  have hpos : 0 < y t i * Real.exp (C * t) := lt_of_lt_of_le hi h
-  exact pos_of_mul_pos_left hpos (Real.exp_pos _).le
+  have hcy : ContinuousOn y (Ici 0) := fun s hs => (hd s hs).continuousAt.continuousWithinAt
+  have hc0 : ContinuousOn (fun s => y s 0) (Ici 0) := (continuous_apply 0).comp_continuousOn hcy
+  have hc1 : ContinuousOn (fun s => y s 1) (Ici 0) := (continuous_apply 1).comp_continuousOn hcy
+  refine MathlibExt.Analysis.ODE.BarrierDissipation.pos_of_hasDerivWithinAt_eq_mul
+    (d := fun s => y s i) (g := fun s => r i * (1 - (a i 0 * y s 0 + a i 1 * y s 1)))
+    (continuousOn_const.mul (continuousOn_const.sub
+      ((continuousOn_const.mul hc0).add (continuousOn_const.mul hc1)))) (fun s hs => ?_)
+    (by simpa [h0] using hi) ht
+  have := (hasDerivAt_pi.1 (hd s hs) i).hasDerivWithinAt (s := Ici 0)
+  rw [field_apply] at this
+  convert this using 1
+  ring
 
 omit hr ha in
 -- Two solutions that stay in a ball where the field is `L`-Lipschitz separate at most like
@@ -356,21 +323,6 @@ private lemma solution_unique {y₀ : Fin 2 → ℝ} (hy₀ : ∀ i, 0 ≤ y₀ 
   exact dist_le_zero.1 h
 
 end SolutionFacts
-
-/-- **Stable fixed point of a map of the colours.** For a map `g : ℝ → ℝ` and a point `p`,
-`IsStableFixedPt g p` holds when `g p = p` and there is `ε > 0` such that, for every `φ ∈ [0, 1]`
-with `|φ - p| < ε`, the iterates `gⁿ(φ)` tend to `p` as `n → ∞`. A fixed point that is not stable
-is unstable.
-
-Source: introduced here, for the stability of the fixed points of the growth function in
-G. Doulcier, A. Lambert, S. De Monte and P. B. Rainey, *Eco-evolutionary dynamics of nested
-Darwinian populations and the emergence of community-level heredity*, eLife 9 (2020) e53433 (the
-version read: PubMed Central PMC7440921), Results, "From particle ecology to collective
-phenotype", where "such a fixed point is stable if the colours of collectives starting in its
-neighbourhood all converge to it, and unstable otherwise", which is stated there for the growth
-function on the colours in `[0, 1]`. -/
-def IsStableFixedPt (g : ℝ → ℝ) (p : ℝ) : Prop :=
-  g p = p ∧ ∃ ε > 0, ∀ φ ∈ Icc (0 : ℝ) 1, |φ - p| < ε → Tendsto (fun n => g^[n] φ) atTop (𝓝 p)
 
 /-- **Collective growth map.** Two particle types, red `0` and blue `1`, grow inside a collective
 according to the competitive Lotka–Volterra system
@@ -504,11 +456,11 @@ section Interval
 
 variable {g : ℝ → ℝ}
 
--- A map of `[0, 1]` that fixes `0` and `1`, maps `(0, 1)` into itself and moves every point of
--- `(0, 1)` up has `1` stable and `0` unstable.
+-- A map of `[0, 1]` that fixes `1`, maps `(0, 1)` into itself and moves every point of `(0, 1)`
+-- up has `1` locally attracting relative to `[0, 1]`, and `0` not.
 private lemma stable_one_of_lt (hg : ContinuousOn g (Icc 0 1)) (h1 : g 1 = 1)
     (hmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, g φ ∈ Ioo (0 : ℝ) 1) (hlt : ∀ φ ∈ Ioo (0 : ℝ) 1, φ < g φ) :
-    IsStableFixedPt g 1 ∧ ¬ IsStableFixedPt g 0 := by
+    IsLocallyAttractingOn g (Icc 0 1) 1 ∧ ¬ IsLocallyAttractingOn g (Icc 0 1) 0 := by
   have horb : ∀ φ ∈ Ioo (0 : ℝ) 1, ∀ n, g^[n] φ ∈ Ioo (0 : ℝ) 1 := by
     intro φ hφ n
     induction n with
@@ -519,8 +471,9 @@ private lemma stable_one_of_lt (hg : ContinuousOn g (Icc 0 1)) (h1 : g 1 = 1)
     refine monotone_nat_of_le_succ fun n => ?_
     rw [Function.iterate_succ_apply']
     exact (hlt _ (horb φ hφ n)).le
-  refine ⟨⟨h1, 1, one_pos, fun φ hφ hφ1 => ?_⟩, ?_⟩
+  refine ⟨⟨1, one_pos, fun φ hφ hφ1 => ?_⟩, ?_⟩
   · have hφ0 : 0 < φ := by
+      rw [Real.dist_eq] at hφ1
       have := (abs_sub_lt_iff.1 hφ1).2
       linarith
     rcases hφ.2.eq_or_lt with h | h
@@ -553,13 +506,15 @@ private lemma stable_one_of_lt (hg : ContinuousOn g (Icc 0 1)) (h1 : g 1 = 1)
         linarith
       rw [← hL]
       exact hlim
-  · rintro ⟨-, ε, hε, hconv⟩
+  · rintro ⟨ε, hε, hconv⟩
     set φ := min (ε / 2) (1 / 2) with hφdef
     have hφ0 : 0 < φ := lt_min (half_pos hε) one_half_pos
     have hφ1 : φ < 1 := lt_of_le_of_lt (min_le_right _ _) one_half_lt_one
     have hφ' : φ ∈ Ioo (0 : ℝ) 1 := ⟨hφ0, hφ1⟩
     have hlim := hconv φ (Ioo_subset_Icc_self hφ')
-      (by rw [sub_zero, abs_of_pos hφ0]; exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hε))
+      (by
+        rw [Real.dist_eq, sub_zero, abs_of_pos hφ0]
+        exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hε))
     have hge : ∀ n, φ ≤ g^[n] φ := fun n => hmono φ hφ' (Nat.zero_le n)
     have := ge_of_tendsto hlim (Eventually.of_forall hge)
     linarith
@@ -571,12 +526,12 @@ private lemma iterate_mirror (g : ℝ → ℝ) (n : ℕ) (φ : ℝ) :
   | succ n ih =>
     rw [Function.iterate_succ_apply, ih, sub_sub_cancel, ← Function.iterate_succ_apply]
 
--- Stability is preserved by the reflection `φ ↦ 1 - φ` of `[0, 1]`.
-private lemma isStableFixedPt_mirror (g : ℝ → ℝ) (p : ℝ) :
-    IsStableFixedPt (fun φ => 1 - g (1 - φ)) (1 - p) ↔ IsStableFixedPt g p := by
-  unfold IsStableFixedPt
-  simp only [sub_sub_cancel, iterate_mirror]
-  refine Iff.and (by constructor <;> intro h <;> linarith) ?_
+-- Local attraction relative to `[0, 1]` is preserved by the reflection `φ ↦ 1 - φ`.
+private lemma isLocallyAttractingOn_mirror (g : ℝ → ℝ) (p : ℝ) :
+    IsLocallyAttractingOn (fun φ => 1 - g (1 - φ)) (Icc 0 1) (1 - p) ↔
+      IsLocallyAttractingOn g (Icc 0 1) p := by
+  unfold IsLocallyAttractingOn
+  simp only [Real.dist_eq, iterate_mirror]
   refine exists_congr fun ε => and_congr_right fun _ => ?_
   constructor
   · intro h ψ hψ hψp
@@ -591,10 +546,11 @@ private lemma isStableFixedPt_mirror (g : ℝ → ℝ) (p : ℝ) :
     exact (tendsto_const_nhds (x := (1 : ℝ))).sub h'
 
 -- A map of `[0, 1]` that fixes `0` and `1` and maps `(0, 1)` into itself, with `0` and `1` both
--- stable or both unstable, has a fixed point in `(0, 1)`.
+-- locally attracting relative to `[0, 1]` or both not, has a fixed point in `(0, 1)`.
 private lemma exists_fixed_of_iff (hg : ContinuousOn g (Icc 0 1)) (h0 : g 0 = 0) (h1 : g 1 = 1)
     (hmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, g φ ∈ Ioo (0 : ℝ) 1)
-    (hsame : IsStableFixedPt g 0 ↔ IsStableFixedPt g 1) : ∃ φ ∈ Ioo (0 : ℝ) 1, g φ = φ := by
+    (hsame : IsLocallyAttractingOn g (Icc 0 1) 0 ↔ IsLocallyAttractingOn g (Icc 0 1) 1) :
+    ∃ φ ∈ Ioo (0 : ℝ) 1, g φ = φ := by
   by_contra hno
   push Not at hno
   have hsign : (∀ φ ∈ Ioo (0 : ℝ) 1, φ < g φ) ∨ (∀ φ ∈ Ioo (0 : ℝ) 1, g φ < φ) := by
@@ -625,8 +581,8 @@ private lemma exists_fixed_of_iff (hg : ContinuousOn g (Icc 0 1)) (h0 : g 0 = 0)
       simp only [hm]
       linarith
     obtain ⟨hs1, hns0⟩ := stable_one_of_lt hmc hm1 hmmaps hmlt
-    have e1 := isStableFixedPt_mirror g 0
-    have e0 := isStableFixedPt_mirror g 1
+    have e1 := isLocallyAttractingOn_mirror g 0
+    have e0 := isLocallyAttractingOn_mirror g 1
     rw [sub_zero] at e1
     rw [sub_self] at e0
     exact hns0 (e0.2 (hsame.1 (e1.1 hs1)))
@@ -752,10 +708,6 @@ private lemma hasFDerivAt_field (r : Fin 2 → ℝ) (a : Matrix (Fin 2) (Fin 2) 
     simp [Matrix.toLin'_apply, dotProduct, Fin.sum_univ_two, jacobian]
     ring
 
-private lemma isHurwitz_iff' (M : Matrix (Fin 2) (Fin 2) ℝ) :
-    M.IsHurwitz ↔ M.trace < 0 ∧ 0 < M.det :=
-  MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos M
-
 -- At a zero of the field in the open quadrant, both per-capita rates vanish, and the Jacobian
 -- has trace `-(r₀ a₀₀ y₀ + r₁ a₁₁ y₁)` and determinant `r₀ r₁ y₀ y₁ (a₀₀ a₁₁ - a₀₁ a₁₀)`.
 private lemma interior_zero (hr : ∀ i, 0 < r i) {y : Fin 2 → ℝ} (hy0 : 0 < y 0) (hy1 : 0 < y 1)
@@ -820,40 +772,28 @@ private lemma coexistence_zero (ha : ∀ i j, 0 ≤ a i j) (h01 : a 0 1 < a 1 1)
 
 section Coexistence
 
--- A function whose derivative is nonpositive wherever it is at least `m` stays at most `m`.
+-- A function whose derivative is nonpositive wherever it is at least `m` stays at most `m`
+-- (`nonneg_of_derivative_nonneg_below_zero` applied to `m - f`).
 private lemma le_of_deriv_nonpos {f f' : ℝ → ℝ} {t₀ m : ℝ}
     (hf : ∀ t, t₀ ≤ t → HasDerivAt f (f' t) t) (h₀ : f t₀ ≤ m)
     (hb : ∀ t, t₀ ≤ t → m ≤ f t → f' t ≤ 0) : ∀ t, t₀ ≤ t → f t ≤ m := by
   intro t ht
-  have key : ∀ ε > 0, f t ≤ m + ε * (t - t₀) := by
-    intro ε hε
-    have hB' : ∀ s, HasDerivAt (fun s => m + ε * (s - t₀)) ε s := fun s => by
-      simpa using (((hasDerivAt_id s).sub_const t₀).const_mul ε).const_add m
-    have := image_le_of_deriv_right_lt_deriv_boundary' (f := f) (f' := f') (a := t₀) (b := t)
-      (fun s hs => (hf s hs.1).continuousAt.continuousWithinAt)
-      (fun s hs => (hf s hs.1).hasDerivWithinAt)
-      (B := fun s => m + ε * (s - t₀)) (B' := fun _ => ε) (by simpa using h₀)
-      (fun s _ => (hB' s).continuousAt.continuousWithinAt)
-      (fun s _ => (hB' s).hasDerivWithinAt)
-      (fun s hs hfs => lt_of_le_of_lt (hb s hs.1 (by
-        rw [hfs]; exact le_add_of_nonneg_right (mul_nonneg hε.le (sub_nonneg.2 hs.1)))) hε)
-    exact this ⟨ht, le_rfl⟩
-  rcases eq_or_lt_of_le ht with h | h
-  · rw [← h]
-    exact h₀
-  · refine le_of_forall_pos_le_add fun δ hδ => ?_
-    have := key (δ / (t - t₀)) (div_pos hδ (sub_pos.2 h))
-    rwa [div_mul_cancel₀ _ (sub_pos.2 h).ne'] at this
+  have := MathlibExt.Analysis.ODE.nonneg_of_derivative_nonneg_below_zero
+    (u := fun s => m - f s) (u' := fun s => -f' s) (a := t₀) (b := t)
+    (fun s hs => (hf s hs.1).const_sub m) (by linarith)
+    (fun s hs hle => by have := hb s hs.1 (by linarith); linarith) t ⟨ht, le_rfl⟩
+  linarith
 
--- A function whose derivative is nonnegative wherever it is at most `m` stays at least `m`.
+-- A function whose derivative is nonnegative wherever it is at most `m` stays at least `m`
+-- (`nonneg_of_derivative_nonneg_below_zero` applied to `f - m`).
 private lemma ge_of_deriv_nonneg {f f' : ℝ → ℝ} {t₀ m : ℝ}
     (hf : ∀ t, t₀ ≤ t → HasDerivAt f (f' t) t) (h₀ : m ≤ f t₀)
     (hb : ∀ t, t₀ ≤ t → f t ≤ m → 0 ≤ f' t) : ∀ t, t₀ ≤ t → m ≤ f t := by
-  have h := le_of_deriv_nonpos (f := fun t => -f t) (f' := fun t => -f' t) (t₀ := t₀) (m := -m)
-    (fun t ht => (hf t ht).neg) (by linarith)
-    (fun t ht hle => by have := hb t ht (by linarith); linarith)
   intro t ht
-  have := h t ht
+  have := MathlibExt.Analysis.ODE.nonneg_of_derivative_nonneg_below_zero
+    (u := fun s => f s - m) (u' := f') (a := t₀) (b := t)
+    (fun s hs => (hf s hs.1).sub_const m) (by linarith)
+    (fun s hs hle => hb s hs.1 (by linarith)) t ⟨ht, le_rfl⟩
   linarith
 
 variable (hr : ∀ i, 0 < r i) (ha : ∀ i j, 0 ≤ a i j)
@@ -886,7 +826,7 @@ private lemma eventually_coord_le {y₀ : Fin 2 → ℝ} (hy₀ : ∀ i, 0 < y�
     (hij : i ≠ j) (hii : 0 < a i i) {m : ℝ} (hm : 1 / a i i < m) :
     ∃ t₁, 0 ≤ t₁ ∧ ∀ t, t₁ ≤ t → solution r a y₀ t i ≤ m := by
   have hn : ∀ i, 0 ≤ y₀ i := fun i => (hy₀ i).le
-  obtain ⟨h0, hd⟩ := solution_spec hr ha hn
+  obtain ⟨-, hd⟩ := solution_spec hr ha hn
   set y := solution r a y₀ with hy
   have hm0 : 0 < m := lt_trans (by positivity) hm
   have hm1 : 1 < a i i * m := by
@@ -908,37 +848,11 @@ private lemma eventually_coord_le {y₀ : Fin 2 → ℝ} (hy₀ : ∀ i, 0 < y�
         (mul_nonneg (ha i j) hyj)
       nlinarith
     nlinarith [hr i]
-  by_cases hex : ∃ t₁, 0 ≤ t₁ ∧ y t₁ i ≤ m
-  · obtain ⟨t₁, ht₁, hle⟩ := hex
-    refine ⟨t₁, ht₁, le_of_deriv_nonpos (fun t ht => hasDerivAt_pi.1 (hd t (ht₁.trans ht)) i)
-      hle fun t ht hge => ?_⟩
-    have := hdec t (ht₁.trans ht) hge
-    have : 0 < r i * m * (a i i * m - 1) := mul_pos (mul_pos (hr i) hm0) (by linarith)
-    linarith
-  · push Not at hex
-    exfalso
-    set c := r i * m * (a i i * m - 1) with hc
-    have hcpos : 0 < c := mul_pos (mul_pos (hr i) hm0) (by linarith)
-    have hanti : AntitoneOn (fun t => y t i + c * t) (Ici 0) := by
-      refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
-        (f' := fun t => lvField r (interaction r a) (y t) i + c * 1)
-        (fun t ht => ((hasDerivAt_pi.1 (hd t ht) i).continuousAt.add
-          (continuous_const.mul continuous_id).continuousAt).continuousWithinAt) ?_ ?_
-      · intro t ht
-        rw [interior_Ici] at ht
-        exact ((hasDerivAt_pi.1 (hd t (le_of_lt ht)) i).add
-          ((hasDerivAt_id t).const_mul c)).hasDerivWithinAt
-      · intro t ht
-        rw [interior_Ici] at ht
-        have := hdec t (le_of_lt ht) (hex t (le_of_lt ht)).le
-        linarith
-    set t := y₀ i / c with ht
-    have ht0 : 0 ≤ t := div_nonneg (hy₀ i).le hcpos.le
-    have := hanti (self_mem_Ici) ht0 ht0
-    simp only [mul_zero, add_zero, h0] at this
-    rw [ht, mul_div_cancel₀ _ hcpos.ne'] at this
-    have := hex t ht0
-    linarith
+  have hc : 0 < r i * m * (a i i * m - 1) := mul_pos (mul_pos (hr i) hm0) (by linarith)
+  have hev := MathlibExt.Analysis.ODE.BarrierDissipation.eventually_le_of_deriv_le (t₀ := 0) hc
+    (fun t ht => hasDerivAt_pi.1 (hd t ht.le) i) (fun t ht hle => hdec t ht.le hle)
+  obtain ⟨t₁, ht₁⟩ := eventually_atTop.1 hev
+  exact ⟨max t₁ 0, le_max_right _ _, fun t ht => ht₁ t ((le_max_left _ _).trans ht)⟩
 
 -- In the coexistence case each coordinate stays above a positive level.
 private lemma exists_coord_ge {y₀ : Fin 2 → ℝ} (hy₀ : ∀ i, 0 < y₀ i) {i j : Fin 2} (hij : i ≠ j)
@@ -1054,6 +968,7 @@ end Coexistence
 be the matrix with rows `(r₀ (1 - 2 a₀₀ N₀ - a₀₁ N₁), -r₀ a₀₁ N₀)` and
 `(-r₁ a₁₀ N₁, r₁ (1 - a₁₀ N₀ - 2 a₁₁ N₁))` (`jacobian r a N`). Call a real `2 × 2` matrix Hurwitz
 when every complex eigenvalue has negative real part.
+
 1. `F` has derivative `J(N)` at every `N`.
 2. Extinction: `F(0, 0) = 0`, and `J(0, 0)` is not Hurwitz.
 3. Red alone: if `a₀₀ > 0`, then `F(1/a₀₀, 0) = 0`, and `J(1/a₀₀, 0)` is Hurwitz exactly when
@@ -1092,7 +1007,7 @@ theorem competitiveLV_equilibria {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2)
         N 0 / (N 0 + N 1) = (a 1 1 - a 0 1) / ((a 0 0 + a 1 1) - (a 1 0 + a 0 1)) := by
     intro N hN0 hN1 hF hH
     obtain ⟨h1, h2, -, hdet⟩ := interior_zero hr hN0 hN1 hF
-    have hdetpos := ((isHurwitz_iff' _).1 hH).2
+    have hdetpos := ((isHurwitz_iff_trace_neg_and_det_pos _).1 hH).2
     rw [hdet] at hdetpos
     have hD : 0 < a 0 0 * a 1 1 - a 0 1 * a 1 0 :=
       pos_of_mul_pos_right hdetpos (by positivity)
@@ -1114,7 +1029,7 @@ theorem competitiveLV_equilibria {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2)
     fun N hN0 hN1 hF hH => (hcol N hN0 hN1 hF hH).2.2.2⟩
   · funext i
     simp [field_apply]
-  · rw [isHurwitz_iff', Matrix.trace_fin_two]
+  · rw [isHurwitz_iff_trace_neg_and_det_pos, Matrix.trace_fin_two]
     simp only [jacobian, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one, Pi.zero_apply]
     intro h
@@ -1126,7 +1041,8 @@ theorem competitiveLV_equilibria {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2)
       ext i j
       fin_cases i <;> fin_cases j <;> simp [jacobian] <;> field_simp
       ring
-    rw [hJ, isHurwitz_iff', Matrix.trace_fin_two_of, Matrix.det_fin_two_of]
+    rw [hJ, isHurwitz_iff_trace_neg_and_det_pos, Matrix.trace_fin_two_of,
+      Matrix.det_fin_two_of]
     constructor
     · rintro ⟨-, hdet⟩
       by_contra hcon
@@ -1145,7 +1061,8 @@ theorem competitiveLV_equilibria {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2)
       ext i j
       fin_cases i <;> fin_cases j <;> simp [jacobian] <;> field_simp
       ring
-    rw [hJ, isHurwitz_iff', Matrix.trace_fin_two_of, Matrix.det_fin_two_of]
+    rw [hJ, isHurwitz_iff_trace_neg_and_det_pos, Matrix.trace_fin_two_of,
+      Matrix.det_fin_two_of]
     constructor
     · rintro ⟨-, hdet⟩
       by_contra hcon
@@ -1164,7 +1081,7 @@ theorem competitiveLV_equilibria {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2)
     obtain ⟨hy0, hy1, hF⟩ := coexistence_zero (r := r) ha h01 h10
     refine ⟨_, hy0, hy1, hF, ?_⟩
     obtain ⟨-, -, htr, hdet⟩ := interior_zero hr hy0 hy1 hF
-    rw [isHurwitz_iff', htr, hdet]
+    rw [isHurwitz_iff_trace_neg_and_det_pos, htr, hdet]
     have h00 : 0 < a 0 0 := lt_of_le_of_lt (ha 1 0) h10
     have hD := det_pos_of_coexist ha h01 h10
     constructor
@@ -1174,34 +1091,40 @@ theorem competitiveLV_equilibria {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2)
     · positivity
 
 /-- **Fixed points of the collective growth map.** Let `r₀ > r₁ > 0` be the growth rates of the
-red and blue particles and `aᵢⱼ ≥ 0` their competition coefficients, and write `G(φ) =
-growthMap r a φ T B` for the colour after a growth phase of duration `T` from `B` particles of
-colour `φ`; stability of a fixed point is attraction of a neighbourhood in `[0, 1]` under the
-iteration of `G` (`IsStableFixedPt`).
-0. For `B > 0` and `0 ≤ φ ≤ 1`, `solution r a (B φ, B (1 - φ))` solves the competitive
+red and blue particles and `aᵢⱼ ≥ 0` their competition coefficients, and write
+`G(φ) = growthMap r a φ T B` for the colour after a growth phase of duration `T` from `B`
+particles of colour `φ`. As in the source, a fixed point `p` of `G` is called stable when it is
+locally attracting relative to `[0, 1]` (`IsLocallyAttractingOn G (Icc 0 1) p`: the iterates of
+`G` from every colour in `[0, 1]` close enough to `p` tend to `p`), and unstable when it is not
+locally attracting; "unstable" here does not refer to Lyapunov stability.
+
+1. For `B > 0` and `0 ≤ φ ≤ 1`, `solution r a (B φ, B (1 - φ))` solves the competitive
    Lotka–Volterra system on `[0, ∞)` from `(B φ, B (1 - φ))`, every solution there agrees with
    it, and `N₀(t) + N₁(t) > 0` for `t ≥ 0`.
-1. For `T, B > 0`: `G(0) = 0` and `G(1) = 1`, `G` is continuous on `[0, 1]` and maps `(0, 1)` into
-   itself, and if `0` and `1` are both stable or both unstable, then `G` has a fixed point in
-   `(0, 1)`.
-2. For `T, B > 0` and `m ≥ aᵢⱼ` for all `i, j` with `B m e^{r₀ T} < 1 - r₁/r₀`: `φ < G(φ)` for
-   every `φ ∈ (0, 1)` (so `G` has no fixed point in `(0, 1)`), `1` is stable and `0` is not.
+2. For `T, B > 0`: `0` and `1` are fixed points of `G`, `G` is continuous on `[0, 1]` and maps
+   `(0, 1)` into itself, and if `0` and `1` are both stable or both unstable, then `G` has a fixed
+   point in `(0, 1)`.
+3. For `T, B > 0` and `m ≥ aᵢⱼ` for all `i, j` with `B m e^{r₀ T} < 1 - r₁/r₀`: `φ < G(φ)` for
+   every `φ ∈ (0, 1)` (so `G` has no fixed point in `(0, 1)`), `1` is stable and `0` is unstable.
    In particular there are `T₀ > 0` and `c > 0` such that this holds whenever `0 < T < T₀` and
    `B m < c`.
-3. If `a₀₁ < a₁₁` and `a₁₀ < a₀₀` (coexistence), then for `B > 0` and every `φ ∈ (0, 1)`,
+4. If `a₀₁ < a₁₁` and `a₁₀ < a₀₀` (coexistence), then for `B > 0` and every `φ ∈ (0, 1)`,
    `G(φ) → x* = (a₁₁ - a₀₁) / ((a₀₀ + a₁₁) - (a₁₀ + a₀₁))` as `T → ∞`; hence for every `ε > 0`
    and all large `T`, `G` has a fixed point in `(0, 1)` within `ε` of `x*`.
 
-Source's version: Doulcier, Lambert, De Monte and Rainey state item 2 for `T` close to `0` and
+Source's version: Doulcier, Lambert, De Monte and Rainey state item 3 for `T` close to `0` and
 `B a_max ≪ 1` (Proposition 2), and state in Proposition 3 that as `T → ∞` the fixed points of the
 growth function and their stability correspond to the equilibria of Equation 1.
 
 Source: G. Doulcier, A. Lambert, S. De Monte and P. B. Rainey, *Eco-evolutionary dynamics of
 nested Darwinian populations and the emergence of community-level heredity*, eLife 9 (2020)
-e53433 (the version read: PubMed Central PMC7440921), Appendix 2, for Equation 1 with `K = 1`:
-Proposition 1 and its proof (item 1) and Proposition 2 (item 2); item 0, the explicit condition
-and constants of item 2, and item 3, which concerns the coexistence case of Proposition 3, are
-derived here. -/
+e53433 (the version read: PubMed Central PMC7440921): Results, "From particle ecology to
+collective phenotype", for stability ("such a fixed point is stable if the colours of collectives
+starting in its neighbourhood all converge to it (…), and unstable otherwise (…)"); Appendix 2,
+for Equation 1 with `K = 1`, Proposition 1 and its proof (the fixed points `0` and `1`, the
+continuity of `G` and the fixed point in `(0, 1)`, in item 2) and Proposition 2 (item 3); item 1,
+the map of `(0, 1)` into itself in item 2, the explicit condition and constants of item 3, and
+item 4, which concerns the coexistence case of Proposition 3, are derived here. -/
 theorem growthMap_fixedPoints {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2) ℝ} (hr1 : 0 < r 1)
     (hr10 : r 1 < r 0) (ha : ∀ i j, 0 ≤ a i j) :
     (∀ B φ, 0 < B → φ ∈ Icc (0 : ℝ) 1 →
@@ -1214,27 +1137,28 @@ theorem growthMap_fixedPoints {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2) �
       ∀ t, 0 ≤ t →
         0 < solution r a ![B * φ, B * (1 - φ)] t 0 + solution r a ![B * φ, B * (1 - φ)] t 1) ∧
     (∀ T B, 0 < T → 0 < B →
-      growthMap r a 0 T B = 0 ∧ growthMap r a 1 T B = 1 ∧
+      Function.IsFixedPt (fun φ => growthMap r a φ T B) 0 ∧
+      Function.IsFixedPt (fun φ => growthMap r a φ T B) 1 ∧
       ContinuousOn (fun φ => growthMap r a φ T B) (Icc 0 1) ∧
       (∀ φ ∈ Ioo (0 : ℝ) 1, growthMap r a φ T B ∈ Ioo (0 : ℝ) 1) ∧
-      ((IsStableFixedPt (fun φ => growthMap r a φ T B) 0 ↔
-          IsStableFixedPt (fun φ => growthMap r a φ T B) 1) →
-        ∃ φ ∈ Ioo (0 : ℝ) 1, growthMap r a φ T B = φ)) ∧
+      ((IsLocallyAttractingOn (fun φ => growthMap r a φ T B) (Icc 0 1) 0 ↔
+          IsLocallyAttractingOn (fun φ => growthMap r a φ T B) (Icc 0 1) 1) →
+        ∃ φ ∈ Ioo (0 : ℝ) 1, Function.IsFixedPt (fun φ => growthMap r a φ T B) φ)) ∧
     (∀ T B m, 0 < T → 0 < B → (∀ i j, a i j ≤ m) →
       B * m * Real.exp (r 0 * T) < 1 - r 1 / r 0 →
       (∀ φ ∈ Ioo (0 : ℝ) 1, φ < growthMap r a φ T B) ∧
-      IsStableFixedPt (fun φ => growthMap r a φ T B) 1 ∧
-      ¬ IsStableFixedPt (fun φ => growthMap r a φ T B) 0) ∧
+      IsLocallyAttractingOn (fun φ => growthMap r a φ T B) (Icc 0 1) 1 ∧
+      ¬ IsLocallyAttractingOn (fun φ => growthMap r a φ T B) (Icc 0 1) 0) ∧
     (∃ T₀ > 0, ∃ c > 0, ∀ T B m, 0 < T → T < T₀ → 0 < B → (∀ i j, a i j ≤ m) → B * m < c →
       (∀ φ ∈ Ioo (0 : ℝ) 1, φ < growthMap r a φ T B) ∧
-      IsStableFixedPt (fun φ => growthMap r a φ T B) 1 ∧
-      ¬ IsStableFixedPt (fun φ => growthMap r a φ T B) 0) ∧
+      IsLocallyAttractingOn (fun φ => growthMap r a φ T B) (Icc 0 1) 1 ∧
+      ¬ IsLocallyAttractingOn (fun φ => growthMap r a φ T B) (Icc 0 1) 0) ∧
     (a 0 1 < a 1 1 → a 1 0 < a 0 0 → ∀ B, 0 < B →
       (∀ φ ∈ Ioo (0 : ℝ) 1, Tendsto (fun T => growthMap r a φ T B) atTop
         (𝓝 ((a 1 1 - a 0 1) / ((a 0 0 + a 1 1) - (a 1 0 + a 0 1))))) ∧
       ∀ ε > 0, ∃ T₁, ∀ T, T₁ ≤ T → ∃ φ ∈ Ioo (0 : ℝ) 1,
         |φ - (a 1 1 - a 0 1) / ((a 0 0 + a 1 1) - (a 1 0 + a 0 1))| < ε ∧
-          growthMap r a φ T B = φ) := by
+          Function.IsFixedPt (fun φ => growthMap r a φ T B) φ) := by
   have hr : ∀ i, 0 < r i := fun i => by
     fin_cases i
     · exact hr1.trans hr10
@@ -1244,8 +1168,8 @@ theorem growthMap_fixedPoints {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2) �
   have item2 : ∀ T B m, 0 < T → 0 < B → (∀ i j, a i j ≤ m) →
       B * m * Real.exp (r 0 * T) < 1 - r 1 / r 0 →
       (∀ φ ∈ Ioo (0 : ℝ) 1, φ < growthMap r a φ T B) ∧
-      IsStableFixedPt (fun φ => growthMap r a φ T B) 1 ∧
-      ¬ IsStableFixedPt (fun φ => growthMap r a φ T B) 0 := by
+      IsLocallyAttractingOn (fun φ => growthMap r a φ T B) (Icc 0 1) 1 ∧
+      ¬ IsLocallyAttractingOn (fun φ => growthMap r a φ T B) (Icc 0 1) 0 := by
     intro T B m hT hB hm hcond
     have hlt := fun φ hφ => lt_growthMap hr1 hr10 ha hT hB hm hcond (φ := φ) hφ
     exact ⟨hlt, stable_one_of_lt (continuousOn_growthMap hr ha hT.le hB)
@@ -1311,7 +1235,8 @@ theorem growthMap_fixedPoints {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2) �
     obtain ⟨φ, hφ, hφfix⟩ := intermediate_value_Icc' (show x - η ≤ x + η by linarith)
       (hc.sub continuousOn_id) (show (0 : ℝ) ∈ Icc (growthMap r a (x + η) T B - (x + η))
         (growthMap r a (x - η) T B - (x - η)) from ⟨by linarith, by linarith⟩)
-    refine ⟨φ, ⟨by linarith [hφ.1], by linarith [hφ.2]⟩, ?_, by simpa [sub_eq_zero] using hφfix⟩
+    refine ⟨φ, ⟨by linarith [hφ.1], by linarith [hφ.2]⟩, ?_,
+      show growthMap r a φ T B = φ by simpa [sub_eq_zero] using hφfix⟩
     rw [abs_lt]
     constructor <;> linarith [hφ.1, hφ.2]
 

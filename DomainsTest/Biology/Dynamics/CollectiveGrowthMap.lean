@@ -18,7 +18,7 @@ import Mathlib.Tactic.NormNum
 
 * With growth rates `(2, 1)` and every competition coefficient `1`, a growth phase of duration
   `1/4` from `1/10` particles satisfies `B m e^{r₀ T} < 1 - r₁/r₀`, so every colour in `(0, 1)`
-  increases and the all-red colour `1` is stable.
+  increases and the all-red colour `1` is locally attracting relative to `[0, 1]`.
 * With growth rates `(2, 1)` and competition matrix `[[1, 1/2], [1/2, 1]]`, the two types coexist:
   the colour after a long growth phase from colour `1/4` tends to the coexistence colour `1/2`,
   the coexistence equilibrium `(2/3, 2/3)` is a zero of the field, and the colours `0` and `1` are
@@ -31,6 +31,7 @@ namespace DomainsTest.Biology.Dynamics.CollectiveGrowthMap
 
 open Domains.Biology.Dynamics.CollectiveGrowthMap
 open MathlibExt.Biology.Dynamics.ReplicatorLotkaVolterra (lvField)
+open MathlibExt.Dynamics.FixedPointStability (IsLocallyAttractingOn)
 open Filter Topology Set
 
 /-- The growth rates `(2, 1)`: red grows faster. -/
@@ -43,7 +44,7 @@ theorem r_pos (i : Fin 2) : 0 < r i := by
 def ones : Matrix (Fin 2) (Fin 2) ℝ := fun _ _ => 1
 
 example : (∀ φ ∈ Ioo (0 : ℝ) 1, φ < growthMap r ones φ (1 / 4) (1 / 10)) ∧
-    IsStableFixedPt (fun φ => growthMap r ones φ (1 / 4) (1 / 10)) 1 := by
+    IsLocallyAttractingOn (fun φ => growthMap r ones φ (1 / 4) (1 / 10)) (Icc 0 1) 1 := by
   have hcond : 1 / 10 * 1 * Real.exp (r 0 * (1 / 4)) < 1 - r 1 / r 0 := by
     have e1 : r 0 * (1 / 4) = 1 / 2 := by norm_num [r]
     have e2 : 1 - r 1 / r 0 = 1 / 2 := by norm_num [r]
