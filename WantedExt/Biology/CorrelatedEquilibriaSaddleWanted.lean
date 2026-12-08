@@ -54,15 +54,17 @@ eigenvalue; otherwise there is no fixed point on that line. No acceptable fixed 
 `Δ ≥ 0`) with `Δ > 0` is nonlinearly asymptotically stable or exponentially stable in the
 source's spectral sense. This does not exclude Lyapunov stability. For example, with logistic
 gain `f(s) = 1 / (1 + exp(-s))`, `α = 1`, `w = 4`, and `I = -2`, every `(1/2, Δ)` is a fixed
-point with Jacobian `diag(-4Δ, 0)`; for `Δ > 0` its points are Lyapunov stable but not
-asymptotically stable. With the same gain, decay and weight but `I = 0`, the line `ν = 0`
-satisfies `w f'(0) = α` and `f''(0) = 0` but has mean velocity `1/2`, so contains no fixed point.
+point with Jacobian `diag(-4Δ, 0)`; for `Δ > 0` these points are not asymptotically stable, and this
+declaration does not state whether they are Lyapunov stable. With the same gain, decay and weight
+but `I = 0`, the line `ν = 0` satisfies `w f'(0) = α` and `f''(0) = 0` but has mean velocity `1/2`,
+so contains no fixed point.
 
 If `f''(s) ≠ 0` at every input with `w f'(s) = α`, there is no nonconstant acceptable periodic
 integral curve of positive period, and therefore no acceptable limit cycle. Smoothness is the
-analytic hypothesis; no particular sigmoid formula is imposed. The model is exactly
-`momentField` specialized to one population; no unproved prerequisite stability result is
-assumed. Nonlinear asymptotic stability is distinguished from the spectral `EquilibriumStable`.
+analytic hypothesis; Touboul and Ermentrout assume `f` sigmoidal (proof of Theorem 2), and no
+sigmoid shape is imposed here. The model is exactly `momentField` specialized to one population; no
+unproved prerequisite stability result is assumed. Nonlinear asymptotic stability is distinguished
+from the spectral `EquilibriumStable`.
 
 Source: J. D. Touboul and G. B. Ermentrout, "Finite-size and correlation-induced effects in
 mean-field dynamics", Journal of Computational Neuroscience 31 (2011), 453–484,
