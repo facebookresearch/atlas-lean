@@ -10,7 +10,7 @@ The defining pullback gives Q_pair(0,y,0)=0. Pairing perfect duality gives B_pai
 
 - [Perfect duality of the pairing quadratic structure](pairing-quadratic-perfect-duality.md)
 - [Pairing projections, kernels and adjoints](pairing-projections-kernels-adjoints.md)
-- [Admissible isotropic Poincaré subcategories](../grothendieck-witt-delooping/admissible-isotropic-poincare-subcategory.md)
+- [Lagrangian subcategories and metabolic Poincaré ∞-categories](lagrangian-subcategory.md)
 
 ## Expansion
 

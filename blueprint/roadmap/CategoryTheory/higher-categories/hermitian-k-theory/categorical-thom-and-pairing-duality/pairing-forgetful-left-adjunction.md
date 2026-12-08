@@ -15,6 +15,10 @@ Work in the Poincare internal functor category Fun_ex(Pair(C,Q),(E,Ψ)). Precomp
 - [Recognition by a Lagrangian pairing construction](lagrangian-pairing-recognition.md)
 - [The Poincaré category of exact functors](../grothendieck-witt-delooping/poincare-exact-functor-category.md)
 
+## Proof depends on
+
+- [Lagrangian subcategories and metabolic Poincaré ∞-categories](lagrangian-subcategory.md)
+
 ## Expansion
 
 1. Construct the actual source-native coherent categories and functors and prove the stated comparison; preserve all generic infinity-category, spectrum-model and raw quotient assumptions.

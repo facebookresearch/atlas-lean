@@ -14,6 +14,7 @@ The pairing pullback makes a perfect form from a possibly nonperfect hermitian s
 - [Final fibres of the pairing form projection](pairing-forms-cartesian-final-fibres.md)
 - [Pairing Poincare objects classify hermitian forms](pairing-poincare-hermitian-form-equivalence.md)
 - [The quadratic Kan extension along the pairing projection](pairing-projection-quadratic-kan-extension.md)
+- [Lagrangian subcategories and metabolic Poincaré ∞-categories](lagrangian-subcategory.md)
 - [The canonical Lagrangian of a pairing category](pairing-canonical-lagrangian.md)
 - [Dual adjoints of a raw split Verdier sequence](raw-split-verdier-dual-adjoint-sequence.md)
 - [The adjoint exact sequence of a Lagrangian](lagrangian-adjoint-exact-sequence.md)

@@ -1,10 +1,24 @@
 # Adjoints of the Null inclusion
 
-For Null_n(C,Q)=fib(Q_(n+1)(C,Q)→C at(0≤0)), the inclusion i_n has left and right adjoints l_n(X)=cof(g_n(X_00)→X) and r_n(X)=fib(X→h_n(X_00)), where g_n,h_n are the fully faithful Kan extensions from the initial vertex. These adjoints and their unit/counit triangles are coherent in the simplicial index.
+Let $(\mathcal C,Q)$ be a Poincaré $\infty$-category. Fix $n\ge0$ and let
+$i_n$ be the inclusion of the underlying stable category of
+$\mathrm{Null}_n(\mathcal C,Q)$ into that of $\mathrm Q_{n+1}(\mathcal C,Q)$,
+the kernel inclusion for $e_n(X)=X_{0\le0}$. Write $g_n\dashv e_n\dashv h_n$
+for the adjoints of this evaluation given by initial-vertex left and right
+Kan extension. The left and right adjoints of $i_n$ at this degree are
+
+$$\begin{aligned}
+\ell_n(X)&=\operatorname{cof}\bigl(g_n(X_{0\le0})\to X\bigr),\\
+r_n(X)&=\operatorname{fib}\bigl(X\to h_n(X_{0\le0})\bigr).
+\end{aligned}$$
 
 ## Proof sketch
 
-Use the split face projection and the raw dual-adjoint sequence theorem. Its left/right adjoints are the actual initial-vertex Kan extensions. Form the fibre/cofibre of their counit/unit; the same construction supplies the inclusion adjoints and index naturality.
+The evaluation fits into the split Poincaré–Verdier sequence with kernel
+$\mathrm{Null}_n$. The Kan extensions are fully faithful, so the cofibre of
+the counit of $g_n\dashv e_n$ and the fibre of the unit of $e_n\dashv h_n$
+have zero evaluation. The split-sequence adjoint formulas give
+$\ell_n\dashv i_n\dashv r_n$ in the underlying stable categories.
 
 ## Depends on
 
@@ -18,4 +32,4 @@ Use the split face projection and the raw dual-adjoint sequence theorem. Its lef
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1. — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Definition2.4.4 and following formulas, pp53–54.
+- Calmès et al., *Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity*, Acta Mathematica 235 (2025), 149–400 — [published edition](https://doi.org/10.4310/acta.2025.n235.n2.a1), Definition 2.4.4 and the following adjoint formulas (pp. 239–240), using Remark A.2.9. The corresponding locators in [arXiv:2009.07224v5](https://arxiv.org/abs/2009.07224v5) are Definition 2.4.4 and the following formulas, pp. 53–54.

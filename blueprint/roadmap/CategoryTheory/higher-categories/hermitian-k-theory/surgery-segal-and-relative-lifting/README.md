@@ -1,6 +1,6 @@
 # Surgery slices and relative lifting
 
-For additive F:Cat_p→S andX∈F(C,Q[1]), the categorical surgery map induces an equivalence Cob_F(C,Q)_(X/)≃Surg_X^F(C,Q[1]). The required pullback is taken on the full associated infinity-categories; F need not preserve all pullbacks or be group-like.
+For an additive functor $F:\mathrm{Cat}^{\mathrm p}_\infty\to\mathcal S$, a Poincaré $\infty$-category $(\mathcal C,Q)$, and $X\in F(\mathcal C,Q)$, the surgery transformation at $(\mathcal C,Q)$ induces an equivalence $s_X^F:\mathrm{Cob}^F(\mathcal C,Q^{[-1]})_{X/}\simeq\mathrm{Surg}^F_X(\mathcal C,Q)$ of associated $\infty$-categories.
 
 ## Idea
 

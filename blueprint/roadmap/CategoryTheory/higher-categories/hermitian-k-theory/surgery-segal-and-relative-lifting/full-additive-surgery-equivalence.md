@@ -1,10 +1,12 @@
 # The full additive surgery equivalence
 
-For additive F:Cat_p→S andX∈F(C,Q[1]), the categorical surgery map induces an equivalence Cob_F(C,Q)_(X/)≃Surg_X^F(C,Q[1]). The required pullback is taken on the full associated infinity-categories; F need not preserve all pullbacks or be group-like.
+For an additive functor $F:\mathrm{Cat}^{\mathrm p}_\infty\to\mathcal S$, a Poincaré $\infty$-category $(\mathcal C,Q)$, and $X\in F(\mathcal C,Q)$, the surgery transformation at $(\mathcal C,Q)$ induces an equivalence $s_X^F:\mathrm{Cob}^F(\mathcal C,Q^{[-1]})_{X/}\simeq\mathrm{Surg}^F_X(\mathcal C,Q)$ of associated $\infty$-categories.
 
 ## Proof sketch
 
-The categorical surgery square identifies the source slice with the associated category of the pairing/metabolic pullback. ForPn the Segal spaces are complete. For generalF, the independently proved bicartesian cobordism projection yields an isofibration after taking its Segal slice, so the isofibration pullback theorem commutes completion with that specific pullback. Apply the slice comparison. This uses additivity’s proof independently of surgery, avoiding a circular proof route.
+Apply $F$ to the transformation $s:\mathrm{dec}(\mathcal Q(\mathcal C,Q))\to\mathrm{Pair}(\mathrm{Met}(\mathcal C,Q)^{\Delta^\bullet})$ of Corollary 2.4.9, over the constant-diagram map from $(\mathcal C,Q)$. Definition 2.3.2 identifies $\mathrm{Cob}^F(\mathcal C,Q^{[-1]})$ with the category associated to $F\mathcal Q(\mathcal C,Q)$, whose degree-zero space is $F(\mathcal C,Q)$. Lemma 2.1.2 identifies the undercategory with the category associated to its Segal slice at $X$. On the right, the pullback over $X$ gives Definition 2.4.10 after passing to associated categories.
+
+For $F=\mathrm{Pn}$ the Segal spaces are complete. For general additive $F$, the cartesian fibration supplied by the independent additivity theorem gives an isofibration after taking the Segal slice at zero. Lemma 2.1.1 then permits passage to associated categories in this pullback.
 
 ## Depends on
 
@@ -23,4 +25,6 @@ The categorical surgery square identifies the source slice with the associated c
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1. — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Corollary2.4.11 with full proof, pp56–57.
+- Calmès et al., *Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity*, Acta Mathematica 235 (2025), 149–400 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1), Definition 2.3.2 (p. 231), Corollary 2.4.9 (p. 243), Definition 2.4.10 and Corollary 2.4.11 (pp. 244–245); [author edition, arXiv:2009.07224v5](https://arxiv.org/pdf/2009.07224v5), Lemma 2.1.2, Definition 2.3.2 and Corollary 2.4.9 through Corollary 2.4.11 (pp. 44–45, 49, 56–57).
+
+Both editions print $X\in F(\mathcal C,Q^{[1]})$ together with the unshifted target $\mathrm{Surg}_X^F(\mathcal C,Q)$. The proof instead takes the pullback at $Q^{[1]}$. With the printed left-hand convention $\mathrm{Cob}^F(\mathcal C,Q)$, Definitions 2.3.2 and 2.4.10 therefore require the transformation at $(\mathcal C,Q^{[1]})$ and target $\mathrm{Surg}_X^F(\mathcal C,Q^{[1]})$. The statement above names that shifted form $Q$.

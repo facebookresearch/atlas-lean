@@ -10,7 +10,7 @@ Use perfect duality and the Lagrangian orthogonality to identify im(j) with ker(
 
 - [Poincare infinity-categories](../poincare-infinity-category.md)
 - [Coherent perfect dualities on stable infinity-categories](../duality-and-forms/coherent-perfect-stable-duality.md)
-- [Admissible isotropic Poincaré subcategories](../grothendieck-witt-delooping/admissible-isotropic-poincare-subcategory.md)
+- [Lagrangian subcategories and metabolic Poincaré ∞-categories](lagrangian-subcategory.md)
 - [Dual adjoints of a raw split Verdier sequence](raw-split-verdier-dual-adjoint-sequence.md)
 
 ## Expansion
