@@ -59,14 +59,17 @@ namespace BeffaraDC
 noncomputable def clusterMoment (dist : ℕ → ℝ) (d : ℕ) : ℝ :=
   ∑' n : ℕ, (n : ℝ) ^ d * dist n
 
+/-- For `0 ≤ r < 1`, the geometric majorant series `∑ n ^ d * (C * r ^ n)` is summable. -/
+private lemma summable_pow_mul_const_mul_geometric (C : ℝ) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (d : ℕ) : Summable (fun n : ℕ => (n : ℝ) ^ d * (C * r ^ n)) :=
+  ((summable_pow_mul_geometric_of_norm_lt_one (R := ℝ) d (r := r)
+    (by rwa [Real.norm_eq_abs, abs_of_nonneg hr0])).mul_left C).congr fun n => by ring
+
 lemma summable_pow_mul_of_geometricTail {dist : ℕ → ℝ} {C r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) (hnn : ∀ n, 0 ≤ dist n) (htail : ∀ n, dist n ≤ C * r ^ n)
     (d : ℕ) : Summable (fun n : ℕ => (n : ℝ) ^ d * dist n) := by
-  have hgeo : Summable (fun n : ℕ => (n : ℝ) ^ d * (C * r ^ n)) := by
-    have h := (summable_pow_mul_geometric_of_norm_lt_one (R := ℝ) d
-      (r := r) (by rw [Real.norm_eq_abs, abs_of_nonneg hr0]; exact hr1)).mul_left C
-    exact h.congr (fun n => by ring)
-  refine Summable.of_nonneg_of_le (fun n => ?_) (fun n => ?_) hgeo
+  refine Summable.of_nonneg_of_le (fun n => ?_) (fun n => ?_)
+    (summable_pow_mul_const_mul_geometric C hr0 hr1 d)
   · exact mul_nonneg (by positivity) (hnn n)
   · exact mul_le_mul_of_nonneg_left (htail n) (by positivity)
 
@@ -78,12 +81,8 @@ lemma clusterMoment_le_of_geometricTail {dist : ℕ → ℝ} {C r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) (hnn : ∀ n, 0 ≤ dist n) (htail : ∀ n, dist n ≤ C * r ^ n)
     (d : ℕ) :
     clusterMoment dist d ≤ ∑' n : ℕ, (n : ℝ) ^ d * (C * r ^ n) := by
-  have hgeo : Summable (fun n : ℕ => (n : ℝ) ^ d * (C * r ^ n)) := by
-    have h := (summable_pow_mul_geometric_of_norm_lt_one (R := ℝ) d
-      (r := r) (by rw [Real.norm_eq_abs, abs_of_nonneg hr0]; exact hr1)).mul_left C
-    exact h.congr (fun n => by ring)
-  refine Summable.tsum_mono
-    (summable_pow_mul_of_geometricTail hr0 hr1 hnn htail d) hgeo (fun n => ?_)
+  refine Summable.tsum_mono (summable_pow_mul_of_geometricTail hr0 hr1 hnn htail d)
+    (summable_pow_mul_const_mul_geometric C hr0 hr1 d) (fun n => ?_)
   exact mul_le_mul_of_nonneg_left (htail n) (by positivity)
 
 /-! ## B. Cluster-size domination -/
