@@ -10,3 +10,6 @@ Likelihood-based inference from low-coverage sequencing reads at a biallelic sit
 - [Read Law](read-law.md)
 - [Likelihood Formula](likelihood-formula.md)
 - [Joint Read Law](joint-read-law.md)
+- [Genotype Read Law](genotype-read-law.md)
+- [Site Likelihood](site-likelihood.md)
+- [Em Step](em-step.md)
