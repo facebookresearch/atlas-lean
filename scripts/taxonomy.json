@@ -25428,7 +25428,6 @@
   "WantedExt/Biology/ExponentiallyScaledOddsWanted": {"to": "Biology/statistical-genetics", "title": "Genotyping and variant interpretation"},
   "WantedExt/Biology/FastGammaInactivationMomentsWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic cell biology, transport and inference"},
   "WantedExt/Biology/FastSlowProtocellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
-  "WantedExt/Biology/FeatureTypeGraphicalLassoWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Weighted gene coexpression networks"},
   "WantedExt/Biology/FeinbergDecompositionWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Common species embedded networks"},
   "WantedExt/Biology/FellerCoalescentTreeWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/FilamentAngleBistabilityWanted": {"to": "Biology/systems-biology", "title": "Actin–myosin bistability of lamellipodia"},
