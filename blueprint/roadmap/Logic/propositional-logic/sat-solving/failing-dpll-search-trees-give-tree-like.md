@@ -14,7 +14,9 @@ when that clause does not mention $x$, and otherwise by the resolvent on $x$ of 
 and $x$ respectively. The root gets the empty
 clause, and the labels form a tree-like refutation with fewer nodes than the expanded tree, at most $2s(n+1) - 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Tree-like resolution derivation](../resolution-size-and-width/resolution-tree.md)
 

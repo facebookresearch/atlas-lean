@@ -2,6 +2,9 @@
 
 Algorithms that decide propositional satisfiability and the proof systems behind them: DPLL search with learning and its correspondence with tree-like resolution, the termination of CDCL without restarts or clause deletion within fixed finite variable and clause sets, clause learning as a proof system and its p-simulation of general resolution, blocked clauses, RAT clauses, DRAT proofs and extended resolution; and the one-half and seven-eighths bounds for MAX-SAT.
 
+- [Residual](residual.md)
+- [Failing DPLLTree](failing-dplltree.md)
+- [Leaf Count](leaf-count.md)
 - [Failing DPLL search trees give tree-like resolution refutations](failing-dpll-search-trees-give-tree-like.md)
 - [DPLL search trees and tree-like resolution simulate each other](dpll-search-trees-and-tree-like-resolution.md)
 - [Abstract DPLL with learning](abstract-dpll-with-learning.md)
