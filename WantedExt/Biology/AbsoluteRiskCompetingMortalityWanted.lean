@@ -55,14 +55,23 @@ free of both events, without an independence assumption. Nonnegative, interval-i
 hazards, measurable observations, nonzero conditioning probabilities, and a finite relative
 risk mean make the source's probabilities and integrals well-defined.
 
-The conditional disease probability is the displayed absolute-risk integral, and survival
-uses the sum of disease and mortality hazards. A unit increase in coordinate `k`, holding
-the other coordinates fixed, multiplies the hazard by `exp (β k)`. For the underlying
-population `ν`, the registry incidence is averaged after restricting to the at-risk set;
-this yields both the population-incidence identity and recovery of the baseline hazard.
+Write `P` for the real-valued conditional law `(atRiskMeasure μ τ a).real`, `m` for the
+other-cause mortality hazard, and `F_a` for `atRiskCovariateLaw ν τpop X a`, where the
+probability measure `ν` is the law of the underlying population, `τpop` its first-event age and
+`X` its covariate vector. The hazard-balance assumptions say that for every `t` in `[a, a + s]`,
+`P {τ ≤ t, disease = true} = ∫ u in a..t, I u z * P {u < τ}` and
+`P {τ ≤ t, disease = false} = ∫ u in a..t, m u z * P {u < τ}`, and the registry incidence
+`Ibar` is the at-risk mean `∫ ω, I a (X ω) ∂(atRiskMeasure ν τpop a)`. Then a unit increase in
+coordinate `k`, holding the other coordinates fixed, multiplies the hazard by `exp (β k)`; for
+every `u` in `[a, a + s]`, `P {u < τ} = exp (-∫ v in a..u, (I v z + m v z))`; the conditional
+disease probability `P {a ≤ τ ≤ a + s, disease = true}` equals
+`∫ u in a..(a + s), I u z * exp (-∫ v in a..u, (I v z + m v z))`;
+`Ibar = I₀ a * ∫ w, relativeRisk β w ∂F_a`; and `I₀ a = Ibar / ∫ w, relativeRisk β w ∂F_a`.
 
-The last clause permits replacing the at-risk law by a chosen age-independent probability
-law `F`, with calibration error controlled by its relative-risk mean error `ε`. In the
+Finally, for every probability law `F` on covariate vectors under which `relativeRisk β` is
+integrable and every `ε ≥ 0`, if `|∫ w, relativeRisk β w ∂F_a - ∫ w, relativeRisk β w ∂F| ≤ ε`
+then `|Ibar - I₀ a * ∫ w, relativeRisk β w ∂F| ≤ I₀ a * ε`: replacing `F_a` by `F` costs at
+most `I₀ a * ε`. In the
 source this replacement is an approximation for relatively rare disease, fixed risk factors,
 and modest disease and mortality effects. No quantitative threshold is supplied there, and
 no exact age-invariance conclusion is asserted from those qualitative conditions.
