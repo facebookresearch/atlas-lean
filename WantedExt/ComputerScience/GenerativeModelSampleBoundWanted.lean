@@ -30,12 +30,13 @@ The original and empirical optimal state values lie in `[0,Rmax/(1-γ)]`. Taking
 gives the normalized-reward statement. States and actions are finite and nonempty; samples
 are measurable and independent within each row, with the true next-state marginal law.
 
-Source: A. Agarwal, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning: Theory and
-Algorithms*, Section 2.1, Lemmas 2.2–2.3; cf. Proposition 2.1.
+Source: A. Agarwal, K. Brantley, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning: Theory
+and Algorithms* (27 June 2026), §2.1, Lemmas 2.2–2.3 and Proposition 2.1.
 https://rltheorybook.github.io/rltheorybook_ABJKS.pdf
-The additive sample threshold follows from Hoeffding's inequality over all next-state
-subsets and a union bound over rows. This is not the minimax generative-model theorem.
-The normalized probability bound is proved by `measureReal_empiricalMDP_accurate`. -/
+For rewards in $[0,1]$, $0<\epsilon<1/(1-\gamma)$ and $0<\delta<1$, Proposition 2.1 assumes at least
+$c|S|\log(c|S||A|/\delta)/((1-\gamma)^4\epsilon^2)$ samples per pair. It does not state the additive
+threshold or the arbitrary reward scale here. The normalized probability bound is proved by
+`measureReal_empiricalMDP_accurate`. -/
 theorem_wanted generativeModelSampleBound :
     ∃ c : ℝ, 0 < c ∧
       ∀ {S : Type u} {A : Type v} {Ω : Type w}
