@@ -188992,6 +188992,8 @@
 "WantedExt.Biology.CisQTLBetaApproximationWanted.extremeCount": "fd7537882d254265",
 "WantedExt.Biology.CisQTLBetaApproximationWanted.minimumPValue": "f93311d3b333bb2c",
 "WantedExt.Biology.CisQTLBetaApproximationWanted.scanMinimum": "857977dfc1058fd4",
+"WantedExt.Biology.CisTransIBDHeritabilityWanted.IBDHeritabilityAnalysis": "389b45fbdda9ac9e",
+"WantedExt.Biology.CisTransIBDHeritabilityWanted.cisTransIBDAnalysis": "f86f3b94d79ce44c",
 "WantedExt.Biology.CladeSizeMetaconceptWanted.RootedTree": "ad18ed9e16350105",
 "WantedExt.Biology.CladeSizeMetaconceptWanted.TreeShape": "2eaa513fe9cdf9f7",
 "WantedExt.Biology.CladeSizeMetaconceptWanted.cladeSize": "df8ec8f7324a8fb5",
