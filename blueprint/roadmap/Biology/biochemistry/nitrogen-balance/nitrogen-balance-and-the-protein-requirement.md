@@ -10,7 +10,7 @@ $$
 B=I-(U+F+M).
 $$
 
-The _nitrogen requirement_ is the intake at which $B=0$, determined in a study from a regression equation derived from individual intake and excretion data. Protein is taken to be $16\%$ nitrogen by mass, so a protein mass is $6.25$ times its nitrogen mass. Nitrogen and protein masses use the same mass units. Decimal values are exact; “about” means absolute error strictly below $0.005$ grams.
+The _nitrogen requirement_ is the intake at which $B=0$. Protein is taken to be $16\%$ nitrogen by mass, so a protein mass is $6.25$ times its nitrogen mass. Nitrogen and protein masses use the same mass units. Decimal values are exact; “about” means absolute error strictly below $0.005$ grams.
 
 **Statement.**
 
