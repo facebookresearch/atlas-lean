@@ -32,21 +32,6 @@ $$
 
 (equal to `$6$` for a diatomic gas with `$\gamma = 7/5$` and `$4$` for a monatomic gas with `$\gamma = 5/3$`).
 
-## Expansion
-
-From $p_j/\rho_j = (\gamma+1)a_*^2/(2\gamma) - (\gamma-1)u_j^2/(2\gamma)$ and momentum balance $p_1/(\rho_1 u_1) + u_1 = p_2/(\rho_2 u_2) + u_2$ (using $\rho_1 u_1 = \rho_2 u_2$), subtracting gives $\frac{\gamma+1}{2\gamma}(u_1 - u_2)(1 - a_*^2/(u_1 u_2)) = 0$; since $u_1 \ne u_2$ and $\gamma > 1$, $u_1 u_2 = a_*^2$. For the Hugoniot adiabat, substitute $u_1^2 - u_2^2 = (p_2 - p_1)(\rho_1^{-1} + \rho_2^{-1})$ (from mass and momentum conservation) into energy balance $\frac{2\gamma}{\gamma-1}(p_2/\rho_2 - p_1/\rho_1) = u_1^2 - u_2^2$ and solve linearly for $\rho_2/\rho_1$.
-
-Statement prerequisites:
-
-- [Normal-shock jump conditions](../perfect-gas-ports/is-normal-shock-jump.md)
-- [Classification of normal-shock branches](../perfect-gas-ports/normal-shock-classification.md)
-- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
-
-Proof prerequisites:
-
-- [Normal-shock jump conditions](../perfect-gas-ports/is-normal-shock-jump.md)
-- [Classification of normal-shock branches](../perfect-gas-ports/normal-shock-classification.md)
-
 ## Sources
 
 - R. Courant and K. O. Friedrichs, *Supersonic Flow and Shock Waves* (Interscience, 1948; Springer, 1976), Sections 63–67, [doi.org](https://doi.org/10.1007/978-1-4684-9364-1).
