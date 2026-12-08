@@ -9,4 +9,6 @@
 - [Is Limit Enumeration](is-limit-enumeration.md)
 - [Potential](potential.md)
 - [Large-population limit of the spectrum of a killed birth–death process](large-population-limit-of-the-spectrum-of-a-killed-birth-death-process.md)
-- [Non-closing spectral gap and relaxation to the quasi-stationary distribution](non-closing-spectral-gap-and-relaxation-to-the-quasi-stationary-distribution.md)
+- [Large-population limit of the spectral gap](large-population-limit-of-the-spectral-gap.md)
+- [Relaxation to quasi-stationarity at the gap rate](relaxation-to-quasi-stationarity-at-the-gap-rate.md)
+- [Decay of correlations for the Q-process](decay-of-correlations-for-the-q-process.md)
