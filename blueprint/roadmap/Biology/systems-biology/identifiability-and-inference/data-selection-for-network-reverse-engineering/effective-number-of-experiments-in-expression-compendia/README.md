@@ -8,4 +8,6 @@ Dependence between microarray experiments, the effective sample size it induces,
 - [P Eff](p-eff.md)
 - [N Eff](n-eff.md)
 - [Effective numbers of genes and of experiments coincide](effective-numbers-of-genes-and-experiments-coincide.md)
+- [Gene Pair](gene-pair.md)
+- [Gene Pair PValue](gene-pair-pvalue.md)
 - [Effective-sample-size adjusted correlation test for regulatory edges](effective-sample-size-adjusted-correlation-test-for-regulatory-edges.md)
