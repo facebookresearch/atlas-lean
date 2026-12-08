@@ -79,8 +79,9 @@ namespace MathlibExt.GroupTheory.AxiomatizableFormationVarietyKourovka14Problem3
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.32 (A. M.
-Gaglione, D. Spellman). UnsolvedMath record UM-00701017 (`KOU-14.32`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Gaglione, D. Spellman). UnsolvedMath record UM-00701017 (`KOU-14.32`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Classes of groups are predicates on groups in `Type`. Subdirect products of finitely many factors
 are expressed by `G / N₁, G / N₂ ∈ 𝔉 → G / (N₁ ∩ N₂) ∈ 𝔉`, which together with homomorphic images
@@ -773,10 +774,10 @@ private theorem not_isVariety_isLocPowImage {S : Type} [Group S] [IsSimpleGroup 
   rw [← Subgroup.coe_subtype, hlift, h, map_one]
 
 /--
-**Not every axiomatizable formation of groups is a variety.** The Gaglione–Spellman question
-(Kourovka 14.32) has a negative answer: it is not the case that every first-order axiomatizable
-formation of groups is a variety, that is, some class of groups is a formation and is first-order
-axiomatizable but is not a variety.
+**Negation of axiomatizable formations being varieties (Kourovka 14.32), as a statement.** The
+Gaglione–Spellman question (Kourovka 14.32) has a negative answer: it is not the case that every
+first-order axiomatizable formation of groups is a variety, that is, some class of groups is a
+formation and is first-order axiomatizable but is not a variety.
 
 Kearnes proved more: every variety of groups that contains a finite non-solvable group contains a
 first-order axiomatizable subformation that is not a variety.

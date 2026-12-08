@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FreeSolubleTestElementKourovka14Problem88Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a3720cd71931b4eefb622060b08fa33383968657010f57e81f5e8e9c5303fee1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d13fe0ff54d0559bcc56b549d44133d8485629f05b8680206b781a5e0bb9c9d0"}
+  ]
+}

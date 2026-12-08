@@ -23,7 +23,6 @@ Mathematical theory of learning from data, including the probabilistic modelling
 
 - [Algorithmic fairness](algorithmic-fairness/README.md)
 - [Algorithmic stability](algorithmic-stability/README.md)
-- [Distribution shift and robustness](distribution-shift-and-robustness-2/README.md)
 - [Transformers and language models](transformers-and-language-models/README.md)
 - [Neural-network control systems](neural-network-control-systems/README.md)
 - [Verification of graph neural networks](graph-neural-network-verification/README.md)
