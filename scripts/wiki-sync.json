@@ -195550,6 +195550,8 @@
 "WantedExt.Probability.threeStateReconstruction_regularTree_aboveKestenStigum": "24c8dba70f1afc6c",
 "WantedExt.QuantumInformation.ProjectorSatisfiabilityWanted.projectorClass_isPartialBooleanAlgebra": "ef4b1ad53b93922b",
 "WantedExt.QuantumInformation.StabilizerCodeStandardFormWanted.stabilizerCode_standardForm": "52b58806c316aa40",
+"WantedExt.QuantumInformation.StabilizerStateCountWanted.stabilizerStateCount": "9f1d9121d08e2ac7",
+"WantedExt.QuantumInformation.StabilizerStateCountWanted.stabilizerStateCount_eq": "f81aace2fb9b65e8",
 "WantedExt.QuantumInformation.pauliTwirl_eq_pauliChannel": "5a00a0b0fa477594",
 "WantedExt.RepresentationTheory.ProfiniteGroupCohomology.CohomologyModel": "2bb39935b8a6fa49",
 "WantedExt.RepresentationTheory.ProfiniteGroupCohomology.coefficient": "9610baf77e487f80",
