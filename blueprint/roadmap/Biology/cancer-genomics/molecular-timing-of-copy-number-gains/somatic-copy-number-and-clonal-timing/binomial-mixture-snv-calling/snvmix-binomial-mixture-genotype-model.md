@@ -8,13 +8,15 @@ with $\mu_k$ the probability that a read from genotype $k$ shows the reference a
 
 $$\gamma_i(k) = \frac{\pi_k \mathrm{Binom}(a_i \mid \mu_k, N_i)}{\sum_{j} \pi_j \mathrm{Binom}(a_i \mid \mu_j, N_i)} .$$
 
-With conjugate priors $\pi \sim \mathrm{Dirichlet}(\delta)$ and $\mu_k \sim \mathrm{Beta}(\alpha_k, \beta_k)$, the parameters are fitted over $T$ training positions by EM, which alternates genotype assignment with the updates of the source's equations (3) and (4), the second printed there with the indicator $I(G_i = k)$ as an exponent,
+With conjugate priors $\pi \sim \mathrm{Dirichlet}(\delta)$ and $\mu_k \sim \mathrm{Beta}(\alpha_k, \beta_k)$, the parameters are fitted over $T$ training positions by EM, which alternates genotype assignment with the updates below, the first of which is the source's equation (3) as in the publisher PDF (Goya et al., *Bioinformatics* 26(6):730 (2010), §2.3),
 
-$$\pi_k^{\mathrm{new}} = \frac{\sum_{i=1}^{T} I(G_i = k) + \delta_k}{\sum_j \bigl(\sum_{i=1}^{T} I(G_i = j) + \delta_j\bigr)}, \qquad \mu_k^{\mathrm{new}} = \frac{\sum_{i=1}^{T} a_i^{I(G_i = k)} + \alpha_k - 1}{\sum_{i=1}^{T} N_i^{I(G_i = k)} + \alpha_k + \beta_k - 2},$$
+$$\pi_k^{\mathrm{new}} = \frac{\sum_{i=1}^{T} I(G_i = k) + \delta_k}{\sum_j \bigl(\sum_{i=1}^{T} I(G_i = j) + \delta_j\bigr)}, \qquad \mu_k^{\mathrm{new}} = \frac{\sum_{i=1}^{T} I(G_i = k)\, a_i + \alpha_k - 1}{\sum_{i=1}^{T} I(G_i = k)\, N_i + \alpha_k + \beta_k - 2},$$
 
 until the complete-data log-posterior stops increasing. A position is called a variant when $\gamma_i(ab) + \gamma_i(bb)$ is large.
 
 ## Remarks
+
+The page assumes the indicator-weighted form of equation (4). The source prints the indicator as an exponent, $\sum_i a_i^{I(G_i=k)}$ over $\sum_i N_i^{I(G_i=k)}$ (publisher PDF, §2.3; an image in the HTML copies).
 
 **The source's version.**
 
