@@ -8,11 +8,13 @@ For a budget $B \in \mathbb Z_{\ge 0}$ of additional seats, the *capacity expans
 
 $$\min_{t, \mu} \Big\{ \sum_{s \in S} r_{s, \mu(s)} \;:\; \sum_{c \in C} t_c \le B,\ \mu \text{ is stable in } \Gamma_t = \langle S, C, \succ, q + t \rangle \Big\}.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses only finite sets and strict orders.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 

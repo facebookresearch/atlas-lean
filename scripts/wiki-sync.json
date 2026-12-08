@@ -114245,6 +114245,7 @@
 "MathlibExt.GameTheory.RepeatedPrisonersDilemma.Payoffs.symmetricGame_stage_isNash_iff": "588b11bc4ba7504a",
 "MathlibExt.GameTheory.RepeatedPrisonersDilemma.oneShotIncentives_iff": "108a0120ff523613",
 "MathlibExt.GameTheory.RepeatedPrisonersDilemma.value_bellman": "df240eb522c4a3cd",
+"MathlibExt.GameTheory.SchoolChoiceCapacityExpansionWanted.schoolChoiceCapacityExpansion": "b4ee85700707bf74",
 "MathlibExt.GameTheory.SelfishRouting.IsPricedWardrop": "6414145cebcd6ffd",
 "MathlibExt.GameTheory.SelfishRouting.RoutingInstance": "ee632307cf4059c7",
 "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.IsFeasible": "f3506dbdda7508ef",
