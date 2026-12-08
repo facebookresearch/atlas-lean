@@ -14,3 +14,11 @@
 - [Module-SIS solutions are SIS solutions of the expanded matrix](module-sis-as-structured-sis.md)
 - [Micciancio–Regev combining step: uniform SIS queries from Gaussian lattice samples](micciancio-regev-combining-step.md)
 - [Short integer solutions exist when $\beta \ge \sqrt{m}\, q^{n/m}$](existence-of-short-integer-solutions.md)
+
+- [Lwe Coin Positions](lwe-coin-positions.md)
+
+- [Binary From Coins](binary-from-coins.md)
+
+- [Error From Coins](error-from-coins.md)
+
+- [Residue From Coins](residue-from-coins.md)

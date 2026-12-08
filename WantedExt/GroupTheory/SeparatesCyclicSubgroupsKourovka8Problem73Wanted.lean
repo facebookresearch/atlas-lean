@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.SeparatesCyclicSubgroupsKourovka8Problem73Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.73 (J. G.
-Thompson). UnsolvedMath record UM-00700521 (`KOU-8.73`), dataset ulamai/UnsolvedMath v1.8.0.
+Thompson). UnsolvedMath record UM-00700521 (`KOU-8.73`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Cyclic subgroups are `Subgroup.zpowers a`; `B^g = g⁻¹ B g = ⟨g⁻¹ b g⟩`. The target is the "if and
 only if" over all finite groups `G : Type`. The direction "separates ⇒ no non-trivial cyclic normal
