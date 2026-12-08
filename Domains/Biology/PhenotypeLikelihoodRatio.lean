@@ -105,10 +105,11 @@ private theorem rankingScore_bounds (p a b : ℝ) (hp : p ∈ Icc (0 : ℝ) 1)
     And.intro (div_nonneg hn hd) (div_le_one_of_le₀ (le_add_of_nonneg_right ht) hd)
 
 private theorem conditionalProbability_biInter {Ω ι : Type*} [MeasurableSpace Ω]
-    [DecidableEq ι] (μ : Measure Ω) (B : Set Ω) (x : ι → Set Ω) (s : Finset ι)
+    (μ : Measure Ω) (B : Set Ω) (x : ι → Set Ω) (s : Finset ι)
     (hi : iIndepSet (fun i : s => x i) μ[|B]) :
     conditionalProbability μ (⋂ i ∈ s, x i) B =
       ∏ i ∈ s, conditionalProbability μ (x i) B := by
+  classical
   have he : (⋂ i : s, x i) = ⋂ i ∈ s, x i := by
     ext ω
     simp
