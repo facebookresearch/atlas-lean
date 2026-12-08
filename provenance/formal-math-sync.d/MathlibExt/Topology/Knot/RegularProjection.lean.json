@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/Knot/RegularProjection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5df37daa2f70cef908aae20a039ae38db18829573d027b987a9a78237fe8c8b3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "c6f5038d246b197ad35f7a43cc5b919ebe5f7586", "upstream_sha256": "c6651fa57054ecca1554ab9ba8aea350ba6f09df9de4abe165a5a05c2d87a831"}
-  ]
-}
