@@ -5,6 +5,7 @@
 - [Clonal interference](clonal-interference.md)
 
 - [A finite haploid selection–recombination Wright–Fisher chain](two-locus-finite-wright-fisher-with-selection-an.md)
+- [Two-locus haploid Wright–Fisher chain with multiplicative selection](two-locus-haploid-wright-fisher-chain.md)
 - [Zero-recombination fixation exclusivity for alleles in repulsion](hill-robertson-deficit-definition-and-r-0-lemmas.md)
 - [Establishment interval at the nose of the fitness distribution](establishment-interval-at-the-nose.md)
 - [Speed of adaptation under beneficial mutation-selection balance](speed-of-adaptation-under-mutation-selection-balance.md)

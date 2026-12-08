@@ -24,6 +24,7 @@
 
 - [Tame character of the inertia group at a maximal ideal](exists-monoid-hom-inertia-residue-field.md)
 - [The tame inertia quotient through Kummer theory](tame-inertia-through-kummer-theory.md)
+- [Proof of the tame inertia quotient through Kummer theory](tame-inertia-through-kummer-theory-proof/README.md)
 - [Compatibility of the tame character in towers](tame-character-in-towers.md)
 
 ## The different through the ramification groups
