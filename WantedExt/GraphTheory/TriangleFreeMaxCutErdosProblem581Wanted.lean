@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.TriangleFreeMaxCutErdosProblem581Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #581, https://www.erdosproblems.com/581 (status
-SOLVED). UnsolvedMath record UM-30006939 (`EP-581`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006939 (`EP-581`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite; a bipartite subgraph is `H ≤ G` with `H.IsBipartite`. 'Determine `f(m)`' is
 formalized as Alon's resolution `f(m) = m/2 + Θ(m^{4/5})`, with constants for every `m`, as on the

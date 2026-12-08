@@ -1,4 +1,4 @@
-# Skresanov's counterexample to Kourovka Problem 19.67
+# Negation of Kourovka Problem 19.67, as a statement
 
 There exist a finite set $\Omega$, a
 solvable subgroup $G$ of the symmetric group $\mathrm{Sym}(\Omega)$, and a composition factor $S$
