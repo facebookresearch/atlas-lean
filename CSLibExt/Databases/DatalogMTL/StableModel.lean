@@ -169,8 +169,9 @@ here half ($I = H$), default negation reads $T$. -/
 def Rule.FiresCorrectly (r : Rule) (I T : Interpretation) (t : ℚ) : Prop :=
   (∀ a ∈ r.pos, a.Holds I t) → (∀ a ∈ r.neg, ¬ a.Holds T t) → r.head.toMetric.Holds I t
 
-/-- Here-and-there models of a finite program and bounded dataset. Facts hold in `H`; rules
-are checked in both worlds at every time. Repeated facts and rules have no semantic effect. -/
+/-- Here-and-there models of a finite program and bounded dataset. At every rational time $t$,
+every atom true in $H(t)$ is also true in $T(t)$. Facts hold in `H`; rules are checked in both
+worlds at every time. Repeated facts and rules have no semantic effect. -/
 def HTModel (P : List Rule) (D : List Fact) (H T : Interpretation) : Prop :=
   H ≤ T ∧ (∀ f ∈ D, ∀ t ∈ f.span.toInterval, f.atom ∈ H t) ∧
     ∀ r ∈ P, ∀ t, r.FiresCorrectly H T t ∧ r.FiresCorrectly T T t
