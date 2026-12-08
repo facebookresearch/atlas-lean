@@ -36768,6 +36768,7 @@
 "Cslib.Complexity.PCP.TwoProverGame": "7263ee0c75ae8004",
 "Cslib.Complexity.PCP.TwoProverGame.isGreatest_shared_randomness": "a3a3e2d2fb633cf3",
 "Cslib.Complexity.PCP.TwoProverGame.isGreatest_successProb": "4795a7aaf4cc0473",
+"Cslib.Complexity.PCP.TwoProverGame.isGreatest_successProb_and_shared_randomness": "f65f789dbb04c76e",
 "Cslib.Complexity.PCP.TwoProverGame.successProb": "739f9e56dbe0c324",
 "Cslib.Complexity.PCP.TwoProverGame.successProb_of_questionLaw_eq_pure": "de47436be5bd3815",
 "Cslib.Complexity.PCP.TwoProverGame.value": "b26a2b8ec71dda6a",
