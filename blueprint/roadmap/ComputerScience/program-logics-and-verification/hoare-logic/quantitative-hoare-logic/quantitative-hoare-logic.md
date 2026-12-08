@@ -15,11 +15,13 @@ Commands, expressions and states are those of the [timed big-step semantics of I
 
 The added $1$ pays for $\mathtt{skip}$, for an assignment and for each evaluation of a guard; the loop rule needs no separate variant, since the invariant potential decreases with every iteration. Potentials in assertions are the program-logic form of the [potential method of amortized analysis](../../../data-structures/amortized-analysis/README.md); [Nielson's calculus](../../expected-run-time-calculus/nielsons-calculus-for-run-time-bounds.md) is a related logic for orders of magnitude.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Timed big-step semantics of IMP with integer states](big-step-semantics-of-imp-with-execution-time.md)
 
-## Proof depends on
+Proof prerequisites:
 
 Definition only; no proof prerequisites.
 
