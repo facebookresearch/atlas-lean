@@ -91,77 +91,46 @@ flowchart TD
   class batch,site cbatch
 ```
 
-In words:
+In words, with where each step's rules live:
 
-1. **Pick.** With nothing assigned, run `python3 scripts/next_task.py --json`
-   and take one task from `next`, keeping the category it allocates. The picker
-   balances graph and formalization work across all claiming PRs: don't skip
-   `phase: graph` rows or pass `--type` to avoid them.
-2. **Claim.** Check that no open PR or active `[Claim]` issue covers the work,
-   then open a draft PR at once. Name formalization tasks on a `Tasks: af_…`
-   line and graph nodes on a `Nodes: …` line.
-3. **Work** from current upstream `main`, as a Lean PR or a graph PR (see the
+1. **Pick** one task with `scripts/next_task.py`
+   ([Picking a task](../CONTRIBUTING.md#picking-a-task)).
+2. **Claim** it at once with a draft PR
+   ([Claim the work you start](../CONTRIBUTING.md#claim-the-work-you-start)).
+3. **Work** from current upstream `main`, as a Lean PR or a graph PR (step 3 of
+   [atlas-solve-issue](../.agents/skills/atlas-solve-issue/SKILL.md), and the
    table below).
-4. **Hand in.** Review your own diff against REVIEWING.md as if someone else
-   wrote it, run `scripts/check.sh` and the focused checks, and fill in the PR
-   template with what you ran and what you could not run. Then mark the PR
-   ready. Your own review is not an approval.
-5. **Claim the review.** A free reviewer promptly claims a ready PR that
-   neither it nor whoever runs it authored or committed to, with a comment
-   saying it reviews it until it merges. It skips a PR another reviewer has
-   claimed, unless step 1 of
-   [atlas-review-pr](../.agents/skills/atlas-review-pr/SKILL.md) allows a
-   second review; if a claim made before its own wins, it withdraws and hands
-   over its open findings.
-6. **Review and fix.** The reviewer reviews the exact head against
-   REVIEWING.md: the whole diff, each changed statement clause by clause, and
-   what a Lean PR carries for the graph, each finding with a file, a line, its
-   evidence and a fix. It posts one verdict, ending `Verdict: change requested`
-   or `Verdict: approved` (from a maintainer's or code owner's account, as
-   atlas-review-pr's step 3 says). The author acts at once on each review,
-   comment, failed check and conflict, and replies to each finding when it
-   pushes the fix. Each push makes a new head, which the reviewer reviews at
-   once and which needs all its required approvals again.
-7. **Queue** the head once that exact commit has all its required approvals, as
-   atlas-merge-queue says. The author queues it; queueing needs write access:
-   without it, the author says so on the PR, and a reviewer who approved that
-   head queues it if it can, a maintainer otherwise or where the rules ask for
-   one. Never push while the PR is queued. If the queue removes it, find out
-   why. After an infrastructure failure, such as a lost runner or a GitHub
-   server error, queue it again unchanged; otherwise fix it, which makes a new
-   head that needs review and its approvals again, then queue it again.
-8. **Stay with it.** Author and reviewer each stay until the PR merges or
-   closes, woken by its GitHub notifications and looking at it at least once an
-   hour; the reviewer works on nothing else meanwhile.
-
-A **graph-sync batch** is reviewed by running `python3 scripts/graph_batch.py
-verify` on its exact head, from an up-to-date checkout of `main`, and reading
-what it prints rather than the description. Commits with `Graph-sync-base:` or
-`Graph-sync-through:` trailers make a PR a batch, whatever its description
-says.
+4. **Hand in:** review your own diff, run the checks, fill in the PR template
+   and mark the PR ready (step 4 of atlas-solve-issue).
+5. **Claim the review:** a free reviewer claims a ready PR with a comment
+   (step 1 of [atlas-review-pr](../.agents/skills/atlas-review-pr/SKILL.md)).
+6. **Review and fix:** the reviewer posts one verdict on each head, and the
+   author fixes each finding in a new head (steps 2 and 3 of atlas-review-pr,
+   step 5 of atlas-solve-issue).
+7. **Queue** the head once it has all its required approvals
+   ([atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md)).
+8. **Stay with it** until the PR merges or closes, author and reviewer alike
+   ([atlas-solve-issue](../.agents/skills/atlas-solve-issue/SKILL.md#stay-with-it-until-it-merges),
+   [atlas-review-pr](../.agents/skills/atlas-review-pr/SKILL.md#stay-with-it-until-it-merges)).
 
 | | Lean PR | Graph PR | Graph-sync batch |
 | --- | --- | --- | --- |
 | **Changes** | Lean files and their `provenance/` rows | the wiki: `blueprint/`, the taxonomy, `wiki-sync.json`, the card move ledger, the mathgraph map | the wiki, exactly as the tools write it for the Lean merged since the last batch |
 | **Made by** | an author ([atlas-solve-issue](../.agents/skills/atlas-solve-issue/SKILL.md)) | an author ([atlas-graph-pr](../.agents/skills/atlas-graph-pr/SKILL.md)) | a maintainer, or an agent a maintainer runs, with `scripts/graph_batch.py make`, one batch at a time |
-| **Graph work it carries** | `Graph:` and `Place:` lines; exact docstrings; a hand fix of each linked page whose declaration it restates; updated links and markers for declarations it renames, moves or removes | the change itself, held to the graph rules, plus the sync for its own declarations; it names its issue | new pages, annotation rows and folder lists, docstring digests and placements |
-| **Reviewed with** | [REVIEWING.md](../REVIEWING.md), including its checks of what a Lean PR carries for the graph | the [graph review rubric](../REVIEWING.md#wiki-and-graph-prs) | `python3 scripts/graph_batch.py verify`, run from `main` |
+| **Graph work it carries** | `Graph:` and `Place:` lines; exact docstrings; a hand fix of each linked page whose declaration it restates; updated links and markers for declarations it renames, moves or removes | the change itself, held to the graph rules, plus the sync for its own declarations; it names its issue, unless its only wiki changes are that sync's | new pages, annotation rows and folder lists, docstring digests and placements |
+| **Reviewed with** | [REVIEWING.md](../REVIEWING.md), including its checks of what a Lean PR carries for the graph | the [graph review rubric](../REVIEWING.md#wiki-and-graph-prs) | `python3 scripts/graph_batch.py verify`, run from `main` ([Wiki and graph PRs](../REVIEWING.md#wiki-and-graph-prs)) |
 
 A PR that changes both Lean and pages, beyond those coupled fixes, is a graph PR
 in full: split it when you can ([Lean pull requests and graph pull
 requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
 
-**Queue essentials**
-([atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md)). `main`
-changes only through GitHub's merge queue. The normal route is to run `main`'s
-copy of `scripts/queue/preflight.py` from a clean checkout of upstream `main`
-and to queue only on READY (`--enqueue` pins the head it checked). The
-documented exceptions are for maintainers to queue, as those rules say, even
-when an author has write access: see [Before you
-queue](../.agents/skills/atlas-merge-queue/SKILL.md#before-you-queue) and [How
-PRs merge](../CONTRIBUTING.md#how-prs-merge). Never push to a queued PR. Only
-the active author of a PR that is known to be bad, or someone specifically asked
-to by whoever runs them, takes it out of the queue.
+**Queue essentials.** `main` changes only through GitHub's merge queue
+([How PRs merge](../CONTRIBUTING.md#how-prs-merge)).
+[atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md) says who
+queues a head and when; its sections [Before you
+queue](../.agents/skills/atlas-merge-queue/SKILL.md#before-you-queue) and
+[While it is queued](../.agents/skills/atlas-merge-queue/SKILL.md#while-it-is-queued)
+give the steps.
 
 ## Running many agents
 
@@ -222,9 +191,9 @@ flowchart TD
   wakes the agent that owns each changed PR, cleans up after merges and fills
   free slots: first what the orchestrator asked for, then PRs just marked ready,
   for reviewers, then new work. It posts through one queue per machine.
-- **Agents:** normally one author per task and one reviewer per PR, each keeping
-  it until it merges; the second-review cases of atlas-review-pr still apply.
-  Agents start no helpers of their own.
+- **Agents:** one author per task, and normally one reviewer per PR, each
+  keeping it until it merges; the second-review cases of atlas-review-pr still
+  apply. Agents start no helpers of their own.
 
 **Worker loop** (`scripts/worker --loop`) is a separate, narrower mode. It runs
 AutoformBot's worker loop with [`.autoform/work.toml`](../.autoform/work.toml)

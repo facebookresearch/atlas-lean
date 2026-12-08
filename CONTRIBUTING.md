@@ -41,8 +41,9 @@ to help:
   workflows, [`AGENTS.md`](AGENTS.md) and the skills in `.agents/skills/`
   follow the steps below. A code owner (`.github/CODEOWNERS`) approves a
   change to `.github/`, the scripts the required checks run, `CONTRIBUTING.md`,
-  `REVIEWING.md`, `AGENTS.md`, `.agents/`, `.claude/` or `.autoform/`: these
-  files steer CI, the automated reviews and the agents that work here.
+  `docs/contributing/`, `docs/atlas-workflows.md`, `REVIEWING.md`,
+  `AGENTS.md`, `.agents/`, `.claude/` or `.autoform/`: these files steer CI,
+  the automated reviews and the agents that work here.
   Agent-facing skills for work specific to ATLAS go in `.agents/skills/`.
   Human-facing skills, which people install with AutoformBot and call by name,
   such as `/autoform:setup`, go in
@@ -251,9 +252,25 @@ requests name.
   Place: MathlibExt/Algebra/Ring/Idempotents -> Algebra/rings-and-fields
   ```
 
+  Write it as a plain line of the description, as the `Graph:` line is: the
+  batch reads only the lines that GitHub shows as plain text, none in a code
+  block, a list, a quotation or a comment. Give a line to each new module of
+  the libraries the explorer shows (`MathlibExt`, `CSLibExt`, `PhyslibExt`,
+  `Domains` and `WantedExt`, not their test libraries) that no placement
+  covers yet, neither its own nor its folder's, unless it takes declarations
+  only of modules that `scripts/taxonomy.json` on `main` already places, by
+  their own entry or their folder's, all in one place: the batch gives it that
+  place, and a line naming another place would leave it unplaced, as its moved
+  pages already sit there. The batch reads the line once the pull request has
+  merged ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)), so
+  write it before then and don't edit the description afterwards: the batch
+  leaves out every `Place:` line of a description edited after the merge. It
+  also leaves out, with a note, one for a module whose pages are already
+  outside the topic it names: moving them is a graph pull request's. Leave
+  `scripts/taxonomy.json` as it is.
   [`Place:` lines in detail](docs/contributing/graph-in-pull-requests.md#place-lines-in-detail)
-  says how to write the line, which modules need one, and why it must be
-  written before the merge and the description left alone afterwards.
+  gives a topic's form and folder, and where the batch puts a module that has
+  no line.
 - **A docstring states what its declaration states.** Give the docstring of each
   documented declaration the pull request adds or changes exactly what the
   declaration states, every hypothesis and convention that changes the meaning

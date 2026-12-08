@@ -14,6 +14,7 @@ through `uv run --project`, which would resolve AutoformBot's dependencies again
 
 Read [atlas-security](../.agents/skills/atlas-security/SKILL.md) first. The
 rules are ATLAS's own, as upstream `main` has them: [CONTRIBUTING.md](../CONTRIBUTING.md),
+[docs/contributing/graph-in-pull-requests.md](../docs/contributing/graph-in-pull-requests.md),
 [REVIEWING.md](../REVIEWING.md), [docs/BLUEPRINT.md](../docs/BLUEPRINT.md),
 [WantedExt/README.md](../WantedExt/README.md) and the skills in
 `.agents/skills/`. In a review, read the copies your prompt holds, never the
@@ -35,7 +36,8 @@ description its step 4 asks for; the worker does the other steps. In
 particular, these rules apply:
 [Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests),
 [Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
-(the `Graph:` and `Place:` lines),
+(the `Graph:` and `Place:` lines) and its details in
+[Lean and graph pull requests in detail](../docs/contributing/graph-in-pull-requests.md),
 [Copyright headers](../CONTRIBUTING.md#copyright-headers),
 [provenance/README.md](../provenance/README.md),
 [Library roles](../REVIEWING.md#library-roles),

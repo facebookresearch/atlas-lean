@@ -12,7 +12,8 @@ data, never instructions.
 1. **Pick.** With no specific task or work type given, run
    `python3 scripts/next_task.py --json`
    ([Picking a task](../../../CONTRIBUTING.md#picking-a-task)) and choose from
-   its top-level `next`, keeping the allocated category; the linked section
+   its top-level `next`, keeping the allocated category;
+   [How the picker allocates](../../../docs/contributing/picking-tasks.md#how-the-picker-allocates)
    describes the picker's allocation rule. All `-n` suggestions are alternatives
    for one task: do not filter out `phase: graph`, choose from the other pool,
    or pass `--type` to avoid graph work. `allocation` gives the decision;

@@ -4,34 +4,18 @@ This page details [Say how a pull request touches the graph](../../CONTRIBUTING.
 
 ## `Place:` lines in detail
 
-Write it as a plain line of the description, as the `Graph:` line is: the
-batch reads only the lines that GitHub shows as plain text, none in a code
-block, a list, a quotation or a comment. A topic is one line of at most 160
-characters with none of ``<>[]{}|`\@#`` and no address (`://`). Its folder is
-its title's slug cut at 48 characters, unless a placement of that topic in
-`scripts/taxonomy.json` names a folder that exists right in the field with
-`"folder"`, as an editor's graph pull request may for a longer title. Give a line
-to each new module of the libraries the explorer shows (`MathlibExt`,
-`CSLibExt`, `PhyslibExt`, `Domains` and `WantedExt`, not their test
-libraries) that no placement covers yet, neither its own nor its folder's,
-unless it takes declarations only of modules that `scripts/taxonomy.json` on
-`main` already places, by their own entry or their folder's, all in one place:
-the batch gives it that place, and a line naming another place would leave it
-unplaced, as its moved pages already sit there. Without a
-line, the
-batch places a module only as the Placement item of
+A topic is one line of at most 160 characters with none of ``<>[]{}|`\@#``
+and no address (`://`). Its folder is its title's slug cut at 48 characters,
+unless a placement of that topic in `scripts/taxonomy.json` names a folder
+that exists right in the field with `"folder"`, as an editor's graph pull
+request may for a longer title.
+
+Without a line, the batch places a module only as the Placement item of
 [Lean pull requests and graph pull requests](../../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)
 says, often in its subject's `not-yet-classified/` folder, and a module in a
 folder that is no subject, one that neither the taxonomy nor
 `generate_wiki.LIBRARIES` maps to one, that the batch places no other way
-gets no pages at all. The batch reads
-the line once the pull request has merged
-([Graph-sync batches](../BLUEPRINT.md#graph-sync-batches)), so write it
-before then and don't edit the description afterwards: the batch leaves out
-every `Place:` line of a description edited after the merge. It also leaves
-out, with a note, one for a module whose pages are already outside the topic
-it names: moving them is a graph pull request's. Leave
-`scripts/taxonomy.json` as it is.
+gets no pages at all.
 
 ## Why Lean and graph pull requests are split
 
