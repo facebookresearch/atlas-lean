@@ -21,7 +21,9 @@ restricted test instance. In the free group on one generator, the empty word sol
 non-restricted instance and its normalized image is restricted and solvable, while a
 non-restricted unsolvable instance stays unsolvable after normalization. In the free
 group on two generators, the empty word solves a two-pair instance and its normalized
-image is restricted and solvable.
+image is restricted and solvable. A further instance has two nonempty suffixes with a
+nonidentity conjugator and is solved by a nonempty word; its normalized image is also
+restricted and solvable.
 -/
 
 namespace MathlibExtTest.GroupTheory.GroupGeneralizedPostCorrespondenceGpcpLinearTimeEquivalentRestricted
@@ -218,5 +220,38 @@ example : ∃ t : Templates, IsRestricted (applyTemplates t i_sol2) ∧
   obtain ⟨t, u, c, ht, hu, hiff⟩ := gpcp_linearTimeEquivalent_restricted
   exact ⟨t, (ht 2 i_sol2).1,
     (hiff _ 2 A_2 (FreeGroup.closure_range_of _) i_sol2).mp sol2_witness⟩
+
+/-- A solvable instance with two distinct nonempty suffixes. -/
+private def i_suffix : Instance 2 where
+  first := ([(0, false), (1, true)], [(0, true), (1, false)])
+  rest := []
+  leftPrefix := [(0, true)]
+  leftSuffix := [(0, true)]
+  rightPrefix := [(1, true)]
+  rightSuffix := [(1, true)]
+
+example : i_suffix.leftSuffix ≠ [] ∧ i_suffix.rightSuffix ≠ [] := by
+  simp [i_suffix]
+
+example : FreeGroup.lift A_2 (FreeGroup.mk i_suffix.leftSuffix) *
+    (FreeGroup.lift A_2 (FreeGroup.mk i_suffix.rightSuffix))⁻¹ ≠ 1 := by
+  simp [i_suffix, A_2, FreeGroup.lift_mk, mul_inv_eq_one,
+    FreeGroup.of_injective.eq_iff]
+
+example : (FreeGroup.of 0 : FreeGroup (Fin 1)) ≠ 1 :=
+  FreeGroup.of_ne_one 0
+
+/-- The first pair solves the instance with nonempty suffixes. -/
+private theorem suffix_witness : gpcp A_2 i_suffix := by
+  refine ⟨FreeGroup.of (0 : Fin 1), ?_⟩
+  unfold GroupGeneralizedPostCorrespondence.IsSolution i_suffix A_2
+  rw [FreeGroup.lift_apply_of, FreeGroup.lift_apply_of]
+  simp [FreeGroup.lift_mk, mul_assoc]
+
+example : ∃ t : Templates, IsRestricted (applyTemplates t i_suffix) ∧
+    gpcp A_2 (applyTemplates t i_suffix) := by
+  obtain ⟨t, u, c, ht, hu, hiff⟩ := gpcp_linearTimeEquivalent_restricted
+  exact ⟨t, (ht 2 i_suffix).1,
+    (hiff _ 2 A_2 (FreeGroup.closure_range_of _) i_suffix).mp suffix_witness⟩
 
 end MathlibExtTest.GroupTheory.GroupGeneralizedPostCorrespondenceGpcpLinearTimeEquivalentRestricted

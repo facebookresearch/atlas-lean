@@ -17,12 +17,8 @@ public import MathlibExt.GroupTheory.GroupGeneralizedPostCorrespondenceGpcpLinea
 /-!
 # Generalized Post correspondence for a finitely generated group
 
-Bounded restrictions.
-
-The definitions `Instance`, `pairCount`, `gpcp`, `IsRestricted`, `RestrictedInstance`,
-`substitute`, `Templates`, `applyTemplates` and `templateWork` are defined in
-`MathlibExt.GroupTheory.GroupGeneralizedPostCorrespondenceGpcpLinearTimeEquivalentRestricted`,
-and the theorem `gpcp_linearTimeEquivalent_restricted` is proved there.
+Bounded restrictions. Signed-word inputs and normalization by fixed group-word templates are now
+in `MathlibExt.GroupTheory.GroupGeneralizedPostCorrespondenceGpcpLinearTimeEquivalentRestricted`.
 -/
 
 @[expose] public section
