@@ -40,10 +40,13 @@ A faithful binary collider `0 → 2 ← 1` witnesses that a SNP can be marginall
 of disease status and still belong to its unique blanket as a co-parent of an interaction.
 
 Source: B. Han, M. Park and X.-W. Chen, "A Markov blanket-based method for detecting causal
-SNPs in GWAS", BMC Bioinformatics 11 (Suppl. 3) (2010), S5, Definition 1 and Theorem 1,
-https://doi.org/10.1186/1471-2105-11-S3-S5. The uniqueness theorem is attributed there to
-J. Pearl, Probabilistic Reasoning in Intelligent Systems (1988), and I. Tsamardinos and
-C. F. Aliferis (2003). -/
+SNPs in GWAS", BMC Bioinformatics 11 (Suppl. 3) (2010), S5, Methods, "Markov Blanket":
+Theorem 1 (uniqueness under faithfulness), the description of the blanket as parents,
+children and spouses, and the remark that the blanket determines the distribution of `T`,
+https://doi.org/10.1186/1471-2105-11-S3-S5. Faithfulness here is the two-sided notion
+(conditional independence exactly when d-separated); Definition 1 there, as printed, states
+only that every independence entailed by the graph holds in the joint law. The binary
+collider witness is not from that source. -/
 public theorem_wanted markovBlanket_unique {α : Type*} [Fintype α] [Nonempty α]
     (n : ℕ) (b : BayesNet α n) (T : Fin n) (hfaithful : b.Faithful b.joint) :
     (∀ M : Finset (Fin n), IsMarkovBlanket b.joint T M ↔ M = b.markovBlanket T) ∧
