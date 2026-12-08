@@ -2,30 +2,22 @@
 
 Let $C$ be a nonempty closed convex subset of a real Banach space $E$, and let $f:C\to C$ be continuous. If the closure $K=\overline{f(C)}$ in $E$ is compact, then $f(x)=x$ for some $x\in C$. The same statement holds in a complex Banach space with real convexity.
 
-It is the **whole image** that is required to be relatively compact. The image need not be closed, and the domain need be neither compact nor bounded. For example, $f(x)=1/(1+x)$ maps $[0,\infty)$ into itself with image $(0,1]$; its compact image closure is $[0,1]$.
+It is the **whole image** that is required to be relatively compact. The image need not be closed, and the domain need be neither compact nor bounded.
 
 Convex combinations use real coefficients. The closed convex hull of a set is the smallest closed convex set containing it. The ambient norm supplies the topology; completeness refers to the corresponding metric.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convex set](../../../Geometry/convex-geometry/convex-set.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 - [Continuous map](../../../Topology/topological-spaces/continuous-map.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Schauder–Tychonoff fixed-point theorem](schauder-tychonoff.md)
 - [Compactness is equivalent to completeness and total boundedness](../../../Topology/uniform-spaces/compact-iff-complete-totally-bounded.md)
-
-## Proof
-
-In a Banach space the closed convex hull of a compact set is compact. Indeed, for every $\varepsilon>0$ take a finite $\varepsilon$-net $A\subseteq K$. Replacing each point of a convex combination by a nearby point of $A$ changes the combination by at most $\varepsilon$ in norm. The finite polytope $\operatorname{conv}(A)$ is compact (the continuous image of a simplex), so another finite $\varepsilon$-net covers it. This gives finite nets of radius $2\varepsilon$ for $\operatorname{conv}(K)$. Its closure is totally bounded and, being closed in a Banach space, complete, hence compact.
-
-Set $H=\overline{\operatorname{conv}}(K)$. Since $C$ is closed and convex and contains $f(C)$, it contains $K$ and then $H$. The set $H$ is nonempty, compact and convex, and
-
-$$ f(H)\subseteq f(C)\subseteq K\subseteq H\subseteq C. $$
-
-Apply the Schauder–Tychonoff theorem to this invariant compact convex subset, not to all of $C$. The restriction $f|_H:H\to H$ is a continuous self-map, so it has a fixed point, which belongs to $C$. Completeness was used for compactness of $H$, not for the fixed-point step on $H$.
 
 ## Sources
 
