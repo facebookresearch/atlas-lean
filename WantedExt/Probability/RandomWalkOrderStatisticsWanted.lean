@@ -26,9 +26,11 @@ including the initial zero and retaining multiplicities. Its first entry is the 
 maximum and its second entry is the second-largest position. The second component records
 the nonnegative differences between consecutive descending statistics.
 
-These are pointwise definitions with no distributional assumptions. Lean increment `X i`
-is the page's `X_{i+1}`, statistic rank `k` is the page's rank `k + 1`, and gap rank `k`
-is the page's `d_{k+1,n}`.
+These are pointwise definitions with no distributional assumptions. Schehr and Majumdar define the
+ranked positions and successive gaps for continuous symmetric jumps; Majumdar, Mounaix and Schehr
+study the first gap. Here equal positions are retained and no jump law is required. Lean increment
+`X i` is the page's `X_{i+1}`, statistic rank `k` is the page's rank `k + 1`, and gap rank `k` is
+the page's `d_{k+1,n}`.
 
 Sources: G. Schehr and S. N. Majumdar, *Universal order statistics of random walks*,
 Phys. Rev. Lett. 108 (2012), 040601, https://doi.org/10.1103/PhysRevLett.108.040601;
