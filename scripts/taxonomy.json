@@ -26083,6 +26083,7 @@
   "WantedExt/Biology/TwoAlternativeForcedChoiceWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/TwoBoundaryWienerDiffusionWanted": {"to": "Biology/mathematical-neuroscience", "title": "Brain and cognitive science"},
   "WantedExt/Biology/TwoCopyVsSingleCopyRescueWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/TwoDimensionalPatlakKellerSegelWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains"},
   "WantedExt/Biology/TwoDoseMeaslesThresholdWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Two-dose vaccination measles model"},
   "WantedExt/Biology/TwoVariantLogisticWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Two-variant logistic replacement and the selection coefficient"},
   "WantedExt/Biology/UltrasingularSelfSimilarWanted": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
