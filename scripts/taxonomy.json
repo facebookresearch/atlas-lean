@@ -25888,7 +25888,7 @@
   "WantedExt/Chemistry/SelfiesChainGrammarWanted": {"to": "Chemistry/chemical-informatics-and-molecular-design", "title": "Molecular string representations"},
   "WantedExt/Chemistry/TaylorArisDispersionWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "WantedExt/Chemistry/TetrahedralConfigurationWanted": {"to": "Chemistry/chemical-informatics-and-molecular-design", "title": "Organic structure and stereochemistry", "folder": "organic-stereochemistry"},
-  "WantedExt/Chemistry/WaterRemovalSolidsFractionWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Food science: measuring and processing a food mixture"},
+  "WantedExt/Chemistry/WaterRemovalSolidsFractionWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Food science: measuring and processing a food mixture", "folder": "food-composition-and-processing"},
   "WantedExt/Combinatorics/AcceleratedZeckendorfGameWanted": {"to": "GameTheory/combinatorial-games", "title": "Accelerated Zeckendorf game"},
   "WantedExt/Combinatorics/AccessibleSetsWanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Accessible sets and diffsequences"},
   "WantedExt/Combinatorics/Additive/AlternatingSumDifferenceDominatedWanted": {"to": "Combinatorics/additive-combinatorics/more-sums-than-differences", "title": "Alternating sum- and difference-dominated sets"},
