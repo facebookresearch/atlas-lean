@@ -134,7 +134,8 @@ theorem monotoneOn_log_sub_pade :
     field_simp
     ring
 
-/-- **Monotonicity of 2x log x + 1 − x².** The function 2x log x + 1 − x² is antitone on (0, ∞). -/
+/-- **Monotonicity of 2x log x + 1 − x².** The function $x \mapsto 2x\log x + 1 - x^2$ is antitone
+on $(0, \infty)$. -/
 theorem antitoneOn_two_mul_mul_log_add_one_sub_sq :
     AntitoneOn (fun x : ℝ => 2 * x * log x + 1 - x ^ 2) (Set.Ioi 0) := by
   refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ioi 0)
@@ -369,10 +370,12 @@ theorem aemeasurable_cellCount [Finite ι] [DecidableEq ι] {X : ℕ → Ω → 
     (Measurable.of_discrete (f := fun j : ι => if j = i then (1 : ℝ) else 0)).comp_aemeasurable
       (hX k)
 
-/-- **Chi-square limit of the deviance for a simple null.** For i.i.d. categorical observations with
-cell probabilities `pᵢ > 0` on `k ≥ 2` cells, the deviance
-`Dₙ = ∑ᵢ 2 (Nᵢ log (Nᵢ / (n pᵢ)) - (Nᵢ - n pᵢ))` of the cell counts converges in distribution to
-`χ²_{k-1}`. -/
+/-- **Chi-square limit of the deviance for a simple null.** Let $X_0, X_1, \dots$ be mutually
+independent, identically distributed observations on a probability space taking values in a finite
+set of $k$ cells, with $P(X_0 = i) = p_i > 0$, and let $N_i$ be the count of cell $i$ among the
+first $n$ observations. If $k \ge 2$, the deviance
+$D_n = \sum_i2\big(N_i\log(N_i/(np_i)) - (N_i - np_i)\big)$ converges in distribution to the
+chi-square law with $k - 1$ degrees of freedom. -/
 theorem tendstoInDistribution_devianceStatistic [DecidableEq ι] {X : ℕ → Ω → ι} {p : ι → ℝ}
     (hX0 : ∀ i, P.real (X 0 ⁻¹' {i}) = p i) (hpos : ∀ i, 0 < p i)
     (hindep : iIndepFun X P) (hident : ∀ k, IdentDistrib (X k) (X 0) P P)

@@ -334,9 +334,10 @@ theorem irlsStep_eq_self_iff_score_eq_zero {score : (k → ℝ) → k → ℝ}
 
 /-! ### The canonical link produces the Hessian identity -/
 
-/-- **Derivative of the canonical score.** If `mean` has derivative `weight` at every linear
-predictor value (for a canonical link, `mean = b'` and `weight = b''`), then the canonical score
-`β′ ↦ Xᵀ (y - μ(Xβ′))` has derivative `-Xᵀ W(β) X` at `β`, with `μ` applied coordinatewise. -/
+/-- **Derivative of the canonical score.** For a design $X$, responses $y$ and coefficients $\beta$,
+if $\mu$ has derivative $V(\eta_i)$ at every $\eta_i = (X\beta)_i$, then
+$\beta' \mapsto X^\top(y - \mu(X\beta'))$ has derivative $-X^\top W(\beta)X$ at $\beta$, with
+$W(\beta) = \operatorname{diag}(V(\eta_i))$. -/
 theorem hasFDerivAt_canonicalScore (β : k → ℝ)
     (hmean : ∀ i, HasDerivAt mean (weight ((X *ᵥ β) i)) ((X *ᵥ β) i)) :
     HasFDerivAt (fun β' => Xᵀ *ᵥ (y - fun i => mean ((X *ᵥ β') i)))

@@ -570,14 +570,15 @@ theorem integral_falseDiscoveryProportion_bhRejections_le_of_arbitrary_dependenc
 
 /-! ### Positive regression dependency on the true nulls (PRDS) -/
 
-/-- **Positive regression dependence on a subset.** PRDS on `H0` (Benjamini–Yekutieli 2001, §2.2),
-stated for the p-value vector `P = (p 0, …, p (m - 1))`: for every true null `i ∈ H0` and every
-measurable increasing set `D ⊆ ℝ^m` (`IsUpperSet D` for the coordinatewise order), the conditional
-probability `x ↦ P(P ∈ D | p i = x)` has a nondecreasing version. The conditional probability is
-Mathlib's regular conditional distribution `condDistrib P (p i) μ`, which is determined only up to
-`μ.map (p i)`-null sets, hence the "version" (`=ᵐ`) quantifier. Larger p-values are less
-significant, so `D` increasing means "closed under making p-values larger". It is stated for a
-nonzero finite measure, with equality of versions understood under the pushforward of μ by pᵢ. -/
+/-- **Positive regression dependence on a subset.** On a nonzero finite measure space, p-values
+$p_1, \dots, p_m$ are positively regression dependent on a subset $H_0$ (PRDS) if, for every
+$i \in H_0$ and every measurable increasing set $D \subseteq \mathbb{R}^m$,
+$x \mapsto P((p_1, \dots, p_m) \in D \mid p_i = x)$ has a nondecreasing version (a version of the
+regular conditional distribution, determined up to null sets of the law of $p_i$). Larger p-values
+being less significant, this is positive dependence.
+
+Source: Y. Benjamini and D. Yekutieli, "The control of the false discovery rate in multiple testing
+under dependency", *Annals of Statistics* 29 (2001), 1165–1188. -/
 def IsPRDSOn {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ] [NeZero μ]
     (p : Fin m → Ω → ℝ) (H0 : Finset (Fin m)) : Prop :=
   ∀ i ∈ H0, ∀ D : Set (Fin m → ℝ), MeasurableSet D → IsUpperSet D →
@@ -749,10 +750,10 @@ theorem isPRDSOn_empty {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFi
   intro i hi
   simp at hi
 
-/-- **Deterministic positive dependence is positive regression dependence.** If for each true null
-`i` the whole p-value vector is a coordinatewise nondecreasing function `F` of `p i`, then `p` is
-PRDS on `H0`: the conditional probability of an increasing set is the indicator of the upper set
-`F ⁻¹' D`. -/
+/-- **Deterministic positive dependence is positive regression dependence.** On a nonzero finite
+measure space, let the p-values be measurable, and suppose for each $i \in H_0$ the whole vector
+$(p_1, \dots, p_m)$ is a coordinatewise nondecreasing function of $p_i$. Then the p-values are PRDS
+on $H_0$. -/
 theorem isPRDSOn_of_monotone_comp {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsFiniteMeasure μ] [NeZero μ]
     (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i)) (H0 : Finset (Fin m))
@@ -980,11 +981,10 @@ private theorem integral_bh_contribution_le_of_isPRDSOn {Ω : Type*} [Measurable
       linarith
     _ = q / m := mul_one _
 
-/-- **False discovery rate control of Benjamini–Hochberg under positive regression dependence.** If
-the p-values are PRDS on the set `H0` of true nulls (`IsPRDSOn`) and every true-null p-value is
-valid (super-uniform: `μ {p i ≤ t} ≤ t` for `t ∈ [0, 1]`), then the unmodified BH procedure at level
-`q ∈ [0, 1]` has false discovery rate at most `q |H0| / m`. Nothing is assumed about the false-null
-p-values beyond measurability and the joint PRDS condition. (For `m = 0` both sides are `0`.)
+/-- **False discovery rate control of Benjamini–Hochberg under positive regression dependence.** Let
+$p_1, \dots, p_m$ be measurable p-values on a probability space, PRDS on the set $H_0$ of true
+nulls, with every true-null p-value valid ($P(p_i \le t) \le t$ for $t \in [0, 1]$). Then the
+Benjamini–Hochberg procedure at level $q \in [0, 1]$ has false discovery rate at most $q|H_0|/m$.
 
 Source: Benjamini & Yekutieli, *The control of the false discovery rate in multiple testing under
 dependency*, Ann. Statist. 29 (2001), 1165–1188, Theorem 1.2. -/

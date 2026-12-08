@@ -316,8 +316,9 @@ noncomputable def mean (g : G) (j : J) : ℝ := M.librarySize j * M.rate g (M.co
 /-- The probability that gene `g` has count `k` in sample `j`. -/
 noncomputable def countPMF (g : G) (j : J) (k : ℕ) : ℝ := (M.law g).pmf (M.mean g j) k
 
-/-- **Likelihood of a count matrix.** The likelihood of a count matrix `Y`, the counts being
-independent across genes and samples: the product of the entry masses. -/
+/-- **Likelihood of a count matrix.** In a count-matrix model with finitely many units and samples,
+the likelihood of a count matrix $Y$ is $\prod_g\prod_jP(Y_{gj})$, the product of the entry masses
+(counts independent across units and samples). -/
 noncomputable def likelihood [Fintype G] [Fintype J] (Y : G → J → ℕ) : ℝ :=
   ∏ g, ∏ j, M.countPMF g j (Y g j)
 

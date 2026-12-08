@@ -623,10 +623,11 @@ theorem integral_falseDiscoveryProportion_storeyBHRejections_le {Ω : Type*}
     _ ≤ q * 1 := mul_le_mul_of_nonneg_left hsum hq
     _ = q := mul_one q
 
-/-- **Expected inverse leave-one-out Storey estimators.** Let p₁,…,pₘ be measurable real random
-variables on a probability space, and H₀ a set of indices. For each i ∈ H₀ assume P(pᵢ ≤ t) ≤ t on
-[0,1] and independence of pᵢ from the joint vector (pⱼ)ⱼ≠ᵢ. For 0 ≤ λ < 1 let π̂⁽ⁱ⁾ be the plus-one
-Storey estimator after replacing pᵢ by 0. Then ∑ᵢ∈H₀ E[1/π̂⁽ⁱ⁾] ≤ m. -/
+/-- **Expected inverse leave-one-out Storey estimators.** Let $p_1, \dots, p_m$ be measurable
+p-values on a probability space, each true-null p-value valid and independent of the other p-values,
+$0 \le \lambda < 1$, and $\hat\pi_0^{(i)}$ the finite-sample (plus-one) Storey estimator
+$\hat\pi_0(\lambda) = (\#\{j : p_j > \lambda\} + 1)/((1-\lambda)m)$ computed with $p_i$ replaced by
+$0$. Then $\sum_{i \in H_0}\mathbb{E}[1/\hat\pi_0^{(i)}] \le m$. -/
 theorem sum_integral_inv_storeyPi0Plus1_update_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i))
     (H0 : Finset (Fin m))
