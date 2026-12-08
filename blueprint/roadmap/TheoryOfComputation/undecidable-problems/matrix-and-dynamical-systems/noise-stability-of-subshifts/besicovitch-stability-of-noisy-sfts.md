@@ -29,6 +29,10 @@ The SFTs produced by the reductions are two-dimensional. A further reduction giv
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](../../../degrees-and-hierarchies/arithmetical-hierarchy/totality-and-finiteness-index-sets-are-complete.md)
 
+## Expansion
+
+A good expansion links pages for the ingredients of the source's reductions: the Red-Black Robinson tiling, which Proposition 3.1 shows unstable ("Thus, the SFT is unstable."); the stability of almost periodic SFTs with reconstruction (Proposition 4.1 and Corollary 4.2); the SFTs $P_1(M)$ and $P_2(M)$ of Theorems 5.1 and 5.11; and the halting problem and the totality problem, which the source cites as $\Sigma_1$-complete and $\Pi_2$-complete ("[27, Part A, Chapter IV, Theorem 3.2]").
+
 ## Sources
 
 - Léo Gayral (Léopoldine Gayral in the arXiv copy) and Mathieu Sablik, "Arithmetical Hierarchy of the Besicovitch-Stability of Noisy Tilings", *Theory of Computing Systems* 67(6), 2023, pp. 1209–1240, doi:[10.1007/s00224-023-10142-y](https://doi.org/10.1007/s00224-023-10142-y); read in arXiv:2209.01949v1 ([arXiv](https://arxiv.org/abs/2209.01949v1)), whose numbering is used: Definitions 2.1–2.5 (SFT, noisy SFT, noisy measures, Besicovitch distance, stability) and the definition of $P_{\mathrm{stab}}$ in Section 2, Proposition 3.1 (instability of the red-black Robinson tiling), Corollary 4.2, Theorem 5.1, Proposition 5.7, Theorem 5.11, and Theorem 6.8 (Section 6).
