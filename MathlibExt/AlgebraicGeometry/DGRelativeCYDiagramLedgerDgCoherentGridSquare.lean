@@ -42,38 +42,27 @@ open MathlibExt.Algebra.Homology.DGCyclicMixedModels
 
 universe u
 
-private theorem chain_prefix_eq (a b c : GridIndex) (hab : a < b) (hbc : b < c) :
-    (chainGenerator a b c hab hbc).prefix (0 : Fin 1) = directGenerator a b hab := by
-  have hvert : ((chainGenerator a b c hab hbc).prefix (0 : Fin 1)).vertices =
-      (directGenerator a b hab).vertices := by
-    funext j
-    fin_cases j <;> rfl
-  cases h1 : (chainGenerator a b c hab hbc).prefix (0 : Fin 1)
-  cases h2 : directGenerator a b hab
-  simp_all
+/-- Two generators in the same partially ordered type with the same endpoints and number of
+internal vertices are equal if their vertex functions agree. -/
+private theorem generator_eq_of_vertices {J : Type*} [PartialOrder J] {a b : J} {m : ℕ}
+    {g h : Generator J a b m} (hv : g.vertices = h.vertices) : g = h := by
+  cases g
+  cases h
+  cases hv
   rfl
 
+private theorem chain_prefix_eq (a b c : GridIndex) (hab : a < b) (hbc : b < c) :
+    (chainGenerator a b c hab hbc).prefix (0 : Fin 1) = directGenerator a b hab :=
+  generator_eq_of_vertices (funext fun j => by fin_cases j <;> rfl)
+
 private theorem chain_suffix_eq (a b c : GridIndex) (hab : a < b) (hbc : b < c) :
-    (chainGenerator a b c hab hbc).suffix (0 : Fin 1) = directGenerator b c hbc := by
-  have hvert : ((chainGenerator a b c hab hbc).suffix (0 : Fin 1)).vertices =
-      (directGenerator b c hbc).vertices := by
-    funext j
-    fin_cases j <;> rfl
-  cases h1 : (chainGenerator a b c hab hbc).suffix (0 : Fin 1)
-  cases h2 : directGenerator b c hbc
-  simp_all
-  rfl
+    (chainGenerator a b c hab hbc).suffix (0 : Fin 1) = directGenerator b c hbc :=
+  generator_eq_of_vertices (funext fun j => by fin_cases j <;> rfl)
 
 private theorem chain_face_eq (a b c : GridIndex) (hab : a < b) (hbc : b < c)
     (hac : a < c) :
-    (chainGenerator a b c hab hbc).face (0 : Fin 1) = directGenerator a c hac := by
-  have hvert : ((chainGenerator a b c hab hbc).face (0 : Fin 1)).vertices =
-      (directGenerator a c hac).vertices := by
-    funext j
-    fin_cases j <;> rfl
-  cases h1 : (chainGenerator a b c hab hbc).face (0 : Fin 1)
-  cases h2 : directGenerator a c hac
-  simp_all
+    (chainGenerator a b c hab hbc).face (0 : Fin 1) = directGenerator a c hac :=
+  generator_eq_of_vertices (funext fun j => by fin_cases j <;> rfl)
 
 private theorem chain_cell_eq {k : Type u} [Field k] (R : CoherentIndexModel k GridIndex)
     (a b c : GridIndex) (hab : a < b) (hbc : b < c) (hac : a < c) :

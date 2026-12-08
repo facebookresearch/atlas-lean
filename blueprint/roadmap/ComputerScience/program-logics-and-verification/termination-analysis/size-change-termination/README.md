@@ -2,6 +2,21 @@
 
 The size-change principle of Lee, Jones and Ben-Amram: size-change graphs, the termination theorem, the closure characterization and its complexity.
 
+- [Expr](expr.md)
+- [Program](program.md)
+- [Evaluates](evaluates.md)
+- [Contains Call](contains-call.md)
+- [Call](call.md)
+- [Change](change.md)
+- [Graph](graph.md)
+- [Parameter](parameter.md)
+- [Any Graph](any-graph.md)
+- [Has Edge](has-edge.md)
+- [Word](word.md)
+- [Get?](get.md)
+- [Map](map.md)
+- [At Position](at-position.md)
+- [Definitions](definitions.md)
 - [Size-change graphs and size-change termination](size-change-graphs.md)
 - [Size-change termination implies termination](size-change-termination-implies-termination.md)
 - [Composition of size-change graphs is associative](composition-of-size-change-graphs-is-associative.md)
