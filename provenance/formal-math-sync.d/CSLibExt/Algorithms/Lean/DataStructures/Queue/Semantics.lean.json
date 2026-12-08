@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/Queue/Semantics.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0bd0423c32662632e833cd13c10a771ca2b8f738b8a14e02a695efe4c7471a28", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4e9a2c93cbc1e824af4eddbc0af8d9366f6bb2ac2dcbef8490d2d274b92a1dc8"}
+  ]
+}
