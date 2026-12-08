@@ -17,6 +17,10 @@ Linear combination of unitaries (PREPARE/SELECT), oblivious amplitude amplificat
 - [Optimal block-Hamiltonian simulation](optimal-block-hamiltonian-simulation.md)
 - [Bounded odd polynomial approximation of 1/x](qsvt-matrix-inversion-polynomial-approximation.md)
 - [QSVT implementation of the pseudoinverse](qsvt-implementation-of-the-pseudoinverse.md)
+- [Walk Proj](walk-proj.md)
+- [Walk Op](walk-op.md)
+- [Embed Vec](embed-vec.md)
+- [Orth Vec](orth-vec.md)
 
 ## Related topics
 
