@@ -192938,6 +192938,8 @@
 "WantedExt.Biology.SplitSumWanted.sampleSplits": "cee8569273076aa7",
 "WantedExt.Biology.SplitSumWanted.splitSum": "ca6f12bd95659286",
 "WantedExt.Biology.SplitSumWanted.splitSum_frechetMean": "9b803eb219276991",
+"WantedExt.Biology.StandardErrorSampleSizeWanted.RelativeClose": "74c607cc3d2ac2d1",
+"WantedExt.Biology.StandardErrorSampleSizeWanted.standardError_sampleSize_diagnostic": "9938c20b36d43707",
 "WantedExt.Biology.StandardizedRiskDifferenceWanted.standardizedRiskDifference_eq_weighted_stratumRiskDifferences": "44d39340afa60f80",
 "WantedExt.Biology.StateConcatenationWanted.alignmentScore": "1623d26ac96c34a4",
 "WantedExt.Biology.StateConcatenationWanted.uniqueMaximumParsimony_union": "de847814a2e5c27f",
