@@ -1,7 +1,8 @@
-# Go semantics and sufficient pure-eye winning conditions
+# The Game of Go: semantics and flexible rules
 
 The public namespace is `Go`. Import `Domains.Games.Go.Protocol` for the
-configurable game model, or `Domains.Games.Go.PureEyeLeaf` for the sufficient
+configurable agreement model, `Domains.Games.Go.GoSemantics` for standalone
+board/rule/playout semantics, or `Domains.Games.Go.PureEyeLeaf` for the sufficient
 pure-eye checker and its strategy theorem.
 
 ## Board and rules
@@ -42,6 +43,24 @@ infinite-play outcomes. `Rules.toGameSpec` is the concrete Go agreement adapter;
 theorems. The finite `Certificate` datatype covers every possible successor of
 a selected action and every enabled opponent/environment action. Its soundness
 and nonempty realization are proved in `Certificate`.
+
+## Standalone semantics and exact komi
+
+`GoSemantics` brings together the rectangular board/state model, configurable
+rules, legal transitions, capture, repetition, passes, scoring and the direct
+playout game specification. It has no dependency on a concrete board solution.
+
+`Rules.areaPskNoSuicide (komi := 6.5)` is a reader-facing profile for area
+scoring, positional superko, forbidden suicide, exempt passes, two passes to
+stop, and direct final-board scoring. Komi is measured in points and stored
+as an integer number of half points. The rational argument must satisfy
+`(2 * komi).den = 1`, so unsupported fractions cannot be rounded silently.
+Chinese 3.75 zi corresponds to 7.5 points.
+
+The empty 5×5 board is the first ongoing application of this reusable
+foundation. Its complete proof remains in progress. This contribution
+contains no 5×5 value/draw theorem, generated game tree, audit controller,
+solver, or large certificate data.
 
 ## What the life-related theorem proves
 
@@ -97,7 +116,7 @@ No generated game tree, native solver result, large certificate data, or empty
 ## Sources and focused tests
 
 This is original formalization work contributed by jcguu95. The source record in
-`provenance/go-semantics/source-port.json` identifies the 28 source modules and
+`provenance/go-semantics/source-port.json` identifies the 30 source modules and
 their byte hashes. The formalization follows the explicit play-out conventions
 and sufficient static conditions of [arXiv:2610.29414](https://arxiv.org/abs/2610.29414).
 Its two-eye argument was compared with
@@ -110,8 +129,8 @@ suicide, signed compensation, neutral points, stopping passes, pass stones,
 agreement, and degenerate board sizes. `ExtensibilityTests.lean` tests
 nondeterministic actions, arbitrary results, infinite outcomes, and negotiation
 ownership. `PureEyeLeafTests.lean` checks a complete 1×3 strategy and rejects a
-missing-eye witness and an unsafe stopping-pass state. `ProofAudit.lean` prints
-the axioms of the public proof chain for compiled validation.
+missing-eye witness and an unsafe stopping-pass state. `KomiTests.lean` checks
+exact zero, 6.5 and 7.5 point compensation. `ProofAudit.lean` prints the axioms of the public proof chain for compiled validation.
 
 The original development was checked on Lean 4.37.0-rc1. This contribution
 targets ATLAS's pinned Lean/Mathlib 4.36.0 and requires a fresh build there;

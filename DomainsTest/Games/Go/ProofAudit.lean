@@ -10,6 +10,7 @@ module
 public import Domains.Games.Go.Protocol
 public import Domains.Games.Go.PureEyeLeaf
 public import Domains.Games.Go.TwoEyes
+public import Domains.Games.Go.GoSemantics
 
 /-! Compiled provenance diagnostics for the public Go model and strategy path. -/
 
@@ -31,3 +32,5 @@ public import Domains.Games.Go.TwoEyes
 #print axioms Go.PureEyeFamily.certificate
 #print axioms Go.PureEyeLeaf.Witness.validate_correct
 #print axioms Go.PureEyeLeaf.check_sound
+
+#print axioms Go.Rules.areaPskNoSuicide

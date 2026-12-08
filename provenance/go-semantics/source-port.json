@@ -458,6 +458,38 @@
         "move diagnostic prints to test library",
         "remove stale module progress wording"
       ]
+    },
+    {
+      "source": "GoFormal/RuleProfiles.lean",
+      "source_sha256": "d47dad95868696da7c4b076c83c9beabbf4f64633d411818a994fa85f2194a69",
+      "source_bytes": 575,
+      "path": "Domains/Games/Go/RuleProfiles.lean",
+      "sha256": "8aaed2915b5715b7df013a98597524f4d159e4de5096900653c55525bbac51ce",
+      "bytes": 770,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
+    },
+    {
+      "source": "GoFormal/GoSemantics.lean",
+      "source_sha256": "17322ac3eabad825541360edda79967b67796a991cc4afcc1e17f44a7b0cb14d",
+      "source_bytes": 293,
+      "path": "Domains/Games/Go/GoSemantics.lean",
+      "sha256": "6b76589b3cdf1a057cd87ed78e14f34acbf8456f647a41c0312cef118dc00015",
+      "bytes": 552,
+      "transformation": [
+        "Meta license header",
+        "modern module/public exposed declarations",
+        "import prefix GoFormal to Domains.Games.Go",
+        "namespace GoFormal to Go",
+        "move diagnostic prints to test library",
+        "remove stale module progress wording"
+      ]
     }
   ],
   "tests": [
@@ -481,12 +513,19 @@
       "path": "DomainsTest/Games/Go/PureEyeLeafTests.lean",
       "sha256": "9e72e56627f8e9c25129d5e3dfc4aaf313ac62951920552ae5ad710aa0a74f32",
       "bytes": 1607
+    },
+    {
+      "source": "GoFormal/KomiExamples.lean",
+      "source_sha256": "3571a2d0a632fdb44207a804e38d4ed0dca068e6ac43b50a076cc8e28a6b54a8",
+      "path": "DomainsTest/Games/Go/KomiTests.lean",
+      "sha256": "ff2bee49638cc9ee08174fb472bffad839ae1e4c3af7db4764e6823467d8b0ee",
+      "bytes": 827
     }
   ],
   "compiled_proof_audit": {
     "path": "DomainsTest/Games/Go/ProofAudit.lean",
-    "sha256": "73565a792a04cb7097aed49ede1eb0f64915d10a3097410c3bacbc3e52ff284b",
-    "bytes": 1284
+    "sha256": "e092b960b40dd378cf7047f1016f745d597ec9f15cd481589b32d89213d3b36a",
+    "bytes": 1368
   },
   "compile_order": [
     "Domains/Games/Go/Board.lean",
@@ -517,9 +556,12 @@
     "Domains/Games/Go/PureEyeStrategy.lean",
     "Domains/Games/Go/PureEyeLeaf.lean",
     "Domains/Games/Go/TwoEyes.lean",
+    "Domains/Games/Go/RuleProfiles.lean",
+    "Domains/Games/Go/GoSemantics.lean",
     "DomainsTest/Games/Go/RulesTests.lean",
     "DomainsTest/Games/Go/ExtensibilityTests.lean",
     "DomainsTest/Games/Go/PureEyeLeafTests.lean",
+    "DomainsTest/Games/Go/KomiTests.lean",
     "DomainsTest/Games/Go/ProofAudit.lean"
   ],
   "excluded": [
