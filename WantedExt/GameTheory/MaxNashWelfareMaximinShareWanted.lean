@@ -18,6 +18,10 @@ public import MathlibExt.GameTheory.FairDivision.MaxNashWelfare
 The tightness of the bound of `MaxNashWelfareMaximinShare`, stated as wanted: for every number
 `n` of agents, no fraction of the maximin share larger than `2 / (1 + √(4n - 3))` is guaranteed
 by every maximum Nash welfare allocation, so no constant fraction is.
+
+In the source's instances some allocation gives every agent a positive value, so there the
+source's two-stage rule and `IsMaxNashWelfare` agree (`isSourceMaxNashWelfareFor_univ_iff` in
+main's `MaxNashWelfareSource`).
 -/
 
 @[expose] public section
@@ -43,9 +47,10 @@ only maximum Nash welfare allocation gives $x$ to agent $1$ and $h_j$ and $l_j$ 
 agent $1$'s maximin share is at least $1/\pi_n - (n - 1)\varepsilon'$. Item 2 follows from 1, as
 $2/(1 + \sqrt{4n - 3})$ tends to $0$.
 
-Source's version: the source states 1 for its maximum Nash welfare solution
-(`MaxNashWelfareSource`). In its instances some allocation gives every agent a positive value,
-and then the two rules agree (`isSourceMaxNashWelfareFor_univ_iff`). It states 2 in words.
+Source's version: the source states 1 for its maximum Nash welfare solution, which first chooses a
+largest set of agents that some allocation makes simultaneously positive and then the largest
+product of their values. In its instances some allocation gives every agent a positive value,
+and then the two rules agree. It states 2 in words.
 
 Source: I. Caragiannis, D. Kurokawa, H. Moulin, A. D. Procaccia, N. Shah and J. Wang, *The
 unreasonable fairness of maximum Nash welfare*, ACM Transactions on Economics and Computation

@@ -41,6 +41,10 @@ positively are held by one positive agent, who can give her one of them and stay
 goods of the agents with no positive value are worth nothing to a positive agent, who could
 otherwise take them.
 
+Main's `MaxNashWelfareSource` compares this rule with the source's two-stage rule: they differ
+in both directions, and agree when some allocation gives every agent a positive value
+(`isSourceMaxNashWelfareFor_univ_iff`).
+
 ## References
 
 * I. Caragiannis, D. Kurokawa, H. Moulin, A. D. Procaccia, N. Shah and J. Wang, *The
@@ -70,7 +74,9 @@ private theorem le_maximinShare_of_forall_le_bundleValue [Nonempty ι] (v : ι �
   obtain ⟨k, -, rfl⟩ := mem_image.mp hy
   exact h k
 
--- Some allocation gives agent `i` at least her maximin share in every bundle.
+-- Some allocation gives agent `i` at least her maximin share in every bundle. It is private,
+-- under its own name: `exists_forall_maximinShare_le` of #25761 states it and replaces this copy
+-- once it merges.
 private theorem exists_forall_maximinShare_le_bundleValue [Nonempty ι] (v : ι → γ → ℝ) (i : ι) :
     ∃ B : γ → ι, ∀ k, maximinShare v i ≤ bundleValue v i (bundle B k) := by
   have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
@@ -591,10 +597,10 @@ which first chooses a largest set $S$ of agents that some allocation makes simul
 positive, and then an allocation of all the goods to the agents of $S$ with the largest product
 of their values (Definition 3.1 and Algorithm 1). The rule here instead compares the products of
 all allocations with as many positive agents, whichever agents these are; the two rules differ,
-in both directions (`MaxNashWelfareSource`). Derived here: the bound for this rule. As in the
+in both directions. Derived here: the bound for this rule. As in the
 source, an agent with no positive value has maximin share $0$; the goods of the agents with no
 positive value are worth nothing to a positive agent, who could otherwise take them, which the
-source's rule needs not show, since it gives these agents no goods.
+source's rule need not show, since it gives these agents no goods.
 
 Source: I. Caragiannis, D. Kurokawa, H. Moulin, A. D. Procaccia, N. Shah and J. Wang, *The
 unreasonable fairness of maximum Nash welfare*, ACM Transactions on Economics and Computation
