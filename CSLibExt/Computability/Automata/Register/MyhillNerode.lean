@@ -489,9 +489,10 @@ theorem orbitFinite_nerodeClass_of_dra {Sig : ℕ → Type*} {Atom S : Type*}
   obtain ⟨π, hπ⟩ := Quotient.exact hq
   exact ⟨π⁻¹, by dsimp only at hπ ⊢; rw [← hπ, inv_smul_smul]⟩
 
-/-- The equality-atom Nerode construction with a prescribed positive register budget `r`.
-If all representatives of a collection of at most `l` orbits have support size at most `r`,
-it needs at most `l * r ^ r` control states (an orbit and a register allocation). -/
+/-- The equality-atom Nerode construction with a prescribed positive register budget `r > 0`: if
+the Nerode quotient of an equivariant language has at most `l` orbits in total and every Nerode
+class has least support of size at most `r`, there is a deterministic recognizer with `r` registers
+and at most `l * r ^ r` control states. -/
 theorem exists_dra_of_nerode_bounds {Atom S : Type*} [Infinite Atom] [DecidableEq Atom]
     [Finite S] {L : Language (S × Atom)} (hL : IsEquivariantLang (Equiv.Perm Atom) L)
     {l r : ℕ} (hr_pos : 0 < r)

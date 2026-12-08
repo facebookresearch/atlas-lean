@@ -149,8 +149,9 @@ theorem exists_run_in_pool (T : AtomTS Atom S X) {P : Finset Atom} {k : ℕ}
       · exact hw' q hq
     · simp [hlab]
 
-/-- **Pool lemma, acceptance form.** For an equivariant acceptance condition, a configuration
-satisfying it is reachable from `x₀` iff one is reachable along a word whose atoms lie in `P`. -/
+/-- **Pool lemma, acceptance form.** If every state carries at most `k` atoms, `k < P.card`,
+`T.atoms x₀ ⊆ P`, and `acc` is equivariant, then a state satisfying `acc` is reachable from `x₀`
+iff one is reachable along a word whose atoms lie in `P`. -/
 theorem exists_accepting_run_iff_pool (T : AtomTS Atom S X) (acc : X → Prop)
     (hacc : ∀ (π : Equiv.Perm Atom) (x : X), acc (π • x) ↔ acc x) {P : Finset Atom} {k : ℕ}
     (hk : ∀ x, (T.atoms x).card ≤ k) (hP : k < P.card) {x₀ : X} (hx₀ : T.atoms x₀ ⊆ P) :
