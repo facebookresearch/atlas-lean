@@ -35,10 +35,14 @@ its own shortfall and the mean shortfall of that period.
 
 ## Implementation notes
 
-Contribution profiles, public histories and strategy profiles are main's
+Contribution profiles, public histories and strategy profiles are the library's
 `DiscountedRepeatedGame.Joint`, `DiscountedRepeatedGame.History` and
 `DiscountedRepeatedGame.Policy` for real actions: a history lists the contribution profiles of
 the periods played so far, newest first, and the empty history is the start of the first period.
+
+The cost-sensitivity conditions are required for all real contributions, as in the source. With
+at least one player they force the cost sensitivity to vanish everywhere and every cost to be at
+most `0` (see #27764); the tests check this.
 
 ## References
 
@@ -55,8 +59,8 @@ open MathlibExt.GameTheory.DiscountedRepeatedGame
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Repeated public good game of Heitzig, Lessmann and Zou.** Finitely many players `i : ι`
-play infinitely many periods. In each period every player chooses a real contribution, and the
+/-- **Repeated public good game of Heitzig, Lessmann and Zou.** Finitely many players play
+infinitely many periods. In each period every player chooses a real contribution, and the
 contributions become public after the period. When player `i` contributes `q` and the total
 contribution is `Q`, its benefit is `f i Q` and its cost is `c i q Q`. The benefit functions
 `f i` and the total cost function `g` are twice differentiable, `f i 0 = g 0 = 0`, `f i' > 0`,
@@ -67,18 +71,16 @@ fixed raises it by at least `x * γ Q`, and the cost is `0` when `Q ≤ 0`. The 
 future payoffs with a common factor `δ` with `0 < δ < 1`, and they have agreed on individual
 targets `qStar i` whose total is the target total contribution `QStar`.
 
-Source's version: the source assumes `g ≥ 0`, `g' ≥ 0` and `g'' ≥ 0`, where this structure has
-`g' > 0` and `g'' > 0` without `g ≥ 0`. Its `δ > 0` is a lower bound on the players' discounting,
-each preferring one payoff unit in period `t + 1` to `δ` payoff units in period `t`, where this
-structure has a common discount factor `δ ∈ (0, 1)`. The source also has the players share the
-total cost `g Q`, takes `QStar` to be the total contribution that maximizes the total payoff, and
-chooses targets that give no group of players an incentive to contribute more than its joint
-target; this structure requires none of these.
-
-Source: J. Heitzig, K. Lessmann and Y. Zou, "Self-enforcing strategies to deter free-riding in
-the climate change mitigation game and other repeated public good games", Proc. Natl. Acad. Sci.
-USA 108 (2011) 15739–15744 (the version read: the published version on PubMed Central,
-PMC3179122), "Framework", "The Public Good Game", with its first footnote, and Table 1. -/
+Source: introduced here, for the repeated public good game of Heitzig, Lessmann and Zou
+(J. Heitzig, K. Lessmann and Y. Zou, "Self-enforcing strategies to deter free-riding in the
+climate change mitigation game and other repeated public good games", Proc. Natl. Acad. Sci. USA
+108 (2011) 15739–15744 (the version read: the published version on PubMed Central, PMC3179122),
+"Framework", "The Public Good Game", with its first footnote, and Table 1), which is stated
+there with `g ≥ 0`, `g' ≥ 0` and `g'' ≥ 0`, with `δ > 0` a lower bound on the players'
+discounting (each prefers one payoff unit in period `t + 1` to `δ` payoff units in period `t`),
+with the total cost `g Q` shared among the players, with `QStar` the total contribution that
+maximizes the total payoff, and with targets that give no group of players an incentive to
+contribute more than its joint target. -/
 structure RepeatedPublicGoodGame (ι : Type*) [Fintype ι] where
   /-- Player `i`'s benefit as a function of the total contribution. -/
   f : ι → ℝ → ℝ
@@ -142,7 +144,8 @@ def shortfall (ℓ q : ι → ℝ) (i : ι) : ℝ :=
   max (ℓ i - q i) 0
 
 /-- **Mean shortfall.** When the liabilities are `ℓ` and the contributions `q`, the mean
-shortfall is the sum of the players' shortfalls divided by the number of players.
+shortfall is the sum of the players' shortfalls divided by the number of players. With no
+players it is read as `0`.
 
 Source: J. Heitzig, K. Lessmann and Y. Zou, "Self-enforcing strategies to deter free-riding in
 the climate change mitigation game and other repeated public good games", Proc. Natl. Acad. Sci.
@@ -158,15 +161,16 @@ variable (P : RepeatedPublicGoodGame ι)
 /-- **Liabilities of linear compensation.** For a compensation factor `α`, the liabilities
 after a public history of contribution profiles, newest first. At the start of the first period
 every player's liability is its target. After a period in which the liabilities were `ℓ` and the
-contributions `q`, the liability of player `i` is its target plus `α` times the difference
-between its shortfall and the mean shortfall:
-`qStar i + α * (shortfall ℓ q i - meanShortfall ℓ q)`. The recursion is written for every real
-`α`; the source's compensation factor is positive.
+contributions `q`, a player's liability is its target plus `α` times the difference between its
+shortfall and the mean shortfall, `q⋆ᵢ + α (dᵢ - d̄)`. The recursion is written for every real
+`α`.
 
-Source: J. Heitzig, K. Lessmann and Y. Zou, "Self-enforcing strategies to deter free-riding in
-the climate change mitigation game and other repeated public good games", Proc. Natl. Acad. Sci.
-USA 108 (2011) 15739–15744 (the version read: the published version on PubMed Central,
-PMC3179122), "Results", "The Strategy of Linear Compensation (LinC)", Eq. 4. -/
+Source: introduced here, for the liabilities of Heitzig, Lessmann and Zou (J. Heitzig,
+K. Lessmann and Y. Zou, "Self-enforcing strategies to deter free-riding in the climate change
+mitigation game and other repeated public good games", Proc. Natl. Acad. Sci. USA 108 (2011)
+15739–15744 (the version read: the published version on PubMed Central, PMC3179122),
+"Results", "The Strategy of Linear Compensation (LinC)", Eq. 4), which are stated there for a
+positive compensation factor `α`. -/
 noncomputable def liability (α : ℝ) : History (fun _ : ι => ℝ) → ι → ℝ
   | [] => P.qStar
   | q :: h => fun i =>
@@ -176,13 +180,12 @@ noncomputable def liability (α : ℝ) : History (fun _ : ι => ℝ) → ι → 
 compensation with the compensation factor `α` if `α > 0` and, after every public history, the
 player contributes its current liability.
 
-Source's version: the source calls the strategy LinC only for a compensation factor that
-satisfies its bound [5] on `α`; it is defined here for every `α > 0`.
-
-Source: J. Heitzig, K. Lessmann and Y. Zou, "Self-enforcing strategies to deter free-riding in
-the climate change mitigation game and other repeated public good games", Proc. Natl. Acad. Sci.
-USA 108 (2011) 15739–15744 (the version read: the published version on PubMed Central,
-PMC3179122), "Results", "The Strategy of Linear Compensation (LinC)", Eqs. 4 and 5. -/
+Source: introduced here, for every compensation factor `α > 0`, for the strategy of linear
+compensation of Heitzig, Lessmann and Zou (J. Heitzig, K. Lessmann and Y. Zou, "Self-enforcing
+strategies to deter free-riding in the climate change mitigation game and other repeated public
+good games", Proc. Natl. Acad. Sci. USA 108 (2011) 15739–15744 (the version read: the published
+version on PubMed Central, PMC3179122), "Results", "The Strategy of Linear Compensation (LinC)",
+Eqs. 4 and 5), which is stated there for a compensation factor that satisfies its bound [5]. -/
 def IsLinC (α : ℝ) (σ : Policy (fun _ : ι => ℝ)) (i : ι) : Prop :=
   0 < α ∧ ∀ h, σ h i = P.liability α h i
 
