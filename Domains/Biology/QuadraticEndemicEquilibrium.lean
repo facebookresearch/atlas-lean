@@ -60,7 +60,7 @@ private theorem no_root_of_discrim_neg (b₀ b₁ b₂ : ℝ)
     fun s => ne_of_lt (lt_of_lt_of_le hΔ (sq_nonneg s))
   exact quadratic_ne_zero_of_discrim_ne_sq hne x (by simpa [pow_two] using hx)
 
-/-- With `b₁ ≥ 0` and `b₂ ≥ 0`, the quadratic is strictly positive on `0 < x`. -/
+/-- With `b₀ > 0`, `b₁ ≥ 0` and `b₂ ≥ 0`, the quadratic has no root with `0 < x`. -/
 private theorem no_pos_root_of_nonneg (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀)
     (hb₁ : 0 ≤ b₁) (hb₂ : 0 ≤ b₂) (x : ℝ) (hx0 : 0 < x)
     (hx : b₀ * x ^ 2 + b₁ * x + b₂ = 0) : False := by
@@ -69,7 +69,7 @@ private theorem no_pos_root_of_nonneg (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀)
   have hpos : 0 < b₀ * x ^ 2 + b₁ * x + b₂ := by linarith
   linarith
 
-/-- With `b₂ < 0`, there is exactly one positive root. -/
+/-- With `b₀ > 0` and `b₂ < 0`, there is exactly one positive root. -/
 private theorem unique_pos_root_of_neg (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀)
     (hb₂ : b₂ < 0) :
     ∃ x0 : ℝ, 0 < x0 ∧ b₀ * x0 ^ 2 + b₁ * x0 + b₂ = 0 ∧
@@ -105,7 +105,7 @@ private theorem unique_pos_root_of_neg (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀)
       rw [hneg_root] at hx0
       linarith
 
-/-- With `b₂ = 0` and `b₁ < 0`, the unique positive root is `-b₁ / b₀`. -/
+/-- With `b₀ > 0`, `b₂ = 0` and `b₁ < 0`, the unique positive root is `-b₁ / b₀`. -/
 private theorem unique_pos_root_of_zero (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀)
     (hb₁ : b₁ < 0) (hb₂ : b₂ = 0) :
     ∃ x0 : ℝ, 0 < x0 ∧ b₀ * x0 ^ 2 + b₁ * x0 + b₂ = 0 ∧
@@ -124,7 +124,7 @@ private theorem unique_pos_root_of_zero (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀
     · rw [eq_div_iff hb₀']
       linear_combination h2
 
-/-- With `b₁ < 0` and vanishing discriminant, the unique positive root is
+/-- With `b₀ > 0`, `b₁ < 0` and vanishing discriminant, the unique positive root is
 `-b₁ / (2 * b₀)`. -/
 private theorem unique_pos_root_of_disc_zero (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀)
     (hb₁ : b₁ < 0) (hΔ : discrim b₀ b₁ b₂ = 0) :
@@ -142,7 +142,8 @@ private theorem unique_pos_root_of_disc_zero (b₀ b₁ b₂ : ℝ) (hb₀ : 0 <
     have hx' : b₀ * (x * x) + b₁ * x + b₂ = 0 := by simpa [pow_two] using hx
     exact (hsol x).mp hx'
 
-/-- With `b₂ > 0`, `b₁ < 0` and positive discriminant, there are two positive roots. -/
+/-- With `b₀ > 0`, `b₂ > 0`, `b₁ < 0` and positive discriminant,
+there are two positive roots. -/
 private theorem two_pos_roots (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀) (hb₂ : 0 < b₂)
     (hb₁ : b₁ < 0) (hΔ : 0 < discrim b₀ b₁ b₂) :
     ∃ x1 x2 : ℝ, x1 ≠ x2 ∧ 0 < x1 ∧ b₀ * x1 ^ 2 + b₁ * x1 + b₂ = 0 ∧ 0 < x2 ∧

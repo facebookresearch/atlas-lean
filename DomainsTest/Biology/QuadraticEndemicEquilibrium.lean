@@ -120,8 +120,9 @@ example : {e : ℝ | (e = 0 ∨ (0 < e ∧ (1 : ℝ) * e ^ 2 + (-3) * e + 2 = 0)
     (test_hsurjective 1 (-3) 2)
   exact H.2.2.1 ⟨by rw [hR0]; norm_num, by norm_num, hΔ⟩
 
-/-- Otherwise case: no endemic equilibrium. -/
-example : {e : ℝ | (e = 0 ∨ (0 < e ∧ (1 : ℝ) * e ^ 2 + 1 * e + 1 = 0)) ∧
+/-- Otherwise case with `R₀ < 1`, `b₁ < 0` and negative discriminant:
+no endemic equilibrium. -/
+example : {e : ℝ | (e = 0 ∨ (0 < e ∧ (1 : ℝ) * e ^ 2 + (-1) * e + 1 = 0)) ∧
     0 < e}.encard = 0 := by
   set F : Matrix (Fin 1) (Fin 1) ℝ := (1 : ℝ) • 1 with hF_def
   set V : Matrix (Fin 1) (Fin 1) ℝ := (2 : ℝ) • 1 with hV_def
@@ -129,18 +130,19 @@ example : {e : ℝ | (e = 0 ∨ (0 < e ∧ (1 : ℝ) * e ^ 2 + 1 * e + 1 = 0)) �
     rw [hF_def, hV_def,
       R0_smul_one_of_nonneg (show (0 : ℝ) ≤ 1 by norm_num)
         (show (0 : ℝ) < 2 by norm_num)]
-  have hN : ¬ (1 < R0 F V ∨ ((1 : ℝ) < 0 ∧ ((1 : ℝ) = 0 ∨ discrim (1 : ℝ) 1 1 = 0)) ∨
-      (R0 F V < 1 ∧ (1 : ℝ) < 0 ∧ 0 < discrim (1 : ℝ) 1 1)) := by
+  have hΔ : ¬ 0 < discrim (1 : ℝ) (-1) 1 := by unfold discrim; norm_num
+  have hN : ¬ (1 < R0 F V ∨ ((-1 : ℝ) < 0 ∧ ((1 : ℝ) = 0 ∨ discrim (1 : ℝ) (-1) 1 = 0)) ∨
+      (R0 F V < 1 ∧ (-1 : ℝ) < 0 ∧ 0 < discrim (1 : ℝ) (-1) 1)) := by
     rintro (h | h | h)
     · rw [hR0] at h; norm_num at h
-    · exact absurd h.1 (by norm_num)
-    · exact absurd h.2.1 (by norm_num)
+    · rcases h.2 with h | h <;> norm_num [discrim] at h
+    · exact hΔ h.2.2
   have H := endemic_equilibrium_classification (ι := Fin 1) (E := ℝ) F V
-    (fun e => e = 0 ∨ (0 < e ∧ (1 : ℝ) * e ^ 2 + 1 * e + 1 = 0))
-    (fun e => e) 0 ⟨Or.inl rfl, rfl⟩ 1 1 1 (by norm_num)
+    (fun e => e = 0 ∨ (0 < e ∧ (1 : ℝ) * e ^ 2 + (-1) * e + 1 = 0))
+    (fun e => e) 0 ⟨Or.inl rfl, rfl⟩ 1 (-1) 1 (by norm_num)
     (by rw [hR0]; norm_num) (by rw [hR0]; norm_num) (by rw [hR0]; norm_num)
-    (test_hquadratic 1 1 1) (test_hinjective 1 1 1)
-    (test_hsurjective 1 1 1)
+    (test_hquadratic 1 (-1) 1) (test_hinjective 1 (-1) 1)
+    (test_hsurjective 1 (-1) 1)
   exact H.2.2.2.1 hN
 
 /-- Case `b₁ ≥ 0`, `R₀ ≤ 1`: no endemic equilibrium. -/
