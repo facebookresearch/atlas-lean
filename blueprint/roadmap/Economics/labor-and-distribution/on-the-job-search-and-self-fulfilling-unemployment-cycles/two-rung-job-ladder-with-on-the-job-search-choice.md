@@ -25,11 +25,13 @@ $$\dot\gamma_t = u_t m(\theta_t) - \gamma_t[\delta + \lambda(\Omega_t)m(\theta_t
 
 and $\dot\xi_t = \gamma_t\lambda(\Omega_t)m(\theta_t) - \delta\xi_t$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers, functions, sets and measures; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
