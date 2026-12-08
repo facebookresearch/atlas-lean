@@ -191224,6 +191224,7 @@
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore": "9684fcfccb86c717",
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore_spec": "732be4b8b29b2135",
 "WantedExt.Biology.IdenticalConditionBatchWanted.rank_lt_three_and_nonidentifiable": "83019aebe1adcf96",
+"WantedExt.Biology.IdentityByDescentWanted.identityByDescent_eq": "d7cebe06ef93f88a",
 "WantedExt.Biology.ImperfectTestingQuarantineWanted.Parameters": "7bc26ab489b2cc61",
 "WantedExt.Biology.ImperfectTestingQuarantineWanted.diagnostic_test_model": "7754e7da8882cb70",
 "WantedExt.Biology.ImperfectTestingQuarantineWanted.infectedSlice": "4799d0866eb6afa9",
