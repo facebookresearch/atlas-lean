@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1051.lean` (google-deepmind/formal-conjectures, commit
+f3327090153c122768736095772cb698175ee31b):
+Copyright 2025 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 1051
 -/
 module
@@ -61,43 +71,50 @@ def rapidGrowthCase : Prop :=
     Irrational (ErdosSeries a)
 
 /--
-Erdős Problem 1051 asks whether $\sum_{n=1}^{\infty}\frac{1}{a_na_{n+1}}$ is irrational for every
-sequence of integers $1\leq a_1<a_2<\cdots$ with $\liminf a_n^{1/2^n}>1$. It is posed in Erdős
-Problems, Problem 1051 (erdosproblems.com/1051), which reports (as of 28 November 2026) “This was
-solved in the affirmative by Aletheia” (T. Feng et al., arXiv:2601.22401, unrefereed) and that this
-“was extended by Barreto, Kang, Kim, Kovač, and Zhang”, who “essentially give a complete answer”
-(Bull. London Math. Soc. 58 (2026), e70457).
+**The main irrationality statement of Erdős Problem 1051, as a statement.** Erdős Problem 1051 asks
+whether $\sum_{n=1}^{\infty}\frac{1}{a_na_{n+1}}$ is irrational for every sequence of integers
+$1\leq a_1<a_2<\cdots$ with $\liminf a_n^{1/2^n}>1$. It is posed in Erdős Problems, Problem 1051
+(erdosproblems.com/1051).
 
-Source: K. Barreto, J. Kang, S.-H. Kim, V. Kovac, S. Zhang, Irrationality of rapidly converging
-series: a problem of Erdos and Graham, arXiv:2601.21442 (2026), https://arxiv.org/abs/2601.21442,
+As of 7 December 2026, this Lean statement is not proved here. Erdős Problems, Problem 1051, reports
+(as of 28 November 2026) “This was solved in the affirmative by Aletheia” (T. Feng et al.,
+arXiv:2601.22401, unrefereed preprint) and that this “was extended by Barreto, Kang, Kim, Kovač, and
+Zhang”, who “essentially give a complete answer”. K. Barreto, J. Kang, S.-H. Kim, V. Kovač and S.
+Zhang, “Irrationality of rapidly converging series: a problem of Erdős and Graham”, Bull. London
+Math. Soc. 58(8) (2026), e70457, write in their abstract (text of arXiv:2601.21442v3): “The original
+problem was autonomously solved by the AI agent *Aletheia*, powered by Gemini Deep Think, while the
+remaining material is largely a product of human-AI interactions.”
+
+Source: K. Barreto, J. Kang, S.-H. Kim, V. Kovač, S. Zhang, Irrationality of rapidly converging
+series: a problem of Erdős and Graham, arXiv:2601.21442 (2026), https://arxiv.org/abs/2601.21442,
 published as Bull. London Math. Soc. 58 (2026), e70457, doi:10.1112/blms.70457; T. Feng et al.,
-Semi-Autonomous Mathematics Discovery with Gemini: a case study on the Erdos problems,
-arXiv:2601.22401 (2026), https://arxiv.org/abs/2601.22401; Erdos Problems #1051,
+Semi-Autonomous Mathematics Discovery with Gemini: a case study on the Erdős problems,
+arXiv:2601.22401 (2026), https://arxiv.org/abs/2601.22401; Erdős Problems #1051,
 https://www.erdosproblems.com/1051.
 -/
 public theorem_wanted mainIrrationality_holds : mainIrrationality
 
 /--
-Claimed to hold (unrefereed): Both targets hold. Barreto-Kang-Kim-Kovac-Zhang prove irrationality whenever
-limsup a_n^{1/phi^n}=inf (Aletheia solved the original liminf a_n^{1/2^n}>1 case); a_n >=
-c^{2^n} with c>1 gives a_n^{1/phi^n} -> inf. Lean details checked. GrowthCondition (exists c>1,
-eventually c <= a_n^{1/2^n}) is liminf>1. Strict monotonicity over Z allows finitely many
-nonpositive initial terms, which change the tsum only by a rational amount (1/0=0) without
-affecting summability or irrationality of the positive tail. rapidGrowthCase follows: a_{n+1} >=
-C a_n^2 with a_n -> inf gives liminf a_n^{1/2^n} > 1. This records external mathematics; no
-external Lean proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Target
-rapidGrowthCase is claimed to hold. Both targets hold. Barreto-Kang-Kim-Kovac-Zhang prove irrationality
-whenever limsup a_n^{1/phi^n}=inf (Aletheia solved the original liminf a_n^{1/2^n}>1 case); a_n
->= c^{2^n} with c>1 gives a_n^{1/phi^n} -> inf. Lean details checked. GrowthCondition (exists
-c>1, eventually c <= a_n^{1/2^n}) is liminf>1. Strict monotonicity over Z allows finitely many
-nonpositive initial terms, which change the tsum only by a rational amount (1/0=0) without
-affecting summability or irrationality of the positive tail. rapidGrowthCase follows: a_{n+1} >=
-C a_n^2 with a_n -> inf gives liminf a_n^{1/2^n} > 1. Source: K. Barreto, J. Kang, S.-H. Kim, V.
-Kovac, S. Zhang, Irrationality of rapidly converging series: a problem of Erdos and Graham,
-arXiv:2601.21442 (2026), https://arxiv.org/abs/2601.21442; T. Feng et al., Semi-Autonomous
-Mathematics Discovery with Gemini: a case study on the Erdos problems, arXiv:2601.22401 (2026),
-https://arxiv.org/abs/2601.22401; Erdos Problems #1051, https://www.erdosproblems.com/1051.
-Moved from `OpenConjectures/NumberTheory/ErdosProblem1051`.
+**Rapid growth case of Erdős Problem 1051, as a statement.** This is `rapidGrowthCase`: for every
+strictly increasing sequence of integers $a$ such that $a(n+1) \ge C\,a(n)^2$ for some $C > 0$ and
+every $n$, the sum $\sum_{n} \frac{1}{a(n)\,a(n+1)}$ (`ErdosSeries a`) is irrational.
+
+As of 7 December 2026, Erdős Problems, Problem 1051 (erdosproblems.com/1051), reports (as of 28
+November 2026) that “[i]n [Er88c] Erdős notes this is true if $a_n\to \infty$ 'rapidly'”, and K.
+Barreto, J. Kang, S.-H. Kim, V. Kovač and S. Zhang, “Irrationality of rapidly converging series: a
+problem of Erdős and Graham”, Bull. London Math. Soc. 58(8) (2026), e70457, state in their abstract
+(text of arXiv:2601.21442v3): “we show that the double exponential growth condition
+$\limsup_{n\to\infty}a_n^{1/\phi^n}=\infty$ for a strictly increasing sequence of positive
+integers $\{a_n\}_{n=1}^\infty$ is sufficient for the series $\sum_{n=1}^\infty 1/(a_n a_{n+1})$ to
+have an irrational sum; here $\phi$ denotes the golden ratio.” This Lean statement is not settled
+by the sources quoted here.
+
+Source: K. Barreto, J. Kang, S.-H. Kim, V. Kovač, S. Zhang, Irrationality of rapidly converging
+series: a problem of Erdős and Graham, arXiv:2601.21442v3 (2026),
+https://arxiv.org/abs/2601.21442v3, published as Bull. London Math. Soc. 58 (2026), e70457,
+doi:10.1112/blms.70457; T. Feng et al., Semi-Autonomous Mathematics Discovery with Gemini: a case
+study on the Erdős problems, arXiv:2601.22401 (2026), https://arxiv.org/abs/2601.22401; Erdős
+Problems #1051, https://www.erdosproblems.com/1051.
 -/
 public theorem_wanted rapidGrowthCase_holds : rapidGrowthCase
 

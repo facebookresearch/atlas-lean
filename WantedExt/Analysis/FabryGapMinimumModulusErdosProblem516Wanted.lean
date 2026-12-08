@@ -25,7 +25,7 @@ namespace MathlibExt.Analysis.FabryGapMinimumModulusErdosProblem516Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #516, https://www.erdosproblems.com/516 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006913 (`EP-516`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006913 (`EP-516`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Exponents are strictly increasing and coefficients nonzero (so `f` is transcendental and `M(r) →
 ∞`). Finite order: `|f(z)| ≤ C exp(|z| ^ ρ)`. Since `m(r) ≤ M(r)`, the ratio is at most `1` once
