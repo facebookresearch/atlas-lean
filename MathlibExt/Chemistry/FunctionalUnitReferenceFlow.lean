@@ -21,7 +21,7 @@ nonnegative product amount `r` satisfying `u * r = s`; an amount is nonnegative 
 satisfies `u * r = s` exactly when it equals `s / u`. For a second positive coefficient `v` serving
 the same functional unit, the reference flows `s / u` and `s / v` differ exactly when
 `u` and `v` differ. The main result is
-`WantedExt.Chemistry.functionalUnit_referenceFlow`.
+`MathlibExt.Chemistry.functionalUnit_referenceFlow`.
 
 Sources: WRI and WBCSD, *Product Life Cycle Accounting and Reporting Standard* (2011),
 §§6.2 and 6.3.2, “Defining the unit of analysis” (the quotient is the proportional,
