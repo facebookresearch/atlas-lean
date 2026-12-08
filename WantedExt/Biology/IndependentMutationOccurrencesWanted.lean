@@ -37,8 +37,8 @@ abbrev Noise (h : ℕ) := (Edge h × Bool) → unitInterval
 noncomputable def noiseLaw (h : ℕ) : Measure (Noise h) :=
   Measure.pi (fun _ : Edge h × Bool => (volume : Measure unitInterval))
 
-/-- A new acquisition requires an unedited ancestral path. A mutation to any state
-blocks later editing, regardless of its state-choice mark. -/
+/-- Edge `e` acquires the specified state when its mutation mark is below `p`, its state-choice mark
+is below `q`, and no strict ancestor of `e` has a mutation mark below `p`. -/
 def Acquires {h : ℕ} (p q : ℝ) (u : Noise h) (e : Edge h) : Prop :=
   (u (e, false) : ℝ) < p ∧ (u (e, true) : ℝ) < q ∧
     ∀ a : Edge h, Ancestor a e → ¬(u (a, false) : ℝ) < p
