@@ -37,9 +37,9 @@ negative binomial as a Poisson–gamma mixture:
 $y_{ij} \mid \omega_i, \upsilon_{ij} \sim \mathrm{Poisson}(\omega_i \upsilon_{ij} c_{ij})$ with
 $c_{ij} = \pi_{ij} e^{x_{ij}^T\beta}$ for library sizes $\pi_{ij} > 0$, cell-level
 $\upsilon_{ij} \sim \mathrm{Gamma}(\phi, \phi)$ and subject-level
-$\omega_i \sim \mathrm{Gamma}(\alpha, \lambda)$, all independent.
+$\omega_i \sim \mathrm{Gamma}(\alpha, \lambda)$, all independent, where $\phi, \alpha, \lambda > 0$.
 
-**Proposition.** Conditionally on the cell-level effects
+**Proposition.** Conditionally on positive cell-level effects
 $\upsilon_i = (\upsilon_{i1}, \dots, \upsilon_{in_i})$, the likelihood of subject $i$'s counts after
 integrating out $\omega_i$ is
 

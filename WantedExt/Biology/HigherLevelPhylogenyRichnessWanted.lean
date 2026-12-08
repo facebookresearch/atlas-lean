@@ -166,8 +166,9 @@ branching times $x_1 > \dots > x_{n-1} > x_{\mathrm{cut}}$, and, for each such l
 number $n_i \ge 1$ of extant species descending from it, with $m = \sum_i n_i$ the total species
 richness.
 
-**Lemma (geometric clade sizes).** For a lineage alive at time $t$ before the present, let $K(t)$ be
-its number of extant descendants. Then there are $p_0(t), q(t) \in [0,1)$ such that
+**Lemma (geometric clade sizes).** For a lineage alive at time $t \in [0, x_0]$ before the present,
+let $K(t)$ be its number of extant descendants. Then there are $p_0(t), q(t) \in [0,1)$ such that
+$\Pr\big(K(t) = 0\big) = p_0(t)$ and
 
 $$\Pr\big(K(t) = k\big) = \big(1 - p_0(t)\big)\big(1 - q(t)\big)\,q(t)^{k-1}, \qquad k \ge 1,$$
 
@@ -184,6 +185,7 @@ $$f(\mathcal T \mid \lambda, \mu) = g\big(\text{tree above } x_{\mathrm{cut}} \m
 g(\cdot)\,\big(1 - q(x_{\mathrm{cut}})\big)^{n}\,q(x_{\mathrm{cut}})^{m - n},$$
 
 where $g$, the density of the resolved part with each of the $n$ lineages surviving to the present,
+vanishes unless the $n - 1$ branching times are distinct and lie in $(x_{\mathrm{cut}}, x_0)$, and
 does not involve the $n_i$. Hence, for fixed tree above the cut, the likelihood depends on the clade
 sizes $(n_1, \dots, n_n)$ only through $m$: it suffices to know the total number of species.
 
