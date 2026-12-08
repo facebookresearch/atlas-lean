@@ -88,7 +88,8 @@ example : ([] : List (Unit × ℕ)) ∉ (lastRepeatedNRA (eqStructure ℕ) Unit)
 example : [((), 0), ((), 1), ((), 1)] ∈ (lastRepeatedNRA (eqStructure ℕ) Unit).language := by
   let A := lastRepeatedNRA (eqStructure ℕ) Unit
   have h1 : A.Step (Config.init .idle) ((), 0) (Config.init .idle) :=
-    ⟨_, mem_lastRepeatedNRA_rules.mpr ⟨(), Or.inl rfl⟩, rfl, rfl, rfl, QFFormula.evalPartial_top _ _, rfl⟩
+    ⟨_, mem_lastRepeatedNRA_rules.mpr ⟨(), Or.inl rfl⟩, rfl, rfl, rfl,
+      QFFormula.evalPartial_top _ _, rfl⟩
   have h2 : A.Step (Config.init .idle) ((), 1) ⟨.wait, fun _ => some 1⟩ :=
     ⟨_, mem_lastRepeatedNRA_rules.mpr ⟨(), Or.inr (Or.inl rfl)⟩, rfl, rfl, rfl,
       QFFormula.evalPartial_top _ _, (update_some_zero _ _).symm⟩
