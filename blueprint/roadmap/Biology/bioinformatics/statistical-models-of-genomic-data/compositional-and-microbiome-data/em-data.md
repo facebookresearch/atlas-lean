@@ -1,3 +1,3 @@
 # Em Data
 
-The observed cells and counts, enumerated for the existing finite-data EM objective.
+The observed cells and counts, enumerated for the finite-data EM objective `emQ`.
