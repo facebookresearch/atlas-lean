@@ -99,9 +99,9 @@ of the shape `θ` and the linear predictor `η` (mean `μ = e^η`):
 noncomputable def nbLogPmf (θ : ℝ) (y : ℕ) (η : ℝ) : ℝ :=
   ∑ j ∈ range y, log (θ + j) - log (y ! : ℝ) + θ * log θ + nbKernel θ y η
 
-/-- The score of one count with respect to the shape,
+/-- **Shape score of a negative binomial count.** The score of one count with respect to the shape,
 `∂ nbLogPmf / ∂θ = ∑_{j<y} 1 / (θ + j) + log θ + 1 - log (θ + μ) - (y + θ) / (θ + μ)`
-with `μ = e^η`. -/
+with `μ = e^η` (for `θ > 0`: `hasFDerivAt_nbLogPmf`). -/
 noncomputable def nbShapeScore (θ : ℝ) (y : ℕ) (η : ℝ) : ℝ :=
   ∑ j ∈ range y, (θ + j)⁻¹ + log θ + 1 - log (θ + exp η) - (y + θ) / (θ + exp η)
 
@@ -109,8 +109,9 @@ noncomputable def nbShapeScore (θ : ℝ) (y : ℕ) (η : ℝ) : ℝ :=
 `∂² nbLogPmf / ∂θ ∂η = (y - μ) μ / (θ + μ)²` with `μ = e^η`. -/
 noncomputable def nbCross (θ y η : ℝ) : ℝ := (y - exp η) * exp η / (θ + exp η) ^ 2
 
-/-- The observed shape information of one count, `-∂² nbLogPmf / ∂θ²
-= ∑_{j<y} 1 / (θ + j)² - 1 / θ + 1 / (θ + μ) - (y - μ) / (θ + μ)²` with `μ = e^η`. -/
+/-- **Observed shape information of a negative binomial count.** The observed shape information of
+one count, `-∂² nbLogPmf / ∂θ² = ∑_{j<y} 1 / (θ + j)² - 1 / θ + 1 / (θ + μ) - (y - μ) / (θ + μ)²`
+with `μ = e^η` (for `θ > 0`: `hasFDerivAt_nbLogPmf`, `hasFDerivAt_nbShapeScore`). -/
 noncomputable def nbShapeObsInfo (θ : ℝ) (y : ℕ) (η : ℝ) : ℝ :=
   ∑ j ∈ range y, ((θ + j) ^ 2)⁻¹ - θ⁻¹ + (θ + exp η)⁻¹ - (y - exp η) / (θ + exp η) ^ 2
 
@@ -188,9 +189,8 @@ theorem hasFDerivAt_nbScore_prod {θ : ℝ} (hθ : 0 < θ) (y η : ℝ) :
       field_simp
       ring
 
-/-- **Joint derivative of the shape score.** For `θ > 0`, `nbShapeScore θ y η` has partial
-derivatives `-nbShapeObsInfo θ y η` in the shape and `nbCross θ y η` in `η`; the mixed partials of
-`nbLogPmf` agree. -/
+/-- **Joint derivative of the negative binomial shape score.** For `θ > 0`, `nbShapeScore θ y η` has
+partial derivatives `-nbShapeObsInfo θ y η` in the shape and `nbCross θ y η` in `η`. -/
 theorem hasFDerivAt_nbShapeScore {θ : ℝ} (hθ : 0 < θ) (y : ℕ) (η : ℝ) :
     HasFDerivAt (fun q : ℝ × ℝ => nbShapeScore q.1 y q.2)
       (-nbShapeObsInfo θ y η • ContinuousLinearMap.fst ℝ ℝ ℝ +
@@ -533,7 +533,7 @@ private lemma exists_sub_le_of_isCompact {Θ : Type*} [PseudoMetricSpace Θ] {M 
   have := isMaxOn_iff.1 hmax p ⟨hp, hpε⟩
   linarith
 
-/-- **Consistency of the joint `(β, θ)` maximum likelihood estimator, under explicit hypotheses.**
+/-- **Consistency of the joint negative binomial maximum-likelihood estimate.**
 
 Let `K` be a compact parameter set of pairs `(β, θ)` (the shape `θ` is estimated) and let `M` be a
 population criterion (typically the expected log mass function) such that
@@ -549,9 +549,8 @@ population criterion (typically the expected log mass function) such that
   averaged log-likelihood is at least the value at `p₀` minus `δ` with probability tending to one
   (an exact maximizer over `K` qualifies).
 
-Then `p̂ n → p₀` in probability. None of the three conditions is derived from a sampling model
-here; in particular the uniform LLN and the identification of `p₀` as the maximizer of the
-expected log-likelihood are hypotheses. The probabilities of the possibly non-measurable events are
+Then `p̂ n → p₀` in probability. The uniform law of large numbers and the identifiability of `p₀`
+are hypotheses. The probabilities of the possibly non-measurable events are
 outer measures, so no measurability of `p̂` is needed. -/
 theorem tendstoInMeasure_nbJointMLE {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (x : ℕ → Ω → κ → ℝ) (o : ℕ → Ω → ℝ) (y : ℕ → Ω → ℕ) {M : (κ → ℝ) × ℝ → ℝ}

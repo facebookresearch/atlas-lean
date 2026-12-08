@@ -325,12 +325,14 @@ private theorem measure_le_eq_of_hasLaw_uniform {μ : Measure Ω} {V : Ω → �
       exact ⟨hxs, hx0, hxs.trans hs₁⟩
   rw [h, Measure.restrict_apply measurableSet_Iic, hI, Real.volume_Icc, sub_zero]
 
-/-- **Power of a Lehmann p-value (Lehmann alternative).** If the noise of the cluster of `j` is
-uniform on `[0, 1]` and `θ j > 0`, then `P(p j ≤ t) = t ^ (1 / θ j)` for `t ∈ [0, 1]`: the
-p-value has the Beta(`1 / θ j`, 1) law.
+/-- **Power of a Lehmann p-value.** Let $U_1, \dots, U_k$ be noise variables and $c$ a map from
+endpoints to clusters, and let endpoint $j$ report the Lehmann p-value
+$p_j = \max(U_{c(j)}, 0)^{\theta_j}$ with exponent $\theta_j$. Suppose $U_{c(j)}$ is uniform on
+$[0, 1]$. If $\theta_j > 0$, then $P(p_j \le t) = t^{1/\theta_j}$ for $t \in [0, 1]$.
 
-Source: Lehmann (1953), the alternatives `G = F ^ k`; for p-values, the Beta(`a`, 1)
-alternative of the beta-uniform mixture of Pounds & Morris (2003). -/
+Source: Lehmann (1953), for power-alternative background. For $\theta_j > 1$, the law here is the
+Beta($a$, 1) component of Pounds & Morris (2003), p. 1237, Eq. (2), with
+$a = 1/\theta_j \in (0, 1)$. -/
 theorem measure_lehmannPValue_le {μ : Measure Ω} {U : Fin k → Ω → ℝ} {c : Fin m → Fin k}
     {θ : Fin m → ℝ} {j : Fin m} (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ)
     (hθ : 0 < θ j) {t : ℝ} (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
@@ -515,9 +517,13 @@ theorem measure_ateLehmannPValue_le {c : Fin m → Fin k} {j : Fin m}
   rw [ateLehmannPValue, measure_lehmannPValue_le hU (ateLehmannExponent_pos j) ht₀ ht₁,
     ateLehmannExponent, ← Real.exp_neg]
 
-/-- **Consistency of BH on the ATE Lehmann family.** If `κ j > 0` and the observed IPW contrast of
-`j` is positive, then as the common scale `s → ∞` (e.g. `κ = √n · (1 / σ)`), the probability that
-BH at level `q ∈ (0, 1]` rejects `j` tends to `1`. -/
+/-- **Consistency of Benjamini–Hochberg on average-treatment-effect Lehmann p-values.** For
+endpoints with observed outcomes $Y_j$ and scales $\kappa_j$, let
+$\theta_j = \exp(\kappa_j\Delta_j)$, where $\Delta_j$ is the inverse-probability-weighted contrast
+of $Y_j$, and $p_j = \max(U_{c(j)}, 0)^{\theta_j}$ the ATE Lehmann p-values. Under a probability
+measure, if $U_{c(j)}$ is uniform on $[0, 1]$, $\kappa_j > 0$ and $\Delta_j > 0$, then as the scales
+are multiplied by $s \to \infty$, the probability that Benjamini–Hochberg at level $q \in (0, 1]$
+rejects $j$ tends to $1$. -/
 theorem tendsto_measure_mem_bhRejections_ateLehmannPValue [IsProbabilityMeasure μ]
     {c : Fin m → Fin k} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hκ : 0 < κ j)

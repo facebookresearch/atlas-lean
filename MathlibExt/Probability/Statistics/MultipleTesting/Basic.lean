@@ -250,9 +250,9 @@ theorem numBelow_update_eq (p : Fin m → ℝ) (i : Fin m) {t : ℝ}
 
 /-! ### Step-up procedures with a fixed threshold sequence -/
 
-/-- Step-up index for an arbitrary threshold sequence `c`: the largest `k ∈ {0, …, m}` such that
-at least `k` p-values are at most `c k` (`k = 0` always qualifies). The Benjamini–Hochberg index
-is the case `c k = q k / m`. -/
+/-- **Step-up index of a multiple-testing procedure.** For real inputs $p_1, \dots, p_m$ and
+thresholds $c_0, c_1, \dots$, the step-up index is the largest $k \in \{0, \dots, m\}$ such that at
+least $k$ inputs are at most $c_k$ ($k = 0$ always qualifies). -/
 noncomputable def stepUpIndex (c : ℕ → ℝ) (p : Fin m → ℝ) : ℕ :=
   ((Finset.range (m + 1)).filter fun k : ℕ => k ≤ numBelow p (c k)).max' ⟨0, by simp⟩
 
@@ -267,7 +267,9 @@ theorem stepUpIndex_le (c : ℕ → ℝ) (p : Fin m → ℝ) : stepUpIndex c p �
   simp only [Finset.mem_filter, Finset.mem_range] at h
   omega
 
-/-- At the step-up index `k`, at least `k` p-values are at most `c k`. -/
+/-- **At least $k^\ast$ real inputs are at or below the step-up threshold.** For thresholds
+$c_0, c_1, \dots$ and real inputs $p_1, \dots, p_m$, let $N(t) = \#\{i : p_i \le t\}$ and let the
+step-up index $k^*$ be the largest $k \le m$ with $N(c_k) \ge k$. Then $N(c_{k^*}) \ge k^*$. -/
 theorem stepUpIndex_le_numBelow (c : ℕ → ℝ) (p : Fin m → ℝ) :
     stepUpIndex c p ≤ numBelow p (c (stepUpIndex c p)) := by
   have h := stepUpIndex_mem c p
@@ -279,8 +281,10 @@ theorem le_stepUpIndex {c : ℕ → ℝ} {p : Fin m → ℝ} {k : ℕ} (hk : k �
     (h : k ≤ numBelow p (c k)) : k ≤ stepUpIndex c p :=
   Finset.le_max' _ k (by simpa [Nat.lt_succ_iff] using ⟨hk, h⟩)
 
-/-- For nondecreasing thresholds, exactly `stepUpIndex c p` p-values are at most
-`c (stepUpIndex c p)`. -/
+/-- **Exactly $k^\ast$ real inputs are at or below the step-up threshold.** For thresholds
+$c_0, c_1, \dots$ and real inputs $p_1, \dots, p_m$, let $N(t) = \#\{i : p_i \le t\}$ and let the
+step-up index $k^*$ be the largest $k \le m$ with $N(c_k) \ge k$. If the thresholds are
+nondecreasing, then $N(c_{k^*}) = k^*$. -/
 theorem numBelow_stepUpIndex {c : ℕ → ℝ} (hc : Monotone c) (p : Fin m → ℝ) :
     numBelow p (c (stepUpIndex c p)) = stepUpIndex c p := by
   refine le_antisymm ?_ (stepUpIndex_le_numBelow c p)

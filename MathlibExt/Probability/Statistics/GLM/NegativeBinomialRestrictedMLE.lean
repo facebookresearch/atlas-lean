@@ -196,7 +196,8 @@ the supremum is finite (`bddAbove_range_nbJointLogLik`). -/
 noncomputable def nbProfileLogLik (X : Matrix ι κ ℝ) (o : ι → ℝ) (y : ι → ℕ) (θ : ℝ) : ℝ :=
   ⨆ β : κ → ℝ, nbJointLogLik X o y (β, θ)
 
-/-- For `θ > 0` every `θ`-section of the joint log-likelihood is bounded above (by `0`). -/
+/-- **Shape sections of the joint log-likelihood are bounded above.** For `θ > 0` every `θ`-section
+of the joint log-likelihood is bounded above (`0` is a bound: `nbJointLogLik_nonpos`). -/
 theorem bddAbove_range_nbJointLogLik (X : Matrix ι κ ℝ) (o : ι → ℝ) (y : ι → ℕ) {θ : ℝ}
     (hθ : 0 < θ) : BddAbove (Set.range fun β : κ → ℝ => nbJointLogLik X o y (β, θ)) :=
   ⟨0, by rintro _ ⟨β, rfl⟩; exact nbJointLogLik_nonpos X o y (p := (β, θ)) hθ⟩

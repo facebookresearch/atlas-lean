@@ -222,8 +222,8 @@ theorem hasDerivAt_nbKernelMean_deriv {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 < μ
   field_simp
   ring
 
-/-- **The log link is what makes the kernel concave.** For `θ > 0` and the count `y = 0`, the
-mean-scale kernel `μ ↦ -θ log (θ + μ)` is not concave on `μ > 0`. -/
+/-- **The mean-scale negative binomial kernel is not concave.** For `θ > 0` and the count `y = 0`,
+the mean-scale kernel `μ ↦ -θ log (θ + μ)` is not concave on `μ > 0`. -/
 theorem not_concaveOn_nbKernelMean_zero {θ : ℝ} (hθ : 0 < θ) :
     ¬ ConcaveOn ℝ (Set.Ioi 0) (nbKernelMean θ 0) := by
   intro h
@@ -239,9 +239,9 @@ theorem not_concaveOn_nbKernelMean_zero {θ : ℝ} (hθ : 0 < θ) :
 
 /-! ### Strict concavity of the scalar kernel -/
 
-/-- **The log-link kernel is strictly concave** in `η` for `θ > 0` and `y > -θ` (every count
-`y ≥ 0`): its derivative `nbScore θ y` is strictly decreasing, with derivative
-`-nbObsWeight θ y η < 0`. -/
+/-- **Strict concavity of the log-link negative binomial kernel.** The log-link kernel is strictly
+concave in `η` for `θ > 0` and `y > -θ` (every count `y ≥ 0`). (Proof: `hasDerivAt_nbKernel`,
+`hasDerivAt_nbScore` and `nbObsWeight_pos`.) -/
 theorem strictConcaveOn_nbKernel {θ y : ℝ} (hθ : 0 < θ) (hy : -θ < y) :
     StrictConcaveOn ℝ Set.univ (nbKernel θ y) := by
   have hd : deriv (nbKernel θ y) = nbScore θ y :=
