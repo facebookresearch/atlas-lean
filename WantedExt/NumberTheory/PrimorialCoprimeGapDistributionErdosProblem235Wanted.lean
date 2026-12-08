@@ -27,7 +27,7 @@ namespace MathlibExt.NumberTheory.PrimorialCoprimeGapDistributionErdosProblem235
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #235, https://www.erdosproblems.com/235 (status
-PROVED). UnsolvedMath record UM-30006785 (`EP-235`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006785 (`EP-235`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `N_k` is the product of the first `k` primes (`N₀ = 1` has no gaps); continuity is on `[0, ∞)`.
 Compared with the formal-conjectures statement `ErdosProblems/235.lean` (there indexed by the

@@ -68,9 +68,9 @@ structure LabeledSubstructure (Atom X : Type*) where
   /-- The labelling of elements in `carrier`. -/
   label : ↥carrier → X
 
-/-- Embedding preorder `B ≼ C` on finite `X`-labeled substructures induced by automorphisms in `G`:
-some `π : G` maps `B.carrier` into `C.carrier` while preserving labels. -/
-def Embeds {G Atom X : Type*} [Monoid G] [MulAction G Atom]
+/-- Embedding preorder `B ≼ C` on finite `X`-labeled substructures induced by a group `G` acting on
+`Atom`: some `π : G` maps `B.carrier` into `C.carrier` while preserving labels. -/
+def Embeds {G Atom X : Type*} [Group G] [MulAction G Atom]
     (B C : LabeledSubstructure Atom X) : Prop :=
   ∃ (π : G) (h : ∀ b ∈ B.carrier, π • b ∈ C.carrier),
     ∀ (b : Atom) (hb : b ∈ B.carrier), B.label ⟨b, hb⟩ = C.label ⟨π • b, h b hb⟩
