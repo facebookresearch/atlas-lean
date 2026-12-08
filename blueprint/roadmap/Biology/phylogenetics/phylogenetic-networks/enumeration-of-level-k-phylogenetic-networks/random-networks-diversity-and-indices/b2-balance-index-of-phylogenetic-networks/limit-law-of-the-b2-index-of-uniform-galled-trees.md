@@ -10,7 +10,10 @@
 
 ## Depends on
 
-- [B2 index of a phylogenetic network and its grafting property](b2-index-of-a-phylogenetic-network-and-its-grafting-property.md)
+- [B2 index of a phylogenetic network](b2-index-of-a-phylogenetic-network.md)
+- [Grafting property of the B2 index](grafting-property-of-the-b2-index.md)
+- [B2 index of a tree as a branching sum](b2-index-of-a-tree-as-a-branching-sum.md)
+- [B2 of a galled tree whose root is not in a gall](b2-of-a-galled-tree-whose-root-is-not-in-a-gall.md)
 
 ## Expansion
 
