@@ -4,11 +4,13 @@ An *exchange pool* is a finite set $V$ of incompatible patient–donor pairs. It
 
 A *kidney exchange program* has finitely many hospitals $h$ with pairwise disjoint pools $V_h$, and the underlying compatibility graph is $D(V)$ for $V = \bigcup_h V_h$. An allocation $M$ in $V$ is *individually rational* if no hospital $h$ has an allocation $M_h$ in its own pool $V_h$ (within the size limit) with $|M_h(V_h)| > |M(V_h)|$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses only finite sets and directed graphs given by an edge relation.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof. That every $k$-efficient allocation $M$ is $k$-maximal holds because the pools are finite: an allocation $M'$ within the size limit with $M'(V) \supsetneq M(V)$ would have $|M'(V)| > |M(V)|$, which $k$-efficiency rules out.
 
