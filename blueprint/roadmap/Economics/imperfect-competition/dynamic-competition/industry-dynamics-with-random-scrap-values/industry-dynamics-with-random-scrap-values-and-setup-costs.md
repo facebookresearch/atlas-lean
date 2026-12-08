@@ -43,9 +43,8 @@ actions $u(\omega)$, let, for $0 < \xi < 1$,
 
 $$R(\xi) = \int_{\phi > F^{-1}(\xi)}(\phi - \bar\phi)\,dF(\phi), \qquad S(\xi) = \int_{\phi^e < F^{e\,-1}(\xi)}(\phi^e - \bar\phi^e)\,dF^e(\phi^e),$$
 
-the integrals of the source's local income, and let $R(0) = R(1) = S(0) = S(1) = 0$. The values at $0$ and $1$ are this
-roadmap's continuous completion of the source's formula on $(0, 1)$, not a clause of the source, which does not
-define $F^{-1}(0)$ or $F^{-1}(1)$ at an unbounded end; they are justified below. Firm $n$'s *local income* is
+the integrals of the source's local income, and let $R(0) = R(1) = S(0) = S(1) = 0$. These are the values that make $R$ and $S$ continuous on $[0, 1]$, as the continuity of $h_n$ in $u(\omega)$
+in Proposition 1 of the source (p. 229) requires. Firm $n$'s *local income* is
 
 $$h_n(\omega, u(\omega), V_n) = \pi_n(\omega) + (1 - \xi_n(\omega))\bar\phi + R(\xi_n(\omega)) + \xi_n(\omega)\Bigl\{-x_n(\omega) + \beta\,\mathbb{E}\bigl[V_n(\omega') \bigm| \omega, \omega'_n \ne M + 1, \xi_{-n}(\omega), x(\omega)\bigr]\Bigr\}$$
 
@@ -123,5 +122,5 @@ None.
 - U. Doraszelski and M. Satterthwaite, "Computable Markov-perfect industry dynamics", *RAND Journal of Economics* 41(2):215–243, 2010, <https://doi.org/10.1111/j.1756-2171.2010.00097.x>, Section 2: states and firms, timing, incumbents and potential entrants (p. 219–220), transition
   probabilities and equation (1) (p. 221), the inverse distribution functions of footnote 12 (p. 223) and the
   densities of Assumption 1(iv) (p. 228), the incumbent's and the entrant's problems with equations (2)–(7)
-  (pp. 222–224), actions, strategies, the local income function (8)–(10) and the equilibrium (pp. 224–225). The values of the local income's integrals at $\xi = 0$ and $\xi = 1$ are this
-  page's continuous completion, derived on the page.
+  (pp. 222–224), actions, strategies, the local income function (8)–(10) and the equilibrium (pp. 224–225). Proposition 1 (p. 229), for the continuity of the local income in $u(\omega)$, which fixes the values of its
+  integrals at $\xi = 0$ and $\xi = 1$.
