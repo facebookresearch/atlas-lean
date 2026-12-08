@@ -291,8 +291,9 @@ variable {ι Ω Ω' E : Type*} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpac
   [IsProbabilityMeasure μ'] [l.IsCountablyGenerated] [NormedAddCommGroup E] [NormedSpace ℝ E]
   [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
 
-/-- **Consistency from a scaled limit in distribution.** If `r i → ∞` along `l` and
-`r i • (X i - θ)` converges in distribution, then `X i` converges to `θ` in probability.
+/-- **Consistency from a scaled limit in distribution.** Let `X i` live on one probability space
+and let `l` be countably generated. If `r i → ∞` along `l` and `r i • (X i - θ)` converges in
+distribution, then `X i` converges to `θ` in probability.
 
 Source: derived here. -/
 theorem TendstoInDistribution.tendstoInMeasure_of_smul_sub {X : ι → Ω → E} {Z : Ω' → E}
