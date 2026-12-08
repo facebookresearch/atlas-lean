@@ -24,7 +24,7 @@ Proof prerequisites:
 
 ## Remarks
 
-The source's claims beyond the statement above. Tong defines the entropy of the shell with Boltzmann's constant, $S = k_B \log \Omega(E)$ (§1.2.1, equation (1.2)), and the entropy of a probability distribution $p(n)$ over the states as $S = -k_B \sum_n p(n) \log p(n)$ (§1.3.3, equation (1.30)).
+The source's claims beyond the statement above. David Tong, *Statistical Physics*, §1.2.1, equation (1.2): “$S(E)=k_B\log\Omega(E)$” (display set inline); §1.3.3, equation (1.30): “$S=-k_B\sum_n p(n)\log p(n)$” (display set inline).
 
 ## Sources
 
