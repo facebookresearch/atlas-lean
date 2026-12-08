@@ -32,7 +32,7 @@ $$
 \Delta=\sum_x P(X=x)\{P(Y=1\mid T=1,X=x)-P(Y=1\mid T=0,X=x)\}.
 $$
 
-This is **identification**: under the assumptions the observed *distribution* determines the intervention contrast. **Estimation** substitutes data for unknown probabilities, for instance by using the group proportions below. More observations can reduce sampling error; they cannot justify the graph or supply an arm forbidden by design. The [strong ignorability definition](../../nonparametric-survival/potential-outcomes-and-causal-identification/strongly-ignorable.md) and the ATE statement below use the stronger joint independence of $(Y(0),Y(1))$ and $T$ given $X$. The arm-specific argument only needs each potential outcome separately.
+This is **identification**: under the assumptions the observed *distribution* determines the intervention contrast. **Estimation** substitutes data for unknown probabilities, for instance by using the group proportions below. More observations can reduce sampling error; they cannot justify the graph or supply an arm forbidden by design. The ATE theorem below applies the [strong ignorability definition](../../nonparametric-survival/potential-outcomes-and-causal-identification/strongly-ignorable.md) to the pair $(Y(0),Y(1))$. Each arm-specific argument only needs independence of its own potential outcome and $T$ given $X$.
 
 ## 3. Worked capstone: why does the sign reverse?
 
@@ -60,6 +60,13 @@ The **standardized risk difference** is $0.55-0.45=+0.10$, or 10 percentage poin
 Keep both groups at 100, and leave group 0 unchanged. In a **different assignment policy**, no one in group 1 can receive a reminder. Its only observed arm now has 70 completions and 30 noncompletions without a reminder. The target weights are still halves; equal overall assignment prevalence is not retained or needed. The group-1 reminded risk has denominator zero: it is **missing, not zero**.
 
 Let $q=P(Y(1)=1\mid X=1)$. Keep consistency and exchangeability on supported comparisons. The no-reminder target risk remains $0.45$. The reminder target risk would be $(0.30+q)/2$, so $\Delta=q/2-0.30$. Two causal models can agree on *every* observed count: in group 1 let everyone fail under a reminder ($q=0$), or let everyone finish ($q=1$), leaving their no-reminder outcomes and the assignment rule unchanged. The two full-population effects are $-0.30$ and $+0.20$. Thus even the sign is no longer determined. The group-0 contrast $0.30-0.20=0.10$ is still supported under the stated assumptions, but answers a **different target-population question**. Borrowing group 0's effect for group 1 would add an extrapolation assumption.
+
+## From the example to a general result
+
+- [Supported risk sum and missing arm mass](supported-risk-sum-and-missing-arm-mass.md)
+- [Bounds on one intervention risk without overlap](one-arm-risk-bounds-without-overlap.md)
+
+The first page computes two quantities from the observed table. The second uses them to bound the risk under one fixed intervention. Its expansion constructs laws that attain the endpoints and then applies the bounds to the reminder contrast.
 
 ## Sources and further reading
 

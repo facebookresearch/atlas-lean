@@ -1,4 +1,4 @@
-# Deaconescu's totient lower bound conjecture fails (Kourovka 15.43(a))
+# Negation of Deaconescu's totient lower bound conjecture (Kourovka 15.43(a)), as a statement
 
 Not every finite group
 $G$ satisfies $\varphi(|G|) \le |\mathrm{Aut}(G)|$: there is a finite group $G$ with

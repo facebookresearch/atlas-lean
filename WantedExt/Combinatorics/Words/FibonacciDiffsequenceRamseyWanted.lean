@@ -20,12 +20,15 @@ public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.WesleyFractionalConstant
 public import WantedExt.Combinatorics.AccessibleSetsWanted
 public import MathlibExt.Combinatorics.FibonacciGapTwoColoring
+public import MathlibExt.Combinatorics.Words.FibonacciDiffsequenceRamseyLucasSetNotFourAccessible
 
 /-!
 # Ramsey-type theorems for Fibonacci numbers (statements)
 
 Statement-only targets from William J. Wesley, *Improved Ramsey-Type Theorems for Fibonacci
 Numbers and Other Sequences*, INTEGERS 25 (2025), Article A29.
+`MetaMathlibExt.lucasSet_not_four_accessible` is proved in
+`MathlibExt.Combinatorics.Words.FibonacciDiffsequenceRamseyLucasSetNotFourAccessible`.
 
 Diffsequences, `r`-accessibility (`IsRAccessible`), `D`-progressions (`IsDAP`) and
 `r`-largeness (`IsRLarge`, the paper's `r`-regularity of `AP_D`) are reused from
@@ -58,20 +61,6 @@ theorem wesleyWords_first_ten :
       (List.range 10).map wesleyWordT =
         [true, false, false, true, true, false, false, true, false, false] := by
   decide
-
-/-! ## Statements -/
-
-/-- **The Lucas numbers are not $4$-accessible.** Let $L = \{2, 1, 3, 4, 7, \dots\}$ be the set of
-Lucas numbers $L_0 = 2$, $L_1 = 1$, $L_{n+2} = L_{n+1} + L_n$. There is a coloring of the positive
-integers with the colors $0, 1, 2, 3$ for which no sequence $x_0, x_1, x_2$ of positive integers is
-both monochromatic and an $L$-diffsequence; and $L$ is not $r$-accessible for any $r \ge 4$.
-
-Source: William J. Wesley, *Improved Ramsey-Type Theorems for Fibonacci Numbers and Other
-Sequences*, INTEGERS 25 (2025), Article A29, Lemma 6 (`integers-2025-A29-lem-6`). -/
-public theorem_wanted lucasSet_not_four_accessible :
-    (∃ c : ℕ+ → Fin 4, ¬ ∃ x : Fin 3 → ℕ+,
-      IsMonochromatic c x ∧ IsDDiffSequence (Set.range lucasNumber) (fun i => ((x i : ℕ) : ℤ))) ∧
-    ∀ r, 4 ≤ r → ¬ IsRAccessible r (Set.range lucasNumber)
 
 end
 

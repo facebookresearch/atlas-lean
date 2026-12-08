@@ -10,17 +10,15 @@ $$
 V_1 c_1'=-G(c_1-c_2),\qquad V_2 c_2'=G(c_1-c_2).
 $$
 
-To use the amount budget, put $N_i=V_i c_i$. Set input and elimination to zero and set the exchange rate constants to $k_{12}=G/V_1$ and $k_{21}=G/V_2$. Then $N_1+N_2$ stays fixed. For $G>0$ the two rate constants coincide precisely for equal volumes; for $G=0$ they both vanish at any volumes. This model does not treat either finite reservoir as a perfect sink.
+This model does not treat either finite reservoir as a perfect sink.
 
 ## Depends on
 
-- [Two-compartment amount budget](../../pharmacokinetics/two-compartment-pharmacokinetics/two-compartment-budget.md)
 - [Solubility–diffusion permeability and areal flux](../../biochemistry/molecular-foundations/membrane-equilibria-and-permeation/solubility-diffusion-permeation-of-nonelectrolytes.md)
 
 ## Proof depends on
 
 - [Solubility–diffusion permeability and areal flux](../../biochemistry/molecular-foundations/membrane-equilibria-and-permeation/solubility-diffusion-permeation-of-nonelectrolytes.md)
-- [Two-compartment amount budget](../../pharmacokinetics/two-compartment-pharmacokinetics/two-compartment-budget.md)
 
 ## Sources
 

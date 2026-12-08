@@ -37,22 +37,40 @@ open scoped ENNReal
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- **OPT / AR in the three-buyer instance** is exactly the optimal-revenue supremum, since the
-anonymous reserve benchmark is `1`. -/
+/-- **OPT / AR in the three-buyer instance.** In the three-buyer instance `jinThreeLaws`, the
+ratio `jinThreeSPM / (anonymousReserveBenchmark jinThreeLaws).toReal` equals `jinThreeSPM`
+(because `anonymousReserveBenchmark jinThreeLaws = 1`).
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
+Theorem 3. -/
 theorem jinThree_optimal_div_reserveBenchmark_eq :
     jinThreeSPM / (anonymousReserveBenchmark jinThreeLaws).toReal = jinThreeSPM := by
   rw [jinThree_anonymousReserveBenchmark_eq, ENNReal.toReal_ofReal zero_le_one, div_one]
 
-/-- The ratio rounds to the published `2.1361`: it lies strictly inside `(2.13605, 2.13615)`. -/
+/-- In the three-buyer instance `jinThreeLaws`, `jinThreeSPM / (anonymousReserveBenchmark
+jinThreeLaws).toReal` lies strictly inside the four-decimal rounding cell `(2.13605, 2.13615)`
+of `2.1361`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
+Theorem 3. -/
 theorem jinThree_optimal_div_reserveBenchmark_round :
     jinThreeSPM / (anonymousReserveBenchmark jinThreeLaws).toReal ∈
       Ioo (213605 / 100000) (213615 / 100000) := by
   rw [jinThree_optimal_div_reserveBenchmark_eq]
   exact jinThreeSPM_mem
 
-/-- **The sharp ratio for mechanisms.** Every admissible mechanism earns at most `jinThreeSPM`
-times the anonymous reserve benchmark, and for every `0 ≤ c < jinThreeSPM` some admissible
-mechanism earns more than `c` times it. -/
+/-- **Sharp OPT/AR ratio bounds for mechanisms in the three-buyer instance.** In `jinThreeLaws`,
+every mechanism `(p, x)` satisfying `IsBayesianAdmissible jinThreeLaws p x` has `ENNReal.ofReal`
+of its expected total payment at most `ENNReal.ofReal jinThreeSPM * anonymousReserveBenchmark
+jinThreeLaws`, and for every `0 ≤ c < jinThreeSPM` there exists an `IsBayesianAdmissible
+jinThreeLaws` mechanism whose `ENNReal.ofReal` expected total payment strictly exceeds
+`ENNReal.ofReal c * anonymousReserveBenchmark jinThreeLaws`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
+Theorem 3. -/
 theorem jinThree_optimal_ratio_sharp :
     (∀ p x, IsBayesianAdmissible jinThreeLaws p x →
       ENNReal.ofReal (∫ t, ∑ j, x t j ∂Measure.pi jinThreeLaws) ≤

@@ -68,14 +68,18 @@ theorem consOrder_one {n : ℕ} : consOrder (1 : Equiv.Perm (Fin n)) = 1 := by
 
 /-! ## The four-buyer instance -/
 
-/-- The finite buyers of the four-buyer instance. -/
+/-- In the four-buyer instance, the finite buyers’ value laws, in order, are the triangular laws
+with parameters `jinFourθ₁` and `jinFourθ₂`, followed by the point mass at `7231/10000`. -/
 noncomputable def jinFourTail : Fin 3 → Measure ℝ :=
   ![triLaw jinFourθ₁, triLaw jinFourθ₂, Measure.dirac (7231 / 10000)]
 
-/-- Their tops, in index order. -/
+/-- The finite buyers’ top values in the four-buyer instance, in index order, are
+`(1157/625, 97/100, 7231/10000)`. -/
 noncomputable def jinFourTops : Fin 3 → ℝ := ![1157 / 625, 97 / 100, 7231 / 10000]
 
-/-- Their top quantiles. -/
+/-- In the four-buyer instance the finite buyers’ top-atom probabilities, in index order, are
+`(r₁/(v₁+r₁), r₂/(v₂+r₂), 1)`, where `(v₁, r₁)` are the top and scale of `jinFourθ₁` and `(v₂, r₂)`
+are those of `jinFourθ₂`. -/
 noncomputable def jinFourTopQuantiles : Fin 3 → ℝ :=
   ![jinFourθ₁.r / (jinFourθ₁.v + jinFourθ₁.r), jinFourθ₂.r / (jinFourθ₂.v + jinFourθ₂.r), 1]
 
@@ -85,8 +89,11 @@ instance (i : Fin 3) : IsProbabilityMeasure (jinFourTail i) := by
   · change IsProbabilityMeasure (triLaw jinFourθ₂); infer_instance
   · change IsProbabilityMeasure (Measure.dirac (7231 / 10000 : ℝ)); infer_instance
 
+/-- The four-buyer law vector `jinFourLaws` is `Fin.cons triangularInfLaw jinFourTail`. -/
 theorem jinFourLaws_eq_cons : jinFourLaws = Fin.cons triangularInfLaw jinFourTail := rfl
 
+/-- Each finite buyer `jinFourTail i` (`i : Fin 3`) satisfies `IsFiniteTriangularLawWith` with
+top `jinFourTops i` and top quantile `jinFourTopQuantiles i`. -/
 theorem jinFourTail_isFiniteTriangularLawWith (i : Fin 3) :
     IsFiniteTriangularLawWith (jinFourTail i) (jinFourTops i) (jinFourTopQuantiles i) := by
   fin_cases i
@@ -94,6 +101,8 @@ theorem jinFourTail_isFiniteTriangularLawWith (i : Fin 3) :
   · exact IsFiniteTriangularLawWith.tri jinFourθ₂
   · exact IsFiniteTriangularLawWith.dirac (by norm_num)
 
+/-- The three finite buyer tops `jinFourTops` of the four-buyer instance are in nonincreasing
+order (`Antitone (jinFourTops ∘ 1)`). -/
 theorem jinFourTops_antitone : Antitone (jinFourTops ∘ (1 : Equiv.Perm (Fin 3))) := by
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all [jinFourTops, Fin.le_def] <;> norm_num
@@ -108,9 +117,13 @@ theorem one_add_jinFourTail_revenue :
   rw [show jinFourOffers 1 = Fin.cons 1 jinFourTops from rfl, jinFourLaws_eq_cons, h1] at h2
   linarith
 
-/-- **Optimal revenue in the four-buyer instance.** Over all Bayesian incentive-compatible,
-interim individually rational mechanisms with integrable payments, the least upper bound of the
-expected revenue is `jinFourSPM`. -/
+/-- **Optimal revenue in the four-buyer instance.** Over all mechanisms `(p, x)` satisfying
+`IsBayesianAdmissible jinFourLaws p x`, the least upper bound of expected total payments `∫ t, ∑
+j, x t j ∂Measure.pi jinFourLaws` is `jinFourSPM`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5, Lemma
+1 and Theorem 3. -/
 theorem jinFour_isLUB_optimalRevenue :
     IsLUB {R | ∃ p x, IsBayesianAdmissible jinFourLaws p x ∧
         ∫ t, ∑ j, x t j ∂Measure.pi jinFourLaws = R} jinFourSPM := by
@@ -119,7 +132,8 @@ theorem jinFour_isLUB_optimalRevenue :
   rw [one_add_jinFourTail_revenue] at h
   exact h
 
-/-- The finite offers are admissible witnesses. -/
+/-- For any `N ≥ 0`, the sequential posted-price mechanism `sequentialPostedPrice 1
+(jinFourOffers N)` satisfies `IsBayesianAdmissible jinFourLaws`. -/
 theorem jinFour_offers_isBayesianAdmissible {N : ℝ} (hN : 0 ≤ N) :
     IsBayesianAdmissible jinFourLaws (sequentialPostedPrice 1 (jinFourOffers N)).alloc
       (sequentialPostedPrice 1 (jinFourOffers N)).pay := by
@@ -131,8 +145,8 @@ theorem jinFour_offers_isBayesianAdmissible {N : ℝ} (hN : 0 ≤ N) :
     · exact (jinFourTail_isFiniteTriangularLawWith 2).measure_Iio_zero
   · fin_cases i <;> simp [jinFourOffers, hN] <;> norm_num
 
-/-- The finite offers approach the supremum: each earns `N / (N + 1) · jinFourSPM`, which is in
-the admissible revenue set and below `jinFourSPM`. -/
+/-- For any `N ≥ 0`, the expected payment `N / (N + 1) * jinFourSPM` belongs to the set of
+`IsBayesianAdmissible jinFourLaws` expected revenues and is strictly less than `jinFourSPM`. -/
 theorem jinFour_offers_mem_optimalRevenue {N : ℝ} (hN : 0 ≤ N) :
     N / (N + 1) * jinFourSPM ∈ {R | ∃ p x, IsBayesianAdmissible jinFourLaws p x ∧
         ∫ t, ∑ j, x t j ∂Measure.pi jinFourLaws = R} ∧
@@ -140,21 +154,26 @@ theorem jinFour_offers_mem_optimalRevenue {N : ℝ} (hN : 0 ≤ N) :
   ⟨⟨_, _, jinFour_offers_isBayesianAdmissible hN, jinFour_offerRevenue hN⟩,
     (jinFour_offerRevenue hN).symm ▸ jinFour_offerRevenue_lt hN⟩
 
-/-- Every admissible mechanism earns at most `jinFourSPM < 2.15965`. -/
+/-- Every mechanism `(p, x)` satisfying `IsBayesianAdmissible jinFourLaws p x` earns expected
+total payment at most `jinFourSPM`. -/
 theorem jinFour_optimalRevenue_le {p x : (Fin 4 → ℝ) → Fin 4 → ℝ}
     (hM : IsBayesianAdmissible jinFourLaws p x) :
     ∫ t, ∑ j, x t j ∂Measure.pi jinFourLaws ≤ jinFourSPM :=
   jinFour_isLUB_optimalRevenue.1 ⟨p, x, hM, rfl⟩
 
-/-- The sequential posted-price benchmark equals the optimal-revenue supremum. -/
+/-- The sequential posted-price benchmark `sequentialPostedPriceBenchmark jinFourLaws` equals
+`ENNReal.ofReal jinFourSPM`. -/
 theorem jinFour_sequentialPostedPriceBenchmark_eq :
     sequentialPostedPriceBenchmark jinFourLaws = ENNReal.ofReal jinFourSPM := by
   rw [jinFourLaws_eq_cons, sequentialPostedPriceBenchmark_equalRevenue_cons
     isEqualRevenueLaw_triangularInfLaw jinFourTail jinFourTail_isFiniteTriangularLawWith
     jinFourTops_antitone, one_add_jinFourTail_revenue]
 
-/-- **OPT versus AR in the four-buyer instance.** Every admissible mechanism earns at most
-`2.1597` times the anonymous reserve benchmark, and some earns more than `2.155` times it. -/
+/-- **OPT versus AR bounds in the four-buyer instance.** Every mechanism `(p, x)` satisfying
+`IsBayesianAdmissible jinFourLaws p x` has `ENNReal.ofReal` of its expected payment at most
+`ENNReal.ofReal (21597 / 10000) * anonymousReserveBenchmark jinFourLaws`, and there exists an
+`IsBayesianAdmissible jinFourLaws` mechanism whose `ENNReal.ofReal` expected payment strictly
+exceeds `ENNReal.ofReal (431 / 200) * anonymousReserveBenchmark jinFourLaws`. -/
 theorem jinFour_optimal_ratio_mem :
     (∀ p x, IsBayesianAdmissible jinFourLaws p x →
       ENNReal.ofReal (∫ t, ∑ j, x t j ∂Measure.pi jinFourLaws) ≤
@@ -182,13 +201,16 @@ theorem jinFour_optimal_ratio_mem :
 
 /-! ## The three-buyer instance -/
 
-/-- The finite buyers of the three-buyer instance. -/
+/-- In the three-buyer instance, the finite buyers’ value laws, in order, are the triangular law
+with parameters `jinThreeθ₁` and the point mass at `jinThreeV₂`. -/
 noncomputable def jinThreeTail : Fin 2 → Measure ℝ := ![triLaw jinThreeθ₁, Measure.dirac jinThreeV₂]
 
-/-- Their tops, in index order. -/
+/-- The finite buyers’ top values in the three-buyer instance, in index order, are
+`(15699/10000, jinThreeV₂)`. -/
 noncomputable def jinThreeTops : Fin 2 → ℝ := ![15699 / 10000, jinThreeV₂]
 
-/-- Their top quantiles. -/
+/-- In the three-buyer instance the finite buyers’ top-atom probabilities, in index order, are
+`(r₁/(v₁+r₁), 1)`, where `v₁` and `r₁` are the top and scale in `jinThreeθ₁`. -/
 noncomputable def jinThreeTopQuantiles : Fin 2 → ℝ :=
   ![jinThreeθ₁.r / (jinThreeθ₁.v + jinThreeθ₁.r), 1]
 
@@ -197,20 +219,27 @@ instance (i : Fin 2) : IsProbabilityMeasure (jinThreeTail i) := by
   · change IsProbabilityMeasure (triLaw jinThreeθ₁); infer_instance
   · change IsProbabilityMeasure (Measure.dirac jinThreeV₂); infer_instance
 
+/-- The three-buyer law vector `jinThreeLaws` is `Fin.cons triangularInfLaw jinThreeTail`. -/
 theorem jinThreeLaws_eq_cons : jinThreeLaws = Fin.cons triangularInfLaw jinThreeTail := rfl
 
+/-- Each finite buyer `jinThreeTail i` (`i : Fin 2`) satisfies `IsFiniteTriangularLawWith` with
+top `jinThreeTops i` and top quantile `jinThreeTopQuantiles i`. -/
 theorem jinThreeTail_isFiniteTriangularLawWith (i : Fin 2) :
     IsFiniteTriangularLawWith (jinThreeTail i) (jinThreeTops i) (jinThreeTopQuantiles i) := by
   fin_cases i
   · exact IsFiniteTriangularLawWith.tri jinThreeθ₁
   · exact IsFiniteTriangularLawWith.dirac (by linarith [jinThreeV₂_mem.1])
 
+/-- The two finite buyer tops `jinThreeTops` of the three-buyer instance are in nonincreasing
+order (`Antitone (jinThreeTops ∘ 1)`). -/
 theorem jinThreeTops_antitone : Antitone (jinThreeTops ∘ (1 : Equiv.Perm (Fin 2))) := by
   have h := jinThreeV₂_mem
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all [jinThreeTops]
   linarith [h.2]
 
+/-- The supremum closed form for the three-buyer instance satisfies `1 +
+sequentialPostedPriceRevenue jinThreeTail 1 jinThreeTops = jinThreeSPM`. -/
 theorem one_add_jinThreeTail_revenue :
     1 + sequentialPostedPriceRevenue jinThreeTail 1 jinThreeTops = jinThreeSPM := by
   have h1 := sequentialPostedPriceRevenue_equalRevenue_cons isEqualRevenueLaw_triangularInfLaw
@@ -220,8 +249,13 @@ theorem one_add_jinThreeTail_revenue :
   rw [show jinThreeOffers 1 = Fin.cons 1 jinThreeTops from rfl, jinThreeLaws_eq_cons, h1] at h2
   linarith
 
-/-- **Optimal revenue in the three-buyer instance**: the least upper bound over admissible
-mechanisms is `jinThreeSPM`. -/
+/-- **Optimal revenue in the three-buyer instance.** Over all mechanisms `(p, x)` satisfying
+`IsBayesianAdmissible jinThreeLaws p x`, the least upper bound of expected total payments `∫ t,
+∑ j, x t j ∂Measure.pi jinThreeLaws` is `jinThreeSPM`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5, Lemma
+1 and Theorem 3. -/
 theorem jinThree_isLUB_optimalRevenue :
     IsLUB {R | ∃ p x, IsBayesianAdmissible jinThreeLaws p x ∧
         ∫ t, ∑ j, x t j ∂Measure.pi jinThreeLaws = R} jinThreeSPM := by
@@ -230,6 +264,8 @@ theorem jinThree_isLUB_optimalRevenue :
   rw [one_add_jinThreeTail_revenue] at h
   exact h
 
+/-- For any `N ≥ 0`, the sequential posted-price mechanism `sequentialPostedPrice 1
+(jinThreeOffers N)` satisfies `IsBayesianAdmissible jinThreeLaws`. -/
 theorem jinThree_offers_isBayesianAdmissible {N : ℝ} (hN : 0 ≤ N) :
     IsBayesianAdmissible jinThreeLaws (sequentialPostedPrice 1 (jinThreeOffers N)).alloc
       (sequentialPostedPrice 1 (jinThreeOffers N)).pay := by
@@ -243,6 +279,8 @@ theorem jinThree_offers_isBayesianAdmissible {N : ℝ} (hN : 0 ≤ N) :
     · norm_num
     · linarith [h.1]
 
+/-- For any `N ≥ 0`, the expected payment `N / (N + 1) * jinThreeSPM` belongs to the set of
+`IsBayesianAdmissible jinThreeLaws` expected revenues and is strictly less than `jinThreeSPM`. -/
 theorem jinThree_offers_mem_optimalRevenue {N : ℝ} (hN : 0 ≤ N) :
     N / (N + 1) * jinThreeSPM ∈ {R | ∃ p x, IsBayesianAdmissible jinThreeLaws p x ∧
         ∫ t, ∑ j, x t j ∂Measure.pi jinThreeLaws = R} ∧
@@ -250,19 +288,26 @@ theorem jinThree_offers_mem_optimalRevenue {N : ℝ} (hN : 0 ≤ N) :
   ⟨⟨_, _, jinThree_offers_isBayesianAdmissible hN, jinThree_offerRevenue hN⟩,
     (jinThree_offerRevenue hN).symm ▸ jinThree_offerRevenue_lt hN⟩
 
+/-- Every mechanism `(p, x)` satisfying `IsBayesianAdmissible jinThreeLaws p x` earns expected
+total payment at most `jinThreeSPM`. -/
 theorem jinThree_optimalRevenue_le {p x : (Fin 3 → ℝ) → Fin 3 → ℝ}
     (hM : IsBayesianAdmissible jinThreeLaws p x) :
     ∫ t, ∑ j, x t j ∂Measure.pi jinThreeLaws ≤ jinThreeSPM :=
   jinThree_isLUB_optimalRevenue.1 ⟨p, x, hM, rfl⟩
 
+/-- The sequential posted-price benchmark `sequentialPostedPriceBenchmark jinThreeLaws` equals
+`ENNReal.ofReal jinThreeSPM`. -/
 theorem jinThree_sequentialPostedPriceBenchmark_eq :
     sequentialPostedPriceBenchmark jinThreeLaws = ENNReal.ofReal jinThreeSPM := by
   rw [jinThreeLaws_eq_cons, sequentialPostedPriceBenchmark_equalRevenue_cons
     isEqualRevenueLaw_triangularInfLaw jinThreeTail jinThreeTail_isFiniteTriangularLawWith
     jinThreeTops_antitone, one_add_jinThreeTail_revenue]
 
-/-- **OPT versus AR in the three-buyer instance.** Every admissible mechanism earns at most
-`2.13615` times the anonymous reserve benchmark, and some earns more than `2.132` times it. -/
+/-- **OPT versus AR bounds in the three-buyer instance.** Every mechanism `(p, x)` satisfying
+`IsBayesianAdmissible jinThreeLaws p x` has `ENNReal.ofReal` of its expected payment at most
+`ENNReal.ofReal (213615 / 100000) * anonymousReserveBenchmark jinThreeLaws`, and there exists an
+`IsBayesianAdmissible jinThreeLaws` mechanism whose `ENNReal.ofReal` expected payment strictly
+exceeds `ENNReal.ofReal (533 / 250) * anonymousReserveBenchmark jinThreeLaws`. -/
 theorem jinThree_optimal_ratio_mem :
     (∀ p x, IsBayesianAdmissible jinThreeLaws p x →
       ENNReal.ofReal (∫ t, ∑ j, x t j ∂Measure.pi jinThreeLaws) ≤

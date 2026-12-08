@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Quantile
+public import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.Program
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Topology.Order.LeftRightNhds
 public import Mathlib.Topology.Algebra.Ring.Real
@@ -18,20 +19,27 @@ public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 For finitely many independent bidders whose value laws are regular and nonnegative but
 otherwise arbitrary and possibly different, one common posted price earns at least a quarter
-of the ex ante relaxation objective `E = ∑ i, R i (q i)` of every ex ante feasible quantile
-vector `q` (`q ≥ 0`, `∑ q ≤ 1`). The price is `E / 2`.
+of the ex ante objective `E = exAnteObjective μ q = ∑ i, R i (q i)` at every ex ante feasible
+quantile vector `q` (`q ≥ 0`, `∑ q ≤ 1`). The price is `E / 2`. Taking the supremum over
+feasible `q` bounds the ex ante revenue `ExAnteRelaxation.exAnteRevenue` of the program in
+`ExAnteRelaxation.Program` by four times the best such receipt.
 
-The revenue curve comes from the law itself. `quantilePrice μ q` is the largest price
-accepted with probability at least `q`, ties accepting, and `revenueCurve μ q` is
+The revenue curve comes from the law itself. `quantilePrice μ q` is the supremum of the
+prices accepted with probability at least `q`, ties accepting; for a probability law on
+`[0, ∞)` and `0 < q ≤ 1` it is the largest such price (`le_acceptProb_quantilePrice`), and for
+`q ≤ 0` the real-supremum convention makes it `0`. `revenueCurve μ q` is
 `q * quantilePrice μ q`. Regularity here means concavity of this raw curve on `(0, 1]`,
 not concavity of a randomized interpolation across gaps in the support. Serving a bidder
 with probability zero gives objective contribution zero. This need not agree with the
 right limit of the revenue curve at zero, which can be positive for unbounded values.
 No bound on acceptance at a price is assumed. The chord inequality follows from concavity.
 
-Anonymous-pricing revenue enters as `p * (1 - ∏ i, (μ i).real (Iio p))`, the expected receipt
-at price `p` under the product of the marginals, written with strict lower tails so that an
-atom at the price sells.
+Anonymous pricing enters through the product expression `p * (1 - ∏ i, (μ i).real (Iio p))`,
+written with strict lower tails so that an atom at the price sells. It is a number computed from
+the marginals; for independent values, that is under the profile law `Measure.pi μ`, it equals
+the expected receipt `∫ v, anonymousReceipt p v ∂Measure.pi μ` of the common price `p`
+(`expectedAnonymousRevenue_eq` in `MathlibExt.GameTheory.MechanismDesign.AnonymousPostedPrice`).
+The theorems here are stated for the product expression.
 
 ## Conventions
 
@@ -64,8 +72,10 @@ section FiniteAlgebra
 
 variable {ι : Type*}
 
-/-- Refusal probabilities `a i ∈ [0, 1]` with `a i * (p + r i) ≤ p` and `r i ≥ 0` satisfy
-`(∏ a i) * (p + ∑ r i) ≤ p`: everyone refuses with probability at most `p / (p + ∑ r)`. -/
+/-- Let `p > 0`, and for every `i ∈ s` let `a i ≥ 0` and `r i ≥ 0` satisfy
+`a i * (p + r i) ≤ p` (which forces `a i ≤ 1`). Then `(∏ i ∈ s, a i) * (p + ∑ i ∈ s, r i) ≤ p`.
+For refusal probabilities `a i` of independent bidders, everyone refuses with probability at
+most `p / (p + ∑ r)`. -/
 theorem prod_mul_add_sum_le (s : Finset ι) {a r : ι → ℝ} {p : ℝ} (hp : 0 < p)
     (ha : ∀ i ∈ s, 0 ≤ a i) (hr : ∀ i ∈ s, 0 ≤ r i)
     (h : ∀ i ∈ s, a i * (p + r i) ≤ p) :
@@ -89,8 +99,9 @@ theorem prod_mul_add_sum_le (s : Finset ι) {a r : ι → ℝ} {p : ℝ} (hp : 0
     nlinarith [mul_le_mul_of_nonneg_left ih' haj, mul_le_mul_of_nonneg_left hA1
       (mul_nonneg haj hrj)]
 
-/-- Threshold step: terms whose revenue is at most `p` times their quantile contribute at
-most `p` in total, when the quantiles are nonnegative and sum to at most one. -/
+/-- Threshold step. Let `p ≥ 0`, and let `q i ≥ 0` for `i ∈ s` with `∑ i ∈ s, q i ≤ 1`. Then the
+terms with `R i ≤ p * q i` sum to at most `p`: `∑ i ∈ s with R i ≤ p * q i, R i ≤ p`. The
+values `R i` may have any sign. -/
 theorem sum_filter_le_mul_le (s : Finset ι) {R q : ι → ℝ} {p : ℝ} (hp : 0 ≤ p)
     (hq0 : ∀ i ∈ s, 0 ≤ q i) (hq : ∑ i ∈ s, q i ≤ 1) :
     ∑ i ∈ s with R i ≤ p * q i, R i ≤ p := by
@@ -104,10 +115,12 @@ theorem sum_filter_le_mul_le (s : Finset ι) {R q : ι → ℝ} {p : ℝ} (hp : 
           (fun i hi _ => hq0 i hi)) hp
     _ ≤ p := by nlinarith
 
-/-- Finite core of the threshold/chord argument. Let `E = ∑ R > 0`, `p = E / 2` and let
-`t i ∈ [0, 1]` be acceptance probabilities. If every bidder whose revenue `R i` exceeds
-`p * q i` refuses `p` with probability `1 - t i` satisfying `(1 - t i) * (p + R i) ≤ p`, then
-some bidder accepts `p` with probability at least one half, and `p` earns at least `E / 4`. -/
+/-- **Finite core of the threshold/chord argument.** Let `q i ≥ 0` with `∑ i, q i ≤ 1`, let
+`t i ∈ [0, 1]`, let `E = ∑ i, R i > 0` and `p = E / 2`. If every `i` with `p * q i < R i`
+satisfies `(1 - t i) * (p + R i) ≤ p`, then `1 - ∏ i, (1 - t i) ≥ 1 / 2`, stated as
+`E / 4 ≤ p * (1 - ∏ i, (1 - t i))`. When `t i` are the acceptance probabilities of independent
+bidders at the price `p`, `1 - ∏ i, (1 - t i)` is the probability of a sale and the right side
+is the expected receipt. -/
 theorem quarter_le_threshold_revenue [Fintype ι] {t R q : ι → ℝ}
     (ht0 : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i ≤ 1) (hq0 : ∀ i, 0 ≤ q i) (hq : ∑ i, q i ≤ 1)
     (hE : 0 < ∑ i, R i)
@@ -153,7 +166,7 @@ section Chord
 /-- Abstract chord bound. Let `P` be a price-at-quantile function whose revenue curve
 `q ↦ q * P q` is concave on `(0, 1]` with `P 1 ≥ 0`. Let `0 < q ≤ t ≤ 1` and `p ≥ 0`, and
 suppose the price of every quantile `s ∈ (t, 1]` is at most `p`. Then
-`q * P q * (1 - t) ≤ (1 - q) * p * t`. The point `t` is reached as a limit `s ↓ t`. -/
+`q * P q * (1 - t) ≤ (1 - q) * p * t`. -/
 theorem chord_refusal_le {P : ℝ → ℝ} (hconc : ConcaveOn ℝ (Ioc (0 : ℝ) 1) (fun q => q * P q))
     (hP1 : 0 ≤ P 1) {q p t : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) (hp : 0 ≤ p) (hqt : q ≤ t)
     (ht1 : t ≤ 1) (hPs : ∀ s, t < s → s ≤ 1 → P s ≤ p) :
@@ -200,17 +213,24 @@ end Chord
 
 section RevenueCurve
 
-/-- Probability that a value drawn from `μ` accepts the posted price `p`; ties accept. -/
+/-- **Tail mass at a posted price.** `acceptProb μ p = μ.real [p, ∞)`, the real-valued mass of the
+values at least `p` (ties accept). For a probability law `μ` it is the probability that a value
+drawn from `μ` accepts the price `p`. For an arbitrary measure it is a nonnegative real that may
+exceed `1`, and it is `0` when `μ [p, ∞) = ∞`, by the convention of `Measure.real`. -/
 noncomputable def acceptProb (μ : Measure ℝ) (p : ℝ) : ℝ := μ.real (Ici p)
 
-/-- Price at sale quantile `q`: the supremum of the prices accepted with probability at
-least `q`. For `0 < q ≤ 1` and a nonnegative probability law this supremum is attained
-(`le_acceptProb_quantilePrice`); at a point mass, acceptance can exceed the specified `q`. -/
+/-- **Price at sale quantile `q`.** `quantilePrice μ q = sSup {v | q ≤ acceptProb μ v}`, the real
+supremum of the prices whose real-valued tail mass `acceptProb μ v = μ.real [v, ∞)` is at least
+`q`. For a probability law these are the prices accepted with probability at least `q`. By the
+convention for `sSup` in `ℝ` it is `0` when that set is empty or not bounded above; for instance
+it is `0` for every `q ≤ 0`, where every price qualifies (`quantilePrice_eq_zero_of_nonpos`).
+Properties for probability laws on `[0, ∞)`: `quantilePrice_nonneg`,
+`le_acceptProb_quantilePrice`. -/
 noncomputable def quantilePrice (μ : Measure ℝ) (q : ℝ) : ℝ := sSup {v | q ≤ acceptProb μ v}
 
-/-- Raw quantile revenue, the specified probability `q` times its upper quantile price.
-When a price has an atom it can sell with probability greater than `q`; this expression
-is not then the full revenue from selling to everyone who accepts that price. -/
+/-- **Raw quantile revenue curve.** `revenueCurve μ q = q * quantilePrice μ q`: the specified
+sale probability `q` times the price of quantile `q`, with no interpolation. It uses `q`, not
+the acceptance probability of that price, which can be larger when the price is an atom. -/
 noncomputable def revenueCurve (μ : Measure ℝ) (q : ℝ) : ℝ := q * quantilePrice μ q
 
 /-- Regularity: the raw price-posting revenue curve is concave on `(0, 1]`. No value or
@@ -229,7 +249,8 @@ theorem acceptProb_le_one (p : ℝ) : acceptProb μ p ≤ 1 := by
   rw [measureReal_def]
   exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using prob_le_one)
 
-/-- The strict lower tail (strict CDF) and acceptance at a price are complementary. -/
+/-- For a probability law `μ`, the strict lower tail at `p` (the left limit of the CDF) and
+acceptance at `p` are complementary: `μ(Iio p) = 1 - acceptProb μ p`. -/
 theorem real_Iio_eq_one_sub_acceptProb (p : ℝ) : μ.real (Iio p) = 1 - acceptProb μ p := by
   rw [acceptProb, ← compl_Ici, probReal_compl_eq_one_sub measurableSet_Ici]
 
@@ -241,8 +262,8 @@ theorem zero_mem_setOf_le_acceptProb (h0 : μ (Iio 0) = 0) {q : ℝ} (hq : q ≤
     (0 : ℝ) ∈ {v | q ≤ acceptProb μ v} := by
   simp [acceptProb_zero h0, hq]
 
-/-- Acceptance probability vanishes at large prices, so a positive quantile has a bounded
-set of prices. -/
+/-- For a probability law and `q > 0`, the set of prices accepted with probability at least
+`q` is bounded above. -/
 theorem bddAbove_setOf_le_acceptProb {q : ℝ} (hq : 0 < q) :
     BddAbove {v | q ≤ acceptProb μ v} := by
   have hlim : Tendsto (fun n : ℕ => μ (Ici (n : ℝ))) atTop (𝓝 (μ (⋂ n : ℕ, Ici (n : ℝ)))) :=
@@ -282,8 +303,20 @@ theorem quantilePrice_nonneg (h0 : μ (Iio 0) = 0) {q : ℝ} (hq0 : 0 < q) (hq1 
     0 ≤ quantilePrice μ q :=
   le_csSup (bddAbove_setOf_le_acceptProb hq0) (zero_mem_setOf_le_acceptProb h0 hq1)
 
-/-- The price of a positive quantile is accepted with at least that probability, by
-continuity of `μ` along the decreasing sets `Ici (V - 1 / (n + 1))`. -/
+omit [IsProbabilityMeasure μ] in
+/-- **The quantile price at a nonpositive quantile.** For every measure `μ` on `ℝ` and every real
+`q ≤ 0`, `quantilePrice μ q = 0`. Here `acceptProb μ v = μ.real [v, ∞)` is a nonnegative
+real-valued mass, an acceptance probability when `μ` is a probability law and `0` when the tail
+has infinite measure; so every `v` satisfies `q ≤ acceptProb μ v`, and the supremum of all of `ℝ`
+is `0` by the convention for `sSup` in `ℝ`. -/
+theorem quantilePrice_eq_zero_of_nonpos {q : ℝ} (hq : q ≤ 0) : quantilePrice μ q = 0 := by
+  have h : {v | q ≤ acceptProb μ v} = univ :=
+    eq_univ_of_forall fun v => hq.trans (acceptProb_nonneg (μ := μ) v)
+  rw [quantilePrice, h, Real.sSup_univ]
+
+/-- For a probability law on `[0, ∞)` (`μ (Iio 0) = 0`) and every `q ≤ 1`, the price of
+quantile `q` is accepted with probability at least `q`:
+`q ≤ acceptProb μ (quantilePrice μ q)`. -/
 theorem le_acceptProb_quantilePrice (h0 : μ (Iio 0) = 0) {q : ℝ} (hq1 : q ≤ 1) :
     q ≤ acceptProb μ (quantilePrice μ q) := by
   set V := quantilePrice μ q
@@ -313,10 +346,11 @@ theorem le_acceptProb_quantilePrice (h0 : μ (Iio 0) = 0) {q : ℝ} (hq1 : q ≤
     (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp hlim
   exact ge_of_tendsto' hlimR hmem
 
-/-- Chord bound for a regular law, the bridge from the revenue curve to acceptance at a
-price. Let `0 < q ≤ 1` and let `p ≥ 0` be below the price of quantile `q`. Then the
-acceptance probability `t` at `p` satisfies the odds bound
-`R q * (1 - t) ≤ (1 - q) * p * t`. -/
+/-- **Chord bound for a regular law on `[0, ∞)`**, the bridge from the revenue curve to
+acceptance at a price. Let `μ` be a probability law with `μ (Iio 0) = 0` whose raw revenue curve
+`R = revenueCurve μ` is concave on `(0, 1]` (`IsRegular μ`). Let `0 < q ≤ 1` and let `p ≥ 0`
+be below the price of quantile `q`. Then the acceptance probability `t = acceptProb μ p`
+satisfies `R q * (1 - t) ≤ (1 - q) * p * t`. -/
 theorem revenueCurve_mul_refusal_le (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {q p : ℝ}
     (hq0 : 0 < q) (hq1 : q ≤ 1) (hp : 0 ≤ p) (hpq : p < quantilePrice μ q) :
     revenueCurve μ q * (1 - acceptProb μ p) ≤ (1 - q) * p * acceptProb μ p :=
@@ -324,9 +358,9 @@ theorem revenueCurve_mul_refusal_le (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) 
     hp (le_acceptProb_of_lt_quantilePrice h0 hq1 hpq) (acceptProb_le_one p)
     (fun _ hts hs1 => quantilePrice_le_of_acceptProb_lt h0 hs1 hts)
 
-/-- Chord bound in the form used by the product formula: the strict lower tail at `p` of a
-regular nonnegative law satisfies `μ(Iio p) * (p + R q) ≤ p` whenever `p ≥ 0` is below the
-price of the positive quantile `q`. -/
+/-- Chord bound in the form used by the product formula. Let `μ` be a probability law with
+`μ (Iio 0) = 0` and `IsRegular μ`, let `0 < q ≤ 1`, and let `0 ≤ p < quantilePrice μ q`. Then the
+strict lower tail at `p` satisfies `μ(Iio p) * (p + revenueCurve μ q) ≤ p`. -/
 theorem real_Iio_mul_le_of_isRegular (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {q p : ℝ}
     (hq0 : 0 < q) (hq1 : q ≤ 1) (hp : 0 ≤ p) (hpq : p < quantilePrice μ q) :
     μ.real (Iio p) * (p + revenueCurve μ q) ≤ p := by
@@ -335,7 +369,8 @@ theorem real_Iio_mul_le_of_isRegular (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
   rw [real_Iio_eq_one_sub_acceptProb]
   nlinarith [mul_nonneg (mul_nonneg hq0.le hp) ht0]
 
-/-- The ordinary lower quantile at level `1 - q` is at most the price of quantile `q`. -/
+/-- For a probability law `μ` and `0 < q < 1`, the ordinary lower quantile at level `1 - q` is at
+most the price of quantile `q`: `cdfQuantile μ (1 - q) ≤ quantilePrice μ q`. -/
 theorem cdfQuantile_one_sub_le_quantilePrice {q : ℝ} (hq0 : 0 < q)
     (hq1 : q < 1) : ProbabilityTheory.cdfQuantile μ (1 - q) ≤ quantilePrice μ q := by
   have hu : 1 - q ∈ Ioo (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
@@ -351,10 +386,12 @@ theorem cdfQuantile_one_sub_le_quantilePrice {q : ℝ} (hq0 : 0 < q)
     le_csSup (bddAbove_setOf_le_acceptProb hq0) (show q ≤ acceptProb μ x by linarith)
   linarith
 
-/-- The chord bound also holds for the lower-quantile curve `q ↦ q * cdfQuantile μ (1 - q)`.
-Its value at `q = 1` is `0` by the convention of `cdfQuantile`, so no nonnegativity of the
-law is needed here; that convention understates the curve at `q = 1` for a law bounded away
-from zero. -/
+/-- **Chord bound for the lower-quantile curve.** Let `μ` be a probability law whose curve
+`q ↦ q * cdfQuantile μ (1 - q)` is concave on `(0, 1]`, let `0 < q ≤ 1`, and let
+`0 ≤ p < cdfQuantile μ (1 - q)`. Then
+`q * cdfQuantile μ (1 - q) * (1 - acceptProb μ p) ≤ (1 - q) * p * acceptProb μ p`. The curve is
+`0` at `q = 1` by the convention `cdfQuantile μ 0 = 0`, so no nonnegativity of the law is
+needed; that convention understates the curve at `q = 1` for a law bounded away from zero. -/
 theorem cdfQuantile_curve_mul_refusal_le
     (hreg : ConcaveOn ℝ (Ioc (0 : ℝ) 1)
       (fun q => q * ProbabilityTheory.cdfQuantile μ (1 - q))) {q p : ℝ}
@@ -394,23 +431,27 @@ section AnonymousPricing
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Ex ante relaxation objective at a quantile vector `q`: bidder `i` is served with ex ante
-probability `q i` and contributes its revenue curve value there. -/
-noncomputable def exAnteRevenue (μ : ι → Measure ℝ) (q : ι → ℝ) : ℝ :=
+/-- The ex ante objective at one quantile vector `q`: `∑ i, revenueCurve (μ i) (q i)`, where
+bidder `i` is served with ex ante probability `q i` and contributes its revenue curve value there.
+This is one point of the ex ante program; its supremum over feasible `q` is
+`ExAnteRelaxation.exAnteRevenue`. -/
+noncomputable def exAnteObjective (μ : ι → Measure ℝ) (q : ι → ℝ) : ℝ :=
   ∑ i, revenueCurve (μ i) (q i)
 
 /-- **Constructive anonymous-pricing bound.** For finitely many independent bidders with
-regular nonnegative value laws, not necessarily identical, and an ex ante feasible quantile
-vector `q` with positive objective `E`, the common price `E / 2` sells with probability at
-least one half: `E / 4 ≤ (E / 2) * (1 - ∏ i, μ i (Iio (E / 2)))`. -/
-theorem quarter_exAnteRevenue_le_anonymousPrice (μ : ι → Measure ℝ)
+regular value laws on `[0, ∞)` (`μ i (Iio 0) = 0` and `IsRegular (μ i)`), not necessarily
+identical, and an ex ante feasible quantile vector `q` (`q i ≥ 0`, `∑ i, q i ≤ 1`) with positive
+objective `E = exAnteObjective μ q`, the common price `E / 2` sells with probability at least one
+half: `E / 4 ≤ (E / 2) * (1 - ∏ i, μ i (Iio (E / 2)))`. The right side is the product expression,
+which equals the expected receipt at the price `E / 2` (`expectedAnonymousRevenue_eq`). -/
+theorem quarter_exAnteObjective_le_anonymousPrice (μ : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (μ i)) {q : ι → ℝ} (hq0 : ∀ i, 0 ≤ q i) (hq : ∑ i, q i ≤ 1)
-    (hE : 0 < exAnteRevenue μ q) :
-    exAnteRevenue μ q / 4 ≤
-      exAnteRevenue μ q / 2 * (1 - ∏ i, (μ i).real (Iio (exAnteRevenue μ q / 2))) := by
+    (hE : 0 < exAnteObjective μ q) :
+    exAnteObjective μ q / 4 ≤
+      exAnteObjective μ q / 2 * (1 - ∏ i, (μ i).real (Iio (exAnteObjective μ q / 2))) := by
   classical
-  set p := exAnteRevenue μ q / 2 with hpdef
+  set p := exAnteObjective μ q / 2 with hpdef
   have hp : 0 < p := by positivity
   have hq1 : ∀ i, q i ≤ 1 := fun i =>
     (Finset.single_le_sum (fun j _ => hq0 j) (Finset.mem_univ i)).trans hq
@@ -432,27 +473,30 @@ theorem quarter_exAnteRevenue_le_anonymousPrice (μ : ι → Measure ℝ)
   have := real_Iio_mul_le_of_isRegular (h0 i) (hreg i) hqi (hq1 i) hp.le hpq
   rwa [real_Iio_eq_one_sub_acceptProb] at this
 
-/-- Supremum form: an upper bound `A` on anonymous-pricing revenue over all nonnegative
-prices bounds the ex ante objective of every feasible quantile vector by `4 * A`. -/
-theorem exAnteRevenue_le_four_mul (μ : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
+/-- **Factor four for regular laws.** For finitely many independent bidders with regular value
+laws on `[0, ∞)` (`μ i (Iio 0) = 0` and `IsRegular (μ i)`), let `A` bound the product expression
+`p * (1 - ∏ i, μ i (Iio p))` at every common price `p ≥ 0` (for independent values, the expected
+receipt at `p`, by `expectedAnonymousRevenue_eq`). Then every ex ante feasible quantile
+vector `q` (`q i ≥ 0`, `∑ i, q i ≤ 1`) has objective `exAnteObjective μ q ≤ 4 * A`. -/
+theorem exAnteObjective_le_four_mul (μ : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
     (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) {q : ι → ℝ}
     (hq0 : ∀ i, 0 ≤ q i) (hq : ∑ i, q i ≤ 1) {A : ℝ}
     (hA : ∀ p, 0 ≤ p → p * (1 - ∏ i, (μ i).real (Iio p)) ≤ A) :
-    exAnteRevenue μ q ≤ 4 * A := by
+    exAnteObjective μ q ≤ 4 * A := by
   have hA0 : 0 ≤ A := by simpa using hA 0 le_rfl
-  rcases le_or_gt (exAnteRevenue μ q) 0 with hE | hE
+  rcases le_or_gt (exAnteObjective μ q) 0 with hE | hE
   · linarith
-  · have h := quarter_exAnteRevenue_le_anonymousPrice μ h0 hreg hq0 hq hE
-    have h2 := hA _ (by positivity : 0 ≤ exAnteRevenue μ q / 2)
+  · have h := quarter_exAnteObjective_le_anonymousPrice μ h0 hreg hq0 hq hE
+    have h2 := hA _ (by positivity : 0 ≤ exAnteObjective μ q / 2)
     linarith
 
 end AnonymousPricing
 
 section RawCurveBridge
 
-/-- Bridge from a given raw revenue curve: if the price `v` is accepted with probability
-exactly `q`, every higher price with probability below `q`, and `R q = v * q`, then the
-law's own revenue curve equals `R` at `q`. -/
+/-- Bridge from a given raw revenue curve. For a probability law `μ`, if the price `v` is
+accepted with probability exactly `q`, every higher price with probability below `q`, and
+`R q = v * q`, then the law's own revenue curve equals `R` at `q`. -/
 theorem revenueCurve_eq_of_acceptProb_eq {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {R : ℝ → ℝ} {q v : ℝ} (hv : acceptProb μ v = q)
     (hlt : ∀ w, v < w → acceptProb μ w < q) (hR : R q = v * q) :
@@ -471,43 +515,47 @@ theorem revenueCurve_eq_of_acceptProb_eq {μ : Measure ℝ} [IsProbabilityMeasur
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Bound for an ex ante relaxation written with given curves `R i`, concave on `[0, 1]`
-with `R i 0 = 0`, that agree with the laws' own curves on `(0, 1]`. The supremum of
-`∑ i, R i (q i)` over ex ante feasible `q` is at most `4 * A` for any upper bound `A` on
-anonymous-pricing revenue over nonnegative prices. -/
+/-- **Factor four for given curves.** Let `μ i` be probability laws on `[0, ∞)` and let `R i` be
+concave on `[0, 1]` with `R i 0 = 0`, agreeing with `revenueCurve (μ i)` on `(0, 1]`. If `A`
+bounds the product expression `p * (1 - ∏ i, μ i (Iio p))` at every common price `p ≥ 0` (for
+independent values, the expected receipt at `p`, by `expectedAnonymousRevenue_eq`), then the ex
+ante revenue `ExAnteRelaxation.exAnteRevenue R`, the supremum of `∑ i, R i (q i)` over ex ante
+feasible `q` (`q i ≥ 0`, `∑ i, q i ≤ 1`), is at most `4 * A`. -/
 theorem sSup_exAnte_le_four_mul_of_agree (μ : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) {R : ι → ℝ → ℝ}
     (hconc : ∀ i, ConcaveOn ℝ (Icc (0 : ℝ) 1) (R i)) (hR0 : ∀ i, R i 0 = 0)
     (hagree : ∀ i, ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve (μ i) q = R i q) {A : ℝ}
     (hA : ∀ p, 0 ≤ p → p * (1 - ∏ i, (μ i).real (Iio p)) ≤ A) :
-    sSup ((fun q => ∑ i, R i (q i)) '' {q : ι → ℝ | (∀ i, 0 ≤ q i) ∧ ∑ i, q i ≤ 1}) ≤
-      4 * A := by
+    ExAnteRelaxation.exAnteRevenue R ≤ 4 * A := by
   have hreg : ∀ i, IsRegular (μ i) := fun i =>
     (((hconc i).subset Ioc_subset_Icc_self (convex_Ioc 0 1))).congr
       (fun q hq => (hagree i q hq).symm)
-  refine csSup_le ⟨_, ⟨fun _ => 0, ⟨fun _ => le_rfl, by simp⟩, rfl⟩⟩ ?_
-  rintro _ ⟨q, ⟨hq0, hq⟩, rfl⟩
-  have hsum : ∑ i, R i (q i) = exAnteRevenue μ q := by
+  refine ExAnteRelaxation.exAnteRevenue_le fun q hq' => ?_
+  obtain ⟨hq0, hq⟩ := hq'
+  have hsum : ∑ i, R i (q i) = exAnteObjective μ q := by
     refine Finset.sum_congr rfl (fun i _ => ?_)
     rcases eq_or_lt_of_le (hq0 i) with h | h
     · rw [← h, hR0, revenueCurve, zero_mul]
     · exact (hagree i (q i) ⟨h, (Finset.single_le_sum (fun j _ => hq0 j)
         (Finset.mem_univ i)).trans hq⟩).symm
-  change ∑ i, R i (q i) ≤ 4 * A
   rw [hsum]
-  exact exAnteRevenue_le_four_mul μ h0 hreg hq0 hq hA
+  exact exAnteObjective_le_four_mul μ h0 hreg hq0 hq hA
 
-/-- Specialization when **every** positive quantile is realized exactly by an offer. This
-exact-realization condition does not hold inside a jump of an atomic distribution; the
-preceding agreement theorem does not require it. -/
+/-- **Factor four when every positive quantile is realized exactly by a price.** Let `μ i` be
+probability laws on `[0, ∞)` and let `R i` be concave on `[0, 1]` with `R i 0 = 0`. Suppose
+that for every `q ∈ (0, 1]` some price `v` is accepted with probability exactly `q`, every
+higher price with probability below `q`, and `R i q = v * q`. If `A` bounds the product
+expression `p * (1 - ∏ i, μ i (Iio p))` at every common price `p ≥ 0` (for independent values,
+the expected receipt at `p`), then `ExAnteRelaxation.exAnteRevenue R ≤ 4 * A`. The
+exact-realization hypothesis fails inside a jump of an atomic law; agreement of the curves,
+as in `sSup_exAnte_le_four_mul_of_agree`, suffices. -/
 theorem sSup_exAnte_le_four_mul_of_rawCurve (μ : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) {R : ι → ℝ → ℝ}
     (hconc : ∀ i, ConcaveOn ℝ (Icc (0 : ℝ) 1) (R i)) (hR0 : ∀ i, R i 0 = 0)
     (hraw : ∀ i, ∀ q ∈ Ioc (0 : ℝ) 1, ∃ v, acceptProb (μ i) v = q ∧
       (∀ w, v < w → acceptProb (μ i) w < q) ∧ R i q = v * q) {A : ℝ}
     (hA : ∀ p, 0 ≤ p → p * (1 - ∏ i, (μ i).real (Iio p)) ≤ A) :
-    sSup ((fun q => ∑ i, R i (q i)) '' {q : ι → ℝ | (∀ i, 0 ≤ q i) ∧ ∑ i, q i ≤ 1}) ≤
-      4 * A :=
+    ExAnteRelaxation.exAnteRevenue R ≤ 4 * A :=
   sSup_exAnte_le_four_mul_of_agree μ h0 hconc hR0 (fun i q hq => by
     obtain ⟨v, hv, hlt, hR⟩ := hraw i q hq
     exact revenueCurve_eq_of_acceptProb_eq hv hlt hR) hA

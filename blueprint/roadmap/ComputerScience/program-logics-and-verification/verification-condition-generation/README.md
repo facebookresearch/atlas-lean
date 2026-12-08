@@ -19,6 +19,10 @@
 - [Syntactic verification conditions are sufficient](syntactic-verification-conditions-are-sufficient.md)
 - [Total-correctness verification conditions with variants](total-correctness-verification-conditions-with-variants.md)
 
+## Verification with assertions, assumptions and havoc
+
+- [Verification with assertions, assumptions and havoc](verification-commands/README.md)
+
 ## Verified programs
 
 A binary search over arrays is verified through the verification conditions generated for its program.
@@ -32,3 +36,10 @@ A binary search over arrays is verified through the verification conditions gene
 - [Conditions for a while loop](conditions-while-loop.md)
 - [Conditions for a sequence ending in an assignment](conditions-seq-assign.md)
 - [Conditions for a sequence ending in an annotated nonassignment](conditions-seq.md)
+
+## Verification Command Executions
+
+- [Store](store.md)
+- [Command](command.md)
+- [Outcome](outcome.md)
+- [Execution Semantics](execution-semantics.md)
