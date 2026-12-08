@@ -68,10 +68,16 @@ variable {ι γ : Type*} [Fintype γ]
 
 /-! ### The ordered instance -/
 
+namespace OrderedInstance
+
 -- Agent `i`'s goods listed by her values, largest first: `Tuple.sortDesc` applied to her values
 -- in the order of `Fintype.equivFin γ`.
 noncomputable def sortingEquiv (v : ι → γ → ℝ) (i : ι) : Fin (Fintype.card γ) ≃ γ :=
   (Tuple.sortDesc fun k => v i ((Fintype.equivFin γ).symm k)).trans (Fintype.equivFin γ).symm
+
+end OrderedInstance
+
+open OrderedInstance
 
 /-- **Ordered instance of a fair-division instance.** Let agent $i$ value each good $g$ of a finite
 set $M$ of $m$ goods at a real number $v_i(g)$. The ordered instance has the goods
@@ -79,11 +85,13 @@ $0, \dots, m - 1$ and gives agent $i$ the value $v'_i(k)$ for the good $k$, the 
 of her values $v_i(g)$, $g \in M$, counted with multiplicity: $v'_i(k) = v_i(\sigma_i(k))$ for a
 bijection $\sigma_i$ from $\{0, \dots, m - 1\}$ to $M$ along which her values do not increase.
 
-Source: S. Bouveret and M. Lemaître, *Characterizing conflicts in fair division of indivisible
-goods using a scale of criteria*, Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290,
-Section 6.1.3, the instance $w^\uparrow$ (numbering of the authors' manuscript, the version read);
-U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*, WINE 2021,
-Section 1.3, the ordered version of an instance (arXiv:2104.04977v2, the version read). -/
+Source: introduced here, for the instance $w^\uparrow$ of S. Bouveret and M. Lemaître,
+*Characterizing conflicts in fair division of indivisible goods using a scale of criteria*,
+Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290, Section 6.1.3 (numbering of the
+authors' manuscript, the version read), and the ordered version of an instance of U. Feige,
+A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*, WINE 2021, Section 1.3
+(arXiv:2104.04977v2, the version read), which are stated there for nonnegative weights
+(Bouveret and Lemaître, Section 3; Feige, Sapir and Tauber, Introduction). -/
 noncomputable def orderedValuation (v : ι → γ → ℝ) (i : ι) (k : Fin (Fintype.card γ)) : ℝ :=
   v i (sortingEquiv v i k)
 
@@ -177,31 +185,104 @@ end Relabel
 
 variable [DecidableEq γ]
 
+namespace ChoosingSequence
+
+-- The first good of greatest value to `u` among `b` and the goods of `gs`: scanning `gs` in
+-- order, the current good gives way only to a good worth strictly more.
+noncomputable def bestOf (u : γ → ℝ) : γ → List γ → γ
+  | b, [] => b
+  | b, g :: gs => bestOf u (if u b < u g then g else b) gs
+
+-- The good `bestOf` returns is `b` or a good of `gs`.
+omit [Fintype γ] [DecidableEq γ] in
+private theorem bestOf_mem (u : γ → ℝ) : ∀ (b : γ) (gs : List γ), bestOf u b gs ∈ b :: gs
+  | b, [] => List.mem_singleton_self b
+  | b, g :: gs => by
+      have ih := bestOf_mem u (if u b < u g then g else b) gs
+      simp only [bestOf]
+      split_ifs at ih ⊢ with hlt
+      · rcases List.mem_cons.mp ih with h | h
+        · rw [h]; exact List.mem_cons_of_mem _ (List.mem_cons_self ..)
+        · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h)
+      · rcases List.mem_cons.mp ih with h | h
+        · rw [h]; exact List.mem_cons_self ..
+        · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h)
+
+-- No good of `b :: gs` is worth more to `u` than the one `bestOf` returns.
+omit [Fintype γ] [DecidableEq γ] in
+private theorem le_bestOf (u : γ → ℝ) :
+    ∀ (b : γ) (gs : List γ) (x : γ), x ∈ b :: gs → u x ≤ u (bestOf u b gs)
+  | b, [], x, hx => by
+      rw [List.mem_singleton.mp hx]
+      exact le_rfl
+  | b, g :: gs, x, hx => by
+      have ih := le_bestOf u (if u b < u g then g else b) gs
+      simp only [bestOf]
+      rcases List.mem_cons.mp hx with hxb | hx
+      · rw [hxb]
+        split_ifs at ih ⊢ with hlt
+        · exact hlt.le.trans (ih g (List.mem_cons_self ..))
+        · exact ih b (List.mem_cons_self ..)
+      · rcases List.mem_cons.mp hx with hxg | hx
+        · rw [hxg]
+          split_ifs at ih ⊢ with hlt
+          · exact ih g (List.mem_cons_self ..)
+          · exact (not_lt.mp hlt).trans (ih b (List.mem_cons_self ..))
+        · split_ifs at ih ⊢ with hlt
+          · exact ih x (List.mem_cons_of_mem _ hx)
+          · exact ih x (List.mem_cons_of_mem _ hx)
+
+-- One of the goods of greatest value to `u` among those not in `T`, the first of them in the
+-- list `(univ \ T).toList`; or `d`, if every good is in `T`.
+noncomputable def pickFrom (u : γ → ℝ) (T : Finset γ) (d : γ) : γ :=
+  match (univ \ T).toList with
+  | [] => d
+  | b :: gs => bestOf u b gs
+
+-- If some good is not in `T`, `pickFrom` returns a good not in `T` of greatest value among them.
+private theorem pickFrom_spec (u : γ → ℝ) (T : Finset γ) (d : γ) (h : (univ \ T).Nonempty) :
+    pickFrom u T d ∉ T ∧ ∀ g ∉ T, u g ≤ u (pickFrom u T d) := by
+  unfold pickFrom
+  split
+  next hnil =>
+    rw [Finset.toList_eq_nil] at hnil
+    exact absurd hnil h.ne_empty
+  next b gs hbg =>
+    have hmem : ∀ x, x ∈ b :: gs ↔ x ∉ T := fun x => by
+      rw [← hbg, Finset.mem_toList, mem_sdiff]
+      simp
+    exact ⟨(hmem _).mp (bestOf_mem u b gs), fun g hg => le_bestOf u b gs g ((hmem g).mpr hg)⟩
+
 -- The goods taken in the first `k` rounds of the choosing sequence of `A'`: in round `k`, the
--- agent `A' k` takes one of her most valuable goods among those not yet taken.
+-- agent `A' k` takes `pickFrom` of her values among the goods not yet taken.
 noncomputable def takenAfter (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) : ℕ → Finset γ
   | 0 => ∅
   | k + 1 =>
-      if h : k < Fintype.card γ ∧ (univ \ takenAfter v A' k).Nonempty then
-        insert (Classical.choose ((univ \ takenAfter v A' k).exists_max_image
-          (v (A' ⟨k, h.1⟩)) h.2)) (takenAfter v A' k)
+      if h : k < Fintype.card γ then
+        insert (pickFrom (v (A' ⟨k, h⟩)) (takenAfter v A' k) ((Fintype.equivFin γ).symm ⟨k, h⟩))
+          (takenAfter v A' k)
       else takenAfter v A' k
 
 -- The good taken in round `k` of the choosing sequence of `A'`.
 noncomputable def pickAt (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
     (k : Fin (Fintype.card γ)) : γ :=
-  if h : (univ \ takenAfter v A' k).Nonempty then
-    Classical.choose ((univ \ takenAfter v A' k).exists_max_image (v (A' k)) h)
-  else (Fintype.equivFin γ).symm k
+  pickFrom (v (A' k)) (takenAfter v A' k) ((Fintype.equivFin γ).symm k)
 
 -- One round of the choosing sequence.
-theorem takenAfter_succ (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) (k : ℕ) :
+private theorem takenAfter_succ (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) (k : ℕ) :
     takenAfter v A' (k + 1) =
-      if h : k < Fintype.card γ ∧ (univ \ takenAfter v A' k).Nonempty then
-        insert (Classical.choose ((univ \ takenAfter v A' k).exists_max_image
-          (v (A' ⟨k, h.1⟩)) h.2)) (takenAfter v A' k)
+      if h : k < Fintype.card γ then
+        insert (pickFrom (v (A' ⟨k, h⟩)) (takenAfter v A' k) ((Fintype.equivFin γ).symm ⟨k, h⟩))
+          (takenAfter v A' k)
       else takenAfter v A' k := by
   rw [takenAfter]
+
+-- Round `k` adds its good to those taken.
+theorem takenAfter_succ_eq_insert (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
+    (k : Fin (Fintype.card γ)) :
+    takenAfter v A' (k + 1) = insert (pickAt v A' k) (takenAfter v A' k) := by
+  rw [takenAfter_succ]
+  simp only [k.isLt, ↓reduceDIte, Fin.eta, pickAt]
 
 -- After `k ≤ m` rounds, `k` goods are taken.
 theorem card_takenAfter (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) {k : ℕ}
@@ -217,15 +298,13 @@ theorem card_takenAfter (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → 
         have := card_le_card hsub
         rw [card_univ] at this
         omega
-      rw [takenAfter_succ]
-      simp only [hk', hne, and_self, ↓reduceDIte]
-      have hmem := (Classical.choose_spec ((univ \ takenAfter v A' k).exists_max_image
-        (v (A' ⟨k, hk'⟩)) hne)).1
-      rw [mem_sdiff] at hmem
-      rw [card_insert_of_notMem hmem.2, hcard]
+      have hnot : pickAt v A' ⟨k, hk'⟩ ∉ takenAfter v A' k := (pickFrom_spec _ _ _ hne).1
+      have hins := takenAfter_succ_eq_insert v A' ⟨k, hk'⟩
+      simp only at hins
+      rw [hins, card_insert_of_notMem hnot, hcard]
 
 -- Before every round some good is left.
-theorem nonempty_sdiff_takenAfter (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
+private theorem nonempty_sdiff_takenAfter (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
     (k : Fin (Fintype.card γ)) : (univ \ takenAfter v A' k).Nonempty := by
   rw [Finset.nonempty_iff_ne_empty, Ne, sdiff_eq_empty_iff_subset]
   intro hsub
@@ -235,25 +314,15 @@ theorem nonempty_sdiff_takenAfter (v : ι → γ → ℝ) (A' : Fin (Fintype.car
 
 -- The good of round `k` was not taken before, and is one of the agent's most valuable goods
 -- among those left.
-theorem pickAt_spec (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) (k : Fin (Fintype.card γ)) :
-    pickAt v A' k ∉ takenAfter v A' k ∧
-      ∀ g ∉ takenAfter v A' k, v (A' k) g ≤ v (A' k) (pickAt v A' k) := by
-  have hne := nonempty_sdiff_takenAfter v A' k
-  have hs := Classical.choose_spec ((univ \ takenAfter v A' k).exists_max_image (v (A' k)) hne)
-  simp only [pickAt, hne, ↓reduceDIte]
-  exact ⟨(mem_sdiff.mp hs.1).2, fun g hg => hs.2 g (mem_sdiff.mpr ⟨mem_univ g, hg⟩)⟩
-
--- Round `k` adds its good to those taken.
-theorem takenAfter_succ_eq_insert (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
+private theorem pickAt_spec (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
     (k : Fin (Fintype.card γ)) :
-    takenAfter v A' (k + 1) = insert (pickAt v A' k) (takenAfter v A' k) := by
-  have hne := nonempty_sdiff_takenAfter v A' k
-  rw [takenAfter_succ]
-  simp only [k.isLt, hne, and_self, ↓reduceDIte, pickAt]
+    pickAt v A' k ∉ takenAfter v A' k ∧
+      ∀ g ∉ takenAfter v A' k, v (A' k) g ≤ v (A' k) (pickAt v A' k) :=
+  pickFrom_spec _ _ _ (nonempty_sdiff_takenAfter v A' k)
 
 -- The goods taken only grow.
-theorem takenAfter_mono (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) {j k : ℕ} (hjk : j ≤ k) :
-    takenAfter v A' j ⊆ takenAfter v A' k := by
+private theorem takenAfter_mono (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) {j k : ℕ}
+    (hjk : j ≤ k) : takenAfter v A' j ⊆ takenAfter v A' k := by
   induction k, hjk using Nat.le_induction with
   | base => exact subset_rfl
   | succ k _ ih =>
@@ -264,7 +333,7 @@ theorem takenAfter_mono (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → 
       · exact subset_rfl
 
 -- The good of round `j` is taken before every later round.
-theorem pickAt_mem_takenAfter (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
+private theorem pickAt_mem_takenAfter (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
     (j : Fin (Fintype.card γ)) {k : ℕ} (hjk : (j : ℕ) < k) : pickAt v A' j ∈ takenAfter v A' k :=
   takenAfter_mono v A' hjk (by rw [takenAfter_succ_eq_insert]; exact mem_insert_self _ _)
 
@@ -287,25 +356,8 @@ noncomputable def pickEquiv (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) 
   Equiv.ofBijective (pickAt v A')
     ((Fintype.bijective_iff_injective_and_card _).mpr ⟨pickAt_injective v A', by simp⟩)
 
-/-- **Choosing-sequence allocation.** Let agent $i$ value each good $g$ of a finite set $M$ of $m$
-goods at a real number $v_i(g)$, and let $A'$ be an allocation of the goods $0, \dots, m - 1$ of
-the ordered instance. The choosing sequence of $A'$ has $m$ rounds: in round $k$, for
-$k = 0, \dots, m - 1$, the agent $A'(k)$, who receives the good $k$ in $A'$, takes one of her most
-valuable goods of $M$ among those not yet taken. The choosing-sequence allocation gives every good
-of $M$ to the agent who took it.
-
-Source: S. Bouveret and M. Lemaître, *Characterizing conflicts in fair division of indivisible
-goods using a scale of criteria*, Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290,
-the proof of Proposition 14, the picking protocol with the sequence of the agents who receive the
-objects $1, \dots, m$ of the ordered instance (numbering of the authors' manuscript, the version
-read); U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*,
-WINE 2021, the proof of Proposition 8, the choosing sequence (arXiv:2104.04977v2, the version
-read). -/
-noncomputable def choosingAllocation (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) : γ → ι :=
-  fun g => A' ((pickEquiv v A').symm g)
-
 -- The good taken in round `k` is worth at least the ordered value of the good `k` to its taker.
-theorem orderedValuation_le_pickAt (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
+private theorem orderedValuation_le_pickAt (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι)
     (k : Fin (Fintype.card γ)) : orderedValuation v (A' k) k ≤ v (A' k) (pickAt v A' k) := by
   let T : Finset γ := (Iic k).map (sortingEquiv v (A' k)).toEmbedding
   have hT : #T = k + 1 := by simp [T, Fin.card_Iic]
@@ -317,8 +369,32 @@ theorem orderedValuation_le_pickAt (v : ι → γ → ℝ) (A' : Fin (Fintype.ca
     orderedValuation_antitone v (A' k) (mem_Iic.mp hj)
   exact h1.trans ((pickAt_spec v A' k).2 _ htS)
 
+end ChoosingSequence
+
+open ChoosingSequence
+
+/-- **Choosing-sequence allocation.** Let agent $i$ value each good $g$ of a finite set $M$ of $m$
+goods at a real number $v_i(g)$, and let $A'$ be an allocation of the goods $0, \dots, m - 1$ of
+the ordered instance. The choosing sequence of $A'$ has $m$ rounds: in round $k$, for
+$k = 0, \dots, m - 1$, the agent $A'(k)$, who receives the good $k$ in $A'$, takes one of her most
+valuable goods of $M$ among those not yet taken: the first of them in a listing of the goods not
+yet taken that depends only on which goods these are. The choosing-sequence allocation gives every
+good of $M$ to the agent who took it.
+
+Source: introduced here, for the picking protocol of the proof of Proposition 14 of
+S. Bouveret and M. Lemaître, *Characterizing conflicts in fair division of indivisible goods using
+a scale of criteria*, Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290, with the
+sequence of the agents who receive the objects $1, \dots, m$ of the ordered instance (numbering of
+the authors' manuscript, the version read), and the choosing sequence of the proof of
+Proposition 8 of U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair
+allocations*, WINE 2021 (arXiv:2104.04977v2, the version read), which are stated there for
+nonnegative weights, with ties broken arbitrarily (Bouveret and Lemaître, Section 3; Feige, Sapir
+and Tauber, Introduction and Proposition 8). -/
+noncomputable def choosingAllocation (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) : γ → ι :=
+  fun g => A' ((pickEquiv v A').symm g)
+
 -- The choosing-sequence allocation gives every agent at least her value in `A'`.
-theorem value_le_value_choosingAllocation [DecidableEq ι] (v : ι → γ → ℝ)
+private theorem value_le_value_choosingAllocation [DecidableEq ι] (v : ι → γ → ℝ)
     (A' : Fin (Fintype.card γ) → ι) (i : ι) :
     value (orderedValuation v) A' i ≤ value v (choosingAllocation v A') i := by
   have h : value v (choosingAllocation v A') i = ∑ k ∈ bundle A' i, v i (pickAt v A' k) := by
@@ -350,7 +426,8 @@ $0, \dots, m - 1$, in which $v'_i(k)$ is the $(k + 1)$-th largest of agent $i$'s
    every agent $i$ at least $\alpha \mu_i$, its choosing-sequence allocation also gives every
    agent $i$ at least $\alpha \mu_i$.
 The choosing sequence has $m$ rounds, each of which lets one agent take a most valuable remaining
-good; no model of computation is formalized here, so no running time is stated.
+good; `Cslib.Algorithms.Lean.FairDivision.choosingSequence_ret_time` runs it as a program that
+compares the values of two goods $m(m - 1)/2$ times, so the conversion takes polynomial time.
 
 Source's version: Bouveret and Lemaître take weights in $\mathbb{R}_+$ (Section 3) and show that
 if the ordered instance has an allocation giving every agent her maximin share, then so does the
