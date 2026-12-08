@@ -25,7 +25,7 @@ This module proves that every sufficiently large initial interval contains a cli
 independent set of arbitrarily large reciprocal-logarithmic weight.
 
 Source: T. F. Bloom, Erdős Problems, Problem #191, https://www.erdosproblems.com/191 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006757 (`EP-191`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006757 (`EP-191`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A 2-colouring of pairs is the edge/non-edge partition of a graph `G` on `ℕ`, of which only the pairs
 inside `{2, …, n}` matter; a monochromatic `X` is a clique or an independent set. Compared with the
@@ -376,9 +376,9 @@ private lemma logWeight_exists (C : ℝ) (hC : 0 < C) :
         K hK (by simpa using hKcard)
     exact hnone ⟨X, hX, Or.inr hcl, hweight⟩
 
-/-- **Monochromatic sets of large logarithmic weight exist.** For every real $C > 0$ there is an
-$N$ such that for every $n \ge N$ and every graph $G$ on the natural numbers there is a finite
-set $X \subseteq \{2, \dots, n\}$ that is a clique or an independent set of $G$ and satisfies
+/-- **Erdős Problem 191, as a statement.** For every real $C > 0$ there is an $N$ such that for
+every $n \ge N$ and every graph $G$ on the natural numbers there is a finite set
+$X \subseteq \{2, \dots, n\}$ that is a clique or an independent set of $G$ and satisfies
 $\sum_{x \in X} 1 / \log x \ge C$.
 
 Rödl proved this, and Conlon, Fox and Sudakov later showed that the best such $X$ has weight at
