@@ -99,25 +99,31 @@ private lemma kernel_le {k ε v : ℝ} (hk : 0 < k) (a b z : Fin d → ℝ) :
       · congr 1; ring
       · congr 2; ring
 
+private lemma log_bound {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) :
+    (1 / 5 : ℝ) ≤ Real.log ((5 / 4) / δ) := by
+  have h54 : (5 / 4 : ℝ) ≤ (5 / 4) / δ := by
+    rw [le_div_iff₀ hδ]
+    linarith
+  have hlog54 : (1 / 5 : ℝ) ≤ Real.log (5 / 4) := by
+    have h := Real.one_sub_inv_le_log_of_pos (show (0 : ℝ) < 5 / 4 by norm_num)
+    rwa [show (1 - (5 / 4 : ℝ)⁻¹) = 1 / 5 by norm_num] at h
+  exact le_trans hlog54 (Real.log_le_log (by norm_num) h54)
+
 -- With k = c² / ε and δ < 1, the calibration gives k > 2/5. This absorbs the
 -- factor exp(ε/2) in the coefficient left over from completing the square.
 private lemma calibration {c ε δ k : ℝ} (hε₁ : ε < 1)
     (hδ : 0 < δ) (hδ₁ : δ < 1) (hc : 2 * Real.log ((5 / 4) / δ) < c ^ 2)
     (hk : 0 < k) (hke : k * ε = c ^ 2) :
     Real.exp ((ε - c ^ 2) / 2) / (1 + k) ≤ δ := by
-  have hlog := Real.one_sub_inv_le_log_of_pos (show (0 : ℝ) < 5 / 4 by norm_num)
-  have hratio : (5 / 4 : ℝ) ≤ (5 / 4) / δ := (le_div_iff₀ hδ).2 (by linarith)
-  have hlog' := Real.log_le_log (by norm_num) hratio
-  norm_num at hlog
+  have hlog5 := log_bound hδ hδ₁
+  have hc5 : 2 / 5 < c ^ 2 := by linarith
   have hk' : 2 / 5 < k := by nlinarith [mul_lt_mul_of_pos_left hε₁ hk]
   have he : Real.exp (ε / 2) ≤ (5 / 4) * (1 + k) := by
     have hsq : Real.exp (ε / 2) ^ 2 < 3 := calc
       _ = Real.exp ε := by rw [sq, ← Real.exp_add]; congr 1; ring
       _ < 3 := (Real.exp_lt_exp.mpr hε₁).trans Real.exp_one_lt_three
     nlinarith [sq_nonneg (Real.exp (ε / 2) - 7 / 4)]
-  have hcal : (5 / 4) / δ ≤ Real.exp (c ^ 2 / 2) := by
-    rw [← Real.exp_log (div_pos (by norm_num : (0 : ℝ) < 5 / 4) hδ), Real.exp_le_exp]
-    linarith
+  have hcal : (5 / 4) / δ ≤ Real.exp (c ^ 2 / 2) := Real.le_exp_of_log_le (by linarith)
   rw [sub_div, Real.exp_sub, div_le_iff₀ (by positivity), div_le_iff₀ (Real.exp_pos _)]
   have := (div_le_iff₀ hδ).mp hcal
   calc Real.exp (ε / 2) ≤ 5 / 4 * (1 + k) := he
@@ -231,16 +237,6 @@ private lemma exp_quarter_le : Real.exp (1 / 4 : ℝ) ≤ 4 / 3 := by
   have h := Real.exp_bound_div_one_sub_of_interval (x := (1 / 4 : ℝ)) (by norm_num) (by norm_num)
   rwa [show (1 / (1 - 1 / 4 : ℝ)) = 4 / 3 by norm_num] at h
 
-private lemma log_bound {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) :
-    (1 / 5 : ℝ) ≤ Real.log ((5 / 4) / δ) := by
-  have h54 : (5 / 4 : ℝ) ≤ (5 / 4) / δ := by
-    rw [le_div_iff₀ hδ]
-    linarith
-  have hlog54 : (1 / 5 : ℝ) ≤ Real.log (5 / 4) := by
-    have h := Real.one_sub_inv_le_log_of_pos (show (0 : ℝ) < 5 / 4 by norm_num)
-    rwa [show (1 - (5 / 4 : ℝ)⁻¹) = 1 / 5 by norm_num] at h
-  exact le_trans hlog54 (Real.log_le_log (by norm_num) h54)
-
 private lemma thresh_ge {ε c r : ℝ} (hc₀ : 0 < c) (hr₀ : 0 < r)
     (hr : r ≤ ε / c) : c - ε / (2 * c) ≤ ε / r - r / 2 := by
   have h1 : c ≤ ε / r := by
@@ -271,16 +267,11 @@ private lemma exp_tail_le {ε δ c : ℝ} (hε₁ : ε < 1) (hδ : 0 < δ)
   have hexp_eq : Real.exp (-(c - ε / (2 * c)) ^ 2 / 2)
       = Real.exp (-c ^ 2 / 2) * Real.exp (ε / 2 - ε ^ 2 / (8 * c ^ 2)) := by
     rw [hsplit, Real.exp_add]
-  have hL_pos : (0 : ℝ) < (5 / 4) / δ := div_pos (by norm_num) hδ
   have he1 : Real.exp (-c ^ 2 / 2) ≤ 4 * δ / 5 := by
-    have h1 : Real.exp (-c ^ 2 / 2) < Real.exp (-Real.log ((5 / 4) / δ)) := by
-      apply Real.exp_lt_exp.mpr
-      linarith [hc]
-    have h2 : Real.exp (-Real.log ((5 / 4) / δ)) = 4 * δ / 5 := by
-      have hδ_ne : δ ≠ 0 := ne_of_gt hδ
-      rw [Real.exp_neg, Real.exp_log hL_pos]
-      field_simp
-    linarith [h1, h2]
+    have hcal : (5 / 4) / δ ≤ Real.exp (c ^ 2 / 2) := Real.le_exp_of_log_le (by linarith)
+    rw [neg_div, Real.exp_neg]
+    calc (Real.exp (c ^ 2 / 2))⁻¹ ≤ ((5 / 4) / δ)⁻¹ := inv_anti₀ (by positivity) hcal
+      _ = 4 * δ / 5 := by rw [inv_div]; ring
   have he2 : Real.exp (ε / 2 - ε ^ 2 / (8 * c ^ 2)) ≤ 2 := by
     have hnn : (0 : ℝ) ≤ ε ^ 2 / (8 * c ^ 2) :=
       div_nonneg (sq_nonneg ε) (by positivity)
