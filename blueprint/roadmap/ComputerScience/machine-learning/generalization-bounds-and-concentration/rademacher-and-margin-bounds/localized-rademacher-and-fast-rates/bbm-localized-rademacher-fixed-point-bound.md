@@ -22,7 +22,7 @@ $$
 
 - [Bousquet's concentration inequality for suprema of empirical processes](bousquet-talagrand-empirical-process-inequality.md)
 - [Localized Rademacher complexity of a star-shaped class is sub-root](star-hull-localized-rademacher-is-sub-root.md)
-- [Peeling lemma for variance-weighted empirical processes](peeling-lemma-localized-empirical-process.md)
+- [Peeling bound for variance-weighted Rademacher averages](peeling-lemma-localized-empirical-process.md)
 - [Uniform law via Rademacher complexity](../../../../../Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/uniform-deviation-le-two-mul-rademacher.md)
 
 ## Expansion

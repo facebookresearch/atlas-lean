@@ -16,7 +16,6 @@ $$
 Q_n(f) = \frac{1}{n} \sum_{i=1}^n \bigl(f(X_i) - f^*(X_i)\bigr)^2, \qquad M_n(f) = \frac{2}{n} \sum_{i=1}^n \xi_i \bigl(f(X_i) - f^*(X_i)\bigr).
 $$
 
-By the Hilbert-space projection characterization of $f^*$ on the convex set $\mathcal{F}$, $\mathbb{E}[\xi (f(X) - f^*(X))] \ge 0$ for every $f \in \mathcal{F}$ (so $\mathbb{E}[M_n(f)] \ge 0$, vanishing identically when $f^*$ is the conditional expectation $\mathbb{E}[Y \mid X]$), and $\mathbb{E}[(f(X) - Y)^2] - \mathbb{E}[(f^*(X) - Y)^2] \ge \|f - f^*\|_{L^2(P_X)}^2$.
 
 ## Depends on
 
@@ -30,4 +29,4 @@ By the Hilbert-space projection characterization of $f^*$ on the convex set $\ma
 
 ## Sources
 
-- S. Mendelson, *Learning without concentration*, Journal of the ACM 62(3) (2015), Article 21, 1–25, Section 2. <https://doi.org/10.1145/2699439>
+- S. Mendelson, *Learning without concentration*, Journal of the ACM 62(3) (2015), Article 21, 1–25, Section 3, Equation (3.1). <https://doi.org/10.1145/2699439>

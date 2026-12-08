@@ -10,7 +10,7 @@ $$
 
 The class $\mathcal{F}$ is **star-shaped around $0$** if $\operatorname{star}(\mathcal{F}, 0) = \mathcal{F}$; every convex class containing $0$ is star-shaped around $0$.
 
-A function $\psi : [0, \infty) \to [0, \infty)$ is called **sub-root** if it is nonnegative, nondecreasing, and the ratio $r \mapsto \psi(r) / \sqrt{r}$ is nonincreasing on $(0, \infty)$. Equivalently, $\psi(\alpha r) \ge \sqrt{\alpha} \, \psi(r)$ for all $r > 0$ and $\alpha \in (0, 1]$, capturing the radial scaling of localized Rademacher complexities over $\operatorname{star}(\mathcal{F}, 0) \subseteq \operatorname{conv}(\mathcal{F} \cup \{0\})$.
+A function $\psi : [0, \infty) \to [0, \infty)$ is called **sub-root** if it is nonnegative, nondecreasing, and the ratio $r \mapsto \psi(r) / \sqrt{r}$ is nonincreasing on $(0, \infty)$.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ A function $\psi : [0, \infty) \to [0, \infty)$ is called **sub-root** if it is 
 
 ## Sources
 
-- P. L. Bartlett, O. Bousquet, and S. Mendelson, *Local Rademacher complexities*, The Annals of Statistics 33(4) (2005), 1497–1537, Definition 3.1 and Section 3. <https://doi.org/10.1214/009053605000000282>
+- P. L. Bartlett, O. Bousquet, and S. Mendelson, *Local Rademacher complexities*, The Annals of Statistics 33(4) (2005), 1497–1537, Section 2, Definition 3.1, and Remark 5.5. <https://doi.org/10.1214/009053605000000282>

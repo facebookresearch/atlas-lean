@@ -8,7 +8,6 @@ $$
 \psi_n^{\mathrm{MS}}(M) = \frac{\log M}{n}, \qquad \psi_n^{\mathrm{C}}(M) = \begin{cases} \dfrac{M}{n}, & \text{if } M \le \sqrt{n}, \\[8pt] \sqrt{\dfrac{\log(1 + M / \sqrt{n})}{n}}, & \text{if } M > \sqrt{n}, \end{cases} \qquad \psi_n^{\mathrm{L}}(M) = \frac{M}{n} \quad (M \le n).
 $$
 
-For convex aggregation, a phase transition occurs at $M \asymp \sqrt{n}$: when $M \le \sqrt{n}$ the simplex behaves like an $M$-dimensional Euclidean body ($M/n$), whereas when $M > \sqrt{n}$ sparse combinations of $O(\sqrt{n})$ dictionary elements dominate at the slower rate $\sqrt{\log(1 + M/\sqrt{n})/n}$.
 
 ## Depends on
 

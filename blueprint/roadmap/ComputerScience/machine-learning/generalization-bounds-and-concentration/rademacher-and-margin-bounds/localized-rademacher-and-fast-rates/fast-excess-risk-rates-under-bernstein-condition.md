@@ -8,13 +8,13 @@ $$
 P(\ell_{\hat{f}} - \ell_{f^*}) \le \frac{705 r}{B} + \frac{(11 L + 27 B) x}{n}.
 $$
 
-2. **Massart–Nédélec VC classification rate (Equation (7) and Equation (22)).** In binary classification over a VC class $\mathcal{S}$ of VC dimension $V \ge 1$ under the family $\mathcal{P}(h, \mathcal{S})$ of distributions whose Bayes classifier $s^*$ lies in $\mathcal{S}$ and satisfies Massart's margin condition $|2\eta(x) - 1| \ge h > 0$ almost surely, the empirical risk minimizer $\hat{s}$ obeys the piecewise expected excess-risk bound (Equation (7))
+2. **Massart–Nédélec VC classification rate (Equation (7)).** In binary classification over a VC class $\mathcal{S}$ of VC dimension $V \ge 1$ under the family $\mathcal{P}(h, \mathcal{S})$ of distributions whose Bayes classifier $s^*$ lies in $\mathcal{S}$ and satisfies Massart's margin condition $|2\eta(x) - 1| \ge h > 0$ almost surely, the empirical risk minimizer $\hat{s}$ obeys the piecewise expected excess-risk bound (Equation (7))
 
 $$
 \sup_{P \in \mathcal{P}(h, \mathcal{S})} \mathbb{E}_P\bigl[\ell(s^*, \hat{s})\bigr] \le \begin{cases} \kappa \sqrt{\dfrac{V}{n}}, & \text{if } h \le \sqrt{\dfrac{V}{n}}, \\[10pt] \kappa \dfrac{V}{n h} \left(1 + \log\dfrac{n h^2}{V}\right), & \text{if } h > \sqrt{\dfrac{V}{n}}, \end{cases}
 $$
 
-for a universal constant $\kappa > 0$, alongside the multiplicative high-probability tail bound of Equation (22).
+for a universal constant $\kappa > 0$.
 
 ## Depends on
 
@@ -31,4 +31,4 @@ for a universal constant $\kappa > 0$, alongside the multiplicative high-probabi
 ## Sources
 
 - P. L. Bartlett, O. Bousquet, and S. Mendelson, *Local Rademacher complexities*, The Annals of Statistics 33(4) (2005), 1497–1537, Corollary 5.3. <https://doi.org/10.1214/009053605000000282>
-- P. Massart and É. Nédélec, *Risk bounds for statistical learning*, The Annals of Statistics 34(5) (2006), 2326–2366, Equations (7) and (22) and Theorem 2. <https://doi.org/10.1214/009053606000000786>
+- P. Massart and É. Nédélec, *Risk bounds for statistical learning*, The Annals of Statistics 34(5) (2006), 2326–2366, Equation (7) and Theorem 2. <https://doi.org/10.1214/009053606000000786>

@@ -14,7 +14,6 @@ $$
 \inf_{f \in \mathcal{F}} \frac{1}{N} \sum_{i=1}^N f(X_i)^2 \ge \frac{\tau^2 Q_{\mathcal{F}}(2\tau)}{2}.
 $$
 
-Because the lower bound requires no upper-tail decay or uniform boundedness on $\mathcal{F}$, it provides uniform one-sided empirical $L^2$ isometry for heavy-tailed function classes.
 
 ## Depends on
 

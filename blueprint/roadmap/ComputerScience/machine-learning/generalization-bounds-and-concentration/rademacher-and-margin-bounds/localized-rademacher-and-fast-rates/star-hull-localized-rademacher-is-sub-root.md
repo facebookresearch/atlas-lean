@@ -8,7 +8,6 @@ $$
 \frac{\psi(r_2)}{\sqrt{r_2}} \le \frac{\psi(r_1)}{\sqrt{r_1}}.
 $$
 
-To prove the ratio inequality, let $f \in \mathcal{F}$ satisfy $\mathbb{E}_P[f^2] \le r_2$, and set $\alpha = \sqrt{r_1 / r_2} \in (0, 1]$. By star-shapedness, $\alpha f \in \mathcal{F}$ and $\mathbb{E}_P[(\alpha f)^2] = \alpha^2 \mathbb{E}_P[f^2] \le r_1$. Taking suprema and expectations yields $\alpha \, \psi(r_2) \le \psi(r_1)$, which rearranges to $\psi(r_2)/\sqrt{r_2} \le \psi(r_1)/\sqrt{r_1}$.
 
 ## Depends on
 
