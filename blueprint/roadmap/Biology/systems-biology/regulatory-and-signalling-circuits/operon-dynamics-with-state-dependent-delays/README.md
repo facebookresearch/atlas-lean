@@ -6,4 +6,5 @@ Goodwin-type models of transcription, translation and effector production in whi
 - [Steady states of the state-dependent-delay operon model](steady-states-of-the-delayed-operon-model.md)
 - [Global existence, positivity and global attractor of the delayed operon model](global-attractor-of-the-delayed-operon-semiflow.md)
 - [Delayed stochastic gene expression](delayed-stochastic-gene-expression/README.md)
-- [Delay-induced Hopf bifurcation in a two-gene activation–inhibition network](delay-induced-hopf-bifurcation-in-a-two-gene-activation-inhibition-network.md)
+- [Hopf bifurcation in the reduced two-gene model](hopf-bifurcation-in-the-reduced-two-gene-model.md)
+- [Hopf bifurcation in the complete two-gene model](hopf-bifurcation-in-the-complete-two-gene-model.md)
