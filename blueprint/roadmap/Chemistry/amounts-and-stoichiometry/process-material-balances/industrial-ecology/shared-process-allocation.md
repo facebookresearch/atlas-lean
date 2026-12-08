@@ -16,11 +16,3 @@ A partition of shared emissions is not substitution. Try to avoid partitioning b
 
 - WRI and WBCSD, [*Product Life Cycle Accounting and Reporting Standard* (2011)](https://ghgprotocol.org/sites/default/files/standards/Product-Life-Cycle-Accounting-Reporting-Standard_041613.pdf), §9.2, Tables 9.1–9.2 (avoiding and performing allocation), and Box 9.1, Figures 9.3–9.4, p. 68 (60/40 by mass and 30/70 by volume). The trip total and dedicated alternative above are illustrative additions, not source observations.
 - T. Schaubroeck, [“A more basic modeling framework for life cycle methods to cover non-linear, dynamic, and integrated effects” (2022)](https://doi.org/10.3389/frsus.2022.957017), Introduction, equation (1): the characterization matrix acts on the inventory. [*Foundations of Chemical and Biological Engineering I*, “Life Cycle Assessment”](https://pressbooks.bccampus.ca/chbe220/chapter/life-cycle-assessment/), Steps 3 and 4, separates impact categories from interpretation.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
