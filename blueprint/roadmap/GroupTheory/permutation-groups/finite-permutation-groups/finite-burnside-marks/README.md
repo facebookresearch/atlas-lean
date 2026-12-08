@@ -16,3 +16,9 @@ model or representation universe is needed.
 - [Additive induction on Burnside marks](induction-on-burnside-marks.md)
 - [Möbius inversion of Burnside orbit coefficients](burnside-orbit-coefficients-by-mobius-inversion.md)
 - [Rational primitive idempotents of a Burnside ring](rational-burnside-primitive-idempotents.md)
+
+## $p$-local idempotents
+
+- [The largest $p$-perfect subgroup](p-residual-largest-p-perfect-subgroup.md)
+- [Dress’s $p$-local Burnside idempotents](dress-p-local-burnside-idempotents.md)
+- [The $p$-local idempotent splitting of the Burnside ring](p-local-burnside-idempotent-factors.md)
