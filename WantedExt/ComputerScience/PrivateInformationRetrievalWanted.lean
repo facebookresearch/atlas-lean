@@ -178,7 +178,8 @@ def UniformScheme.communication {n : ℕ} {β S Q A R C : Type*} [Fintype S]
     (_p : UniformScheme n β S Q A R C) : ℕ :=
   uniformCommunication S Q A
 
-/-- **Private information retrieval schemes.** Perfect `t`-privacy is equivalent to
+/-- **Coalition privacy and the indexed model of private information retrieval, as a statement.**
+Perfect `t`-privacy is equivalent to
 index independence of the joint law of every `t`-tuple of queries, allowing repeated
 servers. Ordinary perfect privacy is exactly `1`-privacy. Every uniform one-round
 scheme embeds into the indexed model with unchanged coins, queries and retained state,
@@ -189,10 +190,12 @@ Databases are replicated: every answer function receives the same `x : Fin n →
 Perfect correctness and the privacy refinements are the predicates above. The statistical
 parameter is nonnegative, and alphabets used for communication are finite and nonempty.
 
-The model follows B. Chor, O. Goldreich, E. Kushilevitz, and M. Sudan,
-*Private Information Retrieval*, Journal of the ACM, 1998, Definition 1 and Section 2.2, which
-use a binary database, uniform coins and `t`-privacy for tuples of servers with `t < k`; the
-general alphabets, coin laws and repeated servers here extend that model. -/
+The model follows Chor, Goldreich, Kushilevitz and Sudan, Definition 1 and Section 2.2,
+which use a binary database, uniform coins and `t`-privacy for tuples of servers with
+`t < k`, where `k` is the number of servers.
+
+Source: B. Chor, O. Goldreich, E. Kushilevitz, and M. Sudan,
+*Private Information Retrieval*, Journal of the ACM, 1998. -/
 theorem_wanted privateInformationRetrieval {n : ℕ} {β S R C Q A : Type*}
     [Fintype S] [DecidableEq S] [Fintype Q] [Nonempty Q] [Fintype A] [Nonempty A]
     {Qs As : S → Type*} (p : IndexedScheme n β S Qs As R C)

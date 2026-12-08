@@ -26,7 +26,7 @@ namespace MathlibExt.Geometry.ExtremeDistancesProductErdosProblem957Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #957, https://www.erdosproblems.com/957 (status
-PROVED). UnsolvedMath record UM-30007099 (`EP-957`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007099 (`EP-957`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `f(d)` counts unordered pairs (MathlibExt's `distanceMultiplicity`); `d_1` and `d_k` are the minimum
 and maximum of `distanceSet A`, which is nonempty when `n ≥ 2`. `o(1)` is quantified as: for every

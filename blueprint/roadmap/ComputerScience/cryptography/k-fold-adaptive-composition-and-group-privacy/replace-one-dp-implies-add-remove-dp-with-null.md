@@ -12,12 +12,14 @@ The statement needs the null value. It concerns only the slot-level relation def
 
 Add/remove neighbours differ in exactly one slot, so they are neighbouring row databases. The privacy inequality for the larger relation therefore holds for every add/remove pair.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Differential privacy](../differential-privacy/differentially-private.md)
 - [Neighbouring row databases](../differential-privacy/hamming-adj.md)
 
-## Proof depends on
+Proof prerequisites:
 
 No further prerequisites: the proof uses only the two neighbouring relations and the definition of differential privacy, both linked above.
 
