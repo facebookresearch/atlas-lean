@@ -7,16 +7,16 @@ Let a clock tree have $n \ge 3$ labelled tips with ages $0 \le a_1 \le a_2 \le \
 3. draw $x_i \sim \mathrm{Uniform}(a_{i+1}, r)$ independently for $i = 1, \dots, n-2$ and sort them into interior node ages $t_{(1)} < \dots < t_{(n-2)}$;
 4. visiting interior nodes from youngest to oldest, merge a uniformly random pair of the lineages present at that age; the last two lineages merge at the root.
 
-For a ranked tree $\tau$ with interior node ages $t_{(1)} < \dots < t_{(n-2)} < r$, let $s_\ell = \#\{i \le n-2 : a_{i+1} < t_{(\ell)}\}$ be the number of uniform draws whose interval contains $t_{(\ell)}$, and let $k_\ell$ be the number of lineages present just below age $t_{(\ell)}$. Then, given the tip ages, the density of $\tau$ is
+Divide $(a_2, r)$ into the $n - 2$ coalescence intervals $I_j = (a_{j+1}, a_{j+2})$ for $1 \le j \le n - 3$ and $I_{n-2} = (a_{n-1}, r)$. For a tree $\tau$, let $m_j$ be the number of interior nodes in $I_j$ and $k_j$ the number of lineages entering $I_j$, that is, present just above $a_{j+1}$. Then the density of $\tau$ is
 
-$$p(\tau \mid a) \;=\; \frac{h(r)}{\int_{a_n}^{\infty} h(u)\,du} \;\prod_{i=1}^{n-2} \frac{1}{r - a_{i+1}} \;\prod_{\ell=1}^{n-2} \frac{s_\ell - \ell + 1}{\binom{k_\ell}{2}},$$
+$$p(\tau) \;=\; h(r \mid r > a_n) \prod_{i=1}^{n} f_i(a_i) \prod_{j=1}^{n-2} \frac{1}{r - a_{j+1}} \, \frac{2^{m_j}\,(k_j - m_j)!}{k_j!}, \qquad h(r \mid r > a_n) = \frac{h(r)}{\int_{a_n}^{\infty} h(u)\,du}.$$
 
-and it vanishes unless $s_\ell \ge \ell$ for all $\ell$, which says that at each age the number of interior nodes below it is less than the number of tips below it. With all tips extant ($a_i = 0$), this reduces to the classical uniform prior on ranked clock trees: node ages uniform on $(0, r)$ given the root age, and a uniform ranked topology.
+The page assumes $a_{n-1} < a_n$ and that every interior node is younger than $a_n$ for this formula.
 
 ## Expansion
 
-The vector $x$ has density $\prod_i (r - a_{i+1})^{-1}$ on its box. The sorted vector has density equal to that value times the number of assignments of the sorted ages to the $n-2$ draws that respect the intervals. Assign ages from youngest to oldest: $t_{(\ell)}$ may go to any of the $s_\ell$ draws whose interval contains it, except the $\ell - 1$ already used by younger ages, all of which also contain $t_{(\ell)}$ because $s$ is nondecreasing. This gives the factor $\prod_\ell (s_\ell - \ell + 1)$. Step 4 contributes $1/\binom{k_\ell}{2}$ per interior node. Grouping nodes by the intervals between successive tip ages gives the per-interval factors $(k_j - 1)!/(k_j - 1 - m_j)!$ of the source, where $m_j$ nodes fall among $k_j$ lineages; "subtracting one" reflects that $k$ lineages allow only $k - 1$ mergers. This prior avoids the birth–death model's assumptions about fossilization and extant sampling fractions, which are rarely known. In the hymenopteran case study, total-evidence dating with 45 fossil tips placed the origin of Hymenoptera in the Carboniferous, about 309 million years ago (95% interval 291–347 million years ago).
+This prior avoids the birth–death model's assumptions about fossilization and extant sampling fractions. In the hymenopteran case study, total-evidence dating with 45 fossil tips placed the crown group of Hymenoptera in the Carboniferous, about 309 million years ago (95% interval 291–347 million years ago).
 
 ## Sources
 
-- F. Ronquist, S. Klopfstein, L. Vilhelmsen, S. Schulmeister, D. L. Murray, A. P. Rasnitsyn, "A total-evidence approach to dating with fossils, applied to the early radiation of the Hymenoptera", *Systematic Biology* 61(6) (2012) 973–999, Materials and Methods, subsection on the tree prior for total-evidence dating (uniform prior on clock trees with terminals of different ages), <https://doi.org/10.1093/sysbio/sys058> (PMC3478566).
+- F. Ronquist, S. Klopfstein, L. Vilhelmsen, S. Schulmeister, D. L. Murray, A. P. Rasnitsyn, "A total-evidence approach to dating with fossils, applied to the early radiation of the Hymenoptera", *Systematic Biology* 61(6) (2012) 973–999, Abstract; Materials and Methods, "Tree Model", pp. 979–980 (the construction, and the density $p(\tau)$ in closed form as a product of per-interval factors over the coalescence intervals), <https://doi.org/10.1093/sysbio/sys058> (PMC3478566).

@@ -1,8 +1,8 @@
-# Power-equation type does not characterize almost simple groups
+# Negation of the characterization of almost simple groups by power-equation type, as a statement
 
 There exist finite
 groups $G$ and $H$ such that $G$ is almost simple, $G$ and $H$ have the same power-equation type,
-and $G$ is not isomorphic to $H$. That is, the conjecture of Kourovka Problem 21.134(b) is false.
+and $G$ is not isomorphic to $H$.
 
 Kourovka Notebook v46 records that J. G. Thompson had already given a negative answer to part (b).
 
