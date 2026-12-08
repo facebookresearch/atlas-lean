@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -6,13 +14,13 @@ module
 public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.CoordinateOrthogonality
 
 /-!
-# Original native tensor components at a fixed displayed sum degree
+# Tensor components at a fixed total degree
 
-The native inclusion is transported to its actual fixed sum degree; the
-projection is the canonical arbitrary-degree tensorCellProjection specialization.
-The selected pair retracts, and a different first degree has zero
-composite. All maps use the original tensor total and existing component
-projection; no additional descriptor or totalization engine is defined.
+For fixed n and p, the (p,n−p)-inclusion and projection relate
+P^p⊗Q^(n−p) to the degree-n tensor total. Their composite is the
+identity, while projection after an inclusion with a different first
+degree is zero. The maps are the corresponding degree-pair maps
+transported to the fixed total degree.
 -/
 
 @[expose] public section
@@ -28,7 +36,7 @@ namespace CochainComplex.ModuleTensor
 variable (R : Type u) [CommRing R]
   (P : CochainComplex (ModuleCat.{v} R) ℤ) (Q : CochainComplex (ModuleCat.{w} R) ℤ)
 
-/-- The original native pair with first degree i includes into its actual displayed total degree n. -/
+/-- The native pair with first degree i includes into its actual displayed total degree n. -/
 def degreeComponentInclusionAt (n i : ℤ) :
     ModuleCat.tensorObjAt R (P.X i) (Q.X (n - i)) ⟶ (complexAt R P Q).X n :=
   componentInclusionAt R P Q i (n - i) ≫
@@ -39,14 +47,14 @@ abbrev degreeComponentProjectionAt (n i : ℤ) :
     (complexAt R P Q).X n ⟶ ModuleCat.tensorObjAt R (P.X i) (Q.X (n - i)) :=
   tensorCellProjection R P Q i (n - i) n
 
-/-- Fixed-degree placement is exactly the original native coproduct inclusion. -/
+/-- Fixed-degree placement is exactly the native coproduct inclusion. -/
 theorem degreeComponentInclusionAt_eq_native (n i : ℤ) :
     degreeComponentInclusionAt R P Q n i =
       HomologicalComplex.ιMapBifunctor P Q (ModuleCat.tensorBifunctorAt R) (.up ℤ)
         i (n - i) n (show i + (n - i) = n by omega) :=
   nativeComponentInclusion_cast R P Q i (n - i) (i + (n - i)) n rfl (by omega)
 
-/-- The original fixed-degree component projection retracts its own native inclusion. -/
+/-- The fixed-degree component projection retracts its own native inclusion. -/
 theorem degreeComponentInclusionAt_projectionAt (n i : ℤ) :
     degreeComponentInclusionAt R P Q n i ≫ degreeComponentProjectionAt R P Q n i =
       𝟙 (ModuleCat.tensorObjAt R (P.X i) (Q.X (n - i))) := by

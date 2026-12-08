@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -6,11 +14,13 @@ module
 public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.HomTensorDifferential
 
 /-!
-# Actual support bounds for the finite Hom–tensor comparison
+# Support bounds for cochain Hom and tensor products
 
-These are the original zero-object bounds from the source contract. They
-earn lower support of the actual Hom and tensor models, and the finite
-P interval visible in each original Hom(P,J⊗U) degree.
+If P vanishes above N and J below L, then Hom(P,J) vanishes in degrees
+a<L−N. Lower bounds L,M on J,U give the bound L+M on J⊗U. Combining
+these bounds, a degree-n cochain P→J⊗U has zero components outside
+the P-index interval [L+M−n,N]. Each statement retains its own support
+hypotheses; the finite-factor isomorphism leaves P and J unrestricted.
 -/
 
 @[expose] public section
@@ -44,7 +54,7 @@ theorem linearComplex_isZero_X_of_bounds
       exact (hJ q hq).eq_of_tgt _ _⟩
   exact ModuleCat.isZero_of_subsingleton _
 
-/-- The original two lower bounds give the actual sum-tensor lower bound. -/
+/-- The two lower bounds give the actual sum-tensor lower bound. -/
 theorem complexAt_isZero_X_of_lower_bounds
     (J U : CochainComplex (ModuleCat.{v} R) ℤ) (L M n : ℤ)
     (hJ : ∀ j : ℤ, j < L → IsZero (J.X j))
@@ -60,7 +70,7 @@ theorem complexAt_isZero_X_of_lower_bounds
       exact ((ModuleCat.tensorBifunctorAt R).obj (J.X j)).map_isZero (hU b hb)
   exact hCell.eq_of_src _ _
 
-/-- Every original right-hand Hom coordinate outside its finite interval is zero. -/
+/-- Every right-hand Hom coordinate outside its finite interval is zero. -/
 theorem homTensor_right_coordinate_zero
     (P J U : CochainComplex (ModuleCat.{v} R) ℤ) (N L M n p q : ℤ)
     (hP : ∀ p : ℤ, N < p → IsZero (P.X p))

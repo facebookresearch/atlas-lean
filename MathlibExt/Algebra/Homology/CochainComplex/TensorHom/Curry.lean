@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -7,11 +15,13 @@ public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.Basic
 public import MathlibExt.Algebra.Homology.HomComplex.LinearFunctor
 
 /-!
-# Actual R-linear currying from the sum tensor into full native Hom products
+# Currying from tensor sums to cochain Hom products
 
-The cochains and scalar structures are the existing native linear Hom complexes.
-Each component is the native tensor curry of the original summand and original
-cochain component. No new product, differential or comparison model is used.
+A degree-n cochain z:P⊗Q→I gives a degree-n cochain P→Hom(Q,I).
+For x in P^p and y in Q^q, its iterated component is z(x⊗y), with
+output degree p+q+n. Evaluation and currying are R-linear in every
+integer degree. The Hom complexes use their full products of cochain
+components, and no support bound is required.
 -/
 
 @[expose] public section
@@ -32,7 +42,7 @@ local instance : HomologicalComplex.HasMapBifunctor P Q
   intro n
   infer_instance
 
-/-- Evaluation on the original full Hom product is R-linear. -/
+/-- Evaluation on the full Hom product is R-linear. -/
 def productEval (n p q : ℤ) (hpq : p + n = q) :
     Cochain P Q n →ₗ[R] (P.X p ⟶ Q.X q) where
   toFun z := z.v p q hpq
@@ -43,7 +53,7 @@ def productEval (n p q : ℤ) (hpq : p + n = q) :
 theorem productEval_apply (n p q : ℤ) (hpq : p + n = q) (z : Cochain P Q n) :
     productEval R P Q n p q hpq z = z.v p q hpq := rfl
 
-/-- The actual degree-n curry map, retaining both original factor values. -/
+/-- The actual degree-n curry map, retaining both factor values. -/
 def curryCochain (n : ℤ) (f : Cochain (complexAt R P Q) I n) :
     Cochain P (linearComplex R Q I) n :=
   Cochain.mk (fun p b hpb => by
@@ -57,14 +67,14 @@ def curryCochain (n : ℤ) (f : Cochain (complexAt R P Q) I n) :
                 f.v (p + T.p) T.q (by have := T.hpq; omega)).hom))
     exact ModuleCat.ofHom (LinearMap.pi component))
 
-/-- Every product component has the original pure tensor value, in every integer degree. -/
+/-- Every product component has the pure tensor value, in every integer degree. -/
 theorem curryCochain_v (n : ℤ) (f : Cochain (complexAt R P Q) I n)
     (p b : ℤ) (hpb : p + n = b) (q d : ℤ) (hqd : q + b = d)
     (x : P.X p) (y : Q.X q) :
     ((((curryCochain R P Q I n f).v p b hpb).hom x).v q d hqd).hom y =
       (f.v (p + q) d (by omega)).hom (mkAt R P Q p q (p + q) rfl x y) := rfl
 
-/-- The actual sum-to-product curry is bundled with its earned R-linearity. -/
+/-- The actual sum-to-product curry is bundled with its R-linearity. -/
 def curryLinear (n : ℤ) :
     Cochain (complexAt R P Q) I n →ₗ[R] Cochain P (linearComplex R Q I) n where
   toFun := curryCochain R P Q I n

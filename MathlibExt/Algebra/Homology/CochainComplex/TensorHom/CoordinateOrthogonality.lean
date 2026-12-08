@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -6,12 +14,12 @@ module
 public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.Coordinates
 
 /-!
-# Orthogonality of native tensor degree components
+# Orthogonality of tensor degree components
 
-The existing native sum-tensor descriptor projects onto a selected degree
-pair. Its composite with an inclusion from a different pair is zero.
-The same statement holds after the original equality transport between
-the two displayed sum degrees. Both module worlds are independent.
+In degree n of P⊗Q, projection onto a pair (p,q) is zero on the
+inclusion of a distinct pair (r,s). Equality transports between the
+displayed total degrees preserve this equation. The tensor factors
+may have independent carrier universes.
 -/
 
 @[expose] public section
@@ -28,7 +36,7 @@ namespace CochainComplex.ModuleTensor
 variable (R : Type u) [CommRing R]
   (P : CochainComplex (ModuleCat.{v} R) ℤ) (Q : CochainComplex (ModuleCat.{w} R) ℤ)
 
-/-- Equality transport on the actual native sum degree carries its original inclusion to the same pair. -/
+/-- Equality transport on the actual native sum degree carries its inclusion to the same pair. -/
 theorem nativeComponentInclusion_cast (i j m n : ℤ) (hm : i + j = m) (h : m = n) :
     HomologicalComplex.ιMapBifunctor P Q (ModuleCat.tensorBifunctorAt R) (.up ℤ)
         i j m hm ≫ ((complexAt R P Q).XIsoOfEq h).hom =
@@ -41,7 +49,7 @@ theorem nativeComponentInclusion_cast (i j m n : ℤ) (hm : i + j = m) (h : m = 
   change J ≫ 𝟙 ((complexAt R P Q).X m) = J
   exact Category.comp_id J
 
-/-- The original projection also kills a different pair transported from its original sum degree. -/
+/-- The projection also kills a different pair transported from its sum degree. -/
 theorem componentInclusionAt_other_projectionAt (p q i j : ℤ)
     (h : i + j = p + q) (hne : i ≠ p ∨ j ≠ q) :
     (componentInclusionAt R P Q i j ≫ ((complexAt R P Q).XIsoOfEq h).hom) ≫

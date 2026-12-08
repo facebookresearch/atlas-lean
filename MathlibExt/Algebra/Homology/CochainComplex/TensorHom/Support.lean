@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -6,12 +14,12 @@ module
 public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.Coordinates
 
 /-!
-# Support of the native tensor total
+# Support of cochain tensor totals
 
-A zero module factor makes its actual tensor object zero. Native
-degreewise coproduct uniqueness then removes a total term when every
-factor pair in that degree has a zero factor. This gives the actual
-sum of upper support bounds without changing the tensor totalization.
+The degree-n term of P⊗Q is zero if each pair p+q=n has a zero
+factor P^p or Q^q. In particular, upper support bounds a,b on P,Q
+give the bound a+b on their tensor total. The two factors may have
+independent carrier universes.
 -/
 
 @[expose] public section
@@ -28,7 +36,7 @@ namespace CochainComplex.ModuleTensor
 variable (R : Type u) [CommRing R]
   (P : CochainComplex (ModuleCat.{v} R) ℤ) (Q : CochainComplex (ModuleCat.{w} R) ℤ)
 
-/-- A native total term is zero when every original degree pair has a zero factor. -/
+/-- A native total term is zero when every degree pair has a zero factor. -/
 theorem complexAt_isZero_X_of_factor_terms (n : ℤ)
     (h : ∀ i j : ℤ, i + j = n → IsZero (P.X i) ∨ IsZero (Q.X j)) :
     IsZero ((complexAt R P Q).X n) := by
@@ -49,7 +57,7 @@ theorem complexAt_isZero_X_of_factor_terms (n : ℤ)
       (K₁ := P) (K₂ := Q) (F := F) (c := .up ℤ) hcomponents
   exact (CategoryTheory.Limits.IsZero.iff_id_eq_zero Y).mpr hid
 
-/-- The original native tensor total vanishes above the sum of its factor support bounds. -/
+/-- The native tensor total vanishes above the sum of its factor support bounds. -/
 theorem complexAt_isZero_X_above (a b n : ℤ)
     (hP : ∀ i, a < i → IsZero (P.X i))
     (hQ : ∀ j, b < j → IsZero (Q.X j)) (hn : a + b < n) :

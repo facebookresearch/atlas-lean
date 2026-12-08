@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -7,11 +15,13 @@ public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.HomTensorCoor
 public meta import Mathlib.Tactic.Abel
 
 /-!
-# The original differential square of the Hom–tensor comparison
+# Differential compatibility of the signed Hom–tensor comparison
 
-The actual total differential and native Hom differential give the same
-three original component terms. The two sign equations retain the original
-degrees a,b,p and the cochain tensor sign; no differential model is supplied.
+The signed component map Φ:Hom(P,J)⊗U→Hom(P,J⊗U) commutes with the
+cochain differentials. The tensor differential is d(f⊗u)=d_H(f)⊗u+
+(−1)^a f⊗d_U(u) for |f|=a, and d_H(f)=d_J∘f−(−1)^a f∘d_P.
+The component identities with sign (−1)^(p b) equate these expressions
+in every integer degree and define the comparison as a map of complexes.
 -/
 
 @[expose] public section
@@ -141,7 +151,7 @@ theorem homTensorDegree_d_mk (n a b : ℤ) (hab : a + b = n)
   simpa only [Units.smul_def, Units.val_mul, mkAt_add_fst, mkAt_zsmul_fst,
     smul_add, smul_smul, add_assoc] using hv
 
-/-- The original P differential weights agree after the actual equation a+b=n. -/
+/-- The P differential weights agree after the actual equation a+b=n. -/
 theorem homTensor_sign_P (n a b p : ℤ) (hab : a + b = n) :
     (n + 1).negOnePow * ((p + 1) * b).negOnePow =
       (p * b).negOnePow * (a + 1).negOnePow := by
@@ -155,7 +165,7 @@ theorem homTensor_sign_P (n a b p : ℤ) (hab : a + b = n) :
       simp only [Int.negOnePow_add]
     _ = _ := by rw [Int.units_mul_self, mul_one]
 
-/-- The original U differential weights retain the native tensor sign. -/
+/-- The U differential weights retain the native tensor sign. -/
 theorem homTensor_sign_U (a b p : ℤ) :
     (p * b).negOnePow * (p + a).negOnePow =
       a.negOnePow * (p * (b + 1)).negOnePow := by
@@ -167,7 +177,7 @@ theorem homTensor_sign_U (a b p : ℤ) :
     _ = (a + p * (b + 1)).negOnePow := congrArg Int.negOnePow h
     _ = _ := Int.negOnePow_add _ _
 
-/-- The original degree maps commute with the actual two native differentials. -/
+/-- The degree maps commute with the actual two native differentials. -/
 theorem homTensorDegree_comm (n : ℤ) :
     homTensorDegree R P J U n ≫ (linearComplex R P (complexAt R J U)).d n (n + 1) =
       (complexAt R (linearComplex R P J) U).d n (n + 1) ≫
@@ -195,7 +205,7 @@ theorem homTensorDegree_comm (n : ℤ) :
     homTensor_sign_P n a b p hab, homTensor_sign_U]
   abel
 
-/-- The actual original Hom–tensor cochain comparison, with the earned differential square. -/
+/-- The actual Hom–tensor cochain comparison, with the differential square. -/
 def homTensorComparison :
     complexAt R (linearComplex R P J) U ⟶ linearComplex R P (complexAt R J U) where
   f n := homTensorDegree R P J U n

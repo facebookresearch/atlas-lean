@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -7,13 +15,13 @@ public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.Curry
 public import MathlibExt.Algebra.Category.ModuleCat.TensorHomFinite
 
 /-!
-# Original coordinates of the Hom–tensor comparison
+# Components of the signed Hom–tensor comparison
 
-The degree component is the native sum desc into the original full product Hom.
-On a pure summand `(f : Hom(P,J)^a) ⊗ (u : U^b)`, its original P-degree p
-component is `(-1)^(p*b) f_p(-) ⊗ u` in the actual tensor total degree.
-This owner records the constructed components, independently of the separate
-differential law and finite-support inverse.
+The degree-n map Hom(P,J)⊗U→Hom(P,J⊗U) is defined by the tensor
+sum inclusions. On f⊗u with |f|=a, |u|=b and a+b=n, its component
+at x∈P^p is (−1)^(p b) f_p(x)⊗u, in the (p+a,b)-summand of the
+target tensor total. These component formulas require no support
+or finite-projectivity assumptions.
 -/
 
 @[expose] public section
@@ -36,8 +44,8 @@ local instance (K L : CochainComplex (ModuleCat.{v} R) ℤ) :
   intro n
   infer_instance
 
-/-- The original signed summand map, assembled from native evaluation, tensor Hom
-and the original tensor coprojection, without a comparison input. -/
+/-- The signed summand map, assembled from native evaluation, tensor Hom
+and the tensor coprojection, without a comparison input. -/
 def homTensorPairLinear (n a b : ℤ) (hab : a + b = n) :
     Cochain P J a ⊗[R] U.X b →ₗ[R] Cochain P (complexAt R J U) n :=
   LinearMap.pi (fun T : Triplet n => by
@@ -64,7 +72,7 @@ def homTensorPairLinear (n a b : ℤ) (hab : a + b = n) :
       (M := P.X T.p) (N := (complexAt R J U).X T.q)).symm.toLinearMap.comp
         ((T.p * b).negOnePow • (post.comp t)))
 
-/-- Actual pure values characterize every signed original coordinate. -/
+/-- Actual pure values characterize every signed coordinate. -/
 theorem homTensorPairLinear_v (n a b : ℤ) (hab : a + b = n)
     (f : Cochain P J a) (u : U.X b) (p q : ℤ) (hpq : p + n = q) (x : P.X p) :
     (((homTensorPairLinear R P J U n a b hab) (f ⊗ₜ[R] u)).v p q hpq).hom x =
@@ -80,7 +88,7 @@ def homTensorDegree (n : ℤ) :
     (F := ModuleCat.tensorBifunctorAt R) (c := .up ℤ)
       (fun a b hab => ModuleCat.ofHom (homTensorPairLinear R P J U n a b hab))
 
-/-- The native total desc retains each original Hom cochain/tensor value and sign. -/
+/-- The native total desc retains each Hom cochain/tensor value and sign. -/
 theorem homTensorDegree_mk_v (n a b : ℤ) (hab : a + b = n)
     (f : Cochain P J a) (u : U.X b) (p q : ℤ) (hpq : p + n = q) (x : P.X p) :
     ((((homTensorDegree R P J U n).hom
@@ -99,7 +107,7 @@ theorem homTensorDegree_mk_v (n a b : ℤ) (hab : a + b = n)
     (((homTensorPairLinear R P J U n a b hab (f ⊗ₜ[R] u)).v p q hpq).hom x) at hv
   exact hv.trans (homTensorPairLinear_v R P J U n a b hab f u p q hpq x)
 
-/-- A supported original J coordinate can be substituted before evaluating the row. -/
+/-- A supported J coordinate can be substituted before evaluating the row. -/
 theorem homTensorDegree_mk_v' (n a b : ℤ) (hab : a + b = n)
     (f : Cochain P J a) (u : U.X b) (p j q : ℤ)
     (hpj : p + a = j) (hpq : p + n = q) (x : P.X p) :

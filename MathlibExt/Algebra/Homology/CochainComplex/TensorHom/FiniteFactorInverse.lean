@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -7,13 +15,15 @@ public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.CochainProduc
 public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.TensorFiniteDecomposition
 
 /-!
-# Signed cochain inverse with a finite-projective tensor factor
+# A signed inverse for a bounded finite-projective tensor factor
 
-Each original U-degree is recovered from the actual tensor-cell projections,
-the earned full integer-product/coefficient Iso, and the original sum-total
-coprojection. The first Hom source and the Hom target remain arbitrary.
-The two original U bounds give the finite sum; the inverse equations use the
-same original generators, coordinates, and source-degree signs.
+Let U vanish outside [L,N], with every term finite over R and projective
+in R-Mod_v.
+Projecting Hom(P,J⊗U) onto each U-degree and applying the coefficient
+and integer-product isomorphisms recovers a tensor in Hom(P,J)⊗U.
+The inverse is the finite sum over b∈[L,N], with p-coordinate sign
+(−1)^(p b). Its two inverse equations use the same component projections
+and tensor inclusions. P,J are arbitrary; an empty interval is allowed.
 -/
 
 @[expose] public section
@@ -37,7 +47,7 @@ local instance (K L : CochainComplex (ModuleCat.{v} R) ℤ) :
   intro n
   infer_instance
 
-/-- The actual full product of projected original Hom coordinates at U-degree b. -/
+/-- The actual full product of projected Hom coordinates at U-degree b. -/
 def homTensorFiniteFactorProjected (n b : ℤ) :
     Cochain P (complexAt R J U) n →ₗ[R]
       ∀ s : ℤ, P.X s →ₗ[R] J.X (s + (n - b)) ⊗[R] U.X b :=
@@ -50,15 +60,15 @@ def homTensorFiniteFactorProjected (n b : ℤ) :
 
 omit [∀ b : ℤ, CategoryTheory.Projective (U.X b)]
   [∀ b : ℤ, Module.Finite R (U.X b)] in
-/-- The projections use the original cochain evaluation and actual total cell. -/
+/-- The projections use the cochain evaluation and actual total cell. -/
 theorem homTensorFiniteFactorProjected_apply (n b : ℤ)
     (z : Cochain P (complexAt R J U) n) (s : ℤ) :
     homTensorFiniteFactorProjected R P J U n b z s =
       (tensorCellProjection R J U (s + (n - b)) b (s + n)).hom.comp
         (z.v s (s + n) rfl).hom := rfl
 
-/-- The exact original forward map on an arbitrary tensor in a single U-degree.
-Its signs are precisely the signs of the earned cochain coefficient Iso. -/
+/-- The exact forward map on an arbitrary tensor in a single U-degree.
+Its signs are precisely the signs of the cochain coefficient Iso. -/
 theorem homTensorDegree_ι_finiteFactor_v
     (n a b : ℤ) (hab : a + b = n) (t : Cochain P J a ⊗[R] U.X b)
     (s q : ℤ) (hsq : s + n = q) (x : P.X s) :
@@ -106,8 +116,8 @@ theorem homTensorDegree_ι_finiteFactor_v
     exact (map_zsmul iT.hom _ _).symm
   exact congrArg (fun h : Cochain P J a ⊗[R] U.X b →ₗ[R] T.X q => h t) h
 
-/-- Projection of the same arbitrary original tensor summand recovers exactly
-the earned signed full-product comparison, before applying its inverse. -/
+/-- Projection of the same arbitrary tensor summand recovers exactly
+the signed full-product comparison, before applying its inverse. -/
 theorem homTensorFiniteFactorProjected_forward
     (n b : ℤ) (t : Cochain P J (n - b) ⊗[R] U.X b) :
     homTensorFiniteFactorProjected R P J U n b
@@ -131,7 +141,7 @@ theorem homTensorFiniteFactorProjected_forward
         f.hom ((cochainTensorFiniteFactorEquiv R P J (n - b) b (U.X b) t s) x)) hi
   exact hv
 
-/-- A different original U-degree is killed by the original total projection. -/
+/-- A different U-degree is killed by the total projection. -/
 theorem homTensorFiniteFactorProjected_forward_eq_zero
     (n a b k : ℤ) (hab : a + b = n) (hkb : k ≠ b)
     (t : Cochain P J a ⊗[R] U.X b) :
@@ -156,8 +166,8 @@ theorem homTensorFiniteFactorProjected_forward_eq_zero
         f.hom ((cochainTensorFiniteFactorEquiv R P J a b (U.X b) t s) x)) hi
   exact hv
 
-/-- The original cochain tensor factor is recovered with its actual full-product
-inverse and inserted through the original sum-total coprojection. -/
+/-- The cochain tensor factor is recovered with its actual full-product
+inverse and inserted through the sum-total coprojection. -/
 def homTensorFiniteFactorInversePiece (n b : ℤ) :
     Cochain P (complexAt R J U) n →ₗ[R]
       (complexAt R (linearComplex R P J) U).X n :=
@@ -166,14 +176,14 @@ def homTensorFiniteFactorInversePiece (n b : ℤ) :
       ((cochainTensorFiniteFactorEquiv R P J (n - b) b (U.X b)).symm.toLinearMap.comp
         (homTensorFiniteFactorProjected R P J U n b))
 
-/-- The original finite interval of U-degrees supplies the degree inverse. -/
+/-- The finite interval of U-degrees supplies the degree inverse. -/
 def homTensorFiniteFactorInverseDegree (L N n : ℤ) :
     Cochain P (complexAt R J U) n →ₗ[R]
       (complexAt R (linearComplex R P J) U).X n :=
   ∑ b ∈ Finset.Icc L N, homTensorFiniteFactorInversePiece R P J U n b
 
-/-- Every original tensor summand in its supported degree is recovered whole,
-including all infinitely many original source Hom coordinates. -/
+/-- Every tensor summand in its supported degree is recovered whole,
+including all infinitely many source Hom coordinates. -/
 theorem homTensorFiniteFactorInversePiece_forward
     (n a b : ℤ) (hab : a + b = n) (t : Cochain P J a ⊗[R] U.X b) :
     homTensorFiniteFactorInversePiece R P J U n b
@@ -218,7 +228,7 @@ theorem homTensorFiniteFactorInversePiece_forward_eq_zero
       (by change n - k + k = n; omega)).hom.map_zero
 
 /-- The degree inverse is a left inverse on the entire native sum total.
-Off the original finite U interval, the actual source cell is zero. -/
+Off the finite U interval, the actual source cell is zero. -/
 theorem homTensorFiniteFactorInverseDegree_leftInverse (L N n : ℤ)
     (hUlo : ∀ b : ℤ, b < L → IsZero (U.X b))
     (hUhi : ∀ b : ℤ, N < b → IsZero (U.X b)) :
@@ -275,8 +285,8 @@ theorem homTensorFiniteFactorInverseDegree_leftInverse (L N n : ℤ)
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
     ModuleCat.hom_id, LinearMap.id_apply] using hv
 
-/-- The same original inverse piece recovers the original projected coordinate
-followed by its original coprojection at every source degree. -/
+/-- The same inverse piece recovers the projected coordinate
+followed by its coprojection at every source degree. -/
 theorem homTensorDegree_finiteFactorInversePiece_v (n b s : ℤ)
     (z : Cochain P (complexAt R J U) n) (x : P.X s) :
     (((homTensorDegree R P J U n).hom
@@ -295,7 +305,7 @@ theorem homTensorDegree_finiteFactorInversePiece_v (n b s : ℤ)
     homTensorFiniteFactorProjected_apply]
   rfl
 
-/-- The finite original U sum recovers the entire original full-product Hom
+/-- The finite U sum recovers the entire full-product Hom
 cochain. No bound or projectivity of its first source is used. -/
 theorem homTensorFiniteFactorInverseDegree_rightInverse (L N n : ℤ)
     (hUlo : ∀ b : ℤ, b < L → IsZero (U.X b))

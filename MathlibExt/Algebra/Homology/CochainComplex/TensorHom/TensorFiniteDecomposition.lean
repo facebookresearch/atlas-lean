@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -7,12 +15,13 @@ public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.FiniteCoordin
 public import Mathlib.Data.Int.Interval
 
 /-!
-# Finite support in the original sum tensor degree
+# Finite decompositions of tensor total degrees
 
-The actual cell projections and coprojections resolve the native total identity
-whenever its nonzero cells have finite support. In particular, a bounded right
-factor gives this identity for an arbitrary left factor. No replacement total
-or finite-dimensional first factor is used.
+If a finite set contains every nonzero tensor cell in degree n,
+the sum of its inclusion–projection composites is the identity.
+For a right factor U supported in [L,N], take the pairs (n−b,b)
+with b∈[L,N]. This gives the decomposition for an arbitrary left
+factor, using the projections and inclusions of the full tensor total.
 -/
 
 @[expose] public section
@@ -32,8 +41,8 @@ local instance (K L : CochainComplex (ModuleCat.{v} R) ℤ) :
   intro n
   infer_instance
 
-/-- Finite support of the original coefficient cells gives the identity of the
-original sum-total degree, with its original projections and coprojections. -/
+/-- Finite support of the coefficient cells gives the identity of the
+sum-total degree, with its projections and coprojections. -/
 theorem tensorDegree_id_eq_sum_of_support
     (J U : CochainComplex (ModuleCat.{v} R) ℤ) (q : ℤ) (s : Finset ℤ)
     (hCell : ∀ b : ℤ, b ∉ s →
@@ -72,8 +81,8 @@ theorem tensorDegree_id_eq_sum_of_support
         rw [← Category.assoc, hi, Category.id_comp]
   · exact (hCell b hb).eq_of_src _ _
 
-/-- A bounded original right factor gives finite support for every native total
-degree, while the original left factor remains arbitrary. -/
+/-- A bounded right factor gives finite support for every native total
+degree, while the left factor remains arbitrary. -/
 theorem tensorDegree_id_eq_sum_of_bounded_right
     (J U : CochainComplex (ModuleCat.{v} R) ℤ) (L N q : ℤ)
     (hUlo : ∀ b : ℤ, b < L → IsZero (U.X b))

@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -9,13 +17,13 @@ public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import Mathlib.CategoryTheory.Whiskering
 
 /-!
-# The original finite-C cochain natural isomorphism
+# Naturality of finite-projective Hom–tensor isomorphisms
 
-The unrestricted source and target functors use the accepted native Hom and
-tensor functors. Their natural transformation is the actual signed comparison.
-The full subcategory qualifies only the original U, by its original bounds
-and finite categorical-projective terms. Its inclusion retains every original
-map. Objectwise invertibility is earned from the accepted cochain object Iso.
+The signed comparison Hom(P,J)⊗U→Hom(P,J⊗U) is natural in three
+cochain inputs: contravariant in P and covariant in J,U. Restricting
+to the full subcategory where U is bounded with finite-projective
+terms makes this same transformation an isomorphism. The restriction
+retains all maps of triples and imposes no bound or projectivity on P,J.
 -/
 
 @[expose] public section
@@ -29,12 +37,12 @@ universe u v
 
 variable (R : Type u) [CommRing R]
 
-/-- All original cochain triples, with only the first Hom source opposite. -/
+/-- All cochain triples, with only the first Hom source opposite. -/
 abbrev HomTensorCoChainTriples :=
   ((CochainComplex (ModuleCat.{v} R) ℤ)ᵒᵖ ×
     CochainComplex (ModuleCat.{v} R) ℤ) × CochainComplex (ModuleCat.{v} R) ℤ
 
-/-- The actual original source functor T(H(P,J),U). -/
+/-- The actual source functor T(H(P,J),U). -/
 def homTensorCoChainLeftFunctor :
     HomTensorCoChainTriples.{u, v} R ⥤ CochainComplex (ModuleCat.{v} R) ℤ :=
   ((CategoryTheory.Functor.uncurry.obj (linearFunctor R (ModuleCat.{v} R))).prod
@@ -43,7 +51,7 @@ def homTensorCoChainLeftFunctor :
       (bifunctorAt R : CochainComplex (ModuleCat.{v} R) ℤ ⥤
         CochainComplex (ModuleCat.{v} R) ℤ ⥤ CochainComplex (ModuleCat.{v} R) ℤ)
 
-/-- The actual original target functor H(P,T(J,U)). -/
+/-- The actual target functor H(P,T(J,U)). -/
 def homTensorCoChainRightFunctor :
     HomTensorCoChainTriples.{u, v} R ⥤ CochainComplex (ModuleCat.{v} R) ℤ := by
   let A : HomTensorCoChainTriples.{u, v} R ⥤
@@ -67,49 +75,39 @@ def homTensorCoChainRightFunctor :
   exact A.prod' B ⋙ CategoryTheory.Functor.uncurry.obj
     (linearFunctor R (ModuleCat.{v} R))
 
-/-- The source functor has exactly the original tensor/Hom object. -/
+/-- The source functor has exactly the tensor/Hom object. -/
 theorem homTensorCoChainLeftFunctor_obj (X : HomTensorCoChainTriples.{u, v} R) :
     (homTensorCoChainLeftFunctor R).obj X =
       complexAt R (linearComplex R X.1.1.unop X.1.2) X.2 := rfl
 
-/-- The target functor has exactly the original Hom/tensor object. -/
+/-- The target functor has exactly the Hom/tensor object. -/
 theorem homTensorCoChainRightFunctor_obj (X : HomTensorCoChainTriples.{u, v} R) :
     (homTensorCoChainRightFunctor R).obj X =
       linearComplex R X.1.1.unop (complexAt R X.1.2 X.2) := rfl
 
-/-- Every source functor map is the actual accepted mapAt/linearComplexMap map. -/
+/-- Every source functor map is the actual mapAt/linearComplexMap map. -/
 theorem homTensorCoChainLeftFunctor_map
     {X Y : HomTensorCoChainTriples.{u, v} R} (f : X ⟶ Y) :
     (homTensorCoChainLeftFunctor R).map f =
       mapAt R (linearComplexMap R f.1.1.unop f.1.2) f.2 := by
-  change (CategoryTheory.Functor.uncurry.obj
-      (bifunctorAt R : CochainComplex (ModuleCat.{v} R) ℤ ⥤
-        CochainComplex (ModuleCat.{v} R) ℤ ⥤
-        CochainComplex (ModuleCat.{v} R) ℤ)).map
-          (X := (linearComplex R X.1.1.unop X.1.2, X.2))
-          (Y := (linearComplex R Y.1.1.unop Y.1.2, Y.2))
-          ((CategoryTheory.Functor.uncurry.obj
-            (linearFunctor R (ModuleCat.{v} R))).map
-              (X := X.1) (Y := Y.1) f.1, f.2) = _
-  rw [linearFunctor_uncurry_map, mapAt_uncurry]
+  change
+    mapAt R (linearComplexMap R f.1.1.unop f.1.2) (𝟙 X.2) ≫
+        mapAt R (𝟙 (linearComplex R Y.1.1.unop Y.1.2)) f.2 =
+      mapAt R (linearComplexMap R f.1.1.unop f.1.2) f.2
+  exact mapAt_precomp_postcomp R (linearComplexMap R f.1.1.unop f.1.2) f.2
 
-/-- Every target functor map is the actual original pre/postcomposition map. -/
+/-- Every target functor map is the actual pre/postcomposition map. -/
 theorem homTensorCoChainRightFunctor_map
     {X Y : HomTensorCoChainTriples.{u, v} R} (f : X ⟶ Y) :
     (homTensorCoChainRightFunctor R).map f =
       linearComplexMap R f.1.1.unop (mapAt R f.1.2 f.2) := by
-  change (CategoryTheory.Functor.uncurry.obj
-      (linearFunctor R (ModuleCat.{v} R))).map
-        (X := (X.1.1, complexAt R X.1.2 X.2))
-        (Y := (Y.1.1, complexAt R Y.1.2 Y.2))
-        (f.1.1, (CategoryTheory.Functor.uncurry.obj
-          (bifunctorAt R : CochainComplex (ModuleCat.{v} R) ℤ ⥤
-            CochainComplex (ModuleCat.{v} R) ℤ ⥤
-            CochainComplex (ModuleCat.{v} R) ℤ)).map
-              (X := (X.1.2, X.2)) (Y := (Y.1.2, Y.2)) (f.1.2, f.2)) = _
-  rw [linearFunctor_uncurry_map, mapAt_uncurry]
+  change
+    linearComplexMap R f.1.1.unop
+        (mapAt R f.1.2 (𝟙 X.2) ≫ mapAt R (𝟙 Y.1.2) f.2) =
+      linearComplexMap R f.1.1.unop (mapAt R f.1.2 f.2)
+  rw [mapAt_precomp_postcomp]
 
-/-- The unrestricted transformation is the actual original signed comparison. -/
+/-- The unrestricted transformation is the actual signed comparison. -/
 def homTensorCoChainNatTrans :
     homTensorCoChainLeftFunctor.{u, v} R ⟶ homTensorCoChainRightFunctor.{u, v} R where
   app X := homTensorComparison R X.1.1.unop X.1.2 X.2
@@ -117,7 +115,7 @@ def homTensorCoChainNatTrans :
     rw [homTensorCoChainLeftFunctor_map, homTensorCoChainRightFunctor_map]
     exact homTensorComparison_naturality R f.1.1.unop f.1.2 f.2
 
-/-- Only the original U bounds and finite categorical-projective terms qualify a triple. -/
+/-- Only the U bounds and finite categorical-projective terms qualify a triple. -/
 def finiteFactorHomTensorCoChainProperty : ObjectProperty (HomTensorCoChainTriples.{u, v} R) :=
   fun X => ∃ L N : ℤ,
     (∀ b : ℤ, b < L → IsZero (X.2.X b)) ∧
@@ -125,16 +123,18 @@ def finiteFactorHomTensorCoChainProperty : ObjectProperty (HomTensorCoChainTripl
     (∀ b : ℤ, CategoryTheory.Projective (X.2.X b)) ∧
     (∀ b : ℤ, Module.Finite R (X.2.X b))
 
-/-- The native full subcategory retains all original maps between finite-C triples. -/
+/-- The full subcategory contains all cochain maps between triples with bounded,
+termwise finite-projective U. -/
 abbrev FiniteFactorHomTensorCoChainTriples :=
   (finiteFactorHomTensorCoChainProperty.{u, v} R).FullSubcategory
 
-/-- The native inclusion forgets only the original finite-C qualification. -/
+/-- The inclusion forgets the support and termwise finiteness/projectivity
+conditions on U. -/
 abbrev finiteFactorHomTensorCoChainInclusion :
     FiniteFactorHomTensorCoChainTriples.{u, v} R ⥤ HomTensorCoChainTriples.{u, v} R :=
   ObjectProperty.ι _
 
-/-- The accepted bounded-U object Iso earns invertibility of the literal original component. -/
+/-- The bounded-factor isomorphism makes the comparison component invertible. -/
 theorem homTensorCoChainNatTrans_app_isIso
     (X : FiniteFactorHomTensorCoChainTriples.{u, v} R) :
     IsIso ((homTensorCoChainNatTrans R).app X.obj) := by
@@ -146,7 +146,7 @@ theorem homTensorCoChainNatTrans_app_isIso
     L N hUlo hUhi]
   infer_instance
 
-/-- The natural Iso is the restriction of the original unrestricted signed transformation. -/
+/-- The natural Iso is the restriction of the unrestricted signed transformation. -/
 def finiteFactorHomTensorCoChainNatIso :
     finiteFactorHomTensorCoChainInclusion.{u, v} R ⋙ homTensorCoChainLeftFunctor R ≅
       finiteFactorHomTensorCoChainInclusion.{u, v} R ⋙ homTensorCoChainRightFunctor R := by
@@ -156,13 +156,13 @@ def finiteFactorHomTensorCoChainNatIso :
     (fun X => homTensorCoChainNatTrans_app_isIso R X)
   exact asIso α
 
-/-- Its whole hom is exactly the restricted original transformation. -/
+/-- Its whole hom is exactly the restricted transformation. -/
 theorem finiteFactorHomTensorCoChainNatIso_hom :
     (finiteFactorHomTensorCoChainNatIso.{u, v} R).hom =
       CategoryTheory.Functor.whiskerLeft
         (finiteFactorHomTensorCoChainInclusion R) (homTensorCoChainNatTrans R) := rfl
 
-/-- Each hom component retains the actual original cochain comparison. -/
+/-- Each hom component retains the actual cochain comparison. -/
 theorem finiteFactorHomTensorCoChainNatIso_hom_app
     (X : FiniteFactorHomTensorCoChainTriples.{u, v} R) :
     (finiteFactorHomTensorCoChainNatIso R).hom.app X =

@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -6,12 +14,13 @@ module
 public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.HomTensorDifferential
 
 /-!
-# Naturality of the original signed Hom–tensor comparison
+# Naturality of the signed Hom–tensor comparison
 
-The first Hom source acts contravariantly, and the Hom target and tensor
-factor act covariantly. All three maps are arbitrary original cochain maps.
-The comparison square uses the accepted signed pure-cell values, the original
-linear Hom maps, and the actual tensor maps. No finiteness is needed.
+For cochain maps f:P'→P, g:J→J' and h:U→U', the map induced by
+Hom(f,g)⊗h followed by Φ_(P',J',U') equals Φ_(P,J,U) followed by
+Hom(f,g⊗h). The equality uses the signed pure-tensor components
+and holds for arbitrary integer cochain complexes, without
+finite-projectivity or support hypotheses.
 -/
 
 @[expose] public section
@@ -30,7 +39,7 @@ local instance (K L : CochainComplex (ModuleCat.{v} R) ℤ) :
   intro n
   infer_instance
 
-/-- The native uncurried tensor functor retains the original simultaneous map. -/
+/-- The native uncurried tensor functor retains the simultaneous map. -/
 theorem mapAt_uncurry
     {P P' Q Q' : CochainComplex (ModuleCat.{v} R) ℤ}
     (f : P ⟶ P') (g : Q ⟶ Q') :
@@ -43,7 +52,7 @@ theorem mapAt_uncurry
     CategoryTheory.Functor.map₂HomologicalComplex]
   exact mapAt_precomp_postcomp R f g
 
-/-- The native uncurried Hom functor retains the original two complex maps. -/
+/-- The native uncurried Hom functor retains the two complex maps. -/
 theorem linearFunctor_uncurry_map
     {X Y : (CochainComplex (ModuleCat.{v} R) ℤ)ᵒᵖ ×
       CochainComplex (ModuleCat.{v} R) ℤ} (f : X ⟶ Y) :
@@ -55,7 +64,7 @@ theorem linearFunctor_uncurry_map
   rw [linearComplexMap_comp]
   simp only [Category.id_comp]
 
-/-- The original linear Hom map retains each original source and target value. -/
+/-- The linear Hom map retains each source and target value. -/
 theorem linearComplexMap_v_apply
     {P P' J J' : CochainComplex (ModuleCat.{v} R) ℤ}
     (f : P' ⟶ P) (g : J ⟶ J') (n p q : ℤ) (hpq : p + n = q)
@@ -65,7 +74,7 @@ theorem linearComplexMap_v_apply
   change ((mapLinearOver R f g n z).v p q hpq).hom x = _
   simp only [mapLinearOver_v, ModuleCat.hom_comp, LinearMap.comp_apply]
 
-/-- Naturality in contravariant P and covariant J,U for arbitrary original maps. -/
+/-- Naturality in contravariant P and covariant J,U for arbitrary maps. -/
 theorem homTensorComparison_naturality
     {P P' J J' U U' : CochainComplex (ModuleCat.{v} R) ℤ}
     (f : P' ⟶ P) (g : J ⟶ J') (h : U ⟶ U') :

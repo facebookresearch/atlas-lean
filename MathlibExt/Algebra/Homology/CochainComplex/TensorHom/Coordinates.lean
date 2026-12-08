@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Author: @toskua
 -/
 module
@@ -6,13 +14,13 @@ module
 public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.Basic
 
 /-!
-# Native cochain tensor cells in independent carrier universes
+# Projections from cochain tensor totals
 
-The canonical tensorCellProjection API used by the finite Hom–tensor inverse
-is available here without importing that inverse's support or boundedness
-assumptions. Its displayed degree is arbitrary and its two carrier universes
-are independent. The native coproduct descriptor and all characteristic maps
-are the existing ones; source run/Y clients use this same projection API.
+For p+q=n, the (p,q)-summand P^p⊗Q^q of the degree-n tensor total has
+a projection which is the identity on that summand and zero on every
+other degree pair. The projection is defined for arbitrary displayed
+degrees, and its pure-tensor formula retains both factor values.
+The two tensor factors may have independent carrier universes.
 -/
 
 @[expose] public section
@@ -27,16 +35,16 @@ namespace CochainComplex.ModuleTensor
 
 variable (R : Type u) [CommRing R]
 
-attribute [local instance] instHasMapBifunctorModuleCatIntTensorBifunctorAtUp
+attribute [local instance] tensorHasMapBifunctorAt
 
-/-- The native inclusion of the original two factor degrees in their actual sum degree. -/
+/-- The native inclusion of the two factor degrees in their actual sum degree. -/
 def componentInclusionAt (P : CochainComplex (ModuleCat.{v} R) ℤ)
     (Q : CochainComplex (ModuleCat.{w} R) ℤ) (p q : ℤ) :
     ModuleCat.tensorObjAt R (P.X p) (Q.X q) ⟶ (complexAt R P Q).X (p + q) :=
   HomologicalComplex.ιMapBifunctor P Q (ModuleCat.tensorBifunctorAt R) (.up ℤ)
     p q (p + q) rfl
 
-/-- The native total desc onto an original tensor cell at an arbitrary displayed degree. -/
+/-- The native total desc onto an tensor cell at an arbitrary displayed degree. -/
 def tensorCellProjection (J : CochainComplex (ModuleCat.{v} R) ℤ)
     (U : CochainComplex (ModuleCat.{w} R) ℤ)
     (j b n : ℤ) :
@@ -52,7 +60,7 @@ def tensorCellProjection (J : CochainComplex (ModuleCat.{v} R) ℤ)
           · exact 0
         · exact 0)
 
-/-- Projection of the actual supported tensor coprojection is its original identity. -/
+/-- Projection of the actual supported tensor coprojection is its identity. -/
 theorem tensorCellProjection_ι (J : CochainComplex (ModuleCat.{v} R) ℤ)
     (U : CochainComplex (ModuleCat.{w} R) ℤ)
     (j b n : ℤ) (hjb : j + b = n) :
@@ -63,7 +71,7 @@ theorem tensorCellProjection_ι (J : CochainComplex (ModuleCat.{v} R) ℤ)
   simp
   rfl
 
-/-- Every different original coefficient cell is killed by that same actual projection. -/
+/-- Every different coefficient cell is killed by that same actual projection. -/
 theorem tensorCellProjection_ι_eq_zero (J : CochainComplex (ModuleCat.{v} R) ℤ)
     (U : CochainComplex (ModuleCat.{w} R) ℤ)
     (j b n j' b' : ℤ) (hjb' : j' + b' = n)
