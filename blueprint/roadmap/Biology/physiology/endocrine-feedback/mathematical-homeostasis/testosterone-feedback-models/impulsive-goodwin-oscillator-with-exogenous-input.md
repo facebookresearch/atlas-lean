@@ -20,14 +20,6 @@ where the frequency modulation function $\Phi$ and the amplitude modulation func
 
 The decreasing $F$ and increasing $\Phi$ encode the observation that high testosterone produces sparser, smaller GnRH pulses. The input $\beta$ stands for basal secretion following the circadian rhythm, or for a continuous drug influx; this page records it only as a mathematical forcing. The source writes every solution as $x=x_p+Dx_f$, where $\dot x_p=Ax_p$ with the jumps $\lambda_kB$ and $\dot x_f=-b_3x_f+\beta$; the firing times and weights in this decomposition are those of the full model, determined by the total output $Cx=Cx_p+x_f$. The source derives from this a pointwise map between firing times and analyzes its periodic solutions, their stability, and entrainment and chaos under constant and periodic inputs. Those analyses are largely numerical bifurcation studies and are not stated here.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. The source states that $A$ is Metzler, which is the condition $g_1,g_2\ge0$; it takes the states in $\mathbb R_+$ and does not state the domain of the modulation functions.
