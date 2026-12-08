@@ -1,4 +1,4 @@
-# Entire functions with zeros and ones on two distinct lines exist
+# Zeros and ones of an entire function on two distinct lines, as a statement
 
 There exist an entire
 function $f : \mathbb{C} \to \mathbb{C}$ and two distinct straight lines $l \ne m$ in
