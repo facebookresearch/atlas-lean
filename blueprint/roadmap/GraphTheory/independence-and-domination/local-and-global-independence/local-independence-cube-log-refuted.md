@@ -17,4 +17,4 @@ drops them).
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #804, https://www.erdosproblems.com/804.
-- N. Alon and B. Sudakov, On graphs with subgraphs having large independence numbers, J. Graph Theory 56 (2007), 149–157.
+- N. Alon and B. Sudakov, On graphs with subgraphs having large independence numbers, J. Graph Theory 56 (2007), 149–157. Quoted from the authors' copy, https://www.cs.tau.ac.il/~nogaa/PDFS/erdoshajnal4.pdf.
