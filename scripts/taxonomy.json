@@ -25450,6 +25450,7 @@
   "WantedExt/Biology/FitnessThresholdGlivenkoCantelliWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models", "folder": "stochastic-evolutionary-and-interacting-population-models"},
   "WantedExt/Biology/FitnessVarianceMutationSelectionBalanceWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/FixedEffectsMetaAnalysisWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
+  "WantedExt/Biology/FluctuatingCatalyticRateWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/FluxCouplingWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Flux coupling analysis"},
   "WantedExt/Biology/FluxLimitedChemotaxisHalftimeWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains"},
   "WantedExt/Biology/ForcedLinearRecurrencePeriodicOrbitWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
