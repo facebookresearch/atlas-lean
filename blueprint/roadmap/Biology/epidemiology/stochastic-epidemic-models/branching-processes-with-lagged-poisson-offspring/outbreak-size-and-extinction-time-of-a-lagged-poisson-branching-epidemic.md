@@ -1,6 +1,6 @@
 # Borel–Tanner outbreak size and extinction-time recursion of a lagged Poisson branching epidemic
 
-**Setting.** In the [lagged Poisson branching epidemic](growth-rate-and-extinction-of-a-lagged-poisson-branching-epidemic.md) with delay means $\Psi_1,\dots,\Psi_d > 0$ and $R_\infty = \sum_l\Psi_l$, let $T_{\mathrm{ext}}$ be the extinction time, $G_n = \Pr(T_{\mathrm{ext}} \le n)$, and $N = \sum_{l=-(d-1)}^{T_{\mathrm{ext}}-1} I_l$ the total number of cases.
+**Setting.** In the [lagged Poisson branching epidemic](perron-root-of-a-lagged-poisson-epidemic.md) with delay means $\Psi_1,\dots,\Psi_d > 0$ and $R_\infty = \sum_l\Psi_l$, let $T_{\mathrm{ext}}$ be the extinction time, $G_n = \Pr(T_{\mathrm{ext}} \le n)$, and $N = \sum_{l=-(d-1)}^{T_{\mathrm{ext}}-1} I_l$ the total number of cases.
 
 **Extinction time.** For every $R_\infty$ and $n \ge d$,
 
@@ -26,7 +26,9 @@ Given the history up to time $n-d$, the event $\{\tilde I_n = 0\}$ requires ever
 
 ## Depends on
 
-- [Growth rate and extinction probability of a lagged Poisson branching epidemic](growth-rate-and-extinction-of-a-lagged-poisson-branching-epidemic.md)
+- [Perron root of a lagged Poisson epidemic](perron-root-of-a-lagged-poisson-epidemic.md)
+- [Lagged Poisson epidemic: growth or extinction](lagged-poisson-epidemic-growth-or-extinction.md)
+- [Lagged Poisson epidemic extinction probability](lagged-poisson-epidemic-extinction-probability.md)
 
 ## Proof depends on
 
