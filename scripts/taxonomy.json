@@ -30258,6 +30258,7 @@
   "WantedExt/SetTheory/ZFCWanted": {"to": "SetTheory/axiomatic-set-theory", "title": "Zermelo–Fraenkel axioms"},
   "WantedExt/StatisticalMechanics/CanonicalEnergyHistogramWanted": {"to": "StatisticalMechanics/spin-models", "title": "Canonical probabilities from an energy histogram"},
   "WantedExt/StatisticalMechanics/FeynmanKacChordCurrentsWanted": {"to": "StatisticalMechanics/nonequilibrium-fluctuation-relations", "title": "Current fluctuation theorems"},
+  "WantedExt/StatisticalMechanics/KahaneGaussianInterpolationWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Gaussian comparison inequalities and the Convex Gaussian Min-Max Theorem", "folder": "gaussian-comparison-and-cgmt"},
   "WantedExt/Statistics/OptimalCircleEmbeddingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/TheoryOfComputation/BusyBeaverWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/CoCStrongNormalizationWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Calculus of constructions"},
