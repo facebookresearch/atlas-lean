@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Polynomial/RealRooted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c9c665100b95b5dfd3076d5af7dd03acff6ee41ee7ee5f9110e94d77d262ee9b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #264) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0a039ff2fd8440efa6f0d8e0bcfc435b77bb488c61c3f994306fc28cb7c00856"}
+  ]
+}

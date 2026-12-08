@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/LunnonDimensionDecomposition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ef19583b4bb9b27bfb722c71c01467a77b4d0170651425399df5c84aae5f2447", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "74bc5e1bbd4b444e28ca4c410583bebff865e5a45f61bd1c005ef2683200ffbd"}
+  ]
+}

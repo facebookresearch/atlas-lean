@@ -12,7 +12,8 @@ in Lean 4, revision 6e837e75355538c7f80bab5b956861e86c4eacc2.
 Source path (join the following two lines):
 Theorems/Thm_MvPolynomial_exists_polynomial_forall_tsum_row_mul_eval_eq_
 and_tsum_mul_eval_eq_of_tsum_mul_eval_eq.lean
-Copyright 2026 Anthropic, PBC. Apache License, Version 2.0:
+Copyright 2026 Anthropic, PBC
+Apache License, Version 2.0:
 https://www.apache.org/licenses/LICENSE-2.0
 The source's NOTICE identifies no individual author for this file.
 The applications and boundaries below are new importing proofs.

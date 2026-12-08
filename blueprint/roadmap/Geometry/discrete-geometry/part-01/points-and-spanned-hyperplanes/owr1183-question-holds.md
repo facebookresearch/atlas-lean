@@ -1,4 +1,4 @@
-# Spanning point sets have injective point-to-hyperplane matchings
+# The injective point-to-hyperplane matching question, as a statement
 
 For every $d \ge 1$ and
 every set $P \subseteq \mathbb{R}^d$ whose affine span is all of $\mathbb{R}^d$, let $\mathcal{H}$
@@ -6,7 +6,7 @@ be the set of affine hyperplanes of $\mathbb{R}^d$ that equal the affine span of
 $P$. Then there is an injective map $f \colon P \to \mathcal{H}$ with $p \in f(p)$ for every
 $p \in P$.
 
-This answers the point-to-hyperplane matching question affirmatively. It follows from Farley's Theorem 11:
+It follows from Farley's Theorem 11:
 every geometric lattice of finite rank greater than $1$, of any cardinality, has an injective
 map sending each atom to a coatom containing it; apply it to the lattice of affine flats
 spanned by subsets of $P$.
