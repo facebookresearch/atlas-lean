@@ -29,20 +29,6 @@ It satisfies the global balance equations $\pi Q=0$, so $\pi e^{tQ}=\pi$ for eve
 
 - [Invariance under the semigroup](../../markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/vec-mul-eq-zero-iff-forall-vec-mul-ctmc.md): a probability row vector satisfying $\pi Q=0$ stays fixed under the transition semigroup.
 
-## Proof
-
-For a fixed $n\in S_K$ and a station $i$ with $n_i\ge 1$, the states that can enter $n$ by moving a customer to $i$ are $n-e_i+e_j$ with $j\ne i$, with rates $\mu_j p_{ji}$. Their total incoming probability flux is
-
-$$
-\sum_{j\ne i}\pi(n-e_i+e_j)\mu_jp_{ji}
-=\pi(n)\frac{\mu_i}{\Lambda_i}\sum_{j\ne i}\Lambda_jp_{ji}
-=\pi(n)\mu_i(1-p_{ii}).
-$$
-
-This is also the flux out of $n$ from service at $i$, by the row sum of $P$. Summing over occupied $i$ gives global balance. The weights are strictly positive on the nonempty finite set $S_K$, so division by their sum gives a probability distribution. This balance calculation takes the positive solution as input; it does not require irreducibility of $P$ or claim uniqueness of the stationary law.
-
-For example, take $K=1$ and the one-direction cyclic routing of Boxma's Remark 7.10 with $N\ge 3$. The forward flux from $e_i$ to the state with the customer at the next station is positive, and the reverse flux is zero. This is the nonreversible one-customer case treated by Kiessler. For $N\ge 2$ the two events $n_1=K$ and $n_2=K$ have positive probabilities and cannot occur together, since the total is the fixed positive number $K$.
-
 ## Sources
 
 - O. J. Boxma, *Stochastic Performance Modelling*, lecture notes, Eindhoven University of Technology, January 5, 2017, [§7.2 and §7.6, equations (7.11)–(7.12) and Remarks 7.10–7.11](https://www.win.tue.nl/~iadan/2WB60/lecturenotes.pdf), for the single-server model, normalized product form, one-direction cyclic routing and dependence of the queue lengths.

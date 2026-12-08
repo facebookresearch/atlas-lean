@@ -6,7 +6,7 @@ $$
 \Lambda_i=\sum_{j=1}^N\Lambda_jp_{ji},\qquad i=1,\ldots,N.
 $$
 
-Equivalently, $\Lambda P=\Lambda$, so a strictly positive solution becomes a stationary probability vector of the routing chain on division by $\sum_j\Lambda_j$. If $P$ is irreducible, there is a strictly positive solution and any two strictly positive solutions differ by a positive scalar. Thus in the irreducible case the equations determine throughput ratios, not an absolute throughput scale. No aperiodicity is needed.
+Equivalently, $\Lambda P=\Lambda$, so a strictly positive solution becomes a stationary probability vector of the routing chain on division by $\sum_j\Lambda_j$. If $P$ is irreducible, there is a strictly positive solution and any two strictly positive solutions differ by a positive scalar. No aperiodicity is needed.
 
 ## Depends on
 
