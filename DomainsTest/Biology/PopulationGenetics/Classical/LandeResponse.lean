@@ -35,7 +35,7 @@ section Reviewer
 
 open Real Set
 
-/-- The reviewer's weight `W(z) = e^{z²/2} / (1 + z²)`. -/
+/-- The weight `W(z) = e^{z²/2} / (1 + z²)`. -/
 private noncomputable def reviewerW (z : ℝ) : ℝ := exp (z ^ 2 / 2) / (1 + z ^ 2)
 
 private lemma pdf_mul_reviewerW (x : ℝ) :
@@ -55,7 +55,7 @@ private lemma integrable_gaussian_iff {f : ℝ → ℝ} :
   simp only [ENNReal.toReal_ofReal (gaussianPDFReal_nonneg _ _ _), smul_eq_mul]
 
 
--- acceptance 1: the reviewer's weight `W(z) = e^{z²/2}/(1 + z²)` with `Z ~ N(0, 1)` has finite mean
+-- acceptance 1: the weight `W(z) = e^{z²/2}/(1 + z²)` with `Z ~ N(0, 1)` has finite mean
 -- fitness but `𝔼[W(Z) Z]` does not exist, so the integrability hypothesis (`hWZ`) excludes it
 example : Integrable reviewerW (gaussianReal 0 1) := by
   rw [integrable_gaussian_iff]
