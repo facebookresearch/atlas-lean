@@ -4,15 +4,19 @@ For integer ages $x$ and calendar years $t$ in finite index sets, let $\mu_x(t)$
 
 $$D_{xt} \sim \operatorname{Poisson}\bigl(E_{xt}\, \mu_x(t)\bigr), \qquad \mu_x(t) = \exp(\alpha_x + \beta_x \kappa_t),$$
 
-with real parameters subject to $\sum_t \kappa_t = 0$ and $\sum_x \beta_x = 1$. Its log-likelihood is, up to an additive constant,
+with real parameters subject to $\sum_t \kappa_t = 0$ and $\sum_x \beta_x = 1$. Its log-likelihood is, up to the additive constant $\sum_{x,t}(D_{xt}\log E_{xt} - \log(D_{xt}!))$ depending only on $D$ and $E$,
 
-$$L(\alpha, \beta, \kappa) = \sum_{x, t} \bigl(D_{xt}(\alpha_x + \beta_x \kappa_t) - E_{xt} \exp(\alpha_x + \beta_x \kappa_t)\bigr).$$
+$$L(\alpha, \beta, \kappa) = \sum_{x, t} \bigl(D_{xt}(\alpha_x + \beta_x \kappa_t) - E_{xt} \exp(\alpha_x + \beta_x \kappa_t)\bigr),$$
 
-## Depends on
+with $\sum_{x,t}\log\operatorname{Poisson}(D_{xt}; E_{xt}\mu_x(t)) = L(\alpha,\beta,\kappa) + \sum_{x,t}(D_{xt}\log E_{xt} - \log(D_{xt}!))$.
+
+## Expansion
+
+Statement prerequisites:
 
 None. The statement defines the model in full.
 
-## Proof depends on
+Proof prerequisites:
 
 This page gives a definition; there is no proof.
 
