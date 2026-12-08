@@ -23,4 +23,5 @@ In a pure-pleiotropy model, mutations affecting a focal quantitative trait are n
 - [Trait Spectrum](trait-spectrum.md)
 - [Selection Gamma](selection-gamma.md)
 - [Variance Share](variance-share.md)
+- [Shares of trait variance under the pleiotropic scaling model](pleiotropic-scaling.md)
 - [Pleiotropic scaling model of trait and fitness effects](pleiotropic-scaling-model-of-trait-and-fitness-effects.md)
