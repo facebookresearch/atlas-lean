@@ -36,6 +36,7 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockInde
 public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQMZV
 public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex
 public import MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle
+public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -57,6 +58,9 @@ The theorem `oozQMZV_eq_szStarQMZV_szDualIndex` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex`.
 The theorem `szQMZV_mul_eq_sum_szShuffle` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle`.
+The theorem `oozQMZV_mul_eq_of_oozT_eq_stuffleComb` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb`, and the
+definitions `oozT` and `stuffleComb` are defined there.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -712,21 +716,6 @@ public theorem_wanted biBracket_mul_eq_sum_weightedQuasiShuffle (u v : List (ℕ
     biBracket u * biBracket v =
       (weightedQuasiShuffle biBracketDiamond u v).sum fun w c => c • biBracket w
 
-/-- **The map $T$ of the OOZ quasi-shuffle product.** Words are finite sequences of letters
-$z_k$ with $k$ a natural number. The map $T$ sends each word to a finite formal
-$\mathbb{Q}$-linear combination of words: it sends the empty word $\mathbf{1}$ to $\mathbf{1}$,
-and a word $z_n v$ with first letter $z_n$ to $z_n v - z_{n-1} v$, where $n - 1$ is truncated
-at $0$ (so $T(z_0 v) = 0$).
-
-In the paper $T$ is defined only on a subspace of the combinations of words; here it is defined
-on all words.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Definition of the OOZ quasi-shuffle product. -/
-public noncomputable def oozT : List ℕ → (List ℕ →₀ ℚ)
-  | [] => Finsupp.single [] 1
-  | n :: v => Finsupp.single (n :: v) 1 - Finsupp.single ((n - 1) :: v) 1
-
 /-- **The OOZ map fixes the empty word.** Let $T$ be the map of the OOZ quasi-shuffle product,
 which sends words in letters $z_k$ ($k$ a natural number) to finite formal $\mathbb{Q}$-linear
 combinations of words. Then $T$ sends the empty word $\mathbf{1}$ to itself:
@@ -745,20 +734,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Definition of the OOZ quasi-shuffle product. -/
 public theorem oozT_singleton_two : oozT [2] = Finsupp.single [2] 1 - Finsupp.single [1] 1 := rfl
 
-/-- **Stuffle product of formal linear combinations of words.** On words in letters $z_k$
-($k$ a natural number), the stuffle product $\ast$ is the quasi-shuffle product with letter
-product $z_m \diamond z_n = z_{m+n}$: $\mathbf{1} \ast w = w \ast \mathbf{1} = w$ for the empty
-word $\mathbf{1}$, and $z_m u \ast z_n v = z_m (u \ast z_n v) + z_n (z_m u \ast v) +
-z_{m+n} (u \ast v)$, counted with multiplicity. It is extended $\mathbb{Q}$-bilinearly to finite
-formal $\mathbb{Q}$-linear combinations of words: $A \ast B = \sum_{a, b} A_a B_b \, (a \ast b)$,
-where $A_a$ is the coefficient of the word $a$ in $A$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Definition of the stuffle product `∗` on `𝔥¹`. -/
-public noncomputable def stuffleComb (A B : List ℕ →₀ ℚ) : List ℕ →₀ ℚ :=
-  A.sum fun a x => B.sum fun b y =>
-    (x * y) • ((quasiShuffle (fun m n => [m + n]) a b).map fun w => Finsupp.single w (1 : ℚ)).sum
-
 /-- **The empty word is a left unit for the stuffle product.** For every word $b$ in letters
 $z_k$ ($k$ a natural number), the stuffle product of the empty word $\mathbf{1}$ with $b$ is
 $b$: $\mathbf{1} \ast b = b$, as formal $\mathbb{Q}$-linear combinations of words.
@@ -768,33 +743,6 @@ Definition of the stuffle product `∗` on `𝔥¹`. -/
 public theorem stuffleComb_single_nil (b : List ℕ) :
     stuffleComb (Finsupp.single [] 1) (Finsupp.single b 1) = Finsupp.single b 1 := by
   simp [stuffleComb, quasiShuffle_nil_left]
-
-/-- **OOZ qMZVs respect the OOZ quasi-shuffle product.** Identify words in letters $z_k$ with
-lists $(k_1, \dots, k_r)$ of natural numbers, and call such a word admissible if every
-$k_i \ge 1$ and, when $r \ge 1$, $k_1 \ge 2$. Let $T$ send the empty word $\mathbf{1}$ to
-$\mathbf{1}$ and a word $z_n v$ with first letter $z_n$ to the formal $\mathbb{Q}$-linear
-combination $z_n v - z_{n-1} v$ (with $n - 1$ truncated at $0$). Extend $T$ and the
-Ohno–Okuda–Zudilin qMZV $\zeta_q^{\mathrm{OOZ}}$ $\mathbb{Q}$-linearly to finite formal
-$\mathbb{Q}$-linear combinations of words, and let $\ast$ be the stuffle product (the
-quasi-shuffle product with letter product $z_m \diamond z_n = z_{m+n}$) of such combinations.
-For all admissible words $u$ and $v$, there is exactly one finite formal $\mathbb{Q}$-linear
-combination $w$ of admissible words with $T(w) = T(u) \ast T(v)$, and every finite formal
-$\mathbb{Q}$-linear combination $w$ of admissible words with $T(w) = T(u) \ast T(v)$ satisfies
-$\zeta_q^{\mathrm{OOZ}}(w) = \zeta_q^{\mathrm{OOZ}}(u) \, \zeta_q^{\mathrm{OOZ}}(v)$.
-
-Thus the OOZ quasi-shuffle product, defined by $T(u \ast_{\mathrm{OOZ}} v) = T(u) \ast T(v)$,
-is well defined, and $\zeta_q^{\mathrm{OOZ}}$ is multiplicative for it.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 16 (after Castillo Medina, Ebrahimi-Fard and Manchon) (`integers-2024-A6-thm-16`). -/
-public theorem_wanted oozQMZV_mul_eq_of_oozT_eq_stuffleComb (u v : List ℕ)
-    (hu : ∀ k ∈ u, 1 ≤ k) (hu₁ : ∀ k₁ ∈ u.head?, 2 ≤ k₁)
-    (hv : ∀ k ∈ v, 1 ≤ k) (hv₁ : ∀ k₁ ∈ v.head?, 2 ≤ k₁) :
-    (∃! w : List ℕ →₀ ℚ, (∀ x ∈ w.support, (∀ k ∈ x, 1 ≤ k) ∧ ∀ k₁ ∈ x.head?, 2 ≤ k₁) ∧
-        (w.sum fun x c => c • oozT x) = stuffleComb (oozT u) (oozT v)) ∧
-      ∀ w : List ℕ →₀ ℚ, (∀ x ∈ w.support, (∀ k ∈ x, 1 ≤ k) ∧ ∀ k₁ ∈ x.head?, 2 ≤ k₁) →
-        (w.sum fun x c => c • oozT x) = stuffleComb (oozT u) (oozT v) →
-        (w.sum fun x c => c • oozQMZV x) = oozQMZV u * oozQMZV v
 
 /-- **Weighted chain sums.** Let $o_1, \dots, o_\ell$ be a word of markers, each either a natural
 number (a weighted position) or a blank (an unweighted position); let $W$ be the set of weighted
