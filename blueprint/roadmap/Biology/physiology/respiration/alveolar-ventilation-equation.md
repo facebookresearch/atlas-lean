@@ -19,11 +19,11 @@ The inverse proportionality is a steady-state statement of the balance. Clinical
 constant that converts between the conditions at which the two volumes are reported; that constant is a units
 convention, not part of this result.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Alveolar Ventilation](alveolar-ventilation.md), for $\dot V_A$
-
-## Proof depends on
 
 ## Sources
 
