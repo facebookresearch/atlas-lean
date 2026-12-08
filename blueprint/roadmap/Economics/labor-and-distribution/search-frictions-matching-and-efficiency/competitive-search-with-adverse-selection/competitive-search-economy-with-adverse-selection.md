@@ -27,11 +27,13 @@ $$\max_{\theta \in [0, \infty],\ y \in \mathcal Y}\ \mu(\theta)\, u_i(y) \quad \
 
 A set $\mathcal I^* \subset \mathcal I$ and vectors $\bar U$, $(\theta_i)_{i \in \mathcal I^*}$, $(y_i)_{i \in \mathcal I^*}$ *solve* (P) if: $\mathcal I^*$ is the set of $i$ for which the constraint set of (P-$i$) is nonempty and its maximum is positive; for $i \in \mathcal I^*$, $(\theta_i, y_i)$ solves (P-$i$) and $\bar U_i = \mu(\theta_i) u_i(y_i)$; and $\bar U_i = 0$ for $i \notin \mathcal I^*$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of functions, measures and optimization problems; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
