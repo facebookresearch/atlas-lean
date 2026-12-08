@@ -118,14 +118,14 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   statement was proved, unless the two are shown equivalent in Lean or by a
   settling source. A page never says that Lean proves more than it does: it
   names exactly what the linked declarations prove. A paper accepted but not yet
-  published settles what it proves when its acceptance is public, quoted and
+  published settles what it proves when its acceptance is public, stated and
   dated: the authors' statement in the arXiv listing cited at a fixed version,
   or the journal's own list of accepted papers. The page then says so, as in
   `The arXiv listing states the paper was accepted to <journal> (arXiv:<id>v<k>, listing read <date>).`,
   or names the journal's list and the date it was read; it never calls the
   paper published and takes no preprint note. A consequence settled through
-  such a paper takes a dated status line (below) citing the source of the
-  implication with its locator, and says that this library does not prove it
+  such a paper may take a dated status line (below), which cites the source of
+  the implication with its locator, and never says that this library proves it
   unless a linked declaration does.
   Other unrefereed work (a preprint, report, draft,
   manuscript, submission under review, online answer, blog post or talk), an
