@@ -195069,6 +195069,7 @@
 "WantedExt.Probability.littlesLaw_samplePath": "5f10a84d1dd26b63",
 "WantedExt.Probability.maximumDomainOfAttraction": "60cd428c838fd10b",
 "WantedExt.Probability.stationary_birth_death_reversible": "8f4af1002c1a2595",
+"WantedExt.Probability.threeStateReconstruction_regularTree_aboveKestenStigum": "24c8dba70f1afc6c",
 "WantedExt.QuantumInformation.ProjectorSatisfiabilityWanted.projectorClass_isPartialBooleanAlgebra": "ef4b1ad53b93922b",
 "WantedExt.QuantumInformation.StabilizerCodeStandardFormWanted.stabilizerCode_standardForm": "52b58806c316aa40",
 "WantedExt.QuantumInformation.pauliTwirl_eq_pauliChannel": "5a00a0b0fa477594",
