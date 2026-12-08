@@ -56,10 +56,15 @@ Fibonacci roots, each geometric term in the binomial sum through `4 * n + 1` is 
 of five bases. The binomial theorem reduces each term to `25 ^ n` times its difference between
 indices `2 * n + 1` and `2 * n`. Zero sequences are also allowed, in which case both sides vanish.
 
+The corresponding identity for `F_(j+k)^3 G_(j+r)`, with `G` a gibonacci sequence,
+integer shifts `k`, `r` and `n : ℕ`, specializes the four-sequence formula to three
+copies of Fibonacci with the same shift.
+
 ## References
 
 * Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences 27
-  (2024), Article 24.6.2, Propositions 20 and 21 (p. 32), Proposition 32 (p. 39), and
+  (2024), Article 24.6.2, Propositions 20 and 21 (p. 32), Proposition 31, equation (131)
+  (p. 38), Proposition 32 (p. 39), and
   Propositions 35 and 36 (p. 41), https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf.
 * The expansion uses `binet_closed_form_second_order` from the ATLAS module
   `MathlibExt.NumberTheory.BinetClosedForm`. For the source of that formula, see Hongshen Chua,
@@ -467,5 +472,30 @@ public theorem alternating_binomial_sum_four_gibonacci_product
   have hsucc (x : ℤ) : (↑(2 * n + 1) : ℤ) + x = 2 * n + x + 1 := by push_cast; ring
   simpa only [hprod, hsucc, Nat.cast_mul, Nat.cast_ofNat, mul_assoc] using
     signed_choose_prod_golden a b n
+
+/-- **Hoggatt–Bicknell-type binomial sum with Fibonacci cubes.** Let $F_m$ denote the Fibonacci
+numbers, extended to all integers $m$ by $F_{-m} = (-1)^{m+1} F_m$. If
+$G : \mathbb{Z} \to \mathbb{R}$ satisfies $G_{j+2} = G_{j+1} + G_j$ for every integer $j$, then
+for every natural number $n$ and all integers $k$ and $r$,
+$$
+\sum_{j=0}^{4n+1} (-1)^{j+1} \binom{4n+1}{j} F_{j+k}^3 G_{j+r}
+= 25^n \left(F_{2n+k+1}^3 G_{2n+r+1} - F_{2n+k}^3 G_{2n+r}\right).
+$$
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Proposition 31
+(`jis-2024-24.6.2-prop-31`). -/
+theorem alternating_binomial_sum_fib_cube_mul_gibonacci
+    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (n : ℕ) (k r : ℤ) :
+    ∑ j ∈ Finset.range (4 * n + 2), -(-1 : ℝ) ^ j * ((4 * n + 1).choose j : ℝ) *
+        (Int.fib (j + k) : ℝ) ^ 3 * G (j + r) =
+      (25 : ℝ) ^ n * ((Int.fib (2 * n + k + 1) : ℝ) ^ 3 * G (2 * n + r + 1) -
+        (Int.fib (2 * n + k) : ℝ) ^ 3 * G (2 * n + r)) := by
+  let F (j : ℤ) : ℝ := Int.fib j
+  have hF (j : ℤ) : F (j + 2) = F (j + 1) + F j := by
+    simpa only [F, Int.cast_add] using
+      congrArg (fun z : ℤ => (z : ℝ)) ((Int.fib_add_two j).trans (add_comm _ _))
+  simpa only [F, pow_three, mul_assoc] using
+    alternating_binomial_sum_four_gibonacci_product F F F G hF hF hF hG n k k k r
 
 end MetaMathlibExt

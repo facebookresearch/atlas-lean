@@ -18,9 +18,9 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 
 - [Formal group law of a complex orientation](orientation-formal-group-law.md)
 - [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md)
-- [Height of a formal group law](formal-group-height.md)
 - [Lazard ring](lazard-ring.md)
 - [p-typical formal group laws](p-typical-formal-groups.md)
+- [Height and strict isomorphisms of formal group laws](formal-group-law-height-and-strict-isomorphisms/README.md)
 
 ## Complex cobordism
 
@@ -37,3 +37,7 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 
 - J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II.
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Chapter 4 and Appendix 2.
+
+- [Graded polynomiality of the Lazard ring](graded-polynomiality-of-the-lazard-ring/README.md)
+
+- [Universal formal group laws](universal-formal-group-laws/README.md)

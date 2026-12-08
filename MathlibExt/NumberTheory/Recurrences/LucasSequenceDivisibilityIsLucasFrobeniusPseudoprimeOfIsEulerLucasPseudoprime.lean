@@ -216,6 +216,24 @@ private theorem modeq_of_mul_cancel_of_coprime (N : ℕ) (Q : ℤ)
   rw [hfactor] at h
   exact hcop.dvd_of_dvd_mul_left h
 
+/-- One backward step of a Lucas-type recurrence modulo $N$. Let $f$ satisfy
+$f_{k+2} = P f_{k+1} - Q f_k$ for all $k$, let $Q$ be coprime to $N$ and let $M \ge 1$. If
+$f_M \equiv a$ and $f_{M+1} \equiv b$ modulo $N$ and $Qc = Pa - b$, then
+$f_{M-1} \equiv c$ modulo $N$. -/
+private theorem modeq_pred_of_lucas_recurrence (L : LucasSequenceParams) (N M : ℕ)
+    (f : ℕ → ℤ) (hrec : ∀ k, f (k + 2) = L.p * f (k + 1) - L.q * f k)
+    (hcopQ : IsCoprime ((N : ℕ) : ℤ) L.q) (hM1 : 1 ≤ M) (a b c : ℤ)
+    (ha : f M ≡ a [ZMOD (N : ℤ)]) (hb : f (M + 1) ≡ b [ZMOD (N : ℤ)])
+    (hc : L.q * c = L.p * a - b) : f (M - 1) ≡ c [ZMOD (N : ℤ)] := by
+  have hrecM := hrec (M - 1)
+  rw [show M - 1 + 2 = M + 1 by omega, show M - 1 + 1 = M by omega] at hrecM
+  have hEq : L.q * f (M - 1) = L.p * f M - f (M + 1) := by
+    linear_combination hrecM
+  have hQf : L.q * f (M - 1) ≡ L.q * c [ZMOD (N : ℤ)] := by
+    rw [hEq, hc]
+    exact (ha.mul_left L.p).sub hb
+  exact modeq_of_mul_cancel_of_coprime N L.q hcopQ _ _ hQf
+
 /-- The Frobenius congruences from Euler–Lucas and Euler data. Let $M = N - (D/N)$
 and $E = (1 - (D/N))/2$, where $(D/N)$ is the Jacobi symbol. The Euler–Lucas
 divisibilities at $M/2$ and the Euler congruence for $Q$ imply the four
@@ -354,69 +372,38 @@ private theorem frobenius_congs_of_euler_data
       rw [hring] at hs
       exact hs
     exact modeq_of_two_mul_modeq N hNoddZ _ _ h2V
-  have h32 : lucasU L N ≡ jacobiSym (L.p ^ 2 - 4 * L.q) N [ZMOD (N : ℤ)] := by
+  have hcopQ : IsCoprime ((N : ℕ) : ℤ) L.q :=
+    (Int.isCoprime_iff_gcd_eq_one.mpr hgcdQN).symm
+  have h3233 : lucasU L N ≡ jacobiSym (L.p ^ 2 - 4 * L.q) N [ZMOD (N : ℤ)] ∧
+      lucasV L N ≡ L.p [ZMOD (N : ℤ)] := by
     rcases hδ with hδ1 | hδ_1
     · have hNM : N = M + 1 := by omega
+      have he0 : E = 0 := by rw [hE, hδ1]; decide
+      rw [he0, ← hNM] at hU1 hV1
       rw [hδ1]
-      have he0 : E = 0 := by rw [hE, hδ1]; decide
-      rw [he0, ← hNM] at hU1
-      simpa using hU1
-    · have hM1 : 1 ≤ M := by omega
-      have hNM : N = M - 1 := by omega
+      exact ⟨by simpa using hU1, by simpa using hV1⟩
+    · have hNM : N = M - 1 := by omega
+      have he1 : E = 1 := by rw [hE, hδ_1]; decide
+      rw [he1] at hU1 hV1 h34
+      -- Step back from `M + 1` and `M` to `M - 1 = N` along each recurrence.
+      have hUN := modeq_pred_of_lucas_recurrence L N M (lucasU L) (lucasU_add_two L) hcopQ
+        (by omega) 0 (L.q ^ 1) (-1) hUM0 hU1 (by ring)
+      have hVN := modeq_pred_of_lucas_recurrence L N M (lucasV L) (fun _ => rfl) hcopQ
+        (by omega) (2 * L.q ^ 1) (L.p * L.q ^ 1) L.p h34 hV1 (by ring)
+      rw [← hNM] at hUN hVN
       rw [hδ_1]
-      have he1 : E = 1 := by rw [hE, hδ_1]; decide
-      rw [he1] at hU1
-      have hUrec : lucasU L (M + 1) = L.p * lucasU L M - L.q * lucasU L (M - 1) := by
-        have h := lucasU_add_two L (M - 1)
-        rw [show M - 1 + 2 = M + 1 by omega, show M - 1 + 1 = M by omega] at h
-        exact h
-      have hEq : L.q * lucasU L (M - 1) = L.p * lucasU L M - lucasU L (M + 1) := by
-        linear_combination hUrec
-      have hQU : L.q * lucasU L (M - 1) ≡ L.q * (-1) [ZMOD (N : ℤ)] := by
-        rw [hEq]
-        have h1 := hUM0.mul_left L.p
-        have hs := h1.sub hU1
-        have hring : L.p * (0 : ℤ) - L.q ^ 1 = L.q * -1 := by ring
-        rw [hring] at hs
-        exact hs
-      have hcopQ : IsCoprime ((N : ℕ) : ℤ) L.q :=
-        (Int.isCoprime_iff_gcd_eq_one.mpr hgcdQN).symm
-      have hdone := modeq_of_mul_cancel_of_coprime N L.q hcopQ _ _ hQU
-      rw [← hNM] at hdone
-      exact hdone
-  have h33 : lucasV L N ≡ L.p [ZMOD (N : ℤ)] := by
-    rcases hδ with hδ1 | hδ_1
-    · have hNM : N = M + 1 := by omega
-      have he0 : E = 0 := by rw [hE, hδ1]; decide
-      rw [he0, ← hNM] at hV1
-      simpa using hV1
-    · have hM1 : 1 ≤ M := by omega
-      have hNM : N = M - 1 := by omega
-      have he1 : E = 1 := by rw [hE, hδ_1]; decide
-      rw [he1] at hV1
-      have hVrec : lucasV L (M + 1) = L.p * lucasV L M - L.q * lucasV L (M - 1) := by
-        have h : lucasV L (M - 1 + 2) =
-            L.p * lucasV L (M - 1 + 1) - L.q * lucasV L (M - 1) := rfl
-        rw [show M - 1 + 2 = M + 1 by omega, show M - 1 + 1 = M by omega] at h
-        exact h
-      have hEq : L.q * lucasV L (M - 1) = L.p * lucasV L M - lucasV L (M + 1) := by
-        linear_combination hVrec
-      rw [he1] at h34
-      have hQV : L.q * lucasV L (M - 1) ≡ L.q * L.p [ZMOD (N : ℤ)] := by
-        rw [hEq]
-        have h1 := h34.mul_left L.p
-        have hs := h1.sub hV1
-        have hring : L.p * (2 * L.q ^ 1) - L.p * L.q ^ 1 = L.q * L.p := by ring
-        rw [hring] at hs
-        exact hs
-      have hcopQ : IsCoprime ((N : ℕ) : ℤ) L.q :=
-        (Int.isCoprime_iff_gcd_eq_one.mpr hgcdQN).symm
-      have hdone := modeq_of_mul_cancel_of_coprime N L.q hcopQ _ _ hQV
-      rw [← hNM] at hdone
-      exact hdone
+      exact ⟨hUN, hVN⟩
+  obtain ⟨h32, h33⟩ := h3233
   exact ⟨hcop, ⟨hNodd, hN1, hNprime, hgcdQD, h31⟩,
     ⟨hNodd, hN1, hNprime, hgcdQD, h32⟩, ⟨hNodd, hN1, hNprime, hgcdQD, h33⟩,
     ⟨hNodd, hN1, hNprime, hgcdQD, h34⟩⟩
+
+/-- If $\gcd(N, cD) = 1$ for integers $c, D$, then the Jacobi symbol $(D/N)$ is $1$ or $-1$. -/
+private theorem jacobiSym_eq_one_or_neg_one_of_gcd_mul (N : ℕ) (c D : ℤ)
+    (h : Int.gcd N (c * D) = 1) : jacobiSym D N = 1 ∨ jacobiSym D N = -1 := by
+  apply jacobiSym.eq_one_or_neg_one
+  rw [Int.gcd_comm]
+  exact Nat.dvd_one.mp (h ▸ Int.gcd_dvd_gcd_of_dvd_right (N : ℤ) (dvd_mul_left D c))
 
 /-! ### Statements -/
 
@@ -437,17 +424,7 @@ public theorem isLucasFrobeniusPseudoprime_of_isEulerLucasPseudoprime
   have _ := hL
   obtain ⟨hNodd, hN1, hNprime, hgcdQD, hUhalf, hVhalf⟩ := hEL
   obtain ⟨-, -, -, hgcdQN, hEuler⟩ := hE
-  have hgcdND : Int.gcd N (L.p ^ 2 - 4 * L.q) = 1 := by
-    have hDvd : (L.p ^ 2 - 4 * L.q) ∣ L.p * L.q * (L.p ^ 2 - 4 * L.q) :=
-      ⟨L.p * L.q, by ring⟩
-    have h := Int.gcd_dvd_gcd_of_dvd_right (N : ℤ) hDvd
-    rw [hcop] at h
-    exact Nat.dvd_one.mp h
-  have hδ : jacobiSym (L.p ^ 2 - 4 * L.q) N = 1 ∨
-      jacobiSym (L.p ^ 2 - 4 * L.q) N = -1 := by
-    apply jacobiSym.eq_one_or_neg_one
-    rw [Int.gcd_comm]
-    exact hgcdND
+  have hδ := jacobiSym_eq_one_or_neg_one_of_gcd_mul N (L.p * L.q) (L.p ^ 2 - 4 * L.q) hcop
   have hnonneg : 0 ≤ (N : ℤ) - jacobiSym (L.p ^ 2 - 4 * L.q) N := by
     rcases hδ with h | h <;> omega
   have hM : ((lucasPseudoprimeIndex L N : ℕ) : ℤ) =
@@ -485,11 +462,7 @@ public theorem pseudoprime_iff_neg_p
   have hD : L'.p ^ 2 - 4 * L'.q = L.p ^ 2 - 4 * L.q := by rw [hp, hq, neg_sq]
   have hindex : lucasPseudoprimeIndex L' N = lucasPseudoprimeIndex L N := by
     simp only [lucasPseudoprimeIndex, hD]
-  have hδ : jacobiSym (L.p ^ 2 - 4 * L.q) N = 1 ∨
-      jacobiSym (L.p ^ 2 - 4 * L.q) N = -1 := by
-    apply jacobiSym.eq_one_or_neg_one
-    rw [Int.gcd_comm]
-    exact Nat.dvd_one.mp (hcop ▸ Int.gcd_dvd_gcd_of_dvd_right (N : ℤ) (dvd_mul_left _ _))
+  have hδ := jacobiSym_eq_one_or_neg_one_of_gcd_mul N L.q (L.p ^ 2 - 4 * L.q) hcop
   have hM : Even (lucasPseudoprimeIndex L N) := by
     obtain ⟨k, hk⟩ := hN
     rcases hδ with hj | hj

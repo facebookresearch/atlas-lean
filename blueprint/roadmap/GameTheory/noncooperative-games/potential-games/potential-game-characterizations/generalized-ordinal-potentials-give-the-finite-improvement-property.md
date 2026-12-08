@@ -8,7 +8,9 @@ Along an improvement path the potential strictly decreases, and a finite game ha
 
 ## Depends on
 
-- [Ordinal, generalized ordinal and weighted potentials](ordinal-generalized-ordinal-and-weighted-potentials.md)
+- [Generalized ordinal potential](../is-generalized-ordinal-potential.md)
+- [Weighted potential](../is-weighted-potential.md)
+- [Ordinal potential](../is-ordinal-potential.md)
 - [Finite improvement property](../well-founded-improving-move.md)
 - [Pure Nash equilibrium of a finite game](../is-pure-nash-2.md)
 

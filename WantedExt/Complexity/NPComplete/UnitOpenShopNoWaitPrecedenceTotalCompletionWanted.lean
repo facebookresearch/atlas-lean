@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnitOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopNoWaitPrecedenceTotalCompletionDefs
 
 @[expose] public section
 
@@ -50,7 +48,7 @@ operation)?
 The instance (with `K` bounding the total completion time), its well-formedness (`m ≥ 1`, `m`
 unit operations per listed job, acyclic precedence arcs; `UnitFlowShopPrecedenceMakespanWanted`)
 and the open-shop schedule `IsUnitOpenShopSchedule` (integer start times `σ k j` of operation
-`O_jk`; `UnitOpenShopPrecedenceMakespanWanted`) are reused. A job's `m` unit operations start at
+`O_jk`; `UnitOpenShopPrecedenceMakespanDefs`) are reused. A job's `m` unit operations start at
 distinct integer times, so the job waits between none of them exactly when they occupy the `m`
 consecutive unit slots starting at some time `s`: `s ≤ σ k j < s + m` for every machine `k`. The
 completion time of job `j` is `C_j = max_k (σ k j + 1)` (a supremum over the `m ≥ 1` machines).
@@ -70,23 +68,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some no-wait open-shop schedule has total completion time at most `K`: each job's
-operations fill `m` consecutive unit slots, and `Σ_j max_k (σ k j + 1) ≤ K`. -/
-def UnitOpenShopNoWaitPrecedenceTotalCompletionFeasible
-    (i : UnitFlowShopPrecedenceMakespanInstance) : Prop :=
-  ∃ σ : Fin i.1 → Fin i.2.1.length → ℕ, IsUnitOpenShopSchedule i.1 i.2.1.length i.2.2.1 σ ∧
-    (∀ j, ∃ s, ∀ k, s ≤ σ k j ∧ σ k j < s + i.1) ∧
-    ∑ j, Finset.univ.sup (fun k => σ k j + 1) ≤ i.2.2.2
-
-open Classical in
-/-- NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|ΣC_i as a decision problem over bitstrings. -/
-noncomputable def unitOpenShopNoWaitPrecedenceTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitFlowShopPrecedenceMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ UnitOpenShopNoWaitPrecedenceTotalCompletionFeasible i)
-  | none => false
 
 /-- **NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|ΣC_i belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

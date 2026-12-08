@@ -47,22 +47,16 @@ private theorem run_add (a b c d r s : ℤ) (hab : a ≤ b) (hcd : c ≤ d) :
     all_goals dsimp [i, q]
     all_goals omega
 
+/-- Negating the run `{4i + r | a ≤ i ≤ b}` gives the run `{4i - r | -b ≤ i ≤ -a}`. -/
+private theorem run_neg (a b r : ℤ) : -run a b r = run (-b) (-a) (-r) := by
+  ext x
+  rw [Finset.mem_neg', mem_run, mem_run]
+  omega
+
 private theorem run_sub (a b c d r s : ℤ) (hab : a ≤ b) (hcd : c ≤ d) :
     run a b r - run c d s = run (a - d) (b - c) (r - s) := by
-  ext x
-  rw [Finset.mem_sub]
-  constructor
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    rw [mem_run] at hy hz ⊢
-    omega
-  · intro hx
-    rw [mem_run] at hx
-    let q := (x - (r - s)) / 4
-    let i := max a (q + c)
-    refine ⟨4 * i + r, ?_, 4 * (i - q) + s, ?_, ?_⟩
-    all_goals try simp only [mem_run]
-    all_goals dsimp [i, q]
-    all_goals omega
+  rw [sub_eq_add_neg, run_neg, run_add a b (-d) (-c) r (-s) hab (by omega)]
+  simp only [← sub_eq_add_neg]
 
 private theorem card_run (a b r : ℤ) :
     (run a b r).card = (b + 1 - a).toNat := by

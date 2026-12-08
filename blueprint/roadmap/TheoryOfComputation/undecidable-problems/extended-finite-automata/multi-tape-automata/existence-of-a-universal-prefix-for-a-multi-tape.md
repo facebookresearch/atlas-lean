@@ -5,7 +5,7 @@ with three states.
 
 **Theorem.** Given a $d$-tape automaton $\mathcal{M}$ and a state $q$ of $\mathcal{M}$, in the sense of
 [multi-tape automata on infinite words](multi-tape-automata-on-infinite-words.md), it is undecidable whether $q$ admits a
-universal prefix, that is, a finite word $x$ such that $xy$ is $q$-accepted for every infinite configuration $y$. The problem
+[universal prefix](is-universal-prefix.md), that is, a finite word $x$ such that $xy$ is $q$-accepted for every infinite configuration $y$. The problem
 remains undecidable when restricted to $2$-tape automata with $3$ states.
 
 The source also records that, given a $2$-tape automaton with $3$ states and two states $q, r$, it is undecidable whether $q$
@@ -15,6 +15,7 @@ undecidability of whether a self-affine attractor has empty interior.
 ## Depends on
 
 - [Multi-tape automata on infinite words](multi-tape-automata-on-infinite-words.md)
+- [Universal prefixes](is-universal-prefix.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

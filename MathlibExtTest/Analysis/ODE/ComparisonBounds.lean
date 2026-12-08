@@ -20,7 +20,10 @@ import Mathlib.Tactic
 * `abs_le_of_drift` on `d(t) = t`, `d' ≡ 1`, `H(t) = t`: the bound `|d t| ≤ |d 0| + H t` is
   attained with equality, so the drift constant cannot be lowered;
 * `le_of_decay` with forcing `g ≡ 1` and `w ≡ 1`, `a ≡ 1`, `λ = 1`: the steady state `w ≡ G/λ`
-  shows the `G/λ` term is needed.
+  shows the `G/λ` term is needed;
+* `le_of_decay_from` on `w(t) = 1 + e^{-(t - 3)}`, `a ≡ 1`, `g ≡ 1`, from `T = 3`: the bound
+  `w t ≤ |w 3| e^{-(t - 3)} + 1`, which exceeds `w t` by `e^{-(t - 3)}`;
+* `tendsto_zero_of_decay` on `w(t) = e^{-2t}` with `a ≡ 2`, `λ = 1`, from `T = 5`.
 -/
 
 open Real Set
@@ -72,5 +75,26 @@ example : exp (-(1 : ℝ)) ≠ 0 := by
     (continuous_exp.comp continuous_neg).continuousOn (fun _ _ ↦ exp_pos _) ?_ hdiv
   intro t _
   exact ⟨-1, le_rfl, by simpa using ((hasDerivAt_id' t).neg.exp)⟩
+
+/-- From a later time: `w(t) = 1 + e^{-(t - 3)}` solves `w' = -w + 1` and meets the bound. -/
+example {t : ℝ} (ht : 3 ≤ t) :
+    1 + exp (-(t - 3)) ≤ |1 + exp (-(3 - 3))| * exp (-1 * (t - 3)) + 1 / 1 := by
+  have := le_of_decay_from (w := fun r ↦ 1 + exp (-(r - 3))) (a := fun _ ↦ 1) (g := fun _ ↦ 1)
+    (lam := 1) (G := 1) (T := 3) one_pos zero_le_one
+    (fun r _ ↦ by
+      have h := (((hasDerivAt_id' r).sub_const 3).neg.exp).const_add 1
+      convert h using 1
+      simp only [Pi.neg_apply]
+      ring_nf)
+    (fun _ _ ↦ le_rfl) (fun _ _ ↦ le_rfl) ht
+  simpa using this
+
+/-- Decay to zero from `T = 5`: `e^{-2t} → 0`. -/
+example : Filter.Tendsto (fun t : ℝ ↦ exp (-2 * t)) Filter.atTop (nhds 0) :=
+  tendsto_zero_of_decay (a := fun _ ↦ 2) (lam := 1) (T := 5) one_pos
+    (fun r _ ↦ by
+      have h := ((hasDerivAt_id' r).const_mul (-2)).exp
+      convert h using 1; simp; ring)
+    (fun _ _ ↦ by norm_num)
 
 end MathlibExtTest.Analysis.ODE.ComparisonBounds

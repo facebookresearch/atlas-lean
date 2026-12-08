@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/FalconerLatticeExamples.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7f03020718d8929828112c1a2debbc72ad92c709a7e0ab928716318008784f35", "rationale": "Move the original exposed Falconer lattice-examples proposition without changing its body, and prove the theorem under its original declaration name."}
+  ]
+}

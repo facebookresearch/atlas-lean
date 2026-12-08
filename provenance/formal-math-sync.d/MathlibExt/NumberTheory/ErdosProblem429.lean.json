@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem429.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d744c61ab7161b0f230199a222e824e5675dd7836e71d62a35e97c0f9ed3ae47", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem429Wanted.lean (retired row) when its theorem_wanted erdos429_refuted was proved: same declaration names and statements for erdos429 and erdos429_refuted, and a proof by a sparse subsequence of even squares; upstream_sha256 is that of the old path Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: the docstring of `erdos429_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}

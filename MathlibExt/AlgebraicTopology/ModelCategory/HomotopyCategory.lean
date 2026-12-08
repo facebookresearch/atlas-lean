@@ -11,11 +11,14 @@ module
 public import Mathlib.AlgebraicTopology.ModelCategory.FundamentalLemma
 
 /-!
-# Saturation of weak equivalences in a model category
+# Weak equivalences and arrows in a localization of a model category
 
 A morphism is a weak equivalence if and only if it becomes an isomorphism in any
 localization at the weak equivalences. In particular this applies to the canonical
 localization `(weakEquivalences C).Q`.
+
+Every arrow in such a localization is isomorphic, in the arrow category, to the
+image of a morphism in the model category.
 
 The original Formal-Math development is by Tsutomu Okano and Avocado.
 -/
@@ -97,5 +100,28 @@ public theorem weakEquivalence_iff_isIso_map_of_isLocalization
   have hrfWeak : WeakEquivalence rf := weakEquivalence_of_isIso_map_of_bifibrant L rf
   exact (weakEquivalence_iff f).mp ((CofibrantObject.HoCat.weakEquivalence_resolutionMap_iff f).mp
     ((FibrantObject.HoCat.weakEquivalence_resolutionMap_iff qf).mp hrfWeak))
+
+/-- Every arrow in a localization of a model category at its weak equivalences is
+isomorphic to the image of a morphism in the model category. -/
+public theorem essSurj_mapArrow_of_isLocalization : L.mapArrow.EssSurj where
+  mem_essImage f := by
+    let : L.EssSurj := Localization.essSurj L (weakEquivalences C)
+    obtain ⟨X, ⟨eX⟩⟩ := Functor.EssSurj.mem_essImage L f.left
+    obtain ⟨Y, ⟨eY⟩⟩ := Functor.EssSurj.mem_essImage L f.right
+    let p := CofibrantObject.HoCat.pResolutionObj X
+    let i := FibrantObject.HoCat.iResolutionObj Y
+    have : IsIso (L.map p) := Localization.inverts L _ p (mem_weakEquivalences p)
+    have : IsIso (L.map i) := Localization.inverts L _ i (mem_weakEquivalences i)
+    let e₁ : L.obj (CofibrantObject.HoCat.resolutionObj X) ≅ f.left :=
+      asIso (L.map p) ≪≫ eX
+    let e₂ : L.obj (FibrantObject.HoCat.resolutionObj Y) ≅ f.right :=
+      (asIso (L.map i)).symm ≪≫ eY
+    obtain ⟨g, hg⟩ := map_surjective_of_isLocalization L
+      (CofibrantObject.HoCat.resolutionObj X) (FibrantObject.HoCat.resolutionObj Y)
+      (e₁.hom ≫ f.hom ≫ e₂.inv)
+    refine ⟨Arrow.mk g, ⟨Arrow.isoMk e₁ e₂ ?_⟩⟩
+    change e₁.hom ≫ f.hom = L.map g ≫ e₂.hom
+    rw [hg]
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 end HomotopicalAlgebra

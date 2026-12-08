@@ -1,4 +1,4 @@
-# Finite groups without subset factorizations exist for every length
+# Counterexamples to subset factorization of every length (Kourovka 19.35), as a statement
 
 For every natural number
 $k \ge 3$ there are a finite group $G$ and natural numbers $a_0, \dots, a_{k-1}$, each at least
@@ -8,7 +8,7 @@ of $G$ a product $x_0 x_1 \cdots x_{k-1}$ where $x_i \in A_i$ for every $i$.
 
 In McCulloch's Theorem 2.3, $G$ is a Frobenius group of order $2^{k-1}(2^{k-1} - 1)$ and the
 factors are $(2, \dots, 2, 2^{k-1} - 1, 2)$; the case $k = 3$ is Bergman's example in the
-alternating group $A_4$. This answers Kourovka Problem 19.35 (M. H. Hooshmand) in the negative.
+alternating group $A_4$.
 
 ## Sources
 
