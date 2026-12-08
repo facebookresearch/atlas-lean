@@ -525,7 +525,7 @@ Pikhurko (Adv. Math. 464 (2025) 110148, Theorem 1.1) proves
 $T(n, k+1, k) \le \frac{6.239}{k+1} \binom{n}{k}$ for all $n > k \ge 1$, where $T(n, k+1, k)$
 is the least number of $k$-element subsets of an $n$-element set such that every
 $(k+1)$-element subset contains one of them; hence $k \, (1 - \pi(K_{k+1}^{(k)})) \le 6.239$
-for every $k \ge 1$, and the paper states that this disproves de Caen's conjecture.
+for every $k \ge 1$.
 
 For the refutation below, the construction in Lemma 2.1 is specialized to the cofinal
 subsequence $k = 2^{j+1} - 1$, where it gives the sufficient defect bound of $8$.
