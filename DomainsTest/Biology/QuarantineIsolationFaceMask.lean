@@ -167,15 +167,15 @@ example : HasDerivWithinAt (fun _ : ℝ => (diseaseFree (1000 : ℝ)).Iu)
   have h := (diseaseFree_isSolution testParams testParams_admissible 1000 (by norm_num)).2
   exact h.infectious_u 5 (by norm_num)
 
-example : HasDerivWithinAt (fun _ : ℝ => (diseaseFree (1000 : ℝ)).Ih)
-    (field testParams (diseaseFree 1000)).Ih (Set.Ici 0) (5 : ℝ) := by
-  have h := (diseaseFree_isSolution testParams testParams_admissible 1000 (by norm_num)).2
-  exact h.infectious_h 5 (by norm_num)
-
 example : HasDerivWithinAt (fun _ : ℝ => (diseaseFree (1000 : ℝ)).Ia)
     (field testParams (diseaseFree 1000)).Ia (Set.Ici 0) (5 : ℝ) := by
   have h := (diseaseFree_isSolution testParams testParams_admissible 1000 (by norm_num)).2
   exact h.infectious_a 5 (by norm_num)
+
+example : HasDerivWithinAt (fun _ : ℝ => (diseaseFree (1000 : ℝ)).Ih)
+    (field testParams (diseaseFree 1000)).Ih (Set.Ici 0) (5 : ℝ) := by
+  have h := (diseaseFree_isSolution testParams testParams_admissible 1000 (by norm_num)).2
+  exact h.infectious_h 5 (by norm_num)
 
 example : HasDerivWithinAt (fun _ : ℝ => (diseaseFree (1000 : ℝ)).Iicu)
     (field testParams (diseaseFree 1000)).Iicu (Set.Ici 0) (5 : ℝ) := by
