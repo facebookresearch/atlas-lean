@@ -353,9 +353,9 @@ of item 3 are derived here.
 
 Source: M. Zinkevich, "Online Convex Programming and Generalized Infinitesimal Gradient Ascent",
 Proceedings of the Twentieth International Conference on Machine Learning (ICML), 2003,
-Definition 7 and Theorem 2 (the author's copy of the proceedings paper, the version read);
-E. Hazan, *Introduction to Online Convex Optimization*, 2nd edition, MIT Press, 2022, Section 10.1
-and Theorem 10.1 (arXiv:1909.05207v3, the version read). -/
+Definitions 6 and 7 and Theorem 2 (the author's copy of the proceedings paper, the version read);
+E. Hazan, *Introduction to Online Convex Optimization*, 2nd edition, MIT Press, 2022; numbering of
+arXiv:1909.05207v3 (the version read): Section 10.1 and Theorem 10.1. -/
 theorem ogd_dynamic_regret_path_length {K : Set E} {proj : E → E} (hprojK : ∀ y, proj y ∈ K)
     (hproj : ∀ y, ∀ z ∈ K, ‖proj y - z‖ ≤ ‖y - z‖) {D G : ℝ}
     (hD : ∀ x ∈ K, ∀ y ∈ K, ‖x - y‖ ≤ D) {f : ℕ → E → ℝ} {g : ℕ → E → E}
