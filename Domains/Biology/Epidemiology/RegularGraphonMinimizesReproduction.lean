@@ -53,12 +53,14 @@ real-plane `IsGraphon` to a general probability space. Regularity is
 
 This module declares `IsGraphon`, `graphonDegree` and `meanDegree`, and proves
 `minimizes_R0_of_constantDegree`. The lower bound shows the next-generation
-operator is self-adjoint on `L²` by Fubini and symmetry of the graphon, hence the
-squared norms along the orbit of the constant-one function double at even
-iterates; this yields `(β θ / γ) * p ≤ ‖K ^ 2 ^ k‖ ^ ((2 ^ k : ℝ))⁻¹` for every
-`k`, and the Gelfand limit along this subsequence gives the bound. At constant
-degree the mean degree equals `p`, and a Cauchy–Schwarz estimate for the bilinear
-form gives `‖K‖ ≤ (β θ / γ) * p`, whence equality with the lower bound.
+operator is self-adjoint on `L²` by Fubini and symmetry of the graphon. For the
+norm-one constant function `𝟙`, self-adjointness gives
+`‖K^m 𝟙‖² = ⟪𝟙, K^(2m) 𝟙⟫ ≤ ‖K^(2m) 𝟙‖`. Starting from
+`⟪𝟙, K𝟙⟫ = (β θ / γ) d_W ≤ ‖K𝟙‖`, the mean-degree hypothesis and induction
+give `((β θ / γ) p)^(2^k) ≤ ‖K^(2^k)‖`. The Gelfand limit along these
+exponents gives the lower bound. At constant degree the mean degree equals `p`,
+and a Cauchy–Schwarz estimate for the bilinear form gives `‖K‖ ≤ (β θ / γ) * p`,
+whence equality with the lower bound.
 
 ## References
 
@@ -107,23 +109,10 @@ noncomputable def meanDegree {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 private theorem real_inner_mul (x y : ℝ) : inner ℝ x y = x * y := by
   simp [RCLike.inner_apply, mul_comm]
 
-/-- A probability measure is nonzero. -/
-private theorem prob_ne_zero {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] : μ ≠ 0 := by
-  intro h
-  have h1 : μ Set.univ = 1 := IsProbabilityMeasure.measure_univ
-  rw [h] at h1
-  simp at h1
-
 /-- Nonnegativity of a graphon, pointwise. -/
 private theorem W_nonneg {Ω : Type*} [MeasurableSpace Ω] {W : Ω → Ω → ℝ}
     (hW : IsGraphon W) (x y : Ω) : 0 ≤ W x y :=
   (Set.mem_Icc.mp (hW.2.2 x y)).1
-
-/-- Upper bound of a graphon, pointwise. -/
-private theorem W_le_one {Ω : Type*} [MeasurableSpace Ω] {W : Ω → Ω → ℝ}
-    (hW : IsGraphon W) (x y : Ω) : W x y ≤ 1 :=
-  (Set.mem_Icc.mp (hW.2.2 x y)).2
 
 /-- The constant-one element of `L²`, used as the test function. -/
 private noncomputable def constOneLp {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -140,7 +129,7 @@ private theorem coe_constOneLp {Ω : Type*} [MeasurableSpace Ω] {μ : Measure �
 private theorem norm_constOneLp {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] : ‖(constOneLp : Lp ℝ 2 μ)‖ = 1 := by
   unfold constOneLp
-  rw [Lp.norm_toLp, eLpNorm_const _ (by norm_num) prob_ne_zero,
+  rw [Lp.norm_toLp, eLpNorm_const _ (by norm_num) (IsProbabilityMeasure.ne_zero μ),
     IsProbabilityMeasure.measure_univ]
   simp [eNorm_one]
 
@@ -171,9 +160,8 @@ private theorem integral_mul_sq_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
     refine integral_congr_ae ?_
     filter_upwards [hg.coeFn_toLp] with x hx
     rw [hx, real_inner_mul, pow_two]
-  have habs : |inner ℝ (hf.toLp f) (hg.toLp g)| ≤ ‖hf.toLp f‖ * ‖hg.toLp g‖ := by
-    have h := norm_inner_le_norm (𝕜 := ℝ) (hf.toLp f) (hg.toLp g)
-    rwa [Real.norm_eq_abs] at h
+  have habs : |inner ℝ (hf.toLp f) (hg.toLp g)| ≤ ‖hf.toLp f‖ * ‖hg.toLp g‖ :=
+    abs_real_inner_le_norm _ _
   have hsq : (inner ℝ (hf.toLp f) (hg.toLp g)) ^ 2 ≤
       (‖hf.toLp f‖ * ‖hg.toLp g‖) ^ 2 :=
     sq_le_sq' (neg_le_of_abs_le habs) (le_of_abs_le habs)
@@ -349,12 +337,8 @@ private theorem inner_pow_double {Ω : Type*} [MeasurableSpace Ω] {μ : Measure
 
 /-- Inner product against a unit vector bounds the norm. -/
 private theorem inner_le_norm_right {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    (e ψ : Lp ℝ 2 μ) (he : ‖e‖ = 1) : inner ℝ e ψ ≤ ‖ψ‖ := by
-  have h := norm_inner_le_norm (𝕜 := ℝ) e ψ
-  rw [he, one_mul] at h
-  calc inner ℝ e ψ ≤ |inner ℝ e ψ| := le_abs_self _
-    _ = ‖inner ℝ e ψ‖ := (Real.norm_eq_abs _).symm
-    _ ≤ ‖ψ‖ := h
+    (e ψ : Lp ℝ 2 μ) (he : ‖e‖ = 1) : inner ℝ e ψ ≤ ‖ψ‖ :=
+  (real_inner_le_norm e ψ).trans_eq (by rw [he, one_mul])
 
 /-- The inner product of the constant-one orbit start with its image. -/
 private theorem inner_e_Ke {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
