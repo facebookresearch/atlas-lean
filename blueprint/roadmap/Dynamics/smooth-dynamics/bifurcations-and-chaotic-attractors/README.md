@@ -40,3 +40,5 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Sharkovsky GT](sharkovsky-gt.md)
 
 - [Two Exp](two-exp.md)
+
+- [Sharkovsky GT is Strict Linear Order](sharkovsky-gt-is-strict-linear-order.md)
