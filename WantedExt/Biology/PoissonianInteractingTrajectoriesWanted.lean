@@ -44,8 +44,9 @@ open scoped NNReal ENNReal
 `G_0, G_1, …` be independent exponential random variables of rate `r > 0`, let `A_0, A_1, …` be
 independent random variables with the law `γ`, a probability measure on `ℝ` with `γ((-∞, 0]) = 0`,
 and let `G` and `A` be independent. For the system with the birth times `T_i = G_0 + ⋯ + G_{i-1}`
-and the initial slopes `A_i`, the number `K_T` of kinks up to the time `T` is measurable for every
-`T`, and there is a constant `C ≥ 0` such that `E K_T ≤ C (T + 1)` for every `T ≥ 0`.
+and the initial slopes `A_i`, the number `K_T` of kinks up to the time `T` is almost everywhere
+measurable for every `T`, and there is a constant `C ≥ 0` such that `E K_T ≤ C (T + 1)` for every
+`T ≥ 0`.
 
 Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
 https://doi.org/10.1002/rsa.70087, Proposition 3.5 and its proof (Section 4.4); numbering of
@@ -55,7 +56,7 @@ public theorem_wanted pit_lintegral_kinks_le {Ω : Type*} [MeasurableSpace Ω] (
     (hγ : γ (Set.Iic 0) = 0) (G A : ℕ → Ω → ℝ) (hG : ∀ i, HasLaw (G i) (expMeasure r) P)
     (hGind : iIndepFun G P) (hA : ∀ i, HasLaw (A i) γ P) (hAind : iIndepFun A P)
     (hGA : IndepFun (fun ω i => G i ω) (fun ω i => A i ω) P) :
-    (∀ T : ℝ, Measurable (pitKinks G A T)) ∧ ∃ C : ℝ≥0, ∀ T : ℝ, 0 ≤ T →
+    (∀ T : ℝ, AEMeasurable (fun ω => (pitKinks G A T ω : ℝ≥0∞)) P) ∧ ∃ C : ℝ≥0, ∀ T : ℝ, 0 ≤ T →
       ∫⁻ ω, (pitKinks G A T ω : ℝ≥0∞) ∂P ≤ C * (ENNReal.ofReal T + 1)
 
 /-- **Kinks of Poissonian interacting trajectories per unit time.** Let `G_0, G_1, …` be independent
