@@ -1,6 +1,10 @@
 # Behavior driven mosquito control
 
-- [Hopf oscillations from imitation dynamics of household breeding-site control](hopf-oscillations-from-imitation-dynamics-of-breeding-site-control.md)
+- [Boundary equilibria of the breeding-site game](boundary-equilibria-of-the-breeding-site-game.md)
+- [Stability of the boundary equilibria E01–E04](stability-of-the-boundary-equilibria-e01-e04.md)
+- [Existence of the interior equilibrium E05](existence-of-the-interior-equilibrium-e05.md)
+- [Local stability of the interior equilibrium E05](local-stability-of-the-interior-equilibrium-e05.md)
+- [Hopf bifurcation at the interior equilibrium E05](hopf-bifurcation-at-the-interior-equilibrium-e05.md)
 - [Parameters of the breeding-site control game](params.md)
 - [Admissible parameters of the breeding-site control game](admissible.md)
 - [Carrying capacity under breeding-site control](carrying-capacity.md)
