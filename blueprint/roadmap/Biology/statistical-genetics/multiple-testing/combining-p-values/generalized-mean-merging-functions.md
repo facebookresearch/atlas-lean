@@ -14,6 +14,8 @@ $$\mathbb P\Bigl( M_{\phi,K}(p_1, \dots, p_K) \le \psi\Bigl( \frac1\epsilon \int
 ## Depends on
 
 - [p-value merging functions](p-value-merging-function.md)
+- [Precise p-value merging function](is-precise-merging-function.md)
+- [Asymptotically precise family of p-value merging functions](is-asymptotically-precise-family.md)
 
 ## Expansion
 

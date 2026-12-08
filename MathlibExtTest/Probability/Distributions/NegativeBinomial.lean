@@ -155,4 +155,16 @@ example : Real.log (negBinomialReal (1 : ℝ)⁻¹ 0 1) = 0 := by
   rw [negBinomialReal_mean_zero (by norm_num)]
   simp
 
+/-- The mean `r (1 - p) / p` in the success-probability parametrization: `2` for `r = 2`,
+`p = 1/2`. -/
+example : HasSum (fun k : ℕ => (k : ℝ) * negBinomialPMF 2 (1 / 2) k) 2 := by
+  have h := hasSum_mul_negBinomialPMF (r := 2) (p := 1 / 2) (by norm_num) (by norm_num)
+    (by norm_num)
+  norm_num at h
+  exact h
+
+/-- Shape `0` gives the point mass at `0`, with mean `0`. -/
+example : HasSum (fun k : ℕ => (k : ℝ) * negBinomialPMF 0 (1 / 3) k) 0 := by
+  simpa using hasSum_mul_negBinomialPMF (r := 0) (p := 1 / 3) le_rfl (by norm_num) (by norm_num)
+
 end MathlibExtTest.Probability.Distributions.NegativeBinomial

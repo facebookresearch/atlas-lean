@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/LinearAlgebra/ExteriorPower/BaseChange.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8eaef2a00c38e794114a78f722255ec624f08f660d73aaeda6ff1860906d0405", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "fd69fdb8aa3a58126c63607c8cda255d0b3e5039dccb329be199a07930ed6590"}
+  ]
+}

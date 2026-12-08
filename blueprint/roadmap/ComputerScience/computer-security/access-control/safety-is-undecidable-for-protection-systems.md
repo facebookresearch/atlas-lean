@@ -10,11 +10,13 @@ right.
 The proof simulates an arbitrary Turing machine in the access matrix, with one command per move of the machine, so that a designated right is
 leaked exactly when the machine halts; deciding safety would therefore decide the halting problem. For mono-operational systems, by contrast, safety is decidable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Protection systems in the access-matrix model](protection-systems-in-the-access-matrix-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 

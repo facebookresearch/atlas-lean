@@ -1,13 +1,17 @@
 # Supported models
 
-Let $P$ be a [finite ground normal logic program](normal-logic-program.md). An interpretation $I$ is *supported* by $P$ if every atom $a \in I$ is the head of some rule of $P$ whose body is [true in $I$](models-of-a-normal-logic-program.md). A *supported model* of $P$ is a model of $P$ that is supported by $P$.
+Let $P$ be a [finite ground normal logic program](normal-logic-program.md). A set of atoms $I$ is a *supported model* of $P$ if it is a [model of $P$](models-of-a-normal-logic-program.md) and is [supported by $P$](is-supported.md): for every $a\in I$, some rule of $P$ with head $a$ has body true in $I$.
 
-Supported models need not be minimal: the program $p \leftarrow p$ has the supported models $\emptyset$ and $\{p\}$.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Normal logic program](normal-logic-program.md)
 - [Models of a normal logic program](models-of-a-normal-logic-program.md)
+
+## Related topics
+
+- [Supported Models self Loop](supported-models-self-loop.md): the program $p \leftarrow p$ has exactly the supported models $\emptyset$ and $\{p\}$, so supported models need not be minimal.
 
 ## Sources
 
