@@ -237,8 +237,9 @@ theorem exponentialHeatMoment_eq_heatSolution :
 noncomputable def exponentialBurgersSeries : MvPowerSeries (Fin 2) ℚ :=
   coleHopf ν 1 (exponentialHeatMoment s c k ν 0)
 
-/-- The explicit quotient is the canonical formal Burgers solution with the
-Cole–Hopf transform of the exponential initial profile. -/
+/-- **The exponential Cole–Hopf series is the formal Burgers solution.** If the sum of the
+amplitudes is nonzero, the explicit Cole–Hopf series equals the canonical formal Burgers solution
+with boundary given by the Cole–Hopf transform of the initial exponential heat profile. -/
 theorem exponentialBurgersSeries_eq_solution (hc : (∑ i ∈ s, c i) ≠ 0) :
     exponentialBurgersSeries s c k ν =
       Causal.solution 0 (burgersRhs ν 1)
@@ -254,8 +255,11 @@ theorem exponentialBurgersSeries_formal (hc : (∑ i ∈ s, c i) ≠ 0) :
   exact eq_sub_iff_add_eq.mp (pderiv_coleHopf_of_heat ν 0 1 (exponentialHeatMoment s c k ν 0)
     (by simpa using hc) (exponentialHeatMoment_heat s c k ν))
 
-/-- The formal quotient evaluates to the classical solution, with nonvanishing
-deduced from convergent reciprocal evaluation. -/
+/-- **Evaluation of the exponential Cole–Hopf series.** Suppose the sum of the amplitudes is nonzero
+and the order-zero and order-one heat series and the inverse of the order-zero series have geometric
+majorants. On a closed polydisc whose radii are strictly below the corresponding radii of all three
+majorants, the formal Cole–Hopf series evaluates to the classical solution and the heat profile is
+nonzero. -/
 theorem geometricSum_exponentialBurgersSeries
     (hc : (∑ i ∈ s, c i) ≠ 0)
     {m0 m1 mi : GeometricMajorant (Fin 2)} {r : Fin 2 → ℚ≥0}
