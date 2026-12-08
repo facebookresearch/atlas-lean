@@ -27,8 +27,9 @@ namespace MathlibExt.ModelTheory.FiniteAbelianSubgroupLatticeTheoryKourovka3Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.13 (Yu. L.
-Ershov, A. I. Kokorin). UnsolvedMath record UM-00700167 (`KOU-3.13`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Ershov, A. I. Kokorin). UnsolvedMath record UM-00700167 (`KOU-3.13`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The elementary theory of a class is the set of first-order sentences true in all its members.
 Sentences of the lattice language are coded in prenex form over the order relation (`x ≤ y`, which
