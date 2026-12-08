@@ -29,7 +29,7 @@ namespace MathlibExt.Dynamics.RationalKroneckerCharacteristicFactorsAMR47Problem
 /-!
 Source: N. Frantzikinakis, Some open problems on multiple ergodic averages, Bull. Hellenic Math.
 Soc. 60 (2016), 41-90, arXiv:1103.3808, Problem 16. UnsolvedMath record UM-04800016
-(`AMR-047-0016`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-047-0016`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Rational independence is over `ℤ` (no non-trivial integer combination of the `pⱼ` is a constant
 polynomial; Kuca calls this affine independence), with arbitrary constant terms. A system is a

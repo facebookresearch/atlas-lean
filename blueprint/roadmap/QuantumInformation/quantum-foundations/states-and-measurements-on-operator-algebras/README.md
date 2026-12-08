@@ -22,3 +22,5 @@
 - [GNS realization of the state-dependent seminorm](exists-state-seminorm-eq-gns-norm.md)
 - [Vector states on matrices](exists-vector-state.md)
 - [Density-matrix states](exists-density-state.md)
+- [Computational-basis probabilities of a density matrix](diagonal-is-dist.md)
+- [Tensor products of density matrices](density-tensor-product.md)
