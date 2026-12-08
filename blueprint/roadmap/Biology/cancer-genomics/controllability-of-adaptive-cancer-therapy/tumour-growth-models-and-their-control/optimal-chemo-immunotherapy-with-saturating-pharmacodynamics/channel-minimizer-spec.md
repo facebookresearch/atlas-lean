@@ -1,8 +1,8 @@
 # Channel minimizer properties
 
 For exposure weight `a`, switching potential `φ` and
-dose bound `m`, with `w = optimalDose a φ m` and `f = channelObjective a φ`, the conjunction
-of: `w ∈ [0, m]`; `w` minimizes `f` on `[0, m]`; `w = 0` if `φ ≥ -a`; if
+dose bound `m`, with `w = Real.saturatingArgmin a φ m` and `f = channelObjective a φ`, the
+conjunction of: `w ∈ [0, m]`; `w` minimizes `f` on `[0, m]`; `w = 0` if `φ ≥ -a`; if
 `-a (1 + m)² < φ < -a`, then `w = -1 + √(-φ / a)`, `w ∈ (0, m)`, `f` has derivative `0` at
 `w`, the second derivative of `f` at `w` is positive, `w` is a local minimizer of `f` on
 `[0, m]`, and every local minimizer of `f` on `[0, m]` equals `w`; `w = m` if

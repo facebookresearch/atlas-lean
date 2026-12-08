@@ -17,7 +17,7 @@ an uncountable set $I$ gives an algebra that is not homogeneous, hence a measure
 
 ## Statements
 
-- [Szpilrajn's Problem 191 has a negative answer](szpilrajn191-refuted.md)
+- [Negation of Szpilrajn's Problem 191, as a statement](szpilrajn191-refuted.md)
 - [The claim of Szpilrajn's Problem 191](scottish-book-problem191-claim.md): the claim as a proposition.
 - [Base of a measure](is-base.md): a definition used in the claim.
 - [Convex measure](is-convex-measure.md): a definition used in the claim.
