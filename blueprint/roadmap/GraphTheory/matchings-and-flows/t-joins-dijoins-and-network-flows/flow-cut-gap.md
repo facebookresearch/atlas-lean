@@ -1,3 +1,3 @@
 # Flow Cut Gap
 
-The flow–cut gap is defined for positive maximum concurrent throughput.
+For positive throughput `λ` and cut value `φ`, the gap is `φ / λ`.

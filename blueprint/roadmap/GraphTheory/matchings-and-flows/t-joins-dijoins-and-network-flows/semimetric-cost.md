@@ -1,3 +1,3 @@
 # Semimetric Cost
 
-The semimetric objective, with each undirected edge counted once.
+Sum `c({u, v}) · dist(u, v)` over undirected edges `{u, v}`, counting each edge once.

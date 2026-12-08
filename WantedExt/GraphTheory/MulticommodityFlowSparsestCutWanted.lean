@@ -32,35 +32,41 @@ noncomputable def edgeCapacity {V : Type*} (G : SimpleGraph V)
 abbrev PathFlow {V : Type*} (G : SimpleGraph V) (k : ℕ)
     (s t : Fin k → V) := ∀ i : Fin k, G.Path (s i) (t i) → ℝ≥0
 
-/-- The aggregate load counts an undirected edge in either traversal direction. -/
-noncomputable def edgeLoad {V : Type*} (G : SimpleGraph V) (k : ℕ)
+/-- For a finite vertex type: the load on `{u, v}` is the sum, over all commodities, of the weights
+of their paths that use this edge in either direction. -/
+noncomputable def edgeLoad {V : Type*} [Fintype V] (G : SimpleGraph V) (k : ℕ)
     (s t : Fin k → V) (f : PathFlow G k s t) (u v : V) : ℝ := by
   classical
   exact ∑ i, ∑' p : G.Path (s i) (t i),
     if s(u, v) ∈ p.val.edges then (f i p : ℝ) else 0
 
-/-- The directed arc flow induced by the path weights of one commodity. -/
-noncomputable def arcFlow {V : Type*} (G : SimpleGraph V) (k : ℕ)
+/-- For a finite vertex type: the flow of commodity `i` on the arc `(u, v)` is the sum of its
+weights on paths traversing `u` immediately followed by `v`. -/
+noncomputable def arcFlow {V : Type*} [Fintype V] (G : SimpleGraph V) (k : ℕ)
     (s t : Fin k → V) (f : PathFlow G k s t) (i : Fin k) (u v : V) : ℝ := by
   classical
   exact ∑' p : G.Path (s i) (t i),
     if (u, v) ∈ p.val.darts.map (fun a => a.toProd) then (f i p : ℝ) else 0
 
-/-- Throughput `λ` routes exactly `λ * d i` for each commodity within shared capacities. -/
-def IsConcurrentFlow {V : Type*} (G : SimpleGraph V) (c : G.edgeSet → ℝ≥0)
+/-- For a finite vertex type: throughput `λ ≥ 0` routes exactly `λ * d i` for each commodity within
+shared capacities, that is, each commodity's path weights sum to `λ * d i` and the load on every
+edge is at most its capacity. -/
+def IsConcurrentFlow {V : Type*} [Fintype V] (G : SimpleGraph V) (c : G.edgeSet → ℝ≥0)
     (k : ℕ) (s t : Fin k → V) (d : Fin k → ℝ≥0) (lambda : ℝ)
     (f : PathFlow G k s t) : Prop :=
   0 ≤ lambda ∧
     (∀ i, (∑' p : G.Path (s i) (t i), (f i p : ℝ)) = lambda * (d i : ℝ)) ∧
     ∀ u v, edgeLoad G k s t f u v ≤ edgeCapacity G c u v
 
-/-- The set of achievable concurrent throughputs. -/
-def achievableThroughputs {V : Type*} (G : SimpleGraph V) (c : G.edgeSet → ℝ≥0)
+/-- For a finite vertex type: a real number `λ` belongs to this set exactly when some assignment of
+path weights is a concurrent flow of throughput `λ`. -/
+def achievableThroughputs {V : Type*} [Fintype V] (G : SimpleGraph V) (c : G.edgeSet → ℝ≥0)
     (k : ℕ) (s t : Fin k → V) (d : Fin k → ℝ≥0) : Set ℝ :=
   {lambda | ∃ f : PathFlow G k s t, IsConcurrentFlow G c k s t d lambda f}
 
-/-- The maximum concurrent flow value is the supremum of achievable throughputs. -/
-noncomputable def maximumConcurrentFlow {V : Type*} (G : SimpleGraph V)
+/-- For a finite vertex type: the real supremum of the achievable throughputs when they are bounded
+above; the value is zero when they are unbounded. -/
+noncomputable def maximumConcurrentFlow {V : Type*} [Fintype V] (G : SimpleGraph V)
     (c : G.edgeSet → ℝ≥0) (k : ℕ) (s t : Fin k → V) (d : Fin k → ℝ≥0) : ℝ :=
   sSup (achievableThroughputs G c k s t d)
 
@@ -75,13 +81,14 @@ def cutRatios {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   {r | ∃ S : Finset V, 0 < cutDemand k s t d S ∧
     r = cutCapacity (edgeCapacity G c) S / cutDemand k s t d S}
 
-/-- The sparsest cut value; under the theorem's hypotheses this infimum is a minimum. -/
+/-- The infimum of cut capacity divided by separated demand over cuts with positive separated
+demand; the value is zero if there are no such cuts. -/
 noncomputable def sparsestCut {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (c : G.edgeSet → ℝ≥0) (k : ℕ)
     (s t : Fin k → V) (d : Fin k → ℝ≥0) : ℝ :=
   sInf (cutRatios G c k s t d)
 
-/-- The semimetric objective, with each undirected edge counted once. -/
+/-- Sum `c({u, v}) · dist(u, v)` over undirected edges `{u, v}`, counting each edge once. -/
 noncomputable def semimetricCost {V : Type*} [Fintype V] (G : SimpleGraph V)
     (c : G.edgeSet → ℝ≥0) (m : PseudoMetricSpace V) : ℝ :=
   (∑ u, ∑ v, edgeCapacity G c u v * m.dist u v) / 2
@@ -91,12 +98,13 @@ def normalizedSemimetrics {V : Type*} (k : ℕ) (s t : Fin k → V)
     (d : Fin k → ℝ≥0) : Set (PseudoMetricSpace V) :=
   {m | (∑ i, (d i : ℝ) * m.dist (s i) (t i)) = 1}
 
-/-- The normalized semimetric LP relaxation value. -/
+/-- The infimum of the semimetric cost over pseudometrics satisfying `∑ᵢ dᵢ dist(sᵢ, tᵢ) = 1`; the
+value is zero if this set is empty. -/
 noncomputable def semimetricRelaxation {V : Type*} [Fintype V] (G : SimpleGraph V)
     (c : G.edgeSet → ℝ≥0) (k : ℕ) (s t : Fin k → V) (d : Fin k → ℝ≥0) : ℝ :=
   sInf (semimetricCost G c '' normalizedSemimetrics k s t d)
 
-/-- The flow–cut gap is defined for positive maximum concurrent throughput. -/
+/-- For positive throughput `λ` and cut value `φ`, the gap is `φ / λ`. -/
 noncomputable def flowCutGap (lambda : {x : ℝ // 0 < x}) (φ : ℝ) : ℝ := φ / lambda.val
 
 /-- **Weak duality of multicommodity flow and sparsest cut.** Multicommodity flow and sparsest-cut
@@ -105,18 +113,21 @@ distinct terminals, nonnegative demands, and positive total demand. Path weights
 prescribed concurrent demand and share each undirected capacity across all commodities and both
 directions.
 
-The achievable set is nonempty and bounded above, its supremum bounds every positive-demand cut, and
-the sparsest-cut infimum is attained. The maximum concurrent throughput is at most both the sparsest
-cut and the semimetric LP relaxation (normalized by total demand-weighted terminal distance one).
-Pseudometrics permit distinct vertices at distance zero. Unit demand on each unordered pair gives
-separated demand `|S| * |V \ S|`. The flow–cut gap is the ratio of sparsest cut to positive maximum
-throughput. No connectivity or positive-capacity assumption is imposed. The well-definedness
-conclusions justify using real suprema and infima.
+The achievable throughputs form a nonempty bounded-above set with least upper bound `λ*`. The
+positive-demand cut ratios form a nonempty set with minimum `φ*`. For any concurrent path flow of
+throughput `r`, commodity `i` induces a feasible directed flow with net outflow `r dᵢ` at its
+source. For each cut `S` with positive separated demand, `λ* dem(S) ≤ cap(S)`, so `λ* ≤ φ*`.
+Pseudometrics with `∑ᵢ dᵢ dist(sᵢ, tᵢ) = 1` exist, and `λ*` is at most the infimum of their costs.
+With exactly one unit-demand commodity for each unordered pair of distinct vertices,
+`dem(S) = |S| · |V ∖ S|`. If `λ* > 0`, the gap `φ*/λ*` is at least 1. Pseudometrics permit
+distinct vertices at distance zero. No connectivity or positive-capacity assumption is imposed.
 
 Sources: T. Leighton and S. Rao, "Multicommodity max-flow min-cut theorems and their use in
 designing approximation algorithms", Journal of the ACM 46(6) (1999), 787–832, §1.2,
 https://doi.org/10.1145/331524.331526; D. P. Williamson and D. B. Shmoys, The Design of
-Approximation Algorithms, Cambridge University Press (2011), Exercise 8.6, §§15.1, 15.4,
+Approximation Algorithms, Cambridge University Press (2011), Exercise 8.6 and §15.1 for the
+sparsest-cut path-length relaxation (Exercise 8.6 assumes positive integral demands); §15.4 for unit
+demand on each unordered pair,
 https://doi.org/10.1017/CBO9780511921735. -/
 public theorem_wanted multicommodityFlow_sparsestCut_weakDuality
     {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)

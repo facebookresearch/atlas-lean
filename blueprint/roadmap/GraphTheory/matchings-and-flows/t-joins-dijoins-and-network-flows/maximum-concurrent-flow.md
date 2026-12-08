@@ -1,3 +1,4 @@
 # Maximum Concurrent Flow
 
-The maximum concurrent flow value is the supremum of achievable throughputs.
+For a finite vertex type: the real supremum of the achievable throughputs when they are bounded
+above; the value is zero when they are unbounded.
