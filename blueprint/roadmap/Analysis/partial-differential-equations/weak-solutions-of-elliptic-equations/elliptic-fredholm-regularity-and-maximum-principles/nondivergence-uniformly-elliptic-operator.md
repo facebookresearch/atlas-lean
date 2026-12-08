@@ -16,14 +16,6 @@ $$
 
 With this sign convention, $L = -\Delta$ when $a^{ij} = \delta^{ij}$ and $b^i = c = 0$, so $Lu \le 0$ corresponds to subharmonicity ($\Delta u \ge 0$).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010](https://doi.org/10.1090/gsm/019), Section 6.1.1, pp. 312–313.

@@ -94039,6 +94039,7 @@
 "MathlibExt.Analysis.NonRungeFatouBieberbachAMR119Problem0060Wanted.IsRunge": "ca7923a14b5d4794",
 "MathlibExt.Analysis.NonRungeFatouBieberbachAMR119Problem0060Wanted.nonRungeFatouBieberbachDomainExists": "94636452ddc76e52",
 "MathlibExt.Analysis.NonRungeFatouBieberbachAMR119Problem0060Wanted.nonRungeFatouBieberbachDomainExists_holds": "5df7c6e2220821b1",
+"MathlibExt.Analysis.NondivergenceFormUniformlyEllipticWanted.nondivergenceFormUniformlyEllipticOperator": "ac6e0c7fc679541a",
 "MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul": "7c42968bef1e98b7",
 "MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul": "f1048f7140e7386e",
 "MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie": "36294071eccc28cc",
