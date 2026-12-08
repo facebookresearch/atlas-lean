@@ -1,4 +1,4 @@
 # Correlation Matrix
 
-The signed mask-correlation matrix with rational entries, normalized by the number
-`2 ^ n` of inputs.
+The rational entry $C_S(u,v)=W_S(u,v)/2^n$ is the signed Walsh sum divided by the input
+count.
