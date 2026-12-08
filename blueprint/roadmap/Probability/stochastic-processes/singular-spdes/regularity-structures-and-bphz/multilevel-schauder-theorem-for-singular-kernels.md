@@ -27,5 +27,5 @@ $$
 
 ## Sources
 
-- M. Hairer, *A theory of regularity structures*, Invent. Math. 198 (2014), 269–504, Section 5 (Assumption 5.3 and Theorem 5.12) and Section 6 (Proposition 6.16), [Springer](https://doi.org/10.1007/s00222-014-0505-4).
+- M. Hairer, *A theory of regularity structures*, Invent. Math. 198 (2014), 269–504, Section 5 (Assumption 5.3 and Theorem 5.12) and Section 6 (Proposition 6.16), [Springer](https://doi.org/10.1007/s00222-014-0505-4). Locators are those of arXiv:1303.5113v4.
 - P. K. Friz and M. Hairer, *A Course on Rough Paths: With an Introduction to Regularity Structures*, 2nd ed., Springer (2020), Chapter 14, Theorem 14.29, [Springer](https://doi.org/10.1007/978-3-030-41556-3). Locators are those of the authors' copy at https://www.hairersoft.com/hairer/notes/RoughPaths.pdf.
