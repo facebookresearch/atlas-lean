@@ -1,3 +1,4 @@
 # Averaging Scale
 
-Positive square-root normalization of the averaged diffusion covariance.
+The averaging scale `√(trace B / 2)` (the nonnegative real square root), where
+`B = transformedCovariance M lam ω σ`.

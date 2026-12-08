@@ -1,3 +1,4 @@
 # Gating Noise
 
-Noise acting only on the potassium gating coordinate.
+The diffusion matrix `!![0, 0; 0, σ]`: noise of amplitude `σ` acting only on the second
+(potassium gating) coordinate.
