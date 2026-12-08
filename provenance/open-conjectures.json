@@ -3979,7 +3979,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA11545/Statement.lean",
-      "imported_sha256": "7a559a1fd0b5e9b1e6c1aa5fb580ddcdf15a9453d7be1af2fdd2282da7a1cbf5",
+      "imported_sha256": "139a00df2894c9ad150a014aa9420f7408666f2aa5de2ae445661caca773a652",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA11545.piPrefixesNonsquare"
       ],
