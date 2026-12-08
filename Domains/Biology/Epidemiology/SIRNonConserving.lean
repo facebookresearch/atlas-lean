@@ -99,17 +99,19 @@ private noncomputable def susceptibleF (lam γ : ℝ → ℝ) (S₀ I₀ t : ℝ
 
 variable {lam γ : ℝ → ℝ} {S I : ℝ → ℝ}
 
+/-- For continuous `g`, the function `u ↦ c * exp (∫₀ᵘ g)` has derivative
+`g t * (c * exp (∫₀ᵗ g))` at every `t`. -/
+private lemma hasDerivAt_const_mul_exp_integral {g : ℝ → ℝ} (hg : Continuous g) (c t : ℝ) :
+    HasDerivAt (fun u => c * exp (∫ s in (0 : ℝ)..u, g s))
+      (g t * (c * exp (∫ s in (0 : ℝ)..t, g s))) t := by
+  refine ((hg.integral_hasStrictDerivAt 0 t).hasDerivAt.exp.const_mul c).congr_deriv ?_
+  ring
+
 private lemma hasDerivAt_ratioF (hlam : Continuous lam) (hγ : Continuous γ) (C t : ℝ) :
     HasDerivAt (ratioF lam γ C) (-(lam t - γ t) * ratioF lam γ C t) t := by
-  have hF : HasDerivAt (fun u => ∫ s in (0 : ℝ)..u, (lam s - γ s)) (lam t - γ t) t :=
-    ((hlam.sub hγ).integral_hasStrictDerivAt 0 t).hasDerivAt
-  have h : HasDerivAt (fun u => C * exp (-∫ s in (0 : ℝ)..u, (lam s - γ s)))
-      (C * (exp (-∫ s in (0 : ℝ)..t, (lam s - γ s)) * -(lam t - γ t))) t :=
-    hF.neg.exp.const_mul C
-  change HasDerivAt (fun u => C * exp (-∫ s in (0 : ℝ)..u, (lam s - γ s))) _ t
-  convert h using 1
-  simp only [ratioF]
-  ring
+  have h := hasDerivAt_const_mul_exp_integral (g := fun s => -(lam s - γ s)) (hlam.sub hγ).neg C t
+  simp only [intervalIntegral.integral_neg] at h
+  exact h
 
 private lemma ratioF_pos {C : ℝ} (hC : 0 < C) (t : ℝ) : 0 < ratioF lam γ C t :=
   mul_pos hC (exp_pos _)
@@ -127,18 +129,8 @@ private lemma continuous_growthF (hlam : Continuous lam) (hγ : Continuous γ) {
 private lemma hasDerivAt_infectedF (hlam : Continuous lam) (hγ : Continuous γ) {S₀ I₀ : ℝ}
     (hC : 0 < S₀ / I₀) (t : ℝ) :
     HasDerivAt (infectedF lam γ S₀ I₀) (growthF lam γ (S₀ / I₀) t * infectedF lam γ S₀ I₀ t)
-      t := by
-  have hF : HasDerivAt (fun u => ∫ s in (0 : ℝ)..u, growthF lam γ (S₀ / I₀) s)
-      (growthF lam γ (S₀ / I₀) t) t :=
-    ((continuous_growthF hlam hγ hC).integral_hasStrictDerivAt 0 t).hasDerivAt
-  have h : HasDerivAt (fun u => I₀ * exp (∫ s in (0 : ℝ)..u, growthF lam γ (S₀ / I₀) s))
-      (I₀ * (exp (∫ s in (0 : ℝ)..t, growthF lam γ (S₀ / I₀) s) * growthF lam γ (S₀ / I₀) t))
       t :=
-    hF.exp.const_mul I₀
-  change HasDerivAt (fun u => I₀ * exp (∫ s in (0 : ℝ)..u, growthF lam γ (S₀ / I₀) s)) _ t
-  convert h using 1
-  simp only [infectedF]
-  ring
+  hasDerivAt_const_mul_exp_integral (continuous_growthF hlam hγ hC) I₀ t
 
 private lemma infectedF_pos {S₀ I₀ : ℝ} (hI₀ : 0 < I₀) (t : ℝ) :
     0 < infectedF lam γ S₀ I₀ t :=
@@ -314,6 +306,18 @@ private lemma growthF_const (lam γ C t : ℝ) :
       lam * (C * exp (-(lam - γ) * t)) / (1 + C * exp (-(lam - γ) * t)) - γ := by
   simp only [growthF, ratioF_const]
 
+/-- If `B` has derivative `B'` at `t` and `B t > 0`, then `u ↦ a * B u ^ p * exp (c * u)` has
+derivative `(p * B' / B t + c) * (a * B t ^ p * exp (c * t))` at `t`. -/
+private lemma hasDerivAt_mul_rpow_mul_exp {B : ℝ → ℝ} {B' t : ℝ} (hB : HasDerivAt B B' t)
+    (hBt : 0 < B t) (a p c : ℝ) :
+    HasDerivAt (fun u => a * B u ^ p * exp (c * u))
+      ((p * B' / B t + c) * (a * B t ^ p * exp (c * t))) t := by
+  have h := ((hB.rpow_const (p := p) (Or.inl hBt.ne')).const_mul a).mul
+    ((hasDerivAt_id' t).const_mul c).exp
+  refine h.congr_deriv ?_
+  rw [rpow_sub_one hBt.ne']
+  field_simp
+
 private lemma hasDerivAt_infectedClosed {lam γ S₀ I₀ : ℝ} (hne : lam ≠ γ) (hC : 0 < S₀ / I₀)
     (t : ℝ) :
     HasDerivAt (infectedClosed lam γ S₀ I₀)
@@ -325,14 +329,8 @@ private lemma hasDerivAt_infectedClosed {lam γ S₀ I₀ : ℝ} (hne : lam ≠ 
   have hdB : HasDerivAt (fun u => (1 + C * exp (-(lam - γ) * u)) / (1 + C))
       ((C * (exp (-(lam - γ) * t) * (-(lam - γ) * 1))) / (1 + C)) t :=
     ((((hasDerivAt_id t).const_mul (-(lam - γ))).exp.const_mul C).const_add 1).div_const _
-  have hdP := hdB.rpow_const (p := -(lam / (lam - γ))) (Or.inl hB.ne')
-  have hdE : HasDerivAt (fun u => exp (-γ * u)) (exp (-γ * t) * (-γ * 1)) t :=
-    ((hasDerivAt_id t).const_mul (-γ)).exp
-  have h := (hdP.const_mul I₀).mul hdE
-  change HasDerivAt (fun u => I₀ * ((1 + C * exp (-(lam - γ) * u)) / (1 + C)) ^
-    (-(lam / (lam - γ))) * exp (-γ * u)) _ t
-  convert h using 1
-  rw [growthF_const, rpow_sub_one hB.ne', infectedClosed, ← hC_def]
+  refine (hasDerivAt_mul_rpow_mul_exp hdB hB I₀ (-(lam / (lam - γ))) (-γ)).congr_deriv ?_
+  rw [growthF_const, infectedClosed, ← hC_def]
   have h1C : 1 + C ≠ 0 := by positivity
   have h1E : 1 + C * exp (-(lam - γ) * t) ≠ 0 := by positivity
   field_simp
@@ -775,14 +773,8 @@ private lemma hasDerivAt_importSusceptible (ha : lam - γ + ν ≠ 0) (hb : lam 
   have hr := importRatio_pos ha hν (div_pos hI₀ hS₀) ht (lam := lam) (γ := γ)
   have hB := importBase_pos ha hD hν hS₀ hI₀ ht
   have hdB := hasDerivAt_importBase ha hD hS₀ hI₀ (t := t) (by positivity)
-  have hdP := hdB.rpow_const (p := -(lam / (lam - γ))) (Or.inl hB.ne')
-  have hdE : HasDerivAt (fun u => exp (-(lam + ν) * u)) (exp (-(lam + ν) * t) * (-(lam + ν) * 1))
-      t := ((hasDerivAt_id t).const_mul _).exp
-  have h := (hdP.const_mul S₀).mul hdE
-  change HasDerivAt (fun u => S₀ * importBase lam γ ν S₀ I₀ u ^ (-(lam / (lam - γ))) *
-    exp (-(lam + ν) * u)) _ t
-  convert h using 1
-  rw [rpow_sub_one hB.ne', importSusceptible]
+  refine (hasDerivAt_mul_rpow_mul_exp hdB hB S₀ (-(lam / (lam - γ))) (-(lam + ν))).congr_deriv ?_
+  rw [importSusceptible]
   field_simp
   ring
 
