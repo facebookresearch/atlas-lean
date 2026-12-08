@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.AutomorphismGroupProperSubgroupKourovka15Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.27 (Ya. G.
-Berkovich). UnsolvedMath record UM-00701115 (`KOU-15.27`), dataset ulamai/UnsolvedMath v1.8.0.
+Berkovich). UnsolvedMath record UM-00701115 (`KOU-15.27`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The target asks for some prime `p`. The bound `|G| > 2` excludes `G` of order `2` with `H = 1`.
 `Aut` is `MulAut`, compared by a group isomorphism.

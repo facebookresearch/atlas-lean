@@ -1,4 +1,4 @@
-# The 3-cycle Cayley graph of the alternating group is integral
+# The Kourovka 19.50(b) integrality claim, as a statement
 
 For every $n \ge 3$, let $S$ be
 the set of $3$-cycles $(1\,2\,k)$ with $3 \le k \le n$ in the alternating group $A_n$, and let
