@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/TrivialBundleWithFiberTerminal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2d6377664065e021210204aba503597f71a5100db17f8a11e5e5ed85b6190577", "rationale": "ATLAS-side edit not in formal-math: the BACKPORT banner names its local adaptation (the fixed-fiber terminal-base and pullback constructions kept as data; the factorization and the supplied IsPullback witness unchanged), which the backport list no longer records, and links MathlibExt/BACKPORTS.md by relative path.", "upstream_sha256": "bcd59483f8b829fd26b9f706254fd9cd1bd630eda29aaa57dbf5d021cc98fcca"}
+  ]
+}

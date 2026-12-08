@@ -71,7 +71,7 @@ MAP = wiki.ROOT / "scripts" / "mathgraph-map.jsonl"
 # Manifest paths are relative to the repository, under this folder.
 PREFIX = "blueprint/roadmap/"
 SKETCH = "Proof sketch"
-# CONTRIBUTING.md, Graph PRs: under 3,000 changed files, the most GitHub shows in one diff.
+# docs/contributing/working.md, Graph PRs: under 3,000 changed files, the most GitHub shows in one diff.
 MAX_CHANGED_FILES = 2999
 # Autoform's audit (overfull-container) reports an article above 24 direct children, and a `navigation: module` page
 # above wiki.MAX_MODULE_CHILDREN; generate_wiki splits a listing into parts of wiki.MAX_CHILDREN.
