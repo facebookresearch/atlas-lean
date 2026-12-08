@@ -4,7 +4,7 @@ In the environment of full implementation under belief restrictions, assume each
 
 $$b_{ii} > \sum_{j \neq i} |b_{ij}|,$$
 
-and the canonical direct mechanism satisfies the regularity of rationalizability under the belief-free restrictions, then the canonical direct mechanism $(d, t^*)$ belief-free fully implements $d$. The page assumes that regularity hypothesis.
+and the canonical direct mechanism satisfies the regularity of rationalizability under the belief-free restrictions: for every $i$, the set $R_i = \bigcap_k R^{i,k}$ of pairs $(\theta_i, m_i)$ that survive $\mathcal{B}^{BF}$-rationalizability is closed in $\Theta_i \times M_i$, and every such $m_i$ lies in $BR_{\theta_i}(\mu)$ for some $\mu \in C^{\mathcal{B}^{BF}}_{\theta_i}$ concentrated on $\prod_{j \neq i} R_j$. Then the canonical direct mechanism $(d, t^*)$ belief-free fully implements $d$. The page assumes that regularity hypothesis.
 
 ## Proof sketch
 

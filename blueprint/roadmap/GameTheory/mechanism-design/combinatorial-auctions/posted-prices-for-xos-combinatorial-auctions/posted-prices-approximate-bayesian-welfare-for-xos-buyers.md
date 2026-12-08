@@ -1,6 +1,6 @@
 # Posted prices approximate Bayesian welfare for XOS buyers
 
-Let $F$ be a product distribution over profiles of [XOS valuations](../is-xos-2.md), given by sample access, with black-box access to a welfare-maximization algorithm $\mathcal A$ and to an XOS oracle returning additive representatives. For every $\varepsilon > 0$, item prices can be computed in time polynomial in $m$, $n$ and $1/\varepsilon$ such that, for every arrival order, the expected welfare of the [sequential posted-price mechanism](sequential-posted-price-mechanisms.md) is at least
+Let $F$ be a product distribution over profiles of [XOS valuations](../is-xos-2.md), given by sample access, with black-box access to a welfare-maximization algorithm $\mathcal A$ and to an XOS oracle returning supporting additive clauses (as in [item welfare contributions](item-welfare-contributions.md)). For every $\varepsilon > 0$, item prices can be computed in time polynomial in $m$, $n$ and $1/\varepsilon$ such that, for every arrival order, the expected welfare of the [sequential posted-price mechanism](sequential-posted-price-mechanisms.md) is at least
 
 $$
 \tfrac12\, \mathbb E_{v \sim F}\big[ \mathrm{SW}(\mathcal A(v)) \big] - \varepsilon.
@@ -8,11 +8,12 @@ $$
 
 ## Proof sketch
 
-Estimate each $\mathbb E[\mathrm{SW}_j(v)]$ by sampling profiles, running $\mathcal A$ and querying additive representatives; with enough samples all estimates are within $\delta$ of the [balanced prices](half-of-the-expected-item-contributions-are-balanced-prices.md) with high probability, and the lemma bounds the loss by $m\delta$ plus the failure probability.
+Estimate each $\mathbb E[\mathrm{SW}_j(v)]$ by sampling profiles, running $\mathcal A$ and querying supporting additive clauses; with enough samples all estimates are within $\delta$ of the [balanced prices](half-of-the-expected-item-contributions-are-balanced-prices.md) with high probability, and the lemma bounds the loss by $m\delta$ plus the failure probability.
 
 ## Depends on
 
 - [XOS valuations](../is-xos-2.md)
+- [Item welfare contributions](item-welfare-contributions.md)
 - [Sequential posted-price mechanisms](sequential-posted-price-mechanisms.md)
 
 ## Proof depends on

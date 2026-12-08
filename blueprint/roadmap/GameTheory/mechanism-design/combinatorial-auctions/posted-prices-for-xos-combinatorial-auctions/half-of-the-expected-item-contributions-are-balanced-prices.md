@@ -14,7 +14,7 @@ $$
 
 ## Proof sketch
 
-Welfare is revenue plus buyers' utilities, and revenue is $\sum_j p'_j \Pr[j \text{ sold}]$. The set of items sold before buyer $i$ arrives does not depend on $v_i$; so, drawing an independent copy $\tilde v_{-i}$ of the others, buyer $i$ could buy the unsold items of $X_i(v_i, \tilde v_{-i})$, and its utility is at least the sum over those items of $\mathrm{SW}_j(v_i, \tilde v_{-i}) - p'_j$ by the additive representative. Taking expectations, $(v_i, \tilde v_{-i})$ has the distribution of $v$, so total utility is at least $\sum_j \Pr[j \text{ unsold}] \, (2 p_j - p'_j)$ up to the price error, and adding revenue gives at least $\sum_j p_j - m \delta$.
+Welfare is revenue plus buyers' utilities, and revenue is $\sum_j p'_j \Pr[j \text{ sold}]$. The set of items sold before buyer $i$ arrives does not depend on $v_i$; so, drawing an independent copy $\tilde v_{-i}$ of the others, buyer $i$ could buy the unsold items of $X_i(v_i, \tilde v_{-i})$, and its utility is at least the sum over those items of $\mathrm{SW}_j(v_i, \tilde v_{-i}) - p'_j$ by the supporting additive clause. Taking expectations, $(v_i, \tilde v_{-i})$ has the distribution of $v$, so total utility is at least $\sum_j \Pr[j \text{ unsold}] \, (2 p_j - p'_j)$ up to the price error, and adding revenue gives at least $\sum_j p_j - m \delta$.
 
 ## Depends on
 
