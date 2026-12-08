@@ -61,7 +61,7 @@ wrong?", International Journal of Obesity 37(12) (2013),
 https://doi.org/10.1038/ijo.2013.112; K. D. Hall, "What is the required energy deficit
 per unit weight loss?", International Journal of Obesity 32(3) (2008),
 https://doi.org/10.1038/sj.ijo.0803720. -/
-public theorem_wanted static_3500_kcal_per_pound_rule {W0 dEB0 : ℝ} :
+public theorem_wanted staticWeight_rule_properties {W0 dEB0 : ℝ} :
     (∀ dEB : ℝ → ℝ, ∀ t : ℝ, IntervalIntegrable dEB volume 0 t →
       weightRule W0 dEB t = W0 + (∫ s in (0 : ℝ)..t, dEB s) / 3500) ∧
     (∀ t : ℝ, weightRule W0 (fun _ => dEB0) t = staticWeight W0 dEB0 t) ∧

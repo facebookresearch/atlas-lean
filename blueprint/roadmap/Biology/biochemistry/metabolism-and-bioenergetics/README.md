@@ -46,6 +46,7 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 - [Respiratory quotient of complete fuel oxidation](respiratory-quotient-of-complete-fuel-oxidation.md)
 - [Weight Rule](weight-rule.md)
 - [Static Weight](static-weight.md)
+- [The static 3,500 kcal per pound rule](static-weight-rule-properties.md)
 - [Static 3,500 kcal per pound rule](static-3500-kcal-per-pound-rule.md)
 
 ## Existing foundations to reuse
