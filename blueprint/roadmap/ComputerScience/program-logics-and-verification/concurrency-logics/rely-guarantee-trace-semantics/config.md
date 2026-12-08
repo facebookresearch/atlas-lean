@@ -1,3 +1,4 @@
-# Config
+# Sequential configuration of a rely-guarantee program
 
-Sequential configurations; `none` denotes termination.
+Sequential configurations; `none`
+denotes termination.

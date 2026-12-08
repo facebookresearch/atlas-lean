@@ -1,3 +1,4 @@
-# Program Steps iff
+# Program-only executions are the reflexive-transitive closure of program steps
 
-The mutual execution relation is exactly the usual reflexive-transitive closure.
+The mutual
+execution relation is exactly the usual reflexive-transitive closure.

@@ -19,7 +19,7 @@ the least program transition relation (with atomic await), its finite executions
 parallel step, after Prensa Nieto's HOL-Hoare_Parallel.
 -/
 
-namespace WantedExt.ComputerScience.RelyGuarantee
+namespace Cslib.Languages.RelyGuarantee
 
 @[expose] public section
 
@@ -33,12 +33,14 @@ inductive Command (State : Type*) where
   | whileDo (guard : Set State) (body : Command State)
   | await (guard : Set State) (body : Command State)
 
-/-- Sequential configurations; `none` denotes termination. -/
+/-- **Sequential configuration of a rely-guarantee program.** Sequential configurations; `none`
+denotes termination. -/
 abbrev Config (State : Type*) := Option (Command State) × State
 
 mutual
 
-/-- The least program transition relation, including atomic, interference-free await. -/
+/-- **Program step of a rely-guarantee command.** The least program transition relation, including
+atomic, interference-free await. -/
 inductive ProgramStep {State : Type u} : Config State → Config State → Prop where
   | basic (f : State → State) (s : State) :
       ProgramStep (some (.basic f), s) (none, f s)
@@ -61,7 +63,8 @@ inductive ProgramStep {State : Type u} : Config State → Config State → Prop 
       s ∈ guard → ProgramSteps (some body, s) (none, t) →
       ProgramStep (some (.await guard body), s) (none, t)
 
-/-- Program-only finite execution: finite sequences of program steps. -/
+/-- **Finite program-only executions of a rely-guarantee command.** Program-only finite execution:
+finite sequences of program steps. -/
 inductive ProgramSteps {State : Type u} : Config State → Config State → Prop where
   | refl (a : Config State) : ProgramSteps a a
   | tail {a b c : Config State} :
@@ -69,7 +72,8 @@ inductive ProgramSteps {State : Type u} : Config State → Config State → Prop
 
 end
 
-/-- The mutual execution relation is exactly the usual reflexive-transitive closure. -/
+/-- **Program-only executions are the reflexive-transitive closure of program steps.** The mutual
+execution relation is exactly the usual reflexive-transitive closure. -/
 theorem programSteps_iff {State : Type*} {a b : Config State} :
     ProgramSteps a b ↔ Relation.ReflTransGen ProgramStep a b := by
   constructor
@@ -85,7 +89,8 @@ theorem programSteps_iff {State : Type*} {a b : Config State} :
     | refl => exact .refl _
     | tail h step ih => exact .tail ih step
 
-/-- Parallel configurations share one state among a list of optional commands. -/
+/-- **Parallel configuration of rely-guarantee programs.** Parallel configurations share one state
+among a list of optional commands. -/
 abbrev ParallelConfig (State : Type*) := List (Option (Command State)) × State
 
 /-- **Rely-guarantee parallel step.** One component steps; the prefix and suffix of the command list
@@ -97,4 +102,4 @@ def parallelStep {State : Type*} (a b : ParallelConfig State) : Prop :=
 
 end
 
-end WantedExt.ComputerScience.RelyGuarantee
+end Cslib.Languages.RelyGuarantee
