@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.MappingTorusLinearKourovka17Problem108Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.108 (M.
-Sapir). UnsolvedMath record UM-00701409 (`KOU-17.108`), dataset ulamai/UnsolvedMath v1.8.0.
+Sapir). UnsolvedMath record UM-00701409 (`KOU-17.108`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `a^t = t⁻¹ a t`; the other convention `t a t⁻¹` gives an isomorphic group (replace `t` by `t⁻¹`).
 The target is the Archive's form: the group embeds in `GL_n(ℤ)` for some `n`, which implies
