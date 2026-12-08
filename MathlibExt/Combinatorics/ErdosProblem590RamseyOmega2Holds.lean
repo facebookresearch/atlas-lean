@@ -17,10 +17,12 @@ import Mathlib.Data.Fin.VecNotation
 /-!
 # Erdős Problem 590: the `ω²` Ramsey statement
 
-This module defines `ramseyOmega2` and proves `ramseyOmega2_holds` by thinning a
-pair coloring with the infinite Ramsey theorem and excluding blue triangles in
-five endpoint-order patterns. An order embedding identifies the resulting red
-clique with `ω²`.
+This module defines `ramseyOmega2` and proves `ramseyOmega2_holds`. It applies
+the infinite Ramsey theorem to 4-element subsets of ℕ, so that blue adjacency
+between grid points depends only on the order pattern of their endpoints. It
+then shows that a blue-triangle-free coloring has no blue edge in any of the five
+patterns that occur among the points `(e (2i), e (2(i+j)+1))`. An order embedding
+of `ℕ ×ₗ ℕ` identifies the resulting red clique with `ω²`.
 
 The statement is ported from FormalConjectures `ErdosProblems/590.lean` (the `two` variant).
 The result is due to Specker [Sp57]. Source: Erdős Problems #590,
