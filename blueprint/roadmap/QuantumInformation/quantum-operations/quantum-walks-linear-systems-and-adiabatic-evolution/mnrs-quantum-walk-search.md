@@ -1,6 +1,6 @@
 # Magniez–Nayak–Roland–Santha quantum walk search
 
-For an ergodic reversible Markov chain with eigenvalue gap $\delta$ and marked fraction at least $\varepsilon$, the MNRS walk determines whether a marked element exists, and finds one if so, at cost $O(\mathsf{S} + \varepsilon^{-1/2}(\delta^{-1/2}\mathsf{U} + \mathsf{C}))$.
+For an ergodic reversible Markov chain with eigenvalue gap $\delta$ whose marked fraction is at least $\varepsilon$ whenever some element is marked, the MNRS walk determines, with high probability, whether a marked element exists, and finds one if so, at cost $O(\mathsf{S} + \varepsilon^{-1/2}(\delta^{-1/2}\mathsf{U} + \mathsf{C}))$.
 
 Let $P$ be an ergodic reversible Markov chain on a finite state space $X$ with stationary distribution $\pi$ ($\pi(x) P_{xy} = \pi(y) P_{yx}$), let $M \subsetneq X$ be a subset of marked states promised to be either empty or to satisfy $\pi(M) \ge \varepsilon > 0$.
 
