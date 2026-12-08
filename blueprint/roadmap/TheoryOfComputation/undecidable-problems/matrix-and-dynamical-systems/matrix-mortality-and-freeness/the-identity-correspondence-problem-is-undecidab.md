@@ -30,6 +30,10 @@ The number of matrices in item 3 was later reduced to eight in [the identity pro
 
 - [The Post correspondence problem is undecidable for Claus instances of size 7](../../post-correspondence-problem/pcp-is-undecidable-for-claus-instances-of-size-7.md)
 
+## Expansion
+
+The proof of item 1 reduces a restricted Post correspondence problem, in which a solution must start with the first pair, end with the last and use the others in between (undecidable for $7$ pairs by results of Matiyasevich and Sénizergues and of Halava, Harju and Hirvensalo: the restricted problem for [Claus instances](../../post-correspondence-problem/pcp-is-undecidable-for-claus-instances-of-size-7.md) of size $7$ is undecidable), through an encoding that contains the index-coding encoding of the source's Theorem 2 but avoids its requirement that a designated pair be used exactly once (Section 2). The pairs are encoded over a free group with border letters whose inverses cancel only along a well-formed solution. Item 2 follows because the identity is reached exactly when some nonempty subset of the pairs generates a group (proof of Theorem 14); item 3 embeds pairs of free-group words into $4 \times 4$ integer matrices through a free subgroup of $\mathrm{SL}(2, \mathbb{Z})$, and item 4 uses a free group of rational quaternions. A complete expansion states the encoding's Lemmas 8–11 of the source.
+
 ## Sources
 
 - P. C. Bell and I. Potapov, "On the undecidability of the identity correspondence problem and its applications for word and matrix semigroups", *International Journal of Foundations of Computer Science* 21(6):963–978, 2010, doi:10.1142/S0129054110007660; conference version "The identity correspondence problem and its applications", in *ISAAC 2009*, Lecture Notes in Computer Science 5878, pp. 657–667, 2009, doi:10.1007/978-3-642-10631-6_67. Read in arXiv:0902.1975v3: the theorem on ICP in Section 2 and the theorems and corollary of Section 3 (Applications of ICP).
