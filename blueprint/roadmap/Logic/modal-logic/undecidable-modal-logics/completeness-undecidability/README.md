@@ -45,3 +45,23 @@ By contrast with the recursive axiomatizability of $\mathcal V$-consequence, the
 - W. H. Holliday and T. Litak, "Complete Additivity and Modal Incompleteness", *The Review of Symbolic Logic* 12(3), 487–535 (2019), <https://doi.org/10.1017/S1755020317000259>. Locators are to the authors’ copy dated June 15, 2019, <https://arxiv.org/abs/1809.07542v2>, §3, pp. 13–14 (the algebraic reading of Kripke completeness), and §6.2–6.3, pp. 26–28, especially Corollaries 6.7–6.8.
 - M. Kracht and F. Wolter, "Normal Monomodal Logics Can Simulate All Others", *The Journal of Symbolic Logic* 64(1), 99–138 (1999), <https://doi.org/10.2307/2586754>. Locators are to the authors’ copy dated January 22, 1997, <https://www.csc.liv.ac.uk/~frank/publ/paper10.pdf>, §9, pp. 26–27 (the simulation and the interval with lower endpoint $\mathrm{Sim}(3,1)$).
 - M. Kracht, *Tools and Techniques in Modal Logic*, Elsevier (1999), §6.8, cited for the simulation terminology by Holliday and Litak, Corollary 6.7.
+
+- [Modal formulas](formula.md)
+
+- [Conjunction](and.md)
+
+- [Falsity](bot.md)
+
+- [Possibility](dia.md)
+
+- [Implication](imp.md)
+
+- [Distribution axiom](k-axiom.md)
+
+- [Propositional evaluation](propositional-eval.md)
+
+- [Uniform substitution](substitute.md)
+
+- [Truth](top.md)
+
+- [Normal polymodal logics and their associated notions](normal-polymodal-logic-spec.md)
