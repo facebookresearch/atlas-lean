@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorAmplitude.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "6d244a0f26fff83d1b6c50d30da5bac4111111e63b22bbd87c82d65dd6ae0b00",
+      "rationale": "Derive the native holim one-step upper bound and sharp top-R1lim criterion using the actual short-exact Milnor row."
+    }
+  ]
+}

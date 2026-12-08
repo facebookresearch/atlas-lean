@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorAmplitudeDetection.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "358cf9552ba335045777c4976ba732dc905fc0b722867dae91f5029e05436788",
+      "rationale": "Detect stage and sharp/native holim amplitudes through faithful exact coefficients and preserved original products."
+    }
+  ]
+}

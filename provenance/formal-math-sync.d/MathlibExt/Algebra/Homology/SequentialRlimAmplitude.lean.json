@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialRlimAmplitude.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "fc75ddc16e3f1e84645d633bda1a64ec098d4fe6911f9adffe4b57d546e2eef2",
+      "rationale": "Transfer the actual Milnor bounds and top naturality to native unbounded Rlim through its published holim realization."
+    }
+  ]
+}

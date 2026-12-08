@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorAmplitudeBands.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "ecb4d529a0c87c0e357acdb3a87323be92f3e425249147c5cde299e412f3dbd3",
+      "rationale": "Retain lower cohomological vanishing and derive actual one-step and sharp native holim interval bands."
+    }
+  ]
+}
