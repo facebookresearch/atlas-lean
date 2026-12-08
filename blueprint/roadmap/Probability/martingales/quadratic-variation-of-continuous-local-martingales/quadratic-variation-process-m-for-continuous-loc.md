@@ -1,6 +1,6 @@
 # Quadratic variation of continuous local martingales
 
-Let $M$ be a [continuous local martingale](local-martingales-and-localization.md) with $M_0=0$ with respect to a filtration satisfying the usual conditions, and let $\tau_n=\inf\{t:|M_t|\ge n\}$. On $[0,\tau_n]$ the stopped martingale $M^{\tau_n}$ is bounded, and its [dyadic quadratic variation](dyadic-quadratic-variation-of-bounded-continuous.md) has a limit $\langle M^{\tau_n}\rangle$; these limits are consistent in $n$ and define a process $\langle M\rangle$ with the following properties:
+Let $M$ be a [continuous local martingale](local-martingales-and-localization.md) with $M_0=0$ with respect to a filtration satisfying the usual conditions, and let $\tau_n=\inf\{t:|M_t|\ge n\}$. On $[0,\tau_n]$ the stopped martingale $M^{\tau_n}$ is bounded, and its [dyadic quadratic variation](dyadic-quadratic-variation-of-bounded-continuous/uniform-l2-convergence-of-dyadic-squared-increment-sums.md) has a limit $\langle M^{\tau_n}\rangle$; these limits are consistent in $n$ and define a process $\langle M\rangle$ with the following properties:
 
 1. $\langle M\rangle$ is continuous, nondecreasing and adapted, with $\langle M\rangle_0=0$;
 2. $M^2-\langle M\rangle$ is a continuous local martingale;
@@ -16,7 +16,7 @@ For two continuous local martingales $M,N$ vanishing at $0$, polarization $\lang
 ## Depends on
 
 - [Local martingales and localization](local-martingales-and-localization.md)
-- [Dyadic quadratic variation of bounded continuous martingales](dyadic-quadratic-variation-of-bounded-continuous.md)
+- [Uniform $L^2$ convergence of dyadic squared-increment sums](dyadic-quadratic-variation-of-bounded-continuous/uniform-l2-convergence-of-dyadic-squared-increment-sums.md)
 
 ## Proof depends on
 
