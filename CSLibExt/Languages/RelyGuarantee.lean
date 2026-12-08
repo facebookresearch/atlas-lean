@@ -21,7 +21,7 @@ parallel step, after Prensa Nieto's HOL-Hoare_Parallel.
 
 namespace WantedExt.ComputerScience.RelyGuarantee
 
-public section
+@[expose] public section
 
 universe u
 
