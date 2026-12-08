@@ -1,5 +1,6 @@
 # Directed Expander Decompositions and Hierarchies
 
+- [Directed Expansion Predicates](directed-expansion-predicates.md)
 - [Directed phi-expanders, phi-sparse directed cuts, and phi-expanding terminal edge sets](directed-phi-expanders.md)
 - [Directed phi-expanders are strongly connected and route terminal demands with congestion O(log n / phi)](directed-expander-connectivity-and-routing.md)
 - [Directed phi-expander hierarchies of a directed graph](directed-phi-expander-hierarchy.md)
