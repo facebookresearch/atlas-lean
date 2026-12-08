@@ -21,6 +21,8 @@ Families of tree shape statistics of the form $\Phi^{Seq}_f(T)=\sum_i f(Seq(T)_i
 - [Leaf Depth](leaf-depth.md)
 - [Leaf Depth Sequence](leaf-depth-sequence.md)
 - [Leaf depth metaconcept](leaf-depth-metaconcept.md)
+- [Star Vertex](star-vertex.md)
+- [Star Tree](star-tree.md)
 - [Affine leaf depth metaconcepts and the Sackin index](ldm-affine-equivalent-to-sackin.md)
 - [The caterpillar uniquely maximizes convex leaf depth metaconcepts](ldm-caterpillar-maximizes-convex.md)
 - [Binary minimizers of convex leaf depth metaconcepts are the Sackin minimizers](ldm-sackin-minimizers-convex.md)
