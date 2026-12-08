@@ -24,7 +24,7 @@ given by `diag(p) - p p^T` with `p = softmax z`: the Lean statement is
 `MetaMathlibExt.jacobianMatrix softmax z = Matrix.diagonal p - Matrix.vecMulVec p p`
 together with `IsSymm` and `PosSemidef` of the right-hand side.
 
-This is H. Kim, G. Papamakarios and A. Mnih, *The Lipschitz constant of self-attention*,
+Source: H. Kim, G. Papamakarios and A. Mnih, *The Lipschitz constant of self-attention*,
 Proceedings of the 38th International Conference on Machine Learning (ICML 2021),
 PMLR 139, 5562–5571, Appendix A (softmax Jacobian) and proof of Theorem 3.1,
 https://proceedings.mlr.press/v139/kim21i.html. -/

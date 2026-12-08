@@ -14,23 +14,6 @@ $$
 Dp(z) = \operatorname{diag}(p(z)) - p(z) p(z)^\top.
 $$
 
-Sources:
-- H. Kim, G. Papamakarios, and A. Mnih, _The Lipschitz constant of self-attention_, Proceedings of the 38th International Conference on Machine Learning (ICML 2021), PMLR 139, 5562–5571, Appendix A (softmax Jacobian) and proof of Theorem 3.1. https://proceedings.mlr.press/v139/kim21i.html
-
-## Expansion
-
-Statement prerequisites:
-
-- [Softmax](../softmax-attention-basics/softmax.md)
-- [Softmax weights are nonnegative](../softmax-attention-basics/softmax-nonneg.md)
-- [Softmax weights sum to one](../softmax-attention-basics/sum-softmax.md)
-
-Proof prerequisites:
-
-- [Softmax](../softmax-attention-basics/softmax.md)
-- [Softmax weights are nonnegative](../softmax-attention-basics/softmax-nonneg.md)
-- [Softmax weights sum to one](../softmax-attention-basics/sum-softmax.md)
-
 ## Sources
 
 - H. Kim, G. Papamakarios, and A. Mnih, *The Lipschitz constant of self-attention*, Proceedings of the 38th International Conference on Machine Learning (ICML 2021), PMLR 139, 5562–5571, Appendix A (softmax Jacobian) and proof of Theorem 3.1. <https://proceedings.mlr.press/v139/kim21i.html>
