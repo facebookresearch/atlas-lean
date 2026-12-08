@@ -43,14 +43,15 @@ emits more in it than in any efficient profile.
 * `surplus B α x`: aggregate surplus.
 * `netBenefit B α i x`: country `i`'s net benefit.
 * `emissionsGame B α U hU`: the game in which country `i` chooses its emissions in `U i`.
-* `emissionsDemand B U s`: the emissions `x ∈ U` with marginal benefit `B'(x) = s`.
+* `emissionsDemand B U s`: a point `x ∈ U` with marginal benefit `B'(x) = s`, when one exists.
 
 ## Main results
 
 * `efficient_and_nash_emissions`: efficiency, best responses and the Nash equilibrium, and
   over-emission in the Nash equilibrium.
-* `hasDerivAt_emissionsDemand`: for benefits with `B'' < 0`, the emissions demand is
-  differentiable with derivative `1 / B''`.
+* `hasDerivAt_emissionsDemand`: for benefits twice differentiable on an open interval `U` with
+  `B'' < 0`, the emissions demand at each shadow value `s ∈ B'(U)` is the unique solution of
+  `B'(x) = s`, and is differentiable there with derivative `1 / B''(x(s)) < 0`.
 
 ## References
 
@@ -292,9 +293,9 @@ theorem efficient_and_nash_emissions [DecidableEq ι] {B : ι → ℝ → ℝ} {
 /-! ### The emissions demand -/
 
 /-- **Emissions demand.** For a benefit `B` of emissions and a set `U` of emissions, the emissions
-demand at the shadow value `s` is a point `x ∈ U` with `B'(x) = s` when one exists, chosen by
-`Function.invFunOn`, and an unspecified value otherwise. When `B'` is injective on `U`, it is the
-unique such point.
+demand at the shadow value `s` is a point `x ∈ U` with marginal benefit `B'(x) = s`, one chosen
+among them if there are several, when such a point exists, and an unspecified value otherwise;
+here `B'(x)` is read as `0` at a point where `B` is not differentiable.
 
 Source: introduced here, for the demand for emissions `xᵢ(pᵢ) = {xᵢ : Bᵢ'(xᵢ) = pᵢ}` of
 M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
