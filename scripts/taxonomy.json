@@ -2515,6 +2515,7 @@
   "WantedExt/QuantumInformation/StabilizerNormalizerWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/StabilizerStateCountWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/SymplecticGramSchmidtWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
+  "WantedExt/QuantumInformation/ToricCodeChecksWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Topological codes"},
   "WantedExt/RepresentationTheory/FiniteIndexCorestrictionWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Cohomology of profinite groups"},
   "WantedExt/RepresentationTheory/NoDivisibleSubgroupsModuloFGWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/RepresentationTheory/ProfiniteGroupCohomologyWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
