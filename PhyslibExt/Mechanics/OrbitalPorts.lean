@@ -502,31 +502,17 @@ lemma IsCircularOrbit.norm_vel_sq {μ R : ℝ} {r v : ℝ → ℂ} (h : IsCircul
 with `G = μ`, `M = 1`). -/
 lemma IsCircularOrbit.norm_vel_eq {μ R : ℝ} {r v : ℝ → ℂ} (h : IsCircularOrbit μ R r v)
     (t : ℝ) : ‖v t‖ = Real.sqrt (μ / R) := by
-  have hsq := h.norm_vel_sq t
-  have hpos : 0 < μ / R := div_pos h.mu_pos h.radius_pos
-  have hne : ‖v t‖ ≠ 0 := by
-    intro hz
-    rw [hz, zero_pow two_ne_zero] at hsq
-    linarith
-  have hv : 0 < ‖v t‖ := lt_of_le_of_ne (norm_nonneg _) hne.symm
-  have hbal : ‖v t‖ ^ 2 = μ * 1 / R := by
-    rw [hsq, mul_one]
-  have hcs := kepler_circular_speed h.mu_pos one_pos h.radius_pos hv hbal
-  rwa [mul_one] at hcs
+  rw [← h.norm_vel_sq t, Real.sqrt_sq (norm_nonneg (v t))]
 
 /-- The period `T = 2 π R / ‖v‖`, the time to travel the circumference at the constant speed,
 satisfies Kepler's third law `T ^ 2 = 4 π ^ 2 R ^ 3 / μ` (`kepler_third_law`). -/
 lemma IsCircularOrbit.period_sq {μ R : ℝ} {r v : ℝ → ℂ} (h : IsCircularOrbit μ R r v) (t : ℝ) :
     (2 * Real.pi * R / ‖v t‖) ^ 2 = 4 * Real.pi ^ 2 * R ^ 3 / μ := by
-  have hsq := h.norm_vel_sq t
-  have hpos : 0 < μ / R := div_pos h.mu_pos h.radius_pos
-  have hne : ‖v t‖ ≠ 0 := by
-    intro hz
-    rw [hz, zero_pow two_ne_zero] at hsq
-    linarith
-  have hv : 0 < ‖v t‖ := lt_of_le_of_ne (norm_nonneg _) hne.symm
+  have hv : 0 < ‖v t‖ := by
+    rw [h.norm_vel_eq t]
+    exact Real.sqrt_pos.2 (div_pos h.mu_pos h.radius_pos)
   have hbal : ‖v t‖ ^ 2 = μ * 1 / R := by
-    rw [hsq, mul_one]
+    rw [h.norm_vel_sq t, mul_one]
   have htl := kepler_third_law h.mu_pos one_pos h.radius_pos hv hbal rfl
   rwa [mul_one] at htl
 
@@ -668,6 +654,15 @@ lemma spatialState_dotProduct_normal (Q : Matrix.specialOrthogonalGroup (Fin 3) 
   simp only [spatialState, bodyToInertialVec_dotProduct, planarToBody]
   simp
 
+/-- For `Q ∈ SO(3)`, the planar-to-spatial map `z ↦ Q (Re z, Im z, 0)` commutes with real
+scalar multiplication. -/
+private lemma bodyToInertialVec_planarToBody_smul (Q : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
+    (c : ℝ) (z : ℂ) :
+    bodyToInertialVec Q (planarToBody (c • z)) = c • bodyToInertialVec Q (planarToBody z) := by
+  have hsmul : planarToBody (c • z) = c • planarToBody z := by
+    simp only [planarToBody, Matrix.smul_vec3, Complex.smul_re, Complex.smul_im, smul_zero]
+  simp only [bodyToInertialVec, hsmul, Matrix.mulVec_smul]
+
 /-- The planar-to-spatial map commutes with time derivatives: if `z` has derivative `w` at `t`,
 then `spatialState Q z` has derivative `Q (Re w, Im w, 0)` at `t`. -/
 lemma hasDerivAt_spatialState (Q : Matrix.specialOrthogonalGroup (Fin 3) ℝ) {z : ℝ → ℂ}
@@ -680,12 +675,7 @@ lemma hasDerivAt_spatialState (Q : Matrix.specialOrthogonalGroup (Fin 3) ℝ) {z
           ext i
           fin_cases i <;> simp [planarToBody, Complex.add_re, Complex.add_im]
         simp only [bodyToInertialVec, hadd, Matrix.mulVec_add]
-      map_smul' := fun c x => by
-        simp only [RingHom.id_apply]
-        have hsmul : planarToBody (c • x) = c • planarToBody x := by
-          ext i
-          fin_cases i <;> simp [planarToBody]
-        simp only [bodyToInertialVec, hsmul, Matrix.mulVec_smul]
+      map_smul' := fun c x => bodyToInertialVec_planarToBody_smul Q c x
       cont := by
         have hvec : Continuous fun z : ℂ => ![z.re, z.im, (0 : ℝ)] := by
           rw [continuous_pi_iff]
@@ -726,18 +716,8 @@ lemma IsCircularOrbit.hasDerivAt_spatialVelocity {μ R : ℝ} {r v : ℝ → ℂ
   have hsqrt : Real.sqrt (spatialState Q r t ⬝ᵥ spatialState Q r t) = ‖r t‖ := by
     rw [OrbitalPorts.dotProduct_spatialState]
     exact Real.sqrt_sq (norm_nonneg _)
-  have hlin : bodyToInertialVec Q (planarToBody (-(μ / ‖r t‖ ^ 3) • r t))
-      = (-(μ / ‖r t‖ ^ 3)) • bodyToInertialVec Q (planarToBody (r t)) := by
-    have hsmul : planarToBody (-(μ / ‖r t‖ ^ 3) • r t)
-        = (-(μ / ‖r t‖ ^ 3)) • planarToBody (r t) := by
-      have gen : ∀ (c : ℝ) (z : ℂ), planarToBody (c • z) = c • planarToBody z := by
-        intro c z
-        ext i
-        fin_cases i <;> simp [planarToBody]
-      exact gen _ _
-    simp only [bodyToInertialVec, hsmul, Matrix.mulVec_smul]
   rw [hsqrt]
-  rw [hlin] at h1
+  rw [bodyToInertialVec_planarToBody_smul] at h1
   exact h1
 
 /-! ## G. The eccentricity vector and the energy identity -/
@@ -1165,32 +1145,17 @@ lemma IsPlanarKeplerArc.hasDerivAt_spatialVelocity {μ t₀ t₁ : ℝ} {x y vx 
     HasDerivAt (spatialState Q (planarPath vx vy))
       (-(μ / radius (spatialState Q (planarPath x y) t) ^ 3) •
         spatialState Q (planarPath x y) t) t := by
-  have hvec : planarToBody (⟨-μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3,
+  have hacc : (⟨-μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3,
         -μ * y t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3⟩ : ℂ)
-      = (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) • ![x t, y t, 0] := by
-    have h0 : planarToBody (⟨-μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3,
-          -μ * y t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3⟩ : ℂ)
-        = ![-μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3,
-          -μ * y t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3, 0] := rfl
-    rw [h0]
-    ext i
-    fin_cases i
-    · change -μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3
-          = (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) * x t
+      = (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) • planarPath x y t := by
+    apply Complex.ext
+    · simp only [planarPath, Complex.smul_re, smul_eq_mul]
       ring
-    · change -μ * y t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3
-          = (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) * y t
+    · simp only [planarPath, Complex.smul_im, smul_eq_mul]
       ring
-    · change (0 : ℝ) = (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) * 0
-      ring
-  have hss : spatialState Q (planarPath x y) t = bodyToInertialVec Q ![x t, y t, 0] := rfl
-  have hval : (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) • spatialState Q (planarPath x y) t
-      = bodyToInertialVec Q (planarToBody (⟨-μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3,
-        -μ * y t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3⟩ : ℂ)) := by
-    rw [hvec]
-    simp only [hss, bodyToInertialVec, Matrix.mulVec_smul]
   have hbase := hasDerivAt_spatialState Q (hasDerivAt_planarPath (h.dvx t ht) (h.dvy t ht))
-  rw [radius_spatialState_planarPath, hval]
+  rw [hacc, bodyToInertialVec_planarToBody_smul] at hbase
+  rw [radius_spatialState_planarPath]
   exact hbase
 
 /-! ## M. One equal-speed plane change -/
