@@ -45,12 +45,14 @@ states in `S` count; the orbits themselves may leave `S`.
   stable relative to `S`.
 * `isLocallyAsymptoticallyStableOn_of_hasDerivAt`: a fixed point `c` of a real function `g` with
   `|g'(c)| < 1` is locally asymptotically stable relative to every set that `g` maps into itself.
-* Maps of `[0, 1]`, continuous on `[0, 1]` and mapping `(0, 1)` into itself, with local attraction
-  relative to `[0, 1]`: `isLocallyAttractingOn_one_and_not_zero_of_lt` (if `g` fixes `1` and
-  raises every point of `(0, 1)`, then `1` is locally attracting and `0` is not),
-  `isLocallyAttractingOn_reflect_iff` (the reflection `φ ↦ 1 - φ`) and
-  `exists_isFixedPt_of_isLocallyAttractingOn_iff` (if `g` fixes `0` and `1`, and these are both
-  locally attracting or both not, then `g` has a fixed point in `(0, 1)`).
+* Maps of `[0, 1]`, with local attraction relative to `[0, 1]`:
+  `isLocallyAttractingOn_one_and_not_zero_of_lt` (if `g` is continuous on `[0, 1]`, maps `(0, 1)`
+  into itself, fixes `1` and raises every point of `(0, 1)`, then `1` is locally attracting and
+  `0` is not), `isLocallyAttractingOn_reflect_iff` (for every `g`, the reflection
+  `φ ↦ 1 - g (1 - φ)` preserves local attraction) and
+  `exists_isFixedPt_of_isLocallyAttractingOn_iff` (if `g` is continuous on `[0, 1]`, maps `(0, 1)`
+  into itself and fixes `0` and `1`, and these are both locally attracting or both not, then `g`
+  has a fixed point in `(0, 1)`).
 
 Related notions: equilibria of differential equations in
 `MathlibExt.Analysis.ODE.LocalExponentialStability` and `MathlibExt.Dynamics.EquilibriumStability`,
@@ -257,9 +259,10 @@ section UnitInterval
 
 variable {g : ℝ → ℝ}
 
-/-- **A map of `[0, 1]` that raises every interior point attracts to `1`.** Let `g : ℝ → ℝ` be
-continuous on `[0, 1]`, with `g 1 = 1`, mapping `(0, 1)` into itself and with `φ < g φ` for every
-`φ ∈ (0, 1)`. Then `1` is locally attracting for `g` relative to `[0, 1]`, and `0` is not.
+/-- **A map of the closed unit interval that raises every interior point attracts to `1`.**
+Let `g : ℝ → ℝ` be continuous on `[0, 1]`, with `g 1 = 1`, mapping `(0, 1)` into itself and with
+`φ < g φ` for every `φ ∈ (0, 1)`. Then `1` is locally attracting for `g` relative to `[0, 1]`, and
+`0` is not.
 
 Source: derived here: every orbit from `(0, 1)` increases and stays below `1`, so it converges,
 by continuity to a fixed point of `g` in `(0, 1]`, which can only be `1`. -/
@@ -331,9 +334,9 @@ private theorem iterate_reflect (g : ℝ → ℝ) (n : ℕ) (φ : ℝ) :
   | succ n ih =>
     rw [Function.iterate_succ_apply, ih, sub_sub_cancel, ← Function.iterate_succ_apply]
 
-/-- **Reflecting `[0, 1]` preserves local attraction.** For `g : ℝ → ℝ` and `p : ℝ`, the point
-`1 - p` is locally attracting relative to `[0, 1]` for the reflected map `φ ↦ 1 - g (1 - φ)`
-exactly when `p` is locally attracting relative to `[0, 1]` for `g`.
+/-- **Reflecting the closed unit interval preserves local attraction.** For `g : ℝ → ℝ` and
+`p : ℝ`, the point `1 - p` is locally attracting relative to `[0, 1]` for the reflected map
+`φ ↦ 1 - g (1 - φ)` exactly when `p` is locally attracting relative to `[0, 1]` for `g`.
 
 Source: derived here: the reflection `φ ↦ 1 - φ` maps `[0, 1]` onto itself, preserves distances
 and conjugates the two maps. -/
@@ -361,8 +364,9 @@ locally attracting for `g` relative to `[0, 1]`, or both not, then `g` has a fix
 `(0, 1)`.
 
 Source: derived here: otherwise `g φ - φ` has one sign on `(0, 1)`, by the intermediate value
-theorem, and `isLocallyAttractingOn_one_and_not_zero_of_lt`, applied to `g` or to its reflection
-`φ ↦ 1 - g (1 - φ)`, makes exactly one of the endpoints locally attracting. -/
+theorem; then every orbit from `(0, 1)` moves monotonically toward one endpoint (after the
+reflection `φ ↦ 1 - g (1 - φ)` in the second case), so exactly one of the endpoints is locally
+attracting. -/
 theorem exists_isFixedPt_of_isLocallyAttractingOn_iff (hg : ContinuousOn g (Icc 0 1))
     (h0 : g 0 = 0) (h1 : g 1 = 1) (hmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, g φ ∈ Ioo (0 : ℝ) 1)
     (hsame : IsLocallyAttractingOn g (Icc 0 1) 0 ↔ IsLocallyAttractingOn g (Icc 0 1) 1) :
