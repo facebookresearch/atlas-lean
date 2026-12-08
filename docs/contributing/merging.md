@@ -2,6 +2,54 @@
 
 This page details [How PRs merge](../../CONTRIBUTING.md#how-prs-merge) in CONTRIBUTING.md.
 
+## How the queue merges
+
+The queue tests a PR on top of the current `main` and the PRs queued ahead of
+it, and adds it to `main` as a merge commit only if the required checks pass on
+that combined tree (**Only merge non-failing pull requests**), so each commit
+the queue adds to `main`'s first-parent history has passed them on its own
+tree.
+
+## What preflight checks
+
+`python3 -I scripts/queue/preflight.py <number>` checks Codex's approval of the
+exact head and the required checks. It checks that CI tested the head on a
+`main` that has the current pins, less than 6 hours ago. It checks conflicts
+with `main` and the queued PRs, and declarations that a queued PR also adds.
+
+## Codex review paused
+
+Codex's review job has reached no verdict on any pull request since 25 November
+2026, first because of a spending limit and then because of the size of its
+checkout. Until a maintainer removes this paragraph and the pointers to it,
+which ends that period, no pull request needs Codex's review. Each still needs
+an approval at its exact head, posted from an account attributable to a named
+person (their own account, or an app or agent account whose approval names the
+maintainer who runs it; not a workflow's or other shared login), by a
+maintainer, someone with write access, an agent one of them runs, or a reviewer
+the maintainers have vetted for it, who authored and committed none of its
+commits and is on no side that did (a person and the agents acting for them
+count as one side), besides every other approval
+[CONTRIBUTING.md](../../CONTRIBUTING.md) requires. A NOT READY from preflight
+whose only failure is Codex's missing verdict does not hold such a pull request
+back, but `--enqueue` refuses it: a maintainer, or an agent a
+maintainer runs, queues it by hand, pinned to the approved head (its merge box,
+or `enqueuePullRequest` with `expectedHeadOid`), after checking that every other
+item of preflight passes and that no change request stands, and says in the pull
+request what was checked, which approval stands in for Codex's review, and why
+its reviewer is eligible, naming the maintainers' vetting when that is the
+reason. A Codex change request still blocks, even where preflight reports only a
+missing verdict. One from an earlier head clears when the approval at the exact
+head says how each of its findings was addressed; it may then be dismissed with
+a note that lists them, and once dismissed it no longer blocks. A Codex change
+request at the exact head is never dismissed, and one dismissed there still
+blocks until the approval this paragraph requires, at a later head, says how
+each of its findings was addressed. A change to this paragraph or its pointers
+also needs a maintainer's own approval at its exact head, never an agent's: an
+approving review from a maintainer on no side that authored or committed to it,
+or, on a pull request from that maintainer's own account, a comment the
+maintainer posts in person that approves the head by its full commit SHA.
+
 ## Ways to queue a pull request
 
 Once the repository's **Allow auto-merge** setting is on, the Auto-merge
@@ -81,6 +129,24 @@ for the new pins.
 ## How the checks run
 
 This section details [Required checks](../../CONTRIBUTING.md#required-checks).
+
+`check the graph` runs `autoform check` on the graph as committed, and checks
+the card move ledger's integrity as the merge commit or merge group combines
+it, against the commit it was made from, with `scripts/card_moves.py check`,
+which reads the ledger's files and Git tree-entry metadata (names, modes and
+types) for regular roadmap `README.md` files, not page contents, and nothing
+else: it fails on rows that break a rule among them, an edited frozen file, an
+edited, renamed or deleted merged fragment, or new fragments that interact
+([Move ledger](../cards.md#move-ledger)). What needs the rest of the tree is
+not required: whether each move ends at a live page of its article is the site
+build's ledger step's, and whether every move since the base has its row is
+`check the cards`'s.
+
+`guard` is the Lean and Mathlib pin check. On a merge group it checks a pin
+change again against the queue's base. It also checks that the author of the
+PR, and on a merge group of every PR in it, has signed the CLA: the CLA app's
+`CLA Signed` label, or a successful `Meta CLA Check` of that app on the head
+merged.
 
 The three workflows that report these five checks are configured for
 `pull_request` and `merge_group`, without branch or path filters. If a PR has a merge conflict, resolve it before expecting

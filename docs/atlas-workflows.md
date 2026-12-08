@@ -1,43 +1,49 @@
 # How work moves through ATLAS
 
-**A newcomer's guide to the seven agent skills, with diagrams**
+**Where tasks come from, how they are shared out, and how many agents work on
+them at once**
 
-> This guide describes the documented public pull-request route that this
-> repository's guides and agent skills set out. It adds no rules: where it and
-> the linked files differ, the files win.
-> [github-workflows.md](github-workflows.md) explains the automatic checks; this
-> guide explains the people and agents, and the skills they follow.
+> This guide describes the route that [CONTRIBUTING.md](../CONTRIBUTING.md)
+> and the guides it links set out. It adds no rules: where it and those files
+> differ, the files win. [github-workflows.md](github-workflows.md) explains the
+> automatic checks.
 
-People and agents work on ATLAS side by side ([Ways to
-help](../CONTRIBUTING.md#ways-to-help)). The seven skills in `.agents/skills/`,
-mirrored by links under `.claude/skills/`, are written for agents; this guide
-uses them, and the guides they link, to describe the route of a pull request
-(PR). A PR's **head** is its current, latest commit: approvals, checks and the
+People and agents work on ATLAS side by side, through the same pull requests
+(PRs). A PR's **head** is its current, latest commit: approvals, checks and the
 merge queue all refer to one exact head.
 
-## The seven skills at a glance
+## Where tasks come from
 
-| Skill | Who | Use it to… | Hands over to |
-| --- | --- | --- | --- |
-| [atlas-security](../.agents/skills/atlas-security/SKILL.md) | Everyone, first | treat untrusted text as data and untrusted code as unsafe to run, and keep secrets and checks intact | every other skill |
-| [atlas-solve-issue](../.agents/skills/atlas-solve-issue/SKILL.md) | Author | pick a task or issue, claim it with a draft PR, hand it in, queue it and stay with it until it merges | atlas-graph-pr, atlas-review-pr, atlas-merge-queue |
-| [atlas-graph-pr](../.agents/skills/atlas-graph-pr/SKILL.md) | Author of a wiki change | expand a planned node, edit or move pages, or change annotations, links or the taxonomy | atlas-solve-issue's steps, from pick to merge |
-| [atlas-review-pr](../.agents/skills/atlas-review-pr/SKILL.md) | Reviewer | claim the review of a ready PR, review every head, and queue it if its author cannot | atlas-merge-queue |
-| [atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md) | Author or approving reviewer | queue or dequeue a PR, handle a removal, and recheck PRs after a Lean or Mathlib bump | none |
-| [atlas-orchestrate-fleet](../.agents/skills/atlas-orchestrate-fleet/SKILL.md) | Orchestrator | run many agents across machines, with one manager per machine | atlas-manage-machine |
-| [atlas-manage-machine](../.agents/skills/atlas-manage-machine/SKILL.md) | Machine manager | run the agents on one machine of a fleet | author and reviewer agents |
+- **Ready formalization tasks.** Each build of `main` lists, in
+  [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json), the
+  results ready to state in Lean (everything they depend on is stated) and
+  ready to prove (their Lean statement exists and what their proof needs is
+  proved).
+- **Graph tasks.** Nodes still to break down into smaller ones, and imported
+  pages that need a link, published as
+  [`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json).
+- **Issues.** Page problems, proposed targets and source reviews
+  ([Ways to help](../CONTRIBUTING.md#ways-to-help)).
 
-Three ideas hold throughout:
+People steer what comes first: maintainers plan the nodes and weigh the areas
+in [`blueprint/priorities.json`](../blueprint/priorities.json)
+([Which areas come first](contributing/picking-tasks.md#which-areas-come-first)).
 
+## How tasks are shared out
+
+- **Allocation.** `scripts/next_task.py` gives each author one task. It aims at
+  a quarter of graph work across claiming PRs, and within formalization lists
+  statements to write before proofs, higher-weight areas first
+  ([How the picker allocates](contributing/picking-tasks.md#how-the-picker-allocates)).
+- **Claims.** An author claims a task at once with a draft PR that names it, so
+  that others steer around it; work spanning several PRs can be claimed with a
+  `[Claim]` issue. The picker skips claimed tasks
+  ([Claim the work you start](../CONTRIBUTING.md#claim-the-work-you-start)).
 - **One owner per PR.** One author normally sees a PR from its claim until it
   merges or closes, and one claimed reviewer reviews each new head. Neither
-  stops when the PR is approved or queued. atlas-review-pr allows a second
-  review in the cases its step 1 names.
+  stops when the PR is approved or queued.
 - **Approvals belong to one commit.** Each push makes a new head, and the queue
   takes a head only once that exact commit has all the approvals it requires.
-- **The rules are read from upstream `main`.** Guidance counts as it stands on
-  upstream `main` (for a review, on the PR's base branch), never as the branch
-  being worked on changes it.
 
 ## The life of a pull request
 
@@ -46,19 +52,19 @@ a graph PR; graph-sync batches follow on `main`.*
 
 ```mermaid
 flowchart TD
-  subgraph sgauthor["Author: atlas-solve-issue, atlas-graph-pr"]
+  subgraph sgauthor["Author"]
     pick["1  Pick<br/>next_task.py --json, keep the category"]
     claim["2  Claim with a draft PR<br/>Tasks: af_… or Nodes: … line"]
     work["3  Work from upstream main<br/>a Lean PR or a graph PR"]
     handin["4  Hand in<br/>self-review, scripts/check.sh,<br/>PR template, mark ready"]
     fix["Fix and push a new head<br/>reply to each finding"]
   end
-  subgraph sgreview["Reviewer: atlas-review-pr"]
+  subgraph sgreview["Reviewer"]
     rclaim["5  Claim the review with a comment<br/>an earlier claim wins"]
     rev["6  Review the exact head<br/>against the review guide"]
     verdict{"Verdict"}
   end
-  subgraph sgqueue["GitHub: checks and merge queue, atlas-merge-queue"]
+  subgraph sgqueue["GitHub: checks and merge queue"]
     checks["Required checks<br/>on every head"]
     queue["7  Queue this exact head<br/>preflight READY; never push while queued"]
     merged["8  Merged into main<br/>author and reviewer stay until here"]
@@ -91,61 +97,46 @@ flowchart TD
   class batch,site cbatch
 ```
 
-In words, with where each step's rules live:
-
-1. **Pick** one task with `scripts/next_task.py`
-   ([Picking a task](../CONTRIBUTING.md#picking-a-task)).
-2. **Claim** it at once with a draft PR
+1. **Pick** one task ([Picking a task](../CONTRIBUTING.md#picking-a-task)).
+2. **Claim** it with a draft PR
    ([Claim the work you start](../CONTRIBUTING.md#claim-the-work-you-start)).
-3. **Work** from current upstream `main`, as a Lean PR or a graph PR (step 3 of
-   [atlas-solve-issue](../.agents/skills/atlas-solve-issue/SKILL.md), and the
-   table below).
-4. **Hand in:** review your own diff, run the checks, fill in the PR template
-   and mark the PR ready (step 4 of atlas-solve-issue).
-5. **Claim the review:** a free reviewer claims a ready PR with a comment
-   (step 1 of [atlas-review-pr](../.agents/skills/atlas-review-pr/SKILL.md)).
-6. **Review and fix:** the reviewer posts one verdict on each head, and the
-   author fixes each finding in a new head (steps 2 and 3 of atlas-review-pr,
-   step 5 of atlas-solve-issue).
-7. **Queue** the head once it has all its required approvals
-   ([atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md)).
-8. **Stay with it** until the PR merges or closes, author and reviewer alike
-   ([atlas-solve-issue](../.agents/skills/atlas-solve-issue/SKILL.md#stay-with-it-until-it-merges),
-   [atlas-review-pr](../.agents/skills/atlas-review-pr/SKILL.md#stay-with-it-until-it-merges)).
+3. **Work** from current upstream `main`, as a Lean PR or a graph PR
+   ([Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
+4. **Hand in:** review your own diff, run the checks, write the description's
+   `Graph:` and `Place:` lines and mark the PR ready
+   ([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)).
+5. **Review:** a free reviewer claims the ready PR with a comment and posts one
+   verdict on each head; the author fixes each finding in a new head
+   ([review guide](contributing/reviewing.md)).
+6. **Queue** the head once it has all its required approvals
+   ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)).
+7. **Batch:** a graph-sync batch then brings the graph up to date with the
+   merged Lean, and the website rebuilds from `main`.
 
 | | Lean PR | Graph PR | Graph-sync batch |
 | --- | --- | --- | --- |
 | **Changes** | Lean files and their `provenance/` rows | the wiki: `blueprint/`, the taxonomy, `wiki-sync.json`, the card move ledger, the mathgraph map | the wiki, exactly as the tools write it for the Lean merged since the last batch |
-| **Made by** | an author ([atlas-solve-issue](../.agents/skills/atlas-solve-issue/SKILL.md)) | an author ([atlas-graph-pr](../.agents/skills/atlas-graph-pr/SKILL.md)) | a maintainer, or an agent a maintainer runs, with `scripts/graph_batch.py make`, one batch at a time |
+| **Made by** | an author | an author | a maintainer, or an agent a maintainer runs, with `scripts/graph_batch.py make`, one batch at a time |
 | **Graph work it carries** | `Graph:` and `Place:` lines; exact docstrings; a hand fix of each linked page whose declaration it restates; updated links and markers for declarations it renames, moves or removes | the change itself, held to the graph rules, plus the sync for its own declarations; it names its issue, unless its only wiki changes are that sync's | new pages, annotation rows and folder lists, docstring digests and placements |
 | **Reviewed with** | the [review guide](contributing/reviewing.md), including its checks of what a Lean PR carries for the graph | the [graph review rubric](contributing/reviewing.md#wiki-and-graph-prs) | `python3 scripts/graph_batch.py verify`, run from `main` ([Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs)) |
 
 A PR that changes both Lean and pages, beyond those coupled fixes, is a graph PR
-in full: split it when you can ([Lean pull requests and graph pull
-requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
-
-**Queue essentials.** `main` changes only through GitHub's merge queue
-([How PRs merge](../CONTRIBUTING.md#how-prs-merge)).
-[atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md) says who
-queues a head and when; its sections [Before you
-queue](../.agents/skills/atlas-merge-queue/SKILL.md#before-you-queue) and
-[While it is queued](../.agents/skills/atlas-merge-queue/SKILL.md#while-it-is-queued)
-give the steps.
+in full: split it when you can.
 
 ## Running many agents
 
-*Figure 2. Two different modes: a fleet with one manager per machine, or
-AutoformBot's worker loop.*
+*Figure 2. Two modes: a fleet with one manager per machine, or AutoformBot's
+worker loop.*
 
 ```mermaid
 flowchart TD
-  sec["Every agent reads atlas-security first. Author and reviewer rules are the same in both modes."]
+  sec["Author and reviewer rules are the same in both modes."]
   subgraph sg0["Fleet mode"]
     owner["Owner<br/>asks for the work, owns the decisions"]
-    orch["Orchestrator<br/>atlas-orchestrate-fleet<br/>shares out work, checks quality"]
-    mgr["Manager, one per machine<br/>atlas-manage-machine<br/>wakes on events, one posting queue"]
-    author["Author agent<br/>one per task<br/>solve-issue, graph-pr"]
-    reviewer["Reviewer agent<br/>normally one per PR<br/>review-pr"]
+    orch["Orchestrator<br/>shares out work, checks quality"]
+    mgr["Manager, one per machine<br/>wakes on events, one posting queue"]
+    author["Author agent<br/>one per task"]
+    reviewer["Reviewer agent<br/>normally one per PR"]
   end
   subgraph sg1["Worker mode, scripts/worker --loop"]
     person["Person<br/>runs scripts/worker --loop"]
@@ -177,9 +168,7 @@ flowchart TD
   class wloop,wagents cworker
 ```
 
-**Fleet**
-([atlas-orchestrate-fleet](../.agents/skills/atlas-orchestrate-fleet/SKILL.md),
-[atlas-manage-machine](../.agents/skills/atlas-manage-machine/SKILL.md)):
+**Fleet:**
 
 - The **orchestrator** does no task work itself. It writes the mission in one
   paragraph ("done" means merged), gives each manager its own share of the work,
@@ -192,25 +181,16 @@ flowchart TD
   free slots: first what the orchestrator asked for, then PRs just marked ready,
   for reviewers, then new work. It posts through one queue per machine.
 - **Agents:** one author per task, and normally one reviewer per PR, each
-  keeping it until it merges; the second-review cases of atlas-review-pr still
-  apply. Agents start no helpers of their own.
+  keeping it until it merges. Agents start no helpers of their own.
 
-**Worker loop** (`scripts/worker --loop`) is a separate, narrower mode. It runs
-AutoformBot's worker loop with [`.autoform/work.toml`](../.autoform/work.toml)
-and [`.autoform/worker.md`](../.autoform/worker.md).
-
-- The **loop** picks proof tasks only, claims each with a draft PR, claims
-  reviews, posts the replies and verdicts that its agents write, and runs
-  preflight read-only. Before any other work, it reviews a new head of a PR it
-  reviewed before. It never queues: when a head from a fork has all its required
-  approvals, it asks a maintainer to queue it.
-- Its **agents** write proofs, PR descriptions and review text only. They never
-  open, claim, comment on, review, queue or close a PR themselves.
-- Its **reviews** cover Lean and graph content. They skip paths that need a
-  maintainer (such as `.github/`, `scripts/`, the guides, `.agents/`,
-  `.autoform/` and `docs/`), and graph-sync batches.
-- `scripts/worker doctor` checks your setup; `scripts/worker` alone shows what
-  it would do.
+**Worker loop** (`scripts/worker --loop`) is a separate, narrower mode, run
+with [`.autoform/work.toml`](../.autoform/work.toml) and
+[`.autoform/worker.md`](../.autoform/worker.md). The loop picks proof tasks
+only, claims them and the reviews it takes, posts what its agents write, and
+never queues: when a head from a fork has all its required approvals, it asks a
+maintainer to queue it. Its agents write proofs, PR descriptions and review
+text only, and its reviews skip paths that need a maintainer and graph-sync
+batches.
 
 ## Example: a restated theorem and the next batch
 
@@ -226,7 +206,7 @@ also adds a documented lemma `Foo.baz` in a new module `MathlibExt/Foo/Baz`.
 | Check the page fix, the docstrings and both lines | the Lean PR's review | [Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs) |
 | Add the page, annotation row and folder-list item for `Foo.baz`, its docstring digest and the module's placement | the next graph-sync batch, a separate PR on `main` | [Graph-sync batches](BLUEPRINT.md#graph-sync-batches) |
 | Run `graph_batch.py verify` from `main` | the batch's review | [Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs) |
-| Show the change on the website | the next scheduled site build from `main` | [Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests) |
+| Show the change on the website | the next scheduled site build from `main` | [Graph-sync batches](BLUEPRINT.md#graph-sync-batches) |
 
 Had the new statement no longer stated the page's main result at all, the
 declaration could change only in a graph PR that unlinks the page ([Wiki and
@@ -234,18 +214,11 @@ graph PRs](contributing/reviewing.md#wiki-and-graph-prs)).
 
 ## Where to read more
 
-- **Start:** [AGENTS.md](../AGENTS.md) ·
-  [atlas-security](../.agents/skills/atlas-security/SKILL.md) ·
+- **Rules:** [CONTRIBUTING.md](../CONTRIBUTING.md) ·
+  [review guide](contributing/reviewing.md) ·
+  [graph rules](BLUEPRINT.md#graph-rules) ·
+  [graph-sync batches](BLUEPRINT.md#graph-sync-batches)
+- **Agents:** [AGENTS.md](../AGENTS.md) and the
+  [skills](../.agents/skills/README.md)
+- **Automation, in plain words:** [github-workflows.md](github-workflows.md) ·
   [glossary](glossary.md)
-- **Rules:** [CONTRIBUTING.md](../CONTRIBUTING.md): [Picking a
-  task](../CONTRIBUTING.md#picking-a-task), [Claim the work you
-  start](../CONTRIBUTING.md#claim-the-work-you-start), [How PRs
-  merge](../CONTRIBUTING.md#how-prs-merge) ·
-  [Reviewing pull requests](contributing/reviewing.md) ·
-  [Graph rules](BLUEPRINT.md#graph-rules) · [Graph-sync
-  batches](BLUEPRINT.md#graph-sync-batches)
-- **Skills:** the seven `SKILL.md` files linked in the table at the top
-- **Worker:** [scripts/worker](../scripts/worker) ·
-  [.autoform/work.toml](../.autoform/work.toml) ·
-  [.autoform/worker.md](../.autoform/worker.md)
-- **Automation, in plain words:** [github-workflows.md](github-workflows.md)

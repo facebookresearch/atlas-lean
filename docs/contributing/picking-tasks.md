@@ -1,6 +1,43 @@
 # Picking tasks in detail
 
-This page details [Picking a task](../../CONTRIBUTING.md#picking-a-task) in CONTRIBUTING.md.
+This page details [Picking a task](../../CONTRIBUTING.md#picking-a-task),
+[Claim the work you start](../../CONTRIBUTING.md#claim-the-work-you-start) and
+[Ways to help](../../CONTRIBUTING.md#ways-to-help) in CONTRIBUTING.md.
+
+## What the site lists
+
+The [site](https://facebookresearch.github.io/atlas-lean/) lists the
+formalization tasks that are ready now: statements to write in Lean and
+statements to prove, as `autoform work` finds them
+([What the tools own](../BLUEPRINT.md#what-the-tools-own)). It publishes them
+as [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json),
+which each `main` build writes with `autoform work list --json`, together with
+the commit it was computed from.
+
+## What the picker skips
+
+Skip a task that an open pull request names, by its article id (`af_…`) or
+its Lean declaration, in its title, body or branch. `next_task.py` skips
+those, including those an older pull request names, in its title, branch or
+code, by the end of a declaration's name that no other task shares, and the
+tasks of pull requests merged into `main` since `tasks.json` was computed. It
+also skips graph nodes named by their node id or page path, and those whose
+exact `claim_target` a description gives on a `Nodes:` line.
+
+## Graph tasks
+
+Graph-building tasks come from the
+[nodes still to expand](../BLUEPRINT.md#nodes-still-to-expand), which each
+`main` build publishes as
+[`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json)
+with `tasks.json`'s commit and date. Their rows in `next` have
+**`phase: graph`** and a node-id `claim_target`; they are not
+ready-to-formalize Autoform rows. Use the
+[graph skill](../../.agents/skills/atlas-graph-pr/SKILL.md), rather than
+filtering them out as non-Lean tasks. Read the page's `## Expansion` section
+first: an imported page may only need a missing link
+([Pages imported from mathgraph](../BLUEPRINT.md#pages-imported-from-mathgraph)),
+and other nodes follow [Expanding a node](../BLUEPRINT.md#expanding-a-node).
 
 ## How the picker allocates
 
@@ -74,3 +111,92 @@ each phase, free tasks of higher weight come first, with ties in
 `graph-tasks.json`'s order. `--priorities` reads another file or URL.
 Tools that pick tasks their own way can call its `load_priorities` and
 `priority`. The weights change by pull request, like the code.
+
+## Building a checkout
+
+Proving a task needs a built checkout. `lake exe cache get` fetches only
+Mathlib's build, and ATLAS's own modules take hours to build from source, so
+start from CI's build of `main` instead.
+[Picking a task](../../CONTRIBUTING.md#picking-a-task) gives the commands.
+
+## Claims in detail
+
+Claim a substantial piece of work before you start it in one of two ways:
+
+- **Open a draft pull request** when you start, as
+  [Picking a task](../../CONTRIBUTING.md#picking-a-task) says. Its title names
+  the topic, and its description names each ready formalization task on a
+  `Tasks: af_…` line, and each graph task by its node-id `claim_target` on a
+  `Nodes: …` line. Include the graph node's annotation id as well when your
+  launch instructions require an article-id claim. When the work takes on an
+  issue, such as a source-review issue, a page problem or a target, also
+  comment on the issue that you are working on it, with a link to the draft.
+  The draft claims its tasks until it is closed: mark it ready for review when
+  it is done, or close it if you stop and then say so on any issue you
+  commented on. If a draft that names a task you want has had no push for a
+  week, ask on it whether its author goes on.
+- **Or open an issue** whose title starts with `[Claim]` and that names the
+  area, the modules or the task ids you are taking, for work that spans several
+  pull requests. It is a claim while it is open and has been updated in the last
+  30 days: comment on it to renew it, and close it to release it. Link it from
+  each pull request that continues it.
+
+When two claims cover the same task, the one that has been active longer
+without a break keeps it; a pull request that continues an active `[Claim]`
+issue counts from the issue.
+
+To update a branch that someone else may also push to, such as another
+contributor's pull request, push a fast-forward of the tip you fetched. If you
+must rewrite it, use
+`git push --force-with-lease=<branch>:<tip you fetched> <remote> HEAD:<branch>`,
+which refuses the rewrite if the branch no longer points at the tip you
+fetched.
+
+## Ways to help in detail
+
+- **Check a page.** Compare it with its source and, when it links a Lean
+  declaration, with that declaration too: Lean checks proofs, not whether a
+  statement means what was intended, so this takes readers. A page with no
+  Lean link is checked against its source alone; its declaration may not exist
+  yet, or may be held back until a known problem is fixed
+  ([Writing pages](../BLUEPRINT.md#writing-pages)). Search the open issues,
+  then
+  [report a page problem](https://github.com/facebookresearch/atlas-lean/issues/new?template=page-problem.yml);
+  [Mathematical faithfulness](reviewing.md#mathematical-faithfulness)
+  lists what to compare. The pull request that fixes it says `Closes #…`.
+- **Review an area against a source.** Each open
+  [`source-review`](https://github.com/facebookresearch/atlas-lean/labels/source-review)
+  issue names a source and the folders to start from: add the source's central
+  definitions and results that the graph lacks, check the existing pages
+  against it, and propose the changes as pull requests. Where the issue and the
+  [graph rules](../BLUEPRINT.md#graph-rules) differ, follow the rules and say
+  so in the pull request.
+- **Propose a target.** To ask for results the site lacks,
+  [propose a target](https://github.com/facebookresearch/atlas-lean/issues/new?template=target.yml):
+  give a source for each result and say what has to be on the site for the
+  issue to close. For whole areas, see the roadmaps labelled
+  [`community-roadmap`](https://github.com/facebookresearch/atlas-lean/labels/community-roadmap)
+  (contributed by collaborators) and
+  [`tauceti-roadmap`](https://github.com/facebookresearch/atlas-lean/labels/tauceti-roadmap)
+  (to bring in from Tau Ceti).
+- **Improve the tools and the agent skills.** Pull requests to `scripts/`, the
+  workflows, [`AGENTS.md`](../../AGENTS.md) and the skills in `.agents/skills/`
+  follow the steps of [CONTRIBUTING.md](../../CONTRIBUTING.md), and
+  [`.github/CODEOWNERS`](../../.github/CODEOWNERS) says which of them steer CI,
+  the automated reviews and the agents that work here. Agent-facing skills
+  for work specific to ATLAS go in `.agents/skills/`. Human-facing skills,
+  which people install with AutoformBot and call by name, such as
+  `/autoform:setup`, go in
+  [AutoformBot](https://github.com/facebookresearch/autoform-bot), with the
+  skills they call.
+
+## The published data
+
+The site publishes
+[`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json) and
+[`dependencies/index.json`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json):
+the ready tasks, and every node of the dependency explorer with its status
+and its relations. Both are public; their formats can still change. The
+explorer's scope and chapter files, which the index's `data_url` values
+name, are gzipped (`.json.gz`), and so is Autoform's manifest of the render,
+published as `publication.json.gz`.
