@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/EgyptianLargestDenominatorMinErdosProblem285Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4a5d3d5b0849644de0a78f9ebddfd11e2298dfa3bfc23a98a8230f8b006ae6d4", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b61fa0c84044dffc6ebeb1776b8915534a0ba7832a8003e84786d0e689b385b3"}
+  ]
+}

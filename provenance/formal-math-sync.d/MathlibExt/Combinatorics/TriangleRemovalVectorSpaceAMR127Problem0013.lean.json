@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/TriangleRemovalVectorSpaceAMR127Problem0013.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe8deb6d1405eb40466ea8d45f4895e8a88d7e7cf87c35105986aa60088f84f7", "rationale": "Moved from WantedExt/Combinatorics/TriangleRemovalVectorSpaceAMR127Problem0013Wanted.lean (retired row) when its theorem_wanted polynomialTriangleRemoval_holds was proved: same declaration names and statements, narrower public imports, and the proof following Fox and Lovász. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `polynomialTriangleRemoval_holds` a neutral bold title naming the statement."}
+  ]
+}

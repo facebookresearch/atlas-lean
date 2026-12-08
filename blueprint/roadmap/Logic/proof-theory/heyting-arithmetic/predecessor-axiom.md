@@ -1,4 +1,4 @@
 # Predecessor Axiom
 
-The positive predecessor axiom uses genuine disjunction and existence. The prerequisite's
-`qAxiomSeven` uses a negative encoding; this positive form is also derivable by induction.
+The predecessor axiom `∀x (x = 0 ∨ ∃y, x = S y)` in the language of arithmetic, written with
+the intuitionistic disjunction and existential quantifier of `IFormula`.

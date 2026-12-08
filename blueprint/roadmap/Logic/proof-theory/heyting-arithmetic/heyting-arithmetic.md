@@ -10,9 +10,7 @@ free in $\Gamma$ or $\psi$, and the equality axioms $t = t$ and $s = t \wedge \v
 are not axioms. Adding these function symbols with their defining equations is a conservative
 extension, so it is a technical convenience.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Peano arithmetic](../../first-order-logic/peano-arithmetic-and-robinson-s-q/patheory.md)
 

@@ -328,13 +328,9 @@ generates `B` as an algebra over a ring `A` on which `G_0` acts trivially. -/
 theorem ramificationQuotientZeroHom_injective (hϖ : Irreducible ϖ) {A : Type*} [CommRing A]
     [Algebra A B] [SMulCommClass (ramificationGroup G (maximalIdeal B) 0) A B]
     (hgen : Algebra.adjoin A {ϖ} = ⊤) :
-    Function.Injective (ramificationQuotientZeroHom (G := G) hϖ) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  obtain ⟨σ, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [ramificationQuotientZeroHom_mk, ← MonoidHom.mem_ker,
-    ker_ramificationGroupZeroResidueHom hϖ hgen] at hx
-  exact (QuotientGroup.eq_one_iff σ).mpr hx
+    Function.Injective (ramificationQuotientZeroHom (G := G) hϖ) :=
+  (QuotientGroup.injective_lift_iff _ _ (ramificationGroup_one_subgroupOf_le_ker hϖ)).mpr
+    (ker_ramificationGroupZeroResidueHom hϖ hgen).symm
 
 /-- **The kernel of `θ_0` is `G_1` for a finite residue field**, with no generator hypothesis:
 for a discrete valuation ring `B` with finite residue field, `θ_0` agrees with the tame character
@@ -375,13 +371,9 @@ theorem ker_ramificationGroupZeroResidueHom_of_finite [Finite (ResidueField B)]
 hypothesis. -/
 theorem ramificationQuotientZeroHom_injective_of_finite [Finite (ResidueField B)]
     (hϖ : Irreducible ϖ) :
-    Function.Injective (ramificationQuotientZeroHom (G := G) hϖ) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  obtain ⟨σ, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [ramificationQuotientZeroHom_mk, ← MonoidHom.mem_ker,
-    ker_ramificationGroupZeroResidueHom_of_finite hϖ] at hx
-  exact (QuotientGroup.eq_one_iff σ).mpr hx
+    Function.Injective (ramificationQuotientZeroHom (G := G) hϖ) :=
+  (QuotientGroup.injective_lift_iff _ _ (ramificationGroup_one_subgroupOf_le_ker hϖ)).mpr
+    (ker_ramificationGroupZeroResidueHom_of_finite hϖ).symm
 
 /-! ### The maps `θ_n : G_n → 𝔪_B ^ n / 𝔪_B ^ (n + 1)` for `n ≥ 1` -/
 
@@ -491,13 +483,9 @@ Proposition 1.64 for `i ≥ 1`), when `ϖ` generates `B` as an algebra over a ri
 theorem ramificationQuotientHom_injective (hϖ : Irreducible ϖ) {n : ℕ} (hn : 1 ≤ n) {A : Type*}
     [CommRing A] [Algebra A B] [SMulCommClass (ramificationGroup G (maximalIdeal B) 0) A B]
     (hgen : Algebra.adjoin A {ϖ} = ⊤) :
-    Function.Injective (ramificationQuotientHom (G := G) hϖ hn) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  obtain ⟨σ, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [ramificationQuotientHom_mk, ← MonoidHom.mem_ker,
-    ker_ramificationGroupGradedHom hϖ hn hgen] at hx
-  exact (QuotientGroup.eq_one_iff σ).mpr hx
+    Function.Injective (ramificationQuotientHom (G := G) hϖ hn) :=
+  (QuotientGroup.injective_lift_iff _ _ (ramificationGroup_succ_subgroupOf_le_ker hϖ hn)).mpr
+    (ker_ramificationGroupGradedHom hϖ hn hgen).symm
 
 /-! ### Consequences -/
 
@@ -601,12 +589,9 @@ theorem pow_mem_ramificationGroup_succ (hϖ : Irreducible ϖ) {n : ℕ} (hn : 1 
     (hgen : Algebra.adjoin A {ϖ} = ⊤) (p : ℕ) [CharP (ResidueField B) p] {σ : G}
     (hσ : σ ∈ ramificationGroup G (maximalIdeal B) n) :
     σ ^ p ∈ ramificationGroup G (maximalIdeal B) (n + 1) := by
-  have h : (⟨σ, hσ⟩ : ramificationGroup G (maximalIdeal B) n) ^ p ∈
-      (ramificationGroupGradedHom hϖ hn).ker := by
-    rw [MonoidHom.mem_ker, map_pow,
-      ← ofAdd_toAdd (ramificationGroupGradedHom hϖ hn ⟨σ, hσ⟩), ← ofAdd_nsmul,
-      IsLocalRing.nsmul_powQuot_eq_zero_of_charP, ofAdd_zero]
-  rw [ker_ramificationGroupGradedHom hϖ hn hgen, Subgroup.mem_subgroupOf] at h
+  have h := pow_eq_one_ramificationQuotient hϖ hn hgen p
+    (QuotientGroup.mk (⟨σ, hσ⟩ : ramificationGroup G (maximalIdeal B) n))
+  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h
   simpa using h
 
 /-- **The wild inertia group `G_1` is a `p`-group** (Fontaine–Ouyang, Proposition 1.64 (3), first
