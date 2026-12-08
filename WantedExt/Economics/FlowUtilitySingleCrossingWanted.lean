@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Economics.SummaryStatistic
 public import Mathlib
 
 /-!
@@ -25,23 +26,7 @@ in type–decision.
 
 namespace WantedExt.Economics.FlowUtilitySingleCrossingWanted
 
-/-- The summary-statistic domain `D`: pairs `(θ, y)` with `θ ∈ Θ` and
-`y = f (θ, a)` for some `a ∈ A`. -/
-def summarySet (f : ℝ → ℝ → ℝ) (Θ A : Set ℝ) : Set (ℝ × ℝ) :=
-  {p | p.1 ∈ Θ ∧ ∃ a ∈ A, f p.1 a = p.2}
-
-open Classical in
-/-- The hidden action `a (θ, y)` with `f (θ, a (θ, y)) = y`, chosen when such an
-action exists. On `D` this is the page's action (unique since `f_a > 0` makes
-`f (θ, ·)` injective); off `D` the value is the arbitrary default `0`. -/
-noncomputable def summaryAction (f : ℝ → ℝ → ℝ) (A : Set ℝ) (θ y : ℝ) : ℝ :=
-  if h : ∃ a ∈ A, f θ a = y then Classical.choose h else 0
-
-/-- The flow utility in terms of the summary statistic:
-`w (θ, y, x) = u (θ, a (θ, y), x)`. -/
-noncomputable def flowUtility (u : ℝ → ℝ → ℝ → ℝ) (f : ℝ → ℝ → ℝ)
-    (A : Set ℝ) (θ y x : ℝ) : ℝ :=
-  u θ (summaryAction f A θ y) x
+open Domains.Economics.SummaryStatistic
 
 /-- **Flow utility in terms of the summary statistic is increasing and
 single-crossing** (one period of Lemma 2 of Eső–Szentes with one-dimensional
