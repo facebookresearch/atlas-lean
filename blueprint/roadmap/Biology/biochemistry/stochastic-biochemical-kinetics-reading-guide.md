@@ -130,7 +130,7 @@ These 99 publications are ordered by year. A link to a mathematical article iden
 - [Accurate Chemical Master Equation Solution Using Multi-Finite Buffers](<https://doi.org/10.1137/15m1034180>). *Multiscale Modeling & Simulation*.
 - [Elimination of intermediate species in multiscale stochastic reaction networks](<https://doi.org/10.1214/15-aap1166>). *The Annals of Applied Probability*.
 - [Intercellular Variability in Protein Levels from Stochastic Expression and Noisy Cell Cycle Processes](<https://doi.org/10.1371/journal.pcbi.1004972>). *PLOS Computational Biology*.
-- [Product-Form Poisson-Like Distributions and Complex Balanced Reaction Systems](<https://doi.org/10.1137/15m1029916>). *SIAM Journal on Applied Mathematics*. Cited on the roadmap: [Stochastic complex balance is equivalent to deterministic complex balance](../systems-biology/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stochastic-complex-balance-is-equivalent-to-deterministic-complex-balance.md).
+- [Product-Form Poisson-Like Distributions and Complex Balanced Reaction Systems](<https://doi.org/10.1137/15m1029916>). *SIAM Journal on Applied Mathematics*. Cited on the roadmap: [Stochastic complex balance is equivalent to deterministic complex balance](../systems-biology/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/complex-balanced-distribution-on-a-component.md).
 - [Stochastic Simulation of Biomolecular Networks in Dynamic Environments](<https://doi.org/10.1371/journal.pcbi.1004923>). *PLOS Computational Biology*.
 
 ### 2017
