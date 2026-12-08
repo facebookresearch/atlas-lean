@@ -21,13 +21,19 @@ namespace WantedExt.Biology.FearFrustrationSEIRWanted
 
 open Filter Set Topology
 
-/-- The fast-perception, early-outbreak vector field on `x = (E, I)`. -/
+/-- The fast-perception, early-outbreak vector field on `x = (E, I)`:
+`(β (1 − (κE)^q / (M^q + (1 + ω)(κE)^q)) I − κE, κE − γI)`, with transmission rate `β`, incubation
+rate `κ`, recovery rate `γ`, threshold `M`, Hill exponent `q` and maximal frustration `ω`; `(κE)^q`
+is the real power, which for `κE < 0` equals `|κE|^q cos(qπ)`, and a quotient with zero denominator
+is read as `0`. -/
 def field (β κ γ M q ω : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![β * (1 - (κ * x 0) ^ q / (M ^ q + (1 + ω) * (κ * x 0) ^ q)) * x 1 - κ * x 0,
     κ * x 0 - γ * x 1]
 
-/-- The endemic equilibrium formula, interpreted as an endemic state only when
-`0 < β - γ` and `ω * (β - γ) < γ`; outside that regime real powers and division are totalized. -/
+/-- The endemic equilibrium formula `(M/κ · Θ^(1/q), M/γ · Θ^(1/q))` with
+`Θ = (β − γ)/(γ − ω(β − γ))`, interpreted as an endemic state only when `0 < β − γ` and
+`ω(β − γ) < γ`; outside that regime the quotient is read as `0` when its denominator vanishes, and a
+real power of a negative `Θ` is `|Θ|^(1/q) cos(π/q)`. -/
 def endemicState (β κ γ M q ω : ℝ) : Fin 2 → ℝ :=
   let Θ := (β - γ) / (γ - ω * (β - γ))
   ![M / κ * Θ ^ (1 / q), M / γ * Θ ^ (1 / q)]
