@@ -17,7 +17,7 @@ import MathlibExt.NumberTheory.LaurentSeriesCloseApproximations
 
 For ℓ ≥ 2, a polynomial A over the field with two elements of degree 2ℓ and with
 constant and linear coefficients equal to one, and a positive-degree Laurent root of
-x^ℓ α^3 + A α^2 + 1 = 0, this module bounds every partial quotient by degree ℓ.
+x^ℓ α^3 + A α^2 + 1 = 0, this module proves that α has bounded partial quotients.
 The proof uses square rational approximations and descent on the denominator degree.
 
 Source: Tuangrat Chaichana, Natthaphong Chitmung, and Vichian Laohakosol, *Certain Algebraic
