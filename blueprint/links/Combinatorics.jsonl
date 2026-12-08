@@ -9718,3 +9718,4 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Combinatorics/elementary-enumeration/analytic-combinatorics/limit-laws-for-combinatorial-parameters/README.md"}], "id": "af_978fdcc6f1b00c15f8a90e33"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/README.md"}], "id": "af_491acf52d77919447b78e1d7"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Combinatorics/elementary-enumeration/analytic-combinatorics/smooth-multiple-and-cone-point-asymptotics/README.md"}], "id": "af_987494e34045bbf5b6fee000"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Combinatorics/permutations/card-perm.md"}], "id": "af_4a4150fdf8d7b200b9579ab6", "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Fintype.card_perm", "module": "Mathlib.Data.Fintype.Perm"}}], "extensions": {"org.autoform": {"mathlib": true}}}
