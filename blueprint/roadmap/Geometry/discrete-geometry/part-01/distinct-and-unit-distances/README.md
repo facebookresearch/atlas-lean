@@ -14,7 +14,7 @@
 - [Erdős Problem 659: few distances with every four points spanning three](few-distances-with-four-point-condition-2.md)
 - [Number of pairs at a given distance](pairs-at-distance.md)
 - [Erdős Problem 605 (repeated distances on the sphere)](sphere-repeated-distance-superlinear.md)
-- [Erdős Problem 605 is true](sphere-repeated-distance-superlinear-hol.md)
+- [Erdős Problem 605, as a statement](sphere-repeated-distance-superlinear-hol.md)
 - [Unit distance count of a planar point set](unit-dist.md)
 - [Erdős's unit distance conjecture is false](erdos-unit-distance-conjecture-false.md)
 - [Number of unit-distance pairs in a planar point set](unit-dist-2.md)
@@ -25,7 +25,7 @@
 - [Admissible constants in Erdős Problem 652](is-admissible-bound.md)
 - [The Erdős constant $\alpha_k$](erdos-alpha.md)
 - [Erdős Problem 652](conjecture.md)
-- [Erdős Problem 652 is true](conjecture-holds.md)
+- [Erdős Problem 652, as a statement](conjecture-holds.md)
 - [Distance set from increasing pairs](distance-set-map-eq-image-filter-lt.md)
 - [Distance multiplicity from increasing pairs](distance-multiplicity-map-eq-card-filter.md)
 - [Rich distances](rich-distances.md)
@@ -33,7 +33,7 @@
 - [Statement of Erdős Problem 756 on rich distances](conjecture-2.md)
 - [Bhowmick's theorem on rich distances](conjecture-holds-2.md)
 
-- [Uniform rarity of large pinned distance fibers](rare-rich-pinned-distance-pairs.md)
+- [The uniform rarity question for large pinned distance fibers](rare-rich-pinned-distance-pairs.md)
 
 - [Counting ordered pairs in large pinned-distance fibers](large-pinned-fibers-weighted-count.md)
 

@@ -238,4 +238,26 @@ example :
     fun _ c _ => ⟨[], c, .nil c, rfl⟩
   exact (truncatedPowersetDA_universal_iff univURA univURA_isUnambiguous hne).mp univURA_language
 
+/-! ### Non-equality binary relational guards over `orderStructure ℕ` -/
+
+/-- Guard `x₀ ≤ x`: stored register `0` is at most the input atom in `(ℕ, ≤)`. -/
+private def reg0LeInput : QFFormula OrderSig 1 :=
+  .rel .le (Fin.cases (some 0) fun _ => none)
+
+-- Stored `2` with input `5` satisfies `x₀ ≤ x`.
+example : QFFormula.evalPartial (orderStructure ℕ) (fun _ => some 2) 5 reg0LeInput :=
+  ⟨fun _ _ => rfl, by change (2 : ℕ) ≤ 5; omega⟩
+
+-- Stored `5` with input `2` violates `x₀ ≤ x` (distinguishes argument order).
+example : ¬QFFormula.evalPartial (orderStructure ℕ) (fun _ => some 5) 2 reg0LeInput := by
+  rintro ⟨-, hle⟩
+  change (5 : ℕ) ≤ 2 at hle
+  omega
+
+-- Undefined register `0` rejects `x₀ ≤ x` under partial guard semantics.
+example : ¬QFFormula.evalPartial (orderStructure ℕ) (fun _ => none) 5 reg0LeInput := by
+  rintro ⟨hdef, -⟩
+  have hmem : (0 : Fin 1) ∈ reg0LeInput.usedRegs := by decide
+  cases hdef 0 hmem
+
 end Cslib.Automata.Register.Tests
