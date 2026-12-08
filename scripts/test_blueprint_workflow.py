@@ -113,6 +113,29 @@ class BlueprintWorkflowTests(unittest.TestCase):
         for path in paths:
             # An exact path, or a directory and all it holds: what the job's matcher reads.
             self.assertRegex(path, r"\A[^*?\[\]!\s]+(/\*\*)?\Z")
+        # Below blueprint/**, only a module's sidecar does not start the build by itself, as scripts/taxonomy.json
+        # and scripts/wiki-sync.json, which hold the same records, are not listed: the job names sidecars as
+        # scripts/graph_files.py does, so that the two cannot drift apart.
+        self.assertNotIn("scripts/taxonomy.json", paths)
+        self.assertNotIn("scripts/wiki-sync.json", paths)
+        decide = next(step for step in self.workflow["jobs"]["changes"]["steps"] if step.get("id") == "decide")
+        name = "graph_files_of_the_build_paths_test"
+        spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / "graph_files.py")
+        graph_files = importlib.util.module_from_spec(spec)
+        # Its dataclasses look their module up while it loads.
+        sys.modules[name] = graph_files
+        self.addCleanup(sys.modules.pop, name, None)
+        spec.loader.exec_module(graph_files)
+        sample = [f"blueprint/modules/{library}/Algebra/Groups.json" for library in graph_files.LIBRARIES]
+        sample += [f"blueprint/modules/{library}Test/A.json" for library in graph_files.LIBRARIES]
+        for path in (*sample, "blueprint/modules/Domains/Biology/Ecology/Levins.json", "blueprint/modules/README.md",
+                     "blueprint/modules/MathlibExt/Algebra/notes.md", "blueprint/modules/NotALibrary/A.json",
+                     "blueprint/modules/MathlibExt.json", "blueprint/modules/MathlibExt/A.json/B.md",
+                     "blueprint/modules/MathlibExt/A.json.md", "blueprint/modules/.gitattributes", "blueprint/modules",
+                     "blueprint/roadmap/A.json"):
+            with self.subTest(path=path):
+                self.assertEqual(re.fullmatch(decide["env"]["SKIP_PATTERN"], path) is not None,
+                                 graph_files.SIDECAR.fullmatch(path) is not None)
         self.assertCountEqual(paths, (
             # Every workflow, which the wiki job's tests read, and the Autoform pin it installs.
             ".github/workflows/**", ".github/autoform-ref",
@@ -182,6 +205,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
         commit changes, as Git lists them."""
         script = self.workflow["jobs"]["changes"]["steps"][1]["run"]
         env_paths = self.workflow["jobs"]["changes"]["steps"][1]["env"]["BUILD_PATHS"]
+        skip_pattern = self.workflow["jobs"]["changes"]["steps"][1]["env"]["SKIP_PATTERN"]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             # No global or system configuration (an excludes file, a signing key) reaches the fixture.
@@ -217,7 +241,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
             output, summary = root / "output.txt", root / "summary.md"
             result = subprocess.run(
                 ["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False,
-                env={**env, "EVENT": event, "BUILD_PATHS": env_paths, "RUNNER_TEMP": directory,
+                env={**env, "EVENT": event, "BUILD_PATHS": env_paths, "SKIP_PATTERN": skip_pattern,
+                     "RUNNER_TEMP": directory,
                      "GITHUB_REF": ref or ("refs/pull/1/merge" if event == "pull_request" else "refs/heads/main"),
                      "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(summary)},
             )
@@ -240,6 +265,10 @@ class BlueprintWorkflowTests(unittest.TestCase):
         skipped = [
             {"scripts/taxonomy.json": "{\"x\": 1}\n"},
             {"scripts/wiki-sync.json": "{}\n"},
+            # A module's sidecar, which holds what those two hold (scripts/graph_files.py), or several.
+            {"blueprint/modules/MathlibExt/Algebra/A.json": "{}\n"},
+            {"blueprint/modules/MathlibExt/Algebra/B.json": "{}\n", "blueprint/modules/WantedExt/B/C.json": "{}\n"},
+            {"blueprint/modules/MathlibExt/Algebra/A.json": "{}\n", "scripts/taxonomy.json": "{\"y\": 1}\n"},
             {"docs/BLUEPRINT.md": "y\n", "docs/cards.md": "y\n", "README.md": "y\n"},
             {"MathlibExt/A.lean": "theorem a : True := trivial\n"},
             {"MathlibExt/Old.lean": None},
@@ -277,6 +306,16 @@ class BlueprintWorkflowTests(unittest.TestCase):
             # macros file the vault did not have, and the old copy of the script). Every published page's Mathlib
             # source links are checked strictly.
             {"blueprint/README.md": "y\n"},
+            # A sidecar beside a page builds it as the page alone does, and any other file below blueprint/modules/
+            # is the wiki's: a page, a note, a JSON file of no library, a file in the folder's own place.
+            {"blueprint/modules/MathlibExt/Algebra/A.json": "{}\n", "blueprint/roadmap/a.md": "z\n"},
+            {"blueprint/modules/README.md": "y\n"},
+            {"blueprint/modules/MathlibExt/Algebra/notes.md": "y\n"},
+            {"blueprint/modules/NotALibrary/A.json": "{}\n"},
+            {"blueprint/modules": "y\n"},
+            # A path that only starts like a sidecar.
+            {"blueprint/modules/MathlibExt/A.json.md": "y\n"},
+            {"blueprint/modules/MathlibExt/A.json/B.md": "y\n"},
             {"blueprint/supplement.md": "y\n"},
             {"blueprint/coverage/README.md": "y\n"},
             {"blueprint/atlas.json": "{}\n"},
@@ -295,6 +334,10 @@ class BlueprintWorkflowTests(unittest.TestCase):
             # A file Autoform takes for a marker of its output, which hides its directory from the Lean source index.
             {"MathlibExt/Probability/publication.json": "{}\n"},
             {"MathlibExt/Probability/manifest.json": "{}\n"},
+            # Among the sidecars too: a marker, or Git attributes, count wherever they are.
+            {"blueprint/modules/publication.json": "{}\n"},
+            {"blueprint/modules/MathlibExt/publication.json": "{}\n"},
+            {"blueprint/modules/.gitattributes": "*.json eol=crlf\n"},
             # Matched as Autoform matches them: case-folded.
             {"MathlibExt/Probability/MANIFEST.JSON": "{}\n"},
             {"MathlibExt/Probability/Publication.Json": "{}\n"},

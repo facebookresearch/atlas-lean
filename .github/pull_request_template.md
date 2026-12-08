@@ -13,9 +13,10 @@ in the work of others carries their lines; drop the article ids of any that
 merged into `main` before it. Each new module of MathlibExt, CSLibExt,
 PhyslibExt, Domains or WantedExt that no placement covers yet, neither its own
 nor its folder's, gets a `Place: <module> -> <field>` line, outside this comment
-and before the merge, unless it takes declarations only of modules that
-`scripts/taxonomy.json` on `main` already places, by their own entry or their
-folder's, all in one place. A Lean pull request fixes by hand each linked page
+and before the merge, unless it takes declarations only of modules that `main`
+already places, in `scripts/taxonomy.json` or in a module's sidecar under
+`blueprint/modules/`, by their own entry or their folder's, all in one
+place. A Lean pull request fixes by hand each linked page
 whose declaration's statement it changes, or whose link it points at a successor
 that states something else, and the page's item on its folder page when the fix
 changes its title. CONTRIBUTING.md ("Say how a pull request touches the graph")

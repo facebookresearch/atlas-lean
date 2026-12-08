@@ -5,11 +5,14 @@ site_name: "ATLAS"
 docs_dir: site-src
 site_dir: site
 use_directory_urls: false
-# blueprint/migrations/ holds the records of the pinned-bump tooling
-# (scripts/bump/), not wiki pages, so the site leaves them out. Only the
-# top-level folder: a topic the taxonomy names "Migrations" keeps its pages.
+# The site leaves out two folders of the vault that hold no wiki pages:
+# blueprint/migrations/, the records of the pinned-bump tooling (scripts/bump/),
+# and blueprint/modules/, the modules' sidecars (scripts/graph_files.py), which
+# Autoform's render copies with the vault's other JSON files. Only the top-level
+# folders: a topic the taxonomy names "Migrations" or "Modules" keeps its pages.
 exclude_docs: |
   /migrations/
+  /modules/
 
 hooks:
   # Material eagerly builds its search index in every browser tab. Keep one

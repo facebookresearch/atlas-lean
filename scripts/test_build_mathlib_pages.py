@@ -273,18 +273,23 @@ class MathlibPagesTests(unittest.TestCase):
             edit(copy)
             return pages.check(self.site, self.graph, copy)
 
-    def test_the_site_leaves_out_the_bump_records_and_no_topic(self):
+    def test_the_site_leaves_out_the_bump_records_the_sidecars_and_no_topic(self):
         # A topic folder is named after its title, which the taxonomy chooses: an exclusion of the site that matched
-        # at any depth would drop its pages. MkDocs loads the configured exclusions, and there is one.
+        # at any depth would drop its pages. MkDocs loads the configured exclusions: the bump records, and the modules'
+        # sidecars (scripts/graph_files.py), which Autoform's render copies with the vault's other JSON files.
         from mkdocs.config import load_config
 
         with tempfile.TemporaryDirectory() as docs, tempfile.TemporaryDirectory() as site:
             excluded = load_config(str(ROOT / "mkdocs.yml"), docs_dir=docs, site_dir=site)["exclude_docs"]
-        self.assertEqual([rule.pattern for rule in excluded.patterns if rule.include is not None], ["/migrations/"])
+        self.assertEqual([rule.pattern for rule in excluded.patterns if rule.include is not None],
+                         ["/migrations/", "/modules/"])
         self.assertTrue(excluded.match_file("migrations/README.md"))
         self.assertTrue(excluded.match_file("migrations/2026-11-01-bump.md"))
+        self.assertTrue(excluded.match_file("modules/MathlibExt/Algebra/Groups.json"))
+        self.assertTrue(excluded.match_file("modules/README.md"))
         for page in ("mathlib/Algebra/algebraic-identities/migrations/index.md",
-                     "roadmap/Algebra/x/migrations/README.md", "roadmap/migrations/README.md"):
+                     "roadmap/Algebra/x/migrations/README.md", "roadmap/migrations/README.md",
+                     "roadmap/Algebra/modules/README.md", "mathlib/RingTheory/modules/index.md"):
             self.assertFalse(excluded.match_file(page), page)
 
     def test_a_title_with_markup_characters_reads_as_text(self):
