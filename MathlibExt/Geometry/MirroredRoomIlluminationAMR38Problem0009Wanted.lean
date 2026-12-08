@@ -38,7 +38,7 @@ namespace MathlibExt.Geometry.MirroredRoomIlluminationAMR38Problem0009Wanted
 
 /-!
 Source: D. Eppstein, The Geometry Junkyard: Open Problems, item 'Mirrored room illumination'.
-UnsolvedMath record UM-03900009 (`AMR-038-0009`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-03900009 (`AMR-038-0009`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The item links C. Piatko's summary (comp.theory, 6 March 1990,
 https://ics.uci.edu/~eppstein/junkyard/mirror.html) of the two precise problems as J. O'Rourke,

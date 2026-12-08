@@ -19,7 +19,8 @@ namespace MathlibExt.Geometry.CountingOrderedPairsInLargePinnedDistanceFibersWan
 open scoped Finset
 
 open Classical in
-/-- **Counting ordered pairs in large pinned-distance fibers.** For a finite point set `P` in a
+/-- **Sum formula for ordered pairs in large pinned-distance fibers, as a statement.**
+For a finite point set `P` in a
 metric space and any natural threshold `t`, the number of ordered pairs `(x, y)` of distinct
 points of `P` whose distance from the pin `x` has a fiber of size at least `t` equals the sum,
 over pins and distinct attained distances with fibers of size at least `t`, of those fiber sizes.
