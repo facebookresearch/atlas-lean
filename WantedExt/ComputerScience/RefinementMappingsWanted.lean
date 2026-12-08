@@ -29,8 +29,8 @@ def specificationProperty {E I : Type*} (states : Set (E × I)) (F : Set states)
 stuttering steps: a visible behavior `v` is admitted when some run in
 `specificationProperty` projects to a word stutter equivalent to `v`
 (`Cslib.LTL.Word.StutterEquiv Eq`). The equivalence is witnessed by matching positive finite
-constant blocks; the blocks can also represent a constant visible projection. If `F` is empty,
-no visible behavior is admitted. Here `L` is an arbitrary set of runs; see
+constant blocks; the blocks can also represent a constant visible projection.
+Here `L` is an arbitrary set of runs; see
 `refinementMapping_implements` for the stutter-invariance hypothesis that makes it a
 specification property in the paper's sense. -/
 def visibleProperty {E I : Type*} (states : Set (E × I)) (F : Set states)
