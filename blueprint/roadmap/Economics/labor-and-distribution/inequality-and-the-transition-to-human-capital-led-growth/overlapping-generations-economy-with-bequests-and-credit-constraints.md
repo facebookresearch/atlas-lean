@@ -13,11 +13,13 @@ In period $0$ a fraction $\lambda$ of adults (the rich, $R$) equally own the ini
 
 $$K_{t+1} = \lambda(b^R_t - e^R_t) + (1 - \lambda)(b^P_t - e^P_t), \qquad H_{t+1} = \lambda h(e^R_t) + (1 - \lambda)h(e^P_t).$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers, functions, sets and measures; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 

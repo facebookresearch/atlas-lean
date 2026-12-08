@@ -25,3 +25,8 @@ Labor supply and human capital, wage decompositions, flows between employment an
 
 - [The dissimilarity index is a total-variation distance](dissimilarity-index-is-a-total-variation-distance.md)
 - [Mathematical labor economics, search and distribution, 2001–2026: a bibliography](bibliography-2001-2026-labor.md)
+- [Gross Return](gross-return.md)
+- [Wage](wage.md)
+- [Utility](utility.md)
+- [Consumption Transfer Set](consumption-transfer-set.md)
+- [Education Wealth](education-wealth.md)
