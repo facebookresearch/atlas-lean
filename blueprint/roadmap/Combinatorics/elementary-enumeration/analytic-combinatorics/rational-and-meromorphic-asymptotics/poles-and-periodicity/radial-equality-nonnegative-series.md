@@ -6,7 +6,7 @@ Let $F(z)=\sum_{n\ge 0}a_nz^n$ have nonnegative real coefficients and radius of 
 
 ## Expansion
 
-For the infinite sum, use absolute convergence and [`norm_tsum_le_tsum_norm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/InfiniteSum.lean#L155). In the equality case, rotate the nonzero total to the positive real axis; each summand's norm minus its rotated real part is nonnegative, and the sum of these differences is zero. This reduces rigidity to [`Complex.re_eq_norm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Order.lean#L115). The supported terms must have the same phase, so $u$ annihilates each support difference and hence the subgroup they generate. Conversely, when $u^d=1$, every supported index gives the phase $u^r$; absolute convergence permits that common phase to be factored from the sum.
+Prerequisites still to attach: [`norm_tsum_le_tsum_norm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/InfiniteSum.lean#L155) and [`Complex.re_eq_norm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Order.lean#L115).
 
 ## Depends on
 
