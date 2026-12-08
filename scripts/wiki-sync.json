@@ -192615,6 +192615,7 @@
 "WantedExt.Biology.PosteriorCausalVariantCountWanted.jointLaw": "9bbfaca222d0d607",
 "WantedExt.Biology.PosteriorCausalVariantCountWanted.observationLaw": "ebeb457b0dbfc513",
 "WantedExt.Biology.PosteriorCausalVariantCountWanted.posteriorCausalVariantCount": "dc61628ba014d24a",
+"WantedExt.Biology.PosteriorModelPriorConversionWanted.posterior_model_prior_conversion": "d3745de471fb620e",
 "WantedExt.Biology.PosteriorSurvivalHazardWanted.FamilyHistory": "f5202afff4840d05",
 "WantedExt.Biology.PosteriorSurvivalHazardWanted.Genotype": "6085682460b4eab3",
 "WantedExt.Biology.PosteriorSurvivalHazardWanted.HasHazardFrom": "afb1891fa31b6571",
