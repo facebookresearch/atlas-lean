@@ -55,7 +55,7 @@ flowchart TD
   end
   subgraph sgreview["Reviewer: atlas-review-pr"]
     rclaim["5  Claim the review with a comment<br/>an earlier claim wins"]
-    rev["6  Review the exact head<br/>against REVIEWING.md"]
+    rev["6  Review the exact head<br/>against the review guide"]
     verdict{"Verdict"}
   end
   subgraph sgqueue["GitHub: checks and merge queue, atlas-merge-queue"]
@@ -118,7 +118,7 @@ In words, with where each step's rules live:
 | **Changes** | Lean files and their `provenance/` rows | the wiki: `blueprint/`, the taxonomy, `wiki-sync.json`, the card move ledger, the mathgraph map | the wiki, exactly as the tools write it for the Lean merged since the last batch |
 | **Made by** | an author ([atlas-solve-issue](../.agents/skills/atlas-solve-issue/SKILL.md)) | an author ([atlas-graph-pr](../.agents/skills/atlas-graph-pr/SKILL.md)) | a maintainer, or an agent a maintainer runs, with `scripts/graph_batch.py make`, one batch at a time |
 | **Graph work it carries** | `Graph:` and `Place:` lines; exact docstrings; a hand fix of each linked page whose declaration it restates; updated links and markers for declarations it renames, moves or removes | the change itself, held to the graph rules, plus the sync for its own declarations; it names its issue, unless its only wiki changes are that sync's | new pages, annotation rows and folder lists, docstring digests and placements |
-| **Reviewed with** | [REVIEWING.md](../REVIEWING.md), including its checks of what a Lean PR carries for the graph | the [graph review rubric](../REVIEWING.md#wiki-and-graph-prs) | `python3 scripts/graph_batch.py verify`, run from `main` ([Wiki and graph PRs](../REVIEWING.md#wiki-and-graph-prs)) |
+| **Reviewed with** | the [review guide](contributing/reviewing.md), including its checks of what a Lean PR carries for the graph | the [graph review rubric](contributing/reviewing.md#wiki-and-graph-prs) | `python3 scripts/graph_batch.py verify`, run from `main` ([Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs)) |
 
 A PR that changes both Lean and pages, beyond those coupled fixes, is a graph PR
 in full: split it when you can ([Lean pull requests and graph pull
@@ -223,14 +223,14 @@ also adds a documented lemma `Foo.baz` in a new module `MathlibExt/Foo/Baz`.
 | Fix page `af_…` by hand so that it states the new hypothesis, with its folder-page item if the title changes | the same Lean PR | [What stays coupled](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests) |
 | Give both docstrings exactly what their declarations state | the same Lean PR | [A docstring states what its declaration states](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph) |
 | Write a `Graph:` line naming `af_…` plus `new`, and `Place: MathlibExt/Foo/Baz -> <field>`, as plain lines, before the merge | the PR description | [Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph) |
-| Check the page fix, the docstrings and both lines | the Lean PR's review | [Wiki and graph PRs](../REVIEWING.md#wiki-and-graph-prs) |
+| Check the page fix, the docstrings and both lines | the Lean PR's review | [Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs) |
 | Add the page, annotation row and folder-list item for `Foo.baz`, its docstring digest and the module's placement | the next graph-sync batch, a separate PR on `main` | [Graph-sync batches](BLUEPRINT.md#graph-sync-batches) |
-| Run `graph_batch.py verify` from `main` | the batch's review | [Wiki and graph PRs](../REVIEWING.md#wiki-and-graph-prs) |
+| Run `graph_batch.py verify` from `main` | the batch's review | [Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs) |
 | Show the change on the website | the next scheduled site build from `main` | [Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests) |
 
 Had the new statement no longer stated the page's main result at all, the
 declaration could change only in a graph PR that unlinks the page ([Wiki and
-graph PRs](../REVIEWING.md#wiki-and-graph-prs)).
+graph PRs](contributing/reviewing.md#wiki-and-graph-prs)).
 
 ## Where to read more
 
@@ -240,7 +240,8 @@ graph PRs](../REVIEWING.md#wiki-and-graph-prs)).
 - **Rules:** [CONTRIBUTING.md](../CONTRIBUTING.md): [Picking a
   task](../CONTRIBUTING.md#picking-a-task), [Claim the work you
   start](../CONTRIBUTING.md#claim-the-work-you-start), [How PRs
-  merge](../CONTRIBUTING.md#how-prs-merge) · [REVIEWING.md](../REVIEWING.md) ·
+  merge](../CONTRIBUTING.md#how-prs-merge) ·
+  [Reviewing pull requests](contributing/reviewing.md) ·
   [Graph rules](BLUEPRINT.md#graph-rules) · [Graph-sync
   batches](BLUEPRINT.md#graph-sync-batches)
 - **Skills:** the seven `SKILL.md` files linked in the table at the top

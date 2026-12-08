@@ -93,7 +93,7 @@ comes with precise rules, its entry links to them.
 - **Required check**: a check that must pass before a pull request can merge,
   which GitHub enforces ([Required checks](../CONTRIBUTING.md#required-checks)).
 - **Review**: reading a pull request and either approving it or asking for
-  changes ([REVIEWING.md](../REVIEWING.md)).
+  changes (the [review guide](contributing/reviewing.md)).
 - **Site**: the [ATLAS website](https://facebookresearch.github.io/atlas-lean/),
   built from `main` every six hours.
 - **Skill**: a written guide that tells an agent how to do one kind of work

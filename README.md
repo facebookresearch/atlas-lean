@@ -73,9 +73,10 @@ route, [CONTRIBUTING.md](CONTRIBUTING.md) and the
 
 Every pull request is reviewed before it merges. Lean checks the proofs;
 reviewers check what Lean cannot, such as whether each Lean statement says what
-its source says. [REVIEWING.md](REVIEWING.md) lists what a review checks, and
-the [atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md) skill says how
-an agent reviews.
+its source says. The [review guide](docs/contributing/reviewing.md) lists what
+a review checks, and the
+[atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md) skill says how an
+agent reviews.
 
 People set the intent. They choose which results to plan next and how much
 weight each area gets, aiming for the foundations that can do the most good.
@@ -105,7 +106,7 @@ The root Lake package is organized into the following libraries:
 Writing Lean is only one way to help: you can also check a page against its
 source, review an area, or propose a target.
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how, and
-[REVIEWING.md](REVIEWING.md) says what a review checks.
+the [review guide](docs/contributing/reviewing.md) says what a review checks.
 
 ## Related projects
 

@@ -6,9 +6,10 @@ November 2026, between 289 and 1,040 pull requests a day merged into `main`,
 UTC day). This note lists what has limited that pace, what helped, and what
 could help next. The numbers are dated and say how they were counted, so that
 anyone can check them. The ideas are suggestions, not rules:
-[CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEWING.md](../REVIEWING.md) hold
-the rules, and [github-workflows.md](github-workflows.md) and the
-[glossary](glossary.md) explain the words.
+[CONTRIBUTING.md](../CONTRIBUTING.md) and the
+[review guide](contributing/reviewing.md) hold the rules, and
+[github-workflows.md](github-workflows.md) and the [glossary](glossary.md)
+explain the words.
 
 ## A change moves at the pace of its slowest step
 
@@ -89,7 +90,7 @@ its place, 1,040 merged the day after.
 
 - **What helped:** reviewer agents that claim a review and stay with the pull
   request until it merges, a fresh review of each new version, and one rubric
-  for everyone, [REVIEWING.md](../REVIEWING.md).
+  for everyone, the [review guide](contributing/reviewing.md).
 - **Could help next:** several independent sources of review, so that no single
   budget, account or outage can stop merges, and a pace of writing that matches
   the pace of review.
@@ -186,12 +187,12 @@ hours rather than after each merge.
 
 ### People's time
 
-Some changes need a maintainer's own approval, such as changes to the
-workflows, to the agents' guidance or to REVIEWING.md, and some questions only
+Some changes need a maintainer's own approval, such as changes to the workflows,
+to the agents' guidance or to the review guide, and some questions only
 maintainers can settle. With few maintainers, these wait.
 
-- **What helped:** rules written down in CONTRIBUTING.md, REVIEWING.md and the
-  agent skills, so that fewer questions need a person.
+- **What helped:** rules written down in CONTRIBUTING.md, the review guide and
+  the agent skills, so that fewer questions need a person.
 - **Could help next:** more maintainers and trusted reviewers, one list of the
   decisions that wait on them, and few, short rules: every new rule slows every
   pull request.

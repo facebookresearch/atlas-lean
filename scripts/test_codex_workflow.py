@@ -288,7 +288,7 @@ class ExistingVerdictExecutionTests(unittest.TestCase):
             "comments": [
                 {
                     "id": 900,
-                    "body": "@codex Please review this draft against REVIEWING.md.",
+                    "body": "@codex Please review this draft against docs/contributing/reviewing.md.",
                     "created_at": "2026-11-24T05:30:03Z",
                 }
             ],

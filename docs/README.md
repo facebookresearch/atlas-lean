@@ -1,9 +1,9 @@
 # Documentation
 
 Notes on how ATLAS runs and how its tools work.
-[CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEWING.md](../REVIEWING.md), at
-the root of the repository, hold the rules; these notes explain them and go
-into detail.
+[CONTRIBUTING.md](../CONTRIBUTING.md), at the root of the repository, and the
+[review guide](contributing/reviewing.md) hold the rules; these notes explain
+them and go into detail.
 
 ## How the project runs
 
@@ -16,7 +16,8 @@ into detail.
   per task: [picking tasks](contributing/picking-tasks.md),
   [Lean and graph pull requests](contributing/graph-in-pull-requests.md),
   [public references](contributing/public-references.md) and
-  [merging](contributing/merging.md).
+  [merging](contributing/merging.md), and the
+  [review guide](contributing/reviewing.md): what a review checks.
 - [scaling.md](scaling.md): what has limited how fast ATLAS grows, and what
   helps.
 - [glossary.md](glossary.md): the words used in this repository, in plain

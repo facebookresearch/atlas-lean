@@ -659,8 +659,9 @@ is not a required check
 it reports a map that fails these checks, but does not by itself stop a merge.
 
 Content PRs add lines to it, so it is a graph file: the
-[graph rules](BLUEPRINT.md#graph-rules) and `REVIEWING.md` list it with the
-graph paths, a pull request that changes it runs Blueprint Pages, and
+[graph rules](BLUEPRINT.md#graph-rules) and `docs/contributing/reviewing.md`
+list it with the graph paths, a pull request that changes it runs Blueprint
+Pages, and
 `.github/CODEOWNERS` gives it the owners of the wiki tooling.
 
 ## Policy

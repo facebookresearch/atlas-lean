@@ -49,7 +49,8 @@ at the commit in `.github/autoform-ref`; where ATLAS needs something the
 format lacks, open an AutoformBot issue rather than diverge.
 
 The rules are normative: every graph PR is held against them, by its author
-and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
+and by its reviewers
+([Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs)).
 [Writing pages](#writing-pages),
 [Nodes still to expand](#nodes-still-to-expand),
 [Placing pages](#placing-pages) and [Cards](#cards) need a reader's judgment.

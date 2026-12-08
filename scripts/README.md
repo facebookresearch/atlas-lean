@@ -36,7 +36,7 @@ holds at 6 GiB each; on a shared machine, `ATLAS_AUDIT_WORKERS=N` sets the count
 Preflight also validates the semantic Lake target graph so the archived `v1/`
 package cannot enter the root build through a glob, dependency, or extra target.
 The approved `theorem_wanted` and `def_wanted` source forms are enforced in
-review using `REVIEWING.md` and the pull request checklist.
+review using `docs/contributing/reviewing.md` and the pull request checklist.
 
 For a read-only source/report inventory of the archived v1 books, see
 [`INVENTORY.md`](INVENTORY.md). It records historical metadata and source

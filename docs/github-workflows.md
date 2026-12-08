@@ -44,9 +44,9 @@ change. Here is what the automation does along it:
    the parts they care about. Depending on the repository's settings, some
    pull requests from forks, such as a first-time contributor's, wait for
    someone with write access to approve their workflow runs.
-2. **Someone else reviews it** against [REVIEWING.md](../REVIEWING.md), as
-   the figure shows. Someone with write access can also ask the AI reviewer,
-   Codex, for a review.
+2. **Someone else reviews it** against the
+   [review guide](contributing/reviewing.md), as the figure shows. Someone
+   with write access can also ask the AI reviewer, Codex, for a review.
 3. **It joins the merge queue.** Once it has the approvals it needs and its
    checks pass, someone with write access adds it to the queue
    ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)). GitHub tests it once

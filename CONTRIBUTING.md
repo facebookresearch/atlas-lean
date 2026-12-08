@@ -20,8 +20,8 @@ to help:
   ([Writing pages](docs/BLUEPRINT.md#writing-pages)). Search the open issues,
   then
   [report a page problem](https://github.com/facebookresearch/atlas-lean/issues/new?template=page-problem.yml);
-  [Mathematical faithfulness](REVIEWING.md#mathematical-faithfulness) lists
-  what to compare. The pull request that fixes it says `Closes #…`.
+  [Mathematical faithfulness](docs/contributing/reviewing.md#mathematical-faithfulness)
+  lists what to compare. The pull request that fixes it says `Closes #…`.
 - **Review an area against a source.** Each open
   [`source-review`](https://github.com/facebookresearch/atlas-lean/labels/source-review)
   issue names a source and the folders to start from: add the source's central
@@ -41,7 +41,7 @@ to help:
   workflows, [`AGENTS.md`](AGENTS.md) and the skills in `.agents/skills/`
   follow the steps below. A code owner (`.github/CODEOWNERS`) approves a
   change to `.github/`, the scripts the required checks run, `CONTRIBUTING.md`,
-  `docs/contributing/`, `docs/atlas-workflows.md`, `REVIEWING.md`,
+  `docs/contributing/` (the review guide included), `docs/atlas-workflows.md`,
   `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/` or `.autoform/`: these files
   steer CI, the automated reviews and the agents that work here.
   Agent-facing skills for work specific to ATLAS go in `.agents/skills/`.
@@ -506,7 +506,7 @@ Lean code follows the
 (`linter.mathlibStandardSet`) for the five production libraries, minus the
 linters it turns off by name, and turns the set off for the four test
 libraries. `PhyslibExt` also follows Physlib's conventions
-([Library roles](REVIEWING.md#library-roles)).
+([Library roles](docs/contributing/reviewing.md#library-roles)).
 
 ## Copyright headers
 Every Lean file starts with the Meta header:
