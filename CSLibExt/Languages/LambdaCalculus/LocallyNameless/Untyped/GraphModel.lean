@@ -77,46 +77,32 @@ theorem scottContinuous_eval (i : ℕ) : ScottContinuous fun bs : ℕ → Set �
   ext m
   simp [sSup_apply]
 
+/-- A map `F : α → ι → β` between complete lattices is Scott-continuous if every component
+`a ↦ F a i` is Scott-continuous. -/
+private theorem scottContinuous_pi {α ι β : Type*} [CompleteLattice α] [CompleteLattice β]
+    {F : α → ι → β} (hF : ∀ i, ScottContinuous fun a => F a i) : ScottContinuous F := by
+  refine ScottContinuous.of_map_sSup fun d hne hd => ?_
+  funext i
+  simp only [(hF i).map_sSup hne hd, sSup_image, iSup_apply]
+
 theorem scottContinuous_consEnv_right (v : Set ℕ) :
-    ScottContinuous (consEnv v) := by
-  refine ScottContinuous.of_map_sSup fun d hne _ => ?_
-  funext n
-  ext m
-  cases n with
-  | zero =>
-    obtain ⟨b, hb⟩ := hne
-    simp only [consEnv_zero, sSup_apply, Set.iSup_eq_iUnion, Set.mem_iUnion]
-    constructor
-    · intro hm
-      exact ⟨⟨_, ⟨b, hb, rfl⟩⟩, hm⟩
-    · rintro ⟨⟨_, ⟨c, _, rfl⟩⟩, hm⟩
-      exact hm
-  | succ n =>
-    simp only [consEnv_succ, sSup_apply, Set.iSup_eq_iUnion, Set.mem_iUnion]
-    constructor
-    · rintro ⟨⟨b, hb⟩, hm⟩
-      exact ⟨⟨_, ⟨b, hb, rfl⟩⟩, hm⟩
-    · rintro ⟨⟨_, ⟨b, hb, rfl⟩⟩, hm⟩
-      exact ⟨⟨b, hb⟩, hm⟩
+    ScottContinuous (consEnv v) :=
+  scottContinuous_pi fun n => by
+    cases n with
+    | zero => exact ScottContinuous.const v
+    | succ n => exact scottContinuous_eval n
 
 theorem scottContinuous_consEnv_left (bs : ℕ → Set ℕ) :
-    ScottContinuous fun v => consEnv v bs := by
-  refine ScottContinuous.of_map_sSup fun d hne _ => ?_
-  funext n
-  ext m
-  cases n with
-  | zero =>
-    simp only [consEnv_zero, sSup_apply, Set.iSup_eq_iUnion, Set.mem_iUnion, Set.sSup_eq_sUnion,
-      Set.mem_sUnion]
-    constructor
-    · rintro ⟨v, hv, hm⟩
-      exact ⟨⟨_, ⟨v, hv, rfl⟩⟩, hm⟩
-    · rintro ⟨⟨_, ⟨v, hv, rfl⟩⟩, hm⟩
-      exact ⟨v, hv, hm⟩
-  | succ n =>
-    obtain ⟨b, hb⟩ := hne
-    simp only [consEnv_succ, sSup_apply, Set.iSup_eq_iUnion, Set.mem_iUnion]
-    exact ⟨fun hm => ⟨⟨_, ⟨b, hb, rfl⟩⟩, hm⟩, fun ⟨⟨_, ⟨c, _, rfl⟩⟩, hm⟩ => hm⟩
+    ScottContinuous fun v => consEnv v bs :=
+  scottContinuous_pi fun n => by
+    cases n with
+    | zero => exact ScottContinuous.id
+    | succ n => exact ScottContinuous.const (bs n)
+
+/-- `graph : (Set ℕ → Set ℕ) → Set ℕ` is Scott-continuous for the pointwise order. -/
+private theorem scottContinuous_graph : ScottContinuous graph :=
+  ScottContinuous.of_map_sSup fun d _ _ => by
+    rw [graph_sSup, Set.sSup_eq_sUnion, Set.sUnion_image]
 
 /-- **Scott's continuity theorem for the graph model.** For every term `M` and valuation `ρ`
 of its free variables, the denotation of `M` is a Scott-continuous function of the values of its
@@ -129,14 +115,8 @@ theorem scottContinuous_denote (ρ : Var → Set ℕ) (M : Term Var) :
   | app M N ihM ihN =>
     exact (ihM.prodMk ihN).comp scottContinuous_app
   | abs M ih =>
-    have hG : ∀ v, ScottContinuous fun bs => denote ρ M (consEnv v bs) :=
-      fun v => (scottContinuous_consEnv_right v).comp ih
-    refine ScottContinuous.of_map_sSup fun d hne hd => ?_
-    have hv : ∀ v, denote ρ M (consEnv v (sSup d)) =
-        sSup ((fun bs => denote ρ M (consEnv v bs)) '' d) := fun v => (hG v).map_sSup hne hd
-    ext k
-    simp only [denote, graph, Set.mem_ofPred_eq, hv, Set.sSup_eq_sUnion, Set.mem_sUnion,
-      Set.mem_image, exists_exists_and_eq_and]
+    exact (scottContinuous_pi fun v => (scottContinuous_consEnv_right v).comp ih).comp
+      scottContinuous_graph
 
 /-- **Denotations are Scott-continuous in the free variables.** For every term `M` and valuation
 `bs` of its bound variables, the denotation of `M` is a Scott-continuous function of the
@@ -154,13 +134,7 @@ theorem scottContinuous_denote_fvar (M : Term Var) (bs : ℕ → Set ℕ) :
   | app M N ihM ihN =>
     exact ((ihM bs).prodMk (ihN bs)).comp scottContinuous_app
   | abs M ih =>
-    refine ScottContinuous.of_map_sSup fun d hne hd => ?_
-    have hv : ∀ v, denote (sSup d) M (consEnv v bs) =
-        sSup ((fun ρ => denote ρ M (consEnv v bs)) '' d) := fun v =>
-      (ih (consEnv v bs)).map_sSup hne hd
-    ext k
-    simp only [denote, graph, Set.mem_ofPred_eq, hv, Set.sSup_eq_sUnion, Set.mem_sUnion,
-      Set.mem_image, exists_exists_and_eq_and]
+    exact (scottContinuous_pi fun v => ih (consEnv v bs)).comp scottContinuous_graph
 
 theorem scottContinuous_denote_consEnv (ρ : Var → Set ℕ) (M : Term Var) (bs : ℕ → Set ℕ) :
     ScottContinuous fun v => denote ρ M (consEnv v bs) :=

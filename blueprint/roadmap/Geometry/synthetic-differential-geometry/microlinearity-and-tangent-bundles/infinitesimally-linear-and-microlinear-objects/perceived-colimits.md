@@ -18,13 +18,11 @@ $S\times X_j\to M$ extends uniquely to a map $S\times X\to M$.
 The definition does not require the original cocone to be a colimit in
 $\mathcal E$. An actual colimit cocone is always perceived in this sense.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

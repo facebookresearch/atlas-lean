@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/UpperCompositionFactorsKourovka11Problem57Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e19b2e7b7b4f7f818066b4ce29d96b0d8e0c9a07dad559420664e2da3b03fd27", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Move `IsCompositionFactor`, `IsUpperCompositionFactor`, `nonabelianUpperCompositionFactorsAnySet3` and `nonabelianUpperCompositionFactorsAnySet3_holds` to MathlibExt/GroupTheory/UpperCompositionFactorsKourovka11Problem57.lean and re-export them here. Import the proved module that holds the composition-factor definitions, and name it in the module documentation. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "990dc8da77353a386ce977eec24a08d0ce16c720573423d79c2f20c2770f240a"}
+  ]
+}
