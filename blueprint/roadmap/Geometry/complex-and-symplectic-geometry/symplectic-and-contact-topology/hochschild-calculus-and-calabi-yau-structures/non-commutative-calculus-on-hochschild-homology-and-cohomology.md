@@ -4,13 +4,13 @@ For a cohomologically unital $A_\infty$-category, Hochschild cohomology acts on 
 
 Let $\mathcal A$ be a small strictly (or cohomologically) unital $A_\infty$-category over a field $\mathbb K$. On cohomology $(HH^*(\mathcal A), HH_*(\mathcal A))$ (using cohomological grading on $CC_*(\mathcal A)$ so $|B| = -1$):
 
-1. **Cap product (contraction):** For every homogeneous $\phi \in CC^r(\mathcal A)$, inserting $\phi$ into a consecutive block of inputs of a cyclic chain and multiplying into the leading slot via $\mu$ defines a cochain map $\iota_\phi : CC_*(\mathcal A) \to CC_{*+r}(\mathcal A)$ descending to a left graded module action of $(HH^*(\mathcal A), \cup)$ on $HH_*(\mathcal A)$:
+1. **Cap product (contraction):** For every homogeneous $d_{CC}$-cocycle $\phi \in CC^r(\mathcal A)$, inserting $\phi$ into a consecutive block of inputs of a cyclic chain and multiplying into the leading slot via $\mu$ defines a cochain map $\iota_\phi : CC_*(\mathcal A) \to CC_{*+r}(\mathcal A)$ descending to a left graded module action of $(HH^*(\mathcal A), \cup)$ on $HH_*(\mathcal A)$:
 
 $$
 \iota_{\phi \cup \psi}(\alpha) = \iota_\phi(\iota_\psi(\alpha)), \qquad \iota_{1}(\alpha) = \alpha.
 $$
 
-2. **Lie derivative:** Applying $\phi$ to each position of a cyclic chain (including the leading slot) defines a degree-$(r-1)$ cochain map $L_\phi : CC_*(\mathcal A) \to CC_{*+r-1}(\mathcal A)$ descending to a graded Lie algebra action of $(HH^*(\mathcal A)[1], [\cdot, \cdot])$ on $HH_*(\mathcal A)$:
+2. **Lie derivative:** For such $\phi$, applying it to each position of a cyclic chain (including the leading slot) defines a degree-$(r-1)$ cochain map $L_\phi : CC_*(\mathcal A) \to CC_{*+r-1}(\mathcal A)$ descending to a graded Lie algebra action of $(HH^*(\mathcal A)[1], [\cdot, \cdot])$ on $HH_*(\mathcal A)$:
 
 $$
 [L_\phi, L_\psi] = L_{[\phi, \psi]}.

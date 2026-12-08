@@ -1,6 +1,6 @@
 # Hochschild cochain complex of an $A_\infty$-category
 
-The Hochschild cochain complex $CC^*(\mathcal A, \mathcal M)$ of an $A_\infty$-category with coefficients in a bimodule collects multilinear maps from composable morphism chains into the bimodule, with differential built from all higher compositions; for the diagonal bimodule, its cohomology $HH^*(\mathcal A)$ computes derived endomorphisms of the identity functor.
+The Hochschild cochain complex $CC^*(\mathcal A, \mathcal M)$ of an $A_\infty$-category with coefficients in a bimodule collects multilinear maps from composable morphism chains into the bimodule, with differential built from all higher compositions; for the diagonal bimodule of a cohomologically unital $A_\infty$-category, its cohomology $HH^*(\mathcal A)$ computes derived endomorphisms of the identity functor.
 
 Let $\mathcal A$ be a small $A_\infty$-category over a field $\mathbb K$ (or commutative ring $R$) and let $\mathcal M$ be an $(\mathcal A, \mathcal A)$-$A_\infty$-bimodule.
 
@@ -20,7 +20,7 @@ $$
 
 which satisfies $d_{CC}^2 = 0$ by the $A_\infty$-relations for $\mathcal A$ and $\mathcal M$.
 
-3. **Hochschild cohomology:** The cohomology $HH^*(\mathcal A, \mathcal M) = H^*(CC^*(\mathcal A, \mathcal M), d_{CC})$ is the **Hochschild cohomology** of $\mathcal A$ with coefficients in $\mathcal M$; for the diagonal bimodule $\mathcal M = \mathcal A_\Delta$, one writes $CC^*(\mathcal A) = CC^*(\mathcal A, \mathcal A_\Delta)$ and $HH^*(\mathcal A) = H^*(CC^*(\mathcal A))$, which is canonically quasi-isomorphic to $\hom_{\mathcal A\text{-}\mathcal A}(\mathcal A_\Delta, \mathcal A_\Delta)$.
+3. **Hochschild cohomology:** The cohomology $HH^*(\mathcal A, \mathcal M) = H^*(CC^*(\mathcal A, \mathcal M), d_{CC})$ is the **Hochschild cohomology** of $\mathcal A$ with coefficients in $\mathcal M$; for the diagonal bimodule $\mathcal M = \mathcal A_\Delta$, one writes $CC^*(\mathcal A) = CC^*(\mathcal A, \mathcal A_\Delta)$ and $HH^*(\mathcal A) = H^*(CC^*(\mathcal A))$, and, when $\mathcal A$ is cohomologically unital, $CC^*(\mathcal A)$ is canonically quasi-isomorphic to $\hom_{\mathcal A\text{-}\mathcal A}(\mathcal A_\Delta, \mathcal A_\Delta)$.
 
 ## Depends on
 

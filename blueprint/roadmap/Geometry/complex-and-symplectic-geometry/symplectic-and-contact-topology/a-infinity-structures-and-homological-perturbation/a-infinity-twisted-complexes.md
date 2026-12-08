@@ -17,7 +17,7 @@ Because $\delta_X$ is strictly lower-triangular on a finite direct sum of length
 3. **Pre-triangulated structure and $D(\mathcal A)$:** The category $\operatorname{Tw}(\mathcal A)$ of twisted complexes has morphism spaces $\hom_{\operatorname{Tw}(\mathcal A)}((X, \delta_X), (Y, \delta_Y)) = \hom_{\Sigma \mathcal A}(X, Y)$ and twisted operations
 
 $$
-\mu^d_{\operatorname{Tw}}(a_d, \dots, a_1) = \sum_{i_0, \dots, i_d \ge 0} \mu^{d + i_0 + \cdots + i_d}_{\Sigma \mathcal A}(\underbrace{\delta_{X_d}, \dots, \delta_{X_d}}_{i_d}, a_d, \dots, a_1, \underbrace{\delta_{X_0}, \dots, \delta_{X_0}}_{i_0}).
+\mu^d_{\operatorname{Tw}}(a_d, \dots, a_1) = \sum_{i_0, \dots, i_d \ge 0} \mu^{d + i_0 + \cdots + i_d}_{\Sigma \mathcal A}(\underbrace{\delta_{X_d}, \dots, \delta_{X_d}}_{i_d}, a_d, \underbrace{\delta_{X_{d-1}}, \dots, \delta_{X_{d-1}}}_{i_{d-1}}, a_{d-1}, \dots, a_1, \underbrace{\delta_{X_0}, \dots, \delta_{X_0}}_{i_0}).
 $$
 
 Then $\operatorname{Tw}(\mathcal A)$ is a cohomologically unital $A_\infty$-category closed under shifts and mapping cones $\operatorname{Cone}(c) = (X[1] \oplus Y, \delta_{\operatorname{Cone}})$ for closed degree-$0$ morphisms $c$, and $D(\mathcal A) = H^0(\operatorname{Tw}(\mathcal A))$ is a triangulated category.
