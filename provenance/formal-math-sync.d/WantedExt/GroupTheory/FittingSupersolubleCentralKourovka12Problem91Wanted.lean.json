@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FittingSupersolubleCentralKourovka12Problem91Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ec94b43d0a4edb8fc5bd9cba32e6b54286e47ccec9947f8779dfd2bffaeb7271", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f41d1eec385a72d78f6cf002cb4f0c767fc43f49fc69d9ac286a569222aaeba2"}
+  ]
+}

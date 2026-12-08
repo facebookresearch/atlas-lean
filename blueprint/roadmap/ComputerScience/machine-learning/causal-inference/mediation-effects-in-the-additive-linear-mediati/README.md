@@ -21,5 +21,5 @@
 - [Total effect in the linear mediation model](total-effect-eq.md)
 - [Natural direct effect in the linear mediation model](natural-direct-effect-eq.md)
 - [Natural indirect effect in the linear mediation model](natural-indirect-effect-eq.md)
-- [Without interaction the controlled direct effect is the natural direct effect](controlled-direct-effect-eq.md)
+- [Controlled direct effect in the linear mediation model](controlled-direct-effect-eq.md)
 - [Total effect is the sum of natural direct and indirect effects](total-effect-eq-add.md)
