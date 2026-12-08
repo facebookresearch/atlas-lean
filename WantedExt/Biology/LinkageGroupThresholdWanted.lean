@@ -55,8 +55,8 @@ def IsMinimumSpanningTree {M : Type*} [Fintype M] {n : ℕ}
 Bernoulli-half recombinant indicators. `HasLaw` includes almost-everywhere measurability.
 The recombinant count is the Hamming distance of the two Boolean genotype rows and has the
 binomial law with parameters `n` and `1/2`. For `0 ≤ δ < n/2`, its non-strict lower tail is at
-most `exp (-2 * (n/2 - δ)^2 / n)`. If a positive error tolerance satisfies the logarithmic
-calibration equation, the strict retained-edge event has probability at most that tolerance.
+most `exp (-2 * (n/2 - δ)^2 / n)`. If `0 < ε` and `-2 * (n/2 - δ)^2 / n = log ε`, then the
+probability that the Hamming distance is strictly below `δ` is at most `ε`.
 The admissible threshold implies a positive population size; no threshold existence is asserted.
 
 For a finite set of markers, clustering takes connected components after deleting edges of
