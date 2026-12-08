@@ -9,11 +9,13 @@ $$
 
 For example, for a safety invariant take $P$ to be the entry states, $N$ the bad states and $R$ the transition relation. Sample consistency is not correctness for the full target: the sample need not contain every entry, bad state or transition.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No separate prerequisite page; the objects used are specified above.
 
-## Proof depends on
+Proof prerequisites:
 
 Definition only.
 
