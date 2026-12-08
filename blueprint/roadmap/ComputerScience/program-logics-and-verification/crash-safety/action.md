@@ -1,3 +1,4 @@
 # Action
 
-A write can fail; a synchronization is a completed global disk sync.
+A disk action: $\mathrm{write}\ a\ r$ (write record `r` at address `a`) or `sync` (a global disk
+sync).
