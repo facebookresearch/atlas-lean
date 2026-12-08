@@ -23,25 +23,32 @@ namespace WantedExt.Biology.PenalizedGastricSourceReconstructionWanted
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators NNReal
 
-/-- Dipoles oriented along the organoaxial curve in a homogeneous volume conductor.
-The indexed angle is between the dipole orientation and its direction to the electrode. -/
+/-- The forward matrix of dipoles in a homogeneous volume conductor: for a conductivity $\sigma$ and
+$N \times D$ matrices $r$ of source–electrode distances and $\theta$ of angles (the angle between
+dipole $i$, oriented along the organoaxial curve, and its direction to electrode $n$), the entry
+$(n, i)$ is $\cos\theta_{n,i} / (4\pi\sigma r_{n,i}^2)$, and $0$ when $\sigma r_{n,i}^2 = 0$. -/
 noncomputable def forwardMatrix {N D : ℕ} (σ : ℝ)
     (r θ : Matrix (Fin N) (Fin D) ℝ) : Matrix (Fin N) (Fin D) ℝ :=
   fun n i => Real.cos (θ n i) / (4 * Real.pi * σ * r n i ^ 2)
 
-/-- Source activity obtained from the supplied basis and time-varying weights. -/
+/-- The source activity $X = H^{\mathsf T} W$ of a $K \times D$ basis matrix $H$ and a $K \times T$
+weight matrix $W$: the $D \times T$ matrix with $X_{i,t} = \sum_k H_{k,i} W_{k,t}$. -/
 noncomputable def sourceActivity {D K T : ℕ}
     (H : Matrix (Fin K) (Fin D) ℝ) (W : Matrix (Fin K) (Fin T) ℝ) :
     Matrix (Fin D) (Fin T) ℝ :=
   fun i t => (H.transpose.mulVec (fun k => W k t)) i
 
-/-- The initial difference is the initial weight, rather than zero. -/
+/-- The temporal first difference of a $K \times T$ weight matrix $W$ at weight $k$ and time $t$:
+$W_{k,0}$ at $t = 0$ (the initial difference is the initial weight, rather than zero) and
+$W_{k,t} - W_{k,t-1}$ for $t \ge 1$. -/
 noncomputable def temporalDifference {K T : ℕ} (W : Matrix (Fin K) (Fin T) ℝ)
     (k : Fin K) (t : Fin T) : ℝ :=
   if t.val = 0 then W k t
   else W k t - W k ⟨t.val - 1, lt_of_le_of_lt (Nat.sub_le t.val 1) t.isLt⟩
 
-/-- Tikhonov regularization with the source's choice of identity regularizer. -/
+/-- The Tikhonov penalty with the source's choice of identity regularizer $\Gamma = I$: the sum of
+the squared entries of a $K \times T$ weight matrix,
+$\sum_t \sum_k W_{k,t}^2 = \sum_t \|w(t)\|_2^2$. -/
 noncomputable def tikhonovPenalty {K T : ℕ} (W : Matrix (Fin K) (Fin T) ℝ) : ℝ :=
   ∑ t, ∑ k, W k t ^ 2
 
@@ -49,11 +56,15 @@ noncomputable def tikhonovPenalty {K T : ℕ} (W : Matrix (Fin K) (Fin T) ℝ) :
 noncomputable def lassoPenalty {K T : ℕ} (W : Matrix (Fin K) (Fin T) ℝ) : ℝ :=
   ∑ t, ∑ k, |W k t|
 
-/-- Gaussian random-walk regularization, including the initial squared norm. -/
+/-- The Gaussian random-walk penalty, including the initial squared norm:
+$\sum_t \sum_k d_k(t)^2 = \|w(0)\|_2^2 + \sum_{t \ge 1} \|w(t) - w(t-1)\|_2^2$, where $d$ is the
+temporal difference (`temporalDifference`). -/
 noncomputable def randomWalkPenalty {K T : ℕ} (W : Matrix (Fin K) (Fin T) ℝ) : ℝ :=
   ∑ t, ∑ k, temporalDifference W k t ^ 2
 
-/-- Group sparsity of temporal differences, grouped by weight across all times. -/
+/-- The group-sparsity penalty of temporal differences, one group per weight across all times:
+$\sum_k \big(\sum_t d_k(t)^2\big)^{1/2}$, where $d$ is the temporal difference
+(`temporalDifference`: $d_k(0) = W_{k,0}$ and $d_k(t) = W_{k,t} - W_{k,t-1}$ for $t \ge 1$). -/
 noncomputable def groupDifferencePenalty {K T : ℕ}
     (W : Matrix (Fin K) (Fin T) ℝ) : ℝ :=
   ∑ k, Real.sqrt (∑ t, temporalDifference W k t ^ 2)
@@ -66,7 +77,12 @@ noncomputable def penalty {K T : ℕ} (p : Fin 4) (W : Matrix (Fin K) (Fin T) �
   | 2 => randomWalkPenalty W
   | _ => groupDifferencePenalty W
 
-/-- The squared Euclidean residual summed over the observation times, plus the penalty. -/
+/-- The penalized objective of a $K \times T$ weight matrix $W$, for observations $Y$
+($N \times T$), a forward matrix $A$ ($N \times D$), a basis $H$ ($K \times D$), a coefficient
+$\lambda$ and a penalty index $p$:
+$\sum_t \sum_n \big(Y_{n,t} - (A H^{\mathsf T} W)_{n,t}\big)^2 + \lambda\, \mathrm{penalty}_p(W)$,
+the squared Euclidean residual summed over the observation times plus $\lambda$ times the selected
+penalty. -/
 noncomputable def objective {N D K T : ℕ}
     (Y : Matrix (Fin N) (Fin T) ℝ) (A : Matrix (Fin N) (Fin D) ℝ)
     (H : Matrix (Fin K) (Fin D) ℝ) (lam : ℝ) (p : Fin 4)
