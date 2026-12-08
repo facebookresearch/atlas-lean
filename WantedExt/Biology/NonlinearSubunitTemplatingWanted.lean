@@ -35,7 +35,11 @@ def physicalStates (p : TemplateParams) : Set TemplateState :=
   {z | 0 ≤ z.1 ∧ 0 ≤ z.2.1 ∧ 0 ≤ z.2.2.1 ∧
     0 ≤ z.2.2.2 - p.x 0 * z.2.2.1}
 
-/-- System (9), in the coordinates `(V, S, U, P)`. -/
+/-- The vector field of the template-assistance model (System (9) of Lemarre, Pujo-Menjouet and
+Sindi, J. Math. Biol. 78 (2019)) at `(V, S, U, P)`:
+`(λ - γV - ρVf(S) + ωS, ρVf(S) - (ω + δ)S - τSU + βx₀²U, βP - (μ + 2βx₀)U, τSU - βx₀²U - μP)`,
+where `τ, β, μ, x₀` are the single strain's recruitment, breakage, clearance and nucleus-size
+parameters. -/
 noncomputable def templateField (p : TemplateParams) (f : ℝ → ℝ)
     (z : TemplateState) : TemplateState :=
   let V := z.1
