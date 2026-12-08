@@ -9,3 +9,11 @@ A cue can predict an outcome, an example can stand for a category, and a studied
 - [Bayesian generalization](bayesian-generalization-function.md): ask how positive examples were chosen before updating the hypotheses.
 - [The size principle](size-principle-likelihood-ratio.md): compare the odds of two compatible hypotheses as the same sampling scheme is repeated.
 - **Graduate.** [Generalization as asymmetric similarity](bayesian-generalization-ratio-model.md): test whether generalizing from one object to another is unchanged when their roles are reversed.
+- [Prediction Error](prediction-error.md)
+- [Simultaneous Update](simultaneous-update.md)
+
+- [False Alarm Rate](false-alarm-rate.md)
+
+- [Hit Rate](hit-rate.md)
+
+- [Normal Score](normal-score.md)
