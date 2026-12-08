@@ -29,7 +29,10 @@ example : (run 16 prog (fun _ _ _ => 0) 5).halted = true := by decide
 example : (run 16 prog (fun _ _ _ => 0) 9).pc = 4 := by decide
 
 -- Input reads use the site and slot held in two registers.
-example : (step 16 [.input 0 .rowCount 1 1] (fun f _ _ => if f = .rowCount then 3 else 0)
-    initial).registers 0 = 3 := by decide
+private def readRows : InputField → ℕ → ℕ → ℕ
+  | .rowCount, _, _ => 3
+  | _, _, _ => 0
+
+example : (step 16 [.input 0 .rowCount 1 1] readRows initial).registers 0 = 3 := by decide
 
 end CSLibExtTest.Computability.Machines.MECWordRAM
