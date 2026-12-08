@@ -136,7 +136,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             "scripts/test_check_blueprint_site_navigation.py", "scripts/test_site_chrome.py",
             "scripts/test_blueprint_workflow.py", "scripts/test_blueprint_taxonomy.py",
             "scripts/test_build_mathlib_pages.py", "scripts/test_pack_pages_site.py", "scripts/test_cards.py",
-            "scripts/test_card_pages.py",
+            "scripts/test_card_pages.py", "scripts/test_check_pages.py",
             # The documents the build reads: the importer's tests compare the JSON schemas of the first with the
             # importer's, and the Mathlib layer job copies the second into its artifact.
             "docs/mathgraph-import.md", "docs/mathlib-layer.md",
@@ -1450,12 +1450,12 @@ class GraphSyncWorkflowTests(unittest.TestCase):
 
     def run_check(self, status: int, report: str | None = None, extra: str = "", fix_fetch: str = "refs/heads/main",
                   changed: str | None = None, event: str = "pull_request", lean: bool = True, existing: str = "",
-                  removed: str = ""):
+                  removed: str = "", step: str = "Check that the graph is in step with the Lean"):
         """Run the check's step with a uv that prints a verdict, writes *report* as the check's JSON report, if any,
         and exits with *status*, in a repository whose HEAD changes the files *changed* names, beside a README and,
         when *lean*, a Lean file, and deletes those *removed* names, from the commit BASE names, which holds the files
-        *existing* and *removed* name; with a git that fails when *changed* is None. Returns the result, the job
-        summary and the arguments uv got."""
+        *existing* and *removed* name; with a git that fails when *changed* is None. *step* names the step run.
+        Returns the result, the job summary and the arguments uv got."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
@@ -1485,11 +1485,14 @@ class GraphSyncWorkflowTests(unittest.TestCase):
             (root / "report.json").write_text(report)
         (root / "bin" / "uv").write_text(f'#!/bin/sh\necho "$@" > uv-arguments\necho "In step: no"\necho "error: a link" >&2\n'
                                         'printf "%s" "${UV_EXTRA:-}"\n'
-                                        f'[ -f report.json ] && cp report.json build/graph-sync.json\nexit {status}\n')
+                                        # The report goes where the step's --report names it.
+                                        'out=""; prev=""\n'
+                                        'for a in "$@"; do [ "$prev" = --report ] && out="$a"; prev="$a"; done\n'
+                                        f'[ -f report.json ] && cp report.json "$out"\nexit {status}\n')
         (root / "bin" / "uv").chmod(0o755)
         summary = root / "summary.md"
         result = subprocess.run(
-            ["bash", "-c", self.steps["Check that the graph is in step with the Lean"]["run"]], cwd=root, text=True,
+            ["bash", "-c", self.steps[step]["run"]], cwd=root, text=True,
             capture_output=True, env={**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "BASE": base,
                                       "AUTOFORM_SOURCE": "https://example.invalid/autoform.git", "AUTOFORM_REF": "a" * 40,
                                       "GITHUB_STEP_SUMMARY": str(summary), "UV_EXTRA": extra, "FIX_FETCH": fix_fetch,
@@ -1617,6 +1620,51 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                 self.assertIn('--base "$(git merge-base FETCH_HEAD HEAD)"', summary)
                 self.assertIn("    In step: no\n", summary)
                 self.assertNotIn("for the reviewer to check", summary)
+
+    def test_the_page_check_only_reports_and_keeps_its_report(self):
+        # The scoped page check (docs/BLUEPRINT.md, Checking a pull request's pages) runs beside the sync's, with the
+        # same packages, from the base it compares with, and cannot fail the job.
+        step = self.steps["Check the pages the change touches"]
+        self.assertEqual(step["continue-on-error"], "true")
+        self.assertIn('python scripts/check_pages.py --base "$BASE" --head HEAD', step["run"])
+        self.assertIn("--report build/check-pages.json", step["run"])
+        sync = self.steps["Check that the graph is in step with the Lean"]["run"]
+        self.assertEqual(re.findall(r"--with (\S+)", step["run"]), re.findall(r"--with (\S+)", sync))
+        names = [each.get("name") for each in self.job["steps"]]
+        self.assertLess(names.index("Find the base commit"), names.index("Check the pages the change touches"))
+        self.assertLess(names.index("Check the pages the change touches"), names.index("Keep the report"))
+        self.assertIn("build/check-pages.json", self.steps["Keep the report"]["with"]["path"])
+
+    def test_the_page_checks_output_can_neither_issue_a_command_nor_end_the_summary_block(self):
+        if shutil.which("jq") is None:
+            self.skipTest("jq is not installed")
+        step = "Check the pages the change touches"
+        self.assertEqual(self.steps[step]["timeout-minutes"], "10")
+        found = '{"schema": "atlas-check-pages/v1", "error_count": 2}'
+        # Exit 1 is findings only with a report that has them; else, as a crash before the check starts, the check
+        # could not run.
+        for status, report, said, exit in ((0, None, "would find no error", 0),
+                                           (1, found, "would find these errors", 1),
+                                           (1, None, "could not run (exit 2)", 2),
+                                           (1, '{"schema": "atlas-check-pages/v1", "error_count": 0}',
+                                            "could not run (exit 2)", 2),
+                                           (2, None, "could not run (exit 2)", 2)):
+            with self.subTest(status=status, report=report):
+                result, summary, arguments = self.run_check(status, report, extra="::error::forged\n```\n# Heading",
+                                                            step=step)
+                self.assertEqual(result.returncode, exit)
+                self.assertEqual(arguments[arguments.index("python"):],
+                                 ["python", "scripts/check_pages.py", "--base", "b" * 40, "--head", "HEAD", "--report",
+                                  "build/check-pages.json"])
+                lines = result.stdout.splitlines()
+                start = next(number for number, line in enumerate(lines) if line.startswith("::stop-commands::"))
+                token = lines[start].removeprefix("::stop-commands::")
+                self.assertTrue(token.startswith("check-pages-") and len(token) > len("check-pages-") + 16, token)
+                self.assertTrue(start < lines.index("::error::forged") < lines.index(f"::{token}::"))
+                self.assertIn(said, summary)
+                self.assertTrue(all(line.startswith("    ") or not line.strip() or line.startswith(("###", "The "))
+                                    for line in summary.splitlines()), summary)
+                self.assertEqual("::warning title=Pages::" in result.stdout, exit != 0)
 
     def test_the_graph_files_it_reads_are_the_syncs(self):
         # Whether a pull request is a graph pull request turns on the graph files it changes: the step names them as

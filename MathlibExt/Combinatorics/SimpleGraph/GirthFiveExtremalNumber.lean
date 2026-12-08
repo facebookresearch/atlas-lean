@@ -12,7 +12,7 @@ Portions of this file are adapted from:
 `SqueezeBench/Problems/ExGirthFive/Def.lean` and `SqueezeBench/Problems/ExGirthFive/README.md`
 (leansolving/SqueezeBench, commit e2e19eef093a77882da57f348def029533ec2d5e):
 the extremal-number definition and the statement of its value at fifty vertices.
-Copyright the SqueezeBench contributors.
+The source files and the applicable license files name no copyright holder.
 Authors: P. Manrique, H. Xia, S. Szeider.
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

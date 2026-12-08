@@ -15,6 +15,7 @@ Matchings and factors in graphs, stable matchings, and flows in networks, includ
 - [Paths carrying a flow](paths-carrying-a-flow/README.md)
 - [Petersen's theorem](petersen-s-theorem/README.md)
 - [Stable marriage problem](stable-marriage-problem/README.md)
+- [Weighted multiway cuts](weighted-multiway-cuts/README.md)
 - [Strong thin spanning trees in multigraphs](strong-thin-spanning-trees.md)
 - [Deterministic polynomial-bit construction of strong thin trees](deterministic-bit-construction-of-strong-thin-trees.md)
 - [Properties of the Top Trading Cycles Mechanism](top-trading-cycles-mechanism-properties/README.md)
