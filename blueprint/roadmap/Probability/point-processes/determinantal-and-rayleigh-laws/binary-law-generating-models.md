@@ -6,23 +6,25 @@
 >
 > $$g_{\mu}(z) = \int z^S d\mu(S) = \sum_{S \subseteq [n]} \mu(S)z^S, \quad z = (z_1, \dots, z_n), \quad z^S := \prod_{i \in S} z_i,$$
 
-(§2.1, pp. 4–5), and
+(§2.1, pp. 4–5),
 
-> Definition 2.9. A polynomial $f \in \mathbb{C}[z_1, \dots, z_n]$ is called stable if $f(z_1, \dots, z_n) \neq 0$ whenever $\mathfrak{Im}(z_j) > 0$ for $1 \le j \le n$. A stable polynomial with all real coefficients is called real stable.
->
-> Definition 2.10. A measure $\mu \in \mathfrak{P}_n$ is called strongly Rayleigh if its generating polynomial $g_{\mu} \in \mathcal{P}_n$ is (real) stable.
+> A polynomial $f \in \mathbb{C}[z_1, \dots, z_n]$ is called stable if $f(z_1, \dots, z_n) \neq 0$ whenever $\mathfrak{Im}(z_j) > 0$ for $1 \le j \le n$. A stable polynomial with all real coefficients is called real stable.
 
-(p. 9), and, for a countably infinite index set,
+(Definition 2.9, p. 9), and
 
-> Definition 2.13. Let $\mu$ be a probability measure on $2^E$, where $E$ is a countably infinite set satisfying (A): for all $x \in E$ the set $\{T \in 2^E : x \in T\}$ is measurable. Let $\mathcal{P}$ be a property defined for measures on power-sets of finite sets. We say that $\mu$ has property $\mathcal{P}$ provided that the projection of $\mu$ to all finite subsets of $E$ has property $\mathcal{P}$.
+> A measure $\mu \in \mathfrak{P}_n$ is called strongly Rayleigh if its generating polynomial $g_{\mu} \in \mathcal{P}_n$ is (real) stable.
 
-(pp. 10–11).
+(Definition 2.10, p. 9), and, for a countably infinite index set,
+
+> Let $\mu$ be a probability measure on $2^E$, where $E$ is a countably infinite set satisfying […] for all $x \in E$ the set $\{T \in 2^E : x \in T\}$ is measurable. Let $\mathcal{P}$ be a property defined for measures on power-sets of finite sets. We say that $\mu$ has property $\mathcal{P}$ provided that the projection of $\mu$ to all finite subsets of $E$ has property $\mathcal{P}$.
+
+(Definition 2.13, pp. 10–11; the elision is the condition's label "(A):").
 
 **Determinantal laws.** Lyons defines:
 
-> suppose that $E$ is a finite or countable set and that $Q$ is an $E \times E$ matrix. For a subset $A \subseteq E$, let $Q{\restriction}A$ denote the submatrix of $Q$ whose rows and columns are indexed by $A$. If $S$ is a random subset of $E$ with the property that for all finite $A \subseteq E$, we have $\mathbf{P}[A \subseteq S] = \det(Q{\restriction}A)$, (1.1) then we call $\mathbf{P}$ a determinantal probability measure.
+> suppose that $E$ is a finite or countable set and that $Q$ is an $E \times E$ matrix. For a subset $A \subseteq E$, let $Q{\restriction}A$ denote the submatrix of $Q$ whose rows and columns are indexed by $A$. If $S$ is a random subset of $E$ with the property that for all finite $A \subseteq E$, we have $\mathbf{P}[A \subseteq S] = \det(Q{\restriction}A)$, […] then we call $\mathbf{P}$ a determinantal probability measure.
 
-(§1), and
+(§1, equation (1.1), whose label is elided), and
 
 > We call $Q$ a positive contraction if $Q$ is a self-adjoint operator on $\ell^2(E)$ such that for all $u \in \ell^2(E)$, we have $0 \le (Qu, u) \le (u, u)$.
 
@@ -46,9 +48,9 @@
 
 — R. Lyons, "Determinantal probability measures", §1.
 
-> Proposition 3.5. Suppose that $\mu$ is a determinantal measure on $2^{[n]}$ whose corresponding matrix is a positive contraction. Then $\mu$ is strongly Rayleigh.
+> Suppose that $\mu$ is a determinantal measure on $2^{[n]}$ whose corresponding matrix is a positive contraction. Then $\mu$ is strongly Rayleigh.
 
-— J. Borcea, P. Brändén and T. M. Liggett, arXiv:0707.2340v2, p. 18.
+— J. Borcea, P. Brändén and T. M. Liggett, arXiv:0707.2340v2, Proposition 3.5, p. 18.
 
 ## Depends on
 
