@@ -164,7 +164,7 @@ private theorem testV_one (t : ℝ) : (testS *ᵥ testV t) 1 = 0 := by
 private theorem testX_hasDeriv : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ i,
     HasDerivWithinAt (fun s => testX s i) ((testS *ᵥ testV t) i)
       (Set.Icc 0 1) t := by
-  intro t ht
+  intro t _
   rw [Fin.forall_fin_two]
   constructor
   · rw [testV_zero]
@@ -372,7 +372,7 @@ private theorem testV2_one (t : ℝ) : (testS2 *ᵥ testV2 t) 1 = 2 := by
 private theorem testX2_hasDeriv : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ i,
     HasDerivWithinAt (fun s => testX2 s i) ((testS2 *ᵥ testV2 t) i)
       (Set.Icc 0 1) t := by
-  intro t ht
+  intro t _
   rw [Fin.forall_fin_two]
   constructor
   · rw [testV2_zero]
