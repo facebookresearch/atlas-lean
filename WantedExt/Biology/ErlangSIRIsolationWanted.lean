@@ -20,21 +20,29 @@ open MeasureTheory Set
 /-- Cumulative infectious-stage coordinates: `x 0 = S` and `x i.succ = Y_{i+1}`. -/
 abbrev State (n : ℕ) := Fin (n + 1) → ℝ
 
-/-- The controlled cumulative SIR field, with `μ = n * γ` and predecessor `Y₀ = 0`.
+/-- The controlled cumulative SIR field, with `S = x 0`, `Yₖ = x k` (so `Yₙ = x (Fin.last n)`),
+`μ = n * γ` and predecessor `Y₀ = 0`: `S' = -β * S * Yₙ` and
+`Yₖ' = β * S * Yₙ - u * Yₖ - μ * (Yₖ - Yₖ₋₁)` for `k = 1, …, n`.
 For the first infectious coordinate this gives `Y₁' = β * S * Yₙ - (μ + u) * Y₁`. -/
 noncomputable def field (n : ℕ) (β γ u : ℝ) (x : State n) : State n :=
   Fin.cases (-β * x 0 * x (Fin.last n)) fun i =>
     β * x 0 * x (Fin.last n) - u * x i.succ -
       (n : ℝ) * γ * (x i.succ - if i.val = 0 then 0 else x i.castSucc)
 
-/-- Isolation effort and new infections per unit time. -/
+/-- The running cost `A * u + β * S * Yₙ`, with `S = x 0` and `Yₙ = x (Fin.last n)`: the
+isolation effort `u` weighted by `A`, the cost of isolation per unit time relative to the cost
+of one new infection, plus the new infections per unit time `β * S * Yₙ`. -/
 noncomputable def runningCost (n : ℕ) (β A u : ℝ) (x : State n) : ℝ :=
   A * u + β * x 0 * x (Fin.last n)
 
-/-- A bounded `L¹` control, its Carathéodory trajectory, and its finite first extinction time.
-Bounds hold almost everywhere, as appropriate for `L¹` controls. `IsLeast` specifies the
-infimum of the hitting set together with attainment, excluding an empty hitting set.
-Integrability of the field and cost excludes totalized nonintegrable integrals. -/
+/-- The control `u`, its trajectory `x` and the time `T` are admissible: `0 < T`; `u` is
+integrable on `[0, T]` with `0 ≤ u t ≤ u_max` for almost every `t ∈ [0, T]`; `x` is continuous
+on `[0, T]` with `x 0 = x₀`, the field `field n β γ (u t) (x t)` is integrable on `[0, T]`, and
+`x t = x₀ + ∫ s in 0..t, field n β γ (u s) (x s)` for every `t ∈ [0, T]` (a Carathéodory
+trajectory); `T` is the least `t ≥ 0` with `x t (Fin.last n) = ε` (the first extinction time,
+attained); and `runningCost n β A (u t) (x t)` is integrable on `[0, T]`.
+`IsLeast` specifies the infimum of the hitting set together with attainment, excluding an empty
+hitting set. Integrability of the field and cost excludes totalized nonintegrable integrals. -/
 def IsAdmissible (n : ℕ) (β γ u_max A ε : ℝ) (x₀ : State n)
     (u : ℝ → ℝ) (x : ℝ → State n) (T : ℝ) : Prop :=
   0 < T ∧
@@ -47,7 +55,9 @@ def IsAdmissible (n : ℕ) (β γ u_max A ε : ℝ) (x₀ : State n)
     IsLeast {t : ℝ | 0 ≤ t ∧ x t (Fin.last n) = ε} T ∧
     IntervalIntegrable (fun t => runningCost n β A (u t) (x t)) volume 0 T
 
-/-- Total isolation and infection cost up to the control's own extinction time. -/
+/-- The total cost `∫ t in 0..T, (A * u t + β * S t * Yₙ t)`, the interval integral from `0` to
+`T` of `runningCost` along the control `u` and the trajectory `x`, with `S t = x t 0` and
+`Yₙ t = x t (Fin.last n)`. In `IsAdmissible`, `T` is the control's own extinction time. -/
 noncomputable def cost (n : ℕ) (β A : ℝ) (u : ℝ → ℝ) (x : ℝ → State n) (T : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..T, runningCost n β A (u t) (x t)
 
