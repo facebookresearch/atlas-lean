@@ -1,6 +1,6 @@
 # Asymptotics of the hybrid incentive cost
 
-**Setting.** Take the finite-population model and the hybrid cost $E_{\mathrm{mix}}(\theta)$ of [hybrid reward–punishment incentives](hybrid-incentive-cost-and-cooperation-threshold.md), with population size $N$, selection intensity $\beta$, payoff difference $\delta < 0$ and efficiency ratios $a, b > 0$. Define
+**Setting.** Take the finite-population model and the hybrid cost $E_{\mathrm{mix}}(\theta)$ of [hybrid reward–punishment incentives](fixation-ratio-and-cooperation-threshold.md), with population size $N$, selection intensity $\beta$, payoff difference $\delta < 0$ and efficiency ratios $a, b > 0$. Define
 
 $$H_{N,a,b} = \sum_{j=1}^{N-1}\frac{1}{j(N-j)}\min\Big(\frac{j}{a}, \frac{N-j}{b}\Big).$$
 
@@ -31,7 +31,8 @@ and for the public goods game $c$ is replaced by $c(1 - r/n)$.
 
 ## Depends on
 
-- [Hybrid reward–punishment incentives and the cooperation threshold](hybrid-incentive-cost-and-cooperation-threshold.md)
+- [Fixation ratio and cooperation threshold](fixation-ratio-and-cooperation-threshold.md)
+- [Hybrid incentives are cheaper than pure ones](hybrid-incentives-are-cheaper-than-pure-ones.md)
 
 ## Proof depends on
 
