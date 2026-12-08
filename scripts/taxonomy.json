@@ -25500,6 +25500,7 @@
   "WantedExt/Biology/BrayCurtisWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Variant edges in bidirected pangenome graphs"},
   "WantedExt/Biology/BronchialMucusBalanceWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/BurstingMasterEquationWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Linear noise approximation"},
+  "WantedExt/Biology/CMJImmigrationLawsWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models"},
   "WantedExt/Biology/CPMAWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/CRISPRVirusInvasionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/CahnHilliardTumorGrowthWanted": {"to": "Biology/population-dynamics", "title": "Phase-field models of tumor growth"},
