@@ -25639,6 +25639,7 @@
   "WantedExt/Biology/PerfectPhylogenyMixtureWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Nested perfect phylogeny mixtures"},
   "WantedExt/Biology/PeristimulusTimeHistogramWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/PerturbedLaplacianInverseWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Monotone systems and sign consistency"},
+  "WantedExt/Biology/PhageTherapyWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/PhaseFreeIBDWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
   "WantedExt/Biology/PhaseTypeSpeciationWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Phase-type diversification models"},
   "WantedExt/Biology/PhenotypePartitionBayesFactorWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
