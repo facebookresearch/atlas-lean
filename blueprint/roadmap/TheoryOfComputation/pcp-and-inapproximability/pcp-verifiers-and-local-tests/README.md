@@ -21,4 +21,5 @@
 - [Query Trace](query-trace.md)
 - [Uniform Seed Information](uniform-seed-information.md)
 - [Blr Local Test](blr-local-test.md)
+- [Local test identities](local-test-wanted.md)
 - [Interactive proofs with perfect completeness and perfect soundness](perfect-soundness-ip.md)
