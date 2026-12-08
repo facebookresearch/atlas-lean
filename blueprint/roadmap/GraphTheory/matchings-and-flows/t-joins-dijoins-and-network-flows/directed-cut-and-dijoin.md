@@ -8,14 +8,6 @@ Let $D = (V, A)$ be a finite directed graph (assuming $D$ is weakly connected wh
 2. An arc subset $J \subseteq A$ is a **dijoin** (or **directed cut cover**) if $J \cap \delta^{\mathrm{in}}(U) \ne \emptyset$ for every directed cut $\delta^{\mathrm{in}}(U)$ of $D$.
 3. Equivalently, when $D$ is weakly connected, $J \subseteq A$ is a dijoin if and only if contracting every arc of $J$ (equivalently, adding the reverse of every arc in $J$) yields a strongly connected directed graph.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - C. L. Lucchesi and D. H. Younger, "A minimax theorem for directed graphs", *Journal of the London Mathematical Society* (2) 17(3) (1978), 369–374, <https://doi.org/10.1112/jlms/s2-17.3.369>

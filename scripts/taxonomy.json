@@ -28119,6 +28119,7 @@
   "WantedExt/GraphTheory/CycleWithTripleNeighbourErdosProblem916Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cycles with chords"},
   "WantedExt/GraphTheory/DegreeThreeCriticalCyclesErdosProblem815Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cycles in degree 3-critical graphs"},
   "WantedExt/GraphTheory/DenseNeighbourhoodTuranErdosProblem1079Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán density of complete graphs"},
+  "WantedExt/GraphTheory/DirectedCutDijoinWanted": {"to": "GraphTheory/matchings-and-flows", "title": "T-joins, dijoins, arborescences, and multicommodity flows"},
   "WantedExt/GraphTheory/DisjointPathsEdgeCountErdosProblem915Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Menger's theorem"},
   "WantedExt/GraphTheory/DisjointQuadrilateralsMinDegreeErdosProblem577Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cycles in dense graphs"},
   "WantedExt/GraphTheory/DisjointSpanningTreesHamiltonianOpenGardenProblem567Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Hamiltonian cycles"},
