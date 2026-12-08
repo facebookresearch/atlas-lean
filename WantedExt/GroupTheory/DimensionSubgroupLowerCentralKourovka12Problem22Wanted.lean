@@ -28,8 +28,9 @@ namespace MathlibExt.GroupTheory.DimensionSubgroupLowerCentralKourovka12Problem2
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.22 (N. D.
-Gupta, Yu. V. Kuz'min). UnsolvedMath record UM-00700841 (`KOU-12.22`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Gupta, Yu. V. Kuz'min). UnsolvedMath record UM-00700841 (`KOU-12.22`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `Δ(G)` is the `ℤ`-span of the `g - 1` in `MonoidAlgebra ℤ G` and `Δⁿ` its `n`-th power as a
 `ℤ`-submodule, the span of `n`-fold products, which is the two-sided ideal power. `γ_n(G)` is `(⊤ :

@@ -27,7 +27,7 @@ $$
 
 *Form in the precursor level.* The source also writes the optimum in terms of the optimal precursor level $p^*_{\mathrm{opt}}$ as $\alpha^*_{\mathrm{opt}}=p^*_{\mathrm{opt}}\big/\bigl(p^*_{\mathrm{opt}}+\frac{K}{K+p^*_{\mathrm{opt}}}(1+p^*_{\mathrm{opt}})\bigr)$ and $\mu^*_{\mathrm{opt}}=p^{*2}_{\mathrm{opt}}/(p^{*2}_{\mathrm{opt}}+2Kp^*_{\mathrm{opt}}+K)$ (its Eq. (23)).
 
-*Terminology.* The source calls the steady state at $\alpha^*_{\mathrm{opt}}$ the growth-optimal steady state. It also reports, from a plot of the steady-state growth rate against $\alpha$ at specific parameter values, that the maximal growth rate is attained for a unique $\alpha$; uniqueness is not part of this page, nor is stability.
+*Terminology.* The source calls the steady state at $\alpha^*_{\mathrm{opt}}$ the optimal steady state, the steady state leading to the optimal growth rate; this page calls it the growth-optimal steady state. It also reports, from a plot of the steady-state growth rate against $\alpha$ at specific parameter values, that the maximal growth rate is attained for a unique $\alpha$; uniqueness is not part of this page, nor is stability.
 
 ## Sources
 
