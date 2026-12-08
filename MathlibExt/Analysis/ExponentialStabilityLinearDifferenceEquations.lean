@@ -27,7 +27,7 @@ that strictly exceeds all eigenvalue moduli; finite-dimensional norm comparison
 transfers the bounds to arbitrary matrix norms.
 
 Source: E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional
-Systems*, 2nd ed., Springer, 1998, Appendix C.5, Proposition C.5.1(2) and its proof,
+Systems*, 2nd ed., Springer, 1998, Appendix C.5, Proposition C.5.1(2),
 Definition C.5.2, pp. 491–492.
 -/
 
