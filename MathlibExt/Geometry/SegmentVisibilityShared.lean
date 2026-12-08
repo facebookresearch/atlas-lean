@@ -44,7 +44,7 @@ closed region bounded by it, and quantifying over it avoids that theorem).
 `seg` and `SegAdj` repeat, under the same names and with the same bodies, the definitions in
 `OpenConjectures.ComputerScience.AMR131Problem15`, and `edge`, `IsSimplePolygon` and `IsRegion`
 those in `OpenConjectures.Geometry.AMR131Problem36` (round-1 entries for the same problem list):
-`WantedExt` cannot import `OpenConjectures`. `edge` and `IsSimplePolygon` live in
+this repository's libraries cannot import `OpenConjectures`. `edge` and `IsSimplePolygon` live in
 `MathlibExt.Geometry.SegmentVisibilitySharedDefs`, in this namespace, so that proofs can import
 them.
 -/
