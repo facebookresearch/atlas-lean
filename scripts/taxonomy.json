@@ -25436,6 +25436,7 @@
   "WantedExt/Biology/CumomerCascadeIsomorphicPathsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Cumomer labeling networks"},
   "WantedExt/Biology/CycleKLWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Information geometry of gradient flow systems"},
   "WantedExt/Biology/DDCFixationChainWanted": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
+  "WantedExt/Biology/DStatisticCLTWanted": {"to": "Biology/population-structure/f-statistics", "title": "ABBA–BABA test and f-statistic estimators"},
   "WantedExt/Biology/DeNovoEvolutionaryRescueWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/DegradeAndFireSynchronyWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Cyclic repressor ring oscillators"},
   "WantedExt/Biology/DegreeStructuredNextGenerationMatrixWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
