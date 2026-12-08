@@ -25664,6 +25664,7 @@
   "WantedExt/Biology/KmerCompositionalDiversityWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/KolmogorovSmirnovBettiWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/KosambiMapFunctionWanted": {"to": "Biology/population-genetics", "title": "Linkage disequilibrium and Haldane's map function"},
+  "WantedExt/Biology/LTFHAssociationStatisticWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/LaminarPatternsWanted": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
   "WantedExt/Biology/LaplacianDynamicsMatrixTreeWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/LassosumWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
