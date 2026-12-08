@@ -20,9 +20,11 @@ $$E_{f,A} = \frac{\phi_{f,A}/\phi_f}{M_A/M},$$
 
 and the residual enrichment of trait $t$ is defined in the same way from $\theta_{t,A}$. Division is real division with the convention $x/0=0$. For each factor with $\phi_f>0$, the null value is $1$: $E_{f,A}=1$ exactly when $\phi_{f,A}/\phi_f=M_A/M$, and $E_{f,A}>1$ exactly when the annotation carries a share of the factor's genetic variance larger than its share of SNPs. For each trait with $\theta_t>0$, the same null and excess equivalences hold for its residual enrichment, replacing $\phi$ by $\theta$. These interpretations are asserted under the positive genome-wide component-variance hypotheses.
 
-## Expansion
+## Remarks
 
-Holding the loadings fixed makes the factor mean the same thing in every annotation, so a change in its variance is attributable to the annotation rather than to a re-definition of the factor. For a single trait with $\Lambda$ the identity and $\Theta = 0$, $E_{f,A}$ reduces to the usual stratified LD-score heritability enrichment. Applied to 162 annotations and 11 factor or residual variance components in psychiatric disorders, with a Bonferroni threshold of $2.81\times10^{-5}$, the method localizes shared genetic variance to annotations such as the intersection of genes intolerant to protein-truncating variants with neuronal cell types.
+The source's claims beyond the statement above. A. D. Grotzinger, J. Werme, W. J. Peyrot et al., Nature (2025), Methods, "Stratified genomic SEM": "The factor loadings from these genome-wide estimates are then fixed and the (residual) variances of the factors and disorders are freely estimated within each annotation. These reflect the within-annotation estimates for each variance component that are scaled to be comparable to the genome-wide estimates. This cumulative set of results is used to calculate the enrichment ratio of ratios. The numerator reflects the ratio of the estimate of the factor variance within an annotation over the genome-wide estimate. The denominator is the ratio of SNPs in the annotation over the total number of SNPs examined. Enrichment estimates greater than the null of 1 are therefore observed when an annotation explains a disproportionate level of genetic variance relative to the annotation’s size."
+
+## Expansion
 
 Statement prerequisites:
 
