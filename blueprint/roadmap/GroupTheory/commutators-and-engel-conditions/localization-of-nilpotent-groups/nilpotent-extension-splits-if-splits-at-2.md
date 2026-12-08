@@ -1,4 +1,4 @@
-# Nilpotent extensions that split at every prime need not split
+# Negation of Kourovka 12.93 on nilpotent extensions that split at every prime, as a statement
 
 It is not true that every
 extension of nilpotent groups with finitely generated quotient that splits at every prime splits:
