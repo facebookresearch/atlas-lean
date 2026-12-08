@@ -113,5 +113,18 @@
 - [The fragment game's winning region is contained in Wins](fragment-canonical-to-wins.md)
 - [Wins is the winning region of the fragment game](fragment-wins-iff-winning-region.md)
 
-- [Fundamental theorem of the μ-calculus model-checking game](fundamental-theorem-of-the-calculus-model.md)
+## Correctness of the model-checking game
+
+In the binder-stack game, a position consists of a subformula, a world, and a stack of enclosing binders. Verifier chooses at disjunctions and diamonds; Refuter chooses at conjunctions and boxes. Binder unfolding pushes a binder onto the stack, and a bound variable jumps back to its binder and restores its enclosing stack. With $k$ binders on the stack, a $\mu$ binder has priority $2k+1$ and a $\nu$ binder has priority $2k+2$. This counts nesting, including binders of the same kind, so enclosing binders have lower priority numbers. Verifier wins an infinite play when the least priority recurring infinitely often is even.
+
+For example, in the one-world reflexive model, $\mu X.\,\nu Y.\,X$ is false and Verifier loses the only infinite play, whose least recurring priority is $1$. See the [regression play](counterexample-parity-win-false.md) and the [denotation of the formula](counterexample-sat-false.md).
+
+For the variant of the game that unfolds a fixpoint by substitution, assigns $\mu X.\psi$ the priority $2\,\mathrm{nd}(\mu X.\psi) + 1$ and $\nu X.\psi$ the
+priority $2\,\mathrm{nd}(\nu X.\psi)$, where $\mathrm{nd}$ is the fixpoint nesting depth, and lets the largest recurring priority decide, the theorem holds
+for arbitrary, possibly infinite, transition systems. Satisfaction implies a win for Verifier by induction on the formula, and the
+converse follows by dualizing the formula and using determinacy.
+
+This variant is from M. Hofmann and H. Rueß, [*Certification for μ calculus with winning strategies*](https://arxiv.org/abs/1401.1693v1), arXiv:1401.1693v1: §2, Lemma 1 (p. 3), §3, Theorem 1 (pp. 4–5), and §3.2, Theorem 2 and Corollary 1 (pp. 7–9). The preprint's transition relations are total (§2, p. 3). For semantic duality, see M. Hofmann, C. Neukirchen and H. Rueß, [*Certification for μ-Calculus with Winning Strategies*](https://doi.org/10.1007/978-3-319-32582-8_8), SPIN 2016, §2.1, Lemma 1 (p. 114). See also [positional determinacy for parity games on arbitrary arenas](../../../TheoryOfComputation/omega-automata-and-games/muller-rabin-and-streett-games/parity-games-on-arbitrary-arenas-are-positionally-determined.md).
+
+- [Satisfaction is winning the binder-stack model-checking game](binder-stack-game-iff-satisfaction.md)
 - [Approximants and signatures for the modal μ-calculus](approximants-and-signatures-for-the-modal.md)

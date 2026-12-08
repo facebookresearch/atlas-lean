@@ -1,4 +1,4 @@
-# Negative answer to Kourovka Problem 18.59
+# Negation of Kourovka Problem 18.59, as a statement
 
 There is no periodic group $G$ that contains an
 involution, in which all involutions are conjugate, and for which there is an infinite locally
@@ -13,4 +13,4 @@ infinite locally finite field $P$ of characteristic $2$.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.59 (D. V. Lytkina); resolution: K. Muliarchyk, Involution centralizers and a linear obstruction: Kourovka Problems 18.59 and 18.60, preprint, 2026, Theorem 3: no group has a single nonempty conjugacy class of involutions with involution centralizers isomorphic to C_2 × PSL_2(P), P an infinite locally finite field of characteristic two (periodicity not needed); the Kourovka Notebook (21st issue) marks 18.59 solved, https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_18_59-18_60_solution.pdf.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.59 (D. V. Lytkina); K. Muliarchyk, Involution centralizers and a linear obstruction: Kourovka Problems 18.59 and 18.60, preprint, 2026, Theorem 3: no group has a single nonempty conjugacy class of involutions with involution centralizers isomorphic to C_2 × PSL_2(P), P an infinite locally finite field of characteristic two (periodicity not needed); the Kourovka Notebook (21st issue, arXiv:1401.0300v49) marks 18.59 solved, https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_18_59-18_60_solution.pdf.
