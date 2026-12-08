@@ -43,12 +43,9 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Heptagonal, octagonal and nonagonal representations
 
-This adapts the selected source statement and its necessary definition closure. Representation
-counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
-finite verification bounds are not promoted as open targets.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun's Conjecture (i) in OEIS A255916 (2015): every natural number is the sum of a
+generalized heptagonal number k(5k − 3)/2 (k ∈ ℤ), an octagonal number x(3x − 2) and a nonagonal
+number y(7y − 5)/2 (x, y ∈ ℕ). It is stated here, not assumed or proved.
 
 ## Mathematical sources
 * https://oeis.org/A255916
@@ -64,7 +61,8 @@ namespace OpenConjectures.NumberTheory.OeisA255916
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of triples (k, x, y), k ∈ ℤ and x, y ∈ ℕ, with k(5k − 3)/2 + x(3x − 2) + y(7y − 5)/2
+= n: OEIS A255916's a(n). -/
 noncomputable def heptagonalOctagonalNonagonalRepresentationCount (n : ℕ) : ℕ :=
   let generalized_heptagonal_num (k : ℤ) : ℕ :=
     ((5 * k ^ 2 - 3 * k) / 2).toNat
@@ -82,7 +80,9 @@ noncomputable def heptagonalOctagonalNonagonalRepresentationCount (n : ℕ) : �
       Finset.sum Y_set fun y =>
         if generalized_heptagonal_num k + octagonal_num x + nonagonal_num y = n then 1 else 0
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A255916, Conjecture (i), 2015): every natural number is the sum of a
+generalized heptagonal number k(5k − 3)/2 (k ∈ ℤ), an octagonal number x(3x − 2) and a nonagonal
+number y(7y − 5)/2 (x, y ∈ ℕ). -/
 def heptagonalOctagonalNonagonalUniversality : Prop :=
   ∀ n : ℕ, heptagonalOctagonalNonagonalRepresentationCount n > 0
 

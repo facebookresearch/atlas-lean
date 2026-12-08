@@ -40,13 +40,13 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 @[expose] public section
 
 /-!
-# pentagonalDecagonalUniversality
+# Pentagonal, second pentagonal and generalized decagonal sums
 
 The pentagonal-decagonal positivity component is retained. The broader second-polygonal family
 remains held for source-definition confirmation and is not declared here.
 
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun's conjecture in OEIS A253187 (2015): every natural number is x(3x − 1)/2 + y(3y + 1)/2 +
+z(4z − 3) for some natural x, y and integer z. It is stated here, not assumed or proved.
 
 ## Mathematical sources
 * https://arxiv.org/abs/0905.0635
@@ -76,7 +76,8 @@ def secondPentagonalValue (y : ℕ) : ℕ := (y * (3 * y + 1)) / 2
 def decagonalDiscriminantIndicator (r : ℕ) : ℕ :=
   if Nat.sqrt (16 * r + 9) * Nat.sqrt (16 * r + 9) = 16 * r + 9 then 1 else 0
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of pairs (x, y) of natural numbers with x(3x − 1)/2 + y(3y + 1)/2 ≤ n whose remainder
+is a generalized decagonal number z(4z − 3), z ∈ ℤ: OEIS A253187's a(n). -/
 def pentagonalDecagonalRepresentationCount (n : ℕ) : ℕ :=
   (range (n + 1)).sum fun x =>
     (range (n + 1)).sum fun y =>
@@ -86,7 +87,8 @@ def pentagonalDecagonalRepresentationCount (n : ℕ) : ℕ :=
       else
         0
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Sun's conjecture (OEIS A253187, 2015): every natural number is x(3x − 1)/2 + y(3y + 1)/2 + z(4z
+− 3) for some natural x, y and integer z. -/
 def pentagonalDecagonalUniversality : Prop :=
   ∀ (n : ℕ), pentagonalDecagonalRepresentationCount n > 0
 

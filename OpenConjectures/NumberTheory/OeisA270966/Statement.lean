@@ -42,12 +42,9 @@ public import Mathlib.Data.Nat.Prime.Defs
 /-!
 # Prime-adjacent squares and pentagonal remainders
 
-This adapts the selected source statement and its necessary definition closure. Representation
-counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
-finite verification bounds are not promoted as open targets.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun's Conjecture (i) in OEIS A270966 (2016): every positive integer n is x² + y² + z(3z +
+1)/2 with natural x ≤ y, x + 1 or y + 1 prime, and z ∈ ℤ, and only n = 1, 49 and 608 have exactly
+one such representation. It is stated here, not assumed or proved.
 
 ## Mathematical sources
 * https://doi.org/10.1007/s11425-015-4994-4
@@ -75,7 +72,8 @@ instance (n : ℕ) : Decidable (is_generalized_pentagonal n) := by
   unfold is_generalized_pentagonal
   infer_instance
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of pairs (x, y) of natural numbers with x ≤ y, x + 1 or y + 1 prime, x² + y² ≤ n, and
+n − x² − y² a generalized pentagonal number z(3z + 1)/2, z ∈ ℤ: OEIS A270966's a(n). -/
 def primeAdjacentPentagonalRepresentationCount (n : ℕ) : ℕ :=
   Finset.card <|
   (Finset.product (Finset.range (n + 1)) (Finset.range (n + 1))).filter fun xy : ℕ × ℕ =>
@@ -87,11 +85,13 @@ def primeAdjacentPentagonalRepresentationCount (n : ℕ) : ℕ :=
     (Nat.Prime (x + 1) ∨ Nat.Prime (y + 1)) ∧
     is_generalized_pentagonal (n - x_sq_y_sq)
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A270966, Conjecture (i), 2016): every positive integer is x² + y² + z(3z
++ 1)/2 with natural x ≤ y, x + 1 or y + 1 prime, and z ∈ ℤ. -/
 def primeAdjacentPentagonalUniversality : Prop :=
   ∀ n : ℕ, 0 < n → primeAdjacentPentagonalRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Sun's conjecture (OEIS A270966, Conjecture (i), 2016): n has exactly one such representation iff
+n is 1, 49 or 608. -/
 def primeAdjacentPentagonalSingletonClassification : Prop :=
   ∀ n : ℕ, primeAdjacentPentagonalRepresentationCount n = 1 ↔ n = 1 ∨ n = 49 ∨ n = 608
 

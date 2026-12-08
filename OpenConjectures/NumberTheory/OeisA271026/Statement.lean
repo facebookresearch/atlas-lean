@@ -41,12 +41,9 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Seventh, quartic, cubic and pentagonal sums
 
-This adapts the selected source statement and its necessary definition closure. Representation
-counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
-finite verification bounds are not promoted as open targets.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun's Conjecture (i) in OEIS A271026 (2016): every natural number n is x⁷ + y⁴ + z³ + w(3w +
+1)/2 with x, y, z natural and w ∈ ℤ, and n has exactly one such representation iff n lies in
+A271026_unique_set. It is stated here, not assumed or proved.
 
 ## Mathematical sources
 * http://math.scichina.com:8081/sciAe/EN/abstract/abstract517007.shtml
@@ -70,7 +67,8 @@ open Nat Int Finset
 def is_A271026_w_term (R : ℕ) : Bool :=
   (Nat.sqrt (24 * R + 1)) ^ 2 = 24 * R + 1
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of triples (x, y, z) of natural numbers with x⁷ + y⁴ + z³ ≤ n whose remainder is a
+generalized pentagonal number w(3w + 1)/2, w ∈ ℤ: OEIS A271026's a(n). -/
 def seventhQuarticCubicPentagonalRepresentationCount (n : ℕ) : ℕ :=
   Finset.sum (Finset.range (n + 1)) fun x =>
   if x^7 > n then 0 else
@@ -86,11 +84,13 @@ def seventhQuarticCubicPentagonalRepresentationCount (n : ℕ) : ℕ :=
 def A271026_unique_set : Finset ℕ :=
   {0, 47, 61, 62, 112, 175, 448, 573, 714, 1073, 1175, 1839, 2167, 8043, 13844}
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A271026, Conjecture (i), 2016): every natural number is x⁷ + y⁴ + z³ +
+w(3w + 1)/2 with x, y, z natural and w ∈ ℤ. -/
 def seventhQuarticCubicUniversality : Prop :=
   ∀ n : ℕ, seventhQuarticCubicPentagonalRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Sun's conjecture (OEIS A271026, Conjecture (i), 2016): n has exactly one such representation iff
+n lies in A271026_unique_set. -/
 def seventhQuarticCubicSingletonClassification : Prop :=
   ∀ n : ℕ, seventhQuarticCubicPentagonalRepresentationCount n = 1 ↔ n ∈ A271026_unique_set
 

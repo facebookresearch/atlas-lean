@@ -5163,7 +5163,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA253187/Statement.lean",
-      "imported_sha256": "a4b87005d15a5566a014ba77682e2d08a17b4bd870d26230cff53e2d5c5e56b2",
+      "imported_sha256": "9eae74fd76cff96eb10fd258993150af98400e53ef7d33cd1c294a29b673afa6",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA253187.pentagonalDecagonalUniversality"
       ],
@@ -5258,7 +5258,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA255916/Statement.lean",
-      "imported_sha256": "a19aeab4b3483a95b912fb48796eb70f2e148372d4cb2afadaa05f3c35ccb7b8",
+      "imported_sha256": "2266134deef541f0c157b8e43c6d6e4e50360afc1cc0d0ce962d260dcbfc36dc",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA255916.heptagonalOctagonalNonagonalUniversality"
       ],
@@ -5532,7 +5532,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA264010/Statement.lean",
-      "imported_sha256": "f90a1f0bb6fa07f5f81f20bc965b0b2ef899f98f6648d0f0a28612d2ad6f0de8",
+      "imported_sha256": "4a5a69873335c1e4b3d9a8f575b1c722bbaac9ca1248bdbb1b02f84e11ebd074",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA264010.primeRestrictedPolygonalUniversality",
         "OpenConjectures.NumberTheory.OeisA264010.primeRestrictedPolygonalSingletonClassification"
@@ -5603,7 +5603,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA264025/Statement.lean",
-      "imported_sha256": "f97b929f758c0367c2f14e5495eb9067480bb4c6a30b1cb37f5fbb80a73007dd",
+      "imported_sha256": "1d44d40b27c9c8bd961b35badbcf9b283ff265938e6d16c080bee40d713d8aec",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA264025.primeRestrictedSecondHexagonalUniversality",
         "OpenConjectures.NumberTheory.OeisA264025.primeRestrictedSecondHexagonalSingletonClassification"
@@ -5700,7 +5700,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA270966/Statement.lean",
-      "imported_sha256": "c138f709175a9b2f0c72aaa2b934c717ab845a3cb059efa381451790002d7e24",
+      "imported_sha256": "b8ba138edc4fcfa4b87f339526ffef27798d1acffbf1cc6f865836735459b1e7",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA270966.primeAdjacentPentagonalUniversality",
         "OpenConjectures.NumberTheory.OeisA270966.primeAdjacentPentagonalSingletonClassification"
@@ -5797,7 +5797,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA271026/Statement.lean",
-      "imported_sha256": "1f525566fca44b953b5c37d3c41c2a483c43538245cb7b0c9f37f86edf99bac6",
+      "imported_sha256": "ca0123a7c6d7c06619d827039408ffec008e51b821b967232fea141c3429cfe3",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA271026.seventhQuarticCubicUniversality",
         "OpenConjectures.NumberTheory.OeisA271026.seventhQuarticCubicSingletonClassification"
@@ -5893,7 +5893,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA274007/Statement.lean",
-      "imported_sha256": "d836fc33f45c9e0859ad3911bb0f8c932a1adc0206f9338cb02edb515997667d",
+      "imported_sha256": "813c07dd9e1881a24cbe160c4bd2b0a03d174f840e6e60f5d651d5b4d034dd86",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA274007.fifthPowerPentagonalUniversality",
         "OpenConjectures.NumberTheory.OeisA274007.fifthPowerPentagonalSingletonClassification"

@@ -41,12 +41,10 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Prime-restricted polygonal sums
 
-This adapts the selected source statement and its necessary definition closure. Representation
-counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
-finite verification bounds are not promoted as open targets.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun's Conjecture (i) in OEIS A264010 (31 October 2015): every integer n > 2 is x² + y(y + 1)
++ z(z + 1)/2 with x, y, z natural, y or y + 1 prime and z or z + 1 prime, and only n = 3, 4, 5, 6,
+10, 11, 15, 20, 29 and 1125 have exactly one such representation. It is stated here, not assumed or
+proved.
 
 ## Mathematical sources
 * https://doi.org/10.4064/aa127-2-1
@@ -63,7 +61,8 @@ namespace OpenConjectures.NumberTheory.OeisA264010
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of triples (x, y, z) of natural numbers with x² + y(y + 1) + z(z + 1)/2 = n, y or y +
+1 prime, and z or z + 1 prime: OEIS A264010's a(n). -/
 def squarePronicTriangularPrimeRepresentationCount (n : ℕ) : ℕ :=
   let T (z : ℕ) : ℕ := z * (z + 1) / 2
   let prime_cond (k : ℕ) : Prop := k.Prime ∨ (k + 1).Prime
@@ -73,11 +72,13 @@ def squarePronicTriangularPrimeRepresentationCount (n : ℕ) : ℕ :=
       (range B).sum fun z =>
         if _h : x * x + y * (y + 1) + T z = n ∧ prime_cond y ∧ prime_cond z then 1 else 0
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A264010, Conjecture (i), 2015): every integer n > 2 is x² + y(y + 1) +
+z(z + 1)/2 with x, y, z natural, y or y + 1 prime, and z or z + 1 prime. -/
 def primeRestrictedPolygonalUniversality : Prop :=
   ∀ n : ℕ, 2 < n → squarePronicTriangularPrimeRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Sun's conjecture (OEIS A264010, Conjecture (i), 2015): for n > 2, n has exactly one such
+representation iff n is 3, 4, 5, 6, 10, 11, 15, 20, 29 or 1125. -/
 def primeRestrictedPolygonalSingletonClassification : Prop :=
   ∀ n : ℕ, 2 < n → (squarePronicTriangularPrimeRepresentationCount n = 1 ↔ n ∈ ({3, 4, 5, 6, 10,
   11, 15, 20, 29, 1125} : Finset ℕ))

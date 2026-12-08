@@ -41,12 +41,9 @@ public import Mathlib.Data.Nat.Basic
 /-!
 # Fifth powers and pentagonal sums
 
-This adapts the selected source statement and its necessary definition closure. Representation
-counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
-finite verification bounds are not promoted as open targets.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun's Conjecture (i) in OEIS A274007 (2016): every natural number n is x⁵ + 2y⁵ + z(3z −
+1)/2 + w(3w + 1)/2 with x, y, z, w natural, and only n = 0, 11, 57, 198, 229, 232, 1168 and 2624
+have exactly one such representation. It is stated here, not assumed or proved.
 
 ## Mathematical sources
 * https://oeis.org/A274007
@@ -62,7 +59,8 @@ namespace OpenConjectures.NumberTheory.OeisA274007
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of quadruples (x, y, z, w) of natural numbers with x⁵ + 2y⁵ + z(3z − 1)/2 + w(3w +
+1)/2 = n: OEIS A274007's a(n). -/
 def fifthPowerPentagonalRepresentationCount (n : ℕ) : ℕ :=
   let P1 (z : ℕ) : ℕ := (z * (3 * z - 1)) / 2
   let P2 (w : ℕ) : ℕ := (w * (3 * w + 1)) / 2
@@ -78,11 +76,13 @@ def fifthPowerPentagonalRepresentationCount (n : ℕ) : ℕ :=
     )
   )
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A274007, Conjecture (i), 2016): every natural number is x⁵ + 2y⁵ + z(3z −
+1)/2 + w(3w + 1)/2 with x, y, z, w natural. -/
 def fifthPowerPentagonalUniversality : Prop :=
   ∀ n : ℕ, fifthPowerPentagonalRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Sun's conjecture (OEIS A274007, Conjecture (i), 2016): n has exactly one such representation iff
+n is 0, 11, 57, 198, 229, 232, 1168 or 2624. -/
 def fifthPowerPentagonalSingletonClassification : Prop :=
   ∀ n : ℕ, fifthPowerPentagonalRepresentationCount n = 1 ↔ n ∈ ({0, 11, 57, 198, 229, 232, 1168,
   2624} : Finset ℕ)

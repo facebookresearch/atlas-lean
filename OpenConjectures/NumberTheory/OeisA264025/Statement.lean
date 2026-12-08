@@ -41,12 +41,9 @@ public import Mathlib.SetTheory.Cardinal.Finite
 /-!
 # Second hexagonal sums with prime restrictions
 
-This adapts the selected source statement and its necessary definition closure. Representation
-counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
-finite verification bounds are not promoted as open targets.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun's Conjecture (i) in OEIS A264025 (2015): every positive integer n is x² + y(2y + 1) +
+z(z + 1)/2 with x, y, z natural and z or z + 1 prime, and only n = 1, 2, 3, 8, 9, 23, 30, 44, 48,
+198, 219 and 1344 have exactly one such representation. It is stated here, not assumed or proved.
 
 ## Mathematical sources
 * https://arxiv.org/abs/1502.03056
@@ -66,7 +63,8 @@ namespace OpenConjectures.NumberTheory.OeisA264025
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of triples (x, y, z) of natural numbers with x² + y(2y + 1) + z(z + 1)/2 = n and z or
+z + 1 prime: OEIS A264025's a(n). -/
 noncomputable def squareHexagonalTriangularPrimeRepresentationCount (n : ℕ) : ℕ :=
   Nat.card { p : ℕ × ℕ × ℕ //
     let (x, y, z) := p
@@ -74,11 +72,13 @@ noncomputable def squareHexagonalTriangularPrimeRepresentationCount (n : ℕ) : 
     (Nat.Prime z ∨ Nat.Prime (z + 1))
   }
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A264025, Conjecture (i), 2015): every positive integer is x² + y(2y + 1)
++ z(z + 1)/2 with x, y, z natural and z or z + 1 prime. -/
 def primeRestrictedSecondHexagonalUniversality : Prop :=
   ∀ n : ℕ, 0 < n → squareHexagonalTriangularPrimeRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Sun's conjecture (OEIS A264025, Conjecture (i), 2015): n has exactly one such representation iff
+n is 1, 2, 3, 8, 9, 23, 30, 44, 48, 198, 219 or 1344. -/
 def primeRestrictedSecondHexagonalSingletonClassification : Prop :=
   ∀ n : ℕ, squareHexagonalTriangularPrimeRepresentationCount n = 1 ↔ n ∈ ({1, 2, 3, 8, 9, 23, 30,
   44, 48, 198, 219, 1344} : Finset ℕ)
