@@ -28,11 +28,11 @@ where the maximum over an empty $I_-$ is $-\infty$ and the minimum over an empty
 
 ## Depends on
 
-- [H-polyhedron](h-polyhedron.md)
+- [H-polyhedron](polyhedra-and-cones-basic-definitions/h-polyhedron.md)
 
 ## Proof depends on
 
-- [H-polyhedron](h-polyhedron.md)
+- [H-polyhedron](polyhedra-and-cones-basic-definitions/h-polyhedron.md)
 
 ## Sources
 

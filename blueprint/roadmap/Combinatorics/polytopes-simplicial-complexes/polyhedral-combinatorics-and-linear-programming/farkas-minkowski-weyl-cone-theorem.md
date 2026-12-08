@@ -19,13 +19,13 @@ For (1) $\Rightarrow$ (2) (Weyl's theorem), write $C$ as the projection of $\{(x
 
 ## Depends on
 
-- [Finitely generated cone](fg-cone.md)
-- [Polyhedral cone](polyhedral-cone.md)
+- [Finitely generated cone](polyhedra-and-cones-basic-definitions/fg-cone.md)
+- [Polyhedral cone](polyhedra-and-cones-basic-definitions/polyhedral-cone.md)
 
 ## Proof depends on
 
-- [Finitely generated cone](fg-cone.md)
-- [Polyhedral cone](polyhedral-cone.md)
+- [Finitely generated cone](polyhedra-and-cones-basic-definitions/fg-cone.md)
+- [Polyhedral cone](polyhedra-and-cones-basic-definitions/polyhedral-cone.md)
 - [Fourier–Motzkin elimination](fourier-motzkin-elimination.md)
 - [Farkas' lemma](../../../Geometry/convex-geometry/linear-programming/exists-nonneg-mul-vec-le-iff.md)
 - [Finitely generated cones are closed](../../../Geometry/convex-geometry/linear-programming/is-closed-hull-finset.md)
