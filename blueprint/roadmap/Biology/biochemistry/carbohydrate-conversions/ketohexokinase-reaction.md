@@ -15,14 +15,6 @@ The page does not cover regulation, the tissues involved, or what becomes of fru
 
 Lodge, Dykes and Kennedy (2024) state that ketohexokinase (KHK) phosphorylates fructose to fructose-1-phosphate (section 2.1, Overview of Fructose Metabolism).
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 2.7.1.3, ketohexokinase, ATP + D-fructose = ADP + D-fructose 1-phosphate, <https://iubmb.qmul.ac.uk/enzyme/EC2/7/1/3.html>.
