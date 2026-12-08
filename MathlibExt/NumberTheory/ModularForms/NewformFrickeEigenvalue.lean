@@ -55,16 +55,20 @@ product, `a₁(f) = 1`, and `f` is an eigenvector of the Hecke operators `T_ℓ`
 `f ∣₂ W_N = ε f` for some `ε ∈ {1, -1}`. Equivalently, `N⁻¹ z⁻² f(-1/(Nz)) = ε f(z)` for every
 `z` in the upper half-plane, where `W_N • z = -1/(Nz)` (`UpperHalfPlane.coe_frickeGL_smul`).
 
-Sources: H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference
+Source: H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference
 Series in Mathematics 101, AMS, 2004, author's version, (2.12) and (2.13), pp. 17–18, for the
 involution `w_N` of `S₂^new(N)` and "for any newform `f` of level `N`, `w_N(f) = εf`, where
 `ε = ±1`", a newform there being a normalised simultaneous eigenvector of the full Hecke algebra
 in `S₂^new(N)` (p. 17); (2.12) prints `w_N(f) = (-1/(Nτ²)) f(-1/(Nτ²))`, which with the argument
-`-1/(Nτ)` is `-(f ∣₂ W_N)`, so Darmon's `ε` is the negative of the `ε` here; C. Delaunay,
+`-1/(Nτ)` is `-(f ∣₂ W_N)`, so Darmon's `ε` is the negative of the `ε` here.
+
+Source: C. Delaunay,
 *Critical and ramification points of the modular parametrization of an elliptic curve*,
 J. Théor. Nombres Bordeaux 17 (2005), 109–124, §2, p. 112, for `f ∣ W_Q = ±f`, whose case
 `Q = N` is `f ∣₂ W_N = ±f`, there for the newform `f` attached to an elliptic curve over `ℚ` of
-conductor `N` (p. 110); J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP,
+conductor `N` (p. 110).
+
+Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP,
 1997, online edition, §2.4, p. 18, for the weight-two slash
 `(f ∣ M)(z) = (ad - bc) (cz + d)⁻² f((az + b)/(cz + d))`, which gives the pointwise form. The
 statement for a form asked to be an eigenvector of the `T_ℓ`, `ℓ ∤ N`, only is derived here.

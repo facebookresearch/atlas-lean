@@ -14,16 +14,6 @@ $$
 C(x_0, t_0) = \bigl\{ (x, t) \in \mathbb{R}^n \times [0, t_0] : |x - x_0| \le c (t_0 - t) \bigr\}.
 $$
 
-The proof differentiates $e(t)$ using the Reynolds transport formula on the shrinking sphere $\partial B(t)$, integrates by parts, and applies Cauchy–Schwarz to cancel the boundary flux: $c |u_t \nabla u \cdot \nu| \le \frac{1}{2}(u_t^2 + c^2 |\nabla u|^2)$. The same cone-energy method yields finite speed of propagation for variable-coefficient second-order hyperbolic equations with speed bound $\sup_{x,t} \lambda_{\max}(a^{ij}(x, t))^{1/2}$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010](https://doi.org/10.1090/gsm/019), Section 2.4.3, Theorem 6 (Finite propagation speed), pp. 83–84, and Section 7.2.4, Theorem 6, p. 414.
