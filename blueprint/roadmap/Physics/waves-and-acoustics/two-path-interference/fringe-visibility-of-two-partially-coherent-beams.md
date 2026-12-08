@@ -11,14 +11,6 @@ Let $E_1,E_2$ be complex random variables with finite second moments, standing f
 
 In a two-slit pattern $\varphi$ varies with position through the path difference; treating $\gamma$ as constant across the observed fringes assumes path differences much shorter than the coherence length and is an approximation.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Expand $|E_1+e^{i\varphi}E_2|^2$ and take expectations for item 1. Item 2 is the Cauchy–Schwarz inequality in $L^2$ with its equality case. Item 3 maximises and minimises the cosine. Item 4 uses $2\sqrt{I_1I_2}\le I_1+I_2$, with equality iff $I_1 = I_2$. The same algebra, with $\Gamma$ replaced by the overlap of path markers, governs the quantum two-path pattern.

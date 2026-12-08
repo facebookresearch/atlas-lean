@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/FastVanDerWaerdenGameIsSymmetricOfMakerWinsWithinCard.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2fe5d355cfd9042e443a981704c6f59fc4fd22f8bfd951866baec9f4a44054d0", "rationale": "Moved `ContainsCopy`, `MakerWinsWithin`, `IsSymmetric` from WantedExt/Combinatorics/FastVanDerWaerdenGameWanted.lean when `isSymmetric_of_makerWinsWithin_card` was proved, preserving their names, definitions and statements. Also: Prove the Hales–Jewett bound using the finite-board strategy and the base-expansion embedding of words. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

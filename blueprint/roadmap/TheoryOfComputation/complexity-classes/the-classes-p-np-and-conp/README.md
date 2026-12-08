@@ -31,3 +31,7 @@
 - [Canonical machine complexity](canonical-machine-complexity/README.md)
 - [Consequences of canonical polynomial-time reductions](consequences-of-canonical-polynomial-time-reduct/README.md)
 - [Polynomial-time first projection of bitstring pairs](polynomial-time-first-projection-of-bitstring-pa/README.md)
+
+## Implicit computational complexity
+
+- [Implicit computational complexity](implicit-computational-complexity/README.md)

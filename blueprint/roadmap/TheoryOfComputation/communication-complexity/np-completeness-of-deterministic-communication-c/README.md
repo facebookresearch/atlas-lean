@@ -8,4 +8,6 @@
 - [Cost of a protocol](depth.md)
 - [Feasible COMMUNICATION COMPLEXITY instances](communication-complexity-feasible.md)
 - [COMMUNICATION COMPLEXITY as a decision problem](communication-complexity-dec.md)
+- [COMMUNICATION COMPLEXITY belongs to NP](communication-complexity-mem-np.md)
+- [SAT reduces to COMMUNICATION COMPLEXITY](sat-dec-poly-many-one-red-communication.md)
 - [COMMUNICATION COMPLEXITY is NP-complete](communication-complexity-np-complete.md)

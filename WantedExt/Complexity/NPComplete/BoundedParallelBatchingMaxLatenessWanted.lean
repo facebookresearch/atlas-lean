@@ -20,17 +20,13 @@ batching), entry `1|p-batch;b<n|L_max`: minimal NP-hard in the strong sense.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BoundedParallelBatchingReleaseCompletionWanted
+public import CSLibExt.Complexity.NPComplete.BoundedParallelBatchingMaxLatenessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.BoundedParallelBatchingMaxLateness
-
-open BoundedParallelBatchingReleaseCompletion
-  (BoundedParallelBatchingReleaseCompletionInstance numJobs proc IsBatchSequence completion)
 
 /-!
 # BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS (1|p-batch;b<n|L_max) is NP-complete
@@ -41,7 +37,7 @@ QUESTION: is there a parallel-batching schedule on one machine, with at most `b`
 batch, whose maximum lateness `max_j (C_j - d_j)` is at most `K`, where `C_j` is the completion
 time of job `j`?
 
-Parallel batching is as in `BoundedParallelBatchingReleaseCompletionWanted`
+Parallel batching is as in `BoundedParallelBatchingReleaseCompletionDefs`
 (`1|p-batch;r_i;b<n|ΣC_i`): the jobs are partitioned into batches of at most `b` jobs processed
 one after another; all jobs of a batch start together and complete together, and the processing
 time of a batch is the largest processing time of its jobs. That module's instance type (the
@@ -63,45 +59,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The due date `d_j` of job `j`: the second entry of its pair. -/
-def dueDate (i : BoundedParallelBatchingReleaseCompletionInstance) (j : Fin (numJobs i)) : ℕ :=
-  (i.2.1.get j).2
+/-- **BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS (`1|p-batch;b<n|L_max`) belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted boundedParallelBatchingMaxLateness_mem_NP :
+    boundedParallelBatchingMaxLatenessDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: the batch capacity `b` is positive and less than the number
-`n` of jobs, and every processing time is positive. -/
-def WellFormed (i : BoundedParallelBatchingReleaseCompletionInstance) : Prop :=
-  0 < i.1 ∧ i.1 < numJobs i ∧ ∀ job ∈ i.2.1, 0 < job.1
+/-- **SAT reduces to BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS (`1|p-batch;b<n|L_max`).** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- Some parallel-batching schedule has at most `b` jobs in every batch and completes every job
-`j` by `d_j + K`, i.e. has maximum lateness at most `K`. -/
-def BoundedParallelBatchingMaxLatenessFeasible
-    (i : BoundedParallelBatchingReleaseCompletionInstance) : Prop :=
-  ∃ (B : Fin (numJobs i) → ℕ) (S : ℕ → ℕ), IsBatchSequence (proc i) B S ∧
-    (∀ k, (Finset.univ.filter (fun j => B j = k)).card ≤ i.1) ∧
-    ∀ j, completion (proc i) B S j ≤ dueDate i j + i.2.2
-
-open Classical in
-/-- BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS as a decision problem over bitstrings. -/
-noncomputable def boundedParallelBatchingMaxLatenessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BoundedParallelBatchingReleaseCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ BoundedParallelBatchingMaxLatenessFeasible i)
-  | none => false
-
-/-- **BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS (`1|p-batch;b<n|L_max`) is NP-complete.**
-Source: Brucker et al. (1998); Brucker and Knust, class bat_p. -/
-public theorem_wanted boundedParallelBatchingMaxLateness_npComplete :
-    boundedParallelBatchingMaxLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L boundedParallelBatchingMaxLatenessDec
+For the underlying NP-hardness result: Brucker et al. (1998); Brucker and Knust, class bat_p. -/
+public theorem_wanted satDec_polyManyOneRed_boundedParallelBatchingMaxLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec boundedParallelBatchingMaxLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedParallelBatchingMaxLateness

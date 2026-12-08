@@ -106,31 +106,23 @@ theorem cdf_loss_single_eq (x : ℝ) :
         ite_eq_left h100x]
       norm_num
 
+/-- The second loss has the same law as the first: swapping the two outcomes maps
+`loss2` to `loss1` and preserves the symmetric weights `prodWeights`. -/
+private theorem lossLaw_loss2_eq_loss1 :
+    lossLaw prodWeights loss2 = lossLaw prodWeights loss1 := by
+  unfold lossLaw
+  refine Fintype.sum_equiv (Equiv.prodComm (Fin 2) (Fin 2)) _ _ (fun ω => ?_)
+  have hp : prodWeights ω = prodWeights ω.swap :=
+    mul_comm (if ω.1 = 1 then (0.04 : ℝ) else 0.96) (if ω.2 = 1 then (0.04 : ℝ) else 0.96)
+  have hX : loss2 ω = loss1 ω.swap := rfl
+  rw [Equiv.prodComm_apply, hp, hX]
+
 /-- The cdf of the second loss: same as the first (the two losses are identically
 distributed). -/
 theorem cdf_loss2_eq (x : ℝ) :
     cdf (lossLaw prodWeights loss2) x =
       if x < 0 then 0 else if x < 100 then 0.96 else 1 := by
-  have h0 : (0 : Fin 2) ≠ 1 := by decide
-  rw [cdf_lossLaw_eq prodWeights_nonneg prodWeights_sum_eq_one]
-  rw [Finset.sum_filter, Fintype.sum_prod_type]
-  simp only [Fin.sum_univ_two, loss2, prodWeights, ite_eq_right h0, ite_true]
-  by_cases hx0 : x < 0
-  · have h0x : ¬ (0 : ℝ) ≤ x := by linarith
-    have h100x : ¬ (100 : ℝ) ≤ x := by linarith
-    simp only [ite_eq_left hx0, ite_eq_right h0x, ite_eq_right h100x]
-    norm_num
-  · by_cases hx100 : x < 100
-    · have h0x : (0 : ℝ) ≤ x := by linarith
-      have h100x : ¬ (100 : ℝ) ≤ x := by linarith
-      simp only [ite_eq_right hx0, ite_eq_left hx100, ite_eq_left h0x,
-        ite_eq_right h100x]
-      norm_num
-    · have h0x : (0 : ℝ) ≤ x := by linarith
-      have h100x : (100 : ℝ) ≤ x := by linarith
-      simp only [ite_eq_right hx0, ite_eq_right hx100, ite_eq_left h0x,
-        ite_eq_left h100x]
-      norm_num
+  rw [lossLaw_loss2_eq_loss1, cdf_loss_single_eq]
 
 /-- The cdf of the sum of the two losses: `0` below `0`, `0.9216 = 0.96²` on `[0, 100)`,
 `0.9984 = 0.9216 + 2 * 0.96 * 0.04` on `[100, 200)`, `1` from `200` on. The sum takes
@@ -180,6 +172,20 @@ theorem cdf_loss_sum_eq (x : ℝ) :
           ite_eq_left h0x, ite_eq_left h100x, ite_eq_left h200x]
         norm_num
 
+/-- If `0.95 ≤ cdf μ x ↔ a ≤ x` for every real `x`, then the value-at-risk of `μ` at
+level `0.95` is `a`. -/
+private theorem valueAtRisk_eq_of_cdf (μ : Measure ℝ) (a : ℝ)
+    (h : ∀ x, (95 : ℝ) / 100 ≤ cdf μ x ↔ a ≤ x) : valueAtRisk μ (95 / 100) = a := by
+  have hmem : (95 : ℝ) / 100 ∈ Ioo (0 : ℝ) 1 := by
+    simp only [mem_Ioo]
+    constructor <;> norm_num
+  change cdfQuantile μ (95 / 100) = a
+  have hq (x : ℝ) : cdfQuantile μ (95 / 100) ≤ x ↔ a ≤ x :=
+    (ProbabilityTheory.cdfQuantile_le_iff μ hmem).trans (h x)
+  apply le_antisymm
+  · exact (hq a).mpr le_rfl
+  · exact (hq (cdfQuantile μ (95 / 100))).mp le_rfl
+
 /-- **VaR of one loss is 0.** At level `0.95`, the single loss (100 with probability 0.04)
 has `VaR = 0`: the set `{x | 0.95 ≤ cdf x}` is `Ici 0`, whose infimum is `0`.
 
@@ -189,92 +195,51 @@ is in `Ioo 0 1`), show `{x | 95/100 ≤ cdf (lossLaw prodWeights loss1) x} = Ici
 `0.96 ≥ 0.95`), then `csInf_Ici`. -/
 theorem valueAtRisk_loss_single_eq_zero :
     valueAtRisk (lossLaw prodWeights loss1) (95 / 100) = 0 := by
-  have hmem : (95 : ℝ) / 100 ∈ Ioo (0 : ℝ) 1 := by
-    simp only [mem_Ioo]
-    constructor <;> norm_num
-  unfold valueAtRisk ProbabilityTheory.cdfQuantile
-  rw [ite_eq_left hmem]
-  have hset : {x : ℝ | (95 : ℝ) / 100 ≤ cdf (lossLaw prodWeights loss1) x}
-      = Ici 0 := by
-    ext x
-    simp only [mem_ofPred_eq, mem_Ici]
-    rw [cdf_loss_single_eq]
-    by_cases hx0 : x < 0
-    · rw [ite_eq_left hx0]
-      constructor <;> intro _ <;> linarith
-    · rw [ite_eq_right hx0]
-      by_cases hx100 : x < 100
-      · rw [ite_eq_left hx100]
-        constructor
-        · intro _; linarith
-        · intro _; norm_num
-      · rw [ite_eq_right hx100]
-        constructor
-        · intro _; linarith
-        · intro _; norm_num
-  rw [hset, csInf_Ici]
+  refine valueAtRisk_eq_of_cdf _ 0 (fun x => ?_)
+  rw [cdf_loss_single_eq]
+  by_cases hx0 : x < 0
+  · rw [ite_eq_left hx0]
+    constructor <;> intro _ <;> linarith
+  · rw [ite_eq_right hx0]
+    by_cases hx100 : x < 100
+    · rw [ite_eq_left hx100]
+      constructor
+      · intro _; linarith
+      · intro _; norm_num
+    · rw [ite_eq_right hx100]
+      constructor
+      · intro _; linarith
+      · intro _; norm_num
 
 /-- **VaR of the second loss is 0**, by the same argument (identical distribution). -/
 theorem valueAtRisk_loss2_eq_zero :
     valueAtRisk (lossLaw prodWeights loss2) (95 / 100) = 0 := by
-  have hmem : (95 : ℝ) / 100 ∈ Ioo (0 : ℝ) 1 := by
-    simp only [mem_Ioo]
-    constructor <;> norm_num
-  unfold valueAtRisk ProbabilityTheory.cdfQuantile
-  rw [ite_eq_left hmem]
-  have hset : {x : ℝ | (95 : ℝ) / 100 ≤ cdf (lossLaw prodWeights loss2) x}
-      = Ici 0 := by
-    ext x
-    simp only [mem_ofPred_eq, mem_Ici]
-    rw [cdf_loss2_eq]
-    by_cases hx0 : x < 0
-    · rw [ite_eq_left hx0]
-      constructor <;> intro _ <;> linarith
-    · rw [ite_eq_right hx0]
-      by_cases hx100 : x < 100
-      · rw [ite_eq_left hx100]
-        constructor
-        · intro _; linarith
-        · intro _; norm_num
-      · rw [ite_eq_right hx100]
-        constructor
-        · intro _; linarith
-        · intro _; norm_num
-  rw [hset, csInf_Ici]
+  rw [lossLaw_loss2_eq_loss1, valueAtRisk_loss_single_eq_zero]
 
 /-- **VaR of the sum is 100.** At level `0.95` the sum has `VaR = 100`: the set
 `{x | 0.95 ≤ cdf x}` is `Ici 100` (the cdf is `0.9216 < 0.95` below `100` and
 `0.9984 ≥ 0.95` from `100` on), whose infimum is `100`. -/
 theorem valueAtRisk_loss_sum_eq :
     valueAtRisk (lossLaw prodWeights (loss1 + loss2)) (95 / 100) = 100 := by
-  have hmem : (95 : ℝ) / 100 ∈ Ioo (0 : ℝ) 1 := by
-    simp only [mem_Ioo]
-    constructor <;> norm_num
-  unfold valueAtRisk ProbabilityTheory.cdfQuantile
-  rw [ite_eq_left hmem]
-  have hset : {x : ℝ | (95 : ℝ) / 100 ≤ cdf (lossLaw prodWeights (loss1 + loss2)) x}
-      = Ici 100 := by
-    ext x
-    simp only [mem_ofPred_eq, mem_Ici]
-    rw [cdf_loss_sum_eq]
-    by_cases hx0 : x < 0
-    · rw [ite_eq_left hx0]
+  refine valueAtRisk_eq_of_cdf _ 100 (fun x => ?_)
+  rw [cdf_loss_sum_eq]
+  by_cases hx0 : x < 0
+  · rw [ite_eq_left hx0]
+    constructor <;> intro _ <;> linarith
+  · rw [ite_eq_right hx0]
+    by_cases hx100 : x < 100
+    · rw [ite_eq_left hx100]
       constructor <;> intro _ <;> linarith
-    · rw [ite_eq_right hx0]
-      by_cases hx100 : x < 100
-      · rw [ite_eq_left hx100]
-        constructor <;> intro _ <;> linarith
-      · rw [ite_eq_right hx100]
-        by_cases hx200 : x < 200
-        · rw [ite_eq_left hx200]
-          constructor
-          · intro _; linarith
-          · intro _; norm_num
-        · rw [ite_eq_right hx200]
-          constructor
-          · intro _; linarith
-          · intro _; norm_num
-  rw [hset, csInf_Ici]
+    · rw [ite_eq_right hx100]
+      by_cases hx200 : x < 200
+      · rw [ite_eq_left hx200]
+        constructor
+        · intro _; linarith
+        · intro _; norm_num
+      · rw [ite_eq_right hx200]
+        constructor
+        · intro _; linarith
+        · intro _; norm_num
 
 /-- **Value-at-risk is not subadditive** (Atlas roadmap FI13.T01): the VaR of the sum
 (`100`) strictly exceeds the sum of the individual VaRs (`0 + 0`). -/

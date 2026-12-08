@@ -51,24 +51,41 @@ $2, 3, 7, 43, 1807, \dots$. It is the generalized Sylvester sequence with parame
 abbrev sylvesterNumber (n : ℕ) : ℕ :=
   Nat.generalizedSylvester 1 n
 
+/-- **Sylvester numbers keep their residue modulo $(S_k - 1)^2$ (over ℤ).** For all natural
+numbers $k$ and $j$ with $j \ge k$, $S_j \equiv S_k \pmod{(S_k - 1)^2}$, using the step
+$S_{i+1} = S_i + (S_i - 1)^2$. -/
+private theorem sylvester_modEq_of_le (k j : ℕ) (hj : k ≤ j) :
+    (sylvesterNumber j : ℤ) ≡ (sylvesterNumber k : ℤ)
+      [ZMOD ((sylvesterNumber k : ℤ) - 1) ^ 2] := by
+  induction j, hj using Nat.le_induction with
+  | base => exact Int.ModEq.rfl
+  | succ i _ ih =>
+    have hstep : (sylvesterNumber (i + 1) : ℤ) =
+        (sylvesterNumber i : ℤ) + ((sylvesterNumber i : ℤ) - 1) ^ 2 := by
+      rw [show sylvesterNumber (i + 1) = sylvesterNumber i ^ 2 - sylvesterNumber i + 1 from
+        Nat.generalizedSylvester_succ 1 i, Nat.cast_add,
+        Int.ofNat_sub (Nat.le_self_pow two_ne_zero _), Nat.cast_pow, Nat.cast_one]
+      ring
+    rw [hstep]
+    exact (ih.add ((ih.sub_right 1).pow 2)).trans
+      (Int.add_modEq_left_iff.mpr (dvd_refl _))
+
+/-- **Sylvester numbers keep their residue modulo $(S_k - 1)^2$ (over ℕ).** For all natural
+numbers $k$ and $n$ with $n \ge k$, $S_n \equiv S_k \pmod{(S_k - 1)^2}$. -/
+private theorem sylvester_natModEq_of_le (k n : ℕ) (hn : k ≤ n) :
+    sylvesterNumber n ≡ sylvesterNumber k [MOD (sylvesterNumber k - 1) ^ 2] := by
+  rw [← Int.natCast_modEq_iff]
+  push_cast [Nat.cast_sub (Nat.generalizedSylvester_pos 1 k)]
+  exact sylvester_modEq_of_le k n hn
+
 /-- **Sylvester numbers modulo 36.** Let $(S_n)_{n \ge 0}$ be the Sylvester sequence,
 $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For every $n \ge 2$, $S_n \equiv 7 \pmod{36}$.
 
 Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Proposition 1, congruence (6). -/
 theorem sylvester_modEq_seven_mod_thirty_six
     (n : ℕ) (hn : 2 ≤ n) :
-    sylvesterNumber n % 36 = 7 := by
-  change sylvesterNumber n ≡ 7 [MOD 36]
-  induction n, hn using Nat.le_induction with
-  | base => decide
-  | succ n _ ih =>
-    calc
-      sylvesterNumber (n + 1) = sylvesterNumber n ^ 2 - sylvesterNumber n + 1 :=
-        Nat.generalizedSylvester_succ 1 n
-      _ ≡ 7 ^ 2 - 7 + 1 [MOD 36] :=
-        (Nat.ModEq.sub (Nat.le_self_pow two_ne_zero _) (by decide)
-          (ih.pow 2) ih).add_right 1
-      _ ≡ 7 [MOD 36] := by decide
+    sylvesterNumber n % 36 = 7 :=
+  sylvester_natModEq_of_le 2 n hn
 
 /-- **Divisibility of differences of Sylvester numbers.** Let $(S_n)_{n \ge 0}$ be the Sylvester
 sequence, $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For all natural numbers $k$, $m$ and $n$
@@ -82,22 +99,7 @@ theorem sylvester_sub_dvd
       (sylvesterNumber n : ℤ) - (sylvesterNumber m : ℤ) := by
   -- Keep the paper's named hypothesis; the residue argument also works at `k = 0`.
   have _ := hk
-  have hres (j : ℕ) (hj : k ≤ j) :
-      (sylvesterNumber j : ℤ) ≡ (sylvesterNumber k : ℤ)
-        [ZMOD ((sylvesterNumber k : ℤ) - 1) ^ 2] := by
-    induction j, hj using Nat.le_induction with
-    | base => exact Int.ModEq.rfl
-    | succ i _ ih =>
-      have hstep : (sylvesterNumber (i + 1) : ℤ) =
-          (sylvesterNumber i : ℤ) + ((sylvesterNumber i : ℤ) - 1) ^ 2 := by
-        rw [show sylvesterNumber (i + 1) = sylvesterNumber i ^ 2 - sylvesterNumber i + 1 from
-          Nat.generalizedSylvester_succ 1 i, Nat.cast_add,
-          Int.ofNat_sub (Nat.le_self_pow two_ne_zero _), Nat.cast_pow, Nat.cast_one]
-        ring
-      rw [hstep]
-      exact (ih.add ((ih.sub_right 1).pow 2)).trans
-        (Int.add_modEq_left_iff.mpr (dvd_refl _))
-  exact ((hres m hm).trans (hres n hn).symm).dvd
+  exact ((sylvester_modEq_of_le k m hm).trans (sylvester_modEq_of_le k n hn).symm).dvd
 
 /-- **Sylvester numbers modulo 1764.** Let $(S_n)_{n \ge 0}$ be the Sylvester sequence,
 $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For every $n \ge 3$, $S_n \equiv 43 \pmod{1764}$.
@@ -105,11 +107,8 @@ $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For every $n \ge 3$, $S_n \equiv 43 \
 Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Proposition 1, congruence (7). -/
 theorem sylvester_modEq_forty_three_mod_1764
     (n : ℕ) (hn : 3 ≤ n) :
-    sylvesterNumber n % 1764 = 43 := by
-  have hmod : (43 : ℤ) ≡ (sylvesterNumber n : ℤ) [ZMOD 1764] :=
-    Int.modEq_iff_dvd.mpr (sylvester_sub_dvd 3 3 n (by decide) (by decide) hn)
-  have hnat : 43 ≡ sylvesterNumber n [MOD 1764] := Int.natCast_modEq_iff.mp hmod
-  exact hnat.symm
+    sylvesterNumber n % 1764 = 43 :=
+  sylvester_natModEq_of_le 3 n hn
 
 private theorem exists_prime_dvd_mod_four_eq_three (m : ℕ) (hm : m % 4 = 3) :
     ∃ p : ℕ, p.Prime ∧ p ∣ m ∧ p % 4 = 3 := by
@@ -134,10 +133,7 @@ Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Corollary 1(d
 theorem sylvester_exists_prime_divisor_mod_four_eq_three
     (n : ℕ) (hn : 1 ≤ n) :
     ∃ p : ℕ, p.Prime ∧ p ∣ sylvesterNumber n ∧ p % 4 = 3 := by
-  have hmod : (3 : ℤ) ≡ (sylvesterNumber n : ℤ) [ZMOD 4] :=
-    Int.modEq_iff_dvd.mpr (sylvester_sub_dvd 1 1 n (by decide) (by decide) hn)
-  have hnat : 3 ≡ sylvesterNumber n [MOD 4] := Int.natCast_modEq_iff.mp hmod
-  exact exists_prime_dvd_mod_four_eq_three _ hnat.symm
+  exact exists_prime_dvd_mod_four_eq_three _ (sylvester_natModEq_of_le 1 n hn)
 
 /-- **The only triangular Sylvester number is $3$.** Let $S_n$ denote the $n$-th Sylvester
 number. A natural number $x$ equals $S_n$ for some $n$ and satisfies $2x = m(m + 1)$ for some

@@ -2,6 +2,22 @@
 
 For all natural numbers $p$ and $q$ with $0 < p < q$, the CLIQUE of linear size decision problem with fraction $p/q$ belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [CLIQUE of linear size belongs to NP for every fixed fraction `r = p / q`, `0 < r < 1`](clique-fixed-fraction-mem-np.md), and [SAT reduces to CLIQUE of linear size for every fixed fraction `r = p / q`, `0 < r < 1`](sat-dec-poly-many-one-red-clique-fixed-f.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [CLIQUE of linear size as a decision problem](clique-fixed-fraction-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [CLIQUE of linear size belongs to NP for every fixed fraction `r = p / q`, `0 < r < 1`](clique-fixed-fraction-mem-np.md)
+- [SAT reduces to CLIQUE of linear size for every fixed fraction `r = p / q`, `0 < r < 1`](sat-dec-poly-many-one-red-clique-fixed-f.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE, comment.

@@ -22,6 +22,12 @@ public theorem mem_realIntervalSet {n : ℕ} {y : ℝ} :
     y ∈ realIntervalSet n ↔ ∃ i : ℕ, i < n ∧ (i : ℝ) = y := by
   simp only [realIntervalSet, Finset.mem_image, Finset.mem_range]
 
+/-- **Membership in a finite arithmetic progression.** A real number belongs to $J(x, m, d)$
+exactly when it equals $x + id$ for some natural number $i \le m$. -/
+public theorem mem_realAPSet_iff {x y d : ℝ} {m : ℕ} :
+    y ∈ realAPSet x m d ↔ ∃ i : ℕ, i ≤ m ∧ x + i * d = y := by
+  simp only [realAPSet, Finset.mem_image, Finset.mem_range, Nat.lt_succ_iff]
+
 /-- **A progression with last index zero is a singleton.** For any real start `x` and step `d`,
 `realAPSet x 0 d` consists only of `x`. -/
 public theorem realAPSet_zero (x d : ℝ) : realAPSet x 0 d = {x} := by

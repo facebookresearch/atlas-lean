@@ -6,6 +6,9 @@ Word metrics of finitely generated groups, their independence of the finite gene
 - [Word lengths of two generating families are comparable](exists-word-length-le-mul.md)
 - [Change of finite generating set is bi-Lipschitz](exists-word-length-bilipschitz.md)
 - [Images of words under a homomorphism](word-length-map-word-prod-le-mul.md)
+- [Commensurability from isomorphic finite-index subgroups](group-commensurable-of-finite-index.md)
+- [Weak commensurability from isomorphic quotients](group-weakly-commensurable-of-finite-ind.md)
+- [Commensurability implies weak commensurability](weakly-commensurable.md)
 - [The standard generator of the infinite cyclic group](int-generators.md)
 - [Word length in the infinite cyclic group](word-length-int-generators.md)
 - [Homomorphisms are Lipschitz for word lengths](exists-word-length-le-mul-of-monoid-hom.md)
@@ -16,6 +19,18 @@ Word metrics of finitely generated groups, their independence of the finite gene
 - [The Švarc–Milnor lemma](exists-generators.md)
 - [Švarc–Milnor: finite generation](fg.md)
 - [Švarc–Milnor as a quasi-isometry](is-quasi-isometry.md)
+- [Quasi-isometric finitely generated groups](quasi-isometric-finitely-generated-groups.md)
+- [A finite-index subgroup is quasi-isometric to the ambient group](finite-index-subgroups-are-quasi-isometric-to-the-group.md)
+- [A quotient by a finite normal subgroup is quasi-isometric to the group](quotients-by-finite-normal-subgroups-are-quasi-isometric.md)
+- [Commensurable and weakly commensurable groups](commensurable-groups.md)
+- [Weakly commensurable groups are quasi-isometric](weakly-commensurable-groups-are-quasi-isometric.md)
+- [A finitely generated group is quasi-isometric to a finite group if and only if it is finite](groups-quasi-isometric-to-a-finite-group.md)
+- [The group Z^n is quasi-isometric to Euclidean space R^n](free-abelian-groups-are-quasi-isometric-to-euclidean-space.md)
+- [A finitely generated group is quasi-isometric to Z if and only if it is virtually Z](quasi-isometric-rigidity-of-the-integers.md)
+- [Finite generation from a word-metric quasi-isometry](fg-2.md)
+- [Any finite generating family tests quasi-isometry to a space](word-metric-quasi-isometric-to-iff-of-ge.md)
+- [Quasi-isometric groups: some pair of finite generating families](word-metric-quasi-isometric-to-iff-exist.md)
+- [Quasi-isometric groups: every pair of finite generating families](word-metric-quasi-isometric-to-iff-foral.md)
 
 ## Related topics
 

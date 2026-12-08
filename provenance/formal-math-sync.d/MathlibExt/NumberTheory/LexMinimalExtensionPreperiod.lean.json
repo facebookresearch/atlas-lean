@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/LexMinimalExtensionPreperiod.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9449579a3d50005e24df6a87c0257bf2cb47913923b170aba8e43c7898002f1a", "rationale": "Move and prove IsLexMinimalExtensionOf.exists_period_from_preperiod_bound from WantedExt/NumberTheory/LexMinimalExtensionMonoidWanted.lean, keeping its name, statement and docstring unchanged."}
+  ]
+}

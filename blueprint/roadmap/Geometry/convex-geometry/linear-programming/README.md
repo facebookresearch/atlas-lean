@@ -1,10 +1,17 @@
 # Linear programming
 
 - [Strong linear programming duality](strong-linear-programming-duality.md)
+- [Linear programming duality over finite index types](linear-programming-duality-over-finite-index-typ/README.md)
+- [Complementary slackness for the inequality-form linear program](complementary-slackness-for-the-inequality-form/README.md)
+- [Rational witnesses for linear programs](rational-witnesses-for-linear-programs/README.md)
+- [Nonnegative and free variables in linear programs](nonnegative-and-free-variables-in-linear-program/README.md)
+- [Linear programs in one bounded nonnegative variable](linear-programs-in-one-bounded-nonnegative-varia/README.md)
+- [Weak duality for linear programs](weak-linear-programming-duality.md)
 - [Exists nonneg mul Vec le iff](exists-nonneg-mul-vec-le-iff.md)
 - [Exists nonneg mul Vec eq iff](exists-nonneg-mul-vec-eq-iff.md)
 - [Linear program](linear-program.md)
 - [Feasible region of a linear program](feasible.md)
+- [Linear-program feasibility criterion](mem-feasible-iff.md)
 - [Objective function of a linear program](objective.md)
 - [Is Closed feasible](is-closed-feasible.md)
 - [Convex feasible](convex-feasible.md)
@@ -19,6 +26,10 @@
 - [Deterministic equivalent of a two-stage stochastic linear program](deterministic-equivalent-of-a-two-stage-program.md)
 - [Consistency of sample average approximation over finitely many decisions](consistency-of-sample-average-approximation.md)
 - [Validity and attainment of Benders cuts](validity-of-benders-cuts.md)
+- [Finitely generated cones are closed](is-closed-hull-finset.md)
+- [Basic feasible solutions](basic-feasible-solutions/README.md)
+- [Boundary step for a violated halfspace](dot-product-eq-of-is-max-on-inter-halfsp.md)
+- [Linear programming](exists-checks-lpgap-zero.md)
 
 ## Related topics
 

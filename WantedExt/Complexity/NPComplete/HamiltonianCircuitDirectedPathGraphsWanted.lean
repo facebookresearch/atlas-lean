@@ -21,12 +21,9 @@ Theory, Series B 41 (1986), 141-181, doi:10.1016/0095-8956(86)90042-1 (the class
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitDirectedPathGraphsDefs
 
 @[expose] public section
 
@@ -68,45 +65,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianCircuitDirectedPathGraphsDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianCircuitDirectedPathGraphsDec` from SAT (`Cslib.CookLevin.satDec`), which is already
+proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
+turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
+membership into NP-completeness.
 -/
 
-/-- `G` is a directed path graph: for some tree `T` on `Fin m` and some orientation `D` of its
-edges (MathlibExt's `SimpleGraph.IsOrientation`), each vertex `v` of `G` has the vertex set `P v`
-of a path of `T` whose edges all follow `D`, and distinct vertices are adjacent in `G` exactly when
-their paths share a vertex. -/
-def IsDirectedPathGraph {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ (m : ℕ) (T : SimpleGraph (Fin m)) (D : Fin m → Fin m → Prop), T.IsTree ∧
-    T.IsOrientation D ∧
-    ∃ P : Fin n → Finset (Fin m),
-      (∀ v, ∃ (a b : Fin m) (p : T.Walk a b), p.IsPath ∧ (∀ d ∈ p.darts, D d.fst d.snd) ∧
-        p.support.toFinset = P v) ∧
-      ∀ u v, u ≠ v → (G.Adj u v ↔ (P u ∩ P v).Nonempty)
+/-- **HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitDirectedPathGraphs_mem_NP :
+    hamiltonianCircuitDirectedPathGraphsDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance (`0 < n`, simple
-edge list) whose graph is a directed path graph. -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧ IsDirectedPathGraph (Graph i)
+/-- **SAT reduces to HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitDirectedPathGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
-
-/-- **HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS is NP-complete.** Source: Garey and Johnson
-(1979), [GT37]; Narasimhan (1989). -/
-public theorem_wanted hamiltonianCircuitDirectedPathGraphs_npComplete :
-    hamiltonianCircuitDirectedPathGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitDirectedPathGraphsDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Narasimhan (1989). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitDirectedPathGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitDirectedPathGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitDirectedPathGraphs

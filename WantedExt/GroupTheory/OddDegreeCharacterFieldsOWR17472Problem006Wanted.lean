@@ -27,8 +27,9 @@ namespace MathlibExt.GroupTheory.OddDegreeCharacterFieldsOWR17472Problem006Wante
 /-!
 Source: G. Navarro, in Mini-Workshop: Kronecker, Plethysm, and Sylow Branching Coefficients and
 their Applications to Complexity Theory, Oberwolfach Reports 17 (2020), no. 9, pp. 526-527, DOI
-10.4171/OWR/2020/09. UnsolvedMath record UM-30004416 (`OWR-17472-006`), dataset ulamai/UnsolvedMath
-v1.8.0.
+10.4171/OWR/2020/09. UnsolvedMath record UM-30004416 (`OWR-17472-006`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Fields are subfields of `ℂ`. `ℚ(χ)` is generated over `ℚ` by the values of the character of an
 irreducible (simple) finite-dimensional complex representation; odd degree is odd dimension. `F/ℚ`
@@ -50,8 +51,8 @@ noncomputable def characterField {G : Type} [Group G] (V : FDRep ℂ G) : Interm
 
 /-- Navarro's question (Oberwolfach Report 9/2020, p. 526), answered: a subfield `F ⊆ ℂ` is the
 field of values `ℚ(χ)` of an odd-degree irreducible complex character `χ` of some finite group if
-and only if `F/ℚ` is abelian (`F ⊆ ℚ(ζ_f)` for some `f ≥ 1`) and `ℚ(ζ_{2^a}) ⊆ F`, where `2^a` is
-the `2`-part of the conductor of `F`. -/
+and only if `F ⊆ ℚ(ζ_f)` for some `f ≥ 1` and `ℚ(ζ_{2^a}) ⊆ F`, where `2^a` is the `2`-part of
+the conductor of `F`, the least `f ≥ 1` with `F ⊆ ℚ(ζ_f)`. -/
 def oddDegreeCharacterFields : Prop :=
   ∀ F : IntermediateField ℚ ℂ,
     (∃ (G : Type) (_ : Group G) (_ : Finite G) (V : FDRep ℂ G), CategoryTheory.Simple V ∧

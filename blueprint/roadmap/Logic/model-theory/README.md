@@ -13,6 +13,7 @@ Relations between formal theories and their structures: first-order languages of
 - [Decidability of the real exponential field](decidability-of-the-real-exponential-field.md)
 - [Decidability of Laurent series fields in positive characteristic](decidability-of-laurent-series-fields-in-positive-characteristic.md)
 - [Vaught's conjecture](vaught-s-conjecture.md)
+- [The Bodirsky–Pinsker infinite-domain CSP dichotomy conjecture](bodirsky-pinsker-infinite-domain-csp-conjecture.md)
 
 - [Omitting types theorem](omitting-types-theorem.md)
 
@@ -48,3 +49,4 @@ Relations between formal theories and their structures: first-order languages of
 - [Joint embedding for hereditary classes](joint-embedding-for-hereditary-classes/README.md)
 - [Ehrenfeucht–Fraïssé games on finite binary relations](ehrenfeucht-fra-ss-games-on-finite-binary-relati/README.md)
 - [Undecidable theories](undecidable-theories/README.md)
+- [Computable structure theory](computable-structure-theory/README.md)

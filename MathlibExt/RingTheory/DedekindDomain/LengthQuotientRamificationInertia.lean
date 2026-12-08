@@ -19,7 +19,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -229,8 +229,7 @@ private theorem exists_subalgebra_finite_locallyPrincipal :
       have hj0 : (t₀ : κ) ^ j ≠ 0 := pow_ne_zero _ ht₀κ
       apply mul_right_cancel₀ hj0
       linear_combination hrel
-    ·
-      exfalso
+    · exfalso
       push Not at hij
       obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_lt hij
 

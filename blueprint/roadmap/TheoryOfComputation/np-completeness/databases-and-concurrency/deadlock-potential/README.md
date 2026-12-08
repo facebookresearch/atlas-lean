@@ -12,4 +12,6 @@
 - [Well-formed DEADLOCK POTENTIAL instances](well-formed.md)
 - [Feasible DEADLOCK POTENTIAL instances](deadlock-potential-feasible.md)
 - [DEADLOCK POTENTIAL as a decision problem](deadlock-potential-dec.md)
+- [DEADLOCK POTENTIAL belongs to NP](deadlock-potential-mem-np.md)
+- [SAT reduces to DEADLOCK POTENTIAL](sat-dec-poly-many-one-red-deadlock-poten.md)
 - [DEADLOCK POTENTIAL is NP-complete](deadlock-potential-np-complete.md)

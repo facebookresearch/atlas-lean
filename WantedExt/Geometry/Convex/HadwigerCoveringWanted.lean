@@ -13,6 +13,8 @@ public import MathlibExt.Geometry.Convex.IlluminationInteriorCovering
 public import MathlibExt.Geometry.Convex.IlluminationInteriorEquivalence
 public import MathlibExt.Geometry.Convex.IlluminationUniformInteriorCovering
 public import MathlibExt.Geometry.Convex.UniformSymmetricExternalIllumination
+public import MathlibExt.Geometry.Convex.IlluminationHomothetEquivalence
+public import MathlibExt.Geometry.Convex.CoveringHomothetInteriorEquivalence
 import Batteries.Util.ProofWanted
 
 /-!
@@ -25,20 +27,6 @@ They import only canonical geometry, not an open conjecture or its Results.
 @[expose] public section
 
 namespace ConvexCovering
-
-/-- **Two equivalent formulations of Hadwiger's covering conjecture.** The following statements
-are equivalent: for every $n \ge 1$, every convex body $K \subseteq \mathbb{R}^n$ is covered by at
-most $2^n$ homothets $v_i + r_i K$ with $v_i \in \mathbb{R}^n$ and $0 < r_i < 1$; and for every
-$n \ge 1$, every convex body $K \subseteq \mathbb{R}^n$ is covered by $2^n$ translates of its
-interior $\operatorname{int} K$, repetitions allowed.
-
-Source: Bezdek and Khan, arXiv:1602.06040v2, introduction; Arman, Kaire and Prymak,
-arXiv:2510.25968v3, introduction. The left side is the explicit closed formulation,
-not an assumed OpenConjectures declaration. -/
-theorem_wanted homothetInteriorTranslateFormulationsEquivalent :
-    (∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
-      ∃ q : ℕ, q ≤ 2 ^ n ∧ CoveredBySmallerPositiveHomothets K q) ↔
-      ∀ n : ℕ, 0 < n → UniformInteriorTranslateBound n (2 ^ n)
 
 /-- **Papadoperakis's bound for Hadwiger's covering problem in dimension 3.** Every convex body
 $K \subseteq \mathbb{R}^3$ is covered by $16$ translates of its interior $\operatorname{int} K$,
@@ -65,40 +53,5 @@ Source: Lassak (1984), reported in Arman, Bondarenko and Prymak,
 arXiv:2404.00547v1, introduction. -/
 theorem_wanted lassak1984SymmetricExactValue :
   IsLeast {q : ℕ | UniformSymmetricInteriorTranslateBound 3 q} 8
-
-/-- **Directional and exterior-point illumination are equivalent.** Let $n \ge 1$, let
-$K \subseteq \mathbb{R}^n$ be a convex body and let $q$ be a natural number. Then some $q$ unit
-vectors $v_1, \dots, v_q$ illuminate $K$ if and only if some $q$ points $p_1, \dots, p_q$ outside
-$K$ illuminate $K$. Here the vectors illuminate $K$ when every boundary point $x$ of $K$ has an $i$
-and a $t > 0$ with $x + t v_i$ in the interior of $K$, and the points illuminate $K$ when every
-boundary point $x$ of $K$ has an $i$ and a $t > 1$ with $p_i + t (x - p_i)$ in the interior of $K$.
-
-Source: Bezdek and Khan, arXiv:1602.06040v2, introduction. -/
-theorem_wanted directionalExternalFormulationsEquivalent :
-    ∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
-      ∀ q : ℕ, IlluminatedByDirections K q ↔ IlluminatedByExternalPoints K q
-
-/-- **Directional illumination is equivalent to covering by smaller homothets.** Let $n \ge 1$,
-let $K \subseteq \mathbb{R}^n$ be a convex body and let $q$ be a natural number. Then some $q$
-unit vectors illuminate $K$ if and only if $K$ is covered by $q$ homothets
-$v_1 + r_1 K, \dots, v_q + r_q K$ with $v_i \in \mathbb{R}^n$ and $0 < r_i < 1$, repetitions
-allowed.
-
-Source: Bezdek and Khan, arXiv:1602.06040v2, introduction. -/
-theorem_wanted directionalHomothetFormulationsEquivalent :
-    ∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
-      ∀ q : ℕ, IlluminatedByDirections K q ↔ CoveredBySmallerPositiveHomothets K q
-
-/-- **Directional and exterior-point illumination numbers are equal.** For every $n \ge 1$ and
-every convex body $K \subseteq \mathbb{R}^n$, the directional illumination number of $K$ equals
-its exterior-point illumination number. These are the least $q$ such that some $q$ unit vectors,
-respectively some $q$ points outside $K$, illuminate $K$, with the value $\infty$ when no finite
-family does.
-
-Source: Bezdek and Khan, arXiv:1602.06040v2, introduction; follows from its finite-count
-equivalence, whose Lean proof is also requested here. -/
-theorem_wanted directionalExternalIlluminationNumbersEqual (n : ℕ) (hn : 0 < n)
-    (K : Set (EuclideanSpace ℝ (Fin n))) (hK : IsConvexBody K) :
-    directionalIlluminationNumber K = externalPointIlluminationNumber K
 
 end ConvexCovering

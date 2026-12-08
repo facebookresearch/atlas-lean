@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -174,8 +174,7 @@ public theorem ValuationSubring.exists_algEquiv_comap_eq_of_isGalois
       (∀ x : ↥V, algebraMap ↥V K x ∈ D.nonunits ↔ x ∈ IsLocalRing.maximalIdeal ↥V) := by
     intro D hD
     refine ⟨fun c => ?_, fun x => ?_⟩
-    ·
-      have hc : IsIntegral ↥V (algebraMap _ K c) := c.2
+    · have hc : IsIntegral ↥V (algebraMap _ K c) := c.2
       let fV : ↥V →+* ↥D :=
         { toFun := fun x => ⟨algebraMap E K x, (hD x).2 x.2⟩
           map_one' := Subtype.ext (by simp)
@@ -186,8 +185,7 @@ public theorem ValuationSubring.exists_algEquiv_comap_eq_of_isGalois
         hc.map_of_comp_eq fV (RingHom.id K) (by ext x; rfl)
       obtain ⟨d, hd⟩ := (IsIntegrallyClosed.isIntegral_iff (R := ↥D) (K := K)).mp hcD
       rw [← hd]; exact d.2
-    ·
-      constructor
+    · constructor
       · intro hx
         by_contra hxu
         have hxu' : IsUnit x := by

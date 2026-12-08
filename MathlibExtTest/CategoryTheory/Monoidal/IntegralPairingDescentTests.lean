@@ -23,9 +23,14 @@ import Mathlib.Data.ZMod.Basic
 # Integral products and signed pairing descent
 
 The alternating determinant on ℤ² has value 1 on the ordered standard basis and −1 after
-swapping it. Reduction modulo 6 is an earned epic comparison, and the signed law descends
-through its actual tensor projection to the modular determinant.
-The unit product on ℤ supplies a nonzero associative triple product and real projection
+swapping it. Reduction modulo 6 is an earned epic comparison: the product square
+`det ≫ red = (quotient ⊗ quotient) ≫ detMod` commutes, and the signed law descends through
+the tensor comparison `quotient ⊗ quotient` to the modular determinant.
+The inclusion `incl : ℤ → ℚ` is a monic comparison that is not an identity. The product square
+`det ≫ incl = (inclPair ⊗ inclPair) ≫ detRat` and the output square `𝟙 ≫ incl = incl ≫ 𝟙`
+commute, so the signed law of the rational determinant reflects back to the integral one,
+with value −1 on the swapped standard basis.
+The unit product on ℤ supplies a nonzero associative triple product and real comparison
 squares. No product law or output comparison is supplied as an unproved certificate.
 -/
 
@@ -195,5 +200,94 @@ example : (((μ ⊗ₘ 𝟙 Z) ≫ μ ≫ 𝟙 Z ≫ q).hom
     (((1 : ℤ) ⊗ₜ[ℤ] 1) ⊗ₜ[ℤ] 1)) = (30 : ℤ) := by
   change 30 * ((1 : ℤ) * 1 * 1) = 30
   ring
+
+private abbrev ZQ : C := ModuleCat.of ℤ ℚ
+private abbrev VQ : C := ModuleCat.of ℤ (ℚ × ℚ)
+
+private abbrev castLinear : ℤ →ₗ[ℤ] ℚ :=
+  (Int.castRingHom ℚ).toAddMonoidHom.toIntLinearMap
+private abbrev incl : Z ⟶ ZQ := ModuleCat.ofHom castLinear
+private abbrev inclPair : V ⟶ VQ := ModuleCat.ofHom (castLinear.prodMap castLinear)
+
+private instance incl_mono : Mono incl := by
+  apply (ModuleCat.mono_iff_injective incl).2
+  intro m n h
+  exact Int.cast_injective h
+
+private def detRatRight (a : ℚ × ℚ) : (ℚ × ℚ) →+ ℚ where
+  toFun b := a.1 * b.2 - a.2 * b.1
+  map_zero' := by simp
+  map_add' b c := by dsimp; ring
+
+private def detRatBilinear : (ℚ × ℚ) →ₗ[ℤ] (ℚ × ℚ) →ₗ[ℤ] ℚ :=
+  ({ toFun := fun a => (detRatRight a).toIntLinearMap
+     map_zero' := by
+       apply LinearMap.ext
+       intro b
+       change 0 * b.2 - 0 * b.1 = 0
+       ring
+     map_add' := by
+       intro a b
+       apply LinearMap.ext
+       intro c
+       change (a.1 + b.1) * c.2 - (a.2 + b.2) * c.1 =
+         (a.1 * c.2 - a.2 * c.1) + (b.1 * c.2 - b.2 * c.1)
+       ring } : (ℚ × ℚ) →+ ((ℚ × ℚ) →ₗ[ℤ] ℚ)).toIntLinearMap
+
+private abbrev detRat : VQ ⊗ VQ ⟶ ZQ := ModuleCat.ofHom (TensorProduct.lift detRatBilinear)
+
+private theorem detRat_swap : (β_ VQ VQ).hom ≫ detRat = (-1 : ℤ) • (detRat ≫ 𝟙 ZQ) := by
+  apply ModuleCat.hom_ext
+  apply TensorProduct.ext
+  apply LinearMap.ext
+  intro a
+  apply LinearMap.ext
+  intro b
+  change detRat ((β_ VQ VQ).hom (a ⊗ₜ[ℤ] b)) = (-1 : ℤ) • detRat (a ⊗ₜ[ℤ] b)
+  rw [ModuleCat.MonoidalCategory.braiding_hom_apply]
+  change b.1 * a.2 - b.2 * a.1 = (-1 : ℤ) • (a.1 * b.2 - a.2 * b.1)
+  simp only [neg_one_zsmul]
+  ring
+
+private theorem inclusion_square : det ≫ incl = (inclPair ⊗ₘ inclPair) ≫ detRat := by
+  apply ModuleCat.hom_ext
+  apply TensorProduct.ext
+  apply LinearMap.ext
+  intro a
+  apply LinearMap.ext
+  intro b
+  change ((a.1 * b.2 - a.2 * b.1 : ℤ) : ℚ) =
+    (a.1 : ℚ) * (b.2 : ℚ) - (a.2 : ℚ) * (b.1 : ℚ)
+  simp only [Int.cast_sub, Int.cast_mul]
+
+private theorem integral_signed_reflection :
+    (β_ V V).hom ≫ det = (-1 : ℤ) • (det ≫ 𝟙 Z) := by
+  exact pairing_signedSwap_of_mono (a := inclPair) (b := inclPair) (d₀ := incl) (q := incl)
+    (f := det) (g := det) (f' := detRat) (g' := detRat) (c := 𝟙 Z) (c' := 𝟙 ZQ)
+    (-1) inclusion_square inclusion_square (by simp) detRat_swap
+
+example : Mono incl := inferInstance
+
+example : (det ≫ incl).hom (e₁ ⊗ₜ[ℤ] e₂) = (1 : ℚ) := by
+  change (((1 : ℤ) * 1 - 0 * 0 : ℤ) : ℚ) = 1
+  norm_num
+
+example : ((inclPair ⊗ₘ inclPair) ≫ detRat).hom (e₁ ⊗ₜ[ℤ] e₂) = (1 : ℚ) := by
+  change ((1 : ℤ) : ℚ) * ((1 : ℤ) : ℚ) - ((0 : ℤ) : ℚ) * ((0 : ℤ) : ℚ) = 1
+  norm_num
+
+example : (β_ V V).hom ≫ det = (-1 : ℤ) • (det ≫ 𝟙 Z) :=
+  integral_signed_reflection
+
+example : ((β_ V V).hom ≫ det).hom (e₁ ⊗ₜ[ℤ] e₂) = (-1 : ℤ) := by
+  rw [integral_signed_reflection, Category.comp_id]
+  change (-1 : ℤ) • (1 : ℤ) = -1
+  simp only [neg_one_zsmul]
+
+example : ((β_ V V).hom ≫ det).hom (e₁ ⊗ₜ[ℤ] e₂) ≠ 0 := by
+  rw [integral_signed_reflection, Category.comp_id]
+  change (-1 : ℤ) • (1 : ℤ) ≠ 0
+  simp only [neg_one_zsmul]
+  decide
 
 end IntegralPairingDescentTests

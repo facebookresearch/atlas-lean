@@ -18,6 +18,7 @@ Discrete Applied Mathematics 248 (2018), 68-78, doi:10.1016/j.dam.2017.04.045, S
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -59,11 +60,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Two edges, given as vertex pairs, share an endpoint. -/
@@ -92,11 +91,17 @@ noncomputable def lineGraphHamiltonianPathDec :
   | some i => decide (WellFormed i ∧ HamiltonianPathUndirectedFeasible (toLineGraphInstance i))
   | none => false
 
-/-- **HAMILTONIAN PATH IN LINE GRAPHS is NP-complete.** Source: Bertossi (1981). -/
-public theorem_wanted lineGraphHamiltonianPath_npComplete :
-    lineGraphHamiltonianPathDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L lineGraphHamiltonianPathDec
+/-- **HAMILTONIAN PATH IN LINE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted lineGraphHamiltonianPath_mem_NP :
+    lineGraphHamiltonianPathDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN PATH IN LINE GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bertossi (1981). -/
+public theorem_wanted satDec_polyManyOneRed_lineGraphHamiltonianPath :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec lineGraphHamiltonianPathDec
 
 end MetaMathlibExt.Complexity.NPComplete.LineGraphHamiltonianPath

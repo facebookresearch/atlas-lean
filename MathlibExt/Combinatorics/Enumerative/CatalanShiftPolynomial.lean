@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.FieldSimp
@@ -18,11 +19,13 @@ import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.CatalanBernstein
 
 /-!
-# The shifted Catalan polynomial identity
+# Catalan polynomial identities after shifting and reflection
 
 Rescale the Catalan identity in Bernstein form by substituting `(x - 1) / x` and
 multiplying by `x ^ n`. At zero both sides extend by continuity. Rewrite the Catalan
 numbers as quotients of central binomial coefficients to obtain the stated form.
+The resulting polynomial has the parity of `n`. Evaluating it at `2 * x - 1` and
+its negative gives the reflection about `1 / 2`.
 -/
 
 namespace MetaMathlibExt
@@ -104,5 +107,78 @@ public theorem sum_choose_centralBinom_succ_one_sub_pow (n : ℕ) (x : ℂ) :
     rw [(dense_compl_singleton (0 : ℂ)).closure_eq]
     exact Set.mem_univ _
   exact (h.closure (by unfold lhs; fun_prop) (by unfold rhs; fun_prop)) hc
+
+/-- **Reflection symmetry of the Catalan polynomial sum.** Let $C_m = \binom{2m}{m}/(m+1)$
+denote the $m$-th Catalan number. For every natural number $n$ and every complex $x$,
+$$\sum_{k=0}^{n} (-1)^{n-k} 2^{-2k} \binom{n}{k} C_{k+1} (1-x)^{n-k} =
+\sum_{k=0}^{n} (-1)^k 2^{-2k} \binom{n}{k} C_{k+1} x^{n-k}.$$
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Corollary 5 (`integers-2026-A19-cor-5`). -/
+public theorem sum_catalan_succ_choose_one_sub_pow_symm (n : ℕ) (x : ℂ) :
+    ∑ k ∈ range (n + 1),
+        (-1) ^ (n - k) / 2 ^ (2 * k) * (n.choose k : ℂ) * (catalan (k + 1) : ℂ) *
+          (1 - x) ^ (n - k) =
+      ∑ k ∈ range (n + 1),
+        (-1) ^ k / 2 ^ (2 * k) * (n.choose k : ℂ) * (catalan (k + 1) : ℂ) * x ^ (n - k) := by
+  let poly (z : ℂ) := ∑ k ∈ range (n + 1),
+    (-1) ^ (n - k) / 2 ^ k * (n.choose k : ℂ) * (catalan (k + 1) : ℂ) * (1 - z) ^ (n - k)
+  let centered (z : ℂ) := ∑ k ∈ range (n / 2 + 1),
+    (n.choose (2 * k) : ℂ) / (k + 1) / 2 ^ (2 * k) * ((2 * k).choose k : ℂ) * z ^ (n - 2 * k)
+  have hshift (z : ℂ) : poly z = centered z := by
+    dsimp only [poly, centered]
+    rw [← sum_choose_centralBinom_succ_one_sub_pow n z]
+    refine sum_congr rfl fun k _ => ?_
+    rw [catalan_eq_central_choose_div]
+    push_cast
+    ring
+  have hparity (k : ℕ) (hk : k ≤ n) :
+      (-1 : ℂ) ^ (n - k) = (-1 : ℂ) ^ n * (-1 : ℂ) ^ k := by
+    rw [← pow_add, show n + k = n - k + 2 * k by omega, pow_add, pow_mul,
+      neg_one_sq, one_pow, mul_one]
+  have hreflect (z : ℂ) : poly (-z) = (-1 : ℂ) ^ n * poly z := by
+    rw [hshift, hshift]
+    dsimp only [centered]
+    rw [mul_sum]
+    refine sum_congr rfl fun k hk => ?_
+    have hkn : 2 * k ≤ n := by have := mem_range.mp hk; omega
+    rw [show -z = -1 * z by ring, mul_pow, hparity (2 * k) hkn,
+      pow_mul (-1 : ℂ) 2 k, neg_one_sq, one_pow, mul_one]
+    ring
+  have hscale (k : ℕ) (hk : k ≤ n) :
+      (2 : ℂ) ^ n / 2 ^ (2 * k) = 2 ^ (n - k) / 2 ^ k := by
+    have hn : (2 : ℂ) ^ n = 2 ^ (n - k) * 2 ^ k := by
+      rw [← pow_add, Nat.sub_add_cancel hk]
+    rw [hn, two_mul, pow_add]
+    exact mul_div_mul_right _ _ (pow_ne_zero k two_ne_zero)
+  let z := 2 * x - 1
+  have hl : poly z = (2 : ℂ) ^ n * (∑ k ∈ range (n + 1),
+      (-1) ^ (n - k) / 2 ^ (2 * k) * (n.choose k : ℂ) * (catalan (k + 1) : ℂ) *
+        (1 - x) ^ (n - k)) := by
+    dsimp only [poly]
+    rw [mul_sum, show 1 - z = 2 * (1 - x) by dsimp only [z]; ring]
+    refine sum_congr rfl fun k hk => ?_
+    have hkn : k ≤ n := Nat.le_of_lt_succ (mem_range.mp hk)
+    rw [mul_pow]
+    calc
+      _ = ((2 : ℂ) ^ (n - k) / 2 ^ k) * (-1) ^ (n - k) * (n.choose k : ℂ) *
+          (catalan (k + 1) : ℂ) * (1 - x) ^ (n - k) := by ring
+      _ = _ := by rw [← hscale k hkn]; ring
+  have hr : poly (-z) = (-1 : ℂ) ^ n * ((2 : ℂ) ^ n * (∑ k ∈ range (n + 1),
+      (-1) ^ k / 2 ^ (2 * k) * (n.choose k : ℂ) * (catalan (k + 1) : ℂ) * x ^ (n - k))) := by
+    dsimp only [poly]
+    rw [mul_sum, mul_sum, show 1 - -z = 2 * x by dsimp only [z]; ring]
+    refine sum_congr rfl fun k hk => ?_
+    have hkn : k ≤ n := Nat.le_of_lt_succ (mem_range.mp hk)
+    rw [mul_pow, hparity k hkn]
+    calc
+      _ = ((2 : ℂ) ^ (n - k) / 2 ^ k) * (-1) ^ n * (-1) ^ k * (n.choose k : ℂ) *
+          (catalan (k + 1) : ℂ) * x ^ (n - k) := by ring
+      _ = _ := by rw [← hscale k hkn]; ring
+  have h := hreflect z
+  rw [hl, hr] at h
+  have h₂ : (2 : ℂ) ^ n ≠ 0 := pow_ne_zero _ two_ne_zero
+  have h₁ : (-1 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero)
+  exact (mul_left_cancel₀ h₂ (mul_left_cancel₀ h₁ h)).symm
 
 end MetaMathlibExt

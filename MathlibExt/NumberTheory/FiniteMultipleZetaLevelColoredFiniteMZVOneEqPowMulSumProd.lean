@@ -28,6 +28,12 @@ import Mathlib.Tactic.Ring
 
 Colored finite multiple harmonic sums and their decomposition into consecutive level pieces.
 
+For $N \ge 1$ and $0 \le j < N$, the sum on the open interval $(jp/N,(j+1)p/N)$ is
+$N^w$ times the level-$N$ sum with all residues $-jp$, where $w$ is the sum of the natural
+exponents. The interval proof reuses the same per-block substitution $n_i = Nm_i - jp$ as
+the decomposition. It works for every prime component (hence in the eventual quotient),
+also for zero exponents and the empty index.
+
 For positive levels $N \mid M$, a level-$N$ color map and an index with positive entries
 also give a sum of level-$M$ values with the same index and coefficients $1$. Each
 increasing tuple is counted by its unique tuple of residues modulo $M$, provided those
@@ -40,7 +46,7 @@ The same partition includes the empty index, of weight zero.
 
 * Shin-ichiro Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
   Level N*, INTEGERS 24 (2024), Article A22, pp. 1–14, Section 2.2 (Definition 1,
-  pp. 3–4; Proposition 1 (ii), pp. 5–6; and Lemma 2, p. 6).
+  pp. 3–4; Lemma 1, p. 5; Proposition 1 (ii), pp. 5–6; and Lemma 2, p. 6).
 -/
 
 namespace MetaMathlibExt
@@ -296,19 +302,26 @@ private lemma partPos_lt_iff (N r : ℕ) (i : Fin (N - 1) → Fin (r + 1))
     have hh := cutVal_mono N r i hi (show z.1.val + 1 ≤ t by omega)
     omega
 
+/-- Let `i` be monotone, and let `z` and `z'` be block-offset pairs with each offset
+less than the length of its block. If `z` has position at most that of `z'`, then
+the block index of `z` is at most that of `z'`. -/
+private lemma block_le_of_partPos_le (N r : ℕ) (i : Fin (N - 1) → Fin (r + 1))
+    (hi : Monotone i)
+    (z z' : (j : Fin N) × Fin (cutVal N r i (j.val + 1) - cutVal N r i j))
+    (h : (partPos N r i hi z : ℕ) ≤ partPos N r i hi z') : z.1 ≤ z'.1 := by
+  by_contra hn
+  have hz' := (partPos_lt_iff N r i hi z' z.1.val).mpr (lt_of_not_ge hn)
+  change cutVal N r i z.1 + z.2.val ≤ _ at h
+  omega
+
 private lemma partPos_bijective (N r : ℕ) (hN : 0 < N)
     (i : Fin (N - 1) → Fin (r + 1)) (hi : Monotone i) :
     Function.Bijective (partPos N r i hi) := by
   constructor
   · intro a b hab
     have hv := congrArg Fin.val hab
-    have hj : a.1 = b.1 := by
-      apply Fin.ext
-      have ha := partPos_lt_iff N r i hi a (b.1.val + 1)
-      have hb := partPos_lt_iff N r i hi b (a.1.val + 1)
-      have haa := partPos_lt_iff N r i hi a (a.1.val + 1)
-      have hbb := partPos_lt_iff N r i hi b (b.1.val + 1)
-      omega
+    have hj : a.1 = b.1 := le_antisymm (block_le_of_partPos_le N r i hi a b hv.le)
+      (block_le_of_partPos_le N r i hi b a hv.ge)
     obtain ⟨a, ta⟩ := a
     obtain ⟨b, tb⟩ := b
     dsimp at hj
@@ -395,36 +408,18 @@ private noncomputable def concatenate (N p r : ℕ) (hN : 0 < N) (c : Cut N r)
   let f : Fin r → Fin p := fun u => (b (E.symm u).1).val (E.symm u).2
   refine ⟨f, ?_, ?_⟩
   · intro u v huv
-    let a := E.symm u
-    let d := E.symm v
-    have hua : cutVal N r c.val a.1 + a.2.val = u.val :=
-      congrArg Fin.val (E.apply_symm_apply u)
-    have hvd : cutVal N r c.val d.1 + d.2.val = v.val :=
-      congrArg Fin.val (E.apply_symm_apply v)
-    have hj : a.1 ≤ d.1 := by
-      by_contra h
-      have hx := partPos_lt_iff N r c.val c.property d a.1.val
-      have ha := a.2.isLt
-      have hh := partPos_lt_iff N r c.val c.property a a.1.val
-      have hd : d.1.val < a.1.val := by exact lt_of_not_ge h
-      have hx' := hx.mpr hd
-      change cutVal N r c.val d.1 + d.2.val < cutVal N r c.val a.1 at hx'
-      have huv' : u.val < v.val := huv
-      omega
-    change (b a.1).val a.2 < (b d.1).val d.2
+    obtain ⟨⟨aj, ta⟩, rfl⟩ := E.surjective u
+    obtain ⟨⟨dj, td⟩, rfl⟩ := E.surjective v
+    have hj : aj ≤ dj :=
+      block_le_of_partPos_le N r c.val c.property ⟨aj, ta⟩ ⟨dj, td⟩ huv.le
+    simp only [f]
+    rw [E.symm_apply_apply, E.symm_apply_apply]
     rcases lt_or_eq_of_le hj with h | h
-    · exact interval_order N p a.1.val d.1.val _ _ h
-        ((b a.1).property.2 a.2).2 ((b d.1).property.2 d.2).1
-    · have ht : a.2.val < d.2.val := by
-        have huv' : u.val < v.val := huv
-        have he : cutVal N r c.val a.1 = cutVal N r c.val d.1 :=
-          congrArg (fun j : Fin N => cutVal N r c.val j) h
-        omega
-      obtain ⟨aj, ta⟩ := a
-      obtain ⟨dj, td⟩ := d
-      dsimp at h
-      subst dj
-      exact (b aj).property.1 ht
+    · exact interval_order N p aj.val dj.val _ _ h
+        ((b aj).property.2 ta).2 ((b dj).property.2 td).1
+    · subst dj
+      change cutVal N r c.val aj + ta.val < cutVal N r c.val aj + td.val at huv
+      exact (b aj).property.1 (Nat.lt_of_add_lt_add_left huv)
   · intro u
     have h := ((b (E.symm u).1).property.2 (E.symm u).2).1
     change 0 < ((b (E.symm u).1).val (E.symm u).2 : ℕ)
@@ -687,6 +682,36 @@ private lemma perBlock (N p j s : ℕ) (hN : 0 < N) (hj : j < N) (hp : p.Prime)
     simp_rw [ht]
     rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
     rfl
+
+open scoped Classical in
+/-- **Sums over a subinterval of $(0, p)$ as colored finite multiple zeta values.** Let
+$N \ge 1$, $0 \le j < N$, and let $k = (k_1, \dots, k_r)$ be a tuple of natural numbers of weight
+$w = k_1 + \dots + k_r$. For a prime $p$ and $\alpha \in (\mathbb{Z}/N\mathbb{Z})^r$ let
+$\zeta^{\alpha}_{p,N}(k) \in \mathbb{Z}/p\mathbb{Z}$ be the colored finite multiple harmonic sum,
+the sum of $1/(m_1^{k_1} \cdots m_r^{k_r})$ over the integers $0 < m_1 < \dots < m_r < p$ with
+$m_i \equiv \alpha_i \pmod{N}$ for all $i$. Then for all but finitely many primes $p$, with
+$\alpha = (-jp, \dots, -jp) \in (\mathbb{Z}/N\mathbb{Z})^r$,
+$\sum 1/(m_1^{k_1} \cdots m_r^{k_r}) = N^w \zeta^{\alpha}_{p,N}(k)$ in $\mathbb{Z}/p\mathbb{Z}$,
+where the sum is over the integers $m_1, \dots, m_r$ with
+$jp/N < m_1 < \dots < m_r < (j+1)p/N$.
+
+The entries of $k$ may be $0$; the paper's indices have positive entries.
+
+Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
+Level N*, INTEGERS 24 (2024), Article A22, Lemma 1 (`integers-2024-A22-lem-1`). -/
+public theorem sum_Ioo_eq_pow_mul_coloredFiniteMZV {N j r : ℕ} (hN : 0 < N) (hj : j < N)
+    (k : Fin r → ℕ) :
+    ∀ᶠ p in atTop, p.Prime →
+      (∑ m ∈ (Finset.univ : Finset (Fin r → Fin p)).filter
+          (fun m : Fin r → Fin p => StrictMono m ∧
+            ∀ i, j * p < N * (m i : ℕ) ∧ N * (m i : ℕ) < (j + 1) * p),
+        ∏ i, (((m i : ℕ) : ZMod p)⁻¹) ^ k i) =
+        (N : ZMod p) ^ (∑ i, k i) * coloredFiniteMZV p N k fun _ => -(j : ZMod N) * p := by
+  classical
+  refine Eventually.of_forall fun p hp => ?_
+  refine Eq.trans ?_ (perBlock N p j r hN hj hp k)
+  exact Finset.sum_subtype _
+    (by intro m; simp only [Finset.mem_filter, Finset.mem_univ, true_and]) _
 
 private lemma colored_cast (p N s t : ℕ) (h : s = t) (l : Fin t → ℕ) (a : ZMod N) :
     coloredFiniteMZV p N (fun u : Fin s => l (Fin.cast h u)) (fun _ => a) =

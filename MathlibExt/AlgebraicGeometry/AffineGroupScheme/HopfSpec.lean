@@ -148,14 +148,9 @@ theorem morphismProperty_hopfSpec_obj_X_hom_iff
     (P : MorphismProperty Scheme.{u}) (H : CommHopfAlgCat.{u} R) :
     P (((AlgebraicGeometry.hopfSpec (CommRingCat.of R)).obj (op H)).X.hom) ↔
       P (Spec.map (CommRingCat.ofHom (algebraMap R H))) := by
-  have h : ((AlgebraicGeometry.hopfSpec (CommRingCat.of R)).obj (op H)).X.hom ≍
-      Spec.map (CommRingCat.ofHom (algebraMap R H)) := by
-    rw [hopfSpec_obj_X_hom]
-    exact eqToHom_comp_heq _ _
-  -- The two schemes agree by `hopfSpec_obj_X_left`, so the heterogeneous equality is an equality.
-  cases hopfSpec_obj_X_left R H
-  rw [eq_of_heq h]
-  rfl
+  have h := AlgebraicGeometry.algSpec_obj_hom (R := CommRingCat.of R)
+    (Opposite.op (CommAlgCat.of R H))
+  exact Iff.of_eq (congrArg (fun f ↦ P f) h)
 
 /-- The multiplication source of a Hopf spectrum is the standard affine fibre product of two
 copies of its underlying spectrum over the base. -/
@@ -169,13 +164,9 @@ lemma hopfSpec_obj_tensor_X_left (H : CommHopfAlgCat.{u} R) :
         (Spec.map (CommRingCat.ofHom (algebraMap R H)))
         (Spec.map (CommRingCat.ofHom (algebraMap R H))) := by
   rw [Over.tensorObj_left]
-  have h : ((AlgebraicGeometry.hopfSpec (CommRingCat.of R)).obj
-      (Opposite.op H)).X.hom ≍
-        Spec.map (CommRingCat.ofHom (algebraMap R H)) := by
-    rw [hopfSpec_obj_X_hom]
-    exact eqToHom_comp_heq _ _
-  cases hopfSpec_obj_X_left R H
-  exact congrArg (fun k ↦ Limits.pullback k k) (eq_of_heq h)
+  have h := AlgebraicGeometry.algSpec_obj_hom (R := CommRingCat.of R)
+    (Opposite.op (CommAlgCat.of R H))
+  exact congrArg (fun f ↦ Limits.pullback f f) h
 
 /-- For commutative $R$-algebras $A$, $B$ and an $R$-algebra homomorphism $f : A \to B$, the
 morphism of schemes underlying `algSpec` applied to $f$ is `Spec.map` of the underlying ring

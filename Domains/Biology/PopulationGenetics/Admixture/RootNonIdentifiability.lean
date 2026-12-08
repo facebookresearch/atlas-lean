@@ -101,6 +101,18 @@ namespace MathlibExt.Biology.PopulationGenetics.TreeFStatistics
 variable {Ω Ω' P E : Type*} {m : MeasurableSpace Ω} {m' : MeasurableSpace Ω'} {μ : Measure Ω}
   {μ' : Measure Ω'} [Fintype E] (M : DriftModel μ E P)
 
+/-- Two drift models with the same weights and lengths agreeing off a finite edge set `S` have
+the same `f2` at any two populations `Y`, `Z` that both have weight `0` on every edge of `S`. -/
+private theorem f2_eq_of_weight_zero_on (M' : DriftModel μ' E P) {S : Finset E}
+    (hw : M'.weight = M.weight) (hlen : ∀ e, e ∉ S → M'.len e = M.len e) {Y Z : P}
+    (hY : ∀ e ∈ S, M.weight Y e = 0) (hZ : ∀ e ∈ S, M.weight Z e = 0) :
+    f2 μ' M'.freq Y Z = f2 μ M.freq Y Z := by
+  rw [M'.f2_freq, M.f2_freq, hw]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  by_cases he : e ∈ S
+  · simp [hY e he, hZ e he]
+  · rw [hlen e he]
+
 /-- Admixture-adjacent lengths enter `f2` only through the mixed drift: if
 two drift models have the same weights, `Mx` admixed from the endpoints of
 distinct edges `a`, `b` followed by drift on `c` as in `f2_admixedBranch`
@@ -125,20 +137,10 @@ theorem f2_eq_of_mixedDrift_eq [DecidableEq E] (M' : DriftModel μ' E P) {Mx A B
       (1 - α) • (M'.weight B + Pi.single b 1) + Pi.single c 1 := by
     rw [hw]
     exact hwM
-  have key : ∀ Y Z : P, (∀ e ∈ ({a, b, c} : Finset E), M.weight Y e = 0) →
-      (∀ e ∈ ({a, b, c} : Finset E), M.weight Z e = 0) →
-      f2 μ' M'.freq Y Z = f2 μ M.freq Y Z := by
-    intro Y Z hY hZ
-    rw [M'.f2_freq, M.f2_freq, hw]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    by_cases he : e ∈ ({a, b, c} : Finset E)
-    · rw [hY e he, hZ e he]
-      norm_num
-    · rw [hlen e he]
   rw [f2_admixedBranch M' hab hac hbc hwM' (fun e he => by rw [hw]; exact hA e he)
       (fun e he => by rw [hw]; exact hB e he) (fun e he => by rw [hw]; exact hX e he),
-    f2_admixedBranch M hab hac hbc hwM hA hB hX, key A X hA hX, key B X hB hX, key A B hA hB,
-    hmix]
+    f2_admixedBranch M hab hac hbc hwM hA hB hX, f2_eq_of_weight_zero_on M M' hw hlen hA hX,
+    f2_eq_of_weight_zero_on M M' hw hlen hB hX, f2_eq_of_weight_zero_on M M' hw hlen hA hB, hmix]
 
 /-- The level set of the mixed drift is an explicit two-dimensional family: a triple
 `(la', lb', lc')` has the same mixed drift as `(la, lb, lc)` exactly when
@@ -175,12 +177,7 @@ theorem f2_eq_of_mixedDrift_eq_of_forall_ne [DecidableEq E] (M : DriftModel μ E
     exact f2_eq_of_mixedDrift_eq M M' hab hac hbc hwM hw hlen hmix hA hB (hrest Z hZ)
   · rw [hZ, f2_comm Y Mx, f2_comm Y Mx]
     exact f2_eq_of_mixedDrift_eq M M' hab hac hbc hwM hw hlen hmix hA hB (hrest Y hY)
-  · rw [M'.f2_freq, M.f2_freq, hw]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    by_cases he : e ∈ ({a, b, c} : Finset E)
-    · rw [hrest Y hY e he, hrest Z hZ e he]
-      simp
-    · rw [hlen e he]
+  · exact f2_eq_of_weight_zero_on M M' hw hlen (hrest Y hY) (hrest Z hZ)
 
 /-- Equal mixed drift gives the same `f4` at every quadruple. Let two drift models have the same
 weights `w`, let `a`, `b`, `c` be three distinct edges and `α` a real number with
