@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-15.50`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-15.50`), CC BY 4.0.
 # Regular automorphisms of order 3 of abelian groups of prime exponent
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 15.50 (V. D. Mazurov).

@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.ThreePowerfulSummandsErdosProblem941Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #941, https://www.erdosproblems.com/941 (status
-PROVED). UnsolvedMath record UM-30007096 (`EP-941`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007096 (`EP-941`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Powerful numbers are MathlibExt's `Nat.IsKFull 2`: positive integers `m` with `p² ∣ m` for every
 prime `p ∣ m` (so `1` is powerful). 'At most three' is a list of at most three powerful summands.

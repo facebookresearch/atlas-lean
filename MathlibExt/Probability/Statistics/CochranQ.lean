@@ -94,11 +94,7 @@ theorem cochranQ_eq_norm_sq {v : Fin k → ℝ} (hv : ∀ i, 0 < v i) (θ : ℝ)
     (z : EuclideanSpace ℝ (Fin k)) :
     cochranQ v (fun i => θ + √(v i) * z i) =
       ‖(Submodule.span ℝ {WithLp.toLp 2 fun i => (√(v i))⁻¹})ᗮ.starProjection z‖ ^ 2 := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · rw [Subsingleton.elim z 0]
-    simp [cochranQ]
   set S := ∑ j, (v j)⁻¹ with hSdef
-  have hS : 0 < S := Finset.sum_pos (fun i _ => inv_pos.2 (hv i)) ⟨⟨0, hk⟩, Finset.mem_univ _⟩
   have hsq : ∀ i, √(v i) ^ 2 = v i := fun i => Real.sq_sqrt (hv i).le
   have hspos : ∀ i, 0 < √(v i) := fun i => Real.sqrt_pos.2 (hv i)
   have ha2 : ‖(WithLp.toLp 2 fun i => (√(v i))⁻¹ : EuclideanSpace ℝ (Fin k))‖ ^ 2 = S := by
@@ -108,25 +104,24 @@ theorem cochranQ_eq_norm_sq {v : Fin k → ℝ} (hv : ∀ i, 0 < v i) (θ : ℝ)
   have hinner : ⟪(WithLp.toLp 2 fun i => (√(v i))⁻¹ : EuclideanSpace ℝ (Fin k)), z⟫ =
       ∑ j, (√(v j))⁻¹ * z j := by
     simp [PiLp.inner_apply, mul_comm]
-  have hmean : ∑ j, inverseVarianceWeights v j * (θ + √(v j) * z j) =
-      θ + (∑ j, (√(v j))⁻¹ * z j) / S := by
-    rw [sum_inverseVarianceWeights_mul]
-    have hroot (j : Fin k) : (v j)⁻¹ * √(v j) = (√(v j))⁻¹ := by
-      calc
-        _ = (√(v j) ^ 2)⁻¹ * √(v j) := by rw [hsq]
-        _ = _ := by field_simp [(hspos j).ne']
-    simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, div_eq_mul_inv, ← mul_assoc,
-      hroot, ← hSdef]
+  have hroot (j : Fin k) : (v j)⁻¹ * (√(v j) * z j) = (√(v j))⁻¹ * z j := by
+    field_simp [(hspos j).ne', (hv j).ne']
+    rw [hsq]
+  have hsq' (j : Fin k) : (v j)⁻¹ * (√(v j) * z j) ^ 2 = z j ^ 2 := by
+    rw [mul_pow, hsq j]
+    field_simp [(hv j).ne']
+  set a : EuclideanSpace ℝ (Fin k) := WithLp.toLp 2 fun i => (√(v i))⁻¹
+  have hline : ‖(Submodule.span ℝ {a}).starProjection z‖ ^ 2 =
+      (∑ j, (√(v j))⁻¹ * z j) ^ 2 / S := by
+    rw [Submodule.starProjection_singleton, norm_smul, mul_pow, ha2, hinner, Real.norm_eq_abs,
+      sq_abs, RCLike.ofReal_real_eq_id, id_eq]
+    rcases eq_or_ne S 0 with hS | hS
+    · simp [hS]
     field_simp
-  rw [Submodule.starProjection_orthogonal_val, Submodule.starProjection_singleton, ha2, hinner,
-    EuclideanSpace.norm_sq_eq, cochranQ, hmean]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have := (hspos i).ne'
-  simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, Real.norm_eq_abs, sq_abs,
-    RCLike.ofReal_real_eq_id, id_eq]
-  rw [show (v i)⁻¹ = (√(v i) ^ 2)⁻¹ by rw [hsq]]
-  field_simp
-  ring
+  rw [cochranQ_eq_sum_sq_sub hv θ,
+    eq_sub_of_add_eq' (Submodule.norm_sq_eq_add_norm_sq_starProjection z _).symm, hline,
+    EuclideanSpace.real_norm_sq_eq]
+  simp only [add_sub_cancel_left, hroot, hsq', ← hSdef]
 
 /-- **Cochran (1954).** For `k ≥ 2` independent Gaussian estimates `Xᵢ ~ N(θ, vᵢ)` with
 positive known variances, Cochran's `Q` has the chi-square law with `k - 1` degrees of

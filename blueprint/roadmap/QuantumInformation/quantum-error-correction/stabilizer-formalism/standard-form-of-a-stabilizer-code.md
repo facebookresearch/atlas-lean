@@ -16,13 +16,15 @@ commute with the first $r$ generators, which by the
 [commutation criterion](pauli-operators-commute-iff-symplectic-product-vanishes.md) forces $D_2 = 0$, impossible for
 independent generators unless $s = 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md)
 - [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
 - [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Pauli operators commute exactly when their symplectic product vanishes](pauli-operators-commute-iff-symplectic-product-vanishes.md)
 
