@@ -19,10 +19,6 @@ referred to a $\chi^2$ distribution with $(g-1)(b-1)$ degrees of freedom after s
 by a fixed dispersion factor; a gene-specific test uses interaction terms for that gene only, and
 $p$-values across tumours are corrected by the Benjamini–Hochberg procedure.
 
-## Depends on
-
-- [Purity-adjusted heterogeneity index for multi-region sequencing](purity-adjusted-heterogeneity-index-for-multi-region-sequencing.md)
-
 ## Expansion
 
 On the logit scale, a change of tumour cellularity between samples shifts all mutations of a
@@ -32,6 +28,10 @@ others, a mutation private to one region or subclonal in some regions, requires 
 The interaction terms form a saturated model with $gb$ parameters, so the test compares the
 additive model's deviance with zero, and its degrees of freedom are $gb - (g + b - 1) = (g-1)(b-1)$. Overdispersion from library preparation is handled with a quasibinomial family and a
 fixed dispersion.
+
+Statement prerequisites:
+
+- [Purity-adjusted heterogeneity index for multi-region sequencing](purity-adjusted-heterogeneity-index-for-multi-region-sequencing.md)
 
 ## Sources
 
