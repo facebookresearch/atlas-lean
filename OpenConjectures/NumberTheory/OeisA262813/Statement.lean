@@ -40,12 +40,8 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Cube, square and triangular representations
 
-This adapts the selected source statement and its necessary definition closure. Representation
-counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
-finite verification bounds are not promoted as open targets.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun conjectured (OEIS A262813, 2015) that every n > 0 is x³ + y² + z(z+1)/2 with x, y ≥ 0
+and z > 0, and that this representation is unique only for n = 1, 9, 21, 35, 98, 152, 306.
 
 ## Mathematical sources
 * https://doi.org/10.1016/j.jnt.2016.07.024
@@ -66,18 +62,22 @@ open Nat Int Finset
 /-- The triangular value z(z+1)/2 at a nonnegative index. -/
 def triangular (z : ℕ) : ℕ := z * (z + 1) / 2
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of triples (x, y, z) of natural numbers with z > 0 and x^3 + y^2 + z(z + 1)/2 = n
+(OEIS A262813's a(n)). -/
 def cubeSquareTriangularRepresentationCount (n : ℕ) : ℕ :=
   (range (n + 1)).sum fun x =>
   (range (n + 1)).sum fun y =>
   (range (n + 1)).sum fun z =>
     if z > 0 ∧ x^3 + y^2 + triangular z = n then 1 else 0
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Zhi-Wei Sun's conjecture (OEIS A262813, 2015), first part: every n > 0 is x^3 + y^2 + z(z + 1)/2
+with x, y ≥ 0 and z > 0. -/
 def cubeSquareTriangularUniversality : Prop :=
   ∀ n : ℕ, 0 < n → cubeSquareTriangularRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Zhi-Wei Sun's conjecture (OEIS A262813, 2015), second part: for n > 0, n has exactly one such
+representation iff n ∈ {1, 9, 21, 35, 98, 152, 306} (the source says "only for"; the converse is a
+finite check). -/
 def cubeSquareTriangularSingletonClassification : Prop :=
   ∀ n : ℕ, 0 < n → (cubeSquareTriangularRepresentationCount n = 1 ↔ n ∈ ({1, 9, 21, 35, 98, 152,
   306} : Finset ℕ))

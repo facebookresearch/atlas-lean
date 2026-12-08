@@ -5388,7 +5388,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA262813/Statement.lean",
-      "imported_sha256": "10c44d77c1e41c7eada266c1ce95c4575e86497c5eead2612626093524b8d6ce",
+      "imported_sha256": "5e39f503830b0ec0d3e283b92227551c699b49878349b6823330be3a58405b8b",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA262813.cubeSquareTriangularUniversality",
         "OpenConjectures.NumberTheory.OeisA262813.cubeSquareTriangularSingletonClassification"
@@ -5968,7 +5968,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA273917/Statement.lean",
-      "imported_sha256": "37874ce8ac69134908101237a4214ab9c8232b48a1e9e3ea13ee47eb11862782",
+      "imported_sha256": "b47ebe2c69eae82797f498db804249a926b5cdc6a7040ef4cf62a93ac3ea905f",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA273917.squareQuarticQuinticPositivity"
       ],
@@ -6111,7 +6111,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA274274/Statement.lean",
-      "imported_sha256": "2a543ccce5d70154075746742cc578d298a133c28c560775989fdf7c0370e362",
+      "imported_sha256": "b9cfb00dff5301d108b7570deb0f74e5fc06786f08450ca83bd19d067e0b4c9a",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA274274.cubeTwoSquareShiftTwoUniversality",
         "OpenConjectures.NumberTheory.OeisA274274.cubeTwoSquareShiftSixUniversality",
@@ -6249,7 +6249,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA286885/Statement.lean",
-      "imported_sha256": "d189f2bc55eeca81640ccba59e2ee8de96daea7b58f95b6d79cf699efd60954c",
+      "imported_sha256": "ef9162f96c03c13fccba5b21d6202666dd09807dd11e2fea6faad34192b70ed8",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA286885.ternaryQuadraticProgressionUniversality"
       ],
@@ -6338,7 +6338,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA290472/Statement.lean",
-      "imported_sha256": "a0c1c51c95aded7341005a2449c4f1a75c81ba332d800eea6a8b59a3e0d5e4e5",
+      "imported_sha256": "47d94f6f1f02ab6ebd5a55bdce612c7b0d8b882766be11c39870928aa926c1e3",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA290472.positiveTernaryQuadraticProgressionUniversality",
         "OpenConjectures.NumberTheory.OeisA290472.positiveTernaryQuadraticProgressionSingletonClassification"

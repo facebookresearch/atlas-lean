@@ -41,11 +41,9 @@ public import Mathlib.Data.Nat.Basic
 /-!
 # Ternary quadratic sums along six n plus one
 
-The full unbounded source statement is restored from the archived conjecture. The former finite
-verification statement remains private provenance and is not an open target.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun conjectured (OEIS A290472, 2017) that for every n ≥ 0, 6n + 1 is x² + 3y² + 7z² with x >
+0 and y, z ≥ 0, and that this representation is unique only for n = 0, 1, 2, 4, 5, 9, 10, 12, 14,
+16, 17, 24, 30, 34, 66, 84, 86, 116, 124, 152, 286.
 
 ## Mathematical sources
 * https://arxiv.org/abs/1502.03056
@@ -64,7 +62,8 @@ namespace OpenConjectures.NumberTheory.OeisA290472
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of triples (x, y, z) of natural numbers with x > 0 and x^2 + 3y^2 + 7z^2 = 6n + 1
+(OEIS A290472's a(n)). -/
 def positiveTernaryQuadraticRepresentationCount (n : ℕ) : ℕ :=
   let N : ℕ := 6 * n + 1
   let R : ℕ := Nat.sqrt N + 1
@@ -80,11 +79,14 @@ def positiveTernaryQuadraticRepresentationCount (n : ℕ) : ℕ :=
     x * x + 3 * y * y + 7 * z * z = N
   ) search_space
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Zhi-Wei Sun's conjecture (OEIS A290472, 2017), first part: for every n ≥ 0, 6n + 1 is x^2 + 3y^2
++ 7z^2 with x > 0 and y, z ≥ 0. -/
 def positiveTernaryQuadraticProgressionUniversality : Prop :=
   ∀ n : ℕ, positiveTernaryQuadraticRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Zhi-Wei Sun's conjecture (OEIS A290472, 2017), second part: 6n + 1 has exactly one such
+representation iff n ∈ {0, 1, 2, 4, 5, 9, 10, 12, 14, 16, 17, 24, 30, 34, 66, 84, 86, 116, 124, 152,
+286} (the source says "only for"; the converse is a finite check). -/
 def positiveTernaryQuadraticProgressionSingletonClassification : Prop :=
   ∀ n : ℕ, positiveTernaryQuadraticRepresentationCount n = 1 ↔ n ∈ ({0, 1, 2, 4, 5, 9, 10, 12, 14,
   16, 17, 24, 30, 34, 66, 84, 86, 116, 124, 152, 286} : Finset ℕ)

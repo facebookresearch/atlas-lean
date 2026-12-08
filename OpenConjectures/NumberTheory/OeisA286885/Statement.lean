@@ -39,14 +39,10 @@ public import Mathlib.Data.Nat.Basic
 @[expose] public section
 
 /-!
-# ternaryQuadraticProgressionUniversality
+# The form x² + 3y² + 54z² on the numbers 6n + 1 (OEIS A286885)
 
-This adapts the selected source statement and its necessary definition closure. Representation
-counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
-finite verification bounds are not promoted as open targets.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun conjectured (OEIS A286885, 2017) that for every n ≥ 0, 6n + 1 is x² + 3y² + 54z² with x,
+y, z natural.
 
 ## Mathematical sources
 * https://arxiv.org/abs/1502.03056
@@ -68,7 +64,8 @@ namespace OpenConjectures.NumberTheory.OeisA286885
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of triples (x, y, z) of natural numbers with x^2 + 3y^2 + 54z^2 = 6n + 1 (OEIS
+A286885's a(n)). -/
 def ternaryQuadraticRepresentationCount (n : ℕ) : ℕ :=
   let N : ℕ := 6 * n + 1
   let X_max : ℕ := N.sqrt
@@ -85,7 +82,8 @@ def ternaryQuadraticRepresentationCount (n : ℕ) : ℕ :=
       let z := p.snd.snd
       x^2 + 3 * y^2 + 54 * z^2 = N)
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Zhi-Wei Sun's conjecture (OEIS A286885, 2017): for every n ≥ 0, 6n + 1 is x^2 + 3y^2 + 54z^2
+with x, y, z natural. -/
 def ternaryQuadraticProgressionUniversality : Prop :=
   ∀ n : ℕ, ternaryQuadraticRepresentationCount n > 0
 

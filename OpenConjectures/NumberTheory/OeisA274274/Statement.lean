@@ -40,12 +40,9 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Shifted cube and two-square representations
 
-This adapts the selected source statement and its necessary definition closure. Representation
-counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
-finite verification bounds are not promoted as open targets.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun conjectured (OEIS A274274, 2016, from (i)) that for every n ≥ 2, n or n − 2 is x³ + y² +
+z² with x, y, z natural, that the same holds with n − 6 for every n ≥ 6, and that every n = 2^k (4m
++ 1) other than 813, 4404, 6420 and 28804 is x³ + y² + z² with x, y, z natural.
 
 ## Mathematical sources
 * https://oeis.org/A274274
@@ -61,7 +58,8 @@ namespace OpenConjectures.NumberTheory.OeisA274274
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of triples (x, y, z) of natural numbers with y ≤ z and x^3 + y^2 + z^2 = n (OEIS
+A274274's a(n)). -/
 def cubeTwoSquareRepresentationCount (n : ℕ) : ℕ :=
   (range (succ n)).sum fun x =>
   (range (succ n)).sum fun y =>
@@ -71,21 +69,24 @@ def cubeTwoSquareRepresentationCount (n : ℕ) : ℕ :=
     else
       0
 
-/-- Membership in the positive progression family 2^k(4m+1). -/
+/-- n = 2^k (4m + 1) for some natural k and m, that is, n > 0 and the odd part of n is 1 mod 4. -/
 def has_form_two_pow_k_times_four_m_plus_one (n : ℕ) : Prop :=
   ∃ (k m : ℕ), n = 2^k * (4 * m + 1)
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Zhi-Wei Sun's conjecture (OEIS A274274, 2016, from (i)): for every n ≥ 2, n or n − 2 is x^3 +
+y^2 + z^2 with x, y, z natural. -/
 def cubeTwoSquareShiftTwoUniversality : Prop :=
   ∀ n : ℕ, 2 ≤ n → cubeTwoSquareRepresentationCount n ≠ 0 ∨ cubeTwoSquareRepresentationCount (n -
   2) ≠ 0
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Zhi-Wei Sun's conjecture (OEIS A274274, 2016, from (i)): for every n ≥ 6, n or n − 6 is x^3 +
+y^2 + z^2 with x, y, z natural. -/
 def cubeTwoSquareShiftSixUniversality : Prop :=
   ∀ n : ℕ, 6 ≤ n → cubeTwoSquareRepresentationCount n ≠ 0 ∨ cubeTwoSquareRepresentationCount (n -
   6) ≠ 0
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Zhi-Wei Sun's conjecture (OEIS A274274, 2016, from (i)): every n = 2^k (4m + 1) other than 813,
+4404, 6420 and 28804 is x^3 + y^2 + z^2 with x, y, z natural. -/
 def cubeTwoSquareExceptionalUniversality : Prop :=
   ∀ n : ℕ, has_form_two_pow_k_times_four_m_plus_one n → (n ≠ 813 ∧ n ≠ 4404 ∧ n ≠ 6420 ∧ n ≠
   28804) → cubeTwoSquareRepresentationCount n ≠ 0

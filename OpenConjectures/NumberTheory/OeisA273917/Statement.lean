@@ -38,14 +38,10 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 @[expose] public section
 
 /-!
-# squareQuarticQuinticPositivity
+# Sums w² + 3x² + y⁴ + z⁵ (OEIS A273917)
 
-This adapts the selected source statement and its necessary definition closure. Representation
-counts retain ordering, sign restrictions, exact coefficients and endpoints. Statements with
-finite verification bounds are not promoted as open targets.
-
-Closed propositions below denote unproved source targets. No proof or answer is supplied.
-Current status is qualified by the archived source; source allocation is not release approval.
+Zhi-Wei Sun conjectured (OEIS A273917, 2016, first claim of (i)) that every n > 0 is w² + 3x² + y⁴ +
+z⁵ with w > 0 and x, y, z ≥ 0.
 
 ## Mathematical sources
 * http://maths.nju.edu.cn/~zwsun/179b.pdf
@@ -64,7 +60,8 @@ namespace OpenConjectures.NumberTheory.OeisA273917
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of quadruples (w, x, y, z) of natural numbers with w > 0 and w^2 + 3x^2 + y^4 + z^5 =
+n (OEIS A273917's a(n)). -/
 def squareQuarticQuinticRepresentationCount (n : ℕ) : ℕ :=
   (Finset.range (n + 1)).sum fun w =>
   (Finset.range (n + 1)).sum fun x =>
@@ -72,7 +69,8 @@ def squareQuarticQuinticRepresentationCount (n : ℕ) : ℕ :=
   (Finset.range (n + 1)).sum fun z =>
     if w > 0 ∧ w^2 + 3 * x^2 + y^4 + z^5 = n then 1 else 0
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Zhi-Wei Sun's conjecture (OEIS A273917, 2016, first claim of (i)): every n > 0 is w^2 + 3x^2 +
+y^4 + z^5 with w > 0 and x, y, z ≥ 0. -/
 def squareQuarticQuinticPositivity : Prop :=
   ∀ (n : ℕ), n > 0 → squareQuarticQuinticRepresentationCount n > 0
 
