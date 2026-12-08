@@ -22,7 +22,7 @@ $$\frac{1}{N_w} \overline{\mathbf W}\, \overline{\mathbf Q} = \begin{pmatrix} a 
 
 which is the displayed left-hand side. Squaring $\sqrt{\cdot} < 2 - a(q_B + q_L)$ gives the polynomial form; substituting $a, b$ in terms of $w_1, w_2$ turns it into a quadratic inequality in $w_1$ whose sign of leading coefficient, $q_B + q_L - q_B q_L - 1$, decides which root bounds $w_1$. The corollary compares this side condition with the existence bound using $q_L < |T'(u^*)| < q_B$.
 
-## Depends on
+Statement prerequisites:
 
 - [Existence of laminar patterns under cell-type-weighted lateral inhibition](existence-of-laminar-patterns-under-cell-type-weighted-lateral-inhibition.md)
 
