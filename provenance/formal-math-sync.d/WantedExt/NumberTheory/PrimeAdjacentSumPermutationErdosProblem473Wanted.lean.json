@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/PrimeAdjacentSumPermutationErdosProblem473Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7f7fa20f04d127cf5369b2a3f94d6476e6d76d9b3b306917b30c2ec6467261c3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d8c63e4453ab29d86371b7c363236017bd228065d16b8347c7c3af64644c26ed"}
+  ]
+}
