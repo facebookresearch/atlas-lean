@@ -23,7 +23,9 @@ $(\eta_j(c))_{c=1}^{5} = (0, 0, 2, 1, 0)$ for $j = 3, 4, 5$.
 In $[3; 2, 1, 1]$: $(\eta_1(c))_{c=1}^{3} = (0, 2, 1)$ and $(\eta_j(c))_{c=1}^{3} = (0, 1, 0)$ for $j = 2, 3$.
 In $[2; 1, 1, 1]$: $(\eta_j(c))_{c=1}^{3} = (0, 2, 0)$ for every $j$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Coalition counts by size and weight excluding a player](coalition-counts-by-size-and-weight-excluding-a-player.md)
 
