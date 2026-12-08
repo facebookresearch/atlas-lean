@@ -42,9 +42,10 @@ Depth counts edges. Monotonicity is required only on `[1, ∞)` in `ℝ≥0`;
 values of `f` may be negative, and no condition relating `f 0` to `f 1` is imposed.
 The one-leaf star consists of the root alone.
 
-Source: M. Fischer, T. N. Hamann and K. Wicke, "Metaconcepts of rooted tree balance",
-Bulletin of Mathematical Biology 87(9) (2025), 134, Proposition 3.32 (p. 42),
-Proposition 3.33(3) (p. 43), and Section 2.1 (p. 8),
+Source: M. Fischer, T. N. Hamann and K. Wicke, "Metaconcepts of rooted tree balance", Bulletin of
+Mathematical Biology 87(9) (2025), 134, Proposition 3.32 (p. 42), stated there for `f` (strictly)
+increasing on `[1, ∞)` when `n ≥ 2` (Section 2.1, p. 8), and Proposition 3.33(3) (p. 43), which
+prints the minimum value `n * f 1` for every `n`; at `n = 1` the one-vertex tree gives `f 0`.
 doi:10.1007/s11538-025-01509-y. -/
 public theorem_wanted starTree_minimizes_leafDepthMetaconcept (n : ℕ)
     (hn : 1 ≤ n) (f : ℝ≥0 → ℝ) (hf : MonotoneOn f (Set.Ici (1 : ℝ≥0))) :
