@@ -25674,6 +25674,7 @@
   "WantedExt/Biology/LigationDiversityAdvantageWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/LimitingSplitProportionAldousBetaWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/LinearDeterminacyWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
+  "WantedExt/Biology/LinearGaussianSensoryChannelWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
   "WantedExt/Biology/LinearGrowthRateWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/LinearHebbianWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "WantedExt/Biology/LinearMixedInhibitionWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns", "folder": "diagnostic-plots-and-inhibition"},

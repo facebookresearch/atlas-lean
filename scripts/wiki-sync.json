@@ -191344,6 +191344,7 @@
 "WantedExt.Biology.LinearDeterminacyWanted.linearSpeed": "51ff92ae150b4c1d",
 "WantedExt.Biology.LinearDeterminacyWanted.linear_determinacy": "a8037fa1a0038313",
 "WantedExt.Biology.LinearDeterminacyWanted.modeMatrix": "a4f375eb0a826414",
+"WantedExt.Biology.LinearGaussianSensoryChannelWanted.mutualInformation_linearGaussianSensoryChannel": "11c3d8cf3e5bdfa3",
 "WantedExt.Biology.LinearGrowthRateWanted.linearGrowthRate": "7cb704f3f7d77778",
 "WantedExt.Biology.LinearGrowthRateWanted.linear_growth_rate": "58300bd559fe455c",
 "WantedExt.Biology.LinearGrowthRateWanted.waveNumberFactor": "c2ecd75dd992ed01",
