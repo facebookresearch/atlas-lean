@@ -42,4 +42,14 @@ example :
 example : parallelStep ([some incr, none], 0) ([none, none], 1) :=
   by unfold parallelStep; exact ⟨[], [none], some incr, none, rfl, rfl, .basic _ 0⟩
 
+-- A basic step followed by termination is a sequential computation.
+example : [(some incr, 3), ((none : Option (Command Nat)), 4)] ∈
+    (relyGuaranteeTraceModel Nat).sequential.computation :=
+  ((relyGuaranteeTraceModel Nat).sequential.computation_iff _).mpr
+    ⟨by simp, .cons_cons (Or.inl (.basic _ 3)) (.singleton _)⟩
+
+-- Every assertion is stable under the identity rely.
+example (p : Set Nat) : (relyGuaranteeTraceModel Nat).stable p {x | x.1 = x.2} :=
+  ((relyGuaranteeTraceModel Nat).stable_iff _ _).mpr fun s t hs (h : s = t) => h ▸ hs
+
 end CSLibExtTest.Languages.RelyGuarantee
