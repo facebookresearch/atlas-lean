@@ -13,11 +13,13 @@ $$rJ(w) = x - w - \bigl(s + \lambda(1 - F(w^-))\bigr) J(w),$$
 
 where $F(w^-)$ is the fraction of firms paying strictly less than $w$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers, functions, sets and measures; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
