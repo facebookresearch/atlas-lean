@@ -10,13 +10,16 @@ module
 public import MathlibExt.Algebra.Homology.HomologyCoalgebra.PrimitiveBoundaryKernel
 
 /-!
-# The actual nonzero primitive connecting obstruction
+# The nonzero primitive connecting obstruction
 
-The explicit nonzero primitive e-class is killed by the genuine kernel
-comparison. Split tensor detection identifies this kernel with the
-kernel of the actual epimorphic equation quotient. The transported class
-therefore proves that the native quotient connecting obstruction is
-nonzero. The original e-coordinate remains one throughout this argument.
+The nonzero class [e] in H¹(ker δ) is killed by the canonical comparison
+to ker(H¹δ). The split tensor-image inclusion identifies ker δ with
+the kernel of the epimorphic two-coordinate quotient q.
+
+Transporting [e] to H¹(ker q) gives a nonzero class killed by its kernel
+comparison. The long exact sequence criterion then shows that the
+connecting map H⁰(U ⊞ U) ⟶ H¹(ker q) is nonzero. The detector coordinate
+of [e] is one.
 -/
 
 @[expose] public section
@@ -29,7 +32,7 @@ namespace HomologicalComplex.HomologyCoalgebra.PrimitiveBoundaryExample
 local notation "MC" => ModuleCat.{0} ℤ
 local notation "K" => object
 
-/-- The native source-single homology detector gives the original coordinate one. -/
+/-- The degree-one single-complex homology detector evaluates the class of e to one. -/
 theorem primitiveClass_coordinate :
     (singleObjHomologySelfIso (ComplexShape.up ℤ) 1 (𝟙_ MC)).hom
       (homologyMap primitiveDetector 1 primitiveClass) = (1 : ℤ) := by
@@ -37,7 +40,7 @@ theorem primitiveClass_coordinate :
   exact congrArg (fun f : 𝟙_ MC ⟶ 𝟙_ MC => f (1 : ℤ))
     (singleObjHomologySelfIso (ComplexShape.up ℤ) 1 (𝟙_ MC)).inv_hom_id
 
-/-- The native comparison is not monic on this actual pointed dg coalgebra. -/
+/-- The comparison H¹(ker δ) ⟶ ker(H¹δ) is not monic for this pointed dg coalgebra. -/
 theorem primitiveComparison_not_mono :
     ¬ Mono (homologyKernelComparison (ComonObj.primitiveEquation K g) 1) := by
   intro h
@@ -47,14 +50,15 @@ theorem primitiveComparison_not_mono :
   apply primitiveClass_ne_zero
   exact hi (by simpa only [map_zero] using primitiveClass_comparison_zero)
 
-/-- Consequently the actual primitive comparison is not an isomorphism. -/
+/-- The comparison H¹(ker δ) ⟶ ker(H¹δ) is not an isomorphism. -/
 theorem primitiveComparison_not_isIso :
     ¬ IsIso (homologyKernelComparison (ComonObj.primitiveEquation K g) 1) := by
   intro h
   letI := h
   exact primitiveComparison_not_mono inferInstance
 
-/-- The native split-tensor kernel isomorphism retains the original kernel inclusion. -/
+/-- The kernel isomorphism induced by the split tensor-image inclusion preserves the inclusion
+into K. -/
 @[reassoc (attr := simp)]
 theorem primitiveKernelToQuotientKernel_ι :
     primitiveKernelToQuotientKernel.hom ≫ kernel.ι equationQuotient = primitiveι := by
@@ -65,7 +69,7 @@ theorem primitiveKernelToQuotientKernel_ι :
   rw [Category.assoc, h, kernelIsoOfEq_hom_comp_ι]
   rfl
 
-/-- The same actual nonzero class in the kernel of the epimorphic image quotient. -/
+/-- The class of e transported to homology of the quotient kernel. -/
 def quotientClass : (kernel equationQuotient).homology 1 :=
   homologyMap primitiveKernelToQuotientKernel.hom 1 primitiveClass
 
@@ -76,7 +80,7 @@ theorem quotientClass_ne_zero : quotientClass ≠ 0 := by
   apply primitiveClass_ne_zero
   exact hi (by simpa only [map_zero] using h)
 
-/-- Its original-complex homology image is still zero by the retained kernel inclusion. -/
+/-- Its ambient-complex homology image is still zero by the kernel inclusion. -/
 theorem quotientClass_original_zero : homologyMap (kernel.ι equationQuotient) 1 quotientClass = 0 := by
   have h : homologyMap primitiveKernelToQuotientKernel.hom 1 ≫
       homologyMap (kernel.ι equationQuotient) 1 = homologyMap primitiveι 1 := by
@@ -84,7 +88,7 @@ theorem quotientClass_original_zero : homologyMap (kernel.ι equationQuotient) 1
   have hv := congrArg (fun f : primitives.homology 1 ⟶ K.homology 1 => f primitiveClass) h
   simpa only [quotientClass, primitiveClass_original_zero] using hv
 
-/-- The actual image-quotient kernel comparison kills this same nonzero class. -/
+/-- The image-quotient kernel comparison kills this same nonzero class. -/
 theorem quotientClass_comparison_zero : homologyKernelComparison equationQuotient 1 quotientClass = 0 := by
   have hi := (ModuleCat.mono_iff_injective (kernel.ι (homologyMap equationQuotient 1))).mp inferInstance
   apply hi
@@ -93,7 +97,7 @@ theorem quotientClass_comparison_zero : homologyKernelComparison equationQuotien
     (homologyKernelComparison_ι equationQuotient 1)
   simpa only [quotientClass_original_zero] using h
 
-/-- The actual epimorphic quotient therefore has a nonzero native connecting obstruction. -/
+/-- The epimorphic quotient has a nonzero connecting morphism into degree-one kernel homology. -/
 theorem quotient_connecting_ne_zero :
     KernelConnectingObstruction.connecting equationQuotient 0 1 (by norm_num [ComplexShape.up_Rel]) ≠ 0 := by
   intro h

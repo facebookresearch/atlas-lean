@@ -18,13 +18,13 @@ public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 public import Mathlib.Tactic
 
 /-!
-# The actual two-term boundary disk
+# The two-term integral boundary disk
 
-The native cochain constructor gives an integral disk in degrees zero and
-one, with identity differential. Its degree-zero functional is an actual
-map to the tensor-unit complex; its degree-one cycle is an actual map from
-a single complex. The disk has zero first homology by native short-complex
-exactness.
+The integral cochain disk is concentrated in degrees zero and one with
+identity differential. Its degree-zero coordinate functional is a map
+to the tensor-unit complex, and its degree-one cycle is a map from the
+single complex in degree one. Its first homology is zero because the
+incoming differential is an isomorphism.
 -/
 
 @[expose] public section
@@ -58,7 +58,7 @@ private theorem tensorHom_add_left {A B X Y : CC} (f g : A ⟶ B) (h : X ⟶ Y) 
   simp only [HomologicalComplex.add_f_apply, Preadditive.comp_add,
     HomologicalComplex.ι_tensorHom, MonoidalPreadditive.add_tensor, Preadditive.add_comp]
 
-/-- Native tensor summands earn the actual additive monoidal structure on these cochains. -/
+/-- Tensoring cochain maps is additive in each variable. -/
 instance cochainMonoidalPreadditive : MonoidalPreadditive CC where
   whiskerLeft_zero := by
     intro A X Y
@@ -86,7 +86,7 @@ private def diskDifferential (n : ℤ) : diskObject n ⟶ diskObject (n + 1) := 
       using (𝟙 (𝟙_ MC))
   · exact 0
 
-/-- The actual identity-differential disk, built by the native cochain constructor. -/
+/-- The integral disk ℤ ⟶ ℤ with identity differential in degrees zero and one. -/
 def disk : CC := CochainComplex.of diskObject diskDifferential (by
   intro n
   by_cases hn : n = 0
@@ -97,20 +97,21 @@ def disk : CC := CochainComplex.of diskObject diskDifferential (by
 def diskZeroIso : disk.X 0 ≅ 𝟙_ MC := eqToIso (by simp [disk, diskObject])
 def diskOneIso : disk.X 1 ≅ 𝟙_ MC := eqToIso (by simp [disk, diskObject])
 
-/-- The actual source differential is the identity in the two native coordinates. -/
+/-- The differential from degree zero to degree one is the identity under the disk coordinate
+isomorphisms. -/
 theorem disk_d01 : diskZeroIso.inv ≫ disk.d 0 1 ≫ diskOneIso.hom = 𝟙 (𝟙_ MC) := by
   simp [disk, CochainComplex.of.d, diskDifferential, diskObject, diskZeroIso, diskOneIso]
 
-/-- The actual outgoing differential from the degree-one disk term is zero. -/
+/-- The outgoing differential from the degree-one disk term is zero. -/
 theorem disk_d12 : disk.d 1 2 = 0 := by simp [disk, CochainComplex.of.d, diskDifferential]
 
-/-- The tensor-unit complex is the native single complex in degree zero. -/
+/-- The tensor-unit cochain complex, concentrated in degree zero. -/
 abbrev unitComplex : CC := 𝟙_ CC
 
-/-- The actual degree-one single complex. -/
+/-- The single cochain complex in degree one. -/
 abbrev degreeOne : CC := (HomologicalComplex.single MC c 1).obj (𝟙_ MC)
 
-/-- The native degree-zero functional of the disk. -/
+/-- The degree-zero coordinate functional from the disk to the tensor-unit complex. -/
 def diskFunctional : disk ⟶ unitComplex :=
   HomologicalComplex.mkHomToSingle diskZeroIso.hom (by
     intro i hi
@@ -131,7 +132,7 @@ instance diskFunctional_epi : Epi diskFunctional := epi_of_epi_f _ (by
       HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 (𝟙_ MC) n hn
     exact ⟨fun _ a b _ => hz.eq_of_src a b⟩)
 
-/-- The native degree-one cycle of the disk. -/
+/-- The disk's degree-one cycle as a map from the single complex in degree one. -/
 def diskCycle : degreeOne ⟶ disk :=
   HomologicalComplex.mkHomFromSingle diskOneIso.inv (by
     intro j hj
@@ -139,7 +140,7 @@ def diskCycle : degreeOne ⟶ disk :=
     subst j
     rw [disk_d12, comp_zero])
 
-/-- Disjoint native single supports force the cycle functional to vanish. -/
+/-- The degree-one cycle has zero image under the degree-zero functional. -/
 @[reassoc (attr := simp)]
 theorem diskCycle_functional : diskCycle ≫ diskFunctional = 0 := by
   ext n
@@ -148,7 +149,7 @@ theorem diskCycle_functional : diskCycle ≫ diskFunctional = 0 := by
     exact (HomologicalComplex.isZero_single_obj_X c 1 (𝟙_ MC) 0 (by norm_num)).eq_of_src _ _
   · exact (HomologicalComplex.isZero_single_obj_X c 0 (𝟙_ MC) n hn).eq_of_tgt _ _
 
-/-- Native short-complex exactness computes the disk's first homology as zero. -/
+/-- The disk has zero first homology because its incoming differential is an isomorphism. -/
 theorem disk_homology_one_isZero : IsZero (disk.homology 1) := by
   let S : ShortComplex MC := ShortComplex.mk (disk.d 0 1) (disk.d 1 2) (disk.d_comp_d 0 1 2)
   let e : disk.X 0 ≅ disk.X 1 := diskZeroIso ≪≫ diskOneIso.symm
@@ -167,7 +168,7 @@ theorem disk_homology_one_isZero : IsZero (disk.homology 1) := by
   apply (cancel_mono q.hom).mp
   simpa only [Category.id_comp, zero_comp] using hz.eq_of_tgt q.hom 0
 
-/-- The actual degree-one disk cycle has zero homology image. -/
+/-- The degree-one disk cycle has zero homology image. -/
 theorem diskCycle_homology_zero : homologyMap diskCycle 1 = 0 :=
   disk_homology_one_isZero.eq_of_tgt _ _
 

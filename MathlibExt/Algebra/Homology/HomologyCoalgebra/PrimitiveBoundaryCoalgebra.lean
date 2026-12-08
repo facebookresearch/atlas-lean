@@ -11,13 +11,14 @@ public import MathlibExt.Algebra.Homology.HomologyCoalgebra.PrimitiveBoundaryPoi
 public import MathlibExt.CategoryTheory.Monoidal.ComonSkewPrimitiveEquation
 
 /-!
-# The actual pointed differential coalgebra
+# The pointed differential coalgebra
 
-The native cochain object has grouplike g, primitive y,z,e and an x-term
-whose primitive equation is y ⊗ z. Its coproduct is the sum of the two
-unit insertions, the grouplike counit correction and the actual
-x-functional times y ⊗ z. These are actual chain maps. Explicit
-monoidal calculations prove the native comonoid laws.
+The integral cochain object has square-zero differential with d(x) = e.
+Its coproduct makes g group-like and y, z and e primitive, while the
+primitive-equation map sends x to y ⊗ z. The coproduct is the sum of
+the two unit insertions, minus the counit times g ⊗ g, plus the
+x-coordinate functional times y ⊗ z. These are cochain maps satisfying
+the counit and coassociativity identities.
 -/
 
 @[expose] public section
@@ -37,7 +38,8 @@ private def leftLeg : K ⟶ K ⊗ K := ComonObj.SkewPrimitives.leftInsertion g
 private def groupLeg : K ⟶ K ⊗ K := counit ≫ point₂ g g
 private def wordLeg : K ⟶ K ⊗ K := wordFunctional ≫ point₂ y z
 
-/-- The coproduct is an actual sum of native cochain maps. -/
+/-- The coproduct formed from the two unit insertions and the counit and x-coordinate
+corrections. -/
 def coproduct : K ⟶ K ⊗ K := rightLeg + leftLeg - groupLeg + wordLeg
 
 private theorem g_coproduct : g ≫ coproduct = point₂ g g := by
@@ -227,7 +229,7 @@ private theorem coassociative : coproduct ≫ K ◁ coproduct =
     abel
   exact hl.trans hr.symm
 
-/-- All native dg comonoid laws are earned from the actual original cochain maps. -/
+/-- The counit and coproduct define a dg comonoid. -/
 instance comonoid : ComonObj K where
   counit := counit
   comul := coproduct
@@ -237,12 +239,12 @@ instance comonoid : ComonObj K where
 
 attribute [local instance] ComonObj.instTensorUnit
 
-/-- The original point g is genuinely group-like in the constructed dg coalgebra. -/
+/-- The point g is group-like in this dg coalgebra. -/
 instance g_isComonHom : IsComonHom g where
   hom_counit := g_counit
   hom_comul := g_coproduct
 
-/-- The genuine primitive equation is its original two rank-one corrections. -/
+/-- The primitive-equation map is the sum of its two rank-one correction maps. -/
 theorem primitiveEquation : ComonObj.primitiveEquation K g =
     -(counit ≫ (λ_ U).inv ≫ (g ⊗ₘ g)) +
       wordFunctional ≫ (λ_ U).inv ≫ (y ⊗ₘ z) := by
@@ -250,13 +252,14 @@ theorem primitiveEquation : ComonObj.primitiveEquation K g =
   dsimp only [groupLeg, wordLeg, point₂]
   abel
 
-/-- The actual two-coordinate source quotient for the primitive equation. -/
+/-- The epimorphic two-coordinate quotient (-counit, x-coordinate) through which δ factors. -/
 def equationQuotient : K ⟶ U ⊞ U := biprod.lift (-counit) wordFunctional
 
-/-- The actual tensor image of the two independent original corrections. -/
+/-- The tensor-image map with components g ⊗ g and y ⊗ z. -/
 def equationImage : U ⊞ U ⟶ K ⊗ K := biprod.desc (point₂ g g) (point₂ y z)
 
-/-- The actual primitive equation factors through the original two-coordinate complex. -/
+/-- The primitive-equation map factors through the two-coordinate quotient and its tensor-image
+inclusion. -/
 theorem primitiveEquation_factor : ComonObj.primitiveEquation K g = equationQuotient ≫ equationImage := by
   rw [primitiveEquation, equationQuotient, equationImage, biprod.lift_desc,
     Preadditive.neg_comp]

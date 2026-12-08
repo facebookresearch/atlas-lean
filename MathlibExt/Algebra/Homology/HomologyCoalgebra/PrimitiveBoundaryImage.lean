@@ -11,14 +11,16 @@ public import MathlibExt.Algebra.Homology.HomologyCoalgebra.PrimitiveBoundaryCoa
 public import MathlibExt.Algebra.Homology.HomologyKernelConnectingObstruction
 
 /-!
-# The actual image quotient of the dg primitive equation
+# The image quotient of the primitive-equation map
 
-Two native tensor-coordinate functionals detect g⊗g and y⊗z. They prove
-that the original equation-image map is split monic. The original
-two-coordinate quotient map is epimorphic by the native degreewise disk
-functional. Thus its native kernel sequence, rather than an epimorphy
-assumption on the full tensor-valued equation, supplies the connecting
-obstruction.
+Tensor-coordinate functionals detect g ⊗ g and y ⊗ z and split the
+inclusion of their two-coordinate complex into the tensor complex.
+The primitive-equation map factors through this inclusion and the
+epimorphic quotient q = (-counit, x-coordinate).
+
+Monicity of the inclusion identifies ker δ with ker q. The short exact
+sequence 0 ⟶ ker q ⟶ K ⟶ U ⊞ U ⟶ 0 gives the connecting obstruction;
+no epimorphy of the full tensor-valued primitive-equation map is assumed.
 -/
 
 @[expose] public section
@@ -34,7 +36,7 @@ local notation "K" => object
 def groupTensorCoordinate : K ⊗ K ⟶ U := (counit ⊗ₘ counit) ≫ (λ_ U).hom
 def wordTensorCoordinate : K ⊗ K ⟶ U := (yFunctional ⊗ₘ zFunctional) ≫ (λ_ U).hom
 
-/-- The two actual tensor coordinates supply the image retraction. -/
+/-- The g ⊗ g and y ⊗ z coordinate functionals define a retraction of the tensor-image map. -/
 def equationRetraction : K ⊗ K ⟶ U ⊞ U :=
   biprod.lift groupTensorCoordinate wordTensorCoordinate
 
@@ -63,7 +65,7 @@ private theorem pair_word_word : (λ_ U).inv ≫ (y ⊗ₘ z) ≫ wordTensorCoor
   rw [wordTensorCoordinate, tensorHom_comp_tensorHom_assoc, y_yFunctional, z_zFunctional]
   simp
 
-/-- The original two-coordinate image is genuinely a split subcomplex of the tensor complex. -/
+/-- The two-coordinate tensor-image map has a cochain-map retraction. -/
 theorem equationImage_retraction : equationImage ≫ equationRetraction = 𝟙 (U ⊞ U) := by
   apply biprod.hom_ext <;> apply biprod.hom_ext'
   all_goals simp only [Category.assoc, equationRetraction, biprod.lift_fst_assoc,
@@ -74,7 +76,7 @@ theorem equationImage_retraction : equationImage ≫ equationRetraction = 𝟙 (
 instance equationImage_isSplitMono : IsSplitMono equationImage :=
   ⟨⟨⟨equationRetraction, equationImage_retraction⟩⟩⟩
 
-/-- The actual primitive equation quotient is a native epimorphism of cochains. -/
+/-- The two-coordinate quotient is an epimorphism of cochain complexes. -/
 instance equationQuotient_epi : Epi equationQuotient := by
   let s : SplitEpi (-(biprod.fst : vertices ⟶ U)) := {
     section_ := -(biprod.inl : U ⟶ vertices)
@@ -85,12 +87,13 @@ instance equationQuotient_epi : Epi equationQuotient := by
   rw [h]
   infer_instance
 
-/-- Actual split tensor detection identifies the two native kernel complexes. -/
+/-- Monicity of the tensor-image map identifies the primitive-equation kernel with the quotient
+kernel. -/
 def primitiveKernelToQuotientKernel : kernel (ComonObj.primitiveEquation K g) ≅
     kernel equationQuotient :=
   kernelIsoOfEq primitiveEquation_factor ≪≫ kernelCompMono equationQuotient equationImage
 
-/-- The actual epimorphic quotient supplies its native short exact kernel sequence. -/
+/-- The epimorphic quotient gives its short exact kernel sequence. -/
 def quotientKernelShortExact : (KernelConnectingObstruction.sequence equationQuotient).ShortExact :=
   KernelConnectingObstruction.shortExact equationQuotient
 

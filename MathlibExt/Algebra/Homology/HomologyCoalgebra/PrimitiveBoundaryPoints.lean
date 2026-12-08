@@ -11,13 +11,14 @@ public import MathlibExt.Algebra.Homology.HomologyCoalgebra.PrimitiveBoundaryDis
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 
 /-!
-# The actual five-generator pointed cochain object
+# The five-generator pointed cochain object
 
-Three native tensor-unit summands give the degree-zero generators g,y,z.
-The native differential disk gives degree-zero x and degree-one e with
-dx=e. Actual biproduct inclusions and projections supply the generators
-and functionals used by the coalgebra. The x-functional is a chain map,
-although x itself does not define a map from the tensor-unit complex.
+Three tensor-unit summands give degree-zero generators g, y and z.
+The two-term disk contributes x in degree zero and e in degree one,
+with d(x) = e and d(e) = 0. Biproduct inclusions and projections define
+these generators and their coordinate functionals.
+The x-coordinate functional is a cochain map, although x is not a cycle
+and does not define a map from the tensor-unit complex.
 -/
 
 @[expose] public section
@@ -31,30 +32,30 @@ local notation "MC" => ModuleCat.{0} ℤ
 local notation "CC" => CochainComplex MC ℤ
 local notation "U" => unitComplex
 
-/-- The three actual degree-zero single summands. -/
+/-- The three degree-zero single summands. -/
 abbrev vertices : CC := U ⊞ (U ⊞ U)
 
-/-- The original pointed cochain object with its actual identity differential disk. -/
+/-- The pointed cochain object formed from three degree-zero summands and the two-term disk. -/
 abbrev object : CC := vertices ⊞ disk
 
-/-- The original degree-zero point g. -/
+/-- The degree-zero point g. -/
 def g : U ⟶ object := (biprod.inl : U ⟶ vertices) ≫ (biprod.inl : vertices ⟶ object)
 
-/-- The original degree-zero primitive generator y. -/
+/-- The degree-zero primitive generator y. -/
 def y : U ⟶ object :=
   (biprod.inl : U ⟶ U ⊞ U) ≫ (biprod.inr : U ⊞ U ⟶ vertices) ≫
     (biprod.inl : vertices ⟶ object)
 
-/-- The original degree-zero primitive generator z. -/
+/-- The degree-zero primitive generator z. -/
 def z : U ⟶ object :=
   (biprod.inr : U ⟶ U ⊞ U) ≫ (biprod.inr : U ⊞ U ⟶ vertices) ≫
     (biprod.inl : vertices ⟶ object)
 
-/-- The actual counit candidate is the original g-coordinate. -/
+/-- The counit is the g-coordinate functional. -/
 def counit : object ⟶ U :=
   (biprod.fst : object ⟶ vertices) ≫ (biprod.fst : vertices ⟶ U)
 
-/-- The actual x-coordinate functional of the differential disk. -/
+/-- The x-coordinate functional of the two-term disk. -/
 def wordFunctional : object ⟶ U :=
   (biprod.snd : object ⟶ disk) ≫ diskFunctional
 
@@ -63,7 +64,7 @@ def yFunctional : object ⟶ U :=
 def zFunctional : object ⟶ U :=
   (biprod.fst : object ⟶ vertices) ≫ (biprod.snd : vertices ⟶ U ⊞ U) ≫ biprod.snd
 
-/-- The actual degree-one cycle e as a map from the native single complex. -/
+/-- The degree-one cycle e as a map from the single complex. -/
 def e : degreeOne ⟶ object := diskCycle ≫ (biprod.inr : disk ⟶ object)
 
 @[reassoc (attr := simp)] theorem g_counit : g ≫ counit = 𝟙 U := by simp [g, counit]
@@ -82,18 +83,18 @@ def e : degreeOne ⟶ object := diskCycle ≫ (biprod.inr : disk ⟶ object)
 @[reassoc (attr := simp)] theorem y_zFunctional : y ≫ zFunctional = 0 := by simp [y, zFunctional]
 @[reassoc (attr := simp)] theorem z_yFunctional : z ≫ yFunctional = 0 := by simp [z, yFunctional]
 
-/-- Native tensor-unit coordinates in degree zero. -/
+/-- Tensor-unit coordinates in degree zero. -/
 def unitZeroIso : U.X 0 ≅ 𝟙_ MC := singleObjXSelf (ComplexShape.up ℤ) 0 (𝟙_ MC)
 
-/-- The original x vector is a degree-zero component, not a degree-zero cycle. -/
+/-- The degree-zero vector x, whose differential is e; it is not a cycle. -/
 def xVector : 𝟙_ MC ⟶ object.X 0 :=
   diskZeroIso.inv ≫ (biprod.inr : disk ⟶ object).f 0
 
-/-- The original e vector in degree one. -/
+/-- The e vector in degree one. -/
 def eVector : 𝟙_ MC ⟶ object.X 1 :=
   diskOneIso.inv ≫ (biprod.inr : disk ⟶ object).f 1
 
-/-- The actual original differential takes x to e. -/
+/-- The differential takes x to e. -/
 theorem x_d : xVector ≫ object.d 0 1 = eVector := by
   rw [xVector, Category.assoc, (biprod.inr : disk ⟶ object).comm]
   rw [← Category.assoc]
@@ -103,12 +104,12 @@ theorem x_d : xVector ≫ object.d 0 1 = eVector := by
   rw [hd]
   rfl
 
-/-- The actual x-coordinate of the original degree-zero vector is one. -/
+/-- The x-coordinate of the degree-zero vector is one. -/
 theorem x_word : xVector ≫ wordFunctional.f 0 ≫ unitZeroIso.hom = 𝟙 (𝟙_ MC) := by
   simp [xVector, wordFunctional, HomologicalComplex.comp_f, diskFunctional,
     mkHomToSingle_f, unitZeroIso, Category.assoc]
 
-/-- The actual g-coordinate of the original x vector is zero. -/
+/-- The g-coordinate of the x vector is zero. -/
 theorem x_counit : xVector ≫ counit.f 0 = 0 := by
   simp [xVector, counit, HomologicalComplex.comp_f, Category.assoc]
 

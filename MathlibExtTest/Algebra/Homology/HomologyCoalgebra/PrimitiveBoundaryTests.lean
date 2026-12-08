@@ -10,14 +10,12 @@ module
 public import MathlibExt.Algebra.Homology.HomologyCoalgebra.PrimitiveBoundaryCoordinates
 
 /-!
-# The actual primitive-subcomplex versus homology counterexample
+# A primitive-subcomplex homology counterexample
 
-The native integral pointed dg coalgebra has primitive y,z,e, and x has
-the nonzero primitive-equation coordinate y⊗z while dx=e. The e-class
-survives homology of the actual primitive kernel with coordinate one,
-but its original homology image and its genuine kernel-comparison image
-are zero. The native connecting obstruction of the actual epimorphic
-image quotient is nonzero.
+In the integral pointed dg coalgebra, y, z and e are primitive, while
+δ(x) = y ⊗ z ≠ 0 and d(x) = e. The class [e] is nonzero in H¹(ker δ)
+with detector coordinate one, but its images in H¹(K) and ker(H¹δ)
+are zero. The connecting map for the epimorphic image quotient is nonzero.
 -/
 
 @[expose] public section

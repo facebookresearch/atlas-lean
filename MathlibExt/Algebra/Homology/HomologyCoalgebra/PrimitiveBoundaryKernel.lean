@@ -11,14 +11,16 @@ public import MathlibExt.Algebra.Homology.HomologyCoalgebra.PrimitiveBoundaryIma
 public import MathlibExt.Algebra.Homology.HomologyCoalgebra.PrimitiveSubcomplexComparison
 
 /-!
-# The surviving actual primitive boundary class
+# The primitive class of an ambient boundary
 
-The native primitive kernel kills the original x-functional. This proves
-that its degree-zero differential has zero e-coordinate and constructs an
-actual chain-map detector to the degree-one single complex. The original
-e-cycle lifts to the primitive kernel and splits this detector. Its native
-homology class is therefore nonzero, while the actual kernel comparison
-kills it because e bounds only in the original differential disk.
+The primitive kernel annihilates the x-coordinate functional, so its
+degree-zero differential has zero e-coordinate. Projection onto the
+e-coordinate therefore defines a cochain map to the single complex
+in degree one. The lift of e to the primitive kernel splits this map.
+
+Consequently, [e] is nonzero in H¹(ker δ), with detector coordinate one.
+It maps to zero in H¹(K) and in ker(H¹δ), because e = d(x) in K, whereas
+x is not primitive.
 -/
 
 @[expose] public section
@@ -33,30 +35,30 @@ local notation "CC" => CochainComplex MC ℤ
 local notation "U" => unitComplex
 local notation "K" => object
 
-/-- The actual retained primitive subcomplex, using the native complex kernel. -/
+/-- The primitive subcomplex, using the complex kernel. -/
 abbrev primitives : CC := ComonObj.primitives K g
 
-/-- The actual original primitive inclusion. -/
+/-- The primitive inclusion. -/
 def primitiveι : primitives ⟶ K := kernel.ι (ComonObj.primitiveEquation K g)
 
-/-- Split tensor detection proves that the primitive kernel kills the actual quotient. -/
+/-- The primitive inclusion followed by the two-coordinate quotient is zero. -/
 theorem primitiveι_quotient : primitiveι ≫ equationQuotient = 0 := by
   apply (cancel_mono equationImage).mp
   rw [zero_comp, Category.assoc, ← primitiveEquation_factor]
   exact kernel.condition _
 
-/-- In particular, the original x-functional vanishes on the actual primitive subcomplex. -/
+/-- In particular, the x-functional vanishes on the primitive subcomplex. -/
 theorem primitiveι_word : primitiveι ≫ wordFunctional = 0 := by
   have h := congrArg (fun f : primitives ⟶ U ⊞ U => f ≫ biprod.snd) primitiveι_quotient
   simpa only [Category.assoc, equationQuotient, biprod.lift_snd, zero_comp] using h
 
-/-- The original e-cycle satisfies the actual primitive equation. -/
+/-- The e-cycle satisfies the primitive equation. -/
 theorem e_primitive : e ≫ ComonObj.primitiveEquation K g = 0 := by
   have h : e ≫ equationQuotient = 0 := by
     apply biprod.hom_ext <;> simp [equationQuotient, Preadditive.comp_neg]
   rw [primitiveEquation_factor, ← Category.assoc, h, zero_comp]
 
-/-- Native kernel descent of the actual e-cycle. -/
+/-- The cycle e lifted to ker δ. -/
 def eToPrimitives : degreeOne ⟶ primitives := kernel.lift _ e e_primitive
 
 @[reassoc (attr := simp)]
@@ -79,7 +81,8 @@ private theorem detector_d01 : primitives.d 0 1 ≫ detectorComponent = 0 := by
   rw [← Category.assoc, ← hc, Category.assoc, hd]
   exact hword
 
-/-- The actual primitive kernel has a chain-map detector to the degree-one single complex. -/
+/-- Projection onto the e-coordinate defines a cochain map from ker δ to the single complex in
+degree one. -/
 def primitiveDetector : primitives ⟶ degreeOne :=
   HomologicalComplex.mkHomToSingle detectorComponent (by
     intro i hi
@@ -87,7 +90,7 @@ def primitiveDetector : primitives ⟶ degreeOne :=
     subst i
     exact detector_d01)
 
-/-- The original e-cycle actually splits the degree-one detector. -/
+/-- The e-cycle actually splits the degree-one detector. -/
 theorem eToPrimitives_detector : eToPrimitives ≫ primitiveDetector = 𝟙 degreeOne := by
   ext n
   by_cases hn : n = 1
@@ -106,7 +109,7 @@ theorem eToPrimitives_detector : eToPrimitives ≫ primitiveDetector = 𝟙 degr
     simp only [Category.id_comp, Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id]
   · exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 1 (𝟙_ MC) n hn).eq_of_src _ _
 
-/-- The native degree-one single homology class with actual coordinate one. -/
+/-- The homology class with coordinate one in the degree-one single complex. -/
 def singleClass : degreeOne.homology 1 :=
   (singleObjHomologySelfIso (ComplexShape.up ℤ) 1 (𝟙_ MC)).inv (1 : ℤ)
 
@@ -121,29 +124,29 @@ theorem singleClass_ne_zero : singleClass ≠ 0 := by
   simp only [map_zero] at q
   norm_num at q
 
-/-- The original nonzero e-class in the actual primitive-subcomplex homology. -/
+/-- The class of e in H¹(ker δ). -/
 def primitiveClass : primitives.homology 1 := homologyMap eToPrimitives 1 singleClass
 
-/-- The actual chain-map detector retains the original degree-one homology coordinate. -/
+/-- The chain-map detector retains the degree-one homology coordinate. -/
 theorem primitiveClass_detector : homologyMap primitiveDetector 1 primitiveClass = singleClass := by
   have h : homologyMap eToPrimitives 1 ≫ homologyMap primitiveDetector 1 = 𝟙 (degreeOne.homology 1) := by
     rw [← homologyMap_comp, eToPrimitives_detector, homologyMap_id]
   exact congrArg (fun f : degreeOne.homology 1 ⟶ degreeOne.homology 1 => f singleClass) h
 
-/-- The e-class is nonzero in the actual primitive-subcomplex homology. -/
+/-- The e-class is nonzero in the primitive-subcomplex homology. -/
 theorem primitiveClass_ne_zero : primitiveClass ≠ 0 := by
   intro h
   apply singleClass_ne_zero
   rw [← primitiveClass_detector, h, map_zero]
 
-/-- The actual primitive class dies in the original complex homology. -/
+/-- The class of e maps to zero in ambient homology because e = d(x). -/
 theorem primitiveClass_original_zero : homologyMap primitiveι 1 primitiveClass = 0 := by
   have h : eToPrimitives ≫ primitiveι = diskCycle ≫ (biprod.inr : disk ⟶ K) := eToPrimitives_ι
   have hh : homologyMap eToPrimitives 1 ≫ homologyMap primitiveι 1 = 0 := by
     rw [← homologyMap_comp, h, homologyMap_comp, diskCycle_homology_zero, zero_comp]
   exact congrArg (fun f : degreeOne.homology 1 ⟶ K.homology 1 => f singleClass) hh
 
-/-- The genuine H(ker δ) to ker(Hδ) comparison kills this genuine nonzero primitive class. -/
+/-- The comparison H¹(ker δ) ⟶ ker(H¹δ) kills the nonzero class of e. -/
 theorem primitiveClass_comparison_zero :
     homologyKernelComparison (ComonObj.primitiveEquation K g) 1 primitiveClass = 0 := by
   have hi : Function.Injective (kernel.ι (homologyMap (ComonObj.primitiveEquation K g) 1)) :=

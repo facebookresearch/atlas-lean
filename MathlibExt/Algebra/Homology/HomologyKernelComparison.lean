@@ -15,11 +15,11 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 /-!
 # Homology of a kernel and the kernel of homology
 
-The additive native homology functor supplies the comparison
-`Hⁿ(ker f) ⟶ ker(Hⁿ f)` for every actual complex map. The comparison
-retains the homology image of the original kernel inclusion and is
-natural in commutative squares of complex maps. No preservation of
-kernels by homology is assumed.
+For a map f : K ⟶ L of complexes in an abelian category, the additive
+homology functor gives a canonical comparison Hⁿ(ker f) ⟶ ker(Hⁿ f).
+Composing it with the target kernel inclusion gives Hⁿ of the source
+kernel inclusion. The comparison is natural in commutative squares
+of complex maps and does not require homology to preserve kernels.
 -/
 
 @[expose] public section
@@ -35,25 +35,25 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   {I : Type*} {c : ComplexShape I}
   {K L K' L' : HomologicalComplex C c}
 
-/-- The genuine comparison is native kernel comparison for the additive homology functor. -/
+/-- The canonical comparison Hⁿ(ker f) ⟶ ker(Hⁿ f) for the additive homology functor. -/
 def homologyKernelComparison (f : K ⟶ L) (n : I) :
     (kernel f).homology n ⟶ kernel (homologyMap f n) :=
   kernelComparison f (homologyFunctor C c n)
 
-/-- Target kernel inclusion recovers the actual homology map of source kernel inclusion. -/
+/-- Composing with the target kernel inclusion recovers homology of the source kernel inclusion. -/
 @[reassoc (attr := simp)]
 theorem homologyKernelComparison_ι (f : K ⟶ L) (n : I) :
     homologyKernelComparison f n ≫ kernel.ι (homologyMap f n) =
       homologyMap (kernel.ι f) n := kernelComparison_comp_ι _ _
 
-/-- Native kernel maps supply the target square on the actual homology maps. -/
+/-- The map between kernels of homology maps induced by a commutative square of complex maps. -/
 def homologyKernelMap (f : K ⟶ L) (g : K' ⟶ L')
     (a : K ⟶ K') (b : L ⟶ L') (w : f ≫ b = a ≫ g) (n : I) :
     kernel (homologyMap f n) ⟶ kernel (homologyMap g n) :=
   kernel.map _ _ (homologyMap a n) (homologyMap b n) (by
     rw [← homologyMap_comp, w, homologyMap_comp])
 
-/-- The comparison is natural for every actual square of complex maps. -/
+/-- The comparison is natural for every square of complex maps. -/
 @[reassoc]
 theorem homologyKernelComparison_naturality (f : K ⟶ L) (g : K' ⟶ L')
     (a : K ⟶ K') (b : L ⟶ L') (w : f ≫ b = a ≫ g) (n : I) :
@@ -63,7 +63,7 @@ theorem homologyKernelComparison_naturality (f : K ⟶ L) (g : K' ⟶ L')
   exact kernelComparison_comp_kernel_map (f := f) (g := g)
     (G := homologyFunctor C c n) (p := a) (q := b) w
 
-/-- Source kernel cycles are sent to the actual corresponding cycles in the original complex. -/
+/-- A cycle in the kernel complex maps to the corresponding cycle in the ambient complex. -/
 @[reassoc]
 theorem homologyKernelComparison_cycle (f : K ⟶ L) (n j : I) (hnj : c.next n = j)
     {A : C} (x : A ⟶ (kernel f).X n) (hx : x ≫ (kernel f).d n j = 0) :

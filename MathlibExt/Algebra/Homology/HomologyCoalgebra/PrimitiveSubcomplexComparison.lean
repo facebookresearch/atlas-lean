@@ -11,14 +11,17 @@ public import MathlibExt.Algebra.Homology.HomologyKernelComparison
 public import MathlibExt.Algebra.Homology.HomologyCoalgebra.ZeroDifferentialPrimitives
 
 /-!
-# Primitive subcomplexes and homology of the primitive equation
+# Primitive subcomplexes and the kernel comparison on homology
 
-The retained categorical primitive equation is an actual complex map.
-Its native kernel is the primitive subcomplex. Additive homology gives
-the genuine comparison into the kernel of the induced homology map.
-This construction neither interchanges homology and kernels nor supplies
-a homology coalgebra structure. It is natural for actual pointed dg
-coalgebra maps.
+For a comonoid complex K equipped with a map η from the tensor unit, let
+δ be its primitive-equation map. The primitive subcomplex is ker δ, and
+additive homology gives the canonical map Hⁿ(ker δ) ⟶ ker(Hⁿ δ).
+It is natural for comonoid maps that preserve η.
+
+Identifying its target with primitives of a homology coalgebra requires
+an actual homology comultiplication and tensor/homology structure
+compatible with δ. The kernel comparison itself neither establishes
+that structure nor asserts that homology commutes with the primitive kernel.
 -/
 
 @[expose] public section
@@ -35,21 +38,22 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   [MonoidalCategory (HomologicalComplex C c)]
   {K L : HomologicalComplex C c} [ComonObj K] [ComonObj L]
 
-/-- The actual primitive subcomplex is the retained native primitive kernel. -/
+/-- The primitive subcomplex ker δ, where δ is the primitive-equation map for K and η. -/
 abbrev primitiveSubcomplex (η : 𝟙_ (HomologicalComplex C c) ⟶ K) := ComonObj.primitives K η
 
-/-- The target is the kernel of the actual primitive-equation homology map. -/
+/-- The kernel ker(Hⁿδ) of the primitive-equation map on homology.
+Identification with homology primitives requires compatible tensor/homology structure. -/
 abbrev primitiveEquationHomologyKernel
     (η : 𝟙_ (HomologicalComplex C c) ⟶ K) (n : I) :=
   kernel (homologyMap (ComonObj.primitiveEquation K η) n)
 
-/-- Native additive homology supplies the actual primitive-subcomplex comparison. -/
+/-- The canonical comparison Hⁿ(ker δ) ⟶ ker(Hⁿδ), without a homology-coalgebra identification. -/
 def primitiveSubcomplexComparison
     (η : 𝟙_ (HomologicalComplex C c) ⟶ K) (n : I) :
     (primitiveSubcomplex η).homology n ⟶ primitiveEquationHomologyKernel η n :=
   homologyKernelComparison (ComonObj.primitiveEquation K η) n
 
-/-- Inclusion of the compared class is the original primitive inclusion on homology. -/
+/-- Inclusion of the compared class is the primitive inclusion on homology. -/
 @[reassoc (attr := simp)]
 theorem primitiveSubcomplexComparison_ι
     (η : 𝟙_ (HomologicalComplex C c) ⟶ K) (n : I) :
@@ -58,7 +62,7 @@ theorem primitiveSubcomplexComparison_ι
     homologyMap (kernel.ι (ComonObj.primitiveEquation K η)) n :=
   homologyKernelComparison_ι _ _
 
-/-- Actual pointed dg coalgebra maps induce the natural comparison square. -/
+/-- Pointed dg coalgebra maps induce the natural comparison square. -/
 @[reassoc]
 theorem primitiveSubcomplexComparison_naturality
     (η : 𝟙_ (HomologicalComplex C c) ⟶ K)
