@@ -11,15 +11,17 @@ public import MathlibExt.Algebra.Homology.HomotopyCofiberFunctor.ExtendCompositi
 public import MathlibExtTest.Algebra.Homology.HomotopyCofiberOutgoingBoundaryObstruction
 
 /-!
-# The incoming-boundary obstruction survives further closed extension
+# An incoming boundary obstruction under composite embeddings
 
-Nonnegative cochains first embed into integer cochains and then into
-step-two integer cochains by multiplication by 2. The second image is
-incoming- and outgoing-closed, but the composite still has the incoming
-ambient predecessor -2 outside its image at zero. The successively
-extended original identity cofiber stays noncontractible. The cofiber of
-the composite extended identity is contractible through the genuine
-native integer contraction and the valid second-stage comparisons.
+Embed nonnegative cochains into integer cochains, then multiply indices
+by 2 to obtain step-two integer cochains. The second image is closed
+under incoming and outgoing edges, but the composite image is 2ℕ
+and excludes the incoming predecessor -2 of zero.
+
+Zero-extending the original identity cofiber through both embeddings
+gives a noncontractible complex. The cofiber of the composite extended
+identity is contractible, so these complexes are not isomorphic.
+The successive and composite extended arrows are nevertheless isomorphic.
 -/
 
 @[expose] public section
@@ -90,14 +92,14 @@ theorem doubleExtendedK_not_contractible : ¬ Nonempty (Homotopy (𝟙 doubleExt
     simpa only [HomologicalComplex.extendMap_id, HomologicalComplex.extendMap_zero] using h
   exact HomotopyCofiberOutgoingBoundaryObstruction.extendedK_not_contractible ⟨he.ofExtend⟩
 
-/-- Only the valid incoming-closed second-stage canonical cofiber comparison
-is used to transport the existing integer identity contraction. -/
+/-- The second embedding compares the cofiber of the successively extended
+identity with the extension of the integer identity cofiber. -/
 def secondStageComparison : doubleIdentityCone ≅ oldIdentityCone.extend secondEmbedding := by
   simpa only [HomologicalComplex.extendMap_id] using
     extendIso (𝟙 HomotopyCofiberOutgoingBoundaryObstruction.extendedX) secondEmbedding
 
-/-- The cofiber functor applies to the actual native composite-extension
-arrow isomorphism even though the first image is not incoming-closed. -/
+/-- The comparison of the two extended arrows induces an isomorphism
+of their cofibers. -/
 def arrowCofiberComparison : doubleIdentityCone ≅ compositeIdentityCone :=
   (homotopyCofiberFunctorAnyShape (C := ModuleCat R) (c := finalShape)).mapIso
     (extendCompArrowIso firstEmbedding secondEmbedding (𝟙 X))
@@ -116,8 +118,8 @@ def compositeIdentityContraction : Homotopy (𝟙 compositeIdentityCone) 0 := by
     arrowCofiberComparison.hom
   simpa only [Category.comp_id, Category.assoc, Iso.inv_hom_id, comp_zero, zero_comp] using h
 
-/-- The actual obstruction excludes a cofiber extension comparison after
-composition, despite the genuine comparison of the two extended arrows. -/
+/-- The extended original identity cofiber and the cofiber of the composite
+extended identity are not isomorphic. -/
 theorem no_composite_cofiber_extension_comparison :
     ¬ Nonempty (doubleExtendedK ≅ compositeIdentityCone) := by
   rintro ⟨i⟩

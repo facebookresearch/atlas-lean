@@ -12,15 +12,16 @@ public import MathlibExt.Algebra.Homology.HomotopyCofiberFunctor.RestrictionComp
 public import MathlibExtTest.Algebra.Homology.HomotopyCofiberExtendedSecondWitness
 
 /-!
-# A genuine second witness through composite closed images
+# Nonzero map homotopies through composite loop embeddings
 
-The native Unit loop embeds into two loops, which embed into three loops.
-The two original maps have source-to-target readouts 2 and 0 in ZMod 4,
-and their constructed second-witness homotopy has readout 1. The actual
-successive and composite cofiber transports retain these values through
-the native source and target comparisons. Closed-image restriction of
-the successively transported homotopy also retains readout 1 through
-both restriction routes. The other two loop terms are zero.
+The one-loop shape embeds into two loops and then into three loops.
+In ZMod 4, the source-to-target component of the two extended maps
+sends the unit to 2 and 0, while the specified homotopy component
+sends it to 1.
+
+The successive and composite cofiber and target comparisons identify
+these components. Both closed-image restriction routes retain the
+homotopy value 1, and the cofiber terms at the other two loops are zero.
 -/
 
 @[expose] public section
@@ -73,8 +74,8 @@ def directHomotopy :
       (extendCofiberMap compositeEmbedding φ secondMap) :=
   extendCofiberMapHomotopy compositeEmbedding φ mapHomotopy
 
-/-- Reuse the actual first-stage homotopy from the public extended-witness
-client, then apply the native second-stage cofiber transport. -/
+/-- The map homotopy obtained by extending the specified first-stage
+homotopy along the second embedding. -/
 def doubleHomotopy : Homotopy doubleFirst doubleSecond :=
   extendCofiberMapHomotopy secondEmbedding firstArrow
     HomotopyCofiberExtendedSecondWitness.ambientHomotopy

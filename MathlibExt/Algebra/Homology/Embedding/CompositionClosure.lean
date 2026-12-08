@@ -12,10 +12,10 @@ public import MathlibExt.Algebra.Homology.Embedding.Composition
 /-!
 # Closure conditions for composite shape embeddings
 
-The native composite embedding preserves relation reflection and closure
-of the image under incoming or outgoing edges. Each closure proof first
-lifts an ambient edge through the second embedding and then through the
-first. No condition on predecessors outside either image is imposed.
+If two embeddings reflect the shape relations, their composite also
+reflects them. Closure of both images under incoming edges, or under
+outgoing edges, gives the corresponding closure of the composite image.
+Composition is associative, including for shapes with initial or isolated indices.
 -/
 
 @[expose] public section
@@ -46,8 +46,7 @@ instance [e₁.IsTruncLE] [e₂.IsTruncLE] : (e₁.comp e₂).IsTruncLE where
     obtain ⟨i₀, hi₀⟩ := e₁.mem_prev ((e₂.rel_iff i₁ (e₁.f j)).1 h)
     exact ⟨i₀, (congrArg e₂.f hi₀).trans hi₁⟩
 
-/-- The native composition has the same injective index map under either
-parenthesization. Its relation witnesses are proofs of the same edges. -/
+/-- Composition of shape embeddings is associative. -/
 @[simp]
 theorem comp_assoc (e₃ : c₂.Embedding c₃) :
     (e₁.comp e₂).comp e₃ = e₁.comp (e₂.comp e₃) := rfl

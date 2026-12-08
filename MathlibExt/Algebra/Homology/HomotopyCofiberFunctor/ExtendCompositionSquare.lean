@@ -12,10 +12,10 @@ public import MathlibExt.Algebra.Homology.HomotopyCofiberFunctor.ExtendCompositi
 /-!
 # Naturality of composite-extension cofiber maps
 
-The cofiber functor applied to the native composite-extension arrow
-comparison intertwines actual strict squares. The same equation holds
-for specified homotopy squares transported by the native homotopy
-extension. Their original source, target and homotopy data are retained.
+The cofiber functor applied to the comparison between successive and
+composite extension is natural in strict squares.
+For incoming-closed embeddings, the corresponding identity holds for
+cofiber maps induced by specified homotopy squares.
 -/
 
 @[expose] public section

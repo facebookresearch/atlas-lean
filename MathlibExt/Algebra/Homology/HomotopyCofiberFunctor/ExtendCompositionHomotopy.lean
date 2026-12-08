@@ -12,13 +12,15 @@ public import MathlibExt.Algebra.Homology.HomotopyCofiberFunctor.ExtendMapHomoto
 public import MathlibExt.Algebra.Homology.Embedding.ExtendHomotopy
 
 /-!
-# Composition of native cofiber-map extension transport
+# Maps and homotopies out of cofibers under composite extension
 
-An actual map from a cofiber, and an actual homotopy between such maps,
-can be transported through two incoming-closed embeddings or through
-their composite. The source comparison is the cofiber functor applied
-to the original composite-extension arrow isomorphism; the target
-comparison is the native composite-extension isomorphism.
+A map Cφ → K can be extended through two incoming-closed embeddings
+or through their composite. The source comparison is induced on cofibers
+by the extension comparison on arrows, and the target comparison is
+the extension comparison on K.
+
+These comparisons intertwine the two extended maps and, componentwise,
+the extensions of a specified homotopy between such maps.
 -/
 
 @[expose] public section
@@ -39,8 +41,8 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   [e₁.IsTruncLE] [e₂.IsTruncLE]
   {F G K : HomologicalComplex C c₀} (φ : F ⟶ G)
 
-/-- The actual source and target comparison maps intertwine successive
-and composite extension of every map out of the native cofiber. -/
+/-- Successive and composite extension of a map out of Cφ agree
+under the cofiber and target extension comparisons. -/
 @[reassoc]
 theorem extendCofiberMap_comp (f : homotopyCofiber φ ⟶ K) :
     mapArrowHomAnyShape (extendCompArrowIso e₁ e₂ φ).hom ≫
@@ -53,8 +55,8 @@ theorem extendCofiberMap_comp (f : homotopyCofiber φ ⟶ K) :
     ← HomologicalComplex.extendCompIso_hom_naturality (homotopyCofiber φ) e₁ e₂ f]
   simp only [HomologicalComplex.extendMap_comp, Category.assoc]
 
-/-- The actual map homotopy is coherent under the source cofiber map and
-the native target comparison, at every pair of ambient indices. -/
+/-- The two extensions of a map homotopy intertwine componentwise
+under the cofiber and target extension comparisons. -/
 @[reassoc]
 theorem extendCofiberMapHomotopy_comp_hom {f g : homotopyCofiber φ ⟶ K}
     (h : Homotopy f g) (i₂ j₂ : I₂) :

@@ -11,12 +11,15 @@ public import MathlibExt.Algebra.Homology.HomotopyCofiberFunctor.ExtendCompositi
 public import MathlibExt.Algebra.Homology.HomotopyCofiberFunctor.ExtendDesc
 
 /-!
-# Composite extension of specified cofiber descendants
+# Maps out of cofibers under composite extension
 
-The native composite-extension comparisons intertwine the actual null
-homotopies extended through both embeddings and through their composite.
-The native descendants built from those specified homotopies then agree
-through the same source cofiber map and target extension comparison.
+For α : G → K and a specified null homotopy of φ ≫ α, the induced map
+from Cφ to K extends through two incoming-closed embeddings or their
+composite.
+
+The extended null homotopies intertwine under the source and target
+extension comparisons. The maps out of their cofibers agree under
+the induced cofiber comparison and the extension comparison on K.
 -/
 
 @[expose] public section
@@ -38,8 +41,8 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   {F G K : HomologicalComplex C c₀} (φ : F ⟶ G) (α : G ⟶ K)
   (H : Homotopy (φ ≫ α) 0)
 
-/-- The actual supplied null homotopy is coherent under the native
-source and target comparisons for composite extension. -/
+/-- The specified null homotopy, extended successively or along the composite,
+intertwines under the source and target extension comparisons. -/
 @[reassoc]
 theorem extendDescNullHomotopy_comp_hom (i₂ j₂ : I₂) :
     (HomologicalComplex.extendCompIso F e₁ e₂).hom.f i₂ ≫
@@ -67,8 +70,8 @@ theorem extendDescNullHomotopy_comp_hom (i₂ j₂ : I₂) :
   rw [hdirect, hdouble]
   exact Homotopy.extend_comp_hom_naturality e₁ e₂ H i₂ j₂
 
-/-- Descendants constructed from the two actual extended null homotopies
-agree through the cofiber functor's native composite-extension arrow map. -/
+/-- The maps out of cofibers defined by the two extended null homotopies
+agree under the cofiber and target extension comparisons. -/
 @[reassoc]
 theorem extendDesc_comp :
     mapArrowHomAnyShape (extendCompArrowIso e₁ e₂ φ).hom ≫

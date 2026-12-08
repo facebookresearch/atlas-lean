@@ -11,14 +11,15 @@ public import MathlibExt.Algebra.Homology.Embedding.ExtendCompositionCoherence
 public import MathlibExt.Algebra.Homology.HomotopyCofiberFunctor.Extend
 
 /-!
-# Composition coherence of canonical cofiber extension
+# Composition of the cofiber extension comparisons
 
-The native comparison from successive extensions to extension along the
-composite embedding induces an actual arrow isomorphism. Applying the
-arbitrary-shape cofiber functor and then its canonical extension comparison
-agrees with the two successive canonical cofiber comparisons and the
-native comparison on the original cofiber. The image is incoming-closed
-through both embeddings; no predecessor hypothesis is used.
+Write E_e for zero extension along e and Cφ for the homotopy cofiber of φ.
+The comparison μ identifies E₂E₁ with extension along e₂e₁.
+For incoming-closed images, θ_e identifies C(E_eφ) with E_e(Cφ).
+
+These comparisons satisfy
+C(μ_φ) ≫ θ_(e₂e₁)(φ) = θ_e₂(E₁φ) ≫ E₂(θ_e₁(φ)) ≫ μ_(Cφ).
+The identity includes initial and isolated source indices.
 -/
 
 @[expose] public section
@@ -38,8 +39,8 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   (e₁ : c₀.Embedding c₁) (e₂ : c₁.Embedding c₂)
   {F G : HomologicalComplex C c₀} (φ : F ⟶ G)
 
-/-- The original native extension comparisons on the source and target
-form the actual arrow isomorphism for composite extension. -/
+/-- The zero-extension comparisons on source and target give an isomorphism
+between the successively extended arrow and the composite extended arrow. -/
 def extendCompArrowIso :
     Arrow.mk (HomologicalComplex.extendMap (HomologicalComplex.extendMap φ e₁) e₂) ≅
       Arrow.mk (HomologicalComplex.extendMap φ (e₁.comp e₂)) :=
@@ -114,9 +115,8 @@ private theorem inrX_iteratedExtendIso_inv_f (i : I₀) :
   rw [inrX_extendIso_inv_f_comp_assoc e₁ φ i,
     inrX_extendIso_inv_f_comp e₂ (HomologicalComplex.extendMap φ e₁) (e₁.f i)]
 
-/-- The direct canonical cofiber extension comparison agrees with the
-successive canonical comparisons through the actual native composite-extension
-arrow isomorphism. Initial and isolated source indices are included. -/
+/-- The cofiber comparison for composite extension agrees with the two
+successive cofiber comparisons and the comparison on the extended cofiber. -/
 @[reassoc]
 theorem extendIso_comp_anyShape :
     mapArrowHomAnyShape (extendCompArrowIso e₁ e₂ φ).hom ≫

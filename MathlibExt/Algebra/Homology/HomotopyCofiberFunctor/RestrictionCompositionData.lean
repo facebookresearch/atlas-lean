@@ -12,12 +12,15 @@ public import MathlibExt.Algebra.Homology.HomotopyCofiberFunctor.RestrictionDesc
 public import MathlibExt.Algebra.Homology.HomotopyCofiberFunctor.RestrictionHomotopySquare
 
 /-!
-# Composite restriction of specified cofiber homotopy data
+# Specified homotopies under composite cofiber restriction
 
-On two closed images, the actual null homotopies and square homotopies
-restrict identically through successive embeddings and through their
-composite. Native descendants and maps of the supplied homotopy squares
-therefore use the same data through the canonical composition comparisons.
+For images closed under incoming and outgoing edges, restricting a
+specified null or square homotopy successively gives the same homotopy
+as restriction along the composite.
+
+The maps out of cofibers defined by these null homotopies coincide.
+The cofiber maps induced by the square homotopies commute with the
+canonical restriction comparisons.
 -/
 
 @[expose] public section
@@ -48,8 +51,8 @@ theorem restrictionDescNullHomotopyClosed_comp
   ext i j
   simp only [restrictionDescNullHomotopyClosed_hom, ComplexShape.Embedding.comp_f]
 
-/-- Native descendants built from the actual restricted null homotopies
-agree along the composite image, including its boundary indices. -/
+/-- The maps out of cofibers defined by the restricted null homotopies
+agree for successive and composite restriction, including boundary indices. -/
 theorem restrictionDesc_comp
     {F G K : HomologicalComplex C c₂} (φ : F ⟶ G) (α : G ⟶ K)
     (H : Homotopy (φ ≫ α) 0) :

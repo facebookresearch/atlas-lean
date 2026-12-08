@@ -11,12 +11,14 @@ public import MathlibExt.Algebra.Homology.Embedding.CompositionClosure
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 
 /-!
-# Coherence of the native composite-extension comparisons
+# Associativity and homotopy naturality of zero extension
 
-The existing comparison between successive and composite zero extensions
-is associative. Its naturality also holds for the components of actual
-chain homotopies. Both statements use the original extension coordinates
-on the composite image and zero terms outside that image.
+The comparison from successive zero extensions to extension along the
+composite embedding satisfies associativity for three embeddings.
+
+For relation-reflecting embeddings, the same comparisons intertwine
+the components of successively extended chain homotopies with those
+extended along the composite.
 -/
 
 @[expose] public section
@@ -35,8 +37,8 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasZeroMorphisms C]
   (K : HomologicalComplex C c₀)
   (e₁ : c₀.Embedding c₁) (e₂ : c₁.Embedding c₂) (e₃ : c₂.Embedding c₃)
 
-/-- The two native comparison paths from three successive extensions to
-the extension along the composite embedding are equal. -/
+/-- The two comparison paths from three successive zero extensions
+to extension along the composite embedding agree. -/
 @[reassoc]
 theorem extendCompIso_assoc_hom :
     extendMap (extendCompIso K e₁ e₂).hom e₃ ≫
@@ -93,8 +95,8 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C]
   [e₁.IsRelIff] [e₂.IsRelIff]
   {K L : HomologicalComplex C c₀} {f g : K ⟶ L}
 
-/-- The native composite-extension comparison intertwines the actual
-successively extended homotopy and the homotopy extended along the composite. -/
+/-- The zero-extension comparison intertwines the successively extended
+homotopy with the homotopy extended along the composite embedding. -/
 @[reassoc]
 theorem extend_comp_hom_naturality (h : _root_.Homotopy f g) (i₂ j₂ : I₂) :
     (HomologicalComplex.extendCompIso K e₁ e₂).hom.f i₂ ≫

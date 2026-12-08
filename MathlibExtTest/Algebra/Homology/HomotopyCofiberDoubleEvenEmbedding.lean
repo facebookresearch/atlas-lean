@@ -93,8 +93,8 @@ def successiveDetector : doubleK.homology 0 ≅ A :=
         HomologicalComplex.extendCompIso sourceK evenEmbedding secondEmbedding) ≪≫
     sourceK.extendHomologyIso compositeEmbedding (j := 0) rfl ≪≫ sourceDetector
 
-/-- Both detectors use the same native homology chart after the two actual
-cofiber comparison paths, and the canonical composition law identifies them. -/
+/-- The homology identifications obtained from the direct and successive
+cofiber comparisons agree. -/
 theorem detectors_agree : doubleDetector.hom = successiveDetector.hom := by
   change HomologicalComplex.homologyMap
       (mapArrowHomAnyShape (extendCompArrowIso evenEmbedding secondEmbedding φ).hom) 0 ≫
