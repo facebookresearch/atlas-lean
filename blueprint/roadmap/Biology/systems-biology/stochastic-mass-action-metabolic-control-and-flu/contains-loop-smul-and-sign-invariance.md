@@ -9,4 +9,4 @@ depends only on its sign vector: if `Real.sign (v i) = Real.sign (w i)` for ever
 
 ## Sources
 
-- D. De Martino, F. Capuani, M. Mori, A. De Martino and E. Marinari, "Counting and correcting thermodynamically infeasible flux cycles in genome-scale metabolic networks", Metabolites 3 (2013), 946–966, Section 1, Equation (3), and Section 2.2.4, Figure 2 and Equations (8)–(11), doi:10.3390/metabo3040946.
+- D. De Martino, F. Capuani, M. Mori, A. De Martino and E. Marinari, "Counting and correcting thermodynamically infeasible flux cycles in genome-scale metabolic networks", Metabolites 3 (2013), 946–966, Section 1, Equation (3), and Section 2.2.4, Figure 2 and Equations (8)–(11), doi:10.3390/metabo3040946. The source gives the loop criterion on active internal reactions; it does not state the positive-scaling and equal-sign-vector conclusions for arbitrary finite real matrices and flux vectors in this form.
