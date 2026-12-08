@@ -31522,6 +31522,7 @@
   "WantedExt/Biology/PermutationSymmetryWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Symmetry and network observability"},
   "WantedExt/Biology/SingleInputUpstreamControllabilityWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Structural controllability with nodal dynamics"},
   "WantedExt/Biology/Static3500KcalPerPoundRuleWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Static energy-balance estimates"},
+  "WantedExt/Biology/StemCellDivisionWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/SteppingStoneEquilibriumWanted": {"to": "Biology/population-genetics", "title": "Wright's island model"},
   "WantedExt/Biology/SynapticSamplingWanted": {"to": "Biology/mathematical-neuroscience", "title": "Synaptic sampling"},
   "WantedExt/Biology/ThrombinNarrowZoneWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
