@@ -1,3 +1,3 @@
 # Context Valid
 
-Contextual validity assumes ordinary validity of every triple in the context.
+Contextual validity: if every triple in the context is valid, then the triple is valid.

@@ -25,7 +25,9 @@ namespace Cslib.RecursiveHoare
 
 universe u v
 
-/-- Commands with arbitrary nondeterministic actions and one parameterless procedure. -/
+/-- Commands with one parameterless procedure: atomic nondeterministic actions `action f` (with `f`
+giving the set of successor states of each state), sequential composition `seq c₁ c₂`, conditionals
+`ite b c₁ c₂`, loops `while b c`, and the procedure call `call`. -/
 inductive Cmd (State : Type u) where
   | action (successors : State → Set State)
   | seq (first second : Cmd State)
@@ -33,7 +35,10 @@ inductive Cmd (State : Type u) where
   | while (guard : State → Prop) (loopBody : Cmd State)
   | call
 
-/-- Ordinary terminating big-step executions, with the fixed procedure body `body`. -/
+/-- Terminating big-step executions `Exec body c s t` (running `c` from `s` can terminate in `t`),
+with procedure body `body`: `action f` steps from `s` to any `t ∈ f s`; `seq c₁ c₂` runs `c₁` then
+`c₂`; `ite b c₁ c₂` runs `c₁` when `b s` and `c₂` when `¬ b s`; `while b c` stops at once when
+`¬ b s` and otherwise runs `c` and then the loop again; `call` runs `body`. -/
 inductive Exec {State : Type u} (body : Cmd State) : Cmd State → State → State → Prop
   | action {f : State → Set State} {s t : State} (h : t ∈ f s) :
       Exec body (.action f) s t
@@ -51,7 +56,9 @@ inductive Exec {State : Type u} (body : Cmd State) : Cmd State → State → Sta
       Exec body (.while b c) s r
   | call {s t : State} (h : Exec body body s t) : Exec body .call s t
 
-/-- Executions indexed by procedure-call nesting depth; loop iterations preserve the index. -/
+/-- Executions `ExecAt body n c s t` with a call-depth index `n`: the rules of `Exec` with `n`
+unchanged in every rule, loop iterations included, except that `call` at index `n + 1` runs `body`
+at index `n`. -/
 inductive ExecAt {State : Type u} (body : Cmd State) :
     Nat → Cmd State → State → State → Prop
   | action {n : Nat} {f : State → Set State} {s t : State} (h : t ∈ f s) :
@@ -71,7 +78,8 @@ inductive ExecAt {State : Type u} (body : Cmd State) :
   | call {n : Nat} {s t : State} (h : ExecAt body n body s t) :
       ExecAt body (n + 1) .call s t
 
-/-- Assertions may relate an auxiliary value to the program state. -/
+/-- An assertion is a predicate of an auxiliary value and a program state: it assigns a proposition
+to each auxiliary value `z` and state `s`. -/
 abbrev Assertion (Aux : Type v) (State : Type u) := Aux → State → Prop
 
 /-- A Hoare triple consists of a precondition, a command, and a postcondition. -/
@@ -80,30 +88,41 @@ structure Triple (Aux : Type v) (State : Type u) where
   command : Cmd State
   post : Assertion Aux State
 
-/-- Partial correctness quantifies over all auxiliary values and terminating executions. -/
+/-- Partial correctness: a triple `⟨P, c, Q⟩` is valid when, for every auxiliary value `z` and all
+states `s` and `t`, if `P z s` holds and `c`, run with procedure body `body`, can terminate in `t`
+from `s`, then `Q z t` holds. -/
 def Valid {Aux : Type v} {State : Type u} (body : Cmd State)
     (triple : Triple Aux State) : Prop :=
   ∀ (z : Aux) (s t : State), triple.pre z s → Exec body triple.command s t → triple.post z t
 
-/-- Partial correctness restricted to executions at depth `n`. -/
+/-- Partial correctness at depth `n`: a triple `⟨P, c, Q⟩` is valid at depth `n` when, for every
+auxiliary value `z` and all states `s` and `t`, if `P z s` holds and `ExecAt body n c s t`, then
+`Q z t` holds. -/
 def ValidAt {Aux : Type v} {State : Type u} (body : Cmd State)
     (n : Nat) (triple : Triple Aux State) : Prop :=
   ∀ (z : Aux) (s t : State),
     triple.pre z s → ExecAt body n triple.command s t → triple.post z t
 
-/-- Contextual validity assumes ordinary validity of every triple in the context. -/
+/-- Contextual validity: if every triple in the context is valid, then the triple is valid. -/
 def ContextValid {Aux : Type v} {State : Type u} (body : Cmd State)
     (context : Set (Triple Aux State)) (triple : Triple Aux State) : Prop :=
   (∀ assumed ∈ context, Valid body assumed) → Valid body triple
 
-/-- Both contextual assumptions and the conclusion are interpreted at the same depth. -/
+/-- Contextual validity at depth `n`: if every triple in the context is valid at depth `n`, then the
+triple is valid at depth `n`. -/
 def ContextValidAt {Aux : Type v} {State : Type u} (body : Cmd State)
     (n : Nat) (context : Set (Triple Aux State)) (triple : Triple Aux State) : Prop :=
   (∀ assumed ∈ context, ValidAt body n assumed) → ValidAt body n triple
 
-/-- The syntactic partial-correctness calculus, including singleton call assumptions and recursion.
-The consequence rule uses Nipkow's implication between universally quantified auxiliary
-assertions at each pair of initial and final states. -/
+/-- Derivability `Derivable body C ⟨P, c, Q⟩` in the partial-correctness calculus with context `C`:
+the least relation closed under these rules, where `P ∧ b` stands for `fun z s => P z s ∧ b s`.
+`action`: `⟨fun z s => ∀ t ∈ f s, Q z t, action f, Q⟩` in any context; `seq`: from `⟨P, c₁, R⟩` and
+`⟨R, c₂, Q⟩` infer `⟨P, seq c₁ c₂, Q⟩`; `ite`: from `⟨P ∧ b, c₁, Q⟩` and `⟨P ∧ ¬ b, c₂, Q⟩` infer
+`⟨P, ite b c₁ c₂, Q⟩`; `while`: from `⟨P ∧ b, c, P⟩` infer `⟨P, while b c, P ∧ ¬ b⟩`; `consequence`
+(Nipkow's rule): from `⟨P', c, Q'⟩` infer `⟨P, c, Q⟩` when, for all states `s` and `t`,
+`∀ z, P' z s → Q' z t` implies `∀ z, P z s → Q z t`; `assumption`: the context `{⟨P, call, Q⟩}`
+derives `⟨P, call, Q⟩`; `recursion`: if `{⟨P, call, Q⟩}` derives `⟨P, body, Q⟩`, then the empty
+context derives `⟨P, call, Q⟩`. -/
 inductive Derivable {Aux : Type v} {State : Type u} (body : Cmd State) :
     Set (Triple Aux State) → Triple Aux State → Prop
   | action (C : Set (Triple Aux State)) (f : State → Set State) (Q : Assertion Aux State) :
