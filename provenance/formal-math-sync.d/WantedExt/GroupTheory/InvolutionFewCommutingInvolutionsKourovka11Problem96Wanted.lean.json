@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/InvolutionFewCommutingInvolutionsKourovka11Problem96Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6479e4b661f21851ea0e173548b374c8abd9ce30d604833bfb21b741aabf8c4b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Move the proved `noInfiniteSimpleFewCommutingInvolutions_refuted` to MathlibExt/GroupTheory/InvolutionFewCommutingInvolutionsKourovka11Problem96.lean and re-export it here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8886b8091848d257a7f013383457b97e4764908bb5c5919fa6f8b9deccf5382a"}
+  ]
+}

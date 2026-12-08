@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PGroupConjugacyClassSizes.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "80c08245157144ea23127e35bb408f965d0cbfd097e94ec9e3c1490c0a5b83fd", "rationale": "Moved the proposition and theorem from WantedExt/GroupTheory/PGroupConjugacyClassSizesKourovka14Problem77Wanted.lean when the theorem was proved, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PGroupConjugacyClassSizesKourovka14Problem77Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0)."}
+  ]
+}

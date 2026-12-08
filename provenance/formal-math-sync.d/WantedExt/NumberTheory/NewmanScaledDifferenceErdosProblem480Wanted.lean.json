@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/NewmanScaledDifferenceErdosProblem480Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d5a0155d67622ed7edb03811d7b05f61a1ecab5d32ea760e403ae014abfc5d99", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2cd5880d455345f7c11d1e14a631d9fb197a8f16316e3a7cbb6af7672708694f"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/MeasureTheory/Measure/PiWithDensity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "66b2dc2d4be15b8ddc0053a2ed4d3915f37c9c96b75f2c14767aefd26b41885c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991) Also: Move the finite-product absolute-continuity proof here from the Burton–Keane development so that other applications can reuse it. Also: State only absolute continuity in the finite-product docstring; the index type may be empty. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4254d59bda1e0e29ea5823204051028380b445781623a8ad4295dae58e92eba4"}
+  ]
+}
