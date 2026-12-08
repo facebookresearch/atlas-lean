@@ -17,7 +17,10 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 namespace WantedExt.Biology.InhibitoryEntericModulationWanted
 
-/-- Gate and algebraic output trajectories of the inhibitory SMC modulation subsystem. -/
+/-- **Outputs of the inhibitory smooth-muscle modulation subsystem.** Ten real functions of time:
+the SK gate, the gap-junction coupling current, the stimulation weight, the calcium-sensitivity
+and SK modulation terms, the calcium sensitivity, the active tension, the SK current, and the SK
+time constant and steady state. -/
 structure ModulationOutputs where
   skGate : ℝ → ℝ
   couplingCurrent : ℝ → ℝ
@@ -30,14 +33,19 @@ structure ModulationOutputs where
   skTimeConstant : ℝ → ℝ
   skSteadyState : ℝ → ℝ
 
-/-- Construct the inhibitory enteric modulation subsystem on `[0, tEnd]` for supplied continuous
-stimulation frequency, intracellular calcium, and SMC and ICC voltages. The SK gate starts at
-`dSK₀` and satisfies its initial-value problem within the interval, including one-sided endpoint
-derivatives. The outputs satisfy the gap-junction current, exponential modulation, calcium
-sensitivity, Hill tension, and transient SK current relations. Hill exponents are real, and
-`0.047`, `0.013`, and `0.81` retain the source's units. The fitted `fMax` is a positive parameter
-independent of the stimulation bound of 10 Hz. Only the initial gate value is restricted to
-`[0, 1]`. Separate ICC modulation and single-cell voltage and calcium dynamics are outside scope.
+/-- **Inhibitory enteric modulation of smooth-muscle calcium sensitivity and SK current.** Let
+`tEnd > 0`, `fMax > 0`, `pISMC ≠ 0`, `ca0, caSK, h, nSK > 0`, `kICa50, kISK, gCouple, gSK,
+tensionMax ≥ 0`, `eK` real and `dSK₀ ∈ [0, 1]`, and let `fi`, `caI`, `vSMC`, `vICC` be continuous on
+`[0, tEnd]` with `fi t ∈ [0, 10]` and `caI t ≥ 0` there. This constructs outputs with
+`skGate 0 = dSK₀` such that for every `t ∈ [0, tEnd]`: `couplingCurrent = gCouple (vICC − vSMC)`,
+`weight = (1 − exp(−pISMC fi/fMax))/(1 − exp(−pISMC))`, `calciumSensitivityModulation =
+kICa50 · weight`, `skModulation = kISK · weight`, `calciumSensitivity = ca0 (1 +
+calciumSensitivityModulation)`, `activeTension = tensionMax · caI^h/(caI^h + calciumSensitivity^h)`,
+`skCurrent = gSK · skGate · skModulation · (vSMC − eK)`, `skTimeConstant = 1/(0.047 caI + 0.013)`,
+`skSteadyState = 0.81 caI/(caI^nSK + caSK^nSK)`, and `skGate` has derivative
+`(skSteadyState − skGate)/skTimeConstant` within `[0, tEnd]` (one-sided at the endpoints). The
+exponents are real; `0.047`, `0.013` and `0.81` are in the source's units, and `fMax` is a fitted
+parameter, not the bound 10 Hz.
 
 Source: O. N. Athavale et al., "Neural regulation of slow waves and phasic contractions in the
 distal stomach: a mathematical model", Journal of Neural Engineering 20(6) (2023), 066040,
