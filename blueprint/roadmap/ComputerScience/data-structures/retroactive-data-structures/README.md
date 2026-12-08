@@ -1,7 +1,11 @@
 # Retroactive data structures
 
 - [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
-- [Rollback is optimal for general retroactivity](rollback-is-optimal-for-general-retroactivity.md)
+- [Rollback and replay for RAM histories](rollback-and-replay-for-ram-histories.md)
+- [Retroactive Horner evaluation](retroactive-horner-evaluation.md)
+- [Linear lower bound for general retroactivity](linear-lower-bound-for-retroactivity.md)
+- [Convolution as a fixed update suffix](convolution-as-a-fixed-update-suffix.md)
+- [Cell-probe lower bound for partial retroactivity](cell-probe-lower-bound-for-retroactivity.md)
 - [Commutative and invertible operations give partial retroactivity for free](commutative-invertible-operations-give-partial-retroactivity-for-free.md)
 - [Histories and bridges for a partially retroactive priority queue](retroactive-priority-queue-history.md)
 - [Bridges are zero prefixes of the signed priority-queue history](priority-queue-bridges-are-zero-prefixes.md)
