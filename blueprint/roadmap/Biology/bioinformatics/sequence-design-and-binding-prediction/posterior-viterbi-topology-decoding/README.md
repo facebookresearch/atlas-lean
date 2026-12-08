@@ -1,0 +1,58 @@
+# Posterior-Viterbi topology decoding
+
+## Posterior Viterbi
+
+- [Topology grammar](grammar.md)
+
+## Grammar
+
+- [Admissible state path](admissible.md)
+- [Admissible label sequence](label-admissible.md)
+- [Topology grammar of a hidden Markov model](of-hmm.md)
+
+## Posterior Viterbi
+
+- [Score of a state path](score.md)
+- [Decoding model of the second stage](decoding-hmm.md)
+- [Joint weight in the decoding model](path-prob-decoding-hmm.md)
+- [Initial Viterbi variables of the decoding model](viterbi-decoding-hmm-zero.md)
+- [Viterbi recursion of the decoding model](viterbi-decoding-hmm-succ.md)
+- [Posterior-Viterbi decoder](posterior-viterbi-path.md)
+- [The decoding model has nonnegative weights](decoding-hmm-nonneg.md)
+- [Scores are nonnegative](score-nonneg.md)
+- [The decoded path has the largest score among admissible paths](score-le-posterior-viterbi-path.md)
+- [The decoded path obeys the grammar](admissible-posterior-viterbi-path.md)
+- [Posterior-Viterbi decoding is an argmax over admissible paths](is-greatest-score-posterior-viterbi-path.md)
+- [Value of the decoding recursion](sup-viterbi-decoding-hmm.md)
+- [Decoding attains position-wise maxima carried by an admissible path](eq-of-is-max-admissible.md)
+- [Position-wise posterior decoding of labels](posterior-label-path.md)
+- [Position-wise decoding picks largest marginals](le-posterior-label-path.md)
+- [Decoded labels are position-wise maximizers when these are admissible](le-posterior-viterbi-path-of-label-admis.md)
+- [Decoding coincides with position-wise decoding when that is admissible](label-posterior-viterbi-path-eq.md)
+- [Logarithm of a score](log-score.md)
+- [Decoding maximizes the sum of log marginals](sum-log-le-posterior-viterbi-path.md)
+- [Posterior label marginals](label-posterior.md)
+- [Label marginals are posterior probabilities](label-posterior-eq-sum-path-prob.md)
+- [Label marginals sum to one](sum-label-posterior.md)
+- [Label marginals are nonnegative](label-posterior-nonneg.md)
+- [Posterior of a label sequence](label-seq-posterior.md)
+- [Label-sequence posteriors sum to one](sum-label-seq-posterior.md)
+- [Posterior expected number of correctly labelled positions](expected-correct-labels.md)
+- [Expected accuracy is the sum of the label marginals](expected-correct-labels-eq-sum-label-pos.md)
+- [Protein-type posterior](type-posterior.md)
+- [The type posterior is a posterior probability](type-posterior-eq-sum-path-prob.md)
+- [Decoding the label marginals always obeys the model's grammar](admissible-posterior-viterbi-path-of-hmm.md)
+- [Maximal runs of a label sequence](runs.md)
+- [Runs reassemble the label sequence](flatten-runs.md)
+- [Runs are nonempty](pos-of-mem-runs.md)
+- [Runs are maximal](is-chain-runs.md)
+- [A nonempty label sequence has a run](runs-ne-nil.md)
+- [Runs with start positions](starts-from.md)
+- [Segments of a label sequence](segments.md)
+- [A segment carries its label at each of its positions](get-elem-of-mem-segments.md)
+- [The last segment ends at the end of the sequence](get-last-segments.md)
+- [Per-segment score](segment-score.md)
+- [Topology score](topology-score.md)
+- [Segment scores of probabilities are probabilities](segment-score-mem-icc.md)
+- [The topology score bounds every selected segment score](topology-score-le.md)
+- [The topology score is a selected segment score](exists-topology-score-eq.md)

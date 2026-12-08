@@ -26,7 +26,7 @@ namespace MathlibExt.Geometry.ConvexPolygonDistinctDistancesErdosProblem93Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #93, https://www.erdosproblems.com/93 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006718 (`EP-93`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006718 (`EP-93`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Points of `EuclideanSpace ℝ (Fin 2)`; forming a convex polygon is convex position,
 `ConvexIndependent ℝ` (no point is in the convex hull of the others, so no three are collinear). The
