@@ -4,6 +4,7 @@ Mathematical models of molecular biochemistry from undergraduate to graduate lev
 
 - [Amino-acid acid-base chemistry](amino-acid-acid-base-chemistry/README.md)
 - [Ionization of drugs and bile acids](ionization-of-drugs-and-bile-acids/README.md)
+- [Carbohydrate stereochemistry](carbohydrate-stereochemistry/README.md)
 - [Ligand-binding equilibria](ligand-binding-equilibria/README.md)
 - [Laboratory techniques](laboratory-techniques/README.md)
 - [Cooperativity and allostery](cooperativity-and-allostery/README.md)
