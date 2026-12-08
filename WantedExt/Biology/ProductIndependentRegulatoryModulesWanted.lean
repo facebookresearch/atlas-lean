@@ -50,13 +50,17 @@ whose labels do not depend on the other coordinate. No equilibrium or detailed-b
 assumption is made.
 
 Products of terminal-component tree-weight vectors form a basis of the product
-Laplacian's kernel, and every steady state has a unique expansion in these products.
-If both factors are strongly connected, the product is strongly connected; the product
-of their matrix-tree vectors is a basis vector of its one-dimensional kernel. Each
-factor and the product have a unique steady-state probability distribution, and these
-distributions factorize coordinatewise. Without strong connectivity, mixtures need
+Laplacian's kernel, and every steady state has a unique expansion in these products. If
+both factors are strongly connected, the product is strongly connected; the product of
+their matrix-tree vectors is a basis vector of its one-dimensional kernel. In that case
+each factor and the product have a unique steady-state probability distribution, and
+these distributions factorize coordinatewise. Without strong connectivity, mixtures need
 not factorize: if each factor has at least two terminal components, a nonfactorizing
 steady-state probability distribution exists.
+
+The source does not prove that a nonfactorizing steady-state probability distribution
+exists when each factor has at least two terminal components; that clause is derived
+here.
 
 Source: T. Ahsendorf, F. Wong, R. Eils, J. Gunawardena, "A framework for modelling gene
 regulation which accommodates non-equilibrium mechanisms", BMC Biology (2014), Results,
