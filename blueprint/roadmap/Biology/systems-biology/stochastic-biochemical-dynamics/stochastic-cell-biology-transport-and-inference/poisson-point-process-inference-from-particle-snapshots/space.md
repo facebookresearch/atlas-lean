@@ -1,3 +1,3 @@
 # Space
 
-Spatial coordinates, with Lebesgue volume.
+Points of `ℝ^d`, written as functions `Fin d → ℝ`, with Lebesgue measure as volume.
