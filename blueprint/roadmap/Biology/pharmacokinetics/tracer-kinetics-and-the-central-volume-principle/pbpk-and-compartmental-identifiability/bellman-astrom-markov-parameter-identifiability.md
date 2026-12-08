@@ -12,13 +12,11 @@ $$H(t; \theta) = \sum_{r=0}^\infty M_r(\theta)\,\frac{t^r}{r!}, \qquad W(s; \the
 
 identifying $M_r(\theta) = H^{(r)}(0; \theta)$ as the time derivatives at $0$ and the Laurent coefficients at infinity.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Structural identifiability of LTI state-space structures from transfer-function invariants](../../../systems-biology/parameter-estimation-for-dynamic-models/model-reduction-and-identifiability/transfer-function-test-for-structural-identifiability/structural-identifiability-of-lti-state-space-structures-from-transfer-function-invariants.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
