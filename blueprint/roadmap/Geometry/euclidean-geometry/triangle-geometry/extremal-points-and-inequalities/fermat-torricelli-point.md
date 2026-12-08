@@ -12,15 +12,13 @@ If instead $\angle BAC \ge 2\pi/3$, then $A$ is the only minimizer of $f$: $f(A)
 
 So the Fermat point is the geometric median of the three vertices. In the first case it is the first isogonic center, the common point of the lines joining each vertex to the apex of the equilateral triangle erected outward on the opposite side.
 
-## Proof sketch
+## Expansion
 
-Johnson gives Steiner's proof of the first case, comparing $f$ with the constant sum of the distances to the sides of an equilateral triangle whose sides pass through the vertices (§355). The Wikipedia article's proof rotates the triangle by $\pi/3$ about a vertex, so that $f(X)$ becomes the length of a broken line between two fixed points, and compares it with a straight segment by the triangle inequality. The concyclicity it uses for the angles at $F$ rests on the inscribed angle theorem and its converse, in Mathlib in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md).
-
-## Depends on
+Statement prerequisites:
 
 None among the graph's pages: the statement uses only distances and unoriented angles, defined in its opening.
 
-## Proof depends on
+Proof prerequisites:
 
 None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
 
