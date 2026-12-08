@@ -26105,6 +26105,7 @@
   "WantedExt/Chemistry/MolarReactionGibbsEnergyWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Reaction Gibbs energy and equilibrium constants"},
   "WantedExt/Chemistry/PariserParrPopleModelWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Hartree–Fock theory"},
   "WantedExt/Chemistry/RachfordRiceMonotonicityWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
+  "WantedExt/Chemistry/ReactionQuotientWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Reaction quotients and activities"},
   "WantedExt/Chemistry/SelfiesChainGrammarWanted": {"to": "Chemistry/chemical-informatics-and-molecular-design", "title": "Molecular string representations"},
   "WantedExt/Chemistry/TangentPlaneStabilityWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
   "WantedExt/Chemistry/TaylorArisDispersionWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
