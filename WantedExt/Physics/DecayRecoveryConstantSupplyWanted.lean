@@ -15,24 +15,28 @@ namespace WantedExt.Physics
 
 open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount steadyAmount halfLife)
 
-/-- A product supplied at a constant rate `q ≥ 0` and decaying at rate `k > 0` has
-equilibrium amount `Ninf = q / k`. After removing `a ≥ 0` and retaining `r ≥ 0`, the existing
-constant-input relaxation functions with inputs zero and `q` are the unique differentiable
-solutions on all real times, with values `a * exp (-k * t)` and
+/-- **Decay and recovery under constant supply.** A product supplied at a constant rate `q ≥ 0` and
+decaying at rate `k > 0` has equilibrium amount `Ninf = q / k`. After removing `a ≥ 0` and retaining
+`r ≥ 0`, the existing constant-input relaxation functions with inputs zero and `q` are the unique
+differentiable solutions on all real times, with values `a * exp (-k * t)` and
 `Ninf + (r - Ninf) * exp (-k * t)`.
 
-Over every interval `t₁ ≤ t₂`, recovery and loss obey the cross-multiplied identity below.
-If `a > 0` and `r < Ninf`, both normalized fractions equal
-`exp (-k * t₁) - exp (-k * t₂)` and equal one half from zero at `halfLife k = log 2 / k`.
-If `a + r = Ninf`, total amount is `Ninf` and total activity, with each activity defined as
-`k` times amount, is `q` at every real time.
+Write `Ns` for the removed amount and `Nr` for the retained amount. For `t₁ ≤ t₂`, put
+`G = Nr t₂ - Nr t₁` and `L = Ns t₁ - Ns t₂`. Then `a * G = (Ninf - r) * L`. If `a > 0` and
+`r < Ninf`, `G / (Ninf - r)` and `L / a` both equal `exp (-k * t₁) - exp (-k * t₂)`. Both equal one
+half on `[0, halfLife k]`, where `halfLife k = log 2 / k`. If `a + r = Ninf`, total amount is `Ninf`
+and total activity, with each activity defined as `k` times amount, is `q` at every real time.
 
-Sources: E. Rutherford and F. Soddy, "The cause and nature of radioactivity. Part I",
-Philosophical Magazine 4 (1902), Section IV, pp. 379–382, Eqs. (1)–(2),
-https://doi.org/10.1080/14786440209462856; "Radioactive change", Philosophical Magazine 5
-(1903), Section 5, pp. 581–583, https://doi.org/10.1080/14786440309462960;
-E. Rutherford, "A radio-active substance emitted from thorium compounds", Philosophical
-Magazine 49 (1900), pp. 1–14, https://doi.org/10.1080/14786440009463821. -/
+Historical references for the model, not proofs cited for the full statement above:
+
+Source: E. Rutherford and F. Soddy, "The cause and nature of radioactivity. Part I" (1902), §IV, pp.
+379–382, Eqs. (1)–(2), https://doi.org/10.1080/14786440209462856.
+
+Source: E. Rutherford and F. Soddy, "Radioactive change" (1903), §5, pp. 581–583,
+https://doi.org/10.1080/14786440309462960.
+
+Source: E. Rutherford, "A radio-active substance emitted from thorium compounds" (1900), pp. 1–14,
+https://doi.org/10.1080/14786440009463821. -/
 public theorem_wanted decayRecovery_constantSupply {q k a r : ℝ}
     (hq : 0 ≤ q) (hk : 0 < k) (ha : 0 ≤ a) (hr : 0 ≤ r) :
     let Ninf := steadyAmount k q
