@@ -33,9 +33,9 @@ at most `φ(π)` reversals.
 A greedy run is any sequence of reversals in which each reversal is a greedy choice at a
 permutation other than the identity; every choice the algorithm may make is covered. Theorem 1
 is stated as: every greedy run has at most `φ(π)` reversals, and some greedy run reaches the
-identity. The ratio of Corollary 1 follows from Theorem 1 and `ub_le_two_mul_udist`, so it is not
-stated here. The `O(n²)` time and `O(n)` space bounds, and the paper's exact branch-and-bound
-algorithm, are not stated.
+identity. Corollary 1 is stated as `greedyRun_length_le_two_mul_udist`, from Theorem 1 and
+`ub_le_two_mul_udist`. The `O(n²)` time and `O(n)` space bounds, and the paper's exact
+branch-and-bound algorithm, are not stated.
 
 Unsigned permutations, block reversals, the framed breakpoint count `φ` and the reversal distance
 are the canonical `UValid`, `revBlock`, `ubreaks` and `udist` of
@@ -1101,5 +1101,17 @@ theorem greedyRun_length_le_and_sorts (n : ℕ) {π : List ℤ} (hπ : UValid n 
     (∀ rs, GreedyRun n π rs → rs.length ≤ ubreaks n π) ∧
       ∃ rs, GreedyRun n π rs ∧ applyAll π rs = identity n :=
   ⟨fun _ hr => Nat.le_trans (greedyRun_bound hr hπ) (potential_le n π), greedyRun_sorts n π hπ⟩
+
+/-- **Greedy sorting uses at most twice the reversal distance** (Kececioglu–Sankoff 1995,
+Corollary 1). Every greedy run from an unsigned permutation of `1, …, n` has at most twice its
+unsigned reversal distance many reversals. This includes unfinished prefixes of greedy sorting
+runs.
+
+Source: J. Kececioglu and D. Sankoff, "Exact and approximation algorithms for sorting by
+reversals, with application to genome rearrangement", Algorithmica 13 (1995), 180–210,
+Corollary 1, doi:10.1007/BF01188586. -/
+theorem greedyRun_length_le_two_mul_udist (n : ℕ) (π : List ℤ) (hπ : UValid n π)
+    (rs : List (ℕ × ℕ)) (hrs : GreedyRun n π rs) : rs.length ≤ 2 * udist n π hπ :=
+  Nat.le_trans ((greedyRun_length_le_and_sorts n hπ).1 rs hrs) (ub_le_two_mul_udist hπ)
 
 end Cslib.Bioinformatics.Rearrangement.GreedyReversal
