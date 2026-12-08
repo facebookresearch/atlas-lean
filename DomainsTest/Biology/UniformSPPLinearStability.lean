@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.UniformSPPLinearStability
+import Domains.Biology.PatternFormation.UniformSPPLinearStability
 import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-! # Tests for the uniform SPP linear stability model -/
