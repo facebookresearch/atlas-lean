@@ -37,6 +37,7 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQ
 public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex
 public import MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle
 public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb
+public import MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -61,6 +62,8 @@ The theorem `szQMZV_mul_eq_sum_szShuffle` is proved in
 The theorem `oozQMZV_mul_eq_of_oozT_eq_stuffleComb` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb`, and the
 definitions `oozT` and `stuffleComb` are defined there.
+The theorem `tbzQMZV_eq_sum_tbzQMZV_szToTBZ_szDual` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -869,30 +872,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Theorem 17 (iii). -/
 public theorem coeff_one_szStarQMZV_singleton_one : coeff 1 (szStarQMZV [1]) = 1 := by
   simp [szStarQMZV, szStarQMZVPartial, coeff_succ_X_mul, constantCoeff_inv]
-
-/-- **Duality for TBZ-qMZVs.** Let $w$ be a TBZ word: each letter is either $\bar 1$ or a natural
-number $k \ge 1$, and the first letter is not the number $1$. Let $U_{TBZ}(w) = \sum_v c_v\, v$ be
-the formal $\mathbb{Q}$-linear combination of SZ indices obtained by replacing each letter $\bar 1$
-by $1$ and each letter $k$ by $k$ or by $k - 1$, summed over all choices. For an SZ index
-$u = (u_1, \dots, u_s)$ of natural numbers, let $V_{TBZ}(u) = \sum_x d_{u,x}\, x$ be the formal
-$\mathbb{Q}$-linear combination of TBZ words obtained by replacing each letter $u_i = 0$ by
-$z_1 - z_{\bar 1}$ and each letter $u_i \ge 1$ by $\sum_{j=1}^{u_i} (-1)^{u_i - j} z_{j'}$, where
-$z_a$ is the one-letter word $a$, $j' = \bar 1$ for $j = 1$ and $j' = j$ otherwise, and
-multiplying out by concatenation of words. Then the Takeyama–Bradley–Zhao qMZVs satisfy
-$$
-\zeta_q^{TBZ}(w) = \sum_v c_v \sum_x d_{v^\dagger, x}\, \zeta_q^{TBZ}(x),
-$$
-where $v^\dagger$ is the SZ dual index of $v$; that is,
-$\zeta_q^{TBZ} = \zeta_q^{TBZ} \circ V_{TBZ} \circ \tilde\tau \circ U_{TBZ}$ on such words, where
-$\tilde\tau$ is the dual-index map and $V_{TBZ}$, $\tilde\tau$ and $\zeta_q^{TBZ}$ are extended
-$\mathbb{Q}$-linearly.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 8 (after Takeyama) (`integers-2024-A6-prop-8`). -/
-public theorem_wanted tbzQMZV_eq_sum_tbzQMZV_szToTBZ_szDual (w : List (Option ℕ))
-    (hw : ∀ j ∈ w, ∀ k ∈ j, 1 ≤ k) (hw₁ : w.head? ≠ some (some 1)) :
-    tbzQMZV w = ((tbzToSZ w).mapDomain szDualIndex).sum fun v c =>
-      c • (szToTBZ v).sum fun u d => d • tbzQMZV u
 
 end
 
