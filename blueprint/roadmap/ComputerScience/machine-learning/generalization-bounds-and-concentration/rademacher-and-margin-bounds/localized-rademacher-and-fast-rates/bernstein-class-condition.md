@@ -10,7 +10,7 @@ $$
 \mathbb{E}_P\bigl[g_h(Z)^2\bigr] \le B \bigl(\mathbb{E}_P[g_h(Z)]\bigr)^\beta.
 $$
 
-The boundary case $\beta = 1$ holds for bounded squared loss on convex classes and for strongly convex Lipschitz losses on convex parameter domains; in binary classification with $0$–$1$ loss relative to the Bayes classifier $h^*$, Tsybakov's low-noise margin condition $\mathbb{P}(|2\eta(X) - 1| \le t) \le C t^\alpha$ for $\alpha > 0$ implies the Bernstein condition with exponent $\beta = \frac{\alpha}{\alpha + 1} \in (0, 1)$.
+In binary classification with $0$–$1$ loss relative to the Bayes classifier $h^*$, Tsybakov's low-noise margin condition $\mathbb{P}(|2\eta(X) - 1| \le t) \le C t^\alpha$ for $\alpha > 0$ implies the Bernstein condition with exponent $\beta = \frac{\alpha}{\alpha + 1} \in (0, 1)$.
 
 ## Depends on
 

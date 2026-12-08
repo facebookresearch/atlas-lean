@@ -14,7 +14,7 @@ $$
 \lambda_Q(\kappa, \eta, h) = \inf\bigl\{r > 0 : \log \mathcal{M}(\mathcal{F}_{h, r}, \eta r D) \le \kappa^2 N\bigr\}, \qquad \lambda_M(\kappa, \eta, h) = \inf\bigl\{r > 0 : \log \mathcal{M}(\mathcal{F}_{h, r}, \eta r D) \le \kappa^2 N r^2\bigr\},
 $$
 
-together with the localized oscillation radii (Equations (2.5)–(2.6)) $r_E(\kappa, h) = \inf\bigl\{r > 0 : \mathbb{E}\sup_{u \in \mathcal{F}_{h, r}} \frac{1}{\sqrt{N}} \sum_{i=1}^N \varepsilon_i u(X_i) \le \kappa \sqrt{N} r\bigr\}$ and $r_M(\kappa, h) = \inf\bigl\{r > 0 : \mathbb{E}\sup_{u \in \mathcal{F}_{h, r}} \frac{1}{\sqrt{N}} \sum_{i=1}^N \varepsilon_i u(X_i)(h(X_i) - Y_i) \le \kappa \sqrt{N} r^2\bigr\}$, and set
+together with the localized oscillation radii (Equations (2.5)–(2.6)) $r_E(\kappa, h) = \inf\bigl\{r > 0 : \mathbb{E}\sup_{u \in \mathcal{F}_{h, r}} \bigl|\frac{1}{\sqrt{N}} \sum_{i=1}^N \varepsilon_i u(X_i)\bigr| \le \kappa \sqrt{N} r\bigr\}$ and $r_M(\kappa, h) = \inf\bigl\{r > 0 : \mathbb{E}\sup_{u \in \mathcal{F}_{h, r}} \bigl|\frac{1}{\sqrt{N}} \sum_{i=1}^N \varepsilon_i u(X_i)(h(X_i) - Y_i)\bigr| \le \kappa \sqrt{N} r^2\bigr\}$, and set
 
 $$
 r^*(f^*) = \max\bigl\{\lambda_Q(c_1, c_2, f^*),\; \lambda_M(c_1 / \sigma, c_2, f^*),\; r_E(c_1, f^*),\; r_M(c_1, f^*)\bigr\}.

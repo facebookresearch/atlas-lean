@@ -8,13 +8,19 @@ $$
 \hat{\theta}^Q \in \arg\min_{\theta \in \Delta_M} \left\{(1 - \nu) \hat{R}_n(f_\theta) + \nu \sum_{j=1}^M \theta_j \hat{R}_n(f_j) + \frac{\beta}{n} \sum_{j=1}^M \theta_j \log\left(\frac{1}{\pi_j}\right)\right\}.
 $$
 
-Under bounded responses or sub-Gaussian noise with variance proxy $\sigma^2$ and bounded regression function (random design as in Lecué–Rigollet Theorem 2.1, or fixed design in Dai–Rigollet–Zhang Theorem 3.1), for sufficiently large $\beta \ge c_0 (b^2 + \sigma^2)$ and every $\delta \in (0, 1)$, with probability at least $1 - \delta$ (and simultaneously in expectation),
+Assume $|Y| \le b$ and $\max_{1 \le j \le M} |f_j(X)| \le b$ almost surely, let the squared loss satisfy Lecué–Rigollet Assumption 1 on $[-b, b]$ with Lipschitz constant $C_b$ and modulus of strong convexity $C_\ell$, set $\mu = \min(\nu, 1 - \nu) C_\ell / 10$, and let $\beta$ satisfy Equation (1.4):
 
 $$
-R(\hat{f}^Q) \le \min_{1 \le j \le M} \left\{R(f_j) + \frac{\beta}{n} \log\left(\frac{1}{\pi_j}\right)\right\} + \frac{C (b^2 + \sigma^2) \log(1/\delta)}{n},
+\beta > \max\left(\frac{8 C_b^2 (1 - \nu)^2}{\mu},\; 4 \sqrt{3} \, b C_b (1 - \nu),\; \frac{C_b \nu (\nu C_b + 4 \mu b)}{\mu}\right).
 $$
 
-achieving leading constant $1$ and optimal $O\bigl(\frac{\log M + \log(1/\delta)}{n}\bigr)$ deviation bounds where standard exponential-weights aggregation fails to concentrate at $O(1/n)$ in high probability.
+Write $R(f) = \mathbb{E}[(f(X) - Y)^2]$. Then (Lecué–Rigollet Theorem A) for every $x > 0$, with probability at least $1 - e^{-x}$,
+
+$$
+R(\hat{f}^Q) \le \min_{1 \le j \le M} \left\{R(f_j) + \frac{\beta}{n} \log\left(\frac{1}{\pi_j}\right)\right\} + \frac{2 \beta x}{n},
+$$
+
+and in expectation $\mathbb{E}[R(\hat{f}^Q)] \le \min_{1 \le j \le M} \bigl\{R(f_j) + \frac{\beta}{n} \log(1 / \pi_j)\bigr\}$.
 
 ## Depends on
 
@@ -37,5 +43,4 @@ A complete expansion structures the proof of Dai–Rigollet–Zhang (2012) and L
 
 ## Sources
 
-- G. Lecué and P. Rigollet, *Optimal learning with Q-aggregation*, The Annals of Statistics 42(1) (2014), 211–224, Theorem 2.1. <https://doi.org/10.1214/13-AOS1190>
-- D. Dai, P. Rigollet, and T. Zhang, *Deviation optimal learning using greedy Q-aggregation*, The Annals of Statistics 40(3) (2012), 1878–1905, Theorem 3.1. <https://doi.org/10.1214/12-AOS1025>
+- G. Lecué and P. Rigollet, *Optimal learning with Q-aggregation*, The Annals of Statistics 42(1) (2014), 211–224 (arXiv:1301.6080, Assumption 1, Equation (1.4), and Theorem A). <https://doi.org/10.1214/13-AOS1190>

@@ -8,7 +8,7 @@ Localization methods that sharpen slow $O(1/\sqrt{n})$ uniform-convergence exces
 - [Bousquet's concentration inequality for suprema of empirical processes](bousquet-talagrand-empirical-process-inequality.md)
 - [Localized Rademacher and Gaussian complexities](localized-rademacher-and-gaussian-complexity.md)
 - [Localized Rademacher complexity of a star-shaped class is sub-root](star-hull-localized-rademacher-is-sub-root.md)
-- [Peeling lemma for variance-weighted empirical processes](peeling-lemma-localized-empirical-process.md)
+- [Peeling bound for variance-weighted Rademacher averages](peeling-lemma-localized-empirical-process.md)
 - [Bartlett–Bousquet–Mendelson localized Rademacher fixed-point bound](bbm-localized-rademacher-fixed-point-bound.md)
 - [Data-dependent empirical localized Rademacher complexity bound](data-dependent-empirical-localized-rademacher-bound.md)
 - [Fast excess-risk rates for Lipschitz and low-noise losses](fast-excess-risk-rates-under-bernstein-condition.md)

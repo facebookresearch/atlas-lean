@@ -16,7 +16,6 @@ $$
 s_{\min}(\Gamma) \ge c_3.
 $$
 
-Notably, this lower bound holds even when the largest singular value of $\Gamma$ fails to concentrate at $O(1)$ because of heavy tails.
 
 ## Depends on
 

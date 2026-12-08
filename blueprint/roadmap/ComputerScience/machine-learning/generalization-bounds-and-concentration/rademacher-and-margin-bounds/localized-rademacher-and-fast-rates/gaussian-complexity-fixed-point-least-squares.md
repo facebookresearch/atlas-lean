@@ -14,7 +14,6 @@ $$
 \mathbb{P}\bigl(\|\hat{f} - f^*\|_n^2 > 16 t \delta_n\bigr) \le \exp\left(-\frac{n t \delta_n}{2 \sigma^2}\right).
 $$
 
-The proof combines the basic inequality $\|\hat{f} - f^*\|_n^2 \le \frac{2}{n} \sum_{i=1}^n w_i (\hat{f}(x_i) - f^*(x_i))$ with star-shaped rescaling onto the empirical $\delta_n$-ball and Gaussian Lipschitz concentration of the supremum.
 
 ## Depends on
 
@@ -28,5 +27,5 @@ The proof combines the basic inequality $\|\hat{f} - f^*\|_n^2 \le \frac{2}{n} \
 
 ## Sources
 
-- M. J. Wainwright, *High-Dimensional Statistics: A Non-Asymptotic Viewpoint*, Cambridge University Press (2019), Theorem 13.5 and Theorem 13.13. <https://doi.org/10.1017/9781108627771>
+- M. J. Wainwright, *High-Dimensional Statistics: A Non-Asymptotic Viewpoint*, Cambridge University Press (2019), Theorem 13.5. <https://doi.org/10.1017/9781108627771>
 - V. Koltchinskii, *Local Rademacher complexities and oracle inequalities in risk minimization*, The Annals of Statistics 34(6) (2006), 2593–2656, Section 5. <https://doi.org/10.1214/009053606000001019>

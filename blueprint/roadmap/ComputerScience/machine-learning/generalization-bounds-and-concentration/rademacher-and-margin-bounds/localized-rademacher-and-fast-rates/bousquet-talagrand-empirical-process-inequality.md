@@ -14,7 +14,6 @@ $$
 \mathbb{P}\left(Z \ge \mathbb{E}[Z] + \sqrt{\frac{2 \nu t}{n}} + \frac{b t}{3 n}\right) \le e^{-t}.
 $$
 
-Unlike McDiarmid's bounded-differences inequality, whose deviation scales as $b\sqrt{t/n}$ regardless of $\sigma$, Bousquet's inequality replaces the range $b$ in the $\sqrt{t/n}$ term by $\sqrt{\nu}$, which shrinks when $\mathcal{F}$ is localized to small-variance functions.
 
 ## Depends on
 
