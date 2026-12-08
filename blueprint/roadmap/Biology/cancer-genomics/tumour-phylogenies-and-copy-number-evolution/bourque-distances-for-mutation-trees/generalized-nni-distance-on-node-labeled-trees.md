@@ -10,13 +10,13 @@ $$\tfrac12\, \mathrm{RF}(S,T) \ \le\ d_{\mathrm{gnni}}(S,T) \ \le\ \mathrm{RF}(S
 
 with strict inequality on the right when $S \ne T$.
 
-## Depends on
-
-- [Robinson–Foulds distance](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
-
 ## Expansion
 
 A gNNI on $e$ destroys exactly the bipartition $P(e)$ and creates exactly one new one, so each move changes $\mathcal{P}$ by a symmetric difference of size two, and the triangle inequality for $\triangle$ gives the lower bound. For the upper bound, cutting the $m$ shared edges splits both trees into $m+1$ pairs of subtrees on the same label sets; a two-node pair needs one gNNI, and a pair with $o_j \ge 3$ nodes is turned into a star around a common internal label and then into the target with at most $2o_j - 5$ moves. Summing, using $|\mathcal{P}(S)\triangle\mathcal{P}(T)| + 2m = 2n - 2$, gives at most $2n - 2m - 2 - m_2 - 3m_3 \le \mathrm{RF}(S,T)$ moves, where $m_2, m_3$ count the two-node and larger pairs.
+
+Statement prerequisites:
+
+- [Robinson–Foulds distance](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
 
 ## Sources
 

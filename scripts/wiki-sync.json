@@ -189703,6 +189703,7 @@
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.generalizedMatrixDecomposition_biplot": "a673beefeb5ab3c6",
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.reconstruction": "0121da0230ee6b3c",
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.squaredRowDistances": "291ac144678be7b5",
+"WantedExt.Biology.GeneralizedNNIDistanceWanted.gnniDist_rf_bounds": "8a5b5aeba9dd1a87",
 "WantedExt.Biology.GeneralizedPropensityScoreSpatialInterferenceWanted.ScoreIdentifies": "35139aa41bfa862d",
 "WantedExt.Biology.GeneralizedPropensityScoreSpatialInterferenceWanted.generalizedPropensityScore_spatialInterference": "9a9021724dc5a075",
 "WantedExt.Biology.GeneralizedPropensityScoreSpatialInterferenceWanted.spatialExposure": "83bae7ba3110aa72",
