@@ -73,9 +73,7 @@ def IsLexMax (r : Fin n → ℝ → ℝ) (a : Fin n → ℝ) (r₀ : ℝ) (x : F
     r₀ + ∑ i, (y i).1 < r₀ + ∑ i, (x i).1 ∨
       (r₀ + ∑ i, (y i).1 = r₀ + ∑ i, (x i).1 ∧ r₀ + ∑ i, (y i).2 ≤ r₀ + ∑ i, (x i).2)
 
-/-- **A capped lexicographic maximizer exists** when the base instance satisfies (C0).
-
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3, Case I.1. -/
+/- This is `exists_lexMax_chop_capped_of_base` with its conclusion written using `IsLexMax`. -/
 theorem exists_isLexMax_of_base (hc : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (ha : ∀ i, a i ∈ Ioo (0 : ℝ) 1) (hr₀ : 0 ≤ r₀) (h1 : ∀ i, 0 ≤ r i 1) (h0 : ∀ i, 0 ≤ r i 0)
     (hmono : ∀ i, MonotoneOn (r i) (Icc 0 (a i)))
@@ -111,7 +109,7 @@ private lemma sum_update_snd (x : Fin n → ℝ × ℝ) (k : Fin n) (v : ℝ × 
   simp only [Function.update_self] at h
   linarith
 
-/-- A curve of Lemma 2 shape is at most its value at the knot. -/
+/-- At every `q ∈ [0, 1]`, a curve of Lemma 2 shape satisfies `f q ≤ f b`. -/
 theorem le_apply_knot {f : ℝ → ℝ} {b : ℝ} (h0 : 0 ≤ f 0) (hb0 : 0 < b) (hb1 : b < 1)
     (hmono : MonotoneOn f (Icc 0 b)) (hlin : ∀ q ∈ Icc b 1, f q = f b * (1 - q) / (1 - b))
     {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) : f q ≤ f b := by
@@ -122,8 +120,8 @@ theorem le_apply_knot {f : ℝ → ℝ} {b : ℝ} (h0 : 0 ≤ f 0) (hb0 : 0 < b)
   · rw [hlin q ⟨hqb, hq.2⟩, mul_div_assoc]
     exact mul_le_of_le_one_right hfb (by rw [div_le_one h1b]; linarith [hq.2])
 
-/-- Below the cap, the raise keeps the value at the knot: for a curve at most `f(b)` on `[0, 1]`
-and `c ≤ f(b)`, `interceptHull f c b = f(b)`. -/
+/-- If `f` is continuous on `[0, 1]`, `b ∈ [0, 1]`, `f q ≤ f b` throughout `[0, 1]`, and `c ≤ f
+b`, then `interceptHull f c b = f b`. -/
 theorem interceptHull_apply_knot {f : ℝ → ℝ} {b c : ℝ} (hc : ContinuousOn f (Icc 0 1))
     (hle : ∀ q ∈ Icc (0 : ℝ) 1, f q ≤ f b) (hb : b ∈ Icc (0 : ℝ) 1) (hcb : c ≤ f b) :
     interceptHull f c b = f b := by
@@ -132,7 +130,7 @@ theorem interceptHull_apply_knot {f : ℝ → ℝ} {b c : ℝ} (hc : ContinuousO
     ⟨hcb, fun x hx => by simpa using hle x hx⟩
   simpa using this
 
-/-- The family curve at the knot: `hullChop f b c d b = interceptHull f c b - d`. -/
+/-- For `b < 1` and any `c, d : ℝ`, `hullChop f b c d b = interceptHull f c b - d`. -/
 theorem hullChop_apply_knot (f : ℝ → ℝ) {b : ℝ} (hb1 : b < 1) (c d : ℝ) :
     hullChop f b c d b = interceptHull f c b - d := by
   rw [hullChop_apply, min_self]
@@ -270,7 +268,8 @@ theorem valueLaw_real_Iio_mul_one_sub {c p : ℝ} (hc : 0 ≤ c) (hp : 0 < p) :
   field_simp
   ring
 
-/-- Chopping the family member `hullChop f b c d` at `b` gives `hullChop f b c c`. -/
+/-- If `0 ≤ b < 1`, the hull is nondecreasing on `[0, b]`, its intercept is `c`, and `d ≤
+interceptHull f c b`, re-chopping agrees with `hullChop f b c c` at every `q ≥ 0`. -/
 private lemma chop_hullChop {f : ℝ → ℝ} {b c d : ℝ} (hb0 : 0 ≤ b) (hb1 : b < 1)
     (hmono : MonotoneOn (interceptHull f c) (Icc 0 b)) (hzero : interceptHull f c 0 = c)
     (hd : d ≤ interceptHull f c b) {q : ℝ} (hq : 0 ≤ q) :
@@ -376,7 +375,8 @@ theorem exists_lt_chord_of_lt
   have hsum1 : ∑ i, (y i).1 = ∑ i, (x i).1 := by rw [hydef, sum_update_fst]; simp
   rcases hmax.2 y hymem with h | ⟨-, h⟩ <;> linarith
 
-/-- The raise is monotone in the intercept. -/
+/-- For continuous `f` on `[0, 1]`, the hull at each unit quantile is nondecreasing in its
+intercept parameter. -/
 private lemma interceptHull_mono_c {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 1)) {c c' : ℝ}
     (hcc : c ≤ c') {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) : interceptHull f c q ≤ interceptHull f c' q :=
   csInf_le_csInf (bddBelow_interceptHull hq) ((interceptMajorants_nonempty hf c').image _)

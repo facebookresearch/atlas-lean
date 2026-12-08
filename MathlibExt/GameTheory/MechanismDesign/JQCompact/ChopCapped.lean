@@ -19,11 +19,11 @@ value at its knot `aᵢ`. This file intersects the admissible feasible parameter
 `JQCompact.Chop` with these finitely many closed linear constraints:
 
 * `chopCapped r a r₀ = chopAdmissible r a r₀ ∩ {x | ∀ i, cᵢ ≤ rᵢ(aᵢ)}`;
-* `isCompact_chopCapped`, `exists_lexMax_chop_capped`: a lexicographic maximizer of
-  `(r₀ + ∑ cᵢ, r₀ + ∑ dᵢ)` over the capped set exists when the set is nonempty;
-* `base_mem_chopCapped`, `exists_lexMax_chop_capped_of_base`: for base curves nondecreasing on
-  `[0, aᵢ]` the base point `cᵢ = rᵢ(0)`, `dᵢ = 0` is capped, so a feasible base instance yields
-  the maximizer.
+* `isCompact_chopCapped`, `exists_lexMax_chop_capped`: under the hypotheses of
+  `isCompact_chopCapped`, a nonempty capped set has a lexicographic maximizer.
+* `base_mem_chopCapped`, `exists_lexMax_chop_capped_of_base`: if the base curves are also
+  nondecreasing up to their knots and the base parameters satisfy (C0), the base point witnesses
+  nonemptiness.
 
 Criticality of the maximizer is not claimed.
 
@@ -68,7 +68,8 @@ theorem exists_lexMax_chop_capped (hr₀ : 0 ≤ r₀) (h1 : ∀ i, 0 ≤ r i 1)
     (Continuous.continuousOn (by fun_prop)) (Continuous.continuousOn (by fun_prop))
 
 omit hc ha in
-/-- The base point is capped for curves nondecreasing on `[0, aᵢ]`. -/
+/-- If every `rᵢ(0) ≥ 0`, every `aᵢ ≥ 0`, each `rᵢ` is nondecreasing on `[0, aᵢ]`, and the base
+parameters satisfy (C0), then the base point belongs to `chopCapped r a r₀`. -/
 theorem base_mem_chopCapped (h0 : ∀ i, 0 ≤ r i 0) (ha0 : ∀ i, 0 ≤ a i)
     (hmono : ∀ i, MonotoneOn (r i) (Icc 0 (a i)))
     (hfeas : ChopFeasible r a r₀ fun i => (r i 0, 0)) :
@@ -79,7 +80,11 @@ theorem base_mem_chopCapped (h0 : ∀ i, 0 ≤ r i 0) (ha0 : ∀ i, 0 ≤ a i)
 /-- **Capped lexicographic maximizer from a feasible base instance.** For continuous `r i` on
 `[0, 1]` with `r i 0 ≥ 0`, `r i 1 ≥ 0`, `a i ∈ (0, 1)`, `r i` monotone on `[0, a i]`, `r₀ ≥ 0`,
 and feasible base parameters `fun i => (r i 0, 0)`, there exists a lexicographic maximizer in
-`chopCapped r a r₀`. -/
+`chopCapped r a r₀`.
+
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, Proc. 51st STOC (2019), pp. 674–685;
+arXiv:1811.00763v1, §4.3, Case I.1, for the reduction; the capped compactness argument is
+derived here. -/
 theorem exists_lexMax_chop_capped_of_base (hr₀ : 0 ≤ r₀) (h1 : ∀ i, 0 ≤ r i 1)
     (h0 : ∀ i, 0 ≤ r i 0) (hmono : ∀ i, MonotoneOn (r i) (Icc 0 (a i)))
     (hfeas : ChopFeasible r a r₀ fun i => (r i 0, 0)) :
