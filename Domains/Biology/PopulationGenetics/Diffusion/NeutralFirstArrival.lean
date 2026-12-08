@@ -812,13 +812,16 @@ where $0 < p < x$, and write $T_y = \inf\{t \ge 0 : X_t = y\}$ (with $T_y = \inf
 frequency never equals $y$). Then:
 
 1. the allele reaches frequency $x$ before it is lost with probability $P_p(T_x < T_0) = p / x$;
+
 2. $T_x$, which is finite on the event $\{T_x < T_0\}$, is integrable on it;
+
 3. the mean first-arrival time at $x$ of an allele that reaches $x$ before it is lost is
 
     $$E_p[T_x \mid T_x < T_0] =
     2\Bigl(\frac{1 - x}{x}\log(1 - x) - \frac{1 - p}{p}\log(1 - p)\Bigr),$$
 
     that is, $4N$ times the bracket in generations;
+
 4. as $p \downarrow 0$ it tends to $2\bigl(1 + \frac{1 - x}{x}\log(1 - x)\bigr)$: for every
     family of probability measures $P_p$, filtrations and processes $X^p$ on one measurable space,
     one for each $0 < p < x$, such that $X^p$ solves the martingale problem with $\sigma = 0$ under
