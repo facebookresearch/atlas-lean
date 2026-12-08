@@ -10,20 +10,45 @@
 </p>
 
 > [!NOTE]
-> **ATLAS V2 is live.** Explore the interactive graph at
+> Explore the interactive graph at
 > [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
-> The original release is preserved in [`v1/`](v1/).
 
-## About ATLAS
+## Vision
 
-ATLAS provides reusable formal building blocks for human- and machine-assisted
-theorem proving across mathematics, theoretical computer science, physics, and applied domains.
+ATLAS is building a map of mathematics and of the sciences that rest on it,
+checked by a computer. The map runs from the foundations to the research
+frontier. Every result on it is stated in Lean, linked to the sources it comes
+from, and placed among the results it depends on and the ones that use it.
 
-The project was generated with
-[AutoformBot](https://github.com/facebookresearch/autoform-bot), an
-autoformalization pipeline for developing Lean libraries at scale.
+- **One connected map.** Results are nodes of a single dependency graph, not
+  separate files. It reaches from Mathlib through mathematics, computer
+  science and physics to models in biology, economics, chemistry and other
+  fields. A reader can start anywhere and follow the prerequisites down or the
+  consequences up.
+- **Checked and faithful.** Lean checks every proof. People check what Lean
+  cannot: that each statement says what its source says. Every page cites its
+  source, and the prerequisites of each Lean result come from compiled Lean.
+- **The frontier in view.** The map also shows what is not yet proved:
+  established results that still need a Lean proof, and open problems, held as
+  targets for anyone to take.
+- **Built by people and AI together.** People and AI agents work side by side, through the same pull requests, reviews and merge queue.
+  [AutoformBot](https://github.com/facebookresearch/autoform-bot), an
+  autoformalization pipeline for developing Lean libraries at scale, does much
+  of the writing; [how ATLAS scales](docs/scaling.md) describes what that takes.
+- **Made to be used.** The results are reusable building blocks for human- and
+  machine-assisted theorem proving, and the map doubles as a set of
+  [reading routes and courses](docs/README.md#records-and-guides) for learners.
 
-## Formalized libraries
+## Explore
+
+The [website](https://facebookresearch.github.io/atlas-lean/) presents the
+libraries as a mathematical reading tree and an interactive dependency graph,
+with statements, links to the Lean source, and prerequisites derived from
+compiled Lean. Its sources live in [`blueprint/`](blueprint/README.md);
+[building and maintaining the explorer](docs/BLUEPRINT.md) covers the local
+build and the rules for the graph.
+
+## Libraries
 
 The root Lake package is organized into the following libraries:
 
@@ -46,59 +71,21 @@ root validation with:
 scripts/check.sh
 ```
 
-The [Formal Conjectures migration record](docs/provenance/formal-conjectures-migration.md)
-links the seven mathematical developments moved into `MathlibExt`, the
-existing A022030 proof reused there, and the absolutely-maximally-entangled-state
-development in `PhyslibExt`, with their tests and source-statement comparisons.
-
-The remaining `Atlas/` developments and the archived `v1/` release are not part
-of this root build; `Atlas/CDISProbability/` and `v1/` keep their own build
-configuration. The remaining developments' destinations or archival
-dispositions are tracked in
+The remaining `Atlas/` developments are not part of the root build. Their
+destinations are tracked in
 [#5408](https://github.com/facebookresearch/atlas-lean/issues/5408) and the
-[remaining-Atlas record](docs/provenance/remaining-atlas.md); that issue stays
-open until every remaining directory is accounted for and `Atlas/` is retired
-as a development directory.
+[remaining-Atlas record](docs/provenance/remaining-atlas.md); developments
+already moved have their records in [`docs/provenance/`](docs/provenance/).
 
-The former `Atlas/StatisticalMechanics/` development is retired: its
-[migration record](docs/provenance/statistical-mechanics-migration.md) maps each
-ported source file to its root module, accounts for the files that were not
-ported, and links the development as archived at a fixed revision.
+## Contributing
 
-## Dependency explorer
-
-The [blueprint](blueprint/README.md) presents the v2 libraries as a
-mathematical reading tree and interactive dependency graph, with statements,
-Lean-source links, and prerequisites derived from compiled Lean.
-
-See [building and maintaining the explorer](docs/BLUEPRINT.md) for the local
-build, source ownership, and opt-in GitHub Pages deployment.
-
-## Versions
-
-| Version | Status | Location | License |
-| --- | --- | --- | --- |
-| **v2** | Live | Repository root | [Apache 2.0](LICENSE) |
-| **v1** | Archived and available | [`v1/`](v1/README.md) | [Original v1 license](v1/LICENSE) |
-
-The complete first release—including its Lean sources, evaluation reports,
-build configuration, documentation, and companion paper—is available under
-[`v1/`](v1/README.md).
-
-```bash
-cd v1
-lake build
-```
-
-Useful links:
-
-- [ATLAS v1 documentation and statistics](v1/README.md)
-- [Interactive visualizer](https://rammalahmad.github.io/atlas/)
-- [Companion paper: *Formalizing Mathematics at Scale*](https://arxiv.org/abs/2605.29955)
-- [AutoformBot](https://github.com/facebookresearch/autoform-bot)
+Writing Lean is only one way to help: you can also check a page against its
+source, review an area, or propose a target.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how, and
+[REVIEWING.md](REVIEWING.md) says what a review checks.
 
 ## Licensing
 
-New work outside `v1/` is licensed under the
-[Apache License 2.0](LICENSE). Files inside `v1/` remain subject to the
-[original v1 license](v1/LICENSE) and are not relicensed by the root license.
+ATLAS is licensed under the [Apache License 2.0](LICENSE). Files inside the
+archived `v1/` directory remain subject to their
+[original license](v1/LICENSE) and are not relicensed by the root license.
