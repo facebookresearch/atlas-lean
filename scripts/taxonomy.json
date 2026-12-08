@@ -30465,6 +30465,7 @@
   "WantedExt/GroupTheory/StronglyThreeEmbeddedCentreKourovka6Problem42Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Strongly p-embedded subgroups"},
   "WantedExt/GroupTheory/SubdirectQuotientNilpotencyClassKourovka7Problem8Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Criteria for nilpotency"},
   "WantedExt/GroupTheory/SubnormalInFactorizedGroupKourovka9Problem64Wanted": {"to": "GroupTheory/factorized-groups", "title": "Subnormal subgroups of factorized groups"},
+  "WantedExt/GroupTheory/SumOfElementOrdersNormalQuotientWanted": {"to": "GroupTheory/orders-and-spectra", "title": "Sums of element orders"},
   "WantedExt/GroupTheory/SupersolubleOddOrderInnerAutomorphismsKourovka6Problem20Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Groups with only inner automorphisms"},
   "WantedExt/GroupTheory/SylowCoveredByOtherSylowsKourovka2Problem30Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Coverings of Sylow subgroups by their conjugates"},
   "WantedExt/GroupTheory/SylowDirectFactorComplementKourovka7Problem44Wanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Complements and transversals of subgroups"},
