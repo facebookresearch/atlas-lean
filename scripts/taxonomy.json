@@ -27833,6 +27833,7 @@
   "WantedExt/Geometry/BorsukFiniteWitnessesWanted": {"to": "Geometry/convex-geometry", "title": "Borsuk's conjecture"},
   "WantedExt/Geometry/BorsukStructuredConstructionsWanted": {"to": "Geometry/convex-geometry", "title": "Borsuk's conjecture"},
   "WantedExt/Geometry/BoseGasesWanted": {"to": "Analysis/operator-theory/spectral-theory", "title": "Ground-state energy of dilute Bose gases"},
+  "WantedExt/Geometry/BoundaryDifferentialFormsWanted": {"to": "Geometry/differential-topology", "title": "Stokes theorem on manifolds with boundary"},
   "WantedExt/Geometry/Convex/HadwigerCoveringWanted": {"to": "Geometry/packings-and-coverings", "title": "Hadwiger covering and illumination problem"},
   "WantedExt/Geometry/CrystallographicShared": {"to": "Geometry/euclidean-geometry/isometries-and-symmetry", "title": "Crystallographic groups"},
   "WantedExt/Geometry/DarbouxWanted": {"to": "Geometry/complex-and-symplectic-geometry", "title": "Darboux's theorem"},
