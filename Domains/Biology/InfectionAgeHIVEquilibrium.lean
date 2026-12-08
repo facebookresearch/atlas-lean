@@ -151,10 +151,6 @@ private theorem expForm_of_hasDerivAt (q : Params) (i : ℝ → ℝ)
     (hcont : ContinuousOn i (Set.Ici 0))
     (hderiv : ∀ a, 0 < a → HasDerivAt i (-q.deathI * i a) a) :
     ∀ a, 0 ≤ a → i a = i 0 * Real.exp (-q.deathI * a) := by
-  have hexp_cont : Continuous fun a : ℝ => Real.exp (q.deathI * a) :=
-    Real.continuous_exp.comp (continuous_id.const_mul q.deathI)
-  have hcont_g : ContinuousOn (fun a : ℝ => i a * Real.exp (q.deathI * a))
-      (Set.Ici 0) := hcont.mul hexp_cont.continuousOn
   have hlin : ∀ a : ℝ, HasDerivAt (fun a : ℝ => q.deathI * a) q.deathI a := fun a => by
     have h := (hasDerivAt_id a).const_mul q.deathI
     rwa [mul_one] at h
@@ -206,8 +202,9 @@ private theorem expForm_of_hasDerivAt (q : Params) (i : ℝ → ℝ)
   intro a ha
   rw [hEqIci a ha, hg1]
 
-/-- On `(0, ∞)`, the weighted profile `β(a) * i(a)` agrees almost everywhere with
-the indicator of `(τ, ∞)` times `β⋆ * C * e^{-σa}` (they differ at most at `a = τ`). -/
+/-- If `i a = C e^{-σa}` for `a ≥ 0`, then on `(0, ∞)` the weighted profile `β(a) * i(a)`
+agrees almost everywhere with the indicator of `(τ, ∞)` times `β⋆ C e^{-σa}`
+(they differ at most at `a = τ`). -/
 private theorem aeEq_infectivity (q : Params) (C : ℝ) (i : ℝ → ℝ)
     (hform : ∀ a, 0 ≤ a → i a = C * Real.exp (-q.deathI * a)) :
     ∀ᵐ a ∂(volume : Measure ℝ), a ∈ Set.Ioi 0 →
@@ -239,7 +236,6 @@ infected load is `C / σ`. -/
 private theorem totalLoad_of_expForm (q : Params) (C : ℝ) (i : ℝ → ℝ)
     (hσ : 0 < q.deathI) (hform : ∀ a, 0 ≤ a → i a = C * Real.exp (-q.deathI * a)) :
     totalLoad i = C / q.deathI := by
-  have hσ' : q.deathI ≠ 0 := ne_of_gt hσ
   have hneg : -q.deathI < 0 := by linarith
   have hbase := integral_exp_mul_Ioi hneg (0 : ℝ)
   have hval : -Real.exp (-q.deathI * 0) / -q.deathI = 1 / q.deathI := by
