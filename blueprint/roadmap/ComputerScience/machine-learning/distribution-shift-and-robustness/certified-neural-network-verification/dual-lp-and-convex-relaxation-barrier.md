@@ -6,7 +6,7 @@ Let $f : \mathbb{R}^{d_0} \to \mathbb{R}^{d_L}$ be an $L$-layer ReLU network ($L
 
 1. **Wong–Kolter dual formulation.** Relaxing every unstable ReLU neuron to its triangle convex hull $\mathcal{T}_{[l, u]}$ yields a linear program such that any feasible Lagrange dual variable $\nu$ can be evaluated in a single backward pass through a dual network, providing a guaranteed sound lower bound on $\min_{x \in \mathcal{B}_p(x_0, \varepsilon)} c^\top f(x)$.
 
-2. **Convex relaxation barrier.** Any certification method that replaces each activation independently by a convex set containing $\mathcal{G}_{[l, u]}$ (including IBP, CROWN, DeepPoly, and dual LP relaxations) cannot exceed the tightness of the full triangle LP relaxation over the same intermediate bounds; furthermore, there exist multi-layer ReLU networks for which the triangle LP optimum is strictly looser than the exact minimum $\min_{x \in \mathcal{B}_p(x_0, \varepsilon)} c^\top f(x)$, requiring multi-neuron convex hulls or branch-and-bound splitting for completeness.
+2. **Convex relaxation barrier.** Any certification method that replaces each activation independently by a convex set containing $\mathcal{G}_{[l, u]}$ (including IBP, CROWN, DeepPoly, and dual LP relaxations) cannot exceed the tightness of the full triangle LP relaxation over the same intermediate bounds; furthermore, there exist multi-layer ReLU networks for which the triangle LP optimum is strictly looser than the exact minimum $\min_{x \in \mathcal{B}_p(x_0, \varepsilon)} c^\top f(x)$.
 
 ## Expansion
 
@@ -19,12 +19,12 @@ A complete expansion separates the two halves of this barrier into self-containe
 ## Depends on
 
 - [Triangle convex-hull relaxation of an unstable ReLU neuron](relu-triangle-convex-hull-relaxation.md)
-- [Soundness, dual-norm extremization, and IBP dominance of CROWN bounds](crown-soundness-and-dominance-over-ibp.md)
+- [Soundness and closed-form dual-norm bounds of CROWN](crown-soundness-and-dominance-over-ibp.md)
 
 ## Proof depends on
 
 - [Triangle convex-hull relaxation of an unstable ReLU neuron](relu-triangle-convex-hull-relaxation.md)
-- [Soundness, dual-norm extremization, and IBP dominance of CROWN bounds](crown-soundness-and-dominance-over-ibp.md)
+- [Soundness and closed-form dual-norm bounds of CROWN](crown-soundness-and-dominance-over-ibp.md)
 
 ## Sources
 

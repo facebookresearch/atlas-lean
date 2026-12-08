@@ -1,12 +1,12 @@
 # Curse of dimensionality for lp randomized smoothing when p > 2
 
-For any $p > 2$ (including $\ell_\infty$), randomized smoothing with i.i.d. coordinate noise cannot certify a dimension-independent $\ell_p$ radius at fixed noise norm and class probability: the maximum certifiable radius decays as $O(d^{1/p - 1/2})$.
+For any $p > 2$ (including $\ell_\infty$), randomized smoothing with i.i.d. coordinate noise of fixed per-coordinate variance cannot certify a dimension-independent $\ell_p$ radius at fixed class probability: the maximum certifiable radius decays as $O(d^{1/p - 1/2})$.
 
-Let $d \ge 1$ and $p \in (2, \infty]$, and consider randomized smoothing of measurable base classifiers $f : \mathbb{R}^d \to Y$ using a noise vector $Z = (Z_1, \dots, Z_d)$ with i.i.d. coordinates (for example, a generalized Gaussian distribution with exponent $\beta \ge 1$ and fixed per-coordinate scale $\sigma > 0$, or fixed expected $\ell_2$ noise norm $\mathbb{E}[\|Z\|_2^2] = \sigma_0^2$).
+Let $d \ge 1$ and $p \in (2, \infty]$, and consider randomized smoothing of measurable base classifiers $f : \mathbb{R}^d \to Y$ using a noise vector $Z = (Z_1, \dots, Z_d)$ with i.i.d. coordinates (each coordinate symmetric with zero mean, variance $\sigma^2$ and continuous support, with $\sigma > 0$ fixed as $d$ grows).
 
 Under the concentration hypotheses of Kumar, Levine, Goldstein, and Feizi (ICML 2020, Theorems 1–2):
 
-1. **Dimension-dependent $\ell_p$ radius ceiling.** For a fixed smoothed top-class probability $p_A \in (1/2, 1)$ and fixed $\ell_2$ noise magnitude $\sigma_0 > 0$, the largest $\ell_p$ radius $r_p(d)$ that can be certified for all base classifiers with top probability $p_A$ satisfies
+1. **Dimension-dependent $\ell_p$ radius ceiling.** For a fixed smoothed top-class probability $p_A \in (1/2, 1)$ and fixed per-coordinate noise variance $\sigma^2 > 0$, the largest $\ell_p$ radius $r_p(d)$ that can be certified for all base classifiers with top probability $p_A$ satisfies
 
 $$
 r_p(d) = O\bigl(d^{1/p - 1/2}\bigr) \qquad (\text{and } r_\infty(d) = O(d^{-1/2}) \text{ for } p = \infty)

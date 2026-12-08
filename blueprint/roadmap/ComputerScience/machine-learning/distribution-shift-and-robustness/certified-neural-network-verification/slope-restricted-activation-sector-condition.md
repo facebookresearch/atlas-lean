@@ -20,7 +20,7 @@ $$
 \begin{bmatrix} x - y \\ \phi(x) - \phi(y) \end{bmatrix}^\top \begin{bmatrix} -2\alpha\beta & \alpha + \beta \\ \alpha + \beta & -2 \end{bmatrix} \begin{bmatrix} x - y \\ \phi(x) - \phi(y) \end{bmatrix} \ge 0.
 $$
 
-Standard activations satisfy this condition with $[\alpha, \beta] = [0, 1]$ for $\operatorname{ReLU}$ and $\tanh$, $[0, 1/4]$ for the logistic sigmoid, and $[a, 1]$ for leaky ReLU with slope $a \in [0, 1]$.
+The ReLU, tanh and sigmoid activation functions are slope-restricted on $[0, 1]$.
 
 ## Depends on
 
