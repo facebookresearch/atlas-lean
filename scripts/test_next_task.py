@@ -564,11 +564,15 @@ class Picking(unittest.TestCase):
         self.assertIn("updated while this script read them", err)
 
     def test_merged_pull_requests_need_a_token_and_a_search_it_cannot_trust_stops_it(self) -> None:
-        # A token is needed whenever the list records its commit date, to read what was merged since.
+        # A token is needed whenever the list records its commit date, to read what was merged since: without one the
+        # script stops before it reads anything from GitHub's API, the open pull requests included.
         for site in (Site(), Site(merged={})):
             code, out, err = run(site, "--json")
             self.assertEqual((code, out), (1, ""))
-            self.assertIn("needs a token, as they come from GitHub's GraphQL API: set GH_TOKEN", err)
+            self.assertEqual(err, "error: reading the pull requests merged into main since tasks.json was computed "
+                                  "needs a token, as they come from GitHub's GraphQL API: set GH_TOKEN or GITHUB_TOKEN "
+                                  "to a GitHub token (or run `gh auth login` and pass GH_TOKEN=$(gh auth token))\n")
+            self.assertEqual([url for url, _ in site.read], [next_task.TASKS, next_task.GRAPH_TASKS])
         for answer, message in (({"total_count": 1, "incomplete_results": True, "items": [{"number": 4}]},
                                  "GitHub's search timed out"),
                                 ({"total_count": 2, "incomplete_results": False, "items": [{"number": 4}]},
@@ -1010,11 +1014,11 @@ class Requests(unittest.TestCase):
         self.assertIn("p4: pullRequest(number: 4)", json.loads(query.data)["query"])
 
     def test_without_a_token_nothing_is_sent(self) -> None:
-        # Nor is anything read past the open pull requests, as those merged since the list's commit need one.
+        # Nor is anything read from the API, not even the open pull requests, as those merged since the list's commit
+        # need one: the run stops before it spends any of the unauthenticated limit.
         sent = self.requests({}, code=1)
         self.assertTrue(all(request.get_header("Authorization") is None for request in sent))
-        self.assertEqual([request.full_url for request in sent],
-                         [next_task.TASKS, next_task.GRAPH_TASKS, OPEN + "1"])
+        self.assertEqual([request.full_url for request in sent], [next_task.TASKS, next_task.GRAPH_TASKS])
 
     def test_a_used_up_limit_says_how_to_go_on(self) -> None:
         headers = Message()
@@ -1033,7 +1037,8 @@ class Requests(unittest.TestCase):
         self.assertIn("GitHub's API limit is used up until 22:26 UTC; set GH_TOKEN", err.getvalue())
 
     def test_without_a_token_too_little_of_the_limit_left_stops_before_the_other_pages(self) -> None:
-        # GitHub's own spelling of the headers, read whatever their case.
+        # A list without a commit date needs no token; GitHub's own spelling of the headers is read whatever its case.
+        plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date", "autoform_ref")}
         headers = Message()
         headers["Link"] = f'<{OPEN}2>; rel="next", <{OPEN}55>; rel="last"'
         headers["X-RateLimit-Remaining"] = "54"
@@ -1042,7 +1047,7 @@ class Requests(unittest.TestCase):
         def urlopen(request, timeout):
             sent.append(request.full_url)
             response = mock.MagicMock()
-            body = TASKS if request.full_url == next_task.TASKS else [pull(number) for number in range(100)]
+            body = plain if request.full_url == next_task.TASKS else [pull(number) for number in range(100)]
             response.__enter__.return_value.read.return_value = json.dumps(body).encode()
             response.__enter__.return_value.headers = headers if request.full_url.startswith(OPEN) else Message()
             return response
