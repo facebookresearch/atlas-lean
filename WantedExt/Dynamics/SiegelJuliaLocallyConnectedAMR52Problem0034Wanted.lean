@@ -29,7 +29,7 @@ namespace MathlibExt.Dynamics.SiegelJuliaLocallyConnectedAMR52Problem0034Wanted
 Source: J. Milnor (ed.), Problems in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209,
 Problems on local connectivity, Problem 9,
 https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath record UM-05300034
-(`AMR-052-0034`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-052-0034`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `P_α`, its filled Julia set, its Julia set (the boundary of the filled Julia set) and Cremer
 parameters are imported from

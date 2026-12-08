@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ZBarGroupNormalSubgroupKourovka8Problem16Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0e0814dc7fc09c5c99a22f865f732fa8bcc5fb1106cb628f7d1dfd0fca4f59b8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "243b420834aedb3981f9132be38af7aa2c64376c87fe7c034027fc7c69403ad6"}
+  ]
+}

@@ -44,3 +44,7 @@
 ## Shamir's trick: a common root from coprime exponents
 
 - [Shamir's trick: a common root from coprime exponents](shamir-trick.md)
+
+## RSAShared Prime
+
+- [Factoring RSA moduli that share a prime](gcd-n-eq-of-shared-prime-poly-time.md)
