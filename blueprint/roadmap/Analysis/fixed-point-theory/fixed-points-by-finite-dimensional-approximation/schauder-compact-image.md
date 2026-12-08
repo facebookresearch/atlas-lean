@@ -2,7 +2,7 @@
 
 Let $C$ be a nonempty closed convex subset of a real Banach space $E$, and let $f:C\to C$ be continuous. If the closure $K=\overline{f(C)}$ in $E$ is compact, then $f(x)=x$ for some $x\in C$. The same statement holds in a complex Banach space with real convexity.
 
-It is the **whole image** that is required to be relatively compact. The image need not be closed, and the domain need be neither compact nor bounded. For example, $f(x)=1/(1+x)$ maps $[0,\infty)$ into itself with image $(0,1]$; its compact image closure is $[0,1]$.
+It is the **whole image** that is required to be relatively compact. The image need not be closed, and the domain need be neither compact nor bounded.
 
 Convex combinations use real coefficients. The closed convex hull of a set is the smallest closed convex set containing it. The ambient norm supplies the topology; completeness refers to the corresponding metric.
 
