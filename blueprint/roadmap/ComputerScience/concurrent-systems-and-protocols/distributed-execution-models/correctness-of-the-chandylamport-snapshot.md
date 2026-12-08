@@ -8,11 +8,13 @@ Let $\mathit{seq} = (e_i)_{i \ge 0}$ be the computation, and $S_i$ the global st
 
 The permutation moves every event that occurs at a process before that process records its state ahead of every event that occurs after recording. By the FIFO property no message sent after its sender's recording is received before its receiver's recording, so the reordered sequence is again a computation. Consequently a stable property, one that remains true once it holds, that holds in $S^*$ also holds in $S_\phi$. If it does not hold in $S^*$, it did not hold in $S_\iota$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Consistent cuts and their lattice](../consistent-cuts/consistent-cuts-and-their-lattice.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Consistency of the Chandy–Lamport snapshot](../snapshot-consistent.md)
 
