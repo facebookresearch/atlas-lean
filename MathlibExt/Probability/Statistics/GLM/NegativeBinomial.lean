@@ -85,12 +85,14 @@ open scoped Nat
 `μ = e^η`). See `log_negBinomialReal_exp`. -/
 noncomputable def nbKernel (θ y η : ℝ) : ℝ := y * η - (y + θ) * log (θ + exp η)
 
-/-- The score of one observation with respect to the linear predictor,
-`∂ nbKernel / ∂η = θ (y - μ) / (θ + μ)` with `μ = e^η`. -/
+/-- **Negative binomial score of one observation.** The score of one observation with respect to the
+linear predictor, `θ (y - μ) / (θ + μ)` with `μ = e^η`; for `θ > 0` it is `∂ nbKernel / ∂η`
+(`hasDerivAt_nbKernel`). -/
 noncomputable def nbScore (θ y η : ℝ) : ℝ := θ * (y - exp η) / (θ + exp η)
 
-/-- The observed-information weight of one observation, `-∂² nbKernel / ∂η²
-= θ (y + θ) μ / (θ + μ)²` with `μ = e^η`. It depends on the response `y`. -/
+/-- **Negative binomial observed-information weight.** The observed-information weight of one
+observation, `θ (y + θ) μ / (θ + μ)²` with `μ = e^η`; for `θ > 0` it is `-∂² nbKernel / ∂η²`
+(`hasDerivAt_nbScore`). It depends on the response `y`. -/
 noncomputable def nbObsWeight (θ y η : ℝ) : ℝ := θ * (y + θ) * exp η / (θ + exp η) ^ 2
 
 /-- The expected (Fisher) information weight of one observation, `θ μ / (θ + μ)` with
