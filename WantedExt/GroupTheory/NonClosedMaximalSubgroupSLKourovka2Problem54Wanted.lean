@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.NonClosedMaximalSubgroupSLKourovka2Problem54Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.54 (V. P.
-Platonov). UnsolvedMath record UM-00700126 (`KOU-2.54`), dataset ulamai/UnsolvedMath v1.8.0.
+Platonov). UnsolvedMath record UM-00700126 (`KOU-2.54`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A subset of `SL(n, k)` is Zariski closed when it is the set of common zeros in `SL(n, k)` of a
 family of polynomials in the `n²` matrix entries; maximal subgroups are coatoms of the subgroup

@@ -15,19 +15,21 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 namespace WantedExt.Biology.BiphasicTissueHomeostasisWanted
 
-/-- Net growth is proliferation minus removal. -/
+/-- **Net growth rate.** Net growth is proliferation minus removal. -/
 noncomputable def netGrowth (proliferation removal : ℝ → ℝ) (y : ℝ) : ℝ :=
   proliferation y - removal y
 
-/-- Monophasic proliferation and removal rates in Figure 1. -/
+/-- **Monophasic rates of Figure 1.** Monophasic proliferation and removal rates in Figure 1. -/
 noncomputable def monophasicRates : (ℝ → ℝ) × (ℝ → ℝ) :=
   (fun y => y / 10, fun _ => 0.5)
 
-/-- Biphasic proliferation and removal rates in Figure 1, used for positive inputs. -/
+/-- **Biphasic rates of Figure 1.** Biphasic proliferation and removal rates in Figure 1, used for
+positive inputs. -/
 noncomputable def biphasicRates : (ℝ → ℝ) × (ℝ → ℝ) :=
   (fun y => 4.8 / (1 + (7 / y) ^ 5), fun y => 6 / (1 + (8 / y) ^ 5) + 0.1)
 
-/-- The constants `(M, μ)` used for both Figure 1 simulations. -/
+/-- **Parameters of the Figure 1 simulations.** The constants `(M, μ)` used for both Figure 1
+simulations. -/
 def figureOneParameters : ℝ × ℝ :=
   (25, 0.25)
 

@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.AbelianLocallyQuaternionProductKourovka18Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.95 (A. I.
-Sozutov). UnsolvedMath record UM-00701524 (`KOU-18.95`), dataset ulamai/UnsolvedMath v1.8.0.
+Sozutov). UnsolvedMath record UM-00701524 (`KOU-18.95`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Finite generalized quaternion groups are `QuaternionGroup (2 ^ k)` with `k ≥ 1`, of order `2^{k+2} ≥
 8`; the chain is strictly increasing and `B` is its supremum, so `B` is infinite: the locally
