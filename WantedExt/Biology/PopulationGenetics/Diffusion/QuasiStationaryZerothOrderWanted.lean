@@ -47,7 +47,7 @@ open MathlibExt.Probability.MultitypeFellerDiffusion
 
 /-- The mixture, with weights `π i`, of the exponential laws of mean `1` on the coordinate axes:
 the `i`-th component is the pushforward of `expMeasure 1` along `y ↦ Pi.single i y`, weighted by
-`π i`. In the source this is the law whose Laplace transform is the leading term `ζ₀`. -/
+`π i`. -/
 noncomputable def zerothOrderMixture {d : ℕ} (π : Fin d → ℝ) : Measure (Fin d → ℝ) :=
   ∑ i, ENNReal.ofReal (π i) • (expMeasure 1).map (Pi.single i)
 
