@@ -26,3 +26,7 @@ Smooth manifolds of finite dimension, with or without boundary: charts and atlas
 - [Smooth structure on Grassmannians](smooth-structure-on-grassmannians/README.md)
 - [Sphere Stereographic](sphere-punctured-two-homeo.md)
 - [Stokes’ theorem on a manifold with smooth boundary](stokes-theorem-on-manifolds-with-boundary/README.md)
+
+## Sources
+
+- The smooth-boundary Stokes topic follows the outward-first convention and the half-space proof in [the differential-geometry roadmap, §§5.1–5.3](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1648-L1752).

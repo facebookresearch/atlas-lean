@@ -11,3 +11,7 @@ Curvature, winding and tangents of plane and space curves.
 - [Space curves with a tangent line at every point](space-curves-with-a-tangent-line-at-every-point/README.md)
 - [Total bending of traversed curves](total-bending/README.md)
 - [Unit-speed parametrisation of a regular space curve](regular-curve-unit-speed-parametrisation.md)
+
+## Sources
+
+- [Tau Ceti’s geometric measure theory roadmap, G1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricMeasureTheory/README.md#L106-L139): the unit-speed parametrisation listed here gives the regular-curve case of the length-interval factorisation.
