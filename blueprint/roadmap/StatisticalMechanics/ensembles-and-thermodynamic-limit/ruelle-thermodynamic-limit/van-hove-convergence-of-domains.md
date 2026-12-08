@@ -2,7 +2,7 @@
 
 Van Hove convergence is defined by diverging volume and a vanishing relative volume of boundary cubes for every fixed cube side length.
 
-Let $d \ge 1$ and let $\Lambda \subset \mathbb{R}^d$ be a bounded Lebesgue-measurable set. For any cube side length $a > 0$, tile $\mathbb{R}^d$ by the lattice of half-open cubes $C_a(k) = a k + [0, a)^d$ for $k \in \mathbb{Z}^d$. Define:
+Let $d$ be a nonnegative integer and let $\Lambda \subset \mathbb{R}^d$ be a bounded Lebesgue-measurable set. For any cube side length $a > 0$, tile $\mathbb{R}^d$ by the lattice of half-open cubes $C_a(k) = a k + [0, a)^d$ for $k \in \mathbb{Z}^d$. Define:
 
 1. $N_a^-(\Lambda)$ as the number of cubes $C_a(k)$ completely contained in $\Lambda$;
 2. $N_a^+(\Lambda)$ as the number of cubes $C_a(k)$ intersecting the closure $\overline{\Lambda}$.
