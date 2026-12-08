@@ -25,11 +25,10 @@ open MathlibExt.LinearAlgebra.Matrix.PerronFrobeniusWanted
 columns indexed by a nonempty finite set, with nonnegative entries (not necessarily irreducible).
 Then the spectral radius of $B$ is an eigenvalue of $B$: there is a vector $u \ne 0$ with
 nonnegative entries such that $B u = \rho(B) u$, where $\rho(B)$ is
-`(spectralRadius ℂ (toComplexMatrix B)).toReal`, the real part of the spectral radius of the
-complexification of $B$.
+`(spectralRadius ℂ (toComplexMatrix B)).toReal`, the spectral radius of the complexification of $B$,
+expressed as a real number.
 
-This is the weak form of the Perron–Frobenius theorem; for irreducible $B$ the eigenvalue is
-simple and $u$ can be taken strictly positive.
+This is the weak form of the Perron–Frobenius theorem.
 
 Source: Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., SIAM, 2003, §1.10,
 Theorem 1.25 and the relaxed version for reducible matrices stated after it, as used in the proof
