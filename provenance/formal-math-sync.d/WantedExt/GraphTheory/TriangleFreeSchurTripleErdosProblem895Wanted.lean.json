@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/TriangleFreeSchurTripleErdosProblem895Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "65913e8b65ba5164038530fe9351fc6a22c51f7fe70c74acc808043c4dd59c13", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ee9a8ccb953a19b1625c3f963c9ba100aa237b8624d5102af647fc0144681c1d"}
+  ]
+}

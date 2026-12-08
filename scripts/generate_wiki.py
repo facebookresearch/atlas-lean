@@ -170,6 +170,9 @@ class Target:
     line: int = 0
     depends: list[Target] = field(default_factory=list)
     proof_depends: list[Target] = field(default_factory=list)
+    # The statement as the page shows it, when that leaves out a label the docstring opens with (see load_library);
+    # None when it is the description. The description stays the whole statement: the docstring digest reads it.
+    shown: str | None = None
 
 
 @dataclass
@@ -805,6 +808,64 @@ def humanize(name: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+# A verdict name's remainder that names no result of its own ("conjecture", "statement_2"): the page is titled by
+# the namespace, the problem it states, instead; a numbered one keeps its number.
+GENERIC_REMAINDER = re.compile(r"(?i:conjecture|statement|claim|question|problem|hypothesis|theorem|result|answer)"
+                               r"(?P<which>\d+|_(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|[ivx]+|[a-c])"
+                               r"|One|Two|Three|Four|Five|[IVX]+)?")
+
+
+def name_title(short: str, name: str = "", declared=(), folder: tuple[str, ...] = ()) -> str:
+    """The title a declaration's page takes from its name, when its docstring opens with no bold title.
+
+    A name that gives a verdict, `X_refuted` or `X_holds`, titles the page by what it states, never by the verdict:
+    the negation of X, or X itself. When X names nothing of its own (`conjecture_holds`), the namespace of the full
+    *name* stands for it, less a trailing `Wanted`: `KotheConjectureWanted.conjecture_refuted` gives "Negation of Kothe
+    Conjecture". Otherwise `X_holds` is "X (claim)" when its module also declares an X (in *declared*, the last name
+    components of the module's declarations), the proposition it asserts, whose own page "X" it then repeats exactly.
+    Other titles split a number from the word before it ("Erdos Problem 920", but "PSL2", "L1"), and one that would
+    repeat its folder's own title (one of *folder*, spaces and case aside) is a claim too."""
+    def spaced(text: str) -> str:
+        return re.sub(r"(?<=[A-Za-z]{2}[a-z])(?=\d)", " ", humanize(text))
+
+    def key(text: str) -> str:
+        return "".join(text.split()).casefold()
+
+    for suffix, prefix in (("_refuted", "Negation of "), ("_holds", "")):
+        rest = short.removesuffix(suffix)
+        if rest == short or not humanize(rest):
+            continue
+        parts = name.split(".")
+        space = spaced(parts[-2].removesuffix("Wanted")) if len(parts) > 1 else ""
+        if space and (generic := GENERIC_REMAINDER.fullmatch(rest)):
+            title = prefix + space + (f" ({spaced(rest).lower()})" if generic.group("which") else "")
+        elif not prefix and rest in declared:
+            return humanize(rest) + " (claim)"
+        else:
+            title = prefix + spaced(rest)
+        return title + (" (claim)" if key(title) in {key(f) for f in folder} else "")
+    return humanize(short)
+
+
+def label_rest(text: str, bold: re.Match) -> str | None:
+    """What follows the bold run *bold* that opens *text*, when the run is a label of its own: it ends with a stop
+    ("**Title.** The statement", "**Title**: the statement") or with its line, as sync_wiki.without_title_lead reads
+    one. None when a sentence goes on from it ("**Title** holds when ..."), which must stay whole. What follows a
+    colon starts its sentence, so it gets a capital."""
+    lead, rest = bold.group("title").rstrip(), text[bold.end():]
+    stop = lead[-1] if lead.endswith((".", ":")) else rest[:1] if rest[:1] in (".", ":") else ""
+    if stop and not lead.endswith((".", ":")):
+        rest = rest[1:]
+    if not stop and rest[:1] not in ("", "\n"):
+        return None
+    rest = rest.lstrip(" \t\n")
+    if rest[:1].islower():
+        if stop != ":":
+            return None
+        rest = rest[0].upper() + rest[1:]
+    return rest
+
+
 def topic_title(name: str) -> str:
     """Implementation workflow suffixes are provenance, not mathematical titles."""
     return humanize(name.removesuffix("Wanted"))
@@ -924,6 +985,14 @@ def split_docstring(doc: str) -> tuple[str, list[str]]:
     return (text, citations) if text else (doc, [])
 
 
+def page_body(text: str) -> str:
+    """A statement as a page's body: display math as paragraphs of its own, and no line read as a heading."""
+    return "\n".join(
+        "\\" + row if row.lstrip().startswith("#") else row
+        for row in DISPLAY_MATH.sub(r"\n\n\1\n\n", text).strip().splitlines()
+    )
+
+
 def first_words(text: str, limit: int = 60) -> str:
     sentence = re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0].rstrip(".")
     return sentence if len(sentence) <= limit else sentence[:limit].rsplit(" ", 1)[0] + "..."
@@ -1007,8 +1076,10 @@ def module_private_lines(lines: list[str]) -> frozenset[int]:
 
 def visible(match: re.Match, number: int, module_private: frozenset[int]) -> bool:
     """Whether a declaration line declares something public: neither written `private` nor private by module
-    visibility (see module_private_lines). A wanted command is always kept: Batteries makes each one a private
-    placeholder anyway, so its visibility says nothing about the statement it asks for."""
+    visibility (see module_private_lines). A wanted command written `private` is hidden like any other
+    declaration. One not written `private` is kept even where module visibility would make it private:
+    Batteries makes each one a private placeholder anyway, so module visibility says nothing about the
+    statement it asks for."""
     mods = match.group("mods").split()
     if "private" in mods:
         return False
@@ -1129,8 +1200,10 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
         if declaration.path.parts[:1] == (library,)
     }
     indexed_lines: dict[Path, set[int]] = defaultdict(set)
-    for path, line in located:
+    declared_in: dict[Path, set[str]] = defaultdict(set)  # each module's declarations, by last name component
+    for (path, line), declaration in located.items():
         indexed_lines[path].add(line)
+        declared_in[path].add(declaration.name.split(".")[-1])
     targets: list[Target] = []
     summary = {"public": 0, "documented": 0, "instances": 0, "subjects": set(), "unsubjected": [], "unindexed": []}
     named_by_docstring: set[int] = set()
@@ -1144,6 +1217,9 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
         module = relative.with_suffix("").parts
         module_title = module_heading(text)
         placed = placement(module, taxonomy["placements"])
+        # The titles the module's own folder can have: its placement's, or its name's.
+        folder_titles = (topic_title(module[-1]),
+                         *([placed[1]["title"]] if placed and placed[0] == "/".join(module) else []))
         subject = placed[1]["to"].split("/")[0] if placed else LIBRARIES[library].get(module[1], module[1])
         if subject not in taxonomy["subjects"]:
             # A folder upstream just added waits for a subject; its modules get no pages until then, but the coverage
@@ -1193,11 +1269,19 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                 statement = not (is_data and has_sorry)
                 proof = not is_data and not has_sorry
             statement_text, citations = split_docstring(doc)
+            shown_text = statement_text
             bold = BOLD_TITLE.match(statement_text)
+            if bold and " ".join(bold.group("title").split()).rstrip(".") == humanize(short) != name_title(short, lean):
+                # A bold title that only spells out a verdict name ("**Conjecture holds.**") is no title of its own.
+                # The page leaves it out when it is a label of its own, and keeps a sentence that goes on from it
+                # whole; the description keeps the whole statement either way, so its digest does not change.
+                rest = label_rest(statement_text, bold)
+                shown_text, bold = statement_text if rest is None else rest, None
             if bold:
                 named_by_docstring.add(len(targets))
             # A bold name can wrap; a title must stay on its heading line.
-            title = " ".join(bold.group("title").split()).rstrip(".") if bold else humanize(short) or first_words(statement_text)
+            title = (" ".join(bold.group("title").split()).rstrip(".") if bold else
+                     name_title(short, lean, declared_in[relative], folder_titles) or first_words(statement_text))
             if not bold and titles:
                 opened = " ".join(doc.split())
                 for name, opening in titles.get((relative.as_posix(), match.group("name")), []):
@@ -1207,10 +1291,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                         break
             used_titles[relative].add(title.casefold())
             summary["subjects"].add(subject)
-            body = "\n".join(
-                "\\" + row if row.lstrip().startswith("#") else row
-                for row in DISPLAY_MATH.sub(r"\n\n\1\n\n", statement_text).strip().splitlines()
-            )
+            body = page_body(statement_text)
             targets.append(
                 Target(
                     book=library,
@@ -1219,6 +1300,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                     slug=slugify(humanize(short) or title, 40),
                     location=subject,
                     description=safe_math_markdown(body),
+                    shown=None if shown_text == statement_text else safe_math_markdown(page_body(shown_text)),
                     declaration=declaration,
                     lean=lean,
                     statement=statement,
@@ -1649,7 +1731,8 @@ def render_target(target: Target, previous: str | None) -> str:
         fields.append(("proof", "formalized"))
     if target.lean:
         fields.append(("lean", target.lean))
-    lines = [f"# {publishable(target.title, heading=True)}", "", target.description, "", "## Depends on", ""]
+    shown = target.description if target.shown is None else target.shown
+    lines = [f"# {publishable(target.title, heading=True)}", "", shown, "", "## Depends on", ""]
     if target.depends:
         lines += [f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.depends]
     else:

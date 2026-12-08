@@ -1,4 +1,4 @@
-# Non-negative points of a weighted rank-3 matroid are connected by non-negative lines
+# The connectivity question for weighted rank-3 matroids, as a statement
 
 Let $n$
 be a natural number, let $M$ be a simple matroid of rank $3$ on the ground set $\{0, \dots, n-1\}$
@@ -8,10 +8,9 @@ distinct points are adjacent when some line of $M$ (a flat of rank $2$) contains
 non-negative weight, the weight of a set being the sum of the weights of its points, is
 connected.
 
-Resolved true: for a matroid of rank $r$, a generic weight and a threshold $t \le \min\{0, w\}$,
+For a matroid of rank $r$, a generic weight and a threshold $t \le \min\{0, w\}$,
 where $w$ is the total weight, the proper flats of weight greater than $t$ form an
-$(r - 3)$-connected poset (Adiprasito–Björner, Theorem 2.1, settling the Mikhalkin–Ziegler
-conjecture); for $r = 3$, a small generic perturbation with $t$ slightly below $0$ gives the
+$(r - 3)$-connected poset (Adiprasito–Björner, Theorem 2.1); for $r = 3$, a small generic perturbation with $t$ slightly below $0$ gives the
 connectivity of the non-negative points through non-negative lines.
 
 ## Sources
