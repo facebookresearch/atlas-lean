@@ -15,6 +15,7 @@ Fix the finite rule set $\mathcal R_0$ giving an undecidable extension. The inte
 
 - [A fixed Buszkowski rule extension has undecidable derivability](fixed-extension-undecidability.md)
 - [Internalizing Buszkowski rules with a relevant modality](internalizing-buszkowski-rules.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
 - [Searching a computable list with a computable test is computable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/computable-list-any.md)
 
 ## Sources
