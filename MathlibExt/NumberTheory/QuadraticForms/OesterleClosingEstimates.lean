@@ -29,8 +29,8 @@ shown here. This file shows that six quantities tend to `0` as `λ → ∞`, uni
 * three terms of `α₅ = α₁ + (c₄/c₅)(h/√U)(|log(dM/U)| + 3)⁴ + (c₆/c₅) h/√d`, where
   `α₁ = (1 + h/U)(1 + V⁻¹)/(1 - V⁻¹)`: `h/U`, `(h/√U)(|log(dM/U)| + 3)⁴` and `h/√d`;
 * in `α₆`, the term `∏_{p ∈ P} (1 - p^{-1/4})^{-2} (log d)⁻¹`, without its factor `c₃α₄/|c₁|`;
-* the two estimates `|V^{-1/4} log V| ≤ ε` and
-  `|(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)| ≤ ε`.
+* `V^{-1/4} log V` and the normalised prime sum
+  `(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)`.
 
 The other terms of `α₅` and `α₆` (the powers of `V` in `α₁`, `α₂` and `α₄`, and `c₂ (log d)⁻¹`)
 are not treated here. The first four bounds use `exp(-y) y^k ≤ k!` and
@@ -237,11 +237,10 @@ elements. Then each of the following has absolute value at most `ε`:
 
 * `h/U`, `(h/√U)(|log(dM/U)| + 3)⁴` and `h/√d`, terms of Oesterlé's `α₅` (with `h/U` inside
   `α₁`);
-* `V^{-1/4} log V`, whose absolute value is at most `ε`.
+* `V^{-1/4} log V`;
 * `(log d)⁻¹ ∏_{p ∈ P} (1 - p^{-1/4})^{-2}`, the product term of `α₆` without its factor
   `c₃α₄/|c₁|`;
-* the normalised prime sum `(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)`,
-  whose absolute value is at most `ε`.
+* the normalised prime sum `(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)`.
 
 So these six quantities tend to `0` as `λ → ∞`, uniformly in `d`, `h`, `m` and `P` subject to
 `d ≥ e^{λh}`; the other terms of `α₅` and `α₆` are not covered. For `M ≤ 0`, `log(dM/U)` is
@@ -249,7 +248,7 @@ Lean's `Real.log`, with `log 0 = 0` and `log x = log |x|`.
 
 Source: Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire
 Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, pp. 318–319
-(`α₁`, `α₃`, `α₅`, `α₆`; "on vérifie aisément", p. 319). -/
+(`α₁`, `α₅`, `α₆`; « on vérifie aisément », p. 319); the six estimates are derived here. -/
 theorem exists_closingErrorTerms_le (M : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ lam₁ : ℝ, ∀ (d m : ℝ) (h : ℕ) (P : Finset ℕ), 1 ≤ h → 1 ≤ m →
       m ≤ √((h : ℝ) / 2) + 1 → (∀ p ∈ P, p.Prime) →
