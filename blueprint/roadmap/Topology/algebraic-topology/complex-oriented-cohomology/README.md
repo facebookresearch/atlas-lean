@@ -18,9 +18,9 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 
 - [Formal group law of a complex orientation](orientation-formal-group-law.md)
 - [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md)
-- [Height of a formal group law](formal-group-height.md)
 - [Lazard ring](lazard-ring.md)
 - [p-typical formal group laws](p-typical-formal-groups.md)
+- [Height and strict isomorphisms of formal group laws](formal-group-law-height-and-strict-isomorphisms/README.md)
 
 ## Complex cobordism
 

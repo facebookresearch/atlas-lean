@@ -3,6 +3,8 @@
 Bochner–Sobolev Lions–Magenes continuity, Aubin–Lions–Simon compactness, Faedo–Galerkin existence and $H^2$ regularity for linear parabolic PDEs, weak and strong parabolic maximum principles, Moser's parabolic Harnack inequality, and analytic semigroup generation on $L^2$.
 
 - [Lions–Magenes continuity and energy identity for Bochner–Sobolev spaces](bochner-sobolev-lions-magenes-continuity.md)
+- [Has Distributional Time Deriv](has-distributional-time-deriv.md)
+- [Is Continuous Representative](is-continuous-representative.md)
 - [Aubin–Lions–Simon compactness theorem](aubin-lions-simon-compactness.md)
 - [Weak formulation of a second-order linear parabolic initial-boundary-value problem](weak-formulation-of-linear-parabolic-ibvp.md)
 - [Galerkin energy estimates, existence and uniqueness for linear parabolic PDEs](parabolic-galerkin-energy-estimates-and-existence.md)
