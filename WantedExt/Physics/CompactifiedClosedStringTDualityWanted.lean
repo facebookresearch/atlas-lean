@@ -22,8 +22,8 @@ public abbrev closedStringOscillators (N : ℕ) : Type :=
   {p : (Fin 24 → Σ k : Fin (N + 1), Nat.Partition k.val) //
     ∑ i, (p i).1.val = N}
 
-/-- The coefficient of degree `N` in the 24-family partition generating series,
-`∏ j ≥ 1, (1 - q ^ j)⁻²⁴`. Powers of series convolve the family levels. -/
+/-- Let p(k) count ordinary integer partitions of k. The single-sector degeneracy d(N) is the
+coefficient of q^N in (∑_{k≥0}p(k)q^k)^24. -/
 public noncomputable def closedStringOscillatorDegeneracy (N : ℕ) : ℕ :=
   (Nat.Partition.genFun (fun _ _ => (1 : ℕ)) ^ 24).coeff N
 
@@ -52,14 +52,16 @@ The four labels `±(1, 1)` at levels `(1, 0)` and `±(1, -1)` at levels `(0, 1)`
 have mass squared `(1 / R - R / α') ^ 2`. Each has 24 oscillator states, including 23 noncompact
 vector polarizations, and becomes massless exactly at the positive self-dual radius `√α'`.
 The unexcited zero-momentum, zero-winding state has mass squared `-4 / α'` at both radii.
-The vector sector uses the standard light-cone choice of 23 noncompact transverse directions
-and one compact transverse direction; the remaining level-one component is a scalar.
+The vector predicate selects the 23 noncompact transverse families and excludes the compact
+family.
 
 Source: D. Tong, *String Theory*, University of Cambridge Part III lecture notes, January 2009,
 Sections 8.2–8.3, Eqs. (8.5)–(8.8), pp. 202–206, especially Section 8.2.3 for the massless vector
 states, https://www.damtp.cam.ac.uk/user/tong/string/string.pdf. See also A. Giveon, M. Porrati
 and E. Rabinovici, *Target space duality in string theory*, Physics Reports 244 (1994), 77–202,
-doi:10.1016/0370-1573(94)90070-1. -/
+doi:10.1016/0370-1573(94)90070-1. Tong gives (8.5)–(8.8) and the enhanced spin-one fields in §8.2.3.
+The partition-model counts and the sharp momentum–winding bound with its equality condition are
+additional targets here, not results quoted from those passages. -/
 public theorem_wanted compactifiedClosedString_tDuality
     (α' R : ℝ) (hα' : 0 < α') (hR : 0 < R) :
     let Label := (ℤ × ℤ) × (ℕ × ℕ)
