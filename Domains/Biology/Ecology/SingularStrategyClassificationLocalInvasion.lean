@@ -55,32 +55,37 @@ open Filter Topology
 open WantedExt.Biology.Ecology.SingularStrategyClassificationWanted
   (IsSingular fitnessGradient sxx syy)
 
+/-- If `s` is differentiable at `(x, x)` and `s t t = 0` for `t` near `x`, then the mutant slice
+`y ↦ s x y` and the resident slice `t ↦ s t x` have opposite derivatives `a` and `-a` at `x`. -/
+private lemma hasDerivAt_slices_of_diag {s : ℝ → ℝ → ℝ} {x : ℝ}
+    (hs : DifferentiableAt ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x))
+    (hdiag : ∀ᶠ t in 𝓝 x, s t t = 0) :
+    ∃ a : ℝ, HasDerivAt (fun y => s x y) a x ∧ HasDerivAt (fun t => s t x) (-a) x := by
+  have hF := hs.hasFDerivAt
+  set L := fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x)
+  have hy : HasDerivAt (fun y => s x y) (L (0, 1)) x :=
+    hF.comp_hasDerivAt (f := fun y : ℝ => (x, y)) x
+      ((hasDerivAt_const x x).prodMk (hasDerivAt_id x))
+  have hr : HasDerivAt (fun t => s t x) (L (1, 0)) x :=
+    hF.comp_hasDerivAt (f := fun t : ℝ => (t, x)) x
+      ((hasDerivAt_id x).prodMk (hasDerivAt_const x x))
+  have hd : HasDerivAt (fun t => s t t) (L (1, 1)) x :=
+    hF.comp_hasDerivAt (f := fun t : ℝ => (t, t)) x ((hasDerivAt_id x).prodMk (hasDerivAt_id x))
+  have hd0 : HasDerivAt (fun t => s t t) 0 x :=
+    (hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq (hdiag.mono fun t ht => ht)
+  have h11 : L (1, 1) = 0 := hd.unique hd0
+  have hsplit : L (1, 0) = -L (0, 1) := by
+    have e : ((1 : ℝ), (1 : ℝ)) = (1, 0) + (0, 1) := by ext <;> simp
+    rw [e, map_add] at h11
+    linarith
+  exact ⟨L (0, 1), hy, hsplit ▸ hr⟩
+
 private lemma deriv_resident_eq_zero {s : ℝ → ℝ → ℝ} {xs : ℝ} (h : IsSingular s xs) :
     deriv (fun x => s x xs) xs = 0 := by
-  have hdiff : DifferentiableAt ℝ (fun p : ℝ × ℝ => s p.1 p.2) (xs, xs) :=
-    h.contDiff.differentiable (by simp) (xs, xs)
-  have hfst : HasDerivAt (fun x : ℝ => s x xs)
-      (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (xs, xs) (1, 0)) xs :=
-    hdiff.hasFDerivAt.comp_hasDerivAt (f := fun x : ℝ => (x, xs)) xs
-      ((hasDerivAt_id xs).prodMk (hasDerivAt_const xs xs))
-  have hsnd : HasDerivAt (fun y : ℝ => s xs y)
-      (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (xs, xs) (0, 1)) xs :=
-    hdiff.hasFDerivAt.comp_hasDerivAt (f := fun y : ℝ => (xs, y)) xs
-      ((hasDerivAt_const xs xs).prodMk (hasDerivAt_id xs))
-  have hdiag : HasDerivAt (fun t : ℝ => s t t)
-      (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (xs, xs) (1, 1)) xs :=
-    hdiff.hasFDerivAt.comp_hasDerivAt (f := fun t : ℝ => (t, t)) xs
-      ((hasDerivAt_id xs).prodMk (hasDerivAt_id xs))
-  have hdiag0 : HasDerivAt (fun t : ℝ => s t t) 0 xs := by
-    simpa only [h.diag] using hasDerivAt_const xs (0 : ℝ)
-  have h11 : fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (xs, xs) (1, 1) = 0 :=
-    hdiag.unique hdiag0
-  have h01 : fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (xs, xs) (0, 1) = 0 := by
-    rw [← hsnd.deriv]
-    exact h.gradient_eq_zero
-  have hsplit : ((1 : ℝ), (0 : ℝ)) = ((1 : ℝ), (1 : ℝ)) - ((0 : ℝ), (1 : ℝ)) := by
-    ext <;> simp
-  rw [hfst.deriv, hsplit, map_sub, h11, h01, sub_zero]
+  obtain ⟨a, hy, hr⟩ := hasDerivAt_slices_of_diag (h.contDiff.differentiable (by simp) (xs, xs))
+    (Filter.Eventually.of_forall h.diag)
+  have ha : a = 0 := hy.deriv.symm.trans h.gradient_eq_zero
+  rw [hr.deriv, ha, neg_zero]
 
 /-- **ESS-stability and local invadability** (Geritz et al. 1998, eq. (5)). For an invasion fitness
 `s : ℝ → ℝ → ℝ` with singular strategy `xs : ℝ` (`IsSingular s xs`, i.e., `s` is `C²`, `s x x = 0`
@@ -129,29 +134,12 @@ public theorem mul_neg_of_fitnessGradient_ne_zero {s : ℝ → ℝ → ℝ} {x :
     (hs : DifferentiableAt ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x))
     (hdiag : ∀ᶠ t in 𝓝 x, s t t = 0) (hD : fitnessGradient s x ≠ 0) :
     ∃ δ > 0, ∀ y, 0 < |y - x| → |y - x| < δ → s x y * s y x < 0 := by
-  have hF := hs.hasFDerivAt
-  set L := fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x)
-  have hy : HasDerivAt (fun y => s x y) (L (0, 1)) x :=
-    hF.comp_hasDerivAt (f := fun y : ℝ => (x, y)) x
-      ((hasDerivAt_const x x).prodMk (hasDerivAt_id x))
-  have hr : HasDerivAt (fun t => s t x) (L (1, 0)) x :=
-    hF.comp_hasDerivAt (f := fun t : ℝ => (t, x)) x
-      ((hasDerivAt_id x).prodMk (hasDerivAt_const x x))
-  have hd : HasDerivAt (fun t => s t t) (L (1, 1)) x :=
-    hF.comp_hasDerivAt (f := fun t : ℝ => (t, t)) x ((hasDerivAt_id x).prodMk (hasDerivAt_id x))
-  have hd0 : HasDerivAt (fun t => s t t) 0 x :=
-    (hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq (hdiag.mono fun t ht => ht)
-  have h11 : L (1, 1) = 0 := hd.unique hd0
-  have hsplit : L (1, 0) = -L (0, 1) := by
-    have e : ((1 : ℝ), (1 : ℝ)) = (1, 0) + (0, 1) := by ext <;> simp
-    rw [e, map_add] at h11
-    linarith
-  have hD' : L (0, 1) ≠ 0 := by
-    have : fitnessGradient s x = L (0, 1) := hy.deriv
+  obtain ⟨a, hy, hr⟩ := hasDerivAt_slices_of_diag hs hdiag
+  have hD' : a ≠ 0 := by
+    have : fitnessGradient s x = a := hy.deriv
     rwa [this] at hD
   have hsx : s x x = 0 := hdiag.self_of_nhds
-  have hneg : L (0, 1) * L (1, 0) < 0 := by
-    rw [hsplit]
+  have hneg : a * -a < 0 := by
     have := pow_pos (abs_pos.2 hD') 2
     rw [sq_abs] at this
     nlinarith
