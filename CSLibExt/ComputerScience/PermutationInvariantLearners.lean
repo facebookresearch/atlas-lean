@@ -58,7 +58,7 @@ noncomputable def leaveOneOutError {X Y : Type*} {n : ℕ}
     (A : (Fin n → X × Y) → X → Y) (S : Fin (n + 1) → X × Y) : ℝ :=
   (1 / (n + 1 : ℕ) : ℝ) * ∑ i, zeroOneLoss (A (i.removeNth S)) (S i)
 
-/-- The 0-1 loss only takes the values `0` and `1`. -/
+/-- The norm of the 0-1 loss is at most one. -/
 private theorem norm_zeroOneLoss_le_one {X Y : Type*} (h : X → Y) (z : X × Y) :
     ‖zeroOneLoss h z‖ ≤ 1 := by
   classical
