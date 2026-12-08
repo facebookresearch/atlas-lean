@@ -4,5 +4,8 @@ Single-cell differentiation is modeled as a stochastic process driven by a gene 
 
 ## Articles
 
-- [Bursty protein network model and its master equation](bursty-protein-network-model-and-its-master-equation.md)
+- [Bursty protein network model](bursty-protein-network-model.md)
+- [Master equation of the bursty protein network](master-equation-of-the-bursty-protein-network.md)
+- [Deterministic limit of bursty protein networks](deterministic-limit-of-bursty-protein-networks.md)
+- [Gamma stationary law of a single bursty gene](gamma-stationary-law-of-a-single-bursty-gene.md)
 - [Exact Gamma-mixture stationary distribution](exact-gamma-mixture-stationary-distribution.md)

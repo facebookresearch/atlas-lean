@@ -23,7 +23,13 @@ The network is *strongly concordant* if there do not exist $\alpha \in \ker L$ a
 
 ## Depends on
 
-- [Boundary, eigenvalue and instability consequences of concordance and discordance](../concordant-reaction-networks/boundary-and-eigenvalue-consequences-of-concordance.md)
+- [No boundary equilibria in concordant networks](../concordant-reaction-networks/no-boundary-equilibria-in-concordant-networks.md)
+- [Existence and uniqueness of positive equilibria](../concordant-reaction-networks/existence-and-uniqueness-of-positive-equilibria.md)
+- [Eigenvalue theorem for concordant networks](../concordant-reaction-networks/eigenvalue-theorem-for-concordant-networks.md)
+- [Negative real eigenvalues for normal networks](../concordant-reaction-networks/negative-real-eigenvalues-for-normal-networks.md)
+- [Concordance of normal networks from extensions](../concordant-reaction-networks/concordance-of-normal-networks-from-extensions.md)
+- [Discordance eigenvalue theorem](../concordant-reaction-networks/discordance-eigenvalue-theorem.md)
+- [Weakly reversible discordance allows instability](../concordant-reaction-networks/weakly-reversible-discordance-allows-instability.md)
 - [Weakly reversible reaction network](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 
 ## Expansion

@@ -1,6 +1,6 @@
 # Exact Gamma-mixture stationary distribution
 
-**Setting.** Consider the bursty protein network model of [Bursty protein network model and its master equation](bursty-protein-network-model-and-its-master-equation.md): proteins $x \in \mathbb{R}_+^n$ degrade at rates $d_{1,i}$ and burst with exponential sizes of rate $c_i$ at state-dependent rates $k_{\mathrm{on},i}(x)$. Fix a finite set of basins $Z$, weights $\mu = (\mu_z)_{z \in Z}$ with $\mu_z > 0$ and $\sum_z \mu_z = 1$, and positive constants $k_{z,i}$ (the burst rate of gene $i$ in basin $z$). Write $\gamma_{z,i}(x_i)$ for the $\mathrm{Gamma}(k_{z,i}/d_{1,i}, c_i)$ density (shape $k_{z,i}/d_{1,i}$, rate $c_i$) and define the Gamma mixture
+**Setting.** Consider the bursty protein network model of [Bursty protein network model and its master equation](bursty-protein-network-model.md): proteins $x \in \mathbb{R}_+^n$ degrade at rates $d_{1,i}$ and burst with exponential sizes of rate $c_i$ at state-dependent rates $k_{\mathrm{on},i}(x)$. Fix a finite set of basins $Z$, weights $\mu = (\mu_z)_{z \in Z}$ with $\mu_z > 0$ and $\sum_z \mu_z = 1$, and positive constants $k_{z,i}$ (the burst rate of gene $i$ in basin $z$). Write $\gamma_{z,i}(x_i)$ for the $\mathrm{Gamma}(k_{z,i}/d_{1,i}, c_i)$ density (shape $k_{z,i}/d_{1,i}$, rate $c_i$) and define the Gamma mixture
 
 $$\hat u^{\alpha}(x) = \sum_{z \in Z} \mu_z \prod_{i=1}^n \gamma_{z,i}(x_i)$$
 
@@ -20,7 +20,10 @@ Thus a Gamma mixture is nearly stationary for a network $\theta$ when $k^\theta_
 
 ## Depends on
 
-- [Bursty protein network model and its master equation](bursty-protein-network-model-and-its-master-equation.md)
+- [Bursty protein network model](bursty-protein-network-model.md)
+- [Master equation of the bursty protein network](master-equation-of-the-bursty-protein-network.md)
+- [Deterministic limit of bursty protein networks](deterministic-limit-of-bursty-protein-networks.md)
+- [Gamma stationary law of a single bursty gene](gamma-stationary-law-of-a-single-bursty-gene.md)
 
 ## Expansion
 
