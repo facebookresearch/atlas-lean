@@ -74,7 +74,7 @@ theorem homogeneous_nestedEqStructure (Atom₁ Atom₂ : Type*) :
   exact hdiag.2 2 .eqFst ![i, j]
 
 /-- Nested equality atoms `(Atom₁ × Atom₂, =₁, =)` satisfy `HasSubsupports` when both factors are
-infinite, despite failing `SupportIntersection`. -/
+infinite. -/
 theorem hasSubsupports_nestedEqStructure (Atom₁ Atom₂ : Type*)
     [Infinite Atom₁] [Infinite Atom₂] :
     HasSubsupports (RelAut (nestedEqStructure Atom₁ Atom₂)) (Atom₁ × Atom₂) := by
@@ -125,8 +125,9 @@ theorem hasSubsupports_nestedEqStructure (Atom₁ Atom₂ : Type*)
 /-! ### Theorems 2 and 3 over nested equality atoms -/
 
 /-- **Theorem 3 over nested equality atoms `(Atom₁ × Atom₂, =₁, =)`** (Klin, Lasota, and
-Toruńczyk, FoSSaCS 2021): an equivariant data language is recognized by a syntactic deterministic
-register automaton if and only if its Myhill–Nerode quotient is orbit-finite. -/
+Toruńczyk, FoSSaCS 2021) with `Atom₁` and `Atom₂` infinite and a finite label set `S`: an
+equivariant data language is recognized by a syntactic deterministic register automaton if and only
+if its Myhill–Nerode quotient is orbit-finite. -/
 theorem draRecognizable_iff_orbitFinite_nerodeClass_nestedEq
     {Atom₁ Atom₂ S : Type*} [Infinite Atom₁] [Infinite Atom₂] [Finite S]
     {L : Language (S × (Atom₁ × Atom₂))}
@@ -138,8 +139,9 @@ theorem draRecognizable_iff_orbitFinite_nerodeClass_nestedEq
     (homogeneous_nestedEqStructure Atom₁ Atom₂)
     (hasSubsupports_nestedEqStructure Atom₁ Atom₂).hasBoundedSubsupports hL
 
-/-- **Theorem 3 over `(ℕ × ℕ, =₁, =)`**: syntactic Myhill–Nerode equivalence on Section 2's
-nested equality atoms. -/
+/-- **Theorem 3 over `(ℕ × ℕ, =₁, =)`**: for a finite label set `S`, an equivariant data language
+over `(ℕ × ℕ, =₁, =)` is recognized by a deterministic register automaton if and only if its
+Myhill–Nerode quotient is orbit-finite. -/
 theorem draRecognizable_iff_orbitFinite_nerodeClass_nestedEq_nat
     {S : Type*} [Finite S] {L : Language (S × (ℕ × ℕ))}
     (hL : IsEquivariantLang (RelAut (nestedEqStructure ℕ ℕ)) L) :
@@ -149,9 +151,9 @@ theorem draRecognizable_iff_orbitFinite_nerodeClass_nestedEq_nat
   draRecognizable_iff_orbitFinite_nerodeClass_nestedEq hL
 
 /-- **Theorem 2 over nested equality atoms `(Atom₁ × Atom₂, =₁, =)`** (Klin, Lasota, and
-Toruńczyk, FoSSaCS 2021): if a data language and its complement are both recognized by
-one-register nondeterministic automata, then both are recognized by syntactic deterministic
-register automata. -/
+Toruńczyk, FoSSaCS 2021): for a finite label set `S`, if a data language and its complement are
+both recognized by one-register nondeterministic automata, then both are recognized by syntactic
+deterministic register automata. -/
 theorem oneNra_and_coOneNra_imp_dra_nestedEq
     {Atom₁ Atom₂ S : Type*} [Finite S] {L : Language (S × (Atom₁ × Atom₂))}
     (hL : IsOneNRARecognizable (nestedEqStructure Atom₁ Atom₂) L)
@@ -161,8 +163,9 @@ theorem oneNra_and_coOneNra_imp_dra_nestedEq
   oneNra_and_coOneNra_imp_dra_of_homogeneous
     (homogeneous_nestedEqStructure Atom₁ Atom₂) (admitsWQO_nestedEqStructure Atom₁ Atom₂) hL hLc
 
-/-- **Theorem 2 over `(ℕ × ℕ, =₁, =)`**: one-register collapse on Section 2's nested equality
-atoms. -/
+/-- **Theorem 2 over `(ℕ × ℕ, =₁, =)`**: for a finite label set `S`, if a data language over
+`(ℕ × ℕ, =₁, =)` and its complement are both recognized by one-register nondeterministic automata,
+then both are recognized by deterministic register automata. -/
 theorem oneNra_and_coOneNra_imp_dra_nestedEq_nat
     {S : Type*} [Finite S] {L : Language (S × (ℕ × ℕ))}
     (hL : IsOneNRARecognizable (nestedEqStructure ℕ ℕ) L)
