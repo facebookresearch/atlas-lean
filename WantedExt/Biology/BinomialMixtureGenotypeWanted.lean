@@ -200,7 +200,7 @@ restriction is imposed on the iterates or updates. The source's shapes
 The auxiliary projections in `priorMeans` and `updatedParameters` are identities under these
 conditions, as specified by `initial_mu` and `mu_update`.
 
-The mixture-weight update follows the source's equation (7), with `+ delta`. With the standard
+The mixture-weight update follows the source's equation (3), with `+ delta`. With the standard
 `Dirichlet(delta)` shape convention, the MAP mode instead uses `delta - 1`; the displayed
 rule corresponds to shapes `delta + 1`. Thus this interface records the fitting rule without
 asserting posterior maximization or improvement at every update. It uses hard indicators,
