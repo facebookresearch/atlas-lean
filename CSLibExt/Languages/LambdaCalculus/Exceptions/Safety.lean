@@ -42,6 +42,14 @@ namespace Cslib.Languages.LambdaCalculus.Exceptions
 
 /-! ### Structural properties of typing -/
 
+/-- Lifting a renaming under a binder: if `ρ` sends each variable of `Γ` to a variable of the
+same type in `Δ`, then so does its lift `0 ↦ 0`, `i + 1 ↦ ρ i + 1` from `C :: Γ` to `C :: Δ`. -/
+private theorem HasType.rename_lift {Γ Δ : List Ty} {ρ : ℕ → ℕ} {C : Ty}
+    (hρ : ∀ x B, Γ[x]? = some B → Δ[ρ x]? = some B) :
+    ∀ x B, (C :: Γ)[x]? = some B → (C :: Δ)[(fun | 0 => 0 | i + 1 => ρ i + 1) x]? = some B
+  | 0, _, hx => hx
+  | x + 1, B, hx => hρ x B hx
+
 /-- **Renaming preserves typing.** Let `exn` be the exception type, `Γ` and `Δ` contexts, and
 `ρ` a renaming of de Bruijn indices such that whenever `Γ` assigns the type `B` to the variable
 `x`, the context `Δ` assigns `B` to `ρ x`. If `e` has type `A` in `Γ`, then `e.rename ρ` has
@@ -51,23 +59,13 @@ theorem HasType.rename {exn : Ty} {Γ Δ : List Ty} {e : Term} {A : Ty} (h : Has
     HasType exn Δ (e.rename ρ) A := by
   induction h generalizing Δ ρ with
   | var hx => exact .var (hρ _ _ hx)
-  | lam _ ih =>
-    refine .lam (ih ?_)
-    intro x B hx
-    cases x with
-    | zero => exact hx
-    | succ x => exact hρ x B hx
+  | lam _ ih => exact .lam (ih (rename_lift hρ))
   | app _ _ ihf iha => exact .app (ihf hρ) (iha hρ)
   | num => exact .num
   | mul _ _ iha ihb => exact .mul (iha hρ) (ihb hρ)
   | ifz _ _ _ ihc iht ihe => exact .ifz (ihc hρ) (iht hρ) (ihe hρ)
   | raise _ ih => exact .raise (ih hρ)
-  | tryWith _ _ ih₁ ih₂ =>
-    refine .tryWith (ih₁ hρ) (ih₂ ?_)
-    intro x B hx
-    cases x with
-    | zero => exact hx
-    | succ x => exact hρ x B hx
+  | tryWith _ _ ih₁ ih₂ => exact .tryWith (ih₁ hρ) (ih₂ (rename_lift hρ))
 
 /-- **Weakening.** Let `exn` be the exception type. If `e` has type `A` in the context `Γ`, then
 for every type `B`, the term `e` with every free variable raised by one has type `A` in `Γ`
@@ -75,6 +73,15 @@ extended by a new innermost variable of type `B`. -/
 theorem HasType.weaken {exn : Ty} {Γ : List Ty} {e : Term} {A : Ty} (B : Ty)
     (h : HasType exn Γ e A) : HasType exn (B :: Γ) (e.rename (· + 1)) A := by
   exact h.rename fun _ _ hx => hx
+
+/-- Lifting a substitution under a binder: if `σ x` has type `B` in `Δ` whenever `Γ` assigns `B`
+to `x`, then the same holds from `C :: Γ` to `C :: Δ` for its lift `0 ↦ .var 0`,
+`i + 1 ↦ (σ i).rename (· + 1)`. -/
+private theorem HasType.subst_lift {exn : Ty} {Γ Δ : List Ty} {σ : ℕ → Term} {C : Ty}
+    (hσ : ∀ x B, Γ[x]? = some B → HasType exn Δ (σ x) B) : ∀ x B, (C :: Γ)[x]? = some B →
+      HasType exn (C :: Δ) ((fun | 0 => .var 0 | i + 1 => (σ i).rename (· + 1)) x) B
+  | 0, _, hx => .var hx
+  | x + 1, B, hx => (hσ x B hx).weaken _
 
 /-- **Parallel substitution preserves typing.** Let `exn` be the exception type, `Γ` and `Δ`
 contexts, and `σ` a substitution such that whenever `Γ` assigns the type `B` to the variable
@@ -85,23 +92,13 @@ theorem HasType.subst {exn : Ty} {Γ Δ : List Ty} {e : Term} {A : Ty} (h : HasT
     HasType exn Δ (e.subst σ) A := by
   induction h generalizing Δ σ with
   | var hx => exact hσ _ _ hx
-  | lam _ ih =>
-    refine .lam (ih ?_)
-    intro x B hx
-    cases x with
-    | zero => exact .var hx
-    | succ x => exact (hσ x B hx).weaken _
+  | lam _ ih => exact .lam (ih (subst_lift hσ))
   | app _ _ ihf iha => exact .app (ihf hσ) (iha hσ)
   | num => exact .num
   | mul _ _ iha ihb => exact .mul (iha hσ) (ihb hσ)
   | ifz _ _ _ ihc iht ihe => exact .ifz (ihc hσ) (iht hσ) (ihe hσ)
   | raise _ ih => exact .raise (ih hσ)
-  | tryWith _ _ ih₁ ih₂ =>
-    refine .tryWith (ih₁ hσ) (ih₂ ?_)
-    intro x B hx
-    cases x with
-    | zero => exact .var hx
-    | succ x => exact (hσ x B hx).weaken _
+  | tryWith _ _ ih₁ ih₂ => exact .tryWith (ih₁ hσ) (ih₂ (subst_lift hσ))
 
 /-- **Substitution lemma.** Let `exn` be the exception type. If `b` has type `B` in the context
 `Γ` extended by a new innermost variable of type `A`, and `s` has type `A` in `Γ`, then
