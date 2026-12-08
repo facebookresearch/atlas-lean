@@ -17,5 +17,4 @@ Differential expression analysis of RNA-seq counts models each gene with a negat
 - [Unnormalized Mean Variance](unnormalized-mean-variance.md)
 - [Two Group Wald](two-group-wald.md)
 - [Empirical Local FDR](empirical-local-fdr.md)
-- [Log normal empirical bayes dispersion](log-normal-empirical-bayes-dispersion.md)
 - [Log-normal empirical Bayes shrinkage of negative binomial dispersion](log-normal-empirical-bayes-shrinkage-of-negative-binomial-dispersion.md)
