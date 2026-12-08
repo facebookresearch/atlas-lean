@@ -1,4 +1,4 @@
-# Endomorphisms of free metabelian groups are not always determined by two elements
+# Negation of Shpil'rain's two-element claim for free metabelian groups, as a statement
 
 For a
 natural number $n$, let $M_n = F_n / F_n''$ be the free metabelian group of rank $n$, the quotient
