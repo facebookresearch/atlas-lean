@@ -193152,6 +193152,8 @@
 "WantedExt.Biology.ResourceConsumerGlobalAttractionWanted.growth": "ae82b0d2516e3df1",
 "WantedExt.Biology.ResourceConsumerGlobalAttractionWanted.interaction": "766ad6719a023fde",
 "WantedExt.Biology.ResourceConsumerGlobalAttractionWanted.weightedCompetition": "0984a41e949c6f77",
+"WantedExt.Biology.RestrictionSiteFrequencyWanted.restriction_site_frequency": "36ac3efa6e54aa6c",
+"WantedExt.Biology.RestrictionSiteFrequencyWanted.siteFrequency": "27707394861b8868",
 "WantedExt.Biology.ReverseTimeSISSourceWanted.approximateRatio": "9ced17a291c13c71",
 "WantedExt.Biology.ReverseTimeSISSourceWanted.gridCentroidWeight": "e5937026d949a5f2",
 "WantedExt.Biology.ReverseTimeSISSourceWanted.gridGraph": "84cf63dfe2b6f5ef",

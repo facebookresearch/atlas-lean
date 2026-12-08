@@ -26032,6 +26032,7 @@
   "WantedExt/Biology/ResidualVariationIntoleranceScoreWanted": {"to": "Biology/statistical-genetics", "title": "Gene constraint scores (pLI and LOEUF)"},
   "WantedExt/Biology/ResistanceAcquisitionWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/ResourceConsumerGlobalAttractionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/RestrictionSiteFrequencyWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Sequence recognition"},
   "WantedExt/Biology/ReverseTimeSISSourceWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/ReversibilityClassesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Flux coupling analysis"},
   "WantedExt/Biology/ReversingMyxobacteriaWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains"},
