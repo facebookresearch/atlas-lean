@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
   for histories shorter than `M`.
 * Every learner has external regret at most `M` over `M` rounds of losses in `[0, 1]`, so the path
   mixture lemma with `ε = 1` applies to TreeSwap of every learner, for `treeSwap` and for its
-  learner.
+  learner, and so does its expected form.
 -/
 
 @[expose] public section
@@ -101,5 +101,17 @@ example {K Ξ : Type*} [Fintype K] [DecidableEq K] [Nonempty K] [MeasurableSpace
           ((List.ofFn loss).take t)).weights) loss ≤ T * (1 + 3 / d) :=
   treeSwap_swapRegret_le F hF hLoss A μ R hA M d T hM hd hTmin hTmax 1
     (externalRegret_le_length hLoss A M) seed loss hloss
+
+/-- The expected form with `ε = 1`, for every law of the seed bank. -/
+example {K Ξ : Type*} [Fintype K] [DecidableEq K] [Nonempty K] [MeasurableSpace Ξ]
+    {F : Set (K → ℝ)} (hF : Convex ℝ F) (hLoss : ∀ l ∈ F, ∀ a, l a ∈ Set.Icc (0 : ℝ) 1)
+    (A : Ξ → List (K → ℝ) → Convexity.StdSimplex ℝ K) (μ : Measure Ξ) [IsProbabilityMeasure μ]
+    (R : ℕ → ℝ) (hA : HasExpectedExternalRegret F A μ R) (M d T : ℕ) (hM : 2 ≤ M) (hd : 1 ≤ d)
+    (hTmin : M ^ (d - 1) ≤ T) (hTmax : T ≤ M ^ d) (ν : Measure (Fin d → ℕ → Ξ))
+    [IsProbabilityMeasure ν] :
+    HasExpectedSwapRegret F (treeSwap F hF hLoss A μ R hA M d T hM hd
+      (le_trans (Nat.one_le_pow _ _ (by omega)) hTmin) hTmax).1 ν T (1 + 3 / d) :=
+  treeSwap_hasExpectedSwapRegret F hF hLoss A μ R hA M d T hM hd hTmin hTmax 1
+    (externalRegret_le_length hLoss A M) ν
 
 end MathlibExtTest.GameTheory.TreeSwap
