@@ -760,11 +760,6 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Exists greatest bundle](exists-greatest-bundle.md)
 - [Srev mem](srev-mem.md)
 - [Brev mem](brev-mem.md)
-
-## Related topics
-
-- [Myerson's lemma and revenue equivalence](../myerson-s-lemma-and-revenue-equivalence/README.md): the characterization of incentive-compatible mechanisms used here.
-- [Vickrey–Clarke–Groves mechanisms](../vickrey-clarke-groves-mechanisms/README.md): welfare-maximizing rather than revenue-maximizing mechanisms; for symmetric regular bidders the optimal auction is a second-price auction with a reserve price.
 - [Outside options and the failure of the Coase conjecture](outside-options-and-the-coase-conjecture/README.md)
 - [Sequential veto bargaining](sequential-veto-bargaining/README.md)
 - [Informationally robust multi-good auctions](informationally-robust-multi-good-auctions/README.md)
@@ -777,3 +772,8 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Informationally robust common-value auctions](informationally-robust-common-value-auctions/README.md)
 - [Seller-favorable mechanisms for an additive buyer](seller-favorable-mechanisms-for-an-additive-buyer/README.md)
 - [Pricing mechanisms with unknown demand](pricing-mechanisms-with-unknown-demand/README.md)
+
+## Related topics
+
+- [Myerson's lemma and revenue equivalence](../myerson-s-lemma-and-revenue-equivalence/README.md): the characterization of incentive-compatible mechanisms used here.
+- [Vickrey–Clarke–Groves mechanisms](../vickrey-clarke-groves-mechanisms/README.md): welfare-maximizing rather than revenue-maximizing mechanisms; for symmetric regular bidders the optimal auction is a second-price auction with a reserve price.
