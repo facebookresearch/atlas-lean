@@ -1,6 +1,6 @@
 # Fundamental forms, Theorema Egregium, and Gauss–Bonnet
 
-First and second fundamental forms of embedded surfaces in Euclidean three-space, the Gauss–Codazzi–Mainardi compatibility equations, Gauss's Theorema Egregium, Bonnet's fundamental theorem, local and global Gauss–Bonnet theorems, Poincaré–Hopf index theory, classical global rigidity results, and the round 2-sphere calculation.
+First and second fundamental forms of embedded surfaces in Euclidean three-space, the Gauss–Codazzi–Mainardi compatibility equations, Gauss's Theorema Egregium, Bonnet's fundamental theorem, local and global Gauss–Bonnet theorems, Poincaré–Hopf index theory, and classical global rigidity results.
 
 - [First fundamental form of an embedded surface](first-fundamental-form-of-a-surface.md)
 - [Second fundamental form, shape operator, and curvatures of a surface](second-fundamental-form-and-gauss-map.md)
@@ -13,7 +13,6 @@ First and second fundamental forms of embedded surfaces in Euclidean three-space
 - [Poincaré–Hopf index theorem on closed surfaces](poincare-hopf-index-theorem-on-surfaces.md)
 - [Liebmann's rigidity theorem for constant positive curvature spheres](liebmann-rigidity-of-spheres.md)
 - [Hilbert's theorem on non-immersibility of the hyperbolic plane](hilbert-non-immersibility-of-hyperbolic-plane.md)
-- [Curvature, area, and Gauss–Bonnet on the round 2-sphere of radius R](round-sphere-gaussian-curvature-and-gauss-bonnet.md)
 
 ## Sources
 
