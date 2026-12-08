@@ -15,14 +15,6 @@ The page does not cover regulation, where the enzyme acts, or what becomes of th
 
 Erdal, Birsoy and Unlu (2025) state that in hepatocytes glutamate undergoes oxidative deamination within the mitochondrial matrix by glutamate dehydrogenase (GDH), which converts glutamate to ammonium ions and α-ketoglutarate using either NAD$^+$ or NADP$^+$ as cofactor (section 2.2, Glutamate Degradation).
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 1.4.1.3, glutamate dehydrogenase [NAD(P)+], L-glutamate + H2O + NAD(P)+ = 2-oxoglutarate + NH3 + NAD(P)H + H+, <https://iubmb.qmul.ac.uk/enzyme/EC1/4/1/3.html>.
