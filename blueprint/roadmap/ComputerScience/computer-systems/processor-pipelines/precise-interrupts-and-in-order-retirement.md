@@ -1,0 +1,32 @@
+# Precise interrupts and in-order retirement
+
+An interrupt is precise when the saved state looks as if instructions had executed one at a time up to the interrupted instruction; a reorder buffer lets instructions finish out of order but retire, that is update the architectural state, strictly in program order, which keeps interrupts precise.
+
+**Precise interrupt.** When an interrupt occurs, the process state (program counter, registers and memory) is saved. It is compared with the *sequential architectural model*, a reference execution in which each instruction completes before the next begins. An interrupt is *precise* if the saved process state is consistent with that model, that is, it satisfies:
+
+1. every instruction preceding the one indicated by the saved program counter has executed and modified the process state correctly;
+2. the saved state shows no effect of an instruction following it, as if none of those instructions had executed;
+3. if the interrupt is caused by an exception raised by an instruction of the program, the saved program counter points to that interrupted instruction, which has either completed or not started (which of the two depends on the architecture and the cause).
+
+Otherwise the interrupt is *imprecise*. Smith and Sohi describe the precise state in the same way: the architecturally visible registers and memory that would be present if the sequential execution model were strictly followed and processing were stopped precisely at the interrupted instruction.
+
+**Reorder buffer.** In Smith and Pleszkun's basic method a *reorder buffer* is a circular buffer with head and tail pointers; the entries between head and tail are valid. When an instruction issues it receives the entry at the tail, whose index serves as its tag, and the tail advances modulo the buffer size; the program counter of the instruction is placed in its entry. When an instruction completes, its result and exception conditions are written into its entry, possibly out of program order. When the entry at the head holds a finished instruction, its exceptions are checked: if there are none, its result is written into the register file and the entry is released, which is *committing* or *retiring* the instruction; if there is an exception, issue is stopped and all further writes into the register file are inhibited, and the program counter in the entry becomes part of the saved precise state. Stores are kept precise separately: in the simplest variant a store waits at issue until all earlier instructions are known to be free of exceptions, and in the other a store is held in the store pipeline and released to memory when its dummy entry is removed from the reorder buffer.
+
+In the basic method an instruction that needs a result still held in the reorder buffer cannot issue until that result has been written into the register file. Smith and Pleszkun's variant with *bypass paths* lets such results be used early: an operand designator that matches a destination in the buffer takes the data from the latest matching entry, and older entries with the same destination are inhibited from matching.
+
+**Retirement order.** Because the architectural state is updated only at the head, the committed instructions always form a prefix of the program order, in program order. This is how out-of-order completion, and in superscalar processors speculative execution past predicted branches, keep the outward appearance of sequential execution.
+
+*Boundaries.* Precision is defined relative to the architecture: some instruction sets deliberately allow certain exceptions to be imprecise. Other ways to obtain precise state are in-order completion, a history buffer that saves old values for rollback, and a future file. Smith and Sohi describe two register-renaming methods, a physical register file larger than the logical one with a mapping table, or a reorder buffer whose entries hold the renamed values; with the first, a reorder buffer still holds the control and interrupt information used at commit. The performance costs the sources report for these schemes (for example on CRAY-1S traces) are simulation results, that is empirical estimates, not theorems.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- J. E. Smith and A. R. Pleszkun, "Implementing precise interrupts in pipelined processors", *IEEE Transactions on Computers* 37(5) (1988), 562–573, doi:[10.1109/12.4607](https://doi.org/10.1109/12.4607); open copy on a University of Virginia course page: <https://www.cs.virginia.edu/~evans/greatworks/smith.pdf>. Section I (the three conditions for a precise interrupt, p. 562) and Section III-B (holding stores, the dummy store, pp. 565–566), Section IV ("The Reorder Buffer", pp. 566–567): subsection A (circular buffer with head and tail pointers, tail value as tag, results and exception conditions sent to the entry, in-order writing of results from the head, and, when the head entry carries an exception, stopping issue and inhibiting further writes into the register file), subsection B (stores held at issue, or released to memory when the dummy store is removed from the reorder buffer), subsection C (program counter kept in the entry and saved on an exception at the head) and subsection D ("Bypass Paths": without them a dependent instruction cannot issue until the result is in the register file; with them, only the latest matching entry bypasses); simulation results in later sections are empirical.
+- J. E. Smith and G. S. Sohi, "The microarchitecture of superscalar processors", *Proceedings of the IEEE* 83(12) (1995), 1609–1624, doi:[10.1109/5.476078](https://doi.org/10.1109/5.476078); open author copy (accepted manuscript dated 20 August 1995, section numbering as in the journal): <https://jes.ece.wisc.edu/papers/superscalar.pdf>. Section 1.2 (precise state under the sequential execution model: the state present had processing stopped precisely at the interrupted instruction, so that restart resumes with that instruction; footnote on architectures allowing imprecise states), Section 2 (committing or retiring), Section 3.2 and Fig. 6 (reorder buffer entries reserved and released in FIFO order) and Section 3.5 ("Committing State"): history buffer versus reorder buffer, architectural state updated in sequential program order, and reorder-buffer entries holding the program counter and interrupt conditions used by the commit logic.

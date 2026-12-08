@@ -1,7 +1,7 @@
 # Biology
 
 Mathematical biology: population genetics, phylogenetics, statistical genetics, epidemiology,
-and population dynamics. The [domain library rules](../README.md) and [review guidelines](../../REVIEWING.md) apply;
+and population dynamics. The [domain library rules](../README.md) and [review guidelines](../../docs/contributing/reviewing.md) apply;
 this file records the modeling conventions that make results in different files compatible.
 
 ## Placement
@@ -11,7 +11,7 @@ this file records the modeling conventions that make results in different files 
 | Biological models and their theorems | `Domains/Biology/<Area>/…` |
 | Generic mathematics they need | Mathlib's taxonomy: `MathlibExt/Probability/…`, … |
 | Algorithms with correctness proofs | `CSLibExt/Bioinformatics/…` |
-| Established results whose proof is deferred | `WantedExt/Biology/…`, `WantedExt/Probability/…` |
+| WantedExt holds target statements: established results awaiting Lean proofs, and open problems. | `WantedExt/Biology/…`, `WantedExt/Probability/…` |
 | Tests | the mirror path under `DomainsTest/Biology/` for models; foundation and algorithm tests stay with their library |
 
 Areas: `PopulationGenetics` (with `Admixture/`, `Coalescent/` and `Diffusion/`), `Phylogenetics`,

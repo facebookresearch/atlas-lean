@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.CoprimeFloorPowerDensityErdosProblem1149Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1149, https://www.erdosproblems.com/1149 (status
-PROVED). UnsolvedMath record UM-30007190 (`EP-1149`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007190 (`EP-1149`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Natural density is the repository's `Set.HasDensity`. Compared with the formal-conjectures statement
 `ErdosProblems/1149.lean` (equivalent; no code imported).
