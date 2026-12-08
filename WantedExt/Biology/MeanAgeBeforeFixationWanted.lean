@@ -25,9 +25,7 @@ open scoped Topology
 
 /-- **Mean age before fixation under recurrent mutation.** For `N_e > 0`, `v ≥ 0` and
 `k = 4 * N_e * v < 1`, use the drift `b(p) = -v*p` and per-generation variance
-`a(p) = p*(1-p)/(2*N_e)`. The existing Dirichlet Green function `Φ` specializes to
-`2*u(min p z)*(1-u(max p z))/((1-k)*a(z)*(1-z)^(-k))`, where
-`u(p) = 1-(1-p)^(1-k)` and the scale density on `(0,1)` is `(1-p)^(-k)`.
+`a(p) = p*(1-p)/(2*N_e)`. Here `Φ` is the Dirichlet Green function `greenFunction b a`.
 For `x ∈ (0,1)`, the right-sided limit of `F(p)/Φ(p,x)`, with
 `F(p) = ∫₀¹ Φ(p,z)*Φ(z,x) dz`, is the integral expression below, in generations.
 
