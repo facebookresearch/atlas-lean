@@ -1,8 +1,9 @@
 # Rougher–cleaner circuit with cleaner-tail recycle
 
-In a circuit where a rougher sends a fraction $r_1 \in [0, 1]$ of the valuable material it receives to a cleaner, the cleaner sends a
-fraction $r_2 \in [0, 1]$ of what it receives to the final concentrate, and the cleaner tails return to the rougher feed, the recycle gain
-is $r_1(1 - r_2)$. For positive fresh valuable feed and $r_1(1 - r_2) < 1$, the steady overall recovery is
+Let the fresh valuable-material feed $f_0$ be positive. In a circuit where a rougher sends a fraction $r_1 \in [0, 1]$ of the valuable
+material it receives to a cleaner, the cleaner sends a fraction $r_2 \in [0, 1]$ of what it receives to the final concentrate, and the
+cleaner tails return to the rougher feed, the recycle gain is $r_1(1 - r_2)$. For $r_1(1 - r_2) < 1$, the steady rougher flow is
+uniquely $f_0 / (1 - r_1(1 - r_2))$, which is positive, and the steady overall recovery, the concentrate flow divided by $f_0$, is
 
 $$\frac{r_1 r_2}{1 - r_1(1 - r_2)} \in [0, 1].$$
 
