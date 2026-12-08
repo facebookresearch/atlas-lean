@@ -28286,6 +28286,7 @@
   "WantedExt/InformationTheory/ListDecodingSingletonWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/MacWilliamsIdentityWanted": {"to": "InformationTheory/error-correcting-codes", "title": "MacWilliams identity"},
   "WantedExt/InformationTheory/RandomBinaryGeneratorDistanceWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Asymptotic bounds and linear code existence"},
+  "WantedExt/InformationTheory/TwoComplementFIRWanted": {"to": "InformationTheory/signal-processing", "title": "Fixed-point FIR filters"},
   "WantedExt/InformationTheory/UniversalHashingWanted": {"to": "InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality", "title": "Leftover hash lemma: collision probability of the source"},
   "WantedExt/InformationTheory/VoiceOnsetTimeWanted": {"to": "InformationTheory/quantitative-linguistics", "title": "Speech sounds and contrasts"},
   "WantedExt/LinearAlgebra/CartesianGraphCPCompletionWanted": {"to": "LinearAlgebra/multilinear-algebra", "title": "Cartesian graph regularization for tensor completion"},
