@@ -25982,6 +25982,7 @@
   "WantedExt/Biology/PopulationGenetics/StructuredSweepFixationWanted": {"to": "Biology/detecting-selection", "title": "Sweeps in structured populations"},
   "WantedExt/Biology/PopulationGenetics/TaxonDeletionWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
   "WantedExt/Biology/PopulationGenetics/YuleImmigrationWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
+  "WantedExt/Biology/PositionalInformationWanted": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
   "WantedExt/Biology/PosteriorCausalVariantCountWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/PosteriorGeneticLiabilityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/PosteriorModelPriorConversionWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Bayesian species delimitation under the multispecies coalescent", "folder": "bayesian-species-delimitation"},
