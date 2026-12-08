@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CaseControlCalibration
+import MathlibExt.Probability.Distributions.GaussianTiltCalibration
 
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
