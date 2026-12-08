@@ -7,12 +7,15 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 - [Molecular foundations](molecular-foundations/README.md): amino-acid charge and titration, binding equilibria, membrane partitioning and laboratory measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.
 - [Amino acid products](amino-acid-products/README.md): enzyme steps for making heme, the catecholamines, serotonin and creatine from amino acids.
 - [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
+- [Amino acid and sugar conversions](amino-acid-and-sugar-conversions/README.md): transamination of alanine and aspartate with 2-oxoglutarate, and the conversion of glucose to fructose through sorbitol.
+- [Food energy accounting](food-energy-accounting/README.md): the Atwater general factors for the energy of a food.
 - [Molecular biophysics](molecular-biophysics/README.md): reduced aggregation kinetics and irreversibility inferred from semi-Markov waiting-time statistics.
 - [Nitrogen balance](nitrogen-balance/README.md): nitrogen intake against losses, the intake that gives zero balance, and the nitrogen-to-protein factor.
 - [Spatial biochemistry](spatial-biochemistry/README.md): narrow escape and surface capture, diffusion across a semi-permeable barrier and reaction-controlled droplet exchange.
 - [Biomaterials and transport](biomaterials-and-transport/README.md): polymer networks and swelling, diffusion and release models, responsive materials, and tissue adhesion.
 - [Purine synthesis](purine-synthesis/README.md): enzyme steps of making IMP de novo and by salvage of hypoxanthine.
 - [Immune and nucleic-acid engineering](immune-and-nucleic-acid-engineering/README.md): non-procedural pathway concepts, model-qualified therapeutic findings and structural-nanomedicine research questions.
+- [Glycerolipid synthesis](glycerolipid-synthesis/README.md): net reactions and ATP-equivalent costs of making triacylglycerol and phosphatidylcholine.
 
 ## Routes from foundations to research
 
