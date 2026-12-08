@@ -12,17 +12,13 @@ summing over the $T$-paths that start at $i$, and $U^\pi_M = \lim_{T \to \infty}
 
 The notion is weaker than the usual mixing time of the state distribution: only the expected average payoff has to settle. For stochastic games the R-max analysis uses a one-sided adversarial variant, in which only shortfalls below the long-run value count and the bound must hold against every behaviour of the opponent; it is spelled out on the [fixed-sum stochastic game](fixed-sum-stochastic-game.md) page.
 
-## Depends on
-
-- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Kearns and Singh argue that, without further assumptions on the MDP or the policy, it is not reasonable to expect a learner to approach the asymptotic return of a policy in many fewer steps than its $\varepsilon$-return mixing time, which is why they state their undiscounted bounds in terms of $T$. Kearns and Singh illustrate this with a two-state, one-action chain: from a payoff-$0$ state the chain moves to an absorbing state of positive payoff with a small probability per step, so both the $\varepsilon$-return mixing time and the time needed to approach the asymptotic return are of the order of the expected waiting time.
+
+Statement prerequisites:
+
+- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
 
 ## Sources
 
