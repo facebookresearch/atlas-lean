@@ -4,17 +4,13 @@ In the controlled coefficient construction, let $C_k=\lambda(1+\delta_k)$, where
 
 ## Construction
 
-Each constraint is a continuous norm inequality: synthesis is bounded, and each partial sum is a finite sum of bounded scalar coordinates. The raw unit ball satisfies every constraint because $\|B\|\le1$ and $C_k\ge1$. Conversely, the partial-sum bounds imply $\|\eta\|_{F_a}\le C_1$. The raw unit ball gives absorption, and continuity gives closedness.
+Each constraint is a continuous norm inequality: synthesis is bounded, and each $S_k$ is bounded directly by $\|S_k\eta\|\le\|\eta\|_{F_a}$. The raw unit ball satisfies every constraint because $\|B\|\le1$ and $C_k\ge1$. Conversely, the partial-sum bounds imply $\|\eta\|_{F_a}\le C_1$. The raw unit ball gives absorption, and continuity gives closedness.
 
 ## Depends on
 
 - [Analysis and synthesis operators](../coefficient-spaces/analysis-synthesis-operators.md)
 - [The monotone coordinate basis of the coefficient space](../coefficient-spaces/coefficient-unit-basis-monotone.md)
 - [The gauge of an absorbing disk](../../../../duality-and-weak-topologies/locally-convex-spaces/theory/foundations/disk-gauge.md)
-
-## Proof depends on
-
-- [Coordinate functionals on the coefficient space](../coefficient-spaces/coefficient-coordinate-bound.md)
 
 ## Sources
 

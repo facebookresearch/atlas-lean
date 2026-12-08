@@ -4,15 +4,11 @@ The normed space $F_a$ is complete.
 
 ## Proof sketch
 
-A norm-Cauchy sequence $(\eta^{(r)})$ has Cauchy scalar coordinates by the coordinate bound. Take their limits $\eta_j$. For any $\epsilon>0$, choose $r_0$ so that $\|\eta^{(r)}-\eta^{(r_0)}\|_{F_a}\le\epsilon$ for all sufficiently large $r$, and pass to the limit in each finite prefix. Thus $\|S_k(\eta-\eta^{(r_0)})\|\le\epsilon$ for every $k$. The tail between two prefixes of $\eta$ is consequently bounded by $2\epsilon$ plus the corresponding tail of the convergent series for $\eta^{(r_0)}$. The limiting prefixes are Cauchy in $E$; completeness gives their limit. The uniform prefix estimate then proves norm convergence in $F_a$.
+A norm-Cauchy sequence $(\eta^{(r)})$ has Cauchy scalar coordinates: the difference of consecutive prefixes is $(\eta_j^{(r)}-\eta_j^{(s)})a_j$, whose norm is at most $2\|\eta^{(r)}-\eta^{(s)}\|_{F_a}$, and $\|a_j\|=1$. Take their limits $\eta_j$. For any $\epsilon>0$, choose $r_0$ so that $\|\eta^{(r)}-\eta^{(r_0)}\|_{F_a}\le\epsilon$ for all sufficiently large $r$, and pass to the limit in each finite prefix. Thus $\|S_k(\eta-\eta^{(r_0)})\|\le\epsilon$ for every $k$. The tail between two prefixes of $\eta$ is consequently bounded by $2\epsilon$ plus the corresponding tail of the convergent series for $\eta^{(r_0)}$. The limiting prefixes are Cauchy in $E$; completeness gives their limit. The uniform prefix estimate then proves norm convergence in $F_a$.
 
 ## Depends on
 
 - [The coefficient series space](coefficient-series-space.md)
-
-## Proof depends on
-
-- [Coordinate functionals on the coefficient space](coefficient-coordinate-bound.md)
 
 ## Sources
 

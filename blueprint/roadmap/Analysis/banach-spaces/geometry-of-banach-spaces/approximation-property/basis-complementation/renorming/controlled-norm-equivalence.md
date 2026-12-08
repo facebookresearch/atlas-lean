@@ -1,14 +1,14 @@
 # The controlled norm is equivalent and complete
 
-One has $\|\eta\|_{F_a}/C_1\le\rho(\eta)\le\|\eta\|_{F_a}$. In particular $\rho$ is a norm and the same coefficient space, denoted $F_W$, is Banach.
+Let $\rho=p_W$ be the Minkowski functional of the controlled disk $W$. Then $\|\eta\|_{F_a}/C_1\le\rho(\eta)\le\|\eta\|_{F_a}$. In particular $\rho$ is a norm and the same coefficient space, denoted $F_W$, is Banach.
 
 ## Proof sketch
 
-Use $1\le C_k\le C_1$ and $\|B\|\le1$. The maximum/supremum formula is homogeneous and subadditive; the lower bound gives nondegeneracy. Equivalent norms preserve completeness.
+The two inclusions $B_{F_a}\subseteq W\subseteq C_1 B_{F_a}$ give the inequalities by taking the infimum over $t>0$ with $\eta\in tW$. Convexity and balancedness make $p_W$ a seminorm, and the lower bound makes it a norm. Equivalence of norms then gives completeness.
 
 ## Depends on
 
-- [Explicit formula for the controlled gauge](explicit-controlled-gauge.md)
+- [The controlled renorming disk](controlled-renorming-disk.md)
 
 ## Proof depends on
 

@@ -4,18 +4,18 @@ The map $A:E\to F_W$ satisfies $\rho(Ax)=\|x\|$.
 
 ## Proof sketch
 
-The synthesis term gives $\rho(Ax)\ge\|BAx\|=\|x\|$. The controlled expansion gives $\|S_k(Ax)\|\le C_k\|x\|$ for each individual partial sum, so every term in the explicit gauge is at most $\|x\|$.
+For $t>0$, $Ax\in tW$ implies $\|BAx\|\le t$ and hence $\|x\|\le t$. Conversely, if $\|x\|\le t$, synthesis has norm at most $t$ and every prefix has norm at most $tC_k$ by the controlled expansion. Thus $Ax\in tW$. Taking the infimum over $t>0$ proves the isometry.
 
 ## Depends on
 
 - [Analysis and synthesis operators](../coefficient-spaces/analysis-synthesis-operators.md)
-- [Explicit formula for the controlled gauge](explicit-controlled-gauge.md)
+- [The controlled renorming disk](controlled-renorming-disk.md)
 - [The controlled norm is equivalent and complete](controlled-norm-equivalence.md)
 
 ## Proof depends on
 
 - [The analysis–synthesis splitting](../coefficient-spaces/analysis-synthesis-splitting.md)
-- [Uniform norm bounds for global prefixes](../approximating-operators/global-prefix-operator-bound.md)
+- [A controlled normalized identity expansion](../approximating-operators/controlled-rank-one-identity-expansion.md)
 
 ## Sources
 

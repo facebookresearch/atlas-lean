@@ -12,4 +12,4 @@ For a nearby dense point $y$, use $\|U_nx-x\|\le(C+1)\|x-y\|+\|U_ny-y\|$, and ch
 
 ## Sources
 
-- J. Mujica and D. M. Vieira, Schauder bases and the bounded approximation property in separable Banach spaces, Studia Mathematica 196(1) (2010), 1–12 — [source edition](https://doi.org/10.4064/sm196-1-1), Theorem 1.2 proof, printed p. 4; explicit dense-set estimate.
+- Carl de Boor, [course text for Math/CS 717](https://pages.cs.wisc.edu/~deboor/717/book/5.pdf), Chapter V, Bounded Pointwise Convergence Theorem, pp. 84–85 (apply with the limiting operator equal to the identity).

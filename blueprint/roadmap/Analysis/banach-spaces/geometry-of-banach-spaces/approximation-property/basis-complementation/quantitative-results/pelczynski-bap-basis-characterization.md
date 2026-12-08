@@ -15,10 +15,10 @@ The forward direction follows from the sharp theorem. In the reverse direction, 
 ## Proof depends on
 
 - [Sharp quantitative basis complementation](sharp-bap-basis-complementation.md)
-- [BAP passes to bounded isometric complements](bap-bounded-complement-permanence.md)
 - [BAP is invariant under Banach isomorphisms](../../bap-linear-isomorphism-invariance.md)
 - [A Schauder basis gives BAP](../../schauder-basis-implies-bap.md)
 
 ## Sources
 
-- J. Mujica and D. M. Vieira, Schauder bases and the bounded approximation property in separable Banach spaces, Studia Mathematica 196(1) (2010), 1–12 — [source edition](https://doi.org/10.4064/sm196-1-1), Introduction p1 and Theorem 1.2; reverse from the existing bounded basis projections.
+- Jorge Mujica and Daniela M. Vieira, *Schauder bases and the bounded approximation property in separable Banach spaces*, Studia Mathematica 196(1) (2010), 1–12, [DOI 10.4064/sm196-1-1](https://doi.org/10.4064/sm196-1-1), Introduction, p. 1, and Theorem 1.2, p. 2.
+- Ju Myung Kim and Bentuo Zheng, *History, Developments and Open Problems on Approximation Properties*, Mathematics 8(7) (2020), article 1117, [DOI 10.3390/math8071117](https://doi.org/10.3390/math8071117), §1, Theorem 2, p. 2 (both implications in the separable setting).

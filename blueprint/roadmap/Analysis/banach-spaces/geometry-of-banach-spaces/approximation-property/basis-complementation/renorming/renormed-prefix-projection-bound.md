@@ -4,7 +4,7 @@ Each canonical projection on $F_W$ satisfies $\|T_k\|\le C_k=\lambda(1+\delta_k)
 
 ## Proof sketch
 
-For a truncation $T_k\eta$, synthesis equals $S_k\eta$, whose norm is at most $C_k\rho(\eta)$. If $\ell\le k$, its $\ell$th partial sum is $S_\ell\eta$, so the normalized gauge term is at most $\rho(\eta)\le C_k\rho(\eta)$. If $\ell>k$, that partial sum is $S_k\eta$, and division by $C_\ell\ge1$ gives the same upper bound. Take the maximum and supremum in the gauge.
+For $\eta\in W$, $BT_k\eta=S_k\eta$ has norm at most $C_k$. If $\ell\le k$, then $S_\ell T_k\eta=S_\ell\eta$ has norm at most $C_\ell\le C_k C_\ell$; if $\ell>k$, this prefix equals $S_k\eta$ and has norm at most $C_k\le C_k C_\ell$. Consequently $T_kW\subseteq C_kW$. Applying the defining infimum of the gauge gives $p_W(T_k\eta)\le C_k p_W(\eta)$.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ For a truncation $T_k\eta$, synthesis equals $S_k\eta$, whose norm is at most $C
 
 ## Proof depends on
 
-- [Explicit formula for the controlled gauge](explicit-controlled-gauge.md)
+- [The controlled renorming disk](controlled-renorming-disk.md)
 
 ## Sources
 

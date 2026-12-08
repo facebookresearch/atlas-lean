@@ -4,7 +4,7 @@ The coordinate unit vectors form a normalized monotone Schauder basis of $F_a$. 
 
 ## Proof sketch
 
-Each unit vector has norm one. Truncation cannot increase the supremum of partial sums. For an element of $F_a$, the tail supremum tends to zero by the Cauchy criterion for its ordered series, so truncations converge in norm. The coordinates are bounded and biorthogonal, giving uniqueness.
+Each unit vector has norm one. Truncation cannot increase the supremum of partial sums. For an element of $F_a$, the tail supremum tends to zero by the Cauchy criterion for its ordered series, so truncations converge in norm. Each coordinate is continuous because its scalar multiple of the corresponding unit vector in $E$ is the difference of two consecutive partial sums. Applying each coordinate to an expansion gives uniqueness.
 
 ## Depends on
 
@@ -14,7 +14,6 @@ Each unit vector has norm one. Truncation cannot increase the supremum of partia
 ## Proof depends on
 
 - [Completeness of the coefficient series space](coefficient-series-space-completeness.md)
-- [Coordinate functionals on the coefficient space](coefficient-coordinate-bound.md)
 
 ## Sources
 

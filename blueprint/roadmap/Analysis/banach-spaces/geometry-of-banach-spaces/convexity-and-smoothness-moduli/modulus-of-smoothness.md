@@ -1,10 +1,13 @@
 # The modulus of smoothness
 
-For t≥0 set $rho_E(t)=\sup(\{0\} union \{(||x+ty||+||x−ty||)/2−1:||x||=||y||=1\})$, using real scalar t even when E is complex. The inserted0 handles the zero space. The set is bounded and0≤rho_E(t)≤t.
+Let $E$ be a nonzero real or complex Banach space. Its modulus of smoothness,
+for a nonnegative real parameter $t$, is
 
-## Construction
+$$\rho_E(t)=\tfrac12\sup\{\|x+y\|+\|x-y\|-2:\ \|x\|=1,\ \|y\|\le t\}.$$
 
-The norm triangle inequality gives the upper bound t; convexity gives each unit-pair deficit nonnegative. Taking the supremum of the inserted-zero set gives a finite real value.
+For a complex space the same formula applies to the underlying real Banach
+space. At $t=0$ the only admissible $y$ is zero and the unit sphere is
+nonempty.
 
 ## Depends on
 
@@ -12,4 +15,4 @@ The norm triangle inequality gives the upper bound t; convexity gives each unit-
 
 ## Sources
 
-- The mathlib community, Mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Basic.lean), triangle inequality and scalar norm identity.
+- T. Bonesky, K. S. Kazimierski, P. Maass, F. Schöpfer and T. Schuster, [Minimization of Tikhonov functionals in Banach spaces](https://doi.org/10.1155/2008/192679), *Abstract and Applied Analysis* (2008), Article 192679, §2.1, equation (2.3), printed p. 3.

@@ -1,22 +1,26 @@
 # A controlled normalized identity expansion
 
-For a nonzero separable real or complex Banach space with $\lambda$-BAP, the global construction provides unit vectors $(a_j)$ and bounded scalar functionals $(\phi_j)$ such that $x=\sum_{j=1}^{\infty}\phi_j(x)a_j$ in the given order and $\|\sum_{j=1}^k\phi_j(\cdot)a_j\|\le\lambda(1+\delta_k)$. Here $\delta_k$ is positive, nonincreasing and tends to zero.
+Let $E$ be a nonzero separable real or complex Banach space with $\lambda$-BAP,
+where $\lambda\ge1$. For every $\epsilon>0$ there exist unit vectors $a_j\in E$,
+nonzero bounded scalar functionals $\phi_j\in E^*$, and a positive nonincreasing
+sequence $\delta_k\to0$ with $\delta_1=\epsilon/\lambda$, such that
 
-## Proof sketch
+$$x=\sum_{j=1}^{\infty}\phi_j(x)a_j\qquad (x\in E)$$
 
-Substitute the normalized rank-at-most-one factorizations into the ordered operator expansion and its uniform prefix bound.
+in the given order, and the partial-sum operators satisfy
+
+$$\left\|\sum_{j=1}^k\phi_j(\mathord\cdot)a_j\right\|\le\lambda(1+\delta_k)
+\qquad (k\ge1).$$
 
 ## Depends on
 
-- [Normalized factorization of rank-at-most-one maps](unit-vector-rank-one-factorization.md)
 - [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
-- [Indexing positive finite blocks](positive-block-indexing.md)
 
 ## Proof depends on
 
-- [Convergence of the ordered rank-one expansion](ordered-rank-one-series-convergence.md)
-- [Uniform norm bounds for global prefixes](global-prefix-operator-bound.md)
+- [A bounded approximating sequence from separable BAP](separable-lambda-bap-approximating-sequence.md)
+- [A finite identity splitting with controlled head and tail](../finite-rank-splitting/near-bicontractive-finite-rank-splitting.md)
 
 ## Sources
 
-- J. Mujica and D. M. Vieira, Schauder bases and the bounded approximation property in separable Banach spaces, Studia Mathematica 196(1) (2010), 1–12 — [source edition](https://doi.org/10.4064/sm196-1-1), Theorem 1.2, printed p. 5.
+- J. Mujica and D. M. Vieira, *Schauder bases and the bounded approximation property in separable Banach spaces*, Studia Mathematica 196(1) (2010), 1–12 — [published edition](https://doi.org/10.4064/sm196-1-1), proof of Theorem 1.2, printed p. 4 for the tolerance schedule and p. 5 for the ordered rank-one expansion and partial-sum bound.
