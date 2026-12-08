@@ -1,3 +1,5 @@
 # Carbohydrate conversions
 
-Net reactions that turn sugars and related compounds into intermediates of the central pathways, each summed from enzyme steps printed by the IUBMB enzyme list. The pages do not cover rates or regulation.
+Reactions of single enzymes on sugars and related compounds, each as the IUBMB enzyme list prints it under its EC number. The pages do not cover rates or regulation.
+
+- [Reaction of lactase](lactase-reaction.md)
