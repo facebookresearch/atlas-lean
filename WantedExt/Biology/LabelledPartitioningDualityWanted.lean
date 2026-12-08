@@ -118,13 +118,18 @@ noncomputable def independentLabels {S E : Type*} [Fintype S] [DecidableEq S] [M
     (σ : LabelledPartition S E) : ℝ :=
   ∫ v, F ⟨σ.1, v⟩ ∂Measure.pi (fun A : σ.1.parts => Y t (σ.2 A))
 
-/-- Transition kernels of a time-homogeneous conservative Markov process. -/
+/-- Markov semigroup of kernels: `K 0` is the identity kernel, `K t` is a Markov kernel for every
+`t ≥ 0`, and `K (s + t)` is `K s` followed by `K t` (Chapman–Kolmogorov) for all `s, t ≥ 0`.
+Values at negative times are not constrained. -/
 def IsMarkovSemigroup {Z : Type*} [MeasurableSpace Z] (K : ℝ → Kernel Z Z) : Prop :=
   K 0 = Kernel.id ∧ (∀ t, 0 ≤ t → IsMarkovKernel (K t)) ∧
     ∀ s t, 0 ≤ s → 0 ≤ t → K (s + t) = Kernel.comp (K t) (K s)
 
-/-- Feller continuity and stochastic continuity on bounded continuous observables,
-with preservation and strong continuity on functions vanishing at infinity. -/
+/-- A Markov semigroup `Y` of kernels on `E` (identity at time `0`, Markov kernels at times
+`t ≥ 0`, Chapman–Kolmogorov) that, for bounded continuous `f`, makes `y ↦ ∫ f dY_t(y)` continuous
+for each `t ≥ 0` and has `∫ f dY_t(y) → f(y)` as `t → 0⁺` for each `y`; that maps bounded
+continuous functions vanishing at infinity to functions vanishing at infinity; and that is
+strongly continuous on them (`sup_y |∫ f dY_t(y) − f(y)| → 0` as `t → 0⁺`). -/
 def IsFellerSemigroup {E : Type*} [TopologicalSpace E] [MeasurableSpace E]
     (Y : ℝ → Kernel E E) : Prop :=
   IsMarkovSemigroup Y ∧
@@ -138,10 +143,16 @@ def IsFellerSemigroup {E : Type*} [TopologicalSpace E] [MeasurableSpace E]
       ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
         ∀ t : ℝ, 0 ≤ t → t < δ → ∀ y, ‖(∫ z, f z ∂Y t y) - f y‖ < ε
 
-/-- The first-event equation for the labelled process. The total event rate is the
-number of current blocks times the sum of partition rates. Every block/partition pair
-occurs in the sum, including events that leave the unlabelled partition unchanged.
-This is the transition-law version of Definition 3.6 and Appendix A. -/
+/-- `K` is a Markov semigroup of kernels on labelled partitions satisfying the first-event
+equation. For `t ≥ 0`, every labelled partition `σ` and every bounded measurable `F`, let `λ` be
+the number of blocks of `σ` times the sum of all partition rates. Then
+`∫ F dK_t(σ) = e^{-λ t} 𝔼_t F(σ) + ∫_0^t e^{-λ s} 𝔼_s G_{t-s}(σ) ds`, with the integrand
+integrable on `[0, t]`. Here `𝔼_s` moves the label of each block independently by `Y s` and keeps
+the partition. `G_r(η)` is the sum, over blocks `A` of `η` and partitions `B`, of
+`ρ B ∫ F dK_r(η')`, where `η'` is `η` with `A` split by `B`: the piece in the block of `B`
+containing `i` keeps `A`'s label and the other pieces get `empty`. Every block/partition pair
+counts, including events that leave the unlabelled partition unchanged. This is the
+transition-law version of Definition 3.6 and Appendix A. -/
 def IsLabelledPartitioningProcess {S E : Type*} [Fintype S] [DecidableEq S]
     [MeasurableSpace E] (i : S) (empty : E) (ρ : Partition S → ℝ)
     (Y : ℝ → Kernel E E) (K : ℝ → Kernel (LabelledPartition S E) (LabelledPartition S E)) :
@@ -158,9 +169,8 @@ def IsLabelledPartitioningProcess {S E : Type*} [Fintype S] [DecidableEq S]
         (∫ τ, F τ ∂K t σ) = Real.exp (-rate * t) * independentLabels Y t F σ +
           ∫ s in Set.Icc 0 t, integrand s
 
-/-- A bounded continuous vector observable in the strong infinitesimal-generator domain.
-The uniform difference-quotient condition specifies the domain rather than assuming
-any duality or generator identity for the population process. -/
+/-- `f` and `q` are bounded continuous and `(∫ f dY_t(y) − f(y)) / t → q(y)` uniformly in `y` as
+`t → 0⁺`, that is, `f` lies in the strong generator domain of `Y` with generator value `q`. -/
 def InGeneratorDomain {E V : Type*} [TopologicalSpace E] [MeasurableSpace E]
     [NormedAddCommGroup V] [NormedSpace ℝ V]
     (Y : ℝ → Kernel E E) (f q : E → V) : Prop :=
