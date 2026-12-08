@@ -98,6 +98,23 @@ noncomputable def ons_maskWeightedPhaseBucketN
 
 /-! ## B. Two-bucket identities -/
 
+/-- Two-bucket split of the sum of a complex-valued function `f` over a finite type `β`, for
+decidable predicates `P` and `Q` on `β`: if the terms satisfying both `P` and `Q` sum to `0`, and
+the terms satisfying `P` but not `Q` have the same sum as those satisfying `Q` but not `P`, then
+the full sum is twice the `P`-but-not-`Q` sum plus the sum over terms satisfying neither. -/
+private lemma ons_sum_eq_two_bucket_of_both_zero_of_symm
+    {β : Type*} [Fintype β] (P Q : β → Prop) [DecidablePred P] [DecidablePred Q] (f : β → ℂ)
+    (hboth : ∑ d with P d ∧ Q d, f d = 0)
+    (hsymm : ∑ d with P d ∧ ¬ Q d, f d = ∑ d with Q d ∧ ¬ P d, f d) :
+    ∑ d, f d = 2 * ∑ d with P d ∧ ¬ Q d, f d + ∑ d with ¬ P d ∧ ¬ Q d, f d := by
+  have hset : Finset.univ.filter (fun d => Q d ∧ ¬ P d) =
+      Finset.univ.filter (fun d => ¬ P d ∧ Q d) := by
+    ext d
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact and_comm
+  rw [hset] at hsymm
+  linear_combination ons_sum_split_by_two P Q f + hboth - hsymm
+
 lemma ons_KWmatWeightedPhase_loopSum_two_bucket
     {L : ℕ} [NeZero L] [Fact (2 < L)] {n : ℕ}
     (weight : Sym2 (ZMod L × ZMod L) → ℂ)
@@ -107,29 +124,13 @@ lemma ons_KWmatWeightedPhase_loopSum_two_bucket
       ons_loopWeight (ons_KWmatWeightedPhase L weight omega
         (ons_spinPhase L a) (ons_spinPhase L b)) d) =
       2 * ons_weightedPhaseBucketE L weight omega a b e n +
-        ons_weightedPhaseBucketN L weight omega a b e n := by
-  let M := ons_KWmatWeightedPhase L weight omega
-    (ons_spinPhase L a) (ons_spinPhase L b)
-  let P : (Fin (n + 1) → ons_Dart L) → Prop := fun d => ∃ i, d i = e
-  let Q : (Fin (n + 1) → ons_Dart L) → Prop := fun d =>
-    ∃ j, d j = ons_dartRev L e
-  have hsplit := ons_sum_split_by_two P Q (fun d => ons_loopWeight M d)
-  have hboth := ons_loopSum_KWmatWeightedPhase_both_zero
-    n weight omega homega a b e
-  have hsymm := ons_loopSum_KWmatWeightedPhase_symm
-    (L := L) (n := n + 1) weight omega homega a b e
-  have hset :
-      Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
-        (∃ i, d i = ons_dartRev L e) ∧ ¬ ∃ j, d j = e) =
-      Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
-        ¬ (∃ i, d i = e) ∧ ∃ j, d j = ons_dartRev L e) := by
-    ext d
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact and_comm
-  rw [hset] at hsymm
-  simp only [P, Q, M] at hsplit
-  unfold ons_weightedPhaseBucketE ons_weightedPhaseBucketN
-  linear_combination hsplit + hboth - hsymm
+        ons_weightedPhaseBucketN L weight omega a b e n :=
+  ons_sum_eq_two_bucket_of_both_zero_of_symm
+    (fun d : Fin (n + 1) → ons_Dart L => ∃ i, d i = e) (fun d => ∃ j, d j = ons_dartRev L e)
+    (ons_loopWeight (ons_KWmatWeightedPhase L weight omega
+      (ons_spinPhase L a) (ons_spinPhase L b)))
+    (ons_loopSum_KWmatWeightedPhase_both_zero n weight omega homega a b e)
+    (ons_loopSum_KWmatWeightedPhase_symm (L := L) (n := n + 1) weight omega homega a b e)
 
 lemma ons_KWmatWeightedPhase_mask_loopSum_two_bucket
     {L : ℕ} [NeZero L] [Fact (2 < L)] {n : ℕ}
@@ -144,29 +145,14 @@ lemma ons_KWmatWeightedPhase_mask_loopSum_two_bucket
         (ons_maskMatrix forbidden (ons_KWmatWeightedPhase L weight omega
           (ons_spinPhase L a) (ons_spinPhase L b))) d) =
       2 * ons_maskWeightedPhaseBucketE L weight omega a b forbidden e n +
-        ons_maskWeightedPhaseBucketN L weight omega a b forbidden e n := by
-  let M := ons_maskMatrix forbidden (ons_KWmatWeightedPhase L weight omega
-    (ons_spinPhase L a) (ons_spinPhase L b))
-  let P : (Fin (n + 1) → ons_Dart L) → Prop := fun d => ∃ i, d i = e
-  let Q : (Fin (n + 1) → ons_Dart L) → Prop := fun d =>
-    ∃ j, d j = ons_dartRev L e
-  have hsplit := ons_sum_split_by_two P Q (fun d => ons_loopWeight M d)
-  have hboth := ons_loopSum_KWmatWeightedPhase_mask_both_zero
-    n weight omega homega a b forbidden hforbidden e
-  have hsymm := ons_loopSum_KWmatWeightedPhase_mask_symm
-    (L := L) (n := n + 1) weight omega homega a b
-    forbidden hforbidden e
-  have hset :
-      Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
-        (∃ i, d i = ons_dartRev L e) ∧ ¬ ∃ j, d j = e) =
-      Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
-        ¬ (∃ i, d i = e) ∧ ∃ j, d j = ons_dartRev L e) := by
-    ext d
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact and_comm
-  rw [hset] at hsymm
-  simp only [P, Q, M] at hsplit
-  unfold ons_maskWeightedPhaseBucketE ons_maskWeightedPhaseBucketN
-  linear_combination hsplit + hboth - hsymm
+        ons_maskWeightedPhaseBucketN L weight omega a b forbidden e n :=
+  ons_sum_eq_two_bucket_of_both_zero_of_symm
+    (fun d : Fin (n + 1) → ons_Dart L => ∃ i, d i = e) (fun d => ∃ j, d j = ons_dartRev L e)
+    (ons_loopWeight (ons_maskMatrix forbidden (ons_KWmatWeightedPhase L weight omega
+      (ons_spinPhase L a) (ons_spinPhase L b))))
+    (ons_loopSum_KWmatWeightedPhase_mask_both_zero
+      n weight omega homega a b forbidden hforbidden e)
+    (ons_loopSum_KWmatWeightedPhase_mask_symm (L := L) (n := n + 1) weight omega homega a b
+      forbidden hforbidden e)
 
 end StatMech.Onsager
