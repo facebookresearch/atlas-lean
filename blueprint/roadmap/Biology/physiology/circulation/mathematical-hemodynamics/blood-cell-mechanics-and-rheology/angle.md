@@ -1,3 +1,4 @@
 # Angle
 
-Angle between outward normals of the two incident triangles, zero for coplanar faces.
+Unoriented angle, in `[0, π]`, between the normals of the two triangles incident to the edge
+(outward normals for a valid membrane).
