@@ -21,7 +21,8 @@ into detail.
 - [BLUEPRINT.md](BLUEPRINT.md): building and maintaining the dependency
   explorer, and the rules for the graph.
 - [cards.md](cards.md): cards, the wiki's reading level.
-- [mathgraph-import.md](mathgraph-import.md): importing pages from mathgraph.
+- [mathgraph-import.md](mathgraph-import.md): the retired mathgraph importer,
+  and the map of the pages it imported.
 - [mathlib-layer.md](mathlib-layer.md): the Mathlib layer of the dependency
   graph.
 - [mathlib-pages.md](mathlib-pages.md): the website's pages for Mathlib.

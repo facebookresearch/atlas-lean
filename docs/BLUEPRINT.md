@@ -323,8 +323,9 @@ disposable checkout, and after reviewing any untracked files there, restore
 makes), and the wiki tests fail on a committed row that carries them.
 - `scripts/wiki-sync.json` and `blueprint/atlas.json`, which change only as
   [Maintaining articles](#maintaining-articles) describes.
-- `scripts/mathgraph-map.jsonl`, to which `import_mathgraph.py` appends a line
-  for each page it imports ([mathgraph-import.md](mathgraph-import.md#the-map)).
+- `scripts/mathgraph-map.jsonl`, to which the retired mathgraph importer
+  appended a line for each page it imported
+  ([mathgraph-import.md](mathgraph-import.md#the-map)).
 
 Each annotation has an `id` (`af_` and 24 hex digits) that is unique and never
 changes; `autoform work` refuses an unfinished formalizable leaf without one,
@@ -423,7 +424,7 @@ python -m unittest \
   scripts.test_generate_wiki_docstrings \
   scripts.test_sync_wiki \
   scripts.test_graph_batch \
-  scripts.test_import_mathgraph \
+  scripts.test_check_mathgraph_map \
   scripts.test_extract_v2_lean_dependencies \
   scripts.test_extract_mathlib_graph \
   scripts.test_check_blueprint_site_navigation \
@@ -1369,8 +1370,8 @@ heads that may be batches, and one landed otherwise is not seen.
 
 A page may state a Mathlib declaration instead of an ATLAS one when the wiki
 needs a result or concept that only Mathlib proves: for a card, as a
-prerequisite a planned page lists, or as an entry of a reviewed mathgraph
-manifest ([mathgraph-import.md](mathgraph-import.md)). Its annotation, in its
+prerequisite a planned page lists, or, formerly, as an entry of a reviewed
+mathgraph manifest ([mathgraph-import.md](mathgraph-import.md)). Its annotation, in its
 subject's links file like every other ([Placing pages](#placing-pages)), names
 Mathlib's repository in its Lean link and says so in Autoform's extension:
 
@@ -1456,8 +1457,8 @@ updates the row in the same change.
 
 ### Pages imported from mathgraph
 
-`scripts/import_mathgraph.py` adds pages adapted from mathgraph, Jack McCarthy's
-graph of textbook results, from a manifest reviewed row by row
+`scripts/import_mathgraph.py`, now retired, added pages adapted from mathgraph,
+Jack McCarthy's graph of textbook results, from a manifest reviewed row by row
 ([mathgraph-import.md](mathgraph-import.md)): planned pages, and pages credited
 to a Mathlib declaration ([Mathlib-credited pages](#mathlib-credited-pages)).
 The annotation of such a page records its origin under `org.atlas-wiki` as
@@ -1468,13 +1469,13 @@ in `"pending": [{"key": "<mathgraph key>", "kind": "statement" | "proof",
 Such a planned page is then a [node still to expand](#nodes-still-to-expand): it
 carries `not_ready`, and its `## Expansion` section names the prerequisites a
 good expansion links. A Mathlib-credited page has no pending entries, no
-`not_ready` and no `## Expansion`. The importer never edits a page it imported
-again. An editor who links a prerequisite under `## Depends on` or
+`not_ready` and no `## Expansion`. The importer never edited a page it had
+imported. An editor who links a prerequisite under `## Depends on` or
 `## Proof depends on` removes its entry in the same change, and `## Expansion`
 and `not_ready` with the last one; no tool makes or checks that edit. After the
 import a page is edited like any other; `scripts/mathgraph-map.jsonl` keeps the
-digests of mathgraph's text, so that a later release can tell what a later
-mathgraph revision changed.
+digests of mathgraph's text, so that what a later mathgraph revision changed can
+still be told.
 
 ## Page chrome
 
@@ -1502,11 +1503,9 @@ receipt of that commit and with or without card data
 starts on every PR too, but its first job, `decide whether to build`, lets the
 build run only when the PR's merge commit changes, compared with its first
 parent, what builds and checks the site: the scripts its jobs run and their
-tests, `scripts/check_public_references.py`, which the importer imports, the
-site configuration (`mkdocs.yml`, `theme/`, `hooks/`), the documents the build
-reads (`docs/mathgraph-import.md`, whose JSON schemas a test of the importer
-compares with the importer's, and `docs/mathlib-layer.md`, which the Mathlib
-layer job copies into its artifact), the workflows, which its tests read,
+tests, the site configuration (`mkdocs.yml`, `theme/`, `hooks/`), the document
+the build reads (`docs/mathlib-layer.md`, which the Mathlib layer job copies
+into its artifact), the workflows, which its tests read,
 `.github/autoform-ref`, the toolchain pins (`lean-toolchain`,
 `lake-manifest.json`, `lakefile.toml`, or a `lakefile.lean`, which Lake would
 prefer), or a Python toolchain file uv would read from the root
