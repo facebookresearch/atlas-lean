@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/synchronization-and-collective-motion/state.md"}], "id": "af_b8dc56e529d1cc71352164b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.VicsekModelWanted.State"}}]}
