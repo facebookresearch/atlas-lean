@@ -3334,6 +3334,7 @@
   "CSLibExt/AutomatedReasoning/EssentiallyUninterpreted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
   "CSLibExt/Algorithms/Simulation/SelectBest": {"to": "ComputerScience/randomized-algorithms", "title": "Monte Carlo estimation"},
   "CSLibExt/AutomatedReasoning/StringConstraints": {"to": "TheoryOfComputation/decision-procedures", "title": "String constraints and word equations"},
+  "CSLibExt/AutomatedReasoning/StringConstraints/RecompressionRuns": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "CSLibExt/AutomatedReasoning/TheoryPurification": {"to": "TheoryOfComputation/decision-procedures", "title": "First-order theory purification"},
   "CSLibExt/AutomatedReasoning/WordEquationAlgorithms/CombineWordEquations": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "CSLibExt/AutomatedReasoning/WordEquationAlgorithms/ContextUnification": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
