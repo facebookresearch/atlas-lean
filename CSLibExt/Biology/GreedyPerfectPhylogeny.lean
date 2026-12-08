@@ -110,10 +110,6 @@ private theorem mem_carriers {C S : Type} [DecidableEq S] {k : ℕ}
     x ∈ carriers M A q ↔ x ∈ A ∧ M x q.1 = q.2 :=
   Finset.mem_filter
 
-/-- A strict subset is a subset. -/
-private theorem ssubset_subset {C : Type} {s t : Finset C} (h : s ⊂ t) : s ⊆ t :=
-  (Finset.ssubset_iff_subset_ne.mp h).1
-
 /-- Carriers in `A` lie in `A`. -/
 private theorem carriers_subset {C S : Type} [DecidableEq S] {k : ℕ}
     (M : C → Fin k → S) (A : Finset C) (q : Fin k × S) : carriers M A q ⊆ A :=
@@ -234,7 +230,7 @@ private theorem parent_exists {C : Type} [Fintype C]
   have hndis : ¬Disjoint E E' := by
     intro hdis
     obtain ⟨x, hx⟩ := hOne
-    exact (Finset.disjoint_left.mp hdis (ssubset_subset hEmem.2 hx) (ssubset_subset hOE' hx))
+    exact (Finset.disjoint_left.mp hdis (hEmem.2.subset hx) (hOE'.subset hx))
   rcases hpairs E hEmem.1 E' hE' with hsub | hsub | hdis
   · exact hsub
   · have heq : E' = E := Finset.eq_of_subset_of_card_le hsub hle
@@ -295,18 +291,19 @@ private theorem transition_edge {C S : Type} [Fintype C] [DecidableEq S] {k : �
     · exact hcon
     · have hσQ'j : σ₀ Q' q.1 = q.2 := by
         have hpp : σ₀ P' q.1 = σ₀ Q' q.1 :=
-          hpersist Q' hQ'H P' hP'H (ssubset_subset hP'Q'ss) q.1 hcon
+          hpersist Q' hQ'H P' hP'H (hP'Q'ss.subset) q.1 hcon
         rw [hσP'] at hpp
         exact hpp.symm
       have hQ'mem : Q' ∈ H₀.filter fun E => c ∈ E ∧ σ₀ E q.1 = q.2 := by
         rw [Finset.mem_filter]
-        exact ⟨hQ'H, ssubset_subset hP'Q'ss hcP', hσQ'j⟩
+        exact ⟨hQ'H, hP'Q'ss.subset hcP', hσQ'j⟩
       have hle : Q'.card ≤ P'.card := hmax Q' hQ'mem
       have hlt : P'.card < Q'.card := Finset.card_lt_card hP'Q'ss
       omega
   exact ⟨Q', P', hP'H, hcP', hP'O, hσP', ⟨hQ'H, hP'H', hP'Q'ss, himm⟩, hσQ'⟩
 
-/-- Whole-matrix carriers of edited states are phylogeny clusters below the root. -/
+/-- Given a zero-root perfect phylogeny, nonempty whole-matrix carriers of edited states
+are phylogeny clusters strictly below the root. -/
 private theorem phy_carriers_mem {C S : Type} [Fintype C] [DecidableEq S] {k : ℕ}
     (M : C → Fin k → S) (s₀ : S) (H₀ : Finset (Finset C)) (σ₀ : Finset C → Fin k → S)
     (hier : IsHierarchy Finset.univ H₀) (valid : ValidStates M s₀ H₀ σ₀)
@@ -336,7 +333,8 @@ private theorem phy_carriers_mem {C S : Type} [Fintype C] [DecidableEq S] {k : �
     rw [heq] at hσO
     exact hne₀ (hσO.symm.trans (valid.1 q.1))
 
-/-- Whole-matrix carriers of edited states are laminar. -/
+/-- If the matrix admits a zero-root perfect phylogeny, the nonempty whole-matrix carriers
+of edited states are laminar. -/
 private theorem phy_laminar {C S : Type} [Fintype C] [DecidableEq S] {k : ℕ}
     (M : C → Fin k → S) (s₀ : S) (H₀ : Finset (Finset C)) (σ₀ : Finset C → Fin k → S)
     (hier : IsHierarchy Finset.univ H₀) (valid : ValidStates M s₀ H₀ σ₀)
@@ -535,7 +533,8 @@ private theorem run_hierarchy {C S : Type} [DecidableEq C] [DecidableEq S] {k : 
         exact (Finset.mem_sdiff.mp ((IH₂.2.1 C_ hC).2 hxC)).2 ((IH₁.2.1 D_ hD).2 hxD)
       · exact IH₂.2.2.2 C_ hC D_ hD
 
-/-- Whole-matrix carriers of edited states are greedy clusters. -/
+/-- If the matrix admits a zero-root perfect phylogeny, the nonempty whole-matrix carriers
+of an edited state that lie in `A` are clusters of every greedy run on `A`. -/
 private theorem carriers_mem_run {C S : Type} [Fintype C] [DecidableEq C] [DecidableEq S] {k : ℕ}
     (M : C → Fin k → S) (s₀ : S) (H₀ : Finset (Finset C)) (σ₀ : Finset C → Fin k → S)
     (hier : IsHierarchy Finset.univ H₀) (valid : ValidStates M s₀ H₀ σ₀)
@@ -665,7 +664,7 @@ private theorem edge_child_eq_carriers {C S : Type} [Fintype C] [DecidableEq S]
   have hndis : ¬Disjoint P (carriers M Finset.univ q) := by
     intro hdis
     obtain ⟨x, hx⟩ := hDne
-    exact (Finset.disjoint_left.mp hdis (ssubset_subset hDPss hx) (hDO hx))
+    exact (Finset.disjoint_left.mp hdis (hDPss.subset hx) (hDO hx))
   rcases hpairs P hPH _ hOH with hPO | hOP | hdis
   · have hPne : P.Nonempty := (hmem P hPH).1
     have hPO' : P ⊆ carriers M Finset.univ (q.1, q.2) := by
@@ -685,7 +684,8 @@ private theorem edge_child_eq_carriers {C S : Type} [Fintype C] [DecidableEq S]
     exact hq (hPeq.symm.trans hσP)
   · exact absurd hdis hndis
 
-/-- Every greedy run is a zero-root perfect phylogeny with MRCA placement. -/
+/-- If the matrix admits a zero-root perfect phylogeny and the cell universe is nonempty,
+every complete greedy run on all cells admits valid states with MRCA placement. -/
 private theorem run_valid_placement {C S : Type} [Fintype C] [DecidableEq C] [DecidableEq S]
     {k : ℕ} (M : C → Fin k → S) (s₀ : S) (H₀ : Finset (Finset C)) (σ₀ : Finset C → Fin k → S)
     (hier : IsHierarchy Finset.univ H₀) (valid : ValidStates M s₀ H₀ σ₀)
@@ -733,13 +733,13 @@ private theorem run_valid_placement {C S : Type} [Fintype C] [DecidableEq C] [De
         intro hcon
         obtain ⟨s, hs, hsub⟩ := hcon
         have hOPsub : carriers M Finset.univ q ⊆ carriers M Finset.univ (q.1, s) :=
-          fun x hx => hsub (ssubset_subset hOPss hx)
+          fun x hx => hsub (hOPss.subset hx)
         have hss : q.2 = s := carriers_state_unique M q (q.1, s) rfl hOne hOPsub
         have hOO'' : carriers M Finset.univ q = carriers M Finset.univ (q.1, s) := by
           rw [← hss, Prod.mk.eta]
         rw [← hOO''] at hsub
         have hPO : P = carriers M Finset.univ q :=
-          subset_antisymm hsub (ssubset_subset hOPss)
+          subset_antisymm hsub (hOPss.subset)
         exact (Finset.ssubset_iff_subset_ne.mp hOPss).2 hPO.symm
       unfold sigma
       exact dite_eq_right hfalse
@@ -809,14 +809,14 @@ public theorem greedy_isZeroRootPerfectPhylogeny {C S : Type}
     obtain ⟨_, _, hOD, _⟩ := hmrca
     obtain ⟨hPH', _, hDPss, _⟩ := hedge
     have hOPsub : carriers M Finset.univ q ⊆ P :=
-      fun x hx => ssubset_subset hDPss (hOD hx)
+      fun x hx => hDPss.subset (hOD hx)
     have hOPne : carriers M Finset.univ q ≠ P := by
       intro heq
       have hDOss : D ⊂ carriers M Finset.univ q := by
         rw [heq]
         exact hDPss
       have hDOeq : D = carriers M Finset.univ q :=
-        subset_antisymm (ssubset_subset hDOss) hOD
+        subset_antisymm (hDOss.subset) hOD
       exact (Finset.ssubset_iff_subset_ne.mp hDOss).2 hDOeq
     have hOPss : carriers M Finset.univ q ⊂ P :=
       Finset.ssubset_iff_subset_ne.mpr ⟨hOPsub, hOPne⟩
