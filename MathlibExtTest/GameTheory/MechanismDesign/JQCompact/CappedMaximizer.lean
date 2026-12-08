@@ -15,9 +15,8 @@ import Mathlib.Tactic.Linarith
 
 /-! # Tests for `JQCompact.Chop`, `JQCompact.ChopCapped`, and `JQCompact.CappedMaximizer`
 
-Tests compactness, continuity, existence of a capped lexicographic maximizer on a concrete
-feasible single-buyer triangular curve `r(q) = min q (1 - q)` with `a = 1/2` and `r₀ = 0`, and
-standard axioms on the public theorems of all three modules.
+Constructs a feasible triangular base instance and a capped lexicographic maximizer, and prints
+the axioms of selected public theorems.
 -/
 
 open MeasureTheory Set
@@ -49,8 +48,8 @@ private theorem triHalf_lin : ∀ q ∈ Icc (1 / 2 : ℝ) 1,
   have h2 : triHalf (1 / 2) = 1 / 2 := by norm_num [triHalf]
   rw [h1, h2]; ring
 
-/-- Concrete feasibility and existence of a capped lexicographic maximizer for `triHalf` with
-`r₀ = 0`: every price `p > 1` earns at most `1/2 ≤ 1`. -/
+/-- For `triHalf`, `a = 1/2` and `r₀ = 0`, the base satisfies (C0) and a capped lexicographic
+maximizer exists. -/
 example : ∃ x, IsLexMax (fun _ : Fin 1 => triHalf) (fun _ => 1 / 2) 0 x := by
   refine exists_isLexMax_of_base (fun _ => triHalf_cont)
     (fun _ => ⟨by norm_num, by norm_num⟩) le_rfl

@@ -37,7 +37,8 @@ a family of probability measures.
   contain a maximizer of the continuous potential `(r₀ + ∑ cᵢ, r₀ + ∑ dᵢ)` in lexicographic order.
   This maximizes over parameters; it does not claim that any revenue is attained.
 
-Only continuity of the base curves on `[0, 1]`, `rᵢ(1) ≥ 0` and `aᵢ ∈ (0, 1)` are used.
+The compactness and existence theorems assume `r₀ ≥ 0`, continuous base curves on `[0, 1]`
+nonnegative at both endpoints, and `0 < aᵢ < 1`.
 Criticality of the maximizer, the Lemma 6 property (an open condition) and the objective are
 not claimed here.
 
@@ -104,8 +105,8 @@ theorem continuousOn_hullChop (hc : ContinuousOn r (Icc 0 1)) (ha : a ∈ Ioo (0
   exact ContinuousOn.inf (k1.sub continuousOn_const)
     ((continuousOn_const.mul (continuousOn_const.sub continuousOn_id)).div_const _)
 
-/-- **A lower bound near `0`.** For `0 ≤ d`, `rᵢ(1) ≥ 0` and `u ∈ [0, a]`,
-`hullChop r a c d u ≥ (1 - u) c - d/(1 - a)`. -/
+/-- For `r` continuous on `[0, 1]`, `0 ≤ r 1`, `0 < a < 1`, `0 ≤ d` and `0 ≤ u ≤ a`, one has
+`hullChop r a c d u ≥ (1 - u) * c - d / (1 - a)`. -/
 theorem hullChop_ge (hc : ContinuousOn r (Icc 0 1)) (h1 : 0 ≤ r 1) (ha : a ∈ Ioo (0 : ℝ) 1)
     {c d : ℝ} (hd : 0 ≤ d) {u : ℝ} (hu0 : 0 ≤ u) (hua : u ≤ a) :
     (1 - u) * c - d / (1 - a) ≤ hullChop r a c d u := by
@@ -145,8 +146,9 @@ end Curve
 
 /-! ### High-price receipts of one buyer -/
 
-/-- If `s ≥ σ` on `(0, δ]`, the value law of `s` sells at price `p ≥ σ/δ` with probability at
-least `σ/p`. -/
+/-- If `s` is a.e.-measurable for `quantileLaw`, `0 < σ`, `0 < δ ≤ 1`, and `s u ≥ σ` for every
+`0 < u ≤ δ`, then at every price `p ≥ σ / δ` the value law of `s` sells with probability at
+least `σ / p`. -/
 theorem le_mul_valueLaw_real_Ici {s : ℝ → ℝ} (hs : AEMeasurable s quantileLaw) {σ δ : ℝ}
     (hσ : 0 < σ) (hδ : δ ∈ Ioc (0 : ℝ) 1) (hlow : ∀ u ∈ Ioc 0 δ, σ ≤ s u) {p : ℝ}
     (hp : σ / δ ≤ p) : σ ≤ p * (valueLaw s).real (Ici p) := by
@@ -194,9 +196,9 @@ theorem mul_real_Ici_le_integral_anonymousReceipt {m : ℕ} (μ : Fin m → Meas
   rw [hc]
   nlinarith
 
-/-- **(C0) bounds the endpoint mass of each buyer.** For independent probability laws `μ : Fin m
-→ Measure ℝ` satisfying `∫ v, anonymousReceipt p v ∂Measure.pi μ ≤ 1` for every `p > 1`, if `(μ
-j).real (Ici p) ≥ σ / p` for all `p ≥ P`, then `σ ≤ 1`. -/
+/-- Suppose independent buyer laws `μ` satisfy (C0) at every finite `p > 1`. If `μ j = valueLaw
+s`, `s` is a.e.-measurable for `quantileLaw`, and `s u ≥ σ` for every `0 < u ≤ δ` for some `0 <
+δ ≤ 1`, then `σ ≤ 1`. -/
 theorem le_one_of_feasible {m : ℕ} (μ : Fin m → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
     (hfeas : ∀ p > 1, ∫ v, anonymousReceipt p v ∂Measure.pi μ ≤ 1) (j : Fin m) {s : ℝ → ℝ}
     (hs : AEMeasurable s quantileLaw) (hj : μ j = valueLaw s) {σ δ : ℝ}
@@ -224,7 +226,8 @@ noncomputable def chopLaws (x : Fin n → ℝ × ℝ) : Fin (n + 1) → Probabil
   Fin.cons (valueLawPM fun q => (r₀ + ∑ i, (x i).2) * (1 - q))
     fun i => valueLawPM (hullChop (r i) (a i) (x i).1 (x i).2)
 
-/-- Buyer `0` in `chopLaws r a r₀ x` is the equal-revenue law of scale `r₀ + ∑ i, (x i).2`. -/
+/-- Buyer `0` in `chopLaws r a r₀ x` has value law `valueLaw (fun q => (r₀ + ∑ i, (x i).2) * (1
+- q))`. -/
 theorem chopLaws_zero (x : Fin n → ℝ × ℝ) :
     (chopLaws r a r₀ x 0 : Measure ℝ) = valueLaw fun q => (r₀ + ∑ i, (x i).2) * (1 - q) := rfl
 
@@ -268,8 +271,8 @@ theorem isClosed_chopFeasible : IsClosed {x | ChopFeasible r a r₀ x} := by
   exact isClosed_setOf_forall_integral_anonymousReceipt_le (continuous_chopLaws r₀ hc ha) 1 1
 
 /-- **Box bound on feasible parameters.** For continuous `r i` on `[0, 1]` with `r i 1 ≥ 0`, `a
-i ∈ (0, 1)`, and `x` satisfying `0 ≤ (x i).2`, `ChopFeasible r a r₀ x` implies `r₀ + ∑ i, (x
-i).2 ≤ 1` and `(x i).1 ≤ 1 + (x i).2 / (1 - a i)` for every `i`. -/
+i ∈ (0, 1)`, and `x` satisfying `0 ≤ (x i).1` and `0 ≤ (x i).2` for every `i`, `ChopFeasible r a
+r₀ x` implies `r₀ + ∑ i, (x i).2 ≤ 1` and `(x i).1 ≤ 1 + (x i).2 / (1 - a i)` for every `i`. -/
 theorem chopFeasible_bound (h1 : ∀ i, 0 ≤ r i 1) {x : Fin n → ℝ × ℝ}
     (hadm : ∀ i, 0 ≤ (x i).1 ∧ 0 ≤ (x i).2) (hfeas : ChopFeasible r a r₀ x) :
     r₀ + ∑ i, (x i).2 ≤ 1 ∧ ∀ i, (x i).1 ≤ 1 + (x i).2 / (1 - a i) := by
@@ -353,8 +356,8 @@ theorem isCompact_chopAdmissible (hr₀ : 0 ≤ r₀) (h1 : ∀ i, 0 ≤ r i 1) 
     (hb.2 i).trans (by gcongr)
   exact ⟨⟨(h0 i).trans (hadm i).1, (hadm i).2.1⟩, hc1, hd1⟩
 
-/-- **A lexicographic maximizer of the potential `(r₀ + ∑ cᵢ, r₀ + ∑ dᵢ)` exists** among
-admissible feasible parameters, when there is one. -/
+/-- Under the hypotheses of `isCompact_chopAdmissible`, if the admissible set is nonempty then
+it contains a lexicographic maximizer of `(r₀ + ∑ cᵢ, r₀ + ∑ dᵢ)`. -/
 theorem exists_lexMax_chop (hr₀ : 0 ≤ r₀) (h1 : ∀ i, 0 ≤ r i 1) (h0 : ∀ i, 0 ≤ r i 0)
     (hne : (chopAdmissible r a r₀).Nonempty) :
     ∃ x ∈ chopAdmissible r a r₀, ∀ y ∈ chopAdmissible r a r₀,
@@ -364,7 +367,8 @@ theorem exists_lexMax_chop (hr₀ : 0 ≤ r₀) (h1 : ∀ i, 0 ≤ r i 1) (h0 : 
     (Continuous.continuousOn (by fun_prop)) (Continuous.continuousOn (by fun_prop))
 
 omit hc ha in
-/-- The base point `cᵢ = rᵢ(0)`, `dᵢ = 0` is admissible when the base instance is feasible. -/
+/-- If every `rᵢ(0) ≥ 0` and the base parameters satisfy `ChopFeasible r a r₀`, then `(cᵢ, dᵢ) =
+(rᵢ(0), 0)` belongs to `chopAdmissible r a r₀`. -/
 theorem base_mem_chopAdmissible (h0 : ∀ i, 0 ≤ r i 0)
     (hfeas : ChopFeasible r a r₀ fun i => (r i 0, 0)) :
     (fun i => (r i 0, (0 : ℝ))) ∈ chopAdmissible r a r₀ :=

@@ -90,7 +90,10 @@ private lemma chord_le_slope {g : ℝ → ℝ} (hg : ConcaveOn ℝ (Icc 0 1) g) 
         div_self hQ.1.ne', mul_one]
     linarith
 
-/-- The value laws of a family after updating buyer `k`, with the special buyer in front. -/
+/-- **Value laws after updating one buyer of a family with a special buyer in front.** For `f :
+ℝ → ℝ`, `gs : Fin n → ℝ → ℝ`, `k : Fin n` and `H : ℝ → ℝ`, the value laws of `Function.update
+(Fin.cons f gs) k.succ H` are `Fin.cons (valueLaw f) (fun i => valueLaw (Function.update gs k H
+i))`. -/
 theorem valueLaw_update_cons (f : ℝ → ℝ) (gs : Fin n → ℝ → ℝ) (k : Fin n) (H : ℝ → ℝ) :
     (fun i => valueLaw (Function.update (Fin.cons f gs : Fin (n + 1) → ℝ → ℝ) k.succ H i)) =
       (Fin.cons (valueLaw f) (fun i => valueLaw (Function.update gs k H i)) :
@@ -221,11 +224,13 @@ theorem sellers_of_isLexMax
     rw [valueLaw_update_cons] at this
     exact absurd this (not_le.mpr hlt)
 
-/-- **Existence of a finite binding price at the capped lexicographic maximizer.** Under the
-Lemma 2 base-curve hypotheses, `r₀ ≥ 0`, `IsLexMax r a r₀ x`, strict endpoint sum `(r₀ + ∑ i, (x
-i).2) + ∑ i, g_i(0) < 1`, and some buyer `k` below its cap (`(x k).1 < r k (a k)`), there exists
-a finite price `β > 1` where the independent-buyer expected anonymous receipt under `chopLaws r
-a r₀ x` equals `1` at `β` and is strictly less than `1` for every `p > β`.
+/-- **Existence of a finite binding price at the capped lexicographic maximizer.** Let base
+curves `r i` be concave and continuous on `[0, 1]` with `r i 0 ≥ 0`, `a i ∈ (0, 1)`, monotone on
+`[0, a i]`, and linear `(r i (a i)) * (1 - q) / (1 - a i)` on `[a i, 1]`. Given `r₀ ≥ 0`,
+`IsLexMax r a r₀ x`, strict endpoint sum `(r₀ + ∑ i, (x i).2) + ∑ i, g_i(0) < 1`, and some buyer
+`k` below its cap (`(x k).1 < r k (a k)`), there exists a finite price `β > 1` where the
+independent-buyer expected anonymous receipt under `chopLaws r a r₀ x` equals `1` at `β` and is
+strictly less than `1` for every `p > β`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
 Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, Case I.2 and Definition
