@@ -6,26 +6,18 @@ It is the **whole image** that is required to be relatively compact. The image n
 
 Convex combinations use real coefficients. The closed convex hull of a set is the smallest closed convex set containing it. The ambient norm supplies the topology; completeness refers to the corresponding metric.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convex set](../../../Geometry/convex-geometry/convex-set.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 - [Continuous map](../../../Topology/topological-spaces/continuous-map.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Schauder–Tychonoff fixed-point theorem](schauder-tychonoff.md)
 - [Compactness is equivalent to completeness and total boundedness](../../../Topology/uniform-spaces/compact-iff-complete-totally-bounded.md)
-
-## Proof
-
-In a Banach space the closed convex hull of a compact set is compact. Indeed, for every $\varepsilon>0$ take a finite $\varepsilon$-net $A\subseteq K$. Replacing each point of a convex combination by a nearby point of $A$ changes the combination by at most $\varepsilon$ in norm. The finite polytope $\operatorname{conv}(A)$ is compact (the continuous image of a simplex), so another finite $\varepsilon$-net covers it. This gives finite nets of radius $2\varepsilon$ for $\operatorname{conv}(K)$. Its closure is totally bounded and, being closed in a Banach space, complete, hence compact.
-
-Set $H=\overline{\operatorname{conv}}(K)$. Since $C$ is closed and convex and contains $f(C)$, it contains $K$ and then $H$. The set $H$ is nonempty, compact and convex, and
-
-$$ f(H)\subseteq f(C)\subseteq K\subseteq H\subseteq C. $$
-
-Apply the Schauder–Tychonoff theorem to this invariant compact convex subset, not to all of $C$. The restriction $f|_H:H\to H$ is a continuous self-map, so it has a fixed point, which belongs to $C$. Completeness was used for compactness of $H$, not for the fixed-point step on $H$.
 
 ## Sources
 
