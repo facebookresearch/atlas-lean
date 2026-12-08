@@ -21,15 +21,17 @@ namespace WantedExt.Probability
 
 /-- **Real Lévy processes on a complete, right-continuous filtration.**
 
-For a probability measure `P` on a measurable space `Ω` and a filtration `F` of its σ-algebra
-indexed by `ℝ≥0`, with proofs `hcomplete` that `F` is complete for `P` and `hright` that it is
-right-continuous, `levyProcess P F hcomplete hright` is the set of real-valued processes
-`X = (X_t)_{t ≥ 0}` (time indexed by `ℝ≥0`) that are `F`-adapted and strong Markov, have càdlàg
-paths, start from `0` almost surely (`P {ω | X 0 ω = 0} = 1`), and have stationary independent
-increments: for `0 ≤ s ≤ t`, the increment `X_t - X_s` is independent of `F_s` and has the same law
-as `X_{t - s}`. The strong Markov property is stated in stopping-time form: for every
-everywhere-finite `F`-stopping time `τ` and every lag `t ≥ 0`, the post-`τ` increment
-`X_{τ + t} - X_τ` is independent of the stopped σ-algebra `F_τ` and has the same law as `X_t`.
+Let $P$ be a probability measure on a measurable space $\Omega$, and let $F$ be a complete,
+right-continuous filtration on that space.
+
+With proofs `hcomplete` and `hright` of these two properties of `F`,
+`levyProcess P F hcomplete hright` is the set of real-valued processes `X = (X_t)_{t ≥ 0}` (time
+indexed by `ℝ≥0`) that are `F`-adapted and strong Markov, have càdlàg paths, start from `0` almost
+surely (`P {ω | X 0 ω = 0} = 1`), and have stationary independent increments: for `0 ≤ s ≤ t`, the
+increment `X_t - X_s` is independent of `F_s` and has the same law as `X_{t - s}`. The strong Markov
+property is stated in stopping-time form: for every everywhere-finite `F`-stopping time `τ` and
+every lag `t ≥ 0`, the post-`τ` increment `X_{τ + t} - X_τ` is independent of the stopped σ-algebra
+`F_τ` and has the same law as `X_t`.
 
 The source requires the filtration naturally enlarged; we record this as completeness
 (`F.IsComplete P`) and right continuity (`F.IsRightContinuous`). For `x ∈ ℝ`, `P_x` is the
