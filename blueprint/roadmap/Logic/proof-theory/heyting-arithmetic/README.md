@@ -16,4 +16,4 @@ Intuitionistic first-order arithmetic: its definition, its disjunction and exist
 - [Induction Formula](induction-formula.md)
 - [Predecessor Axiom](predecessor-axiom.md)
 - [Defining Equation](defining-equation.md)
-- [Ha Theory](ha-theory.md)
+- [Heyting Arithmetic (claim)](heyting-arithmetic-holds.md)
