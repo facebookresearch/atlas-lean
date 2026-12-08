@@ -15,11 +15,13 @@ The worker's reservation wage is $\underline w_s = U_s - V_s$, the employer's is
 
 $$\tilde J_s = z_s + \beta (1 - \delta) \sum_{s'} \pi_{s, s'} \tilde J_{s'}.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of finite Markov chains and equations; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
