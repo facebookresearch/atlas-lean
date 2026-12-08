@@ -37,8 +37,8 @@ namespace Real
 local notation "J" => Icc (0 : ℝ) 1
 local notation "extJ" => IccExtend (zero_le_one : (0 : ℝ) ≤ 1)
 
-/-- `f : [0,1] → ℝ` whose constant extension is `C^∞` within `[0,1]`: derivatives of all orders
-exist, one-sided at the endpoints, and are continuous. -/
+/-- $f : [0,1] \to \mathbb{R}$ whose constant extension is $C^\infty$ within $[0,1]$: derivatives of
+all orders exist, one-sided at the endpoints, and are continuous. -/
 structure SmoothUnitInterval where
   /-- The function on the interval itself. -/
   toFun : J → ℝ
@@ -58,8 +58,8 @@ def ofContDiffOn {g : ℝ → ℝ} (hg : ContDiffOn ℝ ∞ g J) : SmoothUnitInt
 @[simp] theorem ofContDiffOn_apply {g : ℝ → ℝ} (hg : ContDiffOn ℝ ∞ g J) (x : J) :
     ofContDiffOn hg x = g x := rfl
 
-/-- `jet f n` is the `n`-th derivative of `f` within `[0,1]`, as a continuous function;
-`jet f 0 = f`. -/
+/-- `jet` $f\ n$ is the $n$-th derivative of $f$ within $[0,1]$, as a continuous function;
+`jet` $f\ 0 = f$. -/
 noncomputable def jet (f : SmoothUnitInterval) (n : ℕ) : C(J, ℝ) :=
   ⟨fun x => iteratedDerivWithin n (extJ f) J x,
     (f.contDiffOn.continuousOn_iteratedDerivWithin (m := n) (by simp)
