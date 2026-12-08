@@ -22,12 +22,6 @@ $$
 
 For these two families, given compatible response laws, the requested data consist of the Gaussian population tuning model on $\Theta$ and the cosine population tuning model on $\mathbb{S}^1$, each retaining its supplied response law.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Poisson spike-count encoding model](../../part-02/part-04/brain-and-cognitive-science/neural-measurement/poisson-spike-count-encoding.md)
-
 ## Sources
 
 - P. Dayan and L. F. Abbott, *Theoretical Neuroscience*, MIT Press, 2001, Ch. 3, §3.3. <https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/>
