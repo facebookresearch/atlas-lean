@@ -157,8 +157,7 @@ theorem anonymousPricingBenchmark_ne_top_of_isRegular {n : ℕ} (ν : Fin n → 
     (bddAbove_expectedAnonymousRevenue_of_isRegular ν h0 hreg)).ne
 
 /-- **`OPT ≤ 4 · AR`** for at least one buyer and regular probability laws on `[0, ∞)`. The set of
-revenues is nonempty and bounded above by `4 · AR`, so the `sSup` is a least upper bound. The
-factor `4` is not sharp. -/
+revenues is nonempty and bounded above by `4 · AR`, so the `sSup` is a least upper bound. -/
 theorem optimalSupportRevenue_le_four_mul_ar {n : ℕ} [Nonempty (Fin n)] (ν : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) :
@@ -304,7 +303,8 @@ theorem sSup_finiteTriangularOptToARRatios_le_regular :
   csSup_le_csSup bddAbove_regularOptToARRatios finiteTriangularOptToARRatios_nonempty
     finiteTriangular_subset_regular
 
-/-- **`sSup (OPT / AR) ≤ 4`** over the regular class: a proved, nonsharp bound. -/
+/-- **`sSup (OPT / AR) ≤ 4`** over the regular class `regularOptToARRatios` (ratios `OPT / AR` over
+`n ≥ 1` independent buyers with regular probability laws on `[0, ∞)` and `0 < AR`). -/
 theorem sSup_regularOptToARRatios_le_four : sSup regularOptToARRatios ≤ 4 := by
   refine csSup_le (finiteTriangularOptToARRatios_nonempty.mono finiteTriangular_subset_regular) ?_
   rintro r ⟨n, hne, ν, h0, hreg, hpos, rfl⟩
