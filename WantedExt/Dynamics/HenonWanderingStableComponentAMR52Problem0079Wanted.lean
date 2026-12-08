@@ -32,7 +32,7 @@ namespace MathlibExt.Dynamics.HenonWanderingStableComponentAMR52Problem0079Wante
 Source: B. Bielefeld (ed.), Conformal Dynamics Problem List (Stony Brook, 1990), arXiv:math/9201271,
 §4 Stable regions for complex Hénon type maps (J. Milnor), Question 1,
 https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath record UM-05300079
-(`AMR-052-0079`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-052-0079`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `ℂ²` is `Fin 2 → ℂ`. A polynomial diffeomorphism is a polynomial map with a polynomial inverse.
 `K⁺(f)` is the set of points with bounded forward orbit; a wandering component is a connected
