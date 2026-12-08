@@ -1,0 +1,226 @@
+{
+  "source_scope": "Negative-cyclic cofinal column and u-adic coefficient completion",
+  "source_origin": "New reusable mathematical API and clients",
+  "actual_public_parent": {
+    "PR": 28271,
+    "head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+    "branch": "codex/scalar-extension-augmentation-negative-completion-20261208"
+  },
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalColumnDifference.lean",
+      "sha256": "30f74da38cecf42f97c48369cd70a11ce6f9824703bd7293181fdb6d61d3f7c3",
+      "bytes": 3127,
+      "lines": 80,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalColumnLimit.lean",
+      "sha256": "afd127304deaf6ca45f6542417d4e5990b2cb3e0a097144aba39dae51077756b",
+      "bytes": 4362,
+      "lines": 113,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalCompletionMilnor.lean",
+      "sha256": "763a8ed41852feebd26ea830b9f88dbf7059c4e7651c94dc38a2875bd8650b96",
+      "bytes": 15628,
+      "lines": 326,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalFunctorImageCompletion.lean",
+      "sha256": "793c886ee0fe3fcaaf5b4afdead20fbf6e09c73a8c71e02ce7ae46c1ff97f119",
+      "bytes": 7497,
+      "lines": 185,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalFunctorImageTails.lean",
+      "sha256": "14821889985473014aa0eb778b7155a327c794c073adfd59b19584740567f41c",
+      "bytes": 6886,
+      "lines": 160,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalHomotopyCompletion.lean",
+      "sha256": "9da2600d0a514272ad91e19b3d99335d7f399f23ed66d5645a7108574105ed58",
+      "bytes": 6728,
+      "lines": 162,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalIndexNaturality.lean",
+      "sha256": "eca864ee16e1decfba02fca6ef0368c6d18c9ba5a665da6ca9968cbfb09432f6",
+      "bytes": 5469,
+      "lines": 138,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalTensorCompletion.lean",
+      "sha256": "5866cb3236035b24c494f7f0b04d891273505c2ee22d71732bac695e395c17c0",
+      "bytes": 7646,
+      "lines": 175,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalUAdicTails.lean",
+      "sha256": "78a6fe1914d2b4f73136af96b2c67a011d4aa98d39d001795d06e0958edb4792",
+      "bytes": 7505,
+      "lines": 180,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/WeightedNegativeCyclicCofinalClients.lean",
+      "sha256": "bba8a24a6f74bb73d4fa89ee42a12a0e7fb296a5757ad203da0dcb5594ed24e9",
+      "bytes": 9613,
+      "lines": 198,
+      "role": "client"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/WeightedNegativeCyclicCofinalTensorObstruction.lean",
+      "sha256": "99e3c213591361955a51682dbaa9b4143ec0b13b9edd8325b473b89c9f207075",
+      "bytes": 6369,
+      "lines": 142,
+      "role": "client"
+    }
+  ],
+  "published_providers_reused": [
+    {
+      "module": "MathlibExt.Algebra.Homology.SequentialCompletionCoefficients",
+      "path": "MathlibExt/Algebra/Homology/SequentialCompletionCoefficients.lean",
+      "public_PR": 28271,
+      "public_head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+      "blob": "a9791175802eee21dae4299182749885e068774b",
+      "sha256": "b3441c0d717a14bcad76649c51070e694fec5275d9debfa8b9c55a6443cc1989",
+      "reused_unchanged": true
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.SequentialLimitHomotopyLimitComparison",
+      "path": "MathlibExt/Algebra/Homology/SequentialLimitHomotopyLimitComparison.lean",
+      "public_PR": 28271,
+      "public_head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+      "blob": "318948f91df425a32953d662a3b5a4ef769cce52",
+      "sha256": "a97e9d194c241d3a300319b3ce3e6e40a36baccad24884a2526bde3288f88f09",
+      "reused_unchanged": true
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.ColumnDifference",
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/ColumnDifference.lean",
+      "public_PR": 28271,
+      "public_head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+      "blob": "578e783217f37d9ccb20e6d358933f321edfe3fd",
+      "sha256": "239da1bd161874e12f5e3733474d92d12c70c9a400af359a7a98a41e2fcdb926",
+      "reused_unchanged": true
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.ColumnLimit",
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/ColumnLimit.lean",
+      "public_PR": 28271,
+      "public_head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+      "blob": "24308c935b1540ff19c982360d64a3207b53e756",
+      "sha256": "96ba742d29061b2fb94c7146a367ba4b199c09a5b108c576321396b0f0c714d4",
+      "reused_unchanged": true
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.ColumnTails",
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/ColumnTails.lean",
+      "public_PR": 28271,
+      "public_head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+      "blob": "77240e0703eda56e602ff0af6b159bda5b1db675",
+      "sha256": "c939a1d25aed3c642c9615c1f56362e354da6cb7c635d94b8ef1ff3776526d6b",
+      "reused_unchanged": true
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.CompletionMilnor",
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CompletionMilnor.lean",
+      "public_PR": 28271,
+      "public_head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+      "blob": "f53daa1fd9de6670982041bfa293c226cff022e3",
+      "sha256": "d74013ea1562fa3335d5ba79cc934c0e5a79b3d373890f74672e3cf3bb532732",
+      "reused_unchanged": true
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorColumnCoefficients",
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/TensorColumnCoefficients.lean",
+      "public_PR": 28271,
+      "public_head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+      "blob": "2d469300e989fe4db1aa1867e5dc549768541c6a",
+      "sha256": "a4b77e84c6d35371a8ff7f1b345ae64488be7ad9ebdfdfe56faa044b46abf538",
+      "reused_unchanged": true
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorCompletionCoefficients",
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/TensorCompletionCoefficients.lean",
+      "public_PR": 28271,
+      "public_head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+      "blob": "4442c22f8a646d62ada0fea3b8cfe20e738159b3",
+      "sha256": "991f2a51cfcde651e1a85ede75454054be2bf6b82c651b584ae2f5e3cb683e35",
+      "reused_unchanged": true
+    },
+    {
+      "module": "MathlibExtTest.Algebra.Homology.NegativeCyclicCompletionFixture",
+      "path": "MathlibExtTest/Algebra/Homology/NegativeCyclicCompletionFixture.lean",
+      "public_PR": 28271,
+      "public_head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+      "blob": "26e9831adb11348ba590fe0c094db47fc145933f",
+      "sha256": "f9c4d6d7bdd41e35f61784ae18a971284d90455b0406519ea7f3214e93c1541d",
+      "reused_unchanged": true
+    },
+    {
+      "module": "MathlibExtTest.Algebra.Homology.NegativeProductDiagonalObstruction",
+      "path": "MathlibExtTest/Algebra/Homology/NegativeProductDiagonalObstruction.lean",
+      "public_PR": 28271,
+      "public_head": "066467b1e09d76851d7d1eaba8946e5801f17406",
+      "blob": "407de48e4361d3d06d497d2f618547f3e491e6c5",
+      "sha256": "b5303c2e3675f73b9e9cb52490a83e020da0547033998d25f432ba88591f5d2d",
+      "reused_unchanged": true
+    }
+  ],
+  "Graph": "new",
+  "qualified_producer_Place_rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalColumnLimit",
+      "place": "CategoryTheory/homological-algebra/complexes-and-homology"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalColumnDifference",
+      "place": "CategoryTheory/homological-algebra/complexes-and-homology"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalHomotopyCompletion",
+      "place": "CategoryTheory/homological-algebra/complexes-and-homology"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalIndexNaturality",
+      "place": "CategoryTheory/homological-algebra/complexes-and-homology"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalUAdicTails",
+      "place": "CategoryTheory/homological-algebra/complexes-and-homology"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalFunctorImageCompletion",
+      "place": "CategoryTheory/homological-algebra/resolutions-and-derived-functors"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalFunctorImageTails",
+      "place": "CategoryTheory/homological-algebra/complexes-and-homology"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalTensorCompletion",
+      "place": "CategoryTheory/homological-algebra/complexes-and-homology"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CofinalCompletionMilnor",
+      "place": "CategoryTheory/homological-algebra/resolutions-and-derived-functors"
+    }
+  ],
+  "all_preexisting_public_source_legal_provenance_and_original31_cases_preserved": true,
+  "cofinality": "Native initial inverse-sequence functor",
+  "coefficient_functors": "Additive; actual column-limit preservation only for image quasi-isomorphism and Milnor row",
+  "tensor_coefficients": "Arbitrary module maps; finite projectivity retained for completed tensor quasi-isomorphism",
+  "Native": "UNPERFORMED",
+  "compiled_acceptance": false
+}
