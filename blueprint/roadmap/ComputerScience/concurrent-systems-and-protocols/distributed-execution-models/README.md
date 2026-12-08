@@ -31,3 +31,6 @@
 - [First](first.md)
 - [Last](last.md)
 - [Congested Clique Algorithms and Lower Bounds](congested-clique-algorithms/README.md)
+- [Operation](operation.md)
+- [Global State](global-state.md)
+- [Semantics](semantics.md)
