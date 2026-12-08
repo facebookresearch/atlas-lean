@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Affine
 public import Mathlib.Geometry.Euclidean.Incenter.Basic
 public import Mathlib.Geometry.Euclidean.MongePoint
 public import Mathlib.Geometry.Euclidean.Simplex
+import Mathlib.Geometry.Euclidean.Angle.Incenter
 import Mathlib.Geometry.Euclidean.Volume.Basic
 import Mathlib.Geometry.Euclidean.Volume.Triangle
 import Mathlib.Tactic.FieldSimp
@@ -25,8 +26,9 @@ import Mathlib.Tactic.Ring
 # The orthic triangle of an acute triangle
 
 For an acute triangle, the feet of its three altitudes form a triangle whose incenter is the
-original orthocenter. We use affine coordinates on the sides to describe the feet and compare
-their incenter weights with the affine coordinates of the orthocenter.
+original orthocenter, so the orthocenter lies inside that triangle and bisects its angles.
+We use affine coordinates on the sides to describe the feet and compare their incenter weights
+with the affine coordinates of the orthocenter.
 
 ## References
 
@@ -391,5 +393,37 @@ public theorem orthocenter_eq_orthicTriangle_incenter (t : Affine.Triangle ℝ P
     exact mem_affineSpan_pair_iff_exists_lineMap_eq.mpr ⟨_, rfl⟩
   · rw [hB, ← t.affineSpan_pair_altitudeFoot_eq_altitude 1, Set.pair_comm]
     exact mem_affineSpan_pair_iff_exists_lineMap_eq.mpr ⟨_, rfl⟩
+
+/-- The altitude feet of an acute triangle in a two-dimensional real Euclidean affine space
+are affinely independent, and its orthocenter is the incenter of their triangle: it lies in
+that triangle's interior and bisects each of its three unoriented vertex angles internally.
+The vertices and their corresponding altitude feet are indexed by `0`, `1`, and `2`.
+
+Sources: Roger A. Johnson, *Modern Geometry* (1929), §253 d, p. 163,
+https://archive.org/details/bwb_P9-AFM-481; Kiran S. Kedlaya, *Geometry Unbound*
+(version of 17 January 2006), Fact 7.3.2, p. 59 (with acuteness implicit),
+https://kskedlaya.org/geometryunbound/gu-060118.pdf; Wikipedia, *Orthocenter*,
+revision 1368357951, section on the orthic triangle,
+https://en.wikipedia.org/w/index.php?title=Orthocenter&oldid=1368357951. -/
+public theorem exists_orthic_incenter_eq_orthocenter (_hdim : Module.finrank ℝ V = 2)
+    (t : Affine.Triangle ℝ P) (hacute : t.AcuteAngled) :
+    ∃ hfeet : AffineIndependent ℝ t.altitudeFoot,
+      let orthic : Affine.Triangle ℝ P := ⟨t.altitudeFoot, hfeet⟩
+      t.orthocenter = orthic.incenter ∧
+      t.orthocenter ∈ orthic.interior ∧
+      ∠ (orthic.points 1) (orthic.points 0) t.orthocenter =
+        ∠ t.orthocenter (orthic.points 0) (orthic.points 2) ∧
+      ∠ (orthic.points 2) (orthic.points 1) t.orthocenter =
+        ∠ t.orthocenter (orthic.points 1) (orthic.points 0) ∧
+      ∠ (orthic.points 0) (orthic.points 2) t.orthocenter =
+        ∠ t.orthocenter (orthic.points 2) (orthic.points 1) := by
+  refine ⟨t.altitudeFeet_independent hacute, ?_⟩
+  intro orthic
+  have h : t.orthocenter = orthic.incenter := t.orthocenter_eq_orthicTriangle_incenter hacute
+  rw [h]
+  exact ⟨rfl, orthic.incenter_mem_interior,
+    orthic.angle_incenter (by decide) (by decide) (by decide),
+    orthic.angle_incenter (by decide) (by decide) (by decide),
+    orthic.angle_incenter (by decide) (by decide) (by decide)⟩
 
 end Affine.Triangle
