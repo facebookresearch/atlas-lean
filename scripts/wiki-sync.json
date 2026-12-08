@@ -194497,6 +194497,8 @@
 "WantedExt.ComputerScience.SizeChangeTermination.Word.map": "6cb65138ecbd60ff",
 "WantedExt.ComputerScience.SizeChangeTermination.size_change_termination_definitions": "0ccd69b468f52a0b",
 "WantedExt.ComputerScience.ae_bounded_asynchronous_stochasticApproximation": "44366cde7ef5ed31",
+"WantedExt.ComputerScience.linearBlendSkinningMatrix": "8076d3b14031822f",
+"WantedExt.ComputerScience.linear_blend_skinning_collapse_of_blended_rotations": "75add97899842cc8",
 "WantedExt.Dynamics.BilliardTablesAndFlows.BilliardFlow": "0449bd5e6611fa7e",
 "WantedExt.Dynamics.BilliardTablesAndFlows.Evolves": "9f2b145f80bcbf82",
 "WantedExt.Dynamics.BilliardTablesAndFlows.IsBilliardTable": "fd56e54c0f61da18",
