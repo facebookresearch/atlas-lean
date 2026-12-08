@@ -930,11 +930,11 @@ for the instances of `A` and every sequence of losses `ℓ_1, …, ℓ_T` in `F`
 regret `∑_t ∑_a p_t(a) ℓ_t(a) - min_{φ : K → K} ∑_t ∑_a p_t(a) ℓ_t(φ(a))` at most
 `T (ε + 3 / d)`.
 
-Source's version: Dagan, Daskalakis, Fishelson and Golowich state this for an arbitrary set of
-actions and a class of utilities closed under convex combinations, for a deterministic learner
-whose external regret over `M` rounds against an adaptive adversary is at most `ε M`; here the set
-of actions is finite, losses replace utilities, and the learner has a seed, with the bound for
-every seed.
+Source's version: Dagan, Daskalakis, Fishelson and Golowich state this for a countable set of
+actions and a class of utilities in `[0, 1]` closed under convex combinations, for a learner that
+plays distributions and whose normalized external regret over `M` rounds is at most `ε` for every
+sequence of utilities an adaptive adversary chooses; here the set of actions is finite, losses
+replace utilities, and the learner has a seed, with the bound for every seed.
 
 Source: Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich, *From external to swap regret 2.0:
 an efficient reduction for large action spaces*, STOC 2024, Theorem 1.1 (for `T = M ^ d`) and
