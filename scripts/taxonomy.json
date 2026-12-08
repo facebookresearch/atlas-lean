@@ -25457,6 +25457,7 @@
   "WantedExt/Biology/CriticalDomainSizeWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
   "WantedExt/Biology/CriticalFitnessLILWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models", "folder": "stochastic-evolutionary-and-interacting-population-models"},
   "WantedExt/Biology/ErlangReproductionNumberWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Growth rate and staged infection periods"},
+  "WantedExt/Biology/ErlangSIRIsolationWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/EventRelatedFMRIWanted": {"to": "Biology/mathematical-neuroscience", "title": "Brain and cognitive science"},
   "WantedExt/Biology/EvolutionaryFitnessWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "WantedExt/Biology/ExpectedAdditiveFractionWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
