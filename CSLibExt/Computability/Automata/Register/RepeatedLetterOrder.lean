@@ -104,11 +104,11 @@ section Automaton
 
 variable {Atom : Type*} [LinearOrder Atom] (S : Type*) [Finite S]
 
-/-- The automaton of Example 4. A control state `(dl, dh, acc)` records whether the lower
-(register `0`) and upper (register `1`) endpoints are defined and whether the last step read an
-atom inside the interval. Reading an atom inside the interval accepts for the moment and stores the
-atom as a new lower or upper endpoint, chosen nondeterministically; reading an atom outside the
-interval rejects for the moment and keeps the registers. -/
+/-- The two-register interval automaton for Example 4. A control state `(dl, dh, acc)` records
+whether the lower (register `0`) and upper (register `1`) endpoints are defined and whether the
+word is empty or the most recent input atom lay inside the interval just before it was read.
+Reading an atom inside the interval sets `acc = true` and nondeterministically updates the lower or
+upper endpoint; reading an atom outside sets `acc = false` and keeps the registers. -/
 def lastFreshOrderNRA : RegisterAutomaton (orderStructure Atom) S (Bool × Bool × Bool) 2 where
   init := {(false, false, true)}
   accept := {q | q.2.2 = true}
@@ -266,8 +266,13 @@ theorem lastFreshOrderNRA_exists_run (x : Atom) {u : List (S × Atom)}
         ⟨_, hmem ⟨(dl, dh, acc), Or.inr (Or.inr rfl)⟩, rfl, rfl, rfl, hg, rfl⟩
       exact ⟨c, h₁.append (.cons hs (.nil _)), ⟨hc0, hc1⟩, hin⟩
 
-/-- **Example 4**: over any linearly ordered atom type, `lastFreshOrderNRA` recognizes exactly the
-complement of Example 2. -/
+/-- **The interval automaton recognizes last non-repetition.** Over any linearly ordered atom type
+and finite label alphabet, the two-register automaton `lastFreshOrderNRA` recognizes
+`lastRepeatedᶜ`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 4, for densely ordered atoms and a
+singleton label alphabet. The construction for arbitrary linear orders and finite labels is derived
+here. -/
 theorem lastFreshOrderNRA_language :
     (lastFreshOrderNRA (Atom := Atom) S).language = (lastRepeated : Language (S × Atom))ᶜ := by
   ext w
@@ -288,8 +293,13 @@ theorem lastFreshOrderNRA_language :
           rfl⟩
       exact ⟨_, rfl, _, hr.append (.cons hs (.nil _)), rfl⟩
 
-/-- **Example 4**: over any linearly ordered atom type, the complement of Example 2 is recognized
-by a nondeterministic register automaton without guessing (with two registers). -/
+/-- **Last non-repetition is nondeterministically recognizable.** For finite labels and linearly
+ordered atoms, the complement of last repetition is recognizable by a nondeterministic register
+automaton without guessing.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 4, for densely ordered atoms and a
+singleton label alphabet. The generalization to arbitrary linear orders and finite labels is
+derived here. -/
 theorem isNRARecognizable_compl_lastRepeated_order :
     IsNRARecognizable (orderStructure Atom) (lastRepeated : Language (S × Atom))ᶜ :=
   lastFreshOrderNRA_language (Atom := Atom) (S := S) ▸
@@ -342,8 +352,11 @@ theorem ratBump_self (c : ℚ) : ratBump c c = c + 1 / 4 := by
   simp only [ratBump]
   split_ifs <;> linarith
 
-/-- **Example 2 over ordered atoms**: over `(ℚ, ≤)`, `lastRepeated` is not recognized by any
-deterministic register automaton. -/
+/-- **No deterministic recognizer for last repetition over the rationals.** For a nonempty label
+alphabet, `lastRepeated` is not recognized by any deterministic register automaton over `(ℚ, ≤)`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §4 (after Theorem 1), for a singleton label
+alphabet. -/
 theorem not_isDRARecognizable_lastRepeated_rat {S : Type*} [Nonempty S] :
     ¬IsDRARecognizable (orderStructure ℚ) (lastRepeated : Language (S × ℚ)) := by
   classical
@@ -384,9 +397,12 @@ theorem not_isDRARecognizable_lastRepeated_rat {S : Type*} [Nonempty S] :
     · rw [hfar m hm] at hyk
       exact hm (by exact_mod_cast hyk)
 
-/-- **Theorem 1 fails over `(ℚ, ≤)`** (Section 4, using Examples 2 and 4): Example 2 and its
-complement are both recognized by nondeterministic register automata without guessing, yet neither
-is deterministically recognizable. -/
+/-- **Failure of multi-register collapse over `(ℚ, ≤)`.** For a finite and nonempty label alphabet,
+`lastRepeated` and `lastRepeatedᶜ` over `(ℚ, ≤)` are both recognized by nondeterministic register
+automata without guessing, yet neither is deterministically recognizable.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §4 (after Theorem 1), for a singleton label
+alphabet. -/
 theorem theorem1_fails_rat {S : Type*} [Finite S] [Nonempty S] :
     IsNRARecognizable (orderStructure ℚ) (lastRepeated : Language (S × ℚ)) ∧
       IsNRARecognizable (orderStructure ℚ) (lastRepeated : Language (S × ℚ))ᶜ ∧

@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Computability.Automata.Register.RepeatedLetter
 
+import CSLibExt.Computability.Automata.Register.EffectiveSynthesisDecide
+
 /-!
 # Disjoint NRA languages without a deterministic separator
 
@@ -76,7 +78,7 @@ inductive Label
   | query
   deriving DecidableEq
 
-/-- Encoding of the labels as `Fin 3`. -/
+/-- Encode `red`, `blue`, `query` as `0`, `1`, `2` respectively. -/
 def Label.toFin : Label → Fin 3
   | .red => 0
   | .blue => 1
@@ -234,7 +236,7 @@ theorem LastLabelIs.actWord {G : Type*} [Group G] [MulAction G Atom] {u : List (
 
 /-! ### One-register automata for the two languages -/
 
-/-- Control states of the automata. -/
+/-- The last-colour states are `idle`, `track` and `done`. -/
 inductive SepState
   /-- No atom is stored yet. -/
   | idle
@@ -244,7 +246,7 @@ inductive SepState
   | done
   deriving DecidableEq
 
-/-- Encoding of the control states as `Fin 3`. -/
+/-- Encode `idle`, `track`, `done` as `0`, `1`, `2` respectively. -/
 def SepState.toFin : SepState → Fin 3
   | .idle => 0
   | .track => 1
@@ -259,8 +261,9 @@ section Automaton
 
 variable {Sig : ℕ → Type*} (M : RelStructure Sig Atom)
 
-/-- The automaton for `lastColorLang c`: skip prefix letters, store the atom of a prefix letter of
-label `c`, then read prefix letters with other atoms, and accept on a query with the stored atom. -/
+/-- For `c = red` or `c = blue`, the automaton for `lastColorLang c`: skip prefix letters, store
+the atom of a prefix letter of label `c`, then read prefix letters with other atoms, and accept on
+a query with the stored atom. -/
 def lastColorNRA (c : Label) : RegisterAutomaton M Label SepState 1 where
   init := {.idle}
   accept := {.done}
@@ -316,7 +319,10 @@ theorem lastColorNRA_track_run (c : Label) {b : Atom} {u : List (Label × Atom)}
     · exact ⟨_, mem_lastColorNRA_rules.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))),
         rfl, h.symm, rfl, hg, rfl⟩
 
-/-- Invariant of the runs of `lastColorNRA M c` from the initial configuration. -/
+/-- For a nonquery colour `c`, after reading a word from the initial state: in `idle` the word
+contains only colours and the configuration is initial; in `track` the word contains only colours
+and the stored atom last occurred with label `c`; in `done` the word belongs to
+`lastColorLang c`. -/
 theorem lastColorNRA_run_inv {c : Label} (hc : c ≠ .query) {w : List (Label × Atom)}
     {d : Config SepState Atom 1} (hr : (lastColorNRA M c).Run (Config.init .idle) w d) :
     (d.state = .idle → IsColorWord w ∧ d = Config.init .idle) ∧
@@ -403,8 +409,11 @@ theorem lastColorNRA_run_inv {c : Label} (hc : c ≠ .query) {w : List (Label ×
         · rw [show x = (.query, b) from Prod.ext hlab.symm hxb]
           exact append_query_mem_lastColorLang_iff.mpr ⟨hw, u₁, u₂, hu, hbu⟩
 
-/-- **Section 9**: for `c = red` or `c = blue`, the one-register automaton `lastColorNRA M c`
-recognizes exactly `lastColorLang c`. -/
+/-- **One register recognizes the last queried colour.** For `c ≠ query` (`red` or `blue`), the
+one-register automaton `lastColorNRA M c` recognizes `lastColorLang c`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §9, for existence of nonseparable disjoint NRA
+languages. The explicit one-register witnesses are derived here. -/
 theorem lastColorNRA_language {c : Label} (hc : c ≠ .query) :
     (lastColorNRA M c).language = (lastColorLang c : Language (Label × Atom)) := by
   ext w
@@ -443,9 +452,12 @@ end Automaton
 
 /-! ### No deterministic separator -/
 
-/-- **Section 9** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): over equality atoms on an infinite
-type, no language recognized by a deterministic register automaton contains `lastColorLang red` and
-is disjoint from `lastColorLang blue`. -/
+/-- **No deterministic separator for the red and blue last-colour languages.** Over equality atoms
+on an infinite type, no language recognized by a deterministic register automaton contains
+`lastColorLang red` and is disjoint from `lastColorLang blue`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §9, for existence of nonseparable disjoint NRA
+languages. The explicit one-register witnesses are derived here. -/
 theorem not_exists_dra_separator [Infinite Atom] :
     ¬∃ L : Language (Label × Atom), IsDRARecognizable (eqStructure Atom) L ∧
       (∀ w ∈ (lastColorLang .red : Language (Label × Atom)), w ∈ L) ∧
@@ -520,7 +532,7 @@ theorem not_exists_dra_separator [Infinite Atom] :
     cases hci : c₁.regs i with
     | none => rfl
     | some z =>
-      have hz : z ∈ c₁.atoms := Config.mem_atoms_iff.mpr ⟨i, hci⟩
+      have hz : z ∈ c₁.atoms := EffectiveSynthesis.Config.mem_atoms.mpr ⟨i, hci⟩
       change some (Equiv.swap x y z) = some z
       rw [Equiv.swap_apply_of_ne_of_ne (fun h => hxc (by rw [← h]; exact hz))
         (fun h => hyc (by rw [← h]; exact hz))]
@@ -534,17 +546,20 @@ theorem not_exists_dra_separator [Infinite Atom] :
   have h := (hlast_blue y hy).actWord π
   rwa [hπy] at h
 
-/-- Neither language is recognized by a deterministic register automaton over equality atoms:
-each would separate itself from the other. -/
+/-- Over infinite equality atoms, the red last-colour language is not deterministically
+recognizable: it would itself separate red from blue. -/
 theorem not_isDRARecognizable_lastColorLang_red [Infinite Atom] :
     ¬IsDRARecognizable (eqStructure Atom) (lastColorLang .red : Language (Label × Atom)) :=
   fun h => not_exists_dra_separator ⟨_, h, fun _ hw => hw, fun _ hw hw' =>
     disjoint_lastColorLang hw' hw⟩
 
-/-- **Section 9**: Theorem 1 does not extend to disjoint languages. Over equality atoms there are
-two disjoint languages, each recognized by a one-register automaton without guessing, such that no
-language recognized by a deterministic register automaton contains the first and is disjoint from
-the second. -/
+/-- **Two disjoint one-register languages have no deterministic separator.** Over infinite equality
+atoms there are two disjoint languages, each recognized by a one-register automaton without
+guessing, such that no language recognized by a deterministic register automaton contains the first
+and is disjoint from the second.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §9, for existence of nonseparable disjoint NRA
+languages. The explicit one-register witnesses are derived here. -/
 theorem exists_disjoint_nra_not_dra_separable [Infinite Atom] :
     ∃ L₁ L₂ : Language (Label × Atom),
       IsOneNRARecognizable (eqStructure Atom) L₁ ∧ IsOneNRARecognizable (eqStructure Atom) L₂ ∧

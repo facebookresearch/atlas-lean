@@ -11,6 +11,8 @@ module
 public import CSLibExt.Computability.Automata.Register.Determinization
 public import Mathlib.Data.Set.Finite.Lattice
 
+import CSLibExt.Computability.Automata.Register.EffectiveSynthesisDecide
+
 /-!
 # Repeated-letter examples for register automata
 
@@ -58,11 +60,19 @@ section Languages
 
 variable {S Atom : Type*}
 
-/-- **Example 1**: the data words whose first atom occurs again at some later position. -/
+/-- **Words whose first atom repeats.** The data words whose first atom occurs again at some later
+position.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 1, for equality atoms and a
+singleton label alphabet; carrying an arbitrary label type `S` is derived here. -/
 def firstRepeated : Language (S × Atom) :=
   {w | ∃ p t, w = p :: t ∧ p.2 ∈ t.map Prod.snd}
 
-/-- **Example 2**: the data words whose last atom occurs at some earlier position. -/
+/-- **Words whose last atom repeats.** The data words whose last atom occurs at some earlier
+position.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 2, for equality atoms and a
+singleton label alphabet; carrying an arbitrary label type `S` is derived here. -/
 def lastRepeated : Language (S × Atom) :=
   {w | ∃ t q, w = t ++ [q] ∧ q.2 ∈ t.map Prod.snd}
 
@@ -116,9 +126,8 @@ theorem lastRepeated_eq_reverse_firstRepeated :
     subst hw
     simpa using hp
 
-/-- The two languages differ as soon as there are two distinct atoms: with atoms `a ≠ b`, the
-word `a a b` lies in Example 1 but not in Example 2, and `a b b` lies in Example 2 but not in
-Example 1. -/
+/-- Given at least one label and two distinct atoms, the first-repetition and last-repetition
+languages are different. -/
 theorem firstRepeated_ne_lastRepeated (s : S) {a b : Atom} (hab : a ≠ b) :
     (firstRepeated : Language (S × Atom)) ≠ lastRepeated := by
   intro h
@@ -169,7 +178,7 @@ end Guards
 
 section Example1
 
-/-- Control states of the automaton of Example 1. -/
+/-- The first-repetition states are `start`, `wait` and `found`. -/
 inductive FirstRepeatedState
   /-- Nothing has been read yet. -/
   | start
@@ -179,7 +188,7 @@ inductive FirstRepeatedState
   | found
   deriving DecidableEq
 
-/-- Encoding of the control states as `Fin 3`. -/
+/-- Encode `start`, `wait`, `found` as `0`, `1`, `2` respectively. -/
 def FirstRepeatedState.toFin : FirstRepeatedState → Fin 3
   | .start => 0
   | .wait => 1
@@ -263,7 +272,12 @@ theorem firstRepeatedDRA_wait_iff (b : Atom) (w : List (S × Atom)) :
         exact ⟨c, .cons ⟨_, mem_firstRepeatedDRA_rules.mpr ⟨p.1, Or.inr (Or.inl rfl)⟩,
           rfl, rfl, rfl, evalPartial_regNeGuard.mpr hp, rfl⟩ hr, hc⟩
 
-/-- **Example 1**: the automaton `firstRepeatedDRA` recognizes exactly `firstRepeated`. -/
+/-- **Language of the first-repetition automaton.** Over every relational structure and label type,
+the one-register deterministic automaton `firstRepeatedDRA` recognizes `firstRepeated`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 1, for equality atoms and a
+singleton label alphabet. The generalization to arbitrary structures and labels is derived
+here. -/
 theorem firstRepeatedDRA_language :
     (firstRepeatedDRA M S).language = (firstRepeated : Language (S × Atom)) := by
   ext w
@@ -302,8 +316,12 @@ theorem firstRepeatedDRA_isDeterministic : (firstRepeatedDRA M S).IsDeterministi
     | (obtain ⟨reg, x, h⟩ := hsat
        simp [QFFormula.evalTotal, regEqGuard, regNeGuard] at h)
 
-/-- **Example 1**: `firstRepeated` is recognized by a deterministic one-register automaton over
-every relational structure. -/
+/-- **First repetition is deterministically recognizable.** For finite labels, first repetition is
+deterministically recognizable over every relational structure.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 1, for equality atoms and a
+singleton label alphabet. The generalization to arbitrary structures and finite labels is derived
+here. -/
 theorem isDRARecognizable_firstRepeated :
     IsDRARecognizable M (firstRepeated : Language (S × Atom)) :=
   firstRepeatedDRA_language (M := M) (S := S) ▸
@@ -315,17 +333,17 @@ end Example1
 
 section Example2
 
-/-- Control states of the automaton of Example 2. -/
+/-- The last-repetition states are `idle`, `wait` and `done`. -/
 inductive LastRepeatedState
   /-- No atom has been stored yet. -/
   | idle
-  /-- An atom is stored and the last atom read differs from it. -/
+  /-- An atom is stored. It was just chosen, or the most recent subsequent input differs from it. -/
   | wait
   /-- An atom is stored and the last atom read equals it. -/
   | done
   deriving DecidableEq
 
-/-- Encoding of the control states as `Fin 3`. -/
+/-- Encode `idle`, `wait`, `done` as `0`, `1`, `2` respectively. -/
 def LastRepeatedState.toFin : LastRepeatedState → Fin 3
   | .idle => 0
   | .wait => 1
@@ -407,9 +425,9 @@ theorem lastRepeatedNRA_track_total (b : Atom) (w : List (S × Atom)) {st : Last
     obtain ⟨c, hr, hc⟩ := ih hst'
     exact ⟨c, .cons hs hr, hc⟩
 
-/-- Invariant of the runs of `lastRepeatedNRA` from its initial configuration: either nothing is
-stored, or the stored atom occurs in the word read so far, and in the accepting state the word
-read so far belongs to Example 2. -/
+/-- Invariant of the runs of `lastRepeatedNRA` from its initial configuration: either the control
+state is `idle`, or the stored atom occurs in the word read so far, and in the accepting state the
+word read so far belongs to `lastRepeated`. -/
 theorem lastRepeatedNRA_run_inv {w : List (S × Atom)} {c : Config LastRepeatedState Atom 1}
     (hr : (lastRepeatedNRA M S).Run (Config.init .idle) w c) :
     c.state = .idle ∨ ∃ b, c.regs = (fun _ => some b) ∧ b ∈ w.map Prod.snd ∧
@@ -454,8 +472,12 @@ theorem lastRepeatedNRA_run_inv {w : List (S × Atom)} {c : Config LastRepeatedS
         rw [← hdst] at h
         cases h
 
-/-- **Example 2**: the automaton `lastRepeatedNRA` recognizes exactly `lastRepeated`: a word is
-accepted iff its last atom occurs at an earlier position. -/
+/-- **Language of the last-repetition automaton.** Over every relational structure and label type,
+the one-register nondeterministic automaton `lastRepeatedNRA` recognizes `lastRepeated`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 2, for equality atoms and a
+singleton label alphabet. The generalization to arbitrary structures and labels is derived
+here. -/
 theorem lastRepeatedNRA_language :
     (lastRepeatedNRA M S).language = (lastRepeated : Language (S × Atom)) := by
   ext w
@@ -496,8 +518,13 @@ theorem lastRepeatedNRA_language :
       (.cons hstore (hr.append (.cons hlast (.nil _))))
     simpa only [List.append_assoc, List.cons_append] using hrun
 
-/-- **Example 2**: `lastRepeated` is recognized by a nondeterministic one-register automaton over
-every relational structure. -/
+/-- **One register recognizes last repetition nondeterministically.** For finite labels,
+`lastRepeated` is recognized by a one-register nondeterministic automaton over every relational
+structure.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 2, for equality atoms and a
+singleton label alphabet. The generalization to arbitrary structures and finite labels is derived
+here. -/
 theorem isOneNRARecognizable_lastRepeated :
     IsOneNRARecognizable M (lastRepeated : Language (S × Atom)) :=
   ⟨LastRepeatedState, inferInstance, lastRepeatedNRA M S, lastRepeatedNRA_language⟩
@@ -527,10 +554,6 @@ theorem Config.update_eq_some {a : Fin r → Option Atom} {st : Option (Fin r)} 
     · simp only [Config.update, Function.update_of_ne hij] at h
       exact Or.inr h
 
-theorem Config.mem_atoms_iff [DecidableEq Atom] {c : Config Q Atom r} {y : Atom} :
-    y ∈ c.atoms ↔ ∃ i, c.regs i = some y := by
-  simp [Config.atoms]
-
 /-- Without guessing, every atom stored along a run was read from the input or was already
 stored. -/
 theorem RegisterAutomaton.mem_atoms_of_run [DecidableEq Atom] {A : RegisterAutomaton M S Q r}
@@ -541,18 +564,17 @@ theorem RegisterAutomaton.mem_atoms_of_run [DecidableEq Atom] {A : RegisterAutom
   | @cons c c₁ c₂ p w hs _ ih =>
     rcases ih hy with h₁ | h₁
     · obtain ⟨t, -, -, -, -, -, hregs⟩ := hs
-      obtain ⟨i, hi⟩ := Config.mem_atoms_iff.mp h₁
+      obtain ⟨i, hi⟩ := EffectiveSynthesis.Config.mem_atoms.mp h₁
       rw [hregs] at hi
       rcases Config.update_eq_some hi with rfl | h₂
       · exact Or.inr (by simp)
-      · exact Or.inl (Config.mem_atoms_iff.mpr ⟨i, h₂⟩)
+      · exact Or.inl (EffectiveSynthesis.Config.mem_atoms.mpr ⟨i, h₂⟩)
     · exact Or.inr (by simp [h₁])
 
-/-- **Unbounded histories criterion.** Suppose that for every `r` there is a list of atoms `w`
-such that for every set `F` of at most `r` atoms of `w`, some atom `a` of `w` can be moved off
-`w` by an automorphism fixing `F` pointwise. Then the language of Example 2 is not recognized by
-any deterministic register automaton: after reading `w`, a deterministic automaton with `r`
-registers stores at most `r` of its atoms and cannot tell whether `a` was read. -/
+/-- **Unbounded histories criterion.** Assume the label alphabet `S` is nonempty, and suppose that
+for every `r` there is a list of atoms `w` such that for every set `F` of at most `r` atoms of `w`,
+some atom `a` of `w` can be moved off `w` by an automorphism fixing `F` pointwise. Then
+`lastRepeated` is not recognized by any deterministic register automaton. -/
 theorem not_isDRARecognizable_lastRepeated_of_forget (s₀ : S)
     (h : ∀ r : ℕ, ∃ w : List Atom, ∀ F : Finset Atom, F.card ≤ r → (∀ x ∈ F, x ∈ w) →
       ∃ a ∈ w, ∃ π : RelAut M, (∀ x ∈ F, π • x = x) ∧ a ∉ w.map (π • ·)) :
@@ -576,7 +598,7 @@ theorem not_isDRARecognizable_lastRepeated_of_forget (s₀ : S)
     intro x hx
     obtain ⟨q₀, -, hr⟩ := hc
     rcases RegisterAutomaton.mem_atoms_of_run hr hx with h₀ | h₀
-    · obtain ⟨i, hi⟩ := Config.mem_atoms_iff.mp h₀
+    · obtain ⟨i, hi⟩ := EffectiveSynthesis.Config.mem_atoms.mp h₀
       cases hi
     · rwa [hsnd] at h₀
   obtain ⟨a, ha, π, hπ, ha'⟩ := hw c.atoms c.card_atoms_le hcw
@@ -589,7 +611,7 @@ theorem not_isDRARecognizable_lastRepeated_of_forget (s₀ : S)
     cases hci : c₁.regs i with
     | none => rfl
     | some y =>
-      rw [Option.smul_some, hπ y (Config.mem_atoms_iff.mpr ⟨i, hci⟩)]
+      rw [Option.smul_some, hπ y (EffectiveSynthesis.Config.mem_atoms.mpr ⟨i, hci⟩)]
   have hmove : actWord π (lift w) = lift (w.map (π • ·)) := by
     simp [lift, actWord, actLetter]
   have hreach : c₁ ∈ A.reachable (lift (w.map (π • ·))) := by
@@ -600,8 +622,12 @@ theorem not_isDRARecognizable_lastRepeated_of_forget (s₀ : S)
     (A.mem_language_iff _).mpr ⟨q₀, hq₀, c', hr.append hrun, hacc⟩
   exact ha' ((hkey _ a).mp hacc')
 
-/-- **Example 2**: over equality atoms on an infinite type, `lastRepeated` is not recognized by
-any deterministic register automaton. -/
+/-- **No deterministic recognizer for last repetition over infinite equality atoms.** Over equality
+atoms on an infinite type with a nonempty label alphabet, `lastRepeated` is not recognized by any
+deterministic register automaton.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 2, for a singleton label
+alphabet. -/
 theorem not_isDRARecognizable_lastRepeated [Infinite Atom] [Nonempty S] :
     ¬IsDRARecognizable (eqStructure Atom) (lastRepeated : Language (S × Atom)) := by
   classical
@@ -649,17 +675,22 @@ theorem mem_compl_lastRepeated_iff {w : List (S × Atom)} :
       · obtain ⟨rfl, rfl⟩ := List.append_singleton_inj.mp h
         exact hq'
 
-/-- **Example 3**: over equality atoms on an infinite type, the complement of Example 2 (the words
-whose last atom does not occur earlier, including the empty word and all one-letter words) is not
-recognized by any nondeterministic register automaton without guessing. Otherwise Theorem 1 would
-make Example 2 deterministically recognizable. -/
+/-- **No nonguessing recognizer for last non-repetition over infinite equality atoms.** Over
+equality atoms on an infinite type with a finite and nonempty label alphabet, `lastRepeatedᶜ` is
+not recognized by any nondeterministic register automaton without guessing.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 3, for a singleton label
+alphabet. -/
 theorem not_isNRARecognizable_compl_lastRepeated [Infinite Atom] [Finite S] [Nonempty S] :
     ¬IsNRARecognizable (eqStructure Atom) (lastRepeated : Language (S × Atom))ᶜ := fun h =>
   not_isDRARecognizable_lastRepeated
     (nra_and_coNra_imp_dra isNRARecognizable_lastRepeated h).1
 
-/-- **Example 3**: the reversal of the complement of Example 2 is the complement of Example 1,
-hence deterministically recognizable over every relational structure. -/
+/-- **Reversing last non-repetition.** The reversal of the complement of last repetition is the
+complement of first repetition.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 3, for equality atoms and a
+singleton label alphabet. -/
 theorem reverse_compl_lastRepeated :
     (lastRepeated : Language (S × Atom))ᶜ.reverse = (firstRepeated : Language (S × Atom))ᶜ := by
   ext w
@@ -668,6 +699,8 @@ theorem reverse_compl_lastRepeated :
   change w.reverse.reverse ∉ firstRepeated ↔ _
   rw [List.reverse_reverse]
 
+/-- For a finite label alphabet, the reversed complement `(lastRepeatedᶜ).reverse` is
+deterministically recognizable over every relational structure. -/
 theorem isDRARecognizable_reverse_compl_lastRepeated {Sig : ℕ → Type*} {M : RelStructure Sig Atom}
     [Finite S] : IsDRARecognizable M (lastRepeated : Language (S × Atom))ᶜ.reverse := by
   rw [reverse_compl_lastRepeated]
