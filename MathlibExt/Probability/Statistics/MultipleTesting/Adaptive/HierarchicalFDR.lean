@@ -77,12 +77,12 @@ it within its family (`mem_yekutieliRejections_equivFin_iff`).
 
 ## Not covered
 
-Yekutieli's sharper full-tree bound `FDR_tree ≤ 2 δ* q`, with `δ*` an upper bound on the
-expected number of discoveries in subtrees below false discoveries, and his level-restricted FDR
-bounds are not formalized. The full-tree bound proved here charges `q m₀ / m` for every tested
-family; it is tight for a single family (where it is BH's theorem) but grows with the number of
-families tested. Selection-adjusted levels (Benjamini–Bogomolov) and dependent p-values (PRDS)
-are also not covered.
+Yekutieli's sharper full-tree bound `FDR_tree < 2 δ* q`, with `δ*` the multiplicative factor of
+his inequality (1) (`δ* = 1.44` for independent p-values under his Condition 1), and his
+level-restricted FDR bounds are not formalized. The full-tree bound proved here charges
+`q m₀ / m` for every tested family; it is tight for a single family (where it is BH's theorem)
+but grows with the number of families tested. Selection-adjusted levels (Benjamini–Bogomolov)
+and dependent p-values (PRDS) are also not covered.
 
 ## References
 
@@ -109,8 +109,8 @@ noncomputable def strictAncestors (T : Finset (Finset (Fin m))) (C : Finset (Fin
   classical
   exact T.filter fun D => C ⊂ D
 
-/-- The sibling family of `C` in `T`: the members of `T` with the same strict ancestors as `C`.
-The hypotheses of one family are tested together by BH. -/
+/-- **Sibling family of a cluster.** The sibling family of $C$ in $T$ is the set of members of $T$
+with the same strict ancestors as $C$. -/
 noncomputable def siblingFamily (T : Finset (Finset (Fin m))) (C : Finset (Fin m)) :
     Finset (Finset (Fin m)) := by
   classical
@@ -196,13 +196,18 @@ def IsTested (q : ℝ) (T : Finset (Finset (Fin m))) (p : Finset (Fin m) → ℝ
     (C : Finset (Fin m)) : Prop :=
   ∀ E ∈ strictAncestors T C, p E ≤ yekutieliLevel q T p E
 
-/-- The family `S` is tested: every member is tested (for a family of the tree, equivalently one
-member is, `isTestedFamily_siblingFamily_iff`). -/
+/-- **Tested families in Yekutieli’s procedure.** A family $S$ is tested in Yekutieli's procedure if
+every member of $S$ is tested. -/
 def IsTestedFamily (q : ℝ) (T : Finset (Finset (Fin m))) (p : Finset (Fin m) → ℝ)
     (S : Finset (Finset (Fin m))) : Prop :=
   ∀ C ∈ S, IsTested q T p C
 
-/-- All members of a family have the family's BH cutoff as their level. -/
+/-- **Siblings share their level.** Let $T$ be a family of clusters with p-values $p_C$ and a level
+$q$. The sibling family of $C$ is the set of members of $T$ with the same strict ancestors as $C$,
+and Yekutieli's procedure assigns each node the Benjamini–Hochberg cutoff $qk_S/|S|$ of its own
+family $S$ ($k_S$ the BH index of the family's p-values) as its level. Let $S$ be the sibling family
+of $C$. Then for every $D \in S$, the level assigned to $D$ equals the Benjamini–Hochberg cutoff of
+$S$. -/
 theorem yekutieliLevel_of_mem {q : ℝ} {T : Finset (Finset (Fin m))} {p : Finset (Fin m) → ℝ}
     {C D : Finset (Fin m)} (hD : D ∈ siblingFamily T C) :
     yekutieliLevel q T p D = familyBHLevel q p (siblingFamily T C) := by
@@ -238,8 +243,13 @@ theorem mem_yekutieliRejections_iff {q : ℝ} {T : Finset (Finset (Fin m))}
     · exact hCp
     · exact h D (mem_strictAncestors.mpr ⟨hD, Finset.ssubset_iff_subset_ne.mpr ⟨hCD, hne⟩⟩)
 
-/-- **A family is tested iff the parent was rejected.** If `D` is the parent of `C` in the tree
-(`IsParent`), the family of `C` is tested exactly when `D` is rejected. -/
+/-- **A node is tested if and only if its parent is rejected.** Let $T$ be a family of clusters with
+p-values $p_C$ and a level $q$. The sibling family of $C$ is the set of members of $T$ with the same
+strict ancestors as $C$; Yekutieli's procedure tests each node at the Benjamini–Hochberg cutoff
+$qk_S/|S|$ of its family $S$ ($k_S$ the BH index of the family's p-values) and rejects a node when
+it and all its ancestors in $T$ pass their levels; a node is tested when every strict ancestor
+passed its level. If $D$ is the parent of $C$ in $T$, then $C$ is tested if and only if $D$ is
+rejected by Yekutieli's procedure. -/
 theorem isTested_iff_parent {q : ℝ} {T : Finset (Finset (Fin m))} {p : Finset (Fin m) → ℝ}
     {C D : Finset (Fin m)} (hpar : IsParent T C D) :
     IsTested q T p C ↔ D ∈ yekutieliRejections q T p := by
@@ -499,7 +509,14 @@ def outsideFamily (T : Finset (Finset (Fin m))) (p : Finset (Fin m) → ℝ)
     (S : Finset (Finset (Fin m))) : Finset (Fin m) → ℝ :=
   fun D => if D ∈ T \ S then p D else 0
 
-/-- **Whether a family is tested depends only on the p-values of the other nodes.** -/
+/-- **Whether a cluster is tested depends only on the p-values outside its sibling family.** Let $T$
+be a family of clusters with p-values $p_C$ and a level $q$. The sibling family of $C$ is the set of
+members of $T$ with the same strict ancestors as $C$; Yekutieli's procedure tests each node at the
+Benjamini–Hochberg cutoff $qk_S/|S|$ of its family $S$ ($k_S$ the BH index of the family's p-values)
+and rejects a node when it and all its ancestors in $T$ pass their levels; a node is tested when
+every strict ancestor passed its level. Let $S$ be the sibling family of $C$. Then $C$ is tested
+under $p$ if and only if $C$ is tested under the p-values that agree with $p$ on $T \setminus S$ and
+vanish elsewhere. -/
 theorem isTested_iff_outsideFamily {q : ℝ} {T : Finset (Finset (Fin m))}
     (p : Finset (Fin m) → ℝ) {C : Finset (Fin m)} :
     IsTested q T p C ↔ IsTested q T (outsideFamily T p (siblingFamily T C)) C := by
@@ -543,15 +560,21 @@ theorem integrable_familyFDP_yekutieliRejections {Ω : Type*} [MeasurableSpace �
       rw [Real.norm_of_nonneg (familyFDP_nonneg _ _ _)]
       exact familyFDP_le_one _ _ _)
 
-/-- **Per-family FDR control of Yekutieli's procedure.** Let `S` be the family of the node `C`.
-Suppose the p-values of `S` are mutually independent, the true-null ones are valid, and the
-p-value vector of `S` is independent of the p-values of the other nodes of the tree
-(`outsideFamily`). Then the expected FDP of the discoveries in `S` is at most
-`q |S ∩ H0| / |S|` times the probability that `S` is tested: BH controls the FDR of the family
-conditionally on the family being tested.
+/-- **Per-family false discovery rate control of Yekutieli’s procedure.** Let $T$ be a family of
+clusters with p-values $p_C$ and a level $q$. The sibling family of $C$ is the set of members of $T$
+with the same strict ancestors as $C$; Yekutieli's procedure tests each node at the
+Benjamini–Hochberg cutoff $qk_S/|S|$ of its family $S$ ($k_S$ the BH index of the family's p-values)
+and rejects a node when it and all its ancestors in $T$ pass their levels; a family is tested when
+every strict ancestor passed its level. Suppose the p-values of the nodes of $T$ are measurable on a
+probability space, and let $q \in [0, 1]$. Let $S$ be the family of $C$, whose true-null p-values
+(those of $S \cap H_0$) are valid, whose p-values are mutually independent, and whose p-value vector
+is independent of the p-values of the nodes outside $S$. Then the expected family false discovery
+proportion in $S$ is at most $q\frac{|S \cap H_0|}{|S|}P(S\text{ is tested})$. Quotients with an
+empty family size in the denominator are taken to be zero.
 
-Source: Yekutieli (2008), the per-family step of the FDR analysis; the within-family bound is
-Benjamini & Hochberg (1995), Theorem 1. -/
+Source: Yekutieli (2008), §2, Definition 1, for the tree procedure; Benjamini & Hochberg (1995),
+§3.1, Theorem 1 and its lemma, for the within-family bound; the tested-family factor is derived
+here. -/
 theorem integral_familyFDP_yekutieliRejections_le {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {T : Finset (Finset (Fin m))}
     (p : Finset (Fin m) → Ω → ℝ) (hp : ∀ D ∈ T, Measurable (p D)) (H0 : Finset (Finset (Fin m)))
@@ -606,7 +629,8 @@ theorem integral_familyFDP_yekutieliRejections_le {Ω : Type*} [MeasurableSpace 
 `integral_familyFDP_yekutieliRejections_le` for every family of the tree, the full-tree FDR is at
 most `q ∑_S (|S ∩ H0| / |S|) P(S is tested)`, the sum over the families `S` of the tree.
 
-Source: Yekutieli (2008); the sharper `2 δ* q` bound is not formalized. -/
+Source for the procedure: Yekutieli (2008), §2, Definition 1. The displayed weighted sum of testing
+probabilities is derived here; Proposition 1 and equation (4) give different bounds. -/
 theorem integral_treeFDP_yekutieliRejections_le {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {T : Finset (Finset (Fin m))}
     (p : Finset (Fin m) → Ω → ℝ) (hp : ∀ D ∈ T, Measurable (p D)) (H0 : Finset (Finset (Fin m)))
@@ -713,11 +737,19 @@ theorem integral_familyFDP_yekutieliRejections_le_of_iIndepFun {Ω : Type*} [Mea
     (fun D hD hDH => hnull D (siblingFamily_subset T C hD) hDH)
     (indepFun_familyPValues_outsideFamily hp hindep (siblingFamily_subset T C)) q hq₀ hq₁
 
-/-- **Full-tree FDR control for mutually independent node p-values.** If the p-values of the
-nodes of `T` are mutually independent and the true-null ones are valid, Yekutieli's procedure has
-full-tree FDR at most `q ∑_S (|S ∩ H0| / |S|) P(S is tested)`.
+/-- **Tree false discovery rate for independent node p-values.** On a probability space, let $T$ be
+a family of clusters with p-values $p_C$, a set $H_0$ of true-null clusters and a level $q$. The
+sibling family of $C$ is the set of members of $T$ with the same strict ancestors as $C$;
+Yekutieli's procedure tests each node at the Benjamini–Hochberg cutoff $qk_S/|S|$ of its family $S$
+($k_S$ the BH index of the family's p-values) and rejects a node when it and all its ancestors in
+$T$ pass their levels; a family is tested when every strict ancestor passed its level. If the
+p-values of the nodes of $T$ are measurable and mutually independent with valid true-null p-values
+and $q \in [0, 1]$, then Yekutieli's procedure has tree false discovery rate at most
+$q\sum_S\frac{|S \cap H_0|}{|S|}P(S\text{ is tested})$, the sum over the families $S$ of the tree.
 
-Source: Yekutieli (2008). -/
+Source: Yekutieli (2008), §2, Definition 1, for the hierarchical Benjamini–Hochberg procedure; the
+displayed sum of tested-family probabilities weighted by their null fractions is a bound derived
+here, not equation (4) of that paper. -/
 theorem integral_treeFDP_yekutieliRejections_le_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {T : Finset (Finset (Fin m))}
     (p : Finset (Fin m) → Ω → ℝ) (hp : ∀ D ∈ T, Measurable (p D))

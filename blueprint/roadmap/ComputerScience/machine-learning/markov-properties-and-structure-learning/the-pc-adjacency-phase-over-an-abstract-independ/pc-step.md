@@ -1,5 +1,7 @@
 # One step of the PC adjacency phase
 
-One step of round `d` at the pair `p = (i, j)`, visited with `i < j`: if `i` and `j` are
-still adjacent and some candidate of size `d` separates them, delete the edge in both
-directions and record that candidate as the separating set of `(i, j)` and of `(j, i)`.
+For an ordered pair $(i,j)$ with current adjacency flag
+$\mathrm{adj}(i,j)$ true, take the first size-$d$ candidate $S$ in the fixed order for which the
+oracle declares $i$ and $j$ independent given $S$, in that query order. If there is such a
+candidate, clear both adjacency flags and store $S$ at both $(i,j)$ and $(j,i)$, leaving all other
+entries unchanged. If the flag is false or no candidate qualifies, return the original state.

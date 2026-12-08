@@ -330,26 +330,6 @@ theorem partialMap_ofOpenProperMap [T2Space X] (U : Set X) (hU : IsOpen U)
   exact ofOpenProperMap_extension_coe U hU g hg x
 
 /-- Let `X`, `Y` be topological spaces. The pointed map is continuous on the one-point extensions
-and preserves infinity. Assume `X` is Hausdorff. Assume `Y` is locally compact and Hausdorff.
-
-Reconstruct each pointed map from its open proper restriction. -/
-theorem ofOpenProperMap_partialMap [T2Space X] [LocallyCompactSpace Y] [T2Space Y]
-    (f : PointedOnePointMap X Y) :
-    ofOpenProperMap f.domain f.domain_isOpen f.partialMap f.partialMap_isProperMap = f := by
-  apply ext_apply
-  intro p
-  cases p using OnePoint.rec with
-  | infty => rw [(ofOpenProperMap _ _ _ _).map_infty, f.map_infty]
-  | coe x =>
-      by_cases hx : x ∈ f.domain
-      · rw [ofOpenProperMap_extension_coe f.domain f.domain_isOpen f.partialMap
-          f.partialMap_isProperMap ⟨x, hx⟩]
-        exact f.partialMap_coe ⟨x, hx⟩
-      · rw [ofOpenProperMap_extension_of_notMem f.domain f.domain_isOpen f.partialMap
-          f.partialMap_isProperMap x hx]
-        exact (f.outside_domain x hx).symm
-
-/-- Let `X`, `Y` be topological spaces. The pointed map is continuous on the one-point extensions
 and preserves infinity. Assume `X` is Hausdorff. Specify an open subset `U ⊆ X` and a proper
 continuous map `g : U → Y`. The compared pointed map has finite domain `U` and agrees with `g`
 at every point of `U`.
@@ -369,6 +349,16 @@ theorem ofOpenProperMap_unique [T2Space X] (U : Set X) (hU : IsOpen U)
         exact (hvalue ⟨x, hx⟩).symm
       · have hfx : x ∉ f.domain := by simpa only [hdom] using hx
         rw [f.outside_domain x hfx, ofOpenProperMap_extension_of_notMem U hU g hg x hx]
+
+/-- Let `X`, `Y` be topological spaces. The pointed map is continuous on the one-point extensions
+and preserves infinity. Assume `X` is Hausdorff. Assume `Y` is locally compact and Hausdorff.
+
+Reconstruct each pointed map from its open proper restriction. -/
+theorem ofOpenProperMap_partialMap [T2Space X] [LocallyCompactSpace Y] [T2Space Y]
+    (f : PointedOnePointMap X Y) :
+    ofOpenProperMap f.domain f.domain_isOpen f.partialMap f.partialMap_isProperMap = f :=
+  (ofOpenProperMap_unique f.domain f.domain_isOpen f.partialMap f.partialMap_isProperMap f rfl
+    f.partialMap_coe).symm
 
 /-- Let `X`, `Y` be topological spaces. The pointed map is continuous on the one-point extensions
 and preserves infinity. Assume `X` is Hausdorff. Specify an open subset `U ⊆ X` and a proper
