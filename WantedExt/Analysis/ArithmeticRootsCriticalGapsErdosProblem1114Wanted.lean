@@ -26,7 +26,7 @@ namespace MathlibExt.Analysis.ArithmeticRootsCriticalGapsErdosProblem1114Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1114, https://www.erdosproblems.com/1114 (status
-PROVED). UnsolvedMath record UM-30007164 (`EP-1114`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007164 (`EP-1114`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The page's degree `n` with roots `a₀, …, a_n` is read as `m + 1` roots `a + i d` (`d > 0`); the
 polynomial is taken monic, which does not change the zeros of `f'`. "Monotonically increasing" is

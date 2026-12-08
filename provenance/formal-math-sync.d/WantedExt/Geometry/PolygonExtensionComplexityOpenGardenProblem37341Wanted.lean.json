@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/PolygonExtensionComplexityOpenGardenProblem37341Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c52287f9ef5a867c985035fe7eead617087d7289eb06231d11430312759d994f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "488775772f792265fa584ec7e7b6efa263b8dcf240345106a2dc0f06117ba0a7"}
+  ]
+}

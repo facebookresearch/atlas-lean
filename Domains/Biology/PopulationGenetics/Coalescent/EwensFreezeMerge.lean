@@ -171,6 +171,18 @@ def applyEvent (n : ℕ) (s : State n) : Event n s → State n
   | Sum.inl B => freeze n s B
   | Sum.inr p => merge n s p.1 (by exact pair_subset n s p) (by exact pair_nonempty n s p)
 
+/-- For a family `X` of blocks of a partition `π` and a nonempty two-element subfamily
+`p ⊆ X`, replacing `p` in `X` by the union of its blocks lowers the cardinality of `X` by
+one. -/
+private lemma card_merge_pair (n : ℕ) (π : Finpartition (univ : Finset (Fin n)))
+    (X p : Finset (Finset (Fin n))) (hX : X ⊆ π.parts) (hp : p ⊆ X) (hc : p.card = 2)
+    (hne : p.Nonempty) :
+    (insert (p.biUnion id) (X \ p)).card + 1 = X.card := by
+  have hu : p.biUnion id ∉ X \ p := fun h ↦ union_notMem_rest n π p (hp.trans hX) hne
+    (mem_sdiff.mpr ⟨hX (mem_sdiff.mp h).1, (mem_sdiff.mp h).2⟩)
+  simpa only [Finset.card_insert_of_notMem hu, Nat.add_assoc, hc] using
+    Finset.card_sdiff_add_card_eq_card hp
+
 /-- **Each jump removes one active block.** Every nonabsorbing event reduces the number of
 active blocks by exactly one. -/
 theorem applyEvent_active_card (n : ℕ) (s : State n) (e : Event n s) :
@@ -179,21 +191,11 @@ theorem applyEvent_active_card (n : ℕ) (s : State n) (e : Event n s) :
   cases e with
   | inl B =>
     change (s.active.erase B.1).card + 1 = s.active.card
-    rw [card_erase_of_mem B.2]
-    have := card_pos.mpr (show s.active.Nonempty from ⟨B.1, B.2⟩)
-    omega
+    exact Finset.card_erase_add_one B.2
   | inr p =>
-    have hp := pair_subset n s p
-    have hcard := (mem_powersetCard.mp p.2).2
-    have hne := pair_nonempty n s p
-    have hrest : p.1.biUnion id ∉ s.active \ p.1 := by
-      intro h
-      exact union_notMem_rest n s.partition p.1 (hp.trans s.active_subset) hne
-        (mem_sdiff.mpr ⟨s.active_subset (mem_sdiff.mp h).1, (mem_sdiff.mp h).2⟩)
     change (insert (p.1.biUnion id) (s.active \ p.1)).card + 1 = _
-    rw [card_insert_of_notMem hrest, card_sdiff_of_subset hp, hcard]
-    have := card_le_card hp
-    omega
+    exact card_merge_pair n s.partition s.active p.1 s.active_subset (pair_subset n s p)
+      (mem_powersetCard.mp p.2).2 (pair_nonempty n s p)
 
 /-- **Freezing keeps the partition.** Freezing leaves the partition unchanged. -/
 theorem freeze_partition (n : ℕ) (s : State n) (B : s.active) :
@@ -272,13 +274,10 @@ private lemma union_notMem_active_pair (n : ℕ) (s : State n) (p : Finset (Fins
 private lemma merge_pair_partition_card (n : ℕ) (s : State n)
     (p : {p : Finset (Finset (Fin n)) // p ∈ s.active.powersetCard 2}) :
     (applyEvent n s (Sum.inr p)).partition.parts.card + 1 = s.partition.parts.card := by
-  have hp := (pair_subset n s p).trans s.active_subset
-  have hc := (mem_powersetCard.mp p.2).2
   change (insert (p.1.biUnion id) (s.partition.parts \ p.1)).card + 1 = _
-  rw [card_insert_of_notMem (union_notMem_rest n s.partition p.1 hp
-    (pair_nonempty n s p)), card_sdiff_of_subset hp, hc]
-  have := card_le_card hp
-  omega
+  exact card_merge_pair n s.partition s.partition.parts p.1 subset_rfl
+    ((pair_subset n s p).trans s.active_subset) (mem_powersetCard.mp p.2).2
+    (pair_nonempty n s p)
 
 private lemma removed_merge_pair (n : ℕ) (s : State n)
     (p : {p : Finset (Finset (Fin n)) // p ∈ s.active.powersetCard 2}) :
@@ -516,6 +515,17 @@ private lemma part_subset_eq (n : ℕ) (π : Finpartition (univ : Finset (Fin n)
   obtain ⟨x,hx⟩ := π.nonempty_of_mem_parts hA
   exact π.eq_of_mem_parts hA hB hx (hAB hx)
 
+/-- For `π` compatible with `s`, a block `A` of `s` contained in a block `B` of `π` that is not
+frozen in `s` is active. -/
+private lemma active_of_subset_not_frozen (n : ℕ) (s : State n)
+    (π : Finpartition (univ : Finset (Fin n))) (h : compatible n s π)
+    (A B : Finset (Fin n)) (hA : A ∈ s.partition.parts) (hB : B ∈ π.parts) (hAB : A ⊆ B)
+    (hn : B ∉ frozen n s) : A ∈ s.active := by
+  by_contra hAa
+  have hAf : A ∈ frozen n s := mem_sdiff.mpr ⟨hA,hAa⟩
+  have heq := part_subset_eq n π A B (h.2 hAf) hB hAB
+  exact hn (heq ▸ hAf)
+
 private lemma active_target_unique (n : ℕ) (s : State n)
     (π : Finpartition (univ : Finset (Fin n))) (h : compatible n s π)
     (A : Finset (Fin n)) (hA : A ∈ s.active) :
@@ -556,12 +566,7 @@ private lemma group_nonempty_iff (n : ℕ) (s : State n)
     exact hBa (heq ▸ hAa)
   · intro hn
     obtain ⟨A,hA,hAB⟩ := Finpartition.exists_le_of_le h.1 hB
-    have hAa : A ∈ s.active := by
-      by_contra hAa
-      have hAf : A ∈ frozen n s := mem_sdiff.mpr ⟨hA,hAa⟩
-      have heq := part_subset_eq n π A B (h.2 hAf) hB hAB
-      exact hn (heq ▸ hAf)
-    exact ⟨A,mem_filter.mpr ⟨hAa,hAB⟩⟩
+    exact ⟨A,mem_filter.mpr ⟨active_of_subset_not_frozen n s π h A B hA hB hAB hn,hAB⟩⟩
 
 private lemma freeze_compatible_iff (n : ℕ) (s : State n)
     (π : Finpartition (univ : Finset (Fin n))) (h : compatible n s π) (A : s.active) :
@@ -663,11 +668,7 @@ private lemma biUnion_activeGroup_eq (n : ℕ) (s : State n)
     obtain ⟨C,hC,hAC⟩ := h.1 hA
     have heq : C = B := π.eq_of_mem_parts hC hB (hAC hxA) hxB
     subst C
-    have hAa : A ∈ s.active := by
-      by_contra hAa
-      have hAf : A ∈ frozen n s := mem_sdiff.mpr ⟨hA,hAa⟩
-      have hAB : A = B := part_subset_eq n π A B (h.2 hAf) hB hAC
-      exact hn (hAB ▸ hAf)
+    have hAa := active_of_subset_not_frozen n s π h A B hA hB hAC hn
     exact mem_biUnion.mpr ⟨A,mem_filter.mpr ⟨hAa,hAC⟩,hxA⟩
 
 private lemma group_card_one_iff (n : ℕ) (s : State n)
@@ -724,13 +725,8 @@ private lemma merge_activeGroup_card (n : ℕ) (s : State n)
     (activeGroup n (merge n s p hp hne) B).card + 1 = (activeGroup n s B).card := by
   classical
   rw [merge_activeGroup_internal n s p hp hne B hpB]
-  have hn : p.biUnion id ∉ activeGroup n s B \ p := by
-    intro hu
-    exact union_notMem_active_pair n s p hp hc (mem_filter.mp (mem_sdiff.mp hu).1).1
-  rw [card_insert_of_notMem hn,card_sdiff_of_subset hpB,hc]
-  have hle := card_le_card hpB
-  rw [hc] at hle
-  omega
+  exact card_merge_pair n s.partition (activeGroup n s B) p
+    ((filter_subset _ _).trans s.active_subset) hpB hc hne
 
 private lemma merge_activeGroup_other (n : ℕ) (s : State n)
     (π : Finpartition (univ : Finset (Fin n)))
