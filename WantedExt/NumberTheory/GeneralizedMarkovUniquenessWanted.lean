@@ -31,6 +31,9 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessParent
 public import MathlibExt.NumberTheory.GeneralizedMarkovPrimePowerDiscriminant
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleOfCongruenceCountLeTwo
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMarkovHasUniqueMaxTripleOddPrimePow
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMarkovHasUniqueMaxTripleOfCongruenceCountLeTwo
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnLabelInjectiveIndexStrictMono
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTreeNegSndEq
 
 namespace MetaMathlibExt
 
@@ -108,18 +111,6 @@ public theorem_wanted card_maxGenMarkovTriples_le {k b : ℕ}
       2 ^ ((b.primeFactors.filter (· ≠ 2)).card - 1)
 
 
-/-- **Uniqueness criterion for classical Markov numbers.** Let $b \ne 1, 2$ be a Markov number
-(a $0$-generalized Markov number). If the congruence $x^2 + 1 \equiv 0 \pmod{b}$ has at most
-two solutions $x$ with $0 \le x < b$, then $b$ is the maximum of a unique Markov triple up to
-order.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 1.2 (citing Aigner,
-Corollary 3.17). -/
-public theorem_wanted markov_hasUniqueMaxTriple_of_congruenceCount_le_two {b : ℕ}
-    (hb : IsGenMarkovNumber 0 b) (hb1 : b ≠ 1) (hb2 : b ≠ 2)
-    (hcount : genMarkovCongruenceCount 0 b ≤ 2) : HasUniqueMaxGenMarkovTriple 0 b
-
 /-! ### Part 2: Markov trees, generalized Cohn trees, Farey tree and fraction labeling -/
 
 
@@ -191,23 +182,6 @@ public theorem_wanted genCohnTriple_reachable (k : ℕ) :
         (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
         (genCohnStep k d (P, Q, R)).2.2 0 1 = (genMarkovVieta k d (a, b, c)).2.2
 
-/-- **Fraction labels of generalized Cohn matrices.** Let $k$ be a natural number and $\ell$ an
-integer, and write a pair $(a, b)$ of natural numbers as the fraction $a/b$. An integer
-$2 \times 2$ matrix $C$ is labeled by the fraction $q$, written $C = C_q(k, \ell)$, if there is a
-path $w$ from the root such that, for one of the three positions (first, second or third), $C$
-is the entry in that position of the vertex of the generalized Cohn tree $\mathrm{GCT}(k, \ell)$
-at $w$ and $q$ is the entry in that position of the vertex of the Farey tree at $w$.
-
-The paper labels only second entries; here first and third entries carry the labels of the vertex
-where they were created, which gives $C_{0/1}$ and $C_{1/0}$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
-public def IsGenCohnLabel (k : ℕ) (ℓ : ℤ) (q : ℕ × ℕ) (C : Matrix (Fin 2) (Fin 2) ℤ) : Prop :=
-  ∃ w, ((fareyTree w).1 = q ∧ (genCohnTree k ℓ w).1 = C) ∨
-    ((fareyTree w).2.1 = q ∧ (genCohnTree k ℓ w).2.1 = C) ∨
-    ((fareyTree w).2.2 = q ∧ (genCohnTree k ℓ w).2.2 = C)
-
 /-- **The middle matrix of the root of $\mathrm{GCT}(k, \ell)$ has label $1/1$.** For every
 natural number $k$ and every integer $\ell$, the second entry of the root vertex of the
 generalized Cohn tree $\mathrm{GCT}(k, \ell)$ is labeled by the fraction $1/1$, that is, it is
@@ -218,21 +192,6 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
 public theorem isGenCohnLabel_one (k : ℕ) (ℓ : ℤ) :
     IsGenCohnLabel k ℓ (1, 1) (genCohnTree k ℓ []).2.1 :=
   ⟨[], Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
-
-/-- **The Cohn labeling is injective and increasing.** Fix a natural number $k$ and an integer
-$\ell$. Write fractions $a/b$, with $a$ and $b$ natural numbers, as pairs $(a, b)$, compared by
-cross multiplication ($a/b < c/d$ means $ad < cb$), and write $C = C_q(k, \ell)$ when the
-matrix $C$ carries the fraction label $q$ in the $k$-generalized Cohn tree $\mathrm{GCT}(k, \ell)$.
-For an integer $2 \times 2$ matrix $M = (m_{ij})$ let $I_M = m_{11}/m_{12} \in \mathbb{Q}$.
-(1) If $C = C_q(k, \ell)$ and $C = C_{q'}(k, \ell)$, then $q = q'$. (2) If $C = C_q(k, \ell)$,
-$C' = C_{q'}(k, \ell)$ and $q < q'$, then $I_C < I_{C'}$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.23. -/
-public theorem_wanted genCohnLabel_injective_index_strictMono (k : ℕ) (ℓ : ℤ) :
-    (∀ q q' C, IsGenCohnLabel k ℓ q C → IsGenCohnLabel k ℓ q' C → q = q') ∧
-    ∀ q q' C C', IsGenCohnLabel k ℓ q C → IsGenCohnLabel k ℓ q' C' → q.1 * q'.2 < q'.1 * q.2 →
-      (C 0 0 : ℚ) / C 0 1 < (C' 0 0 : ℚ) / C' 0 1
 
 /-- **Fraction labeling of generalized Markov numbers.** Let $k$ be a natural number. Write a
 fraction $n/d$ as the pair $(n, d)$ of natural numbers, with $1/0$ standing for $\infty$. Let
@@ -297,24 +256,6 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.4. -/
 public theorem_wanted genCohnTree_neg_snd_entry_pos (k : ℕ) (w : List Bool)
     (ht : 0 < (fareyTree w).2.1.1) (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) :
     0 < (genCohnTree k (-k) w).2.1 0 0
-
-/-- **Shape of the generalized Cohn matrices for $\ell = -k$.** Let $k$ be a natural number and
-$w$ a path, and suppose that the middle fraction $n/d$ of the vertex of the Farey tree at $w$
-satisfies $0 < n < d$. Let $(a, b, c)$ be the vertex of the $k$-generalized Markov tree
-$\mathrm{MT}(k)$ at $w$, and let $C$ be the middle matrix of the vertex of the $k$-generalized
-Cohn tree $\mathrm{GCT}(k, -k)$ at $w$. Then there is a natural number $u$ that is a
-characteristic number of $(a, b, c)$ such that $C_{11} = u$, $C_{12} = b$ and
-$C_{22} = (3 + 3k)b - u - k$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.5. -/
-public theorem_wanted genCohnTree_neg_snd_eq (k : ℕ) (w : List Bool)
-    (ht : 0 < (fareyTree w).2.1.1) (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) :
-    ∃ u, IsGenMarkovCharNumber (genMarkovTree k w).1 (genMarkovTree k w).2.1
-        (genMarkovTree k w).2.2 u ∧
-      (genCohnTree k (-k) w).2.1 0 0 = u ∧
-      (genCohnTree k (-k) w).2.1 0 1 = (genMarkovTree k w).2.1 ∧
-      (genCohnTree k (-k) w).2.1 1 1 = (3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - u - k
 
 /-- **The characteristic number is less than $m_t/2 - k$.** Let $k \in \mathbb{N}$, let $w$ be a
 finite sequence of left and right moves, let $(r, t, s)$ be the vertex of the Farey tree at $w$,

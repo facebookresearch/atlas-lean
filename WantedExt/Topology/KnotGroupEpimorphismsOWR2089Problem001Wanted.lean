@@ -27,7 +27,7 @@ namespace MathlibExt.Topology.KnotGroupEpimorphismsOWR2089Problem001Wanted
 /-!
 Source: A. W. Reid (with M. Boileau, S. Boyer and S. Wang), in Topologie, Oberwolfach Reports 5
 (2008), no. 43, p. 2427, Conjecture 1.1, DOI 10.4171/OWR/2008/43. UnsolvedMath record UM-30001045
-(`OWR-2089-001`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-2089-001`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Knots are the smooth knots `Knot` of `MathlibExt.Topology.ConwayKnotShared` (smooth `2π`-periodic
 immersions `ℝ → ℝ³` injective on a period); smooth knots are tame, and every tame knot type has one.
