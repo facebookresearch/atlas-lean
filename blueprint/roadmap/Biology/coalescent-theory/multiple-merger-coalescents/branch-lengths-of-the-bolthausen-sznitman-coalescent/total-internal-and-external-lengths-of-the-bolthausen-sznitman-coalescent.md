@@ -5,12 +5,10 @@ Pardo and Siri-Jégousse 2014, Theorem 1, Corollary 1 and Proposition 2). For th
 Bolthausen–Sznitman coalescent (`Λ = volume` on `[0, 1]`) of a sample of `n` genes, let `I⁽ⁿ⁾`
 and `E⁽ⁿ⁾` be the internal and external branch lengths (`internalLength`, `externalLength`,
 read in `ℝ` through `ENNReal.toReal`), functions of the steps of law `inputMeasure volume n`,
-and let `μ ≥ 0` be a mutation rate per unit branch length (the source takes `μ > 0`; at `μ = 0`
-there are no mutations and part 3 holds trivially). Under `mutationMeasure volume n μ`,
+and let `μ ≥ 0` be a mutation rate per unit branch length (the source takes `μ > 0`). Under `mutationMeasure volume n μ`,
 whose points are `(ω, (M_I⁽ⁿ⁾, M_E⁽ⁿ⁾))`, given the genealogy `ω` the numbers of mutations on the
 internal and on the external branches are independent Poisson counts with means `μ I⁽ⁿ⁾(ω)` and
-`μ E⁽ⁿ⁾(ω)` (`mutationKernel`, which reads an infinite length as `0`; the lengths are finite
-almost surely here, as the module documentation explains). Then there is a probability measure
+`μ E⁽ⁿ⁾(ω)` (`mutationKernel`, which reads an infinite length as `0`). Then there is a probability measure
 `ν` on `ℝ` with characteristic function `exp (-(π / 2) |θ| + iθ log |θ|)`, the law of the stable
 random variable `Z` of index `1` (not strictly stable), such that, as `n → ∞`:
 
@@ -20,10 +18,8 @@ random variable `Z` of index `1` (not strictly stable), such that, as `n → ∞
 3. `(log n)² / n · M_I⁽ⁿ⁾ → μ` in probability, and
    `(log n)² / n · M_E⁽ⁿ⁾ - μ log n - μ log log n` converges in distribution to `μ (Z - 1)`.
 
-The statement asserts the existence of such a `ν`. That `ν` is unique, as a characteristic
-function determines its law (`MeasureTheory.Measure.ext_of_charFun`), is a consequence and not
-part of the statement. At `n ≤ 1` the conventions `Real.log 0 = 0` and `x / 0 = 0` apply; they
-concern finitely many `n` and do not affect the limits.
+The statement asserts the existence of such a `ν`. At `n ≤ 1` the conventions `Real.log 0 = 0`
+and `x / 0 = 0` apply.
 
 ## Sources
 
