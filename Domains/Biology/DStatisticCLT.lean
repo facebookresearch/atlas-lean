@@ -20,8 +20,9 @@ import MathlibExt.Probability.Statistics.Slutsky
 Four populations follow the no-gene-flow tree `(((H₁,H₂),H₃),H₄)`. At each of `M`
 independent diallelic sites the `BABA - ABBA` numerator `Xᵢ = (x₁ᵢ-x₂ᵢ)(x₃ᵢ-x₄ᵢ)`
 has mean zero, because the paths `H₁–H₂` and `H₃–H₄` share no edge; the
-D-statistic `D_M = ∑ Xᵢ / ∑ Yᵢ` takes values in `[-1,1]` since `|Xᵢ| ≤ Yᵢ`
-pointwise. Under the variance and mean-denominator conditions `CLTConditions`,
+D-statistic `D_M = ∑ Xᵢ / ∑ Yᵢ` takes values in `[-1,1]` almost surely, since
+frequencies in `[0,1]` give `|Xᵢ| ≤ Yᵢ` (with the `0` convention of `dStatistic`
+when `∑ Yᵢ = 0`). Under the variance and mean-denominator conditions `CLTConditions`,
 `γM/√v_M · D_M` converges in distribution to the standard normal, by the
 Lindeberg–Feller theorem for the numerator and Slutsky's theorem for the ratio;
 the conditions hold automatically for i.i.d. sites with positive numerator variance.
