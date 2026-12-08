@@ -18,8 +18,8 @@ namespace WantedExt.Biology.TwoDelayGlucoseInsulinWanted
 
 open Filter Topology Set
 
-/-- Regularity of a response function on nonnegative concentrations, with continuous
-    differentiability required only at positive concentrations. -/
+/-- A response function `f` is regular when it is continuous on `[0, ∞)` and continuously
+differentiable on `(0, ∞)`. -/
 def IsResponseRegular (f : ℝ → ℝ) : Prop :=
   ContinuousOn f (Ici 0) ∧ ContDiffOn ℝ 1 f (Ioi 0)
 
