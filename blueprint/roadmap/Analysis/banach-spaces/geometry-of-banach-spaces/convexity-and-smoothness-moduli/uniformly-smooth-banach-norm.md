@@ -1,10 +1,7 @@
 # Uniformly smooth norms
 
-A norm is uniformly smooth if rho_E(t)/t→0 as t→0 through positive reals. Equivalently for every epsilon>0 some eta>0 ensures the unit-vector average is at most1+epsilon t whenever0<t<eta.
-
-## Construction
-
-Use the defining supremum to pass between the modulus bound and every unit-vector inequality. The zero space is uniformly smooth by the inserted-zero convention.
+A nonzero real or complex Banach space $E$ is uniformly smooth if its modulus
+of smoothness satisfies $\lim_{t\downarrow0}\rho_E(t)/t=0$.
 
 ## Depends on
 
@@ -12,4 +9,4 @@ Use the defining supremum to pass between the modulus bound and every unit-vecto
 
 ## Sources
 
-- Atlas existing explicit smoothness-modulus convention — [source edition](https://github.com/facebookresearch/atlas-lean/blob/0eacee4269d7ef118d45f0bce817555d7def6114/blueprint/roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/convexity-and-smoothness-moduli/power-type-smooth-equivalent-norm-from-uniform-convexity.md), Definition and inserted-zero modulus convention; the source theorem is not_ready.
+- T. Bonesky, K. S. Kazimierski, P. Maass, F. Schöpfer and T. Schuster, [Minimization of Tikhonov functionals in Banach spaces](https://doi.org/10.1155/2008/192679), *Abstract and Applied Analysis* (2008), Article 192679, §2.1, equation (2.3) and Definition 2.1(4), printed pp. 3–4.
