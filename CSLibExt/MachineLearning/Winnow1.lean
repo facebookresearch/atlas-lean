@@ -161,7 +161,7 @@ noncomputable def winnow1 {n : ℕ} (α θ : ℝ) (tie : Bool) (hα : 1 < α) (_
 open OnlineClassification
 
 -- The mistakes on a sequence with one more example at the end.
-theorem mistakes_append_singleton {X : Type*} (A : List (X × Bool) → X → Bool)
+private theorem mistakes_append_singleton {X : Type*} (A : List (X × Bool) → X → Bool)
     (S : List (X × Bool)) (e : X × Bool) :
     mistakes A (S ++ [e]) = mistakes A S + (if A S e.1 = e.2 then 0 else 1) := by
   induction S generalizing A with
