@@ -25688,6 +25688,7 @@
   "WantedExt/Biology/LinkageGroupThresholdWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
   "WantedExt/Biology/LocalSNPHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
+  "WantedExt/Biology/LocalizedHaplotypeClusterWanted": {"to": "Biology/statistical-genetics", "title": "Haplotype phasing and imputation"},
   "WantedExt/Biology/LogNormalDispersionShrinkageWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/LogarithmicDisentanglingBoundWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Disentangling number of tree mixtures"},
   "WantedExt/Biology/LogisticDisplacementWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Transmission advantage of an emerging variant"},
