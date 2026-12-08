@@ -39,9 +39,9 @@ def IsCommunicationWeight (ψ : ℝ → ℝ) : Prop :=
   AntitoneOn ψ (Set.Ici (0 : ℝ)) ∧
   LocallyLipschitzOn (Set.Ici (0 : ℝ)) ψ
 
-/-- A Cucker–Smale-type communication weight `ψ(r) = 1 / (1 + r^2)^(β/2)`,
-for real `β`. With exponent `β/2` this is the weight `α/(1 + r²)^β` of
-Ha and Liu (2009, Section 4) with `α = 1` and `β` replaced by `β/2`. -/
+/-- The function `ψ(r) = 1 / (1 + r^2)^(β/2)` of real `r`, for real `β`. With exponent
+`β/2` this is the weight `α/(1 + r²)^β` of Ha and Liu (2009, Section 4) with `α = 1` and `β`
+replaced by `β/2`. -/
 noncomputable def canonicalWeight (β : ℝ) (r : ℝ) : ℝ :=
   1 / (1 + r ^ 2) ^ (β / 2)
 
