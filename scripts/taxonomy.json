@@ -31461,6 +31461,7 @@
   "WantedExt/Biology/MeanRevertingTreatmentWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Stochastic optimal treatment in the SIR model"},
   "WantedExt/Biology/OverdampedSmoluchowskiWanted": {"to": "Biology/biophysics", "title": "Brownian ratchets and molecular motors"},
   "WantedExt/Biology/PairwiseRegionalMixtureWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
+  "WantedExt/Biology/SingleInputUpstreamControllabilityWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Structural controllability with nodal dynamics"},
   "WantedExt/Biology/Static3500KcalPerPoundRuleWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Static energy-balance estimates"},
   "WantedExt/Biology/ThrombinNarrowZoneWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
   "WantedExt/Biology/TwoDelayGlucoseInsulinWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
