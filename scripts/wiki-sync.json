@@ -190509,6 +190509,7 @@
 "WantedExt.Biology.PseudoExpectationGaussSeidelWanted.pseudoVariances": "0f7a4d3fe3e2b903",
 "WantedExt.Biology.PseudoExpectationGaussSeidelWanted.residual": "979d1dea4b319c20",
 "WantedExt.Biology.PseudoExpectationGaussSeidelWanted.sweep": "24450a2a34cbe7fa",
+"WantedExt.Biology.PublicGoodsDiffusionWanted.stationaryState_spec": "9120a198c1a6d018",
 "WantedExt.Biology.PulsatileSecretionConvolutionWanted.convolutionModel": "84d92e87473754c6",
 "WantedExt.Biology.QSSAContractPremisesWanted.contract_premises_satisfiable": "da0c133f9c49c87a",
 "WantedExt.Biology.QuadraticEndemicEquilibriumWanted.endemic_equilibrium_classification": "6cdcdd5e6641f187",
