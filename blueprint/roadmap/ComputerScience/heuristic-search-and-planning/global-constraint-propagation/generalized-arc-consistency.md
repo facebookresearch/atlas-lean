@@ -1,6 +1,6 @@
 # Generalized arc consistency
 
-A constraint of any arity is generalized arc consistent (GAC, also called domain consistent) on given finite domains when every value left in the domain of each of its variables extends to an allowed tuple using values from the other domains. On binary constraints this is arc consistency.
+A constraint of any arity is generalized arc consistent (GAC) on given finite domains when every value left in the domain of each of its variables extends to an allowed tuple using values from the other domains. On binary constraints this is arc consistency.
 
 Let $C$ be a constraint with scope $(X_1,\dots,X_k)$, $k\ge 1$, that is, a set of $k$-tuples of values, and let $D$ be a domain on the scope: a finite set $D(X_i)$ of values for each $i$. For domains $D,D'$ on the same scope write $D'\subseteq D$ when $D'(X_i)\subseteq D(X_i)$ for every $i$.
 
@@ -10,9 +10,13 @@ Let $C$ be a constraint with scope $(X_1,\dots,X_k)$, $k\ge 1$, that is, a set o
 
 When $k=2$ the definition says that both arcs $(X_1,X_2)$ and $(X_2,X_1)$ are arc consistent in the sense of [arc consistency for binary CSPs](../../../ComputerScience/heuristic-search-and-planning/ac-3-algorithm/arc-consistent.md).
 
-Boundary conventions. If some $D(X_i)$ is empty then no value of any other variable has a support, so $C$ is GAC on $D$ only when every $D(X_j)$ is empty; that totally empty domain is vacuously GAC, and propagation algorithms report it as a *domain wipe-out* rather than as a consistent state. A value $v\in D(X_i)$ has a support exactly when $C$ restricted to $D$ with $D(X_i)$ replaced by $\{v\}$ has an allowed tuple.
+Boundary conventions. If some $D(X_i)$ is empty then no value of any other variable has a support, so $C$ is GAC on $D$ only when every $D(X_j)$ is empty; that totally empty domain is vacuously GAC. A value $v\in D(X_i)$ has a support exactly when $C$ restricted to $D$ with $D(X_i)$ replaced by $\{v\}$ has an allowed tuple.
 
-**GAC closure.** For every $D_0$ there is a unique largest $D\subseteq D_0$ on which $C$ is GAC: if $C$ is GAC on $D_1\subseteq D_0$ and on $D_2\subseteq D_0$, it is GAC on the componentwise union $D_1\cup D_2$, because a support in $D_1$ or in $D_2$ is still a support in the union. Equivalently, the largest GAC subdomain keeps exactly the values of $D_0$ that have a support on $C$ in $D_0$. A GAC propagator for $C$ maps $D_0$ to this domain.
+**GAC closure.** For every $D_0$ there is a unique largest $D\subseteq D_0$ on which $C$ is GAC: if $C$ is GAC on $D_1\subseteq D_0$ and on $D_2\subseteq D_0$, it is GAC on the componentwise union $D_1\cup D_2$. Equivalently, the largest GAC subdomain keeps exactly the values of $D_0$ that have a support on $C$ in $D_0$.
+
+## Remarks
+
+**The source's claims beyond the statement above.** Bessiere, Hebrard, Hnich and Walsh (arXiv:0903.1139v1, §3.1, p. 5) write: "An algorithm like GAC-Schema [8] removes values from the initial domain of variables till we have the (unique) maximal generalised arc consistent subdomain." Their question NOGACWIPEOUT (§3.1, p. 5) reads: "Is there any non empty $D' \subseteq D$ on which ISITGAC[$\mathcal{C}$, $D'$] answers “yes”?"
 
 ## Depends on
 

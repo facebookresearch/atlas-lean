@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/DescendingWaveCubicOrder.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5779e11bf661e7b2e46bf725d48d1499ac27196aa62210d969a14058a7911956", "rationale": "Moved from WantedExt/Combinatorics/DescendingWaveColoringErdosProblem781Wanted.lean (retired row) when its theorem_wanted waveNumberCubicOrder_holds was proved: same declaration name, statement and docstring. The module documentation keeps the header notes of the former wanted module. Also: In response to the documentation review, the module docstring drops the comparison with the Formal Conjectures definition of a descending wave. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `waveNumberCubicOrder_holds` a neutral bold title naming the statement."}
+  ]
+}
