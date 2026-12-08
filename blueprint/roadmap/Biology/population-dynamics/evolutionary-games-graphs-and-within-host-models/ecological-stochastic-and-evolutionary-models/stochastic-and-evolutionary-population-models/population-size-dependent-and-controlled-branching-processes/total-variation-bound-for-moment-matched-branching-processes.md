@@ -24,7 +24,13 @@ For fixed $k$ the distance is $O(z^{-1/2})$. If $\widetilde mh>1$, choosing $\al
 
 ## Depends on
 
-- [Equivalence of controlled and population-size-dependent branching processes](equivalence-of-controlled-and-population-size-dependent-branching.md)
+- [Every PSDBP is a controlled branching process](every-psdbp-is-a-controlled-branching-process.md)
+- [Immigration at zero blocks PSDBP equivalence](immigration-at-zero-blocks-psdbp-equivalence.md)
+- [A Z-divisible control gives an equivalent PSDBP](a-z-divisible-control-gives-an-equivalent-psdbp.md)
+- [PSDBP equivalence for Poisson and NB control](psdbp-equivalence-for-poisson-and-nb-control.md)
+- [PSDBP equivalence for binomial control](psdbp-equivalence-for-binomial-control.md)
+- [Poisson offspring blocks PSDBP equivalence](poisson-offspring-blocks-psdbp-equivalence.md)
+- [Geometric offspring gives PSDBP equivalence](geometric-offspring-gives-psdbp-equivalence.md)
 
 ## Expansion
 
