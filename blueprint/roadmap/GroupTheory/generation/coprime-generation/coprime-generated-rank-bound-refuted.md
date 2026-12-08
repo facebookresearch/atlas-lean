@@ -1,4 +1,4 @@
-# Lucchini's coprime generation bound fails
+# Negation of Lucchini's coprime generation bound, as a statement
 
 There exist a finite group $G$, subgroups $A$ and
 $B$ of $G$ of coprime orders that together generate $G$, and a natural number $d$ such that each

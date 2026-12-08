@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NilpotentExtensionSplitAtPrimesKourovka12Problem93.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c40a46db4b5c2c1927de8d87cadda8158eb1a15275e329580c874ed88a89eebc", "rationale": "Moved from WantedExt/GroupTheory/NilpotentExtensionSplitAtPrimesKourovka12Problem93Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

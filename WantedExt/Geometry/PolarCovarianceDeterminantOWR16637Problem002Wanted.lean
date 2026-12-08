@@ -28,7 +28,7 @@ namespace MathlibExt.Geometry.PolarCovarianceDeterminantOWR16637Problem002Wanted
 /-!
 Source: B. Klartag, in Convex Geometry and its Applications, Oberwolfach Reports 15 (2018), no. 54,
 p. 3224, inequality (1), DOI 10.4171/OWR/2018/54. UnsolvedMath record UM-30004024 (`OWR-16637-002`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Cov(S)` is the covariance matrix (MathlibExt's `covarianceMatrix`) of the uniform probability
 measure `ProbabilityTheory.cond volume S` on `S` (the source's formula); `K° = polarSet K = {y : ⟨x,
