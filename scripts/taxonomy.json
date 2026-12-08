@@ -3332,6 +3332,7 @@
   "CSLibExt/Algorithms/Lean/Sort/BottomUpHeap": {"to": "ComputerScience/sorting-and-searching", "title": "Heapsort"},
   "CSLibExt/Algorithms/Lean/Sort/Bucket/Basic": {"to": "ComputerScience/sorting-and-searching", "title": "Bucket sort"},
   "CSLibExt/Algorithms/Lean/Sort/Bucket/ExpectedCost": {"to": "ComputerScience/sorting-and-searching", "title": "Bucket sort"},
+  "CSLibExt/Algorithms/Lean/Sort/CPythonListsort": {"to": "ComputerScience/sorting-and-searching", "title": "CPython list sort"},
   "CSLibExt/Algorithms/Lean/Sort/Counting": {"to": "ComputerScience/sorting-and-searching", "title": "Counting sort"},
   "CSLibExt/Algorithms/Lean/Sort/Heap": {"to": "ComputerScience/sorting-and-searching", "title": "Heapsort"},
   "CSLibExt/Algorithms/Lean/Sort/InsertionCost": {"to": "ComputerScience/sorting-and-searching", "title": "Insertion sort"},
