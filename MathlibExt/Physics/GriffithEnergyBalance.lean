@@ -25,8 +25,11 @@ with a unique maximum for every nonzero stress. For positive crack length and te
 the extension criterion agrees with the fracture stress and the strain energy release rate.
 
 Source: D. Roylance, [*Introduction to Fracture Mechanics*][roylance], course module, Department of
-Materials Science and Engineering, MIT (2001), "The energy-balance approach" (pp. 2–5) and "The
-stress intensity approach".
+Materials Science and Engineering, MIT (2001), "The energy-balance approach" (pp. 2–5), for the
+energies `U` and `S`, the critical crack length beyond which growth lowers `S + U`, and the fracture
+stress `σ_f` from `∂(S + U)/∂a = 0`. The concavity, the unique maximum at `a_c`, the monotonicity on
+either side of it, the extension criterion, and the release-rate identity and criterion are derived
+here.
 
 [roylance]: http://web.mit.edu/course/3/3.11/www/modules/frac.pdf
 -/
@@ -110,8 +113,11 @@ the surface energy `S a = 2 * γ * a`, and the total energy is `Π a σ = S a + 
 The criterion concerns a single crack in a homogeneous brittle solid.
 
 Source: D. Roylance, [*Introduction to Fracture Mechanics*][roylance], course module, Department of
-Materials Science and Engineering, MIT (2001), "The energy-balance approach" (pp. 2–5) and "The
-stress intensity approach".
+Materials Science and Engineering, MIT (2001), "The energy-balance approach" (pp. 2–5), for the
+energies `U` and `S`, the critical crack length beyond which growth lowers `S + U`, and the fracture
+stress `σ_f` from `∂(S + U)/∂a = 0`. The concavity, the unique maximum at `a_c`, the monotonicity on
+either side of it, the equivalence in item 2, and the release-rate identity and criterion in item 3
+are derived here.
 
 [roylance]: http://web.mit.edu/course/3/3.11/www/modules/frac.pdf -/
 public theorem griffith_energy_balance {E γ : ℝ} (hE : 0 < E) (hγ : 0 < γ) :
