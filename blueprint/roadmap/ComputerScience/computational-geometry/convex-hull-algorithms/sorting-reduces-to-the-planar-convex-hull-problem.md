@@ -2,7 +2,9 @@
 
 Let $x_1, \dots, x_n$ be $n \ge 3$ distinct real numbers and let $p_i = (x_i, x_i^2)$ be their lifts to the parabola $y = x^2$. Every $p_i$ is a vertex of $\operatorname{conv}\{p_1, \dots, p_n\}$, and listing the vertices counterclockwise starting from the vertex of least $x$-coordinate lists them in increasing order of $x_i$. Consequently, an algorithm that solves the planar convex hull problem in time $T(n)$ yields an algorithm that sorts $n$ distinct reals in time $T(n) + O(n)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convex hull of a finite planar point set](convex-hull-of-a-finite-planar-point-set.md)
 
