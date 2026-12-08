@@ -13,15 +13,16 @@ A life cycle with finitely many living stages and an absorbing state, death, is 
 absorbing Markov chain. Let `U` be the transient matrix: `U i j` is the probability that a
 living individual in stage `j` is alive and in stage `i` one time step later, with spectral
 radius below `1`. A path of the chain from a starting stage `j` is the list of living
-stages visited before absorption (`pathWeight`); the occupancy count `occCount j l i` is
-the number of time steps the path `l` spends in stage `i`, and `longevity l` is the time to
-absorption along `l`.
+stages visited before absorption (`pathWeight`, defined in
+`Domains.Biology.Ecology.FundamentalMatrixMomentsFundamentalMatrixOccupancyMean`); the
+occupancy count `occCount j l i` (defined there) is the number of time steps the path `l`
+spends in stage `i`, and `longevity l` is the time to absorption along `l`.
 
-The fundamental matrix `N = (I - U)⁻¹` (`fundamentalMatrix`) exists, and its entries are
-the expected occupancy times. `pathWeight`, `occCount` and `fundamentalMatrix` are defined in
+The fundamental matrix `N = (I - U)⁻¹` (`fundamentalMatrix`) is defined in
 `Domains.Biology.Ecology.FundamentalMatrixMomentsFundamentalMatrixOccupancyMean`, and
 `fundamentalMatrix_occupancy_mean` is proved there. The variances of the occupancy times are the
-entries of `V = (2 N_dg - I) N - N ⊙ N` (`occVarMatrix`), where `N_dg` is the diagonal matrix with
+entries of
+`V = (2 N_dg - I) N - N ⊙ N` (`occVarMatrix`), where `N_dg` is the diagonal matrix with
 the diagonal of `N` and `⊙` (`Matrix.hadamard`) is the elementwise product. The longevity
 `η` has mean vector `1ᵀ N` (`longMean`) and variance vector `1ᵀ N (2N - I) - η̄ᵀ ⊙ η̄ᵀ`
 (`longVar`). The Neumann series `N = ∑ t, U ^ t` is

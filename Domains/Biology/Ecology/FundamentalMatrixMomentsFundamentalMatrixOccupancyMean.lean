@@ -27,9 +27,11 @@ import Mathlib.Analysis.Matrix.Normed
 A life cycle with finitely many living stages and an absorbing state, death, is an
 absorbing Markov chain. Let `U` be the transient matrix: `U i j` is the probability that a
 living individual in stage `j` is alive and in stage `i` one time step later, with spectral
-radius below `1`. A path of the chain from a starting stage `j` is the list of living
-stages visited before absorption (`pathWeight`); the occupancy count `occCount j l i` is
-the number of time steps the path `l` spends in stage `i`.
+radius below `1`. A path from a starting stage `j` is the list `l` of living stages the
+individual visits after `j`, at times `1, …, k - 1`, before absorption at time `k`.
+`pathWeight U j l` is its probability: the product of the transition entries along the path
+times the death probability `1 - ∑ i, U i x_{k-1}` at its last stage. The occupancy count
+`occCount j l i` is the number of time steps the path `l` spends in stage `i`.
 
 The fundamental matrix `N = (I - U)⁻¹` (`fundamentalMatrix`) exists, and its entries are
 the expected occupancy times (`fundamentalMatrix_occupancy_mean`).
