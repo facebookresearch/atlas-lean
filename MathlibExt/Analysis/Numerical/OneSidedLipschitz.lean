@@ -48,7 +48,10 @@ def IsOneSidedLipschitz (x₀ : ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)) : Prop :=
   ∃ ν, OneSidedLipschitzWith ν x₀ f
 
-/-- The shifted-field formulation is precisely the pointwise inner-product inequality. -/
+/-- The shifted-field formulation `OneSidedLipschitzWith`, namely
+$\langle (f(x,u)-\nu(x)u)-(f(x,v)-\nu(x)v), u-v\rangle \le 0$ for all $x \ge x_0$ and all $u$, $v$,
+holds if and only if $\langle f(x,u)-f(x,v), u-v\rangle \le \nu(x)\|u-v\|^2$ for all $x \ge x_0$ and
+all $u$, $v$. -/
 theorem oneSidedLipschitzWith_iff : OneSidedLipschitzWith ν x₀ f ↔
     ∀ x ≥ x₀, ∀ u v, ⟪f x u - f x v, u - v⟫_ℝ ≤ ν x * ‖u - v‖ ^ 2 := by
   have h (x : ℝ) (u v : EuclideanSpace ℝ (Fin m)) :
