@@ -28892,6 +28892,7 @@
   "WantedExt/Probability/ConvexSubGaussianComparisonWanted": {"to": "Probability/concentration-inequalities", "title": "Convex comparison under sub-Gaussian tails"},
   "WantedExt/Probability/DirectedConfigurationMeeting": {"to": "Biology/coalescent-theory", "title": "Structured coalescent"},
   "WantedExt/Probability/DirichletProcessWanted": {"to": "Probability/bayesian-statistics", "title": "Dirichlet process"},
+  "WantedExt/Probability/DiscreteGaussianFreeFieldWanted": {"to": "Probability/random-fields", "title": "Discrete and continuum Gaussian free field"},
   "WantedExt/Probability/EllipsoidGaussianSurfaceAreaAIMConvexGeometryProblem30Wanted": {"to": "Probability/high-dimensional-probability", "title": "Gaussian surface area of ellipsoids"},
   "WantedExt/Probability/EnsembleKalmanWanted": {"to": "Probability/bayesian-statistics", "title": "Ensemble Kalman inversion"},
   "WantedExt/Probability/EntropyPowerSupermodularityAIMConvexGeometryProblem25Wanted": {"to": "Probability/high-dimensional-probability", "title": "Supermodularity of entropy power"},
