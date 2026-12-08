@@ -53,6 +53,8 @@ variable {r : ℝ → ℝ}
 /-- `Pr[value > u] = sup_{p > u} s(p)`. -/
 noncomputable def rightQuantile (r : ℝ → ℝ) (u : ℝ) : ℝ := sSup (sellQuantile r '' Ioi u)
 
+/-- For `r` continuous on `[0, 1]` with `r(0) ≥ 0` and any `u`, `sellQuantile r '' Ioi u` is
+bounded above. -/
 theorem bddAbove_sellQuantile_image (hc : ContinuousOn r (Icc 0 1)) (hr0 : 0 ≤ r 0) (u : ℝ) :
     BddAbove (sellQuantile r '' Ioi u) :=
   ⟨1, by rintro _ ⟨p, -, rfl⟩; exact (sellQuantile_mem hc hr0 p).1.2⟩
@@ -308,9 +310,14 @@ theorem lemma21_top_data_new (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn
 /-- For concave continuous `r, rb` on `[0, 1]` with `r(0) = rb(0) = 0`, `r` maximized at
 `sellQuantile r v ∈ (0, 1)` with `r (sellQuantile r v) = v * sellQuantile r v`, `vs ≤ v`, `P ≤
 γ' < γ`, `rightSlope rb ≤ γ` on `(0, 1)`, every `y ∈ [1, Y0)` having `0 < virtualQuantile r y`
-and `r (virtualQuantile r y) / virtualQuantile r y ≤ P`, and the closed-interval DIMINISH link
-and slack on `[v, P]`, produces for every `y ∈ [1, Y0)` witnesses `p, φ', Fp, Fp'` satisfying
-all pointwise, integral, and slack bounds of `lemma20_E1_diminish`. -/
+and `r (virtualQuantile r y) / virtualQuantile r y ≤ P`, and for every `p ∈ [v, P]` both `1 - p
+* (1 - sellQuantile r p) / (p * exp (-D) + (p - 1) * (1 - sellQuantile r p) * (1 - exp (-D))) ≤
+sellQuantile rb p` and `R γ + log (1 + p * sellQuantile r p / (1 - sellQuantile r p)) ≤ R p -
+δs`, produces for every `y ∈ [1, Y0)` witnesses `p, φ', Fp, Fp'` satisfying `vs ≤ p ≤ γ'`, `y ≤
+φ' ≤ γ`, `0 < Fp ≤ 1`, `Fp' = p * Fp / (p * exp (-D) + (p - 1) * Fp * (1 - exp (-D)))`, `(γ - y)
+- (p - y) * (1 - Fp) ≤ ∫ x in y..γ, virtualCDF r x`, `virtualCDF rb x ≤ Fp'` on `(y, φ')`, `∫ x
+in φ'..γ, virtualCDF rb x ≤ (γ - φ') - (p - φ') * (1 - Fp')`, and `R γ + log (1 + p * (1 - Fp) /
+Fp) ≤ R p - δs`. -/
 theorem lemma21_lower_data_gen {rb : ℝ → ℝ} {v P Y0 γ γ' D vs δs : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hmax : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ r (sellQuantile r v))
@@ -404,9 +411,9 @@ theorem lemma21_lower_data_gen {rb : ℝ → ℝ} {v P Y0 γ γ' D vs δs : ℝ}
 /-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < U`, `lam > 0`, `exp
 (-D) * lam - (1 - exp (-D)) > 0`, `(valueLaw r).real (Iio p) < 1` on `(0, U)`, `odds r p = p /
 lam` on `(0, v]`, `exp (-D) * p - (1 - exp (-D)) * odds r p > 0` on `(0, U)`, `D ≥ 0`,
-`sellQuantile r v < 1`, and `D ≤ buyerPot r q` on `[v, U)`, every `p ∈ [v, U]` satisfies `1 - p
-* (1 - sellQuantile r p) / (p * exp (-D) + (p - 1) * (1 - sellQuantile r p) * (1 - exp (-D))) ≤
-sellQuantile (diminishCurve r D U) p`. -/
+`sellQuantile r v < 1`, and `buyerPot r` antitone on `[v, U]`, every `p ∈ [v, U]` satisfies `1 -
+p * (1 - sellQuantile r p) / (p * exp (-D) + (p - 1) * (1 - sellQuantile r p) * (1 - exp (-D)))
+≤ sellQuantile (diminishCurve r D U) p`. -/
 theorem hlink_diminishCurve_gen {lam v U D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv1 : 1 < v) (hvU : v < U) (hlam : 0 < lam)
@@ -493,13 +500,17 @@ theorem buyerPot_diminishCurve {lam v U D : ℝ}
 
 /-! ### (E1) for any positive share -/
 
-/-- Given iteration parameters (`1 < vs ≤ v ≤ γs`, `1 < γ' < γ ≤ γs`, `R γ' = R γ + D`, `0 < D ≤
-Ds = (vs - 1)/(3 * γs^2) * κ * δs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1`), other buyers `ρ i`, old buyer
-`r` (concave and continuous on `[0, 1]`, `r(0) = 0`, maximized at `sellQuantile r v`, (C1) on
-`(0, sellQuantile r v)`, `rightSlope r ≤ γ`, `(valueLaw r).real (Iio p) < 1` on `(0, ub)`, `odds
-r p = p / lam` on `(0, v]`, strict monopoly on `(v, ub)`), `1 < v < ub ≤ γ'`, selection `D ≤
-buyerPotC r v q` (`q < ub`) and `buyerPotC r v p ≤ D` (`p > ub`), and slack on `[v, ub]`, proves
-the weighted (E1) integral inequality for `diminishCurve r D ub`. -/
+/-- Given iteration parameters `1 < vs ≤ v ≤ γs`, `1 < γ' < γ ≤ γs`, `R γ' = R γ + D`, `0 < D ≤
+Ds = (vs - 1) / (3 * γs^2) * κ * δs`, `0 < δs ≤ 1 / 2`, `0 < κ ≤ 1`, other buyers `ρ i` with
+`virtualCDF (ρ i) 1 = 1 - qo i` and `qo i ≤ qs i ≤ 1` for `i ∈ s` and `κ ≤ ∏ i ∈ s, (1 - qs i)`,
+old buyer `r` concave and continuous on `[0, 1]` with `r(0) = 0`, maximized at `sellQuantile r
+v`, `1 ≤ rightSlope r u` for `u ∈ (0, sellQuantile r v)`, `rightSlope r ≤ γ` on `(0, 1)`, `lam >
+0`, `(valueLaw r).real (Iio p) < 1` on `(0, ub)`, `odds r p = p / lam` on `(0, v]`, `p / (1 +
+odds r p) < v / (1 + v / lam)` for `p ∈ (v, ub)`, `1 < v < ub ≤ γ'`, selection `D ≤ buyerPotC r
+v q` (`q < ub`) and `buyerPotC r v p ≤ D` (`p > ub`), and slack `R γ + log (1 + p * sellQuantile
+r p / (1 - sellQuantile r p)) ≤ R p - δs` for `p ∈ [v, ub]`, proves `∫ x in γ'..γ, (exp (-Q x) -
+exp (-Q γ')) ≤ ∫ x in 1..γ, (∏ i ∈ s, virtualCDF (ρ i) x) * (virtualCDF r x * exp (-Q γ) -
+virtualCDF (diminishCurve r D ub) x * exp (-Q γ'))`. -/
 theorem lemma20_E1_share {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {κ γs Ds δs vs γ γ' D v lam ub : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ v) (hvγs : v ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)
