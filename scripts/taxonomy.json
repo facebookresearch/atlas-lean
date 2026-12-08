@@ -2518,6 +2518,7 @@
   "WantedExt/TheoryOfComputation/ConstraintSatisfactionWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Finite-Domain CSP Dichotomy"},
   "WantedExt/TheoryOfComputation/ConstructiveSeparationWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Meta-complexity barriers and unprovability"},
   "WantedExt/TheoryOfComputation/ContextFreeHypergrammarWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Context-free hypergrammars"},
+  "WantedExt/TheoryOfComputation/CoppersmithWinogradBorderRankWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Laser Method and Tensor Barriers"},
   "WantedExt/TheoryOfComputation/CounterMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of counter machines"},
   "WantedExt/TheoryOfComputation/CounterNetsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Counter systems and vector addition systems", "folder": "counter-and-vector-addition-systems"},
   "WantedExt/TheoryOfComputation/CspConsistencyWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Absorption, Strong Subalgebras and Zhuk's Algorithm"},
