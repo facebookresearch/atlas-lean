@@ -139,9 +139,10 @@ at least the other's posterior weight, and strictly more when `p0 < 1`; at `p0 =
 posterior weights vanish.
 
 The finite sample, gene, candidate, annotation and mixture index sets and positive residual
-precision are the background conditions of the regression model. `Θ` ranges over admissible
-parameters, including effect-prior parameters. Null-model parameters `μ` and `τ` are fixed
-with respect to `Θ`, as required when omitting their log likelihood terms. Posterior
+precision are the background conditions of the regression model. Every gene `k` has at least one
+candidate SNP, `0 < J k` (`hJ`), and `0 ≤ p0 θ` and `p0 θ ≤ 1` for every `θ` (`hp0`). `Θ` ranges
+over admissible parameters, including effect-prior parameters. Null-model parameters `μ` and `τ` are
+fixed with respect to `Θ`, as required when omitting their log likelihood terms. Posterior
 normalization reuses `pip` on `Option (Fin (J k))`, retaining the null state.
 
 Source: J.-B. Veyrieras et al., "High-resolution mapping of expression-QTLs yields insight into
