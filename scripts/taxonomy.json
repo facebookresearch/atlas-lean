@@ -2727,6 +2727,7 @@
   "WantedExt/Probability/AbsoluteSpectralGapWanted": {"to": "Probability/markov-chains", "title": "Mixing-time bounds"},
   "WantedExt/Probability/MarkovChainDynkinWanted": {"to": "Probability/markov-chains", "title": "Markov and strong Markov properties"},
   "WantedExt/Probability/MarkovPathMeasureWanted": {"to": "Probability/markov-chains", "title": "Markov processes from transition semigroups"},
+  "WantedExt/Probability/MartingaleTransportPlansWanted": {"to": "Probability/correlation-inequalities", "title": "Convex order and martingale couplings"},
   "WantedExt/Probability/MaximumDomainOfAttractionWanted": {"to": "Probability/distributions/distribution-functions", "title": "Extreme-value distributions"},
   "WantedExt/Probability/MinimalCTMCBackwardEquationWanted": {"to": "Probability/markov-chains", "title": "Finite continuous-time Markov chains"},
   "WantedExt/Probability/MinimalCTMCWanted": {"to": "Probability/markov-chains", "title": "Finite continuous-time Markov chains"},
