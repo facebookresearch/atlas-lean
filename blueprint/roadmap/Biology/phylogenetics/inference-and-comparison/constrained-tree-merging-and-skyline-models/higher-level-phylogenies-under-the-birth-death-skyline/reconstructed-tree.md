@@ -1,4 +1,4 @@
 # Reconstructed Tree
 
-The eventual generation-truncation limit. Nonstabilizing noise is assigned extinction;
-finite skyline rates on a finite horizon give the usual nonexplosive branching process.
+The eventual generation-truncation limit of `truncatedTree S u d 0 h` as the depth `d`
+grows. Noise for which the truncations never stabilize is assigned extinction.

@@ -1,3 +1,4 @@
 # Skyline
 
-Rate changes at `t₀, …, tₖ`, with the last interval ending at the stem age.
+Change times `t₀, …, tₖ` with a birth rate and a death rate for each interval; the last
+interval ends at the stem age.
