@@ -80,7 +80,7 @@ theorem sigma_poissonWeights (k : ℕ) (θ : ℝ) : sigma poissonWeights k θ = 
   · intro hk
     exact absurd (self_mem_range_succ k) hk
 
-theorem poissonWeights_nonneg : ∀ m, 0 ≤ poissonWeights m := by
+theorem poissonWeights_nonneg : ∀ m, 0 ≤ poissonWeights (m + 1) := by
   intro m
   unfold poissonWeights
   split_ifs <;> norm_num

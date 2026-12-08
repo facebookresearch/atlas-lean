@@ -364,7 +364,7 @@ theorem coeff_weightSeries (φ : ℕ → ℝ) (m : ℕ) :
     coeff m (weightSeries φ) = if m = 0 then 0 else φ m / m.factorial := by
   rw [weightSeries, series, coeff_mk]
 
-theorem coeff_weightSeries_pow_nonneg {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) (d k : ℕ) :
+theorem coeff_weightSeries_pow_nonneg {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) (d k : ℕ) :
     0 ≤ coeff k (weightSeries φ ^ d) := by
   induction d generalizing k with
   | zero => rw [pow_zero, coeff_one]; split_ifs <;> norm_num
@@ -372,9 +372,11 @@ theorem coeff_weightSeries_pow_nonneg {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ 
     rw [pow_succ, coeff_mul]
     refine sum_nonneg fun p _ => mul_nonneg (ih _) ?_
     rw [coeff_weightSeries]
-    split_ifs
+    split_ifs with h
     · exact le_rfl
-    · exact div_nonneg (hφ _) (Nat.cast_nonneg _)
+    · obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero h
+      rw [hj]
+      exact div_nonneg (hφ j) (Nat.cast_nonneg _)
 
 private theorem ennreal_tsum_mul_tsum (a b : ℕ → ENNReal) :
     (∑' i, a i) * (∑' j, b j) = ∑' n, ∑ p ∈ antidiagonal n, a p.1 * b p.2 := by
@@ -402,7 +404,7 @@ private theorem tsum_ofReal_coeff_mul {f g : ℝ⟦X⟧} (hf : ∀ k, 0 ≤ coef
   · intro p _
     exact mul_nonneg (mul_nonneg (hf _) (hg _)) (pow_nonneg hx _)
 
-private theorem tsum_ofReal_coeff_weightSeries_pow {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) {x : ℝ}
+private theorem tsum_ofReal_coeff_weightSeries_pow {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) {x : ℝ}
     (hx : 0 ≤ x) (d : ℕ) :
     ∑' k, ENNReal.ofReal (coeff k (weightSeries φ ^ d) * x ^ k) =
       (∑' k, ENNReal.ofReal (coeff k (weightSeries φ) * x ^ k)) ^ d := by
@@ -416,11 +418,11 @@ private theorem tsum_ofReal_coeff_weightSeries_pow {φ : ℕ → ℝ} (hφ : ∀
     rw [pow_succ, tsum_ofReal_coeff_mul (coeff_weightSeries_pow_nonneg hφ d)
       (fun k => by simpa using coeff_weightSeries_pow_nonneg hφ 1 k) hx, ih, pow_succ]
 
-theorem weightFun_nonneg {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) {x : ℝ} (hx : 0 ≤ x) :
+theorem weightFun_nonneg {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) {x : ℝ} (hx : 0 ≤ x) :
     0 ≤ weightFun φ x :=
   tsum_nonneg fun _ => div_nonneg (mul_nonneg (hφ _) (pow_nonneg hx _)) (Nat.cast_nonneg _)
 
-private theorem tsum_ofReal_coeff_weightSeries {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) {x : ℝ}
+private theorem tsum_ofReal_coeff_weightSeries {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) {x : ℝ}
     (hx : 0 ≤ x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial) :
     ∑' k, ENNReal.ofReal (coeff k (weightSeries φ) * x ^ k) =
       ENNReal.ofReal (weightFun φ x) := by
@@ -434,7 +436,7 @@ private theorem tsum_ofReal_coeff_weightSeries {φ : ℕ → ℝ} (hφ : ∀ m, 
   congr 1
   ring
 
-theorem tsum_ofReal_gpWeight {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) {θ x : ℝ} (hθ : 0 ≤ θ)
+theorem tsum_ofReal_gpWeight {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) {θ x : ℝ} (hθ : 0 ≤ θ)
     (hx : 0 ≤ x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial) :
     ∑' k, ENNReal.ofReal (gpWeight φ θ x k) =
       ENNReal.ofReal (Real.exp (θ * weightFun φ x)) := by
@@ -470,7 +472,7 @@ theorem tsum_ofReal_gpWeight {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) {θ x 
   congr 1
   ring
 
-theorem gpLaw_apply {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) {θ x : ℝ} (hθ : 0 ≤ θ) (hx : 0 ≤ x)
+theorem gpLaw_apply {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) {θ x : ℝ} (hθ : 0 ≤ θ) (hx : 0 ≤ x)
     (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial) (k : ℕ) :
     gpLaw φ θ x k =
       ENNReal.ofReal (gpWeight φ θ x k / Real.exp (θ * weightFun φ x)) := by
@@ -505,7 +507,7 @@ theorem coeff_weightSeries_pow_self (φ : ℕ → ℝ) (k : ℕ) :
     · intro h
       exact absurd (Finset.mem_antidiagonal.mpr (by omega)) h
 
-theorem sigma_pos {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (k : ℕ) {θ : ℝ}
+theorem sigma_pos {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (k : ℕ) {θ : ℝ}
     (hθ : 0 < θ) : 0 < sigma φ k θ := by
   rw [sigma_eq_coeff, coeff_partitionSeries]
   refine mul_pos (Nat.cast_pos.mpr k.factorial_pos) ?_
@@ -515,7 +517,7 @@ theorem sigma_pos {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1)
   rw [coeff_weightSeries_pow_self]
   positivity
 
-theorem gpWeight_nonneg {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) {θ x : ℝ}
+theorem gpWeight_nonneg {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) {θ x : ℝ}
     (hθ : 0 < θ) (hx : 0 ≤ x) (k : ℕ) : 0 ≤ gpWeight φ θ x k :=
   div_nonneg (mul_nonneg (sigma_pos hφ hφ1 _ hθ).le (pow_nonneg hx _)) (Nat.cast_nonneg _)
 
@@ -547,7 +549,7 @@ theorem sum_prod_sigma_div (φ : ℕ → ℝ) (θ : ℝ) (n k : ℕ) :
   rw [← coeff_pow_eq_sum_antidiagonalTuple, partitionSeries_pow, sigma_eq_coeff]
   field_simp
 
-theorem sampleLaw_singleton {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) {θ x : ℝ}
+theorem sampleLaw_singleton {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) {θ x : ℝ}
     (hθ : 0 < θ) (hx : 0 < x)
     (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n k : ℕ} (hn : 0 < n) {v : Fin n → ℕ} (hv : ∑ i, v i = k) :
@@ -609,7 +611,7 @@ theorem sampleLaw_singleton_of_ne {φ : ℕ → ℝ} {θ x : ℝ} {n k : ℕ} {v
   rw [this, measure_empty, mul_zero]
 
 -- The sample law does not depend on the tilt `x`.
-theorem sampleLaw_indep {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) {θ x x' : ℝ}
+theorem sampleLaw_indep {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) {θ x x' : ℝ}
     (hθ : 0 < θ) (hx : 0 < x) (hx' : 0 < x')
     (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     (hsum' : Summable fun m : ℕ => φ (m + 1) * x' ^ (m + 1) / (m + 1).factorial)
@@ -817,11 +819,11 @@ theorem sampleLaw_apply (φ : ℕ → ℝ) (θ x : ℝ) (n k : ℕ) (A : Set (Fi
     simp [Finset.Nat.mem_antidiagonalTuple]
   rw [this, ← sum_measure_singleton]
 
-theorem gpWeight_pos (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ) (hx : 0 < x) (k : ℕ) :
+theorem gpWeight_pos (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ) (hx : 0 < x) (k : ℕ) :
     0 < gpWeight φ θ x k :=
   div_pos (mul_pos (sigma_pos hφ hφ1 _ hθ) (pow_pos hx _)) (Nat.cast_pos.mpr k.factorial_pos)
 
-theorem isProbabilityMeasure_sampleLaw (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
+theorem isProbabilityMeasure_sampleLaw (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
     (hx : 0 < x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) (k : ℕ) : IsProbabilityMeasure (sampleLaw φ θ x n k) := by
   refine cond_isProbabilityMeasure_of_finite ?_ (measure_ne_top _ _)
@@ -850,7 +852,7 @@ theorem series_sigma_eq (φ : ℕ → ℝ) (θ : ℝ) :
     field_simp
 
 -- The law of the number of occupied boxes.
-theorem sampleLaw_occupiedCount (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ) (hx : 0 < x)
+theorem sampleLaw_occupiedCount (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ) (hx : 0 < x)
     (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) (k p : ℕ) :
     (sampleLaw φ θ x n k).real {v | occupiedCount v = p} =
@@ -871,7 +873,7 @@ theorem sampleLaw_occupiedCount (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ
   ring
 
 -- The law of the number of occupied boxes through Bell polynomials, Eq. (16).
-theorem sampleLaw_occupiedCount_eq_bell (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
+theorem sampleLaw_occupiedCount_eq_bell (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
     (hx : 0 < x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) (k p : ℕ) :
     (sampleLaw φ θ x n k).real {v | occupiedCount v = p} =
@@ -896,7 +898,7 @@ theorem sigma_zero_right (φ : ℕ → ℝ) {k : ℕ} (hk : 0 < k) : sigma φ k 
   rw [sigma_eq_coeff, partitionSeries_zero, coeff_one, ite_eq_right hk.ne', mul_zero]
 
 -- The alternating-sum form, Eq. (19).
-theorem sampleLaw_occupiedCount_eq_sum (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
+theorem sampleLaw_occupiedCount_eq_sum (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
     (hx : 0 < x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) {k : ℕ} (hk : 0 < k) (p : ℕ) :
     (sampleLaw φ θ x n k).real {v | occupiedCount v = p} =
@@ -1082,7 +1084,7 @@ section Moments2
 
 variable {φ : ℕ → ℝ} {θ x : ℝ}
 
-theorem sum_mul_sampleLaw_occupiedCount (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
+theorem sum_mul_sampleLaw_occupiedCount (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
     (hx : 0 < x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) (k : ℕ) (a : ℕ → ℝ) :
     ∑ p ∈ range (n + 1), a p * (sampleLaw φ θ x n k).real {v | occupiedCount v = p} =
@@ -1100,7 +1102,7 @@ theorem coeff_partitionSeries_pow (φ : ℕ → ℝ) (θ : ℝ) (k m : ℕ) :
   rw [partitionSeries_pow, sigma_eq_coeff]
   field_simp
 
-theorem sum_sampleLaw_occupiedCount (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
+theorem sum_sampleLaw_occupiedCount (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
     (hx : 0 < x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) (k : ℕ) :
     ∑ p ∈ range (n + 1), (sampleLaw φ θ x n k).real {v | occupiedCount v = p} = 1 := by
@@ -1113,7 +1115,7 @@ theorem sum_sampleLaw_occupiedCount (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) 
   exact h.symm
 
 -- The probability generating function, Eq. (18).
-theorem integral_pow_occupiedCount (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
+theorem integral_pow_occupiedCount (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
     (hx : 0 < x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) {k : ℕ} (hk : 0 < k) (u : ℝ) :
     ∫ v, u ^ occupiedCount v ∂(sampleLaw φ θ x n k) =
@@ -1146,7 +1148,7 @@ theorem integral_pow_occupiedCount (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (
   rw [Nat.choose_symm hpn, Nat.sub_sub_self hpn, Nat.cast_sub hpn]
 
 -- The mean of the number of occupied boxes.
-theorem integral_occupiedCount (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
+theorem integral_occupiedCount (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
     (hx : 0 < x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) (k : ℕ) :
     ∫ v, (occupiedCount v : ℝ) ∂(sampleLaw φ θ x n k) =
@@ -1169,7 +1171,7 @@ theorem integral_occupiedCount (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ 
   field_simp
 
 -- The second factorial moment of the number of occupied boxes.
-theorem integral_occupiedCount_mul_sub_one (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
+theorem integral_occupiedCount_mul_sub_one (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
     (hx : 0 < x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) (k : ℕ) :
     ∫ v, (occupiedCount v : ℝ) * ((occupiedCount v : ℝ) - 1) ∂(sampleLaw φ θ x n k) =
@@ -1204,7 +1206,7 @@ theorem integral_occupiedCount_mul_sub_one (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 <
     field_simp
 
 -- The variance of the number of occupied boxes.
-theorem variance_occupiedCount (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
+theorem variance_occupiedCount (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
     (hx : 0 < x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) (k : ℕ) :
     variance (fun v => (occupiedCount v : ℝ)) (sampleLaw φ θ x n k) =
@@ -1256,7 +1258,7 @@ noncomputable def occupiedLaw (φ : ℕ → ℝ) (θ x : ℝ) (n k : ℕ) : PMF 
   else PMF.pure []
 
 -- Eq. (15): the law of the occupancies of the occupied boxes.
-theorem occupiedLaw_apply (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ) (hx : 0 < x)
+theorem occupiedLaw_apply (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ) (hx : 0 < x)
     (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     {n : ℕ} (hn : 0 < n) (k : ℕ) (l : List ℕ) :
     occupiedLaw φ θ x n k l = ENNReal.ofReal (k.factorial / sigma φ k (n * θ) *
@@ -1287,7 +1289,7 @@ theorem occupiedLaw_apply (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 <
   ring
 
 -- Sufficiency: the number of occupied boxes is a sufficient statistic for `n`.
-theorem isSufficientPMF_occupiedLaw (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
+theorem isSufficientPMF_occupiedLaw (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1) (hθ : 0 < θ)
     (hx : 0 < x) (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)
     (k : ℕ) :
     MathlibExt.Probability.Statistics.Sufficiency.IsSufficientPMF
@@ -1309,13 +1311,13 @@ section Main
 
 variable {φ : ℕ → ℝ} {θ x : ℝ}
 
-theorem sigma_nonneg (hφ : ∀ m, 0 ≤ φ m) (k : ℕ) (hθ : 0 ≤ θ) : 0 ≤ sigma φ k θ := by
+theorem sigma_nonneg (hφ : ∀ m, 0 ≤ φ (m + 1)) (k : ℕ) (hθ : 0 ≤ θ) : 0 ≤ sigma φ k θ := by
   rw [sigma_eq_coeff, coeff_partitionSeries]
   exact mul_nonneg (Nat.cast_nonneg _) (sum_nonneg fun d _ => mul_nonneg
     (div_nonneg (pow_nonneg hθ _) (Nat.cast_nonneg _)) (coeff_weightSeries_pow_nonneg hφ _ _))
 
 -- The partition function: `∑_k σ_k(θ) x^k / k! = e^{θ φ(x)}`.
-theorem hasSum_sigma_mul_pow (hφ : ∀ m, 0 ≤ φ m) (hθ : 0 ≤ θ) (hx : 0 ≤ x)
+theorem hasSum_sigma_mul_pow (hφ : ∀ m, 0 ≤ φ (m + 1)) (hθ : 0 ≤ θ) (hx : 0 ≤ x)
     (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial) :
     HasSum (fun k => sigma φ k θ * x ^ k / k.factorial)
       (Real.exp (θ * ∑' m : ℕ, φ (m + 1) * x ^ (m + 1) / (m + 1).factorial)) := by
@@ -1358,14 +1360,15 @@ theorem partialBell_sigma_eq_Icc (φ : ℕ → ℝ) (θ : ℝ) (k p : ℕ) :
     rw [Nat.stirlingSecond_eq_zero_of_lt hlp]
     simp
 
-/-- **Number of distinct species in a Gibbs–Poisson sample: its law, moments and
-sufficiency.** Let $\phi_1, \phi_2, \dots \ge 0$ with $\phi_1 > 0$, let $\theta > 0$, and let
+/-- **Distinct species in a Gibbs–Poisson sample: law, moments and sufficiency.**
+Let $\phi_1, \phi_2, \dots \ge 0$ with $\phi_1 > 0$, let $\theta > 0$, and let
 $x > 0$ be a point where $\phi(x) = \sum_{m \ge 1} \phi_m x^m / m!$ converges. Let
 $\sigma_k(\theta) = \sum_{l=0}^{k} B_{k,l}(\phi_\bullet)\theta^l$, where $B_{k,l}$ is the partial
 Bell polynomial. For $n$ independent abundances $\xi_1, \dots, \xi_n$ with the Gibbs–Poisson law
 $P(\xi = j) \propto \sigma_j(\theta) x^j / j!$, the $k$-sample is $(\xi_1, \dots, \xi_n)$
 conditioned on $\xi_1 + \dots + \xi_n = k$, and $P_{n,k}$ is its number of nonzero entries
 (occupied boxes). Then:
+
 1. $\sum_{k \ge 0} \sigma_k(\theta) x^k / k! = e^{\theta\phi(x)}$.
 2. For every $x' > 0$ where $\phi(x')$ converges, and all $n$ and $k$, the $k$-samples for $x'$
    and for $x$ have the same law.
@@ -1374,6 +1377,7 @@ conditioned on $\xi_1 + \dots + \xi_n = k$, and $P_{n,k}$ is its number of nonze
    $P_{n,k} = p$ is the same for all $n \ge 1$ with $P(P_{n,k} = p) > 0$.
 
 For $n \ge 1$, with $r_i = \sigma_k((n - i)\theta) / \sigma_k(n\theta)$:
+
 4. If $k \ge 1$, then for every real $u$,
    $E[u^{P_{n,k}}] = \sum_{p=0}^{n-1} \binom{n}{p} u^{n-p} (1-u)^p\,
    \sigma_k((n-p)\theta) / \sigma_k(n\theta)$.
@@ -1398,7 +1402,7 @@ Gibbs-Poisson abundance models*, J. Stat. Phys. 153 (2013) 763–800, numbering 
 arXiv:1307.3000v2 (the version read): Section 2.1, Eqs. (2) and (5), pp. 3–4 (statement 1);
 Section 2.3, p. 7 (statement 2); pp. 10–11 (statement 3); Proposition 1, p. 11 (statements 4
 to 6); Eqs. (16) and (17), p. 10, and Corollary 2, p. 12 (statement 7). -/
-theorem occupancy_law_and_sufficiency {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ m) (hφ1 : 0 < φ 1)
+theorem occupancy_law_and_sufficiency {φ : ℕ → ℝ} (hφ : ∀ m, 0 ≤ φ (m + 1)) (hφ1 : 0 < φ 1)
     {θ x : ℝ} (hθ : 0 < θ) (hx : 0 < x)
     (hsum : Summable fun m : ℕ => φ (m + 1) * x ^ (m + 1) / (m + 1).factorial) :
     HasSum (fun k => sigma φ k θ * x ^ k / k.factorial)
