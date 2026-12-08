@@ -8,7 +8,7 @@ $$
 \hat{\mu} = \frac{1}{N} \sum_{i = N + 1}^{2N} \phi_{\hat{\alpha}, \hat{\beta}}(\tilde{X}_i), \qquad \phi_{a, b}(x) = \min\bigl(\max(x, a), b\bigr).
 $$
 
-Let $\mathcal{E}(p, X) = \max\bigl\{\mathbb{E}[|\bar{X}| \mathbf{1}\{\bar{X} \le Q_{p/2}(\bar{X})\}],\; \mathbb{E}[|\bar{X}| \mathbf{1}\{\bar{X} \ge Q_{1 - p/2}(\bar{X})\}]\bigr\}$ denote the larger of the two one-sided tail expectations of $\bar{X} = X - \mu$, where $Q_q(\bar{X})$ is the $q$-th quantile of $\bar{X}$ (Lugosi–Mendelson Equation (2.1)). Then (Lugosi–Mendelson 2021, Theorem 1) with probability at least $1 - \delta$,
+Let $\mathcal{E}(p, X) = \max\bigl\{\mathbb{E}[|\bar{X}| \mathbf{1}\{\bar{X} \le Q_{p/2}(\bar{X})\}],\; \mathbb{E}[|\bar{X}| \mathbf{1}\{\bar{X} \ge Q_{1 - p/2}(\bar{X})\}]\bigr\}$ denote the larger of the two one-sided tail expectations of $\bar{X} = X - \mu$, where $Q_q(\bar{X})$ is the $q$-th quantile of $\bar{X}$ (Lugosi–Mendelson Equation (2.1)). Then (Lugosi–Mendelson 2021, Theorem 1, first assertion) with probability at least $1 - \delta$,
 
 $$
 |\hat{\mu} - \mu| \le 3 \mathcal{E}(4\varepsilon, X) + 2 \sigma_X \sqrt{\frac{\log(4/\delta)}{N}},

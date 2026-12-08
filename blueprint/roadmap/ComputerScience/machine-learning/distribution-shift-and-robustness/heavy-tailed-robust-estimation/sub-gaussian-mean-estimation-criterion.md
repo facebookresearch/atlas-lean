@@ -10,7 +10,7 @@ $$
 \mathbb{P}\left(\|\hat{\mu}_n(X_1, \dots, X_n) - \mu(P)\|_2 > C\left(\sqrt{\frac{\operatorname{Tr}(\Sigma(P))}{n}} + \sqrt{\frac{\|\Sigma(P)\|_{\mathrm{op}} \log(1/\delta)}{n}}\right)\right) \le \delta.
 $$
 
-In dimension $d = 1$ with variance $\sigma^2$ and $\delta \le e^{-1}$, the right-hand radius is at most $2 C \sigma \sqrt{\log(1/\delta)/n}$. In high dimension the trace term and the logarithmic confidence term appear additively rather than multiplicatively.
+In high dimension the trace term and the logarithmic confidence term appear additively rather than multiplicatively.
 
 ## Depends on
 

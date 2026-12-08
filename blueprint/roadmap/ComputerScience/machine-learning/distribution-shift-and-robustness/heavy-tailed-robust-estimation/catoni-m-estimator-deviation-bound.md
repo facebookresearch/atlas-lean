@@ -8,11 +8,13 @@ $$
 \alpha = \sqrt{\frac{2 \log(1/\delta)}{n v} \left(1 - \frac{2 \log(1/\delta)}{n}\right)} > 0.
 $$
 
-Then with probability at least $1 - 2\delta$, the empirical score $r_\alpha(\theta) = \frac{1}{\alpha n} \sum_{i=1}^n \psi(\alpha(X_i - \theta))$ has a root $\hat{\mu}_\alpha$, and every root satisfies
+Then with probability at least $1 - 2\delta$, every root $\hat{\mu}_\alpha$ of the empirical score $r_\alpha(\theta) = \frac{1}{\alpha n} \sum_{i=1}^n \psi(\alpha(X_i - \theta))$ satisfies
 
 $$
 |\hat{\mu}_\alpha - \mu| \le \sqrt{\frac{2 v \log(1/\delta)}{n - 2 \log(1/\delta)}}.
 $$
+
+The page assumes that $\psi$ is continuous; Catoni's Proposition 2.4 is stated for every non-decreasing $\psi$ satisfying his inequalities (2.1).
 
 The proof bounds the exponential moment $\mathbb{E}[\exp(\alpha n r_\alpha(\theta))] \le \exp\bigl(n\alpha(\mu - \theta) + \frac{n\alpha^2}{2}(v + (\mu - \theta)^2)\bigr)$ using $\exp(\psi(x)) \le 1 + x + x^2/2$ and $1 + u \le e^u$, applies Markov's inequality at the two deterministic roots $\theta_\pm = \mu \pm \sqrt{2 v \log(1/\delta)/(n - 2\log(1/\delta))}$ of the quadratic upper and lower envelopes, and uses monotonicity of $r_\alpha$.
 

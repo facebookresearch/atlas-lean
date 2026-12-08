@@ -2,7 +2,7 @@
 
 The iterative SDP-guided descent algorithm of Cherapanamjeri, Flammarion, and Bartlett achieves the optimal Lugosi–Mendelson sub-Gaussian rate under finite second moments in time $\tilde{O}(n d + k^2 d + k^{3.5})$, dramatically accelerating Hopkins' degree-8 sum-of-squares estimator.
 
-Let $d \ge 1$ and $n \ge 1$ be integers, let $X_1, \dots, X_n \in \mathbb{R}^d$ be i.i.d. random vectors with mean $\mu$ and finite covariance matrix $\Sigma$, let $\delta \in (0, 1)$, and let $\varepsilon > 0$ be a target numerical accuracy parameter. Partition the sample into $k = \Theta(\log(1/\delta))$ disjoint blocks (assuming $k \le n$). Running the Cherapanamjeri–Flammarion–Bartlett descent algorithm with step size $\gamma = 1/20$ for $T = 1000 \log(\|\mu\|_2 / \varepsilon)$ iterations (or $T = 1000 \log d$ iterations when initialized from the coordinatewise median-of-means), solving a $k$-dimensional SDP by interior-point methods at each step, returns a vector $x^*$ in total time $\tilde{O}(n d + k^2 d + k^{3.5})$ satisfying, with probability at least $1 - \delta$,
+Let $d \ge 1$ and $n \ge 1$ be integers, let $X_1, \dots, X_n \in \mathbb{R}^d$ be i.i.d. random vectors with mean $\mu$ and finite covariance matrix $\Sigma$, let $\delta \in (0, 1)$, and let $\varepsilon > 0$ be a target numerical accuracy parameter. Partition the sample into $k = 3200 \log(1/\delta)$ disjoint blocks (Algorithm 1, step 2; assuming $k \le n$). Running the Cherapanamjeri–Flammarion–Bartlett descent algorithm with step size $\gamma = 1/20$ for $T = 1000 \log(\|\mu\|_2 / \varepsilon)$ iterations (or $T = 1000 \log d$ iterations when initialized with the median-of-means estimate), solving a $k$-dimensional SDP by interior-point methods at each step, returns a vector $x^*$ in total time $\tilde{O}(n d + k^2 d + k^{3.5})$ satisfying, with probability at least $1 - \delta$,
 
 $$
 \|x^* - \mu\|_2 \le \max\left(\varepsilon,\; 480000 \left(\sqrt{\frac{\operatorname{Tr}(\Sigma)}{n}} + \sqrt{\frac{\|\Sigma\|_{\mathrm{op}} \log(1/\delta)}{n}}\right)\right).
@@ -24,7 +24,7 @@ A complete expansion develops three steps from Cherapanamjeri, Flammarion, and B
 
 1. **Deterministic centrality event on block means.** Isolate the high-probability centrality condition on the $k$ block means $Z_1, \dots, Z_k$ around $\mu$.
 2. **Distance and direction estimation via interior-point SDP.** Show that solving two polynomial-size semidefinite programs (Algorithms 4 and 5, reducible to dimension $k$ via the span of the $k$ block means) estimates both $\|x_t - \mu\|_2$ up to a constant factor and a unit descent direction $g_t$ with $\langle g_t, \mu - x_t \rangle \ge c \|x_t - \mu\|_2$ whenever $\|x_t - \mu\|_2$ exceeds the sub-Gaussian radius.
-3. **Geometric contraction.** Prove linear decay of $\|x_t - \mu\|_2$ at step size $\gamma = 1/20$, terminating in $O(\log(\|\mu\|_2 / \varepsilon))$ iterations (or $O(\log d)$ from the coordinatewise median-of-means).
+3. **Geometric contraction.** Prove linear decay of $\|x_t - \mu\|_2$ at step size $\gamma = 1/20$, terminating in $O(\log(\|\mu\|_2 / \varepsilon))$ iterations (or $O(\log d)$ from the median-of-means estimate).
 
 ## Sources
 

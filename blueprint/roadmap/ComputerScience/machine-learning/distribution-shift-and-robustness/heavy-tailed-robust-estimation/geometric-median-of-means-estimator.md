@@ -4,6 +4,8 @@ The geometric median-of-means estimator extends univariate median-of-means to $\
 
 Let $d \ge 1$, $n \ge 1$, and $1 \le k \le n$ be integers, and set $m = \lfloor n / k \rfloor \ge 1$. Partition the first $k m$ observations of a sample $X_1, \dots, X_n \in \mathbb{R}^d$ into $k$ disjoint blocks $G_1, \dots, G_k$ of size $m$, and let $\hat{\mu}_j = \frac{1}{m} \sum_{i \in G_j} X_i \in \mathbb{R}^d$ be the $j$-th block mean.
 
+The page assumes that the last $n - km$ observations are left out when $k$ does not divide $n$, as in Minsker (Section 4.1, $k$ groups of size $\lfloor n/k \rfloor$ each); Lugosi and Mendelson (Section 3.2) assume $km = n$.
+
 The **geometric median-of-means estimator** is defined as a minimizer of the convex objective
 
 $$

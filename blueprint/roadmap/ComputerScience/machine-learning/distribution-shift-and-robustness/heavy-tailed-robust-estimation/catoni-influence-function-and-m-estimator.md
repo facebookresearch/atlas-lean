@@ -8,7 +8,9 @@ $$
 -\log\left(1 - x + \frac{x^2}{2}\right) \le \psi(x) \le \log\left(1 + x + \frac{x^2}{2}\right).
 $$
 
-Because $1 \pm x + x^2/2 = (1 \pm x/2)^2 + x^2/4 \ge 1/2 > 0$, both logarithms are well defined on all of $\mathbb{R}$. The canonical **widest choice** is $\psi_W(x) = \operatorname{sign}(x) \log(1 + |x| + x^2/2)$, and the canonical **narrowest choice** (Catoni Equation (2.3)) is
+The page assumes that $\psi$ is continuous; Catoni's Section 2 asks only that $\psi$ be non-decreasing.
+
+Because $1 \pm x + x^2/2 = (1 \pm x/2)^2 + x^2/4 \ge 1/2 > 0$, both logarithms are well defined on all of $\mathbb{R}$. The **widest choice** compatible with these inequalities (Catoni Equation (2.2)) is $\psi_W(x) = \operatorname{sign}(x) \log(1 + |x| + x^2/2)$, and the **narrowest choice** (Catoni Equation (2.3)) is
 
 $$
 \psi_N(x) = \begin{cases} \log(2), & x \ge 1, \\ -\log(1 - x + x^2/2), & 0 \le x < 1, \\ \log(1 + x + x^2/2), & -1 < x < 0, \\ -\log(2), & x \le -1. \end{cases}

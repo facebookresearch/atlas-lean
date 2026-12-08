@@ -1,6 +1,6 @@
 # Sub-Gaussian optimality of the Lugosi–Mendelson median-of-means tournament
 
-Under only finite second moments, the Lugosi–Mendelson median-of-means tournament estimator achieves the optimal additive sub-Gaussian rate $\max\bigl(960\sqrt{\operatorname{Tr}(\Sigma)/n},\, 240\sqrt{\|\Sigma\|_{\mathrm{op}}\log(2/\delta)/n}\bigr)$ with probability at least $1 - \delta$.
+Under only finite second moments, the Lugosi–Mendelson median-of-means tournament estimator achieves the sub-Gaussian bound $\max\bigl(960\sqrt{\operatorname{Tr}(\Sigma)/n},\, 240\sqrt{\|\Sigma\|_{\mathrm{op}}\log(2/\delta)/n}\bigr)$ with probability at least $1 - \delta$.
 
 Let $d \ge 1$ and $n \ge 1$ be integers, and let $X_1, \dots, X_n$ be i.i.d. random vectors in $\mathbb{R}^d$ with mean $\mu \in \mathbb{R}^d$ and finite covariance matrix $\Sigma$. For any $\delta \in (0, 1)$, let $k = \lceil 200 \log(2/\delta) \rceil$ (assuming $k \le n$). Then the Lugosi–Mendelson median-of-means tournament estimator $\hat{\mu}_{\mathrm{LM}} \in \arg\min_{a \in \mathbb{R}^d} \operatorname{radius}(T_a)$ with $k$ disjoint blocks of size $m = \lfloor n/k \rfloor$ satisfies, with probability at least $1 - \delta$,
 

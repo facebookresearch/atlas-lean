@@ -16,7 +16,7 @@ $$
 \hat{\mu}_{\mathrm{MoM}}(X_1, \dots, X_n; k) = \operatorname{med}(\bar{X}_1, \dots, \bar{X}_k),
 $$
 
-where $\operatorname{med}(y_1, \dots, y_k) = \inf\{y_j : k < 2 \cdot \#\{i : y_i \le y_j\}\}$. Any leftover $n - k m$ samples are discarded.
+where $\operatorname{med}(y_1, \dots, y_k) = \inf\{y_j : k < 2 \cdot \#\{i : y_i \le y_j\}\}$. The page assumes that the leftover $n - k m$ samples are discarded; the survey (Section 2.1) instead partitions all $n$ indices into blocks of size at least $\lfloor n/k \rfloor$.
 
 ## Depends on
 
