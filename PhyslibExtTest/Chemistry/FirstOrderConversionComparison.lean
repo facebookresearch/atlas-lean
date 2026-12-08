@@ -19,7 +19,9 @@ Concrete corollaries of
 `Chemistry.FirstOrderConversionComparisonWanted.firstOrder_conversion_comparison` at unit
 rate, feed, volume and flow with the batch profile `Chemistry.Kinetics.firstOrderSol`,
 at zero rate with the constant unit profile, at rate 1, feed 3, volume 2 and flow 1
-(`Da = 2`) with the batch profile `Chemistry.Kinetics.firstOrderSol 3 1`, plus the
+(`Da = 2`) with the batch profile `Chemistry.Kinetics.firstOrderSol 3 1`, at rate 1,
+feed 1, volume 1 and flow 2 (`τ = 1 / 2`, `Da = 1 / 2`) with the rescaled profile
+`fun v => Chemistry.Kinetics.firstOrderSol 1 1 (v / 2)`, plus the
 Damköhler inequality at the degenerate `d = 0` and the non-degenerate `d = 2`. Each
 instantiation rests on a private proof that its profile satisfies the
 volume-coordinate balance.
@@ -39,6 +41,11 @@ volume-coordinate balance.
   is strictly below the plug-flow conversion `1 - exp (-2)`.
 - `PhyslibExtTest.Chemistry.FirstOrderConversionComparison.nonunit_outlet_value`:
   at rate 1, feed 3, volume 2 and flow 1 the plug-flow outlet is `3 * exp (-2)`.
+- `PhyslibExtTest.Chemistry.FirstOrderConversionComparison.scaled_flow_outlet_value`:
+  at rate 1, feed 1, volume 1 and flow 2 the plug-flow outlet is `exp (-(1 / 2))`.
+- `PhyslibExtTest.Chemistry.FirstOrderConversionComparison.pfr_beats_cstr_at_scaled_flow`:
+  at rate 1, feed 1, volume 1 and flow 2 (`Da = 1 / 2`) the stirred-tank conversion
+  `(1 / 2) / (1 + 1 / 2)` is strictly below the plug-flow conversion `1 - exp (-(1 / 2))`.
 - `PhyslibExtTest.Chemistry.FirstOrderConversionComparison.damkohler_two_strict`: the
   strict Damköhler inequality at `d = 2`.
 - `PhyslibExtTest.Chemistry.FirstOrderConversionComparison.damkohler_zero_equality`: the
@@ -80,6 +87,36 @@ private lemma nonunit_profile_balance : ∀ v ∈ Set.Icc (0:ℝ) 2,
       (-1 * Chemistry.Kinetics.firstOrderSol 3 1 v) (Set.Icc 0 2) v :=
     (Chemistry.Kinetics.hasDerivAt_firstOrderSol 3 1 v).hasDerivWithinAt
   simpa using h
+
+/-- The rescaled batch profile `fun v => Chemistry.Kinetics.firstOrderSol 1 1 (v / 2)`
+satisfies the volume-coordinate plug-flow balance on `Set.Icc 0 1` with `Q_f = 2` and
+`k = 1`: the chain rule contributes the `(2:ℝ)⁻¹` residence-time scaling. -/
+private lemma scaled_flow_profile_balance : ∀ v ∈ Set.Icc (0:ℝ) 1,
+    HasDerivWithinAt (fun v => Chemistry.Kinetics.firstOrderSol 1 1 (v / 2))
+      ((2:ℝ)⁻¹ • (-1 * (fun v => Chemistry.Kinetics.firstOrderSol 1 1 (v / 2)) v))
+      (Set.Icc 0 1) v := by
+  intro v _
+  have hinner : HasDerivAt (fun v : ℝ => v / 2) ((1:ℝ) / 2) v :=
+    (hasDerivAt_id' v).div_const 2
+  have houter : HasDerivAt (Chemistry.Kinetics.firstOrderSol 1 1)
+      (-1 * Chemistry.Kinetics.firstOrderSol 1 1 (v / 2)) (v / 2) :=
+    Chemistry.Kinetics.hasDerivAt_firstOrderSol 1 1 (v / 2)
+  have hcomp : HasDerivAt
+      (Chemistry.Kinetics.firstOrderSol 1 1 ∘ (fun v : ℝ => v / 2))
+      ((-1 * Chemistry.Kinetics.firstOrderSol 1 1 (v / 2)) * ((1:ℝ) / 2)) v :=
+    HasDerivAt.comp (x := v) houter hinner
+  have hwith : HasDerivWithinAt (fun v => Chemistry.Kinetics.firstOrderSol 1 1 (v / 2))
+      ((-1 * Chemistry.Kinetics.firstOrderSol 1 1 (v / 2)) * ((1:ℝ) / 2))
+      (Set.Icc 0 1) v :=
+    hcomp.hasDerivWithinAt
+  change HasDerivWithinAt (fun v => Chemistry.Kinetics.firstOrderSol 1 1 (v / 2))
+    ((2:ℝ)⁻¹ • (-1 * Chemistry.Kinetics.firstOrderSol 1 1 (v / 2))) (Set.Icc 0 1) v
+  have hscale : (2:ℝ)⁻¹ • (-1 * Chemistry.Kinetics.firstOrderSol 1 1 (v / 2))
+      = (-1 * Chemistry.Kinetics.firstOrderSol 1 1 (v / 2)) * ((1:ℝ) / 2) := by
+    rw [smul_eq_mul]
+    ring
+  rw [hscale]
+  exact hwith
 
 /-- At unit rate, feed, volume and flow (`Da = 1`), the stirred-tank conversion `1 / 2`
 is strictly below the plug-flow conversion `1 - exp (-1)`. -/
@@ -157,6 +194,39 @@ public theorem nonunit_outlet_value :
   change (3:ℝ) * Real.exp (-1 * (2/1)) = 3 * Real.exp (-2)
   have harg : (-1:ℝ) * (2/1) = -2 := by norm_num
   rw [harg]
+
+/-- At rate 1, feed 1, volume 1 and flow 2 (`τ = 1 / 2`, `Da = 1 / 2`), the plug-flow
+outlet of the rescaled batch profile is `exp (-(1 / 2))`. -/
+public theorem scaled_flow_outlet_value :
+    (fun v => Chemistry.Kinetics.firstOrderSol 1 1 (v / 2)) 1 = Real.exp (-(1 / 2)) := by
+  obtain ⟨hsol, _, _, _, _, _, _⟩ :=
+    Chemistry.FirstOrderConversionComparisonWanted.firstOrder_conversion_comparison
+      1 1 1 2 zero_le_one zero_lt_one zero_lt_one (by norm_num)
+      (fun v => Chemistry.Kinetics.firstOrderSol 1 1 (v / 2))
+      (by simpa using Chemistry.Kinetics.firstOrderSol_zero 1 1)
+      scaled_flow_profile_balance
+  have hout : (fun v => Chemistry.Kinetics.firstOrderSol 1 1 (v / 2)) 1
+      = Chemistry.Kinetics.firstOrderSol 1 1 (1 / 2) := hsol
+  rw [hout]
+  change (1:ℝ) * Real.exp (-1 * (1 / 2)) = Real.exp (-(1 / 2))
+  have harg : (-1:ℝ) * (1 / 2) = -(1 / 2) := by ring
+  rw [harg, one_mul]
+
+/-- At rate 1, feed 1, volume 1 and flow 2 (`Da = 1 / 2`), the stirred-tank conversion
+`(1 / 2) / (1 + 1 / 2)` is strictly below the plug-flow conversion `1 - exp (-(1 / 2))`. -/
+public theorem pfr_beats_cstr_at_scaled_flow :
+    ((1 / 2):ℝ) / (1 + 1 / 2) < 1 - Real.exp (-(1 / 2)) := by
+  obtain ⟨_, hP, hC, _, _, _, hstrict⟩ :=
+    Chemistry.FirstOrderConversionComparisonWanted.firstOrder_conversion_comparison
+      1 1 1 2 zero_le_one zero_lt_one zero_lt_one (by norm_num)
+      (fun v => Chemistry.Kinetics.firstOrderSol 1 1 (v / 2))
+      (by simpa using Chemistry.Kinetics.firstOrderSol_zero 1 1)
+      scaled_flow_profile_balance
+  have hDa : (1:ℝ) * (1 / 2) = 1 / 2 := by norm_num
+  have hpos : (0:ℝ) < 1 * (1 / 2) := by norm_num
+  have hlt := hstrict hpos
+  rw [hC, hP, hDa] at hlt
+  exact hlt
 
 /-- The strict Damköhler inequality at the non-degenerate value `d = 2`. -/
 public theorem damkohler_two_strict : (2:ℝ)/(1+2) < 1 - Real.exp (-2) := by
