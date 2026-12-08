@@ -29501,6 +29501,7 @@
   "WantedExt/Topology/CountableGroupCompleteStrengtheningKourovka10Problem7Wanted": {"to": "Topology/topological-groups", "title": "Completion of topological groups"},
   "WantedExt/Topology/DerivedSolidCWHomologyWanted": {"to": "Topology/algebraic-topology/homology-cohomology", "title": "Solid condensed homology of CW complexes"},
   "WantedExt/Topology/DihedralQuandleRackHomologyAMR103Problem0108Wanted": {"to": "Topology/knot-theory", "title": "Rack and quandle homology"},
+  "WantedExt/Topology/DugundjiExtensionWanted": {"to": "Topology/general-topology", "title": "Dugundji extension theorem for maps into locally convex spaces"},
   "WantedExt/Topology/FamiliesOfMapsB01Wanted": {"to": "Topology/algebraic-topology/homotopy-theory", "title": "Adapting families of maps to open covers"},
   "WantedExt/Topology/FanTightnessNotWeakSSPAMR134Problem0040Wanted": {"to": "Topology/general-topology", "title": "Selection principles"},
   "WantedExt/Topology/HilbertSmith3DWanted": {"to": "Topology/manifolds-geometric-topology", "title": "Hilbert–Smith conjecture"},

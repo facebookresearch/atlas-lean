@@ -18,14 +18,16 @@ Off $A$ the sum is locally finite, so it is continuous and each value lies in th
 
 If $A=\varnothing$ and $X\ne\varnothing$, its image has empty convex hull, which cannot contain $g(X)$. If both are empty, the empty map extends itself.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Closed set](../topological-spaces/open-and-closed-sets/closed-set.md)
 - [Continuous map between topological spaces](../topological-spaces/continuous-map.md)
 - [Subspace topology](../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Convex set](../../Geometry/convex-geometry/convex-set.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Open ball in a pseudometric space](../metric-spaces/metric-open-ball.md)
 - [Normal space](normal-space.md)
