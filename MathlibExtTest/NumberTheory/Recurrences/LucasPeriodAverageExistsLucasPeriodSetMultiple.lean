@@ -11,11 +11,9 @@ module
 import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageExistsLucasPeriodSetMultiple
 import Mathlib.Order.Nat
 import Mathlib.Analysis.Complex.Norm
-import Mathlib.Analysis.Normed.Ring.Finite
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 
 /-!
 # Tests for least multiples in the Lucas period set
@@ -42,11 +40,12 @@ private theorem nondegenerate_large (P Q : ℤ) (hQ : Q ≠ 0)
     rw [h, mul_zero] at hprod
     exact hQ (by exact_mod_cast hprod.symm)
   have hnorm : ‖α‖ = ‖β‖ := by
-    have h := hfin.norm_eq_one
-    rw [norm_div] at h
+    have h := (Complex.isAbsoluteValueNorm.abvHom.isOfFinOrder hfin).eq_one
+      (norm_nonneg (α / β))
+    rw [Complex.norm_div] at h
     exact (div_eq_one_iff_eq (norm_ne_zero_iff.mpr hβ)).mp h
   have hprod_norm := congrArg norm hprod
-  rw [norm_mul, hnorm] at hprod_norm
+  rw [Complex.norm_mul, hnorm] at hprod_norm
   have htri : ‖(P : ℂ)‖ ≤ 2 * ‖β‖ := by
     rw [← hsum]
     calc
@@ -62,8 +61,9 @@ private theorem nondegenerate_negative (P Q : ℤ) (hP : P ≠ 0) (hQ : Q < 0) :
     rw [h, mul_zero] at hprod
     exact (ne_of_lt hQ) (by exact_mod_cast hprod.symm)
   have hnorm : ‖α‖ = ‖β‖ := by
-    have h := hfin.norm_eq_one
-    rw [norm_div] at h
+    have h := (Complex.isAbsoluteValueNorm.abvHom.isOfFinOrder hfin).eq_one
+      (norm_nonneg (α / β))
+    rw [Complex.norm_div] at h
     exact (div_eq_one_iff_eq (norm_ne_zero_iff.mpr hβ)).mp h
   have hsq : Complex.normSq α = Complex.normSq β := by
     simp only [Complex.normSq_eq_norm_sq, hnorm]
@@ -120,7 +120,8 @@ example : ∃ x, 9 ∣ x ∧ x ∈ lucasPeriodSet separatedParams :=
 private theorem least_seventy_two :
     IsLeast {x | 9 ∣ x ∧ x ∈ lucasPeriodSet separatedParams} 72 := by
   refine ⟨⟨by decide, by decide, ?_, ?_⟩, ?_⟩
-  · norm_num [Int.isCoprime_iff_gcd_eq_one, separatedParams]
+  · change ∃ a b : ℤ, a * 72 + b * 5 = 1
+    exact ⟨-2, 29, by norm_num⟩
   · change Function.minimalPeriod
       (fun x : ZMod 72 × ZMod 72 => (x.2, (13 : ZMod 72) * x.2 - (5 : ZMod 72) * x.1))
       (0, 1) ∣ 72
@@ -140,7 +141,7 @@ private theorem least_seventy_two :
 example : lucasAllAveragesIntegral separatedParams 72 :=
   ((exists_lucasPeriodSet_multiple separatedParams separated_nondegenerate).2.1
     five_condition).2.1 9 72 (by decide) nine_separated least_seventy_two
-      (by norm_num [Int.isCoprime_iff_gcd_eq_one, separatedParams])
+      ⟨4, -41, by norm_num [separatedParams]⟩
 
 example : ∃ c, IsLeast {x | 9 ∣ x ∧ x ∈ lucasPeriodSet separatedParams} c ∧
     lucasAllAveragesIntegral separatedParams c := by
@@ -180,7 +181,7 @@ example : lucasAllAveragesIntegral zeroFactorParams 1 := by
   have h := exists_lucasPeriodSet_multiple zeroFactorParams hnd
   exact (h.2.1 five_condition).2.1 1 1 (by decide)
     (fun p _ hp _ hp1 _ => False.elim (hp.not_dvd_one hp1)) h.1
-    (by norm_num [Int.isCoprime_iff_gcd_eq_one, zeroFactorParams])
+    ⟨1, 0, by norm_num [zeroFactorParams]⟩
 
 example : ¬ ∃ x, 5 ∣ x ∧ x ∈ lucasPeriodSet separatedParams := by
   rintro ⟨x, h5, hx⟩
@@ -202,7 +203,7 @@ private theorem negativeFibonacci_nondegenerate :
 private theorem threeOne_nondegenerate :
     IsNondegenerateLucasPair threeOneParams.p threeOneParams.q := by
   apply nondegenerate_large 3 1 (by decide)
-  norm_num
+  norm_num [Complex.norm_def]
 
 example : ∃ c, IsLeast {x | 5 ∣ x ∧ x ∈ lucasPeriodSet fibonacciLucasParams} c ∧
     lucasAllAveragesIntegral fibonacciLucasParams c := by

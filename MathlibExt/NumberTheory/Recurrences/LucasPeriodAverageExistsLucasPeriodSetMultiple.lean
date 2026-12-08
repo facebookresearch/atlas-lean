@@ -12,10 +12,10 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageThree
 
 
 /-!
