@@ -24,7 +24,7 @@ open Domains.Biology.PopulationGenetics.WorkerSterility
 
 /-- For single mating, half the daughters of an `Aa,1` colony are `aa`. -/
 example : daughterFraction 1 (.Aa, 1) .aa = 1 / 2 := by
-  rw [(daughterFraction_Aa (n := 1) 1).2.2]
+  rw [(daughterFraction_heterozygousQueen (n := 1) 1).2.2]
   norm_num
 
 /-- For double mating under dominant sterility, the sterile fraction of the workers of an `Aa,1`
