@@ -30,8 +30,9 @@ monomials form a binary basis giving the canonical `2 ^ n`-bit representation.
 The proof proceeds by simultaneous induction on the height, showing each stage is
 a field and both the defining quadratic and the auxiliary `X² + X + p` family are
 root-free, via descent lemmas that push a hypothetical root down the tower using
-coordinates from the degree-two power basis; inverses come from an explicit norm
-argument, and the basis by induction over the two kinds of index subsets.
+coordinates from the degree-two power basis; each field structure comes from
+irreducibility of the defining quadratic, and the basis by induction over the
+two kinds of index subsets.
 
 Sources: Doug Wiedemann, *An Iterated Quadratic Extension of GF(2)*, Fibonacci Quarterly
 (1988); Benjamin E. Diamond and Jim Posen, *Succinct Arguments over Towers of Binary Fields*,
@@ -365,45 +366,30 @@ private theorem descent_aux_aux (n : ℕ)
 private theorem isField_succ (n : ℕ) (hF : IsField (Tower n))
     (hQ : ∀ r : Tower n, (quadratic (stage n)).eval r ≠ 0) :
     IsField (Tower (n + 1)) := by
-  refine IsField.mk ⟨0, 1, zero_ne_one⟩ mul_comm ?_
-  intro r hr
-  obtain ⟨a, b, rfl⟩ := tower_exists_coords n r
-  have hab : ¬ (a = 0 ∧ b = 0) := by
-    rintro ⟨rfl, rfl⟩
-    simp at hr
-  have hN : a ^ 2 + a * b * (stage n).previous + b ^ 2 ≠ 0 := by
-    intro hN
-    by_cases hb : b = 0
-    · subst hb
-      simp only [mul_zero, zero_mul, pow_two, add_zero] at hN
-      let _ : Field (Tower n) := hF.toField
-      rcases mul_eq_zero.mp hN with ha | ha
-      · exact hab ⟨ha, rfl⟩
-      · exact hab ⟨ha, rfl⟩
-    · obtain ⟨u, hut⟩ := IsField.mul_inv_cancel hF hb
-      have hroot : (quadratic (stage n)).eval (a * u) = 0 := by
-        simp only [quadratic, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
-          Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_one]
-        linear_combination u ^ 2 * hN - (a * u * (stage n).previous + 1 + b * u) * hut
-      exact hQ _ hroot
-  obtain ⟨M, hM⟩ := IsField.mul_inv_cancel hF hN
-  refine ⟨(inclusion n a + inclusion n b
-    * ((stage (n + 1)).previous + inclusion n (stage n).previous)) * inclusion n M, ?_⟩
-  have hM' : inclusion n (a ^ 2 + a * b * (stage n).previous + b ^ 2)
-      * inclusion n M = 1 := by
-    have h := congrArg (inclusion n) hM
-    simp only [map_mul, map_one] at h
-    exact h
-  have hrc : (inclusion n a + inclusion n b * (stage (n + 1)).previous)
-      * (inclusion n a + inclusion n b
-        * ((stage (n + 1)).previous + inclusion n (stage n).previous))
-      = inclusion n (a ^ 2 + a * b * (stage n).previous + b ^ 2) := by
-    simp only [map_add, map_mul, map_pow]
-    linear_combination (inclusion n b ^ 2) * tower_root_rel n
-      + (inclusion n a * inclusion n b * (stage (n + 1)).previous - inclusion n b ^ 2)
-        * (CharTwo.two_eq_zero (R := Tower (n + 1)))
-  rw [← mul_assoc, hrc]
-  exact hM'
+  let _ : Field (Tower n) := hF.toField
+  have hmonic : (quadratic (stage n)).Monic := quadratic_monic n
+  have hp1 : quadratic (stage n) ≠ 1 := by
+    intro h
+    have h2 := congrArg Polynomial.natDegree h
+    rw [quadratic_natDegree n, Polynomial.natDegree_one] at h2
+    exact absurd h2 (by decide)
+  have hirr : Irreducible (quadratic (stage n)) := by
+    rw [hmonic.irreducible_iff_lt_natDegree_lt hp1, quadratic_natDegree n]
+    intro q hqm hdeg hdiv
+    rw [Finset.mem_Ioc] at hdeg
+    norm_num at hdeg
+    have hq1 : q.natDegree = 1 := by omega
+    obtain ⟨r, hr⟩ := hdiv
+    have hqX : q = Polynomial.X + Polynomial.C (q.coeff 0) := hqm.eq_X_add_C hq1
+    have hq0 : q.eval (-q.coeff 0) = 0 := by
+      rw [hqX]
+      simp
+    have hroot : (quadratic (stage n)).eval (-q.coeff 0) = 0 := by
+      rw [hr, Polynomial.eval_mul, hq0, zero_mul]
+    exact hQ _ hroot
+  have : Fact (Irreducible (quadratic (stage n))) := ⟨hirr⟩
+  change IsField (AdjoinRoot (quadratic (stage n)))
+  exact Field.toIsField _
 
 /-- Every stage is a field, and both polynomial families are root-free over their stage. -/
 private theorem tower_field_aux : ∀ n : ℕ,
@@ -472,10 +458,10 @@ private instance towerFintype : ∀ n, Fintype (Tower n) := by
 /-- The next stage squares the element count. -/
 private theorem tower_card_succ (n : ℕ) :
     Fintype.card (Tower (n + 1)) = Fintype.card (Tower n) ^ 2 := by
-  have e : Tower (n + 1) ≃ (Fin 2 →₀ Tower n) := (towerBasis n).repr.toEquiv
-  rw [Fintype.card_congr e,
-    Fintype.card_congr (Finsupp.equivFunOnFinite),
-    Fintype.card_congr (finTwoArrowEquiv (Tower n)), Fintype.card_prod, pow_two]
+  let _ : Fintype (AdjoinRoot (quadratic (stage n))) := towerFintype (n + 1)
+  change Fintype.card (AdjoinRoot (quadratic (stage n))) = Fintype.card (Tower n) ^ 2
+  have h := Module.card_fintype (towerBasis n)
+  rwa [Fintype.card_fin] at h
 
 /-- Every stage has `2 ^ (2 ^ n)` elements. -/
 private theorem tower_nat_card (n : ℕ) : Nat.card (Tower n) = 2 ^ (2 ^ n) := by
@@ -570,20 +556,6 @@ private theorem finset_classify (n : ℕ) (S : Finset (Fin (n + 1))) :
     · exact (mem_map_down n S i).symm
     · have hR := last_not_mem_map n (downFinset n S)
       simp [hL, hR]
-
-/-- The `ZMod 2` algebra map commutes with inclusion. -/
-private theorem tower_zmod_algebraMap (n : ℕ) (c : ZMod 2) :
-    algebraMap (ZMod 2) (Tower (n + 1)) c
-      = inclusion n (algebraMap (ZMod 2) (Tower n) c) := by
-  change algebraMap (ZMod 2) (AdjoinRoot (quadratic (stage n))) c = _
-  rw [AdjoinRoot.algebraMap_eq']
-  rfl
-
-/-- A `ZMod 2` scalar on `x * inclusion n y` moves onto `y`. -/
-private theorem tower_zmod_smul_mul (n : ℕ) (c : ZMod 2) (y : Tower n) (x : Tower (n + 1)) :
-    c • (x * inclusion n y) = x * inclusion n (c • y) := by
-  simp only [Algebra.smul_def, tower_zmod_algebraMap, map_mul]
-  ring
 
 end Generators
 
