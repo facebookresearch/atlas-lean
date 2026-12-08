@@ -2431,6 +2431,7 @@
   "WantedExt/TheoryOfComputation/BitBlastingWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
   "WantedExt/TheoryOfComputation/BlindAlternatingFiniteAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/BlumUnion": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "The McCreight–Meyer union theorem"},
+  "WantedExt/TheoryOfComputation/BottomUpFiniteTreeAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Logic and tree automata"},
   "WantedExt/TheoryOfComputation/BottomUpRegisterAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Automata over data and structures"},
   "WantedExt/TheoryOfComputation/BuchiArithmeticDecidabilityWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Decidability of Büchi arithmetic"},
   "WantedExt/TheoryOfComputation/BuchiComplementLowerBoundWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Lower bounds for complementing Büchi automata"},
