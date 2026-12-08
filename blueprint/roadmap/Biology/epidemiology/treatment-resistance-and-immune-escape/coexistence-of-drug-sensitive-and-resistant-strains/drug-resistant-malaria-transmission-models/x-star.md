@@ -1,3 +1,3 @@
 # X Star
 
-Susceptible mosquitoes at the coexistence candidate.
+$x^* = 1 - y^*$, the susceptible mosquitoes at the coexistence candidate.

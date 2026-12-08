@@ -23,15 +23,11 @@ explicitly $\mathcal{R}_{0j} = (1-c)^2 \rho_j m \beta \alpha_j (\epsilon_j + \ga
 2. Let $\omega = 0$. Every equilibrium with $y^* > 0$ has $i_j^* = \rho_j \Lambda s^* y^* k_j/(\sigma_j l_j + \mu k_j) = \xi \mathcal{R}_{0j} s^* y^*/a_j$ and $\tau_j^* = \sigma_j i_j^*/k_j$, so for $0 < \rho < 1$ both strains are present: the only endemic equilibrium is the coexistence one, which exists iff $\mathcal{R}_0 > 1$ and has $s^* = \dfrac{\mathcal{R}_0 \mu + \Lambda}{\mathcal{R}_0(\mu + \Lambda)}$ and $y^* = \mu(1 - s^*)/(\Lambda s^*)$. Single-strain endemic equilibria occur only for $\rho \in \{0, 1\}$, where only one strain is transmitted and $\mathcal{R}_0$ equals that strain's $\mathcal{R}_{0j}$. (For $\omega > 0$ the $s$-equation gives instead $y^* = (\mu(1 - s^*) + \omega r^*)/(\Lambda s^*)$.)
 3. Bed nets act quadratically: $\mathcal{R}_0 \propto (1-c)^2$, since they reduce both mosquito-to-human and human-to-mosquito transmission.
 
-## Expansion
-
-The next-generation computation inverts $V$ blockwise: for each strain the $2 \times 2$ block $\begin{pmatrix} b_j & -\epsilon_j \\ -\sigma_j & k_j\end{pmatrix}$ has determinant $b_j k_j - \epsilon_j\sigma_j = \sigma_j l_j + \mu k_j$, the expected time spent infectious (untreated or failing treatment) per infection being $k_j/(\sigma_j l_j + \mu k_j)$. Treatment failure lengthens this time, which is why $\epsilon_j$ raises $\mathcal{R}_{0j}$. The rank-one vector-host structure of $F V^{-1}$ makes its nonzero eigenvalues $\pm\sqrt{\mathcal{R}_{0r} + \mathcal{R}_{0s}}$, so strain contributions add at the level of the two-generation number. Local stability follows from the next-generation matrix criterion ($\mathcal{R}_0 < 1 \iff$ the linearized infection Jacobian is Hurwitz).
-
-Statement prerequisites:
+## Depends on
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Next-generation threshold for local stability of the disease-free equilibrium](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
 - [Next-generation threshold for instability of the disease-free equilibrium](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-jacobian-of-one-lt-r0.md)
