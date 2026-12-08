@@ -10,7 +10,7 @@ Then for every $p \in (1, \infty]$ there exists a constant $C_p > 0$ depending o
 
 $$\left\| \sup_{N \ge 1} |A_N^{(2)} f| \right\|_{\ell^p(\mathbb{Z})} \le C_p \|f\|_{\ell^p(\mathbb{Z})}.$$
 
-The $p = \infty$ case is trivial with $C_\infty = 1$, and the $p = 2$ case (Bourgain 1988) reduces via the circle method to major-arc quadratic Gauss sums $|S(a/q)| \lesssim q^{-1/2}$, minor-arc Weyl decay, and Bourgain's multi-frequency maximal bound. Extending the bound to $1 < p < 2$ (Bourgain 1989) uses restricted weak-type interpolation combined with major-arc $\ell^1$ kernel estimates. At $p = 1$, strong $\ell^1$ boundedness fails trivially (testing $f = \delta_0$ gives maximal value $1/(k+1)$ at $-k^2$), and even weak-type $(1, 1)$ and $L^1$ almost-everywhere convergence fail (Buczolich–Mauldin 2010).
+The $p = \infty$ case is trivial with $C_\infty = 1$, and the $p = 2$ case (Bourgain 1988) reduces via the circle method to major-arc quadratic Gauss sums $|S(a/q)| \lesssim q^{-1/2}$, minor-arc Weyl decay, and Bourgain's multi-frequency maximal bound. Extending the bound to $1 < p < 2$ (Bourgain 1989) uses restricted weak-type interpolation combined with major-arc $\ell^1$ kernel estimates. At $p = 1$, strong $\ell^1$ boundedness fails trivially, and even weak-type $(1, 1)$ and $L^1$ almost-everywhere convergence fail (Buczolich–Mauldin 2010).
 
 ## Depends on
 

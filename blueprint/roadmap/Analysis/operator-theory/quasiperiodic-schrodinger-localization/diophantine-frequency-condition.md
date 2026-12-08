@@ -6,7 +6,7 @@ Let $\gamma > 0$ and $\tau > 1$ be real parameters. A frequency $\omega \in \mat
 
 $$\|k \omega\|_{\mathbb{R}/\mathbb{Z}} = \inf_{m \in \mathbb{Z}} |k \omega - m| \ge \frac{\gamma}{|k|^\tau}.$$
 
-The union $\mathrm{DC}$ of $\mathrm{DC}(\gamma, \tau)$ over all $\tau > 1$ and $\gamma > 0$ has full Lebesgue measure $1$ in $\mathbb{T}$ (since for any fixed $\tau > 1$, the complement of $\mathrm{DC}(\gamma, \tau)$ has measure at most $2\gamma \sum_{k=1}^\infty k^{-\tau}$, which vanishes as $\gamma \to 0^+$). Diophantine frequencies control small denominators in Fourier expansions of shifted subharmonic functions along orbits $\theta + k\omega$.
+The union $\mathrm{DC}$ of $\mathrm{DC}(\gamma, \tau)$ over all $\tau > 1$ and $\gamma > 0$ has full Lebesgue measure $1$ in $\mathbb{T}$. Diophantine frequencies control small denominators in Fourier expansions of shifted subharmonic functions along orbits $\theta + k\omega$.
 
 ## Depends on
 
