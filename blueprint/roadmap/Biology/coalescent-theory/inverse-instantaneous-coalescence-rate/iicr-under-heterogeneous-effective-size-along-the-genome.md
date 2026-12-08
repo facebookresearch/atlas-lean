@@ -8,7 +8,7 @@ $\mu_i$, so the pairwise coalescence time at a random genomic position is a mixt
 
 $$R(t) = \Pr(T_2 \ge t) = \sum_{i=1}^K a_i e^{-\mu_i t} \qquad (t \ge 0).$$
 
-**Proposition.** The [IICR](iicr-of-a-pairwise-coalescence-time.md) of $T_2$, computed with the continuous density $f(t) = \sum_{i=1}^K a_i \mu_i e^{-\mu_i t}$ (the source's Equation 1), is
+**Proposition.** The [IICR](iicr-of-a-pairwise-coalescence-time.md) of $T_2$, computed with the density on nonnegative times $f(t) = \sum_{i=1}^K a_i \mu_i e^{-\mu_i t}$ (the source's Equation 1), is
 
 $$\mathrm{IICR}(t) = \frac{\sum_{i=1}^K a_i e^{-\mu_i t}}{\sum_{i=1}^K a_i \mu_i e^{-\mu_i t}} \qquad (t \ge 0),$$
 
