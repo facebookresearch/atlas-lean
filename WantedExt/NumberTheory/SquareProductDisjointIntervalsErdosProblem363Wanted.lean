@@ -26,7 +26,8 @@ namespace MathlibExt.NumberTheory.SquareProductDisjointIntervalsErdosProblem363W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #363, https://www.erdosproblems.com/363 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006839 (`EP-363`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006839 (`EP-363`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Intervals consist of positive integers (an interval containing `0` has product `0`, a square).
 Collections are lists of `Finset.Icc` intervals. `finitelyManySquareIntervalProducts` states the

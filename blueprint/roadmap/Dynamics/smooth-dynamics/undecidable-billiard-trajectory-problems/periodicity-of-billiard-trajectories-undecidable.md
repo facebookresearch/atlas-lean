@@ -2,13 +2,17 @@
 
 There is an explicitly constructible bounded planar billiard table with piecewise smooth boundary for which no algorithm decides whether the trajectory from a given computable point and direction is periodic.
 
-Let billiard tables, billiard flows, periodic trajectories and computable points be as in [billiard tables and billiard flows](billiard-tables-and-billiard-flows.md).
+Let billiard tables, billiard flows, periodic trajectories, computable points and computable directions be as in [billiard table](is-billiard-table.md), [billiard flow](billiard-flow.md), [periodicity](is-periodic.md), [computable point](is-computable-point.md) and [computable direction](is-computable-direction.md).
 
 **Theorem.** There exists an explicitly constructible planar, bounded and finitely piecewise smooth billiard table for which deciding whether a trajectory starting at a computable point and direction is periodic is algorithmically undecidable (Corollary 2 of the source).
 
 ## Depends on
 
-- [Billiard tables and billiard flows](billiard-tables-and-billiard-flows.md)
+- [Is Billiard Table](is-billiard-table.md)
+- [Billiard Flow](billiard-flow.md)
+- [Is Periodic](is-periodic.md)
+- [Is Computable Point](is-computable-point.md)
+- [Is Computable Direction](is-computable-direction.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
