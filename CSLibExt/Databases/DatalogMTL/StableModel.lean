@@ -31,12 +31,14 @@ namespace Cslib.Databases.DatalogMTL
 /-- A finite endpoint consists of a rational bound and its inclusion flag (`true` for closed). -/
 abbrev Endpoint := ℚ × Bool
 
-/-- Lower-bound test, with `none` denoting negative infinity. -/
+/-- Lower-bound test, with `none` denoting negative infinity, which every time $t$ passes. A finite
+endpoint $(l, c)$ is passed by $t$ when $l < t$, or when $c$ is `true` (closed) and $l = t$. -/
 def above : Option Endpoint → ℚ → Prop
   | none, _ => True
   | some (l, closed), t => l < t ∨ (closed = true ∧ l = t)
 
-/-- Upper-bound test, with `none` denoting positive infinity. -/
+/-- Upper-bound test, with `none` denoting positive infinity, which every time $t$ passes. A finite
+endpoint $(u, c)$ is passed by $t$ when $t < u$, or when $c$ is `true` (closed) and $t = u$. -/
 def below : Option Endpoint → ℚ → Prop
   | none, _ => True
   | some (u, closed), t => t < u ∨ (closed = true ∧ t = u)
@@ -86,8 +88,17 @@ inductive Metric where
 /-- The propositions true at each rational time. No finite-support assumption is made. -/
 abbrev Interpretation := ℚ → Set ℕ
 
-/-- Satisfaction at a time. Since and until test the left operand only at strictly intermediate
-points; the witness for the right operand may be the current time if the window contains zero. -/
+/-- Satisfaction at a time $t$ in an interpretation $I$, where $w$ is the operator's window read as
+an interval. `top` always holds and `bot` never holds; the atom of a proposition $p$ holds when
+$p \in I(t)$. `pastSome` holds when its operand $a$ holds at some $s$ with $t - s \in w$, and
+`futureSome` when $a$ holds at some $s$ with $s - t \in w$; `pastAll` holds when $a$ holds at every
+$s$ with $t - s \in w$, and `futureAll` when $a$ holds at every $s$ with $s - t \in w$. `since`
+holds when its right operand $b$ holds at some $s$ with $t - s \in w$ and its left operand $a$ holds
+at every $u$ with $s < u < t$; `until` holds when $b$ holds at some $s$ with $s - t \in w$ and $a$
+holds at every $u$ with $t < u < s$.
+
+So since and until test the left operand only at strictly intermediate points; the witness for the
+right operand may be the current time if the window contains zero. -/
 def Metric.Holds (I : Interpretation) : Metric → ℚ → Prop
   | .top, _ => True
   | .bot, _ => False
@@ -152,7 +163,9 @@ structure Rule where
 def Rule.Forward (r : Rule) : Prop :=
   r.head.FutureOnly ∧ (∀ a ∈ r.pos, a.PastOnly) ∧ (∀ a ∈ r.neg, a.PastOnly)
 
-/-- One half of the HT rule test. Even in the here half (`I = H`), default negation reads `T`. -/
+/-- One half of the HT rule test at a time $t$: if every positive body atom holds in $I$ at $t$ and
+no default-negated body atom holds in $T$ at $t$, then the head holds in $I$ at $t$. Even in the
+here half ($I = H$), default negation reads $T$. -/
 def Rule.FiresCorrectly (r : Rule) (I T : Interpretation) (t : ℚ) : Prop :=
   (∀ a ∈ r.pos, a.Holds I t) → (∀ a ∈ r.neg, ¬ a.Holds T t) → r.head.toMetric.Holds I t
 
