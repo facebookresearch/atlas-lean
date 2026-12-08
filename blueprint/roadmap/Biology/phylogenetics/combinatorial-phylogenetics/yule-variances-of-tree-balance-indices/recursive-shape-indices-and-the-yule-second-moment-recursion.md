@@ -8,8 +8,6 @@ $$P_Y\big(T_k\,\widehat{\ }\,T'_{n-k}\big)=\frac{2}{(n-1)\binom{n}{k}}\,P_Y(T_k)
 
 $$I\big(T_k\,\widehat{\ }\,T'_{n-k}\big)=I(T_k)+I(T'_{n-k})+f_I(k,n-k).$$
 
-The Sackin index ($f_I(a,b)=a+b$), the Colless index ($f_I(a,b)=|a-b|$) and the total cophenetic index ($f_I(a,b)=\binom a2+\binom b2$) are recursive.
-
 **Proposition (second-moment recursion).** If $I$ is recursive and $I_n$ denotes its value on a Yule tree with $n$ leaves, then for every $n\ge 2$
 
 $$E_Y(I_n^2)=\frac{1}{n-1}\sum_{k=1}^{n-1}\Big(2E_Y(I_k^2)+4f_I(k,n-k)E_Y(I_k)+2E_Y(I_k)E_Y(I_{n-k})+f_I(k,n-k)^2\Big).$$
@@ -20,9 +18,13 @@ $$E_Y(I_n^2)=\frac{n}{n-1}E_Y(I_{n-1}^2)+\frac{4}{n-1}\sum_{k=1}^{n-2}\varepsilo
 
 $$\qquad+\frac{2}{n-1}\sum_{k=1}^{n-2}E_Y(I_k)R_I(n-k-1)+\frac{f_I(n-1,1)^2}{n-1}+\frac{1}{n-1}\sum_{k=1}^{n-2}\big(f_I(k,n-k)^2-f_I(k,n-k-1)^2\big).$$
 
-## Expansion
+## Remarks
 
-The splitting rule says that under the Yule model the number $k$ of leaves on one side of the root is uniform on $\{1,\dots,n-1\}$ and, conditionally on $k$, the two subtrees are independent Yule trees on their leaf sets. Squaring the recursive definition, taking expectations and using independence gives the first identity; multiplying by $n-1$, writing the same identity for $n-1$ and subtracting gives the telescoped form. The recursion reduces exact variance computations for any recursive index to evaluating finite sums of its known means.
+The source's claims beyond the statement above.
+
+- Cardona, Mir and Rosselló (2012), Section 4 (The variance of Sackin’s index), proof of Theorem 4.1: "As we have seen, Sackin’s index satisfies the hypotheses in Corollary 1, with $f_{S}(k,n-k)=n$, …"
+- Cardona, Mir and Rosselló (2012), Section 5 (The variance of the total cophenetic index $\Phi$): "Therefore, $\Phi$ is a recursive shape index with $f_{\Phi}(k,n-k)=\binom{k}{2}+\binom{n-k}{2}$, and in particular $\varepsilon_{\Phi}(k,n-k-1)=n-k-1$."
+- Cardona, Mir and Rosselló (2012), Section 7 (The variance of Colless’ index): "In particular, it is a recursive shape index with $f_{C}(a,b)=|b-a|$." (display set inline)
 
 ## Sources
 
