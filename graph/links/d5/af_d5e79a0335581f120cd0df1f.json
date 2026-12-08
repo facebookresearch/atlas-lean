@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/consumption-transfer-set.md"}], "id": "af_d5e79a0335581f120cd0df1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.OverlappingGenerationsWanted.consumptionTransferSet"}}]}
