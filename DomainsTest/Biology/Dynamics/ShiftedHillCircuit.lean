@@ -20,7 +20,7 @@ basal rate, and its field is basal production minus degradation. For one activat
 fold change `3`, the extremal rates are `g` and `3 g`.
 -/
 
-open WantedExt.Biology.ShiftedHillCircuitWanted
+open Domains.Biology.Dynamics.ShiftedHillCircuit
 
 namespace DomainsTest.Biology.Dynamics.ShiftedHillCircuit
 

@@ -34,6 +34,8 @@ in it and at least one exists.
 
 namespace WantedExt.Biology.ShiftedHillCircuitWanted
 
+open Domains.Biology.Dynamics.ShiftedHillCircuit
+
 open Filter Topology
 open scoped BigOperators
 
