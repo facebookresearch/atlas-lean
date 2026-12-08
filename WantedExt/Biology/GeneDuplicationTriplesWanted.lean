@@ -79,7 +79,9 @@ def IsTripleInconsistent {X : Type*} (G : GeneTree X) (S : SpeciesTree X)
     ¬ DisplaysTriplet (leafClusters S.tree)
       ⟨leafMap G S t.x, leafMap G S t.y, leafMap G S t.z⟩
 
-/-- The collection's duplication cost, using the existing reconciliation cost `gd`. -/
+/-- The duplication cost of a finite family of gene trees `G i` with a species tree `S`, for given
+maps `M i` from the vertices of each `G i` to those of `S`: the sum over `i` of the gene-duplication
+cost `gd` of `M i`. -/
 noncomputable def duplicationCost {X ι : Type*} [Fintype ι] (G : ι → GeneTree X)
     (S : SpeciesTree X) (M : (i : ι) → (G i).V → S.V) : ℤ :=
   ∑ i, gd (G i).tree S.tree (M i)
