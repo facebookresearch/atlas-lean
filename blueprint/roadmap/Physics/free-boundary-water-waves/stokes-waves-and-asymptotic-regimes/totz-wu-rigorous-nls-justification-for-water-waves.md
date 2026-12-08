@@ -10,10 +10,6 @@ $$
 \sup_{t \in [0, T_0 / \varepsilon^2]} \left\| \eta^\varepsilon(\cdot, t) - \varepsilon \operatorname{Re}\left( A\left(\varepsilon(\cdot - c_g t), \varepsilon^2 t\right) e^{\mathrm{i}(k_0 \cdot - \omega_0 t)} \right) \right\|_{L^\infty(\mathbb{R})} \le C \varepsilon^{3/2}.
 $$
 
-## Remarks
-
-Totz and Wu (2012) prove their energy estimates in Wu's holomorphic/Lagrangian coordinates—where surface particles experience forward Stokes drift $U_s = \omega_0 k_0 |\varepsilon A|^2$, shifting the Lagrangian carrier frequency relative to the Eulerian frequency—and recover the Eulerian free-surface approximation by inverting the horizontal coordinate map. An analogous rigorous finite-depth Eulerian NLS justification was proved by Düll, Schneider, and Wayne (2016).
-
 ## Depends on
 
 - [Deep-water focusing cubic nonlinear Schrödinger wave-packet envelope](deep-water-focusing-cubic-nls-envelope-equation.md)
