@@ -1,6 +1,6 @@
 # The markers and selectors in Chagrov's frame
 
-Let $P$ and $\mathfrak a$ be the [two-register program and starting configuration](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md) fixed in §2 of Wolter and Zakharyaschev. In [Chagrov's frame](chagrov-configuration-frame.md) $\mathfrak F(P,\mathfrak a)$, the [modal coding formulas](minsky-reachability-modal-formula.md) have these interpretations:
+Let $P$ be a [deterministic two-register Minsky program](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md) and $\mathfrak a$ a configuration such that no algorithm decides, given $\mathfrak b\in\mathbb N^3$, whether $P:\mathfrak a\to\mathfrak b$; Wolter and Zakharyaschev fix such a pair in §2. In [Chagrov's frame](chagrov-configuration-frame.md) $\mathfrak F(P,\mathfrak a)$, the [modal coding formulas](minsky-reachability-modal-formula.md) have these interpretations:
 
 - Each variable-free chain marker $\alpha_j^i$ holds exactly at $a_j^i$.
 - The formula $\varepsilon(t,\alpha_k^1,\alpha_l^2)$ holds exactly at $e(t,k,l)$ if that world belongs to the frame, and nowhere if it does not.
@@ -9,6 +9,7 @@ Let $P$ and $\mathfrak a$ be the [two-register program and starting configuratio
 ## Depends on
 
 - [Two-register Minsky programs and finite-run reachability](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Chagrov's transitive configuration frame](chagrov-configuration-frame.md)
 - [The modal formula encoding a Minsky reachability query](minsky-reachability-modal-formula.md)
 - [Normal modal logics with the universal modality](normal-modal-logics-with-the-universal-modality.md)
