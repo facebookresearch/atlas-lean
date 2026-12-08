@@ -39,7 +39,7 @@ properties:
    `(6 * Real.pi * μ * R) • U`.
 
 The area measure `dA` is `R²` times the pushforward of the standard unit-sphere measure
-`volume.toSphere` under dilation by `R`; its total area is `4 * Real.pi * R²`.
+`volume.toSphere` under dilation by `R`.
 
 Source: D. Tong, *Fluid Mechanics*, University of Cambridge lecture notes, Sections 3.4–3.4.1,
 Eqs. (3.26)–(3.27), stress tensor (3.5), pp. 77–83,
