@@ -24,9 +24,10 @@ the upper envelope `ℓ^r_k = max(ℓ_0, …, ℓ_k)` at the birth time `t_{k+1}
 envelope of the earlier lines up to its birth time (`eval_succ_lt_env`), so including it earlier
 changes no envelope there.
 
-The main result, `height_eq_clHeight`, is the first part of Lemma 2.7 for every ordered input: the
+The key step, `height_eq_clHeight`, is the first part of Lemma 2.7 for every ordered input: the
 height of the event-driven system is `h_i(s) = max(0, ℓ_i(s) - ℓ^r(s) + 1)` from the birth time on,
-and `0` before. Its proof uses an invariant `Inv` of the states: each alive index `j` has height
+and `0` before. Lemma 2.7 is stated as `continuedLines_representation`, in the module `Resident`.
+Its proof uses an invariant `Inv` of the states: each alive index `j` has height
 `ℓ_j(τ) - ℓ^r(τ) + 1` and slope `b_j - σ(τ)`, with `σ` the envelope's right slope, and each dead
 index lies at least `1` below some line from then on. The invariant holds initially and is preserved
 by every step; termination comes from the potential
