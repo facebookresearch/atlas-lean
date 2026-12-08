@@ -15,7 +15,9 @@ It states that the argument may flow into the formal parameter and that the body
 
 Closure analysis is an instance, so its least solution is computed in cubic time.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Monotone frameworks and the work-list algorithm](monotone-frameworks-and-the-worklist-algorithm.md)
 
