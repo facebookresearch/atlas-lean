@@ -1,4 +1,4 @@
-# No doubly transitive group has an infinite cyclic point stabilizer (Kourovka 10.63)
+# Negation of doubly transitive groups with infinite cyclic point stabilizer, as a statement
 
 If a group
 $G$ acts faithfully on a set $X$ such that for any two ordered pairs of distinct points of $X$
