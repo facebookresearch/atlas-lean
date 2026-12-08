@@ -5743,6 +5743,7 @@
   "CSLibExt/MachineLearning/InformationTheory/InformationGain": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Information gain in decision trees"},
   "CSLibExt/MachineLearning/InformationTheory/LogLoss": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Cross-entropy loss"},
   "CSLibExt/MachineLearning/KLRegularizedReward": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Preference and group-relative optimization"},
+  "CSLibExt/MachineLearning/KLRegularizedRewardMaximization": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Preference and group-relative optimization"},
   "CSLibExt/MachineLearning/KMeans": {"to": "ComputerScience/machine-learning/unsupervised-learning", "title": "k-means clustering"},
   "CSLibExt/MachineLearning/LSVIUCB": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Sample complexity and exploration"},
   "CSLibExt/MachineLearning/LatentVariable/BernoulliMixture": {"to": "ComputerScience/machine-learning/bayesian-inference-and-sampling", "title": "Mixture models"},
