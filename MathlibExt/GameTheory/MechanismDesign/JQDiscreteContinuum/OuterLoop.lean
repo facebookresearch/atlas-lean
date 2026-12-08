@@ -85,8 +85,13 @@ theorem exists_terminates {S : Type*} (step : S → S) (T : S → ℝ) (c : S �
 
 /-! ### One outer iteration -/
 
-/-- **Lemma 17, one iteration** over the active set `s`, with `v = v_k` the largest monopoly
-price, `∆ = min (∆*, Ψ(v))` and shares `d` summing to `∆`, decrementing on `(0, ū]`. -/
+/-- For a finite active set `s`, `k ∈ s`, potentials `Ψ i, Ψb i`, positive monopoly prices `v i
+≤ v k ≤ ub` with `0 < Ψ i (v i)`, `0 < Ds`, `D = min Ds (∑ i ∈ s, Ψ i (v k))`, nonnegative
+shares `d i` summing to `D` with `Ψb i p = Ψ i p - d i` on `(0, ub]` when `d i > 0` and `Ψb i =
+Ψ i` when `d i = 0`, `0 ≤ Ψb i (v i)`, and `Ψb k (v k) = 0` when `∑ i ∈ s, Ψ i (v k) ≤ Ds`:
+letting `s' = s.filter (fun i => 0 < Ψb i (v i))`, the total monopoly potential drops by `D` (`∑
+i ∈ s', Ψb i (v i) = (∑ i ∈ s, Ψ i (v i)) - D`), `s'.card ≤ s.card`, and either `D = Ds` or
+`s'.card < s.card`. -/
 theorem outer_step {ι : Type*} (s : Finset ι) {Ψ Ψb : ι → ℝ → ℝ} {v d : ι → ℝ} {k : ι}
     {ub D Ds : ℝ} (hk : k ∈ s) (hact : ∀ i ∈ s, 0 < Ψ i (v i))
     (hvpos : ∀ i ∈ s, 0 < v i) (hvmax : ∀ i ∈ s, v i ≤ v k) (hvkub : v k ≤ ub)
@@ -185,8 +190,12 @@ theorem prod_virtualCDF_active {ι : Type*} (s : Finset ι) (ρ : ι → ℝ →
   rw [hzero i hi hP, virtualCDF_zero_curve hx] at hne
   exact hne rfl
 
-/-- **The decrement of a processed buyer on `(0, ū]`**, in all three branches (interior,
-top atom, retirement), from the per-buyer state of the inner pass with `v ≤ ū`. -/
+/-- For buyer `rr i` concave and continuous on `[0, 1]` with `rr i 0 = 0`, `1 < vv i ≤ ub`, `lam
+> 0`, `(valueLaw (rr i)).real (Iio p) < 1` on `(0, ub)`, `odds (rr i) p = p / lam` on `(0, vv
+i]`, strict monopoly on `(vv i, ub)`, `0 < d i`, and `d i ≤ buyerPotC (rr i) (vv i) q` for all
+`q < ub`: in all three branches (`vv i < ub`, `vv i = ub` with `d i < buyerPot`, and retirement
+`d i = buyerPot`), every `p ∈ (0, ub]` satisfies `buyerPot (innerCurveEq rr vv d ub i) p =
+buyerPot (rr i) p - d i`. -/
 theorem innerCurveEq_decrement {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {lam ub : ℝ} {i : ℕ}
     (hr : ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ContinuousOn (rr i) (Icc 0 1)) (hr0 : rr i 0 = 0)
     (hv1 : 1 < vv i) (hvub : vv i ≤ ub) (hlam : 0 < lam)

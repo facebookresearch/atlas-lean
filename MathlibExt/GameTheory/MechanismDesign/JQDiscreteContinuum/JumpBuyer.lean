@@ -167,7 +167,8 @@ theorem rightQuantile_bound (hc : ContinuousOn r (Icc 0 1)) (hr0 : 0 ≤ r 0) {u
   rw [le_div_iff₀ (by linarith)] at hT
   linarith
 
-/-- The tail-21 potential at the new top from the bound of `rightQuantile_bound`. -/
+/-- For `u > 0`, `0 ≤ a < 1`, and `a * u ≤ (Real.exp D - 1) * (1 - a)`, `pricingPotential (fun _
+=> 1 - a) u ≤ D`. -/
 theorem buyerPotential_right_le {u D a : ℝ} (hu : 0 < u) (ha0 : 0 ≤ a) (ha1 : a < 1)
     (hb : a * u ≤ (Real.exp D - 1) * (1 - a)) : pricingPotential (fun _ => 1 - a) u ≤ D := by
   rw [pricingPotential_eq_log, sub_sub_cancel]
@@ -195,7 +196,9 @@ theorem le_virtualQuantile_of_forall {a y : ℝ} (ha0 : 0 < a) (ha1 : a ≤ 1)
       (mem_insert_of_mem _ ⟨⟨hw.1, by linarith [hw.2]⟩, h _ hw⟩)
   linarith [hwle, hm1, hmax]
 
-/-- **Main Lemma 4 bound at the top threshold** (`hML4_u`) when `a > 0`. -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `0 < a < 1`, `r a = u * a`, `0 <
+φ ≤ γ`, `φ ≤ rightSlope r w` on `(0, a)`, and `rightSlope r a ≤ φ`, `∫ x in φ..γ, (1 -
+virtualCDF r x) ≤ (u - φ) * (1 - (1 - a))`. -/
 theorem integral_top_le_of_rightQuantile (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0) {u a φ γ : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
     (hra : r a = u * a) (hφ0 : 0 < φ) (hφγ : φ ≤ γ)
@@ -229,15 +232,17 @@ theorem integral_top_le_of_rightQuantile (hr : ConcaveOn ℝ (Icc 0 1) r)
 
 /-! ### Lemma 21 data at the new top -/
 
-/-- **Lemma 21's support-top data at the new top `ū`.** There are `φu` and `Fu` such that
-`1 ≤ φu ≤ ū`, `0 < Fu ≤ 1`, `pricingPotential (fun _ => Fu) ū ≤ ∆`, the Main Lemma 4 bound
-`∫_{φu}^{γ} (1 - D) ≤ (ū - φu)(1 - Fu)` for every `γ ≥ ū`, and every threshold `y ∈ [1, φu)` has
-`q_y > 0` and price `r(q_y)/q_y ≤ ū`. -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `sellQuantile r v ∈ (0, 1)`, `1
+≤ rightSlope r u` on `(0, sellQuantile r v)`, `1 < v ≤ ub`, `D ≥ 0`, and `pricingPotential (fun
+_ => 1 - sellQuantile r p) p ≤ D` for all `p > ub`, there exist `φu, Fu` with `1 ≤ φu ≤ ub`, `0
+< Fu ≤ 1`, `pricingPotential (fun _ => Fu) ub ≤ D`, `∫ x in φu..γ, (1 - virtualCDF r x) ≤ (ub -
+φu) * (1 - Fu)` for every `γ ≥ ub`, and for every `y ∈ [1, φu)`, `0 < virtualQuantile r y` and
+`r (virtualQuantile r y) / virtualQuantile r y ≤ ub`. -/
 theorem lemma21_top_data_new (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (hr0 : r 0 = 0) {v ub D : ℝ}
     (hsv : sellQuantile r v ∈ Ioo (0 : ℝ) 1)
     (hC1 : ∀ u ∈ Ioo 0 (sellQuantile r v), 1 ≤ rightSlope r u)
-    (hv1 : 1 < v) (hvub : v < ub) (hD0 : 0 ≤ D)
+    (hv1 : 1 < v) (hvub : v ≤ ub) (hD0 : 0 ≤ D)
     (hbey : ∀ p, ub < p → pricingPotential (fun _ => 1 - sellQuantile r p) p ≤ D) :
     ∃ φu Fu : ℝ, 1 ≤ φu ∧ φu ≤ ub ∧ 0 < Fu ∧ Fu ≤ 1 ∧ pricingPotential (fun _ => Fu) ub ≤ D ∧
       (∀ γ, ub ≤ γ → ∫ x in φu..γ, (1 - virtualCDF r x) ≤ (ub - φu) * (1 - Fu)) ∧
@@ -245,7 +250,7 @@ theorem lemma21_top_data_new (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn
         r (virtualQuantile r y) / virtualQuantile r y ≤ ub := by
   have hr0le : 0 ≤ r 0 := hr0.ge
   have hub0 : 0 < ub := by linarith
-  have hsub : sellQuantile r ub ≤ sellQuantile r v := sellQuantile_antitone hr0le hvub.le
+  have hsub : sellQuantile r ub ≤ sellQuantile r v := sellQuantile_antitone hr0le hvub
   have hale : rightQuantile r ub ≤ sellQuantile r ub := rightQuantile_le hr0le ub
   have ha1 : rightQuantile r ub < 1 := (hale.trans hsub).trans_lt hsv.2
   have hupa : ∀ p, ub < p → sellQuantile r p ≤ rightQuantile r ub := fun p hp =>
@@ -300,9 +305,12 @@ theorem lemma21_top_data_new (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn
     exact ⟨hqy0, price_le_of_rightQuantile_le hc hr0le hupa ha1 hqy0
       (virtualQuantile_le_one y) hqa⟩
 
-/-- **Lemma 21.2 data, general price bound.** As `lemma21_lower_data`, for thresholds
-`y ∈ [1, Y₀)` whose virtual quantile is positive with price at most `P`; the link and the slack are
-needed only on `[v, P]`. -/
+/-- For concave continuous `r, rb` on `[0, 1]` with `r(0) = rb(0) = 0`, `r` maximized at
+`sellQuantile r v ∈ (0, 1)` with `r (sellQuantile r v) = v * sellQuantile r v`, `vs ≤ v`, `P ≤
+γ' < γ`, `rightSlope rb ≤ γ` on `(0, 1)`, every `y ∈ [1, Y0)` having `0 < virtualQuantile r y`
+and `r (virtualQuantile r y) / virtualQuantile r y ≤ P`, and the closed-interval DIMINISH link
+and slack on `[v, P]`, produces for every `y ∈ [1, Y0)` witnesses `p, φ', Fp, Fp'` satisfying
+all pointwise, integral, and slack bounds of `lemma20_E1_diminish`. -/
 theorem lemma21_lower_data_gen {rb : ℝ → ℝ} {v P Y0 γ γ' D vs δs : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hmax : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ r (sellQuantile r v))
@@ -393,7 +401,12 @@ theorem lemma21_lower_data_gen {rb : ℝ → ℝ} {v P Y0 γ γ' D vs δs : ℝ}
 
 /-! ### The DIMINISH link on `[v, ū]` -/
 
-/-- **The link on `[v, ū]` for any share below the potential on `[v, ū)`.** -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < U`, `lam > 0`, `exp
+(-D) * lam - (1 - exp (-D)) > 0`, `(valueLaw r).real (Iio p) < 1` on `(0, U)`, `odds r p = p /
+lam` on `(0, v]`, `exp (-D) * p - (1 - exp (-D)) * odds r p > 0` on `(0, U)`, `D ≥ 0`,
+`sellQuantile r v < 1`, and `D ≤ buyerPot r q` on `[v, U)`, every `p ∈ [v, U]` satisfies `1 - p
+* (1 - sellQuantile r p) / (p * exp (-D) + (p - 1) * (1 - sellQuantile r p) * (1 - exp (-D))) ≤
+sellQuantile (diminishCurve r D U) p`. -/
 theorem hlink_diminishCurve_gen {lam v U D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv1 : 1 < v) (hvU : v < U) (hlam : 0 < lam)
@@ -480,9 +493,13 @@ theorem buyerPot_diminishCurve {lam v U D : ℝ}
 
 /-! ### (E1) for any positive share -/
 
-/-- **(E1) for buyer `k` with any positive share**, jump buyers included. The selection data are
-`∆ ≤ Ψ_k` below `ū` and `Ψ_k ≤ ∆` above `ū` (`multiBuyer_selection` for `Ψ_k = buyerPotC r v`);
-the old buyer's hypotheses are needed on `(0, ū)`, and the (C2) slack only on `[v, ū]`. -/
+/-- Given iteration parameters (`1 < vs ≤ v ≤ γs`, `1 < γ' < γ ≤ γs`, `R γ' = R γ + D`, `0 < D ≤
+Ds = (vs - 1)/(3 * γs^2) * κ * δs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1`), other buyers `ρ i`, old buyer
+`r` (concave and continuous on `[0, 1]`, `r(0) = 0`, maximized at `sellQuantile r v`, (C1) on
+`(0, sellQuantile r v)`, `rightSlope r ≤ γ`, `(valueLaw r).real (Iio p) < 1` on `(0, ub)`, `odds
+r p = p / lam` on `(0, v]`, strict monopoly on `(v, ub)`), `1 < v < ub ≤ γ'`, selection `D ≤
+buyerPotC r v q` (`q < ub`) and `buyerPotC r v p ≤ D` (`p > ub`), and slack on `[v, ub]`, proves
+the weighted (E1) integral inequality for `diminishCurve r D ub`. -/
 theorem lemma20_E1_share {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {κ γs Ds δs vs γ γ' D v lam ub : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ v) (hvγs : v ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)
@@ -563,7 +580,7 @@ theorem lemma20_E1_share {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) 
     hanti
   -- Lemma 21's data at the new top
   obtain ⟨φu, Fu, hφ1, hφub, hFu0, hFu1, hpotu, hML4, hY0⟩ :=
-    lemma21_top_data_new hr hc hr0 ⟨hsv0, hsv1⟩ hC1 hv1 hvub hDpos.le hbey
+    lemma21_top_data_new hr hc hr0 ⟨hsv0, hsv1⟩ hC1 hv1 hvub.le hDpos.le hbey
   have hOD := oddsData_diminish hr hc hr0 hv0 hvub hlam hl hF hlin hpot hDpos.le
   have htopb : ∀ u ∈ Ioo (0 : ℝ) 1, rightSlope (diminishCurve r D ub) u ≤ γ := fun u hu =>
     (rightSlope_le_of_cap hOD.concaveOn_curve hOD.curve_zero.ge

@@ -90,7 +90,8 @@ theorem chord_ge_of_slopes (hr : ConcaveOn ℝ (Icc 0 1) r) (hcr : ContinuousOn 
     filter_upwards [self_mem_nhdsWithin] with w hw using hpt w hw)
   linarith
 
-/-- **`a < 1`** from `Pr[value ≥ c] < 1`. -/
+/-- For `r` concave on `[0, 1]` with `r(0) ≥ 0` and `sellQuantile r c < 1`, `virtualQuantile r c
+< 1`. -/
 theorem virtualQuantile_lt_one (hr : ConcaveOn ℝ (Icc 0 1) r) (hr0 : 0 ≤ r 0)
     (hs : sellQuantile r c < 1) : virtualQuantile r c < 1 := by
   by_contra h
@@ -106,7 +107,8 @@ theorem virtualQuantile_lt_one (hr : ConcaveOn ℝ (Icc 0 1) r) (hr0 : 0 ≤ r 0
   have hmem : q' ∈ sellSet r c := ⟨⟨hq'0.le, hq'1.le⟩, by linarith⟩
   exact hqq.trans_le (le_csSup (bddAbove_sellSet c) hmem)
 
-/-- **Strict chord or threshold atom.** -/
+/-- For `r` concave and continuous on `[0, 1]` with `r 0 ≥ 0`, and `a = virtualQuantile r c`
+with `0 < a < 1`: either `c * a < r a`, or `r 0 = 0` and `r q = c * q` for every `q ∈ [0, a]`. -/
 theorem cutoff_cases (hr : ConcaveOn ℝ (Icc 0 1) r) (hcr : ContinuousOn r (Icc 0 1))
     (hr0 : 0 ≤ r 0) (ha0 : 0 < virtualQuantile r c) (ha1 : virtualQuantile r c < 1) :
     c * virtualQuantile r c < r (virtualQuantile r c) ∨
@@ -165,7 +167,9 @@ theorem dilate_virtualCDF_eq_one (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (
   unfold virtualCDF
   rw [virtualLaw_real_Iio hconc x, virtualQuantile_eq_zero htop hx, sub_zero]
 
-/-- **Every buyer is active or has no virtual mass above `1` after dilation.** -/
+/-- For `c > 0`, `r` concave and continuous on `[0, 1]` with `r(0) ≥ 0`, `r(1) ≥ 0`, `u ≥ 1`,
+and `sellQuantile r c < 1`: either `a = virtualQuantile r c` satisfies `0 < a < 1` and `c * a <
+r a`, or `virtualCDF (dilateCurve r c u a) x = 1` for every `x > 1`. -/
 theorem buyer_cases (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hcr : ContinuousOn r (Icc 0 1)) (hr0 : 0 ≤ r 0) (hr1 : 0 ≤ r 1) {u : ℝ} (hu : 1 ≤ u)
     (hs : sellQuantile r c < 1) :
