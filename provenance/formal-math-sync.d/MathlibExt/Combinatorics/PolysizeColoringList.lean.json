@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/PolysizeColoringList.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c2d7e4268acfc773cc4976f91073d11950f9ee6cac710754a57b77ad8ae6eb3e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Moved from WantedExt/Combinatorics/PolysizeColoringListWanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
+    {"path": "MathlibExt/Combinatorics/PolysizeColoringList.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a601a4ed8fff642260fcb3cff371fc60f5a55615d16165d637c7d790b9c1a2ff", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Moved from WantedExt/Combinatorics/PolysizeColoringListWanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion). Also: Add a dated status line to the docstring of conjecture_refuted: the Lean statement is proved in this library. Also: Give the docstring of conjecture_refuted a neutral bold title."}
   ]
 }
