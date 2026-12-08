@@ -32,7 +32,8 @@ Straight-line planarity is certified by integer determinants on the thirteen edg
 
 namespace MathlibExt.Combinatorics.PlanarOrientedAcyclicThreeFifthsWanted
 
-/-! Source record `OPG-52197`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-52197`), CC BY 4.0. -/
 
 /-- An oriented graph is loopless and never contains both orientations of one edge. Mathlib's
 `Digraph` is relation-valued, so parallel arcs are absent. -/
