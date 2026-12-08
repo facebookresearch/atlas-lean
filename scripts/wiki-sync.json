@@ -50620,6 +50620,7 @@
 "Cslib.MachineLearning.PPO.ae_forall_pos_of_map_eq_compProd": "df557703dcf9829c",
 "Cslib.MachineLearning.PPO.clipTerm_eq_ite": "32bb5bcd74840a57",
 "Cslib.MachineLearning.PPO.clippedSurrogate": "1335836efc588f66",
+"Cslib.MachineLearning.PPO.clippedSurrogate_spec": "97292c77953bac59",
 "Cslib.MachineLearning.PPO.eventually_clipTerm_ratio_eq_and_hasFDerivAt": "3d0b4ddf0b71b3af",
 "Cslib.MachineLearning.Perceptron.classifies_of_run_eq_zero": "ff9f89fece4ff52d",
 "Cslib.MachineLearning.Perceptron.le_run_of_train_eq_none": "107a15276f544098",

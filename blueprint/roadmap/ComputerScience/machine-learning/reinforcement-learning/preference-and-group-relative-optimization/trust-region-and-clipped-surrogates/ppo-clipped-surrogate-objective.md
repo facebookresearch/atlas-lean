@@ -8,19 +8,15 @@ $$L^{\mathrm{CLIP}}(\theta) = \hat{\mathbb{E}}_t\Bigl[\min\bigl(r_t(\theta)\, \h
 
 where $\mathrm{clip}(u, a, b) = \min(\max(u, a), b)$. Each term equals $(1-\epsilon)\hat A_t$ when $r_t(\theta) \le 1-\epsilon$ and $\hat A_t < 0$, equals $(1+\epsilon)\hat A_t$ when $r_t(\theta) \ge 1+\epsilon$ and $\hat A_t > 0$, and equals $r_t(\theta) \hat A_t$ otherwise; where the first two cases hold with strict inequality and $\theta \mapsto r_t(\theta)$ is continuous, the term is locally constant, so its gradient in $\theta$ vanishes. PPO maximizes $L^{\mathrm{CLIP}}$ by several epochs of minibatch stochastic gradient ascent on each batch.
 
-## Depends on
-
-- [Advantage function](../../performance-difference-lemma/advantage.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Termwise $\min(r_t \hat A_t, \mathrm{clip}(r_t, 1-\epsilon, 1+\epsilon)\hat A_t) \le r_t \hat A_t$, so $L^{\mathrm{CLIP}} \le L^{\mathrm{CPI}}$, with equality at $\theta_{\mathrm{old}}$ and the same gradient there; this is the sense of PPO's description of the objective as a pessimistic (lower) bound, which concerns the surrogate $L^{\mathrm{CPI}}$, not the return of the updated policy. $L^{\mathrm{CPI}}$ is an importance-sampled estimate of the [local surrogate](local-surrogate-of-the-expected-return.md) up to a constant, and clipping is a heuristic replacement for the KL penalty or constraint of trust region methods: unlike the [trust-region policy improvement bound](trust-region-policy-improvement-bound.md), no monotonic improvement guarantee comes with maximizing $L^{\mathrm{CLIP}}$. Wang, He and Tan show that gradient steps on $L^{\mathrm{CLIP}}$ can push a ratio that already lies outside the clipping range further out (their Theorem 2), and that keeping the sampled ratio inside the range does not bound the KL divergence ([ratio clipping does not bound the KL divergence](ratio-clipping-does-not-bound-kl-divergence.md)).
 
 For language models, the same objective is applied per token with ratios $\pi_\theta(o_t \mid q, o_{<t})/\pi_{\theta_{\mathrm{old}}}(o_t \mid q, o_{<t})$ and averaged over the tokens of each output; [GRPO](../group-relative-policy-optimization/grpo-clipped-surrogate-objective.md) replaces the learned advantage by a group-relative one.
+
+Statement prerequisites:
+
+- [Advantage function](../../performance-difference-lemma/advantage.md)
 
 ## Sources
 
