@@ -17,8 +17,11 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace WantedExt.Biology.OrchardNetworksWanted
 
-/-- The vertices of the network are precisely `vertices`; `V` is a finite ambient set of
-identifiers. Arcs are directed from parent to child and have no parallel copies. -/
+/-- Raw data for a phylogenetic network: a finite set `vertices` of vertices drawn from an ambient
+type `V`, a directed graph `graph` on `V` whose arcs run from parent to child (arcs form a relation,
+so there are no parallel arcs), a distinguished vertex `root`, a finite set `taxa` of taxa in `X`,
+and a partial labelling `label : V → Option X`. No condition relates these fields; `IsNetwork` says
+when they form a phylogenetic network. -/
 structure NetworkData (V X : Type*) where
   vertices : Finset V
   graph : Digraph V
@@ -45,8 +48,13 @@ def IsReticulation {V X : Type*} [Fintype V] (N : NetworkData V X) (v : V) : Pro
 def IsLeaf {V X : Type*} [Fintype V] (N : NetworkData V X) (v : V) : Prop :=
   v ∈ N.vertices ∧ indegree N v = 1 ∧ outdegree N v = 0
 
-/-- A finite labelled phylogenetic network with a planted root. Only active vertices belong to
-the network, and `label` gives a bijection between its leaves and `taxa`. -/
+/-- `N` is a phylogenetic network on the taxa `N.taxa` (van Iersel, Janssen, Jones and Murakami
+2022, Definition 1): its graph is acyclic and every arc joins two vertices of `N.vertices`; `N.root`
+is a vertex with indegree 0 and outdegree 1; every other vertex is a tree node (indegree 1,
+outdegree at least 2), a reticulation (indegree at least 2, outdegree 1) or a leaf (indegree 1,
+outdegree 0); exactly the leaves carry a label, every label lies in `N.taxa`, and each taxon labels
+exactly one vertex, so `label` is a bijection between the leaves and `N.taxa`. Degrees are counted
+in the graph on the finite type `V`, which has no parallel arcs. -/
 def IsNetwork {V X : Type*} [Fintype V] (N : NetworkData V X) : Prop :=
   N.graph.IsAcyclic ∧
   (∀ u v, N.graph.Adj u v → u ∈ N.vertices ∧ v ∈ N.vertices) ∧
@@ -109,8 +117,13 @@ def SuppressionStep {V X : Type*} [Fintype V]
 def IsSuppressed {V X : Type*} [Fintype V] (N : NetworkData V X) : Prop :=
   ∀ v ∈ N.vertices, ¬ (indegree N v = 1 ∧ outdegree N v = 1)
 
-/-- Delete the first leaf or the indicated reticulation arc, then suppress all vertices of
-indegree and outdegree one by finitely many splicing steps. -/
+/-- `M` is obtained from `N` by reducing (picking) the ordered pair of leaves `(x, y)` (van Iersel,
+Janssen, Jones and Murakami 2022, Definition 3). If `(x, y)` is a cherry (distinct leaves with a
+common parent), delete the leaf `x` with its arcs, its label and its taxon; if `(x, y)` is a
+reticulated cherry (distinct leaves such that the parent `p_x` of `x` is a reticulation and `p_x`
+and `y` have a common parent `p_y`), delete the arc from `p_y` to `p_x`. Then suppress unlabelled
+vertices of indegree 1 and outdegree 1 one at a time (delete the vertex and add an arc from its
+parent to its child) until no vertex of `M` has indegree 1 and outdegree 1. -/
 def Reduces {V X : Type*} [Fintype V] (N : NetworkData V X)
     (x y : V) (M : NetworkData V X) : Prop :=
   ∃ K : NetworkData V X,
