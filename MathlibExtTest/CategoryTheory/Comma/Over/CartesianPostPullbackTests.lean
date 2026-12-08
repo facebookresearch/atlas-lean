@@ -136,4 +136,114 @@ example : (point ≫ upper.left ≫ payload) PUnit.unit = (true, (2 : Fin 4)) �
     rw [hp]
     rfl
 
+namespace Noncartesian
+
+private abbrev K : Type ⥤ Type := (Functor.const Type).obj (PUnit : Type)
+
+private def erase : F ⟶ K where
+  app X := ↾fun _ : X ↦ PUnit.unit
+  naturality _ _ _ := rfl
+
+private instance : PreservesLimitsOfShape WalkingCospan K where
+  preservesLimit {_} :=
+    { preserves := fun {_} _ ↦ ⟨{
+        lift := fun _ ↦ ↾fun _ ↦ PUnit.unit
+        fac := fun _ _ ↦ ConcreteCategory.hom_ext _ _ fun _ ↦ Subsingleton.elim (α := PUnit) _ _
+        uniq := fun _ _ _ ↦ ConcreteCategory.hom_ext _ _ fun _ ↦
+          Subsingleton.elim (α := PUnit) _ _ }⟩ }
+
+/-- Both functors preserve pullbacks, but the naturality square at the original base map
+fails uniqueness: base labels `0` and `2` have equal images along both sides. -/
+example : PreservesLimitsOfShape WalkingCospan F ∧ PreservesLimitsOfShape WalkingCospan K ∧
+    ¬ erase.Equifibered := by
+  refine ⟨inferInstance, inferInstance, ?_⟩
+  intro h
+  let x : PUnit ⟶ Fin 3 := ↾fun _ ↦ 0
+  let y : PUnit ⟶ Fin 3 := ↾fun _ ↦ 2
+  have hf : x ≫ F.map f = y ≫ F.map f := by rfl
+  have he : x ≫ erase.app (Fin 3) = y ≫ erase.app (Fin 3) := by rfl
+  have bad := congrArg (fun k : PUnit ⟶ Fin 3 ↦ k PUnit.unit) ((h f).hom_ext hf he)
+  exact (by decide : (0 : Fin 3) ≠ 2) bad
+
+private def mate {X : Type} (E : Over X) :
+    (Over.post F).obj E ⟶ (Over.pullback (erase.app X)).obj ((Over.post K).obj E) :=
+  ((Over.mapPullbackAdj (erase.app X)).homEquiv _ _) ((Over.postMap erase).app E)
+
+private theorem mate_fst {X : Type} (E : Over X) :
+    (mate E).left ≫ pullback.fst (K.map E.hom) (erase.app X) = erase.app E.left := by
+  change pullback.lift (erase.app E.left) (F.map E.hom) (erase.naturality E.hom).symm ≫
+    pullback.fst (K.map E.hom) (erase.app X) = _
+  exact pullback.lift_fst _ _ _
+
+private abbrev baseChange := (Over.pullback f).obj A
+private abbrev collapsed := mate baseChange
+private abbrev forgotten := (Over.pullback (erase.app (Fin 3))).obj ((Over.post K).obj baseChange)
+private abbrev forgottenPayload := pullback.fst (K.map baseChange.hom) (erase.app (Fin 3))
+
+private def otherPoint : PUnit ⟶ pullback q f :=
+  pullback.lift (↾fun _ : PUnit ↦ (1 : Fin 4)) (↾fun _ : PUnit ↦ (0 : Fin 3)) (by rfl)
+
+private theorem point_fst : point ≫ pullback.fst q f = (↾fun _ : PUnit ↦ (2 : Fin 4)) :=
+  pullback.lift_fst _ _ _
+private theorem other_fst : otherPoint ≫ pullback.fst q f = (↾fun _ : PUnit ↦ (1 : Fin 4)) :=
+  pullback.lift_fst _ _ _
+private theorem point_snd : point ≫ pullback.snd q f = (↾fun _ : PUnit ↦ (0 : Fin 3)) :=
+  pullback.lift_snd _ _ _
+private theorem other_snd : otherPoint ≫ pullback.snd q f = (↾fun _ : PUnit ↦ (0 : Fin 3)) :=
+  pullback.lift_snd _ _ _
+
+private theorem image_payload (p : PUnit ⟶ pullback q f) :
+    p ≫ collapsed.left ≫ forgottenPayload = (↾fun _ : PUnit ↦ PUnit.unit) := by
+  rw [mate_fst]
+  rfl
+
+private theorem image_base (p : PUnit ⟶ pullback q f) :
+    p ≫ collapsed.left ≫ forgotten.hom = p ≫ pullback.snd q f := by
+  rw [Over.w collapsed]
+  rfl
+
+/-- On the original base-change carrier the points have different payload projections.
+After the native post-map mate, both payload projections are terminal and both base
+projections still read `0`. -/
+example : (point ≫ pullback.fst q f) PUnit.unit = (2 : Fin 4) ∧
+    (otherPoint ≫ pullback.fst q f) PUnit.unit = (1 : Fin 4) ∧
+    (point ≫ collapsed.left ≫ forgottenPayload) PUnit.unit = PUnit.unit ∧
+    (otherPoint ≫ collapsed.left ≫ forgottenPayload) PUnit.unit = PUnit.unit ∧
+    (point ≫ collapsed.left ≫ forgotten.hom) PUnit.unit = (0 : Fin 3) ∧
+    (otherPoint ≫ collapsed.left ≫ forgotten.hom) PUnit.unit = (0 : Fin 3) := by
+  rw [point_fst, other_fst, image_payload, image_payload, image_base, image_base, point_snd,
+    other_snd]
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- The canonical comparison cannot be an isomorphism: the actual two projections
+identify the two points, which the original payload projection distinguishes. -/
+private theorem collapsed_not_iso : ¬ IsIso collapsed := by
+  intro h
+  let _ : IsIso collapsed.left := inferInstanceAs (IsIso ((Over.forget _).map collapsed))
+  have same : point ≫ collapsed.left = otherPoint ≫ collapsed.left := by
+    apply pullback.hom_ext
+    · change (point ≫ collapsed.left) ≫ forgottenPayload =
+        (otherPoint ≫ collapsed.left) ≫ forgottenPayload
+      simp only [Category.assoc, image_payload]
+    · change (point ≫ collapsed.left) ≫ forgotten.hom =
+        (otherPoint ≫ collapsed.left) ≫ forgotten.hom
+      simp only [Category.assoc, image_base, point_snd, other_snd]
+  have he := (cancel_mono collapsed.left).mp same
+  have bad := congrArg (fun p : PUnit ⟶ pullback q f ↦ (p ≫ pullback.fst q f) PUnit.unit) he
+  rw [point_fst, other_fst] at bad
+  exact (by decide : (2 : Fin 4) ≠ 1) bad
+
+/-- No isomorphism between the original slice objects can have the prescribed projections. -/
+example : ¬ ∃ e : src ≅ forgotten,
+    e.hom.left ≫ forgottenPayload = erase.app baseChange.left := by
+  rintro ⟨e, hf⟩
+  have h : e.hom = collapsed := by
+    apply Over.OverMorphism.ext
+    apply pullback.hom_ext
+    · exact hf.trans (mate_fst baseChange).symm
+    · exact (Over.w e.hom).trans (Over.w collapsed).symm
+  exact collapsed_not_iso (h ▸ inferInstanceAs (IsIso e.hom))
+
+end Noncartesian
+
 end CartesianPostPullbackTest
