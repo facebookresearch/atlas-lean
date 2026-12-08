@@ -33,13 +33,6 @@ boundary equilibria, and (iii) a positive parameterization exists. Then:
   the support of a conservation relation with positive coefficients, no class with nonempty interior
   has boundary equilibria.
 
-## Depends on
-
-- [Global determinant criterion for a unique positive equilibrium in every class](../multistationarity-of-extended-and-semi-open-networks/determinant-criterion-for-unique-and-multiple-equilibria.md)
-- [Uniqueness criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/exists-unique-equilibrium.md)
-- [Multistationarity criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/multiple-equilibria.md)
-- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
-
 ## Expansion
 
 The parameterization removes the need to locate equilibria: every positive equilibrium is
@@ -56,6 +49,13 @@ $\kappa_2\kappa_4\kappa_5^2(\kappa_1 - \kappa_3)\, x_4 x_5^2$ of indefinite sign
 $\kappa_1 \ge \kappa_3$ every term of $\det M$ is positive and the equilibrium is unique in every class,
 while for $\kappa_1 < \kappa_3$ the monomial $x_4 x_5^2$ is a vertex of the Newton polytope of $a$, so
 some class contains multiple positive equilibria.
+
+Statement prerequisites:
+
+- [Global determinant criterion for a unique positive equilibrium in every class](../multistationarity-of-extended-and-semi-open-networks/determinant-criterion-for-unique-and-multiple-equilibria.md)
+- [Uniqueness criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/exists-unique-equilibrium.md)
+- [Multistationarity criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/multiple-equilibria.md)
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Sources
 
