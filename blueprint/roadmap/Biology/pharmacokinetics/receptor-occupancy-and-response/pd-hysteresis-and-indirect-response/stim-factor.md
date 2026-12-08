@@ -1,4 +1,6 @@
-# Stim Factor
+# Stimulatory drug factor
 
-Hill stimulation factor `S(C) = 1 + Smax * C^γ / (SC50^γ + C^γ)`: the
-baseline-plus-increment response with baseline `1` and increment `Smax`.
+Hill stimulation factor at drug concentration $C$, for maximal fractional stimulation $S_{\max}$,
+potency $SC_{50}$ and Hill exponent $\gamma$:
+$S(C) = 1 + S_{\max} C^\gamma / (SC_{50}^\gamma + C^\gamma)$, the baseline-plus-increment response
+with baseline $1$ and increment $S_{\max}$.
