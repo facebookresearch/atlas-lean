@@ -5,7 +5,7 @@ Let $A$ be a complex
 [polarization](../../polarization.md) $L$. Let $t_A$ be its tangent space at the origin,
 $\Omega_A \subset t_A$ its lattice of periods, $\lVert \cdot \rVert_L$ the hermitian norm $\lVert
 z \rVert_L^2 = H(z, z)$ given by the positive definite
-[Riemann form](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md) $H$ of
+[Riemann form](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md) $H$ of
 $L$, and $d_L$ the associated distance. For an
 [abelian subvariety](../../quotient-by-an-abelian-subvariety.md) $B$ of $A$, with tangent space
 $t_B \subset t_A$ and lattice of periods $\Omega_B$, the **avoidance minimum** of $B$ relative to
@@ -37,7 +37,7 @@ it is positive definite because $L$ is ample.
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
 - [Polarization](../../polarization.md)
-- [Complex uniformization, Riemann form and injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for $t_A$, $\Omega_A$, the Riemann form and $\rho(A, L)$
 - [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties

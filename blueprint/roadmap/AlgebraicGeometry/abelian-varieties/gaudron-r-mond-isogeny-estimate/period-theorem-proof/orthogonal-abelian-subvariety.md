@@ -14,7 +14,7 @@ $$b \le \frac{h^0(B, L)\, h^0(B^\perp, L)}{h^0(A, L)} \le h^0(B, L)^2.$$
 When the base field is $\mathbb{C}$, for every period $\omega \in \Omega_A$ there are $\omega_1 \in
 \Omega_B$ and $\omega_2 \in \Omega_{B^\perp}$ with $b\, \omega = \omega_1 + \omega_2$, and the
 tangent spaces $t_B$ and $t_{B^\perp}$ are orthogonal for the
-[Riemann form](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md) of $L$.
+[Riemann form](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md) of $L$.
 
 ## Expansion
 
@@ -46,7 +46,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Dual abelian variety](../../dual-abelian-variety.md), for $\hat A$, $\varphi_L$ and ${}^t i$
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for isogenies and their
   degree
-- [Complex uniformization, Riemann form and injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for the lattices of periods and the Riemann form over $\mathbb{C}$
 
 ## Sources

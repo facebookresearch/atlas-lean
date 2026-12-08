@@ -7,7 +7,7 @@ Let $f \colon A \to B$ be an [isogeny](../../isogenies-of-abelian-schemes.md) of
 $$\rho(B, L) \le \rho(A, f^* L) \le (\deg f)\, \rho(B, L),$$
 
 where $\rho$ is the
-[injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md),
+[injectivity diameter](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
 the least norm of a nonzero period for the norm of the Riemann form.
 
 This is Lemme 3.4 of Gaudron and Rémond. In their proof, $f$ lifts to an isomorphism $df \colon t_A
@@ -25,12 +25,12 @@ give the two inequalities.
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for isogenies and their
   degree
 - [Polarization](../../polarization.md), for $L$ and $f^* L$
-- [Complex uniformization, Riemann form and injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for $\rho$
 
 ## Proof depends on
 
-- [Complex uniformization, Riemann form and injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for the lift $df$ of $f$ to the tangent spaces and the Riemann form of $f^* L$
 
 ## Sources

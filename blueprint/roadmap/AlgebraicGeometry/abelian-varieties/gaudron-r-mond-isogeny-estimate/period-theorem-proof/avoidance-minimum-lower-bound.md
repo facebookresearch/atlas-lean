@@ -10,7 +10,7 @@ $$\frac{\rho(B^\perp, L)}{b} \le \delta(A, L, B), \qquad \text{and in particular
 \frac{\rho(A, L)}{(\deg_L B)^2} \le \delta(A, L, B),$$
 
 where $\delta(A, L, B)$ is the [avoidance minimum](essential-minimum.md) of $B$, $\rho$ the
-[injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md)
+[injectivity diameter](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md)
 and $\deg_L B = (L|_B^{\dim B})$.
 
 This is Proposition 4.3 of Gaudron and Rémond. In their proof, for a period $\omega \notin t_B$
@@ -28,7 +28,7 @@ L)^2 \le (\deg_L B)^2$.
 - [Avoidance and essential minima](essential-minimum.md)
 - [Orthogonal abelian subvariety and the addition isogeny](orthogonal-abelian-subvariety.md), for
   $B^\perp$ and $b$
-- [Complex uniformization, Riemann form and injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for $\rho$
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for the degree
   $(L|_B^{\dim B})$
