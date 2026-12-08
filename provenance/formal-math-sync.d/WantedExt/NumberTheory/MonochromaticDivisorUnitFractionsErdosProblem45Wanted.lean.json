@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/MonochromaticDivisorUnitFractionsErdosProblem45Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be066ac186b4a3a264ba5914d64bc8a8379de5a30fb179af1efb7c5e4db757eb", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c41722cf91ad091a9f658e9d4f0b42701bb5ac4e739212f535b20632dbeeb067"}
+  ]
+}

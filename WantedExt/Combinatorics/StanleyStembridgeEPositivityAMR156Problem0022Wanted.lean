@@ -28,7 +28,7 @@ namespace MathlibExt.Combinatorics.StanleyStembridgeEPositivityAMR156Problem0022
 Source: R. P. Stanley, Positivity Problems and Conjectures in Algebraic Combinatorics (1999),
 Problem 21 (Stanley-Stembridge conjecture; Stanley and Stembridge, J. Combin. Theory Ser. A 62
 (1993), Conjecture 5.5). UnsolvedMath record UM-00801196 (`AMR-156-0022`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `X_G` is written in `n = |V|` variables: the sum of `∏_v x_{κ v}` over proper colourings `κ : V →
 Fin n`. Restricting a symmetric function of degree `n` to `n` variables is injective, the products
@@ -84,9 +84,13 @@ def stanleyStembridge : Prop :=
     IsEPositive (chromaticSymmetricPoly (incomparabilityGraph P))
 
 /--
-**Hikita's theorem: the Stanley–Stembridge conjecture holds.** For every finite $(3+1)$-free
-partially ordered set $P$, the chromatic symmetric function in $|P|$ variables of the
-incomparability graph of $P$ is $e$-positive.
+**The Stanley–Stembridge conjecture, as a statement to prove.**
+The statement that for every finite $(3+1)$-free partially ordered set $P$, the chromatic symmetric
+function in $|P|$ variables of the incomparability graph of $P$ is $e$-positive.
+
+As of 7 December 2026, `stanleyStembridge_holds` is proved in T. Hikita, A proof of the
+Stanley–Stembridge conjecture, J. Amer. Math. Soc. (published online 28 August 2026),
+doi:10.1090/jams/1090; text read: arXiv:2410.12758v2, Corollary 1.8; not proved here.
 
 Source: R. P. Stanley,
 Positivity Problems and Conjectures in Algebraic Combinatorics (1999), Problem 21

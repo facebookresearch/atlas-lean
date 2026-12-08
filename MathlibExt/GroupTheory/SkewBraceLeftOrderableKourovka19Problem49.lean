@@ -28,8 +28,9 @@ namespace MathlibExt.GroupTheory.SkewBraceLeftOrderableKourovka19Problem49Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.49 (V.
-Lebed, L. Vendramin). UnsolvedMath record UM-00701597 (`KOU-19.49`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Lebed, L. Vendramin). UnsolvedMath record UM-00701597 (`KOU-19.49`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 A skew brace is a type `B` with an `AddGroup` and a `Group` structure satisfying `a * (b + c) = a *
 b - a + a * c`, where `x - y = x + (-y)`. A group is left-orderable when some strict total order is
@@ -106,11 +107,11 @@ private theorem brace_distrib (a b c : Multiplicative ℤ) :
   rw [mul_left_comm (a.toAdd.negOnePow : ℤ), sign_mul_sign_mul]
 
 /--
-**A skew brace whose additive group is not left-orderable.** There is a skew brace $B$, that is, a
-set with two group structures, an addition $+$ and a multiplication $\cdot$, satisfying
-$a \cdot (b + c) = a \cdot b - a + a \cdot c$ for all $a, b, c \in B$, whose multiplication is
-left-orderable but whose addition is not left-orderable. That is, the statement of Kourovka
-Problem 19.49 fails.
+**Negation of Kourovka Problem 19.49 on left-orderable skew braces, as a statement.** There is a
+skew brace $B$, that is, a set with two group structures, an addition $+$ and a multiplication
+$\cdot$, satisfying $a \cdot (b + c) = a \cdot b - a + a \cdot c$ for all $a, b, c \in B$, whose
+multiplication is left-orderable but whose addition is not left-orderable. That is, the statement of
+Kourovka Problem 19.49 fails.
 
 Nasybullov's example (Example 3.1) is $\mathbb{Z}$ with addition $a \oplus b = a + (-1)^a b$ and
 multiplication $a \odot b = a + b$: the multiplicative group is infinite cyclic, hence

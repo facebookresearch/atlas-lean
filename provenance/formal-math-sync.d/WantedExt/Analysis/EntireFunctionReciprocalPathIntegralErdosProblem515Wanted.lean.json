@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/EntireFunctionReciprocalPathIntegralErdosProblem515Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f067eeecbc1746a2e34490afe6792d6c97ca9e58140a557c89adc05a6e574c7a", "rationale": "ATLAS-side docstring edit not in formal-math: the resolution docstring states the growth condition max u / log r -> infinity of the Lewis-Rossi-Weitsman theorem and why it holds for u = log of the modulus of f, and states the identity exp(-lambda u) = (modulus of f)^(-lambda) off the zeros of f. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6962a649a731769e635c07314c1b2a73100234ec0b63a298430b246924d80f9f"}
+  ]
+}

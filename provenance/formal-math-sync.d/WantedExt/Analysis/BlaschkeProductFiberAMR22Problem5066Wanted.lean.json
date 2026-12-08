@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/BlaschkeProductFiberAMR22Problem5066Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4031f10ccae1a294e455cc85ab5c0cf6db5a1327c4e3cc879632e6cc8557c269", "rationale": "ATLAS-side docstring edit not in formal-math: the blaschkeFactor and blaschkeProduct docstrings say that a = 0 gives the zero factor and c = 0 the zero function, and the resolution docstring says that f must not be a finite Blaschke product. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a9571d47ff37317f15343dbd8b48433c4b1f0bedc1aa57911a1db7ec7044d2b7"}
+  ]
+}
