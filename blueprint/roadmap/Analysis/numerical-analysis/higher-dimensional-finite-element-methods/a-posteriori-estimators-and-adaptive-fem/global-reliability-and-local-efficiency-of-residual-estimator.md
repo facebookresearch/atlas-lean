@@ -16,8 +16,6 @@ $$
 \eta_T(u_h, f) \le C_{\mathrm{eff}} \Bigl( |\nabla(u - u_h)|_{L^2(\omega_T)} + \Bigl( \sum_{T' \subset \omega_T} \operatorname{osc}_{T'}(f)^2 \Bigr)^{1/2} \Bigr).
 $$
 
-Reliability uses Galerkin orthogonality $\int \nabla(u - u_h) \cdot \nabla(e - \Pi_h e) = \sum_T \int_T (f + \Delta u_h)(e - \Pi_h e) - \sum_E \int_E \llbracket \nabla u_h \cdot \mathbf{n}_E \rrbracket (e - \Pi_h e)$ with the Scott–Zhang quasi-interpolant $\Pi_h e$ and trace/approximation bounds. Local efficiency uses Verfürth's element bubble $b_T = \prod_{j=0}^d \lambda_j$ and face bubble $b_E$ test functions together with inverse inequalities.
-
 ## Depends on
 
 - [Residual-based a posteriori error estimator and data oscillation](residual-a-posteriori-error-estimator.md)

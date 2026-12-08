@@ -16,7 +16,7 @@ $$
 \|u - I_N u\|_{H^\ell(\mathbb{T})} \le C \, N^{\ell - s} |u|_{H^s(\mathbb{T})}.
 $$
 
-In particular, if $u \in C^\infty(\mathbb{T})$, the error decays faster than $N^{-m}$ for every $m > 0$ (spectral accuracy), and if $u$ extends analytically and is bounded on the horizontal strip $|\operatorname{Im} z| < \alpha$ (or for every $\varepsilon > 0$ when analytic on the strip), then $\|u - I_N u\|_{L^2(\mathbb{T})} = O(e^{-\alpha N / 2})$ (respectively $O(e^{-(\alpha - \varepsilon) N / 2})$). The interpolation proof bounds the aliasing error $\|P_N u - I_N u\|_{H^\ell}$ via Cauchy–Schwarz using $\sum_{m \ne 0} |k + mN|^{-2s} \le C(s) N^{-2s}$ for $s > 1/2$.
+In particular, if $u \in C^\infty(\mathbb{T})$, the error decays faster than $N^{-m}$ for every $m > 0$ (spectral accuracy), and if $u$ extends analytically and is bounded on the horizontal strip $|\operatorname{Im} z| < \alpha$ (or for every $\varepsilon > 0$ when analytic on the strip), then $\|u - I_N u\|_{L^2(\mathbb{T})} = O(e^{-\alpha N / 2})$ (respectively $O(e^{-(\alpha - \varepsilon) N / 2})$).
 
 ## Depends on
 
