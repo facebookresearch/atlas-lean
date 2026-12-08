@@ -20,23 +20,27 @@ namespace WantedExt.Biology.KronReductionWanted
 
 open scoped BigOperators
 
-/-- Kron reduction preserves the column Laplacian of a finite complex graph at every
-strictly positive species concentration. The finite types `S`, `R`, and `E` index species,
-retained complexes, and eliminated complexes respectively; `R ⊕ E` is the vertex partition.
-The reaction edge `a → b` is encoded by `L x b a < 0`, as in the source's positive weighted
-adjacency matrix. Thus `hescape` is the directed path condition on the complex graph.
+/-- Kron reduction preserves the column Laplacian of a finite complex graph at every strictly
+positive species concentration. The finite types `S`, `R`, and `E` index species, retained
+complexes, and eliminated complexes respectively; `R ⊕ E` is the vertex partition. Here a column
+Laplacian has nonnegative diagonal, nonpositive off-diagonal entries and zero column sums (`hdiag`,
+`hoff`, `hcol`), and the reaction edge `a → b` is encoded by `L x b a < 0`. The hypothesis `hescape`
+says that from every eliminated complex there is a directed path of such edges to some retained
+complex.
 
-The eliminated block is invertible, and its Schur complement has nonnegative diagonal,
-nonpositive off-diagonal entries and zero column sums on the remaining complexes. This is
-the matrix proposition underlying replacement of the stoichiometric matrix by its retained
-columns in the reduced enzyme-kinetic network; no symmetry or mass-action restriction is
-required. Finiteness is the source's finite-matrix setting.
+The eliminated block is invertible, and its Schur complement has nonnegative diagonal, nonpositive
+off-diagonal entries and zero column sums on the remaining complexes. This is the matrix proposition
+underlying replacement of the complex stoichiometric matrix by its retained columns in the reduced
+enzyme-kinetic network; no symmetry or mass-action restriction is required. Finiteness is the
+source's finite-matrix setting.
 
-Source: S. Rao, A. van der Schaft, K. van Eunen, B. M. Bakker and B. Jayawardhana,
-"Model-order reduction of biochemical reaction networks", European Control Conference
-(2013), 4502–4507, https://doi.org/10.23919/ecc.2013.6669587; arXiv:1212.2438, Sections 3–4,
-Proposition 4.1, https://doi.org/10.48550/arXiv.1212.2438. The statement includes the escape
-condition missing from that proposition and corrects its diagonal and off-diagonal signs. -/
+Source: S. Rao, A. van der Schaft, K. van Eunen, B. M. Bakker and B. Jayawardhana, "Model-order
+reduction of biochemical reaction networks", European Control Conference (2013), 4502–4507,
+https://doi.org/10.23919/ecc.2013.6669587; arXiv:1212.2438, Sections 3–4, Proposition 4.1,
+https://doi.org/10.48550/arXiv.1212.2438. The source does not prove that the eliminated block is
+invertible: its Proposition 4.1 is stated for any subset of vertices, without the path condition
+`hescape`, and prints the diagonal entries of the Schur complement as positive and its off-diagonal
+entries as nonnegative. -/
 theorem_wanted complexGraphLaplacian_kronReduction
     {S R E : Type*} [Fintype S] [Fintype R] [Fintype E]
     [DecidableEq R] [DecidableEq E]
