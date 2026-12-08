@@ -4884,6 +4884,7 @@
   "CSLibExt/Crypto/Identification/SigmaLanguageReduction": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma Protocol Language Reductions"},
   "CSLibExt/Crypto/Identification/SigmaLanguageReduction/Basic": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma Protocol Language Reductions"},
   "CSLibExt/Crypto/Identification/SigmaLanguageReductionSoundness": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma Protocols and Fiat–Shamir"},
+  "CSLibExt/Crypto/Lattice/GapSVPAndSIVP": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
   "CSLibExt/Crypto/PPML/BabyStepGiantStepLinearMap": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
   "CSLibExt/Crypto/PPML/DReLUFromMSB": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
   "CSLibExt/Crypto/PPML/DReLUOddModulus": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
