@@ -30,32 +30,11 @@ embedding page), and $K$ is taken large enough for one to be, which the
 [existence of Moret-Bailly models](../moret-bailly-models/existence-of-moret-bailly-models.md)
 over any finite extension allows.
 
-Pazuki's proof: the cubist structure gives the isometric extension of $j$ and isometric
-isomorphisms $\tilde i_x \colon t_x^* \overline{\mathcal{L}}^{\otimes r^2} \to
-\overline{\mathcal{L}}^{\otimes r^2}$ for $x \in \mathcal{A}_{r^2}(\mathcal{O}_K)$. Writing $i_x =
-\lambda_x \tilde i_x$ with $\lambda_x \in K^\times$, the map $x \mapsto [\lambda_x]$ is a
-homomorphism from the finite group $A_{r^2}$ to the torsion-free group $K^\times / \mu_\infty(K)$,
-so each $\lambda_x$ is a root of unity and $i_x$ extends isometrically. The maps $\varphi_x$ and
-$\varphi$ then extend, and $\varphi_x$ is isometric; $\varphi$ is isometric because the images of
-$\varphi_{x, \sigma}$ and $\varphi_{x', \sigma}$ are orthogonal for $x \ne x'$ in $\Gamma$, by the
-orthogonality of the theta functions with characteristics $\theta_{(m_1, m_2)}(\tau, rz)$, $m_1,
-m_2 \in \{0, \frac{1}{r}, \dots, \frac{r - 1}{r}\}^g$.
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the isometric extension of $j$ and the existence of the isometries $\tilde i_x$ from the cubist
-  structure, which Pazuki obtains by "the usual arguments";
-- the orthogonality of the images of the $\varphi_{x, \sigma}$, from the orthogonality of the
-  theta functions with characteristics $\theta_{(m_1, m_2)}(\tau, z) = \sum_{n \in \mathbb{Z}^g}
-  \exp\bigl( i\pi \, {}^t(n + m_1) \, \tau \, (n + m_1) + 2 i \pi \, {}^t(n + m_1) (z + m_2) \bigr)$,
-  $m_1, m_2 \in \mathbb{R}^g$, which for $(m_1, m_2) = (0, 0)$ is the
-  [Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
-  $\vartheta(z; \tau)$ (Pazuki, §2.1, p. 25; in the proof of his Proposition 5.1 Pazuki cites
-  David–Philippon,
-  *Minorations des hauteurs normalisées des sous-variétés de variétés abéliennes II*, Comment. Math.
-  Helv. 77 (2002), 639–700, p. 656).
+Pazuki proves item 1 for $j$ as in
+[the cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md)
+and for the $i_x$ as in
+[a good choice of isomorphisms extends isometrically](good-choices-extend-isometrically.md), and
+item 2 as in [the maps φₓ and φ extend isometrically](orthogonal-components-of-the-theta-embedding.md).
 
 ## Depends on
 
@@ -69,16 +48,19 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+- [The cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md),
+  for the isometric extension of $j$
+- [A good choice of isomorphisms extends isometrically](good-choices-extend-isometrically.md), for
+  the isometric extensions of the $i_x$
+- [The maps φₓ and φ extend isometrically](orthogonal-components-of-the-theta-embedding.md), for
+  item 2
 - [Existence of Moret-Bailly models](../moret-bailly-models/existence-of-moret-bailly-models.md), for
   a model over a field over which a good choice is defined
-- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md),
-  for the theta functions with characteristics and the orthogonality of the images
-- [Eq one of finite to units quotient torsion](../../../../GroupTheory/abelian-groups/units-of-a-field-modulo-roots-of-unity/eq-one-of-finite-to-units-quotient-torsi.md),
-  for the triviality of $x \mapsto [\lambda_x]$ from $A_{r^2}$ to $K^\times / \mu_\infty(K)$
 
 ## Sources
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: §5.1 and Proposition 5.1, p. 38, with its proof, pp. 38–39;
   §2.3.1–§2.3.2, pp. 27–28 (the isomorphisms $j$, $i_x$ and the maps $\varphi_x$, $\varphi$); the
-  numbering agrees with arXiv:0907.1458v2.
+  numbering agrees with arXiv:0907.1458v2, <https://arxiv.org/pdf/0907.1458v2>, where §5.1,
+  Proposition 5.1 and its proof are on pp. 16–17.
