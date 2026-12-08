@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Physics.CentralPressureLowerBoundWanted
+public import MathlibExt.Physics.CentralPressureLowerBound
 
 /-! # The virial theorem for a star in hydrostatic equilibrium -/
 

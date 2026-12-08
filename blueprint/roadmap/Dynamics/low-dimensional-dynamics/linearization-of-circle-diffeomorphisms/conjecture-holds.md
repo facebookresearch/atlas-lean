@@ -1,14 +1,12 @@
-# Herman's analytic linearization problem has a positive answer
+# Herman's analytic linearization problem, as a statement to prove
 
-There is an irrational real
-number $\alpha$ that is not Diophantine such that, for every real-analytic circle diffeomorphism
-whose lift $F$ has rotation number $\alpha$, $F$ is analytically conjugate to the rotation by
-$\alpha$.
+The statement that there is an irrational real number $\alpha$ that is not Diophantine such that,
+for every real-analytic circle diffeomorphism whose lift $F$ has rotation number $\alpha$, $F$ is
+analytically conjugate to the rotation by $\alpha$.
 
 Yoccoz characterized the Herman class $\mathcal{H}$ of rotation numbers $\alpha$ for which every
-real-analytic circle diffeomorphism with rotation number $\alpha$ is analytically linearizable,
-and proved that $\mathcal{H}$ strictly contains the set of Diophantine numbers; any $\alpha$ in
-$\mathcal{H}$ that is not Diophantine has the required property.
+real-analytic circle diffeomorphism with rotation number $\alpha$ is analytically linearizable, and
+proved that $\mathcal{H}$ strictly contains the set of Diophantine numbers.
 
 ## Sources
 

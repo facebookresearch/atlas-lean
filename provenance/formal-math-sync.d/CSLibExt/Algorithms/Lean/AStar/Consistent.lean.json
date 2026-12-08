@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/AStar/Consistent.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3bb4e64b027a89f68d48b476ea3654894c56cbb58c47ed9f285cf68adcaadf6e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #961). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "681c6a3990f25adaa9f091f393642bf5f9470e7f43c6703b9a9057ecfea69363"}
+  ]
+}
