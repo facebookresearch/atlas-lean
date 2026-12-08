@@ -24,7 +24,9 @@ Since $F$ is non-increasing and bounded, it has a limit $F(\infty)$, and dominat
 
 ## Depends on
 
-- [Message passing bounds the stochastic SIR epidemic on any graph](message-passing-bounds-the-stochastic-sir-epidemic-on-any-graph.md)
+- [Unique feasible solution of SIR message passing](unique-feasible-solution-of-sir-message-passing.md)
+- [Message passing bounds SIR status on any graph](message-passing-bounds-sir-status-on-any-graph.md)
+- [Cycles inhibit the stochastic SIR epidemic](cycles-inhibit-the-stochastic-sir-epidemic.md)
 
 ## Proof depends on
 
