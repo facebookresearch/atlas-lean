@@ -44,10 +44,11 @@ namespace Quantum.VariationalQuantumEigensolver
 
 open Matrix Quantum.FiniteState
 
-/-- On `q` qubits the model specifies bitstring coordinates, `L` reindexed Hermitian Pauli strings
-`Pₗ` with real weights `wₗ`, and a Hermitian matrix `H` equal to `∑ₗ wₗPₗ`. It supplies a unit
-reference vector `ψ₀`, a family of unitaries `U(θ)` for `θ ∈ ℝᵐ`, and an orthonormal eigenbasis of
-each `Pₗ` with its real eigenvalue labels. -/
+/-- **Finite model of the variational quantum eigensolver.** On `q` qubits the model specifies
+bitstring coordinates, `L` reindexed Hermitian Pauli strings `Pₗ` with real weights `wₗ`, and a
+Hermitian matrix `H` equal to `∑ₗ wₗPₗ`. It supplies a unit reference vector `ψ₀`, a family of
+unitaries `U(θ)` for `θ ∈ ℝᵐ`, and an orthonormal eigenbasis of each `Pₗ` with its real
+eigenvalue labels. -/
 structure Model (q m L : ℕ) where
   /-- The identification of `q`-bit strings with `Fin (2 ^ q)`. -/
   coordinates : (Fin q → ZMod 2) ≃ Fin (2 ^ q)
@@ -79,41 +80,47 @@ structure Model (q m L : ℕ) where
   eigenbasis : ∀ l i, WithLp.toLp 2 (pauli l *ᵥ (basis l i).ofLp) =
     (outcomes l i : ℂ) • basis l i
 
-/-- At parameters `θ` the prepared state is `U(θ)ψ₀`, where `ψ₀` is the model's reference vector. -/
+/-- **Prepared state of the variational quantum eigensolver.** At parameters `θ` the prepared state
+is `U(θ)ψ₀`, where `ψ₀` is the model's reference vector. -/
 def prepared {q m L : ℕ} (M : Model q m L) (θ : Fin m → ℝ) :
     EuclideanSpace ℂ (Fin (2 ^ q)) :=
   WithLp.toLp 2 ((M.circuit θ : Matrix _ _ ℂ) *ᵥ M.reference.ofLp)
 
-/-- At `θ` the exact energy is `Re⟨ψ, Hψ⟩`, where `ψ = U(θ)ψ₀`. -/
+/-- **Exact energy at circuit parameters.** At `θ` the exact energy is `Re⟨ψ, Hψ⟩`, where `ψ =
+U(θ)ψ₀`. -/
 noncomputable def energy {q m L : ℕ} (M : Model q m L) (θ : Fin m → ℝ) : ℝ :=
   expectationValue M.hamiltonian (prepared M θ)
 
-/-- A sample batch assigns an eigenbasis index in `Fin (2 ^ q)` to each term `ℓ` and each shot
-`j : Fin (shots ℓ)`. These are indices, not the real eigenvalues. -/
+/-- **Measurement batch of the variational quantum eigensolver.** A sample batch assigns an
+eigenbasis index in `Fin (2 ^ q)` to each term `ℓ` and each shot `j : Fin (shots ℓ)`. These are
+indices, not the real eigenvalues. -/
 abbrev Samples (q L : ℕ) (shots : Fin L → ℕ) :=
   (l : Fin L) → Fin (shots l) → Fin (2 ^ q)
 
-/-- For a term `ℓ` with positive shot count, the estimate is the sum of its measured eigenvalues
-divided by `shots ℓ`; for zero shots it is zero by Lean's division convention. -/
+/-- **Sample mean of one Pauli term.** For a term `ℓ` with positive shot count, the estimate is the
+sum of its measured eigenvalues divided by `shots ℓ`; for zero shots it is zero by Lean's
+division convention. -/
 noncomputable def pauliEstimate {q m L : ℕ} (M : Model q m L) (shots : Fin L → ℕ)
     (x : Samples q L shots) (l : Fin L) : ℝ :=
   (∑ j, M.outcomes l (x l j)) / shots l
 
-/-- Hamiltonian averaging combines the Pauli sample means using the Hamiltonian's coefficients. -/
+/-- **Sampled energy by Hamiltonian averaging.** Hamiltonian averaging combines the Pauli sample
+means using the Hamiltonian's coefficients. -/
 noncomputable def sampledEnergy {q m L : ℕ} (M : Model q m L) (shots : Fin L → ℕ)
     (x : Samples q L shots) : ℝ :=
   ∑ l, M.weights l * pauliEstimate M shots x l
 
-/-- At fixed `θ`, the probability of batch `x` is the product over terms `ℓ` and shots `j` of the
-Born probabilities of outcome `x(ℓ, j)` in the `ℓ`-th basis on `U(θ)ψ₀`. -/
+/-- **Probability of a measurement batch.** At fixed `θ`, the probability of batch `x` is the
+product over terms `ℓ` and shots `j` of the Born probabilities of outcome `x(ℓ, j)` in the
+`ℓ`-th basis on `U(θ)ψ₀`. -/
 noncomputable def batchMass {q m L : ℕ} (M : Model q m L) (shots : Fin L → ℕ)
     (θ : Fin m → ℝ) (x : Samples q L shots) : ℝ :=
   ∏ l, ∏ j, bornProb (M.basis l) (prepared M θ) (x l j)
 
-/-- Start with empty history and mass one. For each supplied batch `x`, use `θ₀` if the history is
-empty and otherwise apply `update` to the history. Append the parameter and sampled energy, and
-multiply the mass by `batchMass` at that parameter. Return the history and the mass of this
-particular sequence of batches. -/
+/-- **Finite experiment of the variational quantum eigensolver.** Start with empty history and mass
+one. For each supplied batch `x`, use `θ₀` if the history is empty and otherwise apply `update`
+to the history. Append the parameter and sampled energy, and multiply the mass by `batchMass` at
+that parameter. Return the history and the mass of this particular sequence of batches. -/
 noncomputable def experiment {q m L : ℕ} (M : Model q m L) (shots : Fin L → ℕ)
     (θ₀ : Fin m → ℝ) (update : List ((Fin m → ℝ) × ℝ) → (Fin m → ℝ))
     (xs : List (Samples q L shots)) : List ((Fin m → ℝ) × ℝ) × ℝ :=
@@ -121,8 +128,8 @@ noncomputable def experiment {q m L : ℕ} (M : Model q m L) (shots : Fin L → 
     let θ := if acc.1.isEmpty then θ₀ else update acc.1
     (acc.1 ++ [(θ, sampledEnergy M shots x)], acc.2 * batchMass M shots θ x)) ([], 1)
 
-/-- Exact energies of normalized states in a sector. In particular, an electron-number sector
-is `Module.End.eigenspace (Matrix.toEuclideanLin number) (N : ℂ)`. -/
+/-- **Exact energies of normalized states in a sector.** In particular, an electron-number sector is
+`Module.End.eigenspace (Matrix.toEuclideanLin number) (N : ℂ)`. -/
 noncomputable def sectorEnergies {q m L : ℕ} (M : Model q m L)
     (S : Submodule ℂ (EuclideanSpace ℂ (Fin (2 ^ q)))) : Set ℝ :=
   expectationValue M.hamiltonian '' {ψ | ψ ∈ S ∧ IsNormalized ψ}

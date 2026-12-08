@@ -17,14 +17,14 @@ namespace Quantum.VariationalQuantumEigensolver
 
 open Matrix Quantum.FiniteState
 
-/-- **Finite-sample and sector guarantees for VQE.** For a real-weighted Pauli Hamiltonian, VQE
-prepares parametrized circuit states, measures each term in an eigenbasis on independent copies,
-combines the sample means and updates the parameters with a classical optimizer. After any
-positive finite number of batches it returns the best sampled estimate and its parameters. The
-exact energy equals the conjugated expectation and the weighted sum of Pauli expectations, and
-is bounded below by the full Hamiltonian's smallest eigenvalue. Selecting the best observation
-does not give an upper bound, as witnessed by a positive-probability experiment below the
-smallest eigenvalue.
+/-- **Variational quantum eigensolver.** For a real-weighted Pauli Hamiltonian, VQE prepares
+parametrized circuit states, measures each term in an eigenbasis on independent copies, combines
+the sample means and updates the parameters with a classical optimizer. After any positive
+finite number of batches it returns the best sampled estimate and its parameters. The exact
+energy equals the conjugated expectation and the weighted sum of Pauli expectations, and is
+bounded below by the full Hamiltonian's smallest eigenvalue. Selecting the best observation does
+not give an upper bound, as witnessed by a positive-probability experiment below the smallest
+eigenvalue.
 
 For any invariant sector containing a unit vector, its minimum energy bounds the energy of every
 prepared state when all prepared states lie in the sector. An electron-number reference and an
