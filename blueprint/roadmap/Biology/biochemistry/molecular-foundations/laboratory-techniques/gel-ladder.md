@@ -1,4 +1,4 @@
-# Gel Ladder
+# Gel ladder: the reaction products by increasing length
 
-Gel ladder: the reaction products ordered by size, modelling separation by
-gel electrophoresis.
+The reaction products listed
+in increasing order of length (shortest first), modelling separation by gel electrophoresis.

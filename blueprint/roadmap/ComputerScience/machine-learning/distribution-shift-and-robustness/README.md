@@ -5,6 +5,7 @@ Robustness of learned predictors to input perturbations and to shifts between th
 - [Adversarial robust risk and Lipschitz-margin certificates](adversarial-robust-risk-and-lipschitz-margin-certificates.md)
 - [H-Delta-H divergence and domain adaptation bound](h-delta-h-divergence-and-domain-adaptation-bound.md)
 - [Randomized smoothing: the certified ℓ² radius](randomized-smoothing-the-certified-radius/README.md)
+- [Heavy-tailed robust estimation](heavy-tailed-robust-estimation/README.md)
 - [Domain adaptation: the deterministic population bound](domain-adaptation-deterministic-population-bound/README.md)
 
 ## Validating a score across sites
@@ -18,3 +19,4 @@ Robustness of learned predictors to input perturbations and to shifts between th
 - [Reading conditional Brier risk through least squares](conditional-brier-risk.md): which report minimizes the expected loss?
 - [Event probability within a score bin as a mixture over sites](calibration-under-site-mixtures.md): when does pooled agreement persist?
 - [Target prediction loss from source covariate weights](target-loss-from-covariate-weights.md): which changes of population can weighting correct?
+- [Certified neural-network verification](certified-neural-network-verification/README.md)

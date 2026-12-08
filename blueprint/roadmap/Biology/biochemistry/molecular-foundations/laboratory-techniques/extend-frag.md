@@ -1,6 +1,5 @@
-# Extend Frag
+# One polymerase step
 
-One polymerase step: append the complement of the next template base with
-the given sugar kind, unless the chain already ended with a dideoxynucleotide,
-in which case extension is impossible (`none`). Termination is permanent: once
-a dideoxynucleotide is added, `Extendable` becomes false for good.
+If the chain is extendable, append the complement of the given
+template base with the given sugar kind; otherwise (the chain ends with a dideoxynucleotide)
+there is no result.

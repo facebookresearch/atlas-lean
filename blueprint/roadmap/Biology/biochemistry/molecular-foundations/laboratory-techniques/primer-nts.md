@@ -1,4 +1,4 @@
-# Primer Nts
+# The primer's nucleotides
 
-The primer annealed to the first `primerLen` template bases, as deoxy
-complements.
+The deoxy complements of the first primerLen template bases
+(of the whole template when it is shorter).

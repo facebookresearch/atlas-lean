@@ -1,3 +1,4 @@
-# Nucleotide
+# An incorporated nucleotide: a DNA base with its sugar kind
 
-An incorporated nucleotide: the base plus its sugar kind.
+A pair of a base and a
+sugar kind.

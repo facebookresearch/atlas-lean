@@ -1,5 +1,5 @@
-# Extendable
+# Whether a growing chain can be extended
 
-A growing chain is extendable exactly when its last incorporated nucleotide
-(if any) is a deoxynucleotide, i.e. it still has the 3′ hydroxyl. The empty
-chain (bare primer site) is extendable.
+A chain is extendable exactly when its last
+nucleotide (if any) is a deoxynucleotide, that is, it still has the 3′ hydroxyl; the empty
+chain is extendable.

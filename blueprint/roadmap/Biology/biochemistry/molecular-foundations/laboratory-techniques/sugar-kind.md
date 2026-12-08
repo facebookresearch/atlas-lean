@@ -1,4 +1,5 @@
-# Sugar Kind
+# Sugar kind of an incorporated nucleotide
 
-Sugar kind of an incorporated nucleotide: a normal deoxynucleotide (dNTP)
-retains the 3′ hydroxyl, while a dideoxynucleotide (ddNTP) lacks it.
+Either deoxy, a normal deoxynucleotide
+(dNTP), which retains the 3′ hydroxyl, or dideoxy, a dideoxynucleotide (ddNTP), which lacks
+it.
