@@ -24,8 +24,11 @@ ratio `ω`, so the data carry no information about the classes:
 * on a grid of two parameter vectors of M2a with equal prior weights the BEB weights are `1/2`
   each, and the BEB posterior probability of `ω > 1` and posterior mean of `ω` are the averages of
   the NEB values;
-* the likelihood ratio test of M1a against M2a rejects at no level below `1`, so no site is
-  identified, although its BEB posterior probability of `ω > 1` exceeds the cutoff `1/4`.
+* the likelihood ratio test of M1a against M2a, each model fitted over its parameters, the
+  branch lengths and `κ`, rejects at no level below `1`, so no site is identified, although its
+  BEB posterior probability of `ω > 1` exceeds the cutoff `1/4`; against a null model whose
+  proportions sum to `1/2`, M2a is preferred at the level `9/10` and the site is identified;
+* the BEB posterior standard deviation of `ω` on the grid is `√(1171/1600)`.
 -/
 
 namespace DomainsTest.Biology.Phylogenetics.EmpiricalBayesSites
@@ -33,7 +36,8 @@ namespace DomainsTest.Biology.Phylogenetics.EmpiricalBayesSites
 open Finset
 open Domains.Biology.Phylogenetics.EmpiricalBayesSites
 open Domains.Biology.Phylogenetics.SiteModelLRT
-open MathlibExt.Probability.Statistics.NestedMixtureLRT (mixtureLik mixtureLogLik)
+open MathlibExt.Probability.Statistics.NestedMixtureLRT (mixtureLik mixtureLogLik
+  chiSquareLRTRejects_two_iff)
 open Cslib.Bioinformatics.Phylogenetics (BranchLengthTree)
 
 -- Two codon states, `AAA` and `AAG` (both lysine), of frequency `1/2`, on a tree with one leaf.
@@ -81,6 +85,65 @@ private theorem nebSelectedProb_m2a {θ : Fin 4 → ℝ} (h2 : θ 2 ≤ 1) (h3 :
   rw [nebSelectedProb, hf, sum_singleton, nebPosterior_m2a]
   rfl
 
+private theorem leafData_admissible : leafData.IsAdmissible :=
+  ⟨trivial, fun _ => by norm_num [leafData], by simp [leafData], by norm_num [leafData]⟩
+
+-- The tree of a joint fit for `leafData` is the tree with one leaf.
+private theorem tree_eq_leaf {D' : CodonModelData Unit (Fin 2) ℕ}
+    (hshape : treeShape D'.tree = treeShape leafData.tree) : D'.tree = .leaf () := by
+  cases ht : D'.tree with
+  | leaf l => rfl
+  | node a l b r =>
+    rw [ht] at hshape
+    simp [leafData, treeShape] at hshape
+
+-- A site model whose proportions sum to `s` on its parameter set has log-likelihood
+-- `n log (s / 2)` at every joint fit for `leafData`.
+private theorem logLik_of_isJointFit {M : SiteModel} {s : ℝ}
+    (hM : ∀ θ ∈ M.space, ∑ k, M.prop θ k = s) {n : ℕ} {X : Fin n → Unit → Fin 2}
+    {D' : CodonModelData Unit (Fin 2) ℕ} {θ' : Fin M.dim → ℝ}
+    (hfit : IsJointFit M leafData X D' θ') :
+    M.logLik D' θ' X = ∑ _h : Fin n, Real.log (s * (1 / 2)) := by
+  obtain ⟨-, hshape, hfreq, -, -, hθ', -⟩ := hfit
+  simp only [SiteModel.logLik, mixtureLogLik]
+  refine sum_congr rfl fun h _ => ?_
+  change Real.log (M.siteLik D' θ' (X h)) = _
+  rw [siteModel_siteLik_leaf M D' (tree_eq_leaf hshape), hM θ' hθ', hfreq]
+  rfl
+
+private theorem isJointFit_leafData {M : SiteModel} {s : ℝ} (hs : 0 < s)
+    (hM : ∀ θ ∈ M.space, ∑ k, M.prop θ k = s) {n : ℕ} (X : Fin n → Unit → Fin 2)
+    {θ : Fin M.dim → ℝ} (hθ : θ ∈ M.space) : IsJointFit M leafData X leafData θ :=
+  ⟨leafData_admissible, rfl, rfl, rfl, rfl, hθ, fun h => by
+    rw [siteModel_siteLik_leaf M leafData rfl, hM θ hθ]
+    exact mul_pos hs (by norm_num [leafData])⟩
+
+-- Such a model's maximized log-likelihood over its joint fits is `n log (s / 2)`.
+private theorem jointMaxLogLik_leaf {M : SiteModel} {s : ℝ} (hs : 0 < s)
+    (hM : ∀ θ ∈ M.space, ∑ k, M.prop θ k = s) (hne : M.space.Nonempty) {n : ℕ}
+    (X : Fin n → Unit → Fin 2) :
+    jointMaxLogLik M leafData X = ∑ _h : Fin n, Real.log (s * (1 / 2)) := by
+  obtain ⟨θ₀, hθ₀⟩ := hne
+  have hset : {ℓ | ∃ (D' : CodonModelData Unit (Fin 2) ℕ) (θ' : Fin M.dim → ℝ),
+      IsJointFit M leafData X D' θ' ∧ M.logLik D' θ' X = ℓ} =
+      {∑ _h : Fin n, Real.log (s * (1 / 2))} := by
+    ext ℓ
+    constructor
+    · rintro ⟨D', θ', hfit, rfl⟩
+      exact Set.mem_singleton_iff.2 (logLik_of_isJointFit hM hfit)
+    · intro hℓ
+      rw [Set.mem_singleton_iff] at hℓ
+      subst hℓ
+      exact ⟨leafData, θ₀, isJointFit_leafData hs hM X hθ₀,
+        logLik_of_isJointFit hM (isJointFit_leafData hs hM X hθ₀)⟩
+  rw [jointMaxLogLik, hset, csSup_singleton]
+
+private theorem hM1 : ∀ θ ∈ m1a.space, ∑ k, m1a.prop θ k = 1 := fun θ _ => by
+  simp [Fin.sum_univ_two]
+
+private theorem hM2 : ∀ θ ∈ m2a.space, ∑ k, m2a.prop θ k = 1 := fun θ _ => by
+  simp [Fin.sum_univ_three]
+
 -- A parameter vector of M2a: `p₀ = 1/5`, `p₁ = 3/10`, `ω₀ = 1/2`, `ω₂ = 2`.
 private noncomputable def θ₁ : Fin 4 → ℝ := ![1 / 5, 3 / 10, 1 / 2, 2]
 
@@ -101,20 +164,10 @@ example (x : Unit → Fin 2) : nebSelectedProb m1a leafData ![1 / 2, 1 / 2] x = 
 
 -- Every parameter vector of M2a is a maximum-likelihood estimate on the tree with one leaf.
 example {n : ℕ} (X : Fin n → Unit → Fin 2) : IsSiteModelMLE m2a leafData X θ₁ := by
-  refine ⟨⟨trivial, fun _ => by norm_num [leafData], by simp [leafData], by norm_num [leafData]⟩,
-    by norm_num [θ₁, m2a], fun h => by rw [m2a_siteLik]; norm_num, ?_⟩
-  intro D' θ' _ hshape hfreq _ _ _ _
-  have htree : D'.tree = .leaf () := by
-    cases ht : D'.tree with
-    | leaf l => rfl
-    | node a l b r =>
-      rw [ht] at hshape
-      simp [leafData, treeShape] at hshape
-  simp only [SiteModel.logLik, mixtureLogLik]
-  refine le_of_eq (sum_congr rfl fun h _ => ?_)
-  change Real.log (m2a.siteLik D' θ' (X h)) = Real.log (m2a.siteLik leafData θ₁ (X h))
-  rw [siteModel_siteLik_leaf m2a D' htree, siteModel_siteLik_leaf m2a leafData rfl, hfreq]
-  simp [Fin.sum_univ_three]
+  have hθ₁ : θ₁ ∈ m2a.space := by norm_num [θ₁, m2a]
+  refine ⟨isJointFit_leafData one_pos hM2 X hθ₁, fun D' θ' hfit => ?_⟩
+  exact ((logLik_of_isJointFit hM2 hfit).trans
+    (logLik_of_isJointFit hM2 (isJointFit_leafData one_pos hM2 X hθ₁)).symm).le
 
 /-! ### Bayes empirical Bayes -/
 
@@ -130,7 +183,7 @@ private theorem bebWeight_grid {n : ℕ} (X : Fin n → Unit → Fin 2) (g : Fin
   norm_num
 
 -- The BEB posterior probability of `ω > 1` averages the NEB values `1/2` and `1/4`.
-example {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) :
+private theorem bebSelectedProb_grid {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) :
     bebSelectedProb m2a leafData grid (fun _ => 1 / 2) X h = 3 / 8 := by
   simp only [bebSelectedProb, bebWeight_grid, Fin.sum_univ_two]
   rw [show grid 0 = θ₁ from rfl, show grid 1 = θ₂ from rfl,
@@ -139,10 +192,20 @@ example {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) :
   norm_num [θ₁, θ₂]
 
 -- The BEB posterior mean of `ω` averages the NEB means `7/5` and `5/4`.
-example {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) :
+private theorem bebMeanOmega_grid {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) :
     bebMeanOmega m2a leafData grid (fun _ => 1 / 2) X h = 53 / 40 := by
   simp only [bebMeanOmega, bebWeight_grid, Fin.sum_univ_two, nebPosterior_m2a,
     Fin.sum_univ_three]
+  simp [grid, θ₁, θ₂]
+  norm_num
+
+-- The BEB posterior standard deviation of `ω` is the square root of its posterior variance
+-- `1171/1600` about the mean `53/40`.
+example {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) :
+    bebSDOmega m2a leafData grid (fun _ => 1 / 2) X h = Real.sqrt (1171 / 1600) := by
+  rw [bebSDOmega, bebMeanOmega_grid X h]
+  congr 1
+  simp only [bebWeight_grid, Fin.sum_univ_two, nebPosterior_m2a, Fin.sum_univ_three]
   simp [grid, θ₁, θ₂]
   norm_num
 
@@ -154,31 +217,39 @@ example {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) :
 
 /-! ### Identification after the likelihood ratio test -/
 
--- On the tree with one leaf the log-likelihoods of M1a and M2a do not depend on the parameters,
--- so the test of M1a against M2a rejects at no level below `1`, and no site is identified,
--- though the BEB posterior probability `3/8` of `ω > 1` exceeds the cutoff `1/4`.
+-- On the tree with one leaf the joint fits of M1a and M2a all have the log-likelihood
+-- `n log (1/2)`, so the test of M1a against M2a rejects at no level below `1`, and no site is
+-- identified, though the BEB posterior probability `3/8` of `ω > 1` exceeds the cutoff `1/4`.
 example {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) {a : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 1) :
     ¬IsIdentifiedSite m1a m2a leafData grid (fun _ => 1 / 2) X a (1 / 4) h := by
   rintro ⟨hrej, -⟩
-  have hl1 : (fun θ => m1a.logLik leafData θ X) = fun _ => ∑ _h : Fin n, Real.log (1 / 2) := by
-    funext θ
-    simp only [SiteModel.logLik, mixtureLogLik]
-    refine sum_congr rfl fun h _ => ?_
-    change Real.log (m1a.siteLik leafData θ (X h)) = _
-    rw [m1a_siteLik]
-  have hl2 : (fun θ => m2a.logLik leafData θ X) = fun _ => ∑ _h : Fin n, Real.log (1 / 2) := by
-    funext θ
-    simp only [SiteModel.logLik, mixtureLogLik]
-    refine sum_congr rfl fun h _ => ?_
-    change Real.log (m2a.siteLik leafData θ (X h)) = _
-    rw [m2a_siteLik]
-  have h1 : m1a.maxLogLik leafData X = ∑ _h : Fin n, Real.log (1 / 2) := by
-    have hne : m1a.space.Nonempty := ⟨![1 / 2, 1 / 2], by norm_num [m1a]⟩
-    rw [SiteModel.maxLogLik, hl1, hne.image_const, csSup_singleton]
-  have h2 : m2a.maxLogLik leafData X = ∑ _h : Fin n, Real.log (1 / 2) := by
-    have hne : m2a.space.Nonempty := ⟨θ₁, by norm_num [θ₁, m2a]⟩
-    rw [SiteModel.maxLogLik, hl2, hne.image_const, csSup_singleton]
-  rw [lrtRejects_m1a_m2a_iff leafData X ha, h1, h2, sub_self, Real.exp_zero] at hrej
+  have h0 := jointMaxLogLik_leaf (M := m1a) one_pos hM1 ⟨![1 / 2, 1 / 2], by norm_num [m1a]⟩ X
+  have h1 := jointMaxLogLik_leaf (M := m2a) one_pos hM2 ⟨θ₁, by norm_num [θ₁, m2a]⟩ X
+  rw [JointLRTRejects, show m2a.dim - m1a.dim = 2 from rfl, chiSquareLRTRejects_two_iff ha, h0,
+    h1, sub_self, Real.exp_zero] at hrej
   exact absurd ha.2 (not_lt.2 hrej.le)
+
+-- A null model with one class of proportion `1/2` and two unused parameters; its proportions sum
+-- to `1/2`, so on the tree with one leaf it fits every alignment worse than M2a.
+private noncomputable abbrev halfModel : SiteModel where
+  dim := 2
+  K := 1
+  space := Set.univ
+  prop := fun _ _ => 1 / 2
+  omega := fun _ _ => 1
+
+-- With one site, the test of `halfModel` against M2a has statistic `2 log 2` and rejects at the
+-- level `9/10`, and the site, with BEB posterior probability `3/8` of `ω > 1`, is identified at
+-- the cutoff `1/4`.
+example (X : Fin 1 → Unit → Fin 2) :
+    IsIdentifiedSite halfModel m2a leafData grid (fun _ => 1 / 2) X (9 / 10) (1 / 4) 0 := by
+  refine ⟨?_, by rw [bebSelectedProb_grid]; norm_num⟩
+  have h0 := jointMaxLogLik_leaf (M := halfModel) (s := 1 / 2) (by norm_num)
+    (fun θ _ => by simp) ⟨0, trivial⟩ X
+  have h1 := jointMaxLogLik_leaf (M := m2a) one_pos hM2 ⟨θ₁, by norm_num [θ₁, m2a]⟩ X
+  rw [JointLRTRejects, show m2a.dim - halfModel.dim = 2 from rfl,
+    chiSquareLRTRejects_two_iff ⟨by norm_num, by norm_num⟩, h0, h1, Fin.sum_univ_one,
+    Fin.sum_univ_one, ← Real.log_div (by norm_num) (by norm_num), Real.exp_log (by norm_num)]
+  norm_num
 
 end DomainsTest.Biology.Phylogenetics.EmpiricalBayesSites

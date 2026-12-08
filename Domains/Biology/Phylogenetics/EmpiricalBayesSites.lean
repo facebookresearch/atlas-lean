@@ -35,13 +35,22 @@ site likelihood `f(x_h) = ∑ k, p_k f(x_h | ω_k)` of the leaf codons `x_h` of 
   (`bebPosterior`, `bebSelectedProb`, `bebMeanOmega`, `bebSDOmega`).
 * **Identification** follows the test: a site is identified at a level `a` and a cutoff `c` when
   the likelihood ratio test at level `a` rejects the null site model and the site's BEB
-  posterior probability of `ω > 1` exceeds `c` (`IsIdentifiedSite`).
+  posterior probability of `ω > 1` exceeds `c` (`IsIdentifiedSite`). The test fits each model
+  separately over its own parameters, the branch lengths and `κ`, with the tree topology, the
+  codon frequencies, the codon words and the amino acids given, among the fits under which every
+  site has positive likelihood (`IsJointFit`, `jointMaxLogLik`), and rejects when `2(ℓ₁ - ℓ₀)`
+  exceeds the upper critical value of the chi-square law whose degrees of freedom are the
+  difference of the numbers of free parameters (`JointLRTRejects`). The supremum of an empty set,
+  or of a set unbounded above, is read as `0`, a negative difference of the numbers of free
+  parameters as `0`, and the critical value at a level outside `(0, 1)` as `0`.
 
 ## Main definitions
 
-* `nebPosterior`, `nebSelectedProb`, `IsSiteModelMLE`: NEB and the maximum-likelihood estimates.
+* `nebPosterior`, `nebSelectedProb`, `IsJointFit`, `IsSiteModelMLE`: NEB and the
+  maximum-likelihood estimates.
 * `alignLik`, `bebWeight`, `bebPosterior`, `bebSelectedProb`, `bebMeanOmega`, `bebSDOmega`: BEB.
-* `IsIdentifiedSite`: identification after the likelihood ratio test.
+* `jointMaxLogLik`, `JointLRTRejects`, `IsIdentifiedSite`: identification after the likelihood
+  ratio test.
 
 ## Main results
 
@@ -62,13 +71,18 @@ site likelihood `f(x_h) = ∑ k, p_k f(x_h | ω_k)` of the leaf codons `x_h` of 
   grid, the prior weights and the averages over the grid are introduced here, for the method the
   guide describes. The grid points need not lie in the model's parameter set, and the prior
   weights need not sum to `1`; the theorems assume what they need.
+* **Values for any inputs.** The NEB and BEB definitions take any real proportions, prior weights
+  and grid points, and are named for their readings as posterior probabilities, means and
+  standard deviations, which they are under the hypotheses of the theorems.
 * **Fixed parameters.** BEB averages over the parameters of the `ω` distribution only; the codon
   model data `D` (the tree with its branch lengths, the codon frequencies and `κ`) are given.
-* **Maximum-likelihood estimates.** `IsSiteModelMLE` maximizes over the branch lengths, `κ` and
-  the parameters of the `ω` distribution, with the tree topology, the codon frequencies, the codon
-  words and the amino acids given, among the parameters under which every site has positive
-  likelihood: a site of likelihood `0` has log-likelihood `-∞`, whereas the real logarithm of the
-  site models reads `log 0` as `0`.
+* **Maximum-likelihood estimates.** `IsSiteModelMLE` and `jointMaxLogLik` maximize over the
+  joint fits (`IsJointFit`): the branch lengths, `κ` and the parameters of the `ω` distribution,
+  with the tree topology, the codon frequencies, the codon words and the amino acids given, among
+  the parameters under which every site has positive likelihood. A site of likelihood `0` has
+  log-likelihood `-∞`, whereas the real logarithm of the site models reads `log 0` as `0`. The
+  test of `SiteModelLRT`, `LRTRejects`, fits both models at the same branch lengths and `κ`;
+  `JointLRTRejects` fits each model separately, as the guide's test does.
 * **The cutoff.** The guide lists the sites with posterior probability above `50%` in its site
   model example and above `95%` or `99%` in its branch-site example; `IsIdentifiedSite` takes the
   cutoff `c` as a parameter.
@@ -104,11 +118,13 @@ variable {Lf ι α : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq α]
 
 /-- **Naive empirical Bayes posterior class probability.** For a site model $M$ with class
 proportions $p_k$ and ratios $\omega_k$ at the parameters $\theta$, codon model data $D$ and the
-leaf codons $x$ of one site, the posterior probability that the site is from class $k$ is
+leaf codons $x$ of one site, the value for class $k$ is
 
 $$\Pr(k \mid x) = \frac{p_k f(x \mid \omega_k)}{\sum_{j=1}^{K} p_j f(x \mid \omega_j)},$$
 
 with $f(x \mid \omega)$ the codon site likelihood under the ratio $\omega$ and $a/0$ read as $0$.
+It is named for its reading as the posterior probability that the site is from class $k$; the
+proportions $p_k$ are any real numbers.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
@@ -120,8 +136,12 @@ def nebPosterior (M : SiteModel) (D : CodonModelData Lf ι α) (θ : Fin M.dim �
   M.prop θ k * D.siteLik (M.omega θ k) x / M.siteLik D θ x
 
 /-- **Naive empirical Bayes posterior probability of positive selection.** For a site model $M$
-at the parameters $\theta$, codon model data $D$ and the leaf codons $x$ of one site, the sum of
-the posterior class probabilities $\Pr(k \mid x)$ over the classes $k$ with $\omega_k > 1$.
+with class proportions $p_k$ and ratios $\omega_k$ at the parameters $\theta$, codon model data
+$D$ and the leaf codons $x$ of one site, the sum of
+$\Pr(k \mid x) = p_k f(x \mid \omega_k) / \sum_j p_j f(x \mid \omega_j)$ over the classes $k$
+with $\omega_k > 1$, with $f(x \mid \omega)$ the codon site likelihood under the ratio $\omega$
+and $a/0$ read as $0$. It is named for its reading as the posterior probability that the site is
+from a class with $\omega_k > 1$; the proportions $p_k$ are any real numbers.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
@@ -135,6 +155,21 @@ def nebSelectedProb (M : SiteModel) (D : CodonModelData Lf ι α) (θ : Fin M.di
 def treeShape : BranchLengthTree Lf → BranchLengthTree Lf
   | .leaf l => .leaf l
   | .node _ l _ r => .node 0 (treeShape l) 0 (treeShape r)
+
+/-- **Joint fit of a site model.** For a site model $M$, codon model data $D$ and an alignment $X$
+of $n$ codon sites, codon model data $D'$ and parameters $\theta'$ are a joint fit when $D'$ is
+admissible and has the tree topology, codon frequencies, codon words and amino acids of $D$,
+$\theta'$ is in the parameter set of $M$, and every site has positive likelihood under them: the
+branch lengths, $\kappa$ and $\theta'$ are free.
+
+Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
+Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "Site Models
+With Heterogeneous ω Across Sites", which fits each site model by maximum likelihood with
+"observed codon frequencies used as estimates". -/
+def IsJointFit (M : SiteModel) (D : CodonModelData Lf ι α) {n : ℕ} (X : Fin n → Lf → ι)
+    (D' : CodonModelData Lf ι α) (θ' : Fin M.dim → ℝ) : Prop :=
+  D'.IsAdmissible ∧ treeShape D'.tree = treeShape D.tree ∧ D'.freq = D.freq ∧ D'.nuc = D.nuc ∧
+    D'.aa = D.aa ∧ θ' ∈ M.space ∧ ∀ h, 0 < M.siteLik D' θ' (X h)
 
 /-- **Maximum-likelihood estimate of a site model.** For a site model $M$ and an alignment $X$ of
 $n$ codon sites, the codon model data $D$ and the parameters $\theta$ are a maximum-likelihood
@@ -151,17 +186,17 @@ estimates of the parameters in the model, at which the naive empirical Bayes met
 posterior probabilities). -/
 def IsSiteModelMLE (M : SiteModel) (D : CodonModelData Lf ι α) {n : ℕ} (X : Fin n → Lf → ι)
     (θ : Fin M.dim → ℝ) : Prop :=
-  D.IsAdmissible ∧ θ ∈ M.space ∧ (∀ h, 0 < M.siteLik D θ (X h)) ∧
-    ∀ (D' : CodonModelData Lf ι α) (θ' : Fin M.dim → ℝ), D'.IsAdmissible →
-      treeShape D'.tree = treeShape D.tree → D'.freq = D.freq → D'.nuc = D.nuc → D'.aa = D.aa →
-      θ' ∈ M.space → (∀ h, 0 < M.siteLik D' θ' (X h)) → M.logLik D' θ' X ≤ M.logLik D θ X
+  IsJointFit M D X D θ ∧
+    ∀ (D' : CodonModelData Lf ι α) (θ' : Fin M.dim → ℝ), IsJointFit M D X D' θ' →
+      M.logLik D' θ' X ≤ M.logLik D θ X
 
 theorem siteLik_eq_sum (M : SiteModel) (D : CodonModelData Lf ι α) (θ : Fin M.dim → ℝ)
     (x : Lf → ι) : M.siteLik D θ x = ∑ k, M.prop θ k * D.siteLik (M.omega θ k) x := rfl
 
-/-- **The posterior class probabilities of a site sum to 1.** For a site model $M$ at the
-parameters $\theta$, codon model data $D$ and leaf codons $x$ with nonzero site likelihood
-$f(x) \ne 0$, $\sum_k \Pr(k \mid x) = 1$.
+/-- **The posterior class probabilities of a site sum to 1.** For a site model $M$ with class
+proportions $p_k$ and ratios $\omega_k$ at the parameters $\theta$, codon model data $D$ and leaf
+codons $x$ with nonzero site likelihood $f(x) = \sum_j p_j f(x \mid \omega_j) \ne 0$, the values
+$\Pr(k \mid x) = p_k f(x \mid \omega_k) / f(x)$ sum to $1$ over the classes $k$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
@@ -194,9 +229,11 @@ private theorem sum_nebPosterior_mem_Icc {M : SiteModel} (hM : M.IsAdmissible)
     exact sum_le_sum_of_subset_of_nonneg (subset_univ s)
       fun k _ _ => term_nonneg hM hD hθ x k
 
-/-- **Posterior class probabilities are probabilities.** For an admissible site model $M$,
-admissible codon model data $D$, parameters $\theta$ in the parameter set of $M$ and leaf codons
-$x$, $0 \le \Pr(k \mid x) \le 1$ for every class $k$.
+/-- **Posterior class probabilities are probabilities.** For an admissible site model $M$ with
+class proportions $p_k$ and ratios $\omega_k$, admissible codon model data $D$, parameters
+$\theta$ in the parameter set of $M$ and leaf codons $x$,
+$0 \le p_k f(x \mid \omega_k) / \sum_j p_j f(x \mid \omega_j) \le 1$ for every class $k$, with
+$a/0$ read as $0$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
@@ -208,9 +245,10 @@ theorem nebPosterior_mem_Icc {M : SiteModel} (hM : M.IsAdmissible) {D : CodonMod
   simpa using sum_nebPosterior_mem_Icc hM hD hθ x {k}
 
 /-- **The posterior probability of positive selection is a probability.** For an admissible site
-model $M$, admissible codon model data $D$, parameters $\theta$ in the parameter set of $M$ and
-leaf codons $x$, the posterior probability that the site is from a class with $\omega_k > 1$ lies
-in $[0, 1]$.
+model $M$ with class proportions $p_k$ and ratios $\omega_k$, admissible codon model data $D$,
+parameters $\theta$ in the parameter set of $M$ and leaf codons $x$, the sum of
+$p_k f(x \mid \omega_k) / \sum_j p_j f(x \mid \omega_j)$ over the classes $k$ with
+$\omega_k > 1$ lies in $[0, 1]$, with $a/0$ read as $0$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
@@ -222,9 +260,11 @@ theorem nebSelectedProb_mem_Icc {M : SiteModel} (hM : M.IsAdmissible)
   sum_nebPosterior_mem_Icc hM hD hθ x _
 
 /-- **Without a positively selected class no site is selected.** For an admissible site model
-$M$ and parameters $\theta$ in its parameter set with no class of positive proportion
-$p_k > 0$ and ratio $\omega_k > 1$, every site has posterior probability $0$ of being from a class
-with $\omega_k > 1$, for all codon model data $D$ and leaf codons $x$.
+$M$ with class proportions $p_k$ and ratios $\omega_k$ and parameters $\theta$ in its parameter
+set with no class of positive proportion $p_k > 0$ and ratio $\omega_k > 1$, the sum of
+$p_k f(x \mid \omega_k) / \sum_j p_j f(x \mid \omega_j)$ over the classes $k$ with
+$\omega_k > 1$ is $0$, for all codon model data $D$ and leaf codons $x$, with $a/0$ read as
+$0$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
@@ -259,7 +299,8 @@ posterior weight of the grid point $g$ is
 
 $$w_g = \frac{\pi_g L_g}{\sum_{g'} \pi_{g'} L_{g'}},$$
 
-with $L_g$ the likelihood of the alignment at $\theta_g$ and $a/0$ read as $0$.
+with $L_g$ the likelihood of the alignment at $\theta_g$ and $a/0$ read as $0$. The prior
+weights $\pi_g$ are any real numbers and the grid points any parameter vectors.
 
 Source: introduced here, for the Bayes empirical Bayes method, which S. Álvarez-Carretero,
 P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect Positive Selection",
@@ -272,9 +313,12 @@ def bebWeight (M : SiteModel) (D : CodonModelData Lf ι α) {G : Type*} [Fintype
 
 /-- **Bayes empirical Bayes posterior class probability.** For a site model $M$, codon model data
 $D$, a finite grid of parameter vectors $\theta_g$ with prior weights $\pi_g$ and an alignment
-$X$, the posterior probability that site $h$ is from class $k$ is
-$\sum_g w_g \Pr_{\theta_g}(k \mid x_h)$, the posterior class probabilities at the grid points
-averaged with their posterior weights $w_g$.
+$X$, the value for site $h$ and class $k$ is $\sum_g w_g \Pr_{\theta_g}(k \mid x_h)$: the naive
+empirical Bayes values $\Pr_{\theta_g}(k \mid x_h)$ at the grid points averaged with the weights
+$w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$, with $L_g$ the likelihood of the alignment at
+$\theta_g$ and $a/0$ read as $0$. It is named for its reading as the posterior probability that
+site $h$ is from class $k$; the prior weights $\pi_g$ are any real numbers and the grid points any
+parameter vectors.
 
 Source: introduced here, for the Bayes empirical Bayes method, which S. Álvarez-Carretero,
 P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect Positive Selection",
@@ -290,9 +334,14 @@ def bebPosterior (M : SiteModel) (D : CodonModelData Lf ι α) {G : Type*} [Fint
 
 /-- **Bayes empirical Bayes posterior probability of positive selection.** For a site model $M$,
 codon model data $D$, a finite grid of parameter vectors $\theta_g$ with prior weights $\pi_g$ and
-an alignment $X$, the posterior probability $\Pr(\omega > 1 \mid X)$ at site $h$ is
-$\sum_g w_g \Pr_{\theta_g}(\omega > 1 \mid x_h)$, the posterior probabilities that the site is
-from a class with $\omega_k > 1$ at the grid points averaged with their posterior weights $w_g$.
+an alignment $X$, the value $\Pr(\omega > 1 \mid X)$ at site $h$ is
+$\sum_g w_g \Pr_{\theta_g}(\omega > 1 \mid x_h)$: the sums $\Pr_{\theta_g}(\omega > 1 \mid x_h)$
+of the naive empirical Bayes values $\Pr_{\theta_g}(k \mid x_h)$ over the classes $k$ with
+$\omega_k(\theta_g) > 1$ at the grid points, averaged with the weights
+$w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$, with $L_g$ the likelihood of the alignment at
+$\theta_g$ and $a/0$ read as $0$. It is named for its reading as the posterior probability that
+site $h$ is from a class with $\omega > 1$; the prior weights $\pi_g$ are any real numbers and the
+grid points any parameter vectors.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "Site Models
@@ -305,9 +354,13 @@ def bebSelectedProb (M : SiteModel) (D : CodonModelData Lf ι α) {G : Type*} [F
 
 /-- **Bayes empirical Bayes posterior mean of ω at a site.** For a site model $M$, codon model
 data $D$, a finite grid of parameter vectors $\theta_g$ with prior weights $\pi_g$ and an alignment
-$X$, the posterior mean of $\omega$ at site $h$ is
-$\sum_g w_g \sum_k \Pr_{\theta_g}(k \mid x_h)\,\omega_k(\theta_g)$, with $\omega_k(\theta_g)$ the
-ratio of class $k$ at $\theta_g$ and $w_g$ the posterior weights.
+$X$, the value at site $h$ is
+$m = \sum_g w_g \sum_k \Pr_{\theta_g}(k \mid x_h)\,\omega_k(\theta_g)$, with
+$\omega_k(\theta_g)$ the ratio of class $k$ at $\theta_g$, $\Pr_{\theta_g}(k \mid x_h)$ the naive
+empirical Bayes values and $w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$, with $L_g$ the likelihood
+of the alignment at $\theta_g$ and $a/0$ read as $0$. It is named for its reading as the posterior
+mean of $\omega$ at the site; the prior weights $\pi_g$ are any real numbers and the grid points
+any parameter vectors.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "Site Models
@@ -320,13 +373,17 @@ def bebMeanOmega (M : SiteModel) (D : CodonModelData Lf ι α) {G : Type*} [Fint
 
 /-- **Bayes empirical Bayes posterior standard deviation of ω at a site.** For a site model $M$,
 codon model data $D$, a finite grid of parameter vectors $\theta_g$ with prior weights $\pi_g$ and
-an alignment $X$, the posterior standard deviation of $\omega$ at site $h$ is
+an alignment $X$, the value at site $h$ is
 
 $$\Bigl(\sum_g w_g \sum_k \Pr_{\theta_g}(k \mid x_h)\,
   \bigl(\omega_k(\theta_g) - m\bigr)^2\Bigr)^{1/2},$$
 
-with $m$ the posterior mean of $\omega$ at the site, $\omega_k(\theta_g)$ the ratio of class $k$
-at $\theta_g$, $w_g$ the posterior weights, and the square root of a negative number read as $0$.
+with $m$ the Bayes empirical Bayes posterior mean of $\omega$ at the site, $\omega_k(\theta_g)$
+the ratio of class $k$ at $\theta_g$, $\Pr_{\theta_g}(k \mid x_h)$ the naive empirical Bayes
+values, $w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$ with $L_g$ the likelihood of the alignment
+at $\theta_g$, $a/0$ read as $0$ and the square root of a negative number read as $0$. It is named
+for its reading as the posterior standard deviation of $\omega$ at the site; the prior weights
+$\pi_g$ are any real numbers and the grid points any parameter vectors.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "Site Models
@@ -343,7 +400,8 @@ variable {G : Type*} [Fintype G]
 
 /-- **The posterior weights of the grid sum to 1.** For a site model $M$, codon model data $D$, a
 finite grid of parameter vectors $\theta_g$ with prior weights $\pi_g$ and an alignment $X$ with
-$\sum_g \pi_g L_g \ne 0$, $\sum_g w_g = 1$.
+$\sum_g \pi_g L_g \ne 0$, where $L_g$ is the likelihood of the alignment at $\theta_g$, the
+weights $w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$ sum to $1$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
@@ -366,8 +424,11 @@ private theorem siteLik_ne_zero_of_bebWeight_ne_zero {M : SiteModel} {D : CodonM
 
 /-- **The Bayes empirical Bayes posterior class probabilities of a site sum to 1.** For a site
 model $M$, codon model data $D$, a finite grid of parameter vectors $\theta_g$ with prior weights
-$\pi_g$ and an alignment $X$ with $\sum_g \pi_g L_g \ne 0$, the posterior class probabilities of
-every site $h$ sum to $1$.
+$\pi_g$ and an alignment $X$ with $\sum_g \pi_g L_g \ne 0$, where $L_g$ is the likelihood of the
+alignment at $\theta_g$, the averages $\sum_g w_g \Pr_{\theta_g}(k \mid x_h)$ sum to $1$ over the
+classes $k$ at every site $h$, with $w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$,
+$\Pr_{\theta_g}(k \mid x_h) = p_k f(x_h \mid \omega_k) / \sum_j p_j f(x_h \mid \omega_j)$ at the
+proportions $p_k$ and ratios $\omega_k$ of $\theta_g$, and $a/0$ read as $0$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "Site Models
@@ -389,8 +450,13 @@ theorem sum_bebPosterior (M : SiteModel) (D : CodonModelData Lf ι α) (pt : G �
 /-- **The Bayes empirical Bayes posterior probability of positive selection is a probability.**
 For an admissible site model $M$, admissible codon model data $D$, a finite grid of parameter
 vectors $\theta_g$ in the parameter set of $M$ with nonnegative prior weights $\pi_g$ and an
-alignment $X$ with $\sum_g \pi_g L_g \ne 0$, the posterior probability $\Pr(\omega > 1 \mid X)$ at
-every site lies in $[0, 1]$.
+alignment $X$ with $\sum_g \pi_g L_g \ne 0$, where $L_g$ is the likelihood of the alignment at
+$\theta_g$, the average $\sum_g w_g \Pr_{\theta_g}(\omega > 1 \mid x_h)$ lies in $[0, 1]$ at every
+site $h$, with $w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$ and
+$\Pr_{\theta_g}(\omega > 1 \mid x_h)$ the sum of
+$p_k f(x_h \mid \omega_k) / \sum_j p_j f(x_h \mid \omega_j)$ over the classes $k$ with
+$\omega_k > 1$ at the proportions $p_k$ and ratios $\omega_k$ of $\theta_g$, and $a/0$ read as
+$0$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "Site Models
@@ -433,8 +499,11 @@ private theorem bebWeight_single [DecidableEq G] (M : SiteModel) (D : CodonModel
 /-- **With all prior weight on one point, BEB is NEB: class probabilities.** For a site model
 $M$, codon model data $D$, a finite grid of parameter vectors $\theta_g$ and an alignment $X$, if
 the prior weights are $c \ne 0$ at the grid point $g_0$ and $0$ elsewhere, and the likelihood of
-the alignment at $\theta_{g_0}$ is nonzero, the Bayes empirical Bayes posterior class
-probabilities of every site are the posterior class probabilities at $\theta_{g_0}$.
+the alignment at $\theta_{g_0}$ is nonzero, then at every site $h$ and class $k$ the average
+$\sum_g w_g \Pr_{\theta_g}(k \mid x_h)$, with $w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$ for
+the likelihoods $L_g$ of the alignment, is $\Pr_{\theta_{g_0}}(k \mid x_h)$, the naive empirical
+Bayes value $p_k f(x_h \mid \omega_k) / \sum_j p_j f(x_h \mid \omega_j)$ at $\theta_{g_0}$, with
+$a/0$ read as $0$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
@@ -449,8 +518,11 @@ theorem bebPosterior_single [DecidableEq G] (M : SiteModel) (D : CodonModelData 
 /-- **With all prior weight on one point, BEB is NEB: positive selection.** For a site model $M$,
 codon model data $D$, a finite grid of parameter vectors $\theta_g$ and an alignment $X$, if the
 prior weights are $c \ne 0$ at the grid point $g_0$ and $0$ elsewhere, and the likelihood of the
-alignment at $\theta_{g_0}$ is nonzero, the Bayes empirical Bayes posterior probability of
-$\omega > 1$ at every site is its posterior probability of positive selection at $\theta_{g_0}$.
+alignment at $\theta_{g_0}$ is nonzero, then at every site $h$ the average
+$\sum_g w_g \Pr_{\theta_g}(\omega > 1 \mid x_h)$, with $w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$
+for the likelihoods $L_g$ of the alignment, is $\Pr_{\theta_{g_0}}(\omega > 1 \mid x_h)$, the sum
+of the naive empirical Bayes values $p_k f(x_h \mid \omega_k) / \sum_j p_j f(x_h \mid \omega_j)$
+at $\theta_{g_0}$ over the classes $k$ with $\omega_k > 1$, with $a/0$ read as $0$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
@@ -465,8 +537,12 @@ theorem bebSelectedProb_single [DecidableEq G] (M : SiteModel) (D : CodonModelDa
 /-- **With all prior weight on one point, BEB is NEB: mean of ω.** For a site model $M$, codon
 model data $D$, a finite grid of parameter vectors $\theta_g$ and an alignment $X$, if the prior
 weights are $c \ne 0$ at the grid point $g_0$ and $0$ elsewhere, and the likelihood of the
-alignment at $\theta_{g_0}$ is nonzero, the Bayes empirical Bayes posterior mean of $\omega$ at
-every site $h$ is $\sum_k \Pr_{\theta_{g_0}}(k \mid x_h)\,\omega_k(\theta_{g_0})$.
+alignment at $\theta_{g_0}$ is nonzero, then at every site $h$ the average
+$\sum_g w_g \sum_k \Pr_{\theta_g}(k \mid x_h)\,\omega_k(\theta_g)$, with
+$w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$ for the likelihoods $L_g$ of the alignment, is
+$\sum_k \Pr_{\theta_{g_0}}(k \mid x_h)\,\omega_k(\theta_{g_0})$, with
+$\Pr_\theta(k \mid x_h) = p_k f(x_h \mid \omega_k) / \sum_j p_j f(x_h \mid \omega_j)$ at the
+proportions $p_k$ and ratios $\omega_k = \omega_k(\theta)$ of $\theta$ and $a/0$ read as $0$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "Site Models
@@ -482,12 +558,62 @@ end Grid
 
 /-! ### Identification after the likelihood ratio test -/
 
+/-- **Maximized log-likelihood of a site model over its joint fits.** For a site model $M$, codon
+model data $D$ and an alignment $X$ of $n$ codon sites, $\ell = \sup \ell(D', \theta')$, the
+supremum of the log-likelihood of $M$ over the admissible codon model data $D'$ with the tree
+topology, codon frequencies, codon words and amino acids of $D$ and the parameters $\theta'$ in
+the parameter set of $M$ under which every site has positive likelihood, with the supremum of an
+empty set, or of a set unbounded above, read as $0$.
+
+Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
+Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "Site Models
+With Heterogeneous ω Across Sites", which reports the log-likelihood value of each site model at
+its maximum-likelihood estimates. -/
+def jointMaxLogLik (M : SiteModel) (D : CodonModelData Lf ι α) {n : ℕ} (X : Fin n → Lf → ι) :
+    ℝ :=
+  sSup {ℓ | ∃ (D' : CodonModelData Lf ι α) (θ' : Fin M.dim → ℝ),
+    IsJointFit M D X D' θ' ∧ M.logLik D' θ' X = ℓ}
+
+/-- **Likelihood ratio test of two site models over their joint fits.** For site models $M_0$ and
+$M_1$, codon model data $D$, an alignment $X$ of $n$ codon sites and a level $a$, the test rejects
+$M_0$ in favour of $M_1$ when $2(\ell_1 - \ell_0) > c$. Here $\ell_i$ is the supremum of the
+log-likelihood of $M_i$ over the admissible codon model data with the tree topology, codon
+frequencies, codon words and amino acids of $D$ and the parameters in the parameter set of $M_i$
+under which every site has positive likelihood, each model fitted separately, with the supremum of
+an empty set, or of a set unbounded above, read as $0$; and $c$ is the upper critical value at
+level $a$ of the chi-square law whose degrees of freedom are the number of free parameters of
+$M_1$ minus that of $M_0$, read as $0$ when $M_1$ has fewer, with the critical value read as $0$
+for $a \notin (0, 1)$.
+
+Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
+Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
+Adaptive Molecular Evolution Under Models of Codon Substitution", third paragraph (twice the
+log-likelihood difference between the two compared models, $2\Delta\ell$, in a chi-square test
+whose degree of freedom is the difference in the number of free parameters). -/
+def JointLRTRejects (M₀ M₁ : SiteModel) (D : CodonModelData Lf ι α) {n : ℕ}
+    (X : Fin n → Lf → ι) (a : ℝ) : Prop :=
+  MathlibExt.Probability.Statistics.NestedMixtureLRT.ChiSquareLRTRejects (M₁.dim - M₀.dim) a
+    (jointMaxLogLik M₀ D X) (jointMaxLogLik M₁ D X)
+
 /-- **Site identified as positively selected.** For a null site model $M_0$, an alternative site
 model $M_1$, codon model data $D$, a finite grid of parameter vectors $\theta_g$ of $M_1$ with
 prior weights $\pi_g$, an alignment $X$, a level $a$ and a cutoff $c$, site $h$ is identified as
 positively selected when the likelihood ratio test of $M_0$ against $M_1$ at level $a$ rejects
-$M_0$ and the Bayes empirical Bayes posterior probability $\Pr(\omega > 1 \mid X)$ of site $h$
-under $M_1$ exceeds $c$.
+$M_0$ and the Bayes empirical Bayes value $\Pr(\omega > 1 \mid X)$ of site $h$ under $M_1$
+exceeds $c$. The test rejects when $2(\ell_1 - \ell_0)$ exceeds the upper critical value at level
+$a$ of the chi-square law whose degrees of freedom are the number of free parameters of $M_1$
+minus that of $M_0$, with $\ell_0$ and $\ell_1$ the suprema of the log-likelihoods of the two
+models, each over its own parameters, the branch lengths and $\kappa$, with the tree topology,
+codon frequencies, codon words and amino acids of $D$, among the fits under which every site has
+positive likelihood. The supremum of an empty set, or of a set unbounded above, is read as $0$,
+a negative difference of the numbers of free parameters as $0$, and the critical value for
+$a \notin (0, 1)$ as $0$. The value $\Pr(\omega > 1 \mid X)$ is
+$\sum_g w_g \Pr_{\theta_g}(\omega > 1 \mid x_h)$, with
+$w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$ for the likelihoods $L_g$ of the alignment at the
+grid points, $\Pr_{\theta_g}(\omega > 1 \mid x_h)$ the sum of
+$p_k f(x_h \mid \omega_k) / \sum_j p_j f(x_h \mid \omega_j)$ over the classes $k$ with
+$\omega_k > 1$ at the proportions $p_k$ and ratios $\omega_k$ of $\theta_g$, and $a/0$ read as
+$0$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
@@ -499,6 +625,6 @@ parameter is introduced here. -/
 def IsIdentifiedSite (M₀ M₁ : SiteModel) (D : CodonModelData Lf ι α) {G : Type*} [Fintype G]
     (pt : G → Fin M₁.dim → ℝ) (prior : G → ℝ) {n : ℕ} (X : Fin n → Lf → ι) (a c : ℝ)
     (h : Fin n) : Prop :=
-  LRTRejects M₀ M₁ D X a ∧ c < bebSelectedProb M₁ D pt prior X h
+  JointLRTRejects M₀ M₁ D X a ∧ c < bebSelectedProb M₁ D pt prior X h
 
 end Domains.Biology.Phylogenetics.EmpiricalBayesSites
