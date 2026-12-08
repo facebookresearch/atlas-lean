@@ -11,3 +11,4 @@
 - [The `ℓ`-adic cyclotomic character is trivial on inertia at a valuation subring not lying over `ℓ`](ell-adic-cyclotomic-character-eq-one-of-2.md)
 - [The `ℓ`-adic cyclotomic character of a Frobenius at `q` for a valuation subring not lying over `ℓ` is `q`](ell-adic-cyclotomic-character-eq-of-is-f.md)
 - [Dirichlet characters as characters of `Gal(Q̄/ℚ)`](dirichlet-character-comp-kappa.md)
+- [Cyclotomic character and Tate twists](exists-cyclotomic-character-tate-twists.md)

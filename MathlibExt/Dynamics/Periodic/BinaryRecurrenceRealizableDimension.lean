@@ -181,13 +181,19 @@ private theorem recurrence_cast {u : ℕ → ℤ} {B C : ℤ}
   intro n
   simpa only [Int.cast_sub, Int.cast_mul] using congrArg (fun z : ℤ => (z : ZMod p)) (h n)
 
+/-- For a realizable `u`, a prime `p`, `0 < m` and any `k`, the absolute values
+`|u (m * p ^ k - 1)|` and `|u (m - 1)|` agree in `ZMod p`. -/
+private theorem realizable_abs {u : ℕ → ℤ} (hu : Realizable u)
+    {p : ℕ} [Fact p.Prime] {m : ℕ} (hm : 0 < m) (k : ℕ) :
+    ((|u (m * p ^ k - 1)| : ℤ) : ZMod p) = ((|u (m - 1)| : ℤ) : ZMod p) := by
+  simpa only [← Int.natCast_natAbs, Int.cast_natCast] using
+    (ZMod.natCast_eq_natCast_iff _ _ _).mpr (realizable_modEq hu (p := p) hm k)
+
 private theorem realizable_sq {u : ℕ → ℤ} (hu : Realizable u)
     {p : ℕ} [Fact p.Prime] {m : ℕ} (hm : 0 < m) (k : ℕ) :
     (u (m * p ^ k - 1) : ZMod p) ^ 2 = (u (m - 1) : ZMod p) ^ 2 := by
-  have h := (ZMod.natCast_eq_natCast_iff _ _ _).mpr (realizable_modEq hu (p := p) hm k)
-  have hsq (z : ℤ) : (z : ZMod p) ^ 2 = (z.natAbs : ZMod p) ^ 2 := by
-    rcases Int.natAbs_eq z with hz | hz <;> rw [hz] <;> simp
-  rw [hsq, hsq, h]
+  have h := congrArg (fun x : ZMod p => x ^ 2) (realizable_abs hu (p := p) hm k)
+  simpa only [← Int.cast_pow, sq_abs] using h
 
 private theorem exists_jacobi_factor {d : ℤ} {a : ℕ} (h : jacobiSym d a = -1) :
     ∃ p : ℕ, p.Prime ∧ p ∣ a ∧ jacobiSym d p = -1 := by
@@ -331,6 +337,16 @@ private theorem recurrence_mod_inert {B C : ℤ} {u : ℕ → ℤ} (hu : Rec B C
   rw [hb] at h
   linear_combination -h
 
+/-- Let `P Q a : ℤ` and `v : ZMod p` with `P * v = Q` and `v ^ 2 = a ^ 2` in `ZMod p`. If
+`|(P * a) ^ 2 - Q ^ 2| < p`, then `(P * a) ^ 2 = Q ^ 2` over `ℤ`. -/
+private theorem sq_eq_sq_of_large_mod {P Q a : ℤ} {p : ℕ}
+    (hp : ((P * a) ^ 2 - Q ^ 2).natAbs < p) {v : ZMod p}
+    (hmul : (P : ZMod p) * v = Q) (hsq : v ^ 2 = (a : ZMod p) ^ 2) :
+    (P * a) ^ 2 = Q ^ 2 := by
+  apply sub_eq_zero.mp (eq_zero_of_large_mod ⟨p, hp, ?_⟩)
+  push_cast
+  rw [← hmul, mul_pow, mul_pow, hsq, sub_self]
+
 private theorem repeated_initial {B C : ℤ} {u : ℕ → ℤ} (hC : C ≠ 0)
     (hd : disc B C = 0) (hu : Rec B C u) (hreal : Realizable u) :
     2 * u 1 = B * u 0 := by
@@ -374,30 +390,18 @@ private theorem repeated_initial {B C : ℤ} {u : ℕ → ℤ} (hC : C ≠ 0)
   have hq₀ := realizable_sq hreal (p := p) (m := 1) (by decide) 1
   have hq₁ := realizable_sq hreal (p := p) (m := 2) (by decide) 1
   simp only [one_mul, pow_one, Nat.reduceSub] at h₀ hq₀ hq₁
-  have hz : z = 0 := by
-    apply eq_zero_of_large_mod
-    refine ⟨p, by omega, ?_⟩
-    push_cast [z]
-    change (2 * c * (u 0 : ZMod p)) ^ 2 - (b * (t : ZMod p)) ^ 2 = 0
-    have hmul : 2 * c * (u (p - 1) : ZMod p) = b * (t : ZMod p) := by
-      field_simp at h₀
-      linear_combination h₀
-    rw [← hmul, show (2 * c * (u (p - 1) : ZMod p)) ^ 2 =
-        (2 * c) ^ 2 * (u 0 : ZMod p) ^ 2 from by rw [mul_pow, hq₀], mul_pow, sub_self]
-  have hw : w = 0 := by
-    apply eq_zero_of_large_mod
-    refine ⟨p, by omega, ?_⟩
-    push_cast [w]
-    change (4 * c * (u 1 : ZMod p)) ^ 2 - (b ^ 2 * (t : ZMod p)) ^ 2 = 0
-    have hmul : 4 * c * (u (2 * p - 1) : ZMod p) = b ^ 2 * (t : ZMod p) := by
-      field_simp at h₁
-      linear_combination h₁
-    rw [← hmul, show (4 * c * (u (2 * p - 1) : ZMod p)) ^ 2 =
-        (4 * c) ^ 2 * (u 1 : ZMod p) ^ 2 from by rw [mul_pow, hq₁], mul_pow, sub_self]
-  have h0' : 2 * C * u 0 = B * t ∨ 2 * C * u 0 = -(B * t) :=
-    sq_eq_sq_iff_eq_or_eq_neg.mp (sub_eq_zero.mp hz)
-  have h1' : 4 * C * u 1 = B ^ 2 * t ∨ 4 * C * u 1 = -(B ^ 2 * t) :=
-    sq_eq_sq_iff_eq_or_eq_neg.mp (sub_eq_zero.mp hw)
+  have h0' : 2 * C * u 0 = B * t ∨ 2 * C * u 0 = -(B * t) := by
+    refine sq_eq_sq_iff_eq_or_eq_neg.mp
+      (sq_eq_sq_of_large_mod (show z.natAbs < p by omega) ?_ hq₀)
+    push_cast
+    field_simp at h₀
+    linear_combination h₀
+  have h1' : 4 * C * u 1 = B ^ 2 * t ∨ 4 * C * u 1 = -(B ^ 2 * t) := by
+    refine sq_eq_sq_iff_eq_or_eq_neg.mp
+      (sq_eq_sq_of_large_mod (show w.natAbs < p by omega) ?_ hq₁)
+    push_cast
+    field_simp at h₁
+    linear_combination h₁
   have ht₀ : B * u 0 = 2 * t ∨ B * u 0 = -(2 * t) := by
     rcases h0' with he | he
     · left
@@ -487,7 +491,7 @@ private theorem nonsquare_initial {B C : ℤ} {u : ℕ → ℤ} (hC : C ≠ 0)
   have ⟨hr, hs⟩ := root_sq_sub hsum hprod
   have hB := nondeg_real_B_ne_zero hC hD hNondeg
   let t := B * u 0 - u 1
-  let z := (B * t - C * u 0) ^ 2 - (C * u 0) ^ 2
+  let z := (C * u 0) ^ 2 - (B * t - C * u 0) ^ 2
   let w := 2 * C * u 0
   let M := max (max z.natAbs w.natAbs) 2
   have hdabs : ((disc B C).natAbs : ℤ) = disc B C := Int.natAbs_of_nonneg hD.le
@@ -505,14 +509,11 @@ private theorem nonsquare_initial {B C : ℤ} {u : ℕ → ℤ} (hC : C ≠ 0)
   have hm := recurrence_mod_inert hu hp hns'
   have hq := realizable_sq hReal (p := p) (m := 1) (by decide) 1
   simp only [one_mul, pow_one, Nat.reduceSub] at hq
-  have hz : z = 0 := by
-    apply eq_zero_of_large_mod
-    refine ⟨p, by dsimp [M] at hpg; omega, ?_⟩
-    push_cast [z, t]
-    rw [← hm, mul_pow, mul_pow, hq, sub_self]
+  have hz : (C * u 0) ^ 2 = (B * t - C * u 0) ^ 2 :=
+    sq_eq_sq_of_large_mod (show z.natAbs < p by dsimp [M] at hpg; omega)
+      (by push_cast [t]; exact hm) hq
   have hh : B * t * (B * t - 2 * C * u 0) = 0 := by
-    dsimp [z] at hz
-    linear_combination hz
+    linear_combination -hz
   rcases mul_eq_zero.mp hh with ht | h
   · have ht : t = 0 := (mul_eq_zero.mp ht).resolve_left hB
     have h1 : u 1 = B * u 0 := by dsimp [t] at ht; omega
@@ -550,16 +551,12 @@ private theorem nonsquare_initial {B C : ℤ} {u : ℕ → ℤ} (hC : C ≠ 0)
         have hp0 : (u 0 : ℝ) ≤ 0 := by exact_mod_cast h0
         exact_mod_cast (hh' ▸ mul_nonpos_of_nonpos_of_nonneg
           (div_nonpos_of_nonpos_of_nonneg hp0 (sub_pos.mpr hrs).le) hf.le)
-    have habs := realizable_modEq hReal (p := p) (m := 1) (by decide) 1
-    simp only [one_mul, pow_one, Nat.reduceSub] at habs
     have he : (u (p - 1) : ZMod p) = (u 0 : ZMod p) := by
-      have he' := (ZMod.natCast_eq_natCast_iff _ _ _).mpr habs
-      have hi : (((u (p - 1)).natAbs : ℤ) : ZMod p) = (((u 0).natAbs : ℤ) : ZMod p) := by
-        simpa only [Int.cast_natCast] using he'
+      have hi := realizable_abs hReal (p := p) (m := 1) (by decide) 1
+      simp only [one_mul, pow_one, Nat.reduceSub] at hi
       rcases hopp rfl with ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩
-      · rwa [Int.natAbs_of_nonneg h₀, Int.natAbs_of_nonneg h₁] at hi
-      · rw [Int.ofNat_natAbs_of_nonpos h₀, Int.ofNat_natAbs_of_nonpos h₁, Int.cast_neg,
-          Int.cast_neg] at hi
+      · rwa [abs_of_nonneg h₀, abs_of_nonneg h₁] at hi
+      · rw [abs_of_nonpos h₀, abs_of_nonpos h₁, Int.cast_neg, Int.cast_neg] at hi
         exact neg_injective hi
     have hcast0 : (t : ZMod p) = 0 := by rw [ht, Int.cast_zero]
     push_cast [t] at hcast0
@@ -842,11 +839,8 @@ private theorem negative_discriminant_zero {B C : ℤ} {u : ℕ → ℤ} (hC : C
     exact_mod_cast ((hval _ hmp).symm ▸ mul_neg_of_pos_of_neg
       (pow_pos (norm_pos_iff.mpr hα0) _) hk₁)
   have he := mod_prime_sq hp hu hc hdm hm
-  have habs := (ZMod.natCast_eq_natCast_iff _ _ _).mpr (realizable_modEq hReal (p := p) hm 2)
-  have ha' : (((u (m * p ^ 2 - 1)).natAbs : ℤ) : ZMod p) =
-      (((u (m - 1)).natAbs : ℤ) : ZMod p) := by
-    simpa only [Int.cast_natCast] using habs
-  rw [Int.ofNat_natAbs_of_nonpos hsig₁.le, Int.natAbs_of_nonneg hsig₀.le, Int.cast_neg, he] at ha'
+  have ha' := realizable_abs hReal (p := p) hm 2
+  rw [abs_of_neg hsig₁, abs_of_pos hsig₀, Int.cast_neg, he] at ha'
   have h2 := intCast_ne_zero (p := p) (z := 2) (by decide) hp
   have he' : (u (m - 1) : ZMod p) = 0 := by
     apply (mul_eq_zero.mp (show (2 : ZMod p) * (u (m - 1) : ZMod p) = 0 by
