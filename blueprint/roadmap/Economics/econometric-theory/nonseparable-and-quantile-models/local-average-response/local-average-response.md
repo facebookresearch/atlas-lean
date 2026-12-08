@@ -20,13 +20,11 @@ $$
 
 In panel or group data, $z$ may be a function of the regressors of all members of the group, as when the distribution of a family effect given the siblings' regressors does not depend on their order (exchangeability).
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 None: the definition uses only standard probability and linear-algebra notation (random variables, conditional distributions and expectations, Euclidean vectors).
 
-Proof prerequisites:
+## Proof depends on
 
 None: this page defines objects and states no result that needs a proof.
 
