@@ -57,12 +57,13 @@ private theorem geomSum_sub_natCast_mem_maximalIdeal {A : Type u}
 
 /-- Tame torsion vanishes in principal units: if `u ≡ 1` modulo the
 maximal ideal of a local ring, `n` is a unit, and `u ^ n = 1`, then
-`u = 1`. The cofactor `1 + u + … + u ^ (n-1)` is congruent to the unit
-`n`, hence a unit, and it annihilates `u - 1`. -/
+`u = 1`. -/
 public theorem eq_one_of_pow_eq_one_of_sub_one_mem_maximalIdeal
     {A : Type u} [CommRing A] [IsLocalRing A] {u : A}
     (hu : u - 1 ∈ maximalIdeal A) {n : ℕ} (hn : IsUnit (n : A))
     (hun : u ^ n = 1) : u = 1 := by
+  -- The cofactor `1 + u + … + u ^ (n-1)` is congruent to the unit `n`, hence a unit, and it
+  -- annihilates `u - 1`.
   have hfact : (u - 1) * (∑ i ∈ Finset.range n, u ^ i) = 0 := by
     rw [mul_comm, geom_sum_mul, hun, sub_self]
   have hcof : IsUnit (∑ i ∈ Finset.range n, u ^ i) := by

@@ -17,7 +17,6 @@ Algebras over commutative rings: étale algebras and the trace form, norm and tr
 - [Point derivations](point-derivations/README.md)
 - [Pushouts of algebras](pushouts-of-algebras/README.md)
 - [Relative exterior forms under formally étale scalar extension](relative-exterior-forms-under-formally-tale-scal/README.md)
-- [Smooth and formally smooth algebras](smooth-and-formally-smooth-algebras-2/README.md)
 - [Tensor products of reduced algebras and domains](tensor-products-of-reduced-algebras-and-domains/README.md)
 - [The algebraic de Rham differential on exterior powers](the-algebraic-de-rham-differential-on-exterior-p/README.md)
 - [The differential of Kähler one-forms](the-differential-of-k-hler-one-forms/README.md)
