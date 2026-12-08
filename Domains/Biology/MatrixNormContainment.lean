@@ -94,18 +94,6 @@ private theorem norm_mulVec_le_of_entrywise {ι : Type*} [Fintype ι] [Decidable
     _ ≤ inducedLpNorm q A * ‖toLp q (fun j => |v j|)‖ := norm_mulVec_le q A _
     _ = inducedLpNorm q A * ‖toLp q v‖ := by rw [norm_toLp_abs]
 
-private theorem geometric_bound (t₀ : ℕ) (c : ℝ) (hc : 0 ≤ c) (f : ℕ → ℝ)
-    (hstep : ∀ t, t₀ ≤ t → f (t + 1) ≤ c * f t) (t : ℕ) (ht : t₀ ≤ t) :
-    f t ≤ c ^ (t - t₀) * f t₀ := by
-  induction t, ht using Nat.le_induction with
-  | base => simp
-  | succ t ht ih =>
-    rw [Nat.succ_sub ht, pow_succ]
-    calc
-      f (t + 1) ≤ c * f t := hstep t ht
-      _ ≤ c * (c ^ (t - t₀) * f t₀) := mul_le_mul_of_nonneg_left ih hc
-      _ = c ^ (t - t₀) * c * f t₀ := by ring
-
 /-- **Matrix-norm condition for epidemic containment along a trajectory.** In the infected
 subsystem of the discrete-time network SIQHDR model, suppose the transition matrices
 `A(t) = 1 + Ψ(t)` have induced ℓq norm at most a constant `c < 1` for every `t ≥ t₀`.
@@ -221,7 +209,16 @@ public theorem containment_of_inducedLpNorm_le
       (fun i j => (hentry t ht i j).1) (fun i j => (hentry t ht i j).2) (δI t)).trans
       (mul_le_mul_of_nonneg_right (hcontract t ht) (norm_nonneg _))
   intro t ht
-  exact ⟨geometric_bound t₀ c hc0.1 (fun t => ‖toLp q (I t)‖) hstepI t ht,
-    geometric_bound t₀ c hc0.1 (fun t => ‖toLp q (δI t)‖) hstepδI t ht⟩
+  constructor
+  · simpa only [Nat.add_sub_cancel' ht, Nat.add_zero] using
+      (le_geom (u := fun k => ‖toLp q (I (t₀ + k))‖) hc0.1 (t - t₀)
+        (fun k _ => by
+          simpa only [Nat.add_assoc] using
+            hstepI (t₀ + k) (Nat.le_add_right t₀ k)))
+  · simpa only [Nat.add_sub_cancel' ht, Nat.add_zero] using
+      (le_geom (u := fun k => ‖toLp q (δI (t₀ + k))‖) hc0.1 (t - t₀)
+        (fun k _ => by
+          simpa only [Nat.add_assoc] using
+            hstepδI (t₀ + k) (Nat.le_add_right t₀ k)))
 
 end WantedExt.Biology.MatrixNormContainmentWanted
