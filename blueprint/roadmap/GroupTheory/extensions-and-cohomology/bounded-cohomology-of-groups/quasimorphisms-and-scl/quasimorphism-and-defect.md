@@ -8,15 +8,13 @@ $$
 D(\phi) = \sup_{g, h \in G} \bigl|\phi(gh) - \phi(g) - \phi(h)\bigr|,
 $$
 
-is finite ($D(\phi) < \infty$). The real vector space of all quasimorphisms on $G$ is denoted $Q(G)$.
+taken in $[0, \infty]$ so that the supremum always exists, is finite ($D(\phi) < \infty$). The real vector space of all quasimorphisms on $G$ is denoted $Q(G)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group](../../../group-basics/group.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
