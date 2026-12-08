@@ -210,8 +210,9 @@ structure BoundaryFormCalculus (n : ℕ) [NeZero n] (M : Type*) [TopologicalSpac
     ∀ w : Fin k → EuclideanSpace ℝ (Fin n), (∀ r, w r 0 = 0) →
       coordinateWedge i w = 0
 
-/-- Real differential forms on a smooth positive-dimensional manifold with smooth boundary:
-coefficient continuity is relative, and `C¹` means local restriction of ambient `C¹` functions.
+/-- **Calculus of real differential forms up to a smooth boundary.** Real differential forms on
+a smooth positive-dimensional manifold with smooth boundary: coefficient continuity is
+relative, and `C¹` means local restriction of ambient `C¹` functions.
 These definitions are independent of smooth boundary coordinates and give the usual interior
 notions. For a `C¹` form `α = ∑_I a_I du_I`, the coordinate formula
 `dα = ∑_{I,j} (∂ⱼ a_I) duⱼ ∧ du_I` is extension-independent, agrees in every chart, and defines
