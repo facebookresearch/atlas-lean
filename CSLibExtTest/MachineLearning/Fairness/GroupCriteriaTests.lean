@@ -184,6 +184,191 @@ example : ¬ law.ClassBalance score true := by
   change 0 < uniform ((fun _ : ℝ => ()) ⁻¹' {()} ∩ (fun _ : ℝ => false) ⁻¹' {true}) at hm
   simp at hm
 
+/-! ### A law in which the label does not determine the group -/
+
+-- The positive label holds on `[0, 1/4] ∪ (1/2, 3/4]`, so each group/label cell has mass `1/4`.
+private def quarterSet : Set ℝ := Iic (1 / 4 : ℝ) ∪ Ioc (1 / 2) (3 / 4)
+
+private theorem measurableSet_quarterSet : MeasurableSet quarterSet :=
+  measurableSet_Iic.union measurableSet_Ioc
+
+open Classical in
+private def quarterLabel : ℝ → Bool := quarterSet.piecewise (fun _ => true) (fun _ => false)
+
+private theorem measurable_quarterLabel : Measurable quarterLabel :=
+  measurable_const.piecewise measurableSet_quarterSet measurable_const
+
+private theorem quarterLabel_true : quarterLabel ⁻¹' {true} = quarterSet := by
+  ext x
+  by_cases hx : x ∈ quarterSet <;> simp [quarterLabel, Set.piecewise, hx]
+
+private theorem quarterLabel_false : quarterLabel ⁻¹' {false} = quarterSetᶜ := by
+  ext x
+  by_cases hx : x ∈ quarterSet <;> simp [quarterLabel, Set.piecewise, hx]
+
+private theorem uniform_Ioc (a b : ℝ) (ha : 0 ≤ a) (hb : b ≤ 1) :
+    uniform (Ioc a b) = ENNReal.ofReal (b - a) := by
+  have h : Ioc a b ∩ Icc 0 1 = Ioc a b := by
+    ext x
+    simp only [mem_inter_iff, mem_Ioc, mem_Icc]
+    constructor
+    · rintro ⟨hx, _⟩
+      exact hx
+    · rintro ⟨hx₁, hx₂⟩
+      exact ⟨⟨hx₁, hx₂⟩, by linarith, by linarith⟩
+  rw [uniform, Measure.restrict_apply measurableSet_Ioc, h, Real.volume_Ioc]
+
+private theorem uniform_lowerQuarter : uniform (Iic (1 / 4 : ℝ)) = ENNReal.ofReal (1 / 4) := by
+  have h : Iic (1 / 4 : ℝ) ∩ Icc 0 1 = Icc 0 (1 / 4) := by
+    ext x
+    simp only [mem_inter_iff, mem_Iic, mem_Icc]
+    constructor
+    · rintro ⟨hx, hx₀, _⟩
+      exact ⟨hx₀, hx⟩
+    · rintro ⟨hx₀, hx⟩
+      exact ⟨hx, hx₀, by linarith⟩
+  rw [uniform, Measure.restrict_apply measurableSet_Iic, h, Real.volume_Icc, sub_zero]
+
+private theorem uniform_upperQuarter : uniform (Ioi (3 / 4 : ℝ)) = ENNReal.ofReal (1 / 4) := by
+  have h : Ioi (3 / 4 : ℝ) ∩ Icc 0 1 = Ioc (3 / 4) 1 := by
+    ext x
+    simp only [mem_inter_iff, mem_Ioi, mem_Icc, mem_Ioc]
+    constructor
+    · rintro ⟨hx, _, hx₁⟩
+      exact ⟨hx, hx₁⟩
+    · rintro ⟨hx, hx₁⟩
+      exact ⟨hx, by linarith, hx₁⟩
+  rw [uniform, Measure.restrict_apply measurableSet_Ioi, h, Real.volume_Ioc]
+  norm_num
+
+private theorem uniform_quarterSet : uniform quarterSet = ENNReal.ofReal (1 / 2) := by
+  have hd : Disjoint (Iic (1 / 4 : ℝ)) (Ioc (1 / 2) (3 / 4)) :=
+    Set.disjoint_left.2 fun x h₁ h₂ =>
+      absurd (mem_Iic.1 h₁) (not_le.2 (by linarith [(mem_Ioc.1 h₂).1]))
+  rw [quarterSet, measure_union hd measurableSet_Ioc, uniform_lowerQuarter,
+    uniform_Ioc (1 / 2) (3 / 4) (by norm_num) (by norm_num), ← ENNReal.ofReal_add] <;> norm_num
+
+private theorem cell_tt : Iic (1 / 2 : ℝ) ∩ quarterSet = Iic (1 / 4) := by
+  ext x
+  simp only [quarterSet, mem_inter_iff, mem_union, mem_Iic, mem_Ioc]
+  constructor
+  · rintro ⟨h₁, h₂ | ⟨h₃, _⟩⟩
+    · exact h₂
+    · linarith
+  · intro h
+    exact ⟨by linarith, Or.inl h⟩
+
+private theorem cell_tf : Iic (1 / 2 : ℝ) ∩ quarterSetᶜ = Ioc (1 / 4) (1 / 2) := by
+  ext x
+  simp only [quarterSet, mem_inter_iff, mem_compl_iff, mem_union, mem_Iic, mem_Ioc, not_or]
+  constructor
+  · rintro ⟨h₁, h₂, _⟩
+    exact ⟨not_le.1 h₂, h₁⟩
+  · rintro ⟨h₁, h₂⟩
+    exact ⟨h₂, not_le.2 h₁, fun ⟨h₃, _⟩ => absurd h₂ (not_le.2 h₃)⟩
+
+private theorem cell_ft : Ioi (1 / 2 : ℝ) ∩ quarterSet = Ioc (1 / 2) (3 / 4) := by
+  ext x
+  simp only [quarterSet, mem_inter_iff, mem_union, mem_Ioi, mem_Iic, mem_Ioc]
+  constructor
+  · rintro ⟨h₁, h₂ | h₂⟩
+    · exact absurd h₂ (not_le.2 (by linarith))
+    · exact h₂
+  · intro h
+    exact ⟨h.1, Or.inr h⟩
+
+private theorem cell_ff : Ioi (1 / 2 : ℝ) ∩ quarterSetᶜ = Ioi (3 / 4) := by
+  ext x
+  simp only [quarterSet, mem_inter_iff, mem_compl_iff, mem_union, mem_Ioi, mem_Iic, mem_Ioc,
+    not_or]
+  constructor
+  · rintro ⟨h₁, _, h₃⟩
+    exact not_le.1 fun h => h₃ ⟨h₁, h⟩
+  · intro h
+    exact ⟨by linarith, not_le.2 (by linarith), fun ⟨_, h₄⟩ => absurd h₄ (not_le.2 h)⟩
+
+private def fourCells : GroupLabelLaw ℝ Bool where
+  measure := uniform
+  isProbability := inferInstance
+  group := halfFlag
+  label := quarterLabel
+  measurable_group := measurable_halfFlag
+  measurable_label := measurable_quarterLabel
+  group_pos := twoGroups.group_pos
+
+private theorem fourCells_cell (a y : Bool) :
+    fourCells.measure (fourCells.classCell a y) = ENNReal.ofReal (1 / 4) := by
+  change uniform (halfFlag ⁻¹' {a} ∩ quarterLabel ⁻¹' {y}) = _
+  cases a <;> cases y
+  · rw [halfFlag_false, quarterLabel_false, cell_ff, uniform_upperQuarter]
+  · rw [halfFlag_false, quarterLabel_true, cell_ft,
+      uniform_Ioc (1 / 2) (3 / 4) (by norm_num) (by norm_num)]
+    norm_num
+  · rw [halfFlag_true, quarterLabel_false, cell_tf,
+      uniform_Ioc (1 / 4) (1 / 2) (by norm_num) (by norm_num)]
+    norm_num
+  · rw [halfFlag_true, quarterLabel_true, cell_tt, uniform_lowerQuarter]
+
+-- Predicting the group fails equalized odds once the label does not determine the group.
+example : ¬ fourCells.EqualizedOdds halfFlag := by
+  rintro ⟨_, h⟩
+  have hpos : 0 < uniform (quarterLabel ⁻¹' {true}) := by
+    rw [quarterLabel_true, uniform_quarterSet]
+    exact ENNReal.ofReal_pos.mpr (by norm_num)
+  have hI := (h true hpos).measure_inter_preimage_eq_mul {true} {true}
+    (measurableSet_singleton true) (measurableSet_singleton true)
+  change ProbabilityTheory.cond uniform (quarterLabel ⁻¹' {true})
+      (halfFlag ⁻¹' {true} ∩ halfFlag ⁻¹' {true}) =
+    ProbabilityTheory.cond uniform (quarterLabel ⁻¹' {true}) (halfFlag ⁻¹' {true}) *
+      ProbabilityTheory.cond uniform (quarterLabel ⁻¹' {true}) (halfFlag ⁻¹' {true}) at hI
+  rw [inter_self, quarterLabel_true, halfFlag_true,
+    ProbabilityTheory.cond_apply measurableSet_quarterSet, uniform_quarterSet,
+    inter_comm quarterSet, cell_tt, uniform_lowerQuarter] at hI
+  have hr := congrArg ENNReal.toReal hI
+  simp only [ENNReal.toReal_mul, ENNReal.toReal_inv] at hr
+  rw [ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 2),
+    ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 4)] at hr
+  norm_num at hr
+
+-- A constant score is balanced for both labels; the conditional means are compared.
+example (y : Bool) : fourCells.ClassBalance (fun _ => halfScore) y := by
+  have hpos (a : Bool) : 0 < fourCells.measure (fourCells.classCell a y) := by
+    rw [fourCells_cell]
+    exact ENNReal.ofReal_pos.mpr (by norm_num)
+  refine ⟨measurable_const, hpos, fun a b => ?_⟩
+  have ha := cond_isProbabilityMeasure (hpos a).ne'
+  have hb := cond_isProbabilityMeasure (hpos b).ne'
+  simp
+
+private def groupScore (x : ℝ) : Set.Icc (0 : ℝ) 1 :=
+  if halfFlag x then oneScore else ⟨0, le_rfl, zero_le_one⟩
+
+private theorem measurable_groupScore : Measurable groupScore :=
+  Measurable.ite (measurable_halfFlag (measurableSet_singleton true)) measurable_const
+    measurable_const
+
+-- The score `1` on group `true` and `0` on group `false` is not balanced for either label.
+example (y : Bool) : ¬ fourCells.ClassBalance groupScore y := by
+  rintro ⟨_, hpos, heq⟩
+  have hcell (a : Bool) : MeasurableSet (fourCells.classCell a y) :=
+    (measurable_halfFlag (measurableSet_singleton a)).inter
+      (measurable_quarterLabel (measurableSet_singleton y))
+  have hone : (fun ω => (groupScore ω : ℝ)) =ᵐ[ProbabilityTheory.cond fourCells.measure
+      (fourCells.classCell true y)] fun _ => 1 :=
+    ae_cond_of_forall_mem (hcell true) fun x hx => by
+      have hxt : halfFlag x = true := hx.1
+      simp [groupScore, hxt, oneScore]
+  have hzero : (fun ω => (groupScore ω : ℝ)) =ᵐ[ProbabilityTheory.cond fourCells.measure
+      (fourCells.classCell false y)] fun _ => 0 :=
+    ae_cond_of_forall_mem (hcell false) fun x hx => by
+      have hxf : halfFlag x = false := hx.1
+      simp [groupScore, hxf]
+  have h₁ := cond_isProbabilityMeasure (hpos true).ne'
+  have h₀ := cond_isProbabilityMeasure (hpos false).ne'
+  have h := heq true false
+  rw [integral_congr_ae hone, integral_congr_ae hzero] at h
+  simp at h
+
 end
 
 end Cslib.MachineLearning.Fairness
