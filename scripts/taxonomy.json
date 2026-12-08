@@ -25962,6 +25962,7 @@
   "WantedExt/Biology/TraceNormalizedWishartWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
   "WantedExt/Biology/TracingDelayWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Branching-process approximation of early epidemics"},
   "WantedExt/Biology/TractorRegressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
+  "WantedExt/Biology/TraitInvasionSpeedWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/TransEthnicFineMappingWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/TransferEntropyDelayWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
   "WantedExt/Biology/TransientBirthDeathOccupationWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
