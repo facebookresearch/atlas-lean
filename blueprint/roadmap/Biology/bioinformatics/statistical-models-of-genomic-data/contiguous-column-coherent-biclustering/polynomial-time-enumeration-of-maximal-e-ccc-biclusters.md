@@ -4,7 +4,7 @@
 
 $$|N(e,S)| = \sum_{i=0}^{e}\binom{|S|}{i}(|\Sigma|-1)^i = O\big(|S|^e|\Sigma|^e\big)$$
 
-elements. In a discretized expression matrix with rows $R$ and columns $C$, an *$e$-CCC-bicluster* is a set of rows $I$ and contiguous columns $J$ together with a pattern $S$ of length $|J|$ such that the string of every row of $I$ on $J$ lies in $N(e,S)$. Maximality is defined as for exact [CCC-biclusters](maximal-ccc-biclusters-and-maxnodes-of-a-generalized-suffix-tree.md): row-, left- and right-maximal, with no other $e$-CCC-bicluster properly containing it.
+elements. In a discretized expression matrix with rows $R$ and columns $C$, an *$e$-CCC-bicluster* is a set of rows $I$ and contiguous columns $J$ together with a pattern $S$ of length $|J|$ such that the string of every row of $I$ on $J$ lies in $N(e,S)$. Maximality is defined as for exact [CCC-biclusters](right-and-row-maximal-ccc-biclusters-as-nodes.md): row-, left- and right-maximal, with no other $e$-CCC-bicluster properly containing it.
 
 **Theorem.** All maximal $e$-CCC-biclusters, optionally subject to minimum numbers of rows and columns, can be found and reported in time
 
@@ -18,7 +18,9 @@ The algorithm spells candidate patterns (models) over the transformed alphabet a
 
 ## Depends on
 
-- [Maximal CCC-biclusters correspond to MaxNodes of a generalized suffix tree](maximal-ccc-biclusters-and-maxnodes-of-a-generalized-suffix-tree.md)
+- [Right- and row-maximal CCC-biclusters as nodes](right-and-row-maximal-ccc-biclusters-as-nodes.md)
+- [Left-maximality of CCC-biclusters and MaxNodes](left-maximality-of-ccc-biclusters-and-maxnodes.md)
+- [Maximal CCC-biclusters correspond to MaxNodes](maximal-ccc-biclusters-correspond-to-maxnodes.md)
 
 ## Sources
 
