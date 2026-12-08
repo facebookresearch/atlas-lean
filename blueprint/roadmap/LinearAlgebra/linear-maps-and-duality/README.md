@@ -17,3 +17,4 @@ Vector spaces and modules, linear maps and their invariants such as trace, dual 
 - [Linear reflections](linear-reflections/README.md)
 - [Rank of a linear map](rank-of-a-linear-map/README.md)
 - [Exactness of 0 → ℤ → ℤ → ℤ/ℓ → 0](integral-coefficient-sequence-exact.md)
+- [T-invariant subspace of a linear operator T on a vector space V, and the restriction T_W](invariant-subspace.md)

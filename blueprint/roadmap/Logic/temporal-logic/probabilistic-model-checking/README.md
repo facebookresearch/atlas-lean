@@ -3,6 +3,14 @@
 Model checking of discrete-time Markov chains and Markov decision processes: reachability probabilities and their computation by graph analysis, linear programming and value iteration, and the logic PCTL.
 
 - [Discrete-time Markov chains](discrete-time-markov-chains.md)
+- [MDP](mdp.md)
+- [Weight](weight.md)
+- [Legal](legal.md)
+- [History](history.md)
+- [Adversary](adversary.md)
+- [Memoryless](memoryless.md)
+- [Infinite Path](infinite-path-2.md)
+- [Encode](encode.md)
 - [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
 - [End components](end-components.md)
 - [Reward structures](reward-structures.md)
