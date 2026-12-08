@@ -25419,6 +25419,7 @@
   "WantedExt/Biology/CapillaryBloodOxygenWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/CaseControlCalibrationWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/CaseReproductionNumberWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
+  "WantedExt/Biology/Cdc42BulkSurfaceWanted": {"to": "Biology/pattern-formation", "title": "Wave-pinning and local perturbation analysis"},
   "WantedExt/Biology/CellECMViscoelasticWanted": {"to": "Biology/pattern-formation", "title": "Mechanochemical models of pattern formation"},
   "WantedExt/Biology/CensoredClusterLikelihoodWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/ChainBinomialSEIRWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
