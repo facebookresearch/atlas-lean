@@ -1,0 +1,74 @@
+{
+  "source_scope": "Baer groups, algebra-section splitting and fixed-framing criteria",
+  "source_origin": "General MathlibExt APIs and integral clients",
+  "producer_source_revision": "7a2ee22a2f2259cf46854223fea6f8e7a0ccd07f",
+  "producer_source_revision_publication": "pending",
+  "client_origin": "MathlibExtTest semantic regressions",
+  "actual_public_parent": {
+    "PR": 28606,
+    "head": "674e4716e3d1f1a5e8dd6b38fd1054fd907edcb5",
+    "branch": "codex/framed-square-zero-extensions-baer-addition-20261208"
+  },
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerAssociativity.lean",
+      "sha256": "0df96968355852e466b3480430d5eed7f1848130dcbaf89fa3ba68a5391f7293",
+      "bytes": 44280,
+      "lines": 885,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerGroup.lean",
+      "sha256": "0274fda14f7f2b2d99ec9e2308e8af1a0907f8d16e8fc272676abe8e4b5fb1eb",
+      "bytes": 3096,
+      "lines": 90,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerLaws.lean",
+      "sha256": "fe571c5d705444f17a3691bb4d0f9b5ef99ec321ba86c5b9fb0936fd21bf4433",
+      "bytes": 27470,
+      "lines": 600,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/NegationReframing.lean",
+      "sha256": "80a6faf3be368ee61f734164f91000c7861186563e13380e395d1ce41bdc9902",
+      "bytes": 2004,
+      "lines": 59,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Nontriviality.lean",
+      "sha256": "fa6fe8e55315f0112ba878dd5f71d1c8d6cfe65c8a27eef2f7580899c5cafd6e",
+      "bytes": 2971,
+      "lines": 74,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Splitting.lean",
+      "sha256": "630dbaf5837181225d2af38f3bd504e34c8a8f0e53ac3bae6346cc670dba212d",
+      "bytes": 8193,
+      "lines": 185,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroZModFourBaerGroup.lean",
+      "sha256": "f3699816e847cc4da12e483eaf99070a4c438f3c5ca6157a91008d7ef2a5e78b",
+      "bytes": 2426,
+      "lines": 65,
+      "role": "client"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroZModNineBaerInverse.lean",
+      "sha256": "6bf86835134e5f34d7f0f4969918a272d3b819618be75d4025e003342d27f5e4",
+      "bytes": 6286,
+      "lines": 156,
+      "role": "client"
+    }
+  ],
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Graph": "new",
+  "Native": "UNPERFORMED",
+  "compiled_acceptance": false
+}
