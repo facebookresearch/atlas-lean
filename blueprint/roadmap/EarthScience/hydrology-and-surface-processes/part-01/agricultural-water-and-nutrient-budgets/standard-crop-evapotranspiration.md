@@ -2,10 +2,10 @@
 
 A reference evapotranspiration rate measures atmospheric demand on one standardized grass surface. A particular crop uses water differently. FAO-56 handles this by scaling the reference rate with a dimensionless crop coefficient that bundles the crop's differences from the reference surface.
 
-Fix one field and one time step, with constant representative $K_c$ and reference ET rate on that step. Let $\mathrm{ET}_o$ be a supplied real [reference evapotranspiration](reference-evapotranspiration.md) rate for that field and period, in mm/day, with $\mathrm{ET}_o \ge 0$. Let $K_c$ be a crop coefficient for the same crop, field and period, dimensionless, with $K_c \ge 0$. The **standard crop evapotranspiration** is the function $\mathrm{ET}_c : [0,\infty) \times [0,\infty) \to [0,\infty)$ given by
+Fix one field and one time step, with constant representative $K_c$ and reference ET rate on that step. Let $\mathrm{ET}_o$ be a supplied real [reference evapotranspiration](reference-evapotranspiration.md) rate for that field and period, in mm/day, with $\mathrm{ET}_o \ge 0$. Let $K_c$ be a crop coefficient for the same crop, field and period, dimensionless, with $K_c \ge 0$. Under the following standard conditions, the **standard crop evapotranspiration** for these inputs is the nonnegative rate given by
 
 $$
-\mathrm{ET}_c(\mathrm{ET}_o, K_c) = K_c \, \mathrm{ET}_o ,
+\mathrm{ET}_c = K_c\,\mathrm{ET}_o,
 $$
 
 with value in mm/day, read as a depth of water per unit field area per day. The assumptions are:
