@@ -21,12 +21,15 @@ namespace WantedExt.Biology.SingleMarkerIBDLodWanted
 
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
 
-/-- Individuals are ordered; the two alleles within a genotype are unordered. -/
+/-- The three unordered genotypes `AA`, `AB` and `BB` at a diallelic marker with alleles A and B;
+the two alleles within a genotype are unordered. -/
 inductive Genotype
   | AA | AB | BB
   deriving DecidableEq
 
-/-- `true` denotes allele A and `false` denotes allele B. -/
+/-- **Genotype of an allele pair.** The unordered genotype of an ordered pair of alleles, where
+`true` denotes allele A and `false` denotes allele B: `(true, true)` gives `AA`, `(false, false)`
+gives `BB`, and a mixed pair gives `AB`. -/
 def genotype (a : Bool × Bool) : Genotype :=
   match a with
   | (true, true) => .AA
@@ -51,7 +54,9 @@ noncomputable def observedAlleles (p error : PMF Bool) : PMF Bool :=
 noncomputable def ibdAlleles (p : PMF Bool) : PMF ((Bool × Bool) × (Bool × Bool)) :=
   (offspring (iidGenotype p)).bind fun a => p.map fun b => ((a.1, a.2), (a.1, b))
 
-/-- The IBD1 law has three independent ancestral draws and equal shared copies. -/
+/-- For alleles `a`, `b`, `c` and `d`, `ibdAlleles p` gives the first individual the ordered allele
+pair `(a, b)` and the second `(c, d)` with probability `p a * p b * p d` when `a = c`, and `0`
+otherwise. -/
 theorem ibdAlleles_apply (p : PMF Bool) (a b c d : Bool) :
     ibdAlleles p ((a, b), (c, d)) =
       if a = c then p a * p b * p d else 0 := by
@@ -89,7 +94,10 @@ noncomputable def nonIBDProbability (p error : PMF Bool) (g h : Genotype) : ℝ 
 def errorCount (m : (Bool × Bool) × (Bool × Bool)) : ℕ :=
   m.1.1.toNat + m.1.2.toNat + m.2.1.toNat + m.2.2.toNat
 
-/-- The weight of one specified pattern, without a binomial coefficient. -/
+/-- `ε ^ j * (1 - ε) ^ (4 - j)`: the probability of one specified pattern of `j` allele errors among
+the four observed alleles of a pair, each allele miscalled independently with probability `ε` (no
+binomial coefficient). The exponent `4 - j` is natural-number subtraction, so for `j > 4` the value
+is `ε ^ j`. -/
 def patternWeight (ε : ℝ) (j : ℕ) : ℝ := ε ^ j * (1 - ε) ^ (4 - j)
 
 /-- Each of the two allele calls may be missing. -/
@@ -99,7 +107,10 @@ def calledGenotype : AlleleCalls → Option Genotype
   | (some a, some b) => some (genotype (a, b))
   | _ => none
 
-/-- The neutral likelihood ratio implements the missing-marker convention. -/
+/-- For two individuals' allele calls `g` and `h` with all four calls present, the probability of
+their observed genotype pair when they share one allele identical by descent, divided by its
+probability when they share none, with alleles drawn from `p` and each miscalled independently with
+law `error`; the ratio is `1` when any call is missing, and `0` when the denominator is `0`. -/
 noncomputable def likelihoodRatio (p error : PMF Bool) (g h : AlleleCalls) : ℝ :=
   match calledGenotype g, calledGenotype h with
   | some x, some y => ibdProbability p error x y / nonIBDProbability p error x y
@@ -109,7 +120,20 @@ noncomputable def likelihoodRatio (p error : PMF Bool) (g h : AlleleCalls) : ℝ
 noncomputable def logLikelihoodRatio (r : ℝ) : WithBot ℝ :=
   if r = 0 then ⊥ else (Real.logb 10 r : WithBot ℝ)
 
-/-- Probability identities for the generative model, rather than a definition of its masses. -/
+/-- For an allele law `p` with `a = p true`, `b = p false` (alleles A and B) and an error law
+`error` with `ε = error true` and `e j = ε ^ j * (1 - ε) ^ (4 - j)`: `a + b = 1` and `0 ≤ ε ≤ 1`;
+the error-added frequency of B is `f_B = (1 - ε) * b + ε * (1 - b) = b * (1 - 2 * ε) + ε`, so
+`b = (f_B - ε) / (1 - 2 * ε)` when `1 - 2 * ε ≠ 0`; a pattern of `j` errors among a pair's four
+observed alleles has probability `e j`; without errors, the IBD genotype-pair probabilities are
+`a ^ 3` for (AA, AA), `a ^ 2 * b` for (AA, AB), `a * b` for (AB, AB), `0` for (AA, BB), `a * b ^ 2`
+for (AB, BB) and `b ^ 3` for (BB, BB); with errors they are
+`e 0 * a ^ 3 + 2 * e 1 * a ^ 2 * b + e 2 * a * b + 2 * e 3 * a * b ^ 2 + e 4 * b ^ 3` for (AA, AA),
+`e 0 * a ^ 2 * b + (e 1 + 3 * e 2) * a * b + 2 * e 1 * a ^ 3 + e 3 * (a * b + 2 * b ^ 3) + e 4 * a *
+b ^ 2` for (AA, AB), `(e 1 + e 2 + e 3) * a * b + e 2 * (a ^ 3 + b ^ 3)` for (AA, BB) and
+`(e 0 + 4 * e 1 + 2 * e 2 + 4 * e 3 + e 4) * a * b + 4 * e 2 * (a ^ 3 + b ^ 3)` for (AB, AB), and
+they are unchanged when the two individuals are swapped, or when the allele labels are exchanged in
+both genotypes and in `p`; the observed genotype probabilities are `f_A ^ 2`, `2 * f_A * f_B` and
+`f_B ^ 2`, and a pair's non-IBD probability is the product of its two genotype probabilities. -/
 structure ModelIdentities (p error : PMF Bool) : Prop where
   frequencies_sum : frequency p true + frequency p false = 1
   error_bounds : 0 ≤ frequency error true ∧ frequency error true ≤ 1
@@ -179,7 +203,13 @@ structure ModelIdentities (p error : PMF Bool) : Prop where
 
 abbrev Score := PMF Bool → PMF Bool → AlleleCalls → AlleleCalls → WithBot ℝ
 
-/-- Zero denominator events have no specified score; a zero numerator has score minus infinity. -/
+/-- A score `lod` satisfies these identities when, for every allele law `p`, error law `error` and
+allele calls `g` and `h`: the score is `0` if any call is missing; if both genotypes are called and
+their IBD and non-IBD probabilities are both positive, it is the base-ten logarithm of their ratio;
+if the IBD probability is `0` and the non-IBD probability is positive, it is minus infinity; and for
+finitely many markers whose called genotype pairs all have positive non-IBD probability, the sum of
+the scores is the base-ten logarithm of the product of the markers' likelihood ratios, or minus
+infinity when that product is `0`. A zero non-IBD probability leaves the score unspecified. -/
 structure ScoreIdentities (lod : Score) : Prop where
   missing : ∀ (p error : PMF Bool) (g h : AlleleCalls),
     calledGenotype g = none ∨ calledGenotype h = none → lod p error g h = 0
