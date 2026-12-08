@@ -352,17 +352,18 @@ private theorem home_equations {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Visit-and-return SIR linearization and reproduction number.** Regions are finite and
 nonempty, rates are nonnegative, and `κ = γ + μ + δ > 0`. The disease-free state is
-`(S*, 0, 0)`, with positive population in every location and stationary susceptible equations.
-Thus `N* = S*`. The infected Jacobian is `F - V`; the location blocks of `F` have identical
-columns and rank at most one (exactly one when their column vector is nonzero). The transition
-matrix has nonpositive off-diagonal entries and column sums `κ`, is a nonsingular M-matrix,
-and has an entrywise nonnegative inverse. Its next-generation reproduction number is
-`ρ(F V⁻¹)`.
+`(S*, 0, 0)`, with every entry of `S*` nonnegative, positive population in every location and
+stationary susceptible equations. Thus `N* = S*`. The infected Jacobian is `F - V`; the location
+blocks of `F` have identical columns and rank at most one (exactly one when their column vector is
+nonzero). The transition matrix has nonpositive off-diagonal entries and column sums `κ`, is a
+nonsingular M-matrix, and has an entrywise nonnegative inverse. Its next-generation reproduction
+number is `ρ(F V⁻¹)`.
 
-With no travel and uniform transmission, it equals `β / κ`. With no travel (`l = 0`, `r = 0`)
-and uniform transmission `β₀`, states with no visitors satisfy the regional frequency-dependent
-SIR equations, with natural and disease-induced mortality in both the infected and removed
-classes.
+With no travel between distinct regions (`l i j = 0` for `i ≠ j`, and `r = 0`) and uniform
+transmission `β i = β₀` for every region `i`, it equals `β₀ / (γ + μ + δ)`. With no travel
+(`l = 0`, `r = 0`) and uniform transmission `β₀`, states with no visitors satisfy the regional
+frequency-dependent SIR equations, with natural and disease-induced mortality in both the infected
+and removed classes.
 
 Source: A. Isdory, E. W. Mureithi and D. J. T. Sumpter, "The impact of human mobility on HIV
 transmission in Kenya", PLoS ONE 10 (2015), e0142805, Eqs. (1)–(8) and Theorem 1,
