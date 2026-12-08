@@ -11,11 +11,13 @@ Then
 
 $$w = \eta \Bigl[ M - w_n n + \beta f \frac{c}{q} \Bigr] + (1 - \eta)\, b.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the statement is about real numbers satisfying four equations; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 The proof is algebra; it cites no outside theorem. Subtracting the second equation from the third gives
 
