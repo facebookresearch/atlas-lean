@@ -113,19 +113,6 @@ private theorem card_image_filter {α β : Type*} [DecidableEq β]
   rw [hset]
   exact Finset.card_image_of_injOn (Set.InjOn.mono hsub hf)
 
-private theorem filter_sign_union {α : Type*} [DecidableEq α]
-    (edges : Finset (α × α × Bool)) :
-    edges.filter (fun e => e.2.2 = true) ∪ edges.filter (fun e => e.2.2 = false)
-      = edges := by
-  ext e
-  simp only [Finset.mem_union, Finset.mem_filter]
-  constructor
-  · rintro (⟨he, -⟩ | ⟨he, -⟩) <;> exact he
-  · intro he
-    cases e.2.2
-    · exact Or.inr ⟨he, rfl⟩
-    · exact Or.inl ⟨he, rfl⟩
-
 private theorem bipartite_image_fst {α : Type*} [DecidableEq α]
     (edges : Finset (α × α × Bool)) (sign : Bool) :
     (bipartiteComponent edges sign).image Prod.fst
@@ -288,7 +275,11 @@ public theorem reconstruction_isFRewiring {α : Type*} [DecidableEq α]
     := by
   obtain ⟨hP_fst, hP_snd, hP_out, hP_in, hP_ne⟩ := h_positive
   obtain ⟨hN_fst, hN_snd, hN_out, hN_in, hN_ne⟩ := h_negative
-  have hfilter := filter_sign_union edges
+  have hfilter : edges.filter (fun e => e.2.2 = true) ∪
+      edges.filter (fun e => e.2.2 = false) = edges := by
+    have h := Finset.filter_union_filter_not_eq
+      (fun e : α × α × Bool => e.2.2 = true) edges
+    simpa only [Bool.not_eq_true] using h
   have h1 : reconstructedNodes positive negative = nodes := by
     have hPf : positive.image Prod.fst
         = (edges.filter fun e => e.2.2 = true).image Prod.fst := by
@@ -368,10 +359,9 @@ public theorem reconstruction_isFRewiring {α : Type*} [DecidableEq α]
     exact Bool.false_ne_true (congrArg (fun e => e.2.2) hb)
   have hdisjE : Disjoint (edges.filter fun e => e.2.2 = true)
       (edges.filter fun e => e.2.2 = false) := by
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    simp only [Finset.mem_filter] at hx1 hx2
-    exact Bool.false_ne_true (hx2.2.symm.trans hx1.2)
+    have h := Finset.disjoint_filter_filter_not edges edges
+      (fun e : α × α × Bool => e.2.2 = true)
+    simpa only [Bool.not_eq_true] using h
   have h3 : (reconstructedEdges positive negative).card = edges.card := by
     have hedge : (edges.filter fun e => e.2.2 = true).card
         + (edges.filter fun e => e.2.2 = false).card = edges.card := by
