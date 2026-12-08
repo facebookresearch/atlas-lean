@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
-public import WantedExt.Biology.SteadyStateDataConsistencyWanted
+public import Domains.Biology.SteadyStateDataConsistency
 
 /-! # Robust LMI certificates for inconsistent parameter boxes -/
 
