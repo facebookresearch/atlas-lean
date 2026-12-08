@@ -15,7 +15,7 @@
 - TOPP 58: [Avoiding monochromatic copies of a fixed triangle](avoiding-monochromatic-copies-of-a-fixed-triangle.md)
 - TOPP 61: [Counting unobstructed common tangents to four unit balls](counting-unobstructed-common-tangents-to-four-unit-balls.md)
 - TOPP 65: [Classifying planar point sets with constant line weight](classifying-planar-point-sets-with-constant-line-weight.md)
-- TOPP 69: [Straight-line drawings with isosceles triangular faces](straight-line-drawings-with-isosceles-triangular-faces.md)
+- TOPP 69: [Straight-line drawings with isosceles triangular faces](straight-line-drawings-with-isosceles-triangular-faces/README.md)
 - TOPP 70: [Dilation after pruning a Yao graph](dilation-after-pruning-a-yao-graph.md)
 - TOPP 71: [The proposed half-pi dilation bound in convex position](the-proposed-half-pi-dilation-bound-in-convex-position.md)
 - TOPP 74: [Piercing rectangle families by horizontal and vertical lines](piercing-rectangle-families-by-horizontal-and-vertical-lines.md)
