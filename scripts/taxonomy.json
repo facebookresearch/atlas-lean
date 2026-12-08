@@ -25240,6 +25240,7 @@
   "WantedExt/Biology/AgeStructuredSIRFomiteWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
   "WantedExt/Biology/AhoTreeCharacterizationWanted": {"to": "Biology/phylogenetics", "title": "Best match graphs and orthology"},
   "WantedExt/Biology/AirFingerPropagationWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
+  "WantedExt/Biology/AirwayDepositionWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/AlleeTwoPatchAttractorsWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/AncestralInitiationGraphWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection drives and polygenic adaptation"},
   "WantedExt/Biology/AndersonChaplainWanted": {"to": "Biology/pattern-formation", "title": "Continuum models of tumour-induced angiogenesis"},

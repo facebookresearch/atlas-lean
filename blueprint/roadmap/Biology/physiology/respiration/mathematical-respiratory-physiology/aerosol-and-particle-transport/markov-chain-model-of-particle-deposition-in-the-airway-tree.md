@@ -22,11 +22,11 @@ tube-flow formulas for sedimentation, impaction and diffusion, and the flow frac
 Poiseuille resistances of the two daughter subtrees (flow divided in inverse proportion to their input resistances) or
 from computational fluid dynamics.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite-state Markov chain with a given transition matrix](../../../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md), for the finite chain specified by these transition probabilities and the initial state
-
-## Proof depends on
 
 ## Sources
 
