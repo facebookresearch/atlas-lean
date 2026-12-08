@@ -27,7 +27,9 @@ I^* = \frac{(\mathcal R_0 - 1)\, D}{\beta\, (\rho + \sigma + \mu)}, \qquad
 E^* = \frac{(\gamma + \delta + \mu)\, I^*}{\alpha} .
 $$
 
-These values correct the source's Eq. (15), which prints $V_1^* = \eta S^*/(\rho + \delta + \mu)$ and $V_2^* = \sigma\eta S^*/\big((\omega + \mu)(\rho + \delta + \mu)\big)$, with $\delta$ in place of $\sigma$, and $I^*$ and $E^*$ without the factor $1/\beta$ (its $I^*$ reduces to $(\mathcal R_0 - 1)D/(\rho + \sigma + \mu)$). The page's values are the ones obtained by solving the source's equilibrium equations (9)–(13): the $V_1$ equation has outflow rate $\rho + \sigma + \mu$, and the $S$ equation fixes $\beta S^* I^*$, not $S^* I^*$.
+For $\mathcal R_0 > 1$ this equilibrium has $I^* > 0$ and lies in the closed [feasible region](feasible.md) $\{(S, V_1, V_2, E, I) : \text{every coordinate} \ge 0,\ S + V_1 + V_2 + E + I \le N\}$.
+
+These values correct the source's Eq. (15), which prints $V_1^* = \eta S^*/(\rho + \delta + \mu)$ and $V_2^* = \sigma\eta S^*/\big((\omega + \mu)(\rho + \delta + \mu)\big)$, with $\delta$ in place of $\sigma$, and $I^*$ and $E^*$ without the factor $1/\beta$ (its $I^*$ reduces to $(\mathcal R_0 - 1)D/(\rho + \sigma + \mu)$).
 
 **Characteristic polynomial.** At this equilibrium the Jacobian has the eigenvalue $-(\omega + \mu)$, and the remaining four eigenvalues are the roots of $\lambda^4 + a_3 \lambda^3 + a_2 \lambda^2 + a_1 \lambda + a_0$, where every $a_i$ is positive whenever $I^* > 0$, and in particular
 
@@ -35,21 +37,15 @@ $$
 a_0 = \beta\, (\alpha + \mu)(\gamma + \delta + \mu)(\rho + \sigma + \mu)\, I^* , \qquad a_3 = \beta I^* + (\eta + \mu) + (\rho + \sigma + \mu) + (\alpha + \mu) + (\gamma + \delta + \mu).
 $$
 
-Positive coefficients are necessary for local asymptotic stability. The Routh–Hurwitz criterion for a quartic additionally requires $a_3 a_2 > a_1$ and $a_3 a_2 a_1 > a_1^2 + a_3^2 a_0$; the source asserts stability of the endemic equilibrium for $\mathcal R_0 > 1$ from coefficient positivity alone, without checking these inequalities.
+## Remarks
 
-## Depends on
-
-- [Reproduction number and disease-free threshold of the two-dose SVEIR measles model](reproduction-number-and-disease-free-threshold-of-the-two-dose-sveir-measles-model.md)
+The source's claims beyond the statement above. Kuddus, Mohiuddin and Rahman (2021), Results, after Eq. (15): "if $\mathrm{R}_0>1$ then the endemic equilibrium $\mathrm{X}^*$ ... $\in \mathrm{D}$", with $\mathrm{D}$ of their Eq. (14) defined by $S + V_1 + V_2 + E + I = N$; Lemma 2: "*The endemic equilibrium* $\mathrm{X}^*$ *is locally asymptotically stable if* $\mathrm{R}_0>1$."; proof of Lemma 2: "$\mathrm{a}_3>0, \, \mathrm{a}_2>0, \, \mathrm{a}_1>0$ and $\mathrm{a}_0>0$ if $\mathrm{I}^*>0$ ... Hence, by the Routh–Hurwitz stability criterion, the endemic equilibrium point $\mathrm{X}^*$ is locally asymptotically stable for $\mathrm{R}_0>1$."
 
 ## Expansion
 
-At equilibrium the $I$ equation gives $\alpha E^* = (\gamma + \delta + \mu) I^*$ and the $E$ equation gives $\beta S^* I^* = (\alpha + \mu) E^*$; with $I^* > 0$ these force $S^* = (\alpha + \mu)(\gamma + \delta + \mu)/(\alpha\beta)$, which equals $S^0/\mathcal R_0$. The vaccine compartments follow linearly from $S^*$. Substituting $V_1^*$ into the $S$ equation and using $\mu N = S^0 D/(\rho + \sigma + \mu)$ yields
+Statement prerequisites:
 
-$$
-\beta S^* I^* = \frac{(S^0 - S^*)\, D}{\rho + \sigma + \mu} = \frac{S^* (\mathcal R_0 - 1)\, D}{\rho + \sigma + \mu},
-$$
-
-so $I^* > 0$ exactly when $\mathcal R_0 > 1$. The coefficients of the quartic are obtained by expanding the reduced $4 \times 4$ Jacobian and simplifying with the equilibrium relation $\alpha\beta S^* = (\alpha + \mu)(\gamma + \delta + \mu)$.
+- [Reproduction number and disease-free threshold of the two-dose SVEIR measles model](reproduction-number-and-disease-free-threshold-of-the-two-dose-sveir-measles-model.md)
 
 ## Sources
 

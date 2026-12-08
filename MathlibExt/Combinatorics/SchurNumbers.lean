@@ -14,7 +14,7 @@ Portions of this file are adapted from:
 `schurForces` and `schurNumber` (SqueezeBench's `Forces` and `f`) and the statements of
 `schurNumber_two`, `schurNumber_three` and `le_schurNumber_six` (from the README's "Known values"
 table), with their docstrings from `WantedExt/Combinatorics/SchurNumbersWanted.lean`.
-Copyright the SqueezeBench contributors.
+The source files and the applicable license files name no copyright holder.
 Authors: P. Manrique, H. Xia, S. Szeider.
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use these portions
 except in compliance with the License. You may obtain a copy of the License at

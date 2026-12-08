@@ -55,38 +55,14 @@ actual left unitor, with no alternative closed or unit data. -/
 theorem forward (Y : C) :
     (MonoidalClosed.unitIsoSelf (X := Y)).hom =
       (λ_ ((ihom (𝟙_ C)).obj Y)).inv ≫ (ihom.ev (𝟙_ C)).app Y := by
-  let J := (ihom (𝟙_ C)).obj Y
-  let q : Y ⟶ J := MonoidalClosed.unitNatIso.hom.app Y
-  let e : J ⟶ Y := (λ_ J).inv ≫ (ihom.ev (𝟙_ C)).app Y
-  have he : q ≫ e = 𝟙 Y := by
-    have hUnit := leftUnitor_inv_naturality q
-    have hEval : MonoidalClosed.uncurry q = (λ_ Y).hom :=
-      CategoryTheory.EnrichedAdjunctionHom.UnitValue.unitNatIso_hom_uncurry Y
-    change q ≫ (λ_ J).inv ≫ (ihom.ev (𝟙_ C)).app Y = 𝟙 Y
-    calc
-      _ = (λ_ Y).inv ≫ ((𝟙_ C) ◁ q) ≫ (ihom.ev (𝟙_ C)).app Y := by
-        have h := congrArg (fun z => z ≫ (ihom.ev (𝟙_ C)).app Y) hUnit
-        simpa only [Category.assoc] using h
-      _ = (λ_ Y).inv ≫ MonoidalClosed.uncurry q := by
-        rw [MonoidalClosed.uncurry_eq]
-      _ = (λ_ Y).inv ≫ (λ_ Y).hom := congrArg (fun z => (λ_ Y).inv ≫ z) hEval
-      _ = _ := (λ_ Y).inv_hom_id
-  apply (cancel_epi q).1
-  exact ((MonoidalClosed.unitNatIso.app Y).hom_inv_id).trans he.symm
+  exact CategoryTheory.conjugateEquiv_adjunction_id (ihom.adjunction (𝟙_ C))
+    (leftUnitorNatIso C).inv Y
 
 /-- Every complete map to the chosen unit cotensor evaluates by its
 actual ordinary closed transpose, preserving the original unit comparison. -/
 theorem map {X Y : C} (g : X ⟶ (ihom (𝟙_ C)).obj Y) :
     g ≫ (MonoidalClosed.unitIsoSelf (X := Y)).hom =
       (λ_ X).inv ≫ MonoidalClosed.uncurry g := by
-  have he := forward Y
-  have hUnit := leftUnitor_inv_naturality g
-  calc
-    _ = g ≫ ((λ_ ((ihom (𝟙_ C)).obj Y)).inv ≫ (ihom.ev (𝟙_ C)).app Y) :=
-      congrArg (fun z => g ≫ z) he
-    _ = (λ_ X).inv ≫ ((𝟙_ C) ◁ g) ≫ (ihom.ev (𝟙_ C)).app Y := by
-      have h := congrArg (fun z => z ≫ (ihom.ev (𝟙_ C)).app Y) hUnit
-      simpa only [Category.assoc] using h
-    _ = _ := by rw [MonoidalClosed.uncurry_eq]
+  rw [forward Y, leftUnitor_inv_naturality_assoc, MonoidalClosed.uncurry_eq]
 
 end CategoryTheory.MonoidalClosed.UnitEvaluation
