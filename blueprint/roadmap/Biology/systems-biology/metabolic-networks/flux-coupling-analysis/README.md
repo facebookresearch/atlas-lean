@@ -14,3 +14,7 @@ Flux coupling analysis classifies pairs of reactions of a metabolic network by w
 - [Partial Coupling](partial-coupling.md)
 - [Fully Coupled](fully-coupled.md)
 - [Uncoupling Witness](uncoupling-witness.md)
+- [Reversible Reactions](reversible-reactions.md)
+- [Is Fully Reversible](is-fully-reversible.md)
+- [Is Pseudo Irreversible](is-pseudo-irreversible.md)
+- [Reversibility Classes](reversibility-classes.md)
