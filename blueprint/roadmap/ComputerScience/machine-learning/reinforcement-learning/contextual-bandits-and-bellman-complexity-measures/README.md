@@ -4,7 +4,7 @@
 - [Dependent](dependent.md)
 - [Independent](independent.md)
 - [Admissible](admissible.md)
-- [Linear Eluder dimension](eluder-dimension-linear.md)
+- [Logarithmic Eluder dimension bound for bounded linear classes](eluder-dimension-linear.md)
 - [Eluder dimension](eluder-dimension.md)
 - [Eluder dimension of linear models](eluder-dimension-of-linear-models.md)
 - [Contextual decision processes with low Bellman rank are PAC learnable](low-bellman-rank-pac-learnable.md)
