@@ -6,7 +6,9 @@ Two distinct incidences $(e,f)$ and $(e',f')$ **compensate** if their edges are 
 
 A partition into compensating pairs is a partition of the set of **incidences** into two-element blocks satisfying this relation; every incidence belongs to exactly one block.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Face of a convex polytope](../../part-01/platonic-solids-and-regular-polytopes/is-face.md), for the edges and facets and the facet polygons whose boundaries are oriented.
 
