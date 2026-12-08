@@ -246,17 +246,18 @@ private theorem sum_of_solution {n m : ℕ} (F : Matrix (Fin n) (Fin m) ℝ)
   rw [hUD, difference_apply] at hn
   exact sub_nonneg.mp hn
 
-/-- **Perfect phylogeny mixture and the sum condition**: `F` admits a solution to
-the PPM problem iff its ancestry graph `G` has a spanning arborescence `H` rooted
-at `0` satisfying the sum condition. Moreover, such an `H`, with the edge into
-vertex `j` labelled by mutation `j`, is the clone tree `S` determining `B`: there
-is a mixture matrix `U` with `F = U * cloneMatrix H`.
+/-- **Perfect phylogeny mixture and the sum condition**: For a real frequency matrix `F` with every
+entry in `[0,1]`, `F` admits a solution to the PPM problem iff its ancestry graph `G` has a spanning
+arborescence `H` rooted at `0` satisfying the sum condition. Moreover, such an `H`, with the edge
+into vertex `j` labelled by mutation `j`, is the clone tree `S` determining `B`: there is a mixture
+matrix `U` with `F = U * cloneMatrix H`.
 
-Source: P. Sashittal, V. Chen, A. Pasarkar, B. J. Raphael, "Joint inference of
-cell lineage and mitochondrial evolution from single-cell sequencing data",
-Bioinformatics (2024), Sections 2-3 (Problem 0.1, ancestry graph, Theorem 1,
-restating the characterization of El-Kebir et al. 2015),
-https://doi.org/10.1093/bioinformatics/btae231. -/
+Source: P. Sashittal, V. Chen, A. Pasarkar, B. J. Raphael, "Joint inference of cell lineage and
+mitochondrial evolution from single-cell sequencing data", Bioinformatics (2024), §2, Problem 2.1
+(called Problem 0.1 in §3), and §3, Theorem 1 and the following paragraph (restating the
+characterization of El-Kebir et al. 2015), https://doi.org/10.1093/bioinformatics/btae231. Section 2
+omits the wild-type clone from the matrices. Here its clone-matrix row is zero and its mixture
+weight is the unused fraction in each sample, so the mixture rows sum to one. -/
 public theorem perfectPhylogenyMixture_iff_sumCondition {n m : ℕ}
     (F : Matrix (Fin n) (Fin m) ℝ)
     (hF : ∀ i j, 0 ≤ F i j ∧ F i j ≤ 1) :
