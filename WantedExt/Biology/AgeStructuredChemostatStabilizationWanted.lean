@@ -45,9 +45,8 @@ noncomputable def feedback (μ : ℝ → ℝ) (Dstar Xstar Sstar δ α : ℝ)
 
 /-- The closed lumped age-structured chemostat field with growth `μ`, parameters `p₀, q₀, b, γ`
 and feedback dilution: `X' = q₀ μ(S) Y - (b + D) X`,
-`Y' = p₀ μ(S) Y + γ X - (b + D) Y`, `S' = D (Sin - S) - μ(S) X`. Under assumption (B) these
-are the moment equations of the age-structured model for the feed activity `X` and the birth
-activity `Y`. -/
+`Y' = p₀ μ(S) Y + γ X - (b + D) Y`, `S' = D (Sin - S) - μ(S) X`, where `D` is the dilution given by
+`feedback μ Dstar Xstar Sstar δ α`. -/
 noncomputable def closedLoopField (μ : ℝ → ℝ) (p₀ q₀ b γ Sin Dstar Xstar Sstar δ α : ℝ)
     (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   let D := feedback μ Dstar Xstar Sstar δ α x
@@ -72,11 +71,12 @@ bounded `C¹` growth `μ` on `[0, ∞)`, zero at zero and positive on `(0, ∞)`
 the closed lumped system above. Fix a target dilution `Dstar > 0` and an equilibrium
 `(Xstar, Ystar, Sstar)` at that dilution, with `Xstar > 0`, `Ystar > 0` and
 `0 < Sstar < Sin`, satisfying `μ(Sstar) = (b + Dstar)² / (p₀ (b + Dstar) + γ q₀)` and the
-substrate and feed-activity steady-state balances. Let `lam = 1 - p₀ μ(Sstar) / (b + Dstar) ∈
-[0, 1)`. Assume (C): for some `φ > 1`, the source's inequality (30) holds throughout
-`[Sstar, Sin]`. For every `δ > 0` and `0 ≤ α < 1`, `feedback` is positive and locally
-Lipschitz on `stateSpace Sin`, independent of the birth activity `Y`, and globally
-asymptotically stabilizes the target.
+substrate and feed-activity steady-state balances. Let
+`lam = 1 - p₀ μ(Sstar) / (b + Dstar) ∈ [0, 1)`. Assume (C): for some `φ > 1`, `(b - lam (b + Dstar)
+/ 2) (μ(Sstar) / μ(S) - 1) + (1 + lam) lam² φ (b + Dstar)² / (4 Dstar) (μ(Sstar) / μ(S) - 1)² <
+Dstar (1 - 1 / (4 (1 + lam) φ))` for every `S ∈ [Sstar, Sin]` (the source's (30)). For every `δ > 0`
+and `0 ≤ α < 1`, `feedback` is positive and locally Lipschitz on `stateSpace Sin`, independent of
+the birth activity `Y`, and globally asymptotically stabilizes the target.
 
 The moment-reduction clause states that every classical solution `(f, S)` of the
 age-structured model with dilution `Dfun` — satisfying the transport equation
@@ -92,8 +92,7 @@ Global asymptotic stability includes the equilibrium identities, existence and u
 of forward solutions from every admissible initial state, invariance on every finite forward
 interval, Lyapunov stability, and attraction of every forward solution. If `α > 0` and
 `lam > 0`, the equilibrium is locally exponentially stable, with uniform constants in the
-maximum norm on `Fin 3 → ℝ`. When `γ = 0`, so `lam = 0`, assumption (C) is equivalent to
-`p₀ μ(S) > b` throughout `[Sstar, Sin]`. No monotonicity of `μ` is assumed.
+maximum norm on `Fin 3 → ℝ`. No monotonicity of `μ` is assumed.
 
 Sources: I. Karafyllis, E. Loko, M. Krstić and A. Chaillet,
 "Global stabilisation of chemostats with nonzero mortality and substrate dynamics",
