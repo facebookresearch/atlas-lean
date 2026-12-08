@@ -2427,6 +2427,7 @@
   "WantedExt/Logic/MarkovDecisionProcessWanted": {"to": "Logic/temporal-logic", "title": "Probabilistic model checking"},
   "WantedExt/Logic/PolyadicCountingFiniteSatWanted": {"to": "Logic/first-order-logic", "title": "Undecidable fragments of first-order logic"},
   "WantedExt/Logic/PolynomialInterpretationWanted": {"to": "Logic/first-order-logic", "title": "Term rewriting"},
+  "WantedExt/Logic/PositivePCTLWanted": {"to": "Logic/modal-logic", "title": "Modal μ-calculus"},
   "WantedExt/Logic/PositiveRelevantWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/ProbabilisticHigherOrderFixpointLogicWanted": {"to": "Logic/temporal-logic", "title": "Probabilistic model checking"},
   "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Pseudo-intersection and tower numbers"},
