@@ -1,9 +1,9 @@
 # Bayesian, regional and coalitional extensions
 
-Kojima and Pathak extend their large-market analysis in three directions: to colleges that know only their own utility, to students in several regions who draw their preference lists from different distributions, and to coalitions of a bounded number of colleges. The pages here state the regional model, two standard region structures that are sufficiently thick, and the coalition model: dropping strategies are exhaustive for coalitions, and rejection chains that never return to the coalition give no gain.
+Kojima and Pathak extend their large-market analysis in three directions: to colleges that know only their own utility, to students in several regions who draw their preference lists from different distributions, and to coalitions of a bounded number of colleges. The pages here state the regional model, two region structures that are sufficiently thick, and the coalition model: dropping strategies are exhaustive for coalitions, and rejection chains that never return to the coalition give no gain.
 
 - [Random markets with student regions](random-markets-with-student-regions.md)
-- [Two standard region structures are sufficiently thick](two-standard-region-structures-are-sufficiently-thick.md)
+- [Two region structures are sufficiently thick](two-standard-region-structures-are-sufficiently-thick.md)
 - [Coalitions of colleges and joint manipulation](coalitions-of-colleges-and-joint-manipulation.md)
 - [The rejection-chains algorithm for coalitions](the-rejection-chains-algorithm-for-coalitions.md)
 - [Dropping strategies are exhaustive for coalitions](dropping-strategies-are-exhaustive-for-coalitions.md)

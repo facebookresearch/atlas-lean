@@ -10,7 +10,7 @@ $$\gamma(y) = \int_0^y s \Big[\sum_{i=1}^{n-1} \big(g_{(i-1,n-1)}(s) - g_{(i,n-1
 
 Then $\beta$ and $\gamma$ are strictly increasing, and the profile in which every man signals $\beta(x)$ and every woman signals $\gamma(y)$ is a symmetric strictly separating equilibrium of the matching contest.
 
-The source states this for $n \ge k$, with the women's function given as the analogously derived one; this page states the case $n = k$, in which the two sides enter symmetrically and $\gamma$ is $\beta$ with the roles of the sides exchanged. With $n = 1$ both functions are $0$ and the equilibrium is not strictly separating, so this page assumes $n \ge 2$.
+The source states this for $n \ge k$, with the women's function given as the analogously derived one; this page states the case $n = k$, in which the two sides enter symmetrically and $\gamma$ is $\beta$ with the roles of the sides exchanged. The page assumes $n \ge 2$.
 
 ## Depends on
 
@@ -18,24 +18,9 @@ The source states this for $n \ge k$, with the women's function given as the ana
 
 ## Proof depends on
 
-- [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): the integrands defining $\beta$ are continuous, so $\beta'(z) = z H'(z)$, where
-
-    $$H(z) = \sum_{i=n-k+1}^{n} F^n_i(z)\, \mathbb E Y_{(k-n+i,k)}$$
-
-    is the expected partner quality of a man who is ranked as type $z$, with $F^n_i(z)$ the probability that exactly $i - 1$ of the other $n - 1$ men have lower types.
-
-- [Chain rule for derivatives of functions of one variable](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): $H$ is a polynomial in $F(z)$ with $F' = f$. When the other men use $\beta$, a man of type $x$ who signals $\beta(z)$ gets $U(z) = x H(z) - \beta(z)$, and $U'(z) = (x - z) H'(z)$.
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): $H'(z) > 0$ for $0 < z < \tau_F$, because
-
-    $$H'(z) = \sum_{i=n-k+1}^{n-1} f_{(i,n-1)}(z) \big(\mathbb E Y_{(k-n+i+1,k)} - \mathbb E Y_{(k-n+i,k)}\big) + f_{(n-k,n-1)}(z)\, \mathbb E Y_{(1,k)}.$$
-
-    The sum is nonempty since $k \ge 2$, every density $f_{(i,n-1)}$ with $1 \le i \le n - 1$ is positive there, as $0 < F(z) < 1$ and $f > 0$, the expected order statistics strictly increase, and the last term is nonnegative. So $\beta' > 0$ on $(0, \tau_F)$ and $\beta$ is strictly increasing. Moreover $U' \ge 0$ below $x$ and $U' \le 0$ above $x$, and the mean value theorem gives $U(x) \ge U(z)$ for every type $z$.
-
-Since $\beta$ is continuous and increasing with $\beta(0) = 0$, every signal below $\sup \beta$ equals $\beta(z)$ for some $z$. If $\sup \beta = \lim_{z \to \tau_F} \beta(z)$ is finite, a signal $b \ge \sup \beta$ wins the highest rank with probability one and gives
-
-$$x\, \mathbb E Y_{(k,k)} - b \le \lim_{z \to \tau_F} \big(x H(z) - \beta(z)\big) \le U(x),$$
-
-as $H(z) \to \mathbb E Y_{(k,k)}$. The same argument applies to women, with $\mathbb E X_{(n-k+i,n)}$ strictly increasing in $i$ and the women's sum nonempty since $k \ge 2$. The source argues the second-order condition by an integration by parts; this derivative argument replaces it. The strict increase of expected order statistics, which the source cites as a stochastic ordering, follows from $Y_{(j,k)} \le Y_{(j+1,k)}$ with ties of probability zero.
+- [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+- [Chain rule for derivatives of functions of one variable](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Sources
 

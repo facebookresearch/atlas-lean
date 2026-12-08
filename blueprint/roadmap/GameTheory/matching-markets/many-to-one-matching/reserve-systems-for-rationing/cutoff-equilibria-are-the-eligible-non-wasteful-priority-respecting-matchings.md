@@ -2,6 +2,8 @@
 
 In a [reserve system](reserve-systems-and-cutoff-equilibria.md) in which every category has at least one reserved unit, $r_c \ge 1$ for all $c \in C$, a matching $\mu$ complies with eligibility requirements, is non-wasteful and respects priorities if and only if there is a cutoff vector $f$ such that $(f, \mu)$ is a cutoff equilibrium.
 
+The page assumes $r_c \ge 1$ for every category $c \in C$; the source's Theorem 1 is stated without this assumption.
+
 ## Depends on
 
 - [Reserve systems and cutoff equilibria](reserve-systems-and-cutoff-equilibria.md)

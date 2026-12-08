@@ -4,7 +4,7 @@ A mechanism is obviously strategy-proof when, at every question it asks a partic
 
 ## Idea
 
-When the women's priorities are aligned enough, the men-optimal stable matching can be reached by questions of the form "is this woman your favorite among those left?", each of which is safe to answer truthfully. This works for identical priorities, through serial dictatorship, and more generally for acyclical priorities. It fails as soon as three women rank three men cyclically: then no mechanism implementing any stable rule is obviously strategy-proof, because a man must answer before he can see what the others' answers will leave him.
+When the women's priorities are aligned enough, the men-optimal stable matching can be reached by questions of the form "is this woman your favorite among those left?", each of which is safe to answer truthfully. This works for identical priorities, through serial dictatorship, and more generally for acyclical priorities. It fails when three women rank three men in rotated orders ($a \succ b \succ c$, $b \succ c \succ a$, $c \succ a \succ b$): then no mechanism implementing any stable rule is obviously strategy-proof, because a man must answer before he can see what the others' answers will leave him.
 
 ## Statements
 
@@ -15,7 +15,7 @@ When the women's priorities are aligned enough, the men-optimal stable matching 
 - [An obviously strategy-proof stable mechanism can exist under cyclical priorities](an-obviously-strategy-proof-stable-mechanism-can-exist-under-cyclical-priorities.md)
 - [An obviously strategy-proof mechanism implements a strategy-proof rule](an-obviously-strategy-proof-mechanism-implements-a-strategy-proof-rule.md)
 - [A stable rule that is strategy-proof for men is men-optimal](a-stable-rule-that-is-strategy-proof-for-men-is-men-optimal.md)
-- [No stable matching rule is obviously strategy-proof under cyclic priorities](no-stable-matching-rule-is-obviously-strategy-proof-under-cyclic-priorities.md)
+- [No stable matching rule is obviously strategy-proof for some cyclical priority profiles](no-stable-matching-rule-is-obviously-strategy-proof-under-cyclic-priorities.md)
 
 ## Related topics
 

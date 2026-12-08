@@ -1,4 +1,4 @@
-# Two quota preferences with the same choices differ in strong substitutability
+# Two substitutable quota preferences that differ in strong substitutability
 
 Let a firm in a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market have workers $w_1, w_2, w_3, w_4$, ranked individually in this order, and a quota of two, so only sets of at most two workers are acceptable. Consider the two rankings of the acceptable sets, from best to worst:
 
@@ -8,7 +8,7 @@ $$P_2 :\ w_1w_2,\ w_1w_3,\ w_2w_3,\ w_1w_4,\ w_2w_4,\ w_3w_4,\ w_1,\ w_2,\ w_3,\
 
 with all other nonempty sets worse than $\emptyset$. Call a preference *strongly substitutable on choices* if, for all sets $S, S'$ with $\mathrm{Ch}(S) = S$, $\mathrm{Ch}(S') = S'$ and $S' \mathrel{P} S$, and every worker $b$, $b \in \mathrm{Ch}(S' \cup \{b\})$ implies $b \in \mathrm{Ch}(S \cup \{b\})$. Then:
 
-1. both preferences have the same choices, and both are substitutable;
+1. both preferences are substitutable;
 2. $P_1$ is not [strongly substitutable](strongly-substitutable-preferences.md), and not even strongly substitutable on choices;
 3. $P_2$ is strongly substitutable on choices.
 

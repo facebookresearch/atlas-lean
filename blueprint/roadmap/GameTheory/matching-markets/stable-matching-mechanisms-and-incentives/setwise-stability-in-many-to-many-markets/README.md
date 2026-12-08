@@ -6,7 +6,7 @@ Setwise stability allows a coalition to block a many-to-many matching by forming
 - [A core matching need not be individually rational](a-core-matching-need-not-be-individually-rational.md)
 - [Strongly substitutable preferences](strongly-substitutable-preferences.md)
 - [Strongly substitutable preferences are substitutable](strongly-substitutable-preferences-are-substitutable.md)
-- [Two quota preferences with the same choices differ in strong substitutability](two-quota-preferences-with-the-same-choices-differ-in-strong-substitutability.md)
+- [Two substitutable quota preferences that differ in strong substitutability](two-quota-preferences-with-the-same-choices-differ-in-strong-substitutability.md)
 - [Separable preferences are strongly substitutable](separable-preferences-are-strongly-substitutable.md)
 - [Setwise stable and bargaining-set matchings are fixed points](setwise-stable-and-bargaining-set-matchings-are-fixed-points.md)
 - [With strongly substitutable workers, fixed points are setwise stable](with-strongly-substitutable-workers-fixed-points-are-setwise-stable.md)
