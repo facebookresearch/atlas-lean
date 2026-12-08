@@ -6,7 +6,7 @@ By Kirchberg's theorem, as Fritz (Appendix D) and Junge et al. (Section 3) state
 
 ## Remarks
 
-**The source's version.** Ji, Natarajan, Vidick, Wright and Yuen, arXiv:2001.04383v4 (dated 16 October 2026), abstract: "Following work of (Fritz, Rev. Math. Phys. 2012) and (Junge et al., J. Math. Phys. 2011) our results provide a refutation of Connes' embedding conjecture from the theory of von Neumann algebras." The source is a preprint; no published version is listed.
+**The source's version.** Ji, Natarajan, Vidick, Wright and Yuen, arXiv:2001.04383v4 (dated 16 October 2026), abstract: "Following work of (Fritz, Rev. Math. Phys. 2012) and (Junge et al., J. Math. Phys. 2011) our results provide a refutation of Connes' embedding conjecture from the theory of von Neumann algebras." The arXiv listing states the paper was accepted to Annals of Mathematics (arXiv:2001.04383v4, listing read 8 December 2026).
 
 ## Depends on
 
@@ -22,6 +22,6 @@ By Kirchberg's theorem, as Fritz (Appendix D) and Junge et al. (Section 3) state
 
 - Tobias Fritz, "Tsirelson's problem and Kirchberg's conjecture", Reviews in Mathematical Physics 24 (2012), <https://doi.org/10.1142/S0129055X12500122>: Appendix D (p. 49) and Theorem 4.1. Locators are those of arXiv:1008.1168v6, <https://arxiv.org/abs/1008.1168v6>.
 - Marius Junge, Miguel Navascues, Carlos Palazuelos, David Perez-Garcia, Volkher B. Scholz, Reinhard F. Werner, "Connes' embedding problem and Tsirelson's problem", Journal of Mathematical Physics 52 (2011), 012102, <https://doi.org/10.1063/1.3514538>: Section 3. Locators are those of arXiv:1008.1142v1, <https://arxiv.org/abs/1008.1142v1>.
-- Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen, "MIP* = RE", preprint arXiv:2001.04383v4 (dated 16 October 2026), abstract, <https://arxiv.org/abs/2001.04383v4>. The source is a preprint; no published version is listed.
-- Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen, "MIP* = RE", Communications of the ACM 64(11) (2021), Research Highlights, <https://cacm.acm.org/research/mip-re/>: a summary of the preprint, under the co-chairs' note "The following paper is unusual in that it is still under review." (emphasis not reproduced).
+- Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen, "MIP* = RE", arXiv:2001.04383v4 (dated 16 October 2026), abstract, <https://arxiv.org/abs/2001.04383v4>. The arXiv listing states the paper was accepted to Annals of Mathematics (arXiv:2001.04383v4, listing read 8 December 2026).
+- Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen, "MIP* = RE", Communications of the ACM 64(11) (2021), Research Highlights, <https://cacm.acm.org/research/mip-re/>: a summary of the paper, under the co-chairs' note "The following paper is unusual in that it is still under review." (emphasis not reproduced).
 - Narutaka Ozawa, "About the Connes embedding conjecture: algebraic approaches", Japanese Journal of Mathematics 8 (2013).
