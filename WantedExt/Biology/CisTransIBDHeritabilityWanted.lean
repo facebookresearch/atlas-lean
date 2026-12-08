@@ -21,10 +21,8 @@ namespace WantedExt.Biology.CisTransIBDHeritabilityWanted
 open Matrix MeasureTheory ProbabilityTheory MetaMathlibExt
 open MathlibExt.Biology.StatisticalGenetics.GREMLREML
 
-/-- Data of the local/genome-wide IBD variance-components analysis. Parameters are
-heritabilities (variance fractions), so a coordinate represents `h²`, not `h`.
-Gaussian laws are indexed only by parameters with positive semidefinite covariance;
-fit sets and summaries do not select an arbitrary maximizer. -/
+/-- Data of the local/genome-wide IBD variance-components analysis; `cisTransIBDAnalysis`
+constrains its laws to be centered Gaussian and its parameters to be heritabilities. -/
 structure IBDHeritabilityAnalysis (N G : ℕ) where
   genomeIBD : Matrix (Fin N) (Fin N) ℝ
   geneIBD : Fin G → Matrix (Fin N) (Fin N) ℝ
@@ -40,25 +38,22 @@ structure IBDHeritabilityAnalysis (N G : ℕ) where
   cisProportion : (Fin G → ℝ × ℝ) → Option ℝ
 
 /-- **Cis and trans heritability from local and genome-wide IBD** (Price et al. 2011).
-For `N` individuals, `G` genes and `B` genome blocks, specify the IBD relationship
-matrices, centered Gaussian model families, ordinary maximum-likelihood fit sets,
-and summaries of gene-wise fitted variance components. Observed gene expression is
-standardized with mean zero and `N`-normalized variance one; this is a condition on
-the observed data, not an almost-sure constraint on Gaussian realizations.
-
-The single-component covariance reuses `gremlCov`. In the two-component model, the
-coordinates are cis and trans heritability; in the equivalent fit they are total
-and cis heritability. Likelihoods use the full expression vector and the centered
-Gaussian density. The statistical domain consists of positive definite covariances;
-no bounds on fitted variance components or existence of a maximizer are asserted.
-Semidefinite covariances remain available as Gaussian laws. Gene averages use a
-nonempty gene set, and the cis proportion is undefined when their total is zero.
-
-Separation is covariance identifiability: the two directions `Γ_g - I` and `Θ - I`
-are linearly independent exactly when different component pairs give different
-covariances. Local IBD variation among relatives supplies the distinction; the
-sibling probabilities `1/4, 1/2, 1/4` for `0, 1, 2` shared haplotypes illustrate it.
-Using genome-wide IBD for trans variation is the source's variance-components model.
+For `N > 0` individuals, `G > 0` genes and `B > 0` genome blocks, take local IBD matrices
+`blocks b` with entries in `{0, 1/2, 1}` and diagonal `1`, a block `geneBlock g` for each
+gene, and expression data whose gene columns each have mean zero and sum of squares `N`
+(a condition on the observed data, not an almost-sure constraint on Gaussian
+realizations). The analysis has genome-wide IBD `Θ = (∑ b, blocks b) / B` and local
+IBD `Γ_g = blocks (geneBlock g)`; single-component covariance
+`gremlCov Θ (h, 1 - h) = h • Θ + (1 - h) • 1`; cis–trans covariance
+`c • Γ_g + t • Θ + (1 - c - t) • 1`; centered Gaussian laws at the parameters whose
+covariance is positive semidefinite; fit sets of the maximizers of the centered Gaussian
+density of gene `g`'s expression vector over the parameters whose covariance is positive
+definite, in the coordinates `(c, t)` and `(c + t, c)` (total and cis heritability);
+gene averages `((∑ g, c_g) / G, (∑ g, t_g) / G)`; and the cis proportion
+`c̄ / (c̄ + t̄)`, undefined when `c̄ + t̄ = 0`. No bounds on fitted variance components
+and no existence of a maximizer are asserted. The cis–trans covariance map of gene `g`
+is injective exactly when `Γ_g - 1` and `Θ - 1` are linearly independent. Using
+genome-wide IBD for trans variation is the source's variance-components model.
 
 Source: A. L. Price, A. Helgason, G. Thorleifsson, S. A. McCarroll, A. Kong and
 K. Stefansson, "Single-tissue and cross-tissue heritability of gene expression via
