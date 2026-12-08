@@ -7,13 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Cdc42BulkSurface
+import Domains.Biology.Dynamics.Cdc42BulkSurface
 
 /-! # Tests for the bulk-surface Cdc42 definitions -/
 
-namespace DomainsTest.Biology.Cdc42BulkSurface
+namespace DomainsTest.Biology.Dynamics.Cdc42BulkSurface
 
-open WantedExt.Biology.Cdc42BulkSurfaceWanted
+open Domains.Biology.Dynamics.Cdc42BulkSurface
 
 -- A constant has zero surface Laplacian: all three terms vanish.
 example (R c : ℝ) (x : Space) : surfaceLaplacian R (fun _ => c) x = 0 := by
@@ -25,4 +25,4 @@ example (R c : ℝ) (x : Space) : surfaceLaplacian R (fun _ => c) x = 0 := by
 example (R t : ℝ) : totalMass R (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) t = 0 := by
   simp [totalMass]
 
-end DomainsTest.Biology.Cdc42BulkSurface
+end DomainsTest.Biology.Dynamics.Cdc42BulkSurface

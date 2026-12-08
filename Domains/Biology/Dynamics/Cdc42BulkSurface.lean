@@ -15,12 +15,12 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 # Bulk-surface Cdc42 model: definitions
 
 The cytosolic space, the Laplace–Beltrami operator on a sphere and the total mass used by the
-mass-conservation statement of `WantedExt.Biology.Cdc42BulkSurfaceWanted`.
+mass-conservation statement of `WantedExt.Biology.Cdc42BulkSurfaceWanted.totalMass_hasDerivAt_zero`.
 -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.Cdc42BulkSurfaceWanted
+namespace Domains.Biology.Dynamics.Cdc42BulkSurface
 
 open MeasureTheory
 
@@ -44,4 +44,4 @@ noncomputable def totalMass (R : ℝ) (G A I : ℝ → Space → ℝ) (t : ℝ) 
       (A t (R • (y : Space)) + I t (R • (y : Space)))
       ∂(volume : Measure Space).toSphere
 
-end WantedExt.Biology.Cdc42BulkSurfaceWanted
+end Domains.Biology.Dynamics.Cdc42BulkSurface
