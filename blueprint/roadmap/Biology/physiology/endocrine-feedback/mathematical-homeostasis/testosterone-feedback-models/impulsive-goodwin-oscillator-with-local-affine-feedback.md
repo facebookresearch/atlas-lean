@@ -20,14 +20,6 @@ the model is $\dot x=A_kx+D\mu$, $y=Cx$ between pulses and $x(t_n^+)=x(t_n)+B\la
 
 The source gives the characteristic polynomial of $A_k$ as $(\lambda+b_1)[(\lambda+b_2)(\lambda+b_3)+kg_2]$ and states that $A_k$ is Hurwitz for any $k\ge0$. For $k>0$, the source notes that $A_k$ is no longer Metzler and that the positive octant is not a forward invariant set: $L$ and $T$ can become negative, which the source interprets as hormone levels insufficient for normal functioning. Under a small-gain condition on $k$ the model is [equivalent to an impulsive Goodwin oscillator by an affine change of state](affine-reduction-of-the-locally-fed-back-impulsive-goodwin-oscillator.md). The source's cycle and ultimate-bound results are not stated here.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. The source lists $b_2,b_3,g_1,g_2>0$ and $\mu,k\ge0$ explicitly; $b_1>0$ is part of its statement that the matrix of the unforced cascade, with diagonal $-b_1,-b_2,-b_3$, is Hurwitz.
