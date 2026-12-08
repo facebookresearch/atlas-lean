@@ -11,16 +11,15 @@
 ## Proof depends on
 
 - [The square-torus domino problem is undecidable](square-torus-domino-problem-is-undecidable.md)
-- [Square-torus tilings and finite Γ₂-models](square-torus-tiling-iff-finite-gamma-two-model.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Proof sketch
 
-The source reduces the square-torus domino problem to $\mathcal K_{\Gamma_2}$-FINSAT by constructing $\tau_2\wedge\lambda^{\mathcal D}$ from the input system $\mathcal D$. The finite-model equivalence says exactly that this formula is a yes-instance if and only if the domino system tiles some square torus.
+A computable many-one reduction from the square-torus domino problem to $\mathcal K_{\Gamma_2}$-FINSAT would transfer undecidability to $\mathcal K_{\Gamma_2}$-FINSAT.
 
 ## Expansion
 
-The remaining proof prerequisite is the computable construction of $\tau_2\wedge\lambda^{\mathcal D}$ from an encoded finite domino system $\mathcal D$, with encodings of finite domino systems and unimodal formulas for the mapping reduction.
+The remaining proof prerequisite is the finite-model reduction from the square-torus domino problem to $\mathcal K_{\Gamma_2}$-FINSAT along the approach of §5.2 (Lemma 9, pp. 150–152, and Corollary 10, p. 152). An expansion gives a computable map from encoded finite domino systems to unimodal formulas and proves that its output is globally satisfiable on a nonempty finite frame satisfying $\Gamma_2$ if and only if the input system tiles some square torus.
 
 ## Sources
 
