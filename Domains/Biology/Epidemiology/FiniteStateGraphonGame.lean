@@ -67,8 +67,8 @@ The construction of the controlled jump processes on a rich Fubini extension (so
 Proposition 4.4 and Theorem 4.5 (i)) is not formalized here: the law of large numbers is proved
 for any essentially pairwise independent family of states.
 
-The existence theorem for the forward–backward system (source Theorem 2.8) is recorded in
-`WantedExt.Biology.Epidemiology.FiniteStateGraphonGameWanted`.
+The existence theorem for the forward–backward system (source Theorem 2.8) is proved in
+`Domains.Biology.Epidemiology.FiniteStateGraphonGameExistsLipschitzHamiltonianMinimizer`.
 
 ## References
 
