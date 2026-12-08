@@ -42,9 +42,15 @@ def LocationOp.support {Wire Gate : Type*} : LocationOp Wire Gate → Finset Wir
   | .prepare q | .wait q | .measure q => {q}
   | .gate _ wires _ => wires
 
-/-- A finite schedule of location occurrences. The occurrences are indexed by `Fin size`, so a
-multiwire gate is counted once. Wire names designate individual lifetimes, not reusable hardware
-slots. First and last occurrences are specified per wire, not globally for the register. -/
+/-- A finite schedule of location occurrences. The occurrences are indexed by
+$\operatorname{Fin}(\mathrm{size})$, so a multiwire gate is counted once. Wire names designate
+individual lifetimes, not reusable hardware slots. First and last occurrences are specified per
+wire, not globally for the register. Each wire $q$ has exactly one preparation, at the occurrence
+$\operatorname{first}(q)$, and exactly one measurement, at the occurrence $\operatorname{last}(q)$;
+every occurrence $i$ whose operation involves $q$ has $\operatorname{time}(i)$ between
+$\operatorname{time}(\operatorname{first}(q))$ and $\operatorname{time}(\operatorname{last}(q))$,
+inclusive; each step $t$ in that range has exactly one occurrence whose operation involves $q$; and
+every wire is used. -/
 structure CircuitLocations (Wire Gate : Type*) where
   /-- Number of time steps in this division of the circuit. -/
   steps : ℕ
