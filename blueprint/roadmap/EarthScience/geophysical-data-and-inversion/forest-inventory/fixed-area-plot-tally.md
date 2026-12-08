@@ -2,20 +2,6 @@
 
 **Definition.** A fixed-area tally is the finite set of eligible stem IDs whose reference points lie in a specified horizontal ground footprint. The footprint is fixed before observing the stems; a big tree does not get a larger inclusion radius. Keep the plot ID and its area even when the tally is empty.
 
-## Mark the footprint, then tally
-
-For this course, divide a mapped stand into disjoint horizontal cells. Specify a reference point for each stem (here, its center at ground level), how to assign shared edges, and a common minimum over-bark diameter. Record each live stem meeting the cutoff once. Record plot ID, stem ID and diameter, not just a tick for each stem. A sampled cell without eligible stems is a measured zero; an inaccessible cell is an unobserved sampling unit, not a zero.
-
-Field exercise: stake a 20 m by 25 m **horizontal** rectangular plot. It has area 500 m², or 0.05 ha. On sloping ground, laying out 25 m along the slope is not the same as laying out 25 m on the map. For a straight uniform slope of angle $\theta$ to horizontal, slope length $L$ projects to $L\cos\theta$. Use the actual horizontal footprint in the denominator. A circle of fixed horizontal radius is another fixed-area footprint. A prism or angle gauge selects stems by a different rule; do not process its count as a fixed-area tally.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - DuPlissis et al., *Woodland Stewardship*, 3rd ed., [ch. 2, “Stand Measurements,” the fixed-radius and variable-radius plot paragraphs and Fig. 2-5](https://open.lib.umn.edu/woodlandstewardship/chapter/conducting-a-woodland-inventory/), for fixed footprints, random placement and the contrast with angle gauges. The cutoff here is a convention for this exercise.
