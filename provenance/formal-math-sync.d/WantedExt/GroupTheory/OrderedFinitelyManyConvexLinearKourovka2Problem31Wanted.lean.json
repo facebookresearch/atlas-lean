@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OrderedFinitelyManyConvexLinearKourovka2Problem31Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a3cf148be2011ecfb77bd5c09e0edbf2514f03d440f5a9b02a59f9ede84903e", "rationale": "Docstrings restated to claim only what the Lean definitions and statements say (#10070); the Lean statements are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "15f1b1db56ecfefd1e9dfcd95bcbfad997c15e3cf54e8ee335e9d9af17cecd85"}
+  ]
+}

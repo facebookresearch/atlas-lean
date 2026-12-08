@@ -15,6 +15,7 @@ public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanOneTwo
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProductDifference
 public import MathlibExt.Combinatorics.Enumerative.Partition.SlaterOrderEighteenThetaRamanujanThetaEtaQuotients
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProductSum
+public import MathlibExt.Combinatorics.Enumerative.Partition.SlaterOrderEighteenThetaSlaterOrderEighteenModularRelations
 public import MathlibExt.Combinatorics.Enumerative.Partition.SlaterOrderEighteenThetaSlaterOrderEighteenNonicRelations
 
 /-!
@@ -26,6 +27,8 @@ INTEGERS 24 (2024), Article A103: Section 2 (Lemmas 1-5, classical identities qu
 Berndt's *Ramanujan's Notebooks*) and the modular relations of Theorems 1 and 2. The theorem
 `ramanujanTheta_eta_quotients` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.SlaterOrderEighteenThetaRamanujanThetaEtaQuotients`.
+The theorem `slaterOrderEighteen_modular_relations` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.SlaterOrderEighteenThetaSlaterOrderEighteenModularRelations`.
 The theorem `slaterOrderEighteen_nonic_relations` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.SlaterOrderEighteenThetaSlaterOrderEighteenNonicRelations`.
 
@@ -43,91 +46,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open MetaMathlibExt.QPochhammer
-
-/-- **Modular relations for the order-eighteen Rogers–Ramanujan–Slater functions.** Let $q$ be
-a complex number with $0 < |q| < 1$. Write $(a;q)_\infty = \prod_{n \ge 0} (1 - a q^n)$ and
-$f_k = (q^k;q^k)_\infty$, let $f(a,b) = \sum_{n \in \mathbb{Z}} a^{n(n+1)/2} b^{n(n-1)/2}$ be
-Ramanujan's theta function, and set $P_n = f(-q^{7n},-q^{11n})/f_{6n}$,
-$Q_n = f(-q^{5n},-q^{13n})/f_{6n}$ and $R_n = f(-q^n,-q^{17n})/f_{6n}$. Then the following seven
-relations hold.
-
-$$P_1 P_8 + q^3 Q_1 Q_8 + q^{15} R_1 R_8 = \frac{1}{2q f_6 f_{48}} \left(
-\frac{f_2^5 f_8^2}{f_1^2 f_4^2 f_{16}} - \frac{f_9^2 f_{72}^2}{f_{18} f_{144}}\right) -
-q^8 \frac{f_3 f_{18}^2 f_{24} f_{144}^2}{f_6^2 f_9 f_{48}^2 f_{72}}$$
-
-$$P_2 P_7 + q^3 Q_2 Q_7 + q^{15} R_2 R_7 = \frac{1}{2q f_{12} f_{42}} \left(
-\frac{f_2^5 f_{14}^2}{f_1^2 f_4^2 f_{28}} - \frac{f_{18}^2 f_{63}^2}{f_{36} f_{126}}\right) -
-q^8 \frac{f_6 f_{21} f_{36}^2 f_{126}^2}{f_{12}^2 f_{18} f_{42}^2 f_{63}}$$
-
-$$P_3 P_6 + q^3 Q_3 Q_6 + q^{15} R_3 R_6 = \frac{1}{2q} \left(
-\frac{f_2^5 f_{18}}{f_1^2 f_4^2 f_{36}^2} - \frac{f_{27}^2 f_{54}^2}{f_{18} f_{36} f_{54} f_{108}}
-\right) - q^8 \frac{f_9 f_{54}^2 f_{108}^2}{f_{18} f_{27} f_{36}^2 f_{54}}$$
-
-$$P_4 P_5 + q^3 Q_4 Q_5 + q^{15} R_4 R_5 = \frac{1}{2q f_{24} f_{30}} \left(
-\frac{f_2^5 f_{20}^2}{f_1^2 f_4^2 f_{40}} - \frac{f_{36}^2 f_{45}^2}{f_{72} f_{90}}\right) -
-q^8 \frac{f_{12} f_{15} f_{72}^2 f_{90}^2}{f_{24}^2 f_{30}^2 f_{36} f_{45}}$$
-
-$$P_1 Q_2 - q^3 Q_1 R_2 + q R_1 P_2 = \frac{1}{2q f_6 f_{12}} \left(
-\frac{f_9^2 f_{18}}{f_{36}} - \frac{f_1^2 f_2}{f_4}\right) +
-q^2 \frac{f_3 f_{18} f_{36}^2}{f_6 f_9 f_{12}^2}$$
-
-$$q^5 P_1 Q_{20} - q^{32} Q_1 R_{20} + R_1 P_{20} = \frac{1}{2q^4 f_6 f_{120}} \left(
-\frac{f_9^2 f_{180}^2}{f_{18} f_{360}} - \frac{f_4^2 f_{10}^5}{f_5^2 f_8 f_{20}^2}\right) +
-q^{17} \frac{f_3 f_{18}^2 f_{60} f_{360}^2}{f_6^2 f_9 f_{120}^2 f_{180}}$$
-
-$$q^{23} P_1 R_{14} + Q_1 P_{14} - q^6 R_1 Q_{14} = \frac{1}{2q^2 f_6 f_{84}} \left(
-\frac{f_9^2 f_{126}^2}{f_{18} f_{252}} - \frac{f_2^2 f_{14}^5}{f_4 f_7^2 f_{28}^2}\right) +
-q^{13} \frac{f_3 f_{18}^2 f_{42} f_{252}^2}{f_6^2 f_9 f_{84}^2 f_{126}}$$
-
-These are the source's relations (12)–(18), in order, for $P_n = P(q^n)$, $Q_n = Q(q^n)$ and
-$R_n = R(q^n)$, where $P(q) = f(-q^7,-q^{11})/f(-q^6)$, $Q(q) = f(-q^5,-q^{13})/f(-q^6)$ and
-$R(q) = f(-q,-q^{17})/f(-q^6)$ are the order-eighteen functions and $f(-q^6) = f_6$.
-
-Deviation: in (14), the third relation, the paper prints $f_{48}$ in the last denominator; that
-is false (the coefficients of $q^{56}$ of the two sides are $0$ and $-1$). The statement uses
-$f_{54}$, the $f_{6n}$ factor that (12), (13) and (15) carry at this place ($f_{48} = f_{6 \cdot 8}$
-is the value from (12)); with $f_{54}$ the relation checks exactly through $q^{198}$.
-
-Source: A. Vanitha, M. P. Chaudhary, and Madiha Khanum, *Modular Relations for the
-Rogers-Ramanujan-Slater Type Functions of Order Eighteen with Applications to Partitions*,
-INTEGERS 24 (2024), Article A103, Theorem 1, Equations (12)-(18) (`integers-2024-A103-thm-1`). -/
-public theorem_wanted slaterOrderEighteen_modular_relations {q : ℂ} (hq : ‖q‖ < 1)
-    (hq0 : q ≠ 0) :
-    let f : ℕ → ℂ := fun k => qPochhammerInfRaw (q ^ k) (q ^ k)
-    let P : ℕ → ℂ := fun n => ramanujanThetaRaw (-(q ^ n) ^ 7) (-(q ^ n) ^ 11) / f (6 * n)
-    let Q : ℕ → ℂ := fun n => ramanujanThetaRaw (-(q ^ n) ^ 5) (-(q ^ n) ^ 13) / f (6 * n)
-    let R : ℕ → ℂ := fun n => ramanujanThetaRaw (-(q ^ n)) (-(q ^ n) ^ 17) / f (6 * n)
-    (P 1 * P 8 + q ^ 3 * Q 1 * Q 8 + q ^ 15 * R 1 * R 8 =
-        1 / (2 * q * f 6 * f 48) *
-            (f 2 ^ 5 * f 8 ^ 2 / (f 1 ^ 2 * f 4 ^ 2 * f 16) -
-              f 9 ^ 2 * f 72 ^ 2 / (f 18 * f 144)) -
-          q ^ 8 * (f 3 * f 18 ^ 2 * f 24 * f 144 ^ 2 / (f 6 ^ 2 * f 9 * f 48 ^ 2 * f 72))) ∧
-      (P 2 * P 7 + q ^ 3 * Q 2 * Q 7 + q ^ 15 * R 2 * R 7 =
-        1 / (2 * q * f 12 * f 42) *
-            (f 2 ^ 5 * f 14 ^ 2 / (f 1 ^ 2 * f 4 ^ 2 * f 28) -
-              f 18 ^ 2 * f 63 ^ 2 / (f 36 * f 126)) -
-          q ^ 8 * (f 6 * f 21 * f 36 ^ 2 * f 126 ^ 2 / (f 12 ^ 2 * f 18 * f 42 ^ 2 * f 63))) ∧
-      (P 3 * P 6 + q ^ 3 * Q 3 * Q 6 + q ^ 15 * R 3 * R 6 =
-        1 / (2 * q) *
-            (f 2 ^ 5 * f 18 / (f 1 ^ 2 * f 4 ^ 2 * f 36 ^ 2) -
-              f 27 ^ 2 * f 54 ^ 2 / (f 18 * f 36 * f 54 * f 108)) -
-          q ^ 8 * (f 9 * f 54 ^ 2 * f 108 ^ 2 / (f 18 * f 27 * f 36 ^ 2 * f 54))) ∧
-      (P 4 * P 5 + q ^ 3 * Q 4 * Q 5 + q ^ 15 * R 4 * R 5 =
-        1 / (2 * q * f 24 * f 30) *
-            (f 2 ^ 5 * f 20 ^ 2 / (f 1 ^ 2 * f 4 ^ 2 * f 40) -
-              f 36 ^ 2 * f 45 ^ 2 / (f 72 * f 90)) -
-          q ^ 8 * (f 12 * f 15 * f 72 ^ 2 * f 90 ^ 2 / (f 24 ^ 2 * f 30 ^ 2 * f 36 * f 45))) ∧
-      (P 1 * Q 2 - q ^ 3 * Q 1 * R 2 + q * R 1 * P 2 =
-        1 / (2 * q * f 6 * f 12) * (f 9 ^ 2 * f 18 / f 36 - f 1 ^ 2 * f 2 / f 4) +
-          q ^ 2 * (f 3 * f 18 * f 36 ^ 2 / (f 6 * f 9 * f 12 ^ 2))) ∧
-      (q ^ 5 * P 1 * Q 20 - q ^ 32 * Q 1 * R 20 + R 1 * P 20 =
-        1 / (2 * q ^ 4 * f 6 * f 120) *
-            (f 9 ^ 2 * f 180 ^ 2 / (f 18 * f 360) - f 4 ^ 2 * f 10 ^ 5 / (f 5 ^ 2 * f 8 * f 20 ^ 2)) +
-          q ^ 17 * (f 3 * f 18 ^ 2 * f 60 * f 360 ^ 2 / (f 6 ^ 2 * f 9 * f 120 ^ 2 * f 180))) ∧
-      (q ^ 23 * P 1 * R 14 + Q 1 * P 14 - q ^ 6 * R 1 * Q 14 =
-        1 / (2 * q ^ 2 * f 6 * f 84) *
-            (f 9 ^ 2 * f 126 ^ 2 / (f 18 * f 252) - f 2 ^ 2 * f 14 ^ 5 / (f 4 * f 7 ^ 2 * f 28 ^ 2)) +
-          q ^ 13 * (f 3 * f 18 ^ 2 * f 42 * f 252 ^ 2 / (f 6 ^ 2 * f 9 * f 84 ^ 2 * f 126)))
 
 end
 
