@@ -30,7 +30,7 @@ namespace MathlibExt.ModelTheory.SubsemigroupLatticeFreeGroupKourovka2Problem81W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 2.81 (L. N. Shevrin). UnsolvedMath record
-UM-00700151 (`KOU-2.81`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700151 (`KOU-2.81`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Axiomatizable means elementary: `𝔎` is the class of lattices satisfying a first-order theory `T` in
 Mathlib's language of orders (lattice operations are definable from `≤`), so the lattice of
