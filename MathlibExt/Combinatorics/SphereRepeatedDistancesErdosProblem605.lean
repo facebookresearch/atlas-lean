@@ -186,12 +186,17 @@ $n$ distinct points on the unit sphere $\{x \in \mathbb{R}^3 : \|x\| = 1\}$ and 
 $\delta$ for which the number of unordered pairs of distinct points of $P$ at distance $\delta$ is
 at least $f(n) \cdot n$.
 
-Erdős, Hickerson and Pach (Theorem 2(ii)) found an absolute constant $c > 0$ such that for every $n$
-there are $n$ points on the unit sphere each at distance $\sqrt{2}$ from at least $c n^{1/3}$
-others; their abstract states (ii) as: "for every $n$ there is a system of $n$ points on $S^2$ such
-that the number of pairs at distance $\sqrt{2}$ from each other is at least
+Erdős, Hickerson and Pach's abstract states (ii) as: "for every $n$ there is a system of $n$ points
+on $S^2$ such that the number of pairs at distance $\sqrt{2}$ from each other is at least
 $\mathrm{const} \cdot n^{4/3}$" (read in the reprint). erdosproblems.com/605 states: "This was
 solved by Erdős, Hickerson, and Pach [EHP89]."
+
+As of 7 December 2026, the Lean statement `sphereRepeatedDistanceSuperlinear_holds` is proved in
+this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee). Its refereed source, in the form quoted above, is P.
+Erdős, D. Hickerson and J. Pach, Amer. Math. Monthly 96(7) (1989), 569–575, Theorem 2(ii),
+https://doi.org/10.1080/00029890.1989.11972243.
 
 Source: P. Erdős, D. Hickerson and J. Pach, A problem of Leo Moser about repeated distances on the
 sphere, Amer. Math. Monthly 96(7) (1989), 569–575, https://doi.org/10.1080/00029890.1989.11972243,
