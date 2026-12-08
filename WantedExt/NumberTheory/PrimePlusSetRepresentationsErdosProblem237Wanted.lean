@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.PrimePlusSetRepresentationsErdosProblem237Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #237, https://www.erdosproblems.com/237 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006786 (`EP-237`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006786 (`EP-237`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `≫ log N` is `|A ∩ [1, N]| ≥ c log N` for some `c > 0` and all large `N`; `limsup f(n) = ∞` is "for
 every `M`, `f(n) ≥ M` for infinitely many `n`". Compared with the formal-conjectures statement
