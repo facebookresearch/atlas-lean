@@ -12,26 +12,8 @@ $$\pi = \beta\mathbb{E}\pi_{+1} + \kappa(y - y_1 + \delta),\qquad \kappa = \frac
 
 So keeping output at a constant distance from first best is equivalent to keeping the composite inflation rate constant.
 
-*Proof.*
-
-*Gaps in $mrs$ and $mc$.* With $y = \alpha m + (1-\alpha)n$ and the same $m$, $\xi$, $mrs = \alpha m + (1 - \alpha + \varphi)n + \xi$ gives
-
-$$mrs - mrs_2 = \Bigl(1 + \frac{\varphi}{1-\alpha}\Bigr)(y - y_2).$$
-
-Also $mc = w - \log(1-\alpha) - \alpha(m - n)$ gives $mc + \mu_p = (w - w_2) + \frac{\alpha}{1-\alpha}(y - y_2)$.
-
-*Inflation equations.*
-
-$$\pi^w = \beta\mathbb{E}\pi^w_{+1} - \lambda_w(w - w_2) + \lambda_w\Bigl(1 + \frac{\varphi}{1-\alpha}\Bigr)(y - y_2),\qquad \pi^p = \beta\mathbb{E}\pi^p_{+1} + \lambda_p(w - w_2) + \frac{\lambda_p\alpha}{1-\alpha}(y - y_2) .$$
-
-In the weighted average with weights $\lambda_w$ on $\pi^p$ and $\lambda_p$ on $\pi^w$ the real-wage terms cancel, leaving the coefficient
-$\lambda_w\lambda_p(1+\varphi)/((1-\alpha)(\lambda_w + \lambda_p))$ on $y - y_2$.
-
-*Distance between first and second best.* At first best $mrs_1 = mpn_1$, while under flexible wages and prices
-$mrs_2 + \mu_w = w_2 = mpn_2 - \mu_p$. Since $mrs - mpn = (1+\varphi)n + \xi - \log(1-\alpha)$, this gives $n_1 - n_2 = \mu/(1+\varphi)$, hence $\delta$. $\square$
-
 The source states this as its equation (26), for the Erceg–Henderson–Levin model, with the inflation equations taken from that model; they are
-taken from the source as given. The source's remarks on optimal policy in that model are not stated here. The proof is this page's own.
+taken from the source as given. The source's remarks on optimal policy in that model are not stated here.
 
 ## Depends on
 

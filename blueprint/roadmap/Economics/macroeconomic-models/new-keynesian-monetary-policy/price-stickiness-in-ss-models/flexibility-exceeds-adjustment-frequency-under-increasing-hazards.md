@@ -18,19 +18,6 @@ Let $F = \Delta p'(0)$ be the flexibility index, $A = \int\Lambda f_A$ the adjus
 
     where the first two terms are $A$ and the last two are the extensive margin.
 
-*Proof.*
-
-- *Part 1.* Put $g(y) = y\Lambda(y)$, so $\Delta p(\Delta m) = -\int g(x - \Delta m)f_A(x)\,dx$ and $g' = \Lambda + y\Lambda'$ is continuous and bounded. By the mean value theorem the difference
-    quotients $-(g(x - h) - g(x))/h$ are bounded by $\sup|g'|$ and converge to $g'(x)$, so dominated convergence gives $F = \int g'f_A = A + E$.
-
-- *Part 2.* $\Lambda' = 0$.
-- *Part 3.* The sign conditions give $x\Lambda'(x) \ge 0$ for all $x$, with strict inequality on a set of positive $f_A$-measure, so $E > 0$.
-- *Part 4.* For $|\Delta m|$ small, $L + \Delta m < 0 < U + \Delta m$, and
-
-    $$\Delta p(\Delta m) = -\int_{x < L + \Delta m}(x - \Delta m)f_A(x)\,dx - \int_{x > U + \Delta m}(x - \Delta m)f_A(x)\,dx .$$
-
-    By the fundamental theorem of calculus at the continuity points $L$ and $U$, the derivative of the first term at $0$ is $-Lf_A(L) + F_A(L)$ and that of the second is $Uf_A(U) + 1 - F_A(U)$. $\square$
-
 The source states these results in its Section 4 for the ergodic cross-section of a generalized Ss model with aggregate and idiosyncratic shocks and random
 adjustment costs, from which it derives the increasing hazard property; this page takes the density and the hazard as given and makes the regularity
 explicit. The source's version for discontinuous hazards in general, its conditional impulse responses, its strategic-complementarity extension and its

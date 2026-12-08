@@ -21,21 +21,6 @@ $p_t$ the log price level, $y_t$ output and $\pi_t = p_t - p_{t-1}$.
 
     the source's (A16), with $c = -\log 0.9$ in its experiment.
 
-*Proof.*
-
-- *Part 1.* Substitute $y_t = m_t - p_t$ into $p_t - p_{t-1} = \beta y_t + p_{t-1} - p_{t-2}$. The characteristic polynomial $(1 + \beta)x^2 - 2x + 1$ has discriminant $-4\beta < 0$.
-- *Part 2.* Substituting $y_t = m_t - p_t$ into the Phillips curve gives (A10). The roots of $x^2 - (2 + \beta)x + 1$ are positive with product $1$, and $\theta + 1/\theta = 2 + \beta$ gives
-    $(1 - \theta)^2/\theta = \beta$. Put $S_t = \sum_{i\ge0}\theta^iE_tm_{t+i}$, which converges, and satisfies $S_t = m_t + \theta E_tS_{t+1}$. Then $E_tp_{t+1} = \theta p_t + (1 - \theta)^2(S_t - m_t)/\theta$, and
-    $p_{t-1} = (p_t - (1 - \theta)^2S_t)/\theta$, so the left side of (A10) is
-
-    $$(\theta + 1/\theta - 2 - \beta)p_t - \frac{(1 - \theta)^2}{\theta}m_t = -\beta m_t .$$
-
-- *Part 3.* For $j \le t$, price setters updated at or after date $0$ and, with no further uncertainty, expect $p_t$ exactly and $m_t = 0$; for $j > t$ they expect $c$ for both. So
-
-    $$p_t = (1 - \alpha)\bigl(1 - (1 - \lambda)^{t+1}\bigr)p_t + c(1 - \lambda)^{t+1},$$
-
-    and the coefficient of $p_t$ on the right is below $1$. $\square$
-
 The source solves its three policy experiments by these steps in its Appendix C, the sticky-price model by the lag-operator method that selects the
 root inside the unit circle; this page states that the selected process solves (A10), not that it is the only solution. Its solutions for the other
 experiments, (A17)–(A19), follow the same steps and are not stated here, nor are its simulations.

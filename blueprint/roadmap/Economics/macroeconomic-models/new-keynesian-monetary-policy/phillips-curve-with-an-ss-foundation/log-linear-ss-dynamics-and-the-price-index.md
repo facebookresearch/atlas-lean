@@ -9,14 +9,8 @@ and that the sum $\sum_i(\alpha\beta)^iE_t\ln W_{t+i}$ converges. Then, as in it
 
 $$\ln Q^*_t = \ln\bar\mu - \ln X_t + (1 - \alpha\beta)E_t\sum_{i\ge0}(\alpha\beta)^i\ln W_{t+i} .$$
 
-*Proof.* The terms $\ln Q^*_t$, $\ln X_t$ and $\ln\bar\mu$ do not depend on $i$, so the condition reads
-
-$$\frac{\ln Q^*_t + \ln X_t - \ln\bar\mu}{1 - \alpha\beta} = E_t\sum_{i\ge0}(\alpha\beta)^i\ln W_{t+i} .$$
-
-Multiplying by $1 - \alpha\beta$ gives the formula. $\square$
-
 The source obtains (22) from Proposition 1 and the quadratic approximation of profits, its equation (21), which are taken from the source as given.
-Its price index, equation (28), is not stated here. The proof is this page's own.
+Its price index, equation (28), is not stated here.
 
 ## Depends on
 

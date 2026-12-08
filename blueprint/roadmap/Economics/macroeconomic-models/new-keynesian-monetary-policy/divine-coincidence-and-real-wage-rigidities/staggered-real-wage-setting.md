@@ -35,39 +35,9 @@ $$\Phi = \frac{(1 + \epsilon_w\varphi)\gamma}{1 + \gamma[\epsilon_w\varphi(1+\be
 
     $$f_t = \Bigl[\Lambda\Bigl(1 + \frac{\varphi}{1-\alpha}\Bigr) + \frac{\alpha}{1-\alpha}\Bigr](y_t - y_{2,t}) - \frac{\Phi\alpha}{1-\alpha}(y_{t-1} - y_{2,t-1}) - \frac{\Phi\beta\alpha}{1-\alpha}\mathbb{E}_t(y_{t+1} - y_{2,t+1}) .$$
 
-*Proof.*
-
-*Part 1.* From the aggregate law, $w^*_t = (w_t - \gamma w_{t-1})/(1-\gamma)$ and $\mathbb{E}_tw^*_{t+1} = (\mathbb{E}_tw_{t+1} - \gamma w_t)/(1-\gamma)$. Substituting into the reset rule and solving for $w_t$:
-the coefficient of $w_t$ becomes
-
-$$1 + \beta\gamma^2 - \frac{(1-\beta\gamma)(1-\gamma)\epsilon_w\varphi}{1 + \epsilon_w\varphi} .$$
-
-Multiplied by $1 + \epsilon_w\varphi$, this equals $1 + \gamma[\epsilon_w\varphi(1+\beta) + \beta\gamma]$, which gives
-$\Phi$ and $\Lambda$. The identity is
-
-$$(1 + \epsilon_w\varphi)\gamma(1+\beta) + (1 - \beta\gamma)(1-\gamma) = 1 + \gamma[\epsilon_w\varphi(1+\beta) + \beta\gamma] .$$
-
-*Part 2.* By part 1's identity,
-
-$$w_1 - \Phi w_{1,-1} - \Phi\beta\,\mathbb{E}w_{1,+1} - \Lambda mrs_1 = \Phi z ,$$
-
-since $mrs_1 = w_1$. Subtracting part 1 for $w_2$ gives the first recursion. The
-expressions for $\tilde w$ and $\widetilde{mrs}$ follow from $mpn = \alpha(m - n)$ and $mrs = \alpha m + (1 - \alpha + \varphi)n + \xi$, up to constants, with the same $m$ and $\xi$. Substituting them
-and solving for $\tilde y_t$ gives the second recursion.
-
-*Part 3.*
-
-- *Marginal cost.* $mc = w - \alpha(m - n) + \text{const}$ gives the expression for $mc + \mu_p$.
-- *Wage gap.* Subtracting part 1 for $w_2$ from part 1 for $w$, with $mrs - mrs_2 = (1 + \varphi/(1-\alpha))(y - y_2)$, gives the same recursion for $w - w_2$ with forcing term
-    $\Lambda(1 + \varphi/(1-\alpha))(y - y_2)$.
-
-- *Combining.* Adding $\frac{\alpha}{1-\alpha}$ times the output gap to both sides, and collecting its lagged and expected terms, gives $f$.
-
-The symbolic identities in parts 1 and 2 were checked. $\square$
-
 So when $\gamma > 0$, $\Phi > 0$, and the gap between first- and second-best output responds to the shocks through $z$, which depends on $\Delta m$ and
 $\Delta\xi$. The source states these results in its Appendix B, together with an operator form of the implied inflation equation that is not stated here. The
-reset rule is taken from the source as given. The proofs are this page's own.
+reset rule is taken from the source as given.
 
 ## Depends on
 

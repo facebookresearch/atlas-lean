@@ -25,24 +25,10 @@ Suppose this model, with $i_t$ as the bounded variable and $\nu_t$ as its shock,
 
     which tends to $0$ as $T \to \infty$.
 
-*Proof.* The equations contain no lagged endogenous terms, so the model is purely forward-looking. Its steady state has $\pi = y = 0$ and
-$i = -\log\beta > 0$.
-
-- *Part 1.* By step (a) of [uniqueness in purely forward-looking models](uniqueness-in-purely-forward-looking-models.md), a unit forcing term in
-    period $1$ leaves the economy at its steady state from period $2$ on. In period $1$, with hats for deviations from the steady state,
-
-    $$\hat\pi_1 = \kappa\hat y_1,\qquad \hat y_1 = -\sigma^{-1}\hat\imath_1,\qquad \hat\imath_1 = \phi_\pi\hat\pi_1 + \phi_y\hat y_1 + 1 .$$
-
-    Substituting, $\hat\imath_1(1 + (\kappa\phi_\pi + \phi_y)/\sigma) = 1$, which gives $M_{1,1}$. The assumed inequality gives $\kappa\phi_\pi + \phi_y > \kappa > 0$, so $M_{1,1} \in (0, 1)$.
-
-- *Part 2.* This is part 1 of the linked page, since $M_{1,1} > 0$.
-- *Part 3.* By step (a) there, $M$ is upper triangular with every diagonal entry equal to $M_{1,1}$, so its determinant is $M_{1,1}^T$, and by step (b) it is a
-    P-matrix. Since $0 < M_{1,1} < 1$, $M_{1,1}^T \to 0$. $\square$
-
 The source assumes the inequality "to ensure determinacy without the ZLB", citing Bullard and Mitra; Assumptions 1–3 are taken here as
 hypotheses. It states parts 1–3, with the value of $M_{1,1}$ from "standard calculations", in its Section 4.3, applying Corollary 2. Part 2 is stated here
 for shocks that vanish after finitely many periods. The source's further claim that, for any $\varepsilon > 0$ and large enough $T$, changing one entry of $M$
-by $\varepsilon$ makes its determinant negative, and its discussion of a response to the price level, are not stated here. The proof is this page's own.
+by $\varepsilon$ makes its determinant negative, and its discussion of a response to the price level, are not stated here.
 
 ## Depends on
 

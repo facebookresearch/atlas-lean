@@ -21,18 +21,9 @@ $$\ln Q^L_t = \ln Q^*_t - \sqrt{(1 - \alpha\beta)\frac{b}{\kappa_0}} = \ln Q^*_t
 
 So the bands are symmetric about the target, with half-width of order $\sqrt b$.
 
-*Proof.* Write $a_i = \ln(Q^*_tX_t/W_{t+i}) - \ln\bar\mu$ and $\delta = \ln Q^J_t - \ln Q^*_t$. Then $\ln(Q^J_tX_t/W_{t+i}) - \ln\bar\mu = a_i + \delta$, and
-
-$$E_t\sum_{i\ge0}(\alpha\beta)^i\kappa_0\bigl[(a_i + \delta)^2 - a_i^2\bigr] = 2\kappa_0\delta E_t\sum_{i\ge0}(\alpha\beta)^ia_i + \frac{\kappa_0\delta^2}{1 - \alpha\beta} = \frac{\kappa_0\delta^2}{1 - \alpha\beta},$$
-
-by the first-order condition. Setting this equal to $b$ gives $\delta = \pm\sqrt{(1 - \alpha\beta)b/\kappa_0}$, with the sign fixed by the ordering of the triggers.
-For the second form, $(\bar W/\bar P)^{1-\varepsilon} = \bar\mu^{\varepsilon-1}$, so
-
-$$\kappa_0 = \chi_2\bar\mu^{\varepsilon-1}\bar Y = \tfrac12(\varepsilon - 1)\bar Y .\qquad\square$$
-
 The source obtains the quadratic objective, the first-order condition and the value-matching condition from Proposition 1 and a second-order
 approximation of profits, its equations (21)–(24); those approximations are taken from the source as given. Its formula for the frequency of price
-adjustment in Section VI.A is not stated here. The proof is this page's own.
+adjustment in Section VI.A is not stated here.
 
 ## Depends on
 

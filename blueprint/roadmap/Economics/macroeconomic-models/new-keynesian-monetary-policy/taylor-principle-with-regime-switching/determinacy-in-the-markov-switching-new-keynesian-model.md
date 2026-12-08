@@ -6,34 +6,12 @@ expectation given information at $t$ excluding the current regime, and $u_t = (u
 
 $$\pi_{it} = \beta\sum_jp_{ij}E_t\pi_{j,t+1} + \kappa x_{it} + u^S_t,\qquad x_{it} = \sum_jp_{ij}E_tx_{j,t+1} - \sigma^{-1}\Bigl(\alpha_i\pi_{it} + \gamma_ix_{it} - \sum_jp_{ij}E_t\pi_{j,t+1}\Bigr) + u^D_t .$$
 
-Call an adapted sequence $z_t$ with $\sup_t\|z_t\|_\infty < \infty$ satisfying these equations a *bounded solution*. With
+Call an adapted sequence $z_t$ with $\sup_t\|z_t\|_\infty < \infty$ satisfying these equations a *bounded solution*.
 
-$$A_i = \begin{pmatrix}1 & -\kappa\\ \sigma^{-1}\alpha_i & 1 + \sigma^{-1}\gamma_i\end{pmatrix},\qquad D = \begin{pmatrix}\beta & 0\\ \sigma^{-1} & 1\end{pmatrix},$$
-
-let $M$ be the $4\times4$ matrix with $2\times2$ blocks $M_{ij} = p_{ij}A_i^{-1}D$.
-
-1. *Reduced form.* $\det A_i = 1 + \sigma^{-1}(\gamma_i + \kappa\alpha_i) > 0$, and $z_t$ satisfies the equations if and only if $z_t = ME_tz_{t+1} + Qu_t$, where $Q$ stacks the blocks $A_1^{-1}$ and $A_2^{-1}$.
-2. *Determinacy.* For every bounded shock process there is exactly one bounded solution if and only if the spectral radius $\rho(M)$ is less than $1$. In that case
-    the solution is
-
-    $$z_t = \sum_{k\ge0}M^kQ\,E_tu_{t+k} .$$
-
-*Proof.*
-
-- *Part 1.* Collecting the regime-$i$ terms dated $t$ on the left gives, with $\zeta_{it} = (\pi_{it}, x_{it})$,
-
-    $$A_i\zeta_{it} = D\sum_jp_{ij}E_t\zeta_{j,t+1} + u_t,$$
-
-    and $A_i$ is invertible.
-
-- *Sufficiency.* If $\rho(M) < 1$, then $\|M^k\| \le cr^k$ for some $c$ and $r < 1$, so the series converges and is bounded, and it satisfies $z_t = ME_tz_{t+1} + Qu_t$ by the tower
-    property. The difference $w$ of two bounded solutions satisfies $w_t = M^nE_tw_{t+n}$ for all $n$, and the right side tends to $0$, so $w = 0$.
-
-- *Necessity.* If $\rho(M) \ge 1$, let $Mv = \lambda v$ with $|\lambda| \ge 1$ and $v \in \mathbb C^4 \setminus \{0\}$, and choose $c \in \{1, i\}$ with $\operatorname{Re}(cv) \ne 0$. Then $w_t = \operatorname{Re}(c\lambda^{-t}v)$ is a bounded,
-    nonzero, deterministic sequence with $w_t = Mw_{t+1}$, and adding it to any bounded solution gives another, so a bounded solution is not unique. $\square$
+*Determinacy* (Section II and Appendix B). In the source's matrix form (86), $AY_t = BY_{t-1} + A\eta_t + Cu_t$, with $Y_t = (\pi_{1t}, \pi_{2t}, x_{1t}, x_{2t})$, the forecast errors $\eta_t$ of (84)–(85) and the matrices $A$, $B$, $C$ of (88)–(90), there is a unique bounded solution if and only if all the generalized eigenvalues of $(B, A)$ lie inside the unit circle; the minimum-state-variable solution is then the unique bounded solution.
 
 The source states in its Appendix B that the determinacy argument of its Fisherian model applies directly to this model, and that a unique bounded
-solution requires all four roots inside the unit circle; this page writes out the reduced form and the argument. The solution concept is the source's
+solution requires all four roots inside the unit circle. The solution concept is the source's
 bounded state-contingent one, under which the minimum-state-variable solution is the bounded solution; the source notes that under the weaker
 requirement of mean-square stability other stationary solutions can exist, as argued by Farmer, Waggoner and Zha. The determinacy regions and the
 undetermined-coefficient solutions of Section II and Appendix B are not stated here.

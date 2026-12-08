@@ -16,15 +16,7 @@ consumers and of firms at $t$. Let $\varkappa = (1 - \theta)(1 - \beta\theta)/\t
 
 3. $mc_t = (\epsilon + 1/\sigma)y_t$ and $y_t = c_t$.
 
-*Planned proof.* The source argues by the following steps, which it describes but does not write out; the proof remains to be written.
-
-- *Consumption.* Log-linearize each consumer's consumption function, aggregate across consumers, and use market clearing in the product, labor and debt
-    markets, which gives part 1.
-
-- *Prices.* Log-linearize the reset price of a firm that may adjust, as the expected discounted sum of future marginal costs and markups over the
-    spell in which it keeps that price, and aggregate across firms; iterating the price index gives part 2.
-
-- *Marginal cost.* Labor-market clearing with linear technology and the consumers' labor supply give part 3.
+*Planned proof.* The source states that condition (5) "follows from log-linearizing the individual consumption functions, aggregating them, and using market clearing in the product, labor, and debt markets", and that condition (6) "follows from the optimal price-resetting behavior of the firms"; it does not write the derivations out. The proof remains to be written.
 
 The source states that these conditions hold regardless of the information structure, and interprets them as two beauty contests, one among consumers and
 one among firms. Its discussion of partial- and general-equilibrium effects is not stated here.

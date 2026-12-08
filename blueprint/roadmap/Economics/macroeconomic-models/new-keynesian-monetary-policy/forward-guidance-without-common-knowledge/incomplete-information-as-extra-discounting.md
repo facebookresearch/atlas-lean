@@ -14,24 +14,10 @@ expectation operator $\bar E$, let $a_0$ be the period-$0$ outcome defined there
 
     $$\lambda = \frac{\sigma_v^{-2}}{\sigma_v^{-2} + \sigma_z^{-2}} \in (0, 1) .$$
 
-3. *Corollary 2.* For $\lambda < 1$, the gap $\delta - \delta' = \alpha(1 - \lambda)$ is strictly increasing in $\alpha$, and the attenuation ratio $a_0$ relative to its complete-information value $\delta^T\bar E\Theta$ is
+3. *Corollary 2.* For $0 < \lambda < 1$ (as in part 2), the gap $\delta - \delta' = \alpha(1 - \lambda)$ is strictly increasing in $\alpha$, and the attenuation ratio $a_0$ relative to its complete-information value $\delta^T\bar E\Theta$ is
     $(\delta'/\delta)^{T-1}$, strictly decreasing in $T$ when $\bar E\Theta \ne 0$.
 
-*Proof.*
-
-- *Part 1.* By induction $\bar E^h\Theta = \lambda^{h-1}\bar E\Theta$ for $h \ge 1$. The linked page gives $a_0 = \sum_{h=1}^T\chi_{h,T}\bar E^h\Theta$ with $\chi_{h,T} = \delta\binom{T-1}{h-1}\gamma^{T-h}\alpha^{h-1}$, so by the binomial theorem
-
-    $$a_0 = \delta\sum_{h=1}^T\binom{T-1}{h-1}\gamma^{T-h}(\alpha\lambda)^{h-1}\bar E\Theta = \delta(\gamma + \alpha\lambda)^{T-1}\bar E\Theta .$$
-
-    The recursion with factor $\delta$ at $t = T - 1$ and $\delta'$ at the earlier dates gives the same product.
-
-- *Part 2.* The pair $(z, \omega_i)$ is Gaussian, so $\mathbb E[z \mid \omega_i] = \lambda\omega_i$, and $\mathbb E[\eta \mid \omega_i] = 0$. The cross-sectional average of $\lambda\omega_i$ given $z$ is $\lambda z$, so $\bar E\Theta = \lambda z$, and
-    applying the same computation to $\lambda z$ gives $\bar E^2\Theta = \lambda^2z = \lambda\bar E\Theta$. Since $\sigma_v, \sigma_z > 0$, $\lambda \in (0, 1)$.
-
-- *Part 3.* $\delta - \delta' = \alpha(1 - \lambda)$, and $\delta' < \delta$ when $\lambda < 1$. $\square$
-
-The source states Proposition 5 and Corollary 2 for this example and explains the result through the linear structure of the belief hierarchy; this page
-derives it from the binomial weights of the linked page. Its extension with learning, in its online appendix, is not stated here.
+The source states Proposition 5 and Corollary 2 for this example and explains the result through the linear structure of the belief hierarchy. Its extension with learning, in its online appendix, is not stated here.
 
 ## Depends on
 

@@ -1,7 +1,7 @@
 # Taylor principle with regime switching
 
 When the inflation response of monetary policy switches between two regimes according to a Markov chain, a unique bounded equilibrium does not
-require the Taylor principle to hold in every regime. In a Fisherian model, determinacy is equivalent to a single long-run condition on both
+require the Taylor principle to hold in every regime. In a Fisherian model whose inflation responses exceed the corresponding probabilities of staying in each regime ($\alpha_i > p_{ii}$), determinacy is equivalent to policy being active in at least one regime together with a single long-run condition on both
 responses and the transition probabilities, which can hold even if policy is passive in one regime.
 
 ## Idea

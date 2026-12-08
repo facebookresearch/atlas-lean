@@ -5,11 +5,11 @@ start from $\epsilon \equiv 0$ and suppose that at date $t$ it is announced that
 and $r_s = r^n_s$ otherwise. In the unique solution with $\lim_{j\to\infty}\mathbb{E}_tx_{t+j} = 0$ and bounded inflation,
 
 $$x_{t+k} = \sigma\ \ (0 \le k \le T),\qquad x_{t+k} = 0\ \ (k > T),\qquad
-\pi_t = \kappa\sigma\sum_{j=0}^{T}\beta^j = \kappa\sigma\,\frac{1 - \beta^{T+1}}{1 - \beta}.$$
+\pi_t = \kappa\sigma\sum_{j=0}^{T}\beta^j.$$
 
 So the output response does not decline with the horizon, and the inflation response increases with $T$, from $\kappa\sigma$
 for a current cut to $\kappa\sigma/(1 - \beta)$ as $T \to \infty$. (The source gives the forward solutions and these two end
-values; the closed form for a general $T$ is obtained from them by summing the geometric series.)
+values.)
 
 ## Depends on
 

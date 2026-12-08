@@ -6,7 +6,7 @@ Calvo-style adjustment the flexibility of the price level and the frequency of a
 
 ## Idea
 
-With threshold pricing, a monetary expansion pushes some firms past their thresholds, and those firms change prices by large amounts. This selection effect makes the aggregate price level more flexible than the frequency of price changes suggests. Comparing the two isolates the contribution of selection.
+With threshold pricing, a monetary expansion pushes some firms past their thresholds, and those firms change prices by large amounts. This extensive margin makes the aggregate price level more flexible than the frequency of price changes suggests; the source argues that the extensive margin, rather than the selection effect, is the key concept behind this additional flexibility.
 
 ## Statements
 

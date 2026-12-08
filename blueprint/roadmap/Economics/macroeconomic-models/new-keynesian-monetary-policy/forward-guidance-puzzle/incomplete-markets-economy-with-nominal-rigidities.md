@@ -40,21 +40,6 @@ $\int g_t\,d\Gamma_t = B$, and dividends are $D_t = Y_t - W_tN_t$, then:
 
 3. $C_t = Y_t$, where $C_t = \int c_t(b, z)\,d\Gamma_t$.
 
-*Proof.* Part 1: integrate $n_{j,t} = y_{j,t} = (p_{j,t}/P_t)^{\mu/(1-\mu)}Y_t$ over $j$.
-
-Part 2: a fraction $\theta$ of firms reset to $p^*_t$, and the rest keep last period's prices, whose distribution is that of $P_{t-1}$-relative prices. So
-
-$$P_t^{1/(1-\mu)} = (1 - \theta)P_{t-1}^{1/(1-\mu)} + \theta(p^*_t)^{1/(1-\mu)} .$$
-
-Divide by $P_t^{1/(1-\mu)}$ and solve for $(1 + \pi_t)^{1/(1-\mu)} = P_t^{1/(1-\mu)}/P_{t-1}^{1/(1-\mu)}$. The same split of
-firms in the integral defining $S_{t+1}$ gives its recursion.
-
-Part 3: integrate the budget constraints over households. Since $\int b_{h,t}\,d\Gamma_t = \int b_{h,t+1}\,d\Gamma_t = B$ and the cross-section of $z$ is $\Gamma^z$,
-
-$$C_t + \frac{B}{1 + r_t} = B + W_tL_t - \sum_z\Gamma^z(z)\tau_t\bar\tau(z) + D_t .$$
-
-The government constraint cancels the bond and tax terms, and $L_t = N_t$ with $D_t = Y_t - W_tN_t$ gives $C_t = Y_t$. $\square$
-
 An *equilibrium* consists of decision rules and value functions solving the household problem, distributions evolving as above, and aggregate
 sequences satisfying the reset-price condition, the aggregation relations, market clearing, the government budget and a monetary policy rule. The
 source specifies the policy experiments, calibration and computation separately. Its numerical results on the power of forward guidance in this

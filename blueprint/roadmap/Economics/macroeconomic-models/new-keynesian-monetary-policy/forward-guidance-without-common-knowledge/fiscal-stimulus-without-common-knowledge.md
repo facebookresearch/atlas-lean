@@ -8,7 +8,7 @@ for $t \ne T$, with $g_T$ in place of $R_T$ in Assumption 2's decomposition; and
 
 1. If $\lambda_c = \lambda_f = 1$, there is $\phi^*_T$ with $y_0 = y^{\mathrm{trap}}_0 + \phi^*_T\,E_0[g_T]$ for all realizations, and $\phi^*_T$ is strictly increasing in $T$ with $\phi^*_T \to \infty$.
 2. If $\lambda_c < 1$ or $\lambda_f < 1$, there is $\phi_T$ with $y_0 = y^{\mathrm{trap}}_0 + \phi_T\,\bar E^c_0[g_T]$ for all realizations, $\phi_T < \phi^*_T$, $\phi_T$ is strictly increasing in $\lambda_c$ and in $\lambda_f$, and $\phi_T/\phi^*_T$ is
-    strictly decreasing in $T$ and tends to $0$ as $T \to \infty$.
+    strictly decreasing in $T$ and tends to $0$ as $T \to \infty$; finally, when $\lambda_c$ is sufficiently low, $\phi_T$ also tends to $0$ as $T \to \infty$.
 
 *Planned proof.* The source obtains Proposition 8 by noting that $g_t$ enters the joint dynamics of consumption and inflation only through the formula for real
 marginal cost, so a government-spending shock acts like a shock to real marginal cost, and by repeating the arguments for Propositions 6–7, which rest
