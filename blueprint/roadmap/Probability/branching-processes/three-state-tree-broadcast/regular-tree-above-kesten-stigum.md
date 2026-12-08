@@ -10,15 +10,11 @@ where zero-mass observations contribute zero. When every vertex has $b$ children
 
 **Conventions.** Use the recursive three-state broadcast law on multisets of observations and the expected posterior total variation from the uniform root law. This is not the population martingale limit about Galton–Watson generation size alone.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Three-state broadcast law and multiset observations](three-state-multiset-observation.md)
-
-## Proof outline
-
-A subtree-symmetric eigenfunction estimator with controlled second moment when $b\lambda^2>1$, a conversion of its nonzero root correlation into a uniform lower bound on expected posterior total variation, and data processing between successive observation laws.
-
-Define the observation laws by finite independent child draws and forgetting sibling order, then show the estimator is measurable in that observation. Keep negative $\lambda$ in the estimator by its signed normalization; no assertion is made at or below the squared threshold.
 
 ## Sources
 

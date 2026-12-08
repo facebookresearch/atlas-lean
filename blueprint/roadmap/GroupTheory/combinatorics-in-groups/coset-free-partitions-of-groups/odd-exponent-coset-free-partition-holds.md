@@ -1,9 +1,9 @@
-# Uncountable abelian groups of odd exponent have coset-free partitions
+# Kourovka 13.46 on coset-free partitions, as a statement
 
 Every uncountable
 abelian group $G$ of finite odd exponent can be written as $G = A_1 \cup A_2$ with $A_1$ and $A_2$
 disjoint, so that for every infinite subgroup $H$ of $G$ and every $g \in G$, the coset $gH$ is
-contained neither in $A_1$ nor in $A_2$. This answers Kourovka Problem 13.46 in the affirmative.
+contained neither in $A_1$ nor in $A_2$.
 
 ## Sources
 
