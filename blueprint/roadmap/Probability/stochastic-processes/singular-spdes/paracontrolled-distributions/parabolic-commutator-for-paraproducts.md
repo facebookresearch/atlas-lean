@@ -1,8 +1,8 @@
 # Parabolic commutator estimate for the Duhamel integral and paraproducts
 
-Commuting the Duhamel heat operator $\mathcal{I}$ past a paraproduct $f \prec g$ gains $2 + \alpha$ derivatives in space, showing that solutions of $(\partial_t - \Delta) u = f \prec g$ are automatically paracontrolled by $\mathcal{I}(g)$ with derivative $f$.
+Commuting the heat operator $\mathcal{L}$ past the modified paraproduct $f \prec\!\!\!\prec g$ leaves a remainder of regularity $\alpha + \beta - 2$, and the modified paraproduct differs from $f \prec g$ by a term of regularity $\alpha + \beta$.
 
-Let $T > 0$, let $\alpha \in (0, 1)$ and $\beta \in \mathbb{R}$, and let $\mathcal{I}(h)(t) := \int_0^t P_{t - s} h(s)\,ds$ be the Duhamel solution operator of the heat equation $\mathcal{L} = \partial_t - \Delta$ on $\mathbb{T}^d$ with zero initial data. Denote by $\mathcal{L}_T^\alpha := C_T \mathcal{C}^\alpha \cap C_T^{\alpha/2} L^\infty$ the parabolic Hölder space with norm $\|f\|_{\mathcal{L}_T^\alpha} := \|f\|_{C_T \mathcal{C}^\alpha} + \|f\|_{C_T^{\alpha/2} L^\infty}$.
+Let $T > 0$, let $\alpha \in (0, 1)$ and $\beta \in \mathbb{R}$, and let $\mathcal{L} = \partial_t - \Delta$ be the heat operator on $\mathbb{T}^d$. Denote by $\mathcal{L}_T^\alpha := C_T \mathcal{C}^\alpha \cap C_T^{\alpha/2} L^\infty$ the parabolic Hölder space with norm $\|f\|_{\mathcal{L}_T^\alpha} := \|f\|_{C_T \mathcal{C}^\alpha} + \|f\|_{C_T^{\alpha/2} L^\infty}$.
 
 **Lemma (Parabolic Schauder commutator).** For every $f \in \mathcal{L}_T^\alpha$ and $g \in C_T \mathcal{C}^\beta$, the modified space-time paraproduct $f \prec\!\!\!\prec g$, which smooths $f$ in time at each dyadic scale $2^{-2j}$, satisfies
 
