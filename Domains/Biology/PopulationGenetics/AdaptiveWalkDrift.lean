@@ -208,8 +208,8 @@ theorem pFix_le_pFix {N : ℕ} (hN : N ≠ 0) {β : ℝ} (hβ : 0 ≤ β) {Δ Δ
 
 Source: J. P. Heredia, B. Trubenová, D. Sudholt and T. Paixão, *Selection limits to adaptive
 walks on correlated landscapes*, Genetics 205 (2017) 803–825 (Appendix B, Lemma 2:
-`p_fix(-Δf) / p_fix(+Δf) = e^{-2(N-1)βΔf}`, stated there for `β > 0` and `N ≥ 1`); derived here:
-the form without a quotient, for every real `β` and `Δ`. -/
+`p_fix(-Δf) / p_fix(+Δf) = e^{-2(N-1)βΔf}`, stated there for `β > 0`, every real `Δf` and
+`N ≥ 1`); derived here: the form without a quotient, and every real `β`. -/
 theorem pFix_neg {N : ℕ} (hN : N ≠ 0) (β Δ : ℝ) :
     pFix N β (-Δ) = exp (-(2 * (N - 1) * β * Δ)) * pFix N β Δ := by
   rw [pFix_eq_inv_fixSum hN, pFix_eq_inv_fixSum hN]
