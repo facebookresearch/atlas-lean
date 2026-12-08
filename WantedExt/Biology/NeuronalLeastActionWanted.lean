@@ -20,7 +20,13 @@ open MeasureTheory Filter Topology
 open scoped ContDiff
 open MathlibExt.Analysis.EulerLagrangeWanted.Analysis
 
-/-- Network and input neurons are indexed separately; only network neurons carry errors. -/
+/-- **Neuronal network.** A network with $n$ network neurons and $m$ input neurons consists of input
+weights $W_{\mathrm{in}} \in \mathbb{R}^{n \times m}$, recurrent weights
+$W_{\mathrm{net}} \in \mathbb{R}^{n \times n}$, a transfer function
+$\rho : \mathbb{R} \to \mathbb{R}$, real parameters $\tau$ (time constant) and $\beta$ (nudging
+strength), a set $O$ of output neurons among the network neurons, input voltages
+$u_{\mathrm{in},j}(t)$ for the input neurons and target voltages $u^*_i(t)$ for the network neurons.
+Network and input neurons are indexed separately. -/
 structure Network (n m : ℕ) where
   inputWeights : Matrix (Fin n) (Fin m) ℝ
   recurrentWeights : Matrix (Fin n) (Fin n) ℝ
@@ -58,7 +64,10 @@ noncomputable def pastFilter (tau : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
 noncomputable def prospective (tau : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   f t + tau * deriv f t
 
-/-- Integrability and the causal boundary condition for the inverse past filter. -/
+/-- **Past admissibility.** For $\tau \in \mathbb{R}$, a function $f : \mathbb{R} \to \mathbb{R}$ is
+past-admissible if for every $t$ the functions $s \mapsto f(s)\,e^{-(t-s)/\tau}$ and
+$s \mapsto f'(s)\,e^{-(t-s)/\tau}$ are integrable on $(-\infty, t]$, and $e^{t/\tau} f(t) \to 0$ as
+$t \to -\infty$. By convention, $f'(s)$ is $0$ where the derivative does not exist. -/
 def PastAdmissible (tau : ℝ) (f : ℝ → ℝ) : Prop :=
   (∀ t, IntegrableOn (fun s => f s * Real.exp (-(t - s) / tau)) (Set.Iic t)) ∧
   (∀ t, IntegrableOn (fun s => deriv f s * Real.exp (-(t - s) / tau)) (Set.Iic t)) ∧
@@ -73,14 +82,27 @@ noncomputable def action {n m : ℕ} (M : Network n m)
   ∫ t in Set.Ioo a b,
     transformedLagrangian M t (z t) (fun i => deriv (fun s => z s i) t)
 
-/-- Coordinate tests of the first variation; existence of the derivative is required. -/
+/-- **Coordinatewise stationary action.** A path $z : \mathbb{R} \to \mathbb{R}^n$ is stationary if,
+for all real $a < b$, every network neuron $i$ and every infinitely differentiable $h$ of compact
+support whose closed support lies in $(a, b)$, the function
+$\varepsilon \mapsto \int_{(a,b)} L\big(t, z^\varepsilon(t) - \tau\,\dot z^\varepsilon(t)\big)\,dt$
+has derivative $0$ at $\varepsilon = 0$ (the derivative exists). Here $z^\varepsilon$ is $z$ with
+its $i$-th coordinate replaced by $z_i + \varepsilon h$, and
+$L(t, v) = \tfrac12 \sum_k \big(v_k - (W_{\mathrm{in}}\,\rho(u_{\mathrm{in}}(t)))_k - (W_{\mathrm{net}}\,\rho(v))_k\big)^2 + \tfrac{\beta}{2} \sum_{o \in O} (u^*_o(t) - v_o)^2$,
+with $\rho$ applied componentwise. By convention, a derivative that does not exist is $0$, and so is
+the integral of a function that is not integrable. -/
 def IsStationary {n m : ℕ} (M : Network n m) (z : ℝ → Fin n → ℝ) : Prop :=
   ∀ (a b : ℝ), a < b → ∀ (i : Fin n) (h : ℝ → ℝ),
     ContDiff ℝ ∞ h → HasCompactSupport h → tsupport h ⊆ Set.Ioo a b →
     HasDerivAt (fun ε : ℝ =>
       action M (fun t => Function.update (z t) i (z t i + ε * h t)) a b) 0 0
 
-/-- Scalar specialization holding all other neuronal coordinates fixed along the path. -/
+/-- **Coordinate Lagrangian.** For a voltage path $u : \mathbb{R} \to \mathbb{R}^n$ and a network
+neuron $i$, the function $(t, y, v) \mapsto L(t, w)$. Here $w$ is $u(t)$ with its $i$-th coordinate
+replaced by $y - \tau v$ (all other coordinates keep their values on the path), and $L$ is the
+network Lagrangian
+$L(t, w) = \tfrac12 \sum_k \big(w_k - (W_{\mathrm{in}}\,\rho(u_{\mathrm{in}}(t)))_k - (W_{\mathrm{net}}\,\rho(w))_k\big)^2 + \tfrac{\beta}{2} \sum_{o \in O} (u^*_o(t) - w_o)^2$.
+-/
 noncomputable def coordinateLagrangian {n m : ℕ} (M : Network n m)
     (u : ℝ → Fin n → ℝ) (i : Fin n) (t y v : ℝ) : ℝ :=
   lagrangian M t (Function.update (u t) i (y - M.tau * v))
@@ -96,7 +118,12 @@ noncomputable def prospectiveDrive {n m : ℕ} (M : Network n m)
   (M.recurrentWeights.mulVec
     (fun j => prospective M.tau (fun s => M.transfer (u s j)) t)) i
 
-/-- The prime on the transfer function is a voltage derivative, not a time derivative. -/
+/-- **Error residual.** For a voltage path $u$, a time $t$ and a network neuron $i$, the value
+$\bar e_i - \rho'(u_i(t))\,(W_{\mathrm{net}}^{\mathsf T} \bar e)_i - \beta\,\bar e^*_i$. Here
+$\bar e_k = u_k(t) - (W_{\mathrm{in}}\,\rho(u_{\mathrm{in}}(t)))_k - (W_{\mathrm{net}}\,\rho(u(t)))_k$;
+$\bar e^*_i = u^*_i(t) - u_i(t)$ if $i \in O$ and $0$ otherwise; and $\rho'$ is the derivative of
+the transfer function in its voltage argument (not a time derivative; $0$ where it does not exist).
+-/
 noncomputable def errorResidual {n m : ℕ} (M : Network n m)
     (u : ℝ → Fin n → ℝ) (t : ℝ) (i : Fin n) : ℝ :=
   mismatch M t (u t) i -
