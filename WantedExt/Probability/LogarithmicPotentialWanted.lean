@@ -29,8 +29,8 @@ public noncomputable def logarithmicPotential (μ : Measure ℂ) (z : ℂ) : ERe
   let ℓ : ℂ → EReal := fun w => ENNReal.log (ENNReal.ofReal ‖z - w‖)
   ((∫⁻ w, (-ℓ w).toENNReal ∂μ) : EReal) - ((∫⁻ w, (ℓ w).toENNReal ∂μ) : EReal)
 
-/-- A probability measure on the complex plane with finite logarithmic moment
-`∫ log (1 + |w|) dμ(w) < ∞` has logarithmic potential
+/-- **Local integrability of the logarithmic potential.** A probability measure on the
+complex plane with finite logarithmic moment `∫ log (1 + |w|) dμ(w) < ∞` has logarithmic potential
 `Uμ(z) = -∫ log |z - w| dμ(w)` taking values in `(-∞, +∞]` and locally integrable
 with respect to planar Lebesgue measure.
 

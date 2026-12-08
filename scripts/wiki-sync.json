@@ -191873,7 +191873,7 @@
 "WantedExt.Probability.FunctionalANOVA.functionalANOVA": "11e880c0de89a074",
 "WantedExt.Probability.GeneralizedExtremeValue.generalizedExtremeValueDistribution": "135f19125c204016",
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential": "a401cc1c547f4eec",
-"WantedExt.Probability.LogarithmicPotential.logarithmicPotential_locallyIntegrable": "6802383453b466d5",
+"WantedExt.Probability.LogarithmicPotential.logarithmicPotential_locallyIntegrable": "72b7f53e11801c10",
 "WantedExt.Probability.MultivariateLevyKhintchine.isInfinitelyDivisible_iff_levyKhintchine": "6c399a5868562775",
 "WantedExt.Probability.QueueingTransformMomentsWanted.queueing_transform_moment_limits": "560499beb1b9d977",
 "WantedExt.Probability.ReducedSplitting.reducedSplittingTree_isCPP": "24c39a5379e83efd",
