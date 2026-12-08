@@ -173,9 +173,11 @@ over $\mathbf u\ge0$ and the same constraints on $\theta$. The ideal coordinate-
 are $\mathbf u^{(l+1)}\in\arg\min_{\mathbf u\ge0}J_\lambda(\theta^{(l)},\mathbf u)$ and
 $\theta^{(l+1)}\in\arg\min_\theta J_\lambda(\theta,\mathbf u^{(l+1)})$, with the latter minimization
 over feasible $\theta$. The source carries out the first step by a re-weighted-norm (FOCUSS-type)
-method with at most a prescribed number of nonzeros; that this procedure attains a global minimizer
-is not asserted. The parameter $\lambda$ is chosen so that the number of nonzero entries of
-$\mathbf u$ lies between $15$ and $22$, then tuned by generalized cross-validation.
+method; only its admissible outputs, nonnegative inputs with at most the prescribed number of
+nonzeros, are specified. For a supplied fitted-input path $\lambda\mapsto\mathbf u(\lambda)$, the
+selectable weights are the $\lambda>0$ with $\mathbf u(\lambda)\ge0$ and
+$15\le\|\mathbf u(\lambda)\|_0\le22$; the generalized cross-validation choices are those at which a
+supplied score is least.
 
 Source: R. T. Faghih, M. A. Dahleh, G. K. Adler, E. B. Klerman and E. N. Brown, "Deconvolution of
 Serum Cortisol Levels by Using Compressed Sensing", *PLoS ONE* 9(1) (2014) e85204,

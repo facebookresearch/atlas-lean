@@ -21,7 +21,7 @@ namespace Cslib.LogicProgramming.DefiniteStableModelWanted
 
 open MetaMathlibExt.Complexity.NPComplete.StableModelExistence
 
-/-- **A definite program has exactly one stable model.** Let $P$ be a
+/-- **A definite program has exactly one stable model, as a statement to prove.** Let $P$ be a
 [definite](normal-logic-program.md) finite ground program. Then $P$ has exactly one stable model,
 its least model.
 

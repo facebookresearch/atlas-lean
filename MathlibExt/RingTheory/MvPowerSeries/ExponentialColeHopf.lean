@@ -299,7 +299,9 @@ inverse of the order-`0` series. If `r : Fin 2 → ℚ≥0` is strictly smaller 
 `x` equals the classical solution `u(x 0, x 1)`, and the heat profile `H_0(x 0, x 1)` is nonzero.
 
 Here `s` is a finite index set, `c k : ι → ℚ` are amplitudes and frequencies, `ν ∈ ℚ` is the
-viscosity, variable `0` is time `t` and variable `1` is space `x`. The heat moment series is
+viscosity, variable `0` is time `t` and variable `1` is space `x`. The sum of a rational power
+series `a` at a real point `x` is `∑' α, coeff α a · ∏ i, x i ^ α i` (an unconditional sum, taken
+to be `0` when the terms are not summable). The heat moment series is
 `exponentialHeatMoment s c k ν n = ∑ i ∈ s, c i k_i ^ n exp(ν k_i ^ 2 t + k_i x)` (as a formal power
 series with rational coefficients), and `exponentialBurgersSeries s c k ν = coleHopf ν 1
 (exponentialHeatMoment s c k ν 0) = -2ν (∂_x φ) φ⁻¹` with `φ` the moment of order `0`. A geometric

@@ -52,8 +52,9 @@ $\lambda_3\ge0$, incubation rate $\alpha_1$, recovery rate of exposed $\alpha_2$
 $\beta_1$ and death rate $\beta_2$, all positive except possibly $\lambda_3$.
 
 Assume N>0. Let x be a solution on [0,∞) with nonnegative initial coordinates whose sum at time zero
-is N. For F=((λ₁,λ₂),(0,0)) and V=((α₁+α₂,0),(−α₁,β₁+β₂)), let R₀ be the spectral radius of FV⁻¹. If
-R₀<1, then E(t)→0 and I(t)→0 as t→∞.
+is N. For F=((λ₁,λ₂),(0,0)) and V=((α₁+α₂,0),(−α₁,β₁+β₂)), let
+[R₀](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md) be the
+spectral radius of FV⁻¹. If R₀<1, then E(t)→0 and I(t)→0 as t→∞.
 
 Source: H. Ben Fredj and F. Chérif, *Novel Corona virus disease infection in Tunisia: mathematical
 model and the impact of the quarantine strategy*, arXiv:2004.10321 (2020), Section 2 (model) and

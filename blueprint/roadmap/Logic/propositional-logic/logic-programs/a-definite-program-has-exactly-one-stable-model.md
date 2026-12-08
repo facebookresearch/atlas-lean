@@ -1,4 +1,4 @@
-# A definite program has exactly one stable model
+# A definite program has exactly one stable model, as a statement to prove
 
 Let $P$ be a
 [definite](normal-logic-program.md) finite ground program. Then $P$ has exactly one stable model,

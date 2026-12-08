@@ -84,7 +84,7 @@ namespace MvPowerSeries
 continuity for the `J`-adic topology on `S` and the discrete topology on `R`. On polynomials it is
 ordinary polynomial evaluation; for general `f` it is meaningful when `S` is `J`-adically complete,
 each coordinate `x_i` is topologically nilpotent, and the family `x` tends to `0` along the cofinite
-filter on `σ` (automatic when `σ` is finite). -/
+filter on `σ`. -/
 noncomputable def adicEval (J : Ideal S) (x : σ → S) (f : MvPowerSeries σ R) : S :=
   letI : UniformSpace R := ⊥
   letI : WithIdeal S := ⟨J⟩

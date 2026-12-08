@@ -11,6 +11,8 @@ graph are edge identities, so distinct edges sharing an endpoint, including para
 receive distinct colours. Looplessness is part of `EdgeIndexedMultigraph`; the vertex type
 need not be finite.
 
+The sources give the definition; existence, the bound and the empty-edge value are derived here.
+
 ## Sources
 
 - O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1, p. 185, doi:10.1006/jctb.1997.1780; J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring", arXiv:1508.01820v1 (2015), Section 1, p. 1.

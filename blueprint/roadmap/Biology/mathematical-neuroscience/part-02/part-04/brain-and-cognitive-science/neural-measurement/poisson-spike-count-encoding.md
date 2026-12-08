@@ -6,8 +6,9 @@ specify the variability or dependence of the counts.
 
 Let a finite set of bins or recording channels have known exposures $\Delta_i>0$ seconds. Given a
 stimulus $s$, suppose the counts $N_i$ are independent Poisson variables with means
-$m_i(s)=\Delta_i r_i(s)$, where $r_i(s)>0$ is the average rate in that exposure. For nonnegative
-integer counts $n_i$, the model assigns
+$m_i(s)=\Delta_i r_i(s)$, where $r_i(s)>0$ is the average rate in that exposure. Then for every
+stimulus $s$ and counts $n$, the probability under the response law for $s$ that $N_i=n_i$ for all
+$i$ is
 
 $$ L_s(n)=\prod_i e^{-m_i(s)}\frac{m_i(s)^{n_i}}{n_i!}. $$
 

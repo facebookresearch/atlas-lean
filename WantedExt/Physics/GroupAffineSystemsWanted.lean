@@ -28,7 +28,8 @@ attribute [local instance] LieRing.ofAssociativeRing
 universe u
 
 /-- **Group-affine dynamical systems on matrix Lie groups.** A continuous-time dynamical system
-$\dot\chi_t = f_{u_t}(\chi_t)$ on a matrix Lie group $G$ (such as $\mathrm{SO}(3)$,
+$\dot\chi_t = f_{u_t}(\chi_t)$ on a matrix
+[Lie group](../../../Geometry/differential-topology/lie-group.md) $G$ (such as $\mathrm{SO}(3)$,
 $\mathrm{SE}(3)$, or the extended pose group $\mathrm{SE}_k(3)$ of attitude, velocity, and
 positions) is group-affine when $f_u(\chi_1\chi_2)$ decomposes affinely in
 $f_u(\chi_1), f_u(\chi_2), f_u(I)$ for all $\chi_1, \chi_2 \in G$.
@@ -40,8 +41,9 @@ $\xi \in \mathbb{R}^d$ to $\xi^\wedge \in \mathfrak{g}$ with matrix exponential
 $\exp_G(\xi^\wedge) \in G$. Consider a control-driven system $\frac{d}{dt}\chi_t = f_{u_t}(\chi_t)$
 on $G$.
 
-1.  **Group-affine property.** The vector field $f_u$ is **group-affine** if for every input $u$ and
-   all $\chi_1, \chi_2 \in G$,
+1.  **Group-affine property.** The vector field $f_u$ is **group-affine** if
+   $\chi^{-1}f_u(\chi)\in\mathfrak{g}$ for every input $u$ and every $\chi \in G$, and for every
+   input $u$ and all $\chi_1, \chi_2 \in G$,
 
 $$ f_u(\chi_1 \chi_2) = f_u(\chi_1)\chi_2 + \chi_1 f_u(\chi_2) - \chi_1 f_u(I)\chi_2. $$
 
