@@ -2,7 +2,9 @@
 
 Two infinite words over $2^{AP}$ are *stutter equivalent* if they become equal after collapsing every maximal block of consecutive equal letters to a single letter (blocks may be finite, and a word that is eventually constant ends with an infinite block). If $\sigma$ and $\sigma'$ are stutter equivalent, then they satisfy the same LTL formulas that do not use the next operator $\mathbf{X}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Satisfaction of LTL formulas on ω-words](../linear-temporal-logic/satisfies.md)
 

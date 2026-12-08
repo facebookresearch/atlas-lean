@@ -47423,6 +47423,7 @@
 "Cslib.Logic.LRV.Word.lookup_infinite": "c8c805fce5be5b7b",
 "Cslib.Logic.LRV.Word.valid_infinite": "75bcd2dc2c527f24",
 "Cslib.Logic.LRV.Word.valid_of_lookup": "b3e9744c4dbc01ae",
+"Cslib.Logic.LTLStutterInvariantWanted.ltl_stutter_invariant_wanted": "2c5539e94aa64109",
 "Cslib.Logic.LasserreGaps.Affine": "b8205f31ce58efdd",
 "Cslib.Logic.LasserreGaps.Affine.shift": "d86db583932172b1",
 "Cslib.Logic.LasserreGaps.Affine.shift_vertexMoments": "08ddd8879fab4da9",
