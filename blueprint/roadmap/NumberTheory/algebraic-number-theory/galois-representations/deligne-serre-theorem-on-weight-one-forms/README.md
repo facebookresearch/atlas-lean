@@ -35,3 +35,5 @@ two characters (§8.1).
 - [Uniform bound on the images of the representations modulo `ℓ`](exists-card-range-le.md)
 - [An integral model of a weight-one eigenform, with its Galois conjugates](integral-model-weight-one.md)
 - [The sets `X_η`](xeta.md)
+- [Hecke Type Coefficient](hecke-type-coefficient.md)
+- [Modular forms of type `(k, ε)` on `Γ₀(N)` and their Hecke eigenvectors](exists-hecke-operators-of-type-kepsilon.md)
