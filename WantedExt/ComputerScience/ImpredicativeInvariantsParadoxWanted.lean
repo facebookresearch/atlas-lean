@@ -16,11 +16,12 @@ public import Mathlib.Order.CompleteBooleanAlgebra
 
 namespace Cslib.Logic.SeparationLogic
 
-/-- The source's persistence rules: elimination, idempotence, commutation with arbitrary
-meets and existential quantification, and separation of a persistent conjunct.
-The order homomorphism supplies monotonicity. Arbitrary meets include the empty family,
-so meet commutation yields `⊤ ≤ box ⊤`. Monotonicity supplies the reverse inequality in
-existential commutation. -/
+/-- On a frame with commutative monoid product `*`, `IsPersistenceModality box` means that the order
+endomorphism `box` satisfies `box P ≤ P`, `box P ≤ box (box P)` and `box P ⊓ Q ≤ box P * Q` for all
+`P,Q`, and `box (sInf s) = sInf (box '' s)` and `box (sSup s) ≤ sSup (box '' s)` for every set `s`.
+
+Source: Iris Team, *The Iris 3.1 Documentation* (29 April 2019), §5.3, laws for the persistence
+modality in affine separation logic, https://plv.mpi-sws.org/iris/appendix-3.1.pdf. -/
 public def IsPersistenceModality {iProp : Type*} [Order.Frame iProp] [CommMonoid iProp]
     (box : iProp →o iProp) : Prop :=
   (∀ P, box P ≤ P) ∧
@@ -29,18 +30,24 @@ public def IsPersistenceModality {iProp : Type*} [Order.Frame iProp] [CommMonoid
   (∀ s : Set iProp, box (sSup s) ≤ sSup (box '' s)) ∧
   (∀ P Q, box P ⊓ Q ≤ box P * Q)
 
-/-- A monotone update is a strong monad for separating conjunction when it admits return,
-flattens nested updates, and permits framing by an arbitrary assertion. -/
+/-- On a preorder with multiplication `*`, `IsStrongUpdate U` means that the order endomorphism `U`
+satisfies `P ≤ U P` and `U (U P) ≤ U P` for every `P`, and `U P * Q ≤ U (P * Q)` for every `P,Q`.
+
+Source: Iris Team, *The Iris 3.1 Documentation* (29 April 2019), §5.3, UPD-MONO, UPD-INTRO,
+UPD-TRANS and UPD-FRAME in affine separation logic, https://plv.mpi-sws.org/iris/appendix-3.1.pdf.
+-/
 public def IsStrongUpdate {iProp : Type*} [Preorder iProp] [Mul iProp]
     (update : iProp →o iProp) : Prop :=
   (∀ P, P ≤ update P) ∧
   (∀ P, update (update P) ≤ update P) ∧
   (∀ P Q, update P * Q ≤ update (P * Q))
 
-/-- **Impredicative invariants paradox.** In an affine higher-order separation logic,
-invariants that open without a later and a one-way start/finished token protocol entail
-an update of false. The two masked updates are strong monads, and mask zero weakens to
-mask one.
+/-- **Impredicative invariants paradox.** In an affine frame with a unital commutative quantale
+product and a persistence operator, let `U₀` and `U₁` be strong updates with `U₀ P ≤ U₁ P` for every
+`P`. For types `I` and `G`, take `inv : I → iProp → iProp` and `S F : G → iProp`. Assume
+`P ≤ U₁ (⨆ i, inv i P)`, `inv i P ≤ box (inv i P)`, and that `P * Q ≤ U₀ (P * R)` implies
+`inv i P * Q ≤ U₁ R`, for all indicated assertions and names. Assume `⊤ ≤ U₀ (⨆ g, S g)` and, for
+every `g`, `S g ≤ U₀ (F g)`, `S g * F g ≤ ⊥` and `F g ≤ F g * F g`. Then `⊤ ≤ U₁ ⊥`.
 
 Here `≤` is entailment, `⊤` and `⊥` are logical true and false, `*` is separating conjunction,
 and `1` is its unit. A frame supplies intuitionistic implication and arbitrary quantification
