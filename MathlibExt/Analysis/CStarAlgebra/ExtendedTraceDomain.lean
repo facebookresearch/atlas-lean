@@ -5,6 +5,18 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/TraceIdealTransportSupport.lean`
+(OpenAI, `openai/math` at `3344da59991ed94f9ba711217b29c1d760badfa6`):
+Copyright (c): no holder is named in the upstream source or license files.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (no individual authors are named in the source).
+Adapted portion: the construction of `ExtendedTrace.add`.
+-/
+
 module
 
 public import MathlibExt.Analysis.CStarAlgebra.Weight
@@ -29,8 +41,11 @@ open scoped ENNReal
 
 variable {A : Type*} [NonUnitalCStarAlgebra A]
 
-/-- A norm-lower-semicontinuous extended trace on the positive cone of a possibly nonunital
-C*-algebra. Neither finiteness nor density is required. -/
+/-- **Extended trace.** Let `A` be a possibly nonunital C*-algebra with its canonical spectral
+order. An extended trace is an extended positive weight $\varphi : A_+ \to [0, \infty]$ that is
+tracial, $\varphi(x^* x) = \varphi(x x^*)$ for every $x \in A$, and lower semicontinuous on $A_+$
+for the norm topology. Neither finiteness nor norm density of its finite square domain is
+assumed. -/
 abbrev ExtendedTrace (A : Type*) [NonUnitalCStarAlgebra A] :=
   {φ : Weight A // φ.IsTracial ∧ φ.IsNormLowerSemicontinuous}
 
@@ -44,8 +59,9 @@ def add (φ ψ : ExtendedTrace A) : ExtendedTrace A :=
      smul_value := by intro r a; rw [φ.1.smul_value, ψ.1.smul_value, mul_add] },
     fun x ↦ congrArg₂ (· + ·) (φ.2.1 x) (ψ.2.1 x), φ.2.2.add ψ.2.2⟩
 
-/-- The finite square domain of the sum is the intersection, including for traces that can
-attain infinity. -/
+/-- For extended traces $\varphi, \psi$, $(\varphi + \psi)(x^* x) < \infty$ exactly when
+$\varphi(x^* x) < \infty$ and $\psi(x^* x) < \infty$: the finite square domain of the sum is the
+intersection of the two finite square domains. -/
 theorem finiteSquareDomain_add (φ ψ : ExtendedTrace A) :
     (add φ ψ).1.finiteSquareDomain = φ.1.finiteSquareDomain ∩ ψ.1.finiteSquareDomain := by
   ext x
@@ -54,8 +70,7 @@ theorem finiteSquareDomain_add (φ ψ : ExtendedTrace A) :
 /-- The norm closure of the finite square domain, as a set and without a density assumption. -/
 def closedSquareDomain (φ : ExtendedTrace A) : Set A := closure φ.1.finiteSquareDomain
 
-/-- The closed square domain of a sum is contained in both closed square domains. The proof
-uses monotonicity of closure, not an interchange of closure and intersection. -/
+/-- The closed square domain of a sum is contained in both closed square domains. -/
 theorem closedSquareDomain_add_subset (φ ψ : ExtendedTrace A) :
     (add φ ψ).closedSquareDomain ⊆ φ.closedSquareDomain ∩ ψ.closedSquareDomain := by
   unfold closedSquareDomain
