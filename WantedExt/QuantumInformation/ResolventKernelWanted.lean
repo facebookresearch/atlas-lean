@@ -50,7 +50,9 @@ no trace normalization or nonemptiness of the index type is required.
 
 Source: M. B. Ruskai, "Another short and elementary proof of strong subadditivity of
 quantum entropy", Reports on Mathematical Physics 60(1):1–12 (2007), Section 2.1,
-Section 2.2, statement (II), and Section 2.4, equations (16)–(17). -/
+Section 2.2, statement (II), and Section 2.4, equations (16)–(17). These sections give the left and
+right multiplication operators, the inverse quadratic form and the completion of the square. They do
+not give the singular-case attainment and double-sum formula in the eigenbasis form stated here. -/
 public theorem_wanted resolventKernel_variational {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ρ σ : Matrix ι ι ℂ) (t : ℝ) (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
     (ht : 0 < t) :
