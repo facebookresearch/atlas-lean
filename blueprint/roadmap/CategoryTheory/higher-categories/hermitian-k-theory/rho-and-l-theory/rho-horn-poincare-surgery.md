@@ -16,6 +16,8 @@ Express the reverse face poset as the cone on its boundary. Lift the underlying 
 - [Lifting compact hermitian data across a quotient](compact-hermitian-quotient-lift.md)
 - [The algebraic Thom isomorphism](../duality-and-forms/algebraic-thom-isomorphism.md)
 - [Isotropic objects and Lagrangians](../duality-and-forms/isotropic-and-lagrangian-object.md)
+- [Relative surgery preserves a quotient and a horn](../surgery-segal-and-relative-lifting/relative-surgery-kernel-preservation.md)
+- [Surgery data and Poincare Q1 objects](../algebraic-surgery-and-null-diagrams/surgery-to-poincare-q-one-equivalence.md)
 
 ## Expansion
 

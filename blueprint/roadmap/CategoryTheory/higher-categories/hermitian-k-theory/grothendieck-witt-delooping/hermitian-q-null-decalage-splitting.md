@@ -12,6 +12,11 @@ The initial-vertex décalage supplies the extra degeneracies. The face $d_{0}:Q_
 - [The split metabolic Poincaré–Verdier sequence](../duality-and-forms/metabolic-split-poincare-verdier-sequence.md)
 - [The dual hermitian Q-construction](dual-hermitian-q-adjunction.md)
 
+## Proof depends on
+
+- [Adjoints of the Null inclusion](../algebraic-surgery-and-null-diagrams/null-inclusion-adjoint-formulas.md)
+- [Ordinal diagram adjoints inside Null](../algebraic-surgery-and-null-diagrams/null-ordinal-adjoint-sequence.md)
+
 ## Expansion
 
 1. Construct the inserted-vertex extra degeneracies. Compute the two split kernels from restriction of interval diagrams and verify the form on the first fibre is shifted by minus one.
