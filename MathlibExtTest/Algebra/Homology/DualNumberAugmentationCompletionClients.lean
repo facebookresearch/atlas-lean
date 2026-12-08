@@ -14,14 +14,16 @@ import MathlibExtTest.Algebra.Homology.DualNumberScalarCompletionClients
 import MathlibExtTest.Algebra.Homology.NegativeCyclicMilnorPolynomialClients
 
 /-!
-# The nonflat augmentation coefficient preserves the input-ring completion API
+# Augmentation coefficients in negative-cyclic completion
 
-The actual dual-number quotient S→ℤ acts between two native coefficient
-functors. The augmentation coefficient is nonflat over S but finite
-projective over the input ring ℤ. Its map kills a proved nonzero ε-valued
-polynomial homology class, and the same native mapped-column holim class.
-The original unit and both coefficient Milnor comparisons retain the
-actual maps. No Connes operator is assigned to an arbitrary coefficient.
+For S = ℤ[ε]/(ε²), augmentation S → ℤ induces the coefficient map
+S ⊗_ℤ X → ℤ ⊗_ℤ X. The augmentation module is finite projective
+over ℤ and nonflat over S.
+
+The coefficient map kills a nonzero ε-valued polynomial homology class.
+The same holds for its image in the mapped-column homotopy limit.
+The scalar-extension unit is given degreewise by the adjunction unit,
+and augmentation respects the Milnor sequence comparison.
 -/
 
 @[expose] public noncomputable section
@@ -43,8 +45,7 @@ abbrev Ψ := (ModuleCat.TensorRestriction.functorForMap f coefficient : ModuleCa
 abbrev F := Φ.mapHomologicalComplex (.up ℤ)
 abbrev H := Ψ.mapHomologicalComplex (.up ℤ)
 
-/-- The native scalar extension first uses its actual tensor engine,
-then the original S-linear augmentation coefficient map. -/
+/-- The coefficient transformation induced by the S-linear augmentation S → ℤ. -/
 def τ : Φ ⟶ Ψ :=
   (ModuleCat.FiniteProjectiveScalarExtension.tensorNatIso f).hom ≫
     (ModuleCat.TensorRestriction.factoryForMap f).map DualNumberScalarCoefficientFixture.quotient
@@ -52,14 +53,12 @@ def τ : Φ ⟶ Ψ :=
 def map : F.obj M.complex ⟶ H.obj M.complex :=
   (τ.mapHomologicalComplex (.up ℤ)).app M.complex
 
-/-- The original nonzero polynomial homology class is carried by the
-actual nilpotent scalar coefficient. -/
+/-- The polynomial homology class with coefficient ε after scalar extension. -/
 def epsilonClass : (F.obj M.complex).homology 0 :=
   ((HomologicalComplex.mapHomologyFunctorIso (c := .up ℤ) 0 Φ).app M.complex).inv
     ((ε : SR) ⊗ₜ[ℤ] NegativeCyclicMilnorPolynomialClients.cycleClass Polynomial.X)
 
-/-- A scalar coordinate reader on the original coefficient tensor,
-independent of all completion comparisons. -/
+/-- The ε-coordinate projection on the tensor product with homology. -/
 def coefficientRead : SR ⊗[ℤ] M.complex.homology 0 →ₗ[ℤ] M.complex.homology 0 :=
   TensorProduct.FiniteProjective.read DualNumberScalarCoefficientFixture.scalarDualBasis
     (fun _ : Unit => M.complex.homology 0) 1 ()
@@ -79,8 +78,7 @@ theorem epsilonClass_nonzero : epsilonClass ≠ 0 := by
       Module.FiniteDualBasis.coefficient, DualNumber.eps] using hh
   exact NegativeCyclicMilnorPolynomialClients.cycleClass_nonzero hz
 
-/-- The actual coefficient quotient kills the ε coefficient before any
-homology or completion comparison is used. -/
+/-- The augmentation coefficient map annihilates ε ⊗ x. -/
 theorem coefficient_kills_epsilon (x : M.complex.homology 0) :
     τ.app (M.complex.homology 0) ((ε : SR) ⊗ₜ[ℤ] x) = 0 := by
   simp [τ, NatTrans.comp_app, ModuleCat.FiniteProjectiveScalarExtension.tensorNatIso,
@@ -88,8 +86,7 @@ theorem coefficient_kills_epsilon (x : M.complex.homology 0) :
     DualNumberScalarCoefficientFixture.quotient,
     DualNumberScalarCoefficientFixture.augmentation, DualNumber.eps]
 
-/-- Native exact-functor homology naturality keeps the same noninvertible
-coefficient map on the actual polynomial class. -/
+/-- The map induced on homology by augmentation annihilates epsilonClass. -/
 theorem homology_kills_epsilon : homologyMap map 0 epsilonClass = 0 := by
   have hi : Function.Injective
       ((HomologicalComplex.mapHomologyFunctorIso (c := .up ℤ) 0 Ψ).app M.complex).hom :=
@@ -107,7 +104,7 @@ theorem homology_kills_epsilon : homologyMap map 0 epsilonClass = 0 := by
 def holimMap : FunctorImageCompletion.holim Φ M ⟶ FunctorImageCompletion.holim Ψ M :=
   FunctorImageCoefficientNaturality.map Φ Ψ τ M
 
-/-- The same actual coefficient class in the native mapped-column holim. -/
+/-- The image of epsilonClass in the mapped-column homotopy-limit homology. -/
 def holimEpsilonClass : (FunctorImageCompletion.holim Φ M).homology 0 :=
   homologyMap (FunctorImageCompletion.comparison Φ M) 0 epsilonClass
 
@@ -117,8 +114,7 @@ theorem holimEpsilonClass_nonzero : holimEpsilonClass ≠ 0 := by
     (ModuleCat.mono_iff_injective _).mp inferInstance
   exact epsilonClass_nonzero (hi (by simpa only [holimEpsilonClass, map_zero] using h))
 
-/-- The actual mapped-column holim map kills the same nonzero class,
-through the proved coefficient completion square. -/
+/-- The map induced on homotopy-limit homology by augmentation annihilates holimEpsilonClass. -/
 theorem holim_kills_epsilon : homologyMap holimMap 0 holimEpsilonClass = 0 := by
   have h := ConcreteCategory.congr_hom
     (FunctorImageCoefficientNaturality.comparison_homology_square Φ Ψ τ M 0) epsilonClass

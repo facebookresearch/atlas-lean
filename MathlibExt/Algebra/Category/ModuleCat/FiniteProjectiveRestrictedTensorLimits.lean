@@ -18,14 +18,15 @@ public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 
 /-!
-# Limit preservation for finite-projective restricted tensor coefficients
+# Limits of tensor products with finite projective restricted coefficients
 
-For a ring map R→S, the existing restricted-coefficient tensor functor
-M⊗_R− takes R-modules to S-modules. Finite projectivity of M restricted to
-R earns its arbitrary-product comparison through the existing piRightFiniteFactor.
-Restriction reflects invertibility of the actual S-linear comparison.
-Flatness over R then supplies exactness and equalizers. Flatness over S
-is not required; the ring and module carrier universes are independent.
+For a homomorphism f : R → S of commutative rings and an S-module M,
+restriction along f makes M an R-module. If this R-module is finite
+projective, the functor X ↦ M ⊗_R X preserves products and limits.
+Its product comparison sends m ⊗ (x_i) to (m ⊗ x_i)_i.
+
+Flatness of M over R also makes the functor exact. These hypotheses
+concern the restricted R-module; M need not be flat over S.
 -/
 
 @[expose] public noncomputable section
@@ -41,7 +42,7 @@ namespace ModuleCat.FiniteProjectiveRestrictedTensorLimits
 variable {R : Type uR} {S : Type uS} [CommRing R] [CommRing S]
   (f : R →+* S) (M : ModuleCat.{t} S)
 
-/-- The actual restricted coefficient module, with its action fixed by f. -/
+/-- The R-module obtained from M by restriction along f. -/
 abbrev restricted : ModuleCat.{t} R := (ModuleCat.restrictScalars.{t} f).obj M
 
 variable [Module.Finite R (restricted f M)] [Module.Projective R (restricted f M)]
@@ -50,14 +51,14 @@ variable [Module.Finite R (restricted f M)] [Module.Projective R (restricted f M
 local notation "Φ" => (ModuleCat.TensorRestriction.functorForMap f M :
   ModuleCat.{max w v} R ⥤ ModuleCat.{max t w v} S)
 
-/-- The native coefficient functor applied to every concrete product
-projection gives the actual S-linear product comparison. -/
+/-- The S-linear comparison from a tensor product with a product to the product
+of tensor products. -/
 def concreteComparison :
     Φ.obj (ModuleCat.of R (∀ i, X i)) ⟶ ModuleCat.of S (∀ i, Φ.obj (X i)) :=
   ModuleCat.ofHom (LinearMap.pi (fun i =>
     (Φ.map (ModuleCat.ofHom (LinearMap.proj i : (∀ j, X j) →ₗ[R] X i))).hom))
 
-/-- Every pure tensor keeps its actual closing coordinate. -/
+/-- The product comparison sends a pure tensor to its coordinatewise tensors. -/
 @[simp]
 theorem concreteComparison_tmul (m : M) (x : ∀ i, X i) (i : ι) :
     letI : Module R M := Module.compHom M f
@@ -65,8 +66,7 @@ theorem concreteComparison_tmul (m : M) (x : ∀ i, X i) (i : ι) :
   letI : Module R M := Module.compHom M f
   rfl
 
-/-- The S-linear comparison has exactly the canonical underlying product
-map for the restricted coefficient. No new tensor inverse is constructed. -/
+/-- The product comparison is bijective when the restricted coefficient is finite projective. -/
 theorem concreteComparison_bijective : Function.Bijective (concreteComparison f M X) := by
   have h : (concreteComparison f M X :
       Φ.obj (ModuleCat.of R (∀ i, X i)) → (∀ i, Φ.obj (X i))) =
@@ -89,8 +89,7 @@ private theorem isIso_of_restriction {A B : ModuleCat.{max t w v} S} (g : A ⟶ 
   letI : Epi g := (ModuleCat.epi_iff_surjective g).mpr hs
   exact isIso_of_mono_of_epi g
 
-/-- Restriction reflects the invertibility earned by the canonical
-finite-projective R-coefficient comparison, retaining the S-action. -/
+/-- The product comparison is an isomorphism of S-modules. -/
 instance concreteComparison_isIso : IsIso (concreteComparison f M X) := by
   let q := (ModuleCat.restrictScalars.{max t w v} f).map (concreteComparison f M X)
   have h := concreteComparison_bijective f M X
@@ -99,14 +98,12 @@ instance concreteComparison_isIso : IsIso (concreteComparison f M X) := by
   letI : IsIso q := isIso_of_mono_of_epi q
   exact isIso_of_restriction f (concreteComparison f M X)
 
-/-- The categorical product comparison uses the native concrete-product
-charts and the original S-linear coefficient comparison. -/
+/-- Tensoring with M commutes with the categorical product of X. -/
 def productIso : Φ.obj (∏ᶜ X) ≅ ∏ᶜ (fun i => Φ.obj (X i)) :=
   Φ.mapIso (ModuleCat.piIsoPi X) ≪≫ asIso (concreteComparison f M X) ≪≫
     (ModuleCat.piIsoPi (fun i => Φ.obj (X i))).symm
 
-/-- The earned isomorphism has the canonical categorical comparison as
-its forward map, preserving every original product projection. -/
+/-- The forward map of productIso is the canonical product comparison. -/
 theorem productIso_hom : (productIso f M X).hom = piComparison Φ X := by
   apply Pi.hom_ext
   intro i
@@ -120,8 +117,7 @@ theorem productIso_hom : (productIso f M X).hom = piComparison Φ X := by
     rfl
   rw [h, ← Φ.map_comp, ModuleCat.piIsoPi_hom_ker_subtype]
 
-/-- Finite projectivity of the restricted coefficient earns preservation
-of the actual arbitrary product. -/
+/-- Finite projectivity of the restricted coefficient makes the product comparison invertible. -/
 instance productComparison_isIso : IsIso (piComparison Φ X) := by
   rw [← productIso_hom f M X]
   infer_instance
@@ -136,8 +132,7 @@ instance preservesProducts : PreservesLimitsOfShape (Discrete ι) Φ where
       preservesProduct f M (fun i => K.obj (Discrete.mk i))
     exact preservesLimit_of_iso_diagram Φ (Discrete.natIsoFunctor (F := K)).symm
 
-/-- Exactness uses flatness of the restricted R-coefficient and the
-existing restricted tensor action. No flatness over S is imposed. -/
+/-- Flatness of the restricted R-module makes tensoring with M exact. -/
 instance preservesHomology : Φ.PreservesHomology := by
   apply Functor.preservesHomology_of_map_exact
   intro Q hQ
@@ -150,8 +145,7 @@ instance preservesFiniteLimits : PreservesFiniteLimits Φ :=
 instance preservesFiniteColimits : PreservesFiniteColimits Φ :=
   Functor.preservesFiniteColimits_of_preservesHomology Φ
 
-/-- The canonical arbitrary products and exact equalizers earn all
-limits of the stated indexing size. -/
+/-- Tensoring with M preserves limits by preserving products and equalizers. -/
 instance preservesLimits : PreservesLimitsOfSize.{w, w} Φ :=
   preservesLimits_of_preservesEqualizers_and_products Φ
 

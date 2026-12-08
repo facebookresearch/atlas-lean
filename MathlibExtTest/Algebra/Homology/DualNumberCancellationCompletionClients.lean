@@ -12,14 +12,15 @@ import MathlibExt.Algebra.Homology.RestrictedTensorCancellationCompletion
 import MathlibExtTest.Algebra.Homology.DualNumberAugmentationCompletionClients
 
 /-!
-# Actual nonflat outer tensor cancellation in negative-cyclic completion
+# Tensor cancellation with nonflat dual-number coefficients
 
-The augmentation coefficient of ℤ[ε]/ε² is nonflat over that scalar
-algebra. Native cancellation nevertheless identifies the whole ℤ-input
-composite with its finite-projective restricted tensor coefficient.
-The actual nested unit tensor returns T at a late mapped-column holim
-coordinate. The ε tensor is killed by the augmentation action, and the
-same canonical cancellation preserves the native Milnor sequence maps.
+For S = ℤ[ε]/(ε²), the augmentation module ℤ is nonflat over S.
+Tensor cancellation identifies ℤ ⊗_S (S ⊗_ℤ X) with ℤ ⊗_ℤ X,
+an exact functor of X that preserves products and sequential limits.
+
+For the constant polynomial input T, cancellation sends 1 ⊗ (1 ⊗ x)
+to 1 ⊗ x and sends 1 ⊗ (ε ⊗ x) to zero. The polynomial T is detected
+at a late finite-column coordinate of the mapped-column homotopy limit.
 -/
 
 @[expose] public noncomputable section
@@ -56,8 +57,7 @@ def epsilonInput : Ω.obj (M.complex.X 0) :=
   (1 : coefficient) ⊗ₜ[S] ((ε : SR) ⊗ₜ[ℤ]
     NegativeCyclicCompletionFixture.everywhere NegativeCyclicCompletionFixture.torsion Polynomial.X)
 
-/-- The original restricted coefficient reader is fixed before any
-cancellation or holim comparison. -/
+/-- The polynomial coordinate projection on the restricted coefficient tensor. -/
 def rawRead (i : ℕ) (n : ℤ) (x : Ψ.obj (M.complex.X n)) : P :=
   ((TensorProduct.lid ℤ (M.complex.X n))
     (TensorProduct.map DualNumberScalarCoefficientFixture.coefficientCoordinates.toLinearMap
@@ -81,8 +81,8 @@ theorem cancellation_late_read : rawRead 137 0 (c.hom.app (M.complex.X 0) unitIn
     DualNumberScalarCoefficientFixture.coefficientCoordinates,
     NegativeCyclicCompletionFixture.everywhere]
 
-/-- The same restricted coefficient is read from the native first holim
-coordinate and the actual width-(i+1) mapped column. -/
+/-- The polynomial coordinate projection through the first homotopy-limit component
+and the finite column of width i + 1. -/
 def holimRead (i : ℕ) (n : ℤ) (x : (FunctorImageCompletion.holim Ψ M).X n) : P :=
   ((TensorProduct.lid ℤ ((FiniteColumns.complex M (i + 1)).X n))
     (TensorProduct.map DualNumberScalarCoefficientFixture.coefficientCoordinates.toLinearMap
@@ -106,8 +106,8 @@ theorem target_completion_read (x : M.complex.X 0) :
     DualNumberScalarCoefficientFixture.coefficientCoordinates, FiniteColumns.projection_f,
     FiniteColumns.restrict, NegativeCyclicCompletionFixture.model] using hr
 
-/-- The whole composite and its native cancellation return the same
-actual polynomial at the arbitrarily late mapped-column holim coordinate. -/
+/-- The completion comparison and tensor cancellation preserve the polynomial T
+at the specified finite-column coordinate. -/
 theorem composite_completion_read :
     holimRead 137 0
       ((FunctorImageCoefficientNaturality.map Ω Ψ c.hom M).f 0

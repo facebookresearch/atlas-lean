@@ -42,7 +42,8 @@
         "Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "5f14c9ad0f0ca7b633532397b076d13ef1ad3082"
+      "blob": "5f14c9ad0f0ca7b633532397b076d13ef1ad3082",
+      "exported_sha256": "ea2b62774fdad9e9bb4fedec4ab259945f191068319543439097f77aebbf2492"
     },
     {
       "path": "MathlibExt/Algebra/Category/ModuleCat/FiniteProjectiveScalarExtension.lean",
@@ -56,7 +57,8 @@
         "Mathlib.CategoryTheory.Limits.Preserves.Finite"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "da1d642d42dacfa7b339051f1a6d8b4d4d3962e6"
+      "blob": "da1d642d42dacfa7b339051f1a6d8b4d4d3962e6",
+      "exported_sha256": "f80fe5348d080f48ff944714df58a8b0d84f033e906f92859d7f8a7a6ac25091"
     },
     {
       "path": "MathlibExt/Algebra/Homology/RestrictedTensorCancellationCompletion.lean",
@@ -71,7 +73,8 @@
         "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientNaturality"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "bed00082442d4215e23d97d3dc54dbef7a820650"
+      "blob": "bed00082442d4215e23d97d3dc54dbef7a820650",
+      "exported_sha256": "75e802f35d533582f6e213f3bc87d09958751ab26a02929e8e05512d813f571a"
     },
     {
       "path": "MathlibExt/Algebra/Homology/ScalarExtensionCompletionUnit.lean",
@@ -87,7 +90,8 @@
         "Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "55d4ab9069ae1d62a68d32c905e224b0b9aeecd7"
+      "blob": "55d4ab9069ae1d62a68d32c905e224b0b9aeecd7",
+      "exported_sha256": "924ad6abad64d46b409e9588f28c38e5b824b8da0402b86e6300a16e251618ff"
     },
     {
       "path": "MathlibExt/Algebra/Homology/SequentialHolimCoefficientTransformation.lean",
@@ -101,7 +105,8 @@
         "MathlibExt.Algebra.Homology.SequentialHomotopyLimitNaturality"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "865d32a5c59d9f9e824cb0d947c6b8d8a256e537"
+      "blob": "865d32a5c59d9f9e824cb0d947c6b8d8a256e537",
+      "exported_sha256": "04ed6a99d028b8ffa57337cb07ed0ed4e72f7960a597dc2b8ab1526e84f2398e"
     },
     {
       "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/FunctorImageCoefficientNaturality.lean",
@@ -115,7 +120,8 @@
         "MathlibExt.Algebra.Homology.SequentialHolimCoefficientTransformation"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "2893f01356c83a1fef046913965673c279aca900"
+      "blob": "2893f01356c83a1fef046913965673c279aca900",
+      "exported_sha256": "ff7bb81823dd2493ed24f41d2857878ab5343a1c047f9e1c4bc705345c014d01"
     },
     {
       "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/FunctorImageCompletion.lean",
@@ -130,7 +136,8 @@
         "Mathlib.Algebra.Homology.HomologicalComplexLimits"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "4e74267d28016d339f03afcb8882245eabb4da1d"
+      "blob": "4e74267d28016d339f03afcb8882245eabb4da1d",
+      "exported_sha256": "503ab3076260e6d8c36651dc0ffbdfebcdb9070846768b51733715f85c1be29e"
     },
     {
       "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/FunctorImageMilnorCompletion.lean",
@@ -143,7 +150,8 @@
         "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageCoefficientNaturality"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "b47544602b78aff3bf9753d08bfdeb054b50c372"
+      "blob": "b47544602b78aff3bf9753d08bfdeb054b50c372",
+      "exported_sha256": "363d8d33b07e537e873de08cf66e85f20357ad2732fa8d8cda774d2ff7d6343c"
     },
     {
       "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/FunctorImageModelNaturality.lean",
@@ -156,7 +164,8 @@
         "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageCoefficientNaturality"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "69ce26368a4498199f92c4b981471a4da51c929e"
+      "blob": "69ce26368a4498199f92c4b981471a4da51c929e",
+      "exported_sha256": "2ac89fabae4a69d93d7f1011cec96c1726fee65e5ba983fc8985d871fe4afa90"
     },
     {
       "path": "MathlibExtTest/Algebra/Homology/DualNumberAugmentationCompletionClients.lean",
@@ -172,7 +181,8 @@
         "MathlibExtTest.Algebra.Homology.NegativeCyclicMilnorPolynomialClients"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "18ab8412992f388e9596a0d392a3b00850493e7e"
+      "blob": "18ab8412992f388e9596a0d392a3b00850493e7e",
+      "exported_sha256": "1729642b008b4a8b6d72e39acf1d9adda14b054e17bc6d268c3097053e93f7b0"
     },
     {
       "path": "MathlibExtTest/Algebra/Homology/DualNumberCancellationCompletionClients.lean",
@@ -186,7 +196,8 @@
         "MathlibExtTest.Algebra.Homology.DualNumberAugmentationCompletionClients"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "074abf23334ee679b6259c2e6bf995867376bf80"
+      "blob": "074abf23334ee679b6259c2e6bf995867376bf80",
+      "exported_sha256": "0beb44bc72c44bc012ff4c3673af22dfe74bff229f9276c2a0b22ada7c07ed11"
     },
     {
       "path": "MathlibExtTest/Algebra/Homology/DualNumberScalarCoefficientFixture.lean",
@@ -204,7 +215,8 @@
         "Mathlib.Tactic"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "1c19fa4366aba32060f57e0012ef65fc20c39d82"
+      "blob": "1c19fa4366aba32060f57e0012ef65fc20c39d82",
+      "exported_sha256": "839571f3cb8d679dd0b0f4ffeaa89dedb9c76bb6fd62cdec597135950f69adb6"
     },
     {
       "path": "MathlibExtTest/Algebra/Homology/DualNumberScalarCompletionClients.lean",
@@ -219,7 +231,8 @@
         "MathlibExtTest.Algebra.Homology.NegativeCyclicCompletionFixture"
       ],
       "source_origin": "Atlas-authored",
-      "blob": "a03933f69552de88cbaa368d65df0f7637d474fe"
+      "blob": "a03933f69552de88cbaa368d65df0f7637d474fe",
+      "exported_sha256": "1058d88e7a74addfa2b9f549a8376d9ffcb920c243edc44de2a3c7f32810b6a3"
     }
   ],
   "Source_counts": {

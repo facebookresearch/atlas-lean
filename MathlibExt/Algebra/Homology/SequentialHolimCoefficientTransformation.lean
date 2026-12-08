@@ -12,12 +12,15 @@ public import MathlibExt.Algebra.Homology.SequentialCompletionCoefficients
 public import MathlibExt.Algebra.Homology.SequentialHomotopyLimitNaturality
 
 /-!
-# Coefficient transformations of the actual sequential holim comparison
+# Naturality of sequential homotopy limits in the coefficient functor
 
-An additive transformation Φ→Ψ preserves the native product comparison
-and the two actual shifted-cone projections. Thus the native holim
-coefficient maps are natural in coefficient functors, without requiring
-the transformation or either product comparison to be invertible.
+For additive functors Φ, Ψ : C → D, a natural transformation τ : Φ → Ψ
+induces a map between the homotopy limits of their images of a tower.
+The product and homotopy-limit coefficient comparisons are natural in τ.
+
+The two shifted-cone components occur in degrees n and n - 1.
+The naturality identities use the canonical product comparisons
+and hold for every τ.
 -/
 
 @[expose] public noncomputable section
@@ -34,7 +37,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   [HasCountableProducts (CochainComplex C ℤ)]
   [HasCountableProducts (CochainComplex D ℤ)]
 
-/-- Actual strict tower maps preserve the first native shifted-cone projection. -/
+/-- A tower map commutes with the first shifted-cone projection in degree n. -/
 @[reassoc]
 theorem sequentialHomotopyLimitMap_first {A B : ℕᵒᵖ ⥤ CochainComplex C ℤ}
     (α : A ⟶ B) (n : ℤ) :
@@ -44,7 +47,7 @@ theorem sequentialHomotopyLimitMap_first {A B : ℕᵒᵖ ⥤ CochainComplex C �
     CochainComplex.shiftFunctor_map_f'] using
       sequentialHomotopyLimitConeMap_first α (n - 1) n (by omega)
 
-/-- Actual strict tower maps retain the original second, preceding-degree projection. -/
+/-- A tower map commutes with the second shifted-cone projection in degree n - 1. -/
 @[reassoc]
 theorem sequentialHomotopyLimitMap_second {A B : ℕᵒᵖ ⥤ CochainComplex C ℤ}
     (α : A ⟶ B) (n : ℤ) :
@@ -60,8 +63,7 @@ local notation "F" => Φ.mapHomologicalComplex (.up ℤ)
 local notation "G" => Ψ.mapHomologicalComplex (.up ℤ)
 local notation "t" => τ.mapHomologicalComplex (.up ℤ)
 
-/-- The product comparison retains the actual coefficient transformation
-on every original tower object. -/
+/-- The sequential product comparison is natural in the coefficient transformation. -/
 @[reassoc]
 theorem sequentialProductComparison_coefficient_transformation :
     t.app (sequentialProduct A) ≫ piComparison G (fun k : ℕ => A.obj (op k)) =
@@ -73,8 +75,7 @@ theorem sequentialProductComparison_coefficient_transformation :
     ← Category.assoc, piComparison_π]
   exact (t.naturality (Pi.π (fun k : ℕ => A.obj (op k)) k)).symm
 
-/-- The actual native holim coefficient maps preserve arbitrary additive
-coefficient transformations, with their original two cone coordinates. -/
+/-- The sequential homotopy-limit coefficient comparison is natural in the transformation τ. -/
 @[reassoc]
 theorem sequentialHomotopyLimitCoefficientMap_coefficient_transformation :
     t.app (sequentialHomotopyLimit A) ≫ sequentialHomotopyLimitCoefficientMap Ψ A =

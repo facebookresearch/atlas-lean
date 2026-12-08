@@ -16,13 +16,14 @@ import Mathlib.RingTheory.Finiteness.Basic
 import Mathlib.Tactic
 
 /-!
-# Dual-number scalar algebra and a genuinely nonflat coefficient
+# Dual numbers and their augmentation module
 
-The scalar algebra S=ℤ[ε]/ε² is rank-two free over ℤ. Its augmentation
-coefficient ℤ is rank-one free after restriction to ℤ, but nonflat over S.
-The actual ε-inclusion becomes zero after tensoring with this coefficient,
-while its source tensor 1⊗1 is detected by the actual balanced multiplication.
-These are separate input-ring and scalar-algebra flatness statements.
+Put S = ℤ[ε]/(ε²) and give ℤ its S-action through augmentation.
+As ℤ-modules, S is free of rank two with basis 1, ε, and the
+augmentation module is free of rank one.
+
+Tensoring the inclusion x ↦ xε with the augmentation module kills
+the nonzero tensor 1 ⊗ 1. Thus the augmentation module is not flat over S.
 -/
 
 @[expose] public noncomputable section
@@ -44,7 +45,7 @@ abbrev coefficient : ModuleCat S :=
 abbrev restrictedCoefficient :=
   ModuleCat.FiniteProjectiveRestrictedTensorLimits.restricted scalar coefficient
 
-/-- The literal two scalar coordinates prove finite projectivity over ℤ. -/
+/-- Coordinates in the ℤ-basis 1, ε of the dual-number algebra. -/
 def scalarCoordinates : scalarModule ≃ₗ[ℤ] (Fin 2 → ℤ) where
   toFun s := ![TrivSqZeroExt.fst s, TrivSqZeroExt.snd s]
   invFun x := TrivSqZeroExt.inl (x 0) + TrivSqZeroExt.inr (x 1)
@@ -57,7 +58,7 @@ def scalarCoordinates : scalarModule ≃ₗ[ℤ] (Fin 2 → ℤ) where
       simp [ModuleCat.restrictScalars.smul_def, scalar, TrivSqZeroExt.fst_mul,
         TrivSqZeroExt.snd_mul, smul_eq_mul]
 
-/-- The actual scalar basis is 1,ε, with literal first and second coordinates. -/
+/-- The finite dual basis associated to the basis 1, ε. -/
 def scalarDualBasis : Module.FiniteDualBasis (R := ℤ) (M := scalarModule) where
   width := 2
   vector j := scalarCoordinates.symm (Pi.single j 1)
@@ -72,8 +73,7 @@ instance scalar_finite : Module.Finite ℤ scalarModule :=
 instance scalar_projective : Module.Projective ℤ scalarModule :=
   Module.Projective.of_equiv scalarCoordinates.symm
 
-/-- Restricting the actual augmentation coefficient along the scalar
-inclusion returns the ordinary integer module. -/
+/-- The augmentation module restricts along ℤ → S to the usual integer module. -/
 def coefficientCoordinates : restrictedCoefficient ≃ₗ[ℤ] ℤ where
   toFun x := x
   invFun x := x
@@ -90,7 +90,7 @@ instance coefficient_finite : Module.Finite ℤ restrictedCoefficient :=
 instance coefficient_projective : Module.Projective ℤ restrictedCoefficient :=
   Module.Projective.of_equiv coefficientCoordinates.symm
 
-/-- The actual S-linear augmentation coefficient map S→ℤ. -/
+/-- The S-linear augmentation map S → ℤ. -/
 def quotient : ModuleCat.of S S ⟶ coefficient := ModuleCat.ofHom
   { toFun s := augmentation s
     map_add' s t := augmentation.map_add s t
@@ -98,8 +98,7 @@ def quotient : ModuleCat.of S S ⟶ coefficient := ModuleCat.ofHom
       change augmentation (s * t) = augmentation s * augmentation t
       exact augmentation.map_mul s t }
 
-/-- The actual S-linear inclusion of the ε-ideal, with source the
-augmentation coefficient. -/
+/-- The S-linear inclusion x ↦ xε of the augmentation module into the ε-ideal. -/
 def epsilonInclusion : coefficient →ₗ[S] S where
   toFun x := TrivSqZeroExt.inr x
   map_add' x y := by simp
@@ -130,7 +129,7 @@ private theorem one_tensor_one_nonzero :
   have hh := congrArg (TensorProduct.lift multiply) h
   norm_num [TensorProduct.lift_tmul, multiply] at hh
 
-/-- Tensoring the genuine ε-inclusion kills the source generator 1⊗1. -/
+/-- Tensoring the ε-ideal inclusion with the augmentation module sends 1 ⊗ 1 to zero. -/
 theorem tensor_epsilon_kills_one :
     epsilonInclusion.lTensor coefficient ((1 : coefficient) ⊗ₜ[S] (1 : coefficient)) = 0 := by
   change (1 : coefficient) ⊗ₜ[S] (TrivSqZeroExt.inr 1 : S) = 0
@@ -140,8 +139,7 @@ theorem tensor_epsilon_kills_one :
     (1 : coefficient) (1 : S)
   simpa only [hz, smul_eq_mul, mul_one, TensorProduct.zero_tmul] using h.symm
 
-/-- The coefficient is genuinely nonflat over the scalar algebra,
-although its restricted input-ring coefficient is finite projective. -/
+/-- The augmentation module is not flat over the dual-number algebra. -/
 theorem coefficient_nonflat : ¬ Module.Flat S coefficient := by
   intro h
   letI : Module.Flat S coefficient := h

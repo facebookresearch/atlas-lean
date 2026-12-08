@@ -12,14 +12,14 @@ public import MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveRestrictedTe
 public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 
 /-!
-# Finite-projective scalar algebras preserve actual products and limits
+# Limits and exactness under finite projective scalar extension
 
-The native scalar-extension functor is the existing restricted-coefficient
-tensor functor at the coefficient S. Its coefficient action is fixed by
-the ring map R→S. Finite projectivity of that actual R-module earns
-product and limit preservation, together with exactness. The source
-carrier height is independent of both ring heights, and the output
-height is max of the S-ring height and the source height.
+Let f : R → S be a homomorphism of commutative rings. If S is finite
+projective as an R-module via f, scalar extension X ↦ S ⊗_R X
+preserves products, limits, finite colimits, and homology.
+
+The product comparison sends s ⊗ (x_i) to (s ⊗ x_i)_i.
+Its forward map commutes with each product projection.
 -/
 
 @[expose] public noncomputable section
@@ -34,12 +34,11 @@ namespace ModuleCat.FiniteProjectiveScalarExtension
 
 variable {R : Type uR} {S : Type uS} [CommRing R] [CommRing S] (f : R →+* S)
 
-/-- The scalar algebra as the actual R-module determined by f. -/
+/-- The R-module underlying S, with scalar action determined by f. -/
 abbrev scalarModule : ModuleCat.{uS} R :=
   (ModuleCat.restrictScalars.{uS} f).obj (ModuleCat.of S S)
 
-/-- Native scalar extension and the existing restricted-coefficient
-engine agree, with the original S-action and tensor maps. -/
+/-- Scalar extension is naturally isomorphic to tensoring with the restricted coefficient S. -/
 def tensorNatIso :
     (ModuleCat.extendScalars f : ModuleCat.{v} R ⥤ ModuleCat.{max uS v} S) ≅
       ModuleCat.TensorRestriction.functorForMap f (ModuleCat.of S S) :=
@@ -53,16 +52,14 @@ def tensorNatIso :
     intro s x
     rfl)
 
-/-- Native scalar extension inherits additivity from its actual tensor
-engine, without rebuilding the coefficient action. -/
+/-- Scalar extension is an additive functor. -/
 instance additive : (ModuleCat.extendScalars f :
     ModuleCat.{v} R ⥤ ModuleCat.{max uS v} S).Additive :=
   Functor.additive_of_iso (tensorNatIso f).symm
 
 variable [Module.Finite R (scalarModule f)] [Module.Projective R (scalarModule f)]
 
-/-- Finite projectivity of the scalar algebra earns finite exactness of
-native scalar extension in the independent output universe. -/
+/-- Finite projectivity of S over R implies that scalar extension preserves finite limits. -/
 instance preservesFiniteLimits : PreservesFiniteLimits
     (ModuleCat.extendScalars f : ModuleCat.{v} R ⥤ ModuleCat.{max uS v} S) :=
   preservesFiniteLimits_of_natIso (tensorNatIso f).symm
@@ -71,12 +68,11 @@ instance preservesFiniteColimits : PreservesFiniteColimits
     (ModuleCat.extendScalars f : ModuleCat.{v} R ⥤ ModuleCat.{max uS v} S) :=
   preservesFiniteColimits_of_natIso (tensorNatIso f).symm
 
-/-- The same native functor preserves homology through the earned exactness. -/
+/-- Scalar extension preserves homology. -/
 instance preservesHomology : (ModuleCat.extendScalars f :
     ModuleCat.{v} R ⥤ ModuleCat.{max uS v} S).PreservesHomology := inferInstance
 
-/-- The scalar algebra preserves every limit of the stated size. Its
-finite-projective tensor coefficient is independent of the product index. -/
+/-- Scalar extension preserves limits of the stated indexing size. -/
 instance preservesLimits : PreservesLimitsOfSize.{w, w}
     (ModuleCat.extendScalars f : ModuleCat.{max w v} R ⥤ ModuleCat.{max uS w v} S) where
   preservesLimitsOfShape := by
@@ -87,17 +83,15 @@ variable {ι : Type w} (X : ι → ModuleCat.{max w v} R)
 local notation "Φ" => (ModuleCat.extendScalars f :
   ModuleCat.{max w v} R ⥤ ModuleCat.{max uS w v} S)
 
-/-- The actual S-linear product isomorphism of native scalar extension,
-with no product outcome isomorphism supplied as an input. -/
+/-- The S-linear isomorphism expressing preservation of the product by scalar extension. -/
 def productIso : Φ.obj (∏ᶜ X) ≅ ∏ᶜ (fun i => Φ.obj (X i)) :=
   PreservesProduct.iso Φ X
 
-/-- Its forward map is the canonical native product comparison. -/
+/-- The forward map is the canonical product comparison. -/
 @[simp]
 theorem productIso_hom : (productIso f X).hom = piComparison Φ X := rfl
 
-/-- The scalar-extension product comparison retains each original
-projection and its native S-linear map. -/
+/-- The scalar-extension product comparison commutes with each projection. -/
 @[reassoc]
 theorem productIso_projection (i : ι) :
     (productIso f X).hom ≫ Pi.π (fun i => Φ.obj (X i)) i = Φ.map (Pi.π X i) :=

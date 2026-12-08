@@ -12,13 +12,15 @@ public import MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageCom
 public import MathlibExt.Algebra.Homology.SequentialHolimCoefficientTransformation
 
 /-!
-# Coefficient functor maps of actual negative-cyclic completion images
+# Naturality of negative-cyclic completion in the coefficient functor
 
-A transformation between exact product/limit-preserving functors retains
-the actual negative-product to mapped-column holim map. The original
-Milnor coefficient isomorphisms preserve the same transformation and its
-native mapped tower. No invertibility of the coefficient transformation
-is required, and no new target mixed model is chosen.
+Let Φ and Ψ be exact additive functors preserving countable products
+and sequential limits. A natural transformation τ : Φ → Ψ induces a map
+between the homotopy limits of the images of the finite-column tower.
+
+This map commutes with the negative-cyclic completion comparison,
+its homology isomorphism, and the Milnor sequence isomorphism.
+These identities hold for arbitrary τ.
 -/
 
 @[expose] public noncomputable section
@@ -46,12 +48,11 @@ local notation "H" => Ψ.mapHomologicalComplex (.up ℤ)
 local notation "t" => τ.mapHomologicalComplex (.up ℤ)
 local notation "A" => ColumnTower.tower M
 
-/-- The actual coefficient map on the native mapped-column holims. -/
+/-- The map between the mapped-column homotopy limits induced by τ. -/
 def map : FunctorImageCompletion.holim Φ M ⟶ FunctorImageCompletion.holim Ψ M :=
   CochainComplex.sequentialHomotopyLimitMap (Functor.whiskerLeft A t)
 
-/-- The actual mapped full negative-product complex and native holim
-comparison retain the original coefficient transformation square. -/
+/-- The negative-cyclic completion comparison is natural in the coefficient transformation. -/
 @[reassoc]
 theorem comparison_square :
     t.app M.complex ≫ FunctorImageCompletion.comparison Ψ M =
@@ -62,7 +63,7 @@ theorem comparison_square :
     CochainComplex.sequentialHomotopyLimitCoefficientMap_coefficient_transformation]
   rw [← Category.assoc, CochainComplex.sequentialHomotopyLimitCoefficientIso_hom]
 
-/-- The same actual square is retained after native homology. -/
+/-- The homology isomorphism of the completion comparison is natural in τ. -/
 @[reassoc]
 theorem comparison_homology_square (n : ℤ) :
     homologyMap (t.app M.complex) n ≫
@@ -82,8 +83,7 @@ private theorem sourceSequenceIso_naturality (n : ℤ) :
   · exact τ.naturality (CompletionMilnor.sequenceIso M n).hom.τ₂
   · exact τ.naturality (CompletionMilnor.sequenceIso M n).hom.τ₃
 
-/-- The actual Milnor sequence image preserves the same coefficient
-transformation and the original native mapped tower morphism. -/
+/-- The Milnor sequence isomorphism is natural in the coefficient transformation. -/
 @[reassoc]
 theorem milnor_square (n : ℤ) :
     (CompletionMilnor.sequence M n).mapNatTrans τ ≫

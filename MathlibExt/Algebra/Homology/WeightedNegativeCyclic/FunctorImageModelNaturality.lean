@@ -11,12 +11,15 @@ module
 public import MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageCoefficientNaturality
 
 /-!
-# Original mixed-map naturality of mapped-column completion
+# Naturality of mapped-column completion in the negative-cyclic model
 
-Actual normalized maps of the original mixed models preserve the native
-finite-column tower after coefficient change. The mapped full-product,
-strict-limit and holim comparisons retain the same original complex map.
-This is naturality in the mixed model as well as in the coefficient functor.
+A compatible map of negative-cyclic models induces a map of their
+finite-column towers. After applying an exact coefficient functor,
+the complex-to-limit and complex-to-homotopy-limit comparisons commute
+with this map.
+
+The resulting homology and Milnor sequence isomorphisms are also natural
+in the model map.
 -/
 
 @[expose] public noncomputable section
@@ -41,13 +44,11 @@ variable {R : Type uR} [CommRing R]
 local notation "F" => Φ.mapHomologicalComplex (.up ℤ)
 local notation "a" => ColumnTower.map M N f g hg
 
-/-- The actual original model map induces the native map of coefficient
-images of the complete finite-column towers. -/
+/-- The map on mapped-column homotopy limits induced by a compatible model map. -/
 def map : FunctorImageCompletion.holim Φ M ⟶ FunctorImageCompletion.holim Φ N :=
   CochainComplex.sequentialHomotopyLimitMap (Functor.whiskerRight a F)
 
-/-- The actual full-product comparison preserves the original normalized
-mixed/coefficient complex map after functor change. -/
+/-- The completion comparison is natural in the compatible model map. -/
 @[reassoc]
 theorem comparison_naturality :
     FunctorImageCompletion.comparison Φ M ≫ map Φ M N f g hg =
@@ -58,8 +59,7 @@ theorem comparison_naturality :
     ← Category.assoc, ← F.map_comp, HomotopyCompletion.comparison_naturality,
     F.map_comp, Category.assoc]
 
-/-- Strict coefficient-image limits retain the same original full-product
-map and the actual mapped finite-column tower morphism. -/
+/-- The strict limit isomorphism is natural in the compatible model map. -/
 @[reassoc]
 theorem strict_naturality :
     (FunctorImageCompletion.strictIso Φ M).hom ≫ lim.map (Functor.whiskerRight a F) =
@@ -69,8 +69,7 @@ theorem strict_naturality :
   rw [← limit.map_post, ← Category.assoc, ← F.map_comp,
     ColumnLimit.productLimitIso_naturality, F.map_comp, Category.assoc]
 
-/-- Native homology of the actual mapped-column comparison preserves the
-same mixed/coefficient map, with its complete source and target models. -/
+/-- The completion homology isomorphism is natural in the compatible model map. -/
 @[reassoc]
 theorem homology_naturality (n : ℤ) :
     homologyMap (F.map g) n ≫ (FunctorImageCompletion.homologyIso Φ N n).hom =
@@ -78,8 +77,7 @@ theorem homology_naturality (n : ℤ) :
   simpa only [FunctorImageCompletion.homologyIso, asIso_hom, ← homologyMap_comp] using
     congrArg (fun h => homologyMap h n) (comparison_naturality Φ M N f g hg).symm
 
-/-- The actual Milnor sequence images retain the original normalized
-model map and its native mapped finite-column morphism. -/
+/-- The Milnor sequence isomorphism is natural in the compatible model map. -/
 @[reassoc]
 theorem milnor_naturality (n : ℤ) :
     Φ.mapShortComplex.map (CompletionMilnor.sequenceMap M N f g hg n) ≫

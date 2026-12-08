@@ -14,14 +14,15 @@ public import MathlibExt.Algebra.Homology.SequentialMilnorCoefficientNaturality
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 
 /-!
-# Native scalar-extension units and actual completion comparisons
+# Scalar-extension units and completion comparisons
 
-The unit is the native scalar-extension/restriction adjunction unit.
-The source and target carrier height is max of the S-ring height and the
-independent module height, as required by the native adjunction. Its
-cochain map retains every original degree. Native product, limit-post and
-holim coefficient maps preserve the same unit completion square and the
-original Milnor maps; no output isomorphism is supplied as a unit.
+For a ring homomorphism f : R → S, the scalar-extension adjunction has
+unit X → restrict(S ⊗_R X), given by x ↦ 1 ⊗ x.
+Applying this unit in each degree gives a natural map of cochain complexes.
+
+If S is finite projective over R, this map commutes with inverse-limit
+and sequential homotopy-limit comparisons, including the comparison
+from the inverse limit to the homotopy limit and the Milnor sequence maps.
 -/
 
 @[expose] public noncomputable section
@@ -57,11 +58,11 @@ private instance cochain_preserves_limits : PreservesLimitsOfShape ℕᵒᵖ F :
     change PreservesLimitsOfShape ℕᵒᵖ (HomologicalComplex.eval C (.up ℤ) n ⋙ Ω)
     infer_instance)
 
-/-- The actual native unit in every original cochain degree. -/
+/-- The scalar-extension adjunction unit applied degreewise to a cochain complex. -/
 def unitComplex : 𝟭 (CochainComplex C ℤ) ⟶ F :=
   (Functor.mapHomologicalComplexIdIso C (.up ℤ)).inv ≫ η.mapHomologicalComplex (.up ℤ)
 
-/-- Its original degree component is the native adjunction unit component. -/
+/-- The degree-n component is the adjunction unit on the degree-n object. -/
 @[simp]
 theorem unitComplex_f (K : CochainComplex C ℤ) (n : ℤ) :
     ((unitComplex f).app K).f n = η.app (K.X n) := by
@@ -71,7 +72,7 @@ theorem unitComplex_f (K : CochainComplex C ℤ) (n : ℤ) :
 
 variable (A : ℕᵒᵖ ⥤ CochainComplex C ℤ)
 
-/-- The actual unit and native limit-post map retain every tower projection. -/
+/-- The degreewise unit commutes with the inverse-limit comparison. -/
 @[reassoc]
 theorem limit_unit_square :
     (unitComplex f).app (limit A) ≫ limit.post A F =
@@ -81,16 +82,14 @@ theorem limit_unit_square :
   rw [Category.assoc, limit.post_π, limMap_π]
   exact ((unitComplex f).naturality (limit.π A k)).symm
 
-/-- The actual unit on the original native holim, followed by the same
-native coefficient comparison of the mapped tower. -/
+/-- The map on homotopy limits induced by the degreewise scalar-extension unit. -/
 def holimUnit :
     CochainComplex.sequentialHomotopyLimit A ⟶
       CochainComplex.sequentialHomotopyLimit (A ⋙ F) :=
   (unitComplex f).app (CochainComplex.sequentialHomotopyLimit A) ≫
     CochainComplex.sequentialHomotopyLimitCoefficientMap Ω A
 
-/-- The original limit-to-holim map preserves the actual scalar unit,
-through the native product and limit-post coefficient maps. -/
+/-- The scalar-extension unit commutes with the map from the inverse limit to the homotopy limit. -/
 @[reassoc]
 theorem completion_unit_square :
     CochainComplex.sequentialLimitToHomotopyLimit A ≫ holimUnit f A =
@@ -102,8 +101,7 @@ theorem completion_unit_square :
     Category.assoc, CochainComplex.sequentialLimitToHomotopyLimit_coefficient,
     ← Category.assoc, limit_unit_square, Category.assoc]
 
-/-- The native scalar unit retains the actual Milnor injection and edge
-through the two original coefficient sequence comparisons. -/
+/-- The scalar-extension unit commutes with the coefficient maps of the Milnor sequence. -/
 @[reassoc]
 theorem milnor_unit_square (hA : Epi (sequentialDifference A)) (n : ℤ) :
     (sequentialMilnorShortComplex A hA (n - 1) n (by omega)).mapNatTrans η ≫

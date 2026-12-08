@@ -13,14 +13,15 @@ public import MathlibExt.Algebra.Homology.WeightedNegativeCyclic.CompletionMilno
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 
 /-!
-# Functor images of actual negative-cyclic completion
+# Exact functor images of negative-cyclic completion
 
-An exact additive functor preserving countable products and sequential
-limits maps the already-given negative-cyclic complex and its original
-finite-column tower. The native product/limit comparisons give its actual
-map to the mapped-column holim and its Milnor endpoint comparisons.
-No new mixed-model constructor or cyclic operator is introduced. Source
-and target category universes remain independent.
+Let Φ : ModuleCat R → D be an exact additive functor preserving
+countable products and sequential limits. Apply Φ degreewise to a
+negative-cyclic complex and its finite-column tower.
+
+The image complex is isomorphic to the inverse limit of the mapped
+columns and quasi-isomorphic to their sequential homotopy limit.
+The induced Milnor sequence isomorphism identifies all three terms.
 -/
 
 @[expose] public noncomputable section
@@ -56,28 +57,24 @@ private instance cochain_preserves_limits : PreservesLimitsOfShape ℕᵒᵖ F :
       (HomologicalComplex.eval (ModuleCat.{uR} R) (.up ℤ) n ⋙ Φ)
     infer_instance)
 
-/-- The native tower consists of coefficient change of the complete actual
-finite-column family, with every original bonding map. -/
+/-- The finite-column tower with Φ applied degreewise to its objects and bonding maps. -/
 def tower : ℕᵒᵖ ⥤ CochainComplex (D) ℤ := A ⋙ F
 
-/-- The target is the native shifted-cone holim of that actual mapped tower. -/
+/-- The sequential homotopy limit of the mapped finite-column tower. -/
 def holim : CochainComplex (D) ℤ :=
   CochainComplex.sequentialHomotopyLimit (tower Φ M)
 
-/-- The original full negative product has its strict functor coefficient
-comparison with the limit of the actual mapped columns. -/
+/-- The isomorphism from the image of the negative-cyclic complex to the limit of its mapped columns. -/
 def strictIso : F.obj M.complex ≅ limit (tower Φ M) :=
   F.mapIso (ColumnLimit.productLimitIso M) ≪≫
     CochainComplex.sequentialLimitCoefficientIso Φ A
 
-/-- The actual coefficient comparison is native coefficient change of the
-original completion map followed by the earned shifted-cone comparison. -/
+/-- The comparison from the image complex to the homotopy limit of its mapped columns. -/
 def comparison : F.obj M.complex ⟶ holim Φ M :=
   F.map (HomotopyCompletion.comparison M) ≫
     (CochainComplex.sequentialHomotopyLimitCoefficientIso Φ A).hom
 
-/-- The comparison is also the actual strict limit map followed by the
-original native limit-to-holim map of the mapped tower. -/
+/-- The completion comparison factors through the inverse limit of the mapped columns. -/
 theorem comparison_eq_strict :
     comparison Φ M = (strictIso Φ M).hom ≫
       CochainComplex.sequentialLimitToHomotopyLimit (tower Φ M) := by
@@ -85,20 +82,18 @@ theorem comparison_eq_strict :
     Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
   rw [CochainComplex.sequentialLimitToHomotopyLimit_coefficient_isos]
 
-/-- Exact coefficient change and actual product preservation earn the
-quasi-isomorphism, rather than an input comparison outcome. -/
+/-- The completion comparison is a quasi-isomorphism. -/
 instance comparison_quasiIso : QuasiIso (comparison Φ M) := by
   change QuasiIso (F.map (HomotopyCompletion.comparison M) ≫
     (CochainComplex.sequentialHomotopyLimitCoefficientIso Φ A).hom)
   infer_instance
 
-/-- Native homology of the actual functor coefficient completion comparison. -/
+/-- The homology isomorphism induced by the completion comparison. -/
 def homologyIso (n : ℤ) :
     (F.obj M.complex).homology n ≅ (holim Φ M).homology n :=
   asIso (homologyMap (comparison Φ M) n)
 
-/-- The native first cone coordinate retains every actual extended
-finite-column projection, including arbitrarily late columns. -/
+/-- Each finite-column projection is the first cone component of the completion comparison. -/
 @[reassoc]
 theorem comparison_first_projection (n : ℤ) (k : ℕ) :
     (comparison Φ M).f n ≫ CochainComplex.sequentialHomotopyLimitFirst (tower Φ M) n ≫
@@ -113,7 +108,7 @@ theorem comparison_first_projection (n : ℤ) (k : ℕ) :
   rw [CochainComplex.sequentialHomotopyLimitCoefficientMap_first_assoc, hp]
   simpa only [Φ.map_comp, Category.assoc] using hs
 
-/-- The second native cone coordinate remains zero after coefficient change. -/
+/-- The second cone component of the completion comparison is zero. -/
 @[reassoc]
 theorem comparison_second (n : ℤ) :
     (comparison Φ M).f n ≫ CochainComplex.sequentialHomotopyLimitSecond (tower Φ M) n = 0 := by
@@ -122,14 +117,13 @@ theorem comparison_second (n : ℤ) :
   rw [CochainComplex.sequentialHomotopyLimitCoefficientMap_second, ← Category.assoc,
     ← Φ.map_comp, HomotopyCompletion.comparison_second, Φ.map_zero, zero_comp]
 
-/-- The actual extended finite-column difference is epic, earned from
-exactness and the canonical product comparison. -/
+/-- The sequential difference of the mapped finite-column tower is an epimorphism. -/
 theorem difference_epi : Epi (sequentialDifference (tower Φ M)) :=
   HomologicalComplex.SequentialMilnorCoefficients.difference_epi Φ A
     (ColumnDifference.difference_epi M)
 
-/-- Native coefficient change preserves the original negative-product
-Milnor sequence and all three actual endpoint maps. -/
+/-- The coefficient image of the negative-cyclic Milnor sequence is isomorphic
+to the Milnor sequence of the mapped finite columns. -/
 def milnorIso (n : ℤ) :
     (CompletionMilnor.sequence M n).map Φ ≅
       sequentialMilnorShortComplex (tower Φ M) (difference_epi Φ M) (n - 1) n (by omega) :=
@@ -137,8 +131,7 @@ def milnorIso (n : ℤ) :
     HomologicalComplex.SequentialMilnorCoefficients.milnorIso Φ A
       (ColumnDifference.difference_epi M) n
 
-/-- The actual middle Milnor map is native homology of the strict
-functor coefficient full-product comparison. -/
+/-- The middle component of the Milnor isomorphism is induced by strictIso on homology. -/
 @[simp]
 theorem milnorIso_middle (n : ℤ) :
     (milnorIso Φ M n).hom.τ₂ =

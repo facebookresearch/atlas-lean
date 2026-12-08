@@ -13,13 +13,15 @@ import MathlibExtTest.Algebra.Homology.DualNumberScalarCoefficientFixture
 import MathlibExtTest.Algebra.Homology.NegativeCyclicCompletionFixture
 
 /-!
-# Nonzero scalar-extension values in actual negative-cyclic completion
+# Dual-number coefficients in negative-cyclic completion
 
-The scalar map is ℤ→ℤ[ε]/ε², and the source weight is the nonflat module
-F₂[T]. The actual scalar basis 1,ε reads the original polynomial in each
-mapped finite column, including arbitrarily late native holim coordinates.
-The extended mixed differential is nonzero. Multiplication by the genuine
-nilpotent scalar ε changes the scalar readout and squares to zero.
+Extend the nonflat ℤ-module F₂[T] along ℤ → S = ℤ[ε]/(ε²).
+The scalar basis 1, ε detects its polynomial coordinates in every
+finite column and in the sequential homotopy-limit comparison.
+
+The extended differential is nonzero. Multiplication by ε changes the
+scalar coordinate and squares to zero, while substitution T ↦ T² + T
+induces a nonidentity map on the mapped-column homotopy limit.
 -/
 
 @[expose] public noncomputable section
@@ -42,7 +44,7 @@ abbrev extended := F.obj M.complex
 abbrev A := FunctorImageCompletion.tower Φ M
 abbrev holim := FunctorImageCompletion.holim Φ M
 
-/-- The literal scalar coordinate reader, independent of completion. -/
+/-- The polynomial coordinate projection for the scalar basis 1, ε. -/
 def rawRead (j : Fin 2) (i : ℕ) (n : ℤ) (x : extended.X n) : P :=
   ((TensorProduct.FiniteProjective.read DualNumberScalarCoefficientFixture.scalarDualBasis
     (fun _ : Unit => M.complex.X n) j () x) i).1
@@ -53,8 +55,8 @@ theorem rawRead_tmul (j : Fin 2) (i : ℕ) (n : ℤ) (s : SR) (x : M.complex.X n
   simp [rawRead, TensorProduct.FiniteProjective.read_tmul,
     DualNumberScalarCoefficientFixture.scalarDualBasis, Module.FiniteDualBasis.coefficient]
 
-/-- The native first holim coordinate and actual width-(i+1) projection
-are read through the same independently fixed scalar basis. -/
+/-- The scalar coordinate projection through the first homotopy-limit component
+and the finite column of width i + 1. -/
 def holimRead (j : Fin 2) (i : ℕ) (n : ℤ) (x : holim.X n) : P :=
   ((TensorProduct.FiniteProjective.read DualNumberScalarCoefficientFixture.scalarDualBasis
     (fun _ : Unit => (FiniteColumns.complex M (i + 1)).X n) j ()
@@ -123,16 +125,14 @@ theorem scalar_epsilon_square : (ε : S) • ((ε : S) • cycle) = 0 := by
   have he : (ε : S) * (ε : S) = 0 := by ext <;> simp [DualNumber.eps]
   rw [smul_smul, he, zero_smul]
 
-/-- The original actual substitution induces the native mapped-column
-holim map after scalar extension. -/
+/-- The homotopy-limit map induced by polynomial substitution after scalar extension. -/
 def polynomialMap : holim ⟶ holim :=
   FunctorImageModelNaturality.map Φ M M
     (NegativeCyclicCompletionFixture.mixedMap NegativeCyclicCompletionFixture.coefficient)
     (NegativeCyclicCompletionFixture.fullMap NegativeCyclicCompletionFixture.coefficient)
     (NegativeCyclicCompletionFixture.fullMap_normalized NegativeCyclicCompletionFixture.coefficient)
 
-/-- The scalar and original algebra/coefficient maps preserve the actual
-late polynomial readout through the native completion map. -/
+/-- Polynomial substitution sends the chosen late-coordinate value T to T² + T. -/
 theorem polynomial_map_read :
     holimRead 0 137 0 (polynomialMap.f 0
       ((FunctorImageCompletion.comparison Φ M).f 0 cycle)) =
