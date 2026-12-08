@@ -25,7 +25,7 @@ Hence releasing $K$ SNPs by the exponential mechanism, sampling SNP $i$ with pro
 
 - [Differential privacy](../../../../../../../ComputerScience/cryptography/differential-privacy/differentially-private.md)
 - [Exponential mechanism](../../../../../../../ComputerScience/cryptography/laplace-and-exponential-mechanisms/exp-mechanism.md)
-- [Pearson's chi-squared statistic of a 2 × 2 table](../../../../../genomic-prediction-from-summary-statistics/pearson2x2.md)
+- [Pearson's chi-squared statistic of a 2 × 2 table](../../../../../polygenic-scores/genomic-prediction-from-summary-statistics/pearson2x2.md)
 
 ## Proof depends on
 

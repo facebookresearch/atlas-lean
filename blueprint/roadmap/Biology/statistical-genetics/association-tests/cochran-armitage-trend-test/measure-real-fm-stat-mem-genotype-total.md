@@ -10,7 +10,7 @@ and every margin `n`,
 
 where `T_fm` is the [fixed-margin statistic](fm-stat.md) with `R` cases among `R + S` subjects, the
 sum runs over the count vectors `r` with `rᵢ ≤ nᵢ` for every `i` whose
-[trend statistic](../../genomic-prediction-from-summary-statistics/trend-stat.md) `T(r, n − r)` lies
+[trend statistic](../../polygenic-scores/genomic-prediction-from-summary-statistics/trend-stat.md) `T(r, n − r)` lies
 in `A`, and `H` is the [multivariate hypergeometric mass](mv-hypergeometric-real.md). Given a margin
 of positive probability, the statistic is therefore distributed as `T(r, n − r)` with `r`
 multivariate hypergeometric, the permutation distribution behind the exact Cochran–Armitage test,
