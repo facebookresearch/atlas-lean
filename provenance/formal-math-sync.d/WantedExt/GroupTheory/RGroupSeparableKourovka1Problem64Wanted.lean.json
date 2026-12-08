@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/RGroupSeparableKourovka1Problem64Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "efef4d4cb3cba1d7d210b850518753515affe74e242c4519ab2c41eaa178fe9d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b5a62cb358b3b4f63237e5f471a8a1ddbf107d577825dd6ea66e3378a0389df5"}
+  ]
+}

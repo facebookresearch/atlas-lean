@@ -14,17 +14,17 @@ guarantees that a pair of markers from different linkage groups has $d_{i,j} < \
 
 **Clustering rule.** Build the complete graph on the markers with edge weights $d_{i,j}$, delete every edge with $d_{i,j} \ge \delta$, and take the connected components (equivalently, cut the minimum spanning tree at edges of weight $\ge \delta$) as linkage groups.
 
-## Depends on
-
-Its statement uses only the notions recalled above.
-
-## Proof depends on
-
-- [Hoeffding's inequality for averages of bounded variables](../../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
-
 ## Expansion
 
 The bound is Hoeffding's inequality for a sum of $n$ independent indicators with mean $\tfrac12$: the deviation $n/2 - d_{i,j}$ below the mean exceeds $t$ with probability at most $e^{-2t^2/n}$. Linked markers in dense maps have recombination fractions well below $0.05$, so their counts lie far below $\delta$, and the component structure is insensitive to the precise choice of $\epsilon$ over a wide range (the authors use $\epsilon = 10^{-5}$ by default and recommend $\epsilon < 10^{-4}$).
+
+Statement prerequisites:
+
+Its statement uses only the notions recalled above.
+
+Proof prerequisites:
+
+- [Hoeffding's inequality for averages of bounded variables](../../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
 
 ## Sources
 

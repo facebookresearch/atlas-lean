@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/AntiRamseyCyclesErdosProblem1105Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "32c6b373d047db25cc431bbabc9108d6210ae9816116cef44722462688268fcd", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7c4e49de0e9ea976c3415406cd23561c9b5e6f8b8fcb65a8f15feb2c966d57f1"}
+  ]
+}
