@@ -20,11 +20,13 @@ A *competitive search equilibrium* is a set of posted wages $W$, a hiring-cutoff
 
 - (optimal acceptance) for all $w \ge 0$, $\hat V(w) = w - b$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers, functions and Lebesgue–Stieltjes integrals; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 

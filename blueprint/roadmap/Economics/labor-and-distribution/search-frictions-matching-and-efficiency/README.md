@@ -19,3 +19,6 @@ Who matches with whom, how large firms are, and whether the market allocation is
 - [Wage posting with portfolios of applications](wage-posting-with-portfolios-of-applications/README.md)
 - [Wages in search with multi-worker firms](wages-in-search-with-multi-worker-firms/README.md)
 - [Block recursive equilibria with search on the job](block-recursive-equilibria-with-search-on-the-job/README.md)
+- [Worker meeting rate with a prescribed value at infinite tightness](worker-meet.md)
+- [Employer meeting rate at finite and infinite tightness](employer-meet.md)
+- [Worker surplus integrated up to the hiring cutoff](worker-surplus.md)
