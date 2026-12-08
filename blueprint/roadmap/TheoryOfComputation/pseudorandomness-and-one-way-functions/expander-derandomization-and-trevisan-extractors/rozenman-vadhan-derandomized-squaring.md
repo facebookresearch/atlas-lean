@@ -12,12 +12,14 @@ Let $G$ be a $D$-regular multigraph on vertex set $[N]$ specified by a rotation 
 
 Because $\mathrm{Rot}_G$ and $\mathrm{Rot}_H$ are involutions, $\mathrm{Rot}_{G \circledS H}$ is an involution, so $G \circledS H$ is an undirected $(D \cdot d)$-regular multigraph on $[N]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Rotation map of a regular multigraph](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/rotation-map.md)
 - [Square of a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/square.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Rotation map of a regular multigraph](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/rotation-map.md)
 - [Square of a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/square.md)
