@@ -146,7 +146,8 @@ theorem hasGradientAt_risk (w : ι → ℝ) :
       (WithLp.toLp 2 (∑ k, (sigmoid (w ⬝ᵥ X k) - ind (Y k)) • X k)) (WithLp.toLp 2 w) :=
   hasGradientAt_ofLp (hasFDerivAt_risk X Y w)
 
-/-- The derivative of the empirical risk at `w` in the direction `v`. -/
+/-- **Directional derivative of the empirical logistic risk.** The derivative of the empirical risk
+at `w` in the direction `v` is `∑ k, (sigmoid (w ⬝ᵥ X k) - ind (Y k)) * (v ⬝ᵥ X k)`. -/
 theorem hasDerivAt_risk_line (w v : ι → ℝ) :
     HasDerivAt (fun t : ℝ => risk X Y (w + t • v))
       (∑ k, (sigmoid (w ⬝ᵥ X k) - ind (Y k)) * (v ⬝ᵥ X k)) 0 := by

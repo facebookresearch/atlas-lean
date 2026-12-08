@@ -110,7 +110,8 @@ omit hpos in
 theorem density_nonneg (η : ι → ℝ) (x : X) : 0 ≤ density h T η x :=
   mul_nonneg (hh x) (exp_pos _).le
 
-/-- The density is a probability distribution. -/
+/-- **The density of an exponential family sums to one.** The density sums to one: for a base
+measure `h ≥ 0` with positive total mass, `∑ x, density h T η x = 1`. -/
 theorem sum_density (η : ι → ℝ) : ∑ x, density h T η x = 1 := by
   simp only [density_eq hh hpos T, ← sum_div]
   exact div_self (partition_pos hh hpos T η).ne'
@@ -158,7 +159,9 @@ theorem hasDerivAt_logPartition_line (η v : ι → ℝ) :
     HasDerivAt (fun t : ℝ => logPartition h T (η + t • v)) (v ⬝ᵥ mean h T η) 0 :=
   hasDerivAt_line_of_hasFDerivAt (hasFDerivAt_logPartition hh hpos T η) v
 
-/-- The supporting-hyperplane inequality for the log-partition function. -/
+/-- **Supporting-hyperplane inequality for the log-partition function.** The supporting-hyperplane
+inequality for the log-partition function: for a base measure `h ≥ 0` with positive total mass,
+`(η' - η) ⬝ᵥ mean h T η ≤ logPartition h T η' - logPartition h T η` for all `η, η'`. -/
 theorem logPartition_sub_ge (η η' : ι → ℝ) :
     (η' - η) ⬝ᵥ mean h T η ≤ logPartition h T η' - logPartition h T η := by
   have hZ := partition_pos hh hpos T η
