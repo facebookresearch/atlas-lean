@@ -25708,6 +25708,7 @@
   "WantedExt/Biology/StatisticalGenetics/PrsCsShrinkageTpbWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/StatisticalGenetics/SelectedCovarianceBlocksWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/StatisticalGenetics/SimpleMedianMendelianRandomizationWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
+  "WantedExt/Biology/StatisticalGenetics/WeightedMedianMendelianRandomizationWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/StatisticalGenetics/ZeroModalPleiotropyWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/SteadyStateDataConsistencyWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Semidefinite classification of parameter regions"},
   "WantedExt/Biology/StrokeVolumeWanted": {"to": "Biology/physiology/circulation", "title": "Stroke volume"},
