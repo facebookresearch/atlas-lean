@@ -21,7 +21,9 @@ public section
 
 namespace Cslib.PlaceTransitionNet
 
-/-- Two upward-closed sets of markings of an ordinary Petri net with finitely many
+/-- **Upward-closed sets of markings are determined by their minimal elements.**
+
+Two upward-closed sets of markings of an ordinary Petri net with finitely many
 places and transitions are equal if and only if they have the same minimal markings.
 Upward closure means that membership is preserved when token counts increase
 placewise. A minimal marking belongs to the set and has no distinct member of the
