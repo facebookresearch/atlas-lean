@@ -10,7 +10,7 @@ That is, the bound holds up to a remainder that is $O(u^2)$ as $u \to 0$ with $n
 
 ## Remarks
 
-**The source's version.** Blanchard, Higham and Higham state: "THEOREM 4.3 (Shifted softmax algorithm) The computed $\hat g$ from Algorithm 4.1 satisfies $\frac{\|g-\hat g\|_\infty}{\|g\|_\infty}\le\bigl(n+2+2(x_{\max}-x_{\min})\bigr)u+O(u^2)$." (Section 4, (4.11)), under "the standard model of floating-point arithmetic" (Section 1, (1.7)), with the exponential's relative error bounded by $u$ (Section 2, (2.3); Section 3, (3.1)). On underflow they write: "Throughout this section we assume that there is no overflow or underflow." (Section 3), and, for the shifted evaluation, "Algorithm 4.1 avoids overflow. If underflow occurs in the exponential then it is in a term in the sum added to 1 in (4.1), so that term is negligible and the underflow is harmless." (Section 4).
+**The source's version.** Blanchard, Higham and Higham state, in Theorem 4.3 (Shifted softmax algorithm): "The computed $\widehat{g}$ from Algorithm 4.1 satisfies $\frac{\|g-\widehat{g}\|_{\infty}}{\|g\|_{\infty}} \leqslant \big(n + 2 + 2(x_{\max}- x_{\min})\big) u + \mathcal{O}(u^2)$" (display set inline) (Section 4, (4.11)), under "the standard model of floating-point arithmetic" (Section 1, (1.7)), with the exponential's relative error bounded by $u$ (Section 2, (2.3); Section 3, (3.1)). On underflow they write: "Throughout this section we assume that there is no overflow or underflow." (Section 3), and, for the shifted evaluation, "Algorithm 4.1 avoids overflow. If underflow occurs in the exponential then it is in a term in the sum added to 1 in (4.1), so that term is negligible and the underflow is harmless." (Section 4).
 
 ## Depends on
 
