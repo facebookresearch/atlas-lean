@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RepetendTable/TwoRowColumns.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "16a7771ace42a20d8f9c3f0e0c1f1cd1370d15862b78e294ca69104ec0d7ab58", "rationale": "Moved from WantedExt/NumberTheory/RepetendTableWanted.lean when its theorem_wanted repetend_digit_diff_of_columns_eq was proved: same name, statement and docstring, with narrower Mathlib imports, a module docstring and the proof. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/RepetendTableWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove repetend_columns_ne_of_card_two_of_three here, preserving the moved statement, name and docstring. Also: Prove the four columns of a two-row order-four table are distinct. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
