@@ -10,8 +10,6 @@ $$
 D_{\mathrm{eff}} = \frac{1}{\left(\int_0^1 e^{V(y)}\, dy\right)\left(\int_0^1 e^{-V(y)}\, dy\right)} > 0.
 $$
 
-With temperature parameter $\beta > 0$ (rescaling $V \mapsto \beta V$ in $dX^\varepsilon_t = -\varepsilon^{-1} V'(X^\varepsilon_t/\varepsilon)\,dt + \sqrt{2\beta^{-1}}\,dW_t$), the same derivation gives $D_{\mathrm{eff}}(\beta) = \beta^{-1} \bigl(\int_0^1 e^{\beta V(y)}\,dy \int_0^1 e^{-\beta V(y)}\,dy\bigr)^{-1}$, which is the harmonic mean of the Gibbs weight $e^{-\beta V}$ relative to the normalization $\int_0^1 e^{-\beta V}$. Applying Itô's formula to $X^\varepsilon_t + \varepsilon\chi(X^\varepsilon_t/\varepsilon)$ yields the martingale $\sqrt{2}\int_0^t (1 + \chi'(X^\varepsilon_s/\varepsilon))\,dW_s$, whose quadratic variation rate averages to $2 \int_0^1 (1 + \chi'(y))^2\,\mu(dy) = 2 D_{\mathrm{eff}}$.
-
 ## Depends on
 
 - [Exact solution of the one-dimensional periodic cell problem](exact-solution-of-the-1d-periodic-cell-problem.md)
