@@ -23,7 +23,7 @@ the critical planar sections and their great-circle parametrization, the princip
 equilibria and the four regions around them, and the conservation of energy and squared momentum
 under the torque-free Euler equations.
 
-## Main definitions
+## i. Overview
 
 - `momentum`, `energy`, `momentumEnergy`: body angular momentum and rotational energy.
 - `momentumSphere`, `energyEllipsoid`, `momentumPolhode`, `poinsotPolhode`: the polhode sets.
@@ -31,7 +31,7 @@ under the torque-free Euler equations.
 - `separatrix`, `separatrixCurve`, `axis`, `axisPoint`, `region`, `encircles`: the phase
   portrait on the momentum sphere.
 
-## Main result
+## ii. Key results
 
 - `conserved_of_euler`: energy and squared momentum are conserved by the torque-free Euler
   equations.

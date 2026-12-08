@@ -24,7 +24,8 @@ namespace WantedExt.Physics
 
 open Mechanics.Poinsot
 
-/-- Poinsot's description of torque-free motion with `0 < I₁ ≤ I₂ ≤ I₃`: energy and Euclidean
+/-- **Poinsot's description of torque-free rigid-body motion.**
+Poinsot's description of torque-free motion with `0 < I₁ ≤ I₂ ≤ I₃`: energy and Euclidean
 squared momentum are nonnegative and conserved; momentum polhodes are sphere–ellipsoid
 intersections, with sharp energy–momentum bounds and endpoint eigenspaces. In the strictly ordered
 case the critical level is two great circles, whose angular-velocity preimages are ellipses,
