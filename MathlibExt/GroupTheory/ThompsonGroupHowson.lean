@@ -37,7 +37,8 @@ namespace MathlibExt.GroupTheory.ThompsonGroupHowsonKourovka19Problem40Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.40 (I.
-Kapovich). UnsolvedMath record UM-00701588 (`KOU-19.40`), dataset ulamai/UnsolvedMath v1.8.0.
+Kapovich). UnsolvedMath record UM-00701588 (`KOU-19.40`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `F` is the presented group `⟨x₀, x₁ | [x₀x₁⁻¹, x₀⁻¹x₁x₀], [x₀x₁⁻¹, x₀⁻²x₁x₀²]⟩`, the standard
 two-relator presentation (as in the introductory notes of Cannon, Floyd and Parry), with `[a, b] = a
