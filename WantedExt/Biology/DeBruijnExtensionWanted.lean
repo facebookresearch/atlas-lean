@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.Graph.EdmondsKarp
+public import MathlibExt.Combinatorics.Words.DeBruijnExtension
 public import Mathlib.Data.List.Rotate
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Fintype.Pi
@@ -24,26 +25,24 @@ namespace WantedExt.Biology.DeBruijnExtensionWanted
 open Cslib.Algorithms.Lean
 open EdmondsKarp
 
-/-- Circular indexing repeats the representative as often as necessary. -/
+/-- The symbol of the list `v` read circularly at position `i`: `some` of the entry at position
+`i` modulo the length of `v`, and `none` when `v` is empty. -/
 def circularSymbol {α : Type*} (v : List α) (i : ℕ) : Option α :=
   v[(i % v.length)]?
 
-/-- Every word occurs at exactly one position, including across the circular boundary. -/
-def IsDeBruijn {α : Type*} [Fintype α] (n : ℕ) (v : List α) : Prop :=
-  v.length = Fintype.card α ^ n ∧
-    ∀ word : Fin n → α, ∃! start : Fin v.length,
-      ∀ j : Fin n, circularSymbol v (start.val + j.val) = some (word j)
-
-/-- Deletion of arbitrary symbols, allowing a change of circular representatives. -/
+/-- `v` is a circular subsequence of `w`: some rotation of `v` is obtained from some rotation of
+`w` by deleting symbols. -/
 def CircularSubsequence {α : Type*} (v w : List α) : Prop :=
   ∃ r s : ℕ, (v.rotate r).Sublist (w.rotate s)
 
-/-- Every circular window of the specified length contains the distinguished symbol. -/
+/-- Every circular window of `w` of length `length`, one starting at each position of `w`,
+contains the symbol `a`. -/
 def EveryWindowContains {α : Type*} (a : α) (length : ℕ) (w : List α) : Prop :=
   ∀ start : Fin w.length, ∃ j : Fin length,
     circularSymbol w (start.val + j.val) = some a
 
-/-- The next occurrence, possibly after crossing the boundary, leaves at most `bound` symbols. -/
+/-- After each occurrence of `a` in `w`, read circularly, the next occurrence of `a`, possibly
+after crossing the end of the list, comes after at most `bound` other symbols. -/
 def GapsAtMost {α : Type*} (a : α) (bound : ℕ) (w : List α) : Prop :=
   ∀ start : Fin w.length, circularSymbol w start.val = some a →
     ∃ distance : ℕ, 0 < distance ∧ distance ≤ bound + 1 ∧
@@ -54,13 +53,20 @@ abbrev Word (n k : ℕ) := Fin (n - 1) → Fin k
 
 abbrev Block (n k : ℕ) := Fin (k ^ (n - 1))
 
-/-- Source, word vertices, block vertices, and sink, in disjoint summands. -/
+/-- The vertices of the assignment network: a source, one vertex for each word of length
+`n - 1` over `Fin k`, one for each of the `k ^ (n - 1)` blocks, and a sink, as disjoint
+summands. -/
 abbrev Node (n k : ℕ) := Unit ⊕ (Word n k ⊕ (Block n k ⊕ Unit))
 
-/-- One arc per word, one per edge occurrence in a block, and one per block. -/
+/-- The arcs of the assignment network: one for each word of length `n - 1` (from the source),
+one for each of the `k` edge positions of each of the `k ^ (n - 1)` blocks (from the head word of
+that edge to the block), and one for each block (to the sink). -/
 abbrev Arc (n k : ℕ) := Word n k ⊕ ((Block n k × Fin k) ⊕ Block n k)
 
-/-- The head of the edge starting at `i`; the default is unused for a de Bruijn sequence. -/
+/-- The word of length `n - 1` formed by the symbols of `v` at positions `i + 1, …, i + n - 1`,
+read circularly: the head of the edge (the `n` symbols) starting at position `i`. The default
+symbol `0` is used only when `v` is empty, which a de Bruijn sequence over a nonempty alphabet
+is not. -/
 def headWord (n k : ℕ) (hk : 0 < k) (v : List (Fin k)) (i : ℕ) : Word n k :=
   fun j => (circularSymbol v (i + 1 + j.val)).getD ⟨0, hk⟩
 
@@ -70,7 +76,9 @@ def edgeTail {α : Type*} (n : ℕ) (edge : Fin n → α) : Fin (n - 1) → α :
 def edgeHead {α : Type*} (n : ℕ) (edge : Fin n → α) : Fin (n - 1) → α :=
   fun j => edge ⟨j.val + 1, by have := j.isLt; omega⟩
 
-/-- A nonempty closed walk at `base`, using only edges containing the new symbol. -/
+/-- A nonempty closed walk at the word `base` of length `n - 1` over the enlarged alphabet: a list
+of words of length `n`, each containing the new symbol `none`, in which the first starts with
+`base`, the last ends with `base`, and each ends with the first `n - 1` symbols of the next. -/
 def ClosedDetour (n k : ℕ) (base : Fin (n - 1) → Option (Fin k))
     (edges : List (Fin n → Option (Fin k))) : Prop :=
   edges ≠ [] ∧
@@ -79,8 +87,9 @@ def ClosedDetour (n k : ℕ) (base : Fin (n - 1) → Option (Fin k))
     edges.getLast?.map (edgeHead n) = some base ∧
     ∀ edge ∈ edges, ∃ j : Fin n, edge j = none
 
-/-- The circular edge sequence of `w` is obtained by inserting a closed detour after the
-selected edge in each block of `v`. The detour is rooted at that block's chosen head word. -/
+/-- Each `detours b` is a closed detour at the word `choice b`, and the circular sequence of edges
+of `w` (its words of length `n`, read circularly) is, up to rotation, the sequence of edges of `v`
+with `detours b` inserted right after the edge at position `b * k + pick b`, for each block `b`. -/
 def SplicesAtHeads (n k : ℕ) (v : List (Fin k)) (choice : Block n k → Word n k)
     (pick : Block n k → Fin k) (detours : Block n k → List (Fin n → Option (Fin k)))
     (w : List (Option (Fin k))) : Prop :=
@@ -104,7 +113,11 @@ def arcEnds (n k : ℕ) (hk : 0 < k) (v : List (Fin k)) :
 noncomputable def nodeIndex (n k : ℕ) : Node n k ≃ Fin (Fintype.card (Node n k)) :=
   Fintype.equivFin (Node n k)
 
-/-- The arc list retains multiplicity even when endpoints coincide. -/
+/-- The arcs of the assignment network of `v`, as pairs of vertex numbers, one entry per arc: an
+arc from the source to each word of length `n - 1`; for each block `b < k ^ (n - 1)` and each
+`e < k`, an arc from the head word of the edge of `v` at position `b * k + e` to the block `b`; and
+an arc from each block to the sink. Parallel arcs, which occur when two edges of a block have the
+same head word, are kept as separate entries. -/
 noncomputable def networkArcs (n k : ℕ) (hk : 0 < k) (v : List (Fin k)) :
     List (Fin (Fintype.card (Node n k)) × Fin (Fintype.card (Node n k))) := by
   classical
@@ -112,11 +125,14 @@ noncomputable def networkArcs (n k : ℕ) (hk : 0 < k) (v : List (Fin k)) :
     let ends := arcEnds n k hk v arc
     (nodeIndex n k ends.1, nodeIndex n k ends.2)
 
-/-- Summed unit capacities, as required by the matrix representation of parallel arcs. -/
+/-- The capacity from `u` to `v` given by a list of arcs: the number of entries of the list equal
+to `(u, v)`, so that each arc has capacity one and parallel arcs add up, as the matrix
+representation of capacities requires. -/
 def arcCapacity {N : ℕ} (arcs : List (Fin N × Fin N)) (u v : Fin N) : ℕ :=
   (arcs.filter fun edge => edge == (u, v)).length
 
-/-- Mathematical work for a materialized residual matrix and its transpose, followed by BFS:
+/-- Mathematical work for a materialized residual matrix and its transpose, followed by BFS from
+the sink in the transposed residual graph, as the shortest-path search of Edmonds–Karp does:
 one unit per matrix position, processed vertex, and inspected adjacency entry. Matrix reads,
 residual tests, and queue operations are atomic; persistent-closure evaluation is excluded. -/
 def searchWork {N : ℕ} (capacity : Fin N → Fin N → ℕ)
@@ -126,13 +142,16 @@ def searchWork {N : ℕ} (capacity : Fin N → Fin N → ℕ)
   2 * ((List.finRange N).product (List.finRange N)).length + visited.length +
     (visited.map fun vertex => (graph.adjacency vertex).length).sum
 
-/-- Dense distance-descent reconstruction inspects a row at each path vertex. Each path edge
-then contributes a bottleneck comparison and two directed matrix updates. -/
+/-- The operation count of reconstructing and applying an augmenting path: `N` for the row
+inspected at each vertex of the path except the last (dense distance-descent reconstruction), and
+`3` for each edge of the path (a bottleneck comparison and two directed matrix updates). -/
 def pathWork {N : ℕ} (path : List (Fin N)) : ℕ :=
   ((path.dropLast).flatMap fun _ => List.finRange N).length + 3 * (pathEdges path).length
 
-/-- Work follows the same searches, bottlenecks, and augmentations as `EdmondsKarp.run`.
-It measures the mathematical matrix algorithm, rather than execution of its flow closures. -/
+/-- The operation count of `EdmondsKarp.run` with the given fuel, from the given flow: it follows
+the same searches, bottlenecks and augmentations, and adds `searchWork` for every round that runs a
+search and `pathWork` for every augmenting path found. It counts the matrix operations of the
+mathematical algorithm, not the evaluation of the implementation's flow closures. -/
 def runWork {N : ℕ} (capacity : Fin N → Fin N → ℕ) (source sink : Fin N) :
     ℕ → Flow N → ℕ
   | 0, _ => 0
@@ -145,8 +164,10 @@ def runWork {N : ℕ} (capacity : Fin N → Fin N → ℕ) (source sink : Fin N)
         | some path => work + pathWork path + runWork capacity source sink fuel
             (augment flow path (pathBottleneck capacity flow path))
 
-/-- Initialize a matrix, accumulate the unit arcs, run Edmonds–Karp, and scan the arcs to
-extract the assignment. Word and block labels are atomic, as in the mathematical-operation model. -/
+/-- The operation count of the head selection: `N ^ 2` for initializing the capacity matrix, one
+per arc for accumulating the unit arcs and one per arc for scanning them to extract the assignment,
+plus `runWork` for Edmonds–Karp with fuel one more than the source capacity, from the zero flow.
+Word and block labels are atomic, as in the mathematical-operation model. -/
 def choiceWork {N : ℕ} (arcs : List (Fin N × Fin N)) (source sink : Fin N) : ℕ :=
   let capacity := arcCapacity arcs
   ((List.finRange N).product (List.finRange N)).length + 2 * arcs.length +
@@ -171,7 +192,7 @@ https://arxiv.org/abs/1907.00056v2. -/
 public theorem_wanted exists_extension_with_spread_symbols :
     ∃ C : ℕ, 0 < C ∧
       ∀ (n k : ℕ) (hn : 1 ≤ n) (hk : 0 < k) (v : List (Fin k)),
-        IsDeBruijn n v →
+        MetaMathlibExt.DeBruijnExtension.IsDeBruijn n v →
         let arcs := networkArcs n k hk v
         let capacity := arcCapacity arcs
         let source := nodeIndex n k (.inl ())
@@ -180,7 +201,7 @@ public theorem_wanted exists_extension_with_spread_symbols :
         ∃ (choice : Block n k → Word n k) (pick : Block n k → Fin k)
           (detours : Block n k → List (Fin n → Option (Fin k))) (w : List (Option (Fin k))),
           Fintype.card (Option (Fin k)) = k + 1 ∧
-          IsDeBruijn n w ∧
+          MetaMathlibExt.DeBruijnExtension.IsDeBruijn n w ∧
           CircularSubsequence (v.map some) w ∧
           EveryWindowContains none (n + 2 * k - 1) w ∧
           GapsAtMost none (n + 2 * k - 2) w ∧

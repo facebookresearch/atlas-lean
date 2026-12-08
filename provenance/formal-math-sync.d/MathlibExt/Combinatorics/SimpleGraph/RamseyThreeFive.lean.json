@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/RamseyThreeFive.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "46570553c7ad50abf6fe5e6e56121b47f1c195e2371787814ac2ecc33fb3dd13", "rationale": "Move the value of R(3,5) from WantedExt/Combinatorics/SimpleGraph/SmallRamseyNumbersWanted.lean when proving it, preserving its name, statement and docstring. Also: retain the earlier docstring revision to match the Lean statement. Also: Prove the triangle–triangle value in the same module using its existing helpers and document the sources for both values. Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
+  ]
+}

@@ -1,4 +1,5 @@
 # Splices At Heads
 
-The circular edge sequence of `w` is obtained by inserting a closed detour after the
-selected edge in each block of `v`. The detour is rooted at that block's chosen head word.
+Each `detours b` is a closed detour at the word `choice b`, and the circular sequence of edges
+of `w` (its words of length `n`, read circularly) is, up to rotation, the sequence of edges of `v`
+with `detours b` inserted right after the edge at position `b * k + pick b`, for each block `b`.
