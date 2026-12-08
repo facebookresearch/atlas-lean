@@ -20,7 +20,7 @@ Angles in formulas are radians; lengths use one consistent unit and areas its sq
 
 Coverage was checked against Atlas `f37c4999761ad3c1d40385da74d26c16678352ab` and its `lake-manifest.json`: Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, Physlib `7d983883c51c3b2519026b9fff4a1d9d6bc44ad2`, and CSLib `22b39634cb3dc80d829683ad1f65c5680b722309`. The audit examined roadmap titles and relevant page text across subjects, the current extension libraries and `WantedExt`, and the pinned dependencies. In particular it read the EarthScience spherical coordinates, spherical cell weights, GNSS and interpolation modules; Physics/Chemistry uncertainty propagation; Geometry's triangle reading guide; Analysis's interval integration and spherical change of variables. Searches included Lambert/cylindrical equal-area, geodetic/geocentric/reference ellipsoid/datum, survey slope distance/azimuth and raster weighting. Generic ellipsoid, polar-coordinate and trigonometric results are not duplicated as geospatial theorems. Open PR descriptions and active claim issues were checked before opening [the scoped claim](https://github.com/facebookresearch/atlas-lean/issues/16441).
 
-This source audit is not a new compilation of the libraries. Archived `v1/` and `Atlas/` are outside the current root-build coverage verdict. Graduate topics and surveying outcomes explicitly marked unchecked remain so.
+This source audit is not a new compilation of the libraries. Archived `v1/` is outside the current root-build coverage verdict. Graduate topics and surveying outcomes explicitly marked unchecked remain so.
 
 ## Learning outcomes and coverage
 
