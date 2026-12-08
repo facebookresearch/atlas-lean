@@ -194744,6 +194744,7 @@
 "WantedExt.CategoryTheory.BalancedTensorComplexWanted.pure": "4a6eda9f560cbc6f",
 "WantedExt.CategoryTheory.DerivedQuiverStabilityWanted.finite_quiver_slicing": "8fb9fd9114a1d244",
 "WantedExt.CategoryTheory.TensorGeneratedMonodromy.tensorAutomorphism_generator_image": "5f18d95994ea2191",
+"WantedExt.Chemistry.DecadicAbsorbanceWanted.decadic_absorbance": "2709563c71ab961f",
 "WantedExt.Chemistry.IsReactionEquilibrium": "b80119d6bc41bd7d",
 "WantedExt.Chemistry.KremserWanted.kremserCoefficient": "0b8902133e7b7a0a",
 "WantedExt.Chemistry.KremserWanted.kremser_equation": "d39ddab8b4db302d",
