@@ -24,7 +24,8 @@ a maximal subgroup admitting no proper complement.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.81 (A. N.
-Skiba). UnsolvedMath record UM-00701169 (`KOU-15.81`), dataset ulamai/UnsolvedMath v1.8.0.
+Skiba). UnsolvedMath record UM-00701169 (`KOU-15.81`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Supersoluble means a series of normal subgroups of `G` from `1` to `G` with cyclic factors. A
 complement of `M` is a subgroup `K` with `M K = G` (product of sets) and `M ∩ K = 1`; "proper" is
@@ -804,7 +805,7 @@ private theorem supersoluble_of_complemented_maximals {G : Type u} [Group G] [Fi
     exact lift_supersoluble N (ih _ hlt (complemented_maximals_quotient h N hprime hNp) rfl)
 
 /--
-**Finite non-supersoluble groups have uncomplemented maximal subgroups of Sylow subgroups.** For
+**Kourovka 15.81 on uncomplemented maximal subgroups of Sylow subgroups, as a statement.** For
 every finite group $G$ that is not supersoluble, there are a prime $p$ and a non-cyclic Sylow
 $p$-subgroup $P$ of $G$ with a maximal subgroup $M$ of $P$ that has no proper complement in $G$:
 there is no subgroup $K \ne G$ with $MK = G$ and $M \cap K = 1$. This answers Kourovka
