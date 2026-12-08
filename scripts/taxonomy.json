@@ -28833,6 +28833,7 @@
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
   "WantedExt/InformationTheory/FirstOrderFilterFrequencyResponseWanted": {"to": "InformationTheory/signal-processing", "title": "Filters and frequency response"},
   "WantedExt/InformationTheory/FixedLengthCRCFramesWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Bit-serial CRC and framing"},
+  "WantedExt/InformationTheory/FormalHEDTaxonomySchemaWanted": {"to": "InformationTheory/signal-processing", "title": "Formal hierarchical event-annotation schemas", "folder": "hierarchical-event-annotation-schemas"},
   "WantedExt/InformationTheory/GMMDSConditionWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/GMMDSZeroPatternsWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/GeneralizedSingletonBoundWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
