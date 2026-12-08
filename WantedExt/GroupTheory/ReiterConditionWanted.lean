@@ -22,7 +22,8 @@ namespace MathlibExt.GroupTheory.ReiterConditionWanted
 
 open scoped ENNReal
 
-/-- Left translation of a real `ℓ^p` function: `(g · f)(x) = f(g⁻¹ * x)`. -/
+/-- For a group `G`, `1 ≤ p < ∞`, `g ∈ G` and `f ∈ ℓ^p(G; ℝ)`, the left translate of `f` by `g` is
+the function in `ℓ^p(G; ℝ)` given by `(g · f)(x) = f(g⁻¹ * x)`. -/
 def leftTranslate {G : Type*} [Group G] (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (hp : p < ∞) (g : G) (f : lp (fun _ : G ↦ ℝ) p) : lp (fun _ : G ↦ ℝ) p :=
   ⟨fun x ↦ f (g⁻¹ * x), by
