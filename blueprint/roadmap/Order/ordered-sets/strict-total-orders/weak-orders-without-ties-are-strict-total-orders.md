@@ -4,7 +4,9 @@ Let $\succsim$ be a weak order (a rational preference relation) on a type $\alph
 
 Proof. Irreflexivity of $\succ$ is immediate. If $a \succ b$ and $b \succ c$ then $a \succsim c$ by transitivity, and $c \succsim a$ would give $c \succsim b$, contradicting $b \succ c$. Without ties, for $a \ne b$ completeness gives $a \succsim b$ or $b \succsim a$ and not both, which is $a \succ b$ or $b \succ a$; and $a \succsim b$ with $a \ne b$ excludes $b \succsim a$, so $a \succ b$. For the converse, reflexivity gives completeness on equal elements, totality of $\succ$ gives it on distinct ones, transitivity follows from that of $\succ$, and asymmetry of $\succ$ excludes ties.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Strict total order](strict-total-order.md): strict total orders.
 - [Rational preference relation](../../../Economics/choice-and-utility/preference-relations-and-choice/preference.md): rational (complete and transitive) preference relations.

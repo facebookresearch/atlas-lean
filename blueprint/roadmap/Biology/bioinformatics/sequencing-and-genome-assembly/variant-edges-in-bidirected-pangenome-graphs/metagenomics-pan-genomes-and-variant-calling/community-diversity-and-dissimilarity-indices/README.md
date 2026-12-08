@@ -10,4 +10,6 @@
 - [Probability of a same-type pair](inv-inverse-simpson-eq-same-type-probabi.md)
 - [Abundance transfer to a commoner type](inverse-simpson-lt-of-transfer.md)
 - [Schur concavity of the inverse Simpson index](inverse-simpson-le-of-majorizes.md)
+- [Relative Abundance](relative-abundance.md)
+- [Bray–Curtis dissimilarity as a total variation distance](bray-curtis-eq-total-variation-dist-rela.md)
 - [Bray-Curtis dissimilarity](bray-curtis-dissimilarity.md)

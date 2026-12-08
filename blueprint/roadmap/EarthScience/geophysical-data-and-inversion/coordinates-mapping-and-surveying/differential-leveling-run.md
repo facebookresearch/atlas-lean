@@ -18,35 +18,11 @@ $$
 
 With no setups there is no traverse in this model; a one-setup run is permitted. The sight length of setup $k$ is $\ell_k=s^B_k+s^F_k$, and the length of the run is $L=\sum_{k=1}^{n}\ell_k$.
 
-## Readings, signs and units
+## Expansion
 
-A rod reading is the height, on the rod's scale, at which the level line of sight meets the rod held on the point. The setup's height difference is $H_k-H_{k-1}=b_k-f_k$, backsight minus foresight: it is positive when $P_k$ is higher than $P_{k-1}$. The sight distances do not enter $\mathrm{HI}_k$, $H_k$ or $E$; they record how much line was leveled and are used only when the misclosure is distributed.
+### Field-book arithmetic check
 
-The misclosure is signed. $E>0$ means the run arrived above the known closing elevation, and $E<0$ means it arrived below it. A tolerance compares $|E|$ with an allowable value, but a correction needs the sign. Some texts write the closure as known minus observed; this page always uses observed minus known.
-
-## Example: the first two setups of a printed field book
-
-The U.S. Navy field-book page cited below runs from BM 35, of elevation $H_0=133.163$ ft. Setup 1 reads $b_1=6.659$ ft on BM 35 and $f_1=4.971$ ft on BM 16, with sight distances of $220$ ft each:
-
-$$
-\mathrm{HI}_1=133.163+6.659=139.822\ \text{ft},\qquad H_1=139.822-4.971=134.851\ \text{ft}.
-$$
-
-Setup 2 reads $b_2=4.968$ ft on BM 16 and $f_2=7.452$ ft on BM 17, with sight distances of $250$ ft each, so $\mathrm{HI}_2=139.819$ ft and $H_2=132.367$ ft. Here $b_2-f_2=-2.484$ ft: BM 17 is lower than BM 16. Adding the foresight instead of subtracting it would give $147.271$ ft, an error of twice that foresight in the carried elevation if the remaining readings are unchanged. The whole run, with $E=136.457-136.442=+0.015$ ft at BM 19, is worked in the [benchmark-run exercise](benchmark-run-worked-exercise.md).
-
-## Field-book arithmetic check
-
-After $k$ setups the observed elevation is $H_0+\sum_{j=1}^k b_j-\sum_{j=1}^k f_j$. This is the [stock-flow telescoping identity](../../../Economics/national-accounts-money-and-prices/stock-flow-identity/stock-eq-initial-add-flows.md) with elevation as the stock, backsights as additions, foresights as subtractions and other changes zero. It checks the computation, not the field accuracy: biased readings can satisfy it exactly.
-
-## Scope
-
-The model is differential leveling with a level line of sight, read on rods held vertically on stable points. It is not trigonometric leveling, which derives a height difference from a vertical angle and a distance. No correction for collimation, curvature, refraction, rod scale or temperature is applied, and no orthometric or other gravity-based correction. The two known elevations are referred to one vertical datum; the definition converts nothing between datums or height systems. It computes elevations from readings; it does not establish that the readings are free of mistakes.
-
-## Depends on
-
-None.
-
-## Proof depends on
+See [Task 2 in the worked exercise](benchmark-run-worked-exercise.md#answers) for the arithmetic check. Related result:
 
 - [Finite stock-flow telescoping identity](../../../Economics/national-accounts-money-and-prices/stock-flow-identity/stock-eq-initial-add-flows.md)
 
