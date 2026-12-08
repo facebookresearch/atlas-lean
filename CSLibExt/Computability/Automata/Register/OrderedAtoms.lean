@@ -38,8 +38,8 @@ Toruńczyk (FoSSaCS 2021) for ordered atoms with syntactic deterministic registe
 * `qfOrbitGuards_orderStructure`: orbits of tuples are defined by quantifier-free order-type
   formulas.
 * `admitsWQO_orderStructure`: dense order atoms admit WQO (Higman's lemma on sorted label words).
-* `supportIntersection_orderStructure`: supports are closed under intersection, so least supports
-  exist.
+* `supportIntersection_orderStructure`: finite supports are closed under intersection, so every
+  element admitting a finite support has a least finite support.
 * `oneNra_and_coOneNra_imp_dra_orderStructure`, `oneNra_and_coOneNra_imp_dra_rat`: **Theorem 2**
   over ordered atoms — `1-NRA ∩ co-1-NRA ⊆ DRA`, with syntactic deterministic register automata for
   both the language and its complement.
@@ -115,8 +115,9 @@ theorem exists_orderIso_extend_partialIso (p : Order.PartialIso α α) :
     rw [cmp_self_eq_eq, eq_comm, cmp_eq_eq_iff] at h
     exact h
 
-/-- **Homogeneity of dense order atoms**: two finite tuples of atoms with the same order type are
-related by an automorphism of `orderStructure α`. -/
+/-- **Homogeneity of countable dense order atoms.** Over a nonempty countable dense linear order
+without endpoints, two finite tuples of atoms with the same pairwise order comparisons are related
+by an automorphism of `orderStructure α`. -/
 theorem exists_relAut_of_cmp {ι : Type*} [Finite ι] (v w : ι → α)
     (h : ∀ i j, cmp (v i) (v j) = cmp (w i) (w j)) :
     ∃ π : RelAut (orderStructure α), ∀ i, π • v i = w i := by
@@ -132,8 +133,8 @@ theorem exists_relAut_of_cmp {ι : Type*} [Finite ι] (v w : ι → α)
   exact ⟨RelAut.ofOrderIso e, fun i =>
     he (v i, w i) (Finset.mem_image_of_mem _ (Finset.mem_univ i))⟩
 
-/-- Dense order atoms are oligomorphic: the orbit of an `n`-tuple is determined by its order type,
-of which there are finitely many. -/
+/-- Over a nonempty countable dense linear order without endpoints, `orderStructure α` is
+oligomorphic. -/
 theorem oligomorphic_orderStructure : Oligomorphic (orderStructure α) := by
   intro n
   let pat : MulAction.orbitRel.Quotient (RelAut (orderStructure α)) (Fin n → α) →
@@ -203,8 +204,8 @@ theorem evalTotal_orderTypeFormula {n : ℕ} (reg reg' : Fin n → α) (x x' : �
     obtain ⟨p, -, rfl⟩ := List.mem_map.mp hφ
     exact (evalTotal_cmpLit reg' x' p.1 p.2 _).mpr (h p.1 p.2)
 
-/-- Dense order atoms have quantifier-free orbit guards: the orbit of `(reg, x)` is defined by its
-quantifier-free order type. -/
+/-- Over a nonempty countable dense linear order without endpoints, `orderStructure α` has
+quantifier-free orbit guards. -/
 theorem qfOrbitGuards_orderStructure : QFOrbitGuards (orderStructure α) := by
   intro n reg x
   refine ⟨orderTypeFormula reg x, fun reg' x' => ?_⟩
@@ -227,8 +228,9 @@ omit [Countable α] [DenselyOrdered α] [NoMinOrder α] [NoMaxOrder α] [Nonempt
 def labelWord {X : Type*} (B : LabeledSubstructure α X) : List X :=
   List.ofFn fun i : Fin B.carrier.card => B.label (B.carrier.orderIsoOfFin rfl i)
 
-/-- **Dense order atoms admit WQO**: a finite labeled substructure embeds into another as soon as
-its sorted label word is a subword of the other's, so Higman's lemma applies. -/
+/-- **Countable dense order atoms admit WQO.** Over a nonempty countable dense linear order without
+endpoints, for every fixed finite label set `X`, the finite `X`-labeled substructures of
+`orderStructure α` are well-quasi-ordered (via Higman's lemma on sorted label words). -/
 theorem admitsWQO_orderStructure : AdmitsWQO (orderStructure α) := by
   classical
   intro X _ seq
@@ -286,9 +288,9 @@ theorem admitsWQO_orderStructure : AdmitsWQO (orderStructure α) := by
 /-! ### Least supports for dense order atoms -/
 
 omit [Countable α] [Nonempty α] in
-/-- For any finite set `F`, an atom `a` has neighbours on either side in the same gap of `F`:
-there is `c` strictly on side `o` of `a` such that every `s ∈ F` other than `a` compares to `c`
-as it compares to `a`. -/
+/-- In a dense linear order without endpoints, for any finite set `F` and atom `a`, there is `c`
+strictly on side `o` (`o ≠ .eq`) of `a` such that every `s ∈ F` with `s ≠ a` compares to `c` in
+the same way as to `a`. -/
 theorem exists_cmp_same_gap (F : Finset α) (a : α) {o : Ordering} (ho : o ≠ .eq) :
     ∃ c : α, cmp a c = o ∧ ∀ s ∈ F, s ≠ a → cmp s a = cmp s c := by
   classical
@@ -325,8 +327,9 @@ theorem exists_cmp_same_gap (F : Finset α) (a : α) {o : Ordering} (ho : o ≠ 
       · exact absurd ⟨s, Finset.mem_filter.mpr ⟨hs, hlt⟩⟩ hne
       · rw [(cmp_eq_gt_iff _ _).mpr hgt, (cmp_eq_gt_iff _ _).mpr (hca.trans hgt)]
 
-/-- If `a` and `c` compare in the same way to every atom of a finite set `F`, some automorphism
-fixes `F` pointwise and sends `a` to `c`. -/
+/-- Over a nonempty countable dense linear order without endpoints, if `a` and `c` compare in the
+same way to every atom of a finite set `F`, some automorphism fixes `F` pointwise and sends `a` to
+`c`. -/
 theorem exists_relAut_fix_move (F : Finset α) (a c : α) (h : ∀ s ∈ F, cmp s a = cmp s c) :
     ∃ ρ : RelAut (orderStructure α), (∀ s ∈ F, ρ • s = s) ∧ ρ • a = c := by
   let v : Option ↥F → α := fun i => i.elim a Subtype.val
@@ -361,10 +364,11 @@ theorem supports_insert_of_move [DecidableEq α] {x : X} {F : Finset α} {a c : 
   · exact Finset.mem_coe.mpr (hρa ▸ Finset.mem_insert_self _ _)
   · exact Finset.mem_coe.mpr (by rw [hρF z hzF]; exact Finset.mem_insert_of_mem hzF)
 
-/-- **Removing one support atom**: if `S` and `T` support `x` and `a ∈ S \ T`, then `S \ {a}`
-supports `x`. An automorphism `π` fixing `S \ {a}` is matched, on `a`, by a product of three
-automorphisms each fixing a support of `x`, obtained by moving `a`, then an auxiliary atom, inside
-their gaps. -/
+/-- **Removing one support atom over countable dense order atoms.** Over a nonempty countable dense
+linear order without endpoints, if finite sets `S` and `T` both support `x` and `a ∈ S \ T`, then
+`S.erase a` supports `x`. Given `π` fixing `S.erase a` pointwise, the proof transports the support
+across gaps via two auxiliary automorphisms and then matches `π` on `a` using a third automorphism
+that fixes the transported support. -/
 theorem supports_erase_of_supports [DecidableEq α] {x : X} {S T : Finset α}
     (hS : MulAction.Supports (RelAut (orderStructure α)) (S : Set α) x)
     (hT : MulAction.Supports (RelAut (orderStructure α)) (T : Set α) x)
@@ -434,7 +438,8 @@ theorem supports_erase_of_supports [DecidableEq α] {x : X} {S T : Finset α}
   have hσ₃x : σ₃ • x = x := hSc' σ₃ fun s hs => hσ₃F s (Finset.mem_coe.mp hs)
   exact key σ₃ (fun s hs => hσ₃F s (Finset.mem_insert_of_mem hs)) hσ₃a hσ₃x
 
-/-- Over dense order atoms, finite supports are closed under intersection. -/
+/-- Over a nonempty countable dense linear order without endpoints, finite supports are closed
+under intersection. -/
 theorem supports_inter_orderStructure [DecidableEq α] {x : X} {S T : Finset α}
     (hS : MulAction.Supports (RelAut (orderStructure α)) (S : Set α) x)
     (hT : MulAction.Supports (RelAut (orderStructure α)) (T : Set α) x) :
@@ -460,8 +465,10 @@ theorem supports_inter_orderStructure [DecidableEq α] {x : X} {S T : Finset α}
 
 end Supports
 
-/-- **Dense order atoms have the support intersection property**: the stabilizer of `S ∩ T` is
-generated by the stabilizers of `S` and of `T`. Consequently least supports exist. -/
+/-- **Support intersection over countable dense order atoms.** Over a nonempty countable dense
+linear order without endpoints, for all finite sets `S` and `T` of atoms, the pointwise stabilizer
+of `S ∩ T` is generated by the pointwise stabilizers of `S` and of `T`; consequently every element
+admitting a finite support has a least finite support. -/
 theorem supportIntersection_orderStructure : SupportIntersection (RelAut (orderStructure α)) α := by
   classical
   intro S T π hπ
@@ -481,9 +488,10 @@ theorem supportIntersection_orderStructure : SupportIntersection (RelAut (orderS
 
 /-! ### Theorems 2 and 3 over dense order atoms -/
 
-/-- **Theorem 3 (reverse direction, syntactic) over dense order atoms**: an equivariant data
-language with an orbit-finite Myhill–Nerode quotient is recognized by a syntactic deterministic
-register automaton over `(α, ≤)`. -/
+/-- **Syntactic deterministic synthesis over countable dense order atoms.** Over a nonempty
+countable dense linear order `α` without endpoints, every equivariant data language over `S × α`
+with `S` finite whose Myhill–Nerode quotient is orbit-finite is recognized by a syntactic
+deterministic register automaton. -/
 theorem draRecognizable_of_orbitFinite_nerodeClass_orderStructure {S : Type*} [Finite S]
     {L : Language (S × α)} (hL : IsEquivariantLang (RelAut (orderStructure α)) L)
     (hOF : OrbitFinite (RelAut (orderStructure α)) α (Set.univ : Set (DataNerodeClass L hL))) :
@@ -491,9 +499,13 @@ theorem draRecognizable_of_orbitFinite_nerodeClass_orderStructure {S : Type*} [F
   draRecognizable_of_orbitFinite_nerodeClass_of_supportIntersection oligomorphic_orderStructure
     qfOrbitGuards_orderStructure supportIntersection_orderStructure hL hOF
 
-/-- **Theorem 3 over dense order atoms**: an equivariant data language over `(α, ≤)` is recognized
-by a deterministic register automaton if and only if its Myhill–Nerode quotient is
-orbit-finite. -/
+/-- **Myhill–Nerode characterization over countable dense order atoms.** Over a nonempty countable
+dense linear order `α` without endpoints, an equivariant data language over `S × α` with `S`
+finite is recognized by a deterministic register automaton if and only if its Myhill–Nerode
+quotient is orbit-finite.
+
+Source: B. Klin, S. Lasota and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
+Deterministic, for Data Languages* (FoSSaCS 2021), Theorem 3. -/
 theorem draRecognizable_iff_orbitFinite_nerodeClass_orderStructure {S : Type*} [Finite S]
     {L : Language (S × α)} (hL : IsEquivariantLang (RelAut (orderStructure α)) L) :
     IsDRARecognizable (orderStructure α) L ↔
@@ -501,10 +513,13 @@ theorem draRecognizable_iff_orbitFinite_nerodeClass_orderStructure {S : Type*} [
   draRecognizable_iff_orbitFinite_nerodeClass_of_supportIntersection oligomorphic_orderStructure
     qfOrbitGuards_orderStructure supportIntersection_orderStructure hL
 
-/-- **Theorem 2 over dense order atoms** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): if a data
-language `L` over `(α, ≤)` and its complement are both recognized by one-register
-nondeterministic automata, then both are recognized by syntactic deterministic register
-automata. -/
+/-- **One-register deterministic collapse over countable dense order atoms.** Over a nonempty
+countable dense linear order `α` without endpoints, if a data language `L` over `S × α` with `S`
+finite and its complement are both recognized by one-register nondeterministic automata, then both
+are recognized by syntactic deterministic register automata.
+
+Source: B. Klin, S. Lasota and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
+Deterministic, for Data Languages* (FoSSaCS 2021), Theorem 2. -/
 theorem oneNra_and_coOneNra_imp_dra_orderStructure {S : Type*} [Finite S]
     {L : Language (S × α)} (hL : IsOneNRARecognizable (orderStructure α) L)
     (hLc : IsOneNRARecognizable (orderStructure α) Lᶜ) :
@@ -517,18 +532,24 @@ end Dense
 
 /-! ### The dense rational order `(ℚ, ≤)` -/
 
-/-- **Theorem 2 over `(ℚ, ≤)`** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): if a data language
-over the dense rational order and its complement are both recognized by one-register
-nondeterministic automata, then both are recognized by syntactic deterministic register
-automata. -/
+/-- **One-register deterministic collapse over `(ℚ, ≤)`.** If a data language over `S × ℚ` with `S`
+finite and its complement are both recognized by one-register nondeterministic automata over
+`(ℚ, ≤)`, then both are recognized by syntactic deterministic register automata.
+
+Source: B. Klin, S. Lasota and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
+Deterministic, for Data Languages* (FoSSaCS 2021), Theorem 2. -/
 theorem oneNra_and_coOneNra_imp_dra_rat {S : Type*} [Finite S] {L : Language (S × ℚ)}
     (hL : IsOneNRARecognizable (orderStructure ℚ) L)
     (hLc : IsOneNRARecognizable (orderStructure ℚ) Lᶜ) :
     IsDRARecognizable (orderStructure ℚ) L ∧ IsDRARecognizable (orderStructure ℚ) Lᶜ :=
   oneNra_and_coOneNra_imp_dra_orderStructure hL hLc
 
-/-- **Theorem 3 over `(ℚ, ≤)`**: an equivariant data language over the dense rational order is
-deterministically recognizable if and only if its Myhill–Nerode quotient is orbit-finite. -/
+/-- **Myhill–Nerode characterization over `(ℚ, ≤)`.** An equivariant data language over `S × ℚ`
+with `S` finite is deterministically recognizable over `(ℚ, ≤)` if and only if its Myhill–Nerode
+quotient is orbit-finite.
+
+Source: B. Klin, S. Lasota and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
+Deterministic, for Data Languages* (FoSSaCS 2021), Theorem 3. -/
 theorem draRecognizable_iff_orbitFinite_nerodeClass_rat {S : Type*} [Finite S]
     {L : Language (S × ℚ)} (hL : IsEquivariantLang (RelAut (orderStructure ℚ)) L) :
     IsDRARecognizable (orderStructure ℚ) L ↔

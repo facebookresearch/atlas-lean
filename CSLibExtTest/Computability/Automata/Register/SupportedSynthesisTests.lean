@@ -48,8 +48,8 @@ example : Finite (MulAction.orbitRel.Quotient (RelAut (eqStructure ℕ)) ((Fin 3
 
 /-! ### Least supports from the support intersection property -/
 
--- Under the support intersection property, supports of any element are closed under
--- intersection, and least supports exist and commute with the action.
+-- Under the support intersection property, finite supports are closed under intersection, and
+-- every element admitting a finite support has a least finite support commuting with the action.
 example {G A X : Type*} [Group G] [MulAction G A] [MulAction G X] [DecidableEq A]
     (h : SupportIntersection G A) {x : X} {S T : Finset A}
     (hS : MulAction.Supports G (S : Set A) x) (hT : MulAction.Supports G (T : Set A) x) :

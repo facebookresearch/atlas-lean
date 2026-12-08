@@ -43,7 +43,7 @@ example (seq : ℕ → LabeledSubstructure (ℕ × ℕ) Bool) :
 
 /-! ### Wreath automorphisms and homogeneity -/
 
--- Swapping the `=₁`-classes `0` and `1` while reversing the order inside class `0`.
+-- Swapping the `=₁`-classes `0` and `1` while swapping second coordinates `3` and `4` in class `0`.
 example : RelAut.ofWreath (Equiv.swap 0 1)
     (fun a => if a = 0 then Equiv.swap 3 4 else 1) • ((0 : ℕ), (3 : ℕ)) = (1, 4) := by
   simp [Equiv.swap_apply_left]
@@ -237,7 +237,7 @@ example : ∃ hL : IsEquivariantLang (RelAut (nestedEqStructure ℕ ℕ)) sameCl
 
 /-! ### A Nerode class without a least support -/
 
-/-- The Nerode class of a one-letter word of `sameClassPair`. -/
+/-- The Nerode class, with respect to `sameClassPair`, of the one-letter word `[((), p)]`. -/
 def sameClassNerode (p : ℕ × ℕ) : DataNerodeClass sameClassPair sameClassPair_equivariant :=
   DataNerodeClass.mkClass [((), p)]
 
