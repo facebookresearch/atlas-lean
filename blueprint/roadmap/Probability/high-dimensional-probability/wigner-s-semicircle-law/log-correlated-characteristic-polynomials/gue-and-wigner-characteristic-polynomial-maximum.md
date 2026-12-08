@@ -31,7 +31,6 @@ Let $H_N$ be an $N \times N$ real symmetric ($\beta = 1$) or complex Hermitian (
 ## Proof depends on
 
 - [Hermitian Wigner and beta-ensemble log-characteristic polynomials as log-correlated fields](gue-and-wigner-log-characteristic-polynomial-log-correlated-limit.md)
-- [Modified second-moment and ballot-barrier method for log-correlated maxima](modified-second-moment-barrier-method-for-extrema.md)
 - [Eigenvalues of matrix Brownian motion follow Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-brownian-motion-of-matrix-eigenvalues.md)
 - [Hydrodynamic limit of Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-hydrodynamic-limit-and-free-convolution.md)
 

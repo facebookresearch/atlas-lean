@@ -1,4 +1,4 @@
-# Freezing transition and critical GMC bridge for maxima of 1D log-correlated fields
+# Randomly shifted Gumbel limit of the maximum of a 1D ⋆-scale invariant field
 
 For a one-dimensional $\star$-scale invariant log-correlated Gaussian field, the normalized Gibbs measure $\exp(\gamma h_\varepsilon)$ undergoes a freezing transition at $\gamma_c = \sqrt{2}$, and the random Gumbel shift of the centered global maximum is governed by the total mass $\mu'(D)$ of the critical Gaussian multiplicative chaos measure.
 
@@ -9,8 +9,6 @@ Let $D \subset \mathbb{R}$ be a bounded open interval (or $S^1$), let $(h_\varep
     $$
     \lim_{\varepsilon \downarrow 0} \mathbb{P}\!\left(\sup_{x' \in D} h_\varepsilon(x') - \sqrt{2}\, \log\frac{1}{\varepsilon} + \frac{3}{2\sqrt{2}} \log\log\frac{1}{\varepsilon} \le x\right) = \mathbb{E}\!\left[\exp\Bigl(-C_*\, \mu'(D)\, e^{-\sqrt{2}\, x}\Bigr)\right].
     $$
-
-2. **Freezing transition of the Gibbs partition function:** For inverse temperature $\gamma > \sqrt{2}$ in the supercritical (glassy) phase, the normalized Gibbs weights $\exp(\gamma h_\varepsilon(x)) / \int_D \exp(\gamma h_\varepsilon(y))\, dy$ freeze onto an atomic Poisson–Dirichlet cluster measure whose point locations are sampled from the normalized critical GMC measure $\mu'(dx) / \mu'(D)$, and whose partition-function Laplace transform satisfies the freezing identity determined by $\mu'(D)$.
 
 ## Depends on
 
@@ -31,5 +29,4 @@ Decompose the critical GMC and freezing bridge for 1D log-correlated Gaussian fi
 
 ## Sources
 
-- T. Madaule, R. Rhodes, and V. Vargas, *Glassy phase and freezing of log-correlated Gaussian potentials*, Ann. Appl. Probab. 26 (2016), no. 2, 643–690, [DOI](https://doi.org/10.1214/14-AAP1071), Section 2, Theorem 2.2 and Theorem 2.4.
 - T. Madaule, *Maximum of a log-correlated Gaussian field*, Ann. Inst. Henri Poincaré Probab. Stat. 51 (2015), no. 4, 1369–1431, [DOI](https://doi.org/10.1214/14-AIHP633), Theorem 1.1.

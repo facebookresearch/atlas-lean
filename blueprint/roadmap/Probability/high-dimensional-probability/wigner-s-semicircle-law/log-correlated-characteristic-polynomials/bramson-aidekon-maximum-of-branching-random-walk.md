@@ -17,10 +17,8 @@ $$
 In the continuous-time counterpart of standard binary branching Brownian motion ($\max_{u \in \mathcal{N}_t} X_u(t)$ with branching rate $1$ and unit diffusion variance), Bramson (1978, 1983) proved convergence with the logarithmic shift $-\frac{3}{2\sqrt{2}} \log t$, and Lalley–Sellke (1987) identified the limiting distribution in terms of the almost-sure limit $Z_\infty := \lim_{t \to \infty} \sum_{u \in \mathcal{N}_t} (\sqrt{2}\, t - X_u(t)) e^{\sqrt{2} X_u(t) - 2t} > 0$ of the BBM derivative martingale and a deterministic constant $C_{\mathrm{BBM}} > 0$:
 
 $$
-\lim_{t \to \infty} \mathbb{P}\!\left(\max_{u \in \mathcal{N}_t} X_u(t) - \sqrt{2}\, t + \frac{3}{2\sqrt{2}} \log t \le x\right) = \mathbb{E}\Bigl[\exp\bigl(-C_{\mathrm{BBM}} Z_\infty e^{-\sqrt{2}\, x}\bigr)\Bigr], \qquad x \in \mathbb{R},
+\lim_{t \to \infty} \mathbb{P}\!\left(\max_{u \in \mathcal{N}_t} X_u(t) - \sqrt{2}\, t + \frac{3}{2\sqrt{2}} \log t \le x\right) = \mathbb{E}\Bigl[\exp\bigl(-C_{\mathrm{BBM}} Z_\infty e^{-\sqrt{2}\, x}\bigr)\Bigr], \qquad x \in \mathbb{R}.
 $$
-
-providing the tree-indexed prototype for the $-\frac{3}{4}\log\log N$ shift and randomly shifted Gumbel law of 1D log-correlated random matrix fields.
 
 ## Depends on
 

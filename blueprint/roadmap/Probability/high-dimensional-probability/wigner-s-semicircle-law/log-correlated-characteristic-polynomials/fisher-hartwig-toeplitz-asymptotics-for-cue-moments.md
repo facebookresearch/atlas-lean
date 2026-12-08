@@ -16,7 +16,7 @@ Let $U_N$ be Haar-distributed on $U(N)$ ($N \ge 1$). Fix an integer $m \ge 1$, d
     D_N(f) = (1 + o(1)) \prod_{1 \le r < s \le m} \bigl|e^{i\theta_r} - e^{i\theta_s}\bigr|^{-2\alpha_r \alpha_s} \prod_{r=1}^m \frac{G(1 + \alpha_r)^2}{G(1 + 2\alpha_r)}\, N^{\alpha_r^2},
     $$
 
-    where $G$ is the Barnes $G$-function satisfying $G(z + 1) = \Gamma(z) G(z)$ and $G(1) = 1$. In particular, for a single point $m = 1$ with real $\alpha > -1/2$, $\mathbb{E}[|\det(I - e^{-i\theta} U_N)|^{2\alpha}] \sim \frac{G(1 + \alpha)^2}{G(1 + 2\alpha)} N^{\alpha^2}$, confirming the variance growth $\operatorname{Var}(\log|\det(I - e^{-i\theta} U_N)|) = \frac{1}{2}\log N + O(1)$ and pairwise logarithmic covariance $-\frac{1}{2}\log|e^{i\theta_r} - e^{i\theta_s}|$.
+    where $G$ is the Barnes $G$-function satisfying $G(z + 1) = \Gamma(z) G(z)$ and $G(1) = 1$. In particular, for a single point $m = 1$ with real $\alpha > -1/2$, $\mathbb{E}[|\det(I - e^{-i\theta} U_N)|^{2\alpha}] \sim \frac{G(1 + \alpha)^2}{G(1 + 2\alpha)} N^{\alpha^2}$.
 
 ## Depends on
 

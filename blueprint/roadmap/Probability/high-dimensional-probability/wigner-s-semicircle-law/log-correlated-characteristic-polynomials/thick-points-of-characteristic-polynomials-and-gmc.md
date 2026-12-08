@@ -28,7 +28,6 @@ Because $\log|\det(I - e^{-i\theta} U_N)|$ has variance $\frac{1}{2}\log N + O(1
 ## Proof depends on
 
 - [Fisher–Hartwig Toeplitz determinant asymptotics for CUE characteristic polynomials](fisher-hartwig-toeplitz-asymptotics-for-cue-moments.md)
-- [Modified second-moment and ballot-barrier method for log-correlated maxima](modified-second-moment-barrier-method-for-extrema.md)
 - [Convergence of CUE characteristic polynomial powers to 1D Gaussian multiplicative chaos](subcritical-gmc-convergence-of-cue-characteristic-polynomials.md)
 
 ## Sources
