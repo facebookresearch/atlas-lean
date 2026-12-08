@@ -29,7 +29,7 @@ namespace MathlibExt.Combinatorics.SumsetPartitionErdosProblem741Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #741, https://www.erdosproblems.com/741 (status SOLVED
-(LEAN)). UnsolvedMath record UM-00002288 (`EP-741`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-00002288 (`EP-741`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Upper density is MathlibExt's `Set.upperDensity`; the first question is stated for upper density,
 the reading the problem page says captures its spirit (the version where the densities must exist

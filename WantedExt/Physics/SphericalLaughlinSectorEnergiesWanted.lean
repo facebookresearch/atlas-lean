@@ -21,15 +21,19 @@ namespace WantedExt.Physics
 /-- All occupation subsets of the modes `0, …, Q`. -/
 abbrev sphericalOccupation (Q : ℕ) := Finset (Fin (Q + 1))
 
-/-- The complex Euclidean occupation space at flux `Q`. -/
+/-- The complex Euclidean space at flux `Q`, with one orthonormal coordinate for each set of
+occupied modes among `0, …, Q`. -/
 abbrev sphericalFockSpace (Q : ℕ) := EuclideanSpace ℂ (sphericalOccupation Q)
 
-/-- The orthonormal occupation basis. -/
+/-- The standard orthonormal basis `e_A` of the occupation space at flux `Q`, one vector for each
+set `A` of occupied modes. -/
 noncomputable def sphericalOccupationBasis (Q : ℕ) :
     OrthonormalBasis (sphericalOccupation Q) ℂ (sphericalFockSpace Q) :=
   EuclideanSpace.basisFun (sphericalOccupation Q) ℂ
 
-/-- Fermionic annihilation, with the sign counting occupied modes below `j`. -/
+/-- Fermionic annihilation of the mode `j` at flux `Q`: the linear map sending the basis vector
+`e_A` to `0` when `j ∉ A` and otherwise to `(-1) ^ m • e_(A \ {j})`, where `m` is the number of
+modes of `A` below `j`. -/
 noncomputable def sphericalAnnihilator (Q : ℕ) (j : Fin (Q + 1)) :
     sphericalFockSpace Q →ₗ[ℂ] sphericalFockSpace Q :=
   (sphericalOccupationBasis Q).toBasis.constr ℂ fun A =>
@@ -38,7 +42,10 @@ noncomputable def sphericalAnnihilator (Q : ℕ) (j : Fin (Q + 1)) :
         sphericalOccupationBasis Q (A.erase j)
     else 0
 
-/-- The spherical pair coefficient, using natural falling factorials. -/
+/-- The spherical pair coefficient `b_{Qp}(i, j)`: zero unless `i + j = p + 1`, and then
+`(i - j) / √2 * √([Q]_i [Q]_j p! / (Q [2Q - 2]_p i! j!))`, where `[m]_r` is the falling
+factorial `m (m - 1) ⋯ (m - r + 1)` of natural numbers and `2 * Q - 2` is natural
+subtraction. -/
 noncomputable def sphericalPairCoefficient (Q p : ℕ) (i j : Fin (Q + 1)) : ℝ :=
   if i.val + j.val = p + 1 then
     ((i.val : ℝ) - (j.val : ℝ)) / Real.sqrt 2 *
@@ -48,20 +55,26 @@ noncomputable def sphericalPairCoefficient (Q p : ℕ) (i j : Fin (Q + 1)) : ℝ
             (i.val.factorial : ℝ) * (j.val.factorial : ℝ)))
   else 0
 
-/-- The pair annihilator summed over all ordered pairs of modes. -/
+/-- The pair annihilator `P_{Qp} = ∑_{i, j} (b_{Qp}(i, j) / √2) a_j a_i` at flux `Q`, summed
+over all ordered pairs of modes `i, j` of `0, …, Q`, where `b_{Qp}` is the spherical pair
+coefficient and `a_i` the fermionic annihilators. -/
 noncomputable def sphericalPairAnnihilator (Q p : ℕ) :
     sphericalFockSpace Q →ₗ[ℂ] sphericalFockSpace Q :=
   ∑ i : Fin (Q + 1), ∑ j : Fin (Q + 1),
     ((sphericalPairCoefficient Q p i j / Real.sqrt 2 : ℝ) : ℂ) •
       (sphericalAnnihilator Q j).comp (sphericalAnnihilator Q i)
 
-/-- The positive Hamiltonian; the summation range is empty at zero flux. -/
+/-- The Hamiltonian `H_Q = ∑_{0 ≤ p < 2Q - 1} P_{Qp}^* P_{Qp}` at flux `Q`, where `P_{Qp}` is
+the pair annihilator and `P_{Qp}^*` its adjoint; with natural subtraction in `2 * Q - 1`, the
+sum is empty at zero flux. -/
 noncomputable def sphericalHamiltonian (Q : ℕ) :
     sphericalFockSpace Q →ₗ[ℂ] sphericalFockSpace Q :=
   ∑ p ∈ Finset.range (2 * Q - 1),
     (LinearMap.adjoint (sphericalPairAnnihilator Q p)).comp (sphericalPairAnnihilator Q p)
 
-/-- The quadratic energy of an occupation vector. -/
+/-- The energy `∑_{0 ≤ p < 2Q - 1} ‖P_{Qp} x‖ ^ 2` of a vector `x` of the occupation space at
+flux `Q`, where `P_{Qp}` is the pair annihilator; with natural subtraction in `2 * Q - 1`, the
+sum is empty at zero flux, where the energy is therefore zero. -/
 noncomputable def sphericalEnergy (Q : ℕ) (x : sphericalFockSpace Q) : ℝ :=
   ∑ p ∈ Finset.range (2 * Q - 1), ‖sphericalPairAnnihilator Q p x‖ ^ 2
 
@@ -89,7 +102,8 @@ The data are the three real-valued functions of the particle number. Ground ener
 the infimum of the energy on the unit sector; the neutral gap restricts to vectors
 orthogonal to the sector's zero-energy kernel. Real infima of empty sets are zero.
 The charge gap is the second difference at the same flux, with natural subtraction
-in `k - 1`. In the charge–neutral regime, instantiate `Q = 3 * (n - 1)` with `n ≥ 2`.
+in `k - 1`. In the charge–neutral results `Q = 3 * (n - 1)` and `n ≥ 2`, so the neighboring
+sector indices are available at the same flux.
 
 The ordered-pair annihilator also has the equivalent `i < j` expression with
 coefficient `√2 b`, recorded below with the same order `aⱼ aᵢ`.
