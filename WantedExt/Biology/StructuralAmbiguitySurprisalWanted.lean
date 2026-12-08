@@ -28,8 +28,9 @@ noncomputable def structuralPrefixProbability {V T : Type*} (P : PMF T) (y : T �
     (u : List V) : ℝ≥0∞ :=
   P.toOuterMeasure {t | u <+: y t}
 
-/-- The probability of analysis `j` given the prefix `u`: the mass of `A j` divided by
-the prefix probability of `u`. -/
+/-- The mass of `A j` divided by the prefix probability of `u`. When that prefix probability is
+positive and every structure in `A j` has a yield beginning with `u`, this ratio is the conditional
+probability of `A j` given `u`. -/
 noncomputable def analysisWeight {V T J : Type*} (P : PMF T) (y : T → List V)
     (u : List V) (A : J → Set T) (j : J) : ℝ≥0∞ :=
   P.toOuterMeasure (A j) / structuralPrefixProbability P y u
