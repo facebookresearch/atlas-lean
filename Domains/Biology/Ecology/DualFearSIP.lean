@@ -117,8 +117,8 @@ Hurwitz Jacobian matrix is locally exponentially stable, with solutions near it)
 
 * K. Antwi-Fordjour, S. P. Westmoreland and K. H. Bearden, *Dual fear phenomenon in an
   eco-epidemiological model with prey aggregation*, Eur. Phys. J. Plus 139 (2024) 518,
-  <https://doi.org/10.1140/epjp/s13360-024-05324-7>; numbering as in arXiv:2308.06772: model (1)
-  (Section 2), Theorems 3.1, 3.2, 4.1–4.4 and Remark 4.1.
+  <https://doi.org/10.1140/epjp/s13360-024-05324-7>; numbering of arXiv:2308.06772v1 (the version
+  read): model (1) (Section 2), Theorems 3.1, 3.2, 4.1–4.4 and Remark 4.1.
 -/
 
 @[expose] public section
@@ -135,7 +135,7 @@ prey, the conversion efficiencies `d₂, d₃`, the aggregation exponent `r`, an
 
 Source: K. Antwi-Fordjour, S. P. Westmoreland and K. H. Bearden, "Dual fear phenomenon in an
 eco-epidemiological model with prey aggregation", Eur. Phys. J. Plus 139 (2024) 518,
-arXiv:2308.06772, Section 2, model (1) and Table 1. -/
+arXiv:2308.06772v1, Section 2, model (1) and Table 1. -/
 structure Params where
   /-- Birth rate of the prey. -/
   b₀ : ℝ
@@ -202,10 +202,10 @@ state `(S, I, P)`, the vector with components
 `-a₁ I + e₀ S I / (1 + k₂ P) - d₁ I P` and `-a₂ P + d₂ Sʳ P + d₃ I P`, for all real `S, I, P`,
 with `Sʳ` read as `0` for `S < 0` and a quotient by `0` read as `0`.
 
-The source's version: the right-hand side `(G₁, G₂, G₃)` of model (1), at densities
-`S, I, P ≥ 0`, with the fear levels of the parameters.
+The source's version: the right-hand side `(G₁, G₂, G₃)` of model (1), with the fear levels of
+the parameters.
 
-Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Section 2,
+Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772v1, Section 2,
 model (1). -/
 noncomputable def fieldAt (k₁ k₂ : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![p.b₀ * x 0 / (1 + k₁ * x 2) * (1 - (x 0 + x 1) / p.K) - p.a₀ * x 0 -
@@ -216,20 +216,18 @@ noncomputable def fieldAt (k₁ k₂ : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ 
 /-- **Vector field of the dual-fear SIP model.** `fieldAt` at the fear levels `k₁, k₂` of the
 parameters.
 
-The source's version: the right-hand side `(G₁, G₂, G₃)` of model (1), at densities
-`S, I, P ≥ 0`.
+The source's version: the right-hand side `(G₁, G₂, G₃)` of model (1).
 
-Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Section 2,
+Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772v1, Section 2,
 model (1). -/
 noncomputable def field : (Fin 3 → ℝ) → Fin 3 → ℝ := p.fieldAt p.k₁ p.k₂
 
 /-- **Solution of the dual-fear SIP model.** `z` solves the model on `[0, ∞)`: `z'(t) = field (z t)`
 for every `t ≥ 0`, the derivative at `t = 0` being two-sided, from any initial state `z(0)`.
 
-The source's version: the solutions `(S(t), I(t), P(t))` of model (1) for `t ≥ 0`, from
-nonnegative initial densities.
+The source's version: the solutions `(S(t), I(t), P(t))` of model (1) for `t ≥ 0`.
 
-Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, model (1) and
+Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772v1, model (1) and
 Theorem 3.1. -/
 def IsSolution (z : ℝ → Fin 3 → ℝ) : Prop := ∀ t : ℝ, 0 ≤ t → HasDerivAt z (p.field (z t)) t
 
@@ -243,10 +241,10 @@ and state `(S, I, P)`, the matrix `J` with entries
 `J₃₃ = -a₂ + d₂ Sʳ + d₃ I`, for all real `S, I, P`, with `Sʳ` and `S^(r - 1)` read as `0` for
 `S ≤ 0` and a quotient by `0` read as `0`.
 
-The source's version: the Jacobian matrix of model (1) of Section 4.2, at the fear levels of the
-parameters and densities with `S > 0`.
+The source's version: the Jacobian matrix of model (1) at an equilibrium point (Section 4.2), at
+the fear levels of the parameters.
 
-Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Section 4.2. -/
+Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772v1, Section 4.2. -/
 noncomputable def jacobianAt (k₁ k₂ : ℝ) (x : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![p.b₀ * (p.K - 2 * x 0 - x 1) / (p.K * (1 + k₁ * x 2)) - p.a₀ -
       p.r * p.d₀ * max (x 0) 0 ^ (p.r - 1) * x 2 - p.e₀ * x 1 / (1 + k₂ * x 2),
@@ -261,10 +259,9 @@ noncomputable def jacobianAt (k₁ k₂ : ℝ) (x : Fin 3 → ℝ) : Matrix (Fin
 /-- **Jacobian matrix of the dual-fear SIP model.** `jacobianAt` at the fear levels `k₁, k₂` of
 the parameters.
 
-The source's version: the Jacobian matrix of model (1) of Section 4.2, at densities with
-`S > 0`.
+The source's version: the Jacobian matrix of model (1) at an equilibrium point (Section 4.2).
 
-Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Section 4.2. -/
+Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772v1, Section 4.2. -/
 noncomputable def jacobian : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ := p.jacobianAt p.k₁ p.k₂
 
 /-! ### Nonnegativity and boundedness -/
@@ -284,7 +281,7 @@ theorem IsSolution.hasDerivAt_apply (hz : p.IsSolution z) (i : Fin 3) {t : ℝ} 
 
 The source's version: the solutions of model (1) are nonnegative for all `t ≥ 0`.
 
-Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Theorem 3.1; the
+Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772v1, Theorem 3.1; the
 proof, by uniqueness for the scalar linear equations solved by the three densities, is derived
 here. -/
 theorem IsSolution.nonneg (hz : p.IsSolution z) (h0 : ∀ i, 0 ≤ z 0 i) {t : ℝ} (ht : 0 ≤ t)
@@ -406,7 +403,7 @@ are uniformly bounded, with `lim sup (S + I + P) ≤ W / ξ` for constants `W, �
 The proof of Theorem 3.2 replaces `b₀ S / (1 + k₁ P) · (1 - (S + I) / K)` by `b₀ S (1 - S / K)`,
 which fails at the states with `S > K`, `I = 0` and `P > 0`.
 
-Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Theorem 3.2; the
+Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772v1, Theorem 3.2; the
 bound `b₀ S / (1 + k₁ P) · (1 - (S + I) / K) ≤ b₀ K / 4`, which holds also when `S + I > K`,
 and the constant `M` are derived here. -/
 theorem IsSolution.sum_le (h₂ : p.d₂ ≤ p.d₀) (h₃ : p.d₃ ≤ p.d₁) (hz : p.IsSolution z)
@@ -561,7 +558,7 @@ state near `E₁` is the initial state of a solution on `[0, ∞)`.
 The source's version: `E₁` is feasible for `b₀ > a₀` and locally asymptotically stable under
 `a₀ < b₀`, `a₁ > e₀ K (1 - a₀ / b₀)` and `a₂ > d₂ (K - a₀ K / b₀)ʳ`.
 
-Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Section 4.1 (ii) and
+Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772v1, Section 4.1 (ii) and
 Theorem 4.1; the stability statement is obtained here from Lyapunov's indirect method for a
 vector field that is `C¹` near the equilibrium, whose Jacobian matrix at `E₁` is upper triangular
 with diagonal entries `a₀ - b₀`, `e₀ S₁ - a₁` and `d₂ S₁ʳ - a₂`. -/
@@ -614,7 +611,7 @@ and `Ψ₁ Ψ₂ > Ψ₃`. Through the factorizations `(λ - A₃₃)(λ² - A�
 `(λ - B₂₂)(λ² - (B₁₁ + B₃₃) λ + B₁₁ B₃₃ - B₁₃ B₃₁)` of the characteristic polynomials at `E₂` and
 `E₃`, the first two sets of conditions are equivalent to the Routh–Hurwitz conditions there.
 
-Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Theorems 4.2, 4.3 and
+Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772v1, Theorems 4.2, 4.3 and
 4.4; obtained here for every such equilibrium from the Routh–Hurwitz test for real `3 × 3`
 matrices and Lyapunov's indirect method for vector fields that are `C¹` near the equilibrium. -/
 theorem stable_of_routhHurwitz {E : Fin 3 → ℝ} (hE0 : 0 < E 0) (hE2 : 0 ≤ E 2)
@@ -636,7 +633,7 @@ not `C¹` at `E₀ = (0, 0, 0)`.
 The source's version: the extinction equilibrium cannot be studied by linearization through the
 Jacobian matrix, whose entries `J₁₁` and `J₃₁` are singular at the origin.
 
-Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Remark 4.1; the proof,
+Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772v1, Remark 4.1; the proof,
 through the states `(0, 0, P)` with `P > 0`, at which the field is not differentiable, is derived
 here. -/
 theorem not_contDiffAt_extinction :

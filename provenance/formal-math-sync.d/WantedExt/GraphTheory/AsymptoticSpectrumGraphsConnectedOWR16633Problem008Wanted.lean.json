@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/AsymptoticSpectrumGraphsConnectedOWR16633Problem008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fda81d74275e042e70494313e0790c2b7cc9738f3251e43f844526e65204084b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4e82739fbc71518c030ff5d06e749e653f1bbfc6191d3bfb452c1a2e7794a4d4"}
+  ]
+}

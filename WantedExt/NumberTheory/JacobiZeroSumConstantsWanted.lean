@@ -22,6 +22,8 @@ public import MathlibExt.NumberTheory.WeightedZeroSumCoprimeLift
 public import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
 public import MathlibExt.NumberTheory.UnitSquareThreeSumset
 public import MathlibExt.NumberTheory.JacobiAgreementCoprimeLift
+public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiEqLegendreDavenportConstant
+public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiWeightedZeroSumOfFewUnits
 
 /-!
 # Zero-sum constants related to the Jacobi symbol: wishlist
@@ -155,25 +157,6 @@ public theorem_wanted jacobi_kernel_index_two (n : ℕ) (hn : Odd n) :
     (IsSquare n → ∀ u : (ZMod n)ˣ, jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1)
 
 
-open Classical in
-/-- **Few unit terms force a Jacobi-weighted zero sum.** Let $n$ be an odd squarefree natural
-number, $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and $S(n)$ the set of units $u$ of $\mathbb{Z}_n$
-whose Jacobi symbol $(a/n)$ is $1$, where $0 \le a < n$ is the representative of $u$. Let
-$(x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}_n$, and call $x_i$ coprime to a prime $p$ when its
-representative in $\{0, \dots, n-1\}$ is. Suppose that for every prime divisor $p$ of $n$ at least
-two indices $i$ have $x_i$ coprime to $p$, and that at most one index $i$ has $x_i$ a unit. Then
-there are $a_1, \dots, a_k \in S(n)$ with $a_1 x_1 + \dots + a_k x_k = 0$, that is, the sequence
-is an $S(n)$-weighted zero-sum sequence.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Lemma 21
-(`jis-2024-24.1.7-lem-21`). -/
-public theorem_wanted jacobi_weighted_zero_sum_of_few_units (n k : ℕ) (hn : Odd n)
-    (hsf : Squarefree n) (x : Fin k → ZMod n)
-    (h2 : ∀ p ∈ n.primeFactors, 2 ≤ (Finset.univ.filter fun i => Nat.Coprime (x i).val p).card)
-    (h1 : (Finset.univ.filter fun i => IsUnit (x i)).card ≤ 1) :
-    IsWeightedZeroSum n k (jacobiOneSet n) x
-
 /-- **Three terms coprime to one prime force a Jacobi-weighted zero sum.** Let $n$ be a squarefree
 natural number all of whose prime divisors are at least $7$, let
 $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and let $S(n)$ be the set of units $u$ of $\mathbb{Z}_n$
@@ -253,23 +236,6 @@ public theorem_wanted jacobi_eq_legendre_weighted_zero_sum (n p' k : ℕ) (hsf :
       ∃ p ∈ (n / p').primeFactors,
         3 ≤ (Finset.univ.filter fun i => Nat.Coprime (x i).val p).card) :
     IsWeightedZeroSum n k (jacobiEqSet n p') x
-
-/-- **Davenport constant of the Jacobi–Legendre weights.** For a
-natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $D_A(n)$ denote the least positive
-integer $k$ such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a
-nonempty set $J$ of indices and weights $a_i \in A$ for $i \in J$ with
-$\sum_{i \in J} a_i x_i = 0$. Let $n$ be a squarefree natural number all of whose prime divisors are
-at least $7$, with $\Omega(n) \ne 2$, where $\Omega(n)$ is the number of prime factors of $n$
-counted with multiplicity. Let $p'$ be a prime divisor of $n$ and let $L(n;p')$ be the set of units
-$x$ of $\mathbb{Z}/n\mathbb{Z}$ whose Jacobi symbol $\left(\frac{x}{n}\right)$ equals the Legendre
-symbol $\left(\frac{x}{p'}\right)$. Then $D_{L(n;p')}(n) = \Omega(n) + 1$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theorem 33
-(`jis-2024-24.1.7-thm-33`). -/
-public theorem_wanted jacobi_eq_legendre_davenport_constant (n p' : ℕ) (hsf : Squarefree n)
-    (h7 : ∀ p ∈ n.primeFactors, 7 ≤ p) (hΩ : Ω n ≠ 2) (hp' : p' ∈ n.primeFactors) :
-    IsLeast (davenportSet n (jacobiEqSet n p')) (Ω n + 1)
 
 /-- **Consecutive constant of the Jacobi–Legendre weights.** For a
 natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $C_A(n)$ denote the least positive

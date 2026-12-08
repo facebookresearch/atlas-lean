@@ -1,19 +1,10 @@
-# Relative consistency of the Partition Principle without Choice
+# The Partition Principle without choice: the consistency question
 
-Use the first-order language with equality and membership and full pure-set ZF, including all Separation and Replacement instances. If ZF is syntactically consistent, then so is the theory obtained by adjoining the Partition Principle, Choice for ordinal-indexed families, and the negation of the Axiom of Choice. The Partition Principle says that whenever there is a surjection $X\to Y$ there is an injection $Y\to X$, not necessarily a section. Ordinals and families for restricted Choice are interpreted internally, and ordinary Choice is for all sets of nonempty sets. Syntactic consistency here is no derivation of falsum in any finite variable context.
+The consistency question asks whether the following implication holds in the metatheory: if first-order ZF is syntactically consistent, is ZF together with the Partition Principle, choice for ordinal-indexed families, and the negation of unrestricted choice also consistent? The Partition Principle asks for an injection $Y\to X$ whenever there is a surjection $X\to Y$, not necessarily a right inverse of the given surjection.
 
-## Depends on
-
-- First-order set language, the full ZF axiom schemes and their deductive system; the internal PP and restricted-choice sentences.
-
-## Proof depends on
-
-- Relative-consistency construction over an arbitrary consistent ZF, including preservation of ordinal-indexed Choice and a witness against unrestricted Choice.
-
-## Expansion
-
-Compare the comparator’s derivation rules and formulas with the standard first-order interface before using any model-transfer step. Do not strengthen the sole premise to transitive-model existence or an inaccessible cardinal.
+The [related model-extension question](transitive-partition-principle-model.md) has a different premise and conclusion. The cited challenge specifies the question; it is not being used as a proof.
 
 ## Sources
 
 - OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PartitionConsistency.lean#L316-L321) and [its definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PartitionConsistency.lean).
+- B. Venkataramani, [*Axiom of Choice and the Partition Principle*](https://macsphere.mcmaster.ca/bitstream/11375/26637/2/venkataramani_brinda_202106_msc.pdf), MSc thesis, McMaster University, 2021, abstract, p. iii (asks whether the Partition Principle implies choice, and conjectures that it does not, i.e. that some model of ZF satisfies the Partition Principle but not choice).

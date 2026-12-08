@@ -26,11 +26,12 @@ public import Mathlib.SetTheory.Cardinal.Finite
 
 namespace MathlibExt.GroupTheory.ThompsonClassSizesKourovka12Problem38Wanted
 
-/-!
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.38 (J. G.
-Thompson; A. S. Kondratiev, W. J. Shi). UnsolvedMath record UM-00700857 (`KOU-12.38`), dataset
-ulamai/UnsolvedMath v1.8.0.
+/-! Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, arXiv:1401.0300v48, Archive of Solved Problems, Problem 12.38 (J. G. Thompson; A. S.
+Kondratiev, W. J. Shi).
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-12.38`), CC BY 4.0.
 
 `N(G)` is the set of the cardinalities of the conjugacy classes `{y | x ~ y}`; non-abelian is `∃ a
 b, a b ≠ b a`, and trivial centre is `Subgroup.center H = ⊥`.
@@ -54,19 +55,20 @@ def simpleGroupRecognizedByClassSizes : Prop :=
     Nonempty (G ≃* H)
 
 /--
-**Thompson's conjecture on conjugacy class sizes is true.** For all finite groups $G$ and $H$, if
-$G$ is simple and non-abelian, $H$ has trivial centre, and $G$ and $H$ have the same set of
-conjugacy class sizes, then $G$ and $H$ are isomorphic.
+**Thompson's conjecture on conjugacy class sizes, as a statement to prove.**
+The statement that for all finite groups $G$ and $H$, if $G$ is simple and non-abelian, $H$ has
+trivial centre, and $G$ and $H$ have the same set of conjugacy class sizes, then $G$ and $H$ are
+isomorphic.
 
-Resolved true: the Kourovka Archive answers 12.38 "Yes, it is true" (Thompson's conjecture); the
-final step is I. B. Gorshkov (Commun. Algebra 47 (2019)), completing a case-by-case proof over the
-finite simple groups by many authors.
+The Kourovka Notebook's Archive of Solved Problems answers Problem 12.38: "Yes, it is true. The
+final step of the proof is in the paper (I. B. Gorshkov, Commun. Algebra, 47, no. 12 (2019),
+5192–5206), which contains references to the previous steps …" (arXiv:1401.0300v48).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.38 (J. G.
-Thompson; A. S. Kondratiev, W. J. Shi); resolution: I. B. Gorshkov, Commun. Algebra 47 (2019),
-no. 12, 5192-5206 (final step), Kourovka Archive, Problem 12.38: Yes, it is true; earlier steps
-by many authors cited there.
+Notebook, arXiv:1401.0300v48, Archive of Solved Problems, Problem 12.38 (J. G. Thompson; A. S.
+Kondratiev, W. J. Shi), https://arxiv.org/abs/1401.0300v48; I. B. Gorshkov, On Thompson's conjecture
+for finite simple groups, Commun. Algebra 47(12) (2019), 5192–5206,
+https://doi.org/10.1080/00927872.2019.1612424.
 -/
 public theorem_wanted simpleGroupRecognizedByClassSizes_holds : simpleGroupRecognizedByClassSizes
 
