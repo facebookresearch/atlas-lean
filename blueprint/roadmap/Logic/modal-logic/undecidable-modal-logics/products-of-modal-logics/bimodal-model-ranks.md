@@ -15,4 +15,4 @@ None.
 
 ## Sources
 
-- D. Gabelaia, A. Kurucz, F. Wolter and M. Zakharyaschev, “Products of ‘transitive’ modal logics”, *Journal of Symbolic Logic* 70(3):993–1021, 2005, doi:10.2178/jsl/1122038925. Read in the [authors' copy](https://kuag19.github.io/homepage/prod.pdf): §3, pp. 5–6, equations (2)–(5) and the example just after (5).
+- D. Gabelaia, A. Kurucz, F. Wolter and M. Zakharyaschev, “Products of ‘transitive’ modal logics”, *Journal of Symbolic Logic* 70(3):993–1021, 2005, doi:10.2178/jsl/1122038925. Read in the [authors' copy](https://kuag19.github.io/homepage/prod.pdf): §3, pp. 5–6, equations (2)–(5) and the example just after (5); §4, p. 9 (ranks as $\overline{\Diamond}^{=n}\top$, counted in steps).
