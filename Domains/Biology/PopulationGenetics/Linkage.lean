@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Probability.Distributions.Poisson.Basic
 
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -32,6 +33,10 @@ Haldane's map function: with no crossover interference the number of crossovers 
 of map length `d` Morgans is Poisson with mean `d`, and the two ends recombine iff the number of
 crossovers is odd, so `r = P(Poisson(d) is odd) = (1 - e^{-2d}) / 2`.
 
+Kosambi's map function `r_K(d) = (1 / 2) tanh (2 d)` solves Kosambi's differential equation
+`r_K' = 1 - 4 r_K²`, and it satisfies Zhao and Speed's conditions for a map function: `r_K(0) = 0`,
+`r_K' ≥ 0`, `r_K'(0) = 1`, `r_K'' ≤ 0` on `[0, ∞)` and `r_K(d) → 1/2` as `d → ∞`.
+
 ## Main results
 
 * `recombine_eq_sub`: `x'_AB = x_AB - r D`, `x'_ab = x_ab - r D`, `x'_Ab = x_Ab + r D`,
@@ -43,11 +48,16 @@ crossovers is odd, so `r = P(Poisson(d) is odd) = (1 - e^{-2d}) / 2`.
   `∑_{k odd} e^{-d} d^k / k! = (1 - e^{-2d}) / 2`.
 * `haldane_lt_half`, `tendsto_haldane_atTop`, `haldane_neg_half_log`, `neg_half_log_haldane`:
   `r < 1/2`, `r → 1/2` as `d → ∞`, and the inverse map `d = -½ log(1 - 2r)`.
+* `kosambiMapFunction`, `hasDerivAt_kosambiMapFunction`, `kosambiMapFunction_conditions`:
+  Kosambi's map function, its differential equation, and Zhao and Speed's conditions.
 
 ## References
 
 * J. B. S. Haldane, *The combination of linkage values, and the calculation of distances
   between the loci of linked factors*, J. Genet. 8 (1919), 299–309.
+* D. D. Kosambi, *The estimation of map distances from recombination values*, Ann. Eugenics 12
+  (1944), 172–175.
+* H. Zhao and T. P. Speed, *On genetic map functions*, Genetics 142 (1996), 1369–1377.
 -/
 
 @[expose] public section
@@ -243,5 +253,119 @@ theorem haldane_neg_half_log {r : ℝ} (hr : r < 1 / 2) :
   have h : -2 * (-(1 / 2) * log (1 - 2 * r)) = log (1 - 2 * r) := by ring
   rw [haldane, h, exp_log (by linarith)]
   ring
+
+/-! ### Kosambi's map function -/
+
+/-- Kosambi's map function sends a nonnegative map distance `d`, measured in Morgans,
+to the recombination fraction `(1 / 2) * Real.tanh (2 * d)`.
+
+Sources: D. D. Kosambi, "The estimation of map distances from recombination values",
+Annals of Eugenics 12 (1944), 172–175, pp. 172–173, equations (6)–(7),
+https://doi.org/10.1111/j.1469-1809.1943.tb02321.x;
+H. Zhao and T. P. Speed, "On genetic map functions", Genetics 142 (1996),
+1369–1377, pp. 1369, 1371–1372, https://doi.org/10.1093/genetics/142.4.1369. -/
+noncomputable def kosambiMapFunction (d : ℝ) : ℝ := (1 / 2) * Real.tanh (2 * d)
+
+-- `tanh` has derivative `1 - tanh²` everywhere.
+private theorem hasDerivAt_tanh (x : ℝ) : HasDerivAt Real.tanh (1 - Real.tanh x ^ 2) x := by
+  have hc := Real.cosh_pos x
+  have h := (Real.hasDerivAt_sinh x).div (Real.hasDerivAt_cosh x) hc.ne'
+  have heq : Real.sinh / Real.cosh = Real.tanh :=
+    funext fun y => by rw [Pi.div_apply, Real.tanh_eq_sinh_div_cosh]
+  rw [heq] at h
+  convert h using 1
+  rw [Real.tanh_eq_sinh_div_cosh]
+  field_simp
+
+-- `tanh x = (1 - e^{-2x}) / (1 + e^{-2x})`.
+private theorem tanh_eq_one_sub_div (x : ℝ) :
+    Real.tanh x = (1 - exp (-2 * x)) / (1 + exp (-2 * x)) := by
+  have h1 : exp x * exp (-x) = 1 := by rw [← exp_add]; simp
+  have h2 : exp (-2 * x) = exp (-x) ^ 2 := by rw [← exp_nat_mul]; congr 1; push_cast; ring
+  rw [Real.tanh_eq, div_eq_div_iff (by positivity) (by positivity), h2]
+  linear_combination (2 * exp (-x)) * h1
+
+/-- **Kosambi's map function solves Kosambi's differential equation.** For every map distance
+`d`, Kosambi's map function `r_K(d) = (1 / 2) tanh (2 d)` (`kosambiMapFunction`) has the derivative
+`r_K'(d) = 1 - 4 r_K(d)²` at `d`.
+
+Source's version: for map distances `d ≥ 0`, with the derivative at `d = 0` taken from the right.
+
+Source: D. D. Kosambi, "The estimation of map distances from recombination values", Annals of
+Eugenics 12 (1944), 172–175, https://doi.org/10.1111/j.1469-1809.1943.tb02321.x: p. 172, the
+equation `dy/dx = 1 - 4y²` (5) for the recombination fraction `y` of an interval of map distance
+`x`, and p. 173, its solution `2y = tanh 2x` (6). -/
+theorem hasDerivAt_kosambiMapFunction (d : ℝ) :
+    HasDerivAt kosambiMapFunction (1 - 4 * kosambiMapFunction d ^ 2) d := by
+  have h : HasDerivAt kosambiMapFunction
+      (1 / 2 * ((1 - Real.tanh (2 * d) ^ 2) * (2 * 1))) d :=
+    ((hasDerivAt_tanh (2 * d)).comp d ((hasDerivAt_id d).const_mul 2)).const_mul (1 / 2)
+  convert h using 1
+  simp only [kosambiMapFunction]
+  ring
+
+/-- **Kosambi's map function is non-decreasing and concave with limit one half.** Kosambi's map
+function `r_K(d) = (1 / 2) tanh (2 d)` (`kosambiMapFunction`) and its derivative are
+differentiable, and `r_K(0) = 0`, `r_K'(d) ≥ 0` for every `d`, `r_K'(0) = 1`, `r_K''(d) ≤ 0` for
+every `d ≥ 0`, and `r_K(d) → 1 / 2` as `d → ∞`.
+
+Source's version: for a function on `[0, ∞)`, with `r_K'(d) ≥ 0` for `d ≥ 0` and the derivatives
+at `d = 0` taken from the right.
+
+Source: H. Zhao and T. P. Speed, "On genetic map functions", Genetics 142 (1996), 1369–1377,
+https://doi.org/10.1093/genetics/142.4.1369: p. 1371, condition (A), (A1)–(A5); p. 1372, the
+Kosambi map function, its first and second derivatives, and the statement that it satisfies
+condition (A). -/
+theorem kosambiMapFunction_conditions :
+    Differentiable ℝ kosambiMapFunction ∧ Differentiable ℝ (deriv kosambiMapFunction) ∧
+      kosambiMapFunction 0 = 0 ∧ (∀ d, 0 ≤ deriv kosambiMapFunction d) ∧
+      deriv kosambiMapFunction 0 = 1 ∧
+      (∀ d, 0 ≤ d → deriv (deriv kosambiMapFunction) d ≤ 0) ∧
+      Tendsto kosambiMapFunction atTop (𝓝 (1 / 2)) := by
+  have hderiv : deriv kosambiMapFunction = fun d => 1 - 4 * kosambiMapFunction d ^ 2 :=
+    funext fun d => (hasDerivAt_kosambiMapFunction d).deriv
+  have hd2 : ∀ d, HasDerivAt (fun d => 1 - 4 * kosambiMapFunction d ^ 2)
+      (-(8 * kosambiMapFunction d * (1 - 4 * kosambiMapFunction d ^ 2))) d := by
+    intro d
+    have h := (((hasDerivAt_kosambiMapFunction d).pow 2).const_mul 4).const_sub 1
+    convert h using 1
+    push_cast
+    ring
+  have hsq : ∀ d, 4 * kosambiMapFunction d ^ 2 < 1 := by
+    intro d
+    have h := Real.tanh_sq_lt_one (2 * d)
+    simp only [kosambiMapFunction]
+    nlinarith
+  have hnonneg : ∀ d, 0 ≤ d → 0 ≤ kosambiMapFunction d := by
+    intro d hd
+    have hs : 0 ≤ Real.sinh (2 * d) := Real.sinh_nonneg_iff.2 (by linarith)
+    have hc := Real.cosh_pos (2 * d)
+    simp only [kosambiMapFunction, Real.tanh_eq_sinh_div_cosh]
+    positivity
+  refine ⟨fun d => (hasDerivAt_kosambiMapFunction d).differentiableAt, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hderiv]
+    exact fun d => (hd2 d).differentiableAt
+  · simp [kosambiMapFunction]
+  · intro d
+    rw [hderiv]
+    linarith [hsq d]
+  · rw [hderiv]
+    simp [kosambiMapFunction]
+  · intro d hd
+    rw [hderiv, (hd2 d).deriv]
+    have h1 := hnonneg d hd
+    have h2 := hsq d
+    nlinarith
+  · have hlin : Tendsto (fun d : ℝ => -2 * (2 * d)) atTop atBot :=
+      (tendsto_id.const_mul_atTop two_pos).const_mul_atTop_of_neg (by norm_num)
+    have he := Real.tendsto_exp_atBot.comp hlin
+    have hnum : Tendsto (fun d => 1 - (exp ∘ fun d : ℝ => -2 * (2 * d)) d) atTop (𝓝 (1 - 0)) :=
+      tendsto_const_nhds.sub he
+    have hden : Tendsto (fun d => 1 + (exp ∘ fun d : ℝ => -2 * (2 * d)) d) atTop (𝓝 (1 + 0)) :=
+      tendsto_const_nhds.add he
+    have h := (hnum.div hden (by norm_num)).const_mul (1 / 2 : ℝ)
+    rw [show (1 / 2 : ℝ) * ((1 - 0) / (1 + 0)) = 1 / 2 by norm_num] at h
+    refine Tendsto.congr (fun d => ?_) h
+    simp only [Pi.div_apply, Function.comp_apply, kosambiMapFunction, tanh_eq_one_sub_div]
 
 end MathlibExt.Biology.PopulationGenetics.Linkage
