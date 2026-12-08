@@ -93,9 +93,9 @@ def IsReserveCutoff (g : ℝ → ℝ) (a b : ℝ) (hg1 : ∫ t in a..b, g t = 1)
 
 /-- Let the independent buyers share a density `g` on `[a, b]`, with `0 ≤ a < b`, continuous and
 positive everywhere on that closed interval and of mass one. Suppose the virtual value is
-nondecreasing on `[a, b]`. Then some `r ∈ [a, b]` has virtual value nonpositive below `r`
-and nonnegative above it. If the virtual value at `a` is nonnegative, `a` is one such cutoff.
-Otherwise one may use a zero of the virtual value in `(a, b)`. Uniqueness is not asserted. -/
+nondecreasing on `[a, b]`. Then some `r ∈ [a, b]` has virtual value nonpositive below `r` and
+nonnegative above it. The theorem does not specify which cutoff to use. Uniqueness is not
+asserted. -/
 theorem exists_isReserveCutoff (ha : 0 ≤ a) (hab : a < b) (hgc : ContinuousOn g (Icc a b))
     (hgpos : ∀ t ∈ Icc a b, 0 < g t) (hg1 : ∫ t in a..b, g t = 1)
     (hreg : MonotoneOn (virtualValue g a b hg1) (Icc a b)) :
@@ -163,9 +163,10 @@ private theorem isProbabilityMeasure_iidLawIcc (hab : a < b) (hgc : ContinuousOn
     IsProbabilityMeasure (iidLawIcc n g a b i) :=
   isProbabilityMeasure_valueLaw hab hgc hgpos hg1
 
-/-- **The cutoff reserve auction is optimal on `[a, b]`.** For `0 ≤ a < b`, `g` continuous on
-`[a, b]` and positive at every point of `[a, b]`, `∫_a^b g = 1`, a nondecreasing virtual value and a
-cutoff `r`: no mechanism in `IsFeasibleBICIRIcc` earns more expected revenue. -/
+/-- **The cutoff reserve auction is optimal on `[a, b]`.** The buyers’ values are independent draws
+from the common density `g`. For `0 ≤ a < b`, `g` continuous on `[a, b]` and positive at every point
+of `[a, b]`, `∫_a^b g = 1`, a nondecreasing virtual value and a cutoff `r`: no mechanism in
+`IsFeasibleBICIRIcc` earns more expected revenue. -/
 theorem integral_sum_pay_le_reservePay_Icc (ha : 0 ≤ a) (hab : a < b)
     (hgc : ContinuousOn g (Icc a b)) (hgpos : ∀ t ∈ Icc a b, 0 < g t)
     (hg1 : ∫ t in a..b, g t = 1) (hreg : MonotoneOn (virtualValue g a b hg1) (Icc a b))
@@ -184,11 +185,10 @@ theorem integral_sum_pay_le_reservePay_Icc (ha : 0 ≤ a) (hab : a < b)
 
 /-- Let the independent buyers share a density `g` on `[a, b]`, with `0 ≤ a < b`, continuous and
 positive everywhere on that closed interval and of mass one. Suppose the virtual value is
-nondecreasing on `[a, b]`. For any cutoff `r` in that interval, the strict-reserve auction
-belongs to
-`IsFeasibleBICIRIcc` and its expected signed total payment is the greatest over that class.
-The cutoff separates nonpositive from nonnegative virtual values; ties in virtual value need not
-identify a unique allocation. -/
+nondecreasing on `[a, b]`. For any cutoff `r` in that interval, the strict-reserve auction belongs
+to `IsFeasibleBICIRIcc` and its expected signed total payment is the greatest over that class. The
+cutoff separates nonpositive from nonnegative virtual values; the conclusion concerns expected
+revenue, not uniqueness of the allocation. -/
 theorem isGreatest_reserveRevenue_Icc (ha : 0 ≤ a) (hab : a < b)
     (hgc : ContinuousOn g (Icc a b)) (hgpos : ∀ t ∈ Icc a b, 0 < g t)
     (hg1 : ∫ t in a..b, g t = 1) (hreg : MonotoneOn (virtualValue g a b hg1) (Icc a b))
@@ -219,9 +219,10 @@ theorem integral_sum_reservePay_eq_optimalIcc (ha : 0 ≤ a) (hab : a < b)
     (isGreatest_optimalRevenueIcc (fun _ => ha) (fun _ => hab) (fun _ => hgc) (fun _ => hgpos)
       (fun _ => hreg))
 
-/-- **The anonymous-reserve benchmark is the density optimum on `[a, b]`.** For `n ≥ 1`,
-`0 ≤ a < b`, `g` continuous on `[a, b]` and positive at every point of `[a, b]`, `∫_a^b g = 1`, and
-a nondecreasing virtual value: `AR = ENNReal.ofReal (∫ ∑ optimalPayIcc)`. -/
+/-- **The anonymous-reserve benchmark is the density optimum on `[a, b]`.** The buyers’ values are
+independent draws from the common density `g`. For `n ≥ 1`, `0 ≤ a < b`, `g` continuous on `[a, b]`
+and positive at every point of `[a, b]`, `∫_a^b g = 1`, and a nondecreasing virtual value:
+`AR = ENNReal.ofReal (∫ ∑ optimalPayIcc)`. -/
 theorem anonymousReserveBenchmark_eq_ofReal_optimalIcc [Nonempty (Fin n)] (ha : 0 ≤ a)
     (hab : a < b) (hgc : ContinuousOn g (Icc a b)) (hgpos : ∀ t ∈ Icc a b, 0 < g t)
     (hg1 : ∫ t in a..b, g t = 1) (hreg : MonotoneOn (virtualValue g a b hg1) (Icc a b)) :
@@ -311,10 +312,10 @@ theorem anonymousReserveBenchmark_eq_ofReal_optimalSupportRevenue_Icc [Nonempty 
   rw [optimalSupportRevenue_iidLawIcc_eq ha hab hgc hgpos hg1 hreg,
     anonymousReserveBenchmark_eq_ofReal_optimalIcc ha hab hgc hgpos hg1 hreg]
 
-/-- For at least one independent buyer with common continuous positive density `g` of mass
-one on `[a, b]`, if `0 < a < b` then the anonymous-reserve benchmark is positive. Posting the
-lower endpoint always sells and earns at least `a`; with several buyers it can earn more. This
-positivity result does not require monotonicity of virtual values. -/
+/-- For at least one independent buyer with common continuous positive density `g` of mass one on
+`[a, b]`, if `0 < a < b` then the anonymous-reserve benchmark is positive. The conclusion is
+positivity of the benchmark, not its value at a particular reserve. This positivity result does not
+require monotonicity of virtual values. -/
 theorem anonymousReserveBenchmark_pos_Icc [Nonempty (Fin n)] (ha : 0 < a) (hab : a < b)
     (hgc : ContinuousOn g (Icc a b)) (hgpos : ∀ t ∈ Icc a b, 0 < g t)
     (hg1 : ∫ t in a..b, g t = 1) :

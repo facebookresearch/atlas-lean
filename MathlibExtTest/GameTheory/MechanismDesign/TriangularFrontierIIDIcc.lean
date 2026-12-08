@@ -268,7 +268,7 @@ theorem u_Iio_fin {k : ℕ} (i : Fin k) {c d m x : ℝ} (hm : 0 ≤ m) (hx : x �
     ENNReal.toReal_ofReal (by linarith [hx.1])]
 
 /-- Two `U[1, 2]` buyers: the reserve `1` (the lower end, a cutoff) earns at least `9/8`, since it
-attains the benchmark, and the reserve `3/2` alone already earns `3/2 · (1 - (1/2)^2)`. -/
+attains the benchmark, and the reserve `3/2` earns at least `3/2 · (1 - (1/2)^2)`. -/
 theorem u12_two_lower_end_ge :
     ENNReal.ofReal (9 / 8) ≤ anonymousReserveRevenue (iidLawIcc 2 (fun _ => (1 : ℝ)) 1 2) 1 := by
   have : ∀ i, IsProbabilityMeasure (iidLawIcc 2 (fun _ => (1 : ℝ)) 1 2 i) := fun _ =>
@@ -290,7 +290,7 @@ theorem u12_two_lower_end_ne :
   rw [h, ENNReal.ofReal_le_ofReal_iff zero_le_one] at this
   norm_num at this
 
-/-! ### Without a density, ties at the reserve are not null -/
+/-! ### Without a density, ties at the reserve need not be null -/
 
 theorem pi_dirac_one :
     Measure.pi (fun _ : Fin 2 => Measure.dirac (1 : ℝ)) = Measure.dirac (fun _ : Fin 2 => 1) := by
