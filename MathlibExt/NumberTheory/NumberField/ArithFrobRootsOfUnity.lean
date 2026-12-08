@@ -52,8 +52,10 @@ the maximal ideal of a place of `ℚ̄` above `p`), and `σ ∈ Gal(ℚ̄/ℚ)` 
 element at `𝔭` (`IsArithFrobAt ℤ σ 𝔭`: `σ x ≡ x ^ p mod 𝔭` for all `x ∈ ℤ̄`). Then `σ ζ = ζ ^ p`
 for every `ζ ∈ ℚ̄` with `ζ ^ m = 1`.
 
-J. S. Milne, *Algebraic Number Theory*, version 3.08 (July 19, 2020), Example 8.18, p. 143, with
-the defining conditions of the Frobenius element on p. 141. -/
+Source: J. S. Milne, *Algebraic Number Theory*, v3.08, p. 141 and Example 8.18, p. 143: for
+$p\nmid n$, Frobenius in $\mathbb Q(\zeta_n)/\mathbb Q$ sends the primitive root $\zeta_n$ to
+$\zeta_n^p$. The version for an ideal of the absolute integral closure over $(p)$ is derived here.
+-/
 theorem apply_eq_pow_of_isArithFrobAt {p : ℕ} (hp : p.Prime) {m : ℕ}
     (hpm : p.Coprime m) (𝔭 : Ideal ℤ̄) (h𝔭 : 𝔭.under ℤ = Ideal.span {(p : ℤ)})
     (σ : ℚ̄ ≃ₐ[ℚ] ℚ̄) (hσ : IsArithFrobAt ℤ σ 𝔭) {ζ : ℚ̄} (hζ : ζ ^ m = 1) :
