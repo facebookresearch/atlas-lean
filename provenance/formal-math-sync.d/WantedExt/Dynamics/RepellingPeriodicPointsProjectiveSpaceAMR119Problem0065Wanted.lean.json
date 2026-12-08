@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Dynamics/RepellingPeriodicPointsProjectiveSpaceAMR119Problem0065Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3102c23c3aa2cfae20d8b6819ca86d93a389cdfcda4c9a4db16df1e663040747", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f1d9b72a85f74903a51213ba7b6043377fd2f9e3e05ff55e904fae02896d0ed2"}
+  ]
+}

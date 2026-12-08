@@ -214,10 +214,10 @@ private theorem max_size_bound {N k : ℕ} (hk₀ : 200 ≤ k) (hN : N ≤ 3 * k
   omega
 
 /--
-**Erdős Problem 861, second question: negative answer.** Let $A(N)$ be the number of Sidon
-subsets of $\{1, \dots, N\}$, including the empty set and the singletons, and let $f(N)$ be the
-largest size of a Sidon subset of $\{1, \dots, N\}$. Then the ratio $\log_2 A(N) / f(N)$ does not
-tend to $1$ as $N \to \infty$; that is, $A(N) = 2^{(1 + o(1)) f(N)}$ fails.
+**Negation of Erdős Problem 861, second question, as a statement.** Let $A(N)$ be the number of
+Sidon subsets of $\{1, \dots, N\}$, including the empty set and the singletons, and let $f(N)$ be
+the largest size of a Sidon subset of $\{1, \dots, N\}$. Then the ratio $\log_2 A(N) / f(N)$ does
+not tend to $1$ as $N \to \infty$; that is, $A(N) = 2^{(1 + o(1)) f(N)}$ fails.
 
 Saxton and Thomason proved $A(N) \ge 2^{(1.16 + o(1)) \sqrt{N}}$ (Theorem 2.11), and
 $f(N) \sim \sqrt{N}$, so $\log_2 A(N) / f(N) \ge 1.16 + o(1)$.
