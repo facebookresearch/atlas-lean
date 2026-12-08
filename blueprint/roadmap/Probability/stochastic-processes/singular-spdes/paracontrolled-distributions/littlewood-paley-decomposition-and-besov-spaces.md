@@ -27,4 +27,4 @@ In singular SPDEs, the **Hölder–Besov spaces** $\mathcal{C}^s(M) := B^s_{\inf
 ## Sources
 
 - H. Bahouri, J.-Y. Chemin, and R. Danchin, *Fourier Analysis and Nonlinear Partial Differential Equations*, Grundlehren der mathematischen Wissenschaften 343, Springer (2011), Chapter 2, Sections 2.2 and 2.7, [Springer](https://doi.org/10.1007/978-3-642-16830-7).
-- M. Gubinelli, P. Imkeller, and N. Perkowski, *Paracontrolled distributions and singular PDEs*, Forum Math. Pi 3 (2015), e6, Section 2.1, [Cambridge](https://doi.org/10.1017/fmp.2015.2).
+- M. Gubinelli, P. Imkeller, and N. Perkowski, *Paracontrolled distributions and singular PDEs*, Forum Math. Pi 3 (2015), e6, Appendix A.1, [Cambridge](https://doi.org/10.1017/fmp.2015.2).

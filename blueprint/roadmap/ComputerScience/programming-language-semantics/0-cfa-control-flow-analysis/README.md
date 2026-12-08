@@ -53,7 +53,7 @@
 - [Membership in the constraints of a program](mem-constraints-iff.md)
 - [The variables of a constraint](vars.md)
 - [The state of the cubic algorithm](solver-state.md)
-- [The initial state](init.md)
+- [The initial state of the cubic algorithm](init.md)
 - [Adding a token](add-token.md)
 - [Adding an edge](add-edge.md)
 - [One iteration of propagation](propagate-step.md)
