@@ -6,12 +6,6 @@ Define $J(u)=\tfrac12\lVert Su-y_\Omega\rVert_{L^2}^2+\tfrac\lambda2\lVert u\rVe
 
 There is also a unique minimizer of $J$ on $L^2(\Omega)$. For any such minimizer $u$, one has $u=\beta Pu/\lambda$ almost everywhere, and $Su$ weakly solves $-\Delta(Su)=\beta^2 Pu/\lambda$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Existence and uniqueness of weak solutions of the abstract Poisson problem](weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
-
 ## Background
 
 - [Existence and uniqueness of the Tikhonov minimizer](../convex-analysis-and-variations/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
