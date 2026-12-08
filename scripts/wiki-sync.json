@@ -106672,6 +106672,7 @@
 "MathlibExt.Dynamics.MandelbrotBoundaryWanted.Dynamics.MandelbrotBoundary.Mandelbrot": "92cb62677b48e2f0",
 "MathlibExt.Dynamics.MandelbrotBoundaryWanted.Dynamics.MandelbrotBoundary.Tc": "4407aed8101becfb",
 "MathlibExt.Dynamics.MandelbrotBoundaryWanted.Dynamics.MandelbrotBoundary.mandelbrot_boundary_dimh": "e9e62b69b0158566",
+"MathlibExt.Dynamics.MeanErgodicFlowWanted.mean_ergodic_flow": "ac35bb7a6066709c",
 "MathlibExt.Dynamics.MonotoneFeedbackEquilibria.IOSystem": "35d602c989a93036",
 "MathlibExt.Dynamics.MonotoneFeedbackEquilibria.IOSystem.IsMonotone": "2861d87409d7f574",
 "MathlibExt.Dynamics.MonotoneFeedbackEquilibria.IOSystem.IsNondegenerateCharacteristic": "945dc8ca93a2bf8b",
