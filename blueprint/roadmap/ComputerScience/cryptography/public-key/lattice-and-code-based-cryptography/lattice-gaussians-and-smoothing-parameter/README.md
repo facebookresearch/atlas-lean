@@ -10,7 +10,6 @@
 - [Learning parity with noise](learning-parity-with-noise.md)
 - [Shifted lattice Gaussian mass is maximized at the origin](shifted-gaussian-mass-maximized-at-origin.md)
 - [Dual lattice](dual-lattice.md)
-- [Smoothing parameter of a lattice](smoothing-parameter-2.md)
 - [Folded Gaussian density](folded-density.md)
 - [Uniform density](uniform-density.md)
 - [Statistical distance from uniform](statistical-distance.md)
