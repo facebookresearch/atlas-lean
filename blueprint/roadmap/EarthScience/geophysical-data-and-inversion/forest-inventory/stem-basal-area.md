@@ -8,7 +8,7 @@ $$
 g(d)=\pi(d/200)^2.
 $$
 
-The radius is $d/2$ centimeters, hence $d/200$ meters. A diameter tape already converts circumference to diameter; an ordinary tape gives circumference $C$ and needs the conversion $d=C/\pi$ in the same length units. Do not divide a diameter-tape reading by $\pi$ a second time. On an irregular stem this is the area of an equivalent circle, not an exact tracing of the bark outline.
+The radius is $d/2$ centimeters, hence $d/200$ meters.
 
 ## Sources
 
