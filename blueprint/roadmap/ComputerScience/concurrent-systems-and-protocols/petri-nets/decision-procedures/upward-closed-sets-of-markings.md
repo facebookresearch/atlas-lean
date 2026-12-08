@@ -2,9 +2,7 @@
 
 Let $N$ be an ordinary [Petri net](../place-transition-petri-nets.md). A set $\mathcal{M}$ of markings of $N$ is *upward closed* if $M \in \mathcal{M}$ and $M' \ge M$ (placewise) imply $M' \in \mathcal{M}$. A marking $M \in \mathcal{M}$ is *minimal* if no $M' \in \mathcal{M}$ with $M' \ne M$ satisfies $M' \le M$. Two upward-closed sets are equal exactly when they have the same minimal elements.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Place/transition Petri nets](../place-transition-petri-nets.md)
 
