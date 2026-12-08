@@ -12,11 +12,11 @@ The statement is about exact real arithmetic; it says nothing about rounding.
 
 Statement prerequisites:
 
-- [Softmax](softmax-attention-basics/softmax.md)
+- [Softmax](../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 
 Proof prerequisites:
 
-- [Softmax](softmax-attention-basics/softmax.md)
+- [Softmax](../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 
 The recurrence is verified by induction on the input length, using the exponential addition law.
 
