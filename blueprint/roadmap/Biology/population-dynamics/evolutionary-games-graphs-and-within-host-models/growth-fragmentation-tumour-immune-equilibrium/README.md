@@ -14,4 +14,5 @@ Tumour cells structured by size grow and divide according to a growth-fragmentat
 - [Principal Eigenpair](principal-eigenpair.md)
 - [Equilibrium Phase](equilibrium-phase.md)
 - [Existence of small-tumour equilibrium phases in a size- and space-structured immune model](existence-of-small-tumour-equilibrium-phases-in-a-size-and-space-structured-immune-model.md)
-- [Stability of the protumour-free equilibrium in the reduced tumour-immune ODE](stability-of-the-protumour-free-equilibrium-in-the-reduced-tumour-immune-ode.md)
+- [Instability of the healthy tumour-immune state](instability-of-the-healthy-tumour-immune-state.md)
+- [Stability of the protumour-free equilibrium](stability-of-the-protumour-free-equilibrium.md)
