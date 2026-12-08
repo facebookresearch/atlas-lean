@@ -23,7 +23,6 @@ where $\nu^\rho_{\{\varphi \ge t\}}$ is the second marginal of $\rho$ on $\{\var
 
 For uniqueness, let $\pi$ have finite cost equal to that of $\pi_{lc}$, so equality holds in the inner integrals for almost every $t$. If $\eta \preceq_C \eta'$ and $\int \psi\,d\eta = \int \psi\,d\eta' < \infty$, Strassen's theorem gives a martingale plan from $\eta$ to $\eta'$, and the equality case of Jensen's inequality for the strictly convex $\psi$ forces almost every conditional law to be a Dirac mass, so $\eta = \eta'$. Hence the two marginals agree for almost every $t$. When $\varphi$ is strictly decreasing, the right endpoint $a(t)$ of $\{\varphi \ge t\}$ is a continuous nonincreasing function of $t \in\, ]\inf \varphi, \sup \varphi[$ (a jump of $a$ would make $\varphi$ constant on an interval) tending to $\mp\infty$ at the ends, so the endpoints $a(t)$ for $t$ outside a null set are dense in $\mathbb R$. For a half-line $H$ with right endpoint $a > u$, the marginal on $H \times \mathbb R$ exceeds $\nu^\rho_u$ by a measure of mass at most $\mu(]u, a])$, which tends to $0$ as $a \downarrow u$. So $\nu^\pi_u = \nu^{\pi_{lc}}_u$ for every $u$, and $\pi = \pi_{lc}$ by the characterization of the left-curtain plan.
 
-Uniqueness is stated here for strictly decreasing $\varphi$; for constant $\varphi$ all martingale transport plans have the same cost.
 
 ## Sources
 

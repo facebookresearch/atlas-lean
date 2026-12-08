@@ -8,7 +8,7 @@ For the [utility maximization with random endowments](utility-maximization-with-
 
 2. the dual problem has a unique solution $\hat Y(y, r)$ whenever $v(y, r) < \infty$.
 
-If moreover $v(y, r) < \infty$ for all $(y, r) \in \mathcal L$, then the subdifferential of $u$ maps $\mathcal K$ into $\mathcal L$, the primal problem has a unique solution $\hat X(x, q)$ for every $(x, q) \in \mathcal K$, and for $(y, r) \in \partial u(x, q)$
+If instead $v(y, r) < \infty$ for all $(y, r) \in \mathcal L$ (without assuming that $u(x, q) < \infty$ for some $(x, q)$), then items 1 and 2 hold, the subdifferential of $u$ maps $\mathcal K$ into $\mathcal L$, the primal problem has a unique solution $\hat X(x, q)$ for every $(x, q) \in \mathcal K$, and for $(y, r) \in \partial u(x, q)$
 
 $$\hat Y_T(y, r) = U'(\hat X_T(x, q) + \langle q, f\rangle), \qquad E[\hat Y_T(y, r)(\hat X_T(x, q) + \langle q, f\rangle)] = xy + \langle q, r\rangle.$$
 

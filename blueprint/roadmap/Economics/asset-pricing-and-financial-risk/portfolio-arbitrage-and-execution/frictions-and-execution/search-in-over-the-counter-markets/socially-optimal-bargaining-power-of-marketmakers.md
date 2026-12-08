@@ -1,6 +1,14 @@
 # Socially optimal bargaining power of marketmakers
 
-In the setting of the [marketmakers' search intensities](equilibrium-search-intensities-of-marketmakers.md) with nonatomic marketmakers searching at $\rho_C(z)$, let $z_I$, $z_S$ and $z_M$ be the marketmaker bargaining powers that maximize investor welfare, social welfare and marketmaker welfare. Then $z_I > 0$, and there is $\bar r > 0$ such that $z_I < z_S \le z_M = 1$ whenever $r < \bar r$.
+In the setting of the [marketmakers' search intensities](equilibrium-search-intensities-of-marketmakers.md) with nonatomic marketmakers searching at $\rho = \rho_C(z)$, define investor welfare, social welfare and marketmaker welfare as functions of $z$ by
+
+$$w_I(z) = E\int_0^\infty \big(s - \delta\mu_{lo}(t, \rho) - \rho\mu_m(t, \rho)(A(t, \rho) - B(t, \rho))\big)e^{-rt}\,dt,$$
+
+$$w_S(z) = E\int_0^\infty \big(s - \delta\mu_{lo}(t, \rho)\big)e^{-rt}\,dt - \frac{\Gamma(\rho)}{r},$$
+
+$$w_M(z) = E\int_0^\infty \rho\mu_m(t, \rho)(A(t, \rho) - B(t, \rho))e^{-rt}\,dt - \frac{\Gamma(\rho)}{r},$$
+
+where $\rho = \rho_C(z)$, and let $z_I$, $z_S$ and $z_M$ be the marketmaker bargaining powers that maximize $w_I$, $w_S$ and $w_M$, respectively. Then $z_I > 0$, and there is $\bar r > 0$ such that $z_I < z_S \le z_M = 1$ whenever $r < \bar r$.
 
 ## Depends on
 

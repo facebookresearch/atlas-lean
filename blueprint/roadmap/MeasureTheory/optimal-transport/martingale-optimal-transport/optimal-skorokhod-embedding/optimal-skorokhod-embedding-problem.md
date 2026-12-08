@@ -28,7 +28,7 @@ Let $\mu$ be a probability measure on $\mathbb R$ with $\int x\,d\mu = 0$ and $\
 
     and $\Gamma$ is *$\gamma$-monotone* if $\mathrm{SG} \cap (\Gamma^< \times \Gamma) = \emptyset$.
 
-- A *barrier* is a Borel set $R \subseteq \mathbb R_+ \times \mathbb R$ such that $(s, x) \in R$ and $s < t$ imply $(t, x) \in R$; an *inverse barrier* is one such that $(s, x) \in R$ and $t < s$ imply $(t, x) \in R$.
+- A *barrier* is a Borel set $R \subseteq \mathbb R_+ \times \mathbb R$ such that $(s, x) \in R$ and $s < t$ imply $(t, x) \in R$; an *inverse barrier* is a set $R \subseteq \mathbb R_+ \times \mathbb R$ such that $(s, x) \in R$ and $t < s$ imply $(t, x) \in R$.
 
 ## Depends on
 

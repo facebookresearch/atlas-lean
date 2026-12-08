@@ -6,6 +6,7 @@ Let $\mu \preceq_C \nu$ be probability measures with finite first moment, $c$ a 
 
 - [Regular points of a disintegration](regular-points-of-a-disintegration.md)
 - [Variations of martingale transport plans](variations-of-martingale-transport-plans.md)
+- [The variational lemma for martingale optimal transport](../left-curtain-martingale-coupling/variational-lemma-for-martingale-optimal-transport.md)
 
 ## Proof depends on
 

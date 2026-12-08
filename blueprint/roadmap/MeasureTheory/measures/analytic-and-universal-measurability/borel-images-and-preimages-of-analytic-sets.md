@@ -2,8 +2,6 @@
 
 Let $X$ and $Y$ be Polish spaces and let $f : X \to Y$ be Borel-measurable. If $A \subseteq X$ is [analytic](analytic-set.md), then $f(A)$ is analytic. If $B \subseteq Y$ is analytic, then $f^{-1}(B)$ is analytic.
 
-Mathlib states special cases: images of analytic sets under continuous maps, or maps continuous on the set (`MeasureTheory.AnalyticSet.image_of_continuous`, `MeasureTheory.AnalyticSet.image_of_continuousOn`); images of open sets and of measurable sets under measurable maps (`IsOpen.analyticSet_image`, `MeasurableSet.analyticSet_image`, the latter on the linked page on measurable images); and preimages of analytic sets under continuous maps into a Hausdorff space (`MeasureTheory.AnalyticSet.preimage`). No version for images or preimages of analytic sets under Borel-measurable maps, which is what this page states, was found in the pinned Mathlib scope reviewed.
-
 ## Depends on
 
 - [Analytic sets](analytic-set.md)

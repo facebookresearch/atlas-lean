@@ -11,6 +11,7 @@ Then $\Lambda(f) = \sup_{P \in \mathcal P} E_P[f]$.
 ## Depends on
 
 - [Quasi-sure framework for uncertain volatility](quasi-sure-framework-for-uncertain-volatility.md)
+- [Quasi-sure superreplication price](quasi-sure-superreplication-price.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Good functions exist on finite subsets of a regular finitely optimal set
 
-Let $\Gamma$ be finitely optimal for a cost $c$ and regular on an open interval $I$. For every finite $G \subseteq \Gamma$ there is a $G$-good function, in the sense of the page on [finitely optimal sets and good functions](finitely-optimal-sets-irreducible-pairs-and-good-functions.md).
+Let $c$ be a continuous cost and $\Gamma$ a finitely optimal set for $c$ that is regular and irreducible on an open interval $I$. For every finite $G \subseteq \Gamma$ there is a $G$-good function, in the sense of the page on [finitely optimal sets and good functions](finitely-optimal-sets-irreducible-pairs-and-good-functions.md).
 
 ## Depends on
 

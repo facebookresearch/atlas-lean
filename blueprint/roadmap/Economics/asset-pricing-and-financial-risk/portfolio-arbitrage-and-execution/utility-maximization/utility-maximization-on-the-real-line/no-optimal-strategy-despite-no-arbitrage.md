@@ -18,7 +18,6 @@ $$g(\varphi) = E\, U(\varphi S_1) = \frac34 U(\varphi) + \frac14 U(-\varphi)$$
 
 has one-sided derivatives $\frac14 (3 U'(\varphi) - U'(-\varphi))$, which are positive: for $\varphi > 0$, $3 U'(\varphi) > 3 > U'(-\varphi)$; for $\varphi \le 0$, $3 U'(\varphi) \ge 6 > 2 \ge U'(-\varphi)$. So $g$ is strictly increasing. For integers $n \ge 0$, $U(n) = n + \sum_{j \le n} j^{-2}$ and $U(-n) = -3n + \sum_{j \le n} j^{-2}$, so $g(n) = \sum_{j=1}^n j^{-2} \uparrow \pi^2/6$. Hence $\sup_\varphi g(\varphi) = \pi^2/6$, and since $g$ is strictly increasing the supremum is not attained. For the finiteness of the dynamic-programming values, $U_0(x) = \sup_\varphi \frac34 U(x + \varphi) + \frac14 U(x - \varphi)$ is finite for every $x$: the same derivative bounds show $\varphi \mapsto \frac34 U(x + \varphi) + \frac14 U(x - \varphi)$ is increasing, and $U(x + \varphi) - (x + \varphi)$ and $U(x - \varphi) - 3(x - \varphi)$ stay bounded as $\varphi \to \infty$ (the excess slopes $1/n^2$ are summable), so the limit is $\frac32 x + K$ for a constant $K$.
 
-The function $U$ grows linearly at $+\infty$, so it does not satisfy the asymptotic elasticity bound at $+\infty$ of the existence theorem.
 
 ## Sources
 

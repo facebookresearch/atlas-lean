@@ -1,6 +1,6 @@
 # The left-curtain coupling minimizes costs with strictly convex marginal cost
 
-Let $\mu \preceq_C \nu$ be probability measures with finite first moment and $c(x, y) = h(y - x)$ with $h$ differentiable and $h'$ strictly convex, satisfying the sufficient integrability condition of the [martingale optimal transport problem](../left-curtain-martingale-coupling/martingale-optimal-transport-problem-and-competitors.md). Suppose some martingale transport plan from $\mu$ to $\nu$ has finite cost. Then every optimal plan of finite cost is the [left-curtain transport plan](../left-curtain-martingale-coupling/left-curtain-transport-plan.md) $\pi_{lc}$. If moreover $h(z) \ge -K(1 + |z|)$ for some constant $K$, then $\pi_{lc}$ is the unique optimal plan.
+Let $\mu \preceq_C \nu$ be probability measures with finite first moment and $c(x, y) = h(y - x)$ with $h$ differentiable and $h'$ strictly convex, satisfying the sufficient integrability condition of the [martingale optimal transport problem](../left-curtain-martingale-coupling/martingale-optimal-transport-problem-and-competitors.md). Suppose some martingale transport plan from $\mu$ to $\nu$ has finite cost. Then the [left-curtain transport plan](../left-curtain-martingale-coupling/left-curtain-transport-plan.md) $\pi_{lc}$ is the unique optimal plan.
 
 ## Depends on
 
@@ -34,7 +34,7 @@ $$d'(t) = h'(y' - t) - [\lambda h'(y^+ - t) + (1 - \lambda) h'(y^- - t)] < 0,$$
 since $y' - t = \lambda (y^+ - t) + (1 - \lambda)(y^- - t)$ and $h'$ is strictly convex. So $d$ is strictly decreasing, $\alpha'$ is strictly cheaper, and this contradicts the variational lemma. Hence $\Gamma$ is a monotonicity set, $\pi$ is left-monotone, and $\pi = \pi_{lc}$ by the uniqueness theorem.
 
 
-*Existence when $h(z) \ge -K(1 + |z|)$.* Then $c(x, y) = h(y - x) \ge -K(1 + |x| + |y|)$ and $c$ is continuous, so the [existence theorem](../left-curtain-martingale-coupling/existence-of-optimal-martingale-transport-plans.md) gives an optimal plan. Its cost is at most that of the plan of finite cost, so it is finite, and by the first part it is $\pi_{lc}$.
+*Existence.* The cost $c$ is continuous and satisfies the sufficient integrability condition, so an optimal plan exists (Beiglböck–Juillet, Section 2.1). Its cost is at most that of the plan of finite cost, so it is finite, and by the first part it is $\pi_{lc}$.
 
 ## Sources
 

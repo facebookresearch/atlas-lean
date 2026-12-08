@@ -3,9 +3,9 @@
 In the [two-agent mean–variance market with quadratic trading costs](two-agent-mean-variance-market-with-quadratic-trading-costs.md):
 
 1. Given $\mu = \sigma\kappa$ with $\kappa \in H^2$, the position $\hat\varphi^n_t = \mu_t/(\gamma_n\sigma_t^2) - \beta^n_t/\sigma_t$ for $t \in (0, T]$ with $\sigma_t \ne 0$, and $\hat\varphi^n_t = x_n$ where $\sigma_t = 0$ or $t = 0$, is optimal for the frictionless problem of agent $n$.
-2. For every admissible position $\varphi$,
+2. For every admissible trading rate $\dot\varphi$ with position $\varphi = x_n + \int_0^\cdot \dot\varphi_t\,dt$,
 
-    $$\mu_t\varphi_t - \frac{\gamma_n}{2}(\sigma_t\varphi_t + \beta^n_t)^2 = -\frac{\gamma_n\sigma_t^2}{2}(\varphi_t - \hat\varphi^n_t)^2 + \frac{\gamma_n}{2}\big((\sigma_t\hat\varphi^n_t)^2 - (\beta^n_t)^2\big),$$
+    $$J^n_\lambda(\dot\varphi) = -E\int_0^T\Big(\frac{\gamma_n\sigma_t^2}{2}(\varphi_t - \hat\varphi^n_t)^2 + \frac\lambda2\dot\varphi_t^2\Big)dt + E\int_0^T\frac{\gamma_n}{2}\big((\sigma_t\hat\varphi^n_t)^2 - (\beta^n_t)^2\big)\,dt,$$
 
     so the problem with quadratic costs is equivalent to minimizing
 
@@ -25,7 +25,7 @@ For the identity, where $\sigma_t \ne 0$ the definition of $\hat\varphi^n$ gives
 
 $$\mu_t\varphi_t - \frac{\gamma_n}{2}(\sigma_t\varphi_t + \beta^n_t)^2 = -\frac{\gamma_n}{2}\big(\sigma_t^2\varphi_t^2 - 2\sigma_t^2\varphi_t\hat\varphi^n_t + (\beta^n_t)^2\big),$$
 
-which equals the right side after completing the square in $\varphi_t$. Where $\sigma_t = 0$ both sides equal $-\frac{\gamma_n}{2}(\beta^n_t)^2$. The second term on the right does not depend on $\varphi$ and is integrable because $\sigma\hat\varphi^n, \beta^n \in H^2$, which gives the equivalence of the two problems.
+which equals the right side after completing the square in $\varphi_t$. Where $\sigma_t = 0$ both sides equal $-\frac{\gamma_n}{2}(\beta^n_t)^2$. The second term on the right does not depend on $\varphi$ and is integrable because $\sigma\hat\varphi^n, \beta^n \in H^2$, which gives the equivalence of the two problems. Integrating over $[0, T]$ and taking expectations gives the decomposition.
 
 For the drift, where $\sigma_t \ne 0$ the frictionless optimizers are unique and market clearing $\hat\varphi^1_t + \hat\varphi^2_t = s$ reads
 

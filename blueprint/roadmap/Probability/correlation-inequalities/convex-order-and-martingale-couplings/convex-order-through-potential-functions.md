@@ -4,7 +4,7 @@ For $\mu, \nu$ in the set $\mathcal M$ of the page on [convex order for finite m
 
 1. if $\mu$ and $\nu$ have the same mass, $\mu \preceq_C \nu$ if and only if $u_\mu \le u_\nu$;
 2. $\mu \le \nu$ if and only if $u_\nu - u_\mu$ is convex;
-3. let $(\mu_n)$ be a sequence in $\mathcal M$ with common mass $k$ and barycenter $m$. If $\mu_n \to \mu$ weakly in $\mathcal M$ (weakly, with convergence of first moments), then $u_{\mu_n} \to u_\mu$ pointwise. Conversely, if $(\mu_n)$ is uniformly integrable, that is $\sup_n \int_{\{|y| > R\}} |y|\,d\mu_n(y) \to 0$ as $R \to \infty$, and $(u_{\mu_n})$ converges pointwise to the potential function of some $\mu' \in \mathcal M$, then $\mu_n \to \mu'$ weakly in $\mathcal M$.
+3. let $(\mu_n)$ be a sequence in $\mathcal M$ with common mass $k$ and barycenter $m$. If $\mu_n \to \mu$ weakly in $\mathcal M$ (weakly, with convergence of first moments), then $u_{\mu_n} \to u_\mu$ pointwise. Conversely, if $(u_{\mu_n})$ converges pointwise to the potential function of some $\mu' \in \mathcal M$, then $\mu_n \to \mu'$ weakly in $\mathcal M$.
 
 ## Depends on
 

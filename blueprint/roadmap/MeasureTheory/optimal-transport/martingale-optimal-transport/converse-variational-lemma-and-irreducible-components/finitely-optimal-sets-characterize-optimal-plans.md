@@ -5,6 +5,7 @@ Let $\mu \preceq_C \nu$ be probability measures with finite first moment, let $c
 ## Depends on
 
 - [Finitely optimal sets, irreducible pairs and good functions](finitely-optimal-sets-irreducible-pairs-and-good-functions.md)
+- [The variational lemma for martingale optimal transport](../left-curtain-martingale-coupling/variational-lemma-for-martingale-optimal-transport.md)
 
 ## Proof depends on
 

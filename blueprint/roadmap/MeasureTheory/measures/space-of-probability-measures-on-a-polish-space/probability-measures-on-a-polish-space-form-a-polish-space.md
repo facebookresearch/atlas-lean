@@ -6,6 +6,7 @@ Let $X$ be a Polish space, that is, a separable topological space whose topology
 
 - [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 
 ## Proof depends on
 

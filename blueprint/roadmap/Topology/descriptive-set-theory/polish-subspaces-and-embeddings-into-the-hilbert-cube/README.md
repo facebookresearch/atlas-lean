@@ -1,6 +1,6 @@
 # Polish subspaces and embeddings into the Hilbert cube
 
-This card is about which subspaces of a metrizable space are Polish, and about realizing separable metrizable spaces inside the Hilbert cube $[0, 1]^{\mathbb N}$.
+Let $Z$ be a metrizable space. A subset of $Z$ whose subspace topology is induced by a complete metric is a countable intersection of open subsets of $Z$.
 
 ## Idea
 

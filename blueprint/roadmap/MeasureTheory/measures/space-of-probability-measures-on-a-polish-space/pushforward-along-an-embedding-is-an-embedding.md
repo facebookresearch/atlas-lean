@@ -8,6 +8,7 @@ Mathlib proves a special case for finite measures: pushing forward along a close
 
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@ In the [investor-type mass dynamics](investor-type-mass-dynamics.md) with $\lamb
 
 $$\psi_d = \lambda_d + 2\lambda\mu_{lo}(1 - q) + (1 - \tilde q)\rho(1 - z)$$
 
-and $\psi_u = \lambda_u + 2\lambda\mu_{hn} q + \tilde q \rho(1 - z)$, where $\tilde q = 0$ if $s > y$. The Walrasian price is $(1 - \delta)/r$ if $s > y$, and any price in $[(1 - \delta)/r, 1/r]$ if $s = y$. Along stationary equilibria with $\lambda_k \to \infty$ and $0 < q < 1$, or with $\rho_k \to \infty$ and $z < 1$, the masses converge to the Walrasian masses and the prices to a Walrasian price.
+and $\psi_u = \lambda_u + 2\lambda\mu_{hn} q + \tilde q \rho(1 - z)$, where $\tilde q = 0$ if $s > y$. The Walrasian price is $(1 - \delta)/r$ if $s > y$, and any price in $[(1 - \delta)/r, 1/r]$ if $s = y$. For sequences of intensities with $\lambda_k \to \infty$ and $0 < q < 1$, or with $\rho_k \to \infty$ and $z < 1$, the steady-state masses converge to the Walrasian masses $\mu^*_{ho} = y$, $\mu^*_{hn} = 0$, $\mu^*_{lo} = s - y$, $\mu^*_{ln} = 1 - s$ and the steady-state prices to a Walrasian price.
 
 ## Depends on
 

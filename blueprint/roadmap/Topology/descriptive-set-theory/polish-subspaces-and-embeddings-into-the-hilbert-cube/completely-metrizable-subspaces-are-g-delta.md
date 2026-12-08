@@ -2,7 +2,7 @@
 
 Let $Z$ be a metrizable space and let $X \subseteq Z$ be a subset whose subspace topology is induced by a complete metric. Then $X$ is a countable intersection of open subsets of $Z$.
 
-Mathlib has the converse, that a countable intersection of open subsets of a completely metrizable space is completely metrizable (`IsGδ.isCompletelyMetrizableSpace`), and of a Polish space is Polish (`IsGδ.polishSpace`; see [countable intersections of open subsets of Polish spaces](g-delta-subsets-of-polish-spaces-are-polish.md)); this direction was not found in the pinned Mathlib scope reviewed.
+Mathlib has the converse, that a countable intersection of open subsets of a completely metrizable space is completely metrizable (`IsGδ.isCompletelyMetrizableSpace`), and of a Polish space is Polish (`IsGδ.polishSpace`; see [countable intersections of open subsets of Polish spaces](g-delta-subsets-of-polish-spaces-are-polish.md)).
 
 ## Depends on
 

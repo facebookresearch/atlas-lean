@@ -11,6 +11,7 @@ A capacity built from all the laws in the family defines quasi-sure notions and 
 - [Superreplication duality for a generalized uncertain volatility model](superreplication-duality-for-generalized-uncertain-volatility.md)
 - [Quasi-sure framework for uncertain volatility](quasi-sure-framework-for-uncertain-volatility.md)
 - [The quasi-sure stochastic integral](quasi-sure-stochastic-integral.md)
+- [Quasi-sure superreplication price](quasi-sure-superreplication-price.md)
 - [Quadratic variation bounds pass to martingale measures that do not charge polar sets](quadratic-variation-bounds-pass-to-measures-not-charging-polar-sets.md)
 - [The superreplication price dominates prices under martingale measures](superreplication-price-dominates-martingale-prices.md)
 

@@ -23,6 +23,10 @@ In the setting of [complete Radner and Arrow–Debreu equilibria](complete-radne
 
     $dQ(w)/dP = Y_1(w)/Y_0(w)$, $B_t(w) = Y_t(w)/(u_c(\lambda_t, X_t; w)e^{\int_0^t r})$ for $t < 1$ and $B_1(w) = \Psi$, $S(w)$ is the $Q(w)$-martingale with terminal value $\Theta/\Psi + \int_0^1 \theta_u/B_u(w)\,du$.
 
+## Depends on
+
+- [Complete Radner and Arrow–Debreu equilibria](complete-radner-and-arrow-debreu-equilibria.md)
+
 ## Sources
 
 - D. Kramkov, "Existence of an endogenously complete equilibrium driven by a diffusion", *Finance and Stochastics* 19(1):1–22, 2015, <https://doi.org/10.1007/s00780-014-0250-y>, read from arXiv:1304.3516v2, whose arXiv comment states that it was made identical to the version accepted by the journal: Section 3, (3)–(9) and assumptions (A1)–(A7); Section 4, the aggregate utilities, the Pareto allocations (12), $\mathcal W$, $Y(w)$, $Q(w)$, $B(w)$ and $S(w)$.

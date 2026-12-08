@@ -2,6 +2,8 @@
 
 Let $\mu \preceq_C \nu$ be probability measures with finite first moment. Write $\{u_\mu < u_\nu\} = \bigcup_k I_k$ as a disjoint union of open intervals, $F = \mathbb R \setminus \bigcup_k I_k$, $\mu_k = \mu|_{I_k}$ and $\eta = \mu|_F$. Then there is exactly one decomposition $\nu = \sum_k \nu_k + \upsilon$ with $\mu_k \preceq_C \nu_k$ for every $k$ and $\eta \preceq_C \upsilon$; in it $\upsilon = \eta$ and each $(\mu_k, \nu_k)$ is irreducible with $\{u_{\mu_k} < u_{\nu_k}\} = I_k$. Every martingale plan $\pi$ from $\mu$ to $\nu$ decomposes uniquely as $\pi = \sum_k \pi_k + \pi_F$ with $\pi_k$ a martingale plan from $\mu_k$ to $\nu_k$, and $\pi_F$ is the image of $\eta$ under $x \mapsto (x, x)$.
 
+The page assumes that $\mu$ and $\nu$ are probability measures; the source states the theorem for finite measures with finite first moment in convex order.
+
 ## Depends on
 
 - [Finitely optimal sets, irreducible pairs and good functions](finitely-optimal-sets-irreducible-pairs-and-good-functions.md)

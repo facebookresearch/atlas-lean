@@ -4,7 +4,7 @@ Let $\mu = \frac12 (\delta_{-1} + \delta_1)$ and $\nu = \frac13 (\delta_{-2} + \
 
 $$\pi_\lambda = \sum_{i,j} a_{ij}(\lambda)\, \delta_{(x_i, y_j)}, \qquad (a_{ij}(\lambda)) = \begin{pmatrix} 1/4 & 1/4 & 0 \\ 1/12 & 1/12 & 1/3 \end{pmatrix} + \lambda \begin{pmatrix} 1/12 & -1/6 & 1/12 \\ -1/12 & 1/6 & -1/12 \end{pmatrix}, \quad \lambda \in [0, 1],$$
 
-with $(x_1, x_2) = (-1, 1)$ and $(y_1, y_2, y_3) = (-2, 0, 2)$, and all of them have the same cost $\frac{11}{12} h(1) + \frac{1}{12} h(3)$ for $c(x, y) = h(y - x)$. So every martingale transport plan is optimal, and the optimizer is not unique; for $h(z) = z^4$ the common cost is $23/3$.
+with $(x_1, x_2) = (-1, 1)$ and $(y_1, y_2, y_3) = (-2, 0, 2)$, and for $c(x, y) = h(y - x)$ every martingale transport plan is optimal, so the optimizer is not unique; for $h(z) = z^4$ the common cost is $23/3$.
 
 ## Depends on
 
