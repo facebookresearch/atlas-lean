@@ -6,7 +6,7 @@ $$
 \frac{\Gamma(s+1)}{A(s)}=\sum_{j=0}^{J}c_j s^{-j}+O(|s|^{-J-1}).
 $$
 
-The remainder is uniform in the stated closed sector for fixed $\varepsilon$ and $J$. In particular, a bounded complex shift of a positive argument stays in a common sector as the argument grows.
+The remainder is uniform in the stated closed sector for fixed $\varepsilon$ and $J$.
 
 
 
