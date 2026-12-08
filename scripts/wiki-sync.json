@@ -16585,6 +16585,7 @@
 "CategoryTheory.iteratedPair_rightUnit_comparison": "ce5d78d3e6cc72bf",
 "CategoryTheory.iteratedPair_right_comparison": "56f1fa7821aa7554",
 "CategoryTheory.kleisliCategory_spec": "d4a2695b1eaa8004",
+"CategoryTheory.kleisliTriple_monad_correspondence": "c6862bd8d429e85e",
 "CategoryTheory.kockLawvere_iff": "dfea80995a60fa36",
 "CategoryTheory.kockLawvere_iff_isIso_affineMap_of_isLimit": "ae66e5940c495743",
 "CategoryTheory.leftDerivedDegreeFunctor": "f713dcb14a4d14d0",

@@ -4,7 +4,9 @@ Over any category $\mathcal{C}$ there is a one-to-one correspondence between [Kl
 with natural transformations $\eta : \mathrm{Id} \to T$ and $\mu : T^2 \to T$ satisfying the associativity and unit laws). A Kleisli triple $(T, \eta, (-)^*)$ gives the monad with
 $T(f) = (f ; \eta_B)^*$ for $f : A \to B$ and $\mu_A = \mathrm{id}_{TA}^*$; a monad gives the Kleisli triple with $f^* = T(f) ; \mu_B$ for $f : A \to TB$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kleisli triples and Kleisli categories](kleisli-triples-and-kleisli-categories.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
