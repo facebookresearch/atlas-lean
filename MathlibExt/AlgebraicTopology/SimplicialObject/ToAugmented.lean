@@ -69,14 +69,10 @@ theorem constData_toGenRelFunctor_map_σ_op (Q : C) {n : ℕ} (i : Fin (n + 1)) 
 theorem constData_toGenRelFunctor_map_op (Q : C) {a b : SimplexCategoryGenRel}
     (f : a ⟶ b) :
     (constData (C := C) Q).toGenRelFunctor.map f.op = 𝟙 _ := by
-  induction f using SimplexCategoryGenRel.hom_induction with
-  | id => simp
-  | comp_δ _ i ih =>
-    rw [op_comp, Functor.map_comp]
-    simp [ih, constData_toGenRelFunctor_map_δ_op]
-  | comp_σ _ i ih =>
-    rw [op_comp, Functor.map_comp]
-    simp [ih, constData_toGenRelFunctor_map_σ_op]
+  -- `toGenRelFunctor` is `toOpFunctor.leftOp`, so this reduces to `constData_toOpFunctor_map`.
+  show ((constData Q).toOpFunctor.map f).unop = _
+  rw [constData_toOpFunctor_map]
+  rfl
 
 theorem constData_toGenRelFunctor_map (Q : C) {A B : SimplexCategoryGenRelᵒᵖ}
     (f : A ⟶ B) :
@@ -141,23 +137,9 @@ theorem constDataIso_inv_app_mk (Q : C) (n : ℕ) :
   rfl
 
 noncomputable def constFunctorIsoAux (Q : C) :
-    (constFunctor (C := C) ⋙ toSimplicialFunctor).obj Q ≅ (SimplicialObject.const C).obj Q := by
-  refine NatIso.ofComponents (fun _ => Iso.refl Q) ?_
-  intro X Y f
-  obtain ⟨X⟩ := X
-  obtain ⟨Y⟩ := Y
-  have hEq : ((constFunctor ⋙ toSimplicialFunctor).obj Q) = (constData Q).toSimplicialObject := rfl
-  have h1 : ((constFunctor ⋙ toSimplicialFunctor).obj Q).map f = 𝟙 Q := by
-    cases hEq
-    have hMap : (constData Q).toSimplicialObject.map f = 𝟙 _ :=
-      constData_toSimplicialObject_map Q f
-    have hObj : (constData Q).toSimplicialObject.obj (op X) = Q := by
-      simp [toSimplicialObject_obj]
-    cases hObj
-    exact hMap
-  have hG : ((SimplicialObject.const C).obj Q).map f = 𝟙 Q := rfl
-  simp only [h1, hG]
-  rfl
+    (constFunctor (C := C) ⋙ toSimplicialFunctor).obj Q ≅ (SimplicialObject.const C).obj Q :=
+  -- The source is definitionally `(constData Q).toSimplicialObject`.
+  constDataIso Q
 
 noncomputable def constFunctorIso :
     (constFunctor (C := C) ⋙ toSimplicialFunctor) ≅ SimplicialObject.const C := by
