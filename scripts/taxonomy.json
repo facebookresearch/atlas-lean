@@ -28122,6 +28122,7 @@
   "WantedExt/ComputerScience/WiedemannTowerWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Foldable codes and binary-tower commitments"},
   "WantedExt/ComputerScience/WiesnerQuantumMoneyWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
   "WantedExt/ComputerScience/WilberInterleaveWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Wilber's Interleave and Funnel Lower Bounds", "folder": "wilber-and-funnel-lower-bounds"},
+  "WantedExt/ComputerScience/Winnow1Wanted": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Mistake bounds and the Littlestone dimension"},
   "WantedExt/ComputerScience/WitnessEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"},
   "WantedExt/ComputerScience/XorSketchWanted": {"to": "ComputerScience/data-structures/disjoint-sets-and-dynamic-trees", "title": "Fully Dynamic Connectivity and Spanning Forests"},
   "WantedExt/Dynamics/BasinOfInfinityJohnDomainAMR52Problem0025Wanted": {"to": "Dynamics/complex-dynamics", "title": "Polynomial Julia sets and basins of infinity"},
