@@ -24,7 +24,7 @@ vanish at the `n - 1 ≥ 2k` pair counts, forcing a unit size jump to be zero.
 
 Source: Z. Rosen, A. Bhaskar, S. Roch and Y. S. Song, *Geometry of the sample frequency
 spectrum and the perils of demographic inference*, Genetics 210 (2018), 665–682,
-doi:10.1534/genetics.118.300733, Propositions 1–6, Theorem 8 and Appendix, Lemma 9.
+doi:10.1534/genetics.118.300733, Proposition 6 and Appendix, Lemma 9.
 -/
 
 @[expose] public noncomputable section
@@ -91,8 +91,8 @@ private lemma wit_size_sub (k j : ℕ) (hj : 1 ≤ j) :
   ring
 
 /-- The witness breakpoints are strictly increasing, since its starts are. -/
-private lemma wit_rate_lt (k a b : ℕ) (hab : a < b) :
-    rate (witHist k) a < rate (witHist k) b := by
+private lemma wit_rate_lt (k : ℕ) : StrictMono (rate (witHist k)) := by
+  intro a b hab
   have hsa : (witHist k).start a = (a : ℝ) := rfl
   have hsb : (witHist k).start b = (b : ℝ) := rfl
   have hlt : (witHist k).start a < (witHist k).start b := by
@@ -106,18 +106,8 @@ private lemma wit_rate_lt (k a b : ℕ) (hab : a < b) :
 
 /-- The witness breakpoints are pairwise distinct. -/
 private lemma wit_rate_injOn (k : ℕ) :
-    Set.InjOn (rate (witHist k)) ↑(Finset.Ico 1 (k + 1)) := by
-  intro a _ b _ hab
-  rcases lt_trichotomy a b with hlt | heq | hgt
-  · exfalso
-    have h := wit_rate_lt k a b hlt
-    rw [hab] at h
-    exact lt_irrefl _ h
-  · exact heq
-  · exfalso
-    have h := wit_rate_lt k b a hgt
-    rw [← hab] at h
-    exact lt_irrefl _ h
+    Set.InjOn (rate (witHist k)) ↑(Finset.Ico 1 (k + 1)) :=
+  (wit_rate_lt k).injective.injOn
 
 /-- Every positive witness breakpoint is a positive rate. -/
 private lemma wit_rate_pos (k j : ℕ) (hj : 1 ≤ j) : 0 < rate (witHist k) j := by
@@ -126,7 +116,7 @@ private lemma wit_rate_pos (k j : ℕ) (hj : 1 ≤ j) : 0 < rate (witHist k) j :
     unfold rate
     rw [hs0]
     simp [cumRate]
-  have hlt := wit_rate_lt k 0 j (by omega : 0 < j)
+  have hlt := wit_rate_lt k (by omega : 0 < j)
   rw [h0] at hlt
   exact hlt
 
