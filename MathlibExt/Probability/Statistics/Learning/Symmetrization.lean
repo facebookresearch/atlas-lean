@@ -16,7 +16,7 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 
 /-!
-# Finite-class ghost-sample setup (frozen definitions for the symmetrization lemma)
+# Finite-class ghost-sample setup (definitions for the symmetrization lemma)
 
 Conventions are those of
 `MathlibExt.Probability.Statistics.Learning.FiniteRisk`: hypothesis index `Fin M`, losses
