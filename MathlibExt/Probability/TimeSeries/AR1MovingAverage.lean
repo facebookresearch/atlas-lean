@@ -144,6 +144,24 @@ theorem ar1MA_partial_recursion {Ω : Type*} [MeasurableSpace Ω] (ε : ℤ → 
     = ρ * ar1MAPartial ε ρ (t - 1) N ω + ε t ω - ρ ^ N * ε (t - (N : ℤ)) ω
   linear_combination hsucc - hpeel
 
+/-- Variance of a finite block of moving-average terms: for any finite set `s` of lags, the
+variance of `∑ k ∈ s, ρ ^ k * ε (t - k)` is the innovation variance times `∑ k ∈ s, ρ ^ (2 * k)`,
+for square-integrable, independent innovations of common variance. -/
+private theorem ar1MA_block_variance {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    (ε : ℤ → Ω → ℝ) (ρ : ℝ) (hLp : ∀ t, MemLp (ε t) 2 μ) (hIndep : iIndepFun ε μ)
+    (hVar : ∀ t, variance (ε t) μ = variance (ε 0) μ) (t : ℤ) (s : Finset ℕ) :
+    variance (∑ k ∈ s, fun ω => ρ ^ k * ε (t - (k : ℤ)) ω) μ =
+      variance (ε 0) μ * ∑ k ∈ s, ρ ^ (2 * k) := by
+  have hmem : ∀ i ∈ s, MemLp (fun ω => ρ ^ i * ε (t - (i : ℤ)) ω) 2 μ :=
+    fun i _ => ar1MA_term_memLp ε ρ hLp t i
+  have hpair : Set.Pairwise (↑s : Set ℕ) fun i j =>
+      IndepFun (fun ω => ρ ^ i * ε (t - (i : ℤ)) ω)
+        (fun ω => ρ ^ j * ε (t - (j : ℤ)) ω) μ := by
+    intro i _ j _ hij
+    exact ar1MA_term_indep ε ρ hIndep t hij
+  rw [IndepFun.variance_sum hmem hpair, Finset.mul_sum]
+  exact Finset.sum_congr rfl (fun k _ => ar1MA_term_variance ε ρ hVar t k)
+
 /-- Variance of a truncated moving-average sum: the geometric partial sum times
 the innovation variance. -/
 theorem ar1MA_partial_variance {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -156,26 +174,23 @@ theorem ar1MA_partial_variance {Ω : Type*} [MeasurableSpace Ω] {μ : Measure �
       = ∑ k ∈ Finset.range N, (fun ω => ρ ^ k * ε (t - (k : ℤ)) ω) := by
     funext ω
     simp only [ar1MAPartial, Finset.sum_apply]
-  have hmem : ∀ i ∈ Finset.range N, MemLp (fun ω => ρ ^ i * ε (t - (i : ℤ)) ω) 2 μ :=
-    fun i _ => ar1MA_term_memLp ε ρ hLp t i
-  have hpair : Set.Pairwise (↑(Finset.range N) : Set ℕ) fun i j =>
-      IndepFun (fun ω => ρ ^ i * ε (t - (i : ℤ)) ω)
-        (fun ω => ρ ^ j * ε (t - (j : ℤ)) ω) μ := by
-    intro i _ j _ hij
-    exact ar1MA_term_indep ε ρ hIndep t hij
-  have hvar := IndepFun.variance_sum hmem hpair
-  rw [hsum]
-  refine hvar.trans ?_
-  have hsumEq : (∑ i ∈ Finset.range N, variance (fun ω => ρ ^ i * ε (t - (i : ℤ)) ω) μ)
-      = ∑ i ∈ Finset.range N, variance (ε 0) μ * ρ ^ (2 * i) :=
-    Finset.sum_congr rfl (fun k _ => ar1MA_term_variance ε ρ hVar t k)
-  rw [hsumEq, ← Finset.mul_sum, mul_div_assoc]
+  rw [hsum, ar1MA_block_variance ε ρ hLp hIndep hVar t (Finset.range N), mul_div_assoc]
   congr 1
   simp only [pow_mul]
   have hgeom := geom_sum_mul (ρ ^ 2) N
   have h1 : (1 : ℝ) - ρ ^ 2 ≠ 0 := sub_ne_zero.mpr (Ne.symm hρ)
   rw [eq_div_iff h1]
   linear_combination -hgeom
+
+/-- The difference of the truncations of lengths `M` and `N`, for `N ≤ M`, is the sum of the
+moving-average terms `ρ ^ k * ε (t - k)` over the lags `N ≤ k < M`. -/
+private theorem ar1MAPartial_sub_eq_sum_Ico {Ω : Type*} [MeasurableSpace Ω]
+    (ε : ℤ → Ω → ℝ) (ρ : ℝ) (t : ℤ) {M N : ℕ} (hNM : N ≤ M) :
+    (fun ω => ar1MAPartial ε ρ t M ω - ar1MAPartial ε ρ t N ω)
+      = ∑ k ∈ Finset.Ico N M, (fun ω => ρ ^ k * ε (t - (k : ℤ)) ω) := by
+  funext ω
+  simp only [ar1MAPartial, Finset.sum_apply]
+  exact (Finset.sum_Ico_eq_sub _ hNM).symm
 
 /-- L2 distance between two truncations: the variance of the difference is the
 innovation variance times the geometric tail-block sum. -/
@@ -184,25 +199,8 @@ theorem ar1MA_partial_sub_variance {ρ : ℝ} {Ω : Type*} [MeasurableSpace Ω] 
     (hVar : ∀ t, variance (ε t) μ = variance (ε 0) μ) (t : ℤ) {M N : ℕ} (hMN : N ≤ M) :
     variance (fun ω => ar1MAPartial ε ρ t M ω - ar1MAPartial ε ρ t N ω) μ =
       variance (ε 0) μ * ∑ k ∈ Finset.Ico N M, ρ ^ (2 * k) := by
-  have hsum : (fun ω => ar1MAPartial ε ρ t M ω - ar1MAPartial ε ρ t N ω)
-      = ∑ k ∈ Finset.Ico N M, (fun ω => ρ ^ k * ε (t - (k : ℤ)) ω) := by
-    funext ω
-    simp only [ar1MAPartial, Finset.sum_apply]
-    rw [← Finset.sum_Ico_eq_sub _ hMN]
-  have hmem : ∀ i ∈ Finset.Ico N M, MemLp (fun ω => ρ ^ i * ε (t - (i : ℤ)) ω) 2 μ :=
-    fun i _ => ar1MA_term_memLp ε ρ hLp t i
-  have hpair : Set.Pairwise (↑(Finset.Ico N M) : Set ℕ) fun i j =>
-      IndepFun (fun ω => ρ ^ i * ε (t - (i : ℤ)) ω)
-        (fun ω => ρ ^ j * ε (t - (j : ℤ)) ω) μ := by
-    intro i _ j _ hij
-    exact ar1MA_term_indep ε ρ hIndep t hij
-  have hvar := IndepFun.variance_sum hmem hpair
-  rw [hsum]
-  refine hvar.trans ?_
-  have hsumEq : (∑ i ∈ Finset.Ico N M, variance (fun ω => ρ ^ i * ε (t - (i : ℤ)) ω) μ)
-      = ∑ i ∈ Finset.Ico N M, variance (ε 0) μ * ρ ^ (2 * i) :=
-    Finset.sum_congr rfl (fun k _ => ar1MA_term_variance ε ρ hVar t k)
-  rw [hsumEq, ← Finset.mul_sum]
+  rw [ar1MAPartial_sub_eq_sum_Ico ε ρ t hMN]
+  exact ar1MA_block_variance ε ρ hLp hIndep hVar t (Finset.Ico N M)
 
 /-- `L²` norm of one moving-average term. -/
 private theorem ar1MA_term_eLpNorm {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -316,12 +314,7 @@ private theorem ar1MA_partial_sub_eLpNorm_le {Ω : Type*} [MeasurableSpace Ω] {
     (hNorm : ∀ t, eLpNorm (ε t) 2 μ = eLpNorm (ε 0) 2 μ) (t : ℤ) {M N : ℕ} (hNM : N ≤ M) :
     eLpNorm (fun ω => ar1MAPartial ε ρ t M ω - ar1MAPartial ε ρ t N ω) 2 μ ≤
       ENNReal.ofReal (|ρ| ^ N / (1 - |ρ|)) * eLpNorm (ε 0) 2 μ := by
-  have hfun : (fun ω => ar1MAPartial ε ρ t M ω - ar1MAPartial ε ρ t N ω)
-      = ∑ k ∈ Finset.Ico N M, (fun ω => ρ ^ k * ε (t - (k : ℤ)) ω) := by
-    funext ω
-    simp only [ar1MAPartial, Finset.sum_apply]
-    exact (Finset.sum_Ico_eq_sub _ hNM).symm
-  rw [hfun]
+  rw [ar1MAPartial_sub_eq_sum_Ico ε ρ t hNM]
   calc eLpNorm (∑ k ∈ Finset.Ico N M, fun ω => ρ ^ k * ε (t - (k : ℤ)) ω) 2 μ
       ≤ ∑ k ∈ Finset.Ico N M, eLpNorm (fun ω => ρ ^ k * ε (t - (k : ℤ)) ω) 2 μ :=
         MeasureTheory.eLpNorm_sum_le (by norm_num)
