@@ -27,18 +27,6 @@ $e_0 t_S\theta = \sigma\theta/k_2$. Thus the same definition reads
 $w(\theta) = \bar S(e_0 t_S\theta)/s_0$ when $\tau = e_0t$ and $\theta = t/t_S$.
 This statement neither constructs $\bar S$ nor asserts uniqueness of independently supplied window solutions.
 
-## Depends on
-
-- [Michaelis constant](../michaelis-constant.md)
-- [Dimensionless Michaelis constant](qssa-kappa.md)
-- [Reduced vector field in slow time](reduced-field.md)
-- [Solution of the reduced problem on a slow-time window](is-reduced-solution-on.md)
-- [Slow time scale of substrate depletion](slow-time-scale.md)
-
-## Proof depends on
-
-- [Chain rule for derivatives of functions of one variable over normed fields](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
-
 ## Expansion
 
 For $\theta \ge 0$, put $\tau = \sigma\theta/k_2 \ge 0$. The chain rule, first for the linear clock
@@ -52,6 +40,18 @@ Here $K_M + \bar S(\tau) = s_0(\kappa + w(\theta)) > 0$ and $\sigma/s_0 = 1+\kap
 The initial value follows from $\bar S(0)/s_0 = 1$, and positivity is inherited from the supplied
 $\bar S$. Restricting this derivative identity to $[0,T]$ gives the stated window predicate.
 No uniqueness or continuation argument is used.
+
+Statement prerequisites:
+
+- [Michaelis constant](../michaelis-constant.md)
+- [Dimensionless Michaelis constant](qssa-kappa.md)
+- [Reduced vector field in slow time](reduced-field.md)
+- [Solution of the reduced problem on a slow-time window](is-reduced-solution-on.md)
+- [Slow time scale of substrate depletion](slow-time-scale.md)
+
+Proof prerequisites:
+
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 
 ## Sources
 

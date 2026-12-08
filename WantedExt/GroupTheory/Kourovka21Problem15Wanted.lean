@@ -21,7 +21,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.Kourovka21Problem15Wanted
 
-/-! Source record `UM-00002524-Q001`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.15`), CC BY 4.0. -/
 /-- The relations of two copies of `Sym(Ω)` amalgamated along `B`: both multiplication tables
 and the identification of the two copies of each `b ∈ B`. -/
 def amalgamRel (Ω : Type) (B : Subgroup (Equiv.Perm Ω)) :
