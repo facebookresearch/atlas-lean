@@ -26,8 +26,9 @@ namespace MathlibExt.GroupTheory.FreeGroupElementaryTheoryDecidableKourovka1Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.29 (A.
-Tarski; M. I. Kargapolov). UnsolvedMath record UM-00700024 (`KOU-1.29`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Tarski; M. I. Kargapolov). UnsolvedMath record UM-00700024 (`KOU-1.29`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Sentences of the language of groups are coded in prenex form (`PrenexSentence` of
 `PrenexSentenceShared`), a quantifier prefix over `x₀, x₁, …` followed by a conjunctive normal form

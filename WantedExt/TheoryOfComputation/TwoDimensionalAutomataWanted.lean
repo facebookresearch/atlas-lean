@@ -21,8 +21,10 @@ namespace Cslib.TwoDimensionalAutomataWanted
 `none` is the boundary symbol `#`; `true` moves down and `false` moves right. -/
 abbrev Transition := ℕ × Option ℕ × ℕ × Bool
 
-/-- Finite descriptions of nondeterministic two-way picture automata. States and
-letters are numbered below `stateCount` and `alphabetSize`, respectively. -/
+/-- Finite descriptions of nondeterministic two-way picture automata: an alphabet size, a state
+count, an initial and an accepting state, and a list of transitions. `Automaton.WellFormed`, not
+this structure, requires states and letters to be numbered below `stateCount` and
+`alphabetSize`. -/
 structure Automaton where
   alphabetSize : ℕ
   stateCount : ℕ
@@ -30,7 +32,8 @@ structure Automaton where
   accepting : ℕ
   transitions : List Transition
 
-/-- The structural encoding of a finite automaton description. -/
+/-- The equivalence sending an automaton description to the tuple of its alphabet size, state
+count, initial state, accepting state and transition list. -/
 def Automaton.codeEquiv : Automaton ≃ (ℕ × ℕ × ℕ × ℕ × List Transition) where
   toFun A := (A.alphabetSize, A.stateCount, A.initial, A.accepting, A.transitions)
   invFun c := ⟨c.1, c.2.1, c.2.2.1, c.2.2.2.1, c.2.2.2.2⟩
@@ -47,12 +50,12 @@ def Automaton.WellFormed (A : Automaton) : Prop :=
     ∀ t ∈ A.transitions, t.1 < A.stateCount ∧ t.1 ≠ A.accepting ∧
       (∀ a ∈ t.2.1, a < A.alphabetSize) ∧ t.2.2.1 < A.stateCount
 
-/-- A finite rectangular picture over a finite alphabet. -/
+/-- An array of `height` rows and `width` columns of letters below `alphabetSize`. -/
 abbrev Picture (alphabetSize height width : ℕ) :=
   Fin height → Fin width → Fin alphabetSize
 
-/-- Interior coordinates start at `(1, 1)`. On the surrounding border,
-row `0` or `height + 1` or column `0` or `width + 1`, the symbol is `#` (`none`). -/
+/-- Cell `(row, col)` with `1 ≤ row ≤ height` and `1 ≤ col ≤ width` reads `some` of the picture's
+letter at `(row - 1, col - 1)`; every other cell reads `none`, the border symbol `#`. -/
 def Picture.read {alphabetSize height width : ℕ}
     (p : Picture alphabetSize height width) (row col : ℕ) : Option ℕ :=
   if h : 0 < row ∧ row ≤ height ∧ 0 < col ∧ col ≤ width then
@@ -71,23 +74,25 @@ def Automaton.Step (A : Automaton) {height width : ℕ}
     (c.1, p.read c.2.1 c.2.2, c'.1, down) ∈ A.transitions ∧
       c'.2 = if down then (c.2.1 + 1, c.2.2) else (c.2.1, c.2.2 + 1)
 
-/-- Acceptance is existence of a finite run from the upper-left input cell to
-any configuration in the accepting state. -/
+/-- Acceptance is existence of a finite run from the initial state at cell `(1, 1)` to any
+configuration in the accepting state. -/
 def Automaton.Accepts (A : Automaton) {height width : ℕ}
     (p : Picture A.alphabetSize height width) : Prop :=
   ∃ row col, Relation.ReflTransGen (A.Step p)
     (A.initial, 1, 1) (A.accepting, row, col)
 
-/-- The universality decision language consists of valid descriptions accepting
-every picture over their alphabet. Malformed descriptions are rejected. -/
+/-- The universality decision language consists of valid descriptions accepting every picture
+with at least one row and one column over their alphabet. Malformed descriptions are
+rejected. -/
 def universal (A : Automaton) : Prop :=
-  A.WellFormed ∧ ∀ (height width : ℕ) (p : Picture A.alphabetSize height width), A.Accepts p
+  A.WellFormed ∧ ∀ (height width : ℕ), 0 < height → 0 < width →
+    ∀ p : Picture A.alphabetSize height width, A.Accepts p
 
 /-- Universality of two-way nondeterministic two-dimensional automata is
 undecidable: no multi-stack Turing machine decides whether a finite automaton
-accepts every rectangular picture over its finite alphabet. Both alphabet size
-and state count vary with the input description. Pictures have arbitrary finite
-dimensions and a surrounding border of `#` cells. The head starts at `(1, 1)`,
+accepts every rectangular picture with at least one row and one column over its finite
+alphabet. Both alphabet size and state count vary with the input description. Pictures have
+at least one row and one column and a surrounding border of `#` cells. The head starts at `(1, 1)`,
 moves only down or right within the bordered rectangle, and accepts by entering
 the accepting state.
 
