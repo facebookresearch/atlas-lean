@@ -32,7 +32,14 @@ active process sends `tid` to its successor and waits for a value `ntid` (mode `
 it then sends the larger of `tid` and `ntid` and waits for a second value `nntid` (mode
 `waitSecond tid ntid`). A process that leaves the active part becomes a relay, which passes every
 value it receives on to its successor, and a process that receives its own initial value is
-elected and stops. -/
+elected and stops.
+
+Source: introduced here, for the basic algorithm of G. L. Peterson, "An O(n log n) unidirectional
+algorithm for the circular extrema problem", ACM Transactions on Programming Languages and Systems
+4(4) (1982), 758–762, Section 2, which gives it there as the code run by each process of an
+asynchronous ring. There a process that receives its own initial value considers itself elected, and
+how the election ends is left to the standard assumptions of Chang and Roberts; that an elected
+process stops is introduced here. -/
 inductive Mode where
   | waitFirst (tid : ℕ)
   | waitSecond (tid ntid : ℕ)
@@ -43,7 +50,13 @@ inductive Mode where
 /-- **States of Peterson's ring election.** The ring has processes $0, \dots, n$, and each sends
 to its successor, as in `ChangRoberts`. A state records, for each process, the FIFO channel of the
 values sent to it and not yet received, oldest first, its mode, and the number of the last phase
-it has started; it also records the number of messages sent so far. -/
+it has started; it also records the number of messages sent so far.
+
+Source: introduced here, for the basic algorithm of G. L. Peterson, "An O(n log n) unidirectional
+algorithm for the circular extrema problem", ACM Transactions on Programming Languages and Systems
+4(4) (1982), 758–762, Section 2, which gives it there as the code run by each process of an
+asynchronous ring; the phase numbers and the messages sent are what its analysis in Section 3
+counts. -/
 structure State (n : ℕ) where
   chan : Fin (n + 1) → List ℕ
   mode : Fin (n + 1) → Mode
@@ -64,7 +77,12 @@ algorithm:
 * a relay sends $x$ on.
 
 Each sending appends a value to the channel into the successor of $k$ and adds one to the number
-of messages sent. -/
+of messages sent.
+
+Source: introduced here, for the basic algorithm of G. L. Peterson, "An O(n log n) unidirectional
+algorithm for the circular extrema problem", ACM Transactions on Programming Languages and Systems
+4(4) (1982), 758–762, Section 2, which gives it there as the code run by each process of an
+asynchronous ring. -/
 def deliver {n : ℕ} (v : Fin (n + 1) → ℕ) (s : State n) (k : Fin (n + 1)) : Option (State n) :=
   match s.chan k, s.mode k with
   | [], _ => none
@@ -93,19 +111,34 @@ def deliver {n : ℕ} (v : Fin (n + 1) → ℕ) (s : State n) (k : Fin (n + 1)) 
         | .elected => none
 
 /-- **Peterson's ring election as a labelled transition system.** For initial values $v$, the
-transitions labelled by a process $k$ are the deliveries at $k$. -/
+transitions labelled by a process $k$ are the deliveries at $k$.
+
+Source: introduced here, for the basic algorithm of G. L. Peterson, "An O(n log n) unidirectional
+algorithm for the circular extrema problem", ACM Transactions on Programming Languages and Systems
+4(4) (1982), 758–762, Section 2, which gives it there as the code run by each process of an
+asynchronous ring. -/
 def lts {n : ℕ} (v : Fin (n + 1) → ℕ) : LTS (State n) (Fin (n + 1)) where
   Tr s k t := deliver v s k = some t
 
 /-- **Initial state of Peterson's ring election.** Every process is active in its first phase,
 with its initial value as `tid`, and has sent that value to its successor: the channel into each
 process $k$ holds the initial value of the predecessor of $k$, and $n + 1$ messages have been
-sent. -/
+sent.
+
+Source: introduced here, for the basic algorithm of G. L. Peterson, "An O(n log n) unidirectional
+algorithm for the circular extrema problem", ACM Transactions on Programming Languages and Systems
+4(4) (1982), 758–762, Section 2, in which all processes are initially active and each starts by
+sending its initial value. -/
 def initial {n : ℕ} (v : Fin (n + 1) → ℕ) : State n :=
   ⟨fun k => [v (pred k)], fun k => .waitFirst (v k), fun _ => 1, n + 1⟩
 
 /-- **Reachable states of Peterson's ring election.** A state is reachable for initial values $v$
-when some finite sequence of deliveries leads to it from the initial state. -/
+when some finite sequence of deliveries leads to it from the initial state.
+
+Source: introduced here, for the basic algorithm of G. L. Peterson, "An O(n log n) unidirectional
+algorithm for the circular extrema problem", ACM Transactions on Programming Languages and Systems
+4(4) (1982), 758–762, Section 2, which gives it there as the code run by each process of an
+asynchronous ring. -/
 def Reachable {n : ℕ} (v : Fin (n + 1) → ℕ) (s : State n) : Prop :=
   (lts v).CanReach (initial v) s
 
@@ -119,9 +152,6 @@ reachable state of Peterson's basic algorithm:
    those that have started phase $p$;
 4. every process has started at most $\lfloor \log_2 N \rfloor + 1$ phases;
 5. at most $2N \lfloor \log_2 N \rfloor + N$ messages have been sent.
-
-So the process with the largest initial value is the only one that can be elected, and it is
-elected once no delivery is possible.
 
 Source's version: Peterson argues phase by phase. An active process survives a phase only if the
 active process to its left does not, so at most $\lfloor m/2 \rfloor$ of $m > 1$ active
