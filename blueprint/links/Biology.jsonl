@@ -42,6 +42,8 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/food-energy-accounting/README.md"}], "id": "af_b079f65cfe3b783266a7fbd4"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/food-energy-accounting/atwater-general-factors-for-food-energy.md"}], "id": "af_d88ca69be6ebbe696302e67d", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/README.md"}], "id": "af_2dd2fba736324f89a0b1b0d5"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/antigen-receptor-diversity/README.md"}], "id": "af_a4a4cf6b814a7e6de4811421"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/antigen-receptor-diversity/combinatorial-diversity-of-immunoglobulin-gene-rearrangement.md"}], "id": "af_ce61b56232042efdfddf78cc", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/innate-immune-agonist-engineering/README.md"}], "id": "af_57ba86c3a08e45799aa90a23"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/innate-immune-agonist-engineering/cancer-cell-cgas-restoration.md"}], "id": "af_762f6ff6453c44c38ca132fc", "extensions": {"org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/innate-immune-agonist-engineering/cgas-sting-sensing-axis.md"}], "id": "af_bbfb4cd1a53f44558be3adab", "extensions": {"org.autoform": {"not_ready": true}}}
