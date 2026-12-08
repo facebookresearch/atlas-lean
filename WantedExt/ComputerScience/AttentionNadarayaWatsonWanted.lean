@@ -40,24 +40,19 @@ noncomputable def nadarayaWatson {ι : Type*} [Fintype ι] {dv : ℕ} (w : ι �
     (v : ι → Fin dv → ℝ) : Fin dv → ℝ :=
   (∑ m, w m)⁻¹ • ∑ j, w j • v j
 
-/-- **Softmax self-attention is a Nadaraya–Watson kernel smoother.** For a
-query $q$ and keys $k_j$ with inverse temperature $β > 0$, the
-$β$-softmax-weighted sum of the values $v_j$ equals the Nadaraya–Watson
-estimator with the exponential kernel $K(q, k) = e^{β⟨q, k⟩}$. When $q$ and
-the $k_j$ lie on the unit sphere, this further equals the Nadaraya–Watson
-estimator with Gaussian kernel $K(r) = e^{-r^2/h}$ at bandwidth $h = 2/β$
-applied to the distances $‖q - k_j‖$. For standard scaled dot-product
-attention $β = 1 / √d_k$.
+/-- **Softmax self-attention is a Nadaraya–Watson kernel smoother.** Let $n,d_k,d_v ≥ 1$ be
+integers. For a query $q$ and $n$ keys in $ℝ^{d_k}$, values in $ℝ^{d_v}$, and inverse temperature
+$β > 0$, the $β$-softmax-weighted sum of the values $v_j$ equals the Nadaraya–Watson estimator with
+the exponential kernel $K(q, k) = e^{β⟨q, k⟩}$. When $q$ and the $k_j$ lie on the unit sphere, this
+further equals the Nadaraya–Watson estimator with Gaussian kernel $K(r) = e^{-r^2/h}$ at bandwidth
+$h = 2/β$ applied to the distances $‖q - k_j‖$. For standard scaled dot-product attention
+$β = 1 / √d_k$.
 
-This is the kernel view of attention of Y.-H. H. Tsai, S. Bai, M. Yamada,
-L.-P. Morency and R. Salakhutdinov, *Transformer dissection: an unified
-understanding for transformer's attention via the lens of kernel*,
-EMNLP-IJCNLP 2019, 4344–4353, Section 2
-(`https://aclanthology.org/D19-1443/`), used by L. Collins, A. Parulekar,
-A. Mokhtari, S. Sanghavi and S. Shakkottai, *In-context learning with
-transformers: softmax attention adapts to function Lipschitzness*, NeurIPS
-37 (2024), Section 2 and Appendix B.1
-(`https://doi.org/10.52202/079017-2942`). -/
+Source: Tsai et al., EMNLP-IJCNLP 2019, §2.2, Definition 1 and Eq. (2) (normalised exponential
+attention). <https://aclanthology.org/D19-1443/>
+
+Source: Collins et al., NeurIPS 2024, §2 and Appendix B.1, Eq. (9) (Gaussian smoothing of scalar
+responses). <https://doi.org/10.52202/079017-2942> -/
 public theorem_wanted softmax_attention_eq_nadaraya_watson
     {n dk dv : ℕ} (hn : 1 ≤ n) (hdk : 1 ≤ dk) (hdv : 1 ≤ dv)
     (β : ℝ) (hβ : 0 < β)
