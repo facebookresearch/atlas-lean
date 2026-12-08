@@ -25921,6 +25921,7 @@
   "WantedExt/Biology/HexagonalLatticeWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
   "WantedExt/Biology/HexagonalSpringNetworkWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/HiCTADBoundaryScanWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
+  "WantedExt/Biology/HierarchicalGaussianGenerativeModelWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/HierarchicalMethylationIdentifiabilityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/HierarchicalPoissonContactsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/HierarchicalPoissonGammaSpikeInWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
