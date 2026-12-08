@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry34Zeta3doublesum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d356c8781c703b8954e6dda4f61207a0c9084c3ae059336c7bc91456e5c4e50f", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039 pilot, #1977); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e1799c4f9a04d2d6dc94058e04cbe0b897b493a9f2933f5e366285444f79cb95"}
+  ]
+}
