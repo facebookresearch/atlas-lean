@@ -12,6 +12,7 @@ public import Domains.Biology.Dynamics.SwitchedReplicatorMutatorField
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Probability.BorelCantelli
+public import Mathlib.Probability.Process.HittingTime
 import Mathlib.Probability.Independence.Integration
 import MathlibExt.Probability.Distributions.ExponentialMoments
 import Mathlib.Probability.Independence.InfinitePi
@@ -31,8 +32,8 @@ steps by `MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path`: `switc
 the law of the steps, `regime` is `r(t)` and `switchedPath` is `x(t)`, from the initial frequency
 `x₀` and the initial regime `i`.
 
-`IsRegular`, `IsRecurrentWRT`, `IsPositiveRecurrentWRT` and `IsStochasticallyStable` state the
-source's Definitions 1.2 and 1.4 for families of paths indexed by the initial condition.
+`IsRegular`, `IsRecurrentWRT`, `IsPositiveRecurrentWRT` and `IsStochasticallyStable` adapt the
+source's Definitions 1.2 and 1.4 to families of paths indexed by the initial condition.
 
 ## Main results
 
@@ -55,8 +56,9 @@ In the fixed-point configuration `IsFixedPointConfig`, where `a₁ < a₂ < a₃
 
 ## References
 
-* A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-  arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900.
+* A. Y. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
+  International Game Theory Review 23(3) (2021) 2150001,
+  https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version read).
 -/
 
 @[expose] public section
@@ -73,6 +75,7 @@ namespace Domains.Biology.Dynamics.SwitchedReplicatorMutator
 -- regime `1` at rate `q₂₁`.
 def rateMatrix (q₁₂ q₂₁ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![-q₁₂, q₁₂; q₂₁, -q₂₁]
 
+-- For nonnegative rates, `rateMatrix` is a rate matrix.
 theorem isRateMatrix_rateMatrix {q₁₂ q₂₁ : ℝ} (h₁ : 0 ≤ q₁₂) (h₂ : 0 ≤ q₂₁) :
     IsRateMatrix (rateMatrix q₁₂ q₂₁) where
   nonneg_of_ne := by
@@ -82,25 +85,27 @@ theorem isRateMatrix_rateMatrix {q₁₂ q₂₁ : ℝ} (h₁ : 0 ≤ q₁₂) (
     intro i
     fin_cases i <;> simp [rateMatrix, Fin.sum_univ_two]
 
-/-- The **law of the driving steps** of the switching chain with rates `q₁₂, q₂₁ ≥ 0`: i.i.d. steps,
-each a jump map and an exponential clock of rate `1`, the construction
-`ProbabilityTheory.ctmcInputMeasure` for the rate matrix `[[-q₁₂, q₁₂], [q₂₁, -q₂₁]]`. It is the
-zero measure when a rate is negative.
+/-- **Law of the switching steps.** For rates `q₁₂, q₂₁ ≥ 0`, the law of i.i.d. steps, each a jump
+map and an exponential clock of rate `1`: the construction `ProbabilityTheory.ctmcInputMeasure` for
+the rate matrix `[[-q₁₂, q₁₂], [q₂₁, -q₂₁]]`. It is the zero measure when a rate is negative.
 
-Source: introduced here, for the switching chain `r(t)` with generator
-`Q = [[-q₁₂, q₁₂], [q₂₁, -q₂₁]]` of A. Vlasic, "Markovian Switching of Mutation Rates in
-Evolutionary Network Dynamics", arXiv:2005.00900v1 (2020),
-https://doi.org/10.48550/arXiv.2005.00900, Section 2.2. -/
+Source: introduced here, for the switching chain `r(t)` of A. Y. Vlasic, "Markovian Switching of
+Mutation Rates in Evolutionary Network Dynamics", International Game Theory Review 23(3) (2021)
+2150001, https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version
+read), Section 2.2, which is stated there as a continuous-time Markov chain on the states `1, 2`
+with generator `Q = [[-q₁₂, q₁₂], [q₂₁, -q₂₁]]`. -/
 noncomputable def switchingMeasure (q₁₂ q₂₁ : ℝ) : Measure (ℕ → (Fin 2 → Fin 2) × ℝ) :=
   if h : 0 ≤ q₁₂ ∧ 0 ≤ q₂₁ then ctmcInputMeasure (isRateMatrix_rateMatrix h.1 h.2) else 0
 
-/-- The **regime** `r(t)` at time `t` of the switching chain with rates `q₁₂, q₂₁`, started in the
-regime `i` and driven by the steps `ω`: the chain `ProbabilityTheory.ctmcPath` at time `max t 0`.
-The regime `0` carries the mutation rate `μ₁` and the regime `1` the rate `μ₂`.
+/-- **Regime of the switching chain.** The regime `r(t)` at time `t` of the switching chain with
+rates `q₁₂, q₂₁`, started in the regime `i` and driven by the steps `ω`: the chain
+`ProbabilityTheory.ctmcPath` at time `max t 0`. The regime `0` carries the mutation rate `μ₁` and
+the regime `1` the rate `μ₂`.
 
-Source: introduced here, for the chain `r(t)` on the states `1, 2` of A. Vlasic, "Markovian
-Switching of Mutation Rates in Evolutionary Network Dynamics", arXiv:2005.00900v1 (2020),
-https://doi.org/10.48550/arXiv.2005.00900, Section 2.2. -/
+Source: introduced here, for the chain `r(t)` of A. Y. Vlasic, "Markovian Switching of Mutation
+Rates in Evolutionary Network Dynamics", International Game Theory Review 23(3) (2021) 2150001,
+https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version read),
+Section 2.2, which is stated there on the states `1, 2`. -/
 noncomputable def regime (q₁₂ q₂₁ : ℝ) (i : Fin 2) (ω : ℕ → (Fin 2 → Fin 2) × ℝ) (t : ℝ) : Fin 2 :=
   ctmcPath (rateMatrix q₁₂ q₂₁) i ω t.toNNReal
 
@@ -114,16 +119,16 @@ noncomputable def stateAtJump (b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ : ℝ)
       (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal
 
 open Classical in
-/-- The **switched replicator–mutator dynamic**: the type-1 frequency `x(t)` at time `t ≥ 0`,
-started at `x₀` in the regime `i` and driven by the steps `ω`. Between the jumps `T_n ≤ t < T_{n+1}`
-of the switching chain it follows the flow (`flow`) of `Y_{μ_k}`, for the regime `k` of that
-sojourn, from its value at `T_n`; when `t` is past every jump time, which has probability `0`, it is
-`x₀`. Its values at negative times carry no meaning.
+/-- **Switched replicator–mutator dynamic.** The type-1 frequency `x(t)` at time `t ≥ 0`, started at
+`x₀` in the regime `i` and driven by the steps `ω`. Between the jumps `T_n ≤ t < T_{n+1}` of the
+switching chain it follows the flow (`flow`) of `Y_{μ_k}`, for the regime `k` of that sojourn, from
+its value at `T_n`; when `t` is past every jump time it is `x₀`. Its values at negative times carry
+no meaning.
 
-Source: introduced here, for the process `Y(t) = (x(t), r(t))` of A. Vlasic, "Markovian Switching of
-Mutation Rates in Evolutionary Network Dynamics", arXiv:2005.00900v1 (2020),
-https://doi.org/10.48550/arXiv.2005.00900, Section 2.2, where `x' = Y_{μ_{r(t)}}(x)` with
-`μ₁ < μ_c < μ₂`. -/
+Source: introduced here, for the process `Y(t) = (x(t), r(t))` of A. Y. Vlasic, "Markovian Switching
+of Mutation Rates in Evolutionary Network Dynamics", International Game Theory Review 23(3) (2021)
+2150001, https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version
+read), Section 2.2, which is stated there by `x' = Y_{μ_{r(t)}}(x)` with `μ₁ < μ_c < μ₂`. -/
 noncomputable def switchedPath (b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ : ℝ) (i : Fin 2)
     (ω : ℕ → (Fin 2 → Fin 2) × ℝ) (t : ℝ) : ℝ :=
   if h : ∃ n, ENNReal.ofReal t < ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω (n + 1) then
@@ -138,25 +143,25 @@ section Deterministic
 
 variable {b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ : ℝ} {i : Fin 2} {ω : ℕ → (Fin 2 → Fin 2) × ℝ}
 
-theorem rateMatrix_apply_self (q₁₂ q₂₁ : ℝ) (k : Fin 2) :
+private theorem rateMatrix_apply_self (q₁₂ q₂₁ : ℝ) (k : Fin 2) :
     rateMatrix q₁₂ q₂₁ k k = -![q₁₂, q₂₁] k := by
   fin_cases k <;> simp [rateMatrix]
 
-theorem rate_pos (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (k : Fin 2) : 0 < ![q₁₂, q₂₁] k := by
+private theorem rate_pos (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (k : Fin 2) : 0 < ![q₁₂, q₂₁] k := by
   fin_cases k <;> simpa
 
-theorem ctmcHoldingTime_rateMatrix (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (n : ℕ) :
+private theorem ctmcHoldingTime_rateMatrix (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (n : ℕ) :
     ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n =
       ENNReal.ofReal ((ω n).2 / ![q₁₂, q₂₁] (ctmcJumpChain i ω n)) := by
   simp only [ctmcHoldingTime, rateMatrix_apply_self, neg_neg, neg_eq_zero,
     (rate_pos h₁ h₂ _).ne', ite_false]
 
-theorem ctmcJumpTime_ne_top (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (n : ℕ) :
+private theorem ctmcJumpTime_ne_top (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (n : ℕ) :
     ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n ≠ ∞ :=
   ENNReal.sum_ne_top.2 fun k _ => by
     rw [ctmcHoldingTime_rateMatrix h₁ h₂]; exact ENNReal.ofReal_ne_top
 
-theorem jumpTime_succ (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (n : ℕ) :
+private theorem jumpTime_succ (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (n : ℕ) :
     (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω (n + 1)).toReal =
       (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal +
         (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal := by
@@ -166,23 +171,24 @@ theorem jumpTime_succ (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (n : ℕ) :
   rw [e, ENNReal.toReal_add (ctmcJumpTime_ne_top h₁ h₂ n)
     (by rw [ctmcHoldingTime_rateMatrix h₁ h₂]; exact ENNReal.ofReal_ne_top)]
 
-theorem holdingTime_toReal_nonneg (n : ℕ) :
+private theorem holdingTime_toReal_nonneg (n : ℕ) :
     0 ≤ (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal := ENNReal.toReal_nonneg
 
-theorem jumpTime_toReal_mono (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
+private theorem jumpTime_toReal_mono (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
     Monotone fun n => (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal :=
   monotone_nat_of_le_succ fun n => by
     rw [jumpTime_succ h₁ h₂]; linarith [holdingTime_toReal_nonneg (q₁₂ := q₁₂) (q₂₁ := q₂₁) (i := i)
       (ω := ω) n]
 
-theorem jumpTime_zero : (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω 0).toReal = 0 := by
+private theorem jumpTime_zero : (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω 0).toReal = 0 := by
   simp [ctmcJumpTime]
 
-theorem mu_mem {μ₁ μ₂ : ℝ} (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1) (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1) (k : Fin 2) :
+private theorem mu_mem {μ₁ μ₂ : ℝ} (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1) (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1)
+    (k : Fin 2) :
     ![μ₁, μ₂] k ∈ Icc (0 : ℝ) 1 := by
   fin_cases k <;> simpa
 
-theorem stateAtJump_mem (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1) (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1)
+private theorem stateAtJump_mem (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1) (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1)
     (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (n : ℕ) :
     stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω n ∈ Icc (0 : ℝ) 1 := by
   induction n with
@@ -191,7 +197,7 @@ theorem stateAtJump_mem (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1) (hμ₂ : μ₂ ∈
 
 -- Between the jumps `T_n ≤ t < T_{n+1}`, the path is the flow of the `n`-th regime from the
 -- `n`-th state.
-theorem switchedPath_eq_flow (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {n : ℕ} {t : ℝ} (ht0 : 0 ≤ t)
+private theorem switchedPath_eq_flow (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {n : ℕ} {t : ℝ} (ht0 : 0 ≤ t)
     (hn₁ : (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal ≤ t)
     (hn₂ : t < (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω (n + 1)).toReal) :
     switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t =
@@ -211,7 +217,7 @@ theorem switchedPath_eq_flow (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {n : ℕ}
   simp only [switchedPath, dite_eq_left_of_eq_true (eq_true h), hfind]
 
 -- Between the jumps the regime is the `n`-th state of the jump chain.
-theorem regime_eq (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {n : ℕ} {t : ℝ} (ht0 : 0 ≤ t)
+private theorem regime_eq (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {n : ℕ} {t : ℝ} (ht0 : 0 ≤ t)
     (hn₁ : (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal ≤ t)
     (hn₂ : t < (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω (n + 1)).toReal) :
     regime q₁₂ q₂₁ i ω t = ctmcJumpChain i ω n :=
@@ -221,7 +227,7 @@ theorem regime_eq (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {n : ℕ} {t : ℝ} 
 
 -- The path at a time `t ≥ 0` before the explosion lies between some pair of consecutive jump
 -- times.
-theorem exists_jumpTime_le_lt (_h₁ : 0 < q₁₂) (_h₂ : 0 < q₂₁)
+private theorem exists_jumpTime_le_lt (_h₁ : 0 < q₁₂) (_h₂ : 0 < q₂₁)
     (htend : Tendsto (fun n => (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal) atTop atTop)
     {t : ℝ} (ht0 : 0 ≤ t) :
     ∃ n, (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal ≤ t ∧
@@ -242,7 +248,7 @@ theorem exists_jumpTime_le_lt (_h₁ : 0 < q₁₂) (_h₂ : 0 < q₂₁)
   rw [← this]; exact hm
 
 -- The path stays in `[0, 1]`.
-theorem switchedPath_mem (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1)
+private theorem switchedPath_mem (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1)
     (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht0 : 0 ≤ t) :
     switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t ∈ Icc (0 : ℝ) 1 := by
   classical
@@ -265,7 +271,7 @@ theorem switchedPath_mem (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ�
 
 -- At the jump `T_{n+1}`, when it is later than `T_n`, the flow from the `n`-th state over the
 -- holding time ends at the `(n + 1)`-th state, which is the path's value at `T_{n+1}`.
-theorem switchedPath_jumpTime (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1)
+private theorem switchedPath_jumpTime (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1)
     (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) {n : ℕ}
     (hlt : (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal <
       (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω (n + 1)).toReal) :
@@ -276,7 +282,8 @@ theorem switchedPath_jumpTime (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ 
 
 -- On `[T_n, T_{n+1}]` the path is the flow of the `n`-th regime, the endpoint included, when the
 -- holding times are positive.
-theorem switchedPath_eq_flow_of_mem_Icc (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1)
+private theorem switchedPath_eq_flow_of_mem_Icc (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc
+    (0 : ℝ) 1)
     (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1)
     (hpos : ∀ n, 0 < (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal) {n : ℕ} {t : ℝ}
     (ht : t ∈ Icc (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal
@@ -293,7 +300,8 @@ theorem switchedPath_eq_flow_of_mem_Icc (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁
       add_sub_cancel_left]
     rfl
 
-theorem continuousOn_switchedPath_Icc (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1)
+private theorem continuousOn_switchedPath_Icc (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc
+    (0 : ℝ) 1)
     (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1)
     (hpos : ∀ n, 0 < (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal) (n : ℕ) :
     ContinuousOn (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω)
@@ -310,7 +318,7 @@ theorem continuousOn_switchedPath_Icc (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) 
 
 -- **The path is continuous** on `[0, ∞)` when the holding times are positive and the jump
 -- times tend to `∞`.
-theorem continuousOn_switchedPath (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1)
+private theorem continuousOn_switchedPath (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1)
     (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1)
     (hpos : ∀ n, 0 < (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal)
     (htend : Tendsto (fun n => (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal) atTop atTop) :
@@ -341,7 +349,7 @@ theorem continuousOn_switchedPath (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ
       · exact Or.inr ⟨h.le, hs.2.le⟩
     exact (hU.continuousAt hmem).continuousWithinAt
 
-theorem stateAtJump_one_sub (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1) (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1)
+private theorem stateAtJump_one_sub (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1) (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1)
     (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (n : ℕ) :
     stateAtJump b₂ b₁ μ₁ μ₂ q₁₂ q₂₁ (1 - x₀) i ω n =
       1 - stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω n := by
@@ -352,7 +360,7 @@ theorem stateAtJump_one_sub (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1) (hμ₂ : μ₂
     rw [ih, flow_one_sub (mu_mem hμ₁ hμ₂ _) (stateAtJump_mem hμ₁ hμ₂ hx₀ n) ENNReal.toReal_nonneg]
 
 -- **Exchanging the two types**: the path for the payoffs `(b₂, b₁)` from `1 - x₀` is `1 - x`.
-theorem switchedPath_one_sub (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1)
+private theorem switchedPath_one_sub (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hμ₁ : μ₁ ∈ Icc (0 : ℝ) 1)
     (hμ₂ : μ₂ ∈ Icc (0 : ℝ) 1) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht0 : 0 ≤ t) :
     switchedPath b₂ b₁ μ₁ μ₂ q₁₂ q₂₁ (1 - x₀) i ω t =
       1 - switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t := by
@@ -378,10 +386,10 @@ end Deterministic
 -- The jump map exchanging the two regimes.
 def swapRegime : Fin 2 → Fin 2 := ![1, 0]
 
-@[simp] theorem swapRegime_swapRegime (k : Fin 2) : swapRegime (swapRegime k) = k := by
+@[simp] private theorem swapRegime_swapRegime (k : Fin 2) : swapRegime (swapRegime k) = k := by
   fin_cases k <;> rfl
 
-theorem swapRegime_ne (k : Fin 2) : swapRegime k ≠ k := by
+private theorem swapRegime_ne (k : Fin 2) : swapRegime k ≠ k := by
   fin_cases k <;> decide
 
 -- The almost sure properties of the steps used below: every jump map exchanges the regimes,
@@ -395,25 +403,26 @@ section Probability
 
 variable {q₁₂ q₂₁ : ℝ} {i : Fin 2}
 
-theorem switchingMeasure_eq (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
+private theorem switchingMeasure_eq (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
     switchingMeasure q₁₂ q₂₁ = ctmcInputMeasure (isRateMatrix_rateMatrix h₁.le h₂.le) := by
   simp only [switchingMeasure, dite_eq_left_of_eq_true (eq_true (And.intro h₁.le h₂.le))]
 
+-- For positive rates the law of the switching steps is a probability measure.
 instance (q₁₂ q₂₁ : ℝ) [Fact (0 < q₁₂)] [Fact (0 < q₂₁)] :
     IsProbabilityMeasure (switchingMeasure q₁₂ q₂₁) := by
   rw [switchingMeasure_eq Fact.out Fact.out]; infer_instance
 
-theorem isProbabilityMeasure_switchingMeasure (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
+private theorem isProbabilityMeasure_switchingMeasure (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
     IsProbabilityMeasure (switchingMeasure q₁₂ q₂₁) := by
   rw [switchingMeasure_eq h₁ h₂]; infer_instance
 
-theorem ctmcJumpMatrix_rateMatrix (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (k j : Fin 2) :
+private theorem ctmcJumpMatrix_rateMatrix (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (k j : Fin 2) :
     ctmcJumpMatrix (rateMatrix q₁₂ q₂₁) k j = if j = swapRegime k then 1 else 0 := by
   fin_cases k <;> fin_cases j <;>
     simp [ctmcJumpMatrix, rateMatrix, swapRegime, h₁.ne', h₂.ne', div_self]
 
 -- Under the step law, the jump map exchanges the regimes almost surely.
-theorem ctmcStepMeasure_swap (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
+private theorem ctmcStepMeasure_swap (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
     ctmcStepMeasure (isRateMatrix_rateMatrix h₁.le h₂.le) {e | e.1 ≠ swapRegime} = 0 := by
   set hQ := isRateMatrix_rateMatrix h₁.le h₂.le
   have hpi : (Measure.pi fun k => (hQ.ctmcJumpPMF k).toMeasure) {swapRegime} = 1 := by
@@ -430,7 +439,7 @@ theorem ctmcStepMeasure_swap (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
     (measure_ne_top _ _), hpi, measure_univ, tsub_self, zero_mul]
 
 -- Under the step law, the clock is positive almost surely.
-theorem ctmcStepMeasure_clock_nonpos (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
+private theorem ctmcStepMeasure_clock_nonpos (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
     ctmcStepMeasure (isRateMatrix_rateMatrix h₁.le h₂.le) {e | e.2 ≤ 0} = 0 := by
   set hQ := isRateMatrix_rateMatrix h₁.le h₂.le
   have hmap := hQ.ctmcStepMeasure_map_snd
@@ -443,6 +452,7 @@ theorem ctmcStepMeasure_clock_nonpos (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) :
   rw [measureReal_def, ENNReal.toReal_eq_one_iff] at h
   rw [h, tsub_self]
 
+-- Almost every sequence of steps is good.
 theorem ae_isGoodPath (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (i : Fin 2) :
     ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁, IsGoodPath q₁₂ q₂₁ i ω := by
   set hQ := isRateMatrix_rateMatrix h₁.le h₂.le
@@ -484,6 +494,7 @@ namespace IsGoodPath
 variable {q₁₂ q₂₁ : ℝ} {i : Fin 2} {ω : ℕ → (Fin 2 → Fin 2) × ℝ} (hω : IsGoodPath q₁₂ q₂₁ i ω)
 include hω
 
+-- Along a good path the regimes alternate.
 theorem jumpChain_eq (n : ℕ) : ctmcJumpChain i ω n = if Even n then i else swapRegime i := by
   induction n with
   | zero => simp [ctmcJumpChain]
@@ -491,12 +502,14 @@ theorem jumpChain_eq (n : ℕ) : ctmcJumpChain i ω n = if Even n then i else sw
     simp only [ctmcJumpChain, hω.swap n, ih, Nat.even_add_one]
     split_ifs <;> simp
 
+-- Along a good path, the `n`-th holding time is the clock over the regime's rate.
 theorem holdingTime_toReal (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (n : ℕ) :
     (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal =
       (ω n).2 / ![q₁₂, q₂₁] (ctmcJumpChain i ω n) := by
   rw [ctmcHoldingTime_rateMatrix h₁ h₂, ENNReal.toReal_ofReal
     (div_nonneg (hω.pos n).le (rate_pos h₁ h₂ _).le)]
 
+-- Along a good path every holding time is positive.
 theorem holdingTime_pos (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (n : ℕ) :
     0 < (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal := by
   rw [hω.holdingTime_toReal h₁ h₂]
@@ -510,7 +523,7 @@ variable {q₁₂ q₂₁ : ℝ}
 
 -- **Long sojourns recur.** Almost surely, for every regime `k` and duration `D`, the switching
 -- chain spends at least `D` in regime `k` at infinitely many of its visits.
-theorem ae_frequently_long (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (i k : Fin 2) (D : ℝ) :
+private theorem ae_frequently_long (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (i k : Fin 2) (D : ℝ) :
     ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁, ∀ N, ∃ n, N ≤ n ∧ ctmcJumpChain i ω n = k ∧
       D ≤ (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal := by
   set hQ := isRateMatrix_rateMatrix h₁.le h₂.le
@@ -589,7 +602,7 @@ end Sojourns
 /-! ### The regime flows in the fixed-point configuration -/
 
 -- A continuous positive function on `[p, q]` has a positive lower bound there.
-theorem exists_pos_le_of_pos {F : ℝ → ℝ} (hF : Continuous F) {p q : ℝ}
+private theorem exists_pos_le_of_pos {F : ℝ → ℝ} (hF : Continuous F) {p q : ℝ}
     (hpos : ∀ v ∈ Icc p q, 0 < F v) : ∃ c, 0 < c ∧ ∀ v ∈ Icc p q, c ≤ F v := by
   rcases (Icc p q).eq_empty_or_nonempty with he | hne
   · exact ⟨1, one_pos, fun v hv => by rw [he] at hv; exact absurd hv (notMem_empty v)⟩
@@ -601,12 +614,13 @@ namespace IsFixedPointConfig
 variable {b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â : ℝ} (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â)
 include h
 
-theorem μ₁_mem : μ₁ ∈ Icc (0 : ℝ) 1 := ⟨h.μ₁_nonneg, (h.μ₁_lt_μ₂.trans_le h.μ₂_le_one).le⟩
+private theorem μ₁_mem : μ₁ ∈ Icc (0 : ℝ) 1 := ⟨h.μ₁_nonneg, (h.μ₁_lt_μ₂.trans_le h.μ₂_le_one).le⟩
 
-theorem μ₂_mem : μ₂ ∈ Icc (0 : ℝ) 1 := ⟨h.μ₂_pos.le, h.μ₂_le_one⟩
+private theorem μ₂_mem : μ₂ ∈ Icc (0 : ℝ) 1 := ⟨h.μ₂_pos.le, h.μ₂_le_one⟩
 
 -- Below the critical rate, the flow from `(a₁, a₂)` decreases and stays above `a₁`.
-theorem flow_μ₁_mem_of_mem_Ioo₁₂ {y : ℝ} (hy₁ : a₁ < y) (hy₂ : y < a₂) {s : ℝ} (hs : 0 ≤ s) :
+private theorem flow_μ₁_mem_of_mem_Ioo₁₂ {y : ℝ} (hy₁ : a₁ < y) (hy₂ : y < a₂) {s : ℝ}
+    (hs : 0 ≤ s) :
     a₁ < flow b₁ b₂ μ₁ y s ∧ flow b₁ b₂ μ₁ y s ≤ y := by
   have hy : y ∈ Icc (0 : ℝ) 1 := ⟨h.a₁_nonneg.trans hy₁.le, hy₂.le.trans h.a₂_mem.2⟩
   have hneg : ∀ w ∈ Ioc a₁ y, field b₁ b₂ μ₁ w < 0 := fun w hw =>
@@ -615,14 +629,14 @@ theorem flow_μ₁_mem_of_mem_Ioo₁₂ {y : ℝ} (hy₁ : a₁ < y) (hy₂ : y 
     ((flow_antitoneOn h.μ₁_mem hy hy₁.le h.field_a₁ hneg).2 s hs).2⟩
 
 -- Below the critical rate, the flow from `[0, a₁]` stays in `[y, a₁]`.
-theorem flow_μ₁_mem_of_le_a₁ {y : ℝ} (hy0 : 0 ≤ y) (hy₁ : y ≤ a₁) {s : ℝ} (hs : 0 ≤ s) :
+private theorem flow_μ₁_mem_of_le_a₁ {y : ℝ} (hy0 : 0 ≤ y) (hy₁ : y ≤ a₁) {s : ℝ} (hs : 0 ≤ s) :
     y ≤ flow b₁ b₂ μ₁ y s ∧ flow b₁ b₂ μ₁ y s ≤ a₁ := by
   have hy : y ∈ Icc (0 : ℝ) 1 := ⟨hy0, hy₁.trans h.a₁_mem.2⟩
   exact (flow_monotoneOn h.μ₁_mem hy hy₁ h.field_a₁
     (fun w hw => h.field_μ₁_pos_of_lt_a₁ hw.2)).2 s hs
 
 -- Above the critical rate, the flow from `[0, â)` increases and stays below `â`.
-theorem flow_μ₂_mem_of_lt_hat {y : ℝ} (hy0 : 0 ≤ y) (hy : y < â) {s : ℝ} (hs : 0 ≤ s) :
+private theorem flow_μ₂_mem_of_lt_hat {y : ℝ} (hy0 : 0 ≤ y) (hy : y < â) {s : ℝ} (hs : 0 ≤ s) :
     y ≤ flow b₁ b₂ μ₂ y s ∧ flow b₁ b₂ μ₂ y s < â := by
   have hy' : y ∈ Icc (0 : ℝ) 1 := ⟨hy0, hy.le.trans h.hat_mem.2⟩
   have hpos : ∀ w ∈ Ico y â, 0 < field b₁ b₂ μ₂ w := fun w hw =>
@@ -631,7 +645,7 @@ theorem flow_μ₂_mem_of_lt_hat {y : ℝ} (hy0 : 0 ≤ y) (hy : y < â) {s : �
     flow_lt h.μ₂_mem hy' hy h.hat_mem.2 h.field_hat hpos hs⟩
 
 -- Above the critical rate, the flow from `[â, 1]` stays in `[â, y]`.
-theorem flow_μ₂_mem_of_hat_le {y : ℝ} (hy : â ≤ y) (hy1 : y ≤ 1) {s : ℝ} (hs : 0 ≤ s) :
+private theorem flow_μ₂_mem_of_hat_le {y : ℝ} (hy : â ≤ y) (hy1 : y ≤ 1) {s : ℝ} (hs : 0 ≤ s) :
     â ≤ flow b₁ b₂ μ₂ y s ∧ flow b₁ b₂ μ₂ y s ≤ y := by
   have hy' : y ∈ Icc (0 : ℝ) 1 := ⟨h.hat_mem.1.trans hy, hy1⟩
   exact (flow_antitoneOn h.μ₂_mem hy' hy h.field_hat
@@ -639,7 +653,7 @@ theorem flow_μ₂_mem_of_hat_le {y : ℝ} (hy : â ≤ y) (hy1 : y ≤ 1) {s : 
 
 -- Above the critical rate, the flow from `[0, â)` passes any `w < â` within a time that does not
 -- depend on the start.
-theorem exists_le_flow_μ₂ {w : ℝ} (hw : w < â) :
+private theorem exists_le_flow_μ₂ {w : ℝ} (hw : w < â) :
     ∃ D, 0 ≤ D ∧ ∀ y ∈ Ico (0 : ℝ) â, ∀ s, D ≤ s → w ≤ flow b₁ b₂ μ₂ y s := by
   obtain ⟨c, hc, hcw⟩ := exists_pos_le_of_pos (continuous_field b₁ b₂ μ₂) (p := 0) (q := w)
     fun v hv => h.field_μ₂_pos_of_lt_hat hv.1 (hv.2.trans_lt hw)
@@ -657,7 +671,7 @@ theorem exists_le_flow_μ₂ {w : ℝ} (hw : w < â) :
 
 -- Above the critical rate, the flow from `[â, 1]` passes below any `w > â` within a time that
 -- does not depend on the start.
-theorem exists_flow_μ₂_le {w : ℝ} (hw : â < w) :
+private theorem exists_flow_μ₂_le {w : ℝ} (hw : â < w) :
     ∃ D, 0 ≤ D ∧ ∀ y ∈ Icc â 1, ∀ s, D ≤ s → flow b₁ b₂ μ₂ y s ≤ w := by
   obtain ⟨c, hc, hcw⟩ := exists_pos_le_of_pos (continuous_field b₁ b₂ μ₂).neg (p := w) (q := 1)
     fun v hv => by
@@ -677,7 +691,7 @@ theorem exists_flow_μ₂_le {w : ℝ} (hw : â < w) :
 
 -- Below the critical rate, the flow from `(a₁, v]`, for `v < a₂`, passes below any `w > a₁`
 -- within a time that does not depend on the start.
-theorem exists_flow_μ₁_le {w v : ℝ} (hw : a₁ < w) (hv : v < a₂) :
+private theorem exists_flow_μ₁_le {w v : ℝ} (hw : a₁ < w) (hv : v < a₂) :
     ∃ D, 0 ≤ D ∧ ∀ y ∈ Ioc a₁ v, ∀ s, D ≤ s → flow b₁ b₂ μ₁ y s ≤ w := by
   obtain ⟨c, hc, hcw⟩ := exists_pos_le_of_pos (continuous_field b₁ b₂ μ₁).neg (p := w) (q := v)
     fun u hu => by
@@ -708,6 +722,7 @@ structure IsGoodPath' (q₁₂ q₂₁ : ℝ) (i : Fin 2) (ω : ℕ → (Fin 2 �
   long : ∀ k : Fin 2, ∀ D : ℕ, ∀ N, ∃ n, N ≤ n ∧ ctmcJumpChain i ω n = k ∧
     (D : ℝ) ≤ (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal
 
+-- Almost every sequence of steps is good with long sojourns of every length.
 theorem ae_isGoodPath' {q₁₂ q₂₁ : ℝ} (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (i : Fin 2) :
     ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁, IsGoodPath' q₁₂ q₂₁ i ω := by
   have hl : ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁, ∀ k : Fin 2, ∀ D : ℕ, ∀ N, ∃ n, N ≤ n ∧
@@ -717,6 +732,7 @@ theorem ae_isGoodPath' {q₁₂ q₂₁ : ℝ} (h₁ : 0 < q₁₂) (h₂ : 0 < 
     exact ae_frequently_long h₁ h₂ i k D
   filter_upwards [ae_isGoodPath h₁ h₂ i, hl] with ω hω hω' using ⟨hω, hω'⟩
 
+-- Along such a path each regime has sojourns of every real length at late jumps.
 theorem IsGoodPath'.long_real {q₁₂ q₂₁ : ℝ} {i : Fin 2} {ω : ℕ → (Fin 2 → Fin 2) × ℝ}
     (hω : IsGoodPath' q₁₂ q₂₁ i ω) (k : Fin 2) (D : ℝ) (N : ℕ) :
     ∃ n, N ≤ n ∧ ctmcJumpChain i ω n = k ∧
@@ -731,7 +747,7 @@ section Invariant
 variable {b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ : ℝ} {i : Fin 2} {ω : ℕ → (Fin 2 → Fin 2) × ℝ}
 
 -- If both regime flows keep a set `I`, the states at the jumps stay in `I` once they enter it.
-theorem stateAtJump_mem_of_invariant {I : Set ℝ}
+private theorem stateAtJump_mem_of_invariant {I : Set ℝ}
     (hI : ∀ k y, y ∈ I → ∀ s, 0 ≤ s → flow b₁ b₂ (![μ₁, μ₂] k) y s ∈ I) {n : ℕ}
     (hn : stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω n ∈ I) {m : ℕ} (hm : n ≤ m) :
     stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω m ∈ I := by
@@ -740,7 +756,7 @@ theorem stateAtJump_mem_of_invariant {I : Set ℝ}
   | succ m _ ih => exact hI _ _ ih _ ENNReal.toReal_nonneg
 
 -- If both regime flows keep a set `I`, the path stays in `I` from the jump at which it enters.
-theorem switchedPath_mem_of_invariant (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁)
+private theorem switchedPath_mem_of_invariant (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁)
     (htend : Tendsto (fun n => (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal) atTop atTop)
     {I : Set ℝ} (hI : ∀ k y, y ∈ I → ∀ s, 0 ≤ s → flow b₁ b₂ (![μ₁, μ₂] k) y s ∈ I) {n : ℕ}
     (hn : stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω n ∈ I) {t : ℝ}
@@ -760,7 +776,7 @@ end Invariant
 
 /-! ### Trapping, recurrence and instability along good paths -/
 
-theorem fin_two_cases (k : Fin 2) : k = 0 ∨ k = 1 := by fin_cases k <;> simp
+private theorem fin_two_cases (k : Fin 2) : k = 0 ∨ k = 1 := by fin_cases k <;> simp
 
 namespace IsFixedPointConfig
 
@@ -769,7 +785,7 @@ variable {b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â q₁₂ q₂₁ x₀ : ℝ} {i
 include h
 
 -- Both regime flows keep `(a₁, â)` when `â ≤ a₂`.
-theorem flow_mem_Ioo_a₁_hat (hâ : â ≤ a₂) (k : Fin 2) (y : ℝ) (hy : y ∈ Ioo a₁ â) (s : ℝ)
+private theorem flow_mem_Ioo_a₁_hat (hâ : â ≤ a₂) (k : Fin 2) (y : ℝ) (hy : y ∈ Ioo a₁ â) (s : ℝ)
     (hs : 0 ≤ s) : flow b₁ b₂ (![μ₁, μ₂] k) y s ∈ Ioo a₁ â := by
   rcases fin_two_cases k with rfl | rfl
   · have := h.flow_μ₁_mem_of_mem_Ioo₁₂ hy.1 (hy.2.trans_le hâ) hs
@@ -778,7 +794,7 @@ theorem flow_mem_Ioo_a₁_hat (hâ : â ≤ a₂) (k : Fin 2) (y : ℝ) (hy : y 
     exact ⟨hy.1.trans_le this.1, this.2⟩
 
 -- Both regime flows keep `[0, â)` when `â ≤ a₂`.
-theorem flow_mem_Ico_zero_hat (hâ : â ≤ a₂) (k : Fin 2) (y : ℝ) (hy : y ∈ Ico 0 â) (s : ℝ)
+private theorem flow_mem_Ico_zero_hat (hâ : â ≤ a₂) (k : Fin 2) (y : ℝ) (hy : y ∈ Ico 0 â) (s : ℝ)
     (hs : 0 ≤ s) : flow b₁ b₂ (![μ₁, μ₂] k) y s ∈ Ico 0 â := by
   rcases fin_two_cases k with rfl | rfl
   · rcases le_or_gt y a₁ with hya | hya
@@ -790,7 +806,7 @@ theorem flow_mem_Ico_zero_hat (hâ : â ≤ a₂) (k : Fin 2) (y : ℝ) (hy : y 
     exact ⟨hy.1.trans this.1, this.2⟩
 
 -- Both regime flows keep `(a₁, 1]`.
-theorem flow_mem_Ioc_a₁_one (k : Fin 2) (y : ℝ) (hy : y ∈ Ioc a₁ 1) (s : ℝ) (hs : 0 ≤ s) :
+private theorem flow_mem_Ioc_a₁_one (k : Fin 2) (y : ℝ) (hy : y ∈ Ioc a₁ 1) (s : ℝ) (hs : 0 ≤ s) :
     flow b₁ b₂ (![μ₁, μ₂] k) y s ∈ Ioc a₁ 1 := by
   have hy' : y ∈ Icc (0 : ℝ) 1 := ⟨h.a₁_nonneg.trans hy.1.le, hy.2⟩
   rcases fin_two_cases k with rfl | rfl
@@ -813,7 +829,8 @@ theorem flow_mem_Ioc_a₁_one (k : Fin 2) (y : ℝ) (hy : y ∈ Ioc a₁ 1) (s :
     · exact h.a₁_lt_hat.trans_le (h.flow_μ₂_mem_of_hat_le hyh hy.2 hs).1
 
 -- Both regime flows keep `(0, 1)`.
-theorem flow_mem_Ioo_zero_one (k : Fin 2) (y : ℝ) (hy : y ∈ Ioo (0 : ℝ) 1) (s : ℝ) (hs : 0 ≤ s) :
+private theorem flow_mem_Ioo_zero_one (k : Fin 2) (y : ℝ) (hy : y ∈ Ioo (0 : ℝ) 1) (s : ℝ)
+    (hs : 0 ≤ s) :
     flow b₁ b₂ (![μ₁, μ₂] k) y s ∈ Ioo (0 : ℝ) 1 := by
   have hy' : y ∈ Icc (0 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
   rcases fin_two_cases k with rfl | rfl
@@ -842,7 +859,7 @@ theorem flow_mem_Ioo_zero_one (k : Fin 2) (y : ℝ) (hy : y ∈ Ioo (0 : ℝ) 1)
 
 end IsFixedPointConfig
 
-theorem stateAtJump_succ_of_regime {b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ : ℝ} {i : Fin 2}
+private theorem stateAtJump_succ_of_regime {b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ : ℝ} {i : Fin 2}
     {ω : ℕ → (Fin 2 → Fin 2) × ℝ} {n : ℕ} {k : Fin 2} (hk : ctmcJumpChain i ω n = k) :
     stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω (n + 1) =
       flow b₁ b₂ (![μ₁, μ₂] k) (stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω n)
@@ -858,7 +875,7 @@ include h h₁ h₂
 omit h₁ h₂ in
 -- **Trapping in `(a₁, â)`** for `b₁ < b₂`: along a good path, from every start in `[0, 1]`, some
 -- state at a jump lies in `(a₁, â)`.
-theorem exists_stateAtJump_mem_Ioo (hb : b₁ < b₂) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1)
+private theorem exists_stateAtJump_mem_Ioo (hb : b₁ < b₂) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1)
     (hω : IsGoodPath' q₁₂ q₂₁ i ω) :
     ∃ n, stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω n ∈ Ioo a₁ â := by
   obtain ⟨ha1h, hha2⟩ := h.a₁_lt_hat_and_hat_lt_a₂ hb
@@ -910,7 +927,7 @@ theorem exists_stateAtJump_mem_Ioo (hb : b₁ < b₂) (hx₀ : x₀ ∈ Icc (0 :
 -- **Recurrence in `(a₁, â)`** for `â < a₂`: along a good path that is in `(a₁, â)` from the
 -- `n₀`-th jump on, the path visits every interval `(c, d)` with `a₁ ≤ c < d ≤ â` at arbitrarily
 -- large times.
-theorem frequently_mem_Ioo (hha2 : â < a₂) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1)
+private theorem frequently_mem_Ioo (hha2 : â < a₂) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1)
     (hω : IsGoodPath' q₁₂ q₂₁ i ω) {n₀ : ℕ}
     (hn₀ : stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω n₀ ∈ Ioo a₁ â) {c d : ℝ} (hc : a₁ ≤ c)
     (hcd : c < d) (hd : d ≤ â) (T₀ : ℝ) :
@@ -963,7 +980,7 @@ theorem frequently_mem_Ioo (hha2 : â < a₂) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1)
     exact ⟨t, (le_max_left _ _).trans (hT₂.trans ht.1), hXt ▸ hmid⟩
 
 -- **No convergence to `a₁`**: along a good path, the path does not tend to `a₁`.
-theorem not_tendsto_a₁ (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (hω : IsGoodPath' q₁₂ q₂₁ i ω) :
+private theorem not_tendsto_a₁ (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (hω : IsGoodPath' q₁₂ q₂₁ i ω) :
     ¬Tendsto (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) atTop (𝓝 a₁) := by
   intro hlim
   set w := (a₁ + â) / 2
@@ -1001,7 +1018,7 @@ include h h₁ h₂
 omit h₁ h₂ in
 -- **Entering `(a₁, â)` from below** for `â ≤ a₂`: along a good path from `[0, â)`, some state at a
 -- jump lies in `(a₁, â)`.
-theorem exists_stateAtJump_mem_Ioo_of_lt (hha2 : â ≤ a₂) (hx₀ : x₀ ∈ Ico (0 : ℝ) â)
+private theorem exists_stateAtJump_mem_Ioo_of_lt (hha2 : â ≤ a₂) (hx₀ : x₀ ∈ Ico (0 : ℝ) â)
     (hω : IsGoodPath' q₁₂ q₂₁ i ω) :
     ∃ n, stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω n ∈ Ioo a₁ â := by
   set w := (a₁ + â) / 2
@@ -1020,7 +1037,7 @@ theorem exists_stateAtJump_mem_Ioo_of_lt (hha2 : â ≤ a₂) (hx₀ : x₀ ∈ 
 
 -- **Visits next to `â`** for `â ≤ a₂`: along a good path from `[0, â)`, the path is in `(c, â)`
 -- at arbitrarily large times, for every `c < â`.
-theorem frequently_mem_Ioo_hat (hha2 : â ≤ a₂) (hx₀ : x₀ ∈ Ico (0 : ℝ) â)
+private theorem frequently_mem_Ioo_hat (hha2 : â ≤ a₂) (hx₀ : x₀ ∈ Ico (0 : ℝ) â)
     (hω : IsGoodPath' q₁₂ q₂₁ i ω) {c : ℝ} (hc : c < â) (T₀ : ℝ) :
     ∃ t, T₀ ≤ t ∧ switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t ∈ Ioo c â := by
   set c' := (c + â) / 2
@@ -1047,18 +1064,23 @@ end IsFixedPointConfig
 
 /-! ### Hitting times -/
 
-/-- The **hitting time** of the level `a` by a path `x`: `inf {t ≥ 0 : x(t) = a}` in `[0, ∞]`, which
-is `∞` when `x` takes the value `a` at no time `t ≥ 0`.
+-- The hitting time of `s` by `u` from time `0`, read as an extended nonnegative real.
+private noncomputable def hitENN {Ω : Type*} (u : ℝ≥0 → Ω → ℝ) (s : Set ℝ) (ω : Ω) : ℝ≥0∞ :=
+  hittingAfter u s 0 ω
 
-Source: introduced here, for the hitting times `τ⁻_a` and `τ⁺_a` of `a`, from the left and from the
-right, of A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Section 3. -/
-noncomputable def hitTime (x : ℝ → ℝ) (a : ℝ) : ℝ≥0∞ :=
-  ⨅ (t : ℝ) (_ : 0 ≤ t ∧ x t = a), ENNReal.ofReal t
-
-theorem hitTime_le {x : ℝ → ℝ} {a t : ℝ} (ht : 0 ≤ t) (hx : x t = a) :
-    hitTime x a ≤ ENNReal.ofReal t :=
-  iInf₂_le t ⟨ht, hx⟩
+-- Two processes that are in `s` and in `s'` at the same times hit them at the same time.
+private theorem hittingAfter_congr {Ω : Type*} {u v : ℝ≥0 → Ω → ℝ} {s s' : Set ℝ} {ω : Ω}
+    (h : ∀ r, u r ω ∈ s ↔ v r ω ∈ s') : hittingAfter u s 0 ω = hittingAfter v s' 0 ω := by
+  have e : {i : ℝ≥0 | 0 ≤ i ∧ u i ω ∈ s} = {i | 0 ≤ i ∧ v i ω ∈ s'} :=
+    Set.ext fun x => and_congr Iff.rfl (h x)
+  have e' : (∃ j, 0 ≤ j ∧ u j ω ∈ s) ↔ (∃ j, 0 ≤ j ∧ v j ω ∈ s') :=
+    exists_congr fun j => and_congr Iff.rfl (h j)
+  unfold hittingAfter
+  split_ifs with h1 h2 h2
+  · rw [e]
+  · exact absurd (e'.1 h1) h2
+  · exact absurd (e'.2 h2) h1
+  · rfl
 
 namespace IsFixedPointConfig
 
@@ -1068,10 +1090,11 @@ include h h₁ h₂
 
 -- From `[0, a₁)`, the path reaches `a₁` by the end of any sojourn above the critical rate that
 -- is long enough for its flow to pass `a₁`.
-theorem hitTime_le_jumpTime (hx₀ : x₀ ∈ Ico (0 : ℝ) a₁) (hω : IsGoodPath' q₁₂ q₂₁ i ω) {D : ℝ}
+private theorem hittingAfter_le_jumpTime (hx₀ : x₀ ∈ Ico (0 : ℝ) a₁)
+    (hω : IsGoodPath' q₁₂ q₂₁ i ω) {D : ℝ}
     (hD : ∀ y ∈ Ico (0 : ℝ) â, ∀ s, D ≤ s → a₁ ≤ flow b₁ b₂ μ₂ y s) {n : ℕ}
     (hk : ctmcJumpChain i ω n = 1) (hDn : D ≤ (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal) :
-    hitTime (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) a₁ ≤
+    hitENN (fun (u : ℝ≥0) ω' => switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω' u) {a₁} ω ≤
       ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω (n + 1) := by
   set Y := stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω with hY
   set T := fun n => (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal
@@ -1098,7 +1121,10 @@ theorem hitTime_le_jumpTime (hx₀ : x₀ ∈ Ico (0 : ℝ) a₁) (hω : IsGoodP
     hpos hω.tendsto).mono (Icc_subset_Ici_self : Icc (0 : ℝ) t' ⊆ Ici 0)
   obtain ⟨t, ht, hXt⟩ := intermediate_value_Icc ht'0 hcont
     (show a₁ ∈ Icc (X 0) (X t') from ⟨by rw [hX0]; exact hx₀.2.le, ht'⟩)
-  calc hitTime X a₁ ≤ ENNReal.ofReal t := hitTime_le ht.1 hXt
+  calc hitENN (fun (u : ℝ≥0) ω' => switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω' u) {a₁} ω
+      ≤ ENNReal.ofReal t :=
+        hittingAfter_le_of_mem zero_le (by
+          simp only [Set.mem_singleton_iff, Real.coe_toNNReal _ ht.1]; exact hXt)
     _ ≤ ENNReal.ofReal (T (n + 1)) := ENNReal.ofReal_le_ofReal (ht.2.trans ht'T)
     _ = ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω (n + 1) :=
         ENNReal.ofReal_toReal (ctmcJumpTime_ne_top h₁ h₂ _)
@@ -1111,7 +1137,7 @@ section Expectation
 
 variable {q₁₂ q₂₁ : ℝ}
 
-theorem card_filter_regime (i : Fin 2) (k : ℕ) :
+private theorem card_filter_regime (i : Fin 2) (k : ℕ) :
     k / 2 ≤ ((Finset.range k).filter fun j => (if Even j then i else swapRegime i) = 1).card := by
   set p : ℕ := if i = 1 then 0 else 1
   have hp : p ≤ 1 := by simp only [p]; split_ifs <;> omega
@@ -1135,7 +1161,7 @@ theorem card_filter_regime (i : Fin 2) (k : ℕ) :
       · exact absurd rfl hi
   simpa using Finset.card_le_card_of_injOn _ hmaps hinj
 
-theorem measure_noLong_le (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (i : Fin 2) (c : ℝ) (k : ℕ) :
+private theorem measure_noLong_le (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (i : Fin 2) (c : ℝ) (k : ℕ) :
     ctmcInputMeasure (isRateMatrix_rateMatrix h₁.le h₂.le)
         {ω | ∀ j < k, (if Even j then i else swapRegime i) = 1 → (ω j).2 < c} ≤
       (ctmcStepMeasure (isRateMatrix_rateMatrix h₁.le h₂.le) {e | e.2 < c}) ^ (k / 2) := by
@@ -1168,7 +1194,7 @@ theorem measure_noLong_le (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (i : Fin 2) 
     _ = ρ ^ F.card := hprod
     _ ≤ ρ ^ (k / 2) := pow_le_pow_of_le_one zero_le hρ1 (card_filter_regime i k)
 
-theorem lintegral_clock (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {r : ℝ} (hr : 0 < r) (k : ℕ) :
+private theorem lintegral_clock (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {r : ℝ} (hr : 0 < r) (k : ℕ) :
     ∫⁻ ω, ENNReal.ofReal ((ω k).2 / r) ∂ctmcInputMeasure (isRateMatrix_rateMatrix h₁.le h₂.le) =
       ENNReal.ofReal (1 / r) := by
   set hQ := isRateMatrix_rateMatrix h₁.le h₂.le
@@ -1213,8 +1239,9 @@ variable {b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â q₁₂ q₂₁ x₀ : ℝ}
 include h h₁ h₂
 
 -- **Finite expected hitting time of `a₁` from below.**
-theorem lintegral_hitTime_lt_top (hx₀ : x₀ ∈ Ico (0 : ℝ) a₁) (i : Fin 2) :
-    ∫⁻ ω, hitTime (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) a₁ ∂switchingMeasure q₁₂ q₂₁ < ∞ := by
+private theorem lintegral_hittingAfter_lt_top (hx₀ : x₀ ∈ Ico (0 : ℝ) a₁) (i : Fin 2) :
+    ∫⁻ ω, hittingAfter (fun (u : ℝ≥0) ω => switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω u) {a₁} 0 ω
+      ∂switchingMeasure q₁₂ q₂₁ < ∞ := by
   classical
   set hQ := isRateMatrix_rateMatrix h₁.le h₂.le
   obtain ⟨D, hD0, hD⟩ := h.exists_le_flow_μ₂ h.a₁_lt_hat
@@ -1268,7 +1295,8 @@ theorem lintegral_hitTime_lt_top (hx₀ : x₀ ∈ Ico (0 : ℝ) a₁) (i : Fin 
   have hgood := ae_isGoodPath' h₁ h₂ i
   rw [switchingMeasure_eq h₁ h₂] at hgood ⊢
   have hbound : ∀ᵐ ω ∂ctmcInputMeasure hQ,
-      hitTime (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) a₁ ≤ ∑' k, F k ω := by
+      hitENN (fun (u : ℝ≥0) ω => switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω u) {a₁} ω ≤
+        ∑' k, F k ω := by
     filter_upwards [hgood] with ω hω
     have hex : ∃ n, ctmcJumpChain i ω n = 1 ∧
         D ≤ (ctmcHoldingTime (rateMatrix q₁₂ q₂₁) i ω n).toReal := by
@@ -1276,7 +1304,7 @@ theorem lintegral_hitTime_lt_top (hx₀ : x₀ ∈ Ico (0 : ℝ) a₁) (i : Fin 
       exact ⟨n, hk, hDn⟩
     set n := Nat.find hex
     obtain ⟨hkn, hDn⟩ := Nat.find_spec hex
-    refine (h.hitTime_le_jumpTime h₁ h₂ hx₀ hω hD hkn hDn).trans ?_
+    refine (h.hittingAfter_le_jumpTime h₁ h₂ hx₀ hω hD hkn hDn).trans ?_
     refine le_trans ?_ (sum_le_tsum (Finset.range (n + 1)))
     refine Finset.sum_le_sum fun k hk => ?_
     have hkn' : k ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
@@ -1323,7 +1351,10 @@ theorem lintegral_hitTime_lt_top (hx₀ : x₀ ∈ Ico (0 : ℝ) a₁) (i : Fin 
     have e2 : ∀ k : ℕ, (2 * k + 1) / 2 = k := fun k => by omega
     simp only [e1, e2]
     rw [ENNReal.tsum_geometric, two_mul]
-  calc ∫⁻ ω, hitTime (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) a₁ ∂ctmcInputMeasure hQ
+  change ∫⁻ ω, hitENN (fun (u : ℝ≥0) ω => switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω u) {a₁} ω
+    ∂ctmcInputMeasure hQ < ∞
+  calc ∫⁻ ω, hitENN (fun (u : ℝ≥0) ω => switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω u) {a₁} ω
+      ∂ctmcInputMeasure hQ
       ≤ ∫⁻ ω, ∑' k, F k ω ∂ctmcInputMeasure hQ := lintegral_mono_ae hbound
     _ = ∑' k, ∫⁻ ω, F k ω ∂ctmcInputMeasure hQ := by
         refine lintegral_tsum fun k => ?_
@@ -1346,54 +1377,63 @@ section Notions
 
 variable {Ω ι : Type*} [MeasurableSpace Ω]
 
-/-- A family of paths `X x₀ i ω t`, indexed by the initial frequency `x₀` and the initial regime
-`i`, is **regular** under the law `P` when for every `x₀ ∈ (0, 1)`, every `i` and every `T > 0`, the
-event that `inf_{0 ≤ t ≤ T} X(t) = 0` or `sup_{0 ≤ t ≤ T} X(t) = 1` has probability `0`. An infimum
-of values that are not bounded below, or a supremum of values that are not bounded above, is taken
-to be `0`.
+/-- **Regular family of paths.** A family of paths `X x₀ i ω t`, indexed by the initial frequency
+`x₀` and the initial regime `i`, is regular under the law `P` when for every `x₀ ∈ (0, 1)`, every
+`i` and every `T > 0`, the event that `inf_{0 ≤ t ≤ T} X(t) = 0` or `sup_{0 ≤ t ≤ T} X(t) = 1` has
+probability `0`. An infimum of values that are not bounded below, or a supremum of values that are
+not bounded above, is taken to be `0`.
 
-Source: A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Definition 1.2, for a Markov
-process with a switching component that evolves strictly in the unit interval. -/
+Source: introduced here, for the regular processes of A. Y. Vlasic, "Markovian Switching of Mutation
+Rates in Evolutionary Network Dynamics", International Game Theory Review 23(3) (2021) 2150001,
+https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version read),
+Definition 1.2, which is stated there for a Markov process with a switching component, started at
+`(x₀, i)`, that evolves strictly in the unit interval. -/
 def IsRegular (X : ℝ → ι → Ω → ℝ → ℝ) (P : Measure Ω) : Prop :=
   ∀ x₀ ∈ Ioo (0 : ℝ) 1, ∀ i, ∀ T, 0 < T →
     P {ω | sInf (X x₀ i ω '' Icc 0 T) = 0 ∨ sSup (X x₀ i ω '' Icc 0 T) = 1} = 0
 
-/-- A family of paths `X x₀ i ω t` with regimes `R i ω t` is **recurrent with respect to `D × J`**
-under the law `P` when it is regular (`IsRegular`), `D` is a nonempty proper subset of `[0, 1]`, and
-from every initial frequency `x₀ ∈ (0, 1) \ D` and every initial regime `i`, almost surely
-`X(t) ∈ D` and `R(t) ∈ J` at some time `t ≥ 0`.
+/-- **Recurrence with respect to `D × J`.** A family of paths `X x₀ i ω t` with regimes `R i ω t` is
+recurrent with respect to `D × J` under the law `P` when it is regular (`IsRegular`), `D` is a
+nonempty proper subset of `[0, 1]`, and from every initial frequency `x₀ ∈ (0, 1) \ D` and every
+initial regime `i`, almost surely `X(t) ∈ D` and `R(t) ∈ J` at some time `t ≥ 0`.
 
-Source: A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Definition 1.2, for
-`U = D × J` with `D ⊊ [0, 1]` nonempty and initial conditions in `Dᶜ × I`, for a Markov process with
-a switching component that evolves strictly in the unit interval; there a process that is not
-recurrent is called transient. -/
+Source: introduced here, for the recurrence with respect to `U = D × J` of A. Y. Vlasic, "Markovian
+Switching of Mutation Rates in Evolutionary Network Dynamics", International Game Theory Review
+23(3) (2021) 2150001, https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1
+(the version read), Definition 1.2, which is stated there for a Markov process with a switching
+component that evolves strictly in the unit interval, with `D ⊊ [0, 1]` nonempty and the initial
+conditions in `Dᶜ × I`; there a process that is not recurrent is called transient. -/
 def IsRecurrentWRT (X : ℝ → ι → Ω → ℝ → ℝ) (R : ι → Ω → ℝ → ι) (P : Measure Ω) (D : Set ℝ)
     (J : Set ι) : Prop :=
   IsRegular X P ∧ D.Nonempty ∧ D ⊂ Icc 0 1 ∧
     ∀ x₀ ∈ Ioo (0 : ℝ) 1 \ D, ∀ i, ∀ᵐ ω ∂P, ∃ t, 0 ≤ t ∧ X x₀ i ω t ∈ D ∧ R i ω t ∈ J
 
-/-- A family of paths `X` with regimes `R` is **positive recurrent with respect to `D × J`** under
-the law `P` when it is recurrent with respect to `D × J` (`IsRecurrentWRT`) and `D` is a nonempty
-proper subset of `[0, 1]`.
+/-- **Positive recurrence with respect to `D × J`.** A family of paths `X` with regimes `R` is
+positive recurrent with respect to `D × J` under the law `P` when it is recurrent with respect to
+`D × J` (`IsRecurrentWRT`) and `D` is a nonempty proper subset of `[0, 1]`.
 
-Source: A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Definition 1.2. -/
+Source: introduced here, for the positive recurrence of A. Y. Vlasic, "Markovian Switching of
+Mutation Rates in Evolutionary Network Dynamics", International Game Theory Review 23(3) (2021)
+2150001, https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version
+read), Definition 1.2, which is stated there for a Markov process with a switching component that
+evolves strictly in the unit interval, recurrent with respect to `U = D × J` with `D` a nonempty
+proper subset of the unit interval. -/
 def IsPositiveRecurrentWRT (X : ℝ → ι → Ω → ℝ → ℝ) (R : ι → Ω → ℝ → ι) (P : Measure Ω)
     (D : Set ℝ) (J : Set ι) : Prop :=
   IsRecurrentWRT X R P D J ∧ D.Nonempty ∧ D ⊂ Icc 0 1
 
-/-- A point `a` is **stochastically stable** for a family of paths `X x₀ i ω t` under the law `P`,
-approached from initial frequencies in `S`, when, as `x₀ → a` within `S`, for every `ε > 0` and
-every initial regime `i` the probability that `|X(t) - a| > ε` at some time `t ≥ 0` tends to `0`
-(stability in probability), and for every `i` the probability that `X(t) → a` tends to `1`. The
-point is stochastically unstable when it is not stochastically stable.
+/-- **Stochastically stable point.** A point `a` is stochastically stable for a family of paths
+`X x₀ i ω t` under the law `P`, approached from initial frequencies in `S`, when, as `x₀ → a` within
+`S`, for every `ε > 0` and every initial regime `i` the probability that `|X(t) - a| > ε` at some
+time `t ≥ 0` tends to `0` (stability in probability), and for every `i` the probability that
+`X(t) → a` tends to `1`. The point is stochastically unstable when it is not stochastically stable.
 
-Source: A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Definition 1.4, for the
-stationary point `0` of a Markov process with a switching component in the unit interval, with
-`x₀ → 0` and the event `sup_{t ≥ 0} X(t) > ε`. -/
+Source: introduced here, for the stability in probability and the stochastic stability of A. Y.
+Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics", International Game
+Theory Review 23(3) (2021) 2150001, https://doi.org/10.1142/S0219198921500018; numbering of
+arXiv:2005.00900v1 (the version read), Definition 1.4, which is stated there for the stationary
+point `0` of a Markov process with a switching component in the unit interval, with `x₀ → 0` and the
+event `sup_{t ≥ 0} X(t) > ε`. -/
 def IsStochasticallyStable (X : ℝ → ι → Ω → ℝ → ℝ) (P : Measure Ω) (a : ℝ) (S : Set ℝ) :
     Prop :=
   (∀ ε, 0 < ε → ∀ i,
@@ -1404,28 +1444,20 @@ end Notions
 
 /-! ### Almost sure dynamics -/
 
-theorem hitTime_congr {x y : ℝ → ℝ} {a b : ℝ} (hxy : ∀ t, 0 ≤ t → (y t = b ↔ x t = a)) :
-    hitTime y b = hitTime x a := by
-  unfold hitTime
-  refine iInf_congr fun t => ?_
-  by_cases ht : 0 ≤ t
-  · simp only [ht, true_and, hxy t ht]
-  · simp only [ht, false_and]
-
 namespace IsFixedPointConfig
 
 variable {b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â q₁₂ q₂₁ x₀ : ℝ}
   (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â) (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁)
 include h h₁ h₂
 
-theorem switchedPath_eq_one_sub_mirror (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2)
+private theorem switchedPath_eq_one_sub_mirror (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2)
     (ω : ℕ → (Fin 2 → Fin 2) × ℝ) {t : ℝ} (ht : 0 ≤ t) :
     switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t =
       1 - switchedPath b₂ b₁ μ₁ μ₂ q₁₂ q₂₁ (1 - x₀) i ω t := by
   rw [switchedPath_one_sub h₁ h₂ h.μ₁_mem h.μ₂_mem hx₀ ht]; ring
 
 -- From `(a₁, â)`, for `â ≤ a₂`, the path stays in `(a₁, â)` almost surely.
-theorem ae_forall_mem_Ioo_of_mem (hha2 : â ≤ a₂) (hx₀ : x₀ ∈ Ioo a₁ â) (i : Fin 2) :
+private theorem ae_forall_mem_Ioo_of_mem (hha2 : â ≤ a₂) (hx₀ : x₀ ∈ Ioo a₁ â) (i : Fin 2) :
     ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁, ∀ t, 0 ≤ t →
       switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t ∈ Ioo a₁ â := by
   filter_upwards [ae_isGoodPath' h₁ h₂ i] with ω hω t ht
@@ -1435,7 +1467,7 @@ theorem ae_forall_mem_Ioo_of_mem (hha2 : â ≤ a₂) (hx₀ : x₀ ∈ Ioo a₁
 
 -- For `b₁ < b₂`, from `[0, 1]`, the path is almost surely in `(a₁, â)` from some time on, and
 -- in every `(c, d)` with `a₁ ≤ c < d ≤ â` at arbitrarily large times.
-theorem ae_trapped_recurrent (hb : b₁ < b₂) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2) :
+private theorem ae_trapped_recurrent (hb : b₁ < b₂) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2) :
     ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁,
       (∃ T₀, ∀ t, T₀ ≤ t → switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t ∈ Ioo a₁ â) ∧
       ∀ c d, a₁ ≤ c → c < d → d ≤ â → ∀ T₀, ∃ t, T₀ ≤ t ∧
@@ -1448,7 +1480,7 @@ theorem ae_trapped_recurrent (hb : b₁ < b₂) (hx₀ : x₀ ∈ Icc (0 : ℝ) 
     fun c d hc hcd hd T₀ => h.frequently_mem_Ioo h₁ h₂ hha2 hx₀ hω hn hc hcd hd T₀⟩
 
 -- For `b₂ < b₁`, from `(â, a₃)`, the path stays in `(â, a₃)` almost surely.
-theorem ae_forall_mem_Ioo_of_mem_of_gt (hb : b₂ < b₁) (hx₀ : x₀ ∈ Ioo â a₃) (i : Fin 2) :
+private theorem ae_forall_mem_Ioo_of_mem_of_gt (hb : b₂ < b₁) (hx₀ : x₀ ∈ Ioo â a₃) (i : Fin 2) :
     ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁, ∀ t, 0 ≤ t →
       switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t ∈ Ioo â a₃ := by
   have h2h := (h.a₂_lt_hat_and_hat_lt_a₃ hb).1
@@ -1462,7 +1494,7 @@ theorem ae_forall_mem_Ioo_of_mem_of_gt (hb : b₂ < b₁) (hx₀ : x₀ ∈ Ioo 
 
 -- For `b₂ < b₁`, from `[0, 1]`, the path is almost surely in `(â, a₃)` from some time on, and
 -- in every `(c, d)` with `â ≤ c < d ≤ a₃` at arbitrarily large times.
-theorem ae_trapped_recurrent_of_gt (hb : b₂ < b₁) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2) :
+private theorem ae_trapped_recurrent_of_gt (hb : b₂ < b₁) (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2) :
     ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁,
       (∃ T₀, ∀ t, T₀ ≤ t → switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t ∈ Ioo â a₃) ∧
       ∀ c d, â ≤ c → c < d → d ≤ a₃ → ∀ T₀, ∃ t, T₀ ≤ t ∧
@@ -1480,14 +1512,14 @@ theorem ae_trapped_recurrent_of_gt (hb : b₂ < b₁) (hx₀ : x₀ ∈ Icc (0 :
     exact ⟨by linarith [hX.2], by linarith [hX.1]⟩
 
 -- From `[0, 1]`, the path almost surely does not tend to `a₁`.
-theorem ae_not_tendsto_a₁ (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2) :
+private theorem ae_not_tendsto_a₁ (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2) :
     ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁,
       ¬Tendsto (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) atTop (𝓝 a₁) := by
   filter_upwards [ae_isGoodPath' h₁ h₂ i] with ω hω
   exact h.not_tendsto_a₁ h₁ h₂ hx₀ hω
 
 -- From `[0, 1]`, the path almost surely does not tend to `a₃`.
-theorem ae_not_tendsto_a₃ (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2) :
+private theorem ae_not_tendsto_a₃ (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2) :
     ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁,
       ¬Tendsto (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) atTop (𝓝 a₃) := by
   have hx₀' : 1 - x₀ ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hx₀.2], by linarith [hx₀.1]⟩
@@ -1498,7 +1530,7 @@ theorem ae_not_tendsto_a₃ (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) (i : Fin 2) :
   rw [h.switchedPath_eq_one_sub_mirror h₁ h₂ hx₀ i ω ht]; ring
 
 -- From `(0, 1)`, the path stays in `(0, 1)` almost surely.
-theorem ae_forall_mem_Ioo_zero_one (hx₀ : x₀ ∈ Ioo (0 : ℝ) 1) (i : Fin 2) :
+private theorem ae_forall_mem_Ioo_zero_one (hx₀ : x₀ ∈ Ioo (0 : ℝ) 1) (i : Fin 2) :
     ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁, ∀ t, 0 ≤ t →
       switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t ∈ Ioo (0 : ℝ) 1 := by
   filter_upwards [ae_isGoodPath' h₁ h₂ i] with ω hω t ht
@@ -1506,7 +1538,7 @@ theorem ae_forall_mem_Ioo_zero_one (hx₀ : x₀ ∈ Ioo (0 : ℝ) 1) (i : Fin 2
     (show stateAtJump b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω 0 ∈ Ioo (0 : ℝ) 1 from hx₀)
     (by rw [jumpTime_zero]; exact ht)
 
-theorem isRegular :
+private theorem isRegular :
     IsRegular (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁) (switchingMeasure q₁₂ q₂₁) := by
   intro x₀ hx₀ i T hT
   rw [measure_eq_zero_iff_ae_notMem]
@@ -1533,8 +1565,8 @@ variable {b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â q₁₂ q₂₁ : ℝ}
 
 /-- **Repulsion from the boundary.** In the fixed-point configuration (`IsFixedPointConfig`), for
 all switching rates `q₁₂, q₂₁ > 0` and every initial regime:
-* from `x₀ ∈ [0, a₁)` the hitting time (`hitTime`) of `a₁` has finite expectation, and from
-  `x₀ ∈ (a₃, 1]` so does the hitting time of `a₃`;
+* from `x₀ ∈ [0, a₁)` the hitting time `inf {t ≥ 0 : x(t) = a₁}` (`∞` when there is none) has finite
+  expectation, and from `x₀ ∈ (a₃, 1]` so does the hitting time of `a₃`;
 * from every `x₀ ∈ [0, 1]`, almost surely `x(t)` tends neither to `a₁` nor to `a₃`; `a₁`, approached
   from above, and `a₃`, approached from below, are not stochastically stable
   (`IsStochasticallyStable`);
@@ -1543,18 +1575,21 @@ all switching rates `q₁₂, q₂₁ > 0` and every initial regime:
 * from `x₀ ∈ [0, 1]`, the expectation of `x(t)^p` is at most `1` for every `p ∈ ℕ` and `t ≥ 0`, and
   for every `ε > 0` there is a compact set `K` with `P(x(t) ∈ K) ≥ 1 - ε` for all `t ≥ 0`.
 
-Source: A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Lemmas 3.1–3.4, Remark 3.5,
-Proposition 3.6 and Corollary 3.7, for the process `Y(t) = (x(t), r(t))` of Section 2.2 with
-`μ₁ < μ_c < μ₂`, with the hitting times from `(0, a₁)` and `(a₃, 1)` and the instability of `a₁`
-from above and of `a₃` from below; the starts `0` and `1` and the absence of convergence to `a₁` and
-to `a₃` from every start are derived here. -/
+Source: A. Y. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
+International Game Theory Review 23(3) (2021) 2150001, https://doi.org/10.1142/S0219198921500018;
+numbering of arXiv:2005.00900v1 (the version read), Lemmas 3.1–3.4, Remark 3.5, Proposition 3.6 and
+Corollary 3.7, for the process `Y(t) = (x(t), r(t))` of Section 2.2 with `μ₁ < μ_c < μ₂`, with the
+hitting times from `(0, a₁)` and `(a₃, 1)` and the instability of `a₁` from above and of `a₃` from
+below; the starts `0` and `1` and the absence of convergence to `a₁` and to `a₃` from every start
+are derived here. -/
 theorem boundary_repulsion (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â) (h₁ : 0 < q₁₂)
     (h₂ : 0 < q₂₁) :
-    (∀ x₀ ∈ Ico (0 : ℝ) a₁, ∀ i, ∫⁻ ω, hitTime (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) a₁
-      ∂switchingMeasure q₁₂ q₂₁ < ∞) ∧
-    (∀ x₀ ∈ Ioc a₃ 1, ∀ i, ∫⁻ ω, hitTime (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) a₃
-      ∂switchingMeasure q₁₂ q₂₁ < ∞) ∧
+    (∀ x₀ ∈ Ico (0 : ℝ) a₁, ∀ i, ∫⁻ ω,
+      hittingAfter (fun (u : ℝ≥0) ω => switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω u) {a₁} 0 ω
+        ∂switchingMeasure q₁₂ q₂₁ < ∞) ∧
+    (∀ x₀ ∈ Ioc a₃ 1, ∀ i, ∫⁻ ω,
+      hittingAfter (fun (u : ℝ≥0) ω => switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω u) {a₃} 0 ω
+        ∂switchingMeasure q₁₂ q₂₁ < ∞) ∧
     (∀ x₀ ∈ Icc (0 : ℝ) 1, ∀ i, ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁,
       ¬Tendsto (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) atTop (𝓝 a₁) ∧
       ¬Tendsto (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω) atTop (𝓝 a₃)) ∧
@@ -1577,18 +1612,19 @@ theorem boundary_repulsion (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a�
   have hzero₃ : ∀ x₀ ∈ Icc (0 : ℝ) 1, switchingMeasure q₁₂ q₂₁
       {ω | Tendsto (switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ 0 ω) atTop (𝓝 a₃)} = 0 := fun x₀ hx₀ =>
     measure_eq_zero_iff_ae_notMem.2 (h.ae_not_tendsto_a₃ h₁ h₂ hx₀ 0)
-  refine ⟨fun x₀ hx₀ i => h.lintegral_hitTime_lt_top h₁ h₂ hx₀ i, fun x₀ hx₀ i => ?_,
+  refine ⟨fun x₀ hx₀ i => h.lintegral_hittingAfter_lt_top h₁ h₂ hx₀ i, fun x₀ hx₀ i => ?_,
     fun x₀ hx₀ i => (h.ae_not_tendsto_a₁ h₁ h₂ hx₀ i).and (h.ae_not_tendsto_a₃ h₁ h₂ hx₀ i),
     ?_, ?_, fun x₀ hx₀ i => h.ae_forall_mem_Ioo_zero_one h₁ h₂ hx₀ i, h.isRegular h₁ h₂,
     fun x₀ hx₀ i p t ht => ?_, fun x₀ hx₀ i ε _ => ⟨Icc 0 1, isCompact_Icc, fun t ht => ?_⟩⟩
   · -- the mirror of the hitting time bound
     have hx₀' : x₀ ∈ Icc (0 : ℝ) 1 := ⟨h.a₁_nonneg.trans ((h.a₁_lt_a₂.trans h.a₂_lt_a₃).le.trans
       hx₀.1.le), hx₀.2⟩
-    have hm := h.mirror.lintegral_hitTime_lt_top h₁ h₂ (x₀ := 1 - x₀)
+    have hm := h.mirror.lintegral_hittingAfter_lt_top h₁ h₂ (x₀ := 1 - x₀)
       ⟨by linarith [hx₀.2], by linarith [hx₀.1]⟩ i
     refine lt_of_eq_of_lt (lintegral_congr fun ω => ?_) hm
-    refine (hitTime_congr fun t ht => ?_).symm
-    rw [switchedPath_one_sub h₁ h₂ h.μ₁_mem h.μ₂_mem hx₀' ht]
+    refine hittingAfter_congr fun r => ?_
+    rw [Set.mem_singleton_iff, Set.mem_singleton_iff,
+      switchedPath_one_sub h₁ h₂ h.μ₁_mem h.μ₂_mem hx₀' r.coe_nonneg]
     constructor <;> intro e <;> linarith
   · rintro ⟨-, hlim⟩
     have hev : (fun x₀ => switchingMeasure q₁₂ q₂₁
@@ -1620,7 +1656,7 @@ theorem boundary_repulsion (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a�
     exact tsub_le_self
 
 -- MAIN2
-theorem invariant_recurrent_of_lt (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â)
+private theorem invariant_recurrent_of_lt (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â)
     (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hb : b₁ < b₂) :
     (∀ x₀ ∈ Ioo a₁ â, ∀ i, ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁,
       (∀ t, 0 ≤ t → switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t ∈ Ioo a₁ â) ∧
@@ -1645,7 +1681,7 @@ theorem invariant_recurrent_of_lt (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ 
     exact ⟨t, ht, hX, mem_univ _⟩
 
 -- MAIN2'
-theorem invariant_recurrent_of_gt (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â)
+private theorem invariant_recurrent_of_gt (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â)
     (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hb : b₂ < b₁) :
     (∀ x₀ ∈ Ioo â a₃, ∀ i, ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁,
       (∀ t, 0 ≤ t → switchedPath b₁ b₂ μ₁ μ₂ q₁₂ q₂₁ x₀ i ω t ∈ Ioo â a₃) ∧
@@ -1678,11 +1714,12 @@ for all switching rates `q₁₂, q₂₁ > 0`:
   `(c, d) × {0, 1}` (`IsRecurrentWRT`);
 * if `b₂ < b₁`, the same holds for `(â, a₃)` and its subintervals `(c, d)` with `â ≤ c < d ≤ a₃`.
 
-Source: A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Theorem 3.10 and
-Corollary 3.11, for the process `Y(t) = (x(t), r(t))` of Section 2.2 with `μ₁ < μ_c < μ₂`, which
-state that `x(t)` stays in `(a₁, â)`, or in `(â, a₃)`, and that the process is recurrent there; the
-visits at arbitrarily large times are derived here. -/
+Source: A. Y. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
+International Game Theory Review 23(3) (2021) 2150001, https://doi.org/10.1142/S0219198921500018;
+numbering of arXiv:2005.00900v1 (the version read), Theorem 3.10 and Corollary 3.11, for the process
+`Y(t) = (x(t), r(t))` of Section 2.2 with `μ₁ < μ_c < μ₂`, which state that `x(t)` stays in
+`(a₁, â)`, or in `(â, a₃)`, and that the process is recurrent there; the visits at arbitrarily large
+times are derived here. -/
 theorem invariant_recurrent (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â) (h₁ : 0 < q₁₂)
     (h₂ : 0 < q₂₁) :
     (b₁ < b₂ →
@@ -1706,11 +1743,12 @@ with `b₁ < b₂`, for all switching rates `q₁₂, q₂₁ > 0`, from every `
 regime, almost surely `x(t) < a₂` for all large `t`; and the family of paths is not recurrent
 (`IsRecurrentWRT`) with respect to `D × J` for any `D ⊆ (a₂, a₃)` and any set `J` of regimes.
 
-Source: derived here. A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network
-Dynamics", arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Theorem 3.12 and
-Corollary 3.13, for the process `Y(t) = (x(t), r(t))` of Section 2.2 with `μ₁ < μ_c < μ₂`, state
-transience from `(a₂, a₂ + ε)` for some `ε > 0` and, for some switching rates, transience in
-`(a₂, a₃)`. -/
+Source: derived here. A. Y. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network
+Dynamics", International Game Theory Review 23(3) (2021) 2150001,
+https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version read),
+Theorem 3.12 and Corollary 3.13, for the process `Y(t) = (x(t), r(t))` of Section 2.2 with
+`μ₁ < μ_c < μ₂`, state transience from `(a₂, a₂ + ε)` for some `ε > 0` and, for some switching
+rates, transience in `(a₂, a₃)`. -/
 theorem transient_of_lt (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â) (h₁ : 0 < q₁₂)
     (h₂ : 0 < q₂₁) (hb : b₁ < b₂) :
     (∀ x₀ ∈ Icc (0 : ℝ) 1, ∀ i, ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁, ∃ T₀, ∀ t, T₀ ≤ t →
@@ -1738,12 +1776,11 @@ surely `x(t) ∈ (a₁, â)` for all large `t` and `x` is in every `(c, d)` with
 arbitrarily large times; and for each such `(c, d)` the family of paths is positive recurrent with
 respect to `(c, d) × {0, 1}` (`IsPositiveRecurrentWRT`).
 
-Source: derived here. A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network
-Dynamics", arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Theorem 3.19, for
-the process `Y(t) = (x(t), r(t))` of Section 2.2 with `μ₁ < μ_c < μ₂`, states positive recurrence
-for the switching rates of Corollary 3.13, and the source's version also states, in
-Proposition 3.17, that for some switching rates the process is recurrent in a subinterval of
-`(a₂ + ε̂, a₃)`. -/
+Source: derived here. A. Y. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network
+Dynamics", International Game Theory Review 23(3) (2021) 2150001,
+https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version read),
+Theorem 3.19, for the process `Y(t) = (x(t), r(t))` of Section 2.2 with `μ₁ < μ_c < μ₂`, states
+positive recurrence for the switching rates of Corollary 3.13. -/
 theorem positive_recurrent_of_lt (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â)
     (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) (hb : b₁ < b₂) :
     (∀ x₀ ∈ Icc (0 : ℝ) 1, ∀ i, ∀ᵐ ω ∂switchingMeasure q₁₂ q₂₁,
@@ -1763,10 +1800,12 @@ theorem positive_recurrent_of_lt (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a
 * from `x₀ ∈ (1/2, 1]`, almost surely `x(t) > 1/2` for all `t ≥ 0`, `x(t) ∈ (1/2, a₃)` for all large
   `t`, and `x` is in every `(1/2, c)` with `c > 1/2` at arbitrarily large times.
 
-Source: derived here. A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network
-Dynamics", arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Theorem 3.21, for
-the process `Y(t) = (x(t), r(t))` of Section 2.2 with `μ₁ < μ_c < μ₂`, states that from `[0, â)` or
-`(â, 1]` the process eventually evolves in `(a₁, â)` or `(â, a₃)` and is recurrent there. -/
+Source: derived here. A. Y. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network
+Dynamics", International Game Theory Review 23(3) (2021) 2150001,
+https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version read),
+Theorem 3.21, for the process `Y(t) = (x(t), r(t))` of Section 2.2 with `μ₁ < μ_c < μ₂`, states that
+from `[0, â)` or `(â, 1]` the process eventually evolves in `(a₁, â)` or `(â, a₃)` and is recurrent
+there. -/
 theorem symmetric_payoffs (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â) (h₁ : 0 < q₁₂)
     (h₂ : 0 < q₂₁) (hb : b₁ = b₂) :
     â = 1 / 2 ∧ a₂ = 1 / 2 ∧
