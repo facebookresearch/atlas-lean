@@ -29117,6 +29117,7 @@
   "WantedExt/Physics/BreitRabiWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Atomic perturbation theory, Zeeman and Stark effects", "folder": "atomic-perturbation-and-zeeman-stark"},
   "WantedExt/Physics/BrewsterAngleWanted": {"to": "Physics/waves-and-acoustics", "title": "Radiation, scattering and refraction"},
   "WantedExt/Physics/BuckleyLeverettCharacteristicsWanted": {"to": "Physics/fluid-mechanics", "title": "Flow in porous media"},
+  "WantedExt/Physics/CardyWeightWanted": {"to": "Physics/quantum-mechanics", "title": "Modular bootstrap"},
   "WantedExt/Physics/CentralPressureLowerBoundWanted": {"to": "Physics/astrophysics", "title": "Stellar structure"},
   "WantedExt/Physics/CircularCouetteFlowWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/ComptonScatteringWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
