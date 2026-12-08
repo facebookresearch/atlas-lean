@@ -11,7 +11,7 @@ $(w, \bar w)$ be a cooperative solution. Then $\bar w_n \le w_n$ for every $n$ (
 With $\varepsilon = 0$ (employees committed never to reveal the records), the second case always applies and no tax is
 paid.
 
-This page states case 1 with a strict inequality where Proposition 2 of the source has "$\le$".
+This page states cases 1 and 3 with strict inequalities ($(1 - \varepsilon)^N < \theta / (1 + \theta)$ and $N > \bar N$) where Proposition 2 of the source has "$\le$" and "$N \ge \bar N$".
 
 Proof: employee $n$'s payoff $y_n$ depends only on $n$'s own pair $(w_n, \bar w_n)$, so changing $\bar w_n$ alone changes no other
 payoff and leaves $\sum_n w_n = W$ and nonnegativity intact. If $\bar w_n > w_n$, lowering $\bar w_n$ to $w_n$ raises $y_n$ by
