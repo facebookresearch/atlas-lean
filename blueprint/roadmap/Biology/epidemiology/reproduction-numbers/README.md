@@ -8,7 +8,6 @@ The basic reproduction number and how it is computed: next-generation matrices a
 - [Vaccination attitude switching in SIR models](vaccination-attitude-switching-in-sir-models/README.md)
 - [Vertical transmission and leaky vaccination](vertical-transmission-and-leaky-vaccination/README.md)
 - [Household reproduction number and threshold](household-reproduction-number-and-threshold/README.md)
-- [Information-dependent vaccination with carriers](information-dependent-vaccination-with-carriers/README.md)
 - [Euler–Lotka equation and the reproduction number](euler-lotka-equation-and-the-reproduction-number/README.md)
 - [Discrete-time next-generation matrix](discrete-time-next-generation-matrix/README.md)
 - [Reporting-fraction bias in reproduction number estimation](reporting-fraction-bias-in-reproduction-number-estimation/README.md)

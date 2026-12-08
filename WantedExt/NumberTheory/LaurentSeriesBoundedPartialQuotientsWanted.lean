@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsLauren
 public import MathlibExt.NumberTheory.LaurentSeriesCloseApproximations
 public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsLasjauniasPartialQuotientBound
 public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsLasjauniasUnboundedPartialQuotientsOfSmall
+public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsBaumSweetXCubicPartialQuotientDegreeLeTwo
 
 namespace MetaMathlibExt
 
@@ -119,18 +120,6 @@ public theorem_wanted ayadi_cubic_boundedPartialQuotients (ℓ : ℕ) (hℓ : 2 
     (hA₀ : A.coeff 0 = 1) (α : LaurentSeries (ZMod 2)) (hdeg : α.order < 0)
     (hroot : laurentInvVar (ZMod 2) ^ ℓ * α ^ 3 + polyToLaurentInv A * α ^ 2 + 1 = 0) :
     LaurentHasBoundedPartialQuotients α
-
-/-- **Baum–Sweet cubic: partial quotients of degree at most 2.** If
-$\alpha \in \mathbb{F}_2((x^{-1}))$ satisfies $x\alpha^3 + \alpha + x = 0$, then every partial
-quotient $b_n$ of $\alpha$, $n \ge 0$, has degree at most $2$ in $x$.
-
-Source: Tuangrat Chaichana, Natthaphong Chitmung, and Vichian Laohakosol, *Certain Algebraic
-Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Article A57,
-Corollary 2 (`integers-2026-A57-cor-2`). -/
-public theorem_wanted baumSweet_x_cubic_partialQuotient_degree_le_two
-    (α : LaurentSeries (ZMod 2))
-    (hroot : laurentInvVar (ZMod 2) * α ^ 3 + α + laurentInvVar (ZMod 2) = 0) :
-    ∀ n : ℕ, ∀ m : ℤ, m < -2 → (laurentPartialQuotient α n).coeff m = 0
 
 end LaurentContinuedFraction
 

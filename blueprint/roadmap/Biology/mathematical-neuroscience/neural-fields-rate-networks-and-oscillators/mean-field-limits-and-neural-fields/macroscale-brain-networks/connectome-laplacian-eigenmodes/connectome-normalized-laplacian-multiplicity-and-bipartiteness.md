@@ -16,7 +16,9 @@ $$
 
 which vanishes for a nonzero vector $x$ if and only if $y_i = -y_j$ across every positive-weight edge with $y \not\equiv 0$; restricting $y$ to a single nontrivial connected component shows this holds if and only if at least one connected component is bipartite.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normalized](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized.md)
 - [Eigenvalues mem Icc](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/eigenvalues-mem-icc.md)
@@ -25,7 +27,7 @@ which vanishes for a nonzero vector $x$ if and only if $y_i = -y_j$ across every
 - [Laplacian eq endpoint](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/laplacian-eq-endpoint.md)
 - [Normalized eigen eq iff](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized-eigen-eq-iff.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Normalized](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized.md)
 - [Eigenvalues mem Icc](../../../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/eigenvalues-mem-icc.md)

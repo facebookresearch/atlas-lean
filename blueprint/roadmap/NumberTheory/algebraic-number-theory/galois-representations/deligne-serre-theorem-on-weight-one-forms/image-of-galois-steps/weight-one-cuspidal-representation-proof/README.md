@@ -17,3 +17,5 @@ representation with the right Frobenius polynomials.
 - [Embedding a completion of a number field into the complex numbers](embedding-a-completion-of-a-number-field-into-the-complex-numbers.md)
 - [A matrix of finite order with trace 2 in characteristic zero is the identity](a-matrix-of-finite-order-with-trace-two-is-the-identity.md)
 - [Lifts of the representations modulo ℓ to characteristic 0](lifts-of-the-representations-mod-l.md)
+- [An eigenvalue of a matrix of finite order is a root of unity](pow-eq-one-of-is-root-charpoly.md)
+- [The characteristic polynomial of a matrix of finite order splits over roots of unity](exists-charpoly-eq-prod-of-pow-eq-one.md)
