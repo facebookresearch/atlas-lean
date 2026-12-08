@@ -17,15 +17,10 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.Algebra.Group.Int.Defs
+public import MathlibExt.GroupTheory.PureSubgroupSharedDefs
 
 @[expose] public section
 
 namespace MathlibExt.GroupTheory.PureSubgroupShared
-
-/-- **Pure subgroups of abelian groups.** A subgroup $B$ of an abelian group $A$ is pure when
-$nA \cap B = nB$ for every integer $n$: for every integer $n$ and every $a \in A$ with
-$na \in B$ there is some $b \in B$ with $nb = na$. -/
-def IsPureSubgroup {A : Type} [AddCommGroup A] (B : AddSubgroup A) : Prop :=
-  ∀ (n : ℤ) (a : A), n • a ∈ B → ∃ b ∈ B, n • b = n • a
 
 end MathlibExt.GroupTheory.PureSubgroupShared
