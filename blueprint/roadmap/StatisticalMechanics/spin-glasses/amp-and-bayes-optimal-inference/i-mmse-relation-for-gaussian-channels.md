@@ -30,14 +30,6 @@ $$
 I(X; Y_\gamma) = \frac{1}{2} \int_{0}^{\gamma} \operatorname{MMSE}(X \mid Y_s)\, ds.
 $$
 
-3. (Matrix / Bayes free-entropy form.) For a symmetric rank-one matrix channel $Y_\lambda = \sqrt{\frac{\lambda}{N}}\, X^* (X^*)^\top + Z$ where $Z$ is a symmetric Gaussian noise matrix with independent entries $Z_{ij} \sim \mathcal{N}(0, 1)$ for $i < j$ and $Z_{ii} \sim \mathcal{N}(0, 2)$ (so $Z / \sqrt{N} \sim \mathrm{GOE}(N)$), counting each off-diagonal entry once (SNR $\lambda / N$) and each diagonal entry with noise variance $2$ (SNR $\lambda / (2N)$) yields
-
-$$
-\frac{d}{d\lambda}\, \biggl(\frac{1}{N} I(X^*; Y_\lambda)\biggr) = \frac{1}{4 N^2}\, \mathbb{E}\Bigl[\bigl\|X^* (X^*)^\top - \mathbb{E}\bigl[X^* (X^*)^\top \mid Y_\lambda\bigr]\bigr\|_F^2\Bigr],
-$$
-
-linking the derivative of the limiting mutual information directly to the asymptotic Bayes-optimal matrix MMSE at every point of differentiability.
-
 ## Depends on
 
 - [Mutual information of a joint probability measure](../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md): mutual information $I(X; Y)$ of a joint probability measure

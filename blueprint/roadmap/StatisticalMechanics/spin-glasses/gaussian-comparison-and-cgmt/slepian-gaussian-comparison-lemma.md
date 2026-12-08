@@ -32,8 +32,6 @@ $$
 \mathbb{E}\Bigl[\max_{1 \le i \le n} X_i\Bigr] \le \mathbb{E}\Bigl[\max_{1 \le i \le n} Y_i\Bigr].
 $$
 
-*Proof idea.* Approximate the indicator $\prod_{i=1}^n \mathbf{1}\{x_i \le t_i\}$ from below and above by smooth product functions $f(x) = \prod_{i=1}^n h_i(x_i)$ with each $h_i : \mathbb{R} \to [0, 1]$ smooth and nonincreasing ($h_i' \le 0$). For every $i \neq j$, $\partial_i \partial_j f(x) = h_i'(x_i) h_j'(x_j) \prod_{k \neq i, j} h_k(x_k) \ge 0$. Applying Kahane's interpolation inequality with $\Sigma^X_{ii} = \Sigma^Y_{ii}$ and $\Sigma^X_{ij} \ge \Sigma^Y_{ij}$ gives $\frac{d}{dt}\mathbb{E}[f(Z(t))] \ge 0$, so $\mathbb{E}[f(X)] \ge \mathbb{E}[f(Y)]$. Passing to the indicator limit yields part 1, and integrating the tail yields part 2.
-
 ## Depends on
 
 - [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): Kahane's Gaussian interpolation identity

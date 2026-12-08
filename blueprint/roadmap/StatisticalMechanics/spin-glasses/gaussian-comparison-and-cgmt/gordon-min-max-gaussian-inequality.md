@@ -30,8 +30,6 @@ $$
 \mathbb{P}\Bigl(\min_{1 \le i \le m} \max_{1 \le j \le n} X_{ij} \ge t\Bigr) \le \mathbb{P}\Bigl(\min_{1 \le i \le m} \max_{1 \le j \le n} Y_{ij} \ge t\Bigr).
 $$
 
-Note the boundary checks: at $m = 1$, parts 1 and 2 reduce to Sudakov–Fernique and Slepian respectively; at $n = 1$, replacing $(X, Y)$ by $(-X, -Y)$ recovers the opposite-direction comparison for $\max_i (-X_{i1}) = -\min_i X_{i1}$.
-
 ## Depends on
 
 - [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): Kahane's Gaussian interpolation inequality

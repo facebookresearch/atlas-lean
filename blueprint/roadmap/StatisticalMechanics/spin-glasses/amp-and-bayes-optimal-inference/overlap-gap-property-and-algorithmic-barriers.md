@@ -18,9 +18,9 @@ $$
 \limsup_{N \to \infty} \mathbb{P}\biggl(\frac{1}{N}\, H_N\bigl(\mathcal{A}_N(G_N);\, G_N\bigr) \ge \mu\biggr) < 1
 $$
 
-(and for branching OGP on mixed $p$-spin glasses, Huang–Sellke (2025, Theorem 1.1) prove that every $L$-Lipschitz algorithm achieves energy at most $\mathrm{ALG}(\xi) + o(1)$, strictly below the zero-temperature ground-state energy $\mathrm{OPT}(\xi) = \lim_{\beta \to \infty} \beta^{-1} \lim_{N \to \infty} F_N(\beta^2 \xi, 0)$ whenever the zero-temperature Parisi measure exhibits an overlap gap).
+(and for branching OGP on mixed even $p$-spin glasses, Huang–Sellke (2025, Theorem 1.1) prove that every $L$-Lipschitz algorithm achieves energy at most $\mathrm{ALG}(\xi) + o(1)$, strictly below the zero-temperature ground-state energy $\mathrm{OPT}(\xi) = \lim_{\beta \to \infty} \beta^{-1} \lim_{N \to \infty} F_N(\beta^2 \xi, 0)$ whenever the zero-temperature Parisi measure exhibits an overlap gap).
 
-3. (Unified picture of statistical-to-computational gaps.) Alongside the low-degree likelihood ratio method and AMP state-evolution spinodals, the OGP provides a rigorous geometric barrier explaining why polynomial-time algorithms stall strictly below information-theoretic and ground-state thresholds in high-dimensional disordered systems.
+3. (Algorithm class.) Part 2 concerns stable algorithms only; for mixed even $p$-spin glasses the class is that of $\tau$-Lipschitz algorithms (Huang–Sellke, arXiv:2110.07847, Theorem 3), which includes gradient descent, approximate message passing and Langevin dynamics run for bounded time.
 
 ## Depends on
 

@@ -22,8 +22,6 @@ $$
 
 where the infimum runs over all random overlap structures $\mathcal{R}$ (in fact, it suffices to restrict to asymptotic Gibbs overlap arrays of the perturbed model).
 
-3. (Bridge from ultrametricity to the Parisi formula.) When $\mathcal{R}$ is a Ruelle probability cascade (whose overlap array is ultrametric), Bolthausen–Sznitman invariance evaluates the right-hand side identically to the Parisi functional $\mathcal{P}(\mu)$, matching Guerra's upper bound and closing the proof of the Parisi formula once ultrametricity of the asymptotic Gibbs overlap array is established.
-
 ## Depends on
 
 - [Free energy of the SK model](../sherrington-kirkpatrick-model/free-energy.md): quenched free energy $F_N = N^{-1}\mathbb{E}\log Z_N$

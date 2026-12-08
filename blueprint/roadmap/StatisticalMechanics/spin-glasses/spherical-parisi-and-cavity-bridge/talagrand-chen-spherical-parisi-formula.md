@@ -2,19 +2,17 @@
 
 The infinite-volume quenched free energy of any mixed spherical $p$-spin model equals the infimum of the Crisanti–Sommers variational functional over all admissible overlap measures on $[0, 1]$, proved via Guerra's spherical interpolation and the Aizenman–Sims–Starr cavity scheme.
 
-Let $\xi(t) = \sum_{p = 2}^{\infty} \beta_p^2 t^p$ be a spherical spin-glass mixture with $\beta_p \ge 0$ and $\xi(1 + \varepsilon) < \infty$ for some $\varepsilon > 0$, let $h \in \mathbb{R}$, and let $H_N(\sigma)$ be the mixed spherical spin-glass Hamiltonian on $S^{N-1}(\sqrt{N})$ with $\mathbb{E}[H_N(\sigma) H_N(\sigma')] = N \xi(\langle \sigma, \sigma'\rangle / N)$. Let $\sigma_N$ denote the uniform probability measure on $S^{N-1}(\sqrt{N})$, and define the quenched free energy
+Let $\xi(t) = \sum_{p = 2}^{\infty} \beta_p^2 t^p$ be a spherical spin-glass mixture with $\beta_p \ge 0$ and $\sum_{p \ge 2} 2^p \beta_p^2 < \infty$, let $h \in \mathbb{R}$, and let $H_N(\sigma)$ be the mixed spherical spin-glass Hamiltonian on $S^{N-1}(\sqrt{N})$ with $\mathbb{E}[H_N(\sigma) H_N(\sigma')] = N \xi(\langle \sigma, \sigma'\rangle / N)$. Let $\sigma_N$ denote the uniform probability measure on $S^{N-1}(\sqrt{N})$, and define the quenched free energy
 
 $$
 F_N(\xi, h) := \frac{1}{N} \mathbb{E}\log \int_{S^{N-1}(\sqrt{N})} \exp\Bigl(H_N(\sigma) + h \sum_{i = 1}^{N} \sigma_i\Bigr)\, d\sigma_N(\sigma).
 $$
 
-**Theorem (Talagrand, 2006, Theorem 1.1; Chen, 2013, Theorem 1.1).** For every mixture $\xi$ with $\xi(1 + \varepsilon) < \infty$ (all mixtures, including odd $p$-spin terms in Chen (2013); even mixtures in Talagrand (2006)) and every external field $h \in \mathbb{R}$, the thermodynamic limit of $F_N(\xi, h)$ exists and equals the infimum of the Crisanti–Sommers spherical Parisi functional over admissible probability measures $\mathcal{M}_0([0, 1])$:
+**Theorem (Talagrand, 2006, Theorem 1.1; Chen, 2013, Theorem 1.1).** For every even mixture $\xi$ and every external field $h \in \mathbb{R}$ (Talagrand, 2006), and for every mixture $\xi$ with $h = 0$ (Chen, 2013, Theorem 1), the thermodynamic limit of $F_N(\xi, h)$ exists and equals the infimum of the Crisanti–Sommers spherical Parisi functional over admissible probability measures $\mathcal{M}_0([0, 1])$:
 
 $$
 \lim_{N \to \infty} F_N(\xi, h) = \inf_{\mu \in \mathcal{M}_0([0, 1])}\, \mathcal{P}_{\mathrm{CS}}(\mu).
 $$
-
-Furthermore, the infimum is attained at a unique minimizing Parisi measure $\mu_* \in \mathcal{M}_0([0, 1])$. For the pure spherical $p$-spin model ($p \ge 3$, $h = 0$) at sufficiently low temperature, $\mu_*$ is $1$-step replica symmetry breaking ($1$-RSB), matching the exact Crisanti–Sommers physics prediction and yielding the ground-state energy $-E_0(p)$ in the zero-temperature limit.
 
 ## Depends on
 
