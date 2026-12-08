@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/HadamardProductCircleBoundWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7d352e282e1cb290c5df46868a861e4c34e4a71855f3a97542178b399e39ab1c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "c8ddbeefcc5a6d40b7ca1a2132b1b30db0237593236d76dc2e542dc49588c52f"}
+  ]
+}
