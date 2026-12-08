@@ -195957,6 +195957,7 @@
 "WantedExt.Chemistry.radiativeLifetime": "70b327eceda885ad",
 "WantedExt.Chemistry.reactionQuotient": "fe018e59bdfef3ec",
 "WantedExt.Chemistry.reactionQuotient_spec": "fbe9bb086203ccdb",
+"WantedExt.Chemistry.regularSolution_convexity_threshold": "4c905898248d876e",
 "WantedExt.Chemistry.rougher_cleaner_recycle": "959416746b6f7af6",
 "WantedExt.Chemistry.sphericalCapillarityFreeEnergy": "83867ca42ccf8440",
 "WantedExt.Chemistry.tangent_plane_stability": "e4a4416e503deb0f",
