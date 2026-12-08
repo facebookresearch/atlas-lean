@@ -4,7 +4,7 @@ In a normal-quotient setting, suppose an unbased CGWH $G$-space $E$ is given wit
 
 ## Proof sketch
 
-Restrict to the closed subgroup H and take its full fixed points; the closed end-pushout becomes the unreduced suspension of E^H. If E^H is empty it is the two poles S^0. Otherwise suspend a contraction of E^H, fixing both poles, to retract to the suspension of one point, an interval. Contract that interval to its basepoint pole. Thus the contraction is based. No existence of E is supplied by this argument.
+Restrict to the closed subgroup H and take its full fixed points; the closed end-pushout becomes the unreduced suspension of E^H. If E^H is empty it is the two poles S^0. Otherwise suspend a contraction of E^H, fixing both poles, to retract to the suspension of one point, an interval. Contract that interval to its basepoint pole. Thus the contraction is based.
 
 ## Depends on
 

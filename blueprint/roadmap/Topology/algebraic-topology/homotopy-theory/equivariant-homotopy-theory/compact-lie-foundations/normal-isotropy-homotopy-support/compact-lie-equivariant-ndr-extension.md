@@ -20,4 +20,5 @@ At $u(x)=y=0$ use $(x,0)$. The branches agree at equality; May's zero-denominato
 
 ## Sources
 
+- David M. Roberts and Danny Stevenson, Simplicial principal bundles in parametrized spaces, New York J. Math. 22 (2016), 405–440 — [published source](https://nyjm.albany.edu/j/2016/22-19p.pdf), §3, Lemma 10 and its proof, p. 414, specialized to the one-point base; the NDR conditions are on p. 411.
 - J. Peter May, A Concise Course in Algebraic Topology, Chicago1999 — [checked source](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), Chapter6 §4 pp45–46, NDR/product-pair criterion and cylinder retraction proof.

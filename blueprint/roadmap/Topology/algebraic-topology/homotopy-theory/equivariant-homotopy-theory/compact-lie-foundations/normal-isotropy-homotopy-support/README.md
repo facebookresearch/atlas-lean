@@ -17,4 +17,4 @@ The G-CW convention is ordinary equivariant CW with a chosen fixed vertex, allow
 - [Normal-isotropy localization of space mapping classes](normal-isotropy-space-homotopy-comparison.md)
 - [Normal-isotropy homotopy-group comparison](normal-isotropy-homotopy-frontier.md)
 
-The [full compact-Lie model frontier](../../equivariant-duality/compact-lie-spectrum-universe-setting.md) and the local homotopy-group comparison stay not ready. Generic CGWH coends, universal-family existence, model recognition, derived comparisons, Wirthmüller and Adams are not established by the space mapping-class theorems.
+See also [the compact-Lie genuine-spectrum universe setting](../../equivariant-duality/compact-lie-spectrum-universe-setting.md).
