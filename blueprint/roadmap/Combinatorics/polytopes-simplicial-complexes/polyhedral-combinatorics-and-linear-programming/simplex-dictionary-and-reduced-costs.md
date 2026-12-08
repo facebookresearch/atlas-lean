@@ -28,13 +28,11 @@ $$
 
 and the **pivot step** replaces $B$ by $B' = (B \setminus \{i\}) \cup \{j\}$, which remains invertible because $d_i > 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Basic points of a linear system](../../../Geometry/convex-geometry/linear-programming/basic-feasible-solutions/is-basic-pt.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
