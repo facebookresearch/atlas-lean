@@ -26235,6 +26235,7 @@
   "WantedExt/Biology/StandardizedRiskDifferenceWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions", "folder": "scale-dependence-of-gene-environment-interactions"},
   "WantedExt/Biology/StarTreeLeafDepthMetaconceptWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Tree balance metaconcepts"},
   "WantedExt/Biology/StateConcatenationWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Parsimony $A_k$-alignments of phylogenetic trees", "folder": "parsimony-k-alignments-of-phylogenetic-trees"},
+  "WantedExt/Biology/StateVariancePartitionWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/StationaryCumulantsWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/StatisticalGenetics/BerksonBiasWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PairwiseCompetitionWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
