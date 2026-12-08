@@ -28,3 +28,5 @@
 - [Itô processes and their quadratic variation](ito-processes-and-their-quadratic-variation.md)
 - [Multidimensional Itô formula and covariation](multidimensional-ito-formula-and-covariation.md)
 - [Tanaka's formula for Brownian motion at a fixed level](tanaka-formula-for-brownian-motion-at-a-fixed-le.md)
+- [Change-of-variables formula for semimartingales with jumps](change-of-variables-formula-for-semimartingales-with-jumps.md)
+- [Semimartingales with jumps](semimartingales-with-jumps/README.md)
