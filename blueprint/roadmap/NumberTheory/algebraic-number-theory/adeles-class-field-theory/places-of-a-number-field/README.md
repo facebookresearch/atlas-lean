@@ -1,5 +1,18 @@
 # Places of a number field
 
+- [Loc Sub](loc-sub.md)
+- [Local Ring](local-ring.md)
+- [Loc Equiv](loc-equiv.md)
+- [Loc Alg Equiv](loc-alg-equiv.md)
+- [Algebra Map coe](algebra-map-coe.md)
+- [Coe mem](coe-mem.md)
+- [Res Equiv](res-equiv.md)
+- [Res Equiv mk](res-equiv-mk.md)
+- [Algebra Map mem maximal Ideal iff](algebra-map-mem-maximal-ideal-iff.md)
+- [Res ZMod Equiv](res-zmod-equiv.md)
+- [Res ZMod Equiv residue](res-zmod-equiv-residue.md)
+- [Finite bad primes](finite-bad-primes.md)
+- [The valuation ring of a number field at a prime, inside `ℂ`](local-ring-properties.md)
 - [Degree-normalized absolute value at a finite place](normalized-absolute-value.md)
 - [Value of the degree-normalized absolute value at a finite place](normalized-absolute-value-apply.md)
 - [Degree-normalized finite absolute value through the prime ideal](normalized-absolute-value-apply-eq-adic.md)
