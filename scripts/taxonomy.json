@@ -31504,6 +31504,7 @@
   "WantedExt/ComputerScience/JarvisMarchWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/KleisliTripleMonadWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
   "WantedExt/ComputerScience/MatroidSecretaryWanted": {"to": "ComputerScience/online-algorithms", "title": "Matroid Secretary Problems"},
+  "WantedExt/ComputerScience/PersistencePropertiesWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Crash safety"},
   "WantedExt/ComputerScience/SparseErrorLPNWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"},
   "WantedExt/ComputerScience/TurnstileStreamWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
   "WantedExt/EarthScience/EventSedimentLoadWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Highway runoff monitoring"},
