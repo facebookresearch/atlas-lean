@@ -25338,6 +25338,7 @@
   "WantedExt/Analysis/HaymanSphericalAreaRatioWanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Spherical area and valence of meromorphic functions"},
   "WantedExt/Analysis/HeatKernelWanted": {"to": "Analysis/partial-differential-equations", "title": "Heat equation"},
   "WantedExt/Analysis/HermanProblem290Wanted": {"to": "Dynamics/low-dimensional-dynamics", "title": "Linearization of circle diffeomorphisms"},
+  "WantedExt/Analysis/HermiteInterpolationErrorWanted": {"to": "Analysis/numerical-analysis", "title": "Polynomial and spline interpolation"},
   "WantedExt/Analysis/HessianEstimatesWanted": {"to": "Analysis/partial-differential-equations", "title": "Hessian estimates for the σ₂ equation"},
   "WantedExt/Analysis/HigherOrderBriotBouquetAMR22Problem1036Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Briot–Bouquet equations"},
   "WantedExt/Analysis/InnerProductSpace/MatchingPursuitWanted": {"to": "Analysis/approximation-theory", "title": "Matching pursuit"},
