@@ -26007,7 +26007,6 @@
   "WantedExt/Combinatorics/ImpartialPebblingGameWanted": {"to": "GameTheory/combinatorial-games", "title": "Impartial pebbling games"},
   "WantedExt/Combinatorics/ImprovedBoundsSunflowerLemmaWanted": {"to": "Combinatorics/extremal-set-theory/intersecting-families", "title": "Sunflower lemma"},
   "WantedExt/Combinatorics/InfinitaryHalesJewettWanted": {"to": "Combinatorics/ramsey-theory/structural-ramsey", "title": "Infinitary Hales–Jewett theorem"},
-  "WantedExt/Combinatorics/InfiniteRamseyWanted": {"to": "Combinatorics/ramsey-theory/structural-ramsey", "title": "Infinite Ramsey theorem"},
   "WantedExt/Combinatorics/JaegerModularOrientationWanted": {"to": "GraphTheory/directed-graphs", "title": "Modular orientations"},
   "WantedExt/Combinatorics/K5FreeTriangleFreeSubsetWanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Ramsey–Turán theory"},
   "WantedExt/Combinatorics/KomlosDiscrepancyWanted": {"to": "Combinatorics/discrepancy-theory", "title": "Komlós conjecture"},
