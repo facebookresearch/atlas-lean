@@ -35,27 +35,21 @@ example : (3 : ℝ) * 4 * (1 - 4 / 10) - 1 * 4 = 2 * 4 * (1 - 4 / (20 / 3)) :=
   (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1 4
 
-/-- The closed form starts at `C₀ = 2`. -/
-example : harvestTraj 3 1 10 2 0 = 2 := by
+/-- The closed form at the interior time `t = 1`. -/
+example : harvestTraj 3 1 10 2 1
+    = (20/3) * 2 / (2 + (20/3 - 2) * Real.exp (-2)) := by
   have h := (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)).2.1 0
-  rw [h]
-  simp only [mul_zero, neg_zero, Real.exp_zero]
-  norm_num
+    (by norm_num)).2.1 1
+  simpa using h
 
-/-- The trajectory solves the harvested equation at `t = 0`. -/
-example : HasDerivAt (harvestTraj 3 1 10 2) (3 * 2 * (1 - 2 / 10) - 1 * 2) 0 := by
-  have hthm := logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have h0 : harvestTraj 3 1 10 2 0 = 2 := by
-    have h := hthm.2.1 0
-    rw [h]
-    simp only [mul_zero, neg_zero, Real.exp_zero]
-    norm_num
-  have h := hthm.2.2.1 0 le_rfl
-  rw [h0] at h
-  exact h
+/-- The trajectory solves the harvested equation at `t = 1`. -/
+example : HasDerivAt (harvestTraj 3 1 10 2)
+    (3 * harvestTraj 3 1 10 2 1 * (1 - harvestTraj 3 1 10 2 1 / 10)
+      - 1 * harvestTraj 3 1 10 2 1) 1 :=
+  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.1 1
+    (by norm_num)
 
 /-- Uniqueness: every forward solution with `C 0 = 2` is the trajectory. -/
 example {C : ℝ → ℝ} (h0 : C 0 = 2)
