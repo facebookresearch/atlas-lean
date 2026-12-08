@@ -33,7 +33,10 @@ The joint loss is the extended-real sum of the real heteroscedastic
 affinity loss `affinityLoss`, over the examples whose affinity label is observed, and the
 presentation terms `presentationTerm` of the examples whose presentation label is observed.
 Each presentation term is a binary cross-entropy in natural-log units and is `∞` at an observed
-label of probability `0`. Extended reals allow negative Gaussian log-density terms. -/
+label of probability `0`. Extended reals allow negative Gaussian log-density terms. The combination
+of the two loss components follows H. Zeng and D. K. Gifford, *DeepLigand* (2019), §2.2
+(doi:10.1093/bioinformatics/btz330). The extended-real endpoint is a convention of this
+definition. -/
 noncomputable def jointAffinityPresentationLoss {Θ X ι : Type*} [Fintype ι]
     (mean : Θ → X → ℝ) (var : Θ → X → ℝ≥0) (presentation : Θ → X → PMF Bool)
     (x : ι → X) (a : ι → Option AffinityLabel) (y : ι → Option Bool) (θ : Θ) : EReal :=
