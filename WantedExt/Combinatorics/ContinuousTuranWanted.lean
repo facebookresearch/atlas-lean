@@ -33,6 +33,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranProjection
 public import MathlibExt.Combinatorics.ContinuousTuranStaircase
 public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 public import MathlibExt.Combinatorics.ContinuousTuran
+public import MathlibExt.Combinatorics.ContinuousTuranInsertRight
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -47,17 +48,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted opx_union_segment_le {P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ} (hmem : (x₀, y₀) ∈ P)
     (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 ≤ c) (hn : 0 < n) :
     opx n (P ∪ Set.Icc x₀ (x₀ + c) ×ˢ {y₀}) ≤ opx n P + c * n
-
-/-- **Adding a point to the right of a pattern.** Let $P \subseteq \mathbb{R}^2$ and let
-$(x_0, y_0) \in P$ be such that every point of $P$ has $x$-coordinate at most $x_0$. Then
-$\operatorname{opx}(n, P \cup \{(x_0 + c, y_0)\}) \le \operatorname{opx}(n, P) + cn$ for all real
-numbers $c > 0$ and $n > 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 2.10
-(`integers-2024-A1-cor-2-10`). -/
-public theorem_wanted opx_insert_point_le {P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ} (hmem : (x₀, y₀) ∈ P)
-    (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 < c) (hn : 0 < n) :
-    opx n (insert (x₀ + c, y₀) P) ≤ opx n P + c * n
 
 /-- **Continuous Turán number of a dilated finite pattern.** Let $P \subseteq \mathbb{R}^2$ be
 finite, and let $c > 0$ and $d$ be real numbers such that any two consecutive distinct
