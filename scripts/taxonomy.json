@@ -27780,6 +27780,7 @@
   "WantedExt/ComputerScience/MSCGraphsWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/ComputerScience/MachineCodeUnderAttackWanted": {"to": "ComputerScience/computer-security", "title": "Control-flow integrity"},
   "WantedExt/ComputerScience/MachineLearning/CalibratedHallucinationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibrated language models"},
+  "WantedExt/ComputerScience/MachineLearning/MultiscaleHedgeWanted": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Fast Swap Regret and Correlated Equilibria"},
   "WantedExt/ComputerScience/MarkedFibonacciHeapWanted": {"to": "ComputerScience/data-structures/heaps", "title": "Fibonacci heap"},
   "WantedExt/ComputerScience/MarkovLogicNetworkWanted": {"to": "ComputerScience/machine-learning/markov-properties-and-structure-learning", "title": "Statistical relational learning and lifted inference", "folder": "statistical-relational-learning-and-lifted-inference"},
   "WantedExt/ComputerScience/MaxTwoSatSemidefiniteRelaxationWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
