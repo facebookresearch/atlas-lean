@@ -2,7 +2,7 @@
 
 The Cramér distance between two laws on the real line is the $L^2$ distance between their cumulative distribution functions. Its maximum over state–action pairs is the metric in which projected categorical operators contract.
 
-For a Borel probability measure $\nu$ on $\mathbb{R}$ let $F_\nu(t) = \nu((-\infty, t])$ be its cumulative distribution function (Mathlib's `ProbabilityTheory.cdf`). The Cramér distance is
+Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets of states and actions. For a Borel probability measure $\nu$ on $\mathbb{R}$ let $F_\nu(t) = \nu((-\infty, t])$ be its cumulative distribution function (Mathlib's `ProbabilityTheory.cdf`). The Cramér distance is
 
 $$\ell_2(\nu_1, \nu_2) = \Bigl( \int_{\mathbb{R}} \bigl(F_{\nu_1}(t) - F_{\nu_2}(t)\bigr)^2 \, dt \Bigr)^{1/2} \in [0, \infty],$$
 
