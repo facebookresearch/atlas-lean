@@ -1,6 +1,7 @@
-# Power2Round, Decompose, HighBits and LowBits
+# Joint rounding with an admissible Decompose radix
 
-For an odd prime `q`, use the
+Fix an odd prime `q` and a positive even
+`α = 2 * γ₂` dividing `q - 1` with `2 * α < q` throughout. Use the
 canonical representative `r.val` in `[0, q)`. Power2Round reconstructs it with radix `2 ^ d`
 and a low part in `(-2 ^ d / 2, 2 ^ d / 2]`, choosing the positive endpoint on a tie.
 The doubled bound below is the interval `(-2 ^ (d - 1), 2 ^ (d - 1)]` for positive `d`
