@@ -18,13 +18,9 @@ For an integer $m \ge 1$, let $\omega = (\omega_1, \dots, \omega_m)$ be uniform 
 
 Non-degenerate sequences ($\liminf \operatorname{Var}(f_n) > 0$) cannot be both noise sensitive and noise stable.
 
-## Depends on
+## Expansion
 
-- [Noise stability](../../../Combinatorics/boolean-functions/majority-is-least-stable-conjecture/noise-stability.md)
-
-## Proof depends on
-
-- [Noise stability](../../../Combinatorics/boolean-functions/majority-is-least-stable-conjecture/noise-stability.md)
+For sign-valued outputs the [noise covariance](noise-covariance.md) and the [disagreement probability](noise-disagreement-probability.md) describe the two limits. Passing from the sign encoding to the zero-one encoding divides both covariance and variance by four, without changing the disagreement event. See also [noise stability](../../../Combinatorics/boolean-functions/majority-is-least-stable-conjecture/noise-stability.md).
 
 ## Sources
 
