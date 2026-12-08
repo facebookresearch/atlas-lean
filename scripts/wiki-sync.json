@@ -52724,6 +52724,7 @@
 "Cslib.ProgramLogic.VerificationCommands.Outcome": "6ea6173bd7c55584",
 "Cslib.ProgramLogic.VerificationCommands.Store": "330de11396dfc7fb",
 "Cslib.ProgramLogic.VerificationCommands.executionSemantics": "a63f5659031183ca",
+"Cslib.ProgramSynthesis.ICE.iceSampleAndConsistency": "e619fe6590f19c84",
 "Cslib.QCMAWanted.ma_subset_qcma_subset_qma_wanted": "d434e1897e395769",
 "Cslib.Quantum.queryOracle": "4309b8d04036797b",
 "Cslib.Quantum.queryOracle_apply": "d700e96eed801069",
