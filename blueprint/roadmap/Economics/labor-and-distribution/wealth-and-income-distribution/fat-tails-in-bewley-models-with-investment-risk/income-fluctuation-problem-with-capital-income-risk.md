@@ -14,11 +14,13 @@ The gross returns $R_t$ and earnings $y_t$ are independent of each other and i.i
 
 The *problem without earnings* is the same problem with $y_t = 0$. The *wealth accumulation equation* under a consumption function $c$ is $a_{t+1} = R_{t+1} (a_t - c(a_t)) + y_{t+1}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of random variables and an optimization problem; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
