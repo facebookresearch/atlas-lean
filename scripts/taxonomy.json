@@ -31496,6 +31496,7 @@
   "WantedExt/Biology/TwoTypeGaltonWatsonAntibioticWanted": {"to": "Biology/pharmacokinetics", "title": "Branching-process models of antibiotic killing"},
   "WantedExt/Chemistry/ExcitedStateLifetimeWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Photophysics of molecular emitters"},
   "WantedExt/Chemistry/RegularSolutionConvexityWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Lattice-gas models of intercalation electrodes"},
+  "WantedExt/ComputerScience/BoundedDistanceDecodingWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
   "WantedExt/ComputerScience/DoublePushoutGraphRewritingWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Abstract rewriting systems"},
   "WantedExt/ComputerScience/JarvisMarchWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/KleisliTripleMonadWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
