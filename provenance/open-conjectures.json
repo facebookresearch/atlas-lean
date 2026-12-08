@@ -67,6 +67,39 @@
         ],
         "comparison": "Both variables range over positive natural numbers; Finset.Ico 1 m includes1 and excludes m. The conclusion fixes exponent1 and base3. source_sum gives the shifted range-sum characterization; source_interface checks pair uniqueness. The known (1,3) solution and excluded (0,2) and (2,0) solutions show that the conditions are nonvacuous and both positivity guards matter. The retrieved references state the conjecture, not a proved uniqueness result."
       }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/FermatNumbersCompositeBeyondFour/Statement.lean",
+      "imported_sha256": "b187bc51ffdd90fd6b90cd765e9445c434448c6950247f1b72fe3b3a47071e23",
+      "statements": [
+        "OpenConjectures.NumberTheory.FermatNumbersCompositeBeyondFour.conjecture"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "b82b08faa9006484021c12005ab41287fb2ffb69",
+          "path": "FormalConjectures/Wikipedia/Fermat.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/Wikipedia/Fermat.lean",
+          "sha256": "671b4f5daab627c53fd1b97873b5e3f80ba4fa50588dc65b3490a06ad385c768",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.FermatNumbersCompositeBeyondFour.conjecture"
+        ],
+        "sources": [
+          {
+            "citation": "Wikipedia, Fermat number, revision1387593521, Primality open questions.",
+            "url": "https://en.wikipedia.org/w/index.php?title=Fermat_number&oldid=1387593521"
+          }
+        ],
+        "comparison": "The question is compositeness of every Fermat number with index strictly greater than4, not merely finiteness of the Fermat primes. Nat.fermatNumber n is2^(2^n)+1 and is at least3; composite_characterization proves that non-primality means a proper divisor at least2. source_tail covers exactly indices5+k. F4 is prime and641 divides F5. The cited revision lists this universal tail question as open; the retained book reference is bibliography, not a claim of fresh inspection."
+      }
     }
   ]
 }
