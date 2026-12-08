@@ -22,14 +22,6 @@ where $\hat H^n$ is [Tate cohomology](../../../tate-cohomology-and-the-herbrand-
 $\hat H^n(f)$ is the map Mathlib's `tateCohomology` gives a morphism $f$ of representations of $G$. Their components
 are $k$-linear, and they are natural in $A$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Shapiro's lemma for Tate cohomology](shapiro-s-lemma-for-tate-cohomology.md), for $\mathrm{sh}$
-- [Tate cohomology groups of a finite group](../../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
-  for $\hat H^n$ and its functoriality
-
 ## Sources
 
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
