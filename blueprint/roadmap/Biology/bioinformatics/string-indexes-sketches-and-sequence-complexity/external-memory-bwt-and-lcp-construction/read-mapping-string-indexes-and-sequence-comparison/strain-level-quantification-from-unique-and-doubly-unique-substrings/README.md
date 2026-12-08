@@ -23,4 +23,5 @@ Identification and abundance estimation of closely related microbial genomes fro
 - [Sample size for an L¹ error at most ε (Theorem 1 (ii))](measure-real-sum-abs-abundance-estimate.md)
 - [Error bound for a given number of reads (Theorem 1 (iii))](measure-real-sum-abs-abundance-estimate-2.md)
 - [Sample-size bound for unique-$L$-mer abundance estimation](sample-size-bound-for-unique-l-mer-abundance-estimation.md)
-- [Uniform-coverage integer program for abundance with doubly-unique substrings](uniform-coverage-ilp-for-abundance-with-doubly-unique-substrings.md)
+- [Uniform-coverage ILP for genome abundances](uniform-coverage-ilp-for-genome-abundances.md)
+- [Smallest genome set query A2 is NP-hard](smallest-genome-set-query-a2-is-np-hard.md)
