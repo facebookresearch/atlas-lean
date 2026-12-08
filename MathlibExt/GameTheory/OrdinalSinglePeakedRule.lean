@@ -8,21 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.SocialChoice.OrdinalSinglePeaked
 
 /-!
-# Ordinal single-peaked rules on an interval
+# Single-peaked rules and their properties
 
-Ordinal single-peaked preferences on a closed interval `[a, b]`: a weak order
-with peak `p` under which preference strictly decreases as one moves away from
-`p` on either side, with comparisons across the peak unrestricted. A rule maps
-profiles of such preferences of finitely many agents to points of `[a, b]`; it
-is strategy-proof if no agent obtains a strictly preferred outcome by
-misreporting, unanimous if a common peak is chosen, and Pareto optimal if no
-point is weakly preferred by all and strictly by some. The definitions are
-`MathlibExt.GameTheory.SocialChoice.OrdinalSinglePeaked` and
-`OrdinalSinglePeaked.Rule` (`IsStrategyProof`, `IsUnanimous`, `IsParetoOptimal`).
+On a closed real interval `[a, b]`, an alternative is weakly preferred to every
+alternative under an ordinal single-peaked preference exactly when it is the peak.
+For a rule on `[a, b]` for a finite electorate, strategy-proofness holds exactly when
+no voter strictly prefers the outcome of a profile agreeing with the true profile off
+that voter, unanimity holds exactly when every common-peak profile maps to the common
+peak, and Pareto optimality holds exactly when no alternative is weakly preferred to
+the outcome by all voters and strictly by some voter
+(`MetaMathlibExt.ordinalSinglePeaked_rule_characterization`).
 
 Source: James Schummer and Rakesh V. Vohra, "Mechanism Design without Money",
 in *Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 10, §10.2.
@@ -44,7 +42,7 @@ and strictly by some voter.
 
 Source: James Schummer and Rakesh V. Vohra, "Mechanism Design without Money",
 in *Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 10, §10.2. -/
-public theorem_wanted ordinalSinglePeaked_rule_characterization
+public theorem ordinalSinglePeaked_rule_characterization
     {a b : ℝ} {V : Type*} [Finite V]
     (f : MathlibExt.GameTheory.SocialChoice.OrdinalSinglePeaked.Rule V a b) :
     (∀ (P : MathlibExt.GameTheory.SocialChoice.OrdinalSinglePeaked a b)
@@ -62,6 +60,22 @@ public theorem_wanted ordinalSinglePeaked_rule_characterization
         ¬ ∃ (y : Set.Icc a b),
           (∀ (i : V), (P i).order.le (f P) y) ∧
           (∃ (i : V), (P i).order.lt (f P) y))
+    := by
+  refine ⟨?_, ?_, Iff.rfl, Iff.rfl⟩
+  · intro P x
+    constructor
+    · intro h
+      by_contra hne
+      exact ((P.order.lt_iff_le_not_ge _ _).mp (P.lt_peak hne)).2 (h P.peak)
+    · rintro rfl y
+      rcases eq_or_ne y P.peak with rfl | hy
+      · exact P.order.le_refl _
+      · exact ((P.order.lt_iff_le_not_ge _ _).mp (P.lt_peak hy)).1
+  · constructor
+    · intro h P Q i hPQ
+      exact h P i Q hPQ
+    · intro h P i Q hPQ
+      exact h P Q i hPQ
 
 end
 
