@@ -1,7 +1,6 @@
-# Scottish Book Problem 116(b) fails for arbitrary measurable sets
+# Negation of the measurable-set form of Scottish Book Problem 116(b), as a statement
 
-The measurable-set form
-of Scottish Book Problem 116(b) is false. For $\varphi, \psi$ in a group $G$ and a Boolean
+For $\varphi, \psi$ in a group $G$ and a Boolean
 sequence $c : \mathbb{N} \to \{\mathrm{false}, \mathrm{true}\}$, let $f_{n+1} = \varphi$ if
 $c(n) = \mathrm{false}$ and $f_{n+1} = \psi$ if $c(n) = \mathrm{true}$, and define the successive
 products by $P_0 = 1$ and $P_{n+1} = P_n f_{n+1}$. It is not the case that for every compact
@@ -16,8 +15,7 @@ pair $(\varphi, \psi)$ generates a dense subgroup. For any such pair and any $c$
 of all successive products is countable, hence measurable with $\mu(V_c) = 0$, yet every
 successive product lies in $V_c$, so the proportion equals $1$ for every $N \ge 1$. The set $V$
 may depend on $c$ because it is quantified after $c$, and the only condition on $V$ is
-measurability. The version restricted to sets $V$ whose frontier has measure $0$ is a different
-statement, filed separately in OpenConjectures.
+measurability.
 
 ## Sources
 
