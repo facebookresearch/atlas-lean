@@ -25,8 +25,11 @@ open MathlibExt.Biology.StatisticalGenetics.LDScoreLiability
 open BerryEsseenModel
 open scoped ENNReal NNReal ProbabilityTheory
 
-/-- Covariance in the order target liability, target score, first parent, second parent,
-sibling. The entries `a`, `b`, `c` are pseudo-heritability squared parameters. -/
+/-- The 5 × 5 matrix indexed by target liability, target score, first parent, second parent and
+sibling, in that order, with rows `(1, V, a/2, b/2, c/2)`, `(V, V, V/2, V/2, V/2)`,
+`(a/2, V/2, 1, 0, a/2)`, `(b/2, V/2, 0, 1, b/2)` and `(c/2, V/2, a/2, b/2, 1)`. The entries `a`,
+`b`, `c` are the pseudo-heritability parameters of the first parent, the second parent and the
+sibling. -/
 noncomputable def familyCovariance (V a b c : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   !![1, V, a / 2, b / 2, c / 2;
      V, V, V / 2, V / 2, V / 2;
@@ -48,7 +51,11 @@ noncomputable def scoreMean (S : Matrix (Fin 5) (Fin 5) ℝ) (V s : ℝ) :
     EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 fun i => S (liabilityCoordinate i) 1 / V * s
 
-/-- Only observed relatives contribute threshold events; an empty subset imposes no event. -/
+/-- For a set `R` of observed relatives among the first parent, the second parent and the sibling
+(indices `0`, `1`, `2`), thresholds `T` and statuses `affected`, the set of vectors `x` of the four
+liabilities (target, first parent, second parent, sibling) such that, for every `j` in `R`,
+`T j ≤ x (j + 1)` when `affected j` holds and `x (j + 1) < T j` otherwise. Relatives outside `R`
+impose no condition; for empty `R` the set is the whole space. -/
 def historyEvent (R : Finset (Fin 3)) (T : Fin 3 → ℝ) (affected : Fin 3 → Bool) :
     Set (EuclideanSpace ℝ (Fin 4)) :=
   {x | ∀ j : R, if affected j then T j ≤ x j.val.succ else x j.val.succ < T j}
