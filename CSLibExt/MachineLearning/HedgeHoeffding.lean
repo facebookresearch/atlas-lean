@@ -174,8 +174,11 @@ private lemma hoeffding_core (μ s : ℝ) (hμ : μ ∈ Set.Icc (0 : ℝ) 1)
   have hle : hD μ s ≤ Real.exp (s * μ + s ^ 2 / 8) := hiff hlog
   simpa [hD] using hle
 
-/-- **A round costs weight in proportion to the algorithm's loss, up to `η² / 8`**: for losses in
-`[0, 1]` and `η ≥ 0`, `total' ≤ total * exp (-η * roundLoss + η² / 8)`. -/
+/-- **A round costs weight in proportion to the algorithm's loss, up to $\eta^2 / 8$.** Let
+$n \ge 1$ experts have positive weights $w_i$, let the losses $\ell_i$ of one round lie in $[0, 1]$,
+and let $\eta \ge 0$. After the Hedge update $w_i' = w_i e^{-\eta \ell_i}$, the total weight
+satisfies $\sum_i w_i' \le \left(\sum_i w_i\right) \exp(-\eta \bar\ell + \eta^2/8)$, where
+$\bar\ell = \sum_i w_i \ell_i / \sum_i w_i$ is the algorithm's loss in that round. -/
 theorem total_update_le_hoeffding {η : ℝ} {w ℓ : Fin n → ℝ} (hw : ∀ i, 0 < w i) (hn : 0 < n)
     (hη : 0 ≤ η) (hℓ0 : ∀ i, 0 ≤ ℓ i) (hℓ1 : ∀ i, ℓ i ≤ 1) :
     total (update η w ℓ) ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 8) := by
@@ -204,8 +207,11 @@ theorem total_update_le_hoeffding {η : ℝ} {w ℓ : Fin n → ℝ} (hw : ∀ i
     _ ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 8) :=
         mul_le_mul_of_nonneg_left hcore hW.le
 
-/-- Over `T` rounds with losses in `[0, 1]`, the final total weight is at most
-`total * exp (-η L + T η² / 8)`, where `L` is the algorithm's loss. -/
+/-- **Total weight bound for the Hedge algorithm.** Let $n \ge 1$ experts start from positive
+weights $w_i$, let $\eta \ge 0$, and let a sequence of $T$ rounds have all losses in $[0, 1]$. Then
+the total weight after the $T$ Hedge updates is at most
+$\left(\sum_i w_i\right) \exp(-\eta L + T \eta^2/8)$, where $L$ is the algorithm's cumulative loss
+over the $T$ rounds. -/
 theorem total_weights_le_hoeffding {η : ℝ} (hn : 0 < n) (hη : 0 ≤ η) :
     ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ i, 0 < w i) → Bounded ls →
     total (weights η ls w) ≤ total w * exp (-η * algLoss η ls w + ls.length * (η ^ 2 / 8))

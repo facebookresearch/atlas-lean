@@ -784,8 +784,8 @@ noncomputable def posteriorWeight {α : Type*} {n : ℕ} {U : Fin n → Type*}
     [DecidablePred E] (u : (k : Fin n) → U k) : ℝ :=
   if E (M.solve u) then noiseWeight μ u / M.evidenceProb μ E else 0
 
-/-- The noise weights sum to `1` over the product of the supports of the noise laws: the
-product noise law is a probability distribution. No finiteness of the noise types is needed. -/
+/-- **Product noise weights sum to one.** The noise weights sum to `1` over the product of the
+supports of the noise laws. No finiteness of the noise types is needed. -/
 theorem sum_noiseWeight_eq_one {n : ℕ} {U : Fin n → Type*}
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) :
     ∑ u ∈ Fintype.piFinset (fun j => (μ j).weights.support), noiseWeight μ u = 1 := by
