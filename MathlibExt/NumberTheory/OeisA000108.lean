@@ -5,6 +5,16 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/OEIS/108.lean` (google-deepmind/formal-conjectures, commit
+d16e05aded22b8c467a0a27c14b2311f53185006):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
 module
 
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
@@ -168,7 +178,11 @@ private theorem ordinary_injective (j₁ k₁ j₂ k₂ : ℕ) (hj₁ : 2 ≤ j�
   subst k₂
   rfl
 
-/-- **Catalan Reciprocal Sum frac Part inj holds.** -/
+/-- **Catalan Reciprocal Sum frac Part inj holds.** Let $C_i$ be the $i$-th Catalan number. For
+distinct pairs $(j,k)$ of natural numbers satisfying $0<\min(2,k)\le j\le k$, the rational sums
+$\sum_{i=j}^{k}1/C_i$ have pairwise distinct fractional parts.
+
+Source: Zhi-Wei Sun, OEIS A000108, comment of 24 September 2015. -/
 public theorem catalanReciprocalSum_fracPart_inj_holds : catalanReciprocalSum_fracPart_inj := by
   intro j₁ k₁ j₂ k₂ h₁ h₂ hne he
   obtain ⟨hk₁, hj₁, hjk₁⟩ := h₁
