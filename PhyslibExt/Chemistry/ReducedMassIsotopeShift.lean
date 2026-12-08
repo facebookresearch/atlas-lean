@@ -35,7 +35,7 @@ unique heavier nuclear mass. Only the reduced-mass effect is modeled.
 
 ## ii. Key results
 
-- `WantedExt.Physics.reduced_mass_isotope_shift`: the wavelength ratio law, the
+- `PhyslibExt.Physics.reduced_mass_isotope_shift`: the wavelength ratio law, the
   blue-shift bound, and the converse mass determination.
 
 ## iii. References
