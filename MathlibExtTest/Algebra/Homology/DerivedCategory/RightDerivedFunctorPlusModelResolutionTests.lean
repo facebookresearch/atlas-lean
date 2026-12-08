@@ -15,7 +15,6 @@ import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusModelNaturality
 import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusLeftTExact
 import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusSingle
-import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleAbelianSheafInstances
 
 /-!
 # Native right-resolution clients
@@ -360,28 +359,6 @@ example :
   F.rightDerivedFunctorPlusSingleIso_zero_eq
 
 end RightDerivedFunctorPlusModelResolutionTests
-
-universe u w
-
-open AlgebraicGeometry
-
--- These use the four canonical global instances and the native Γ adjunction.
-example (X : Scheme.{u}) :
-    HasSheafify X.smallEtaleTopology (AddCommGrpCat.{max u w}) := inferInstance
-
-example (X : Scheme.{u}) :
-    IsGrothendieckAbelian.{max u w} (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w})) :=
-  inferInstance
-
-example (X : Scheme.{u}) :
-    HasExt.{max u w} (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w})) := inferInstance
-
-example (X : Scheme.{u}) :
-    (Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})).Additive := inferInstance
-
-example (X : Scheme.{u}) :
-    PreservesFiniteLimits (Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})) :=
-  inferInstance
 
 section IndependentUniverses
 

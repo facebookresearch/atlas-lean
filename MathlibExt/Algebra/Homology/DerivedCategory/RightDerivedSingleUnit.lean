@@ -35,7 +35,7 @@ import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 
 The comparison with ordinary right-derived functors is computed on the
 extended injective resolution. Its degree-zero component carries the
-coefficient-normalized derived unit to the canonical ordinary derived unit.
+singleton unit `F ⟶ H⁰(R⁺F(single 0 -))` to the canonical map `F ⟶ R⁰F`.
 The proof identifies their cycle lifts and homology projections before
 canceling the comparison isomorphisms.
 
@@ -477,7 +477,6 @@ private theorem homotopyExtendHomologyIso_hom_app (L : CochainComplex B ℕ) (n 
       rfl
     have hreplace := congrArg (fun z => 𝟙 _ ≫ z ≫ 𝟙 _ ≫ a ≫ b ≫ c) hmap
     exact hraw.trans (hreplace.trans (by simp only [Category.id_comp]))
-
   exact hstart.trans (hgetter.trans hcomponent)
 
 omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
@@ -746,7 +745,6 @@ private theorem map_resolutionSingleHom_f_zero (M : A) (I : InjectiveResolution 
       HomologicalComplex.single]
     simp only [hNat, Category.id_comp, Category.assoc, Iso.inv_hom_id_assoc,
       Iso.inv_hom_id, Category.comp_id]
-
   have hraw : (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫
       (resolutionSingleHom I).f 0 ≫
       (I.cocomplex.extendXIso embeddingUpNat (i := 0) (i' := 0) hf).hom = I.ι.f 0 := by
@@ -754,7 +752,6 @@ private theorem map_resolutionSingleHom_f_zero (M : A) (I : InjectiveResolution 
     have hcancel := Iso.inv_hom_id_assoc (HomologicalComplex.singleObjXSelf (up ℤ) 0 M)
       (I.ι.f 0)
     exact h.trans hcancel
-
   have hd : d.f 0 ≫ (L.extendXIso embeddingUpNat (i := 0) (i' := 0) hf).hom =
       F.map (I.cocomplex.extendXIso embeddingUpNat (i := 0) (i' := 0) hf).hom :=
     mapExtendIso_inv_f_eq F embeddingUpNat I.cocomplex 0 0 hf
@@ -854,7 +851,6 @@ private theorem toRightDerivedZero_comp_computedComparison_inv (M : A) :
               embeddingUpNat (j := 0) (j' := 0) rfl).hom) := by
         simpa only [Category.assoc] using hsecond
       _ = _ := by simpa only [Category.assoc] using hthird.trans hfourth
-
   have k₄ := (toRightDerivedZero'_eq F M I).symm
   have hkey :
       (singleCyclesHom F M ≫ HomologicalComplex.homologyπ _ 0 ≫
@@ -1218,8 +1214,8 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
 
 namespace RightDerivedFunctorPlusSingle
 
-/-- The degree-zero comparison with ordinary right-derived functors carries
-the coefficient-normalized singleton unit to the ordinary derived unit. -/
+/-- The degree-zero comparison `H⁰(R⁺F(single 0 -)) ≅ R⁰F` carries
+the singleton unit `F ⟶ H⁰(R⁺F(single 0 -))` to `F ⟶ R⁰F`. -/
 theorem singleUnit_comp_rightDerivedIso_inv :
     singleUnit F 0 ≫
         (rightDerivedIso F 0).inv = F.toRightDerivedZero := by

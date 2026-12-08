@@ -29,9 +29,9 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedSingleUnit
 
 An object in degree zero is computed by its chosen injective resolution.
 Extension by zero identifies the ordinary and bounded-below degree conventions.
-The singleton comparison and its normalized unit use one common helper chain.
-In degree zero the comparison carries the unit to the canonical ordinary
-right-derived unit; for a left exact functor it equals the unit-normalized Iso.
+The singleton unit is the natural map `F ⟶ single n ⋙ R⁺F ⋙ Hⁿ` obtained
+from the derived unit and support-degree cohomology identification. In degree
+zero, the singleton comparison carries this unit to `F ⟶ R⁰F`.
 
 ## References
 
@@ -60,8 +60,8 @@ def rightDerivedFunctorPlusSingleIso (n : ℕ) :
       F.rightDerived n :=
   (RightDerivedFunctorPlusSingle.rightDerivedIso F n).symm
 
-/-- The unit on a singleton, normalized on the coefficient object by the
-support-degree cohomology identification. -/
+/-- The natural map `F ⟶ single n ⋙ R⁺F ⋙ Hⁿ` obtained from the derived unit
+on an object concentrated in degree `n` and the support-degree cohomology identification. -/
 def rightDerivedFunctorPlusSingleUnit (n : ℤ) :
     F ⟶ DerivedCategory.Plus.singleFunctor C n ⋙ F.rightDerivedFunctorPlus ⋙
       DerivedCategory.Plus.homologyFunctor D n :=
@@ -109,8 +109,8 @@ theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteL
   have : IsIso (m ≫ b) := IsIso.of_isIso_comp_left a (m ≫ b)
   exact IsIso.of_isIso_comp_right m b
 
-/-- The coefficient-normalized unit in degree zero is an isomorphism
-for a left exact functor. -/
+/-- For a left exact functor, the singleton unit
+`F ⟶ H⁰(R⁺F(single 0 -))` is an isomorphism. -/
 theorem rightDerivedFunctorPlusSingleUnit_zero_isIso [PreservesFiniteLimits F] :
     IsIso (F.rightDerivedFunctorPlusSingleUnit 0) := by
   have : ∀ A, IsIso ((F.rightDerivedFunctorPlusSingleUnit 0).app A) := by
@@ -155,8 +155,8 @@ theorem rightDerivedFunctorPlusSingleUnit_comp_singleZeroIso [PreservesFiniteLim
     ← Category.assoc, F.rightDerivedFunctorPlusSingleUnit_comp_zeroIso,
     Category.id_comp, rightDerivedZeroIsoSelf_inv]
 
-/-- The singleton comparison carries the coefficient-normalized derived unit
-in degree zero to the canonical map to the zeroth ordinary derived functor. -/
+/-- The comparison `H⁰(R⁺F(single 0 -)) ≅ R⁰F` carries the singleton unit
+`F ⟶ H⁰(R⁺F(single 0 -))` to the canonical map `F ⟶ R⁰F`. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusSingleIso_zero_unit :
     F.rightDerivedFunctorPlusSingleUnit 0 ≫

@@ -341,7 +341,7 @@ variable [PreservesFiniteLimits F]
 
 /-- The single object placed in degree `n` has degree-`n` right-derived cohomology
 identified with the underived left-exact functor. The comparison goes through the
-unit-normalized ordinary degree-zero right-derived comparison. -/
+degree-zero comparison induced by the singleton unit, followed by `R⁰F ≅ F`. -/
 def rightDerivedFunctorPlusSingleHomologyIsoSelf (n : ℤ) :
     F.rightDerivedFunctorPlusSingleHomology n ≅ F :=
   F.rightDerivedFunctorPlusSingleHomologyIsoZero n ≪≫
@@ -359,7 +359,7 @@ def rightDerivedFunctorPlusVerticalEdge (n : ℤ) (K : DerivedCategory.Plus C) :
       ((DerivedCategory.Plus.homologyFunctor C n).obj K)
 
 /-- The cohomology edge factors through the lower truncation and the
-unit-normalized single-object comparison. -/
+single-object comparison induced by the singleton unit. -/
 theorem rightDerivedFunctorPlusVerticalEdge_eq (n : ℤ) (K : DerivedCategory.Plus C) :
     F.rightDerivedFunctorPlusVerticalEdge n K =
       (DerivedCategory.Plus.homologyFunctor D n).map

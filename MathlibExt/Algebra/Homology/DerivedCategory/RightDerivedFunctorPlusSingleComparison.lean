@@ -34,8 +34,9 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.TruncGELTSingle
 
 The cohomology of the bounded-below right-derived functor on an object in
 degree zero is computed by its chosen injective resolution, extended from
-natural to integer degrees. The comparison and coefficient-normalized unit
-use the same resolution and the same singleton/localization transports.
+natural to integer degrees. The comparison and the map
+`F ⟶ single n ⋙ R⁺F ⋙ Hⁿ` use the same resolution, the derived unit
+and the support-degree cohomology identification.
 
 ## References
 
