@@ -162,23 +162,24 @@ private theorem fourier_cap_zero {w : ℝ} (hw : 0 ≤ w) :
 private noncomputable def tailBound (w : ℝ) (ξ : ℝ) : ℝ :=
   if ξ = 0 then 0 else 4 * w / (2 * π * ξ) ^ 2 + 4 / |2 * π * ξ| ^ 3
 
+/-- For `ξ ≠ 0`, `tailBound w ξ = (w / π²) · (1 / |ξ|²) + (1 / (2π³)) · (1 / |ξ|³)`. -/
+private theorem tailBound_of_ne_zero (w : ℝ) {ξ : ℝ} (hξ : ξ ≠ 0) :
+    tailBound w ξ = w / π ^ 2 * (1 / |ξ| ^ 2) + 1 / (2 * π ^ 3) * (1 / |ξ| ^ 3) := by
+  have hpi := Real.pi_pos
+  have e1 : (2 * π * ξ) ^ 2 = 4 * π ^ 2 * |ξ| ^ 2 := by rw [sq_abs]; ring
+  have e2 : |2 * π * ξ| = 2 * π * |ξ| := by rw [abs_mul, abs_mul, abs_two, abs_of_pos hpi]
+  simp only [tailBound, hξ, ↓reduceIte]
+  rw [e1, e2]
+  field_simp
+  ring
+
 private theorem tailBound_le (w : ℝ) {ξ : ℝ} (hξ : 1 ≤ |ξ|) :
     tailBound w ξ ≤ (w / π ^ 2 + 1 / (2 * π ^ 3)) * |ξ| ^ (-2 : ℝ) := by
   have hξ0 : ξ ≠ 0 := by rintro rfl; norm_num at hξ
-  have hpi := Real.pi_pos
   have ha : 0 < |ξ| := abs_pos.2 hξ0
-  have e1 : (2 * π * ξ) ^ 2 = 4 * π ^ 2 * |ξ| ^ 2 := by rw [sq_abs]; ring
-  have e2 : |2 * π * ξ| ^ 3 = 8 * π ^ 3 * |ξ| ^ 3 := by
-    rw [abs_mul, abs_mul, abs_two, abs_of_pos hpi]; ring
-  simp only [tailBound, hξ0, ↓reduceIte]
-  rw [e1, e2, Real.rpow_neg ha.le, Real.rpow_two]
   have h3 : |ξ| ^ 2 ≤ |ξ| ^ 3 := pow_le_pow_right₀ hξ (by norm_num)
-  have k1 : 4 * w / (4 * π ^ 2 * |ξ| ^ 2) = w / π ^ 2 * (|ξ| ^ 2)⁻¹ := by field_simp
-  have k2 : 4 / (8 * π ^ 3 * |ξ| ^ 3) ≤ 1 / (2 * π ^ 3) * (|ξ| ^ 2)⁻¹ := by
-    rw [show 4 / (8 * π ^ 3 * |ξ| ^ 3) = 1 / (2 * π ^ 3) * (|ξ| ^ 3)⁻¹ by field_simp; ring]
-    gcongr
-  rw [add_mul]
-  linarith
+  rw [tailBound_of_ne_zero w hξ0, Real.rpow_neg ha.le, Real.rpow_two, ← one_div, add_mul]
+  gcongr
 
 private theorem norm_fourier_cap_le_tailBound {w : ℝ} (hw : 0 ≤ w) {ξ : ℝ} (hξ : ξ ≠ 0) :
     ‖FourierTransform.fourier (cap w) ξ‖ ≤ tailBound w ξ := by
@@ -220,22 +221,13 @@ private noncomputable def zeta3 : ℝ := ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 3
 private theorem tailBound_succ (w : ℝ) (k : ℕ) (s : ℝ) (hs : s = (k : ℝ) + 1 ∨ s = -((k : ℝ) + 1)) :
     tailBound w s =
       w / π ^ 2 * (1 / ((k : ℝ) + 1) ^ 2) + 1 / (2 * π ^ 3) * (1 / ((k : ℝ) + 1) ^ 3) := by
-  have hpi := Real.pi_pos
   have hk : (0 : ℝ) < (k : ℝ) + 1 := by positivity
   have hs0 : s ≠ 0 := by rcases hs with rfl | rfl <;> [exact hk.ne'; exact neg_ne_zero.2 hk.ne']
   have habs : |s| = (k : ℝ) + 1 := by
     rcases hs with rfl | rfl
     · exact abs_of_pos hk
     · rw [abs_neg, abs_of_pos hk]
-  have e1 : (2 * π * s) ^ 2 = 4 * π ^ 2 * ((k : ℝ) + 1) ^ 2 := by
-    rw [← sq_abs, abs_mul, abs_mul, abs_two, abs_of_pos hpi, habs]
-    ring
-  have e2 : |2 * π * s| ^ 3 = 8 * π ^ 3 * ((k : ℝ) + 1) ^ 3 := by
-    rw [abs_mul, abs_mul, abs_two, abs_of_pos hpi, habs]; ring
-  simp only [tailBound, hs0, ↓reduceIte]
-  rw [e1, e2]
-  field_simp
-  ring
+  rw [tailBound_of_ne_zero w hs0, habs]
 
 private theorem hasSum_tailBound {w : ℝ} :
     HasSum (fun n : ℤ => tailBound w n) (w / 3 + zeta3 / π ^ 3) := by
