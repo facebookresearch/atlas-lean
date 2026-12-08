@@ -20,4 +20,5 @@ this excludes an arc junction lying between two differently colored interior fac
 
 ## Sources
 
-- S. Smirnov, *Critical percolation in the plane: conformal invariance, Cardy's formula, scaling limits*, C. R. Acad. Sci. Paris Sér. I Math. 333 (2001), 239–244, https://doi.org/10.1016/S0764-4442(01)01991-7; W. Werner, *Lectures on two-dimensional critical percolation*, IAS/Park City Math. Ser. 16, AMS (2009), §1.2, https://doi.org/10.1090/pcms/016.
+- S. Smirnov, *Critical percolation in the plane: conformal invariance, Cardy's formula, scaling limits*, C. R. Acad. Sci. Paris Sér. I Math. 333 (2001), 239–244, https://doi.org/10.1016/S0764-4442(01)01991-7.
+- W. Werner, *Lectures on two-dimensional critical percolation*, IAS/Park City Math. Ser. 16, AMS (2009), §1.2, https://doi.org/10.1090/pcms/016.

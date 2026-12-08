@@ -33,7 +33,9 @@ noncomputable def sitePoint (δ : ℝ) (s : Site) : ℂ :=
   (δ : ℂ) * ((s.1 : ℂ) + Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) *
     (s.2 : ℂ))
 
-/-- The three sites incident to a honeycomb vertex, using the existing bipartition convention. -/
+/-- The three sites incident to the honeycomb vertex `v = (x, y, side)`, the corners of the
+lattice triangle around it: `(x + 1, y + 1)`, `(x + 1, y)` and `(x, y + 1)` when `side` is true,
+and `(x, y)`, `(x + 1, y)` and `(x, y + 1)` when it is false. -/
 def incidentSites (v : HoneycombVertex) : Finset Site :=
   if v.side then {(v.x + 1, v.y + 1), (v.x + 1, v.y), (v.x, v.y + 1)}
   else {(v.x, v.y), (v.x + 1, v.y), (v.x, v.y + 1)}
@@ -50,7 +52,9 @@ def hexagon (δ : ℝ) (s : Site) : Set ℂ :=
 def region (δ : ℝ) (F : Finset Site) : Set ℂ :=
   {z | ∃ s ∈ F, z ∈ hexagon δ s}
 
-/-- Signed area: a positive value places `z` to the left of the directed segment `u v`. -/
+/-- The cross product `(v - u).re * (z - u).im - (v - u).im * (z - u).re`, twice the signed
+area of the triangle `u v z`: a positive value places `z` to the left of the directed segment
+`u v`. -/
 noncomputable def signedArea (u v z : ℂ) : ℝ :=
   (v - u).re * (z - u).im - (v - u).im * (z - u).re
 
@@ -79,7 +83,8 @@ def FaceAdjacent (s t : Site) : Prop :=
   s ≠ t ∧ ∃ u v : HoneycombVertex, (∃ d : Fin 3, step u d = v) ∧
     s ∈ incidentSites u ∩ incidentSites v ∧ t ∈ incidentSites u ∩ incidentSites v
 
-/-- A face touches the half-open boundary arc consisting of edges with indices in `[lo, hi)`. -/
+/-- The face `s` touches the half-open boundary arc of edges with indices in `[lo, hi)`: `s` is
+the hexagon on the left of some directed edge `c i → c (i + 1)` with `lo ≤ i < hi`. -/
 def TouchesArc (δ : ℝ) (n : ℕ) (c : Fin (n + 3) → HoneycombVertex)
     (lo hi : ℕ) (s : Site) : Prop :=
   ∃ i : Fin (n + 3), lo ≤ i.val ∧ i.val < hi ∧
@@ -114,7 +119,7 @@ def SeparatingEdge (δ : ℝ) (F : Finset Site) (n : ℕ)
   ∃ l r, EdgeSides δ u v l r ∧ (l ∈ F ∨ r ∈ F) ∧
     ¬ BlackSide F n c k ω u v l ∧ BlackSide F n c k ω u v r
 
-/-- A list `γ` of honeycomb vertices is the exploration path when it starts at `c 0`, ends at
+/-- A list `γ` of honeycomb vertices is an exploration path when it starts at `c 0`, ends at
 `c k`, visits no vertex twice, each step is a `SeparatingEdge` (an edge of the domain or its
 boundary with black on its right and white on its left), and every vertex lies in the domain. -/
 def IsExploration (δ : ℝ) (F : Finset Site) (n : ℕ)
@@ -124,7 +129,9 @@ def IsExploration (δ : ℝ) (F : Finset Site) (n : ℕ)
   γ.IsChain (SeparatingEdge δ F n c k ω) ∧
   ∀ v ∈ γ, vertexPoint δ v ∈ region δ F
 
-/-- Critical site percolation: `true` is black and `false` is white. -/
+/-- Critical site percolation: the product measure `StatMech.bernoulliProductMeasure (1 / 2)` on
+colorings `Site → Bool`, with one Bernoulli(1/2) factor per site (mass `1/2` on `true`);
+`true` is black and `false` is white. -/
 noncomputable def criticalLaw : Measure (StatMech.ConfigSpace Site) :=
   StatMech.bernoulliProductMeasure (1 / 2) (by norm_num)
 
@@ -150,10 +157,11 @@ face to have conflicting colors.
 Four cyclically ordered distinct admissible tips specify the complementary crossing arcs;
 this excludes an arc junction lying between two differently colored interior faces.
 
-Sources: S. Smirnov, *Critical percolation in the plane: conformal invariance, Cardy's formula,
+Source: S. Smirnov, *Critical percolation in the plane: conformal invariance, Cardy's formula,
 scaling limits*, C. R. Acad. Sci. Paris Sér. I Math. 333 (2001), 239–244,
-https://doi.org/10.1016/S0764-4442(01)01991-7;
-W. Werner, *Lectures on two-dimensional critical percolation*, IAS/Park City Math. Ser. 16,
+https://doi.org/10.1016/S0764-4442(01)01991-7.
+
+Source: W. Werner, *Lectures on two-dimensional critical percolation*, IAS/Park City Math. Ser. 16,
 AMS (2009), §1.2, https://doi.org/10.1090/pcms/016. -/
 public theorem_wanted criticalSitePercolation_exploration :
     iIndepFun (fun s ω => ω s) criticalLaw ∧
