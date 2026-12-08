@@ -117,7 +117,18 @@ and by its reviewers
   the page's statement or from the library's Lean statement of it, such as a
   `WantedExt` target against Mathlib's `RiemannHypothesis`, the page says which
   statement was proved, unless the two are shown equivalent in Lean or by a
-  settling source. Other unrefereed work (a preprint, report, draft,
+  settling source. A page never says that Lean proves more than it does: it
+  names exactly what the linked declarations prove. A paper accepted but not yet
+  published settles what it proves when its acceptance is public, stated and
+  dated: the authors' statement in the arXiv listing cited at a fixed version,
+  or the journal's own list of accepted papers. The page then says so, as in
+  `The arXiv listing states the paper was accepted to <journal> (arXiv:<id>v<k>, listing read <date>).`,
+  or names the journal's list and the date it was read; it never calls the
+  paper published and takes no preprint note. A consequence settled through
+  such a paper may take a dated status line (below), which cites the source of
+  the implication with its locator, and never says that this library proves it
+  unless a linked declaration does.
+  Other unrefereed work (a preprint, report, draft,
   manuscript, submission under review, online answer, blog post or talk), an
   open wiki such as Wikipedia or nLab, and a problem list such as the Kourovka
   Notebook settle nothing, at any version, though a page may cite them beside a
@@ -1520,12 +1531,12 @@ committed where the build writes or fetches its outputs (`build/`, `site/`,
 `mathlib-graph/` and the like), and so does a `publication.json` or
 `manifest.json` anywhere, in any letter case, file or directory, which can make
 Autoform leave its directory out of the Lean source index. It also lets it run
-when the PR changes the wiki (`blueprint/`), whose pages, annotations and site
-inputs it builds and checks, or one of the two ledgers its checks compare with
-the PR's base commit, the import map `scripts/mathgraph-map.jsonl`
-([The map](mathgraph-import.md#the-map)) and the card move ledger,
-`scripts/card-moves.jsonl` and the fragments of `scripts/card-moves.d/`
-([Move ledger](cards.md#move-ledger)). Only a PR's
+when the PR changes the wiki (`blueprint/`, but modules' sidecars), whose pages,
+annotations and site inputs it builds and checks, or one of the two ledgers its
+checks compare with the PR's base commit, the import map
+`scripts/mathgraph-map.jsonl` ([The map](mathgraph-import.md#the-map)) and the
+card move ledger, `scripts/card-moves.jsonl` and the fragments of
+`scripts/card-moves.d/` ([Move ledger](cards.md#move-ledger)). Only a PR's
 build checks the wiki's moves and card retirements since that base against the
 move ledger, and fails on a Mathlib source link that disagrees with its title:
 `main`'s runs have no base commit and report such a link without failing
@@ -1534,9 +1545,10 @@ move ledger, and fails on a Mathlib source link that disagrees with its title:
 PR with more changed files outside the list, Lean files say, could hide a listed
 file after them. On any other PR, the build's jobs are skipped and
 `test the site scripts` runs the build's unit tests alone, in a few minutes, so
-that PRs that change only Lean library files, `scripts/taxonomy.json` or
-`scripts/wiki-sync.json` do not wait about 50 minutes for the build, while the
-tests that read such files still run: some check the committed taxonomy as the
+that PRs that change only Lean library files, `scripts/taxonomy.json`,
+`scripts/wiki-sync.json` or modules' sidecars (`blueprint/modules/`) do not
+wait about 50 minutes for the build, while the tests that read such files still
+run: some check the committed taxonomy as the
 wiki, the Mathlib layer's strict join and the Mathlib pages read it. A PR that
 changes only Lean library files those tests do not read, provenance and
 documentation skips them too: `scripts/ci_scope.py` lists the four Lean modules
