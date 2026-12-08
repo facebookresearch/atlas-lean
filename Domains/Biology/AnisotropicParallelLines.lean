@@ -151,15 +151,7 @@ private theorem lineConfig_coord1 (n m : ℕ) (j : Fin (n * m)) :
 /-- Each coordinate is bounded by the norm. -/
 private theorem abs_coord_le_norm (d : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
     |d i| ≤ ‖d‖ := by
-  have hsq : d i ^ 2 ≤ ‖d‖ ^ 2 := by
-    have h := EuclideanSpace.real_norm_sq_eq d
-    have hle : d i ^ 2 ≤ ∑ j, d.ofLp j ^ 2 := by
-      apply Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ i)
-    simpa using hle.trans_eq h.symm
-  have hnn : (0 : ℝ) ≤ ‖d‖ := norm_nonneg _
-  have h2 : |d i| ^ 2 ≤ ‖d‖ ^ 2 := by simpa [sq_abs] using hsq
-  have := abs_le_of_sq_le_sq h2 hnn
-  simpa [abs_abs] using this
+  simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le d i
 
 /-- Wrapping is invariant under integer shifts. -/
 private theorem wrap_add_int (t : ℝ) (k : ℤ) :
