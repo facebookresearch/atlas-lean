@@ -31,7 +31,6 @@ public import Mathlib.Order.Filter.Basic
 public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Order.Monotone.Basic
 public import Mathlib.Topology.Basic
-public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.ErdosProblem1102PropertyQDensity
 public import MathlibExt.NumberTheory.ErdosProblem1102SlowSquarefreeTranslates
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -1407,20 +1406,13 @@ private theorem chain_liminf_ge (ch : Chain) :
 
 /-! ### Main theorem -/
 
-/--
-Resolved true: All four formalized targets are proved by van Doorn and Tao (arXiv:2512.01087,
-Theorems 1-3): every sequence with property P has density zero (densityZeroOfP), with the
-density allowed to tend to zero arbitrarily slowly (arbitrarilySlowP); every sequence with
-property Q has upper density at most 6/π^2 (upperDensityQ); and a squarefree sequence with
-property Q has density exactly 6/π^2 (sharpDensityQ). erdosproblems.com/1102 (checked
-2026-10-22) lists the problem as solved; whether 2^n ± 1 or n! ± 1 have property P is open there
-and is not formalized (see gaps). This target holds: Theorem 3: there is an infinite sequence of
-squarefree numbers with property Q and natural density 6/pi^2, i.e. a_j / j -> pi^2/6. Source:
-van Doorn and Tao [vDTa25] (growth rates for P and Q), per erdosproblems.com/1102,
-https://www.erdosproblems.com/1102; W. van Doorn and T. Tao, Growth rates of sequences governed
-by the squarefree properties of its translates, arXiv:2512.01087 (2025),
-https://arxiv.org/abs/2512.01087. Moved from `OpenConjectures/NumberTheory/ErdosProblem1102`.
--/
+/-- **Squarefree sequences with property Q and density `6 / π ^ 2`.** There is a strictly
+increasing sequence `A : ℕ → ℕ` of squarefree numbers whose range has property Q
+(`HasPropertyQ`) and for which `j / A j` tends to `6 / π ^ 2`.
+
+Source: W. van Doorn and T. Tao, *Growth rates of sequences governed by the squarefree
+properties of its translates*, arXiv:2512.01087v2 (2025, preprint), Theorem 3; Erdős Problem
+1102, <https://www.erdosproblems.com/1102>. -/
 public theorem sharpDensityQ_holds : sharpDensityQ := by
   classical
   let ch := buildChain

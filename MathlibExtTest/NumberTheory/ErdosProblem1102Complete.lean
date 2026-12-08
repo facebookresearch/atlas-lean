@@ -24,8 +24,8 @@ example : ∃ A : ℕ → ℕ, StrictMono A ∧ (∀ j, Squarefree (A j)) ∧
     Tendsto (fun j : ℕ ↦ (j / A j : ℝ)) atTop (𝓝 (6 / Real.pi ^ 2)) :=
   sharpDensityQ_holds
 
-/-- Positive test: the witness sequence from `sharpDensityQ_holds` has strictly positive
-terms from index `1` onward and every term is squarefree. -/
+/-- Positive test: the witness sequence from `sharpDensityQ_holds` has `0 < A 1` and
+squarefree terms at indices `0` and `5`. -/
 example : ∃ A : ℕ → ℕ, 0 < A 1 ∧ Squarefree (A 0) ∧ Squarefree (A 5) ∧
     HasPropertyQ (Set.range A) := by
   obtain ⟨A, hmono, hsq, hQ, _⟩ := sharpDensityQ_holds
