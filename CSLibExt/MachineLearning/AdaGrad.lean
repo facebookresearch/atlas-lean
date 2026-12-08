@@ -46,14 +46,14 @@ sides at most `D` has regret at most `√2 D ∑_i √(ε + ∑_{t < T} g t (x t
 
 Rounds count from `t = 0`. A projection onto `K` is a map `proj : E → E` with values in `K` and
 `‖proj y - z‖ ≤ ‖y - z‖` for every `y` and every `z ∈ K`, as in the protocol of projected online
-gradient descent; it need not be `1`-Lipschitz. The step `γ / √S_t` is `0` when `S_t = 0`, by
-Lean's convention `x / 0 = 0`; then every subgradient seen so far is `0` and the step does not
-move the point. Both theorems rest on `sum_inner_le_of_adaptive_steps`, the bound for adaptive
+gradient descent; it need not be `1`-Lipschitz. The step `γ / √S_t` is `0` when `S_t = 0`, with
+`x / 0` read as `0`; then every subgradient seen so far is `0` and the step does not move the
+point. Both theorems rest on `sum_inner_le_of_adaptive_steps`, the bound for adaptive
 projected gradient steps on given points and gradient vectors, applied to AdaGrad-Norm and to
-each coordinate of diagonal AdaGrad. Its per-round inequality is main's `ogd_descent_step` for
-the identity map, followed by the projection inequality; the weighted distance differences
-telescope by `ogd_telescope_le`, since the weights `√S_t / (2γ)` do not decrease; and the sum of
-the `‖c t‖² / √S_t` is bounded by `Real.sum_div_sqrt_prefix_le`.
+each coordinate of diagonal AdaGrad. Its per-round inequality is the library's
+`ogd_descent_step` for the identity map, followed by the projection inequality; the weighted
+distance differences telescope by `ogd_telescope_le`, since the weights `√S_t / (2γ)` do not
+decrease; and the sum of the `‖c t‖² / √S_t` is bounded by `Real.sum_div_sqrt_prefix_le`.
 
 ## References
 
@@ -66,8 +66,8 @@ the `‖c t‖² / √S_t` is bounded by `Real.sum_div_sqrt_prefix_le`.
 * J. Duchi, E. Hazan and Y. Singer, *Adaptive subgradient methods for online learning and
   stochastic optimization*, Journal of Machine Learning Research 12 (2011) 2121–2159, Theorem 5
   and Corollary 6.
-* E. Hazan, *Introduction to Online Convex Optimization*, 2nd ed., MIT Press, 2022 (the version
-  read: arXiv:1909.05207v3), Section 5.6.
+* E. Hazan, *Introduction to Online Convex Optimization*, 2nd ed., MIT Press, 2022; numbering of
+  arXiv:1909.05207v3 (the version read): Section 5.6.
 -/
 
 @[expose] public section
@@ -90,8 +90,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 -- as the gradient step `x t - (γ / √S_t) • c t` it projects, with `S_t = ε + ∑_{s ≤ t} ‖c s‖²`,
 -- then `∑_{t < T} ⟪c t, x t - u⟫ ≤ (D² / (2γ) + γ) √(ε + ∑_{t < T} ‖c t‖²) - γ √ε`. Orabona's
 -- Section 4.2.1 gives the bound `D² / (2 η_T) + (1/2) ∑_t η_t ‖g_t‖²` for nonincreasing steps and
--- its value for the steps (4.3), equation (4.4). It is left undocumented, so that the recorded
--- proof dependencies of the two regret theorems reach the pages of the lemmas it uses.
+-- its value for the steps (4.3), equation (4.4).
 theorem sum_inner_le_of_adaptive_steps (x c : ℕ → E) (u : E) {γ ε D : ℝ} (hγ : 0 < γ)
     (hε : 0 ≤ ε) (hD : ∀ t, ‖x t - u‖ ≤ D)
     (hstep : ∀ t, ‖x (t + 1) - u‖ ≤
@@ -185,8 +184,9 @@ noncomputable def adagradNormState (proj : E → E) (g : ℕ → E → E) (γ ε
 an offset `ε` and a starting point `x0`, the iterates of AdaGrad-Norm are `x 0 = x0` and
 `x (t + 1) = proj (x t - (γ / √S_t) • g t (x t))`, where
 `S_t = ε + ∑_{s ≤ t} ‖g s (x s)‖²` is the offset plus the squared norms of the subgradients
-observed up to round `t`; the step is `0` when `S_t = 0`. This is projected online gradient
-descent with the adaptive steps `η_t = γ / √S_t`.
+observed up to round `t`; the step is `0` when `S_t ≤ 0`, with `x / 0` and the square root of a
+negative number read as `0`. This is projected online gradient descent with the adaptive steps
+`η_t = γ / √S_t`.
 
 Source: introduced here, for the AdaGrad-Norm of R. Ward, X. Wu and L. Bottou, "AdaGrad stepsizes:
 sharp convergence over nonconvex landscapes", Journal of Machine Learning Research 21 (2020) 1–30
@@ -212,9 +212,10 @@ theorem adagradNormState_snd (t : ℕ) :
     rw [sum_range_succ, ← ih]
     rfl
 
--- The update of AdaGrad-Norm.
+-- AdaGrad-Norm starts at `x0`.
 theorem adagradNormIter_zero : adagradNormIter proj g γ ε x0 0 = x0 := rfl
 
+-- The update of AdaGrad-Norm, with the sum `S_t` written out.
 theorem adagradNormIter_succ (t : ℕ) :
     adagradNormIter proj g γ ε x0 (t + 1) =
       proj (adagradNormIter proj g γ ε x0 t -
@@ -325,8 +326,9 @@ noncomputable def diagonalAdaGradState (l r : I → ℝ) (g : ℕ → (I → ℝ
 starting point `x0`, the iterates of diagonal AdaGrad are `x 0 = x0` and, in each coordinate `i`,
 `x (t + 1) i = max (l i) (min (r i) (x t i - γ g t (x t) i / √S_{t,i}))`, where
 `S_{t,i} = ε + ∑_{s ≤ t} g s (x s) i ²` is the offset plus the squares of the `i`-th subgradient
-coordinates observed up to round `t`; the step is `0` when `S_{t,i} = 0`. When `l i ≤ r i`,
-`max (l i) (min (r i) y)` clamps `y` to the interval `[l i, r i]`.
+coordinates observed up to round `t`; the step is `0` when `S_{t,i} ≤ 0`, with `x / 0` and the
+square root of a negative number read as `0`. When `l i ≤ r i`, `max (l i) (min (r i) y)` clamps
+`y` to the interval `[l i, r i]`.
 
 Source: introduced here, for AdaGrad for hyperrectangles of F. Orabona, *A Modern Introduction to
 Online Learning*, lecture notes, arXiv:1912.13213v10 (the version read), Section 4.2.4,
@@ -350,9 +352,10 @@ theorem diagonalAdaGradState_snd (t : ℕ) (i : I) :
     rw [sum_range_succ, ← ih]
     rfl
 
--- The update of diagonal AdaGrad.
+-- Diagonal AdaGrad starts at `x0`.
 theorem diagonalAdaGradIter_zero : diagonalAdaGradIter l r g γ ε x0 0 = x0 := rfl
 
+-- The update of diagonal AdaGrad in each coordinate, with the sum `S_{t,i}` written out.
 theorem diagonalAdaGradIter_succ (t : ℕ) (i : I) :
     diagonalAdaGradIter l r g γ ε x0 (t + 1) i =
       max (l i) (min (r i) (diagonalAdaGradIter l r g γ ε x0 t i -
