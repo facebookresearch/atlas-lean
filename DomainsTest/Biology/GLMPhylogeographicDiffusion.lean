@@ -1,0 +1,139 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Domains.Biology.GLMPhylogeographicDiffusion
+
+/-!
+# Tests for the GLM parameterization of discrete phylogeographic diffusion
+
+Non-vacuity witness on two locations with one included predictor (`β = 1`, predictors zero,
+`μ = 2`): the scaled generator is a rate matrix, its jump rate `0 → 1` is strictly positive,
+its first row sums to zero, and a unit increase of the predictor scales the jump rate `0 → 1`
+by `exp 1`. For a fair-coin prior the inclusion Bayes factor equals the posterior inclusion
+odds; with prior `q = 1/3` it equals the posterior odds divided by the prior odds
+`q / (1 - q) = 1/2`. With predictor value `2` on the ordered pair `(0, 1)` the jump rate
+`0 → 1` is `2 * exp 2`, and a unit increase scales it by `exp 1`.
+-/
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory
+
+namespace DomainsTest.Biology.GLMPhylogeographicDiffusion
+
+open WantedExt.Biology.GLMPhylogeographicDiffusionWanted
+open MathlibExt.Biology.Phylogenetics.SubstitutionModels
+open scoped BigOperators
+
+/-- Test coefficients: a single predictor with `β = 1`. -/
+def βex : Fin 1 → ℝ := fun _ => 1
+
+/-- Test inclusions: the predictor is included. -/
+def δex : Fin 1 → Bool := fun _ => true
+
+/-- Test predictors: all zero on two locations. -/
+def xex : Fin 2 → Fin 2 → Fin 1 → ℝ := fun _ _ _ => 0
+
+/-- Test predictors: `2` on the ordered pair `(0, 1)`, `0` elsewhere. -/
+def xpos : Fin 2 → Fin 2 → Fin 1 → ℝ :=
+  fun a b k => if a = 0 ∧ b = 1 ∧ k = 0 then 2 else 0
+
+/-- The predictor on the ordered pair `(0, 1)` is `2`. -/
+theorem xpos_apply : xpos 0 1 0 = 2 := by
+  simp [xpos]
+
+/-- Fair-coin prior inclusion probability. -/
+noncomputable def qHalf : unitInterval := ⟨1 / 2, Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩⟩
+
+/-- Coercion of the fair-coin prior. -/
+theorem qHalf_coe : (qHalf : ℝ) = 1 / 2 := rfl
+
+/-- Asymmetric prior inclusion probability. -/
+noncomputable def qThird : unitInterval := ⟨1 / 3, Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩⟩
+
+/-- Coercion of the asymmetric prior. -/
+theorem qThird_coe : (qThird : ℝ) = 1 / 3 := rfl
+
+/-- Prior odds of the asymmetric prior: `q / (1 - q) = 1 / 2`. -/
+theorem qThird_odds : (qThird : ℝ) / (1 - (qThird : ℝ)) = 1 / 2 := by
+  rw [qThird_coe]
+  norm_num
+
+-- Non-vacuity witness: the scaled GLM generator is a rate matrix.
+example : IsRateMatrix ((2 : ℝ) • glmRelativeRate βex δex xex) :=
+  ((glm_parameterization_properties.{0, 0, 0} (2 : ℝ) (by norm_num) βex xex).1 δex).1
+
+-- The jump rate `0 → 1` is strictly positive.
+example : 0 < ((2 : ℝ) • glmRelativeRate βex δex xex) 0 1 :=
+  ((glm_parameterization_properties.{0, 0, 0} (2 : ℝ) (by norm_num) βex xex).1 δex).2.1 0 1
+    (by decide)
+
+-- The first row sums to zero.
+example : ∑ j, ((2 : ℝ) • glmRelativeRate βex δex xex) 0 j = 0 :=
+  ((glm_parameterization_properties.{0, 0, 0} (2 : ℝ) (by norm_num) βex xex).1 δex).2.2 0
+
+-- A unit increase of the included predictor scales the jump rate `0 → 1` by `exp 1`.
+example : ((2 : ℝ) • glmRelativeRate βex δex (unitIncrease xex 0 1 0)) 0 1
+    = Real.exp 1 * ((2 : ℝ) • glmRelativeRate βex δex xex) 0 1 :=
+  (glm_parameterization_properties.{0, 0, 0} (2 : ℝ) (by norm_num) βex xex).2.1 δex 0 1 0
+    (by decide) rfl
+
+-- With predictor value `2`, the jump rate `0 → 1` is `2 * exp 2`.
+example : ((2 : ℝ) • glmRelativeRate βex δex xpos) 0 1 = 2 * Real.exp 2 := by
+  have h01 : (0 : Fin 2) ≠ 1 := by decide
+  have hδ : δex (0 : Fin 1) = true := rfl
+  have hβ : βex (0 : Fin 1) = 1 := rfl
+  rw [Matrix.smul_apply, smul_eq_mul]
+  congr 1
+  simp only [glmRelativeRate, gtrRate, Matrix.of_apply]
+  rw [ite_eq_right h01, mul_one]
+  congr 1
+  simp [hδ, hβ, xpos_apply]
+
+-- A unit increase scales the nonzero jump rate `0 → 1` by `exp 1`.
+example : ((2 : ℝ) • glmRelativeRate βex δex (unitIncrease xpos 0 1 0)) 0 1
+    = Real.exp 1 * ((2 : ℝ) • glmRelativeRate βex δex xpos) 0 1 :=
+  (glm_parameterization_properties.{0, 0, 0} (2 : ℝ) (by norm_num) βex xpos).2.1 δex 0 1 0
+    (by decide) rfl
+
+/-- With a fair-coin prior the inclusion Bayes factor is the posterior inclusion odds. -/
+theorem bayesFactor_symmetricPrior {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (δ : Fin 1 → Ω → Bool) (D : Set Ω)
+    (hδ : ∀ p, Measurable (δ p)) (hindep : iIndepFun δ P)
+    (hlaw : ∀ p, HasLaw (δ p) (bernoulliMeasure true false qHalf) P)
+    (hD : MeasurableSet D) (hDpos : P D ≠ 0) (p : Fin 1)
+    (hpos : 0 < (cond P D).real {ω | δ p ω = false}) :
+    inclusionBayesFactor P (δ p) D
+      = (cond P D).real {ω | δ p ω = true} / (cond P D).real {ω | δ p ω = false} := by
+  have hq0 : (0 : ℝ) < (qHalf : ℝ) := by rw [qHalf_coe]; norm_num
+  have hq1 : (qHalf : ℝ) < 1 := by rw [qHalf_coe]; norm_num
+  have h := (glm_parameterization_properties.{0, 0, _} (1 : ℝ) (by norm_num) βex xex).2.2
+    P δ qHalf D hδ hindep hlaw hq0 hq1 hD hDpos p hpos
+  rw [qHalf_coe] at h
+  norm_num at h
+  exact h
+
+/-- With prior `q = 1/3` the inclusion Bayes factor is the posterior inclusion odds
+divided by the prior odds `q / (1 - q) = 1 / 2`. -/
+theorem bayesFactor_asymmetricPrior {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (δ : Fin 1 → Ω → Bool) (D : Set Ω)
+    (hδ : ∀ p, Measurable (δ p)) (hindep : iIndepFun δ P)
+    (hlaw : ∀ p, HasLaw (δ p) (bernoulliMeasure true false qThird) P)
+    (hD : MeasurableSet D) (hDpos : P D ≠ 0) (p : Fin 1)
+    (hpos : 0 < (cond P D).real {ω | δ p ω = false}) :
+    inclusionBayesFactor P (δ p) D
+      = ((cond P D).real {ω | δ p ω = true} / (cond P D).real {ω | δ p ω = false}) / (1 / 2) := by
+  have hq0 : (0 : ℝ) < (qThird : ℝ) := by rw [qThird_coe]; norm_num
+  have hq1 : (qThird : ℝ) < 1 := by rw [qThird_coe]; norm_num
+  have h := (glm_parameterization_properties.{0, 0, _} (1 : ℝ) (by norm_num) βex xex).2.2
+    P δ qThird D hδ hindep hlaw hq0 hq1 hD hDpos p hpos
+  rw [qThird_odds] at h
+  exact h
+
+end DomainsTest.Biology.GLMPhylogeographicDiffusion
