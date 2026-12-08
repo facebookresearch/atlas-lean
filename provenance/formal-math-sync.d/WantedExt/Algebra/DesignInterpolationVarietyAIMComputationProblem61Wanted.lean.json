@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/DesignInterpolationVarietyAIMComputationProblem61Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df49dc8016f956b18c65082a1245b97168305dc758d1184704a461203abc477f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "86bcd615effbcdd4452867afabca05ecb838ee505259378a6cd07a658b4d561c"}
+  ]
+}
