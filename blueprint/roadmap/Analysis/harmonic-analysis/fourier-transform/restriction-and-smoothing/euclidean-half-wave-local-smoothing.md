@@ -6,6 +6,10 @@ $$\Big(\int_1^2\|u(\cdot,t)\|^p_{L^p_{s-\bar s_p+\sigma}(\mathbb R^n)}\,dt\Big)^
 
 with $C$ depending only on $n$, $p$, $s$ and $\sigma$.
 
+## Expansion
+
+A good expansion gives pages for the Bessel potential spaces $L^p_s(\mathbb R^n)$, the fixed-time loss $\bar s_p$ and the solution of the wave equation with data $(f_0,f_1)$. It gives each case the sources record its own page: the range $2(n+1)/(n-1)\le p<\infty$, which Beltran, Hickman and Sogge record as a consequence of Bourgain and Demeter's theorem (Section 1.1), and the case $n=2$, Guth, Wang and Zhang's Theorem 1.2, with the earlier ranges they recount, $p\ge74$ (Wolff) and $p\ge6$ (Bourgain and Demeter).
+
 ## Remarks
 
 Beltran, Hickman and Sogge state the conjecture: "the *local smoothing conjecture* for the wave equation [38] asserts that in the euclidean case the estimate (1.3) should hold for all $\sigma<1/p$ in the larger range $\tfrac{2n}{n-1}\leq p<\infty$", reference [38] being Sogge's paper and (1.3) the inequality displayed above. Their Theorem 1.1 is (1.3) on compact manifolds for $\bar p_n\le p<\infty$, $\bar p_n=\tfrac{2(n+1)}{n-1}$, and they record that "One of the many consequences of the theorem of Bourgain–Demeter [8] is the analogue of Theorem 1.1 for the wave equation in $\mathbb{R}^{n}$".
