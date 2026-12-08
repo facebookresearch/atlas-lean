@@ -15,9 +15,9 @@ import MathlibExt.Probability.Distributions.Multinomial
 /-!
 # Beta-binomial posterior for vaccine efficacy
 
-For a surveillance-time ratio `r` and vaccine efficacy `v`, `binomialProbability r v`
-is the vaccine-arm case probability given the total number of cases, with inverse
-`efficacyOfBinomialProbability r`. The main theorem
+For a surveillance-time ratio `r > 0` and a vaccine efficacy `v < 1`,
+`binomialProbability r v` is the vaccine-arm case probability given the total number of cases.
+On `(0, 1)`, its inverse is `efficacyOfBinomialProbability r`. The main theorem
 `vaccine_efficacy_beta_binomial_posterior` shows independent Poisson counts with
 positive incidence rates `rv`, `rp` and positive surveillance times `Tv`, `Tp`,
 conditioned on their total, are binomial with that success probability, the parameter
