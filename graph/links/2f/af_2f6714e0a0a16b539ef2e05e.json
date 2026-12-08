@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/run-length-bwt-indexing/run-backward-search.md"}], "id": "af_2f6714e0a0a16b539ef2e05e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.BWT.runBackwardSearch"}}]}
