@@ -28,7 +28,8 @@ whose second term is a relative entropy for the receptor occupancy. Along soluti
 
 ## Depends on
 
-- [Steady state and global well-posedness of the Lander–Nie–Wan morphogen–receptor model](lander-nie-wan-morphogen-receptor-model-steady-state-and-well-posedness.md)
+- [Lander–Nie–Wan model has a unique steady state](lander-nie-wan-model-has-a-unique-steady-state.md)
+- [Lander–Nie–Wan model is globally well-posed](lander-nie-wan-model-is-globally-well-posed.md)
 
 ## Sources
 
