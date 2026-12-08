@@ -10,9 +10,9 @@ The azimuth is the unique representative in `[0, 2π)` of this horizontal direct
 The spherical-coordinate equalities substitute `ρ = s`, `φ = z`, `θ = π / 2 - α` into
 OpenStax's formulas, with east as `x` and north as `y`. Right-handedness is the positive
 column determinant relative to the ambient standard basis. The cross product of north
-with east is negative up. More generally, `A 0 = north`, its derivative at zero is east,
-and `A t` crossed with its derivative is negative up at every `t`: increasing azimuth
-turns clockwise when viewed from the positive up axis towards the origin.
+with east is negative up. `A 0 = north`. For every real `t`, the derivative of `A` at `t` is
+`T(t) = cos t • east − sin t • north`, and `A(t) × T(t) = −up`. In particular, `T(0) = east`:
+increasing azimuth turns clockwise when viewed from positive up towards the origin.
 
 Up is the chosen local vertical and north the declared horizontal reference. All lengths
 use one common unit. Trigonometric arguments are radians; multiply degree readings by `π / 180`.
@@ -21,4 +21,4 @@ or ellipsoidal distance; field interpretation also requires reference-surface an
 
 ## Sources
 
-- Penn State GEOG 160, §5.5, §§5.5.1–5.5.3, https://courses.ems.psu.edu/geog160/node/1926; University of Texas at Tyler, CENG 2336 Geomatics, Fall 2026 syllabus, outcomes 2–3 and the distance/angle lecture topics; OpenStax, *Calculus Volume 3*, §2.7, Theorem 2.16, "Converting among Spherical, Cylindrical, and Rectangular Coordinates", https://openstax.org/books/calculus-volume-3/pages/2-7-cylindrical-and-spherical-coordinates. The sources give the forward coordinates and the clockwise-from-north azimuth convention; they do not state the moving-frame identities.
+- Penn State GEOG 160, §5.5, §§5.5.1–5.5.3, https://courses.ems.psu.edu/geog160/node/1926; University of Texas at Tyler, CENG 2336 Geomatics, Fall 2026 syllabus, outcomes 2–3 and the distance/angle lecture topics; OpenStax, *Calculus Volume 3*, §2.7, Theorem 2.16, "Converting among Spherical, Cylindrical, and Rectangular Coordinates", https://openstax.org/books/calculus-volume-3/pages/2-7-cylindrical-and-spherical-coordinates. OpenStax gives the spherical-to-rectangular formulas. Clockwise from the declared north is the azimuth convention used here. Penn State supplies surveying context; the UT Tyler syllabus is cited for the course outcomes only. The moving-frame identities are not attributed to these sources.
