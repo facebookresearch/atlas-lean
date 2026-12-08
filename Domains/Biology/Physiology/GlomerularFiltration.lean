@@ -24,7 +24,7 @@ https://doi.org/10.1152/ajplegacy.1972.223.5.1178.
 
 @[expose] public section
 
-namespace WantedExt.Biology.GlomerularFiltrationWanted
+namespace Domains.Biology.Physiology.GlomerularFiltration
 
 /-- **Single-nephron glomerular filtration rate.** The drop in axial plasma flow `Qp`
 from the afferent (`x = 0`) to the efferent (`x = 1`) end of the capillary,
@@ -37,4 +37,4 @@ noncomputable def sngfr (Qp : ℝ → ℝ) : ℝ :=
 noncomputable def filtrationFraction (Qp : ℝ → ℝ) : ℝ :=
   sngfr Qp / Qp 0
 
-end WantedExt.Biology.GlomerularFiltrationWanted
+end Domains.Biology.Physiology.GlomerularFiltration

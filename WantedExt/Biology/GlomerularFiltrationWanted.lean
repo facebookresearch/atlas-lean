@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.GlomerularFiltration
+public import Domains.Biology.Physiology.GlomerularFiltration
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -23,6 +23,7 @@ public import Mathlib.Topology.Defs.Basic
 namespace WantedExt.Biology.GlomerularFiltrationWanted
 
 open MeasureTheory Set
+open Domains.Biology.Physiology.GlomerularFiltration
 
 /-- **Deen–Robertson–Brenner Starling balance** (Deen, Robertson and Brenner 1972):
 parametrize an idealized glomerular capillary by dimensionless axial distance `x ∈ [0, 1]`

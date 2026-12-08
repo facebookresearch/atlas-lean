@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.GlomerularFiltration
+import Domains.Biology.Physiology.GlomerularFiltration
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -19,7 +19,7 @@ the entering flow; with no entering flow the filtration fraction is `0` by the d
 convention.
 -/
 
-open WantedExt.Biology.GlomerularFiltrationWanted
+open Domains.Biology.Physiology.GlomerularFiltration
 
 namespace DomainsTest.Biology.GlomerularFiltration
 
