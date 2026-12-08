@@ -17,10 +17,10 @@ import Mathlib.Algebra.Order.GroupWithZero.Basic
 
 For a required service amount `s > 0` and service delivered per unit of product `u > 0`
 under fixed conditions, the reference flow `s / u` is positive and is the unique
-nonnegative product amount `r` satisfying `u * r = s`; an amount satisfies the service
-equation exactly when it equals `s / u`. For a second positive coefficient `v` serving
+nonnegative product amount `r` satisfying `u * r = s`; an amount is nonnegative and
+satisfies `u * r = s` exactly when it equals `s / u`. For a second positive coefficient `v` serving
 the same functional unit, the reference flows `s / u` and `s / v` differ exactly when
-`u` and `v` differ. This module proves
+`u` and `v` differ. The main result is
 `WantedExt.Chemistry.functionalUnit_referenceFlow`.
 
 Sources: WRI and WBCSD, *Product Life Cycle Accounting and Reporting Standard* (2011),
