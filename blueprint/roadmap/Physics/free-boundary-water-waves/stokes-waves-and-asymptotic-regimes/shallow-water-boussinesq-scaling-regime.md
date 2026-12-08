@@ -16,10 +16,6 @@ $$
 
 together with its family of $abcd$-Boussinesq systems (asymptotically equivalent up to $O(\varepsilon^2, \varepsilon\mu, \mu^2)$) obtained by expressing the horizontal velocity at a chosen depth $z_\theta \in [-1, 0]$.
 
-## Remarks
-
-The dispersive $\frac{\mu}{3}\Delta(\nabla\cdot u)$ term arises from the formal shallow-water expansion $\frac{1}{\mu} G_\mu(\varepsilon \eta)\psi = -\nabla \cdot ((1 + \varepsilon\eta)\nabla\psi) - \frac{\mu}{3}\Delta^2\psi + O(\mu^2, \varepsilon\mu)$ (Lannes 2013, Chapter 5).
-
 ## Depends on
 
 - [Zakharov–Craig–Sulem Hamiltonian formulation of water waves](../hamiltonian-and-well-posedness/zakharov-craig-sulem-hamiltonian-formulation.md)

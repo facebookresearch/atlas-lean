@@ -13,10 +13,6 @@ $$
 
 for a Bernoulli constant $B_0 \in \mathbb{R}$.
 
-## Remarks
-
-Mapping one period of the fluid domain conformally to a flat strip reformulates the steady Stokes-wave equations as Babenko's nonlocal equation in terms of the periodic Hilbert multiplier (Nguyen and Strauss 2023, Section 2).
-
 ## Depends on
 
 - [Zakharov–Craig–Sulem Hamiltonian formulation of water waves](../hamiltonian-and-well-posedness/zakharov-craig-sulem-hamiltonian-formulation.md)

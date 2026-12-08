@@ -4,7 +4,7 @@ Bony's paradifferential calculus decomposes nonlinear products into low-high par
 
 Let $d \ge 1$, let $m \in \mathbb{R}$, and let $\rho \ge 0$.
 
-1. **Paradifferential operator:** For a symbol $a \in \Gamma^m_\rho(\mathbb{R}^d)$ (meaning $x \mapsto \partial_\xi^\alpha a(x, \xi)$ belongs to $W^{\rho,\infty}(\mathbb{R}^d)$ with $\|\partial_\xi^\alpha a(\cdot, \xi)\|_{W^{\rho,\infty}} \lesssim (1 + |\xi|)^{m - |\alpha|}$ for $|\xi| \ge 1/2$), the **Bony paradifferential operator** $T_a$ is defined on tempered distributions $u \in \mathcal{S}'(\mathbb{R}^d)$ by
+1. **Paradifferential operator:** For a symbol $a \in \Gamma^m_\rho(\mathbb{R}^d)$ (meaning $x \mapsto \partial_\xi^\alpha a(x, \xi)$ belongs to $W^{\rho,\infty}(\mathbb{R}^d)$ with $\|\partial_\xi^\alpha a(\cdot, \xi)\|_{W^{\rho,\infty}} \lesssim (1 + |\xi|)^{m - |\alpha|}$ for $|\xi| \ge 1/2$), the **Bony paradifferential operator** $T_a$ is defined by
 
 $$
 \widehat{T_a u}(\xi) := (2\pi)^{-d} \int_{\mathbb{R}^d} \chi(\xi - \zeta, \zeta) \, \widehat{a}(\xi - \zeta, \zeta) \, \chi_0(\zeta) \, \widehat{u}(\zeta) \, d\zeta,

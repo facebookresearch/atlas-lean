@@ -14,10 +14,6 @@ $$
 
 together with the algebraic stationarity relations $\frac{\partial \mathcal{L}}{\partial a} = 0$ and $\frac{\partial \mathcal{L}}{\partial \bar{h}} = 0$.
 
-## Remarks
-
-In the weakly nonlinear limit, the characteristic speeds of the Whitham modulation system are real (hyperbolic) for $k\bar{h} < k_c h \approx 1.363$ and complex conjugate (elliptic) for $k\bar{h} > k_c h$, matching the Benjamin–Feir modulational instability boundary (Whitham 1974, Section 16.9).
-
 ## Depends on
 
 - [Periodic traveling Stokes waves](periodic-traveling-stokes-waves.md)
