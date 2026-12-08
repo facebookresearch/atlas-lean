@@ -34,3 +34,10 @@
 ## Allele-frequency moments of independent neutral Wright–Fisher chains
 
 - [Neutral Wright–Fisher frequency moments](independent-drift-moments.md)
+
+## Neutral Wright–Fisher drift in two populations with mutation and migration
+
+- [Two-population Wright–Fisher law with mutation and migration](law.md)
+- [Total mass of the two-population Wright–Fisher law](sum-law.md)
+- [Expected frequencies under two-population neutral Wright–Fisher drift](sum-law-succ-mul-freq.md)
+- [Neutral drift preserves equal expected frequencies](sum-law-mul-freq-eq.md)

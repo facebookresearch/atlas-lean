@@ -44,6 +44,20 @@ two more chosen by collision cases. The exceptional scaled tuples have fixed cer
 
 namespace MetaMathlibExt
 
+private def fourSum (a c : Fin 5 → ℤ) : ℤ := ∑ i, c i * a i
+
+private theorem card_ge_of_four_sum_rows {a : Fin 5 → ℤ} (ha : StrictMono a)
+    (rows : List (Fin 5 → ℤ)) (hsize : rows.length = 13)
+    (hcoeff : ∀ c ∈ rows, (∀ i, c i = -1 ∨ c i = 0 ∨ c i = 1) ∧ ∑ i, |c i| = 4)
+    (hpos : ∀ x ∈ rows.map (fourSum a), 0 < x) (hd : (rows.map (fourSum a)).Nodup) :
+    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
+  have h := card_restrictedSignedSumset_ge_twice_length hd hpos (fun x hx => by
+    obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hx
+    exact mem_restrictedSignedSumset_of_fin_coefficients ha.injective c
+      (hcoeff c hc).1 (hcoeff c hc).2)
+  rw [List.length_map, hsize] at h
+  exact_mod_cast h
+
 /-- **Restricted signed fourfold sumsets when no gap equals twice the least element, the first and
 third gaps agree, and the last two gaps sum to twice the least element.** Let
 $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let $A = \{a_1, \ldots, a_5\}$ and let
@@ -77,28 +91,21 @@ public theorem card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_eq
   have hcoeff : ∀ c ∈ rows, (∀ i, c i = -1 ∨ c i = 0 ∨ c i = 1) ∧ ∑ i, |c i| = 4 := by
     dsimp only [rows]
     split <;> decide +kernel
-  let values := rows.map fun c => ∑ i, c i * a i
-  have hsize : values.length = 13 := by
-    by_cases h : a 2 - a 1 < 2 * a 0 <;> simp [values, rows, h]
+  let values := rows.map (fourSum a)
   -- Putting zero first proves positivity and strict ordering at once.
   have hchain : (0 :: values).IsChain (· < ·) := by
     dsimp only [values, rows]
     split <;>
       simp only [List.map_cons, List.map_nil, List.isChain_cons_cons, List.IsChain.singleton,
-        and_true, Fin.sum_univ_five, Matrix.cons_val_zero, Matrix.cons_val_one,
+        and_true, fourSum, Fin.sum_univ_five, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons,
         Matrix.tail_cons, zero_mul, neg_one_mul, one_mul] <;>
       (repeat' constructor <;> omega)
   obtain ⟨hpositive, hordered⟩ := List.pairwise_cons.mp hchain.pairwise
-  have hmem : ∀ z ∈ values, z ∈ restrictedSignedSumset 4 (orderedFinset a) := by
-    intro z hz
-    obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hz
-    obtain ⟨hccoeff, hccard⟩ := hcoeff c hc
-    exact mem_restrictedSignedSumset_of_fin_coefficients (n := 5) ha.injective c hccoeff hccard
-  have hcard := card_restrictedSignedSumset_ge_twice_length
-    (hordered.imp fun h => ne_of_lt h) hpositive hmem
-  rw [hsize] at hcard
-  exact_mod_cast hcard
+  have hsize : rows.length = 13 := by
+    by_cases h : a 2 - a 1 < 2 * a 0 <;> simp [rows, h]
+  exact card_ge_of_four_sum_rows ha rows hsize hcoeff hpositive
+    (hordered.imp fun h => ne_of_lt h)
 
 -- The names are the witnesses in Lemma 7; γ₁ vanishes when the two outer gaps agree.
 private inductive FourSumWitness
@@ -125,22 +132,8 @@ private def FourSumWitness.coeff : FourSumWitness → Fin 5 → ℤ
   | .z4 => ![1, -1, 1, 0, 1]
   | .z5 => ![-1, 1, 1, 0, 1]
 
-private def fourSum (a c : Fin 5 → ℤ) : ℤ := ∑ i, c i * a i
-
 private def lemmaSevenBase : List FourSumWitness :=
   [.x1, .x2, .x3, .x4, .x5, .x6, .x7, .x8, .x9, .z5, .y6]
-
-private theorem card_ge_of_four_sum_rows {a : Fin 5 → ℤ} (ha : StrictMono a)
-    (rows : List (Fin 5 → ℤ)) (hsize : rows.length = 13)
-    (hcoeff : ∀ c ∈ rows, (∀ i, c i = -1 ∨ c i = 0 ∨ c i = 1) ∧ ∑ i, |c i| = 4)
-    (hpos : ∀ x ∈ rows.map (fourSum a), 0 < x) (hd : (rows.map (fourSum a)).Nodup) :
-    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h := card_restrictedSignedSumset_ge_twice_length hd hpos (fun x hx => by
-    obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hx
-    exact mem_restrictedSignedSumset_of_fin_coefficients ha.injective c
-      (hcoeff c hc).1 (hcoeff c hc).2)
-  rw [List.length_map, hsize] at h
-  exact_mod_cast h
 
 private theorem card_ge_of_two_extra_witnesses {a : Fin 5 → ℤ} (ha : StrictMono a)
     (s t : FourSumWitness)

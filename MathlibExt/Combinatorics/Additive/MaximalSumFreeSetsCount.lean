@@ -21,7 +21,7 @@ n}` (no solutions to `a = b + c` in `A`, and `A` maximal with this property). Es
 it true that `f_m(n) = o(2^{n/2})`?
 
 Source: T. F. Bloom, Erdős Problems, Problem #877, https://www.erdosproblems.com/877 (status
-PROVED). UnsolvedMath record UM-30007069 (`EP-877`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007069 (`EP-877`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sum-free is `MetaMathlibExt.IsSumFree`, as in Green Problem 1: no `x + y ∈ A` with `x, y ∈ A`
 (`x = y` allowed). Maximality is within `{1, …, n}`. The open-ended 'estimate `f_m(n)`'
@@ -549,9 +549,9 @@ private lemma count_le (n : ℕ) (hn : 1000000000 ≤ n) :
   have hn0 : (0 : ℝ) ≤ n := by positivity
   linarith
 
-/-- **Maximal sum-free subsets of $\{1, \dots, n\}$ number $o(2^{n/2})$.** Let $f_m(n)$ be the
-number of maximal sum-free subsets of $\{1, \dots, n\}$. Then $f_m(n) / 2^{n/2} \to 0$ as
-$n \to \infty$, that is, $f_m(n) = o(2^{n/2})$.
+/-- **Erdős Problem 877 on maximal sum-free sets, as a statement.** Let $f_m(n)$ be the number of
+maximal sum-free subsets of $\{1, \dots, n\}$. Then $f_m(n) / 2^{n/2} \to 0$ as $n \to \infty$, that
+is, $f_m(n) = o(2^{n/2})$.
 
 Source: T. F. Bloom, Erdős Problems, Problem #877, https://www.erdosproblems.com/877 (status
 PROVED); resolution: T. Łuczak and T. Schoen, On the number of maximal sum-free sets, Proc. Amer.
