@@ -24,7 +24,7 @@ $$\mathcal O_\mu = \Bigl(\frac{7\mu - 1042}{7\mu - 2014},\ \frac{37(\mu - 10)}{7
 
 After time reversal the homoclinic orbit to the saddle-focus satisfies Shilnikov's eigenvalue condition, so the first-return map to a cross section has an invariant set conjugate to a full shift on infinitely many symbols, containing a sequence of heteroclinically related horseshoes. Unfolding the homoclinic orbit generically in a parameter $\lambda$ breaks the orbit but leaves finitely many horseshoes, and homoclinic tangencies to dissipative periodic points are dense in the parameter interval (Newhouse, Ovsyannikov-Shilnikov). Near each such tangency the return map is a small perturbation of the Hénon family, and the Mora-Viana theory of Hénon-like families gives strange attractors for a positive-measure set of parameters. Phenomenologically, the route to chaos starts with an attracting limit cycle born in a supercritical Hopf bifurcation of $\mathcal O_\mu$; as $\mu$ varies this cycle winds around the focus and accumulates on the stable manifold of the interior equilibrium, through successive saddle-node and period-doubling bifurcations, until the homoclinic configuration is reached.
 
-## Depends on
+Statement prerequisites:
 
 - [Solution of the replicator equation](../../is-solution.md)
 
