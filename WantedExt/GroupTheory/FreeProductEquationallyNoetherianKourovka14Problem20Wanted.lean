@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FreeProductEquationallyNoetherianKourovka14Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 14.20 (G. Baumslag, A. G. Myasnikov, V. N.
-Remeslennikov). UnsolvedMath record UM-00701005 (`KOU-14.20`), dataset ulamai/UnsolvedMath v1.8.0.
+Remeslennikov). UnsolvedMath record UM-00701005 (`KOU-14.20`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Equations and the Noetherian Equation Property as in
 `HyperbolicEquationallyNoetherianKourovka14Problem19Wanted`; the free product is `Monoid.Coprod G

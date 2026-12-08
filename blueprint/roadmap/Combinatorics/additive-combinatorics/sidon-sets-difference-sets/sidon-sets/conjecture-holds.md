@@ -1,4 +1,4 @@
-# Large Sidon sets have many isolated sums
+# Erdős Problem 152 on isolated sums of Sidon sets, as a statement
 
 For every natural number $M \ge 1$ there is a
 natural number $K$ such that every finite Sidon set $A$ of natural numbers with at least $K$
@@ -7,7 +7,7 @@ $A$ is a Sidon set when $a + b = c + d$ with $a, b, c, d \in A$ implies $\{a, b\
 and an element $s$ of $A + A$ is isolated when $s + 1 \notin A + A$ and either $s = 0$ or
 $s - 1 \notin A + A$.
 
-This answers Erdős Problem 152 affirmatively: Tsoukalas et al. show that
+Tsoukalas et al. show that
 every Sidon set $A$ of $n$ natural numbers has at least $(n^2 - 100n - 16)/16$ isolated elements
 in $A + A$.
 
