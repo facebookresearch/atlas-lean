@@ -46,7 +46,10 @@ namespace MathlibExt.NumberTheory.ErdosProblem38Wanted
 open Classical in
 /-- A set `B` that is not a weak additive basis and a function `f`, positive on `(0, 1)`, such that
 for every `A` and `N` some `b ∈ B` gives `(A ∪ (A + b)) ∩ (0, N]` at least `(α + f α) * N`
-elements, with `α` the Schnirelmann density of `A`. -/
+elements, with `α` the Schnirelmann density of `A`.
+
+Erdős Problem 38 (listed as "proved (Lean)" in teorth/erdosproblems, data/problems.yaml at
+commit bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 8 December 2026). -/
 def conjecture : Prop :=
   ∃ B : Set ℕ, ¬ B.IsWeakAddBasis ∧ ∃ f : ℝ → ℝ, (∀ α, 0 < α → α < 1 → f α > 0) ∧
     ∀ (A : Set ℕ) (N : ℕ),
@@ -121,7 +124,10 @@ Schnirelmann density `α` and every `N`, some `b ∈ B` gives
 
 erdosproblems.com/38 reports (as of 7 December 2026) a solution by Liam Price with GPT 5.5 Pro
 (unrefereed). The formalisation here is by Matteo Del Vecchio and Aristotle (Harmonic), credited as
-provenance only. -/
+provenance only.
+
+Erdős Problem 38 (listed as "proved (Lean)" in teorth/erdosproblems, data/problems.yaml at
+commit bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 8 December 2026). -/
 public theorem conjecture_holds : conjecture := by
   unfold conjecture
   obtain ⟨d⟩ := shift_approx_exists
