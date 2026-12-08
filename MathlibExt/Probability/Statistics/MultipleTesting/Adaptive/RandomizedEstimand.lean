@@ -107,8 +107,8 @@ variable {Ω 𝒳 : Type*} [MeasurableSpace Ω] {m : ℕ}
 
 /-- **Inverse-probability-weighted contrast.** For a treatment event $T$, a covariate $X$ and an
 observed outcome $Y$, let $e(x) = \mu(T \cap \{X = x\})/\mu\{X = x\}$ be the cell ratio, taken to be
-$0$ when $\mu\{X = x\} = 0$ and equal to $P(T \mid X = x)$ when $\mu\{X = x\} > 0$. The
-inverse-probability-weighted contrast is
+$0$ when $\mu\{X = x\} = 0$ and equal to $P(T \mid X = x)$ when $0 < \mu\{X = x\} < \infty$.
+The inverse-probability-weighted contrast is
 $\mathbb{E}\big[\mathbf 1_TY/e(X) - \mathbf 1_{T^c}Y/(1 - e(X))\big]$ (the Bochner integral, $0$
 when the integrand is not integrable). Quotients with $e(X) = 0$ or $1 - e(X) = 0$ are read as $0$.
 
