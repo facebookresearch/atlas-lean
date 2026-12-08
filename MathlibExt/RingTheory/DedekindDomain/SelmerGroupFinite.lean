@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -69,7 +69,7 @@ private theorem exists_pow_eq {n : ℕ} {I : FractionalIdeal R⁰ K} (hI : I ≠
   have hfin : {v : HeightOneSpectrum R | ¬count K v I / (n : ℤ) = 0}.Finite := by
     refine Set.Finite.subset (Filter.eventually_cofinite.mp (finite_factors I)) ?_
     intro v hv
-    simp only [Set.mem_setOf_eq] at hv ⊢
+    simp only [Set.mem_ofPred_eq] at hv ⊢
     exact fun h0 => hv (by rw [h0, Int.zero_ediv])
   set exps : HeightOneSpectrum R →₀ ℤ :=
     ⟨hfin.toFinset, fun v => count K v I / (n : ℤ), fun v => by
@@ -158,7 +158,6 @@ private theorem rootUnit_mul {n : ℕ} (hn : n ≠ 0) (x y : Kˣ) (hx : Dvble (R
   rw [mul_pow, rootUnit_pow, rootUnit_pow, rootUnit_pow, ← map_mul]
 
 open Classical in
-
 private noncomputable def classOf (n : ℕ) (x : Kˣ) : ClassGroup R :=
   if h : Dvble (R := R) n x then ClassGroup.mk K (rootUnit x h) else 1
 
@@ -220,7 +219,6 @@ private noncomputable def selmerToClass {n : ℕ} (hn : n ≠ 0) :
       exact classOf_mul hn (dvble_of_mem hq) (dvble_of_mem hr))
 
 omit [IsDedekindDomain R] in
-
 private theorem exists_unit_of_spanSingleton_eq {a b : K}
     (h : spanSingleton R⁰ a = spanSingleton R⁰ b) :
     ∃ u : Rˣ, b = algebraMap R K ((u : Rˣ) : R) * a := by

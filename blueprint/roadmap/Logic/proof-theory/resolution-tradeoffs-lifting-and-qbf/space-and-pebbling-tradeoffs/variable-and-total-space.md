@@ -10,6 +10,10 @@ A resolution refutation of a CNF formula $F$ is presented as a sequence of **con
 
 The space of $\pi$ in each measure is the maximum over its configurations, and the variable space $\mathit{VarSp}(F \vdash \bot)$ and total space $\mathit{TotSp}(F \vdash \bot)$ of refuting $F$ are the minima over all resolution refutations of $F$. Tree-like versions are obtained by requiring that each clause is used at most once before being erased.
 
+## Remarks
+
+See also [variable space and total space of a configuration](../variable-and-total-space-of-resolution-refutatio/variable-space-le-total-space.md), which states that the number of distinct variables of a configuration never exceeds its number of literal occurrences, the first inequality of the Expansion.
+
 ## Expansion
 
 Total space is at least variable space, and at least the number of nonempty clauses; it can be smaller than clause space only through the empty clause, since the configuration $\{\bot\}$ has clause space $1$ and total space $0$. For an unsatisfiable CNF in $n$ variables, clause space is at most $n + 1$ (Esteban and Torán) when a step may infer a clause and erase clauses at the same time; with the separate download, inference and erasure steps above one more clause may be needed, so the bound is $n + 2$, attained by $\{x, \neg x\}$, which must hold $x$, $\neg x$ and $\bot$ together. In either convention clause space is $O(n)$ and total space is $O(n^2)$, and both bounds are asymptotically attained, for example by random $k$-CNFs. Some papers call total space "variable space"; the terminology here follows Hertel and Urquhart, as adopted in the surveyed papers. Measures are usually studied for $k$-CNF formulas with constant $k$, since width and space can behave artificially for formulas of unbounded width.

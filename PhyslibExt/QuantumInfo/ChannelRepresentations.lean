@@ -123,19 +123,7 @@ def ofKraus {dIn dOut : Type*} [Fintype dIn] [Fintype dOut] [DecidableEq dIn]
     (hK : ∑ k, (K k).conjTranspose * (K k) = 1) : CPTPMap dIn dOut where
   toLinearMap := MatrixMap.of_kraus K K
   cp := MatrixMap.of_kraus_isCompletelyPositive K
-  TP := by
-    intro X
-    have hPhi : (MatrixMap.of_kraus K K) X = ∑ k, K k * X * (K k).conjTranspose := by
-      simp [MatrixMap.of_kraus, Matrix.sum_apply, Matrix.mul_apply]
-    rw [hPhi]
-    have hkey : (∑ k, K k * X * (K k).conjTranspose).trace =
-        (((∑ k, (K k).conjTranspose * (K k))) * X).trace := by
-      rw [Finset.sum_mul]
-      rw [Matrix.trace_sum _ _, Matrix.trace_sum _ _]
-      apply Finset.sum_congr rfl
-      intro k _
-      exact Matrix.trace_mul_cycle _ _ _
-    rw [hkey, hK, Matrix.one_mul]
+  TP := MatrixMap.IsTracePreserving.of_kraus_isTracePreserving K K hK
 
 /-- The underlying map of `ofKraus` is the Kraus map. -/
 lemma ofKraus_map {dIn dOut : Type*} [Fintype dIn] [Fintype dOut]

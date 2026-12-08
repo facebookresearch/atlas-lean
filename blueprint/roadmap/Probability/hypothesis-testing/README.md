@@ -20,6 +20,7 @@ These results compare hypotheses through their likelihoods: the Neyman–Pearson
 
 - [Neyman–Pearson lemma](neyman-pearson-dominated-two-simple.md)
 - [Monotone likelihood ratio](monotone-likelihood-ratio/README.md)
+- [Neyman–Pearson lemma](neyman-pearson-lemma/README.md)
 - [Score, Wald and likelihood-ratio tests](score-wald-and-likelihood-ratio-tests/README.md)
 - [Local power of the likelihood-ratio test](local-power-of-the-likelihood-ratio-test/README.md)
 - [Universal inference](universal-inference/README.md)
@@ -38,6 +39,7 @@ These procedures base inference on counts, ranks or random reassignments of the 
 - [Exact test for Hardy–Weinberg equilibrium](exact-test-for-hardy-weinberg-equilibrium/README.md)
 - [Mann–Whitney statistic and ROC area](mann-whitney-statistic-and-roc-area/README.md)
 - [Permutation tests](permutation-tests/README.md)
+- [Recursive independence testing](recursive-independence-testing/README.md)
 - [Split conformal prediction](split-conformal-prediction/README.md)
 - [Full conformal prediction](full-conformal-prediction/README.md)
 - [Conformalized quantile regression](conformalized-quantile-regression/README.md)
@@ -50,3 +52,7 @@ Meta-analysis combines evidence from several studies and measures how much their
 
 - [Meta-analysis](meta-analysis/README.md)
 - [Large-deviation bound for the biased empirical MMD](measure-real-abs-mmd-biased-sub-mmd-gt-l.md)
+
+## Two-study moment estimator
+
+- [Untruncated moment estimator for two studies](moment-estimator-two.md)

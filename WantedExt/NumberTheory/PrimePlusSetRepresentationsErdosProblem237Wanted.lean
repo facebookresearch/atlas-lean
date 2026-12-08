@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.PrimePlusSetRepresentationsErdosProblem237Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #237, https://www.erdosproblems.com/237 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006786 (`EP-237`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006786 (`EP-237`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `≫ log N` is `|A ∩ [1, N]| ≥ c log N` for some `c > 0` and all large `N`; `limsup f(n) = ∞` is "for
 every `M`, `f(n) ≥ M` for infinitely many `n`". Compared with the formal-conjectures statement
@@ -45,12 +45,16 @@ def primePlusSetRepresentationsUnbounded : Prop :=
     ∀ M : ℕ, ∃ᶠ n in atTop, M ≤ primePlusCount A n
 
 /--
-Resolved true: Chen and Ding proved (Corollary 1.3) that `limsup f(n) = ∞` for every infinite `A ⊆
-ℕ`, so the density hypothesis is not needed; erdosproblems.com/237 lists the problem as proved.
+Resolved true: for every `A ⊆ ℕ` with `|A ∩ [1, N]| ≥ c log N` for some `c > 0` and all large `N`,
+the number `f(n)` of representations `n = p + a` (`p` prime, `a ∈ A`) satisfies `limsup f(n) = ∞`.
+Chen and Ding proved (Corollary 1.3) that `limsup f(n) = ∞` for every infinite `A ⊆ ℕ`, which
+covers these sets, as they are infinite, without the density hypothesis; erdosproblems.com/237
+lists the problem as proved.
 Source: T. F. Bloom, Erdős Problems, Problem #237, https://www.erdosproblems.com/237 (status PROVED
-(LEAN)); resolution: Y.-G. Chen and Y. Ding, On a conjecture of Erdős, arXiv:2201.10727 (2022),
-Corollary 1.3: limsup f_A(n) = +∞ for every infinite set A of integers (from Theorem 1.1 via the
-Maynard-Tao theorem); erdosproblems.com/237, https://arxiv.org/abs/2201.10727.
+(LEAN)); resolution: Y.-G. Chen and Y. Ding, On a conjecture of Erdős, arXiv:2201.10727 (2022);
+published in C. R. Math. 360 (2022), 971-974, doi 10.5802/crmath.345, Corollary 1.3:
+limsup f_A(n) = +∞ for every infinite set A of integers (from Theorem 1.1 via the Maynard-Tao
+theorem); erdosproblems.com/237, https://arxiv.org/abs/2201.10727.
 -/
 public theorem_wanted primePlusSetRepresentationsUnbounded_holds :
     primePlusSetRepresentationsUnbounded

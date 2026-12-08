@@ -18,6 +18,8 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.CoprimalityDensityIndep
 public import MathlibExt.NumberTheory.ArithmeticFunction.CoprimalityIndicatorMultiplicativity
 public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuples
 public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct
+public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesExactlyCoprimePairsCountAsymp
+public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv
 
 /-!
 # Tóth, k-tuples with pairwise non-coprime components — wishlist
@@ -35,6 +37,11 @@ Theorem 2 of the paper (Ushiroya's mean-value theorem) is already in
 The vertex-cover product formula for the coprimality density,
 `coprimalityDensity_eq_vertex_cover_product`, is proved in
 `MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct.lean`.
+The asymptotic count of $k$-tuples with exactly $r$ coprime pairs,
+`exactly_coprime_pairs_count_asymp`, is proved in
+`MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesExactlyCoprimePairsCountAsymp.lean`.
+`coprimalityDensity_eq_tsum_moebius_conv` is proved in
+`MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv.lean`.
 `MathlibExt/NumberTheory/ArithmeticFunction/EulerProductMeanValue.lean` proves Theorem 3
 only under coordinatewise multiplicativity, which is stronger than the source's; the
 source-strength Theorem 3 is `euler_product_mean_value_of_coprime_prod` below.
@@ -111,54 +118,6 @@ public theorem_wanted coprimality_dirichlet_series_eq {k : ℕ} (hk : 2 ≤ k)
             ∏ i ∈ (J \ L) ∪ ((univ.filter fun i => ∃ l ∈ L, (l, i) ∈ E ∨ (i, l) ∈ E) \ J),
               (1 - ((p : ℕ) : ℂ) ^ (-s i))
 
-/-- **Absolute convergence of the vertex-cover Euler product.** Let $k \ge 2$, let $E$ be a set of
-pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
-$E$, and let $J$ be a vertex cover of $G$, that is, every edge of $E$ has an endpoint in $J$. For
-$L \subseteq J$ let $N(L)$ be the set of vertices adjacent to some vertex of $L$. For complex
-numbers $s = (s_1, \dots, s_k)$ and a prime $p$ put
-$$D'_{G,p}(s) = \sum_{L} \prod_{\ell \in L} p^{-s_\ell}
-\prod_{i \in (J \setminus L) \cup (N(L) \setminus J)} \left(1 - p^{-s_i}\right),$$
-the sum running over all independent sets $L \subseteq J$ of $G$, that is, subsets of $J$ such that
-no edge of $E$ has both endpoints in $L$. Suppose that $\operatorname{Re} \sum_{i \in T} s_i > 1$
-for every set $T$ of at least two vertices each of which lies on some edge of $E$. Then
-$\sum_p |D'_{G,p}(s) - 1| < \infty$, the sum running over all primes $p$.
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
-Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 7 (`jis-2024-24.8.5-thm-7`). -/
-public theorem_wanted coprimality_euler_factor_summable {k : ℕ} (hk : 2 ≤ k)
-    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2)
-    (J : Finset (Fin k)) (hJ : ∀ e ∈ E, e.1 ∈ J ∨ e.2 ∈ J) (s : Fin k → ℂ)
-    (hs : ∀ T : Finset (Fin k), (∀ i ∈ T, ∃ e ∈ E, e.1 = i ∨ e.2 = i) → 2 ≤ T.card →
-      1 < (∑ i ∈ T, s i).re) :
-    Summable fun p : Nat.Primes =>
-      ‖(∑ L ∈ J.powerset.filter (fun L => ∀ e ∈ E, ¬ (e.1 ∈ L ∧ e.2 ∈ L)),
-          (∏ l ∈ L, ((p : ℕ) : ℂ) ^ (-s l)) *
-            ∏ i ∈ (J \ L) ∪ ((univ.filter fun i => ∃ l ∈ L, (l, i) ∈ E ∨ (i, l) ∈ E) \ J),
-              (1 - ((p : ℕ) : ℂ) ^ (-s i))) - 1‖
-
-/-- **Möbius-convolution series for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
-pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
-$E$, and let $A_G$ be its coprimality density. Let $\delta_G(n_1, \dots, n_k)$ be $1$ if
-$\gcd(n_a, n_b) = 1$ for every $(a, b) \in E$, and $0$ otherwise, and for a tuple
-$n = (n_1, \dots, n_k)$ of positive integers let
-$$(\mu * \delta_G)(n) = \sum_{d_1 \mid n_1, \dots, d_k \mid n_k}
-\mu(d_1) \cdots \mu(d_k) \, \delta_G(n_1/d_1, \dots, n_k/d_k),$$
-the sum running over positive divisors $d_i$ of $n_i$, where $\mu$ is the Möbius function. Then
-$$A_G = \sum_{n_1, \dots, n_k \ge 1} \frac{(\mu * \delta_G)(n)}{n_1 \cdots n_k}.$$
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
-Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 9 (`jis-2024-24.8.5-thm-9`). -/
-public theorem_wanted coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (hk : 2 ≤ k)
-    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
-    coprimalityDensity E =
-      ∑' n : Fin k → ℕ,
-        (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
-            (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
-              (coprimalityIndicator E (fun i => (n i + 1) / d i) : ℝ)) /
-          ∏ i, ((n i : ℝ) + 1)
-
 /-- **Prime-power Euler product for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
 pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
 $E$, and let $A_G$ be its coprimality density. For natural numbers $n_1, \dots, n_k$ let
@@ -178,27 +137,6 @@ public theorem_wanted coprimalityDensity_eq_prime_power_product {k : ℕ} (hk : 
       ∏' p : Nat.Primes, (1 - 1 / ((p : ℕ) : ℝ)) ^ k *
         ∑' ν : Fin k → ℕ, (coprimalityIndicator E (fun i => (p : ℕ) ^ ν i) : ℝ) /
           ((p : ℕ) : ℝ) ^ (∑ i, ν i)
-
-/-- **Asymptotic count of tuples with exactly $r$ coprime pairs.** Let $k \ge 2$ and $r \ge 0$.
-For a set $E$ of pairs $(a, b)$ with $0 \le a < b < k$, let $A_E$ be the coprimality density of
-the graph with edge set $E$, and put
-$$C_{k,r} = \sum_{j=r}^{k(k-1)/2} (-1)^{j-r} \binom{j}{r} \sum_{|E| = j} A_E,$$
-where the inner sum runs over the $j$-element sets $E$ of such pairs. Then there is a real
-constant $C$ such that for every integer $N \ge 2$ the number $T_r(N)$ of tuples
-$n \in \{1, \dots, N\}^k$ with exactly $r$ coprime pairs satisfies
-$$|T_r(N) - C_{k,r} N^k| \le C N^{k-1} (\log N)^{k-1}.$$
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
-Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 11 (`jis-2024-24.8.5-thm-11`). -/
-public theorem_wanted exactly_coprime_pairs_count_asymp {k : ℕ} (hk : 2 ≤ k) (r : ℕ) :
-    ∃ C : ℝ, ∀ N : ℕ, 2 ≤ N →
-      |((Fintype.piFinset (fun _ : Fin k => Icc 1 N)).filter
-            fun n => coprimePairCount n = r).card -
-          (∑ j ∈ Icc r (k * (k - 1) / 2), (-1 : ℝ) ^ (j - r) * (j.choose r : ℝ) *
-            ∑ E ∈ (univ.filter fun e : Fin k × Fin k => e.1 < e.2).powersetCard j,
-              coprimalityDensity E) * (N : ℝ) ^ k|
-        ≤ C * (N : ℝ) ^ (k - 1) * Real.log N ^ (k - 1)
 
 /-- **Asymptotic count of $k$-tuples with at least $r$ coprime pairs.** Let $k \ge 2$ and
 $r \ge 1$. For a set $E$ of pairs $(a, b)$ with $1 \le a < b \le k$, let $A_E$ be the coprimality

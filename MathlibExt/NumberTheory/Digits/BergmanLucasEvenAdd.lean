@@ -22,7 +22,25 @@ public import MathlibExt.NumberTheory.LucasSequence
 The Bergman expansion of $L_{2n} + k$ is obtained from the Bergman expansion of $k$ by
 adjoining the positions $2n$ and $-2n$ whenever $k \le L_{2n-1}$; the proof bounds the
 lowest position of a Bergman expansion through its conjugate golden ratio sum and uses
-uniqueness of Bergman expansions.
+uniqueness of Bergman expansions. Here $n \ge 1$ and $k$ is a natural number.
+
+For $n \ge 1$, the three Bergman expansions of $L_{2n}-1$, $L_{2n}$ and $L_{2n}+1$ have
+identical negative parts. The proof constructs the three supports and uses uniqueness:
+the sum of the odd positive powers below $2n$ telescopes to $\varphi^{2n}-1$.
+
+## References
+
+* F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24 (2024),
+  Article A24, pp. 1–28, Lemma 8 (Trident Splitting), p. 19, and equations (2)–(3), p. 5.
+  https://math.colgate.edu/~integers/y24/y24.pdf
+* F. Michel Dekking, *How to Add Two Natural Numbers in Base Phi*, The Fibonacci Quarterly
+  59 (2021), no. 1, pp. 19–22. Page 22 gives the support of $L_{2n}-1$.
+  https://www.mathstat.dal.ca/FQ/Papers/59-1/dekking04182020.pdf
+* Michel Dekking and Ad van Loon, *Counting Base Phi Representations*, The Fibonacci Quarterly
+  62 (2024), no. 2, pp. 112–124, Theorem 5.2 I, p. 122, citing the preceding paper.
+  https://www.mathstat.dal.ca/FQ/Papers/62-2/dekking11102023.pdf
+* The proof reuses `BasePhiLucasPowers.pair_value` from `BasePhiLucasPowers` and
+  `BasePhiRepresentations.pow_add_prev` from `BasePhiRepresentations`.
 -/
 
 open scoped goldenRatio
@@ -209,5 +227,97 @@ public theorem bergman_lucas_even_add (n k : ℕ) (hn : 1 ≤ n)
   have heq := BasePhiRepresentations.bergman_eq_of_value_eq hberg hT hval
   exact heq.symm
 
+
+private theorem sum_odd_goldenRatio_powers (n : ℕ) :
+    ∑ i ∈ Finset.range n, φ ^ (2 * (i : ℤ) + 1) = φ ^ (2 * (n : ℤ)) - 1 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih]
+    have h := BasePhiRepresentations.pow_add_prev (2 * (n : ℤ) + 1)
+    rw [show 2 * (n : ℤ) + 1 - 1 = 2 * (n : ℤ) by omega,
+      show 2 * (n : ℤ) + 1 + 1 = 2 * ((n + 1 : ℕ) : ℤ) by push_cast; omega] at h
+    linarith
+
+/-- **Trident splitting at an even Lucas number.** Let $n \ge 1$ and let $L_{2n}$ be the $2n$-th
+Lucas number. If $S_1$, $S_2$ and $S_3$ are base phi expansions of $L_{2n} - 1$, $L_{2n}$ and
+$L_{2n} + 1$ respectively, each given as the set of positions of its digits $1$, then the
+negative positions $i < 0$ of $S_1$, of $S_2$ and of $S_3$ are the same.
+
+In the paper's terms, the last number $L_{2n} - 1$ of the Lucas interval $\Lambda_{2n-1}$ and the
+first two numbers $L_{2n}$, $L_{2n} + 1$ of $\Lambda_{2n}$ form a trident: three consecutive
+numbers $N$, $N + 1$, $N + 2$ with $\beta^-(N) = \beta^-(N+1) = \beta^-(N+2)$, where $\beta^-$ is
+the negative part of the base phi expansion.
+
+Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
+(2024), Article A24, Lemma 8 (`integers-2024-A24-lem-8`). -/
+public theorem basePhi_trident_splitting (n : ℕ) (hn : 1 ≤ n) (S₁ S₂ S₃ : Finset ℤ)
+    (h₁ : IsBasePhiExpansion (lucasNumber (2 * n) - 1) S₁)
+    (h₂ : IsBasePhiExpansion (lucasNumber (2 * n)) S₂)
+    (h₃ : IsBasePhiExpansion (lucasNumber (2 * n) + 1) S₃) :
+    S₁.filter (· < 0) = S₂.filter (· < 0) ∧ S₂.filter (· < 0) = S₃.filter (· < 0) := by
+  let a : ℤ := 2 * (n : ℤ)
+  let O : Finset ℤ := (Finset.range n).image fun i : ℕ => 2 * (i : ℤ) + 1
+  have ha : 2 ≤ a := by dsimp [a]; omega
+  have hnot : -a ∉ O := by
+    simp only [O, Finset.mem_image, Finset.mem_range]
+    rintro ⟨i, _, hi⟩
+    omega
+  have hsum : ∑ i ∈ O, φ ^ i = φ ^ a - 1 := by
+    have hinj : Function.Injective (fun i : ℕ => 2 * (i : ℤ) + 1) := by
+      intro i j h
+      change 2 * (i : ℤ) + 1 = 2 * (j : ℤ) + 1 at h
+      omega
+    dsimp only [O]
+    rw [Finset.sum_image (fun _ _ _ _ h => hinj h)]
+    exact sum_odd_goldenRatio_powers n
+  have hpair : φ ^ a + φ ^ (-a) = (lucasNumber (2 * n) : ℝ) :=
+    BasePhiLucasPowers.pair_value n
+  have hpos : 1 ≤ lucasNumber (2 * n) := by
+    have h : (0 : ℝ) < lucasNumber (2 * n) := by
+      rw [← hpair]
+      exact add_pos (zpow_pos Real.goldenRatio_pos _) (zpow_pos Real.goldenRatio_pos _)
+    exact Nat.succ_le_of_lt (by exact_mod_cast h)
+  have hs₁ : S₁ = insert (-a) O := by
+    refine (IsBasePhiExpansion.iff_eq_of_bergman_value ?_ ?_).mp h₁
+    · apply isBergmanExpansion_iff.mpr
+      intro i hi hj
+      simp only [Finset.mem_insert, O, Finset.mem_image, Finset.mem_range] at hi hj
+      rcases hi with hi | ⟨p, _, hp⟩ <;> rcases hj with hj | ⟨q, _, hq⟩ <;> omega
+    · rw [Nat.cast_sub hpos, Nat.cast_one, basePhiValue_eq_sum, Finset.sum_insert hnot, hsum]
+      linarith
+  have hs₂ : S₂ = {a, -a} := by
+    refine (IsBasePhiExpansion.iff_eq_of_bergman_value ?_ ?_).mp h₂
+    · apply isBergmanExpansion_iff.mpr
+      intro i hi hj
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
+      omega
+    · rw [basePhiValue_eq_sum, Finset.sum_insert (by simp; omega), Finset.sum_singleton, hpair]
+  have hs₃ : S₃ = {a, 0, -a} := by
+    refine (IsBasePhiExpansion.iff_eq_of_bergman_value ?_ ?_).mp h₃
+    · apply isBergmanExpansion_iff.mpr
+      intro i hi hj
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
+      omega
+    · rw [basePhiValue_eq_sum, Finset.sum_insert (by simp; omega),
+        Finset.sum_insert (by simp; omega), Finset.sum_singleton, zpow_zero, Nat.cast_add,
+        Nat.cast_one]
+      linarith
+  have hneg : (insert (-a) O).filter (· < 0) = {-a} := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton, O,
+      Finset.mem_image, Finset.mem_range]
+    constructor
+    · rintro ⟨hi | ⟨j, _, hj⟩, hlt⟩
+      · exact hi
+      · omega
+    · rintro rfl
+      exact ⟨Or.inl rfl, by omega⟩
+  have hsingle : ({-a} : Finset ℤ).filter (· < 0) = {-a} := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_singleton]
+    exact ⟨And.left, fun h => ⟨h, by omega⟩⟩
+  rw [hs₁, hs₂, hs₃, hneg]
+  simp [Finset.filter_insert, show ¬ a < 0 by omega, hsingle]
 
 end MetaMathlibExt

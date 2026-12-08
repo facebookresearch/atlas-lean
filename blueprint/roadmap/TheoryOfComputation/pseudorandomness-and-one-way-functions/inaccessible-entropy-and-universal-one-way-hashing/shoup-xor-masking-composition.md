@@ -1,18 +1,16 @@
 # Shoup's XOR-masking composition of target collision-resistant compression functions
 
-Let $H_K : \{0,1\}^{b+s} \to \{0,1\}^{b}$ ($s \ge 1$) be a target collision-resistant compression family. For $t$ steps, with one key $K$ and $\lfloor \log_2 t \rfloor + 1$ public uniform $b$-bit masks $\kappa_0, \kappa_1, \dots$, define the cascade on inputs $(h_0, m_1, \dots, m_t)$ by
+Let $n$ be the security parameter, and let $k, b, s, t : \mathbb{N} \to \mathbb{N}$ satisfy $s(n) \ge 1$, $t(n) \ge 1$ and $t(n) \le p(n)$ for some polynomial $p$ (below, $k, b, s, t$ denote their values at $n$). Let $H_K : \{0,1\}^{b+s} \to \{0,1\}^{b}$ be a keyed compression family with keys $K \in \{0,1\}^{k}$. For $t$ steps, with one key $K$ and $\lfloor \log_2 t \rfloor + 1$ public $b$-bit masks $\kappa_0, \dots, \kappa_{\lfloor \log_2 t \rfloor}$ drawn uniformly and independently of $K$, define the cascade on inputs $(h_0, m_1, \dots, m_t)$ with $h_0 \in \{0,1\}^b$ and $m_i \in \{0,1\}^s$ by
 
 $$h_i = H_K\bigl((h_{i-1} \oplus \kappa_{\nu_2(i)}) \,\|\, m_i\bigr), \qquad i = 1, \dots, t,$$
 
-where $\nu_2(i)$ is the 2-adic valuation of $i$. Then the cascade is a target collision-resistant family compressing $b + ts$ bits to $b$ bits with total key length $|K| + b(\lfloor\log_2 t\rfloor + 1)$; a cascade adversary with advantage $\varepsilon$ yields a step adversary with advantage at least $\varepsilon/t$.
+with output $h_t$, where $\nu_2(i)$ is the 2-adic valuation of $i$. Then $\nu_2(i) \le \lfloor \log_2 t \rfloor$ for $1 \le i \le t$; the cascade compresses $b + ts$ bits to $b$ bits, with $b < b + ts$, and uses $k + b(\lfloor \log_2 t \rfloor + 1)$ key bits; and for every cascade adversary $A$ with advantage $\varepsilon$, the step adversary that the [reduction](reduction.md) builds from $A$ (it guesses a step uniformly, programs the masks and calls $A$ once) has advantage at least $\varepsilon/t$. Moreover, fix admissible classes of cascade adversaries and of step adversaries, the cascade class nonempty and the adversaries' coin sets nonempty, such that the reduction maps every admissible cascade adversary to an admissible step adversary. If $H$ is target collision-resistant against the admissible step adversaries, then the cascade is target collision-resistant against the admissible cascade adversaries.
 
-## Proof sketch
+## Expansion
 
-A cascade collision on the committed target produces a collision at some step $i$. The reduction guesses $i$, receives a key, and reprograms the mask $\kappa_{\nu_2(i)}$ so that the target's chaining value at step $i$ matches its committed step target; the valuation pattern ensures that every other mask used before step $i$ can be chosen independently of the key.
+Statement prerequisites:
 
-## Depends on
-
-- [Collision resistance and target collision resistance](../../../ComputerScience/cryptography/hash-functions/collision-resistance-and-target-collision-resistance.md)
+- [Target collision resistance](../../../ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
 
 ## Sources
 

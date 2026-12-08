@@ -26,15 +26,19 @@ import Mathlib.Tactic.Positivity
 For each `k ≥ 1`, every nonempty finite set `A ⊆ ℕ` with at most `k` ordered representations of
 each sum has a Sidon subset of size at least `|A|^(2/3) / (8 * k)`. In particular, for each real
 `C`, if `A` is sufficiently large in terms of `k` and `C`, it has a Sidon subset of size at least
-`C * √|A|`. We use Alon and Erdős's sampling and deletion argument for inequality (4). Their `B₂`
-condition tests sums of distinct terms; to obtain `Set.IsSidon` we also remove three-element
-supports of collisions with a repeated summand, using the count in the proof of Theorem 3.
+`C * √|A|`. The same bound gives a Sidon subset of size strictly greater than `|A|^(7/12)`
+for sufficiently large `|A|` in terms of `k`. We use Alon and Erdős's sampling and deletion
+argument for inequality (4). Their `B₂` condition tests sums of distinct terms; to obtain
+`Set.IsSidon` we also remove three-element supports of collisions with a repeated summand,
+using the count in the proof of Theorem 3.
 
 ## References
 
 * Noga Alon and P. Erdős, *An Application of Graph Theory to Additive Number Theory*, European
-  Journal of Combinatorics 6 (1985), 201–203, Theorem 1 (inequality (4)) and the proof of Theorem 3.
-* T. F. Bloom, [Erdős Problems, Problem #772](https://www.erdosproblems.com/772), first question.
+  Journal of Combinatorics 6 (1985), 201–203, Theorem 1 (inequality (4), pp. 201–202) and the
+  proof of Theorem 3 (p. 202). <https://doi.org/10.1016/S0195-6698(85)80027-5>
+* T. F. Bloom, [Erdős Problems, Problem #772](https://www.erdosproblems.com/772), first and second
+  questions.
 
 The restriction of the uniform average to the colors on an edge follows the product splitting
 in `mass_split` and `mass_restrict` in
@@ -349,5 +353,34 @@ public theorem sidonSubsetBeyondSqrt_holds : sidonSubsetBeyondSqrt := by
   calc
     _ = (8 * (k : ℝ) * C) * (n : ℝ) ^ ((1 : ℝ) / 2) := by ring
     _ ≤ _ := by gcongr
+
+/-- Erdős Problem 772, second question: for every `k ≥ 1` some `c > 0` has `H_k(n) > n^{1/2 + c}`
+for all large `n`. -/
+@[expose] public def sidonSubsetPowerGain : Prop :=
+  ∀ k : ℕ, 1 ≤ k → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in Filter.atTop, ∀ A : Finset ℕ, A.card = n →
+    (∀ m, AdditiveCombinatorics.orderedRepresentationCount (A : Set ℕ) m ≤ k) →
+      ∃ S ⊆ A, (S : Set ℕ).IsSidon ∧ (n : ℝ) ^ ((1 : ℝ) / 2 + c) < S.card
+
+/-- **A power gain for Sidon subsets.** For every `k ≥ 1` there is a `c > 0` such that, for all
+sufficiently large `n`, every `n`-element set of natural numbers with at most `k` ordered
+representations of each sum contains a Sidon subset of size strictly greater than `n^(1/2 + c)`.
+
+This is the second question in Erdős Problem #772. It follows from the quantitative bound
+`n^(2/3) / (8 * k)`, the ordered-pair version of Alon and Erdős's inequality (4).
+-/
+public theorem sidonSubsetPowerGain_holds : sidonSubsetPowerGain := by
+  intro k hk
+  refine ⟨1 / 12, by norm_num, ?_⟩
+  have ht : Tendsto (fun n : ℕ => (n : ℝ) ^ ((1 : ℝ) / 12)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
+  filter_upwards [eventually_ge_atTop (1 : ℕ),
+    ht.eventually (eventually_gt_atTop (8 * (k : ℝ)))] with n hn hlarge A hA hrep
+  obtain ⟨S, hS, hsid, hsize⟩ := exists_sidon_card_rpow hk (hA ▸ hn) hrep
+  refine ⟨S, hS, hsid, lt_of_lt_of_le ?_ hsize⟩
+  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
+  rw [hA, lt_div_iff₀ (by positivity),
+    show (2 : ℝ) / 3 = (1 / 2 + 1 / 12) + 1 / 12 by norm_num,
+    Real.rpow_add hn' (1 / 2 + 1 / 12) (1 / 12)]
+  exact mul_lt_mul_of_pos_left hlarge (Real.rpow_pos_of_pos hn' _)
 
 end MathlibExt.NumberTheory.SidonSubsetBoundedRepresentationsErdosProblem772Wanted

@@ -9,14 +9,13 @@ $$C = \sum_{i=1}^N p_i\,\mathbf 1[X_i > 0].$$
 2. *(Equal-frequency richness.)* If all classes were equally frequent, $\hat N_0 = D/\hat C$.
 3. *(Coverage estimators with heterogeneity.)* With $\gamma^2$ the squared coefficient of variation of the $p_i$,
 
-$$\hat N = \frac{D}{\hat C} + \frac{n(1-\hat C)}{\hat C}\,\hat\gamma^2, \qquad \hat\gamma^2 = \max\Big\{\frac{D}{\hat C}\,\frac{\sum_j j(j-1)f_j}{n(n-1)} - 1,\; 0\Big\},$$
+$$\hat N = \frac{D}{\hat C} + \frac{n(1-\hat C)}{\hat C}\,\hat\gamma^2, \qquad \hat\gamma^2 = \max\Big\{\frac{D}{\hat C}\,\frac{\sum_j j(j-1)f_j}{n(n-1)} - 1,\; 0\Big\}.$$
 
-which reduces to $\hat N_0$ when frequencies are homogeneous.
 4. *(Abundant/rare split.)* Classes seen more than $k$ times (customarily $k = 10$) are treated as certainly sampled: with $D = D_{\mathrm{abun}} + D_{\mathrm{rare}}$, $n_{\mathrm{rare}} = \sum_{j\le k} jf_j$ and $\hat C_{\mathrm{rare}} = 1 - f_1/n_{\mathrm{rare}}$, the equal-frequency estimator becomes $\hat N = D_{\mathrm{abun}} + D_{\mathrm{rare}}/\hat C_{\mathrm{rare}}$, and the heterogeneity term is computed from the rare classes only.
 
 ## Depends on
 
-- [The Good–Turing identity for the missing mass](../../../../../../not-yet-classified/good-turing/expect-missing-mass.md)
+- [The Good–Turing identity for the missing mass](../../../../../../../Probability/statistical-estimation/capture-recapture-and-species-richness/good-turing/expect-missing-mass.md)
 
 ## Proof depends on
 

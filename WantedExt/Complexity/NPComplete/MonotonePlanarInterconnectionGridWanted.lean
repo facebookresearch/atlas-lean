@@ -22,11 +22,9 @@ INTERCONNECTION ON A GRID (the parent problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Walk.Traversal
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PlanarInterconnectionGridWanted
+public import CSLibExt.Complexity.NPComplete.MonotonePlanarInterconnectionGridDefs
 
 @[expose] public section
 
@@ -64,47 +62,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- A walk in the square grid is horizontally monotone when the x-coordinate of its `k`-th
-vertex never decreases in `k`, or never increases in `k`: read from its left end to its right
-end, it never turns back. (`SimpleGraph.Walk.getVert k` is the end vertex for every `k` past
-the length, so only the walk's own vertices matter.) -/
-def IsHorizontallyMonotone {p q : StatMech.Lattice.Site 2}
-    (w : (StatMech.Lattice.hypercubicLattice 2).Walk p q) : Prop :=
-  Monotone (fun k => w.getVert k 0) ∨ Antitone (fun k => w.getVert k 0)
+/-- **PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted monotonePlanarInterconnectionGrid_mem_NP :
+    monotonePlanarInterconnectionGridDec ∈ Cslib.Complexity.NP
 
-/-- Every pair `(pⱼ, qⱼ)` is joined by a horizontally monotone grid path, and the paths of
-different pairs share no grid point. -/
-def MonotonePlanarInterconnectionGridFeasible (i : PlanarInterconnectionGridInstance) :
-    Prop :=
-  ∃ paths : ∀ j : Fin i.length,
-      (StatMech.Lattice.hypercubicLattice 2).Walk (toSite (i.get j).1) (toSite (i.get j).2),
-    (∀ j, (paths j).IsPath ∧ IsHorizontallyMonotone (paths j)) ∧
-      ∀ j l, j ≠ l → (paths j).support.Disjoint (paths l).support
+/-- **SAT reduces to PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths as a decision problem over
-bitstrings. -/
-noncomputable def monotonePlanarInterconnectionGridDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PlanarInterconnectionGridInstance) x with
-  | some i => decide (WellFormed i ∧ MonotonePlanarInterconnectionGridFeasible i)
-  | none => false
-
-/-- **PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths is NP-complete.**
-Source: Johnson, NP-completeness column (tenth edition, 1984), update to PLANAR INTERCONNECTION
-ON A GRID, crediting Karplus (1982). -/
-public theorem_wanted monotonePlanarInterconnectionGrid_npComplete :
-    monotonePlanarInterconnectionGridDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L monotonePlanarInterconnectionGridDec
+For the underlying NP-hardness result: Johnson, NP-completeness column (tenth edition, 1984),
+update to PLANAR INTERCONNECTION ON A GRID, crediting Karplus (1982). -/
+public theorem_wanted satDec_polyManyOneRed_monotonePlanarInterconnectionGrid :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec monotonePlanarInterconnectionGridDec
 
 end MetaMathlibExt.Complexity.NPComplete.MonotonePlanarInterconnectionGrid

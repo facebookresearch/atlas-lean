@@ -13,6 +13,7 @@ Probability measures and laws of random variables, expected value and the change
 - [Kolmogorov extension theorem](kolmogorov-extension-theorem/README.md)
 - [Conditional expectation](conditional-expectation/README.md)
 - [Conditional expectation as the best predictor](conditional-expectation-as-the-best-predictor/README.md)
+- [Conditioning on an event](conditioning-on-an-event/README.md)
 - [Regular conditional distributions](regular-conditional-distributions/README.md)
 - [De Finetti's theorem for binary sequences](de-finetti-theorem/README.md)
 - [Sublinear expectations and model uncertainty](sublinear-expectations-and-model-uncertainty/README.md)

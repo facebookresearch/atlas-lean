@@ -28,7 +28,7 @@ Erdős Problem 659: is there a set of `n` points in `ℝ²` such that every subs
 determines at least `3` distances, yet the total number of distinct distances is `≪ n / √(log n)`?
 
 Source: T. F. Bloom, Erdős Problems, Problem #659, https://www.erdosproblems.com/659 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006973 (`EP-659`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006973 (`EP-659`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Points lie in `EuclideanSpace ℝ (Fin 2)` (Euclidean distance). The number of distinct distances is
 MathlibExt's `distinctDistances` (`MathlibExt/Geometry/Metric.lean`): the number of values `dist x
@@ -88,6 +88,12 @@ private lemma qdist_halve {a b : ℤ × ℤ} (h : parity a = parity b) :
   simp only [qdist, halve, hd]
   ring
 
+/-- Halving keeps two distinct points of the same parity class distinct. -/
+private lemma halve_ne {a b : ℤ × ℤ} (h : parity a = parity b) (hab : a ≠ b) :
+    halve a ≠ halve b := by
+  intro he
+  simpa [he] using (qdist_pos hab).trans_eq (qdist_halve h)
+
 private lemma no_equal_triangle (a b c : ℤ × ℤ) (hab : a ≠ b)
     (h₁ : qdist a b = qdist a c) (h₂ : qdist a b = qdist b c) : False := by
   generalize hn : (qdist a b).toNat = n
@@ -106,10 +112,7 @@ private lemma no_equal_triangle (a b c : ℤ × ℤ) (hab : a ≠ b)
     have hp := qdist_pos hab
     apply ih (qdist (halve a) (halve b)).toNat (by omega) (a := halve a)
       (b := halve b) (c := halve c)
-    · intro he
-      rw [he] at e₁
-      simp only [qdist_self, mul_zero] at e₁
-      omega
+    · exact halve_ne hpar.1 hab
     · omega
     · omega
     · rfl
@@ -163,14 +166,8 @@ private lemma four_qdist (p : Fin 4 → ℤ × ℤ) (hp : Function.Injective p)
       refine ih (qdist (halve (p 0)) (halve (p 1))).toNat (by omega)
         (halve ∘ p) ?_ (r / 2) (s / 2) ?_ rfl
       · intro i j hij
-        apply hp
-        have e := hhalf i j
-        change halve (p i) = halve (p j) at hij
-        rw [hij] at e
         by_contra hne
-        have := qdist_pos hne
-        simp only [qdist_self, mul_zero] at e
-        omega
+        exact halve_ne ((hall i).trans (hall j).symm) (hp.ne hne) hij
       · intro i j hij
         have e := hhalf i j
         change qdist (halve (p i)) (halve (p j)) = r / 2 ∨
@@ -549,45 +546,43 @@ private lemma split_log_eq (n : ℕ) :
     Nat.sum_divisorsAntidiagonal' (fun _ d => ArithmeticFunction.vonMangoldt d),
     ArithmeticFunction.vonMangoldt_sum]
 
+/-- If `f ≥ 0` on `(0, N]`, `0 ≤ c`, and the partial sums `∑_{1 ≤ m ≤ k} g m` are at most `c k`
+for each `k ≤ N`, then `∑_{1 ≤ n ≤ N} (f * g) n ≤ c N ∑_{1 ≤ n ≤ N} f n / n`. -/
+private lemma conv_sum_le {f g : ArithmeticFunction ℝ} {c : ℝ} {N : ℕ}
+    (hf : ∀ n ∈ Ioc 0 N, 0 ≤ f n) (hg : ∀ k ≤ N, ∑ m ∈ Ioc 0 k, g m ≤ c * k) (hc : 0 ≤ c) :
+    ∑ n ∈ Ioc 0 N, (f * g) n ≤ c * N * ∑ n ∈ Ioc 0 N, f n / n := by
+  rw [ArithmeticFunction.sum_Ioc_mul_eq_sum_sum, Finset.mul_sum]
+  refine Finset.sum_le_sum fun n hn => ?_
+  calc
+    _ ≤ f n * (c * (N / n : ℕ)) := mul_le_mul_of_nonneg_left (hg _ (Nat.div_le_self N n)) (hf n hn)
+    _ ≤ f n * (c * ((N : ℝ) / n)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left Nat.cast_div_le hc) (hf n hn)
+    _ = _ := by ring
+
 private lemma split_log_upper {K N : ℕ} (hKN : K ≤ N) :
     ∑ n ∈ Ioc 0 K, splitIndicator n * Real.log n ≤
       (Real.log 4 + 4) * K * Real.sqrt (2 * (1 + 2 * Real.log (N : ℝ))) := by
   simp_rw [split_log_eq]
-  rw [ArithmeticFunction.sum_Ioc_mul_eq_sum_sum]
-  calc
-    _ ≤ ∑ n ∈ Ioc 0 K, splitIndicator n * ((Real.log 4 + 4) * (K / n : ℕ)) := by
-      refine Finset.sum_le_sum fun n _ => mul_le_mul_of_nonneg_left ?_ (splitIndicator_nonneg _)
-      have hle : ∑ m ∈ Ioc 0 (K / n), splitMangoldt m ≤
-          ∑ m ∈ Ioc 0 (K / n), ArithmeticFunction.vonMangoldt m := by
-        refine Finset.sum_le_sum fun m _ => ?_
-        change ArithmeticFunction.vonMangoldt m * splitIndicator m ≤
-          ArithmeticFunction.vonMangoldt m
-        simpa only [mul_one] using mul_le_mul_of_nonneg_left
-          (splitIndicator_le_one m) (ArithmeticFunction.vonMangoldt_nonneg)
-      refine hle.trans ?_
-      have hpsi (k : ℕ) : Chebyshev.psi k = ∑ m ∈ Ioc 0 k, ArithmeticFunction.vonMangoldt m := by
-        rw [Chebyshev.psi_eq_sum_Icc, Nat.floor_natCast, Finset.Icc_eq_cons_Ioc (Nat.zero_le k),
-          Finset.sum_cons]
-        simp
-      rw [← hpsi]
-      exact Chebyshev.psi_le_const_mul_self (by positivity)
-    _ ≤ ∑ n ∈ Ioc 0 K, (Real.log 4 + 4) * K * reciprocal splitIndicator n := by
-      refine Finset.sum_le_sum fun n hn => ?_
-      have hn0 : 0 < (n : ℝ) := Nat.cast_pos.mpr (Finset.mem_Ioc.mp hn).1
-      have hbound : ((K / n : ℕ) : ℝ) ≤ (K : ℝ) / (n : ℝ) := by
-        apply (le_div_iff₀ hn0).mpr
-        exact_mod_cast Nat.div_mul_le_self K n
-      calc
-        _ ≤ splitIndicator n * ((Real.log 4 + 4) * ((K : ℝ) / (n : ℝ))) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hbound (by positivity))
-            (splitIndicator_nonneg _)
-        _ = _ := by change _ = _ * (splitIndicator n / (n : ℝ)); ring
-    _ ≤ _ := by
-      rw [← Finset.mul_sum]
-      refine mul_le_mul_of_nonneg_left ((Finset.sum_le_sum_of_subset_of_nonneg
-        (Finset.Ioc_subset_Ioc_right hKN) (fun n _ _ =>
-          div_nonneg (splitIndicator_nonneg n) (Nat.cast_nonneg _))).trans
-        (harmonic_split_upper N)) (by positivity)
+  refine (conv_sum_le (c := Real.log 4 + 4) (fun n _ => splitIndicator_nonneg n) (fun k _ => ?_)
+    (by positivity)).trans ?_
+  · have hle : ∑ m ∈ Ioc 0 k, splitMangoldt m ≤
+        ∑ m ∈ Ioc 0 k, ArithmeticFunction.vonMangoldt m := by
+      refine Finset.sum_le_sum fun m _ => ?_
+      change ArithmeticFunction.vonMangoldt m * splitIndicator m ≤
+        ArithmeticFunction.vonMangoldt m
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left
+        (splitIndicator_le_one m) (ArithmeticFunction.vonMangoldt_nonneg)
+    refine hle.trans ?_
+    have hpsi (k : ℕ) : Chebyshev.psi k = ∑ m ∈ Ioc 0 k, ArithmeticFunction.vonMangoldt m := by
+      rw [Chebyshev.psi_eq_sum_Icc, Nat.floor_natCast, Finset.Icc_eq_cons_Ioc (Nat.zero_le k),
+        Finset.sum_cons]
+      simp
+    rw [← hpsi]
+    exact Chebyshev.psi_le_const_mul_self (by positivity)
+  · refine mul_le_mul_of_nonneg_left ((Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.Ioc_subset_Ioc_right hKN) (fun n _ _ =>
+        div_nonneg (splitIndicator_nonneg n) (Nat.cast_nonneg _))).trans
+      (harmonic_split_upper N)) (by positivity)
 
 private lemma prime_dvd_coordinates {p x y : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2)
     (hb : ¬ good p) (hd : p ∣ x ^ 2 + 2 * y ^ 2) : p ∣ x ∧ p ∣ y := by
@@ -812,40 +807,22 @@ private lemma square_split_log_upper :
     Real.log_nonneg (by exact_mod_cast (Finset.mem_Ioc.mp hn).1)
   have hfirst : ∑ n ∈ Ioc 0 N, (squareIndicator * logWeight splitIndicator) n ≤
       (Real.log 4 + 4) * N * Real.sqrt (2 * (1 + 2 * Real.log (N : ℝ))) * B := by
-    rw [ArithmeticFunction.sum_Ioc_mul_eq_sum_sum]
     calc
-      _ ≤ ∑ n ∈ Ioc 0 N, ((Real.log 4 + 4) * N *
-          Real.sqrt (2 * (1 + 2 * Real.log (N : ℝ)))) * (squareIndicator n / (n : ℝ)) := by
-        refine Finset.sum_le_sum fun n _ => ?_
-        have hs := split_log_upper (Nat.div_le_self N n)
-        calc
-          _ ≤ squareIndicator n * ((Real.log 4 + 4) * (N / n : ℕ) *
-              Real.sqrt (2 * (1 + 2 * Real.log (N : ℝ)))) :=
-            mul_le_mul_of_nonneg_left hs (squareIndicator_nonneg n)
-          _ ≤ squareIndicator n * ((Real.log 4 + 4) * ((N : ℝ) / n) *
-              Real.sqrt (2 * (1 + 2 * Real.log (N : ℝ)))) := by
-            apply mul_le_mul_of_nonneg_left _ (squareIndicator_nonneg n)
-            apply mul_le_mul_of_nonneg_right _ (Real.sqrt_nonneg _)
-            exact mul_le_mul_of_nonneg_left Nat.cast_div_le (by positivity)
-          _ = _ := by ring
-      _ ≤ _ := by
-        rw [← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left (hb N).1 (by positivity)
+      _ ≤ (Real.log 4 + 4) * Real.sqrt (2 * (1 + 2 * Real.log (N : ℝ))) * N *
+          ∑ n ∈ Ioc 0 N, squareIndicator n / n :=
+        conv_sum_le (fun n _ => squareIndicator_nonneg n)
+          (fun k hk => (split_log_upper hk).trans_eq (mul_right_comm _ _ _)) (by positivity)
+      _ ≤ _ := mul_le_mul_of_nonneg_left (hb N).1 (by positivity)
+      _ = _ := by ring
   have hsecond : ∑ n ∈ Ioc 0 N, (logWeight squareIndicator * splitIndicator) n ≤ (N : ℝ) * B := by
-    rw [ArithmeticFunction.sum_Ioc_mul_eq_sum_sum]
     calc
-      _ ≤ ∑ n ∈ Ioc 0 N, (N : ℝ) * (squareIndicator n * Real.log n / (n : ℝ)) := by
-        refine Finset.sum_le_sum fun n hn => ?_
-        have hsum : ∑ m ∈ Ioc 0 (N / n), splitIndicator m ≤ ((N / n : ℕ) : ℝ) := by
-          simpa using Finset.sum_le_sum (s := Ioc 0 (N / n)) (fun m _ => splitIndicator_le_one m)
-        have hnon : 0 ≤ logWeight squareIndicator n :=
-          mul_nonneg (squareIndicator_nonneg _) (hlog n hn)
-        calc
-          _ ≤ logWeight squareIndicator n * ((N : ℝ) / n) :=
-            mul_le_mul_of_nonneg_left (hsum.trans Nat.cast_div_le) hnon
-          _ = _ := by change (squareIndicator n * Real.log n) * _ = _; ring
+      _ ≤ 1 * N * ∑ n ∈ Ioc 0 N, logWeight squareIndicator n / n :=
+        conv_sum_le (fun n hn => mul_nonneg (squareIndicator_nonneg _) (hlog n hn))
+          (fun k _ => by
+            simpa using Finset.sum_le_sum (s := Ioc 0 k) (fun m _ => splitIndicator_le_one m))
+          zero_le_one
       _ ≤ _ := by
-        rw [← Finset.mul_sum]
+        rw [one_mul]
         exact mul_le_mul_of_nonneg_left (hb N).2 (by positivity)
   have hroot : Real.sqrt (2 * (1 + 2 * Real.log (N : ℝ))) ≤
       Real.sqrt 6 * Real.sqrt (Real.log (N : ℝ)) := by

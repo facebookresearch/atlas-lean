@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -283,6 +283,15 @@ private theorem forall_idemIdeal_comp_mk (ψ : E f →ₐ[R] B) :
   intro a ha
   rw [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem.mpr ha, map_zero]
 
+/-- For a monic `g` over a commutative ring `B`, every class in `AdjoinRoot g` is `mk g y` for
+some polynomial `y : B[X]` with `y.degree < g.natDegree`. -/
+private theorem exists_degree_lt_mk_eq {g : B[X]} (hg : g.Monic)
+    (x : AdjoinRoot g) : ∃ y : B[X], y.degree < g.natDegree ∧ AdjoinRoot.mk g y = x := by
+  have hx := (AdjoinRoot.powerBasis' hg).basis.mem_span x
+  rw [PowerBasis.coe_basis, PowerBasis.mem_span_pow'] at hx
+  obtain ⟨y, hydeg, hyx⟩ := hx
+  exact ⟨y, hydeg, (AdjoinRoot.aeval_eq y).symm.trans hyx.symm⟩
+
 private theorem exists_algHom_of_isIdempotentElem (hf : f.Monic)
     (x : AdjoinRoot (f.map (algebraMap R B))) (hx : IsIdempotentElem x) :
     ∃ ψ : E f →ₐ[R] B, AdjoinRoot.mk (f.map (algebraMap R B))
@@ -294,12 +303,8 @@ private theorem exists_algHom_of_isIdempotentElem (hf : f.Monic)
       Subsingleton.elim _ _⟩
     intro a _; exact Subsingleton.elim _ _
 
-  set y : B[X] := AdjoinRoot.modByMonicHom (hf.map (algebraMap R B)) x with hy
-  have hyx : AdjoinRoot.mk (f.map (algebraMap R B)) y = x := AdjoinRoot.mk_leftInverse (hf.map _) x
-  have hydeg : y.degree < f.natDegree := by
-    obtain ⟨p, rfl⟩ := AdjoinRoot.mk_surjective x
-    rw [hy, AdjoinRoot.modByMonicHom_mk, ← degree_map_eq (B := B) hf]
-    exact degree_modByMonic_lt _ (hf.map _)
+  obtain ⟨y, hydeg, hyx⟩ := exists_degree_lt_mk_eq (hf.map (algebraMap R B)) x
+  rw [hf.natDegree_map] at hydeg
   set c : Fin f.natDegree → B := fun i => y.coeff i with hc
   have hpoly : poly c = y := poly_coeff_eq_of_degree_lt y hydeg
   have hkill : ∀ a ∈ idemIdeal f, evalAt (f := f) c a = 0 := by
@@ -433,8 +438,7 @@ private theorem exists_isIdempotentElem_of_isArtinianRing {C : Type*} [CommRing 
   have hmem : c ^ N ∈ Ideal.span {c ^ (2 * N)} := hst ▸ Ideal.mem_span_singleton_self _
   obtain ⟨d, hd⟩ := Ideal.mem_span_singleton'.mp hmem
   refine ⟨N, d, by omega, ?_, ?_⟩
-  ·
-    unfold IsIdempotentElem
+  · unfold IsIdempotentElem
     calc d * c ^ N * (d * c ^ N) = d * (d * c ^ (2 * N)) := by ring
       _ = d * c ^ N := by rw [hd]
   · calc c ^ N = d * c ^ (2 * N) := hd.symm
@@ -519,8 +523,7 @@ private theorem existsUnique_isIdempotentElem_mk_eq {S : Type*} [CommRing S] [Al
     rw [← ha, ← hb']
 
   rcases subsingleton_or_nontrivial κ with hκ | hκ
-  ·
-    haveI : Subsingleton (S ⧸ 𝔪S) := by
+  · haveI : Subsingleton (S ⧸ 𝔪S) := by
       have h1 : (1 : S ⧸ 𝔪S) = 0 := by
         rw [← map_one j, Subsingleton.elim (1 : κ) 0, map_zero]
       exact subsingleton_of_zero_eq_one h1.symm
@@ -530,31 +533,21 @@ private theorem existsUnique_isIdempotentElem_mk_eq {S : Type*} [CommRing S] [Al
     apply map_maximalIdeal_le_jacobson (R := R)
     rw [sub_zero, ← Ideal.Quotient.eq_zero_iff_mem]
     exact Subsingleton.elim _ _
-  set e₀ : κ[X] := AdjoinRoot.modByMonicHom hfκm ε with he₀
-  have he₀ε : AdjoinRoot.mk fκ e₀ = ε := AdjoinRoot.mk_leftInverse hfκm ε
-  have hdeg : e₀.degree < f.natDegree := by
-    obtain ⟨p, hp⟩ := AdjoinRoot.mk_surjective ε
-    rw [he₀, ← hp, AdjoinRoot.modByMonicHom_mk, ← hf.natDegree_map (residue R),
-      ← degree_eq_natDegree hfκm.ne_zero]
-    exact degree_modByMonic_lt _ hfκm
+  obtain ⟨e₀, hdeg, he₀ε⟩ := exists_degree_lt_mk_eq hfκm ε
+  rw [hfκ, hf.natDegree_map] at hdeg
   have hidem : fκ ∣ e₀ * e₀ - e₀ := by
     rw [← AdjoinRoot.mk_eq_mk, map_mul, he₀ε]
     exact hε
   obtain ⟨e, -, hediv, hemap⟩ := exists_dvd_and_map_residue_eq hf e₀ hdeg hidem
 
-  refine ⟨e.eval₂ (algebraMap R S) s, ⟨?_, ?_⟩, ?_⟩
-  ·
+  have hidem' : IsIdempotentElem (e.eval₂ (algebraMap R S) s) := by
     obtain ⟨t, ht⟩ := hediv
     have := congrArg (fun p => p.eval₂ (algebraMap R S) s) ht
     simp only [Polynomial.eval₂_sub, Polynomial.eval₂_mul, hfs, zero_mul] at this
     exact sub_eq_zero.mp this
+  refine ⟨e.eval₂ (algebraMap R S) s, ⟨hidem', ?_⟩, ?_⟩
   · rw [← hπmk, hemap, he₀ε, hπε]
   · rintro e' ⟨he', he'mk⟩
-    have hidem' : IsIdempotentElem (e.eval₂ (algebraMap R S) s) := by
-      obtain ⟨t, ht⟩ := hediv
-      have := congrArg (fun p => p.eval₂ (algebraMap R S) s) ht
-      simp only [Polynomial.eval₂_sub, Polynomial.eval₂_mul, hfs, zero_mul] at this
-      exact sub_eq_zero.mp this
     apply eq_of_sub_mem_jacobson he' hidem'
     apply map_maximalIdeal_le_jacobson (R := R)
     rw [← Ideal.Quotient.eq, he'mk, ← hπmk, hemap, he₀ε, hπε]

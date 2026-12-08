@@ -21,7 +21,9 @@ initial value `1 + 1 = 2` and the same recurrence.
 Proposition 1, Proposition 2, and Corollary 1 are split into their
 atomic congruence, divisibility, and classification claims; the claim
 `mersenne_sylvester_values_eq` is proved in
-`MathlibExt.NumberTheory.Recurrences.SylvesterSequenceMersenneSylvesterValuesEq`.
+`MathlibExt.NumberTheory.Recurrences.SylvesterSequenceMersenneSylvesterValuesEq`,
+and the claim `sylvester_not_perfect` in
+`MathlibExt.NumberTheory.Recurrences.SylvesterSequenceSylvesterNotPerfect`.
 Proposition 3 is split into its perfect-power and `a^m ± 1` claims.
 The quoted Theorem 1 is F. Luca, Sz. Tengely, and A. Togbé,
 "On the Diophantine equation `x² + C = 4yⁿ`", *Annales des Sciences
@@ -35,45 +37,17 @@ public import Mathlib.Data.Nat.GCD.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.Recurrences.SylvesterModuloFour
+public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceAlternatingDivisibility
 public import MathlibExt.NumberTheory.Recurrences.SylvesterSequence
 public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceMersenneSylvesterValuesEq
 public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceModTen
+public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceSylvesterNotPerfect
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.Recurrences.SylvesterSequenceWanted
-
-/-- **Alternating divisibility for Sylvester numbers.** Let $(S_n)_{n \ge 0}$ be the Sylvester
-sequence, $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For all natural numbers $k$ and $n$ with
-$1 \le k \le n$, the integer $S_k^2 + 1$ divides the integer $S_n - (-1)^{n-k} S_k$.
-
-Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Proposition 2, divisibility
-(8). -/
-theorem_wanted sylvester_sq_add_one_dvd_sub
-    (k n : ℕ) (hk : 1 ≤ k) (hn : k ≤ n) :
-    (sylvesterNumber k : ℤ) ^ 2 + 1 ∣
-      (sylvesterNumber n : ℤ) -
-        (-1 : ℤ) ^ (n - k) * (sylvesterNumber k : ℤ)
-
-/-- **Sylvester numbers of odd index modulo 10.** Let $(S_n)_{n \ge 0}$ be the Sylvester
-sequence, $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For every $i \ge 1$,
-$S_{2i+1} \equiv 3 \pmod{10}$.
-
-Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Proposition 2, congruence (9),
-odd indices. -/
-theorem_wanted sylvester_odd_index_mod_ten
-    (i : ℕ) (hi : 1 ≤ i) :
-    sylvesterNumber (2 * i + 1) % 10 = 3
-
-/-- **No Sylvester number is perfect.** For every natural number $n$, the $n$-th Sylvester number
-$S_n$ is not a perfect number.
-
-Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Corollary 1(c). -/
-theorem_wanted sylvester_not_perfect
-    (n : ℕ) :
-    ¬ (sylvesterNumber n).Perfect
 
 /-- **Sylvester numbers are not perfect powers.** Let $(S_n)_{n \ge 0}$ be the Sylvester
 sequence, $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For every $n$ there are no natural numbers

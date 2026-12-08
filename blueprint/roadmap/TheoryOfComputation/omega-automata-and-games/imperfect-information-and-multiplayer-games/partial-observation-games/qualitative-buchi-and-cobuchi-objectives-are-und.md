@@ -18,7 +18,17 @@ that it holds even when the objective is visible to player $1$.
 
 ## Depends on
 
-- [Partial-observation stochastic games and qualitative winning](partial-observation-stochastic-games-and-qualita.md)
+- [Partial-observation stochastic games](partial-observation-stochastic-games-and-qualita.md)
+- [Turn-based games](plays-strategies-and-winning/turn-based.md)
+- [Deterministic games](plays-strategies-and-winning/deterministic.md)
+- [One-sided complete observation](plays-strategies-and-winning/one-sided-complete-observation.md)
+- [Observation-based strategies of player 1](plays-strategies-and-winning/observation-based.md)
+- [Observation-based strategies of player 2](plays-strategies-and-winning/observation-based-2.md)
+- [Büchi objectives](plays-strategies-and-winning/buchi.md)
+- [coBüchi objectives](plays-strategies-and-winning/co-buchi.md)
+- [Objectives visible to player 1](plays-strategies-and-winning/visible.md)
+- [Almost-sure winning](plays-strategies-and-winning/almost-sure-winning.md)
+- [Positive winning](plays-strategies-and-winning/positive-winning.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

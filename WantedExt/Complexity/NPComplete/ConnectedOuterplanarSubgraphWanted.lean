@@ -21,12 +21,9 @@ doi:10.1145/800133.804355 (Theorem 10 and the closing remark of Section 4).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import WantedExt.GraphTheory.BookThicknessOfSubdivisionsWanted
+public import CSLibExt.Complexity.NPComplete.ConnectedOuterplanarSubgraphDefs
 
 @[expose] public section
 
@@ -56,7 +53,7 @@ neighbour), as in `EdgeSubgraphWanted`. "Connected" is Mathlib's `SimpleGraph.Co
 Outerplanarity is book thickness at most `1`, which Bernhart and Kainen ("The book thickness of
 a graph", J. Combin. Theory Ser. B 27 (1979), 320-331, doi:10.1016/0095-8956(79)90021-2) prove
 equivalent to it, stated with the repository's predicate `HasBookEmbedding G 1` (from
-`WantedExt.GraphTheory.BookThicknessOfSubdivisionsWanted`), as in
+`MathlibExt.GraphTheory.BookThicknessOfSubdivisionsDefs`), as in
 `SubgraphIsomorphismOuterplanarWanted`: an injective placement of the vertices on a spine with
 no two edges whose endpoints alternate `v ≺ x ≺ w ≺ y`.
 
@@ -64,47 +61,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev ConnectedOuterplanarSubgraphInstance := ℕ × List (ℕ × ℕ) × ℕ
+/-- **CONNECTED OUTERPLANAR SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted connectedOuterplanarSubgraph_mem_NP :
+    connectedOuterplanarSubgraphDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), and
-`0 < K ≤ |E|`, the length of the edge list. -/
-def WellFormed (i : ConnectedOuterplanarSubgraphInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.2.1.length
+/-- **SAT reduces to CONNECTED OUTERPLANAR SUBGRAPH.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Some sublist `E'` of the edge list with at least `K` entries forms, on the endpoints of its
-edges, a connected outerplanar graph. -/
-def ConnectedOuterplanarSubgraphFeasible (i : ConnectedOuterplanarSubgraphInstance) : Prop :=
-  ∃ es : List (ℕ × ℕ), es.Sublist i.2.1 ∧ i.2.2 ≤ es.length ∧
-    ((Cslib.Complexity.Karp.edgeGraph i.1 es).induce
-        (Cslib.Complexity.Karp.edgeGraph i.1 es).support).Connected ∧
-      HasBookEmbedding ((Cslib.Complexity.Karp.edgeGraph i.1 es).induce
-        (Cslib.Complexity.Karp.edgeGraph i.1 es).support) 1
-
-open Classical in
-/-- CONNECTED OUTERPLANAR SUBGRAPH as a decision problem over bitstrings. -/
-noncomputable def connectedOuterplanarSubgraphDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ConnectedOuterplanarSubgraphInstance) x with
-  | some i => decide (WellFormed i ∧ ConnectedOuterplanarSubgraphFeasible i)
-  | none => false
-
-/-- **CONNECTED OUTERPLANAR SUBGRAPH is NP-complete.** Source: Garey and Johnson (1979), [GT27],
-comment; Yannakakis (1978), Theorem 10. -/
-public theorem_wanted connectedOuterplanarSubgraph_npComplete :
-    connectedOuterplanarSubgraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L connectedOuterplanarSubgraphDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT27], comment; Yannakakis
+(1978), Theorem 10. -/
+public theorem_wanted satDec_polyManyOneRed_connectedOuterplanarSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec connectedOuterplanarSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedOuterplanarSubgraph

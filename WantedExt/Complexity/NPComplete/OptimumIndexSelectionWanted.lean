@@ -19,10 +19,9 @@ builds a file with attribute values `0` and `1`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
+public import CSLibExt.Complexity.NPComplete.OptimumIndexSelectionDefs
 
 @[expose] public section
 
@@ -53,50 +52,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from 3SAT (`Cslib.Complexity.Karp.sat3Dec`).
 -/
 
-/-- An instance: the number `k` of attributes, the records (each a list of `k` attribute
-values), and the bound `p`. -/
-abbrev OptimumIndexSelectionInstance := ℕ × List (List ℕ) × ℕ
+/-- **OPTIMUM INDEX SELECTION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted optimumIndexSelection_mem_NP :
+    optimumIndexSelectionDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every record has `k` components, and no record occurs
-twice (the file is a set of records). -/
-def WellFormed (i : OptimumIndexSelectionInstance) : Prop :=
-  (∀ r ∈ i.2.1, r.length = i.1) ∧ i.2.1.Nodup
+/-- **3SAT reduces to OPTIMUM INDEX SELECTION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- The value `vₐ` of attribute `a` in record `r`. -/
-def value (i : OptimumIndexSelectionInstance) (r : Fin i.2.1.length) (a : Fin i.1) : ℕ :=
-  (i.2.1.get r).getD a 0
-
-/-- `I` is an indexing set: any two different records of the file are distinguished by some
-attribute in `I`, i.e. they differ in that component. -/
-def IsIndexingSet (i : OptimumIndexSelectionInstance) (I : Finset (Fin i.1)) : Prop :=
-  ∀ r s : Fin i.2.1.length, r ≠ s → ∃ a ∈ I, value i r a ≠ value i s a
-
-/-- Some indexing set has size at most `p`. -/
-def OptimumIndexSelectionFeasible (i : OptimumIndexSelectionInstance) : Prop :=
-  ∃ I : Finset (Fin i.1), IsIndexingSet i I ∧ I.card ≤ i.2.2
-
-open Classical in
-/-- OPTIMUM INDEX SELECTION as a decision problem over bitstrings. -/
-noncomputable def optimumIndexSelectionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := OptimumIndexSelectionInstance) x with
-  | some i => decide (WellFormed i ∧ OptimumIndexSelectionFeasible i)
-  | none => false
-
-/-- **OPTIMUM INDEX SELECTION is NP-complete.** Source: Comer (1978), Section 2 and
-Theorem 1. -/
-public theorem_wanted optimumIndexSelection_npComplete :
-    optimumIndexSelectionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L optimumIndexSelectionDec
+For the underlying NP-hardness result: Comer (1978), Section 2 and Theorem 1. -/
+public theorem_wanted sat3Dec_polyManyOneRed_optimumIndexSelection :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec optimumIndexSelectionDec
 
 end MetaMathlibExt.Complexity.NPComplete.OptimumIndexSelection

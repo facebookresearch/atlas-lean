@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -123,15 +123,16 @@ private theorem slice_ext_and_exists_of_flat
 
 /-- Flat base change preserves triple gluing of algebra automorphisms.
 
-Given a pushout square with `M` flat over `B`, a comparison map
-to `B₁`, and three slices `e i` of `N` over `M` compatible with three slices
-`p i : B' → B` over `B₁` that identify `B'` with the triples in `B³` whose
+Given a pushout square with `M` flat over `B`, maps `B → B₁` and `B' → B₁`, three `B`-algebra
+maps `p i : B' → B` over `B₁` that identify `B'` with the triples in `B³` whose
 images in `B₁` agree (the `p i` are jointly injective, and every such triple
-is their value at some element of `B'`), every triple of automorphisms of `M`
-that is trivial modulo the extension to `M` of the kernel of `B → B₁` glues
-to a unique automorphism of `N` over `B'`. The glued automorphism is itself
-trivial modulo the extension to `N` of the kernel of `B' → B₁`, and it is the
-unique algebra map over `B'` with the prescribed slices. -/
+is their value at some element of `B'`), and three `B`-algebra maps `e i : N → M` that restrict
+to the identity on `M` and send each `x ∈ B'` to `p i x`, every triple of `B`-algebra
+automorphisms `t i` of `M` that is trivial modulo the extension to `M` of the kernel of
+`B → B₁` glues to a `B'`-algebra automorphism `σ` of `N` with `e i (σ n) = t i (e i n)` for
+every `i` and `n`. The glued automorphism is itself trivial modulo the extension to `N` of the
+kernel of `B' → B₁`, and every `B'`-algebra map `σ' : N → N` with `e i (σ' n) = t i (e i n)` for
+every `i` and `n` equals `σ`. -/
 public theorem exists_algEquiv_slice_eq_of_flat
     {B : Type u} {B₁ : Type v} {B' : Type w} {M : Type x} {N : Type y}
     [CommRing B] [CommRing B₁] [CommRing B'] [CommRing M] [CommRing N]

@@ -19,7 +19,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -164,7 +164,6 @@ theorem smul_apply_eq_zero_of_mem_span {n : ℕ} {a : ℤ_[p]}
   rw [natCast_smul_eq_of_zmod_eq (torsion x n) h, Nat.cast_zero, zero_smul]
 
 variable (p M) in
-
 def proj (n : ℕ) : TateModule p M →+ M where
   toFun x := (x : ℕ → M) n
   map_zero' := rfl
@@ -227,7 +226,6 @@ theorem finite_torsionBy {r : ℕ} (hcard : ∀ n : ℕ,
     rw [hcard n]; exact pow_ne_zero _ (pow_ne_zero _ (Fact.out : p.Prime).ne_zero))
 
 variable (p M) in
-
 def mulP (n : ℕ) : torsionBy ℤ M ((p ^ (n + 1) : ℕ) : ℤ) →+ torsionBy ℤ M ((p ^ n : ℕ) : ℤ) where
   toFun m := ⟨((p : ℕ) : ℤ) • (m : M), smul_mem_torsionBy_of_mem_succ m.2⟩
   map_zero' := Subtype.ext (smul_zero _)
@@ -238,7 +236,6 @@ omit [Fact p.Prime] in
     (mulP p M n m : M) = ((p : ℕ) : ℤ) • (m : M) := rfl
 
 variable (p M) in
-
 def kerMulPEquiv (n : ℕ) : (mulP p M n).ker ≃ torsionBy ℤ M ((p ^ 1 : ℕ) : ℤ) where
   toFun m := ⟨(m.1 : M), mem_torsionBy_one_of_smul_eq_zero (by
     have h := m.2; rw [AddMonoidHom.mem_ker] at h; exact congrArg Subtype.val h)⟩
@@ -305,21 +302,18 @@ theorem pow_smul_coe_liftAux {next} {n : ℕ} {m : torsionBy ℤ M ((p ^ n : ℕ
   subst he; exact (mem_torsionBy_iff _ _).mp (liftAux next n m j).2
 
 omit [Fact p.Prime] in
-
 theorem liftFun_mem
     {next : (k : ℕ) → torsionBy ℤ M ((p ^ k : ℕ) : ℤ) → torsionBy ℤ M ((p ^ (k + 1) : ℕ) : ℤ)}
     (hnext : ∀ k (m : torsionBy ℤ M ((p ^ k : ℕ) : ℤ)), ((p : ℕ) : ℤ) • (next k m : M) = m)
     (n : ℕ) (m : torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) : liftFun next n m ∈ TateModule p M := by
   intro k
   constructor
-  ·
-    by_cases hk : n ≤ k
+  · by_cases hk : n ≤ k
     · rw [liftFun_of_le hk]
       exact pow_smul_coe_liftAux (k - n) (by omega)
     · rw [liftFun_of_lt (not_le.mp hk)]
       exact (mem_torsionBy_iff _ _).mp (pow_smul_mem_torsionBy (not_le.mp hk).le m.2)
-  ·
-    by_cases hk : n ≤ k
+  · by_cases hk : n ≤ k
     · rw [liftFun_of_le hk, liftFun_of_le (by omega : n ≤ k + 1),
         coe_liftAux_congr (by omega : k + 1 - n = (k - n) + 1)]
       exact hnext _ _
@@ -349,7 +343,11 @@ open Submodule
 
 variable {p : ℕ} {M : Type*} [AddCommGroup M] {r : ℕ}
 
-private theorem proj_surjective' [Fact p.Prime]
+/-- **Points of `M[pⁿ]` lift to the Tate module.** Let `p` be a prime and `M` an additive
+commutative group with the torsion counts `#M[pⁿ] = (pⁿ)^r` for every `n`. Then every point `m` of
+`M[pⁿ]` is the `n`-th component `proj p M n x` of a point `x` of the Tate module `T_p M`: it is
+lifted step by step through multiplication by `p`. -/
+public theorem exists_proj_eq_of_natCard_torsionBy_pow_eq [Fact p.Prime]
     (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ r) (n : ℕ) :
     ∀ m ∈ torsionBy ℤ M ((p ^ n : ℕ) : ℤ), ∃ x : TateModule p M, proj p M n x = m := by
   intro m hm
@@ -398,7 +396,7 @@ private theorem exists_tuple' [Fact p.Prime]
     ∃ x : Fin r → TateModule p M,
       ∀ a : Fin r → ℤ, ∑ i, a i • ((x i : ℕ → M)) 1 = 0 → ∀ i, (p : ℤ) ∣ a i := by
   obtain ⟨e, he, h1⟩ := exists_indep_tuple_torsionBy_one hcard
-  choose x hx using fun i => proj_surjective' hcard 1 (e i) (he i)
+  choose x hx using fun i => exists_proj_eq_of_natCard_torsionBy_pow_eq hcard 1 (e i) (he i)
   have hx1 : ∀ i : Fin r, ((x i : ℕ → M)) 1 = e i := fun i => by
     have h := hx i; rwa [proj_apply] at h
   refine ⟨x, fun a ha => h1 a ?_⟩
@@ -419,7 +417,6 @@ private theorem dvd_of_rel_apply {x : Fin r → TateModule p M}
   | zero => intro a _ i; simp
   | succ n ih =>
     intro a hab
-
     have hab1 : (∑ i, a i • ((x i : TateModule p M) : ℕ → M) 1) = 0 := by
       have hcp : ∀ i, ((p ^ n : ℕ) : ℤ) • ((x i : TateModule p M) : ℕ → M) (n + 1) =
           ((x i : TateModule p M) : ℕ → M) 1 := fun i => Nat.add_comm n 1 ▸ compat_pow (x i) 1 n
@@ -429,7 +426,6 @@ private theorem dvd_of_rel_apply {x : Fin r → TateModule p M}
             exact Finset.sum_congr rfl fun i _ => by rw [smul_comm, hcp]
         _ = 0 := by rw [hab, smul_zero]
     choose a' ha' using fun i => h1 a hab1 i
-
     have hab' : (∑ i, a' i • ((x i : TateModule p M) : ℕ → M) n) = 0 := by
       refine hab.symm.trans (Finset.sum_congr rfl fun i _ => ?_) |>.symm
       rw [ha', mul_comm, mul_smul, compat]
@@ -508,7 +504,6 @@ private theorem mem_span_tuple
     (h1 : ∀ a : Fin r → ℤ, (∑ i, a i • ((x i : TateModule p M) : ℕ → M) 1) = 0 → ∀ i, (p : ℤ) ∣ a i)
     (z : TateModule p M) : ∃ s : Fin r → ℤ_[p], (∑ i, s i • x i) = z := by
   choose a ha using fun n => exists_eq_levelMap hcard' h1 n (proj_mem_torsionBy n z)
-
   have hcompat : ∀ n i, ((p ^ n : ℕ) : ℤ) ∣ (a (n + 1) i : ℤ) - a n i := fun n =>
     dvd_of_rel_apply h1 n (fun i => (a (n + 1) i : ℤ) - a n i) (by
       simp_rw [sub_smul, Finset.sum_sub_distrib, ha n, sub_eq_zero, proj_apply,

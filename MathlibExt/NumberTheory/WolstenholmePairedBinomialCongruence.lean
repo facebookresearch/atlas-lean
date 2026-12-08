@@ -16,17 +16,36 @@ import Mathlib.NumberTheory.Padics.RingHoms
 import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.NumberTheory.Wolstenholme
 
 /-!
 # Paired binomial products modulo the seventh power of a prime
 
 The two shifted binomial coefficients pair into quadratic factors. Newton's identities
-then express the first coefficients in terms of harmonic numbers.
+then express the first coefficients in terms of harmonic numbers. For a prime `p ≥ 11` and
+`t : ℕ`, pairing the factors indexed by `j` and `p - j` in `binom(tp, p)` gives the three
+harmonic congruences modulo `p⁵`, `p⁶` and `p⁷` (with `t = 0` immediate).
+
+## References
+
+* Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial Coefficients*,
+  INTEGERS 26 (2026), Article A32, Theorem 10 and its proof, pp. 23–24, and Theorem 13.
+  https://math.colgate.edu/~integers/aa32/aa32.pdf
+* Julian Rosen, *Multiple harmonic sums and Wolstenholme's theorem*, International Journal of
+  Number Theory 9 (2013), no. 8, pp. 2033–2052. Cited by Kehila for the congruences modulo
+  `p⁷` and `p⁵`. The proof here obtains them by pairing factors.
+* Walid Kehila, *Some congruences for generalized harmonic numbers and binomial coefficients with
+  roots of unity*, Indian Journal of Pure and Applied Mathematics 52 (2021), pp. 467–478.
+  Cited for the degree-two harmonic identity and the congruence modulo `p⁵`.
+* M. Bayat, *A generalization of Wolstenholme's theorem*, American Mathematical Monthly 104
+  (1997), pp. 557–560. Cited for the divisibility of the first harmonic sums; here it follows
+  from the paired sums and finite-field power sums.
 -/
 
 namespace MetaMathlibExt
 
 open Finset
+open MathlibExt.NumberTheory.Wolstenholme (prod_Ico_pair sum_Ico_pair)
 
 private lemma choose_sub_one_eq_prod (z : ℤ) (n : ℕ) :
     ((Ring.choose (z - 1) n : ℤ) : ℚ) =
@@ -41,24 +60,25 @@ private lemma choose_sub_one_eq_prod (z : ℤ) (n : ℕ) :
     ← Ico_add_one_right_eq_Icc, prod_Ico_eq_prod_range, Nat.add_sub_cancel]
   exact prod_congr rfl fun j _ => by push_cast; ring
 
+private lemma prod_Icc_reflect {M : Type*} [CommMonoid M] {p : ℕ} (hp : 0 < p)
+    (f : ℕ → M) :
+    (∏ j ∈ Icc 1 (p - 1), f (p - j)) = ∏ j ∈ Icc 1 (p - 1), f j := by
+  simp only [← Ico_add_one_right_eq_Icc, show p - 1 + 1 = p by omega]
+  rw [prod_Ico_reflect f 1 (Nat.le_succ p), Nat.add_sub_cancel, show p + 1 - p = 1 by omega]
+
+private lemma prod_Icc_natCast (n : ℕ) : (∏ j ∈ Icc 1 n, (j : ℚ)) = (n.factorial : ℚ) := by
+  rw [← Ico_add_one_right_eq_Icc, ← Nat.cast_prod, prod_Ico_id_eq_factorial]
+
 private lemma paired_choose_eq_prod (p : ℕ) (α : ℤ) (hp : p.Prime) (hp11 : 11 ≤ p) :
     ((Ring.choose (α * p - 1) (p - 1) : ℤ) : ℚ) *
       ((Ring.choose ((α + 1) * p - 1) (p - 1) : ℤ) : ℚ) =
         ∏ j ∈ Icc 1 (p - 1), (1 - ((α : ℚ) * p) ^ 2 * ((j : ℚ) ^ 2)⁻¹) := by
   have hpodd := hp.odd_of_ne_two (by omega : p ≠ 2)
   have heven : Even (p - 1) := by obtain ⟨k, hk⟩ := hpodd; exact ⟨k, by omega⟩
-  have hp' : p - 1 + 1 = p := by omega
-  have hreflect (f : ℕ → ℚ) :
-      (∏ j ∈ Icc 1 (p - 1), f (p - j)) = ∏ j ∈ Icc 1 (p - 1), f j := by
-    simp only [← Ico_add_one_right_eq_Icc, hp']
-    rw [prod_Ico_reflect f 1 (Nat.le_succ p), Nat.add_sub_cancel,
-      show p + 1 - p = 1 by omega]
-  have hfact : (∏ j ∈ Icc 1 (p - 1), (j : ℚ)) = ((p - 1).factorial : ℚ) := by
-    rw [← Ico_add_one_right_eq_Icc, ← Nat.cast_prod, prod_Ico_id_eq_factorial]
   rw [choose_sub_one_eq_prod, choose_sub_one_eq_prod]
   push_cast
-  rw [← hreflect (fun j => ((α : ℚ) + 1) * p - j), div_mul_div_comm, ← prod_mul_distrib,
-    ← hfact, ← prod_mul_distrib, ← prod_div_distrib]
+  rw [← prod_Icc_reflect hp.pos (fun j => ((α : ℚ) + 1) * p - j), div_mul_div_comm,
+    ← prod_mul_distrib, ← prod_Icc_natCast, ← prod_mul_distrib, ← prod_div_distrib]
   calc
     _ = ∏ j ∈ Icc 1 (p - 1), (-1) * (1 - ((α : ℚ) * p) ^ 2 * ((j : ℚ) ^ 2)⁻¹) := by
       apply prod_congr rfl
@@ -166,21 +186,31 @@ private lemma coe_invSquare {p : ℕ} [Fact p.Prime] (j : HarmonicIndex p) :
   rw [invSquare, PadicInt.coe_pow, coe_inv_natCast (by omega : 0 < j.val) (by omega : j.val < p),
     inv_pow]
 
+private lemma higherHarmonic_cast_eq_sum_inv_pow (p n r : ℕ) [Fact p.Prime] :
+    (higherHarmonic n r : ℚ_[p]) = ∑ j ∈ Icc 1 n, (j : ℚ_[p])⁻¹ ^ r := by
+  induction n with
+  | zero => simp [higherHarmonic_zero]
+  | succ n ih =>
+    rw [higherHarmonic_succ, Rat.cast_add, ih, sum_Icc_succ_top (Nat.succ_le_succ (Nat.zero_le n))]
+    simp only [one_div, Rat.cast_inv, Rat.cast_pow, Rat.cast_natCast, inv_pow]
+
 private lemma coe_invSquareSum (p : ℕ) [Fact p.Prime] (r : ℕ) :
     (invSquareSum p r : ℚ_[p]) = (higherHarmonic (p - 1) (2 * r) : ℚ_[p]) := by
-  rw [invSquareSum, higherHarmonic, PadicInt.coe_sum, Rat.cast_sum]
-  simp only [PadicInt.coe_pow, coe_invSquare, ← inv_pow, ← pow_mul, one_div,
-    Rat.cast_inv, Rat.cast_pow, Rat.cast_natCast]
+  rw [invSquareSum, PadicInt.coe_sum, higherHarmonic_cast_eq_sum_inv_pow]
+  simp only [PadicInt.coe_pow, coe_invSquare, ← inv_pow, ← pow_mul]
   exact sum_coe_sort _ (fun j : ℕ => (j : ℚ_[p])⁻¹ ^ (2 * r))
+
+private lemma toZMod_inv_natCast {p n : ℕ} [Fact p.Prime] (hn : 0 < n) (hlt : n < p) :
+    PadicInt.toZMod (n : ℤ_[p]).inv = (n : ZMod p)⁻¹ := by
+  have h := congrArg (PadicInt.toZMod : ℤ_[p] →+* ZMod p) (natCast_mul_inv hn hlt)
+  exact eq_inv_of_mul_eq_one_right (by simpa only [map_mul, map_natCast, map_one] using h)
 
 private lemma toZMod_invSquareSum (p : ℕ) [Fact p.Prime] (r : ℕ) (hr : r ≠ 0)
     (hlt : 2 * r < p - 1) : PadicInt.toZMod (invSquareSum p r) = 0 := by
   have hterm (j : HarmonicIndex p) :
       PadicInt.toZMod (j.val : ℤ_[p]).inv = (j.val : ZMod p)⁻¹ := by
     have hj := mem_Icc.mp j.property
-    have h := congrArg (PadicInt.toZMod : ℤ_[p] →+* ZMod p)
-      (natCast_mul_inv (by omega : 0 < j.val) (by omega : j.val < p))
-    exact eq_inv_of_mul_eq_one_right (by simpa only [map_mul, map_natCast, map_one] using h)
+    exact toZMod_inv_natCast (by omega : 0 < j.val) (by omega : j.val < p)
   rw [invSquareSum, map_sum]
   simp only [invSquare, map_pow, hterm, ← pow_mul]
   rw [sum_coe_sort _ (fun j : ℕ => (j : ZMod p)⁻¹ ^ (2 * r))]
@@ -202,21 +232,89 @@ private lemma rat_congr_of_dvd {p : ℕ} [Fact p.Prime] {q : ℚ} {x : ℤ_[p]} 
   rw [← Padic.valuation_ratCast, ← hcast, PadicInt.valuation_coe]
   exact_mod_cast hv
 
+private lemma esymm_one_eq_sum {ι R : Type*} [Fintype ι] [CommRing R] (f : ι → R) :
+    (univ.val.map f).esymm 1 = ∑ i, f i := by
+  have h := congrArg (MvPolynomial.aeval f : MvPolynomial ι R →ₐ[R] R)
+    (MvPolynomial.esymm_one ι R)
+  simpa only [MvPolynomial.aeval_esymm_eq_multiset_esymm, map_sum, MvPolynomial.aeval_X] using h
+
+private lemma zmod_natCast_ne_zero {p n : ℕ} (hn : 0 < n) (hlt : n < p) :
+    (n : ZMod p) ≠ 0 := fun h =>
+  Nat.not_dvd_of_pos_of_lt hn hlt ((ZMod.natCast_eq_zero_iff n p).mp h)
+
+private lemma esymm_dvd_of_toZMod_powerSums_eq_zero {p : ℕ} [Fact p.Prime] (hp3 : 3 < p)
+    {ι : Type*} [Fintype ι] (f : ι → ℤ_[p])
+    (h₁ : PadicInt.toZMod (∑ i, f i) = 0)
+    (h₂ : PadicInt.toZMod (∑ i, f i ^ 2) = 0)
+    (h₃ : PadicInt.toZMod (∑ i, f i ^ 3) = 0) :
+    (p : ℤ_[p]) ∣ (univ.val.map f).esymm 1 ∧
+      (p : ℤ_[p]) ∣ (univ.val.map f).esymm 2 ∧ (p : ℤ_[p]) ∣ (univ.val.map f).esymm 3 := by
+  refine ⟨p_dvd_of_toZMod_eq_zero ((congrArg PadicInt.toZMod (esymm_one_eq_sum f)).trans h₁),
+    p_dvd_of_toZMod_eq_zero ?_, p_dvd_of_toZMod_eq_zero ?_⟩
+  · have h : (2 : ZMod p) * PadicInt.toZMod ((univ.val.map f).esymm 2) = 0 := by
+      simpa only [map_mul, map_sub, map_pow, map_ofNat, h₁, h₂, zero_pow (by decide : 2 ≠ 0),
+        sub_zero] using congrArg (PadicInt.toZMod : ℤ_[p] →+* ZMod p) (two_mul_esymm f)
+    exact (mul_eq_zero.mp h).resolve_left
+      (zmod_natCast_ne_zero (n := 2) (by decide) (by omega))
+  · have h : (3 : ZMod p) * PadicInt.toZMod ((univ.val.map f).esymm 3) = 0 := by
+      simpa only [map_mul, map_add, map_sub, map_ofNat, h₁, h₂, h₃, mul_zero, sub_zero,
+        add_zero] using congrArg (PadicInt.toZMod : ℤ_[p] →+* ZMod p) (three_mul_esymm f)
+    exact (mul_eq_zero.mp h).resolve_left (zmod_natCast_ne_zero (n := 3) (by decide) hp3)
+
+-- If `x` is a multiple of `p²`, only the terms through degree two can survive modulo `p⁷`
+-- once the third elementary symmetric sum vanishes modulo `p`.
+private lemma prod_sub_quadratic_dvd {p : ℕ} [Fact p.Prime] {ι : Type*} [Fintype ι]
+    (f : ι → ℤ_[p]) (x : ℤ_[p]) (hx : (p : ℤ_[p]) ^ 2 ∣ x)
+    (hc : 4 ≤ Fintype.card ι + 1) (h₃ : (p : ℤ_[p]) ∣ (univ.val.map f).esymm 3) :
+    (p : ℤ_[p]) ^ 7 ∣ (∏ i, (1 + x * f i)) -
+      (1 + x * (univ.val.map f).esymm 1 + x ^ 2 * (univ.val.map f).esymm 2) := by
+  classical
+  let E (k : ℕ) := (univ.val.map f).esymm k
+  rw [prod_one_add_mul_eq_sum_esymm]
+  have hs := sum_range_add (fun k => x ^ k * E k) 3 (Fintype.card ι + 1 - 3)
+  rw [Nat.add_sub_of_le (by omega : 3 ≤ Fintype.card ι + 1)] at hs
+  change (p : ℤ_[p]) ^ 7 ∣ (∑ k ∈ range (Fintype.card ι + 1), x ^ k * E k) - _
+  have hlow : (∑ k ∈ range 3, x ^ k * E k) = 1 + x * E 1 + x ^ 2 * E 2 := by
+    simp [sum_range_succ, E]
+  rw [hs, hlow, add_sub_cancel_left]
+  refine dvd_sum fun i _ => ?_
+  rcases i with _ | i
+  · -- The cubic term: `p⁶ ∣ x³` and `p ∣ e₃`.
+    rw [show (7 : ℕ) = 2 * 3 + 1 by decide, pow_succ, pow_mul]
+    exact mul_dvd_mul (pow_dvd_pow_of_dvd hx 3) h₃
+  · -- Higher terms: `p⁸ ∣ x ^ (4 + i)`.
+    apply dvd_mul_of_dvd_left
+    exact (pow_dvd_pow _ (by omega : 7 ≤ 2 * (3 + (i + 1)))).trans (by
+      rw [pow_mul]
+      exact pow_dvd_pow_of_dvd hx _)
+
+/-- Let `p > 3` be prime, `n ≥ 3` and `f : Icc 1 n → ℤ_[p]` with `∑ i, f i ^ r ≡ 0 (mod p)` for
+`r = 1, 2, 3`. Then `p` divides the elementary symmetric sums `e₁` and `e₂` of `f`, and for every
+`x` divisible by `p²`, `∏ i, (1 + x * f i) ≡ 1 + x * e₁ + x² * e₂ (mod p⁷)`. -/
+private lemma prod_sub_quadratic_dvd_of_powerSums {p n : ℕ} [Fact p.Prime] (hp3 : 3 < p)
+    (hn : 3 ≤ n) (f : ↥(Icc 1 n) → ℤ_[p]) (x : ℤ_[p]) (hx : (p : ℤ_[p]) ^ 2 ∣ x)
+    (hzero : ∀ r, 1 ≤ r → r ≤ 3 → PadicInt.toZMod (∑ i, f i ^ r) = 0) :
+    (p : ℤ_[p]) ∣ (univ.val.map f).esymm 1 ∧ (p : ℤ_[p]) ∣ (univ.val.map f).esymm 2 ∧
+      (p : ℤ_[p]) ^ 7 ∣ (∏ i, (1 + x * f i)) -
+        (1 + x * (univ.val.map f).esymm 1 + x ^ 2 * (univ.val.map f).esymm 2) := by
+  obtain ⟨h₁, h₂, h₃⟩ := esymm_dvd_of_toZMod_powerSums_eq_zero hp3 f
+    (by simpa only [pow_one] using hzero 1 le_rfl (by decide))
+    (hzero 2 (by decide) (by decide)) (hzero 3 (by decide) le_rfl)
+  refine ⟨h₁, h₂, prod_sub_quadratic_dvd f x hx ?_ h₃⟩
+  rw [Fintype.card_coe, Nat.card_Icc]
+  omega
+
 private lemma paired_prod_expansion (p : ℕ) [Fact p.Prime] (hp11 : 11 ≤ p) (a : ℤ_[p]) :
     (p : ℤ_[p]) ^ 7 ∣
       (∏ j : HarmonicIndex p, (1 - (a * p) ^ 2 * invSquare j)) -
         (1 - (a * p) ^ 2 * invSquareSum p 1 +
           (a * p) ^ 4 * (2 : ℤ_[p]).inv * (invSquareSum p 1 ^ 2 - invSquareSum p 2)) := by
-  classical
   let f : HarmonicIndex p → ℤ_[p] := invSquare
   let E (k : ℕ) := (univ.val.map f).esymm k
   let x : ℤ_[p] := -(a * p) ^ 2
-  have hx : x = (p : ℤ_[p]) ^ 2 * (-a ^ 2) := by dsimp [x]; ring
+  have hx : (p : ℤ_[p]) ^ 2 ∣ x := ⟨-a ^ 2, by dsimp [x]; ring⟩
   have h₁ : E 1 = invSquareSum p 1 := by
-    have h := congrArg (MvPolynomial.aeval f : MvPolynomial (HarmonicIndex p) ℤ_[p] →ₐ[ℤ_[p]] ℤ_[p])
-      (MvPolynomial.esymm_one (HarmonicIndex p) ℤ_[p])
-    simpa only [MvPolynomial.aeval_esymm_eq_multiset_esymm, map_sum, MvPolynomial.aeval_X,
-      invSquareSum, pow_one] using h
+    simpa only [invSquareSum, pow_one] using esymm_one_eq_sum f
   have h₂ : E 2 = (2 : ℤ_[p]).inv * (invSquareSum p 1 ^ 2 - invSquareSum p 2) := by
     have he := two_mul_esymm f
     have hh : (2 : ℤ_[p]) * (2 : ℤ_[p]).inv = 1 :=
@@ -224,52 +322,12 @@ private lemma paired_prod_expansion (p : ℕ) [Fact p.Prime] (hp11 : 11 ≤ p) (
     change 2 * E 2 = _ at he
     simp only [invSquareSum, pow_one]
     rw [← he, ← mul_assoc, mul_comm (2 : ℤ_[p]).inv, hh, one_mul]
-  have h₃ : (p : ℤ_[p]) ∣ E 3 := by
-    apply p_dvd_of_toZMod_eq_zero
-    have hzero (r : ℕ) (hr1 : 1 ≤ r) (hr3 : r ≤ 3) :
-        PadicInt.toZMod (invSquareSum p r) = 0 :=
-      toZMod_invSquareSum p r (by omega) (by omega)
-    have h1 : PadicInt.toZMod (∑ i, f i) = 0 := by
-      simpa only [invSquareSum, pow_one] using hzero 1 (by decide) (by decide)
-    have h2 : PadicInt.toZMod (∑ i, f i ^ 2) = 0 := hzero 2 (by decide) (by decide)
-    have h3 : PadicInt.toZMod (∑ i, f i ^ 3) = 0 := hzero 3 (by decide) (by decide)
-    have he : (3 : ZMod p) * PadicInt.toZMod (E 3) = 0 := by
-      simpa only [map_mul, map_add, map_sub, map_ofNat, h1, h2, h3, mul_zero, sub_zero,
-        add_zero] using congrArg (PadicInt.toZMod : ℤ_[p] →+* ZMod p) (three_mul_esymm f)
-    have hn : (3 : ZMod p) ≠ 0 := by
-      have hn' : (↑(3 : ℕ) : ZMod p) ≠ 0 := fun h =>
-        Nat.not_dvd_of_pos_of_lt (by decide : 0 < 3) (by omega : 3 < p)
-          ((ZMod.natCast_eq_zero_iff 3 p).mp h)
-      exact hn'
-    exact (mul_eq_zero.mp he).resolve_left hn
-  have hc : 4 ≤ Fintype.card (HarmonicIndex p) + 1 := by
-    rw [Fintype.card_coe, Nat.card_Icc]
-    omega
-  have hprod : (∏ j : HarmonicIndex p, (1 - (a * p) ^ 2 * invSquare j)) =
-      (∑ k ∈ range 4, x ^ k * E k) +
-        ∑ i ∈ range (Fintype.card (HarmonicIndex p) + 1 - 4), x ^ (4 + i) * E (4 + i) := by
-    simp only [sub_eq_add_neg, ← neg_mul]
-    rw [prod_one_add_mul_eq_sum_esymm]
-    have hs := sum_range_add (fun k => x ^ k * E k) 4
-      (Fintype.card (HarmonicIndex p) + 1 - 4)
-    rwa [Nat.add_sub_of_le hc] at hs
-  have hlow : (∑ k ∈ range 4, x ^ k * E k) = 1 + x * E 1 + x ^ 2 * E 2 + x ^ 3 * E 3 := by
-    simp [sum_range_succ, E]
-  have htail : (p : ℤ_[p]) ^ 7 ∣
-      ∑ i ∈ range (Fintype.card (HarmonicIndex p) + 1 - 4), x ^ (4 + i) * E (4 + i) := by
-    apply dvd_sum
-    intro i _
-    apply dvd_mul_of_dvd_left
-    rw [hx, mul_pow, ← pow_mul]
-    exact dvd_mul_of_dvd_left (pow_dvd_pow _ (by omega)) _
-  have hcubic : (p : ℤ_[p]) ^ 7 ∣ x ^ 3 * E 3 := by
-    obtain ⟨t, ht⟩ := h₃
-    exact ⟨(-a ^ 2) ^ 3 * t, by rw [hx, ht]; ring⟩
-  have hremainder := dvd_add hcubic htail
-  convert hremainder using 1
-  rw [hprod, hlow, h₁, h₂]
-  dsimp [x]
-  ring
+  have h := (prod_sub_quadratic_dvd_of_powerSums (by omega : 3 < p) (by omega : 3 ≤ p - 1) f x hx
+    fun r hr1 hr3 => toZMod_invSquareSum p r (by omega) (by omega)).2.2
+  change (p : ℤ_[p]) ^ 7 ∣ (∏ i, (1 + x * f i)) - (1 + x * E 1 + x ^ 2 * E 2) at h
+  rw [h₁, h₂] at h
+  simpa only [x, f, neg_mul, ← sub_eq_add_neg, even_two.neg_pow, ← pow_mul,
+    show 2 * 2 = (4 : ℕ) by decide, mul_assoc] using h
 
 private lemma coe_paired_prod (p : ℕ) [hp : Fact p.Prime] (hp11 : 11 ≤ p) (α : ℤ) :
     ((∏ j : HarmonicIndex p, (1 - ((α : ℤ_[p]) * p) ^ 2 * invSquare j) : ℤ_[p]) : ℚ_[p]) =
@@ -402,5 +460,294 @@ public theorem ringChoose_mul_prime_sub_one_mul_congr (p : ℕ) (α : ℤ) (hp :
       PadicInt.coe_pow, PadicInt.coe_natCast, h₂, h₄, hhalf, hBinv, div_eq_mul_inv,
       Rat.cast_sub, Rat.cast_add, Rat.cast_mul, Rat.cast_pow, Rat.cast_one, Rat.cast_ofNat,
       Rat.cast_inv, Rat.cast_natCast, B]
+
+-- Match the closed harmonic ranges to the half-open ranges in the pairing lemmas.
+private lemma pairing_intervals {p : ℕ} (hp : Odd p) :
+    Icc 1 (p - 1) = Ico 1 p ∧ Ico 1 ((p - 1) / 2 + 1) = Icc 1 (p / 2) := by
+  obtain ⟨k, hk⟩ := hp
+  constructor
+  · rw [← Ico_add_one_right_eq_Icc, Nat.sub_add_cancel (by omega : 1 ≤ p)]
+  · rw [Ico_add_one_right_eq_Icc, show (p - 1) / 2 = p / 2 by omega]
+
+private abbrev HalfIndex (p : ℕ) := ↥(Icc 1 (p / 2))
+
+private noncomputable def invPair {p : ℕ} [Fact p.Prime] (j : ℕ) : ℤ_[p] :=
+  (j : ℤ_[p]).inv * ((p - j : ℕ) : ℤ_[p]).inv
+
+private lemma inv_add_reflect {p j : ℕ} [hp : Fact p.Prime] (hj : 0 < j) (hlt : j < p) :
+    (j : ℤ_[p]).inv + ((p - j : ℕ) : ℤ_[p]).inv = (p : ℤ_[p]) * invPair j := by
+  have h₁ := natCast_mul_inv hj hlt
+  have h₂ := natCast_mul_inv (p := p) (n := p - j) (by omega) (by omega)
+  have hsum : (j : ℤ_[p]) + ((p - j : ℕ) : ℤ_[p]) = (p : ℤ_[p]) := by
+    exact_mod_cast Nat.add_sub_of_le hlt.le
+  dsimp only [invPair]
+  linear_combination ((j : ℤ_[p]).inv * ((p - j : ℕ) : ℤ_[p]).inv) * hsum -
+    ((p - j : ℕ) : ℤ_[p]).inv * h₁ - (j : ℤ_[p]).inv * h₂
+
+private lemma toZMod_invPair {p j : ℕ} [Fact p.Prime] (hj : 0 < j) (hlt : j < p) :
+    PadicInt.toZMod (invPair j) = -((j : ZMod p)⁻¹ ^ 2) := by
+  rw [invPair, map_mul, toZMod_inv_natCast hj hlt,
+    toZMod_inv_natCast (show 0 < p - j by omega) (show p - j < p by omega),
+    Nat.cast_sub hlt.le, ZMod.natCast_self, zero_sub, inv_neg, mul_neg, sq]
+
+private lemma toZMod_invPair_powerSum (p : ℕ) [hp : Fact p.Prime] (hp11 : 11 ≤ p)
+    (r : ℕ) (hr : r ≠ 0) (hlt : 2 * r < p - 1) :
+    PadicInt.toZMod (∑ j : HalfIndex p, invPair (p := p) j.val ^ r) = 0 := by
+  let f (j : ℕ) := (j : ZMod p)⁻¹ ^ (2 * r)
+  have hfull : ∑ j ∈ Icc 1 (p - 1), f j = 0 := by
+    simpa only [f, ← inv_pow] using sum_inv_pow_zmod_eq_zero (p := p) (k := 2 * r) (by omega) hlt
+  have hsym (j : ℕ) (hj : j ∈ Icc 1 (p / 2)) : f (p - j) = f j := by
+    have hjb := mem_Icc.mp hj
+    simp only [f, Nat.cast_sub (by omega : j ≤ p), ZMod.natCast_self, zero_sub, inv_neg,
+      pow_mul _ 2, neg_sq]
+  have hpodd := hp.out.odd_of_ne_two (by omega : p ≠ 2)
+  obtain ⟨hIco, hhalf⟩ := pairing_intervals hpodd
+  rw [hIco, sum_Ico_pair p hpodd f, hhalf] at hfull
+  have htwo : (2 : ZMod p) * (∑ j ∈ Icc 1 (p / 2), f j) = 0 := by
+    rw [mul_sum]
+    convert hfull using 1
+    exact sum_congr rfl fun j hj => by rw [hsym j hj, two_mul]
+  have hhalf := (mul_eq_zero.mp htwo).resolve_left
+    (zmod_natCast_ne_zero (n := 2) (by decide) (by omega))
+  rw [map_sum, sum_coe_sort _ (fun j => PadicInt.toZMod (invPair (p := p) j ^ r))]
+  calc
+    _ = ∑ j ∈ Icc 1 (p / 2), (-1 : ZMod p) ^ r * f j := by
+      apply sum_congr rfl
+      intro j hj
+      have hjb := mem_Icc.mp hj
+      rw [map_pow, toZMod_invPair (show 0 < j by omega) (show j < p by omega), neg_eq_neg_one_mul,
+        mul_pow, ← pow_mul]
+    _ = 0 := by rw [← mul_sum, hhalf, mul_zero]
+
+private lemma choose_mul_prime_eq_paired_prod (p t : ℕ) [hp : Fact p.Prime] (hp11 : 11 ≤ p)
+    (ht : 0 < t) :
+    (((t * p).choose p : ℕ) : ℚ_[p]) =
+      t * ∏ j : HalfIndex p,
+        (1 + (p : ℚ_[p]) ^ 2 * t * (t - 1) * (invPair (p := p) j.val : ℚ_[p])) := by
+  have hp0 := hp.out.pos
+  have htp : 1 ≤ t * p := Nat.one_le_iff_ne_zero.mpr (mul_ne_zero ht.ne' hp0.ne')
+  have hchoose : ((t * p - 1).choose (p - 1) : ℚ) =
+      ∏ j ∈ Icc 1 (p - 1), (1 + ((t : ℚ) - 1) * p / j) := by
+    have h := choose_sub_one_eq_prod ((t * p : ℕ) : ℤ) (p - 1)
+    rw [← Nat.cast_one (R := ℤ), ← Nat.cast_sub htp, Ring.choose_natCast] at h
+    simp only [Int.cast_natCast] at h
+    rw [← prod_Icc_reflect hp0 (fun j => ((t * p : ℕ) : ℚ) - j),
+      ← prod_Icc_natCast, ← prod_div_distrib] at h
+    refine h.trans (prod_congr rfl fun j hj => ?_)
+    have hjb := mem_Icc.mp hj
+    have hj0 : (j : ℚ) ≠ 0 := by exact_mod_cast (by omega : j ≠ 0)
+    push_cast [Nat.cast_sub (show j ≤ p by omega)]
+    field_simp
+    ring
+  rw [Nat.choose_mul_right hp.out.ne_zero, Nat.cast_mul]
+  have hcast := congrArg (fun q : ℚ => (q : ℚ_[p])) hchoose
+  push_cast at hcast
+  have hpodd := hp.out.odd_of_ne_two (by omega : p ≠ 2)
+  obtain ⟨hIco, hhalf⟩ := pairing_intervals hpodd
+  rw [hcast, hIco, prod_Ico_pair p hpodd, hhalf, ← prod_coe_sort]
+  congr 1
+  apply prod_congr rfl
+  intro j _
+  have hj := mem_Icc.mp j.property
+  have hj' : 0 < p - j.val := by omega
+  have hlt : j.val < p := by omega
+  have ha : (j.val : ℚ_[p]) ≠ 0 := by exact_mod_cast (by omega : j.val ≠ 0)
+  have hb : ((p - j.val : ℕ) : ℚ_[p]) ≠ 0 := by exact_mod_cast hj'.ne'
+  rw [invPair, PadicInt.coe_mul, coe_inv_natCast (by omega : 0 < j.val) hlt,
+    coe_inv_natCast hj' (by omega : p - j.val < p)]
+  push_cast [Nat.cast_sub hlt.le] at hb ⊢
+  field_simp
+  ring
+
+private lemma two_mul_sum_Icc_sum_Ico {R : Type*} [CommRing R] (f : ℕ → R) (n : ℕ) :
+    2 * (∑ j ∈ Icc 1 n, ∑ i ∈ Ico 1 j, f i * f j) =
+      (∑ j ∈ Icc 1 n, f j) ^ 2 - ∑ j ∈ Icc 1 n, f j ^ 2 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [sum_Icc_succ_top (Nat.succ_le_succ (Nat.zero_le n)),
+      sum_Icc_succ_top (Nat.succ_le_succ (Nat.zero_le n)) (f := f),
+      sum_Icc_succ_top (Nat.succ_le_succ (Nat.zero_le n)) (f := fun j => f j ^ 2),
+      Ico_add_one_right_eq_Icc, ← sum_mul]
+    linear_combination ih
+
+private noncomputable def harmonicLift (p : ℕ) [Fact p.Prime] (r : ℕ) : ℤ_[p] :=
+  ∑ j ∈ Icc 1 (p - 1), (j : ℤ_[p]).inv ^ r
+
+private noncomputable def harmonicDoubleLift (p : ℕ) [Fact p.Prime] : ℤ_[p] :=
+  ∑ j ∈ Icc 1 (p - 1), ∑ i ∈ Ico 1 j, (i : ℤ_[p]).inv * (j : ℤ_[p]).inv
+
+private lemma coe_harmonicLift (p : ℕ) [Fact p.Prime] (r : ℕ) :
+    (harmonicLift p r : ℚ_[p]) = (higherHarmonic (p - 1) r : ℚ_[p]) := by
+  rw [harmonicLift, PadicInt.coe_sum, higherHarmonic_cast_eq_sum_inv_pow]
+  refine sum_congr rfl fun j hj => ?_
+  have hjb := mem_Icc.mp hj
+  rw [PadicInt.coe_pow, coe_inv_natCast (show 0 < j by omega) (show j < p by omega)]
+
+private lemma coe_harmonicDoubleLift (p : ℕ) [Fact p.Prime] :
+    (harmonicDoubleLift p : ℚ_[p]) =
+      (↑(∑ j ∈ Icc 1 (p - 1), ∑ i ∈ Ico 1 j, 1 / ((i : ℚ) * j)) : ℚ_[p]) := by
+  rw [harmonicDoubleLift, PadicInt.coe_sum, Rat.cast_sum]
+  refine sum_congr rfl fun j hj => ?_
+  rw [PadicInt.coe_sum, Rat.cast_sum]
+  refine sum_congr rfl fun i hi => ?_
+  have hjb := mem_Icc.mp hj
+  have hib := mem_Ico.mp hi
+  rw [PadicInt.coe_mul, coe_inv_natCast (show 0 < i by omega) (show i < p by omega),
+    coe_inv_natCast (show 0 < j by omega) (show j < p by omega)]
+  simp only [one_div, Rat.cast_inv, Rat.cast_mul, Rat.cast_natCast, mul_inv_rev, mul_comm]
+
+private lemma two_mul_harmonicDoubleLift (p : ℕ) [Fact p.Prime] :
+    2 * harmonicDoubleLift p = harmonicLift p 1 ^ 2 - harmonicLift p 2 := by
+  simpa only [harmonicDoubleLift, harmonicLift, pow_one] using
+    two_mul_sum_Icc_sum_Ico (fun j : ℕ => (j : ℤ_[p]).inv) (p - 1)
+
+-- Pairing the first and second powers gives the degree-one and degree-two harmonic terms.
+private lemma harmonicLift_pair (p : ℕ) [hp : Fact p.Prime] (hp11 : 11 ≤ p) :
+    let f : HalfIndex p → ℤ_[p] := fun j => invPair j.val
+    let E (k : ℕ) := (univ.val.map f).esymm k
+    harmonicLift p 1 = (p : ℤ_[p]) * E 1 ∧
+      harmonicDoubleLift p = E 1 + (p : ℤ_[p]) ^ 2 * E 2 := by
+  let f : HalfIndex p → ℤ_[p] := fun j => invPair j.val
+  let E (k : ℕ) := (univ.val.map f).esymm k
+  have hpodd := hp.out.odd_of_ne_two (by omega : p ≠ 2)
+  obtain ⟨hIco, hhalf⟩ := pairing_intervals hpodd
+  have hE : E 1 = ∑ j, f j := esymm_one_eq_sum f
+  have h₁ : harmonicLift p 1 = (p : ℤ_[p]) * E 1 := by
+    rw [harmonicLift, hE, mul_sum]
+    simp only [pow_one]
+    rw [hIco, sum_Ico_pair p hpodd, hhalf, ← sum_coe_sort]
+    apply sum_congr rfl
+    intro j _
+    have hjb := mem_Icc.mp j.property
+    exact inv_add_reflect (show 0 < j.val by omega) (show j.val < p by omega)
+  have h₂ : harmonicLift p 2 = (p : ℤ_[p]) ^ 2 * (∑ j, f j ^ 2) - 2 * E 1 := by
+    rw [harmonicLift, hE, mul_sum, mul_sum, ← sum_sub_distrib,
+      hIco, sum_Ico_pair p hpodd, hhalf, ← sum_coe_sort]
+    apply sum_congr rfl
+    intro j _
+    have hjb := mem_Icc.mp j.property
+    have hs := inv_add_reflect (p := p) (j := j.val) (by omega) (by omega)
+    change (j.val : ℤ_[p]).inv ^ 2 + ((p - j.val : ℕ) : ℤ_[p]).inv ^ 2 =
+      (p : ℤ_[p]) ^ 2 * invPair j.val ^ 2 - 2 * invPair j.val
+    rw [← mul_pow, ← hs]
+    dsimp only [invPair]
+    ring
+  change harmonicLift p 1 = (p : ℤ_[p]) * E 1 ∧
+    harmonicDoubleLift p = E 1 + (p : ℤ_[p]) ^ 2 * E 2
+  refine ⟨h₁, mul_left_cancel₀ (two_ne_zero : (2 : ℤ_[p]) ≠ 0) ?_⟩
+  have he := two_mul_esymm f
+  rw [← hE] at he
+  change 2 * E 2 = E 1 ^ 2 - ∑ i, f i ^ 2 at he
+  change 2 * harmonicDoubleLift p = 2 * (E 1 + (p : ℤ_[p]) ^ 2 * E 2)
+  rw [two_mul_harmonicDoubleLift, h₁, h₂]
+  linear_combination -(p : ℤ_[p]) ^ 2 * he
+
+/-- **Congruences for $\binom{tp}{p}$ modulo $p^5$, $p^6$ and $p^7$.** Let $p \ge 11$ be a prime
+and $t$ a natural number. Write $H_{p-1}^{(r)} = \sum_{j=1}^{p-1} 1/j^r$ for the harmonic number of
+order $r$ and $H_{p-1}(1, 1) = \sum_{1 \le i < j \le p-1} 1/(ij)$. For rational numbers $x$, $y$
+and a natural number $s$, write $x \equiv y \pmod{p^s}$ when $x = y$ or $v_p(x - y) \ge s$, where
+$v_p$ is the $p$-adic valuation on $\mathbb{Q}$. Then
+$$\binom{tp}{p} \equiv t + (-t^5 + 2t^4 - t^2) \, p \, H_{p-1}^{(1)} +
+t^3 (t-1)^2 p^2 H_{p-1}(1, 1) \pmod{p^7},$$
+$$\binom{tp}{p} \equiv t + (-t^5 + 2t^4 - t^2) \, p \, H_{p-1}^{(1)} -
+\frac{t^3 (t-1)^2}{2} \, p^2 H_{p-1}^{(2)} \pmod{p^6},$$
+and
+$$\binom{tp}{p} \equiv t + t^2 (t-1) \, p \, H_{p-1}^{(1)} \pmod{p^5}.$$
+
+The double sum $H_{p-1}(1, 1)$ is taken over $i < j$; under this reading the first two
+congruences agree modulo $p^6$.
+
+Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
+Coefficients*, INTEGERS 26 (2026), Article A32, Theorem 10
+(`integers-2026-A32-thm-10`). -/
+public theorem choose_mul_prime_prime_harmonic_congr (p t : ℕ) (hp : p.Prime)
+    (hp11 : 11 ≤ p) :
+    let H1 : ℚ := higherHarmonic (p - 1) 1
+    let H2 : ℚ := higherHarmonic (p - 1) 2
+    let H11 : ℚ := ∑ j ∈ Finset.Icc 1 (p - 1), ∑ i ∈ Finset.Ico 1 j, 1 / ((i : ℚ) * j)
+    let T : ℚ := t
+    let B : ℚ := ((t * p).choose p : ℚ)
+    (B - (T + (-T ^ 5 + 2 * T ^ 4 - T ^ 2) * p * H1 + T ^ 3 * (T - 1) ^ 2 * p ^ 2 * H11) = 0 ∨
+        7 ≤ padicValRat p
+          (B - (T + (-T ^ 5 + 2 * T ^ 4 - T ^ 2) * p * H1 + T ^ 3 * (T - 1) ^ 2 * p ^ 2 * H11))) ∧
+      (B - (T + (-T ^ 5 + 2 * T ^ 4 - T ^ 2) * p * H1 - T ^ 3 * (T - 1) ^ 2 / 2 * p ^ 2 * H2) = 0 ∨
+        6 ≤ padicValRat p
+          (B - (T + (-T ^ 5 + 2 * T ^ 4 - T ^ 2) * p * H1 -
+            T ^ 3 * (T - 1) ^ 2 / 2 * p ^ 2 * H2))) ∧
+      (B - (T + T ^ 2 * (T - 1) * p * H1) = 0 ∨
+        5 ≤ padicValRat p (B - (T + T ^ 2 * (T - 1) * p * H1))) := by
+  dsimp only
+  by_cases ht : t = 0
+  · subst t
+    simp [Nat.choose_eq_zero_of_lt hp.pos]
+  have : Fact p.Prime := ⟨hp⟩
+  let P : ℤ_[p] := p
+  let T : ℤ_[p] := t
+  let f : HalfIndex p → ℤ_[p] := fun j => invPair j.val
+  let E (k : ℕ) := (univ.val.map f).esymm k
+  let x := P ^ 2 * T * (T - 1)
+  let B : ℤ_[p] := ((t * p).choose p : ℕ)
+  let H1 := harmonicLift p 1
+  let H2 := harmonicLift p 2
+  let H11 := harmonicDoubleLift p
+  let A := T ^ 3 * (T - 1) ^ 2
+  let L := T + (-T ^ 5 + 2 * T ^ 4 - T ^ 2) * P * H1
+  let half := (2 : ℤ_[p]).inv
+  let C7 := L + A * P ^ 2 * H11
+  let C6 := L - A * half * P ^ 2 * H2
+  let C5 := T + T ^ 2 * (T - 1) * P * H1
+  have hchoose : B = T * ∏ j, (1 + x * f j) := by
+    apply PadicInt.ext
+    change (B : ℚ_[p]) = PadicInt.Coe.ringHom (T * ∏ j, (1 + x * f j))
+    rw [map_mul, map_prod]
+    simp only [B, T, x, P, f, PadicInt.coe_natCast, map_natCast, map_mul, map_add, map_one,
+      map_pow, map_sub]
+    exact choose_mul_prime_eq_paired_prod p t hp11 (Nat.pos_of_ne_zero ht)
+  -- The three power sums vanish modulo `p`, so Newton's identities apply.
+  obtain ⟨h₁, h₂, hexpand⟩ := prod_sub_quadratic_dvd_of_powerSums (by omega : 3 < p)
+    (by omega : 3 ≤ p / 2) f x ⟨T * (T - 1), by dsimp [x, P]; ring⟩
+    fun r hr1 hr3 => toZMod_invPair_powerSum p hp11 r (by omega) (by omega)
+  obtain ⟨hH1, hH11⟩ : H1 = P * E 1 ∧ H11 = E 1 + P ^ 2 * E 2 := harmonicLift_pair p hp11
+  have hmodel7 : T * (1 + x * E 1 + x ^ 2 * E 2) = C7 := by
+    dsimp only [x, C7, L, A]
+    rw [hH1, hH11]
+    ring
+  have hd7 : P ^ 7 ∣ B - C7 := by
+    rw [hchoose, ← hmodel7, ← mul_sub]
+    exact dvd_mul_of_dvd_right hexpand _
+  have hhalf : 2 * half = 1 := natCast_mul_inv (n := 2) (by decide) (by omega)
+  have hrel : C7 - C6 = A * half * P ^ 2 * H1 ^ 2 := by
+    have hdouble : 2 * H11 = H1 ^ 2 - H2 := two_mul_harmonicDoubleLift p
+    dsimp only [C7, C6]
+    linear_combination A * half * P ^ 2 * hdouble - A * P ^ 2 * H11 * hhalf
+  obtain ⟨u, hu⟩ : P ∣ E 1 := h₁
+  obtain ⟨v, hv⟩ : P ∣ E 2 := h₂
+  -- The change of model contributes a square of `H1`, divisible by `p⁴`.
+  have hd76 : P ^ 6 ∣ C7 - C6 := by
+    refine ⟨A * half * u ^ 2, ?_⟩
+    rw [hrel, hH1, hu]
+    ring
+  -- The fifth-power model keeps only the linear term in the paired product.
+  have hd75 : P ^ 5 ∣ C7 - C5 := by
+    refine ⟨A * v, ?_⟩
+    rw [← hmodel7]
+    dsimp only [x, C5, A]
+    rw [hH1, hv]
+    ring
+  have hd6 := dvd_add ((pow_dvd_pow P (by decide : 6 ≤ 7)).trans hd7) hd76
+  rw [sub_add_sub_cancel] at hd6
+  have hd5 := dvd_add ((pow_dvd_pow P (by decide : 5 ≤ 7)).trans hd7) hd75
+  rw [sub_add_sub_cancel] at hd5
+  have hhalfCast : (half : ℚ_[p]) = (2 : ℚ_[p])⁻¹ :=
+    coe_inv_natCast (n := 2) (by decide) (by omega)
+  have htwoCast : ((2 : ℤ_[p]) : ℚ_[p]) = 2 := PadicInt.coe_natCast 2
+  refine ⟨rat_congr_of_dvd (n := 7) ?_ hd7, rat_congr_of_dvd (n := 6) ?_ hd6,
+    rat_congr_of_dvd (n := 5) ?_ hd5⟩ <;>
+    simp only [C7, C6, C5, L, A, PadicInt.coe_sub, PadicInt.coe_add, PadicInt.coe_neg,
+      PadicInt.coe_mul, PadicInt.coe_pow, PadicInt.coe_natCast, PadicInt.coe_one,
+      htwoCast, hhalfCast, B, P, T, H1, H2, H11, coe_harmonicLift, coe_harmonicDoubleLift,
+      Rat.cast_sub, Rat.cast_add, Rat.cast_neg, Rat.cast_mul, Rat.cast_inv,
+      Rat.cast_pow, Rat.cast_natCast, Rat.cast_one, Rat.cast_ofNat, div_eq_mul_inv]
 
 end MetaMathlibExt

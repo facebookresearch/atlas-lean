@@ -8,8 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import MathlibExt.Geometry.LatticePointBoundaryCubes
 public import MathlibExt.Geometry.LatticePointEnumerator
+import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Lattice-point error bound and eventual asymptotics (ATLAS N385, final stage)
@@ -57,6 +61,21 @@ The source hypotheses `hn : 0 < n`, `MeasurableSet S`, and
 `volume S ≠ ⊤` are dropped: the reused APIs support dimension zero, and
 boundedness already gives finite volume. The error bound generalizes the
 chart domain from source `n - 1` to an independent `d`.
+
+For a closed disc of radius $\sqrt{x}$ with $x \ge 1$, the lattice-point count differs
+from its area by at most a constant times $\sqrt{x}$. The unit cubes at integer points
+in the disc lie in a larger concentric disc, and the cubes meeting a smaller disc have
+their corners in the original disc.
+
+## References
+
+* Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted Fractions with a
+  Common Numerator*, Journal of Integer Sequences 27 (2024), Article 24.2.5, Theorem 20,
+  p. 13, with references on p. 14, https://cs.uwaterloo.ca/journals/JIS/VOL27/Shor/shor3.pdf.
+* Hans Rademacher, *Lectures on Elementary Number Theory*, Robert E. Krieger
+  Publishing Co. (1977), Theorem 41.
+* Emil Grosswald, *Representations of Integers as Sums of Squares*, Springer-Verlag
+  (1985), Chapter 2, §7, pp. 20–22.
 -/
 
 @[expose] public section
@@ -88,6 +107,29 @@ private theorem innerCubeSet_subset_count {n : ℕ} (S : Set (Fin n → ℝ))
     mem_integerUnitCube_iff.mpr fun i => ⟨le_refl _, lt_add_one _⟩
   exact hv _ hmem
 
+/-- Private real cube sandwich: for bounded `S`, `t > 0` and charts covering `frontier S` with
+finite integer cube sets, inner count ≤ scaled count ≤ outer count ≤ inner count + chart counts. -/
+private theorem card_cube_sandwich {n d numMaps : ℕ} (S : Set (Fin n → ℝ))
+    (hS : Bornology.IsBounded S)
+    (maps : Fin numMaps → (↥(unitCube d) → (Fin n → ℝ)))
+    (hCover : frontier S ⊆ ⋃ i, Set.range (maps i)) {t : ℝ} (ht : 0 < t)
+    (hFinMaps : ∀ i, (integerCubeSet (maps i) t).Finite) :
+    (Nat.card (innerCubeSet S t) : ℝ) ≤
+        (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) ∧
+      (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) ≤
+        (Nat.card (outerCubeSet S t) : ℝ) ∧
+      (Nat.card (outerCubeSet S t) : ℝ) ≤
+        (Nat.card (innerCubeSet S t) : ℝ) +
+          ∑ i, (Nat.card (integerCubeSet (maps i) t) : ℝ) := by
+  have hfinOuter : (outerCubeSet S t).Finite := finite_outerCubeSet S hS ht
+  have hfinCount : {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S}.Finite :=
+    hfinOuter.subset (count_subset_outerCubeSet S t)
+  refine ⟨?_, ?_, ?_⟩
+  · exact_mod_cast Nat.card_mono hfinCount (innerCubeSet_subset_count S t)
+  · exact_mod_cast Nat.card_mono hfinOuter (count_subset_outerCubeSet S t)
+  · exact_mod_cast
+      card_outer_le_card_inner_add_sum S maps hCover hfinOuter hFinMaps
+
 /-- Private real upper bound: the scaled count is at most volume plus charts. -/
 private theorem count_upper_le {n d numMaps : ℕ} (S : Set (Fin n → ℝ))
     (hS : Bornology.IsBounded S)
@@ -97,24 +139,8 @@ private theorem count_upper_le {n d numMaps : ℕ} (S : Set (Fin n → ℝ))
     (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) ≤
       (MeasureTheory.volume S).toReal * t ^ n +
         ∑ i, (Nat.card (integerCubeSet (maps i) t) : ℝ) := by
-  have hfinOuter : (outerCubeSet S t).Finite := finite_outerCubeSet S hS ht
-  have hSub : {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} ⊆
-      outerCubeSet S t :=
-    count_subset_outerCubeSet S t
-  have hCountR : (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) ≤
-      (Nat.card (outerCubeSet S t) : ℝ) := by
-    have h := Set.ncard_le_ncard hSub hfinOuter
-    simp only [← Nat.card_coe_set_eq] at h
-    exact_mod_cast h
-  have hCardR : (Nat.card (outerCubeSet S t) : ℝ) ≤
-      (Nat.card (innerCubeSet S t) : ℝ) +
-        ∑ i, (Nat.card (integerCubeSet (maps i) t) : ℝ) := by
-    exact_mod_cast
-      card_outer_le_card_inner_add_sum S maps hCover hfinOuter hFinMaps
-  have hInnerLe : (Nat.card (innerCubeSet S t) : ℝ) ≤
-      (MeasureTheory.volume S).toReal * t ^ n :=
-    (cube_measure_sandwich S hS ht).1
-  linarith
+  obtain ⟨-, hCountR, hCardR⟩ := card_cube_sandwich S hS maps hCover ht hFinMaps
+  linarith [(cube_measure_sandwich S hS ht).1]
 
 /-- Private real lower bound: volume is at most the scaled count plus charts. -/
 private theorem count_lower_le {n d numMaps : ℕ} (S : Set (Fin n → ℝ))
@@ -125,23 +151,8 @@ private theorem count_lower_le {n d numMaps : ℕ} (S : Set (Fin n → ℝ))
     (MeasureTheory.volume S).toReal * t ^ n ≤
       (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) +
         ∑ i, (Nat.card (integerCubeSet (maps i) t) : ℝ) := by
-  have hfinOuter : (outerCubeSet S t).Finite := finite_outerCubeSet S hS ht
-  have hfinCount : {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S}.Finite :=
-    hfinOuter.subset (count_subset_outerCubeSet S t)
-  have hInnerR : (Nat.card (innerCubeSet S t) : ℝ) ≤
-      (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) := by
-    have h := Set.ncard_le_ncard (innerCubeSet_subset_count S t) hfinCount
-    simp only [← Nat.card_coe_set_eq] at h
-    exact_mod_cast h
-  have hCardR : (Nat.card (outerCubeSet S t) : ℝ) ≤
-      (Nat.card (innerCubeSet S t) : ℝ) +
-        ∑ i, (Nat.card (integerCubeSet (maps i) t) : ℝ) := by
-    exact_mod_cast
-      card_outer_le_card_inner_add_sum S maps hCover hfinOuter hFinMaps
-  have hVolLe : (MeasureTheory.volume S).toReal * t ^ n ≤
-      (Nat.card (outerCubeSet S t) : ℝ) :=
-    (cube_measure_sandwich S hS ht).2
-  linarith
+  obtain ⟨hInnerR, -, hCardR⟩ := card_cube_sandwich S hS maps hCover ht hFinMaps
+  linarith [(cube_measure_sandwich S hS ht).2]
 
 /-- **Integer points of a dilate.** Let $S \subseteq \mathbb{R}^n$ and $t > 0$. Viewing an
 integer vector as a real vector gives a bijection from the set of $x \in \mathbb{Z}^n$ with
@@ -275,3 +286,122 @@ theorem lattice_point_count_asymptotics
       _ = (∑ i, Cs i) * t ^ (n - 1) := by rw [Finset.sum_mul]
 
 end LatticePointAsymptotics
+
+namespace MetaMathlibExt
+
+/-- **Gauss's bound for lattice points in a disc.** There is a constant $C$ such that for every
+real $x \ge 1$, the number $N(x)$ of integer pairs $(a, b)$ with $a^2 + b^2 \le x$ satisfies
+$|N(x) - \pi x| \le C \sqrt{x}$.
+
+Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
+Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
+Article 24.2.5, Theorem 20 (`jis-2024-24.2.5-thm-20`). -/
+public theorem gauss_circle_asymptotic :
+    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
+      |(Nat.card {p : ℤ × ℤ // ((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) ≤ x} : ℝ) -
+          Real.pi * x| ≤ C * Real.sqrt x := by
+  refine ⟨8 * Real.pi, fun x hx => ?_⟩
+  let r := Real.sqrt x
+  have hx₀ : 0 ≤ x := zero_le_one.trans hx
+  have hr : 1 ≤ r := Real.one_le_sqrt.mpr hx
+  have hr_sq : r ^ 2 = x := Real.sq_sqrt hx₀
+  let e := Complex.measurableEquivPi
+  let D (t : ℝ) := e.symm ⁻¹' Metric.closedBall (0 : ℂ) t
+  let corner (v : Fin 2 → ℤ) (i : Fin 2) : ℝ := (v i : ℝ)
+  let Z : Set (Fin 2 → ℤ) := {v | corner v ∈ D r}
+  have mem_disc (y : Fin 2 → ℝ) (t : ℝ) : y ∈ D t ↔ ‖e.symm y‖ ≤ t := by
+    simp only [D, Set.mem_preimage, Metric.mem_closedBall, dist_zero_right]
+  have re_coord (y : Fin 2 → ℝ) : (e.symm y).re = y 0 := by
+    simp [e]
+  have im_coord (y : Fin 2 → ℝ) : (e.symm y).im = y 1 := by
+    simp [e]
+  have disc_bounded (t : ℝ) : Bornology.IsBounded (D t) := by
+    refine isBounded_iff_forall_norm_le.mpr ⟨max t 0, fun y hy => ?_⟩
+    have hyn := ((mem_disc y t).mp hy).trans (le_max_left t 0)
+    refine (pi_norm_le_iff_of_nonneg (le_max_right t 0)).mpr (Fin.forall_fin_two.mpr ⟨?_, ?_⟩)
+    · rw [Real.norm_eq_abs, ← re_coord y]
+      exact (Complex.abs_re_le_norm _).trans hyn
+    · rw [Real.norm_eq_abs, ← im_coord y]
+      exact (Complex.abs_im_le_norm _).trans hyn
+  have disc_area (t : ℝ) (ht : 0 ≤ t) : (MeasureTheory.volume (D t)).toReal = Real.pi * t ^ 2 := by
+    change (MeasureTheory.volume (e.symm ⁻¹' Metric.closedBall (0 : ℂ) t)).toReal = _
+    rw [Complex.volume_preserving_equiv_pi.symm.measure_preimage_equiv,
+      Complex.volume_closedBall, ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_ofReal ht]
+    simp [mul_comm]
+  have cube_dist (v : Fin 2 → ℤ) (y : Fin 2 → ℝ) (hy : y ∈ integerUnitCube v) :
+      ‖e.symm y - e.symm (corner v)‖ ≤ 2 := by
+    have hcoord (i : Fin 2) : |y i - corner v i| ≤ 1 := by
+      obtain ⟨hlo, hhi⟩ := mem_integerUnitCube_iff.mp hy i
+      change corner v i ≤ y i at hlo
+      change y i < corner v i + 1 at hhi
+      rw [abs_of_nonneg (sub_nonneg.mpr hlo)]
+      linarith
+    calc
+      _ ≤ |(e.symm y - e.symm (corner v)).re| + |(e.symm y - e.symm (corner v)).im| :=
+        Complex.norm_le_abs_re_add_abs_im _
+      _ ≤ 2 := by
+        rw [Complex.sub_re, Complex.sub_im, re_coord, re_coord, im_coord, im_coord]
+        linarith [hcoord 0, hcoord 1]
+  have card_eq : Nat.card Z =
+      Nat.card {p : ℤ × ℤ // ((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) ≤ x} := by
+    refine Nat.card_congr ((finTwoArrowEquiv ℤ).subtypeEquiv fun v => ?_)
+    change corner v ∈ D r ↔ _
+    rw [mem_disc]
+    change ‖e.symm (corner v)‖ ≤ Real.sqrt x ↔ _
+    rw [Real.le_sqrt (norm_nonneg _) hx₀, Complex.sq_norm, Complex.normSq_apply, re_coord, im_coord]
+    change _ ↔ (v 0 : ℝ) ^ 2 + (v 1 : ℝ) ^ 2 ≤ x
+    simp [corner, pow_two]
+  -- Each cube based at a point of the disc lies in the disc of radius `r + 2`.
+  have sub_inner : Z ⊆ innerCubeSet (D (r + 2)) 1 := by
+    intro v hv
+    rw [mem_innerCubeSet_iff]
+    intro y hy
+    simp only [div_one]
+    apply (mem_disc _ _).mpr
+    exact (norm_le_norm_add_norm_sub' (e.symm y) (e.symm (corner v))).trans
+      (add_le_add ((mem_disc (corner v) r).mp hv) (cube_dist v y hy))
+  have fin_inner : (innerCubeSet (D (r + 2)) 1).Finite :=
+    (finite_outerCubeSet _ (disc_bounded (r + 2)) zero_lt_one).subset
+      (innerCubeSet_subset_outerCubeSet _ _)
+  have upper : (Nat.card Z : ℝ) ≤ Real.pi * (r + 2) ^ 2 := by
+    have hle := Set.ncard_le_ncard sub_inner fin_inner
+    simp only [← Nat.card_coe_set_eq] at hle
+    calc
+      _ ≤ (Nat.card (innerCubeSet (D (r + 2)) 1) : ℝ) := by exact_mod_cast hle
+      _ ≤ _ := by
+        simpa only [one_pow, mul_one, disc_area (r + 2) (by linarith : 0 ≤ r + 2)] using
+          (cube_measure_sandwich _ (disc_bounded (r + 2)) zero_lt_one).1
+  have lower (h : 2 ≤ r) : Real.pi * (r - 2) ^ 2 ≤ (Nat.card Z : ℝ) := by
+    -- Each cube that meets the disc of radius `r - 2` has its corner in `D r`.
+    have sub_Z : outerCubeSet (D (r - 2)) 1 ⊆ Z := by
+      intro v hv
+      obtain ⟨y, hy, hyD⟩ := mem_outerCubeSet_iff.mp hv
+      simp only [div_one] at hyD
+      apply (mem_disc _ _).mpr
+      have hle := (norm_le_norm_add_norm_sub (e.symm y) (e.symm (corner v))).trans
+        (add_le_add ((mem_disc y (r - 2)).mp hyD) (cube_dist v y hy))
+      linarith
+    have hle := Set.ncard_le_ncard sub_Z (fin_inner.subset sub_inner)
+    simp only [← Nat.card_coe_set_eq] at hle
+    calc
+      _ ≤ (Nat.card (outerCubeSet (D (r - 2)) 1) : ℝ) := by
+        simpa only [one_pow, mul_one, disc_area (r - 2) (sub_nonneg.mpr h)] using
+          (cube_measure_sandwich _ (disc_bounded (r - 2)) zero_lt_one).2
+      _ ≤ _ := by exact_mod_cast hle
+  change |((Nat.card _ : ℕ) : ℝ) - Real.pi * x| ≤ 8 * Real.pi * r
+  rw [← card_eq, ← hr_sq, abs_le]
+  constructor
+  · by_cases h : 2 ≤ r
+    · have hpoly : r ^ 2 - 8 * r ≤ (r - 2) ^ 2 := by nlinarith
+      have := mul_le_mul_of_nonneg_left hpoly Real.pi_pos.le
+      linarith [lower h]
+    · have hpoly : r ^ 2 ≤ 8 * r := by
+        have hmul := mul_le_mul_of_nonneg_right (show r ≤ 8 by linarith) (by linarith : 0 ≤ r)
+        simpa [pow_two] using hmul
+      have := mul_le_mul_of_nonneg_left hpoly Real.pi_pos.le
+      linarith [Nat.cast_nonneg (α := ℝ) (Nat.card Z)]
+  · have hpoly : (r + 2) ^ 2 ≤ r ^ 2 + 8 * r := by nlinarith
+    have := mul_le_mul_of_nonneg_left hpoly Real.pi_pos.le
+    linarith
+
+end MetaMathlibExt
