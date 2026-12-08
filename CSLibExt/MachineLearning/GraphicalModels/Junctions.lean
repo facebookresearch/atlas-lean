@@ -131,15 +131,17 @@ theorem fork_dsep {α : Type*} [Nonempty α]
   · obtain rfl : m = 0 := by fin_cases m <;> simp_all
     exact ⟨0, by decide, Or.inr ⟨by simp only [fork_edge]; decide, by simp⟩⟩
 
-/-- **Chain junction**: for every choice of tables on the chain `0 → 1 → 2`, the end nodes are
-conditionally independent given the middle node, `X₀ ⫫ X₂ | X₁`. -/
+/-- **Chain junction.** For every finite nonempty value set and every choice of conditional
+probability tables on the chain $0 \to 1 \to 2$, the end nodes are conditionally independent given
+the middle node: $X_0 \perp X_2 \mid X_1$. -/
 theorem condIndep_chain {α : Type*} [Fintype α] [Nonempty α]
     (cpt : (k : Fin 3) → (chainPa k → α) → StdSimplex ℝ α) :
     CondIndep (BayesNet.mk chainPa cpt).joint {0} {2} {1} := by
   exact (BayesNet.mk chainPa cpt).condIndep_of_dSeparated (chain_dsep cpt)
 
-/-- **Fork junction**: for every choice of tables on the fork `1 ← 0 → 2`, the two children are
-conditionally independent given the common parent, `X₁ ⫫ X₂ | X₀`. -/
+/-- **Fork junction.** For every finite nonempty value set and every choice of conditional
+probability tables on the fork $1 \leftarrow 0 \to 2$, the two children are conditionally
+independent given the common parent: $X_1 \perp X_2 \mid X_0$. -/
 theorem condIndep_fork {α : Type*} [Fintype α] [Nonempty α]
     (cpt : (k : Fin 3) → (forkPa k → α) → StdSimplex ℝ α) :
     CondIndep (BayesNet.mk forkPa cpt).joint {1} {2} {0} := by

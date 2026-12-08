@@ -48,13 +48,12 @@ of `B` passes through a vertex of `S`. -/
 def _root_.SimpleGraph.SeparatedBy {V : Type*} (G : SimpleGraph V) (A B S : Set V) : Prop :=
   ∀ ⦃a b : V⦄, a ∈ A → b ∈ B → ∀ w : G.Walk a b, ∃ v ∈ S, v ∈ w.support
 
-/-- A weight `p` on configurations **factorizes over the cliques** of `G` (Gibbs
-factorization): `p` is a finite product of nonnegative potentials `ψ C`, one for each
-clique `C` of `G`, where `ψ C` depends only on the variables in `C`. The weight is
-unnormalized: the Gibbs normalizing constant `1 / Z` is absorbed into `p`, which does
-not change any `CondIndep` statement proved from the factorization below. The family
-may include the empty clique; its potential is constant and carries global constants
-such as `1 / Z` (see `GibbsFactorization.const_mul`). -/
+/-- **Gibbs factorization.** For a graph $G$ on a finite set of variables, each taking values in a
+finite set, a weight $p$ on configurations factorizes over the cliques of $G$ if there are a finite
+family of cliques $\mathcal{C}$ and nonnegative potentials $\psi_C$, each depending only on the
+variables in $C$, with $p(x) = \prod_{C \in \mathcal{C}} \psi_C(x)$ for every configuration $x$. The
+weight need not be normalized; the family may include the empty clique, whose constant potential can
+carry a normalizing constant. -/
 def GibbsFactorization {V α : Type*} [Fintype V] [DecidableEq V] [Fintype α]
     (G : SimpleGraph V) (p : (V → α) → ℝ) : Prop :=
   ∃ (𝒞 : Finset (Set V)) (ψ : Set V → (V → α) → ℝ),
@@ -63,21 +62,43 @@ def GibbsFactorization {V α : Type*} [Fintype V] [DecidableEq V] [Fintype α]
     (∀ C ∈ 𝒞, DependsOn (ψ C) C) ∧
     p = fun x => ∏ C ∈ 𝒞, ψ C x
 
-/-- The **global Markov property** of `p` with respect to `G`: whenever `S` separates
-`A` from `B` in `G`, the variables in `A` and `B` are conditionally independent given
-those in `S`. -/
+/-- **Global Markov property.** Let $G$ be an undirected graph on a finite vertex set $V$, and let
+$p$ be a real weight on configurations $x : V \to \alpha$ with $\alpha$ finite. For $U \subseteq V$
+write $p(x_U)$ for the total weight of the configurations that agree with $x$ on $U$. The weight $p$
+has the global Markov property with respect to $G$ when, for all vertex sets $A, B, S$ such that $S$
+separates $A$ from $B$ in $G$,
+
+$$p(x_{A \cup B \cup S})\, p(x_S) = p(x_{A \cup S})\, p(x_{B \cup S})$$
+
+for every configuration $x$. When $p$ is nonnegative with positive total weight, this says that the
+variables in $A$ and $B$ are conditionally independent given those in $S$. -/
 def GlobalMarkov {V α : Type*} [Fintype V] [DecidableEq V] [Fintype α]
     (G : SimpleGraph V) (p : (V → α) → ℝ) : Prop :=
   ∀ A B S : Set V, G.SeparatedBy A B S → CondIndep p A B S
 
-/-- The **local Markov property**: each variable is conditionally independent of all
-variables outside its closed neighborhood, given its neighbors (its Markov blanket). -/
+/-- **Local Markov property.** For a graph $G$ on a finite set $V$ of variables with values in a
+finite set, and a real weight $p$ on configurations $x : V \to \alpha$, write $p(x_U)$ for the total
+weight of the configurations that agree with $x$ on $U \subseteq V$. The weight $p$ has the local
+Markov property when, for every vertex $v$ with neighbor set $N(v)$ and
+$B = V \setminus (\{v\} \cup N(v))$,
+
+$$p(x_{\{v\} \cup B \cup N(v)})\, p(x_{N(v)}) = p(x_{\{v\} \cup N(v)})\, p(x_{B \cup N(v)})$$
+
+for every configuration $x$. When $p$ is nonnegative with total weight $1$, this says each variable
+is conditionally independent of the variables outside its closed neighborhood given its neighbors.
+-/
 def LocalMarkov {V α : Type*} [Fintype V] [DecidableEq V] [Fintype α]
     (G : SimpleGraph V) (p : (V → α) → ℝ) : Prop :=
   ∀ v : V, CondIndep p {v} ({v} ∪ G.neighborSet v)ᶜ (G.neighborSet v)
 
-/-- The **pairwise Markov property**: any two distinct nonadjacent variables are
-conditionally independent given all the others. -/
+/-- **Pairwise Markov property.** Let $G$ be a graph on a finite vertex set $V$, with a finite
+alphabet, and let $p$ be a real weight on configurations $x : V \to \alpha$ (not required to be
+nonnegative or to sum to $1$). For $U \subseteq V$ write $p(x_U)$ for the total weight of the
+configurations agreeing with $x$ on $U$. The weight $p$ has the pairwise Markov property if for any
+two distinct nonadjacent vertices $a, b$, with $S = V \setminus \{a, b\}$, every configuration $x$
+satisfies $p(x_{\{a,b\} \cup S})\, p(x_S) = p(x_{\{a\} \cup S})\, p(x_{\{b\} \cup S})$. When $p$ is
+nonnegative with total weight $1$, this says that $a$ and $b$ are conditionally independent given
+all the other vertices. -/
 def PairwiseMarkov {V α : Type*} [Fintype V] [DecidableEq V] [Fintype α]
     (G : SimpleGraph V) (p : (V → α) → ℝ) : Prop :=
   ∀ ⦃a b : V⦄, a ≠ b → ¬ G.Adj a b → CondIndep p {a} {b} ({a, b} : Set V)ᶜ
@@ -246,9 +267,9 @@ theorem localMarkov_of_globalMarkov {V α : Type*} [Fintype V] [DecidableEq V]
       simp only [SimpleGraph.Walk.support_cons, List.mem_cons]
       exact Or.inr hmem⟩
 
-/-- For a nonnegative weight, the local Markov property implies the pairwise Markov
-property. Nonnegativity is needed here: this step is weak union for finite
-conditional independence. -/
+/-- **The local Markov property implies the pairwise one.** For a finite graph $G$, a finite value
+set and a nonnegative weight $p$ on configurations, if $p$ has the local Markov property with
+respect to $G$, then it has the pairwise Markov property. -/
 theorem pairwiseMarkov_of_localMarkov {V α : Type*} [Fintype V] [DecidableEq V]
     [Fintype α] {G : SimpleGraph V} {p : (V → α) → ℝ} (hp : ∀ x, 0 ≤ p x)
     (h : LocalMarkov G p) : PairwiseMarkov G p := by
@@ -449,10 +470,12 @@ theorem GibbsFactorization.const_mul {V α : Type*} [Fintype V] [DecidableEq V]
         Finset.prod_congr rfl (fun C hC => h2 C hC)
       rw [hE]
 
-/-- The global Markov property restricted to pairwise disjoint triples, the form in
-which the source states graph separation. This is a direct restriction of
-`GlobalMarkov`; the all-triples form reduces to it through `A \ S` and `B \ S` by
-`condIndep_of_sdiff`. -/
+/-- **Global Markov property gives conditional independence of separated sets.** Let $V$ be a finite
+set of vertices with decidable equality and $\alpha$ a finite set of values. If a weight $p$
+satisfies the global Markov property for a simple graph $G$ on $V$, then for pairwise disjoint sets
+$A$, $B$, $S$ of vertices such that $S$ separates $A$ from $B$ in $G$, the variables on $A$ and on
+$B$ are conditionally independent given those on $S$ under $p$. This is the global Markov property
+in its usual form, for pairwise disjoint sets. -/
 theorem GlobalMarkov.condIndep_of_disjoint {V α : Type*} [Fintype V] [DecidableEq V]
     [Fintype α] {G : SimpleGraph V} {p : (V → α) → ℝ} (h : GlobalMarkov G p)
     {A B S : Set V} (_hAB : Disjoint A B) (_hAS : Disjoint A S) (_hBS : Disjoint B S)

@@ -113,10 +113,12 @@ noncomputable def joint (p : Params C ι V) (c : C) (x : ∀ i, V i) : ℝ :=
 noncomputable def evidence (p : Params C ι V) (x : ∀ i, V i) : ℝ :=
   ∑ c, p.joint c x
 
-/-- The posterior probability of class `c` given the features: `joint c x / evidence x`. It is a
-probability distribution on the classes when the evidence is positive (`sum_posterior`); when
-every class gives the features probability zero, the evidence is `0` and Lean's division makes
-every score `0`. -/
+/-- **Posterior probability of a class.** Consider a naive Bayes model with a finite nonempty set of
+classes $C$, finitely many features $i \in \iota$ with value sets $V_i$, a prior on classes, and for
+each class and feature a distribution of the feature value. The posterior probability of class $c$
+given a feature vector $x$ is the joint probability of $(c, x)$ divided by the evidence of $x$, the
+total joint probability of $x$ over all classes. When the evidence is $0$, the division by zero
+makes every posterior value $0$. -/
 noncomputable def posterior (p : Params C ι V) (x : ∀ i, V i) (c : C) : ℝ :=
   p.joint c x / p.evidence x
 

@@ -505,9 +505,11 @@ private theorem cliquePotential_coe {V α : Type*} [Fintype V] [DecidableEq V]
   funext x
   simp only [cliquePotential, toFinite_toFinset_coe]
 
-/-- **Hammersley–Clifford, pairwise form.** A strictly positive finite weight
-satisfying the pairwise Markov property factorizes over the cliques of the
-graph. -/
+/-- **Hammersley–Clifford, pairwise form.** Let $V$ be a finite set of vertices with decidable
+equality and $\alpha$ a finite set of values. Let $G$ be a simple graph on $V$ and
+$p : \alpha^V \to \mathbb{R}$ a strictly positive weight. If $p$ satisfies the pairwise Markov
+property for $G$, then $p$ factorizes as a product of nonnegative potentials over the cliques of
+$G$. -/
 theorem gibbsFactorization_of_pairwiseMarkov_of_pos {V α : Type*} [Fintype V]
     [DecidableEq V] [Fintype α] {G : SimpleGraph V} {p : (V → α) → ℝ}
     (hp : ∀ x, 0 < p x) (h : PairwiseMarkov G p) : GibbsFactorization G p := by
@@ -570,9 +572,11 @@ theorem gibbsFactorization_of_pairwiseMarkov_of_pos {V α : Type*} [Fintype V]
     · funext x
       exact absurd ⟨x⟩ hempty
 
-/-- **Hammersley–Clifford, global form.** For a strictly positive finite
-weight, the global Markov property (the graph is an I-map) implies clique
-factorization. -/
+/-- **Hammersley–Clifford, global form.** Let $V$ be a finite set of vertices with decidable
+equality and $\alpha$ a finite set of values. Let $G$ be a simple graph on $V$ and
+$p : \alpha^V \to \mathbb{R}$ a strictly positive weight. If $p$ satisfies the global Markov
+property for $G$ (graph separation implies conditional independence), then $p$ factorizes as a
+product of nonnegative potentials over the cliques of $G$. -/
 theorem gibbsFactorization_of_globalMarkov_of_pos {V α : Type*} [Fintype V]
     [DecidableEq V] [Fintype α] {G : SimpleGraph V} {p : (V → α) → ℝ}
     (hp : ∀ x, 0 < p x) (h : GlobalMarkov G p) : GibbsFactorization G p := by
@@ -589,8 +593,12 @@ theorem gibbsFactorization_of_localMarkov_of_pos {V α : Type*} [Fintype V]
   exact gibbsFactorization_of_pairwiseMarkov_of_pos hp
     (pairwiseMarkov_of_localMarkov (fun x => le_of_lt (hp x)) h)
 
-/-- For strictly positive finite weights, Gibbs factorization is equivalent to
-the global Markov property. The forward direction is Gibbs soundness. -/
+/-- **Hammersley-Clifford for positive weights.** Let $V$ and $\alpha$ be finite, $G$ a graph on
+$V$, and $p$ a strictly positive weight on configurations $x \in \alpha^V$. Then $p$ has a Gibbs
+factorization over $G$ ($p(x) = \prod_{C} \psi_C(x)$ over a finite family of cliques $C$ of $G$,
+with each $\psi_C \ge 0$ depending only on $x_C$) if and only if $p$ satisfies the global Markov
+property (whenever $S$ separates $A$ from $B$ in $G$, $x_A$ and $x_B$ are conditionally independent
+given $x_S$ under $p$). -/
 theorem gibbsFactorization_iff_globalMarkov_of_pos {V α : Type*} [Fintype V]
     [DecidableEq V] [Fintype α] {G : SimpleGraph V} {p : (V → α) → ℝ}
     (hp : ∀ x, 0 < p x) : GibbsFactorization G p ↔ GlobalMarkov G p := by
@@ -623,10 +631,9 @@ def fourCycleGraph : SimpleGraph (Fin 4) where
     intro a h
     fin_cases a <;> simp_all⟩
 
-/-- A nonnegative Boolean weight on the four-cycle supported on the three
-configurations `1100`, `0010`, and `0001` in coordinates `x₀x₁x₂x₃`. It is
-pairwise Markov for `fourCycleGraph` but does not factorize over its cliques,
-so positivity is essential in Hammersley–Clifford. -/
+/-- **A nonnegative weight on the four-cycle.** The weight on Boolean configurations
+$x = x_0x_1x_2x_3$ is defined to be $1$ on the three configurations $1100$, $0010$ and $0001$, and
+$0$ on all others. -/
 def fourCycleWeight (x : Fin 4 → Bool) : ℝ :=
   if (x 0 = true ∧ x 1 = true ∧ x 2 = false ∧ x 3 = false) ∨
       (x 0 = false ∧ x 1 = false ∧ x 2 = true ∧ x 3 = false) ∨
