@@ -25476,6 +25476,7 @@
   "WantedExt/Biology/Biophysics/AntitheticIntegralFeedbackWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Antithetic integral feedback"},
   "WantedExt/Biology/Biophysics/ComplexBalancedNonExplosionWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/Biophysics/CurrentFluctuationTheoremWanted": {"to": "StatisticalMechanics/nonequilibrium-fluctuation-relations", "title": "Current fluctuation theorems"},
+  "WantedExt/Biology/Biophysics/DaynekaGargJuskoWanted": {"to": "Biology/pharmacokinetics", "title": "Receptor occupancy and response"},
   "WantedExt/Biology/Biophysics/DeficiencyOneTheoremWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Multistationarity and uniqueness of equilibria"},
   "WantedExt/Biology/Biophysics/DiffusionLimitedRateWanted": {"to": "Biology/biophysics", "title": "Diffusion-limited rate"},
   "WantedExt/Biology/Biophysics/GouyChapmanWanted": {"to": "Biology/biophysics", "title": "Membrane electrostatics and mechanics"},
