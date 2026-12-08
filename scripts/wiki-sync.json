@@ -194880,6 +194880,8 @@
 "WantedExt.Biology.TwoBoundaryWienerDiffusionWanted.freeEvidence": "c667eb015eefc417",
 "WantedExt.Biology.TwoBoundaryWienerDiffusionWanted.twoBoundaryWienerDiffusionDecisionProcess": "5cc8301ff54a6597",
 "WantedExt.Biology.TwoCopyVsSingleCopyRescueWanted.two_copy_vs_single_copy_rescue": "0c27d884809c1e1b",
+"WantedExt.Biology.TwoDelayGlucoseInsulinWanted.IsResponseRegular": "4fdb033c9821545b",
+"WantedExt.Biology.TwoDelayGlucoseInsulinWanted.twoDelayGlucoseInsulinModel": "4180f431d3b1b79b",
 "WantedExt.Biology.TwoDimensionalPatlakKellerSegelWanted.IsPKSSolution": "462c8a1756d22d63",
 "WantedExt.Biology.TwoDimensionalPatlakKellerSegelWanted.Plane": "2c4967dbdbc94ef6",
 "WantedExt.Biology.TwoDimensionalPatlakKellerSegelWanted.chemotaxisDiv": "af77dffc30cdf458",
