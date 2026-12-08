@@ -2519,7 +2519,6 @@
   "WantedExt/TheoryOfComputation/ThreeXorToExactThreeCNFWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "The Long Code and Håstad's Optimal Inapproximability"},
   "WantedExt/TheoryOfComputation/TreeAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Automata on infinite trees"},
   "WantedExt/TheoryOfComputation/TruffetEliminationWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "Linear programming feasibility"},
-  "WantedExt/TheoryOfComputation/UncapacitatedFacilityLocationWanted": {"to": "TheoryOfComputation/np-completeness/set-systems-and-location", "title": "Facility location"},
   "WantedExt/TheoryOfComputation/UniformRefutersWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Meta-complexity barriers and unprovability"},
   "WantedExt/Physics/HoneycombTightBindingWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
   "WantedExt/Physics/HydrogenGroundStateUncertaintyWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Uncertainty estimate of the hydrogen ground state"},
