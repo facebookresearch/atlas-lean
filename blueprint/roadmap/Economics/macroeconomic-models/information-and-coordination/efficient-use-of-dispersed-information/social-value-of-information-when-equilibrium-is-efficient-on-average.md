@@ -33,33 +33,7 @@ $$\mathbb{E}(K - \kappa)^2 = \frac{\kappa_1^2\sigma^2\delta}{(1 - \alpha + \alph
 
 which gives $L$. The bracket is positive and $\kappa_1 \ne 0$, so $L$ is proportional to $\sigma^2$, and $\mathbb{E}W(\kappa^*, 0, \theta)$ does not depend on information.
 
-For parts 2–3, write $a = |W_{KK}|$ and $b = |W_{\sigma\sigma}|$. Then $\alpha^* = 1 - W_{KK}/W_{\sigma\sigma}$ gives $a = b(1 - \alpha^*)$. Write $c = 1 - \alpha + \alpha\delta > 0$ and
-
-$$f(\delta) = \frac{(1 - \alpha^*)\delta + (1 - \alpha)^2(1 - \delta)}{c^2},$$
-
-so $L \propto f$. Differentiating, $f'(\delta)$ has the sign of
-
-$$s = (1 - \alpha^*)(1 - \alpha - \alpha\delta) - (1 - \alpha)^2(1 + \alpha - \alpha\delta) .$$
-
-*Part 2.* With $\alpha^* = \alpha$, $f = (1 - \alpha)/c$, so $f' = -\alpha(1 - \alpha)/c^2$, which has the sign of $-\alpha$.
-
-*Part 3.* At $\alpha^* = \alpha$, $s = -(1 - \alpha)\alpha c$, which is negative for $\alpha > 0$ and positive for $\alpha < 0$.
-
-- Let $\alpha^* \ge \alpha > 0$. If $1 - \alpha - \alpha\delta \ge 0$, then $s \le -(1 - \alpha)\alpha c < 0$, because $1 - \alpha^* \le 1 - \alpha$. If $1 - \alpha - \alpha\delta < 0$, the first term of
-    $s$ is negative, because $\alpha^* < 1$, and the second is negative, because $1 + \alpha(1 - \delta) > 0$. Either way $f' < 0$ and welfare increases.
-
-- Let $\alpha^* \le \alpha < 0$. Then $1 - \alpha - \alpha\delta > 0$ and $1 - \alpha^* \ge 1 - \alpha$, so $s \ge -(1 - \alpha)\alpha c > 0$. Welfare decreases.
-
-*Part 4.* With the other precision fixed,
-
-$$\partial\sigma^{-2}/\partial\sigma_z^{-2} = \partial\sigma^{-2}/\partial\sigma_x^{-2} = 1,$$
-
-while
-$\partial\delta/\partial\sigma_z^{-2} = \sigma_x^{-2}\sigma^4 > 0$ and $\partial\delta/\partial\sigma_x^{-2} = -\sigma_z^{-2}\sigma^4 < 0$. By part 1 the accuracy effect is always positive,
-so a negative total effect requires the stated sign of the commonality effect. The sufficient conditions follow from parts 2–3. At $\alpha = 0$,
-$f' = -\alpha^*$, which is $\le 0$ when $\alpha^* \ge 0$ and $\ge 0$ when $\alpha^* \le 0$. $\square$
-
-The source states these as its Propositions 5 and 7 and Corollary 4. The proofs are this page's own.
+The source states these as its Propositions 5 and 7 and Corollary 4.
 
 ## Depends on
 

@@ -52,28 +52,6 @@ which vanishes identically.
      and $h$ at $(\bar x, 0)$ then have the same linear and quadratic coefficients in $x - \bar x$ as the non-stochastic model and differ from it only
      through $\tfrac12 g_{\sigma\sigma}\sigma^2$ and $\tfrac12 h_{\sigma\sigma}\sigma^2$.
 
-*Proof of part 3.* $F(x, \sigma) = \mathbb{E}f(v(x, \sigma, \epsilon'))$ with
-
-$$v = (g(h(x, \sigma) + \eta\sigma\epsilon', \sigma),\ g(x, \sigma),\ h(x, \sigma) + \eta\sigma\epsilon',\ x);$$
-
-the
-support of $\epsilon'$ is bounded, so derivatives pass under the expectation. By the chain rule
-
-$$\partial^2 f_i(v)/\partial x_j\partial x_k = v_{x,j}^\top\nabla^2 f_i\,v_{x,k} + f_{i,v}\,v_{x,jk},$$
-
-and at $(\bar x, 0)$, $v_{x,j}$ is as stated and
-
-$$v_{x,jk} = (g_{xx}[h_{x,j}, h_{x,k}] + g_xh_{xx,jk},\ g_{xx,jk},\ h_{xx,jk},\ 0),$$
-
-which gives the first system. In $\sigma$, using $g_\sigma = h_\sigma = 0$ and
-$g_{x\sigma} = h_{x\sigma} = 0$ from parts 1–2, $v_\sigma = (g_x\eta\epsilon',\ 0,\ \eta\epsilon',\ 0)$ and
-
-$$v_{\sigma\sigma} = (g_{xx}[\eta\epsilon', \eta\epsilon'] + g_xh_{\sigma\sigma} + g_{\sigma\sigma},\ g_{\sigma\sigma},\ h_{\sigma\sigma},\ 0);$$
-
-taking expectations with
-$\mathbb{E}\,\epsilon'\epsilon'^\top = I$ turns the quadratic terms into the sums over $\varphi$, which gives the second system. Both are affine in the stated
-unknowns, because those enter only through $f_v\,v_{xx}$ and $f_v\,v_{\sigma\sigma}$. $\square$
-
 ## Depends on
 
 None.

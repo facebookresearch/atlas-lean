@@ -5,8 +5,7 @@ time-$t$ information, then the Euler equation at $t$ holds if and only if
 
 $$k_{t+1} = \mathbb{E}_t\Bigl\{\beta\frac{u'(c_{t+1})}{u'(c_t)}\bigl[1 - \delta + a_{t+1}f'(k_{t+1})\bigr]k_{t+1}\Bigr\}.$$
 
-Substituting a candidate policy $K$ on the right-hand side therefore defines a map whose fixed points with positive capital satisfy
-the Euler equation. Positivity is needed: at $k_{t+1} = 0$ both sides vanish whether or not the Euler equation holds.
+The page assumes $k_{t+1} > 0$; the source states the equivalence under $u'(c_t) \ne 0$ and the time-$t$ measurability of $k_{t+1}$. Substituting the capital policy function $K(k_t, a_t)$ into the right-hand side and computing the conditional expectation gives back $k_{t+1} = K(k_t, a_t)$ for all $(k_t, a_t)$ in the relevant area of the state space, so the capital policy function is a fixed point of this construction.
 
 ## Depends on
 

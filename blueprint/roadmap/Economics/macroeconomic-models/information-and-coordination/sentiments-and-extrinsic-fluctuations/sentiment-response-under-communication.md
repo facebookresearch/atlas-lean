@@ -13,26 +13,7 @@ $\Phi > 0$, independent of $t$, with
 
 $$\frac{\partial\log Y_t}{\partial\xi} = \Phi\mu_t\quad\text{for all }t .$$
 
-*Proof.*
-
-- *Types other than $P^+$.* Within a group productivity is common, so $U$, $U^+$, $P$ and $F$ islands know their partner's productivity. Output $f_g$ for both islands
-    of the match, with $f_g = \kappa + a_g/(1 - \vartheta)$ for group $g$, solves condition (8) when each knows the other's output. For $U$ and $F$ matches each island knows its partner's output;
-    for a $U^+$–$P$ match, the $U^+$ island's output depends only on $a_g$, so the $P$ island's best response does not depend on its signals and the two outputs are
-    $f_g$. None of these depends on $\xi$.
-
-- *A $P^+$ match.* A North and a South $P^+$ island face the two-signal structure of the linked page with $u^1 = \varepsilon$ and $u^2 = 0$: $x^1_N$ is independent of
-    $x^2_N - a_N = \varepsilon_S + \xi$. The derivation there goes through with $\gamma_2 = 0$, so $k_1 + k_\xi = 1$: then $1 - k_1 - \alpha k_\xi = k_\xi(1 - \alpha) > 0$ and
-
-    $$1 - \alpha k_\xi - \alpha^2k_1 = (1 - \alpha)(1 + \alpha - \alpha k_\xi) > 0,$$
-
-    and the identity giving $r < \alpha$ still holds. So $P^+$ output is $\varphi_aa_g + \varphi_1x^1_g + \varphi_2x^2_g$ with $\varphi_2 > 0$.
-
-- *Aggregation.* Half of the $P^+$ islands are in each group, and $x^2_g$ moves one for one with $\xi$, so $\log Y_t$ depends on $\xi$ only through $\mu_t\varphi_2\xi$. Put $\Phi = \varphi_2$. $\square$
-
-The source states Proposition 6 for the fraction of "exuberant" islands, defined in its statement as the partially informed islands; its proof of part (ii)
-uses the fraction of partially informed islands matched with partially informed ones, and this page reads $\mu_t$ that way. Part (i), the rise and fall of
-$\mu_t$, is not stated here: the meeting probabilities of the source's matching technology are not specified, so the law of motion of the type distribution is
-not determined. The source's figure and discussion are not stated here.
+The source states Proposition 6 for the fraction of "exuberant" islands, defined in its statement as the partially informed islands; its proof of part (ii) uses the fraction of partially informed islands matched with partially informed ones. The page assumes log-linear strategies and takes $\mu_t$ to be that fraction. Part (i) and the source's figure and discussion are not stated here.
 
 ## Depends on
 

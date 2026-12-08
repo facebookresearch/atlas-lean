@@ -1,7 +1,7 @@
 # Existence and uniqueness of the output–beliefs fixed point
 
 Let $\Omega$ be a compact subset of a Euclidean space, the island types. For each $\omega \in \Omega$, let $\mathcal{P}(\cdot \mid \omega)$ be a probability measure on $\Omega$, the island's belief about its trading partner's type, such that $\omega \mapsto \int g\,d\mathcal{P}(\cdot \mid \omega)$ is
-continuous for every continuous $g$. Let $A : \Omega \to (0, \infty)$ be continuous, and let $K > 0$, $\theta \in (0, 1)$, $\vartheta \in (0, 1)$ and $\eta \in (0, 1)$. For a continuous output function $y : \Omega \to (0, \infty)$, the source's (6)–(7) read
+continuous for every continuous $g$. Let $A : \Omega \to (0, \infty)$ be continuous, and let $K > 0$, $\theta \in (0, 1)$, $\epsilon > 1$, $\vartheta = \theta/\epsilon$ and $\eta \in (0, 1)$. For a continuous output function $y : \Omega \to (0, \infty)$, the source's (6)–(7) read
 
 $$y(\omega) = \bigl(\theta^\vartheta A(\omega)K^{1-\theta}\bigr)^{1/(1-\vartheta)}\Bigl(\int_\Omega p(\omega, \omega')\,\mathcal{P}(d\omega' \mid \omega)\Bigr)^{\vartheta/(1-\vartheta)},\qquad p(\omega, \omega') = y(\omega)^{-\eta}y(\omega')^\eta .$$
 
@@ -43,12 +43,10 @@ $$f(\omega) = \frac{1}{1-\vartheta}\log\bigl(\theta^\vartheta A(\omega)K^{1-\the
 - *Fixed point.* Since the space of continuous functions on compact $\Omega$ is complete under the supremum norm, the Banach fixed-point theorem gives a unique fixed point and convergence of the iterates. By part 1, $y = e^x$ is the unique continuous
   solution of (6)–(7). $\square$
 
-A numerical check on a finite grid of types with random beliefs confirms the equivalence in part 1 at the fixed point and the contraction bound $\|Tx - Tx'\|_\infty \le \alpha\|x - x'\|_\infty$.
-
 In the source, the economy is a continuum of islands, each with Cobb–Douglas preferences over its own good and its partner's good (the share of expenditure on the partner's good is $\eta$), a firm using labor and a fixed
 land endowment $K$, and $\vartheta = \theta/\epsilon$, where $\epsilon > 1$ parametrizes the Frisch elasticity of labor supply. The types $\omega \in \Omega_t$ collect an island's productivity and signals, including signals correlated with a sentiment shock, and
 $p_t(\omega, \omega')$ is the terms of trade. Proposition 1, which derives (6)–(7) from household and firm optimality and market clearing, is taken as given here. The results on how sentiments drive aggregate
-fluctuations (Theorem 2, Propositions 2–7) are not stated here. The proofs are this page's own.
+fluctuations (Theorem 2, Propositions 2–7) are not stated here.
 
 ## Depends on
 

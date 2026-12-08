@@ -11,7 +11,7 @@ $\tfrac12 g_{\sigma\sigma}\sigma^2$ and $\tfrac12 h_{\sigma\sigma}\sigma^2$.
 Perturbing in the scale $\sigma$ of the shocks, every derivative of the equilibrium residual $F(x, \sigma)$ must
 vanish at the steady state. The equations for $(g_\sigma, h_\sigma)$ and for $(g_{x\sigma}, h_{x\sigma})$ come out linear and
 homogeneous, because the shock has mean zero, so their unique solution is zero. Uncertainty affects a second-order
-policy only through a level shift, which is the basis of standard perturbation software.
+policy only through a level shift.
 
 ## Statements
 

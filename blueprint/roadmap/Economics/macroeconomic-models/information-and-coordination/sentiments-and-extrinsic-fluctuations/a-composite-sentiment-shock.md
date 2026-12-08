@@ -30,9 +30,6 @@ up to constants, with $\Phi = 1/(1 - \vartheta) > 0$, where $\bar\xi_t$ is a lin
 
     $$\varphi^\top(I - \alpha\Pi) = \frac{1 - \alpha}{1 - \vartheta}e_1^\top .$$
 
-- *Solvability.* $\Pi$ is similar to $\Sigma^{-1/2}C\Sigma^{-1/2}$, and for unit vectors $v$ and $w$, $v^\top\Sigma^{-1/2}C\Sigma^{-1/2}w$ is the covariance of two random variables of variance $1$, so by
-    the Cauchy–Schwarz inequality the operator norm, and hence the spectral radius of $\Pi$, is at most $1$. As $\alpha < 1$, $I - \alpha\Pi$ is invertible, and $\varphi$ is unique.
-
 - *Aggregates.* Given the aggregate state, the cross-sectional mean of $X_i$ is $M\xi_t$ for a fixed matrix $M$, since $a_i$ and the $u^h_{it}$ average to $0$. So $\log Y_t = \chi\bar a_t + \varphi^\top M\xi_t$; put
     $\bar\xi_t = \varphi^\top M\xi_t/\alpha$. Solving the reduced condition for $\mathbb E_i[\log y_j]$ and averaging,
 
@@ -40,11 +37,7 @@ up to constants, with $\Phi = 1/(1 - \vartheta) > 0$, where $\bar\xi_t$ is a lin
 
     since $\chi - (1 - \alpha)/(1 - \vartheta)$ equals $\alpha\chi$. $\square$
 
-The source states Proposition 4 for "the equilibrium" of this economy, with $\Psi = \alpha$, and proves it by guessing and verifying a log-linear form; as for its two-signal
-example, the type space is not compact and log-linear strategies are unbounded, so this page states existence and uniqueness among log-linear strategies.
-The page writes strategies in the signals net of the commonly known $\bar a_t$, so that the cross-sectional mean of $X_i$ is $M\xi_t$ and
-$\chi = 1/(1 - \vartheta)$ hold exactly; the aggregates are unchanged. The solvability of the coefficient system is this page's own; the source's further characterization of the average forecast of aggregate output is not
-stated here.
+The source states Proposition 4 for the equilibrium of this economy, with $\Psi = \alpha$, and proves it by guessing and verifying a log-linear form. The page assumes log-linear strategies, written in the signals net of the commonly known $\bar a_t$. The source's further characterization of the average forecast of aggregate output is not stated here.
 
 ## Depends on
 

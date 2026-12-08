@@ -12,19 +12,7 @@ $\theta_n$ given $(x_{ni}, y_n)$; it is the same for every agent. Welfare is ex 
 In the linear equilibrium, any increase in the precision of private or public information about $\theta_1$ raises welfare, and any increase in the precision of
 private or public information about $\theta_2$ lowers welfare.
 
-*Proof.* Here $U_{kK} = 0$, so the best response is $k_i = \mathbb{E}[\theta_1 + \theta_2 \mid I_i]$ whatever others do. That is linear in the signals, and by independence
-it equals $E_1 + E_2$ with $E_n = \mathbb{E}[\theta_n \mid x_{ni}, y_n]$. By the projection property, $\mathbb{E}[\theta_nE_n] = \mathbb{E}[E_n^2]$, and by independence
-$\mathbb{E}[\theta_nE_m] = \mu_n\mu_m$ for $n \ne m$, with $\mu_n = \mathbb{E}\theta_n$. The mean action is $K = K_1 + K_2$ with $K_n = \mathbb{E}[E_n \mid \theta, y]$, and
-
-$$\mathbb{E}[\theta_2K] = \mathbb{E}[\theta_2E_2] + \mu_1\mu_2 = \mathbb{E}[E_2^2] + \mu_1\mu_2.$$
-
-Hence
-
-$$\mathbb{E}u = \tfrac12\mathbb{E}[E_1^2] + \bigl(\tfrac12 - \lambda\bigr)\mathbb{E}[E_2^2] + (1 - \lambda)\mu_1\mu_2 .$$
-
-Since $\mathbb{E}[E_n^2] = \operatorname{Var}\theta_n + \mu_n^2 - \sigma_n^2$, welfare is $C - \tfrac12\sigma_1^2 + (\lambda - \tfrac12)\sigma_2^2$ with $C$ depending only on the prior. A higher precision of $x_{ni}$ or $y_n$ lowers $\sigma_n^2$, and $\lambda - \tfrac12 > 0$. $\square$
-
-The source states this as its Corollary 9. The proof is this page's own.
+The source states this as its Corollary 9.
 
 ## Depends on
 

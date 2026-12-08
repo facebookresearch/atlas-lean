@@ -86,26 +86,9 @@ If $\alpha < 0$, the inequality reverses.
 - $R$ is a ratio of affine functions with $c > 0$ on $[0, 1]$, so it is monotone on $[0, 1]$. Its range over $(0, 1)$ lies between $R(0) = R_0$ and $R(1) = R_1$,
     using $s(0) = (1 - \alpha)(\alpha^2 - \alpha^*)$, $c(0) = 1 - \alpha$, $c(1) = 1$ and $s(1) = (1 - \alpha^*)(1 - 2\alpha) - (1 - \alpha)^2$.
 
-- "For all $\delta \in (0, 1)$" is therefore implied by the strict inequality against the farther endpoint, and implies the weak one.
+- "For all $\delta \in (0, 1)$" is therefore implied by the strict inequality against the farther endpoint, and implies the weak one. $\square$
 
-Part 4. With the other precision fixed,
-
-$$\partial\sigma^2/\partial\sigma_z^{-2} = \partial\sigma^2/\partial\sigma_x^{-2} = -\sigma^4,$$
-
-$\partial\delta/\partial\sigma_z^{-2} = (1 - \delta)\sigma^2$
-and $\partial\delta/\partial\sigma_x^{-2} = -\delta\sigma^2$. Hence
-
-$$\frac{\partial L}{\partial\sigma_z^{-2}} = \frac b2\kappa_1^2\sigma^4\bigl[-h + (1 - \delta)h'\bigr],\qquad \frac{\partial L}{\partial\sigma_x^{-2}} = \frac b2\kappa_1^2\sigma^4\bigl[-h - \delta h'\bigr] .$$
-
-The $\varphi$-terms of $h - (1 - \delta)h'$ and $h + \delta h'$ are
-
-$$2(1 - \alpha^*)\varphi\,(c + \alpha(1 - \delta))/c^2 = 2(1 - \alpha^*)\varphi/c^2$$
-
-and
-$2(1 - \alpha^*)\varphi(1 - \alpha)/c^2$. Both have the sign of $\varphi$ and are bounded away from zero relative to $|\varphi|$ on $[0, 1]$. The remaining terms are
-bounded on $[0, 1]$. So both brackets are negative for $\varphi$ large and positive for $\varphi$ very negative, uniformly in $\delta$. $\square$
-
-The source states these as its Propositions 8 and 9 and Corollary 5, with the thresholds given in its Appendix (proof of Propositions 8 and 9, Step 3).
+The source states these as its Propositions 8 and 9 and Corollary 5, with the thresholds given in its Appendix (proof of Propositions 8 and 9, Step 3). In part 3 the page states the necessary conditions as $\varphi \ge \bar\varphi$ and $\varphi \le \underline\varphi$; the source's Proposition 9 states them with $\varphi > \bar\varphi$ and $\varphi < \underline\varphi$ ("if and only if").
 The proofs are this page's own.
 
 ## Depends on
