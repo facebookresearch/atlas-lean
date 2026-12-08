@@ -20,13 +20,15 @@ for almost every $t \in [0, T]$.
 
 In particular, initial traces $u(0) \in L^2(U)$ are well defined for weak parabolic solutions. The proof extends $u$ across $t = 0$ and $t = T$ by reflection, mollifies in time, applies the fundamental theorem of calculus to smooth approximations, and passes to the limit.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sobolev space $H^1_0(U)$](../../weak-solutions-of-elliptic-equations/mem-h10-on.md)
 - [Class `L^q(0, T; W^{k,p}(U))`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-lq-sobolev.md)
 - [Class `C((0, T); H^k(U))`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-csobolev.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Sobolev space $H^1_0(U)$](../../weak-solutions-of-elliptic-equations/mem-h10-on.md)
 - [Class `L^q(0, T; W^{k,p}(U))`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-lq-sobolev.md)

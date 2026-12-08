@@ -25208,6 +25208,7 @@
   "WantedExt/Analysis/LemniscateLargeComponentsErdosProblem511Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/LemniscatePathLengthErdosProblem1215Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/LinearQuadraticInfiniteHorizonWanted": {"to": "Analysis/control-theory", "title": "Linear-quadratic control"},
+  "WantedExt/Analysis/LionsMagenesWanted": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of parabolic equations"},
   "WantedExt/Analysis/LittlewoodPolynomialSmallValueErdosProblem525Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Zeros of random sign polynomials"},
   "WantedExt/Analysis/LongCTwoNotBiholomorphicAMR119Problem0014Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Long ℂ² and Fatou–Bieberbach domains"},
   "WantedExt/Analysis/MandelbarWanted": {"to": "Dynamics/complex-dynamics", "title": "Tricorn"},
