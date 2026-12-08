@@ -192564,6 +192564,7 @@
 "WantedExt.Biology.SyntenyIndexWanted.synteny_lowTail_le": "40dc9d8d9a537b3e",
 "WantedExt.Biology.TBRKernelWanted.KernelOutputCorrect": "1dc91985f05ac2fd",
 "WantedExt.Biology.TBRKernelWanted.tbr_kernelization": "821b59c5aecd5012",
+"WantedExt.Biology.TCellExpansionWanted.programmed_tcell_expansion_memory_scaling": "5e7c82ed2aee06a4",
 "WantedExt.Biology.TKF91IdentifiabilityWanted.IsTKF91": "2e6469f0bbf008b4",
 "WantedExt.Biology.TKF91IdentifiabilityWanted.beta": "ff92ae2225b51ea4",
 "WantedExt.Biology.TKF91IdentifiabilityWanted.centeredObservations": "b699e0686c2bdfcf",
