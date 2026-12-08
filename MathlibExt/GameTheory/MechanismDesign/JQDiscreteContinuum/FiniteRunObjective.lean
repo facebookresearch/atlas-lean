@@ -77,7 +77,8 @@ private theorem objective_index (s : Finset ℕ) (r : ℕ → ℝ → ℝ) (γ :
       Real.exp (-Q (max x γ)) = 1 - (∏ i ∈ s, virtualCDF (r i) x) * Real.exp (-Q (max x γ))
   rw [prod_index s (fun i => virtualCDF (r i) x)]
 
-/-- Deleting any subset of zero buyers leaves the actual integral unchanged. -/
+/-- For finite sets `t ⊆ s` and real `γ`, if `r i = fun _ => 0` for every `i ∈ s` with `i ∉ t`,
+then `hybridP1Objective t r γ = hybridP1Objective s r γ`. -/
 theorem hybridP1Objective_filter_zero {s t : Finset ℕ} {r : ℕ → ℝ → ℝ} (γ : ℝ)
     (hst : t ⊆ s) (hz : ∀ i ∈ s, i ∉ t → r i = fun _ => 0) :
     hybridP1Objective t r γ = hybridP1Objective s r γ := by
@@ -126,7 +127,8 @@ private theorem absent_new_is_zero {S : SubState} {vv d : ℕ → ℝ} {δ ub : 
   · rw [innerCurveEq_of_nonpos (not_lt.mp hp)] at hnot
     exact (hnot (hG.2.1 i hi)).elim
 
-/-- The paper's iteration constants and the two uniform bounds used along the run. -/
+/-- Constants `vs, gs, κ, δ, Ds` with `1 < vs`, `1 < gs`, `0 < δ ≤ 1 / 2`, `0 < κ`, and `Ds =
+(vs - 1) / (3 * gs ^ 2) * κ * δ`. -/
 structure ObjectiveStepMargin (vs gs κ δ Ds : ℝ) : Prop where
   vs_one : 1 < vs
   gs_one : 1 < gs
@@ -135,8 +137,11 @@ structure ObjectiveStepMargin (vs gs κ δ Ds : ℝ) : Prop where
   kappa_pos : 0 < κ
   size : Ds = (vs - 1) / (3 * gs ^ 2) * κ * δ
 
-/-- A constructed nonempty step preserves the objective, the cutoff upper bound and
- the failure-product lower bound. Neither an objective step nor (E1) is a premise. -/
+/-- Given `ObjectiveStepMargin vs gs κ δ Ds`, `0 < Ds`, `hG : Good vv δ S`, `hne :
+S.s.Nonempty`, `vs ≤ vv i` for all `i ∈ S.s`, `S.γ ≤ gs`, and `κ ≤ ∏ i ∈ S.s, (1 - sellQuantile
+(S.rr i) (vv i))`: putting `U = nextState vv Ds S hG hne hDs`, we have `hybridP1Objective S.s
+S.rr S.γ ≤ hybridP1Objective U.s U.rr U.γ`, `U.γ ≤ S.γ`, `U.s ⊆ S.s`, and `κ ≤ ∏ i ∈ U.s, (1 -
+sellQuantile (U.rr i) (vv i))`. -/
 theorem nextState_objective {S : SubState} {vv : ℕ → ℝ} {δ Ds vs gs κ : ℝ}
     (hm : ObjectiveStepMargin vs gs κ δ Ds) (hDs : 0 < Ds)
     (hG : Good vv δ S) (hne : S.s.Nonempty)
@@ -293,9 +298,11 @@ theorem nextState_objective {S : SubState} {vv : ℕ → ℝ} {δ Ds vs gs κ : 
       ((hvmax i hi).trans hvk) hubu (hshares i hi).1 (hsel i hi)
     exact ⟨h2, h3, h1.le⟩
 
-/-- The actual finite sequence reaches an empty active set whose continuum objective
-bounds the initial hybrid objective. The cutoff equation and step-count bound are
-those of the constructed sequence. -/
+/-- Given `ObjectiveStepMargin vs gs κ δ Ds`, `0 < Ds`, `S0 : {S : SubState // Good vv δ S}`,
+`vs ≤ vv i` for all `i ∈ S0.1.s`, `S0.1.γ ≤ gs`, and `κ ≤ ∏ i ∈ S0.1.s, (1 - sellQuantile
+(S0.1.rr i) (vv i))`: there exists `N : ℕ` such that `U = ((stepG hDs)^[N] S0).1` satisfies `U.s
+= ∅`, `N ≤ potTotal vv S0.1 / Ds + S0.1.s.card`, `R U.γ = R S0.1.γ + potTotal vv S0.1`, and
+`hybridP1Objective S0.1.s S0.1.rr S0.1.γ ≤ contValue U.γ`. -/
 theorem subroutine_terminal_objective {vv : ℕ → ℝ} {δ Ds vs gs κ : ℝ}
     (hm : ObjectiveStepMargin vs gs κ δ Ds) (hDs : 0 < Ds)
     (S0 : {S : SubState // Good vv δ S})

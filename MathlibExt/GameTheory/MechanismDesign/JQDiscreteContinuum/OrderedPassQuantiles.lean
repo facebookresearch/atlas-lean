@@ -30,8 +30,7 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 open RevenueCurveLaw
 open OddsCurve (odds)
 
-/-- The monopoly quantile is determined by the odds at the monopoly price, including
-when that price is the top atom of the value law. -/
+/-- Given `h : BuyerState r lam v u`, `sellQuantile r v = 1 / (1 + v / lam)`. -/
 theorem BuyerState.monopoly_quantile_eq {r : ℝ → ℝ} {lam v u : ℝ}
     (h : BuyerState r lam v u) : sellQuantile r v = 1 / (1 + v / lam) := by
   have hv : 0 < v := zero_lt_one.trans h.one_lt
@@ -46,13 +45,13 @@ theorem BuyerState.monopoly_quantile_eq {r : ℝ → ℝ} {lam v u : ℝ}
     exact one_div_mul_cancel hq.ne'
   nlinarith only [ha]
 
-/-- Inequality (6) for every threshold in `(0,1]`, with the inclusive upper endpoint. -/
+/-- Given `h : BuyerState r lam v u` and `x ∈ (0, 1]`, `virtualCDF r x = 1 - sellQuantile r v`. -/
 theorem BuyerState.virtualCDF_eq_monopoly {r : ℝ → ℝ} {lam v u x : ℝ}
     (h : BuyerState r lam v u) (hx : x ∈ Ioc (0 : ℝ) 1) :
     virtualCDF r x = 1 - sellQuantile r v :=
   virtualLaw_real_Iio_eq_of_le_one h.concave (sellQuantile_mem h.cont h.zero.ge v).1 h.max h.c1 hx
 
-/-- Shrinking a positive odds scale can only shrink the corresponding quantile. -/
+/-- For `0 ≤ v` and `0 < lam' ≤ lam`, `1 / (1 + v / lam') ≤ 1 / (1 + v / lam)`. -/
 theorem normalizedQuantile_le {v lam lam' : ℝ} (hv : 0 ≤ v) (hlam' : 0 < lam')
     (hle : lam' ≤ lam) : 1 / (1 + v / lam') ≤ 1 / (1 + v / lam) := by
   have hlam := hlam'.trans_le hle
@@ -67,7 +66,7 @@ private theorem updatedScale_le {lam D : ℝ} (hlam : 0 ≤ lam) (hD : 0 ≤ D) 
   have hmul := mul_le_mul_of_nonneg_right hexp hlam
   linarith only [hexp, hmul]
 
-/-- The zero curve has zero selling quantile at every strictly positive price. -/
+/-- For `0 < v`, `sellQuantile (fun _ : ℝ => (0 : ℝ)) v = 0`. -/
 theorem retired_sellQuantile {v : ℝ} (hv : 0 < v) :
     sellQuantile (fun _ : ℝ => (0 : ℝ)) v = 0 := by
   apply le_antisymm _ (sellQuantile_mem continuousOn_const (le_refl (0 : ℝ)) v).1.1
@@ -75,7 +74,7 @@ theorem retired_sellQuantile {v : ℝ} (hv : 0 < v) :
   have hq' : v * q ≤ 0 := hq.2
   exact nonpos_of_mul_nonpos_right hq' hv
 
-/-- The actual zero curve has unit left virtual CDF at every strictly positive threshold. -/
+/-- For `0 < x`, `virtualCDF (fun _ : ℝ => (0 : ℝ)) x = 1`. -/
 theorem retired_virtualCDF {x : ℝ} (hx : 0 < x) :
     virtualCDF (fun _ : ℝ => (0 : ℝ)) x = 1 := by
   apply virtualCDF_eq_one_of_gt (concaveOn_const 0 (convex_Icc 0 1))
@@ -85,7 +84,7 @@ theorem retired_virtualCDF {x : ℝ} (hx : 0 < x) :
       (uniqueDiffWithinAt_Ioi w)
   rwa [hz]
 
-/-- For the actual update: the new monopoly quantile lies between zero and the old
+/- For the actual update: the new monopoly quantile lies between zero and the old
 quantile, and the new buyer still satisfies (6). A retirement reached by the alternative
 selection uses the full old potential and contributes quantile zero. -/
 theorem innerCurveEq_quantile_data {rr : ℕ → ℝ → ℝ} {lam vv d : ℕ → ℝ}
@@ -138,8 +137,8 @@ theorem innerCurveEq_quantile_data {rr : ℕ → ℝ → ℝ} {lam vv d : ℕ �
     exact ⟨hq.le, le_rfl, fun _ hx => h.virtualCDF_eq_monopoly hx,
       fun _ hx => h.virtualCDF_eq_monopoly hx⟩
 
-/-- Finite products preserve the lower bound when every failure factor increases and
-any subset of factors is retained. Strictly positive `κ` is the one used in (7). -/
+/-- For finite sets `t ⊆ s`, `0 < κ ≤ ∏ i ∈ s, (1 - q i)`, and `0 ≤ qb i ≤ q i ≤ 1` for every `i
+∈ s`, we have `0 < κ` and `κ ≤ ∏ i ∈ t, (1 - qb i)`. -/
 theorem kappa_le_product_after_update {ι : Type*} {s t : Finset ι} {q qb : ι → ℝ} {κ : ℝ}
     (hκ : 0 < κ) (hbound : κ ≤ ∏ i ∈ s, (1 - q i)) (hst : t ⊆ s)
     (h : ∀ i ∈ s, 0 ≤ qb i ∧ qb i ≤ q i ∧ q i ≤ 1) :
@@ -153,15 +152,17 @@ theorem kappa_le_product_after_update {ι : Type*} {s t : Finset ι} {q qb : ι 
     (fun i hi => sub_nonneg.mpr ((h i hi).2.1.trans (h i hi).2.2))
     (fun i hi _ => sub_le_self 1 (h i hi).1)
 
-/-- Removing retired indices from a finite product leaves the new failure product
-unchanged, including the empty-survivor case. -/
+/-- For finite sets `active ⊆ s`, if `qb i = 0` for every `i ∈ s` with `i ∉ active`, then `(∏ i
+∈ s, (1 - qb i)) = ∏ i ∈ active, (1 - qb i)`. -/
 theorem product_failure_eq_of_retired {ι : Type*} {s active : Finset ι} {qb : ι → ℝ}
     (hsub : active ⊆ s) (hzero : ∀ i ∈ s, i ∉ active → qb i = 0) :
     (∏ i ∈ s, (1 - qb i)) = ∏ i ∈ active, (1 - qb i) := by
   symm
   exact Finset.prod_subset hsub fun i hi hn => by rw [hzero i hi hn, sub_zero]
 
-/-- Filtering out exactly the full-share retirements preserves the new failure product. -/
+/-- For a finite set `s` and `vv i > 0` (`i ∈ s`), letting `active = s.filter (fun i => d i ≤ 0
+∨ d i < buyerPot (rr i) (vv i))`, `(∏ i ∈ s, (1 - sellQuantile (innerCurveEq rr vv d ub i) (vv
+i))) = ∏ i ∈ active, (1 - sellQuantile (innerCurveEq rr vv d ub i) (vv i))`. -/
 theorem failure_product_filter_survivors {s : Finset ℕ} {rr : ℕ → ℝ → ℝ}
     {vv d : ℕ → ℝ} {ub : ℝ} (hv : ∀ i ∈ s, 0 < vv i) :
     let active := s.filter (fun i => d i ≤ 0 ∨ d i < buyerPot (rr i) (vv i))
@@ -177,7 +178,7 @@ theorem failure_product_filter_survivors {s : Finset ℕ} {rr : ℕ → ℝ → 
   have hfull : buyerPot (rr i) (vv i) ≤ d i := le_of_not_gt (fun hh => h (Or.inr hh))
   rw [innerCurveEq_of_ge hp hfull, retired_sellQuantile (hv i hi)]
 
-/-- The quantile inputs of the ordered objective comparison, with `qs = qold`. In
+/- The quantile inputs of the ordered objective comparison, with `qs = qold`. In
 particular, (7) holds for the mixed old/new family after erasing the current index,
 at every threshold at least one. It also holds after filtering out retired buyers. -/
 theorem orderedPass_quantile_inputs {n : ℕ} {rr : ℕ → ℝ → ℝ}

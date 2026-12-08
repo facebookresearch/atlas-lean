@@ -32,7 +32,7 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 open RevenueCurveLaw AnonymousPricingConstant
 open OddsCurve (odds)
 
-/-- **(E1) for every process of the inner pass**, with shares that may vanish and `v_k ≤ ū`
+/- **(E1) for every process of the inner pass**, with shares that may vanish and `v_k ≤ ū`
 (interior, top-atom and retirement branches). Selling and strict revenue decay below
 `ub` are required only for buyers with positive share. -/
 theorem innerPass_le_positive_support {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs γ : ℕ → ℝ}
@@ -220,8 +220,7 @@ theorem innerPass_le_positive_support {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv
           (hbey k hk hdk) hslackAll
 
 
-/-- The monopoly quantile is determined by the odds at the monopoly price, including
-when that price is the top atom of the value law. -/
+/-- Given `h : TopState r lam v u`, `sellQuantile r v = 1 / (1 + v / lam)`. -/
 theorem TopState.monopoly_quantile_eq {r : ℝ → ℝ} {lam v u : ℝ}
     (h : TopState r lam v u) : sellQuantile r v = 1 / (1 + v / lam) := by
   have hv : 0 < v := zero_lt_one.trans h.one_lt
@@ -236,7 +235,7 @@ theorem TopState.monopoly_quantile_eq {r : ℝ → ℝ} {lam v u : ℝ}
     exact one_div_mul_cancel hq.ne'
   nlinarith only [ha]
 
-/-- Inequality (6) for every threshold in `(0,1]`, with the inclusive upper endpoint. -/
+/-- Given `h : TopState r lam v u` and `x ∈ (0, 1]`, `virtualCDF r x = 1 - sellQuantile r v`. -/
 theorem TopState.virtualCDF_eq_monopoly {r : ℝ → ℝ} {lam v u x : ℝ}
     (h : TopState r lam v u) (hx : x ∈ Ioc (0 : ℝ) 1) :
     virtualCDF r x = 1 - sellQuantile r v :=
@@ -248,7 +247,7 @@ private theorem updatedScale_le {lam D : ℝ} (hlam : 0 ≤ lam) (hD : 0 ≤ D) 
   have hmul := mul_le_mul_of_nonneg_right hexp hlam
   linarith only [hexp, hmul]
 
-/-- For the actual update: the new monopoly quantile lies between zero and the old
+/- For the actual update: the new monopoly quantile lies between zero and the old
 quantile, and the new buyer still satisfies (6). A retirement reached by the alternative
 selection uses the full old potential and contributes quantile zero. -/
 theorem innerCurveEq_top_quantile_data {rr : ℕ → ℝ → ℝ} {lam vv d : ℕ → ℝ}
@@ -300,7 +299,7 @@ theorem innerCurveEq_top_quantile_data {rr : ℕ → ℝ → ℝ} {lam vv d : �
 
 
 
-/-- The quantile inputs of the ordered objective comparison, with `qs = qold`. In
+/- The quantile inputs of the ordered objective comparison, with `qs = qold`. In
 particular, (7) holds for the mixed old/new family after erasing the current index,
 at every threshold at least one. It also holds after filtering out retired buyers. -/
 theorem orderedPass_top_quantile_inputs {n : ℕ} {rr : ℕ → ℝ → ℝ}
@@ -403,7 +402,7 @@ private theorem updated_curve_data_positive_support {rr : ℕ → ℝ → ℝ} {
     exact ⟨hr, hc, htop⟩
 
 
-/-- The branch-local ordered inner pass does not decrease the hybrid P1 objective.
+/- The branch-local ordered inner pass does not decrease the hybrid P1 objective.
 Constraint slack at `ub` and the share balance give the local slope cap needed by the
 objective bridge. The result has no objective inequality among its premises. -/
 theorem orderedHybridObjective_le_positive_support {n : ℕ} {rr : ℕ → ℝ → ℝ}
@@ -481,7 +480,7 @@ theorem orderedHybridObjective_le_positive_support {n : ℕ} {rr : ℕ → ℝ �
       hold1 hnew1 hqold hqnew hqs0 hqs1 hκ
 
 
-/-- One actual ordered pass on individual support tops. The old common `u` is only an
+/- One actual ordered pass on individual support tops. The old common `u` is only an
 upper bound, not a promise that each buyer sells up to `u`. The total selected share
 is at most the paper's step bound. All CDF and support premises of (E1) are derived. -/
 theorem orderedHybridObjective_le_after_top_pass {n : ℕ} {rr : ℕ → ℝ → ℝ}

@@ -75,7 +75,9 @@ private theorem updated_curve_data {rr : ℕ → ℝ → ℝ} {vv d : ℕ → �
   · rw [innerCurveEq_of_nonpos (not_lt.mp hd)]
     exact ⟨hr, hc, htop⟩
 
-/-- When a zero share is processed, the whole hybrid and its cutoff are unchanged. -/
+/-- If `d k = 0`, `1 < γ k`, `1 < γ (k + 1)` and `R (γ (k + 1)) = R (γ k) + d k`, then
+`hybridP1Objective (Finset.range n) (hybridCurveEq rr vv d ub k) (γ k) = hybridP1Objective
+(Finset.range n) (hybridCurveEq rr vv d ub (k + 1)) (γ (k + 1))`. -/
 theorem orderedHybridObjective_zeroShare {n k : ℕ} (rr : ℕ → ℝ → ℝ)
     (vv d γ : ℕ → ℝ) (ub : ℝ) (hzero : d k = 0)
     (hγ : 1 < γ k) (hγ' : 1 < γ (k + 1)) (hR : R (γ (k + 1)) = R (γ k) + d k) :
@@ -97,7 +99,9 @@ private theorem zeroCurve_CDF {x : ℝ} (hx : 0 < x) :
   rw [virtualLaw_real_Iio (concaveOn_const 0 (convex_Icc 0 1)),
     virtualQuantile_eq_zero (γ := 0) (fun u _ => by simp [rightSlope]) hx, sub_zero]
 
-/-- For positive thresholds, a full-share retired buyer contributes the factor one. -/
+/-- For `k < n`, `0 < d k`, `d k = buyerPot (rr k) (vv k)`, and `x > 0`, `hybridCDFProduct
+(Finset.range n) (hybridCurveEq rr vv d ub (k + 1)) x = hybridCDFProduct ((Finset.range n).erase
+k) (hybridCurveEq rr vv d ub k) x`. -/
 theorem orderedHybridCDF_fullShare {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {ub x : ℝ}
     {n k : ℕ} (hk : k < n) (hd : 0 < d k) (hfull : d k = buyerPot (rr k) (vv k))
     (hx : 0 < x) :
@@ -115,7 +119,7 @@ theorem orderedHybridCDF_fullShare {rr : ℕ → ℝ → ℝ} {vv d : ℕ → �
   have he : i < k + 1 ↔ i < k := by omega
   simp only [hybridCurveEq, he]
 
-/-- Compose local (E1) certificates for the actual ordered buyer updates. The support
+/- Compose local (E1) certificates for the actual ordered buyer updates. The support
 and regularity inputs concern single curves, rather than the objective or its difference. -/
 theorem orderedHybridObjective_le_of_E1 {n : ℕ} {rr : ℕ → ℝ → ℝ} {vv d γ : ℕ → ℝ}
     {ub : ℝ} (hγ : ∀ k ≤ n, 1 < γ k)
@@ -186,7 +190,7 @@ theorem orderedHybridObjective_le_of_E1 {n : ℕ} {rr : ℕ → ℝ → ℝ} {vv
   exact hfin
 
 
-/-- The general checked inner pass does not decrease the hybrid P1 objective.
+/- The general checked inner pass does not decrease the hybrid P1 objective.
 Constraint slack at `ub` and the share balance give the local slope cap needed by the
 objective bridge. The result has no objective inequality among its premises. -/
 theorem orderedHybridObjective_le_after_pass {n : ℕ} {rr : ℕ → ℝ → ℝ}
