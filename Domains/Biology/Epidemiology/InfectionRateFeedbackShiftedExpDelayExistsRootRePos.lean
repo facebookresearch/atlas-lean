@@ -51,29 +51,56 @@ private theorem quad_pos_root (B Cq Δ : ℝ) (hΔ : Δ = B ^ 2 - 4 * Cq)
   have hlt : B < √Δ := lt_of_le_of_lt (le_abs_self B) hsqrt
   linarith
 
-/-- The radical in the arctangent form of the critical delay. -/
-private theorem sqrt_one_add_sq (γ δ : ℝ) (hγ : 0 < γ) (hδ : 0 < δ) :
-    √(1 + (δ / criticalFrequency γ δ) ^ 2) = γ * δ / criticalFrequency γ δ ^ 2 := by
-  have hω := criticalFrequency_pos hγ.ne' hδ.ne'
-  have h := criticalFrequency_sq_mul γ δ
-  rw [Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity)]
-  field_simp
-  nlinarith [h]
-
 /-- Sine of the critical angle `arctan (δ / ω⋆)`. -/
 private theorem sin_criticalAngle (γ δ : ℝ) (hγ : 0 < γ) (hδ : 0 < δ) :
     sin (arctan (δ / criticalFrequency γ δ)) = criticalFrequency γ δ / γ := by
   have hω := criticalFrequency_pos hγ.ne' hδ.ne'
-  rw [sin_arctan, sqrt_one_add_sq γ δ hγ hδ]
-  field_simp
+  have hroot := charFun_criticalDelay_I_mul hγ hδ
+  rw [charFun_eq_zero_iff] at hroot
+  have hre : (Complex.I * (criticalFrequency γ δ : ℂ)).re = 0 := by simp
+  have him : (Complex.I * (criticalFrequency γ δ : ℂ)).im = criticalFrequency γ δ := by simp
+  rw [hre, him] at hroot
+  have hexp : exp (-((0 : ℝ) * criticalDelay γ δ)) = 1 := by simp
+  rw [hexp] at hroot
+  have hωd : criticalFrequency γ δ * criticalDelay γ δ =
+      arctan (δ / criticalFrequency γ δ) := by
+    rw [criticalDelay_eq_arctan hγ hδ]
+    field_simp
+  rw [← hωd]
+  have h2 := hroot.2
+  have h2s : δ * criticalFrequency γ δ
+      = δ * (γ * sin (criticalFrequency γ δ * criticalDelay γ δ)) := by
+    linear_combination h2
+  have h3 : criticalFrequency γ δ
+      = γ * sin (criticalFrequency γ δ * criticalDelay γ δ) :=
+    mul_left_cancel₀ hδ.ne' h2s
+  rw [eq_div_iff hγ.ne']
+  linarith [h3]
 
 /-- Cosine of the critical angle `arctan (δ / ω⋆)`. -/
 private theorem cos_criticalAngle (γ δ : ℝ) (hγ : 0 < γ) (hδ : 0 < δ) :
     cos (arctan (δ / criticalFrequency γ δ)) =
       criticalFrequency γ δ ^ 2 / (γ * δ) := by
   have hω := criticalFrequency_pos hγ.ne' hδ.ne'
-  rw [cos_arctan, sqrt_one_add_sq γ δ hγ hδ]
-  field_simp
+  have hroot := charFun_criticalDelay_I_mul hγ hδ
+  rw [charFun_eq_zero_iff] at hroot
+  have hre : (Complex.I * (criticalFrequency γ δ : ℂ)).re = 0 := by simp
+  have him : (Complex.I * (criticalFrequency γ δ : ℂ)).im = criticalFrequency γ δ := by simp
+  rw [hre, him] at hroot
+  have hexp : exp (-((0 : ℝ) * criticalDelay γ δ)) = 1 := by simp
+  rw [hexp] at hroot
+  have hωd : criticalFrequency γ δ * criticalDelay γ δ =
+      arctan (δ / criticalFrequency γ δ) := by
+    rw [criticalDelay_eq_arctan hγ hδ]
+    field_simp
+  rw [← hωd]
+  have h1 := hroot.1
+  have h1s : γ * δ * cos (criticalFrequency γ δ * criticalDelay γ δ)
+      = criticalFrequency γ δ ^ 2 := by
+    linear_combination h1
+  have hγδ : (0 : ℝ) < γ * δ := mul_pos hγ hδ
+  rw [eq_div_iff hγδ.ne']
+  linarith [h1s]
 
 /-- The critical angle times its tangent is `δ d⋆`. -/
 private theorem criticalAngle_mul_tan (γ δ : ℝ) (hγ : 0 < γ) (hδ : 0 < δ) :
