@@ -119014,6 +119014,8 @@
 "MathlibExt.GroupTheory.ReducedIncidenceAlgebraDomainKourovka13Problem29Wanted.invariantIncidenceAlgebraIsDomain_holds": "2f5bae9b18abe858",
 "MathlibExt.GroupTheory.RegularSuborbitStabilizerOrderKourovka9Problem69Wanted.regularSuborbitStabilizerOrder": "f0b9215353dcfb25",
 "MathlibExt.GroupTheory.RegularSuborbitStabilizerOrderKourovka9Problem69Wanted.regularSuborbitStabilizerOrder_refuted": "c7616b4bb0d49ad2",
+"MathlibExt.GroupTheory.ReiterConditionWanted.leftTranslate": "ff8325b84552e417",
+"MathlibExt.GroupTheory.ReiterConditionWanted.nonempty_leftInvariantMean_iff_reiterCondition": "9df7d7cf0da1b923",
 "MathlibExt.GroupTheory.RelativelyFreeFiniteAbelianNormalKourovka5Problem41Wanted.relativelyFreeFiniteHasAbelianNormal": "9c4d4c14269294ff",
 "MathlibExt.GroupTheory.RelativelyFreeFiniteAbelianNormalKourovka5Problem41Wanted.relativelyFreeFiniteHasAbelianNormal_holds": "f27da5495d9def50",
 "MathlibExt.GroupTheory.RelativelyFreeNilpotentSubsetsTorsionKourovka8Problem56Wanted.nilpotencyRelations": "dd95ebca17d035cc",

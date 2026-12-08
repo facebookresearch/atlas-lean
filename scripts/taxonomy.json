@@ -31028,6 +31028,7 @@
   "WantedExt/GroupTheory/RationalSubsetMembershipProblemWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
   "WantedExt/GroupTheory/RecursivelyPresentedSolubleEmbeddingKourovka5Problem46Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finitely presented soluble groups"},
   "WantedExt/GroupTheory/RegularSuborbitStabilizerOrderKourovka9Problem69Wanted": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Suborbits of primitive groups"},
+  "WantedExt/GroupTheory/ReiterConditionWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Amenable groups"},
   "WantedExt/GroupTheory/RelativelyFreeFiniteAbelianNormalKourovka5Problem41Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Finite relatively free groups"},
   "WantedExt/GroupTheory/RelativelyFreeNilpotentSubsetsTorsionKourovka8Problem56Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Groups with nilpotent subsets of generators"},
   "WantedExt/GroupTheory/ResidualPermutesSubnormalKourovka9Problem73Wanted": {"to": "GroupTheory/soluble-finite-groups/formations", "title": "Local formations"},
