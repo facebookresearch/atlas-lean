@@ -191,35 +191,19 @@ decreasing_by
 private theorem build_spec {α : Type u} [AddMonoid α] :
     ∀ xs : List α, (build xs).Valid ∧ (build xs).toList = xs := by
   intro xs
-  induction hn : xs.length using Nat.strongRecOn generalizing xs with
-  | _ n ih =>
-      cases xs with
-      | nil =>
-          rw [build]
-          exact ⟨Valid.empty, rfl⟩
-      | cons x xs =>
-          cases xs with
-          | nil =>
-              rw [build]
-              exact ⟨Valid.leaf x, rfl⟩
-          | cons y ys =>
-              have htake :
-                  ((x :: y :: ys).take ((x :: y :: ys).length / 2)).length < n := by
-                rw [← hn]
-                simp only [List.length_take, List.length_cons]
-                omega
-              have hdrop :
-                  ((x :: y :: ys).drop ((x :: y :: ys).length / 2)).length < n := by
-                rw [← hn]
-                simp only [List.length_drop, List.length_cons]
-                omega
-              have hLeft := ih _ htake _ rfl
-              have hRight := ih _ hdrop _ rfl
-              rw [build]
-              exact ⟨Valid.node hLeft.1 hRight.1, by
-                rw [toList_node]
-                rw [hLeft.2, hRight.2]
-                exact List.take_append_drop _ _⟩
+  induction xs using build.induct with
+  | case1 =>
+      rw [build]
+      exact ⟨Valid.empty, rfl⟩
+  | case2 x =>
+      rw [build]
+      exact ⟨Valid.leaf x, rfl⟩
+  | case3 x y ys hLeft hRight =>
+      rw [build]
+      exact ⟨Valid.node hLeft.1 hRight.1, by
+        rw [toList_node]
+        rw [hLeft.2, hRight.2]
+        exact List.take_append_drop _ _⟩
 
 /-- **Built segment trees are valid.** For every list $xs$ over an additive monoid, the segment
 tree built from $xs$ is valid. -/
@@ -258,48 +242,19 @@ split are nonempty, and halves of lengths `a` and `b` give
 `(2 * a - 1) + (2 * b - 1) + 1 = 2 * (a + b) - 1` nodes. -/
 theorem nodeCount_build {α : Type u} [AddMonoid α] (xs : List α) :
     (build xs).nodeCount = 2 * xs.length - 1 := by
-  induction hn : xs.length using Nat.strongRecOn generalizing xs with
-  | _ n ih =>
-      cases xs with
-      | nil =>
-          rw [build]
-          simp only [List.length_nil] at hn
-          subst hn
-          rfl
-      | cons x xs =>
-          cases xs with
-          | nil =>
-              rw [build]
-              simp only [List.length_cons, List.length_nil] at hn
-              subst hn
-              rfl
-          | cons y ys =>
-              have htake :
-                  ((x :: y :: ys).take ((x :: y :: ys).length / 2)).length < n := by
-                rw [← hn]
-                simp only [List.length_take, List.length_cons]
-                omega
-              have hdrop :
-                  ((x :: y :: ys).drop ((x :: y :: ys).length / 2)).length < n := by
-                rw [← hn]
-                simp only [List.length_drop, List.length_cons]
-                omega
-              have hsum :
-                  ((x :: y :: ys).take ((x :: y :: ys).length / 2)).length +
-                    ((x :: y :: ys).drop ((x :: y :: ys).length / 2)).length = n := by
-                rw [← hn, ← List.length_append, List.take_append_drop]
-              have hLeftPos :
-                  0 < ((x :: y :: ys).take ((x :: y :: ys).length / 2)).length := by
-                simp only [List.length_take, List.length_cons]
-                omega
-              have hRightPos :
-                  0 < ((x :: y :: ys).drop ((x :: y :: ys).length / 2)).length := by
-                simp only [List.length_drop, List.length_cons]
-                omega
-              rw [build]
-              simp only [nodeCount]
-              rw [ih _ htake _ rfl, ih _ hdrop _ rfl]
-              omega
+  induction xs using build.induct with
+  | case1 =>
+      rw [build]
+      rfl
+  | case2 x =>
+      rw [build]
+      rfl
+  | case3 x y ys ihLeft ihRight =>
+      rw [build]
+      simp only [nodeCount]
+      rw [ihLeft, ihRight]
+      simp only [List.length_take, List.length_drop, List.length_cons]
+      omega
 
 /-- **Range query on a segment tree.** For a segment tree $t$ with values in an additive monoid
 and natural numbers $l, r$, the range query over $[l, r)$, with positions counted from the start

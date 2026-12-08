@@ -39,6 +39,14 @@ The finite sampling kernel is built from [haploid selection](../../selection-the
 [recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md), not from the different diploid
 viability-selection/meiosis recursion.
 
+The following are derived here, not stated in the sources. When the fitnesses are multiplicative,
+$w_{ab} = \alpha_a\beta_b$ with positive $\alpha$ and $\beta$, and $M = 2N$ is even, this chain is the
+[two-locus haploid Wright–Fisher chain with multiplicative selection](two-locus-haploid-wright-fisher-chain.md)
+with $P_j = A$, $P_k = B$, $s_j = 2(\alpha_A - \alpha_a)/(\alpha_A + \alpha_a)$,
+$s_k = 2(\beta_B - \beta_b)/(\beta_B + \beta_b)$ and $r_{jk} = r$: these fitnesses are
+$(1 \pm s_j/2)(1 \pm s_k/2)$ times one positive number, which haploid selection ignores, and that page's
+Expansion shows that its recursions are haploid selection followed by recombination.
+
 ## Sources
 
 - J. Felsenstein, "The evolutionary advantage of recombination", Genetics 78 (1974), 737–756, <https://doi.org/10.1093/genetics/78.2.737>.

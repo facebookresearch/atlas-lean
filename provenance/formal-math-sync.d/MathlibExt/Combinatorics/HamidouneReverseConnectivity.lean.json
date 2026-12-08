@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/HamidouneReverseConnectivity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fef827a49c8d6bb76db7cef3f3a5122dce404e394daa09a7dae7ef2df5eed70a", "rationale": "Moved from WantedExt/Combinatorics/HamidouneReverseConnectivityAIMCombinatoricsProblem191Wanted.lean when the refutation was proved, preserving the declaration names and statements. Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0). Also: give the docstring of `hamidouneSomeRAtLeastThree_refuted` a neutral bold title naming the statement."}
+  ]
+}
