@@ -274,11 +274,11 @@ private lemma log_bounds {ℓ N : ℕ} (hℓ : 3 < ℓ) (hN : 6 ≤ N) :
     rwa [log_mul (by norm_num) (pow_pos hN' 2).ne', log_pow, add_comm] at h
 
 /--
-**Erdős Problem 179: $\log F_3(N, \ell) / \log N$ tends to $2$.** For every natural number
-$\ell > 3$, $\log F_3(N, \ell) / \log N \to 2$ as $N \to \infty$ over the natural numbers, where
-$F_3(N, \ell)$ is the least natural number $m$ such that every $N$-element set
-$A \subseteq \mathbb{N}$ containing at least $m$ three-term arithmetic progressions
-$a, a + d, a + 2d$ with $d \ge 1$ contains an $\ell$-term arithmetic progression.
+**The last question of Erdős Problem 179, as a statement.** For every natural number $\ell > 3$,
+$\log F_3(N, \ell) / \log N \to 2$ as $N \to \infty$ over the natural numbers, where $F_3(N, \ell)$
+is the least natural number $m$ such that every $N$-element set $A \subseteq \mathbb{N}$ containing
+at least $m$ three-term arithmetic progressions $a, a + d, a + 2d$ with $d \ge 1$ contains an
+$\ell$-term arithmetic progression.
 
 Fox and Pohoata prove that $\log f_{s,k}(n) / \log n \to 2$ for all $k > s \ge 3$, where
 $f_{s,k}(n)$ is the largest number of $s$-term progressions in an $n$-element set with no

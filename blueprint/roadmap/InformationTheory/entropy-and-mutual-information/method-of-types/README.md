@@ -76,3 +76,13 @@ $n$-types in $\Gamma$ approach $D(\Gamma \| Q)$ for large $n$.
 - [Ben Arous–Guionnet large deviations](../../../Probability/large-deviations/ben-arous-guionnet-large-deviations/README.md):
   a large deviation principle for empirical (spectral) measures at speed $N^2$, where the counting of
   types gives way to a Coulomb-gas energy.
+
+- [Count-log-count sum of a finite family](count-log-count.md)
+
+- [Families with the same level sets have the same count-log-count sum](count-log-count-eq-of-ker-eq.md)
+
+- [The count-log-count sum as a sum over the members](count-log-count-eq-sum-log.md)
+
+- [Coarsening does not decrease the count-log-count sum](count-log-count-le-of-ker-le.md)
+
+- [Closed form of the empirical entropy](neg-sum-div-mul-log-div-eq.md)

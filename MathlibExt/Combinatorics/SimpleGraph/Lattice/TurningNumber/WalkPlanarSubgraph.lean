@@ -73,29 +73,24 @@ theorem stepOf_natAbs_sum (w : Fin 4) :
     (stepOf w).1.natAbs + (stepOf w).2.natAbs = 1 := by
   fin_cases w <;> rfl
 
+/-- For a closed walk, `posSite d k` and `posSite d (k + 1)` are adjacent in the square lattice. -/
+private theorem posSite_adj_succ {m : ℕ} (d : Fin (m + 3) → Fin 4)
+    (hclosed : ∑ i, stepOf (d i) = 0) (k : Fin (m + 3)) :
+    (hypercubicLattice 2).Adj (posSite d k) (posSite d (k + 1)) := by
+  apply SimpleGraph.Adj.symm
+  rw [hypercubicLattice_adj, Fin.sum_univ_two]
+  simpa [pos_succ d hclosed k, Prod.fst_add, Prod.snd_add] using stepOf_natAbs_sum (d k)
+
 /-- Consecutive vertices of the walk are adjacent in the square lattice. -/
 theorem walk_isSub {m : ℕ} (d : Fin (m + 3) → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     ⦃i j : Fin (m + 3)⦄ (hadj : (cycleGraph (m + 3)).Adj i j) :
     (hypercubicLattice 2).Adj (posSite d i) (posSite d j) := by
-  rw [hypercubicLattice_adj, Fin.sum_univ_two]
   rw [cycleGraph_adj] at hadj
   rcases hadj with h | h
   · have hij : j + 1 = i := (add_comm j 1).trans (sub_eq_iff_eq_add.mp h).symm
-    have hs := pos_succ d hclosed j
-    rw [hij] at hs
-    have e0 : (posSite d i) 0 - (posSite d j) 0 = (stepOf (d j)).1 := by
-      rw [posSite_zero, posSite_zero, hs, Prod.fst_add]; ring
-    have e1 : (posSite d i) 1 - (posSite d j) 1 = (stepOf (d j)).2 := by
-      rw [posSite_one, posSite_one, hs, Prod.snd_add]; ring
-    rw [e0, e1]; exact stepOf_natAbs_sum (d j)
+    rw [← hij]; exact (posSite_adj_succ d hclosed j).symm
   · have hji : i + 1 = j := (add_comm i 1).trans (sub_eq_iff_eq_add.mp h).symm
-    have hs := pos_succ d hclosed i
-    rw [hji] at hs
-    have e0 : (posSite d i) 0 - (posSite d j) 0 = -(stepOf (d i)).1 := by
-      rw [posSite_zero, posSite_zero, hs, Prod.fst_add]; ring
-    have e1 : (posSite d i) 1 - (posSite d j) 1 = -(stepOf (d i)).2 := by
-      rw [posSite_one, posSite_one, hs, Prod.snd_add]; ring
-    rw [e0, e1, Int.natAbs_neg, Int.natAbs_neg]; exact stepOf_natAbs_sum (d i)
+    rw [← hji]; exact posSite_adj_succ d hclosed i
 
 /-- A simple closed walk as a planar subgraph of `ℤ²`: the cycle graph `cycleGraph (m + 3)` embedded
   by its vertex positions. -/
