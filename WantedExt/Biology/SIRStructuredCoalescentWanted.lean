@@ -108,8 +108,8 @@ omitted factor independent of `p`. It does not assume the exponential integral f
 `hGrid` supplies one finite time grid for `S`, `I`, `β` and `γ`. Each sampling-subinterval
 integral is a finite sum of constant rates times overlap lengths on the common refinement.
 Positive `I` prevents totalized division from changing the probabilistic interpretation;
-nonnegative rates, feasible lineage counts and the integrated survival equation make the
-conditional pure-death model explicit.
+nonnegative rates and the integrated survival equation make the conditional pure-death model
+explicit.
 
 The source's `S(t) ≈ N` reduction is stated by freezing the susceptible-count argument at
 `N` and the infection parameter at a positive constant `b`: this surrogate has exactly
@@ -126,7 +126,6 @@ theorem_wanted likelihood_eq {P : Type*} (N : ℕ) (hN : 0 < N)
     (hClosed : ∀ p t, t ∈ Set.Icc (g.c 1) (g.c g.n) → S p t + I p t ≤ N)
     (hInfectious : ∀ p t, t ∈ Set.Icc (g.c 1) (g.c g.n) → 0 < I p t)
     (hRates : ∀ p t, t ∈ Set.Icc (g.c 1) (g.c g.n) → 0 ≤ β p t ∧ 0 ≤ γ p t)
-    (hFeasible : ∀ p t, t ∈ Set.Icc (g.c 1) (g.c g.n) → g.l t ≤ I p t)
     (J : ℕ) (hJ : 0 < J) (grid : ℕ → ℝ)
     (hGridStart : grid 0 = g.c 1) (hGridEnd : grid J = g.c g.n)
     (hGridOrder : StrictMonoOn grid (↑(Icc 0 J) : Set ℕ))
