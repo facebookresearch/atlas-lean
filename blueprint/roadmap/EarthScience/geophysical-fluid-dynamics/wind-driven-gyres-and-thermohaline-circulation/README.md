@@ -10,6 +10,7 @@ Stommel and Munk theories of western boundary intensification in wind-driven oce
 - [Rooth three-box interhemispheric thermohaline model](rooth-three-box-interhemispheric-model.md)
 - [Pole-to-pole steady states and saddle-node collapse in Rooth's three-box model](rooth-three-box-steady-states-and-saddle-node-collapse.md)
 - [Pycnocline overturning scaling and AMOC bistability in stratified ocean models](amoc-collapse-and-eddy-resolving-overturning-frontier.md)
+- [Rooth three-box salinity equations in both overturning regimes](rooth-three-box-salinity-equations.md)
 
 ## Related topics
 
