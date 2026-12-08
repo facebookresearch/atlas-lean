@@ -84,7 +84,9 @@ Sources: P. Dayan and L. F. Abbott, *Theoretical Neuroscience*, MIT Press (2001)
 Ch. 5, §5.8, Eqs. (5.33)–(5.35).
 https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/
 W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics*,
-Cambridge University Press (2014), Ch. 3, §3.1. https://doi.org/10.1017/CBO9781107447615 -/
+Cambridge University Press (2014), Ch. 3, §3.1. https://doi.org/10.1017/CBO9781107447615
+The sources do not prove the time-constant bound `C_m / (g_L + ∑_k g_k(t)) ≤ C_m / g_L` or the
+forward invariance of `reversalInterval`. -/
 theorem_wanted conductanceBasedSynapse (M : ℕ) (hM : 0 < M)
     (C_m g_L E_L : ℝ) (hC : 0 < C_m) (hL : 0 < g_L)
     (g : Fin M → ℝ → ℝ) (E : Fin M → ℝ) (hg : ∀ k t, 0 ≤ g k t) :
