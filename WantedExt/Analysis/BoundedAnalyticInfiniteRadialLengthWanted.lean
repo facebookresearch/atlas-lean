@@ -25,7 +25,8 @@ namespace MathlibExt.Analysis.BoundedAnalyticInfiniteRadialLengthWanted
 
 open MeasureTheory Metric
 
-/-! Source record `AMR-022-5075` (dataset id 2305075), from ulamai/UnsolvedMath
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-5075`, dataset id 2305075), CC BY 4.0, from ulamai/UnsolvedMath
 (Research Problems in Function Theory, Problem 5.75; W. Rudin, communicated by
 K. F. Barth): "Does there exist a bounded analytic function in 𝔻 such that the
 image of every radius has infinite length?"

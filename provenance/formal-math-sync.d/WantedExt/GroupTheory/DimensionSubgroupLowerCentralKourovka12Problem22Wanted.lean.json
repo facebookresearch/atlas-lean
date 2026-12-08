@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/DimensionSubgroupLowerCentralKourovka12Problem22Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "284204fa4d50cc6e5e1f1811ee61a775f04cdf3b1fc18642faa10c98641065a5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e0a644e01f7f7a76ca0b8489b756604b297879fcfc411cc66f785f5c8cfe0456"}
+  ]
+}
