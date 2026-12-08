@@ -26,7 +26,8 @@ entropy along a fixed right Følner sequence, and its `log |A|` bound.
 
 namespace Cslib.FolnerPatternEntropyWanted
 
-/-- The set of patterns of `X` on the finite set `E`: the restrictions to `E` of the
+/-- **Restrictions of configurations to a finite window.**
+The set of patterns of `X` on the finite set `E`: the restrictions to `E` of the
 configurations `x ∈ X`, as functions `↥E → A`. Configurations are `G → A`, the type acted
 on by the translation shifts `SymbolicDynamics.FullShift.mulShift`.
 
@@ -38,7 +39,8 @@ public def patternSet {G A : Type*} (X : Set (G → A)) (E : Finset G) : Set (�
 /-- **Pattern entropy along a Følner sequence.** For any sequence `F` of finite windows and any set
 `X` of configurations, take the real limsup, as `n` tends to infinity, of
 `Real.log (Nat.card (patternSet X (F n))) / (F n).card`. Here `Nat.card` is zero for an infinite
-pattern set, `Real.log 0 = 0`, and division by zero gives zero. For a finite nonempty alphabet,
+pattern set, `Real.log 0 = 0`, and division by zero gives zero. If the normalized logarithms have no
+eventual real upper bound, the real limsup is taken to be zero. For a finite nonempty alphabet,
 nonempty `X`, and a fixed right Følner sequence, this is the pattern entropy along `F` in (5.12).
 
 Source: T. Ceccherini-Silberstein and M. Coornaert, _The Garden of Eden theorem: old and new_,

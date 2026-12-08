@@ -1,4 +1,4 @@
-# Pattern Set
+# Restrictions of configurations to a finite window
 
 The set of patterns of `X` on the finite set `E`: the restrictions to `E` of the
 configurations `x ∈ X`, as functions `↥E → A`. Configurations are `G → A`, the type acted
