@@ -24,7 +24,8 @@ namespace MathlibExt.NumberTheory.CloseDivisorPairsErdosProblem449Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #449, https://www.erdosproblems.com/449 (status
-DISPROVED). UnsolvedMath record UM-30006879 (`EP-449`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006879 (`EP-449`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Almost all" means natural density `1` (`Set.HasDensity`, MathlibExt). formal-conjectures has no
 statement of this problem.

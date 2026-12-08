@@ -126,7 +126,8 @@ def finClosureLoop (succ : X → Finset X) (x₀ : X) (hfin : (Reach succ x₀).
 termination_by (Reach succ x₀).ncard - R.card
 decreasing_by assumption
 
-/-- The finite set of states reachable from `x₀` along `succ`, computed by saturation. -/
+/-- The finite set of states reachable from `x₀` along `succ`, computed by saturation given a
+proof that `Reach succ x₀` is finite. -/
 def finClosure (succ : X → Finset X) (x₀ : X) (hfin : (Reach succ x₀).Finite) : Finset X :=
   finClosureLoop succ x₀ hfin {x₀} (by simpa using mem_reach_self succ x₀)
 
@@ -244,8 +245,8 @@ theorem exists_smul_mem_rreach {x₀ y : X} (h : T.Reaches x₀ y) :
       · have h := T.smul_mem_next σ y (s, a) z hz
         rwa [hσy, show σ (s, a).2 = b from hσa] at h
 
-/-- Restricted reachable states stay inside an explicit finite pool of atoms, provided all
-successor states have at most `K` atoms. -/
+/-- Restricted reachable states stay inside `T.atoms x₀ ∪ Finset.range (K + 1)` and carry at most
+`K` atoms, provided the initial state `x₀` and all successor states have at most `K` atoms. -/
 theorem atoms_subset_of_mem_rreach {K : ℕ} {x₀ : X} (h₀ : (T.atoms x₀).card ≤ K)
     (hK : ∀ x p y, y ∈ T.next x p → (T.atoms y).card ≤ K) {y : X}
     (hy : y ∈ Reach T.rsucc x₀) :
@@ -263,8 +264,8 @@ theorem atoms_subset_of_mem_rreach {K : ℕ} {x₀ : X} (h₀ : (T.atoms x₀).c
       · exact ih.1 ha
     · exact ih.1 hc
 
-/-- Under uniformly bounded supports, the set of states reachable through restricted successors is
-finite. -/
+/-- If `x₀` and all successor states have at most `K` atoms and only finitely many states have
+their atoms in any fixed finite pool, then `Reach T.rsucc x₀` is finite. -/
 theorem rreach_finite {K : ℕ} {x₀ : X} (h₀ : (T.atoms x₀).card ≤ K)
     (hK : ∀ x p y, y ∈ T.next x p → (T.atoms y).card ≤ K)
     (hfinP : ∀ P : Finset ℕ, {x : X | T.atoms x ⊆ P}.Finite) :

@@ -194,4 +194,8 @@ example : HasAtMostOrbits (Equiv.Perm ℕ)
 #guard boundedTest emptyNRA univNRA synthEmptyBounded
 #guard !synthEmptyBounded.desc.nonemptyB
 
+-- Direct `guardDepth` check on a nested formula with unequal branch depths.
+example : guardDepth (r := 2) (.and (.neg .top) (.or .top (.neg .bot))) = 3 := rfl
+#guard guardDepth (r := 2) (.and (.neg .top) (.or .top (.neg .bot))) == 3
+
 end Cslib.Automata.Register.EffectiveSynthesis.Tests

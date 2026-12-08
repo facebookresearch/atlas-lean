@@ -35,10 +35,12 @@ open Cslib.Nominal
 /-- Size parameter for a pair of automata: total control states and registers, plus one. -/
 def pairDimension (q₁ r₁ q₂ r₂ : ℕ) : ℕ := q₁ + r₁ + q₂ + r₂ + 1
 
-/-- A polynomial exponent bounding the number of registers in terms of `pairDimension`. -/
+/-- Polynomial exponent `2 * n * (n + n * n + 2 * n * (n * n) + n)` bounding the number of
+registers (`r ≤ 2 ^ registerExponent n`) in terms of `pairDimension` `n`. -/
 def registerExponent (n : ℕ) : ℕ := 2 * n * (n + n * n + 2 * n * (n * n) + n)
 
-/-- A polynomial bounding the *second* exponent for configuration orbits. -/
+/-- Polynomial `n + n * n + registerExponent n * n + 2 * (registerExponent n + 1) + 2` bounding the
+second exponent for configuration orbits (`≤ 2 ^ (2 ^ configExponent n)`). -/
 def configExponent (n : ℕ) : ℕ :=
   n + n * n + registerExponent n * n + 2 * (registerExponent n + 1) + 2
 

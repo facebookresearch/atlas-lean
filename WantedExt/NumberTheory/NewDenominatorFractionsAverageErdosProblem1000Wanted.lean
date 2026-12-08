@@ -27,7 +27,8 @@ namespace MathlibExt.NumberTheory.NewDenominatorFractionsAverageErdosProblem1000
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1000, https://www.erdosproblems.com/1000 (status
-PROVED (LEAN)). UnsolvedMath record UM-30007118 (`EP-1000`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED (LEAN)). UnsolvedMath record UM-30007118 (`EP-1000`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The sequence is `n 0 < n 1 < ⋯` with `n 0 > 0`. `φ_A(k)` is Cassels' function, the one Haight's
 result is about; Erdős (Problems and results on diophantine approximations, Compositio Math. 16
