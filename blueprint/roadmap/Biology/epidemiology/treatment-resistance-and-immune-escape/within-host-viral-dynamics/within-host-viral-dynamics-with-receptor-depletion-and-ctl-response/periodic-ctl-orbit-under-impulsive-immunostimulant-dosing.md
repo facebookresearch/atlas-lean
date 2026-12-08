@@ -1,6 +1,6 @@
 # Periodic CTL orbit under impulsive immunostimulant dosing
 
-**Setting.** In the [receptor-dependent within-host model with a CTL response](receptor-dependent-within-host-reproduction-number-with-ctl-response.md), an immunostimulant drug is given at times $t_k = k\tau$ ($k \in \mathbb{N}$, period $\tau > 0$) and raises the CTL level by a fixed amount $\omega > 0$ at each dose: $C(t_k^+) = C(t_k^-) + \omega$, with the continuous dynamics unchanged between doses. Without infection ($I \equiv 0$) the CTL equation is
+**Setting.** In the [receptor-dependent within-host model with a CTL response](r0-threshold-for-the-infection-free-equilibrium.md), an immunostimulant drug is given at times $t_k = k\tau$ ($k \in \mathbb{N}$, period $\tau > 0$) and raises the CTL level by a fixed amount $\omega > 0$ at each dose: $C(t_k^+) = C(t_k^-) + \omega$, with the continuous dynamics unchanged between doses. Without infection ($I \equiv 0$) the CTL equation is
 
 $$C'(t) = -d_c C(t) \quad (t \ne t_k), \qquad C(t_k^+) = C(t_k^-) + \omega .$$
 
@@ -15,7 +15,9 @@ $$C'(t) = -d_c C(t) \quad (t \ne t_k), \qquad C(t_k^+) = C(t_k^-) + \omega .$$
 
 ## Depends on
 
-- [Receptor-dependent within-host reproduction number with a CTL response](receptor-dependent-within-host-reproduction-number-with-ctl-response.md)
+- [R0 threshold for the infection-free equilibrium](r0-threshold-for-the-infection-free-equilibrium.md)
+- [Existence of the CTL-free infected equilibrium](existence-of-the-ctl-free-infected-equilibrium.md)
+- [CTL invasion at the CTL-free equilibrium](ctl-invasion-at-the-ctl-free-equilibrium.md)
 
 ## Expansion
 
