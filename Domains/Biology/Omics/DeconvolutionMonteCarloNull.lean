@@ -34,9 +34,10 @@ open Domains.Biology.Omics.NuSVRDeconvolution
 open MathlibExt.Probability.Statistics.RefittedCorrelation
 open scoped ENNReal
 
-/-- The reconstruction of a raw marker profile `m`: `some (B *ᵥ p)` when
-`deconvolve B m C hG hC = some p`, and `none` when `deconvolve` returns `none`; the ν-SVR
-intercept is not used. Genes index the rows of `B` and cell types index its columns. -/
+/-- **Reconstruction of a marker profile from its ν-SVR fractions.** The reconstruction of a raw
+marker profile `m`: `some (B *ᵥ p)` when `deconvolve B m C hG hC = some p`, and `none` when
+`deconvolve` returns `none`; the ν-SVR intercept is not used. Genes index the rows of `B` and cell
+types index its columns. -/
 noncomputable def reconstruction? {G K : ℕ} (B : Matrix (Fin G) (Fin K) ℝ) (C : ℝ)
     (hG : 0 < G) (hC : 0 < C) (m : Fin G → ℝ) : Option (Fin G → ℝ) :=
   (deconvolve B m C hG hC).map fun p => B *ᵥ p
@@ -59,12 +60,12 @@ reconstruct with `B *ᵥ p`. The score is the signed Pearson correlation of a pr
 reconstruction; it exists exactly when fractions are returned and both vectors are nonconstant.
 Otherwise there is no score.
 
-A supplied joint probability mass function `sampling` on the `I` arrays of `G` parent-gene
-indices describes the random draws. Each selected index has uniform marginal mass `1 / T`, so
-expression values are sampled from the whole parent profile, retaining gene multiplicities.
-The page leaves replacement unspecified: no independence or distinctness of the selected indices
-is imposed, within or between draws. This is a specification for such supplied sampling laws,
-not a choice of a replacement convention.
+A supplied joint probability mass function `sampling` on the `I` arrays of `G` parent-gene indices
+describes the random draws. Each selected index has uniform marginal mass `1 / T`, so expression
+values are sampled from the whole parent profile, retaining gene multiplicities. The statement
+leaves replacement unspecified: no independence or distinctness of the selected indices is imposed,
+within or between draws. This is a specification for such supplied sampling laws, not a choice of a
+replacement convention.
 
 For the realized batch `draw` in the support of `sampling`, assume every refitted null score
 exists (`hNull`). Write `d i` for these scores. If the observed score `R` exists, the reported
