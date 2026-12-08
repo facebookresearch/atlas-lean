@@ -25720,6 +25720,7 @@
   "WantedExt/Biology/PhylogeneticProbitGradientWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Phylogenetic multivariate probit model"},
   "WantedExt/Biology/PhylogeneticShapleyRankingWanted": {"to": "Biology/phylogenetics", "title": "Versions of the phylogenetic Shapley value"},
   "WantedExt/Biology/PhylogeneticShapleyVersionsWanted": {"to": "Biology/phylogenetics", "title": "Versions of the phylogenetic Shapley value"},
+  "WantedExt/Biology/PhylogeneticShapleyWanted": {"to": "Biology/phylogenetics", "title": "Versions of the phylogenetic Shapley value"},
   "WantedExt/Biology/PhylogeographicDiffusionWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/PiecewiseDeterministicWaningBoostingWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Waning and boosting of immune status"},
   "WantedExt/Biology/PlasmaIdentifiabilityTwoSiteWanted": {"to": "Biology/pharmacokinetics", "title": "Interstitial-fluid monitoring of plasma pharmacokinetics"},
