@@ -28463,6 +28463,7 @@
   "WantedExt/NumberTheory/AbsoluteLucasPseudoprimesWanted": {"to": "NumberTheory/primes-primality/primality-tests-pseudoprimes", "title": "Absolute Lucas pseudoprimes"},
   "WantedExt/NumberTheory/AbundantNonCoveringDivisorsErdosProblem277Wanted": {"to": "NumberTheory/congruences/covering-systems", "title": "Covering systems"},
   "WantedExt/NumberTheory/AdditiveFunctionBoundedDifferencesErdosProblem491Wanted": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Additive functions with bounded differences"},
+  "WantedExt/NumberTheory/AdmissibleRepresentationsRegularPeriodRingWanted": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "p-adic Hodge theory"},
   "WantedExt/NumberTheory/AlgebraicIntegersWanted": {"to": "NumberTheory/heights-mahler-measure", "title": "Schur–Siegel–Smyth trace problem"},
   "WantedExt/NumberTheory/AlmostCoveringShortRangeErdosProblem27Wanted": {"to": "NumberTheory/congruences/covering-systems", "title": "Almost covering systems"},
   "WantedExt/NumberTheory/AlmostPrimeIndexWanted": {"to": "NumberTheory/distribution-of-primes/sieve-methods", "title": "Almost primes of almost prime index"},

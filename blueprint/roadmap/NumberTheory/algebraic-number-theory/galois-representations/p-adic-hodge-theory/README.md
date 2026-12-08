@@ -7,6 +7,11 @@ the Bloch–Kato subgroups of local Galois cohomology; the Hodge–Tate sequence
 prismatic description of lattices in crystalline representations. Hodge–Tate weights are given with their sign
 convention on each page that uses them. The main source is Fontaine–Ouyang's book draft.
 
+- [Finite Continuous Objects](finite-continuous-objects.md)
+- [Admissible Objects](admissible-objects.md)
+- [Periods Functor](periods-functor.md)
+- [Continuous Category Compatibility](continuous-category-compatibility.md)
+- [Continuous Dual Comparison](continuous-dual-comparison.md)
 - [Admissible representations for a regular ring of periods](admissible-representations.md)
 - [Tate–Sen theorem on the Galois cohomology of C(i)](tate-sen-theorem.md)
 - [Hodge–Tate representations](hodge-tate-representations.md)
