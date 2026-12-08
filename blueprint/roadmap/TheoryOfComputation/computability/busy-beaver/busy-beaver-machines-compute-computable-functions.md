@@ -9,18 +9,17 @@ with the head on cell $h$. Then $M_F$ halts, never scanning a cell to the left o
 when it halts, cell $h + 1$ holds $0$, cells $h + 2, \dots, h + F(x) + 2$ hold ones, every cell to their right holds $0$, and the head is on
 cell $h + F(x) + 2$.
 
-So $M_F$ appends $F(x)$ in unary, after one blank cell, to the unary block of $x$ that it starts under. Applied after a machine that
-leaves its head on the rightmost one of such a block, it can be chained ([Running one Busy Beaver machine after another](running-one-machine-after-another.md)).
+So $M_F$ appends $F(x)$ in unary, after one blank cell, to the unary block of $x$ that it starts under.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Busy Beaver machine](machine.md)
 - [Busy Beaver machine configuration](config.md)
 - [One step of a Busy Beaver machine](step.md)
 
-## Proof depends on
-
-None.
+See also [Running one Busy Beaver machine after another](running-one-machine-after-another.md).
 
 ## Sources
 
