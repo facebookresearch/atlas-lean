@@ -247,11 +247,12 @@ private theorem score_commutator_pow (n : ℕ) : score (mk commutatorWord ^ n) =
     omega
 
 /--
-**The almost-palindromic width of $F_2$ is infinite (Kourovka 19.8).** There are no positive
-integers $m$ and $c$ such that every element of the free group $F_2$ on generators $x, y$ is a
-product of at most $c$ elements, each represented by an almost $m$-palindrome, that is, by a word
-in $x^{\pm 1}, y^{\pm 1}$ (not necessarily reduced) that differs from a palindrome of the same
-length in at most $m$ positions. So the question of Kourovka Problem 19.8 has a negative answer.
+**Negation of finite almost-palindromic width of $F_2$ (Kourovka 19.8), as a statement.** There are
+no positive integers $m$ and $c$ such that every element of the free group $F_2$ on generators
+$x, y$ is a product of at most $c$ elements, each represented by an almost $m$-palindrome, that is,
+by a word in $x^{\pm 1}, y^{\pm 1}$ (not necessarily reduced) that differs from a palindrome of the
+same length in at most $m$ positions. So the question of Kourovka Problem 19.8 has a negative
+answer.
 
 Staiger proved more: for every $m \ge 0$, the $m$-almost-palindromic width of every non-abelian
 free group is infinite.
