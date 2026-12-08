@@ -31,7 +31,9 @@ namespace MathlibExt.NumberTheory.OeisA357513Wanted
 `OEIS/357513.lean` and checked against oeis.org/A357513. Apéry-like
 supercongruences. Test evaluations are omitted because proofs live upstream.
 Status: both the specific and generalized supercongruences are proved; the
-generalized result below records the exact exceptional primes. -/
+generalized result records the exact exceptional primes. The definitions `u` and
+`general_supercongruence` and the theorem `general_supercongruence_holds` are in
+`MathlibExt.NumberTheory.OeisA357513GeneralSupercongruenceHolds`. -/
 
 /-- Numerator of harmonic-like binomial sums. -/
 def a (n : ℕ) : ℕ :=

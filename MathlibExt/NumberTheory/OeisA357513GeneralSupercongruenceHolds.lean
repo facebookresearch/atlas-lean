@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+`FormalConjectures/OEIS/357513.lean` (google-deepmind/formal-conjectures, commit
+9dcbcfabb8e94866f6a83418c0707a3dc7c25f7f):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
@@ -411,7 +420,11 @@ private theorem reduce_inverse_sum (p r : ℕ) (hp : p.Prime) :
     congrArg (ZMod.castHom (dvd_pow_self p (by decide : 4 ≠ 0)) (ZMod p))
       (ZMod.mul_inv_of_unit _ hu)
 
-/-- **General supercongruence holds.** -/
+/-- **General supercongruence holds.** For natural numbers $m$ and $n$, let $u_m(n)$ be the
+absolute value of the numerator, in lowest terms, of
+$\sum_{k=1}^{n} \binom{n}{k}^2 \binom{n+k}{k}^2 / k^{2m+1}$. Then for every natural number $m$
+and every prime $p$, $p^4$ divides $u_m(p - 1)$ if and only if it is not the case that both
+$p - 1$ divides $2m + 4$ and $p$ does not divide $2m + 7$. -/
 public theorem general_supercongruence_holds : general_supercongruence
     := by
   intro m p hp
