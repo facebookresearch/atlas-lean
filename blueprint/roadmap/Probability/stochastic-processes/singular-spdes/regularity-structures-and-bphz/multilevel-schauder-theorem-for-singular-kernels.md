@@ -4,7 +4,7 @@ Convolution against a singular kernel $K$ of order $\beta > 0$ lifts to an abstr
 
 Let $K : \mathbb{R}^d \setminus \{0\} \to \mathbb{R}$ be a smooth compactly supported kernel that is $\beta$-regularizing ($\beta > 0$) in scaling $\mathfrak{s}$: $K = \sum_{n \ge 0} K_n$ with $\operatorname{supp} K_n \subset B_{\mathfrak{s}}(0, 2^{-n})$, $\|D^k K_n\|_{L^\infty} \lesssim 2^{n(|\mathfrak{s}| - \beta + |k|_{\mathfrak{s}})}$, and vanishing polynomial moments $\int x^k K_n(x)\,dx = 0$ for all multi-indices $|k|_{\mathfrak{s}} \le r$ with fixed integer $r > \gamma + \beta$. Let $V \subset T$ be a sector of regularity $\alpha \in A$ ($\alpha := \min\{\zeta \in A : V_\zeta \neq \{0\}\}$) equipped with an abstract integration map $\mathcal{I} : V \to T$ of order $\beta$, and let $Z = (\Pi, \Gamma)$ be an admissible model for $K$.
 
-**Theorem (Hairer's Multilevel Schauder Estimate).** For every $\gamma > 0$ such that $\gamma + \beta \notin \mathbb{N}$ (and $\zeta + \beta \notin \mathbb{N}$ for every $\zeta \in A \cap (-\infty, \gamma)$), there exists a continuous linear operator $\mathcal{K}_\gamma : \mathcal{D}^\gamma(V, \Gamma) \to \mathcal{D}^{\gamma + \beta}(\Gamma)$ of the form
+**Theorem (Hairer's Multilevel Schauder Estimate).** For every $\gamma > 0$ such that $\gamma + \beta \notin \mathbb{N}$ (where, for every integer $n \ge 0$, $T_n$ is spanned by the polynomials $X^k$ with $|k|_{\mathfrak{s}} = n$), there exists a continuous linear operator $\mathcal{K}_\gamma : \mathcal{D}^\gamma(V, \Gamma) \to \mathcal{D}^{\gamma + \beta}(\Gamma)$ of the form
 
 $$
 (\mathcal{K}_\gamma f)(x) = \mathcal{I} f(x) + \mathcal{J}(x) f(x) + (\mathcal{N}_\gamma f)(x)
@@ -27,5 +27,5 @@ $$
 
 ## Sources
 
-- M. Hairer, *A theory of regularity structures*, Invent. Math. 198 (2014), 269–504, Section 5 (Theorem 5.12) and Section 6 (Proposition 6.16), [Springer](https://doi.org/10.1007/s00222-014-0505-4).
-- P. K. Friz and M. Hairer, *A Course on Rough Paths: With an Introduction to Regularity Structures*, 2nd ed., Springer (2020), Chapter 14, Theorem 14.12, [Springer](https://doi.org/10.1007/978-3-030-41556-3).
+- M. Hairer, *A theory of regularity structures*, Invent. Math. 198 (2014), 269–504, Section 5 (Assumption 5.3 and Theorem 5.12) and Section 6 (Proposition 6.16), [Springer](https://doi.org/10.1007/s00222-014-0505-4). Locators are those of arXiv:1303.5113v4.
+- P. K. Friz and M. Hairer, *A Course on Rough Paths: With an Introduction to Regularity Structures*, 2nd ed., Springer (2020), Chapter 14, Theorem 14.29, [Springer](https://doi.org/10.1007/978-3-030-41556-3). Locators are those of the authors' copy at https://www.hairersoft.com/hairer/notes/RoughPaths.pdf.
