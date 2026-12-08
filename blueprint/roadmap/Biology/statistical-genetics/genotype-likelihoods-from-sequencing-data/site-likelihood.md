@@ -1,3 +1,4 @@
 # Site Likelihood
 
-Probability of the observed ordered read vectors under the latent-genotype model.
+The real mass, under the joint dosage-and-read measure, of the event that every sample has its
+observed ordered read vector.
