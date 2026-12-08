@@ -1,8 +1,8 @@
 # Adjacent nodes are never d-separated in a structure
 
 In any structure given by finite parent
-sets, if $u$ and $w$ are adjacent then $\{u\}$ and $\{w\}$ are not d-separated by any conditioning
-set $Z$.
+sets, if $u$ and $w$ are adjacent ($u \in \mathrm{Pa}(w)$ or $w \in \mathrm{Pa}(u)$) then $\{u\}$
+and $\{w\}$ are not d-separated by any conditioning set $Z$.
 
 ## Sources
 
