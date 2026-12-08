@@ -9,13 +9,15 @@ Let $U \subseteq \mathbb{R}^n$ be a bounded, connected, open set, let $T > 0$, l
 
 In contrast to the elliptic strong maximum principle, constancy propagates only backward in time ($t \le t_0$) and horizontally across $U$, not forward to $t > t_0$. Nirenberg's proof uses a parabolic barrier on a tilted space-time ellipsoid together with the general parabolic weak maximum principle and connectedness of $U$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Space-time cylinder](../cylinder.md)
 - [Parabolic boundary of a space-time cylinder](../../heat-equation/parabolic-boundary.md)
 - [Weak maximum principle for second-order uniformly parabolic operators](weak-maximum-principle-for-parabolic-operators.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Weak maximum principle for second-order uniformly parabolic operators](weak-maximum-principle-for-parabolic-operators.md)
 - [Parabolic boundary of a space-time cylinder](../../heat-equation/parabolic-boundary.md)
