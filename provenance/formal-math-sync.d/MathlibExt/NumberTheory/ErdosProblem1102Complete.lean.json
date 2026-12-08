@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem1102Complete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c82079fdc0b886f334e31366eac1e0556cfd23db120b4f76e35f46c0c4957040", "rationale": "Proved sharpDensityQ_holds (van Doorn-Tao Theorem 3) and retired WantedExt/NumberTheory/ErdosProblem1102Wanted.lean."}
+  ]
+}
