@@ -35,17 +35,20 @@ public import Mathlib.Data.Set.Card
 # OEIS A159829
 
 Source: https://oeis.org/A159829
-Attribution: Ulrich Krug (2009); refutation of the separate two-summand question: Kenta Kitamura
-(2026). L. E. Dickson, History of the Theory of Numbers, Vol. I (1999); A. Weil, Number theory: an
-approach through history (1984); David Wells, Prime Numbers: The Most Mysterious Figures in Math
-(2005).
+Attribution: Ulrich Krug (2009). The two-summand form, stated for all k ≥ 3 at once, fails at
+k = 3 (Kenta Kitamura, 2026, Lean proof at
+https://github.com/KitaKen1/oeis-a159829-conjecture1-counterexample/blob/6632e626baa7f28ad14045aa7408a84178ec128d/lean/A159829Conjecture1FC.lean);
+it is not stated here. L. E. Dickson, History of the Theory of Numbers, Vol. I (1999); A. Weil,
+Number theory: an approach through history (1984); David Wells, Prime Numbers: The Most Mysterious
+Figures in Math (2005).
 
 -/
 
 @[expose] public section
 namespace OpenConjectures.NumberTheory.OeisA159829
 
-/-- Every exponent at least three has infinitely many prime values of two powers plus one. -/
+/-- For every k ≥ 3, infinitely many primes have the form n^k + m^k + 1 with positive naturals n
+and m. -/
 def threePowerPrimesInfinite : Prop :=
   ∀ (k : ℕ) (_hk : 3 ≤ k),
     Set.Infinite {p : ℕ | ∃ n m : ℕ, 1 ≤ n ∧ 1 ≤ m ∧ p.Prime ∧

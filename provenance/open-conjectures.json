@@ -4631,7 +4631,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA159829/Statement.lean",
-      "imported_sha256": "6a323180056a8c93f94c2e6b96eb23bce25ec73babd401c22354db1a7c89bcd1",
+      "imported_sha256": "250ddf66715051ef9cc5e8b614c653828b6798df2325a91f25a33b9f4bf4e225",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA159829.threePowerPrimesInfinite"
       ],
@@ -4694,7 +4694,7 @@
             "url": "https://oeis.org/A159829"
           },
           {
-            "citation": "Preserved current source-file mathematical attribution: Ulrich Krug (2009); refutation of the separate two-summand question: Kenta Kitamura (2026). L. E. Dickson, History of the Theory of Numbers, Vol. I (1999); A. Weil, Number theory: an approach through history (1984); David Wells, Prime Numbers: The Most Mysterious Figures in Math (2005)."
+            "citation": "Preserved current source-file mathematical attribution: Ulrich Krug (2009). The two-summand form, stated for all k ≥ 3 at once, fails at k = 3 (Kenta Kitamura, 2026, Lean proof at https://github.com/KitaKen1/oeis-a159829-conjecture1-counterexample/blob/6632e626baa7f28ad14045aa7408a84178ec128d/lean/A159829Conjecture1FC.lean); it is not stated here. L. E. Dickson, History of the Theory of Numbers, Vol. I (1999); A. Weil, Number theory: an approach through history (1984); David Wells, Prime Numbers: The Most Mysterious Figures in Math (2005)."
           },
           {
             "citation": "L. E. Dickson, History of the Theory of Numbers, Vol, I: Divisibility and Primality, AMS Chelsea Publ., 1999. (OEIS A159829 bibliography line 14.)"
