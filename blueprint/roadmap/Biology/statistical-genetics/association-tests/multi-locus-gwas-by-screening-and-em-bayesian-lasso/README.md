@@ -1,6 +1,9 @@
 # Multi-locus GWAS by screening and EM Bayesian LASSO
 
 - [Iterative sure independence screening with the SCAD penalty](iterative-sure-independence-screening-with-the-scad-penalty.md)
+- [Marker Profile](marker-profile.md)
+- [Lod Score](lod-score.md)
+- [Lod Score eq](lod-score-eq.md)
 - [Locus Mean](locus-mean.md)
 - [Locus Covariance](locus-covariance.md)
 - [Squared Effect](squared-effect.md)

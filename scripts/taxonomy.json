@@ -25623,6 +25623,7 @@
   "WantedExt/Biology/LowestExposureVaccinationWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/LtiTransferIdentifiabilityWanted": {"to": "Biology/systems-biology/parameter-estimation-for-dynamic-models", "title": "Model reduction and identifiability"},
   "WantedExt/Biology/MINDyNeuralMassWanted": {"to": "Biology/mathematical-neuroscience", "title": "Mesoscale individualized neurodynamic models"},
+  "WantedExt/Biology/MarkerEffectLODWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO"},
   "WantedExt/Biology/MashMixturePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/MassActionUniquenessWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Structural identifiability of reaction networks"},
   "WantedExt/Biology/MatrixNormContainmentWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},

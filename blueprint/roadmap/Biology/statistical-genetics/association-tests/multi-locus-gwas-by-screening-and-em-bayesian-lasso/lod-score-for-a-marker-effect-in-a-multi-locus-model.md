@@ -8,13 +8,13 @@ Under $H_0$ and the usual regularity conditions, $2 \ln(10) \cdot \mathrm{LOD} =
 
 $$\Pr\{\chi^2_1 > 3 \times 4.6052\} = \Pr\{\chi^2_1 > 13.8155\} \approx 2.0 \times 10^{-4}.$$
 
-## Depends on
-
-- [EM algorithm for the multi-locus Bayesian LASSO mixed model](em-algorithm-for-the-bayesian-lasso-mixed-model.md)
-
 ## Expansion
 
 The identity $4.6052 = 2 \ln 10$ converts the likelihood-ratio statistic $2(L_1 - L_0)$ to a decimal log odds, which is why LOD $3$ means the data are $1000$ times more probable under the model with the effect than without it. The $\chi^2_1$ calibration treats each marker test as a one-parameter nested comparison; it ignores the selection that produced the candidate set, so the stated $p$-value is nominal, which is one reason the method uses the fairly stringent LOD $3$ rather than a per-test $0.05$. In simulation the same LOD rule was applied to SCAD and to multi-locus random-SNP-effect mixed models, whereas single-locus methods used a Bonferroni threshold $0.05/m$ over $m$ markers.
+
+Statement prerequisites:
+
+- [EM algorithm for the multi-locus Bayesian LASSO mixed model](em-algorithm-for-the-bayesian-lasso-mixed-model.md)
 
 ## Sources
 
