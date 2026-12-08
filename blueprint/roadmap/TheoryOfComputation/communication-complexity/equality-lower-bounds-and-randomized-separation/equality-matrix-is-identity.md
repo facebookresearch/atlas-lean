@@ -20,12 +20,14 @@ $$
 
 By definition of $\mathrm{EQ}_n$, the entry at $(x, y)$ is $1_K$ if and only if $x = y$, which is the Kronecker delta $\delta_{x, y}$, i.e. the $2^n \times 2^n$ identity matrix $I_{2^n}$. Over any field $K$ (since $1_K \ne 0_K$), the $2^n$ standard basis vectors $e_x$ for $x \in \{0,1\}^n$ are linearly independent and span the column space of $I_{2^n}$, so $\operatorname{rank}_K(I_{2^n}) = 2^n$. For the boundary case $n = 0$, $\{0,1\}^0$ is a singleton, $I_1 = (1_K)$, and $\operatorname{rank}_K(I_1) = 1 = 2^0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Communication matrix](../deterministic-communication-protocols/comm-matrix.md)
 - [Equality function](../deterministic-communication-protocols/eq-fn.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Communication matrix](../deterministic-communication-protocols/comm-matrix.md)
 - [Equality function](../deterministic-communication-protocols/eq-fn.md)
