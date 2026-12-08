@@ -1,12 +1,12 @@
 # Solovay–Kitaev compilation of bounded-width circuits
 
-Let $\mathcal{G}$ be an [instruction set](instruction-set.md) for $SU(d)$, with $d$ fixed, and let $c = \ln 5 / \ln(3/2) \approx 3.97$ be the exponent of the
-Solovay–Kitaev theorem. For a circuit of $N$ gates $U_1, \dots, U_N \in SU(d)$ and every $\varepsilon > 0$, approximating each $U_j$ within
+Let $\mathcal{G}$ be an [instruction set](instruction-set.md) for $SU(d)$, with $d$ fixed, and let $c = \ln 5 / \ln(3/2) \approx 3.97$ be the exponent given by
+Dawson and Nielsen's proof. For a circuit of $N$ gates $U_1, \dots, U_N \in SU(d)$ and every $\varepsilon > 0$, approximating each $U_j$ within
 $\varepsilon / N$ gives a finite sequence $g_1, \dots, g_m$ of elements of $\mathcal{G}$ with
 
 $$m = O\big(N \log^{c}(N/\varepsilon)\big) \qquad\text{and}\qquad \| U_N \cdots U_1 - g_1 \cdots g_m \| < \varepsilon ,$$
 
-the implied constant depending on $\mathcal{G}$ only.
+the implied constant depending on $\mathcal{G}$ only (the bound concerns $\varepsilon \to 0$).
 
 ## Depends on
 
@@ -27,5 +27,5 @@ the implied constant depending on $\mathcal{G}$ only.
 
 ## Sources
 
-- C. M. Dawson and M. A. Nielsen, *The Solovay–Kitaev algorithm*, Quantum Inf. Comput. 6 (2006), 81–95, arXiv:quant-ph/0505030, Section 2, Theorem 1 and the discussion after it (compilation of an $m$-gate circuit: each gate to accuracy $\epsilon/m$, $O(m \log^{3.97}(m/\epsilon))$ instructions).
+- C. M. Dawson and M. A. Nielsen, *The Solovay–Kitaev algorithm*, Quantum Inf. Comput. 6 (2006), 81–95, arXiv:quant-ph/0505030, Section 2, Theorem 1 and the discussion after it (compilation of an $m$-gate circuit: each gate to accuracy $\epsilon/m$, $O(m \log^{3.97}(m/\epsilon))$ instructions), and Section 3, equations (8)–(9) and the sentence after them (the exponent $\ln 5/\ln(3/2) \approx 3.97$).
 - D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 4.5 (polylog$(1/\epsilon)$ gates suffice).
