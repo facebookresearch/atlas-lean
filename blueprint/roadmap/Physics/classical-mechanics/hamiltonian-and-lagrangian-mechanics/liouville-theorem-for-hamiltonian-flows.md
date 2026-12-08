@@ -1,36 +1,16 @@
 # Liouville's theorem for Hamiltonian flows
 
-The flow of Hamilton's equations is incompressible: its phase-space velocity field has zero divergence, so the flow preserves Lebesgue measure on phase space and a transported density obeys the Liouville equation.
+Let $U$ be open in $\mathbb R^{2n}$ with coordinates $(p_1,\ldots,p_n,q_1,\ldots,q_n)$, $I$ a nonempty open interval, and $H$ jointly $C^2$ on $U\times I$. At fixed time put $X_H=(-\partial_q H,\partial_p H)$, so $\dot p_i=-\partial_{q_i}H$ and $\dot q_i=\partial_{p_i}H$. For every $t\in I$ and $x\in U$, the divergence, the trace of the spatial derivative of $X_H$, is $\sum_i (\partial_{q_i}\partial_{p_i}H-\partial_{p_i}\partial_{q_i}H)=0$.
 
-Let $U \subseteq \mathbb{R}^{2n}$ be open with coordinates $(q, p) = (q_1, \dots, q_n, p_1, \dots, p_n)$, let $I \subseteq \mathbb{R}$ be an open interval and let $H \colon U \times I \to \mathbb{R}$ be of class $C^2$. Hamilton's equations are
+Fix $s\in I$. For each $t\in I$ let $\Phi_t:S_t\to T_t$ be a homeomorphism of open sets, with $S_t\subseteq S_s\subseteq U$, $T_t\subseteq U$, and $\Phi_s(x)=x$ on $S_s$. Suppose $\{(x,t):t\in I,\ x\in S_t\}$ is open and $(x,t)\mapsto\Phi_t(x)$ is jointly $C^1$ there. For each $x\in S_s$ assume its time set $\{t\in I:x\in S_t\}$ is an interval containing $s$, on which $\frac{d}{dt}\Phi_t(x)=X_H(\Phi_t(x),t)$. Then $\det D\Phi_t(x)=1$ for every $x\in S_t$ and $t\in I$, and $\lambda(\Phi_t(D))=\lambda(D)$ for every Borel $D\subseteq S_t$, where $\lambda$ is Lebesgue measure.
+
+Let $\rho_s$ be nonnegative and integrable on $U$. For each $t\in I$, if $\rho_t=\rho_s\circ\Phi_t^{-1}$ on $T_t$, then $\int_{\Phi_t(D)}\rho_t\,d\lambda=\int_D\rho_s\,d\lambda$ for every Borel $D\subseteq S_t$. If $\rho(y,t)$ is jointly $C^1$ on $\{(y,t):t\in I,\ y\in T_t\}$ and equals $\rho_s(\Phi_t^{-1}(y))$ for every such pair, then on that set
 
 $$
-\dot q_i = \frac{\partial H}{\partial p_i}(q, p, t), \qquad \dot p_i = -\frac{\partial H}{\partial q_i}(q, p, t), \qquad i = 1, \dots, n .
+\partial_t\rho=\sum_i(\partial_{p_i}\rho\,\partial_{q_i}H-\partial_{q_i}\rho\,\partial_{p_i}H).
 $$
 
-Write $X_H = (\partial H/\partial p, -\partial H/\partial q)$ for the time-dependent vector field and $\Phi_{t, s}$ for its flow map from time $s$ to time $t$, defined on an open subset of $U$.
-
-1. $\operatorname{div} X_H = \sum_{i} \left( \dfrac{\partial^2 H}{\partial q_i \partial p_i} - \dfrac{\partial^2 H}{\partial p_i \partial q_i} \right) = 0$ on $U \times I$.
-2. Wherever $\Phi_{t, s}$ is defined, $\det D\Phi_{t, s} = 1$. Consequently, for every Borel set $D$ contained in the domain of $\Phi_{t, s}$, the image has the same Lebesgue measure: $\lambda^{2n}(\Phi_{t, s}(D)) = \lambda^{2n}(D)$.
-3. If $\rho_s \ge 0$ is an integrable density on $U$ and $\rho_t = \rho_s \circ \Phi_{t, s}^{-1}$ on the image, then $\int_{\Phi_{t, s}(D)} \rho_t \, d\lambda = \int_D \rho_s \, d\lambda$; if moreover $\rho(q, p, t) = \rho_t(q, p)$ is $C^1$, it satisfies
-
-    $$
-    \frac{\partial \rho}{\partial t} + \sum_{i} \left( \frac{\partial \rho}{\partial q_i} \frac{\partial H}{\partial p_i} - \frac{\partial \rho}{\partial p_i} \frac{\partial H}{\partial q_i} \right) = 0 .
-    $$
-
-The sum in part 3 is the Poisson bracket $\{\rho, H\}$ in the convention $\{f, g\} = \sum_i (\partial_{q_i} f\, \partial_{p_i} g - \partial_{p_i} f\, \partial_{q_i} g)$ of Tong's lecture notes (Eq. (4.60)). The [standard Poisson bracket](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md) of the graph uses the opposite sign, so in that convention the equation reads $\partial_t \rho = \{\rho, H\}$. Only the $C^2$ regularity of $H$ is used, to make the mixed partial derivatives in part 1 equal.
-
-## Depends on
-
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md): the bracket that writes the Liouville equation of part 3
-
-## Proof depends on
-
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md): the rewriting of the transport equation in part 3
-
-## Expansion
-
-Part 1 is the symmetry of second derivatives of a $C^2$ function. For part 2, $J(t) = \det D\Phi_{t, s}(x)$ satisfies Jacobi's formula $\dot J = (\operatorname{div} X_H)(\Phi_{t, s}(x), t)\, J$ with $J(s) = 1$, so $J \equiv 1$; the change-of-variables formula then gives the equality of measures. Part 3 follows from the change of variables with unit Jacobian, and differentiating $\rho(\Phi_{t, s}(x), t) = \rho_s(x)$ in $t$ gives the transport equation $\partial_t \rho + X_H \cdot \nabla \rho = 0$, which is the displayed equation. A good set of subgoals: Jacobi's formula for the derivative of a determinant along a flow, the divergence-free lemma, the measure statement via change of variables, and the transport equation. The finite analogue is [reversible deterministic laws on a finite state space](reversible-laws-on-finite-state-spaces.md).
+The right-hand side is the [standard Poisson bracket](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md) of $\rho$ and $H$ in this coordinate convention.
 
 ## Sources
 
