@@ -1,3 +1,4 @@
 # Gaussian Covariance
 
-Full covariance blocks retain different loci and generations within each replicate.
+The matrix whose entry for two coordinates of the same replicate is `pathCovariance P` of their
+sites, and `0` for coordinates of different replicates.

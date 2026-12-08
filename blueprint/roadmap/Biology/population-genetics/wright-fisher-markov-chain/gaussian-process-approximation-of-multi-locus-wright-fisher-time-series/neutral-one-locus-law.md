@@ -1,3 +1,4 @@
 # Neutral One Locus Law
 
-Exact neutral one-locus law for `M` gene copies, starting with `i` copies.
+The law of the allele frequency `j / M` after `t` generations of the neutral one-locus
+Wright–Fisher chain `wrightFisher M`, started from `i` copies.

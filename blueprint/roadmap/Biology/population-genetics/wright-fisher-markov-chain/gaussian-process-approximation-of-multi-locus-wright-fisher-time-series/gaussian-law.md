@@ -1,3 +1,5 @@
 # Gaussian Law
 
-The unrestricted Gaussian; positive semidefinite covariance permits singular laws.
+The multivariate Gaussian with mean `gaussianMean R P` (the path means, repeated in each
+replicate) and covariance `gaussianCovariance R P`, not restricted to the cube; it may be
+singular.

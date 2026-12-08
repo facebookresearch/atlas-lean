@@ -1,3 +1,4 @@
 # Sampling Law
 
-Conditional read-count law: independence applies to sequencing given the latent path.
+Given latent frequencies `x`, the read counts are independent across coordinates, with `D a ∼
+Binomial(c a, x a)`.
