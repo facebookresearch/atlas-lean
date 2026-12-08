@@ -82,14 +82,14 @@ Proved in other modules, with the generator hypothesis:
 `MathlibExt.RingTheory.RamificationInertia.RamificationQuotientStructure` proves that
 `G_n / G_{n+1}` is commutative for `n ≥ 1` (`Ideal.ramificationQuotient_mul_comm`), that for
 finite `G` the image of `θ_0` is the group of `N`-th roots of unity of `k_B`, `N` the order of
-`G_0 / G_1` (`Ideal.range_ramificationQuotientZeroHom_eq_rootsOfUnity`), and, for finite `G` and
-residue characteristic `p`, that `G_n / G_{n+1}` is isomorphic to a product of finitely many
-cyclic groups of order `p` (`Ideal.ramificationQuotient_structure`);
+`G_0 / G_1` (`Ideal.range_ramificationQuotientZeroHom_eq_rootsOfUnity`), and, for finite `G`,
+residue characteristic `p` and `n ≥ 1`, that `G_n / G_{n+1}` is isomorphic to a product of
+finitely many cyclic groups of order `p` (`Ideal.ramificationQuotient_structure`);
 `MathlibExt.RingTheory.RamificationInertia.WildInertiaComplement` proves, for a finite group
 acting faithfully and residue characteristic `p`, that `G_1` has a cyclic complement in `G_0`
 of order prime to `p` (`Ideal.exists_isComplement'_ramificationGroup_one`) and that `G_0` is
-solvable (`Ideal.isSolvable_ramificationGroup_zero`). For the unit filtration
-`U^i = 1 + 𝔪_B ^ i`, `IsDiscreteValuationRing.unitFiltration_quotients`
+solvable (`Ideal.isSolvable_ramificationGroup_zero`). For the unit filtration `U^0 = Bˣ` and
+`U^i = 1 + 𝔪_B ^ i` for `i ≥ 1`, `IsDiscreteValuationRing.unitFiltration_quotients`
 (`MathlibExt.RingTheory.DiscreteValuationRing.PrincipalUnitsQuotient`, Proposition 1.63) gives
 `Bˣ / U^1 ≅ k_Bˣ` and, for `n ≥ 1`, `U^n / U^{n+1} ≅ 𝔪_B ^ n / 𝔪_B ^ (n + 1)` and, for every
 uniformizer, a `k_B`-linear isomorphism `k_B ≅ 𝔪_B ^ n / 𝔪_B ^ (n + 1)`.
