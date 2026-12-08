@@ -1,10 +1,10 @@
 # The Minsky instruction formula is valid in Chagrov's frame
 
-Fix $P$ and $\mathfrak a$ with [undecidable target-configuration reachability](../../../TheoryOfComputation/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md), as in §2 of Wolter and Zakharyaschev. In the [transitive frame](chagrov-configuration-frame.md) $\mathfrak F(P,\mathfrak a)$, the [program formula](minsky-reachability-modal-formula.md) $AxP$ is valid: at every world it is true under every valuation of the propositional variables.
+Let $P$ and $\mathfrak a$ be the [two-register program and starting configuration](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md) fixed in §2 of Wolter and Zakharyaschev. In the [transitive frame](chagrov-configuration-frame.md) $\mathfrak F(P,\mathfrak a)$, the [program formula](minsky-reachability-modal-formula.md) $AxP$ is valid: at every world it is true under every valuation of the propositional variables.
 
 ## Depends on
 
-- [Reachability from a fixed configuration of a fixed Minsky program is undecidable](../../../TheoryOfComputation/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md)
+- [Two-register Minsky programs and finite-run reachability](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [Chagrov's transitive configuration frame](chagrov-configuration-frame.md)
 - [The modal formula encoding a Minsky reachability query](minsky-reachability-modal-formula.md)
 - [Normal modal logics with the universal modality](normal-modal-logics-with-the-universal-modality.md)

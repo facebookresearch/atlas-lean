@@ -1,6 +1,6 @@
 # The modal formula encoding a Minsky reachability query
 
-Let $P$ be a [deterministic two-register Minsky program](../../../TheoryOfComputation/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md#machine-and-reachability-conventions), with starting configuration $\mathfrak a$. For a target configuration $\mathfrak b$, the reduction uses the formula
+Let $P$ be a [deterministic two-register Minsky program](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md), with starting configuration $\mathfrak a$. For a target configuration $\mathfrak b$, the reduction uses the formula
 
 $$
 \psi(\mathfrak b) = (AxP\wedge C(\mathfrak a))\to C(\mathfrak b),
@@ -65,7 +65,7 @@ The program formula $AxP$ is the conjunction of $AxI$ for $I\in P$.
 
 ## Depends on
 
-- [Minsky reachability conventions](../../../TheoryOfComputation/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md)
+- [Two-register Minsky programs and finite-run reachability](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [Normal modal logics with the universal modality](normal-modal-logics-with-the-universal-modality.md)
 
 ## Proof depends on
