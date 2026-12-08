@@ -1,3 +1,3 @@
 # Uniform Prob
 
-Uniform event probability by counting, used below only for nonempty sample spaces.
+`#{x : P x} / #X` for a finite type `X` (`0` when `X` is empty).

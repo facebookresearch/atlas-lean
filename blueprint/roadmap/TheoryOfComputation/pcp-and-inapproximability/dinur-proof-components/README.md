@@ -1,7 +1,6 @@
 # Components of Dinur's Proof of the PCP Theorem
 
 - [Hadamard tester for systems of quadratic equations](hadamard-tester-for-quadratic-equations.md)
-- [Constraint Graph](constraint-graph.md)
 - [Distance Graph](distance-graph.md)
 - [Local Test](local-test.md)
 - [Killed Run](killed-run.md)
