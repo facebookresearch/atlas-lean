@@ -4,9 +4,9 @@
 
 **Proposition.** The inter-individual variance of $\xi$ in the cohort is
 
-$$\sum_k \pi_k \sum_j a_{kj} \sum_l w_k(j,l)\,\bigl(\xi_k(j,l) - m\bigr)^2 = \underbrace{\sum_k \pi_k\, v_k}_{\text{individual stochasticity}} + \underbrace{\sum_k \pi_k\,(\mu_k - m)^2}_{\text{unobserved heterogeneity}},$$
+$$\sum_k \pi_k \sum_j a_{kj} \sum_l w_k(j,l)\,\bigl(\xi_k(j,l) - m\bigr)^2 = \underbrace{\sum_k \pi_k\, v_k}_{\text{within-group}} + \underbrace{\sum_k \pi_k\,(\mu_k - m)^2}_{\text{unobserved heterogeneity}},$$
 
-that is, $V(\xi) = \mathbb E_\pi\bigl[V(\xi_k)\bigr] + V_\pi\bigl[\mathbb E(\xi_k)\bigr]$, with $\mathbb E_\pi$ and $V_\pi$ the mean and variance over the mixing distribution. The first, within-group term is the variance among individuals sharing identical stage-specific rates; the second, between-group term is $0$ when all groups of positive mixing probability have the same mean.
+that is, $V(\xi) = \mathbb E_\pi\bigl[V(\xi_k)\bigr] + V_\pi\bigl[\mathbb E(\xi_k)\bigr]$, with $\mathbb E_\pi$ and $V_\pi$ the mean and variance over the mixing distribution. The first, within-group term is the variance among individuals sharing identical stage-specific rates, and is due to individual stochasticity when all newborns start in the same stage (in the source, as pre-breeders); the second, between-group term is $0$ when all groups of positive mixing probability have the same mean.
 
 ## Remarks
 
