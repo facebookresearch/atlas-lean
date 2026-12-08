@@ -7,6 +7,7 @@ When only concept names are minimized or fixed, instance checking, satisfiabilit
 ## Basic notions
 
 - [ALCI concepts](alci-concepts.md)
+- [Circumscribed knowledge bases over ALCI](circumscribed-knowledge-bases-over-alci.md)
 - [Non-instance checking reduces to concept satisfiability in a cKB](non-instance-reduces-to-concept-satisfiability.md)
 - [Frame consequence for ALC concepts](alc-frame-consequence.md)
 
