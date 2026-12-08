@@ -27813,6 +27813,7 @@
   "WantedExt/GameTheory/MixedStrategyDominanceWanted": {"to": "GameTheory/noncooperative-games", "title": "Nash's theorem"},
   "WantedExt/GameTheory/MondererShapleyCycleWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/NashSocialWelfareApproximationRatioWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
+  "WantedExt/GameTheory/OneShotDeviationWanted": {"to": "GameTheory/noncooperative-games", "title": "Von Neumann's minimax theorem"},
   "WantedExt/GameTheory/OptimisticHedgeWanted": {"to": "GameTheory/noncooperative-games", "title": "Adaptive heuristics"},
   "WantedExt/GameTheory/OrdinalSinglePeakedRuleWanted": {"to": "GameTheory/social-choice", "title": "Strategy-Proofness on Single-Peaked Domains"},
   "WantedExt/GameTheory/PAVMarginalContributionsWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion", "folder": "proportional-representation-and-distortion"},

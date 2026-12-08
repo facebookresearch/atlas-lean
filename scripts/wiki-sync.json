@@ -113126,6 +113126,7 @@
 "MathlibExt.GameTheory.PerfectInfoGame.Profile.actionAt": "7177687dfdc0221e",
 "MathlibExt.GameTheory.PerfectInfoGame.Profile.exists_isBackwardInduction": "f8b57407c74d85ec",
 "MathlibExt.GameTheory.PerfectInfoGame.Profile.exists_isBackwardInduction_isSubgamePerfect": "a469b01dffac8326",
+"MathlibExt.GameTheory.PerfectInfoGame.Profile.isSubgamePerfect_iff_isBackwardInduction": "9d5d5233d0bfc682",
 "MathlibExt.GameTheory.PerfectInfoGame.Profile.ofPlan": "95b22573cc34378a",
 "MathlibExt.GameTheory.PerfectInfoGame.Profile.ofPlan_toPlan": "baf56ffe7c8af3df",
 "MathlibExt.GameTheory.PerfectInfoGame.Profile.outcome": "aa9dfe2ccc9f0133",
