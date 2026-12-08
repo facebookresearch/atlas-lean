@@ -1242,7 +1242,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/README.md"}], "id": "af_337112de7b50766f985225b9"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/basis-and-blending.md"}], "id": "af_53f7750c32e23ddf210265ed"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/puree-balance.md"}], "id": "af_b9640fbd385086e23a6aef12"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/quality-measurement.md"}], "id": "af_5ab7262ef4cad08eb1635dff", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/quality-measurement.md"}], "id": "af_5ab7262ef4cad08eb1635dff", "object": [{"location": {"declaration": "WantedExt.Chemistry.FoodCompositionSpecification.simple_acceptance"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/test-portion.md"}], "id": "af_a56f979da7d4d2e4d1bc5a58", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/water-only-drying.md"}], "id": "af_a15b748d8187cd05aeb9228d", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/species-amount-vector.md"}], "id": "af_50e36354ff2c49b081310440", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
