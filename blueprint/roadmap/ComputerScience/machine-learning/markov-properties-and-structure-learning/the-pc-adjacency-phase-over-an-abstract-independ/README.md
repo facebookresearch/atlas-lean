@@ -19,15 +19,20 @@
 - [One step of the PC adjacency phase](pc-step.md)
 - [Ordered pairs of nodes](pc-pairs.md)
 - [One round of the PC adjacency phase](pc-round.md)
+- [The population PC adjacency phase](pc-adjacency.md)
 
 ## Graph lemmas and faithfulness
 
+- [Markov oracle](markov-oracle.md)
+- [Adjacency-faithfulness](adjacency-faithful.md)
+- [Faithfulness](faithful.md)
 - [Adjacent nodes are never d-separated](not-d-separated-of-adj.md)
 - [Faithful laws give Markov oracles](markov-oracle-2.md)
 - [Faithful laws give adjacency-faithful oracles](adjacency-faithful-2.md)
 
 ## Skeleton recovery and separating sets
 
+- [Skeleton recovery for an abstract oracle](pc-adjacency-skeleton-eq.md)
 - [Separating sets recorded by the PC adjacency phase](pc-adjacency-sepset.md)
 - [Separating sets are stored symmetrically](pc-adjacency-sepset-symm.md)
 - [For a symmetric oracle recorded sets separate both orders](pc-adjacency-sepset-of-symmetric.md)
@@ -57,9 +62,4 @@
 - [The XOR law is not adjacency-faithful](xor-net-not-adjacency-faithful.md)
 - [The XOR law is not faithful](xor-net-not-faithful.md)
 - [Unfaithful-law counterexample](pc-adjacency-xor-net-misses-edge.md)
-- [Markov oracle](markov-oracle.md)
-- [Adjacency-faithfulness](adjacency-faithful.md)
-- [Faithfulness](faithful.md)
-- [The population PC adjacency phase](pc-adjacency.md)
-- [Skeleton recovery for an abstract oracle](pc-adjacency-skeleton-eq.md)
 - [PC adjacency phase fails on the XOR collider](pc-adjacency-xor-net-ne-skeleton.md)
