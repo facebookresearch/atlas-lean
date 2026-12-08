@@ -22,13 +22,11 @@ $$
 \Lambda = \bigcap_{n \in \mathbb{Z}} F^n(S).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The affine horseshoe is defined directly on the unit square $[0, 1]^2$.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
