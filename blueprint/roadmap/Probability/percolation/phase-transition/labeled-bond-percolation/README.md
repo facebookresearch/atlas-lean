@@ -9,3 +9,4 @@
 
 - [Cubic bond and site percolation and their origin thresholds](cubic-bond-and-site-laws.md)
 - [Independent bonds with separate edge labels](labelled-independent-bond-law.md)
+- [Independent bond percolation with separate edge labels](independent-bond-percolation-with-edge-labels/README.md)
