@@ -132,12 +132,16 @@ Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $W_N$ is 
 involution `fricke N 2`, $a_p$ is `qCoeff ⇑f p`, and the primes dividing $N$ are
 `N.primeFactors`.
 
-Sources: E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
+Source: E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
 arXiv:1503.02767v1, §5.1, p. 19, for squarefree `N`: the operator `W_p` given by a matrix
 `!![p β, 1; N γ, p]` with `p² β - N γ = p`, and, in the proof of Lemma 5.1, `W_p f = λ(p) f` with
 `λ(p) = ±1` and `U_p f = -λ(p) p^{k-1} f` for a primitive form `f` of weight `2k` (here `k = 1`,
-so `a_p = -λ(p)`); S. V. Deo and A. Medvedovsky, arXiv:1808.04588v2, §3.3.1(1), p. 6, for
-`w_ℓ f = ε(f) f` and `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`; J. E. Cremona, *Algorithms for Modular
+so `a_p = -λ(p)`).
+
+Source: S. V. Deo and A. Medvedovsky, arXiv:1808.04588v2, §3.3.1(1), p. 6, for
+`w_ℓ f = ε(f) f` and `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
+
+Source: J. E. Cremona, *Algorithms for Modular
 Elliptic Curves*, 2nd ed., CUP, 1997, online edition, §2.4, p. 19, for `W_N` on `S₂(Γ₀(N))` as
 the product of the `W_q`, `q ∣ N`: "The product of all the `W_q` for `q` dividing `N` is the
 Fricke involution `W_N`". The sign formula is derived here. No source cited here states this
@@ -169,7 +173,7 @@ $(W_N f)(\tau) = N^{-1} \tau^{-2} f(-1/(N\tau))$ the Fricke
 involution `fricke N 2`, item 2 is `fricke N 2 f = -ε • f`. Items 2 and 4 use the same
 $\varepsilon$.
 
-Sources: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
+Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
 134–160, doi:10.1007/BF01359701, at their "weight `k`" `k = 1`, which is weight `2` here
 (p. 135), for their newforms `F = x + Σ a(n) xⁿ` (Lemma 18, p. 145, normalized by (4.1),
 p. 146), which are, by Lemma 21, p. 146, the forms `CuspForm.IsGamma0Newform` here:
@@ -177,15 +181,22 @@ Theorem 3 (i) and (ii), p. 147, `F | T_p = a(p) F` and `F | U_q = a(q) F` for th
 `U_q` of (3.1), p. 141, for item 1; (5.4), p. 149, `F(-1/mτ) = γ m^k τ^{2k} F(τ)` with
 `γ = ±1`, obtained there "by Theorem 3 and the remark after Lemma 9", for item 2, with
 `γ = -ε`; and Theorem 3, p. 147, `a(q) = 0` if `q^α ∥ m` with `α ≥ 2`, and
-`a(q) = -q^{k-1} λ(q)` with `λ(q) = ±1` if `α = 1`, for item 3. W. Stein, *Newforms and Euler
+`a(q) = -q^{k-1} λ(q)` with `λ(q) = ±1` if `α = 1`, for item 3.
+
+Source: W. Stein, *Newforms and Euler
 Products*, Math 252 lecture notes (11/10/2003), Theorem 11.1.10, p. 96 (statement only; here
 `k = 2` and the character is trivial): part 1, `f ∣ U_q = a_q f` for primes `q` dividing the
-level, for item 1, and part 2(b) for item 3; H. Darmon, *Rational points on modular elliptic
+level, for item 1, and part 2(b) for item 3.
+
+Source: H. Darmon, *Rational points on modular elliptic
 curves*, CBMS 101, AMS, 2004, author's version, (2.13), p. 18, for item 2: "for any newform `f`
 of level `N`, `w_N(f) = ε f`, where `ε = ±1`", for the involution `w_N` of (2.12), p. 17, which
-carries the factor `-1/(Nτ²)`, so that this `ε` is the `ε` of item 2; for item 4,
-E. M. Baruch and S. Purkait, arXiv:1503.02767v1, §5.1 and the proof of Lemma 5.1, p. 19, for
-`W_p f = λ(p) f` and `U_p f = -λ(p) f` in weight `2` for squarefree `N`, and J. E. Cremona,
+carries the factor `-1/(Nτ²)`, so that this `ε` is the `ε` of item 2.
+
+Source: E. M. Baruch and S. Purkait, arXiv:1503.02767v1, §5.1 and the proof of Lemma 5.1, p. 19, for
+`W_p f = λ(p) f` and `U_p f = -λ(p) f` in weight `2` for squarefree `N` (item 4).
+
+Source: J. E. Cremona,
 *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1997, online edition, §2.4, p. 19, for
 `W_N` as the product of the `W_q`, `q ∣ N`. The sign formula of item 4 is derived here. No source
 cited here states this step. -/
