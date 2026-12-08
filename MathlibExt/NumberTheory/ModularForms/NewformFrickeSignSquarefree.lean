@@ -28,10 +28,7 @@ of all prime factors, the datum is at `N`, where the slash is the Fricke involut
 
 `CuspForm.IsGamma0Newform.atkinLehner_properties_of_fricke_eigenvalue` takes the Fricke eigenvalue
 `ε` as an assumption and gives, in order, the `U_p` eigenform statement, the two bad-prime
-coefficient cases and, for squarefree `N`, the product formula for the same `ε`. The theorems
-`CuspForm.IsGamma0Newform.fricke_sign_of_squarefree` and
-`CuspForm.IsGamma0Newform.atkinLehner_properties` state these results for the sign in the opposite
-convention, `W_N f = -ε f`, the latter with the sign produced rather than assumed.
+coefficient cases and, for squarefree `N`, the product formula for the same `ε`.
 
 ## References
 
@@ -133,9 +130,8 @@ private lemma fricke_eq_prod_neg_qCoeff_smul (hf : IsGamma0Newform f) (hN : Squa
   simpa using congrFun h τ
 
 -- The Fricke sign in the opposite convention `W_N f = -ε f` (Oesterlé's): for squarefree `N`,
--- `ε = -∏_{p ∣ N} (-a_p)`. Kept for callers; `fricke_eigenvalue_of_squarefree` states it for the
--- Fricke eigenvalue `W_N f = ε f`.
-theorem fricke_sign_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefree N) :
+-- `ε = -∏_{p ∣ N} (-a_p)`.
+private theorem fricke_sign_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefree N) :
     ∀ ε : ℂ, (ε = 1 ∨ ε = -1) → fricke N 2 f = -ε • f →
       ε = -∏ p ∈ N.primeFactors, -qCoeff ⇑f p := by
   intro ε _ hε
@@ -181,22 +177,6 @@ theorem fricke_eigenvalue_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefre
   have h := hf.fricke_sign_of_squarefree hN (-ε)
     (hε.symm.imp (fun h => by rw [h, neg_neg]) (fun h => by rw [h])) (by rw [neg_neg]; exact hW)
   exact neg_inj.1 h
-
--- The Atkin–Lehner properties of a weight-two newform with the sign in the opposite convention
--- `W_N f = -ε f`, the sign being produced rather than assumed. Kept for callers;
--- `atkinLehner_properties_of_fricke_eigenvalue` assumes the Fricke eigenvalue `W_N f = ε f`.
-theorem atkinLehner_properties (hf : IsGamma0Newform f) :
-    ((∀ p, p.Prime → ∀ hpN : p ∣ N, heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
-        f.IsNormalizedEigenform) ∧
-      ∃ ε : ℂ, ((ε = 1 ∨ ε = -1) ∧ fricke N 2 f = -ε • f) ∧
-        ((∀ p, p.Prime → p ^ 2 ∣ N → qCoeff ⇑f p = 0) ∧
-          ∀ p, p.Prime → p ∣ N → ¬ p ^ 2 ∣ N → qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1) ∧
-        (Squarefree N → ε = -∏ p ∈ N.primeFactors, -qCoeff ⇑f p) := by
-  obtain ⟨h1, ε, hε1, hε⟩ := And.intro hf.heckeULin_eigen hf.exists_fricke_eq_neg_smul
-  exact ⟨h1, ε, ⟨hε1, hε⟩,
-    ⟨fun _ hp h2 => hf.qCoeff_eq_zero_of_prime_of_sq_dvd hp h2,
-      fun _ hp hpN h2 => hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2⟩,
-    fun hN => hf.fricke_sign_of_squarefree hN ε hε1 hε⟩
 
 /-- **Atkin–Lehner theory of weight-two newforms.** Let $f = \sum_{n \ge 1} a_n q^n$ be a
 normalized newform of weight $2$ and level $N \ge 1$: a newform of weight $2$ for $\Gamma_0(N)$
