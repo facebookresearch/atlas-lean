@@ -725,22 +725,20 @@ private lemma pairMGF_chord {p : α → ℝ} (hp0 : ∀ a, 0 < p a) {s : α → 
     simp only [pairMGF, mul_sum, ← sum_add_distrib]
     refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
     ring
+  -- each `t * l * s a b` is the convex combination of `0 * s a b` and `l * s a b`
+  have hConvexCombination :
+      ∀ a b, t * l * s a b = (1 - t) • (0 * s a b) + t • (l * s a b) := fun a b => by
+    simp only [smul_eq_mul]
+    ring
   have hterm : ∀ a b, exp (t * l * s a b) ≤ (1 - t) * exp (0 * s a b) + t * exp (l * s a b) :=
     fun a b => by
-      have := convexOn_exp.2 (Set.mem_univ 0) (Set.mem_univ (l * s a b))
-        (sub_pos.2 ht1).le ht0.le (by ring)
-      simp only [smul_eq_mul, mul_zero, zero_add] at this
-      rw [zero_mul]
-      calc exp (t * l * s a b) = exp (t * (l * s a b)) := by ring_nf
-        _ ≤ _ := this
+      rw [hConvexCombination]
+      exact convexOn_exp.2 (Set.mem_univ _) (Set.mem_univ _) (sub_pos.2 ht1).le ht0.le (by ring)
   have hstrict : exp (t * l * s a₀ b₀) <
       (1 - t) * exp (0 * s a₀ b₀) + t * exp (l * s a₀ b₀) := by
-    have := strictConvexOn_exp.2 (Set.mem_univ 0) (Set.mem_univ (l * s a₀ b₀))
-      (mul_ne_zero hl hs).symm (sub_pos.2 ht1) ht0 (by ring)
-    simp only [smul_eq_mul, mul_zero, zero_add] at this
-    rw [zero_mul]
-    calc exp (t * l * s a₀ b₀) = exp (t * (l * s a₀ b₀)) := by ring_nf
-      _ < _ := this
+    rw [hConvexCombination]
+    exact strictConvexOn_exp.2 (Set.mem_univ _) (Set.mem_univ _)
+      (by rw [zero_mul]; exact (mul_ne_zero hl hs).symm) (sub_pos.2 ht1) ht0 (by ring)
   rw [hrhs, pairMGF]
   have hpp : ∀ a b, 0 < p a * p b := fun a b => mul_pos (hp0 a) (hp0 b)
   refine sum_lt_sum (fun a _ => sum_le_sum fun b _ =>
