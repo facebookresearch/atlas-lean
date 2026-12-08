@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Logics/LTL/FragmentBuchi.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6f0f28889a414d6dd943a92c3f96fcca4099c339bd86d49e8081319dd34476cf", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4264b5095 (Recognize full LTL and check finite models). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "6b646cf3180fa9b94d1d4d5499c1ada66f82c18c54ad605d9a117c0f4f2889b8"}
+  ]
+}
