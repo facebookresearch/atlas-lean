@@ -7,7 +7,7 @@ $$e_i = \sum_{j : ji \in E} \Gamma_{ji}(f_{ji}) - \sum_{j : ij \in E} f_{ij} - b
 - In the *sink formulation* there is a distinguished node $t$. A pseudoflow is *feasible* if $e_i \ge 0$ for every $i \ne t$ and $e_t > -\infty$, and the problem is to maximize $e_t$ over feasible pseudoflows.
 - In the *symmetric formulation* each node has a penalty factor $M_i > 0$, and the problem is to minimize the *excess discrepancy* $\sum_{i \in V} M_i \lambda_i$ over pseudoflows $f$ and $\lambda \ge 0$ with $e_i + \lambda_i \ge 0$ for every $i \in V$.
 
-With linear gains $\Gamma_{ij}(\alpha) = \gamma_{ij}\alpha$, $\gamma_{ij} > 0$, this is the classical generalized flow problem. Each excess $e_i$ is a sum of concave functions of single arc flows minus a linear function of $f$, so it is concave in $f$, and the constraints $e_i \ge 0$ and $e_i + \lambda_i \ge 0$ define convex sets: both formulations maximize a concave or minimize a linear objective over a convex set. Gains equal to $-\infty$ are allowed, as for $\Gamma_{ij}(\alpha) = c_{ij} \log \alpha$, which the market applications use, so feasibility forces flow onto such arcs.
+With linear gains $\Gamma_{ij}(\alpha) = \gamma_{ij}\alpha$, $\gamma_{ij} > 0$, this is the classical generalized flow problem. The source notes that the formulation with $e_i \ge 0$ gives a convex optimization problem, which is not the case for $e_i = 0$. Gains equal to $-\infty$ are allowed, as for $\Gamma_{ij}(\alpha) = c_{ij} \log \alpha$, which the market applications use, so feasibility forces flow onto such arcs.
 
 ## Depends on
 

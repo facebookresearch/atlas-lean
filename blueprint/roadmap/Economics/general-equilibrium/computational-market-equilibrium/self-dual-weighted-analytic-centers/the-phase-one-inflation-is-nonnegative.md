@@ -1,6 +1,6 @@
 # The phase-one inflation is nonnegative
 
-Consider $n$ players, each owning one unit of a distinct good, with utility rates $u_{ij} \ge 0$ such that every player $i$ has $u_{ij} > 0$ for some $j$. Ye's phase-one problem for the Arrow–Debreu market with these linear utilities asks for $\theta \in \mathbb{R}$, an allocation $x = (x_{ij})$ and prices $p = (p_j)$ with
+Consider $n$ players, each owning one unit of a distinct good, with utility rates $u_{ij} \ge 0$ such that every player $i$ has $u_{ij} > 0$ for some $j$ and every good $j$ has $u_{ij} > 0$ for some $i$. Ye's phase-one problem for the Arrow–Debreu market with these linear utilities asks for $\theta \in \mathbb{R}$, an allocation $x = (x_{ij})$ and prices $p = (p_j)$ with
 
 $$\sum_i x_{ij} = 1 + \theta \ (\text{all } j), \qquad \sum_k u_{ik}x_{ik} \ge \frac{u_{ij}\,p_i}{p_j} \ (\text{all } i, j \text{ with } u_{ij} \ne 0),$$
 

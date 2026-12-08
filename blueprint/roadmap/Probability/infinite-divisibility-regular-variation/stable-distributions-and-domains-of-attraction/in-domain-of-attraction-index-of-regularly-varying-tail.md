@@ -5,7 +5,7 @@ Let $\mu$ be a probability measure on $\mathbb{R}$ and $0 < \alpha < 2$. Let $T$
 - $T$ is [regularly varying](../regular-variation/is-regularly-varying.md) of index $-\alpha$;
 - $\mu$ has [tail balance](../regular-variation/has-tail-balance.md) $p$ for some $p \in [0, 1]$.
 
-Define normalizers by $a_n = \inf\{x \ge 0 : T(x) \le 1/n\}$ when this infimum is positive, and $a_n = 1$ otherwise. Since $T(x) \to 0$ and $T(0) > 0$, the infimum is positive for all but finitely many $n$; the convention only affects those $n$. Define centerings by $b_n = n\int_{[-a_n, a_n]}y\,d\mu(y)$.
+Define normalizers by $a_n = \inf\{x \ge 0 : T(x) \le 1/n\}$ when this infimum is positive, and $a_n = 1$ otherwise. Define centerings by $b_n = n\int_{[-a_n, a_n]}y\,d\mu(y)$.
 
 **Theorem.** There is a [nondegenerate](is-nondegenerate.md) probability measure $G$, [stable of index $\alpha$](is-stable.md), such that for every bounded continuous $f : \mathbb{R} \to \mathbb{R}$,
 
@@ -33,6 +33,7 @@ where $S_n$ has law $\mu^{*n}$. In particular $\mu$ is in the [domain of attract
 
 A proof must:
 
+- check that the infimum defining $a_n$ is positive for all but finitely many $n$ (as $T(x) \to 0$ and $T(0) > 0$), so the convention $a_n = 1$ changes only finitely many terms;
 - show $nT(a_n) \to 1$, using right-continuity of $T$ and regular variation (compare [generalized inverse of a regularly varying function](../regular-variation/regularly-varying-generalized-inverse.md)). Then $nT(a_nx) \to x^{-\alpha}$ for every $x > 0$, and with tail balance, $n\mu((a_nx, \infty)) \to px^{-\alpha}$ and $n\mu((-\infty, -a_nx)) \to (1-p)x^{-\alpha}$;
 - deduce that $n$ times the law of $X/a_n$ converges vaguely on $\mathbb{R}\setminus\{0\}$ to the Lévy measure
 

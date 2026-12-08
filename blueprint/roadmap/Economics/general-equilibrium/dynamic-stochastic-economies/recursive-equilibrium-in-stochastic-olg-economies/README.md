@@ -1,6 +1,6 @@
 # Recursive equilibrium in stochastic OLG economies
 
-A recursive equilibrium of a stationary stochastic overlapping-generations economy with incomplete-markets securities is a competitive equilibrium whose evolution depends only on the current shock and the current distribution of financial wealth across individuals.
+A recursive equilibrium of a stationary stochastic overlapping-generations economy with one-period securities is a competitive equilibrium whose evolution depends only on the current shock and the current distribution of financial wealth across individuals.
 
 ## Idea
 

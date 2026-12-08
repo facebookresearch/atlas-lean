@@ -12,7 +12,7 @@ Models of search, money and genetics often assume that a continuum of agents is 
 
 ## Background
 
-- [Fubini extensions](../../../../MeasureTheory/measures/fubini-extensions/README.md): the measure spaces the matchings are defined on
+- [Exact law of large numbers on Fubini extensions](../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/README.md): Fubini extensions and essential pairwise independence
 
 ## Sources
 
