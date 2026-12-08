@@ -36,6 +36,14 @@ square roots form a classical Markov triple.
 
 namespace MetaMathlibExt
 
+/-- If the natural number $a$ is coprime to both $b$ and $c$ and $a b c = r^2$, then $a$ is a
+square. -/
+private theorem exists_sq_of_coprime_mul_eq_sq {a b c r : ℕ} (hab : a.Coprime b)
+    (hac : a.Coprime c) (h : a * b * c = r ^ 2) : ∃ x, a = x ^ 2 :=
+  have hcop : a.Coprime (b * c) := Nat.coprime_mul_iff_right.mpr ⟨hab, hac⟩
+  exists_eq_pow_of_mul_eq_pow (Nat.isUnit_iff.mpr hcop.gcd_eq_one)
+    ((mul_assoc a b c).symm.trans h)
+
 /-- **2-generalized Markov triples are squares of Markov triples.** If $(a, b, c)$ is a Markov
 triple, that is, a $0$-generalized Markov triple, then $(a^2, b^2, c^2)$ is a $2$-generalized
 Markov triple. Conversely, for every $2$-generalized Markov triple $(A, B, C)$ there is a Markov
@@ -63,19 +71,10 @@ public theorem genMarkovTriple_two_iff_sq :
       apply mul_left_cancel₀ (by decide : (9 : ℕ) ≠ 0)
       rw [hr] at hsum
       linear_combination -hsum
-    -- Each entry is coprime to the product of the other two.
-    have habc : A.Coprime (B * C) := Nat.coprime_mul_iff_right.mpr ⟨hab, hac⟩
-    have hbac : B.Coprime (A * C) := Nat.coprime_mul_iff_right.mpr ⟨hab.symm, hbc⟩
-    have hcab : C.Coprime (A * B) := Nat.coprime_mul_iff_right.mpr ⟨hac.symm, hbc.symm⟩
-    obtain ⟨a, ha⟩ := exists_eq_pow_of_mul_eq_pow (a := A) (b := B * C) (c := r) (k := 2)
-      (by rw [gcd_eq_nat_gcd, habc.gcd_eq_one]; exact isUnit_one)
-      (by rw [← mul_assoc, hprod])
-    obtain ⟨b, hb⟩ := exists_eq_pow_of_mul_eq_pow (a := B) (b := A * C) (c := r) (k := 2)
-      (by rw [gcd_eq_nat_gcd, hbac.gcd_eq_one]; exact isUnit_one)
-      (by rw [← mul_assoc, mul_comm B A, hprod])
-    obtain ⟨c, hc⟩ := exists_eq_pow_of_mul_eq_pow (a := C) (b := A * B) (c := r) (k := 2)
-      (by rw [gcd_eq_nat_gcd, hcab.gcd_eq_one]; exact isUnit_one)
-      (by rw [mul_comm C, hprod])
+    obtain ⟨a, ha⟩ := exists_sq_of_coprime_mul_eq_sq hab hac hprod
+    obtain ⟨b, hb⟩ := exists_sq_of_coprime_mul_eq_sq hab.symm hbc (by rw [mul_comm B A, hprod])
+    obtain ⟨c, hc⟩ := exists_sq_of_coprime_mul_eq_sq hac.symm hbc.symm
+      (by rw [mul_assoc C A B, mul_comm C (A * B), hprod])
     refine ⟨a, b, c, ha, hb, hc, ?_⟩
     rw [ha] at hA
     rw [hb] at hB

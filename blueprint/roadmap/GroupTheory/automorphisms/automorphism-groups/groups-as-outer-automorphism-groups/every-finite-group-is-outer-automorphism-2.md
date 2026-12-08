@@ -1,10 +1,9 @@
-# Every finite group is the outer automorphism group of a finite group
+# Kourovka 16.59 on finite groups as outer automorphism groups, as a statement
 
 For every finite group
 $K$ there are a finite group $G$ and a surjective homomorphism $\mathrm{Aut}(G) \to K$ whose
 kernel is the group $\mathrm{Inn}(G)$ of inner automorphisms of $G$; equivalently,
-$\mathrm{Out}(G) = \mathrm{Aut}(G) / \mathrm{Inn}(G)$ is isomorphic to $K$. That is, the answer
-to Kourovka Problem 16.59 is positive.
+$\mathrm{Out}(G) = \mathrm{Aut}(G) / \mathrm{Inn}(G)$ is isomorphic to $K$.
 
 The Kourovka Archive records the answer "Yes, it does", citing Cornulier's MathOverflow answer.
 
