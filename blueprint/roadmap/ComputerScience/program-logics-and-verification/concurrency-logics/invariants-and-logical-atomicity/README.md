@@ -6,6 +6,8 @@ World satisfaction, the fancy update modality, invariant access, weakest precond
 - [Fancy update modality](fancy-update-modality.md)
 - [Invariant access rule](invariant-access-rule.md)
 - [Iris weakest preconditions](iris-weakest-preconditions.md)
+- [Is Persistence Modality](is-persistence-modality.md)
+- [Is Strong Update](is-strong-update.md)
 - [Impredicative invariants paradox](impredicative-invariants-paradox.md)
 - [Invariant access without a later is inconsistent](invariant-access-without-a-later-is-inconsistent.md)
 - [Logically atomic triples](logically-atomic-triples.md)

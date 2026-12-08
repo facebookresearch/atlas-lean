@@ -1,4 +1,4 @@
-# Terminal Complement
+# Base read off a chain's last nucleotide
 
-Template base recovered from a terminated copy: the complement of its
-terminal (ddNTP) label. Copies are nonempty so the default is unused.
+The complement of the base of the chain's last
+nucleotide (its terminal label), and A for the empty chain.
