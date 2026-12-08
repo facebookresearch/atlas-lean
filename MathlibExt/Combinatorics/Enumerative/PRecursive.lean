@@ -123,7 +123,12 @@ polynomials `P 0, …, P e` over `K` with `P e ≠ 0` such that
 `P e (n) a (n + e) + ⋯ + P 0 (n) a n = 0` for every natural number `n`. Discarding the vanishing
 leading coefficients of a recurrence lowers `d` to such an `e`, the order of the recurrence.
 
-Source: derived here. -/
+Source's version: Stanley states recurrences in this form, with `P e` not identically zero, for
+functions `ℕ → ℂ`.
+
+Source: R. P. Stanley, "Differentiably finite power series", Europ. J. Combin. 1 (1980) 175–188,
+Definition 1.3 (p. 176), for the recurrences (3) whose leading polynomial is not identically
+zero; derived here: their equivalence with recurrences whose polynomials are not all zero. -/
 theorem isPRecursiveOfOrder_iff_exists_le (a : ℕ → K) (d : ℕ) :
     IsPRecursiveOfOrder a d ↔ ∃ e ≤ d, ∃ P : ℕ → K[X], P e ≠ 0 ∧
       ∀ n : ℕ, ∑ i ∈ Finset.range (e + 1), (P i).eval (n : K) * a (n + i) = 0 := by

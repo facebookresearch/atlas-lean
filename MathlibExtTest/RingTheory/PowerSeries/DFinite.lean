@@ -16,11 +16,11 @@ import Mathlib.Tactic
 # Tests for D-finite power series
 
 The exponential series `exp` over `ℚ` satisfies `exp' - exp = 0`, so it is D-finite of order at
-most `1`, and the `ℚ(x)`-span of its derivatives in `ℚ((x))` is finite-dimensional. It is not
-D-finite of order at most `0`, as it is nonzero, so that span has dimension `1`. The operator
-`0 D² + D - 1`, whose leading coefficient vanishes, also annihilates `exp`. The zero series is
-D-finite of order at most `0`, and over `ZMod 2` every power series is D-finite of order at most
-`2`.
+most `1`, hence of order at most `3`, and the `ℚ(x)`-span of its derivatives in `ℚ((x))` is
+finite-dimensional. It is not D-finite of order at most `0`, as it is nonzero, so that span has
+dimension `1`. The operator `0 D² + D - 1`, whose leading coefficient vanishes, also annihilates
+`exp`. The zero series is D-finite of order at most `0`, and over `ZMod 2` every power series is
+D-finite of order at most `2`.
 -/
 
 @[expose] public section
@@ -42,6 +42,9 @@ theorem not_isDFiniteOfOrder_exp_zero : ¬IsDFiniteOfOrder (exp ℚ) 0 := by
   rcases mul_eq_zero.1 h' with h0 | h0
   · exact hp (Polynomial.coe_eq_zero_iff.1 h0)
   · simpa using congrArg PowerSeries.constantCoeff h0
+
+example : IsDFiniteOfOrder (exp ℚ) 3 :=
+  isDFiniteOfOrder_of_le isDFiniteOfOrder_exp_one (by norm_num)
 
 example : FiniteDimensional (RatFunc ℚ) (Submodule.span (RatFunc ℚ)
     (Set.range fun m : ℕ => (((⇑d⁄dX)^[m] (exp ℚ) : ℚ⟦X⟧) : ℚ⸨X⸩))) :=
