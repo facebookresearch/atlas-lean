@@ -33,3 +33,6 @@
 - [METRIC BOTTLENECK WANDERING SALESPERSON](metric-bottleneck-wandering-salesperson/README.md)
 - [METRIC TRAVELING K-SALESPERSON](metric-traveling-k-salesperson/README.md)
 - [METRIC TRAVELING SALESPERSON](metric-traveling-salesperson/README.md)
+- [RECTILINEAR TRAVELING SALESMAN](rectilinear-traveling-salesman/README.md)
+- [TRAVELING SALESMAN with distances 1 and 2](traveling-salesman-with-distances-1-and-2/README.md)
+- [TRAVELING SALESMAN WITH TIME WINDOWS: FEASIBILITY](traveling-salesman-with-time-windows-feasibility/README.md)

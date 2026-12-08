@@ -25,7 +25,11 @@ $$\bar y = P\big(\lim_{r\to\infty} R_r = 0 \mid R_0 = 1\big).$$
 3. If $\nu_0 = 0$ and $u < s$, $R$ is absorbed in $0$ with probability $< 1$, and otherwise $R_r \to \infty$ (so $\bar y = u/s < 1$: the fit type persists).
 4. If $\nu_0 = 0$ and $u \ge s$, $R$ is absorbed in $0$ almost surely (so $\bar y = 1$: the fit type is lost).
 
-The transition at $u = s$ for unidirectional mutation is the error threshold, seen genealogically as the line-counting process switching from transient to recurrent.
+The transition at $u = s$ for unidirectional mutation is the error threshold, seen genealogically as the line count switching from survival with positive probability, and growth to infinity, to almost sure absorption in $0$.
+
+## Remarks
+
+The source notes, after Definition 1, that the states $0$ and $\Delta$ of $R$ are absorbing and all other states are transient (Section 4). The switch from transient to null and positive recurrent at $u = s$, for $\nu_0 = 0$, is that of the line-counting process of the pruned lookdown ASG (Section 5, Proposition 11), another process.
 
 ## Expansion
 
@@ -34,4 +38,4 @@ Read forward, a sampled individual is unfit at time $t$ exactly when all its pot
 ## Sources
 
 - Ellen Baake, Fernando Cordero and Sebastian Hummel, "A probabilistic view on the deterministic mutation–selection equation: dynamics, equilibria, and ancestry via individual lines of descent", *J. Math. Biol.* 77(3) (2018), 795–820. <https://doi.org/10.1007/s00285-018-1228-8>
-- Preprint version (the locators in this item follow its numbering): Ellen Baake, Fernando Cordero and Sebastian Hummel, "A probabilistic view on the deterministic mutation–selection equation: dynamics, equilibria, and ancestry via individual lines of descent", arXiv:1710.04573 (2017), Section 2 (Eq. for the deterministic limit and stable equilibrium), Section 4 (Definition 1, Theorem 2, Corollary 4, Lemma 5, Corollary 6, Proposition 7), <https://doi.org/10.48550/arXiv.1710.04573>.
+- Preprint version (the locators in this item follow its numbering): Ellen Baake, Fernando Cordero and Sebastian Hummel, "A probabilistic view on the deterministic mutation–selection equation: dynamics, equilibria, and ancestry via individual lines of descent", arXiv:1710.04573v2 (2018), Section 2 (Eq. for the deterministic limit and stable equilibrium), Section 4 (Definition 1 and the paragraph after it, Theorem 2, Corollary 4, Lemma 5, Corollary 6, Proposition 7 and the discussion after it), Section 5 (Proposition 11), <https://doi.org/10.48550/arXiv.1710.04573>.

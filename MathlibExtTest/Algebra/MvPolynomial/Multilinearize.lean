@@ -39,4 +39,19 @@ example : Ideal.Quotient.mk (booleanIdeal ℤ (Fin 1)) (x ^ 3) =
   rw [multilinearize_X_pow_succ] at h
   exact h.symm
 
+-- Squaring a projection agrees on the cube but violates the multilinearity hypothesis.
+example (v : Fin 1 → Bool) : eval (fun i => bit ℤ (v i)) (x ^ 2) =
+    eval (fun i => bit ℤ (v i)) x := by
+  cases h : v 0 <;> simp [bit, h]
+
+example : ¬ (x ^ 2).degreeOf 0 ≤ 1 := by
+  rw [degreeOf_X_self_pow]
+  decide
+
+-- Unlike the motivating real-valued application, the uniqueness theorem also works over ℤ.
+example (p q : MvPolynomial (Fin 2) ℤ)
+    (hp : ∀ i, p.degreeOf i ≤ 1) (hq : ∀ i, q.degreeOf i ≤ 1)
+    (he : ∀ v : Fin 2 → Bool, eval (fun i => bit ℤ (v i)) p = eval (fun i => bit ℤ (v i)) q) :
+    p = q := multilinear_eq_of_eval_on_cube p q hp hq he
+
 end MvPolynomial

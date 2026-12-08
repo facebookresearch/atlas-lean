@@ -112,6 +112,30 @@ private theorem integral_cond_map_eq
   exact (MeasureTheory.integral_map hT.aemeasurable
     hg.aestronglyMeasurable).symm
 
+/-- For a measurable `g`, the arm mean of `g` applied to the observed triple
+`(Z, D, Y)` is the integral of `g` over the observed law conditioned on
+`Z = z`. -/
+private theorem armMean_triple_eq_integral_map
+    {Ω : Type*} [MeasurableSpace Ω] (P : PotentialOutcomes Ω)
+    (μ : Measure Ω) (g : Bool × Bool × ℝ → ℝ) (hg : Measurable g)
+    (z : Bool) :
+    P.armMean μ (fun ω =>
+      g (P.instrument ω, P.observedTreatment ω, P.observedOutcome ω)) z =
+    ∫ x, g x ∂(Measure.map (fun ω =>
+        (P.instrument ω, P.observedTreatment ω, P.observedOutcome ω)) μ)[|
+        {x | x.1 = z}] := by
+  set T : Ω → Bool × Bool × ℝ := fun ω =>
+    (P.instrument ω, P.observedTreatment ω, P.observedOutcome ω)
+  set A : Set (Bool × Bool × ℝ) := {x | x.1 = z}
+  have hT : Measurable T := measurable_observedTriple P
+  have hA : MeasurableSet A := measurable_fst (measurableSet_singleton z)
+  have hPre : P.instrument ⁻¹' {z} = T ⁻¹' A := by
+    ext ω
+    simp [T, A]
+  unfold PotentialOutcomes.armMean
+  rw [hPre]
+  exact integral_cond_map_eq T μ A g hT hA hg
+
 /-- The outcome arm mean as an integral over the observed law. -/
 private theorem armMean_outcome_eq_integral_map
     {Ω : Type*} [MeasurableSpace Ω] (P : PotentialOutcomes Ω)
@@ -119,22 +143,9 @@ private theorem armMean_outcome_eq_integral_map
     P.armMean μ P.observedOutcome z = ∫ x,
       x.2.2 ∂(Measure.map (fun ω =>
         (P.instrument ω, P.observedTreatment ω, P.observedOutcome ω)) μ)[|
-        {x | x.1 = z}] := by
-  have hT : Measurable (fun ω =>
-      (P.instrument ω, P.observedTreatment ω, P.observedOutcome ω)) :=
-    measurable_observedTriple P
-  have hA : MeasurableSet {x : Bool × Bool × ℝ | x.1 = z} :=
-    measurable_fst (measurableSet_singleton z)
-  have hg : Measurable (fun x : Bool × Bool × ℝ => x.2.2) :=
-    measurable_snd.comp measurable_snd
-  have hPre : P.instrument ⁻¹' {z} = (fun ω =>
-      (P.instrument ω, P.observedTreatment ω, P.observedOutcome ω)) ⁻¹'
-      {x | x.1 = z} := by
-    ext ω
-    simp
-  unfold PotentialOutcomes.armMean
-  rw [hPre]
-  exact integral_cond_map_eq _ _ _ _ hT hA hg
+        {x | x.1 = z}] :=
+  armMean_triple_eq_integral_map P μ (fun x => x.2.2)
+    (measurable_snd.comp measurable_snd) z
 
 /-- The treated arm mean as an integral over the observed law. -/
 private theorem armMean_treated_eq_integral_map
@@ -144,26 +155,12 @@ private theorem armMean_treated_eq_integral_map
       (if x.2.1 then (1 : ℝ) else 0) ∂(Measure.map (fun ω =>
         (P.instrument ω, P.observedTreatment ω, P.observedOutcome ω)) μ)[|
         {x | x.1 = z}] := by
-  have hT : Measurable (fun ω =>
-      (P.instrument ω, P.observedTreatment ω, P.observedOutcome ω)) :=
-    measurable_observedTriple P
-  have hA : MeasurableSet {x : Bool × Bool × ℝ | x.1 = z} :=
-    measurable_fst (measurableSet_singleton z)
   have hBool : Measurable (fun b : Bool => if b then (1 : ℝ) else 0) :=
     measurable_of_countable _
   have hProj : Measurable (fun x : Bool × Bool × ℝ => x.2.1) :=
     measurable_fst.comp measurable_snd
-  have hg : Measurable
-      (fun x : Bool × Bool × ℝ => if x.2.1 then (1 : ℝ) else 0) :=
-    hBool.comp hProj
-  have hPre : P.instrument ⁻¹' {z} = (fun ω =>
-      (P.instrument ω, P.observedTreatment ω, P.observedOutcome ω)) ⁻¹'
-      {x | x.1 = z} := by
-    ext ω
-    simp
-  unfold PotentialOutcomes.armMean
-  rw [hPre]
-  exact integral_cond_map_eq _ _ _ _ hT hA hg
+  exact armMean_triple_eq_integral_map P μ
+    (fun x => if x.2.1 then (1 : ℝ) else 0) (hBool.comp hProj) z
 
 /-- The Wald estimand is a functional of the joint law of the observed
 (Z, D, Y) alone (the observed-law half of Imbens & Angrist 1994,
@@ -181,31 +178,13 @@ theorem waldEstimand_eq_of_map_eq
   have hOut : ∀ z : Bool, P.armMean μ P.observedOutcome z =
       P'.armMean μ' P'.observedOutcome z := by
     intro z
-    calc P.armMean μ P.observedOutcome z
-        = ∫ x, x.2.2 ∂(Measure.map (fun ω =>
-            (P.instrument ω, P.observedTreatment ω,
-              P.observedOutcome ω)) μ)[|{x | x.1 = z}] :=
-          armMean_outcome_eq_integral_map P μ z
-      _ = ∫ x, x.2.2 ∂(Measure.map (fun ω' =>
-            (P'.instrument ω', P'.observedTreatment ω',
-              P'.observedOutcome ω')) μ')[|{x | x.1 = z}] := by
-          rw [h]
-      _ = P'.armMean μ' P'.observedOutcome z :=
-          (armMean_outcome_eq_integral_map P' μ' z).symm
+    rw [armMean_outcome_eq_integral_map P μ z,
+      armMean_outcome_eq_integral_map P' μ' z, h]
   have hTr : ∀ z : Bool, P.armMean μ P.treated z =
       P'.armMean μ' P'.treated z := by
     intro z
-    calc P.armMean μ P.treated z
-        = ∫ x, (if x.2.1 then (1 : ℝ) else 0) ∂(Measure.map
-            (fun ω => (P.instrument ω, P.observedTreatment ω,
-              P.observedOutcome ω)) μ)[|{x | x.1 = z}] :=
-          armMean_treated_eq_integral_map P μ z
-      _ = ∫ x, (if x.2.1 then (1 : ℝ) else 0) ∂(Measure.map
-            (fun ω' => (P'.instrument ω', P'.observedTreatment ω',
-              P'.observedOutcome ω')) μ')[|{x | x.1 = z}] := by
-          rw [h]
-      _ = P'.armMean μ' P'.treated z :=
-          (armMean_treated_eq_integral_map P' μ' z).symm
+    rw [armMean_treated_eq_integral_map P μ z,
+      armMean_treated_eq_integral_map P' μ' z, h]
   unfold PotentialOutcomes.waldEstimand
   rw [hOut true, hOut false, hTr true, hTr false]
 

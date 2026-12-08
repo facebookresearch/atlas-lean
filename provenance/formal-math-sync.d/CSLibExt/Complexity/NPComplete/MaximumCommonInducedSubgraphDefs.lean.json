@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/MaximumCommonInducedSubgraphDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c9849d5297dbb62eb7e0fd760146793b536b8263e82a5af923d9f79f8af6b2cd", "rationale": "Moved `MaximumCommonInducedSubgraphInstance`, `GraphFirst`, `GraphSecond`, `WellFormed`, `MaximumCommonInducedSubgraphFeasible`, `maximumCommonInducedSubgraphDec` from WantedExt/Complexity/NPComplete/MaximumCommonInducedSubgraphWanted.lean, preserving their names and definitions."}
+  ]
+}

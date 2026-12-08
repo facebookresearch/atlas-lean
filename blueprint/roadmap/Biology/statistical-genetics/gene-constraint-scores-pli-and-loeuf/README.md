@@ -32,6 +32,16 @@
 
 - [Germline clonal expansion and de novo mutation hotspots](germline-clonal-expansion-and-de-novo-hotspots/README.md)
 - [Unseen-variant frequency estimation](unseen-variant-frequency-estimation/README.md)
+- [Common Functional Variants](common-functional-variants.md)
+- [Sample Correlation](sample-correlation.md)
 - [Residual variation intolerance score](residual-variation-intolerance-score.md)
 - [Sequence-context de novo mutation model and the Poisson excess test](sequence-context-de-novo-mutation-model-and-poisson-excess-test.md)
 - [Maximum credible population allele frequency for a Mendelian variant](maximum-credible-population-allele-frequency.md)
+
+## Maximum credible population allele frequency for a Mendelian variant
+
+- [Maximum credible population allele frequency, dominant model](max-credible-afdominant.md)
+- [Maximum credible population allele frequency, recessive model](max-credible-afrecessive.md)
+- [Maximum tolerated allele count](max-tolerated-count.md)
+- [Filtering allele frequency](filtering-af.md)
+- [Maximum credible population allele frequency for a Mendelian variant](max-credible-af-spec.md)

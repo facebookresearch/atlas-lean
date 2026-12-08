@@ -41,6 +41,13 @@ The choice `pₙ = λ / (n + λ)` is the standard one-parameter family with
 `n pₙ → λ` and `pₙ ∈ [0, 1]` for every `n` (including `n = 0`, where the
 formula gives `p₀ = 0` when `λ = 0` and `p₀ = 1` otherwise, by division);
 any family with `n pₙ → λ` would give the same limit by the same argument.
+
+The point probabilities of the Poisson law on `ℝ` are read off Mathlib's
+`poissonMeasure_real_singleton`: `poissonProbMeasure λ` gives the natural number `r` the
+probability `e^{-λ} λ^r / r!` (`poissonProbMeasure_real_singleton`), so rate `0` gives every
+`r ≠ 0` probability zero (`poissonProbMeasure_zero_real_singleton`), and
+`-log P(r) = λ - r log λ + log r!` when `λ > 0` or `r = 0`
+(`neg_log_poissonProbMeasure_real_singleton`).
 -/
 
 @[expose] public section
@@ -76,7 +83,7 @@ noncomputable def binomialPoissonApprox (lam : ℝ≥0) (n : ℕ) : ProbabilityM
 theorem charFun_binomialProbMeasure (n : ℕ) (p : I) (t : ℝ) :
     charFun (binomialProbMeasure n p : Measure ℝ) t =
       ((1 - (p : ℝ)) + (p : ℝ) * Complex.exp (↑t * Complex.I)) ^ n := by
-  show charFun (Bin(ℝ, n, p)) t = _
+  change charFun (Bin(ℝ, n, p)) t = _
   exact MathlibExt.Probability.CharFunStandardizedBinomial.charFun_binomial_real n p t
 
 /-- **Characteristic function of a Poisson law.**
@@ -100,9 +107,9 @@ theorem tendsto_mul_poissonApproxProb (lam : ℝ≥0) :
     simpa using tendsto_const_nhds.sub
       ((tendsto_const_nhds (x := (lam : ℝ) ^ 2)).mul hinv)
   refine hkey.congr' (Filter.Eventually.of_forall fun n => ?_)
-  show (lam : ℝ) - (lam : ℝ) ^ 2 * ((n : ℝ) + (lam : ℝ))⁻¹ =
+  change (lam : ℝ) - (lam : ℝ) ^ 2 * ((n : ℝ) + (lam : ℝ))⁻¹ =
     (n : ℝ) * (poissonApproxProb lam n : ℝ)
-  show (lam : ℝ) - (lam : ℝ) ^ 2 * ((n : ℝ) + (lam : ℝ))⁻¹ =
+  change (lam : ℝ) - (lam : ℝ) ^ 2 * ((n : ℝ) + (lam : ℝ))⁻¹ =
     (n : ℝ) * ((lam : ℝ) / ((n : ℝ) + (lam : ℝ)))
   by_cases h : (n : ℝ) + (lam : ℝ) = 0
   · have hlam : (lam : ℝ) = 0 := by
@@ -125,7 +132,7 @@ theorem tendsto_charFun_binomialPoissonApprox (lam : ℝ≥0) (t : ℝ) :
         (1 + (poissonApproxProb lam n : ℝ) *
           (Complex.exp (↑t * Complex.I) - 1)) ^ n := by
     intro n
-    show charFun (binomialProbMeasure n (poissonApproxProb lam n) : Measure ℝ) t = _
+    change charFun (binomialProbMeasure n (poissonApproxProb lam n) : Measure ℝ) t = _
     rw [charFun_binomialProbMeasure]
     congr 1
     ring
@@ -145,7 +152,7 @@ theorem tendsto_charFun_binomialPoissonApprox (lam : ℝ≥0) (t : ℝ) :
       (𝓝 (((lam : ℝ) : ℂ) * (Complex.exp (↑t * Complex.I) - 1))) :=
     hnpC.mul tendsto_const_nhds
   refine h.congr' (Filter.Eventually.of_forall fun n => ?_)
-  show ((n : ℂ) * ((poissonApproxProb lam n : ℝ) : ℂ)) *
+  change ((n : ℂ) * ((poissonApproxProb lam n : ℝ) : ℂ)) *
       (Complex.exp (↑t * Complex.I) - 1) =
     (n : ℂ) * (((poissonApproxProb lam n : ℝ) : ℂ) *
       (Complex.exp (↑t * Complex.I) - 1))
@@ -159,5 +166,37 @@ theorem tendsto_binomialPoissonApprox (lam : ℝ≥0) :
   rw [ProbabilityMeasure.tendsto_iff_tendsto_charFun]
   intro t
   exact tendsto_charFun_binomialPoissonApprox lam t
+
+/-- **Point probabilities of the Poisson law.** The Poisson law of rate `λ` on `ℝ` gives the
+natural number `r` the probability `e^{-λ} λ^r / r!`. -/
+theorem poissonProbMeasure_real_singleton (lam : ℝ≥0) (r : ℕ) :
+    (poissonProbMeasure lam : Measure ℝ).real {(r : ℝ)} =
+      Real.exp (-(lam : ℝ)) * (lam : ℝ) ^ r / r.factorial := by
+  have hmeas : Measurable (Nat.cast : ℕ → ℝ) := measurable_from_nat
+  rw [show ((poissonProbMeasure lam : ProbabilityMeasure ℝ) : Measure ℝ) =
+    (poissonMeasure lam).map (Nat.cast : ℕ → ℝ) from rfl, measureReal_def,
+    Measure.map_apply hmeas (measurableSet_singleton _),
+    show (Nat.cast : ℕ → ℝ) ⁻¹' {(r : ℝ)} = {r} from by ext n; simp, ← measureReal_def,
+    poissonMeasure_real_singleton]
+
+/-- The Poisson law of rate `0` on `ℝ` gives every natural number `r ≠ 0` probability zero. -/
+theorem poissonProbMeasure_zero_real_singleton {r : ℕ} (hr : r ≠ 0) :
+    (poissonProbMeasure 0 : Measure ℝ).real {(r : ℝ)} = 0 := by
+  rw [poissonProbMeasure_real_singleton]
+  simp [hr]
+
+/-- **Negative log of a Poisson point probability.** If `λ > 0` or `r = 0`, the probability
+`P(r)` that the Poisson law of rate `λ` gives the natural number `r` satisfies
+`-log P(r) = λ - r log λ + log r!`. -/
+theorem neg_log_poissonProbMeasure_real_singleton (lam : ℝ≥0) (r : ℕ) (h : 0 < lam ∨ r = 0) :
+    -Real.log ((poissonProbMeasure lam : Measure ℝ).real {(r : ℝ)}) =
+      (lam : ℝ) - r * Real.log lam + Real.log r.factorial := by
+  rw [poissonProbMeasure_real_singleton]
+  rcases h with h | rfl
+  · have hl : (lam : ℝ) ≠ 0 := by positivity
+    rw [Real.log_div (by positivity) (by positivity), Real.log_mul (by positivity)
+      (pow_ne_zero _ hl), Real.log_exp, Real.log_pow]
+    ring
+  · simp
 
 end MathlibExt.Probability.PoissonWeakConvergence

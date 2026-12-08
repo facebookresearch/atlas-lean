@@ -437,90 +437,20 @@ theorem genRelNatProp_id (f : Hom X Y) (n : ℕ) :
 theorem genRelNatProp_comp_δ (f : Hom X Y) {n m : ℕ}
     {u : SimplexCategoryGenRel.mk n ⟶ SimplexCategoryGenRel.mk m}
     {i : Fin (m + 2)} (hu : genRelNatProp f u) :
-    genRelNatProp f (u ≫ SimplexCategoryGenRel.δ i) := by
-  dsimp only [genRelNatProp] at *
-  have h_map : X.toGenRelFunctor.map (u ≫ SimplexCategoryGenRel.δ i).op =
-      X.toGenRelFunctor.map (SimplexCategoryGenRel.δ i).op ≫
-      X.toGenRelFunctor.map u.op := by
-    rw [op_comp, X.toGenRelFunctor.map_comp]
-  have h_mapY : Y.toGenRelFunctor.map (u ≫ SimplexCategoryGenRel.δ i).op =
-      Y.toGenRelFunctor.map (SimplexCategoryGenRel.δ i).op ≫
-      Y.toGenRelFunctor.map u.op := by
-    rw [op_comp, Y.toGenRelFunctor.map_comp]
-  calc
-    X.toGenRelFunctor.map (u ≫ SimplexCategoryGenRel.δ i).op ≫
-        toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk n))
-        = (X.toGenRelFunctor.map (SimplexCategoryGenRel.δ i).op ≫
-          X.toGenRelFunctor.map u.op) ≫
-          toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk n)) := by
-          rw [h_map]
-    _ = X.toGenRelFunctor.map (SimplexCategoryGenRel.δ i).op ≫
-          (X.toGenRelFunctor.map u.op ≫
-            toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk n))) := by
-            rw [Category.assoc]
-    _ = X.toGenRelFunctor.map (SimplexCategoryGenRel.δ i).op ≫
-          (toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk m)) ≫
-            Y.toGenRelFunctor.map u.op) := by
-            rw [hu]
-    _ = (X.toGenRelFunctor.map (SimplexCategoryGenRel.δ i).op ≫
-          toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk m))) ≫
-          Y.toGenRelFunctor.map u.op := by
-          rw [← Category.assoc]
-    _ = (toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk (m + 1))) ≫
-          Y.toGenRelFunctor.map (SimplexCategoryGenRel.δ i).op) ≫
-          Y.toGenRelFunctor.map u.op := by
-          rw [toGenRelNatTransApp_naturality_δ f i]
-    _ = toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk (m + 1))) ≫
-          (Y.toGenRelFunctor.map (SimplexCategoryGenRel.δ i).op ≫
-            Y.toGenRelFunctor.map u.op) := by
-            rw [Category.assoc]
-    _ = toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk (m + 1))) ≫
-          Y.toGenRelFunctor.map (u ≫ SimplexCategoryGenRel.δ i).op := by
-          rw [h_mapY]
+    genRelNatProp f (u ≫ SimplexCategoryGenRel.δ i) :=
+  MorphismProperty.comp_mem
+    (MorphismProperty.naturalityProperty (F₁ := X.toGenRelFunctor) (F₂ := Y.toGenRelFunctor)
+      (toGenRelNatTransApp f)).unop
+    u (SimplexCategoryGenRel.δ i) hu (toGenRelNatTransApp_naturality_δ f i)
 
 theorem genRelNatProp_comp_σ (f : Hom X Y) {n m : ℕ}
     {u : SimplexCategoryGenRel.mk n ⟶ SimplexCategoryGenRel.mk (m + 1)}
     {i : Fin (m + 1)} (hu : genRelNatProp f u) :
-    genRelNatProp f (u ≫ SimplexCategoryGenRel.σ i) := by
-  dsimp only [genRelNatProp] at *
-  have h_map : X.toGenRelFunctor.map (u ≫ SimplexCategoryGenRel.σ i).op =
-      X.toGenRelFunctor.map (SimplexCategoryGenRel.σ i).op ≫
-      X.toGenRelFunctor.map u.op := by
-    rw [op_comp, X.toGenRelFunctor.map_comp]
-  have h_mapY : Y.toGenRelFunctor.map (u ≫ SimplexCategoryGenRel.σ i).op =
-      Y.toGenRelFunctor.map (SimplexCategoryGenRel.σ i).op ≫
-      Y.toGenRelFunctor.map u.op := by
-    rw [op_comp, Y.toGenRelFunctor.map_comp]
-  calc
-    X.toGenRelFunctor.map (u ≫ SimplexCategoryGenRel.σ i).op ≫
-        toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk n))
-        = (X.toGenRelFunctor.map (SimplexCategoryGenRel.σ i).op ≫
-          X.toGenRelFunctor.map u.op) ≫
-          toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk n)) := by
-          rw [h_map]
-    _ = X.toGenRelFunctor.map (SimplexCategoryGenRel.σ i).op ≫
-          (X.toGenRelFunctor.map u.op ≫
-            toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk n))) := by
-            rw [Category.assoc]
-    _ = X.toGenRelFunctor.map (SimplexCategoryGenRel.σ i).op ≫
-          (toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk (m + 1))) ≫
-            Y.toGenRelFunctor.map u.op) := by
-            rw [hu]
-    _ = (X.toGenRelFunctor.map (SimplexCategoryGenRel.σ i).op ≫
-          toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk (m + 1)))) ≫
-          Y.toGenRelFunctor.map u.op := by
-          rw [← Category.assoc]
-    _ = (toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk m)) ≫
-          Y.toGenRelFunctor.map (SimplexCategoryGenRel.σ i).op) ≫
-          Y.toGenRelFunctor.map u.op := by
-          rw [toGenRelNatTransApp_naturality_σ f i]
-    _ = toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk m)) ≫
-          (Y.toGenRelFunctor.map (SimplexCategoryGenRel.σ i).op ≫
-            Y.toGenRelFunctor.map u.op) := by
-            rw [Category.assoc]
-    _ = toGenRelNatTransApp f (op (SimplexCategoryGenRel.mk m)) ≫
-          Y.toGenRelFunctor.map (u ≫ SimplexCategoryGenRel.σ i).op := by
-          rw [h_mapY]
+    genRelNatProp f (u ≫ SimplexCategoryGenRel.σ i) :=
+  MorphismProperty.comp_mem
+    (MorphismProperty.naturalityProperty (F₁ := X.toGenRelFunctor) (F₂ := Y.toGenRelFunctor)
+      (toGenRelNatTransApp f)).unop
+    u (SimplexCategoryGenRel.σ i) hu (toGenRelNatTransApp_naturality_σ f i)
 
 theorem genRelNatProp_hom (f : Hom X Y) {a b : SimplexCategoryGenRel} (h : a ⟶ b) :
     genRelNatProp f h :=

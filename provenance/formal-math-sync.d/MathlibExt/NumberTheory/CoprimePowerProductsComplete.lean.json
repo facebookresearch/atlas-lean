@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CoprimePowerProductsComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bf95146eb46cb3a5e38151f96aa1687e5cb01c0bc92dcb065df8b93a30b386fb", "rationale": "Formalize the completeness of coprime power products using bounded subset-sum gaps, equal-sum exchanges, and finite residue representatives. Correct the opening hypotheses and Birch citation and remove the unused ProofWanted re-export. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

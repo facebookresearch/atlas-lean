@@ -561,6 +561,26 @@ private lemma integralLog_map {p m : ℕ} [Fact p.Prime] (hm : 0 < m) (hmp : m <
     Int.cast_natCast]
   simp [reducedPoly, mul_add]
 
+/-- Let `p` be prime and `0 < m < p` with `m * p` odd. If the resultant of
+`∑_{j < m p} X ^ j` and `∑_{j = 1}^{m} j⁻¹ X ^ j` is nonzero in `ZMod p`, then the
+discriminant of `F_{m p}` is not a square. -/
+private lemma nonsquare_of_reduced_resultant {p m : ℕ} [Fact p.Prime] (hm : 0 < m)
+    (hmp : m < p) (hodd : Odd (m * p))
+    (hr : resultant (geomPoly (m * p) : (ZMod p)[X]) (reducedPoly p m false) ≠ 0) :
+    ¬ IsSquare (truncatedLogPolynomial (m * p)).discr := by
+  have hp : p.Prime := Fact.out
+  have hlo : p ^ 1 ≤ m * p := by
+    simpa [pow_one] using Nat.mul_le_mul_right p hm
+  have hhi : m * p < p ^ (1 + 1) := by
+    simpa [pow_two] using Nat.mul_lt_mul_of_pos_right hmp hp.pos
+  have hmz : (m : ZMod p) ≠ 0 := by
+    rw [ne_eq, ZMod.natCast_eq_zero_iff]
+    exact fun h => hmp.not_ge (Nat.le_of_dvd hm h)
+  apply nonsquare_of_odd_mul hodd hmz
+  rw [mod_resultant hlo hhi, pow_one p, Nat.mul_div_cancel _ hp.pos]
+  exact mul_ne_zero (pow_ne_zero _ (by simpa using lcm_quotient_ne_zero hlo hhi))
+    (pow_ne_zero _ hr)
+
 -- The certificate tests the derivative roots modulo p all at once.
 private lemma nonsquare_of_bezout {p m k : ℕ} [Fact p.Prime] (hm : 0 < m) (hmp : m < p)
     (hodd : Odd (m * p)) (hk : (k : ZMod p) ≠ 0)
@@ -568,10 +588,6 @@ private lemma nonsquare_of_bezout {p m k : ℕ} [Fact p.Prime] (hm : 0 < m) (hmp
     ¬ IsSquare (truncatedLogPolynomial (m * p)).discr := by
   have hp : p.Prime := Fact.out
   have hn : 0 < m * p := Nat.mul_pos hm hp.pos
-  have hlo : p ^ 1 ≤ m * p := by
-    simpa [pow_one] using Nat.mul_le_mul_right p hm
-  have hhi : m * p < p ^ (1 + 1) := by
-    simpa [pow_two] using Nat.mul_lt_mul_of_pos_right hmp hp.pos
   let g := reducedPoly p m false
   have hG : IsCoprime ((X : (ZMod p)[X]) ^ m - 1) g := by
     have hc := congrArg (Polynomial.map (Int.castRingHom (ZMod p))) hab
@@ -595,13 +611,7 @@ private lemma nonsquare_of_bezout {p m k : ℕ} [Fact p.Prime] (hm : 0 < m) (hmp
   have hc := (hG.pow_left).of_isCoprime_of_dvd_left hdiv
   have hr : resultant (geomPoly (m * p) : (ZMod p)[X]) g ≠ 0 :=
     fun h => (resultant_eq_zero_iff.mp h).2 hc
-  have hmz : (m : ZMod p) ≠ 0 := by
-    rw [ne_eq, ZMod.natCast_eq_zero_iff]
-    exact fun h => hmp.not_ge (Nat.le_of_dvd hm h)
-  apply nonsquare_of_odd_mul hodd hmz
-  rw [mod_resultant hlo hhi, pow_one p, Nat.mul_div_cancel _ hp.pos]
-  exact mul_ne_zero (pow_ne_zero _ (by simpa using lcm_quotient_ne_zero hlo hhi))
-    (pow_ne_zero _ hr)
+  exact nonsquare_of_reduced_resultant hm hmp hodd hr
 
 private lemma sum_Icc_eq_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
     ∑ i ∈ Finset.Icc 1 n, f i = ∑ j ∈ Finset.range n, f (j + 1) := by
@@ -866,21 +876,9 @@ public lemma not_isSquare_discr_truncatedLog_mul_prime_of_resultant_ne_zero {m q
     ¬ IsSquare (truncatedLogPolynomial (m * q)).discr := by
   have : Fact q.Prime := ⟨hq⟩
   have hm : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr fun h => by simp [h] at hodd
-  have hlo : q ^ 1 ≤ m * q := by
-    rw [pow_one]
-    exact Nat.le_mul_of_pos_left q hm
-  have hhi : m * q < q ^ (1 + 1) := by
-    rw [pow_two]
-    exact Nat.mul_lt_mul_of_pos_right hmq hq.pos
-  have hmz : (m : ZMod q) ≠ 0 := by
-    rw [ne_eq, ZMod.natCast_eq_zero_iff]
-    exact fun h => hmq.not_ge (Nat.le_of_dvd hm h)
-  have hg : reducedPoly q m (1 == 0) = ∑ j ∈ Finset.Icc 1 m, C ((j : ZMod q)⁻¹) * X ^ j := by
+  have hg : reducedPoly q m false = ∑ j ∈ Finset.Icc 1 m, C ((j : ZMod q)⁻¹) * X ^ j := by
     simp [reducedPoly]
-  apply nonsquare_of_odd_mul hodd hmz
-  rw [mod_resultant hlo hhi, pow_one, Nat.mul_div_cancel _ hq.pos, hg]
-  exact mul_ne_zero (pow_ne_zero _ (by simpa using lcm_quotient_ne_zero hlo hhi))
-    (pow_ne_zero _ hres)
+  exact nonsquare_of_reduced_resultant hm hmq hodd (hg ▸ hres)
 
 /-- **Nonsquare discriminants of $F_{3q}$, $F_{5q}$ and $F_{7q}$.** Let
 $F_n(x) = 1 + x + x^2/2 + \cdots + x^n/n$ be the truncated logarithmic polynomial. For every

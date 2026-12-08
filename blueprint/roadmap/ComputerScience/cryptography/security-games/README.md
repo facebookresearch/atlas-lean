@@ -4,6 +4,7 @@ The framework of game-based security proofs: adaptive oracle algorithms, averagi
 
 - [Asymptotic security](asymptotic-security/README.md)
 - [Fair-bit sampling with a running-time tail](fair-bit-sampling-with-a-running-time-tail/README.md)
+- [Game hopping](game-hopping/README.md)
 - [Bilinear groups and pairing-based assumptions](bilinear-groups-and-pairing-based-assumptions/README.md)
 - [Baby-step giant-step discrete logarithm in the generic group model](baby-step-giant-step-discrete-logarithm-in-the-g/README.md)
 - [Closure properties of negligible functions](closure-properties-of-negligible-functions/README.md)
@@ -15,6 +16,7 @@ The framework of game-based security proofs: adaptive oracle algorithms, averagi
 - [Lazy sampling and the PRP/PRF switching lemma](lazy-sampling-and-the-prp-prf-switching-lemma/README.md)
 - [Monadic adversaries: sampling as an operation](monadic-adversaries-sampling-as-an-operation/README.md)
 - [Oracle algorithms](oracle-algorithms/README.md)
+- [Partial Assignment Tables](partial-assignment-tables/README.md)
 - [Semantic security and indistinguishability](semantic-security-and-indistinguishability/README.md)
 - [Computational and Statistical Indistinguishability of Ensembles](computational-indistinguishability-of-ensembles/README.md)
 - [Identical-until-Bad Oracle Handlers and Bad-Event Bounds](identical-until-bad-oracle-handlers/README.md)
@@ -23,3 +25,4 @@ The framework of game-based security proofs: adaptive oracle algorithms, averagi
 - [Quantum Random Oracle Techniques and Post-Quantum Rewinding](quantum-random-oracle-techniques/README.md)
 - [Specific security experiments as instances of the generic games](specific-security-experiments-as-instances-of-th/README.md)
 - [The random-oracle model](the-random-oracle-model/README.md)
+- [Uniform Random Function Experiments](uniform-random-function-experiments/README.md)

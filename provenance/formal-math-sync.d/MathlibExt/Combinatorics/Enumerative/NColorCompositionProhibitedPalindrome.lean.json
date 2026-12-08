@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/NColorCompositionProhibitedPalindrome.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "885c57bc8974f6f090db67f6a428d42e83a25623bb09ecf39c5476d0a9345bea", "rationale": "Prove nonempty_equiv_colorCompProhibited_one_palindromic (Hopkins and Wang, Theorem 13) using the existing run codec, an explicit middle-part replacement and its inverse, and the two small empty cases. Move only the statement and docstring unchanged from NColorCompositionsWanted.lean; upstream_sha256 records that former module's body.", "upstream_sha256": "0d0b8be4b05286779c938389f155d447340be7aa68db4c7e180afbe5be6adac1"}
+  ]
+}

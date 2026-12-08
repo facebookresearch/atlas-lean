@@ -280,6 +280,34 @@ theorem kendallTau_comm {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
       true_and] at hq ⊢
     obtain ⟨h1, h2⟩ := hq
     exact ⟨(q.2, q.1), ⟨h2, h1⟩, rfl⟩
+/-- Kendall tau distance zero means equal rankings. -/
+theorem kendallTau_eq_zero_iff {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
+    {r s : MathlibExt.Order.StrictTotalOrder Alt} :
+    kendallTau r s = 0 ↔ r = s := by
+  constructor
+  · intro h
+    have hnot : ∀ x y, r.lt x y → s.lt y x → False := by
+      intro x y hr hs
+      have hmem : (x, y) ∈ (Finset.univ ×ˢ Finset.univ).filter
+          fun p : Alt × Alt => r.lt p.1 p.2 ∧ s.lt p.2 p.1 := by
+        simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and]
+        exact ⟨hr, hs⟩
+      have hpos : 0 < kendallTau r s := Finset.card_pos.mpr ⟨_, hmem⟩
+      omega
+    ext x y
+    constructor
+    · intro hr
+      have hxy : x ≠ y := by
+        rintro rfl
+        exact r.irrefl x hr
+      exact (s.total hxy).resolve_right (hnot x y hr)
+    · intro hs
+      have hxy : x ≠ y := by
+        rintro rfl
+        exact s.irrefl x hs
+      exact (r.total hxy).resolve_right fun hr => hnot y x hr hs
+  · rintro rfl
+    exact kendallTau_self r
 private theorem filterAboveBelow_disjoint {Alt : Type*} [Fintype Alt]
     [DecidableEq Alt] (r : MathlibExt.Order.StrictTotalOrder Alt)
     (a : Alt) :

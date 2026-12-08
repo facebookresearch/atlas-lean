@@ -5,6 +5,7 @@ Invariant measures on locally compact groups, unimodularity, and fundamental dom
 - [Bruhat functions](bruhat-functions/README.md)
 - [Finite double-coset cutoffs](finite-double-coset-cutoffs/README.md)
 - [Fundamental domains](fundamental-domains/README.md)
+- [Integration against invariant measures](integration-against-invariant-measures/README.md)
 - [Unfolding integrals with normalized cutoffs](unfolding-integrals-with-normalized-cutoffs/README.md)
 - [Unimodularity of GL(2, F)](unimodular-groups/README.md)
 - [Integrals of functions on a finite coset space](integral-quotient-group-mk.md)

@@ -78,6 +78,23 @@ variable [Fintype S] [Fintype A] [DecidableEq S]
 variable {available : S → Set A} (M : MDP S A ℝ) (hM : M.Stochastic)
   (π : HistoryPolicy available) (s₀ : S)
 
+/-- For a stochastic MDP `M` with finitely many states and actions and decidable state equality,
+a policy `π : HistoryPolicy available`, an initial state `s₀`, a history `x` of `t` transitions,
+and a function `F : A → S → ℝ`, the sum of `F` weighted by the trajectory masses of extensions of
+`x` equals the mass of `x` times the nested sum of `F` weighted first by the transition
+probabilities and then by the action law at `x`. -/
+private theorem sum_law_succ_extend_mul (t : ℕ) (x : History S A t) (F : A → S → ℝ) :
+    ∑ q : A × S, (law M hM π s₀ (t + 1) (x, q)).toReal * F q.1 q.2 =
+      (law M hM π s₀ t x).toReal *
+        ∑ a, (π.actionLaw t x a).toReal * ∑ s, M.prob (History.last t x) a s * F a s := by
+  rw [Fintype.sum_prod_type]
+  simp only [law_toReal_apply_succ M hM π s₀ t x]
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  ring
+
 /-- For a stochastic MDP with finitely many states and actions, integrating a function of a
 history of `t + 1` transitions against the trajectory law: first over the last next state, then
 over the last action, then over the history of `t` transitions. -/
@@ -86,44 +103,17 @@ theorem sum_law_succ_mul (t : ℕ) (F : History S A t → A → S → ℝ) :
       ∑ x : History S A t, (law M hM π s₀ t x).toReal *
         ∑ a, (π.actionLaw t x a).toReal * ∑ s, M.prob (History.last t x) a s * F x a s := by
   rw [Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Fintype.sum_prod_type]
-  simp only [law_toReal_apply_succ M hM π s₀ t x]
-  have inner : ∀ a : A, (∑ s, ((law M hM π s₀ t x).toReal *
-      (π.actionLaw t x a).toReal * M.prob (History.last t x) a s) * F x a s) =
-      ((law M hM π s₀ t x).toReal * (π.actionLaw t x a).toReal) *
-      ∑ s, M.prob (History.last t x) a s * F x a s := by
-    intro a
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun s _ => ?_
-    ring
-  simp only [inner]
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  ring
+  exact Finset.sum_congr rfl fun x _ => sum_law_succ_extend_mul M hM π s₀ t x (F x)
 
 /-- **Marginal consistency.** For a stochastic MDP with finitely many states and actions,
 summing the trajectory law over the last action and next state of a history of `t + 1`
 transitions gives the mass of its prefix. -/
 theorem sum_law_succ_toReal (t : ℕ) (h : History S A t) :
     ∑ q : A × S, (law M hM π s₀ (t + 1) (h, q)).toReal = (law M hM π s₀ t h).toReal := by
-  rw [Fintype.sum_prod_type]
-  simp only [law_toReal_apply_succ M hM π s₀ t h]
-  have hprob : ∀ a : A, (∑ s, M.prob (History.last t h) a s) = 1 :=
-    fun a => hM.2 (History.last t h) a
+  have hext := sum_law_succ_extend_mul M hM π s₀ t h (fun _ _ => 1)
   have hact : (∑ a, (π.actionLaw t h a).toReal) = 1 :=
     (isRowStochastic_ofPMF (fun _ : S => π.actionLaw t h)).2 s₀
-  have inner : ∀ a : A, (∑ s, (law M hM π s₀ t h).toReal *
-      (π.actionLaw t h a).toReal * M.prob (History.last t h) a s) =
-      ((law M hM π s₀ t h).toReal * (π.actionLaw t h a).toReal) *
-      ∑ s, M.prob (History.last t h) a s := by
-    intro a
-    rw [Finset.mul_sum]
-  simp only [inner, hprob, mul_one]
-  have hfac : (∑ a, (law M hM π s₀ t h).toReal * (π.actionLaw t h a).toReal) =
-      (law M hM π s₀ t h).toReal * ∑ a, (π.actionLaw t h a).toReal := by
-    rw [Finset.mul_sum]
-  rw [hfac, hact, mul_one]
+  simpa only [mul_one, hM.2 (History.last t h), hact] using hext
 
 /-- **Marginal consistency**, as probability mass functions: for a stochastic MDP with finitely
 many states and actions, forgetting the last action and next state of a history of `t + 1`

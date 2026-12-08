@@ -95,6 +95,14 @@ lemma ons_spinLinear_mul_quadratic (a b : Fin 2) (h : Fin 2 × Fin 2) :
 
 /-! ## B. Loop weights -/
 
+/-- For a nonzero natural side length `L`, a spin index `a : Fin 2`, and an integer
+winding `m`, the boundary phase `ons_spinPhase L a` raised to `(L : ℤ) * m` equals
+`(-1 : ℂ)` raised to `(a.val : ℤ) * m`. -/
+private lemma ons_spinPhase_zpow_mul_side (L : ℕ) [NeZero L] (a : Fin 2) (m : ℤ) :
+    ons_spinPhase L a ^ ((L : ℤ) * m) = (-1 : ℂ) ^ ((a.val : ℤ) * m) := by
+  rw [_root_.zpow_mul, zpow_natCast, ons_spinPhase_pow_side, ← zpow_natCast,
+    ← _root_.zpow_mul]
+
 lemma ons_loopWeight_spinPhase_of_winding {L n : ℕ} [NeZero L] [NeZero n]
     (x omega : ℂ) (a b : Fin 2) (d : Fin n → ons_Dart L)
     (mx my : ℤ)
@@ -105,17 +113,8 @@ lemma ons_loopWeight_spinPhase_of_winding {L n : ℕ} [NeZero L] [NeZero n]
       (-1 : ℂ) ^ ((a.val : ℤ) * mx + (b.val : ℤ) * my) *
         ons_loopWeight (ons_KWmat L x omega) d := by
   rw [ons_loopWeight_KWmatPhase_zpow x omega _ _
-    (ons_spinPhase_ne_zero L a) (ons_spinPhase_ne_zero L b), hmx, hmy]
-  have ha : ons_spinPhase L a ^ (L : ℤ) =
-      (-1 : ℂ) ^ (a.val : ℤ) := by
-    rw [zpow_natCast, zpow_natCast]
-    exact ons_spinPhase_pow_side L a
-  have hb : ons_spinPhase L b ^ (L : ℤ) =
-      (-1 : ℂ) ^ (b.val : ℤ) := by
-    rw [zpow_natCast, zpow_natCast]
-    exact ons_spinPhase_pow_side L b
-  rw [_root_.zpow_mul, _root_.zpow_mul, ha, hb,
-    ← _root_.zpow_mul, ← _root_.zpow_mul,
+    (ons_spinPhase_ne_zero L a) (ons_spinPhase_ne_zero L b), hmx, hmy,
+    ons_spinPhase_zpow_mul_side L a mx, ons_spinPhase_zpow_mul_side L b my,
     ← zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0)]
 
 lemma ons_loopWeight_eq_spinCharacter_of_geometric_sign

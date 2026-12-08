@@ -9,21 +9,46 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSum
+public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+import MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
+import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
 /-!
-# Merca's signed triangular identity
+# Signed triangular convolutions for partitions and odd-part overpartitions
 
 Gauss's triangular series at `-q`, multiplied by the ordinary partition generating function,
 is the series for partitions into distinct parts with all sizes doubled. Multiplying by the
 residue-class weight series gives Ballantine's identity.
+
+For each natural number `n`, the signed triangular convolution with counts of
+odd-part overpartitions is `1` at triangular degrees and `0` elsewhere. The formal
+series proof clears the Euler denominators and compares coefficients.
+
+## References
+
+* Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
+  Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
+  Article A15, Theorem 6.
+* Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd Parts*,
+  INTEGERS 26 (2026), Article A60, Theorem 4 and equations (2.6)–(2.8), pp. 4–6.
+  https://math.colgate.edu/~integers/aa60/aa60.pdf
+  The signed and unsigned Gauss products in these equations follow from the Jacobi triple
+  product (equation (2.1)); the odd-part overpartition product is given on p. 2.
+* Bruce C. Berndt, *Ramanujan's Notebooks, Part III*, Springer, 1991, pp. 34–35, (18.1) and Entry 19
+  (Jacobi's triple product in Ramanujan's theta notation).
+* Victor-Amédée Lebesgue, *Sommation de quelques séries*, Journal de Mathématiques Pures
+  et Appliquées 5 (1840), pp. 42–71 (the series-product identity cited on p. 2).
+* The formal Euler-product identities for unsigned triangular degrees, odd-part overpartitions,
+  and distinct odd parts come from `OverpartitionCongruence`,
+  `OverpartitionOddSquareRecurrence`, and `OddDistinctsPentagonalRecurrence`, respectively.
 -/
 
 open Finset PowerSeries
@@ -400,5 +425,102 @@ public theorem sumDistinctPartsModEq_triangular_eq_distinct_half (m r n : ℕ)
   -- The expansion has zero coefficients in odd degrees.
   refine hc.trans (sum_congr rfl fun j _ => ?_)
   rw [coeff_distinct_expand]
+
+/-- **Signed triangular sum of $s_m$ and distinct partitions.** Let $m \ge 1$ and $n$ be natural
+numbers. Write $s_m(k)$ for the sum of the different parts that appear at least $m$ times in
+partitions of $k$, $q(k)$ for the number of partitions of $k$ into distinct parts, and
+$\tilde q(\ell)$ for $q(\ell/2)$ when $\ell$ is even and for $0$ when $\ell$ is odd. Then
+$$
+\sum_{k \ge 0,\ k(k+1)/2 \le n} (-1)^{k(k+1)/2} s_m\bigl(n - k(k+1)/2\bigr)
+= \sum_{j \ge 0,\ mj \le n} j\, \tilde q(n - mj).
+$$
+
+The paper says $m \ge 0$; the theorem assumes $m \ge 1$, since for $m = 0$ the condition
+$mj \le n$ no longer bounds $j$ in the paper's sum.
+
+Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
+Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
+Article A15, Theorem 7 (`integers-2024-A15-thm-7`). -/
+public theorem sumDistinctPartsMultAtLeast_triangular_eq_distinct_half (m n : ℕ)
+    (hm : 0 < m) :
+    ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
+        (-1 : ℤ) ^ (k * (k + 1) / 2) * (sumDistinctPartsMultAtLeast m (n - k * (k + 1) / 2) : ℤ)
+      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j ≤ n),
+          (j : ℤ) *
+            if Even (n - m * j) then ((Nat.Partition.distincts ((n - m * j) / 2)).card : ℤ)
+            else 0 := by
+  -- The two partition expansions have the same shifts, with weights `m * j` and `j`.
+  have hscale (t : ℕ) : sumDistinctPartsModEq m 0 t = m * sumDistinctPartsMultAtLeast m t := by
+    rw [sumDistinctPartsModEq_eq_sum_partition m 0 t hm,
+      sumDistinctPartsMultAtLeast_eq_sum_partition m t hm, Finset.mul_sum]
+    simp only [Nat.add_zero, Nat.mul_assoc]
+  have h := sumDistinctPartsModEq_triangular_eq_distinct_half m 0 n hm
+  simp only [Nat.add_zero, hscale, Nat.cast_mul, mul_assoc] at h
+  apply mul_left_cancel₀ (show (m : ℤ) ≠ 0 by exact_mod_cast hm.ne')
+  rw [Finset.mul_sum, Finset.mul_sum]
+  exact (Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _).trans h
+
+namespace sumDistinctPartsModEq_triangular_eq_distinct_half
+
+-- Multiply the two product identities and clear the first and second Euler factors.
+private lemma signedTriangular_mul_oddSeries :
+    signedTriangular * overpartitionOddPartsSeries = triangularThetaSeries := by
+  obtain ⟨D, hD, _⟩ := Nat.Partition.exists_hasProd_oddDistincts
+  have hU : qEulerProduct 1 * overpartitionOddPartsSeries = qEulerProduct 2 * D := by
+    rw [qEulerProduct_one, qEulerProduct_eq_expand 2 two_ne_zero]
+    exact pentagonal_mul_overpartitionOddPartsSeries hD
+  have hT : triangularThetaSeries * qEulerProduct 1 = qEulerProduct 2 ^ 2 := by
+    rw [qEulerProduct_one, qEulerProduct_eq_expand 2 two_ne_zero]
+    exact triangularThetaSeries_mul_pentagonal
+  have hne (k : ℕ) (hk : 1 ≤ k) : qEulerProduct k ≠ 0 := by
+    intro h
+    simpa [constantCoeff_qEulerProduct hk] using congrArg constantCoeff h
+  apply mul_right_cancel₀ (hne 1 le_rfl)
+  apply mul_right_cancel₀ (hne 2 (by decide))
+  calc
+    _ = (signedTriangular * qEulerProduct 2) * (qEulerProduct 1 * overpartitionOddPartsSeries) := by
+      ac_rfl
+    _ = (D * (qEulerProduct 1 * qEulerProduct 4)) * qEulerProduct 2 := by
+      rw [signedTriangular_mul_euler_two, hU]
+      ac_rfl
+    _ = _ := by rw [oddDistinctParts_mul_euler hD, hT]
+
+-- The triangular number is an odd factor times half of the even factor.
+private lemma neg_one_pow_triangle (k : ℕ) :
+    (-1 : ℤ) ^ triangle k = (-1) ^ ((k + 1) / 2) := by
+  rcases Nat.even_or_odd k with ⟨m, hm⟩ | ⟨m, hm⟩
+  · have hm' : k = 2 * m := by omega
+    have hmul : k * (k + 1) = 2 * ((2 * m + 1) * m) := by rw [hm']; ring
+    have ht := twice_triangle k
+    have h : triangle k = (2 * m + 1) * m := by omega
+    rw [h, pow_mul, (odd_two_mul_add_one m).neg_one_pow, show (k + 1) / 2 = m by omega]
+  · have hmul : k * (k + 1) = 2 * ((2 * m + 1) * (m + 1)) := by rw [hm]; ring
+    have ht := twice_triangle k
+    have h : triangle k = (2 * m + 1) * (m + 1) := by omega
+    rw [h, pow_mul, (odd_two_mul_add_one m).neg_one_pow, show (k + 1) / 2 = m + 1 by omega]
+
+end sumDistinctPartsModEq_triangular_eq_distinct_half
+
+open sumDistinctPartsModEq_triangular_eq_distinct_half in
+/-- **Triangular recurrence for overpartitions into odd parts.** Write $\mathrm{po}(m)$ for the
+number of overpartitions of $m$ into odd parts. For every natural number $n$, the sum
+$\sum_{k \ge 0,\ k(k+1)/2 \le n} (-1)^{\lceil k/2 \rceil} \, \mathrm{po}(n - k(k+1)/2)$ equals
+$1$ if $n = m(m+1)/2$ for some natural number $m$, and equals $0$ otherwise.
+
+Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
+Parts*, INTEGERS 26 (2026), Article A60, Theorem 4 (`integers-2026-A60-thm-4`). -/
+public theorem overpartitionOdd_triangular_recurrence (n : ℕ) :
+    ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
+        (-1 : ℤ) ^ ((k + 1) / 2) * (overpartitionOddPartsCount (n - k * (k + 1) / 2) : ℤ)
+      = if n ∈ (Finset.range (n + 1)).image (fun m => m * (m + 1) / 2) then 1 else 0 := by
+  have h := congrArg (coeff n) signedTriangular_mul_oddSeries
+  rw [signedTriangular, coeff_indexedSeries_mul triangle_injective le_triangle,
+    coeff_triangularThetaSeries] at h
+  simp only [coeff_overpartitionOddPartsSeries] at h
+  refine Eq.trans ?_ h
+  refine sum_congr ?_ fun k _ => ?_
+  · exact filter_congr (fun _ _ => Iff.rfl)
+  · rw [neg_one_pow_triangle]
+    rfl
 
 end MetaMathlibExt

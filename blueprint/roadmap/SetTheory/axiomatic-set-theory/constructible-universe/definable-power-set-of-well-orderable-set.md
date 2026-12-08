@@ -12,6 +12,14 @@ defines it over $X$.
 
 - [Definable power set](definable-power-set.md)
 
+## Proof depends on
+
+The construction in Miquel, Proposition 2.13, requires a fixed well-order of the countable set of formula codes and the lexicographic well-orders on finite powers of the parameter set.
+
+## Expansion
+
+The construction in Miquel, Proposition 2.13, requires a fixed well-order of the countable set of formula codes and the lexicographic well-orders on finite powers of the parameter set. State the missing prerequisites in the same foundational theory before using this node as a proof task.
+
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,

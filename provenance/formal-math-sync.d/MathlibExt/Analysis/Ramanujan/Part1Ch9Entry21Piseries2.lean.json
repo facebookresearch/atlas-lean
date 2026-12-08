@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry21Piseries2.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1bcdb4c064b24dda203cc660fa8ef506580a24b566ce2d1765add2a8c3f3163c", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 29522e807 (Analysis/Ramanujan: retire theorems Mathlib already proves (pilot for #1083)). Also #1039 pilot (#1977): merge private copies of the same lemma into one shared declaration. Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "1e009bd47432aca454516e7f967b08345e6dff38de5b3ae98cd59c909a32df2d"}
+  ]
+}

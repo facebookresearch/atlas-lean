@@ -681,6 +681,17 @@ private theorem flowEdgePos {S : Type*} [Fintype S] [DecidableEq S] {π : S → 
     exact absurd (walkProb_eq_zero_of_mem he' h0) (ne_of_gt hlpos)
   exact mul_pos (hπ _) hPpos
 
+/-- For a finite state type `S` with decidable equality, summing a real-valued function `G`
+over the fibers `flowFiber P N x y p` indexed by the cycle bypasses of the `N`-step walks
+from `x` to `y` gives the sum of `G` over those walks. -/
+private theorem sum_flowFiber_eq_sum_filter {S : Type*} [Fintype S] [DecidableEq S]
+    {P : Matrix S S ℝ} {N : ℕ} {x y : S} (G : List S → ℝ) :
+    ∑ p ∈ ((walkFinset (S := S) N).filter (fun l => pathEnd x l = y)).image
+        (cycleBypass x), ∑ l ∈ flowFiber P N x y p, G l =
+      ∑ l ∈ (walkFinset (S := S) N).filter (fun l => pathEnd x l = y), G l := by
+  simp only [flowFiber_eq_filter]
+  exact Finset.sum_fiberwise_of_maps_to (fun l hl => Finset.mem_image_of_mem _ hl) G
+
 /-- The flow weights sum to the demand `π(x) π(y)`. -/
 private theorem flowWeight_sum_eq {S : Type*} [Fintype S] [DecidableEq S] {π : S → ℝ}
     {P : Matrix S S ℝ} (hP : P ∈ rowStochastic ℝ S) {N : ℕ}
@@ -709,27 +720,8 @@ private theorem flowWeight_sum_eq {S : Type*} [Fintype S] [DecidableEq S] {π : 
         (fun l => pathEnd x l = y)).image (cycleBypass x),
         ∑ l ∈ flowFiber P N x y p, walkProb P x l =
       ∑ l ∈ (walkFinset (S := S) N).filter (fun l => pathEnd x l = y),
-        walkProb P x l := by
-    calc ∑ p ∈ ((walkFinset (S := S) N).filter
-          (fun l => pathEnd x l = y)).image (cycleBypass x),
-          ∑ l ∈ flowFiber P N x y p, walkProb P x l
-        = ∑ p ∈ ((walkFinset (S := S) N).filter
-            (fun l => pathEnd x l = y)).image (cycleBypass x),
-            ∑ l ∈ ((walkFinset (S := S) N).filter
-              (fun l => pathEnd x l = y)).filter (fun l => cycleBypass x l = p),
-              walkProb P x l := by
-          refine Finset.sum_congr rfl fun p _ => ?_
-          rw [flowFiber_eq_filter]
-      _ = ∑ l ∈ ((walkFinset (S := S) N).filter
-            (fun l => pathEnd x l = y)).filter
-            (fun l => cycleBypass x l ∈ ((walkFinset (S := S) N).filter
-              (fun l => pathEnd x l = y)).image (cycleBypass x)),
-            walkProb P x l :=
-          Finset.sum_fiberwise_eq_sum_filter _ _ _ _
-      _ = ∑ l ∈ (walkFinset (S := S) N).filter (fun l => pathEnd x l = y),
-            walkProb P x l := by
-          rw [Finset.filter_true_of_mem (fun l hl =>
-            Finset.mem_image_of_mem _ hl)]
+        walkProb P x l :=
+    sum_flowFiber_eq_sum_filter (walkProb P x)
   have hstep4 : ∑ l ∈ (walkFinset (S := S) N).filter (fun l => pathEnd x l = y),
       walkProb P x l = (P ^ N) x y := by
     rw [pow_eq_sum_walkProb N x y, Finset.sum_filter]
@@ -831,30 +823,8 @@ private theorem mkFlow_load_le {S : Type*} [Fintype S] [DecidableEq S] {π : S �
                     by_cases he : (u, v) ∈ pathEdges x l <;> simp [he]
               _ = walkUseSum P N x y u v := by
                   simp only [walkUseSum]
-                  calc ∑ p ∈ ((walkFinset (S := S) N).filter
-                        (fun l => pathEnd x l = y)).image (cycleBypass x),
-                        ∑ l ∈ flowFiber P N x y p, walkProb P x l *
-                        (if (u, v) ∈ pathEdges x l then 1 else 0)
-                      = ∑ p ∈ ((walkFinset (S := S) N).filter
-                          (fun l => pathEnd x l = y)).image (cycleBypass x),
-                          ∑ l ∈ ((walkFinset (S := S) N).filter
-                            (fun l => pathEnd x l = y)).filter
-                            (fun l => cycleBypass x l = p), walkProb P x l *
-                          (if (u, v) ∈ pathEdges x l then 1 else 0) := by
-                        refine Finset.sum_congr rfl fun p _ => ?_
-                        rw [flowFiber_eq_filter]
-                    _ = ∑ l ∈ ((walkFinset (S := S) N).filter
-                          (fun l => pathEnd x l = y)).filter
-                          (fun l => cycleBypass x l ∈ ((walkFinset (S := S) N).filter
-                            (fun l => pathEnd x l = y)).image (cycleBypass x)),
-                          walkProb P x l *
-                          (if (u, v) ∈ pathEdges x l then 1 else 0) :=
-                        Finset.sum_fiberwise_eq_sum_filter _ _ _ _
-                    _ = ∑ l ∈ (walkFinset (S := S) N).filter
-                          (fun l => pathEnd x l = y), walkProb P x l *
-                          (if (u, v) ∈ pathEdges x l then 1 else 0) := by
-                        rw [Finset.filter_true_of_mem (fun l hl =>
-                          Finset.mem_image_of_mem _ hl)]
+                  exact sum_flowFiber_eq_sum_filter
+                    (fun l => walkProb P x l * (if (u, v) ∈ pathEdges x l then 1 else 0))
     exact hA.trans (hB.trans hC)
   have hWy : ∀ x y, (if x = y then (0 : ℝ) else
       ∑ p ∈ flowPaths π P N x y, flowWeight π P N x y p *

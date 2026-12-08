@@ -53,3 +53,8 @@
 ## Quantum dynamics and matter
 
 - [Quantum dynamics and matter](quantum-dynamics-and-matter/README.md)
+
+## Tight-binding chain with a single impurity site
+
+- [Tight-binding chain Hamiltonian with a single impurity site](tight-binding-hamiltonian.md)
+- [Tight-binding chain with a single impurity site: bounded self-adjointness and free dispersion](tight-binding-impurity-chain.md)

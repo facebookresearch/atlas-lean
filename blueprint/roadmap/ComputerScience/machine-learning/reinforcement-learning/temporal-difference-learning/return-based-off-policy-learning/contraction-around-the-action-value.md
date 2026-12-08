@@ -23,7 +23,7 @@ moreover $\mathcal{R}Q^\pi = Q^\pi$ and every fixed point of $\mathcal{R}$ equal
 
 - [State-action contraction coefficient of a return-based operator](state-action-contraction-coefficient.md)
 - [The action value is a fixed point of every return-based operator](action-value-fixes-return-based-operators.md)
-- [Admissible trace products have mean at most one](admissible-trace-products-mean-at-most-one.md)
+- [Admissible traces have bounded expected discounted mass](admissible-trace-products-mean-at-most-one.md)
 - [Causal trace](causal-trace.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)

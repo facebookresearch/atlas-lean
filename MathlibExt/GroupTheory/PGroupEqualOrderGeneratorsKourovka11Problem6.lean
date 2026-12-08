@@ -50,7 +50,8 @@ namespace MathlibExt.GroupTheory.PGroupEqualOrderGeneratorsKourovka11Problem6Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.6 (C.
-Bagiński). UnsolvedMath record UM-00700699 (`KOU-11.6`), dataset ulamai/UnsolvedMath v1.8.0.
+Bagiński). UnsolvedMath record UM-00700699 (`KOU-11.6`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The prime is universally quantified over odd primes, so the refutation asserts a counterexample for
 some odd prime. A generating set is any subset `S` with `closure S = ⊤` whose elements all have the
@@ -230,14 +231,18 @@ private lemma reduce_eq_zero_of_mul_eq_zero (a : ZMod (3 ^ (k + 1)))
   rw [pow_succ] at h'
   exact Nat.dvd_of_mul_dvd_mul_left (pow_pos (by decide) k) h'
 
+private lemma pow_pow_succ_of_right_ne_one (x : Factor k) (hx : x.right ≠ 1) (n : ℕ) :
+    x ^ (3 ^ (n + 1)) = 1 := by
+  have h : x ^ (3 ^ (n + 1)) = (x ^ 3) ^ (3 ^ n) := by rw [← pow_mul, ← pow_succ']
+  rw [h, pow_three_of_right_ne_one x hx, one_pow]
+
 private lemma pow_pow_succ_eq_one (x : Factor k) : x ^ (3 ^ (k + 1)) = 1 := by
   by_cases hx : x.right = 1
   · rw [eq_inl_of_right_eq_one x hx, ← map_pow, ← map_one SemidirectProduct.inl]
     congr 1
     apply toAdd.injective
     rw [toAdd_pow, toAdd_one, nsmul_pow_succ_eq_zero]
-  · have h : x ^ (3 ^ (k + 1)) = (x ^ 3) ^ (3 ^ k) := by rw [← pow_mul, ← pow_succ']
-    rw [h, pow_three_of_right_ne_one x hx, one_pow]
+  · exact pow_pow_succ_of_right_ne_one x hx k
 
 /-- An element of the normal subgroup whose first coordinate is a unit has order `3 ^ (k + 1)`;
 this is the half `x ^ (3 ^ k) ≠ 1`. -/
@@ -251,11 +256,6 @@ private lemma pow_pow_ne_one (x : Factor k) (hx : x.right = 1) (hs : sCoord x �
   simp only [toAdd_pow, toAdd_one, Prod.fst_zero, nsmul_eq_mul] at h1
   push_cast at h1
   exact reduce_eq_zero_of_mul_eq_zero _ h1
-
-private lemma pow_pow_succ_of_right_ne_one (x : Factor k) (hx : x.right ≠ 1) (n : ℕ) :
-    x ^ (3 ^ (n + 1)) = 1 := by
-  have h : x ^ (3 ^ (n + 1)) = (x ^ 3) ^ (3 ^ n) := by rw [← pow_mul, ← pow_succ']
-  rw [h, pow_three_of_right_ne_one x hx, one_pow]
 
 private lemma pow_pow_eq_one_of_le (x : Factor k) {n : ℕ} (hn : k + 1 ≤ n) :
     x ^ (3 ^ n) = 1 := by
@@ -302,9 +302,7 @@ private lemma orderOf_eq_nine (y : Factor 1 × Factor 2 × Factor 3) (h1 : y.1.r
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine orderOf_eq_prime_pow (n := 1) ?_ ?_
   · intro h
-    have h' := congrArg Prod.fst h
-    rw [Prod.pow_fst, Prod.fst_one] at h'
-    exact pow_pow_ne_one y.1 h1 hs h'
+    exact pow_pow_ne_one y.1 h1 hs (congrArg (fun z => z.1) h)
   · exact Prod.ext (pow_pow_succ_eq_one _)
       (Prod.ext (pow_pow_succ_of_right_ne_one _ h2 1) (pow_pow_succ_of_right_ne_one _ h3 1))
 
@@ -314,9 +312,7 @@ private lemma orderOf_eq_twentySeven (y : Factor 1 × Factor 2 × Factor 3) (h1 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine orderOf_eq_prime_pow (n := 2) ?_ ?_
   · intro h
-    have h' := congrArg (fun z => z.2.1) h
-    simp only [Prod.pow_snd, Prod.pow_fst, Prod.snd_one, Prod.fst_one] at h'
-    exact pow_pow_ne_one y.2.1 h2 hs h'
+    exact pow_pow_ne_one y.2.1 h2 hs (congrArg (fun z => z.2.1) h)
   · exact Prod.ext (pow_pow_succ_of_right_ne_one _ h1 2)
       (Prod.ext (pow_pow_succ_eq_one _) (pow_pow_succ_of_right_ne_one _ h3 2))
 
@@ -326,9 +322,7 @@ private lemma orderOf_eq_eightyOne (y : Factor 1 × Factor 2 × Factor 3) (h1 : 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine orderOf_eq_prime_pow (n := 3) ?_ ?_
   · intro h
-    have h' := congrArg (fun z => z.2.2) h
-    simp only [Prod.pow_snd, Prod.snd_one] at h'
-    exact pow_pow_ne_one y.2.2 h3 hs h'
+    exact pow_pow_ne_one y.2.2 h3 hs (congrArg (fun z => z.2.2) h)
   · exact Prod.ext (pow_pow_succ_of_right_ne_one _ h1 3)
       (Prod.ext (pow_pow_succ_of_right_ne_one _ h2 3) (pow_pow_succ_eq_one _))
 
@@ -486,10 +480,10 @@ private lemma lineSubgroup_ne_top (m : ℕ) :
 end Counterexample
 
 /--
-**Finite p-groups without a generating set of elements of equal order.** For some odd prime $p$
-there is a finite $p$-group $G$ such that no generating set of $G$ consists of elements that all
-have the same order. This answers Kourovka Problem 11.6 (Bagiński) in the negative (O'Brien,
-Scoppola and Vaughan-Lee).
+**Negation of Kourovka 11.6 on equal-order generating sets of odd $p$-groups, as a statement.** For
+some odd prime $p$ there is a finite $p$-group $G$ such that no generating set of $G$ consists of
+elements that all have the same order. This answers Kourovka Problem 11.6 (Bagiński) in the negative
+(O'Brien, Scoppola and Vaughan-Lee).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
 Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.6

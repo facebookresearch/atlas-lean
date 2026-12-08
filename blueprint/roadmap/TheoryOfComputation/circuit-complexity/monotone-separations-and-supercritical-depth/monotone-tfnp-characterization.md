@@ -8,7 +8,8 @@ Each monotone model has a dual description as a cover of the $1$-inputs versus $
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../../complexity-classes/total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [The class TFNP](../../complexity-classes/total-search-problems/tfnp.md)
+- [The class FP](../../complexity-classes/total-search-problems/fp.md)
 - [Rectangle-DAGs (dag-like communication protocols)](../../communication-complexity/randomized-and-dag-like-lifting/rectangle-dag.md)
 - [Deterministic communication complexity](../../communication-complexity/deterministic-communication-protocols/comm-complexity.md)
 

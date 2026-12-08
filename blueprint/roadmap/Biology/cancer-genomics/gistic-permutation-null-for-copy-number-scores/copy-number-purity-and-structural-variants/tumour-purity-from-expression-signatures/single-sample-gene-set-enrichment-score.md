@@ -8,7 +8,11 @@ The **single-sample enrichment score** of $S$ in that sample is the integrated d
 
 $$\mathrm{ES}(S) = \sum_{k=1}^{N} \big( F_S(k) - F_{S^c}(k) \big).$$
 
-Both $F_S$ and $F_{S^c}$ are nondecreasing with $F_S(N) = F_{S^c}(N) = 1$, so $\mathrm{ES}(S)$ is a signed area between two curves that start at or above $0$ and end at $1$: it is positive when the genes of $S$ sit near the top of the rank list and negative when they sit near the bottom. Unlike the classical enrichment statistic, which compares two phenotype groups, this score is computed from the absolute expression ranks of one sample, so it is defined for a single profile. The variant used in practice weights the running sum by a power of the rank-ordered expression values; the unweighted form above is the one described for the stromal and immune signatures below.
+## Remarks
+
+Both $F_S$ and $F_{S^c}$ are nondecreasing with $F_S(N) = F_{S^c}(N) = 1$, so $\mathrm{ES}(S)$ is a signed area between two curves that start at or above $0$ and end at $1$: it is positive when the genes of $S$ sit near the top of the rank list and negative when they sit near the bottom.
+
+Unlike the classical enrichment statistic, which compares two phenotype groups, this score is computed from the absolute expression ranks of one sample, so it is defined for a single profile. The variant used in practice weights the running sum by a power of the rank-ordered expression values; the unweighted form above is the one described for the stromal and immune signatures below.
 
 Two such scores, one for a stromal signature and one for an immune signature, are summed into a combined score,
 
@@ -22,5 +26,5 @@ Writing $d_k = F_S(k) - F_{S^c}(k)$, the increment $d_k - d_{k-1}$ equals $1/n$ 
 
 ## Sources
 
-- K. Yoshihara, M. Shahmoradgoli, E. Martínez et al., "Inferring tumour purity and stromal and immune cell admixture from expression data", Nature Communications 4 (2013), 2612, Methods ("ESTIMATE algorithm" and "Stromal, immune and ESTIMATE scores"), <https://doi.org/10.1038/ncomms3612>, PMCID PMC3826632.
+- K. Yoshihara, M. Shahmoradgoli, E. Martínez et al., "Inferring tumour purity and stromal and immune cell admixture from expression data", Nature Communications 4 (2013), 2612, Methods ("ESTIMATE"), <https://doi.org/10.1038/ncomms3612>, PMCID PMC3826632.
 - D. A. Barbie, P. Tamayo, J. S. Boehm et al., "Systematic RNA interference reveals that oncogenic KRAS-driven cancers require TBK1", Nature 462 (2009), 108–112 (single-sample enrichment statistic), <https://doi.org/10.1038/nature08460>.

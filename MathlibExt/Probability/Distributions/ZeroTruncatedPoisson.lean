@@ -19,12 +19,15 @@ import MathlibExt.Probability.Distributions.PoissonGamma
 # Zero-truncated Poisson counts of at least two
 
 For a Poisson count `N` with mean `r > 0`, the law of `N` given `N ≥ 1` is the zero-truncated
-Poisson law. This file computes the probability that such a count is at least two,
-`Pr(N ≥ 2 | N ≥ 1) = 1 - r / (e^r - 1)`, and shows that it is strictly increasing in `r` and
-equals `r / 2 - r ^ 2 / 12 + O(r ^ 3)` as `r` tends to `0` through positive values.
+Poisson law. This file computes its point masses, `Pr(N = n | N ≥ 1) = r ^ n / (n! (e^r - 1))`
+for `n ≥ 1`, and the probability that such a count is at least two,
+`Pr(N ≥ 2 | N ≥ 1) = 1 - r / (e^r - 1)`, and shows that the latter is strictly increasing in `r`
+and equals `r / 2 - r ^ 2 / 12 + O(r ^ 3)` as `r` tends to `0` through positive values.
 
 ## Main results
 
+* `poissonMeasure_cond_real_Ici_one_singleton`: for `0 < r`, `Po(r)[|Ici 1].real {n}` is
+  `r ^ n / (n! (exp r - 1))` for `n ≥ 1`, and `0` for `n = 0`.
 * `poissonMeasure_cond_real_Ici_two`: `Po(r)[|Ici 1].real (Ici 2) = 1 - r / (exp r - 1)` for
   `0 < r`.
 * `strictMonoOn_poissonMeasure_cond_real_Ici_two`: this probability is strictly increasing in
@@ -85,6 +88,30 @@ theorem poissonMeasure_cond_real_Ici_two {r : ℝ≥0} (hr : 0 < r) :
   rw [exp_neg]
   field_simp
   ring
+
+/-- **Point masses of the zero-truncated Poisson law.** If `N` is Poisson with mean `r > 0`, then
+`Pr(N = n | N ≥ 1) = r ^ n / (n! (e^r - 1))` for every `n ≥ 1`, and `Pr(N = 0 | N ≥ 1) = 0`. Here
+`r` is a nonnegative real, and `Po(r)[|Ici 1]` is the Poisson law conditioned on `N ≥ 1`.
+
+Source: derived here, from Mathlib's `Po(r)`; N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86
+(2023), 30, Appendix C, Eq. (C5), write the zero-truncated Poisson law in this form. -/
+theorem poissonMeasure_cond_real_Ici_one_singleton {r : ℝ≥0} (hr : 0 < r) (n : ℕ) :
+    Po(r)[|Ici 1].real {n} =
+      if 1 ≤ n then (r : ℝ) ^ n / (n.factorial * (exp r - 1)) else 0 := by
+  rw [cond_real_apply measurableSet_Ici, poissonMeasure_real_Ici]
+  simp only [Finset.sum_range_one, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, mul_one]
+  have hr' : (0 : ℝ) < r := hr
+  split_ifs with hn
+  · rw [Set.inter_eq_right.2 (Set.singleton_subset_iff.2 hn), poissonMeasure_real_singleton,
+      exp_neg]
+    have h1 : exp (r : ℝ) - 1 ≠ 0 := by linarith [add_one_lt_exp hr'.ne']
+    have h2 : exp (r : ℝ) ≠ 0 := (exp_pos _).ne'
+    have h3 : 1 - (exp (r : ℝ))⁻¹ ≠ 0 := by
+      rw [sub_ne_zero, ne_comm, inv_ne_one]
+      exact (one_lt_exp_iff.2 hr').ne'
+    field_simp
+  · rw [Set.inter_singleton_eq_empty.2 (by simpa using hn)]
+    simp
 
 private lemma strictAntiOn_div_exp_sub_one :
     StrictAntiOn (fun r : ℝ => r / (exp r - 1)) (Ioi 0) := by

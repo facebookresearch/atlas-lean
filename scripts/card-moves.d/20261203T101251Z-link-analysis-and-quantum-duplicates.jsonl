@@ -1,0 +1,10 @@
+{"statement": "af_83b500631183bf0e71377443", "page": "Analysis/numerical-analysis/eigenvalue-error-bounds/spectral-projectors", "replaced_by": "af_7848dd729ac6c07e5054f439"}
+{"page": "Analysis/numerical-analysis/eigenvalue-error-bounds/spectral-projectors-2", "to": "Analysis/numerical-analysis/eigenvalue-error-bounds/spectral-projectors", "article_id": "af_7848dd729ac6c07e5054f439"}
+{"statement": "af_abc143c09877a51b7aec5a23", "page": "InformationTheory/error-correcting-codes/folded-reed-solomon-and-multiplicity-codes/univariate-multiplicity-codes", "replaced_by": "af_f115baa2514f3ca5873048a4"}
+{"page": "InformationTheory/error-correcting-codes/folded-reed-solomon-and-multiplicity-codes/encode", "to": "InformationTheory/error-correcting-codes/folded-reed-solomon-and-multiplicity-codes/univariate-multiplicity-codes", "article_id": "af_f115baa2514f3ca5873048a4"}
+{"statement": "af_727e098b5c4fd0562c61cc88", "page": "QuantumInformation/quantum-error-correction/fault-tolerant-gates/transversal-gate", "replaced_by": "af_2a9d9e9be1e693c5933ccb45"}
+{"page": "QuantumInformation/quantum-error-correction/fault-tolerant-gates/is-transversal-gate", "to": "QuantumInformation/quantum-error-correction/fault-tolerant-gates/transversal-gate", "article_id": "af_2a9d9e9be1e693c5933ccb45"}
+{"statement": "af_d40616bbae20315da83a8a89", "page": "Analysis/numerical-analysis/polynomial-and-spline-interpolation/natural-cubic-spline", "replaced_by": "af_d435af10a9daf67c2d00cf3a"}
+{"page": "Analysis/numerical-analysis/polynomial-and-spline-interpolation/is-natural-cubic-spline", "to": "Analysis/numerical-analysis/polynomial-and-spline-interpolation/natural-cubic-spline", "article_id": "af_d435af10a9daf67c2d00cf3a"}
+{"statement": "af_5eb905202ee812384992a00b", "page": "Geometry/convex-geometry/linear-programming/lp-value-supporting-price-inequality", "replaced_by": "af_6ba647912f512d4e6a273776"}
+{"page": "Geometry/convex-geometry/linear-programming/lp-value-le-add-optimal-dual-dot", "to": "Geometry/convex-geometry/linear-programming/lp-value-supporting-price-inequality", "article_id": "af_6ba647912f512d4e6a273776"}

@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitions
+public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDoublePerfectLeeForms
 
 namespace MetaMathlibExt
 
@@ -54,40 +55,6 @@ public theorem_wanted doublePerfect_ncard (n : ℕ) (hn : 4 ≤ n) :
       if n % 4 = 1 then
         (orderedFactorizationCount (n - 1) : ℤ) - orderedFactorizationCount ((n - 1) / 4)
       else orderedFactorizationCount (n - 1)
-
-/-- **Double-perfect partitions from perfect partitions.** Let $N > 3$. A multiset $\lambda$ of
-natural numbers is a double-perfect partition of $N$ of order $1$ if and only if there is a
-perfect partition $\beta$ of $N - 2$ such that either $1$ occurs exactly once in $\beta$ and
-$\lambda$ is $\beta$ with two more parts equal to $1$, or $2$ is not a part of $\beta$ and
-$\lambda$ is $\beta$ with one more part equal to $2$.
-
-Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
-Article A109, Proposition 2 (`integers-2025-A109-prop-2`). -/
-public theorem_wanted isDoublePerfect_one_iff (N : ℕ) (hN : 3 < N) (l : Multiset ℕ) :
-    IsDoublePerfectOfOrder 1 N l ↔ ∃ β, IsPerfectPartition (N - 2) β ∧
-      ((β.count 1 = 1 ∧ l = β + {1, 1}) ∨ (2 ∉ β ∧ l = β + {2}))
-
-/-- **Lee's two forms of double-perfect partitions.** For an integer $B$, an integer $k \ge 2$ and
-integers $q_3, \dots, q_k \ge 1$, write $T_B(q_3, \dots, q_k)$ for the parts
-$B^{q_3}, (B(q_3+1))^{q_4}, \dots, (B(q_3+1) \cdots (q_{k-1}+1))^{q_k}$ (no parts when $k = 2$).
-Let $N \ge 4$ and let $\lambda$ be a double-perfect partition of $N$ of order $1$. Then either
-$\lambda = (1^3, 2^{q_2}, T_{2(q_2+1)}(q_3, \dots, q_k))$ for some $q_2 > 1$, some $k \ge 2$ and
-some $q_3, \dots, q_k \ge 1$, or $\lambda = (1^{q_1}, 2, T_{q_1+1}(q_3, \dots, q_k))$ for some
-$q_1 \ge 2$, some $k \ge 2$ and some $q_3, \dots, q_k \ge 1$.
-
-The hypothesis $N \ge 4$ is needed, as for Lee's form of double-perfect partitions: $(1^3)$ is a
-double-perfect partition of $3$ of order $1$ of neither form.
-
-Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
-Article A109, Corollary 1 with displays (5), (6) (`integers-2025-A109-cor-1`). -/
-public theorem_wanted doublePerfect_lee_forms (N : ℕ) (hN : 4 ≤ N) (l : Multiset ℕ)
-    (hl : IsDoublePerfectOfOrder 1 N l) :
-    (∃ q₂ : ℕ, ∃ qs : List ℕ, 1 < q₂ ∧ (∀ q ∈ qs, 1 ≤ q) ∧
-      l = Multiset.replicate 3 1 + Multiset.replicate q₂ 2 +
-        (perfectPartitionOfFactorization (qs.map (· + 1))).map ((2 * (q₂ + 1)) * ·)) ∨
-    (∃ q₁ : ℕ, ∃ qs : List ℕ, 2 ≤ q₁ ∧ (∀ q ∈ qs, 1 ≤ q) ∧
-      l = Multiset.replicate q₁ 1 + {2} +
-        (perfectPartitionOfFactorization (qs.map (· + 1))).map ((q₁ + 1) * ·))
 
 /-- **Shapes of Type-A double-perfect partitions.** Let $r \ge 1$ and $N \ge 2(r+1)$. For a
 finite sequence $(a_1, \dots, a_k)$ write

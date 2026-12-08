@@ -5,3 +5,8 @@
 - [Diploid sweepstakes coalescents](diploid-sweepstakes-coalescents/README.md)
 - [Ξ-ancestral recombination graph](xi-ancestral-recombination-graph/README.md)
 - [Subsample and clade statistics of Ξ-coalescents](subsample-and-clade-statistics-of-xi-coalescents/README.md)
+- [Merged Count](merged-count.md)
+- [The transition matrix of the Poisson–Dirichlet(α, 0)-coalescent](transition-matrix.md)
+- [The potential offspring numbers](offspring-law.md)
+- [One generation given the potential offspring](sample-weight.md)
+- [The supercritical sampling model](supercritical-sampling.md)

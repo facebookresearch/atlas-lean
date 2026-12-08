@@ -117,9 +117,8 @@ lemma le_maxClusterSize {m : ℕ → ℕ → ℕ} {n i : ℕ} (hi : i ∈ range 
 def ClusterGrowth (m : ℕ → ℕ → ℕ) : Prop :=
   Tendsto (fun n => (maxClusterSize m n : ℝ) ^ 2 / totalSize m n) atTop (𝓝 0)
 
-/-- Balanced clusters of size `sₙ` satisfy the growth condition when `sₙ / n → 0`: cluster
-sizes may grow, as long as they grow slower than the number of clusters. (For `n ≥ 1`,
-`Mₙ² / Nₙ = sₙ / n`, so the converse also holds; only this direction is proved.) -/
+/-- **Balanced clusters satisfy the growth condition.** If every cluster in row $n$ has the same
+positive size $s_n$ and $s_n/n \to 0$, the cluster sizes satisfy $M_n^2/N_n \to 0$. -/
 theorem clusterGrowth_balanced (s : ℕ → ℕ) (hs : ∀ n, 0 < s n)
     (h : Tendsto (fun n => (s n : ℝ) / n) atTop (𝓝 0)) :
     ClusterGrowth (fun n _ => s n) := by
@@ -157,7 +156,8 @@ lemma maxClusterSize_dominantSizes (k : ℕ) : maxClusterSize dominantSizes (k +
   · simpa [dominantSizes] using
       le_maxClusterSize (m := dominantSizes) (n := k + 1) (i := 0) (by simp)
 
-/-- The dominant cluster violates the growth condition: `Mₙ² / Nₙ ≥ n / 2 → ∞`. -/
+/-- **A dominant cluster violates the growth condition.** For the cluster sizes with cluster $0$ of
+row $n$ of size $n$ and all others of size $1$, $M_n^2/N_n \not\to 0$. -/
 theorem not_clusterGrowth_dominantSizes : ¬ ClusterGrowth dominantSizes := by
   intro h
   obtain ⟨n, hlt, hn⟩ := ((h.eventually (gt_mem_nhds one_pos)).and
@@ -286,10 +286,12 @@ theorem lindeberg_of_bounded_cluster_growth (μ : Measure Ω) (U : ℕ → ℕ �
       _ ≤ ε * B n := hn.le
   simp [hzero]
 
-/-- **Triangular-array regime, CLT.** Rows of independent, mean-zero, measurable cluster scores
-with `|U n i| ≤ K · m n i`, normalized by the row standard deviation `Bₙ = √(rowVariance)`
-(not by `√n`). If the largest cluster is negligible, `K · Mₙ / Bₙ → 0`, then
-`∑_{i<n} U n i / Bₙ ⇒ N(0, 1)`. -/
+/-- **Triangular-array central limit theorem for cluster scores.** Let rows of cluster scores
+$U_{n,i}$, $i < n$, on a probability space be independent within rows, measurable, mean zero and
+bounded by $Km_{n,i}$ for some $K \ge 0$, with row variance $B_n^2$ eventually positive. If
+$KM_n/B_n \to 0$, where $M_n = \max_{i<n}m_{n,i}$ and
+$B_n = (\sum_{i<n}\mathbb{E}[U_{n,i}^2])^{1/2}$, then $\sum_{i<n}U_{n,i}/B_n$ converges in
+distribution to a standard normal variable. -/
 theorem triangular_cluster_clt {μ : Measure Ω} [IsProbabilityMeasure μ]
     (U : ℕ → ℕ → Ω → ℝ) (m : ℕ → ℕ → ℕ) {K : ℝ} (hK : 0 ≤ K)
     (hind : ∀ n, iIndepFun ((range n).restrict (U n)) μ)
@@ -332,10 +334,13 @@ theorem triangular_cluster_clt {μ : Measure Ω} [IsProbabilityMeasure μ]
   rw [e] at h
   exact h
 
-/-- **Triangular-array regime with the explicit growth condition.** If every observation
-carries at least `c > 0` units of variance (`c · m n i ≤ 𝔼[U n i²]`, e.g. independent or
-nonnegatively correlated residuals), clusters are nonempty and the largest cluster is
-`o(√Nₙ)` (`ClusterGrowth m`), then `∑_{i<n} U n i / Bₙ ⇒ N(0, 1)`. -/
+/-- **Cluster central limit theorem under the growth condition.** Let rows of cluster scores
+$U_{n,i}$, $i < n$, on a probability space be independent within rows, measurable, mean zero and
+bounded by $Km_{n,i}$ for some $K \ge 0$, with $\mathbb{E}[U_{n,i}^2] \ge c\,m_{n,i}$ for some
+$c > 0$ and nonempty clusters. If $M_n^2/N_n \to 0$, then $\sum_{i<n}U_{n,i}/B_n$ converges in
+distribution to a standard normal variable. Here $m_{n,i} \ge 1$ is the size of cluster $i$ of row
+$n$, $M_n = \max_{i<n}m_{n,i}$, $N_n = \sum_{i<n}m_{n,i}$ and
+$B_n = (\sum_{i<n}\mathbb{E}[U_{n,i}^2])^{1/2}$. -/
 theorem triangular_cluster_clt_of_growth {μ : Measure Ω} [IsProbabilityMeasure μ]
     (U : ℕ → ℕ → Ω → ℝ) (m : ℕ → ℕ → ℕ) {K c : ℝ} (hK : 0 ≤ K) (hc : 0 < c)
     (hind : ∀ n, iIndepFun ((range n).restrict (U n)) μ)
@@ -426,9 +431,12 @@ theorem lindeberg_tendsto_zero_of_mem {μ : Measure Ω} [IsProbabilityMeasure μ
     _ < b / 2 + b / 2 := by rw [hε2]; linarith
     _ = b := add_halves b
 
-/-- **A dominant cluster breaks Lindeberg.** If some cluster `k n` holds at least a share
-`δ > 0` of the normalized row variance for infinitely many `n` (`limsup` share `> 0`), the
-Lindeberg condition fails. -/
+/-- **A dominant entry breaks the Lindeberg condition.** On a probability space, if a triangular
+array $X_{n,k}$ of measurable square-integrable variables has entries $k_n < n$ with
+$\mathbb{E}[X_{n,k_n}^2] \ge \delta > 0$ for infinitely many $n$, then the Lindeberg condition in
+the form $\sum_{k<n}\mathbb{E}[X_{n,k}^2\,\mathbf{1}\{|X_{n,k}| > \varepsilon\}] \to 0$ for every
+$\varepsilon > 0$ (the condition `LindebergConditionTriangular`, with no normalization by the row
+variance) fails. -/
 theorem not_lindeberg_of_dominant_cluster {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → ℕ → Ω → ℝ) (hmeas : ∀ n, ∀ k ∈ range n, Measurable (X n k))
     (hint2 : ∀ n, ∀ k ∈ range n, Integrable (fun ω => (X n k ω) ^ 2) μ)
@@ -440,16 +448,23 @@ theorem not_lindeberg_of_dominant_cluster {μ : Measure Ω} [IsProbabilityMeasur
     (gt_mem_nhds hδ)).and_frequently hdom |>.exists
   linarith
 
-/-- **Growing dominant cluster, cluster-size form.** With sizes `dominantSizes` (cluster `0`
-of row `n` has size `n`, the rest size `1`) and cluster variance proportional to size,
-`𝔼[U n i²] = c · m n i`, cluster `0` keeps at least half of the row variance, so the normalized
-array `U n i / Bₙ` fails the Lindeberg condition. -/
+/-- **A growing dominant cluster breaks the Lindeberg condition.** On a probability space, for the
+cluster sizes with cluster $0$ of row $n$ of size $n$ and the others of size $1$, and measurable
+square-integrable cluster scores with $\mathbb{E}[U_{n,i}^2] = c\,m_{n,i}$, $c > 0$, the normalized
+array $U_{n,i}/B_n$ fails the Lindeberg condition. -/
 theorem not_lindeberg_dominantSizes {μ : Measure Ω} [IsProbabilityMeasure μ]
     (U : ℕ → ℕ → Ω → ℝ) {c : ℝ} (hc : 0 < c)
     (hmeas : ∀ n, ∀ i ∈ range n, Measurable (U n i))
-    (hint2 : ∀ n, ∀ i ∈ range n, Integrable (fun ω => (U n i ω) ^ 2) μ)
     (hvar : ∀ n, ∀ i ∈ range n, ∫ ω, (U n i ω) ^ 2 ∂μ = c * dominantSizes n i) :
     ¬ LindebergConditionTriangular (fun n i ω => U n i ω / √(rowVariance U μ n)) μ := by
+  have hint2 : ∀ n, ∀ i ∈ range n, Integrable (fun ω => (U n i ω) ^ 2) μ := fun n i hi => by
+    by_contra h
+    have hd : 0 < dominantSizes n i := by
+      unfold dominantSizes; split_ifs with h0
+      exacts [mem_range.1 (h0 ▸ hi), one_pos]
+    have := hvar n i hi
+    rw [integral_undef h] at this
+    linarith [mul_pos hc (Nat.cast_pos.2 hd : (0 : ℝ) < dominantSizes n i)]
   have hV : ∀ n, rowVariance U μ n = c * totalSize dominantSizes n := by
     intro n
     rw [rowVariance, totalSize, Nat.cast_sum, mul_sum]
@@ -469,7 +484,8 @@ theorem not_lindeberg_dominantSizes {μ : Measure Ω} [IsProbabilityMeasure μ]
 
 /-! ### Boundary case: no estimating-equation root -/
 
-/-- Logistic mean function `g(β) = e^β / (1 + e^β)`, with values in `(0, 1)`. -/
+/-- **Logistic mean function.** The logistic mean function is $g(\beta) = e^\beta/(1 + e^\beta)$,
+the logistic sigmoid. -/
 noncomputable def logisticMean (β : ℝ) : ℝ := Real.exp β / (1 + Real.exp β)
 
 lemma logisticMean_lt_one (β : ℝ) : logisticMean β < 1 :=
@@ -480,9 +496,10 @@ trials, `Ψₙ(β) = ∑_{i<n} (S i - m i · g(β))`. -/
 noncomputable def binaryEE (S : ℕ → ℝ) (m : ℕ → ℕ) (n : ℕ) (β : ℝ) : ℝ :=
   ∑ i ∈ range n, (S i - m i * logisticMean β)
 
-/-- **No root.** If every observation is a success (`S i = m i`) and some cluster is
-nonempty, the binary cluster estimating function is strictly positive, so it has no zero and no
-root-defined estimator exists. -/
+/-- **An all-success sample has no estimating-equation root.** If $S_i = m_i$ for every $i < n$ and
+$m_i > 0$ for some $i < n$, then $\sum_{i<n}(S_i - m_ig(\beta)) \ne 0$ for every $\beta$, where
+$g(\beta) = e^\beta/(1+e^\beta)$ is the logistic mean, so the binary estimating equation has no
+root. -/
 theorem binaryEE_no_root {S : ℕ → ℝ} {m : ℕ → ℕ} {n : ℕ} (hall : ∀ i ∈ range n, S i = m i)
     (hne : ∃ i ∈ range n, 0 < m i) (β : ℝ) : binaryEE S m n β ≠ 0 := by
   refine (sum_pos' (fun i hi => ?_) ?_).ne'

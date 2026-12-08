@@ -209,4 +209,64 @@ public theorem wythoffMex_floor_goldenRatio (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
       push_cast
       omega
 
+/-- **Structure of the mex sequences of $K^\ell$.** Let $\ell \ge 1$. Let $a_n$ be the least
+natural number $m > \ell$ with $m \ne a_i$ and $m \ne b_i$ for all $i < n$, where
+$b_i = a_i + i + \ell + 1$ (the mex sequences of the game $K^\ell$). Then $(a_n)$ and $(b_n)$
+are strictly increasing; a natural number $j$ satisfies $j > \ell$ if and only if $j = a_n$ or
+$j = b_n$ for some $n$; $a_n \ne b_m$ for all $n$ and $m$; every $j > \ell$ equals $b_n - a_n$
+for exactly one $n$; and for every $n$, $a_{n+1} - a_n \in \{1, 2\}$,
+$b_{n+1} - b_n \in \{2, 3\}$ and $b_{n+1} - b_n = (a_{n+1} - a_n) + 1$.
+
+Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
+or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
+Lemma 18 (`jis-2026-26.1.6-lem-18`). -/
+public theorem wythoffMex_properties (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
+    StrictMono (wythoffMexA ℓ) ∧ StrictMono (wythoffMexB ℓ) ∧
+    (∀ j, ℓ < j ↔ (∃ n, wythoffMexA ℓ n = j) ∨ ∃ n, wythoffMexB ℓ n = j) ∧
+    (∀ n m, wythoffMexA ℓ n ≠ wythoffMexB ℓ m) ∧
+    (∀ j, ℓ < j → ∃! n, j = wythoffMexB ℓ n - wythoffMexA ℓ n) ∧
+    (∀ n, wythoffMexA ℓ (n + 1) - wythoffMexA ℓ n ∈ ({1, 2} : Set ℕ) ∧
+      wythoffMexB ℓ (n + 1) - wythoffMexB ℓ n ∈ ({2, 3} : Set ℕ) ∧
+      wythoffMexB ℓ (n + 1) - wythoffMexB ℓ n =
+        wythoffMexA ℓ (n + 1) - wythoffMexA ℓ n + 1) := by
+  have ha := wythoffMex_floor_goldenRatio.mex_strictMono ℓ
+  have hb (n : ℕ) : wythoffMexB ℓ n = wythoffMexA ℓ n + n + ℓ + 1 := rfl
+  have cover (j : ℕ) (hj : ℓ < j) :
+      (∃ n, wythoffMexA ℓ n = j) ∨ ∃ n, wythoffMexB ℓ n = j := by
+    by_contra! h
+    have hbound := (wythoffMex_floor_goldenRatio.mex_spec ℓ (j + 1)).2.2 j hj
+      fun i _ => ⟨(h.1 i).symm, (h.2 i).symm⟩
+    exact (Nat.not_succ_le_self j) ((ha.id_le (j + 1)).trans hbound)
+  refine ⟨ha, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i j hij
+    have := wythoffMex_floor_goldenRatio.companion_spacing ℓ hij
+    omega
+  · intro j
+    refine ⟨cover j, ?_⟩
+    rintro (⟨n, rfl⟩ | ⟨n, rfl⟩)
+    · exact (wythoffMex_floor_goldenRatio.mex_spec ℓ n).1
+    · have := (wythoffMex_floor_goldenRatio.mex_spec ℓ n).1
+      rw [hb]
+      omega
+  · intro n m
+    rcases lt_or_ge m n with h | h
+    · exact ((wythoffMex_floor_goldenRatio.mex_spec ℓ n).2.1 m h).2
+    · have hle := ha.monotone h
+      rw [hb]
+      omega
+  · intro j hj
+    refine ⟨j - (ℓ + 1), ?_, ?_⟩
+    · change j = wythoffMexB ℓ (j - (ℓ + 1)) - wythoffMexA ℓ (j - (ℓ + 1))
+      rw [hb]
+      omega
+    · intro n hn
+      change j = wythoffMexB ℓ n - wythoffMexA ℓ n at hn
+      rw [hb] at hn
+      omega
+  · intro n
+    obtain ⟨k, hk, _, _, hhi, hlo⟩ := wythoffMex_floor_goldenRatio.mex_count ℓ hℓ n
+    have hnext := wythoffMex_floor_goldenRatio.mex_succ ℓ n k hk hlo hhi
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, hb]
+    split_ifs at hnext <;> omega
+
 end MetaMathlibExt

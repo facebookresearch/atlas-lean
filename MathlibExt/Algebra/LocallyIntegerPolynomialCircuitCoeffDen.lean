@@ -24,15 +24,18 @@ public import MathlibExt.Data.Nat.ProgressionIntersection
 The top interpolation coefficient of a circuit has a nontrivial denominator that divides
 all differences of its nodes. A function `f : ℤ → ℤ` that is locally integer polynomial on
 both of two intersecting arithmetic progressions with nonnegative starts and positive steps
-is also locally integer polynomial on their union.
+is also locally integer polynomial on their union. On a subset of the integers with finite
+complement, a function is locally integer polynomial if and only if each point has a cofinite
+neighborhood within that subset on which the function is locally integer polynomial.
 
 ## References
 
 - Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
-  https://doi.org/10.5281/zenodo.15283731. The circuit statement is Lemma 7 (p. 11). The gluing
-  statement is Corollary 6 (p. 15), using Lemma 9 (p. 15) and the two-set argument in the proof of
-  Theorem 9 (p. 13), with the exchange formula from Lemma 6 (p. 11) and the integrality of
-  low-degree interpolants from Lemma 2.
+  pp. 1–16, https://doi.org/10.5281/zenodo.15283731. The circuit statement is Lemma 7 (p. 11).
+  Corollary 6 (p. 15) uses Lemma 9 (p. 15); the integer-cofinite case of Corollary 4 (p. 14)
+  uses the fact that every infinite progression meets every cofinite set infinitely often.
+  Both gluing results use the two-set argument in the proof of Theorem 9 (p. 13), with the
+  exchange formula from Lemma 6 (p. 11) and integrality of low-degree interpolants from Lemma 2.
 -/
 
 open Polynomial
@@ -195,9 +198,15 @@ private theorem topCoeff_integral_of_replacement (f : ℤ → ℤ) (Y : Finset �
   apply mul_right_cancel₀ (sub_ne_zero.mpr (Int.cast_injective.ne hab : (a : ℚ) ≠ b))
   linear_combination hAB - hAW + hBW
 
--- The two-set gluing argument. Replacing an exclusive node by a common node lowers the
--- number of nodes outside the intersection, even though the total number does not change.
-private theorem lip_union_of_infinite_progression_intersections {U V : Set ℤ} (f : ℤ → ℤ)
+/-- **Gluing locally integer polynomial functions on two sets.** Let $U,V \subseteq \mathbb{Z}$
+and let $f : \mathbb{Z} \to \mathbb{Z}$ be locally integer polynomial on each set. Suppose that
+for every $a \in U$ and $b \in V$ with $a \ne b$, the intersection $U \cap V$ contains infinitely
+many points of the progression $a+(b-a)\mathbb{Z}$. Then $f$ is locally integer polynomial on
+$U \cup V$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
+the two-set argument in the proof of Theorem 9 (p. 13). -/
+public theorem lip_union_of_infinite_progression_intersections {U V : Set ℤ} (f : ℤ → ℤ)
     (hU : U.domRestrict f ∈ lipSubring U) (hV : V.domRestrict f ∈ lipSubring V)
     (hUV : ∀ a ∈ U, ∀ b ∈ V, a ≠ b →
       (U ∩ V ∩ {w | ∃ m : ℤ, w = a + (b - a) * m}).Infinite) :
@@ -323,5 +332,59 @@ public theorem lip_union_natProgression (a₁ a₂ d₁ d₂ : ℕ) (hd₁ : 0 <
     rw [min_eq_right hab.le, max_eq_left hab.le] at hwn
     rw [hwn, Nat.cast_add, Nat.cast_mul, Nat.cast_sub hab.le]
     ring
+
+/-- **Locally integer polynomial functions on cofinite subsets of the integers.** Let
+$U \subseteq \mathbb{Z}$ have finite complement, let $f : \mathbb{Z} \to \mathbb{Z}$, and for
+$S \subseteq \mathbb{Z}$ write $\mathrm{LIP}(S)$ for the ring of locally integer polynomial (LIP)
+functions $S \to \mathbb{Z}$. Then the restriction of $f$ to $U$ lies in $\mathrm{LIP}(U)$ if and
+only if every $a \in U$ lies in some $W \subseteq U$ with finite complement in $\mathbb{Z}$ such
+that the restriction of $f$ to $W$ lies in $\mathrm{LIP}(W)$.
+
+In the cofinite topology on $\mathbb{Z}$ the nonempty open sets are the sets with finite
+complement, so this says that a function which is LIP on an open neighbourhood of each point of
+a nonempty open set $U$ is LIP on $U$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
+Article A41, Corollary 4 (`integers-2025-A41-cor-4`). -/
+public theorem lip_sheaf_cofinite_int (U : Set ℤ) (hU : Uᶜ.Finite) (f : ℤ → ℤ) :
+    (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧ Wᶜ.Finite ∧ W.domRestrict f ∈ lipSubring W) ↔
+      U.domRestrict f ∈ lipSubring U := by
+  classical
+  constructor
+  · intro h
+    rw [mem_lipSubring_iff]
+    intro S
+    have hUne : U.Nonempty := (by simpa using hU.infinite_compl : U.Infinite).nonempty
+    obtain ⟨a, ha⟩ := hUne
+    obtain ⟨W₀, _, _, hW₀fin, hW₀lip⟩ := h a ha
+    have cover (T : Finset U) : ∃ W : Set ℤ, Wᶜ.Finite ∧
+        W.domRestrict f ∈ lipSubring W ∧ ∀ x ∈ T, (x : ℤ) ∈ W := by
+      induction T using Finset.induction_on with
+      | empty => exact ⟨W₀, hW₀fin, hW₀lip, by simp⟩
+      | insert x T _ ih =>
+        obtain ⟨V, hVfin, hVlip, hVT⟩ := ih
+        obtain ⟨W, _, hxW, hWfin, hWlip⟩ := h x x.property
+        have hVW : (V ∪ W)ᶜ.Finite :=
+          hVfin.subset (Set.compl_subset_compl.mpr Set.subset_union_left)
+        refine ⟨V ∪ W, hVW, lip_union_of_infinite_progression_intersections f hVlip hWlip ?_, ?_⟩
+        · intro b _ c _ hbc
+          have hinj : Function.Injective (fun n : ℤ => b + (c - b) * n) :=
+            fun _ _ hEq => mul_left_cancel₀ (sub_ne_zero.mpr hbc.symm) (add_left_cancel hEq)
+          refine ((Set.infinite_range_of_injective hinj).sdiff (hVfin.union hWfin)).mono ?_
+          rintro _ ⟨⟨n, rfl⟩, hn⟩
+          have hmem := not_or.mp hn
+          exact ⟨⟨not_not.mp hmem.1, not_not.mp hmem.2⟩, n, rfl⟩
+        · intro y hy
+          rcases Finset.mem_insert.mp hy with rfl | hy
+          · exact Or.inr hxW
+          · exact Or.inl (hVT y hy)
+    obtain ⟨W, _, hWlip, hWS⟩ := cover S
+    let e : {x // x ∈ S} ↪ W :=
+      ⟨fun x => ⟨(x.val : ℤ), hWS x.val x.property⟩,
+        fun _ _ hEq => Subtype.ext (Subtype.ext (congrArg (fun z : W => (z : ℤ)) hEq))⟩
+    obtain ⟨p, hp⟩ := mem_lipSubring_iff.mp hWlip (S.attach.map e)
+    exact ⟨p, fun x hx => hp (e ⟨x, hx⟩) (Finset.mem_map_of_mem _ (Finset.mem_attach _ _))⟩
+  · intro h a ha
+    exact ⟨U, Set.Subset.rfl, ha, hU, h⟩
 
 end MetaMathlibExt

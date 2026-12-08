@@ -338,6 +338,22 @@ private lemma suffix_take_add_one_iff {pattern consumed : List α} {x : α} {k :
   · rintro ⟨hsuffix, heq⟩
     obtain ⟨head, rfl⟩ := List.suffix_iff_exists_append_eq.mp hsuffix
     exact ⟨head, by simp only [List.append_assoc, heq]⟩
+/-- Suppose every prefix of `pattern` that is a suffix of `consumed ++ [x]` has length at most
+`C`, and every prefix of length `r < pattern.length` with `r + 1 ≤ C` that is a suffix of
+`consumed` has length at most `B`. Then every prefix of `pattern` that is a suffix of
+`consumed ++ [x]` has length at most `B + 1`. -/
+private lemma take_suffix_append_le_succ {pattern consumed : List α} {x : α} {C B : Nat}
+    (hC : ∀ k, k ≤ pattern.length → (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ C)
+    (hB : ∀ r, r < pattern.length → r + 1 ≤ C → (pattern.take r).IsSuffix consumed → r ≤ B) :
+    ∀ k, k ≤ pattern.length → (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ B + 1 := by
+  intro k hk hsuffix
+  by_cases hkzero : k = 0
+  · omega
+  · obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkzero
+    have hrLength : r < pattern.length := by omega
+    have hrSuffix := (suffix_take_add_one_iff (k := r) hrLength).mp hsuffix |>.1
+    have hrBound := hB r hrLength (hC (r + 1) hk hsuffix) hrSuffix
+    omega
 private lemma step_spec_aux [BEq α] [LawfulBEq α]
     {pattern consumed : List α} {table : Array.PrefixTable α} (x : α)
     (htable : IsPrefixTable pattern table) (state : Fin (table.size + 1))
@@ -355,95 +371,52 @@ private lemma step_spec_aux [BEq α] [LawfulBEq α]
       subst stateValue
       obtain ⟨htableSize, hsymbols, hfailures⟩ := htable
       rw [Array.PrefixTable.step.eq_def]
-      by_cases hsize : state < table.size
-      · simp only [hsize, ↓reduceDIte]
+      by_cases hmatch : ∃ hsize : state < table.size, (x == table.toArray[state].1) = true
+      · obtain ⟨hsize, heq⟩ := hmatch
+        simp only [hsize, heq, ↓reduceDIte, ite_true]
         have hentry := prefixTable_get_fst htableSize hsymbols state hsize
-        by_cases heq : (x == table.toArray[state].1) = true
-        · simp only [heq, ite_true]
-          have hx : x = pattern[state] := (beq_iff_eq.mp heq).trans hentry
+        have hx : x = pattern[state] := (beq_iff_eq.mp heq).trans hentry
+        constructor
+        · rw [List.take_succ_eq_append_getElem (by omega), ← hx]
+          exact List.suffix_append_self_iff.2 hsuffix
+        · intro k hk hsuffix'
+          exact hupper k hk hsuffix'
+      have hcandidate : ∀ k, k ≤ pattern.length →
+          (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ state := by
+        intro k hk hsuffix'
+        have hle := hupper k hk hsuffix'
+        change k ≤ state + 1 at hle
+        by_contra hnot
+        have hkeq : k = state + 1 := by omega
+        subst k
+        have hsize : state < table.size := by omega
+        have hentry := prefixTable_get_fst htableSize hsymbols state hsize
+        have hparts := (suffix_take_add_one_iff (k := state) (by omega)).mp hsuffix'
+        exact hmatch ⟨hsize, beq_iff_eq.mpr (hparts.2.symm.trans hentry.symm)⟩
+      simp +contextual only [not_exists.mp hmatch, Bool.false_eq_true, ↓reduceIte,
+        dite_eq_ite, ite_self]
+      cases state with
+      | zero =>
           constructor
-          · rw [List.take_succ_eq_append_getElem (by omega), ← hx]
-            exact List.suffix_append_self_iff.2 hsuffix
-          · intro k hk hsuffix'
-            exact hupper k hk hsuffix'
-        · simp only [heq, Bool.false_eq_true, ↓reduceIte]
-          have hcandidate : ∀ k, k ≤ pattern.length →
-              (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ state := by
-            intro k hk hsuffix'
-            have hle := hupper k hk hsuffix'
-            change k ≤ state + 1 at hle
-            by_contra hnot
-            have hkeq : k = state + 1 := by omega
-            subst k
-            have hparts := (suffix_take_add_one_iff (k := state) (by omega)).mp hsuffix'
-            exact heq (beq_iff_eq.mpr (hparts.2.symm.trans hentry.symm))
-          cases state with
-          | zero =>
-              constructor
-              · simp
-              · exact hcandidate
-          | succ q =>
-              have hindex : q < table.size := Nat.lt_of_succ_lt_succ hstateSize
-              let failure := table.toArray[q].2
-              have hfailureLt : failure < q + 1 :=
-                Nat.lt_succ_of_le (table.valid hindex)
-              have hfailureSpec := hfailures q hindex
-              have hfailureSuffix : (pattern.take failure).IsSuffix consumed :=
-                hfailureSpec.2.1.trans (by simpa using hsuffix)
-              have hfailureUpper : ∀ k, k ≤ pattern.length →
-                  (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ failure + 1 := by
-                intro k hk hsuffix'
-                have hkState := hcandidate k hk hsuffix'
-                by_cases hkzero : k = 0
-                · omega
-                · obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkzero
-                  have hrLength : r < pattern.length := by omega
-                  have hrSuffix :=
-                    (suffix_take_add_one_iff (k := r) hrLength).mp hsuffix' |>.1
-                  have hrTake : (pattern.take r).IsSuffix (pattern.take (q + 1)) := by
-                    apply List.suffix_of_suffix_length_le hrSuffix (by simpa using hsuffix)
-                    simp only [List.length_take]
-                    omega
-                  have hrFailure := hfailureSpec.2.2 r (by omega) hrTake
-                  omega
-              exact ih failure hfailureLt ⟨failure, hfailureLt.trans hstateSize⟩
-                hfailureSuffix hfailureUpper rfl
-      · simp only [hsize, ↓reduceDIte]
-        have hcandidate : ∀ k, k ≤ pattern.length →
-            (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ state := by
-          intro k hk _
-          omega
-        cases state with
-        | zero =>
-            constructor
-            · simp
-            · exact hcandidate
-        | succ q =>
-            have hindex : q < table.size := Nat.lt_of_succ_lt_succ hstateSize
-            let failure := table.toArray[q].2
-            have hfailureLt : failure < q + 1 :=
-              Nat.lt_succ_of_le (table.valid hindex)
-            have hfailureSpec := hfailures q hindex
-            have hfailureSuffix : (pattern.take failure).IsSuffix consumed :=
-              hfailureSpec.2.1.trans (by simpa using hsuffix)
-            have hfailureUpper : ∀ k, k ≤ pattern.length →
-                (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ failure + 1 := by
-              intro k hk hsuffix'
-              have hkState := hcandidate k hk hsuffix'
-              by_cases hkzero : k = 0
-              · omega
-              · obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkzero
-                have hrLength : r < pattern.length := by omega
-                have hrSuffix :=
-                  (suffix_take_add_one_iff (k := r) hrLength).mp hsuffix' |>.1
-                have hrTake : (pattern.take r).IsSuffix (pattern.take (q + 1)) := by
-                  apply List.suffix_of_suffix_length_le hrSuffix (by simpa using hsuffix)
-                  simp only [List.length_take]
-                  omega
-                have hrFailure := hfailureSpec.2.2 r (by omega) hrTake
+          · simp
+          · exact hcandidate
+      | succ q =>
+          have hindex : q < table.size := Nat.lt_of_succ_lt_succ hstateSize
+          let failure := table.toArray[q].2
+          have hfailureLt : failure < q + 1 :=
+            Nat.lt_succ_of_le (table.valid hindex)
+          have hfailureSpec := hfailures q hindex
+          have hfailureSuffix : (pattern.take failure).IsSuffix consumed :=
+            hfailureSpec.2.1.trans (by simpa using hsuffix)
+          have hfailureUpper := take_suffix_append_le_succ (B := failure) hcandidate
+            (fun r _ hrq hrSuffix => by
+              have hrTake : (pattern.take r).IsSuffix (pattern.take (q + 1)) := by
+                apply List.suffix_of_suffix_length_le hrSuffix (by simpa using hsuffix)
+                simp only [List.length_take]
                 omega
-            exact ih failure hfailureLt ⟨failure, hfailureLt.trans hstateSize⟩
-              hfailureSuffix hfailureUpper rfl
+              exact hfailureSpec.2.2 r (by omega) hrTake)
+          exact ih failure hfailureLt ⟨failure, hfailureLt.trans hstateSize⟩
+            hfailureSuffix hfailureUpper rfl
 private lemma step_spec [BEq α] [LawfulBEq α]
     {pattern consumed : List α} {table : Array.PrefixTable α}
     (htable : IsPrefixTable pattern table) (x : α)
@@ -458,15 +431,9 @@ private lemma step_spec [BEq α] [LawfulBEq α]
       ∀ k, k ≤ pattern.length →
         (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ next.val := by
   have hupper : ∀ k, k ≤ pattern.length →
-      (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ state.val + 1 := by
-    intro k hk hsuffix
-    by_cases hkzero : k = 0
-    · omega
-    · obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkzero
-      have hrLength : r < pattern.length := by omega
-      have hrSuffix := (suffix_take_add_one_iff (k := r) hrLength).mp hsuffix |>.1
-      have hrState := hstate.2.2 r (by omega) hrSuffix
-      omega
+      (pattern.take k).IsSuffix (consumed ++ [x]) → k ≤ state.val + 1 :=
+    take_suffix_append_le_succ (C := pattern.length) (fun _ hk _ => hk)
+      (fun r hr _ hrSuffix => hstate.2.2 r hr.le hrSuffix)
   have hstep := step_spec_aux x htable state hstate.2.1 hupper
   have hnext := (table.step x state).isLt
   have htableSize : table.size = pattern.length := htable.1
@@ -483,16 +450,8 @@ private lemma isPrefixTable_extend [BEq α] [LawfulBEq α]
     (htable : IsPrefixTable pattern table) :
     IsPrefixTable (pattern ++ [x]) (table.extend x) := by
   obtain ⟨htableSize, hsymbols, hfailures⟩ := htable
-  have hextendSize : (table.extend x).size = table.size + 1 := by
-    change (table.toArray.push _).size = table.toArray.size + 1
-    exact Array.size_push _
-  have hextendSymbols :
-      (table.extend x).toArray.toList.map Prod.fst =
-        table.toArray.toList.map Prod.fst ++ [x] := by
-    change (table.toArray.push _).toList.map Prod.fst = _
-    rw [Array.toList_push, List.map_append]
-    rfl
-  refine ⟨by simp [hextendSize, htableSize], by simpa [hsymbols] using hextendSymbols, ?_⟩
+  refine ⟨by simp [prefixTable_extend_size, htableSize],
+    by simpa [hsymbols] using prefixTable_extend_symbols table x, ?_⟩
   intro q hq
   by_cases hqOld : q < table.size
   · have hfailure := hfailures q hqOld
@@ -513,7 +472,9 @@ private lemma isPrefixTable_extend [BEq α] [LawfulBEq α]
       rw [List.take_append_of_le_length (by omega),
         List.take_append_of_le_length (by omega)] at hsuffix
       exact hfailure.2.2 k hk hsuffix
-  · have hqEq : q = table.size := by omega
+  · have hqEq : q = table.size := by
+      rw [prefixTable_extend_size] at hq
+      omega
     subst q
     let state : Fin (table.size + 1) := ⟨table.size, Nat.lt_succ_self _⟩
     have hstate : state.val ≤ pattern.length ∧

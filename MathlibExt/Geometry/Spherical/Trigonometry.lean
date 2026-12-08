@@ -419,6 +419,16 @@ private theorem cos_c_eq_div_of_angles (T : SphericalTriangle) :
     Real.cos_pi_sub, Real.sin_pi_sub, Real.sin_pi_sub] at h
   convert congrArg Neg.neg h using 1 <;> ring
 
+/-- For a spherical triangle `T`, the cyclic forms of `cos_gamma_eq_div` at the vertices
+`x` and `y`: `cos α = (cos a - cos b cos c) / (sin b sin c)` and
+`cos β = (cos b - cos c cos a) / (sin c sin a)`. -/
+private lemma cos_alpha_beta_eq_div (T : SphericalTriangle) :
+    Real.cos T.alpha = (Real.cos T.a - Real.cos T.b * Real.cos T.c) /
+      (Real.sin T.b * Real.sin T.c) ∧
+    Real.cos T.beta = (Real.cos T.b - Real.cos T.c * Real.cos T.a) /
+      (Real.sin T.c * Real.sin T.a) :=
+  ⟨cos_gamma_eq_div T.cycle, cos_gamma_eq_div T.cycle.cycle⟩
+
 private theorem law_of_cosines (T : SphericalTriangle) :
     Real.cos T.a = Real.cos T.b * Real.cos T.c +
       Real.sin T.b * Real.sin T.c * Real.cos T.alpha ∧
@@ -427,17 +437,22 @@ private theorem law_of_cosines (T : SphericalTriangle) :
     Real.cos T.c = Real.cos T.a * Real.cos T.b +
       Real.sin T.a * Real.sin T.b * Real.cos T.gamma := by
   have hc := cos_gamma_eq_div T
-  have ha := cos_gamma_eq_div T.cycle
-  have hb := cos_gamma_eq_div T.cycle.cycle
-  change Real.cos T.alpha = (Real.cos T.a - Real.cos T.b * Real.cos T.c) /
-    (Real.sin T.b * Real.sin T.c) at ha
-  change Real.cos T.beta = (Real.cos T.b - Real.cos T.c * Real.cos T.a) /
-    (Real.sin T.c * Real.sin T.a) at hb
+  obtain ⟨ha, hb⟩ := cos_alpha_beta_eq_div T
   obtain ⟨sa, sb, sc, _⟩ := sin_pos T
   have hc' := (eq_div_iff (mul_ne_zero (ne_of_gt sa) (ne_of_gt sb))).mp hc
   have ha' := (eq_div_iff (mul_ne_zero (ne_of_gt sb) (ne_of_gt sc))).mp ha
   have hb' := (eq_div_iff (mul_ne_zero (ne_of_gt sc) (ne_of_gt sa))).mp hb
   exact ⟨by nlinarith [ha'], by nlinarith [hb'], by nlinarith [hc']⟩
+
+/-- For a spherical triangle `T`, the cyclic forms of `cos_c_eq_div_of_angles` for the
+sides `a` and `b`: `cos a = (cos β cos γ + cos α) / (sin β sin γ)` and
+`cos b = (cos γ cos α + cos β) / (sin γ sin α)`. -/
+private lemma cos_a_b_eq_div_of_angles (T : SphericalTriangle) :
+    Real.cos T.a = (Real.cos T.beta * Real.cos T.gamma + Real.cos T.alpha) /
+      (Real.sin T.beta * Real.sin T.gamma) ∧
+    Real.cos T.b = (Real.cos T.gamma * Real.cos T.alpha + Real.cos T.beta) /
+      (Real.sin T.gamma * Real.sin T.alpha) :=
+  ⟨cos_c_eq_div_of_angles T.cycle, cos_c_eq_div_of_angles T.cycle.cycle⟩
 
 private theorem dual_law_of_cosines (T : SphericalTriangle) :
     Real.cos T.alpha = -Real.cos T.beta * Real.cos T.gamma +
@@ -447,12 +462,7 @@ private theorem dual_law_of_cosines (T : SphericalTriangle) :
     Real.cos T.gamma = -Real.cos T.alpha * Real.cos T.beta +
       Real.sin T.alpha * Real.sin T.beta * Real.cos T.c := by
   have hc := cos_c_eq_div_of_angles T
-  have ha := cos_c_eq_div_of_angles T.cycle
-  have hb := cos_c_eq_div_of_angles T.cycle.cycle
-  change Real.cos T.a = (Real.cos T.beta * Real.cos T.gamma + Real.cos T.alpha) /
-    (Real.sin T.beta * Real.sin T.gamma) at ha
-  change Real.cos T.b = (Real.cos T.gamma * Real.cos T.alpha + Real.cos T.beta) /
-    (Real.sin T.gamma * Real.sin T.alpha) at hb
+  obtain ⟨ha, hb⟩ := cos_a_b_eq_div_of_angles T
   obtain ⟨_, _, _, sa, sb, sc⟩ := sin_pos T
   have hc' := (eq_div_iff (mul_ne_zero (ne_of_gt sa) (ne_of_gt sb))).mp hc
   have ha' := (eq_div_iff (mul_ne_zero (ne_of_gt sb) (ne_of_gt sc))).mp ha
@@ -597,12 +607,7 @@ private lemma cos_alpha_sub_cos_beta (T : SphericalTriangle) :
     (Real.cos T.alpha - Real.cos T.beta) * (Real.sin T.a * Real.sin T.b * Real.sin T.c) =
       Real.sin (T.a - T.b) * (Real.cos (T.a + T.b) - Real.cos T.c) := by
   obtain ⟨sa, sb, sc, -⟩ := sin_pos T
-  have ca := cos_gamma_eq_div T.cycle
-  have cb := cos_gamma_eq_div T.cycle.cycle
-  change Real.cos T.alpha = (Real.cos T.a - Real.cos T.b * Real.cos T.c) /
-    (Real.sin T.b * Real.sin T.c) at ca
-  change Real.cos T.beta = (Real.cos T.b - Real.cos T.c * Real.cos T.a) /
-    (Real.sin T.c * Real.sin T.a) at cb
+  obtain ⟨ca, cb⟩ := cos_alpha_beta_eq_div T
   have hα : Real.cos T.alpha * (Real.sin T.b * Real.sin T.c) =
       Real.cos T.a - Real.cos T.b * Real.cos T.c := by
     rw [ca]; field_simp
@@ -707,20 +712,10 @@ theorem angles_lt_iff_sides_lt_of_gamma_eq_pi_div_two (T : SphericalTriangle)
 /-- A spherical triangle is equilateral if and only if it is equiangular. -/
 theorem sides_eq_iff_angles_eq (T : SphericalTriangle) :
     (T.a = T.b ∧ T.b = T.c) ↔ (T.alpha = T.beta ∧ T.beta = T.gamma) := by
-  have ca := cos_gamma_eq_div T.cycle
-  have cb := cos_gamma_eq_div T.cycle.cycle
+  obtain ⟨ca, cb⟩ := cos_alpha_beta_eq_div T
   have cc := cos_gamma_eq_div T
-  change Real.cos T.alpha = (Real.cos T.a - Real.cos T.b * Real.cos T.c) /
-    (Real.sin T.b * Real.sin T.c) at ca
-  change Real.cos T.beta = (Real.cos T.b - Real.cos T.c * Real.cos T.a) /
-    (Real.sin T.c * Real.sin T.a) at cb
-  have sa := cos_c_eq_div_of_angles T.cycle
-  have sb := cos_c_eq_div_of_angles T.cycle.cycle
+  obtain ⟨sa, sb⟩ := cos_a_b_eq_div_of_angles T
   have sc := cos_c_eq_div_of_angles T
-  change Real.cos T.a = (Real.cos T.beta * Real.cos T.gamma + Real.cos T.alpha) /
-    (Real.sin T.beta * Real.sin T.gamma) at sa
-  change Real.cos T.b = (Real.cos T.gamma * Real.cos T.alpha + Real.cos T.beta) /
-    (Real.sin T.gamma * Real.sin T.alpha) at sb
   constructor
   · rintro ⟨hab, hbc⟩
     rw [hab, hbc] at ca cb cc
@@ -909,21 +904,9 @@ private lemma angles_determine_sides (T U : SphericalTriangle)
   have hc : Real.cos T.c = Real.cos U.c := by
     rw [cos_c_eq_div_of_angles T, cos_c_eq_div_of_angles U, hα, hβ, hγ]
   have ha : Real.cos T.a = Real.cos U.a := by
-    have ht := cos_c_eq_div_of_angles T.cycle
-    have hu := cos_c_eq_div_of_angles U.cycle
-    change Real.cos T.a = (Real.cos T.beta * Real.cos T.gamma + Real.cos T.alpha) /
-      (Real.sin T.beta * Real.sin T.gamma) at ht
-    change Real.cos U.a = (Real.cos U.beta * Real.cos U.gamma + Real.cos U.alpha) /
-      (Real.sin U.beta * Real.sin U.gamma) at hu
-    rw [ht, hu, hα, hβ, hγ]
+    rw [(cos_a_b_eq_div_of_angles T).1, (cos_a_b_eq_div_of_angles U).1, hα, hβ, hγ]
   have hb : Real.cos T.b = Real.cos U.b := by
-    have ht := cos_c_eq_div_of_angles T.cycle.cycle
-    have hu := cos_c_eq_div_of_angles U.cycle.cycle
-    change Real.cos T.b = (Real.cos T.gamma * Real.cos T.alpha + Real.cos T.beta) /
-      (Real.sin T.gamma * Real.sin T.alpha) at ht
-    change Real.cos U.b = (Real.cos U.gamma * Real.cos U.alpha + Real.cos U.beta) /
-      (Real.sin U.gamma * Real.sin U.alpha) at hu
-    rw [ht, hu, hα, hβ, hγ]
+    rw [(cos_a_b_eq_div_of_angles T).2, (cos_a_b_eq_div_of_angles U).2, hα, hβ, hγ]
   exact ⟨Real.injOn_cos (side_mem_Icc _ _) (side_mem_Icc _ _) ha,
     Real.injOn_cos (side_mem_Icc _ _) (side_mem_Icc _ _) hb,
     Real.injOn_cos (side_mem_Icc _ _) (side_mem_Icc _ _) hc⟩

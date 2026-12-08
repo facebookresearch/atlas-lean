@@ -22,7 +22,7 @@ The coefficient equals $\gamma$ when $c_1 = 0$ with probability one (the trace i
 ## Proof depends on
 
 - [Error identity for return-based operators](error-identity-for-return-based-operators.md)
-- [Admissible trace products have mean at most one](admissible-trace-products-mean-at-most-one.md)
+- [Admissible traces have bounded expected discounted mass](admissible-trace-products-mean-at-most-one.md)
 - [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 - [Causal trace](causal-trace.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)

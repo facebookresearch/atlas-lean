@@ -2,7 +2,7 @@
 
 A monoid $M$ is *aperiodic* when the powers of every element eventually stabilize: for every $x \in M$ there is a natural number $n$ with $x^{n+1} = x^n$. The definition applies to every monoid, finite or infinite. A finite group is aperiodic only when it is trivial, since $x^{n+1} = x^n$ forces $x = 1$ when $x$ is invertible.
 
-The following characterizations are not part of this definition. For a finite monoid $M$, aperiodicity is equivalent to every subsemigroup of $M$ that is a group being trivial, and to $M$ being $\mathcal{H}$-trivial in the sense of [Green's relations](green-s-relations-and-j-trivial-monoids.md). The finite aperiodic monoids form a [variety of finite monoids](varieties-of-finite-monoids.md), denoted $\mathbf{A}$; see [the aperiodic finite monoids form a pseudovariety](eilenberg-varieties-pseudovarieties-and-sch-tzen/aperiodic-is-pseudovariety.md).
+The following characterizations are not part of this definition. For a finite monoid $M$, aperiodicity is equivalent to every subsemigroup of $M$ that is a group being trivial, and to $M$ being [$\mathcal{H}$-trivial](../green-s-relations/is-htrivial.md) in the sense of [Green's relations](../green-s-relations/README.md). The finite aperiodic monoids form a [variety of finite monoids](varieties-of-finite-monoids.md), denoted $\mathbf{A}$; see [the aperiodic finite monoids form a pseudovariety](eilenberg-varieties-pseudovarieties-and-sch-tzen/aperiodic-is-pseudovariety.md).
 
 ## Sources
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/EqualDifferencesSqrtDenseErdosProblem331Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9a1c7f7bed671eced076bc055fdeb4bca821f650cee6a797209ccf78cc91cf05", "rationale": "Move the proved `infinitelyManyEqualDifferences_refuted`, and the definitions it uses, to MathlibExt/NumberTheory/EqualDifferencesSqrtDenseErdosProblem331Wanted.lean and re-export them here.", "upstream_sha256": "174e6135e8039ab50535531a767e8a65a737948a348731a527c55b1765c372c1"}
+  ]
+}

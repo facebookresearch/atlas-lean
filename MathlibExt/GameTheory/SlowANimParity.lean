@@ -26,6 +26,15 @@ an odd number, the P-positions are exactly the positions with an even total numb
 
 namespace MetaMathlibExt
 
+/-- **Parity after a Slow A-Nim move.** If every stack of $S$ holds at least one token, then
+stack $i$ is odd after playing on $S$ if and only if $p_i$ is odd exactly when $i \notin S$. -/
+private theorem odd_slowANimAfter_iff {n : ℕ} (p : Fin n → ℕ) (S : Finset (Fin n))
+    (hpos : ∀ i ∈ S, 1 ≤ p i) (i : Fin n) :
+    Odd (slowANimAfter p S i) ↔ (Odd (p i) ↔ i ∉ S) := by
+  by_cases hi : i ∈ S
+  · simp [slowANimAfter, hi, Nat.odd_sub (hpos i hi)]
+  · simp [slowANimAfter, hi]
+
 /-- **Partial structure of the P-positions of Slow $A$-Nim.** Let $A \subseteq \{1, \dots, n\}$
 and let $p$ be a position of Slow $A$-Nim on $n$ stacks. If every stack height of $p$ is even,
 then $p$ is a P-position. If the number of stacks of $p$ with odd height lies in $A$, then $p$
@@ -54,11 +63,7 @@ public theorem slowANim_partialStructure (n : ℕ) (A : Finset ℕ)
       suffices (Finset.univ.filter fun i => Odd (slowANimAfter p S i)) = S by
         rwa [this]
       ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      by_cases hi : i ∈ S
-      · simp only [hi, iff_true, slowANimAfter, ite_true]
-        exact Nat.Even.sub_odd (hpos i hi) (hp i) odd_one
-      · simp [slowANimAfter, hi, Nat.not_odd_iff_even.mpr (hp i)]
+      simp [odd_slowANimAfter_iff p S hpos i, Nat.not_odd_iff_even.mpr (hp i)]
     · intro hodd hp
       let S := Finset.univ.filter fun i : Fin n => Odd (p i)
       have hSA : S.card ∈ A := hodd
@@ -74,9 +79,7 @@ public theorem slowANim_partialStructure (n : ℕ) (A : Finset ℕ)
       refine (SpragueGrundy.isP_iff _ _).1 hp _ hq
         ((ih _ (sum_lt_of_mem_slowANimMoves A p _ hq)).1 ?_)
       intro i
-      by_cases hi : i ∈ S
-      · simpa only [slowANimAfter, ite_eq_left hi] using ((hmem i).mp hi).tsub_odd odd_one
-      · simpa [slowANimAfter, hi] using Nat.not_odd_iff_even.mp (mt (hmem i).mpr hi)
+      simp [← Nat.not_odd_iff_even, odd_slowANimAfter_iff p S hpos i, hmem i]
 
 namespace slowANim_one_odd_isP_iff
 
@@ -84,16 +87,7 @@ private theorem even_sum_iff {n k : ℕ} (hk : Odd k) {p q : Fin n → ℕ}
     (hq : q ∈ slowANimMoves {1, k} p) : Even (∑ i, p i) ↔ ¬ Even (∑ i, q i) := by
   simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter] at hq
   obtain ⟨S, ⟨-, -, hcard, hpos⟩, rfl⟩ := hq
-  have hsum : (∑ i, slowANimAfter p S i) + S.card = ∑ i, p i := by
-    calc
-      _ = ∑ i, (slowANimAfter p S i + if i ∈ S then 1 else 0) := by
-        simp [Finset.sum_add_distrib, ← Finset.sum_filter]
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro i _
-        by_cases hi : i ∈ S
-        · simp [slowANimAfter, hi, Nat.sub_add_cancel (hpos i hi)]
-        · simp [slowANimAfter, hi]
+  have hsum := sum_slowANimAfter_add_card p S hpos
   have hodd : Odd S.card := by
     simp only [Finset.mem_insert, Finset.mem_singleton] at hcard
     rcases hcard with h | h

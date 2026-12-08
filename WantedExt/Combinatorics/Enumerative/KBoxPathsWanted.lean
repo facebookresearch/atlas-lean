@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.KBoxLongAscentMoments
+public import MathlibExt.Combinatorics.Enumerative.KBoxLongAscentVariance
 public import MathlibExt.Combinatorics.Enumerative.KBoxReturnGF
 public import MathlibExt.Combinatorics.Enumerative.KBoxPathsReturnsMeanVariance
 
@@ -37,43 +39,6 @@ local notation "𝒙" => (PowerSeries.X : PowerSeries (Polynomial ℤ))
 /-- The variable `t` of the bivariate generating functions, a constant in `ℤ[t]`. -/
 local notation "𝒕" => PowerSeries.C (Polynomial.X : Polynomial ℤ)
 
-/-- **Decomposition of $k$-box paths.** Let $k \ge 1$. A word $w$ in the steps $U$, $D$, $L$ is a
-$k$-box path of some size $n \ge 1$ if and only if $w = \mu_1 U \mu_2 U \cdots \mu_{k+1} U D^k L$
-for some augmented $(k+1)$-Dyck paths $\mu_1, \ldots, \mu_{k+1}$, each of some size.
-
-Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
-Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 4
-(`jis-2024-24.2.4-lem-4`). -/
-public theorem_wanted kBoxPaths_decomposition {k : ℕ} (hk : 1 ≤ k) (w : List SkewDyckStep) :
-    (∃ n, 1 ≤ n ∧ w ∈ kBoxPaths k n) ↔
-      ∃ μ : Fin (k + 1) → List SkewDyckStep, (∀ i, ∃ m, μ i ∈ augmentedKDyckPaths (k + 1) m) ∧
-        w = (List.ofFn fun i => μ i ++ [U]).flatten ++ List.replicate k D ++ [L]
-
-
-/-- **Long-ascent functional equations for $k$-box paths.** Let $\acute F_k(t, x)$ be the
-long-ascent generating function of $k$-box paths and $\acute G_k(t, x)$ that of augmented
-$k$-Dyck paths, including the empty path, both in $\mathbb{Z}[t][[x]]$. Then for every $k \ge 1$
-$$
-\acute F_k = x \, \acute G_{k+1}^{k} \, (\acute G_{k+1} - 1 + t),
-$$
-and for every $k \ge 2$
-$$
-\acute G_k = 1 + x \, \acute G_k^{k} \, (\acute G_k - 1 + t).
-$$
-
-The source's displayed sum for $\acute G_k$ omits the empty path; here $\acute G_k$ includes it
-(constant term $1$), as both equations require.
-
-Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
-Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 12
-(`jis-2024-24.2.4-lem-12`). -/
-public theorem_wanted kBoxLongAscentGF_functional_equations :
-    (∀ k : ℕ, 1 ≤ k → kBoxLongAscentGF k =
-      𝒙 * augmentedKDyckLongAscentGF (k + 1) ^ k *
-        (augmentedKDyckLongAscentGF (k + 1) - 1 + 𝒕)) ∧
-    ∀ k : ℕ, 2 ≤ k → augmentedKDyckLongAscentGF k =
-      1 + 𝒙 * augmentedKDyckLongAscentGF k ^ k * (augmentedKDyckLongAscentGF k - 1 + 𝒕)
-
 /-- **Number of $k$-box paths with $j$ long ascents.** Let $k \ge 1$, $n \ge 1$ and $j \ge 1$,
 and let $a_{k,n,j}$ be the number of $k$-box paths of size $n$ with exactly $j$ long ascents.
 Then
@@ -89,67 +54,6 @@ public theorem_wanted card_kBoxPaths_longAscents {k n j : ℕ} (hk : 1 ≤ k) (h
     (hj : 1 ≤ j) :
     j * ((kBoxPaths k n).filter fun w => skewLongAscents w = j).card =
       ((k + 1) * n - 2).choose (j - 1) * (n - 1).choose (j - 1)
-
-/-- **Second polygonal numbers count box paths with two long ascents.** Let $K \ge 4$ and
-$n \ge 1$. Then $n\bigl((K-2)n + (K-4)\bigr)$ is twice the number of $(K-3)$-box paths of size
-$n + 1$ with exactly two long ascents (maximal runs of at least two $U$ steps). Equivalently,
-the $n$th second $K$-gonal number $n\bigl((K-2)n + (K-4)\bigr)/2$, the $K$-gonal formula
-$m\bigl((K-2)m - (K-4)\bigr)/2$ at $m = -n$, equals this number of paths.
-
-The source states this for $K \ge 3$, where the case $K = 3$ uses its convention for $0$-box
-paths.
-
-Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
-Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Theorem 15
-(`jis-2024-24.2.4-thm-15`). -/
-public theorem_wanted second_polygonal_eq_card_kBoxPaths_two_longAscents {K n : ℕ}
-    (hK : 4 ≤ K) (hn : 1 ≤ n) :
-    n * ((K - 2) * n + (K - 4)) =
-      2 * ((kBoxPaths (K - 3) (n + 1)).filter fun w => skewLongAscents w = 2).card
-
-/-- **Long ascents of box paths: sum and sum of squares.** Let $k \ge 1$ and $n \ge 1$, let
-$B_n^{(k)}$ be the set of $k$-box paths of size $n$, and for a path $w$ let $\mathrm{la}(w)$ be
-its number of long ascents. Then
-$$\sum_{w \in B_n^{(k)}} \mathrm{la}(w) = \binom{(k+2)n-3}{n-1}$$
-and
-$$\bigl((k+2)n-3\bigr) \sum_{w \in B_n^{(k)}} \mathrm{la}(w)^2 =
-\bigl((k+1)n^2-n-1\bigr) \binom{(k+2)n-3}{n-1}.$$
-
-The source states the second identity divided by $(k+2)n-3$, that is, with the sum of
-$\mathrm{la}(w)^2$ equal to $\frac{(k+1)n^2-n-1}{(k+2)n-3}\binom{(k+2)n-3}{n-1}$; at $k = n = 1$
-the cleared form reads $0 = 0$.
-
-Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
-Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 17
-(`jis-2024-24.2.4-lem-17`). -/
-public theorem_wanted sum_kBoxPaths_longAscents {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
-    ∑ w ∈ kBoxPaths k n, skewLongAscents w = ((k + 2) * n - 3).choose (n - 1) ∧
-      ((k + 2) * n - 3) * ∑ w ∈ kBoxPaths k n, skewLongAscents w ^ 2 =
-        ((k + 1) * n ^ 2 - n - 1) * ((k + 2) * n - 3).choose (n - 1)
-
-/-- **Mean and variance of long ascents in $k$-box paths.** Let $k \ge 1$ and $n \ge 1$. Over the
-$k$-box paths of size $n$, taken with equal weight, the mean number of long ascents is
-$$
-\frac{n((k+1)n-1)}{(k+2)n-2}
-$$
-and the variance (the mean of the square minus the square of the mean) is
-$$
-\frac{((k+1)n-1)((k+1)n-2)\,n(n-1)}{((k+2)n-2)^2\,((k+2)n-3)}.
-$$
-
-When $k = n = 1$ the variance is $0$, and the last fraction reads $0/0$, which is taken to be $0$.
-
-Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
-Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Proposition 18
-(`jis-2024-24.2.4-prop-18`). -/
-public theorem_wanted kBoxPaths_longAscents_mean_variance {k n : ℕ} (hk : 1 ≤ k)
-    (hn : 1 ≤ n) :
-    (∑ w ∈ kBoxPaths k n, (skewLongAscents w : ℚ)) / (kBoxPaths k n).card =
-        (n * ((k + 1) * n - 1) : ℚ) / ((k + 2) * n - 2) ∧
-      (∑ w ∈ kBoxPaths k n, (skewLongAscents w : ℚ) ^ 2) / (kBoxPaths k n).card -
-          ((∑ w ∈ kBoxPaths k n, (skewLongAscents w : ℚ)) / (kBoxPaths k n).card) ^ 2 =
-        (((k + 1) * n - 1) * ((k + 1) * n - 2) * n * (n - 1) : ℚ) /
-          (((k + 2) * n - 2) ^ 2 * ((k + 2) * n - 3))
 
 end
 

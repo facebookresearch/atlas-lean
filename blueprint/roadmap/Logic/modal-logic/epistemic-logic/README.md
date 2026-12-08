@@ -5,6 +5,7 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 ## Epistemic
 
 - [Epistemic models](model.md)
+- [Is S5](is-s5.md)
 - [Epistemic formulas](formula.md)
 
 ## Formula
@@ -38,6 +39,20 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 - [Computing common knowledge on finite models](computing-common-knowledge-on-finite-models/README.md)
 - [Public announcement logic](public-announcement-logic/README.md)
 - [Common knowledge](common-knowledge/README.md)
+
+## Quantified public announcements
+
+- [Static Formula](static-formula.md)
+- [Profile](profile.md)
+- [Holds](holds.md)
+- [Kind](kind.md)
+- [Formula](formula-2.md)
+- [APAL](apal.md)
+- [GAL](gal.md)
+- [CAL](cal.md)
+- [Realize At](realize-at.md)
+- [Realize](realize.md)
+- [Valid](valid-2.md)
 
 ## Related topics
 

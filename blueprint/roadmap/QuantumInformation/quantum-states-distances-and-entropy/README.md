@@ -10,4 +10,7 @@
 - [Shadow Tomography and Classical Shadows](classical-shadows-and-shadow-tomography/README.md)
 - [Density Matrices, Fidelity and Purification Alignment](density-matrices-and-fidelity/README.md)
 - [Quantum Relative Entropy](quantum-relative-entropy/README.md)
+- [Absolutely maximally entangled states](absolutely-maximally-entangled-states/README.md)
 - [Tensor network states](tensor-network-states/README.md)
+- [Lieb–Robinson bounds and area laws](lieb-robinson-bounds-and-area-laws/README.md)
+- [Matrix product states and parent Hamiltonians](matrix-product-states-and-parent-hamiltonians/README.md)

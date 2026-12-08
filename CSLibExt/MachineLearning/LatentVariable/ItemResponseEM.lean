@@ -94,30 +94,30 @@ private theorem marginal_joint_pos {d K : ℕ} [Nonempty (Fin K)] (θ : ValidPar
     exact joint_pos θ x k
   · exact Finset.univ_nonempty
 
-/-- The finite item law, the named expectation-maximization joint, and the
-responsibilities agree.
+/-- For valid mixture parameters `θ`, the weight of latent state `k` times the
+locally independent item mass of the pattern `x` at the `k`-th component
+probabilities, read in `ℝ≥0∞`, is the real joint `joint θ x k` read in `ℝ≥0∞`. -/
+private theorem ofReal_weight_mul_localIndepPMF {d K : ℕ} (θ : ValidParams d K)
+    (x : Fin d → Bool) (k : Fin K) :
+    ENNReal.ofReal (θ.1.weight k) * localIndepPMF (θ.1.prob k)
+        (fun j => (θ.2.prob_pos k j).le) (fun j => (θ.2.prob_lt_one k j).le) x
+      = ENNReal.ofReal (joint θ x k) := by
+  rw [← ENNReal.ofReal_toReal (localIndepPMF_ne_top (θ.1.prob k) _ _ x), localIndepPMF_toReal,
+    ← ENNReal.ofReal_mul (θ.2.weight_pos k).le]
+  rfl
 
-For valid mixture parameters `θ`, an observation pattern `x`, and a latent
-state `k`, all three of the following hold.
-
-1. The locally independent item-response mass of `x` at the `k`-th
-   component probabilities, read as a real number, is the product-Bernoulli
-   mass `bernPMF` at those probabilities.
-2. The named joint `joint θ`, summed over all observation patterns and all
-   latent states, is `1`. This is summation over the full outcome space;
-   it is not a sum over a data list.
-3. Let `κ` be a Markov kernel from latent states to observation patterns
-   and `μ` a finite measure on latent states whose singleton masses and
-   singleton likelihoods are exactly the mixture weights and the locally
-   independent item law. Then the responsibility `resp θ x k` is
-   the real reading of the canonical posterior mass `(κ†μ) x {k}`, the
-   mass described by the copied posterior singleton formula. The evidence
-   `(κ ∘ₘ μ) {x}` is positive (nonzero in `ℝ≥0∞`), since the mixture
-   weights and likelihoods are all positive.
-
-The hypotheses on `κ` and `μ` are pointwise singleton identities, stated
-for the fixed observation `x` in the third part; the kernel and measure
-themselves are not redefined here. -/
+/-- **Item-response mixture: law, joint and responsibilities.** Let $\theta$ be valid mixture
+parameters with $K$ components over $d$ binary items (positive mixture weights $\pi_k$ with
+$\sum_k \pi_k = 1$, item probabilities $p_{kj} \in (0, 1)$), let $x \in \{0, 1\}^d$ and let $k$ be a
+component. Then:
+1. the locally independent item-response mass of $x$ under component $k$ is
+   $\prod_j p_{kj}^{x_j} (1 - p_{kj})^{1 - x_j}$ (see
+   `MathlibExt.Probability.Statistics.Measurement.localIndepPMF_toReal_apply`);
+2. the joint mixture law sums to $1$ over all patterns and components (see `joint_sum_one`);
+3. for any Markov kernel $\kappa$ from components to patterns and finite measure $\mu$ on components
+   with $\mu\{k'\} = \pi_{k'}$ and $\kappa_{k'}\{x\}$ equal to the item-response mass of $x$ under
+   $k'$ for every $k'$, the responsibility of $k$ for $x$ equals the posterior mass of $\{k\}$ given
+   $x$. -/
 theorem law_objective_posterior_match {d K : ℕ}
     (θ : ValidParams d K) (x : Fin d → Bool) (k : Fin K)
     (κ : Kernel (Fin K) (Fin d → Bool)) [IsMarkovKernel κ]
@@ -137,35 +137,12 @@ theorem law_objective_posterior_match {d K : ℕ}
   · exact localIndepPMF_toReal _ (fun j => (θ.2.prob_pos k j).le)
       (fun j => (θ.2.prob_lt_one k j).le) x
   · exact joint_sum_one θ
-  · have hB1 : ∀ k' : Fin K, (localIndepPMF (θ.1.prob k')
-          (fun j => (θ.2.prob_pos k' j).le) (fun j => (θ.2.prob_lt_one k' j).le) x).toReal
-          = bernPMF (θ.1.prob k') x :=
-      fun k' => localIndepPMF_toReal _ (fun j => (θ.2.prob_pos k' j).le)
-        (fun j => (θ.2.prob_lt_one k' j).le) x
-    have hLtop : ∀ k' : Fin K, localIndepPMF (θ.1.prob k')
-          (fun j => (θ.2.prob_pos k' j).le) (fun j => (θ.2.prob_lt_one k' j).le) x ≠ ⊤ :=
-      fun k' => localIndepPMF_ne_top _ (fun j => (θ.2.prob_pos k' j).le)
-        (fun j => (θ.2.prob_lt_one k' j).le) x
-    have hLreal : ∀ k' : Fin K, localIndepPMF (θ.1.prob k')
-          (fun j => (θ.2.prob_pos k' j).le) (fun j => (θ.2.prob_lt_one k' j).le) x
-          = ENNReal.ofReal (bernPMF (θ.1.prob k') x) := by
-      intro k'
-      have h2 := ENNReal.ofReal_toReal (hLtop k')
-      rw [hB1 k'] at h2
-      exact h2.symm
-    have hden : (∑' k' : Fin K, ENNReal.ofReal (θ.1.weight k') * localIndepPMF (θ.1.prob k')
+  · have hden : (∑' k' : Fin K, ENNReal.ofReal (θ.1.weight k') * localIndepPMF (θ.1.prob k')
             (fun j => (θ.2.prob_pos k' j).le) (fun j => (θ.2.prob_lt_one k' j).le) x)
           = ENNReal.ofReal
             (Cslib.MachineLearning.LatentVariable.ExpectationMaximization.marginal joint θ x) := by
-      have hsum : ∀ k' : Fin K, ENNReal.ofReal (θ.1.weight k') * localIndepPMF (θ.1.prob k')
-            (fun j => (θ.2.prob_pos k' j).le) (fun j => (θ.2.prob_lt_one k' j).le) x
-            = ENNReal.ofReal (joint θ x k') := by
-        intro k'
-        rw [hLreal k', ← ENNReal.ofReal_mul (θ.2.weight_pos k').le]
-        have hj : joint θ x k' = θ.1.weight k' * bernPMF (θ.1.prob k') x := rfl
-        rw [hj]
       first | rw [tsum_fintype]
-      rw [Finset.sum_congr rfl (fun k' _ => hsum k'),
+      rw [Finset.sum_congr rfl (fun k' _ => ofReal_weight_mul_localIndepPMF θ x k'),
         ← ENNReal.ofReal_sum_of_nonneg (fun k' _ => (joint_pos θ x k').le)]
       have hmarg : (∑ k' : Fin K, joint θ x k')
             = Cslib.MachineLearning.LatentVariable.ExpectationMaximization.marginal joint θ x := rfl
@@ -182,20 +159,14 @@ theorem law_objective_posterior_match {d K : ℕ}
       rw [heq]
       exact Cslib.MachineLearning.Bayesian.bayesPosterior_apply_singleton κ μ x k
     simp_rw [hμ, hκ] at hpost
-    have hnum : ENNReal.ofReal (θ.1.weight k) * localIndepPMF (θ.1.prob k)
-          (fun j => (θ.2.prob_pos k j).le) (fun j => (θ.2.prob_lt_one k j).le) x
-          = ENNReal.ofReal (joint θ x k) := by
-      rw [hLreal k, ← ENNReal.ofReal_mul (θ.2.weight_pos k).le]
-      have hj : joint θ x k = θ.1.weight k * bernPMF (θ.1.prob k) x := rfl
-      rw [hj]
     have hjpos := joint_pos θ x k
     have hjnn := hjpos.le
     have hmpos : 0 < Cslib.MachineLearning.LatentVariable.ExpectationMaximization.marginal
         joint θ x :=
       marginal_joint_pos θ x
     have hmnn := hmpos.le
-    rw [hpost, hnum, hden, ENNReal.toReal_div, ENNReal.toReal_ofReal hjnn,
-      ENNReal.toReal_ofReal hmnn]
+    rw [hpost, ofReal_weight_mul_localIndepPMF θ x k, hden, ENNReal.toReal_div,
+      ENNReal.toReal_ofReal hjnn, ENNReal.toReal_ofReal hmnn]
     have hr : resp θ x k = joint θ x k
         / Cslib.MachineLearning.LatentVariable.ExpectationMaximization.marginal joint θ x := rfl
     rw [hr]

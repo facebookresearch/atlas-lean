@@ -73,6 +73,15 @@ private theorem tri_shift (a b u v : ℕ) :
   simp only [tri, pow_add, Nat.mul_add, mul_one] at *
   linarith only [h, hp]
 
+/-- If `X ≤ 2 ^ u * X₀`, `Y ≤ 2 ^ w * Y₀` and `K * (X₀ * Y₀) ≤ 2 ^ c`, then
+`K * (X * Y) ≤ 2 ^ (u + w + c)`. -/
+private theorem shift_mul_le {X Y X₀ Y₀ u w K c : ℕ} (hX : X ≤ 2 ^ u * X₀)
+    (hY : Y ≤ 2 ^ w * Y₀) (h : K * (X₀ * Y₀) ≤ 2 ^ c) : K * (X * Y) ≤ 2 ^ (u + w + c) :=
+  calc
+    _ ≤ K * ((2 ^ u * X₀) * (2 ^ w * Y₀)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul hX hY)
+    _ = 2 ^ (u + w) * (K * (X₀ * Y₀)) := by simp only [pow_add]; ac_rfl
+    _ ≤ _ := by rw [pow_add 2 (u + w)]; exact Nat.mul_le_mul_left _ h
+
 -- A product bound at the smallest possible gaps propagates to all larger gaps.
 private theorem tri_product_small {a b d : ℕ} (a₀ b₀ d₀ : ℕ)
     (ha : a₀ ≤ a) (hb : b₀ ≤ b) (hd : d₀ ≤ d)
@@ -82,14 +91,8 @@ private theorem tri_product_small {a b d : ℕ} (a₀ b₀ d₀ : ℕ)
   obtain ⟨v, rfl⟩ := Nat.exists_eq_add_of_le hb
   obtain ⟨w, rfl⟩ := Nat.exists_eq_add_of_le hd
   apply Shape.small
-  calc
-    _ ≤ 4 * ((2 ^ (u + v) * tri a₀ b₀) * (2 ^ w * bin d₀)) :=
-      Nat.mul_le_mul_left _ (Nat.mul_le_mul (tri_shift ..) (bin_shift ..))
-    _ = 2 ^ (u + v + w) * (4 * (tri a₀ b₀ * bin d₀)) := by simp only [pow_add]; ac_rfl
-    _ ≤ _ := by
-      rw [show a₀ + u + (b₀ + v) + (d₀ + w) + 3 = (u + v + w) + (a₀ + b₀ + d₀ + 3) by omega,
-        pow_add 2 (u + v + w)]
-      exact Nat.mul_le_mul_left _ h
+  rw [show a₀ + u + (b₀ + v) + (d₀ + w) + 3 = (u + v) + w + (a₀ + b₀ + d₀ + 3) by omega]
+  exact shift_mul_le (tri_shift a₀ b₀ u v) (bin_shift d₀ w) h
 
 private theorem bin_product_bound {d e f : ℕ} (d₀ e₀ f₀ : ℕ)
     (hd : d₀ ≤ d) (he : e₀ ≤ e) (hf : f₀ ≤ f)
@@ -98,14 +101,10 @@ private theorem bin_product_bound {d e f : ℕ} (d₀ e₀ f₀ : ℕ)
   obtain ⟨u, rfl⟩ := Nat.exists_eq_add_of_le hd
   obtain ⟨v, rfl⟩ := Nat.exists_eq_add_of_le he
   obtain ⟨w, rfl⟩ := Nat.exists_eq_add_of_le hf
-  calc
-    _ ≤ (2 ^ u * bin d₀) * (2 ^ v * bin e₀) * (2 ^ w * bin f₀) :=
-      Nat.mul_le_mul (Nat.mul_le_mul (bin_shift ..) (bin_shift ..)) (bin_shift ..)
-    _ = 2 ^ (u + v + w) * (bin d₀ * bin e₀ * bin f₀) := by simp only [pow_add]; ac_rfl
-    _ ≤ _ := by
-      rw [show d₀ + u + (e₀ + v) + (f₀ + w) + 1 = (u + v + w) + (d₀ + e₀ + f₀ + 1) by omega,
-        pow_add 2 (u + v + w)]
-      exact Nat.mul_le_mul_left _ h
+  have hde := Nat.mul_le_mul (bin_shift d₀ u) (bin_shift e₀ v)
+  rw [mul_mul_mul_comm (2 ^ u) (bin d₀) (2 ^ v) (bin e₀), ← pow_add] at hde
+  rw [show d₀ + u + (e₀ + v) + (f₀ + w) + 1 = (u + v) + w + (d₀ + e₀ + f₀ + 1) by omega]
+  simpa only [one_mul] using shift_mul_le (K := 1) hde (bin_shift f₀ w) (by rwa [one_mul])
 
 private theorem two_bin_bound {d e : ℕ} (hd : 1 ≤ d) (he : 2 ≤ e) :
     bin d * bin e ≤ 2 ^ (d + e + 1) := by
@@ -161,27 +160,26 @@ private theorem pair_product (s d e : ℕ) (hs : 2 ≤ s) (hd : 1 ≤ d) (he : 1
     obtain rfl : e = 1 := by omega
     exact Shape.pair s 3 (by omega) (by decide)
 
+/-- A value at most `2 ^ k` is at or below the quarter threshold for `k + 2` leaves. -/
+private theorem Shape.of_le {k n : ℕ} (h : n ≤ 2 ^ k) : Shape (k + 2) n :=
+  Shape.small (by rw [pow_add]; omega)
+
 -- With three binomial factors, two gaps of one combine via 3 * 3 = 9. The only
 -- other products above the quarter threshold have odd part 3 * 5 * 5 or 3 * 5 * 9.
 private theorem three_bin_sorted (s d e f : ℕ) (hs : 3 ≤ s)
     (hd : 1 ≤ d) (hde : d ≤ e) (hef : e ≤ f) :
     Shape (s + (d + e + f + 3)) (2 ^ s * (bin d * bin e * bin f)) := by
-  have small (h : bin d * bin e * bin f ≤ 2 ^ (d + e + f + 1)) :
-      Shape (d + e + f + 3) (bin d * bin e * bin f) := by
-    apply Shape.small
-    rw [show d + e + f + 3 = (d + e + f + 1) + 2 by omega, pow_add]
-    omega
   by_cases h₂ : 2 ≤ d
-  · exact (small (bin_product_bound 2 2 2 h₂ (by omega) (by omega) (by decide))).scale s
+  · exact (Shape.of_le (bin_product_bound 2 2 2 h₂ (by omega) (by omega) (by decide))).scale s
   obtain rfl : d = 1 := by omega
   by_cases h₃ : 3 ≤ e
-  · exact (small (bin_product_bound 1 3 3 hd h₃ (by omega) (by decide))).scale s
+  · exact (Shape.of_le (bin_product_bound 1 3 3 hd h₃ (by omega) (by decide))).scale s
   by_cases h₁ : e = 1
   · subst e
     convert pair_product s 3 f (by omega) (by decide) (by omega) using 1 <;> first | omega | rfl
   obtain rfl : e = 2 := by omega
   by_cases h₄ : 4 ≤ f
-  · exact (small (bin_product_bound 1 2 4 hd (by decide) h₄ (by decide))).scale s
+  · exact (Shape.of_le (bin_product_bound 1 2 4 hd (by decide) h₄ (by decide))).scale s
   rcases (show f = 2 ∨ f = 3 by omega) with rfl | rfl
   · exact Shape.adjacent s 3 (by omega) (by decide)
   · exact Shape.last s hs
@@ -245,10 +243,7 @@ private theorem lowPair_mul_bin (s d f : ℕ) (hs : 1 ≤ s) (hf : 1 ≤ f) :
     · exact two_bin_bound (by omega) (by omega)
     · rw [mul_comm, Nat.add_comm (d + 1) f]
       exact two_bin_bound hf (by omega)
-  apply Shape.scale (t := s)
-  apply Shape.small
-  rw [show d + 1 + f + 3 = (d + 1 + f + 1) + 2 by omega, pow_add]
-  omega
+  exact (Shape.of_le hbound).scale s
 
 private theorem Shape.mul_pair {k n : ℕ} (h : Shape k n) (j f : ℕ) (hj : 1 ≤ j) (hf : 1 ≤ f) :
     Shape (k + (j + (f + 1))) (n * (2 ^ j * bin f)) := by

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/GeneralizedMotzkinSmallLastDigit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a98b0ca54b1e043701c9c70dc954ec892e4890cfef535889bb396ab877a3fda1", "rationale": "Move and prove generalizedMotzkin_digit_below_prime_minus_two from GeneralizedMotzkinModPWanted, preserving its name, statement, and docstring. Also: Reuse `centralTrinomial_append_digit` from `GeneralizedMotzkinModP`."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/NonnegativelyCurvedExpandersAMR39Problem0020Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dc576a16486a594f7ed8d2b5a2754c7ee72167a45a0f3e37bb48c9cb5221467e", "rationale": "ATLAS-side docstring edit not in formal-math (#9876): the docstrings state the normalisation and counting conventions of their definitions (Set.ncard and Nat.card give 0 on infinite sets; ENNReal inverts 0 to infinity). No statement changes. Also: the WassersteinStepAtMostOne docstring reads the predicate as a coupling inequality (unreachable pairs at distance 0, rows not always probability vectors) that means W1 <= 1 only within a component without isolated vertices, and the SecondEigenvalueAtMost docstring reads it as a degree-weighted quadratic-form bound, the lambda_2 bound for a connected graph on at least two vertices. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "145e701178da425b2b28e034406fd52eb5e42307f72c87d23094a157652ffb09"}
+  ]
+}

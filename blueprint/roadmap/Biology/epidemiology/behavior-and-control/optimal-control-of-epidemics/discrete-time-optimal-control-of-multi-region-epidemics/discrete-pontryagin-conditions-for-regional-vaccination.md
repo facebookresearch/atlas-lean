@@ -10,28 +10,36 @@ R_{i+1}^j &= R_i^j + \gamma_j I_i^j - d_j R_i^j + u_i^j S_i^j .
 
 Summing the three equations shows that $N^j$ is constant in time.
 
-**Control problem.** For weights $\alpha_j^I, \alpha_j^R, A_j > 0$, minimize
+**Control problem.** For a region $j$, with the infectives $I_i^k$ of the other regions $k \ne j$ taken as given, and for weights $\alpha_j^I, \alpha_j^R, A_j > 0$, minimize
 
-$$J_j(u^j) = \alpha_j^I I_N^j - \alpha_j^R R_N^j + \sum_{i} \Bigl( \alpha_j^I I_i^j - \alpha_j^R R_i^j + \frac{A_j}{2} (u_i^j)^2 \Bigr)$$
+$$J_j(u^j) = \alpha_j^I I_N^j - \alpha_j^R R_N^j + \sum_{i=1}^{N-1} \Bigl( \alpha_j^I I_i^j - \alpha_j^R R_i^j + \frac{A_j}{2} (u_i^j)^2 \Bigr)$$
 
 over admissible sequences $u^j = (u_0^j, \dots, u_{N-1}^j)$. Because the state space is finite-dimensional and the control set compact, an optimal control exists.
 
-**Necessary conditions.** With the Hamiltonian
+**Necessary conditions.** With the Hamiltonian, for $i = 1, \dots, N - 1$,
 
 $$H_i^j = \alpha_j^I I_i^j - \alpha_j^R R_i^j + \frac{A_j}{2} (u_i^j)^2 + \zeta_{1,i+1}^j S_{i+1}^j + \zeta_{2,i+1}^j I_{i+1}^j + \zeta_{3,i+1}^j R_{i+1}^j ,$$
 
-where $S_{i+1}^j, I_{i+1}^j, R_{i+1}^j$ stand for the right-hand sides of the model, an optimal $(u^{j\ast}, S^{j\ast}, I^{j\ast}, R^{j\ast})$ admits costates satisfying the backward recursions
+where $S_{i+1}^j, I_{i+1}^j, R_{i+1}^j$ stand for the right-hand sides of region $j$'s equations, with the other regions' infectives given, an optimal $(u^{j\ast}, S^{j\ast}, I^{j\ast}, R^{j\ast})$ admits costates $\zeta_{k,i}^j$, $i = 1, \dots, N$, satisfying the backward recursions
 
-$$\zeta_{1,i}^j = \frac{\partial H_i^j}{\partial S_i^j}, \qquad \zeta_{2,i}^j = \frac{\partial H_i^j}{\partial I_i^j}, \qquad \zeta_{3,i}^j = \frac{\partial H_i^j}{\partial R_i^j},$$
+$$\zeta_{1,i}^j = \frac{\partial H_i^j}{\partial S_i^j}, \qquad \zeta_{2,i}^j = \frac{\partial H_i^j}{\partial I_i^j}, \qquad \zeta_{3,i}^j = \frac{\partial H_i^j}{\partial R_i^j}, \qquad i = 1, \dots, N - 1,$$
 
 with transversality conditions $\zeta_{1,N}^j = 0$, $\zeta_{2,N}^j = \alpha_j^I$, $\zeta_{3,N}^j = -\alpha_j^R$, and the optimal control is
 
-$$u_i^{j\ast} = \min\Bigl\{ \max\Bigl\{ u_{\min}^j,\ \frac{(\zeta_{1,i+1}^j - \zeta_{3,i+1}^j)\, S_i^{j\ast}}{A_j} \Bigr\},\ u_{\max}^j \Bigr\}, \qquad i = 0, \dots, N - 1 .$$
+$$u_i^{j\ast} = \min\Bigl\{ \max\Bigl\{ u_{\min}^j,\ \frac{(\zeta_{1,i+1}^j - \zeta_{3,i+1}^j)\, S_i^{j\ast}}{A_j} \Bigr\},\ u_{\max}^j \Bigr\}, \qquad i = 1, \dots, N - 1 .$$
+
+## Remarks
+
+The source poses the problem for one region: "We are interested in controlling the population of region $\Omega_j$" (Section 3.2), minimizing (7) "along with the state Eqs. (4)–(6)", region $j$'s equations (Theorem 3.2.1), so the other regions' infectives enter as given; its costate equations (9)–(11) write them as $I_i^{\Omega_k *}$.
+
+The source's objective (7) sums its running cost from $i = 1$, so that $u_0^j$ carries no cost, while its Hamiltonian (8) carries $\frac{A_j}{2}(u_i^j)^2$ at every $i$ and its Theorem 3.2.2 states the control formula (12) for "$i=0,\ldots,N-1$" (Section 3.2); at $i = 0$ this fails, see the Expansion.
 
 ## Expansion
 
 The Hamiltonian is strictly convex in $u_i^j$ with $\partial H_i^j / \partial u_i^j = A_j u_i^j - (\zeta_{1,i+1}^j - \zeta_{3,i+1}^j) S_i^j$, so the unconstrained minimizer is $(\zeta_{1,i+1}^j - \zeta_{3,i+1}^j) S_i^j / A_j$ and projecting onto the admissible interval gives the formula. The costate difference $\zeta_1 - \zeta_3$ is the marginal value of moving one person from susceptible to removed at the next step, so vaccination is intense when many susceptibles remain and the shadow cost of a susceptible is high. The terminal costates are the gradients of the terminal cost $\alpha_j^I I_N - \alpha_j^R R_N$. The optimality system (forward states, backward costates, projected control) is solved by forward–backward sweeps; the same construction extends to a travel-blocking control that reduces the cross-regional coefficients $\beta_{jk}$, $k \ne j$.
 
+Derived here, not stated in the source: two consequences of this setting. First, the projection formula fails at $i = 0$. Under the objective above, $J_j$ depends on $u_0^j$ only through $S_1^j$ and $R_1^j$, with $\partial J_j/\partial u_0^j = -(\zeta_{1,1}^j - \zeta_{3,1}^j) S_0^j$ and no term $A_j u_0^j$, so an optimal $u_0^j$ is at an endpoint whenever $(\zeta_{1,1}^j - \zeta_{3,1}^j) S_0^j \ne 0$: $u_{\max}^j$ when it is positive and $u_{\min}^j$ when it is negative. For instance, take one region, $p = 1$, with $N = 2$, $N^1 = 1$, $(S_0^1, I_0^1, R_0^1) = (\tfrac12, \tfrac1{10}, \tfrac25)$, $\beta_{11} = \tfrac12$, $d_1 = \tfrac1{100}$, $\gamma_1 = \tfrac1{10}$, $\alpha_1^I = \alpha_1^R = 1$, $A_1 = 10$ and $u_i^1 \in [\tfrac1{100}, \tfrac9{10}]$. Then $I_1^1 = \tfrac{57}{500}$ for every control, the costates give $\zeta_{1,1}^1 - \zeta_{3,1}^1 = \beta_{11} I_1^1 - u_1^1 + \tfrac{199}{100} \ge \tfrac{1147}{1000}$ for every admissible $u_1^1$, so $J_1$ decreases strictly in $u_0^1$, and the optimum is $u_0^1 = \tfrac9{10}$, with $S_1^1 = \tfrac3{100}$ and $u_1^1 = \tfrac1{100}$. There the projection formula at $i = 0$ gives $(\zeta_{1,1}^1 - \zeta_{3,1}^1) S_0^1 / A_1 = \tfrac{2037}{20000} \approx 0.102$, not $\tfrac9{10}$. Second, the conditions are those of region $j$'s problem with the other regions' infectives given. In the coupled problem, where $u^j$ also changes those infectives through $\beta_{kj}$, $k \ne j$, the derivative of $J_j$ in $u_i^j$ gains a cross-region term, and the conditions fail in general. For instance, take two regions, $N = 6$, $N^1 = N^2 = 1$, initial states $(\tfrac9{10}, \tfrac1{10}, 0)$ and $(1, 0, 0)$, all $\beta_{jk} = \tfrac12$, $d_j = \tfrac1{100}$, $\gamma_j = \tfrac1{10}$, $\alpha_1^I = 1$, $\alpha_1^R = \tfrac1{10}$, $A_1 = 1$, $u^2 \equiv \tfrac1{10}$ and $u_i^1 \in [0.01, 0.9]$. Computed numerically, the optimum of region $1$'s cost in the coupled model has $u_1^1 \approx 0.0713$, inside the interval, where $A_1 u_1^1 - (\zeta_{1,2}^1 - \zeta_{3,2}^1) S_1^1 \approx 1.5 \cdot 10^{-4} \ne 0$.
+
 ## Sources
 
-- O. Zakary, M. Rachik, I. Elmouki, "On the analysis of a multi-regions discrete SIR epidemic model: an optimal control approach", International Journal of Dynamics and Control 5 (2017) 917–930, Equations (1)–(12), Theorems 3.2.1 and 3.2.2, <https://doi.org/10.1007/s40435-016-0233-2> (PMC7133609).
+- O. Zakary, M. Rachik, I. Elmouki, "On the analysis of a multi-regions discrete SIR epidemic model: an optimal control approach", International Journal of Dynamics and Control 5 (2017) 917–930, Section 2 (Eqs. (1)–(3)), Section 3.1 (Eqs. (4)–(6)) and Section 3.2 (Eqs. (7)–(12), Theorems 3.2.1 and 3.2.2), <https://doi.org/10.1007/s40435-016-0233-2> (PMC7133609).

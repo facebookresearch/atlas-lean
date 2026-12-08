@@ -4,3 +4,6 @@ The minimal clade of a sampled individual is its block right after the first mer
 
 - [Minimal clade size is a uniform Chinese restaurant table](minimal-clade-size-is-a-uniform-chinese-restaurant-table.md)
 - [Exact law and moments of the Bolthausen–Sznitman minimal clade size](exact-law-and-moments-of-the-bolthausen-sznitman-minimal-clade-size.md)
+- [Minimal Clade](minimal-clade.md)
+- [Minimal Clade Size](minimal-clade-size.md)
+- [Individual Measure](individual-measure.md)

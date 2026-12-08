@@ -5,6 +5,7 @@ Fixed-point arithmetic, truncation, comparison and sign tests on additive shares
 - [Fixed-point numbers encoded in a modular ring](fixed-point-ring-encoding.md)
 - [Local truncation of two-party additive shares](local-share-truncation.md)
 - [Probabilistic truncation of a secret-shared fixed-point value](probabilistic-truncation-protocol.md)
+- [Signed division of a residue modulo a positive `n` by an integer](rdiv.md)
 - [Exact division of two additive shares by a public integer](share-division-correction-theorem.md)
 - [Exact arithmetic right shift of two additive shares](exact-share-truncation-correction.md)
 - [Block-recursive millionaires' comparison from oblivious transfer](block-recursive-millionaires-protocol.md)

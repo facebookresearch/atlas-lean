@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExtTest/Algorithms/Lean/Approximation/VertexCoverTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6c8e0de1223dbdf8fa72163c9d284df3d6053a66b2d74c76c12101817d2f349b", "rationale": "Check the factor-two bound and its equality case for every number of disjoint edges, including the empty graph.", "upstream_sha256": "04dd6a8aa41adeb0fd114a35e87b1f7eb5289afc0f6dfd25a55da65be87dceee"}
+  ]
+}

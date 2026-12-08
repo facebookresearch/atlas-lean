@@ -275,18 +275,12 @@ theorem eq_minVariancePortfolio_of_portfolioVariance_le {ι : Type*} [Fintype ι
   have hG : IsUnit ((constraintMatrix μ)ᵀ * S⁻¹ * constraintMatrix μ) :=
     (isUnit_gram_iff hS μ).mpr hμ
   have hdecomp := variance_decomp_aux hS hw hG
-  have hnonneg : 0 ≤ quadForm S (w - minVariancePortfolio S μ m) := by
-    have h := hS.posSemidef.dotProduct_mulVec_nonneg (w - minVariancePortfolio S μ m)
+  by_contra hne
+  have hpos : 0 < quadForm S (w - minVariancePortfolio S μ m) := by
+    have h := hS.dotProduct_mulVec_pos (sub_ne_zero.mpr hne)
     rw [star_trivial] at h
     simpa [quadForm] using h
-  have hvar0 : quadForm S (w - minVariancePortfolio S μ m) = 0 := by linarith
-  have hd0 : w - minVariancePortfolio S μ m = 0 := by
-    by_contra hne
-    have hpos := hS.dotProduct_mulVec_pos hne
-    rw [star_trivial] at hpos
-    simp only [quadForm] at hvar0
-    linarith
-  exact sub_eq_zero.mp hd0
+  linarith
 
 /-- **Unique minimum-variance portfolio.** With a positive definite covariance matrix and
 independent budget/mean constraints, for every target return `m` there is exactly one feasible

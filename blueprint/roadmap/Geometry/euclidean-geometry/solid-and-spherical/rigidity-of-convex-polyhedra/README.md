@@ -8,3 +8,4 @@ Cauchy's theorem that a convex polyhedron is determined up to congruence by its 
 - [Cauchy's rigidity theorem](cauchy-rigidity-theorem.md)
 - [Alexandrov's uniqueness theorem](alexandrov-uniqueness-theorem.md)
 - [Alexandrov's existence theorem](alexandrov-existence-theorem.md)
+- [Is Convex Spherical Polygon](is-convex-spherical-polygon.md)

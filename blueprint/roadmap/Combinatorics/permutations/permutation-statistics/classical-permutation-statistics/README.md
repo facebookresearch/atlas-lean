@@ -4,6 +4,7 @@
 
 - [Number of left-to-right maxima](perm-left-to-right-max-count.md)
 - [Number of right-to-left maxima](perm-right-to-left-max-count.md)
+- [Perm Left To Right Max Count rev](perm-left-to-right-max-count-rev.md)
 - [Number of left-to-right minima](perm-left-to-right-min-count.md)
 - [Number of right-to-left minima](perm-right-to-left-min-count.md)
 

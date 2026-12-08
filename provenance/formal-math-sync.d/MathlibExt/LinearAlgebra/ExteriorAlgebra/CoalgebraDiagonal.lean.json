@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/LinearAlgebra/ExteriorAlgebra/CoalgebraDiagonal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c08fc0ffc1cc8c5797094ae146f54f84e02e23bf84b3c230d7182c7377aeeca6", "rationale": "Move the general homogeneous exterior-involution lemma to ExteriorPower/Projection.lean with its original implicit binders and reuse it here. Reuse the canonical ExteriorAlgebra.one_mem_exteriorPower law for the degree-zero unit instead of a private duplicate. Retain the graded diagonal, signed insertion, coproduct comparison and Koszul-interchange maps, every public statement, all original signs, ring/module hypotheses and universes. Preserve source history and Atlas legal headers and mathematical documentation; wrap continuations at 100 columns.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "3c046e2b97ea0b18414a6d6385c558336d2770d7c0d96eb5d342bb28e8831e60"}
+  ]
+}

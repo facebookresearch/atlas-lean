@@ -210,6 +210,21 @@ private theorem strip_subset_free {b t : Seg} (hb : b ∈ D.supports) (ht : t �
       · simpa [min_eq_left (hu.trans h).le] using hu
       · simpa [max_eq_right (hu.trans h).le] using h
 
+/-- Let `x` lie strictly between the rectangle's vertical sides and in the closed abscissa span
+of a support `s` whose height at `x` lies in `[Y[b] x, Y[t] x]`. If no segment endpoint with
+abscissa `x` has height in that closed interval, then `x` lies in the open span of `s`. -/
+private theorem mem_openSpan_of_no_endpoint {b t s : Seg} {x : ℝ} (hx : x ∈ Ioo D.lo.1 D.hi.1)
+    (hs : s ∈ D.supports) (hspan : x ∈ span[s]) (hy : Y[s] x ∈ Icc (Y[b] x) (Y[t] x))
+    (hno : ∀ e ∈ D.endpoints, e.1 = x → e.2 ∉ Icc (Y[b] x) (Y[t] x)) : x ∈ span°[s] := by
+  rcases mem_supports.mp hs with rfl | rfl | hs'
+  · exact hx
+  · exact hx
+  have forbid (e : Plane) (he : e = s.1 ∨ e = s.2) (heq : e.1 = x) : False := by
+    apply hno e (D.mem_endpoints_iff.2 ⟨s, hs', he⟩) heq
+    rwa [endpoint_height hs he, heq]
+  exact ⟨hspan.1.lt_of_ne (fun h ↦ forbid _ (Or.inl rfl) h),
+    hspan.2.lt_of_ne (fun h ↦ forbid _ (Or.inr rfl) h.symm)⟩
+
 -- At a free point take the highest active support below and the lowest one above.
 private theorem free_in_strip {p : Plane} (hp : p ∈ D.freeRegion) :
     ∃ b ∈ D.supports, ∃ t ∈ D.supports, p ∈ strip (clearGap D b t) b t := by
@@ -236,28 +251,18 @@ private theorem free_in_strip {p : Plane} (hp : p ∈ D.freeRegion) :
       · exact (hseg s hs' ((mem_segment_iff_lineY (support_ordered hs)).2
           ⟨ha.1, ha.2, h.symm⟩)).elim
     · exact Or.inr (hmin s (Finset.mem_filter.mpr ⟨hs, ha, h⟩))
-  have no_endpoint (e : Plane) (he : e ∈ D.endpoints) (heq : p.1 = e.1) :
+  have no_endpoint (e : Plane) (he : e ∈ D.endpoints) (heq : e.1 = p.1) :
       e.2 ∉ Icc (Y[b] p.1) (Y[t] p.1) := by
     intro hey
-    obtain ⟨s, hs, y, hy', hsy⟩ := hwall e he heq
+    obtain ⟨s, hs, y, hy', hsy⟩ := hwall e he heq.symm
     have hss := (mem_supports (D := D)).2 (Or.inr (Or.inr hs))
     obtain ⟨h₁, h₂, hyEq⟩ := (mem_segment_iff_lineY (support_ordered hss)).1 hsy
     have hyLt : y < Y[t] p.1 := hy'.2.trans_le (max_le hty.le hey.2)
     have hyGt : Y[b] p.1 < y := (le_min hby.le hey.1).trans_lt hy'.1
     rcases hnone s hss ⟨h₁, h₂⟩ with h | h <;> rw [← hyEq] at h <;> linarith
-  have strict (s : Seg) (hs : s ∈ D.supports) (hspan : p.1 ∈ span[s])
-      (hy' : Y[s] p.1 ∈ Icc (Y[b] p.1) (Y[t] p.1)) : p.1 ∈ span°[s] := by
-    rcases mem_supports.mp hs with rfl | rfl | hs'
-    · exact hx
-    · exact hx
-    have forbid (e : Plane) (he : e = s.1 ∨ e = s.2) (heq : p.1 = e.1) : False := by
-      apply no_endpoint e (D.mem_endpoints_iff.2 ⟨s, hs', he⟩) heq
-      rwa [endpoint_height hs he, ← heq]
-    exact ⟨hspan.1.lt_of_ne (fun h ↦ forbid _ (Or.inl rfl) h.symm),
-      hspan.2.lt_of_ne (fun h ↦ forbid _ (Or.inr rfl) h)⟩
   have hbt := hby.trans hty
-  have hbx' := strict b hbs hbx ⟨le_rfl, hbt.le⟩
-  have htx' := strict t hts htx ⟨hbt.le, le_rfl⟩
+  have hbx' := mem_openSpan_of_no_endpoint hx hbs hbx ⟨le_rfl, hbt.le⟩ no_endpoint
+  have htx' := mem_openSpan_of_no_endpoint hx hts htx ⟨hbt.le, le_rfl⟩ no_endpoint
   refine ⟨b, hbs, t, hts, ⟨hx, hbx', htx', hbt, ?_⟩, hby, hty⟩
   intro s hs hsb hst
   by_cases h₁ : p.1 < s.1.1
@@ -357,6 +362,17 @@ private theorem component_eq_strip {p : Plane} {b t : Seg} (hb : b ∈ D.support
       (fun x hx ↦ (hJ hx).2.2.2.1)).subset_connectedComponentIn
       ⟨mem_connectedComponentIn hp.1, hp.2⟩ (fun q hq ↦ strip_subset_free hb ht ⟨hJ hq.1, hq.2⟩)
 
+/-- Every abscissa in the closure of `clearGap D b t` lies in the rectangle's closed abscissa
+range and in the closed spans of `b` and `t`, and there `b` is not above `t`. -/
+private theorem mem_closure_clearGap {b t : Seg} {x : ℝ} (hx : x ∈ closure (clearGap D b t)) :
+    x ∈ Icc D.lo.1 D.hi.1 ∧ x ∈ span[b] ∧ x ∈ span[t] ∧ Y[b] x ≤ Y[t] x :=
+  closure_minimal (s := clearGap D b t)
+    (t := Icc D.lo.1 D.hi.1 ∩ (span[b] ∩ (span[t] ∩ {z | Y[b] z ≤ Y[t] z})))
+    (fun _ hz ↦ ⟨Ioo_subset_Icc_self hz.1, Ioo_subset_Icc_self hz.2.1,
+      Ioo_subset_Icc_self hz.2.2.1, hz.2.2.2.1.le⟩)
+    (isClosed_Icc.inter (isClosed_Icc.inter (isClosed_Icc.inter
+      (isClosed_le (continuous_lineHeight b) (continuous_lineHeight t))))) hx
+
 -- At a finite end of such a strip, either a support ends, or a third segment endpoint
 -- enters the closed gap. A third segment strictly inside the gap cannot be interior there:
 -- by closure it would already block nearby abscissas of the strip.
@@ -364,15 +380,7 @@ private theorem gap_boundary {b t : Seg} (hb : b ∈ D.supports) (ht : t ∈ D.s
     (hne : b ≠ t) {x : ℝ} (hx : x ∈ closure (clearGap D b t)) (hn : x ∉ clearGap D b t) :
     x = D.lo.1 ∨ x = D.hi.1 ∨
       ∃ e ∈ D.endpoints, e.1 = x ∧ e.2 ∈ Icc (Y[b] x) (Y[t] x) := by
-  have hxR : x ∈ Icc D.lo.1 D.hi.1 :=
-    closure_minimal (s := clearGap D b t) (fun _ hz ↦ Ioo_subset_Icc_self hz.1) isClosed_Icc hx
-  have hbx : x ∈ span[b] :=
-    closure_minimal (s := clearGap D b t) (fun _ hz ↦ Ioo_subset_Icc_self hz.2.1) isClosed_Icc hx
-  have htx : x ∈ span[t] :=
-    closure_minimal (s := clearGap D b t) (fun _ hz ↦ Ioo_subset_Icc_self hz.2.2.1) isClosed_Icc hx
-  have hbt : Y[b] x ≤ Y[t] x :=
-    closure_minimal (s := clearGap D b t) (t := {z | Y[b] z ≤ Y[t] z}) (fun _ hz ↦ hz.2.2.2.1.le)
-      (isClosed_le (continuous_lineHeight b) (continuous_lineHeight t)) hx
+  obtain ⟨hxR, hbx, htx, hbt⟩ := mem_closure_clearGap hx
   by_cases hL : x = D.lo.1
   · exact Or.inl hL
   by_cases hR : x = D.hi.1
@@ -380,21 +388,8 @@ private theorem gap_boundary {b t : Seg} (hb : b ∈ D.supports) (ht : t ∈ D.s
   have hx' : x ∈ Ioo D.lo.1 D.hi.1 := ⟨hxR.1.lt_of_ne (Ne.symm hL), hxR.2.lt_of_ne hR⟩
   right; right
   by_contra! h
-  have halt {s : Seg} (hs : s ∈ D.supports) {e : Plane} (he : e = s.1 ∨ e = s.2)
-      (heq : e.1 = x) (hy : Y[s] x ∈ Icc (Y[b] x) (Y[t] x)) : False := by
-    rcases mem_supports.mp hs with rfl | rfl | hs'
-    · rcases he with rfl | rfl
-      · exact hL heq.symm
-      · exact hR heq.symm
-    · rcases he with rfl | rfl
-      · exact hL heq.symm
-      · exact hR heq.symm
-    · refine h e (D.mem_endpoints_iff.2 ⟨s, hs', he⟩) heq ?_
-      rwa [endpoint_height hs he, heq]
-  have hbx' : x ∈ span°[b] := ⟨hbx.1.lt_of_ne (fun he ↦ halt hb (Or.inl rfl) he ⟨le_rfl, hbt⟩),
-    hbx.2.lt_of_ne (fun he ↦ halt hb (Or.inr rfl) he.symm ⟨le_rfl, hbt⟩)⟩
-  have htx' : x ∈ span°[t] := ⟨htx.1.lt_of_ne (fun he ↦ halt ht (Or.inl rfl) he ⟨hbt, le_rfl⟩),
-    htx.2.lt_of_ne (fun he ↦ halt ht (Or.inr rfl) he.symm ⟨hbt, le_rfl⟩)⟩
+  have hbx' := mem_openSpan_of_no_endpoint hx' hb hbx ⟨le_rfl, hbt⟩ h
+  have htx' := mem_openSpan_of_no_endpoint hx' ht htx ⟨hbt, le_rfl⟩ h
   apply hn
   refine ⟨hx', hbx', htx', hbt.lt_of_ne (support_height_ne hb ht hne hbx' htx), ?_⟩
   intro s hs hsb hst
@@ -416,15 +411,12 @@ private theorem gap_boundary {b t : Seg} (hb : b ∈ D.supports) (ht : t ∈ D.s
   have hsx : x ∈ span[s] := ⟨le_of_not_gt h₁, le_of_not_gt h₂⟩
   have hnb := (support_height_ne hb hs hsb.symm hbx' hsx).symm
   have hnt := support_height_ne ht hs hst.symm htx' hsx
+  have hend (hns : x ∉ span°[s]) : Y[s] x < Y[b] x ∨ Y[t] x < Y[s] x := by
+    by_contra! h'
+    exact hns (mem_openSpan_of_no_endpoint hx' hs hsx h' h)
   rcases closure_minimal hw hc hx with ((hl | hr) | hy) | hy
-  · have he := le_antisymm hsx.1 hl
-    by_cases h' : Y[s] x ∈ Icc (Y[b] x) (Y[t] x)
-    · exact (halt hs (Or.inl rfl) he h').elim
-    · exact Or.inr (Or.inr ((not_and_or.mp h').imp lt_of_not_ge lt_of_not_ge))
-  · have he := le_antisymm hr hsx.2
-    by_cases h' : Y[s] x ∈ Icc (Y[b] x) (Y[t] x)
-    · exact (halt hs (Or.inr rfl) he h').elim
-    · exact Or.inr (Or.inr ((not_and_or.mp h').imp lt_of_not_ge lt_of_not_ge))
+  · exact Or.inr (Or.inr (hend fun hs' ↦ hs'.1.not_ge hl))
+  · exact Or.inr (Or.inr (hend fun hs' ↦ hs'.2.not_ge hr))
   · exact Or.inr (Or.inr (Or.inl (hy.lt_of_ne hnb)))
   · exact Or.inr (Or.inr (Or.inr (hy.lt_of_ne hnt)))
 
@@ -449,13 +441,10 @@ private theorem component_has_bounds {p : Plane} (hp : p ∈ D.freeRegion) :
   have hlr := hpx.1.trans hpx.2
   have hclosed : Icc l r ⊆ closure J := by rw [heq, closure_Ioo hlr.ne]
   have hclosure := hclosed.trans (closure_mono hJ)
-  have hbSpan : Icc l r ⊆ span[b] := hclosure.trans
-    (closure_minimal (s := clearGap D b t) (fun _ hz ↦ Ioo_subset_Icc_self hz.2.1) isClosed_Icc)
-  have htSpan : Icc l r ⊆ span[t] := hclosure.trans
-    (closure_minimal (s := clearGap D b t) (fun _ hz ↦ Ioo_subset_Icc_self hz.2.2.1) isClosed_Icc)
+  have hbSpan : Icc l r ⊆ span[b] := fun _ hx ↦ (mem_closure_clearGap (hclosure hx)).2.1
+  have htSpan : Icc l r ⊆ span[t] := fun _ hx ↦ (mem_closure_clearGap (hclosure hx)).2.2.1
   have hle : ∀ x ∈ Icc l r, Y[b] x ≤ Y[t] x := fun _ hx ↦
-    closure_minimal (s := clearGap D b t) (t := {z | Y[b] z ≤ Y[t] z}) (fun _ hz ↦ hz.2.2.2.1.le)
-      (isClosed_le (continuous_lineHeight b) (continuous_lineHeight t)) (hclosure hx)
+    (mem_closure_clearGap (hclosure hx)).2.2.2
   have hbne : b ≠ t := fun he ↦ hp'.2.1.trans hp'.2.2 |>.ne
     (congrArg (fun s : Seg ↦ Y[s] p.1) he)
   have hbad (x : ℝ) (hx : x ∈ Icc l r) (hnot : x ∉ Ioo l r) : x ∉ clearGap D b t := by

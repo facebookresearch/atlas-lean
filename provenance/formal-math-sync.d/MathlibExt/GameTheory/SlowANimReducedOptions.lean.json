@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/SlowANimReducedOptions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b92d805c61fd911aefcbf0abb9c1e843ea3e4b3b6598c3eb866c47d248cbdf51", "rationale": "Move and prove the reduced-option formula from WantedExt/Combinatorics/SlowANimWanted.lean, preserving the statement and docstring."}
+  ]
+}

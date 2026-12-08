@@ -4,5 +4,11 @@ Which individuals in a contact network seed the largest outbreaks? In susceptibl
 
 ## Articles
 
+- [H-operator](h-index.md)
+- [k-core of a graph](k-core.md)
+- [Coreness of a graph vertex](coreness.md)
+- [Shell index of a graph vertex](shell-index.md)
+- [n-order H-index of a graph vertex](iterated-hindex.md)
 - [H-index iteration converges to coreness](h-index-iteration-converges-to-coreness.md)
+- [Asynchronous H-index process](asynchronous-hindex.md)
 - [Asynchronous H-index updating converges to coreness](asynchronous-h-index-updating-converges-to-coreness.md)

@@ -14,6 +14,7 @@ public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesPath
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesBinaryTrees
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesDyckPath
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesPaddedDyckWord
@@ -189,50 +190,6 @@ public theorem_wanted ascendingNaples_generatingFunction {k : ℕ} (hk : 1 ≤ k
           (catalan k : PowerSeries ℕ) * PowerSeries.X ^ k *
             PowerSeries.mk (fun n => ascendingNaplesOneCount n (k - 1)) *
             PowerSeries.mk (fun n => ascendingNaplesOneCount n k)
-
-/-- **Lattice path of a parking preference.** Let $\alpha = (a_1, \dots, a_n)$ be a sequence of
-natural numbers. Its lattice path is the sequence of $2n$ steps, each an Up step $(1, 1)$ or a
-Down step $(1, -1)$, obtained by taking, for each spot $s = 1, \dots, n$ in turn, one Up step
-for every index $i$ with $a_i = s$ followed by one Down step, and then appending Down steps
-until there are $2n$ steps. When every $a_i$ lies in $\{1, \dots, n\}$ this gives exactly $2n$
-steps and nothing is appended; if moreover $\alpha$ is weakly increasing, the $i$-th Up step is
-preceded by exactly $a_i - 1$ Down steps.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 3 (Remark 3.3). -/
-public def preferencePath {n : ℕ} (α : Fin n → ℕ) : Fin (2 * n) → Bool := fun j =>
-  ((List.range n).flatMap fun s =>
-    List.replicate (Finset.univ.filter fun i => α i = s + 1).card true ++ [false]).getD j false
-
-/-- **The lattice path of $(1, 3, 3, 5, 6, 6)$.** The lattice path of the parking preference
-$(1, 3, 3, 5, 6, 6)$ is $\mathrm{UDDUUDDUDUUD}$, where $\mathrm{U}$ is an Up step and
-$\mathrm{D}$ a Down step.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 3 (Figure 3). -/
-public theorem preferencePath_example :
-    preferencePath ![1, 3, 3, 5, 6, 6] =
-      ![true, false, false, true, true, false, false, true, false, true, true, false] := by
-  decide
-
-/-- **Lattice-path criterion for ascending $k$-Naples parking functions.** Let
-$\alpha = (a_1, \dots, a_n)$ be a weakly increasing preference with $1 \le a_i \le n$ for every
-$i$, and let $h_j$ be the height after the first $j$ steps of the lattice path of $\alpha$, which
-has $2n$ steps. Then $\alpha$ is a $k$-Naples parking function if and only if for every $j$
-with $1 \le j \le 2n$ and $h_j < 0$ there is a $j'$ with $j < j' \le j + 2k$, $j' \le 2n$ and
-$h_{j'} > 0$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 2.6 (published as Theorem 2). -/
-public theorem_wanted isNaplesParkingFunction_iff_of_monotone {n k : ℕ} {α : Fin n → ℕ}
-    (hα : ∀ i, 1 ≤ α i ∧ α i ≤ n) (hmono : Monotone α) :
-    IsNaplesParkingFunction k α ↔
-      ∀ i < 2 * n, latticeHeight (preferencePath α) (i + 1) < 0 →
-        ∃ j, i + 1 < j ∧ j ≤ i + 1 + 2 * k ∧ j ≤ 2 * n ∧
-          0 < latticeHeight (preferencePath α) j
 
 /-- **When every rearrangement of a preference is $k$-Naples.** Let
 $\alpha = (a_1, \dots, a_n) \in \{1, \dots, n\}^n$ and let $P$ be its lattice path: for each

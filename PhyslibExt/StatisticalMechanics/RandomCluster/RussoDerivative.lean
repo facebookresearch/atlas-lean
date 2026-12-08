@@ -271,6 +271,19 @@ lemma fkCov_centeredCount (p q : ℝ) (hZ : fkZ G p q ≠ 0)
 
 /-! ## D. The derivative formula -/
 
+/-- For `0 < p < 1`, the derivative in `p` of `∑_ω g(ω) w(ω)` is the unnormalized expectation of
+`g` times the centered open-edge count `∑ₑ (ω(e) - p)`, divided by `p (1 - p)`. -/
+private lemma hasDerivAt_fkNumer_centered {p : ℝ} (hp : 0 < p) (hp1 : p < 1) (q : ℝ)
+    (g : ConfigSpace (Sym2 V) → ℝ) :
+    HasDerivAt (fun p => fkNumer G p q g)
+      (fkNumer G p q (fun ω => g ω * ∑ e ∈ G.edgeFinset, (coordR e ω - p))
+        / (p * (1 - p))) p := by
+  refine (hasDerivAt_fkNumer G hp hp1 q g).congr_deriv ?_
+  congr 1
+  unfold fkNumer
+  refine Finset.sum_congr rfl (fun ω _ => ?_)
+  ring
+
 /-- Russo-type formula: for `0 < p < 1` and `0 < q`, the derivative in `p` of `φ_{p,q}[g]` is
 `(∑ₑ Cov(g, ω(e))) / (p (1 - p))`. -/
 theorem hasDerivAt_fkMean {p : ℝ} (hp : 0 < p) (hp1 : p < 1) {q : ℝ} (hq : 0 < q)
@@ -281,53 +294,17 @@ theorem hasDerivAt_fkMean {p : ℝ} (hp : 0 < p) (hp1 : p < 1) {q : ℝ} (hq : 0
   have hpne : p * (1 - p) ≠ 0 := hppos.ne'
   have hZpos : 0 < fkZ G p q := fkZ_pos G hp hp1 hq
   have hZne : fkZ G p q ≠ 0 := hZpos.ne'
-
-  set C : ConfigSpace (Sym2 V) → ℝ := fun ω => ∑ e ∈ G.edgeFinset, (coordR e ω - p) with hC
-
-
-  have hN : HasDerivAt (fun p => fkNumer G p q g)
-      (fkNumer G p q (fun ω => g ω * C ω) / (p * (1 - p))) p := by
-    have h := hasDerivAt_fkNumer G hp hp1 q g
-    refine h.congr_deriv ?_
-    congr 1
-    unfold fkNumer
-    refine Finset.sum_congr rfl (fun ω _ => ?_)
-    rw [hC]; ring
+  have hN := hasDerivAt_fkNumer_centered G hp hp1 q g
   have hZd : HasDerivAt (fun p => fkZ G p q)
-      (fkNumer G p q C / (p * (1 - p))) p := by
-    have h := hasDerivAt_fkNumer G hp hp1 q (fun _ => 1)
-    have hfun : (fun p => fkNumer G p q (fun _ => 1)) = (fun p => fkZ G p q) := by
-      funext p; exact fkNumer_one G p q
-    rw [hfun] at h
-    refine h.congr_deriv ?_
-    congr 1
-    unfold fkNumer
-    refine Finset.sum_congr rfl (fun ω _ => ?_)
-    rw [hC]; ring
-
+      (fkNumer G p q (fun ω => ∑ e ∈ G.edgeFinset, (coordR e ω - p)) / (p * (1 - p))) p := by
+    simpa only [fkNumer_one, one_mul] using hasDerivAt_fkNumer_centered G hp hp1 q (fun _ => 1)
   have hdiv := HasDerivAt.div hN hZd hZne
   have hexp : (fun p => fkMean G p q g) = (fun p => fkNumer G p q g) / (fun p => fkZ G p q) := by
     funext p; rw [fkMean_eq_div]; rfl
   rw [hexp]
   refine hdiv.congr_deriv ?_
-
-  have hgC : fkMean G p q (fun ω => g ω * C ω) = fkNumer G p q (fun ω => g ω * C ω) / fkZ G p q :=
-    fkMean_eq_div G p q _
-  have hCexp : fkMean G p q C = fkNumer G p q C / fkZ G p q := fkMean_eq_div G p q _
-  have hgexp : fkMean G p q g = fkNumer G p q g / fkZ G p q := fkMean_eq_div G p q g
-
-  have hcov : fkCov G p q g C
-      = (fkNumer G p q (fun ω => g ω * C ω) * fkZ G p q - fkNumer G p q g * fkNumer G p q C)
-          / (fkZ G p q) ^ 2 := by
-    unfold fkCov
-    rw [hgC, hCexp, hgexp]
-    field_simp
-
   rw [← fkCov_centeredCount G p q hZne g]
-  change (fkNumer G p q (fun ω => g ω * C ω) / (p * (1 - p)) * fkZ G p q
-        - fkNumer G p q g * (fkNumer G p q C / (p * (1 - p)))) / fkZ G p q ^ 2
-      = fkCov G p q g C / (p * (1 - p))
-  rw [hcov]
+  simp only [fkCov, fkMean_eq_div]
   field_simp
 
 lemma deriv_fkMean {p : ℝ} (hp : 0 < p) (hp1 : p < 1) {q : ℝ} (hq : 0 < q)

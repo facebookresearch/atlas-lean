@@ -13,6 +13,10 @@ the formula $x \in L \equiv \exists \alpha \in \mathrm{On}\ (x \in L_\alpha)$; i
 
 - [Definable power set](definable-power-set.md)
 
+## Proof depends on
+
+None for the definition.
+
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,

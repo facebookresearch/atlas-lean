@@ -46,6 +46,11 @@ Equality constraints are not covered yet: Boyd–Vandenberghe's Slater theorem a
 - [Shadow-price bound for a concave resource problem](le-add-multiplier-mul-of-kkt.md)
 - [The Lagrange multiplier is the marginal value of the resource](has-deriv-at-value-eq-multiplier.md)
 
+## Lagrange duality with equality multipliers
+
+- [Mixed Dual Function](mixed-dual-function.md)
+- [Mixed Dual Value](mixed-dual-value.md)
+
 ## Related topics
 
 - [First-order conditions for convexity and optimality](../first-order-conditions-for-convexity/README.md)

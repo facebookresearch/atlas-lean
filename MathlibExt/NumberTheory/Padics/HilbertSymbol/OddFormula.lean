@@ -304,21 +304,26 @@ private theorem sol_units (hp2 : p ≠ 2) (u v : ℤ_[p]ˣ) :
   rw [padicHilbertSymbol.eq_one_iff, unitZpToQp_coe, unitZpToQp_coe] at h
   exact h
 
+/-- Let $p$ be prime and let $a, b \in \mathbb{Z}_p$. If $a x^2 + b y^2 = 1$ is solvable in
+$\mathbb{Q}_p$, then $a X^2 + b Y^2 = p^{2N}$ for some $N \in \mathbb{N}$ and
+$X, Y \in \mathbb{Z}_p$. -/
+private theorem exists_scaled_integral_solution {a b : ℤ_[p]} (h : Sol (a : ℚ_[p]) (b : ℚ_[p])) :
+    ∃ (N : ℕ) (X Y : ℤ_[p]), a * X ^ 2 + b * Y ^ 2 = (p : ℤ_[p]) ^ (2 * N) := by
+  obtain ⟨x, y, h⟩ := h
+  obtain ⟨N, X, Y, hX, hY⟩ := exists_pow_mul_mem x y
+  refine ⟨N, X, Y, PadicInt.ext ?_⟩
+  push_cast
+  rw [hX, hY]
+  linear_combination (p : ℚ_[p]) ^ (2 * N) * h
+
 /-- The case $(pu, v)_p$. -/
 private theorem sol_p_mul_iff (hp2 : p ≠ 2) (u v : ℤ_[p]ˣ) :
     Sol ((p : ℚ_[p]) * ((u : ℤ_[p]) : ℚ_[p])) ((v : ℤ_[p]) : ℚ_[p]) ↔
       IsSquare (PadicInt.toZMod (v : ℤ_[p])) := by
   constructor
-  · rintro ⟨x, y, h⟩
-    obtain ⟨N, X, Y, hX, hY⟩ := exists_pow_mul_mem x y
-    refine isSquare_of_p_mul_sq_add_sq u v N X Y ?_
-    have hQ : (p : ℚ_[p]) * ((u : ℤ_[p]) : ℚ_[p]) * (X : ℚ_[p]) ^ 2 +
-        ((v : ℤ_[p]) : ℚ_[p]) * (Y : ℚ_[p]) ^ 2 = (p : ℚ_[p]) ^ (2 * N) := by
-      rw [hX, hY]
-      linear_combination (p : ℚ_[p]) ^ (2 * N) * h
-    apply PadicInt.ext
-    push_cast
-    exact hQ
+  · intro h
+    obtain ⟨N, X, Y, hXY⟩ := exists_scaled_integral_solution (a := (p * u : ℤ_[p])) (b := v) h
+    exact isSquare_of_p_mul_sq_add_sq u v N X Y hXY
   · intro hsq
     have hv0 : PadicInt.toZMod (v : ℤ_[p]) ≠ 0 := (RingHom.isUnit_map _ v.isUnit).ne_zero
     obtain ⟨w, hw⟩ := PadicInt.isSquare_of_isSquare_toZMod hp2 hv0 hsq
@@ -339,16 +344,10 @@ private theorem sol_p_mul_p_mul_iff (hp2 : p ≠ 2) (u v : ℤ_[p]ˣ) :
   have hu0 : PadicInt.toZMod (u : ℤ_[p]) ≠ 0 := (RingHom.isUnit_map _ u.isUnit).ne_zero
   have hv0 : PadicInt.toZMod (v : ℤ_[p]) ≠ 0 := (RingHom.isUnit_map _ v.isUnit).ne_zero
   constructor
-  · rintro ⟨x, y, h⟩
-    obtain ⟨N, X, Y, hX, hY⟩ := exists_pow_mul_mem x y
-    refine isSquare_of_p_mul_sq_add_p_mul_sq u v N X Y ?_
-    have hQ : (p : ℚ_[p]) * ((u : ℤ_[p]) : ℚ_[p]) * (X : ℚ_[p]) ^ 2 +
-        (p : ℚ_[p]) * ((v : ℤ_[p]) : ℚ_[p]) * (Y : ℚ_[p]) ^ 2 = (p : ℚ_[p]) ^ (2 * N) := by
-      rw [hX, hY]
-      linear_combination (p : ℚ_[p]) ^ (2 * N) * h
-    apply PadicInt.ext
-    push_cast
-    exact hQ
+  · intro h
+    obtain ⟨N, X, Y, hXY⟩ := exists_scaled_integral_solution (a := (p * u : ℤ_[p]))
+      (b := (p * v : ℤ_[p])) h
+    exact isSquare_of_p_mul_sq_add_p_mul_sq u v N X Y hXY
   · intro hsq
     -- `-v/u` is a square in `ℤ_[p]`.
     set w : ℤ_[p] := -((v : ℤ_[p]) * ((u⁻¹ : ℤ_[p]ˣ) : ℤ_[p])) with hw_def

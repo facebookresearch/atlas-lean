@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosMinimumOverlapConstantUpperBoundMRS1956FiveTwelfthsHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3b247e1fd46b3a533515b16fc8102ff434b89922469e3f6b6a34b48113dcadb8", "rationale": "Moved `upperBound_MRS1956_fiveTwelfths` from WantedExt/NumberTheory/ErdosMinimumOverlapConstantWanted.lean when `upperBound_MRS1956_fiveTwelfths_holds` was proved, preserving their names, definitions and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

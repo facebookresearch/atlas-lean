@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RingTheory/Polynomial/HilbertSyzygy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "70ab67e7bea82853aafde761ed8e72f869a56ae56a7811e3dcd93a6e4b7e24c3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4617313548fd113538069c429f1b554487a29b38c2eda33649dc8b7a56d2f245"}
+  ]
+}

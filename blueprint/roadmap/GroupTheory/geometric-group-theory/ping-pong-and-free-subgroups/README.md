@@ -8,6 +8,10 @@ The ping-pong lemma for free groups and free products, free subgroups of the mod
 - [SL(2, Z) is virtually free](sl2z-is-virtually-free.md)
 - [SL(2, Z) is an amalgamated free product of cyclic groups of orders 6 and 4](sl2z-as-an-amalgamated-free-product.md)
 - [Tits alternative](tits-alternative.md)
+- [Generators](generators.md)
+- [Shear Map](shear-map.md)
+- [Shear Subgroup](shear-subgroup.md)
+- [Free Group Equiv Shear Subgroup](free-group-equiv-shear-subgroup.md)
 
 ## Related topics
 

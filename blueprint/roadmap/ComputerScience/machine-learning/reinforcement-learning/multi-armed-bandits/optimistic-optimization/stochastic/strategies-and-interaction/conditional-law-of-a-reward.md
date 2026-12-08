@@ -1,9 +1,12 @@
 # Conditional law of a reward in the interaction
 
-Let $\mathbb P$ be the [interaction](interaction.md) over $n$ rounds of a strategy and a Markov kernel $\nu$ from a
-measurable space $\mathcal X$ to $[0, 1]$. For every $1 \le t \le n$, the kernel $(h, x) \mapsto \nu_x$ is a regular
-conditional distribution of $Y_t$ given $(H_{t-1}, X_t)$ under $\mathbb P$: given the past and the evaluated point, the
-law of the reward depends on the evaluated point only.
+Let $\mathbb P$ be the [interaction](interaction.md) over $n$ rounds of a [strategy](strategy.md) $\pi$ and a
+[Markov kernel](../noisy-evaluations.md) $\nu$ from a measurable space $\mathcal X$ to $[0, 1]$. For every
+$1 \le t \le n$, the kernel $(h, x) \mapsto \nu_x$ is a
+[regular conditional distribution](../../../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+of $Y_t$ given $(H_{t-1}, X_t)$ under $\mathbb P$: given the past and the evaluated point, the law of the reward depends
+on the evaluated point only. In the formal statement, rounds are counted from $0$: the round indexed by $t < n$ is the
+round $t + 1$, with point $X_{t+1}$, reward $Y_{t+1}$ and history $H_t$ before it.
 
 ## Proof
 
@@ -33,14 +36,3 @@ distribution.
   <https://tor-lattimore.com/downloads/book/book.pdf>
 - S. Bubeck, R. Munos, G. Stoltz and Cs. Szepesvári, *X-armed bandits*, Journal of Machine Learning Research 12 (2011),
   1655–1695, <https://jmlr.org/papers/v12/bubeck11a.html>, Section 2.
-
-## Depends on
-
-- [Interaction of a strategy with noisy evaluations](interaction.md)
-- [Noisy evaluations](../noisy-evaluations.md)
-- [Regular conditional distribution (kernel form)](../../../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
-
-## Proof depends on
-
-- [Dynkin's π–λ theorem](../../../../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
-- [Uniqueness of the conditional expectation](../../../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)

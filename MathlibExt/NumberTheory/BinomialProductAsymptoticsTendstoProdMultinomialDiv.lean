@@ -34,6 +34,9 @@ and bounds its constant ratio between zero and one.
 * Bernd C. Kellner, *On Asymptotic Constants Related to Products of Bernoulli Numbers and
   Factorials*, INTEGERS 9 (2009), Article A08, pp. 83–106, p. 88, Theorems 12 and 13.
   https://math.colgate.edu/~integers/j8/j8.pdf
+* Herbert Robbins, *A Remark on Stirling's Formula*, American Mathematical Monthly 62
+  (1955), pp. 26–29. The step estimate refines Mathlib's `Stirling.log_stirlingSeq_sdiff_le`
+  by keeping a strict term in the geometric comparison.
 -/
 
 namespace MetaMathlibExt
@@ -360,6 +363,18 @@ private theorem log_multinomial_product (r : ℕ) (b : Fin r → ℕ) (n : ℕ) 
   simp_rw [log_multinomial, Finset.sum_sub_distrib]
   rw [Finset.sum_comm]
 
+/-- A sum of `r > 0` natural numbers `b i`, each at least `1`, is positive. -/
+private theorem sum_pos_of_one_le {r : ℕ} (hr : 0 < r) {b : Fin r → ℕ} (hb : ∀ i, 1 ≤ b i) :
+    0 < ∑ i, b i :=
+  Finset.sum_pos (fun i _ => hb i) (Finset.univ_nonempty_iff.mpr ⟨⟨0, hr⟩⟩)
+
+/-- The factorial comparison function `factorialProductComparison k x` is positive for
+`0 < k` and `0 < x`. -/
+private theorem factorialProductComparison_pos {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : 0 < x) :
+    0 < factorialProductComparison k x := by
+  unfold factorialProductComparison
+  positivity
+
 private theorem multinomial_log_limit (r : ℕ) (hr : 2 ≤ r) (b : Fin r → ℕ)
     (hb : ∀ i, 1 ≤ b i) :
     Tendsto (fun n : ℕ =>
@@ -370,13 +385,10 @@ private theorem multinomial_log_limit (r : ℕ) (hr : 2 ≤ r) (b : Fin r → �
       atTop (𝓝 (Real.log (factorialProductConstant (∑ i, b i)) -
         (∑ i, Real.log (factorialProductConstant (b i))) +
         (1 - (r : ℝ)) / 4 * Real.log (2 * Real.pi))) := by
-  have ha : r ≤ ∑ i, b i := by
-    simpa using (Finset.sum_le_sum (s := Finset.univ) (f := fun _ : Fin r => 1)
-      (g := b) (fun i _ => hb i))
-  have ha0 : 0 < ∑ i, b i := by omega
+  have ha0 := sum_pos_of_one_le (by omega) hb
   have h := (normalizedFactorialLog_limit _ ha0).sub
     (tendsto_finsetSum Finset.univ (fun i _ =>
-      normalizedFactorialLog_limit (b i) (by have := hb i; omega)))
+      normalizedFactorialLog_limit (b i) (hb i)))
   have he : Real.log (factorialProductConstant (∑ i, b i)) + Real.log (2 * Real.pi) / 4 -
       (∑ i, (Real.log (factorialProductConstant (b i)) + Real.log (2 * Real.pi) / 4)) =
       Real.log (factorialProductConstant (∑ i, b i)) -
@@ -388,13 +400,9 @@ private theorem multinomial_log_limit (r : ℕ) (hr : 2 ≤ r) (b : Fin r → �
   rw [he] at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with n hn
-  have hp : ∀ i, 0 < factorialProductComparison (b i) n := fun i => by
-    have hi : 0 < b i := by have := hb i; omega
-    unfold factorialProductComparison
-    positivity
-  have hpa : 0 < factorialProductComparison (∑ i, b i) n := by
-    unfold factorialProductComparison
-    positivity
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hp (i : Fin r) := factorialProductComparison_pos (hb i) hn0
+  have hpa := factorialProductComparison_pos ha0 hn0
   rw [log_multinomial_product,
     Real.log_div hpa.ne' (Finset.prod_pos (fun i _ => hp i)).ne',
     Real.log_prod (fun i _ => (hp i).ne')]
@@ -402,7 +410,9 @@ private theorem multinomial_log_limit (r : ℕ) (hr : 2 ≤ r) (b : Fin r → �
   simp_rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Nat.cast_sum]
   ring
 
-private noncomputable def stirlingRemainder (n : ℕ) : ℝ :=
+/-- **Logarithmic Stirling remainder.** The logarithm of the Stirling sequence at `n` minus
+`log (√π)`. -/
+public noncomputable def stirlingRemainder (n : ℕ) : ℝ :=
   Real.log (Stirling.stirlingSeq n) - Real.log (Real.sqrt Real.pi)
 
 private theorem stirlingRemainder_limit : Tendsto stirlingRemainder atTop (𝓝 0) := by
@@ -430,7 +440,9 @@ private theorem stirlingRemainder_lower_step (n : ℕ) (hn : 0 < n) :
       field_simp at h ⊢
       linarith
 
-private theorem stirlingRemainder_bounds (n : ℕ) (hn : 0 < n) :
+/-- **Robbins bounds for the Stirling remainder.** At a positive natural number `n`, the
+logarithmic remainder lies between `1 / (12 * n + 1)` and `1 / (12 * n)`, inclusively. -/
+public theorem stirlingRemainder_bounds (n : ℕ) (hn : 0 < n) :
     1 / (12 * n + 1 : ℝ) ≤ stirlingRemainder n ∧
       stirlingRemainder n ≤ 1 / (12 * n : ℝ) := by
   have ht : Tendsto (fun n : ℕ => (12 * (n + 1) : ℝ)) atTop atTop :=
@@ -475,7 +487,68 @@ private theorem stirlingRemainder_bounds (n : ℕ) (hn : 0 < n) :
     simp only [Nat.succ_eq_add_one, Nat.cast_add, Nat.cast_one]
     linarith
 
-private theorem log_factorial_stirlingRemainder (n : ℕ) (hn : 0 < n) :
+-- The second term of the series is strictly below the geometric majorant.
+private theorem stirlingRemainder_step_lt (n : ℕ) (hn : 0 < n) :
+    stirlingRemainder n - stirlingRemainder (n + 1) < 1 / (12 * n * (n + 1) : ℝ) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  let q : ℝ := (1 / (2 * ((m + 1 : ℕ) : ℝ) + 1)) ^ 2
+  have hq : 0 < q := by dsimp [q]; positivity
+  have hq₁ : q < 1 := by
+    dsimp [q]
+    apply pow_lt_one₀ (by positivity) ?_ (by decide)
+    apply (div_lt_one (by positivity)).2
+    norm_num
+    positivity
+  have hgeo : HasSum (fun j : ℕ => q ^ (j + 1) / 3) ((1 - q)⁻¹ * q / 3) := by
+    simpa only [pow_succ] using ((hasSum_geometric_of_lt_one hq.le hq₁).mul_right q).div_const 3
+  have hlt := hasSum_lt (i := 1)
+    (f := fun j : ℕ => 1 / (2 * ((j + 1 : ℕ) : ℝ) + 1) * q ^ (j + 1))
+    (g := fun j : ℕ => q ^ (j + 1) / 3)
+    (fun j => by
+      change _ * q ^ (j + 1) ≤ q ^ (j + 1) / 3
+      rw [div_eq_mul_inv (q ^ (j + 1)), mul_comm (q ^ (j + 1)), ← one_div]
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      apply one_div_le_one_div_of_le (by norm_num)
+      push_cast
+      have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+      linarith)
+    (by
+      rw [div_eq_mul_inv (q ^ (1 + 1)), mul_comm (q ^ (1 + 1))]
+      apply mul_lt_mul_of_pos_right (by norm_num) (by positivity))
+    (Stirling.log_stirlingSeq_sdiff_hasSum m) hgeo
+  have he : (1 - q)⁻¹ * q / 3 = 1 / (12 * (m + 1 : ℕ) * ((m + 1 : ℕ) + 1) : ℝ) := by
+    have hd : 1 - q ≠ 0 := sub_ne_zero.mpr hq₁.ne'
+    have hm : (0 : ℝ) < (m + 1 : ℕ) := by positivity
+    field_simp [hd]
+    dsimp [q]
+    push_cast
+    field_simp
+    ring
+  rw [he] at hlt
+  unfold stirlingRemainder
+  linarith only [hlt]
+
+/-- **Difference of Stirling remainders.** For positive natural numbers `a < b`, the difference
+of their logarithmic Stirling remainders is strictly less than `1 / (12 * a) - 1 / (12 * b)`. -/
+public theorem stirlingRemainder_sub_lt {a b : ℕ} (ha : 0 < a) (hab : a < b) :
+    stirlingRemainder a - stirlingRemainder b < 1 / (12 * a : ℝ) - 1 / (12 * b : ℝ) := by
+  have hstep (n : ℕ) (hn : 0 < n) :
+      stirlingRemainder n - stirlingRemainder (n + 1) <
+        1 / (12 * n : ℝ) - 1 / (12 * (↑(n + 1) : ℝ)) := by
+    have h := stirlingRemainder_step_lt n hn
+    convert h using 1
+    have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    push_cast
+    field_simp
+    ring
+  refine Nat.le_induction ?_ (fun n hn ih => ?_) b (show a + 1 ≤ b by omega)
+  · exact hstep a ha
+  · have h := hstep n (by omega)
+    linarith only [ih, h]
+
+/-- **Log-factorial with Stirling remainder.** For a positive natural number `n`, this identity
+expresses the log-factorial as its Stirling main term plus the logarithmic remainder. -/
+public theorem log_factorial_stirlingRemainder (n : ℕ) (hn : 0 < n) :
     Real.log (n.factorial : ℝ) =
       (n : ℝ) * Real.log n - n + Real.log (2 * Real.pi * n) / 2 +
         stirlingRemainder n := by
@@ -637,10 +710,7 @@ private theorem factorialProductConstant_ratio_bounds (r : ℕ) (hr : 2 ≤ r)
     (b : Fin r → ℕ) (hb : ∀ i, 1 ≤ b i) :
     factorialProductConstant (∑ i, b i) / (∏ i, factorialProductConstant (b i)) ∈
       Set.Ioo 0 1 := by
-  have ha : r ≤ ∑ i, b i := by
-    simpa using (Finset.sum_le_sum (s := Finset.univ) (f := fun _ : Fin r => 1)
-      (g := b) (fun i _ => hb i))
-  have ha0 : 0 < ∑ i, b i := by omega
+  have ha0 := sum_pos_of_one_le (by omega) hb
   have hpa := factorialProductConstant_pos (∑ i, b i)
   have hpb := Finset.prod_pos (fun i (_ : i ∈ Finset.univ) =>
     factorialProductConstant_pos (b i))
@@ -648,7 +718,7 @@ private theorem factorialProductConstant_ratio_bounds (r : ℕ) (hr : 2 ≤ r)
   refine ⟨hp, ?_⟩
   have hbi (i : Fin r) : 1 / (36 * (∑ i, b i) : ℝ) <
       Real.log (factorialProductConstant (b i)) := by
-    have hi : 0 < b i := by have := hb i; omega
+    have hi : 0 < b i := hb i
     have hia : b i ≤ ∑ i, b i :=
       Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
     have hia' : (b i : ℝ) ≤ ∑ i, (b i : ℝ) := by exact_mod_cast hia
@@ -716,24 +786,15 @@ public theorem tendsto_prod_multinomial_div (r : ℕ) (hr : 2 ≤ r) (b : Fin r 
     rw [he] at h
     refine h.congr' ?_
     filter_upwards [eventually_gt_atTop 0] with n hn
-    have ha : r ≤ ∑ i, b i := by
-      simpa using (Finset.sum_le_sum (s := Finset.univ) (f := fun _ : Fin r => 1)
-        (g := b) (fun i _ => hb i))
-    have ha0 : 0 < ∑ i, b i := by omega
+    have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
     have hp : 0 < (∏ ν ∈ Finset.Icc 1 n,
         (Nat.multinomial Finset.univ (fun i => b i * ν) : ℝ)) :=
       Finset.prod_pos (fun ν _ => by
         exact_mod_cast Nat.multinomial_pos Finset.univ (fun i => b i * ν))
     have hq : 0 < factorialProductComparison (∑ i, b i) n /
-        ∏ i, factorialProductComparison (b i) n := by
-      apply div_pos
-      · unfold factorialProductComparison
-        positivity
-      · apply Finset.prod_pos
-        intro i _
-        have hi : 0 < b i := by have := hb i; omega
-        unfold factorialProductComparison
-        positivity
+        ∏ i, factorialProductComparison (b i) n :=
+      div_pos (factorialProductComparison_pos (sum_pos_of_one_le (by omega) hb) hn0)
+        (Finset.prod_pos fun i _ => factorialProductComparison_pos (hb i) hn0)
     dsimp only [Function.comp_apply]
     rw [← Real.log_div hp.ne' hq.ne', Real.exp_log (div_pos hp hq)]
   · exact factorialProductConstant_ratio_bounds r hr b hb
