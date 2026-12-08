@@ -11,3 +11,8 @@
 - [The binary Hadamard code](the-binary-hadamard-code/README.md)
 - [Local Decode](local-decode.md)
 - [Reed–Muller code](code-2.md)
+- [Line Points](line-points.md)
+- [Sudan Candidates](sudan-candidates.md)
+- [Advice Candidate](advice-candidate.md)
+- [Local Decode](local-decode-2.md)
+- [Hensel Approx](hensel-approx.md)
