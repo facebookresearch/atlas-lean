@@ -157,7 +157,7 @@ private theorem hollowStar_of_minimal {X : Type*} {H : ConceptClass X Bool}
   classical
   have hcard : Fintype.card ↥(↑F : Set (X × Bool)) = F.card := Fintype.card_coe F
   set e : ↥(↑F : Set (X × Bool)) ≃ Fin F.card :=
-    Fintype.equivFinOfCardEq hcard with he_def
+    Fintype.equivFinOfCardEq hcard
   have hmem : ∀ i : Fin F.card, (fun j => (e.symm j).val) i ∈ W := by
     intro i
     rw [← hF]
@@ -458,9 +458,11 @@ private theorem singleton_hollowStar_two :
     · refine ⟨(fun x => decide (x = 0)), Set.mem_range_self 0, fun i => ?_⟩
       fin_cases i <;> decide
 
-/-- The singleton class has no hollow star of length three or more: among three
-indices, some one-bit flip preserves either two true labels at distinct points
-or a contradictory pair. -/
+/-- The singleton class has no hollow star of length three or more. Two true
+labels at distinct points survive a flip at a third index. If all true labels
+are at one point, unrealizability forces a false label there, and this
+contradictory pair survives a flip at a third index. An all-false sample is
+realizable outright, contradicting hollow-star unrealizability. -/
 private theorem singleton_no_hollowStar_of_three_le {k : ℕ} {S : LabeledSample ℕ Bool k}
     (hS : IsHollowStar (Set.range fun (t x : ℕ) => decide (x = t)) S) (hk : 3 ≤ k) : False := by
   classical
