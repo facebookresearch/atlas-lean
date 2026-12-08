@@ -12,7 +12,9 @@ Split the perturbation state and controls into:
 
 The decoupling is exact only to first order. For example, the lift change from a roll rate cancels between the two wings only in the linear approximation. Analyzing a particular aircraft also needs published stability and control derivatives with their validity domains, a trim-existence argument, and analysis of the lateral modes (spiral, roll subsidence and Dutch roll).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Six-degree-of-freedom body equations of a rigid motion](six-dof-body-equations.md)
 
