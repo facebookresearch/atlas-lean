@@ -470,15 +470,15 @@ private theorem optSet_empty_of_lt (s c : ℕ) (h : (s - 1) / 2 < c) : optSet s 
   have hle := card_le_of_isStack s P hP.1
   omega
 
-/-- Optimal stacks with position `0` free. -/
+/-- Stacks on `n` positions with `c` pairs in which position `0` is free. -/
 private noncomputable def freeSet (n c : ℕ) : Finset (Finset (ℕ × ℕ)) :=
   (optSet n c).filter fun P => ∀ p ∈ P, p.1 ≠ 0
 
-/-- Optimal stacks containing the pair `(0, j)`. -/
+/-- Stacks on `n` positions with `c` pairs that contain the pair `(0, j)`. -/
 private noncomputable def pairSet (n c j : ℕ) : Finset (Finset (ℕ × ℕ)) :=
   (optSet n c).filter fun P => (0, j) ∈ P
 
-/-- Optimal stacks with position `0` matched. -/
+/-- Stacks on `n` positions with `c` pairs in which position `0` is matched. -/
 private noncomputable def matchedSet (n c : ℕ) : Finset (Finset (ℕ × ℕ)) :=
   (optSet n c).filter fun P => ¬∀ p ∈ P, p.1 ≠ 0
 

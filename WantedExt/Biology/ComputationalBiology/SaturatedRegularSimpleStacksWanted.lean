@@ -21,8 +21,7 @@ a bijection to forests of small trees. The diagrams, the classes of stacks and t
 ones of `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks`, which also proves
 the cases that need no enumeration: $n \le m$, the vanishing of the coefficient formula for
 $n + 2 \le m$, the largest number of arcs, the relation between $LO_k$ and $R_s$, and
-$LO_0(0) = 1$ and $LO_1(n) = 0$ for $n \le 4$. The theorem `kSaturatedCount_zero_of_even` is
-proved in
+$LO_0(0) = 1$ and $LO_1(n) = 0$ for $n \le 4$. `kSaturatedCount_zero_of_even` is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven`.
 
 The statements recorded here:
