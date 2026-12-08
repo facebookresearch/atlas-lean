@@ -122,13 +122,15 @@ noncomputable def qssQuad (η : ℝ → ℝ) (c κ d b p q Z V : ℝ) : ℝ :=
 
 /-- **Basic reproduction number of the multiscale model with environmental transmission.**
 
-For the SEIR–environment model coupled to the within-host target-cell model, the
-disease-free equilibrium is `(S, E, I, R, Z, T, T*, V) = (Λ/μ, 0, 0, 0, 0, b/d, 0, 0)`,
-and the next-generation matrix gives `R₀ = max {R₀ᵇ, R₀ʷ}` with
-`R₀ᵇ = R₀ᴱ + R₀ᴵ + R₀ᶻ`, the pre-symptomatic, symptomatic and environmental contributions,
-while `R₀ʷ` is the within-host reproduction number. For fixed `Z > 0` the within-host
-quasi-steady state is `T = b / (κ V + d)`, `T* = b κ V / (q (κ V + d))` with `V = f(Z)`
-the unique positive root of the quasi-steady equation; `f` is strictly increasing and
+For the SEIR–environment model coupled to the within-host target-cell model, with
+`Λ, μ, α, ω, γ, δ, b, κ, d, q, p, c, ε > 0`, `ξ_E, ξ_I ≥ 0`, `β_E(0, 0), β_I(0, 0), β_Z(0) > 0` and
+a `C²` intake `η` with `η(0) = 0`, `η(Z) > 0` and `η'(Z) > 0` for `Z > 0`, and `η' ≥ 0`, `η'' ≤ 0`
+on `Z ≥ 0`, the disease-free equilibrium is
+`(S, E, I, R, Z, T, T*, V) = (Λ/μ, 0, 0, 0, 0, b/d, 0, 0)`, and the next-generation matrix gives
+`R₀ = max {R₀ᵇ, R₀ʷ}` with `R₀ᵇ = R₀ᴱ + R₀ᴵ + R₀ᶻ`, the pre-symptomatic, symptomatic and
+environmental contributions, while `R₀ʷ` is the within-host reproduction number. For fixed `Z > 0`
+the within-host quasi-steady state is `T = b / (κ V + d)`, `T* = b κ V / (q (κ V + d))` with
+`V = f(Z)` the unique positive root of the quasi-steady equation; `f` is strictly increasing and
 strictly concave in `Z`.
 
 Source: X. Wang, S. Wang, J. Wang, L. Rong, "A Multiscale Model of COVID-19 Dynamics",
