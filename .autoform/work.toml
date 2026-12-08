@@ -37,8 +37,8 @@ claim = "draft"
 # Codex reviews only when a maintainer asks for it, so the loop waits for no review bot. The reviewer reads these
 # files as main has them; it reviews only Lean and graph content, so it skips the paths that need a maintainer, and
 # graph-sync batches, which REVIEWING.md has verified with scripts/graph_batch.py from main, which it cannot run.
-guide = ["REVIEWING.md", ".agents/skills/atlas-security/SKILL.md", "CONTRIBUTING.md", "docs/BLUEPRINT.md",
-         "WantedExt/README.md"]
+guide = ["REVIEWING.md", ".agents/skills/atlas-security/SKILL.md", "CONTRIBUTING.md",
+         "docs/contributing/graph-in-pull-requests.md", "docs/BLUEPRINT.md", "WantedExt/README.md"]
 claim = "I claim the review of this pull request: an AI agent that AutoformBot's worker loop runs will review each new head until it merges. <!-- atlas-review-claim -->"
 skip_paths = ["/.github/", "/scripts/", "/CONTRIBUTING.md", "/REVIEWING.md", "/AGENTS.md", "/.agents/", "/.claude/",
               "/.autoform/", "/docs/", "/lean-toolchain", "/lake-manifest.json", "/lakefile.toml"]

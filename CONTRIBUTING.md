@@ -98,54 +98,10 @@ first: an imported page may only need a missing link
 ([Pages imported from mathgraph](docs/BLUEPRINT.md#pages-imported-from-mathgraph)),
 and other nodes follow [Expanding a node](docs/BLUEPRINT.md#expanding-a-node).
 
-The picker targets 1/4 graph work across claiming PRs, not separately for
-one caller. It replays the claiming PRs created since the inventories' commit
-date, each PR once, in order of creation instant and then PR number, as a
-**bounded feedback balance**. The selected domains choose which PRs enter:
-those that take a selected task or node. A PR's category comes from the whole
-inventories: a PR that claims any expansion node anywhere in the graph counts
-as graph work, even with related formalization mentions or a node outside the
-selected domains. Bulk mentions in one PR are still one unit. Starting from
-0, each formalization PR adds 1 and each graph PR subtracts 3, and every
-update is clamped to [-45, 45]; the picker selects graph when the balance is
-at least 0, otherwise formalization. Older PRs still hold their tasks, but do not enter the balance.
-`allocation` reports the balance, its bound, the full counts since the cutoff
-(diagnostics only), the cutoff and the choice.
-
-Fresh sequential claims go graph, formalization, formalization,
-formalization. After a large all-formalization cohort, the clamp limits the
-catch-up: with immediate visibility and no other arrivals, at most 16 graph
-claims come first, and sequential claims then settle into the same rhythm
-without recurring bursts. That is not a maximum streak for one caller:
-formalization-only arrivals from others, simultaneous callers and claim
-visibility lag can still give a caller consecutive graph turns or a longer run.
-The same visible claims choose the same category for every `-n` and returned
-alternative. This is not an atomic reservation or completed-work ledger;
-simultaneous readers can overshoot and collide, and later feedback corrects
-only the observed mix. Few claims cannot realize exactly 1/4; refreshes and
-closed PRs change the replay. Existing work is not cancelled or relabeled.
-
-Valid empty selected pools permit a reported fallback; an invalid empty input
-task list is still refused. Missing, malformed or mismatched graph data stops
-the picker. Publication checks that both pools are disjoint and requires the
-graph list, so failure retains the previous consistent pair.
-
-`--domain Biology` (or a field, `--domain Biology/population-genetics`, repeated
-for several) selects node ids equal to that domain or below it after a slash,
-without regard to case. `--type statement`, `proof`, `formalization` or `graph`
-is for specifically assigned work; `formalization` gives the old statements
-and proofs pool. Do not choose a type merely to evade the default allocation.
-`--type all` and the legacy spelling `--graph` use the same allocation
-as the default. **This changes `--graph`'s old behaviour:** it no longer
-returns N formalization tasks plus N graph nodes. Use `--type graph` when you
-are specifically assigned graph-only work. Matching uses the complete
-inventories before filtering, so short-name ambiguity and taken tasks do not
-change with these options.
-`selection` and `graph.selection` report the selected pools' counts; global
-counts still describe each full pool. Graph suggestions also remain in
-`graph.next` for compatibility, but it is empty on an automatic formalization
-turn. With another `--repo`, the default stays formalization-only; Atlas's
-graph must not be matched against that repository's PRs.
+The picker targets 1/4 graph work across claiming PRs. [Picking tasks in
+detail](docs/contributing/picking-tasks.md) gives its allocation rule, its
+options (`--domain`, `--type`) and the weights that say
+[which areas come first](docs/contributing/picking-tasks.md#which-areas-come-first).
 
 Proving a task needs a built checkout. `lake exe cache get` fetches only
 Mathlib's build, and ATLAS's own modules take hours to build from source, so
@@ -157,26 +113,6 @@ lake exe cache get    # Mathlib
 scripts/get_build.sh  # ATLAS, from CI's build of the nearest commit of main
 lake build            # what changed since
 ```
-
-### Which areas come first
-
-[`blueprint/priorities.json`](blueprint/priorities.json) weighs the areas of
-the graph so that ATLAS and [Tau Ceti](https://github.com/TauCetiProject/TauCetiRoadmap)
-complement each other: 2 for an area ATLAS takes first, where Tau Ceti has
-few or no roadmaps (applications, computer science, discrete mathematics,
-probability), 1 as usual, and 0.5 for one it leaves for later, as Tau Ceti's
-roadmaps already cover it. A weight belongs to a subject (`Combinatorics`) or
-a field (`NumberTheory/zeta-l-functions`) of `scripts/taxonomy.json`, named as
-its folder under `blueprint/roadmap/`, which starts the node ids of the tasks
-under it; a field's weight overrides its subject's, and `default` gives the
-others theirs.
-The allocation chooses the work category first. Within formalization,
-`next_task.py` lists the statements to write first, then the proofs; within
-each phase, free tasks of higher weight come first, with ties in
-`tasks.json`'s order. Graph tasks use the same weights, with ties in
-`graph-tasks.json`'s order. `--priorities` reads another file or URL.
-Tools that pick tasks their own way can call its `load_priorities` and
-`priority`. The weights change by pull request, like the code.
 
 ## Pull Requests
 We actively welcome your pull requests.
@@ -281,39 +217,8 @@ time. The site builds from `main` every six hours, so a merge can wait about
 six hours for the next scheduled run, plus build and publication time. Pull
 requests opened before this rule may land with the graph files they carry.
 
-Why: of the 379 pull requests merged into `main` from 24 November 18:22 to
-25 November 17:04 UTC,
-
-- **Conflicts:** 217 (57%) changed both Lean and graph files, and graph files
-  are shared: `scripts/taxonomy.json` was in 55% of all the merges,
-  `blueprint/links/` in 18%, folder pages in 16% and `scripts/wiki-sync.json`
-  in 13%. One rewrite of `scripts/wiki-sync.json`
-  ([#8044](https://github.com/facebookresearch/atlas-lean/pull/8044), 110,062
-  of its 110,064 lines) or one large pull request
-  ([#7617](https://github.com/facebookresearch/atlas-lean/pull/7617), 2,830
-  files) made most open pull requests that carried digests conflict, and
-  [#7690](https://github.com/facebookresearch/atlas-lean/pull/7690) appended
-  317 lines to one folder page. Lean pull requests now share only the
-  provenance files, which were in 59% of the merges.
-- **Review:** in 167 of those 217 (77%), the graph change was only
-  `scripts/taxonomy.json`, placing new modules. A `Place:` line now carries
-  that choice, the batch gives a module that takes a placed module's
-  declarations its place, and `scripts/graph_batch.py verify` shows that the
-  rest of a batch is exactly the sync's output.
-- **CI:** little changes, as Blueprint Pages already built the site for only 47
-  of those 217; but a Lean pull request that fixes no page needs no graph check
-  beyond `check the graph`, and a batch changes no Lean, so its build has
-  nothing to rebuild.
-- **Throughput:** Lean pull requests merge without waiting on graph work, as
-  most of the 125 Lean-only ones already did: 71 added a module that nothing
-  placed, with no page.
-
-Linked pages stay with the Lean: the batch never changes what an existing
-statement page states, so a linked page whose declaration a Lean pull request
-restates would keep the old statement until someone fixed it by hand. That pull
-request's author and reviewers know best what changed, and a statement page is
-not one of the shared files above, so the fix goes in the same pull request,
-with the page's item on its folder page when the fix changes its title.
+[Why Lean and graph pull requests are split](docs/contributing/graph-in-pull-requests.md#why-lean-and-graph-pull-requests-are-split)
+gives the numbers behind this rule, and why linked pages stay with the Lean.
 
 ### Say how a pull request touches the graph
 
@@ -346,34 +251,9 @@ requests name.
   Place: MathlibExt/Algebra/Ring/Idempotents -> Algebra/rings-and-fields
   ```
 
-  Write it as a plain line of the description, as the `Graph:` line is: the
-  batch reads only the lines that GitHub shows as plain text, none in a code
-  block, a list, a quotation or a comment. A topic is one line of at most 160
-  characters with none of ``<>[]{}|`\@#`` and no address (`://`). Its folder is
-  its title's slug cut at 48 characters, unless a placement of that topic in
-  `scripts/taxonomy.json` names a folder that exists right in the field with
-  `"folder"`, as an editor's graph pull request may for a longer title. Give a line
-  to each new module of the libraries the explorer shows (`MathlibExt`,
-  `CSLibExt`, `PhyslibExt`, `Domains` and `WantedExt`, not their test
-  libraries) that no placement covers yet, neither its own nor its folder's,
-  unless it takes declarations only of modules that `scripts/taxonomy.json` on
-  `main` already places, by their own entry or their folder's, all in one place:
-  the batch gives it that place, and a line naming another place would leave it
-  unplaced, as its moved pages already sit there. Without a
-  line, the
-  batch places a module only as the Placement item of
-  [Lean pull requests and graph pull requests](#lean-pull-requests-and-graph-pull-requests)
-  says, often in its subject's `not-yet-classified/` folder, and a module in a
-  folder that is no subject, one that neither the taxonomy nor
-  `generate_wiki.LIBRARIES` maps to one, that the batch places no other way
-  gets no pages at all. The batch reads
-  the line once the pull request has merged
-  ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)), so write it
-  before then and don't edit the description afterwards: the batch leaves out
-  every `Place:` line of a description edited after the merge. It also leaves
-  out, with a note, one for a module whose pages are already outside the topic
-  it names: moving them is a graph pull request's. Leave
-  `scripts/taxonomy.json` as it is.
+  [`Place:` lines in detail](docs/contributing/graph-in-pull-requests.md#place-lines-in-detail)
+  says how to write the line, which modules need one, and why it must be
+  written before the merge and the description left alone afterwards.
 - **A docstring states what its declaration states.** Give the docstring of each
   documented declaration the pull request adds or changes exactly what the
   declaration states, every hypothesis and convention that changes the meaning
@@ -426,88 +306,7 @@ Files, filenames, branch names, PR titles/descriptions, and complete commit
 messages must not contain private task/diff/paste identifiers, private service
 links, machine names, or personal workspace paths. Keep private provenance in
 private records; use public citations and repository-relative paths here.
-Host-path checks accept either slash convention, including doubled backslashes
-in string literals and Windows profile-directory casing. Conventional CI
-account names `runner` and `runneradmin` are excluded; longer profile names
-that start with either word are not. Profile names may contain apostrophes or
-Unicode spaces; finding the profile directory is enough to report the path.
-A quote immediately after a root is treated as a text boundary, and profile
-matches do not cross line breaks. When a path is wrapped in matching double
-quotes, single quotes, or backticks, and in filenames, symlink targets, branch
-names, and commit header values (identity names included), a profile name that ends the path runs to the closing quote or
-the end of the value: only the exact CI account names, an empty name, `.`, and
-`..` are exempt there, so `runner!` or `runner.` is reported. In unquoted
-prose, sentence punctuation after a root or an exact CI account name is treated
-as prose; this is a finite heuristic, not a parser for every file name.
-The numeric-reference and campaign-code checks ignore letter case in branch
-names and treat underscores as separators. Slashes remain path boundaries;
-compound campaign/lesson references have a separate slash-aware pattern, also
-checked case-insensitively when quoted in PR text or files.
-Dotted roadmap-label checks use the original case and require at least four
-upper-case parts; three-part package names and lower-case release branches are
-not classified by that shape alone.
 Preserve authorship and copyright notices when correcting provenance.
-
-File contents, commit messages (not headers), the message of a supported
-embedded merge tag, and PR titles and descriptions recognize two public forms;
-filenames, branches, header values, and symlink targets stay strict. A whole
-recognized form must lie inside one such message. A publisher identifier is
-exempt only in the exact identifier slot of a recognized citation: a DOI under
-a listed publisher prefix (optionally prefixed by `doi:` or
-`https://doi.org/`) with a valid ISSN check digit, a recognized ScienceDirect
-article URL, or an exact citation in the checker.
-
-A filesystem-path match wholly inside an HTTP(S) URL path is exempt only for
-a public-looking DNS authority with no user information, valid labels and
-port syntax, no local or special-use suffix, and no drive-letter path segment.
-Local names, IP literals, and malformed authorities stay strict. A control
-character (C0, DEL, or C1) ends the URL path, so text after one is checked.
-Other rules still apply inside the URL, and query and fragment text remains
-checked.
-The checker does not resolve DNS, so a public-looking name is not proof that
-its destination is public. New citation forms need a reviewed base-checker
-change. These exceptions do not waive other findings or missing inputs.
-
-The **Public references / public-references** check applies to every PR author,
-including forks. It reads every outgoing Git commit's complete message and all
-headers, including signature-shaped text, plus every new Git file blob. File
-versions replaced or deleted before the tip are included. Signature markers
-never disable scanning; they are data, not authenticated signatures. File
-contents the current base or a public tip still holds, as a file or as a
-symlink target, are not re-scanned as file contents; a new or changed symlink
-target is scanned strictly, even when its bytes are held as file text. A
-single-parent commit that only makes a base-history file executable, with the
-same path and bytes, does not have them re-scanned; that skip never counts as a
-scan for later commits. New destination filenames are still checked. Editing the
-contents or mode of an existing path does not re-report its name. In a merge, a
-base-side parent is a direct parent reachable from the base and not contained
-in another parent. A name is not re-reported when the current base, a public
-tip, or a base-side parent has that exact path, even if the merge changes its
-contents or mode.
-File contents are scanned unless the current base or a public tip holds the
-same bytes (at any path), the merge keeps a base-side parent's exact entry
-(same path, mode, and object), or they were already scanned. A retained
-symlink target is scanned strictly unless the current base or a public tip
-holds it as a symlink target, the merge keeps such an exact entry, or it was
-already scanned as a target; a new or changed target is always strict. A
-base-side parent's bytes at another path never count. So contents and symlink
-targets a merge brings back after the base removed or cleaned them are checked
-again, and so is a restored name absent from every base-side parent. The commit
-graph cannot tell a deliberate same-path import from an earlier ordinary merge
-of a base-side parent, so that parent's exact path and exact entry still pass.
-Submodule entries pass only when kept unchanged from the current base or a
-public tip. Existing historical
-exposures need separate cleanup. It does not
-only inspect subjects or added lines. Errors, missing objects, moved PR
-metadata, and incomplete ranges fail
-the check. It never executes code from the proposed head. PR description edits
-rerun it too. LFS pointers, including CRLF and legacy-version forms, fail because
-their external contents are not scanned.
-
-Reports contain at most 100 findings, with locations limited to 240 characters.
-`findings_truncated: true` means additional findings were omitted. After the
-limit is exceeded, reference detection stops, but object and input-completeness
-validation continues. A truncated report always fails the check.
 
 To check a local branch before its first push, fetch the public base and scan
 its full outgoing range. Put the intended branch name in `pr-metadata.json`
@@ -520,76 +319,9 @@ python3 scripts/check_public_references.py \
   --metadata pr-metadata.json
 ```
 
-For an update to an existing public branch, also exclude its already-published
-tip. Replace `my-branch` with the remote branch name:
-
-```sh
-git fetch origin &&
-python3 scripts/check_public_references.py \
-  --base "$(git rev-parse origin/main)" --head "$(git rev-parse HEAD)" \
-  --public "$(git rev-parse origin/main)" \
-  --public "$(git rev-parse origin/my-branch)"
-```
-
-`--public` takes a full commit SHA and may be repeated. It excludes published
-commit histories, but only entries in each public tip's current tree qualify
-for its content and name exemptions. Editing a file under an existing public
-name does not force a rename. Removed names, symlinks, and content are checked
-again when a push restores them, directly, through a merge, or by building on
-an older public commit. New symlink targets are always checked strictly. The
-normal base-history behavior is unchanged. This supports forward cleanup,
-including updates that merge already-public main and topic tips.
-
-Only pass tips you have fetched from the public repository and verified: the
-script checks that each value identifies a commit, not that it is public.
-Leave `--public` out for a first push. New outgoing commit headers and
-messages, introduced file blobs, new destination paths, and new symlink
-targets remain checked.
-
-`--public` excludes Git history only. If you are also creating or changing PR
-metadata or a branch name, pass the exact new `title`, `body`, or `branch`
-values in a JSON file with `--metadata pr-metadata.json`; supplied fields are
-always checked. Unchanged, already-public metadata need not be supplied for
-a code-only local pre-push check. The GitHub PR check does not accept
-`--public` and still scans the PR's complete range from its base; merge-group
-checks likewise remain unchanged. A local pass does not waive a CI finding
-or authorize rewriting published history to remove it.
-
-Run the detector's tests with:
-
-```sh
-python3 -m unittest discover -s scripts -p 'test_public_references.py'
-```
-
-The detector uses identifier/URL/path patterns, not a list of confidential model
-names. It is a backstop, not a confidentiality guarantee: unfamiliar private
-references, encoded data, images, and compressed archive contents need author
-review. Binary files receive a raw-byte text scan, not decompression or OCR.
-Legitimate public identifiers can collide with the patterns. In particular,
-hyphenated or underscored F-number topics can have the same shape as private
-work-item codes. A finding is not proof that the identifier is confidential;
-ask maintainers to review such a case rather than disguising the text or
-disabling the check. A review accept alone does not change a failing check.
-Removing a reference from the tip does not erase already-published history.
-CI runs after a branch and PR have been published; run the local check before
-pushing to avoid exposing a reference in the first place.
-
-The same job also handles merge-queue events, scanning the complete combined
-Git range, including intermediate commits, without executing proposed code.
-It pins scanner code to a resolved default-branch commit and checks the queue
-ref before and after scanning. PR metadata is checked separately on PR events;
-the merge-group route does not enumerate every grouped PR's metadata.
-
-Before making this check required, maintainers must establish trusted workflow
-governance. GitHub selects a merge-group workflow definition from the event
-ref, and a PR-target workflow from the PR's base branch. Pinning the scanner
-does not authenticate the workflow that invokes it. Use a required workflow
-from a separately protected source, or enforce trusted review and protection
-for all workflow definitions, relevant policy, and default-branch scanner
-code. A required job name alone cannot prevent another workflow from reporting
-the same name. Verify ordinary PR, fork, and merge-queue delivery after an
-authorized deployment before enabling required enforcement. Until then this
-is advisory CI, not a standalone merge barrier.
+[Public references in detail](docs/contributing/public-references.md) says
+what the check matches and scans, how to check an update to a published
+branch, and its limits.
 
 ### Graph PRs
 
@@ -645,29 +377,9 @@ checks pass on that combined tree (**Only merge non-failing pull requests**), so
 each commit the queue adds to `main`'s first-parent history has passed them on
 its own tree.
 
-Once the repository's **Allow auto-merge** setting is on, the Auto-merge
-workflow (`.github/workflows/auto-merge.yml`) turns on auto-merge for every PR
-into `main` that is not a draft, so that it joins the queue as soon as it has
-its approvals and its required checks pass. A PR that must not merge yet
-carries a change request or stays a draft.
-
-To queue a standalone PR, use one of:
-
-- **Merge when ready** in the PR's merge box. Someone with write access can
-  select it before the checks pass, even while the repository's **Allow
-  auto-merge** setting is off; the PR then joins the queue when they pass.
-- `gh pr merge <number>`, which needs the repository's **Allow auto-merge**
-  setting: on a queue branch, `gh` 2.105.0 asks GitHub to turn on auto-merge,
-  which GitHub refuses while that setting is off
-  ([cli/cli#13398](https://github.com/cli/cli/issues/13398)). With it on, the
-  PR is queued at once if its required checks have passed, and otherwise when
-  they pass. `--match-head-commit <sha>` checks the head only when you run the
-  command. The queue sets the merge method and the commit message, so
-  `--merge`, `--squash`, `--subject` and `--body` have no effect, and `gh`
-  refuses `--delete-branch`.
-- The GraphQL mutation `enqueuePullRequest` (`pullRequestId`, and
-  `expectedHeadOid` to pin the head). It queues the PR only if it can be queued
-  now, and otherwise returns an error that says why; it never merges directly.
+[Merging in detail](docs/contributing/merging.md) gives the ways to queue a
+PR, stacks and the API, the queue's limits, the retry workflow and queueing a
+bump.
 
 Before you queue a PR, run `python3 -I scripts/queue/preflight.py <number>` from
 an up-to-date checkout of `main`, never from the PR's branch. It prints READY or
@@ -711,50 +423,6 @@ approving review from a maintainer on no side that authored or committed to it,
 or, on a pull request from that maintainer's own account, a comment the
 maintainer posts in person that approves the head by its full commit SHA.
 
-To queue a stack of pull requests (its branches must be in this repository), use
-the merge box of the highest PR you want to merge, or `PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
-`"merge_action": "merge_queue"` on that PR. Either queues that PR together with
-every open PR below it in the stack.
-
-`main` refuses direct merges, including those of the REST endpoint
-`PUT /repos/{owner}/{repo}/pulls/{number}/merge`, which does not support merge
-queues, and of the GraphQL mutation `mergePullRequest`. Scripts and bots should
-use `enqueuePullRequest` for a standalone PR, or
-`PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
-`"merge_action": "merge_queue"`, which GitHub requires for a stack of pull
-requests; both only ever queue. `merge-async` answers `202` when it accepts the
-request, `200` if the PR is already queued or merged, and `409` if another
-request is pending; `GET .../merge-async/{uuid}` gives a request's result. A
-queue request is not a merge: read the PR's state afterwards to learn whether
-it was queued, merged, or removed from the queue.
-
-The queue builds up to 100 merge groups at once, and consecutive PRs that pass
-land together, up to 30 at a time; GitHub may exceed that by up to half to keep
-a stack together. The queue removes a PR whose required checks fail on its merge
-group, or do not conclude within 6 hours; the PR's timeline says why, and the
-PRs behind it rebuild without it. In a stack of pull requests, the PRs above it
-in the stack leave the queue too. Fix the PR and queue it again. To take a PR
-out of the queue, use **Remove from queue** on the PR or on the queue's page, or
-the GraphQL mutation `dequeuePullRequest` (for example through `gh api
-graphql`); there is no `gh pr` command for it.
-
-The Merge queue retry workflow (`.github/workflows/merge-queue-retry.yml`)
-re-runs a merge group's failed jobs once when every failed required check of
-that merge group failed for an infrastructure reason (a lost runner, or a
-truncated answer or server error from GitHub's API) while the PR is still
-queued with it, so that a flaky check does not remove the PR and
-restart the builds behind it. It never removes a PR from the queue; for other
-failures its run summary only records whether it would have removed the PR
-early. It records what it would do, and re-runs nothing, unless the repository
-variable `MERGE_QUEUE_RETRY` is `active`.
-
-Queue a Lean or Mathlib bump like any other PR, preferably at a quiet time. With
-new pins, CI can fetch Mathlib's cache but must rebuild ATLAS when there is no
-matching `.lake/build` cache; the v4.36.0 bump's PR build took 316 minutes.
-Merge groups behind the bump can build in parallel but cannot land ahead of it,
-and they may repeat that rebuild until a successful `main` build saves a cache
-for the new pins.
-
 ### Required checks
 
 A PR needs these checks to pass before it can be queued, and again on its merge
@@ -780,47 +448,9 @@ group before it merges:
   the CLA app's `CLA Signed` label, or a successful `Meta CLA Check` of that
   app on the head merged.
 
-The three workflows that report these five checks are configured for
-`pull_request` and `merge_group`, without branch or path filters. If a PR has a merge conflict, resolve it before expecting
-its PR checks; a fork PR may also need a maintainer to approve the workflow run.
-`scripts/test_merge_queue_checks.py`, run by `scripts/check.sh preflight`,
-checks their pull-request and merge-group triggers, filters and concurrency
-groups, and that each required check comes from exactly one job, with no
-job-level `strategy` and no job-level `if` but the one that skips `build` on
-some PRs. CI's `decide which checks to run` job (`scripts/ci_scope.py`) skips
-`build` on a PR whose every changed path is graph data (`blueprint/`,
-`scripts/taxonomy.json`, `scripts/wiki-sync.json`, `scripts/card-moves.jsonl`,
-the move ledger's fragments in `scripts/card-moves.d/`,
-`scripts/mathgraph-map.jsonl`) or documentation (Markdown outside `scripts/`
-and `.github/`, and `.agents/` and `.claude/`), and a skipped required check
-counts as passed. On a PR whose every changed path is graph data, documentation,
-a Lean file of the nine libraries or under `provenance/`, `repository integrity`
-skips the tool test suites of `scripts/test_scripts.sh`, whose tests read
-only scripts, workflows and the pins (`ATLAS_TOOL_TESTS`). Merge groups and
-pushes to `main` always run every required check, and all of its tests.
-
-The other checks are advisory. Codex does not run on merge groups, but a formal
-Codex change request can cancel the PR's CI run while it is still queued or
-running; if `build` is cancelled, CI must pass before the PR can be queued. A
-completed build is unaffected. `public-references` is configured to run on PRs
-and merge groups, but stays advisory until the workflow governance described
-under [Public references](#public-references) is in place. `graph sync` is
-configured to run on every PR and merge group, without filters. It reports a
-link or marker the Lean leaves behind, and whether a graph PR's wiki is in step
-with its own Lean
-([Maintaining articles](docs/BLUEPRINT.md#maintaining-articles)).
-Check workflows and Binary64 conformance are path-filtered on PRs. Blueprint
-Pages builds `main` every six hours. On a PR, its first job reads the whole diff and
-lets the build run only when the PR changes the wiki (`blueprint/`), the import
-map, the card move ledger, the tooling that builds and checks the site, the
-toolchain pins, a path where the build writes or fetches its outputs, Git
-attributes, or a file named like an Autoform output marker; PRs that change
-only Lean library files, `scripts/taxonomy.json` or `scripts/wiki-sync.json`
-run only its unit tests, in a few minutes, and PRs that change only Lean library
-files those tests do not read, provenance and documentation run neither
-([GitHub Actions and publication](docs/BLUEPRINT.md#github-actions-and-publication)).
-With write access, `gh workflow run blueprint-pages.yml --ref <branch>` builds
-and checks a branch on demand; only `main` publishes.
+[How the checks run](docs/contributing/merging.md#how-the-checks-run) says
+which workflows report them, when CI skips some of them, and what the
+advisory checks do.
 
 ## Lean and Mathlib bumps
 

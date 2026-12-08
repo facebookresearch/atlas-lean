@@ -12,6 +12,11 @@ into detail.
 - [atlas-workflows.md](atlas-workflows.md): the diagrams of how work moves:
   one for the life of a pull request, from pick to merge, and one for running
   many agents.
+- [contributing/](contributing/): the details of CONTRIBUTING.md, one guide
+  per task: [picking tasks](contributing/picking-tasks.md),
+  [Lean and graph pull requests](contributing/graph-in-pull-requests.md),
+  [public references](contributing/public-references.md) and
+  [merging](contributing/merging.md).
 - [scaling.md](scaling.md): what has limited how fast ATLAS grows, and what
   helps.
 - [glossary.md](glossary.md): the words used in this repository, in plain
