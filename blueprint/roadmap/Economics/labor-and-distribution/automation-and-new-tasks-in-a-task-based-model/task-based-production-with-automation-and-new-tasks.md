@@ -15,11 +15,13 @@ $$u(C, L) = \frac{\bigl(C e^{-\nu(L)}\bigr)^{1 - \theta} - 1}{1 - \theta}$$
 
 over consumption $C$ and labor $L$, with $\nu$ continuously differentiable, increasing and convex and $\nu''(L) + (\theta - 1)\nu'(L)^2/\theta > 0$. In the static model the capital stock $K$ is given.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers, functions, sets and measures; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
