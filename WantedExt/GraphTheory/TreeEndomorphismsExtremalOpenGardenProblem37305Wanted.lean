@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.TreeEndomorphismsExtremalOpenGardenProblem37305
 Source: Open Problem Garden, Extremal problem on the number of tree endomorphism (node 37305;
 Zhicong Lin),
 http://www.openproblemgarden.org/op/extremal_problem_on_the_number_of_tree_endomorphism.
-UnsolvedMath record UM-00003283 (`OPG-37305`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00003283 (`OPG-37305`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Trees on `n` vertices are taken on the vertex set `Fin n` (every tree is isomorphic to one there and
 the number of endomorphisms is an isomorphism invariant), with `n ≥ 1` written `n + 1` (there is no
