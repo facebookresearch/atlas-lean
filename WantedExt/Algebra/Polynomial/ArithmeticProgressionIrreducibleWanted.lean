@@ -25,6 +25,7 @@ public import Mathlib.Data.Set.Card
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryFloorUpper
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionPrimitiveRoot
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionIrreducibleArithProgPolyFloorLamPowEq
+public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionIrreducibleArithProgPolyIrreducible
 
 /-!
 # Irreducibility of polynomials with coefficients in an arithmetic progression
@@ -44,18 +45,6 @@ open Polynomial
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Irreducibility of polynomials with coefficients in an arithmetic progression.** Let
-$m \ge 2$ and let $a$, $d$ be coprime positive integers with $m^2 d^2 < 8a$. Then the polynomial
-$a x^m + (a + d) x^{m-1} + \cdots + (a + (m - 1)d) x + (a + md)$ is irreducible in
-$\mathbb{Z}[x]$.
-
-Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
-Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Theorem 2
-(`integers-2026-A92-thm-2`). -/
-public theorem_wanted arithProgPoly_irreducible {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
-    (hd : 0 < d) (hcop : Nat.Coprime a d) (hbig : m ^ 2 * d ^ 2 < 8 * a) :
-    Irreducible (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i))
 
 /-- **The arithmetic-progression quartic is not a product of two quadratics.** Let $a$, $d$ be
 coprime integers with $0 < d \le a$. Then the polynomial
