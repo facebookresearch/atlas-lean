@@ -32,13 +32,11 @@ $$
 
 and the limit exists. The Hamiltonian is *frustration-free* if all interaction terms are positive semidefinite and $\lambda_0(H^{\Lambda(L)})=0$, and *classical* if all interaction terms are diagonal in a fixed product basis.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Hypercubic lattice $\mathbb{Z}^d$](../../../../GraphTheory/graph-families-and-operations/hypercubic-lattice-graphs/hypercubic-lattice.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

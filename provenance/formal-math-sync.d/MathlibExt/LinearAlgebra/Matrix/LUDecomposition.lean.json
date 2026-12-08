@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/LinearAlgebra/Matrix/LUDecomposition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "946dff2aab033e1104bd5f013925068668acddbf19aea8d02b02d763dbc4e0e8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "506fd25900706e55025e3b0853068f904ab9f01262ac481eb501a555355ae19e"}
+  ]
+}
