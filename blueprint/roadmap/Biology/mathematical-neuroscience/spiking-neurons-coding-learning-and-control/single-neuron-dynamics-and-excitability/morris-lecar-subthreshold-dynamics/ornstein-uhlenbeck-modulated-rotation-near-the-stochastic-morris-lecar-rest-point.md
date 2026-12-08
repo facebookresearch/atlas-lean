@@ -18,14 +18,6 @@ subthreshold oscillations are a fixed linear image of a uniform rotation at freq
 
 The radius $|S_t|$ is a radial Ornstein–Uhlenbeck (Bessel-type) diffusion, which is a one-dimensional leaky integrate-and-fire model before firing. Adding a firing rule calibrated on Morris–Lecar firing statistics, with firing as a function of radius, reproduces the Morris–Lecar interspike-interval distribution while keeping the computational cost of an LIF model. In the parameter regime studied, $\lambda$ is one order of magnitude smaller than $\omega$.
 
-## Proof sketch
-
-Conjugating by $Q$ makes the drift a damped rotation. Removing the rotation with $R_{\omega t}$ leaves a pure OU drift $-\lambda$ with a rotating diffusion matrix $R_{\omega t}C$, where $C=Q^{-1}G$. On the slow time $\lambda t$ the fast rotation averages $R_{\omega t}BR_{\omega t}^\top$ to $\tau^2I$, which by a martingale-problem argument gives an isotropic OU limit. The identity $(m_{11}+\lambda)^2+\omega^2=-m_{12}m_{21}$ gives the closed form of $\tau^2$.
-
-## Related topics
-
-- [Leaky integrate-and-fire neuron](../../../leaky-integrate-and-fire-neuron/README.md)
-
 ## Sources
 
 - Susanne Ditlevsen and Priscilla Greenwood, "The Morris–Lecar neuron model embeds a leaky integrate-and-fire model", *Journal of Mathematical Biology* 67 (2013), 239–259, <https://doi.org/10.1007/s00285-012-0552-7>. Preprint version: arXiv:1108.0073 (2011), Sections 3–4 (linear system (linearsystem), Eqs. (tau2), (dUt), the averaging theorem, Eq. (Xapprox)) and Sections 5–6, <https://doi.org/10.48550/arXiv.1108.0073>.
