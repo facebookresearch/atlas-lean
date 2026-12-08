@@ -515,4 +515,104 @@ theorem testEstimateTrue3 (estimate : Parameters) :
     ht3 hpop3 hd3 hbaseA heps3 hrho3
   exact h.2.2.2.1 estimate
 
+private theorem hnormTrue : ∀ k : Fin 3,
+    (∑ l with l ≠ k, d3 k l ^ connectivityExponent true θ3.gamma) = 1 := by
+  intro k
+  fin_cases k <;>
+    norm_num [Finset.sum_filter, Fin.sum_univ_three, d3, connectivityExponent, θ3,
+      Real.rpow_neg_one]
+
+private theorem hnormTrueValue (k : Fin 3) :
+    (∑ l with l ≠ k, d3 k l ^ connectivityExponent true θ3.gamma) ^ θ3.epsilon = 1 := by
+  rw [hnormTrue k, Real.one_rpow]
+
+private theorem wTrue11 : invasionWeight t3 pop3 d3 true θ3 1 1 = 5 / 2 := by
+  unfold invasionWeight
+  rw [hnormTrueValue 1]
+  norm_num [θ3, pop3, t3, d3, connectivityExponent, Finset.sum_filter,
+    Fin.sum_univ_three, Real.rpow_neg_one]
+
+private theorem wTrue12 : invasionWeight t3 pop3 d3 true θ3 1 2 = 3 := by
+  unfold invasionWeight
+  rw [hnormTrueValue 2]
+  norm_num [θ3, pop3, t3, d3, connectivityExponent, Finset.sum_filter,
+    Fin.sum_univ_three, Real.rpow_neg_one]
+
+private theorem isumTrueA1 :
+    (∑ l ∈ riskSet t3 1, intensity t3 pop3 d3 true θ3 baselineA 1 l) = 11 := by
+  norm_num [riskSet, t3, Finset.sum_filter, Fin.sum_univ_three, intensity,
+    baselineA, wTrue11, wTrue12]
+
+private theorem pTrueA11 : onsetProbability t3 pop3 d3 true θ3 baselineA 1 1 = 5 / 11 := by
+  unfold onsetProbability
+  rw [isumTrueA1]
+  norm_num [intensity, baselineA, wTrue11]
+
+private theorem pTrueA12 : onsetProbability t3 pop3 d3 true θ3 baselineA 1 2 = 6 / 11 := by
+  unfold onsetProbability
+  rw [isumTrueA1]
+  norm_num [intensity, baselineA, wTrue12]
+
+private theorem hnormTruePos : ∀ k,
+    0 < (∑ l with l ≠ k, d3 k l ^ connectivityExponent true θ3.gamma) ^ θ3.epsilon := by
+  intro k
+  rw [hnormTrueValue k]
+  exact zero_lt_one
+
+private theorem hposTrueA1 :
+    0 < ∑ l ∈ riskSet t3 1, intensity t3 pop3 d3 true θ3 baselineA 1 l := by
+  rw [isumTrueA1]
+  norm_num
+
+private theorem testNormalizeTrue1 :
+    (∀ k ∈ riskSet t3 1,
+      onsetProbability t3 pop3 d3 true θ3 baselineA 1 k ∈ Set.Icc 0 1) ∧
+    (∑ k ∈ riskSet t3 1,
+      onsetProbability t3 pop3 d3 true θ3 baselineA 1 k) = 1 := by
+  have h := partialLikelihood_baseline_free 3 t3 pop3 d3 true θ3 baselineA
+    ht3 hpop3 hd3 hbaseA heps3 hrho3
+  exact h.2.1 1 hnormTruePos hposTrueA1
+
+private noncomputable def baselineVarying : ℝ → ℝ := Real.exp
+
+private theorem hbaseVarying : ∀ s, 0 < baselineVarying s := Real.exp_pos
+
+private theorem testBaselineVarying : baselineVarying (t3 0) ≠ baselineVarying (t3 1) := by
+  change Real.exp (t3 0) ≠ Real.exp (t3 1)
+  rw [ne_eq, Real.exp_eq_exp]
+  norm_num [t3]
+
+private theorem testBaselineVaryingIndep1 (distance : Bool) (k : Fin 3)
+    (hk : k ∈ riskSet t3 1) :
+    onsetProbability t3 pop3 d3 distance θ3 baselineVarying 1 k =
+      onsetProbability t3 pop3 d3 distance θ3 baselineA 1 k := by
+  have hv := partialLikelihood_baseline_free 3 t3 pop3 d3 distance θ3 baselineVarying
+    ht3 hpop3 hd3 hbaseVarying heps3 hrho3
+  have ha := partialLikelihood_baseline_free 3 t3 pop3 d3 distance θ3 baselineA
+    ht3 hpop3 hd3 hbaseA heps3 hrho3
+  exact (hv.1 1 k hk).trans (ha.1 1 k hk).symm
+
+private theorem testBaselineVaryingIndep11 :
+    onsetProbability t3 pop3 d3 false θ3 baselineVarying 1 1 = 4 / 9 := by
+  rw [testBaselineVaryingIndep1 false 1 (mem_riskSet t3 1), pFalseA11]
+
+private theorem testBaselineVaryingIndep12 :
+    onsetProbability t3 pop3 d3 false θ3 baselineVarying 1 2 = 5 / 9 := by
+  have hk : (2 : Fin 3) ∈ riskSet t3 1 := by norm_num [riskSet, t3]
+  rw [testBaselineVaryingIndep1 false 2 hk, pFalseA12]
+
+private theorem testLogEqVarying (distance : Bool) :
+    logPartialLikelihood t3 pop3 d3 distance baselineVarying θ3 =
+      baselineFreeLogLikelihood t3 pop3 d3 distance θ3 := by
+  have h := partialLikelihood_baseline_free 3 t3 pop3 d3 distance θ3 baselineVarying
+    ht3 hpop3 hd3 hbaseVarying heps3 hrho3
+  exact h.2.2.1
+
+private theorem testLogBaselineVaryingIndep (distance : Bool) :
+    logPartialLikelihood t3 pop3 d3 distance baselineVarying θ3 =
+      logPartialLikelihood t3 pop3 d3 distance baselineA θ3 := by
+  have h := partialLikelihood_baseline_free 3 t3 pop3 d3 distance θ3 baselineA
+    ht3 hpop3 hd3 hbaseA heps3 hrho3
+  exact (testLogEqVarying distance).trans h.2.2.1.symm
+
 end DomainsTest.Biology.GravityInvasion
