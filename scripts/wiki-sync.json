@@ -56029,6 +56029,8 @@
 "Cslib.WellBehavedArithmeticCircuitsWanted.squaringSearch": "959b918f15ea3133",
 "Cslib.WellBehavedArithmeticCircuitsWanted.wellBehavedCircuitAlgorithms": "b70f91ffac1c56cc",
 "Cslib.WellBehavedArithmeticCircuitsWanted.withViolations": "3d8caf9e4c53c8de",
+"Cslib.XorMissingStringWanted.ValidAnswer": "c72a5d54af3519a4",
+"Cslib.XorMissingStringWanted.xorMissingString": "b713913ad72891b5",
 "Cslib.ZielonkaSolverWanted.zielonkaSolve": "e0ed4b53ad66bf24",
 "Cslib.ZielonkaSolverWanted.zielonka_solver_wanted": "a5c3d3552db5742b",
 "Cslib.foldl_toBytesBE": "440affebfeb0f7be",
