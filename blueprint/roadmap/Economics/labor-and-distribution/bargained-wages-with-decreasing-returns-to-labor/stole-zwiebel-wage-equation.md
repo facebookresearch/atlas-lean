@@ -9,11 +9,13 @@ $$w(n) = \eta \Bigl[ p x F'(n) - w'(n)\, n + \beta f \frac{c}{q} \Bigr] + (1 - \
 
 and it satisfies the *boundary condition* $\lim_{n \to 0^+} w(n)\, n = 0$ on the wage bill.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers and differentiable functions; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
