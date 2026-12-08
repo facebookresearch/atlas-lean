@@ -7,3 +7,4 @@
 - [Odd-cycle upper bound on the transposition distance](exists-sorts-within-three-quarters.md)
 - [Transposition diameter](exists-sorts-within-diameter.md)
 - [Odd-cycle upper bound on the transposition distance](odd-cycle-upper-bound-on-transposition-distance.md)
+- [Odd-cycle move budget](odd-cycle-budget.md)

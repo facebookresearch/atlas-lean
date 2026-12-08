@@ -11,6 +11,7 @@ Mathematical models of allele frequencies in populations under random mating, se
 - [Luria–Delbrück distribution](luria-delbr-ck-distribution/README.md)
 - [Moran model](moran-model/README.md)
 - [Mutation–selection balance](mutation-selection-balance/README.md)
+- [Neutral drift of population genetic values](neutral-drift-of-population-genetic-values/README.md)
 - [Neutral freeze-and-merge jumps](neutral-freeze-and-merge-jumps/README.md)
 - [Reading allele counts: undergraduate and graduate courses](reading-allele-counts/README.md)
 - [Unequal allele frequencies in the sexes and X linkage](unequal-allele-frequencies-in-the-sexes-and-x-li/README.md)
