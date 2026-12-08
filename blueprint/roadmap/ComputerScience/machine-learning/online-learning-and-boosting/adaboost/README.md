@@ -19,7 +19,7 @@
 - [The Freund–Schapire bound on AdaBoost's training error](train-err-le-prod-sqrt.md)
 - [AdaBoost drives the training error down exponentially](train-err-le-exp.md)
 - [Freund and Schapire's training-error bound with per-round errors](train-err-le-prod-sqrt-of-eps.md)
-- [AdaBoost training error is at most the exponential of the round errors](train-err-le-exp-of-round-errors.md)
+- [AdaBoost training error under a uniform edge on the executed rounds](train-err-le-exp-of-round-errors.md)
 - [A round's factor in terms of its edge](two-mul-sqrt-eq-sqrt-one-sub.md)
 - [A round's factor is at most $e^{-2\gamma^2}$ for its own edge](two-mul-sqrt-le-exp-edge.md)
 - [AdaBoost's training error in terms of the edges](train-err-le-exp-sum-sq.md)
@@ -39,8 +39,7 @@
   Valiant's question whether weak learnability, accuracy slightly better than random guessing,
   implies PAC learnability; the training-error bound here is the empirical side of that answer.
 - [Hedge algorithm](../hedge-algorithm/README.md): AdaBoost is Hedge run on the training points, with
-  the step size chosen per round; Freund and Schapire derive its training-error bound from Hedge's
-  weight-decay argument.
+  the step size chosen per round.
 - [Boosting and the minimax theorem](../boosting-and-the-minimax-theorem/README.md): why a weak learner
   on every distribution makes the target a weighted majority vote, the object AdaBoost approximates.
 - [Rademacher complexity](../../generalization-bounds-and-concentration/rademacher-complexity/README.md):

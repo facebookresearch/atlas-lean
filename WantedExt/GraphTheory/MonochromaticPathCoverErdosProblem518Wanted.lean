@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.MonochromaticPathCoverErdosProblem518Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #518, https://www.erdosproblems.com/518 (status
-PROVED). UnsolvedMath record UM-30006914 (`EP-518`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006914 (`EP-518`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Stated for all large `n`, which is what is proved (for `n > 20^40`). A colouring is a graph `G` (red
 edges) and its complement (blue). Paths need not be disjoint, single vertices are paths, and "`√n`
