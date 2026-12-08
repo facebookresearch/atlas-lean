@@ -70091,6 +70091,7 @@
 "Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations.bandVariance_split": "7908f313bd28dd7c",
 "Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations.band_fluctuation": "51bd12bb2448137a",
 "Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations.band_mode_count": "becdaa5c46575fa2",
+"Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations.blackBody_energy_fluctuations": "8495f8b044161f14",
 "Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations.canonical_occupation_moments": "a32be95373ada91d",
 "Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations.continuum_mode_moments": "8a272531aa3790c0",
 "Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations.density_bounds": "f51950a3cf16d43b",
