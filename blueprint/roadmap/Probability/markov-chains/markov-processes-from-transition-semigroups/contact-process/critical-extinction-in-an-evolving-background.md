@@ -16,7 +16,7 @@ with $p_c=1$ if the set is empty. If $p_c\in(0,1]$, then $C_t$ started under $\m
 
 Separate the graphical construction for the joint process (§2) from the comparisons of initial laws (§3). For the latter, Theorem 1.2 concerns product backgrounds and finite nonempty occupied sets, while Theorem 1.3 identifies survival with nontriviality of the **joint** upper invariant law relative to $\pi_p\times\delta_{\varnothing}$. Neither comparison identifies the threshold with the parameter of the ordinary contact process.
 
-For the critical conclusion, follow the finite-box argument in §4. Theorem 1.4 is a left-openness statement for survival at a positive $p$. If the survival set is nonempty and contains a positive $p_c$, the theorem contradicts the definition of the infimum. If the set is empty, extinction at $p_c=1$ follows from the convention. The argument does not apply at the left endpoint $p=0$.
+For the critical conclusion, follow the finite-box argument in §4. Theorem 1.4 is a left-openness statement for survival at a positive $p$. Theorem 1.4 then states the critical conclusion itself: if $p_c\in(0,1]$, the process dies out at $p_c$.
 
 ## Sources
 
