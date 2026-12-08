@@ -81,17 +81,12 @@ noncomputable def statisticalDistance {E : Type*} [NormedAddCommGroup E]
   (1 / 2 : ℝ) * ∫ y in ZSpan.fundamentalDomain b,
     |foldedDensity L s y - uniformDensity L| ∂MeasureTheory.volume
 
-/-- **Smoothing uniformity (Micciancio–Regev, Lemma 4.1).** Let `L` be a full-rank lattice
-spanned over `ℤ` by the basis `b`, let `ε > 0`, and let `s > 0` with
-`s ≥ η_ε(L) = smoothingParameter L ε`. Then a continuous Gaussian of width `s` reduced
-modulo `L` is within statistical distance `ε/2` of uniform.
-
-The distance is encoded as `statisticalDistance`: `(1/2)∫` over `ZSpan.fundamentalDomain b`
-of the absolute difference between the folded periodised sum (`foldedDensity`, periodized
-`s^{-n} ρ_s`) and the uniform constant (`uniformDensity`, `1/covolume`). The basis
-hypothesis `hb` identifies the fundamental domain with `E ⧸ L`. Measurability instances
-(`MeasurableSpace`, `BorelSpace`) and the width hypothesis `0 < s` are standard hypotheses
-omitted from the terse page, supplied here for the measure-theoretic statement.
+/-- **Gaussian smoothing above the smoothing parameter.** Let `L` be a full-rank lattice that
+is the integer span of the basis `b`, let `ε > 0`, and let `s > 0` with
+`s ≥ η_ε(L) = smoothingParameter L ε`. Then the Gaussian of width `s` centred at zero, reduced
+modulo `L`, is within statistical distance `ε / 2` of uniform: `statisticalDistance L b s ≤ ε / 2`,
+where `statisticalDistance` is `(1/2)∫` over `ZSpan.fundamentalDomain b` of the absolute
+difference between `foldedDensity L s` and `uniformDensity L`.
 
 Source: D. Micciancio and O. Regev, "Worst-Case to Average-Case Reductions Based on
 Gaussian Measures", SIAM Journal on Computing 37(1), 2007, Lemma 4.1. -/
