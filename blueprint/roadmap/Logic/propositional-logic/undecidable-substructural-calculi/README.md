@@ -8,6 +8,10 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [Commutative action logic is Σ⁰₁-complete and its infinitary version is Π⁰₁-complete](commutative-action-logic-is-sigma-0-1-complete.md)
 - [Lambek calculus with subexponentials](lambek-calculus-with-subexponentials.md)
 - [Lambek calculus with a contractive subexponential is undecidable](lambek-calculus-with-contractive-subexponential.md)
+- [Formula](formula.md)
+- [Over Only](over-only.md)
+- [Derivation](derivation.md)
+- [Is Relevant Lambek Calculus](is-relevant-lambek-calculus.md)
 - [Lambek calculus with a relevant modality](lambek-calculus-with-a-relevant-modality.md)
 - [The Lambek calculus with a relevant modality is undecidable](lambek-calculus-with-a-relevant-modality-is.md)
 - [The Lambek calculus with an exponential under Lambek's restriction is undecidable](lambek-calculus-with-exponential-under-lambek.md)
@@ -57,6 +61,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [Positive E without right Normal](positive-e-without-right-normal.md)
 - [Complete of ne e](complete-of-ne-e.md)
 - [Basic complete](basic-complete.md)
+- [The Lambek calculus with subexponentials](the-lambek-calculus-with-subexponentials/README.md)
 - [Proper Extensions](proper-extensions.md)
 
 ## Related topics
