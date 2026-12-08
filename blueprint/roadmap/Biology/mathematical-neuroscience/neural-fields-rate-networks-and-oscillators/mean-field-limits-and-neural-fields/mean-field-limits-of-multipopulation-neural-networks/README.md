@@ -2,4 +2,5 @@
 
 McKean–Vlasov limits and propagation of chaos for large networks of conductance-based neurons.
 
-- [Propagation of chaos in Hodgkin–Huxley and FitzHugh–Nagumo networks](propagation-of-chaos-in-hodgkin-huxley-and-fitzhugh-nagumo-networks.md)
+- [Well-posedness of the HH/FHN mean-field system](well-posedness-of-the-hh-fhn-mean-field-system.md)
+- [Propagation of chaos in HH and FHN networks](propagation-of-chaos-in-hh-and-fhn-networks.md)
