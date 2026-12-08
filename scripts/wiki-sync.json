@@ -196587,6 +196587,7 @@
 "WantedExt.Physics.pauliMatrix4": "2950bc8b895632ca",
 "WantedExt.Physics.pd_gravityCompensation_setpoint": "95c01456747656f9",
 "WantedExt.Physics.periodicBox_massiveScalarModes": "2942c7a3dc878024",
+"WantedExt.Physics.perpendicularAxis_momentsOfInertia": "365f5a8c90e2104b",
 "WantedExt.Physics.photopeak_energy_resolution": "b0467f20637fa009",
 "WantedExt.Physics.planar_piv_displacement_estimator": "0daf4300545d9ce2",
 "WantedExt.Physics.pointAtInfinity": "165ce87887bbb21d",
