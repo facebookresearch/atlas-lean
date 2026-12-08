@@ -3,11 +3,13 @@
 
 Let $\alpha$ be a random variable taking finitely many values, all positive, with $\mathbb E[\alpha] < 1$ and $\mathbb P(\alpha > 1) > 0$. Put $\varphi(s) = \mathbb E[\alpha^s]$. Then there is exactly one $\mu > 0$ with $\varphi(\mu) = 1$; moreover $\mu > 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the statement is about a random variable and its moments; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): for a root of $\varphi - 1$.
 - Mathlib (pinned), `MeasureTheory.tendsto_integral_of_dominated_convergence` and `MeasureTheory.tendsto_integral_filter_of_dominated_convergence` in `Mathlib/MeasureTheory/Integral/DominatedConvergence.lean`: dominated convergence.
