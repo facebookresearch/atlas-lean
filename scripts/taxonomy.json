@@ -25843,6 +25843,7 @@
   "WantedExt/Biology/ShortQuartetSCMWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Guide tree merger for disjoint tree merging"},
   "WantedExt/Biology/ShortestPathCountWanted": {"to": "Biology/bioinformatics", "title": "Shortest-path counting in probabilistic networks"},
   "WantedExt/Biology/SibPairHasemanElstonWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
+  "WantedExt/Biology/SignChangingDiffusionWanted": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
   "WantedExt/Biology/SignCriterionToricSteadyStatesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Disguised toric locus"},
   "WantedExt/Biology/SimplicialContagionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/SingleBindingEquilibriumWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Quasi-steady-state binding in cell-free gene expression", "folder": "quasi-steady-state-binding-in-cell-free-gene-expression"},
