@@ -992,10 +992,10 @@ private theorem insList_spec [LinearOrder α] {t height : Nat} {x : α} :
                   exact List.mem_append_right _ List.mem_cons_self
                 exact (orderedInsert_eq_of_mem hpair hmem).symm
 
-/-- **Median split of an overflowing list.** If $t \ge 1$ and a list $L$ has length $2t$, then
-dropping its first $t - 1$ elements leaves a median $m$ followed by a list $R$ of length $t$,
-the first $t - 1$ elements of $L$ form a list of length $t - 1$, and $L$ is that prefix
-followed by $m$ followed by $R$. -/
+/-- **Positional split of a list of even length.** If $t \ge 1$ and a list $L$ has length $2t$,
+then dropping its first $t - 1$ elements leaves the element $m$ at zero-based index $t - 1$ of $L$,
+followed by a list $R$ of length $t$. The prefix of length $t - 1$, then $m$, then $R$ reconstruct
+$L$. -/
 private theorem exists_split_of_length_eq_two_mul {t : Nat} (ht : 1 ≤ t) {L : List α}
     (hL : L.length = 2 * t) :
     ∃ median rest, L.drop (t - 1) = median :: rest ∧ L.take (t - 1) ++ median :: rest = L ∧
