@@ -25188,6 +25188,7 @@
   "WantedExt/Biology/AgeStructuredSIRFomiteWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
   "WantedExt/Biology/AhoTreeCharacterizationWanted": {"to": "Biology/phylogenetics", "title": "Best match graphs and orthology"},
   "WantedExt/Biology/AlleeTwoPatchAttractorsWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/AlphaHelixWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Protein secondary structure"},
   "WantedExt/Biology/AndersonChaplainWanted": {"to": "Biology/pattern-formation", "title": "Continuum models of tumour-induced angiogenesis"},
   "WantedExt/Biology/AnisotropicParallelLinesWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains"},
   "WantedExt/Biology/AscertainmentClockCalibrationWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "SNP-based divergence-time estimation under the multispecies coalescent", "folder": "snp-based-divergence-time-estimation-under-the-msc"},
