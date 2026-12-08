@@ -78,9 +78,9 @@ variable {R : Type*} [CommRing R] {S : Type*} [CommRing S] [Algebra R S]
 
 namespace MvPowerSeries
 
-/-- Evaluation of a multivariate power series `f` over `R` at `x : σ → S`, computed in the
-`J`-adic topology of `S` (with the discrete topology on `R`). It agrees with polynomial
-evaluation on polynomials (`MvPowerSeries.adicEval_coe`). -/
+/-- **Adic evaluation of a power series.** Evaluation of a multivariate power series `f` over `R`
+at `x : σ → S`, computed in the `J`-adic topology of `S` (with the discrete topology on `R`). It
+agrees with polynomial evaluation on polynomials (`MvPowerSeries.adicEval_coe`). -/
 noncomputable def adicEval (J : Ideal S) (x : σ → S) (f : MvPowerSeries σ R) : S :=
   letI : UniformSpace R := ⊥
   letI : WithIdeal S := ⟨J⟩
