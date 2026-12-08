@@ -16,7 +16,7 @@ It is induced by the completion unit and restriction along the inclusion of quot
 ## Depends on
 
 - [Genuine integral topological cyclic homology](genuine-integral-topological-cyclic-homology.md)
-- [From genuine to modern integral cyclotomic spectra](../genuine-cyclotomic-models/genuine-to-modern-integral-cyclotomic-functor.md)
+- [From bounded-below genuine integral cyclotomic spectra to modern ones](../genuine-cyclotomic-models/genuine-to-modern-integral-cyclotomic-functor.md)
 - [Topological cyclic homology from the cyclotomic sphere](../cyclotomic-spectra-and-tc-maps/topological-cyclic-homology.md)
 - [Prüfer restriction of a genuine integral cyclotomic spectrum](../genuine-cyclotomic-models/genuine-integral-to-p-cyclotomic-prufer-restriction.md)
 

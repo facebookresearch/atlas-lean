@@ -2,10 +2,6 @@
 
 For a prime $p$, let $f:BC_{p^\infty}\to B\mathbb T$ be induced by $[a]\mapsto e^{2\pi ia}$ from the discrete Prüfer group into the continuous circle. Then $\Sigma^\infty_+ f$ is an $\mathbb S/p$-equivalence.
 
-## Proof sketch
-
-Apply the comparison after diagram (1) to a $p$-complete spectrum $E$ with trivial circle action. For such coefficients, restriction on homotopy fixed points is precomposition by $\Sigma^\infty_+f$ on function spectra into $E$. It is an equivalence for every $p$-complete $E$, which detects equivalence after stable $p$-completion, equivalently after smashing with $\mathbb S/p$.
-
 ## Depends on
 
 - [The discrete Prüfer p-group](../../../../../topological-groups/discrete-prufer-groups/discrete-prufer-p-group.md)

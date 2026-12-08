@@ -17,11 +17,7 @@ used in the associated $p$-cyclotomic spectrum.
 The Borel and geometric constructions are formed on the compatible
 finite cyclic stages of Definition II.2.15(i). For $G=C_{p^n}$, the
 Borel-unit square following Proposition II.2.13 identifies the absolute
-norm after taking genuine $G/C_p$-fixed points. The comparison needed here
-is before taking those fixed points: retain the quotient transport on the
-$C_p$-norm and take its cofiber in the category of $G/C_p$-actions. The
-identification used in Proposition II.3.2 is on the underlying spectrum
-with $Q$-action, not just its underlying ordinary spectrum.
+norm after taking genuine $G/C_p$-fixed points.
 
 For $n\geq 1$ restrict $Y$ to $C_{p^n}$ and apply the finite cyclic
 Borel-geometric comparison with residual $Q_n=C_{p^n}/C_p$-action. Those
