@@ -62,8 +62,7 @@ def cdhSelfReduce {G : Type*} [CommGroup G] {q : ℕ} (g : G) {S : Type*}
       Cslib.Crypto.PublicKey.gpow g (r * s))⁻¹
 
 /-- **Per-target CDH experiment.** For a fixed target `(g ^ x, g ^ y)`, draw uniform `r`, `s` and
-coins, run the randomized solver, and check whether its output equals `g ^ (x * y)`. Under
-generation and order hypotheses this covers every pair of group elements. -/
+coins, run the randomized solver, and check whether its output equals `g ^ (x * y)`. -/
 noncomputable def cdhTargetGame {G : Type*} [CommGroup G] [DecidableEq G] {q : ℕ}
     [NeZero q] (g : G) {S : Type*} [Fintype S] [Nonempty S] (A : G → G → S → G)
     (x y : ZMod q) : PMF Bool :=
@@ -88,12 +87,12 @@ of uniform elements with probability `ε` (that is,
   unmasking, turns any CDH solver into one that succeeds on every target `(g ^ x, g ^ y)`
   with probability exactly its CDH advantage.
 
-Finiteness, nonemptiness, generation (`hgen`), order (`hcard`) and primality (`hq`) are the
-source's standard hypotheses. Positivity `0 < ε` is required only for the iteration bounds
-(division by `ε`); the exact self-reductions hold for every `ε`. The polynomial-time
-computability of `invEps` is an asymptotic
-admissibility condition with no counterpart in this concrete framework (which states concrete
-bounds only); the bound holds for every `invEps`.
+Finiteness, nonemptiness, generation (`hgen`), order (`hcard`) and primality (`hq`) are the source's
+standard hypotheses. Positivity `0 < ε` is required only for the iteration bounds (division by `ε`);
+the exact self-reductions hold for every `ε`. The polynomial-time computability of `invEps` is an
+asymptotic admissibility condition with no counterpart in this concrete framework (which states
+concrete bounds only); no computability assumption is needed on `invEps : ℕ → ℕ` satisfying
+`∀ n, 1 / ε ≤ (invEps n : ℝ)`.
 
 Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University
 Press, 2012, Chapter 2 (random self-reducibility of the discrete logarithm problem and
