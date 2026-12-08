@@ -27,9 +27,10 @@ taken from leanprover/lean-eval at commit
 (manifest `manifests/problems/mountain_pass.toml`, rev 1, submitter Kim Morrison,
 status archived) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
-`NOTICE` file. Changes made: took the statement and definitions unchanged
-from lean-eval's `mountain_pass` problem, placed them in the
-`MathlibExt.Analysis.MountainPassWanted` namespace, and added a proof.
+`NOTICE` file. Changes made: added `[CompleteSpace E]` to `mountain_pass`
+(#8491), restated the docstrings to match the Lean statements (#992),
+placed the declarations in the `MathlibExt.Analysis.MountainPassWanted`
+namespace, and added a proof.
 Source: A. Ambrosetti and P.H. Rabinowitz,
 'Dual variational methods in critical point theory and applications',
 J. Funct. Anal. 14 (1973) 349–381. Listed as §119 in O. Knill,
@@ -456,10 +457,6 @@ private theorem critical_point_of_sequence
   exact ⟨x, tendsto_nhds_unique hdx (hd.comp hφ.tendsto_atTop),
     tendsto_nhds_unique hvx (hv.comp hφ.tendsto_atTop)⟩
 
-/- **Mountain Pass Theorem** (Ambrosetti–Rabinowitz 1973). A `C¹`
-functional on a real Banach space satisfying Palais–Smale with mountain
-range geometry has a critical point at the mini-max level
-`c ≥ ε > 0`. -/
 /-- **Mountain pass theorem.** Let $E$ be a real Banach space and let $f : E \to \mathbb{R}$ be
 continuously differentiable and satisfy the Palais–Smale condition. Let $a, b \in E$ and let
 $\varepsilon, r$ be real numbers such that $a$ and $b$ are separated by a mountain range of $f$
