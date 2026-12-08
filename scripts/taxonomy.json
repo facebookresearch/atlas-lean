@@ -2173,6 +2173,7 @@
   "WantedExt/ComputerScience/CenteredBinomialPolynomialNoiseWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/CircularQueueCacheWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-oblivious algorithms"},
   "WantedExt/ComputerScience/CircularSecurityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
+  "WantedExt/ComputerScience/ClosureAnalysisCubicWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "WantedExt/ComputerScience/CompositeJacobiWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
   "WantedExt/ComputerScience/ConjunctiveQueryAnswersWanted": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
   "WantedExt/ComputerScience/ContinuousTimeMirrorDescentWanted": {"to": "ComputerScience/online-algorithms", "title": "Randomized k-Server by Mirror Descent"},
