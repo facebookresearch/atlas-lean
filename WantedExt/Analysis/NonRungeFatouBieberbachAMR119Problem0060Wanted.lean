@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.NonRungeFatouBieberbachAMR119Problem0060Wanted
 /-!
 Source: G. Buzzard, J. E. Fornæss, E. A. Gavosto, S. G. Krantz (eds.), The Several Complex Variables
 Problem List, arXiv:math/9509202 (1995), Problem 10.1.1. UnsolvedMath record UM-00800264
-(`AMR-119-0060`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-119-0060`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `ℂ²` is `Fin 2 → ℂ`. Fatou-Bieberbach domains are `IsFatouBieberbachDomain 2` from the shared module
 (copied from the open entry `FatouBieberbachIntermediatePseudoconvex`). A domain is Runge in `ℂ²`
