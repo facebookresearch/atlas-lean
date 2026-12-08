@@ -1,4 +1,4 @@
 # Context Closed
 
-Closure under replacement in one argument of a function symbol. Iterating this closure
-covers every nested one-hole context; the root context preserves the original step.
+A relation is closed in one argument if replacing that argument by a related term gives related
+applications of the same function symbol, with all other arguments fixed.
