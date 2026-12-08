@@ -10,24 +10,14 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Domains.Physics.FluidMechanics.FreeMolecularFlatPlate
 
 /-! # Free-molecular flat-plate coefficients in the hypersonic limit -/
 
 namespace WantedExt.Physics
 
 open Filter MeasureTheory ProbabilityTheory Real Topology
-
-/-- Drag and lift coefficients of a flat plate in a collisionless Maxwellian stream, normalized
-by dynamic pressure times the one-sided plate area. For positive speed ratio `s`, the normal
-velocity divided by stream speed is `sin α + t / s`, where `t` has the thermal normal-component
-law `gaussianReal 0 (1 / 2)`, with density `exp (-t ^ 2) / sqrt π`. The signed flux from the two
-faces is `w * |w|`. Tangential momentum is retained; the normal momentum transfer factor `κ` is
-`2` for specular reflection and `1` for destruction of normal momentum. -/
-public noncomputable def freeMolecularFlatPlateCoefficients (κ α s : ℝ) : ℝ × ℝ :=
-  let normal := 2 * κ * ∫ t : ℝ,
-    (sin α + t / s) * |sin α + t / s| ∂gaussianReal 0 (1 / 2)
-  (normal * sin α, normal * cos α)
+open Domains.Physics.FluidMechanics.FreeMolecularFlatPlate
 
 /-- For `0 ≤ α ≤ π / 2`, the specular free-molecular flat-plate drag and lift coefficients tend
 as the speed ratio tends to infinity to `4 * sin α ^ 3` and `4 * sin α ^ 2 * cos α`.
@@ -38,12 +28,14 @@ as in Newtonian impact theory.
 
 The finite-speed model uses a Maxwellian thermal velocity superimposed on the stream velocity,
 with the most probable thermal speed as velocity unit and both plate faces exposed to the same
-stream. Density, stream speed and one-sided area are positive; their factors cancel in the
-normalization by `ρ * U ^ 2 * A / 2`. The pair's components are drag and lift, respectively.
+stream. The pair's components are drag and lift, respectively.
 
 Source: J. R. Stalder and V. J. Zurick, *Theoretical Aerodynamic Characteristics of Bodies in a
-Free-Molecule-Flow Field*, NACA Technical Note 2423 (1951), Summary, Introduction and Appendix A,
-flat-plate equations (A3)–(A4). -/
+Free-Molecule-Flow Field*, NACA Technical Note 2423 (1951), Summary and Introduction (the
+free-molecule model and the speed ratio), "Force Due to Molecular Reflection Analogous to
+Hypersonic Flow" (half the specular coefficients), "Discussion and Results: Flat Plate" (the
+limits as the speed ratio tends to infinity, and the lift-drag ratio `cot α`), and the Appendix,
+flat-plate equations (A1)–(A4). -/
 public theorem_wanted free_molecular_flat_plate_hypersonic_limit (α : ℝ)
     (hα0 : 0 ≤ α) (hαπ : α ≤ π / 2) :
     let specular := freeMolecularFlatPlateCoefficients 2 α
