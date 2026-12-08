@@ -16,4 +16,3 @@ The percolation probability $\theta$, bounds $0 < p_c < 1$ (Peierls and enclosur
 - [Uniqueness of the infinite cluster](uniqueness-of-the-infinite-cluster/README.md)
 
 - [Labeled bond percolation](labeled-bond-percolation/README.md)
-- [Labeled bond percolation](labeled-bond-percolation-2/README.md)
