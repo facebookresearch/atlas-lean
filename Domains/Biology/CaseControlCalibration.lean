@@ -20,6 +20,7 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.MeasureTheory.Integral.Lebesgue.Map
 import Mathlib.MeasureTheory.Measure.Real
 import MathlibExt.Probability.Statistics.Contiguity
+import MathlibExt.Probability.Distributions.GaussianCdf
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 
 
@@ -395,93 +396,17 @@ private theorem hasLaw_E_caseLaw {Ω : Type*} [MeasurableSpace Ω]
     rw [hmean]
   exact ⟨hE.aemeasurable, hmap⟩
 
-/-- The standard normal cdf is symmetric: `Φ(-x) = 1 - Φ(x)`. -/
-private theorem cdf_neg_stdGaussian (x : ℝ) :
-    cdf (gaussianReal 0 1) (-x) = 1 - cdf (gaussianReal 0 1) x := by
-  have hnull : NullSingletonClass (gaussianReal (0 : ℝ) 1) :=
-    nullSingletonClass_gaussianReal (by simp)
-  have hneg : (gaussianReal (0 : ℝ) 1).map (fun x => -x) = gaussianReal 0 1 := by
-    rw [gaussianReal_map_neg, neg_zero]
-  have hpre : (fun x : ℝ => -x) ⁻¹' (Set.Iic (-x)) = Set.Ici x := by
-    ext y
-    simp
-  have hIci : (gaussianReal (0 : ℝ) 1).real (Set.Iic (-x)) =
-      (gaussianReal (0 : ℝ) 1).real (Set.Ici x) := by
-    have h : ((gaussianReal (0 : ℝ) 1).map (fun x : ℝ => -x)).real (Set.Iic (-x)) =
-        (gaussianReal (0 : ℝ) 1).real ((fun x : ℝ => -x) ⁻¹' (Set.Iic (-x))) :=
-      map_measureReal_apply measurable_neg measurableSet_Iic
-    rw [hneg, hpre] at h
-    exact h
-  have hIio : (gaussianReal (0 : ℝ) 1).real (Set.Iic x) =
-      (gaussianReal (0 : ℝ) 1).real (Set.Iio x) := by
-    have hunion : Set.Iic x = Set.Iio x ∪ {x} := by
-      ext y
-      simp only [Set.mem_Iic, Set.mem_union, Set.mem_Iio, Set.mem_singleton_iff]
-      exact le_iff_lt_or_eq
-    have hdisj : Disjoint (Set.Iio x) {x} := by
-      rw [Set.disjoint_left]
-      intro y hy1 hy2
-      rw [Set.mem_singleton_iff] at hy2
-      subst hy2
-      exact absurd hy1 (lt_irrefl y)
-    have h1 : (gaussianReal (0 : ℝ) 1) (Set.Iic x) = (gaussianReal (0 : ℝ) 1) (Set.Iio x) := by
-      rw [hunion, measure_union hdisj (measurableSet_singleton x),
-        hnull.measure_singleton x, add_zero]
-    rw [measureReal_def, measureReal_def, h1]
-  rw [cdf_eq_real, cdf_eq_real, hIci, hIio]
-  have hcompl : Set.Ici x = (Set.Iio x)ᶜ := (Set.compl_Iio).symm
-  rw [hcompl, measureReal_compl measurableSet_Iio, probReal_univ]
-
-/-- The standard normal cdf at zero is one half. -/
-private theorem cdf_zero_stdGaussian : cdf (gaussianReal 0 1) 0 = 1 / 2 := by
-  have h := cdf_neg_stdGaussian 0
-  rw [neg_zero] at h
-  linarith
-
 /-- The standard normal cdf exceeds one half on positive arguments. -/
 private theorem cdf_pos_stdGaussian (x : ℝ) (hx : 0 < x) :
     1 / 2 < cdf (gaussianReal 0 1) x := by
-  have hsplit : (gaussianReal (0 : ℝ) 1).real (Set.Iic x) =
-      (gaussianReal (0 : ℝ) 1).real (Set.Iic 0) + (gaussianReal (0 : ℝ) 1).real (Set.Ioc 0 x) := by
-    have hunion : Set.Iic x = Set.Iic 0 ∪ Set.Ioc 0 x := by
-      ext y
-      simp only [Set.mem_Iic, Set.mem_union, Set.mem_Ioc]
-      constructor
-      · intro h
-        by_cases hy : y ≤ 0
-        · exact Or.inl hy
-        · exact Or.inr ⟨lt_of_not_ge hy, h⟩
-      · rintro (h | ⟨h1, h2⟩)
-        · exact h.trans hx.le
-        · exact h2
-    have hdisj : Disjoint (Set.Iic 0) (Set.Ioc 0 x) := by
-      rw [Set.disjoint_left]
-      intro y hy1 hy2
-      have hy1' : y ≤ 0 := hy1
-      simp only [Set.mem_Ioc] at hy2
-      exact absurd (hy1'.trans_lt hy2.1) (lt_irrefl y)
-    have h1 : (gaussianReal (0 : ℝ) 1) (Set.Iic x) =
-        (gaussianReal (0 : ℝ) 1) (Set.Iic 0) + (gaussianReal (0 : ℝ) 1) (Set.Ioc 0 x) := by
-      rw [hunion, measure_union hdisj measurableSet_Ioc]
-    rw [measureReal_def, measureReal_def, measureReal_def, h1,
-      ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _)]
-  have hpos : 0 < (gaussianReal (0 : ℝ) 1).real (Set.Ioc 0 x) := by
-    have hne : (gaussianReal (0 : ℝ) 1) (Set.Ioc 0 x) ≠ 0 := by
-      intro h0
-      have hvol := (gaussianReal_absolutelyContinuous' (0 : ℝ) (by simp)).null_mono
-        (t := Set.Ioc 0 x) h0
-      rw [Real.volume_Ioc] at hvol
-      exact ENNReal.ofReal_ne_zero_iff.mpr (sub_pos.mpr hx) hvol
-    exact ENNReal.toReal_pos hne (measure_ne_top _ _)
-  rw [cdf_eq_real, hsplit, ← cdf_eq_real _ 0, cdf_zero_stdGaussian]
-  linarith
+  have h := strictMono_cdf_gaussianReal 0 one_ne_zero hx
+  rwa [cdf_gaussianReal_zero] at h
 
 /-- The standard normal cdf is below one half on negative arguments. -/
 private theorem cdf_neg_lt_half (x : ℝ) (hx : x < 0) :
     cdf (gaussianReal 0 1) x < 1 / 2 := by
-  have h := cdf_pos_stdGaussian (-x) (neg_pos.mpr hx)
-  rw [cdf_neg_stdGaussian] at h
-  linarith
+  have h := strictMono_cdf_gaussianReal 0 one_ne_zero hx
+  rwa [cdf_gaussianReal_zero] at h
 
 /-- AUC between two Gaussian laws with common positive variance, via the standardized gap. -/
 private theorem auc_gaussianGaussian {a b : ℝ} {τ : ℝ≥0} (hτ : τ ≠ 0) :
@@ -575,7 +500,7 @@ private theorem auc_gaussianGaussian {a b : ℝ} {τ : ℝ≥0} (hτ : τ ≠ 0)
       have hcompl : Set.Ioi (-((a - b) / σ)) = (Set.Iic (-((a - b) / σ)))ᶜ :=
         (Set.compl_Iic).symm
       rw [hcompl, measureReal_compl measurableSet_Iic, probReal_univ, cdf_eq_real]
-    rw [hIoi, hIoi1, cdf_neg_stdGaussian]
+    rw [hIoi, hIoi1, cdf_gaussianReal_neg]
     ring
   have hττ : τ + τ ≠ 0 := by
     intro hcon
@@ -815,7 +740,7 @@ public theorem caseControl_shift_calibration
         rw [hQK0, hPK0]
         exact auc_dirac
       rw [hauc0, hrhs]
-      exact cdf_zero_stdGaussian.symm
+      exact cdf_gaussianReal_zero.symm
     · have hr0 : r ≠ 0 := by
         change c / Real.sqrt sSq ≠ 0
         exact div_ne_zero hc0 (ne_of_gt (Real.sqrt_pos.mpr hEvar'))
@@ -864,7 +789,7 @@ public theorem caseControl_shift_calibration
     · rw [hAUC_K, hAUC_E]
       have habs' : |r| / Real.sqrt 2 = -(r / Real.sqrt 2) := by
         rw [abs_of_neg hrneg, neg_div]
-      rw [habs', cdf_neg_stdGaussian]
+      rw [habs', cdf_gaussianReal_neg]
   have hcase_zero : c = 0 → (∀ ω, K ω = 0) ∧ Q.map E = P.map E ∧
       populationAUC E Q P = (1 / 2 : ℝ) ∧ populationAUC K Q P = (1 / 2 : ℝ) := by
     intro hc
@@ -890,13 +815,13 @@ public theorem caseControl_shift_calibration
       have hrhs : r / Real.sqrt 2 = 0 := by
         rw [hr0, zero_div]
       rw [hrhs]
-      exact cdf_zero_stdGaussian
+      exact cdf_gaussianReal_zero
     · rw [hAUC_K]
       have hrhs : |r| / Real.sqrt 2 = 0 := by
         rw [hr0]
         norm_num
       rw [hrhs]
-      exact cdf_zero_stdGaussian
+      exact cdf_gaussianReal_zero
   exact ⟨hexpT, hZT, hQprob, hQreal, hQpt, hTQ, hTvar, hAUC_T, hEP, hEQ, hEmapQ, hlog, hKP, hKQ,
     hKvarP, hKvarQ, hKmean, hAUC_E, hAUC_K, hcase_pos, hcase_neg, hcase_zero⟩
 
