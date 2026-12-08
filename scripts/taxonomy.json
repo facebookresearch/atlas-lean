@@ -25721,7 +25721,7 @@
   "WantedExt/Biology/ThreeRegimeDosingWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/TightlyCoupledPeriodicMotorWanted": {"to": "Biology/biophysics", "title": "Brownian ratchets and molecular motors"},
   "WantedExt/Biology/TimeVaryingDynamicNetworkWanted": {"to": "Biology/mathematical-neuroscience", "title": "Time-varying dynamic network model"},
-  "WantedExt/Biology/TotalSubstrateWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Total and reverse quasi-steady-state reductions"},
+  "WantedExt/Biology/TotalSubstrateWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Total and reverse quasi-steady-state reductions", "folder": "total-and-reverse-qssa"},
   "WantedExt/Biology/TraceNormalizedWishartWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
   "WantedExt/Biology/TractorRegressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/TransferEntropyDelayWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
