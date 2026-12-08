@@ -40,7 +40,7 @@ noncomputable def meanEnergy {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (cost : ℝ≥0 → Ω → ℝ) (T : ℝ≥0) : ℝ≥0∞ :=
   ∫⁻ ω, (∫⁻ t in Set.Ioc (0 : ℝ) T, ENNReal.ofReal (cost t.toNNReal ω)) ∂P
 
-/-- The Itô generator `DV(e)b + tr(Σᵀ D²V(e) Σ)/2`.
+/-- The Itô generator `DV(e)b + tr(σᵀ D²V(e) σ)/2`.
 The column sum is the trace in the standard orthonormal coordinates. -/
 noncomputable def generator {d k : ℕ} (V : State d → ℝ) (e b : State d)
     (σ : Matrix (Fin d) (Fin k) ℝ) : ℝ :=
@@ -133,7 +133,8 @@ For symmetric positive semidefinite `R`, every positive HJI level with nonnegati
 storage `V`, `V(0) = 0`, bounds the expected error energy by the expected initial storage
 plus `ρ²` times the extrinsic-input energy, for every admissible input and finite horizon.
 Zero initial error removes the storage term. Positive definite `R` and zero input give
-the integrated mean-square synchronization bound, without asserting asymptotic convergence.
+the integrated mean-square synchronization bound `E ∫₀ᵀ (eᵀ R e)⁺ dt ≤ E V(e(0))⁺` for every
+horizon `T ≥ 0`, without asserting asymptotic convergence.
 If certified levels exist, their infimum bounds the optimal zero-initial-error filtering level
 from above; both sets are bounded below by zero because they contain only positive levels.
 
@@ -148,6 +149,9 @@ For `N` cells of dimension `m` with `p` extrinsic inputs per cell, specialize `d
 coordinates with cell/component pairs. Take `b = ℱ + (C ⊗ I_m)𝒢`,
 `H = diag(h_i - h_s)`, and `σ = ℱ_W + (C ⊗ I_m)𝒢_W` as in the assumed stacked model.
 This diffusion is an assumption and is not inferred from the per-cell Wiener equations.
+
+Chen and Hsu state Proposition 1 for "a positive function V(e) > 0 with V(0) > 0" solving the
+HJI (16) with `< 0`; the statement above assumes instead `V ≥ 0`, `V(0) = 0` and `≤ 0`.
 
 Source: B.-S. Chen and C.-Y. Hsu, "Robust synchronization control scheme of a population of
 nonlinear stochastic synthetic genetic oscillators under intrinsic and extrinsic molecular
