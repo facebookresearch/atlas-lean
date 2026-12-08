@@ -15,7 +15,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 @[expose] public noncomputable section
 
-namespace WantedExt.Biology.KinshipCorrectedGeneDiversityWanted
+namespace Domains.Biology.PopulationGenetics.KinshipCorrectedGeneDiversity
 
 open scoped BigOperators
 
@@ -115,4 +115,4 @@ public def kinshipCorrectedGeneDiversity (I n : ℕ) (_hI : 0 < I) (_hn : 0 < n)
         (1 - ∑ i, linearAlleleFrequency m w a i ^ 2))
     else none
 
-end WantedExt.Biology.KinshipCorrectedGeneDiversityWanted
+end Domains.Biology.PopulationGenetics.KinshipCorrectedGeneDiversity
