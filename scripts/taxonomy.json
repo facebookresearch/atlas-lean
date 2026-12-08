@@ -25623,6 +25623,7 @@
   "WantedExt/Biology/GammaChiasmaWanted": {"to": "Biology/population-genetics", "title": "Linkage disequilibrium and Haldane's map function"},
   "WantedExt/Biology/GammaGompertzMakehamWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/GeneDriveDemographicFeedbackWanted": {"to": "Biology/population-genetics", "title": "Gene drive spread with demographic feedback"},
+  "WantedExt/Biology/GeneDuplicationTriplesWanted": {"to": "Biology/phylogenetics/reconciliation-and-cophylogeny", "title": "Gene tree reconciliation and gene duplication"},
   "WantedExt/Biology/GeneNetworkRankOneWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Dominant vertices of Boolean networks"},
   "WantedExt/Biology/GeneralPhylogeneticNetworkCountWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/GeneralizedEstimatingEquationsWanted": {"to": "Biology/statistical-genetics/semiparametric-and-rank-based-methods", "title": "Generalized estimating equations"},
