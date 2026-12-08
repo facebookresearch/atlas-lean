@@ -30310,6 +30310,7 @@
   "WantedExt/GroupTheory/PiPiPrimeDirectDecompositionKourovka2Problem13Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Direct decompositions of periodic groups"},
   "WantedExt/GroupTheory/PresentationFreeGeneratorsKourovka5Problem29Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
   "WantedExt/GroupTheory/PrimePowerElementNotConjugateKourovka7Problem16Wanted": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Derangements in transitive groups"},
+  "WantedExt/GroupTheory/PrimeProductOrderCyclicWanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Applications of the Sylow theorems"},
   "WantedExt/GroupTheory/PrimitiveDerangementMappingPointKourovka8Problem75Wanted": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Derangements in transitive groups"},
   "WantedExt/GroupTheory/ProLocallyFiniteVarietiesKourovka6Problem15Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Varieties of groups"},
   "WantedExt/GroupTheory/ProOrderableCentralQuotientKourovka1Problem56Wanted": {"to": "GroupTheory/orderable-groups", "title": "Pro-orderable groups"},
