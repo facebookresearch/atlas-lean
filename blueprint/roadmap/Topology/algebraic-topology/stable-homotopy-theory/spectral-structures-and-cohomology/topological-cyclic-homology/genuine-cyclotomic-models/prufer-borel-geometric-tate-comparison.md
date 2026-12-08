@@ -14,20 +14,18 @@ used in the associated $p$-cyclotomic spectrum.
 
 ## Proof sketch
 
-The Borel and geometric constructions are formed on the compatible
-finite cyclic stages of Definition II.2.15(i). For $G=C_{p^n}$, the
-Borel-unit square following Proposition II.2.13 identifies the absolute
-norm after taking genuine $G/C_p$-fixed points.
-
-For $n\geq 1$ restrict $Y$ to $C_{p^n}$ and apply the finite cyclic
-Borel-geometric comparison with residual $Q_n=C_{p^n}/C_p$-action. Those
-equivalences are compatible with the stage restrictions: the recollement
-norm restricts along inclusions containing $C_p$, and the quotient
-classifying-space squares pull back the norm by Beck–Chevalley. Since the
-filtered colimits of the classifying spaces of the two groups in these
-stages are $BP$ and $BQ$, the quotient-action functor categories are the
-corresponding limits of the stage functor categories. The compatible stage
-equivalences give the displayed equivalence over $BQ$.
+In the proof of Proposition II.3.2, the underlying Prüfer spectrum of
+$\Phi^{C_p}X$ maps to $(U_P X)^{tC_p}$ by taking geometric fixed points of
+the Borel unit $X\to\beta_P U_P X$ and passing to the underlying action.
+The proof identifies the resulting target $U_Q\Phi^{C_p}\beta_P U_P X$
+with $(U_P X)^{tC_p}$ as a functor with the residual quotient action,
+transported along the $p$th-power isomorphism. This comparison is on
+all genuine Prüfer spectra, before imposing any cyclotomic structure.
+For an arbitrary $Y$, take $X=\beta_P Y$ and use the counit
+$U_P\beta_P Y\simeq Y$. Undoing the power transport gives the equivalence
+over $BQ$, with $Y^{tC_p}$ the relative norm cofiber of Definition I.1.13.
+The finite-stage norm calculation cited there is the Borel-unit square
+after Proposition II.2.13, which takes genuine quotient fixed points.
 
 ## Depends on
 
@@ -37,11 +35,9 @@ equivalences give the displayed equivalence over $BQ$.
 
 ## Proof depends on
 
-- [Finite cyclic Borel geometric fixed points and residual Tate](finite-cyclic-residual-borel-tate.md)
 - [Tate spectra as genuine Borel isotropy localization](../../../../homotopy-theory/equivariant-homotopy-theory/tate-constructions/tate-as-genuine-borel-isotropy-localization.md)
 - [The genuine norm has the homotopy norm as its Borel composite](../genuine-tc-comparisons/genuine-norm-borel-compatibility.md)
 
 ## Sources
 
 - Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Construction I.1.7, Definition I.1.10, Example I.1.12 and Definition I.1.13, pp. 216–218 (transported norm and its cofiber); Proposition II.2.13 and the Borel-unit discussion, pp. 254–255; Definition II.2.15(i), p. 256; and the construction and proof of Proposition II.3.2, pp. 257–258 (identification with the residual action).
-- J. D. Quigley and Jay Shah, *On the parameterized Tate construction*, Journal of Topology 18 (2025), e70018 — [published article](https://doi.org/10.1112/topo.70018), Theorem 4.29 and Remark 4.32 (p. 58), and Observation 4.34 (p. 59), for the finite quotient-action comparison and compatibility with restriction.
