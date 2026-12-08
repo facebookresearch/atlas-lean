@@ -5,5 +5,6 @@ A mass-conserving reaction–diffusion model couples a cytosolic Cdc42 pool in t
 - [Space](space.md)
 - [Surface Laplacian](surface-laplacian.md)
 - [Total Mass](total-mass.md)
+- [Mass conservation in the bulk-surface Cdc42 model](total-mass-has-deriv-at-zero.md)
 - [Bulk-surface activator–inhibitor model of Cdc42 polarisation](bulk-surface-activator-inhibitor-model-of-cdc42-polarisation.md)
 - [Trapping region and steady states of the bulk-surface Cdc42 model](trapping-region-and-steady-states-of-the-bulk-surface-cdc42-model.md)
