@@ -1211,6 +1211,7 @@
   "CSLibExt/Languages/OperationalSemantics": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "CSLibExt/Languages/PointerAnalysis/HeapLang": {"to": "ComputerScience/programming-language-semantics", "title": "Heap semantics of IMP"},
   "CSLibExt/Languages/ProgramBehaviors": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
+  "CSLibExt/Languages/RelyGuarantee": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "CSLibExt/Languages/SemanticPreservation": {"to": "ComputerScience/programming-language-semantics", "title": "Compiler correctness"},
   "MathlibExt/Algorithms/AssignmentDual": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Linear Programs as Symmetric Zero-Sum Games"},
   "MathlibExt/Algorithms/KCenter": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
