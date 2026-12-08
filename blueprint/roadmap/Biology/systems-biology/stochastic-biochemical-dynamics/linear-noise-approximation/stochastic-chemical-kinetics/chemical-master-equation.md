@@ -12,13 +12,11 @@ subject to an initial probability distribution $P(\cdot, 0) = \mu_0$ with $\sum_
 
 *Remark.* Under non-explosivity of the underlying jump chain, its transient law $P(x, t) = \mathbb{P}(X(t) = x)$ is the minimal nonnegative solution of the CME and conserves total probability $\sum_{x \in \mathbb{N}^S} P(x, t) = 1$ for all $t \ge 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Chemical reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
