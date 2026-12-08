@@ -25,10 +25,6 @@ Proof prerequisites:
 - [Existence of a stationary distribution](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
 - [Neumann series for the Leontief inverse when row sums are below one](../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
 
-## Proof sketch
-
-The next state depends only on the current state and actions, and each player's next action depends only on the new state and the previous actions, independently given the past, so the joint process is a Markov chain and $m$ factorises. The one-state case $q \equiv 1$ recovers the $4$-state chain of the iterated prisoner's dilemma. With errors every action profile is reached with positive probability from every outcome; the excluded $q = (1,1,1;0,0,0)$ makes each environmental state absorbing, which splits the chain into two closed classes. The discounted formula is the normalised Neumann series of expected visit counts. Kleshnina et al. compute these quantities for all $2^8$ deterministic full-information strategies and all $2^4$ deterministic no-information strategies to compare evolution with and without information about the state; they find games where cooperation evolves only with information and others where it is most abundant without it (a benefit of ignorance).
-
 ## Sources
 
 - M. Kleshnina, C. Hilbe, Š. Šimsa, K. Chatterjee, M. A. Nowak, "The effect of environmental information on evolution of cooperation in stochastic games", Nature Communications 14 (2023), 4153, <https://doi.org/10.1038/s41467-023-39625-9> (PMC10338504), Results (Equation 1) and Methods, "Calculation of payoffs in stochastic games", Equations 5–12.
