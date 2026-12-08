@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.OutFreeGroupStableHomologyAMR109Problem0315Want
 /-!
 Source: B. Farb (ed.), Problems on Mapping Class Groups and Related Topics (2006), Ch. 21,
 Conjecture 4.9, p. 366. UnsolvedMath record UM-11000315 (`AMR-109-0315`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Stated in the homology form that the resolving paper gives: for each `k ≥ 1`, `H_k(Out(F_n); ℚ) = 0`
 for all large `n`, with Mathlib's group homology of the trivial representation `ℚ` and `Out(F_n)`
