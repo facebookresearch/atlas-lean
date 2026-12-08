@@ -21,7 +21,10 @@ Kappé et al., *On series-parallel pomset languages*, Definitions 3.1–3.5 and 
 
 namespace Cslib.Pomset
 
-/-- A pomset automaton has no designated initial state. Its state set need not be finite. -/
+/-- A pomset automaton with states `Q` and letters `α`: a set $F \subseteq Q$ of accepting states
+(`final`), a letter transition $\delta : Q \to \alpha \to Q$ (`delta`) and a fork transition
+$\gamma : Q \to Q \to Q \to Q$ (`gamma`). It has no designated initial state. Its state set need not
+be finite. -/
 structure PA (Q α : Type*) where
   final : Set Q
   delta : Q → α → Q
@@ -29,8 +32,13 @@ structure PA (Q α : Type*) where
 
 namespace PA
 
-/-- The least trace relation. A join is indexed by the two *starting* states of the branches;
-their ending states must both be accepting, but do not determine the join target. -/
+/-- The least trace relation $q \xrightarrow{u} t$ closed under four rules: $q \xrightarrow{1} q$
+for the empty pomset $1$; $q \xrightarrow{a} \delta(q, a)$ for the one-event pomset $a$; if
+$p \xrightarrow{u} q$ and $q \xrightarrow{v} r$, then $p \xrightarrow{u \cdot v} r$ for the
+sequential product; and if $r \xrightarrow{u} r'$ and $s \xrightarrow{v} s'$ with $r', s' \in F$,
+then $q \xrightarrow{u \parallel v} \gamma(q, r, s)$ for the parallel product. A join is indexed by
+the two *starting* states of the branches; their ending states must both be accepting, but do not
+determine the join target. -/
 inductive Trace {Q α : Type*} (A : PA Q α) : Q → Pom α → Q → Prop where
   | empty (q) : Trace A q empty q
   | letter (q a) : Trace A q (atom a) (A.delta q a)
@@ -51,8 +59,12 @@ theorem Trace.seriesParallel {Q α : Type*} {A : PA Q α} {q t : Q} {u : Pom α}
   | seq _ _ ih jh => exact .seq ih jh
   | fork _ _ _ _ _ ih jh => exact .par ih jh
 
-/-- The distinguished rejecting sink and accepting terminal convention used in the
-structural Kleene theorem (p. 8). This is not imposed on the general automaton. -/
+/-- The distinguished rejecting sink and accepting terminal convention used in the structural Kleene
+theorem (p. 8): states `sink` and `finish` with $\mathrm{sink} \notin F$, $\mathrm{finish} \in F$,
+$\delta(\mathrm{sink}, a) = \mathrm{sink}$ and $\delta(\mathrm{finish}, a) = \mathrm{sink}$ for
+every letter $a$, and $\gamma(\mathrm{sink}, r, s) = \mathrm{sink}$ and
+$\gamma(\mathrm{finish}, r, s) = \mathrm{sink}$ for all states $r, s$. This is not imposed on the
+general automaton. -/
 structure Terminals {Q α : Type*} (A : PA Q α) where
   sink : Q
   finish : Q
