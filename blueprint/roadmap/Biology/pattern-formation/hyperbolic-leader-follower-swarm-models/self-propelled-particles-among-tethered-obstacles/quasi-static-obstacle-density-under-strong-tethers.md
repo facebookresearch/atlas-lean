@@ -9,9 +9,10 @@ $$ \partial_t f + \nabla_x \cdot (\tilde v f) = \frac{1}{\gamma}\, \nabla_x \cdo
 \delta \nabla_x f\big), \qquad \tilde v = -\frac{1}{\eta} \nabla_x \bar\rho_g, \quad \bar\rho_g =
 \phi * \rho_g , $$
 
-where $\gamma = \eta/\kappa$ is the ratio of friction to spring stiffness, $\delta$ is the scaled
-obstacle noise, and $\rho_g$ is the SPP density. Expand
-$f = f_0 + \gamma f_1 + \gamma^2 f_2 + O(\gamma^3)$, with $\int f\,dx = 1$ for each anchor.
+where $\gamma = \eta/\kappa > 0$ is the ratio of friction $\eta > 0$ to spring stiffness,
+$\delta > 0$ is the scaled obstacle noise, and $\rho_g \ge 0$ is the SPP density, in dimension
+$n \ge 1$. Expand $f = f_0 + \gamma f_1 + \gamma^2 f_2 + O(\gamma^3)$, with $\int f\,dx = 1$ for
+each anchor.
 
 Precisely, the statement assumes that $\bar\rho_g$ is smooth in $(x, t)$ and bounded with all its
 derivatives; that for all $\gamma, \delta > 0$ the solution $f$ is smooth, nonnegative and
