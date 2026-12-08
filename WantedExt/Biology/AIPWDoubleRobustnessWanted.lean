@@ -59,11 +59,8 @@ uniform fitted bounds in both arms, population ATE-score continuity, and an ATE-
 uniform law of large numbers. Measurability and square-integrability of model regressions
 make the population expectations and convergence-in-probability statements well-defined.
 
-A positive lower bound on the working propensity is essential for integrability: for an
-independent fair response coin, independent random-sign outcome and uniform covariate on
-`(0, 1)`, the correct zero regression with working propensity `π(X) = X` gives a
-nonintegrable score. These are population identities and asymptotic consistency claims;
-they do not assert finite-sample unbiasedness with fitted nuisances.
+These are population identities and asymptotic consistency claims; they do not assert
+finite-sample unbiasedness with fitted nuisances.
 
 Source: H. Bang and J. M. Robins, *Doubly robust estimation in missing data and causal
 inference models*, Biometrics 61 (2005), 962–973,
