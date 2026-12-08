@@ -144,9 +144,10 @@ structure IsRun (F : FailurePattern P) (H : History P) (C : ℕ → Config P (Se
     ∃ t' ev, t ≤ t' ∧ e t' = some ev ∧ ev.proc = r ∧ (q, S) ∈ ev.delivered
 
 /-- **The failure detector emulated by suspect forwarding.** For a failure detector `D`,
-`emulated D` is the failure detector whose histories for a failure pattern `F` are the histories
-that give, at each process and tick, the output of that process at that tick in a run of suspect
-forwarding for `F` and some history of `D` for `F`.
+`emulated D` is the failure detector whose histories for a failure pattern `F` are the output
+histories of the runs of suspect forwarding for `F` and some history of `D` for `F`: for each such
+run, the history that gives, at each process and tick, the output of that process at that tick in
+that run.
 
 Source: introduced here, for the emulated failure detector of T. D. Chandra and S. Toueg,
 *Unreliable failure detectors for reliable distributed systems*, Journal of the ACM 43(2):225–267,
