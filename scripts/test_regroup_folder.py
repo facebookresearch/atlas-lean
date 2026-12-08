@@ -30,8 +30,8 @@ else:
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
-COPIED = ("regroup_folder.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py", "extract_v2_lean_dependencies.py",
-          "cards.py")
+COPIED = ("regroup_folder.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py", "graph_files.py",
+          "extract_v2_lean_dependencies.py", "cards.py")
 
 TAXONOMY = {
     "schema": "atlas-wiki-taxonomy/v1",
@@ -564,6 +564,37 @@ class EndToEnd(unittest.TestCase):
             wiki.TAXONOMY = fixture.root / "scripts" / "taxonomy.json"
             try:
                 spot = wiki.placement(("MathlibExt", "Algebra", "PolyA"), wiki.load_taxonomy()["placements"])
+            finally:
+                wiki.TAXONOMY = saved
+        self.assertEqual(spot[1]["to"], "Algebra/polynomials/several-variables")
+
+    def test_nest_in_a_field_moves_a_placement_a_sidecar_holds_in_its_sidecar(self) -> None:
+        # The placement of a module the nest moves, kept in the module's sidecar (graph_files), moves there; the
+        # others move in scripts/taxonomy.json as before, and no module ends up placed twice.
+        fixture = Fixture(self)
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        single = taxonomy["placements"].pop("MathlibExt/Algebra/Single")
+        fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
+        sidecar = "blueprint/modules/MathlibExt/Algebra/Single.json"
+        fixture.write(sidecar, json.dumps({"schema": "atlas-module/v1", "placement": single,
+                                           "docstrings": {"Ext.single": "0123456789abcdef"}}))
+        fixture.base = fixture.commit("a sidecar")
+        result = fixture.tool("nest", "Algebra/polynomials", "topic-a", "single.md", "--title", "Several variables",
+                              "--description", "Polynomials in several variables.")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"wrote {sidecar}", result.stdout)
+        self.assertEqual(json.loads(fixture.read(sidecar)), {
+            "schema": "atlas-module/v1",
+            "placement": {"to": "Algebra/polynomials/several-variables", "title": "Single"},
+            "docstrings": {"Ext.single": "0123456789abcdef"}})
+        placements = json.loads(fixture.read("scripts/taxonomy.json"))["placements"]
+        self.assertNotIn("MathlibExt/Algebra/Single", placements)
+        self.assertEqual(placements["MathlibExt/Algebra/PolyA"]["to"], "Algebra/polynomials/several-variables")
+        with sync.relocated(root=fixture.root, vault=fixture.root / "blueprint"):
+            saved = wiki.TAXONOMY
+            wiki.TAXONOMY = fixture.root / "scripts" / "taxonomy.json"
+            try:
+                spot = wiki.placement(("MathlibExt", "Algebra", "Single"), wiki.load_taxonomy()["placements"])
             finally:
                 wiki.TAXONOMY = saved
         self.assertEqual(spot[1]["to"], "Algebra/polynomials/several-variables")

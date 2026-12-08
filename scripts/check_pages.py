@@ -94,11 +94,13 @@ if __package__:
     from . import card_moves
     from . import generate_wiki as wiki
     from . import graph_batch as batch
+    from . import graph_files
     from . import sync_wiki as sync
 else:
     import card_moves
     import generate_wiki as wiki
     import graph_batch as batch
+    import graph_files
     import sync_wiki as sync
 
 # The names this check takes from the wiki's tools; test_check_pages checks that each is still there, so that a change
@@ -426,6 +428,24 @@ def parse_links(path: str, data: bytes) -> list[Row]:
     return or both. A line that is no UTF-8, no JSON or no object holds no row (sync_wiki.json_object)."""
     text = data.decode("utf-8", "surrogateescape")
     return [Row(path, number, line) for number, line in enumerate(re.split(r"\r\n|\r|\n", text), 1) if line.strip()]
+
+
+def named_by_sidecars(side: "Side") -> set[str]:
+    """The folders the placements in the module sidecars of *side* name with their `folder` key (graph_files): the
+    placements scripts/taxonomy.json does not hold. A sidecar that cannot be read names none, as the sync's own
+    reading of the placements stops on it."""
+    sidecars = [path for path in side.under(graph_files.MODULES) if graph_files.SIDECAR.fullmatch(path)
+                and side.is_file(path)]
+    side.read(sidecars)
+    found = set()
+    for path in sidecars:
+        try:
+            value = graph_files.parse_sidecar(side.data(path) or b"", path)
+        except graph_files.LayoutError:
+            continue
+        if isinstance(folder := value.get("placement", {}).get("folder"), str):
+            found.add(folder)
+    return found
 
 
 class Side:
@@ -1672,7 +1692,7 @@ class Check:
                         listed_cache[readme] = {unquote(link) for link in sync.listed_links(copy)}
             return listed_cache[readme]
 
-        taxonomy = None
+        taxonomy, sidecar_folders = None, set()
         for page, old in sorted(self.changed_pages.items()):
             if old == page or not self.head.is_file(page) or page == ROADMAP + "README.md":
                 continue
@@ -1688,7 +1708,8 @@ class Check:
                     if taxonomy is None:
                         taxonomy = (self.head.git.run("show", f"{self.head.commit}:scripts/taxonomy.json", ok=(0, 128))
                                     .decode("utf-8", "replace"))
-                    named = f'"folder": "{name}"' in taxonomy
+                        sidecar_folders = named_by_sidecars(self.head)
+                    named = f'"folder": "{name}"' in taxonomy or name in sidecar_folders
                     if not name.isascii():
                         self.warning("folders", page, f"its folder's name {name!r} holds characters that are not "
                                      "ASCII, which no slug the tools write does")

@@ -918,6 +918,13 @@ class Folders(Fixture):
         self.assertFound(findings, "folders", "not ASCII", "warning")
         self.assertFound(findings, "folders", "more than the 48", "warning")
 
+    def test_a_long_folder_name_a_placement_in_a_sidecar_names_passes(self) -> None:
+        # A placement's `folder` key names the folder whichever layout holds the placement (graph_files).
+        name, title = "sums-of-squares-and-the-representation-numbers-of-quadratic", "Sums of squares"
+        sidecar = {"schema": "atlas-module/v1", "placement": {"to": "Algebra", "title": title, "folder": name}}
+        self.repo.commit({"blueprint/modules/MathlibExt/Algebra/Squares.json": json.dumps(sidecar)})
+        self.assertEqual(self.warnings(self.add_folder(name, title), "folders"), [])
+
     def test_a_folder_an_editor_named_apart_from_its_title_passes(self) -> None:
         self.assertEqual(self.warnings(self.add_folder("short-name", "A much longer title of the topic"), "folders"),
                          [])

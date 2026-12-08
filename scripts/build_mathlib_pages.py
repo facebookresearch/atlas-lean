@@ -60,6 +60,7 @@ from urllib.parse import quote, unquote_to_bytes, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from card_moves import content_problem, name_problem  # noqa: E402  (the fragments' rules, docs/cards.md)
+import graph_files  # noqa: E402  (where a module's placement is: scripts/taxonomy.json or its sidecar)
 
 ROOT = Path(__file__).resolve().parent.parent
 TAXONOMY = ROOT / "scripts" / "taxonomy.json"
@@ -912,6 +913,13 @@ def scan_credits(site: Path, info: Site, graph: Graph) -> dict[int, list[Article
             if i is not None:
                 credits[i].append(article)
     return dict(credits)
+
+
+def site_taxonomy() -> dict:
+    """scripts/taxonomy.json with the placements of both layouts (graph_files): the `folder` key of a topic's
+    placement, which atlas_topic_pages reads, may be in a module's sidecar."""
+    return graph_files.with_sidecars(json.loads(TAXONOMY.read_text(encoding="utf-8")),
+                                     graph_files.beside(TAXONOMY, graph_files.TAXONOMY))
 
 
 def atlas_topic_pages(info: Site, plan: Plan, taxonomy: dict | None = None) -> dict[tuple[str, str], tuple[str, str]]:
@@ -2435,7 +2443,7 @@ def build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[s
         if unknown:
             raise SystemExit(f"{len(unknown)} declarations to keep are not Mathlib nodes, such as {unknown[:3]}")
         hosted = {graph.index[name] for name in keep}
-    taxonomy = json.loads(TAXONOMY.read_text(encoding="utf-8"))
+    taxonomy = site_taxonomy()
     _, descriptions, _, _ = taxonomy_tree(taxonomy)
     # The record of moved index pages (``record``'s scripts/mathlib-moves.d, this checkout's by default), judged on this
     # graph, as a pull request's check judges it when ``pull_request`` names its base: its honoured routes stay

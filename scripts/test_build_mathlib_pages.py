@@ -2216,6 +2216,20 @@ class AtlasTopicPages(unittest.TestCase):
         taxonomy = {"placements": {"MathlibExt/A": {"to": to, "title": title, "folder": whole}}}
         self.assertEqual(pages.atlas_topic_pages(SimpleNamespace(scopes=scopes), plan, taxonomy), {(to, title): scope})
 
+    def test_the_build_reads_the_placements_of_both_layouts(self) -> None:
+        # A placement that names a topic's folder may be in a module's sidecar (graph_files).
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "scripts").mkdir()
+            (root / "scripts" / "taxonomy.json").write_text(json.dumps({"schema": "atlas-wiki-taxonomy/v1",
+                                                                       "placements": {}}))
+            spot = {"to": "Geometry/euclidean-geometry", "title": "Hashing", "folder": "hashing-whole"}
+            sidecar = root / "blueprint" / "modules" / "MathlibExt" / "A.json"
+            sidecar.parent.mkdir(parents=True)
+            sidecar.write_text(json.dumps({"schema": "atlas-module/v1", "placement": spot}))
+            with mock.patch.object(pages, "TAXONOMY", root / "scripts" / "taxonomy.json"):
+                self.assertEqual(pages.site_taxonomy()["placements"], {"MathlibExt/A": spot})
+
 
 if __name__ == "__main__":
     unittest.main()
