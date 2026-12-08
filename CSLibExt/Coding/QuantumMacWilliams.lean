@@ -37,8 +37,12 @@ private abbrev Bits (n : ℕ) := Fin n → ZMod 2
 private abbrev Labels (n : ℕ) := Bits n × Bits n
 private abbrev Op (n : ℕ) := Matrix (Bits n) (Bits n) ℂ
 
-/-- The homogeneous trace-normalized Shor–Laflamme $A$ enumerator (product of traces).
-The normalization requires both operator traces to be nonzero. -/
+/-- The homogeneous trace-normalized Shor–Laflamme $A$ enumerator (product of traces):
+$$A(x,y) = \frac{1}{\operatorname{Tr} O_1 \operatorname{Tr} O_2} \sum_{p} x^{n-\mathrm{wt}(p)}
+y^{\mathrm{wt}(p)} \operatorname{Tr}(\sigma_p O_1) \operatorname{Tr}(\sigma_p^\dagger O_2),$$
+the sum over Pauli labels $p \in (\mathbb{Z}/2)^n \times (\mathbb{Z}/2)^n$, where $\sigma_p$ is
+`hermPauli p.1 p.2`, $\sigma_p^\dagger$ its conjugate transpose and $\mathrm{wt}(p)$ is
+`pauliWeight p.1 p.2`. Its value is $0$ when $\operatorname{Tr} O_1 \operatorname{Tr} O_2 = 0$. -/
 noncomputable def shorLaflammeA {n : ℕ} (O₁ O₂ : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ)
     (x y : ℂ) : ℂ :=
   (∑ p : (Fin n → ZMod 2) × (Fin n → ZMod 2),
@@ -46,8 +50,12 @@ noncomputable def shorLaflammeA {n : ℕ} (O₁ O₂ : Matrix (Fin n → ZMod 2)
       (Matrix.trace (hermPauli p.1 p.2 * O₁) * Matrix.trace ((hermPauli p.1 p.2)ᴴ * O₂))) /
     (Matrix.trace O₁ * Matrix.trace O₂)
 
-/-- The homogeneous trace-normalized Shor–Laflamme $B$ enumerator (trace after conjugation).
-The normalization requires the trace of the product of the two operators to be nonzero. -/
+/-- The homogeneous trace-normalized Shor–Laflamme $B$ enumerator (trace after conjugation):
+$$B(x,y) = \frac{1}{\operatorname{Tr}(O_1 O_2)} \sum_{p} x^{n-\mathrm{wt}(p)} y^{\mathrm{wt}(p)}
+\operatorname{Tr}(\sigma_p O_1 \sigma_p^\dagger O_2),$$
+the sum over Pauli labels $p \in (\mathbb{Z}/2)^n \times (\mathbb{Z}/2)^n$, with $\sigma_p$,
+$\sigma_p^\dagger$ and $\mathrm{wt}(p)$ as for `shorLaflammeA`. Its value is $0$ when
+$\operatorname{Tr}(O_1 O_2) = 0$. -/
 noncomputable def shorLaflammeB {n : ℕ} (O₁ O₂ : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ)
     (x y : ℂ) : ℂ :=
   (∑ p : (Fin n → ZMod 2) × (Fin n → ZMod 2),
@@ -142,9 +150,13 @@ private lemma trace_conjugate_expand {n : ℕ} (e : Labels n) (O₁ O₂ : Op n)
   change (2 : ℂ) ^ n * (_ / (2 : ℂ) ^ n * _) = _
   field_simp
 
-/-- **Quantum MacWilliams identity** (Shor–Laflamme, equations (3)–(6), (14)). For two
-operators with nonzero normalizing traces the homogeneous substitution is
-$(x,y) \mapsto (x+3y,x-y)$. No restriction on $x+3y$ is required. -/
+/-- **Quantum MacWilliams identity** (Shor–Laflamme, equations (3)–(6), (14)). If
+$\operatorname{Tr} O_1 \ne 0$, $\operatorname{Tr} O_2 \ne 0$ and $\operatorname{Tr}(O_1 O_2) \ne 0$,
+then for all $x, y \in \mathbb{C}$
+$$2^n \operatorname{Tr}(O_1 O_2) \, B(x,y) = \operatorname{Tr} O_1 \operatorname{Tr} O_2 \,
+A(x+3y, x-y),$$
+where $A$ and $B$ are `shorLaflammeA` and `shorLaflammeB` of $O_1$ and $O_2$: the homogeneous
+substitution is $(x,y) \mapsto (x+3y,x-y)$. No restriction on $x+3y$ is required. -/
 public theorem quantumMacWilliams {n : ℕ} (O₁ O₂ : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ)
     (h₁ : Matrix.trace O₁ ≠ 0) (h₂ : Matrix.trace O₂ ≠ 0) (h₁₂ : Matrix.trace (O₁ * O₂) ≠ 0)
     (x y : ℂ) :
