@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/RelativeCellComplex/FinitePartialAttachmentComposition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "29fa3abf62eefdc5e70c5337ce621084e1eebdd73baa2778d83194fa73ceaf0e", "rationale": "Keep the original attachment maps and statements; localize proof-only decidability to comply with Lean 4.36, without adding a theorem premise. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "3589f959573871bb772acc2f230f812a0275c4522c6aab27ea5c078877e7e7e1"}
+  ]
+}
