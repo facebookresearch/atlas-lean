@@ -570,19 +570,14 @@ theorem integral_falseDiscoveryProportion_bhRejections_le_of_arbitrary_dependenc
 
 /-! ### Positive regression dependency on the true nulls (PRDS) -/
 
-/-- **PRDS on `H0`** (Benjamini–Yekutieli 2001, §2.2), stated for the p-value vector
-`P = (p 0, …, p (m - 1))`: for every true null `i ∈ H0` and every measurable increasing set
-`D ⊆ ℝ^m` (`IsUpperSet D` for the coordinatewise order), the conditional probability
-`x ↦ P(P ∈ D | p i = x)` has a nondecreasing version. The conditional probability is Mathlib's
-regular conditional distribution `condDistrib P (p i) μ`, which is determined only up to
+/-- **Positive regression dependence on a subset.** PRDS on `H0` (Benjamini–Yekutieli 2001, §2.2),
+stated for the p-value vector `P = (p 0, …, p (m - 1))`: for every true null `i ∈ H0` and every
+measurable increasing set `D ⊆ ℝ^m` (`IsUpperSet D` for the coordinatewise order), the conditional
+probability `x ↦ P(P ∈ D | p i = x)` has a nondecreasing version. The conditional probability is
+Mathlib's regular conditional distribution `condDistrib P (p i) μ`, which is determined only up to
 `μ.map (p i)`-null sets, hence the "version" (`=ᵐ`) quantifier. Larger p-values are less
 significant, so `D` increasing means "closed under making p-values larger". It is stated for a
-nonzero finite measure, and depends on `μ` only up to a positive factor; under the zero measure,
-which is excluded, every almost-everywhere statement holds and every p-value vector would be
-PRDS. It is a statement about the laws of the p-values only when they are almost everywhere
-measurable, as in every result below: for a non-measurable `p i`, `μ.map (p i)` is not the law
-of `p i` but Mathlib's fallback, an arbitrary Dirac mass, and the condition then holds with a
-constant `g`. -/
+nonzero finite measure, with equality of versions understood under the pushforward of μ by pᵢ. -/
 def IsPRDSOn {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ] [NeZero μ]
     (p : Fin m → Ω → ℝ) (H0 : Finset (Fin m)) : Prop :=
   ∀ i ∈ H0, ∀ D : Set (Fin m → ℝ), MeasurableSet D → IsUpperSet D →
@@ -754,10 +749,10 @@ theorem isPRDSOn_empty {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFi
   intro i hi
   simp at hi
 
-/-- **Deterministic positive dependence is PRDS.** If for each true null `i` the whole p-value
-vector is a coordinatewise nondecreasing function `F` of `p i`, then `p` is PRDS on `H0`: the
-conditional probability of an increasing set is the indicator of the upper set `F ⁻¹' D`. The
-comonotone family `p j = U` for all `j` (perfect positive dependence) is the main instance. -/
+/-- **Deterministic positive dependence is positive regression dependence.** If for each true null
+`i` the whole p-value vector is a coordinatewise nondecreasing function `F` of `p i`, then `p` is
+PRDS on `H0`: the conditional probability of an increasing set is the indicator of the upper set
+`F ⁻¹' D`. -/
 theorem isPRDSOn_of_monotone_comp {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsFiniteMeasure μ] [NeZero μ]
     (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i)) (H0 : Finset (Fin m))
@@ -985,14 +980,11 @@ private theorem integral_bh_contribution_le_of_isPRDSOn {Ω : Type*} [Measurable
       linarith
     _ = q / m := mul_one _
 
-/-- **Benjamini–Yekutieli FDR control under PRDS.** If the p-values are PRDS on the set `H0` of
-true nulls (`IsPRDSOn`) and every true-null p-value is valid (super-uniform:
-`μ {p i ≤ t} ≤ t` for `t ∈ [0, 1]`), then the unmodified BH procedure at level `q ∈ [0, 1]` has
-false discovery rate at most `q |H0| / m`. Nothing is assumed about the false-null p-values beyond
-measurability and the joint PRDS condition. Independent p-values are PRDS
-(`isPRDSOn_of_iIndepFun`), so this generalizes
-`integral_falseDiscoveryProportion_bhRejections_le_of_isValidPValue`. (For `m = 0` both sides
-are `0`.)
+/-- **False discovery rate control of Benjamini–Hochberg under positive regression dependence.** If
+the p-values are PRDS on the set `H0` of true nulls (`IsPRDSOn`) and every true-null p-value is
+valid (super-uniform: `μ {p i ≤ t} ≤ t` for `t ∈ [0, 1]`), then the unmodified BH procedure at level
+`q ∈ [0, 1]` has false discovery rate at most `q |H0| / m`. Nothing is assumed about the false-null
+p-values beyond measurability and the joint PRDS condition. (For `m = 0` both sides are `0`.)
 
 Source: Benjamini & Yekutieli, *The control of the false discovery rate in multiple testing under
 dependency*, Ann. Statist. 29 (2001), 1165–1188, Theorem 1.2. -/

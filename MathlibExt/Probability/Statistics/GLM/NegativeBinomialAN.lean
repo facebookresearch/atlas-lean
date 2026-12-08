@@ -769,18 +769,18 @@ theorem tendstoInDistribution_two_mul_logLik_sub_nbJointMLE
   · simp_rw [fderiv_score_nbRegDensity hp₀]
     rw [integral_neg, h_info]
 
-/-- **Wald's test for the coefficients with an estimated shape, generic weighted-density form**
-(arbitrary reference measure `ν`; negative binomial regression is
+/-- **Wald test for negative binomial coefficients with an estimated shape.** Generic
+weighted-density form (arbitrary reference measure `ν`; negative binomial regression is
 `tendstoInDistribution_coefWaldStatistic_nbJointMLE_randomDesign`). Under the hypotheses of
-`tendstoInDistribution_waldStatistic_nbJointMLE`, assume the cross information between `β` and
-`θ` vanishes, `⟪I(p₀) (0, 1), (t, 0)⟫ = 0` (proved for negative binomial regression,
-`ν = μX ⊗ count`, in `inner_nbRegFisherInfo_nbShapeVec_nbCoefIncl`). Let `B̂ n` be any
-a.e.-measurable estimators of the coefficient block `B = Πβ I(p₀) ιβ` (for example the
+`tendstoInDistribution_waldStatistic_nbJointMLE`, assume the cross information between `β` and `θ`
+vanishes, `⟪I(p₀) (0, 1), (t, 0)⟫ = 0` (proved for negative binomial regression, `ν = μX ⊗ count`,
+in `inner_nbRegFisherInfo_nbShapeVec_nbCoefIncl`). Let `B̂ n` be any a.e.-measurable estimators of
+the coefficient block `B = Πβ I(p₀) ιβ` converging to `B` in probability (for example the
 coefficient block of a consistent estimator of `I(p₀)`). Then, with `θ` estimated jointly and
 treated as a nuisance parameter, the Wald statistic for `β` alone, `n ⟪B̂ n (β̂ - β₀), β̂ - β₀⟫`,
-converges in distribution to `χ²` with `|κ|` degrees of freedom. The block `B` is the
-information for `β` when `θ` is known, so estimating the shape costs no degree of freedom and
-does not change the reference law. -/
+converges in distribution to `χ²` with `|κ|` degrees of freedom. The block `B` is the information
+for `β` when `θ` is known, so estimating the shape costs no degree of freedom and does not change
+the reference law. -/
 theorem tendstoInDistribution_coefWaldStatistic_nbJointMLE
     {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)
@@ -1063,12 +1063,12 @@ theorem inner_nbCoefIncl_nbRegObsInfo_nbCoefIncl (p : NBParam κ) (z : (κ → �
     add_zero, Finset.mul_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
-/-- **The coefficient block of the Fisher information is the known-shape information.** In the
-random-design model (covariates of law `μX`, true shape `θ₀ > 0`), under the information identity
-`E[nbRegObsInfo p₀] = I(p₀)`, the coefficient block of `I(p₀)` is
-`E_x[F(θ₀, x ⬝ᵥ β₀) x xᵀ]` with `F = nbFisherWeight`: the information for `β` when `θ` is known
-(the random-design form of `toBlocks₁₁_inv_nbJointFisherInfo`). The proof averages
-`hasSum_nbObsWeight_mul_negBinomialReal` over the covariates. -/
+/-- **Coefficient block of the negative binomial Fisher information.** In the random-design model
+(covariates of law `μX`, true shape `θ₀ > 0`), under the information identity
+`E[nbRegObsInfo p₀] = I(p₀)`, the coefficient block of `I(p₀)` is `E_x[F(θ₀, x ⬝ᵥ β₀) x xᵀ]` with
+`F = nbFisherWeight`: the information for `β` when `θ` is known (the random-design form of the
+fixed-shape Fisher information `Xᵀ diag(F) X` of `toBlocks₁₁_inv_nbJointFisherInfo`). The proof
+averages `hasSum_nbObsWeight_mul_negBinomialReal` over the covariates. -/
 theorem inner_nbCoefBlock_nbRegFisherInfo {μX : Measure (κ → ℝ)} [SFinite μX]
     {p₀ : NBParam κ} (hp₀ : 0 < nbParamShape p₀)
     (hJ_int : Integrable (nbRegObsInfo p₀) (lawOf (μX.prod Measure.count) nbRegDensity p₀))

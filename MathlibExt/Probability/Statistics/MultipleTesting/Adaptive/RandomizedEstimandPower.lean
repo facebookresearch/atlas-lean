@@ -404,9 +404,9 @@ theorem measure_mem_bonferroniRejections_lehmannPValue {μ : Measure Ω} {U : Fi
   simp only [bonferroniRejections, Finset.mem_filter, Finset.mem_univ, true_and]
   exact measure_lehmannPValue_le hU hθ (div_nonneg hα₀ (by linarith)) h₁
 
-/-- **Holm power, lower bound.** If the noise `U (c j)` of the cluster of `j` is uniform on
+/-- **Holm power for Lehmann p-values.** If the noise `U (c j)` of the cluster of `j` is uniform on
 `[0, 1]` and `θ j > 0`, Holm at level `α ∈ [0, 1]` rejects endpoint `j` with probability at least
-`(α / m) ^ (1 / θ j)`, the Bonferroni power. -/
+`(α / m) ^ (1 / θ j)`. -/
 theorem ofReal_le_measure_mem_holmRejections_lehmannPValue {μ : Measure Ω}
     {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 0 < θ j) {α : ℝ}
@@ -416,9 +416,9 @@ theorem ofReal_le_measure_mem_holmRejections_lehmannPValue {μ : Measure Ω}
   rw [← measure_mem_bonferroniRejections_lehmannPValue hU hθ hα₀ hα₁]
   exact measure_mono fun ω hω => bonferroniRejections_subset_holmRejections hα₀ _ hω
 
-/-- **BH power, lower bound.** If the noise `U (c j)` of the cluster of `j` is uniform on `[0, 1]`
-and `θ j > 0`, BH at level `q ∈ [0, 1]` rejects endpoint `j` with probability at least
-`(q / m) ^ (1 / θ j)`, the Bonferroni power. -/
+/-- **Benjamini–Hochberg power for Lehmann p-values.** If the noise `U (c j)` of the cluster of `j`
+is uniform on `[0, 1]` and `θ j > 0`, BH at level `q ∈ [0, 1]` rejects endpoint `j` with probability
+at least `(q / m) ^ (1 / θ j)`. -/
 theorem ofReal_le_measure_mem_bhRejections_lehmannPValue {μ : Measure Ω}
     {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 0 < θ j) {q : ℝ}
@@ -550,10 +550,9 @@ theorem measure_ateLehmannPValue_observed_le (hT : MeasurableSet T) (hX : Measur
   rw [measure_ateLehmannPValue_le hU ht₀ ht₁,
     ipwContrast_observed_eq_integral hT hX hY₀ hY₁ hY₀i hY₁i hign]
 
-/-- **BH power in terms of the average treatment effect.** If endpoint `j` is strongly ignorable
-given `X`, BH at level `q ∈ [0, 1]` on the ATE Lehmann p-values rejects `j` with probability at
-least `(q / m) ^ exp (-(κ j * E[Y₁ j - Y₀ j]))`. For a positive effect and `κ j > 0` this is at
-least the per-endpoint Bonferroni level `q / m`, strictly larger exactly when `0 < q / m < 1`. -/
+/-- **Benjamini–Hochberg power in terms of the average treatment effect.** If endpoint `j` is
+strongly ignorable given `X`, BH at level `q ∈ [0, 1]` on the ATE Lehmann p-values rejects `j` with
+probability at least `(q / m) ^ exp (-(κ j * E[Y₁ j - Y₀ j]))`. -/
 theorem ofReal_le_measure_mem_bhRejections_ateLehmannPValue_observed (hT : MeasurableSet T)
     (hX : Measurable X) {Y₀ Y₁ : Fin m → Ω → ℝ} {c : Fin m → Fin k} {j : Fin m}
     (hY₀ : Measurable (Y₀ j)) (hY₁ : Measurable (Y₁ j)) (hY₀i : Integrable (Y₀ j) μ)
