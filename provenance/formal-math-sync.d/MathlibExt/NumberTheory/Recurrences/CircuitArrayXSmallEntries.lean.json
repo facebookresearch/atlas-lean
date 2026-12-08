@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/CircuitArrayXSmallEntries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "477246cfea7c5330608d6e22d05d321ea620b38656b11793756cb00099709c71", "rationale": "Move and prove circuitArrayX_row_two from WantedExt/NumberTheory/Recurrences/CircuitArrayRecursionsWanted.lean, preserving the declaration name, statement and docstring. The upstream commit and digest refer to the original wanted module.", "upstream_commit": "f4dd0b6ad5d176dd50036ec78e7c0ce759001098", "upstream_sha256": "39bf6a14b885b03379e6791e7e475a55273f97b2edb9fc3adf207f15dc639834"}
+    {"path": "MathlibExt/NumberTheory/Recurrences/CircuitArrayXSmallEntries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3af06ae06262a894d81c9ed258b5a313542f1e5d9690dfe8ae95ae8e58c4c04f", "rationale": "Move and prove circuitArrayX_row_two from WantedExt/NumberTheory/Recurrences/CircuitArrayRecursionsWanted.lean, preserving the declaration name, statement and docstring. The upstream commit and digest refer to the original wanted module. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "f4dd0b6ad5d176dd50036ec78e7c0ce759001098", "upstream_sha256": "39bf6a14b885b03379e6791e7e475a55273f97b2edb9fc3adf207f15dc639834"}
   ]
 }
