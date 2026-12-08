@@ -13808,7 +13808,7 @@
   "MathlibExt/Analysis/Calculus/Borel": {"to": "Analysis/real-functions/differential-calculus", "title": "Borel's lemma"},
   "MathlibExt/Analysis/Calculus/CaputoDeriv": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Time-fractional calcium diffusion with excess buffer", "folder": "time-fractional-calcium-diffusion-with-excess-buffer"},
   "MathlibExt/Analysis/Calculus/CubicOverSumSquaresPartialsBounded": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Continuity and differentiability at the origin in the plane"},
-  "MathlibExt/Analysis/Calculus/CubicTimeScaling": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Trajectory generation and time scaling"},
+  "MathlibExt/Analysis/Calculus/CubicTimeScaling": {"to": "ComputerScience/heuristic-search-and-planning/robot-motion-planning", "title": "Trajectory generation and time scaling"},
   "MathlibExt/Analysis/Calculus/CurveLength": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Length of a curve"},
   "MathlibExt/Analysis/Calculus/DerivSignNearPoint": {"to": "Analysis/real-functions/differential-calculus", "title": "Local extrema and the second-derivative test"},
   "MathlibExt/Analysis/Calculus/DifferentialForm/PoincareLemma": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Poincaré lemma for differential forms"},
