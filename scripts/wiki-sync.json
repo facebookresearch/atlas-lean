@@ -170205,6 +170205,7 @@
 "ProbabilityTheory.minimalCTMCJumpProbability": "6c2a743b174c4172",
 "ProbabilityTheory.minimalCTMCJumpTime": "215cdced9a30ea2c",
 "ProbabilityTheory.minimalCTMCPath": "3fee40337b5dc84a",
+"ProbabilityTheory.minimalCTMC_backwardEquation_and_minimal": "ff0fd4aea0bb6835",
 "ProbabilityTheory.mixedMomentGrowth_tail_le": "82768f6779d81d8b",
 "ProbabilityTheory.mlr_threshold_np_clauses": "c5b717816a6391c2",
 "ProbabilityTheory.mm1kRateMatrix": "a199e0977ddf2588",
