@@ -22,7 +22,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-public import WantedExt.Analysis.UnivalentClassSShared
+public import MathlibExt.Analysis.UnivalentClassSSharedDefs
 
 @[expose] public section
 
