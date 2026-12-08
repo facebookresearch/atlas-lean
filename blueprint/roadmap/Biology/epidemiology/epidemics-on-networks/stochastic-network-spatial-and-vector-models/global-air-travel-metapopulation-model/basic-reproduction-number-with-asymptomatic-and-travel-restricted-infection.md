@@ -12,13 +12,9 @@ $$\mathcal R_0 \;=\; \frac{\beta}{\mu}\,\bigl(1 - p_a + r_\beta\, p_a\bigr),$$
 
 independent of $\varepsilon$ and $p_t$.
 
-## Depends on
+## Remarks
 
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Expansion
-
-Order the infected compartments as $(L, I_t, I_{nt}, I_a)$. New infections enter only $L$, so the new-infection matrix $F$ has a single nonzero row, $(0, \beta, \beta, r_\beta\beta)$. The transition matrix $V$ is lower triangular with diagonal $(\varepsilon, \mu, \mu, \mu)$ and off-diagonal entries $-(1-p_a)p_t\varepsilon$, $-(1-p_a)(1-p_t)\varepsilon$, $-p_a\varepsilon$ in the $L$ column. Since $F$ has rank one, the spectral radius of $FV^{-1}$ is its only nonzero eigenvalue, the $(L, L)$ entry: the expected number of new infections produced by one latent individual over its life, namely $\beta/\mu$ times the probability of becoming symptomatic plus $r_\beta\beta/\mu$ times the probability of becoming asymptomatic. The latency rate only delays transmission, and the travel split only relocates it. With $p_a = 0.33$ and $r_\beta = 0.5$, $\mathcal R_0 \approx 0.835\,\beta/\mu$. The worldwide simulations show that therapeutic antiviral use might mitigate such a pandemic up to $\mathcal R_0 \approx 1.9$ if drugs are available in all countries, and that cooperative sharing of stockpiles outperforms national use.
+The source's claims beyond the statement above. "The large-scale therapeutic usage of AV drugs in all hit countries would be able to mitigate a pandemic effect with a reproductive rate as high as 1.9 during the first year; with AV supply use sufficient to treat approximately 2% to 6% of the population, in conjunction with efficient case detection and timely drug distribution." "In the case of limited AV supplies and pandemics with a reproductive rate as high as 1.9, we demonstrate that the more cooperative the strategy, the more effective are the containment results in all regions of the world, including those countries that made part of their resources available for global use." (Colizza et al., PLoS Medicine 4(1) (2007) e13, Abstract, Conclusions.)
 
 ## Sources
 
