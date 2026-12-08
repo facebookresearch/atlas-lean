@@ -3419,7 +3419,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA108129/Statement.lean",
-      "imported_sha256": "3ef8fe8424519e0bc0aced5b801fbd444878550f5db6b06a3c5c29f16fdeba34",
+      "imported_sha256": "e2bf1e703680f38258b4f93fc50a39a62bd5a175546d861eb634742138450255",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA108129.smallestRieselIndex"
       ],
