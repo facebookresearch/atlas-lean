@@ -193405,6 +193405,8 @@
 "WeightedCactus.IsCycleEdge": "67d45b254fc71841",
 "WeightedCactus.IsTreeEdge": "0024f50704fb6aed",
 "WeightedCactus.lambda_weighting": "6e528362e5164e53",
+"WeightedCompatibility.Compatible": "31accd6fba660d29",
+"WeightedCompatibility.weighted_compatibility_balanced_rectangles": "b3f0e3f780a57854",
 "WeightedDilworth.ChainPartition": "c64b4f1e9b01883a",
 "WeightedDilworth.ChainPartition.price": "52b2436f5560ea87",
 "WeightedDilworth.ChainPartition.price_one": "55ddcc3c62f0cea4",

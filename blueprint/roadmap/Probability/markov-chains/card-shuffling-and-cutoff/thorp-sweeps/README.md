@@ -11,6 +11,7 @@
 - [Weighted signed-occurrence moments of binary sweeps](signed-occurrence-sweep-moment.md)
 - [One-sided angles for signed spin types on occupied boards](signed-spin-type-angle.md)
 - [Full-permutation mixing and supporting estimates for the Thorp shuffle](thorp-mixing-and-supporting-estimates.md)
+- [Compatible](compatible.md)
 - [Weighted compatibility on balanced rectangles](weighted-row-column-compatibility.md)
 - [Uniform weighted Schatten moments of a coordinate sweep](weighted-schatten-moments.md)
 
