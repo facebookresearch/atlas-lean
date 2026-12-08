@@ -57,9 +57,9 @@ def treeCoeffSize {n : ℕ} : SPTree n → ℕ
   | .node _ a b L R =>
     max (queryBitLength a b) (max (treeCoeffSize L) (treeCoeffSize R))
 
-/-- **Stabbing planes refutation.** For every finite `F : Finset ((Fin n → ℤ) × ℤ)`
-(with no unsatisfiability hypothesis: a refutation can exist only when `polytopeOf F`
-has no integer points), the tuple `(IsRef, size, depth, coeffSize)` is specified by
+/-- **Integer queries split the tree; nonnegative certificates close its leaves.**
+For every natural number `n` and finite system `F : Finset ((Fin n → ℤ) × ℤ)`,
+the tuple `(IsRef, size, depth, coeffSize)` is specified by
 `IsRef T ↔ rootIneqs T = F ∧ Aux T` (the root is `P_F = polytopeOf F ⊆ [0,1]^n`,
 given by the box `0 ≤ x i ≤ 1` plus `evalLine a x ≥ b` for `(a, b) ∈ F`, where
 `evalLine a x = (a : Fin n → ℝ) ⬝ᵥ x`) for an `Aux` satisfying, for every `S`,
@@ -75,13 +75,13 @@ with `size T = treeSize T` (`1` at leaves, `1 + size L + size R` at nodes),
 `coeffSize T = treeCoeffSize T` (`0` for query-free trees, otherwise the maximum
 `queryBitLength` over queries), where
 `queryBitLength a b = max (sup_i bitLength (a i)) (bitLength b)` and
-`bitLength z = z.natAbs.log2 + 1` (the floor of log2 of `|z|` plus one, hence `1` for
-`z = 0`). Finiteness (`Finset`) and the bit-length function (`Nat.log2` on
-`Int.natAbs`, `max` over entries) precisify the page's wording per the sources.
+`bitLength z = z.natAbs.log2 + 1` for every integer `z`: the bit length is one for zero and
+one plus the floor of the base-two logarithm of the magnitude for every nonzero integer.
 
-Sources: P. Beame, N. Fleming, R. Impagliazzo, A. Kolokolova, D. Pankratov, T. Pitassi,
-R. Robere, "Stabbing planes", ITCS 2018, https://arxiv.org/abs/1710.03219; N. Fleming,
-P. Kothari, T. Pitassi, "Semialgebraic proofs and efficient algorithm design",
+Source: P. Beame, N. Fleming, R. Impagliazzo, A. Kolokolova, D. Pankratov, T. Pitassi,
+R. Robere, “Stabbing planes”, ITCS 2018, https://arxiv.org/abs/1710.03219.
+
+Source: N. Fleming, P. Kothari, T. Pitassi, “Semialgebraic proofs and efficient algorithm design”,
 Foundations and Trends in Theoretical Computer Science 14 (2019),
 https://doi.org/10.1561/0400000086. -/
 public def_wanted stabbing_planes_refutation (n : ℕ)
