@@ -22,6 +22,7 @@
 - [Uniform Communication](uniform-communication.md)
 - [Communication](communication.md)
 - [Communication](communication-2.md)
+- [Coalition privacy and the indexed model of private information retrieval, as a statement](private-information-retrieval.md)
 - [Private information retrieval schemes](pir-schemes.md)
 - [PIR from smooth codes and smooth codes from PIR](pir-and-smooth-codes.md)
 - [Lower bound for two-server linear-summation PIR](linear-summation-pir-lower-bound.md)
