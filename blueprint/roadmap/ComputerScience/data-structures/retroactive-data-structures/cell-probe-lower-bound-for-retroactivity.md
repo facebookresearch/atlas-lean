@@ -5,13 +5,13 @@ In the setting of Demaine, Iacono and Langerman's Theorem 3, there is a word-reg
 ## Depends on
 
 - [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
-- [Word-register operations](convolution-as-a-fixed-update-suffix.md)
+- Word registers start at zero. An update assigns a word or the sum or product of two registers to a named register; a query reads a named register.
 - [The cell-probe model](../range-query-structures/advanced-data-structures/the-cell-probe-model.md)
 - [The word-RAM model](../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 
-- [Convolution as a fixed update suffix](convolution-as-a-fixed-update-suffix.md), for the shape of the fixed-sequence construction.
+- The fixed word-register update sequence computing convolution in the setting of Demaine, Iacono and Langerman, §3.1, proof of Theorem 3.
 - The dynamic-convolution lower bound in the setting invoked by Theorem 3, with compatible arithmetic, input words and cell width.
 
 ## Proof sketch
@@ -20,7 +20,7 @@ The cited theorem uses a data structure with $O(n)$ word registers. A nonretroac
 
 In the source's reduction, a fixed convolution sequence follows the input assignments. Replacing an input word edits its earlier assignment; querying an output reads the corresponding present register. Each simulated dynamic operation requires a constant number of history edits or present queries. With a suffix of length $\Theta(n\log n)$ and only $O(n)$ prefix assignments, $r=\Theta(n\log n)$. The source uses the dynamic-convolution probe lower bound $\Omega(\sqrt n)$, which then becomes $\Omega(\sqrt{r/\log r})$.
 
-This is the stated theorem and the outline of its source's reduction. The fixed-suffix page provides one explicit exact arithmetic example; it does not establish that the dynamic-convolution lower bound holds over every such field or word representation. A stand-alone reduction would need to match the exact transform arithmetic and input alphabet to the lower bound at the same cell width. The paper transfers its probe bound to the word RAM and the arithmetic pointer machine at compatible widths. This is not the [linear bound in algebraic and RAM models](linear-lower-bound-for-retroactivity.md), which uses a different witness.
+This is the stated theorem and the outline of its source's reduction. [Convolution as a fixed update suffix](convolution-as-a-fixed-update-suffix.md) provides one explicit exact arithmetic example; it does not establish that the dynamic-convolution lower bound holds over every such field or word representation. A stand-alone reduction would need to match the exact transform arithmetic and input alphabet to the lower bound at the same cell width. The paper transfers its probe bound to the word RAM and the arithmetic pointer machine at compatible widths. This is not the [linear bound in algebraic and RAM models](linear-lower-bound-for-retroactivity.md), which uses a different witness.
 
 ## Sources
 
