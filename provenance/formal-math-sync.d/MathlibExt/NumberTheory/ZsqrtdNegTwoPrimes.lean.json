@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ZsqrtdNegTwoPrimes.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6cbe51d201276d2bd67ba312706aecb7af8cd0ebe042e9bf5e24fb81443b1931", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "87dd8c1d5a114922b395497ef9c9023d2cb594b9884e587055a520da47f404f5"}
+  ]
+}

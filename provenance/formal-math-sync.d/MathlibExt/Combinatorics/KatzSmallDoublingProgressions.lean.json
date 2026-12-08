@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/KatzSmallDoublingProgressions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ec082522256a8da60d588a9f423b95214b5718fce59b9052188731c8ac9d2514", "rationale": "Moved from WantedExt/Combinatorics/KatzSmallDoublingProgressionsWanted.lean when the wanted theorem was proved. The names, statements, and docstrings are preserved. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/KatzSmallDoublingProgressionsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
+  ]
+}
