@@ -113,8 +113,7 @@ public noncomputable def eulerEnergy (d : ℕ) (U : ShockState (d + 2)) : ℝ :=
 public noncomputable def eulerPressure (d : ℕ) (γ : ℝ) (U : ShockState (d + 2)) : ℝ :=
   (γ - 1) * (eulerEnergy d U - (∑ j : Fin d, (eulerMomentum d U j) ^ 2) / (2 * eulerDensity d U))
 
-/-- Admissible Euler states: positive density. This is the open state domain
-`𝒪 = {ρ > 0}` for the Euler instantiation. -/
+/-- Admissible Euler states: the states with positive density `ρ > 0`. -/
 public def eulerStateDomain (d : ℕ) : Set (ShockState (d + 2)) :=
   {U | 0 < eulerDensity d U}
 
@@ -123,7 +122,7 @@ public noncomputable def eulerEnthalpy (d : ℕ) (γ : ℝ) (U : ShockState (d +
   (eulerEnergy d U + eulerPressure d γ U) / eulerDensity d U
 
 /-- Compressible Euler flux as a `(d+2) × d` matrix: mass row `ρuⱼ`, momentum rows
-`(ρuₖ)(ρuⱼ)/ρ + p δₖⱼ`, energy row `H ρuⱼ`. Entrywise `C¹` on `eulerStateDomain`. -/
+`(ρuₖ)(ρuⱼ)/ρ + p δₖⱼ`, energy row `H ρuⱼ`. -/
 public noncomputable def eulerFlux (d : ℕ) (γ : ℝ) (U : ShockState (d + 2)) :
     Matrix (Fin (d + 2)) (Fin d) ℝ :=
   Matrix.of (fun i j =>
@@ -148,12 +147,6 @@ weak integral vanishes for every test function `𝛗 ∈ C_c^∞(Ω; ℝᵐ)` (s
 supported, with closed support `tsupport 𝛗 ⊆ Ω`), if and only if `𝐔` satisfies the PDE
 classically on `Ω₋ ∪ Ω₊` and the Rankine–Hugoniot jump condition
 `s(𝐔₊ - 𝐔₋) = (𝐅(𝐔₊) - 𝐅(𝐔₋))·𝐧` holds at every point of `Σ`.
-
-Applied to the compressible Euler system `𝐔 = (ρ, ρ𝐮, ρE)` (`m = d + 2`,
-`𝒪 = eulerStateDomain = {ρ > 0}`, `𝐅 = eulerFlux` the ideal-gas Euler flux, stationary
-shock `s = 0`), the jump condition is conservation of normal mass flux `[ρuₙ] = 0`, normal
-and tangential momentum flux (`[ρuₙ² + p] = 0` normal, `[ρuₙ 𝐮ₜ] = 𝟎` tangential), and total
-enthalpy flux `[ρH uₙ] = 0` with `H = eulerEnthalpy = (ρE + p)/ρ`.
 
 The one-sided traces are required to take values in `𝒪` on `Σ`, implicit in the page's
 conclusion where `𝐅(𝐔±)` is evaluated. The flux is `C¹` entrywise, which for finite `m × d`
