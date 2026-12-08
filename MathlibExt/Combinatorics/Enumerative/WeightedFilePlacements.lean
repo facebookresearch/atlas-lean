@@ -25,6 +25,7 @@ import Mathlib.Tactic.Ring
 This module defines weighted file numbers and proves their factorization in the basis of
 $m$-falling factorials by adjoining one column at a time. It also counts the file placements
 in a block on a singleton board and proves that their weights sum to zero.
+On singleton boards, this yields equality of weighted file numbers and level rook numbers.
 -/
 
 namespace MetaMathlibExt
@@ -853,5 +854,294 @@ public theorem sum_filePlacements_append (b : List ℕ) (h : ℕ)
       ∑ F ∈ filePlacements b,
         (v F + ∑ r ∈ Finset.range h, v (insert (b.length, r) F)) :=
   weightedFileNumber_factorization.sum_append b h v
+
+namespace weightedFileNumber_eq_levelRookNumber_of_singleton
+
+open Finset weightedFileNumber_factorization
+
+private abbrev slice (m : ℕ) (F : Finset (ℕ × ℕ)) (l : ℕ) : Finset (ℕ × ℕ) :=
+  F.filter fun c => c.2 / m = l
+
+private theorem exists_repeated_level {m : ℕ} {b : List ℕ} {F : Finset (ℕ × ℕ)}
+    (hF : F ∈ filePlacements b) (hbad : F ∉ levelRookPlacements m b) :
+    ∃ l ∈ F.image (fun c => c.2 / m), 2 ≤ (slice m F l).card := by
+  have hni : ¬ Set.InjOn (fun c : ℕ × ℕ => c.2 / m) (F : Set (ℕ × ℕ)) := by
+    intro hi
+    exact hbad (mem_filter.mpr ⟨hF, card_image_of_injOn hi⟩)
+  simp only [Set.InjOn, not_forall] at hni
+  obtain ⟨a, ha, d, hd, he, hne⟩ := hni
+  refine ⟨a.2 / m, mem_image_of_mem _ ha, ?_⟩
+  have hsub : ({a, d} : Finset (ℕ × ℕ)) ⊆ slice m F (a.2 / m) := by
+    intro e he'
+    rcases mem_insert.mp he' with rfl | he'
+    · exact mem_filter.mpr ⟨ha, rfl⟩
+    · rw [mem_singleton.mp he']
+      exact mem_filter.mpr ⟨hd, he.symm⟩
+  have hle := card_le_card hsub
+  rwa [card_pair hne] at hle
+
+private theorem exists_chosen {m : ℕ} {b : List ℕ} {F : Finset (ℕ × ℕ)}
+    (hF : F ∈ filePlacements b) (hbad : F ∉ levelRookPlacements m b) :
+    ∃ l c, IsChosenLevelAndLeftmost m F l c := by
+  let levels := (F.image fun c => c.2 / m).filter fun l => 2 ≤ (slice m F l).card
+  obtain ⟨l₀, hl₀, hr₀⟩ := exists_repeated_level hF hbad
+  have hlevels : levels.Nonempty := ⟨l₀, mem_filter.mpr ⟨hl₀, hr₀⟩⟩
+  let count (l : ℕ) := (slice m F l).card
+  let costs := levels.image count
+  have hcosts : costs.Nonempty := hlevels.image count
+  let best := costs.min' hcosts
+  let ties := levels.filter fun l => count l = best
+  have hties : ties.Nonempty := by
+    obtain ⟨l, hl, he⟩ := mem_image.mp (min'_mem costs hcosts)
+    exact ⟨l, mem_filter.mpr ⟨hl, he⟩⟩
+  let l := ties.min' hties
+  obtain ⟨hl, he⟩ : l ∈ levels ∧ count l = best := mem_filter.mp (min'_mem ties hties)
+  have htwo : 2 ≤ (slice m F l).card := (mem_filter.mp hl).2
+  let cells := slice m F l
+  have hcells : cells.Nonempty := card_pos.mp (lt_of_lt_of_le (by decide : 0 < 2) htwo)
+  let cols := cells.image Prod.fst
+  have hcols : cols.Nonempty := hcells.image Prod.fst
+  obtain ⟨c, hc, hmin⟩ := mem_image.mp (min'_mem cols hcols)
+  refine ⟨l, c, htwo, ?_, (mem_filter.mp hc).1, (mem_filter.mp hc).2, ?_⟩
+  · intro j hj
+    have hj' : j ∈ levels := by
+      have hnonempty : (slice m F j).Nonempty :=
+        card_pos.mp (lt_of_lt_of_le (by decide : 0 < 2) hj)
+      obtain ⟨d, hd⟩ := hnonempty
+      obtain ⟨hdF, hdj⟩ := mem_filter.mp hd
+      exact mem_filter.mpr ⟨mem_image.mpr ⟨d, hdF, hdj⟩, hj⟩
+    have hb : best ≤ count j := min'_le costs _ (mem_image_of_mem count hj')
+    rcases lt_or_eq_of_le hb with hlt | eq
+    · exact Or.inl (he.trans_lt hlt)
+    · exact Or.inr ⟨he.trans eq, min'_le ties _ (mem_filter.mpr ⟨hj', eq.symm⟩)⟩
+  · intro d hd hdl
+    rw [hmin]
+    exact min'_le cols _ (mem_image_of_mem _ (mem_filter.mpr ⟨hd, hdl⟩ : d ∈ cells))
+
+private theorem chosen_unique {m : ℕ} {b : List ℕ} {F : Finset (ℕ × ℕ)}
+    (hF : F ∈ filePlacements b) {l j : ℕ} {c d : ℕ × ℕ}
+    (hc : IsChosenLevelAndLeftmost m F l c) (hd : IsChosenLevelAndLeftmost m F j d) :
+    l = j ∧ c = d := by
+  obtain ⟨hl, hml, hcF, hcl, hleft⟩ := hc
+  obtain ⟨hj, hmj, hdF, hdj, hright⟩ := hd
+  have eq : l = j := by
+    rcases hml j hj with h | ⟨_, h⟩ <;> rcases hmj l hl with g | ⟨_, g⟩ <;> omega
+  refine ⟨eq, (mem_placements.mp hF).2 hcF hdF ?_⟩
+  exact le_antisymm (hleft d hdF (hdj.trans eq.symm)) (hright c hcF (hcl.trans eq))
+
+end weightedFileNumber_eq_levelRookNumber_of_singleton
+
+namespace weightedFileNumber_eq_levelRookNumber_of_singleton
+
+open Finset weightedFileNumber_factorization
+
+private theorem block_transport {m : ℕ} {b : List ℕ} {F G : Finset (ℕ × ℕ)}
+    {l : ℕ} {c : ℕ × ℕ} (hF : F ∈ filePlacements b)
+    (hchosen : IsChosenLevelAndLeftmost m F l c) (hG : G ∈ filePlacementBlock m b F l c) :
+    (G ∈ filePlacements b) ∧ (G ∉ levelRookPlacements m b) ∧ G.card = F.card ∧
+      IsChosenLevelAndLeftmost m G l c ∧
+        filePlacementBlock m b G l c = filePlacementBlock m b F l c := by
+  obtain ⟨htwo, hmin, _, hcl, hleft⟩ := hchosen
+  obtain ⟨hfile, hout, hcols, hcG⟩ := mem_filter.mp hG
+  have hcard (j : ℕ) : (slice m G j).card = (slice m F j).card := by
+    by_cases hj : j = l
+    · subst j
+      rw [← card_image_of_injOn ((mem_placements.mp hfile).2.mono (filter_subset _ _)),
+        ← card_image_of_injOn ((mem_placements.mp hF).2.mono (filter_subset _ _))]
+      exact congrArg card hcols
+    · congr 1
+      ext d
+      simp only [slice, mem_filter]
+      constructor
+      · rintro ⟨hdG, hdj⟩
+        have dOut : d ∈ G.filter (fun c => c.2 / m ≠ l) :=
+          mem_filter.mpr ⟨hdG, hdj ▸ hj⟩
+        exact ⟨(mem_filter.mp (hout ▸ dOut)).1, hdj⟩
+      · rintro ⟨hdF, hdj⟩
+        have dOut : d ∈ F.filter (fun c => c.2 / m ≠ l) :=
+          mem_filter.mpr ⟨hdF, hdj ▸ hj⟩
+        exact ⟨(mem_filter.mp (hout.symm ▸ dOut)).1, hdj⟩
+  refine ⟨hfile, ?_, ?_, ⟨hcard l ▸ htwo, ?_, hcG, hcl, ?_⟩, ?_⟩
+  · intro hr
+    have hi := card_image_iff.mp (mem_filter.mp hr).2
+    have hle : (slice m G l).card ≤ 1 := by
+      rw [card_le_one]
+      intro a ha d hd
+      exact hi (mem_filter.mp ha).1 (mem_filter.mp hd).1
+        ((mem_filter.mp ha).2.trans (mem_filter.mp hd).2.symm)
+    exact (not_le_of_gt (lt_of_lt_of_le (by decide : 1 < 2) (hcard l ▸ htwo))) hle
+  · rw [← card_filter_add_card_filter_not (s := G) (fun d => d.2 / m = l),
+      ← card_filter_add_card_filter_not (s := F) (fun d => d.2 / m = l), hcard l, hout]
+  · intro j hj
+    simpa only [hcard] using hmin j (hcard j ▸ hj)
+  · intro d hd hdl
+    have hm : d.1 ∈ (slice m G l).image Prod.fst :=
+      mem_image_of_mem Prod.fst (mem_filter.mpr ⟨hd, hdl⟩)
+    obtain ⟨e, he, ee⟩ := mem_image.mp (hcols ▸ hm)
+    exact ee ▸ hleft e (mem_filter.mp he).1 (mem_filter.mp he).2
+  · unfold filePlacementBlock
+    rw [hout, hcols]
+
+end weightedFileNumber_eq_levelRookNumber_of_singleton
+
+namespace weightedFileNumber_eq_levelRookNumber_of_singleton
+
+open Finset weightedFileNumber_factorization
+
+private theorem bad_weights_cancel {m : ℕ} (hm : 2 ≤ m) {b : List ℕ}
+    (hb : IsSingletonBoard m b) (k : ℕ) :
+    ∑ F ∈ ((filePlacements b).filter fun F => F.card = k) \ levelRookPlacements m b,
+      filePlacementWeight m F = 0 := by
+  classical
+  let S := ((filePlacements b).filter fun F => F.card = k) \ levelRookPlacements m b
+  have bad {F : Finset (ℕ × ℕ)} (hF : F ∈ S) :
+      F ∈ filePlacements b ∧ F.card = k ∧ F ∉ levelRookPlacements m b := by
+    obtain ⟨hm, hn⟩ := mem_sdiff.mp hF
+    exact ⟨(mem_filter.mp hm).1, (mem_filter.mp hm).2, hn⟩
+  have hx (F : ↥S) : ∃ l c, IsChosenLevelAndLeftmost m F.val l c :=
+    exists_chosen (bad F.property).1 (bad F.property).2.2
+  choose l c hc using hx
+  let block (F : ↥S) := filePlacementBlock m b F.val (l F) (c F)
+  let blocks := S.attach.image block
+  have cover : blocks.biUnion id = S := by
+    ext F
+    constructor
+    · intro hF
+      obtain ⟨B, hB, hFB⟩ := mem_biUnion.mp hF
+      obtain ⟨G, _, rfl⟩ := mem_image.mp hB
+      obtain ⟨hf, hn, he, _, _⟩ := block_transport (bad G.property).1 (hc G) hFB
+      exact mem_sdiff.mpr ⟨mem_filter.mpr ⟨hf, he.trans (bad G.property).2.1⟩, hn⟩
+    · intro hF
+      let G : ↥S := ⟨F, hF⟩
+      refine mem_biUnion.mpr ⟨block G, mem_image_of_mem block (mem_attach _ _), ?_⟩
+      exact mem_filter.mpr ⟨(bad hF).1, rfl, rfl, (hc G).2.2.1⟩
+  have disj : Set.PairwiseDisjoint (↑blocks : Set (Finset (Finset (ℕ × ℕ)))) id := by
+    intro B hB D hD hne
+    obtain ⟨F, _, rfl⟩ := mem_image.mp hB
+    obtain ⟨G, _, rfl⟩ := mem_image.mp hD
+    refine disjoint_left.mpr fun Z hZ zG => ?_
+    obtain ⟨hZf, _, _, hzF, eF⟩ := block_transport (bad F.property).1 (hc F) hZ
+    obtain ⟨_, _, _, hzG, eG⟩ := block_transport (bad G.property).1 (hc G) zG
+    obtain ⟨el, ec⟩ := chosen_unique hZf hzF hzG
+    apply hne
+    calc
+      block F = filePlacementBlock m b Z (l F) (c F) := eF.symm
+      _ = filePlacementBlock m b Z (l G) (c G) := by rw [el, ec]
+      _ = block G := eG
+  change ∑ F ∈ S, filePlacementWeight m F = 0
+  rw [← cover, sum_biUnion disj]
+  refine sum_eq_zero fun B hB => ?_
+  obtain ⟨F, _, rfl⟩ := mem_image.mp hB
+  exact sum_filePlacementWeight_block m hm b hb F.val (bad F.property).1
+    (bad F.property).2.2 (l F) (c F) (hc F)
+
+end weightedFileNumber_eq_levelRookNumber_of_singleton
+
+namespace weightedFileNumber_eq_levelRookNumber_of_singleton
+
+open Finset
+
+private theorem rook_weight {m : ℕ} {F : Finset (ℕ × ℕ)}
+    (hF : (F.image fun c => c.2 / m).card = F.card) : filePlacementWeight m F = 1 := by
+  have hi := card_image_iff.mp hF
+  unfold filePlacementWeight
+  refine prod_eq_one fun r hr => ?_
+  obtain ⟨c, hc, hcr⟩ := mem_image.mp hr
+  have hs : F.filter (fun c' => c'.2 = r) = {c} := by
+    ext d
+    simp only [mem_filter, mem_singleton]
+    constructor
+    · rintro ⟨hd, hdr⟩
+      exact hi hd hc (congrArg (· / m) (hdr.trans hcr.symm))
+    · rintro rfl
+      exact ⟨hc, hcr⟩
+  simp [hs, mFallingFactorial]
+
+private theorem go {m : ℕ} (hm : 2 ≤ m) {b : List ℕ} (hb : IsSingletonBoard m b) (k : ℕ) :
+    weightedFileNumber m b k = (levelRookNumber m b k : ℤ) := by
+  classical
+  let files := (filePlacements b).filter fun F => F.card = k
+  let rooks := (levelRookPlacements m b).filter fun F => F.card = k
+  have hsub : rooks ⊆ files := by
+    intro F hF
+    obtain ⟨hf, hk⟩ := mem_filter.mp hF
+    exact mem_filter.mpr ⟨(mem_filter.mp hf).1, hk⟩
+  have hsdiff : files \ rooks = files \ levelRookPlacements m b := by
+    ext F
+    simp only [rooks, files, mem_sdiff, mem_filter]
+    tauto
+  change ∑ F ∈ files, filePlacementWeight m F = (rooks.card : ℤ)
+  rw [← sum_sdiff hsub, hsdiff, bad_weights_cancel hm hb k, zero_add]
+  calc
+    ∑ F ∈ rooks, filePlacementWeight m F = ∑ _ ∈ rooks, (1 : ℤ) :=
+      sum_congr rfl fun F hF => rook_weight (mem_filter.mp (mem_filter.mp hF).1).2
+    _ = (rooks.card : ℤ) := by simp
+
+end weightedFileNumber_eq_levelRookNumber_of_singleton
+
+namespace weightedFileNumber_eq_levelRookNumber_of_singleton
+
+open Finset
+
+private theorem falling_one_one_apply (f : ℕ) :
+    mFallingFactorial 1 f 1 = if f ≤ 1 then 1 else 0 := by
+  rcases Nat.lt_or_ge f 2 with h | h
+  · rcases f with _ | _ | f
+    · simp [mFallingFactorial]
+    · simp [mFallingFactorial]
+    · omega
+  · simp only [show ¬ f ≤ 1 by omega, ↓reduceIte]
+    exact prod_eq_zero (f := fun i : ℕ => (1 : ℤ) - ((1 : ℕ) : ℤ) * i)
+      (mem_range.mpr h : 1 ∈ range f) (by simp)
+
+private theorem weight_one (F : Finset (ℕ × ℕ)) :
+    filePlacementWeight 1 F = if (F.image fun c => c.2 / 1).card = F.card then 1 else 0 := by
+  by_cases h : (F.image Prod.snd).card = F.card
+  · simp only [Nat.div_one, h, ↓reduceIte]
+    exact rook_weight (by simpa only [Nat.div_one] using h)
+  · simp only [Nat.div_one, h, ↓reduceIte]
+    unfold filePlacementWeight
+    simp_rw [falling_one_one_apply]
+    have hni : ¬ Set.InjOn Prod.snd (F : Set (ℕ × ℕ)) := fun hi => h (card_image_of_injOn hi)
+    simp only [Set.InjOn, not_forall] at hni
+    obtain ⟨a, ha, d, hd, he, hne⟩ := hni
+    have hsub : ({a, d} : Finset (ℕ × ℕ)) ⊆ F.filter fun c => c.2 = a.2 := by
+      intro e he'
+      rcases mem_insert.mp he' with rfl | he'
+      · exact mem_filter.mpr ⟨ha, rfl⟩
+      · rw [mem_singleton.mp he']
+        exact mem_filter.mpr ⟨hd, he.symm⟩
+    have h2 : 2 ≤ (F.filter fun c => c.2 = a.2).card := by
+      have := card_le_card hsub
+      rwa [card_pair hne] at this
+    refine prod_eq_zero (i := a.2) (mem_image_of_mem _ ha) ?_
+    simp only [show ¬ (F.filter fun c => c.2 = a.2).card ≤ 1 by omega, ↓reduceIte]
+
+private theorem weightedFileNumber_one (b : List ℕ) (k : ℕ) :
+    weightedFileNumber 1 b k = levelRookNumber 1 b k := by
+  unfold weightedFileNumber levelRookNumber levelRookPlacements
+  simp_rw [weight_one]
+  rw [Finset.filter_filter, Finset.sum_boole]
+  congr 2
+  ext F
+  simp only [mem_filter]
+  tauto
+
+end weightedFileNumber_eq_levelRookNumber_of_singleton
+
+open weightedFileNumber_eq_levelRookNumber_of_singleton in
+/-- **Weighted file numbers equal level rook numbers on singleton boards.** Let $m \ge 1$ and let
+$B$ be a singleton board for $m$. Then for every $k \in \mathbb{N}$ the $k$-th $m$-weighted file
+placement number of $B$ equals its $k$-th $m$-level rook number: $f_{k,m}(B) = r_{k,m}(B)$.
+
+Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
+Article A58, Corollary 6 and the sentence before it (`integers-2024-A58-cor-6`). -/
+public theorem weightedFileNumber_eq_levelRookNumber_of_singleton (m : ℕ) (hm : 1 ≤ m)
+    (b : List ℕ) (hb : IsSingletonBoard m b) (k : ℕ) :
+    weightedFileNumber m b k = (levelRookNumber m b k : ℤ) := by
+  rcases Nat.eq_or_lt_of_le hm with h | h
+  · subst m
+    exact weightedFileNumber_one b k
+  · exact go h hb k
 
 end MetaMathlibExt
