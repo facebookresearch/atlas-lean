@@ -15602,6 +15602,7 @@
   "Domains/Biology/PopulationGenetics/WrightFisherDriftMoments": {"to": "Biology/population-genetics", "title": "Wright–Fisher Markov chain"},
   "Domains/Biology/PopulationGenetics/YuleImmigration": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
   "Domains/Biology/RadiationModel": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "Domains/Biology/RankProduct": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Differential expression and abundance testing"},
   "Domains/Biology/StatisticalGenetics/ActualRelationship": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "Domains/Biology/StatisticalGenetics/AllelicFoldChange": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "Domains/Biology/StatisticalGenetics/AssociationTests/BeaconMembership": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
