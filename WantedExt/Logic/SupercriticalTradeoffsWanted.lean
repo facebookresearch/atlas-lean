@@ -40,8 +40,11 @@ namespace MathlibExt.Logic.SupercriticalTradeoffsWanted
 open Cslib.Logic.LegacyPL
 open Filter
 
-/-- A resolution step with its exact depth: input depth is zero, and each inference adds one
-to the maximum depth of its premises. -/
+/-- A line `(C, d)` of a depth-annotated resolution derivation from `F`, given the earlier lines:
+either `C` is a clause of `F` and `d = 0`; or `C` is the resolvent on a variable `x` of the clauses
+of two earlier lines, the first containing `x` and the second its negation, and `d` is one more than
+the larger of their depths; or `C` contains every literal of the clause of an earlier line
+(weakening) and `d` is one more than that line's depth. -/
 def IsDepthAnnotatedStep (F : CNF) (earlier : List (CNFClause × ℕ))
     (line : CNFClause × ℕ) : Prop :=
   (line.1 ∈ F ∧ line.2 = 0) ∨
@@ -52,7 +55,10 @@ def IsDepthAnnotatedStep (F : CNF) (earlier : List (CNFClause × ℕ))
     (∃ parent ∈ earlier, (∀ literal ∈ parent.1, literal ∈ line.1) ∧
       line.2 = parent.2 + 1)
 
-/-- A refutation accepted by the prerequisite checker, together with certified line depths. -/
+/-- A depth-annotated resolution refutation of `F`: a list of clauses with depths whose clauses form
+a resolution refutation of `F` (each a clause of `F`, a resolvent of two earlier clauses or a
+weakening of an earlier one, the last being the empty clause), and in which every line is a
+depth-annotated step from `F` given the lines before it. -/
 def IsDepthAnnotatedRefutation (F : CNF) (π : List (CNFClause × ℕ)) : Prop :=
   F.IsResolutionRefutation (π.map Prod.fst) ∧
     ∀ i (hi : i < π.length), IsDepthAnnotatedStep F (π.take i) π[i]
@@ -76,9 +82,10 @@ def Minimizes (μ : (F : CNF) → Refutation F → ℕ) (F : CNF)
     (π : Refutation F) : Prop :=
   ∀ ρ : Refutation F, μ F π ≤ μ F ρ
 
-/-- Minimizing `μ₁` forces `μ₂` above its unrestricted worst-case benchmark on the same
-number of variables: every comparison formula has an available refutation with smaller `μ₂`.
-The existence clause excludes vacuous minimization over an empty collection of refutations. -/
+/-- A supercritical trade-off between measures `μ₁` and `μ₂` of refutations at `F`: `F` is
+unsatisfiable, some refutation of `F` minimizes `μ₁`, and for every refutation `π` of `F` that
+minimizes `μ₁` and every unsatisfiable CNF `G` with as many distinct variables as `F`, some
+refutation of `G` has smaller `μ₂` than `π`. -/
 def IsSupercriticalTradeoff (μ₁ μ₂ : (F : CNF) → Refutation F → ℕ) (F : CNF) : Prop :=
   ¬ CNFSat F ∧ (∃ π : Refutation F, Minimizes μ₁ F π) ∧
     ∀ π : Refutation F, Minimizes μ₁ F π →
@@ -89,8 +96,11 @@ def IsSupercriticalTradeoff (μ₁ μ₂ : (F : CNF) → Refutation F → ℕ) (
 def NearMinimumSize {F : CNF} (allowance : ℕ) (π : Refutation F) : Prop :=
   ∀ ρ : Refutation F, refutationSize π ≤ refutationSize ρ + allowance
 
-/-- Uniform `ω` depth growth relative to a baseline, with eligible small refutations at every
-index and an unbounded number of formula variables. -/
+/-- Uniformly superlinear depth of a family of CNFs `family k` relative to `baseline`, with size
+allowances `allowance k`: the number of distinct variables of `family k` tends to infinity, every
+`family k` has a refutation of size at most its minimum refutation size plus `allowance k`, and for
+every natural number `c`, for all sufficiently large `k`, every such refutation of `family k` has
+depth greater than `c * baseline (family k)`. -/
 def UniformlySuperlinearDepth (family : ℕ → CNF) (allowance : ℕ → ℕ)
     (baseline : CNF → ℕ) : Prop :=
   Tendsto (fun k ↦ (family k).vars.card) atTop atTop ∧
@@ -98,13 +108,21 @@ def UniformlySuperlinearDepth (family : ℕ → CNF) (allowance : ℕ → ℕ)
     ∀ c : ℕ, ∀ᶠ k in atTop, ∀ π : Refutation (family k),
       NearMinimumSize (allowance k) π → c * baseline (family k) < refutationDepth π
 
-/-- A supercritical size-depth trade-off: all sufficiently small refutations have depth
-`ω(n)`, where `n` counts distinct formula variables. -/
+/-- A supercritical size-depth trade-off for a family of CNFs `family k` with size allowances
+`allowance k`: uniformly superlinear depth relative to the number of distinct variables, that is,
+the number of distinct variables of `family k` tends to infinity, every `family k` has a refutation
+of size at most its minimum refutation size plus `allowance k`, and for every natural number `c`,
+for all sufficiently large `k`, every such refutation has depth greater than `c` times the number of
+distinct variables of `family k`. -/
 def IsSupercriticalSizeDepthTradeoff (family : ℕ → CNF) (allowance : ℕ → ℕ) : Prop :=
   UniformlySuperlinearDepth family allowance (fun F ↦ F.vars.card)
 
-/-- A truly supercritical size-depth trade-off: the depth is `ω(S(F))`, with formula size
-fixed as the sum of clause widths. -/
+/-- A truly supercritical size-depth trade-off for a family of CNFs `family k` with size allowances
+`allowance k`: uniformly superlinear depth relative to formula size `S(F)`, the sum of the clause
+widths, that is, the number of distinct variables of `family k` tends to infinity, every `family k`
+has a refutation of size at most its minimum refutation size plus `allowance k`, and for every
+natural number `c`, for all sufficiently large `k`, every such refutation has depth greater than
+`c · S(family k)`. -/
 def IsTrulySupercriticalSizeDepthTradeoff (family : ℕ → CNF)
     (allowance : ℕ → ℕ) : Prop :=
   UniformlySuperlinearDepth family allowance formulaSize

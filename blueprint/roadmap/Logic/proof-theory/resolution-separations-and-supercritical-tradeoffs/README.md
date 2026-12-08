@@ -14,6 +14,7 @@
 - [Is Supercritical Size Depth Tradeoff](is-supercritical-size-depth-tradeoff.md)
 - [Is Truly Supercritical Size Depth Tradeoff](is-truly-supercritical-size-depth-tradeo.md)
 - [Tree Depth](tree-depth.md)
+- [Decision Tree Refutation](decision-tree-refutation.md)
 - [Supercritical trade-offs in proof complexity](supercritical-tradeoff.md)
 - [Raz–Razborov: resolution lower bounds for the weak pigeonhole principle](weak-php-resolution.md)
 - [Pebbling formulas have linear-size resolution refutations](pebbling-upper-bound.md)
