@@ -2,6 +2,14 @@
 
 Linearized f-plane and equatorial beta-plane rotating shallow-water waves, Poincare inertia-gravity dispersion, coastal and equatorial Kelvin waves, Matsuno equatorial modes, and Rossby geostrophic adjustment energy partition.
 
+- [Plane Field](plane-field.md)
+- [Slice Regular](slice-regular.md)
+- [Material Derivative](material-derivative.md)
+- [Layer Residual](layer-residual.md)
+- [Rest Residual](rest-residual.md)
+- [Rest System](rest-system.md)
+- [Local coriolis acceleration](local-coriolis-acceleration.md)
+- [Rest wave equation](rest-wave-equation.md)
 - [Rotating shallow-water equations on the f-plane and beta-plane](f-plane-and-beta-plane-shallow-water-equations.md)
 - [Poincare (inertia-gravity) wave dispersion on an f-plane](poincare-inertia-gravity-wave-dispersion.md)
 - [Coastal Kelvin wave dispersion and unidirectional trapping](coastal-kelvin-wave-dispersion.md)

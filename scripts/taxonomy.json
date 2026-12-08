@@ -2234,6 +2234,7 @@
   "WantedExt/EarthScience/LambertCylindricalEqualAreaWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
   "WantedExt/EarthScience/QGChannelConservationWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Quasigeostrophic energy and enstrophy"},
+  "WantedExt/EarthScience/RotatingShallowWaterWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Rotating shallow-water waves and geostrophic adjustment"},
   "WantedExt/EarthScience/SpatialSupportWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Geostatistics and spatial prediction"},
   "WantedExt/EarthScience/StandardCropEvapotranspirationWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Agricultural water and nutrient budgets"},
   "WantedExt/EarthScience/StommelGyreWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Wind-driven gyres and thermohaline circulation"},
