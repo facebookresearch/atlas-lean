@@ -1,4 +1,4 @@
 # Weighted Excess
 
-Length-weighted excess over the fitted neutral curve; the cutoff affects only
-this numerator, to account for attraction between nearby alignment gaps.
+The summand of the numerator of `intergapExcess`: `ℓ * (H ℓ - C * (1 - ρ) ^ ℓ)` for
+`ℓ ≥ ℓmin`, and `0` below the cutoff.
