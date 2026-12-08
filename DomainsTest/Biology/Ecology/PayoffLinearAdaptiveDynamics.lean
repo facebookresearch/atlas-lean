@@ -23,7 +23,8 @@ With Axelrod's payoffs `R = 3`, `S = 0`, `T = 5`, `P = 1`:
 * the extortioner earns `41/11` against unconditional cooperation, which earns `21/11`.
 
 With `R = 4`, `S = 0`, `T = 5`, `P = 3`, a prisoner's dilemma with `2R > T + S` but
-`2P > T + S`, unconditional defection is not payoff-linear: its enforced slope would be `-3/2`.
+`2P > T + S` (not one under the source's assumption `R > (T + S) / 2 > P`), unconditional
+defection is not payoff-linear: its enforced slope would be `-3/2`.
 
 In a population of two the baseline of slope `1/2` falls, and in a population of four it rises.
 
