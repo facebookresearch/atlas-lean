@@ -19,7 +19,7 @@ In the notation of the page on [convex order for finite measures](convex-order-o
 
 $$\int \varphi\,d\nu = \int \int \varphi(y)\,d\pi_x(y)\,d\mu(x) \ge \int \varphi\,d\mu.$$
 
-*Sufficiency.* Both measures have the same mass $k$; for $k = 0$ the zero measure is a plan, and otherwise divide by $k$, so let $\mu \preceq_C \nu$ be probability measures. The approximation lemma gives finitely supported $\mu_n \preceq_C \mu$ converging weakly to $\mu$, and $\mu_n \preceq_C \nu$; the atomic case gives $\pi_n \in \Pi_M(\mu_n, \nu)$. All marginals $\mu_n$ and $\nu$ are below $\nu$ in the convex order, so the lemma on weak limits applies: a subsequence of $(\pi_n)$ converges weakly to a martingale transport plan whose marginals are the weak limits $\mu$ of $\mu_n$ and $\nu$.
+*Sufficiency.* Both measures have the same mass $k$; for $k = 0$ the zero measure is a plan, and otherwise divide by $k$, so let $\mu \preceq_C \nu$ be probability measures. The approximation lemma gives finitely supported $\mu_n \preceq_C \mu$ converging weakly to $\mu$, and $\mu_n \preceq_C \nu$; the atomic case gives $\pi_n \in \Pi_M(\mu_n, \nu)$. Since $\mu_n \to \mu$ weakly with $\mu_n \preceq_C \nu$, weak compactness of $\Pi_M(\mu, \nu) \cup \bigcup_n \Pi_M(\mu_n, \nu)$ gives a subsequence of $(\pi_n)$ converging weakly to a martingale transport plan in $\Pi_M(\mu, \nu)$.
 
 ## Sources
 
