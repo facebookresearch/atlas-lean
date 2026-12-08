@@ -103,20 +103,21 @@ G. Tardos, PODS 2011, arXiv:1012.4889, Section 1). -/
 def supportSize {n : ℕ} (x : Fin n → ℤ) : ℕ :=
   (Finset.univ.filter fun i => x i ≠ 0).card
 
-/-- **Moment.** `‖x‖ₚᵖ = ∑ᵢ |xᵢ|ᵖ` for real `p`, via `Real.rpow` (H. Jowhari, M. Sağlam and
-G. Tardos, PODS 2011, arXiv:1012.4889, Section 1). The source uses this for non-integer
-`p`, for instance `p ∈ (0, 2)` in the Lp-sampler results. -/
+/-- **Moment.** For an integer vector `x` of length `n` and a real exponent `p`, sum `|xᵢ|ᵖ` over
+all coordinates, taking `a⁰ = 1` even for `a = 0`, and `0ᵖ = 0` for `p ≠ 0`. At `p = 0` this counts
+every coordinate, not just the nonzero ones. Jowhari, Sağlam and Tardos (PODS 2011, arXiv:1012.4889,
+§1, Definition 1) use the norm-power `‖x‖ₚᵖ` for `p > 0`; their sampler at zero samples uniformly
+from the nonzero coordinates. -/
 noncomputable def momentPow {n : ℕ} (x : Fin n → ℤ) (p : ℝ) : ℝ :=
   ∑ i, |(x i : ℝ)| ^ p
 
-/-- **Linear sketch.** A streaming algorithm over turnstile updates whose memory, apart from
-its random seed, is `Ax` for a random matrix `A` with few rows `k` (H. Jowhari, M. Sağlam
-and G. Tardos, PODS 2011, arXiv:1012.4889, Section 1): after reading an `M`-bounded stream
-the memory is the encoding of `Ax`, and `decode` recovers `Ax` from the memory and the
-seed, so the memory determines the sketch. Both laws are scoped to `M`-bounded streams,
-where the sketch takes only finitely many values. Deletions are handled, and sketches merge by
-addition since `A` is linear. The variant reduced modulo a prime is the instance `S = ZMod p`
-for a prime `p`. -/
+/-- **Linear sketch.** Let `S` be a commutative ring. Each seed `r` specifies a `k × n` matrix `Aᵣ`
+over `S`, with no restriction on `k`. For every signed-update stream whose integer frequency
+coordinates stay between `−M` and `M` at every prefix, let `x` be its final frequency vector, viewed
+in `S`. The final `s`-bit state is `encode(Aᵣ x)`, and decoding that state with `r` returns `Aᵣ x`.
+The seed is supplied separately from those `s` bits. Jowhari, Sağlam and Tardos (PODS 2011,
+arXiv:1012.4889, §1, Notation) describe real linear maps, use polynomially bounded integer entries
+for space accounting, and count stored randomness in the standard space bound. -/
 structure LinearSketch (n : ℕ) (R S : Type*) [CommRing S] (s k M : ℕ) where
   /-- The random sketching matrix: one `k × n` matrix per seed. -/
   matrix : R → Matrix (Fin k) (Fin n) S
