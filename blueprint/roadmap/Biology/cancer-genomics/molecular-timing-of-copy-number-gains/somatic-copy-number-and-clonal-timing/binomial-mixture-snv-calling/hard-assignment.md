@@ -1,3 +1,4 @@
-# Hard Assignment
+# Hard genotype assignment
 
-An E-step with fixed tie breaking in the order `aa`, `ab`, `bb`.
+Each position gets a genotype of largest posterior under the
+parameters, with ties broken in the order `aa`, `ab`, `bb`.

@@ -21,7 +21,8 @@ namespace WantedExt.Biology.BinomialMixtureGenotypeWanted
 open MeasureTheory ProbabilityTheory
 open scoped unitInterval ENNReal
 
-/-- Homozygous reference, heterozygous, and homozygous non-reference, respectively. -/
+/-- **Genotypes at a position.** Homozygous reference, heterozygous, and homozygous non-reference,
+respectively. -/
 abbrev Genotype := Fin 3
 
 def aa : Genotype := 0
@@ -60,9 +61,10 @@ noncomputable def updateMu {T : ℕ} (N a : Fin T → ℕ) (G : Fin T → Genoty
   ((∑ i, if G i = k then (a i : ℝ) else 0) + alpha k - 1) /
     muDenominator N G alpha beta k
 
-/-- Complete-data posterior kernel, omitting positive parameter-independent normalizers.
-The Beta factors use their continuous endpoint values for shapes at least one: `0 ^ 0 = 1`.
-They do not use the open-support representative of the Beta density at its endpoints. -/
+/-- **Complete-data posterior kernel.** The complete-data posterior kernel, omitting positive
+parameter-independent normalizers. The Beta factors use their continuous endpoint values for
+shapes at least one: `0 ^ 0 = 1`. They do not use the open-support representative of the Beta
+density at its endpoints. -/
 noncomputable def posteriorKernel {T : ℕ} (N a : Fin T → ℕ)
     (delta alpha beta : Genotype → ℝ) (p : Parameters) (G : Fin T → Genotype) : ℝ≥0∞ :=
   (∏ i, ENNReal.ofReal (p.pi (G i)) * binomial (N i) (p.mu (G i)) {a i}) *
@@ -70,12 +72,14 @@ noncomputable def posteriorKernel {T : ℕ} (N a : Fin T → ℕ)
       ENNReal.ofReal (p.mu k : ℝ) ^ (alpha k - 1) *
       ENNReal.ofReal (1 - (p.mu k : ℝ)) ^ (beta k - 1)
 
-/-- A zero complete-data posterior kernel has log posterior `−∞`. -/
+/-- **Complete-data log posterior.** The extended-real logarithm of the complete-data posterior
+kernel; it is `−∞` where the kernel vanishes. -/
 noncomputable def logPosterior {T : ℕ} (N a : Fin T → ℕ)
     (delta alpha beta : Genotype → ℝ) (p : Parameters) (G : Fin T → Genotype) : EReal :=
   ENNReal.log (posteriorKernel N a delta alpha beta p G)
 
-/-- An E-step with fixed tie breaking in the order `aa`, `ab`, `bb`. -/
+/-- **Hard genotype assignment.** Each position gets a genotype of largest posterior under the
+parameters, with ties broken in the order `aa`, `ab`, `bb`. -/
 noncomputable def hardAssignment {T : ℕ} (p : Parameters) (N a : Fin T → ℕ) :
     Fin T → Genotype := by
   classical
@@ -88,8 +92,9 @@ noncomputable def priorMeans (delta alpha beta : Genotype → ℝ) : Parameters 
   pi k := delta k / ∑ j, delta j
   mu k := Set.projIcc 0 1 zero_le_one (alpha k / (alpha k + beta k))
 
-/-- Projection makes the auxiliary recursion total. On valid counts, shapes at least one,
-and a positive denominator, the update already belongs to `[0,1]`, so projection fixes it. -/
+/-- **Updated parameters.** The weights `updatePi` and the read probabilities `updateMu`, projected
+onto `[0, 1]`; the projection is the identity for valid counts, shapes at least one and a
+positive denominator. -/
 noncomputable def updatedParameters {T : ℕ} (N a : Fin T → ℕ) (G : Fin T → Genotype)
     (delta alpha beta : Genotype → ℝ) : Parameters where
   pi k := updatePi G delta k
@@ -110,14 +115,17 @@ noncomputable def advance {T : ℕ} (N a : Fin T → ℕ)
       logPosterior N a delta alpha beta p G)⟩
   else s
 
-/-- The initial assignment is an E-step under the prior means, not an input to fitting. -/
+/-- **The fitting sequence.** Step `0` takes the prior means and the hard assignment under them.
+Each later step, while running, reassigns genotypes, updates the parameters, and keeps running
+exactly when the complete-data log posterior increased. -/
 noncomputable def fit {T : ℕ} (N a : Fin T → ℕ) (delta alpha beta : Genotype → ℝ) :
     ℕ → FitState T
   | 0 => let p := priorMeans delta alpha beta
     ⟨p, hardAssignment p N a, true⟩
   | t + 1 => advance N a delta alpha beta (fit N a delta alpha beta t)
 
-/-- Well-definedness is required only for the updates actually attempted before stopping. -/
+/-- **Admissible updates.** Every `μ` update attempted while the fit is running has a positive
+denominator. -/
 def AdmissibleUpdates {T : ℕ} (N a : Fin T → ℕ) (delta alpha beta : Genotype → ℝ) : Prop :=
   ∀ t, (fit N a delta alpha beta t).running = true → ∀ k,
     0 < muDenominator N
@@ -192,7 +200,7 @@ restriction is imposed on the iterates or updates. The source's shapes
 The auxiliary projections in `priorMeans` and `updatedParameters` are identities under these
 conditions, as specified by `initial_mu` and `mu_update`.
 
-The mixture-weight update retains the page's literal `+ delta`. With the standard
+The mixture-weight update follows the source's equation (7), with `+ delta`. With the standard
 `Dirichlet(delta)` shape convention, the MAP mode instead uses `delta - 1`; the displayed
 rule corresponds to shapes `delta + 1`. Thus this interface records the fitting rule without
 asserting posterior maximization or improvement at every update. It uses hard indicators,

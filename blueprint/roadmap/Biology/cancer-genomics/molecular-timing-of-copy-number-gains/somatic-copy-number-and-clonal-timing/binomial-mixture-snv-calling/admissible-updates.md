@@ -1,3 +1,4 @@
-# Admissible Updates
+# Admissible updates
 
-Well-definedness is required only for the updates actually attempted before stopping.
+Every `μ` update attempted while the fit is running has a positive
+denominator.
