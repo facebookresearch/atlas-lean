@@ -46,7 +46,7 @@ mechanisms.
 * `TaskDemands.normalized_spec`: normalized demands lie in `[0, 1]`, equal `1` exactly on the
   dominant resources, and every agent has a dominant resource.
 * `TaskDemands.utility_spec`: on a bundle with nonnegative entries the utility is a maximum, and
-  the bundle `y • d i` with `y ≥ 0` has utility `y`.
+  for `y ≥ 0` the bundle `y • d i` has utility `y`.
 * `TaskDemands.taskCount_eq_utility_div`: in absolute units, with totals `Ω r > 0`, the number of
   tasks is the utility divided by `max_r D i r > 0`.
 
@@ -167,12 +167,13 @@ def IsDominant (i : ι) (r : ρ) : Prop := ∀ r', D.demand i r' ≤ D.demand i 
 
 /-- **Leontief utility.** For task demands `D` with normalized demands `d`, agent `i` values a
 bundle `a`, which holds the fraction `a r` of each resource `r`, at
-`u i a = sup {y ≥ 0 : a r ≥ y * d i r for every r}`, the fraction of its dominant resource it can
-use given its proportional demands; the supremum is read as `0` when no `y ≥ 0` qualifies.
+`u i a = sup {y ≥ 0 : a r ≥ y * d i r for every r}`, the supremum being read as `0` when no
+`y ≥ 0` qualifies.
 
-Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
-Article 3 (2015), Section 2.2 (the authors' copy of the journal version, the version read), where
-the utility is written as a maximum over `y ∈ ℝ₊`. -/
+Source: introduced here, for the Leontief utility of Parkes, Procaccia and Shah, ACM Transactions
+on Economics and Computation 3(1), Article 3 (2015), Section 2.2 (the authors' copy of the
+journal version, the version read), which is stated there as a maximum over `y ∈ ℝ₊`, for the
+allocation vectors of agents. -/
 noncomputable def utility (i : ι) (a : ρ → ℝ) : ℝ := leontiefLevel (D.normalized i) a
 
 /-- **Number of tasks in absolute units.** For absolute task demands `δ`, where one task of agent
@@ -256,8 +257,9 @@ with normalized demands `d i r = D i r / max_r' D i r'`:
 3. every agent has a dominant resource.
 
 Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
-Article 3 (2015), Sections 2.1 and 2.2 (the authors' copy of the journal version, the version
-read). -/
+Article 3 (2015), Section 2.1 (normalization by the largest fraction, so that `d i r = 1` on the
+dominant resource) and Section 2.2 (`0 ≤ d i r ≤ 1`) (the authors' copy of the journal version,
+the version read); derived here: that `d i r = 1` only on dominant resources, and item 3. -/
 theorem normalized_spec (i : ι) :
     (∀ r, 0 ≤ D.normalized i r ∧ D.normalized i r ≤ 1) ∧
       (∀ r, D.normalized i r = 1 ↔ D.IsDominant i r) ∧ ∃ r, D.IsDominant i r := by
@@ -285,12 +287,12 @@ the Leontief model with normalized demands `d`, and an agent `i`:
 1. for a bundle `a` with `a r ≥ 0` for every resource `r`, the utility `u i a` is the largest
    `y ≥ 0` with `a r ≥ y * d i r` for every `r`;
 2. for every `y ≥ 0`, the bundle `y • d i`, holding the fraction `y * d i r` of each resource
-   `r`, has utility `u i (y • d i) = y`; so in a non-wasteful allocation, which gives every
-   agent `i` such a bundle, agent `i`'s dominant share `y` is its utility.
+   `r` (the bundle of an agent with dominant share `y` in a non-wasteful allocation), has utility
+   `u i (y • d i) = y`.
 
-Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
-Article 3 (2015), Section 2.2 (the authors' copy of the journal version, the version read), where
-the utility is defined as this maximum and non-wasteful allocations give `y • d i`. -/
+Source: derived here, for the utility and the non-wasteful allocations of Parkes, Procaccia and
+Shah, ACM Transactions on Economics and Computation 3(1), Article 3 (2015), Section 2.2 (the
+authors' copy of the journal version, the version read). -/
 theorem utility_spec (i : ι) :
     (∀ a : ρ → ℝ, (∀ r, 0 ≤ a r) →
         IsGreatest {y : ℝ | 0 ≤ y ∧ ∀ r, y * D.normalized i r ≤ a r} (D.utility i a)) ∧

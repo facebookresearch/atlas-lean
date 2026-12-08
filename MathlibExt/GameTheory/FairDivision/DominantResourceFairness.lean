@@ -33,8 +33,9 @@ When every agent demands every resource, a single round gives every agent the do
   amount and saturates a resource some active agent demands, which freezes that agent; after `n`
   rounds no agent is active; and the allocation is non-wasteful, every agent's utility being its
   dominant share.
-* `drf_of_forall_pos`: with positive normalized demands, DRF gives every agent the dominant share
-  `x = 1 / max_r ∑ i, d i r`, the largest `x` with `∑ i, x * d i r ≤ 1` for every resource `r`.
+* `drf_of_forall_pos`: with a nonempty set of agents and positive normalized demands, DRF gives
+  every agent the dominant share `x = 1 / max_r ∑ i, d i r`, the largest `x` with
+  `∑ i, x * d i r ≤ 1` for every resource `r`.
 
 ## Implementation notes
 
@@ -271,7 +272,7 @@ end DRF
 
 variable [Fintype ι] [DecidableEq ι] [Fintype ρ]
 
-/-- **Dominant resource fairness mechanism.** For reported task demands `D` with normalized
+/-- **Dominant resource fairness in rounds.** For reported task demands `D` with normalized
 demands `d`, DRF allocates in rounds `t = 1, 2, …`. It starts with the surplus `s r 1 = 1` of
 every resource `r` and the set `S 1` of all agents active. In round `t`, let
 `θ t = min {s r t / ∑ i ∈ S t, d i r : r with ∑ i ∈ S t, d i r > 0}`, or `θ t = 0` when there is
@@ -293,23 +294,24 @@ noncomputable def drf : AllocationMechanism ι ρ := fun D =>
     sum_share_le_one := DRF.sum_share_le_one D }
 
 /-- **Rounds of dominant resource fairness.** For reported task demands `D` with normalized
-demands `d`, `n` agents, active sets `S t`, surpluses `s r t` and increments `θ t` as in the
-definition of the dominant resource fairness mechanism:
-1. in every round `t` with an active agent, `θ t > 0`: the dominant shares of all active agents
-   rise by `θ t`, each receiving `θ t * d i r` of every resource `r`;
+demands `d` and `n` agents, let `S t`, `s r t` and `θ t` be the active sets, surpluses and
+increments of the rounds of dominant resource fairness, in which every active agent `i ∈ S t`
+receives `θ t * d i r` of every resource `r`. Then:
+1. in every round `t` with an active agent, `θ t > 0`;
 2. in every such round some resource `r` with `∑ i ∈ S t, d i r > 0` is saturated,
-   `s r (t + 1) = 0`, and `S (t + 1)` is a proper subset of `S t`, the agents of `S t` that
-   demand `r` being frozen;
-3. no agent is active in round `n + 1`, so the rounds `1, …, n` are all the rounds with an active
-   agent;
-4. the allocation is non-wasteful: every agent `i` receives `A i r = y i * d i r` for every
-   resource `r`, with `y i ≥ 0` the sum of the increments of the rounds in which `i` is active,
-   and its utility is `u i (A i) = y i`.
+   `s r (t + 1) = 0`, and `S (t + 1)` is a proper subset of `S t`;
+3. no agent is active in round `n + 1`;
+4. every agent `i` receives `A i r = y i * d i r` of every resource `r`, with `y i ≥ 0`, and its
+   utility is `u i (A i) = y i`: the allocation is non-wasteful and `y i` is agent `i`'s
+   dominant share.
 
-Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
-Article 3 (2015), Section 3, Algorithm 1, and the proof of Theorem 3.1 (the authors' copy of the
-journal version, the version read); Ghodsi, Zaharia, Hindman, Konwinski, Shenker and Stoica,
-NSDI 2011, Appendix A.1, Lemma 8. -/
+Source: Ghodsi, Zaharia, Hindman, Konwinski, Shenker and Stoica, *Dominant resource fairness:
+fair allocation of multiple resource types*, NSDI 2011, Appendix A.1 (progressive filling raises
+the dominant shares until a resource is saturated and freezes the users of that resource) and
+Lemma 8; Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
+Article 3 (2015), Section 3, Algorithm 1 and the proof of Theorem 3.1 (non-wastefulness) (the
+authors' copy of the journal version, the version read); derived here: item 3, the bound of `n`
+rounds. -/
 theorem drf_rounds (D : TaskDemands ι ρ) :
     (∀ t, (DRF.state D t).active.Nonempty →
         0 < DRF.increment D (DRF.state D t) ∧
@@ -334,8 +336,10 @@ normalized demands `d`, a nonempty set of agents, and `d i r > 0` for every agen
 3. every agent's utility, its dominant share, is `u i (A i) = x`.
 
 Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
-Article 3 (2015), Section 2.1, Eq. (1) (the authors' copy of the journal version, the version
-read); Ghodsi, Zaharia, Hindman, Konwinski, Shenker and Stoica, NSDI 2011, Section 4.1. -/
+Article 3 (2015), Section 2.1, Eq. (1), and Section 3 (with positive demands DRF is a single
+allocation by Eq. (1)) (the authors' copy of the journal version, the version read); Ghodsi,
+Zaharia, Hindman, Konwinski, Shenker and Stoica, NSDI 2011, Section 4.1 (the two-user
+example). -/
 theorem drf_of_forall_pos [Nonempty ι] (D : TaskDemands ι ρ)
     (hpos : ∀ i r, 0 < D.normalized i r) :
     IsGreatest {z : ℝ | ∀ r, ∑ i, z * D.normalized i r ≤ 1} (1 / ⨆ r, ∑ i, D.normalized i r) ∧
