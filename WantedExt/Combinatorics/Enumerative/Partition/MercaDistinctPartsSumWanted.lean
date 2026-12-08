@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.MercaSquareSum
 public import MathlibExt.Combinatorics.Enumerative.Partition.MercaTwiceSquareSum
 public import MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSumSumDistinctPartsModEqTriangularEqNonnegCrank
 public import MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSumSumDistinctPartsMultAtLeastTriangularEqNonnegCrank
+public import MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSumSumDistinctPartsMultAtLeastPentagonalEqNonnegRank
 
 /-!
 # Merca's identities for sums of different parts (statements)
@@ -26,6 +27,8 @@ is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSumSumDistinctPartsModEqTriangularEqNonnegCrank`.
 The identity `sumDistinctPartsMultAtLeast_triangular_eq_nonnegCrank` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSumSumDistinctPartsMultAtLeastTriangularEqNonnegCrank`.
+The identity `sumDistinctPartsMultAtLeast_pentagonal_eq_nonnegRank` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.MercaDistinctPartsSumSumDistinctPartsMultAtLeastPentagonalEqNonnegRank`.
 `a_{r,m}(n)` is `sumDistinctPartsModEq m r n` and `s_m(n)` is
 `sumDistinctPartsMultAtLeast m n`; `p(k)` is `Fintype.card (Nat.Partition k)`. The paper's
 infinite sums (all terms vanish at negative arguments) become finite sums over the indices
@@ -37,28 +40,6 @@ whose shifted argument is nonnegative. `q_odd(k)` is `(Nat.Partition.oddDistinct
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Pentagonal sum of $s_m$ and nonnegative rank.** Let $m \ge 1$ and $n$ be natural numbers.
-Write $s_m(k)$ for the sum of the different parts that appear at least $m$ times in partitions
-of $k$, and $N(k)$ for the number of partitions of $k$ with nonnegative Dyson rank. Then
-$$
-\sum_{j \ge 0,\ j(3j+1)/2 \le n} (-1)^j s_m\bigl(n - j(3j+1)/2\bigr)
-= \sum_{j \ge 0,\ mj \le n} j\, N(n - mj).
-$$
-
-The paper says $m \ge 0$; the theorem assumes $m \ge 1$, since for $m = 0$ the condition
-$mj \le n$ no longer bounds $j$ in the paper's sum.
-
-Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
-Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
-Article A15, Theorem 9 (i) (`integers-2024-A15-thm-9`). -/
-public theorem_wanted sumDistinctPartsMultAtLeast_pentagonal_eq_nonnegRank (m n : ℕ)
-    (hm : 0 < m) :
-    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (3 * j + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ j * (sumDistinctPartsMultAtLeast m (n - j * (3 * j + 1) / 2) : ℤ)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j ≤ n),
-          (j : ℤ) *
-            ((Finset.univ.filter fun μ : Nat.Partition (n - m * j) => 0 ≤ dysonRank μ).card : ℤ)
 
 /-- **Pentagonal sum of $s_m$ and positive rank.** Let $m \ge 1$ and $n$ be natural numbers.
 Write $s_m(k)$ for the sum of the different parts that appear at least $m$ times in partitions
