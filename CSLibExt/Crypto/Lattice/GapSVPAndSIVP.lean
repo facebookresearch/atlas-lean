@@ -21,8 +21,11 @@ Peikert.
 
 namespace Cslib.Crypto.Lattice
 
-/-- The yes and no input sets of GapSVP and the acceptable-output relation of SIVP.
-Each lattice input is a real basis whose integer span is the lattice. -/
+/-- In dimension `n`, a record consists of two arbitrary sets of pairs `(b, d)`, where `b` is a real
+basis of Euclidean `n`-space and `d` is real, and, for each `b`, a set of `n`-tuples of ambient
+vectors. The lattice represented by `b` is its integer span. The record imposes no conditions on
+the three sets; the separate GapSVP and SIVP specification selects them for a given
+approximation factor. -/
 structure ApproximateLatticeProblems (n : ℕ) where
   gapSVPYes : Set (Module.Basis (Fin n) ℝ (EuclideanSpace ℝ (Fin n)) × ℝ)
   gapSVPNo : Set (Module.Basis (Fin n) ℝ (EuclideanSpace ℝ (Fin n)) × ℝ)

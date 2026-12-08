@@ -1,6 +1,20 @@
 # Approximate lattice problems GapSVP and SIVP
 
-For a full-rank lattice $\Lambda\subseteq\mathbb{R}^{n}$ given by a basis, let $\lambda_1(\Lambda)$ be the length of a shortest nonzero vector and $\lambda_n(\Lambda)$ the smallest $r$ such that $\Lambda$ contains $n$ linearly independent vectors of length at most $r$. For an approximation factor $\gamma=\gamma(n)\ge 1$: $\mathrm{GapSVP}_\gamma$ is the promise problem of deciding, given $(\Lambda,d)$, whether $\lambda_1(\Lambda)\le d$ or $\lambda_1(\Lambda)>\gamma d$; $\mathrm{SIVP}_\gamma$ asks to output $n$ linearly independent lattice vectors of length at most $\gamma\lambda_n(\Lambda)$. Both are believed hard for polynomial $\gamma$, even for quantum algorithms, and are the worst-case problems underlying LWE.
+For a dimension-dependent factor
+`γ` with `γ n ≥ 1`, specify the two problems on the full-rank Euclidean lattice
+`L = Submodule.span ℤ (Set.range b)` given by a real basis `b`.
+
+GapSVP's yes inputs satisfy `ZLattice.firstMinimum L ≤ d`; its no inputs satisfy
+`γ n * d < ZLattice.firstMinimum L`. Its promise is `gapSVPPromise`, the union of these
+sets, so the intermediate region is outside the promise. The threshold `d` ranges over
+`ℝ`. Regev, Definition 2.6, and Peikert, Definition 2.4, take `d > 0`; the sets here also
+classify nonpositive thresholds, which are not inputs of either source problem.
+
+SIVP's acceptable outputs are exactly the families of `n` lattice vectors linearly
+independent over `ℝ`, each of norm at most `γ n * ZLattice.lastMinimum L`.
+They need not be integer bases of `L`. Positive dimension is required for the page's
+shortest nonzero-vector description: the imported minima use infima, and in dimension
+zero the first minimum is zero with no nonzero vector attaining it.
 
 ## Sources
 
