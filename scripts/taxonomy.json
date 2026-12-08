@@ -27705,6 +27705,7 @@
   "WantedExt/Dynamics/SiegelJuliaLocallyConnectedAMR52Problem0034Wanted": {"to": "Dynamics/complex-dynamics", "title": "Indifferent fixed points of quadratic polynomials"},
   "WantedExt/Dynamics/SimplicityConjectureWanted": {"to": "Dynamics/low-dimensional-dynamics", "title": "Simplicity conjecture"},
   "WantedExt/Dynamics/SimultaneouslyPCFPlaneCurvesAIMDynamicalSystemsProblem79Wanted": {"to": "Dynamics/complex-dynamics", "title": "Postcritically finite maps"},
+  "WantedExt/Dynamics/SmaleHorseshoeMapWanted": {"to": "Dynamics/smooth-dynamics", "title": "Bifurcations and chaotic attractors"},
   "WantedExt/Dynamics/TrigonometricAbelLimitCyclesAMR46Problem0006Wanted": {"to": "Dynamics/smooth-dynamics", "title": "Period functions and limit cycles of planar systems"},
   "WantedExt/Dynamics/UnipotentFlowsWanted": {"to": "Dynamics/homogeneous-dynamics", "title": "Unipotent flows"},
   "WantedExt/Dynamics/WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted": {"to": "Dynamics/complex-dynamics", "title": "Holomorphic dynamics on projective space"},

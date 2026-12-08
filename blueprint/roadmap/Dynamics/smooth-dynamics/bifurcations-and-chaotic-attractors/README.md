@@ -36,3 +36,19 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Entropy, dimension and Lyapunov exponents](../entropy-dimension-and-lyapunov-exponents/README.md) and [Measured matrix cocycles](../../ergodic-theory/measured-matrix-cocycles/README.md)
 - [Li–Yorke theorem: period three implies all periods](../../low-dimensional-dynamics/li-yorke-period-three-implies-periods.md) and [Poincaré–Bendixson theorem](../../low-dimensional-dynamics/poincar-bendixson-theorem/README.md)
 - [Full shift and cellular automata](../../topological-symbolic-dynamics/full-shift-and-cellular-automata/README.md) and [Topological entropy](../../topological-symbolic-dynamics/topological-entropy/README.md)
+
+- [Affine Smale horseshoe map](is-affine-smale-horseshoe.md)
+
+- [Is Subinterval](is-subinterval.md)
+
+- [Plane](plane.md)
+
+- [Diag Map](diag-map.md)
+
+- [Horizontal Strip](horizontal-strip.md)
+
+- [Maximal invariant set](maximal-invariant-set.md)
+
+- [Unit Square](unit-square.md)
+
+- [Vertical Strip](vertical-strip.md)
