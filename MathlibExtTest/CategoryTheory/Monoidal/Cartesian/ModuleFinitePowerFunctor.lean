@@ -133,4 +133,49 @@ private noncomputable def emptyMap : Token ⟶ Token :=
 
 example : (emptyMap token).val = true := rfl
 
+private def scale (k : ℤ) : A ⟶ A :=
+  ModuleObjCat.Hom.ofPointLaws (↾fun x : ℤ ↦ x * k)
+    (by
+      intro T x y
+      apply ConcreteCategory.ext_apply
+      intro t
+      let a : ℤ := x t
+      let b : ℤ := y t
+      change (a + b) * k = a * k + b * k
+      exact add_mul a b k)
+    (by
+      intro T r x
+      apply ConcreteCategory.ext_apply
+      intro t
+      let a : ℤ := r t
+      let b : ℤ := x t
+      change (a * b) * k = a * (b * k)
+      exact mul_assoc a b k)
+
+private abbrev F₁ := powerFunctor Z terminalZ 1
+private def input₁ : (power A Z 1).X := ((4 : ℤ), token)
+
+private def read₁ (f : F₁.obj A ⟶ F₁.obj A) : ℤ × Bool :=
+  let output : ℤ × Token := f.hom input₁
+  ((projection A Z 1 0).hom (f.hom input₁), output.2.val)
+
+-- Distinct scalar maps coincide as arrows of the empty power, but not of the singleton power.
+example : scale 2 ≠ scale 3 ∧ F₀.map (scale 2) = F₀.map (scale 3) ∧
+    ((F₀.map (scale 2)).hom token).val = true ∧ ((F₀.map (scale 3)).hom token).val = true ∧
+    read₁ (F₁.map (scale 2)) = (8, true) ∧ read₁ (F₁.map (scale 3)) = (12, true) ∧
+    F₁.map (scale 2) ≠ F₁.map (scale 3) ∧ ¬ F₀.Faithful := by
+  have distinct : scale 2 ≠ scale 3 := by
+    intro eq
+    have readback := congrArg (fun f : A ⟶ A ↦ f.hom (4 : ℤ)) eq
+    exact (by decide : (8 : ℤ) ≠ 12) readback
+  have emptyEq : F₀.map (scale 2) = F₀.map (scale 3) := by
+    apply ModuleObjCat.hom_ext
+    exact maps_equal _ _
+  refine ⟨distinct, emptyEq, rfl, rfl, rfl, rfl, ?_, ?_⟩
+  · intro eq
+    have readback := congrArg (fun f ↦ (read₁ f).1) eq
+    exact (by decide : (8 : ℤ) ≠ 12) readback
+  · intro faithful
+    exact distinct (faithful.map_injective emptyEq)
+
 end ModuleFinitePowerFunctorTest
