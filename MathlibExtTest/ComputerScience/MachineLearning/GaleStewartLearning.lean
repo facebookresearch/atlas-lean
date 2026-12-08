@@ -15,8 +15,8 @@ import MathlibExt.ComputerScience.MachineLearning.GaleStewartLearning
 
 On the two-point domain with the two constant concepts, the play labelling the first point
 `false` and the second point `true` rules out one concept per round: after zero rounds the
-version space is the whole class, after one round it still contains the all-`false`
-concept, while after two rounds it is empty.
+all-`false` concept is still consistent, after one round it remains consistent, while
+after two rounds the version space is empty.
 The winning play therefore witnesses
 `Cslib.MachineLearning.GaleStewartLearning.learnerWins_isFinitelyDecidable` nontrivially,
 and a continuation deviating from it after the forced prefix stays winning.
@@ -38,7 +38,7 @@ round 1. -/
 private def p : ℕ → Bool × Bool := fun n =>
   if n = 0 then (false, false) else if n = 1 then (true, true) else (false, false)
 
-/-- After zero rounds, the version space is the whole concept class. -/
+/-- After zero rounds, the all-`false` concept is still consistent with the play. -/
 private theorem round0_nonempty : (VersionSpace H (fun i : Fin 0 => p i)).Nonempty := by
   refine ⟨(fun _ => false), ?_, ?_⟩
   · simp [H]
@@ -81,8 +81,8 @@ private theorem q_mem (n : ℕ)
     (hn : ∀ q, (∀ i < n, q i = p i) → q ∈ learnerWins H) : q n ∈ learnerWins H :=
   hn _ (q_agrees n)
 
-/-- Every forced prefix of the winning play has a deviating continuation that stays
-winning. -/
+/-- For a prefix length given by finite decidability, the deviating continuation is still
+winning for the learner. -/
 private theorem continuation_wins : ∃ n, q n ∈ learnerWins H := by
   obtain ⟨n, hn⟩ := learnerWins_isFinitelyDecidable H p p_mem
   exact ⟨n, q_mem n hn⟩
