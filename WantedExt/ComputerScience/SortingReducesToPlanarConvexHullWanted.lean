@@ -35,10 +35,8 @@ noncomputable def hullOutputToSorted (cyc : List (ℝ × ℝ)) : List ℝ :=
 /-- Sorting by convex hull: lift the input to the parabola, run the hull algorithm,
 rotate its cyclic output to the least-`x` vertex and project to `x`-coordinates.
 
-Cost model: one unit per list element per linear pass. Lifting scans the input once;
-locating the minimum scans the cycle twice (project then locate); rotation and
-projection scan it a constant number of further times, for `8 * xs.length` units
-beyond the hull call itself. -/
+The cost model charges `8 * xs.length` in addition to the time reported by the hull call. This is a
+stipulated overhead, not a count of operations performed by the list functions. -/
 noncomputable def sortViaHull (hullAlg : List (ℝ × ℝ) → TimeM ℕ (List (ℝ × ℝ)))
     (xs : List ℝ) : TimeM ℕ (List ℝ) :=
   let pts := xs.map fun x => (x, x ^ 2)
@@ -60,9 +58,9 @@ distinct real numbers and let `pts` lift each `x` to `(x, x ^ 2)` on the parabol
 Every lifted point is a vertex of the convex hull `K` of the lifted set. Every
 counterclockwise vertex cycle starting at the least-`x` vertex lists the points in
 strictly increasing `x`, hence projects to the sorted input; such a listing exists.
-Consequently a hull algorithm meeting the `planarConvexHull` specification in time
-`T(n)` yields, via the explicit post-processing `sortViaHull` (least-`x` rotation
-plus projection), a sorting algorithm running in time `T(n) + 8 * n`.
+If the hull call returns a valid cycle and reports cost at most `T(n)`, then `sortViaHull` returns
+the sorted input with reported cost at most `T(n) + 8 * n`. The sources describe the linear-overhead
+reduction; the constant `8` is the charge chosen here.
 
 Sources: D. G. Kirkpatrick and R. Seidel, "The ultimate planar convex hull
 algorithm?", SIAM Journal on Computing 15(1) (1986), 287–299, §1 (Shamos's
