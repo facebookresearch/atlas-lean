@@ -1,14 +1,16 @@
 # Zero patterns and the GM-MDS condition
 
-A *zero pattern* for a $k \times n$ matrix is a tuple $(Z_1, \dots, Z_k)$ of subsets of $[n]$; a matrix $M$ *attains* it if $M_{i,j} = 0$ for every $j \in Z_i$. The pattern satisfies the *GM-MDS condition* if
+A *zero pattern* for a $k \times n$ matrix is a tuple $(Z_1, \dots, Z_k)$ of subsets of $[n]$; a matrix $M$ *attains* it if $M_{i,j} = 0$ for every $j \in Z_i$, additional zeros being permitted. Let $1 \le k \le n$. Any matrix over a field $F$ that attains the pattern and generates an MDS code of dimension exactly $k$ satisfies the *GM-MDS condition*
 
 $$
 \Big|\bigcap_{i \in I} Z_i\Big| + |I| \le k \qquad \text{for every nonempty } I \subseteq [k].
 $$
 
-This condition is necessary for some generator matrix of an MDS code of dimension $k$ to attain the pattern, and it is sufficient for a generic matrix.
+Conversely, under this condition the generic matrix attaining the pattern, whose unprescribed entries are independent indeterminates over $F$ in their rational function field, generates an MDS code of dimension $k$ and minimum distance $n - k + 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear code](../linear-codes/linear-code.md)
 
