@@ -26,18 +26,6 @@ $$HE(t)=\frac{ISR(t)-IDR(t)}{ISR(t)}=1-\frac{IDR(t)}{ISR(t)}\quad\text{at times 
 
 where $\Phi_b=k_{01}C_{1b}/G_b$ and $\Phi_b^{IDR}=nI_b/G_b$ are the basal responsivities and $G_b$ is the end-test glucose. The quantities $C_{1b},V_C,V_I,I_b,G_b,\Delta G$ are taken positive and $X_0\ge0$. The first- and second-phase responsivities are $\Phi_1=X_0/\Delta G$, with $\Delta G$ the maximum glucose increment, and $\Phi_2=\beta$; $\Phi_1^{IDR}$ and $\Phi_2^{IDR}$ are defined in the same way.
 
-## Context
-
-The two models are identified simultaneously, by weighted least squares in each subject, with a common threshold $h$. The source also defines a test-averaged extraction index from the integrals of $ISR$ and $IDR$ over the test. The estimated extraction values are empirical findings for the studied subjects.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. This page covers only part of the source's model. The source calls $k_{01},k_{21},k_{12}$ transfer rate parameters, $n$ the rate constant of insulin disappearance and $m,\alpha,\beta$ (and their delivery-rate counterparts) secretion parameters, without stating their signs; the positivity used here is taken for those roles. The source describes $Y$ as tending to a value proportional to glucose above the threshold, but writes the bracket $[G(t)-h]$ without saying whether it is replaced by $0$ when $G<h$. This page therefore excludes glucose inputs that fall below $h$, rather than choosing a convention for them. The positivity of $C_{1b},V_C,V_I,I_b,G_b,\Delta G$ is taken so that $HE_b$, $\Phi_b$, $\Phi_b^{IDR}$ and $\Phi_1$ have positive denominators, and $HE(t)$ is defined here only at times with $ISR(t)>0$; the page imposes no sign on $h$.
