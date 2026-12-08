@@ -41,7 +41,8 @@ noncomputable def impulseResponse {n m k p : ℕ} (S : LTIStructure n m k p)
   S.C θ * NormedSpace.exp (t • S.A θ) * S.B θ
 
 /-- The transfer-matrix evaluation `W(s; θ) = C(θ) (sI - A(θ))⁻¹ B(θ)` at complex `s`,
-with `C(θ)`, `A(θ)` and `B(θ)` coerced to complex matrices. -/
+with `C(θ)`, `A(θ)` and `B(θ)` coerced to complex matrices (the inverse is taken to be `0` when
+`sI - A(θ)` is singular). -/
 noncomputable def transferEval {n m k p : ℕ} (S : LTIStructure n m k p)
     (θ : Fin p → ℝ) (s : ℂ) : Matrix (Fin k) (Fin m) ℂ :=
   (S.C θ).map Complex.ofReal *
@@ -56,7 +57,7 @@ at complex `s` (with `C`, `A`, `B` coerced to complex matrices):
 the impulse response is the entry-wise sum `H(t) = ∑ M_r t^r / r! ` for every real `t`;
 each Markov parameter is the entry-wise `r`-th time derivative `M_r = H^{(r)}(0)` at `0`;
 and for complex `s` with `‖s‖ > ρ(A(θ))` (the spectral radius over `ℂ`, a bound implied by
-every operator-norm bound `|s| > ‖A(θ)‖`), the transfer evaluation is the entry-wise Laurent
+every operator-norm bound `|s| > ‖A(θ)‖`, by `spectrum.spectralRadius_le_nnNorm`), the transfer evaluation is the entry-wise Laurent
 sum `W(s) = ∑ M_r s^{-(r+1)}` at infinity.
 
 Source: R. Bellman and K. J. Åström, "On structural identifiability", Mathematical Biosciences
