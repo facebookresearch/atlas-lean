@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.GlomerularFiltration
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -22,17 +23,6 @@ public import Mathlib.Topology.Defs.Basic
 namespace WantedExt.Biology.GlomerularFiltrationWanted
 
 open MeasureTheory Set
-
-/-- **Single-nephron glomerular filtration rate.** The drop in axial plasma flow `Qp`
-from the afferent (`x = 0`) to the efferent (`x = 1`) end of the capillary,
-`SNGFR = Qp 0 - Qp 1`. -/
-noncomputable def sngfr (Qp : ℝ → ℝ) : ℝ :=
-  Qp 0 - Qp 1
-
-/-- **Filtration fraction.** The share of the entering plasma flow that is filtered,
-`FF = SNGFR / Qp 0`, with division by zero giving `0`. -/
-noncomputable def filtrationFraction (Qp : ℝ → ℝ) : ℝ :=
-  sngfr Qp / Qp 0
 
 /-- **Deen–Robertson–Brenner Starling balance** (Deen, Robertson and Brenner 1972):
 parametrize an idealized glomerular capillary by dimensionless axial distance `x ∈ [0, 1]`
