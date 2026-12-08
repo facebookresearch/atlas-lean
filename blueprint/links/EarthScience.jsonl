@@ -160,7 +160,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/EarthScience/geochronology-and-stratigraphy/archaeological-science/README.md"}], "id": "af_1174cb6d45b2346723461d1d"}
 {"subject": [{"type": "generic", "uri": "../roadmap/EarthScience/geochronology-and-stratigraphy/archaeological-science/assemblage-comparison.md"}], "id": "af_7ac73947e7da8e015bc30579"}
 {"subject": [{"type": "generic", "uri": "../roadmap/EarthScience/geochronology-and-stratigraphy/archaeological-science/chronology-project.md"}], "id": "af_950a2c36412f40c3a2012f47"}
-{"subject": [{"type": "generic", "uri": "../roadmap/EarthScience/geochronology-and-stratigraphy/archaeological-science/context-graph.md"}], "id": "af_c236f43f5abf16e58488dd60", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/EarthScience/geochronology-and-stratigraphy/archaeological-science/context-graph.md"}], "id": "af_c236f43f5abf16e58488dd60", "object": [{"location": {"declaration": "WantedExt.EarthScience.context_precedence_graph"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/EarthScience/geochronology-and-stratigraphy/archaeological-science/field-records.md"}], "id": "af_49210ffa0a85c4cc48ab654b"}
 {"subject": [{"type": "generic", "uri": "../roadmap/EarthScience/geochronology-and-stratigraphy/archaeological-science/sample-dating.md"}], "id": "af_673b5595a92d79c00884407d"}
 {"subject": [{"type": "generic", "uri": "../roadmap/EarthScience/geochronology-and-stratigraphy/cosmogenic-nuclide-exposure-ages/README.md"}], "id": "af_5b968b785f6bcdef544d8179", "extensions": {"org.autoform": {"navigation": "module"}}}
