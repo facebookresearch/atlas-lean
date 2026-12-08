@@ -128,7 +128,7 @@ example : satB twoWitnesses (toPositive bits
 example (e : WordEq Bool Unit) :
     (∃ σ : Unit → List Bool, ¬e.Satisfies σ) ↔
       ∃ τ : Unit ⊕ DisequationSlot → List Bool,
-        Cslib.Logic.PL.Sat τ (e.disequationFormula bits) :=
+        Sat τ (e.disequationFormula bits) :=
   (WordEquationProposition.word_disequation_elimination bits mem_bits).1 e
 
 end Cslib.AutomatedReasoning.StringConstraints
