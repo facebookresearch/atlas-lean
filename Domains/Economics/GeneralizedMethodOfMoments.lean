@@ -39,11 +39,12 @@ namespace MathlibExt.Economics.GeneralizedMethodOfMoments
 
 /-- **GMM moment model.** A generalized method of moments (GMM) moment model: a parameter space
 $\mathrm{Theta}\subseteq\mathbb{R}^k$ ($k\ge1$), a sample space `W`, stationary ergodic observations
-$\mathrm{Wobs}(i)=X\circ T^{i}$ with `T` measure-preserving and ergodic, a jointly measurable moment
-function `g` with $m\ge k$ ($m=k$ is just-identified; $m>k$ is overidentified), integrable at every
+$\mathrm{Wobs}(i)=X\circ T^{i}$ ($i\ge0$), the orbit of a base observation $X$ under a
+measure-preserving ergodic shift `T`, a jointly measurable moment function `g` with values in
+$\mathbb{R}^m$, $m\ge k$ ($m=k$ is just-identified; $m>k$ is overidentified), integrable at every
 parameter in `Theta`, a true parameter `theta0` satisfying global identification, and random
-symmetric positive-semidefinite weighting matrices $\mathrm{wHat}(n)$ converging in probability to a
-deterministic symmetric positive-definite `wLim`. -/
+symmetric positive-semidefinite weighting matrices $\mathrm{wHat}(n)$, $n\in\mathbb{N}$, converging
+in probability to a deterministic symmetric positive-definite `wLim`. -/
 structure GMMMomentModel (W : Type*) [MeasurableSpace W] (Ω : Type*) [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] where
   /-- Number of parameters. -/
@@ -97,25 +98,29 @@ structure GMMMomentModel (W : Type*) [MeasurableSpace W] (Ω : Type*) [Measurabl
   hwHat_conv : ∀ p q,
     TendstoInMeasure μ (fun n ω => wHat n ω p q) Filter.atTop (fun _ => wLim p q)
 
-/-- **Just-identified model.** The model is just-identified when $m=k$. -/
+/-- **Just-identified model.** The model is just-identified when its number $m$ of moment
+restrictions equals its number $k$ of parameters, $m=k$. -/
 def JustIdentified {W : Type*} [MeasurableSpace W] {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (M : GMMMomentModel W Ω μ) : Prop :=
   M.m = M.k
 
-/-- **Overidentified model.** The model is overidentified when $m>k$. -/
+/-- **Overidentified model.** The model is overidentified when its number $m$ of moment restrictions
+exceeds its number $k$ of parameters, $m>k$. -/
 def Overidentified {W : Type*} [MeasurableSpace W] {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (M : GMMMomentModel W Ω μ) : Prop :=
   M.k < M.m
 
-/-- **GMM sample moment.** The sample moment vector
-$\bar g_n(\theta)=\frac{1}{n}\sum_i g(W_i,\theta)$. -/
+/-- **GMM sample moment.** For a sample size $n$ and a parameter $\theta$, the sample moment vector
+$\bar g_n(\theta)=\frac{1}{n}\sum_i g(W_i,\theta)$ of the moment function $g$ over the observations
+$W_i$, $i<n$. -/
 noncomputable def gmmSampleMoment {W : Type*} [MeasurableSpace W] {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (M : GMMMomentModel W Ω μ) (n : ℕ) (θ : Fin M.k → ℝ) (ω : Ω) : Fin M.m → ℝ :=
   (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, M.g (M.Wobs i ω) θ
 
-/-- **GMM criterion.** The GMM quadratic criterion
-$\hat Q_n(\theta)=\bar g_n(\theta)^\top\hat W_n\,\bar g_n(\theta)$. -/
+/-- **GMM criterion.** For a sample size $n$ and a parameter $\theta$, the GMM quadratic criterion
+$\hat Q_n(\theta)=\bar g_n(\theta)^\top\hat W_n\,\bar g_n(\theta)$, with $\bar g_n(\theta)$ the
+sample moment vector and $\hat W_n$ the $n$-th weighting matrix. -/
 noncomputable def gmmCriterion {W : Type*} [MeasurableSpace W] {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (M : GMMMomentModel W Ω μ) (n : ℕ) (θ : Fin M.k → ℝ) (ω : Ω) : ℝ :=
@@ -123,7 +128,7 @@ noncomputable def gmmCriterion {W : Type*} [MeasurableSpace W] {Ω : Type*}
     (Matrix.mulVec (M.wHat n ω) (gmmSampleMoment M n θ ω))
 
 /-- **GMM estimator.** A parameter `θ` is a GMM estimator at sample size `n` and outcome `ω` when
-$\theta\in\Theta$ and it minimizes the quadratic criterion over `Θ`. -/
+$\theta\in\Theta$, the parameter space, and it minimizes the quadratic criterion over $\Theta$. -/
 def IsGMMEstimator {W : Type*} [MeasurableSpace W] {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ]
     (M : GMMMomentModel W Ω μ) (n : ℕ) (ω : Ω) (θ : Fin M.k → ℝ) : Prop :=

@@ -4,9 +4,9 @@ A generalized method of moments (GMM) model identifies a finite-dimensional para
 
 A **GMM moment model** specifies:
 
-- a parameter space $\Theta \subseteq \mathbb{R}^k$ ($k \ge 1$), a sample space $\mathcal{W}$, stationary ergodic observations $W_1, W_2, \ldots$ given by $W_{i+1} = X \circ T^{i}$ ($i \ge 0$), the orbit of a random variable $X$ under a measure-preserving ergodic shift $T$ of the underlying probability space, and a moment function $g : \mathcal{W} \times \mathbb{R}^k \to \mathbb{R}^m$, defined for every parameter in $\mathbb{R}^k$, jointly measurable on $\mathcal{W} \times \Theta$ and with $g(W_i, \theta)$ integrable for every $i$ and every $\theta \in \Theta$, with $m \ge k$ ($m = k$ is just-identified; $m > k$ is overidentified);
-- a true parameter $\theta_0 \in \Theta$ satisfying **global identification**: for every $i$ and every $\theta \in \Theta$, $\mathbb{E}[g(W_i, \theta)] = 0$ if and only if $\theta = \theta_0$;
-- a sequence of random symmetric positive-semidefinite weighting matrices $\hat{W}_n \in \mathbb{R}^{m \times m}$ converging in probability, entrywise (that is, in measure), to a deterministic symmetric positive-definite matrix $W \succ 0$.
+- a parameter space $\Theta \subseteq \mathbb{R}^k$ ($k \ge 1$), a sample space $\mathcal{W}$, stationary ergodic (or i.i.d.) observations $\{W_i\}_{i=1}^{n}$, and a measurable moment function $g : \mathcal{W} \times \Theta \to \mathbb{R}^m$ with $m \ge k$ ($m = k$ is just-identified; $m > k$ is overidentified);
+- a true parameter $\theta_0 \in \Theta$ satisfying **global identification**: $\mathbb{E}[g(W_i, \theta)] = 0$ for $\theta \in \Theta$ if and only if $\theta = \theta_0$;
+- a sequence of random symmetric positive-semidefinite weighting matrices $\hat{W}_n \in \mathbb{R}^{m \times m}$ converging in probability to a deterministic symmetric positive-definite matrix $W \succ 0$.
 
 Writing the sample moment vector $\bar{g}_n(\theta) = \frac{1}{n} \sum_{i=1}^{n} g(W_i, \theta)$, the **GMM estimator** $\hat{\theta}_n$ minimizes the quadratic criterion
 
@@ -15,6 +15,14 @@ $$
 $$
 
 over $\theta \in \Theta$.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
 
 ## Sources
 
