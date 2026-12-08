@@ -23937,6 +23937,7 @@
   "MathlibExt/Probability/Statistics/WilcoxonSubsetSumMoments": {"to": "Probability/nonparametric-survival", "title": "Distribution-freeness of ranks"},
   "MathlibExt/Probability/Statistics/WishartEstimator": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
   "MathlibExt/Probability/StieltjesMeasureConstruction": {"to": "Probability/foundations", "title": "Probability measures from distribution functions"},
+  "MathlibExt/Probability/StieltjesTransform": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "MathlibExt/Probability/StochasticOrder": {"to": "Probability/correlation-inequalities", "title": "Stochastic domination and Strassen's theorem"},
   "MathlibExt/Probability/StoppedSumMaximal": {"to": "Probability/martingales", "title": "Wald's equations"},
   "MathlibExt/Probability/StrassenCoupling": {"to": "Probability/correlation-inequalities", "title": "Stochastic domination and Strassen's theorem"},
