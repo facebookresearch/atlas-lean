@@ -28,6 +28,7 @@ tests, since each finite square factors and commutes at a common stage.
 The ordinary colimit of the replacement map is therefore a stable
 trivial fibration. The derived colimit cocone is the coherent colimit
 cocone by the colimit–constant adjunction after diagram localization.
+Apply the [derived-colimit comparison for filtered direct diagrams](../spectrum-models-and-adjunctions/simplicial-symmetric-compactness/ordinary-filtered-symmetric-spectrum-colimit-is-derived.md) to this cocone.
 
 Replace the strict diagram values functorially by stable fibrant
 spectra. Their filtered colimit is still an Ω-spectrum with Kan levels:
@@ -39,6 +40,7 @@ is its level zero by enriched free/evaluation. The same finite lifting
 argument in the Kan–Quillen model identifies the level-zero colimit
 with a filtered colimit of spaces. Cofinality now gives the full
 mapping-space comparison for the original index, so the sphere is compact.
+The [sphere compactness theorem](../spectrum-models-and-adjunctions/simplicial-symmetric-compactness/sphere-is-compact-in-the-chosen-spectrum-localization.md) records this full mapping-space calculation.
 
 The free-spectrum product and HSS's equivalence $F_1S^1\to F_0S^0$
 make circle smash invertible, with inverse smash by $F_1S^0$.
@@ -70,6 +72,7 @@ the circle inverse therefore identify the quotient with $\Sigma^{r-n}\mathbb S$.
 Rotating the cofiber sequence gives a sphere-cell attachment. Finally, compactness makes the identity
 of $X$ factor, up to homotopy, through one finite subcomplex. This gives
 the required retraction without invoking point-set compactness.
+The [generating-cell cofiber calculation](../spectrum-models-and-adjunctions/simplicial-symmetric-compactness/generating-cell-attachment-homotopy-cofiber.md) and [finite-stage factorization](../spectrum-models-and-adjunctions/simplicial-symmetric-compactness/compact-spectrum-retract-of-a-finite-generating-cell-spectrum.md) give the two model-specific steps of this converse.
 
 ## Depends on
 
@@ -78,6 +81,11 @@ the required retraction without invoking point-set compactness.
 
 ## Proof depends on
 
+- [Ordinary filtered symmetric-spectrum colimits are derived](../spectrum-models-and-adjunctions/simplicial-symmetric-compactness/ordinary-filtered-symmetric-spectrum-colimit-is-derived.md)
+- [The sphere is compact in the chosen spectrum localization](../spectrum-models-and-adjunctions/simplicial-symmetric-compactness/sphere-is-compact-in-the-chosen-spectrum-localization.md)
+- [The chosen symmetric-spectrum localization is stable](../spectrum-models-and-adjunctions/simplicial-symmetric-compactness/chosen-symmetric-spectrum-localization-is-stable.md)
+- [The homotopy cofiber of a generating cell attachment](../spectrum-models-and-adjunctions/simplicial-symmetric-compactness/generating-cell-attachment-homotopy-cofiber.md)
+- [A compact spectrum retracts onto finite generating cells](../spectrum-models-and-adjunctions/simplicial-symmetric-compactness/compact-spectrum-retract-of-a-finite-generating-cell-spectrum.md)
 - [The stable model structure on symmetric sphere spectra](../stable-structure/homotopy-groups-and-t-structures/symmetric-sphere-stable-model-structure.md)
 - [Free evaluation adjunction](../../../not-yet-classified/free/free-evaluation-adjunction-2.md)
 - [The smash product of spectra](../smash-product-of-spectra.md)
