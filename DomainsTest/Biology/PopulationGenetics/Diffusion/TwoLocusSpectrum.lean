@@ -9,7 +9,6 @@ module
 
 import Domains.Biology.PopulationGenetics.Diffusion.TwoLocusSpectrum
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 
 /-!
