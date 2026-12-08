@@ -50,10 +50,13 @@ Both clauses include `T = 0`; the refinement includes `m = 1` and zero-bit block
 makes the output space nonempty. Statistical distance uses the measurable-set supremum
 convention of `totalVariationDist`, and fresh independent retries use `firstSuccessLaw`.
 
-Source: ATLAS, *Capped block rejection sampling from fair bits*; D. E. Knuth,
-*The Art of Computer Programming, Volume 2: Seminumerical Algorithms*, third edition,
-Addison-Wesley, 1997; D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*,
-version 0.6, 2023. -/
+Source: ATLAS, *Capped block rejection sampling from fair bits*, for the capped statement.
+
+Source: D. E. Knuth, *The Art of Computer Programming, Volume 2: Seminumerical Algorithms*,
+third edition, Addison-Wesley, 1997, for background on random sampling.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6,
+2023, for background on statistical distance. -/
 theorem_wanted totalVariationDist_cappedBlockRejection_le :
     (∀ (S : Type*) [Fintype S] [MeasurableSpace S] [MeasurableSingletonClass S]
       (μ : Measure S) [IsProbabilityMeasure μ] (k : ℕ) (A : Finset (Fin k → Bool))
