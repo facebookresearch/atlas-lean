@@ -19,11 +19,13 @@ $$rJ(p) = \bar\mu(p) - w(p) + \Sigma(p)\, J''(p) - \delta J(p).$$
 
 *Nash sharing* is the rule $\beta J(p) = (1 - \beta)\, [W(p) - U]$. A match separates when the belief falls to a threshold $\underline p$ at which $J(\underline p) = 0$ and $J'(\underline p+) = 0$ (value matching and smooth pasting).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real functions and a diffusion; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
