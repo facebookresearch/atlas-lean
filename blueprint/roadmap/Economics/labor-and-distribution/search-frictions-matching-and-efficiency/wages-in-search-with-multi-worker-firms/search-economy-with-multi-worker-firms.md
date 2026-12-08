@@ -22,11 +22,13 @@ $$n^{-(1 - \varphi)/\varphi} \int_0^n \nu^{(1 - \varphi)/\varphi}\, y'(\nu; z)\,
 
 as $n \to 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model is stated directly; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
