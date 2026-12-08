@@ -191651,6 +191651,8 @@
 "WantedExt.Biology.SingleClassHBDWanted.stateMass": "77301ae0366460f7",
 "WantedExt.Biology.SingleClassHBDWanted.tractLaw": "0d6621626768cce5",
 "WantedExt.Biology.SingleClassHBDWanted.transition": "2f07675b5ef6912e",
+"WantedExt.Biology.SingleInputStructuralControllabilityWanted.HasControllableRealization": "a31091e18942c827",
+"WantedExt.Biology.SingleInputStructuralControllabilityWanted.singleInput_structuralControllability": "d1e5a4d30cf11517",
 "WantedExt.Biology.SinglePeakSIRWanted.IsFeedbackSolution": "279e535d99017d33",
 "WantedExt.Biology.SinglePeakSIRWanted.contactDomain": "bbfeb28183ee94dd",
 "WantedExt.Biology.SinglePeakSIRWanted.effectiveR": "9013b3be3feca320",
