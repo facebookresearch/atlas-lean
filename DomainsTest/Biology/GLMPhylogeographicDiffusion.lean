@@ -20,7 +20,8 @@ odds; with prior `q = 1/3` it equals the posterior odds divided by the prior odd
 `q / (1 - q) = 1/2`. With predictor value `2` on the ordered pair `(0, 1)` the jump rate
 `0 → 1` is `2 * exp 2`, and a unit increase scales it by `exp 1`. On `Bool` with prior
 `q = 1/3`, the identity indicator and the trivial observation, the inclusion Bayes factor
-is `1`.
+is `1`. On `Bool × Bool` with an informative observation depending on both coordinates, the
+inclusion Bayes factor is `2`: posterior odds `1` over prior odds `1 / 2`.
 -/
 
 @[expose] public section
@@ -173,5 +174,121 @@ theorem bayesFactor_concrete :
     hδ hindep hlaw hq0 hq1 hD hDpos 0 hpos
   rw [cond_univ, hPT, hPF, qThird_coe] at h
   exact h.trans (by norm_num)
+
+/-- Product prior on `Bool × Bool`: `q = 1/3` on the first coordinate and a fair coin
+on the second. -/
+noncomputable abbrev Pprod : Measure (Bool × Bool) :=
+  (bernoulliMeasure true false qThird).prod (bernoulliMeasure true false qHalf)
+
+/-- Inclusion indicators on `Bool × Bool`: the first-coordinate projection. -/
+def δprod : Fin 1 → (Bool × Bool) → Bool := fun _ => Prod.fst
+
+/-- Informative observation on `Bool × Bool`: the first or the second coordinate is `true`. -/
+def Dinf : Set (Bool × Bool) := {ω | ω.1 = true ∨ ω.2 = true}
+
+/-- On `Bool × Bool` with prior `q = 1/3` on the first coordinate and the informative
+observation `Dinf`, which depends on both coordinates, the inclusion Bayes factor is `2`:
+the posterior inclusion odds are `1`, different from the prior odds `1 / 2`. -/
+theorem bayesFactor_informative :
+    inclusionBayesFactor Pprod (δprod 0) Dinf = 2 ∧
+    (cond Pprod Dinf).real {ω | δprod 0 ω = true} /
+      (cond Pprod Dinf).real {ω | δprod 0 ω = false} = 1 := by
+  have hFb : MeasurableSet {x : Bool | x = false} := measurableSet_singleton false
+  have hTb : MeasurableSet {x : Bool | x = true} := measurableSet_singleton true
+  have hP1F : (bernoulliMeasure true false qThird).real {x : Bool | x = false} = 2 / 3 := by
+    have h : (bernoulliMeasure true false qThird).real {x : Bool | x = false}
+        = 1 - (qThird : ℝ) :=
+      bernoulliMeasure_real_apply_of_notMem_of_mem qThird hFb (by simp) rfl
+    rw [qThird_coe] at h
+    linarith
+  have hP1T : (bernoulliMeasure true false qThird).real {x : Bool | x = true} = 1 / 3 := by
+    have h : (bernoulliMeasure true false qThird).real {x : Bool | x = true} = (qThird : ℝ) :=
+      bernoulliMeasure_real_apply_of_mem_of_notMem qThird hTb rfl (by simp)
+    rw [qThird_coe] at h
+    linarith
+  have hP2F : (bernoulliMeasure true false qHalf).real {x : Bool | x = false} = 1 / 2 := by
+    have h : (bernoulliMeasure true false qHalf).real {x : Bool | x = false}
+        = 1 - (qHalf : ℝ) :=
+      bernoulliMeasure_real_apply_of_notMem_of_mem qHalf hFb (by simp) rfl
+    rw [qHalf_coe] at h
+    linarith
+  have hP2T : (bernoulliMeasure true false qHalf).real {x : Bool | x = true} = 1 / 2 := by
+    have h : (bernoulliMeasure true false qHalf).real {x : Bool | x = true} = (qHalf : ℝ) :=
+      bernoulliMeasure_real_apply_of_mem_of_notMem qHalf hTb rfl (by simp)
+    rw [qHalf_coe] at h
+    linarith
+  have hsingF : ({false} : Set Bool) = {x | x = false} := by ext x; simp
+  have hsingT : ({true} : Set Bool) = {x | x = true} := by ext x; simp
+  have hF : {ω : Bool × Bool | δprod 0 ω = false} = {ω | ω.1 = false} := rfl
+  have hT : {ω : Bool × Bool | δprod 0 ω = true} = {ω | ω.1 = true} := rfl
+  have hD_eq : Dinf = {(false, false)}ᶜ := by
+    ext ⟨a, b⟩
+    simp only [Dinf, Set.mem_ofPred_eq, Set.mem_compl_iff, Set.mem_singleton_iff,
+      Prod.mk.injEq]
+    cases a <;> cases b <;> decide
+  have hDiF : Dinf ∩ {ω | δprod 0 ω = false} = {(false, true)} := by
+    rw [hF]
+    ext ⟨a, b⟩
+    simp only [Dinf, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_singleton_iff,
+      Prod.mk.injEq]
+    cases a <;> cases b <;> decide
+  have hDiT : Dinf ∩ {ω | δprod 0 ω = true} = {ω | ω.1 = true} := by
+    rw [hT]
+    ext ω
+    simp only [Dinf, Set.mem_inter_iff, Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨-, h1⟩
+      exact h1
+    · intro h1
+      exact ⟨Or.inl h1, h1⟩
+  have hδ : ∀ p, Measurable (δprod p) := fun p => measurable_fst
+  have hindep : iIndepFun δprod Pprod := iIndepFun.of_subsingleton
+  have hlaw : ∀ p, HasLaw (δprod p) (bernoulliMeasure true false qThird) Pprod :=
+    fun p => MeasurePreserving.hasLaw measurePreserving_fst
+  have hsing : MeasurableSet ({(false, false)} : Set (Bool × Bool)) := by
+    rw [← Set.singleton_prod_singleton]
+    exact (measurableSet_singleton false).prod (measurableSet_singleton false)
+  have hreal_sing : Pprod.real {(false, false)} = 1 / 3 := by
+    rw [← Set.singleton_prod_singleton, hsingF, measureReal_prod_prod, hP1F, hP2F]
+    norm_num
+  have hreal_univ : Pprod.real Set.univ = 1 := by simp [measureReal_def]
+  have htD : (Pprod Dinf).toReal = 2 / 3 := by
+    rw [← measureReal_def, hD_eq, measureReal_compl hsing, hreal_univ, hreal_sing]
+    norm_num
+  have htDiF : (Pprod (Dinf ∩ {ω | δprod 0 ω = false})).toReal = 1 / 3 := by
+    rw [← measureReal_def, hDiF, ← Set.singleton_prod_singleton, hsingF, hsingT,
+      measureReal_prod_prod, hP1F, hP2T]
+    norm_num
+  have htDiT : (Pprod (Dinf ∩ {ω | δprod 0 ω = true})).toReal = 1 / 3 := by
+    rw [← measureReal_def, hDiT, ← hT]
+    exact ((hlaw 0).measureReal_eq (p := fun x : Bool => x = true) hTb).trans hP1T
+  have hD : MeasurableSet Dinf := by
+    have h1 : MeasurableSet {ω : Bool × Bool | ω.1 = true} :=
+      measurable_fst (measurableSet_singleton true)
+    have h2 : MeasurableSet {ω : Bool × Bool | ω.2 = true} :=
+      measurable_snd (measurableSet_singleton true)
+    exact h1.union h2
+  have hcondF : (cond Pprod Dinf).real {ω | δprod 0 ω = false} = 1 / 2 := by
+    rw [measureReal_def, cond_apply hD, ENNReal.toReal_mul, ENNReal.toReal_inv, htD, htDiF]
+    norm_num
+  have hcondT : (cond Pprod Dinf).real {ω | δprod 0 ω = true} = 1 / 2 := by
+    rw [measureReal_def, cond_apply hD, ENNReal.toReal_mul, ENNReal.toReal_inv, htD, htDiT]
+    norm_num
+  have hq0 : (0 : ℝ) < (qThird : ℝ) := by rw [qThird_coe]; norm_num
+  have hq1 : (qThird : ℝ) < 1 := by rw [qThird_coe]; norm_num
+  have hDpos : Pprod Dinf ≠ 0 := by
+    intro hcon
+    rw [hcon, ENNReal.toReal_zero] at htD
+    norm_num at htD
+  have hpos : 0 < (cond Pprod Dinf).real {ω | δprod 0 ω = false} := by
+    rw [hcondF]
+    norm_num
+  have h := (glm_parameterization_properties.{0, 0, _} (1 : ℝ) (by norm_num) βex xex).2.2
+    Pprod δprod qThird Dinf hδ hindep hlaw hq0 hq1 hD hDpos 0 hpos
+  refine ⟨?_, ?_⟩
+  · rw [h, hcondT, hcondF, qThird_odds]
+    norm_num
+  · rw [hcondT, hcondF]
+    norm_num
 
 end DomainsTest.Biology.GLMPhylogeographicDiffusion
