@@ -1,7 +1,9 @@
 # A based continuous map $f\colon (X, x_0) \to (Y, y_0)$ induces group homomorphisms $f_*\colon \pi_n(X, x_0) \to \pi_n(Y, y_0)$, $f_*[\alpha] = [f \circ \alpha]$, functorially: $(g \circ f)_* = g_* \circ f_*$ and $(\mathrm{id})_* = \mathrm{id}$
 
 Let $n \ge 1$ and let $I = [0,1]$. Let $X, Y$ be topological spaces with points $x_0 \in X$, $y_0 \in Y$, and let $f\colon X \to Y$ be a continuous map with $f(x_0) = y_0$. For a map $\alpha\colon (I^n, \partial I^n) \to (X, x_0)$, the class $[f \circ \alpha] \in \pi_n(Y, y_0)$ depends only on the class $[\alpha] \in \pi_n(X, x_0)$. The resulting map
+
 $$f_*\colon \pi_n(X, x_0) \to \pi_n(Y, y_0), \qquad f_*[\alpha] = [f \circ \alpha],$$
+
 is a group homomorphism.
 
 These homomorphisms are functorial. If $g\colon Y \to Z$ is continuous with $g(y_0) = z_0$, then $(g \circ f)_* = g_* \circ f_*\colon \pi_n(X, x_0) \to \pi_n(Z, z_0)$. Moreover, $(\mathrm{id}_X)_*$ is the identity map of $\pi_n(X, x_0)$.

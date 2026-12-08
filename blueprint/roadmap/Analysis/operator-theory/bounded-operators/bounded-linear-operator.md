@@ -3,7 +3,9 @@
 Let $X$ and $Y$ be normed spaces over the same field $\mathbb{F} \in \{\mathbb{R}, \mathbb{C}\}$. A linear map $T\colon X \to Y$ is *bounded* if there is a constant $c \ge 0$ such that $\|Tx\| \le c\,\|x\|$ for every $x \in X$.
 
 For a bounded linear map $T$, the set $\{\|Tx\| : x \in X,\ \|x\| \le 1\}$ is nonempty and bounded above by $c$. Its supremum
+
 $$\|T\| = \sup\{\|Tx\| : x \in X,\ \|x\| \le 1\}$$
+
 is the *operator norm* of $T$. The set of all bounded linear maps $X \to Y$ is denoted $\mathcal{B}(X, Y)$.
 
 ## Expansion
