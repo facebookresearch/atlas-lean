@@ -57,13 +57,14 @@ with allele counts in `Fin 3`. Coefficients minimize squared error; they are not
 the asserted ratio. Divided coefficient formulas require nonzero within-family variation.
 
 Mendelian segregation is expressed by the joint conditional Bernoulli law of the paternal and
-maternal transmitted alleles of all siblings, given their shared parental genotypes. Its
-product form records conditional independence of transmissions. Conditional-expectation
-identities hold almost everywhere on an arbitrary probability space. Orthogonality to an
-arbitrary family-level variable is stated for the pooled sibling score. Individual
-orthogonality to a family confounder is additionally stated when transmission success
-probabilities remain Mendelian conditional on pre-segregation family information containing
-the parental genotypes. Each deviation is uncorrelated with every parental-genotype function.
+maternal transmitted alleles of all siblings, given their shared parental genotypes. Its product
+form records conditional independence of transmissions. Conditional-expectation identities hold
+almost everywhere on an arbitrary probability space. Orthogonality to an arbitrary square-integrable
+family-level variable is stated for the pooled sibling score. Individual orthogonality to a
+square-integrable family confounder, measurable with respect to pre-segregation family information
+containing the parental genotypes, is additionally stated when transmission success probabilities
+remain Mendelian conditional on that information. Each deviation is uncorrelated with every
+parental-genotype function.
 
 The causal refinement uses an additive potential-phenotype model: changing an individual's
 allele count while fixing the other inputs has direct effect `βD` per allele. Finite second
