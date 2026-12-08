@@ -55,8 +55,7 @@ example : ¬Homogeneous oneEdge := by
   have hπ0 : π • (0 : ℕ) = 0 := hedge'.1
   omega
 
-/-! ### Strict separation: `HasBoundedSubsupports` holds on `Perm ℕ × Perm ℕ` while
-`HasSubsupports` fails -/
+/-! ### `HasSubsupports` fails on `Perm ℕ × Perm ℕ` -/
 
 section GridAction
 
