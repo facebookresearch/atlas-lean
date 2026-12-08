@@ -9,7 +9,7 @@ The definition accepts any real `ε`.
 - *Setting.* `F` is a set of real-valued functions on a set of actions and `ε` a real number. A finite list of actions
   is admissible for `F` at `ε` when there is one `ε' ≥ ε` at which each of its elements is
   [`ε'`-independent](independent.md) of its predecessors, that is, not [`ε'`-dependent](dependent.md) on them.
-- *The source.* Russo and Van Roy state: "Definition 2. An action $a \in \mathcal{A}$ is $\epsilon$-dependent on actions
+- **The source's claims beyond the statement above.** Russo and Van Roy state: "Definition 2. An action $a \in \mathcal{A}$ is $\epsilon$-dependent on actions
   $\{a_1, ..., a_n\} \subseteq \mathcal{A}$ with respect to $\mathcal{F}$ if any pair of functions
   $f, \tilde f \in \mathcal{F}$ satisfying $\sqrt{\sum_{i=1}^n (f(a_i) - \tilde f(a_i))^2} \le \epsilon$ also satisfies
   $f(a) - \tilde f(a) \le \epsilon$. Further, $a$ is $\epsilon$-independent of $\{a_1, .., a_n\}$ with respect to
