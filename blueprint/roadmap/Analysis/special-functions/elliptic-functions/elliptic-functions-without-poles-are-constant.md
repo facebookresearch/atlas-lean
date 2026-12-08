@@ -10,7 +10,9 @@ on `ℂ` because the orders are nonnegative, and is `Λ`-periodic because its va
 It is therefore bounded by its values on the compact closure of a fundamental parallelogram, and constant by
 Liouville's theorem.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Elliptic functions](is-elliptic-function.md)
 

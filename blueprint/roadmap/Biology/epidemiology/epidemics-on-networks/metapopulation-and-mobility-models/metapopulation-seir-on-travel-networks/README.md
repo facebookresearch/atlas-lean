@@ -10,3 +10,9 @@ individuals along a time-varying origin-destination matrix.
 ## Sources
 
 - S. Lai, N. W. Ruktanonchai, L. Zhou et al., "Effect of non-pharmaceutical interventions to contain COVID-19 in China", *Nature* 585 (2020), <https://doi.org/10.1038/s41586-020-2293-x> (PMC7116778), Methods, "Data analysis".
+
+- [Exposures](exposures.md)
+
+- [Next State](next-state.md)
+
+- [Scaled Offspring](scaled-offspring.md)
