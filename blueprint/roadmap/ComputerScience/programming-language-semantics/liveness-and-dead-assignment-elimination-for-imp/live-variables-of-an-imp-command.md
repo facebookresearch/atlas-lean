@@ -12,7 +12,7 @@ L(\mathtt{while}\ b\ \mathtt{do}\ c, X) &= \mathrm{vars}(b) \cup X \cup L(c, X).
 \end{aligned}
 $$
 
-A variable is *dead* before $c$ relative to $X$ if it is not in $L(c, X)$. The analysis does not evaluate Boolean conditions: a variable live on entry to either branch of a conditional, or read by its condition, is live before it. 
+A variable is *dead* before $c$ relative to $X$ if it is not in $L(c, X)$. The analysis does not evaluate Boolean conditions: a variable live on entry to either branch of a conditional, or read by its condition, is live before it.
 
 ## Sources
 
