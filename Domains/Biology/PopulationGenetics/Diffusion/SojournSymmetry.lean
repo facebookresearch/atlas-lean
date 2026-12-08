@@ -22,8 +22,8 @@ and variance `x (1 - x)` (`dominanceDrift c (1 / 2)` of
 on fixation is `G*(p, x) = G(p, x) u(x) / u(p)` (`conditionalGreen`), the Green's function `G`
 times the ratio of fixation probabilities `u`. Johri et al. (2021), citing Maruyama and Kimura
 (1974), state that for semidominant mutations, conditional on fixation, the time spent in a given
-interval of allele frequency is the same for the selection coefficients `+s` and `-s`. Here this
-is the identity `G*_{-c} = G*_c`.
+interval of allele frequency is the same for the selection coefficients `+s` and `-s`, and that
+the times to fixation are the same. Here this is the identity `G*_{-c} = G*_c`.
 
 With the scale function `S_c(q) = ∫₀^q e^{-2cy} dy`, the substitution `y ↦ q - y` gives
 `S_{-c}(q) = e^{2cq} S_c(q)`, and `y ↦ 1 + q - y` gives
@@ -42,16 +42,17 @@ With the scale function `S_c(q) = ∫₀^q e^{-2cy} dy`, the substitution `y ↦
 
 The sojourn density is the analytic one of `GeneralDiffusion` (`conditionalGreen`), in units of
 `2N_e` generations; its reading as the expected time spent at each frequency by the process
-conditioned on fixation is not formalized there. Johri et al. note that the symmetry does not
-apply to partially dominant or partially recessive mutations; nothing is stated here for dominance
-`h ≠ 1/2`, where comparing `G*_{s,h}` with `G*_{-s,1-h}` at the same frequency turns on numerical
-values of integrals of `e^{-4N_e s (h y + (1 - 2h) y² / 2)}`.
+conditioned on fixation is not formalized there. For general dominance `h`, the source's
+Introduction gives Maruyama and Kimura's form, comparing `(+s, h)` with `(-s, 1 - h)`, and its
+Methods note that the symmetry does not apply to partially dominant or partially recessive
+mutations; nothing is stated here for `h ≠ 1/2`.
 
 ## References
 
 * P. Johri, B. Charlesworth, E. K. Howell, M. Lynch and J. D. Jensen, *Revisiting the notion of
   deleterious sweeps*, Genetics 219(3) (2021) iyab094, read in the version on PubMed Central
-  (PMC9101445): Introduction, and Methods, section "Reduction in diversity due to a single sweep".
+  (PMC9101445): Abstract, Introduction, and Methods, section "Reduction in diversity due to a
+  single sweep".
 * T. Maruyama and M. Kimura, *A note on the speed of gene frequency changes in reverse directions
   in a finite population*, Evolution 28 (1974) 161–163, as cited there.
 -/
@@ -193,7 +194,7 @@ private theorem conditionalGreen_one_right (b : ℝ → ℝ) (p : ℝ) :
     conditionalGreen b (fun x => x * (1 - x)) p 1 = 0 := by
   simp [conditionalGreen, greenFunction]
 
-/-- **Conditional sojourn-time symmetry of beneficial and deleterious fixations.** Consider the
+/-- **Equal sojourn times of semidominant beneficial and deleterious fixations.** Consider the
 diffusion approximation of a diploid, randomly mating Wright–Fisher population of effective size
 $N_e > 1/2$, and a new autosomal semidominant mutation whose genotypes with zero, one and two
 copies have relative fitnesses $1$, $1 + s/2$, $1 + s$. In units of $2N_e$ generations its
@@ -211,9 +212,9 @@ to fixation $\int_0^1 t_s(x)\,dx$ and $\int_0^1 t_{-s}(x)\,dx$ are equal.
 
 Source: P. Johri, B. Charlesworth, E. K. Howell, M. Lynch and J. D. Jensen, "Revisiting the
 notion of deleterious sweeps", Genetics 219(3) (2021) iyab094, read in the version on PubMed
-Central (PMC9101445) (Methods, section "Reduction in diversity due to a single sweep"), which
-states the symmetry citing T. Maruyama and M. Kimura, Evolution 28 (1974) 161–163; the equality
-of the mean times to fixation is derived here. -/
+Central (PMC9101445): the symmetry of the sojourn times (Methods, section "Reduction in diversity
+due to a single sweep"), citing T. Maruyama and M. Kimura, Evolution 28 (1974) 161–163, and the
+equality of the times to fixation (Abstract). -/
 theorem sojourn_symmetry_semidominant {Ne : ℝ} (hNe : 1 < 2 * Ne) (s : ℝ) :
     (∀ x ∈ Ioo (0 : ℝ) 1,
       conditionalGreen (dominanceDrift (Ne * -s) (1 / 2)) (fun x => x * (1 - x)) (1 / (2 * Ne))
