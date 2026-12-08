@@ -1,6 +1,9 @@
 # Verma–Pearl characterization of Markov equivalence
 
-For two acyclic directed graphs on the same finite vertex set, given by parent sets, the graphs have the same adjacencies and the same v-structures if and only if they have the same d-separation relations: for all vertex sets $X, Y, Z$, $X$ and $Y$ are d-separated by $Z$ in one graph exactly when they are in the other.
+Two acyclic parent-set structures on the
+same finite vertex set have the same adjacencies and v-structures if and only if they have the same
+d-separation relations for all vertex sets (structural form of Verma–Pearl, Theorem 1,
+arXiv:1304.1108).
 
 ## Sources
 
