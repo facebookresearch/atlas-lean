@@ -26,7 +26,8 @@ import Mathlib.Tactic.NormNum
 
 namespace MathlibExt.Combinatorics.ErdosProblem180Wanted
 
-/-! Source record `UM-00001978-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-180`),
+CC BY 4.0. -/
 
 
 /-- A finite simple graph on the vertex type `Fin vertNum`, given by a symmetric, loopless,

@@ -18,7 +18,8 @@ namespace MathlibExt.Combinatorics.PerfectlyMSymmetricPermutationsWanted
 /-!
 # Perfectly m-symmetric permutations
 
-Source record `AMR-030-0034`.
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-030-0034`), CC BY 4.0.
 
 Clause inventory from [AMR-030-0034] (Cooper - Combinatorial Problems I Like (2020 snapshot), Permutations, source-order bullet 34, https://people.math.sc.edu/cooper/combprob.html):
 
