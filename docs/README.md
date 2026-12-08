@@ -9,8 +9,9 @@ into detail.
 
 - [github-workflows.md](github-workflows.md): the automatic GitHub workflows,
   in plain words.
-- [atlas-workflows.md](atlas-workflows.md): diagrams of how authors,
-  reviewers and fleet managers hand work to one another.
+- [atlas-workflows.md](atlas-workflows.md): the diagrams of how work moves:
+  one for the life of a pull request, from pick to merge, and one for running
+  many agents.
 - [scaling.md](scaling.md): what has limited how fast ATLAS grows, and what
   helps.
 - [glossary.md](glossary.md): the words used in this repository, in plain

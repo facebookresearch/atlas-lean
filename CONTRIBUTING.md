@@ -2,6 +2,8 @@
 
 We want to make contributing to this project as easy and transparent as
 possible.
+[How work moves through ATLAS](docs/atlas-workflows.md) draws the life of a
+pull request, from pick to merge, in one diagram.
 
 ## Ways to help
 

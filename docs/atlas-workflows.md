@@ -27,7 +27,7 @@ merge queue all refer to one exact head.
 | [atlas-orchestrate-fleet](../.agents/skills/atlas-orchestrate-fleet/SKILL.md) | Orchestrator | run many agents across machines, with one manager per machine | atlas-manage-machine |
 | [atlas-manage-machine](../.agents/skills/atlas-manage-machine/SKILL.md) | Machine manager | run the agents on one machine of a fleet | author and reviewer agents |
 
-Three ideas hold in every journey:
+Three ideas hold throughout:
 
 - **One owner per PR.** One author normally sees a PR from its claim until it
   merges or closes, and one claimed reviewer reviews each new head. Neither
@@ -39,44 +39,52 @@ Three ideas hold in every journey:
   upstream `main` (for a review, on the PR's base branch), never as the branch
   being worked on changes it.
 
-## Journey 1: an author's pull request
+## The life of a pull request
 
-*Figure 1. From pick to merge. The work is a Lean PR or a graph PR; graph-sync
-batches follow on `main`.*
+*Figure 1. From pick to merge: who acts at each step. The work is a Lean PR or
+a graph PR; graph-sync batches follow on `main`.*
 
 ```mermaid
 flowchart TD
-  pick["1  Pick<br/>next_task.py --json, keep the category"]
-  claim["2  Claim with a draft PR<br/>Tasks: af_… or Nodes: … line"]
-  leanpr["3  Lean PR<br/>Graph: and Place: lines<br/>fixes linked pages it restates<br/>leaves new pages to the batch"]
-  graphpr["3  Graph PR (atlas-graph-pr)<br/>held to the graph rules<br/>syncs its own declarations<br/>names its issue"]
-  handin["4  Hand in: mark ready<br/>self-review, scripts/check.sh, PR template"]
-  review["5  Independent review<br/>all required approvals on this commit"]
-  queue["6  Queue this exact commit<br/>preflight READY is the normal route, no push while queued"]
-  merged["7  Merged into main<br/>the author stays until here"]
-  batch["Graph-sync batch<br/>a separate PR on main<br/>pages, digests, placements"]
-  site["Website<br/>rebuilt from main<br/>on a schedule"]
-  pick --> claim
-  claim -->|"formalization task"| leanpr
-  claim -->|"phase: graph task"| graphpr
-  leanpr --> handin
-  graphpr --> handin
-  handin --> review
-  review -->|"change requested: fix, push a new commit"| review
-  review -->|"all required approvals"| queue
+  subgraph sgauthor["Author: atlas-solve-issue, atlas-graph-pr"]
+    pick["1  Pick<br/>next_task.py --json, keep the category"]
+    claim["2  Claim with a draft PR<br/>Tasks: af_… or Nodes: … line"]
+    work["3  Work from upstream main<br/>a Lean PR or a graph PR"]
+    handin["4  Hand in<br/>self-review, scripts/check.sh,<br/>PR template, mark ready"]
+    fix["Fix and push a new head<br/>reply to each finding"]
+  end
+  subgraph sgreview["Reviewer: atlas-review-pr"]
+    rclaim["5  Claim the review with a comment<br/>an earlier claim wins"]
+    rev["6  Review the exact head<br/>against REVIEWING.md"]
+    verdict{"Verdict"}
+  end
+  subgraph sgqueue["GitHub: checks and merge queue, atlas-merge-queue"]
+    checks["Required checks<br/>on every head"]
+    queue["7  Queue this exact head<br/>preflight READY; never push while queued"]
+    merged["8  Merged into main<br/>author and reviewer stay until here"]
+  end
+  subgraph sgmain["On main"]
+    batch["Graph-sync batch<br/>a separate PR every one or two hours:<br/>pages, digests, placements"]
+    site["Website<br/>rebuilt from main every six hours"]
+  end
+  pick --> claim --> work --> handin
+  handin --> checks
+  handin --> rclaim --> rev --> verdict
+  verdict -->|"change requested"| fix
+  fix -->|"new head"| rev
+  verdict -->|"all required approvals on this head"| queue
+  checks --> queue
   queue -->|"infrastructure failure: queue again unchanged"| queue
-  queue -->|"removed, fix needed: new commit, review again"| review
+  queue -->|"removed, fix needed"| fix
   queue --> merged
   merged -->|"new Lean"| batch
-  batch --> site
+  batch -->|"merged like any PR"| site
   classDef cauthor fill:#e8f0fb,stroke:#4a78b5,color:#1d2733
-  class pick,claim,leanpr,handin cauthor
-  classDef cgraph fill:#e6f4ea,stroke:#3c8a58,color:#1d2733
-  class graphpr cgraph
+  class pick,claim,work,handin,fix cauthor
   classDef creview fill:#f0eafa,stroke:#7656b0,color:#1d2733
-  class review creview
+  class rclaim,rev,verdict creview
   classDef cqueue fill:#fdf2de,stroke:#b9831f,color:#1d2733
-  class queue cqueue
+  class checks,queue cqueue
   classDef cdone fill:#e3f1e6,stroke:#2f7a46,color:#1d2733
   class merged cdone
   classDef cbatch fill:#eef1f4,stroke:#6b7684,color:#1d2733
@@ -98,19 +106,39 @@ In words:
    wrote it, run `scripts/check.sh` and the focused checks, and fill in the PR
    template with what you ran and what you could not run. Then mark the PR
    ready. Your own review is not an approval.
-5. **Get it approved.** Act at once on each review, comment, failed check and
-   conflict, and reply to each finding when you push its fix. Each push makes a
-   new head, which needs all its required approvals again.
-6. **Queue** the head once that exact commit has all its required approvals, as
-   atlas-merge-queue says. Queueing needs write access: without it, say so on
-   the PR, and a reviewer who approved that head queues it if it can, a
-   maintainer otherwise or where the rules ask for one. Never push while the PR
-   is queued. If the queue removes it, find out why. After an infrastructure
-   failure, such as a lost runner or a GitHub server error, queue it again
-   unchanged; otherwise fix it, which makes a new head that needs review and its
-   approvals again, then queue it again.
-7. **Stay with it** until it merges or closes, woken by its GitHub notifications
-   and looking at it at least once an hour.
+5. **Claim the review.** A free reviewer promptly claims a ready PR that
+   neither it nor whoever runs it authored or committed to, with a comment
+   saying it reviews it until it merges. It skips a PR another reviewer has
+   claimed, unless step 1 of
+   [atlas-review-pr](../.agents/skills/atlas-review-pr/SKILL.md) allows a
+   second review; if a claim made before its own wins, it withdraws and hands
+   over its open findings.
+6. **Review and fix.** The reviewer reviews the exact head against
+   REVIEWING.md: the whole diff, each changed statement clause by clause, and
+   what a Lean PR carries for the graph, each finding with a file, a line, its
+   evidence and a fix. It posts one verdict, ending `Verdict: change requested`
+   or `Verdict: approved` (from a maintainer's or code owner's account, as
+   atlas-review-pr's step 3 says). The author acts at once on each review,
+   comment, failed check and conflict, and replies to each finding when it
+   pushes the fix. Each push makes a new head, which the reviewer reviews at
+   once and which needs all its required approvals again.
+7. **Queue** the head once that exact commit has all its required approvals, as
+   atlas-merge-queue says. The author queues it; queueing needs write access:
+   without it, the author says so on the PR, and a reviewer who approved that
+   head queues it if it can, a maintainer otherwise or where the rules ask for
+   one. Never push while the PR is queued. If the queue removes it, find out
+   why. After an infrastructure failure, such as a lost runner or a GitHub
+   server error, queue it again unchanged; otherwise fix it, which makes a new
+   head that needs review and its approvals again, then queue it again.
+8. **Stay with it.** Author and reviewer each stay until the PR merges or
+   closes, woken by its GitHub notifications and looking at it at least once an
+   hour; the reviewer works on nothing else meanwhile.
+
+A **graph-sync batch** is reviewed by running `python3 scripts/graph_batch.py
+verify` on its exact head, from an up-to-date checkout of `main`, and reading
+what it prints rather than the description. Commits with `Graph-sync-base:` or
+`Graph-sync-through:` trailers make a PR a batch, whatever its description
+says.
 
 | | Lean PR | Graph PR | Graph-sync batch |
 | --- | --- | --- | --- |
@@ -122,76 +150,6 @@ In words:
 A PR that changes both Lean and pages, beyond those coupled fixes, is a graph PR
 in full: split it when you can ([Lean pull requests and graph pull
 requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
-
-## Journey 2: a reviewer's loop
-
-*Figure 2. Claim (or add an allowed extra review), review every head, hand over
-to the queue.*
-
-```mermaid
-flowchart TD
-  free["Free reviewer<br/>a PR ready for review, not its own"]
-  claimed{"Claimed by<br/>another reviewer?"}
-  exc["Exception applies?<br/>a second review was asked for,<br/>or the head needs an approval<br/>no claimed reviewer can give"]
-  skip["Skip it"]
-  claimit["Claim with a comment<br/>covers later heads, an earlier claim wins:<br/>withdraw and hand over findings"]
-  rev["Review the exact head<br/>whole diff, clause by clause,<br/>file, line, evidence, fix"]
-  verdict{"Verdict"}
-  handoff["Queue handover<br/>all required approvals on this commit: the author<br/>queues, else the approving reviewer or a maintainer"]
-  done["Merged"]
-  free --> claimed
-  claimed -->|"yes"| exc
-  claimed -->|"no"| claimit
-  exc -->|"yes"| claimit
-  exc -->|"no"| skip
-  claimit --> rev
-  rev --> verdict
-  verdict -->|"change requested: the author pushes a new commit"| rev
-  verdict -->|"approved"| handoff
-  handoff -->|"infrastructure failure: queued again unchanged"| handoff
-  handoff -->|"removed and fixed: review the new commit at once"| rev
-  handoff --> done
-  classDef creview fill:#f0eafa,stroke:#7656b0,color:#1d2733
-  class free,claimed,claimit,rev,verdict creview
-  classDef cbatch fill:#eef1f4,stroke:#6b7684,color:#1d2733
-  class exc,skip cbatch
-  classDef cqueue fill:#fdf2de,stroke:#b9831f,color:#1d2733
-  class handoff cqueue
-  classDef cdone fill:#e3f1e6,stroke:#2f7a46,color:#1d2733
-  class done cdone
-```
-
-In words:
-
-1. **Claim.** When you are free, promptly claim a PR that is ready for review
-   and that neither you nor whoever runs you authored or committed to. Comment
-   that you review it until it merges, or post a review that ends with a
-   verdict. Read the comments and reviews first, and skip a PR that another
-   reviewer has claimed, unless whoever runs you asks for a second review, or
-   the head needs an approval that would count from you and from no reviewer
-   with a claim, such as a code owner's: then claim it too.
-2. **Withdraw if you were second.** If a claim made before yours wins, withdraw,
-   and hand over your open findings in a comment.
-3. **Review the exact head** against REVIEWING.md: the whole diff, each changed
-   statement clause by clause, and what a Lean PR carries for the graph. Each
-   finding names a file and a line, with its evidence and a fix.
-4. **Post one verdict:** Request changes, ending `Verdict: change requested`, or
-   Approve, ending `Verdict: approved`. An agent reviewing from a maintainer's
-   or code owner's account says so in the review, and where the rules ask for
-   that person's own approval it posts its verdict as a Comment review, leaving
-   the decision to that person. Review each new head as soon as it is pushed. If
-   you or whoever runs you commits to the PR, stop reviewing it and say so.
-5. **Hand over to the queue.** Once the exact head has all the approvals that
-   CONTRIBUTING.md requires, its author queues it. If the author cannot and you
-   approved that head, queue it if you can; otherwise, or where the rules ask
-   for a maintainer, leave it to one. Dequeue it only when whoever runs you
-   asks. If the queue removes it and a fix is pushed, review the new head at
-   once.
-6. **Review a graph-sync batch** by running `python3 scripts/graph_batch.py
-   verify` on its exact head, from an up-to-date checkout of `main`, and reading
-   what it prints rather than the description. Commits with `Graph-sync-base:`
-   or `Graph-sync-through:` trailers make a PR a batch, whatever its description
-   says.
 
 **Queue essentials**
 ([atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md)). `main`
@@ -205,9 +163,9 @@ PRs merge](../CONTRIBUTING.md#how-prs-merge). Never push to a queued PR. Only
 the active author of a PR that is known to be bad, or someone specifically asked
 to by whoever runs them, takes it out of the queue.
 
-## Journey 3: running many agents
+## Running many agents
 
-*Figure 3. Two different modes: a fleet with one manager per machine, or
+*Figure 2. Two different modes: a fleet with one manager per machine, or
 AutoformBot's worker loop.*
 
 ```mermaid
