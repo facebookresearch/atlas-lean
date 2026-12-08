@@ -9,3 +9,5 @@ Foundational pinned upstream references include [`Mathlib/AlgebraicGeometry/Proj
 - [Stable curves and the Deligne–Mumford compactification](stable-curves-and-deligne-mumford/README.md)
 - [The tautological ring $R^*(\overline{\mathcal{M}}_{g,n})$](tautological-ring/README.md)
 - [Intersection numbers and the Witten–Kontsevich theorem](witten-kontsevich-and-kdv/README.md)
+- [Hurwitz numbers, the ELSV formula, and topological recursion](hurwitz-and-topological-recursion/README.md)
+- [Cohomological field theories and Frobenius manifolds](cohfts-and-frobenius-manifolds/README.md)
