@@ -22,7 +22,7 @@ open WantedExt.Biology.Epidemiology.SemiDiscreteSISStrongOrderWanted (schemeX sc
 
 /-- **Almost-sure exponential extinction of the semi-discrete stochastic SIS scheme.**
 With the source's parameter conditions `K, β, γ, σ > 0`, `b ≥ 0` and `I₀ ∈ (0, K)`, assume
-the stochastic reproduction number is below one, `σ² ≤ β / K²`, and `σ² K² ≤ b + γ`.
+the stochastic reproduction number `β / (b + γ) - σ² K² / (2 (b + γ))` is below one, `σ² ≤ β / K²`, and `σ² K² ≤ b + γ`.
 For every fixed step size `0 < Δ < 1`, almost surely
 `limsup_{n → ∞} log Ŷ_n / (n Δ) ≤ β - b - γ - σ² K² / 2 < 0`, where
 `Ŷ_n = schemeY K (schemeX B K β b γ σ I₀ Δ) n`.
@@ -30,7 +30,6 @@ The limsup bound is expressed by eventual bounds for every positive `ε`, allowi
 equal to negative infinity. Since `Δ > 0`, `n → ∞` is equivalent to `n Δ → ∞`.
 For the scaled incidence `β I² / K`, the deterministic reproduction number is
 `β / (b + γ)`; this corrects the extra factor `K` in the source's reproduction-number formula.
-The rate agrees with the exact-process bound quoted from Gray et al. in Theorem 2.
 
 Source: Y. Kiouvrekis and I. S. Stamatiou, "Domain preserving and strongly converging
 explicit scheme for the stochastic SIS epidemic model", Journal of Computational and Applied
