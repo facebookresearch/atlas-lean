@@ -22,21 +22,23 @@ namespace WantedExt.Biology.EntrainmentMapWanted
 
 open scoped Topology ContDiff
 
-/-- Hours after light onset, represented in `[0, 24)`. -/
+/-- **Phase in hours after light onset.** Hours after light onset, represented in `[0, 24)`. -/
 noncomputable def phaseHours (x : AddCircle (24 : ℝ)) : ℝ :=
   letI : Fact (0 < (24 : ℝ)) := ⟨by norm_num⟩
   (AddCircle.equivIco (24 : ℝ) 0 x).val
 
-/-- Ideal `N : (24 - N)` light–dark cycle; zero denotes darkness and one denotes light. -/
+/-- **Rectangular light–dark cycle.** Ideal `N : (24 - N)` light–dark cycle; zero denotes
+darkness and one denotes light. -/
 noncomputable def rectangularLight (N t : ℝ) : ℝ :=
   if phaseHours (t : AddCircle (24 : ℝ)) < N then 1 else 0
 
-/-- A smooth, 24-hour periodic, `[0,1]`-valued stimulus agreeing with the rectangular
-wave on the light plateau `[δ, N - δ]` and dark plateau `[N + δ, 24 - δ]` in canonical
-phase hours. The positive transition width satisfies `2 * δ < N` and `2 * δ < 24 - N`,
-so `0 < N < 24` and both plateaus have positive length. Light onset is referenced to
-phase zero, identified with 24; its transition window includes phases near both endpoints.
-The other transition is centered at phase `N`. No smoothing error or rate is specified. -/
+/-- **Smooth approximation of a light–dark cycle.** A smooth, 24-hour periodic, `[0,1]`-valued
+stimulus agreeing with the rectangular wave on the light plateau `[δ, N - δ]` and dark plateau
+`[N + δ, 24 - δ]` in canonical phase hours. The positive transition width satisfies
+`2 * δ < N` and `2 * δ < 24 - N`, so `0 < N < 24` and both plateaus have positive length.
+Light onset is referenced to phase zero, identified with 24; its transition window includes phases
+near both endpoints. The other transition is centered at phase `N`. No smoothing error or rate is
+specified. -/
 def IsSmoothLightDarkApproximation (N : ℝ) (f : ℝ → ℝ) : Prop :=
   ContDiff ℝ ∞ f ∧ Function.Periodic f 24 ∧
     (∀ t, f t ∈ Set.Icc (0 : ℝ) 1) ∧
@@ -46,20 +48,23 @@ def IsSmoothLightDarkApproximation (N : ℝ) (f : ℝ → ℝ) : Prop :=
       ∀ t : ℝ, phaseHours (t : AddCircle (24 : ℝ)) ∈ Set.Icc (N + δ) (24 - δ) →
         f t = rectangularLight N t
 
-/-- A crossing passes from the negative to the positive side of the oriented hyperplane. -/
+/-- **Directed crossing of a Poincaré section.** A crossing passes from the negative to the
+positive side of the oriented hyperplane. -/
 def CrossesSection {n : ℕ} (P : Set (Fin n → ℝ)) (i : Fin n) (c direction : ℝ)
     (γ : ℝ → Fin n → ℝ) (t : ℝ) : Prop :=
   γ t ∈ P ∧ ∃ δ > 0,
     (∀ s ∈ Set.Ioo (t - δ) t, direction * (γ s i - c) < 0) ∧
     ∀ s ∈ Set.Ioo t (t + δ), 0 < direction * (γ s i - c)
 
-/-- The next crossing in the chosen direction occurs after a positive elapsed time. -/
+/-- **First return to a Poincaré section.** The next crossing in the chosen direction occurs
+after a positive elapsed time. -/
 def IsFirstReturn {n : ℕ} (P : Set (Fin n → ℝ)) (i : Fin n) (c direction : ℝ)
     (γ : ℝ → Fin n → ℝ) (τ : ℝ) : Prop :=
   0 < τ ∧ CrossesSection P i c direction γ τ ∧
     ∀ s ∈ Set.Ioo 0 τ, ¬ CrossesSection P i c direction γ s
 
-/-- Fixed-point stability is measured in a local real lift, including at the phase seam. -/
+/-- **Stable fixed point of a circle map.** Fixed-point stability is measured in a local real
+lift, including at the phase seam. -/
 def StableFixedPoint (piMap : AddCircle (24 : ℝ) → AddCircle (24 : ℝ))
     (x : AddCircle (24 : ℝ)) : Prop :=
   Function.IsFixedPt piMap x ∧ ∃ (a d : ℝ) (p : ℝ → ℝ),

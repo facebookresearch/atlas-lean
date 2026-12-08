@@ -1,4 +1,4 @@
-# Free products of groups without generalized torsion have no generalized torsion
+# Kopytov–Medvedev question on generalized torsion in free products, as a statement
 
 For every
 family of groups $(G_i)_{i \in I}$ none of which contains a generalized torsion element (an element
