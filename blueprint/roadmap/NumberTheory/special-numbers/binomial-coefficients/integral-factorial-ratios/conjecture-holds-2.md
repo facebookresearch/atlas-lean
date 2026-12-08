@@ -1,4 +1,4 @@
-# Erdős Problem 729 holds: smooth denominators of $n!/(a!\,b!)$
+# Erdős Problem 729, as a statement
 
 For every real number $C > 0$ there is a natural number $K \ge 3$
 such that there are infinitely many triples $(a, b, n)$ of positive integers with
