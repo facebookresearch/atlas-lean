@@ -28,14 +28,6 @@ $$
 \text{maximize }\mu(f)\ \text{ over } f\in\mathbb R^N\quad\text{subject to}\quad \gamma^{\mathsf T}f=1,\qquad f\odot\tau(f)\ge0,\qquad Mf\ge0 .
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 *Meaning of the constraints.* In flux fractions, mass conservation becomes $Mf=b$, independent of $\mu$; the density constraint $\sum_ib^i=1$ becomes the surface flux balance $\gamma^{\mathsf T}f=1$, which involves only transport reactions; $f\odot\tau(f)=p/(\mu\rho)\ge0$ and $Mf=b\ge0$ express nonnegative protein and reactant concentrations. The total protein mass fraction $b^a=M^a_rf_r$ equals $\mu f^{\mathsf T}\tau(f)$, which is how the growth function arises. A nonzero flux fraction must have the sign of its turnover time, so reaction directions are outputs, not inputs. The [correspondence with balanced growth states](balanced-growth-states-correspond-to-feasible-flux-fractions.md) is proved separately.
