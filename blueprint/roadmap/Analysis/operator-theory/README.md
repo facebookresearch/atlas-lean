@@ -17,3 +17,4 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Pseudodifferential calculus and $L^2$ positivity estimates](pseudodifferential-calculus/README.md)
 - [Elliptic pseudodifferential operators and Fredholm index](elliptic-pseudodifferential-operators/README.md)
 - [Fourier integral operators and propagation of singularities](fourier-integral-operators/README.md)
+- [Semiclassical analysis, Weyl law, quantum ergodicity, and scattering resonances](semiclassical-analysis/README.md)
