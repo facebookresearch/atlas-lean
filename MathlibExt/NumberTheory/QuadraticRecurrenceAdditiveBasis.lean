@@ -246,7 +246,7 @@ private theorem eventually_complement_not_mem (a : ℕ) :
   filter_upwards [he, hp] with i he hp hi
   exact (hp.trans (norm_quadraticPhase_lt hi)).not_gt he
 
-/-- **Negative answer to Erdős Problem 1147.** For some positive irrational `α`,
+/-- **Negation of Erdős Problem 1147, as a statement.** For some positive irrational `α`,
 `quadraticRecurrenceSet α` is not an asymptotic additive basis of order `2`.
 
 Source: J. Konieczny, *Sets of recurrence as bases for the positive integers*,

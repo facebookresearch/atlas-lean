@@ -25,7 +25,7 @@ namespace MathlibExt.Combinatorics.BlumenthalMinimaxAngleErdosProblem504Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #504, https://www.erdosproblems.com/504 (status
-SOLVED). UnsolvedMath record UM-30006907 (`EP-504`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006907 (`EP-504`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The angle is taken at the middle point `y`. The values follow Sendov's paper as reviewed in zbMATH
 (Zbl 0853.52009). erdosproblems.com/504 prints the lower branch as `π(1 - 1/(2n - 1))`, a misprint
