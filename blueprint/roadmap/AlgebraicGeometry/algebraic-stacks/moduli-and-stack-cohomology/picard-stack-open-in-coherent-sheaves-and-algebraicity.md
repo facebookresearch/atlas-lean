@@ -8,7 +8,7 @@ Let $S$ be a scheme and let $f \colon X \to B$ be a flat, proper, finitely prese
 
 1. (**Openness in $\mathcal{C}oh_{X/B}$**) The natural inclusion $1$-morphism $\mathcal{P}ic_{X/B} \to \mathcal{C}oh_{X/B}$ is representable by open immersions (`Tag 0D03`).
 2. (**Algebraicity of the Picard stack**) Consequently, $\mathcal{P}ic_{X/B}$ is an algebraic stack (`Tag 0D04`).
-3. (**Representability of the Picard space**) If in addition $\mathcal{O}_T \to f_{T,*} \mathcal{O}_{X_T}$ is an isomorphism for every $B$-scheme $T$ (cohomologically flat in dimension $0$), then the Picard functor $\mathrm{Pic}_{X/B}$ is representable by an algebraic space over $B$ (`Tag 0D2C`).
+3. (**Representability of the Picard space**) If in addition $\mathcal{O}_T \to f_{T,*} \mathcal{O}_{X_T}$ is an isomorphism for every $B$-scheme $T$, then the Picard functor $\mathrm{Pic}_{X/B}$ is representable by an algebraic space over $B$ (`Tag 0D2C`).
 
 ## Depends on
 
