@@ -86,19 +86,47 @@ private def ordinaryCocone : PushoutCocone (F.map f) (F.map g) :=
 private abbrev ordinaryMediator : F.obj P ⟶ F.obj B :=
   (forgetToCommAlgCat_pushoutWeilIsColimit f g).desc ordinaryCocone
 
+private abbrev ordinaryLeft : B.carrier →ₐ[ℚ] B.carrier := AlgHom.id ℚ B.carrier
+private abbrev ordinaryRight : A.carrier →ₐ[ℚ] B.carrier := (F.map f).hom
+private abbrev tensorLift : T.carrier →ₐ[ℚ] B.carrier :=
+  Algebra.TensorProduct.lift ordinaryLeft ordinaryRight (fun _ _ ↦ Commute.all _ _)
+private abbrev quotientMap := Ideal.Quotient.mkₐ ℚ (pushoutRelations f g)
+
+private theorem literalQuotient_read
+    (kills : ∀ a : T.carrier, a ∈ pushoutRelations f g → tensorLift a = 0) (z : T.carrier) :
+    Ideal.Quotient.liftₐ (pushoutRelations f g) tensorLift kills (quotientMap z) = tensorLift z :=
+  (Ideal.Quotient.liftₐ_apply (pushoutRelations f g) tensorLift kills (quotientMap z)).trans
+    (Ideal.Quotient.lift_mk (pushoutRelations f g) (tensorLift : T.carrier →+* B.carrier) kills)
+
+private theorem ordinaryMediator_mk (z : T.carrier) :
+    ordinaryMediator.hom (quotientMap z) = tensorLift z := by
+  have hc : ordinaryLeft.comp (F.map f).hom = ordinaryRight.comp (F.map g).hom :=
+    congrArg CommAlgCat.Hom.hom ordinaryCocone.condition
+  change quotientMediator f g ordinaryLeft ordinaryRight hc (quotientMap z) = tensorLift z
+  unfold quotientMediator
+  exact literalQuotient_read _ z
+
 /-- The ordinary mediator sends the right representative to the actual first left direction. -/
 example : coords (ordinaryMediator.hom ((F.map (pushoutWeilInr f g)).hom epsilon)) = (0, 1, 0) := by
-  have h : F.map (pushoutWeilInr f g) ≫ ordinaryMediator = F.map f :=
-    (forgetToCommAlgCat_pushoutWeilIsColimit f g).fac ordinaryCocone WalkingSpan.right
-  exact (congrArg coords (DFunLike.congr_fun (congrArg CommAlgCat.Hom.hom h) epsilon)).trans
-    first_read
+  let z : T.carrier := (1 : B.carrier) ⊗ₜ[ℚ] epsilon
+  change coords (ordinaryMediator.hom (quotientMap z)) = _
+  have h : tensorLift z = ordinaryRight epsilon :=
+    (Algebra.TensorProduct.lift_tmul ordinaryLeft ordinaryRight
+      (fun _ _ ↦ Commute.all _ _) 1 epsilon).trans
+      ((congrArg (fun a : B.carrier ↦ a * ordinaryRight epsilon)
+        (map_one ordinaryLeft)).trans (one_mul _))
+  exact (congrArg coords ((ordinaryMediator_mk z).trans h)).trans first_read
 
 /-- The other left direction survives, independently of the relation on the first. -/
 example :
     coords (ordinaryMediator.hom ((F.map (pushoutWeilInl f g)).hom supplied)) = (2, 7, 9) := by
-  have h : F.map (pushoutWeilInl f g) ≫ ordinaryMediator = 𝟙 (F.obj B) :=
-    (forgetToCommAlgCat_pushoutWeilIsColimit f g).fac ordinaryCocone WalkingSpan.left
-  exact (congrArg coords (DFunLike.congr_fun (congrArg CommAlgCat.Hom.hom h) supplied)).trans rfl
+  let z : T.carrier := supplied ⊗ₜ[ℚ] (1 : A.carrier)
+  change coords (ordinaryMediator.hom (quotientMap z)) = _
+  have h : tensorLift z = supplied :=
+    (Algebra.TensorProduct.lift_tmul ordinaryLeft ordinaryRight
+      (fun _ _ ↦ Commute.all _ _) supplied 1).trans
+      ((congrArg (fun a : B.carrier ↦ supplied * a) (map_one ordinaryRight)).trans (mul_one _))
+  exact (congrArg coords ((ordinaryMediator_mk z).trans h)).trans rfl
 
 private local instance : HasPushout f g := ⟨⟨⟨pushoutWeilCocone f g, pushoutWeilIsColimit f g⟩⟩⟩
 private local instance : PreservesColimit (span f g) F := forgetToCommAlgCat_preservesPushout f g
