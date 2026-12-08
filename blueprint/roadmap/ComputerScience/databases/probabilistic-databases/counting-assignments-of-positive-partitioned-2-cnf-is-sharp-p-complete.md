@@ -2,10 +2,15 @@
 
 Let $X_1, \dots, X_{n_1}$ and $Y_1, \dots, Y_{n_2}$ be disjoint sets of Boolean variables and
 $E \subseteq [n_1] \times [n_2]$ a bipartite graph. The positive partitioned 2-CNF formula defined by $E$ is
-$\Phi_E = \bigwedge_{(i, j) \in E} (X_i \vee Y_j)$. The function that maps (an encoding of) $E$ to the number of
-satisfying assignments of $\Phi_E$ is $\#P$-complete.
+$\Phi_E = \bigwedge_{(i, j) \in E} (X_i \vee Y_j)$. Encode the graph by $n_1$ one bits followed by a zero,
+then $n_2$ one bits followed by a zero, then exactly $n_1n_2$ adjacency bits in row-major order,
+with a one indicating an edge. The function that maps this encoding of $E$ to the number of
+satisfying assignments of $\Phi_E$, counting all declared variables including isolated vertices,
+and returns zero on malformed bitstrings, is $\#P$-complete under polynomial-time adaptive oracle reductions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [$\#P$-complete functions](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-pcomplete.md)
 
