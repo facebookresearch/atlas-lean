@@ -30771,6 +30771,7 @@
   "WantedExt/GroupTheory/NonClosedMaximalSubgroupSLKourovka2Problem54Wanted": {"to": "GroupTheory/linear-groups/subgroups-of-linear-groups", "title": "Maximal subgroups of linear groups"},
   "WantedExt/GroupTheory/NonLocalFormationsLocalProductKourovka9Problem58Wanted": {"to": "GroupTheory/soluble-finite-groups/formations", "title": "Local formations"},
   "WantedExt/GroupTheory/NonPassableVarietyKourovka8Problem26Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Lattices of varieties of groups"},
+  "WantedExt/GroupTheory/NonabelianOrderPQWanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Applications of the Sylow theorems"},
   "WantedExt/GroupTheory/OddDegreeCharacterFieldsOWR17472Problem006Wanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Fields of values of characters"},
   "WantedExt/GroupTheory/OddIndexSolubleFactorizationKourovka8Problem48Wanted": {"to": "GroupTheory/factorized-groups", "title": "Solubility of factorized finite groups"},
   "WantedExt/GroupTheory/OddIsolatedElementCentralKourovka4Problem21Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Isolated elements of odd prime order"},
