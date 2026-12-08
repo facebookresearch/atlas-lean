@@ -18,11 +18,13 @@ For an integer $m \ge 1$, let $\omega = (\omega_1, \dots, \omega_m)$ be uniform 
 
 Non-degenerate sequences ($\liminf \operatorname{Var}(f_n) > 0$) cannot be both noise sensitive and noise stable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Noise stability](../../../Combinatorics/boolean-functions/majority-is-least-stable-conjecture/noise-stability.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Noise stability](../../../Combinatorics/boolean-functions/majority-is-least-stable-conjecture/noise-stability.md)
 
