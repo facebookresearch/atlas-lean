@@ -28694,6 +28694,7 @@
   "WantedExt/GraphTheory/SmallNonplanarSubgraphErdosProblem1018Wanted": {"to": "GraphTheory/planar-graphs-and-minors", "title": "Planar subgraphs of dense graphs"},
   "WantedExt/GraphTheory/SnortOppositionsWanted": {"to": "GameTheory/combinatorial-games", "title": "Snort"},
   "WantedExt/GraphTheory/SpectralExpanderWanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Expander graphs"},
+  "WantedExt/GraphTheory/StrictVectorChromaticNumberWanted": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Theta Sandwich and Perfect Graph Optimization"},
   "WantedExt/GraphTheory/SubdividedBookTuranErdosProblem926Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán numbers of bipartite graphs"},
   "WantedExt/GraphTheory/ThomassePathConjectureAIMCombinatoricsProblem204Wanted": {"to": "GraphTheory/directed-graphs", "title": "Directed paths and girth"},
   "WantedExt/GraphTheory/TournamentScoreSequenceWanted": {"to": "GraphTheory/directed-graphs", "title": "Tournaments and score sequences"},
