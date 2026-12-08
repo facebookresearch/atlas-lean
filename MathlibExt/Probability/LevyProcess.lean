@@ -8,17 +8,28 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Process.Adapted
 public import Mathlib.Probability.Process.Stopping
 public import Mathlib.Topology.Order.Cadlag
 
+/-!
+# Lévy processes
+
+The set of real Lévy processes on a probability space with a complete, right-continuous filtration,
+as defined by Kuznetsov, Kyprianou and Rivero, §1.1.
+-/
+
+@[expose] public section
+
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace WantedExt.Probability
+namespace MathlibExt.Probability
 
+-- The hypotheses record the source's natural enlargement of the filtration; the set does not use
+-- them.
+set_option linter.unusedVariables false in
 /-- **Real Lévy processes on a complete, right-continuous filtration.**
 
 Let $P$ be a probability measure on a measurable space $\Omega$, and let $F$ be a complete,
@@ -45,27 +56,28 @@ arXiv:1104.1280v1 (2011), https://arxiv.org/abs/1104.1280v1, §1.1.
 
 Source: K. Bichteler, *Stochastic Integration with Jumps*, Cambridge University Press, 2002,
 Definition 1.3.38 (the reference for natural enlargement cited in §1.1). -/
-public def_wanted levyProcess {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
+public def levyProcess {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (F : Filtration ℝ≥0 mΩ)
     (hcomplete : F.IsComplete P) (hright : F.IsRightContinuous) :
-    {D : Set (ℝ≥0 → Ω → ℝ) //
-      ∀ X : ℝ≥0 → Ω → ℝ, X ∈ D ↔
-        Adapted F X ∧
-        (∀ ω : Ω, IsCadlag fun t : ℝ≥0 => X t ω) ∧
-        P {ω | X 0 ω = 0} = 1 ∧
-        (∀ s t : ℝ≥0, s ≤ t →
-          Indep (MeasurableSpace.comap (fun ω : Ω => X t ω - X s ω) inferInstance)
-            (F s) P) ∧
-        (∀ s t : ℝ≥0, s ≤ t →
-          P.map (fun ω : Ω => X t ω - X s ω) = P.map (X (t - s))) ∧
-        ∀ (τ : Ω → WithTop ℝ≥0) (hτ : IsStoppingTime F τ),
-          (∀ ω, τ ω ≠ ⊤) →
-          ∀ t : ℝ≥0,
-            Indep (MeasurableSpace.comap
-                (fun ω : Ω => X ((τ ω).untopA + t) ω - X (τ ω).untopA ω)
-                inferInstance)
-              hτ.measurableSpace P ∧
-            P.map (fun ω : Ω => X ((τ ω).untopA + t) ω - X (τ ω).untopA ω) =
-              P.map (X t)}
+    Set (ℝ≥0 → Ω → ℝ) :=
+  {X | Adapted F X ∧
+    (∀ ω : Ω, IsCadlag fun t : ℝ≥0 => X t ω) ∧
+    P {ω | X 0 ω = 0} = 1 ∧
+    (∀ s t : ℝ≥0, s ≤ t →
+      Indep (MeasurableSpace.comap (fun ω : Ω => X t ω - X s ω) inferInstance)
+        (F s) P) ∧
+    (∀ s t : ℝ≥0, s ≤ t →
+      P.map (fun ω : Ω => X t ω - X s ω) = P.map (X (t - s))) ∧
+    ∀ (τ : Ω → WithTop ℝ≥0) (hτ : IsStoppingTime F τ),
+      (∀ ω, τ ω ≠ ⊤) →
+      ∀ t : ℝ≥0,
+        Indep (MeasurableSpace.comap
+            (fun ω : Ω => X ((τ ω).untopA + t) ω - X (τ ω).untopA ω)
+            inferInstance)
+          hτ.measurableSpace P ∧
+        P.map (fun ω : Ω => X ((τ ω).untopA + t) ω - X (τ ω).untopA ω) =
+          P.map (X t)}
 
-end WantedExt.Probability
+end MathlibExt.Probability
+
+end
