@@ -32,11 +32,16 @@ and a positive root of multiplicity at least `N + 1`. The estimate on
 The relationship of this Lean proof to the companion formalization cited below has not
 been established.
 
+The proof follows the source's argument with a different explicit polynomial, the centred and
+rescaled antiderivative of $(x^K - 1)^N$, in place of the source's lacunary polynomial with
+exponents $0, 1, K, \dots, K^N$.
+
 Source: Alexeev, Putterman, Sawhney, Sellke, Valiant, Short proofs in combinatorics,
 probability and number theory II, Theorem 5.1, https://arxiv.org/abs/2604.06609v1;
 plby/lean-proofs Erdos990.lean (same bytes at 1268917 and 8822f7d),
 https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/v4.29.1/ErdosProblems/Erdos990.lean;
-Erdos Problems #990, https://www.erdosproblems.com/990.
+Erdős Problems #990, https://www.erdosproblems.com/990. The source is a preprint; no published
+version is listed.
 
 Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-990`), CC BY
 4.0.
@@ -625,18 +630,16 @@ private theorem refuted_of_sparse_positive_roots
   linarith
 
 /--
-**Negation of Erdős Problem 990, as a statement.** There is no constant `C > 0` such that, for every
-complex polynomial `f` with nonzero constant and leading coefficients and all `0 ≤ a ≤ b ≤ 2π`, the
-number `countArgsInInterval f a b` of nonzero roots of `f`, counted with multiplicity, whose
-argument `normalizedArg` (taken in `[0, 2π)`) lies in the closed interval `[a, b]` differs from
-`(b - a) / (2π) * natDegree f` by at most `C * √(n * log M)`, where `n = numNonZeroCoeffs f` is the
-number of nonzero coefficients of `f`, not its degree, and `M = MParam f`.
-
-This is the negation of Erdős Problem 990 in this form, with closed intervals `[a, b]`.
+**Negation of Erdős Problem 990 (closed-interval form).** There is no constant $C > 0$ with the
+following property: for every complex polynomial $f = a_0 + a_1 x + \dots + a_d x^d$ of degree $d$
+with $a_0 \ne 0$ and $a_d \ne 0$, and all real $a, b$ with $0 \le a \le b \le 2\pi$, the number of
+nonzero roots of $f$, counted with multiplicity, whose argument in $[0, 2\pi)$ lies in $[a, b]$
+differs from $(b - a)/(2\pi)\cdot\deg f$ by at most $C\sqrt{n \log M}$, where $n$ is the number of
+nonzero coefficients of $f$ and $M = (|a_0| + \dots + |a_d|)/(|a_0||a_d|)^{1/2}$.
 
 Source: Alexeev, Putterman, Sawhney, Sellke, Valiant, Short proofs in combinatorics, probability and
-number theory II, Theorem 5.1, https://arxiv.org/abs/2604.06609v1; Erdos Problems #990,
-https://www.erdosproblems.com/990.
+number theory II, Theorem 5.1, https://arxiv.org/abs/2604.06609v1; Erdős Problems #990,
+https://www.erdosproblems.com/990. The source is a preprint; no published version is listed.
 -/
 public theorem conjecture_refuted : ¬ conjecture := by
   exact refuted_of_sparse_positive_roots sparse_positive_root_family
