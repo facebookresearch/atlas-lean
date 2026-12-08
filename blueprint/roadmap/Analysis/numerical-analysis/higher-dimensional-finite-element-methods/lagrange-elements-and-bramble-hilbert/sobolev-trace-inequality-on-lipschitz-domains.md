@@ -8,13 +8,11 @@ $$
 \|\gamma_0 u\|_{L^p(\partial D)} \le C(d, p, D) \, \|u\|_{W^{1,p}(D)} \qquad \text{for all } u \in W^{1,p}(D).
 $$
 
-On a $d$-simplex $T$ of diameter $h_T$ and inradius $\rho_T$ (shape ratio $\sigma = h_T / \rho_T$), affine scaling to the reference simplex yields for every $(d-1)$-face $F \subset \partial T$ and every $u \in W^{1,p}(T)$:
+On a $d$-simplex $T$ of diameter $h_T$ and inradius $\rho_T$ (shape ratio $\sigma = h_T / \rho_T$), for every $(d-1)$-face $F \subset \partial T$ and every $u \in W^{1,p}(T)$:
 
 $$
 \|\gamma_0 u\|_{L^p(F)} \le C(d, p, \sigma) \Bigl( h_T^{-1/p} \|u\|_{L^p(T)} + h_T^{1 - 1/p} |u|_{W^{1,p}(T)} \Bigr),
 $$
-
-derived directly from the reference-simplex trace inequality via $|F| / |\hat{F}| \le C h_T^{d-1}$, $|\det B_T| \ge c \rho_T^d$, $\|B_T\|_2 \le h_T / (2\hat{\rho})$, and $h_T / \rho_T \le \sigma$. This provides continuity of face integrals in Scott–Zhang quasi-interpolation, Raviart–Thomas normal-flux degrees of freedom on $H^1(\Omega)^d$, and residual a posteriori jump estimators.
 
 ## Depends on
 

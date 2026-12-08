@@ -16,8 +16,6 @@ $$
 \|u - I_N^C u\|_{L^2_w(-1, 1)} \le C \, N^{-s} \|u\|_{H^s_w(-1, 1)}, \qquad \|u - I_N^C u\|_{H^1_w(-1, 1)} \le C \, N^{1 - s} \|u\|_{H^s_w(-1, 1)}.
 $$
 
-The $L^2_w$ bounds reduce directly to periodic Fourier bounds under $x = \cos \theta$, while higher-order $H^\ell_w$ bounds follow from weighted Chebyshev/Jacobi derivative identities and inverse estimates. For functions analytic on an open Bernstein ellipse, geometric $L^\infty$ convergence is covered separately by the existing Chebyshev analytic interpolation bound.
-
 ## Depends on
 
 - [Chebyshev spectral differentiation matrix](chebyshev-spectral-differentiation-matrix.md)

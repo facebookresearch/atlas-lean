@@ -17,13 +17,13 @@ $$
 \|u - u_{k+1}\|_a^2 + \gamma \, \eta_{k+1}^2 \le \alpha^2 \bigl( \|u - u_k\|_a^2 + \gamma \, \eta_k^2 \bigr).
 $$
 
-2. (**Quasi-optimality**) If $\theta \in (0, \theta_*)$ (below a threshold determined by discrete reliability and estimator stability) and minimal-cardinality Dörfler marking is used, then whenever $(u, f)$ belongs to the nonlinear approximation class $\mathcal{A}_s$ of rate $s > 0$, defined by the best total error $\|u - v\|_a + \operatorname{osc}(f)$ over conforming refinements of $\mathcal{T}_0$ with $N$ more elements decaying like $N^{-s}$, the adaptive iterates satisfy
+2. (**Quasi-optimality**) If $\theta \in (0, \theta_*)$ (below the threshold $\theta_*$ in the hypotheses of Cascon–Kreuzer–Nochetto–Siebert, Theorem 5.11) and minimal-cardinality Dörfler marking is used, then whenever $(u, f)$ belongs to the nonlinear approximation class $\mathcal{A}_s$ of rate $s > 0$, defined by the best total error $\|u - v\|_a + \operatorname{osc}(f)$ over conforming refinements of $\mathcal{T}_0$ with at most $N$ elements more than $\mathcal{T}_0$ decaying like $N^{-s}$, the adaptive iterates satisfy
 
 $$
 \|u - u_k\|_a + \operatorname{osc}_k(f) \le C \, |(u, f)|_{\mathcal{A}_s} \bigl( \#\mathcal{T}_k - \#\mathcal{T}_0 \bigr)^{-s}
 $$
 
-for all $k \ge 1$, recovering optimal complexity even in the presence of corner singularities where uniform refinement degrades.
+for all $k \ge 1$.
 
 ## Depends on
 

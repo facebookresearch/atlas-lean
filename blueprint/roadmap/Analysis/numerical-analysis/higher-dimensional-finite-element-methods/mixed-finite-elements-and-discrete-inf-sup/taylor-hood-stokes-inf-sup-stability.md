@@ -14,8 +14,6 @@ $$
 \inf_{q_h \in Q_h \setminus \{0\}} \sup_{\mathbf{v}_h \in V_h \setminus \{0\}} \frac{\int_\Omega (\operatorname{div} \mathbf{v}_h) q_h\,dx}{\|\nabla \mathbf{v}_h\|_{L^2(\Omega)} \|q_h\|_{L^2(\Omega)}} \ge \beta_0.
 $$
 
-In contrast, the equal-order pair $([\mathcal{P}_1]^d, \mathcal{P}_1)$ and the low-order pair $([\mathcal{P}_1]^d, \mathcal{P}_0)$ fail uniform LBB stability and suffer spurious pressure checkerboard modes.
-
 ## Depends on
 
 - [Unisolvence and H¹-conformity of simplicial Lagrange finite elements](../lagrange-elements-and-bramble-hilbert/simplicial-lagrange-finite-elements.md)
