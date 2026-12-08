@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.Dynamics.ToggleSwitch
+public import Domains.Biology.Dynamics.ShiftedHillCircuit
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -36,40 +36,6 @@ namespace WantedExt.Biology.ShiftedHillCircuitWanted
 
 open Filter Topology
 open scoped BigOperators
-open MathlibExt.Biology.Dynamics.ToggleSwitch (hill)
-
-/-- **The shifted Hill function of a regulatory link.** The shifted Hill function with maximal
-fold change `lam`,
-threshold `x0` and Hill coefficient `n`:
-`H^S(x) = lam + (1 - lam) / (1 + (x / x0) ^ n)`, for `x ≥ 0`.
-With `lam > 1` the link is activating, with `0 ≤ lam < 1` it is inhibitory.
-The formula is total: `x / x0` uses division by zero equal to zero, and `hill`
-is `MathlibExt.Biology.Dynamics.ToggleSwitch.hill`. -/
-noncomputable def shiftedHill (lam x0 : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
-  lam + hill (1 - lam) n (x / x0)
-
-/-- **The minimal production rate of a gene.** The minimal production rate
-`m i = g i * ∏ j ∈ R i, min 1 (lam j i)` of gene `i`:
-basal rate times the per-link minima over its regulator set `R i`. -/
-noncomputable def minProduction {ι : Type*} (R : ι → Finset ι)
-    (g : ι → ℝ) (lam : ι → ι → ℝ) (i : ι) : ℝ :=
-  g i * ∏ j ∈ R i, min 1 (lam j i)
-
-/-- **The maximal production rate of a gene.** The maximal production rate
-`G i = g i * ∏ j ∈ R i, max 1 (lam j i)` of gene `i`: basal rate times the per-link saturation
-suprema over its regulator set `R i`. -/
-noncomputable def maxProduction {ι : Type*} (R : ι → Finset ι)
-    (g : ι → ℝ) (lam : ι → ι → ℝ) (i : ι) : ℝ :=
-  g i * ∏ j ∈ R i, max 1 (lam j i)
-
-/-- **The vector field of a shifted Hill circuit.** The vector field on genes `ι` with regulator
-sets `R`,
-basal production rates `g`, degradation rates `k`, fold changes `lam`, thresholds `x0`
-and Hill coefficients `n`:
-`dX i = g i * ∏ j ∈ R i, shiftedHill (lam j i) (x0 j i) (n j i) (X j) - k i * X i`. -/
-noncomputable def circuitField {ι : Type*} (R : ι → Finset ι)
-    (g k : ι → ℝ) (lam x0 : ι → ι → ℝ) (n : ι → ι → ℕ) (X : ι → ℝ) : ι → ℝ :=
-  fun i ↦ g i * ∏ j ∈ R i, shiftedHill (lam j i) (x0 j i) (n j i) (X j) - k i * X i
 
 /-- **The box of extremal production rates.** The box `B = ∏ i, [m i / k i, G i / k i]` spanned
 by the extremal production
