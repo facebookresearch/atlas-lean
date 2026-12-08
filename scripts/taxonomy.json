@@ -25850,6 +25850,7 @@
   "WantedExt/Biology/SteadyStateDataConsistencyWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Semidefinite classification of parameter regions"},
   "WantedExt/Biology/StochasticSIRBoundsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/StoichiometricFourSubspaceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Metabolic networks, molecular biophysics and model selection"},
+  "WantedExt/Biology/StrictlyPositiveEigenfunctionalWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Next-generation operator and basic reproduction number"},
   "WantedExt/Biology/StrokeVolumeWanted": {"to": "Biology/physiology/circulation", "title": "Stroke volume"},
   "WantedExt/Biology/StructureNoAdmixtureWanted": {"to": "Biology/population-structure", "title": "STRUCTURE Bayesian clustering of multilocus genotypes", "folder": "structure-bayesian-clustering"},
   "WantedExt/Biology/SuperpositionWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Early outbreak inference from simulated branching processes", "folder": "early-outbreak-inference-from-simulated-branching-processes"},
