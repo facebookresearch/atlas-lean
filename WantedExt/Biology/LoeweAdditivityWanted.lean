@@ -32,12 +32,15 @@ the segment from $(X_0(y), 0)$ to $(0, X_1(y))$; the combination index decreases
 and if it equals one at $y_L \in S$, then at $y_c \in S$ it equals, is less than, or is greater than
 one exactly when $y_c = y_L$, $y_c > y_L$, or $y_c < y_L$.
 
-For Hill curves with $0 \le E_{\min,j} < E_{\mathrm{upper},j} \le 1$, $m_j > 0$ and $h_j > 0$, on
-the shared interior range $S = (\max_j E_{\min,j}, \min_j E_{\mathrm{upper},j})$, positive doses
-attain exactly the interior range $(E_{\min,j}, E_{\mathrm{upper},j})$; and on $S$ the combination
-index is $\sum_j (x_j / m_j) ((y - E_{\min,j}) / (E_{\mathrm{upper},j} - y))^{-1/h_j}$. The Hill
-curve, its inverse, its monotonicity and the identical-agents case are `response`,
-`inverseConcentration`, `response_strictMonoOn`, `response_inverseConcentration`, `response_eq` and
+For $0 \le E_{\min,j} < E_{\mathrm{upper},j} \le 1$, $m_j > 0$ and $h_j > 0$, take the Hill curves
+$f_j(C) = E_{\min,j} + (E_{\mathrm{upper},j} - E_{\min,j})\, C^{h_j} / (m_j^{h_j} + C^{h_j})$ and
+their inverses $X_j(y) = m_j ((y - E_{\min,j}) / (E_{\mathrm{upper},j} - y))^{1/h_j}$. Then, for
+every $y$, some positive dose $C$ has $f_j(C) = y$ exactly when
+$E_{\min,j} < y < E_{\mathrm{upper},j}$; and on the shared interior range
+$S = (\max_j E_{\min,j}, \min_j E_{\mathrm{upper},j})$ the combination index is
+$\sum_j (x_j / m_j) ((y - E_{\min,j}) / (E_{\mathrm{upper},j} - y))^{-1/h_j}$. The Hill curve, its
+inverse, its monotonicity and the identical-agents case are `response`, `inverseConcentration`,
+`response_strictMonoOn`, `response_inverseConcentration`, `response_eq` and
 `loewe_additivity_consistency_condition`.
 
 Sources: B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, "Searching for drug synergy in complex
