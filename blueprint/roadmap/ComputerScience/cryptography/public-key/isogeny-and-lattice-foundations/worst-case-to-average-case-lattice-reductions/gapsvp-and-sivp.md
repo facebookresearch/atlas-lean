@@ -1,20 +1,12 @@
 # Approximate lattice problems GapSVP and SIVP
 
-For a dimension-dependent factor
-`γ` with `γ n ≥ 1`, specify the two problems on the full-rank Euclidean lattice
-`L = Submodule.span ℤ (Set.range b)` given by a real basis `b`.
+Let $\gamma:\mathbb N\to\mathbb R$ satisfy $\gamma(k)\ge 1$ for every $k$. For each $n>0$ and each real basis $b$ of Euclidean $n$-space, let $L$ be its integer span. Write $\lambda_1(L)$ for the length of a shortest nonzero lattice vector and $\lambda_n(L)$ for the least radius containing $n$ linearly independent lattice vectors.
 
-GapSVP's yes inputs satisfy `ZLattice.firstMinimum L ≤ d`; its no inputs satisfy
-`γ n * d < ZLattice.firstMinimum L`. Its promise is `gapSVPPromise`, the union of these
-sets, so the intermediate region is outside the promise. The threshold `d` ranges over
-`ℝ`. Regev, Definition 2.6, and Peikert, Definition 2.4, take `d > 0`; the sets here also
-classify nonpositive thresholds, which are not inputs of either source problem.
+For every real threshold $d$, $(b,d)$ is a YES input of GapSVP exactly when $\lambda_1(L)\le d$, and a NO input exactly when $\lambda_1(L)>\gamma(n)d$. Its promise is the union of these two sets. The acceptable SIVP outputs for $b$ are precisely the $n$-tuples of vectors in $L$ that are linearly independent over $\mathbb R$ and each have norm at most $\gamma(n)\lambda_n(L)$. They are not required to generate $L$ over $\mathbb Z$.
 
-SIVP's acceptable outputs are exactly the families of `n` lattice vectors linearly
-independent over `ℝ`, each of norm at most `γ n * ZLattice.lastMinimum L`.
-They need not be integer bases of `L`. Positive dimension is required for the page's
-shortest nonzero-vector description: the imported minima use infima, and in dimension
-zero the first minimum is zero with no nonzero vector attaining it.
+## Remarks
+
+The source's claims beyond the statement above. Regev, Definition 2.6: “An instance of $\mathrm{GapSVP}_\gamma$ is given by an $n$-dimensional lattice $L$ and a number $d>0$.” (small capitals not reproduced)
 
 ## Sources
 
