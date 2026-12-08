@@ -20,9 +20,9 @@ import Mathlib.Tactic.Ring
 
 A reversible three-state path has missing edges and a two-state mesostate with unequal exit
 rates. A directed three-state cycle has infinite entropy production and exponential singleton
-dwell times without detailed balance. Its two-state dwell density increases from zero, giving
-an unconditional antitonicity obstruction; the other obstruction implications are checked
-separately.
+dwell times without detailed balance. Its two-state dwell density increases from zero, peaks
+above its initial value, and has survival with negative curvature at zero, giving unconditional
+instances of all three obstructions.
 
 Sources: R. Shelansky, S. Abrahamsson, C. R. Brown, M. Doody, T. L. Lenstra, D. R. Larson and
 H. Boeger, "Single gene analysis in yeast suggests nonequilibrium regulatory dynamics for
@@ -176,14 +176,6 @@ private theorem irreversible_singleton (t : ℝ) (ht : 0 ≤ t) :
       normalized_π3 stationary_cycle (by decide) (by decide)
   simpa [qCycle, Fin.sum_univ_three] using (hsingle 0 rfl).2 t ht
 
-private theorem curvature_obstruction (t : ℝ) (ht : 0 ≤ t)
-    (hc : iteratedDeriv 2 (dwellSurvival qCycle π3 mesostate) t < 0) :
-    ¬IsDetailedBalance π3 qCycle ∧ 0 < entropyProduction qCycle π3 := by
-  obtain ⟨_, _, _, _, _, _, _, _, _, hob, _⟩ :=
-    dwellDensity_completelyMonotone qCycle π3 mesostate rate_cycle irreducible_cycle positive_π3
-      normalized_π3 stationary_cycle (by decide) (by decide)
-  exact hob (Or.inr (Or.inr ⟨t, ht, hc⟩))
-
 private theorem sum_mesostate (f : mesostate → ℝ) :
     ∑ i, f i = f ⟨0, by decide⟩ + f ⟨1, by decide⟩ := by
   have hu : (univ : Finset mesostate) = {⟨0, by decide⟩, ⟨1, by decide⟩} := by decide
@@ -235,6 +227,27 @@ private theorem cycle_density (t : ℝ) :
   dsimp only [Pi.add_apply, Pi.neg_apply, id_eq]
   ring
 
+private theorem cycle_curvature_at_zero :
+    iteratedDeriv 2 (dwellSurvival qCycle π3 mesostate) 0 = -1 := by
+  have hs : deriv (dwellSurvival qCycle π3 mesostate) =
+      fun s => -(s * Real.exp (-s)) := by
+    ext s
+    simpa only [dwellDensity, neg_neg] using congrArg Neg.neg (cycle_density s)
+  have hd := ((hasDerivAt_id (0 : ℝ)).mul ((hasDerivAt_id (0 : ℝ)).neg.exp)).neg
+  change HasDerivAt (fun s : ℝ => -(s * Real.exp (-s))) _ 0 at hd
+  rw [iteratedDeriv_succ, iteratedDeriv_one, hs, hd.deriv]
+  norm_num
+
+private theorem curvature_obstruction :
+    ¬IsDetailedBalance π3 qCycle ∧ 0 < entropyProduction qCycle π3 := by
+  have hc : iteratedDeriv 2 (dwellSurvival qCycle π3 mesostate) 0 < 0 := by
+    rw [cycle_curvature_at_zero]
+    norm_num
+  obtain ⟨_, _, _, _, _, _, _, _, _, hob, _⟩ :=
+    dwellDensity_completelyMonotone qCycle π3 mesostate rate_cycle irreducible_cycle positive_π3
+      normalized_π3 stationary_cycle (by decide) (by decide)
+  exact hob (Or.inr (Or.inr ⟨0, le_refl _, hc⟩))
+
 private theorem antitone_obstruction :
     0 < entropyProduction qCycle π3 := by
   have hn : ¬AntitoneOn (dwellDensity qCycle π3 mesostate) (Set.Ici 0) := by
@@ -249,10 +262,22 @@ private theorem antitone_obstruction :
       normalized_π3 stationary_cycle (by decide) (by decide)
   exact (hob (Or.inl hn)).2
 
-private theorem peak_obstruction
-    (hp : dwellDensity qCycle π3 mesostate 0 <
-      sSup (dwellDensity qCycle π3 mesostate '' Set.Ici 0)) :
+private theorem peak_obstruction :
     0 < entropyProduction qCycle π3 := by
+  have hb : BddAbove (dwellDensity qCycle π3 mesostate '' Set.Ici 0) := by
+    refine ⟨1, ?_⟩
+    rintro y ⟨t, _, rfl⟩
+    rw [cycle_density]
+    calc
+      t * Real.exp (-t) ≤ Real.exp t * Real.exp (-t) :=
+        mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp t])
+          (Real.exp_pos _).le
+      _ = 1 := by rw [← Real.exp_add]; simp
+  have hp : dwellDensity qCycle π3 mesostate 0 <
+      sSup (dwellDensity qCycle π3 mesostate '' Set.Ici 0) := by
+    apply lt_csSup_of_lt hb ⟨1, by norm_num, rfl⟩
+    rw [cycle_density, cycle_density]
+    simpa using Real.exp_pos (-1)
   obtain ⟨_, _, _, _, _, _, _, _, _, hob, _⟩ :=
     dwellDensity_completelyMonotone qCycle π3 mesostate rate_cycle irreducible_cycle positive_π3
       normalized_π3 stationary_cycle (by decide) (by decide)
