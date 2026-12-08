@@ -16,13 +16,13 @@ $$\widehat{R}_0 = \frac{k}{n - k}, \qquad 0 \le k < n,$$
 
 with $\widehat{R}_0 = \infty$ when every pair transmits ($k = n$). Confidence limits for $R_0$ are the images under $q \mapsto q/(1-q)$ of exact binomial confidence limits for $q$; in particular, when $k = n$ only a finite lower limit exists, and when $k = 0$ the lower limit is $0$.
 
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-
 ## Expansion
 
 With one infective and one susceptible, the only events are infection of the susceptible (rate $R_0$) and recovery of the infective (rate $1$). The two competing exponential clocks give infection first with probability $R_0/(R_0 + 1)$; once the infective has recovered nothing further can happen, so this is the final-state probability $p_{0,0}(\infty)$ of the differential-difference (Kolmogorov) equations of the stochastic general epidemic started from one susceptible and one infective. The binomial model follows from independence of the pairs, and invariance of maximum likelihood under the reparametrization $R_0 = q/(1-q)$ gives $\widehat{R}_0$. The relation depends on the experimental design (air flow, exchange rate, inoculation dose), so values of $R_0$ are comparable only within a design.
+
+Statement prerequisites:
+
+- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 
