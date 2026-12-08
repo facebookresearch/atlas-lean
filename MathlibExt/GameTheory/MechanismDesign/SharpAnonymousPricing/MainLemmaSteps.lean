@@ -16,11 +16,12 @@ public import MathlibExt.GameTheory.MechanismDesign.EqualRevenueMerge
 
 /-! # Main Lemma 1 steps at the level of instances
 
-JQ Lemma 6 and Step I, stated for finite independent instances of regular laws given by their
-revenue curves: the transformed instance earns no more at any anonymous price `p > 1`
-(Lemma 6) or `p > 0` (Step I). With `tailorLaw` (Lemma 2) these are the AP-feasibility halves of
-the reductions; the objective halves are the virtual-law and endpoint-mass identities
-(`virtualQuantile_chop`, `chop_zero_add_addTail_zero`, `virtualQuantile_equalRevenue`). -/
+For the chop step, under the curve-shape hypotheses and the secant bound
+`r(a) - r(0) ≤ a(1 + r₀)`, the transformed instance earns no more at each price `p > 1`.
+Merging nonnegative equal-revenue scales earns no more at each `p > 0`. With `tailorLaw`
+(Lemma 2) these are the AP-feasibility halves of the reductions; the objective halves are
+the virtual-law and endpoint-mass identities (`virtualQuantile_chop`,
+`chop_zero_add_addTail_zero`, `virtualQuantile_equalRevenue`). -/
 
 open MeasureTheory Set
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
@@ -59,14 +60,15 @@ lemma apRevenueAt_cons_cons {n : ℕ} (μ₀ μ₁ : Measure ℝ) (ν : Fin n �
   simp only [Fin.cons_zero, Fin.cons_succ]
   ring
 
-/-- **Instance-level AP feasibility for the chop step (Lemma 6).** Let `ν i` be probability
-measures, `r` be concave and continuous on `[0, 1]` with `r(0) ≥ 0`, `0 < a < 1`, monotone on
-`[0, a]`, linear from `(a, r(a))` to `(1, 0)`, `r₀ ≥ 0`, and `r(a) - r(0) ≤ a * (1 + r₀)`. Then
-for every price `p > 1`, replacing `(equalRevenueLaw r₀, valueLaw r)` by `(equalRevenueLaw (r₀ +
-r 0), valueLaw (chop r a))` does not increase `apRevenueAt`.
+/-- **Instance-level AP feasibility for the chop step.** Let `ν i` be probability measures, `r`
+be concave and continuous on `[0, 1]` with `r(0) ≥ 0`, `0 < a < 1`, monotone on `[0, a]`, linear
+from `(a, r(a))` to `(1, 0)`, `r₀ ≥ 0`, and `r(a) - r(0) ≤ a * (1 + r₀)`. Then for every price
+`p > 1`, replacing `(equalRevenueLaw r₀, valueLaw r)` by `(equalRevenueLaw (r₀ + r 0), valueLaw
+(chop r a))` does not increase `apRevenueAt`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, Proc. 51st STOC (2019), pp. 674–685;
-arXiv:1811.00763v1, Lemma 6 (AP-feasibility half). -/
+arXiv:1811.00763v1, §4.2, proof of Lemma 6 (sufficient condition for the AP-feasibility step;
+the stated lemma concerns the initial right derivative in a worst-case instance). -/
 theorem chop_apRevenueAt_le {n : ℕ} (ν : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)]
     {r : ℝ → ℝ} {a : ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (h0 : 0 ≤ r 0) (ha0 : 0 < a) (ha1 : a < 1) (hmono : MonotoneOn r (Icc 0 a))
@@ -91,7 +93,7 @@ satisfies `apRevenueAt (Fin.cons (equalRevenueLaw (∑ i, b i)) ν) p ≤ p * (1
 (equalRevenueLaw (b i)) p) * ∏ j, leftCDF (ν j) p)`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, Proc. 51st STOC (2019), pp. 674–685;
-arXiv:1811.00763v1, §4.1 (Main Lemma 1, Step I). -/
+arXiv:1811.00763v1, §4.2 (Main Lemma 1, Step I: Special Buyer). -/
 theorem merge_apRevenueAt_le {m n : ℕ} (b : Fin m → ℝ) (hb : ∀ i, 0 ≤ b i)
     (ν : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] {p : ℝ} (hp : 0 < p) :
     apRevenueAt (Fin.cons (equalRevenueLaw (∑ i, b i)) ν : Fin (n + 1) → Measure ℝ) p ≤
