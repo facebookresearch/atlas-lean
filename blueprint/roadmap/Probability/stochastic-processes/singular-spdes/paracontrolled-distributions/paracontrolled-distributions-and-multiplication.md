@@ -30,4 +30,4 @@ belongs to $\mathcal{C}^{\min(\alpha, \gamma, \alpha + \gamma)}$ and depends joi
 
 ## Sources
 
-- M. Gubinelli, P. Imkeller, and N. Perkowski, *Paracontrolled distributions and singular PDEs*, Forum Math. Pi 3 (2015), e6, Section 2.4, Definition 2.5 and Theorem 2.6, [Cambridge](https://doi.org/10.1017/fmp.2015.2).
+- M. Gubinelli, P. Imkeller, and N. Perkowski, *Paracontrolled distributions and singular PDEs*, Forum Math. Pi 3 (2015), e6, Section 2.2, equations (8)–(9), and Section 2.3, Lemma 2.4, [Cambridge](https://doi.org/10.1017/fmp.2015.2).
