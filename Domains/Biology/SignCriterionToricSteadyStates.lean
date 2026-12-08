@@ -20,8 +20,12 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 # Sign criterion for multistationarity of networks with toric steady states
 
 For a finite mass-action network whose complexes have a partition satisfying
-Condition 3.1 for every positive rate vector, with toric exponent matrix `A` and
-compatibility matrix `Z`, `exists_multistationarity_iff_sign_witness` shows that
+Condition 3.1 for every positive rate vector, let `A` have independent rows and
+`ker A` equal to the span of the within-block complex differences `y c' - y c`,
+and let the compatibility matrix `Z` have a positive number of columns. Assume
+the nonnegative flux cone of the stoichiometric matrix meets every coordinate
+(is not contained in any coordinate hyperplane). Then
+`exists_multistationarity_iff_sign_witness` shows that
 multistationarity with respect to `ker Zᵀ` for some rates holds exactly when
 `im Aᵀ` and `ker Zᵀ` contain nonzero vectors with identical coordinate signs,
 and gives the explicit witnesses in both directions.
@@ -104,7 +108,8 @@ private theorem log_prod_pow {s : ℕ} {x : Fin s → ℝ} (hx : ∀ i, 0 < x i)
 /-- Kernel membership as equal ratios on each Condition 3.1 block. This is the statement of
 `WantedExt.Biology.Biophysics.ToricSteadyStatesWanted.mem_ker_iff_ratios`
 (`Domains/Biology/Dynamics/ToricSteadyStates.lean`), which is `private` there, specialized to
-`Fin` types. -/
+`Fin` index types and the complex-pair rates `complexPairRates G y k` of the
+reaction network `G`. -/
 private theorem mem_ker_iff_ratios {s r m d : ℕ} {G : ReactionNetwork (Fin s) (Fin r)}
     {y : Fin m → Fin s → ℕ} {k : Fin r → ℝ}
     (b : Module.Basis (Fin d) ℝ (LinearMap.ker (sigmaMap y (complexPairRates G y k))))
@@ -148,7 +153,8 @@ private theorem mem_ker_iff_ratios {s r m d : ℕ} {G : ReactionNetwork (Fin s) 
     rw [← heq]
     exact (∑ i, a i • b i).property
 
-/-- The reaction-based mass-action field equals the complex-based one with complex-pair rates. -/
+/-- When `y` injectively enumerates exactly the complexes of `G`, the reaction-based
+mass-action field equals the complex-based one with complex-pair rates. -/
 private theorem massAction_transfer {s r m : ℕ} (G : ReactionNetwork (Fin s) (Fin r))
     (y : Fin m → Fin s → ℕ) (hy : Function.Injective y)
     (hcomplexes : Set.range y = G.complexes) (k : Fin r → ℝ) (x : Fin s → ℝ) :
@@ -576,7 +582,8 @@ private theorem pos_flux {s r : ℕ} (G : ReactionNetwork (Fin s) (Fin r))
       Finset.single_le_sum (fun i _ => hpos i) (Finset.mem_univ j)
     exact lt_of_lt_of_le hlt hle
 
-/-- A cone generator has nonnegative coefficients giving a strictly positive combination. -/
+/-- When the flux cone meets every coordinate (`hflux`), a cone generator has nonnegative
+coefficients giving a strictly positive combination. -/
 private theorem lam_exists {s r : ℕ} (G : ReactionNetwork (Fin s) (Fin r))
     (hflux : ∀ j : Fin r, ∃ v ∈ ElementaryModesWanted.fluxCone (stoichiometricMatrix G) Set.univ,
       v j ≠ 0)
@@ -584,30 +591,9 @@ private theorem lam_exists {s r : ℕ} (G : ReactionNetwork (Fin s) (Fin r))
     (hM : ∀ v : Fin r → ℝ, v ∈ ElementaryModesWanted.fluxCone (stoichiometricMatrix G) Set.univ ↔
       ∃ lam : Fin ℓ → ℝ, (∀ j, 0 ≤ lam j) ∧ M.mulVec lam = v) :
     ∃ lam : Fin ℓ → ℝ, (∀ j, 0 ≤ lam j) ∧ (∀ j, 0 < M.mulVec lam j) := by
-  obtain ⟨f, hf⟩ := Classical.skolem.mp hflux
-  have hlam : ∀ j : Fin r, ∃ lam : Fin ℓ → ℝ, (∀ k, 0 ≤ lam k) ∧ M.mulVec lam = f j := by
-    intro j
-    exact (hM (f j)).mp (hf j).1
-  obtain ⟨g, hg⟩ := Classical.skolem.mp hlam
-  refine ⟨∑ j, g j, ?_, ?_⟩
-  · intro k
-    rw [Finset.sum_apply]
-    exact Finset.sum_nonneg fun j _ => (hg j).1 k
-  · intro j
-    have hMsum : M.mulVec (∑ j, g j) = ∑ j, f j := by
-      have hmap : Matrix.mulVecLin M (∑ j, g j) = ∑ j, Matrix.mulVecLin M (g j) := by
-        simp only [map_sum]
-      have e1 : M.mulVec (∑ j, g j) = Matrix.mulVecLin M (∑ j, g j) := rfl
-      have e2 : ∀ j : Fin r, Matrix.mulVecLin M (g j) = f j := fun j => (hg j).2
-      rw [e1, hmap]
-      simp only [e2]
-    have hpos : ∀ i : Fin r, 0 ≤ (f i) j := fun i => (hf i).1.2 j (Set.mem_univ j)
-    have hlt : 0 < (f j) j := lt_of_le_of_ne (hpos j) (Ne.symm (hf j).2)
-    have hcongr := congrFun hMsum j
-    rw [hcongr, Finset.sum_apply]
-    have hle : (f j) j ≤ ∑ i, (f i) j :=
-      Finset.single_le_sum (fun i _ => hpos i) (Finset.mem_univ j)
-    exact lt_of_lt_of_le hlt hle
+  obtain ⟨v, hv, hpos⟩ := pos_flux G hflux
+  obtain ⟨lam, hlam, rfl⟩ := (hM v).mp hv
+  exact ⟨lam, hlam, hpos⟩
 
 /-- Every multistationarity witness has the explicit first-state representation. -/
 private theorem repr_of_witness {s : ℕ} {x₁ x₂ : Fin s → ℝ}
