@@ -79,7 +79,9 @@ def MaximalBlock {α V : Type*} (σ : V → List α) (w : List (α ⊕ V))
 def Fresh {α V : Type*} (e : WordEq α V) (a : α) : Prop :=
   Sum.inl a ∉ e.lhs ++ e.rhs
 
-/-- Production number `i` defines the fresh letter `Sum.inr i`. -/
+/-- A state of the recompression machine: the current equation over the original letters and the
+numbered fresh letters, the current substitution, and the list of productions, where production
+number `i` defines the fresh letter $\mathrm{Sum.inr}\ i$. -/
 structure State (α V : Type*) where
   equation : WordEq (Letter α) V
   subst : V → List (Letter α)
@@ -143,7 +145,10 @@ def Cut {α V : Type*} [DecidableEq α] (s : State α V) : State α V :=
 def Pop {α V : Type*} [DecidableEq α] (L R : Finset (Letter α))
     (s : State α V) : State α V := Expose s (fun v => PopView L R (s.subst v))
 
-/-- Scan the original word; replacement symbols are never scanned again. -/
+/-- Scan a syntactic word from left to right, replacing each occurrence of a word of `table` (the
+first match in table order) by the fresh letter $\mathrm{Sum.inr}(\mathit{offset}+i)$, where `i` is
+the index of that word in `table`; replacement symbols are never scanned again, and the
+natural-number argument bounds the number of steps. -/
 def PairScan {α V : Type*} [DecidableEq α] [DecidableEq V]
     (table : List (List (Letter α))) (offset : ℕ) :
     ℕ → List (Letter α ⊕ V) → List (Letter α ⊕ V)
@@ -155,7 +160,9 @@ def PairScan {α V : Type*} [DecidableEq α] [DecidableEq V]
         PairScan table offset fuel ((x :: xs).drop (table[i]?.getD []).length)
     | none => x :: PairScan table offset fuel xs
 
-/-- Maximal constant runs in a syntactic word; variables separate runs. -/
+/-- The letter and length of each maximal run of at least two equal letters in a syntactic word,
+from left to right; variables separate runs, and the natural-number argument bounds the number of
+steps. -/
 def BlockKeys {α V : Type*} [DecidableEq α] [DecidableEq V] :
     ℕ → List (Letter α ⊕ V) → List (Letter α × ℕ)
   | 0, _ => []
@@ -218,7 +225,10 @@ noncomputable def Round {α V : Type*} [DecidableEq α] [DecidableEq V]
     (Γ L : Finset (Letter α)) (s : State α V) : State α V :=
   Pairs L (Γ \ L) (Pop L (Γ \ L) s)
 
-/-- Both partitions use the alphabet computed after block compression. -/
+/-- One phase of recompression from `s` to `t`: cut prefixes and suffixes and compress blocks, take
+the alphabet `Γ` of the resulting equation, then twice choose $L \subseteq \Gamma$, pop with the
+partition $(L, \Gamma \setminus L)$ and compress every pair of $L \times (\Gamma \setminus L)$. Both
+partitions use the alphabet computed after block compression. -/
 def Phase {α V : Type*} [DecidableEq α] [DecidableEq V] [Fintype V]
     (s t : State α V) : Prop :=
   let b := BlockComp (Cut s)
