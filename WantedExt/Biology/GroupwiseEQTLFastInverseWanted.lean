@@ -21,8 +21,7 @@ namespace WantedExt.Biology.GroupwiseEQTLFastInverseWanted
 open scoped Matrix
 
 /-- The covariance of the group-wise eQTL latent model admits two successive Woodbury
-inversions. Here `B` maps hidden groups to genes and `W` maps confounders to genes. The model's
-independent Laplace entry priors use `ProbabilityTheory.laplaceMeasure`.
+inversions. Here `B` maps hidden groups to genes and `W` maps confounders to genes.
 
 The positive residual noise scale `σ₂` is explicit to ensure that the covariance and the
 matrices inverted below are nonsingular; no rank assumption on `B` or `W` is needed.
