@@ -429,7 +429,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA179524/Statement.lean",
-      "imported_sha256": "705ba5e8376b1ad548335989eb0185c831014f9ecfa21f7697a7aa1359257438",
+      "imported_sha256": "06e6024b9d72d66b035e287873f9d8159275bfa32ea70c44b018c6c4d99c3ff9",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA179524.splitResidueCongruence",
         "OpenConjectures.NumberTheory.OeisA179524.doubledPrimeCongruence",
@@ -484,7 +484,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA179537/Statement.lean",
-      "imported_sha256": "9e6b2af78b23f4a9af005f125dbcd8b0b05e8a7c82e43fead4cb56b635433cb7",
+      "imported_sha256": "8df6c54683e231e9c107ccf8fd4c33241a414fadf565b09951031ec662b2a00d",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA179537.splitPrimeCongruence",
         "OpenConjectures.NumberTheory.OeisA179537.inertPrimeCongruence",
@@ -537,7 +537,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA190969/Statement.lean",
-      "imported_sha256": "ae4b51f53be9b4d43c371136eba1f72c885f6364d0d85231f6315c6d925c5dc7",
+      "imported_sha256": "c2645e42912490d09d4e2cc75aa99364b7726ac3114f9a13b4cdfdf7a3ded108",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA190969.squareModulusCongruence",
         "OpenConjectures.NumberTheory.OeisA190969.cubeModulusCongruence"

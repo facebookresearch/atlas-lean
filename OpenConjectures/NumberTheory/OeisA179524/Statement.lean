@@ -57,7 +57,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.Basic
 
 namespace OpenConjectures.NumberTheory.OeisA179524
 
-/-- The integer binomial sum defining the source sequence. -/
+/-- a(n) = ∑_{k=0}^{n} (−4)^k C(n,k)² C(n−k,k)², the sequence OEIS A179524. -/
 def a (n : ℕ) : ℤ :=
   ∑ k ∈ Finset.range (n + 1),
     (-4 : ℤ) ^ k * (n.choose k : ℤ) ^ 2 * ((n - k).choose k : ℤ) ^ 2

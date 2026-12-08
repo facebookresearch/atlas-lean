@@ -57,7 +57,7 @@ public import Mathlib.Data.ZMod.Basic
 
 namespace OpenConjectures.NumberTheory.OeisA190969
 
-/-- The signed recurrence in OEIS A190969, starting at `0, 1`. -/
+/-- a(0) = 0, a(1) = 1 and a(n + 2) = 5a(n + 1) − 8a(n): the sequence OEIS A190969. -/
 def a : ℕ → ℤ
   | 0 => 0
   | 1 => 1
