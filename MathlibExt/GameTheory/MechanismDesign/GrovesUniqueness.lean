@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.TaxationPrinciple
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Pi
+import MathlibExt.GameTheory.MechanismDesign.VCGTypeDomain
 import Mathlib.Order.Interval.Set.Infinite
 import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Topology.Order.IntermediateValue
@@ -29,8 +30,11 @@ payments.
 
 ## Main statements
 
-* `exists_grovesPayment_of_isDominantStrategyIncentiveCompatible`: on the unrestricted domain,
-  for any set of alternatives, an incentive-compatible welfare maximizer charges Groves payments.
+* `exists_grovesPayment_of_isDominantStrategyIncentiveCompatible`: on the unrestricted domain, an
+  incentive-compatible welfare maximizer charges Groves payments. Its welfare-maximization
+  hypothesis forces finitely many alternatives when there is an agent
+  (`finite_of_forall_welfare_le`), so this is Nisan's corollary (i) for the domain of all
+  valuations, proved here without connectedness.
 * `isDominantStrategyIncentiveCompatible_iff_exists_eq_add`: Nisan's uniqueness of payments: on
   preconnected valuation domains with finitely many alternatives, the payments of an
   incentive-compatible mechanism are determined by its outcome rule up to terms independent of
@@ -45,8 +49,7 @@ payments.
 
 Incentive compatibility is `IsDominantStrategyIncentiveCompatible` with quasilinear utilities
 (`Taxation.quasilinearUtility`), the payments absorbed into the outcome. On the unrestricted
-domain it is `VCG.IsIncentiveCompatible`
-(`isIncentiveCompatible_iff_isDominantStrategyIncentiveCompatible`), and Groves payments are
+domain it is `VCG.IsIncentiveCompatible` (`VCG.isIncentiveCompatible_iff`), and Groves payments are
 `VCG.grovesPayment` with pivot terms `VCG.IndependentOfOwn`. A valuation domain is a set `D i` of
 real functions on the alternatives, whose elements are agent `i`'s reports.
 
@@ -85,17 +88,32 @@ open Finset VCG Taxation
 
 variable {ι A : Type*} [Fintype ι] [DecidableEq ι]
 
-omit [Fintype ι] in
--- On the unrestricted domain, `VCG.IsIncentiveCompatible` is dominant-strategy incentive
--- compatibility with quasilinear utilities.
-theorem isIncentiveCompatible_iff_isDominantStrategyIncentiveCompatible
-    {f : (ι → A → ℝ) → A} {p : (ι → A → ℝ) → ι → ℝ} :
-    IsIncentiveCompatible f p ↔
-      IsDominantStrategyIncentiveCompatible (Θ := fun _ => A → ℝ)
-        (quasilinearUtility fun _ (v : A → ℝ) => v) fun v => (f v, p v) :=
-  Iff.rfl
-
 /-! ### The unrestricted domain -/
+
+omit [DecidableEq ι] in
+-- With at least one agent, an outcome rule that maximizes the welfare at every valuation profile
+-- forces finitely many alternatives: with infinitely many, a valuation unbounded above has no
+-- welfare-maximizing alternative.
+theorem finite_of_forall_welfare_le [Nonempty ι] {f : (ι → A → ℝ) → A}
+    (hf : ∀ v a, welfare v a ≤ welfare v (f v)) : Finite A := by
+  classical
+  by_contra hA
+  have hA' : Infinite A := not_finite_iff_infinite.mp hA
+  obtain ⟨i₀⟩ := ‹Nonempty ι›
+  let e : ℕ ↪ A := Infinite.natEmbedding A
+  let u : A → ℝ := Function.extend e (fun n => (n : ℝ)) 0
+  let v : ι → A → ℝ := fun i => if i = i₀ then u else 0
+  have hw : ∀ a, welfare v a = u a := by
+    intro a
+    simp only [welfare, v]
+    rw [Finset.sum_eq_single i₀ (fun j _ hj => by simp [hj])
+      (fun h => absurd (Finset.mem_univ i₀) h)]
+    simp
+  obtain ⟨n, hn⟩ := exists_nat_gt (u (f v))
+  have h1 := hf v (e n)
+  rw [hw, hw] at h1
+  have h2 : u (e n) = n := e.injective.extend_apply _ _ n
+  linarith
 
 -- With the others' reports fixed, the payment plus the others' welfare at the outcome does not
 -- decrease when agent `i` changes its report, for an incentive-compatible welfare maximizer.
@@ -150,14 +168,16 @@ payments are Groves payments: there are terms `h i v`, each unchanged when agent
 its report, with `p v i = h i v - ∑_{j ≠ i} v j (f v)` for every profile `v` and agent `i`.
 
 Source's version: Nisan derives it from his Theorem 1.37 for valuation domains that are connected
-sets of real functions on a finite set of alternatives; here the domain is unrestricted, the set
-of alternatives is arbitrary, and the proof uses no connectedness.
+sets of real functions on a finite set of alternatives; here the domain is that of all real
+functions on the alternatives, and the proof uses no connectedness. The hypothesis that `f v`
+maximizes the welfare for every profile `v` can hold only when there are finitely many
+alternatives or no agents, as a valuation unbounded above has no welfare-maximizing alternative,
+so the statement is Nisan's for the domain of all valuations.
 
 Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in *Algorithmic
 Game Theory*, Cambridge University Press, 2007, read in the author's version, whose numbering is
-used here: §1.5.5, corollary (i) of Theorem 1.37 (p. 30); the case of an arbitrary set of
-alternatives is derived here. Nisan, §1.8, credits the result to J. Green and J.-J. Laffont,
-*Econometrica* (1977), 427–438. -/
+used here: §1.5.5, corollary (i) of Theorem 1.37 (p. 30). Nisan, §1.8, credits the result to
+J. Green and J.-J. Laffont, *Econometrica* (1977), 427–438. -/
 theorem exists_grovesPayment_of_isDominantStrategyIncentiveCompatible
     {f : (ι → A → ℝ) → A} {p : (ι → A → ℝ) → ι → ℝ}
     (hf : ∀ v a, welfare v a ≤ welfare v (f v))
@@ -180,7 +200,7 @@ theorem exists_grovesPayment_of_isIncentiveCompatible {f : (ι → A → ℝ) �
     (hic : IsIncentiveCompatible f p) :
     ∃ h : ι → (ι → A → ℝ) → ℝ, IndependentOfOwn h ∧ p = grovesPayment f h :=
   exists_grovesPayment_of_isDominantStrategyIncentiveCompatible hf
-    (isIncentiveCompatible_iff_isDominantStrategyIncentiveCompatible.1 hic)
+    (VCG.isIncentiveCompatible_iff.1 hic)
 
 /-! ### Restricted domains -/
 
@@ -221,7 +241,7 @@ theorem abs_sub_payment_sub_le {f : (∀ i, D i) → A} {p q : (∀ i, D i) → 
 
 -- A function on `[0, 1]` whose increments are bounded by `(t - s) (g t - g s)` for some `g`
 -- takes the same value at `0` and `1`.
-theorem eq_of_abs_sub_le_mul_sub {φ g : ℝ → ℝ}
+private theorem eq_of_abs_sub_le_mul_sub {φ g : ℝ → ℝ}
     (h : ∀ s t, 0 ≤ s → s ≤ t → t ≤ 1 → |φ t - φ s| ≤ (t - s) * (g t - g s)) : φ 1 = φ 0 := by
   have hC : 0 ≤ g 1 - g 0 := by
     have h01 := h 0 1 le_rfl zero_le_one le_rfl
