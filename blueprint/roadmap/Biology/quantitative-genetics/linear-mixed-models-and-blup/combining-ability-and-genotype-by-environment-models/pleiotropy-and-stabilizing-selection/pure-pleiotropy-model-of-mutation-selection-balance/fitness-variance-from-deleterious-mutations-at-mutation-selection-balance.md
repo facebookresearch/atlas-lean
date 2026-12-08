@@ -10,7 +10,9 @@ Summing over independent sites $i$ with mutation rates $u_i$ and selection coeff
 
 With additive (semidominant) effects, the average effect of the allele on fitness is $-s$, so the additive variance at frequency $x$ is $2x(1-x)s^2$. Because $q^* \ll 1$, $2q^*(1-q^*)s^2 \approx 2q^* s^2$, and substituting $q^* \approx u/s$ gives $2us$. With drift the frequency fluctuates, but for $4N_e s \gg 1$ the mean frequency is still approximately $u/s$ and the variance is approximately linear in the frequency, so the same expression holds on average. Additivity across freely recombining sites gives the sum.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The frequency $U/s$ is an equilibrium](../../../../../population-genetics/mutation-selection-balance/diploid-step-mult-fixed.md)
 

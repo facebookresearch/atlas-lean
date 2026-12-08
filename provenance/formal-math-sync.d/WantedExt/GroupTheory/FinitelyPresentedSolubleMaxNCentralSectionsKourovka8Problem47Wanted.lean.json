@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FinitelyPresentedSolubleMaxNCentralSectionsKourovka8Problem47Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "33eb4d17200f670b071fd532537fd55898258a8e8d8e1e25a7655b2f2c676912", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5917a3ff3c1cf92dcda16a44188d33aefa0beca6c8c3d3e0295b98d16e240bf3"}
+  ]
+}

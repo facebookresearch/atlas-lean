@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.SolubleTorsionLengthKourovka19Problem23Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.23 (M.
-Chiodo, R. Vyas). UnsolvedMath record UM-00701571 (`KOU-19.23`), dataset ulamai/UnsolvedMath v1.8.0.
+Chiodo, R. Vyas). UnsolvedMath record UM-00701571 (`KOU-19.23`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The stronger alternative (finitely presented) is stated, with Mathlib's `Group.IsFinitelyPresented`.
 `Tor_{i+1}(G)` is written as the normal closure of the elements with a positive power in `Tor_i(G)`,
