@@ -15,14 +15,6 @@ The page does not cover regulation, which tissues have the enzyme, or what becom
 
 Madiraju et al. (2026) state that blood glycerol can enter some cells to be phosphorylated by glycerol kinase to glycerol 3-phosphate, which then enters many pathways (section Overview of Glycerol in Whole-Body Metabolism).
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 2.7.1.30, glycerol kinase, ATP + glycerol = ADP + *sn*-glycerol 3-phosphate, <https://iubmb.qmul.ac.uk/enzyme/EC2/7/1/30.html>.
