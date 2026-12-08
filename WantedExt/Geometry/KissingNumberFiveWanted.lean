@@ -18,7 +18,7 @@ public import MathlibExt.Geometry.KissingNumberFiveFortyLeSphericalCodeMaximumFi
 The kissing number in dimension five is the supremum of the cardinalities of finite sets of
 unit vectors in `ℝ⁵` with pairwise inner products at most `1/2` for distinct vectors. The
 bound below does not assert that its endpoint is optimal. The theorem
-`forty_le_sphericalCodeMaximum_five_half` is proved in
+`MathlibExt.Geometry.SphericalCode.forty_le_sphericalCodeMaximum_five_half` is proved in
 `MathlibExt.Geometry.KissingNumberFiveFortyLeSphericalCodeMaximumFiveHalf`.
 
 ## References
