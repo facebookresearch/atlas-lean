@@ -1153,6 +1153,7 @@
   "CSLibExt/Algorithms/Lean/MDP/FixedSumStochasticGame": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Sample complexity and exploration"},
   "CSLibExt/Algorithms/Lean/Numerical/Summation": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "CSLibExt/Algorithms/Lean/Online/BinPacking": {"to": "ComputerScience/online-algorithms", "title": "Next Fit bin packing"},
+  "CSLibExt/Algorithms/Lean/Online/BinPacking/VolumeBound": {"to": "ComputerScience/online-algorithms", "title": "Bin Packing Heuristics and Online Lower Bounds"},
   "CSLibExt/Algorithms/Lean/Online/CompetitiveFramework": {"to": "ComputerScience/online-algorithms", "title": "Competitive framework"},
   "CSLibExt/Algorithms/Lean/Online/ListUpdateCompetitive": {"to": "ComputerScience/online-algorithms", "title": "List update competitive"},
   "CSLibExt/Algorithms/Lean/Online/MarkingPaging": {"to": "ComputerScience/online-algorithms", "title": "Marking paging algorithms"},
