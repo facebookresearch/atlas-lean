@@ -2347,7 +2347,6 @@
   "WantedExt/Logic/AssociativeNormalModalLogicWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/LambekCalculusWithRelevantModalityWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/LasserreGapsWanted": {"to": "Logic/proof-theory", "title": "Algebraic and semialgebraic proof systems"},
-  "WantedExt/Logic/PebblingFormulaWanted": {"to": "Logic/proof-theory", "title": "Resolution Separations and Supercritical Trade-offs"},
   "WantedExt/Logic/PolyadicCountingFiniteSatWanted": {"to": "Logic/first-order-logic", "title": "Undecidable fragments of first-order logic"},
   "WantedExt/Logic/PositiveRelevantWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Pseudo-intersection and tower numbers"},
