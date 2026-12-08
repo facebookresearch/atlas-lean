@@ -13,6 +13,8 @@
 - [Network features](feature.md)
 - [Gene of a feature](gene.md)
 - [Type of a feature](type.md)
+- [Association types](association-type.md)
+- [Association type of a pair of feature types](association-type-2.md)
 - [Feature values](feature-value.md)
 - [Abundances from total expression and ratios](eq-mul-total-expression.md)
 
