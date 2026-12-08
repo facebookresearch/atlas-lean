@@ -303,8 +303,11 @@ theorem one_le_stepUpIndex_update {c : ℕ → ℝ} (hc0 : ∀ k, 0 ≤ c k) (p 
   apply Finset.card_pos.mpr
   exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa using hc0 1⟩⟩
 
-/-- For nonnegative thresholds, if `p i` is at most the threshold at the step-up index of the
-vector with `p i` replaced by `0`, the replacement does not change the step-up index. -/
+/-- **Zeroing a p-value at most its updated step-up threshold keeps the step-up index.** For
+thresholds $c_0, c_1, \dots$ and p-values $p_1, \dots, p_m$, let $N(t) = \#\{i : p_i \le t\}$ and
+let the step-up index $k^*$ be the largest $k \le m$ with $N(c_k) \ge k$. Let all thresholds be
+nonnegative and let $k_i^*$ be the step-up index after replacing $p_i$ by $0$. If
+$p_i \le c_{k_i^*}$, then $k^* = k_i^*$. -/
 theorem stepUpIndex_update_eq {c : ℕ → ℝ} (hc0 : ∀ k, 0 ≤ c k) (p : Fin m → ℝ)
     (i : Fin m) (hpi : p i ≤ c (stepUpIndex c (Function.update p i 0))) :
     stepUpIndex c p = stepUpIndex c (Function.update p i 0) := by

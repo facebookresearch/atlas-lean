@@ -200,12 +200,10 @@ theorem bonferroniRejections_subset_bhRejections {q : ℝ} (hq : 0 ≤ q) (p : F
 
 /-! ### The clustered Lehmann p-value family -/
 
-/-- The **clustered Lehmann p-values** with null noise `U`, cluster map `c` and exponents `θ`:
-endpoint `j` reports `max (U (c j)) 0 ^ θ j`. The `k` noise variables `U` are the null
-p-values of `k` clusters; endpoints in one cluster share their noise. With `U (c j)` uniform on
-`[0, 1]` and `θ j > 0`, the p-value of `j` has the Beta(`1 / θ j`, 1) law, the Lehmann
-alternative `P(p ≤ t) = t ^ (1 / θ j)`; `θ j = 1` is the null. Truncation at `0` makes `p j` a
-monotone function of the noise; under the uniform law it only matters on a null set. -/
+/-- **Clustered Lehmann p-values.** For real noise variables $U_1, \dots, U_k$, a cluster map $c$
+and real exponents $\theta_j$, endpoint $j$ reports the Lehmann p-value
+$p_j = \max(U_{c(j)}, 0)^{\theta_j}$; endpoints of one cluster share their noise. Here $0^0 = 1$ and
+$0^t = 0$ for $t \ne 0$. -/
 noncomputable def lehmannPValue (U : Fin k → Ω → ℝ) (c : Fin m → Fin k) (θ : Fin m → ℝ) :
     Fin m → Ω → ℝ :=
   fun j ω => max (U (c j) ω) 0 ^ θ j
@@ -222,7 +220,10 @@ theorem lehmannPValue_nonneg (U : Fin k → Ω → ℝ) (c : Fin m → Fin k) (�
   Real.rpow_nonneg (le_max_right _ _) _
 
 omit [MeasurableSpace Ω] in
-/-- With exponent `1` the Lehmann p-value is the (truncated) null noise. -/
+/-- **A Lehmann p-value with exponent one is the positive part of the cluster noise.** Let
+$U_1, \dots, U_k$ be noise variables and $c$ a map from endpoints to clusters, and let endpoint $j$
+report the Lehmann p-value $p_j = \max(U_{c(j)}, 0)^{\theta_j}$ with exponent $\theta_j$. If
+$\theta_j = 1$, then $p_j = \max(U_{c(j)}, 0)$. -/
 theorem lehmannPValue_of_eq_one {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : Fin m → ℝ}
     {j : Fin m} (hj : θ j = 1) : lehmannPValue U c θ j = fun ω => max (U (c j) ω) 0 := by
   funext ω
@@ -535,10 +536,14 @@ section Identification
 
 variable [Finite 𝒳] [MeasurableSpace 𝒳] [MeasurableSingletonClass 𝒳] [IsProbabilityMeasure μ]
 
-/-- **Power in terms of the average treatment effect.** If endpoint `j` is strongly ignorable
-given `X` (with measurable, integrable potential outcomes), the power of its ATE Lehmann test at
-level `t ∈ [0, 1]` is `t ^ exp (-(κ j * E[Y₁ j - Y₀ j]))`: identification
-(`ipwContrast_observed_eq_integral`) turns the observed contrast into the ATE. -/
+/-- **Power of an average-treatment-effect Lehmann test in terms of the effect.** For endpoints with
+potential outcomes $Y_{0j}, Y_{1j}$, observed outcomes $Y_j$ equal to $Y_{1j}$ on $T$ and to
+$Y_{0j}$ off $T$, and scales $\kappa_j$, let $\theta_j = \exp(\kappa_j\Delta_j)$, where $\Delta_j$
+is the inverse-probability-weighted contrast of this $Y_j$, and $p_j = \max(U_{c(j)}, 0)^{\theta_j}$
+the ATE Lehmann p-values. If $T$ is a measurable event, $X$ is a measurable covariate with finitely
+many values (singletons measurable), endpoint $j$ is strongly ignorable given $X$ with measurable
+integrable potential outcomes, and $U_{c(j)}$ is uniform on $[0, 1]$, then
+$P(p_j \le t) = t^{\exp(-\kappa_j\mathbb{E}[Y_{1j} - Y_{0j}])}$ for $t \in [0, 1]$. -/
 theorem measure_ateLehmannPValue_observed_le (hT : MeasurableSet T) (hX : Measurable X)
     {Y₀ Y₁ : Fin m → Ω → ℝ} {c : Fin m → Fin k} {j : Fin m} (hY₀ : Measurable (Y₀ j))
     (hY₁ : Measurable (Y₁ j)) (hY₀i : Integrable (Y₀ j) μ) (hY₁i : Integrable (Y₁ j) μ)

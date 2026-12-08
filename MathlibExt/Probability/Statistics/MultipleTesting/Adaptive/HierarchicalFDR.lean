@@ -109,8 +109,8 @@ noncomputable def strictAncestors (T : Finset (Finset (Fin m))) (C : Finset (Fin
   classical
   exact T.filter fun D => C ⊂ D
 
-/-- The sibling family of `C` in `T`: the members of `T` with the same strict ancestors as `C`.
-The hypotheses of one family are tested together by BH. -/
+/-- **Sibling family of a cluster.** The sibling family of $C$ in $T$ is the set of members of $T$
+with the same strict ancestors as $C$. -/
 noncomputable def siblingFamily (T : Finset (Finset (Fin m))) (C : Finset (Fin m)) :
     Finset (Finset (Fin m)) := by
   classical
@@ -196,13 +196,18 @@ def IsTested (q : ℝ) (T : Finset (Finset (Fin m))) (p : Finset (Fin m) → ℝ
     (C : Finset (Fin m)) : Prop :=
   ∀ E ∈ strictAncestors T C, p E ≤ yekutieliLevel q T p E
 
-/-- The family `S` is tested: every member is tested (for a family of the tree, equivalently one
-member is, `isTestedFamily_siblingFamily_iff`). -/
+/-- **Tested families in Yekutieli’s procedure.** The family `S` is tested if every member is
+tested. -/
 def IsTestedFamily (q : ℝ) (T : Finset (Finset (Fin m))) (p : Finset (Fin m) → ℝ)
     (S : Finset (Finset (Fin m))) : Prop :=
   ∀ C ∈ S, IsTested q T p C
 
-/-- All members of a family have the family's BH cutoff as their level. -/
+/-- **Siblings share their level.** Let $T$ be a family of clusters with p-values $p_C$ and a level
+$q$. The sibling family of $C$ is the set of members of $T$ with the same strict ancestors as $C$,
+and Yekutieli's procedure assigns each node the Benjamini–Hochberg cutoff $qk_S/|S|$ of its own
+family $S$ ($k_S$ the BH index of the family's p-values) as its level. Let $S$ be the sibling family
+of $C$. Then for every $D \in S$, the level assigned to $D$ equals the Benjamini–Hochberg cutoff of
+$S$. -/
 theorem yekutieliLevel_of_mem {q : ℝ} {T : Finset (Finset (Fin m))} {p : Finset (Fin m) → ℝ}
     {C D : Finset (Fin m)} (hD : D ∈ siblingFamily T C) :
     yekutieliLevel q T p D = familyBHLevel q p (siblingFamily T C) := by

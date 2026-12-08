@@ -269,11 +269,15 @@ theorem irlsStep_wrss_le (β : k → ℝ) (hw : ∀ i, 0 < irlsWeights weight X 
       wrss X (irlsWeights weight X β) (workingResponse X y mean weight β) b :=
   wrss_wlsClosedForm_le (fun i => (hw i).ne') (fun i => (hw i).le) hG _ b
 
-/-- **Newton–Raphson is IRLS.** Under the canonical-link score and Hessian identities, with
-nonzero weights and an invertible weighted Gram matrix at `β`, the Newton–Raphson update equals
-the IRLS step, the closed-form weighted least-squares candidate for the working response with
-the IRLS weights; with positive weights that step is a weighted least-squares fit
-(`irlsStep_wrss_le`). -/
+/-- **Newton–Raphson is iteratively reweighted least squares.** For a design $X$, responses $y$, a
+mean function $\mu$ and a weight function $V$, write $\eta = X\beta$,
+$W(\beta) = \operatorname{diag}(V(\eta_i))$, the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, and let the IRLS step be the closed-form weighted
+least-squares candidate $(X^\top W(\beta)X)^{-1}X^\top W(\beta)z$, the solution of the weighted
+normal equations for $z$ on $X$. Suppose the score and Hessian satisfy the canonical-link identities
+$U(\beta) = X^\top(y - \mu(X\beta))$ and $H(\beta) = -X^\top W(\beta)X$. If the weights at $\beta$
+are nonzero and $X^\top W(\beta)X$ is invertible, the Newton–Raphson step
+$\beta - H(\beta)^{-1}U(\beta)$ equals the IRLS step. -/
 theorem newtonStep_eq_irlsStep {score : (k → ℝ) → k → ℝ} {hess : (k → ℝ) → Matrix k k ℝ}
     (h : IsCanonicalScoreHessian X y mean weight score hess) (β : k → ℝ)
     (hw : ∀ i, irlsWeights weight X β i ≠ 0)
@@ -286,8 +290,15 @@ theorem newtonStep_eq_irlsStep {score : (k → ℝ) → k → ℝ} {hess : (k �
   rw [irlsStep_eq β hw hG, newtonStep, h.score_eq, h.hess_eq, hinv, neg_mulVec,
     sub_neg_eq_add]
 
-/-- Newton–Raphson and IRLS generate the same iterates when the weights are nonzero and the
-weighted Gram matrix is invertible at every point. -/
+/-- **Newton–Raphson and iteratively reweighted least squares have the same iterates.** For a design
+$X$, responses $y$, a mean function $\mu$ and a weight function $V$, write $\eta = X\beta$,
+$W(\beta) = \operatorname{diag}(V(\eta_i))$, the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, and let the IRLS step be the closed-form weighted
+least-squares candidate $(X^\top W(\beta)X)^{-1}X^\top W(\beta)z$, the solution of the weighted
+normal equations for $z$ on $X$. Suppose the score and Hessian satisfy the canonical-link identities
+$U(\beta) = X^\top(y - \mu(X\beta))$ and $H(\beta) = -X^\top W(\beta)X$. If the weights are nonzero
+and $X^\top W(\beta)X$ is invertible at every $\beta$, the Newton–Raphson and IRLS iterates from any
+$\beta_0$ coincide. -/
 theorem newtonIterate_eq_irlsIterate {score : (k → ℝ) → k → ℝ}
     {hess : (k → ℝ) → Matrix k k ℝ} (h : IsCanonicalScoreHessian X y mean weight score hess)
     (hw : ∀ β i, irlsWeights weight X β i ≠ 0)
