@@ -28,14 +28,15 @@ theorem summaryAction_apply_of_injective (f : ℝ → ℝ → ℝ) (A : Set ℝ)
     (ha : a ∈ A) (hinj : Function.Injective (f θ)) : summaryAction f A θ (f θ a) = a := by
   have h : ∃ a' ∈ A, f θ a' = f θ a := ⟨a, ha, rfl⟩
   unfold summaryAction
-  rw [dif_pos h]
+  split_ifs
   exact hinj (Classical.choose_spec h).2
 
 /-- Where no action in `A` produces `y`, the summary action is `0`. -/
 example (f : ℝ → ℝ → ℝ) (A : Set ℝ) (θ y : ℝ) (h : ¬ ∃ a ∈ A, f θ a = y) :
     summaryAction f A θ y = 0 := by
   unfold summaryAction
-  rw [dif_neg h]
+  split_ifs
+  rfl
 
 /-- For an injective `f θ` and `a ∈ A`, the flow utility at `f θ a` is `u θ a x`. -/
 example (u : ℝ → ℝ → ℝ → ℝ) (f : ℝ → ℝ → ℝ) (A : Set ℝ) (θ a x : ℝ) (ha : a ∈ A)
