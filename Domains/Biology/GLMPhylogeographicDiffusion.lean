@@ -35,10 +35,10 @@ priors, and the inclusion Bayes factor compares posterior to prior inclusion odd
 * `WantedExt.Biology.GLMPhylogeographicDiffusionWanted.glm_parameterization_properties`: for
   `μ > 0` the scaled generator is a rate matrix with strictly positive jump rates and zero row
   sums, and a unit increase of an included predictor scales the jump rate of that ordered pair
-  `i ≠ j` by `exp (β p)`; under independent Bernoulli(`q`) inclusion priors with `0 < q < 1`, a
-  measurable observed event of positive probability, and positive posterior exclusion
-  probability, the inclusion likelihood ratio equals posterior inclusion odds divided by
-  `q / (1 - q)`.
+  `i ≠ j` by `exp (β p)`; under measurable inclusion indicators with independent
+  Bernoulli(`q`) laws, `0 < q < 1`, a measurable observed event of positive probability, and
+  positive posterior exclusion probability, the inclusion likelihood ratio equals posterior
+  inclusion odds divided by `q / (1 - q)`.
 
 ## References
 
