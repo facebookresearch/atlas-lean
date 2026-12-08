@@ -67,9 +67,11 @@ theorem binaryRelativeEntropy_eq_top_iff (q p : unitInterval) :
     unitInterval.symm_eq_zero]
   tauto
 
-/-- Where the binary relative entropy is finite, it is the usual two-term formula in nats.
-The `ofReal` applies to the whole sum, not its summands, which can be negative. A zero
-numerator contributes zero, including at matching endpoints. -/
+/-- Where the binary relative entropy is finite, that is, when $p = 0 \to q = 0$ and
+$p = 1 \to q = 1$, it is the two-term formula in nats: `ENNReal.ofReal` of
+$q \log(q/p) + (1 - q) \log((1 - q)/(1 - p))$. The `ofReal` applies to the whole sum, not its
+summands, which can be negative. A term with a zero numerator is $0$: the first term when $q = 0$
+and the second when $q = 1$, including at the matching endpoints. -/
 theorem binaryRelativeEntropy_eq_ofReal (q p : unitInterval)
     (h0 : p = 0 → q = 0) (h1 : p = 1 → q = 1) : binaryRelativeEntropy q p =
       ENNReal.ofReal ((q : ℝ) * Real.log (q / (p : ℝ)) +
