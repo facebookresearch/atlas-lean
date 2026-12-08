@@ -1,4 +1,4 @@
-# Leader Follower model conservation
+# Mass conservation in the hyperbolic leader–follower swarm model
 
 Let `p` be admissible parameters (`Admissible p`) and let `d` solve the hyperbolic
 leader–follower model on a ring of length `L > 0` over `[0,T]` with `T > 0`
