@@ -190,6 +190,15 @@ private theorem five_odd_impossible (x : ℤ) (r : ℕ)
   have hx : 0 ≤ x % 11 := by omega
   exact check ⟨(x % 11).toNat, by omega⟩ (by simpa only [Int.toNat_of_nonneg hx] using hr)
 
+/-- If `x ^ 2 + 8 * d = 8 * d * 10 ^ (2 * r + e) + 9`, `8 * d * 10 ^ e = D * k ^ 2` and
+`9 - 8 * d = c`, then `(x, k * 10 ^ r)` solves the Pell-type equation
+`X ^ 2 - D * Y ^ 2 = c`. -/
+private theorem pell_form {d r e : ℕ} {x D k c : ℤ} (hk : 8 * d * 10 ^ e = D * k ^ 2)
+    (hc : 9 - 8 * d = c) (he : x ^ 2 + 8 * d = 8 * d * 10 ^ (2 * r + e) + 9) :
+    x ^ 2 - D * (k * 10 ^ r) ^ 2 = c := by
+  rw [pow_add, pow_mul'] at he
+  linear_combination he + (10 ^ r) ^ 2 * hk + hc
+
 private theorem length_lt_eight {d i p : ℕ} (hd : d < 10) (hd₀ : 0 < d)
     (he : (3 * p) ^ 2 + 8 * d = 8 * d * 10 ^ i + 9) : i < 8 := by
   by_contra! h
@@ -198,39 +207,22 @@ private theorem length_lt_eight {d i p : ℕ} (hd : d < 10) (hd₀ : 0 < d)
   have he' : (3 * (p : ℤ)) ^ 2 + 8 * d = 8 * d * 10 ^ i + 9 := by exact_mod_cast he
   let r := i / 2
   have hr : 4 ≤ r := by dsimp [r]; omega
-  rcases (show i = 2 * r ∨ i = 2 * r + 1 by dsimp [r]; omega) with hi | hi
-  · rw [hi, pow_mul'] at he'
-    rcases cases with rfl | rfl | rfl
-    · apply oneEven.exclude oneEven_valid (x := 3 * p) (y := 2 * 10 ^ r) (by positivity)
-        (by positivity) _ hr rfl
-      change (3 * (p : ℤ)) ^ 2 - 2 * (2 * 10 ^ r) ^ 2 = 1
-      push_cast at he'
-      linarith only [he']
-    · apply fiveEven.exclude fiveEven_valid (x := 3 * p) (y := 2 * 10 ^ r) (by positivity)
-        (by positivity) _ hr rfl
-      change (3 * (p : ℤ)) ^ 2 - 10 * (2 * 10 ^ r) ^ 2 = -31
-      push_cast at he'
-      linarith only [he']
-    · apply sixEven.exclude sixEven_valid (x := 4 * 10 ^ r) (y := p) (by positivity)
-        (by positivity) _ hr rfl
-      change (4 * (10 : ℤ) ^ r) ^ 2 - 3 * p ^ 2 = 13
-      push_cast at he'
-      linarith only [he']
-  · rw [hi] at he'
-    rcases cases with rfl | rfl | rfl
-    · apply oneOdd.exclude oneOdd_valid (x := 3 * p) (y := 2 * 10 ^ r) (by positivity)
-        (by positivity) _ hr rfl
-      change (3 * (p : ℤ)) ^ 2 - 20 * (2 * 10 ^ r) ^ 2 = 1
-      rw [pow_succ (10 : ℤ), pow_mul'] at he'
-      push_cast at he'
-      linarith only [he']
-    · exact five_odd_impossible (3 * p) r (by norm_num at he' ⊢; exact he')
-    · apply sixOdd.exclude sixOdd_valid (x := 3 * p) (y := 4 * 10 ^ r) (by positivity)
-        (by positivity) _ hr rfl
-      change (3 * (p : ℤ)) ^ 2 - 30 * (4 * 10 ^ r) ^ 2 = -39
-      rw [pow_succ (10 : ℤ), pow_mul'] at he'
-      push_cast at he'
-      linarith only [he']
+  rcases (show i = 2 * r + 0 ∨ i = 2 * r + 1 by dsimp [r]; omega) with hi | hi <;>
+    rw [hi] at he' <;> rcases cases with rfl | rfl | rfl
+  · exact oneEven.exclude oneEven_valid (by positivity) (by positivity)
+      (pell_form (k := 2) (by norm_num [oneEven]) (by norm_num [oneEven]) he') hr rfl
+  · exact fiveEven.exclude fiveEven_valid (by positivity) (by positivity)
+      (pell_form (k := 2) (by norm_num [fiveEven]) (by norm_num [fiveEven]) he') hr rfl
+  · apply sixEven.exclude sixEven_valid (x := 4 * 10 ^ r) (y := p) (by positivity)
+      (by positivity) _ hr rfl
+    have h48 := pell_form (D := 48) (k := 1) (c := -39) (by norm_num) (by norm_num) he'
+    change (4 * (10 : ℤ) ^ r) ^ 2 - 3 * p ^ 2 = 13
+    linarith only [h48]
+  · exact oneOdd.exclude oneOdd_valid (by positivity) (by positivity)
+      (pell_form (k := 2) (by norm_num [oneOdd]) (by norm_num [oneOdd]) he') hr rfl
+  · exact five_odd_impossible (3 * p) r (by norm_num at he' ⊢; exact he')
+  · exact sixOdd.exclude sixOdd_valid (by positivity) (by positivity)
+      (pell_form (k := 4) (by norm_num [sixOdd]) (by norm_num [sixOdd]) he') hr rfl
 
 private theorem repdigit_identity (d i : ℕ) :
     9 * Nat.ofDigits 10 (List.replicate i d) + d = d * 10 ^ i := by

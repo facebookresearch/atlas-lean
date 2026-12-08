@@ -2186,19 +2186,28 @@ class MoveNoticeSiteTests(unittest.TestCase):
             pack_pages_site.pack(self.out, packed)
             pack_pages_site.pack(self.bare, bare)
             self.assertEqual(pack_pages_site.check(self.out, packed), [])
+
+            def stored(path: str) -> bytes:
+                # The member of its folder's bundle that the small page at `path` names.
+                found = pack_pages_site.PLACE.search((packed / path).read_bytes())
+                bundle, at, size = found.group(1).decode(), int(found.group(2)), int(found.group(3))
+                data = (packed / path).parent.joinpath(bundle).read_bytes()
+                return gzip.decompress(data[at:at + size])
+
             for notice in self.report["moves"]["notices"]:
                 served = (packed / notice["path"]).read_bytes()
                 # The served page is the generic small page: no link, no redirect; the stored page is the notice.
                 for absent in (b"<a ", b"refresh", b"canonical", b"location.replace"):
                     self.assertNotIn(absent, served)
-                self.assertEqual(gzip.decompress((packed / (notice["path"] + ".gz")).read_bytes()),
-                                 (self.out / notice["path"]).read_bytes())
-                self.assertTrue((packed / notice["to"]).is_file() and (packed / (notice["to"] + ".gz")).is_file())
+                self.assertEqual(stored(notice["path"]), (self.out / notice["path"]).read_bytes())
+                self.assertEqual(stored(notice["to"]), (self.out / notice["to"]).read_bytes())
             files = {p.relative_to(packed).as_posix(): p.stat().st_size for p in packed.rglob("*") if p.is_file()}
             before = {p.relative_to(bare).as_posix(): p.stat().st_size for p in bare.rglob("*") if p.is_file()}
             added = sorted(set(files) - set(before))
-            self.assertEqual(added, sorted(f"{n['path']}{gz}" for n in self.report["moves"]["notices"]
-                                           for gz in ("", ".gz")))
+            # Each notice is its folder's one page: its small page and that folder's bundle.
+            self.assertEqual(added, sorted(f"{n['path'][:-len('index.html')]}{name}"
+                                           for n in self.report["moves"]["notices"]
+                                           for name in ("index.html", "packed-0.bin")))
             self.assertEqual(sum(files[p] for p in added), sum(files.values()) - sum(before.values()))
 
 

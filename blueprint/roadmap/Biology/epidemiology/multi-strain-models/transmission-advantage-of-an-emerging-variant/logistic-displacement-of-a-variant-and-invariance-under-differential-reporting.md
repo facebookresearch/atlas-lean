@@ -16,9 +16,9 @@ $$q(t) = \frac{a_2 x_2 e^{r_2 t}}{a_1 x_1 e^{r_1 t} + a_2 x_2 e^{r_2 t}}, \qquad
 
 This is a ratio of expectations. Constant differential reporting shifts only the intercept of the logit of this share and leaves the slope $\Delta r$ unchanged. In particular, if $r_1 = r_2$, the reported share is constant in time whatever $x_1, x_2$ are, so a sustained rise in a variant's observed share cannot be produced by a time-invariant reporting bias alone.
 
-## Proof sketch
+## Remarks
 
-Dividing numerator and denominator by $a_1 e^{r_1 t}$ gives $p = 1/(1 + (a_1/a_2) e^{-\Delta r\, t})$, from which the logit form is immediate; reporting multiplies each variant's incidence by a constant, i.e. multiplies $a_v$ by $x_v$. In practice $\Delta r$ is estimated by binomial or multinomial logistic regression of sequence counts (or of a proxy such as S-gene target failure, corrected for false positives) on sampling date, with region effects and overdispersion; the slope is the estimated growth advantage. Applied to UK sequence data for lineage B.1.1.7 this gave $\Delta r \approx 0.104$ per day relative to the previously dominant lineage.
+The source's claims beyond the statement above. Davies et al. (2021), Materials and methods, "Competitive advantage and increased growth rate of VOC-202012/01": "we fitted a set of multinomial and binomial generalized linear mixed models (GLMMs), in which we estimated the rate by which the VOC displaces other resident SARS-CoV-2 variants across different regions in the UK, based on both the COG-UK sequence data and the S gene target failure data." Davies et al. (2021), Table 1, model 1a (separate-slopes multinomial spline model, VOC 202012/01 versus B.1.177, sequence data, regions of UK): additive increase in growth rate ∆r "0.104 [0.100, 0.108]".
 
 ## Expansion
 
