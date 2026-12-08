@@ -1,4 +1,4 @@
-# A sharp radius of convexity for starlike functions of order 1/2 exists
+# A sharp radius of convexity for starlike functions of order 1/2, as a statement
 
 Let $\mathbb{D}$ be
 the open unit disc in $\mathbb{C}$. Call $f : \mathbb{C} \to \mathbb{C}$ a normalized starlike

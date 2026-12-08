@@ -5,6 +5,8 @@ $n - 1$ variables that has a nonzero zero over $\mathbb{R}$ and over every $\mat
 over $\mathbb{Q}$. Then every form $f = \langle a_1, \dots, a_n \rangle$ with $a_i \in \mathbb{Q}^\times$ that has
 a nonzero zero over $\mathbb{R}$ and over every $\mathbb{Q}_p$ has a nonzero zero over $\mathbb{Q}$.
 
+## Expansion
+
 - Let $g = \langle a_3, \dots, a_n \rangle$, in $n - 2 \geq 3$ variables, and let $T$ be the set of places
   at which $g$ has no nonzero zero. $T$ is finite: at an odd prime dividing none of the numerators and
   denominators of $a_3, \dots, a_n$, the coefficients of $g$ are units and $g$ has a nonzero zero. If
@@ -22,17 +24,6 @@ a nonzero zero over $\mathbb{R}$ and over every $\mathbb{Q}_p$ has a nonzero zer
   nonzero zero $(s, x_3, \dots, x_n)$ over $\mathbb{Q}$. If $s \neq 0$, then
   $(s x, s y, x_3, \dots, x_n)$ is a nonzero zero of $f$, as $t \neq 0$; if $s = 0$, $g$ has a nonzero
   zero over $\mathbb{Q}$.
-
-## Depends on
-
-- [The field of p-adic numbers](../../p-adic-numbers/p-adic-numbers.md), for the fields $\mathbb{Q}_p$
-
-## Proof depends on
-
-- [Unit diagonal forms in at least three variables over $\mathbb{Q}_p$ are isotropic for odd $p$](../../p-adic-numbers/hilbert-symbol/diagonal-unit-isotropic.md), for the finiteness of $T$
-- [A nondegenerate form with a nonzero zero represents every element](../../../LinearAlgebra/bilinear-and-quadratic-forms/isotropic-quadratic-forms-over-a-field/exists-apply-eq-of-isotropic.md), for the choice of $t_v$
-- [Hensel's lemma with a derivative bound](../../../RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/exists-is-root-of-two-mul-add-val-deriva.md), applied to $X^2 - u$ over $\mathbb{Z}_p$, for the openness of the square classes
-- [Weak approximation for the rationals](../local-global-facts-about-the-rationals/exists-forall-norm-sub-lt.md), for $x$ and $y$
 
 ## Sources
 
