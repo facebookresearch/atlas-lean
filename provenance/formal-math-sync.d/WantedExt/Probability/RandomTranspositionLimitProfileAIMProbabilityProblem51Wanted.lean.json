@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/RandomTranspositionLimitProfileAIMProbabilityProblem51Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bb7b3b548204a43e5b3cd2a5d15b7860182025fb5c015a61dd32ec976af58b14", "rationale": "ATLAS-side docstring edit not in formal-math: the randomTranspositionStep docstring says that it is a step law only for n > 0 and is the zero function for n = 0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "58b56c69aaea6521c66db533c2d01d22aa70b9f01fc45fee7474d41a292e8fbd"}
+  ]
+}
