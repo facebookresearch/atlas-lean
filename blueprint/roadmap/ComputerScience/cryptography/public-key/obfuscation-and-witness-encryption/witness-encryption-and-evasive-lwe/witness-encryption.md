@@ -16,7 +16,7 @@ The source's claims beyond the statement above.
 
 ## Depends on
 
-- [Indistinguishability of encryptions with error $\varepsilon$](../../../security-games/semantic-security-and-indistinguishability/ind-secure.md)
+- [Distinguishing advantage](../../../security-games/games-and-advantages/advantage.md)
 
 ## Sources
 
