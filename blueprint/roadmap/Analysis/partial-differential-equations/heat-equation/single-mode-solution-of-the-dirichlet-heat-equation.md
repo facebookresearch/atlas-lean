@@ -5,9 +5,9 @@ satisfies $u_t = \kappa\,u_{xx}$, the boundary conditions $u(t, 0) = u(t, 1) = 0
 physical interval of length $\ell > 0$ the same mode is $e^{-\kappa\pi^2 t/\ell^2}\sin(\pi x/\ell)$. This is one exact solution, not a
 well-posedness result for arbitrary initial data.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Second derivative of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md)
 
