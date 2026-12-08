@@ -2,7 +2,7 @@
 
 - [Approximate maximum weight matchings in general graphs](approximate-maximum-weight-matching.md)
 - [Odd components and the Tutte deficiency of a vertex set](odd-components-and-tutte-deficiency.md)
-- [Phase bound for shortest-augmenting-path matching algorithms in general graphs](phase-bound-shortest-augmenting-paths.md)
+- [Hopcroft–Karp phase bound in finite general graphs](phase-bound-shortest-augmenting-paths.md)
 - [Alternating forests, flowers and blossoms of a matching](alternating-forests-and-blossoms.md)
 - [Factor-critical graphs and near-perfect matchings](factor-critical-graphs.md)
 - [Every vertex set bounds the matching number through its odd components](odd-components-bound-matching-number.md)
