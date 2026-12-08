@@ -10,7 +10,7 @@
 </p>
 
 > [!NOTE]
-> Explore the interactive graph at
+> Explore ATLAS on its website:
 > [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
 
 ## Vision
