@@ -77,6 +77,8 @@ namespace PhyslibExt.EarthScience
 
 open MeasureTheory
 
+/-! ## A. Trigonometric injectivity facts -/
+
 private lemma long_eq_of_sin_cos (lam lam' lo hi : ℝ) (hlen : hi - lo < 2 * Real.pi)
     (hlam : lam ∈ Set.Icc lo hi) (hlam' : lam' ∈ Set.Icc lo hi)
     (hsin : Real.sin lam = Real.sin lam') (hcos : Real.cos lam = Real.cos lam') :
@@ -95,6 +97,52 @@ private lemma long_eq_of_sin_cos (lam lam' lo hi : ℝ) (hlen : hi - lo < 2 * Re
     linarith
   have := (Real.cos_eq_one_iff_of_lt_of_lt h1 h2).1 hsub
   linarith
+
+private lemma injOn_P (R c φ₁ φ₂ lam₁ lam₂ : ℝ) (hR : 0 < R)
+    (hφ₁ : -Real.pi / 2 < φ₁) (_hφ : φ₁ < φ₂) (hφ₂ : φ₂ < Real.pi / 2)
+    (hlam₁ : c < lam₁) (_hlam : lam₁ < lam₂) (hlam₂ : lam₂ < c + 2 * Real.pi) :
+    Set.InjOn (fun p : ℝ × ℝ => WithLp.toLp 2 ![R * Real.cos p.1 * Real.cos p.2,
+      R * Real.cos p.1 * Real.sin p.2, R * Real.sin p.1])
+      (Set.Icc φ₁ φ₂ ×ˢ Set.Icc lam₁ lam₂) := by
+  intro p hp q hq hPpq
+  obtain ⟨⟨hp1lo, hp1hi⟩, ⟨hp2lo, hp2hi⟩⟩ := hp
+  obtain ⟨⟨hq1lo, hq1hi⟩, ⟨hq2lo, hq2hi⟩⟩ := hq
+  have hRne : R ≠ 0 := ne_of_gt hR
+  have e2 : R * Real.sin p.1 = R * Real.sin q.1 := by
+    have h := congrArg (fun y : EuclideanSpace ℝ (Fin 3) => WithLp.ofLp y 2) hPpq
+    simpa using h
+  have hsin : Real.sin p.1 = Real.sin q.1 := mul_left_cancel₀ hRne e2
+  have hp1lo' : -(Real.pi / 2) < p.1 := by
+    have := lt_of_lt_of_le hφ₁ hp1lo
+    linarith
+  have hq1lo' : -(Real.pi / 2) < q.1 := by
+    have := lt_of_lt_of_le hφ₁ hq1lo
+    linarith
+  have hp1mem : p.1 ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) :=
+    ⟨hp1lo', lt_of_le_of_lt hp1hi hφ₂⟩
+  have hq1mem : q.1 ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) :=
+    ⟨hq1lo', lt_of_le_of_lt hq1hi hφ₂⟩
+  have hφeq : p.1 = q.1 :=
+    Real.injOn_sin (Set.Ioo_subset_Icc_self hp1mem) (Set.Ioo_subset_Icc_self hq1mem) hsin
+  have hcospos : 0 < Real.cos p.1 := Real.cos_pos_of_mem_Ioo hp1mem
+  have hcosne : Real.cos p.1 ≠ 0 := ne_of_gt hcospos
+  have e0 : R * Real.cos p.1 * Real.cos p.2 = R * Real.cos q.1 * Real.cos q.2 := by
+    have h := congrArg (fun y : EuclideanSpace ℝ (Fin 3) => WithLp.ofLp y 0) hPpq
+    simpa using h
+  have e1 : R * Real.cos p.1 * Real.sin p.2 = R * Real.cos q.1 * Real.sin q.2 := by
+    have h := congrArg (fun y : EuclideanSpace ℝ (Fin 3) => WithLp.ofLp y 1) hPpq
+    simpa using h
+  rw [← hφeq] at e0 e1
+  have hcos2 : Real.cos p.2 = Real.cos q.2 :=
+    mul_left_cancel₀ (mul_ne_zero hRne hcosne) e0
+  have hsin2 : Real.sin p.2 = Real.sin q.2 :=
+    mul_left_cancel₀ (mul_ne_zero hRne hcosne) e1
+  have hlen : lam₂ - lam₁ < 2 * Real.pi := by linarith
+  have hlamEq : p.2 = q.2 :=
+    long_eq_of_sin_cos _ _ _ _ hlen ⟨hp2lo, hp2hi⟩ ⟨hq2lo, hq2hi⟩ hsin2 hcos2
+  exact Prod.ext hφeq hlamEq
+
+/-! ## B. Partial derivatives and the Jacobian norm -/
 
 private lemma hf1 (R : ℝ) (p : ℝ × ℝ) :
     HasFDerivAt (fun q : ℝ × ℝ => R * Real.cos q.1 * Real.cos q.2)
@@ -332,6 +380,8 @@ private lemma J_eq (R : ℝ) (p : ℝ × ℝ) (hcos : 0 ≤ Real.cos p.1) :
         EuclideanSpace ℝ (Fin 3))‖ = 0 := by linarith
     linarith
 
+/-! ## C. Smoothness of the patch -/
+
 open scoped ContDiff in
 private lemma cf1 (R : ℝ) :
     ContDiff ℝ ∞ (fun q : ℝ × ℝ => R * Real.cos q.1 * Real.cos q.2) :=
@@ -365,49 +415,7 @@ private lemma cP (R : ℝ) :
     (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)).symm.toContinuousLinearMap
     (cm R)
 
-private lemma injOn_P (R c φ₁ φ₂ lam₁ lam₂ : ℝ) (hR : 0 < R)
-    (hφ₁ : -Real.pi / 2 < φ₁) (_hφ : φ₁ < φ₂) (hφ₂ : φ₂ < Real.pi / 2)
-    (hlam₁ : c < lam₁) (_hlam : lam₁ < lam₂) (hlam₂ : lam₂ < c + 2 * Real.pi) :
-    Set.InjOn (fun p : ℝ × ℝ => WithLp.toLp 2 ![R * Real.cos p.1 * Real.cos p.2,
-      R * Real.cos p.1 * Real.sin p.2, R * Real.sin p.1])
-      (Set.Icc φ₁ φ₂ ×ˢ Set.Icc lam₁ lam₂) := by
-  intro p hp q hq hPpq
-  obtain ⟨⟨hp1lo, hp1hi⟩, ⟨hp2lo, hp2hi⟩⟩ := hp
-  obtain ⟨⟨hq1lo, hq1hi⟩, ⟨hq2lo, hq2hi⟩⟩ := hq
-  have hRne : R ≠ 0 := ne_of_gt hR
-  have e2 : R * Real.sin p.1 = R * Real.sin q.1 := by
-    have h := congrArg (fun y : EuclideanSpace ℝ (Fin 3) => WithLp.ofLp y 2) hPpq
-    simpa using h
-  have hsin : Real.sin p.1 = Real.sin q.1 := mul_left_cancel₀ hRne e2
-  have hp1lo' : -(Real.pi / 2) < p.1 := by
-    have := lt_of_lt_of_le hφ₁ hp1lo
-    linarith
-  have hq1lo' : -(Real.pi / 2) < q.1 := by
-    have := lt_of_lt_of_le hφ₁ hq1lo
-    linarith
-  have hp1mem : p.1 ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) :=
-    ⟨hp1lo', lt_of_le_of_lt hp1hi hφ₂⟩
-  have hq1mem : q.1 ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) :=
-    ⟨hq1lo', lt_of_le_of_lt hq1hi hφ₂⟩
-  have hφeq : p.1 = q.1 :=
-    Real.injOn_sin (Set.Ioo_subset_Icc_self hp1mem) (Set.Ioo_subset_Icc_self hq1mem) hsin
-  have hcospos : 0 < Real.cos p.1 := Real.cos_pos_of_mem_Ioo hp1mem
-  have hcosne : Real.cos p.1 ≠ 0 := ne_of_gt hcospos
-  have e0 : R * Real.cos p.1 * Real.cos p.2 = R * Real.cos q.1 * Real.cos q.2 := by
-    have h := congrArg (fun y : EuclideanSpace ℝ (Fin 3) => WithLp.ofLp y 0) hPpq
-    simpa using h
-  have e1 : R * Real.cos p.1 * Real.sin p.2 = R * Real.cos q.1 * Real.sin q.2 := by
-    have h := congrArg (fun y : EuclideanSpace ℝ (Fin 3) => WithLp.ofLp y 1) hPpq
-    simpa using h
-  rw [← hφeq] at e0 e1
-  have hcos2 : Real.cos p.2 = Real.cos q.2 :=
-    mul_left_cancel₀ (mul_ne_zero hRne hcosne) e0
-  have hsin2 : Real.sin p.2 = Real.sin q.2 :=
-    mul_left_cancel₀ (mul_ne_zero hRne hcosne) e1
-  have hlen : lam₂ - lam₁ < 2 * Real.pi := by linarith
-  have hlamEq : p.2 = q.2 :=
-    long_eq_of_sin_cos _ _ _ _ hlen ⟨hp2lo, hp2hi⟩ ⟨hq2lo, hq2hi⟩ hsin2 hcos2
-  exact Prod.ext hφeq hlamEq
+/-! ## D. Compactness, integrability, areas and the bijection -/
 
 private lemma hDcompact (φ₁ φ₂ lam₁ lam₂ : ℝ) :
     IsCompact (Set.Icc φ₁ φ₂ ×ˢ Set.Icc lam₁ lam₂) :=
