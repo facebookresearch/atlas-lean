@@ -4,4 +4,6 @@ Reconciling rooted gene trees with a species tree by the LCA mapping, counting t
 
 - [Gene duplications as rooted-triple inconsistencies](gene-duplications-as-rooted-triple-inconsistencies.md)
 - [Integer linear program for the gene duplication problem](integer-linear-program-for-the-gene-duplication-problem.md)
-- [Poisson maximum likelihood reconciliation](poisson-maximum-likelihood-reconciliation.md)
+- [Exactness of the Poisson reconciliation DP](exactness-of-the-poisson-reconciliation-dp.md)
+- [Running time of the Poisson reconciliation DP](running-time-of-the-poisson-reconciliation-dp.md)
+- [Branch and bound for hard Poisson reconciliation](branch-and-bound-for-hard-poisson-reconciliation.md)

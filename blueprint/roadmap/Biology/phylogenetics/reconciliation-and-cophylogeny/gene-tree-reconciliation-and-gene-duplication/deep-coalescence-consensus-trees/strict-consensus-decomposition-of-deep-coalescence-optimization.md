@@ -6,7 +6,8 @@
 
 ## Depends on
 
-- [Pareto property of the deep coalescence consensus problem](pareto-property-of-the-deep-coalescence-consensus-problem.md)
+- [Deep coalescence consensus is Pareto on clusters](deep-coalescence-consensus-is-pareto-on-clusters.md)
+- [Deep coalescence consensus clusters builder](deep-coalescence-consensus-clusters-builder.md)
 - [Deep-coalescence cost](../lcareconciliation/dc.md)
 
 ## Expansion
