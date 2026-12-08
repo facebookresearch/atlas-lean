@@ -38,7 +38,7 @@ https://raw.githubusercontent.com/google-deepmind/formal-conjectures/62f56e8e4da
 https://www.apache.org/licenses/LICENSE-2.0
 https://www.erdosproblems.com/897
 
-Immutable source URLs (verbatim):
+Source URLs (verbatim):
 
 https://archivara.org/paper/df04f023-6ef0-4c52-bd12-18cdaa8f0741
 https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/897.lean
