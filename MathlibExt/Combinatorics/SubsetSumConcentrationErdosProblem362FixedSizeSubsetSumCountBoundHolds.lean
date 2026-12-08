@@ -21,6 +21,7 @@ import Mathlib.Data.Fintype.Prod
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.GCongr
+import Mathlib.Data.Finset.Sort
 import MathlibExt.Combinatorics.LittlewoodOfford
 
 /-!
