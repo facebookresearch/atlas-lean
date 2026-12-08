@@ -18,10 +18,16 @@ namespace WantedExt.Biology.RollingCarpetWanted
 
 open Filter Topology
 
-/-- The smooth bistable reaction assumptions (H3)–(H5), on the physical density domain.
-The strict sterile-density derivative is required only for positive female density;
-`g(0, m) = 0` excludes strict decrease at zero female density. Endpoint derivatives are
-one-sided. The sign conditions spell out the source's term "bistable". -/
+/-- Assumptions (H3)–(H5) of Almeida, Leculier and Vauchelet on a reaction term `g(f, m)` (female
+density `f ∈ [0, 1]`, sterile-male density `m ≥ 0`), with `0 < α < 1`, female death rate `μ > 0` and
+sterile-male death rate `μs > 0`: `g` is `C¹` on `[0, 1] × [0, ∞)`;
+`g(0, 0) = g(α, 0) = g(1, 0) = 0`, the one-sided derivatives of `f ↦ g(f, 0)` satisfy
+`∂_f g(0, 0) < 0`, `∂_f g(1, 0) < 0` and `∂_f g(α, 0) > 0`, `g(f, 0) < 0` for `0 < f < α`,
+`g(f, 0) > 0` for `α < f < 1`, and `∫₀¹ g(f, 0) df > 0`; `∂_m g(f, m) < 0` (one-sided at `m = 0`)
+for `0 < f ≤ 1` and `m ≥ 0`, and `g(f, m) → -μ f` as `m → ∞` for `f ∈ [0, 1]`; `g` is uniformly
+continuous in `m`, uniformly in `f ∈ [0, 1]`; and `g(0, m) = 0` for `m ≥ 0`. The source states the
+decrease in `m` for every `f`, which `g(0, m) = 0` rules out at `f = 0`; the sign conditions spell
+out its term "bistable". -/
 structure IsSterileMaleReaction (g : ℝ → ℝ → ℝ) (α μ μs : ℝ) : Prop where
   alpha_pos : 0 < α
   alpha_lt_one : α < 1
@@ -46,10 +52,12 @@ structure IsSterileMaleReaction (g : ℝ → ℝ → ℝ) (α μ μs : ℝ) : Pr
       |m₁ - m₂| < δ → |g f m₁ - g f m₂| < ε
   zero_female_density : ∀ m ∈ Set.Ici 0, g 0 m = 0
 
-/-- A solution of the moving-frame system (P₂). The female profile is `C²`, and the
-sterile profile is `C¹` and piecewise `C²`; its equation holds off the two interfaces.
-The sterile density vanishes at both infinities, as in Proposition 8. No monotonicity
-of the female profile is imposed. -/
+/-- A solution of the moving-frame system (P₂) of Almeida, Leculier and Vauchelet with speed `c`,
+carpet `(0, L)`, release rate `M` and sterile-male death rate `μs`: profiles `f` and `m` with `f` of
+class `C²`, `m` of class `C¹` and `C²` off `{0, L}`, `0 ≤ f ≤ 1` and `0 ≤ m ≤ M / μs`, such that
+`-c f' - f'' = g(f, m)` on `ℝ`, `-c m' - m'' = M 𝟙_(0, L) - μs m` off `x = 0` and `x = L`,
+`f(-∞) = 1`, `f(+∞) = 0` and `m(±∞) = 0`. The bounds and limits of `m` follow Proposition 8; no
+monotonicity of `f` is imposed. -/
 def IsRollingCarpetWave (g : ℝ → ℝ → ℝ) (μs c L M : ℝ) (f m : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 f ∧ ContDiff ℝ 1 m ∧
     ContDiffOn ℝ 2 m ({0, L} : Set ℝ)ᶜ ∧
