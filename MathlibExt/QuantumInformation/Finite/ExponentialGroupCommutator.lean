@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 import MathlibExt.Analysis.Normed.Algebra.TrotterProductFormula
+import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Tactic.NoncommRing
 
 /-!
@@ -27,10 +28,9 @@ open scoped Matrix.Norms.L2Operator
 
 namespace MathlibExt.QuantumInformation.Finite
 
-private abbrev bracket {A : Type*} [Ring A] (x y : A) := x * y - y * x
-
 private lemma bracket_bound {A : Type*} [NormedRing A] (x y : A) :
-    ‖bracket x y‖ ≤ 2 * (‖x‖ * ‖y‖) := by
+    ‖⁅x, y⁆‖ ≤ 2 * (‖x‖ * ‖y‖) := by
+  rw [Ring.lie_def]
   exact (norm_sub_le ..).trans (((add_le_add (norm_mul_le x y) (norm_mul_le y x))).trans_eq
     (by ring))
 
@@ -60,19 +60,15 @@ private lemma skew_exp_norm {n : ℕ} [NeZero n] (F : Matrix (Fin n) (Fin n) ℂ
 private noncomputable def errConstant : ℝ :=
   2 * Real.exp 1 * (1 + Real.exp 1) + 2 * Real.exp 1 + 4 * (1 + Real.exp 1) + 4 * Real.exp 2
 
-private lemma mul_bound {A : Type*} [NormedRing A] {a b : A} {s t : ℝ}
-    (ha : ‖a‖ ≤ s) (hb : ‖b‖ ≤ t) : ‖a * b‖ ≤ s * t :=
-  (norm_mul_le ..).trans (mul_le_mul ha hb (norm_nonneg _) ((norm_nonneg _).trans ha))
-
 private lemma bracket_error {A : Type*} [NormedRing A] [NormedAlgebra ℚ A] [CompleteSpace A]
     [NormOneClass A] (x y : A) {δ : ℝ} (hx : ‖x‖ ≤ δ) (hy : ‖y‖ ≤ δ) (hδ : δ ≤ 1) :
-    ‖bracket (exp x) (exp y) - bracket x y‖ ≤
+    ‖⁅exp x, exp y⁆ - ⁅x, y⁆‖ ≤
       (2 * Real.exp 1 * (1 + Real.exp 1) + 2 * Real.exp 1) * δ ^ 3 := by
   have hr := first_order x hx hδ
   have hs := first_order y hy hδ
-  have identity : bracket (exp x) (exp y) - bracket x y =
-      bracket (exp x - 1 - x) (exp y - 1) + bracket x (exp y - 1 - y) := by
-    unfold bracket
+  have identity : ⁅exp x, exp y⁆ - ⁅x, y⁆ =
+      ⁅exp x - 1 - x, exp y - 1⁆ + ⁅x, exp y - 1 - y⁆ := by
+    simp only [Ring.lie_def]
     noncomm_ring
   rw [identity]
   refine (norm_add_le ..).trans ((add_le_add (bracket_bound ..) (bracket_bound ..)).trans ?_)
@@ -87,25 +83,25 @@ private lemma inv_tail {A : Type*} [NormedRing A] [NormedAlgebra ℚ A] [Complet
     ‖exp (-x) * exp (-y)‖ ≤ 1 ∧ ‖exp (-x) * exp (-y) - 1‖ ≤ 2 * (1 + Real.exp 1) * δ := by
   have ha := (first_order (-x) ((norm_neg x).trans_le hx) hδ).2
   have hb := (first_order (-y) ((norm_neg y).trans_le hy) hδ).2
-  refine ⟨(mul_bound hx' hy').trans_eq (one_mul _), ?_⟩
+  refine ⟨(norm_mul_le_of_le hx' hy').trans_eq (one_mul _), ?_⟩
   have he : exp (-x) * exp (-y) - 1 = (exp (-x) - 1) * exp (-y) + (exp (-y) - 1) := by
     noncomm_ring
   rw [he]
-  exact (norm_add_le ..).trans ((add_le_add (mul_bound ha hy') hb).trans_eq (by ring))
+  exact (norm_add_le ..).trans ((add_le_add (norm_mul_le_of_le ha hy') hb).trans_eq (by ring))
 
 private lemma comm_exp_error {A : Type*} [NormedRing A] [NormedAlgebra ℚ A] [CompleteSpace A]
     [NormOneClass A] (x y : A) {δ : ℝ} (hx : ‖x‖ ≤ δ) (hy : ‖y‖ ≤ δ) (hδ : δ ≤ 1)
     (hx' : ‖exp (-x)‖ ≤ 1) (hy' : ‖exp (-y)‖ ≤ 1) :
-    ‖exp x * exp y * exp (-x) * exp (-y) - exp (bracket x y)‖ ≤ errConstant * δ ^ 3 := by
+    ‖exp x * exp y * exp (-x) * exp (-y) - exp ⁅x, y⁆‖ ≤ errConstant * δ ^ 3 := by
   let t := exp (-x) * exp (-y)
   have ht := inv_tail x y hx hy hδ hx' hy'
   have h₀ := (norm_nonneg x).trans hx
-  have hq : ‖bracket x y‖ ≤ 2 * δ ^ 2 :=
+  have hq : ‖⁅x, y⁆‖ ≤ 2 * δ ^ 2 :=
     (bracket_bound x y).trans (by rw [pow_two]; gcongr)
   have hδ₂ : δ ^ 2 ≤ 1 := by simpa using pow_le_pow_left₀ h₀ hδ 2
-  have hR : ‖exp (bracket x y) - 1 - bracket x y‖ ≤ 4 * Real.exp 2 * δ ^ 3 := by
+  have hR : ‖exp ⁅x, y⁆ - 1 - ⁅x, y⁆‖ ≤ 4 * Real.exp 2 * δ ^ 3 := by
     refine (norm_exp_sub_one_sub_id_le _).trans ?_
-    have hn : ‖bracket x y‖ ≤ 2 := hq.trans (by linarith only [hδ₂])
+    have hn : ‖⁅x, y⁆‖ ≤ 2 := hq.trans (by linarith only [hδ₂])
     have hv := mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hq 2) (Real.exp_le_exp.2 hn)
       (Real.exp_pos _).le (sq_nonneg _)
     have h4 : δ ^ 4 ≤ δ ^ 3 := by
@@ -116,23 +112,24 @@ private lemma comm_exp_error {A : Type*} [NormedRing A] [NormedAlgebra ℚ A] [C
   have hyx : exp y * exp x * t = 1 := by
     dsimp [t]
     rw [← mul_assoc, mul_assoc (exp y) (exp x), cancel, mul_one, cancel]
-  have he : exp x * exp y * exp (-x) * exp (-y) - exp (bracket x y) =
-      (bracket (exp x) (exp y) - bracket x y) * t + bracket x y * (t - 1) -
-      (exp (bracket x y) - 1 - bracket x y) := by
+  have he : exp x * exp y * exp (-x) * exp (-y) - exp ⁅x, y⁆ =
+      (⁅exp x, exp y⁆ - ⁅x, y⁆) * t + ⁅x, y⁆ * (t - 1) -
+      (exp ⁅x, y⁆ - 1 - ⁅x, y⁆) := by
     rw [mul_assoc (exp x * exp y), ← show t = exp (-x) * exp (-y) from rfl]
-    unfold bracket
+    simp only [Ring.lie_def]
     linear_combination (norm := noncomm_ring) hyx
   rw [he]
   refine (norm_sub_le ..).trans ((add_le_add (norm_add_le ..) hR).trans ?_)
-  have h1 := mul_bound (bracket_error x y hx hy hδ) ht.1
-  have h2 := mul_bound hq ht.2
+  have h1 := norm_mul_le_of_le (bracket_error x y hx hy hδ) ht.1
+  have h2 := norm_mul_le_of_le hq ht.2
   unfold errConstant
   linarith only [h1, h2]
 
 /-- **Exponential group commutator, cubic approximation.** For Hermitian `F` and `G` of
-Euclidean operator norms less than `δ ≤ 1`, the product of the four exponentials approximates
-`exp (-(F * G - G * F))` within `C * δ ^ 3`. The same positive constant works in every
-matrix dimension; no value near the optimal constant is asserted. -/
+Euclidean operator norms less than $\delta \le 1$, the product
+$\exp(iF) \exp(iG) \exp(-iF) \exp(-iG)$ of the four exponentials approximates
+$\exp(-(FG - GF))$ within $C \delta^3$. The same positive constant works in every matrix
+dimension; no value near the optimal constant is asserted. -/
 public theorem exists_cubic_exponential_commutator_bound : ∃ C : ℝ, 0 < C ∧
     ∀ (n : ℕ) (F G : Matrix (Fin n) (Fin n) ℂ), F.IsHermitian → G.IsHermitian →
       ∀ δ : ℝ, ‖F‖ < δ → ‖G‖ < δ → δ ≤ 1 →
@@ -148,8 +145,8 @@ public theorem exists_cubic_exponential_commutator_bound : ∃ C : ℝ, 0 < C �
     positivity
   | succ n =>
     let _ := NormedAlgebra.restrictScalars ℚ ℂ (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
-    have he : bracket (Complex.I • F) (Complex.I • G) = -(F * G - G * F) := by
-      simp [bracket, smul_smul, Complex.I_mul_I, sub_eq_add_neg, add_comm]
+    have he : ⁅Complex.I • F, Complex.I • G⁆ = -(F * G - G * F) := by
+      simp [Ring.lie_def, smul_smul, Complex.I_mul_I, sub_eq_add_neg, add_comm]
     rw [← he]
     apply comm_exp_error _ _ _ _ hδ (skew_exp_norm F hF) (skew_exp_norm G hG)
     · simpa [norm_smul] using hFδ.le
