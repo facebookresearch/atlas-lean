@@ -10,6 +10,7 @@ module
 public import Domains.Biology.Ecology.RobustIsothermalTheorem
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Moments.SubGaussian
+import MathlibExt.Probability.Concentration.HoeffdingPi
 import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -22,12 +23,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Universality of Moran fixation on random graphs
 
-For random weighted directed graphs whose edge weights are independent draws from a fixed law `μ`
-on `[0, ∞)` with `μ((0, ∞)) > 0` and a stretched-exponential tail, there are constants
-`C, ξ, ν > 0` independent of the number `n ≥ 1` of vertices such that, with probability greater
-than `1 - exp(-ν (log n)^{1 + ξ})`, the fixation probability of a single mutant of fitness `r`,
-placed at a uniformly random vertex, in the Moran process is within `C (log n)^{C + C ξ} / √n` of
-the well-mixed value `ρ_n(r) = (1 - r⁻¹) / (1 - r⁻ⁿ)`, with `ρ_n(1) = 1 / n`, for every `r > 0`
+For random weighted directed graphs whose edge weights are independent draws from a fixed law `μ` on
+`[0, ∞)` with `μ((0, ∞)) > 0` and a stretched-exponential tail, there are constants `C, ξ, ν > 0`
+independent of the number `n ≥ 1` of vertices such that, on a measurable event of probability
+greater than `1 - exp(-ν (log n)^{1 + ξ})`, the fixation probability of a single mutant of fitness
+`r`, placed at a uniformly random vertex, in the Moran process is within `C (log n)^{C + C ξ} / √n`
+of the well-mixed value `ρ_n(r) = (1 - r⁻¹) / (1 - r⁻ⁿ)`, with `ρ_n(1) = 1 / n`, for every `r > 0`
 (Adlam and Nowak).
 
 ## Main definitions
@@ -44,17 +45,19 @@ the well-mixed value `ρ_n(r) = (1 - r⁻¹) / (1 - r⁻ⁿ)`, with `ρ_n(1) = 1
 ## Implementation notes
 
 The weights of a graph with `n` vertices are the coordinates of the product measure on
-`Fin n × Fin n → ℝ`; the diagonal ones are drawn too, and row normalization does not use them.
-On a good event the robust isothermal theorem applies with `ε` of order
-`(log n)^{2 C₀ + 1} / √n`: every weight is at most `L = (log n)^{2 C₀}`; Hoeffding's inequality,
-applied to the weights clipped to `[0, L]`, puts every row and column sum within `Δ = L log n √n`
-of its mean; and, with a union bound over the sizes of the sets, it puts the number of edges of
-weight at least `c₀` from `Sᶜ` to `S` above half its mean for every `S`. With row and column sums
-nearly equal, `w_O(S) - w_I(S)` is small compared with `min(|S|, n - |S|)` times the typical
-weight, while `w_I(S)` is of order `|S| (n - |S|)` times it. For the finitely many `n` below the
-point where these estimates take over, the event that every weight off the diagonal lies in a
-short interval `[a, a (1 + η)]` has positive probability and gives cut ratios within `3η` of `1`;
-`ν` is chosen small enough for these `n`.
+`Fin n × Fin n → ℝ`; the diagonal ones are drawn too, and row normalization does not use them. On a
+good event the robust isothermal theorem applies with `ε` of order `(log n)^{2 C₀ + 1} / √n`: every
+weight is at most `L = (log n)^{2 C₀}`; Hoeffding's inequality for product measures
+(`ProbabilityTheory.measure_pi_le_abs_sum_sub_integral_le`), applied to the weights clipped to
+`[0, L]`, puts every row and column sum within `Δ = L log n √n` of its mean; and, with a union bound
+over the sizes of the sets, it puts the number of edges of weight at least `c₀` from `Sᶜ` to `S`
+above half its mean for every `S`. With row and column sums nearly equal, `w_O(S) - w_I(S)` is small
+compared with `min(|S|, n - |S|)` times the typical weight, while `w_I(S)` is of order
+`|S| (n - |S|)` times it. For the finitely many `n` below the point where these estimates take over,
+the event that every weight off the diagonal lies in a short interval `[a, a (1 + η)]` has positive
+probability and gives cut ratios within `3η` of `1`; `ν` is chosen small enough for these `n`. Both
+events are measurable, and each theorem states its event as a measurable set of probability greater
+than the bound, inside the set of weights for which the conclusion holds.
 
 ## References
 
@@ -71,18 +74,21 @@ namespace Domains.Biology.Ecology.MoranRandomGraphs
 open Domains.Biology.Ecology.RobustIsothermalTheorem
 open WantedExt.Biology.Ecology.IsothermalTheoremWanted (IsFixationFunction)
 open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation)
+open ProbabilityTheory (measure_pi_preimage_eval measure_pi_le_abs_sum_sub_integral_le
+  measure_pi_le_neg_sum_sub_integral_le sum_choose_mul_exp_le exists_pos_measure_Icc)
 
 variable {n : ℕ}
 
 /-- **Row-normalized random weights.** For raw weights `x : Fin n × Fin n → ℝ`, the matrix with
 `w_ij = x_ij / ∑_{k ≠ i} x_ik` for `i ≠ j` and `w_ii = 0`, except that a row with
 `∑_{k ≠ i} x_ik = 0` has `w_ii = 1` and `w_ij = 0` for `j ≠ i`; the diagonal raw weights `x_ii`
-are not used, and `x / 0` is read as `0`. Its rows sum to `1`, and its entries are nonnegative when
-the raw weights are.
+are not used, and `x / 0` is read as `0`.
 
-Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
-populations", Sci. Rep. 4 (2014) 6692, Supplementary Information, eqs. (2.11)–(2.12) (the version
-read: the Supplementary Information file of the published article). -/
+Source: introduced here, for the row-normalized weights of B. Adlam and M. A. Nowak, "Universality
+of fixation probabilities in randomly structured populations", Sci. Rep. 4 (2014) 6692,
+Supplementary Information, Section 2, eqs. (2.11)–(2.12) and Definition 2.4 (the version read: the
+Supplementary Information file of the published article), which are stated there for nonnegative
+raw weights with zero diagonal. -/
 noncomputable def normalizedWeights (x : Fin n × Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   fun i j => if i = j then (if ∑ k ∈ univ.erase i, x (i, k) = 0 then 1 else 0)
     else x (i, j) / ∑ k ∈ univ.erase i, x (i, k)
@@ -370,205 +376,6 @@ private theorem abs_ratio_sub_one_le_normalized {x : Fin n × Fin n → ℝ} (hx
 
 end Balanced
 
-/-! ### Concentration for independent weights -/
-
-section Concentration
-
-open MeasureTheory ProbabilityTheory
-
-variable {ι : Type*} [Fintype ι] {μ : Measure ℝ} [IsProbabilityMeasure μ]
-
--- The integral of a function of one coordinate under the product measure.
-private theorem integral_comp_eval {f : ℝ → ℝ} (hf : Measurable f) (c : ι) :
-    ∫ ω, f (ω c) ∂(Measure.pi fun _ : ι => μ) = ∫ y, f y ∂μ := by
-  have h := measurePreserving_eval (μ := fun _ : ι => μ) c
-  have e := integral_map (μ := Measure.pi fun _ : ι => μ) (measurable_pi_apply c).aemeasurable
-    (f := f) (by rw [h.map_eq]; exact hf.aestronglyMeasurable)
-  rw [h.map_eq] at e
-  exact e.symm
-
--- The law of one coordinate under the product measure.
-private theorem measure_preimage_eval {A : Set ℝ} (hA : MeasurableSet A) (c : ι) :
-    (Measure.pi fun _ : ι => μ) {ω | ω c ∈ A} = μ A :=
-  (measurePreserving_eval (μ := fun _ : ι => μ) c).measure_preimage hA.nullMeasurableSet
-
--- Hoeffding's inequality for a bounded function of the coordinates of a product measure.
-private theorem measure_le_sum_sub_le {f : ℝ → ℝ} (hf : Measurable f) {L : ℝ}
-    (hfL : ∀ y, f y ∈ Set.Icc 0 L) (s : Finset ι) {t : ℝ} (ht : 0 ≤ t) :
-    (Measure.pi fun _ : ι => μ) {ω | t ≤ ∑ c ∈ s, (f (ω c) - ∫ y, f y ∂μ)} ≤
-      ENNReal.ofReal (Real.exp (-t ^ 2 / (#s * L ^ 2 / 2))) := by
-  set P := Measure.pi fun _ : ι => μ
-  set m := ∫ y, f y ∂μ
-  have hindep : iIndepFun (fun c (ω : ι → ℝ) => f (ω c) - m) P :=
-    iIndepFun_pi (X := fun _ y => f y - m) fun _ => (hf.sub_const m).aemeasurable
-  have hsub : ∀ c ∈ s, HasSubgaussianMGF (fun ω : ι → ℝ => f (ω c) - m)
-      ((‖L - 0‖₊ / 2) ^ 2) P := by
-    intro c _
-    have h := hasSubgaussianMGF_of_mem_Icc (μ := P) (X := fun ω : ι → ℝ => f (ω c))
-      (hf.comp (measurable_pi_apply c)).aemeasurable (ae_of_all _ fun ω => hfL (ω c))
-    have hint : ∫ ω, f (ω c) ∂P = m := integral_comp_eval hf c
-    rw [hint] at h
-    exact h
-  have h := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun hindep hsub ht
-  rw [← ofReal_measureReal]
-  refine ENNReal.ofReal_le_ofReal (h.trans_eq ?_)
-  have hL : 0 ≤ L := (hfL 0).1.trans (hfL 0).2
-  congr 1
-  rw [sum_const, nsmul_eq_mul]
-  push_cast
-  rw [Real.norm_eq_abs, sub_zero, abs_of_nonneg hL]
-  ring
-
--- The lower tail.
-private theorem measure_le_neg_sum_sub_le {f : ℝ → ℝ} (hf : Measurable f) {L : ℝ}
-    (hfL : ∀ y, f y ∈ Set.Icc 0 L) (s : Finset ι) {t : ℝ} (ht : 0 ≤ t) :
-    (Measure.pi fun _ : ι => μ) {ω | t ≤ -∑ c ∈ s, (f (ω c) - ∫ y, f y ∂μ)} ≤
-      ENNReal.ofReal (Real.exp (-t ^ 2 / (#s * L ^ 2 / 2))) := by
-  have hL : 0 ≤ L := (hfL 0).1.trans (hfL 0).2
-  have hg : ∀ y, L - f y ∈ Set.Icc 0 L := fun y =>
-    ⟨by linarith [(hfL y).2], by linarith [(hfL y).1]⟩
-  have hint : ∫ y, (L - f y) ∂μ = L - ∫ y, f y ∂μ := by
-    have hfi : Integrable f μ := by
-      refine Integrable.of_bound (C := L) hf.aestronglyMeasurable (ae_of_all _ fun y => ?_)
-      rw [Real.norm_eq_abs, abs_of_nonneg (hfL y).1]
-      exact (hfL y).2
-    rw [integral_sub (integrable_const L) hfi, integral_const, probReal_univ, one_smul]
-  have h := measure_le_sum_sub_le (μ := μ) (f := fun y => L - f y)
-    (measurable_const.sub hf : Measurable fun y => L - f y) hg s ht
-  rw [hint] at h
-  refine le_trans (measure_mono fun ω hω => ?_) h
-  simp only [Set.mem_ofPred_eq] at hω ⊢
-  have : ∑ c ∈ s, (L - f (ω c) - (L - ∫ y, f y ∂μ)) = -∑ c ∈ s, (f (ω c) - ∫ y, f y ∂μ) := by
-    rw [← sum_neg_distrib]
-    exact sum_congr rfl fun c _ => by ring
-  rw [this]
-  exact hω
-
--- Both tails.
-private theorem measure_le_abs_sum_sub_le {f : ℝ → ℝ} (hf : Measurable f) {L : ℝ}
-    (hfL : ∀ y, f y ∈ Set.Icc 0 L) (s : Finset ι) {t : ℝ} (ht : 0 ≤ t) :
-    (Measure.pi fun _ : ι => μ) {ω | t ≤ |∑ c ∈ s, (f (ω c) - ∫ y, f y ∂μ)|} ≤
-      2 * ENNReal.ofReal (Real.exp (-t ^ 2 / (#s * L ^ 2 / 2))) := by
-  have hsub : {ω : ι → ℝ | t ≤ |∑ c ∈ s, (f (ω c) - ∫ y, f y ∂μ)|} ⊆
-      {ω | t ≤ ∑ c ∈ s, (f (ω c) - ∫ y, f y ∂μ)} ∪
-        {ω | t ≤ -∑ c ∈ s, (f (ω c) - ∫ y, f y ∂μ)} := fun ω hω => by
-    simp only [Set.mem_ofPred_eq, Set.mem_union] at hω ⊢
-    rcases le_abs'.mp hω with h | h
-    · right
-      linarith
-    · left
-      exact h
-  refine (measure_mono hsub).trans ((measure_union_le _ _).trans ?_)
-  rw [two_mul]
-  exact add_le_add (measure_le_sum_sub_le hf hfL s ht) (measure_le_neg_sum_sub_le hf hfL s ht)
-
-end Concentration
-
-/-! ### Counting the cuts -/
-
-section Cuts
-
--- `∑_{0 < k < n} C(n, k) e^{-a k (n - k)} ≤ 4 n e^{-a n / 2}` when `n e^{-a n / 2} ≤ 1 / 2`.
-private theorem sum_choose_mul_exp_le {a : ℝ} (ha : 0 ≤ a) (n : ℕ)
-    (hρ : (n : ℝ) * Real.exp (-(a * n / 2)) ≤ 1 / 2) :
-    ∑ k ∈ Ioo 0 n, (n.choose k : ℝ) * Real.exp (-(a * k * (n - k))) ≤
-      4 * ((n : ℝ) * Real.exp (-(a * n / 2))) := by
-  set ρ := (n : ℝ) * Real.exp (-(a * n / 2)) with hρdef
-  have hρ0 : 0 ≤ ρ := by positivity
-  have hterm : ∀ k ∈ Ioo 0 n,
-      (n.choose k : ℝ) * Real.exp (-(a * k * (n - k))) ≤ ρ ^ k + ρ ^ (n - k) := by
-    intro k hk
-    rw [mem_Ioo] at hk
-    have hkn : ((n - k : ℕ) : ℝ) = (n : ℝ) - k := Nat.cast_sub hk.2.le
-    rcases le_total k (n - k) with h | h
-    · have h1 : (n.choose k : ℝ) ≤ (n : ℝ) ^ k := by exact_mod_cast Nat.choose_le_pow n k
-      have hk' : (k : ℝ) ≤ n - k := by rw [← hkn]; exact_mod_cast h
-      have h2 : Real.exp (-(a * k * (n - k))) ≤ Real.exp (-(a * n / 2)) ^ k := by
-        rw [← Real.exp_nat_mul]
-        apply Real.exp_le_exp.mpr
-        have : (k : ℝ) * (n / 2) ≤ k * (n - k) := by
-          apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg k)
-          linarith
-        nlinarith
-      calc (n.choose k : ℝ) * Real.exp (-(a * k * (n - k)))
-          ≤ (n : ℝ) ^ k * Real.exp (-(a * n / 2)) ^ k :=
-            mul_le_mul h1 h2 (Real.exp_pos _).le (by positivity)
-        _ = ρ ^ k := by rw [hρdef, mul_pow]
-        _ ≤ ρ ^ k + ρ ^ (n - k) := le_add_of_nonneg_right (pow_nonneg hρ0 _)
-    · have h1 : (n.choose k : ℝ) ≤ (n : ℝ) ^ (n - k) := by
-        rw [← Nat.choose_symm hk.2.le]
-        exact_mod_cast Nat.choose_le_pow n (n - k)
-      have hk' : (n : ℝ) - k ≤ k := by rw [← hkn]; exact_mod_cast h
-      have h2 : Real.exp (-(a * k * (n - k))) ≤ Real.exp (-(a * n / 2)) ^ (n - k) := by
-        rw [← Real.exp_nat_mul, hkn]
-        apply Real.exp_le_exp.mpr
-        have : ((n : ℝ) - k) * (n / 2) ≤ (n - k) * k := by
-          apply mul_le_mul_of_nonneg_left _ (by linarith)
-          linarith
-        nlinarith
-      calc (n.choose k : ℝ) * Real.exp (-(a * k * (n - k)))
-          ≤ (n : ℝ) ^ (n - k) * Real.exp (-(a * n / 2)) ^ (n - k) :=
-            mul_le_mul h1 h2 (Real.exp_pos _).le (by positivity)
-        _ = ρ ^ (n - k) := by rw [hρdef, mul_pow]
-        _ ≤ ρ ^ k + ρ ^ (n - k) := le_add_of_nonneg_left (pow_nonneg hρ0 _)
-  have hrefl : ∑ k ∈ Ioo 0 n, ρ ^ (n - k) = ∑ k ∈ Ioo 0 n, ρ ^ k := by
-    refine Finset.sum_nbij' (fun k => n - k) (fun k => n - k) ?_ ?_ ?_ ?_ ?_
-    · intro k hk
-      simp only [mem_Ioo] at hk ⊢
-      omega
-    · intro k hk
-      simp only [mem_Ioo] at hk ⊢
-      omega
-    · intro k hk
-      simp only [mem_Ioo] at hk
-      omega
-    · intro k hk
-      simp only [mem_Ioo] at hk
-      omega
-    · intro k _
-      rfl
-  have hgeom : ∑ k ∈ Ioo 0 n, ρ ^ k ≤ ρ / (1 - ρ) := by
-    have e : Ioo 0 n = Ico 1 n := by
-      ext k
-      simp only [mem_Ioo, mem_Ico]
-      omega
-    rw [e]
-    simpa using geom_sum_Ico_le_of_lt_one (m := 1) (n := n) hρ0 (by linarith)
-  calc ∑ k ∈ Ioo 0 n, (n.choose k : ℝ) * Real.exp (-(a * k * (n - k)))
-      ≤ ∑ k ∈ Ioo 0 n, (ρ ^ k + ρ ^ (n - k)) := sum_le_sum hterm
-    _ = 2 * ∑ k ∈ Ioo 0 n, ρ ^ k := by rw [sum_add_distrib, hrefl]; ring
-    _ ≤ 2 * (ρ / (1 - ρ)) := by linarith
-    _ ≤ 4 * ρ := by
-        have h1 : 0 < 1 - ρ := by linarith
-        rw [mul_div_assoc', div_le_iff₀ h1]
-        nlinarith
-
-end Cuts
-
-/-! ### Events of positive probability -/
-
-section Positive
-
-open MeasureTheory
-
--- A measure with positive mass on `(0, ∞)` gives positive mass to some `[a, a κ]` with `a > 0`.
-private theorem exists_pos_measure_Icc {μ : Measure ℝ} (hμ : 0 < μ (Set.Ioi 0)) {κ : ℝ}
-    (hκ : 1 < κ) : ∃ a > 0, 0 < μ (Set.Icc a (a * κ)) := by
-  by_contra h
-  push Not at h
-  have hsub : Set.Ioi (0 : ℝ) ⊆ ⋃ k : ℤ, Set.Icc (κ ^ k) (κ ^ k * κ) := by
-    intro x hx
-    obtain ⟨k, hk⟩ := exists_mem_Ico_zpow hx hκ
-    refine Set.mem_iUnion.mpr ⟨k, hk.1, ?_⟩
-    rw [← zpow_add_one₀ (by linarith)]
-    exact hk.2.le
-  have h0 : μ (Set.Ioi 0) = 0 :=
-    measure_mono_null hsub (measure_iUnion_null fun k =>
-      le_antisymm (h _ (zpow_pos (by linarith) k)) zero_le)
-  exact hμ.ne' h0
-
-end Positive
-
 /-! ### The good event -/
 
 section Good
@@ -608,6 +415,48 @@ private def Good (n : ℕ) (L Δ m q c₀ : ℝ) (rows cols : Fin n → Finset (
     (∀ j, |∑ c ∈ cols j, x c - r * m| < Δ) ∧
     ∀ S : Finset (Fin n), S ≠ ∅ → S ≠ univ →
       q * (#Sᶜ * #S) / 2 < ∑ c ∈ Sᶜ ×ˢ S, (Set.Ici c₀).indicator (1 : ℝ → ℝ) (x c)
+
+omit [IsProbabilityMeasure μ] in
+-- The good event is measurable.
+private theorem measurableSet_good (n : ℕ) (L Δ m q c₀ : ℝ)
+    (rows cols : Fin n → Finset (Fin n × Fin n)) (r : ℕ) :
+    MeasurableSet {x : Fin n × Fin n → ℝ | Good n L Δ m q c₀ rows cols r x} := by
+  have hcoord : ∀ c : Fin n × Fin n, Measurable fun x : Fin n × Fin n → ℝ => x c :=
+    fun c => measurable_pi_apply c
+  have hsum : ∀ T : Finset (Fin n × Fin n), Measurable fun x : Fin n × Fin n → ℝ =>
+      ∑ c ∈ T, x c := fun T => Finset.measurable_sum _ fun c _ => hcoord c
+  have hind : ∀ T : Finset (Fin n × Fin n), Measurable fun x : Fin n × Fin n → ℝ =>
+      ∑ c ∈ T, (Set.Ici c₀).indicator (1 : ℝ → ℝ) (x c) := fun T =>
+    Finset.measurable_sum _ fun c _ =>
+      (measurable_one.indicator measurableSet_Ici).comp (hcoord c)
+  have h1 : MeasurableSet {x : Fin n × Fin n → ℝ | ∀ c, 0 ≤ x c ∧ x c ≤ L} := by
+    rw [Set.ofPred_forall]
+    exact MeasurableSet.iInter fun c => by
+      rw [Set.ofPred_and]
+      exact (measurableSet_le measurable_const (hcoord c)).inter
+        (measurableSet_le (hcoord c) measurable_const)
+  have h2 : ∀ F : Fin n → Finset (Fin n × Fin n), MeasurableSet
+      {x : Fin n × Fin n → ℝ | ∀ i, |∑ c ∈ F i, x c - r * m| < Δ} := fun F => by
+    rw [Set.ofPred_forall]
+    exact MeasurableSet.iInter fun i =>
+      measurableSet_lt (continuous_abs.measurable.comp ((hsum (F i)).sub_const _)) measurable_const
+  have h4 : MeasurableSet {x : Fin n × Fin n → ℝ | ∀ S : Finset (Fin n), S ≠ ∅ → S ≠ univ →
+      q * (#Sᶜ * #S) / 2 < ∑ c ∈ Sᶜ ×ˢ S, (Set.Ici c₀).indicator (1 : ℝ → ℝ) (x c)} := by
+    rw [Set.ofPred_forall]
+    refine MeasurableSet.iInter fun S => ?_
+    rw [Set.ofPred_forall]
+    refine MeasurableSet.iInter fun _ => ?_
+    rw [Set.ofPred_forall]
+    exact MeasurableSet.iInter fun _ => measurableSet_lt measurable_const (hind _)
+  have e : {x : Fin n × Fin n → ℝ | Good n L Δ m q c₀ rows cols r x} =
+      {x | ∀ c, 0 ≤ x c ∧ x c ≤ L} ∩ ({x | ∀ i, |∑ c ∈ rows i, x c - r * m| < Δ} ∩
+        ({x | ∀ j, |∑ c ∈ cols j, x c - r * m| < Δ} ∩
+          {x | ∀ S : Finset (Fin n), S ≠ ∅ → S ≠ univ →
+            q * (#Sᶜ * #S) / 2 < ∑ c ∈ Sᶜ ×ˢ S, (Set.Ici c₀).indicator (1 : ℝ → ℝ) (x c)})) := by
+    ext x
+    simp only [Good, Set.mem_inter_iff, Set.mem_ofPred_eq]
+  rw [e]
+  exact h1.inter ((h2 rows).inter ((h2 cols).inter h4))
 
 -- The probability that the good event fails.
 private theorem measure_not_good_le (hμ0 : μ (Set.Iio 0) = 0) {n : ℕ} {L Δ c₀ B : ℝ}
@@ -655,13 +504,13 @@ private theorem measure_not_good_le (hμ0 : μ (Set.Iio 0) = 0) {n : ℕ} {L Δ 
       linarith
   -- their probabilities
   have hP0 : P B0 = 0 := measure_iUnion_null fun c => by
-    rw [measure_preimage_eval measurableSet_Iio c]
+    rw [measure_pi_preimage_eval measurableSet_Iio c]
     exact hμ0
   have hP1 : P B1 ≤ ENNReal.ofReal ((n : ℝ) ^ 2 * B) := by
     refine (measure_iUnion_fintype_le P _).trans ?_
     calc ∑ c : Fin n × Fin n, P {x : Fin n × Fin n → ℝ | x c ∈ Set.Ioi L}
         ≤ ∑ _c : Fin n × Fin n, ENNReal.ofReal B := sum_le_sum fun c _ => by
-          rw [measure_preimage_eval measurableSet_Ioi c]
+          rw [measure_pi_preimage_eval measurableSet_Ioi c]
           exact htail
       _ = ENNReal.ofReal ((n : ℝ) ^ 2 * B) := by
           rw [sum_const, card_univ, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul,
@@ -675,8 +524,10 @@ private theorem measure_not_good_le (hμ0 : μ (Set.Iio 0) = 0) {n : ℕ} {L Δ 
     calc ∑ i : Fin n, P {x : Fin n × Fin n → ℝ | Δ ≤ |∑ c ∈ F i, (clip L (x c) - m)|}
         ≤ ∑ _i : Fin n, 2 * ENNReal.ofReal (Real.exp (-Δ ^ 2 / (r * L ^ 2 / 2))) :=
           sum_le_sum fun i _ => by
-            have := measure_le_abs_sum_sub_le (μ := μ) (measurable_clip L) (clip_mem hL) (F i) hΔ
-            rwa [hF i] at this
+            have := measure_pi_le_abs_sum_sub_integral_le (μ := μ) (measurable_clip L)
+              (clip_mem hL) (F i) hΔ
+            rwa [hF i, sub_zero, show -2 * Δ ^ 2 / (r * L ^ 2) = -Δ ^ 2 / (r * L ^ 2 / 2) by
+              rw [div_div_eq_mul_div]; ring] at this
       _ = ENNReal.ofReal (2 * n * Real.exp (-Δ ^ 2 / (r * L ^ 2 / 2))) := by
           rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, ENNReal.ofReal_mul
             (by positivity), ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_natCast]
@@ -693,7 +544,7 @@ private theorem measure_not_good_le (hμ0 : μ (Set.Iio 0) = 0) {n : ℕ} {L Δ 
       exact Nat.mul_pos (card_pos.mpr (nonempty_iff_ne_empty.mpr
         (fun h => hS.2 (by simpa using congrArg compl h))))
         (card_pos.mpr (nonempty_iff_ne_empty.mpr hS.1))
-    have := measure_le_neg_sum_sub_le (μ := μ) (L := 1) (f := g)
+    have := measure_pi_le_neg_sum_sub_integral_le (μ := μ) (a := 0) (b := 1) (f := g)
       (measurable_one.indicator measurableSet_Ici) (indicator_mem c₀) (Sᶜ ×ˢ S)
       (t := q * #(Sᶜ ×ˢ S) / 2) (by positivity)
     refine this.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
@@ -702,6 +553,7 @@ private theorem measure_not_good_le (hμ0 : μ (Set.Iio 0) = 0) {n : ℕ} {L Δ 
     have hc : (0 : ℝ) < #Sᶜ * #S := by exact_mod_cast hcard
     push_cast
     field_simp
+    ring
   -- together
   calc P {x | ¬ Good n L Δ m q c₀ rows cols r x} ≤ P (B0 ∪ B1 ∪ B2 ∪ B3 ∪ B4) := measure_mono hsub
     _ ≤ P B0 + P B1 + P B2 + P B3 + P B4 := by
@@ -860,10 +712,10 @@ open MeasureTheory
 
 variable {μ : Measure ℝ} [IsProbabilityMeasure μ]
 
--- A lower bound on the probability of `E` from an upper bound on the failure of `G ⊆ E`.
+-- A lower bound on the probability of `G` from an upper bound on that of its complement.
 private theorem lt_measure_of_compl_lt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {G E : Set Ω} (hGE : G ⊆ E) {y : ℝ} (hy : 0 ≤ y) (hy1 : y ≤ 1)
-    (h : P Gᶜ < ENNReal.ofReal y) : ENNReal.ofReal (1 - y) < P E := by
+    [IsProbabilityMeasure P] {G : Set Ω} {y : ℝ} (hy : 0 ≤ y) (hy1 : y ≤ 1)
+    (h : P Gᶜ < ENNReal.ofReal y) : ENNReal.ofReal (1 - y) < P G := by
   have h1 : (1 : ENNReal) ≤ P G + P Gᶜ := by
     have := measure_univ_le_add_compl (μ := P) G
     rwa [measure_univ] at this
@@ -873,8 +725,7 @@ private theorem lt_measure_of_compl_lt {Ω : Type*} [MeasurableSpace Ω] {P : Me
   have h4 : ENNReal.ofReal (1 - y) + ENNReal.ofReal y < P G + ENNReal.ofReal y := by
     rw [h3]
     exact lt_of_le_of_lt h1 h2
-  exact lt_of_lt_of_le ((ENNReal.add_lt_add_iff_right ENNReal.ofReal_ne_top).mp h4)
-    (measure_mono hGE)
+  exact (ENNReal.add_lt_add_iff_right ENNReal.ofReal_ne_top).mp h4
 
 -- Row-normalized weights from nonnegative raw weights are nonnegative.
 theorem normalizedWeights_nonneg {x : Fin n × Fin n → ℝ} (hx : ∀ c, 0 ≤ x c) (i j : Fin n) :
@@ -942,22 +793,34 @@ private theorem normalizedWeights_bounds {x : Fin n × Fin n → ℝ} (hn : 2 �
 
 -- The event that the weights off the diagonal lie in `A` and those on it in `D` has
 -- probability at least `μ(A)^{n²}` when `μ(A) ≤ μ(D)`.
+-- The event that the weights off the diagonal lie in `A` and those on it in `D`, as a box.
+private theorem box_eq_pi (A D : Set ℝ) (n : ℕ) :
+    {x : Fin n × Fin n → ℝ | ∀ c : Fin n × Fin n, (c.1 ≠ c.2 → x c ∈ A) ∧
+      (c.1 = c.2 → x c ∈ D)} =
+      Set.pi Set.univ (fun c : Fin n × Fin n => if c.1 ≠ c.2 then A else D) := by
+  ext x
+  simp only [Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies]
+  refine ⟨fun h c => ?_, fun h c => ⟨fun hc => ?_, fun hc => ?_⟩⟩
+  · split_ifs with hc
+    · exact (h c).1 hc
+    · exact (h c).2 (not_not.mp hc)
+  · simpa [hc] using h c
+  · simpa [hc] using h c
+
+private theorem measurableSet_box {A D : Set ℝ} (hA : MeasurableSet A) (hD : MeasurableSet D)
+    (n : ℕ) : MeasurableSet {x : Fin n × Fin n → ℝ | ∀ c : Fin n × Fin n,
+      (c.1 ≠ c.2 → x c ∈ A) ∧ (c.1 = c.2 → x c ∈ D)} := by
+  rw [box_eq_pi]
+  exact MeasurableSet.univ_pi fun c => by
+    split_ifs
+    · exact hA
+    · exact hD
+
 private theorem measure_pi_box_ge {A D : Set ℝ} (hAD : μ A ≤ μ D) (n : ℕ) :
     μ A ^ (n * n) ≤ (Measure.pi fun _ : Fin n × Fin n => μ)
       {x | ∀ c : Fin n × Fin n, (c.1 ≠ c.2 → x c ∈ A) ∧ (c.1 = c.2 → x c ∈ D)} := by
   classical
-  have e : {x : Fin n × Fin n → ℝ | ∀ c : Fin n × Fin n, (c.1 ≠ c.2 → x c ∈ A) ∧
-      (c.1 = c.2 → x c ∈ D)} =
-      Set.pi Set.univ (fun c : Fin n × Fin n => if c.1 ≠ c.2 then A else D) := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies]
-    refine ⟨fun h c => ?_, fun h c => ⟨fun hc => ?_, fun hc => ?_⟩⟩
-    · split_ifs with hc
-      · exact (h c).1 hc
-      · exact (h c).2 (not_not.mp hc)
-    · simpa [hc] using h c
-    · simpa [hc] using h c
-  rw [e, Measure.pi_pi]
+  rw [box_eq_pi, Measure.pi_pi]
   have := Finset.pow_card_le_prod univ (fun c : Fin n × Fin n => μ (if c.1 ≠ c.2 then A else D))
     (μ A) (fun c _ => by split_ifs <;> simp [hAD])
   rwa [card_univ, Fintype.card_prod, Fintype.card_fin] at this
@@ -1160,9 +1023,10 @@ probability measure on `ℝ` with `μ((-∞, 0)) = 0` and `μ((0, ∞)) > 0`, wh
 `μ((x, ∞)) ≤ C₀ e^{-x^{1/C₀}}` for every `x > 0`, for some `C₀ > 0`. For each `n ≥ 1` let the raw
 weights `x_ij`, for `i, j ∈ {0, …, n - 1}`, be independent with law `μ` (the diagonal ones are not
 used), and let `W` be their row-normalized matrix (`normalizedWeights`). Then there are
-`C, ξ, ν > 0`, independent of `n`, such that for every `n ≥ 1`, with probability greater than
-`1 - exp(-ν (log n)^{1 + ξ})`, for every mutant fitness `r > 0` the absorption equations of the
-Moran process on `W` (`IsFixationFunction r W`) have a solution, and every solution `φ` satisfies
+`C, ξ, ν > 0`, independent of `n`, such that for every `n ≥ 1` there is a measurable set of raw
+weights, of probability greater than `1 - exp(-ν (log n)^{1 + ξ})`, on which, for every mutant
+fitness `r > 0`, the absorption equations of the Moran process on `W` (`IsFixationFunction r W`)
+have a solution, and every solution `φ` satisfies
 `|(1 / n) ∑_v φ {v} - ρ_n(r)| ≤ C (log n)^{C + C ξ} / √n`, where `ρ_n(r) = (1 - r⁻¹) / (1 - r⁻ⁿ)`,
 with `ρ_n(1) = 1 / n`, is the fixation probability of a single mutant in a well-mixed population
 (`moranFixation r n 1`).
@@ -1173,18 +1037,20 @@ proof works with events of high probability, which Remark 2.3 defines for `n ≥
 statement for every `n ≥ 1` and the existence of a solution are derived here.
 
 Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
-populations", Sci. Rep. 4 (2014) 6692, Supplementary Information, Section 2, Theorem 2.1 (the
-version read: the Supplementary Information file of the published article). -/
+populations", Sci. Rep. 4 (2014) 6692, main text (the universality theorem) and Supplementary
+Information, Section 2, Definition 2.4 and Theorem 2.1 (the version read: the published article
+and its Supplementary Information file). -/
 theorem universality_normalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.Ioi 0)) {C₀ : ℝ}
     (hC₀ : 0 < C₀)
     (htail : ∀ x > 0, μ (Set.Ioi x) ≤ ENNReal.ofReal (C₀ * Real.exp (-x ^ (1 / C₀)))) :
     ∃ C ξ ν : ℝ, 0 < C ∧ 0 < ξ ∧ 0 < ν ∧ ∀ n : ℕ, 0 < n →
-      ENNReal.ofReal (1 - Real.exp (-ν * Real.log n ^ (1 + ξ))) <
-        (Measure.pi fun _ : Fin n × Fin n => μ)
-          {x | ∀ r > 0, (∃ φ, IsFixationFunction r (normalizedWeights x) φ) ∧
-            ∀ φ, IsFixationFunction r (normalizedWeights x) φ →
+      ∃ G : Set (Fin n × Fin n → ℝ), MeasurableSet G ∧
+        G ⊆ {x | ∀ r > 0, (∃ φ, IsFixationFunction r (normalizedWeights x) φ) ∧
+          ∀ φ, IsFixationFunction r (normalizedWeights x) φ →
               |(∑ v, φ {v}) / n - moranFixation r n 1| ≤
-                C * Real.log n ^ (C + C * ξ) / Real.sqrt n} := by
+                C * Real.log n ^ (C + C * ξ) / Real.sqrt n} ∧
+        ENNReal.ofReal (1 - Real.exp (-ν * Real.log n ^ (1 + ξ))) <
+          (Measure.pi fun _ : Fin n × Fin n => μ) G := by
   classical
   -- the constants
   obtain ⟨c₀, hc₀, hc₀pos⟩ := exists_pos_measure_Icc hμp (κ := 2) (by norm_num)
@@ -1250,8 +1116,8 @@ theorem universality_normalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.
       have := (h φ hφ).2
       rw [Nat.cast_one, Real.log_one, Real.zero_rpow (by linarith), mul_zero, zero_div]
       simpa using this
-    rw [show {x : Fin 1 × Fin 1 → ℝ | _} = Set.univ from Set.eq_univ_of_forall hall,
-      measure_univ, Nat.cast_one, Real.log_one, show (0 : ℝ) ^ 2 = 0 by norm_num, mul_zero,
+    refine ⟨Set.univ, MeasurableSet.univ, fun x _ => hall x, ?_⟩
+    rw [measure_univ, Nat.cast_one, Real.log_one, show (0 : ℝ) ^ 2 = 0 by norm_num, mul_zero,
       Real.exp_zero, sub_self, ENNReal.ofReal_zero]
     exact one_pos
   rcases Nat.lt_or_ge n N₁ with hnN | hnN
@@ -1298,7 +1164,8 @@ theorem universality_normalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.
       apply div_le_div₀ (by positivity) _ hsqn hsq
       exact mul_le_mul_of_nonneg_left
         (Real.rpow_le_rpow hl20.le hl2 (by positivity)) hC.le
-    refine lt_of_lt_of_le ?_ (hPE.trans (measure_mono hEsub))
+    refine ⟨E, measurableSet_box measurableSet_Icc measurableSet_Ici n, hEsub,
+      lt_of_lt_of_le ?_ hPE⟩
     -- `1 - exp(-ν (log n)²) < m^{N₁²} ≤ m^{n²}`
     have hlog : Real.log n ≤ Real.log N₁ := Real.log_le_log hnpos (by exact_mod_cast hnN.le)
     have hlog0 : 0 ≤ Real.log n := Real.log_nonneg hnR
@@ -1367,8 +1234,8 @@ theorem universality_normalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.
         (normalizedWeights_nonneg hx0) (sum_normalizedWeights x) hε0 hE4 hratio hr
       exact ⟨hex, fun φ hφ => (h φ hφ).2.trans (ratio_le_bound (by linarith) hγ hC1 hC2)⟩
     have hνℓ : 0 ≤ ν * ℓ ^ 2 := mul_nonneg hν0.le (sq_nonneg ℓ)
-    refine lt_measure_of_compl_lt hGsub (Real.exp_pos _).le
-      (Real.exp_le_one_iff.mpr (by linarith)) ?_
+    refine ⟨_, measurableSet_good n L Δ mL q c₀ rowOff colOff (n - 1), hGsub,
+      lt_measure_of_compl_lt (Real.exp_pos _).le (Real.exp_le_one_iff.mpr (by linarith)) ?_⟩
     refine lt_of_lt_of_le hbad (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_))
     have := mul_le_mul_of_nonneg_right hν14 (sq_nonneg ℓ)
     linarith
@@ -1379,11 +1246,12 @@ probability measure on `ℝ` with `μ((-∞, 0)) = 0` and `μ((0, ∞)) > 0`, wh
 weights `w_ij = x_ij`, for `i, j ∈ {0, …, n - 1}`, be independent with law `μ`, unnormalized, and
 let the Moran process choose the edge `(i, j)` with probability `w_ij r_i / ∑_{k,l} w_kl r_k`, where
 `r_i` is the fitness of `i` (`IsEdgeFixationFunction`). Then there are `C, ξ, ν > 0`, independent of
-`n`, such that for every `n ≥ 1`, with probability greater than `1 - exp(-ν (log n)^{1 + ξ})`, for
-every mutant fitness `r > 0` the absorption equations have a solution, and every solution `φ`
-satisfies `|(1 / n) ∑_v φ {v} - ρ_n(r)| ≤ C (log n)^{C + C ξ} / √n`, where
-`ρ_n(r) = (1 - r⁻¹) / (1 - r⁻ⁿ)`, with `ρ_n(1) = 1 / n`, is the fixation probability of a single
-mutant in a well-mixed population (`moranFixation r n 1`).
+`n`, such that for every `n ≥ 1` there is a measurable set of weights, of probability greater than
+`1 - exp(-ν (log n)^{1 + ξ})`, on which, for every mutant fitness `r > 0`, the absorption equations
+have a solution, and every solution `φ` satisfies
+`|(1 / n) ∑_v φ {v} - ρ_n(r)| ≤ C (log n)^{C + C ξ} / √n`, where `ρ_n(r) = (1 - r⁻¹) / (1 - r⁻ⁿ)`,
+with `ρ_n(1) = 1 / n`, is the fixation probability of a single mutant in a well-mixed population
+(`moranFixation r n 1`).
 
 Source's version: Adlam and Nowak state the bound for these graphs, with probability greater than
 `1 - exp(-ν (log n)^{1 + ξ})`, for a mutant placed at a uniformly random vertex (Theorem 4.2); its
@@ -1398,12 +1266,13 @@ theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Se
     (hC₀ : 0 < C₀)
     (htail : ∀ x > 0, μ (Set.Ioi x) ≤ ENNReal.ofReal (C₀ * Real.exp (-x ^ (1 / C₀)))) :
     ∃ C ξ ν : ℝ, 0 < C ∧ 0 < ξ ∧ 0 < ν ∧ ∀ n : ℕ, 0 < n →
-      ENNReal.ofReal (1 - Real.exp (-ν * Real.log n ^ (1 + ξ))) <
-        (Measure.pi fun _ : Fin n × Fin n => μ)
-          {x | ∀ r > 0, (∃ φ, IsEdgeFixationFunction r (Matrix.of fun i j => x (i, j)) φ) ∧
-            ∀ φ, IsEdgeFixationFunction r (Matrix.of fun i j => x (i, j)) φ →
+      ∃ G : Set (Fin n × Fin n → ℝ), MeasurableSet G ∧
+        G ⊆ {x | ∀ r > 0, (∃ φ, IsEdgeFixationFunction r (Matrix.of fun i j => x (i, j)) φ) ∧
+          ∀ φ, IsEdgeFixationFunction r (Matrix.of fun i j => x (i, j)) φ →
               |(∑ v, φ {v}) / n - moranFixation r n 1| ≤
-                C * Real.log n ^ (C + C * ξ) / Real.sqrt n} := by
+                C * Real.log n ^ (C + C * ξ) / Real.sqrt n} ∧
+        ENNReal.ofReal (1 - Real.exp (-ν * Real.log n ^ (1 + ξ))) <
+          (Measure.pi fun _ : Fin n × Fin n => μ) G := by
   classical
   -- the constants
   obtain ⟨c₀, hc₀, hc₀pos⟩ := exists_pos_measure_Icc hμp (κ := 2) (by norm_num)
@@ -1463,7 +1332,7 @@ theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Se
         obtain ⟨c, hc⟩ := hx
         exact Set.mem_iUnion.mpr ⟨c, hc⟩
       exact measure_mono_null this (measure_iUnion_null fun c => by
-        rw [measure_preimage_eval measurableSet_Iio c]
+        rw [measure_pi_preimage_eval measurableSet_Iio c]
         exact hμ0)
     have hGsub : G ⊆ {x : Fin 1 × Fin 1 → ℝ | ∀ r > 0,
         (∃ φ, IsEdgeFixationFunction r (Matrix.of fun i j => x (i, j)) φ) ∧
@@ -1478,11 +1347,13 @@ theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Se
       have := (h φ hφ).2
       rw [Nat.cast_one, Real.log_one, Real.zero_rpow (by linarith), mul_zero, zero_div]
       simpa using this
-    have := lt_measure_of_compl_lt (P := P) hGsub (y := 1 / 2) (by norm_num) (by norm_num)
+    have := lt_measure_of_compl_lt (P := P) (G := G) (y := 1 / 2) (by norm_num) (by norm_num)
       (by rw [hG]; norm_num)
-    refine lt_of_le_of_lt (ENNReal.ofReal_le_ofReal ?_) this
-    rw [Nat.cast_one, Real.log_one, show (0 : ℝ) ^ 2 = 0 by norm_num, mul_zero, Real.exp_zero]
-    norm_num
+    refine ⟨G, ?_, hGsub, lt_of_le_of_lt (ENNReal.ofReal_le_ofReal ?_) this⟩
+    · simp only [G, Set.ofPred_forall]
+      exact MeasurableSet.iInter fun c => measurableSet_le measurable_const (measurable_pi_apply c)
+    · rw [Nat.cast_one, Real.log_one, show (0 : ℝ) ^ 2 = 0 by norm_num, mul_zero, Real.exp_zero]
+      norm_num
   rcases Nat.lt_or_ge n N₁ with hnN | hnN
   · -- small `n`: weights off the diagonal between `a` and `a (1 + η)`
     set E := {x : Fin n × Fin n → ℝ | ∀ c : Fin n × Fin n,
@@ -1518,7 +1389,8 @@ theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Se
       apply div_le_div₀ (by positivity) _ hsqn hsq
       exact mul_le_mul_of_nonneg_left
         (Real.rpow_le_rpow hl20.le hl2 (by positivity)) hC.le
-    refine lt_of_lt_of_le ?_ (hPE.trans (measure_mono hEsub))
+    refine ⟨E, measurableSet_box measurableSet_Icc measurableSet_Ici n, hEsub,
+      lt_of_lt_of_le ?_ hPE⟩
     have hlog : Real.log n ≤ Real.log N₁ := Real.log_le_log hnpos (by exact_mod_cast hnN.le)
     have hlog0 : 0 ≤ Real.log n := Real.log_nonneg hnR
     have h1 : 1 - Real.exp (-ν * Real.log n ^ 2) ≤ ν * Real.log n ^ 2 := by
@@ -1577,8 +1449,8 @@ theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Se
         (fun i j => hx0 (i, j)) hε0 hE4 hratio hr
       exact ⟨hex, fun φ hφ => (h φ hφ).2.trans (ratio_le_bound (by linarith) hγ hC1 hC2)⟩
     have hνℓ : 0 ≤ ν * ℓ ^ 2 := mul_nonneg hν0.le (sq_nonneg ℓ)
-    refine lt_measure_of_compl_lt hGsub (Real.exp_pos _).le
-      (Real.exp_le_one_iff.mpr (by linarith)) ?_
+    refine ⟨_, measurableSet_good n L Δ mL q c₀ rowAll colAll n, hGsub,
+      lt_measure_of_compl_lt (Real.exp_pos _).le (Real.exp_le_one_iff.mpr (by linarith)) ?_⟩
     refine lt_of_lt_of_le hbad (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_))
     have := mul_le_mul_of_nonneg_right hν14 (sq_nonneg ℓ)
     linarith

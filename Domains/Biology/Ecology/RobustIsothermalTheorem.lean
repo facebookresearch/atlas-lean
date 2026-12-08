@@ -75,7 +75,7 @@ open Finset
 namespace Domains.Biology.Ecology.RobustIsothermalTheorem
 
 open WantedExt.Biology.Ecology.IsothermalTheoremWanted (fitness totalFitness replace
-  IsFixationFunction)
+  IsFixationFunction outgoing)
 open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation moranFixation_self
   moranFixation_zero)
 
@@ -93,9 +93,7 @@ other set `S`, `φ(S) = ∑_{i,j} (f_i w_ij / ∑_{k,l} f_k w_kl) φ(S after i r
 `f_i = r` for `i ∈ S` and `f_i = 1` otherwise, "`i` replaces `j`" gives `j` the type of `i`, and
 `x / 0` is read as `0`. When the entries of `W` are nonnegative, one of them is positive and
 `r > 0`, the weights are the probabilities of one step of the process in which an edge `(i, j)` is
-chosen with probability proportional to `f_i w_ij` and `j` takes the type of `i`; when every row of
-`W` sums to `1`, these are the absorption equations of the Moran process on `W`
-(`IsFixationFunction`).
+chosen with probability proportional to `f_i w_ij` and `j` takes the type of `i`.
 
 Source: introduced here, for the generalized Moran process of B. Adlam and M. A. Nowak,
 "Universality of fixation probabilities in randomly structured populations", Sci. Rep. 4 (2014)
@@ -110,18 +108,20 @@ def IsEdgeFixationFunction (r : ℝ) (W : Matrix (Fin N) (Fin N) ℝ) (φ : Fins
 /-- **Weight of the edges leaving a set.** For a real `N × N` matrix `W` and a set `S` of
 vertices, `w_O(S) = ∑_{i ∈ S} ∑_{j ∉ S} w_ij`.
 
-Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
-populations", Sci. Rep. 4 (2014) 6692, Supplementary Information, eq. (1.7) (the version read: the
-Supplementary Information file of the published article). -/
+Source: introduced here, for the weight `w_O(S)` of B. Adlam and M. A. Nowak, "Universality of
+fixation probabilities in randomly structured populations", Sci. Rep. 4 (2014) 6692,
+Supplementary Information, eq. (1.7) (the version read: the Supplementary Information file of the
+published article), which is stated there for the weight matrix of a directed graph. -/
 def outWeight (W : Matrix (Fin N) (Fin N) ℝ) (S : Finset (Fin N)) : ℝ :=
   ∑ i ∈ S, ∑ j ∈ Sᶜ, W i j
 
 /-- **Weight of the edges entering a set.** For a real `N × N` matrix `W` and a set `S` of
 vertices, `w_I(S) = ∑_{i ∉ S} ∑_{j ∈ S} w_ij`.
 
-Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
-populations", Sci. Rep. 4 (2014) 6692, Supplementary Information, eq. (1.7) (the version read: the
-Supplementary Information file of the published article). -/
+Source: introduced here, for the weight `w_I(S)` of B. Adlam and M. A. Nowak, "Universality of
+fixation probabilities in randomly structured populations", Sci. Rep. 4 (2014) 6692,
+Supplementary Information, eq. (1.7) (the version read: the Supplementary Information file of the
+published article), which is stated there for the weight matrix of a directed graph. -/
 def inWeight (W : Matrix (Fin N) (Fin N) ℝ) (S : Finset (Fin N)) : ℝ :=
   ∑ i ∈ Sᶜ, ∑ j ∈ S, W i j
 
@@ -140,7 +140,7 @@ private theorem fitness_pos (hr : 0 < r) (S : Finset (Fin N)) (i : Fin N) :
   split_ifs <;> positivity
 
 -- With rows summing to `1`, the edge total is the total fitness.
-theorem edgeTotal_eq_totalFitness (hrow : ∀ i, ∑ j, W i j = 1) (S : Finset (Fin N)) :
+private theorem edgeTotal_eq_totalFitness (hrow : ∀ i, ∑ j, W i j = 1) (S : Finset (Fin N)) :
     edgeTotal r W S = totalFitness r S := by
   simp only [edgeTotal, totalFitness, ← mul_sum, hrow, mul_one]
 
@@ -186,7 +186,9 @@ variable {r : ℝ} {W : Matrix (Fin N) (Fin N) ℝ}
 def HasOutEdges (W : Matrix (Fin N) (Fin N) ℝ) : Prop :=
   ∀ S : Finset (Fin N), S ≠ ∅ → S ≠ univ → ∃ i ∈ S, ∃ j ∉ S, 0 < W i j
 
--- A function below its one-step averages, nonpositive at `∅` and `V`, is nonpositive.
+-- A function below its one-step averages, nonpositive at `∅` and `V`, is nonpositive. This
+-- generalizes the private `harmonic_nonpos` of `IsothermalTheorem` to edge sampling and to
+-- functions below their one-step averages.
 theorem nonpos_of_sub (hr : 0 < r) (hW : ∀ i j, 0 ≤ W i j) (hout : HasOutEdges W)
     {d : Finset (Fin N) → ℝ} (h0 : d ∅ ≤ 0) (hU : d univ ≤ 0)
     (hd : ∀ S : Finset (Fin N), S ≠ ∅ → S ≠ univ →
@@ -604,7 +606,7 @@ private theorem moranFixation_one_eq {x : ℝ} (hx : 0 < x) :
     rw [geom_sum_eq hy, inv_div, pow_one]
     rw [← neg_sub x⁻¹ 1, ← neg_sub (x⁻¹ ^ N) 1, neg_div_neg_eq]
 
-/-- **The well-mixed fixation probability is `1`-Lipschitz in `log r`.** For `N ≥ 1` and
+/-- **A logarithmic bound on the growth of the well-mixed fixation probability.** For `N ≥ 1` and
 `0 < α ≤ β`, the fixation probability `ρ_N(r) = (1 - r⁻¹) / (1 - r⁻ᴺ)` of a single mutant of
 fitness `r` in a well-mixed population of `N` individuals (`moranFixation r N 1`, which is `1 / N`
 at `r = 1`) satisfies `ρ_N(β) - ρ_N(α) ≤ log (β / α)`.
@@ -794,38 +796,6 @@ theorem robust_isothermal_theorem (hN : 0 < N) (hW : ∀ i j, 0 ≤ W i j)
   exact ⟨⟨φ, (isEdgeFixationFunction_iff hrow φ).mp hφ⟩, fun ψ hψ =>
     h ψ ((isEdgeFixationFunction_iff hrow ψ).mpr hψ)⟩
 
--- An irreducible matrix with nonnegative entries has an edge leaving every set other than `∅`
--- and `V`.
-theorem hasOutEdges_of_irreducible (hW : ∀ i j, 0 ≤ W i j)
-    (hirr : ∀ i j, ∃ k : ℕ, 0 < (W ^ k) i j) : HasOutEdges W := by
-  classical
-  intro S hS0 hSU
-  by_contra hc
-  push Not at hc
-  have hz : ∀ i ∈ S, ∀ j ∉ S, W i j = 0 := fun i hi j hj => le_antisymm (hc i hi j hj) (hW i j)
-  have hp : ∀ k : ℕ, ∀ i ∈ S, ∀ j ∉ S, (W ^ k) i j = 0 := by
-    intro k
-    induction k with
-    | zero =>
-      intro i hi j hj
-      have hij : i ≠ j := fun h => hj (h ▸ hi)
-      simp [hij]
-    | succ k ih =>
-      intro i hi j hj
-      rw [pow_succ, Matrix.mul_apply]
-      refine sum_eq_zero fun a _ => ?_
-      by_cases ha : a ∈ S
-      · rw [hz a ha j hj, mul_zero]
-      · rw [ih i hi a ha, zero_mul]
-  obtain ⟨i, hi⟩ := nonempty_iff_ne_empty.mpr hS0
-  obtain ⟨j, hj⟩ : ∃ j, j ∉ S := by
-    by_contra hall
-    push Not at hall
-    exact hSU (eq_univ_of_forall hall)
-  obtain ⟨k, hk⟩ := hirr i j
-  rw [hp k i hi j hj] at hk
-  exact lt_irrefl _ hk
-
 -- With every row and column sum `1`, the weights leaving and entering a set agree.
 theorem outWeight_eq_inWeight (hrow : ∀ i, ∑ j, W i j = 1) (hcol : ∀ j, ∑ i, W i j = 1)
     (S : Finset (Fin N)) : outWeight W S = inWeight W S := by
@@ -854,10 +824,10 @@ every solution `φ` satisfies `φ(S) = ρ_N(r, |S|)` for every set `S` of vertic
 mutants in a well-mixed population (`moranFixation r N k`); in particular `(1 / N) ∑_v φ {v}` is
 `ρ_N(r, 1)`, for every `r > 0` including `r = 1`.
 
-Source's version: Adlam and Nowak state, after Lieberman, Hauert and Nowak, that on an isothermal
-graph, one whose `W` is doubly stochastic, the fixation probability of a randomly placed mutant of
-fitness `r` is `ρ_N(r, 1)` (Theorem 1.1). The irreducibility hypothesis, the statement for every
-set `S` and the existence of a solution are derived here.
+Source's version: Adlam and Nowak state it, after Lieberman, Hauert and Nowak, for doubly
+stochastic `W` and a mutant placed at a uniformly random vertex (Supplementary Information,
+Theorem 1.1). The irreducibility hypothesis is added here; the statement for every set `S`, the
+case `r = 1` and the existence of a solution are derived here.
 
 Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
 populations", Sci. Rep. 4 (2014) 6692, Supplementary Information, Section 1, Theorem 1.1 (the
@@ -868,7 +838,7 @@ theorem isothermal_theorem (hN : 0 < N) (hW : ∀ i j, 0 ≤ W i j) (hrow : ∀ 
     (hcol : ∀ j, ∑ i, W i j = 1) (hirr : ∀ i j, ∃ k : ℕ, 0 < (W ^ k) i j) {r : ℝ} (hr : 0 < r) :
     (∃ φ, IsFixationFunction r W φ) ∧ ∀ φ, IsFixationFunction r W φ →
       (∀ S, φ S = moranFixation r N #S) ∧ (∑ v, φ {v}) / N = moranFixation r N 1 := by
-  have hout := hasOutEdges_of_irreducible hW hirr
+  have hout : HasOutEdges W := fun S hS0 hSU => outgoing W hW hirr S hS0 hSU
   have heq := outWeight_eq_inWeight hrow hcol
   obtain ⟨φ₀, hφ₀⟩ := exists_isEdgeFixationFunction hN hr hW hout
   refine ⟨⟨φ₀, (isEdgeFixationFunction_iff hrow φ₀).mp hφ₀⟩, fun φ hφ => ?_⟩

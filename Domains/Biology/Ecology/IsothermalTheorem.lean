@@ -154,7 +154,8 @@ private theorem formula_fixation {N : ℕ} (hN : 0 < N) (r : ℝ) (hr : 0 < r)
       simp_rw [mul_sub, mul_one, sum_sub_distrib]
     rw [he, hsum, hpow]
 
-private theorem outgoing {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ)
+-- An irreducible nonnegative matrix has a positive entry from each set `S ≠ ∅, univ` to `Sᶜ`.
+theorem outgoing {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ)
     (hW : ∀ i j, 0 ≤ W i j) (hirr : ∀ i j, ∃ k : ℕ, 0 < (W ^ k) i j)
     (S : Finset (Fin N)) (hS : S ≠ ∅) (hU : S ≠ univ) :
     ∃ i ∈ S, ∃ j, j ∉ S ∧ 0 < W i j := by
