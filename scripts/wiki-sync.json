@@ -120450,6 +120450,7 @@
 "MathlibExt.Logic.StrictEncompassmentWanted.IsSubterm": "2faee6847f8364a9",
 "MathlibExt.Logic.StrictEncompassmentWanted.StrictEncompasses": "2081dcc092e624ba",
 "MathlibExt.Logic.StrictEncompassmentWanted.strictEncompasses_transitive_irreflexive_wellFounded": "fa9c2126037d8142",
+"MathlibExt.Logic.SumOfSquaresCertificateWanted.sum_of_squares_certificate": "6f8a1e47b587cdf5",
 "MathlibExt.Logic.SupportedModelsWanted.IsSupported": "19907db9e17cc55e",
 "MathlibExt.Logic.SupportedModelsWanted.IsSupportedModel": "08c603b9e3744d44",
 "MathlibExt.Logic.SupportedModelsWanted.supportedModels_selfLoop": "9fb3ed75e95e591a",
