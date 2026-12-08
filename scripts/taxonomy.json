@@ -25794,6 +25794,7 @@
   "WantedExt/Biology/HubAndCitiesSIRSReproductionNumberWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/HumanSuperficialNephronWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Nephron and tubular transport"},
   "WantedExt/Biology/IBDHaplotypeScoreWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
+  "WantedExt/Biology/IClusterWanted": {"to": "Biology/cancer-genomics", "title": "Saturation power for cancer gene discovery"},
   "WantedExt/Biology/IdenticalConditionBatchWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/ImperfectTestingQuarantineWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Next-generation matrix and the basic reproduction number"},
   "WantedExt/Biology/ImpulsiveMosquitoReleasesWanted": {"to": "Biology/epidemiology", "title": "Instant-release control of vector-borne outbreaks", "folder": "instant-release-control-of-vector-borne-outbreaks"},

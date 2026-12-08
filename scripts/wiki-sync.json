@@ -50383,6 +50383,8 @@
 "Cslib.MachineLearning.LatentVariable.ProbabilisticPCA.ppca_map_eq_withDensity": "13e8a9f145148d30",
 "Cslib.MachineLearning.LatentVariable.ProbabilisticPCA.sampleCov": "d849c9c1029667a4",
 "Cslib.MachineLearning.LatentVariable.ProbabilisticPCA.sampleMean": "9582a6c0f09fc0ae",
+"Cslib.MachineLearning.LatentVariable.iClusterFit": "a73edfd8a8a3ccaf",
+"Cslib.MachineLearning.LatentVariable.iClusterJointLatentVariableModel": "4b5ab121093bea2e",
 "Cslib.MachineLearning.LeastSquares.HasInterceptColumn": "7c402543e54692f5",
 "Cslib.MachineLearning.LeastSquares.convexOn_lasso": "434869d424264a69",
 "Cslib.MachineLearning.LeastSquares.convexOn_rss": "507490182119d7d4",
