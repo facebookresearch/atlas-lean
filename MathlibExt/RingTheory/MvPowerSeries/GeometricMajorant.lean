@@ -139,7 +139,7 @@ theorem IsMajorized.C_mul {σ : Type*} [Fintype σ] {a : MvPowerSeries σ ℚ}
         mul_le_mul_of_nonneg_left (h α) (abs_nonneg q)
     _ = _ := by ring
 
-/-- `∏ q_i^{β_i}`, the ratio of two radiiWeights. -/
+/-- **Ratio power of an exponent.** The product `∏ i, q i ^ β i` for the exponent `β`. -/
 noncomputable def qpow {σ : Type*} [Fintype σ] (q : σ → ℚ) (β : (σ →₀ ℕ)) : ℚ :=
   ∏ i, q i ^ β i
 
@@ -201,8 +201,8 @@ theorem card_antidiagonal_le {σ : Type*} [Fintype σ] [DecidableEq σ] (α : (�
   refine Finset.prod_le_prod₀ (fun i _ => by positivity) fun i _ => ?_
   exact_mod_cast Nat.lt_two_pow_self (n := α i)
 
-/-- **Products.** Bounds multiply and radii halve: the antidiagonal of `α` has
-at most `2^|α|` terms. -/
+/-- **Majorant of a product of power series.** For two series majorized at the same radii, their
+product is majorized by the product of the bounds at half those radii. -/
 theorem IsMajorized.mul {σ : Type*} [Fintype σ] {a b : MvPowerSeries σ ℚ}
     {ma mb : GeometricMajorant σ} (R : σ → ℚ)
     (ha : IsMajorized a ma) (hb : IsMajorized b mb)
