@@ -10,13 +10,11 @@ $$
 
 $H_T$ is reported in sieverts, not grays. Both units have dimension energy per mass; the name distinguishes the weighted protection quantity from absorbed dose. Weighting over radiation categories leaves a quantity for one tissue, not a whole-body average.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Mean absorbed dose in a tissue](absorbed-dose-and-mean-tissue-dose.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
