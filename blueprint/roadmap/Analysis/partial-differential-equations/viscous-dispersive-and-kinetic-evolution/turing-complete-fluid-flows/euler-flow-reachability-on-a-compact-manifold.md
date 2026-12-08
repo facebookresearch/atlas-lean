@@ -9,7 +9,7 @@ The manifold $M$ is diffeomorphic to $SO(N) \times \mathbb T^N$ for some large $
 ## Depends on
 
 - [Turing complete Euler equations](turing-complete-euler-equations.md)
-- [Smooth vector fields](../../../../Geometry/complex-and-symplectic-geometry/weinstein-conjecture/smooth-vector-field.md)
+- [Smooth vector fields](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

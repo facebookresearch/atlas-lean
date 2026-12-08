@@ -24,7 +24,7 @@ which together with the concentration equation is a closed system in the Lagrang
 
 ## Depends on
 
-- [Laplace–Beltrami operator](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
+- [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 
 ## Expansion
 

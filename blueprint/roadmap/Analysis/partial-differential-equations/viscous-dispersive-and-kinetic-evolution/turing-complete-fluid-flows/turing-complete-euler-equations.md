@@ -15,7 +15,7 @@ The definition treats the Euler evolution as an infinite-dimensional dynamical s
 ## Depends on
 
 - [Turing complete vector fields](turing-complete-vector-fields.md)
-- [Smooth vector fields](../../../../Geometry/complex-and-symplectic-geometry/weinstein-conjecture/smooth-vector-field.md)
+- [Smooth vector fields](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md)
 
 ## Proof depends on
 

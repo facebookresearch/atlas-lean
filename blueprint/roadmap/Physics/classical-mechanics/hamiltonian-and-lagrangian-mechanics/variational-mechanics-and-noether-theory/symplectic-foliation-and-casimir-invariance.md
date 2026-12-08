@@ -17,12 +17,12 @@ $$
 ## Depends on
 
 - [Poisson manifolds and Hamiltonian vector fields](poisson-manifold-and-hamiltonian-vector-fields.md)
-- [Darboux's theorem](../../../../Geometry/complex-and-symplectic-geometry/darboux-s-theorem/darboux.md)
+- [Darboux's theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/darboux-s-theorem/darboux.md)
 
 ## Proof depends on
 
 - [Poisson manifolds and Hamiltonian vector fields](poisson-manifold-and-hamiltonian-vector-fields.md)
-- [Darboux's theorem](../../../../Geometry/complex-and-symplectic-geometry/darboux-s-theorem/darboux.md)
+- [Darboux's theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/darboux-s-theorem/darboux.md)
 
 ## Sources
 

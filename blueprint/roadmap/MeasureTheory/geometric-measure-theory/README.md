@@ -22,7 +22,7 @@ Hausdorff measures and dimension, dimension functions and codimension, fractal s
 
 ## Related topics
 
-- [Unit-speed parametrisation of a regular space curve](../../Geometry/curves-and-surfaces/regular-curve-unit-speed-parametrisation.md): each compact subarc factors through its variation-length interval.
+- [Unit-speed parametrisation of a regular space curve](../../Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves/regular-curve-unit-speed-parametrisation.md): each compact subarc factors through its variation-length interval.
 
 ## Sources
 

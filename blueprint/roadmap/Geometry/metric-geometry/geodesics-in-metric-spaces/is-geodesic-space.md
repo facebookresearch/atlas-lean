@@ -6,7 +6,7 @@ A segment between two points at distance $0$ is constant, so a pseudometric spac
 
 ## Background
 
-- [Hopf–Rinow theorem](../../riemannian-geometry/hopf-rinow-theorem/hopf-rinow.md): the equivalence of geodesic and metric completeness; the full theorem also gives minimising geodesics between any two points of a complete connected Riemannian manifold, making it a geodesic space.
+- [Hopf–Rinow theorem](../../differential-geometry/differentiable-manifolds/riemannian-geometry/hopf-rinow-theorem/hopf-rinow.md): the equivalence of geodesic and metric completeness; the full theorem also gives minimising geodesics between any two points of a complete connected Riemannian manifold, making it a geodesic space.
 
 ## Sources
 

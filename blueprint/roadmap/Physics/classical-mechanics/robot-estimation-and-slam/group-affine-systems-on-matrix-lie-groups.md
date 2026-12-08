@@ -23,12 +23,12 @@ Let $G \subseteq \mathrm{GL}_N(\mathbb{R})$ be a matrix Lie group with identity 
 Statement prerequisites:
 
 - [Homogeneous transformation matrices represent rigid motions](../robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
-- [Lie group](../../../Geometry/differential-topology/lie-group.md)
+- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
 
 Proof prerequisites:
 
 - [Homogeneous transformation matrices represent rigid motions](../robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
-- [Lie group](../../../Geometry/differential-topology/lie-group.md)
+- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
 
 ## Sources
 
