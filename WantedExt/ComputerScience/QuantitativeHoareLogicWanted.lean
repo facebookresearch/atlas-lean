@@ -38,10 +38,17 @@ def liftPred (B : (String → Int) → Bool) : Potential :=
 def liftGuard (b : BExp) : Potential :=
   liftPred fun s => b.eval s
 
-/-- **Closure under the six quantitative rules.** A relation `R` on quantitative triples
-is closed when it contains the skip and assignment cases and is closed under the
-sequence, conditional, loop and consequence rules, where `s[a/x]` is `Function.update`.
-The added `1` pays for `skip`, for an assignment and for each guard evaluation. -/
+/-- **Closure under the six quantitative rules.**
+Write `R(P,c,Q)` for membership of a triple. Potentials are ordered and added pointwise.
+Write `↑b` for the potential that is zero where `b` holds and infinity elsewhere.
+Closure means that the following hold for every choice of the indicated data:
+
+* Skip: `R(P+1, skip, P)`.
+* Assignment: `R(s ↦ P(s[x ↦ a(s)])+1, x := a, P)`, evaluating `a` in the old state `s`.
+* Sequence: `R(P,c₁,S)` and `R(S,c₂,Q)` imply `R(P,c₁;c₂,Q)`.
+* Conditional: `R(P+↑b,c₁,Q)` and `R(P+↑(¬b),c₂,Q)` imply `R(P+1,if b then c₁ else c₂,Q)`.
+* Loop: `R(I+↑b,c,I+1)` implies `R(I+1,while b do c,I+↑(¬b))`.
+* Consequence: `R(P,c,Q)`, `P ≤ P′` and `Q′ ≤ Q` imply `R(P′,c,Q′)`. -/
 structure RulesClosed (R : Potential → Cmd → Potential → Prop) : Prop where
   skip (P : Potential) : R (P + 1) .skip P
   assign (P : Potential) (x : String) (a : AExp) :
@@ -79,11 +86,11 @@ map strings to integers, potentials map states to `ℕ ∪ {∞}`, and the six r
 assignment, sequence, conditional, loop and consequence. A finite prepotential guarantees
 termination, and the difference between pre- and postpotential bounds the running time.
 
-Sources: M. P. L. Haslbeck and T. Nipkow, "Hoare logics for time bounds: a study in meta
-theory", TACAS 2018, LNCS 10805, Springer, 2018, pp. 155–171, Section 3.2 and Fig. 3,
-<https://doi.org/10.1007/978-3-319-89960-2_9>; "Hoare Logics for Time Bounds", Archive of
-Formal Proofs, 2018, theory document of February 6, 2026, Sections 5.1 and 5.2
-(`hoare2_valid`, `emb`, `hoare2`),
+Source: M. P. L. Haslbeck and T. Nipkow, “Hoare Logics for Time Bounds: A Study in Meta Theory”,
+TACAS 2018, LNCS 10805, pp. 155–171, §3.2, Fig. 3. <https://doi.org/10.1007/978-3-319-89960-2_9>
+
+Source: M. P. L. Haslbeck and T. Nipkow, “Hoare Logics for Time Bounds”, Archive of Formal Proofs,
+6 February 2026, §§5.1–5.2 and the preceding definition of `emb` (`hoare2_valid`, `hoare2`).
 <https://www.isa-afp.org/entries/Hoare_Time.html>. -/
 def_wanted quantitativeHoareLogic : Logic
 
