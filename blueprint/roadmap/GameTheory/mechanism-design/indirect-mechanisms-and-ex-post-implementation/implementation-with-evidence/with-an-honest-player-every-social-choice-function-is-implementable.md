@@ -1,6 +1,6 @@
 # With an honest player every social choice function is implementable
 
-In an economic [environment with evidence](mechanisms-with-evidence-and-nash-implementation.md) with at least three players and separable preferences, if some player has the [preference for honesty](a-preference-for-honesty-makes-every-social-choice-function-evidence-monotonic.md) of reporting the true state, every social choice function is implementable.
+In an economic [environment with evidence](mechanisms-with-evidence-and-nash-implementation.md) with at least three players and separable preferences, if some player has the [preference for honesty](a-preference-for-honesty-makes-every-social-choice-function-evidence-monotonic.md) of reporting the true state, every social choice function is implementable. The source's Corollary 1 assumes only that in each state at least one player has such a preference, the player possibly depending on the state; the statement here fixes one such player for all states.
 
 ## Proof sketch
 

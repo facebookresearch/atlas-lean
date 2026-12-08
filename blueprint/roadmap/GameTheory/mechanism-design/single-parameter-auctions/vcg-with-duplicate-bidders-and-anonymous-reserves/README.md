@@ -15,7 +15,7 @@ A bidder and its duplicate act as one bidder with the better of two draws, whose
 - [VCG with duplicates 3-approximates the optimal revenue under monotone hazard rates, general supports](vcg-with-duplicates-3-approximates-the-optimal-revenue-under-monotone-hazard-rates-general-supports.md)
 - [The factor 3 for duplicates is tight](the-factor-3-for-duplicates-is-tight.md)
 - [VCG with duplicates is commensurate with virtual-surplus maximization in matroids](vcg-with-duplicates-is-commensurate-with-virtual-surplus-maximization-in-matroids.md)
-- [VCG with duplicates 2-approximates the optimal revenue in matroid environments, general supports](vcg-with-duplicates-2-approximates-the-optimal-revenue-in-matroid-environments-general-supports.md)
+- [VCG with duplicates 2-approximates the optimal revenue in matroid environments, general supports](vcg-with-duplicates-2-approximates-the-optimal-revenue-in-matroid-environments-general-supports.md): a stronger form, for supports that may be unbounded, with a finite mean.
 - [Two bidders where VCG with duplicates earns three quarters](two-bidders-where-vcg-with-duplicates-earns-three-quarters.md)
 - [Vickrey with an anonymous reserve 4-approximates the optimal single-item revenue](vickrey-with-an-anonymous-reserve-4-approximates-the-optimal-single-item-revenue.md)
 - [Vickrey with an anonymous reserve 4-approximates the optimal single-item revenue, general supports](vickrey-with-an-anonymous-reserve-4-approximates-the-optimal-single-item-revenue-general-supports.md)

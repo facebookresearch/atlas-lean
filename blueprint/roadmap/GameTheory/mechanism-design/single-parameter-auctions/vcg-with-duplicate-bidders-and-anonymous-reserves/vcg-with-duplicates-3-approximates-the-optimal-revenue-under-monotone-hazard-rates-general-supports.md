@@ -5,6 +5,7 @@ In a downward-closed single-parameter environment with independent valuations, w
 ## Depends on
 
 - [Duplicated environments and VCG with duplicates](duplicated-environments-and-vcg-with-duplicates.md)
+- [Single-parameter environments and VCG with reserves](../vcg-with-monopoly-reserves/single-parameter-environments-and-vcg-with-reserves.md)
 
 ## Proof depends on
 

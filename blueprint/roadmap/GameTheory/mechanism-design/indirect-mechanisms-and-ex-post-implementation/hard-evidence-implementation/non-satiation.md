@@ -10,6 +10,7 @@ which involves only the evidence structure. Non-satiation together with no veto 
 
 - [Mechanisms with evidence and Nash implementation](../implementation-with-evidence/mechanisms-with-evidence-and-nash-implementation.md)
 - [Hard-evidence characterization of evidence monotonicity](hard-evidence-characterization-of-evidence-monotonicity.md)
+- [No veto power with evidence](../implementation-with-evidence/no-veto-power-with-evidence.md)
 
 ## Proof depends on
 

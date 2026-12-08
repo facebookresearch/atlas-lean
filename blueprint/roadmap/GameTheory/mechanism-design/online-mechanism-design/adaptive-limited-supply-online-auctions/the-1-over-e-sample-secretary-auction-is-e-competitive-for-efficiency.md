@@ -14,6 +14,7 @@ If the item sells at $\tau$, the buyer is the overall highest bidder with probab
 ## Proof depends on
 
 - [The two-phase secretary auction is strategyproof](the-two-phase-secretary-auction-is-strategyproof.md)
+- [The finite `1/e` bound for the floor cutoff](../../../../ComputerScience/online-algorithms/prophet-and-secretary-stopping-rules/floor-div-exp-one-threshold-bound.md)
 
 ## Sources
 

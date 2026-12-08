@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-A good expansion shows that sequential posted prices $1/i$ earn about $(\log n)/n$, a lower bound on the optimal revenue, and that the Vickrey auction with any common reserve earns $O(1/n)$: a reserve in $(1/(k+1), 1/k]$ sells only to bidders $1, \dots, k$, earning at most $r \cdot k/n$ from the reserve, and the second-highest value is positive with probability $O(1/n)$ and then at most $1$. Atoms are allowed here; the source's general model assumes densities, and the cited paper uses discrete distributions.
+A good expansion shows that sequential posted prices $1/i$ earn about $(\log n)/n$, a lower bound on the optimal revenue, and that the Vickrey auction with any common reserve earns $O(1/n)$: a reserve in $(1/(k+1), 1/k]$ sells only to bidders $1, \dots, k$, earning at most $r \cdot k/n$ from the reserve, and the expected second-highest value is $O(1/n)$. Atoms are allowed here; the source's general model assumes densities, and the cited paper uses discrete distributions.
 
 ## Sources
 

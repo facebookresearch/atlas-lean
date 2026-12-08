@@ -5,6 +5,7 @@ The [bound for duplicates under monotone hazard rates](vcg-with-duplicates-3-app
 ## Depends on
 
 - [VCG with duplicates 3-approximates the optimal revenue under monotone hazard rates](vcg-with-duplicates-3-approximates-the-optimal-revenue-under-monotone-hazard-rates.md)
+- [Duplicated environments and VCG with duplicates](duplicated-environments-and-vcg-with-duplicates.md)
 
 ## Proof depends on
 

@@ -12,6 +12,7 @@ utilities $u_i(y, \theta) = v_i(y_0, \theta) + y_i$, and a social choice corresp
 
 - [Payoff environments and social choice correspondences](payoff-environments-and-social-choice-correspondences.md)
 - [Type spaces with known payoff types](type-spaces-with-known-payoff-types.md)
+- [Separable environments](separable-environments.md)
 
 ## Proof depends on
 

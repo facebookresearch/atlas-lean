@@ -1,6 +1,6 @@
 # Credible static auctions are twin-bid auctions
 
-In the independent private values auction setting, let the protocol be contestable. If it is a twin-bid auction, then it is credible and static. If it is credible and static, then it is a twin-bid auction almost everywhere. No symmetry, regularity, optimality or winner-paying assumption is needed. A first-price auction is the twin-bid auction with $(b^W_i, b^L_i) = (b_i, 0)$, $b_i \ge 0$; a first-price auction in which every entrant pays an entry fee $e$ and the winner also pays his bid $b_i \ge 0$ is the one with $(b^W_i, b^L_i) = (b_i + e, e)$; in both, $b^W_i - b^L_i = b_i$ and a bidder who declines or does not enter places $(0, 0)$, so the highest bidder, who wins, has the largest nonnegative difference, and a bid with $b_i > 0$ means somebody wins. An all-pay auction with costless provision, $(b^W_i, b^L_i) = (b_i, b_i)$, has every difference equal to $0$, so the twin-bid clauses hold whoever wins.
+In the independent private values auction setting, let the protocol be contestable. If it is a twin-bid auction, then it is credible and static. If it is credible and static, then it is a twin-bid auction almost everywhere. No symmetry, regularity, optimality or winner-paying assumption is needed. Twin-bid auctions include first-price auctions, all-pay auctions when the object is costless to provide, and first-price auctions with entry fees, where $b^L_i$ is the entry fee.
 
 ## Proof sketch
 
@@ -9,6 +9,7 @@ In a twin-bid auction a safe deviation can only charge each bidder one of the tw
 ## Depends on
 
 - [Static auction protocols in the private values model](static-auction-protocols-in-the-private-values-model.md)
+- [Credible protocols](credible-protocols.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Anonymous reserves fail beyond a single item
 
-The single-item restriction cannot be dropped from the [anonymous-reserve result](vickrey-with-an-anonymous-reserve-4-approximates-the-optimal-single-item-revenue.md): in a downward-closed environment whose largest feasible set is $S = \{1, \dots, k\}$, give bidder $i \in S$ the deterministic value $1/i$ and every other bidder value $0$. Then VCG with the bidder-specific reserves $r_i = 1/i$ earns $\sum_{i=1}^k 1/i$, while VCG with any common reserve $r$ earns at most $1$.
+In a downward-closed environment whose largest feasible set is $S = \{1, \dots, k\}$, give bidder $i \in S$ the deterministic value $1/i$ and every other bidder value $0$. Then VCG with the bidder-specific reserves $r_i = 1/i$ earns $\sum_{i=1}^k 1/i$, while VCG with any common reserve $r$ earns at most $1$, giving a ratio of at least $\sum_{i=1}^k 1/i$. These deterministic values lie outside the density hypotheses of the [anonymous-reserve result](vickrey-with-an-anonymous-reserve-4-approximates-the-optimal-single-item-revenue.md).
 
 ## Proof sketch
 

@@ -19,4 +19,4 @@ Combine the characterization by distinguishability from $T_f(\theta)$ with the r
 
 ## Sources
 
-- Navin Kartik and Olivier Tercieux, "Implementation with Evidence", Theoretical Economics 7(2) (2012), 323–355, doi:10.3982/TE723, Section 5.2, Corollary 4 (p. 348).
+- Navin Kartik and Olivier Tercieux, "Implementation with Evidence", Theoretical Economics 7(2) (2012), 323–355, doi:10.3982/TE723, Section 5.2, condition (5) with the paragraph around it and Corollary 4 (p. 348).

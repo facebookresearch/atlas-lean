@@ -21,6 +21,7 @@ By Myerson's lemma with equality and (C1), $\mathbb{E}[M] = \mathbb{E}[\sum_{W} 
 ## Depends on
 
 - [Single-parameter environments and VCG with reserves](single-parameter-environments-and-vcg-with-reserves.md)
+- [Myerson's lemma for single-parameter environments](myersons-lemma-for-single-parameter-environments.md)
 
 ## Proof depends on
 

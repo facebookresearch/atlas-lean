@@ -1,10 +1,11 @@
 # Monopoly reserves have no constant guarantee for regular distributions
 
-The monotone hazard rate cannot be weakened to regularity in the [bound for monopoly reserves](vcg-with-monopoly-reserves-2-approximates-the-optimal-revenue-under-monotone-hazard-rates.md): for every $C > 0$ there are a downward-closed environment, a regular distribution $F$ with a density continuous and positive on a bounded interval, and a truthful, individually rational mechanism $M$ such that, with valuations i.i.d. from $F$, $\mathbb{E}[M(v)] \ge C\,\mathbb{E}[\mathrm{VCG}_r(v)]$.
+The monotone hazard rate cannot be weakened to regularity in the [bound for monopoly reserves](vcg-with-monopoly-reserves-2-approximates-the-optimal-revenue-under-monotone-hazard-rates.md): for every $C > 0$ there are a downward-closed environment, a regular distribution $F$ with a density continuous and positive on a bounded interval, and a truthful, individually rational mechanism $M$ such that, with valuations i.i.d. from $F$, $\mathbb{E}[M(v)] \ge C\,\mathbb{E}[\mathrm{VCG}_r(v)]$, where every reserve $r_i$ is the monopoly price of $F$.
 
 ## Depends on
 
 - [VCG with monopoly reserves 2-approximates the optimal revenue under monotone hazard rates](vcg-with-monopoly-reserves-2-approximates-the-optimal-revenue-under-monotone-hazard-rates.md)
+- [Single-parameter environments and VCG with reserves](single-parameter-environments-and-vcg-with-reserves.md)
 
 ## Proof depends on
 

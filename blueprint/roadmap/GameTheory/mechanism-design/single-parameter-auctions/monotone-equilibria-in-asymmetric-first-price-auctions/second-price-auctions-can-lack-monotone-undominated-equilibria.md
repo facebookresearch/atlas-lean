@@ -4,7 +4,7 @@ Under Assumptions A.1 and A.2 a second-price auction need not have a monotone pu
 
 ## Proof sketch
 
-Bidders 2 and 3 have private values, so their only undominated strategy is to bid their value. At $s_1 = 1$, bidder 3 bids $0$ and bidder 1's value $1 + s_2$ always exceeds the highest other bid, so bidder 1 must win surely without exceeding its maximal value $5$. At $s_1 = 2$, bidder 3 bids $3$, and any bid of at least $3$ earns $p(2 - 3) + (1 - p)(6 - 4) < 0$ because $p > 2/3$, so bidder 1 bids below $3$.
+Bidders 2 and 3 have private values, so their only undominated strategy is to bid their value. At $s_1 = 1$, bidder 3 bids $0$ and bidder 1's value $1 + s_2$ always exceeds the highest other bid, so bidder 1 must win surely without exceeding its maximal value $5$. At $s_1 = 2$, bidder 3 bids $3$, so a bid above $4$ earns $p(2 - 3) + (1 - p)(6 - 4) < 0$ because $p > 2/3$, any bid from $3$ to $4$ also earns a negative payoff, and bidder 1 bids below $3$.
 
 ## Depends on
 

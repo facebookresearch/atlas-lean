@@ -22,6 +22,7 @@ separable utilities with $E^\ell_1(X) = E^\ell_1(Y) = \{x\}$. The social choice 
 
 - [No veto power with evidence](no-veto-power-with-evidence.md)
 - [Evidence monotonicity](evidence-monotonicity.md)
+- [Evidence monotonicity suffices in economic environments](evidence-monotonicity-suffices-in-economic-environments.md)
 
 ## Proof depends on
 

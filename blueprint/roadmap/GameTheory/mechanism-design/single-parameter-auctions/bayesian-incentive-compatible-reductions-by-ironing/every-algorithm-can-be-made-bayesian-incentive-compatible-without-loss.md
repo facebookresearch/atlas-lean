@@ -10,6 +10,7 @@ Monotonicity is [the first lemma](the-ironed-algorithm-is-monotone.md) and the w
 
 - [Ironing an allocation rule by resampling](ironing-an-allocation-rule-by-resampling.md)
 - [Myerson's lemma](../../myerson-s-lemma-and-revenue-equivalence/is-incentive-compatible-on-iff.md)
+- [Bayesian single-parameter algorithm design](bayesian-single-parameter-algorithm-design.md)
 
 ## Proof depends on
 

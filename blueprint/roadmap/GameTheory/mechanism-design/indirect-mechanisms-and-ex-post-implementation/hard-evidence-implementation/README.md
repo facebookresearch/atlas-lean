@@ -17,7 +17,6 @@ A violation of Maskin monotonicity between two states can be repaired only if th
 - [Universal distinguishability makes every non-satiating social choice function implementable](universal-distinguishability-makes-every-non-satiating-social-choice-function-implementable.md): a structural condition.
 - [Universal distinguishability in a three-state example](universal-distinguishability-in-a-three-state-example.md): an example.
 - [Normal evidence structures](normal-evidence-structures.md): summary evidence.
-- [With normal evidence equal evidence sets are the only obstruction](with-normal-evidence-equal-evidence-sets-are-the-only-obstruction.md): the characterization with normal evidence.
 - [With normal evidence distinguishability is pairwise](with-normal-evidence-distinguishability-is-pairwise.md): pairs suffice.
 - [With normal evidence evidence monotonicity is distinguishing problem pairs](with-normal-evidence-evidence-monotonicity-is-distinguishing-problem-pairs.md): the combined characterization.
 - [Measurable social choice functions are implementable with normal evidence](measurable-social-choice-functions-are-implementable-with-normal-evidence.md): sufficiency.

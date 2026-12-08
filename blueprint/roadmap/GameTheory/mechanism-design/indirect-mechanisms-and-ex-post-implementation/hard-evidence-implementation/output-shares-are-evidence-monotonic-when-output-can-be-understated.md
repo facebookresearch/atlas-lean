@@ -9,6 +9,7 @@ For $\theta' \neq \theta$ pick $i$ with $\theta'_i \neq \theta_i$. If $\theta'_i
 ## Depends on
 
 - [Mechanisms with evidence and Nash implementation](../implementation-with-evidence/mechanisms-with-evidence-and-nash-implementation.md)
+- [Evidence monotonicity](../implementation-with-evidence/evidence-monotonicity.md)
 
 ## Proof depends on
 

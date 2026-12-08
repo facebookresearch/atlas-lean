@@ -7,6 +7,8 @@ In the [discrete-type auction model](../credible-ascending-auctions/ascending-au
 - [Interleaved type distributions](interleaved-type-distributions.md)
 - [Virtual ascending auctions](virtual-ascending-auctions.md)
 - [Credible protocols](../credible-static-auctions/credible-protocols.md)
+- [Ascending auction protocols with discrete types](../credible-ascending-auctions/ascending-auction-protocols-with-discrete-types.md)
+- [Pruned protocols](../credible-static-auctions/pruned-protocols.md)
 
 ## Proof depends on
 

@@ -4,6 +4,7 @@ Uniform structures and uniform continuity, Cauchy filters, completeness and Haus
 
 - [Complete uniform space](complete-space.md)
 - [Uniform limits of continuous functions are continuous](uniform-limit-theorem.md)
+- [Uniform convergence lets iterated limits be interchanged](uniform-convergence-lets-iterated-limits-be-interchanged.md)
 - [Equicontinuous set of functions into a uniform space](equicontinuity.md)
 - [Pointwise and uniform convergence of equicontinuous families](pointwise-and-uniform-convergence-of-equicontinuous-families/README.md)
 - [Uniform continuity of a function on a subset](uniform-continuity-real.md)

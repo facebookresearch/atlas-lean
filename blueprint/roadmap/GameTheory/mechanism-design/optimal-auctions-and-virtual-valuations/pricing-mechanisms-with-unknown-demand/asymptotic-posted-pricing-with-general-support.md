@@ -1,6 +1,6 @@
 # Posted pricing is asymptotically optimal with known demand, general support
 
-In the model of [selling units to buyers with unit demand](selling-units-to-buyers-with-unit-demand.md) with valuations drawn independently from a known $F$ on $[0, \bar v)$, $\bar v = \infty$ allowed, with a positive continuous density and a finite mean, assumed here, and purchases of $0$ or $1/n$ units, let $D(p) = 1 - F(p)$, let $R(X) = D^{-1}(X)\,X$ for $X \in (0, 1]$ and $R(0) = 0$, and let $C : [0, 1] \to \mathbb{R}$ be continuous. Let $p^*$ be a maximizer of $p\,D(p) - C(D(p))$ on $[0, \bar v)$, assumed here to exist, with $\pi^*$ its value and $X^* = D(p^*)$, and suppose that for some $\gamma \ge 0$, $X^* \in \arg\max_{X \in [0,1]} [R(X) - \gamma X]$ and $X^* \in \arg\max_{X \in [0,1]} [\gamma X - C(X)]$. Then the expected profit of every interim mechanism is at most $\pi^*$ for every $n$, while, with the valuations the first $n$ terms of an i.i.d. sequence, the profit from posting $p^*$ converges to $\pi^*$ almost surely. The [bounded-support version](posted-pricing-is-asymptotically-optimal-with-known-demand.md) is the special case of a bounded interval on whose closure the density is continuous and positive.
+In the model of [selling units to buyers with unit demand](selling-units-to-buyers-with-unit-demand.md) with valuations drawn independently from a known $F$ on $[0, \bar v)$, $\bar v = \infty$ allowed, with a positive continuous density and a finite mean, assumed here, and purchases of $0$ or $1/n$ units, let $D(p) = 1 - F(p)$, let $R(X) = D^{-1}(X)\,X$ for $X \in (0, 1]$ and $R(0) = 0$, and let $C : [0, 1] \to \mathbb{R}$ be continuous. Let $p^*$ be a maximizer of $p\,D(p) - C(D(p))$ on $[0, \bar v)$, assumed here to exist, with $\pi^*$ its value and $X^* = D(p^*)$, and suppose that for some $\gamma \in \mathbb{R}$, $X^* \in \arg\max_{X \in [0,1]} [R(X) - \gamma X]$ and $X^* \in \arg\max_{X \in [0,1]} [\gamma X - C(X)]$. Then the expected profit of every interim mechanism is at most $\pi^*$ for every $n$, while, with the valuations the first $n$ terms of an i.i.d. sequence, the profit from posting $p^*$ converges to $\pi^*$ almost surely. The [bounded-support version](posted-pricing-is-asymptotically-optimal-with-known-demand.md) is the special case of a bounded interval on whose closure the density is continuous and positive.
 
 ## Depends on
 
@@ -8,7 +8,6 @@ In the model of [selling units to buyers with unit demand](selling-units-to-buye
 
 ## Proof depends on
 
-- [Posted pricing is asymptotically optimal with known demand](posted-pricing-is-asymptotically-optimal-with-known-demand.md)
 - [With constant marginal cost a posted price is optimal, general support](posted-price-optimality-with-general-support.md)
 
 ## Expansion

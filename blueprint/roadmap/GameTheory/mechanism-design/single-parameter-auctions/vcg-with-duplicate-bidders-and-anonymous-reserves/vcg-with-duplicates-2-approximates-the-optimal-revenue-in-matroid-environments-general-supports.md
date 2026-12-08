@@ -5,6 +5,7 @@ In a matroid environment with independent valuations, where each $F_i$ has a den
 ## Depends on
 
 - [Duplicated environments and VCG with duplicates](duplicated-environments-and-vcg-with-duplicates.md)
+- [Single-parameter environments and VCG with reserves](../vcg-with-monopoly-reserves/single-parameter-environments-and-vcg-with-reserves.md)
 
 ## Proof depends on
 

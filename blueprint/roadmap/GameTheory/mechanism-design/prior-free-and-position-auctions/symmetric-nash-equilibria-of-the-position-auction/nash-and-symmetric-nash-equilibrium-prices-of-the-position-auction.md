@@ -6,7 +6,7 @@ Prices $(p_s)$ form a *Nash equilibrium* (NE) if no advertiser gains by moving t
 
 $$(v_s - p_s)\,x_s \ge (v_s - p_t)\,x_t \ (t > s), \qquad (v_s - p_s)\,x_s \ge (v_s - p_{t-1})\,x_t \ (t < s).$$
 
-They form a *symmetric Nash equilibrium* (SNE) if $(v_s - p_s)\,x_s \ge (v_s - p_t)\,x_t$ for all slots $s, t$, equivalently $v_s(x_s - x_t) \ge p_s x_s - p_t x_t$ for all $s, t$. With $u_{as} = v_a x_s$ and slot prices $p_s x_s$, the SNE inequalities are exactly the supporting-price conditions of the assignment game.
+They form a *symmetric Nash equilibrium* (SNE) if $(v_s - p_s)\,x_s \ge (v_s - p_t)\,x_t$ for all slots $s, t$, equivalently $v_s(x_s - x_t) \ge p_s x_s - p_t x_t$ for all $s, t$.
 
 ## Depends on
 

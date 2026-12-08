@@ -9,6 +9,8 @@ $(1 - F_2)/f_2 = z + 1$, so $\varphi_2(z) = -1$. In the duplicated setting the b
 ## Depends on
 
 - [VCG with duplicates 2-approximates the optimal revenue in matroid environments](vcg-with-duplicates-2-approximates-the-optimal-revenue-in-matroid-environments.md)
+- [Single-parameter environments and VCG with reserves](../vcg-with-monopoly-reserves/single-parameter-environments-and-vcg-with-reserves.md)
+- [Duplicated environments and VCG with duplicates](duplicated-environments-and-vcg-with-duplicates.md)
 
 ## Proof depends on
 

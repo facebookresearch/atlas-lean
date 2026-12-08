@@ -5,6 +5,7 @@ If every agent's domain consists of all strict rankings of $X$, then every [obvi
 ## Depends on
 
 - [Planning horizons and simple dominance](planning-horizons-and-simple-dominance.md)
+- [Rich domains, payoffs and clinching](rich-domains-payoffs-and-clinching.md)
 
 ## Proof depends on
 

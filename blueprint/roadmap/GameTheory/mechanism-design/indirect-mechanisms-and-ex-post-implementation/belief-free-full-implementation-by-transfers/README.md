@@ -12,7 +12,7 @@ Ex post incentive compatibility pins down every differentiable transfer scheme u
 - [Full implementation under belief restrictions](full-implementation-under-belief-restrictions.md): the environment, belief restrictions, rationalizability and implementation.
 - [Ex post incentive-compatible transfers are canonical up to others' reports](ex-post-incentive-compatible-transfers-are-canonical-up-to-others-reports.md): the uniqueness lemma.
 - [Single crossing makes the canonical mechanism ex post incentive compatible](single-crossing-makes-the-canonical-mechanism-ex-post-incentive-compatible.md): incentive compatibility from monotonicity.
-- [Segment-bounded strategic externalities give full implementation](segment-bounded-strategic-externalities-give-full-implementation.md): uniqueness of rationalizable reports under strict concavity and a dominance condition on own and cross effects.
+- [Limited strategic externalities give full implementation](segment-bounded-strategic-externalities-give-full-implementation.md): uniqueness of rationalizable reports under strict concavity and a dominance condition on own and cross effects.
 - [A dominance condition for belief-free full implementation under public concavity](a-dominance-condition-for-belief-free-full-implementation-under-public-concavity.md): the condition for quadratic-type valuations and linear allocation rules.
 
 ## Sources

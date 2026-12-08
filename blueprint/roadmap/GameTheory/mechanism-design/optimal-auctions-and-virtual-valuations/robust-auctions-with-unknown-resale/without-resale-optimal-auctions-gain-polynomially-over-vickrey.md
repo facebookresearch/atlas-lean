@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-The source proves it in its Online Appendix. A good expansion locates where the two virtual valuations differ near the top of the support, using $f'(1)/f(1) < \hat f'(1)/\hat f(1)$, and bounds from below the probability, of order $n^{-2}$ or more, that the two highest values come from different distributions and are close enough that Myerson's auction allocates differently from Vickrey's, with a revenue gain of order at least $n^{-1}$ on that event.
+The source proves it in its Online Appendix.
 
 ## Sources
 

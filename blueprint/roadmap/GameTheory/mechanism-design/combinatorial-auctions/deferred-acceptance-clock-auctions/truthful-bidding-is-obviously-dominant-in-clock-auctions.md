@@ -1,6 +1,6 @@
 # Truthful bidding is obviously dominant in clock auctions
 
-In every [DA clock auction](deferred-acceptance-clock-auctions-and-winners-privacy.md) the truthful strategy is obviously dominant in the sense of Li (2017). Consequently, if all members of any coalition switch to truthful strategies, at least one member gets a weakly higher payoff, so truthful strategies form an ex post strong Nash equilibrium.
+In every [DA clock auction](deferred-acceptance-clock-auctions-and-winners-privacy.md) the truthful strategy is *obviously dominant* in the sense of Li (2017): for every deviation and every information set where it prescribes a different action, the worst payoff of truth-telling from that information set is at least the best payoff of the deviation. Consequently, if all members of any coalition switch to truthful strategies, at least one member gets a weakly higher payoff, so truthful strategies form an ex post strong Nash equilibrium.
 
 ## Proof sketch
 

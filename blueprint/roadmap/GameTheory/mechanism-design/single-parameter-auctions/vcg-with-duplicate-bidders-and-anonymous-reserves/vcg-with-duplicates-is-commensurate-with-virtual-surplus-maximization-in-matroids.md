@@ -10,6 +10,7 @@ In a matroid environment with independent valuations, where each $F_i$ has a den
 
 - [Duplicated environments and VCG with duplicates](duplicated-environments-and-vcg-with-duplicates.md)
 - [Commensurate mechanisms earn half the virtual surplus](../vcg-with-monopoly-reserves/commensurate-mechanisms-earn-half-the-virtual-surplus.md)
+- [Single-parameter environments and VCG with reserves](../vcg-with-monopoly-reserves/single-parameter-environments-and-vcg-with-reserves.md)
 
 ## Proof depends on
 

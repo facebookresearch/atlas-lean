@@ -11,6 +11,7 @@ Compare bidder $i$'s truthful payoff with any deviation, case by case (the sourc
 ## Depends on
 
 - [Ausubel–Cramton–Vickrey auction](ausubel-cramton-vickrey-auction.md)
+- [Auctions with unknown resale and the robust revenue problem](auctions-with-unknown-resale-and-the-robust-revenue-problem.md)
 
 ## Proof depends on
 

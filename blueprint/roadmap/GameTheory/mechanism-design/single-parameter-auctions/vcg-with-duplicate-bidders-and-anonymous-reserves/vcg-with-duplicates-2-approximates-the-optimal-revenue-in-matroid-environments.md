@@ -9,6 +9,7 @@ A winner of VCG with duplicates pays at least its partner's value, so at least t
 ## Depends on
 
 - [Duplicated environments and VCG with duplicates](duplicated-environments-and-vcg-with-duplicates.md)
+- [Single-parameter environments and VCG with reserves](../vcg-with-monopoly-reserves/single-parameter-environments-and-vcg-with-reserves.md)
 
 ## Proof depends on
 

@@ -2,9 +2,9 @@
 
 Let $a$ be the allocation rule of a [DA threshold auction](clock-auctions-are-deferred-acceptance-threshold-auctions.md), $v$ a value profile, $A \subseteq N$ and $p_A$ prices for $A$. Call $(A, p)$ an *$a$-competitive equilibrium* in state $v$ if $v_i \le p_i$ for $i \in A$, $v_i \ge p_i$ for $i \notin A$, and $A = a(p)$. The following are equivalent:
 
-1. $A = a(v)$ and each $i \in A$ is paid its threshold price;
+1. $A = a(v)$ and, for each $i \in A$, $p_i$ equals $i$'s threshold price $\sup\{v_i' : i \in a(v_i', v_{-i})\}$;
 2. $(p_A, v_{N \setminus A})$ is a maximal price vector such that $(A, p_A, v_{N \setminus A})$ is an $a$-competitive equilibrium in state $v$;
-3. the bid profile $(p_A, v_{N \setminus A})$ is a full-information Nash equilibrium of the paid-as-bid auction with allocation rule $a$, yielding allocation $A$.
+3. the bid profile $(p_A, v_{N \setminus A})$ is a full-information Nash equilibrium in state $v$ of the paid-as-bid auction with allocation rule $a$, yielding allocation $A$.
 
 ## Proof sketch
 

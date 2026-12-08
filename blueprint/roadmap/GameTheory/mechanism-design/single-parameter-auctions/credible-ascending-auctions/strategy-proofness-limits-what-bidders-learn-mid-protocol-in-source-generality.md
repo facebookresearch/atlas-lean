@@ -13,7 +13,7 @@ Let a protocol with [discrete types](ascending-auction-protocols-with-discrete-t
 
 ## Expansion
 
-The missing step is the case of a bidder with a single value, $K_i = 1$, where $\Theta_i = \{0\}$ and $\eta_i(\theta^1_i) = 0$; the [version with at least two values](strategy-proofness-limits-what-bidders-learn-mid-protocol.md) covers the rest. For such a bidder the expansion must prove the statement directly, for instance by showing that strategy-proofness forces him to pay nothing at every profile and that he can be removed from the protocol without changing outcomes or incentives.
+The missing step is the case of a bidder with a single value, $K_i = 1$; the [version with at least two values](strategy-proofness-limits-what-bidders-learn-mid-protocol.md) covers the rest. For such a bidder the expansion must prove the statement directly.
 
 ## Sources
 

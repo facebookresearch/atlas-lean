@@ -8,7 +8,7 @@ $$
 
 ## Proof sketch
 
-Using the canonical flow in [the duality bound](revenue-is-at-most-virtual-welfare-for-any-flow.md), revenue is at most the copies revenue plus the expected value of non-favorite items. With $r = \mathrm{SREV}$, split the latter into a tail, where an item's value exceeds $r$, bounded by $r$ via selling separately, and a core of values at most $r$, whose sum has variance small enough that the grand bundle priced at its mean minus $2r$ sells with probability at least $1/2$, giving $\mathrm{CORE} \le 2\,\mathrm{BREV} + 2\,\mathrm{SREV}$. For an additive buyer the copies revenue equals $\mathrm{SREV}$.
+Using the canonical flow in [the duality bound](../multi-item-revenue-maximization/duality-virtual-welfare-revenue-bound.md), revenue is at most the copies revenue plus the expected value of non-favorite items. With $r = \mathrm{SREV}$, split the latter into a tail, where an item's value exceeds $r$, bounded by $r$ via selling separately, and a core of values at most $r$, whose sum has variance small enough that the grand bundle priced at its mean minus $2r$ sells with probability at least $1/2$, giving $\mathrm{CORE} \le 2\,\mathrm{BREV} + 2\,\mathrm{SREV}$. For an additive buyer the copies revenue equals $\mathrm{SREV}$.
 
 ## Depends on
 
@@ -16,7 +16,7 @@ Using the canonical flow in [the duality bound](revenue-is-at-most-virtual-welfa
 
 ## Proof depends on
 
-- [Revenue is at most virtual welfare for any flow](revenue-is-at-most-virtual-welfare-for-any-flow.md)
+- [Lagrangian duality upper bounds revenue by virtual welfare under flows](../multi-item-revenue-maximization/duality-virtual-welfare-revenue-bound.md)
 
 ## Sources
 

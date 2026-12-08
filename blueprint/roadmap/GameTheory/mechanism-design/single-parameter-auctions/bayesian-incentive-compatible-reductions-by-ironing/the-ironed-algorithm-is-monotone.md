@@ -9,6 +9,7 @@ Resampling within an interval replaces $g_i$ on that quantile interval by its av
 ## Depends on
 
 - [Ironing an allocation rule by resampling](ironing-an-allocation-rule-by-resampling.md)
+- [Bayesian single-parameter algorithm design](bayesian-single-parameter-algorithm-design.md)
 
 ## Proof depends on
 

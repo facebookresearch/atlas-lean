@@ -1,6 +1,6 @@
 # Transfers built from the dynamic envelope formula satisfy it
 
-Fix an allocation rule $\chi$ and a belief system $\Gamma$ satisfying Conditions B(i)–B(ii) for $\chi$, as in [perfect Bayesian incentive compatibility and the dynamic envelope condition](perfect-bayesian-incentive-compatibility-and-the-dynamic-envelope-condition.md). For each agent $i$, period $s \ge 0$, report history $\theta^{s-1}$ and current type $\theta_{is}$, put
+Fix an allocation rule $\chi$ and a belief system $\Gamma \in \Gamma(\chi)$ (Conditions B(i)–B(ii) and Bayes' rule on positive-probability events), as in [perfect Bayesian incentive compatibility and the dynamic envelope condition](perfect-bayesian-incentive-compatibility-and-the-dynamic-envelope-condition.md). For each agent $i$, period $s \ge 0$, report history $\theta^{s-1}$ and current type $\theta_{is}$, put
 
 $$D^{\chi,\Gamma}_{is}(\theta^{s-1}, \theta_{is}) = \mathbb{E}\Big[\sum_{t \ge s} I_{i,(s),t}\big(\tilde\theta^t_i, \chi^{t-1}_i(\tilde\theta)\big)\,\frac{\partial U_i(\tilde\theta, \chi(\tilde\theta))}{\partial \theta_{it}}\Big],$$
 

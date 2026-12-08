@@ -1,6 +1,6 @@
 # A strongly strategyproof four-competitive online auction
 
-With distinct values there is an online single-item auction that is strongly strategyproof, so that every type has positive probability of strictly positive utility from truthful reporting, and $(4 + o(1))$-competitive for both efficiency and revenue against the offline Vickrey benchmarks: run [$M(\lfloor n/2 \rfloor)$](the-two-phase-secretary-auction.md) with probability $1 - 1/n$ and $M(j)$ with probability $1/n^2$ for each $1 \le j \le n$.
+With distinct values there is an online single-item auction that is strongly strategyproof, so that for every type of an agent there are types of the other agents under which truthful reporting gives it strictly positive utility with positive probability, and $(4 + o(1))$-competitive for both efficiency and revenue against the offline Vickrey benchmarks: run [$M(\lfloor n/2 \rfloor)$](the-two-phase-secretary-auction.md) with probability $1 - 1/n$ and $M(j)$ with probability $1/n^2$ for each $1 \le j \le n$.
 
 ## Depends on
 

@@ -9,12 +9,14 @@ Let $n = 4$, $\Theta = \{\theta_1, \theta_2, \theta_3, \theta_4\}$, $A = \{w, x,
 ## Proof sketch
 
 1. Any $e^*$ has $e^*(\theta_3) = e^*(\theta_4) = \alpha$, and nobody's preferences change from $\theta_3$ to $\theta_4$, so $(*)$ and $(**)$ hold for $(\theta_3, \theta_4)$ while $f(\theta_3) \neq f(\theta_4)$.
-2. Take $e^*(\theta_1) = e^*(\theta_2) = \beta$ and $e^*(\theta_3) = e^*(\theta_4) = \alpha$. For pairs from $\{\theta_1, \theta_2\}$ to $\{\theta_3, \theta_4\}$, $\beta \notin E^\ell_1(\theta')$; for pairs from $\{\theta_3, \theta_4\}$ to $\theta_1$, $E^\ell_1(\theta_1) \not\subseteq E^\ell_1(\theta)$ and $y$ is nobody's favorite at $\theta_1$; between $\theta_1$ and $\theta_2$, preferences over $x$ and $y$ reverse, so $(*)$ fails; other pairs have equal outcomes. Each outcome is top-ranked by exactly two players in every state, fewer than $n - 1 = 3$, so no veto power holds vacuously, and the sufficiency result with hard evidence applies.
+2. Take $e^*(\theta_1) = e^*(\theta_2) = \beta$ and $e^*(\theta_3) = e^*(\theta_4) = \alpha$. For pairs from $\{\theta_1, \theta_2\}$ to $\{\theta_3, \theta_4\}$, $\beta \notin E^\ell_1(\theta')$; for pairs from $\{\theta_3, \theta_4\}$ to $\theta_1$, $E^\ell_1(\theta_1) \not\subseteq E^\ell_1(\theta)$ and $y$ is nobody's favorite at $\theta_1$; between $\theta_1$ and $\theta_2$, preferences over $x$ and $y$ reverse, so $(*)$ fails; other pairs have equal outcomes. No outcome is top-ranked in any state by more than two players, fewer than $n - 1 = 3$, so no veto power holds vacuously, and the sufficiency result with hard evidence applies.
 3. For $(\theta_3, \theta_1)$, $(*)$ holds, $e^*(\theta_3) = \alpha \in E^\ell_1(\theta_1)$, and $w = \tilde f(\theta_3)$ is player 1's favorite at $\theta_1$, so $(**)$ holds while $\tilde f(\theta_3) \neq \tilde f(\theta_1)$.
 
 ## Depends on
 
 - [Mechanisms with evidence and Nash implementation](../implementation-with-evidence/mechanisms-with-evidence-and-nash-implementation.md)
+- [No veto power with evidence](../implementation-with-evidence/no-veto-power-with-evidence.md)
+- [Evidence monotonicity](../implementation-with-evidence/evidence-monotonicity.md)
 
 ## Proof depends on
 

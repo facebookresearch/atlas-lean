@@ -1,6 +1,6 @@
 # Half of the expected item contributions are balanced prices
 
-Let $F$ be a product distribution over profiles of [XOS valuations](xos-valuations-and-additive-representatives.md), and define prices from the [item welfare contributions](item-welfare-contributions.md) by
+Let $F$ be a product distribution over profiles of [XOS valuations](../is-xos-2.md), and define prices from the [item welfare contributions](item-welfare-contributions.md) by
 
 $$
 p_j = \tfrac12\, \mathbb E_{v \sim F}\big[ \mathrm{SW}_j(v) \big].
@@ -18,7 +18,7 @@ Welfare is revenue plus buyers' utilities, and revenue is $\sum_j p'_j \Pr[j \te
 
 ## Depends on
 
-- [XOS valuations and additive representatives](xos-valuations-and-additive-representatives.md)
+- [XOS valuations](../is-xos-2.md)
 - [Item welfare contributions](item-welfare-contributions.md)
 - [Sequential posted-price mechanisms](sequential-posted-price-mechanisms.md)
 

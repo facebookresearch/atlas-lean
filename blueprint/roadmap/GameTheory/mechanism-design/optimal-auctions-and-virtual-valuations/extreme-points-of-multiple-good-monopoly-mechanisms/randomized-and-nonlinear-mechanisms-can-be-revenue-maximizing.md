@@ -6,7 +6,7 @@ $$
 u(x) = \max\{0,\ 0.5 x_1 - 0.2,\ x_1 + x_2 - 1\} \quad \text{and} \quad u(x) = \max\{0,\ 0.25 x_1^2 + x_2 - 0.5,\ x_1 + x_2 - 1.01\}
 $$
 
-are extreme points of $W$ and undominated, so each maximizes expected revenue for some density. The first assigns good $1$ with probability $1/2$ on a set of positive measure (a menu with a $50\%$ chance at good $1$ for $0.2$ or the bundle for $1$); the second is not piecewise linear. So, unlike the single-good case, revenue maximization may require randomization.
+are extreme points of $W$ and undominated, so each maximizes expected revenue for some density. The first assigns good $1$ with probability $1/2$ on a set of positive measure (a menu with a $50\%$ chance at good $1$ for $0.2$ or the bundle for $1$); the second is not piecewise linear. So, unlike the single-good case, where every extreme point is deterministic, revenue-maximizing extreme points may randomize.
 
 ## Proof sketch
 

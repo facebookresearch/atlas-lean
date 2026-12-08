@@ -26,4 +26,3 @@ Convergence tests (root test, rearrangement theorem, Stolz–Cesàro), normal an
 - [Single-cue error-correction convergence](single-cue-error-correction-convergence/README.md)
 - [Sum–integral comparisons](sum-integral-comparisons/README.md)
 - [Tannery's theorem](tannery-s-theorem/README.md)
-- [Uniform convergence lets iterated limits be interchanged](uniform-convergence-lets-iterated-limits-be-interchanged.md)

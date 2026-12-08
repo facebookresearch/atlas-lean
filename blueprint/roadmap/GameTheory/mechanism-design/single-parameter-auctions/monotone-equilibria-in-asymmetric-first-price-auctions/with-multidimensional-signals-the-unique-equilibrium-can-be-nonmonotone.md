@@ -1,6 +1,6 @@
 # With multidimensional signals the unique equilibrium can be nonmonotone
 
-Monotone equilibria need not exist when signals are multidimensional. Three private-value bidders, each with reserve price $0$: $X$ and $Y$ are independent fair coin flips in $\{0, 1\}$ and $Z$ is independent and uniform on $[0, 1] \cup [2, 3]$; bidder 1 observes $(X, Y)$ and has value $6X$, while bidders 2 and 3 both observe $(Y, Z)$ and have value $7$ if $Y = 1$ and $Z \in [2, 3]$ and $Z$ otherwise. This first-price auction has a unique equilibrium outcome, and every equilibrium is, up to null events, pure and nonmonotone: bidders 2 and 3 bid their value, and bidder 1 bids $l$ or $0$ when $X = 0$, $3$ at signal $(1, 0)$ and $1$ at signal $(1, 1)$.
+Monotone equilibria need not exist when signals are multidimensional. Three private-value bidders, each with reserve price $0$: $X$ and $Y$ are independent fair coin flips in $\{0, 1\}$ and $Z$ is independent and uniform on $[0, 1] \cup [2, 3]$; bidder 1 observes $(X, Y)$ and has value $6X$, while bidders 2 and 3 both observe $(Y, Z)$ and have value $7$ if $Y = 1$ and $Z \in [2, 3]$ and $Z$ otherwise. This first-price auction has a unique equilibrium outcome, and every equilibrium is, up to null events, pure and nonmonotone: bidders 2 and 3 bid their value, and bidder 1 bids $l$ or $0$ when $X = 0$, $3$ at signal $(1, 0)$ and $1$ at signal $(1, 1)$. The signals are affiliated but have no joint density, so the example does not satisfy Assumption A.2.
 
 ## Proof sketch
 

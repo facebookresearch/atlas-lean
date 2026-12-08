@@ -11,7 +11,7 @@ $$
 \mathbb{E}\big[\frac{1}{\eta_{i0}(\tilde\theta_{i0})}\sum_t I_{i,(0),t}\,\partial U_i/\partial\theta_{it}\big]
 $$
 
-, so the period-$0$ impulse responses determine the distortions of an optimal mechanism.
+, so the period-$0$ impulse responses are an important determinant of the rent and, by implication, of the distortions in optimal dynamic mechanisms.
 
 ## Proof sketch
 

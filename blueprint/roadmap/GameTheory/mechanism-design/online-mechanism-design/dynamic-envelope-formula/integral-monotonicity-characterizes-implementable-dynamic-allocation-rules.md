@@ -2,7 +2,7 @@
 
 Consider a [regular Markov environment](markov-dynamic-environment.md). An allocation rule $\chi$ is *PBE-implementable* if some transfer rule $\psi$ makes $\langle\chi,\psi\rangle$ [perfect Bayesian incentive compatible](perfect-bayesian-incentive-compatibility-and-the-dynamic-envelope-condition.md), and *strongly* PBE-implementable if some $\psi$ gives the direct mechanism a perfect Bayesian equilibrium in which every agent reports truthfully at every history. For $\hat\theta_{it} \in \Theta_{it}$, let $\chi \circ \hat\theta_{it}$ be the allocation rule obtained from $\chi$ by replacing $\theta_{it}$ with $\hat\theta_{it}$, and let $D^{\chi,\Gamma}_{it}$ be as in [transfers built from the dynamic envelope formula](payment-construction-satisfies-the-dynamic-envelope-condition.md).
 
-In a regular Markov environment, an allocation rule $\chi$ is PBE-implementable if and only if there is a belief system $\Gamma$ satisfying Conditions B(i)–B(ii) for $\chi$ such that, for every agent $i$, period $t \ge 0$, history $\theta^{t-1}$ and types $\theta_{it}, \hat\theta_{it} \in \Theta_{it}$,
+In a regular Markov environment, an allocation rule $\chi$ is PBE-implementable if and only if there is a belief system $\Gamma \in \Gamma(\chi)$ (Conditions B(i)–B(ii) and Bayes' rule on positive-probability events) such that, for every agent $i$, period $t \ge 0$, history $\theta^{t-1}$ and types $\theta_{it}, \hat\theta_{it} \in \Theta_{it}$,
 
 $$\int_{\hat\theta_{it}}^{\theta_{it}} \Big[D^{\chi,\Gamma}_{it}(\theta^{t-1}, r) - D^{\chi\circ\hat\theta_{it},\Gamma}_{it}(\theta^{t-1}, r)\Big]\,dr \ge 0 \qquad \text{(integral monotonicity)}.$$
 

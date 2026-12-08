@@ -1,10 +1,10 @@
 # Favored-agent mechanisms are ex post incentive compatible
 
-Every [favored-agent mechanism](favored-agent-mechanisms.md) is ex post incentive compatible, so the optimal mechanism is also optimal among ex post incentive compatible mechanisms.
+Every [favored-agent mechanism](favored-agent-mechanisms.md) is ex post incentive compatible, so an optimal favored-agent mechanism is also optimal among ex post incentive compatible mechanisms.
 
 ## Proof sketch
 
-An agent whose net value clears the threshold has a dominant strategy to report truthfully, since it is checked whenever it wins; a nonfavored agent below the threshold never gets the good; and the favored agent below the threshold gets the good exactly when no other agent clears the threshold, whatever it reports.
+An agent whose net value clears the threshold has a dominant strategy to report truthfully; a nonfavored agent below the threshold never gets the good; and the favored agent below the threshold gets the good exactly when no other agent clears the threshold, whatever it reports.
 
 ## Depends on
 

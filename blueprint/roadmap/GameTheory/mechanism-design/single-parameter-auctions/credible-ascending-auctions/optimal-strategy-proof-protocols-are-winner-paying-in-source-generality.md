@@ -1,6 +1,6 @@
 # Optimal strategy-proof protocols are winner-paying, source generality
 
-With [discrete types and regular distributions](ascending-auction-protocols-with-discrete-types.md), every optimal strategy-proof protocol is winner-paying: whenever $\tilde y(\theta_N) \neq i$, $\tilde t_i(\theta_N) = 0$.
+With [discrete types](ascending-auction-protocols-with-discrete-types.md) and distributions that need not be regular or symmetric, every optimal strategy-proof protocol is winner-paying: whenever $\tilde y(\theta_N) \neq i$, $\tilde t_i(\theta_N) = 0$.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ With [discrete types and regular distributions](ascending-auction-protocols-with
 
 ## Expansion
 
-The missing step is the case of a bidder with a single value, $K_i = 1$, where $\Theta_i = \{0\}$ and $\eta_i(\theta^1_i) = 0$; the [version with at least two values](optimal-strategy-proof-protocols-are-winner-paying.md) covers the rest. For such a bidder the expansion must prove the statement directly, for instance by showing that strategy-proofness forces him to pay nothing at every profile and that he can be removed from the protocol without changing outcomes or incentives.
+The missing step is the case of a bidder with a single value, $K_i = 1$; the [version with at least two values](optimal-strategy-proof-protocols-are-winner-paying.md) covers the rest. For such a bidder the expansion must prove the statement directly.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Credible strategy-proof optimal auctions are ascending, source generality
 
-If the distributions of [discrete types](ascending-auction-protocols-with-discrete-types.md) are regular and symmetric and a protocol is optimal, concise, orderly, credible and strategy-proof, then it is an ascending auction. Pruning is the source's standing assumption from Section 2.2 on (after its Proposition 1).
+If the distributions of [discrete types](ascending-auction-protocols-with-discrete-types.md) are regular and symmetric and a pruned protocol is optimal, concise, orderly, credible and strategy-proof, then it is an ascending auction. Pruning is the source's standing assumption from Section 2.2 on (after its Proposition 1).
 
 ## Depends on
 

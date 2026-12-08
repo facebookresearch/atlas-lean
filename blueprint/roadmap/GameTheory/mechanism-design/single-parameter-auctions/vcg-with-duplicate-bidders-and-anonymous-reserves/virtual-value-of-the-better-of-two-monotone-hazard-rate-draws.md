@@ -10,7 +10,7 @@ Write $v_{\max}, v_{\min}$, $\mu = \mathbb{E}[v] = \int_0^\infty (1 - F)$ and $H
 
 ## Depends on
 
-None.
+- [Single-parameter environments and VCG with reserves](../vcg-with-monopoly-reserves/single-parameter-environments-and-vcg-with-reserves.md)
 
 ## Proof depends on
 

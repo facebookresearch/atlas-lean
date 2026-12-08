@@ -21,6 +21,7 @@ The proof uses a form of Berge's maximum theorem for item 2, an external prerequ
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Compact space](../../../../Topology/topological-spaces/compact-space.md)
 
 ## Proof depends on
 

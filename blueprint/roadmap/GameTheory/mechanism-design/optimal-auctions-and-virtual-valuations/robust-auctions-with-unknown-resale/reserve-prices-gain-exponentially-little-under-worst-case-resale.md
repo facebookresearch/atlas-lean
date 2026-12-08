@@ -13,7 +13,7 @@ None.
 
 ## Expansion
 
-The source proves it in its Online Appendix. A good expansion bounds the optimal revenue by the relaxed optimum of expected virtual surplus under Bertrand resale, which uses only regularity, and bounds its difference from the Vickrey revenue by the event that the highest value lies below some $r_j$, which has probability at most $n\,c^{\,n-1}$ under the assumption.
+The source proves it in its Online Appendix; by its footnote 21, the proof compares the Vickrey auction with the solution of the relaxed problem of maximizing expected virtual surplus under Bertrand resale, which uses only regularity.
 
 ## Sources
 

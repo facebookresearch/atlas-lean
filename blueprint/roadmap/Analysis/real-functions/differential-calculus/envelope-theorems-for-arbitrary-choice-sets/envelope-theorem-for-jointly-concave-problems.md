@@ -12,6 +12,7 @@ The proof uses the existence of one-sided derivatives of a finite concave functi
 
 - [Value function](../../multivariable-calculus/the-smooth-envelope-theorem/value-function.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
 
 ## Proof depends on
 

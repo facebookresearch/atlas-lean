@@ -6,6 +6,7 @@ In a [common-value auction environment](common-value-auction-environments-with-u
 
 - [Common-value auction environments with unknown information](common-value-auction-environments-with-unknown-information.md)
 - [The maxmin proportional auction](the-maxmin-proportional-auction.md)
+- [The minmax information structure](the-minmax-information-structure.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Credible strategy-proof optimal protocols are winner-pooling, source generality
 
-If the distributions of [discrete types](ascending-auction-protocols-with-discrete-types.md) are symmetric and regular and a protocol is optimal, orderly, credible and strategy-proof, then it is winner-pooling in the sense of [type sets consistent with past play](type-sets-consistent-with-past-play.md). Pruning is the source's standing assumption from Section 2.2 on (after its Proposition 1).
+If the distributions of [discrete types](ascending-auction-protocols-with-discrete-types.md) are symmetric and regular and a pruned protocol is optimal, orderly, credible and strategy-proof, then it is winner-pooling in the sense of [type sets consistent with past play](type-sets-consistent-with-past-play.md). Pruning is the source's standing assumption from Section 2.2 on (after its Proposition 1).
 
 ## Depends on
 

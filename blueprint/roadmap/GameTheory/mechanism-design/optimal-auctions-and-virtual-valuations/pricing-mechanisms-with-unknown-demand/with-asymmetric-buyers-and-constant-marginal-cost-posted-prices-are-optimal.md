@@ -13,6 +13,7 @@ The bound in the posted-price result is for one buyer and uses only his own dist
 ## Proof depends on
 
 - [With constant marginal cost a posted price is optimal](with-constant-marginal-cost-a-posted-price-is-optimal.md)
+- [With asymmetric buyers and constant marginal cost posted prices are optimal, general support](posted-price-discrimination-with-general-support.md)
 
 ## Sources
 

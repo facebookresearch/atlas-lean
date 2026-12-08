@@ -22,6 +22,7 @@ Induct on the number of predecessors of $h$; at the initial history every $\Thet
 
 - [Ascending auction protocols with discrete types](ascending-auction-protocols-with-discrete-types.md)
 - [Type sets consistent with past play](type-sets-consistent-with-past-play.md)
+- [Pruned protocols](../credible-static-auctions/pruned-protocols.md)
 
 ## Proof depends on
 

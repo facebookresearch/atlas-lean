@@ -11,6 +11,9 @@ Moreover, if the bidder $P(h)$ to play at $h$ has $W^h_{P(h)} \cap L^h_{P(h)} = 
 
 - [Interleaved type distributions](interleaved-type-distributions.md)
 - [Type sets consistent with past play](../credible-ascending-auctions/type-sets-consistent-with-past-play.md)
+- [Ascending auction protocols with discrete types](../credible-ascending-auctions/ascending-auction-protocols-with-discrete-types.md)
+- [Pruned protocols](../credible-static-auctions/pruned-protocols.md)
+- [Credible protocols](../credible-static-auctions/credible-protocols.md)
 
 ## Proof depends on
 

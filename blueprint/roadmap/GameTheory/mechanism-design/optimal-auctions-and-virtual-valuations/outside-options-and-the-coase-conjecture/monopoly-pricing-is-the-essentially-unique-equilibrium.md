@@ -4,9 +4,9 @@ In the durable-good game in which the buyer privately knows his value $v \in V \
 
 1. in every perfect Bayesian equilibrium, whatever first-period price $p_1$ is posted, the buyer buys or takes the outside option in period 1, buying if $u > p_1$ and taking the outside option if $u < p_1$;
 2. every perfect Bayesian equilibrium follows monopoly pricing on the equilibrium path, up to the choice of a null set of indifferent types, and all perfect Bayesian equilibria give the same payoffs: the seller earns $\delta\, p^m(1 - F(p^m))$, the period-1 sale at $p^m$ discounted once;
-3. if $V$ and $W$ are closed, a perfect Bayesian equilibrium exists.
+3. if $V$ and $W$ are closed, a perfect Bayesian equilibrium exists (this page's variant: the page assumes $V$ and $W$ closed and asserts existence of a perfect Bayesian equilibrium rather than one in monopoly strategies).
 
-In particular the Coase conjecture fails: on the equilibrium path the game ends in period 1 at the price $p^m$. Essential uniqueness does not pin down prices or beliefs off the equilibrium path, and the strategies that charge $p^m$ in every period, with the buyer buying whenever $u$ is at least the current price and otherwise leaving, are not in general an equilibrium: a type with a high net value facing a high first-period price below his net value can prefer to wait for the price $p^m$ in period 2, so an equilibrium needs off-path play that deters waiting.
+In particular the Coase conjecture fails: on the equilibrium path the game ends in period 1 at the price $p^m$. Essential uniqueness does not pin down prices off the equilibrium path.
 
 ## Proof sketch
 
@@ -22,6 +22,10 @@ In particular the Coase conjecture fails: on the equilibrium path the game ends 
 
 - [Prices never fall to the lowest net value](prices-never-fall-to-the-lowest-net-value.md)
 
+## Remarks
+
+The source's claims beyond the statement above. Proposition 1 (p. 659) states: "There is a PBE in which the buyer and seller use monopoly strategies. This PBE is essentially unique." Its proof begins (p. 661): "To check that the monopoly strategies form a PBE is straightforward: if the buyer exits or buys in period $t = 1$, then charging the monopoly price forever is a best response; if the seller charges a constant price, then the buyer will exit or buy in period $t = 1$."
+
 ## Sources
 
-- Simon Board and Marek Pycia, "Outside Options and the Failure of the Coase Conjecture", American Economic Review 104(2) (2014), 656–671, doi:10.1257/aer.104.2.656 (author-hosted copy of the published article: http://www.econ.ucla.edu/sboard/papers/coase.pdf), Section I, Lemma 1 and Proposition 1 with its proof (p. 659–661), for no delay and payoff equivalence; the existence construction under closed $V$ and $W$ is given here.
+- Simon Board and Marek Pycia, "Outside Options and the Failure of the Coase Conjecture", American Economic Review 104(2) (2014), 656–671, doi:10.1257/aer.104.2.656 (author-hosted copy of the published article: http://www.econ.ucla.edu/sboard/papers/coase.pdf), Section I, Lemma 1 and Proposition 1 with its proof (p. 659–661), for no delay and payoff equivalence; the existence statement and existence sketch under closed $V$ and $W$ are this page's own.

@@ -1,6 +1,6 @@
 # Minimum revenue with a uniform common value and two bidders
 
-In a [first-price auction](first-price-auctions-with-general-information-structures.md) with two bidders who share a common value uniformly distributed on $[0, 1]$, every equilibrium under every information structure has revenue at least $1/6$ and a winning-bid distribution that first-order stochastically dominates the uniform distribution on $[0, 1/3]$. Both bounds are attained when the bidders' signals are independent draws from the distribution function $F(s) = \sqrt{s}$ on $[0, 1]$, the value is $v = \max\{s_1, s_2\}$, and each bidder bids $s_i/3$; then the winning bid is $v/3$ and each bidder is indifferent among all bids above his equilibrium bid.
+In a [first-price auction](first-price-auctions-with-general-information-structures.md) with two bidders who share a common value uniformly distributed on $[0, 1]$, every equilibrium under every information structure has revenue at least $1/6$ and a winning-bid distribution that first-order stochastically dominates the uniform distribution on $[0, 1/3]$. Both bounds are attained when the bidders' signals are independent draws from the distribution function $F(s) = \sqrt{s}$ on $[0, 1]$, the value is $v = \max\{s_1, s_2\}$, and each bidder bids $s_i/3$; then the winning bid is $v/3$ and each bidder is indifferent among all bids between his equilibrium bid and $1/3$.
 
 ## Proof sketch
 

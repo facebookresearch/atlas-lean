@@ -17,6 +17,7 @@ The proof uses forms of Berge's maximum theorem and the upper hemicontinuity of 
 - [Saddle sets and the saddle value](saddle-sets-and-the-saddle-value.md)
 - [Saddle point on a product of sets](saddle-point-on-a-product-of-sets.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Compact space](../../../../Topology/topological-spaces/compact-space.md)
 
 ## Proof depends on
 

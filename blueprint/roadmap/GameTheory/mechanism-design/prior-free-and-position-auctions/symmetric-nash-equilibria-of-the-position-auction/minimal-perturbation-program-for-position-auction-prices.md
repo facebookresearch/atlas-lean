@@ -4,7 +4,7 @@ In the [quality-weighted position auction](quality-weighted-position-auction.md)
 
 $$\min_{d \in \mathbb{R}^S}\ \sum_{s=1}^{S} (d_s - 1)^2 \quad \text{subject to} \quad \frac{d_{s-1}p_{s-1}x_{s-1} - d_s p_s x_s}{x_{s-1} - x_s} \;\ge\; \frac{d_s p_s x_s - d_{s+1}p_{s+1}x_{s+1}}{x_s - x_{s+1}} \quad (2 \le s \le S),$$
 
-with $x_{S+1} = 0$. The constraints are linear in $d$, so this is a quadratic program over a polyhedron, and $d = 0$ satisfies every constraint with equality. The deviations $|d_s - 1|$ measure how far observed prices are from those of a symmetric equilibrium.
+with $x_{S+1} = 0$. The constraints are linear in $d$, so this is a quadratic program over a polyhedron. The deviations $|d_s - 1|$ measure how far observed prices are from those of a symmetric equilibrium.
 
 ## Depends on
 

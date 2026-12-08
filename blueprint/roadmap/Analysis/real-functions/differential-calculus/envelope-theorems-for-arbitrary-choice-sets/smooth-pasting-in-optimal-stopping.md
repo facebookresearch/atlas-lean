@@ -1,14 +1,18 @@
 # Smooth pasting in optimal stopping
 
-Let the state space $\Sigma$ be an open subset of $\mathbb{R}^n$ and let $\mathcal{S}$ be a family of closed stopping sets $S \subseteq \Sigma$ with values $F(S, z_0) \in \mathbb{R}$ for each initial state $z_0 \in \Sigma$, where $\Sigma \in \mathcal{S}$, and let $\Omega : \Sigma \to \mathbb{R}$ be the termination payoff. Suppose that $F(\Sigma, z_0) = \Omega(z_0)$ for every $z_0$ (stopping at once), and that $F(S, z_0) = \Omega(z_0)$ whenever $z_0 \in S$ (a policy stops at once when it starts in its stopping set). Let $V(z_0) = \sup_{S \in \mathcal{S}} F(S, z_0)$, and let $S^* \in \mathcal{S}$ be optimal: $F(S^*, z_0) = V(z_0)$ for every $z_0$. If $\Omega$ and $V$ are differentiable, then for every $z_0 \in S^*$,
+Let $(z(\tau))_{\tau \ge 0}$ be a continuous-time Markov process with state space $\Sigma$ and right-continuous paths, with flow payoff $\pi(z)$ in state $z$, termination payoff $\Omega(z)$ when the process is stopped in state $z$, and discount rate $r$. For a closed set $S \subseteq \Sigma$ let $T_S = \inf\{\tau : z(\tau) \in S\}$ be the first time the process enters $S$, and let
+
+$$F(S, z_0) = \mathbb{E}\Big[\int_0^{T_S} e^{-r s}\,\pi(z(s))\,ds + e^{-r T_S}\,\Omega(z(T_S)) \,\Big|\, z(0) = z_0\Big]$$
+
+be the expected payoff of the Markov policy that stops when the state lies in $S$. Let $V(z_0) = \sup_S F(S, z_0)$, and let $S^*$ be Markov optimal: $V(z_0) = F(S^*, z_0)$ for every $z_0$. If $\Omega$ and $V$ are differentiable, then for every $z_0 \in S^*$,
 
 $$V(z_0) = \Omega(z_0) \qquad\text{and}\qquad \nabla V(z_0) = \nabla \Omega(z_0).$$
 
-In the source's model, $F(S,z_0)$ is the expected discounted payoff of stopping a right-continuous Markov process at its first entry time $T_S$ into $S$, with flow payoff before stopping and payoff $\Omega$ at stopping; both properties hold because $T_S = 0$ when the process starts in $S$.
+The page assumes that $\Sigma$ is an open subset of $\mathbb{R}^n$, so that differentiability of $\Omega$ and $V$ on $\Sigma$ is defined.
 
 ## Proof sketch
 
-For $z_0 \in S^*$, $V(z_0) = F(S^*,z_0) = \Omega(z_0)$, while $V(z) \ge F(\Sigma,z) = \Omega(z)$ for every $z$. So the differentiable function $V - \Omega \ge 0$ has a minimum at the interior point $z_0$, and its gradient vanishes there; this is the envelope inequality argument in each coordinate direction.
+For $z_0 \in S^*$, $T_{S^*} = 0$, so $V(z_0) = F(S^*,z_0) = \Omega(z_0)$, while $T_\Sigma = 0$ gives $V(z) \ge F(\Sigma,z) = \Omega(z)$ for every $z$. So the differentiable function $V - \Omega \ge 0$ has a minimum at the interior point $z_0$, and its gradient vanishes there; this is the envelope inequality argument in each coordinate direction.
 
 ## Depends on
 

@@ -4,15 +4,16 @@ If the distributions of [discrete types](ascending-auction-protocols-with-discre
 
 ## Proof sketch
 
-In an ascending auction a lowest type never wins and pays nothing, and threshold pricing makes each type indifferent to imitating the next lower type, so the two families of constraints bind. With symmetric regular distributions the virtual value is the same increasing function for all bidders, so the orderly allocation with reserve $\rho^*$ gives the good to a bidder of highest positive virtual value. Under regularity the virtual values are increasing, so this is the optimal auction of [optimal auctions with finite value sets](optimal-auctions-with-finite-value-sets.md), and it maximizes revenue among all BIC protocols.
+In an ascending auction threshold pricing charges a winning lowest type its own value, so a lowest type gets zero utility, and makes each type indifferent to imitating the next lower type, so the two families of constraints bind. With symmetric regular distributions the virtual value is the same increasing function for all bidders, so the orderly allocation with reserve $\rho^*$ gives the good to a bidder of highest positive virtual value. Under regularity the virtual values are increasing, so this is the optimal auction of [optimal auctions with finite value sets](optimal-auctions-with-finite-value-sets.md), and it maximizes revenue among all BIC protocols.
 
 ## Depends on
 
 - [Ascending auction protocols with discrete types](ascending-auction-protocols-with-discrete-types.md)
+- [Optimal auctions with finite value sets](optimal-auctions-with-finite-value-sets.md)
 
 ## Proof depends on
 
-- [Optimal auctions with finite value sets](optimal-auctions-with-finite-value-sets.md)
+None.
 
 ## Sources
 

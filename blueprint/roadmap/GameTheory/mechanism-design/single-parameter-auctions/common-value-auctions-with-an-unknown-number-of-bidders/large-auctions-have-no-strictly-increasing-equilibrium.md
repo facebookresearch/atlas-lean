@@ -4,7 +4,7 @@ In a [Poisson common-value first-price auction](poisson-common-value-first-price
 
 ## Proof sketch
 
-Take signals $s' < s'' < s''' < \breve s$. For large $\eta$, by [the U-shaped inference](the-inference-from-winning-is-u-shaped.md) the likelihood ratio of winning at $\beta(s')$ exceeds that at $\beta(s'')$ by any factor, so the expected value conditional on winning with the lower bid is much higher. If $\beta(s'')$ is individually rational for $s''$, then $\beta(s')$ lies strictly below the expected value conditional on winning there, and competition gives a bidder with signal $s'''$ a profitable deviation, contradicting strict monotonicity.
+Take signals $s < s' < s'' < \breve s$. For large $\eta$, by [the U-shaped inference](the-inference-from-winning-is-u-shaped.md) the likelihood ratio of winning at $\beta(s')$ exceeds that at $\beta(s'')$ by any factor, so the expected value conditional on winning with the lower bid is much higher. If $\beta(s'')$ is individually rational for $s''$, then $\beta(s')$ lies strictly below the expected value conditional on winning there, and competition gives a bidder with signal $s$ a profitable deviation from $\beta(s)$ to $\beta(s')$, so $\beta$ is not an equilibrium.
 
 ## Depends on
 

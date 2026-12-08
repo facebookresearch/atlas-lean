@@ -6,6 +6,7 @@ In the [discrete-type auction model](ascending-auction-protocols-with-discrete-t
 
 - [Ascending auction protocols with discrete types](ascending-auction-protocols-with-discrete-types.md)
 - [Prior-free credible protocols](../credible-static-auctions/prior-free-credible-protocols.md)
+- [Pruned protocols](../credible-static-auctions/pruned-protocols.md)
 
 ## Proof depends on
 

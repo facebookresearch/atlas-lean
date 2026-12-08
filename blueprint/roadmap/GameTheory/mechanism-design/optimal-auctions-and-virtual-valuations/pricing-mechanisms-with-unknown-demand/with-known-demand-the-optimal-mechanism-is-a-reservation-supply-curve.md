@@ -20,6 +20,7 @@ For an interim mechanism and buyer $i$, the interim allocation $Q_i(v_i) = \math
 - [Ex post mechanisms are pricing mechanisms](ex-post-mechanisms-are-pricing-mechanisms.md)
 - [Myerson's revenue identity (4.10)](../integral-payment-mul-density.md)
 - [Monotonicity of incentive-compatible allocations](../../myerson-s-lemma-and-revenue-equivalence/allocation-monotone-on.md)
+- [With known demand the optimal mechanism is a reservation supply curve, general support](reservation-supply-curve-optimality-with-general-support.md)
 
 ## Sources
 

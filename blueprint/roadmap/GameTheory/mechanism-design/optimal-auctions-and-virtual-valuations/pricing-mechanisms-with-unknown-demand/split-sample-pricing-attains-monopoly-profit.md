@@ -14,7 +14,6 @@ computed from the other half's valuations, where $\hat F(\cdot \mid v_{N \setmin
 ## Proof depends on
 
 - [Berge's maximum theorem: upper hemicontinuity of the maximizers](../../../../Topology/ordered-topological-spaces/hemicontinuity-of-set-valued-maps/berge-maximum-upper-hemicontinuous-argma.md)
-None.
 
 ## Expansion
 

@@ -3,10 +3,10 @@
 In [the package auction model](core-selecting-package-auctions-and-truncation-reports.md), the seller's minimum payoff over the core for reported values $\hat u$,
 
 $$
-\min_{\pi \ge 0} \Big( w_{\hat u}(N) - \sum_{i \in N - 0} \pi_i \Big) \quad \text{subject to} \quad \sum_{i \in S} \pi_i \ge w_{\hat u}(S) \ \text{for all } S \subseteq N,
+\min_{(\pi_i)_{i \in N - 0} \ge 0} \Big( w_{\hat u}(N) - \sum_{i \in N - 0} \pi_i \Big) \quad \text{subject to} \quad \sum_{i \in S} \pi_i \ge w_{\hat u}(S) \ \text{for all } S \subseteq N,
 $$
 
-is nondecreasing in $\hat u$.
+where $\pi_0$ in the constraints stands for the objective $w_{\hat u}(N) - \sum_{i \in N - 0} \pi_i$, is nondecreasing in $\hat u$.
 
 ## Proof sketch
 

@@ -8,7 +8,6 @@ In the setting of [virtual valuations with correlated values](virtual-valuations
 
 ## Proof depends on
 
-- [The Bayes optimal ex post mechanism maximizes virtual surplus](the-bayes-optimal-ex-post-mechanism-maximizes-virtual-surplus.md)
 - [Myerson's lemma for single-parameter environments with general supports](../../single-parameter-auctions/vcg-with-monopoly-reserves/myersons-lemma-for-single-parameter-environments-with-general-supports.md)
 
 ## Expansion

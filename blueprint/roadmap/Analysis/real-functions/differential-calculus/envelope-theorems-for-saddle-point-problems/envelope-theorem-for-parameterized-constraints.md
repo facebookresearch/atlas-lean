@@ -30,6 +30,7 @@ The Lagrangian representation comes from the existing duality pages after a sign
 - [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
 
 ## Proof depends on
 

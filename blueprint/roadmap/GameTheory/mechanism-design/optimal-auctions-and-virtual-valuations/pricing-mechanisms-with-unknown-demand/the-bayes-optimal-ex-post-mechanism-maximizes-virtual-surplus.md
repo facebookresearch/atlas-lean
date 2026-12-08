@@ -17,11 +17,13 @@ Fix $v_{-i}$. Under dominant-strategy incentive compatibility, buyer $i$'s alloc
 ## Depends on
 
 - [Virtual valuations with correlated values](virtual-valuations-with-correlated-values.md)
+- [With known demand the optimal mechanism is a reservation supply curve](with-known-demand-the-optimal-mechanism-is-a-reservation-supply-curve.md)
 
 ## Proof depends on
 
 - [Ex post mechanisms are pricing mechanisms](ex-post-mechanisms-are-pricing-mechanisms.md)
 - [Myerson's revenue identity (4.10)](../integral-payment-mul-density.md)
+- [Virtual surplus maximization with correlated values in general](virtual-surplus-maximization-with-correlated-values-in-general.md)
 
 ## Sources
 

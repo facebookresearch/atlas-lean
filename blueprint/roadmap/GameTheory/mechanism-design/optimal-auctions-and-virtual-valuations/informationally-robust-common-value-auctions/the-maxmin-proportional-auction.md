@@ -1,6 +1,6 @@
 # The maxmin proportional auction
 
-In a [common-value auction environment](common-value-auction-environments-with-unknown-information.md), with the graded intervals and the functions $\hat w$ and $\bar\Pi$ of [the minmax information structure](the-minmax-information-structure.md), define the *aggregate allocation* $Q : [0, \infty) \to [0, 1]$ by $Q(0) = 0$ if $[0, b]$ is a graded interval for some $b > 0$; $Q(x) = C(a, b)\,x/N + D(a, b)/x^{N-1}$ if $x \in [a, b]$ for a graded interval $[a, b]$ with $a > 0$; and $Q(x) = 1$ otherwise, where
+In a [common-value auction environment](common-value-auction-environments-with-unknown-information.md), with the graded intervals and the functions $\hat w$ and $\bar\Pi$ of [the minmax information structure](the-minmax-information-structure.md), define the *aggregate allocation* $Q : [0, \infty) \to [0, 1]$ by $Q(0) = 0$ if $[0, b]$ is a graded interval for some $b > 0$; $Q(x) = C(a, b)\,x/N + D(a, b)/x^{N-1}$ if $x > 0$ and $x \in [a, b]$ for a graded interval $[a, b]$; and $Q(x) = 1$ otherwise, where
 
 $$
 C(a, b) = N\,\frac{b^{N-1} - a^{N-1}}{b^N - a^N}, \qquad D(a, b) = \frac{b - a}{b^N - a^N}\,a^{N-1}b^{N-1},
@@ -9,7 +9,7 @@ $$
 with $C(0, b) = N/b$ and $D(0, b) = 0$ on a graded interval $[0, b]$. The *aggregate allocation sensitivity* is $\mu(x) = C(a, b)$ for $x \in [a, b)$ with $[a, b]$ a graded interval, and $\mu(x) = (N - 1)/x$ otherwise. Let
 
 $$
-\bar\lambda(v) = \bar\Pi + \int_0^\infty \mu(x) G_N(x)\,d\hat w(x) - \int_{\underline v}^{v} \mu\big(G_N^{-1}(H(\nu))\big)\,d\nu,
+\bar\lambda(v) = \bar\Pi + \int_0^\infty \mu(x) G_N(x)\,d\hat w(x) - \int_{v}^{\bar v} \mu\big(G_N^{-1}(H(\nu))\big)\,d\nu,
 $$
 
 let $\Xi(x) = \mu(x)\hat w(x) - \bar\lambda(\hat w(x)) - cQ(x)$, and let the *aggregate transfer* be $T(0) = \underline v\,Q(0)$ and, for $x > 0$,

@@ -22,6 +22,10 @@ selects from $F$ and is ex post incentive compatible.
 
 None.
 
+## Remarks
+
+The source's claims beyond the statement above. Proposition 2 (p. 1794) is printed as: "In separable environments, if $F$ is interim implementable on every common prior payoff type space $\mathcal{T}$, then $F$ is ex post implementable." The statement on this page instead states the degenerate-type-space form proved in the proof of Proposition 2 (pp. 1794–1795) and its discussion (p. 1796).
+
 ## Sources
 
 - Dirk Bergemann and Stephen Morris, "Robust Mechanism Design", Econometrica 73(6) (2005), 1771–1813, doi:10.1111/j.1468-0262.2005.00638.x, Section 4.1, Proposition 2 and its proof (pp. 1794–1795), with the discussion following Corollary 1 (p. 1796).

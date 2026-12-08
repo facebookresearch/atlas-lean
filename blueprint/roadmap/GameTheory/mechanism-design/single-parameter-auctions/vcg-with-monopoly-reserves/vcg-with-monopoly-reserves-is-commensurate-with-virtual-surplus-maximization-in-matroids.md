@@ -19,4 +19,4 @@ By regularity, the bidders with $\varphi_i(v_i) \ge 0$ are those meeting their r
 
 ## Sources
 
-- Jason D. Hartline and Tim Roughgarden, "Simple versus Optimal Mechanisms", Proceedings of the 10th ACM Conference on Electronic Commerce (EC 2009), 225–234, doi:10.1145/1566374.1566407 (conference version, course-hosted copy: https://courses.cs.duke.edu/compsci590.2/spring17/Hartline.Roughgarden-2009.pdf), Section 3.2, Lemma 3.10 and its proof.
+- Jason D. Hartline and Tim Roughgarden, "Simple versus Optimal Mechanisms", Proceedings of the 10th ACM Conference on Electronic Commerce (EC 2009), 225–234, doi:10.1145/1566374.1566407 (conference version, course-hosted copy: https://courses.cs.duke.edu/compsci590.2/spring17/Hartline.Roughgarden-2009.pdf), Section 3.2, Lemma 3.10 and its proof; Section 2, the paragraph after Proposition 2.1 (virtual-surplus maximization gives the optimal truthful mechanism for regular distributions).

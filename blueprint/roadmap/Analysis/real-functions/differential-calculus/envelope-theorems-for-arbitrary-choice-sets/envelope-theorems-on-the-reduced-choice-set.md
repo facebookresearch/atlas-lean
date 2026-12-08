@@ -12,9 +12,6 @@ For each $t$, an optimal $x \in X^*(t)$ lies in $X^*([0,1])$, so the supremum ov
 ## Depends on
 
 - [Value function](../../multivariable-calculus/the-smooth-envelope-theorem/value-function.md)
-
-## Proof depends on
-
 - [Integral envelope formula under an integrable bound](integral-envelope-formula-under-an-integrable-bound.md)
 - [Directional derivatives of the value function under equidifferentiability](directional-derivatives-of-the-value-function-under-equidifferentiability.md)
 

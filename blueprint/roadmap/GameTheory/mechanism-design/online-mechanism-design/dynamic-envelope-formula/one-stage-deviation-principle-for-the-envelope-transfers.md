@@ -1,6 +1,6 @@
 # One-stage-deviation principle for the envelope transfers
 
-In a [regular Markov environment](markov-dynamic-environment.md), fix an allocation rule $\chi$ and a belief system $\Gamma$ satisfying Conditions B(i)–B(ii) for $\chi$, and let $\psi$ be the [transfers built from the dynamic envelope formula](payment-construction-satisfies-the-dynamic-envelope-condition.md). If no agent can gain by deviating from reporting truthfully at every history in a single period at any information set, then no agent can gain by any deviation from reporting truthfully at every history, at any information set.
+In a [regular Markov environment](markov-dynamic-environment.md), fix an allocation rule $\chi$ and a belief system $\Gamma \in \Gamma(\chi)$ (Conditions B(i)–B(ii) and Bayes' rule on positive-probability events), and let $\psi$ be the [transfers built from the dynamic envelope formula](payment-construction-satisfies-the-dynamic-envelope-condition.md). If no agent can gain by deviating from reporting truthfully at every history in a single period at any information set, then no agent can gain by any deviation from reporting truthfully at every history, at any information set.
 
 ## Depends on
 

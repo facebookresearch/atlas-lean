@@ -3,7 +3,7 @@
 In a [two-agent two-alternative environment](two-agent-two-alternative-environments-with-multidimensional-signals.md) with $d^1 \ge 2$ and $d^2 \ge 2$, fix an integer $r > (2d^1 + 1)/(d^1 - 1)$, set $d = d^1 + d^2$ and $p = dr + 2d^1 + 1 - 2d^1 r$.
 
 1. There is a [residual](residual-and-finitely-prevalent-sets-of-relative-valuations.md) set $\mathcal G^1 \subseteq \mathcal H^1$ such that whenever the relative valuations $(\mu^1, \mu^2)$ lie in $\mathcal G^1$, only trivial choice functions are ex post implementable.
-2. If $p \ge 0$, which holds for instance when $d^1 \le d^2$, there is a residual and finitely prevalent set $\mathcal G^{p+1} \subseteq \mathcal H^{p+1}$ such that whenever $(\mu^1, \mu^2)$ lies in $\mathcal G^{p+1}$, only trivial choice functions are ex post implementable.
+2. If $p \ge 0$, there is a residual and finitely prevalent set $\mathcal G^{p+1} \subseteq \mathcal H^{p+1}$ such that whenever $(\mu^1, \mu^2)$ lies in $\mathcal G^{p+1}$, only trivial choice functions are ex post implementable. The page assumes $p \ge 0$ in item 2; the source's Theorem 4.2(ii) states it without this condition.
 
 ## Proof sketch
 

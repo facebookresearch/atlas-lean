@@ -49,7 +49,7 @@ $$
 - [Chain rule for Jacobian matrices](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Mean value theorem](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
-- [Uniform convergence lets iterated limits be interchanged](../../../../Analysis/sequences-and-series/convergence/uniform-convergence-lets-iterated-limits-be-interchanged.md)
+- [Uniform convergence lets iterated limits be interchanged](../../../../Topology/uniform-spaces/uniform-convergence-lets-iterated-limits-be-interchanged.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
 ## Sources

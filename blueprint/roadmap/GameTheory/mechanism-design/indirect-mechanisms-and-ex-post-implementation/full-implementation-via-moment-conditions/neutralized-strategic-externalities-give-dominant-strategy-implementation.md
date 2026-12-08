@@ -1,8 +1,8 @@
 # Neutralized strategic externalities give dominant-strategy implementation
 
-In the environment of full implementation under belief restrictions, let $L_i : \Theta_{-i} \to \mathbb{R}$ be continuously differentiable and $f_i : \Theta_i \to \mathbb{R}$ continuous, for each agent $i$, and let $\mathcal B^\rho$ be the belief restrictions $B^\rho_{\theta_i} = \{b_i : \int L_i\,db_i = f_i(\theta_i)\}$, assumed nonempty. Suppose that for every agent $i$, profile $m$ and state $\theta$:
+In the environment of full implementation under belief restrictions, let $L_i : \Theta_{-i} \to \mathbb{R}$ and $f_i : \Theta_i \to \mathbb{R}$ be twice continuously differentiable, for each agent $i$, and let $\mathcal B^\rho$ be the belief restrictions $B^\rho_{\theta_i} = \{b_i : \int L_i\,db_i = f_i(\theta_i)\}$, assumed nonempty. Suppose that for every agent $i$, profile $m$ and state $\theta$:
 
-1. $m_i \mapsto W_i(m_i, m_{-i}; \theta) - f_i(m_i)$ is strictly decreasing; and
+1. $\frac{\partial W_i}{\partial m_i}(m; \theta) < f_i'(m_i)$; and
 2. $\frac{\partial W_i}{\partial m_j}(m; \theta)$ $+ \frac{\partial L_i}{\partial m_j}(m_{-i}) = 0$ for every $j \neq i$.
 
 Then the [moment-condition transfers](moment-conditions-and-moment-condition-transfers.md) $t^\rho$ implement $d$ in $\mathcal B^\rho$-dominant strategies, and they fully $\mathcal B$-implement $d$ for all belief restrictions $\mathcal B$ with $B_{\theta_i} \subseteq B^\rho_{\theta_i}$ for all $i$ and $\theta_i$.

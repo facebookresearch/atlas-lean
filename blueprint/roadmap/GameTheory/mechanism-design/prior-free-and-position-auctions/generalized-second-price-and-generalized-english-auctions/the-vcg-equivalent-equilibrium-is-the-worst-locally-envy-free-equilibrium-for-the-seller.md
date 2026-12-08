@@ -9,7 +9,6 @@ The bids are strictly decreasing because $\alpha_j s_j > p^{V,(j)}$, so position
 ## Depends on
 
 - [GSP and VCG payments in position auctions](gsp-and-vcg-payments-in-position-auctions.md)
-- [Existence of a locally envy-free equilibrium of the generalized second-price auction](../existence-of-a-locally-envy-free-equilibrium-of-the-generalized-second-price-auc.md)
 
 ## Proof depends on
 

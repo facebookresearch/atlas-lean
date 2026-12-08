@@ -12,7 +12,7 @@ In a [single-parameter environment](single-parameter-environments-and-vcg-with-r
 
 ## Expansion
 
-The missing provider is Myerson's revenue identity for one agent whose value has a positive continuous density on an unbounded interval with a finite mean; the existing provider is stated on a closed bounded interval. With it, the Fubini argument of the bounded-support version applies. A good expansion proves the identity by truncation and monotone convergence, using $v(1 - F(v)) \to 0$, which follows from the finite mean.
+It needs Myerson's revenue identity for one agent whose value has a positive continuous density on an unbounded interval with a finite mean. A good expansion proves the identity by truncation and monotone convergence, using $v(1 - F(v)) \to 0$, which follows from the finite mean.
 
 ## Sources
 

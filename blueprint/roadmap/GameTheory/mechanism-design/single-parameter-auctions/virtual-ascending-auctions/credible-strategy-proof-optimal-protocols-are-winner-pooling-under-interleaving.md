@@ -1,11 +1,14 @@
 # Credible strategy-proof optimal protocols are winner-pooling under interleaving
 
-In the [discrete-type auction model](../credible-ascending-auctions/ascending-auction-protocols-with-discrete-types.md) with regular and [interleaved](interleaved-type-distributions.md) distributions, a pruned protocol that is optimal, strategy-proof and [credible](../credible-static-auctions/credible-protocols.md) is winner-pooling: at every information set, the types of the bidder to play that can still win and that win with probability one take the same action as the lowest of them, in the sense of [type sets consistent with past play](../credible-ascending-auctions/type-sets-consistent-with-past-play.md). Pruning is the source's standing assumption from Section 2.2 on (after its Proposition 1).
+In the [discrete-type auction model](../credible-ascending-auctions/ascending-auction-protocols-with-discrete-types.md) with regular and [interleaved](interleaved-type-distributions.md) distributions, a pruned protocol that is optimal, strategy-proof and [credible](../credible-static-auctions/credible-protocols.md) is winner-pooling: at every information set $I_i$ of a bidder $i$ and every history $h \in I_i$, either all types in $W^h_i$, the types of $i$ that might reach $h$ and then win, take the same action at $I_i$, or $W^h_i \cap L^h_i = \emptyset$, where $L^h_i$ is the set of types of $i$ that might reach $h$ and then lose, in the sense of [type sets consistent with past play](../credible-ascending-auctions/type-sets-consistent-with-past-play.md). Pruning is the source's standing assumption from Section 2.2 on (after its Proposition 1).
 
 ## Depends on
 
 - [Interleaved type distributions](interleaved-type-distributions.md)
 - [Type sets consistent with past play](../credible-ascending-auctions/type-sets-consistent-with-past-play.md)
+- [Ascending auction protocols with discrete types](../credible-ascending-auctions/ascending-auction-protocols-with-discrete-types.md)
+- [Pruned protocols](../credible-static-auctions/pruned-protocols.md)
+- [Credible protocols](../credible-static-auctions/credible-protocols.md)
 
 ## Proof depends on
 

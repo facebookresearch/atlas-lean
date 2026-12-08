@@ -4,7 +4,7 @@ In [the monopolist's problem](feasible-mechanisms-of-the-multiple-good-monopolis
 
 ## Proof sketch
 
-Suppose not. Each independent density $f$ admits a transfer $t_f$ beating $\bar t$, and also beating it on a weak* neighborhood of $f$; weak* compactness gives finitely many such $t_f$, and a finite-dimensional separating hyperplane gives a convex combination $\tilde t$ beating $\bar t$ under every independent density. Since the class contains densities concentrated on any set where $\bar t > \tilde t$, that set is null, so $\tilde t$ dominates $\bar t$.
+Suppose not. Each independent density $f$ admits a transfer $t_f$ beating $\bar t$, and also beating it on a weak* neighborhood of $f$; weak* compactness gives finitely many such $t_f$, and a finite-dimensional separating hyperplane gives a convex combination $\tilde t$ beating $\bar t$ under every independent density. The source then shows that $\tilde t \ge \bar t$ almost everywhere, so $\tilde t$ dominates $\bar t$.
 
 ## Depends on
 

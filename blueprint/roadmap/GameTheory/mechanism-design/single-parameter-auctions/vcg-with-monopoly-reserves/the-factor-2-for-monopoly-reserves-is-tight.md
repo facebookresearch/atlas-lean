@@ -1,10 +1,11 @@
 # The factor 2 for monopoly reserves is tight
 
-The [bound for monopoly reserves](vcg-with-monopoly-reserves-2-approximates-the-optimal-revenue-under-monotone-hazard-rates.md) cannot be improved, even for identically distributed bidders: for every $\varepsilon > 0$ there are a downward-closed environment, a monotone-hazard-rate distribution $F$ with bounded support, and a truthful, individually rational mechanism $M$ such that, with valuations i.i.d. from $F$, $\mathbb{E}[\mathrm{VCG}_r(v)]$ $\le (\tfrac12 + \varepsilon)\,\mathbb{E}[M(v)]$.
+The [bound for monopoly reserves](vcg-with-monopoly-reserves-2-approximates-the-optimal-revenue-under-monotone-hazard-rates.md) cannot be improved, even for identically distributed bidders: for every $\varepsilon > 0$ there are a downward-closed environment, a monotone-hazard-rate distribution $F$ with bounded support, and a truthful, individually rational mechanism $M$ such that, with valuations i.i.d. from $F$, $\mathbb{E}[\mathrm{VCG}_r(v)]$ $\le (\tfrac12 + \varepsilon)\,\mathbb{E}[M(v)]$, where every reserve $r_i$ is the monopoly price of $F$.
 
 ## Depends on
 
 - [VCG with monopoly reserves 2-approximates the optimal revenue under monotone hazard rates](vcg-with-monopoly-reserves-2-approximates-the-optimal-revenue-under-monotone-hazard-rates.md)
+- [Single-parameter environments and VCG with reserves](single-parameter-environments-and-vcg-with-reserves.md)
 
 ## Proof depends on
 

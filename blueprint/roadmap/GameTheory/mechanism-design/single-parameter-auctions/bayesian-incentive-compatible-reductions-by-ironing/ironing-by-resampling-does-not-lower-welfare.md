@@ -15,6 +15,7 @@ and similarly for $\bar G_i$; since $\bar G_i(1) = G_i(1)$ and $\bar G_i \le G_i
 ## Depends on
 
 - [Ironing an allocation rule by resampling](ironing-an-allocation-rule-by-resampling.md)
+- [Bayesian single-parameter algorithm design](bayesian-single-parameter-algorithm-design.md)
 
 ## Proof depends on
 

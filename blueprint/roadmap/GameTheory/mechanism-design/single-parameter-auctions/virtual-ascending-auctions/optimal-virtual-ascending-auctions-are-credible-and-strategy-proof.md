@@ -1,11 +1,13 @@
 # Optimal virtual ascending auctions are credible and strategy-proof
 
-In the [discrete-type auction model](../credible-ascending-auctions/ascending-auction-protocols-with-discrete-types.md) with regular distributions $F_N$, not necessarily symmetric, every optimal pruned [virtual ascending auction](virtual-ascending-auctions.md) is [credible](../credible-static-auctions/credible-protocols.md) and strategy-proof. Pruning is the source's standing assumption from Section 2.2 on (after its Proposition 1). Following the rules is optimal for the auctioneer even though she could, communicating privately, equalize the prices bidders face.
+In the [discrete-type auction model](../credible-ascending-auctions/ascending-auction-protocols-with-discrete-types.md) with regular distributions $F_N$, not necessarily symmetric, every optimal pruned [virtual ascending auction](virtual-ascending-auctions.md) is [credible](../credible-static-auctions/credible-protocols.md) and strategy-proof. Pruning is the source's standing assumption from Section 2.2 on (after its Proposition 1). Communicating privately, the auctioneer could safely deviate to equalize the prices that bidders face (provided $\Theta_i$ and $\Theta_j$ overlap enough); nonetheless, it is incentive-compatible for her to follow the rules.
 
 ## Depends on
 
 - [Virtual ascending auctions](virtual-ascending-auctions.md)
 - [Credible protocols](../credible-static-auctions/credible-protocols.md)
+- [Ascending auction protocols with discrete types](../credible-ascending-auctions/ascending-auction-protocols-with-discrete-types.md)
+- [Pruned protocols](../credible-static-auctions/pruned-protocols.md)
 
 ## Proof depends on
 

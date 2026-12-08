@@ -6,6 +6,7 @@ In the model of [auctions with unknown resale](auctions-with-unknown-resale-and-
 
 - [Auctions with unknown resale and the robust revenue problem](auctions-with-unknown-resale-and-the-robust-revenue-problem.md)
 - [An Ausubel–Cramton–Vickrey auction with recursive reserves is robustly optimal](an-ausubel-cramton-vickrey-auction-with-recursive-reserves-is-robustly-optimal.md)
+- [Ausubel–Cramton–Vickrey auction](ausubel-cramton-vickrey-auction.md)
 
 ## Proof depends on
 

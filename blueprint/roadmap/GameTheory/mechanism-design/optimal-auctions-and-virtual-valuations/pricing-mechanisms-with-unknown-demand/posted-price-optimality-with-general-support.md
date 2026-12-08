@@ -8,7 +8,6 @@ In the model of [selling units to buyers with unit demand](selling-units-to-buye
 
 ## Proof depends on
 
-- [With constant marginal cost a posted price is optimal](with-constant-marginal-cost-a-posted-price-is-optimal.md)
 - [Myerson's lemma for single-parameter environments with general supports](../../single-parameter-auctions/vcg-with-monopoly-reserves/myersons-lemma-for-single-parameter-environments-with-general-supports.md)
 
 ## Expansion

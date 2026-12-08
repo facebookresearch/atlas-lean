@@ -4,7 +4,7 @@ In the environment of full implementation under belief restrictions, assume each
 
 $$b_{ii} > \sum_{j \neq i} |b_{ij}|,$$
 
-and the canonical direct mechanism has the regularity of rationalizability under the belief-free restrictions (condition 3 of the segment-bounded theorem), then the canonical direct mechanism $(d, t^*)$ belief-free fully implements $d$. The result is conditional on that regularity hypothesis; and it covers only environments with public concavity, not the source's Proposition 2 in general single-crossing environments, where the segment-bounded condition need not follow from the source's condition.
+and the canonical direct mechanism satisfies the regularity of rationalizability under the belief-free restrictions, then the canonical direct mechanism $(d, t^*)$ belief-free fully implements $d$. The page assumes that regularity hypothesis.
 
 ## Proof sketch
 
@@ -12,7 +12,7 @@ Write $b_{ij}(x)$ for $\partial^2 v_i/\partial x\,\partial\theta_j$, which by pu
 
 $$W_i(m; \theta) = \Big(\frac{\partial v_i}{\partial x}(d(m), \theta) - \frac{\partial v_i}{\partial x}(d(m), m)\Big)\frac{\partial d}{\partial\theta_i}(m) = \delta_i \sum_j b_{ij}(\theta_j - m_j),$$
 
-so $\partial^2 U_i/\partial m_i\,\partial m_j = -\delta_i b_{ij}$ for every $j$, at every report profile and state. Hence the expected payoff has second derivative $-\delta_i b_{ii} < 0$ under every conjecture, which is strict concavity; the canonical mechanism is strictly ex post incentive compatible by single crossing and monotonicity, which is strict incentive compatibility for the belief-free restrictions; and since the cross effects are constant along every segment, $S_{ij} = \delta_i |b_{ij}|$ and the segment-bounded condition reads $\delta_i b_{ii} > \delta_i \sum_{j \neq i} |b_{ij}|$, for every conjecture and all reports. The segment-bounded theorem then gives belief-free full implementation.
+so $\partial^2 U_i/\partial m_i\,\partial m_j = -\delta_i b_{ij}$ for every $j$, at every report profile and state. Hence the expected payoff has second derivative $-\delta_i b_{ii} < 0$ under every conjecture, which is strict concavity; the canonical mechanism is strictly ex post incentive compatible by single crossing and monotonicity, which is strict incentive compatibility for the belief-free restrictions; and since the cross effects are constant, the limited-strategic-externalities condition reads $\delta_i b_{ii} > \delta_i \sum_{j \neq i} |b_{ij}|$, for every conjecture and all reports. The limited-strategic-externalities theorem then gives belief-free full implementation.
 
 ## Depends on
 
@@ -21,7 +21,7 @@ so $\partial^2 U_i/\partial m_i\,\partial m_j = -\delta_i b_{ij}$ for every $j$,
 ## Proof depends on
 
 - [Single crossing makes the canonical mechanism ex post incentive compatible](single-crossing-makes-the-canonical-mechanism-ex-post-incentive-compatible.md)
-- [Segment-bounded strategic externalities give full implementation](segment-bounded-strategic-externalities-give-full-implementation.md)
+- [Limited strategic externalities give full implementation](segment-bounded-strategic-externalities-give-full-implementation.md)
 - [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Sources

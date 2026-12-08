@@ -5,11 +5,11 @@ In a matroid environment with valuations drawn i.i.d. from a regular distributio
 ## Depends on
 
 - [Single-parameter environments and VCG with reserves](single-parameter-environments-and-vcg-with-reserves.md)
-- [VCG with monopoly reserves 2-approximates the optimal revenue in matroid environments](vcg-with-monopoly-reserves-2-approximates-the-optimal-revenue-in-matroid-environments.md)
 
 ## Proof depends on
 
 - [The greedy algorithm finds maximum-weight independent sets for real weights](../../../../ComputerScience/greedy-algorithms-and-matroids/matroid-greedy-algorithm/the-greedy-algorithm-finds-maximum-weight-independent-sets-for-real-weights.md)
+- [VCG with monopoly reserves 2-approximates the optimal revenue in matroid environments](vcg-with-monopoly-reserves-2-approximates-the-optimal-revenue-in-matroid-environments.md)
 
 ## Expansion
 

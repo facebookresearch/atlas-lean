@@ -1,12 +1,12 @@
 # The two-bidder Vickrey auction has an efficient ex post equilibrium
 
-Under A.1, A.2 and A.3+, in the [Vickrey auction](the-vickrey-multi-unit-auction.md) with two bidders and $K$ units, let $\beta$ and $\gamma$ solve
+Under A.1, A.2 and A.3+, in the [Vickrey auction](the-vickrey-multi-unit-auction.md) with two bidders and $K$ units, let $\beta$ and $\gamma$ solve (the first argument of each $v$ being bidder 1's signal)
 
 $$
-v_{1k}(\beta, s_1) = v_{2,K-k+1}(\beta, s_1), \qquad v_{2k}(s_2, \gamma) = v_{1,K-k+1}(s_2, \gamma),
+v_{1k}(s_1, \beta) = v_{2,K-k+1}(s_1, \beta), \qquad v_{2k}(\gamma, s_2) = v_{1,K-k+1}(\gamma, s_2),
 $$
 
-and let bidder 1 bid $\hat b_{1k}(s_1) = v_{1k}(s_1, \beta)$ and bidder 2 bid $\hat b_{2k}(s_2) = v_{2k}(\gamma, s_2)$ for a $k$-th unit, the first argument being bidder 1's signal. These bids are nonincreasing in $k$ and form an efficient ex post equilibrium.
+and let bidder 1 bid $\hat b_{1k}(s_1) = v_{1k}(s_1, \beta)$ and bidder 2 bid $\hat b_{2k}(s_2) = v_{2k}(\gamma, s_2)$ for a $k$-th unit. These bids are nonincreasing in $k$ and form an efficient ex post equilibrium.
 
 ## Proof sketch
 

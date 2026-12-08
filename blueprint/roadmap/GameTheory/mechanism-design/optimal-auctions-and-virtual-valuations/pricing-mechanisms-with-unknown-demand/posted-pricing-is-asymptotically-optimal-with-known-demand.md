@@ -1,6 +1,6 @@
 # Posted pricing is asymptotically optimal with known demand
 
-In the model of [selling units to buyers with unit demand](selling-units-to-buyers-with-unit-demand.md) with valuations drawn independently from a known $F$, let each buyer's purchase be $0$ or $1/n$ units, so that the expected demand at price $p$ is $D(p) = 1 - F(p)$ for every $n$, and let $R(X) = D^{-1}(X)\,X$ be the revenue function and $C : [0, 1] \to \mathbb{R}$ a continuous cost function. Let $p^*$ maximize $\pi(p) = p\,D(p) - C(D(p))$, $\pi^* = \pi(p^*)$ and $X^* = D(p^*)$, and suppose that for some $\gamma \ge 0$
+In the model of [selling units to buyers with unit demand](selling-units-to-buyers-with-unit-demand.md) with valuations drawn independently from a known $F$, let each buyer's purchase be $0$ or $1/n$ units, so that the expected demand at price $p$ is $D(p) = 1 - F(p)$ for every $n$, and let $R(X) = D^{-1}(X)\,X$ be the revenue function and $C : [0, 1] \to \mathbb{R}$ a continuous cost function. Let $p^*$ maximize $\pi(p) = p\,D(p) - C(D(p))$, $\pi^* = \pi(p^*)$ and $X^* = D(p^*)$, and suppose that for some $\gamma \in \mathbb{R}$
 
 $$X^* \in \arg\max_{X \in [0,1]} [R(X) - \gamma X] \quad \text{and} \quad X^* \in \arg\max_{X \in [0,1]} [\gamma X - C(X)],$$
 
@@ -18,6 +18,7 @@ Split the profit as $\mathbb{E}[\sum_i t_i - \gamma X] + \mathbb{E}[\gamma X - C
 
 - [With constant marginal cost a posted price is optimal](with-constant-marginal-cost-a-posted-price-is-optimal.md)
 - [Strong law of large numbers from the ergodic theorem](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Posted pricing is asymptotically optimal with known demand, general support](asymptotic-posted-pricing-with-general-support.md)
 
 ## Sources
 

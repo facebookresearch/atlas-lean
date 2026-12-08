@@ -22,4 +22,4 @@ None.
 
 ## Sources
 
-- Mohammad Akbarpour and Shengwu Li, "Credible Auctions: A Trilemma", Econometrica 88(2) (2020), 425–467, doi:10.3982/ECTA15925, Section 3.1, Definition 11 and Proposition 3 (p. 436), and its proof in Appendix B.4 (p. 453).
+- Mohammad Akbarpour and Shengwu Li, "Credible Auctions: A Trilemma", Econometrica 88(2) (2020), 425–467, doi:10.3982/ECTA15925, Section 3.1, Definition 11 and Proposition 3 (p. 440), and its proof in Appendix B.4 (p. 453).

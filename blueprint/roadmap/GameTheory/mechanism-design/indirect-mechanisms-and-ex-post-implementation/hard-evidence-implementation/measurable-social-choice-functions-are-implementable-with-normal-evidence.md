@@ -10,6 +10,7 @@ For $\theta' \in T_f(\theta)$, $f(\theta) \neq f(\theta')$, so measurability giv
 
 - [Normal evidence structures](normal-evidence-structures.md)
 - [Non-satiation](non-satiation.md)
+- [No veto power with evidence](../implementation-with-evidence/no-veto-power-with-evidence.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Bidder-optimal core selection minimizes incentives to misreport
 
-For a [core-selecting auction](core-selecting-package-auctions-and-truncation-reports.md) $P$, let $\varepsilon_j^P(u)$ be bidder $j$'s maximum gain from deviating from truthful reporting when $j$ is favored. Call $P$ suboptimal at $u$ if some core-selecting auction $\hat P$ has $\varepsilon_j^{\hat P}(u) \le \varepsilon_j^P(u)$ for all $j$, strictly for some. Then a core-selecting auction is never suboptimal if and only if, for every $u$, it chooses a bidder-optimal allocation. Consequently, when the Vickrey outcome is in the core, truthful reporting is an ex post equilibrium of every mechanism that always selects bidder-optimal core allocations.
+For a [core-selecting auction](core-selecting-package-auctions-and-truncation-reports.md) $P$, let $\varepsilon_j^P(u)$ be bidder $j$'s maximum gain from deviating from truthful reporting when $j$ is favored, that is, when ties among goods assignments that maximize total reported value are broken by choosing one at which $j$ is a winner whenever one exists. Call $P$ suboptimal at $u$ if some core-selecting auction $\hat P$ has $\varepsilon_j^{\hat P}(u) \le \varepsilon_j^P(u)$ for all $j$, strictly for some. Then a core-selecting auction is never suboptimal if and only if, for every $u$, it chooses a bidder-optimal allocation. Consequently, when the Vickrey outcome is in the core, truthful reporting is an ex post equilibrium of every mechanism that always selects bidder-optimal core allocations.
 
 ## Proof sketch
 

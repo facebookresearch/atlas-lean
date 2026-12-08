@@ -1,6 +1,6 @@
 # Uniform-price and pay-as-bid rankings are ambiguous
 
-In [the flat-demands model](uniform-price-and-pay-as-bid-auctions-with-flat-demands.md) the efficiency and revenue rankings of the uniform-price and pay-as-bid auctions are ambiguous. In symmetric environments with equal capacities and marginal revenue monotone in values, the pay-as-bid auction dominates in both revenue and efficiency, strictly when $1/\lambda$ is not an integer; with capacities $\lambda_i = 1$ and suitably truncated value distributions, the uniform-price auction dominates in both.
+In [the flat-demands model](uniform-price-and-pay-as-bid-auctions-with-flat-demands.md) the efficiency and revenue rankings of the uniform-price and pay-as-bid auctions are ambiguous. In symmetric environments with equal capacities and monotone marginal revenue ($MR_i(v_i) = v_i - (1 - F_i(v_i))/f_i(v_i)$ nondecreasing in $v_i$), the pay-as-bid auction dominates in both revenue and efficiency, strictly when $1/\lambda$ is not an integer; with capacities $\lambda_i = 1$ (outside the model's range $\lambda_i < 1$, as in the source) and independent values drawn from truncations $F_i(v) = (F(v) - F(\underline v_i))/(1 - F(\underline v_i))$ of one distribution $F$ with monotone marginal revenue, the uniform-price auction dominates in both, strictly if some $F_i \ne F_j$.
 
 ## Proof sketch
 

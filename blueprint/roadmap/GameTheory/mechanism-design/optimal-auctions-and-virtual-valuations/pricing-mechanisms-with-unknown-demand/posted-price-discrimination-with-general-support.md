@@ -8,7 +8,6 @@ In the model of [selling units to buyers with unit demand](selling-units-to-buye
 
 ## Proof depends on
 
-- [With asymmetric buyers and constant marginal cost posted prices are optimal](with-asymmetric-buyers-and-constant-marginal-cost-posted-prices-are-optimal.md)
 - [With constant marginal cost a posted price is optimal, general support](posted-price-optimality-with-general-support.md)
 
 ## Expansion

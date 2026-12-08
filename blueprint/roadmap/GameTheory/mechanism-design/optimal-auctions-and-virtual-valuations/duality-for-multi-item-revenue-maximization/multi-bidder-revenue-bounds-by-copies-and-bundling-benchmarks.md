@@ -7,7 +7,7 @@ In [an independent multi-item auction](independent-multi-item-auctions-and-simpl
 
 ## Proof sketch
 
-Averaging the per-profile canonical flows over the other buyers' types gives one flow per buyer, and [the duality bound](revenue-is-at-most-virtual-welfare-for-any-flow.md) splits revenue into non-favorite, under-price and single-item terms, the first further into over-price and surplus terms. Each is bounded by the copies revenue (for surplus, by the revenue of VCG in the copies setting) and, for additive buyers, the core of the remaining term by twice the VCG-with-entry-fees revenue.
+Averaging the per-profile canonical flows over the other buyers' types gives one flow per buyer, and [the duality bound](../multi-item-revenue-maximization/duality-virtual-welfare-revenue-bound.md) splits revenue into non-favorite, under-price and single-item terms, the first further into over-price and surplus terms. Each is bounded by the copies revenue (for surplus, by the revenue of VCG in the copies setting) and, for additive buyers, the core of the remaining term by twice the VCG-with-entry-fees revenue.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ Averaging the per-profile canonical flows over the other buyers' types gives one
 
 ## Proof depends on
 
-- [Revenue is at most virtual welfare for any flow](revenue-is-at-most-virtual-welfare-for-any-flow.md)
+- [Lagrangian duality upper bounds revenue by virtual welfare under flows](../multi-item-revenue-maximization/duality-virtual-welfare-revenue-bound.md)
 
 ## Sources
 

@@ -8,7 +8,7 @@ With the quality-weighted prices $p_s = b_{s+1} e_{s+1}$, these conditions are e
 
 $$(e_s v_s - p_s)\,x_s \;\ge\; (e_s v_s - p_t)\,x_t \quad \text{for all slots } s, t.$$
 
-Hence every result on symmetric equilibria applies with values $e_s v_s$ and prices $p_s$; in particular the [bounds on values](equilibrium-prices-bound-advertisers-values.md) give $c_s \le e_s v_s \le c_{s-1}$ with the incremental costs $c_s$ of the prices $p_s$ (inequalities (21)–(23)).
+Hence the argument of the [bounds on values](equilibrium-prices-bound-advertisers-values.md), applied to the values $e_s v_s$, gives $c_s \le e_s v_s \le c_{s-1}$ with the incremental costs $c_s$ of the prices $p_s$ (inequalities (21)–(23)).
 
 ## Proof sketch
 
@@ -17,10 +17,11 @@ Substitute $q_{st} = b_{t+1}e_{t+1}/e_s$ and multiply out: $(v_s - q_{st})e_s x_
 ## Depends on
 
 - [Nash and symmetric Nash equilibrium prices of the position auction](nash-and-symmetric-nash-equilibrium-prices-of-the-position-auction.md)
+- [Equilibrium prices bound advertisers' values](equilibrium-prices-bound-advertisers-values.md)
 
 ## Proof depends on
 
-- [Equilibrium prices bound advertisers' values](equilibrium-prices-bound-advertisers-values.md)
+None.
 
 ## Sources
 

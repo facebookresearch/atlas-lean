@@ -1,6 +1,6 @@
 # An Ausubel–Cramton–Vickrey auction with recursive reserves is robustly optimal
 
-In the model of auctions with unknown resale, assume for every bidder (A1) the hazard rate $f_i/(1 - F_i)$ is nondecreasing, (A2) the reverse hazard rate $f_i/F_i$ is nonincreasing, and (A3) the [virtual valuations](../virtual-value.md) $\nu_i(\theta) = \theta - (1 - F_i(\theta))/f_i(\theta)$ satisfy $\nu_1(\theta) \le \cdots \le \nu_n(\theta)$ for every $\theta \in [0,1]$. Let $R_k(p)$ be the expected revenue of the Vickrey auction among bidders $1,\dots,k$ with common reserve price $p$ under truthful bidding, $R_0 \equiv 0$; set $p_0 = 1$, $\bar R_0 = 0$, and for $k = 1,\dots,n$
+In the model of [auctions with unknown resale](auctions-with-unknown-resale-and-the-robust-revenue-problem.md), assume for every bidder (A1) the hazard rate $f_i/(1 - F_i)$ is nondecreasing, (A2) the reverse hazard rate $f_i/F_i$ is nonincreasing, and (A3) the [virtual valuations](../virtual-value.md) $\nu_i(\theta) = \theta - (1 - F_i(\theta))/f_i(\theta)$ satisfy $\nu_1(\theta) \le \cdots \le \nu_n(\theta)$ for every $\theta \in [0,1]$. Let $R_k(p)$ be the expected revenue of the Vickrey auction among bidders $1,\dots,k$ with common reserve price $p$ under truthful bidding, $R_0 \equiv 0$; set $p_0 = 1$, $\bar R_0 = 0$, and for $k = 1,\dots,n$
 
 $$\bar R_k = R_k(p_k) + F_k(p_k)\big[\bar R_{k-1} - R_{k-1}(p_k)\big] = \max_{p \in [0, p_{k-1}]} \Big\{ R_k(p) + F_k(p)\big[\bar R_{k-1} - R_{k-1}(p)\big] \Big\}.$$
 
@@ -92,6 +92,7 @@ whose integral is nonnegative, and $v'_{jj} \ge 0$. The braces are $\ge 0$: if $
 
 - [Ausubel–Cramton–Vickrey auction](ausubel-cramton-vickrey-auction.md)
 - [Virtual valuation](../virtual-value.md)
+- [Auctions with unknown resale and the robust revenue problem](auctions-with-unknown-resale-and-the-robust-revenue-problem.md)
 
 ## Proof depends on
 

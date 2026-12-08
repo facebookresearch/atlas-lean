@@ -9,7 +9,6 @@ Prices set at half the expected contribution balance two losses: an item sold ea
 ## Statements
 
 - [Posted prices approximate Bayesian welfare for XOS buyers](posted-prices-approximate-bayesian-welfare-for-xos-buyers.md)
-- [XOS valuations and additive representatives](xos-valuations-and-additive-representatives.md)
 - [Sequential posted-price mechanisms](sequential-posted-price-mechanisms.md)
 - [Item welfare contributions](item-welfare-contributions.md)
 - [Half of the expected item contributions are balanced prices](half-of-the-expected-item-contributions-are-balanced-prices.md)

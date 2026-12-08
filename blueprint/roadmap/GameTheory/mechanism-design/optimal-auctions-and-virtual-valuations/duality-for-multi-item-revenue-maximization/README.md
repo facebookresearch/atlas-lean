@@ -11,7 +11,6 @@ Dualize only the incentive constraints: finiteness forces the multipliers to for
 - [A single additive buyer yields at most twice the bundle plus four times the separate revenue](a-single-additive-buyer-yields-at-most-twice-the-bundle-plus-four-times-the-separate-revenue.md)
 - [Independent multi-item auctions and simple benchmarks](independent-multi-item-auctions-and-simple-benchmarks.md)
 - [Flow-induced virtual values](flow-induced-virtual-values.md)
-- [Revenue is at most virtual welfare for any flow](revenue-is-at-most-virtual-welfare-for-any-flow.md)
 - [A single unit-demand buyer yields at most twice the copies revenue](a-single-unit-demand-buyer-yields-at-most-twice-the-copies-revenue.md)
 - [Multi-bidder revenue bounds by copies and bundling benchmarks](multi-bidder-revenue-bounds-by-copies-and-bundling-benchmarks.md)
 

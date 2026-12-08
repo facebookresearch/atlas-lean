@@ -10,6 +10,7 @@ Fix a type $\theta_i$ and the first message after which $S_i(\theta_i)$ and a de
 
 - [Ascending auction protocols with discrete types](ascending-auction-protocols-with-discrete-types.md)
 - [Credible protocols](../credible-static-auctions/credible-protocols.md)
+- [Pruned protocols](../credible-static-auctions/pruned-protocols.md)
 
 ## Proof depends on
 

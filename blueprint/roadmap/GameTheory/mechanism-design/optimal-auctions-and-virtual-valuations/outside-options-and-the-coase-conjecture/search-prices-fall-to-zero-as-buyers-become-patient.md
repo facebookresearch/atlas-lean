@@ -1,6 +1,6 @@
 # Search prices fall to zero as buyers become patient
 
-Under the assumptions of [constant prices in the sequential search market](sellers-post-constant-prices-in-the-sequential-search-market.md), let $p(\delta)$ be the equilibrium price for the discount factor $\delta$. Then $p(\delta)$ is nonincreasing in $\delta$, and $p(\delta) \to 0$ as $\delta \to 1$: patient buyers make search competitive. The conclusion uses that values are bounded; with unbounded values and a constant hazard rate, as for the exponential distribution, the hazard rate does not grow and the limit can fail.
+Under the assumptions of [constant prices in the sequential search market](sellers-post-constant-prices-in-the-sequential-search-market.md), let $p(\delta)$ be the equilibrium price for the discount factor $\delta$. Then $p(\delta)$ is nonincreasing in $\delta$, and $p(\delta) \to 0$ as $\delta \to 1$: patient buyers make search competitive. The conclusion uses that values are bounded: the hazard rate then tends to infinity near $\bar v$; with unbounded support this need not hold, for example for the exponential distribution, whose hazard rate is constant.
 
 ## Proof sketch
 

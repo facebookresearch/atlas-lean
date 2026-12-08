@@ -1,6 +1,6 @@
 # Posted prices approximate Bayesian welfare for XOS buyers
 
-Let $F$ be a product distribution over profiles of [XOS valuations](xos-valuations-and-additive-representatives.md), given by sample access, with black-box access to a welfare-maximization algorithm $\mathcal A$ and to an XOS oracle returning additive representatives. For every $\varepsilon > 0$, item prices can be computed in time polynomial in $m$, $n$ and $1/\varepsilon$ such that, for every arrival order, the expected welfare of the [sequential posted-price mechanism](sequential-posted-price-mechanisms.md) is at least
+Let $F$ be a product distribution over profiles of [XOS valuations](../is-xos-2.md), given by sample access, with black-box access to a welfare-maximization algorithm $\mathcal A$ and to an XOS oracle returning additive representatives. For every $\varepsilon > 0$, item prices can be computed in time polynomial in $m$, $n$ and $1/\varepsilon$ such that, for every arrival order, the expected welfare of the [sequential posted-price mechanism](sequential-posted-price-mechanisms.md) is at least
 
 $$
 \tfrac12\, \mathbb E_{v \sim F}\big[ \mathrm{SW}(\mathcal A(v)) \big] - \varepsilon.
@@ -12,7 +12,7 @@ Estimate each $\mathbb E[\mathrm{SW}_j(v)]$ by sampling profiles, running $\math
 
 ## Depends on
 
-- [XOS valuations and additive representatives](xos-valuations-and-additive-representatives.md)
+- [XOS valuations](../is-xos-2.md)
 - [Sequential posted-price mechanisms](sequential-posted-price-mechanisms.md)
 
 ## Proof depends on

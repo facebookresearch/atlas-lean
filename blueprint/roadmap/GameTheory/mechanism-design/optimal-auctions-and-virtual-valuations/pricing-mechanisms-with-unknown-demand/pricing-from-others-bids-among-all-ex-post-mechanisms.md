@@ -8,7 +8,6 @@ In the setting of [virtual valuations with correlated values](virtual-valuations
 
 ## Proof depends on
 
-- [With constant marginal cost the Bayes optimal mechanism prices each buyer from the others’ bids](with-constant-marginal-cost-the-bayes-optimal-mechanism-prices-each-buyer-from-the-others-bids.md)
 - [With constant marginal cost a posted price is optimal, general support](posted-price-optimality-with-general-support.md)
 
 ## Expansion

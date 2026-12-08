@@ -8,7 +8,7 @@ that is, under $\mathcal B$ it is common knowledge that agent $i$'s expectation 
 
 A direct mechanism is *strictly $\mathcal B$-incentive compatible* if, for every agent and type, the truthful report is the unique best reply to every conjecture in $C^{\mathcal B}_{\theta_i}$ that puts probability one on the opponents reporting truthfully. A transfer scheme implements $d$ in *$\mathcal B$-dominant strategies* if one round of deletion already leaves only the truth, $R^{i,1}(\theta_i) = \{\theta_i\}$ for all $i$ and $\theta_i$.
 
-Let $t^*$ be the [canonical transfers](../belief-free-full-implementation-by-transfers/canonical-transfers-characterize-belief-free-full-implementation.md) and
+Let $t^*$ be the [canonical transfers](../belief-free-full-implementation-by-transfers/ex-post-incentive-compatible-transfers-are-canonical-up-to-others-reports.md) and
 
 $$W_i(m; \theta) = \Big(\frac{\partial v_i}{\partial x}(d(m), \theta) - \frac{\partial v_i}{\partial x}(d(m), m)\Big) \cdot \frac{\partial d}{\partial\theta_i}(m),$$
 
@@ -21,7 +21,7 @@ so that in the mechanism $(d, t^\rho)$ the derivative of $U_i(m; \theta) = v_i(d
 ## Depends on
 
 - [Full implementation under belief restrictions](../belief-free-full-implementation-by-transfers/full-implementation-under-belief-restrictions.md)
-- [Canonical transfers characterize belief-free full implementation](../belief-free-full-implementation-by-transfers/canonical-transfers-characterize-belief-free-full-implementation.md)
+- [Ex post incentive-compatible transfers are canonical up to others' reports](../belief-free-full-implementation-by-transfers/ex-post-incentive-compatible-transfers-are-canonical-up-to-others-reports.md)
 
 ## Proof depends on
 

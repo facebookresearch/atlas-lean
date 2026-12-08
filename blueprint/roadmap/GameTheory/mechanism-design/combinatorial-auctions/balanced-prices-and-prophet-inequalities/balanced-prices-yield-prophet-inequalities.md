@@ -1,6 +1,6 @@
 # Balanced prices yield prophet inequalities
 
-Suppose the pricing rules $(p^v)$ in [the posted-price model](posted-price-mechanisms-for-general-feasibility-constraints.md) are [$(\alpha, \beta)$-balanced](balanced-pricing-rules.md) with respect to $\mathrm{ALG}$ and an order of the agents. Let $\delta = \alpha / (1 + \alpha\beta)$ and
+Suppose the pricing rules $(p^v)$ in [the posted-price model](posted-price-mechanisms-for-general-feasibility-constraints.md) are [$(\alpha, \beta)$-balanced](balanced-pricing-rules.md) with respect to $\mathrm{ALG}$, one exchange-compatible family $(F_x)_{x \in X}$ used for every $v$, and an order of the agents. Let $\delta = \alpha / (1 + \alpha\beta)$ and
 
 $$
 \bar p_i(x_i \mid y) = \mathbb E_{\tilde v}[p_i^{\tilde v}(x_i \mid y)].

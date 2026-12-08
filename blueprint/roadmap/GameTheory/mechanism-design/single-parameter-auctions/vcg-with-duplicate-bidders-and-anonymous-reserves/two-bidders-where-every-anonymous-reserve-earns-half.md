@@ -1,6 +1,6 @@
 # Two bidders where every anonymous reserve earns half
 
-In a single-item setting, let bidder $1$ have value $1$ and bidder $2$ a value from the equal-revenue distribution $F_2(z) = 1 - 1/z$ on $[1, \infty)$. Then the Vickrey auction with any common reserve $r \ge 0$ earns expected revenue at most $1$, while for every $H > 1$ the truthful mechanism that offers bidder $2$ the price $H$ and otherwise sells to bidder $1$ at price $1$ earns $2 - 1/H$. So the factor in the [anonymous-reserve result](vickrey-with-an-anonymous-reserve-4-approximates-the-optimal-single-item-revenue.md) is at least $2$.
+In a single-item setting, let bidder $1$ have value $1$ and bidder $2$ a value from the equal-revenue distribution $F_2(z) = 1 - 1/z$ on $[1, \infty)$. Then the Vickrey auction with any common reserve $r \ge 0$ earns expected revenue at most $1$, while for every $H > 1$ the truthful mechanism that offers bidder $2$ the price $H$ and otherwise sells to bidder $1$ at price $1$ earns $2 - 1/H$. The ratio $2 - 1/H$ of the two revenues tends to $2$ as $H \to \infty$; these distributions lie outside the hypotheses of the [anonymous-reserve result](vickrey-with-an-anonymous-reserve-4-approximates-the-optimal-single-item-revenue.md).
 
 ## Proof sketch
 

@@ -15,6 +15,7 @@ Fix buyer $i$ with interim allocation $Q(v_i) \in [0, 1]$ and payment $P(v_i)$. 
 - [Myerson's revenue identity (4.10)](../integral-payment-mul-density.md)
 - [Virtual surplus density](../virtual-value-mul-density.md)
 - [Monotonicity of incentive-compatible allocations](../../myerson-s-lemma-and-revenue-equivalence/allocation-monotone-on.md)
+- [With constant marginal cost a posted price is optimal, general support](posted-price-optimality-with-general-support.md)
 
 ## Sources
 

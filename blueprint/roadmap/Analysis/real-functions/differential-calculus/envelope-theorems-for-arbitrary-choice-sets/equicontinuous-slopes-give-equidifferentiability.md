@@ -10,6 +10,7 @@ By the mean value theorem, $(f(x,t') - f(x,t))/(t' - t) = f_t(x,s)$ for some $s$
 
 - [Directional derivatives of the value function under equidifferentiability](directional-derivatives-of-the-value-function-under-equidifferentiability.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Equicontinuous set of functions into a uniform space](../../../../Topology/uniform-spaces/equicontinuity.md)
 
 ## Proof depends on
 

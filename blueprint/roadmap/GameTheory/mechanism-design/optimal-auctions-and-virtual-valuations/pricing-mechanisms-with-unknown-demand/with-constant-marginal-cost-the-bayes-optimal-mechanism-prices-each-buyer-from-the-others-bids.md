@@ -4,7 +4,7 @@ In the setting of [virtual valuations with correlated values](virtual-valuations
 
 $$p_i(v_{-i}) \in \arg\max_{p \in [0, \bar v)} (p - c)\,\big[1 - \hat F_i(p \mid v_{-i})\big],$$
 
-chosen measurably, is a Bayes optimal mechanism among deterministic ex post mechanisms, whenever these maximizers exist.
+chosen measurably, is a Bayes optimal mechanism among deterministic ex post mechanisms, whenever these maximizers exist. The page restricts the comparison to deterministic ex post mechanisms; the source's Proposition 4 states the result for the Bayes optimal ex post mechanism without this restriction (see [Pricing from others’ bids is optimal among all ex post mechanisms](pricing-from-others-bids-among-all-ex-post-mechanisms.md)).
 
 ## Proof sketch
 
@@ -17,6 +17,7 @@ Every deterministic ex post mechanism is a pricing mechanism. With linear cost t
 ## Proof depends on
 
 - [Ex post mechanisms are pricing mechanisms](ex-post-mechanisms-are-pricing-mechanisms.md)
+- [Pricing from others’ bids is optimal among all ex post mechanisms](pricing-from-others-bids-among-all-ex-post-mechanisms.md)
 
 ## Sources
 
