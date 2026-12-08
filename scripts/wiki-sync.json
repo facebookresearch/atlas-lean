@@ -70004,6 +70004,7 @@
 "Domains.Chemistry.ProcessBalances.SpeciesBalanceScaling.species_balance_scaling_iff": "9ecccc4484d3097d",
 "Domains.Chemistry.ProcessBalances.WorkInProcess.finite_window_balance": "60f32c4723ecaf3e",
 "Domains.Chemistry.ProcessBalances.scalar_recycle_purge_bypass": "3c11be5c1bf600ef",
+"Domains.Chemistry.ProcessEmissionsAllocation.process_emissions_allocation": "4f985b2cec49d437",
 "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.cartesianShell_card": "dd2b57e10a26a2d2",
 "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.cartesian_x_sq_not_angular_eigenvector": "65ff600fc2503ef5",
 "Domains.Chemistry.QuantumChemistry.ContractedGaussianBasis.contractedCartesianGaussian": "a1a620c2ee980b8e",
