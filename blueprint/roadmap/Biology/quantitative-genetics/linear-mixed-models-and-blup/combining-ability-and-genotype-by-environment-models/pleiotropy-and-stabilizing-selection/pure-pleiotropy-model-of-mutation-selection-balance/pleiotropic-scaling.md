@@ -4,6 +4,17 @@ The pleiotropic scaling
 model of Eyre-Walker, *PNAS* 107 (2010), 1752–1756,
 https://doi.org/10.1073/pnas.0906182107, Model equations 1, 3, 6 and 7, Results and Discussion.
 
+For `0 < Nₑ`, `0 < c`, `0 ≤ τ`, `0 ≤ σ`, and a measurable `g`, nonnegative on `(0, ∞)` with
+`∫_{(0,∞)} g = 1`, such that `g(S) * varianceWeight τ S x` is integrable in `S > 0` for each `x
+∈ (0, 1)` and jointly on `(0, ∞) × (0, 1)`, and with `0 < baseTotal g τ`, the following hold.
+The genotype fitnesses are `1 - n S / (4 Nₑ)`. For `S > 0`, `effectSecondMoment fitness τ σ S =
+(1 + σ²) S^(2τ)`. For `S ≥ 0` and `0 < x < 1`, `selectionGreen (-S/2) p x / p` tends to
+`mutationSojourn S x` as `p → 0⁺`, and `mutationSojourn S x` equals `2 (e^(-Sx) - e^(-S)) / ((1
+- e^(-S)) x (1 - x))` for `S > 0` and `2 / x` for `S = 0`. Also `traitSpectrum g c τ σ x fitness
+= c (1 + σ²) baseSpectrum g τ x` and `traitTotal g c τ σ fitness = c (1 + σ²) baseTotal g τ`. So
+`normalizedSpectrum g c τ σ x fitness = baseSpectrum g τ x / baseTotal g τ` does not depend on
+`σ`, and for `τ = 1` it equals the fitness case with `τ = 1`, `σ = 0`.
+
 A stationary diploid Wright–Fisher population has semidominant deleterious alleles with
 fitnesses `1, 1-s, 1-2s` and additive trait effects `0,z,2z`, where `S = 4 Nₑ s` and
 `z = δ S^τ (1+ε)`. The trait is not itself selected. The product noise law gives independent
