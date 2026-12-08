@@ -31,27 +31,41 @@ affine-gap, linear-space and wavefront alignment and profile hidden Markov model
 reversible mass-action network of deficiency zero exactly one equilibrium in each positive stoichiometric
 compatibility class.
 
+## Computational foundations
+
+- [Bioinformatics](bioinformatics/README.md)
+
+## Genetics and evolution
+
 - [Population genetics](population-genetics/README.md)
 - [Coalescent theory](coalescent-theory/README.md)
-- [Detecting natural selection](detecting-selection/README.md)
 - [Population structure and admixture](population-structure/README.md)
+- [Detecting natural selection](detecting-selection/README.md)
+- [Molecular evolution](molecular-evolution/README.md)
 - [Phylogenetics](phylogenetics/README.md)
 - [Quantitative genetics](quantitative-genetics/README.md)
 - [Statistical genetics](statistical-genetics/README.md)
-- [Cancer genomics](cancer-genomics/README.md)
-- [Bioinformatics](bioinformatics/README.md)
-- [Systems biology](systems-biology/README.md)
-- [Biochemistry](biochemistry/README.md)
-- [Physiology](physiology/README.md)
-- [Microbiology](microbiology/README.md)
-- [Pharmacokinetics and pharmacodynamics](pharmacokinetics/README.md)
-- [Population and evolutionary dynamics](population-dynamics/README.md)
-- [Reaction–diffusion and pattern formation](pattern-formation/README.md)
-- [Mathematical neuroscience](mathematical-neuroscience/README.md)
-- [Mathematical epidemiology](epidemiology/README.md)
-- [Molecular evolution](molecular-evolution/README.md)
 - [Conservation genetics](conservation-genetics/README.md)
+- [Cancer genomics](cancer-genomics/README.md)
+
+## Molecular, cellular and organ biology
+
 - [Biophysics](biophysics/README.md)
+- [Biochemistry](biochemistry/README.md)
+- [Systems biology](systems-biology/README.md)
+- [Microbiology](microbiology/README.md)
+- [Physiology](physiology/README.md)
+- [Pharmacokinetics and pharmacodynamics](pharmacokinetics/README.md)
+- [Mathematical neuroscience](mathematical-neuroscience/README.md)
+
+## Ecology, morphogenesis and epidemiology
+
+- [Reaction–diffusion and pattern formation](pattern-formation/README.md)
+- [Population and evolutionary dynamics](population-dynamics/README.md)
+- [Mathematical epidemiology](epidemiology/README.md)
+
+## Unclassified
+
 - [Not yet classified](not-yet-classified/README.md)
 
 ## Field reading routes
