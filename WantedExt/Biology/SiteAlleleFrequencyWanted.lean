@@ -29,7 +29,8 @@ noncomputable def genotypeReadLaw (n : ℕ) (m k : Fin n → ℕ)
   (Measure.pi fun i : Fin n => binomial (m i) ψ).bind fun g =>
     (jointReadLaw n m g k ε).map (fun r => (g, r))
 
-/-- Probability of the observed ordered read vectors under the latent-genotype model. -/
+/-- The real mass, under the joint dosage-and-read measure, of the event that every sample has its
+observed ordered read vector. -/
 noncomputable def siteLikelihood (n : ℕ) (m k l : Fin n → ℕ)
     (ε : (i : Fin n) → Fin (k i) → unitInterval) (ψ : unitInterval) : ℝ :=
   (genotypeReadLaw n m k ε ψ).real
