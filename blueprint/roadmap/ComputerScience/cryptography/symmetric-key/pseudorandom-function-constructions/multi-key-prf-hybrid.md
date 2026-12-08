@@ -6,16 +6,6 @@ Fix the unit-cost random-access machine of the linked declaration's module. Prog
 2. Hence that advantage is at most $Q \cdot \varepsilon$, where $\varepsilon$ is the supremum of the PRF advantages against $F$ of single-oracle programs within these budgets.
 3. Let $Q(n)$ be polynomially bounded and computable in polynomial time, let $b(n)$ and $k(n)$ be polynomially bounded, and let one oracle-free program compute $F_n$ in time polynomial in $n$. If $F$ is PRF-secure against uniform polynomial-time single-oracle programs with polynomially many random bits, then $Q(n)$ independent keys of $F$ are jointly pseudorandom against uniform polynomial-time programs with $Q(n)$ oracles and polynomially many random bits.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Asymptotic PRF security relative to a class of distinguishers](../pseudorandom-functions/prfsecure.md)
-
-Proof prerequisites:
-
-- [Hybrid argument](../../security-games/games-and-advantages/advantage-le-sum.md)
-
 ## Sources
 
 - M. Bellare, R. Canetti and H. Krawczyk, "Pseudorandom Functions Revisited: The Cascade Construction and its Concrete Security", Proceedings of the 37th Annual Symposium on Foundations of Computer Science (FOCS 1996), IEEE, 1996, pp. 514–523; Lemma 3.3 of the full version (the $m$-oracle family $mF$, $m$ independent instances of $F$ against $m$ independent random functions, has $\varepsilon = m\varepsilon'$ with the running-time loss above; the proof is this hybrid).
