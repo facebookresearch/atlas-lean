@@ -8,7 +8,6 @@ $$
 \bar\eta = \frac{\epsilon - q^2}{a + q + \sqrt{(a + q)^2 + (1 - 1/N^2)(\epsilon - q^2)}}, \qquad \bar\varphi = \frac{\epsilon - q^2}{a + (1 - \frac{1}{2N}) q + \sqrt{(a + (1 - \frac{1}{2N}) q)^2 + (1 - 1/N)(\epsilon - q^2)}} .
 $$
 
-*Proof.* Each of $\eta^{(T)}$ and $\varphi^{(T)}$ is the solution of $\dot y_t = B y_t^2 + 2 A y_t - C$ with $y_T = c$ given on the Riccati page, with $A = a + q$, $B = 1 - 1/N^2$, $C = \epsilon - q^2$ for $\eta$, and $A = a + (1 - \frac{1}{2N}) q$, $B = 1 - 1/N$, $C = \epsilon - q^2$ for $\varphi$. If $B = 0$, $y^{(T)}_t = \frac{C}{2A} + (c - \frac{C}{2A}) e^{2A(t - T)}$ $\to \frac{C}{2A}$. If $B > 0$, the explicit solution is $y^{(T)}_t = (r_+ - r_- h_t)/(1 - h_t)$ with $h_t = \kappa e^{2\sqrt R (t - T)}$, $R = A^2 + BC > 0$ and $\kappa = (c - r_+)/(c - r_-) < 1$, a constant independent of $T$. Then $|h_t| \le |\kappa| e^{-2\sqrt R (T - t)} \to 0$ uniformly for $T - t \ge s$ as $s \to \infty$, so $y^{(T)}_t \to r_+ = (-A + \sqrt R)/B$. Multiplying numerator and denominator by $A + \sqrt R$ gives $r_+ = (R - A^2)/(B(A + \sqrt R)) = C/(A + \sqrt R)$. In both cases the limit is $C / (A + \sqrt{A^2 + BC})$, which is $\bar\eta$ and $\bar\varphi$ for the two parameter choices. $\square$
 
 ## Depends on
 

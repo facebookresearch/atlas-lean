@@ -1,6 +1,6 @@
 # Portfolio compression in a payment network
 
-Let $X \in [0, \infty)^{N \times N}$ be a *liabilities matrix* of $N$ institutions (nodes) $\mathcal{N} = \{1, \dots, N\}$, $X_{ij}$ the nominal amount owed by $i$ to $j$, with edges $\mathcal{E} = \{ (i, j) : X_{ij} > 0 \}$.
+Let $X \in [0, \infty)^{N \times N}$ be a *liabilities matrix* of $N$ institutions (nodes) $\mathcal{N} = \{1, \dots, N\}$, $X_{ij}$ the nominal amount owed by $i$ to $j$, with $X_{ii} = 0$ for all $i$ (no node owes itself) and edges $\mathcal{E} = \{ (i, j) : X_{ij} > 0 \}$.
 
 *Compression.* A *cycle* is a sequence of distinct nodes $i_1, \dots, i_n$ with $(i_\nu, i_{\nu+1}) \in \mathcal{E}$ for $\nu < n$ and $(i_n, i_1) \in \mathcal{E}$; write $\mathcal{C}$ for its set of edges. Its *maximal capacity* is $\mu_{\max} = \min_{(i, j) \in \mathcal{C}} X_{ij} > 0$, and the triple of nodes, edges and $\mu_{\max}$ is a *conservative compression network cycle*. For $0 < \mu \le \mu_{\max}$, the *$\mu$-compressed liabilities matrix* is
 

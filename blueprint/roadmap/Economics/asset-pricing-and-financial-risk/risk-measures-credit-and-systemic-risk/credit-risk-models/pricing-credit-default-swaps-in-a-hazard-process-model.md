@@ -52,13 +52,7 @@ These formulas reduce pricing to expectations under the reference information, a
 
 A sound expansion replaces this node by one result page for each of parts 1–3, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
 
-- Valuation of a recovery payment at default:
-
-    $$
-    E_{Q^*}(\int_{(t, T]} B_u^{-1} Z_u \, dH_u \mid \mathcal{G}_t) = \mathbf{1}_{\{t < \tau\}} G_t^{-1} E_{Q^*}(\int_t^T B_u^{-1} G_u Z_u \lambda_u \, du \mid \mathcal{F}_t)
-    $$
-
-    for $\mathbb{F}$-predictable $Z$ when $G$ has an absolutely continuous decreasing part (Bielecki–Rutkowski, used in Proposition 2.1).
+- Valuation of a recovery payment at default for an $\mathbb{F}$-predictable recovery process, used in the proof of Proposition 2.1 of the source.
 
 - The analogous formula for a dividend stream paid before default, $\int_{(t, T]} B_u^{-1} (1 - H_u) \, dA_u$.
 

@@ -26,7 +26,7 @@ For a pair $(\hat x, \hat y)$, a *greatest solution below $(\hat x, \hat y)$* is
 2. *Default set.* Put $D_k = \{ i : w^{(k)}_i < 0 \}$. If $D_k = D_{k-1}$, stop with $(p^{(k)}, q^{(k)})$. Otherwise go to step 3.
 3. *Update.* Let $(x, y)$ be the greatest solution of the system for $D_k$ below $(p^{(k)}|_{D_k}, q^{(k)})$. Put $p^{(k+1)} = p^{D_k}(x)$, $q^{(k+1)} = y$ and $w^{(k+1)} = w^*(p^{(k+1)}, q^{(k+1)})$; increase $k$ by one and go to step 2.
 
-Step 3 requires the system for $D_k$ to have a greatest solution below the current pair; when it has none, the algorithm is not defined. The source describes step 3 through the maximal solution of the system and computes it by the recursion started at the current pair; that recursion gives the greatest solution below the current pair, which is the solution used here.
+Step 3 requires the system for $D_k$ to have a greatest solution below the current pair; when it has none, the algorithm is not defined. The source describes step 3 through “the maximal solution” of the system (Algorithm 3.4, Step 2) and computes it by a recursion started at the current pair (proof of Theorem 3.5); this page uses the greatest solution below the current pair.
 
 ## Depends on
 

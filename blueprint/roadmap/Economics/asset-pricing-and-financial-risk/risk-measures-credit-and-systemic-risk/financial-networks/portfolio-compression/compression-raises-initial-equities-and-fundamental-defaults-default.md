@@ -10,13 +10,9 @@ the equities when every node pays in full. A node $i$ is in *fundamental default
 
 **Theorem.**
 
-1. $E^{(0); \gamma}_i = E^{(0)}_i + \gamma \mu J$ for $i \in \mathcal{C}_{\text{nodes}}$ and $E^{(0); \gamma}_i = E^{(0)}_i$ otherwise. In particular $E^{(0)} = E^{(0); 0} \le E^{(0); \gamma}$ for every $\gamma \in [0, 1]$.
+1. $E^{(0)}_i = E^{(0); 0}_i \le E^{(0); \gamma}_i$ for every node $i$ and every $\gamma \in [0, 1]$.
 2. Every node in fundamental default before compression defaults before compression, $E^*_i < k \bar L_i$, and every node in fundamental default after compression defaults after compression, $E^{\mathcal{C}, \mu; \gamma; *}_i < k \bar L^{\mathcal{C}, \mu}_i$.
 
-*Proof.*
-
-1. Compression subtracts $V\mu$ from $L_{ij}$ exactly on the cycle's edges. A node $i \in \mathcal{C}_{\text{nodes}}$ is the tail of one cycle edge and the head of one, so $\sum_j L^{\mathcal{C}, \mu}_{ji} = \sum_j L_{ji} - V\mu$ and $\bar L^{\mathcal{C}, \mu}_i = \bar L_i - V\mu$, while $b^{\mathcal{C}, \mu, \gamma}_i = b_i + \gamma J \mu$; a node off the cycle keeps its row, its column and its buffer. Hence the claimed formula, and $\gamma \mu J \ge 0$.
-2. $E^{(0)} = b + \bar A - \bar L$ is the greatest element of the order interval on which $E^*$ is a fixed point, so $E^* \le E^{(0)}$. If $E^{(0)}_i < k \bar L_i$, then $E^*_i \le E^{(0)}_i < k \bar L_i$. The same argument applies to the compressed system, whose initial equity $E^{(0); \gamma}$ is the greatest element of its own order interval. $\square$
 
 ## Depends on
 
@@ -25,7 +21,7 @@ the equities when every node pays in full. A node $i$ is in *fundamental default
 
 ## Proof depends on
 
-- The page states and checks every step.
+- None beyond the linked prerequisites and the cited source.
 
 ## Sources
 

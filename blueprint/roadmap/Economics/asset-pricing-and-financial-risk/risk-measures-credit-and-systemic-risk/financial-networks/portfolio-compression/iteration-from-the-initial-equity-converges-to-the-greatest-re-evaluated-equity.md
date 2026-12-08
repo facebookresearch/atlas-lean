@@ -4,11 +4,6 @@ Consider a payment system $(L, b)$ with total obligations $\bar L$ and total cla
 
 **Theorem.** The sequence $(E^{(n)})$ is non-increasing, $E^{(n+1)} \le E^{(n)}$ componentwise for every $n$, and converges to $E^*$. The same holds for the compressed system $(L^{\mathcal{C}, \mu}, b^{\mathcal{C}, \mu, \gamma})$, with initial equity $b^{\mathcal{C}, \mu, \gamma} + \bar A^{\mathcal{C}, \mu}$ $- \bar L^{\mathcal{C}, \mu}$ and its own re-evaluation map.
 
-*Proof.* $E^{(0)}$ is the greatest element of $\mathcal{D}$, and $\Phi$ is a monotone self-map of $\mathcal{D}$ (facts 2 and 3 of the greatest re-evaluated equity theorem). Hence $E^{(1)} = \Phi(E^{(0)}) \le E^{(0)}$, and if $E^{(n+1)} \le E^{(n)}$ then $E^{(n+2)} = \Phi(E^{(n+1)}) \le \Phi(E^{(n)}) = E^{(n+1)}$. The sequence stays in $\mathcal{D}$, so it is bounded below by $b - \bar L$ and converges componentwise to some $\bar E \in \mathcal{D}$.
-
-$\bar E$ is a fixed point of $\Phi$. For every $j$ with $\bar L_j > 0$, the arguments $(E^{(n)}_j + \bar L_j) / \bar L_j$ decrease to $(\bar E_j + \bar L_j) / \bar L_j$. The valuation function $\mathbb{V}$ is right-continuous: on $[1 + k, \infty)$ it is constant $1$, and on $(-\infty, 1 + k)$ it equals the right-continuous $r$. A right-continuous function is continuous along decreasing sequences, so $\mathbb{V}((E^{(n)}_j + \bar L_j) / \bar L_j)$ $\to \mathbb{V}((\bar E_j + \bar L_j) / \bar L_j)$, and therefore $\Phi(E^{(n)}) \to \Phi(\bar E)$. Since $\Phi(E^{(n)}) = E^{(n+1)} \to \bar E$, $\Phi(\bar E) = \bar E$.
-
-$\bar E$ is the greatest fixed point. If $E \in \mathcal{D}$ and $\Phi(E) = E$, then $E \le E^{(0)}$, and by induction and monotonicity $E = \Phi^n(E) \le \Phi^n(E^{(0)}) = E^{(n)}$ for every $n$, so $E \le \bar E$. Hence $\bar E = E^*$. The argument for the compressed system is the same, with its own data and order interval. $\square$
 
 ## Depends on
 

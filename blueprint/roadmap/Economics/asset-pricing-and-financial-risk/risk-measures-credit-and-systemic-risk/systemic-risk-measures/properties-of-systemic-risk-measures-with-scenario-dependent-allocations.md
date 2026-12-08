@@ -27,8 +27,8 @@ Consider the [systemic risk measure with scenario-dependent allocations](systemi
 
 ## Proof depends on
 
-- [Jensen's inequality](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md): for the concave function $\Lambda = \sum_n u_n$ (Jensen's inequality applied to $-\Lambda$), the bound $B \le E[\Lambda(X + Y_m)] \le \Lambda(E[X + Y_m])$ used to show $\rho(X) > -\infty$ (Appendix A.1, (A.1)). Integrability of $\Lambda(X + Y_m)$ comes first: each $u_n$ is bounded above by an affine function (Lemma A.1(a)) and $X + Y_m$ is integrable, so the positive part $\Lambda(X + Y_m)^+$ is integrable; hence $E[\Lambda(X + Y_m)]$ is defined in $[-\infty, \infty)$, and $E[\Lambda(X + Y_m)] \ge B$ makes the negative part integrable too. Jensen's inequality is applied only after that.
-- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): applied to the non-negative non-decreasing increments $\Lambda(X + k \mathbf{1}) - \Lambda(X)$ along the integers $k \to \infty$, with the integrable baseline $\Lambda(X)$ for $X \in M^\Phi$; this gives $E[\Lambda(X + k \mathbf{1})] \uparrow \Lambda(+\infty)$, a limit that may be infinite and is not claimed integrable, and monotonicity in $m$ gives the same limit over real $m \to \infty$ (proof of Proposition 2.4, used to show $\rho(X) < +\infty$).
+- [Jensen's inequality](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md): Appendix A.1, (A.1), showing $\rho(X) > -\infty$.
+- [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): proof of Proposition 2.4, showing $\rho(X) < +\infty$.
 - [Fenchel–Moreau theorem](../../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md): the convex conjugate and the Fenchel inequality used for the penalty.
 
 ## Expansion

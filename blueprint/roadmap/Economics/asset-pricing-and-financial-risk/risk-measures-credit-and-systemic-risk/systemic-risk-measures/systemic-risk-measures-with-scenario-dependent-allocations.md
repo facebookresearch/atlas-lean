@@ -1,6 +1,6 @@
 # Systemic risk measures with scenario-dependent allocations
 
-Let $(\Omega, \mathcal{F}, P)$ be a probability space and $N$ the number of institutions. For $n = 1, \dots, N$ let $u_n : \mathbb{R} \to \mathbb{R}$ be increasing, strictly concave and differentiable, with $u_n'(-\infty) = \infty$ and $u_n'(\infty) = 0$, and with $u_n(x)/x \to \infty$ as $x \to -\infty$. Let $\varphi_n(x) = -u_n(-|x|) + u_n(0)$. It is a *strict Young function*: finite, even and convex with $\varphi_n(0) = 0$ and $\varphi_n(x)/x \to \infty$ as $x \to \infty$. Indeed $t \mapsto -u_n(-t)$ is convex and non-decreasing because $u_n$ is concave and increasing, so its composition with the convex function $|x|$ is convex, and $\varphi_n(x)/x = (u_n(0) - u_n(-x))/x \to \infty$ because $u_n(s)/s \to \infty$ as $s \to -\infty$. For a strict Young function $\varphi$ the *Orlicz heart* is
+Let $(\Omega, \mathcal{F}, P)$ be a probability space and $N$ the number of institutions. For $n = 1, \dots, N$ let $u_n : \mathbb{R} \to \mathbb{R}$ be increasing, strictly concave and differentiable, with $u_n'(-\infty) = \infty$ and $u_n'(\infty) = 0$, and with $u_n(x)/x \to \infty$ as $x \to -\infty$. Let $\varphi_n(x) = -u_n(-|x|) + u_n(0)$. It is a *strict Young function*: finite, even and convex with $\varphi_n(0) = 0$ and $\varphi_n(x)/x \to \infty$ as $x \to \infty$. For a strict Young function $\varphi$ the *Orlicz heart* is
 
 $$
 M^\varphi = \{ X \in L^0(\mathbb{R}) : E[\varphi(cX)] < \infty \text{ for all } c > 0 \} ;
@@ -22,7 +22,7 @@ With $\mathcal{C} = \mathbb{R}^N$ the allocation is deterministic, and with $\ma
 
 ## Proof depends on
 
-- The only claim, that each $\varphi_n$ is a strict Young function, is verified on the page from the concavity, monotonicity and growth of $u_n$; the closing remark identifies the cost and acceptance sets directly from the definitions.
+None: this page states definitions only.
 
 ## Sources
 

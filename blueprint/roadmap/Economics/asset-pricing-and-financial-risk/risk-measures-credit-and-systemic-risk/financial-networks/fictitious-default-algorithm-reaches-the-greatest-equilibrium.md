@@ -8,11 +8,6 @@ Consider the [generalized fictitious default algorithm](generalized-fictitious-d
 2. The pairs it produces are non-increasing, $(p^{(k+1)}, q^{(k+1)}) \le (p^{(k)}, q^{(k)})$, and dominate the greatest equilibrium, $(p^{(k)}, q^{(k)}) \ge (p^+, q^+)$.
 3. The default sets are non-decreasing, $D_k \subseteq D_{k+1}$, and the algorithm stops after at most $n + 1$ updates, with output $(p^+, q^+)$.
 
-*Proof outline (from the source).*
-
-- *Part 1 and the first half of part 2.* For the default set $D_k$, start the recursion that maps $(x, y)$ to the right-hand sides of the system for $D_k$ at $(p^{(k)}|_{D_k}, q^{(k)})$. By induction on the recursion index, its iterates are non-increasing. The first step uses $\alpha, \beta \le 1$, the default inequality $w^*_i(p^{(k)}, q^{(k)}) < 0$ for $i \in D_k \setminus D_{k-1}$, and $\lambda_i \le \mu_i \le 1$. Later steps use part 2 of the essential net worths theorem and that $f$ is decreasing. By the recursion theorem, the limit of the iterates is the greatest solution below the starting pair, giving $(p^{(k+1)}, q^{(k+1)}) \le (p^{(k)}, q^{(k)})$ and hence $D_k \subseteq D_{k+1}$.
-- *Second half of part 2.* By induction on $k$, starting from $(\bar p, q_0) \ge (p^+, q^+)$: every bank in $D_k$ also defaults at $(p^+, q^+)$, and every iterate of the recursion for $D_k$ dominates $(p^+, q^+)$. This uses part 2 of the essential net worths theorem, $p^+ \le \bar p$, and the equilibrium equations of $(p^+, q^+)$.
-- *Part 3.* If $D_{k+1} = D_k$, the current pair is a fixed point of $\Phi$: a bank $i$ with $w^*_i < 0$ exchanges all its cross-holdings ($\nu_i = 1$, $\mu_i = \lambda_i$) and sells all its illiquid holdings, since otherwise its default inequality $\bar p_i - r_i - \sum_j \Pi_{ji} p_j > s_i q + g_i(X_i)$ would fail (with $g_i$ and $X_i$ as in the proof of the essential net worths theorem), so the system for $D_k$ agrees with $\chi$ and $f \circ \theta$ at the current pair. It dominates $(p^+, q^+)$, so it equals $(p^+, q^+)$. Otherwise the default set gains a bank, which can happen at most $n$ times after the first update.
 
 ## Depends on
 

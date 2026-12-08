@@ -14,11 +14,6 @@ Consider a liabilities matrix $X$ and $m \ge 1$ compression network cycles $\mat
 
 Then compressing $\mathcal{C}^{(1)}, \dots, \mathcal{C}^{(m)}$ in sequence reduces systemic risk: $\mathcal{D}^{(m)} \subseteq \mathcal{D}^{(m-1)} \subseteq \dots$ $\subseteq \mathcal{D}^{(0)}$.
 
-*Proof.* Each step compresses one conservative compression network cycle of the current payment system, so the single-cycle theorem applies to it. It suffices to show $\mathcal{D}^{(n)} \subseteq \mathcal{D}^{(n-1)}$ for each $n$.
-
-1. By induction on $n$, $\mathcal{D}^{(n-1)} \subseteq \mathcal{D}^{(0)}$, so no node of $\mathcal{C}^{(n)}$ defaults before step $n$. The single-cycle theorem (no node of the cycle defaults before compression) gives $\mathcal{D}^{(n)} \subseteq \mathcal{D}^{(n-1)}$.
-2. At step $n$, every node of $\mathcal{C}^{(n)}$ repays at least as large a proportion after the step as before it. The single-cycle theorem gives $\mathcal{D}^{(n)} \subseteq \mathcal{D}^{(n-1)}$.
-3. The single-cycle theorem for a valuation function of zero-recovery type gives $\mathcal{D}^{(n)} \subseteq \mathcal{D}^{(n-1)}$ at every step. $\square$
 
 ## Depends on
 

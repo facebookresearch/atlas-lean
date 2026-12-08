@@ -26,7 +26,7 @@ $$
 
 the asset value plus the value of the tax shield minus the value of bankruptcy costs. With $D(V; V_B)$ the value of all outstanding debt (coupons until default or maturity, principal at maturity if before default, and the recovery $\alpha V_\tau$ shared among debt holders at default), the value of equity is $S(V; V_B) = v(V; V_B) - D(V; V_B)$.
 
-*Endogenous default.* Given the debt level $P$, an *endogenous default barrier* is a barrier $V_B$ that maximizes the equity value $S(V; V_B)$ over barriers satisfying *limited liability*, $S(V'; V_B) \ge 0$ for all $V' \ge V_B$. If no barrier below $V$ satisfies limited liability, the firm defaults immediately. An *optimal capital structure* is a debt level $P$ maximizing the firm value $v(V; V_B)$ at the corresponding endogenous barrier.
+*Endogenous default.* Given the debt level $P$, an *endogenous default barrier* is a barrier $V_B$ that maximizes the equity value $S(V; V_B)$ over barriers satisfying *limited liability*, $S(V'; V_B) \ge 0$ for all $V' \ge V_B$. An *optimal capital structure* is a debt level $P$ maximizing the firm value $v(V; V_B)$ at the corresponding endogenous barrier.
 
 The model combines the endogenous-default structural model of Leland and Toft with two-sided jumps in the asset value. With downward jumps the asset value can cross the barrier by a jump, so default can come as a surprise and the overshoot $V_B - V_\tau$ can be positive.
 

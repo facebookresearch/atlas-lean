@@ -4,13 +4,9 @@ Consider a payment system $(L, b)$ and its $\mu$-compressed version $(L^{\mathca
 
 **Theorem.**
 
-1. For every node $i$, $k \bar L^{\mathcal{C}, \mu}_i \le k \bar L_i$, with strict inequality for every node of the cycle when $k > 0$ and $V > 0$.
-2. Let $\ell \in (0, 1)$. For a node with $E_i + \bar L_i > 0$, the leverage condition $E_i / (E_i + \bar L_i) \ge \ell$ holds if and only if $E_i \ge k \bar L_i$ with $k = \ell / (1 - \ell)$. For $\ell = 0.03$, $k = 3/97$.
+1. For every node $i$, $k \bar L^{\mathcal{C}, \mu}_i \le k \bar L_i$.
+2. For a node with $E^*_i + \bar L_i > 0$, the leverage condition $E^*_i / (E^*_i + \bar L_i) \ge 0.03$ holds if and only if $E^*_i \ge k \bar L_i$ with $k = 3/97$.
 
-*Proof.*
-
-1. By [compression reduces obligations and gross positions](compression-reduces-obligations-and-gross-positions.md), part 3, applied to $L = V X$: $\bar L^{\mathcal{C}, \mu}_i = \bar L_i - V\mu$ on the cycle and $\bar L_i$ otherwise. Multiply by $k \ge 0$; on the cycle the difference is $k V \mu$, which is positive when $k > 0$ and $V > 0$.
-2. Multiplying by $E_i + \bar L_i > 0$, the condition is $E_i \ge \ell E_i + \ell \bar L_i$, that is, $(1 - \ell) E_i \ge \ell \bar L_i$; divide by $1 - \ell > 0$. $\square$
 
 With $k = 0$ the threshold is $0$ in both systems, so compression does not change it.
 
