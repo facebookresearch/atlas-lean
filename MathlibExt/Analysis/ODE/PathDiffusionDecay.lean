@@ -31,7 +31,7 @@ had potential `1` instead of `0`.
 
 The quadratic energy `V = ∑ᵢ x i² / w i` decreases at the rate `2 ∑ᵢ J i² / a i`
 (`sum_div_mul_pathFlux_sub`), and the weighted discrete Hardy inequality
-(`sum_mul_sq_le_mul_sum_mul_sq_sub`) bounds `V` by `(∑ᵢ w i) (∑ᵢ 1 / a i)` times that rate. So `V`
+(`sum_mul_sq_le_mul_sum_mul_sub_sq`) bounds `V` by `(∑ᵢ w i) (∑ᵢ 1 / a i)` times that rate. So `V`
 decays exponentially at the rate `2 c` with `c = 1 / ((∑ᵢ w i) (∑ᵢ 1 / a i))`
 (`pathDiffusion_decay`), for every solution and whatever the signs of its masses.
 
@@ -41,7 +41,7 @@ decays exponentially at the rate `2 c` with `c = 1 / ((∑ᵢ w i) (∑ᵢ 1 / a
 
 ## Main results
 
-* `sum_mul_sq_le_mul_sum_mul_sq_sub`: for `g 0 = 0`, `w ≥ 0` and `a > 0`,
+* `sum_mul_sq_le_mul_sum_mul_sub_sq`: for `g 0 = 0`, `w ≥ 0` and `a > 0`,
   `∑ᵢ w i g i² ≤ (∑ᵢ w i) (∑ₖ 1 / a k) ∑ₖ a k (g k - g (k - 1))²`, sums over `1, …, N`.
 * `sum_div_mul_pathFlux_sub`: `∑ᵢ (x i / w i) (J i - J (i + 1)) = -∑ᵢ J i² / a i`.
 * `pathDiffusion_decay`: every solution satisfies `V(t) ≤ e^{-2ct} V(0)` and
@@ -82,7 +82,7 @@ private theorem sum_Icc_one_eq_sum_range (N : ℕ) (f : ℕ → ℝ) :
 
 Source: derived here, from `g i = ∑_{k ≤ i} (g k - g (k - 1))` and the Cauchy–Schwarz inequality
 `Finset.sq_sum_div_le_sum_sq_div`. -/
-theorem sum_mul_sq_le_mul_sum_mul_sq_sub {N : ℕ} {w a g : ℕ → ℝ}
+theorem sum_mul_sq_le_mul_sum_mul_sub_sq {N : ℕ} {w a g : ℕ → ℝ}
     (hw : ∀ i ∈ Icc 1 N, 0 ≤ w i) (ha : ∀ k ∈ Icc 1 N, 0 < a k) (hg : g 0 = 0) :
     ∑ i ∈ Icc 1 N, w i * g i ^ 2 ≤
       (∑ i ∈ Icc 1 N, w i) * (∑ k ∈ Icc 1 N, 1 / a k) *
@@ -167,7 +167,7 @@ natural number and let `w a : ℕ → ℝ` with `w i > 0` and `a i > 0` for `1 �
 * `∑ᵢ x i(t)² / w i ≤ e^{-2ct} ∑ᵢ x i(0)² / w i`;
 * `x i(t)² ≤ w i (∑ⱼ 1 / w j) e^{-2ct} (∑ⱼ |x j(0)|)²` for `1 ≤ i ≤ N`.
 
-Source: derived here, from `sum_div_mul_pathFlux_sub`, `sum_mul_sq_le_mul_sum_mul_sq_sub` and the
+Source: derived here, from `sum_div_mul_pathFlux_sub`, `sum_mul_sq_le_mul_sum_mul_sub_sq` and the
 Grönwall bound `le_exp_mul_of_hasDerivWithinAt_Ici`. -/
 theorem pathDiffusion_decay {N : ℕ} {w a : ℕ → ℝ} (hw : ∀ i ∈ Icc 1 N, 0 < w i)
     (ha : ∀ i ∈ Icc 1 N, 0 < a i) {x : ℝ → ℕ → ℝ}
@@ -208,7 +208,7 @@ theorem pathDiffusion_decay {N : ℕ} {w a : ℕ → ℝ} (hw : ∀ i ∈ Icc 1 
       exact sum_congr rfl fun i _ => by simp only [hJ]; ring
     -- The Hardy inequality for the potential `g`.
     set g : ℕ → ℝ := fun i => if i = 0 then 0 else x s i / w i with hgdef
-    have hhardy := sum_mul_sq_le_mul_sum_mul_sq_sub (w := w) (a := a) (g := g)
+    have hhardy := sum_mul_sq_le_mul_sum_mul_sub_sq (w := w) (a := a) (g := g)
       (fun i hi => (hw i hi).le) ha (by simp [hgdef])
     have hleft : ∑ i ∈ Icc 1 N, w i * g i ^ 2 = V s := by
       refine sum_congr rfl fun i hi => ?_
