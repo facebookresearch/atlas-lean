@@ -1,4 +1,4 @@
-# Saturated (moist) adiabatic lapse rate and comparison with the dry adiabat
+# Saturated (moist) adiabatic lapse rate
 
 A rising saturated air parcel cools at the saturated adiabatic lapse rate $\Gamma_m$; when ascent causes condensation, the latent heat released offsets part of the expansional cooling.
 

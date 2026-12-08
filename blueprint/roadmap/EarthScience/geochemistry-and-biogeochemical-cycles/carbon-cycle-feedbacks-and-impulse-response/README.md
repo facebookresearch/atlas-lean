@@ -1,13 +1,13 @@
 # Carbon-cycle feedbacks and impulse response
 
-Multi-reservoir linear carbon-cycle impulse response functions, cumulative emissions and airborne fraction, the oceanic Revelle buffer factor and carbonate uptake saturation, Friedlingstein climate–carbon feedback gain, and TCRE.
+Multi-reservoir linear carbon-cycle impulse response functions, cumulative emissions and airborne fraction, the oceanic Revelle buffer factor and its carbonate-alkalinity approximation, Friedlingstein climate–carbon feedback gain, and TCRE.
 
 - [Linear multi-reservoir carbon-cycle impulse response function](multi-reservoir-carbon-impulse-response.md)
-- [Bounds and asymptotic airborne fraction under multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
-- [Revelle buffer factor from closed carbonate alkalinity equilibrium](revelle-buffer-factor-from-alkalinity.md)
-- [Carbonate-alkalinity Revelle approximation and ocean carbon-uptake saturation](revelle-factor-carbonate-approximation-and-saturation.md)
+- [Cumulative airborne fraction under a multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
+- [Revelle buffer factor at fixed alkalinity](revelle-buffer-factor-from-alkalinity.md)
+- [Carbonate-alkalinity approximation of the Revelle buffer factor](revelle-factor-carbonate-approximation-and-saturation.md)
 - [Friedlingstein linear climate–carbon feedback decomposition and gain](friedlingstein-climate-carbon-feedback-gain.md)
-- [Transient climate response to cumulative carbon emissions (TCRE) factorization](transient-climate-response-to-cumulative-emissions.md)
+- [Transient climate response to cumulative emissions (TCRE)](transient-climate-response-to-cumulative-emissions.md)
 - [Nonlinear Earth-system carbon-cycle feedbacks, zero-emissions commitment, and millennial drawdown](earth-system-permafrost-and-carbonate-tipping-frontier.md)
 
 ## Related topics

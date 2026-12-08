@@ -29,7 +29,7 @@ Thus net sink weakening under warming ($\gamma < 0$ together with $-\alpha\gamma
 ## Depends on
 
 - [Atmosphere–ocean–land total carbon changes only by external fluxes](../carbon-cycle-reservoirs/carbon-atmosphere-ocean-land.md)
-- [Bounds and asymptotic airborne fraction under multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
+- [Cumulative airborne fraction under a multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
 
 ## Proof depends on
 

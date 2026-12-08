@@ -1,4 +1,4 @@
-# Revelle buffer factor from closed carbonate alkalinity equilibrium
+# Revelle buffer factor at fixed alkalinity
 
 In the ideal closed carbonate–water seawater system at fixed alkalinity, temperature and salinity, the Revelle buffer factor is the logarithmic sensitivity of $p\mathrm{CO}_2$ to dissolved inorganic carbon.
 

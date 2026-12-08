@@ -13,7 +13,7 @@ $$
 When $K = 0$ and $H_0$ is linear, $J$ reduces identically to the [3D-Var cost function](../../../LinearAlgebra/matrix-decompositions/variational-data-assimilation-3d-var/cost.md) of [three-dimensional variational analysis](../../../Probability/statistical-estimation/data-assimilation/three-dimensional-variational-analysis.md). Adding model-error penalty terms with symmetric positive definite covariances $Q_k \succ 0$,
 
 $$
-J_{\mathrm{weak}}(x_0, \dots, x_K) = J(x_0, \dots, x_K) + \frac{1}{2}\sum_{k=0}^{K-1} \bigl(x_{k+1} - \mathcal{M}_k(x_k)\bigr)^{\top} Q_k^{-1}\bigl(x_{k+1} - \mathcal{M}_k(x_k)\bigr),
+J_{\mathrm{weak}}(x_0, \dots, x_K) = \frac{1}{2}(x_0 - x_b)^{\top} B^{-1}(x_0 - x_b) + \frac{1}{2}\sum_{k=0}^{K} \bigl(y_k - H_k(x_k)\bigr)^{\top} R_k^{-1}\bigl(y_k - H_k(x_k)\bigr) + \frac{1}{2}\sum_{k=0}^{K-1} \bigl(x_{k+1} - \mathcal{M}_k(x_k)\bigr)^{\top} Q_k^{-1}\bigl(x_{k+1} - \mathcal{M}_k(x_k)\bigr),
 $$
 
 defines **weak-constraint 4D-Var** over the full trajectory $(x_0, \dots, x_K)$.
