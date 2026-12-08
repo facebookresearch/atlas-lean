@@ -1,3 +1,4 @@
 # Mean Field Interaction
 
-The interaction kernel `U(θ, θ') = 𝔼[Φ(θ, x) Φ(θ', x)]`.
+For a data measure `D`, the interaction kernel is `U(θ, θ') = ∫ Φ(θ, x) Φ(θ', x) dD(x, y)`,
+the real Bochner integral against `D` (zero if the integrand is not integrable).

@@ -1,4 +1,4 @@
 # Is Mean Field Representation
 
-An integral representation under a probability measure, with integrability and equality
-at almost every input under the input distribution `ρ`.
+A probability measure `μ` represents `f` under an input measure `ρ` if, for `ρ`-almost every
+`x`, `Φ(·, x)` is `μ`-integrable and `f(x) = ∫ Φ(θ, x) dμ(θ)`.

@@ -1,3 +1,4 @@
 # Mean Field Feature Moment
 
-The feature second moment under the joint input-label distribution, valued in `[0, ∞]`.
+For a data measure `D`, the feature second moment at `θ` is the extended nonnegative integral
+`M_D(θ) = ∫ |Φ(θ, x)|² dD(x, y)`.
