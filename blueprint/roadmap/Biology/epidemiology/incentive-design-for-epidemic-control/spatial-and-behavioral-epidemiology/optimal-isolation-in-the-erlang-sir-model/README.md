@@ -8,4 +8,5 @@
 - [Is Admissible](is-admissible.md)
 - [Cost](cost.md)
 - [Optimal isolation problem for the SIR model with Erlang infectious period](erlang-sir-isolation-control-problem.md)
-- [Optimal isolation in the Erlang SIR model is bang-bang with at most two switches](bang-bang-optimal-isolation-with-at-most-two-switches.md)
+- [Bang-bang optimal isolation, at most two switches](bang-bang-optimal-isolation-at-most-two-switches.md)
+- [If A = 0, optimal isolation is constantly maximal](if-a-0-optimal-isolation-is-constantly-maximal.md)
