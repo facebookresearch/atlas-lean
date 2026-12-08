@@ -418,6 +418,16 @@ private theorem starExt_conj {G : Type*} [Group G] [Fintype G] (H : Subgroup G) 
     (g h : G) : starExt H φ (h * g * h⁻¹) = starExt H φ g := by
   rw [starExt_apply, starExt_apply, ind_conj]
 
+/-- Let `G` be a finite group, `H` a subgroup with a `Fintype` instance, `φ : H → ℂ` any function,
+and `ψ : G → ℂ` a class function. Frobenius reciprocity applied to `φ* = (φ - φ(1))ᴳ + φ(1)`
+gives `⟨φ*, ψ⟩_G = ⟨φ, ψ|_H⟩_H - φ(1) ⟨1, ψ|_H⟩_H + φ(1) ⟨1, ψ⟩_G`. -/
+private theorem pair_starExt {G : Type*} [Group G] [Fintype G] (H : Subgroup G) [Fintype H]
+    (φ : H → ℂ) (ψ : G → ℂ) (hψ : ∀ g h : G, ψ (h * g * h⁻¹) = ψ g) :
+    pair G (starExt H φ) ψ =
+      pair H φ (fun h => ψ h) - φ 1 * pair H 1 (fun h => ψ h) + φ 1 * pair G 1 ψ := by
+  rw [starExt, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
+    pair_ind H _ _ hψ, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
+
 section Frobenius
 
 variable {G X : Type*} [Group G] [MulAction G X] {x₀ : X} {H : Subgroup G}
@@ -450,20 +460,12 @@ private theorem pair_starExt_self [Fintype H] (hH : ∀ g : G, g ∈ H ↔ g •
     (φ : H → ℂ) (hφ : ∀ g h, φ (h * g * h⁻¹) = φ g) (hφφ : pair H φ φ = 1) :
     pair G (starExt H φ) (starExt H φ) = 1 := by
   have hres : (fun h : H => starExt H φ h) = φ := funext (starExt_coe hH hfrob φ hφ)
-  have e1 : pair G (ind H (φ - φ 1 • 1)) (starExt H φ) = pair H φ φ - φ 1 * pair H 1 φ := by
-    rw [pair_ind H _ _ (starExt_conj H φ), hres, map_sub, map_smul, LinearMap.sub_apply,
-      LinearMap.smul_apply, smul_eq_mul]
   have e2 : pair G 1 (starExt H φ) = pair H φ 1 := by
-    rw [pair_comm, starExt, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-      pair_ind H _ _ (fun _ _ => rfl), pair_one_one]
-    change pair H (φ - φ 1 • 1) 1 + φ 1 • (1 : ℂ) = pair H φ 1
-    rw [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, pair_one_one]
-    simp
-  have e3 : ∀ ψ : G → ℂ, pair G (starExt H φ) ψ =
-      pair G (ind H (φ - φ 1 • 1)) ψ + φ 1 * pair G 1 ψ := by
-    intro ψ
-    rw [starExt, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
-  rw [e3, e1, e2, pair_comm (1 : H → ℂ) φ, hφφ]
+    rw [pair_comm, pair_starExt H φ 1 (fun _ _ => rfl)]
+    change pair H φ 1 - φ 1 * pair H 1 1 + φ 1 * pair G 1 1 = pair H φ 1
+    rw [pair_one_one, pair_one_one]
+    ring
+  rw [pair_starExt H φ _ (starExt_conj H φ), hres, e2, pair_comm (1 : H → ℂ) φ, hφφ]
   ring
 
 end Frobenius
@@ -485,14 +487,8 @@ private theorem pair_starExt_charFun_int {G : Type} [Group G] [Fintype G] {H : S
     rw [hχ]
     rfl
   have hφ1 : Irr.charFun H c 1 = Module.finrank ℂ V := Irr.charFun_one H c
-  have e1 : pair G (starExt H (Irr.charFun H c)) (Irr.charFun G c') =
-      pair H (Irr.charFun H c) (fun h : H => Irr.charFun G c' h) -
-        Irr.charFun H c 1 * pair H 1 (fun h : H => Irr.charFun G c' h) +
-        Irr.charFun H c 1 * pair G 1 (Irr.charFun G c') := by
-    rw [starExt, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
-      pair_ind H _ _ (Irr.charFun_classfun G c'), map_sub, map_smul, LinearMap.sub_apply,
-      LinearMap.smul_apply, smul_eq_mul]
-  rw [e1, hres, hφ1, pair_one_character, hχ, pair_one_character, hφ, pair_character_character]
+  rw [pair_starExt H (Irr.charFun H c) (Irr.charFun G c') (Irr.charFun_classfun G c'), hres,
+    hφ1, pair_one_character, hχ, pair_one_character, hφ, pair_character_character]
   exact ⟨(Module.finrank ℂ (Representation.IntertwiningMap
       ((W.ρ : Representation ℂ G W).comp H.subtype) (V.ρ : Representation ℂ H V)) : ℤ) -
     (Module.finrank ℂ V : ℤ) * (Module.finrank ℂ (Representation.invariants
