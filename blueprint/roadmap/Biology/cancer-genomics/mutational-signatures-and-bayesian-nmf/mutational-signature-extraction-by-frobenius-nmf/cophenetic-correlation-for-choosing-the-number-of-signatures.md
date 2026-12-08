@@ -12,15 +12,15 @@ The statement conditions on the outputs of runs from random initializations; it 
 
 ## Remarks
 
-The sources (Nik-Zainal et al. 2012, Extended Experimental Procedures and Figure S2; Brunet et al. 2004) describe the method as follows. Fix a rank $k$ and run a non-negative factorization $R$ times from random initializations. For each run $r$ assign every sample to the component of largest exposure, and let the connectivity matrix be $C^{(r)}_{mm'} = \mathbf{1}\{m, m' \text{ assigned to the same component in run } r\}$. The consensus matrix is $\bar{C} = R^{-1}\sum_{r=1}^{R} C^{(r)} \in [0,1]^{M \times M}$, and $1 - \bar{C}$ is used as a dissimilarity for average-linkage hierarchical clustering, which induces cophenetic distances $d_{mm'}$ (the merge height at which $m$ and $m'$ first join). The cophenetic correlation coefficient at rank $k$ is the Pearson correlation
+Brunet et al. (2004), Methods, "Model Selection" (copy read: the PubMed Central article, <https://pmc.ncbi.nlm.nih.gov/articles/PMC384712/>), describe the method:
 
-$$\rho(k) = \operatorname{corr}\big( \{1 - \bar{C}_{mm'}\}_{m < m'},\ \{d_{mm'}\}_{m<m'} \big) \in [-1,1],$$
+> For each run, the sample assignment can be defined by a connectivity matrix $C$ of size $M \times M$, with entry $c_{ij} = 1$ if samples $i$ and $j$ belong to the same cluster, and $c_{ij} = 0$ if they belong to different clusters. We can then compute the consensus matrix, $\bar C$, defined as the average connectivity matrix over many clustering runs.
 
-defined when neither vector of pairwise values is constant. At rank $k = 1$ every sample is assigned to the single component in every run, so $\bar C$ has all entries $1$, both vectors are constant and $\rho(1)$ is undefined; the same happens at any rank whose runs all agree on one partition with a single cluster.
+> If a clustering is stable, we would expect that $C$ will tend not to vary among runs, and that the entries of $\bar C$ will be close to 0 or 1.
 
-Ranks are compared by $\rho(k)$ together with the average reconstruction error $\lVert A - W H\rVert_F$; a rank is retained while $\rho(k)$ stays high and the error curve still falls steeply, and the chosen $k$ is the largest such rank.
+> $\rho_k$ is computed as the Pearson correlation of two distance matrices: the first, $I - \bar C$, is the distance between samples induced by the consensus matrix, and the second is the distance between samples induced by the linkage used in the reordering of $\bar C$. In a perfect consensus matrix (all entries = 0 or 1), the cophenetic correlation coefficient equals 1. When the entries are scattered between 0 and 1, the cophenetic correlation coefficient is $<1$.
 
-If a rank captures real structure, independent runs converge to the same partition of samples, every entry of $\bar{C}$ is near $0$ or $1$, and the consensus dissimilarity is already ultrametric, so the hierarchical clustering reproduces it exactly and $\rho(k) \approx 1$. When the rank exceeds the number of reproducible components, runs split samples differently, intermediate entries appear in $\bar{C}$, and the cophenetic correlation drops. The criterion therefore measures stability, not fit: reconstruction error decreases with $k$ by construction, so it can only be read through the slope of its decline, and the two diagnostics are used together.
+> We select values of $k$ where the magnitude of the cophenetic correlation coefficient begins to fall
 
 ## Sources
 
