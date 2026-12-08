@@ -104,4 +104,24 @@ example : K.d 0 1 (5, 7) = (0, 7) := by
   rw [degreeZero_d]
   rfl
 
+private theorem readResidualOne : residual.f 1 (5, 7) = (5, 0) := by
+  have outgoing : K.d 1 2 = 0 := CochainComplex.of_d (fun _ ↦ pair) differentials 1
+  simp only [residual, sub_f_apply, id_f]
+  change (𝟙 pair - (dNext 1 contraction + prevD 1 contraction)) (5, 7) = (5, 0)
+  rw [dNext_eq contraction (show (ComplexShape.up ℕ).Rel 1 2 by decide),
+    prevD_eq contraction (show (ComplexShape.up ℕ).Rel 0 1 by decide),
+    outgoing, zero_comp, zero_add, degreeZero_d]
+  simp only [contraction, and_self, ite_eq_left, Category.id_comp]
+  rfl
+
+/-- The specified split kernel and lift coexist with a nonzero positive-degree residual. -/
+example : liftedArrow (-3) = -9 ∧ (liftedArrow ≫ embed) (-3) = (-9, 0) ∧
+    closedArrow (-3) = (-9, 0) ∧ residual.f 1 (5, 7) = (5, 0) ∧
+    ¬ ∀ n : ℕ, residual.f (n + 1) = 0 := by
+  refine ⟨rfl, rfl, rfl, readResidualOne, ?_⟩
+  intro vanish
+  have eq := ConcreteCategory.congr_hom (show residual.f 1 = 0 from vanish 0) ((5, 7) : ℤ × ℤ)
+  rw [readResidualOne] at eq
+  exact (by decide : ((5, 0) : ℤ × ℤ) ≠ (0, 0)) eq
+
 end DegreeZeroKernelTests
