@@ -2,11 +2,13 @@
 
 Over $\{p,q\}$, the program consisting of $p\leftarrow\mathit{not}\ q$ and $q\leftarrow\mathit{not}\ p$ has exactly the stable models $\{p\}$ and $\{q\}$. Each singleton yields the positive fact for that same atom and no other rule. For the empty and full candidates the reduct instead has least model $\{p,q\}$ and $\varnothing$, respectively.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Stable model of a normal logic program](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Gelfond–Lifschitz reduct and least model test](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
 
