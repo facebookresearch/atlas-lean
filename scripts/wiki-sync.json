@@ -190745,6 +190745,7 @@
 "WantedExt.Biology.GerminalCenterAffinityExclusionWanted.field": "57de0ac03a193489",
 "WantedExt.Biology.GerminalCenterAffinityExclusionWanted.singleClone": "552951ae94bc6691",
 "WantedExt.Biology.GerminalCenterAffinityExclusionWanted.uptake": "10164ef46db65d03",
+"WantedExt.Biology.GlobalDeterminantCriterionWanted.existsUnique_equilibrium_in_every_class": "ee4219fd5698862e",
 "WantedExt.Biology.GluedReactionNetworksWanted.eliminationInvariants": "467a485382b1196b",
 "WantedExt.Biology.GluedReactionNetworksWanted.massActionPolynomial": "48a8e71cece26134",
 "WantedExt.Biology.GluedReactionNetworksWanted.specialization": "82a877af144d7870",
