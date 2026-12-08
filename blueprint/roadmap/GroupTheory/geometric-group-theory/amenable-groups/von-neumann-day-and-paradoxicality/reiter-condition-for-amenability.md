@@ -10,19 +10,6 @@ $$
 
 where `$(g \cdot f)(x) = f(g^{-1}x)$`.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Left-invariant mean on a group](../left-invariant-mean.md)
-- [Normed vector space](../../../../Analysis/banach-spaces/normed-spaces/normed-space.md)
-
-Proof prerequisites:
-
-- [Left-invariant mean on a group](../left-invariant-mean.md)
-- [Banach–Alaoglu–Bourbaki theorem](../../../../Analysis/banach-spaces/duality-and-weak-topologies/banach-alaoglu-theorem/banach-alaoglu-bourbaki.md)
-- [Hahn–Banach extension of a linear functional dominated by a sublinear functional](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-real-sublinear.md)
-
 ## Sources
 
 - Hans Reiter, *On some properties of locally compact groups*, Indag. Math. (Proc. Kon. Ned. Akad. Wet.) 27 (1965), 697–701, [DOI 10.1016/S1385-7258(65)50071-8](https://doi.org/10.1016/S1385-7258(65)50071-8).
