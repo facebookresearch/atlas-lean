@@ -41,7 +41,8 @@ noncomputable def ruelleCubeOccupancy {d N : ℕ}
   classical
   exact (Finset.univ.filter fun i => ruelleCubeIndex (x i) = r).card
 
-/-- The local-density penalty summed over occupied unit cubes. All other cubes contribute zero. -/
+/-- Sum $A n_r^2 - B n_r$ over the occupied unit cubes, where $n_r$ is the number of particles in
+cube $r$. Unoccupied cubes contribute zero. -/
 noncomputable def ruelleDensityPenalty {d N : ℕ} (A B : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) : ℝ := by
   classical
@@ -64,10 +65,12 @@ Superstability requires `A > 0` and `B ≥ 0` with
 indexes exactly the cubes `r + [0, 1)^d`; the sum is finite because only occupied cubes
 contribute. Lower regularity is a separate condition.
 
-Sources: D. Ruelle, *Statistical Mechanics: Rigorous Results* (1969), Chapter 3,
-Definitions 3.2.1 and 3.2.2, https://doi.org/10.1142/4090; D. Ruelle,
-"Superstable interactions in classical statistical mechanics", *Communications in
-Mathematical Physics* 18 (1970), 127–159, §1, https://doi.org/10.1007/BF01646091. -/
+Source: D. Ruelle, *Statistical Mechanics: Rigorous Results* (1969), Chapter 3,
+Definitions 3.2.1 and 3.2.2, https://doi.org/10.1142/4090.
+
+Source: D. Ruelle, “Superstable interactions in classical statistical mechanics”,
+*Communications in Mathematical Physics* 18 (1970), 127–159, §1,
+https://doi.org/10.1007/BF01646091. -/
 public def_wanted ruelle_pair_potential_properties
     (d : ℕ) (hd : 1 ≤ d) (Φ : EuclideanSpace ℝ (Fin d) → EReal)
     (hfiniteBelow : ∀ z, Φ z ≠ ⊥)
