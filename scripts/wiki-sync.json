@@ -190567,6 +190567,7 @@
 "WantedExt.Biology.ExponentiallyScaledOddsWanted.evidenceOdds": "3af58c15c215f543",
 "WantedExt.Biology.ExponentiallyScaledOddsWanted.exponentially_scaled_odds": "6ad490e0f0a2195d",
 "WantedExt.Biology.ExponentiallyScaledOddsWanted.likelihoodRatio": "297507744f7f5c73",
+"WantedExt.Biology.FamilyEffectiveSampleSizeWanted.family_effective_sample_size": "7f97ca682404d8d2",
 "WantedExt.Biology.FastGammaInactivationMomentsWanted.beatEvent": "bbafee158b27e1b1",
 "WantedExt.Biology.FastGammaInactivationMomentsWanted.condLaw": "9a856b88310d6b29",
 "WantedExt.Biology.FastGammaInactivationMomentsWanted.condMoment": "c9db5468be0ee7a2",
