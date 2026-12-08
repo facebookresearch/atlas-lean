@@ -21,11 +21,13 @@ The model assumes:
 
 The measurement error $x - x^*$ may depend on $x^*$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition uses only standard probability and functional-analysis notation (joint and conditional densities, $L^1$ spaces, integral operators).
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page defines objects and states no result that needs a proof.
 
