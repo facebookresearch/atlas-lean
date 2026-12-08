@@ -16,8 +16,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.VectorColoring
 /-!
 # Bounds on the vector chromatic numbers
 
-The vector and strict vector chromatic numbers lie between the clique number and the
-chromatic number.
+For a finite simple graph with an edge, `ω(G) ≤ χ_v(G) ≤ χ_sv(G) ≤ χ(G)`.
 -/
 
 @[expose] public section
