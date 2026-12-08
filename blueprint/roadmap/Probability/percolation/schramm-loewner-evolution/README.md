@@ -4,6 +4,7 @@ Schramm's conformal-invariance and domain-Markov characterization of $\mathrm{SL
 
 - [Schramm Hull Coordinates](schramm-hull-coordinates.md)
 - [Schramm Mapped Future Hull](schramm-mapped-future-hull.md)
+- [Schramm's characterization of chordal SLE](schramm-characterization.md)
 - [Schramm's characterization of chordal $\mathrm{SLE}_\kappa$](schramm-conformal-invariance-domain-markov-characterization.md)
 - [Rohde–Schramm theorem on existence of the chordal $\mathrm{SLE}_\kappa$ trace](rohde-schramm-existence-of-sle-trace.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](sle-phase-transitions-at-four-and-eight.md)
