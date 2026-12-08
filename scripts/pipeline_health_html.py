@@ -612,7 +612,7 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
         people_html = (
             '<h2>Who opens, approves and queues</h2>'
             '<p class="prose small muted">Every merge needs an approval at the exact head and an account with write '
-            'access to queue it (CONTRIBUTING.md, How PRs merge). An account may run review or queueing agents.</p>'
+            'access to queue it (docs/infra/merging.md, How PRs merge). An account may run review or queueing agents.</p>'
             + (f'<div class="panel"><h3>Pull requests opened, last 7 days</h3><p class="sub">By author, drafts included, '
                f'and where those pull requests stood at the end.</p>{sub_html}</div>' if sub_html else "")
             + two.format(f'<div class="panel"><h3>Approvals, last 7 days</h3>{ranking(approvals, "Reviewer", "Approvals")}</div>'
