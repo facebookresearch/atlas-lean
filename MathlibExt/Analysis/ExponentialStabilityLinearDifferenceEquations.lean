@@ -289,7 +289,8 @@ condition also covers empty matrices, with no nonemptiness assumption.
 
 Source: E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional
 Systems*, 2nd ed., Springer, 1998, Appendix C.5, Proposition C.5.1(2) and its proof,
-Definition C.5.2, pp. 491–492; the Jordan-power argument uses Appendix A.3, Lemma A.3.2. -/
+Definition C.5.2, pp. 491–492. The bound comes from Gelfand's spectral radius
+formula in Mathlib. -/
 public theorem exponential_stability_linear_difference_equations
     {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n 𝕜) (p : Seminorm ℝ (Matrix n n 𝕜))
