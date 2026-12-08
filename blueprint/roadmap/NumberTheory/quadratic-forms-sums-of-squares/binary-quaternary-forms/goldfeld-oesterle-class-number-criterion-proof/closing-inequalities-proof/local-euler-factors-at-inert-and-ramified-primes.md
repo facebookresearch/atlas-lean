@@ -12,7 +12,7 @@ are stated on $\operatorname{Re} s > 1/2$, where the denominators of $G_p$ do no
 
 ## Proof
 
-Compare the Dirichlet coefficients at the powers of $p$ on both sides of the Euler product. At an inert prime $\nu(p^i) = 0$ for $i \ge 1$, and at a ramified one for $i \ge 2$; so $\sum_{kl = p^k} c_k c_l = c_1^2 \sum_{i + j = k} \nu(p^i)\nu(p^j)$ vanishes for $k \ge 1$, respectively $k \ge 3$, and by (C1) so do the coefficients of $G$ at $p^k$. With $|\alpha'_p|, |\beta'_p| \le \sqrt p$ from (C2), the expansion of $G_p$ in powers of $p^{-s}$ is then a polynomial of degree $0$, respectively at most $2$, and comparing roots of the numerator and denominator gives the stated shapes after cancellation.
+Compare the Dirichlet coefficients at the powers of $p$ on both sides of the Euler product. At an inert prime $\nu(p^i) = 0$ for $i \ge 1$, and at a ramified one for $i \ge 2$; so $\sum_{mn = p^k} c_m c_n = c_1^2 \sum_{i + j = k} \nu(p^i)\nu(p^j)$ vanishes for $k \ge 1$, respectively $k \ge 3$, and by (C1) so do the coefficients of $G$ at $p^k$. With $|\alpha'_p|, |\beta'_p| \le \sqrt p$ from (C2), the expansion of $G_p$ in powers of $p^{-s}$ is then a polynomial of degree $0$, respectively at most $2$, and comparing roots of the numerator and denominator gives the stated shapes after cancellation.
 
 ## Depends on
 
