@@ -41,12 +41,14 @@ to any good.
 
 ## Implementation notes
 
-The proofs move one good, or swap two goods, between two agents and compare either the product
-of the two agents' values (`exchange_le` and a swap version of it) or the number of agents with
-positive value. If agent `i` violates envy-freeness up to any good towards `j`, envy-freeness up
-to one good (`isEF1_of_isMaxNashWelfare`) gives a good of `j` that `i` values more than the good
-whose removal fails. In the two-valued case, the case analysis of the source on the values of
-`j`'s goods then gives a move or a swap that increases the product; an agent `i` of value `0` is
+The proofs move one good from one agent to another and compare either the product of the two
+agents' values (`exchange_le`) or the number of agents with positive value. If agent `i` violates
+envy-freeness up to any good towards `j`, envy-freeness up to one good
+(`isEF1_of_isMaxNashWelfare`) gives a good of `j` that `i` values more than the good whose removal
+fails. In the two-valued case, a case analysis on the values of `j`'s goods then gives a good
+whose move to `i` increases the product: one that `i` values at `b` and `j` at `a`, else one that
+both value at `a`, else one that both value at `b`. For the first case the source also swaps two
+goods; here the bound `v j (A j) ≥ a |A j|` makes the move enough. An agent `i` of value `0` is
 handled by moving a good of `j` to `i`, which adds an agent with positive value. In the binary
 case, the goods that some agent values positively form a subtype, on which `B` is a maximum Nash
 welfare allocation.
@@ -105,45 +107,6 @@ private theorem value_transfer_other [Fintype γ] [DecidableEq γ] [DecidableEq 
   rw [hb]
 
 variable [Fintype ι] [Fintype γ] [DecidableEq ι] {v : ι → γ → ℝ} {A : γ → ι}
-
-/-- At a maximum Nash welfare allocation, a reallocation that changes the values of two agents
-`i` and `j` only, both positive before and after, does not increase the product of their values. -/
-private theorem mul_le_of_isMaxNashWelfare (hA : IsMaxNashWelfare v A) (B : γ → ι) {i j : ι}
-    (hij : i ≠ j) (hother : ∀ k, k ≠ i → k ≠ j → value v B k = value v A k)
-    (hAi : 0 < value v A i) (hAj : 0 < value v A j) (hBi : 0 < value v B i)
-    (hBj : 0 < value v B j) :
-    value v B i * value v B j ≤ value v A i * value v A j := by
-  have hpos : positiveAgents v B = positiveAgents v A := by
-    ext k
-    simp only [mem_positiveAgents]
-    by_cases hki : k = i
-    · subst hki
-      simp [hAi, hBi]
-    by_cases hkj : k = j
-    · subst hkj
-      simp [hAj, hBj]
-    rw [hother k hki hkj]
-  have hW := (hA B).2 (by rw [hpos])
-  unfold positiveWelfare at hW
-  rw [hpos] at hW
-  have hiS : i ∈ positiveAgents v A := (mem_positiveAgents v A i).2 hAi
-  have hjS : j ∈ (positiveAgents v A).erase i :=
-    Finset.mem_erase.2 ⟨Ne.symm hij, (mem_positiveAgents v A j).2 hAj⟩
-  have hsplit : ∀ f : ι → ℝ, ∏ k ∈ positiveAgents v A, f k =
-      f i * (f j * ∏ k ∈ ((positiveAgents v A).erase i).erase j, f k) := fun f => by
-    rw [Finset.mul_prod_erase _ f hjS, Finset.mul_prod_erase _ f hiS]
-  rw [hsplit, hsplit] at hW
-  have hR : ∏ k ∈ ((positiveAgents v A).erase i).erase j, value v B k =
-      ∏ k ∈ ((positiveAgents v A).erase i).erase j, value v A k :=
-    Finset.prod_congr rfl fun k hk => by
-      simp only [Finset.mem_erase] at hk
-      exact hother k hk.2.1 hk.1
-  have hRpos : 0 < ∏ k ∈ ((positiveAgents v A).erase i).erase j, value v A k :=
-    Finset.prod_pos fun k hk => by
-      simp only [Finset.mem_erase] at hk
-      exact (mem_positiveAgents v A k).1 hk.2.2
-  rw [hR, ← mul_assoc, ← mul_assoc] at hW
-  exact le_of_mul_le_mul_right hW hRpos
 
 /-- At a maximum Nash welfare allocation, no reallocation that changes the values of two agents
 `i` and `j` only makes `i` positive while keeping `j` positive, if `i` was not positive. -/
@@ -206,45 +169,6 @@ private theorem false_of_isMaxNashWelfare_one (hA : IsMaxNashWelfare v A) (B : �
         exact hBm
       rwa [hother k hkm]
   exact absurd (hA B).1 (not_le.2 (Finset.card_lt_card hsub))
-
-/-- Swapping a good `x` of agent `i` with a good `h` of agent `j` at a maximum Nash welfare
-allocation does not increase the product of their values, when both stay positive. -/
-private theorem swap_mul_le (hA : IsMaxNashWelfare v A) {i j : ι} (hij : i ≠ j)
-    {x h : γ} (hx : x ∈ bundle A i) (hh : h ∈ bundle A j)
-    (hAi : 0 < value v A i) (hAj : 0 < value v A j)
-    (hBi : 0 < value v A i - v i x + v i h) (hBj : 0 < value v A j - v j h + v j x) :
-    (value v A i - v i x + v i h) * (value v A j - v j h + v j x) ≤
-      value v A i * value v A j := by
-  classical
-  have hAh : A h = j := mem_bundle_iff.1 hh
-  have hAx : A x = i := mem_bundle_iff.1 hx
-  have hxh : x ≠ h := fun e => hij (hAx.symm.trans (e ▸ hAh))
-  have hhi : A h ≠ i := by rw [hAh]; exact Ne.symm hij
-  have h1i : value v (transfer A h i) i = value v A i + v i h := value_transfer_self v hhi
-  have h1j : value v (transfer A h i) j = value v A j - v j h := by
-    have e := value_transfer_owner v hhi
-    rwa [hAh] at e
-  have h1k : ∀ k, k ≠ i → k ≠ j → value v (transfer A h i) k = value v A k :=
-    fun k hki hkj => value_transfer_other v hki (by rw [hAh]; exact hkj)
-  have hA'x : transfer A h i x = i := by
-    simp [transfer, hxh, hAx]
-  have hxj : transfer A h i x ≠ j := by rw [hA'x]; exact hij
-  have h2j : value v (transfer (transfer A h i) x j) j = value v (transfer A h i) j + v j x :=
-    value_transfer_self v hxj
-  have h2i : value v (transfer (transfer A h i) x j) i = value v (transfer A h i) i - v i x := by
-    have e := value_transfer_owner v hxj
-    rwa [hA'x] at e
-  have h2k : ∀ k, k ≠ i → k ≠ j →
-      value v (transfer (transfer A h i) x j) k = value v (transfer A h i) k :=
-    fun k hki hkj => value_transfer_other v hkj (by rw [hA'x]; exact hki)
-  have hBi' : value v (transfer (transfer A h i) x j) i = value v A i - v i x + v i h := by
-    rw [h2i, h1i]
-    ring
-  have hBj' : value v (transfer (transfer A h i) x j) j = value v A j - v j h + v j x := by
-    rw [h2j, h1j]
-  have hle := mul_le_of_isMaxNashWelfare hA (transfer (transfer A h i) x j) hij
-    (fun k hki hkj => by rw [h2k k hki hkj, h1k k hki hkj]) hAi hAj (hBi' ▸ hBi) (hBj' ▸ hBj)
-  rwa [hBi', hBj'] at hle
 
 end Moves
 
@@ -357,28 +281,11 @@ theorem isEFX_of_isMaxNashWelfare_of_twoValued [Fintype ι] [Fintype γ] [Decida
   by_cases hA1 : ∃ g1 ∈ bundle A j, v i g1 = b ∧ v j g1 = a
   · -- `j` holds a good that `i` values at `b` and `j` at `a`
     obtain ⟨g1, hg1, hg1i, hg1j⟩ := hA1
-    -- then `i` values every good of its own bundle at `b`
-    have hAi : ∀ x ∈ bundle A i, v i x = b := by
-      intro x hx
-      by_contra hxb
-      have hxa : v i x = a := (hv i x).resolve_right hxb
-      have hW := swap_mul_le hA hij hx hg1 hVi hVj (by rw [hxa, hg1i]; linarith)
-        (by rw [hg1j]; linarith [hva j x])
-      rw [hxa, hg1i, hg1j] at hW
-      have h1 : value v A i < value v A i - a + b := by linarith
-      have h2 : value v A j ≤ value v A j - a + v j x := by linarith [hva j x]
-      have := mul_lt_mul_of_pos_of_nonneg' h1 h2 hVj (by linarith)
-      linarith
-    have hViEq : value v A i = (bundle A i).card * b := bundleValue_eq_card_mul hAi
+    -- moving `g1` to `i` increases the product, since `v j (A j) ≥ a |A j|`
     have hVjge : ((bundle A j).card : ℝ) * a ≤ value v A j :=
       card_mul_le_bundleValue fun x _ => hva j x
     have hTg1 := hT g1 hg1
     rw [hg1i, hg1j] at hTg1
-    have hcA : ((bundle A i).card : ℝ) < ((bundle A j).erase g).card := by
-      have : (bundle A i).card * b < ((bundle A j).erase g).card * b := by
-        rw [← hViEq]
-        linarith
-      exact lt_of_mul_lt_mul_right this hb.le
     rw [hcard] at hVjge
     nlinarith [mul_pos ha hb]
   · push Not at hA1
