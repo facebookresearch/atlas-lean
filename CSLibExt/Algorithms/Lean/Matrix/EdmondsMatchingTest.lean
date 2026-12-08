@@ -95,9 +95,10 @@ theorem evaluated_edmondsDet_eq_zero_of_no_matching {R : Type*} [CommRing R] [No
   have hz : edmondsDet adj R = 0 := not_ne_iff.mp (h ∘ (edmondsDet_ne_zero_iff adj R).mp)
   rw [← eval_edmondsDet adj f, hz, map_zero]
 
-/-- Independent uniform weights on an `n`-by-`n` grid can be drawn as a vector of length
-`n*n`, with `finProdFinEquiv` assigning each ordered pair its own coordinate. The quotient is
-the miss probability when `S` is nonempty; unused coordinates at nonedges do not affect it. -/
+/-- The fraction $\#\{w \in S^{n^2} : \det(\mathrm{adj}\ i\ j\ ?\ w(i,j) : 0) = 0\} / |S|^{n^2}$,
+with each ordered pair $(i, j)$ given its coordinate of $w : \mathrm{Fin}(n \cdot n) \to R$ by
+`finProdFinEquiv`, and $0$ for empty `S`. When `S` is nonempty it is the miss probability for
+independent uniform weights. -/
 noncomputable def edmondsSingularFraction {R : Type*} [CommRing R] (S : Finset R) : ℚ≥0 := by
   classical
   exact ((Fintype.piFinset fun _ : Fin (n * n) => S).filter fun w =>
