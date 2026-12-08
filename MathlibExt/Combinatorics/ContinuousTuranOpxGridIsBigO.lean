@@ -191,11 +191,12 @@ private theorem patternEx_grid_bound (X Y : Finset ℝ) (n : ℕ) (hX : 1 ≤ X.
     (sum_choose_le X Y n A hfree)
 
 /-- **Upper bound for the continuous Turán number of a grid.** Let $X$ and $Y$ be finite sets of
-real numbers, let $P = X \times Y$ be the grid they span and let $t = |X|$ be its number of
-columns. Then $\operatorname{opx}(n, P) = O(n^{2 - 1/t})$ as the natural number $n$ tends to
-infinity, where for $t = 0$ (so that $P$ is empty) the exponent $2 - 1/t$ is read as $2$.
+real numbers, and put $P = X \times Y$ and $t = |X|$. Then
+$\operatorname{opx}(n, P) = O(n^{2 - 1/t})$ as the natural number $n$ tends to infinity, where for
+$t = 0$ (so that $P$ is empty) the exponent $2 - 1/t$ is read as $2$.
 
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.5
+Source for nonempty $X$ and $Y$ (the empty-product cases are derived here): Jesse Geneson,
+*Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.5
 (`integers-2024-A1-cor-3-5`). -/
 public theorem opx_grid_isBigO (X Y : Finset ℝ) :
     (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =O[Filter.atTop]
