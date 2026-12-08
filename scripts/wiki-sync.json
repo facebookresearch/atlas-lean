@@ -72404,6 +72404,7 @@
 "Field.ellAdicCyclotomicCharacter_spec": "b440ebb8d0641d3a",
 "Field.ellAdicCyclotomicCharacter_spec_pow_val": "8bb2f13fdf8f8aad",
 "Field.eq_ellAdicCyclotomicCharacter": "9a0ed964637fe6fb",
+"Field.exists_cyclotomicCharacter_tateTwists": "a756882ce9aa7e21",
 "Field.exists_finrank_eq_pow_and_fieldRange_eq_iterateFrobenius_of_isPurelyInseparable": "afeca78bfb478e5c",
 "Field.nonempty_ringHom_complex_of_countable": "0f48120f7cddb803",
 "Field.tateTwistZl": "c36c750b9628fcc0",
