@@ -32,6 +32,7 @@ Likelihood inference for evolve-and-resequence allele-frequency time series at m
 - [Is Likelihood Estimate](is-likelihood-estimate.md)
 - [Likelihood Ratio Statistic](likelihood-ratio-statistic.md)
 - [Likelihood Inference](likelihood-inference.md)
+- [Pooled-sequencing likelihood and its Gaussian approximation](pooled-sequencing-gaussian-likelihood.md)
 - [Gaussian-process likelihood for pooled-sequencing time series](gaussian-process-likelihood-for-pooled-sequencing-time-series.md)
 - [Frequencies](frequencies.md)
 - [Epsilon](epsilon.md)

@@ -10,18 +10,18 @@ $$X \mid G_0,\theta \sim \mathcal{N}\bigl(\mu(G_0,\theta), \Sigma(G_0,\theta)\bi
 
 whose mean entries $\mathrm{E}X_{ij}$ and covariances $\mathrm{cov}(X_{ij}, X_{uv})$ are computed from one- and two-locus Wright–Fisher models, replicates being independent and identically distributed. The resulting approximate likelihood $\tilde{\mathcal{L}}(D\mid\theta)$, the same integral with the Gaussian density $\phi_\theta$ in place of $p_X$, keeps the exact first two moments, including linkage-induced covariance across loci and across generations, and drops higher-order correlations. For deep coverage the binomial factors concentrate at the observed frequencies, so $\tilde{\mathcal{L}}(D\mid\theta) \propto \phi_\theta(D/c)$ approximately and no integral is needed. Maximizing $\tilde{\mathcal{L}}$ gives estimates and likelihood-ratio tests of selection, dominance, effective size and local recombination rate.
 
-## Expansion
-
-Each marginal frequency is a linear combination of haplotype frequencies, so its mean and covariance involve at most two loci and can be obtained by marginalizing the other loci out of the multi-locus chain. For neutral loci the two-locus moments are explicit to first order in $r$ and $1/(2N)$; near a selected site the authors linearize the drift around the deterministic selection trajectory $\bar X_t = f(\bar X_{t-1})$ with $f(x) = x + s[h + (1-2h)x]x(1-x)/(1 + sx[2h + (1-2h)x])$. Unlike a diffusion approximation, the moment recursion stays accurate for small $N$ and few generations, the regime of laboratory experiments.
-
-Statement prerequisites:
+## Depends on
 
 - [Neutral Wright–Fisher transition matrix](../wright-fisher.md)
 - [Drift-corrected haplotype moments in the two-locus Wright–Fisher model](drift-corrected-haplotype-frequency-moments-in-the-two-locus-wright-fisher-model.md)
 
-Proof prerequisites:
+## Proof depends on
 
 None beyond the statement prerequisites; this page is a definition.
+
+## Expansion
+
+Each marginal frequency is a linear combination of haplotype frequencies, so its mean and covariance involve at most two loci and can be obtained by marginalizing the other loci out of the multi-locus chain. For neutral loci the two-locus moments are explicit to first order in $r$ and $1/(2N)$; near a selected site the authors linearize the drift around the deterministic selection trajectory $\bar X_t = f(\bar X_{t-1})$ with $f(x) = x + s[h + (1-2h)x]x(1-x)/(1 + sx[2h + (1-2h)x])$. Unlike a diffusion approximation, the moment recursion stays accurate for small $N$ and few generations, the regime of laboratory experiments.
 
 ## Sources
 
