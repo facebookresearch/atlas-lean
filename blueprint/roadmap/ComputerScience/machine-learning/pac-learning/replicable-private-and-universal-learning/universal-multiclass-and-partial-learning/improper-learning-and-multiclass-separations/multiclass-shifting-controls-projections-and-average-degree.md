@@ -10,7 +10,7 @@ $$
 |S_i(H)|_S| \le |H|_S|.
 $$
 
-Consequently, shifting does not increase the exponential dimension (Corollary 23).
+Consequently, shifting does not increase the exponential dimension $d_E(H)$, the largest $k$ such that $|H|_S| \ge 2^k$ for some $S \in [n]^k$ (Definition 21, Corollary 23).
 2. **Average-degree monotonicity (Claim 26).** The modified average degree is nondecreasing under shifting:
 
 $$

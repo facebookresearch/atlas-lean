@@ -13,6 +13,7 @@ Then $\mathrm{Ndim}(\mathcal{H}_{\mathcal{X}}) = 1$ while $\mathrm{Gdim}(\mathca
 
 - [Proper and improper PAC learners and sample complexity](proper-and-improper-pac-sample-complexity.md)
 - [Natarajan, DS and graph dimensions compared](../../../sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/natarajan-ds-and-graph-dimensions.md)
+- [ERM learner](../../../empirical-risk-minimization/is-ermlearner.md)
 
 ## Proof depends on
 
