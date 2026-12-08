@@ -24,5 +24,5 @@ The canonical **polynomial regularity structure** on $\mathbb{R}^d$ with scaling
 
 ## Sources
 
-- M. Hairer, *A theory of regularity structures*, Invent. Math. 198 (2014), 269–504, Section 2.1, Definition 2.1, [Springer](https://doi.org/10.1007/s00222-014-0505-4).
+- M. Hairer, *A theory of regularity structures*, Invent. Math. 198 (2014), 269–504, Section 2, Definition 2.1, [Springer](https://doi.org/10.1007/s00222-014-0505-4).
 - P. K. Friz and M. Hairer, *A Course on Rough Paths: With an Introduction to Regularity Structures*, 2nd ed., Universitext, Springer (2020), Chapter 13, Definition 13.1, [Springer](https://doi.org/10.1007/978-3-030-41556-3).

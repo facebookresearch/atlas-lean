@@ -1,6 +1,6 @@
 # Saddle structure of correlated equilibria in the one-population moment model
 
-**Model.** $M$ neural populations with Markovian (quiescent/active) firing, effective weights $w_{ij}$, decay rates $\alpha_i>0$, inputs $I_i$ and smooth sigmoidal gain functions $f_i$. Truncating the moment hierarchy of the master equation at second order (Bressloff's system-size expansion, or the Buice–Cowan normal-ordered cumulant expansion) and letting the population sizes $N_i\to\infty$ in the rescaled variables, both closures converge to the **infinite-size model** for the mean activities $\nu_i$ and the correlations $\Delta_{ij}$:
+**Model.** $M$ neural populations with effective weights $w_{ij}$, decay rates $\alpha_i>0$, inputs $I_i$ and smooth gain functions $f_i$. The **infinite-size model** for the mean activities $\nu_i$ and the correlations $\Delta_{ij}$ is:
 
 $$
 \begin{aligned}
@@ -9,7 +9,7 @@ $$
 \end{aligned}
 $$
 
-With $\Delta\equiv0$ the mean equation is the Wilson–Cowan (WC) system $\dot\nu_i=-\alpha_i\nu_i+f_i(s_i)$. For finite $N_i$ the Bressloff closure adds the source $\frac{1}{N_i}[\alpha_i\nu_i+f_i(s_i)]\delta_{ij}$ to the correlation equation (the Buice–Cowan closure adds terms of order $1/N_j$ proportional to $f_i'(s_i)w_{ij}\nu_j$), which unfolds the degenerate bifurcations of the infinite-size model.
+With $\Delta\equiv0$ the mean equation is the Wilson–Cowan (WC) system $\dot\nu_i=-\alpha_i\nu_i+f_i(s_i)$.
 
 For one population ($M=1$) the infinite-size model is planar:
 
@@ -33,15 +33,11 @@ $$
 
 has determinant $-f''(s^*)^2w^4\Delta^*<0$ whenever $\Delta^*>0$, so the fixed point is a saddle; if $f''(s^*)=0$ and also $\alpha\nu^*=f(s^*)$, there is a line of non-hyperbolic fixed points with a zero eigenvalue, while if $f''(s^*)=0$ and $\alpha\nu^*\ne f(s^*)$ there is no fixed point with $\Delta\ne0$.
 
+**Consequence.** Assume $f''(s^*)\ne0$ at every $s^*$ with $wf'(s^*)=\alpha$. Then there is no nonconstant acceptable periodic solution of positive period, and hence no acceptable limit cycle.
+
 ## Remarks
 
-**The source's version.** J. D. Touboul and G. B. Ermentrout, arXiv:1008.2839v2, Section 2.2.1, Theorem 2: "In the one population infinite size system, there does not exist any acceptable stable fixed point with strictly positive correlation $\Delta$." This claim does not hold when stable means Lyapunov stable and $f''(s^*) = 0$; see the description for a counterexample. In the proof of Theorem 2, for the degenerate case: "In a very particular case (for precisely tuned values of the parameters), one can hence have $f''(w\nu^*+I) = 0$." and "This fixed point is never exponentially stable, since in that case the Jacobian matrix has a zero eigenvalue".
-
-**The source's claims beyond the statement above.** Section 2.2.1, after the proof of Theorem 2: "In conclusion, there are no acceptable limit cycles and all acceptable fixed points are saddles. Thus, the only stable behavior are the uncorrelated stationary states of the scalar WC equation." This claim does not hold when $f''(s^*) = 0$; see the description for a counterexample.
-
-## Depends on
-
-- [Stability of uncorrelated Wilson–Cowan solutions in the infinite-size moment model](stability-of-uncorrelated-wilson-cowan-solutions-in-the-infinite-size-moment-model.md)
+**The source's claims beyond the statement above.** J. D. Touboul and G. B. Ermentrout, arXiv:1008.2839v2, with sections and theorem as numbered there. Section 1.3: "both Bressloff (4) and BCC (6) models converge to the same equations". Section 2.2.1, Theorem 2: "In the one population infinite size system, there does not exist any acceptable stable fixed point with strictly positive correlation $\Delta$." This claim does not hold when stable means Lyapunov stable and $f''(s^*) = 0$; see the description for a counterexample. In the proof of Theorem 2: "the function $f$ is assumed to be sigmoidal"; and, for the degenerate case: "In a very particular case (for precisely tuned values of the parameters), one can hence have $f''(w\nu^*+I) = 0$." and "This fixed point is never exponentially stable, since in that case the Jacobian matrix has a zero eigenvalue". After the proof: "We can now easily conclude that there are no acceptable cycles." and "In conclusion, there are no acceptable limit cycles and all acceptable fixed points are saddles. Thus, the only stable behavior are the uncorrelated stationary states of the scalar WC equation." This claim does not hold when $f''(s^*) = 0$; see the description for a counterexample.
 
 ## Sources
 

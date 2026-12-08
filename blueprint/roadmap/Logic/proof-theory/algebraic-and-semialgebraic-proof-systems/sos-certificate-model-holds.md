@@ -1,8 +1,8 @@
-# Sos Certificate Model holds
+# Multiplier-bound and product-bound SoS certificates agree
 
-The page's SoS certificate model holds: the multiplier-bound inequality,
-refutation and mixed forms agree with the proved product-bound
-model, with the page's degree, monomial-size, split-multiplier and `x₁` facts.
+The page's SoS certificate model holds: the multiplier-bound inequality, refutation and mixed forms
+agree with the proved product-bound model, with the page's degree, monomial-size, split-multiplier
+and `x₁` facts.
 
 ## Sources
 

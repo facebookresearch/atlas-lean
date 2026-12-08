@@ -384,50 +384,66 @@ private theorem le_add_replicate_iff {s l : Multiset ℕ} {d : ℕ} (hd : d ∉ 
   | succ m ih => simpa only [Multiset.replicate_succ, Multiset.add_cons,
       Multiset.le_cons_of_notMem hd] using ih
 
+/-- **Splitting off a block.** Let `A`, `T` and `c` be multisets of natural numbers such that the
+sub-multisets of `A` are exactly the sub-multisets of `c + T` that do not contain `c`. Then for
+every `k`, the number of sub-multisets of `c + T` with sum `k` is the number of sub-multisets of
+`A` with sum `k`, plus, when `c.sum ≤ k`, the number of sub-multisets of `T` with sum
+`k - c.sum`. -/
+private theorem subpartitionCount_add_block {A T c : Multiset ℕ}
+    (hA : ∀ s, s ≤ A ↔ s ≤ c + T ∧ ¬ c ≤ s) (k : ℕ) :
+    subpartitionCount (c + T) k =
+      subpartitionCount A k + if c.sum ≤ k then subpartitionCount T (k - c.sum) else 0 := by
+  let shifted := T.powerset.toFinset.filter fun s => c.sum + s.sum = k
+  let ins : Multiset ℕ ↪ Multiset ℕ := ⟨(c + ·), fun _ _ => add_left_cancel⟩
+  have hshift {s : Multiset ℕ} : s ∈ shifted ↔ s ≤ T ∧ c.sum + s.sum = k := by
+    simp [shifted]
+  -- A sub-multiset either contains the block `c`, or it lies in `A`.
+  have hunion : subpartitions (c + T) k = subpartitions A k ∪ shifted.map ins := by
+    ext s
+    simp only [mem_subpartitions, Finset.mem_union, Finset.mem_map, hshift]
+    constructor
+    · rintro ⟨hs, hsum⟩
+      by_cases hcs : c ≤ s
+      · obtain ⟨u, rfl⟩ := Multiset.le_iff_exists_add.mp hcs
+        exact Or.inr ⟨u, ⟨le_of_add_le_add_left hs, by simpa using hsum⟩, rfl⟩
+      · exact Or.inl ⟨(hA s).mpr ⟨hs, hcs⟩, hsum⟩
+    · rintro (⟨hs, hsum⟩ | ⟨u, ⟨hu, hsum⟩, rfl⟩)
+      · exact ⟨((hA s).mp hs).1, hsum⟩
+      · exact ⟨add_le_add_right hu c, (Multiset.sum_add _ _).trans hsum⟩
+  have hdisj : Disjoint (subpartitions A k) (shifted.map ins) := by
+    refine Finset.disjoint_left.mpr fun s hs ht => ?_
+    obtain ⟨u, _, rfl⟩ := Finset.mem_map.mp ht
+    exact ((hA _).mp (mem_subpartitions.mp hs).1).2 (Multiset.le_add_right c u)
+  change (subpartitions (c + T) k).card = _
+  rw [hunion, Finset.card_union_of_disjoint hdisj, Finset.card_map]
+  congr 1
+  by_cases hck : c.sum ≤ k
+  · rw [ite_eq_left hck]
+    change shifted.card = (subpartitions T (k - c.sum)).card
+    congr 1
+    ext s
+    rw [hshift, mem_subpartitions]
+    exact and_congr_right fun _ => by omega
+  · rw [ite_eq_right hck, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+    intro s hs
+    have := (hshift.mp hs).2
+    omega
+
 -- Separate subpartitions using no new part from those where one copy can be removed.
 private theorem count_add_replicate_succ {l : Multiset ℕ} {d : ℕ} (hd : d ∉ l) (m k : ℕ) :
     subpartitionCount (l + Multiset.replicate (m + 1) d) k =
       subpartitionCount l k +
         if d ≤ k then subpartitionCount (l + Multiset.replicate m d) (k - d) else 0 := by
-  let t := l + Multiset.replicate m d
-  let shifted := t.powerset.toFinset.filter fun s => d + s.sum = k
-  let ins : Multiset ℕ ↪ Multiset ℕ :=
-    ⟨Multiset.cons d, fun _ _ => (Multiset.cons_inj_right d).mp⟩
-  have hshift {s : Multiset ℕ} : s ∈ shifted ↔ s ≤ t ∧ d + s.sum = k := by
-    simp [shifted]
-  have hunion : subpartitions (d ::ₘ t) k = subpartitions l k ∪ shifted.map ins := by
-    ext s
-    simp only [mem_subpartitions, Finset.mem_union, Finset.mem_map, hshift]
-    constructor
-    · rintro ⟨hs, hsum⟩
-      by_cases hds : d ∈ s
-      · obtain ⟨u, rfl⟩ := Multiset.exists_cons_of_mem hds
-        exact Or.inr ⟨u, ⟨(Multiset.cons_le_cons_iff _).mp hs, by simpa using hsum⟩, rfl⟩
-      · exact Or.inl ⟨(le_add_replicate_iff hds m).mp ((Multiset.le_cons_of_notMem hds).mp hs),
-          hsum⟩
-    · rintro (⟨hs, hsum⟩ | ⟨u, ⟨hu, hsum⟩, rfl⟩)
-      · exact ⟨(hs.trans (Multiset.le_add_right _ _)).trans (Multiset.le_cons_self _ _), hsum⟩
-      · exact ⟨Multiset.cons_le_cons d hu, (Multiset.sum_cons _ _).trans hsum⟩
-  have hdisj : Disjoint (subpartitions l k) (shifted.map ins) := by
-    apply Finset.disjoint_left.mpr
-    intro s hs h
-    obtain ⟨u, _, rfl⟩ := Finset.mem_map.mp h
-    exact hd (Multiset.mem_of_le (mem_subpartitions.mp hs).1 (Multiset.mem_cons_self d u))
-  rw [Multiset.replicate_succ, Multiset.add_cons]
-  change (subpartitions (d ::ₘ t) k).card = _
-  rw [hunion, Finset.card_union_of_disjoint hdisj, Finset.card_map]
-  congr 1
-  by_cases hdk : d ≤ k
-  · rw [ite_eq_left hdk]
-    change shifted.card = (subpartitions t (k - d)).card
-    congr 1
-    ext s
-    rw [hshift, mem_subpartitions]
-    exact and_congr_right fun _ => by omega
-  · rw [ite_eq_right hdk, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-    intro s hs
-    have := (hshift.mp hs).2
-    omega
+  rw [Multiset.replicate_succ, Multiset.add_cons, ← Multiset.singleton_add,
+    subpartitionCount_add_block (A := l), Multiset.sum_singleton]
+  intro s
+  rw [Multiset.singleton_add, Multiset.singleton_le]
+  constructor
+  · intro hs
+    exact ⟨(hs.trans (Multiset.le_add_right _ _)).trans (Multiset.le_cons_self _ _),
+      fun hds => hd (Multiset.mem_of_le hs hds)⟩
+  · rintro ⟨hs, hds⟩
+    exact (le_add_replicate_iff hds m).mp ((Multiset.le_cons_of_notMem hds).mp hs)
 
 /-- **Inserting copies of a part into a double-perfect partition.** Let $r \ge 1$,
 $n \ge 2(r+1)$, and let $\lambda$ be a double-perfect partition of $n$ of order $r$. For every
@@ -497,48 +513,19 @@ private theorem count_add_block (β : Multiset ℕ) (d m : ℕ) :
     subpartitionCount (β + b) m =
       subpartitionCount β m + if b.sum ≤ m then subpartitionCount β (m - b.sum) else 0 := by
   intro b
-  let shift : Multiset ℕ ↪ Multiset ℕ :=
-    ⟨fun s => s + b, fun _ _ h => add_right_cancel h⟩
-  let shifted := β.powerset.toFinset.filter fun s => s.sum + b.sum = m
-  have hshift {s : Multiset ℕ} : s ∈ shifted ↔ s ≤ β ∧ s.sum + b.sum = m := by
-    simp [shifted]
-  have hunion : subpartitions (β + b) m = subpartitions β m ∪ shifted.map shift := by
-    ext s
-    simp only [mem_subpartitions, Finset.mem_union, Finset.mem_map, hshift]
-    constructor
-    · rintro ⟨hs, hsum⟩
-      by_cases h : β.count d + 1 ≤ s.count d
-      · obtain ⟨u, hu⟩ := Multiset.le_iff_exists_add.mp
-          (Multiset.le_count_iff_replicate_le.mp h)
-        rw [add_comm b u] at hu
-        subst s
-        exact Or.inr ⟨u, ⟨le_of_add_le_add_right hs, by simpa using hsum⟩, rfl⟩
-      · exact Or.inl ⟨le_of_count_le hs (by omega), hsum⟩
-    · rintro (⟨hs, hsum⟩ | ⟨u, ⟨hu, hsum⟩, rfl⟩)
-      · exact ⟨hs.trans (Multiset.le_add_right _ _), hsum⟩
-      · change u + b ≤ β + b ∧ (u + b).sum = m
-        exact ⟨add_le_add_left hu b, (Multiset.sum_add _ _).trans hsum⟩
-  have hdisj : Disjoint (subpartitions β m) (shifted.map shift) := by
-    refine Finset.disjoint_left.mpr fun s hs ht => ?_
-    obtain ⟨u, _, rfl⟩ := Finset.mem_map.mp ht
-    have h := Multiset.le_iff_count.mp (mem_subpartitions.mp hs).1 d
-    change (u + b).count d ≤ β.count d at h
-    simp only [b, Multiset.count_add, Multiset.count_replicate_self] at h
+  rw [add_comm β b, subpartitionCount_add_block (A := β)]
+  intro s
+  constructor
+  · intro hs
+    refine ⟨hs.trans (Multiset.le_add_left _ _), fun hb => ?_⟩
+    have h := Multiset.le_iff_count.mp (hb.trans hs) d
+    simp only [b, Multiset.count_replicate_self] at h
     omega
-  change (subpartitions (β + b) m).card = _
-  rw [hunion, Finset.card_union_of_disjoint hdisj, Finset.card_map]
-  congr 1
-  by_cases hm : b.sum ≤ m
-  · rw [ite_eq_left hm]
-    change shifted.card = (subpartitions β (m - b.sum)).card
-    congr 1
-    ext s
-    rw [hshift, mem_subpartitions]
-    exact and_congr_right fun _ => by omega
-  · rw [ite_eq_right hm, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-    intro s hs
-    have := (hshift.mp hs).2
-    omega
+  · rintro ⟨hs, hb⟩
+    rw [add_comm] at hs
+    exact le_of_count_le hs (by
+      have := mt Multiset.le_count_iff_replicate_le.mp hb
+      omega)
 
 private theorem double_perfect_add_block {r N d : ℕ} {β : Multiset ℕ}
     (hN : 2 * (r + 1) ≤ N) (hβ : IsPerfectPartition (N - r - 1) β) (hd : 0 < d)
