@@ -51,12 +51,13 @@ Attribution: Peter Bala (2023), extending Moll (2012), Conjecture 5.5; sequence:
 
 @[expose] public section
 namespace OpenConjectures.NumberTheory.OeisA105751
-/-- Read the integer imaginary component of the finite Gaussian-factor product through floor. -/
+/-- `a n` is the imaginary part of ∏_{k=0}^{n} (1 + k·i), an integer, read through `Int.floor`. -/
 noncomputable def a (n : ℕ) : ℤ :=
   let productTerm (k : ℕ) : ℂ := 1 + (k : ℂ) * Complex.I
   Int.floor (((Finset.range (n + 1)).prod productTerm).im)
 
-/-- Conjectured linear valuation growth for primes congruent to one modulo four. -/
+/-- Bala's conjecture in OEIS A105751 for the primes p ≡ 1 (mod 4): for every such prime p,
+(p − 1)·v_p(a(n))/n → 1 in ℚ as n → ∞, where v_p is `padicValInt`. -/
 def splitPrimeValuationLimit : Prop :=
   ∀ (p : ℕ) (_hp : p.Prime) (_h_mod : p % 4 = 1),
     Filter.Tendsto (fun n ↦ ((p - 1 : ℚ) * (padicValInt p (a n) : ℚ)) / (n : ℚ))

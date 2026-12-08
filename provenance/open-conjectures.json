@@ -3304,7 +3304,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA105751/Statement.lean",
-      "imported_sha256": "2650651bb34d05a12757c64ded89a32b1ebbd319996d7d60318db81d37c8a1bc",
+      "imported_sha256": "ad950357d1c5ca21642f6205d8d15711692541803ed046949da66a59e2ee3abb",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA105751.splitPrimeValuationLimit"
       ],
