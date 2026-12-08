@@ -26,5 +26,5 @@ Given an Orthogonal Vectors instance consisting of two sets $A = \{a_1, \dots, a
 
 ## Sources
 
-- A. Abboud, A. Backurs, and V. Vassilevska Williams, "Tight hardness results for LCS and other sequence similarity measures", *Proceedings of the 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS)*, pp. 59–78, 2015, Theorem 1, [https://doi.org/10.1109/FOCS.2015.14](https://doi.org/10.1109/FOCS.2015.14).
-- K. Bringmann and M. Künnemann, "Quadratic conditional lower bounds for string problems and dynamic time warping", *Proceedings of the 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS)*, pp. 79–97, 2015, [https://doi.org/10.1109/FOCS.2015.15](https://doi.org/10.1109/FOCS.2015.15).
+- A. Abboud, A. Backurs, and V. Vassilevska Williams, "Tight hardness results for LCS and other sequence similarity measures", *Proceedings of the 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS)*, pp. 59–78, 2015, Theorem 1 (alphabet of size 7), [https://doi.org/10.1109/FOCS.2015.14](https://doi.org/10.1109/FOCS.2015.14).
+- K. Bringmann and M. Künnemann, "Quadratic conditional lower bounds for string problems and dynamic time warping", *Proceedings of the 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS)*, pp. 79–97, 2015, Theorem 1.1 and the remark after Lemma 2.1, [https://doi.org/10.1109/FOCS.2015.15](https://doi.org/10.1109/FOCS.2015.15).
