@@ -2,7 +2,7 @@
 
 For every real shape `v ≥ 1`, ordinary gaps have shape `v` and rate `2v`. The independent
 product construction uses the length-biased origin-containing gap and a uniform origin within
-it, rather than starting an ordinary renewal at the chromosome boundary. It is a probability
+it. It is a probability
 measure with independent gaps of the ordinary gamma law, independent uniform chiasma choices
 and independent uniform segregations, the segregations independent of the rest. Window counts
 are measurable, almost surely finite and integrable; their joint law is invariant under shifts
