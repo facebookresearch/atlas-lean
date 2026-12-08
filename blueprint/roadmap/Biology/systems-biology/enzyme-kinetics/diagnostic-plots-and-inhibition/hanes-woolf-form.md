@@ -10,22 +10,18 @@ The points $(s,\,s/v(s))$, $s>0$, are exactly the points of the line $y=K_m/V+x/
 
 The identity is exact for the rate law; with measured rates the substrate concentration appears on both axes and the error of $v$ is transformed, so the three straight-line forms give different estimates from the same data.
 
-## Context
+## Expansion
 
-Undergraduate biochemistry. Because slope and intercept swap between this plot and the double-reciprocal plot, names such as "slope inhibition constant" depend on the plot and are best avoided in favour of $K_{ic}$ and $K_{iu}$ of the [linear mixed-inhibition law](linear-mixed-inhibition-rate-law.md).
+For $s>0$, $v(s)>0$ and $s/v=(K_m+s)/V$. The comparison with the double-reciprocal line is a reading of the two equations: $K_m/V$ is the slope there and the intercept here, $1/V$ the intercept there and the slope here.
 
-## Depends on
+Statement prerequisites:
 
 - [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
 - [Lineweaver–Burk double-reciprocal form](lineweaver-burk-double-reciprocal-form.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
-
-## Expansion
-
-For $s>0$, $v(s)>0$ and $s/v=(K_m+s)/V$. The comparison with the double-reciprocal line is a reading of the two equations: $K_m/V$ is the slope there and the intercept here, $1/V$ the intercept there and the slope here.
 
 ## Sources
 
