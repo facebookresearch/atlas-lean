@@ -56,8 +56,9 @@ colony numbers.
 
 ## Main results
 
-* `daughterFraction_AA`, `daughterFraction_Aa`, `daughterFraction_aa`: the genotype fractions of
-  the daughters of each colony type.
+* `daughterFraction_wildTypeQueen`, `daughterFraction_heterozygousQueen`,
+  `daughterFraction_mutantQueen`: the genotype fractions of the daughters of `AA,m`, `Aa,m` and
+  `aa,m` colonies, whose queens are wild-type, heterozygous and mutant homozygotes.
 * `sterileFraction_recessive`, `sterileFraction_dominant`: `z = 0, m/(2n), m/n` for recessive and
   `z = m/n, (n+m)/(2n), 1` for dominant sterility, in `AA,m`, `Aa,m` and `aa,m` colonies.
 * `gyneNumber_recessive`: the numbers of gynes under recessive sterility.
@@ -254,9 +255,11 @@ worker transmits: `workerSonFraction D n i s` is
 `(∑ g with ¬ D.IsSterile g, daughterFraction n i g * transmit g.alleles s) /
 (∑ g with ¬ D.IsSterile g, daughterFraction n i g)`, which is `0` when every worker is sterile.
 
-Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
-workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Model and
-Figure 1B,C, the "Workers' Sons" column. -/
+Source: introduced here, for the allele fractions among workers' sons of J. W. Olejarz,
+B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive workers in insect
+colonies with haplodiploid genetics*, eLife 4 (2015) e08918 (Model and Figure 1B,C, the "Workers'
+Sons" column), which are stated there for colonies with reproductive workers; the value `0` when
+every worker is sterile is a convention introduced here. -/
 noncomputable def workerSonFraction (D : Dominance) (n : ℕ) [NeZero n] (i : Colony n)
     (s : Allele) : ℝ :=
   (∑ g with ¬ D.IsSterile g, daughterFraction n i g * (transmit g.alleles s).toReal) /
@@ -267,10 +270,11 @@ noncomputable def workerSonFraction (D : Dominance) (n : ℕ) [NeZero n] (i : Co
 rest by the reproductive workers: for `i = (G, m)`,
 `droneFraction D p n i s = p z * transmit G.alleles s + (1 - p z) * workerSonFraction D n i s`.
 
-Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
-workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Model and
-Figure 2A, the fraction `p_z` of males that come from the queen, and Materials and methods,
-Eqs. (8)–(9), the numbers of drones. -/
+Source: introduced here, for the allele fractions among a colony's drones of J. W. Olejarz,
+B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive workers in insect
+colonies with haplodiploid genetics*, eLife 4 (2015) e08918 (Model and Figure 2A, the fraction
+`p_z` of males that come from the queen; Materials and methods, Eqs. (8)–(9), the numbers of
+drones), which are stated there for a fraction `p_z ∈ [0, 1]` with `p_1 = 1`. -/
 noncomputable def droneFraction (D : Dominance) (p : ℝ → ℝ) (n : ℕ) [NeZero n] (i : Colony n)
     (s : Allele) : ℝ :=
   p (sterileFraction D n i) * (transmit i.1.alleles s).toReal +
@@ -280,10 +284,12 @@ noncomputable def droneFraction (D : Dominance) (p : ℝ → ℝ) (n : ℕ) [NeZ
 `r (sterileFraction D n i)`,
 `gyneNumber D r n X g = ∑ i, daughterFraction n i g * r (sterileFraction D n i) * X i`.
 
-Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
-workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
-methods, Eqs. (8)–(9), the numbers `x_AA`, `x_Aa` and `x_aa` of gynes, for `g = 1`, and Model
-and Figure 2B, the rate `r_z`. -/
+Source: introduced here, for the numbers `x_AA`, `x_Aa` and `x_aa` of gynes of J. W. Olejarz,
+B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive workers in insect
+colonies with haplodiploid genetics*, eLife 4 (2015) e08918 (Materials and methods, Eqs. (8)–(9);
+Model and Figure 2B, the rate `r_z`), which are stated there for numbers `X ≥ 0` of colonies, a
+colony efficiency `r_z` with `r_0 = 1`, and the fraction `0 < g ≤ 1` of females that are gynes,
+here `g = 1`. -/
 noncomputable def gyneNumber (D : Dominance) (r : ℝ → ℝ) (n : ℕ) [NeZero n] (X : Colony n → ℝ)
     (g : Genotype) : ℝ :=
   ∑ i, daughterFraction n i g * r (sterileFraction D n i) * X i
@@ -291,19 +297,24 @@ noncomputable def gyneNumber (D : Dominance) (r : ℝ → ℝ) (n : ℕ) [NeZero
 /-- **The numbers of drones.**
 `droneNumber D r p n X s = ∑ i, droneFraction D p n i s * r (sterileFraction D n i) * X i`.
 
-Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
-workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
-methods, Eqs. (8)–(9), the numbers `y_A` and `y_a` of drones, for `k = 1`. -/
+Source: introduced here, for the numbers `y_A` and `y_a` of drones of J. W. Olejarz, B. Allen,
+C. Veller and M. A. Nowak, *The evolution of non-reproductive workers in insect colonies with
+haplodiploid genetics*, eLife 4 (2015) e08918 (Materials and methods, Eqs. (8)–(9)), which are
+stated there for numbers `X ≥ 0` of colonies, a colony efficiency `r_z` with `r_0 = 1`, a
+fraction `p_z ∈ [0, 1]` with `p_1 = 1`, and the fraction `0 < k ≤ 1` of males able to mate,
+here `k = 1`. -/
 noncomputable def droneNumber (D : Dominance) (r p : ℝ → ℝ) (n : ℕ) [NeZero n]
     (X : Colony n → ℝ) (s : Allele) : ℝ :=
   ∑ i, droneFraction D p n i s * r (sterileFraction D n i) * X i
 
 /-- **The density-dependent death rate.**
-`deathRate n c x y = (x AA + x Aa + x aa) * (y A + y a) ^ n / c`.
+`deathRate n c x y = (x AA + x Aa + x aa) * (y A + y a) ^ n / c`, with a quotient by `0` read as
+`0`.
 
-Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
-workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
-methods, "Description of the model", Eq. (7). -/
+Source: introduced here, for the death rate `φ` of J. W. Olejarz, B. Allen, C. Veller and
+M. A. Nowak, *The evolution of non-reproductive workers in insect colonies with haplodiploid
+genetics*, eLife 4 (2015) e08918 (Materials and methods, "Description of the model", Eq. (7)),
+which is stated there for numbers of gynes and drones and a total number `c > 0` of colonies. -/
 noncomputable def deathRate (n : ℕ) (c : ℝ) (x : Genotype → ℝ) (y : Allele → ℝ) : ℝ :=
   (x .AA + x .Aa + x .aa) * (y .A + y .a) ^ n / c
 
@@ -311,9 +322,11 @@ noncomputable def deathRate (n : ℕ) (c : ℝ) (x : Genotype → ℝ) (y : Alle
 `colonyField n c x y X (G, m) = (n choose m) * x G * y A ^ (n - m) * y a ^ m -
 deathRate n c x y * X (G, m)`.
 
-Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
-workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
-methods, "Description of the model", Eq. (5). -/
+Source: introduced here, for the vector field of J. W. Olejarz, B. Allen, C. Veller and
+M. A. Nowak, *The evolution of non-reproductive workers in insect colonies with haplodiploid
+genetics*, eLife 4 (2015) e08918 (Materials and methods, "Description of the model", Eq. (5)),
+which is stated there for numbers of colonies, gynes and drones and a total number `c > 0` of
+colonies. -/
 noncomputable def colonyField (n : ℕ) (c : ℝ) (x : Genotype → ℝ) (y : Allele → ℝ)
     (X : Colony n → ℝ) (i : Colony n) : ℝ :=
   (n.choose i.2 : ℝ) * x i.1 * y .A ^ (n - i.2) * y .a ^ (i.2 : ℕ) - deathRate n c x y * X i
@@ -322,9 +335,13 @@ noncomputable def colonyField (n : ℕ) (c : ℝ) (x : Genotype → ℝ) (y : Al
 colonies produce:
 `modelField D r p n c X = colonyField n c (gyneNumber D r n X) (droneNumber D r p n X) X`.
 
-Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
-workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
-methods, Eqs. (5)–(7) with the numbers of gynes and drones of Eqs. (8)–(9), for `g = k = 1`. -/
+Source: introduced here, for the model of J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak,
+*The evolution of non-reproductive workers in insect colonies with haplodiploid genetics*,
+eLife 4 (2015) e08918 (Materials and methods, Eqs. (5)–(7) with the numbers of gynes and drones
+of Eqs. (8)–(9)), which is stated there for numbers `X ≥ 0` of colonies, a total number `c > 0`
+of colonies, a colony efficiency `r_z` with `r_0 = 1`, a fraction `p_z ∈ [0, 1]` with
+`p_1 = 1`, and the fractions `0 < g ≤ 1` and `0 < k ≤ 1` of offspring that become
+reproductives, here `g = k = 1`. -/
 noncomputable def modelField (D : Dominance) (r p : ℝ → ℝ) (n : ℕ) [NeZero n] (c : ℝ)
     (X : Colony n → ℝ) : Colony n → ℝ :=
   colonyField n c (gyneNumber D r n X) (droneNumber D r p n X) X
@@ -377,7 +394,7 @@ Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of no
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Model and
 Figure 1B: the queen produces `n - m` type `AA` females for every `m` type `Aa` females; the
 proof is derived here from `daughterLaw`. -/
-theorem daughterFraction_AA (m : Fin (n + 1)) :
+theorem daughterFraction_wildTypeQueen (m : Fin (n + 1)) :
     daughterFraction n (.AA, m) .AA = (n - m) / n ∧ daughterFraction n (.AA, m) .Aa = m / n ∧
       daughterFraction n (.AA, m) .aa = 0 := by
   simp only [daughterFraction_eq_sum, Allele.sum_eq, transmit_toReal, Genotype.alleles,
@@ -392,7 +409,7 @@ workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, M
 methods, "Reproductives with a recessive sterility allele": the queen produces `n - m` type
 `AA` females, `n` type `Aa` females and `m` type `aa` females out of every `2n` females; the
 proof is derived here from `daughterLaw`. -/
-theorem daughterFraction_Aa (m : Fin (n + 1)) :
+theorem daughterFraction_heterozygousQueen (m : Fin (n + 1)) :
     daughterFraction n (.Aa, m) .AA = (n - m) / (2 * n) ∧
       daughterFraction n (.Aa, m) .Aa = 1 / 2 ∧
       daughterFraction n (.Aa, m) .aa = m / (2 * n) := by
@@ -415,7 +432,7 @@ Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of no
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Model: the queen
 of an `aam` colony produces `n - m` type `Aa` females for every `m` type `aa` females; the proof
 is derived here from `daughterLaw`. -/
-theorem daughterFraction_aa (m : Fin (n + 1)) :
+theorem daughterFraction_mutantQueen (m : Fin (n + 1)) :
     daughterFraction n (.aa, m) .AA = 0 ∧ daughterFraction n (.aa, m) .Aa = (n - m) / n ∧
       daughterFraction n (.aa, m) .aa = m / n := by
   simp only [daughterFraction_eq_sum, Allele.sum_eq, transmit_toReal, Genotype.alleles,
@@ -441,8 +458,8 @@ theorem sterileFraction_recessive (m : Fin (n + 1)) :
     sterileFraction .recessive n (.AA, m) = 0 ∧
       sterileFraction .recessive n (.Aa, m) = m / (2 * n) ∧
       sterileFraction .recessive n (.aa, m) = m / n := by
-  simp only [sterileFraction_eq, Dominance.IsSterile, (daughterFraction_AA m).2.2,
-    (daughterFraction_Aa m).2.2, (daughterFraction_aa m).2.2]
+  simp only [sterileFraction_eq, Dominance.IsSterile, (daughterFraction_wildTypeQueen m).2.2,
+    (daughterFraction_heterozygousQueen m).2.2, (daughterFraction_mutantQueen m).2.2]
   refine ⟨?_, ?_, ?_⟩ <;> simp
 
 /-- **The sterile fraction under dominant sterility.** For `n ≥ 1` matings, only `AA` workers
@@ -458,9 +475,10 @@ theorem sterileFraction_dominant (m : Fin (n + 1)) :
       sterileFraction .dominant n (.Aa, m) = (n + m) / (2 * n) ∧
       sterileFraction .dominant n (.aa, m) = 1 := by
   have hn : (n : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne n
-  simp only [sterileFraction_eq, Dominance.IsSterile, (daughterFraction_AA m).2.1,
-    (daughterFraction_AA m).2.2, (daughterFraction_Aa m).2.1, (daughterFraction_Aa m).2.2,
-    (daughterFraction_aa m).2.1, (daughterFraction_aa m).2.2]
+  simp only [sterileFraction_eq, Dominance.IsSterile, (daughterFraction_wildTypeQueen m).2.1,
+    (daughterFraction_wildTypeQueen m).2.2, (daughterFraction_heterozygousQueen m).2.1,
+    (daughterFraction_heterozygousQueen m).2.2, (daughterFraction_mutantQueen m).2.1,
+    (daughterFraction_mutantQueen m).2.2]
   refine ⟨by simp, ?_, ?_⟩
   · simp
     field_simp
@@ -483,7 +501,8 @@ and colony numbers `X`,
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
 methods, Eq. (15), the rescaled numbers of gynes for a recessive sterility allele (Eq. (9) with
-`g = 1`); the proof is derived here from `daughterLaw`. -/
+`g = 1`), stated there for numbers of colonies and a colony efficiency `r_z` with `r_0 = 1`;
+derived here, from `daughterLaw`, for every `r` and every `X`. -/
 theorem gyneNumber_recessive (r : ℝ → ℝ) (X : Colony n → ℝ) :
     gyneNumber .recessive r n X .AA = ∑ m : Fin (n + 1),
         ((n - m) / n * r 0 * X (.AA, m) + (n - m) / (2 * n) * r (m / (2 * n)) * X (.Aa, m)) ∧
@@ -494,10 +513,11 @@ theorem gyneNumber_recessive (r : ℝ → ℝ) (X : Colony n → ℝ) :
         (m / (2 * n) * r (m / (2 * n)) * X (.Aa, m) + m / n * r (m / n) * X (.aa, m)) := by
   simp only [gyneNumber, sum_colony]
   refine ⟨?_, ?_, ?_⟩ <;> refine Finset.sum_congr rfl fun m _ => ?_ <;>
-    simp only [(daughterFraction_AA m).1, (daughterFraction_AA m).2.1,
-      (daughterFraction_AA m).2.2, (daughterFraction_Aa m).1, (daughterFraction_Aa m).2.1,
-      (daughterFraction_Aa m).2.2, (daughterFraction_aa m).1, (daughterFraction_aa m).2.1,
-      (daughterFraction_aa m).2.2, (sterileFraction_recessive m).1,
+    simp only [(daughterFraction_wildTypeQueen m).1, (daughterFraction_wildTypeQueen m).2.1,
+      (daughterFraction_wildTypeQueen m).2.2, (daughterFraction_heterozygousQueen m).1,
+      (daughterFraction_heterozygousQueen m).2.1, (daughterFraction_heterozygousQueen m).2.2,
+      (daughterFraction_mutantQueen m).1, (daughterFraction_mutantQueen m).2.1,
+      (daughterFraction_mutantQueen m).2.2, (sterileFraction_recessive m).1,
       (sterileFraction_recessive m).2.1, (sterileFraction_recessive m).2.2] <;> ring
 
 private theorem workerSonFraction_eq (D : Dominance) (i : Colony n) (s : Allele) :
@@ -529,10 +549,11 @@ theorem workerSonFraction_recessive (m : Fin (n + 1)) :
   have h2 : (2 * n - m : ℝ) ≠ 0 := by
     have : (0 : ℝ) < n := by positivity
     linarith
-  simp only [workerSonFraction_eq, Dominance.IsSterile, (daughterFraction_AA m).1,
-    (daughterFraction_AA m).2.1, (daughterFraction_AA m).2.2, (daughterFraction_Aa m).1,
-    (daughterFraction_Aa m).2.1, (daughterFraction_Aa m).2.2, (daughterFraction_aa m).1,
-    (daughterFraction_aa m).2.1, (daughterFraction_aa m).2.2]
+  simp only [workerSonFraction_eq, Dominance.IsSterile, (daughterFraction_wildTypeQueen m).1,
+    (daughterFraction_wildTypeQueen m).2.1, (daughterFraction_wildTypeQueen m).2.2,
+    (daughterFraction_heterozygousQueen m).1, (daughterFraction_heterozygousQueen m).2.1,
+    (daughterFraction_heterozygousQueen m).2.2, (daughterFraction_mutantQueen m).1,
+    (daughterFraction_mutantQueen m).2.1, (daughterFraction_mutantQueen m).2.2]
   refine ⟨?_, ?_, fun hm => ?_⟩
   · simp only [reduceCtorEq, ↓reduceIte, add_zero, mul_one]
     rw [← add_div, sub_add_cancel, div_self hn, div_one]
@@ -559,7 +580,8 @@ of `A` drones is `(2n - m + m p_0)/(2n)` in `AA,m` colonies,
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
 methods, Eq. (15), where these fractions multiply `r_z X_{G,m}` in `y_A` (Eq. (9) with `k = 1`),
-and Model, `p_1 = 1`; the proof is derived here. -/
+stated there for a fraction `p_z ∈ [0, 1]` with `p_1 = 1` (Model); derived here for every `p`,
+with `p_1 = 1` assumed only in `aa,m` colonies. -/
 theorem droneFraction_recessive (p : ℝ → ℝ) (m : Fin (n + 1)) :
     droneFraction .recessive p n (.AA, m) .A = (2 * n - m + m * p 0) / (2 * n) ∧
       droneFraction .recessive p n (.Aa, m) .A =
@@ -602,8 +624,9 @@ gynes of genotype `G` found `G,m` colonies is `x_G (y_A + y_a)^n` times the mass
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
 methods, "Description of the model", Eq. (5) and the remark that the binomial coefficient
-counts the orders in which a female can mate with `m` males carrying `a` out of `n` matings;
-the binomial reading and its proof are derived here. -/
+counts the orders in which a female can mate with `m` males carrying `a` out of `n` matings,
+stated there for numbers of gynes and drones; the binomial reading is derived here, for all real
+`c`, `x` and `X` and drone numbers with `y_A + y_a > 0` and `y_a/(y_A + y_a) ∈ [0, 1]`. -/
 theorem colonyField_eq_binomialProbMeasure (c : ℝ) (x : Genotype → ℝ) (y : Allele → ℝ)
     (X : Colony n → ℝ) (i : Colony n) (hy : 0 < y .A + y .a) (q : unitInterval)
     (hq : (q : ℝ) = y .a / (y .A + y .a)) :
@@ -652,7 +675,8 @@ omit [NeZero n] in
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
 methods, "Description of the model", Eqs. (5)–(7): `φ` is set to enforce the density constraint
-`∑ X = c`; the proof is derived here. -/
+`∑ X = c`, for numbers of colonies, gynes and drones and a total `c > 0`; derived here for all
+real `x`, `y` and `X` and every `c ≠ 0`. -/
 theorem sum_colonyField_eq_zero {c : ℝ} (hc : c ≠ 0) (x : Genotype → ℝ) (y : Allele → ℝ)
     {X : Colony n → ℝ} (hX : ∑ i, X i = c) : ∑ i, colonyField n c x y X i = 0 := by
   rw [sum_colonyField, hX, div_self hc, sub_self, mul_zero]
@@ -664,7 +688,9 @@ all times, and `∑ i, X t₀ i = c` at one time `t₀`, then `∑ i, X t i = c`
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
 methods, "Description of the model", Eqs. (5)–(7): the total number of colonies is required to
-be `c` at all times, and `φ` is set to enforce it; the proof is derived here. -/
+be `c` at all times, and `φ` is set to enforce it, for a total `c > 0`, a colony efficiency `r_z`
+with `r_0 = 1` and a fraction `p_z ∈ [0, 1]` with `p_1 = 1`; derived here for every `r`, `p`
+and `c ≠ 0`, and every solution defined at all times. -/
 theorem sum_eq_of_hasDerivAt_modelField (D : Dominance) (r p : ℝ → ℝ) {c : ℝ} (hc : c ≠ 0)
     {X : ℝ → Colony n → ℝ} (hX : ∀ t, HasDerivAt X (modelField D r p n c (X t)) t) {t₀ : ℝ}
     (h₀ : ∑ i, X t₀ i = c) (t : ℝ) : ∑ i, X t i = c := by
