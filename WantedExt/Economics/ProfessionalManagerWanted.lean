@@ -49,7 +49,10 @@ Source: M. Burkart, F. Panunzi and A. Shleifer, "Family Firms", Journal of Finan
 58(5):2167–2201 (2003), doi:10.1111/1540-6261.00601. Locators refer to the authors'
 accepted manuscript, LSE Research Online eprint 69549, http://eprints.lse.ac.uk/69549/:
 Lemma 2 and the analysis before it in Section II.B, pp. 13–17, and the proofs of
-Lemmas 2 and 3 in the appendix, pp. 49 and 51. -/
+Lemmas 2 and 3 in the appendix, pp. 49 and 51. Lemma 2 gives an optimal stake in each regime. It
+does not prove the two boundary descriptions of all optimal stakes. Footnote 6 assumes that the
+legal diversion cap plus the wage rate is less than one; the comparison here imposes no such upper
+bound. -/
 theorem_wanted professionalManager_stake_wage_and_monitoring
     (vM c k φbar : ℝ)
     (hvM : 0 < vM) (hc : 0 ≤ c) (hk : 0 < k)
