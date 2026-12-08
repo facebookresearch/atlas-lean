@@ -73,8 +73,11 @@ private theorem objective_indexT (s : Finset ℕ) (r : ℕ → ℝ → ℝ) (γ 
       Real.exp (-Q (max x γ)) = 1 - (∏ i ∈ s, virtualCDF (r i) x) * Real.exp (-Q (max x γ))
   rw [prod_indexT s (fun i => virtualCDF (r i) x)]
 
-/-- A constructed nonempty step preserves the objective, the cutoff upper bound and
- the failure-product lower bound. Neither an objective step nor (E1) is a premise. -/
+/-- Given `ObjectiveStepMargin vs gs κ δ Ds`, `0 < Ds`, `hG : GoodT vv δ S`, `hne :
+S.s.Nonempty`, `vs ≤ vv i` for all `i ∈ S.s`, `S.γ ≤ gs`, and `κ ≤ ∏ i ∈ S.s, (1 - sellQuantile
+(S.rr i) (vv i))`: putting `U = nextStateT vv Ds S hG hne hDs`, we have `hybridP1Objective S.s
+S.rr S.γ ≤ hybridP1Objective U.s U.rr U.γ`, `U.γ ≤ S.γ`, `U.s ⊆ S.s`, and `κ ≤ ∏ i ∈ U.s, (1 -
+sellQuantile (U.rr i) (vv i))`. -/
 theorem nextStateT_objective {S : SubStateT} {vv : ℕ → ℝ} {δ Ds vs gs κ : ℝ}
     (hm : ObjectiveStepMargin vs gs κ δ Ds) (hDs : 0 < Ds)
     (hG : GoodT vv δ S) (hne : S.s.Nonempty)
@@ -189,9 +192,11 @@ theorem nextStateT_objective {S : SubStateT} {vv : ℕ → ℝ} {δ Ds vs gs κ 
       ((hvmax i hi).trans hvk) (hshares i hi).1 (fun _ => hsel i hi)
     exact ⟨h2, h3, h1.le⟩
 
-/-- The actual finite sequence reaches an empty active set whose continuum objective
-bounds the initial hybrid objective. The cutoff equation and step-count bound are
-those of the constructed sequence. -/
+/-- Given `ObjectiveStepMargin vs gs κ δ Ds`, `0 < Ds`, `S0 : {S : SubStateT // GoodT vv δ S}`,
+`vs ≤ vv i` for all `i ∈ S0.1.s`, `S0.1.γ ≤ gs`, and `κ ≤ ∏ i ∈ S0.1.s, (1 - sellQuantile
+(S0.1.rr i) (vv i))`: there exists `N : ℕ` such that `U = ((stepGT hDs)^[N] S0).1` satisfies
+`U.s = ∅`, `N ≤ potTotalT vv S0.1 / Ds + S0.1.s.card`, `R U.γ = R S0.1.γ + potTotalT vv S0.1`,
+and `hybridP1Objective S0.1.s S0.1.rr S0.1.γ ≤ contValue U.γ`. -/
 theorem subroutine_terminal_objectiveT {vv : ℕ → ℝ} {δ Ds vs gs κ : ℝ}
     (hm : ObjectiveStepMargin vs gs κ δ Ds) (hDs : 0 < Ds)
     (S0 : {S : SubStateT // GoodT vv δ S})
