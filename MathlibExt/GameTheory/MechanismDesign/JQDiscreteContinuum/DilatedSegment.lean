@@ -39,7 +39,8 @@ open RevenueCurveLaw
 
 variable {r : ℝ → ℝ} {c u : ℝ}
 
-/-- On `[a, 1]` the dilated buyer is the chord `r*(a) (1 - q)/(1 - a)`. -/
+/-- For `c > 0`, `r` concave on `[0, 1]` with `r(1) ≥ 0`, `u ≥ 0`, `0 ≤ a < 1`, and `q ∈ [a,
+1]`, `dilateCurve r c u a q = dilateCurve r c u a a * (1 - q) / (1 - a)`. -/
 theorem dilateCurve_eq_chord (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (hr1 : 0 ≤ r 1)
     (hu : 0 ≤ u) {a q : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) (haq : a ≤ q) (hq1 : q ≤ 1) :
     dilateCurve r c u a q = dilateCurve r c u a a * (1 - q) / (1 - a) := by
@@ -49,12 +50,14 @@ theorem dilateCurve_eq_chord (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (hr1 
   rw [tailor_eq_of_ge hcap hcap1 ha0 ha1 haq hq1, tailor_eq_of_le hcap hcap1 ha1 ha0 le_rfl, chord]
 
 variable (r c u) in
-/-- The odds slope of the segment: `K = r*(a)/(1 - a)`. -/
+/-- The coefficient of the tail chord: `K = r*(a) / (1 - a)`, where `a = virtualQuantile r c`
+and `r* = dilateCurve r c u a`. -/
 noncomputable def segK : ℝ :=
   dilateCurve r c u (virtualQuantile r c) (virtualQuantile r c) / (1 - virtualQuantile r c)
 
 variable (r c u) in
-/-- The monopoly price of the dilated buyer: `v* = r*(a)/a`. -/
+/-- The cutoff price `v* = r*(a) / a`, where `a = virtualQuantile r c` and `r* = dilateCurve r c
+u a`. -/
 noncomputable def segV : ℝ :=
   dilateCurve r c u (virtualQuantile r c) (virtualQuantile r c) / virtualQuantile r c
 
@@ -67,7 +70,10 @@ variable (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (hcr : ContinuousOn r (Ic
 include hc hr hcr hr0 hr1 hu ha0 ha1 hpos
 
 omit hcr hr0 in
-/-- **The segment in price coordinates.** `Pr[value ≥ p] = K/(K + p)` for `p ∈ (0, v*]`. -/
+/-- **Selling quantile on the linear-tail price range.** Let `c > 0`, `r` be concave on `[0, 1]`
+with `r(1) ≥ 0`, `u ≥ 1`, `a = virtualQuantile r c ∈ (0, 1)`, and `r*(a) > 0` where `r* =
+dilateCurve r c u a`, `K = segK r c u = r*(a) / (1 - a)`, and `v* = segV r c u = r*(a) / a`.
+Then for every `p ∈ (0, v*]`, `sellQuantile r* p = K / (K + p)`. -/
 theorem sellQuantile_dilateCurve_segment {p : ℝ} (hp : p ∈ Ioc 0 (segV r c u)) :
     sellQuantile (dilateCurve r c u (virtualQuantile r c)) p = segK r c u / (segK r c u + p) := by
   unfold segK segV at *
@@ -101,7 +107,10 @@ theorem sellQuantile_dilateCurve_segment {p : ℝ} (hp : p ∈ Ioc 0 (segV r c u
   have : K < q * (K + p) := by rwa [div_lt_iff₀ hKp] at hlt
   nlinarith
 
-/-- **The normalized segment of the dilated buyer**: odds `p/K` on `(0, v*]`. -/
+/-- **Linear odds segment of the dilated buyer.** Under the hypotheses of
+`sellQuantile_dilateCurve_segment` together with `ContinuousOn r (Icc 0 1)` and `0 ≤ r 0`, for
+every `p ∈ (0, v*]` (where `v* = segV r c u` and `K = segK r c u`), `OddsCurve.odds (dilateCurve
+r c u (virtualQuantile r c)) p = p / K`. -/
 theorem odds_dilateCurve_segment {p : ℝ} (hp : p ∈ Ioc 0 (segV r c u)) :
     OddsCurve.odds (dilateCurve r c u (virtualQuantile r c)) p = p / segK r c u := by
   have hK : 0 < segK r c u := div_pos hpos (by linarith)
@@ -114,7 +123,9 @@ theorem odds_dilateCurve_segment {p : ℝ} (hp : p ∈ Ioc 0 (segV r c u)) :
   ring
 
 omit hcr hr0 in
-/-- **The monopoly quantile of the dilated buyer is the cutoff**: `Pr[value ≥ v*] = a`. -/
+/-- **Selling quantile at the cutoff price.** Let `c > 0`, `r` be concave on `[0, 1]` with `r(1)
+≥ 0`, `u ≥ 1`, `a = virtualQuantile r c ∈ (0, 1)`, and `r*(a) > 0` where `r* = dilateCurve r c u
+a` and `v* = segV r c u = r*(a) / a`. Then `sellQuantile r* v* = a`. -/
 theorem sellQuantile_dilateCurve_cutoff :
     sellQuantile (dilateCurve r c u (virtualQuantile r c)) (segV r c u) = virtualQuantile r c := by
   have hv : 0 < segV r c u := div_pos hpos ha0
@@ -124,8 +135,10 @@ theorem sellQuantile_dilateCurve_cutoff :
   field_simp
   ring
 
-/-- **Strict monopoly of the dilated buyer**: `v*` beats every higher price that still sells, in
-the odds form of `diminishBuyer_data` (`hrev`). -/
+/-- **Strict monopoly revenue comparison above `v*`.** Under the hypotheses of
+`odds_dilateCurve_segment`, for every `p > v* = segV r c u` with `0 < sellQuantile r* p` (where
+`r* = dilateCurve r c u (virtualQuantile r c)` and `K = segK r c u`), `p / (1 + OddsCurve.odds
+r* p) < v* / (1 + v* / K)`. -/
 theorem dilateCurve_strict_monopoly {p : ℝ} (hp : segV r c u < p)
     (hs : 0 < sellQuantile (dilateCurve r c u (virtualQuantile r c)) p) :
     p / (1 + OddsCurve.odds (dilateCurve r c u (virtualQuantile r c)) p) <
