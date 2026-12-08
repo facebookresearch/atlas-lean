@@ -12,8 +12,6 @@ Then almost surely, for every fixed index $k \ge 0$:
 1. *Eigenvalue convergence:* $\lim_{n \to \infty} \lambda_k^{(n)} = \lambda_k$.
 2. *Eigenvector convergence:* every sequence of normalized eigenvectors $u_k^{(n)}$ is precompact in [$TL^2(D)$](tl2-topology-on-point-cloud-functions.md), and every $TL^2$-cluster point $(\nu, u)$ is a normalized eigenfunction of the corresponding continuum operator with eigenvalue $\lambda_k$.
 
-Crucially, this variational route requires only $\varepsilon_n \gg (\log n)^{p_d} n^{-1/d}$, strictly weaker than the pointwise-convergence requirement $\varepsilon_n \gg (\log n / n)^{1/(d+2)}$ of [Belkin–Niyogi](belkin-niyogi-pointwise-convergence.md).
-
 ## Depends on
 
 - [Unnormalized, random-walk, and symmetric normalized geometric graph Laplacians](geometric-graph-laplacians.md)

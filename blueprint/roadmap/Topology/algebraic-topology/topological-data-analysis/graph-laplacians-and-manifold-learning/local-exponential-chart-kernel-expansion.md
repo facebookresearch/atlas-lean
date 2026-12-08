@@ -24,4 +24,4 @@ $$(G_\varepsilon h)(x) = m_0\, h(x) + \frac{m_2}{2}\, \varepsilon^2\bigl(\Delta_
 ## Sources
 
 - R. R. Coifman and S. Lafon, [Diffusion maps](https://doi.org/10.1016/j.acha.2006.04.006), *Applied and Computational Harmonic Analysis* 21 (2006), 5–30, Lemma 8 (pp. 26–27).
-- M. Hein, J.-Y. Audibert, and U. von Luxburg, [Graph Laplacians and their convergence on random neighborhood graphs](https://www.jmlr.org/papers/v8/hein07a.html), *Journal of Machine Learning Research* 8 (2007), 1325–1370, Proposition 8 and Theorem 21.
+- M. Hein, J.-Y. Audibert, and U. von Luxburg, [Graph Laplacians and their convergence on random neighborhood graphs](https://www.jmlr.org/papers/v8/hein07a.html), *Journal of Machine Learning Research* 8 (2007), 1325–1368, Proposition 22 and Theorem 25.
