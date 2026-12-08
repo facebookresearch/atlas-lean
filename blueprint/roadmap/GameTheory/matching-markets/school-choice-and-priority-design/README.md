@@ -8,6 +8,13 @@ School choice and college admissions in which schools rank students by prioritie
 - [Justified envy in priority-based matching](justified-envy-in-priority-based-matching/README.md)
 - [Multidimensional affirmative action privileges](multidimensional-affirmative-action-privileges/README.md)
 - [Branching with price-responsive priorities](branching-with-price-responsive-priorities/README.md)
+- [Agents named in a set of contracts](agents-in.md)
+- [Choice function of a branch](branch-choice-fn.md)
+- [Substitutable branch choice function](is-substitutable.md)
+- [Unilaterally substitutable branch choice function](is-unilaterally-substitutable.md)
+- [Bilaterally substitutable branch choice function](is-bilaterally-substitutable.md)
+- [Law of aggregate demand for a branch choice function](satisfies-law-of-aggregate-demand.md)
+- [Irrelevance of rejected contracts for a branch choice function](satisfies-irc.md)
 
 ## Related topics
 
