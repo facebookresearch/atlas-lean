@@ -15,14 +15,6 @@ The page does not cover regulation, the isoenzymes, or the uses of SAM.
 
 Shakil and McBride (2026) state that methionine is converted into the universal methyl donor S-adenosylmethionine (SAM) by methionine adenosyltransferase (MAT) (section Introduction to Methionine Cycle).
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 2.5.1.6, methionine adenosyltransferase, ATP + L-methionine + H2O = phosphate + diphosphate + S-adenosyl-L-methionine, <https://iubmb.qmul.ac.uk/enzyme/EC2/5/1/6.html>.
