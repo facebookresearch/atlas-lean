@@ -11,11 +11,12 @@ module
 public import CSLibExt.MachineLearning.Regression.PenalizedLeastSquares
 
 /-!
-# Tests for penalized least squares and orthogonalizing regularizers
+# Tests for penalized least squares with a matrix penalty
 
 * With the identity as penalty, the penalized estimate is the ridge estimate, and it minimizes the
   ridge objective.
-* The identity matrix orthogonalizes `⊥` and `⊤`, as `0ᵀ 0 + 1ᵀ 1` with null spaces `⊤` and `⊥`.
+* A vector other than the estimate has a strictly larger objective, and a minimizer of the objective
+  is the estimate.
 * With `K = 1` on two points, one measurement at the first point and `β = 1`, the estimate in
   function space is `K_{*X} (K_{XX} + I)⁻¹ y`.
 -/
@@ -35,7 +36,7 @@ example (X : Matrix (Fin 3) (Fin 2) ℝ) (y : Fin 3 → ℝ) :
 example (X : Matrix (Fin 3) (Fin 2) ℝ) (y : Fin 3 → ℝ) (θ : Fin 2 → ℝ) :
     ridge X y 2 (penalizedEstimate X y 1 2) ≤ ridge X y 2 θ := by
   rw [← penalizedObjective_one, ← penalizedObjective_one]
-  exact penalizedObjective_penalizedEstimate_le PosDef.one (by norm_num) θ
+  exact isMinOn_penalizedObjective PosDef.one (by norm_num) (Set.mem_univ θ)
 
 /-- A vector other than the estimate has a strictly larger objective. -/
 example (M : Matrix (Fin 2) (Fin 2) ℝ) (y : Fin 2 → ℝ) (w : Fin 2 → ℝ)
@@ -43,13 +44,11 @@ example (M : Matrix (Fin 2) (Fin 2) ℝ) (y : Fin 2 → ℝ) (w : Fin 2 → ℝ)
     penalizedObjective M y 1 1 (penalizedEstimate M y 1 1) < penalizedObjective M y 1 1 w :=
   penalizedObjective_penalizedEstimate_lt PosDef.one one_pos hw
 
-/-- The identity matrix orthogonalizes `⊥` and `⊤`: it is `0ᵀ 0 + 1ᵀ 1`, where `0` has null space
-`⊤` and `1` has null space `⊥`. -/
-example : Orthogonalizes (1 : Matrix (Fin 2) (Fin 2) ℝ) ⊥ ⊤ := by
-  have h := orthogonalizes_of_eq_add (V₁ := (⊥ : Submodule ℝ (Fin 2 → ℝ))) (V₂ := ⊤)
-    isCompl_bot_top (0 : Matrix (Fin 2) (Fin 2) ℝ) (1 : Matrix (Fin 2) (Fin 2) ℝ)
-    (by ext v; simp) (by ext v; simp [toLin'_one])
-  simpa using h
+/-- A vector at which the objective is smallest is the estimate. -/
+example (M : Matrix (Fin 2) (Fin 2) ℝ) (y : Fin 2 → ℝ) (w : Fin 2 → ℝ)
+    (hw : ∀ v, penalizedObjective M y 1 1 w ≤ penalizedObjective M y 1 1 v) :
+    w = penalizedEstimate M y 1 1 :=
+  eq_penalizedEstimate_of_le PosDef.one one_pos hw
 
 /-- With `K = 1` on two points, one measurement at the first point and `β = 1`, the estimate in
 function space is `K_{*X} (K_{XX} + I)⁻¹ y`. -/
