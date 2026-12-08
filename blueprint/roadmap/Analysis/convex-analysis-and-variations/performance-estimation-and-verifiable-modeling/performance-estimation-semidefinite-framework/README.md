@@ -18,6 +18,5 @@ Drori–Teboulle Gram-matrix SDP lifting of worst-case optimization analysis, ex
 - [Dual sum-of-squares certificate for one-step gradient descent](one-step-gradient-descent-pep-dual-certificate.md)
 - [One-dimensional Huber extremal function for one-step gradient descent](one-dimensional-huber-extremal-function-for-one-step-gd.md)
 - [Exact one-step Drori–Teboulle PEP worst-case bound](exact-one-step-drori-teboulle-pep-value.md)
-- [Divergence of gradient descent above the 2/L step-size threshold](gradient-descent-divergence-above-stability-threshold.md)
 - [Potential-function and Lyapunov PEP formulation](lyapunov-and-potential-function-pep-formulation.md)
 - [Optimal algorithm design via bilinear PEP minimization](optimal-method-design-via-bilinear-pep-frontier.md)
