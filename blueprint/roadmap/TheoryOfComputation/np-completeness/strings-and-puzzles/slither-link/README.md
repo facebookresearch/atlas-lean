@@ -12,4 +12,6 @@
 - [Well-formed instances of TRUNCATED HEXAGONAL SLITHER LINK](well-formed-3.md)
 - [Feasible instances of TRUNCATED HEXAGONAL SLITHER LINK](truncated-hexagonal-slither-link-feasibl.md)
 - [The TRUNCATED HEXAGONAL SLITHER LINK decision problem](truncated-hexagonal-slither-link-dec.md)
+- [TRUNCATED HEXAGONAL SLITHER LINK belongs to NP](truncated-hexagonal-slither-link-mem-np.md)
+- [SAT reduces to TRUNCATED HEXAGONAL SLITHER LINK](sat-dec-poly-many-one-red-truncated-hexa.md)
 - [TRUNCATED HEXAGONAL SLITHER LINK is NP-complete](truncated-hexagonal-slither-link-np-comp.md)

@@ -19,6 +19,8 @@
 - [Well-formed instances of SHIFT BRIBERY for Borda](well-formed-2.md)
 - [Feasible instances of SHIFT BRIBERY for Borda](shift-bribery-borda-feasible.md)
 - [The SHIFT BRIBERY for Borda decision problem](shift-bribery-borda-dec.md)
+- [SHIFT BRIBERY for Borda belongs to NP](shift-bribery-borda-mem-np.md)
+- [SAT reduces to SHIFT BRIBERY for Borda](sat-dec-poly-many-one-red-shift-bribery.md)
 - [SHIFT BRIBERY for Borda is NP-complete](shift-bribery-borda-np-complete.md)
 - [Instances of SINGLE TRANSFERABLE VOTE MANIPULATION](single-transferable-vote-manipulation-in.md)
 - [Candidate a ballot counts for while the candidates $R$ remain in SINGLE TRANSFERABLE VOTE MANIPULATION](top.md)
