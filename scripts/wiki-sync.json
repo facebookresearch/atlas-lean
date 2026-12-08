@@ -191421,7 +191421,7 @@
 "WantedExt.Biology.SplitSumWanted.splitSum_frechetMean": "9b803eb219276991",
 "WantedExt.Biology.StandardizedRiskDifferenceWanted.standardizedRiskDifference_eq_weighted_stratumRiskDifferences": "44d39340afa60f80",
 "WantedExt.Biology.Static3500KcalPerPoundRuleWanted.staticWeight": "72e2f7dbd1156100",
-"WantedExt.Biology.Static3500KcalPerPoundRuleWanted.static_3500_kcal_per_pound_rule": "ed90c839cdf59596",
+"WantedExt.Biology.Static3500KcalPerPoundRuleWanted.staticWeight_rule_properties": "ed90c839cdf59596",
 "WantedExt.Biology.Static3500KcalPerPoundRuleWanted.weightRule": "b0c8035d1e83a0b5",
 "WantedExt.Biology.StationaryCumulantsWanted.HasCumulantInterchanges": "b78cfcfb32b31fb7",
 "WantedExt.Biology.StationaryCumulantsWanted.jointMGF": "bb8100845d157d40",
