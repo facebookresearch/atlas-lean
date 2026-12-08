@@ -280,8 +280,8 @@ private theorem double_edge_count_real (t : ℕ) (ht : 1 ≤ t) (keepAB : Bool) 
   cases keepAB <;> simp only [Bool.false_eq_true, ↓reduceIte] at h ⊢ <;>
     push_cast [Nat.cast_sub h₁] at h <;> linarith
 
-/-- **Refutation of Erdős Problem 608.** For arbitrarily large orders, there is a graph
-with more than `n²/4` edges and strictly fewer than `(2/9) n²` edges on pentagons.
+/-- **Negation of Erdős Problem 608 for all large n, as a statement.** For arbitrarily large orders,
+there is a graph with more than `n²/4` edges and strictly fewer than `(2/9) n²` edges on pentagons.
 
 Source: A. Grzesik, P. Hu and J. Volec, Minimum number of edges that occur in odd cycles,
 J. Combin. Theory Ser. B (2019), 65-103, Construction 2 and Figure 2. -/

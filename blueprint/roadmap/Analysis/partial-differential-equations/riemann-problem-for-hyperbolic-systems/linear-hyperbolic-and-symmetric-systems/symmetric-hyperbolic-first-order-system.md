@@ -14,15 +14,7 @@ $$
 (A^j(x, t))^T = A^j(x, t) \qquad \text{for all } j \in \{1, \dots, n\} \text{ and } (x, t) \in \mathbb{R}^n \times [0, T].
 $$
 
-More generally, a system $A^0(x, t) \partial_t u + \sum_{j=1}^n A^j(x, t) \partial_{x_j} u + B(x, t) u = f$ is symmetric hyperbolic if $A^0$ and all $A^j$ are symmetric and $A^0(x, t) \ge \theta I_m$ uniformly for some $\theta > 0$. Examples include Maxwell's equations, linearized acoustics, linearized elastodynamics, and the wave equation written in first-order form.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+More generally, a system $A^0(x, t) \partial_t u + \sum_{j=1}^n A^j(x, t) \partial_{x_j} u + B(x, t) u = f$ is symmetric hyperbolic if $A^0$ and all $A^j$ are symmetric and $A^0(x, t) \ge \theta I_m$ uniformly for some $\theta > 0$.
 
 ## Sources
 
