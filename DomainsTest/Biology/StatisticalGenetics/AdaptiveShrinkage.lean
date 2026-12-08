@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.AdaptiveShrinkage
+public import Domains.Biology.StatisticalGenetics.AdaptiveShrinkage
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -24,7 +24,7 @@ https://doi.org/10.1093/biostatistics/kxw041, Section 2, Equations (2.1)–(2.8)
 
 @[expose] public section
 
-namespace DomainsTest.Biology.AdaptiveShrinkage
+namespace DomainsTest.Biology.StatisticalGenetics.AdaptiveShrinkage
 
 open MeasureTheory ProbabilityTheory
 open WantedExt.Biology.AdaptiveShrinkageWanted
@@ -166,4 +166,4 @@ public theorem two_component_model {Ω : Type*} [MeasurableSpace Ω]
         fun x => posterior 1 scales weights 1 x
       simpa only [errors] using hcond⟩
 
-end DomainsTest.Biology.AdaptiveShrinkage
+end DomainsTest.Biology.StatisticalGenetics.AdaptiveShrinkage
