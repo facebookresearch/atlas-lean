@@ -57,11 +57,11 @@ example : 2 ^ height (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) ≤
     2 * numNodes (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) + 1 :=
   braun_height_bound (braun_insert 2 (braun_insert 1 trivial))
 
-/-- The deleted element is the minimum (`getMin` form). -/
-example : ∃ a, getMin (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) = some a ∧
+/-- The deleted element is the minimum (`SplayTree.root?` form). -/
+example : ∃ a, SplayTree.root? (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) = some a ∧
     msetTree (delMin (insert 2 (insert 1 (Leaf : BinaryTree ℕ)))) =
     msetTree (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) - {a} :=
-  mset_delMin_getMin (braun_insert 2 (braun_insert 1 trivial)) (by simp [BraunTree.insert])
+  mset_delMin_root? (braun_insert 2 (braun_insert 1 trivial)) (by simp [BraunTree.insert])
 
 /-- `delLeft` removes exactly one element (minus form). -/
 example : 1 ∈ msetTree (Node Leaf 1

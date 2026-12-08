@@ -202,7 +202,8 @@ def heapify : ℕ → List α → BinaryTree α × List α
 termination_by n _ => n
 decreasing_by all_goals omega
 
-/-- One-step equation for `heapify` on a non-empty list. -/
+/-- For `heapify (n+1) (x :: xs)`, let `(l, ys) = heapify ((n+1)/2) xs`
+    and `(r, zs) = heapify (n/2) ys`. The result is `(siftDown l x r, zs)`. -/
 theorem heapify_succ_cons (n : ℕ) (x : α) (xs : List α) :
     heapify (n + 1) (x :: xs) =
       let (l, ys) := heapify ((n + 1) / 2) xs
@@ -702,7 +703,7 @@ def listOfA : BinaryTree α → List α
 termination_by t => numNodes t
 decreasing_by simp only [mergeHeaps_size, numNodes]; omega
 
-/-- One-step equation for `listOfA` on a node. -/
+/-- `listOfA (Node l a r) = a :: listOfA (mergeHeaps l r)`. -/
 theorem listOfA_node (l : BinaryTree α) (a : α) (r : BinaryTree α) :
     listOfA (Node l a r) = a :: listOfA (mergeHeaps l r) := by
   simp [listOfA]
@@ -817,15 +818,6 @@ theorem mergeHeaps_height (l r : BinaryTree α) :
       simp only [height]
       have h1 := ih
       omega
-
-/-- Corollary: `height (mergeHeaps l r) ≤ height (Node l x r)` for every root `x`:
-    the mergeHeaps is no taller than the node built from its arguments. -/
-theorem mergeHeaps_height_display (l r : BinaryTree α) (x : α) :
-    height (mergeHeaps l r) ≤ height (Node l x r) := by
-  have h := mergeHeaps_height l r
-  have hH : height (Node l x r) = max (height l) (height r) + 1 := rfl
-  rw [hH]
-  exact h
 
 /-- Step count of `mergeHeaps`: 0 when either argument is `Leaf`,
     otherwise 1 plus the step count of the recursive mergeHeaps into one

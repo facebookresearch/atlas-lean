@@ -57,7 +57,7 @@ Module map:
 * `BraunTree.Complete` — the `Nat.clog 2` closed form of the height
   of an almost-complete tree, from `Basic`.
 * `BraunTree.PriorityQueue` — min-priority queues on Braun trees
-  (`insert`, `delLeft`, `siftDown`, `delMin`, `getMin`, `isEmpty`),
+  (`insert`, `delLeft`, `siftDown`, `delMin`, `SplayTree.root?`, `isEmpty`),
   their correctness, and the priority-queue ADT discharge.
 * `BraunTree.ReplaceMin` — a second deletion (`delMin2`, via `heapMerge`)
   and the second ADT discharge.
