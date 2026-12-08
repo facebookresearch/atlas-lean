@@ -2687,6 +2687,7 @@
   "WantedExt/Physics/ReducedMassIsotopeShiftWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/ReferencedConductorSystemWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/RefractiveIndexDiluteMediumWanted": {"to": "Physics/waves-and-acoustics", "title": "Radiation, scattering and refraction"},
+  "WantedExt/Physics/RelativisticDopplerAberrationWanted": {"to": "Physics/classical-mechanics", "title": "Special relativity"},
   "WantedExt/Physics/RelaxationTimeDriftWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Kinetic theory, fluctuations and transport"},
   "WantedExt/Physics/ReynoldsLubricationWanted": {"to": "Physics/fluid-mechanics", "title": "Thin-film lubrication"},
   "WantedExt/Physics/RindlerCoordinatesWanted": {"to": "Physics/classical-mechanics", "title": "Special relativity"},
