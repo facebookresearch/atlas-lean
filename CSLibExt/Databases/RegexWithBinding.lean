@@ -45,18 +45,19 @@ inductive Condition where
   | conj (c d : Condition)
   | disj (c d : Condition)
 
-/-- Variables read by a test: $\mathrm{vars}(x^{=}) = \mathrm{vars}(x^{\neq}) = \{x\}$,
-$\mathrm{vars}(\neg c) = \mathrm{vars}(c)$ and
-$\mathrm{vars}(c \wedge d) = \mathrm{vars}(c \vee d) = \mathrm{vars}(c) \cup \mathrm{vars}(d)$. -/
+/-- Variables read by a test, for a name $x$ and tests $c$, $d$:
+$\mathrm{vars}(x^{=}) = \mathrm{vars}(x^{\neq}) = \{x\}$, $\mathrm{vars}(\neg c) = \mathrm{vars}(c)$
+and $\mathrm{vars}(c \wedge d) = \mathrm{vars}(c \vee d) = \mathrm{vars}(c) \cup
+\mathrm{vars}(d)$. -/
 def Condition.vars : Condition → Finset ℕ
   | .equal x | .unequal x => {x}
   | .neg c => c.vars
   | .conj c d | .disj c d => c.vars ∪ d.vars
 
 /-- Satisfaction $d, \nu \models c$ of a test by the current datum $d$ under a partial valuation
-$\nu$: $x^{=}$ holds when $\nu(x)$ is defined and equals $d$, $x^{\neq}$ holds otherwise, and
-$\neg$, $\wedge$ and $\vee$ are read classically. It is used with all test variables defined; for a
-variable $x$ that $\nu$ leaves undefined, $x^{=}$ is false and $x^{\neq}$ is true. -/
+$\nu$: for a name $x$, $x^{=}$ holds when $\nu(x)$ is defined and equals $d$, $x^{\neq}$ holds
+otherwise, and $\neg$, $\wedge$ and $\vee$ are read classically. It is used with all test variables
+defined; for a variable $x$ that $\nu$ leaves undefined, $x^{=}$ is false and $x^{\neq}$ is true. -/
 def Condition.Holds (ν : ℕ → Option D) (d : D) : Condition → Prop
   | .equal x => ν x = some d
   | .unequal x => ν x ≠ some d
@@ -78,8 +79,9 @@ inductive Expr (α : Type*) where
   | star (r : Expr α)
   | bind (a : α) (x : ℕ) (r : Expr α)
 
-/-- The names on which the initial valuation must be defined:
-$\mathrm{fv}(\varepsilon) = \mathrm{fv}(a) = \emptyset$, $\mathrm{fv}(a[c]) = \mathrm{vars}(c)$,
+/-- The names on which the initial valuation must be defined, for letters $a$, conditions $c$, names
+$x$ and expressions $r$, $s$: $\mathrm{fv}(\varepsilon) = \mathrm{fv}(a) = \emptyset$,
+$\mathrm{fv}(a[c]) = \mathrm{vars}(c)$,
 $\mathrm{fv}(r+s) = \mathrm{fv}(r \cdot s) = \mathrm{fv}(r) \cup \mathrm{fv}(s)$,
 $\mathrm{fv}(r^*) = \mathrm{fv}(r)$ and
 $\mathrm{fv}(a{\downarrow_x}(r)) = \mathrm{fv}(r) \setminus \{x\}$. -/
@@ -94,10 +96,12 @@ def Expr.freeVars : Expr α → Finset ℕ
 def Expr.Compatible (r : Expr α) (ν : ℕ → Option D) : Prop :=
   ∀ x ∈ r.freeVars, ∃ d, ν x = some d
 
-/-- Valuation-relative denotation $L(r, \nu)$ from Definition 2.2:
-$L(\varepsilon, \nu) = \{\varepsilon\}$, $L(a, \nu) = \{(a, d) \mid d \in D\}$,
-$L(a[c], \nu) = \{(a, d) \mid d, \nu \models c\}$, $L(r+s, \nu) = L(r, \nu) \cup L(s, \nu)$,
-$L(r \cdot s, \nu) = L(r, \nu) \cdot L(s, \nu)$, $L(r^*, \nu) = L(r, \nu)^*$ and
+/-- Valuation-relative denotation $L(r, \nu)$ of an expression $r$ under a partial valuation $\nu$,
+from Definition 2.2, for an expression $s$, letters $a$, conditions $c$, names $x$ and data values
+$d$ in the data domain $D$: $L(\varepsilon, \nu) = \{\varepsilon\}$,
+$L(a, \nu) = \{(a, d) \mid d \in D\}$, $L(a[c], \nu) = \{(a, d) \mid d, \nu \models c\}$,
+$L(r+s, \nu) = L(r, \nu) \cup L(s, \nu)$, $L(r \cdot s, \nu) = L(r, \nu) \cdot L(s, \nu)$,
+$L(r^*, \nu) = L(r, \nu)^*$ and
 $L(a{\downarrow_x}(r), \nu) = \bigcup_{d \in D} \{(a, d)\} \cdot L(r, \nu[x \mapsto d])$. The
 equations are totalized to all valuations; the language of an expression uses only compatible
 ones. -/
@@ -243,8 +247,9 @@ theorem Expr.exists_level (r : Expr α) : ∃ i, InLevel (.f i) r := by
   | star r hr => obtain ⟨i, hi⟩ := hr; exact ⟨i, .star hi⟩
   | bind a x r hr => obtain ⟨i, hi⟩ := hr; exact ⟨i + 1, .ofE (.bind a x (.ofF hi))⟩
 
-/-- Definition 3.1, with zero-based letters and names: the witness $W_k$ at index $k$ is the
-source's $r_{k+1}$, given by $W_0 = (a_0{\downarrow_{x_0}}(b_0[x_0^{=}]))^*$ and
+/-- Definition 3.1, with zero-based letters and names: for letter sequences $a$ and $b$, the witness
+$W_k$ at index $k$ is the source's $r_{k+1}$, given by
+$W_0 = (a_0{\downarrow_{x_0}}(b_0[x_0^{=}]))^*$ and
 $W_{k+1} = (a_{k+1}{\downarrow_{x_{k+1}}}(W_k \cdot b_{k+1}[x_{k+1}^{=}]))^*$, where the name $x_j$
 is the number $j$. The $k$th pair of letters opens a binding and closes it with an equality test,
 around the entire previous witness. -/
