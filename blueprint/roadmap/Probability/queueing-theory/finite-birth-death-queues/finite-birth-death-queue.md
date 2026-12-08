@@ -85,14 +85,12 @@ The upward rate holds because the minimum of $N-n$ independent exponential clock
 - No ratio such as $\lambda/\mu$ enters the definition. Where later results use $\rho=\lambda/\mu$, the denominator is nonzero because $\mu>0$.
 - The two models differ only in the upward rate. Model 1 has the constant rate $\lambda$, cut to $0$ by capacity at $n=K$. Model 2 has the rate $(N-n)\lambda$, which falls linearly to $0$ at $n=N$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md): the external clock counts every attempted arrival, including an attempt rejected at capacity.
 - [Rate matrix](../../markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
