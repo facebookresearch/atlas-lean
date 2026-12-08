@@ -14,7 +14,7 @@ public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.ToList
 /-!
 # Braun-tree-to-list regression tests
 
-Concrete `bleft` / `bright` / `bvalue` / `isNonLeaf` /
+Concrete `BinaryTree.left` / `BinaryTree.right` / `bvalue` / `isNonLeaf` /
 `list_fast_rec` / `list_fast` / `Tlist_fast_rec` cases, and
 restatements of the unfolding equations, Theorem 11.8, the
 `list_fast` corollary, and Theorem 11.9.
@@ -44,12 +44,12 @@ private def t1 : BinaryTree Nat := Node Leaf 1 Leaf
 /-- The empty tree, as a list element. -/
 private def tLeaf : BinaryTree Nat := Leaf
 
-example : bleft t3 = Node Leaf 2 Leaf := by decide
-example : bright t3 = Node Leaf 3 Leaf := by decide
+example : BinaryTree.left t3 = Node Leaf 2 Leaf := by decide
+example : BinaryTree.right t3 = Node Leaf 3 Leaf := by decide
 example : bvalue t3 = some 1 := by decide
 example : bvalue (Leaf : BinaryTree Nat) = none := by decide
-example : bleft (Leaf : BinaryTree Nat) = Leaf := by decide
-example : bright (Leaf : BinaryTree Nat) = Leaf := by decide
+example : BinaryTree.left (Leaf : BinaryTree Nat) = Leaf := by decide
+example : BinaryTree.right (Leaf : BinaryTree Nat) = Leaf := by decide
 
 example : isNonLeaf t3 = true := by decide
 example : isNonLeaf (Leaf : BinaryTree Nat) = false := by decide
@@ -76,8 +76,8 @@ example {α : Type u} {t : BinaryTree α} : isNonLeaf t = true ↔ t ≠ Leaf :=
 example {α : Type u} (ts : List (BinaryTree α)) :
     list_fast_rec ts = if (ts.filter isNonLeaf).isEmpty then []
       else (ts.filter isNonLeaf).filterMap bvalue ++
-        list_fast_rec ((ts.filter isNonLeaf).map bleft ++
-          (ts.filter isNonLeaf).map bright) :=
+        list_fast_rec ((ts.filter isNonLeaf).map BinaryTree.left ++
+          (ts.filter isNonLeaf).map BinaryTree.right) :=
   list_fast_rec_eq ts
 
 /-- Theorem 11.8: breadth-first traversal of a level of Braun trees. -/
@@ -95,8 +95,8 @@ example {α : Type u} {t : BinaryTree α} (h : braun t) : list_fast t = list t :
 example {α : Type u} (ts : List (BinaryTree α)) :
     Tlist_fast_rec ts = (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
       else 5 * ((ts.filter isNonLeaf).length + 1) +
-        Tlist_fast_rec ((ts.filter isNonLeaf).map bleft
-          ++ (ts.filter isNonLeaf).map bright))) + 1 :=
+        Tlist_fast_rec ((ts.filter isNonLeaf).map BinaryTree.left
+          ++ (ts.filter isNonLeaf).map BinaryTree.right))) + 1 :=
   Tlist_fast_rec_eq ts
 
 /-- Theorem 11.9: `list_fast_rec` runs in linear time in the total numNodes. -/
