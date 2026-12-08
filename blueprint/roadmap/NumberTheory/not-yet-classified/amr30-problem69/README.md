@@ -1,4 +1,4 @@
 # AMR30 Problem69
 
 - [Conjecture](conjecture.md)
-- [Conjecture holds](conjecture-holds.md)
+- [Vinogradov's bound on the least quadratic non-residue (AMR 30, Problem 69), as a statement](conjecture-holds.md)
