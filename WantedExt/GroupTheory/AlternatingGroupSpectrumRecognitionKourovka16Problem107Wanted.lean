@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.AlternatingGroupSpectrumRecognitionKourovka16Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.107 (W. J.
-Shi). UnsolvedMath record UM-00701298 (`KOU-16.107`), dataset ulamai/UnsolvedMath v1.8.0.
+Shi). UnsolvedMath record UM-00701298 (`KOU-16.107`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Aₙ` is Mathlib's `alternatingGroup (Fin n)` and the spectrum is the set of element orders; "almost
 every" means "for all sufficiently large `n`", as the problem states.
