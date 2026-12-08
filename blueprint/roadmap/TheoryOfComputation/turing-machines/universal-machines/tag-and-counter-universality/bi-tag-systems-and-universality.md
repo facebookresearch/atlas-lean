@@ -1,6 +1,6 @@
 # Deterministic bi-tag systems and polynomial-time universality
 
-A Neary–Woods bi-tag system is a deterministic rewriting system over disjoint alphabets $A$ and $E$ with productions $P(a) = a$ and $P(e, a) \in A E \cup A A E$ (halting on $e_h \in E$), simulating single-tape Turing machines in $O(t^6)$ time.
+A Neary–Woods bi-tag system is a deterministic rewriting system over disjoint alphabets $A$ and $E$ with productions $P(a) = a$ and $P(e, a) \in A E \cup A A E$ (halting on $e_h \in E$), simulating single-tape Turing machines in $O(t^3)$ time.
 
 **Definition (Neary–Woods, Definition 1).** A *bi-tag system* is a tuple $B = (A, E, e_h, P)$ where:
 
@@ -16,7 +16,7 @@ A *configuration* (dataword) of $B$ is a finite word $W \in A^* (A E \cup E A) A
 - if $W = e a W'$ with $e \in E \setminus \{e_h\}$ and $a \in A$, then $W$ rewrites to $W' P(e, a)$;
 - if $W = e_h a W'$, the system halts.
 
-Neary and Woods proved that deterministic bi-tag systems simulate arbitrary deterministic single-tape Turing machines running in time $t$ in polynomial time $O(t^6)$ (by simulating cyclic tag systems), while their single-symbol rotation rule $P(a) = a$ and length-$2$ context-sensitive rule $P(e, a) \in A E \cup A A E$ allow compact direct interpretation by small universal Turing machines.
+Neary and Woods proved that deterministic bi-tag systems simulate arbitrary deterministic single-tape Turing machines running in time $t$ in time $O(t^3)$ and space $O(t)$ (via clockwise Turing machines), while their single-symbol rotation rule $P(a) = a$ and length-$2$ context-sensitive rule $P(e, a) \in A E \cup A A E$ allow compact direct interpretation by small universal Turing machines.
 
 ## Depends on
 
@@ -29,5 +29,5 @@ Neary and Woods proved that deterministic bi-tag systems simulate arbitrary dete
 
 ## Sources
 
-- T. Neary and D. Woods, "Four small universal Turing machines", *Fundamenta Informaticae* 91(1):123–144, 2009, [doi:10.3233/FI-2009-0036](https://doi.org/10.3233/FI-2009-0036) (Section 2, Definition 1 and Theorem 1: bi-tag systems and $O(t^6)$ polynomial-time universality).
+- T. Neary and D. Woods, "Four small universal Turing machines", *Fundamenta Informaticae* 91(1):123–144, 2009, [doi:10.3233/FI-2009-0036](https://doi.org/10.3233/FI-2009-0036) (Section 2, Definitions 2.2–2.3 and Theorem 2.1: bi-tag systems simulate Turing machines in time $O(t^3)$).
 - D. Woods and T. Neary, "The complexity of small universal Turing machines: a survey", *Theoretical Computer Science* 410(4–5):443–450, 2009, [doi:10.1016/j.tcs.2008.09.051](https://doi.org/10.1016/j.tcs.2008.09.051) (Section 2: bi-tag systems).
