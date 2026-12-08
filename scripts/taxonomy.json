@@ -28003,6 +28003,7 @@
   "WantedExt/GameTheory/OptimisticHedgeWanted": {"to": "GameTheory/noncooperative-games", "title": "Adaptive heuristics"},
   "WantedExt/GameTheory/OrdinalSinglePeakedRuleWanted": {"to": "GameTheory/social-choice", "title": "Strategy-Proofness on Single-Peaked Domains"},
   "WantedExt/GameTheory/PAVMarginalContributionsWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion", "folder": "proportional-representation-and-distortion"},
+  "WantedExt/GameTheory/PartialEFXAllocationWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/PenultsOfTakWanted": {"to": "GameTheory/combinatorial-games", "title": "Impartial placement games"},
   "WantedExt/GameTheory/PotentialMethodPriceOfStabilityWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
