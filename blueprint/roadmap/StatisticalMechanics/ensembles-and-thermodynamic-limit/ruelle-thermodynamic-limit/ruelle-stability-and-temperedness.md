@@ -34,14 +34,6 @@ $$
 
 The hard-core potential and the Lennard-Jones potential $\Phi(x) = 4\varepsilon((\sigma/|x|)^{12} - (\sigma/|x|)^6)$ in $d = 3$ (repulsion of order $|x|^{-12}$ near $0$, attractive tail of order $|x|^{-6}$) are superstable and tempered.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Ruelle, *Statistical Mechanics: Rigorous Results*, W. A. Benjamin, 1969, Chapter 3, Definitions 3.2.1 and 3.2.2, [doi:10.1142/4090](https://doi.org/10.1142/4090).
