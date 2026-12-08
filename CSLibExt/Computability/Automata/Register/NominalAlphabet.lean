@@ -96,8 +96,8 @@ theorem wordSet_injective : Function.Injective (wordSet (α := α)) := by
   ext w
   exact congrArg (fun K => (⟨w⟩ : NomWord α) ∈ K) h |>.to_iff
 
-/-- Permuting the words of the left quotient at `v` gives the words of the left quotient at the
-permuted prefix `v.map (g • ·)`. -/
+/-- For an equivariant language `L`, permuting the words of the left quotient at `v` gives the
+words of the left quotient at the permuted prefix `v.map (g • ·)`. -/
 theorem smul_wordSet_leftQuotient {L : Language α} (hL : IsEquivariantLanguage G L) (g : G)
     (v : List α) : g • wordSet (L.leftQuotient v) = wordSet (L.leftQuotient (v.map (g • ·))) := by
   ext w
@@ -444,9 +444,11 @@ theorem NominalNFA.exists_finset_leftQuotient {Q : Type v} [MulAction (Equiv.Per
 a finitely supported input alphabet `α`, if `A` and `B` are equivariant NFAs with finitely
 supported, orbit-finite state spaces, finitely many initial states, and finitely many successors
 per state and letter, and `B` accepts the complement of `A.accepts`, then the Nerode classes of
-`A.accepts` have finitely many orbits. Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021)
-treats orbit-finite input alphabets; the extension to arbitrary nominal alphabets is derived
-here. -/
+`A.accepts` have finitely many orbits. The extension to arbitrary nominal alphabets is derived
+here.
+
+Source: B. Klin, S. Lasota and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
+Deterministic, for Data Languages* (FoSSaCS 2021), §9, p. 18 (orbit-finite input alphabets). -/
 theorem hasAtMostOrbits_nomNerodeClass (A : NominalNFA Atom α Q₁) (B : NominalNFA Atom α Q₂)
     (hB : B.accepts = A.acceptsᶜ) :
     ∃ N, HasAtMostOrbits (Equiv.Perm Atom)
@@ -532,8 +534,10 @@ finitely supported input alphabet `α`, if a language and its complement are acc
 NFAs `A` and `B` with finitely supported, orbit-finite state spaces, finitely many initial states,
 and finitely many successors per state and letter, then the language is accepted by a `DFA` whose
 state space is orbit-finite and whose initial state, transitions and acceptance are equivariant.
-Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) states this remark for orbit-finite input
-alphabets; the extension to arbitrary nominal alphabets is derived here. -/
+The extension to arbitrary nominal alphabets is derived here.
+
+Source: B. Klin, S. Lasota and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
+Deterministic, for Data Languages* (FoSSaCS 2021), §9, p. 18 (orbit-finite input alphabets). -/
 theorem exists_orbitFinite_dfa_of_nominalNFA_compl (A : NominalNFA Atom α Q₁)
     (B : NominalNFA Atom α Q₂) (hB : B.accepts = A.acceptsᶜ) :
     ∃ (Q : Type u) (_ : MulAction (Equiv.Perm Atom) Q) (D : DFA α Q),
