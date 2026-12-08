@@ -51,7 +51,10 @@ def effectNode {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (i : Fin n) (a : Fin (r i)) : ℝ :=
   (Fintype.card (State q Xᶜ) : ℝ)⁻¹ * ∑ w, K i (intervention q X x w) a
 
-/-- The product of separately marginalized node repertoires (Albantakis et al. 2019, Eq. (3)). -/
+/-- The effect repertoire of the occurrence `x` on the next-slice nodes `Y` (Albantakis et al. 2019,
+Eq. (3)): its value at the state `y` of `Y` is the product, over the nodes `i` in `Y`, of the
+single-node effect repertoires `effectNode q r K X x i (y i)` of `x` on node `i`, each taken at the
+value `y i`. -/
 def effect {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (X : Finset (Fin m)) (Y : Finset (Fin n))
     (x : State q X) (y : State r Y) : ℝ :=
@@ -71,7 +74,11 @@ def causeWeight {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (y : State r Y) (x : State q X) : ℝ :=
   ∏ i : Y, causeNode q r K X i (y i) x
 
-/-- The normalized product cause repertoire (Albantakis et al. 2019, Eq. (4)). -/
+/-- The cause repertoire of the state `y` of the next-slice nodes `Y` over the past variables `X`
+(Albantakis et al. 2019, Eq. (4)): its value at the past state `x` of `X` is
+`causeWeight q r K X Y y x` (the product, over the nodes `i` in `Y`, of the single-node cause
+repertoires `causeNode q r K X i (y i) x`) divided by the sum of `causeWeight q r K X Y y z` over
+all states `z` of `X`; when that sum is 0, the value is 0. -/
 def cause {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (X : Finset (Fin m)) (Y : Finset (Fin n))
     (y : State r Y) (x : State q X) : ℝ :=
