@@ -1,6 +1,9 @@
-# LP objective of the classical secretary problem
+# The secretary LP weights each coordinate by its arrival position divided by $n$
 
-For `x : Fin n → ℝ`, where `x i` is
-the probability that the algorithm accepts the `i`-th candidate (1-based: `i.val + 1`) and
-that candidate is the best so far, the win probability is `∑ i, ((i.val + 1) / n) * x i`,
-since accepting a best-so-far candidate at position `i` wins with probability `i / n`.
+For a real
+vector $x$ indexed by the $n$ arrivals, the objective is $\sum_{i=1}^n(i/n)x_i$, with positions
+numbered from one.
+
+## Sources
+
+- Dütting et al., *Secretaries with Advice*, arXiv:2011.06726v1, Figure 1 and equations (4)–(5), specialised to Example 1 with $z_i=i x_i$.

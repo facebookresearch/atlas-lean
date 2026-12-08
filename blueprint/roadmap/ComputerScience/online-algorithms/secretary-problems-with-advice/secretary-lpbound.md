@@ -1,6 +1,9 @@
-# LP constraint bound of the classical secretary problem
+# The secretary LP divides the remaining prefix mass by the current position
 
-The `i`-th candidate
-(1-based) is the best so far with probability `1 / i`, independently of the earlier relative
-ranks, and can be accepted only if the policy has not stopped before, giving
-`x i ≤ (1 / i) * (1 - ∑_{j < i} x j)`.
+For a real
+vector $x$ and a one-based position $1\le i\le n$, the upper-bound function is
+$b_i(x)=(1-\sum_{j=1}^{i-1}x_j)/i$.
+
+## Sources
+
+- Dütting et al., *Secretaries with Advice*, arXiv:2011.06726v1, Figure 1 and equations (4)–(5), specialised to Example 1 with $z_i=i x_i$.
