@@ -194968,6 +194968,7 @@
 "WantedExt.Physics.luminosity_distance_second_order": "ed26a8681e389bee",
 "WantedExt.Physics.machCone_of_pointSource": "5c33f725f4daae3c",
 "WantedExt.Physics.magneticDipole_vectorPotential_and_field": "f27f1eb2c5773d29",
+"WantedExt.Physics.maxwell_lorenzGauge_waveEquations": "e752efb7bccc441c",
 "WantedExt.Physics.meanAbsorbedDose": "c7c4defb3d9102e1",
 "WantedExt.Physics.mean_absorbed_dose": "9499beb23720a306",
 "WantedExt.Physics.mem_projTwistor_iff_twistorForm": "9808ef5f086bc28d",
