@@ -2,6 +2,9 @@
 
 Quantitative theory of developmental positional specification: linearized positional error, Shannon mutual information of morphogen readouts, self-enhanced nonlinear degradation robustness, and the expansion–repression mechanism for approximate scaling.
 
+- [Positional Error](positional-error.md)
+- [Positional Error eq slope](positional-error-eq-slope.md)
+- [Fixed Flux Error](fixed-flux-error.md)
 - [Positional error and optimal decay length of a morphogen gradient](positional-error-of-exponential-morphogen-gradient.md)
 - [Information-theoretic positional information of a morphogen readout](mutual-information-of-positional-information.md)
 - [Power Exponent](power-exponent.md)
