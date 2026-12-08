@@ -1,4 +1,4 @@
-# Erdős Problem 992 has a negative answer
+# Negation of Erdős Problem 992, as a statement
 
 For a sequence of integers $(x_n)_{n \ge 0}$, a real
 number $\alpha$ and a natural number $N$, let $D(N)$ be the supremum, over rationals $p, q$ with
@@ -10,8 +10,7 @@ $D(N) \le C \sqrt{N} (\log N)^{\varepsilon}$ for all sufficiently large $N$.
 
 Berkes and Philipp construct an increasing integer sequence $(n_k)$ with
 $\limsup_N \lvert \sum_{k \le N} \cos(2\pi n_k \alpha) \rvert / \sqrt{N \log N} = \infty$ for almost
-every $\alpha$; by Koksma's inequality, $D(N)$ is then not $O(\sqrt{N} (\log N)^{\varepsilon})$ for
-$\varepsilon < 1/2$.
+every $\alpha$.
 
 ## Sources
 

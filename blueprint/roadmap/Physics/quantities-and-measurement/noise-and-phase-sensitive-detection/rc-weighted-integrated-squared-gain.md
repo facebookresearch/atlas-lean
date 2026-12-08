@@ -8,15 +8,7 @@ $$
 G(R,C,g)=\int_0^\infty \frac{g(f)^2}{1+(2\pi fRC)^2}\,df.
 $$
 
-The denominator accounts for the shunt once; it must not already be included in $g$. Since $RC$ is a time, $2\pi fRC$ is dimensionless and $G$ is in hertz. A gain of two multiplies the integrand by four relative to a gain of one over the same band. This definition does not identify a sampled calibration curve with the true gain.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+The denominator accounts for the shunt once; it must not already be included in $g$. Express $G$ in hertz. This definition does not identify a sampled calibration curve with the true gain.
 
 ## Sources
 

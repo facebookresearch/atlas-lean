@@ -1,10 +1,10 @@
 # Additive combinatorial contracts
 
-- [Model](model.md)
+- [Normalized additive binary technology on elementary actions](model.md)
 - [Success](success.md)
 - [Cost](cost.md)
 - [Agent Utility](agent-utility.md)
-- [Profit](profit.md)
+- [Principal's profit in the additive contract model](profit.md)
 - [Best Response](best-response.md)
 - [Selected](selected.md)
 - [Threshold Reply](threshold-reply.md)
