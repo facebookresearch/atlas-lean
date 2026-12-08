@@ -1199,9 +1199,9 @@ def parse_place(value: str) -> tuple[str, str, str | None]:
     """The module, field and topic title a `Place:` line gives: `<module> -> <field>`, and ` | <topic title>` after
     them when it names the topic; ValueError if it is anything else. The module is written as scripts/taxonomy.json
     keys it, a path of Lean identifiers without `.lean`, and the field as `<subject>/<field>` or
-    `<subject>/<field>/<subfield>`. A title is one line of at most TITLE_LIMIT printable characters, none of UNSAFE,
-    with no address (`://`), which GitHub would read as a reference, and no math the site would not show as such
-    (math_findings), as the folder pages show it.
+    `<subject>/<field>/<subfield>`, a subfield at any depth. A title is one line of at most TITLE_LIMIT printable
+    characters, none of UNSAFE, with no address (`://`), which GitHub would read as a reference, and no math the site
+    would not show as such (math_findings), as the folder pages show it.
     The error never repeats the line's text, which is untrusted."""
     match = PLACE_VALUE.fullmatch(value)
     if not match:
@@ -1229,13 +1229,10 @@ def default_title(head: str, module: str) -> str:
 
 
 def fields_of(taxonomy: dict) -> set[str]:
-    """Every place a module may go: each subject's fields and subfields, as `<subject>/<field>[/<subfield>]`."""
-    found = set()
-    for subject, entry in taxonomy["subjects"].items():
-        for spec in entry.get("fields", []):
-            found.add(f"{subject}/{spec['slug']}")
-            found.update(f"{subject}/{spec['slug']}/{sub['slug']}" for sub in spec.get("subfields", []))
-    return found
+    """Every place a module may go: each subject's fields and subfields, at any depth, as
+    `<subject>/<field>[/<subfield>...]`."""
+    return {f"{subject}/{path}" for subject, entry in taxonomy["subjects"].items()
+            for path, _ in wiki.taxonomy_folders(entry.get("fields", []))}
 
 
 def placement_of(module: str, placements: dict) -> dict | None:
