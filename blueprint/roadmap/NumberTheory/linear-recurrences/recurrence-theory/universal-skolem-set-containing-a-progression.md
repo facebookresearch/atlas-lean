@@ -13,6 +13,10 @@ It is rational with an integer-coefficient denominator of constant term $1$. Its
 - [Skolem sets and universal Skolem sets](universal-skolem-set-definition.md)
 - [The Skolem problem](the-skolem-problem.md)
 
+## Proof depends on
+
+Its proof uses the inputs listed under Expansion.
+
 ## Expansion
 
 Derive the rational generating function of $u$ by multiplying the recurrence by powers of $z$ and matching coefficients. Clear the denominators in the displayed function, choose an order at least their degree and strictly above the numerator degree, and extract an integer recurrence and finite initial data for $v$. Apply the decision procedure for the fixed set $S$. No effective procedure to find $a,d$ from a description of $S$ is required: the progression parameters are fixed.

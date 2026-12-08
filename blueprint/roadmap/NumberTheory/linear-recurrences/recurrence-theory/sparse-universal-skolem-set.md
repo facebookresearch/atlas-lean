@@ -7,6 +7,10 @@ Set $s_0=1$. For integers $n\ge1$ define $f(n)=\lfloor\sqrt{\log n}\rfloor$ and 
 - [Skolem sets and universal Skolem sets](universal-skolem-set-definition.md)
 - [Density of a set](../../additive-number-theory/natural-and-logarithmic-density/has-density.md)
 
+## Proof depends on
+
+Its proof uses the inputs listed under Expansion.
+
 ## Expansion
 
 Show $f(n)<n$ so the recursion is well-founded, and bound the counting function by the factorial estimate. Since $s_n\ge n!\ge2^{n-1}$ for $n\ge1$, the number of elements at most $N$ is $O(1+\log N)$, which implies density zero. For universality, isolate the effective zero test on precisely this sparse set as proved in the cited LICS paper; sparsity or the factorial bound alone does not yield decidability on the set.
