@@ -62,7 +62,11 @@ def terminalsConnected {V E : Type*} (edge : E → V × V) (F I J : Finset V)
   ∃ x y : UnpinnedVertex V F, x.val ∈ I ∧ y.val ∈ J ∧
     openConnectivity edge F I J ω (Quotient.mk _ x) (Quotient.mk _ y)
 
-/-- The quantities specified by the pinned Ising and contracted FK definitions. -/
+/-- A record of five quantities, which this structure leaves unconstrained: a weight `gibbsWeight`
+on spin configurations of `V`; a value `conditional` for each partial spin prescription
+`V → Option Bool` and each set of spin configurations; a weight `fkWeight` on configurations of
+the retained labels `RetainedLabel edge F`; a value `fkProbability` for each set of such
+configurations; and a real number `terminalProbability`. -/
 structure PinnedIsingFKData {V E : Type*} (edge : E → V × V) (F I J : Finset V) where
   gibbsWeight : StatMech.ConfigSpace V → ℝ
   conditional : (V → Option Bool) → Set (StatMech.ConfigSpace V) → ℝ
@@ -86,7 +90,10 @@ No common pinned site is wired into the contracted graph.
 
 Source: *Pinned Ising conditionals and the contracted FK law*, ATLAS planned page, and
 `ComparatorChallenges/BufferedIsing.lean`, lines 11–90:
-https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BufferedIsing.lean#L11-L90 -/
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BufferedIsing.lean#L11-L90
+That file defines these quantities for nonnegative couplings only; there the only conditional
+law is that of the spins on `I` given the spins on `J` and `F`, and the only FK probability is
+the terminal connection probability. -/
 def_wanted pinnedIsing_contractedFK
     {V E : Type*} [Fintype V] [Fintype E]
     (edge : E → V × V) (loopless : ∀ e, (edge e).1 ≠ (edge e).2)
