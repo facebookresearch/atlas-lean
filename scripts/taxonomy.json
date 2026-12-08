@@ -2418,7 +2418,6 @@
   "WantedExt/Logic/SumOfSquaresCertificateWanted": {"to": "Logic/proof-theory", "title": "Algebraic and semialgebraic proof systems"},
   "WantedExt/Logic/SumsOfSquaresProofSystemWanted": {"to": "Logic/proof-theory", "title": "Algebraic and semialgebraic proof systems"},
   "WantedExt/Logic/SupportedModelsWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
-  "WantedExt/Logic/TableauSatisfiabilityWanted": {"to": "Logic/propositional-logic", "title": "Semantic tableaux"},
   "WantedExt/Logic/TermRewritingSystemsWanted": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
   "WantedExt/Logic/TreeIterationEqualLevelWanted": {"to": "Logic/model-theory", "title": "Undecidable theories"},
   "WantedExt/Logic/UnitResolutionSATStatesWanted": {"to": "Logic/propositional-logic/sat-solving", "title": "Unit resolution and SAT-solver states"},

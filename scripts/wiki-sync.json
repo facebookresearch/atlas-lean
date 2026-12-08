@@ -48405,7 +48405,6 @@
 "Cslib.Logic.PL.Tableau.propositionalTableau": "e176684f876ae4ef",
 "Cslib.Logic.PL.Tableau.propositionalTableau_rule_eq_none_iff": "2f3f7cd95762b0b7",
 "Cslib.Logic.PL.Tableau.propositionalTableau_rule_eq_some_iff": "0dba6b36706fdb6e",
-"Cslib.Logic.PL.Tableau.satisfiable_iff_exists_satisfiable_branch": "5019c8677105c0e9",
 "Cslib.Logic.PolyadicCounting.FiniteSat": "e578d5eeb68426f8",
 "Cslib.Logic.PolyadicCounting.FiniteValidSentence": "cb251dd75e5336d0",
 "Cslib.Logic.PolyadicCounting.Formula": "f83d673332164f35",
