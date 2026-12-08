@@ -33,7 +33,7 @@ the definition, see 17.57.)
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.48 (S. Kohl). UnsolvedMath record
-UM-00701477 (`KOU-18.48`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701477 (`KOU-18.48`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Kourovka 17.57: for `0 ≤ r < m` let `r(m) = {r + k m | k ∈ ℤ}`; for disjoint `r₁(m₁)`, `r₂(m₂)` the
 class transposition `τ_{r₁(m₁), r₂(m₂)}` interchanges `r₁ + k m₁` and `r₂ + k m₂` for each `k ∈ ℤ`

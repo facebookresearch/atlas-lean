@@ -27,7 +27,7 @@ namespace MathlibExt.NumberTheory.ShiftedZetaMomentsAMR117Problem0006Wanted
 /-!
 Source: A. Hamieh, H. Kadiri, G. Martin, N. Ng (eds.), Moments of L-functions Problem List,
 arXiv:2405.17800 (2024), Moments of the Riemann zeta function, Problem 5 (N. Ng). UnsolvedMath
-record UM-00800158 (`AMR-117-0006`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00800158 (`AMR-117-0006`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The list records that Michael Curran solved the problem. The target is Curran's theorem in the form
 he proves it: under the Riemann hypothesis, for `βₖ ≥ 0` and all shifts with `|αₖ| ≤ T/2`, the

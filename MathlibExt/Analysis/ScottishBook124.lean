@@ -299,27 +299,28 @@ private theorem primitive_eq_zero {y f : ℝ → ℝ} {b : ℝ} (hb : b ∈ Icc 
   exact le_trans (mul_le_mul_of_nonneg_left hs (norm_nonneg _)) h
 
 /--
-**The Volterra-form sub-conjecture of Scottish Book Problem 124 holds.** For every continuous
-function $f : \mathbb{R} \to \mathbb{R}$ with $f(0) \ne 0$ and every function
+**Problem 124 of the Scottish Book in Volterra form, as a statement.** The statement that for every
+continuous function $f : \mathbb{R} \to \mathbb{R}$ with $f(0) \ne 0$ and every function
 $y : \mathbb{R} \to \mathbb{R}$ that is Lebesgue integrable on $[0, 1]$, if
 $\int_0^x y(t) f(x - t)\,dt = 0$ for every $x \in [0, 1]$, then $y = 0$ almost everywhere on
 $[0, 1]$.
 
-Source: Józef Marcinkiewicz, Problem 124 of the Scottish Book;
-typescript PDF p.58, printed p.55.
-TYPESCRIPT TYPO, CORRECTED (Phase 5): the typescript prints the
-equation as `∫₀¹ y(t) f(x-t) dt = 0`, but the intended upper limit
-is `x` (Volterra form). The literal `∫₀¹` reading is false: `f ≡ 1`,
-`y(t) = t - 1/2` is a nonzero solution. Only the Volterra `∫₀ˣ`
-reading is filed here.
-Positive by the local Titchmarsh convolution theorem: E. C.
-Titchmarsh, "The zeros of certain integral functions", Proc. London
-Math. Soc. s2-25 (1926), 283–302, DOI 10.1112/plms/s2-25.1.283.
-Sketch: Titchmarsh gives `λ, μ ≥ 0` with `λ + μ ≥ 1` such that
-`y = 0` a.e. on `(0, λ)` and `f = 0` a.e. on `(0, μ)`. Continuity
-of `f` at `0` with `f 0 ≠ 0` forces `μ = 0` (otherwise `f` would be
-a.e. zero on a positive-measure initial interval while being nonzero
-near `0`), so `λ ≥ 1` and `y = 0` a.e. on `[0, 1]`.
+Kuznetsov (arXiv:1910.03480v2, p. 2) reports the problem as posed, citing Mauldin's edition of the
+Scottish Book (pp. 211–212): Marcinkiewicz "posed his own problem; it concerns the uniqueness of
+solution for the integral equation $\int_{0}^{1} y(t)f(x-t)dt = 0$, $x \in [0, 1]$; he conjectured
+that if $f(0) \neq 0$ and $f$ is continuous, then this equation has only the trivial solution
+$y \equiv 0$".
+
+The upper limit $x$ in place of the posed upper limit $1$, and the integrability of $y$ on $[0, 1]$
+(the posed text names no class for $y$), are our reading. Lean checks, in
+`MathlibExtTest/Analysis/ScottishBook124.lean`, that $\int_0^1 (t - 1/2) \cdot 1\,dt = 0$, so that
+$f \equiv 1$ and the nonzero function $y(t) = t - 1/2$ satisfy the equation with the posed upper
+limit $1$, and that they do not satisfy it with upper limit $x$ for every $x \in [0, 1]$.
+
+Source: J. Marcinkiewicz, Problem 124 of the Scottish Book, typescript PDF p. 58, printed p. 55; R.
+D. Mauldin (ed.), The Scottish Book. Mathematics from the Scottish Café, Birkhäuser, Boston, 1981,
+pp. 211–212, as reported in N. Kuznetsov, The legacy of Józef Marcinkiewicz: four hallmarks of
+genius, arXiv:1910.03480v2 (24 January 2020), p. 2, https://arxiv.org/abs/1910.03480v2.
 -/
 theorem marcinkiewicz124_holds : ScottishBookProblem124Claim := by
   intro f hf hf0 y hy hzero

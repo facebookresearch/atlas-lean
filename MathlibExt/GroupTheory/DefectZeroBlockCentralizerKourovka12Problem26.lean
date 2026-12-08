@@ -36,8 +36,9 @@ From `WantedExt/GroupTheory/DefectZeroBlockCentralizerKourovka12Problem26Wanted.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.26 (Shi
-Shengming; Jiping Zhang). UnsolvedMath record UM-00700845 (`KOU-12.26`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Shengming; Jiping Zhang). UnsolvedMath record UM-00700845 (`KOU-12.26`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 A `p`-block of defect zero is encoded by its unique irreducible complex character `χ`, which is
 characterized by `|G|ₚ ∣ χ(1)` (Brauer): `G` has one exactly when some irreducible complex

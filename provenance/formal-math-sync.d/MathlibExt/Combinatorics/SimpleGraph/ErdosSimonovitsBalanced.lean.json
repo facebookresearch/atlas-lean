@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/ErdosSimonovitsBalanced.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b8d7f8d60b313df4399085f74f4a81afbb355a0453cfe383b0c16de0f0ff4b45", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: moved from WantedExt/GraphTheory/ErdosProblem1077Wanted.lean when the balanced subgraph claim was refuted, preserving names and statements. Also: quote the problem as erdosproblems.com/1077 poses it, credit the site's complete-bipartite remark and the pinned plby disproof, and drop the migration line. State the claim's docstring as a neutral statement. Describe the witness the proof uses. Give the proved or refuted declaration a status-free bold title. Also: a derivation is kept out of the docstring. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}

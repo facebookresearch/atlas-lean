@@ -22,6 +22,9 @@ The construction uses the reciprocal factors in the examples of Alon, Ruzsa and 
 For each label `p` it joins two arithmetic progressions scaled by `1/p` and `p`,
 clearing all denominators by a common factorial. The products are independent of the label,
 while the sums for a fixed label belong to a short arithmetic progression.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `EP-808`), CC BY 4.0.
 -/
 
 @[expose] public section

@@ -33,7 +33,8 @@ showed. Every number that forces a `k`-term wave is at least `k³ / 32768` once 
 `k³` forces a `k`-term wave for every `k ≥ 1`.
 
 Source: T. F. Bloom, Erdős Problems, Problem #781, https://www.erdosproblems.com/781 (status
-DISPROVED). UnsolvedMath record UM-30007031 (`EP-781`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007031 (`EP-781`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `ForcesMonochromaticWave k n` says `f(k) ≤ n`; it is monotone in `n`, so `f(k) = k² - k + 1` is
 'forced at `k² - k + 1` and not at `k² - k`', and `f(k) ≍ k³` is stated through the same predicate

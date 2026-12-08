@@ -35,7 +35,7 @@ namespace MathlibExt.GroupTheory.AmenableLargeGrowthRateKourovka15Problem4Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.4 (P. de la
-Harpe). UnsolvedMath record UM-00701092 (`KOU-15.4`), dataset ulamai/UnsolvedMath v1.8.0.
+Harpe). UnsolvedMath record UM-00701092 (`KOU-15.4`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `ω(Γ, S) = limsup β_S(n)^(1/n)`, where `β_S(n)` counts the products of at most `n` elements of `S ∪
 S⁻¹` (14.7), and `S` is an injective family of `k` generators. The source asks, for each `k ≥ 2`,

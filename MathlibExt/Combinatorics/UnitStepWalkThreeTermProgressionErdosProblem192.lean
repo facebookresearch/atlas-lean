@@ -34,7 +34,7 @@ namespace MathlibExt.Combinatorics.UnitStepWalkThreeTermProgressionErdosProblem1
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #192, https://www.erdosproblems.com/192 (status SOLVED
-(LEAN)). UnsolvedMath record UM-30006758 (`EP-192`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006758 (`EP-192`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Points of `ℝ^d` are functions `Fin d → ℝ`, a step is `Pi.single j 1`, and a three-term progression
 is `x, y, z` among the points with `x ≠ y` and `x + z = 2 y` (points of the walk are distinct since

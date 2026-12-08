@@ -638,3 +638,46 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 - [Three regimes of the clone size mean and variance](clone-moments-regimes.md)
 - [Hypergeometric limit law for exponential-type growth](tendsto-clone-pmf-hypergeometric.md)
 - [Power-law tail of the limiting clone size law](tendsto-rpow-mul-limit-mass.md)
+
+## Site frequency spectrum of an exponentially growing population
+
+- [Beta integral at integer exponents (Lemma 2.1)](integral-pow-mul-one-sub-pow.md)
+- [Level decomposition of an expected mutation count](lintegral-tsum-levels.md)
+- [Mean of the number of mutations during one level (Eq. (24))](has-sum-level-count.md)
+- [Upper tail of a level fraction](conditional-fraction-law-ioi.md)
+- [Population site frequency spectrum of the level model (Theorem 1)](lintegral-level-spectrum.md)
+- [Sum of the level sampling probabilities (proof of Theorem 2, `2 ≤ m < n`)](tsum-lintegral-bernstein-polynomial.md)
+- [Expected sample spectrum of the level model, expectation form (proof of Theorem 2, `2 ≤ m < n`)](lintegral-level-sample-spectrum.md)
+- [Singleton probability at one level (Theorem 3)](lintegral-bernstein-polynomial-one.md)
+- [Truncated singleton sum](singleton-sum.md)
+- [Expected singletons of the level model up to a level (Theorem 3)](lintegral-level-singletons.md)
+- [Closed form of the truncated singleton sum](singleton-sum-eq.md)
+- [Singleton sum grows like `n log M` (Theorem 3)](tendsto-singleton-sum-div-log.md)
+- [Time change for an exponentially declining population size (Section 3)](cum-rate-exp-size.md)
+- [Lower bound on the mean first coalescence time (Eq. (31))](le-first-coal-mean-exp-size.md)
+- [Clock noise](clock-noise.md)
+- [Mutation noise](mutation-noise.md)
+- [Law of the mutation noise](mutation-noise-law.md)
+- [Mutation times](mutation-time-3.md)
+- [Mutations that have arisen by a time](mutated-by.md)
+- [Mutations exceeding a frequency](above-count.md)
+- [Persistence](persists.md)
+- [Cells with an infinite line of descent](immortal-count.md)
+- [Sample spectrum given the cell tree](sample-count.md)
+
+## Discrete-time Yule process with Poisson mutations
+
+- [Choice histories of the discrete-time Yule process](choice-history.md)
+- [One division step](divide.md)
+- [Cell lineages of the discrete-time Yule process](lineage.md)
+- [Division distribution](division-count.md)
+- [Mutational burden of a lineage](burden.md)
+- [Mutational burden distribution](burden-count.md)
+- [Probabilistic model of the discrete-time Yule process with mutations](is-yule-model.md)
+- [First-order birth–death division formula](first-order-division.md)
+
+## Limit theorems for neutral mutations in an exponentially growing population
+
+- [Fraction of cells with an infinite line of descent (Eq. (2))](tendsto-immortal-fraction.md)
+- [Population site frequency spectrum (Theorem 1)](tendsto-lintegral-above-count.md)
+- [Singletons in a sample of the exponentially growing coalescent (Theorem 2, `m = 1`)](tendsto-variable-sfs-exp-size-div-log.md)

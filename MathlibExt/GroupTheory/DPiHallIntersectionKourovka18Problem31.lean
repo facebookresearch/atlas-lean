@@ -73,8 +73,9 @@ namespace MathlibExt.GroupTheory.DPiHallIntersectionKourovka18Problem31Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.31 (E. P.
-Vdovin, D. O. Revin). UnsolvedMath record UM-00701460 (`KOU-18.31`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Vdovin, D. O. Revin). UnsolvedMath record UM-00701460 (`KOU-18.31`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 A finite group is a `D_π`-group if any two of its maximal `π`-subgroups are conjugate (Kourovka
 Archive 3.62). A `π`-subgroup has order whose prime divisors lie in `π`; a Hall `π`-subgroup is a
