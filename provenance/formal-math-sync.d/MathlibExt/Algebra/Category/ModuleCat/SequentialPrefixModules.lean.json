@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/SequentialPrefixModules.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "c9c4af77177892aed24f3ba600c4eb9172d876508d4f752bde504a33c8879858",
+      "rationale": "Construct the actual finite-prefix tower, original restriction maps, literal zero-padding sections and canonical coordinate limit cone."
+    }
+  ]
+}

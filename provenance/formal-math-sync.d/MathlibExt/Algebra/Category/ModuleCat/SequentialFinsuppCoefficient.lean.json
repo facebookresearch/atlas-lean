@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/SequentialFinsuppCoefficient.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d81a9b7b4db913741c9907e6fca0b506953d8257936af8ff8946f5a0d874c5e7",
+      "rationale": "Bind the original mapRange coefficient functor to the native finitely supported coproduct chart and earn exactness through CountableAB4."
+    }
+  ]
+}

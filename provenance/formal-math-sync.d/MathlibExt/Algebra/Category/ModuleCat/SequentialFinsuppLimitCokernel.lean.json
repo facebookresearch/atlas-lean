@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/SequentialFinsuppLimitCokernel.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "e05f7043c0ee503288b8c49a498bad3dd0676a6358d0fd50b6a66b26524aff82",
+      "rationale": "Identify the actual native coefficient-limit cokernel with its uniform-support quotient and prove its nonzero diagonal class."
+    }
+  ]
+}

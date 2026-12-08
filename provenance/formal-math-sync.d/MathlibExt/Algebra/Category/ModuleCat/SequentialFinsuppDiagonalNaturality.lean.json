@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/SequentialFinsuppDiagonalNaturality.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "9b8df6b8439ab3f746760cbf4a15ff871ea1b6848f84f90724250f1041bfbb41",
+      "rationale": "Earn a natural monomorphism from the original coefficient module into the native ordinary comparison cokernel."
+    }
+  ]
+}

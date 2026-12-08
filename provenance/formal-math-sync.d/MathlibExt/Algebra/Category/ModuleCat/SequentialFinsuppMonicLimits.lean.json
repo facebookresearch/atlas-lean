@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/SequentialFinsuppMonicLimits.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "526e05f9bdb9bb8541bef1d72bd95bb4d6073e39aeca7710434df739f6d73aca",
+      "rationale": "Use original monomorphic restrictions to bound all coefficient supports by stage zero and earn ordinary-limit commutation."
+    }
+  ]
+}

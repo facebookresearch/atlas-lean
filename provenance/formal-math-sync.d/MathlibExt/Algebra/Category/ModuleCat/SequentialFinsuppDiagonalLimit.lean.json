@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/SequentialFinsuppDiagonalLimit.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "30cd2d395dbb9934ee270bb20727b3d070d92e8f799e84a38a8c83b9c4fdcb87",
+      "rationale": "Earn a literal nonzero diagonal limit element with growing finite stage supports and no native comparison preimage."
+    }
+  ]
+}

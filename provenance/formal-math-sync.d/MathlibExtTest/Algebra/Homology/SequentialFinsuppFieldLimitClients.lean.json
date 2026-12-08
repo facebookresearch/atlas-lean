@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialFinsuppFieldLimitClients.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "ebd7abc56caf8412186929cbe85837b9f913cdcda5036e8a454ebe196ec9b8c6",
+      "rationale": "Import literal F2 diagonal values, nonzero ordinary and derived cokernel classes, identity/zero coefficient maps and fixed-support constant-limit controls."
+    }
+  ]
+}
