@@ -50,9 +50,10 @@ exactly for competitors equal to the filtered estimate almost surely. Error seco
 uncentered outer products, so the comparison includes the bias of an affine competitor.
 
 Sources: R. E. Kalman, *A New Approach to Linear Filtering and Prediction Problems*, Journal of
-Basic Engineering 82(1) (1960), 35–45, https://doi.org/10.1115/1.3662552; T. D. Barfoot,
-*State Estimation for Robotics*, Cambridge University Press (2017), Chapter 3, Section 3.3,
-pp. 58–70, https://doi.org/10.1017/9781316671528. -/
+Basic Engineering 82(1) (1960), 35–45, https://doi.org/10.1115/1.3662552, for linear filtering by
+orthogonal projection. For the recursion and one-step gain optimization, see T. D. Barfoot, *State
+Estimation for Robotics*, Cambridge University Press (2017), §3.3, pp. 58–70, especially equations
+(3.129)–(3.135), https://doi.org/10.1017/9781316671528. -/
 public theorem_wanted kalman_linearMMSE_optimality {Ω n r p : Type*} [MeasurableSpace Ω]
     [Fintype n] [DecidableEq n] [Fintype r] [DecidableEq r] [Fintype p] [DecidableEq p]
     (μ : Measure Ω) [IsProbabilityMeasure μ]
