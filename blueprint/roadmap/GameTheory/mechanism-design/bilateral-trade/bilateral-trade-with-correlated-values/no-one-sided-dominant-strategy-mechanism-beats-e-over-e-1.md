@@ -3,7 +3,7 @@
 In [bilateral trade with joint values](bilateral-trade-with-jointly-distributed-values.md), for $k \ge 2$ and $\varepsilon > 0$ let $\mathcal F^{k,\varepsilon}$ have buyer values in $[1, k] \cup \{k + 1\}$ with density $1/(b + \varepsilon)^2$ on $[1, k]$ and an atom $\frac{1}{k + \varepsilon} + \frac{\varepsilon}{1 + \varepsilon}$ at $k + 1$, and, given $b$, seller values with distribution
 
 $$
-\mathcal F^{k,\varepsilon}_{s \mid b}(s) = \frac{b \varepsilon / e}{b - s + \varepsilon} \ \text{ for } 0 \le s \le b \cdot \tfrac{e - 1}{e} + \varepsilon, \qquad 1 \ \text{ above}.
+\mathcal F^{k,\varepsilon}_{s \mid b}(s) = \frac{b / e}{b - s + \varepsilon} \ \text{ for } 0 \le s \le b \cdot \tfrac{e - 1}{e} + \varepsilon, \qquad 1 \ \text{ above}.
 $$
 
 Then the approximation ratio of every one-sided dominant-strategy mechanism for $\mathcal F^{k,\varepsilon}$ tends to at least $\frac{e}{e - 1}$ as $\varepsilon \to 0$ and $k \to \infty$. Hence the buyer-offering mechanism is optimal among one-sided dominant-strategy mechanisms.
