@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OddIndexSolubleFactorizationKourovka8Problem48Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2996c2f250bac199e11058a12ca3fdcdd2c4d0993b66dafef0c7fc074808e16b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "68fceebccc4e6ad44a01d47bbf19e06f84514a489f729c940406e294adf9ff68"}
+  ]
+}

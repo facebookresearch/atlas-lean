@@ -33,3 +33,5 @@ Chain homotopies, mapping cones and cylinders, the homotopy category of complexe
 - [Target projection of a homotopy cofiber in biproduct coordinates](snd-x-eq-xiso-biprod.md)
 - [Canonical cofiber descendant of a short exact cochain sequence is quasi-isomorphic](quasi-iso-desc-short-complex-up.md)
 - [Cone-composition boundary followed by a shifted descendant](mapping-cone-comp-triangle-mor-comp-desc.md)
+- [Acyclic models theorem: for functors $F, G$ from a category with models to nonnegatively graded chain complexes of abelian groups, with $F$ free and $G$ acyclic on the models, every natural transformation on $H_0$ extends to a natural chain map $F \to G$, unique up to natural chain homotopy](acyclic-models-theorem.md)
+- [Algebraic Künneth formula for chain complexes of free abelian groups: the homology of a tensor product, up to a Tor term, is the tensor product of the homologies](algebraic-kunneth-formula.md)

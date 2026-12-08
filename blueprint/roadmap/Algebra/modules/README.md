@@ -22,3 +22,5 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Opposite scalar actions for modules with commuting left actions](opposite-scalar-actions-for-modules-with-commuti/README.md)
 - [The enveloping action on the two outer tensor-power factors](the-enveloping-action-on-the-two-outer-tensor-po/README.md)
 - [A representation action has the ground scalar tower](module-end-comp-hom-is-scalar-tower.md)
+- [Quotient chain complex $C/A$ of a chain complex of $R$-modules by a subcomplex $A$: the modules $C_n/A_n$ with the boundary maps induced by $\partial$](quotient-chain-complex.md)
+- [Short exact sequence of chain complexes of $R$-modules](short-exact-sequence-chain-complexes.md)
