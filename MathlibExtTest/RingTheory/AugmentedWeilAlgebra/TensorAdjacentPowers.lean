@@ -110,4 +110,13 @@ example : K ^ 3 ≠ ⊥ := by
 
 example : K ^ 4 = ⊥ := cube.augmentationKernel_pow_succ
 
+-- The two outer left inclusions multiply to the inclusion of ε², which is zero.
+example : x * y ^ 2 * x = 0 := by
+  calc
+    x * y ^ 2 * x = (x * x) * y ^ 2 := mul_right_comm x (y ^ 2) x
+    _ = 0 := by
+      change ((epsilon ⊗ₜ[ℚ] (1 : QT.carrier)) * (epsilon ⊗ₜ[ℚ] (1 : QT.carrier))) * y ^ 2 = 0
+      rw [Algebra.TensorProduct.tmul_mul_tmul, epsilon_mul_self, _root_.TensorProduct.zero_tmul,
+        zero_mul]
+
 end AugmentedWeilAlgebraTensorAdjacentPowersTest
