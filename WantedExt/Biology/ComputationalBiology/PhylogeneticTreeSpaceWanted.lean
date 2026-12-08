@@ -29,12 +29,13 @@ is convex. Its proof passes to the limit of a Cauchy sequence, so the space is a
 here (Hadamard space); `T_n` is complete. The center of mass (Fréchet mean) is cited by the paper
 from Sturm and is not recorded.
 
-The CAT(0) inequality is stated in the form of the paper (Section 4.1): for a geodesic from `a`
-to `b` and the point `x` on it at distance `t` from `a`, the distance from `x` to any `c` is at
-most the distance between the corresponding points of the Euclidean comparison triangle, which
-by Stewart's theorem has square `((d(a, b) - t) d(a, c)² + t d(b, c)²) / d(a, b) - t (d(a, b) - t)`.
-Theorem 4.1 uses the shared CAT(0) predicate `IsCATZero` of `MathlibExt.Geometry.CATZeroSpaceSharedDefs`.
-Split compatibility is `CSLibExt.Bioinformatics.Phylogenetics.Splits.Compatible`.
+The CAT(0) inequality is stated in the form of the paper (Section 4.1): for a geodesic from `a` to
+`b` and the point `x` on it at distance `t` from `a`, the distance from `x` to any `c` is at most
+the distance between the corresponding points of the Euclidean comparison triangle, which by
+Stewart's theorem has square `((d(a, b) - t) d(a, c)² + t d(b, c)²) / d(a, b) - t (d(a, b) - t)`.
+Theorem 4.1 uses the shared CAT(0) predicate `IsCATZero` of
+`MathlibExt.Geometry.CATZeroSpaceSharedDefs`. Split compatibility is
+`CSLibExt.Bioinformatics.Phylogenetics.Splits.Compatible`.
 
 Sources: L. J. Billera, S. P. Holmes and K. Vogtmann, "Geometry of the space of phylogenetic
 trees", Advances in Applied Mathematics 27 (2001) 733–767, doi:10.1006/aama.2001.0759,

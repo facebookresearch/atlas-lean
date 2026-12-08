@@ -21,7 +21,7 @@ module
 public import MathlibExt.Geometry.CAT0
 
 /-!
-# Geodesic and CAT(0) metric spaces (Bestvina, Questions in Geometric Group Theory, Q 1.17, Q 2.18): definitions
+# Geodesic and CAT(0) metric spaces (Bestvina, Q 1.17, Q 2.18): definitions
 
 The definitions that the statements of `WantedExt.Geometry.CATZeroSpaceShared`, and of the wanted
 modules built on it, use, moved here unchanged so that their proofs can import them.
