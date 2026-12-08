@@ -17,14 +17,6 @@ $$\mathbb{E}[\tau \mid K(\tau) = N,\ K(0) = k_0] = \frac{N^2 - k_0^2}{6\lambda},
 
 which for a single labelled stem cell ($k_0 = 1$) gives $\mathbb{E}[\tau \mid K(\tau) = N,\ K(0) = 1] = (N^2 - 1) / (6\lambda)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - C. Lopez-Garcia, A. M. Klein, B. D. Simons, and D. J. Winton, "Intestinal Stem Cell Replacement Follows a Pattern of Neutral Drift", *Science* 330(6005) (2010), 822–825, Supporting Online Material. <https://doi.org/10.1126/science.1196236>
