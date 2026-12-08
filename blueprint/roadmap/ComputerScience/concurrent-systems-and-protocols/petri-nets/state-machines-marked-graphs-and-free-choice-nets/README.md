@@ -2,11 +2,6 @@
 
 Efficient structure theory for three classes of nets: liveness, boundedness and reachability in state machines and marked graphs, Genrich's theorem, and for free-choice nets clusters, allocations, both halves of Commoner's liveness theorem, S-components, Hack's boundedness theorem, the rank theorem and the complexity of liveness and reachability.
 
-- [Is Connected](is-connected.md)
-- [Is Strongly Connected](is-strongly-connected.md)
-- [Is Connected](is-connected-2.md)
-- [Is Strongly Connected of subsingleton](is-strongly-connected-of-subsingleton.md)
-- [Connected and strongly connected nets](is-strongly-connected-iff-arc-return.md)
 - [Connected and strongly connected nets](connected-and-strongly-connected-nets.md)
 - [State machines conserve the number of tokens](state-machines-conserve-tokens.md)
 - [Bounds of live state machines](bounds-of-live-state-machines.md)
