@@ -301,7 +301,7 @@ removed. Ordinary firing reachability gives exactly the same reachable encoded s
 
 Source: G. Karlebach and R. Shamir, "Minimally perturbing a gene regulatory network to avoid
 a disease phenotype: the glioma network as a test case", BMC Systems Biology 4 (2010), 15,
-Methods and Figures 1–3, https://doi.org/10.1186/1752-0509-4-15; PMCID: PMC2851584. -/
+Results, "Algorithm", and Figures 1–3, https://doi.org/10.1186/1752-0509-4-15; PMCID: PMC2851584. -/
 public theorem_wanted minimalPerturbation_spec :
     ∃ C : ℕ, 0 < C ∧
       ∀ (n : ℕ) (f : Regulation n) (L : State n → List (State n))
