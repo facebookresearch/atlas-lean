@@ -7,3 +7,4 @@ Laws and formulas of sequence models: the joint law of the hidden states and obs
 - [A two-word tagging trellis](two-word-tagging-trellis.md)
 - [Word tagging under subword tokenization](word-tagging-under-subword-tokenization/README.md)
 - [Sequential Kalman conditioning over observation histories](sequential-kalman-conditioning-over-observation/README.md)
+- [Maximum likelihood from a finite hidden Markov sequence](hidden-markov-mleconsistency/README.md)

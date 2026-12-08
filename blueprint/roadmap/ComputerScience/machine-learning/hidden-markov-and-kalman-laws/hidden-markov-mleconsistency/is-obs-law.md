@@ -1,6 +1,6 @@
 # Observation law of a finite hidden Markov model
 
-A single data record is a sequence of observable symbols; the hidden-state path is not recorded. Fix a [family](hmmfamily.md), a parameter $\theta$, and a measure $Q$ on infinite symbol sequences. For a finite word $y=(y_0,\ldots,y_n)$ let $C_y$ be the cylinder of sequences whose first $n+1$ symbols are $y$. Write $L_\theta(y)$ for the [likelihood](../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/likelihood.md) obtained by summing hidden-path weights in the [model at $\theta$](to-hmm.md).
+A single data record is a sequence of observable symbols; the hidden-state path is not recorded. Fix a [family](hmmfamily.md), a parameter $\theta$, and a measure $Q$ on infinite symbol sequences. For a finite word $y=(y_0,\ldots,y_n)$ let $C_y$ be the cylinder of sequences whose first $n+1$ symbols are $y$. Write $L_\theta(y)$ for the [likelihood](../../probabilistic-graphical-models/hidden-markov-models/likelihood.md) obtained by summing hidden-path weights in the [model at $\theta$](to-hmm.md).
 
 The observation-law condition is the following identity for **every** $n\ge0$ and every such word:
 
