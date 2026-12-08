@@ -75,7 +75,8 @@ open Domains.Biology.Ecology.RobustIsothermalTheorem
 open WantedExt.Biology.Ecology.IsothermalTheoremWanted (IsFixationFunction)
 open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation)
 open ProbabilityTheory (measure_pi_preimage_eval measure_pi_le_abs_sum_sub_integral_le
-  measure_pi_le_neg_sum_sub_integral_le sum_choose_mul_exp_le exists_pos_measure_Icc)
+  measure_pi_le_neg_sum_sub_integral_le sum_choose_mul_exp_neg_mul_mul_sub_le)
+open MeasureTheory (exists_measure_Icc_mul_pos_of_measure_Ioi_pos)
 
 variable {n : ℕ}
 
@@ -1007,7 +1008,7 @@ private theorem measure_not_good_lt (hμ0 : μ (Set.Iio 0) = 0) {C₀ c₀ : ℝ
     have e : ∀ k ∈ Ioo 0 n, (n.choose k : ℝ) * Real.exp (-(q ^ 2 * (k * (n - k)) / 2)) =
         (n.choose k : ℝ) * Real.exp (-(q ^ 2 / 2 * k * (n - k))) := fun k _ => by ring_nf
     rw [sum_congr rfl e]
-    exact sum_choose_mul_exp_le (by positivity) n h5
+    exact sum_choose_mul_exp_neg_mul_mul_sub_le (by positivity) n h5
   have h4n : (0 : ℝ) ≤ 4 * n := by positivity
   nlinarith [mul_le_mul_of_nonneg_left hi h4n]
 
@@ -1053,7 +1054,8 @@ theorem universality_normalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.
           (Measure.pi fun _ : Fin n × Fin n => μ) G := by
   classical
   -- the constants
-  obtain ⟨c₀, hc₀, hc₀pos⟩ := exists_pos_measure_Icc hμp (κ := 2) (by norm_num)
+  obtain ⟨c₀, hc₀, hc₀pos⟩ :=
+    exists_measure_Icc_mul_pos_of_measure_Ioi_pos hμp (κ := 2) (by norm_num)
   set q := (μ (Set.Ici c₀)).toReal with hqdef
   have hq : 0 < q := ENNReal.toReal_pos
     (lt_of_lt_of_le hc₀pos (measure_mono Set.Icc_subset_Ici_self)).ne' (measure_ne_top _ _)
@@ -1079,7 +1081,8 @@ theorem universality_normalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.
   have hη0 : 0 < η := lt_min (by norm_num) (by positivity)
   have hη14 : η ≤ 1 / 4 := min_le_left _ _
   have hητ : η ≤ τ / 3 := min_le_right _ _
-  obtain ⟨a, ha, hapos⟩ := exists_pos_measure_Icc hμp (κ := 1 + η) (by linarith)
+  obtain ⟨a, ha, hapos⟩ :=
+    exists_measure_Icc_mul_pos_of_measure_Ioi_pos hμp (κ := 1 + η) (by linarith)
   set m := (μ (Set.Icc a (a * (1 + η)))).toReal with hm
   have hm0 : 0 < m := ENNReal.toReal_pos hapos.ne' (measure_ne_top _ _)
   have hm1 : m ≤ 1 := by
@@ -1260,8 +1263,9 @@ for `n ≥ n₀(ν, ξ)`. The statement for every `n ≥ 1` and the existence of
 here.
 
 Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
-populations", Sci. Rep. 4 (2014) 6692, Supplementary Information, Section 4, Definition 4.1 and
-Theorem 4.2 (the version read: the Supplementary Information file of the published article). -/
+populations", Sci. Rep. 4 (2014) 6692, main text (the universality theorem, for edge weights
+normalized to sum to `1` or not) and Supplementary Information, Section 4, Definition 4.1 and
+Theorem 4.2 (the version read: the published article and its Supplementary Information file). -/
 theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.Ioi 0)) {C₀ : ℝ}
     (hC₀ : 0 < C₀)
     (htail : ∀ x > 0, μ (Set.Ioi x) ≤ ENNReal.ofReal (C₀ * Real.exp (-x ^ (1 / C₀)))) :
@@ -1275,7 +1279,8 @@ theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Se
           (Measure.pi fun _ : Fin n × Fin n => μ) G := by
   classical
   -- the constants
-  obtain ⟨c₀, hc₀, hc₀pos⟩ := exists_pos_measure_Icc hμp (κ := 2) (by norm_num)
+  obtain ⟨c₀, hc₀, hc₀pos⟩ :=
+    exists_measure_Icc_mul_pos_of_measure_Ioi_pos hμp (κ := 2) (by norm_num)
   set q := (μ (Set.Ici c₀)).toReal with hqdef
   have hq : 0 < q := ENNReal.toReal_pos
     (lt_of_lt_of_le hc₀pos (measure_mono Set.Icc_subset_Ici_self)).ne' (measure_ne_top _ _)
@@ -1301,7 +1306,8 @@ theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Se
   have hη0 : 0 < η := lt_min (by norm_num) (by positivity)
   have hη14 : η ≤ 1 / 4 := min_le_left _ _
   have hητ : η ≤ τ / 3 := min_le_right _ _
-  obtain ⟨a, ha, hapos⟩ := exists_pos_measure_Icc hμp (κ := 1 + η) (by linarith)
+  obtain ⟨a, ha, hapos⟩ :=
+    exists_measure_Icc_mul_pos_of_measure_Ioi_pos hμp (κ := 1 + η) (by linarith)
   set m := (μ (Set.Icc a (a * (1 + η)))).toReal with hm
   have hm0 : 0 < m := ENNReal.toReal_pos hapos.ne' (measure_ne_top _ _)
   have hm1 : m ≤ 1 := by
