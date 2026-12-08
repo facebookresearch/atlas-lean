@@ -25,13 +25,13 @@ $$
 
 and $(k\hat\phi_k)^2$ is maximized at $k = \pi/r_I$. So the uniform state is linearly stable whenever $\big(6C/(\pi r_I)\big)^2 < \mu\eta/\gamma$. When it is unstable, the most unstable mode $k = 2\pi l_{\max}$ predicts a pattern size of about $1/l_{\max}$.
 
-## Depends on
-
-- [Quasi-static obstacle density under strong tethers](quasi-static-obstacle-density-under-strong-tethers.md)
-
 ## Expansion
 
 Fourier transform the linearized equation $\partial_t\rho_g + c_1\partial_x\rho_g = \tfrac{\rho_0}{\zeta}\partial_x^2(\mu\rho_g + \phi * \rho_f)$, using $\widehat{M_{2\delta}} = e^{-\delta k^2}$. Substituting the second-order obstacle density, whose $\partial_t$ term moves to the left-hand side and produces the factor $1 + D(k)$, gives $\partial_t\hat\rho_g = \alpha(k)\hat\rho_g$. The denominator is positive, so stability is decided by the real part of the numerator. The order-$\gamma^2$ correction changes growth and decay rates but not the stability threshold. For purely local interactions, $\hat\phi_k$ is constant, and every parameter set is unstable at high frequencies. The non-locality of the SPP–obstacle interaction is therefore what selects a finite pattern wavelength. Direct simulations of both the macromodel and the individual-based model match the predicted number of peaks as $r_I$ varies.
+
+Statement prerequisites:
+
+- [Quasi-static obstacle density under strong tethers](quasi-static-obstacle-density-under-strong-tethers.md)
 
 ## Sources
 
