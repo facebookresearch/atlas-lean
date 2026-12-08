@@ -58,7 +58,7 @@ inductive ProgramStep {State : Type u} : Config State → Config State → Prop 
       s ∈ guard → ProgramSteps (some body, s) (none, t) →
       ProgramStep (some (.await guard body), s) (none, t)
 
-/-- Program-only finite execution, mutually inductive to allow nested await commands. -/
+/-- Program-only finite execution: finite sequences of program steps. -/
 inductive ProgramSteps {State : Type u} : Config State → Config State → Prop where
   | refl (a : Config State) : ProgramSteps a a
   | tail {a b c : Config State} :
@@ -91,7 +91,13 @@ def parallelStep {State : Type*} (a b : ParallelConfig State) : Prop :=
     a.1 = front ++ P :: back ∧ b.1 = front ++ Q :: back ∧
       ProgramStep (P, a.2) (Q, b.2)
 
-/-- Trace predicates with exact contracts for a fixed program relation and termination test. -/
+/-- The trace semantics of a program relation `step` with termination test `terminated`: environment
+steps keep the control and change the state arbitrarily; computations are nonempty lists whose
+consecutive configurations are related by `step` or an environment step; `assum pre R` holds the
+computations starting in `pre` whose environment steps lie in `R`; `comm G post` holds those whose
+`step` transitions lie in `G` and whose final configuration, if terminated, has its state in `post`;
+and `satisfies P pre R G post` holds when every computation from control `P` in `assum pre R` lies
+in `comm G post`. -/
 structure TraceModel (State Control : Type*) (step : (Control × State) → (Control × State) → Prop)
     (terminated : Control → Prop) where
   environmentStep : (Control × State) → (Control × State) → Prop
@@ -127,7 +133,8 @@ trace models for an arbitrary state type. Commands, optional-command configurati
 the least small-step program relation are fixed above; await executes its body to
 termination using program transitions only. In each model, environment steps preserve
 the command control and may change the state arbitrarily, including after termination.
-Computations are finite nonempty configuration lists. Assumptions require the initial
+Computations are finite nonempty configuration lists in which each consecutive pair is a
+program step or an environment step. Assumptions require the initial
 precondition and the rely relation on every environment transition; commitments require
 the guarantee on every program transition and the postcondition at a terminated final
 configuration. Satisfaction quantifies all initial states and all such computations.

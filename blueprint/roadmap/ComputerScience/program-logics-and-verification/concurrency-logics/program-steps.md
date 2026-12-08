@@ -1,3 +1,3 @@
 # Program Steps
 
-Program-only finite execution, mutually inductive to allow nested await commands.
+Program-only finite execution: finite sequences of program steps.
