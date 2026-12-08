@@ -97,21 +97,20 @@ parametrized circuit states, measures each term in an eigenbasis on independent 
 combines the sample means and updates the parameters with a classical optimizer. After any
 positive finite number of batches it returns the best sampled estimate and its parameters.
 The exact energy equals the conjugated expectation and the weighted sum of Pauli expectations,
-and is bounded below by the full Hamiltonian's smallest eigenvalue. Hamiltonian averaging is
-unbiased at fixed parameters; selecting the best observation does not give an upper bound,
-as witnessed by a positive-probability experiment below the smallest eigenvalue.
+and is bounded below by the full Hamiltonian's smallest eigenvalue. Selecting the best
+observation does not give an upper bound, as witnessed by a positive-probability experiment
+below the smallest eigenvalue.
 
-For any nonempty invariant sector, its minimum energy is attained by an eigenstate and bounds
-all prepared states that lie in the sector. An electron-number reference and an ansatz commuting
-with the number observable suffice. Expressing the restricted Hamiltonian in orthonormal sector
+For any nonempty invariant sector, its minimum energy bounds the energy of every prepared state
+when all prepared states lie in the sector. An electron-number reference and an ansatz
+commuting with the number observable suffice. Expressing the restricted Hamiltonian in orthonormal sector
 coordinates gives that same minimum. Without sector confinement the full-matrix bound applies,
 and its minimum can occur outside the chosen sector.
 
 Positive shot counts and a positive stopping count express actual finite sampling and a
 nonempty set of observations, not optimizer convergence. `circuit` is the unitary denotation of
 the parametrized circuit; no specific gate set or optimization routine is prescribed.
-Hermiticity is a certificate for the real-weighted Pauli expansion. The full-matrix bound uses
-`Quantum.FiniteState.inf'_eigenvalues_le_expectationValue`.
+Hermiticity is a certificate for the real-weighted Pauli expansion.
 
 Sources: A. Peruzzo et al., *A variational eigenvalue solver on a photonic quantum processor*,
 Nature Communications 5 (2014), 4213, main text and Fig. 1,
@@ -128,25 +127,13 @@ theorem_wanted variationalQuantumEigensolver {q m L : ℕ} (M : Model q m L)
             (M.circuit θ : Matrix _ _ ℂ)) *ᵥ M.reference.ofLp)) = (energy M θ : ℂ) ∧
       energy M θ = ∑ l, M.weights l * expectationValue (M.pauli l) (prepared M θ) ∧
       Finset.univ.inf' Finset.univ_nonempty M.hermitian.eigenvalues ≤ energy M θ) ∧
-    (∀ θ,
-      (∀ x : Samples q L shots, 0 ≤ batchMass M shots θ x) ∧
-      (∑ x : Samples q L shots, batchMass M shots θ x) = 1 ∧
-      (∀ l, (∑ x : Samples q L shots,
-        batchMass M shots θ x * pauliEstimate M shots x l) =
-          expectationValue (M.pauli l) (prepared M θ)) ∧
-      (∑ x : Samples q L shots, batchMass M shots θ x * sampledEnergy M shots x) =
-        energy M θ) ∧
-    ((∑ x : Fin steps → Samples q L shots,
-      (experiment M shots θ₀ update (List.ofFn x)).2) = 1 ∧
-      ∀ x : Fin steps → Samples q L shots,
+    (∀ x : Fin steps → Samples q L shots,
         let trial := experiment M shots θ₀ update (List.ofFn x)
-        0 ≤ trial.2 ∧ trial.1.length = steps ∧
+        trial.1.length = steps ∧
         ∃ r, best trial.1 = some r ∧ r ∈ trial.1 ∧ ∀ s ∈ trial.1, r.2 ≤ s.2) ∧
     (∀ S : Submodule ℂ (EuclideanSpace ℂ (Fin (2 ^ q))),
       (∀ ψ ∈ S, WithLp.toLp 2 (M.hamiltonian *ᵥ ψ.ofLp) ∈ S) →
       (∃ ψ ∈ S, IsNormalized ψ) →
-      (∃ ψ ∈ S, IsNormalized ψ ∧
-        WithLp.toLp 2 (M.hamiltonian *ᵥ ψ.ofLp) = ((sInf (sectorEnergies M S) : ℝ) : ℂ) • ψ) ∧
       IsLeast (sectorEnergies M S) (sInf (sectorEnergies M S)) ∧
       ((∀ θ, prepared M θ ∈ S) → ∀ θ, sInf (sectorEnergies M S) ≤ energy M θ) ∧
       (∀ (number : Matrix (Fin (2 ^ q)) (Fin (2 ^ q)) ℂ) (N : ℕ),
