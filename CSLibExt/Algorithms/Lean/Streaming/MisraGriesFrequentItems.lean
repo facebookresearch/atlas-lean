@@ -50,8 +50,7 @@ theorem mem_candidates_of_heavy {k : ℕ} {s : List X} {x : X} (hh : s.length < 
   rw [hz, Nat.sub_zero] at h
   omega
 
-/-- A concrete recount changes values in place mathematically: it updates the fixed list of
-candidate records and never inserts a key or stores the input prefix as a suspended function. -/
+/-- Folds over `s` and, at token `v`, adds 1 to the count of each record of `z` whose key is `v`. -/
 def recount (s : List X) (z : List (X × ℕ)) : List (X × ℕ) :=
   s.foldl (fun table v => table.map fun e => (e.1, e.2 + if e.1 = v then 1 else 0)) z
 
@@ -71,7 +70,9 @@ theorem recount_eq_count (s : List X) (z : List (X × ℕ)) :
     · simp [Function.comp_apply, ha, Nat.add_comm, Nat.add_left_comm]
     · simp [Function.comp_apply, ha, List.count_cons_of_ne (Ne.symm ha)]
 
-/-- Count the stream length together with the candidate frequencies in one traversal. -/
+/-- Folds over `s` with the step $(\ell, z) \mapsto (\ell + 1, \dots)$ at token `v`, where $\dots$
+is `z` with 1 added to the count of each record whose key is `v`: the stream length and the
+candidate frequencies are counted in one traversal. -/
 def recountWithLength (s : List X) (z : ℕ × List (X × ℕ)) : ℕ × List (X × ℕ) :=
   s.foldl (fun st v => (st.1 + 1, st.2.map fun e =>
     (e.1, e.2 + if e.1 = v then 1 else 0))) z
@@ -87,7 +88,9 @@ theorem recountWithLength_eq (s : List X) (z : ℕ × List (X × ℕ)) :
     rw [ih]
     simp [recount, Nat.add_comm, Nat.add_left_comm]
 
-/-- Items surviving the exact second-pass test; equality with the threshold is not enough. -/
+/-- The keys `x` of $\mathrm{candidates}\ k\ s$ with $m < f_x \cdot k$, with $m$ and $f_x$ counted
+in the second pass: $m$ is the stream length and $f_x$ the count of `x`, from counters initialized
+at zero. Equality with the threshold is not enough. -/
 def frequentItems (k : ℕ) (s : List X) : Finset X :=
   let st := recountWithLength s (0, (run k s).1.map fun e => (e.1, 0))
   ((st.2.filter fun e => st.1 < e.2 * k).map Prod.fst).toFinset
@@ -124,9 +127,10 @@ theorem paddedTable_fits (n m k : ℕ) :
   calc ((n + 1) * (m + 1)) ^ (k - 1) ≤ _ := Nat.pow_le_pow_left hc (k - 1)
        _ = _ := by rw [← pow_add, ← pow_mul, Nat.mul_comm]
 
-/-- The bounded fields represent the actual second-pass state. The table retains the
-candidate keys (in their first-pass order); other slots are empty and every counter on a
-retained key is its exact prefix frequency. -/
+/-- There is some padded table, with $k - 1$ slots each holding an optional key and a counter in
+$\mathrm{Fin}\,(\mathrm{seen.length} + 1)$, whose keys are exactly the candidates
+$\mathrm{candidates}\ k\ s$ and whose counter on key `x` is $\mathrm{seen.count}\ x$, for any list
+`seen`. -/
 theorem exists_paddedRecount {n k : ℕ} (s seen : List (Fin n)) :
     ∃ table : Fin (k - 1) → Option (Fin n) × Fin (seen.length + 1),
       ∀ x, (x ∈ candidates k s ↔ ∃ i, (table i).1 = some x) ∧
