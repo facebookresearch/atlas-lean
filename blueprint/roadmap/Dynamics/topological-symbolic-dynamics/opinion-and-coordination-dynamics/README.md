@@ -30,3 +30,9 @@ Discrete-time collective belief formation, bounded-confidence clustering, coordi
 - [Social and complex networks](../../../GraphTheory/social-networks/README.md)
 
 - [Susceptibility matrix](susceptibility-matrix.md)
+
+- [Confidence Neighbors](confidence-neighbors.md)
+
+- [Confidence Weights](confidence-weights.md)
+
+- [Synchronous Hegselmann–Krause bounded-confidence opinion dynamics](hegselmann-krause-opinion.md)
