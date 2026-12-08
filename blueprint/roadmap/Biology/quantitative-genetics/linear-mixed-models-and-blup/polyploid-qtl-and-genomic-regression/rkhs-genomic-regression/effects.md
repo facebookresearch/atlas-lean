@@ -1,3 +1,3 @@
-# Effects
+# Random effects and residuals of Bayesian RKHS regression
 
-Random effects and residuals `(u, ε)`.
+The pairs `(u, ε)`.

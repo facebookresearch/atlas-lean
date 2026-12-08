@@ -1,3 +1,3 @@
-# Parameters
+# Parameters of Bayesian RKHS regression
 
-Parameters `(μ, σ²_u, σ²_ε)`.
+The triples `(μ, σ²_u, σ²_ε)`.

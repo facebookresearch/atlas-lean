@@ -1,3 +1,4 @@
-# Response
+# Response of Bayesian RKHS regression
 
-Response `y = 1 μ + I u + ε`, with identity random-effect design.
+`y = 1 μ + I u + ε`, with identity random-effect
+design.

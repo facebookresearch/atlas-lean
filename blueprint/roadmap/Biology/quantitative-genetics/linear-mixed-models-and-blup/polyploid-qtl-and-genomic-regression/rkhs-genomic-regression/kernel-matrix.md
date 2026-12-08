@@ -1,3 +1,4 @@
-# Kernel Matrix
+# Kernel matrix of a sample
 
-Sampled kernel matrix for the individuals' marker vectors.
+The matrix of the values `K (x i) (x j)` of the kernel `K` at the
+individuals' marker vectors.

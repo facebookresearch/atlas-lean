@@ -1,3 +1,3 @@
-# Intercept
+# Intercept term of Bayesian RKHS regression
 
-Intercept-only mixed-model design `1 μ`.
+The intercept-only mixed-model design `1 μ`.

@@ -1,3 +1,4 @@
-# Marker Distance
+# Average squared marker distance
 
-Average squared marker distance; the model requires `p > 0`.
+For marker vectors `a` and `b`, the average
+`(∑ k, (a k - b k) ^ 2) / p` of their squared coordinate differences.
