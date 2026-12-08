@@ -1,3 +1,4 @@
 # Cardy Vacuum Action
 
-The vacuum action on an absolutely integrable test function.
+For real or complex $g$, if $t \mapsto \rho_c(t)\, g(t)$ is integrable on $(0, \infty)$, the
+value is the negative of its integral there.
