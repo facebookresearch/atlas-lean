@@ -31,12 +31,14 @@ noncomputable def squaredLoss {N M P : ℕ} (G : Matrix (Fin N) (Fin M) ℝ)
     (β : Fin M → ℝ) : ℝ :=
   ∑ i, (Y i - (G *ᵥ β) i - (C *ᵥ γ) i) ^ 2
 
-/-- One simultaneous update from phenotype, genotype and covariate cross products. -/
+/-- `β + α (s - H β - q)`: one simultaneous step with rate `α` from the cross products `s`, `H`
+and `q` (in use `GᵀY`, `GᵀG` and `GᵀCγ`). -/
 noncomputable def update {M : ℕ} (α : ℝ) (s : Fin M → ℝ)
     (H : Matrix (Fin M) (Fin M) ℝ) (q β : Fin M → ℝ) : Fin M → ℝ :=
   β + α • (s - H *ᵥ β - q)
 
-/-- The stopping count measures full simultaneous updates. -/
+/-- The `r`-fold iterate of `update α s H q` started at `βpre`, that is `r` full simultaneous
+updates. -/
 noncomputable def iterate {M : ℕ} (α : ℝ) (s : Fin M → ℝ)
     (H : Matrix (Fin M) (Fin M) ℝ) (q βpre : Fin M → ℝ) (r : ℕ) : Fin M → ℝ :=
   (update α s H q)^[r] βpre

@@ -6,13 +6,13 @@ $$\beta_j^{(r+1)} = \beta_j^{(r)} + \alpha\, G_j^\top \bigl(Y - G\beta^{(r)} - C
 
 with learning rate $\alpha$ and number of iterations chosen on a validation set (early stopping), updating within linkage-disequilibrium blocks. With summary statistics only, $G^\top Y$ is estimated from the target-population GWAS and $G^\top G$ from a reference panel of the target ancestry. Scores from several source ancestries are combined linearly, $\mathrm{PRS} = \pi\, \mathrm{PRS}_1 + (1 - \pi)\, \mathrm{PRS}_2$ with $\pi \in [0, 1]$, before or as the starting point of the update.
 
+## Depends on
+
+- [Effect-estimate model for polygenic score accuracy](prsmodel.md)
+
 ## Expansion
 
 The loss has gradient $-2 G_j^\top (Y - G\beta - C\gamma)$ in $\beta_j$ and second derivative $2 G_j^\top G_j > 0$; the step size $\alpha = 2\alpha'$ absorbs the factor $2$. Because the update only needs $G^\top Y$ and $G^\top G$, it runs on summary statistics. Early stopping keeps the estimate near the source-population effects, which acts as shrinkage toward the prior model.
-
-Statement prerequisites:
-
-- [Effect-estimate model for polygenic score accuracy](prsmodel.md)
 
 ## Sources
 
