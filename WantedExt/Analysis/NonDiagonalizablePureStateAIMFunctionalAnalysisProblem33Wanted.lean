@@ -28,8 +28,9 @@ namespace MathlibExt.Analysis.NonDiagonalizablePureStateAIMFunctionalAnalysisPro
 
 /-!
 Source: AimPL: Set theory and C* algebras, Problem 5.3, http://aimpl.org/settheorycstar/5/.
-UnsolvedMath record UM-20001474 (`AIM-FUNCTIONAL_ANALYSIS-0033`), dataset ulamai/UnsolvedMath
-v1.8.0.
+UnsolvedMath record UM-20001474 (`AIM-FUNCTIONAL_ANALYSIS-0033`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `H = ℓ²(ℕ)`. A state is a linear functional `ψ` on `B(ℓ²)` with `ψ 1 = 1` and `ψ (T* T) ≥ 0`
 (`Ell2` and `IsState` of the Kadison-Singer entry, Oberwolfach Reports 17/2011); a pure state is a
