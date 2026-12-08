@@ -10,7 +10,7 @@ exhibits the target as the $p$-completion of the source: the target is $p$-compl
 
 ## Proof sketch
 
-The comparison is the top arrow in the square of Lemma II.4.2. Its composite with evaluation at the base point of $B(\mathbb T/C_p)$ is the circle-to-$C_p$ Tate restriction of Corollary I.4.3. The finite Tate term is $p$-complete by Lemma I.2.9, so its residual homotopy fixed points are $p$-complete as well. Restrict those fixed points to the Prüfer quotient and express the latter as the limit of fixed points over the finite cyclic quotients $C_{p^n}/C_p$ for $n\geq1$. The right vertical map in the square is this restriction and limit comparison. Its bottom map is the limit of the canonical equivalences from Lemma II.4.1. Thus it remains to check the canonical restriction map $X^{t\mathbb T}\to\lim_n X^{tC_{p^n}}$ modulo $p$.
+The comparison is the top arrow in the square of Lemma II.4.2. The finite Tate term is $p$-complete by Lemma I.2.9, so its residual homotopy fixed points are $p$-complete as well. Restrict those fixed points to the Prüfer quotient and express the latter as the limit of fixed points over the finite cyclic quotients $C_{p^n}/C_p$ for $n\geq1$. The right vertical map in the square is this restriction and limit comparison. Its bottom map is the limit of the canonical equivalences from Lemma II.4.1. Thus it remains to check the canonical restriction map $X^{t\mathbb T}\to\lim_n X^{tC_{p^n}}$ modulo $p$.
 
 As in the proof of Lemma II.4.2, use the Postnikov argument of Lemma I.2.6 to reduce to a bounded spectrum, then by a finite filtration and a two-term torsion-free resolution to a torsion-free Eilenberg–Mac Lane coefficient $HM$, up to suspension. The circle action on a single coefficient group is trivial. Its circle Tate homotopy is $M$ in even degrees and zero in odd degrees; finite $C_{p^n}$-Tate has $M/p^n$ in even degrees and zero in odd degrees. Lemma I.4.4 supplies reduction modulo $p^n$ on the restriction maps. The transition maps on those quotients are surjective, and their inverse limit computes completion. This proves the required $p$-equivalence.
 
@@ -24,11 +24,12 @@ As in the proof of Lemma II.4.2, use the Postnikov argument of Lemma I.2.6 to re
 
 - [p-completeness of bounded-below cyclic Tate spectra](../../../../homotopy-theory/equivariant-homotopy-theory/tate-constructions/bounded-below-cyclic-tate-p-completeness.md)
 - [Circle and Prüfer fixed points of a bounded-below cyclic Tate input](cyclic-tate-circle-prufer-fixed-point-comparison.md)
+- [Prüfer homotopy fixed points as a limit of finite cyclic fixed points](prufer-homotopy-fixed-points-as-cyclic-limit.md)
 - [Bounded-below prime-power Tate comparison](../../../../homotopy-theory/equivariant-homotopy-theory/tate-constructions/cyclic-prime-power-comparisons/bounded-below-prime-power-tate-comparison.md)
 
 ## Expansion
 
-Use the canonical restriction maps to assemble the comparison with the inverse limit of finite Tate spectra. The construction must preserve the residual quotient-circle action. Establish the finite-subgroup homotopy fixed-point limit and the coefficient calculation used in the Postnikov reduction.
+Use the canonical restriction maps to assemble the comparison with the inverse limit of finite Tate spectra. The construction must preserve the residual quotient-circle action. Use the Prüfer fixed-point limit after identifying the quotients $C_{p^n}/C_p\cong C_{p^{n-1}}$ for $n\geq1$. Establish the coefficient calculation used in the Postnikov reduction.
 
 ## Sources
 
