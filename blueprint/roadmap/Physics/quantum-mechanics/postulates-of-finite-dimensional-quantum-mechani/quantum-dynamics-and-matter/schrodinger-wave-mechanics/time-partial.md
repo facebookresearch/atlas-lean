@@ -1,3 +1,4 @@
-# Time Partial
+# Time derivative at fixed position
 
-The time partial derivative, with the spatial coordinate fixed.
+At $(t,x)$ this is the derivative of $s\mapsto f(s,x)$ at $s=t$, or zero if that derivative
+does not exist.
