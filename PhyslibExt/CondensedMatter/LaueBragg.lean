@@ -79,15 +79,6 @@ private lemma norm_sub_eq_of_angle {θ : ℝ} {k k' : EuclideanSpace ℝ (Fin 3)
   have hr : 0 ≤ 2 * ‖k‖ * sin θ := by positivity
   exact (sq_eq_sq₀ hn hr).mp hsq
 
-open scoped RealInnerProductSpace in
-private lemma inner_sub_add_eq_zero {k k' : EuclideanSpace ℝ (Fin 3)}
-    (hkk : ‖k‖ = ‖k'‖) : ⟪k' - k, k + k'⟫ = 0 := by
-  have hexpand : ⟪k' - k, k + k'⟫ = ⟪k', k'⟫ - ⟪k, k⟫ := by
-    rw [inner_sub_left, inner_add_right, inner_add_right]
-    rw [real_inner_comm k k']
-    ring
-  rw [hexpand, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, hkk, sub_self]
-
 private lemma factor_of_ne_zero (h : Fin 3 → ℤ) (h0 : h ≠ 0) :
     ∃ (h₀ : Fin 3 → ℤ) (n : ℤ), Finset.univ.gcd h₀ = 1 ∧ 1 ≤ n ∧ h = n • h₀ := by
   have hne_univ : (Finset.univ : Finset (Fin 3)).Nonempty := ⟨0, Finset.mem_univ 0⟩
@@ -115,102 +106,34 @@ private lemma nonzero_of_gcd_eq_one (h₀ : Fin 3 → ℤ) (hgcd : Finset.univ.g
     rfl
   rw [hgcd] at hzero
   exact one_ne_zero hzero
-private lemma smul_ne_zero_of_ne_zero (n : ℤ) (h₀ : Fin 3 → ℤ) (hn : n ≠ 0)
-    (h0 : h₀ ≠ 0) : n • h₀ ≠ 0 := by
-  intro hcon
-  apply h0
-  funext i
-  have hi := congrFun hcon i
-  simp only [Pi.smul_apply, Pi.zero_apply] at hi
-  rw [smul_eq_mul] at hi
-  have hmul : n * h₀ i = 0 := hi
-  have hcases := mul_eq_zero.mp hmul
-  cases hcases with
-  | inl hln => exact absurd hln hn
-  | inr hrn => exact hrn
-open scoped RealInnerProductSpace in
-private lemma midpoint_algebra {k k' : EuclideanSpace ℝ (Fin 3)} (c : ℝ)
-    (G : EuclideanSpace ℝ (Fin 3)) (hsub : k' - k = c • G) :
-    k - (2⁻¹ : ℝ) • (k + k') = (-(2⁻¹) * c) • G := by
-  have h2 : (2 : ℝ)⁻¹ + (2 : ℝ)⁻¹ = 1 := by
-    field_simp
-    ring
-  have h1k : k = (2⁻¹ : ℝ) • k + (2⁻¹ : ℝ) • k := by
-    have h1 : (1 : ℝ) • k = k := one_smul ℝ k
-    have h2' : ((2⁻¹ : ℝ) + (2⁻¹ : ℝ)) • k = (1 : ℝ) • k := by rw [h2]
-    rw [add_smul] at h2'
-    rw [h1] at h2'
-    exact h2'.symm
-  have hmid : k - (2⁻¹ : ℝ) • (k + k') = (2⁻¹ : ℝ) • k - (2⁻¹ : ℝ) • k' := by
-    nth_rewrite 1 [h1k]
-    rw [smul_add]
-    abel
-  rw [hmid, ← smul_sub]
-  have hkk : k - k' = -(k' - k) := by abel
-  rw [hkk, hsub, smul_neg, ← smul_smul, ← neg_smul]
 open scoped RealInnerProductSpace in
 private lemma reflection_eq_of_sub_smul {k k' G : EuclideanSpace ℝ (Fin 3)} {c : ℝ}
     (hc : 0 < c) (hsub : k' - k = c • G) (hkk : ‖k‖ = ‖k'‖) :
     (ℝ ∙ G)ᗮ.reflection k = k' := by
-  have hc0 : c ≠ 0 := ne_of_gt hc
-  have hinner0 : ⟪k' - k, k + k'⟫ = 0 := inner_sub_add_eq_zero hkk
-  rw [hsub, real_inner_smul_left] at hinner0
-  have hGkk : ⟪G, k + k'⟫ = 0 := by
-    have hcases := mul_eq_zero.mp hinner0
-    cases hcases with
-    | inl hlc => exact absurd hlc hc0
-    | inr hrc => exact hrc
-  have hm_mem : (2⁻¹ : ℝ) • (k + k') ∈ (ℝ ∙ G)ᗮ := by
-    rw [Submodule.mem_orthogonal_singleton_iff_inner_right]
-    rw [real_inner_smul_right, hGkk, mul_zero]
-  have hmid_alg : k - (2⁻¹ : ℝ) • (k + k') = (-(2⁻¹) * c) • G :=
-    midpoint_algebra c G hsub
-  have hproj : (ℝ ∙ G)ᗮ.starProjection k = (2⁻¹ : ℝ) • (k + k') := by
-    apply Submodule.eq_starProjection_of_mem_of_inner_eq_zero hm_mem
-    intro w hw
-    have hGw : ⟪G, w⟫ = 0 := Submodule.mem_orthogonal_singleton_iff_inner_right.mp hw
-    have hkm : k - (2⁻¹ : ℝ) • (k + k') = (-(2⁻¹) * c) • G := hmid_alg
-    rw [hkm, real_inner_smul_left, hGw, mul_zero]
-  have hrefl : (ℝ ∙ G)ᗮ.reflection k = 2 • (2⁻¹ : ℝ) • (k + k') - k := by
-    rw [Submodule.reflection_apply, hproj]
-  rw [hrefl]
-  have h2inv : (2 : ℝ)⁻¹ + (2 : ℝ)⁻¹ = 1 := by
-    field_simp
-    ring
-  have h2smul : 2 • (2⁻¹ : ℝ) • (k + k') = k + k' := by
-    rw [two_smul, ← add_smul, h2inv, one_smul]
-  rw [h2smul]
-  abel
+  have hsub' : k - k' = (-c) • G := by
+    rw [← neg_sub k' k, hsub, neg_smul]
+  have hspan : ℝ ∙ (k - k') = ℝ ∙ G := by
+    rw [hsub', Submodule.span_singleton_smul_eq
+      (isUnit_iff_ne_zero.mpr (neg_ne_zero.mpr hc.ne'))]
+  simpa only [hspan] using (Submodule.reflection_sub hkk)
 open scoped RealInnerProductSpace in
 private lemma angle_sub_right_eq {θ : ℝ} {k k' : EuclideanSpace ℝ (Fin 3)}
     (hk : ‖k‖ = ‖k'‖) (hkpos : 0 < ‖k‖) (hθ : 2 * θ ∈ Set.Ioc 0 π)
-    (hangle : angle k k' = 2 * θ) (hne : k' ≠ k) :
+    (hangle : angle k k' = 2 * θ) :
     angle (k' - k) k' = π / 2 - θ := by
+  have hnorm_sub : ‖k' - k‖ = 2 * ‖k‖ * sin θ :=
+    norm_sub_eq_of_angle hk hθ hangle
   obtain ⟨hlo, hhi⟩ := hθ
   have hθpos : 0 < θ := by linarith
   have hpi : 0 < π := pi_pos
   have hθlt : θ < π := by linarith
   have hsin : 0 < sin θ := sin_pos_of_pos_of_lt_pi hθpos hθlt
   have hk0 : ‖k‖ ≠ 0 := ne_of_gt hkpos
-  have hk'pos : 0 < ‖k'‖ := by rw [← hk]; exact hkpos
-  have hsub0 : k' - k ≠ 0 := sub_ne_zero.mpr hne
   have hcos : cos (angle k k') * (‖k‖ * ‖k'‖) = ⟪k, k'⟫ :=
     cos_angle_mul_norm_mul_norm k k'
   rw [hangle, ← hk] at hcos
   have hinner : ⟪k, k'⟫ = cos (2 * θ) * (‖k‖ * ‖k‖) := hcos.symm
   have hcos2 : cos (2 * θ) = 1 - 2 * sin θ ^ 2 := cos_two_mul_eq_one_sub θ
-  have hnorm_sub : ‖k' - k‖ = 2 * ‖k‖ * sin θ := by
-    have hnorm : ‖k' - k‖ ^ 2 = ‖k'‖ ^ 2 - 2 * ⟪k', k⟫ + ‖k‖ ^ 2 :=
-      norm_sub_sq_real k' k
-    have hcomm : ⟪k', k⟫ = ⟪k, k'⟫ := real_inner_comm k k'
-    rw [← hk, hcomm, hinner] at hnorm
-    rw [hcos2] at hnorm
-    have hsq : ‖k' - k‖ ^ 2 = (2 * ‖k‖ * sin θ) ^ 2 := by
-      rw [hnorm]
-      ring
-    have hn : 0 ≤ ‖k' - k‖ := norm_nonneg _
-    have hr : 0 ≤ 2 * ‖k‖ * sin θ := by positivity
-    exact (sq_eq_sq₀ hn hr).mp hsq
   have hnum : ⟪k' - k, k'⟫ = 2 * ‖k‖ ^ 2 * sin θ ^ 2 := by
     have hexpand : ⟪k' - k, k'⟫ = ⟪k', k'⟫ - ⟪k, k'⟫ := by
       rw [inner_sub_left]
@@ -236,32 +159,21 @@ private lemma angle_sub_right_eq {θ : ℝ} {k k' : EuclideanSpace ℝ (Fin 3)}
 open scoped RealInnerProductSpace in
 private lemma angle_neg_left_eq {θ : ℝ} {k k' : EuclideanSpace ℝ (Fin 3)}
     (hk : ‖k‖ = ‖k'‖) (hkpos : 0 < ‖k‖) (hθ : 2 * θ ∈ Set.Ioc 0 π)
-    (hangle : angle k k' = 2 * θ) (hne : k' ≠ k) :
+    (hangle : angle k k' = 2 * θ) :
     angle (-k) (k' - k) = π / 2 - θ := by
+  have hnorm_sub : ‖k' - k‖ = 2 * ‖k‖ * sin θ :=
+    norm_sub_eq_of_angle hk hθ hangle
   obtain ⟨hlo, hhi⟩ := hθ
   have hθpos : 0 < θ := by linarith
   have hpi : 0 < π := pi_pos
   have hθlt : θ < π := by linarith
   have hsin : 0 < sin θ := sin_pos_of_pos_of_lt_pi hθpos hθlt
   have hk0 : ‖k‖ ≠ 0 := ne_of_gt hkpos
-  have hsub0 : k' - k ≠ 0 := sub_ne_zero.mpr hne
   have hcos : cos (angle k k') * (‖k‖ * ‖k'‖) = ⟪k, k'⟫ :=
     cos_angle_mul_norm_mul_norm k k'
   rw [hangle, ← hk] at hcos
   have hinner : ⟪k, k'⟫ = cos (2 * θ) * (‖k‖ * ‖k‖) := hcos.symm
   have hcos2 : cos (2 * θ) = 1 - 2 * sin θ ^ 2 := cos_two_mul_eq_one_sub θ
-  have hnorm_sub : ‖k' - k‖ = 2 * ‖k‖ * sin θ := by
-    have hnorm : ‖k' - k‖ ^ 2 = ‖k'‖ ^ 2 - 2 * ⟪k', k⟫ + ‖k‖ ^ 2 :=
-      norm_sub_sq_real k' k
-    have hcomm : ⟪k', k⟫ = ⟪k, k'⟫ := real_inner_comm k k'
-    rw [← hk, hcomm, hinner] at hnorm
-    rw [hcos2] at hnorm
-    have hsq : ‖k' - k‖ ^ 2 = (2 * ‖k‖ * sin θ) ^ 2 := by
-      rw [hnorm]
-      ring
-    have hn : 0 ≤ ‖k' - k‖ := norm_nonneg _
-    have hr : 0 ≤ 2 * ‖k‖ * sin θ := by positivity
-    exact (sq_eq_sq₀ hn hr).mp hsq
   have hnum : ⟪-k, k' - k⟫ = 2 * ‖k‖ ^ 2 * sin θ ^ 2 := by
     have hexpand : ⟪-k, k' - k⟫ = -⟪k, k'⟫ + ⟪k, k⟫ := by
       rw [inner_sub_right, inner_neg_left, inner_neg_left]
@@ -284,11 +196,6 @@ private lemma angle_neg_left_eq {θ : ℝ} {k k' : EuclideanSpace ℝ (Fin 3)}
       linarith [hpi]
   have heq := (Real.injOn_cos.eq_iff hmem1 hmem2).mp (by rw [hcos_eq, hcos_target])
   exact heq
-private lemma smul_cancel_of_ne_zero {X Y : EuclideanSpace ℝ (Fin 3)} {a : ℝ}
-    (ha : a ≠ 0) (heq : a • X = a • Y) : X = Y := by
-  have h1 : a⁻¹ • (a • X) = a⁻¹ • (a • Y) := by rw [heq]
-  simp only [smul_smul, inv_mul_cancel₀ ha, one_smul] at h1
-  exact h1
 private lemma norm_mul_spacing_eq_one (Λ : Crystallography.BravaisLattice) (h : Fin 3 → ℤ)
     (h0 : h ≠ 0) : ‖Λ.reciprocalVector h‖ * Λ.interplanarSpacing h = 1 := by
   have hG0 : Λ.reciprocalVector h ≠ 0 := reciprocalVector_ne_zero_of_ne_zero Λ h h0
@@ -337,7 +244,11 @@ public theorem laue_iff_bragg (Λ : Crystallography.BravaisLattice) {lam θ : �
   have hpi : 0 < π := pi_pos
   have hpi0 : (π : ℝ) ≠ 0 := ne_of_gt hpi
   have hk_eq : ‖k‖ = ‖k'‖ := hk.trans hk'.symm
-  have hkpos : 0 < ‖k‖ := by rw [hk]; positivity
+  have hkpos : 0 < ‖k‖ := by
+    apply norm_pos_iff.mpr
+    intro hkzero
+    have hk'zero : k' = 0 := norm_eq_zero.mp (hk_eq.symm.trans (by simp [hkzero]))
+    exact hne (hk'zero.trans hkzero.symm)
   have hk0 : ‖k‖ ≠ 0 := ne_of_gt hkpos
   have hlam0 : lam ≠ 0 := ne_of_gt hlam
   have hlo : 0 < 2 * θ := hθ.1
@@ -401,7 +312,7 @@ public theorem laue_iff_bragg (Λ : Crystallography.BravaisLattice) {lam θ : �
       have hd0_pos : 0 < Λ.interplanarSpacing h₀ :=
         Crystallography.BravaisLattice.interplanarSpacing_pos Λ h₀ h0_ne
       have hd0_0 : Λ.interplanarSpacing h₀ ≠ 0 := ne_of_gt hd0_pos
-      have hnh0 : n • h₀ ≠ 0 := smul_ne_zero_of_ne_zero n h₀ hn0 h0_ne
+      have hnh0 : n • h₀ ≠ 0 := smul_ne_zero hn0 h0_ne
       refine ⟨n • h₀, hnh0, ?_⟩
       have hnorm_c : ‖k' - k‖ = c * ‖Λ.reciprocalVector h₀‖ := by
         rw [hsub, norm_smul, Real.norm_eq_abs, abs_of_pos hc]
@@ -431,7 +342,7 @@ public theorem laue_iff_bragg (Λ : Crystallography.BravaisLattice) {lam θ : �
     have hd0_pos : 0 < Λ.interplanarSpacing h₀ :=
       Crystallography.BravaisLattice.interplanarSpacing_pos Λ h₀ h0_ne
     have hd0_0 : Λ.interplanarSpacing h₀ ≠ 0 := ne_of_gt hd0_pos
-    have hnh0 : n • h₀ ≠ 0 := smul_ne_zero_of_ne_zero n h₀ hn0 h0_ne
+    have hnh0 : n • h₀ ≠ 0 := smul_ne_zero hn0 h0_ne
     have hnorm_c : ‖k' - k‖ = c * ‖Λ.reciprocalVector h₀‖ := by
       rw [hsub, norm_smul, Real.norm_eq_abs, abs_of_pos hc]
     have hGnorm : ‖Λ.reciprocalVector h₀‖ * Λ.interplanarSpacing h₀ = 1 :=
@@ -455,7 +366,7 @@ public theorem laue_iff_bragg (Λ : Crystallography.BravaisLattice) {lam θ : �
           conv_lhs => rw [← smul_smul]
           rw [← Crystallography.BravaisLattice.reciprocalVector_smul]
         exact h1.trans h2
-      exact smul_cancel_of_ne_zero h2pi0 heq
+      exact (smul_right_inj h2pi0).mp heq
     have hh_eq : h = n • h₀ :=
       Crystallography.BravaisLattice.reciprocalVector_injective Λ hG_eq
     have hlaue_nh : k' - k = (2 * π : ℝ) • Λ.reciprocalVector (n • h₀) := by
@@ -464,12 +375,12 @@ public theorem laue_iff_bragg (Λ : Crystallography.BravaisLattice) {lam θ : �
       rw [← Crystallography.BravaisLattice.reciprocalVector_smul]
     refine ⟨hh_eq, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · have hang : angle (-k) (k' - k) = π / 2 - θ :=
-        angle_neg_left_eq hk_eq hkpos hθ hangle hne
+        angle_neg_left_eq hk_eq hkpos hθ hangle
       have hsmul : angle (-k) (k' - k) = angle (-k) (Λ.reciprocalVector h₀) := by
         rw [hsub, angle_smul_right_of_pos _ _ hc]
       rw [← hsmul, hang]
     · have hang : angle (k' - k) k' = π / 2 - θ :=
-        angle_sub_right_eq hk_eq hkpos hθ hangle hne
+        angle_sub_right_eq hk_eq hkpos hθ hangle
       have hsmul : angle (k' - k) k' = angle (Λ.reciprocalVector h₀) k' := by
         rw [hsub, angle_smul_left_of_pos _ _ hc]
       rw [← hsmul, hang]
