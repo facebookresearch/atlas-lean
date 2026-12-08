@@ -88,3 +88,97 @@ MAX DICUT (§7).
   optimality of $\alpha$.
 - [Randomized rounding for MAX-SAT](../randomized-rounding-for-max-sat/README.md): the
   linear-programming predecessor of the same rounding philosophy, by the same authors.
+
+- [Cut Certificate](cut-certificate.md)
+
+- [Check](check.md)
+
+- [Refinable](refinable.md)
+
+- [Allowed](allowed.md)
+
+- [Avg cut Weight](avg-cut-weight.md)
+
+- [Avg cut Weight le conditional Cut](avg-cut-weight-le-conditional-cut.md)
+
+- [Coe completions](coe-completions.md)
+
+- [Completions](completions.md)
+
+- [Cond Avg](cond-avg.md)
+
+- [Cond Avg eq of forall](cond-avg-eq-of-forall.md)
+
+- [Cond Avg le cond Run](cond-avg-le-cond-run.md)
+
+- [Cond Avg none](cond-avg-none.md)
+
+- [Cond Avg of is Some](cond-avg-of-is-some.md)
+
+- [Cond Avg split](cond-avg-split.md)
+
+- [Cond Run](cond-run.md)
+
+- [Cond Run is Some](cond-run-is-some.md)
+
+- [Cond Run is Some of mem](cond-run-is-some-of-mem.md)
+
+- [Cond Step](cond-step.md)
+
+- [Cond Step cut Score](cond-step-cut-score.md)
+
+- [Cond Step cut Score one](cond-step-cut-score-one.md)
+
+- [Cond Trace](cond-trace.md)
+
+- [Cond Trace is Chain](cond-trace-is-chain.md)
+
+- [Conditional Cut](conditional-cut.md)
+
+- [Cut Score](cut-score.md)
+
+- [Cut Score eq cond Avg](cut-score-eq-cond-avg.md)
+
+- [Cut Score fix true sub false](cut-score-fix-true-sub-false.md)
+
+- [Cut Score none](cut-score-none.md)
+
+- [Cut Weight](cut-weight-2.md)
+
+- [Cut Weight const](cut-weight-const.md)
+
+- [Cut Weight eq gw](cut-weight-eq-gw.md)
+
+- [Cut Weight one](cut-weight-one.md)
+
+- [Edge Score](edge-score.md)
+
+- [Exists le cond Avg](exists-le-cond-avg.md)
+
+- [Fix](fix.md)
+
+- [Fixed Neighbor Weight](fixed-neighbor-weight.md)
+
+- [Free Vertices](free-vertices.md)
+
+- [Max Cut Weight](max-cut-weight.md)
+
+- [Max Cut Weight le two mul avg](max-cut-weight-le-two-mul-avg.md)
+
+- [Max Cut Weight le two mul conditional Cut](max-cut-weight-le-two-mul-conditional-cu.md)
+
+- [Max Cut Weight le two mul of check](max-cut-weight-le-two-mul-of-check.md)
+
+- [Pair Score](pair-score.md)
+
+- [Refinable of split](refinable-of-split.md)
+
+- [Sum cut Weight](sum-cut-weight.md)
+
+- [To Assignment](to-assignment.md)
+
+- [Total Weight](total-weight.md)
+
+- [Total Weight le two mul conditional Cut](total-weight-le-two-mul-conditional-cut.md)
+
+- [Weight Matrix](weight-matrix.md)

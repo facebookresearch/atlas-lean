@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.ThompsonFInvariableGenerationAIMGeometricGroupT
 /-!
 Source: AimPL: Amenability of discrete groups, Problem 1.9 (with the AimPL note 'Solved'),
 http://aimpl.org/amenablediscrete/1/. UnsolvedMath record UM-20001585
-(`AIM-GEOMETRIC_GROUP_THEORY-0094`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-GEOMETRIC_GROUP_THEORY-0094`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Thompson's group `F` is given in the statement by its standard presentation `⟨A, B | [AB⁻¹, A⁻¹BA] =
 [AB⁻¹, A⁻²BA²] = 1⟩` (Cannon-Floyd-Parry), with `A = x₀`, `B = x₁`; the relators are written as

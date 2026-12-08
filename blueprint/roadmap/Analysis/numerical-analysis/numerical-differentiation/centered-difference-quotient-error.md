@@ -6,7 +6,9 @@ $$f'(x) = \frac{f(x + h) - f(x - h)}{2h} - \frac{h^2}{6} f'''(\xi),$$
 
 so the centered difference quotient is a second-order approximation of $f'(x)$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 - [Intermediate value theorem](../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
