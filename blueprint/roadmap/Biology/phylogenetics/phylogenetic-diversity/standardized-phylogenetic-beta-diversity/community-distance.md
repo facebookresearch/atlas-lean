@@ -22,4 +22,4 @@ None. The two-sample average is defined directly from the weighted paths.
 
 ## Sources
 
-- C. Tsirogiannis and B. Sandel, *Fast computations for measures of phylogenetic beta diversity*, PLoS ONE 11(4) (2016), e0151167: "The Community Distance" (p. 4) and Eq. (1). <https://doi.org/10.1371/journal.pone.0151167> (PMCID: PMC4824508)
+- C. Tsirogiannis and B. Sandel, *Fast computations for measures of phylogenetic beta diversity*, PLoS ONE 11(4) (2016), e0151167: "The Community Distance" (p. 4, unnumbered display) and "The β Net Relatedness Index" (Eq. (1)). <https://doi.org/10.1371/journal.pone.0151167> (PMCID: PMC4824508)
