@@ -1,5 +1,14 @@
 # Selfish Routing Bounds and Network Pricing
 
+- [Pigou Network](pigou-network.md)
+- [Pigou Equilibrium Flow](pigou-equilibrium-flow.md)
+- [Pigou Split Flow](pigou-split-flow.md)
+- [Pigou Equilibrium Cost](pigou-equilibrium-cost.md)
+- [Pigou Split Cost](pigou-split-cost.md)
+- [Pigou Network edge Flow](pigou-network-edge-flow.md)
+- [Pigou Network cost equilibrium Flow](pigou-network-cost-equilibrium-flow.md)
+- [Pigou Network cost split Flow](pigou-network-cost-split-flow.md)
+- [Pigou Ratio](pigou-ratio.md)
 - [Pigou bound of a class of latency functions](pigou-bound-of-a-class-of-latency-functions.md)
 - [The Pigou bound bounds the price of anarchy of nonatomic routing](the-pigou-bound-bounds-the-price-of-anarchy-of-nonatomic-routing.md)
 - [Existence of priced Wardrop equilibria and efficiency of Pigovian and monopoly prices](existence-of-priced-wardrop-equilibria-and-efficiency-of-pigovian-and-monopoly-p.md)

@@ -8,7 +8,9 @@ $$
 
 the worst ratio between the equilibrium and the cost of an arbitrary split in a two-link Pigou network routing $r$ units over a link with latency $c$ and a link with constant latency $c(r)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Pigou's network](../pigou.md)
 - [Nonatomic routing instance](../routing-instance.md)

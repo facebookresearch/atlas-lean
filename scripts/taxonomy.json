@@ -27817,6 +27817,7 @@
   "WantedExt/GameTheory/OrdinalSinglePeakedRuleWanted": {"to": "GameTheory/social-choice", "title": "Strategy-Proofness on Single-Peaked Domains"},
   "WantedExt/GameTheory/PAVMarginalContributionsWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion", "folder": "proportional-representation-and-distortion"},
   "WantedExt/GameTheory/PenultsOfTakWanted": {"to": "GameTheory/combinatorial-games", "title": "Impartial placement games"},
+  "WantedExt/GameTheory/PigouBoundWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
   "WantedExt/GameTheory/PotentialMethodPriceOfStabilityWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
   "WantedExt/GameTheory/RainbowCycleNumberWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
