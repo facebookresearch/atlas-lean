@@ -8,4 +8,4 @@ The definition does not require $a \in X$ or $b \in Y$.
 
 ## Sources
 
-- Mathlib, `IsSaddlePointOn`, module `Mathlib.Order.SaddlePoint`, at the pinned Mathlib commit.
+- Mathlib, [IsSaddlePointOn](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/SaddlePoint.lean#L47 "IsSaddlePointOn"), module `Mathlib.Order.SaddlePoint`, at the pinned Mathlib commit.

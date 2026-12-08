@@ -8,4 +8,4 @@ A function Lipschitz on $s$ extends to a function Lipschitz on all of $E$ (coord
 
 ## Sources
 
-- Mathlib, `LipschitzOnWith.ae_differentiableWithinAt_of_mem`, module `Mathlib.Analysis.Calculus.Rademacher`, at the pinned Mathlib commit.
+- Mathlib, [LipschitzOnWith.ae_differentiableWithinAt_of_mem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Rademacher.lean#L362 "LipschitzOnWith.ae_differentiableWithinAt_of_mem"), module `Mathlib.Analysis.Calculus.Rademacher`, at the pinned Mathlib commit.

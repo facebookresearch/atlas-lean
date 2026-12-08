@@ -10,4 +10,4 @@ The length $\ell((a, b]) = f(b) - f(a)$ of half-open intervals induces an outer 
 
 ## Sources
 
-- Mathlib, `StieltjesFunction.measure_Ioc`, module `Mathlib.MeasureTheory.Measure.Stieltjes`, at the pinned Mathlib commit (the measure is `StieltjesFunction.measure`; the bound $\max\{\cdot, 0\}$ is `ENNReal.ofReal`).
+- Mathlib, [StieltjesFunction.measure_Ioc](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Stieltjes.lean#L528 "StieltjesFunction.measure_Ioc"), module `Mathlib.MeasureTheory.Measure.Stieltjes`, at the pinned Mathlib commit (the measure is `StieltjesFunction.measure`; the bound $\max\{\cdot, 0\}$ is `ENNReal.ofReal`).

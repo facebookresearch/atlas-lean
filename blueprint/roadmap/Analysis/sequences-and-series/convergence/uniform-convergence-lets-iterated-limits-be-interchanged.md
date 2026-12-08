@@ -8,4 +8,4 @@ Given an entourage of $\ell$, choose $i$ so that $L_i$ is close to $\ell$ and $F
 
 ## Sources
 
-- Mathlib, `TendstoUniformly.tendsto_of_eventually_tendsto`, module `Mathlib.Topology.UniformSpace.UniformConvergence`, at the pinned Mathlib commit.
+- Mathlib, [TendstoUniformly.tendsto_of_eventually_tendsto](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/UniformConvergence.lean#L626 "TendstoUniformly.tendsto_of_eventually_tendsto"), module `Mathlib.Topology.UniformSpace.UniformConvergence`, at the pinned Mathlib commit.

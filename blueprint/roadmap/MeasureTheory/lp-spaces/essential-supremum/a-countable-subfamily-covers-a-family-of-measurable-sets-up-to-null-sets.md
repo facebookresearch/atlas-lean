@@ -8,4 +8,4 @@ For a finite measure, let $m$ be the supremum of $\mu(\bigcup D)$ over countable
 
 ## Sources
 
-- Mathlib, `MeasureTheory.Measure.exists_ae_subset_biUnion_countable`, module `Mathlib.MeasureTheory.Measure.Typeclasses.SFinite`, at the pinned Mathlib commit.
+- Mathlib, [MeasureTheory.Measure.exists_ae_subset_biUnion_countable](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Typeclasses/SFinite.lean#L353 "MeasureTheory.Measure.exists_ae_subset_biUnion_countable"), module `Mathlib.MeasureTheory.Measure.Typeclasses.SFinite`, at the pinned Mathlib commit.
