@@ -68,6 +68,8 @@
 - [Comparing consecutive Hofstadter image-length functions](hofstadter-image-length-succ-comparison.md)
 - [Iterates of consecutive Hofstadter functions are ordered](hofstadter-f-iterate-le-succ.md)
 - [Shifted order of iterates of consecutive Hofstadter functions](hofstadter-f-iterate-succ-le-iterate.md)
+- [Golden-ratio closed form of Hofstadter's G-sequence](hofstadter-f-two-eq-floor.md)
+- [Hofstadter's G-sequence counts the lower Wythoff numbers](floor-mul-golden-ratio-le-iff.md)
 - [Taking a shorter Hofstadter prefix](take-hof-prefix.md)
 - [A fixed marked offset gives an iterated Hofstadter count](hofstadter-f-iterate-eq-hof-count-add-of.md)
 - [Comparing $L_{k+1}^{j+1}(1)$ with $L_k^j(1)$](hof-l-iterate-one-succ-sub.md)

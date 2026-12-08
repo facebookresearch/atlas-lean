@@ -4,6 +4,7 @@
 
 ## B. Euler's identity
 
+- [Eq fderiv zero](eq-fderiv-zero.md)
 - [Euler's homogeneous function theorem](sum-mul-deriv-axis.md)
 
 ## C. The differentiated Euler identity
