@@ -2393,6 +2393,7 @@
   "WantedExt/Logic/CircumscribedKnowledgeBasesWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
   "WantedExt/Logic/ClockRegionsWanted": {"to": "Logic/temporal-logic", "title": "Timed and infinite-state verification"},
   "WantedExt/Logic/DPLLFuelSufficesWanted": {"to": "Logic/propositional-logic", "title": "DPLL algorithm"},
+  "WantedExt/Logic/DTMCNextStepProbabilityWanted": {"to": "Logic/modal-logic", "title": "Modal μ-calculus"},
   "WantedExt/Logic/DefiniteStableModelWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/FiniteSolutionSetRichnessWanted": {"to": "Logic/proof-theory", "title": "Automatability of Proof Systems"},
   "WantedExt/Logic/GraphMatricesNormBoundsWanted": {"to": "Logic/proof-theory", "title": "Sum-of-Squares Lower Bounds and Pseudocalibration"},

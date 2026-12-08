@@ -120639,6 +120639,7 @@
 "MathlibExt.Logic.BackAndForth.DuplicatorWin.mono": "17a9b21c22840b54",
 "MathlibExt.Logic.BackAndForth.DuplicatorWin.symm": "40def701ff20727c",
 "MathlibExt.Logic.BackAndForth.PartialIso": "b5c4c6f6166fa3f6",
+"MathlibExt.Logic.DTMCNextStepProbabilityWanted.dtmc_nextStep_probability": "9c2db815556a1c64",
 "MathlibExt.Logic.FiniteSolutionSetRichnessWanted.degreeMonomials": "72f859b9fb698772",
 "MathlibExt.Logic.FiniteSolutionSetRichnessWanted.monomialVector": "229b681dad7d3333",
 "MathlibExt.Logic.FiniteSolutionSetRichnessWanted.richUpToDegree": "9729eb5a1cb1856e",
