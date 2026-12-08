@@ -54,8 +54,14 @@ the original space is equal in law to the SLE driver there. Both `IsBrownianReal
 nonnegative times and the repository's real-indexed `IsChordalSLE` are asserted for that
 witness.
 
+Schramm's cited propositions concern the radial loop-erased random walk limit under conformal
+invariance. They do not prove the chordal statement on a probability extension. The extension and
+the normalization of the supplied total maps on the whole plane are conventions of the statement
+here.
+
 Sources: O. Schramm, *Scaling limits of loop-erased random walks and uniform spanning trees*,
-Israel J. Math. 118 (2000), §2, DOI: 10.1007/BF02803524; G. F. Lawler, *Conformally Invariant
+Israel J. Math. 118 (2000), §4, Propositions 4.1–4.2 (arXiv:math/9904022v2), DOI:
+10.1007/BF02803524; G. F. Lawler, *Conformally Invariant
 Processes in the Plane* (2005), Chapter 6, §6.1, DOI: 10.1090/surv/114; W. Werner, *Random planar
 curves and Schramm–Loewner evolutions* (2004), §1.3, DOI: 10.1007/978-3-540-39982-7_2. -/
 theorem_wanted schramm_characterization {Ω : Type*} [MeasurableSpace Ω]
