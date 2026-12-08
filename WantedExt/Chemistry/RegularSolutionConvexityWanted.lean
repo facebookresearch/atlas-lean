@@ -21,7 +21,9 @@ namespace WantedExt.Chemistry
 
 open Domains.Chemistry.Thermodynamics.RegularSolutionIntercalation
 
-/-- Critical interaction for convexity of the regular solution. For `k_B > 0`, `T > 0`
+/-- **The regular-solution free energy is convex exactly when $\Omega\le 2k_BT$.**
+
+On $0<x<1$, $g'(x)=\mu(x)$ and $g''(x)=-2\Omega+k_BT/[x(1-x)]$. For `k_B > 0`, `T > 0`
 and real `Ω`, the curvature of the per-site free energy on `(0,1)` attains its minimum
 `4 k_B T - 2 Ω` at half filling. The threshold `Ω ≤ 2 k_B T` is equivalent to convexity
 on `[0,1]`, strict increase of the chemical potential on `(0,1)`, and strict decrease of
@@ -36,8 +38,9 @@ chemical-potential and curvature claims concern only interior fillings.
 
 Source: M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare (2014),
 Lecture 11, §§1.2 and 1.4, Eqs. (1)–(4) and (8),
-https://ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/;
-M. Z. Bazant, *Theory of Chemical Kinetics and Charge Transfer Based on Nonequilibrium
+https://ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/.
+
+Source: M. Z. Bazant, *Theory of Chemical Kinetics and Charge Transfer Based on Nonequilibrium
 Thermodynamics*, Acc. Chem. Res. 46 (2013), 1144–1160, discussion after Eq. (60) in
 https://arxiv.org/abs/1208.1587v5, https://doi.org/10.1021/ar300145c. -/
 public theorem_wanted regularSolution_convexity_threshold (Ω k_B T V₀ e : ℝ)
