@@ -27,8 +27,9 @@ open scoped BigOperators
 
 namespace Cslib.Algorithms.Lean.RandomizedConversion
 
-/-- One-sided amplification: if a single independent trial misses with probability `r ≤ 1-p`,
-its `n`-fold all-miss probability is at most `exp(-pn)`. -/
+/-- One-sided amplification: for reals $r, p$ with $0 \le r \le 1 - p$ and every $n$,
+$r^n \le (1 - p)^n \le e^{-pn}$. With $r$ the miss probability of one independent trial, $r^n$ is
+the probability that $n$ trials all miss. -/
 theorem allMiss_le_exp {r p : ℝ} (hr : 0 ≤ r) (hp : r ≤ 1 - p) (n : ℕ) :
     r ^ n ≤ (1 - p) ^ n ∧ (1 - p) ^ n ≤ Real.exp (-p * n) := by
   refine ⟨pow_le_pow_left₀ hr hp _, ?_⟩

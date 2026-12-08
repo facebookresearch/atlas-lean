@@ -34,14 +34,17 @@ namespace Cslib.Algorithms.Lean.RandomizedConversion
 
 open Sampling (DDGTree)
 
-/-- Independent fair bits, with a fresh coordinate available at every clock step. -/
+/-- The fair coin stream, `DDGTree.coinStream` at bias $1/2$: the product law on
+$\mathbb N \to \mathrm{Bool}$ of independent bits, each `true` with probability $1/2$, with a fresh
+coordinate available at every clock step. -/
 noncomputable abbrev fairClock := DDGTree.coinStream ⟨1 / 2, by constructor <;> norm_num⟩
 
 /-- Every terminating observation gives the correct answer on this fixed input. -/
 def SoundOn (T : DDGTree Bool) (answer : Bool) : Prop :=
   ∀ w b, T.eval w = some b → b = answer
 
-/-- Stop after the supplied number of clock steps and use `fallback` only if not finished. -/
+/-- Run `T` for $k$ clock steps: the answer of `T` on the first $k$ bits if it has stopped by then
+(`DDGTree.evalPrefix`), and `fallback` otherwise. -/
 def timeout (T : DDGTree Bool) (k : ℕ) (fallback : Bool) (bits : ℕ → Bool) : Bool :=
   (T.evalPrefix k bits).getD fallback
 
@@ -52,8 +55,10 @@ theorem timeout_oneSided (T : DDGTree Bool) {answer : Bool} (h : SoundOn T answe
   | none => simp [timeout, he]
   | some b => simpa [timeout, he] using h _ b he
 
-/-- The first `k+1` terms of the expected-time tail sum each dominate the mass of
-running past step `k`. In particular the inequality also works at budget zero. -/
+/-- If `T` is sound for `answer` (`SoundOn`), then for every budget $k$ and every `fallback`,
+$(k + 1)\,P(\mathrm{timeout} \ne \mathrm{answer}) \le E[\mathrm{steps}]$, where $P$ is the fair coin
+stream `fairClock` and $E[\mathrm{steps}]$ is the expected number of clock steps
+(`DDGTree.expectedCost` at bias $1/2$ with unit charges). The budget $k = 0$ is included. -/
 theorem timeout_error_mul_le (T : DDGTree Bool) {answer : Bool} (h : SoundOn T answer)
     (k : ℕ) (fallback : Bool) :
     (k + 1 : ℕ) * fairClock {b | timeout T k fallback b ≠ answer} ≤
@@ -81,9 +86,11 @@ theorem timeout_error_mul_le (T : DDGTree Bool) {answer : Bool} (h : SoundOn T a
     _ ≤ ∑' j, tail j := sum_le_tsum _
     _ = _ := by simp [DDGTree.expectedCost, tail, ρ]
 
-/-- If the integer budget is the floor of `c` times a supplied expected-time bound,
-then `c` times the expected time is at most `k+1`. This yields the usual `1/c` error bound
-without dividing by the expected time, which is allowed to be zero. -/
+/-- If `T` is sound for `answer` (`SoundOn`) and $c \ge 0$ satisfies
+$E[\mathrm{steps}] \cdot c \le k + 1$, where $E[\mathrm{steps}]$ is the expected number of clock
+steps (`DDGTree.expectedCost` at bias $1/2$ with unit charges), then
+$P(\mathrm{timeout} \ne \mathrm{answer}) \le c^{-1}$ under `fairClock`, computed in $[0, \infty]$,
+so $c = 0$ gives $\infty$. The expected time is never divided by, so it may be zero. -/
 theorem timeout_error_le_inv (T : DDGTree Bool) {answer : Bool} (h : SoundOn T answer)
     (k : ℕ) (fallback : Bool) (c : ℝ≥0)
     (hbudget : T.expectedCost ⟨1 / 2, by constructor <;> norm_num⟩ (fun _ ↦ 1) * c ≤
@@ -106,8 +113,9 @@ an incorrect answer with probability at most `δ`. -/
 def MonteCarloOn (T : DDGTree Bool) (answer : Bool) (k : ℕ) (δ : ℝ≥0∞) : Prop :=
   (∀ b, T.stopTime b ≤ (k : ℕ∞)) ∧ fairClock {b | T.evalPrefix k b ≠ some answer} ≤ δ
 
-/-- A fixed-budget version of the timeout. It waits until the budget is reached and then
-returns the decision observed at that prefix, or the fallback. -/
+/-- The fixed-budget tree: on a finite prefix $w$ it gives no answer while $|w| < k$, and once
+$k \le |w|$ it answers the value of `T` on the first $k$ bits of $w$, or `fallback` if `T` has not
+stopped by then; this is the timeout's value. -/
 def truncate (T : DDGTree Bool) (k : ℕ) (fallback : Bool) : DDGTree Bool where
   eval w := if k ≤ w.length then some ((T.eval (w.take k)).getD fallback) else none
   absorbing := by
@@ -136,8 +144,12 @@ theorem timeout_at_floor (T : DDGTree Bool) {answer : Bool} (h : SoundOn T answe
     exact (Nat.lt_floor_add_one _).le
   exact (mul_le_mul_left hB (c : ℝ≥0∞)).trans (by exact_mod_cast hf)
 
-/-- The truncation really is a bounded-time Monte Carlo computation: the budget is valid
-on *every* tape, not just with high probability. -/
+/-- If `T` is Las Vegas for `answer` (`LasVegasOn`), its expected number of clock steps
+(`DDGTree.expectedCost` at bias $1/2$ with unit charges) is at most $B$, and $c > 0$, then with
+$k = \lfloor c B \rfloor$ the truncation of `T` at budget $k$ with fallback `d` is Monte Carlo for
+`answer` with budget $k$ and error $c^{-1}$ (`MonteCarloOn`): it stops by step $k$ on every tape,
+not just with high probability, and its answer after $k$ steps differs from `answer` with
+probability at most $c^{-1}$. -/
 theorem lasVegas_to_monteCarlo (T : DDGTree Bool) {answer : Bool} (h : LasVegasOn T answer)
     (d : Bool) (B c : ℝ≥0) (hc : 0 < c)
     (hB : T.expectedCost ⟨1 / 2, by constructor <;> norm_num⟩ (fun _ ↦ 1) ≤ B) :
@@ -162,7 +174,9 @@ theorem lasVegas_to_monteCarlo (T : DDGTree Bool) {answer : Bool} (h : LasVegasO
 def retryPrefix {Ω : Type*} (accept : Set Ω) (n : ℕ) : Set (ℕ → Ω) :=
   (Finset.range n : Set ℕ).pi fun _ ↦ acceptᶜ
 
-/-- Independent retries give a geometric survival tail, including the empty prefix. -/
+/-- For a probability measure $\mu$ and a measurable set $A$, under the law of independent rounds
+each with law $\mu$ (`Measure.infinitePi`), the event that the first $n$ rounds all lie outside $A$
+has probability $(1 - \mu(A))^n$; $n = 0$ gives $1$. -/
 theorem retryPrefix_mass {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {A : Set Ω} (hA : MeasurableSet A) (n : ℕ) :
     Measure.infinitePi (fun _ : ℕ ↦ μ) (retryPrefix A n) = (1 - μ A) ^ n := by
@@ -180,8 +194,11 @@ theorem retry_eventually {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
   rw [ENNReal.coe_one, one_mul, ← retryPrefix_mass μ hA n]
   exact measure_mono (fun b hb i _ hi ↦ hb ⟨i, hi⟩)
 
-/-- Work charged to actually executed rounds, stopping after the first verified round.
-`cost` includes both obtaining and checking the proposed answer. -/
+/-- The work $\sum_{n} \mathbf{1}[b_0, \dots, b_{n-1} \notin A]\,\mathrm{cost}(b_n)$ of a stream
+$b$: the costs of the rounds actually run, round $n$ being run exactly when the $n$ earlier rounds
+were all rejected, so no round after the first accepted one is charged. On a stream with no accepted
+round every round is charged and the sum may be $\infty$. `cost` includes both obtaining and
+checking the proposed answer. -/
 noncomputable def retryWork {Ω : Type*} (A : Set Ω) (cost : Ω → ℝ≥0∞) (b : ℕ → Ω) : ℝ≥0∞ :=
   ∑' n, (retryPrefix A n).indicator (fun x : ℕ → Ω ↦ cost (x n)) b
 
@@ -219,9 +236,12 @@ theorem verified_output {Ω β : Type*} (propose : Ω → β) (verify : β → B
     (hit : ∃ n, verify (propose (b n)) = true) : correct (propose (b (Nat.find hit))) :=
   sound _ (Nat.find_spec hit)
 
-/-- A restart algorithm with a sound verifier almost surely returns a correct proposal, and its
-expected total clock charge is bounded by the cost of one round divided by the success bound.
-The charge is measurable and may depend on the proposal. -/
+/-- Let the rounds be independent with common law $\mu$ (`Measure.infinitePi`), let `verify` be
+sound (an accepted proposal is `correct`), let the per-round cost be measurable and at most $T + V$,
+and let the acceptance set $A = \{w \mid \mathrm{verify}(\mathrm{propose}(w)) = \mathrm{true}\}$ be
+measurable with $q \le \mu(A)$ for some $q > 0$. Then almost surely some round is accepted and the
+proposal of the first accepted round is correct, `retryWork` is measurable, and its expectation is
+at most $(T + V)/q$. The cost may depend on the proposal. -/
 theorem verified_restart {Ω β : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (propose : Ω → β) (verify : β → Bool) (correct : β → Prop)
     (hs : ∀ a, verify a = true → correct a) (cost : Ω → ℝ≥0∞) (hm : Measurable cost)
