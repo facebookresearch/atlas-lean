@@ -12,6 +12,14 @@ $$I(X; G) = \int_0^L p_X(x) \int_{\mathbb{R}^k} P(g \mid x)\, \log_2 \frac{P(g \
 
 $$I_{\mathrm{Gauss}}(X; G) = \log_2 L - \frac{1}{L} \int_0^L \log_2\!\bigl(\sqrt{2\pi e}\, \sigma_x(x)\bigr)\, dx.$$
 
+## Depends on
+
+- [Measure-theoretic mutual information](../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. O. Dubuis, G. Tkačik, E. F. Wieschaus, T. Gregor, and W. Bialek, "Positional information, in bits", *Proceedings of the National Academy of Sciences* 110(41) (2013), 16301–16308, Eqs. (1)–(4). <https://doi.org/10.1073/pnas.1315642110>
