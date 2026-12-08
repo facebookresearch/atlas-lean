@@ -8,7 +8,7 @@ The product and sum are taken coefficient by coefficient; the exponential is for
 
 ## Expansion
 
-For a finite input class, count each possible object as a separate choice of including or omitting it. Regroup the factors by size. Extend the product coefficient by coefficient to infinite inputs and apply the formal logarithm and exponential identities to obtain the second expression.
+A good expansion breaks this rule into the steps of the source's proof (Theorem I.1, proof, pp. 28–29), each on its own page.
 
 ## Depends on
 
