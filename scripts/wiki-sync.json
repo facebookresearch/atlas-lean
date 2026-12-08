@@ -193026,6 +193026,7 @@
 "WantedExt.Biology.SelfEnhancedDegradation.powerShift": "578fd7b22c58b73b",
 "WantedExt.Biology.SelfEnhancedDegradation.powerThresholdPosition": "add963e1235dee1e",
 "WantedExt.Biology.SelfEnhancedDegradation.selfEnhancedDegradation_robustness": "c43a9805167d729a",
+"WantedExt.Biology.SelfReplicatorWanted.selfReplicatorModel": "7d3b02d7cc4737c8",
 "WantedExt.Biology.SelkovUnboundedOscillationsWanted.EscapesMonotonically": "733ccb56cc6bde3b",
 "WantedExt.Biology.SelkovUnboundedOscillationsWanted.IsForwardSolution": "773a2936f6e337fe",
 "WantedExt.Biology.SelkovUnboundedOscillationsWanted.IsOrbitallyAsymptoticallyStable": "b1385a79fe412470",
