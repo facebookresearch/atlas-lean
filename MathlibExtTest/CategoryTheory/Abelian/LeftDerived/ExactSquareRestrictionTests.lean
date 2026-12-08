@@ -231,9 +231,13 @@ private theorem pastedSquare_eq_composite (n : ℕ) :
     (residueIdentity.leftDerived n).map_id,
     Category.id_comp, Category.id_comp, Category.comp_id,
     restriction.map_id, Category.id_comp,
-    (integerIdentity.leftDerived n).map_id, Category.id_comp,
-    Category.comp_id] at h
-  exact h
+    (integerIdentity.leftDerived n).map_id, Category.id_comp] at h
+  have hid :
+      restriction.map ((secondDerivedSquare n).app residueObject) ≫
+          𝟙 (restriction.obj ((residueIdentity.leftDerived n).obj residueObject)) =
+        restriction.map ((secondDerivedSquare n).app residueObject) :=
+    Category.comp_id _
+  exact (congrArg (fun f => (derivedSquare 2 n).app residueObject ≫ f) hid).symm.trans h
 
 private theorem compositeSquare_eq_four : compositeSquare = scalarSquare 4 := by
   apply NatTrans.ext
