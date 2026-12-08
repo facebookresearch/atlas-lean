@@ -29,7 +29,10 @@ def predecessorMatrix {N M : ℕ} (X : Matrix (Fin N) (Fin M) ℝ)
     (P : Fin M → Finset (Fin M)) (j : Fin M) : Matrix (Fin N) ↥(P j) ℝ :=
   X.submatrix id Subtype.val
 
-/-- The least-squares LD residual of marker `j`. -/
+/-- The LD residual of marker `j`: `x - B *ᵥ ((Bᵀ * B)⁻¹ *ᵥ (Bᵀ *ᵥ x))`, where `x` is column `j` of
+`X` and `B = predecessorMatrix X P j` keeps every row of `X` and the columns indexed by `P j`. The
+inverse is Mathlib's matrix inverse, which is `0` when `Bᵀ * B` is singular, so the residual is then
+`x` itself. -/
 noncomputable def ldResidual {N M : ℕ} (X : Matrix (Fin N) (Fin M) ℝ)
     (P : Fin M → Finset (Fin M)) (j : Fin M) : Fin N → ℝ :=
   let B := predecessorMatrix X P j
@@ -50,13 +53,17 @@ noncomputable def totalResidualVariance {N M : ℕ} (X : Matrix (Fin N) (Fin M) 
     (P : Fin M → Finset (Fin M)) : ℝ :=
   ∑ j, empiricalVariance (ldResidual X P j)
 
-/-- The LD-residual GRM, interpreted when `totalResidualVariance X P > 0`. -/
+/-- The LD-residual GRM `(totalResidualVariance X P)⁻¹ • (R * Rᵀ)`, where
+`R = ldResidualMatrix X P`: the cross-product matrix of the LD residuals divided by the sum of their
+empirical variances. It is interpreted when `totalResidualVariance X P > 0`; when that sum is `0`
+the inverse is `0` and so is the matrix. -/
 noncomputable def ldResidualGRM {N M : ℕ} (X : Matrix (Fin N) (Fin M) ℝ)
     (P : Fin M → Finset (Fin M)) : Matrix (Fin N) (Fin N) ℝ :=
   let R := ldResidualMatrix X P
   (totalResidualVariance X P)⁻¹ • (R * Rᵀ)
 
-/-- The variance-component covariance at `θ = (σ²_g, σ²_e)`, using the GREML definition. -/
+/-- The GREML covariance `σ²_g K + σ²_e I` at `θ = (σ²_g, σ²_e)` for the LD-residual GRM
+`K = ldResidualGRM X P`, that is `GREMLREML.gremlCov (ldResidualGRM X P) θ`. -/
 noncomputable def ldResidualCov {N M : ℕ} (X : Matrix (Fin N) (Fin M) ℝ)
     (P : Fin M → Finset (Fin M)) (θ : ℝ × ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   GREMLREML.gremlCov (ldResidualGRM X P) θ
@@ -65,14 +72,9 @@ noncomputable def ldResidualCov {N M : ℕ} (X : Matrix (Fin N) (Fin M) ℝ)
 preceding markers. The genotype columns are standardized using divisor `N`, positions are
 nondecreasing in base pairs, and the selected sets lie in the 100 kb genotyped or 500 kb imputed
 window. Correlation pruning is represented by its required outcome: every selected Gram matrix
-has invertible determinant. The residual GRM uses the sum of `N`-normalized empirical residual
-variances, assumed positive; the same construction applies to genome-wide or locus-specific
-marker lists.
-
-The REML heritability procedure is methodological context: in `y = Zγ + g + e`, the genetic and
-environmental covariances are `σ²_g • ldResidualGRM X P` and `σ²_e • 1`, with their sum given by
-`ldResidualCov`. For nonnegative variance components with positive sum, the heritability ratio
-is `σ²_g / (σ²_g + σ²_e)`.
+has invertible determinant. The number of individuals `N` is positive, and the sum of the
+`N`-normalized empirical variances of the residuals (`totalResidualVariance X P`) is assumed
+positive.
 
 Source: A. Gusev et al., "Quantifying missing heritability at known GWAS loci", PLoS Genetics
 9 (2013), e1003993, Methods sections "Variance-components model" and "Transformation by linear
