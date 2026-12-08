@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSumman
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulModEight
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountFourPowMulSixMulAddFive
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountFortyEightMulAddTwentySix
 
 /-!
 # Congruences modulo powers of 2 for 2-regular partitions with designated summands
@@ -54,6 +55,8 @@ Lemma 3 is `one_div_f1_f3_two_dissection`, and its second identity is
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree`.
 `oddDesignatedSummandsCount_four_pow_mul_six_mul_add_five` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountFourPowMulSixMulAddFive`.
+`oddDesignatedSummandsCount_fortyEight_mul_add_twentySix` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountFortyEightMulAddTwentySix`.
 -/
 
 open PowerSeries
@@ -197,16 +200,6 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 1
 (`integers-2024-A16-thm-12`). -/
 public theorem_wanted oddDesignatedSummandsCount_sixtyFour_mul_add_fiftySix (n : ℕ) :
     oddDesignatedSummandsCount (64 * n + 56) ≡ 0 [ZMOD 8]
-
-/-- **$PD_2(48n+26)$ is divisible by 4.** Let $PD_2(n)$ be the number of partitions of $n$ with
-designated summands in which every part is odd. For every $n \ge 0$,
-$PD_2(48n + 26) \equiv 0 \pmod 4$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 14
-(`integers-2024-A16-thm-14`). -/
-public theorem_wanted oddDesignatedSummandsCount_fortyEight_mul_add_twentySix (n : ℕ) :
-    oddDesignatedSummandsCount (48 * n + 26) ≡ 0 [ZMOD 4]
 
 end
 
