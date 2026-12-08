@@ -115,14 +115,14 @@ def pairwiseHomoplasyIndex {n : ℕ} (M : Fin n → Fin n → ℤ) (k : ℕ) : �
   2 / ((k : ℝ) * (2 * (n : ℝ) - (k : ℝ) - 1)) *
     ∑ p ∈ windowPairs n k, (M p.1 p.2 : ℝ)
 
-/-- **Refined incompatibility and the pairwise homoplasy index.** For a finite alignment
-with at least one sampled sequence and at least two informative sites, construct the joint
-maximum-parsimony scores over trees containing every sampled taxon exactly once. Both sites
-share a topology, and their mutation counts are added. The score is at least the sum of their
-observed state counts minus two. Its excess is nonnegative, vanishes exactly for compatible
-characters, and is the minimum homoplasy count among histories without recombination.
-For characters encoded by two distinct states, zero excess is also equivalent to the absence
-of the existing four-gamete condition.
+/-- **Refined incompatibility, the binary four-gamete criterion and the PHI index.** For a finite
+alignment with at least one sampled sequence and at least two informative sites, construct the joint
+maximum-parsimony scores over trees containing every sampled taxon exactly once. Both sites share a
+topology, and their mutation counts are added. The score is at least the sum of their observed state
+counts minus two. Its excess is nonnegative, vanishes exactly for compatible characters, and is the
+minimum homoplasy count among histories without recombination. For characters encoded by two
+distinct states, zero excess is also equivalent to the absence of the existing four-gamete
+condition.
 
 Retain exactly the informative sites in alignment order. For nonnegative window width `w`
 in bases and informative proportion `q = n / m`, use the explicit page refinement
