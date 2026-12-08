@@ -221,11 +221,11 @@ private lemma approx_succ_agree (hF : IsCausal i F) (n : ℕ) :
 iterates `approx i F boundary n` and `approx i F boundary m` agree through degree `n` on axis `i`:
 later iterates keep every coefficient already determined.
 
-on axis `i`." as the reviewer asked for items 3 and 4): "Here `K` is a field, `σ` an index set of
-variables and `i : σ` the selected axis. A map `F` on formal power series is causal on axis `i`
-when, for every `k`, series agreeing through degree `k` on axis `i` (coefficients equal at every
-exponent `n` with `n i ≤ k`) have images agreeing through degree `k` on axis `i`. The Picard
-iterates are `approx 0 = boundary` and `approx (n + 1) = pIntegral i (F (approx n)) boundary`. -/
+Here `K` is a field, `σ` an index set of variables and `i : σ` the selected axis. A map `F` on
+formal power series is causal on axis `i` when, for every `k`, series agreeing through degree `k` on
+axis `i` (coefficients equal at every exponent `n` with `n i ≤ k`) have images agreeing through
+degree `k` on axis `i`. The Picard iterates are `approx 0 = boundary` and
+`approx (n + 1) = pIntegral i (F (approx n)) boundary`. -/
 theorem approx_agree (hF : IsCausal i F) {n m : ℕ} (hnm : n ≤ m) :
     Agree i n (approx i F boundary n) (approx i F boundary m) := by
   classical
@@ -275,10 +275,10 @@ map on multivariate formal power series over `K` that is causal on axis `i`. If 
 satisfy `∂a/∂X_i = F a` and `∂b/∂X_i = F b`, and they have the same coefficients at every exponent
 `n` with `n i = 0`, then `a = b`.
 
-on axis `i`." as the reviewer asked for items 3 and 4): "Here `K` is a field, `σ` an index set of
-variables and `i : σ` the selected axis. A map `F` on formal power series is causal on axis `i`
-when, for every `k`, series agreeing through degree `k` on axis `i` (coefficients equal at every
-exponent `n` with `n i ≤ k`) have images agreeing through degree `k` on axis `i`. -/
+Here `K` is a field, `σ` an index set of variables and `i : σ` the selected axis. A map `F` on
+formal power series is causal on axis `i` when, for every `k`, series agreeing through degree `k` on
+axis `i` (coefficients equal at every exponent `n` with `n i ≤ k`) have images agreeing through
+degree `k` on axis `i`. -/
 theorem formal_unique [CharZero K] (hF : IsCausal i F) (a b : MvPowerSeries σ K)
     (ha : pderiv i a = F a) (hb : pderiv i b = F b) (hs : Agree i 0 a b) : a = b := by
   classical
@@ -296,10 +296,10 @@ on axis `i`. For every series `b` there is a unique formal power series `u` with
 whose coefficients at all exponents `n` with `n i = 0` equal those of `b`. The solution is a formal
 power series and need not converge.
 
-on axis `i`." as the reviewer asked for items 3 and 4): "Here `K` is a field, `σ` an index set of
-variables and `i : σ` the selected axis. A map `F` on formal power series is causal on axis `i`
-when, for every `k`, series agreeing through degree `k` on axis `i` (coefficients equal at every
-exponent `n` with `n i ≤ k`) have images agreeing through degree `k` on axis `i`. -/
+Here `K` is a field, `σ` an index set of variables and `i : σ` the selected axis. A map `F` on
+formal power series is causal on axis `i` when, for every `k`, series agreeing through degree `k` on
+axis `i` (coefficients equal at every exponent `n` with `n i ≤ k`) have images agreeing through
+degree `k` on axis `i`. -/
 theorem existsUnique_solution [CharZero K] (hF : IsCausal i F) (b : MvPowerSeries σ K) :
     ∃! u : MvPowerSeries σ K, pderiv i u = F u ∧
       ∀ n : σ →₀ ℕ, n i = 0 → coeff n u = coeff n b := by
