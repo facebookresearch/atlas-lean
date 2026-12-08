@@ -17,12 +17,11 @@ import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Set.Card
 
 /-!
-# Syntactic Theorem 2 from bounded snapshot certificates
+# One-register deterministic collapse from bounded snapshot certificates
 
-This module proves Theorem 2 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) with syntactic
-deterministic register automata over any oligomorphic structure admitting WQO whose tuple orbits
-have quantifier-free one-point guards (`QFOrbitGuards`), without any least-support or
-support-intersection hypothesis.
+This module proves the syntactic deterministic collapse of Theorem 2 of Klin, Lasota, and
+Toruńczyk (FoSSaCS 2021) under the additional hypothesis `QFOrbitGuards M` (quantifier-free
+one-point orbit guards), over any oligomorphic relational structure admitting WQO.
 
 The automaton stores a bounded *certificate* (see `WQOSynthesis`): a labeled tuple of atoms whose
 configurations lie among those reachable along the input read so far and contain all configurations
@@ -37,7 +36,8 @@ is used.
 
 * `exists_shrink_step`: one successor-and-shrink step with register allocation.
 * `draRecognizable_of_bounded_dominated_reachable`: the certificate automaton is a syntactic DRA.
-* `oneNra_and_coOneNra_imp_dra_of_qfOrbitGuards`: **Theorem 2 (syntactic)**.
+* `oneNra_and_coOneNra_imp_dra_of_qfOrbitGuards`: one-register deterministic collapse under
+  quantifier-free orbit guards.
 
 ## References
 
@@ -82,7 +82,8 @@ theorem reachable_actWord_subset_labeledCert (A : RegisterAutomaton M S Q 1) {ι
   have h1 := smul_mem_labeledCert (h hc) g
   rwa [smul_inv_smul] at h1
 
-/-- Transporting a successor certificate along an automorphism into the reachable set. -/
+/-- If `labeledCert ι (τ • v) P ⊆ A.post D₀ p` and `πt` maps every configuration of `D₀` into
+`A.reachable w`, then `labeledCert ι ((πt * τ) • v) P ⊆ A.reachable (w ++ [actLetter πt p])`. -/
 theorem labeledCert_subset_reachable_append (A : RegisterAutomaton M S Q 1) {ι : Q → X}
     {d : ℕ} {v : Fin d → Atom} {P : Fin d → Set X} {D₀ : Set (Config Q Atom 1)}
     {p : S × Atom} {τ πt : RelAut M} {w : List (S × Atom)}
@@ -121,8 +122,8 @@ theorem post_regs_mem (A : RegisterAutomaton M S Q 1) {d : ℕ} {v : Fin d → A
 
 end Labeled
 
-/-- A labeled tuple is *valid* for `A` and `B` if its certificate contains the reachable
-configurations of some word. -/
+/-- A labeled tuple `(v, P)` is *valid* for `A` and `B` if there is a word `u` whose reachable
+sets in `A` and `B` lie in `labeledCert Sum.inl v P` and `labeledCert Sum.inr v P`, respectively. -/
 def CertValid {Sig : ℕ → Type*} {Atom S Q₁ Q₂ : Type*} {M : RelStructure Sig Atom}
     (A : RegisterAutomaton M S Q₁ 1) (B : RegisterAutomaton M S Q₂ 1) {d : ℕ}
     (v : Fin d → Atom) (P : Fin d → Set (Q₁ ⊕ Q₂)) : Prop :=
@@ -143,10 +144,16 @@ section Shrink
 variable {Sig : ℕ → Type*} {Atom S : Type*} {M : RelStructure Sig Atom} {Q₁ Q₂ : Type}
   [Finite Q₁] [Finite Q₂]
 
-/-- **Successor-and-shrink step**: from a certificate base `(D₀ᴬ, D₀ᴮ)` holding atoms of `v` in
-registers `ρ`, containing the reachable configurations of `u`, and an input letter `p`, there is a
-valid labeled tuple `v'` of at most `r` atoms whose certificate lies among the successors of the
-base, with a register allocation `ρ'` and a store register `st` computing it from the registers. -/
+/-- **Successor-and-shrink step.** Suppose `Q₁` and `Q₂` are finite, register `0` is defined along
+all nonempty words in `A` and `B`, `K₀ ≤ r`, and every nonempty word has a nonempty word of joint
+reachable size at most `K₀` whose reachable sets in `A` and `B` it contains. Given
+`v : Fin d → Atom`,
+`ρ : Fin d ↪ Fin r`, sets `DA₀` and `DB₀` whose configurations have register `0` empty or equal to
+some `v j` and that contain `A.reachable u` and `B.reachable u`, and an input letter `p`, there
+exist `d' ≤ r`, `v' : Fin d' → Atom`, `ρ' : Fin d' ↪ Fin r`, labels `P'`, and an optional store
+register `st` such that `(v', P')` is valid for `A` and `B`, its two labeled certificates lie in
+`A.post DA₀ p` and `B.post DB₀ p`, and updating registers storing `π • v` along `ρ` at `st` with
+`a = πt • p.2` (where `πt` agrees with `π` on `v`) stores `πt • v'` along `ρ'`. -/
 theorem exists_shrink_step (A : RegisterAutomaton M S Q₁ 1) (B : RegisterAutomaton M S Q₂ 1)
     (hAdef : ∀ w : List (S × Atom), w ≠ [] → ∀ c ∈ A.reachable w, (c.regs 0).isSome)
     (hBdef : ∀ w : List (S × Atom), w ≠ [] → ∀ c ∈ B.reachable w, (c.regs 0).isSome)
@@ -320,10 +327,11 @@ end Shrink
 
 /-! ### The certificate automaton -/
 
-/-- **The certificate automaton is a syntactic DRA**: for one-register automata `A`, `B`
-recognizing `L` and `Lᶜ`, with registers defined along nonempty words and a bound `K₀` on
-dominated reachable sets, over an oligomorphic structure with quantifier-free orbit guards, `L` is
-recognized by a syntactic deterministic register automaton with `max 1 K₀` registers. -/
+/-- **Syntactic DRA recognizability from bounded dominated reachable sets.** Over an oligomorphic
+structure `M` with quantifier-free orbit guards and a finite label set `S`, if one-register
+automata `A` and `B` with finite control state sets `Q₁` and `Q₂` recognize `L` and `Lᶜ`, have
+register `0` defined along all nonempty words, and satisfy a uniform bound `K₀` on dominated
+nonempty reachable sets, then `L` is recognized by a syntactic deterministic register automaton. -/
 theorem draRecognizable_of_bounded_dominated_reachable {Sig : ℕ → Type*} {Atom S : Type*}
     [Finite S] {M : RelStructure Sig Atom} (holigo : Oligomorphic M)
     (hguards : QFOrbitGuards M) {Q₁ Q₂ : Type} [Finite Q₁] [Finite Q₂]
@@ -612,11 +620,15 @@ theorem draRecognizable_of_bounded_dominated_reachable {Sig : ℕ → Type*} {At
   rw [← hDlang]
   exact isDRARecognizable_of_finite hr_pos D hDdet
 
-/-- **Theorem 2 (syntactic form)** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): over an
-oligomorphic structure admitting WQO with quantifier-free orbit guards, if a data language `L` and
-its complement are both recognized by one-register nondeterministic automata, then both are
-recognized by syntactic deterministic register automata. No least-support or support-intersection
-hypothesis is used. -/
+/-- **One-register deterministic collapse under quantifier-free orbit guards.** Over a relational
+structure that is oligomorphic, admits WQO and has quantifier-free orbit guards, if a data language
+over `S × Atom`, `S` finite, and its complement are both recognized by one-register
+nondeterministic register automata, then both are recognized by syntactic deterministic register
+automata.
+
+Source: B. Klin, S. Lasota and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
+Deterministic, for Data Languages* (FoSSaCS 2021), Theorem 2, which does not assume
+quantifier-free orbit guards. -/
 theorem oneNra_and_coOneNra_imp_dra_of_qfOrbitGuards
     {Sig : ℕ → Type*} {Atom S : Type*} [Finite S] {M : RelStructure Sig Atom}
     (hwqo : AdmitsWQO M) (holigo : Oligomorphic M) (hguards : QFOrbitGuards M)
