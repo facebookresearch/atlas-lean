@@ -1,6 +1,6 @@
 # Effect of one recorded presence on rarefied pan and core counts
 
-Changing one recorded zero to one can change the rarefied pan and core by different amounts. The other selected rows must all miss the family for the pan to gain it, but must all record it for the core to gain it.
+Changing one recorded zero to one can change the rarefied pan and core by different amounts.
 
 Fix a table on $N\ge1$ distinct rows and a finite catalog, with a binary observation at every entry. A family is initially recorded in $d$ rows. Change its entry in one of the other rows from zero to one, so $0\le d<N$; leave everything else unchanged. Average over the same uniform design on $k$-subsets before and after the change, $1\le k\le N$. Write $\Delta P$ and $\Delta C$ for the new minus old expected sizes of the observed union and intersection. Then
 
@@ -19,12 +19,14 @@ Couple the two evaluations by selecting the same subset in both tables. No other
 
 For $N=3,d=0,k=2$, a lone new recording increases expected pan by $2/3$ but cannot increase expected core. For $d=2$ the same flip increases expected core by $2/3$ but cannot increase expected pan. At $k=1$ both changes equal $1/N$. If $k<N$ and the design gives zero mass to subsets containing the edited row, both changes are zero; the cardinality ratios no longer describe the design.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Observed pan and core sizes](../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/pan-genome-and-core-genome-curves/pan-and-core-genome-size-curves.md)
 - [Finite-subset average of pan and core](../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/pan-genome-and-core-genome-curves/expect-pan-core.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Observed pan and core sizes](../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/pan-genome-and-core-genome-curves/pan-and-core-genome-size-curves.md)
 - [Finite-subset average of pan and core](../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/pan-genome-and-core-genome-curves/expect-pan-core.md)
