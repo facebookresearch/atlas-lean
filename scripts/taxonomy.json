@@ -28398,6 +28398,7 @@
   "WantedExt/EarthScience/DifferentialLevelingRunWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/GameTheory/BinaryAdditiveValuationsWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/ChocolateBarNSPropertyWanted": {"to": "GameTheory/combinatorial-games", "title": "Chocolate bar games"},
+  "WantedExt/GameTheory/CutoffEquilibriumWanted": {"to": "GameTheory/matching-markets", "title": "Many-to-one matching"},
   "WantedExt/GameTheory/DynamicPivotWanted": {"to": "GameTheory/mechanism-design", "title": "Online Mechanism Design"},
   "WantedExt/GameTheory/EuclidGameCalkinWilfWanted": {"to": "GameTheory/combinatorial-games", "title": "Game of Euclid"},
   "WantedExt/GameTheory/ExactSlowNimRemotenessWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
