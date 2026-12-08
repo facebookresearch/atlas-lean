@@ -20,14 +20,6 @@ and, for a fixed portfolio $y^h$, $B^h(p; y^h) = \{x \in \mathbb{R}_+^{(S+1)(L+1
 
 **Space of economies and generic sets.** An economy is a pair $(e, W)$ of endowments and utilities in $E = I \times \mathcal{W}^{H+1}$, where $I \subset \mathbb{R}^{(S+1)(L+1)(H+1)}$ is an open bounded set of endowment allocations whose closure lies in the interior of the positive orthant, and $\mathcal{W}$ is a finite-dimensional manifold of utility functions, closed under small quadratic perturbations that are separable between states. A **generic set** is an open dense set whose complement has measure zero.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - John D. Geanakoplos and Heraklis M. Polemarchakis, "Existence, regularity, and constrained suboptimality of competitive allocations when the asset market is incomplete", in *Uncertainty, Information, and Communication* (Essays in Honor of Kenneth J. Arrow, Vol. 3), Cambridge University Press, 1986, pp. 65–96, [doi:10.1017/CBO9780511983566.007](https://doi.org/10.1017/CBO9780511983566.007); Cowles Foundation Discussion Paper 764 (1985), Section 1 (pp. 7–10), Section 4 and Section 5.
