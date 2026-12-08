@@ -20,7 +20,7 @@ $$
 V'(h^*) > \frac{\alpha}{2\, \cos^2(\pi k / N)}.
 $$
 
-In particular, the uniform ring-road equilibrium is linearly unstable to long-wavelength stop-and-go waves (phantom traffic jams without bottlenecks) if and only if $V'(h^*) > \alpha / (2 \cos^2(\pi / N))$ (approaching the classic string-instability criterion $V'(h^*) > \alpha / 2$ as $N \to \infty$).
+In particular, the uniform ring-road equilibrium is linearly unstable to long-wavelength stop-and-go waves (phantom traffic jams without bottlenecks) if and only if $V'(h^*) > \alpha / (2 \cos^2(\pi / N))$ (approaching the string-instability criterion $V'(h^*) > \alpha / 2$ as $N \to \infty$).
 
 ## Depends on
 
