@@ -178,9 +178,9 @@ individual names supply infinitely many syntactically fresh witnesses; their den
 not be distinct. A supplied concept name expands truth and falsity as `P ∨ ¬P` and `P ∧ ¬P`.
 Linear work uses the syntax-tree cost model of `normalize`, with unit-cost names.
 
-The source states termination and correctness only for the start sets {{C₀(x₀)}} and {A₀}, and
-linear time without a cost model; it does not prove the statement for other finite sets of
-ABoxes, nor the bound `8 * conceptSize`.
+Baader–Sattler 2001 state termination and correctness for a single start ABox (Lemma 1, p. 8;
+§3.2, p. 10), and linear time without a cost model; the general form for every finite set of
+ABoxes in negation normal form, and the bound `8 * conceptSize`, are stated here as the target.
 
 Source: F. Baader and U. Sattler, "An overview of tableau algorithms for description logics",
 Studia Logica 69(1):5–40 (2001), Section 3, Figure 1 and Definition 3, pp. 7–8, and
