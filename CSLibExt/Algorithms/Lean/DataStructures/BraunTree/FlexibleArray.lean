@@ -112,7 +112,9 @@ theorem dropLast_cons_of_ne {a : α} {l : List α} (h : l ≠ []) :
   | nil => exact absurd rfl h
   | cons b l' => rfl
 
-/-- `butlast_interleave`: deleting the last element of a `List.interleave`. -/
+/-- To drop the last element of `List.interleave xs ys`, interleave
+    `xs.dropLast` with `ys` if `ys.length < xs.length`; otherwise
+    interleave `xs` with `ys.dropLast`. -/
 theorem butlast_interleave (xs ys : List α) :
     (List.interleave xs ys).dropLast
       = if ys.length < xs.length then List.interleave xs.dropLast ys
@@ -160,7 +162,8 @@ theorem butlast_interleave (xs ys : List α) :
         simp only [List.interleave]
 
 /-- `list_merge` + `braun_merge`: `flexMerge` interleaves the lists and
-preserves Braun-ness (for the two children of a Braun node). -/
+preserves Braun-ness (for the two children of a Braun node). Its number
+of nodes is `numNodes l + numNodes r`. -/
 theorem flexMerge_spec {l r : BinaryTree α} {x : α} (h : braun (Node l x r)) :
     braun (flexMerge l r) ∧ list (flexMerge l r) = List.interleave (list l) (list r)
       ∧ numNodes (flexMerge l r) = numNodes l + numNodes r := by
@@ -311,8 +314,8 @@ def BraunArray.add_lo (a : BraunArray α) (x : α) : BraunArray α :=
 and the cached size drops by one. -/
 def BraunArray.del_lo (a : BraunArray α) : BraunArray α := ⟨BraunTree.del_lo a.tree, a.n - 1⟩
 
-/-- Append an element to an array: the tree is `update1` at the
-end index and the cached size grows by one. -/
+/-- Apply `update1` at `a.n + 1` and increment the cache; for an
+invariant array this appends `x`. -/
 def BraunArray.add_hi (a : BraunArray α) (x : α) : BraunArray α :=
   ⟨update1 x (a.n + 1) a.tree, a.n + 1⟩
 
@@ -334,7 +337,8 @@ theorem flex_add_lo (xs : List α) (x : α) :
   · rw [hl, ofList_list]
   · rw [hs, ofList_size]
 
-/-- (del_lo), (del_lo-inv): flexible-array delete-first. -/
+/-- (del_lo), (del_lo-inv): For the array built from `xs`, deleting first
+gives `xs.tail` and preserves the invariant. -/
 theorem flex_del_lo (xs : List α) :
     ((BraunArray.ofList xs).del_lo).toList = xs.tail ∧
     braun (((BraunArray.ofList xs).del_lo).tree) ∧
@@ -346,7 +350,8 @@ theorem flex_del_lo (xs : List α) :
   · rw [hl, ofList_list]
   · rw [hs, ofList_size]
 
-/-- (add_hi), (add_hi-inv): flexible-array append. -/
+/-- (add_hi), (add_hi-inv): For the array built from `xs`, appending `x`
+gives `xs ++ [x]` and preserves the invariant. -/
 theorem flex_add_hi (xs : List α) (x : α) :
     ((BraunArray.ofList xs).add_hi x).toList = xs ++ [x] ∧
     braun (((BraunArray.ofList xs).add_hi x).tree) ∧
@@ -359,7 +364,8 @@ theorem flex_add_hi (xs : List α) (x : α) :
   rw [ofList_list] at hl
   exact ⟨hl, hb, hs⟩
 
-/-- (del_hi), (del_hi-inv): flexible-array delete-last. -/
+/-- (del_hi), (del_hi-inv): For the array built from `xs`, deleting last
+gives `xs.dropLast` and preserves the invariant. -/
 theorem flex_del_hi (xs : List α) :
     ((BraunArray.ofList xs).del_hi).toList = xs.dropLast ∧
     braun (((BraunArray.ofList xs).del_hi).tree) ∧

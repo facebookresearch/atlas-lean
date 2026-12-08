@@ -50,15 +50,16 @@ example : balance_list [1, 2, 3] =
     Node (Node Leaf 1 Leaf) 2 (Node Leaf 3 Leaf) := by
   simp [balance_list, bal_list, bal]
 example : bal_tree 2 t3 = Node (Node Leaf 2 Leaf) 1 Leaf := by
-  simp [bal_tree, bal_list, bal, inorder, t3]
+  simp [bal_tree, bal_list, bal, t3]
 example : balance_tree t3 = t3 := by
-  simp [balance_tree, bal_tree, bal_list, bal, inorder, numNodes, t3]
+  simp [balance_tree, bal_tree, bal_list, bal, numNodes, t3]
 
-/-- Lemma 4.9: `bal` returns a Braun tree with the right inorder,
+/-- Lemma 4.9: `bal` returns a Braun tree with the right inorder traversal,
 remainder, and numNodes. -/
 example {α : Type u} {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
     {t : BinaryTree α} {zs : List α} (h : bal n xs = (t, zs)) :
-    braun t ∧ inorder t = List.take n xs ∧ zs = List.drop n xs ∧ numNodes t = n :=
+    braun t ∧ BinarySearchTree.inorder t = List.take n xs ∧
+      zs = List.drop n xs ∧ numNodes t = n :=
   bal_spec hn h
 
 /-- `bal` returns a Braun tree (Exercise 11.4). -/
@@ -66,14 +67,15 @@ example {α : Type u} {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
     {t : BinaryTree α} {zs : List α} (h : bal n xs = (t, zs)) : braun t :=
   bal_braun hn h
 
-/-- Corollary 4.12: `bal` returns an almost-complete tree. -/
+/-- Corollary 4.12: if `n ≤ xs.length` and `bal n xs = (t, zs)`, then `t`
+is almost complete. -/
 example {α : Type u} {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
     {t : BinaryTree α} {zs : List α} (h : bal n xs = (t, zs)) : acomplete t :=
   bal_acomplete hn h
 
-/-- `bal_list` has the first-`n`-elements inorder. -/
+/-- `bal_list` has the first-`n`-elements inorder traversal. -/
 example {α : Type u} {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
-    inorder (bal_list n xs) = List.take n xs :=
+    BinarySearchTree.inorder (bal_list n xs) = List.take n xs :=
   bal_list_inorder hn
 
 /-- `bal_list` produces a Braun tree. -/
@@ -81,21 +83,22 @@ example {α : Type u} {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     braun (bal_list n xs) :=
   bal_list_braun hn
 
-/-- `balance_list` recovers the list by inorder. -/
-example {α : Type u} {xs : List α} : inorder (balance_list xs) = xs :=
+/-- `balance_list` recovers the list by inorder traversal. -/
+example {α : Type u} {xs : List α} : BinarySearchTree.inorder (balance_list xs) = xs :=
   balance_list_inorder
 
 /-- `balance_list` produces a Braun tree. -/
 example {α : Type u} {xs : List α} : braun (balance_list xs) :=
   balance_list_braun
 
-/-- `bal_tree` has the first-`n`-elements inorder. -/
+/-- `bal_tree` has the first-`n`-elements inorder traversal. -/
 example {α : Type u} {n : ℕ} {t : BinaryTree α} (hn : n ≤ numNodes t) :
-    inorder (bal_tree n t) = List.take n (inorder t) :=
+    BinarySearchTree.inorder (bal_tree n t) = List.take n (BinarySearchTree.inorder t) :=
   bal_tree_inorder hn
 
-/-- `balance_tree` preserves the inorder. -/
-example {α : Type u} {t : BinaryTree α} : inorder (balance_tree t) = inorder t :=
+/-- `balance_tree` preserves the inorder traversal. -/
+example {α : Type u} {t : BinaryTree α} :
+    BinarySearchTree.inorder (balance_tree t) = BinarySearchTree.inorder t :=
   balance_tree_inorder
 
 /-- Exercise 4.9: `bal` runs in linear time. -/

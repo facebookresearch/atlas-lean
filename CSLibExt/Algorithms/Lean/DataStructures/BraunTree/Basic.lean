@@ -39,8 +39,8 @@ Mathlib's binary trees (`BinaryTree`), their `numNodes` / `height` /
 
 Contents: the `braun` and `acomplete` predicates, their height /
 `numNodes` / logarithm bounds, `complete` with its characterisations and
-optimality result, `lh`, `braun_height_children`, and `inorder`
-(used by `Balance`).
+optimality result, `lh`, and `braun_height_children`. `Balance` uses
+the existing `BinarySearchTree.inorder` traversal.
 
 ## Carrier
 
@@ -133,13 +133,16 @@ theorem braun_leaf : braun (Leaf : BinaryTree α) := trivial
 /-- `acomplete Leaf`. -/
 theorem acomplete_leaf : acomplete (Leaf : BinaryTree α) := trivial
 
-/-- `braun (Node l x r)` iff the size condition and Braun children. -/
+/-- A node is Braun iff both children are Braun and the left has the same
+    number of nodes as the right or one more. -/
 theorem braun_node {l r : BinaryTree α} {x : α} :
     braun (Node l x r) ↔
       (numNodes l = numNodes r ∨ numNodes l = numNodes r + 1) ∧ braun l ∧ braun r :=
   Iff.rfl
 
-/-- `acomplete (Node l x r)` iff the height condition and almost-complete children. -/
+/-- A node is almost complete iff both children are almost complete and
+    either their heights agree, or one is exactly one taller and the shorter
+    has equal minimum and maximum height. -/
 theorem acomplete_node {l r : BinaryTree α} {x : α} :
     acomplete (Node l x r) ↔
       acomplete l ∧ acomplete r ∧
@@ -818,19 +821,6 @@ theorem braun_lh_eq_height {t : BinaryTree α} (h : braun t) : lh t = height t :
     · rw [Nat.max_eq_left (le_of_eq hh.symm)]; omega
     · rw [Nat.max_eq_left (by omega : height r ≤ height l)]; omega
 
-/-- Inorder traversal (Chapter 4). -/
-def inorder : BinaryTree α → List α
-  | nil => []
-  | node x l r => inorder l ++ (x :: inorder r)
-
-/-- `(inorder t).length = numNodes t`. -/
-theorem inorder_length {t : BinaryTree α} : (inorder t).length = numNodes t := by
-  induction t with
-  | nil => rfl
-  | node x l r ihl ihr =>
-    simp only [inorder, numNodes, List.length_append, List.length_cons, ihl, ihr]
-    omega
-
 /-- `complete t`: all leaves at the same depth. `Leaf` is complete;
 a node is complete when its children have equal height and are both
 complete. -/
@@ -1011,8 +1001,9 @@ theorem acomplete_height_optimal {s t : BinaryTree α} (hs : acomplete s)
 
 /-- **Exercise 4.8.** `acomplete ⟨l; x; r⟩` is the formula `B` built from
 `acomplete`, `complete`, `h`, arithmetic and Boolean operations only:
-the two children are almost complete, and either their heights are equal
-or the taller side's sibling subtree is complete. -/
+Both children are almost complete, and either their heights are equal,
+or one child is exactly one level taller and the shorter child is
+complete. -/
 theorem acomplete_node_iff {l r : BinaryTree α} {x : α} :
     acomplete (Node l x r) ↔
       acomplete l ∧ acomplete r ∧

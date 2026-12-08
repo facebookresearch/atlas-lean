@@ -10,12 +10,13 @@ module
 
 public import Mathlib.Data.Tree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
+public import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree
 
 /-!
 # Braun-tree shape regression tests
 
 Concrete empty, singleton, and small trees for `numNodes` / `height` /
-`minHeight` / `inorder`, the `braun` / `acomplete` / `complete`
+`minHeight` / `BinarySearchTree.inorder`, the `braun` / `acomplete` / `complete`
 predicates, and the left-height `lh`, plus restatements of the
 headline shape theorems. The non-Braun tree `lbad` violates the
 size condition (`|l| = 2` against `|r| = 0`).
@@ -85,13 +86,13 @@ example : minHeight t5 = 2 := by decide
 example : minHeight t7 = 3 := by decide
 example : minHeight lbad = 1 := by decide
 
-example : inorder t0 = [] := by decide
-example : inorder t1 = [1] := by decide
-example : inorder t3 = [2, 1, 3] := by decide
-example : inorder t4 = [4, 2, 1, 3] := by decide
-example : inorder t5 = [4, 2, 5, 1, 3] := by decide
-example : inorder t7 = [4, 2, 5, 1, 6, 3, 7] := by decide
-example : inorder lbad = [4, 2, 1] := by decide
+example : BinarySearchTree.inorder t0 = [] := by decide
+example : BinarySearchTree.inorder t1 = [1] := by decide
+example : BinarySearchTree.inorder t3 = [2, 1, 3] := by decide
+example : BinarySearchTree.inorder t4 = [4, 2, 1, 3] := by decide
+example : BinarySearchTree.inorder t5 = [4, 2, 5, 1, 3] := by decide
+example : BinarySearchTree.inorder t7 = [4, 2, 5, 1, 6, 3, 7] := by decide
+example : BinarySearchTree.inorder lbad = [4, 2, 1] := by decide
 
 example : braun t0 := by simp [braun, t0]
 example : braun t1 := by simp [braun, numNodes, t1]

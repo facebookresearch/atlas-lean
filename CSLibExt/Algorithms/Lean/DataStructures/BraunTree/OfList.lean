@@ -387,7 +387,7 @@ def nodes : List (BinaryTree α) → List α → List (BinaryTree α) → List (
   | ls, x :: xs, rs =>
       Node (ls.head?.getD Leaf) x (rs.head?.getD Leaf) :: nodes ls.tail xs rs.tail
 
-/-- (11.15) `length_nodes`. -/
+/-- (11.15) `(nodes ls xs rs).length = xs.length`. -/
 theorem length_nodes (ls : List (BinaryTree α)) (xs : List α) (rs : List (BinaryTree α)) :
     (nodes ls xs rs).length = xs.length := by
   induction xs generalizing ls rs with
@@ -400,7 +400,9 @@ theorem length_nodes (ls : List (BinaryTree α)) (xs : List α) (rs : List (Bina
 range: `(ts[i]?).getD Leaf`. -/
 def nthOrLeaf (ts : List (BinaryTree α)) (i : ℕ) : BinaryTree α := (ts[i]?).getD Leaf
 
-/-- (11.16) `nth_nodes`. The book/Isabelle statement uses `xs ! i` (total `nth`,
+/-- (11.16) `nth_nodes`. At position `i`, map `xs[i]?` to the node with
+that root and children `nthOrLeaf ls i` and `nthOrLeaf rs i`. The
+book/Isabelle statement uses `xs ! i` (total `nth`,
 no `Inhabited` needed); the Lean statement is therefore given with `getElem?`
 and `Option.map` instead of `getElem!`, so it needs neither `[Inhabited α]`
 nor the `i < |xs|` hypothesis (both sides are `none` when `i ≥ |xs|`). -/
@@ -492,10 +494,8 @@ theorem head_take_nths {i k : ℕ} {xs : List α} (h : i < xs.length) :
 
 /-- **Theorem 11.5** (`brauns_correct` in `Array_Braun.thy`), by the book's
 induction on `|xs|` (using (11.10), (11.11), (11.12), (11.16), (11.17)):
-for `i < 2^k`, the `i`-th tree of `nodes ts ys (drop 2^k ts)` has root
-`xs[i]` and children `ts[i]` / `ts[i + 2^k]` (or `Leaf` when the index is
-out of range), and the induction hypothesis gives the `braun_list`
-statements for them. -/
+For `i < min xs.length (2 ^ k)`, the forest `brauns k xs` has an `i`-th
+tree `t` satisfying `braun_list t (take_nths i k xs)`. -/
 private theorem brauns_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length = n →
     ∀ {i : ℕ}, i < min xs.length (2 ^ k) →
     ∃ t, (brauns k xs)[i]? = some t ∧ braun_list t (take_nths i k xs) := by
