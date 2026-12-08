@@ -78,8 +78,9 @@ structure Market where
   discount_pos : 0 < discount
   discount_lt_one : discount < 1
 
-/-- Profiles are extended measurably off their type and signal supports. Joint measurability
-is an explicit technical requirement for population integrals. -/
+/-- A stationary profile assigns to each own type `x` and each observed signal `s` the decision
+`strategy x s` (`true` means accept). Profiles are extended measurably off their type and signal
+supports. Joint measurability is an explicit technical requirement for population integrals. -/
 structure StationaryProfile where
   strategy : ℝ → ℝ → Bool
   measurable : Measurable (fun z : ℝ × ℝ => strategy z.1 z.2)
@@ -97,15 +98,21 @@ def acceptedPayoff (partner own : Population) (β : ℝ) (σ : StationaryProfile
   ∫ x in partner.types,
     x / (1 - β) * (partnerAcceptance own σ x y * partner.posterior x s)
 
-/-- Conditional marriage payoff is assigned zero when acceptance has probability zero. -/
+/-- The conditional marriage payoff of an own-side agent of type `y` who observes the signal `s`:
+the expected value of `x / (1 - β)` (the partner's type `x`, paid every period from the marriage on,
+discounted by `β`) under the posterior of `x` given `s`, conditioned on the partner accepting, the
+partner side deciding by `σ`. Conditional marriage payoff is assigned zero when acceptance has
+probability zero. -/
 def marriagePayoff (partner own : Population) (β : ℝ) (σ : StationaryProfile) (s y : ℝ) : ℝ :=
   if acceptanceProbability partner own σ s y = 0 then 0 else
     ∫ x in partner.types, x / (1 - β) *
       (partnerAcceptance own σ x y * partner.posterior x s /
         acceptanceProbability partner own σ s y)
 
-/-- A private history records all signals and independent uniform randomization draws.
-Past own actions are recoverable from the policy and its history. -/
+/-- A policy maps a private history, the list of (signal, randomization draw) pairs observed so far
+with the current one last, to accept (`true`) or reject (`false`). A private history records all
+signals and independent uniform randomization draws. Past own actions are recoverable from the
+policy and its history. -/
 abbrev Policy := List (ℝ × ℝ) → Bool
 
 def Admissible (π : Policy) : Prop :=
@@ -177,7 +184,12 @@ structure BellmanValues (partner own : Population) (β : ℝ) (σ : StationaryPr
   continuation_eq : ∀ y ∈ own.types,
     continuation y = ∫ s in partner.signals, value s y * partner.marginal s
 
-/-- Specification of the matching-equilibrium predicate and both populations' optimal values. -/
+/-- Specification of the matching-equilibrium predicate and both populations' optimal values: the
+women's profile `W` and the men's profile `H` form an equilibrium exactly when, for almost every
+type on each side, following its own stationary strategy is at least as good as every admissible
+policy (one that may use the whole private history and randomization) against the other side's
+profile; `menValues` and `womenValues` give Bellman values against every opposite-side profile; and
+in a trivial equilibrium every pair of types marries with probability zero. -/
 structure MatchingEquilibriumSpecification (p : Market) where
   equilibrium : StationaryProfile → StationaryProfile → Prop
   equilibrium_iff : ∀ W H : StationaryProfile, equilibrium W H ↔
