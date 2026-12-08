@@ -8,7 +8,7 @@ $$
 \sum_{n=0}^{\infty} s^n \,\mathbb{E}\bigl[e^{-\lambda M_n}\bigr] = \frac{1}{\sqrt{1 - s}} \exp\!\left(-\frac{\lambda}{\pi} \int_0^{\infty} \frac{\ln\bigl(1 - s\hat{f}(k)\bigr)}{\lambda^2 + k^2}\,dk\right).
 $$
 
-For every $s \in (-1, 1)$ and $k \in \mathbb{R}$, $|s\hat{f}(k)| \le |s| < 1$, so $1 - s\hat{f}(k) \in [1 - |s|, 1 + |s|] \subset (0, \infty)$ and the integrand is bounded in magnitude by a constant multiple of $(\lambda^2 + k^2)^{-1}$, hence Lebesgue-integrable on $(0, \infty)$. Setting $\lambda \to 0^+$ recovers $(1 - s)^{-1}$, while setting $\lambda \to \infty$ isolates $\sum_{n=0}^{\infty} s^n \mathbb{P}(M_n = 0) = (1 - s)^{-1/2}$. For the continuous-time Lévy counterpart, see the [Wiener–Hopf factorization for real Lévy processes](../../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/spitzer-baxter-wiener-hopf-factorization.md).
+For the continuous-time Lévy counterpart, see the [Wiener–Hopf factorization for real Lévy processes](../../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/spitzer-baxter-wiener-hopf-factorization.md).
 
 ## Depends on
 

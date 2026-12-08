@@ -20,7 +20,7 @@ $$
 \lim_{n \to \infty} \mathbb{P}(d_{1,n} > \delta) = \left(\int_0^{\infty} f(\delta + y)\,U(y)\,dy\right)^2,
 $$
 
-defining a proper probability distribution on $(0, \infty)$ (since $c(0) = \int_0^{\infty} f(y) U(y)\,dy = 1$ and $c(\delta) \to 0$ as $\delta \to \infty$). Thus, unlike $M_{1,n}$ which grows as $\sqrt{n}$, the gap $d_{1,n}$ remains $O(1)$ as $n \to \infty$ and retains a non-universal law depending on the full jump density $f$.
+defining a proper probability distribution on $(0, \infty)$.
 
 ## Depends on
 

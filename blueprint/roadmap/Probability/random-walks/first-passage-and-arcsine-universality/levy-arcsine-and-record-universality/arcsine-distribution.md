@@ -14,7 +14,7 @@ $$
 F_{\mathrm{arcsin}}(x) = \begin{cases} 0, & x \le 0, \\ \dfrac{2}{\pi} \arcsin(\sqrt{x}), & 0 < x < 1, \\ 1, & x \ge 1. \end{cases}
 $$
 
-It coincides with the Beta distribution $\operatorname{Beta}(\tfrac{1}{2}, \tfrac{1}{2})$ (since $B(\tfrac{1}{2}, \tfrac{1}{2}) = \Gamma(\tfrac{1}{2})^2 = \pi$), is symmetric about $x = \tfrac{1}{2}$ with mean $\tfrac{1}{2}$ and variance $\tfrac{1}{8}$, and has integer moments $\int_0^1 x^n \, d\mu_{\mathrm{arcsin}}(x) = \binom{2n}{n} 4^{-n}$ for all $n \ge 0$.
+It coincides with the Beta distribution $\operatorname{Beta}(\tfrac{1}{2}, \tfrac{1}{2})$.
 
 ## Depends on
 

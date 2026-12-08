@@ -4,15 +4,15 @@ For symmetric $\mu$-stable Lévy flights ($0 < \mu < 2$) with power-law jump den
 
 Let $(X_j)_{j \ge 1}$ be i.i.d. continuous symmetric real random variables with density $f$ satisfying the regularly varying tail asymptotic $f(x) \sim A |x|^{-1 - \mu}$ as $|x| \to \infty$ (and hence $1 - \hat{f}(k) \sim (a|k|)^\mu$ as $k \to 0$) for stability index $\mu \in (0, 2)$ and positive constants $A, a > 0$. Let $d_{1,n} = M_{1,n} - M_{2,n}$ be the first gap of the $n$-step trajectory.
 
-**Stationary heavy-tailed limit for all $\mu \in (0, 2)$.** Because the Pollaczek–Spitzer renewal function grows as $U_\mu(y) \sim \frac{y^{\mu/2}}{a^{\mu/2}\,\Gamma(1 + \mu/2)}$ as $y \to \infty$, the product $f(y) U_\mu(y) = O(y^{-1 - \mu/2})$ is integrable on $(0, \infty)$ for every $\mu \in (0, 2)$, with normalization $\int_0^{\infty} f(y) U_\mu(y)\,dy = 1$. Consequently, for every $\mu \in (0, 2)$, $d_{1,n}$ converges in distribution as $n \to \infty$ to a proper stationary law $d_1^{\infty}$ satisfying
+**Stationary heavy-tailed limit for all $\mu \in (0, 2)$.** Let $U_\mu : [0, \infty) \to [0, \infty)$ be the right-continuous nondecreasing function with $U_\mu(0^-) = 0$, $U_\mu(0) = 1$ and $\int_{[0, \infty)} e^{-\lambda y}\,dU_\mu(y) = \exp\!\left(-\frac{\lambda}{\pi} \int_0^{\infty} \frac{\ln(1 - \hat{f}(k))}{\lambda^2 + k^2}\,dk\right)$ for $\lambda > 0$. Then $U_\mu(y) \sim \frac{y^{\mu/2}}{a^{\mu/2}\,\Gamma(1 + \mu/2)}$ as $y \to \infty$ and $\int_0^{\infty} f(y) U_\mu(y)\,dy = 1$, and for every $\mu \in (0, 2)$, $d_{1,n}$ converges in distribution as $n \to \infty$ to a proper stationary law $d_1^{\infty}$ satisfying
 
 $$
 \mathbb{P}(d_1^{\infty} > \delta) = \left(\int_0^{\infty} f(\delta + y)\,U_\mu(y)\,dy\right)^2 \sim c_\mu^2\,\delta^{-\mu} \qquad (\delta \to \infty)
 $$
 
-for an explicit positive constant $c_\mu > 0$.
+for some constant $c_\mu > 0$.
 
-**Finite-versus-infinite mean gap transition at $\mu = 1$.** Since $\mathbb{P}(d_1^{\infty} > \delta) \sim c_\mu^2 \delta^{-\mu}$, the stationary mean gap $\mathbb{E}[d_1^{\infty}]$ is finite if $1 < \mu < 2$ and diverges to $+\infty$ if $0 < \mu \le 1$ (and indeed $\mathbb{E}[d_{1,n}] = +\infty$ for every $n \ge 1$ when $0 < \mu \le 1$, since $\mathbb{P}(d_{1,n} > \delta)$ inherits the $\delta^{-\mu}$ jump tail).
+**Finite-versus-infinite mean gap transition at $\mu = 1$.** The stationary mean gap $\mathbb{E}[d_1^{\infty}]$ is finite if $1 < \mu < 2$ and infinite if $0 < \mu \le 1$, and $\mathbb{E}[d_{1,n}] = +\infty$ for every $n \ge 1$ when $0 < \mu \le 1$.
 
 ## Depends on
 
