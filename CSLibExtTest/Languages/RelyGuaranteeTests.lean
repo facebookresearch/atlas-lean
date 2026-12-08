@@ -16,7 +16,7 @@ namespace CSLibExtTest.Languages.RelyGuarantee
 
 open WantedExt.ComputerScience.RelyGuarantee
 
-private def incr : Command ℕ := .basic (· + 1)
+private def incr : Command Nat := .basic (· + 1)
 
 -- A basic command terminates in one step with its transformer applied.
 example : ProgramStep (some incr, 3) (none, 4) := .basic _ 3
@@ -30,11 +30,11 @@ example : ProgramStep (some (.whileDo ∅ incr), 7) (none, 7) := .whileFalse (by
 
 -- Await runs its body atomically to termination.
 example : ProgramStep (some (.await Set.univ (.seq incr incr)), 0) (none, 2) :=
-  .await trivial (.tail (.tail (.refl _) (.seqDone (.basic _ 0))) (.basic _ 1))
+  .await (Set.mem_univ 0) (.tail (.tail (.refl _) (.seqDone (.basic _ 0))) (.basic _ 1))
 
 -- Finite executions agree with the reflexive-transitive closure of a step.
 example :
-    Relation.ReflTransGen ProgramStep (some (.seq incr incr), 3) ((none : Option (Command ℕ)), 5) :=
+    Relation.ReflTransGen ProgramStep (some (.seq incr incr), 3) ((none : Option (Command Nat)), 5) :=
   programSteps_iff.mp (.tail (.tail (.refl _) (.seqDone (.basic _ 3))) (.basic _ 4))
 
 -- A parallel step advances one component and keeps the others.
