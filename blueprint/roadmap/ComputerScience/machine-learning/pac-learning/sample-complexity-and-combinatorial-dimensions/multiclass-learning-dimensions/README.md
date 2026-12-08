@@ -1,6 +1,5 @@
 # Multiclass Learning Dimensions
 
-- [Extended VCDim](extended-vcdim.md)
 - [Graph dimension of a multiclass concept class](graph-dimension.md)
 - [Natarajan's lemma](natarajans-lemma.md)
 - [Natarajan, DS and graph dimensions compared](natarajan-ds-and-graph-dimensions.md)
