@@ -19,10 +19,12 @@ For finite variable and event index types, measurable value spaces and local bad
 probability law for each variable, `VariableModel.run_specification` states that the resampling
 table has mutually independent coordinates with their respective laws, that events depend only
 on their designated variables, that distinct events are adjacent exactly when these sets
-overlap, and that a valid selection rule starts from zero counts with an empty log, advances
-exactly the chosen event's variables, appends its label, stops exactly when no event holds, and
-leaves stopped prefixes unchanged. Private helpers establish the single-step unfolding, the
-stopped-prefix fixed point, the log-length bounds, and the execution-log values.
+overlap, that the run starts from zero counts with an empty log, that a valid rule chooses
+only an event that holds in the current assignment, that each step advances exactly that
+event's variables, appends its label, and records it as the execution-log entry at that step,
+and that the rule stops exactly when no event holds, stopped prefixes stay unchanged, and
+every later execution-log entry is `none`. Private helpers establish the single-step unfolding,
+the stopped-prefix fixed point, the log-length bounds, and the execution-log values.
 
 ## References
 
