@@ -24,7 +24,7 @@ We give a counterexample using affine transformations of the plane over the fiel
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.56 (V. N. Knyagina, V. S. Monakhov).
-UnsolvedMath record UM-00701358 (`KOU-17.56`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701358 (`KOU-17.56`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A minimal non-nilpotent subgroup is a non-nilpotent subgroup all of whose proper subgroups are
 nilpotent. `HM` is the pointwise set product, `H_G` is `H.normalCore`, and `H/H_G` is the quotient
@@ -214,7 +214,7 @@ private theorem minimal_le_diagonal {M : Subgroup Affine} (hM : IsMinimalNonNilp
   exact hne (Subtype.ext (SemidirectProduct.ext hv ht))
 
 /--
-**Permutability with minimal non-nilpotent subgroups does not force a nilpotent core quotient.**
+**Negation of Kourovka 17.56 on permuting minimal non-nilpotent subgroups, as a statement.**
 There exist a finite group $G$ and a subgroup $H$ of $G$ with $HM = MH$ (as sets of products) for
 every minimal non-nilpotent subgroup $M$ of $G$ such that the quotient $H/H_G$ is not nilpotent,
 where the normal core $H_G$ is the largest normal subgroup of $G$ contained in $H$.
