@@ -11,7 +11,7 @@
 - TOPP 46: [Two-bend drawings on the cubic lattice](two-bend-drawings-on-the-cubic-lattice.md)
 - [TOPP 51](https://topp.openproblem.net/p51): [Planar graphs have 3D grid drawings of linear volume](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-linear-volume-grid-dr-2.md).
 - [TOPP 52](https://topp.openproblem.net/p52): [Planar graphs have bounded queue-number](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-bounded-queue-number-2.md).
-- TOPP 57: [Chromatic number of the unit-distance plane](chromatic-number-of-the-unit-distance-plane.md)
+- TOPP 57: [Chromatic number of the unit-distance plane](chromatic-number-of-the-unit-distance-plane/README.md)
 - TOPP 58: [Avoiding monochromatic copies of a fixed triangle](avoiding-monochromatic-copies-of-a-fixed-triangle.md)
 - TOPP 61: [Counting unobstructed common tangents to four unit balls](counting-unobstructed-common-tangents-to-four-unit-balls.md)
 - TOPP 65: [Classifying planar point sets with constant line weight](classifying-planar-point-sets-with-constant-line-weight.md)
