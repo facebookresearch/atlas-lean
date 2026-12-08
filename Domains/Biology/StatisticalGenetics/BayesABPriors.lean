@@ -31,7 +31,7 @@ of one segment at a fixed variance is an instance of the mixed-model response la
 
 @[expose] public section
 
-namespace MathlibExt.Biology.StatisticalGenetics.BayesABPriors
+namespace Domains.Biology.StatisticalGenetics.BayesABPriors
 
 open MeasureTheory ProbabilityTheory Matrix MetaMathlibExt
 open MathlibExt.Biology.StatisticalGenetics.MixedModel
@@ -193,4 +193,4 @@ theorem map_segment_response (d n : ℕ) (X : Matrix (Fin n) (Fin d) ℝ)
     (by simp [Measure.map_fst_prod, segmentGaussian])
     (by simp [Measure.map_snd_prod, segmentGaussian])
 
-end MathlibExt.Biology.StatisticalGenetics.BayesABPriors
+end Domains.Biology.StatisticalGenetics.BayesABPriors
