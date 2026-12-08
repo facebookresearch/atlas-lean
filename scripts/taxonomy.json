@@ -25375,6 +25375,7 @@
   "WantedExt/Biology/Epidemiology/StagedWaningImmunityWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
   "WantedExt/Biology/Epidemiology/SterileInsectReleaseWanted": {"to": "Biology/epidemiology/vector-borne-disease-models", "title": "Sterile insect release feedback control"},
   "WantedExt/Biology/Epidemiology/StochasticSIRFokkerPlanckControlWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Fokker–Planck control of a stochastic SIR model"},
+  "WantedExt/Biology/Epidemiology/TargetedImmunisationThresholdWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Epidemiology/SISRecruitmentFreeBoundaryWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/Epidemiology/ThresholdDelayEpidemicWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/CriticalBirthDeathSampleWanted": {"to": "Biology/coalescent-theory", "title": "Kingman's coalescent and Watterson's estimator"},
