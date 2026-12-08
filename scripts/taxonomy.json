@@ -25707,6 +25707,7 @@
   "WantedExt/Biology/ProfileLikelihoodPredictionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SIRPeakWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global behaviour of the SIR model"},
   "WantedExt/Biology/SIRSCompetitiveExclusionWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Competitive exclusion of viral variants"},
+  "WantedExt/Biology/SIRefiningGridWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/SISPatchGlobalStabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/SIVFreeVirusExtinctionWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/SameSignSelfRegulationWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
