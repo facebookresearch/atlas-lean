@@ -80,12 +80,13 @@ def universalityDecider : UniversalityDecider where
 variable {S QA QB : Type} [DecidableEq S] [Fintype QA] [DecidableEq QA] [Fintype QB]
   [DecidableEq QB] {rA rB : ℕ}
 
-/-- Containment `L(A) ⊆ L(B)` of finitely presented register automata over `ℕ`: universality of
-`reduce A B`, decided by `FinRA.decideUniversal`. -/
+/-- Apply `FinRA.decideUniversal` to the reduction of `A` to `B` over the equality atoms `ℕ`. For
+unambiguous `B`, this decides whether `L(A) ⊆ L(B)`. -/
 def decideContainment (A : ListDesc eqSig S QA rA) (B : ListDesc eqSig S QB rB) : Bool :=
   containmentDecider universalityDecider A B
 
-/-- Equality `L(A) = L(B)` of finitely presented register automata over `ℕ`. -/
+/-- Test containment in both directions over the equality atoms `ℕ`. For unambiguous `A` and `B`,
+this decides language equality. -/
 def decideEquivalence (A : ListDesc eqSig S QA rA) (B : ListDesc eqSig S QB rB) : Bool :=
   equivalenceDecider universalityDecider A B
 
@@ -109,24 +110,32 @@ namespace UniversalDecision.FinRA
 variable {S QA QB : Type} [DecidableEq S] [Fintype QA] [DecidableEq QA] [Fintype QB]
   [DecidableEq QB] {rA rB : ℕ}
 
-/-- **Containment procedure** for register automata over `ℕ` given by finite data. -/
+/-- Convert the finite presentations to rule lists and test containment. For unambiguous `B`, the
+test returns true exactly when `L(A) ⊆ L(B)`. -/
 def decideContainment (A : FinRA S QA rA) (B : FinRA S QB rB) : Bool :=
   InclusionReduction.decideContainment (ListDesc.ofFinRA A) (ListDesc.ofFinRA B)
 
-/-- **Equality procedure** for register automata over `ℕ` given by finite data. -/
+/-- Convert the finite presentations to rule lists and test containment in both directions. For
+unambiguous `A` and `B`, the test returns true exactly when `L(A) = L(B)`. -/
 def decideEquivalence (A : FinRA S QA rA) (B : FinRA S QB rB) : Bool :=
   InclusionReduction.decideEquivalence (ListDesc.ofFinRA A) (ListDesc.ofFinRA B)
 
 omit [Fintype QA] in
-/-- **Theorem 4** (containment): if `B` is unambiguous, then for every register automaton `A`,
-`decideContainment` decides `L(A) ⊆ L(B)`. -/
+/-- **Containment is decidable when the right-hand automaton is unambiguous.** For any `A` and
+unambiguous `B`, `decideContainment` returns true exactly when `L(A) ⊆ L(B)`.
+
+Source: Barloy and Clemente, *Bidimensional Linear Recursive Sequences and Universality of
+Unambiguous Register Automata*, STACS 2021, Theorem 2 (containment, without guessing). -/
 theorem decideContainment_iff (A : FinRA S QA rA) (B : FinRA S QB rB)
     (hB : B.toRA.IsUnambiguous) :
     A.decideContainment B = true ↔ A.toRA.language ≤ B.toRA.language :=
   InclusionReduction.decideContainment_iff (ListDesc.ofFinRA A) (ListDesc.ofFinRA B) hB
 
-/-- **Theorem 4** (equality): for unambiguous `A` and `B`, `decideEquivalence` decides
-`L(A) = L(B)`. -/
+/-- **Language equality is decidable for two unambiguous register automata.** For unambiguous `A`
+and `B`, `decideEquivalence` returns true exactly when `L(A) = L(B)`.
+
+Source: Klin, Lasota and Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
+Deterministic, for Data Languages*, FoSSaCS 2021, §7, Theorem 4. -/
 theorem decideEquivalence_iff (A : FinRA S QA rA) (B : FinRA S QB rB)
     (hA : A.toRA.IsUnambiguous) (hB : B.toRA.IsUnambiguous) :
     A.decideEquivalence B = true ↔ A.toRA.language = B.toRA.language :=

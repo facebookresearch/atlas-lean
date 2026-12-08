@@ -112,7 +112,8 @@ theorem enc_eq_some_cons {n : ℕ} {v : List (Fin n × Atom)} {k : Fin n} {x : A
     obtain ⟨⟨rfl, rfl⟩, h⟩ := h
     exact ⟨v, rfl, h.symm⟩
 
-/-- The underlying data word of an annotated word. -/
+/-- Replace each rule index by the corresponding `A`-rule's label and keep its input atom, in
+order. -/
 def under (A : ListDesc Sig S QA rA) (v : List (Fin A.rules.length × Atom)) : List (S × Atom) :=
   v.map fun p => ((ruleA A p.1).label, p.2)
 
@@ -125,8 +126,9 @@ omit [DecidableEq S] [DecidableEq QA] [DecidableEq QB] in
 theorem under_cons (k : Fin A.rules.length) (x : Atom) (v : List (Fin A.rules.length × Atom)) :
     under A ((k, x) :: v) = ((ruleA A k).label, x) :: under A v := rfl
 
-/-- `AnnotOK M A last a v`: the annotated word `v` is an accepting run of `A` from the configuration
-determined by `last` and the register valuation `a`. -/
+/-- The annotated word follows enabled rules from valuation `a` and ends in an accepting state. Its
+starting state is the destination of the previous rule when `last = some k`, and may be any initial
+state when `last = none`. -/
 def AnnotOK (M : RelStructure Sig Atom) (A : ListDesc Sig S QA rA) :
     Option (Fin A.rules.length) → (Fin rA → Option Atom) → List (Fin A.rules.length × Atom) →
       Prop
@@ -189,7 +191,9 @@ omit [DecidableEq S] [DecidableEq QA] [DecidableEq QB] in
 /-- `w ∈ L(A)` iff `w` underlies an annotated accepting run of `A`. -/
 theorem mem_language_iff_annot (w : List (S × Atom)) :
     w ∈ (A.toRA M).language ↔ ∃ v, under A v = w ∧ AnnotOK M A none (fun _ => none) v := by
-  rw [mem_language_iff_configLang, exists_annotOK_iff]
+  rw [RegisterAutomaton.mem_language_iff]
+  change (∃ q₀ ∈ (A.toRA M).init, w ∈ (A.toRA M).configLang (Config.init q₀)) ↔ _
+  rw [exists_annotOK_iff]
   rfl
 
 /-! ### Defined registers -/
@@ -446,18 +450,18 @@ theorem mem_language_reduce (u : List (Option (Fin A.rules.length) × Atom)) :
     u ∈ ((reduce A B).toRA M).language ↔
       (¬∃ v, enc v = u ∧ AnnotOK M A none (fun _ => none) v) ∨
         ∃ v, enc v = u ∧ AnnotOK M A none (fun _ => none) v ∧ under A v ∈ (B.toRA M).language := by
-  rw [mem_language_iff_configLang]
+  rw [RegisterAutomaton.mem_language_iff]
   constructor
   · rintro ⟨σ, hσ, hu⟩
     rcases (mem_reduce_init σ).mp hσ with rfl | ⟨qb, hqb, rfl⟩
     · exact Or.inl (((badLang u).1 none _ (fun _ => none) (fun _ => rfl)).mp hu)
     · obtain ⟨v, hv, h, hb⟩ :=
         ((goodLang u).1 none qb (fun _ => none)).mp hu
-      exact Or.inr ⟨v, hv, h, (mem_language_iff_configLang _ _).mpr ⟨qb, hqb, hb⟩⟩
+      exact Or.inr ⟨v, hv, h, (RegisterAutomaton.mem_language_iff _ _).mpr ⟨qb, hqb, hb⟩⟩
   · rintro (h | ⟨v, hv, h, hb⟩)
     · exact ⟨_, (mem_reduce_init _).mpr (Or.inl rfl),
         ((badLang u).1 none _ (fun _ => none) (fun _ => rfl)).mpr h⟩
-    · obtain ⟨qb, hqb, hb⟩ := (mem_language_iff_configLang _ _).mp hb
+    · obtain ⟨qb, hqb, hb⟩ := (RegisterAutomaton.mem_language_iff _ _).mp hb
       exact ⟨_, (mem_reduce_init _).mpr (Or.inr ⟨qb, hqb, rfl⟩),
         ((goodLang u).1 none qb (fun _ => none)).mpr ⟨v, hv, h, hb⟩⟩
 
@@ -606,7 +610,8 @@ theorem goodTrace_spec : ∀ (u : List (Option (Fin A.rules.length) × Atom))
             rw [bPart_update_embB, bPart_update_copyReg]
         · exact haccB
 
-/-- In the simulating component, a trace is determined by its projection to `B`. -/
+/-- For a fixed input word and a fixed starting configuration in the simulating component with no
+copy pending, two traces with the same projection to `B` are equal. -/
 theorem goodTrace_det : ∀ (u : List (Option (Fin A.rules.length) × Atom))
     (last : Option (Fin A.rules.length)) (qb : QB) (R : Fin (rA + rB + 1) → Option Atom)
     (cs₁ cs₂ : List (Config (RedState A.rules.length rA QB) Atom (rA + rB + 1))) (dflt : QB),
@@ -710,28 +715,37 @@ variable {S QA QB : Type} [DecidableEq S] [Fintype QA] [DecidableEq QA] [Fintype
   [DecidableEq QB] {rA rB : ℕ}
 
 omit [Fintype QA] in
-/-- Containment `L(A) ⊆ L(B)` decided by one call of a universality procedure on `reduce A B`. -/
+/-- Apply the supplied universality test to `reduce A B`. When `B` is unambiguous, the result
+decides whether `L(A) ⊆ L(B)`. -/
 def containmentDecider (U : UniversalityDecider) (A : ListDesc eqSig S QA rA)
     (B : ListDesc eqSig S QB rB) : Bool :=
   U.run (reduce A B)
 
-/-- Equality `L(A) = L(B)` decided by two containment checks. -/
+/-- Return the conjunction of the two directed containment tests. When both automata are
+unambiguous, it decides whether their languages are equal. -/
 def equivalenceDecider (U : UniversalityDecider) (A : ListDesc eqSig S QA rA)
     (B : ListDesc eqSig S QB rB) : Bool :=
   containmentDecider U A B && containmentDecider U B A
 
 omit [Fintype QA] in
-/-- **Containment** (Theorem 4 of Klin, Lasota, and Toruńczyk, relative to a universality
-procedure): for an unambiguous `B` and an arbitrary `A`, `containmentDecider` decides
-`L(A) ⊆ L(B)`. -/
+/-- **Containment is decidable when the right-hand automaton is unambiguous.** For any `A` and
+unambiguous `B`, `containmentDecider` returns true exactly when `L(A) ⊆ L(B)`. The test uses the
+supplied universality procedure for unambiguous automata.
+
+Source: Barloy and Clemente, *Bidimensional Linear Recursive Sequences and Universality of
+Unambiguous Register Automata*, STACS 2021, Theorem 2 (containment, without guessing). -/
 theorem containmentDecider_correct (U : UniversalityDecider) (A : ListDesc eqSig S QA rA)
     (B : ListDesc eqSig S QB rB) (hB : (B.toRA (eqStructure ℕ)).IsUnambiguous) :
     containmentDecider U A B = true ↔
       (A.toRA (eqStructure ℕ)).language ≤ (B.toRA (eqStructure ℕ)).language :=
   (U.run_iff _ (reduce_isUnambiguous hB)).trans reduce_universal_iff
 
-/-- **Equality** (Theorem 4 of Klin, Lasota, and Toruńczyk, relative to a universality procedure):
-for unambiguous `A` and `B`, `equivalenceDecider` decides `L(A) = L(B)`. -/
+/-- **Language equality is decidable for two unambiguous register automata.** For unambiguous `A`
+and `B`, `equivalenceDecider` returns true exactly when `L(A) = L(B)`. The test uses the supplied
+universality procedure for unambiguous automata.
+
+Source: Klin, Lasota and Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
+Deterministic, for Data Languages*, FoSSaCS 2021, §7, Theorem 4. -/
 theorem equivalenceDecider_correct (U : UniversalityDecider) (A : ListDesc eqSig S QA rA)
     (B : ListDesc eqSig S QB rB) (hA : (A.toRA (eqStructure ℕ)).IsUnambiguous)
     (hB : (B.toRA (eqStructure ℕ)).IsUnambiguous) :

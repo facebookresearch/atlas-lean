@@ -304,11 +304,6 @@ theorem mem_configLang_cons (A : RegisterAutomaton M S Q r) (c : Config Q Atom r
   · rintro ⟨c₁, hs, c', hr, hacc⟩
     exact ⟨c', .cons hs hr, hacc⟩
 
-theorem mem_language_iff_configLang (A : RegisterAutomaton M S Q r) (w : List (S × Atom)) :
-    w ∈ A.language ↔ ∃ q₀ ∈ A.init, w ∈ A.configLang (Config.init q₀) := by
-  rw [mem_language_iff]
-  rfl
-
 /-- Index-based step conditions along `c :: cs` are equivalent to a structural trace. -/
 theorem trace_iff_getElem {A : RegisterAutomaton M S Q r} {c : Config Q Atom r}
     {w : List (S × Atom)} {cs : List (Config Q Atom r)} :
