@@ -9,9 +9,8 @@ plasma flow `Qp 0 > 0` and protein concentration `Cp 0 > 0`, and a strictly incr
 For a positive axial plasma flow `Qp` on `[0, 1]` satisfying the Starling flux equation
 `dQp/dx = -Kf * (deltaP - oncotic (Cp x))` together with protein conservation
 `Qp x * Cp x = Qp 0 * Cp 0` (zero protein permeability of the glomerular barrier), the
-single-nephron glomerular filtration rate is
-`sngfr Qp = Qp 0 - Qp 1 = Kf * ∫₀¹ (deltaP - oncotic (Cp x)) dx`, and the filtration
-fraction is `filtrationFraction Qp = sngfr Qp / Qp 0`.
+single-nephron glomerular filtration rate `sngfr Qp` equals
+`Kf * ∫₀¹ (deltaP - oncotic (Cp x)) dx`.
 
 The flux equation is stated with `HasDerivAt` on `[0, 1]`; continuity of `Cp` on
 `[0, 1]` is supplied as the source's standard regularity (the source treats the axial

@@ -8,7 +8,9 @@ $$\frac{dQ_p}{dx}(x) = -K_f\,\bigl(\Delta P - \Pi(C_p(x))\bigr), \qquad Q_p(x)\,
 
 For a solution on $[0, 1]$, the **single-nephron glomerular filtration rate** and **filtration fraction** are defined by
 
-$$\mathrm{SNGFR} = Q_p(0) - Q_p(1) = K_f \int_0^1 \bigl(\Delta P - \Pi(C_p(x))\bigr)\,dx, \qquad \mathrm{FF} = \frac{\mathrm{SNGFR}}{Q_p(0)}.$$
+$$\mathrm{SNGFR} = Q_p(0) - Q_p(1), \qquad \mathrm{FF} = \frac{\mathrm{SNGFR}}{Q_p(0)}.$$
+
+The expression of $\mathrm{SNGFR}$ as an integral of the net filtration pressure is stated in [Deen–Robertson–Brenner Starling balance](deen-robertson-brenner-starling-balance.md).
 
 ## Depends on
 

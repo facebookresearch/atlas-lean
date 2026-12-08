@@ -23,14 +23,14 @@ namespace WantedExt.Biology.GlomerularFiltrationWanted
 
 open MeasureTheory Set
 
-/-- Single-nephron glomerular filtration rate: the drop in axial plasma flow `Qp`
+/-- **Single-nephron glomerular filtration rate.** The drop in axial plasma flow `Qp`
 from the afferent (`x = 0`) to the efferent (`x = 1`) end of the capillary,
 `SNGFR = Qp 0 - Qp 1`. -/
 noncomputable def sngfr (Qp : ℝ → ℝ) : ℝ :=
   Qp 0 - Qp 1
 
-/-- Filtration fraction: the share of the entering plasma flow that is filtered,
-`FF = SNGFR / Qp 0`. -/
+/-- **Filtration fraction.** The share of the entering plasma flow that is filtered,
+`FF = SNGFR / Qp 0`, with division by zero giving `0`. -/
 noncomputable def filtrationFraction (Qp : ℝ → ℝ) : ℝ :=
   sngfr Qp / Qp 0
 
@@ -43,9 +43,8 @@ plasma flow `Qp 0 > 0` and protein concentration `Cp 0 > 0`, and a strictly incr
 For a positive axial plasma flow `Qp` on `[0, 1]` satisfying the Starling flux equation
 `dQp/dx = -Kf * (deltaP - oncotic (Cp x))` together with protein conservation
 `Qp x * Cp x = Qp 0 * Cp 0` (zero protein permeability of the glomerular barrier), the
-single-nephron glomerular filtration rate is
-`sngfr Qp = Qp 0 - Qp 1 = Kf * ∫₀¹ (deltaP - oncotic (Cp x)) dx`, and the filtration
-fraction is `filtrationFraction Qp = sngfr Qp / Qp 0`.
+single-nephron glomerular filtration rate `sngfr Qp` equals
+`Kf * ∫₀¹ (deltaP - oncotic (Cp x)) dx`.
 
 The flux equation is stated with `HasDerivAt` on `[0, 1]`; continuity of `Cp` on
 `[0, 1]` is supplied as the source's standard regularity (the source treats the axial
@@ -69,8 +68,6 @@ public theorem_wanted deen_robertson_brenner_starling_balance
     (hODE : ∀ x ∈ Icc (0 : ℝ) 1,
       HasDerivAt Qp (-Kf * (deltaP - oncotic (Cp x))) x)
     (hCons : ∀ x ∈ Icc (0 : ℝ) 1, Qp x * Cp x = Qp 0 * Cp 0) :
-    sngfr Qp = Qp 0 - Qp 1 ∧
-    sngfr Qp = Kf * ∫ x in (0 : ℝ)..1, (deltaP - oncotic (Cp x)) ∧
-    filtrationFraction Qp = sngfr Qp / Qp 0
+    sngfr Qp = Kf * ∫ x in (0 : ℝ)..1, (deltaP - oncotic (Cp x))
 
 end WantedExt.Biology.GlomerularFiltrationWanted
