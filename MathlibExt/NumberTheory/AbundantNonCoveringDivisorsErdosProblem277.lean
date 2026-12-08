@@ -517,7 +517,7 @@ private lemma abundant_noncovering (c : ℝ) :
   exact (mul_lt_mul_of_pos_right hbound hn).trans_eq (mul_comm ..)
 
 /--
-Resolved true: Haight proved that `σ(n)/n` can be arbitrarily large while the divisors `d > 1` of
+Haight proved that `σ(n)/n` can be arbitrarily large while the divisors `d > 1` of
 `n` support no covering system; Filaseta, Ford, Konyagin, Pomerance and Yu gave a stronger form.
 Source: T. F. Bloom, Erdős Problems, Problem #277, https://www.erdosproblems.com/277; resolution:
 J. A. Haight, Covering systems of congruences, a negative result, Mathematika 26 (1979), 53–61; a
