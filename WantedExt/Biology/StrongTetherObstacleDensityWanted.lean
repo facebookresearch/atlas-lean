@@ -161,8 +161,8 @@ $$ \partial_t f + \nabla_x \cdot (\tilde v f) = \frac{1}{\gamma}\, \nabla_x \cdo
 
 where $\gamma = \eta/\kappa > 0$ is the ratio of friction $\eta > 0$ to spring stiffness,
 $\delta > 0$ is the scaled obstacle noise, and $\rho_g \ge 0$ is the SPP density, in dimension
-$n \ge 1$. Expand $f = f_0 + \gamma f_1 + \gamma^2 f_2 + O(\gamma^3)$, with $\int f\,dx = 1$ for
-each anchor.
+$n \ge 1$; the convolution $\bar\rho_g = \phi * \rho_g$ exists. Expand
+$f = f_0 + \gamma f_1 + \gamma^2 f_2 + O(\gamma^3)$, with $\int f\,dx = 1$ for each anchor.
 
 Precisely, the statement assumes that $\bar\rho_g$ is smooth in $(x, t)$ and bounded with all its
 derivatives; that for all $\gamma, \delta > 0$ the solution $f$ is smooth, nonnegative and
