@@ -1,12 +1,12 @@
 # Helfgott–Seress quasipolynomial diameter bound for $A_n$ and $S_n$
 
-There exists an absolute constant $C > 0$ such that for every integer $n \ge 3$, the alternating group $A_n$ and symmetric group $S_n$ satisfy $\mathrm{diam}(G) \le \exp\bigl(C (\log n)^4 \max(1, \log \log n)\bigr)$.
+There exists an absolute constant $C > 0$ such that for every integer $n \ge 3$, the alternating group $A_n$ and symmetric group $S_n$ satisfy $\mathrm{diam}(G) \le \exp\bigl(C (\log n)^4 \log \log n\bigr)$.
 
 There exists an absolute constant $C > 0$ such that for every integer $n \ge 3$ and $G \in \{A_n, S_n\}$, the worst-case Cayley diameter satisfies
 
-$$\mathrm{diam}(G) \le \exp\!\left(C (\log n)^4 \max(1, \log \log n)\right),$$
+$$\mathrm{diam}(G) \le \exp\!\left(C (\log n)^4 \log \log n\right),$$
 
-where $\log$ is the natural logarithm (so $\log n \ge \log 3 > 1$ and $\max(1, \log \log n) \ge 1$ for every $n \ge 3$, with $\max(1, \log \log n) = \log \log n$ for $n \ge 16$). This quasipolynomial bound holds uniformly over all generating sets and breaks the $\exp(\sqrt{n \ln n})$ element-order barrier of Babai and Seress (1988).
+where $\log$ is the natural logarithm. This quasipolynomial bound holds uniformly over all generating sets and breaks the $\exp(\sqrt{n \ln n})$ element-order barrier of Babai and Seress (1988).
 
 ## Depends on
 
