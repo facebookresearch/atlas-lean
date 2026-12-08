@@ -1,7 +1,6 @@
-# Mazur's Problem 66 has a negative answer
+# Negation of Mazur's Problem 66, as a statement
 
-Mazur's mixed partial derivatives claim is false:
-there is a function $f : \mathbb{R}^2 \to \mathbb{R}$ such that, at every point $(x, y)$ of the
+There is a function $f : \mathbb{R}^2 \to \mathbb{R}$ such that, at every point $(x, y)$ of the
 open unit square $Q = (0, 1) \times (0, 1)$, the functions $s \mapsto f(s, y)$ and
 $s \mapsto f(x, s)$ are differentiable at $x$ and at $y$ respectively, and their derivatives
 $\partial_x f(\cdot, y)$ and $\partial_y f(x, \cdot)$ are again differentiable at $x$ and at $y$

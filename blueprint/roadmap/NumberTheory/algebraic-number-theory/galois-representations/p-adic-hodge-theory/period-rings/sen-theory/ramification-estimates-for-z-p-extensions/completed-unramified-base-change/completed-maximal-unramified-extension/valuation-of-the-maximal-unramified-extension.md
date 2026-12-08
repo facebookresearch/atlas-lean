@@ -2,11 +2,13 @@
 
 Let $K$ be a field complete for a discrete valuation $v_K$, with valuation ring $\mathcal{O}_K$ and uniformizer $\pi$, $K^s$ a separable closure of $K$, and $K^{\mathrm{ur}}$ the maximal unramified subextension of $K^s/K$ relative to $\mathcal{O}_K$, the union of the finite unramified extensions of $K$ in $K^s$. Then $v_K$ extends uniquely to a valuation of $K^{\mathrm{ur}}$, and its value group is that of $v_K$. So $K^{\mathrm{ur}}$ is discretely valued and $\pi$ is a uniformizer of $K^{\mathrm{ur}}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Maximal unramified subextension](../../../../../../../discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md), for $K^{\mathrm{ur}}$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Finite unramified intermediate fields](../../../../../../../discriminants-ramification/maximal-unramified-subextension/is-finite-unramified.md), for the ramification index $1$ of a finite unramified extension
 
