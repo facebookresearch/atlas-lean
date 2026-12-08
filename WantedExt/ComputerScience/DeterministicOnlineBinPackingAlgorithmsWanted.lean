@@ -51,9 +51,9 @@ structure OnlineBinPackingSpecification where
   isAlgorithm : (List ℕ → List (List ℕ)) → Prop
   competitiveRatio : (List ℕ → List (List ℕ)) → ℝ≥0∞
 
-/-- **Deterministic online bin-packing algorithm.** The specification characterizes
-prefix-packing functions that start with no bins and, on each arrival, append the item
-to one existing bin with room or open one new bin. Every admissible prefix is packed
+/-- **Irrevocable prefix packings, First Fit, and the asymptotic competitive ratio.** The
+specification characterizes prefix-packing functions that start with no bins and, on each arrival,
+append the item to one existing bin with room or open one new bin. Every admissible prefix is packed
 feasibly. The argument is exactly the observed prefix, so no future items are available.
 
 For every such function and individually fitting concatenation, the packing extends
@@ -74,9 +74,15 @@ Bins are ordered by creation and items within each bin by arrival. Updates prese
 all earlier occurrences and bin assignments, including repeated sizes, and open no
 empty bins.
 
-Sources: A. C.-C. Yao, *New Algorithms for Bin Packing*, Journal of the ACM 27(2), 1980;
-J. Balogh, J. Békési, G. Dósa, L. Epstein and A. Levin, *A New and Improved Algorithm for
-Online Bin Packing*, 26th European Symposium on Algorithms (ESA), 2018. -/
+Balogh et al. use positive rational item sizes and unit-capacity bins. Here sizes and capacity are
+natural numbers, and the specification includes the two prefix invariants.
+
+Source: A. C.-C. Yao, *New Algorithms for Bin Packing*, Journal of the ACM 27(2), 1980, pp. 207–227
+(abstract: large-optimum ratio and First Fit as an online algorithm).
+
+Source: J. Balogh, J. Békési, G. Dósa, L. Epstein and A. Levin, *A New and Improved Algorithm for
+Online Bin Packing*, ESA 2018, §1, p. 5:2 (online placement, the asymptotic ratio, and
+First Fit). -/
 def_wanted deterministicOnlineBinPackingAlgorithm (C : ℕ) :
     { spec : OnlineBinPackingSpecification //
       (∀ pack : List ℕ → List (List ℕ), spec.isAlgorithm pack ↔
