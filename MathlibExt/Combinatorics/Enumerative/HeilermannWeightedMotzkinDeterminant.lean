@@ -113,6 +113,17 @@ private theorem motzkinM_diag_aux {K : Type*} [CommRing K]
     simp at h
     rw [h, ih]
 
+/-- Over a commutative ring `K`, for `m ≤ N` with `j + 1 ≤ m + d`, the sum of
+`f k * motzkinE alpha beta j (k + d)` over `k < N` equals the sum over `k < m`: the dropped
+terms have `j < k + d`, so `motzkinE` vanishes. -/
+private theorem sum_range_mul_motzkinE_trunc {K : Type*} [CommRing K] (alpha beta : ℕ → K)
+    (f : ℕ → K) {j d m N : ℕ} (hm : j + 1 ≤ m + d) (hN : m ≤ N) :
+    ∑ k ∈ Finset.range N, f k * motzkinE alpha beta j (k + d) =
+      ∑ k ∈ Finset.range m, f k * motzkinE alpha beta j (k + d) := by
+  refine Finset.eventually_constant_sum (u := fun k => f k * motzkinE alpha beta j (k + d)) ?_ hN
+  intro k hk
+  rw [motzkinE_vanish_aux alpha beta j (k + d) (by omega), mul_zero]
+
 private theorem motzkinM_expand_aux {K : Type*} [CommRing K]
     {alpha beta : ℕ → K} {M : ℕ → ℕ → K}
     (hbase : ∀ n : ℕ, M (n + 1) 0 = alpha 0 * M n 0 + beta 1 * M n 1)
@@ -147,54 +158,20 @@ private theorem motzkinM_expand_aux {K : Type*} [CommRing K]
       intro k _
       exact hexpand k
     rw [hLHS]
-    have hvan := motzkinE_vanish_aux alpha beta
     have hSb : ∑ k ∈ Finset.range (j + 1 + 1), M i k * (alpha k * motzkinE alpha beta j k) =
         ∑ t ∈ Finset.range (j + 1), M i t * (alpha t * motzkinE alpha beta j t) := by
-      rw [Finset.sum_range_succ]
-      have hlast : M i (j + 1) * (alpha (j + 1) * motzkinE alpha beta j (j + 1)) = 0 := by
-        have : motzkinE alpha beta j (j + 1) = 0 := hvan j (j + 1) (by omega)
-        simp [this]
-      rw [hlast, add_zero]
+      simp only [← mul_assoc]
+      exact sum_range_mul_motzkinE_trunc alpha beta (fun k => M i k * alpha k) (d := 0)
+        (m := j + 1) (by omega) (by omega)
     have hSa : ∑ k ∈ Finset.range (j + 1 + 1), M i k * motzkinE alpha beta j (k + 1) =
-        ∑ k ∈ Finset.range (j + 1), M i k * motzkinE alpha beta j (k + 1) := by
-      rw [Finset.sum_range_succ]
-      have hlast : M i (j + 1) * motzkinE alpha beta j (j + 1 + 1) = 0 := by
-        have : motzkinE alpha beta j (j + 1 + 1) = 0 := hvan j (j + 1 + 1) (by omega)
-        simp [this]
-      rw [hlast, add_zero]
-    have hSa' : ∑ k ∈ Finset.range (j + 1), M i k * motzkinE alpha beta j (k + 1) =
         ∑ t ∈ Finset.range (j + 1), ((if t = 0 then (0 : K) else M i (t - 1)) * motzkinE alpha beta j t) := by
-      have h1 : ∑ k ∈ Finset.range (j + 1), M i k * motzkinE alpha beta j (k + 1) =
-          ∑ k ∈ Finset.range j, M i k * motzkinE alpha beta j (k + 1) := by
-        rw [Finset.sum_range_succ]
-        have hlast : M i j * motzkinE alpha beta j (j + 1) = 0 := by
-          have : motzkinE alpha beta j (j + 1) = 0 := hvan j (j + 1) (by omega)
-          simp [this]
-        rw [hlast, add_zero]
-      have h2 : ∑ t ∈ Finset.range (j + 1), ((if t = 0 then (0 : K) else M i (t - 1)) * motzkinE alpha beta j t) =
-          ∑ t ∈ Finset.range j, M i t * motzkinE alpha beta j (t + 1) := by
-        rw [Finset.sum_range_succ']
-        simp only [↓reduceIte, zero_mul]
-        rw [add_zero]
-        apply Finset.sum_congr rfl
-        intro t _
-        have ht : t + 1 ≠ 0 := Nat.succ_ne_zero t
-        simp only [ht, ↓reduceIte]
-        have htt : t + 1 - 1 = t := by omega
-        rw [htt]
-      rw [h1, h2]
+      rw [sum_range_mul_motzkinE_trunc alpha beta (fun k => M i k) (d := 1) (m := j)
+        (by omega) (by omega)]
+      simp [Finset.sum_range_succ']
     have hSc : ∑ k ∈ Finset.range (j + 1 + 1), M i k * (if k = 0 then (0 : K) else beta k * motzkinE alpha beta j (k - 1)) =
         ∑ t ∈ Finset.range (j + 1), M i (t + 1) * (beta (t + 1) * motzkinE alpha beta j t) := by
-      rw [Finset.sum_range_succ']
-      simp only [↓reduceIte, mul_zero]
-      rw [add_zero]
-      apply Finset.sum_congr rfl
-      intro t _
-      have ht : t + 1 ≠ 0 := Nat.succ_ne_zero t
-      simp only [ht, ↓reduceIte]
-      have htt : t + 1 - 1 = t := by omega
-      rw [htt]
-    rw [hSa, hSa', hSb, hSc]
+      simp [Finset.sum_range_succ']
+    rw [hSa, hSb, hSc]
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro t ht
@@ -316,19 +293,8 @@ theorem hankelTransform_eq_prod_of_weightedMotzkin
     have hjle : j.val + 1 ≤ n + 1 := by
       have := j.isLt
       omega
-    have hsub : Finset.range (j.val + 1) ⊆ Finset.range (n + 1) :=
-      Finset.range_subset_range.mpr hjle
-    have hsum : ∑ k ∈ Finset.range (j.val + 1), M i.val k * motzkinE alpha beta j.val k =
-        ∑ k ∈ Finset.range (n + 1), M i.val k * motzkinE alpha beta j.val k := by
-      apply Finset.sum_subset hsub
-      intro x hx1 hx2
-      have hx : j.val < x := by
-        have : x ∈ Finset.range (n + 1) := hx1
-        simp at hx2 ⊢
-        omega
-      have hE0 : motzkinE alpha beta j.val x = 0 := hEvan _ _ hx
-      simp [hE0]
-    exact hexp.trans hsum
+    exact hexp.trans
+      (sum_range_mul_motzkinE_trunc alpha beta (fun k => M i.val k) (d := 0) le_rfl hjle).symm
   have hdetH : H.det = L.det * C.det := by
     rw [hHC, Matrix.det_mul]
   have hLtri : L.IsLowerTriangular := by

@@ -31,6 +31,10 @@ In an atomic congestion game each player is a unit of traffic. With affine delay
 - [Smooth Mu](smooth-mu.md)
 - [Smooth Lambda](smooth-lambda.md)
 
+## Fair Connection Game
+
+- [The social optimum of a fair connection game](fair-connection-game-optimum-iff-minimum.md)
+
 ## Related topics
 
 - [Potential games](../potential-games/README.md): congestion games and Rosenthal's theorem, which give the equilibria.

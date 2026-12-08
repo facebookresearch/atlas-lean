@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/BipartiteTuranDegenerateErdosProblem113Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2b51a7c7a9c8095ac53ed86aa35cd825c74d679f67242324664bfe5598d6a7be", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fcfbd4575dbfd1b63c3726dc91961544e3a16dfb8ea90669d4fa4a15f221a60d"}
+  ]
+}
