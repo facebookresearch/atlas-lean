@@ -1,4 +1,6 @@
 # Gaussian partitions
 
 - [First moments of Gaussian partitions](gaussian-partition-moment.md)
-- [The Gaussian propeller partition bound and attainment](gaussian-propeller.md)
+- [The three closed propeller sectors form a Gaussian partition](gaussian-planar-propeller-partition.md)
+- [The planar propeller attains the Gaussian first-moment bound](gaussian-propeller-attains-bound.md)
+- [The sharp bound for Gaussian partition first moments](gaussian-partition-first-moment-bound.md)
