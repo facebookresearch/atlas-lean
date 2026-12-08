@@ -1,4 +1,5 @@
 # Yule Tree
 
-The ranked tree after `n - 1` splits, starting from one leaf. For `n ≥ 1` it has `n`
-leaves; internal-node labels are the speciation events `1, …, n - 1`.
+The ranked binary tree built from the split history `h`: start from a single leaf and, for
+`e = 0, …, n - 2` in turn, replace the leaf with index `h e` (left to right, from 0) by an internal
+node labelled `e + 1` with two leaves.

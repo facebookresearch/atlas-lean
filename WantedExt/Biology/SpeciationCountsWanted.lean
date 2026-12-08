@@ -23,8 +23,10 @@ namespace WantedExt.Biology.SpeciationCountsWanted
 open scoped BigOperators Topology
 open Filter
 
-/-- At forward event `e + 1`, choose one of the `e + 1` current leaves. Uniform histories
-are independent uniform choices at every step of the embedded pure-birth Yule chain. -/
+/-- A split history for `n` tips assigns to each forward event `e + 1`, for `e = 0, …, n - 2`
+(`n - 1` events), one of the `e + 1` current leaves, as an index `0, …, e` in left-to-right order.
+Uniform histories are independent uniform choices at every step of the embedded pure-birth Yule
+chain. -/
 abbrev SplitHistory (n : ℕ) := (e : Fin (n - 1)) → Fin (e.val + 1)
 
 /-- Replace leaf `i`, in left-to-right order, by a split labeled with its forward event rank.
@@ -35,8 +37,9 @@ def splitLeaf (k i : ℕ) : BinaryTree ℕ → BinaryTree ℕ
       if i < l.numLeaves then .node a (splitLeaf k i l) r
       else .node a l (splitLeaf k (i - l.numLeaves) r)
 
-/-- The ranked tree after `n - 1` splits, starting from one leaf. For `n ≥ 1` it has `n`
-leaves; internal-node labels are the speciation events `1, …, n - 1`. -/
+/-- The ranked binary tree built from the split history `h`: start from a single leaf and, for
+`e = 0, …, n - 2` in turn, replace the leaf with index `h e` (left to right, from 0) by an internal
+node labelled `e + 1` with two leaves. -/
 def yuleTree (n : ℕ) (h : SplitHistory n) : BinaryTree ℕ :=
   (List.finRange (n - 1)).foldl (fun t e => splitLeaf (e.val + 1) (h e).val t) .nil
 
@@ -47,8 +50,10 @@ def lineage : BinaryTree ℕ → ℕ → List ℕ
   | .node a l r, i =>
       a :: (if i < l.numLeaves then lineage l i else lineage r (i - l.numLeaves))
 
-/-- Common event ranks, including the MRCA event for distinct tips. Removing the last
-entry therefore gives exactly the events strictly ancestral to their MRCA. -/
+/-- The longest common prefix of the lists `a` and `b`: their entries up to the first position where
+they differ or one of them ends. On the lineages of two distinct tips of a tree whose internal
+labels are distinct, it lists the event ranks from the root to their most recent common ancestor,
+that ancestor included; this definition does not prove that reading. -/
 def commonEvents (a b : List ℕ) : List ℕ :=
   ((a.zip b).takeWhile (fun z => z.1 == z.2)).map Prod.fst
 
@@ -59,14 +64,17 @@ parameter domain this definition returns zero, without a probability interpretat
 noncomputable def treeExpectation (rate : ℝ) (n : ℕ) (f : BinaryTree ℕ → ℝ) : ℝ :=
   if 0 < rate then 𝔼 h : SplitHistory n, f (yuleTree n h) else 0
 
-/-- Independently sample a uniform tip. A probability interpretation requires `n ≥ 1`;
-all expectations here are finite averages, so no integrability convention is needed. -/
+/-- The expectation of `f` applied to the lineage of a tip chosen uniformly among the `n` tips
+(indices `0, …, n - 1`), independently of the tree, the tree being drawn by
+`treeExpectation rate n`. For `n = 0` the average over no tips is zero. All expectations here are
+finite averages, so no integrability convention is needed. -/
 noncomputable def tipExpectation (rate : ℝ) (n : ℕ) (f : List ℕ → ℝ) : ℝ :=
   treeExpectation rate n (fun t => 𝔼 i : Fin n, f (lineage t i.val))
 
-/-- Independently sample a uniform ordered pair of distinct tips. For symmetric observables
-this agrees with uniform unordered-pair sampling. A probability interpretation requires
-`n ≥ 2`; the average on an empty set outside this domain is zero. -/
+/-- The expectation of `f a b`, where `a` and `b` are the lineages of an ordered pair of distinct
+tips chosen uniformly among the `n (n - 1)` such pairs, independently of the tree, the tree being
+drawn by `treeExpectation rate n`. For symmetric observables this agrees with uniform unordered-pair
+sampling. For `n ≤ 1` there is no such pair and the average is zero. -/
 noncomputable def pairExpectation (rate : ℝ) (n : ℕ) (f : List ℕ → List ℕ → ℝ) : ℝ :=
   treeExpectation rate n (fun t =>
     𝔼 ij ∈ (Finset.univ : Finset (Fin n × Fin n)).filter (fun ij => ij.1 ≠ ij.2),
@@ -85,16 +93,18 @@ noncomputable def ancestorVariance (rate : ℝ) (n : ℕ) : ℝ :=
   pairExpectation rate n (fun a b =>
     (((commonEvents a b).dropLast.length : ℝ) - ancestorMean rate n) ^ 2)
 
-/-- Second-order harmonic sum, with real reciprocals. -/
+/-- The second-order harmonic number `H_{n,2} = Σ_{i=1}^{n} 1/i^2`, as a real number. -/
 noncomputable def harmonicSecond (n : ℕ) : ℝ :=
   ∑ i ∈ Finset.Icc 1 n, 1 / (i : ℝ) ^ 2
 
-/-- The finite product `b_{n,y}`. Its factors are positive for `y > -1`. -/
+/-- The finite product `b_{n,y} = Π_{i=1}^{n} i/(y + i) = (1/(y+1)) (2/(y+2)) ⋯ (n/(y+n))`, with
+`b_{0,y} = 1`. Its factors are positive for `y > -1`. -/
 noncomputable def bProduct (n : ℕ) (y : ℝ) : ℝ :=
   ∏ i ∈ Finset.Icc 1 n, (i : ℝ) / (y + i)
 
-/-- Independent Bernoulli-`p` marks on all `n - 1` events, independent of the topology and
-sampling. The product weights form a probability law when `0 ≤ p ≤ 1`. -/
+/-- The expectation of `f m` when the marks `m e`, one for each of the `n - 1` events, are
+independent Bernoulli(`p`): the sum over `m` of `(Π_e w (m e)) * f m`, with `w true = p` and
+`w false = 1 - p`. The weights form a probability law when `0 ≤ p ≤ 1`. -/
 noncomputable def markExpectation (n : ℕ) (p : ℝ)
     (f : (Fin (n - 1) → Bool) → ℝ) : ℝ :=
   ∑ m : Fin (n - 1) → Bool, (∏ e, if m e then p else 1 - p) * f m
@@ -103,9 +113,11 @@ noncomputable def markExpectation (n : ℕ) (p : ℝ)
 def markedCount (n : ℕ) (m : Fin (n - 1) → Bool) (a : List ℕ) : ℕ :=
   a.countP (fun k => if hk : k - 1 < n - 1 then m ⟨k - 1, hk⟩ else false)
 
-/-- Total edge-count distance over unordered distinct-tip pairs in a tree with `n` leaves.
-The common event prefix includes their MRCA, whose edge depth is the length after removing
-its last event. -/
+/-- The sum, over pairs `i < j < n` of tip indices, of `|a| + |b|` minus twice the length of their
+longest common prefix (`commonEvents a b`) with its last entry removed, in ℕ with truncated
+subtraction, where `a` and `b` are the lineages of tips `i` and `j` in `t`. On a tree with `n`
+leaves whose internal labels are distinct this is the total edge-count distance over unordered pairs
+of distinct tips; this definition does not prove that. -/
 def totalArea (n : ℕ) (t : BinaryTree ℕ) : ℕ :=
   ∑ ij ∈ (Finset.univ : Finset (Fin n × Fin n)).filter (fun ij => ij.1 < ij.2),
     let a := lineage t ij.1.val
