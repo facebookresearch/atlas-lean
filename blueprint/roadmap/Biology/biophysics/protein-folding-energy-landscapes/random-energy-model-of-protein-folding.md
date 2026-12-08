@@ -19,13 +19,11 @@ with lower **support edge** $E_g = E_0 - \Delta E \sqrt{2 N \ln\gamma}$ where $S
 
 *Remark:* As $N \to \infty$, $E_g$ equals the asymptotic typical minimum energy among $M = \gamma^N$ independent Gaussian draws.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partition function of a finite canonical ensemble](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
