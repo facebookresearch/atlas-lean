@@ -1,10 +1,8 @@
-# The MSO+U theory of the natural numbers with order is undecidable
+# Undecidability of the full MSO+U theory of the natural-number order
 
-Monadic second-order logic extended by the unbounding quantifier is undecidable on infinite words: no algorithm decides which MSO+U sentences hold in $(\mathbb N, \le)$, in contrast with Büchi's decidability of plain MSO there.
+**Theorem (Bojańczyk, Parys and Toruńczyk, Theorem 1.1).** Fix the unlabelled structure $(\mathbb N,\le)$. There is no algorithm that halts on every finite [MSO+U](monadic-second-order-logic-with-the-unbounding.md) sentence $\theta$ over $\{\le\}$ and decides whether $(\mathbb N,\le)\models\theta$. The input is a sentence, not a word, a machine run or an encoding of a variable structure. Ordinary set quantification is full; the unbounding quantifier ranges over finite witnesses of arbitrarily large size. The strict order in the paper's title and the non-strict order in its theorem are interdefinable here.
 
-**Theorem (Bojańczyk, Parys and Toruńczyk).** The [MSO+U](monadic-second-order-logic-with-the-unbounding.md) theory of $(\mathbb N, \le)$ is undecidable: there is no algorithm that decides, given a sentence of monadic second-order logic with the unbounding quantifier over the signature $\{\le\}$, whether it holds in $(\mathbb N, \le)$. This is Theorem 1.1 of the source, proved by reducing emptiness of Minsky (counter) machines.
-
-The result uses no set-theoretic hypothesis. It improves an earlier theorem of Bojańczyk, Gogacz, Michalewski and Skrzypczak, who showed, assuming the axiom of constructibility $V = L$, that the MSO+U theory of the complete binary tree is undecidable.
+The theorem uses no extra set-theoretic assumption. The earlier result under $V=L$ concerned the complete binary tree; it is not the premise for this reduction on words.
 
 ## Depends on
 
@@ -17,8 +15,12 @@ The result uses no set-theoretic hypothesis. It improves an earlier theorem of B
 
 ## Expansion
 
-The proof reduces the emptiness problem for Minsky machines: given a nondeterministic machine with finitely many states and two counters, is there a finite run from a designated initial state with both counters zero to a designated final state? Runs are encoded by sequences of vectors of natural numbers. The key combinatorial fact (Lemmas 2.1 and 2.2) characterizes the dimension of a vector sequence through boundedness properties only: number sequences are *asymptotically equivalent* if they are bounded on the same sets of positions, and a vector sequence of dimension $d$ need not be an asymptotic mix of any vector sequence of dimension $d - 1$. This lets MSO+U, through the unbounding quantifier, define sequences of trees encoded in words in which the degrees of depth-2 nodes tend to infinity and all but finitely many depth-1 nodes have the same degree (Lemma 3.1). For each Minsky machine one computes an MSO+U sentence that holds in $(\mathbb N, \le)$ iff the machine has an accepting run (Lemma 3.2), the counter values being read off from degrees.
+Start with a two-counter machine with designated initial and final states. The question is whether there exists a **finite** accepting run starting from the initial state with both counters zero; rather than assuming a bound on the counters or the run length, the reduction encodes them in a word.
+
+Lemma 3.2 effectively produces a formula defining a language over $\{1,2,3,4\}$. Its words have infinitely many occurrences of $1$. In the tree sequence encoded by such a word the depth-3 degrees tend to infinity, and all but finitely many depth-1 nodes have a common degree $d$. For each $1\le i\le d$, all but finitely many depth-2 nodes that are $i$th children have a common degree $n_i$. Consecutive pairs in $n_1-1,\ldots,n_d-1$ encode the two counters in successive configurations of an accepting run. Subtracting one matters: a depth-2 node cannot have degree zero. Lemmas 2.1–2.2 and 3.1 let the logic compare the relevant degrees through boundedness, without adding arithmetic to the signature.
+
+The language is nonempty if and only if the machine has an accepting run. Thus a decision procedure for the theory would decide the machine problem.
 
 ## Sources
 
-- M. Bojańczyk, P. Parys and S. Toruńczyk, "The MSO+U Theory of (N, <) Is Undecidable", in *33rd Symposium on Theoretical Aspects of Computer Science (STACS 2016)*, Leibniz International Proceedings in Informatics 47, Schloss Dagstuhl–Leibniz-Zentrum für Informatik, 2016, pp. 21:1–21:8, <https://doi.org/10.4230/LIPIcs.STACS.2016.21>; numbers from arXiv:1502.04578v2, <https://arxiv.org/abs/1502.04578v2>: Theorem 1.1, Lemmas 2.1, 2.2, 3.1 and 3.2.
+- M. Bojańczyk, P. Parys and S. Toruńczyk, [*The MSO+U Theory of (N, <) Is Undecidable*](https://doi.org/10.4230/LIPIcs.STACS.2016.21), *STACS 2016*, article 21, Theorem 1.1 (p. 21:1); Lemmas 2.1–2.2 (pp. 21:3–4); Lemma 3.1 (p. 21:4), the machine convention (p. 21:5), and Lemma 3.2 with its reduction (pp. 21:6–7). See also the [arXiv version](https://arxiv.org/abs/1502.04578v2).

@@ -1,3 +1,4 @@
-# The XOR collider has the edge from the first root to the child
+# Adjacency of nodes 0 and 2 in the XOR collider
 
-The edge $0 \to 2$ is an edge of the XOR collider.
+Nodes $0$ and $2$ are adjacent in the XOR
+collider.

@@ -20,3 +20,9 @@
 - [Boolean quadratic systems with large coefficients in low-degree certificates](raghavendra-weitz-boolean-sos-bit-complexity.md)
 - [Bounded real certificate coefficients for a finite rich solution set](raghavendra-weitz-rich-solutions-small-sos-proofs.md)
 - [Richness of a finite solution set for a polynomial system](rich-solution-set-of-a-polynomial-system.md)
+
+- [Degree Monomials](degree-monomials.md)
+
+- [Monomial Vector](monomial-vector.md)
+
+- [Uniform Moment Matrix](uniform-moment-matrix.md)

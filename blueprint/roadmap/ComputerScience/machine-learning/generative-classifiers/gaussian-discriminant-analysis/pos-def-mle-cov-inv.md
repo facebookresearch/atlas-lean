@@ -1,3 +1,4 @@
-# The estimated precision matrix is positive definite
+# Inverse of a positive-definite covariance estimate
 
-The estimated precision matrix is positive definite when the scatter matrix is.
+The estimated precision matrix is
+positive definite when the scatter matrix is.
