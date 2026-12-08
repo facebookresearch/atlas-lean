@@ -25724,6 +25724,7 @@
   "WantedExt/Biology/OneThirdPowerLawWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/OpioidUseDisorderReproductionWanted": {"to": "Biology/epidemiology/chronic-disease-and-social-contagion", "title": "Opioid use disorder transmission models"},
   "WantedExt/Biology/OptimalEndGameDefectionsWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
+  "WantedExt/Biology/OverdampedSmoluchowskiWanted": {"to": "Biology/biophysics", "title": "Brownian ratchets and molecular motors"},
   "WantedExt/Biology/POMDPFreeEnergyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/PVECalibratedEffectSizePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian variable selection regression"},
   "WantedExt/Biology/ComputationalBiology/ConvexColoringsWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
