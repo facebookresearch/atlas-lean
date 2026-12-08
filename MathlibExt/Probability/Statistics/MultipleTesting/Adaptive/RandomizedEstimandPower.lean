@@ -399,9 +399,11 @@ theorem measure_mem_bonferroniRejections_lehmannPValue {μ : Measure Ω} {U : Fi
   simp only [bonferroniRejections, Finset.mem_filter, Finset.mem_univ, true_and]
   exact measure_lehmannPValue_le hU hθ (div_nonneg hα₀ (by linarith)) h₁
 
-/-- **Holm power for Lehmann p-values.** If the noise `U (c j)` of the cluster of `j` is uniform on
-`[0, 1]` and `θ j > 0`, Holm at level `α ∈ [0, 1]` rejects endpoint `j` with probability at least
-`(α / m) ^ (1 / θ j)`. -/
+/-- **Holm power for Lehmann p-values.** Let $U_1, \dots, U_k$ be noise variables and $c$ a map from
+endpoints to clusters, and let endpoint $j$ report the Lehmann p-value
+$p_j = \max(U_{c(j)}, 0)^{\theta_j}$ with exponent $\theta_j$. Suppose $U_{c(j)}$ is uniform on
+$[0, 1]$. If $\theta_j > 0$ and $\alpha \in [0, 1]$, Holm at level $\alpha$ rejects endpoint $j$
+with probability at least $(\alpha/m)^{1/\theta_j}$. -/
 theorem ofReal_le_measure_mem_holmRejections_lehmannPValue {μ : Measure Ω}
     {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 0 < θ j) {α : ℝ}
@@ -411,9 +413,11 @@ theorem ofReal_le_measure_mem_holmRejections_lehmannPValue {μ : Measure Ω}
   rw [← measure_mem_bonferroniRejections_lehmannPValue hU hθ hα₀ hα₁]
   exact measure_mono fun ω hω => bonferroniRejections_subset_holmRejections hα₀ _ hω
 
-/-- **Benjamini–Hochberg power for Lehmann p-values.** If the noise `U (c j)` of the cluster of `j`
-is uniform on `[0, 1]` and `θ j > 0`, BH at level `q ∈ [0, 1]` rejects endpoint `j` with probability
-at least `(q / m) ^ (1 / θ j)`. -/
+/-- **Benjamini–Hochberg power for Lehmann p-values.** Let $U_1, \dots, U_k$ be noise variables and
+$c$ a map from endpoints to clusters, and let endpoint $j$ report the Lehmann p-value
+$p_j = \max(U_{c(j)}, 0)^{\theta_j}$ with exponent $\theta_j$. Suppose $U_{c(j)}$ is uniform on
+$[0, 1]$. If $\theta_j > 0$ and $q \in [0, 1]$, Benjamini–Hochberg at level $q$ rejects endpoint $j$
+with probability at least $(q/m)^{1/\theta_j}$. -/
 theorem ofReal_le_measure_mem_bhRejections_lehmannPValue {μ : Measure Ω}
     {U : Fin k → Ω → ℝ} {c : Fin m → Fin k} {θ : Fin m → ℝ} {j : Fin m}
     (hU : HasLaw (U (c j)) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (hθ : 0 < θ j) {q : ℝ}
@@ -546,9 +550,14 @@ theorem measure_ateLehmannPValue_observed_le (hT : MeasurableSet T) (hX : Measur
   rw [measure_ateLehmannPValue_le hU ht₀ ht₁,
     ipwContrast_observed_eq_integral hT hX hY₀ hY₁ hY₀i hY₁i hign]
 
-/-- **Benjamini–Hochberg power in terms of the average treatment effect.** If endpoint `j` is
-strongly ignorable given `X`, BH at level `q ∈ [0, 1]` on the ATE Lehmann p-values rejects `j` with
-probability at least `(q / m) ^ exp (-(κ j * E[Y₁ j - Y₀ j]))`. -/
+/-- **Benjamini–Hochberg power in terms of the average treatment effect.** For endpoints with
+observed outcomes $Y_j$ and scales $\kappa_j$, let $\theta_j = \exp(\kappa_j\Delta_j)$, where
+$\Delta_j$ is the inverse-probability-weighted contrast of $Y_j$, and
+$p_j = \max(U_{c(j)}, 0)^{\theta_j}$ the ATE Lehmann p-values. If $T$ is a measurable event, $X$ is
+a measurable covariate with finitely many values (singletons measurable), endpoint $j$ is strongly
+ignorable given $X$ with measurable integrable potential outcomes, and $U_{c(j)}$ is uniform on
+$[0, 1]$, then Benjamini–Hochberg at level $q \in [0, 1]$ rejects $j$ with probability at least
+$(q/m)^{\exp(-\kappa_j\mathbb{E}[Y_{1j} - Y_{0j}])}$. -/
 theorem ofReal_le_measure_mem_bhRejections_ateLehmannPValue_observed (hT : MeasurableSet T)
     (hX : Measurable X) {Y₀ Y₁ : Fin m → Ω → ℝ} {c : Fin m → Fin k} {j : Fin m}
     (hY₀ : Measurable (Y₀ j)) (hY₁ : Measurable (Y₁ j)) (hY₀i : Integrable (Y₀ j) μ)
