@@ -163276,6 +163276,7 @@
 "NegacyclicRing.coeffEquiv_mul_eq_rot_mulVec": "b9f15e3abc3355ab",
 "NegacyclicRing.flat_mulVec": "9d49d66144fcb03c",
 "NegacyclicRing.mk_sum_monomial_eq_iff": "ba0be369354d9900",
+"NetworkModel.feasible_geometry": "6480e2a054bf8e83",
 "NewtonPolygon.edgeRestriction": "280a595e7617815d",
 "NewtonPolygon.edgeRestriction_empty": "e7de49cd755c7844",
 "NewtonPolygon.edgeRestriction_univ": "f7d1015f3de54c58",
