@@ -61,7 +61,7 @@ None.
 
 ## Remarks
 
-The model allows either $k_a > k_e$ ($\kappa > 0$) or flip-flop kinetics $k_a < k_e$ ($\kappa < 0$); in both cases $\kappa(e^{-k_e s} - e^{-k_a s}) \ge 0$ for $s \ge 0$, and the dimensionless statistics $\mu, \varepsilon, \theta$ are symmetric in $(\alpha, \beta)$ (equivalently, in $(k_e, k_a)$).
+The source calls $\kappa$ "the (possibly negative) concentration scale" (Section 2.1, Eq. (7)) and notes that "$\mu$, $\varepsilon$, and $\theta$ are symmetric functions of $\alpha:=e^{-k_e\tau}$ and $\beta:=e^{-k_a\tau}$" (Section 2.3).
 
 ## Related topics
 
