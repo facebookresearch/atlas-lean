@@ -5,6 +5,7 @@ worlds. For example, $S$ can be the set of worlds satisfying an announcement-fre
 obtained by evaluating its subformulas. The iteration takes $S$ as input; evaluation of public
 announcements is outside this topic.
 
+- [Common Knowledge Stages](common-knowledge-stages-2.md)
 - [Finite stages of the common-knowledge iteration](common-knowledge-stages.md)
 - [The iteration stabilizes within the number of worlds](common-knowledge-iteration-terminates.md)
 

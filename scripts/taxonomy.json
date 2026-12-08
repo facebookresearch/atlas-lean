@@ -2392,6 +2392,7 @@
   "WantedExt/Logic/BDDRelationalProductWanted": {"to": "Logic/propositional-logic", "title": "Binary decision diagrams"},
   "WantedExt/Logic/CircumscribedKnowledgeBasesWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
   "WantedExt/Logic/ClockRegionsWanted": {"to": "Logic/temporal-logic", "title": "Timed and infinite-state verification"},
+  "WantedExt/Logic/CommonKnowledgeStagesWanted": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
   "WantedExt/Logic/DPLLFuelSufficesWanted": {"to": "Logic/propositional-logic", "title": "DPLL algorithm"},
   "WantedExt/Logic/DefiniteStableModelWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/FiniteSolutionSetRichnessWanted": {"to": "Logic/proof-theory", "title": "Automatability of Proof Systems"},
