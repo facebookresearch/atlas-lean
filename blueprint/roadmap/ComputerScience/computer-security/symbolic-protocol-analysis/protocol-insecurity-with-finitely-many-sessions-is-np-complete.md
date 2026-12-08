@@ -7,7 +7,7 @@
 The input size is the DAG size $n$ of the protocol steps together with the intruder's initial knowledge $S_0$. Membership in
 [NP](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md) rests on a small-witness bound: some attack substitutes for each variable a message of DAG size polynomial in $n$, so an attack
 can be guessed and checked in polynomial time. The original proof of that bound for normal attacks has a gap; Liang and Verma identify it and prove a corrected
-bound, so the membership argument is theirs. Hardness is by reduction from [3-SAT](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md).
+bound, so the membership argument is theirs. Hardness is by reduction from [3-SAT](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-hard.md).
 
 ## Depends on
 
@@ -16,7 +16,7 @@ bound, so the membership argument is theirs. Hardness is by reduction from [3-SA
 
 ## Proof depends on
 
-- [3SAT is NP-hard](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md)
+- [3SAT is NP-hard](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-hard.md)
 
 ## Sources
 

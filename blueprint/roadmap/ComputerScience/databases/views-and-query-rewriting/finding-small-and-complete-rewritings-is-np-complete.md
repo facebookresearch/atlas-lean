@@ -18,7 +18,7 @@ and let $k$ be smaller than the number of atoms in the body of $Q$. Each of the 
 - [Locally minimal complete rewritings have at most as many atoms as the query](complete-rewritings-have-at-most-as-many-atoms-as-the-query.md)
 - [Chandra-Merlin containment criterion](../conjunctive-queries/conjunctive-queries-and-the-chandra-merlin-theor/contained-iff-hom.md)
 - [A query has a rewriting using a view exactly when its Boolean projection is contained in the view's](existence-of-a-rewriting-using-a-view.md)
-- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../TheoryOfComputation/np-completeness/databases-and-concurrency/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
+- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/database-design-and-query-hardness/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
 
 ## Sources
 

@@ -19,7 +19,7 @@ The count is part of each instance: the reduction sets $D(N)=\{n\}$ for a formul
 
 ## Proof depends on
 
-- [3SAT is NP-complete](../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-complete.md): the reduction is from 3SAT.
+- [3SAT is NP-complete](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-complete.md): the reduction is from 3SAT.
 - [Intractability transfers between the GAC decision problems](../gac-intractability-transfer.md): hardness of NoGACWipeOut gives hardness of GACSupport and GACDomain.
 
 ## Expansion

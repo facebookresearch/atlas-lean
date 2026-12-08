@@ -2,7 +2,7 @@
 
 Lambek's syntactic calculus assigns words directed function types and accepts a sentence when its types derive a designated type. Chomsky conjectured that, despite the calculus's flexibility, the resulting grammars are no stronger than context-free grammars. Pentus proved this.
 
-Use the types and the associative, noncommutative sequent calculus of [Types of the Lambek calculus](../../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/ltype.md) and [Derivability in the Lambek calculus](../../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md), with nonempty antecedents. Pentus presents identity axioms at primitive types; identity at composite types is derivable by induction using the connective rules. Cut elimination yields a decision procedure for derivability (Moortgat, §2.2).
+Use the types and the associative, noncommutative sequent calculus of [Types of the Lambek calculus](../../../np-hard-problems-beyond-graphs/automata-grammars-and-program-schemes/lambek-calculus-derivability/ltype.md) and [Derivability in the Lambek calculus](../../../np-hard-problems-beyond-graphs/automata-grammars-and-program-schemes/lambek-calculus-derivability/derivable.md), with nonempty antecedents. Pentus presents identity axioms at primitive types; identity at composite types is derivable by induction using the connective rules. Cut elimination yields a decision procedure for derivability (Moortgat, §2.2).
 
 **Lambek grammars.** A *Lambek grammar* over a finite alphabet $T$ consists of a distinguished type $D$ and a map $f$ assigning to each $t \in T$ a finite set $f(t)$ of types. Its language $L(T, D, f)$ is the set of nonempty words $t_1 \cdots t_n$ for which there are types $B_i \in f(t_i)$ with $B_1 \cdots B_n \to D$ derivable.
 
@@ -12,13 +12,13 @@ The key lemma is a binary-reduction property. Let $\|A\|$ be the number of primi
 
 ## Depends on
 
-- [Types of the Lambek calculus](../../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/ltype.md)
-- [Derivability in the Lambek calculus](../../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
+- [Types of the Lambek calculus](../../../np-hard-problems-beyond-graphs/automata-grammars-and-program-schemes/lambek-calculus-derivability/ltype.md)
+- [Derivability in the Lambek calculus](../../../np-hard-problems-beyond-graphs/automata-grammars-and-program-schemes/lambek-calculus-derivability/derivable.md)
 - [Context-free languages](../../context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 
 ## Proof depends on
 
-- [Derivability in the Lambek calculus](../../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
+- [Derivability in the Lambek calculus](../../../np-hard-problems-beyond-graphs/automata-grammars-and-program-schemes/lambek-calculus-derivability/derivable.md)
 - [Context-free languages](../../context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 
 ## Expansion

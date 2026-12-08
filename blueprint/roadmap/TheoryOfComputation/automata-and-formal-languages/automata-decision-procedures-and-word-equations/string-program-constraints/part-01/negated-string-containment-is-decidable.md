@@ -26,7 +26,7 @@ The result covers exactly one negated containment together with regular membersh
 
 - [Cooper's theorem](../../../../decision-procedures/presburger-arithmetic-and-real-addition/cooper-s-theorem.md)
 - [NEXP is contained in EXPSPACE](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/nexp-subset-expspace.md)
-- [3SAT is NP-hard](../../../../np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md)
+- [3SAT is NP-hard](../../../../np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-hard.md)
 
 ## Expansion
 

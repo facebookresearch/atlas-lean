@@ -11,7 +11,7 @@ Orient each edge $tt'$ of the decomposition tree towards the side containing mor
 Statement prerequisites:
 
 - [Tree-decomposition](../../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
-- [TREEWIDTH as a decision problem](../../../../np-completeness/graph-coloring-and-partitioning/treewidth/treewidth-dec.md)
+- [TREEWIDTH as a decision problem](../../../../np-hard-graph-problems/graph-width-parameters/treewidth/treewidth-dec.md)
 
 ## Sources
 

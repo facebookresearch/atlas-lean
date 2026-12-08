@@ -4,7 +4,7 @@ An **$\alpha$-approximation algorithm for treewidth with running time $f(k)\cdot
 
 ## Depends on
 
-- [TREEWIDTH is NP-complete](../../../../np-completeness/graph-coloring-and-partitioning/treewidth/treewidth-np-complete.md)
+- [TREEWIDTH is NP-complete](../../../../np-hard-graph-problems/graph-width-parameters/treewidth/treewidth-np-complete.md)
 - [Fixed-parameter tractable problems](../../../../parameterized-and-fine-grained-complexity/parameterized-complexity/parameterized-complexity/fpt.md)
 - [Tree-decomposition](../../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
 

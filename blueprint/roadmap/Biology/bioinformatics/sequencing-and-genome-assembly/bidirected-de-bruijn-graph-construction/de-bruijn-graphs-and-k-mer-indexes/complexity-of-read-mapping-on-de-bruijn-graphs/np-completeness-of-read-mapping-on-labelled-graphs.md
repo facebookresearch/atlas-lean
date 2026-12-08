@@ -12,7 +12,7 @@ $$\sum_{i=1}^{|q|} F(m_i, q_i) \le t.$$
 
 ## Proof depends on
 
-- [DIRECTED HAMILTONIAN PATH is NP-complete](../../../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-path-in-directed-graphs/directed-hamiltonian-path-np-complete.md)
+- [DIRECTED HAMILTONIAN PATH is NP-complete](../../../../../../TheoryOfComputation/np-hard-graph-problems/hamiltonian-paths/hamiltonian-path-in-directed-graphs/directed-hamiltonian-path-np-complete.md)
 
 ## Expansion
 

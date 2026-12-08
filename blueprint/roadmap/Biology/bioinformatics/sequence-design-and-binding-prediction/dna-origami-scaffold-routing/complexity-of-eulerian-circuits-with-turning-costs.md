@@ -27,8 +27,8 @@ In the hardness proof, $0/1$ turning costs restrict which transitions a zero-cos
 
 ## Proof depends on
 
-- [3SAT is NP-hard](../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md)
-- [NP-hardness transfers along reductions](../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-hard](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-hard.md)
+- [NP-hardness transfers along reductions](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

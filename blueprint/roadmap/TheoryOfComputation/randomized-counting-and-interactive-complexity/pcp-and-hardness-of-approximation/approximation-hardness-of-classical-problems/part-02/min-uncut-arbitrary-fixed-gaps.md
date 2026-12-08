@@ -19,7 +19,7 @@ Separate gap completeness and strict soundness on explicit simple graphs from ex
 
 ## Related topics
 
-- [The Max-Cut decision instance](../../../../np-completeness/graph-coloring-and-partitioning/maximum-cut/max-cut-instance.md) uses a different graph representation and objective.
+- [The Max-Cut decision instance](../../../../np-hard-graph-problems/graph-cuts-and-bisection/maximum-cut/max-cut-instance.md) uses a different graph representation and objective.
 
 ## Sources
 

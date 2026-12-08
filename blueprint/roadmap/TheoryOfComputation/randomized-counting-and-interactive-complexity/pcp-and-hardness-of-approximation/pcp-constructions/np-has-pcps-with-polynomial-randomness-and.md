@@ -16,7 +16,7 @@ equations.
 ## Proof depends on
 
 - [Blum–Luby–Rubinfeld linearity test](../blum-luby-rubinfeld-linearity-test/blr-test.md)
-- [QUADRATIC EQUATIONS OVER GF[2] is NP-complete](../../../np-completeness/satisfiability/polynomial-equations-over-gf-2/quadratic-equations-over-gf2-np-complete.md)
+- [QUADRATIC EQUATIONS OVER GF[2] is NP-complete](../../../np-hard-problems-beyond-graphs/program-inequivalence-and-algebraic-sat/polynomial-equations-over-gf-2/quadratic-equations-over-gf2-np-complete.md)
 
 ## Sources
 

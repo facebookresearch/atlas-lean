@@ -5,7 +5,7 @@ A *facility location instance* has facilities $i$ with opening costs $f_i \ge 0$
 ## Depends on
 
 - [Cost-sharing game and its γ-approximate core](cost-sharing-game-and-its-approximate-core.md)
-- [Formulation and LP lower bound for uncapacitated facility location](../../../TheoryOfComputation/np-completeness/set-systems-and-location/facility-location/facility-location-formulation-and-lp-bound.md)
+- [Formulation and LP lower bound for uncapacitated facility location](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/facility-location-and-assignment/facility-location/facility-location-formulation-and-lp-bound.md)
 
 ## Sources
 

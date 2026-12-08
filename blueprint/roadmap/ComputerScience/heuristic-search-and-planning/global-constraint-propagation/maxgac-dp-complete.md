@@ -17,7 +17,7 @@ A language $L$ is in $D^P$ when $L=L_1\cap L_2$ for some $L_1$ in NP and some $L
 ## Proof depends on
 
 - [Generalized arc consistency](generalized-arc-consistency.md): the GAC closure of $D_0$ is the set of values of $D_0$ that have a support in $D_0$; used for membership.
-- [3-COLOR is NP-complete](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-3-coloring/part-09/col3-dec-np-complete.md): graph 3-colourability is NP-complete, so its complement is coNP-complete; the source reduces from 3-colourability and non-3-colourability.
+- [3-COLOR is NP-complete](../../../TheoryOfComputation/np-hard-graph-problems/vertex-and-list-coloring/graph-3-coloring/part-09/col3-dec-np-complete.md): graph 3-colourability is NP-complete, so its complement is coNP-complete; the source reduces from 3-colourability and non-3-colourability.
 
 ## Expansion
 

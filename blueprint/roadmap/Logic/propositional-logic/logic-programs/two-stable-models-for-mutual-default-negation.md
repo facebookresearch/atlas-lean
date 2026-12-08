@@ -4,11 +4,11 @@ Over $\{p,q\}$, the program consisting of $p\leftarrow\mathit{not}\ q$ and $q\le
 
 ## Depends on
 
-- [Stable model of a normal logic program](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)
+- [Stable model of a normal logic program](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/constraint-satisfaction-and-logic-problems/stable-model-existence/is-stable-model.md)
 
 ## Proof depends on
 
-- [Gelfond–Lifschitz reduct and least model test](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
+- [Gelfond–Lifschitz reduct and least model test](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/constraint-satisfaction-and-logic-problems/stable-model-existence/reduct.md)
 
 ## Sources
 

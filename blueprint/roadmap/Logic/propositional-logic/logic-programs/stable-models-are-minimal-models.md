@@ -1,20 +1,20 @@
 # Stable models are minimal models
 
-Let $P$ be a [finite ground normal logic program](normal-logic-program.md). Every [stable model](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md) $M$ of $P$ is a [minimal model](models-of-a-normal-logic-program.md) of $P$. The converse fails: $p \leftarrow \mathrm{not}\ q$, $q \leftarrow \mathrm{not}\ r$ has the minimal models $\{q\}$ and $\{p, r\}$, and only $\{q\}$ is stable.
+Let $P$ be a [finite ground normal logic program](normal-logic-program.md). Every [stable model](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/constraint-satisfaction-and-logic-problems/stable-model-existence/is-stable-model.md) $M$ of $P$ is a [minimal model](models-of-a-normal-logic-program.md) of $P$. The converse fails: $p \leftarrow \mathrm{not}\ q$, $q \leftarrow \mathrm{not}\ r$ has the minimal models $\{q\}$ and $\{p, r\}$, and only $\{q\}$ is stable.
 
-**Proof.** Let $M$ be the least model of the [reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md) $P^M$. *Model:* take a rule of $P$ whose body is true in $M$; then no atom of its negative body is in $M$, so the reduct contains the rule with its negative body deleted, whose positive body lies in $M$, and so its head is in $M$. *Minimal:* let $K \subseteq M$ be a model of $P$. A rule of $P^M$ comes from a rule of $P$ whose negative body is disjoint from $M$, hence from $K$; since $K$ satisfies that rule, it satisfies the rule of the reduct. So $K$ is a model of $P^M$, and $M \subseteq K$ because $M$ is its least model.
+**Proof.** Let $M$ be the least model of the [reduct](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/constraint-satisfaction-and-logic-problems/stable-model-existence/reduct.md) $P^M$. *Model:* take a rule of $P$ whose body is true in $M$; then no atom of its negative body is in $M$, so the reduct contains the rule with its negative body deleted, whose positive body lies in $M$, and so its head is in $M$. *Minimal:* let $K \subseteq M$ be a model of $P$. A rule of $P^M$ comes from a rule of $P$ whose negative body is disjoint from $M$, hence from $K$; since $K$ satisfies that rule, it satisfies the rule of the reduct. So $K$ is a model of $P^M$, and $M \subseteq K$ because $M$ is its least model.
 
 ## Expansion
 
 Statement prerequisites:
 
 - [Normal logic program](normal-logic-program.md)
-- [Stable models of a normal logic program](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)
+- [Stable models of a normal logic program](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/constraint-satisfaction-and-logic-problems/stable-model-existence/is-stable-model.md)
 - [Models of a normal logic program](models-of-a-normal-logic-program.md)
 
 Proof prerequisites:
 
-- [Gelfond–Lifschitz reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
+- [Gelfond–Lifschitz reduct](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/constraint-satisfaction-and-logic-problems/stable-model-existence/reduct.md)
 
 ## Sources
 

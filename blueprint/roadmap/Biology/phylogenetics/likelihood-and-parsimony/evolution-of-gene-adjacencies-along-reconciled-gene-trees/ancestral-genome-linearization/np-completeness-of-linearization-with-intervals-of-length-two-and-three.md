@@ -34,7 +34,7 @@ decision version, since NP-completeness is defined for decision problems.
 
 ## Proof depends on
 
-- [3SAT is NP-complete](../../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-complete.md)
+- [3SAT is NP-complete](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-complete.md)
 
 ## Expansion
 
