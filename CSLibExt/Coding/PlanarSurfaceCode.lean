@@ -41,7 +41,7 @@ abbrev Face (n : ℕ) := Fin (n + 1) × Fin (n + 2)
 row zero or the last row is a dangling edge. -/
 abbrev Edge (n : ℕ) := (Fin (n + 1) × Fin (n + 1)) ⊕ (Fin (n + 2) × Fin (n + 2))
 
-/-- There is one physical qubit per edge. -/
+/-- There is one physical qubit per edge: $(n+2)^2 + (n+1)^2$ qubits in all. -/
 theorem card_edge (n : ℕ) : Fintype.card (Edge n) = (n + 2) ^ 2 + (n + 1) ^ 2 := by
   simp [Edge, Fintype.card_sum, Fintype.card_prod, pow_two, Nat.add_comm]
 
@@ -87,7 +87,9 @@ theorem column_inter_cut {n : ℕ} (x y : Fin (n + 2)) :
   ext e
   rcases e with ⟨i,j⟩ | ⟨i,j⟩ <;> simp [column, cut, Prod.ext_iff, eq_comm]
 
-/-- Binary indicator of an edge set, indexed by qubit number. -/
+/-- Binary indicator of an edge set, indexed by qubit number. Edges are numbered by
+`Fintype.equivFin`, an unspecified bijection onto `Fin`, so the qubit numbering, and with it
+`code`, is fixed only up to a reordering of the qubits. -/
 noncomputable def mask {n : ℕ} (s : Finset (Edge n)) :
     Fin (Fintype.card (Edge n)) → ZMod 2 :=
   fun j => if (Fintype.equivFin (Edge n)).symm j ∈ s then 1 else 0
@@ -241,10 +243,12 @@ theorem logical_not_commute {n : ℕ} (x y : Fin (n + 2)) :
 noncomputable def check {n : ℕ} : Site n ⊕ Face n → PauliGroup (Fintype.card (Edge n)) :=
   Sum.elim siteCheck faceCheck
 
-/-- **Planar surface code.** For side length `L = n + 2` this is the simultaneous `+1`
-eigenspace of the site and face checks on `L² + (L - 1)²` qubits. The smooth boundaries
+/-- **Planar surface code.** For side length $L = n + 2$ this is the simultaneous $+1$
+eigenspace of the site and face checks on $L^2 + (L - 1)^2$ qubits. The smooth boundaries
 truncate the site checks, the rough boundaries truncate the face checks, and the two strings
-above run between opposite boundaries as in Dennis et al., §III.B, Fig. 5. -/
+above run between opposite boundaries as in Dennis et al., §III.B, Fig. 5. The qubits are
+numbered by the unspecified bijection `Fintype.equivFin` (see `mask`), so the code is
+determined only up to a reordering of the qubits. -/
 noncomputable def code (n : ℕ) : Submodule ℂ ((Fin (Fintype.card (Edge n)) → ZMod 2) → ℂ) :=
   let row := fun j => check ((Fintype.equivFin (Site n ⊕ Face n)).symm j)
   StabilizerCode.codeSpace (fun j => (row j).x) (fun j => (row j).z) (fun _ => 1)
