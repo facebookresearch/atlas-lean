@@ -219,6 +219,27 @@ theorem uniformDeviation_eq_subclass
 section EqSubclass
 variable {𝓧 : Type*} {ι : Type*} {F : ι → 𝓧 → ℝ} {s : Set ι}
 
+/-- Let `s` be pointwise dense in the class `F` along sequences, and let `g i k`
+be terms bounded by one in absolute value such that `g (seq m) k → g i k` for
+every `k` whenever `F (seq m) → F i` pointwise. Then the supremum over `i` of
+`|(1/n) ∑ₖ g i k|` equals the supremum over `j ∈ s`. -/
+private theorem ciSup_abs_avg_eq_subclass {n : ℕ} {g : ι → Fin n → ℝ}
+    (hdense : ∀ i, ∃ seq : ℕ → ι, (∀ m, seq m ∈ s) ∧
+      ∀ z, Tendsto (fun m => F (seq m) z) atTop (𝓝 (F i z)))
+    (hbd : ∀ i k, |g i k| ≤ 1)
+    (hg : ∀ (seq : ℕ → ι) i,
+      (∀ z, Tendsto (fun m => F (seq m) z) atTop (𝓝 (F i z))) →
+        ∀ k, Tendsto (fun m => g (seq m) k) atTop (𝓝 (g i k))) :
+    ⨆ i, |(1 / (n : ℝ)) * ∑ k, g i k| =
+      ⨆ j : s, |(1 / (n : ℝ)) * ∑ k, g j k| := by
+  refine ciSup_eq_subtype (fun i => abs_nonneg _)
+    (fun i => abs_avg_sum_le_one (hbd i)) fun i => ?_
+  obtain ⟨seq, hmem, hconv⟩ := hdense i
+  refine ⟨seq, hmem, ?_⟩
+  have hsum : Tendsto (fun m => ∑ k, g (seq m) k) atTop (𝓝 (∑ k, g i k)) :=
+    tendsto_finsetSum Finset.univ fun k _ => hg seq i hconv k
+  exact (hsum.const_mul (1 / (n : ℝ))).abs
+
 /-- Ghost deviation over a pointwise separable class equals its
 countable-subclass version. -/
 theorem ghostDeviation_eq_subclass
@@ -228,32 +249,10 @@ theorem ghostDeviation_eq_subclass
     {n : ℕ} (x x' : Fin n → 𝓧) :
     ghostDeviation F x x' = ghostDeviation (fun j : s => F j) x x' := by
   simp only [ghostDeviation]
-  apply ciSup_eq_subtype
-  · intro i
-    exact abs_nonneg _
-  · intro i
-    show |(1 / (n : ℝ)) * ∑ k, (F i (x k) - F i (x' k))| ≤ 1
-    apply abs_avg_sum_le_one
-    intro k
-    show |F i (x k) - F i (x' k)| ≤ 1
-    have ha := hFbound i (x k)
-    have hb := hFbound i (x' k)
-    rw [Set.mem_Icc] at ha hb
-    obtain ⟨ha0, ha1⟩ := ha
-    obtain ⟨hb0, hb1⟩ := hb
-    rw [abs_le]
-    constructor <;> linarith
-  · intro i
-    obtain ⟨seq, hmem, hconv⟩ := hdense i
-    refine ⟨seq, hmem, ?_⟩
-    show Tendsto (fun m => |(1 / (n : ℝ)) *
-        ∑ k, (F (seq m) (x k) - F (seq m) (x' k))|)
-      atTop (𝓝 (|(1 / (n : ℝ)) * ∑ k, (F i (x k) - F i (x' k))|))
-    have hsum : Tendsto (fun m => ∑ k, (F (seq m) (x k) - F (seq m) (x' k)))
-        atTop (𝓝 (∑ k, (F i (x k) - F i (x' k)))) :=
-      tendsto_finsetSum Finset.univ fun k _ => (hconv (x k)).sub (hconv (x' k))
-    have hscale := Tendsto.const_mul (1 / (n : ℝ)) hsum
-    exact hscale.abs
+  refine ciSup_abs_avg_eq_subclass (g := fun i k => F i (x k) - F i (x' k))
+    hdense (fun i k => ?_) fun seq i hconv k => (hconv (x k)).sub (hconv (x' k))
+  exact abs_sub_le_of_nonneg_of_le (hFbound i (x k)).1 (hFbound i (x k)).2
+    (hFbound i (x' k)).1 (hFbound i (x' k)).2
 
 /-- Swapped ghost sums over a pointwise separable class equal
 their countable-subclass versions. -/
@@ -264,39 +263,12 @@ theorem swappedGhost_eq_subclass
     {n : ℕ} (t : Fin n → Bool) (x x' : Fin n → 𝓧) :
     swappedGhost F t x x' = swappedGhost (fun j : s => F j) t x x' := by
   simp only [swappedGhost]
-  apply ciSup_eq_subtype
-  · intro i
-    exact abs_nonneg _
-  · intro i
-    show |(1 / (n : ℝ)) * ∑ k, (if t k then (1 : ℝ) else -1) *
-        (F i (x k) - F i (x' k))| ≤ 1
-    apply abs_avg_sum_le_one
-    intro k
-    show |(if t k then (1 : ℝ) else -1) * (F i (x k) - F i (x' k))| ≤ 1
-    have hε : |if t k then (1 : ℝ) else -1| = 1 := by
-      by_cases h : t k = true <;> simp [h]
-    have ha := hFbound i (x k)
-    have hb := hFbound i (x' k)
-    rw [Set.mem_Icc] at ha hb
-    obtain ⟨ha0, ha1⟩ := ha
-    obtain ⟨hb0, hb1⟩ := hb
-    rw [abs_mul, hε, one_mul, abs_le]
-    constructor <;> linarith
-  · intro i
-    obtain ⟨seq, hmem, hconv⟩ := hdense i
-    refine ⟨seq, hmem, ?_⟩
-    show Tendsto (fun m => |(1 / (n : ℝ)) * ∑ k, (if t k then (1 : ℝ) else -1) *
-        (F (seq m) (x k) - F (seq m) (x' k))|)
-      atTop (𝓝 (|(1 / (n : ℝ)) * ∑ k, (if t k then (1 : ℝ) else -1) *
-        (F i (x k) - F i (x' k))|))
-    have hsum : Tendsto (fun m => ∑ k, (if t k then (1 : ℝ) else -1) *
-          (F (seq m) (x k) - F (seq m) (x' k)))
-        atTop (𝓝 (∑ k, (if t k then (1 : ℝ) else -1) *
-          (F i (x k) - F i (x' k)))) :=
-      tendsto_finsetSum Finset.univ fun k _ =>
-        Tendsto.const_mul _ ((hconv (x k)).sub (hconv (x' k)))
-    have hscale := Tendsto.const_mul (1 / (n : ℝ)) hsum
-    exact hscale.abs
+  refine ciSup_abs_avg_eq_subclass
+    (g := fun i k => (if t k then (1 : ℝ) else -1) * (F i (x k) - F i (x' k)))
+    hdense (fun i k => ?_) fun seq i hconv k =>
+      ((hconv (x k)).sub (hconv (x' k))).const_mul _
+  simpa [apply_ite, abs_sub_comm] using abs_sub_le_of_nonneg_of_le (hFbound i (x k)).1
+    (hFbound i (x k)).2 (hFbound i (x' k)).1 (hFbound i (x' k)).2
 
 /-- Empirical Rademacher sup over a pointwise separable class
 equals its countable-subclass version. -/
@@ -307,36 +279,20 @@ theorem empRademacher_eq_subclass
     {n : ℕ} (t : Fin n → Bool) (x : Fin n → 𝓧) :
     empRademacher F t x = empRademacher (fun j : s => F j) t x := by
   simp only [empRademacher]
-  apply ciSup_eq_subtype
-  · intro i
-    exact abs_nonneg _
-  · intro i
-    show |(1 / (n : ℝ)) * ∑ k, (if t k then (1 : ℝ) else -1) * F i (x k)| ≤ 1
-    apply abs_avg_sum_le_one
-    intro k
-    show |(if t k then (1 : ℝ) else -1) * F i (x k)| ≤ 1
-    have hε : |if t k then (1 : ℝ) else -1| = 1 := by
-      by_cases h : t k = true <;> simp [h]
-    have ha := hFbound i (x k)
-    rw [Set.mem_Icc] at ha
-    obtain ⟨ha0, ha1⟩ := ha
-    rw [abs_mul, hε, one_mul, abs_le]
-    constructor <;> linarith
-  · intro i
-    obtain ⟨seq, hmem, hconv⟩ := hdense i
-    refine ⟨seq, hmem, ?_⟩
-    show Tendsto (fun m => |(1 / (n : ℝ)) * ∑ k,
-        (if t k then (1 : ℝ) else -1) * F (seq m) (x k)|)
-      atTop (𝓝 (|(1 / (n : ℝ)) * ∑ k,
-        (if t k then (1 : ℝ) else -1) * F i (x k)|))
-    have hsum : Tendsto (fun m => ∑ k, (if t k then (1 : ℝ) else -1) *
-          F (seq m) (x k))
-        atTop (𝓝 (∑ k, (if t k then (1 : ℝ) else -1) * F i (x k))) :=
-      tendsto_finsetSum Finset.univ fun k _ =>
-        Tendsto.const_mul _ (hconv (x k))
-    have hscale := Tendsto.const_mul (1 / (n : ℝ)) hsum
-    exact hscale.abs
+  refine ciSup_abs_avg_eq_subclass
+    (g := fun i k => (if t k then (1 : ℝ) else -1) * F i (x k))
+    hdense (fun i k => ?_) fun seq i hconv k => (hconv (x k)).const_mul _
+  simpa [apply_ite, abs_of_nonneg (hFbound i (x k)).1] using (hFbound i (x k)).2
 end EqSubclass
+
+/-- A real function that agrees pointwise with the supremum of a family of
+measurable functions indexed by a countable set `s` is measurable. -/
+private theorem measurable_of_eq_iSup_countable {α : Type*} [MeasurableSpace α]
+    {f : α → ℝ} {G : s → α → ℝ} (hs : s.Countable) (hG : ∀ j, Measurable (G j))
+    (hf : ∀ a, f a = ⨆ j, G j a) : Measurable f := by
+  have hcount := hs.to_subtype
+  rw [funext hf]
+  exact Measurable.iSup hG
 
 /-- Measurability of the uniform deviation for a pointwise
 separable class. -/
@@ -346,14 +302,8 @@ theorem measurable_uniformDeviation_of_pointwiseSeparable
     (hsep : PointwiseSeparable F) {n : ℕ} (hn : 1 ≤ n) :
     Measurable (uniformDeviation P F hn) := by
   obtain ⟨s, hs, hdense⟩ := hsep
-  have hcount := hs.to_subtype
-  have heq : ∀ x : Fin n → 𝓧, uniformDeviation P F hn x =
-      uniformDeviation P (fun j : s => F ↑j) hn x :=
+  refine measurable_of_eq_iSup_countable hs (fun j => by fun_prop)
     fun x => uniformDeviation_eq_subclass hF hFbound hdense hn x
-  have hfun : uniformDeviation P F hn =
-      uniformDeviation P (fun j : s => F ↑j) hn := funext heq
-  rw [hfun]
-  exact measurable_uniformDeviation (F := fun j : s => F ↑j) (fun j => hF ↑j) hn
 
 /-- Measurability of the ghost deviation for a pointwise
 separable class. -/
@@ -364,25 +314,8 @@ theorem measurable_ghostDeviation_of_pointwiseSeparable
     Measurable (fun p : (Fin n → 𝓧) × (Fin n → 𝓧) =>
       ghostDeviation F p.1 p.2) := by
   obtain ⟨s, hs, hdense⟩ := hsep
-  have hcount := hs.to_subtype
-  have heq : ∀ p : (Fin n → 𝓧) × (Fin n → 𝓧),
-      ghostDeviation F p.1 p.2 =
-        ghostDeviation (fun j : s => F ↑j) p.1 p.2 :=
+  refine measurable_of_eq_iSup_countable hs (fun j => by fun_prop)
     fun p => ghostDeviation_eq_subclass hFbound hdense p.1 p.2
-  rw [funext heq]
-  simp only [ghostDeviation]
-  apply Measurable.iSup
-  intro j
-  show Measurable fun p : (Fin n → 𝓧) × (Fin n → 𝓧) =>
-    |(1 / (n : ℝ)) * ∑ k, (F ↑j (p.1 k) - F ↑j (p.2 k))|
-  apply Measurable.abs
-  refine Measurable.const_mul ?_ (1 / (n : ℝ))
-  refine Finset.measurable_sum Finset.univ fun k _ => ?_
-  show Measurable fun p : (Fin n → 𝓧) × (Fin n → 𝓧) =>
-    (F ↑j (p.1 k) - F ↑j (p.2 k))
-  refine Measurable.sub ?_ ?_
-  · exact (hF ↑j).comp ((measurable_pi_apply k).comp measurable_fst)
-  · exact (hF ↑j).comp ((measurable_pi_apply k).comp measurable_snd)
 
 /-- Measurability of the empirical Rademacher sup for a pointwise
 separable class. -/
@@ -392,25 +325,8 @@ theorem measurable_empRademacher_of_pointwiseSeparable
     (hsep : PointwiseSeparable F) {n : ℕ} (t : Fin n → Bool) :
     Measurable (empRademacher F t) := by
   obtain ⟨s, hs, hdense⟩ := hsep
-  have hcount := hs.to_subtype
-  have heq : ∀ x : Fin n → 𝓧, empRademacher F t x =
-      empRademacher (fun j : s => F ↑j) t x :=
+  refine measurable_of_eq_iSup_countable hs (fun j => by fun_prop)
     fun x => empRademacher_eq_subclass hFbound hdense t x
-  have hfun : empRademacher F t = empRademacher (fun j : s => F ↑j) t :=
-    funext heq
-  rw [hfun]
-  change Measurable fun x : Fin n → 𝓧 => empRademacher (fun j : s => F ↑j) t x
-  simp only [empRademacher]
-  apply Measurable.iSup
-  intro j
-  show Measurable fun x : Fin n → 𝓧 =>
-    |(1 / (n : ℝ)) * ∑ k, (if t k then (1 : ℝ) else -1) * F ↑j (x k)|
-  apply Measurable.abs
-  refine Measurable.const_mul ?_ (1 / (n : ℝ))
-  refine Finset.measurable_sum Finset.univ fun k _ => ?_
-  show Measurable fun x : Fin n → 𝓧 =>
-    (if t k then (1 : ℝ) else -1) * F ↑j (x k)
-  exact Measurable.const_mul ((hF ↑j).comp (measurable_pi_apply k)) _
 
 /-- Measurability of the swapped ghost sums for a pointwise
 separable class. -/
@@ -421,27 +337,8 @@ theorem measurable_swappedGhost_of_pointwiseSeparable
     Measurable (fun p : (Fin n → 𝓧) × (Fin n → 𝓧) =>
       swappedGhost F t p.1 p.2) := by
   obtain ⟨s, hs, hdense⟩ := hsep
-  have hcount := hs.to_subtype
-  have heq : ∀ p : (Fin n → 𝓧) × (Fin n → 𝓧),
-      swappedGhost F t p.1 p.2 =
-        swappedGhost (fun j : s => F ↑j) t p.1 p.2 :=
+  refine measurable_of_eq_iSup_countable hs (fun j => by fun_prop)
     fun p => swappedGhost_eq_subclass hFbound hdense t p.1 p.2
-  rw [funext heq]
-  simp only [swappedGhost]
-  apply Measurable.iSup
-  intro j
-  show Measurable fun p : (Fin n → 𝓧) × (Fin n → 𝓧) =>
-    |(1 / (n : ℝ)) * ∑ k, (if t k then (1 : ℝ) else -1) *
-      (F ↑j (p.1 k) - F ↑j (p.2 k))|
-  apply Measurable.abs
-  refine Measurable.const_mul ?_ (1 / (n : ℝ))
-  refine Finset.measurable_sum Finset.univ fun k _ => ?_
-  show Measurable fun p : (Fin n → 𝓧) × (Fin n → 𝓧) =>
-    (if t k then (1 : ℝ) else -1) * (F ↑j (p.1 k) - F ↑j (p.2 k))
-  refine Measurable.const_mul ?_ _
-  refine Measurable.sub ?_ ?_
-  · exact (hF ↑j).comp ((measurable_pi_apply k).comp measurable_fst)
-  · exact (hF ↑j).comp ((measurable_pi_apply k).comp measurable_snd)
 
 /-- Threshold classes on `ℝ` are pointwise separable. -/
 theorem pointwiseSeparable_threshold :
