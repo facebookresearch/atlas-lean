@@ -1,6 +1,6 @@
 # Huggett pure-exchange incomplete-markets stationary equilibrium
 
-In Huggett's pure-exchange heterogeneous-agent economy with CRRA utility ($\sigma > 1$), two-state persistent earnings, and borrowing limit $\underline{a} < 0$, every interest rate $r < 1/\beta - 1$ satisfying $(1 + r)\underline{a} + y_L > \underline{a}$ induces a unique stationary wealth distribution, and every stationary equilibrium satisfies $r^* < 1/\beta - 1$.
+In Huggett's pure-exchange heterogeneous-agent economy with CRRA utility ($\sigma > 1$), two-state persistent earnings, and borrowing limit $\underline{a} < 0$, every interest rate $r < 1/\beta - 1$ satisfying $(1 + r)\underline{a} + y_L > \underline{a}$ induces a unique stationary wealth distribution.
 
 Consider a continuum of households solving the [income-fluctuation problem](bewley-huggett-aiyagari-household-problem.md) with unit wage $w = 1$, CRRA utility $u(c) = c^{1-\sigma}/(1-\sigma)$ with $\sigma > 1$, positively persistent two-state Markov earnings $0 < y_L < y_H$ ($\Pi(y_H, y_H) > \Pi(y_L, y_H)$), strict borrowing limit $\underline{a} < 0$, and zero net bond supply. A **Huggett stationary equilibrium** is a pair $(r^*, \mu^*)$ with $r^* > -1$, $(1 + r^*)\underline{a} + y_L > \underline{a}$, and a [stationary distribution](stationary-cross-sectional-wealth-distribution.md) $\mu^* = \mu_{r^*, 1}$ satisfying bond market clearing:
 
@@ -8,16 +8,9 @@ $$
 EA(r^*, 1) = \int a\, d\mu^*(a, s) = 0.
 $$
 
-**Theorem (follows from Huggett 1993, Theorem 2; Chamberlain–Wilson 2000).**
+**Theorem (Huggett 1993, Theorem 2).**
 
 1. **Unique invariant distribution (follows from Huggett Theorem 2):** For every $r < 1/\beta - 1$ satisfying $(1 + r)\underline{a} + y_L > \underline{a}$, there exists a unique stationary wealth–income distribution $\mu_{r, 1}$ supported on a compact invariant interval $[\underline{a}, \bar{a}(r)] \times S$.
-2. **Upper bound on equilibrium interest rate:** Every Huggett stationary equilibrium $(r^*, \mu^*)$ satisfies
-
-    $$
-    r^* < \frac{1}{\beta} - 1,
-    $$
-
-    reflecting precautionary demand for self-insurance against uninsurable earnings risk.
 
 ## Depends on
 

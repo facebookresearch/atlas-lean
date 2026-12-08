@@ -10,8 +10,6 @@ Consider a [Bewley–Huggett–Aiyagari household problem](bewley-huggett-aiyaga
 2. Because income is i.i.d. and non-degenerate, $M_\infty$ cannot be strictly positive, so $u'(c_t) \to 0$; combined with $\lim_{c \to \infty} u'(c) = 0$, this forces $c_t \to \infty$ and $a_t \to +\infty$ almost surely.
 3. Consequently, no stationary probability distribution over $[\underline{a}, \infty) \times S$ exists whenever $\beta (1 + r) \ge 1$.
 
-For households with such income, this martingale obstruction forces every stationary incomplete-markets equilibrium to satisfy $r^* < 1/\beta - 1$.
-
 ## Depends on
 
 - [Bewley–Huggett–Aiyagari income-fluctuation problem](bewley-huggett-aiyagari-household-problem.md)
