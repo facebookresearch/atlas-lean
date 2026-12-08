@@ -26,7 +26,14 @@ namespace WantedExt.StatisticalMechanics
 def MonotoneTrial : Type :=
   {m : I → ℝ // Measurable m ∧ Monotone m ∧ ∀ t, m t ∈ Icc (0 : ℝ) 1}
 
-/-- The tail, extended entropy, finite-step CDF, and quantile-CDF construction data. -/
+/-- Four operations on measurable nondecreasing trial functions `[0,1] → [0,1]`, with their
+defining equations.
+For uniform interval measure `U`, the real tail is `aₘ(t) = ∫_{[t,1]} m(s) dU(s)`.
+The entropy is half the integral over `U` of `(ofReal (aₘ(t)))⁻¹ - (ofReal (1-t))⁻¹`
+in the extended nonnegative reals, with truncated subtraction and `0⁻¹ = ∞`; no positive-tail
+assumption is made. For any `k+1` sites `qᵢ ∈ [0,1]` and positive real weights `wᵢ` summing
+to one, the step trial at `t` is the sum of `wᵢ` over `qᵢ ≤ t`. For any trial function `q`,
+the quantile trial at `t ∈ [0,1]` is the real CDF at `t` of the pushforward of `U` by `q`. -/
 structure MonotoneTrialCDFEntropyData where
   tail : MonotoneTrial → I → ℝ
   tail_eq (m : MonotoneTrial) (t : I) :
@@ -46,18 +53,18 @@ structure MonotoneTrialCDFEntropyData where
     (quantileTrial q).1 t =
       ProbabilityTheory.cdf (Measure.map q.1 (volume : Measure I)) (t : ℝ)
 
-/-- Construct the monotone trial CDFs and reciprocal-tail entropy. The tail is a real integral
-over `[t,1]` under the original uniform interval law. The entropy is half the extended
-nonnegative integral of the truncated difference of reciprocals, embedding both the tail
-and `1-t` before inversion. No positive-tail hypothesis is imposed: the zero trial is included,
-and an extended inverse of zero is infinity. Finite-step trials have `k+1` locations in `[0,1]`
-and strictly positive weights summing to one; their CDF includes locations equal to `t`.
-The CDF associated with a measurable nondecreasing quantile is that of the pushforward of
-the uniform interval law.
+/-- Construct the four operations specified by `MonotoneTrialCDFEntropyData`.
+For uniform interval measure `U` and a measurable nondecreasing `m : [0,1] → [0,1]`, the real
+tail at `t` is `aₘ(t) = ∫_{[t,1]} m(s) dU(s)`. The entropy is half the integral over `U` of
+`(ofReal (aₘ(t)))⁻¹ - (ofReal (1-t))⁻¹` in the extended nonnegative reals, with truncated
+subtraction and `0⁻¹ = ∞`; this includes the zero trial. For `k+1` sites `qᵢ ∈ [0,1]` and
+positive real weights `wᵢ` summing to one, the step trial at `t` is the sum of `wᵢ` over
+`qᵢ ≤ t`. For a quantile `q` that is itself a trial function, the associated trial at `t` is
+the real CDF at `t` of the pushforward of `U` by `q`.
 
-Sources: [SphericalField.lean, lines 19–41][trial], [lines 241–266][step],
-[lines 397–410][quantile], and [PerceptronFreeEnergy.lean, lines 46–62][entropy],
-at the pinned source revision.
+Comparator pins (formalization provenance only): [SphericalField.lean, lines 19–41][trial],
+[lines 241–266][step], [lines 397–410][quantile], and
+[PerceptronFreeEnergy.lean, lines 46–62][entropy], at the pinned source revision.
 
 [trial]: https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SphericalField.lean#L19-L41
 [step]: https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SphericalField.lean#L241-L266
