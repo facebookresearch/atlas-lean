@@ -37,7 +37,7 @@ b) For `x, y` non-zero quaternions, must the range of `Re(W(x, y))` include the 
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.69 (J. Mycielski). UnsolvedMath record
-UM-00701261 (`KOU-16.69`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701261 (`KOU-16.69`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Words are nontrivial elements of `F₂` evaluated by `x₀ ↦ x`, `x₁ ↦ y`; non-zero quaternions are the
 units of `Quaternion ℝ`, and `Re` is the real part `re`. Part (a) keeps `GL(2, ℝ)` as posed: the

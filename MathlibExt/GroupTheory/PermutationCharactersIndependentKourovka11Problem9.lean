@@ -36,7 +36,7 @@ From `WantedExt/GroupTheory/PermutationCharactersIndependentKourovka11Problem9Wa
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 11.9 (Ya. G. Berkovich). UnsolvedMath
-record UM-00700702 (`KOU-11.9`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00700702 (`KOU-11.9`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The induced character `1_H^G` is the permutation character of `G` on the left cosets of `H`, `g ↦
 #{xH : g x H = x H}`, as a `ℚ`-valued function (linear independence of integer-valued functions over
