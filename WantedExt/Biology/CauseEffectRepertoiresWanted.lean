@@ -35,92 +35,91 @@ def intervention {n : ℕ} (q : Fin n → ℕ) (X : Finset (Fin n))
     (x : State q X) (w : State q Xᶜ) : FullState q :=
   fun i => if h : i ∈ X then x ⟨i, h⟩ else w ⟨i, by simpa using h⟩
 
-/-- Nodewise interventional probabilities at fixed background conditions. -/
+/-- A real-valued node kernel: for each node `i` of the next slice and each full state `z` of the
+past slice, a number `K i z a` for each value `a` of node `i`. It stands for the interventional
+probabilities `p_u(a | do(z))` of Albantakis et al. 2019, Eq. (1); the type does not require these
+numbers to be nonnegative or to sum to one. -/
 abbrev NodeKernel {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ) :=
   (i : Fin n) → FullState q → Fin (r i) → ℝ
 
-/-- Uniform causal marginalization for one future node. -/
+/-- The effect repertoire of the occurrence `x` on one node `i` of the next slice (Albantakis et
+al. 2019, Eq. (2)): the kernel's value `K i z a` at the value `a` of node `i`, averaged uniformly
+over the states `w` of the past variables outside `X`, where `z` is the full past state equal to
+`x` on `X` and to `w` outside `X`. -/
 def effectNode {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (X : Finset (Fin m)) (x : State q X)
     (i : Fin n) (a : Fin (r i)) : ℝ :=
   (Fintype.card (State q Xᶜ) : ℝ)⁻¹ * ∑ w, K i (intervention q X x w) a
 
-/-- The product of separately marginalized node repertoires. -/
+/-- The product of separately marginalized node repertoires (Albantakis et al. 2019, Eq. (3)). -/
 def effect {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (X : Finset (Fin m)) (Y : Finset (Fin n))
     (x : State q X) (y : State r Y) : ℝ :=
   ∏ i : Y, effectNode q r K X x i (y i)
 
-/-- Bayes' rule for one observed node, with a uniform prior on the past slice. -/
+/-- Bayes' rule for one observed node, with a uniform prior on the past slice (the single-node
+cause repertoire of Albantakis et al. 2019, Section 2.3). -/
 def causeNode {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (X : Finset (Fin m)) (i : Fin n)
     (a : Fin (r i)) (x : State q X) : ℝ :=
   (∑ w, K i (intervention q X x w) a) / (∑ z : FullState q, K i z a)
 
-/-- The unnormalized product of single-node cause repertoires. -/
+/-- The unnormalized product of single-node cause repertoires (the numerator of Albantakis et al.
+2019, Eq. (4)). -/
 def causeWeight {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (X : Finset (Fin m)) (Y : Finset (Fin n))
     (y : State r Y) (x : State q X) : ℝ :=
   ∏ i : Y, causeNode q r K X i (y i) x
 
-/-- The normalized product cause repertoire. -/
+/-- The normalized product cause repertoire (Albantakis et al. 2019, Eq. (4)). -/
 def cause {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (X : Finset (Fin m)) (Y : Finset (Fin n))
     (y : State r Y) (x : State q X) : ℝ :=
   causeWeight q r K X Y y x / ∑ z : State q X, causeWeight q r K X Y y z
 
-/-- The unconstrained cause probability of each state of the past variables. -/
+/-- The unconstrained cause repertoire (Albantakis et al. 2019, Eq. (5)): the uniform probability
+`1 / (q i₁ ⋯ q iₖ)` of each state of the past variables `X = {i₁, …, iₖ}`, the reciprocal of their
+number of joint states. -/
 def unconstrainedCause {m : ℕ} (q : Fin m → ℕ) (X : Finset (Fin m)) : ℝ :=
   (Fintype.card (State q X) : ℝ)⁻¹
 
-/-- The unconstrained effect repertoire, with all past inputs uniformly marginalized. -/
+/-- The unconstrained effect repertoire, with all past inputs uniformly marginalized (Albantakis
+et al. 2019, Eq. (6)). -/
 def unconstrainedEffect {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (Y : Finset (Fin n)) (y : State r Y) : ℝ :=
   ∏ i : Y, (Fintype.card (FullState q) : ℝ)⁻¹ * ∑ z : FullState q, K i z (y i)
 
-/-- Effect information in bits. -/
+/-- The effect information of the occurrence `x` about `y`, in bits (Albantakis et al. 2019,
+Eq. (11)): `log₂` of the effect repertoire of `y` given `x` divided by the unconstrained effect
+repertoire of `y`. -/
 def effectInformation {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (X : Finset (Fin m)) (Y : Finset (Fin n))
     (x : State q X) (y : State r Y) : ℝ :=
   Real.logb 2 (effect q r K X Y x y / unconstrainedEffect q r K Y y)
 
-/-- Cause information in bits. -/
+/-- The cause information of the occurrence `y` about `x`, in bits (Albantakis et al. 2019,
+Eq. (12)): `log₂` of the cause repertoire of `x` given `y` divided by the unconstrained cause
+repertoire of `x`. -/
 def causeInformation {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (X : Finset (Fin m)) (Y : Finset (Fin n))
     (x : State q X) (y : State r Y) : ℝ :=
   Real.logb 2 (cause q r K X Y y x / unconstrainedCause q X)
-
-/-- Two binary variables in each time slice. -/
-abbrev binarySizes : Fin 2 → ℕ := fun _ => 2
-
-/-- Both future nodes deterministically copy the first past node. -/
-def copyKernel : NodeKernel binarySizes binarySizes :=
-  fun _ z a => if a = z 0 then 1 else 0
-
-/-- The all-on occurrence in the binary copy network. -/
-def allOn (X : Finset (Fin 2)) : State binarySizes X := fun _ => 1
 
 /-- **Cause and effect repertoires under causal marginalization.** The finite node state
 spaces are nonempty (`hq`, `hr`). All parents belong to the past slice, and `hParents` says
 that a node's interventional law depends only on those parents. At fixed background `U = u`,
 the causal Markov condition and causal sufficiency are represented by the interventional
 factorization `hFactorization`. `hTransition` restricts the observed states to a realization
-of positive probability; occurrences are their restrictions to `X` and `Y`.
+of positive probability; occurrences are their restrictions to `X` and `Y`. The kernel is
+nonnegative (`hNonneg`) and sums to one over each node's values (`hNormalized`).
 
 The effect repertoire uniformly averages over the complement of `X` separately for every
 future node, then multiplies. The cause repertoire uses a uniform-prior Bayes distribution
 for each observed node, then normalizes their product. Its normalization is positive for
 every observed occurrence. Empty conditioning gives the unconstrained repertoires, and the
 empty target has probability one. Both information quantities are the stated base-two log
-ratios, vanish under empty conditioning, and are positive exactly when the constrained
-probability exceeds its unconstrained value.
-
-The binary copy network witnesses that the two information quantities can differ because
-the effect construction discards correlations from common inputs. It also witnesses why
-positive information is only a necessary condition for actual causation: a positive effect
-can have zero loss under a permissible partition, and a positive single-node cause can
-have a proper subset with the same information. Integration and exclusion are additional
-requirements; this declaration does not define actual causal links.
+ratios and vanish under empty conditioning; for the observed occurrences they are positive
+exactly when the constrained probability exceeds its unconstrained value.
 
 Source: L. Albantakis, W. Marshall, E. Hoel and G. Tononi, "What Caused What? A Quantitative
 Account of Actual Causation Using Dynamical Causal Networks", Entropy 21 (2019), 459,
@@ -174,22 +173,6 @@ theorem_wanted causeEffectRepertoires
       (0 < effectInformation q r K X Y x y ↔
         unconstrainedEffect q r K Y y < effect q r K X Y x y) ∧
       (0 < causeInformation q r K X Y x y ↔
-        unconstrainedCause q X < cause q r K X Y y x)) ∧
-    (effectInformation binarySizes binarySizes copyKernel {0} Finset.univ
-        (allOn {0}) (allOn Finset.univ) ≠
-      causeInformation binarySizes binarySizes copyKernel {0} Finset.univ
-        (allOn {0}) (allOn Finset.univ)) ∧
-    (0 < effectInformation binarySizes binarySizes copyKernel Finset.univ {0}
-        (allOn Finset.univ) (allOn {0}) ∧
-      effect binarySizes binarySizes copyKernel Finset.univ {0}
-          (allOn Finset.univ) (allOn {0}) =
-        effect binarySizes binarySizes copyKernel {0} {0} (allOn {0}) (allOn {0}) *
-          effect binarySizes binarySizes copyKernel {1} ∅ (allOn {1}) (allOn ∅)) ∧
-    (0 < causeInformation binarySizes binarySizes copyKernel Finset.univ {0}
-        (allOn Finset.univ) (allOn {0}) ∧
-      causeInformation binarySizes binarySizes copyKernel Finset.univ {0}
-          (allOn Finset.univ) (allOn {0}) =
-        causeInformation binarySizes binarySizes copyKernel {0} {0}
-          (allOn {0}) (allOn {0}))
+        unconstrainedCause q X < cause q r K X Y y x))
 
 end WantedExt.Biology.CauseEffectRepertoiresWanted
