@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/FullyInvariantSubgroupsCyclicKourovka16Problem61.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "57ef791808ed6ef135373dc00cda76cd1b2d913bd8f71ddd07bd88f9a9e88b74", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: moved from WantedExt/GroupTheory/FullyInvariantSubgroupsCyclicKourovka16Problem61Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/GroupTheory/FullyInvariantSubgroupsCyclicKourovka16Problem61.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d826a73dedaed8b880ef8ff6272d7822fa6a7e63f700757bd818409097c62d76", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: moved from WantedExt/GroupTheory/FullyInvariantSubgroupsCyclicKourovka16Problem61Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
   ]
 }
