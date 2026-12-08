@@ -14,14 +14,6 @@ $$B(\Gamma, \rho_1) + B(\Gamma, \rho_2) \subseteq B(\Gamma, \rho_1 + \rho_2)$$
 
 for all $\rho_1, \rho_2 > 0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Bourgain, *On triples in arithmetic progression*, Geom. Funct. Anal. 9(5) (1999), 968–984, §2, [DOI: 10.1007/s000390050105](https://doi.org/10.1007/s000390050105).

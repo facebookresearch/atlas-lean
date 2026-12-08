@@ -26460,6 +26460,7 @@
   "WantedExt/Combinatorics/BalancedRyserCounterexamplesWanted": {"to": "Combinatorics/extremal-set-theory/hypergraph-colouring-matching", "title": "Balanced counterexamples to Ryser's conjecture"},
   "WantedExt/Combinatorics/BinaryChvatalSankoffWanted": {"to": "Combinatorics/probabilistic-combinatorics", "title": "Chvátal–Sankoff constant"},
   "WantedExt/Combinatorics/BlumenthalMinimaxAngleErdosProblem504Wanted": {"to": "Geometry/discrete-geometry", "title": "Blumenthal's minimax angle problem"},
+  "WantedExt/Combinatorics/BohrSetWanted": {"to": "Combinatorics/additive-combinatorics/progressions-dense-sets", "title": "Bohr sets and Bourgain's quantitative Roth bound", "folder": "bohr-sets-and-quantitative-roth"},
   "WantedExt/Combinatorics/BollobasBrightwellLeaderUnateDensityWanted": {"to": "Combinatorics/boolean-functions", "title": "Enumeration of k-SAT functions"},
   "WantedExt/Combinatorics/BourgainExplicitExpanderAIMCombinatoricsProblem238Wanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Explicit sum-product expanders over prime fields"},
   "WantedExt/Combinatorics/BridgeTorchGeneralizationsWanted": {"to": "Combinatorics/elementary-enumeration", "title": "Bridge and torch problem"},
