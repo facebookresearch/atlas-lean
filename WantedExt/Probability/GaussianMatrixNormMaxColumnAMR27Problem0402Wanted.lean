@@ -27,7 +27,7 @@ namespace MathlibExt.Probability.GaussianMatrixNormMaxColumnAMR27Problem0402Want
 /-!
 Source: A. S. Bandeira, Ten Lectures and Forty-Two Open Problems in the Mathematics of Data Science
 (2015-2016), Open Problem 4.2, https://afonsobandeira.wordpress.com/2015/10/25/10l42concentration/.
-UnsolvedMath record UM-02800402 (`AMR-027-0402`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-02800402 (`AMR-027-0402`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The entries `X i j = b i j g_{min(i,j), max(i,j)}` (symmetric `b`, independent standard Gaussians
 `g`) are independent centered Gaussians on and above the diagonal with arbitrary variances `b i j ^

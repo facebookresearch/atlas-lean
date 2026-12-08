@@ -29,7 +29,7 @@ namespace MathlibExt.NumberTheory.OdoniArborealConjectureAMR126Problem0008Wanted
 Source: R. Benedetto, P. Ingram, R. Jones, M. Manes, J. H. Silverman, T. J. Tucker, Current trends
 and open problems in arithmetic dynamics, Bull. Amer. Math. Soc. 56 (2019), 611-685,
 arXiv:1806.04980, section 'Arboreal Representations', Conjecture (Odoni, 1985). UnsolvedMath record
-UM-00800385 (`AMR-126-0008`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00800385 (`AMR-126-0008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Hilbertian is stated in Serre's thin-set form, which is the form of the source's footnote (`P¹(K)`
 is not covered by finitely many images `F(C(K))` of degree `≥ 2` covers): for finitely many

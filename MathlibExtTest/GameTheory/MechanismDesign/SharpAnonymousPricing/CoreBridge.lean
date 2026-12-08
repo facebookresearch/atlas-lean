@@ -59,6 +59,7 @@ private theorem apRevenue_dirac_three_val :
 #print axioms MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.isRegular_valueLaw
 #print axioms MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.tailorLaw
 #print axioms MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.revenue_le_extended_virtual_surplus
+#print axioms MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.extended_regular_of_raw
 #print axioms MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.jqTheorem1UpperMeasurable_of_upper
 
 end MathlibExtTest.GameTheory.MechanismDesign.SharpAnonymousPricing.CoreBridge

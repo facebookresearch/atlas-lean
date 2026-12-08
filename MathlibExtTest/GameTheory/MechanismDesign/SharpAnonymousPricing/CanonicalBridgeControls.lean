@@ -88,9 +88,8 @@ example : apRevenueAt (fun _ : Fin 1 => SharpAnonymousPricing.triLaw 2 (1 / 2)) 
   rw [SharpAnonymousPricing.triLaw_leftCDF_self (by norm_num) (by norm_num) (by norm_num)]
   norm_num
 
-/-- Unbounded support, `q = 0`: `Tri(∞)` is regular in both senses, its extended curve is `1`
-at `q = 0` while the raw curve is `0`; every price earns less than `1`, so the benchmark is at
-most `1`. -/
+/-- At `q = 0` the extended curve is `1` and the raw curve is `0`; the example also checks raw
+regularity and that the anonymous-pricing benchmark is at most `1`. -/
 example : SharpAnonymousPricing.revenueCurve SharpAnonymousPricing.triInf 0 = 1 ∧
     SingleItemPricing.revenueCurve SharpAnonymousPricing.triInf 0 = 0 ∧
     SingleItemPricing.IsRegular SharpAnonymousPricing.triInf ∧

@@ -1,4 +1,4 @@
-# Contracts and Rational Cryptography
+# Optimal unrestricted contracts for additive actions, as a statement
 
 In the rational additive model with nonnegative item weights summing to at most one and
 positive item costs, the computed commission pays zero on failure and the share on success.

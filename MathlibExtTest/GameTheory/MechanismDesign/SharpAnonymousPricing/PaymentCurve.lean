@@ -33,8 +33,8 @@ private theorem sells : law.real (Ici 1) = 1 := by
   exact ⟨⟨zero_le_one, le_rfl⟩, by norm_num⟩
 
 private theorem payment : (spm offer).revenue μ = 1 := by
-  rw [spm_revenue, Fin.sum_univ_one, Fin.prod_univ_one]
-  simpa [spmSet, offer] using sells
+  rw [spm_revenue, Fin.sum_univ_one]
+  simpa [offer] using sells
 
 private theorem tail_zero {x : ℝ} (hx : 0 < x) : (virtualLaw (revenueCurve law)).real (Ici x) = 0 := by
   rw [virtualLaw_real_Ici shape.1.2.2.2, virtualQuantile_congr shape.2]
