@@ -10,7 +10,7 @@ $$
 \lambda=\limsup_{n\to\infty}\sqrt[n]{g(n)} .
 $$
 
-In the *positive setting*, where moreover $s$ is strictly positive, the limit superior is a limit. In algorithmic questions the coefficients and the entries of $s$ are rational. The system *can produce a zero vector* if some combination of instances of $s$ is the zero vector.
+In the *positive setting*, where moreover $s$ is strictly positive, the limit superior is a limit. The system *can produce a zero vector* if some combination of instances of $s$ is the zero vector.
 
 ## Depends on
 
@@ -20,9 +20,11 @@ None.
 
 None.
 
-## Remarks
+## Related topics
 
-Matrix products are a special case: embedding $d\times d$ matrices in $\mathbb R^{d^2}$, the bilinear map $(C,C')\mapsto CC'$ turns questions about products of a finite set of matrices, such as the joint spectral radius, into questions about bilinear systems. The growth rate counts, for instance, the maximum number of minimal dominating sets in trees with $n$ leaves (Rote). In the nonnegative setting the growth rate is computable, and deciding $\lambda\le1$ is Turing equivalent to the halting problem.
+- [System](../../bilinear-systems-and-their-growth-rate/system.md)
+- [Growth Rate](../../bilinear-systems-and-their-growth-rate/growth-rate.md)
+- [Can Produce Zero](../../bilinear-systems-and-their-growth-rate/can-produce-zero.md)
 
 ## Sources
 
