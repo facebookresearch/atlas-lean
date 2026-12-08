@@ -26028,6 +26028,7 @@
   "WantedExt/Chemistry/CatalystSlabEffectivenessWanted": {"to": "Chemistry/chemical-kinetics", "title": "Catalyst pellet diffusion and reaction"},
   "WantedExt/Chemistry/ExitAgeDistributionWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "WantedExt/Chemistry/FirstOrderConversionComparisonWanted": {"to": "Chemistry/chemical-kinetics", "title": "Plug-flow reactor"},
+  "WantedExt/Chemistry/FunctionalUnitReferenceFlowWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "WantedExt/Chemistry/IdealBoseGasCondensationWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Quantum statistics and fluctuations"},
   "WantedExt/Chemistry/KremserWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
   "WantedExt/Chemistry/MolarMassAveragesWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Polymer molar-mass averages"},
