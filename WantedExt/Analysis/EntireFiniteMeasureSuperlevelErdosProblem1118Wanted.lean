@@ -29,7 +29,7 @@ namespace MathlibExt.Analysis.EntireFiniteMeasureSuperlevelErdosProblem1118Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1118, https://www.erdosproblems.com/1118 (status
-SOLVED). UnsolvedMath record UM-30007167 (`EP-1118`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007167 (`EP-1118`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only the second question is formalized; the growth question (answered by Hayman's integral condition
 `∫ r / log log M(r) dr < ∞`, proved by Camera and by Gol'dberg) is not. Measure is Lebesgue measure

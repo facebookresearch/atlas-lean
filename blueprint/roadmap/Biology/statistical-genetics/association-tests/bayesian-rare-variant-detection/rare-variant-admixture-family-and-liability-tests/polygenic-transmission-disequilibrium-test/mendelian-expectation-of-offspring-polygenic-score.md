@@ -18,13 +18,13 @@ $$\operatorname{Var}\big(S^{\mathrm c} - S_{\mathrm{MP}} \mid g^{\mathrm m}, g^{
 
 where $H^{\mathrm m}_j = \mathbf 1[g^{\mathrm m}_j = 1]$ and $H^{\mathrm f}_j = \mathbf 1[g^{\mathrm f}_j = 1]$ indicate heterozygous parents.
 
-## Depends on
-
-- [Mendel's law of segregation](../../../../../population-genetics/hardy-weinberg-law/transmit.md)
-
 ## Expansion
 
 By linearity, $\mathbb{E}[S^{\mathrm c} \mid g^{\mathrm m}, g^{\mathrm f}] = \sum_j \beta_j (g^{\mathrm m}_j/2 + g^{\mathrm f}_j/2) = S_{\mathrm{MP}}$; only marginal Mendelian transmission probabilities enter, so linkage between loci does not matter. A homozygous parent transmits a deterministic allele, contributing no segregation variance; a heterozygous parent transmits a Bernoulli$(1/2)$ allele with variance $1/4$. Under independence of transmissions the variances add, giving the formula. The proposition is the polygenic analogue of the single-locus fact that a heterozygous parent transmits each allele with probability $1/2$, which underlies the classical TDT. Selecting children on a phenotype associated with $S$ (for example, affected probands of unaffected parents) breaks the identity, and the size of $\mathbb{E}[S^{\mathrm c} - S_{\mathrm{MP}} \mid \text{affected}]$ measures over-transmission.
+
+Statement prerequisites:
+
+- [Mendel's law of segregation](../../../../../population-genetics/hardy-weinberg-law/transmit.md)
 
 ## Sources
 
