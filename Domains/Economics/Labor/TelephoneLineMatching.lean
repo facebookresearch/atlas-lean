@@ -43,21 +43,25 @@ The definitions record only the rates and the flow balance of the process; the P
 the random choice of vacancies and the busy lines are its reading, not part of the definitions.
 The rates take any real `v₀`, and `IsSteadyState` adds the bounds `0 ≤ v₀ ≤ v`.
 
-The version read is Stevens's 2002 discussion paper. Its Section 3 defines the process, the
-arrival rate `α u / v`, the rate `α u v₀ / v` at which applications reach open vacancies and the
-steady state where it equals the outflow `γ (v - v₀)` from processing. There the matching function
-is the rate of contacts (footnote 3), and a contact becomes a match when its productivity is at
-least the reservation value `y*` (Section 2, equation (9)), which happens with probability
-`Pr[y ≥ y*]` (equation (11)). Here that probability is a parameter `p ∈ (0, 1]`.
+The version read is Stevens's 2002 discussion paper, whose numbering the `Source:` paragraphs
+use. Its Section 3 defines the process, the arrival rate `α u / v`, the rate `α u v₀ / v` at which
+applications reach the `v₀ ∈ [0, v]` open vacancies, and the steady state where that rate equals the
+outflow `γ (v - v₀)` from processing. There the matching function is the rate of contacts
+(footnote 3), and a contact becomes a match when the net surplus from the match is positive
+(Section 2), that is when its productivity is at least the reservation value `y*` (equation (9)),
+which happens with probability `Pr[y ≥ y*]` (equation (11)). Here that probability is a parameter
+`p ∈ (0, 1]`. So the paper's matching rate `m = α u γ v / (α u + γ v)` (equation (18)) is its
+meeting rate, which is `contactRate` at the steady state, while `matchingRate` multiplies the
+contact rate by `p`.
 
 ## References
 
+* M. Stevens, *New microfoundations for the aggregate matching function*, International Economic
+  Review 48(3) (2007), 847–868.
 * M. Stevens, *New microfoundations for the aggregate matching function, with empirical and
   theoretical implications*, University of Oxford, Department of Economics Discussion Paper
-  Series, Number 95, March 2002, the version read: Section 2 (footnote 3, p. 7; equations (9) and
-  (11), p. 8) and Section 3 (pp. 9–10).
-* M. Stevens, *New microfoundations for the aggregate matching function*, International Economic
-  Review 48(3) (2007), 847–868, the published version.
+  Series, Number 95, March 2002, the version read: Section 2 (p. 7 and footnote 3; equations (9)
+  and (11), p. 8) and Section 3 (pp. 9–10).
 -/
 
 namespace Domains.Economics.Labor.TelephoneLineMatching
@@ -66,11 +70,12 @@ namespace Domains.Economics.Labor.TelephoneLineMatching
 `(u, v, α, γ, p)` of real numbers with `u > 0`, `v > 0`, `α > 0`, `γ > 0` and `0 < p ≤ 1`.
 
 Source: introduced here, for the telephone-line matching technology of M. Stevens, "New
-microfoundations for the aggregate matching function, with empirical and theoretical
-implications", University of Oxford Department of Economics Discussion Paper 95 (2002), Section 3
-(p. 9), which is stated there for `u` unemployed workers sending applications at Poisson rate `α`
-to `v` vacancies that process them at Poisson rate `γ`, with a contact becoming a match when its
-productivity is at least the reservation value `y*` (Section 2, equation (9), p. 8). -/
+microfoundations for the aggregate matching function", International Economic Review 48(3) (2007),
+847–868, numbering of University of Oxford Department of Economics Discussion Paper 95 (2002) (the
+version read): Section 3 (p. 9), which is stated there for `u` unemployed workers sending
+applications at Poisson rate `α` to `v` vacancies that process them at Poisson rate `γ`, with a
+contact becoming a match when the net surplus from the match is positive (Section 2, p. 7), that is
+when its productivity is at least the reservation value `y*` (equation (9), p. 8). -/
 structure Process where
   /-- The number `u` of unemployed workers. -/
   u : ℝ
@@ -96,9 +101,9 @@ variable (P : Process)
 /-- **Arrival rate of applications at a vacancy.** For a telephone-line matching process
 `P = (u, v, α, γ, p)`, the arrival rate of applications at a vacancy is `α u / v`.
 
-Source: M. Stevens, "New microfoundations for the aggregate matching function, with empirical and
-theoretical implications", University of Oxford Department of Economics Discussion Paper 95
-(2002), Section 3 (p. 9). -/
+Source: M. Stevens, "New microfoundations for the aggregate matching function", International
+Economic Review 48(3) (2007), 847–868, numbering of University of Oxford Department of Economics
+Discussion Paper 95 (2002) (the version read): Section 3 (p. 9). -/
 noncomputable def arrivalRate : ℝ :=
   P.α * P.u / P.v
 
@@ -106,29 +111,35 @@ noncomputable def arrivalRate : ℝ :=
 `P = (u, v, α, γ, p)`, a real number `v₀` is a steady state when `0 ≤ v₀ ≤ v` and
 `γ (v - v₀) = (α u / v) v₀`.
 
-Source: M. Stevens, "New microfoundations for the aggregate matching function, with empirical and
-theoretical implications", University of Oxford Department of Economics Discussion Paper 95
-(2002), Section 3 (pp. 9–10). -/
+Source: M. Stevens, "New microfoundations for the aggregate matching function", International
+Economic Review 48(3) (2007), 847–868, numbering of University of Oxford Department of Economics
+Discussion Paper 95 (2002) (the version read): Section 3 (pp. 9–10). -/
 def IsSteadyState (v₀ : ℝ) : Prop :=
   0 ≤ v₀ ∧ v₀ ≤ P.v ∧ P.γ * (P.v - v₀) = P.arrivalRate * v₀
 
 /-- **Contact rate of a telephone-line matching process.** For a telephone-line matching process
 `P = (u, v, α, γ, p)` and a real number `v₀`, the contact rate is `α u v₀ / v`.
 
-Source: M. Stevens, "New microfoundations for the aggregate matching function, with empirical and
-theoretical implications", University of Oxford Department of Economics Discussion Paper 95
-(2002), Section 3 (p. 10) and footnote 3 (p. 7). -/
+Source: introduced here, for the rate `α u v₀ / v` at which applications reach open vacancies of
+M. Stevens, "New microfoundations for the aggregate matching function", International Economic
+Review 48(3) (2007), 847–868, numbering of University of Oxford Department of Economics Discussion
+Paper 95 (2002) (the version read): Section 3 (p. 10), which is stated there for the number
+`v₀ ∈ [0, v]` of open vacancies; there the matching function is the contact rate (footnote 3,
+p. 7). -/
 noncomputable def contactRate (v₀ : ℝ) : ℝ :=
   P.α * P.u * v₀ / P.v
 
 /-- **Matching rate of a telephone-line matching process.** For a telephone-line matching process
 `P = (u, v, α, γ, p)` and a real number `v₀`, the matching rate is `p α u v₀ / v`.
 
-Source: introduced here, for the rate of matches of M. Stevens, "New microfoundations for the
-aggregate matching function, with empirical and theoretical implications", University of Oxford
-Department of Economics Discussion Paper 95 (2002), Section 2 (footnote 3, p. 7), which is stated
-there for contacts that become matches when their productivity is at least the reservation value
-`y*` (equation (9), p. 8), with probability `Pr[y ≥ y*]` (equation (11), p. 8). -/
+Source: introduced here, for `p` times the rate `α u v₀ / v` at which applications reach open
+vacancies of M. Stevens, "New microfoundations for the aggregate matching function", International
+Economic Review 48(3) (2007), 847–868, numbering of University of Oxford Department of Economics
+Discussion Paper 95 (2002) (the version read): Section 3 (p. 10), which is stated there for the
+number `v₀ ∈ [0, v]` of open vacancies; there a contact becomes a match when the net surplus from
+the match is positive (Section 2, p. 7), that is when its productivity is at least the reservation
+value `y*` (equation (9), p. 8), which happens with probability `Pr[y ≥ y*]` (equation (11),
+p. 8). -/
 noncomputable def matchingRate (v₀ : ℝ) : ℝ :=
   P.p * (P.α * P.u * v₀ / P.v)
 
