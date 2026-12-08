@@ -23,8 +23,6 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), with $\p
 
 - F. Robert-Nicoud, "The structure of simple ‘New Economic Geography’ models (or, On identical twins)", *Journal of Economic Geography* 5(2):201–234, 2005, <https://doi.org/10.1093/jnlecg/lbh037>: Section 2.5 (the set $\mathcal L_0$ (15)), Sections 2.6–2.8 ((16)–(28), Lemmas 2–3 and Proposition 1), Section 3 ((29)–(36), Proposition 2), Section 4 (Lemma 4, Proposition 3 on p. 220, Proposition 5 on p. 225, and (40)–(50)) and Appendix 1. **Disclosures:**
   - Part 1 counts interior steady states, $\mathcal L_0 \cap (0, 1)$; the published set $\mathcal L_0$ also contains a corner when $v_1 = v_2$ there.
-  - The proof goes through the closed form of the natural system instead of the footloose-entrepreneur model and Proposition 2.
   - Instability is defined by the sign pattern of $v_1 - v_2$.
-  - Part 2 is proved directly from the closed form; the published proof proceeds through $\phi^{\mathrm{sust}} \le \phi^{\mathrm{break}}$ and Figure 3.
 
   Read in the published version.
