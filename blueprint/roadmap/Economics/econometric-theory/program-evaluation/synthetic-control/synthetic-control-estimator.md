@@ -16,11 +16,13 @@ $$
 
 Setting $\lambda_t$ constant in $t$ gives the usual difference-in-differences (fixed-effects) model.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition uses only standard probability and linear-algebra notation (random variables, conditional distributions and expectations, Euclidean vectors).
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page defines objects and states no result that needs a proof.
 
