@@ -26,9 +26,8 @@ abbrev HalfEdge {n : ℕ} (d : Fin n → ℕ) : Type := Σ i : Fin n, Fin (d i)
 abbrev Matching {n : ℕ} (d : Fin n → ℕ) : Type :=
   {σ : Equiv.Perm (HalfEdge d) // ∀ h, σ h ≠ h ∧ σ (σ h) = h}
 
-/-- The multiplicity matrix of the multigraph of a matching: `mult σ i j` is the number of
-half-edges at `i` matched to a half-edge at `j`. For `i ≠ j` this is the number of edges
-between `i` and `j`; `mult σ i i` is twice the number of loops at `i`. -/
+/-- The entry `mult σ i j` counts the labeled half-edges at vertex `i` whose partner under `σ` is
+at vertex `j`. -/
 def mult {n : ℕ} {d : Fin n → ℕ} (σ : Matching d) (i j : Fin n) : ℕ :=
   (Finset.univ.filter fun h : HalfEdge d => h.1 = i ∧ (σ.1 h).1 = j).card
 
