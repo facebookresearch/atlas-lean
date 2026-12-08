@@ -128,12 +128,6 @@ private theorem rootedPD_singleton_eq_rootDist (X : Type*) [DecidableEq X] (T : 
     have hdisj : Disjoint (leaves X l) (leaves X r) := by
       rw [Finset.disjoint_iff_inter_eq_empty]
       exact Finset.card_eq_zero.mp hinter
-    have hempty : ∀ s : Finset X, x ∉ s → s ∩ {x} = ∅ := by
-      intro s hx
-      rw [Finset.eq_empty_iff_forall_notMem]
-      intro y hy
-      rw [Finset.mem_inter, Finset.mem_singleton] at hy
-      exact hx (hy.2 ▸ hy.1)
     by_cases hl : x ∈ leaves X l <;> by_cases hr : x ∈ leaves X r
     · exact absurd hr (Finset.disjoint_left.mp hdisj hl)
     · have e1 : leaves X l ∩ {x} ≠ ∅ :=
@@ -141,7 +135,7 @@ private theorem rootedPD_singleton_eq_rootDist (X : Type*) [DecidableEq X] (T : 
       have e3 : {x} ∩ leaves X l = {x} :=
         Finset.inter_eq_left.mpr (Finset.singleton_subset_iff.mpr hl)
       have hPD : rootedPD X (RTree.node a l b r) {x} = (a + rootedPD X l {x}) + 0 := by
-        simp only [rootedPD, ite_eq_right e1, ite_eq_left (hempty _ hr), e3]
+        simp only [rootedPD, ite_eq_right e1, ite_eq_left (Finset.inter_singleton_of_notMem hr), e3]
       have hRD : rootDist X (RTree.node a l b r) x = a + rootDist X l x := by
         simp only [rootDist, ite_eq_left hl]
       rw [hPD, hRD, ihl hcl x, add_zero]
@@ -150,12 +144,13 @@ private theorem rootedPD_singleton_eq_rootDist (X : Type*) [DecidableEq X] (T : 
       have e3 : {x} ∩ leaves X r = {x} :=
         Finset.inter_eq_left.mpr (Finset.singleton_subset_iff.mpr hr)
       have hPD : rootedPD X (RTree.node a l b r) {x} = 0 + (b + rootedPD X r {x}) := by
-        simp only [rootedPD, ite_eq_left (hempty _ hl), ite_eq_right e2, e3]
+        simp only [rootedPD, ite_eq_left (Finset.inter_singleton_of_notMem hl), ite_eq_right e2, e3]
       have hRD : rootDist X (RTree.node a l b r) x = b + rootDist X r x := by
         simp only [rootDist, ite_eq_right hl, ite_eq_left hr]
       rw [hPD, hRD, ihr hcr x, zero_add]
     · have hPD : rootedPD X (RTree.node a l b r) {x} = 0 + 0 := by
-        simp only [rootedPD, ite_eq_left (hempty _ hl), ite_eq_left (hempty _ hr)]
+        simp only [rootedPD, ite_eq_left (Finset.inter_singleton_of_notMem hl),
+          ite_eq_left (Finset.inter_singleton_of_notMem hr)]
       have hRD : rootDist X (RTree.node a l b r) x = 0 := by
         simp only [rootDist, ite_eq_right hl, ite_eq_right hr]
       rw [hPD, hRD, add_zero]
