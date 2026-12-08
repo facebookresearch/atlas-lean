@@ -34,6 +34,7 @@ public import MathlibExt.NumberTheory.MultipleZeta.TBZToSZ
 public import MathlibExt.NumberTheory.MultipleZeta.OkounkovSpan
 public import MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose
 public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQMZV
+public import MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumStuffle
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -51,6 +52,8 @@ The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is prove
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
 The theorem `qMZVSpace_zero_eq_span_tbzQMZV` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQMZV`.
+The theorem `szQMZV_mul_eq_sum_stuffle` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumStuffle`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -367,20 +370,6 @@ public theorem szQMZVWord_szWord_singleton (k : ℕ) :
     List.flatten_nil, List.append_nil]
   rw [szIndexOfWordAux_replicate_append]
   simp [szIndexOfWordAux]
-
-/-- **Stuffle product formula for Schlesinger–Zudilin qMZVs.** Write $\zeta_q^{SZ}$ for the
-Schlesinger–Zudilin qMZV. Let $v$ and $w$ be finite lists of natural numbers that are
-SZ-admissible, that is, each is empty or has first entry at least $1$. Then
-$$\zeta_q^{SZ}(v)\,\zeta_q^{SZ}(w) = \sum_{u} \zeta_q^{SZ}(u),$$
-where $u$ runs, counted with multiplicity, over the terms of the stuffle product $v \ast w$: the
-quasi-shuffle product of $v$ and $w$ as words in the alphabet $\mathbb{N}$ with the product of
-letters $a \diamond b = a + b$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 2 (`integers-2024-A6-thm-2`). -/
-public theorem_wanted szQMZV_mul_eq_sum_stuffle (v w : List ℕ)
-    (hv : ∀ k₁ ∈ v.head?, 1 ≤ k₁) (hw : ∀ k₁ ∈ w.head?, 1 ≤ k₁) :
-    szQMZV v * szQMZV w = ((quasiShuffle (fun a b => [a + b]) v w).map szQMZV).sum
 
 /-- **Shuffle product formula for Schlesinger–Zudilin qMZVs (Singer).** Write $\zeta_q^{SZ}$ for
 the Schlesinger–Zudilin qMZV. Let $u$ and $v$ be finite lists of natural numbers that are
