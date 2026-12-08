@@ -10,13 +10,13 @@ $$\int_{c_{j-1}}^t \lambda_\alpha(u)\,S_\beta(u)\,du = \frac{\alpha_j}{\beta_j}\
 
 so the risk by $c_k$ is the sum $\sum_{j \le k} (\alpha_j/\beta_j)(S_\beta(c_{j-1}) - S_\beta(c_j))$ with $S_\beta(c_j) = S_\beta(c_{j-1})e^{-\beta_j(c_j - c_{j-1})}$.
 
-## Depends on
-
-- [Posterior survival and hazard of a possible carrier](posterior-survival-and-hazard-of-a-possible-carrier.md)
-
 ## Expansion
 
 Disease occurs in $(u, u + du)$ before death iff the individual is alive and disease-free at $u$ and the disease event occurs then, which has probability $S_\beta(u)\lambda_\alpha(u)\,du$. On an interval with constant hazards $S_\beta(u) = S_\beta(c_{j-1})e^{-\beta_j(u - c_{j-1})}$, and integrating the exponential gives the closed form. Ignoring death (using $1 - S(t)$ alone) overstates lifetime risk, markedly so at older ages.
+
+Statement prerequisites:
+
+- [Posterior survival and hazard of a possible carrier](posterior-survival-and-hazard-of-a-possible-carrier.md)
 
 ## Sources
 

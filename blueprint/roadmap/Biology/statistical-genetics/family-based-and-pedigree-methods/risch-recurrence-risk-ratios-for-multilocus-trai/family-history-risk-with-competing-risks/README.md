@@ -15,4 +15,6 @@ Individual disease risk for a relative of affected family members, combining a p
 - [Carrier Probability](carrier-probability.md)
 - [Has Hazard From](has-hazard-from.md)
 - [Posterior survival and hazard of a possible carrier](posterior-survival-and-hazard-of-a-possible-carrier.md)
+- [Event Free Survival](event-free-survival.md)
+- [Disease Risk](disease-risk.md)
 - [Disease risk with death as a competing risk](disease-risk-with-death-as-a-competing-risk.md)
