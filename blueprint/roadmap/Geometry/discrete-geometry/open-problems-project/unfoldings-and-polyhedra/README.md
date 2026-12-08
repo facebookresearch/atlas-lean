@@ -3,7 +3,8 @@
 - TOPP 9: [Edge nets of convex polyhedra](edge-nets-of-convex-polyhedra.md)
 - TOPP 28: [Connectivity under tetrahedral flips](connectivity-under-tetrahedral-flips.md)
 - TOPP 29: [Tetrahedralizations admitting a Hamiltonian traversal](tetrahedralizations-admitting-a-hamiltonian-traversal.md)
-- TOPP 31: [Escape from finite segment mirrors](escape-from-finite-segment-mirrors.md)
+- [TOPP 31: Trapping all rays with segment mirrors](trapping-all-rays-with-segment-mirrors.md)
+- [Finite families of aperiodically trapped rays](finite-aperiodic-mirror-traps.md) — Mitchell, Simon, and Zhao, Theorem 2 (2012).
 - TOPP 32: [Alternating edge orientations on polyhedral maps](alternating-edge-orientations-on-polyhedral-maps.md)
 - TOPP 42: [Unfoldings with vertex contacts](unfoldings-with-vertex-contacts.md)
 - TOPP 43: [Unrestricted cuts on a closed polyhedron](unrestricted-cuts-on-a-closed-polyhedron.md)
