@@ -25540,6 +25540,7 @@
   "WantedExt/Biology/McKendrickMaturationWanted": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Age-structured maturation and distributed delay"},
   "WantedExt/Biology/MeanAgeIncludingFixationWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Allele age and the Maruyama effect"},
   "WantedExt/Biology/MeanShearStressRadiusAdaptationWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
+  "WantedExt/Biology/MembraneFreeEnergyWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/MetabolicLabellingKineticsWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/MethylationAgePredictorWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/MichaelisMentenWindowUniquenessWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
