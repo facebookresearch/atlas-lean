@@ -47,9 +47,9 @@ and Roberts, a sending of a message.
   has then elected exactly the process with the largest identifier; `∑ j, hops id j` is at most
   `(n + 1)(n + 2)/2`, the value for decreasing identifiers; with distinct identifiers its average
   over the arrangements of the identifiers is `(n + 1) H_{n + 1}`; it does not change when the
-  identifiers are rotated around the ring; and its average over the `n!` arrangements that put
-  the identifier of process `0` at process `0`, one for each cyclic arrangement, is also
-  `(n + 1) H_{n + 1}`.
+  identifiers are rotated around the ring; and, with distinct identifiers, its average over the
+  `n!` arrangements that put the identifier of process `0` at process `0`, one for each cyclic
+  arrangement, is also `(n + 1) H_{n + 1}`.
 
 ## Implementation notes
 
@@ -626,8 +626,8 @@ theorem sum_hops_decreasing :
 
 /-! ### The average over arrangements -/
 
--- The message of `j` makes more than `d` hops exactly when the `d` processes after `j` all
--- have smaller identifiers.
+-- For `d ≤ n`, the message of `j` makes more than `d` hops exactly when the `d` processes after
+-- `j` all have smaller identifiers.
 theorem lt_hops_iff {ι : Fin (n + 1) → ℕ} {j : Fin (n + 1)} {d : ℕ} (hd : d ≤ n) :
     d < hops ι j ↔ ∀ m, m ≠ j → gap j m ≤ d → ι m < ι j := by
   constructor
@@ -715,7 +715,7 @@ private theorem card_perm_max_window {id : Fin (n + 1) → ℕ} (hid : Function.
     exact ⟨fun h m hm hg => h m hg hm, fun h m hg hm => h m hm hg⟩
   rw [← hAj, htot, mul_comm]
 
--- Over all arrangements, the hops of `j` add up to `(n + 1)! H_{n + 1}`.
+-- With distinct identifiers, over all arrangements the hops of `j` add up to `(n + 1)! H_{n + 1}`.
 theorem sum_perm_hops {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) (j : Fin (n + 1)) :
     (∑ σ : Equiv.Perm (Fin (n + 1)), (hops (id ∘ σ) j : ℚ)) =
       (n + 1).factorial * harmonic (n + 1) := by
@@ -746,7 +746,7 @@ theorem sum_perm_hops {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) (
   field_simp
   linarith [hc']
 
--- The average over all arrangements is `(n + 1) H_{n + 1}`.
+-- With distinct identifiers, the average over all arrangements is `(n + 1) H_{n + 1}`.
 theorem average_sum_hops {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) :
     (∑ σ : Equiv.Perm (Fin (n + 1)), ∑ j, (hops (id ∘ σ) j : ℚ)) / (n + 1).factorial =
       (n + 1) * harmonic (n + 1) := by
@@ -863,7 +863,8 @@ theorem card_perm_apply_zero :
   have hn : ((n : ℚ) + 1) ≠ 0 := by positivity
   exact_mod_cast (mul_left_cancel₀ hn h).symm
 
--- The average over the arrangements with `σ 0 = 0`, one per cyclic arrangement.
+-- With distinct identifiers, the average over the arrangements with `σ 0 = 0`, one per cyclic
+-- arrangement.
 theorem average_sum_hops_cyclic {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) :
     (∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0),
       ∑ j, (hops (id ∘ σ) j : ℚ)) / n.factorial = (n + 1) * harmonic (n + 1) := by
