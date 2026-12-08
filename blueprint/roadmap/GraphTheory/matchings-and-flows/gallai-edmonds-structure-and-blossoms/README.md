@@ -22,4 +22,3 @@
 - [Bounded integer weights and exactness of sufficiently accurate approximations](integer-weight-approximation-is-optimal.md)
 - [Is Shortest Augmenting Walk](is-shortest-augmenting-walk.md)
 - [Is Shortest Augmenting Phase](is-shortest-augmenting-phase.md)
-- [Hopcroft–Karp phase bound in finite general graphs](shortest-augmenting-path-phase-bound.md)
