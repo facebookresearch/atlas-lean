@@ -11,9 +11,9 @@ public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 
 /-! # Normalized incompatibility lies in `(0, 1]`
 
-The normalized incompatibility of a split system `S` on `n ≥ 2` taxa, the least
-number of trees displaying `S` divided by the universal incompatibility `U(n)`,
-lies in `(0, 1]`.
+The normalized incompatibility of a split system `S` on `n ≥ 2` taxa whose members
+all have both sides nonempty (the empty system included), the least number of trees
+displaying `S` divided by the universal incompatibility `U(n)`, lies in `(0, 1]`.
 
 Sources: M. Hendriksen and N. Kapust, "On the comparison of incompatibility of split
 systems across different numbers of taxa", Bulletin of Mathematical Biology 83 (2021), 78,
