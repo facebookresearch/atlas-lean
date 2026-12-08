@@ -34,8 +34,8 @@ open Module LinearMap Matrix
 namespace Cslib.CodingTheory
 
 /-- **Binary chain complex of length two.** The three based vector spaces have respectively
-`n₂`, `n₁`, and `n₀` coordinates over `ZMod 2`. Applying `d₂` and then `d₁` gives zero.
-The coordinate Hamming weight is Mathlib's `hammingNorm`. -/
+`n₂`, `n₁`, and `n₀` coordinates over $\mathbb{Z}/2\mathbb{Z}$. The boundary `d₂` is an
+$n_1 \times n_2$ matrix, `d₁` is an $n_0 \times n_1$ matrix, and $d_1 d_2 = 0$. -/
 structure BinaryShortComplex (n₂ n₁ n₀ : ℕ) where
   /-- Boundary from degree two to degree one. -/
   d₂ : Matrix (Fin n₁) (Fin n₂) (ZMod 2)
@@ -49,7 +49,9 @@ namespace BinaryShortComplex
 variable {n₂ n₁ n₀ : ℕ} (C : BinaryShortComplex n₂ n₁ n₀)
 
 /-- **Dual binary complex.** Transpose both boundary matrices in the chosen bases and reverse
-arrows. This exchanges the roles of the two outer coordinate spaces. -/
+arrows: $C_0 \xrightarrow{d_1^{\mathsf T}} C_1 \xrightarrow{d_2^{\mathsf T}} C_2$, that is,
+$d_2 := d_1^{\mathsf T}$ and $d_1 := d_2^{\mathsf T}$. This exchanges the roles of the two outer
+coordinate spaces. -/
 def dual : BinaryShortComplex n₀ n₁ n₂ where
   d₂ := C.d₁.transpose
   d₁ := C.d₂.transpose
