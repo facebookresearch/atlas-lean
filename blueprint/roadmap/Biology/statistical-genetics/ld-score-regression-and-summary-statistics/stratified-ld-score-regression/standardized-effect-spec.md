@@ -1,7 +1,7 @@
 # Properties of the standardized annotation effect size
 
-If the per-SNP effect
-variances are linear in the annotations, `σ²_j = ∑_c τ_c a_{jc}` for every SNP `j`, then
+If the per-SNP effect variances are
+linear in the annotations, `σ²_j = ∑_c τ_c a_{jc}` for every SNP `j`, then
 `τ*_c = M_h² sd_c τ_c / h_g²`, where the SNP count, total heritability and population standard
 deviation all use the same SNP set `S`. This is the one-standard-deviation change in the linear
 per-SNP heritability, holding other annotations fixed, divided by mean per-SNP heritability. It is
