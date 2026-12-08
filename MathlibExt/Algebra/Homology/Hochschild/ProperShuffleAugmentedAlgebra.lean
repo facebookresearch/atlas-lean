@@ -97,23 +97,33 @@ def functor : Over B ⥤ ChainComplex (ModuleCat.{max u v w} k) ℕ where
   map_id P := by
     change HomologicalComplex.restrictionMap
         (chainMap k (AlgHom.id k P.left) (LinearMap.id : M →ₗ[k] M) _)
-            ComplexShape.positiveNatEmbedding =
-      𝟙 ((positiveQuotient k P.left M).restriction ComplexShape.positiveNatEmbedding)
+            ChainComplex.kernelTailEmbedding =
+      𝟙 ((positiveQuotient k P.left M).restriction ChainComplex.kernelTailEmbedding)
     exact (congrArg (fun t : positiveQuotient k P.left M ⟶ positiveQuotient k P.left M =>
-      HomologicalComplex.restrictionMap t ComplexShape.positiveNatEmbedding) (chainMap_id k)).trans
+      HomologicalComplex.restrictionMap t ChainComplex.kernelTailEmbedding) (chainMap_id k)).trans
         (HomologicalComplex.restrictionMap_id (K := positiveQuotient k P.left M)
-            ComplexShape.positiveNatEmbedding)
+            ChainComplex.kernelTailEmbedding)
   map_comp {P Q S} f g := by
-    apply HomologicalComplex.hom_ext
-    intro n
-    apply ModuleCat.hom_ext
-    change quotientLinearMap k (g.left.hom.comp f.left.hom) (LinearMap.id : M →ₗ[k] M) (n + 1) =
-      (quotientLinearMap k g.left.hom (LinearMap.id : M →ₗ[k] M) (n + 1)).comp
-        (quotientLinearMap k f.left.hom (LinearMap.id : M →ₗ[k] M) (n + 1))
-    exact (by
-      simpa only [LinearMap.id_comp] using
-        (quotientLinearMap_comp k f.left.hom g.left.hom (LinearMap.id : M →ₗ[k] M)
-          (LinearMap.id : M →ₗ[k] M) (n + 1)).symm)
+    have hComp := chainMap_comp k f.left.hom g.left.hom
+      (LinearMap.id : M →ₗ[k] M) (LinearMap.id : M →ₗ[k] M)
+      (coefficientCompatibility k B M f) (coefficientCompatibility k B M g)
+    have hQuotient :
+        chainMap k (g.left.hom.comp f.left.hom) (LinearMap.id : M →ₗ[k] M)
+            (coefficientCompatibility k B M (f ≫ g)) =
+          chainMap k f.left.hom (LinearMap.id : M →ₗ[k] M)
+              (coefficientCompatibility k B M f) ≫
+            chainMap k g.left.hom (LinearMap.id : M →ₗ[k] M)
+              (coefficientCompatibility k B M g) := by
+      simpa only [LinearMap.id_comp] using hComp.symm
+    exact (congrArg
+      (fun t : positiveQuotient k P.left M ⟶ positiveQuotient k S.left M =>
+        HomologicalComplex.restrictionMap t ChainComplex.kernelTailEmbedding) hQuotient).trans
+      (HomologicalComplex.restrictionMap_comp
+        (φ := chainMap k f.left.hom (LinearMap.id : M →ₗ[k] M)
+          (coefficientCompatibility k B M f))
+        (φ' := chainMap k g.left.hom (LinearMap.id : M →ₗ[k] M)
+          (coefficientCompatibility k B M g))
+        (e := ChainComplex.kernelTailEmbedding))
 
 /-- Let k be commutative, B a commutative k-algebra and M a B-module with its induced k-action. For
 an augmented algebra P=(A_P,ε_P : A_P → B) in Over(B), for f : P → Q, n ∈ ℕ and x ∈
@@ -124,8 +134,10 @@ theorem map_mkQ {P Q : Over B} (f : P ⟶ Q) (n : ℕ)
     ((map k B M f).f n).hom ((rawPositiveRelations k P.left M (n + 1)).mkQ x) =
       (rawPositiveRelations k Q.left M (n + 1)).mkQ
         (ModuleCat.Algebra.Hochschild.linearMap f.left.hom.toNonUnitalAlgHom LinearMap.id (n + 1) x)
-            :=
-  quotientLinearMap_mkQ k f.left.hom (LinearMap.id : M →ₗ[k] M) (n + 1) x
+            := by
+  simp only [map]
+  erw [cotangentChainMap_f]
+  exact quotientLinearMap_mkQ k f.left.hom (LinearMap.id : M →ₗ[k] M) (n + 1) x
 
 /-- Let k be commutative, B a commutative k-algebra and M a B-module with its induced k-action. For
 an augmented algebra P=(A_P,ε_P : A_P → B) in Over(B), cotangentModule(P) is M⊗_{A_P}Ω_{A_P/k},

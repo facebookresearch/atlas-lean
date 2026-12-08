@@ -146,15 +146,15 @@ Hₙ₊₁(P). The positive-degree hypothesis ensures both neighboring degrees a
 def polynomialProperCotangentRestrictionHomologyIso (n : ℕ) (hn : 0 < n) :
     (Symmetric.properCotangentComplex k A M).homology n ≅
       (Symmetric.positiveQuotient k A M).homology (n + 1) :=
-  (Symmetric.positiveQuotient k A M).restrictionHomologyIso ComplexShape.positiveNatEmbedding
+  (Symmetric.positiveQuotient k A M).restrictionHomologyIso ChainComplex.kernelTailEmbedding
     (n + 1) n (n - 1)
     ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl))
     ((ComplexShape.down ℕ).next_eq' (show (ComplexShape.down ℕ).Rel n (n - 1) from by
       change n - 1 + 1 = n
       omega))
-    (show ComplexShape.positiveNatEmbedding.f (n + 1) = n + 2 from rfl)
-    (show ComplexShape.positiveNatEmbedding.f n = n + 1 from rfl)
-    (show ComplexShape.positiveNatEmbedding.f (n - 1) = n from by
+    (show ChainComplex.kernelTailEmbedding.f (n + 1) = n + 2 from rfl)
+    (show ChainComplex.kernelTailEmbedding.f n = n + 1 from rfl)
+    (show ChainComplex.kernelTailEmbedding.f (n - 1) = n from by
       change n - 1 + 1 = n
       omega)
     ((ComplexShape.down ℕ).prev_eq'
