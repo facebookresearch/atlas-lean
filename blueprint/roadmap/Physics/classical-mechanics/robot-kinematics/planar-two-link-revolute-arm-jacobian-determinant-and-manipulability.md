@@ -14,14 +14,6 @@ Let $p(\theta_1, \theta_2)$ and $J(\theta_1, \theta_2) \in \mathbb{R}^{2 \times 
 3. **Maximum Yoshikawa manipulability at $\theta_2 = \pm\pi/2$.** The Yoshikawa measure $w(\theta_1, \theta_2) = |\det J| = |\sin\theta_2| \le 1$ attains its global maximum $w = 1$ (with $\det J = 1$ at $\theta_2 = \pi/2$ and $\det J = -1$ at $\theta_2 = -\pi/2$) iff $\theta_2 \equiv \pm\pi/2 \pmod{2\pi}$.
 4. **Non-isotropy for equal links.** $L_1 = L_2 = 1$ has no kinematically isotropic configuration ($\sigma_1 = \sigma_2$). For general link lengths $L_1, L_2 > 0$, $\det J = L_1 L_2 \sin\theta_2$, and exact isotropy ($\sigma_1 = \sigma_2$) holds if and only if $L_1 = \sqrt{2}\, L_2$ and $\theta_2 \equiv \pm 3\pi/4 \pmod{2\pi}$.
 
-**Proof.** Expanding the $2 \times 2$ determinant with $\alpha = \theta_1 + \theta_2$ gives
-
-$$
-\det J = (-\sin\theta_1 - \sin\alpha)\cos\alpha + \sin\alpha(\cos\theta_1 + \cos\alpha) = \sin(\alpha - \theta_1) = \sin\theta_2.
-$$
-
-For part 2, $\|p\|_2^2 = 2 + 2\cos(\alpha - \theta_1) = 2 + 2\cos\theta_2$. Part 3 follows from $|\sin\theta_2| \le 1$. Part 4 for equal links is the case $L_1 = L_2$ of the general isotropy condition. For general $L_1, L_2 > 0$, the columns $J_1, J_2$ satisfy $J_1^\top J_2 = L_2^2 + L_1 L_2 \cos\theta_2$, $\|J_1\|_2^2 = L_1^2 + 2 L_1 L_2 \cos\theta_2 + L_2^2$, and $\|J_2\|_2^2 = L_2^2$; exact isotropy ($J^\top J = \sigma^2 I_2$, i.e., $J_1^\top J_2 = 0$ and $\|J_1\|_2^2 = \|J_2\|_2^2$) holds iff $L_1\cos\theta_2 = -L_2$ and $L_1^2 + 2 L_1 L_2\cos\theta_2 = 0$, which forces $L_1^2 = 2 L_2^2$ and $\cos\theta_2 = -1/\sqrt{2}$.
-
 ## Depends on
 
 - [Planar two-link revolute arm kinematic model](planar-two-link-revolute-arm-kinematic-model.md)
