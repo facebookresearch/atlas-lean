@@ -8,63 +8,28 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Probability.Causality.CausalIdentification
+public import MathlibExt.Probability.Causality.GeneralizedOaxacaBlinder
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Data.Fin.VecNotation
 
 @[expose] public section
 
 namespace WantedExt.Biology.GeneralizedOaxacaBlinderWanted
 
-open MathlibExt.Probability.Causality MeasureTheory ProbabilityTheory Finset Filter
+open MathlibExt.Probability.Causality MathlibExt.Probability.Causality.GeneralizedOaxacaBlinder
+open MeasureTheory ProbabilityTheory Finset Filter
 open scoped Topology
 
 local instance assignmentSpace (N : ℕ) : MeasurableSpace (Finset (Fin N)) := ⊤
 
-/-- **Treatment arm.** Arm `1` is the treated set; arm `0` is its complement. -/
-def arm {N : ℕ} (S : Finset (Fin N)) (z : Fin 2) : Finset (Fin N) :=
-  if z = 1 then S else Sᶜ
-
-/-- **Imputed potential outcome.** Retain an observed outcome and predict a missing potential
-outcome. -/
-noncomputable def imputedOutcome {N k : ℕ} (y : Fin 2 → Fin N → ℝ)
-    (x : Fin N → Fin k → ℝ) (μ : Fin 2 → (Fin k → ℝ) → ℝ)
-    (S : Finset (Fin N)) (z : Fin 2) (i : Fin N) : ℝ :=
-  if i ∈ arm S z then y z i else μ z (x i)
-
-/-- **Generalized Oaxaca–Blinder estimator.** The generalized Oaxaca–Blinder imputation
-estimator, equation (1). -/
-noncomputable def generalizedOaxacaBlinder {N k : ℕ} (y : Fin 2 → Fin N → ℝ)
-    (x : Fin N → Fin k → ℝ) (μ : Fin 2 → (Fin k → ℝ) → ℝ)
-    (S : Finset (Fin N)) : ℝ :=
-  ate (imputedOutcome y x μ S 0) (imputedOutcome y x μ S 1)
-
-/-- **Prediction unbiasedness.** Prediction unbiasedness is an arm-wise calibration identity, not
-an expectation. -/
+/-- **Prediction unbiasedness.** For both arms `z`,
+`∑_{i ∈ arm S z} μ z (x i) = ∑_{i ∈ arm S z} y z i`: an arm-wise calibration identity, not an
+expectation. -/
 def predictionUnbiased {N k : ℕ} (y : Fin 2 → Fin N → ℝ)
     (x : Fin N → Fin k → ℝ) (μ : Fin 2 → (Fin k → ℝ) → ℝ)
     (S : Finset (Fin N)) : Prop :=
   ∀ z, (∑ i ∈ arm S z, μ z (x i)) = ∑ i ∈ arm S z, y z i
-
-/-- **Mean-centered affine predictions.** Affine arm-specific predictions with covariates
-centered at the population mean. -/
-noncomputable def centeredAffine {N k : ℕ} (x : Fin N → Fin k → ℝ)
-    (α : Fin 2 → ℝ) (β : Fin 2 → Fin k → ℝ)
-    (z : Fin 2) (v : Fin k → ℝ) : ℝ :=
-  α z + ∑ j, β z j * (v j - popMean (fun i => x i j))
-
-/-- **Allocation fraction of an arm.** `n₁ / N` for arm `1` and `(N - n₁) / N` for arm `0`. -/
-noncomputable def allocation (N n₁ : ℕ) (z : Fin 2) : ℝ :=
-  (if z = 1 then (n₁ : ℝ) else ((N - n₁ : ℕ) : ℝ)) / N
-
-/-- **Empirical error process.** Under complete randomization,
-`N^{-1/2} ∑_i f(i) (𝟙(i ∈ arm z) / allocation z - 1)`. -/
-noncomputable def errorProcess {N : ℕ} (n₁ : ℕ) (S : Finset (Fin N))
-    (z : Fin 2) (f : Fin N → ℝ) : ℝ :=
-  (∑ i, f i * ((if i ∈ arm S z then (1 : ℝ) else 0) / allocation N n₁ z - 1)) /
-    Real.sqrt N
 
 /-- **Vanishing in probability under complete randomization.** For every `ε > 0`, the
 probability under complete randomization with `n₁` treated units that `|R_n| > ε` tends to `0`. -/
@@ -72,22 +37,6 @@ def vanishes (N n₁ : ℕ → ℕ) (R : (n : ℕ) → Finset (Fin (N n)) → �
   ∀ ε : ℝ, 0 < ε → Tendsto
     (fun n => randExp (n₁ n) (fun S => if ε < |R n S| then (1 : ℝ) else 0))
     atTop (𝓝 0)
-
-/-- **Uniform assignment law.** The uniform assignment law on treated sets of the specified
-size. -/
-noncomputable def assignmentLaw (N n₁ : ℕ) : Measure (Finset (Fin N)) :=
-  Measure.uniformOfFinset ((univ : Finset (Fin N)).powersetCard n₁)
-
-theorem assignmentLaw_probability (N n₁ : ℕ) (h : n₁ ≤ N) :
-    IsProbabilityMeasure (assignmentLaw N n₁) := by
-  constructor
-  rw [assignmentLaw, Measure.uniformOfFinset_apply]
-  simp only [Set.mem_univ, Finset.filter_true]
-  apply ENNReal.div_self
-  · simp only [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin,
-      Nat.cast_ne_zero]
-    exact (Nat.choose_pos h).ne'
-  · simp
 
 /-- **Model standardization and residual expansion of the generalized Oaxaca–Blinder
 estimator.** Generalized Oaxaca–Blinder imputation, model standardization under prediction
