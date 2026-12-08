@@ -2507,6 +2507,7 @@
   "WantedExt/TheoryOfComputation/NisanWigdersonDesignWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Derandomization"},
   "WantedExt/TheoryOfComputation/OmegaRealizabilityWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/OneWayQuantumFiniteAutomataWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Quantum finite automata"},
+  "WantedExt/TheoryOfComputation/ParameterizedInapproximabilityHypothesisWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Parameterized complexity"},
   "WantedExt/TheoryOfComputation/PartialObservationStochasticGamesWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
   "WantedExt/TheoryOfComputation/PartrecToURM": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Partial recursive functions are URM-computable"},
   "WantedExt/TheoryOfComputation/PatternLanguageInclusionWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Words, morphisms and patterns"},
