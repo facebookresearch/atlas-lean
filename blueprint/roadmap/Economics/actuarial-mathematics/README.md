@@ -20,3 +20,7 @@ Mathematics of insurance and pensions: life tables and survival functions, life 
 - [Chain-ladder forecast under Mack's conditional-mean assumptions](mack-chain-ladder-conditional-forecast.md)
 - [Mack's estimator of the mean squared error of prediction of the chain-ladder reserve](mack-msep-estimator.md)
 - [Deductible, limit and coinsurance as a capped call spread](deductible-limit-and-coinsurance-layer.md)
+- [Bibliography 2001–2026: mathematical actuarial and insurance theory](bibliography-2001-2026-actuarial.md)
+- [Ruin and dividend theory](ruin-and-dividend-theory/README.md)
+- [Reinsurance and risk sharing](reinsurance-and-risk-sharing/README.md)
+- [Reserving and mortality models](reserving-and-mortality-models/README.md)

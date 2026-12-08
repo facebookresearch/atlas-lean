@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Quantum/Grover/Symmetry.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "75380e52730491b22f6ea727992ef297eda7c4ece29b5009ea7ca4cd5629f032", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8cb7c4efee985de7114d9bed923a0c2c444b58a4e23ee6a5a096a7eced1c20a8"}
+  ]
+}
