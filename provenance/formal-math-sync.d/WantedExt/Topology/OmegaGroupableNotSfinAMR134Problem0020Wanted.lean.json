@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Topology/OmegaGroupableNotSfinAMR134Problem0020Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e5a0043e3ec01f918eb20e0c4436c74a8ba1f097b701f309f2c92e8fd4da08c6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "be26591f78ab7501b37bef031109c26c1d628890b1e2b3671cbaa25a6758a89a"}
+  ]
+}

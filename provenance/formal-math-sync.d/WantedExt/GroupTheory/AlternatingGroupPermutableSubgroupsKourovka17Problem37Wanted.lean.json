@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AlternatingGroupPermutableSubgroupsKourovka17Problem37Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "525eedf8bb24e720ce2f2121b7a79aaeec018aab7c5b2a91d117dd4e49e1468f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8a6fd99fc5b414e44b5752ddcd3874cadd43da6a55b5a891ca6e47dcda17ab27"}
+  ]
+}

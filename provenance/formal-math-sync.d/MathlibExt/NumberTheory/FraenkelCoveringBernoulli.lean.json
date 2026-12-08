@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/FraenkelCoveringBernoulli.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "649b9ad309685799aa2bb0413b363f3789e5212cac8a14941c2fb62b1e0cb6b0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "286fab3ca47fefec2dc6aea81cc9f0278b40cc5f403b7a7f732ac3df483414eb"}
+  ]
+}
