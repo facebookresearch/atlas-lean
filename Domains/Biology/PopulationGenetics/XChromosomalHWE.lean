@@ -95,7 +95,7 @@ namespace Domains.Biology.PopulationGenetics.XChromosomalHWE
 
 /-! ### The distance from Hardy–Weinberg equilibrium -/
 
-/-- **The allele frequency of `A` in females.** For `π : Fin 3 → ℝ`,
+/-- **Female allele frequency at an X-chromosomal SNP.** For `π : Fin 3 → ℝ`,
 `femaleAlleleFreq π = π 0 + π 1 / 2`.
 
 Source: introduced here, for the parameter `p₁ = π₁ + π₂/2` of S. Wellek and A. Ziegler, *Testing
@@ -117,7 +117,7 @@ genotype frequencies `π₁, π₂, π₃` among females and the frequency `p_Y`
 def IsXHWE (π : Fin 3 → ℝ) (pY : ℝ) : Prop :=
   π 1 ^ 2 = 4 * π 0 * π 2 ∧ femaleAlleleFreq π = pY
 
-/-- **The signed female component `Δ_f^±`.** For `π : Fin 3 → ℝ`,
+/-- **The female component `Δ_f^±` of X-chromosomal disequilibrium.** For `π : Fin 3 → ℝ`,
 `femaleDiseq π = log (π 1) - (log (π 0) + log (π 2)) / 2 - log 2`, with `log x` read as `log |x|`
 for `x < 0` and `log 0` read as `0`.
 
@@ -129,9 +129,9 @@ among females. -/
 noncomputable def femaleDiseq (π : Fin 3 → ℝ) : ℝ :=
   Real.log (π 1) - (Real.log (π 0) + Real.log (π 2)) / 2 - Real.log 2
 
-/-- **The signed sex component `Δ_m^±`.** For `π : Fin 3 → ℝ` and `pY : ℝ`, with
-`p₁ = femaleAlleleFreq π`, `sexDiseq π pY = log p₁ - log (1 - p₁) - log pY + log (1 - pY)`, with
-`log x` read as `log |x|` for `x < 0` and `log 0` read as `0`.
+/-- **The sex component `Δ_m^±` of X-chromosomal disequilibrium.** For `π : Fin 3 → ℝ` and `pY : ℝ`,
+with `p₁ = femaleAlleleFreq π`, `sexDiseq π pY = log p₁ - log (1 - p₁) - log pY + log (1 - pY)`,
+with `log x` read as `log |x|` for `x < 0` and `log 0` read as `0`.
 
 Source: introduced here, for the signed version `Δ_m^±` of the distance `Δ_m` of S. Wellek and
 A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal SNP to the
@@ -153,8 +153,8 @@ which is stated there for the genotype frequencies `π₁, π₂, π₃` among f
 noncomputable def diseqDist (π : Fin 3 → ℝ) (pY : ℝ) : ℝ :=
   √(femaleDiseq π ^ 2 + sexDiseq π pY ^ 2)
 
-/-- **The null hypothesis of the equivalence problem.** For `ε : ℝ`, `EquivNull ε π pY` holds when
-`ε ≤ diseqDist π pY`.
+/-- **The null hypothesis of the X-chromosomal equivalence problem.** For `ε : ℝ`,
+`EquivNull ε π pY` holds when `ε ≤ diseqDist π pY`.
 
 Source: introduced here, for the null hypothesis `H₀ : Δ ≥ ε` of S. Wellek and A. Ziegler, *Testing
 for goodness rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*, PLoS ONE
@@ -163,8 +163,8 @@ the genotype frequencies among females and the frequency `p_Y` of `A` among male
 def EquivNull (ε : ℝ) (π : Fin 3 → ℝ) (pY : ℝ) : Prop :=
   ε ≤ diseqDist π pY
 
-/-- **The alternative hypothesis of the equivalence problem.** For `ε : ℝ`, `EquivAlt ε π pY` holds
-when `diseqDist π pY < ε`.
+/-- **The alternative hypothesis of the X-chromosomal equivalence problem.** For `ε : ℝ`,
+`EquivAlt ε π pY` holds when `diseqDist π pY < ε`.
 
 Source: introduced here, for the alternative hypothesis `H₁ : Δ < ε` of S. Wellek and A. Ziegler,
 *Testing for goodness rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*,
@@ -174,7 +174,7 @@ a margin `ε > 0`, the genotype frequencies among females and the frequency `p_Y
 def EquivAlt (ε : ℝ) (π : Fin 3 → ℝ) (pY : ℝ) : Prop :=
   diseqDist π pY < ε
 
-/-- **The proposed margin.** `margin = √2 log 1.4`.
+/-- **The X-chromosomal equivalence margin.** `margin = √2 log 1.4`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods, the end of
@@ -182,7 +182,7 @@ SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and 
 noncomputable def margin : ℝ :=
   √2 * Real.log 1.4
 
-/-- **The margin is about `0.48`.** `|√2 log 1.4 - 0.48| < 0.005`.
+/-- **The X-chromosomal equivalence margin is about `0.48`.** `|√2 log 1.4 - 0.48| < 0.005`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods, the end of
@@ -225,9 +225,10 @@ private theorem sum_bool_bool {M : Type*} [AddCommMonoid M] (f : Bool × Bool �
   simp only [Fintype.sum_bool]
   abel
 
-/-- **The female genotype law.** For female genotype probabilities `π` (nonnegative, summing to
-`1`), the law of the ordered pair of a female's two alleles (`true` for `A`), with masses `π 0` at
-`(A, A)`, `π 2` at `(a, a)` and `π 1 / 2` at each of `(A, a)` and `(a, A)`.
+/-- **The female genotype law at an X-chromosomal SNP.** For female genotype probabilities `π`
+(nonnegative, summing to `1`), the law of the ordered pair of a female's two alleles (`true` for
+`A`), with masses `π 0` at `(A, A)`, `π 2` at `(a, a)` and `π 1 / 2` at each of `(A, a)` and
+`(a, A)`.
 
 Source: introduced here, for the female genotype distribution of S. Wellek and A. Ziegler, *Testing
 for goodness rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*, PLoS ONE
@@ -260,10 +261,10 @@ private theorem femaleGenotypeLaw_toReal {π : Fin 3 → ℝ} (h0 : ∀ j, 0 ≤
   simp only [femaleGenotypeLaw, PMF.ofFintype_apply]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [ENNReal.toReal_ofReal, h0, h12]
 
-/-- **The female deviation from Hardy–Weinberg proportions.** For female genotype probabilities `π`
-(nonnegative, summing to `1`), the deviation `D = P(AA) - p₁²` of the female genotype law from
-Hardy–Weinberg proportions is `π 0 π 2 - π 1 ^ 2 / 4`, and the allele frequency of `A` it uses is
-`femaleAlleleFreq π`.
+/-- **Female deviation from Hardy–Weinberg proportions at an X-chromosomal SNP.** For female
+genotype probabilities `π` (nonnegative, summing to `1`), the deviation `D = P(AA) - p₁²` of the
+female genotype law from Hardy–Weinberg proportions is `π 0 π 2 - π 1 ^ 2 / 4`, and the allele
+frequency of `A` it uses is `femaleAlleleFreq π`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods,
@@ -290,9 +291,10 @@ theorem hwDeviation_femaleGenotypeLaw {π : Fin 3 → ℝ} (h0 : ∀ j, 0 ≤ π
   rw [h2]
   ring
 
-/-- **The female component vanishes exactly at Hardy–Weinberg proportions.** For positive female
-genotype probabilities `π` summing to `1`, the following are equivalent: `Δ_f^± = 0`; the deviation
-of the female genotype law from Hardy–Weinberg proportions vanishes; `π 1 ^ 2 = 4 π 0 π 2`.
+/-- **The X-chromosomal female component vanishes exactly at Hardy–Weinberg proportions.** For
+positive female genotype probabilities `π` summing to `1`, the following are equivalent:
+`Δ_f^± = 0`; the deviation of the female genotype law from Hardy–Weinberg proportions vanishes;
+`π 1 ^ 2 = 4 π 0 π 2`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods, before
@@ -319,9 +321,9 @@ theorem femaleDiseq_eq_zero_iff {π : Fin 3 → ℝ} (hπ : ∀ j, 0 < π j) (h1
   rw [key, hD, sub_eq_zero]
   constructor <;> intro h <;> linarith
 
-/-- **The sex component vanishes exactly at equal allele frequencies.** If the allele frequency
-`p₁ = femaleAlleleFreq π` of `A` in females and the probability `pY` of `A` in males both lie in
-`(0, 1)`, then `Δ_m^± = 0` if and only if `p₁ = pY`.
+/-- **The X-chromosomal sex component vanishes exactly at equal allele frequencies.** If the allele
+frequency `p₁ = femaleAlleleFreq π` of `A` in females and the probability `pY` of `A` in males both
+lie in `(0, 1)`, then `Δ_m^± = 0` if and only if `p₁ = pY`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods, Eq. (8):
@@ -345,8 +347,8 @@ theorem sexDiseq_eq_zero_iff {π : Fin 3 → ℝ} {pY : ℝ} (hp₀ : 0 < female
   rw [hsx, sub_eq_zero]
   exact ⟨fun h => hlogit.injOn ⟨hp₀, hp₁⟩ ⟨hY₀, hY₁⟩ h, fun h => by rw [h]⟩
 
-/-- **The distance vanishes exactly at Hardy–Weinberg equilibrium on the X chromosome.** For
-positive female genotype probabilities `π` summing to `1` and `0 < pY < 1`, `Δ = 0` if and only if
+/-- **The X-chromosomal distance vanishes exactly at Hardy–Weinberg equilibrium.** For positive
+female genotype probabilities `π` summing to `1` and `0 < pY < 1`, `Δ = 0` if and only if
 `IsXHWE π pY`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
@@ -378,8 +380,9 @@ theorem diseqDist_eq_zero_iff {π : Fin 3 → ℝ} {pY : ℝ} (hπ : ∀ j, 0 < 
 
 /-! ### Asymptotic variances -/
 
-/-- **The asymptotic variance `σ_f²` of the female component.** For `π : Fin 3 → ℝ` and `lam : ℝ`,
-`femaleVar π lam = ((1 - π 1) / (4 π 0 π 2) + 1 / π 1) / lam`, with a quotient by `0` read as `0`.
+/-- **The asymptotic variance `σ_f²` of the X-chromosomal female component.** For `π : Fin 3 → ℝ`
+and `lam : ℝ`, `femaleVar π lam = ((1 - π 1) / (4 π 0 π 2) + 1 / π 1) / lam`, with a quotient by `0`
+read as `0`.
 
 Source: introduced here, for the variance `σ²_{f;λ}` of S. Wellek and A. Ziegler, *Testing for
 goodness rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*, PLoS ONE
@@ -389,10 +392,11 @@ females among the sampled individuals. -/
 noncomputable def femaleVar (π : Fin 3 → ℝ) (lam : ℝ) : ℝ :=
   ((1 - π 1) / (4 * π 0 * π 2) + 1 / π 1) / lam
 
-/-- **The asymptotic variance `σ_m²` of the sex component.** For `π : Fin 3 → ℝ` and
+/-- **The asymptotic variance `σ_m²` of the X-chromosomal sex component.** For `π : Fin 3 → ℝ` and
 `pY lam : ℝ`, with `p₁ = femaleAlleleFreq π`,
 `sexVar π pY lam = (π 0 + π 1 / 4 - p₁ ^ 2) / (lam p₁ ^ 2 (1 - p₁) ^ 2) +
-1 / ((1 - lam) pY (1 - pY))`, with a quotient by `0` read as `0`.
+1 / ((1 - lam) pY (1 - pY))`,
+with a quotient by `0` read as `0`.
 
 Source: introduced here, for the variance `σ²_{m;λ}` of S. Wellek and A. Ziegler, *Testing for
 goodness rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*, PLoS ONE
@@ -404,10 +408,10 @@ noncomputable def sexVar (π : Fin 3 → ℝ) (pY lam : ℝ) : ℝ :=
       (lam * femaleAlleleFreq π ^ 2 * (1 - femaleAlleleFreq π) ^ 2) +
     1 / ((1 - lam) * pY * (1 - pY))
 
-/-- **The asymptotic variance `τ²` of the distance.** For `π : Fin 3 → ℝ` and `pY lam : ℝ`,
-`distVar π pY lam = (Δ_f^±² σ_f² + Δ_m^±² σ_m²) / (Δ_f^±² + Δ_m^±²)`, with `Δ_f^± = femaleDiseq π`,
-`Δ_m^± = sexDiseq π pY`, `σ_f² = femaleVar π lam`, `σ_m² = sexVar π pY lam`, and a quotient by `0`
-read as `0`.
+/-- **The asymptotic variance `τ²` of the X-chromosomal distance.** For `π : Fin 3 → ℝ` and
+`pY lam : ℝ`, `distVar π pY lam = (Δ_f^±² σ_f² + Δ_m^±² σ_m²) / (Δ_f^±² + Δ_m^±²)`, with
+`Δ_f^± = femaleDiseq π`, `Δ_m^± = sexDiseq π pY`, `σ_f² = femaleVar π lam`,
+`σ_m² = sexVar π pY lam`, and a quotient by `0` read as `0`.
 
 Source: introduced here, for the variance `τ²_λ` of S. Wellek and A. Ziegler, *Testing for goodness
 rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019)
@@ -421,8 +425,8 @@ noncomputable def distVar (π : Fin 3 → ℝ) (pY lam : ℝ) : ℝ :=
 
 /-! ### Plug-in estimators and the test -/
 
-/-- **The female relative genotype frequencies.** For `n₁ : ℕ` and counts `x : Fin 3 → ℕ`,
-`freqHat n₁ x j = x j / n₁`, with a quotient by `0` read as `0`.
+/-- **Female relative genotype frequencies at an X-chromosomal SNP.** For `n₁ : ℕ` and counts
+`x : Fin 3 → ℕ`, `freqHat n₁ x j = x j / n₁`, with a quotient by `0` read as `0`.
 
 Source: introduced here, for the relative frequencies `π̂_j = X_j / n₁` of S. Wellek and A. Ziegler,
 *Testing for goodness rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*,
@@ -431,8 +435,8 @@ genotype counts `(X₁, X₂, X₃)` of a sample of `n₁` females. -/
 noncomputable def freqHat (n₁ : ℕ) (x : Fin 3 → ℕ) : Fin 3 → ℝ :=
   fun j => x j / n₁
 
-/-- **The male relative allele frequency.** For `n₂ y : ℕ`, `freqYHat n₂ y = y / n₂`, with a
-quotient by `0` read as `0`.
+/-- **Male relative allele frequency at an X-chromosomal SNP.** For `n₂ y : ℕ`,
+`freqYHat n₂ y = y / n₂`, with a quotient by `0` read as `0`.
 
 Source: introduced here, for the relative frequency `p̂_Y = Y / n₂` of S. Wellek and A. Ziegler,
 *Testing for goodness rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*,
@@ -441,8 +445,8 @@ number `Y` of `A` alleles in a sample of `n₂` males. -/
 noncomputable def freqYHat (n₂ y : ℕ) : ℝ :=
   y / n₂
 
-/-- **The plug-in estimator `Δ̂` of the distance.** For `n₁ n₂ : ℕ`, `x : Fin 3 → ℕ` and `y : ℕ`,
-`distHat n₁ n₂ x y = diseqDist (freqHat n₁ x) (freqYHat n₂ y)`.
+/-- **The plug-in estimator `Δ̂` of the X-chromosomal distance.** For `n₁ n₂ : ℕ`, `x : Fin 3 → ℕ`
+and `y : ℕ`, `distHat n₁ n₂ x y = diseqDist (freqHat n₁ x) (freqYHat n₂ y)`.
 
 Source: introduced here, for the plug-in estimator `Δ̂` of S. Wellek and A. Ziegler, *Testing for
 goodness rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*, PLoS ONE
@@ -452,7 +456,7 @@ sample of `n₂` males. -/
 noncomputable def distHat (n₁ n₂ : ℕ) (x : Fin 3 → ℕ) (y : ℕ) : ℝ :=
   diseqDist (freqHat n₁ x) (freqYHat n₂ y)
 
-/-- **The plug-in estimator `τ̂²` of the asymptotic variance of `Δ̂`.** For `n₁ n₂ : ℕ`,
+/-- **The plug-in variance estimator `τ̂²` of the X-chromosomal distance.** For `n₁ n₂ : ℕ`,
 `x : Fin 3 → ℕ` and `y : ℕ`,
 `distVarHat n₁ n₂ x y = distVar (freqHat n₁ x) (freqYHat n₂ y) (n₁ / (n₁ + n₂))`.
 
@@ -465,9 +469,9 @@ genotype counts of a sample of `n₁` females and the number of `A` alleles in a
 noncomputable def distVarHat (n₁ n₂ : ℕ) (x : Fin 3 → ℕ) (y : ℕ) : ℝ :=
   distVar (freqHat n₁ x) (freqYHat n₂ y) (n₁ / (n₁ + n₂))
 
-/-- **The test for goodness of fit.** For `ε z : ℝ`, `n₁ n₂ : ℕ`, `x : Fin 3 → ℕ` and `y : ℕ`,
-`Rejects ε z n₁ n₂ x y` holds when `distHat n₁ n₂ x y + z τ̂ / √(n₁ + n₂) < ε`, with
-`τ̂ = √(distVarHat n₁ n₂ x y)`.
+/-- **The X-chromosomal test for goodness of fit to Hardy–Weinberg equilibrium.** For `ε z : ℝ`,
+`n₁ n₂ : ℕ`, `x : Fin 3 → ℕ` and `y : ℕ`, `Rejects ε z n₁ n₂ x y` holds when
+`distHat n₁ n₂ x y + z τ̂ / √(n₁ + n₂) < ε`, with `τ̂ = √(distVarHat n₁ n₂ x y)`.
 
 Source: introduced here, for the critical region of S. Wellek and A. Ziegler, *Testing for goodness
 rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019)
