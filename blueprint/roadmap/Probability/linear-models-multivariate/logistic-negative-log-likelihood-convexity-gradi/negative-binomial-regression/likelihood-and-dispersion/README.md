@@ -12,7 +12,6 @@
 - [Joint score of a negative binomial count](has-fderiv-at-nb-log-pmf.md)
 - [Joint derivative of the negative binomial score](has-fderiv-at-nb-score-prod.md)
 - [Joint derivative of the negative binomial shape score](has-fderiv-at-nb-shape-score.md)
-- [Gradient of the negative binomial regression log-likelihood](has-gradient-at-nb-log-lik.md)
 - [The shape and the regression coefficients are orthogonal](has-sum-nb-cross-mul-neg-binomial-real.md)
 - [Expected information of one negative binomial regression observation](has-sum-nb-obs-info-row.md)
 - [Expected observed information of the negative binomial model](has-sum-nb-obs-weight-mul-neg-binomial-r.md)
