@@ -1,6 +1,6 @@
 # Optimal age- and location-targeted vaccination in a structured epidemic model
 
-Take the nonlocal age- and space-structured epidemic model of [the well-posedness page](well-posedness-of-nonlocal-age-and-space-structured-epidemic-models.md), with vaccination entering through a control term $K(u)\, y$ that is linear in $u$. Vaccination is delivered at $M$ disjoint centers $\Omega_1, \dots, \Omega_M \subset \Omega$ and to $N$ age classes $[a_{j-1}, a_j]$:
+Take the nonlocal age- and space-structured epidemic model of [the well-posedness page](birth-flux-volterra-equation-unique-solution.md), with vaccination entering through a control term $K(u)\, y$ that is linear in $u$. Vaccination is delivered at $M$ disjoint centers $\Omega_1, \dots, \Omega_M \subset \Omega$ and to $N$ age classes $[a_{j-1}, a_j]$:
 
 $$ u(t,a,x) = \sum_{i=1}^{M} \sum_{j=1}^{N} u_{ij}(t)\, \mathbf 1_{\Omega_i}(x)\, \mathbf 1_{[a_{j-1}, a_j]}(a), \qquad 0 \le u_{ij}(t) \le \bar u . $$
 
@@ -26,7 +26,9 @@ The term $\beta^{\top} p(t,0,x)$ is produced by the renewal condition at age zer
 
 ## Depends on
 
-- [Well-posedness of nonlocal age- and space-structured epidemic models](well-posedness-of-nonlocal-age-and-space-structured-epidemic-models.md)
+- [Birth-flux Volterra equation: unique solution](birth-flux-volterra-equation-unique-solution.md)
+- [Well-posedness of the linear renewal problem](well-posedness-of-the-linear-renewal-problem.md)
+- [Local well-posedness of nonlocal epidemic models](local-well-posedness-of-nonlocal-epidemic-models.md)
 
 ## Expansion
 

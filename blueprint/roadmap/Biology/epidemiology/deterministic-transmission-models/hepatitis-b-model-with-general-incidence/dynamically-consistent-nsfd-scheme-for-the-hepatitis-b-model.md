@@ -1,6 +1,6 @@
 # Dynamically consistent NSFD scheme for the hepatitis B model
 
-For the hepatitis B model $S' = \Lambda - f(S,I) - (\mu_0+\nu)S$, $I' = f(S,I) - (\mu_0+\mu_1+\beta)I$, $R' = \beta I + \nu S - \mu_0 R$ with incidence $f$ satisfying (H1)–(H5) of [the continuous model](global-threshold-dynamics-of-the-hepatitis-b-model-with-general-incidence.md), write $f(S,I) = S\,f^*(S,I)$. Let $\varphi(\Delta t) = \Delta t + O(\Delta t^2) > 0$ be a denominator function. The **nonstandard finite difference (NSFD) scheme** is
+For the hepatitis B model $S' = \Lambda - f(S,I) - (\mu_0+\nu)S$, $I' = f(S,I) - (\mu_0+\mu_1+\beta)I$, $R' = \beta I + \nu S - \mu_0 R$ with incidence $f$ satisfying (H1)–(H5) of [the continuous model](hepatitis-b-model-positivity-and-boundedness.md), write $f(S,I) = S\,f^*(S,I)$. Let $\varphi(\Delta t) = \Delta t + O(\Delta t^2) > 0$ be a denominator function. The **nonstandard finite difference (NSFD) scheme** is
 
 $$
 \begin{aligned}
@@ -20,7 +20,11 @@ which is explicit: each line is linear in the new value.
 
 ## Depends on
 
-- [Global threshold dynamics of the hepatitis B model with general incidence](global-threshold-dynamics-of-the-hepatitis-b-model-with-general-incidence.md)
+- [Hepatitis B model: positivity and boundedness](hepatitis-b-model-positivity-and-boundedness.md)
+- [Hepatitis B model: disease-free equilibrium](hepatitis-b-model-disease-free-equilibrium.md)
+- [Hepatitis B model: basic reproduction number](hepatitis-b-model-basic-reproduction-number.md)
+- [Hepatitis B model: endemic equilibrium threshold](hepatitis-b-model-endemic-equilibrium-threshold.md)
+- [Hepatitis B model: global threshold dynamics](hepatitis-b-model-global-threshold-dynamics.md)
 
 ## Expansion
 
