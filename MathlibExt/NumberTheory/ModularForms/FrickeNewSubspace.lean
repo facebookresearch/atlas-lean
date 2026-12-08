@@ -34,6 +34,15 @@ For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows
 
 ## References
 
+* A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970), 134–160,
+  doi:10.1007/BF01359701 (open copy:
+  https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf). Lemma 11,
+  p. 139: if `(p, m) = 1`, `q ∣ m` and `f` is on `Γ₀(m)`, then
+  `(f | T_p*) | W_q = (f | W_q) | T_p*`, for cusp forms of weight `2k ≥ 2` (their "weight `k`",
+  p. 135) and the operator `W_q` of a prime power `q^α ∥ m` ((2.3), Lemma 9, p. 139). By p. 141
+  the lemma holds for their `T_p`, which in weight `2k` is the `T_ℓ` here. The note after
+  Lemma 9, p. 139: `∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`",
+  the matrix of `W_N`.
 * J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
   1997; online edition (https://johncremona.github.io/book/fulltext/chapter2.pdf), by the page
   numbers printed there: Chapter II, §2.4, pp. 18–19: on `S₂(Γ₀(N))`, the weight-two slash, the
@@ -44,15 +53,18 @@ For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows
   (https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf), by the page
   numbers printed there: (2.6), p. 14, p. 15, §2.3 and Corollary 2.9, p. 17 (the Hecke
   operators, the new subspace `S₂^new(N)` and the action of the Hecke algebra on it), and
-  (2.12), pp. 17–18 (the involution `w_N` of `S₂^new(N)`, which is `-W_N` once its printed
-  argument is corrected).
+  (2.12), pp. 17–18 (the involution `w_N` of `S₂^new(N)`).
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), §11.1,
   pp. 95–96: the stability of the old and new subspaces under the `T_p`, `p ∤ N` (after
   Definitions 11.1.2 and 11.1.6).
 * M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 2.6, p. 3 (for `Γ₁(N)`).
 
-None of these references states that `W_N` maps the old subspace into itself, or that it
-commutes with the `T_ℓ` in weights other than two; both are derived here.
+None of these references states that `W_N` maps the old subspace into itself; this is derived
+here. Atkin–Lehner state the commutation with the `T_ℓ` for each `W_q` in the even weights
+`2k ≥ 2`, for their stroke, which carries `(ad - bc)^k` (p. 135). Its composition over the `W_q`
+into the commutation for `W_N`, the passage from their stroke to Mathlib's weight-`2k` slash,
+which carries `(ad - bc)^(2k-1)`, and the integral weights that are odd or at most zero are
+derived here. No source cited here states this step.
 -/
 
 @[expose] public section
@@ -181,8 +193,17 @@ Source: For weight two, J. E. Cremona, *Algorithms for Modular Elliptic Curves*,
 (1997), online edition, §2.4, pp. 18–19.
 
 Source: H. Darmon, *Rational points on modular elliptic curves*
-(2004), author's version, (2.12), pp. 17–18, for the new subspace. The other integral weights
-are derived here. No source cited here states this step. -/
+(2004), author's version, (2.12), pp. 17–18, for the new subspace.
+
+Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
+134–160, p. 139: Lemma 11, `(f | T_p*) | W_q = (f | W_q) | T_p*` for `(p, m) = 1`, `q ∣ m` and
+`f` on `Γ₀(m)`, for cusp forms of weight `2k ≥ 2` (their "weight `k`", p. 135) and each `W_q`
+of (2.3), which by p. 141 holds for their `T_p`, the `T_ℓ` here in weight `2k`; and the note
+after Lemma 9, that `∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`",
+the matrix of `W_N`. The composition of Lemma 11 over the `W_q` into the commutation for `W_N`,
+the passage from their stroke, which carries `(ad - bc)^k`, to Mathlib's weight-`2k` slash,
+which carries `(ad - bc)^(2k-1)`, and the integral weights that are odd or at most zero are
+derived here. No source cited here states this step. -/
 theorem fricke_heckeTLin_any_weight [NeZero N] (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
     (f : CuspForm (Gamma0 N) k) :
     fricke N k (heckeTLin k hℓ hℓN f) = heckeTLin k hℓ hℓN (fricke N k f) := by
@@ -310,8 +331,7 @@ theorem fricke_mem_oldSubmoduleGamma0 [NeZero N] {k : ℤ} {f : CuspForm (Gamma0
 
 Source: H. Darmon, *Rational points on modular elliptic curves*, CBMS 101, AMS, 2004, author's
 version, the sentence containing (2.12), pp. 17–18, which defines the involution `w_N` on
-`S₂^new(N)`, the orthogonal complement of the oldforms for the Petersson product (p. 17);
-there `w_N = -W_N` once its printed argument `-1/(Nτ²)` is corrected to `-1/(Nτ)`. -/
+`S₂^new(N)`, the orthogonal complement of the oldforms for the Petersson product (p. 17). -/
 theorem fricke_mem_newSubmoduleGamma0 [NeZero N] {f : CuspForm (Gamma0 N) 2}
     (hf : f ∈ newSubmoduleGamma0 N 2) : fricke N 2 f ∈ newSubmoduleGamma0 N 2 := fun h hh => by
   rw [← petersson_fricke_left]
