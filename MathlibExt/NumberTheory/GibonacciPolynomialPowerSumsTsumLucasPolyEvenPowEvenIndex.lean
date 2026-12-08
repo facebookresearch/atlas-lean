@@ -33,7 +33,8 @@ reciprocal powers at positive indices of the same parity as `k` survive telescop
 
 * Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
   The Fibonacci Quarterly 62 (2024), Article linzhou02172024, Theorem 1.2
-  (`fq-2024-linzhou02172024-thm-1.2`) and Lemmas 2.1, 2.2, 2.3, and 3.2.
+  (`fq-2024-linzhou02172024-thm-1.2`) and Lemmas 2.1, 2.2, 2.3, and 3.2. Lin and Zhou take `x` to be
+  an integer variable; the proof here establishes their identity for every positive real `x`.
 -/
 
 namespace MetaMathlibExt
@@ -59,7 +60,8 @@ $$\sum_{n \ge L} \frac{\sum_{j=0}^{m-1} \binom{2m}{j} (-1)^{kj} f_{2k(m-j)} f_{4
 
 Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
 The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
-Theorem 1.2 (`fq-2024-linzhou02172024-thm-1.2`). -/
+Theorem 1.2 (`fq-2024-linzhou02172024-thm-1.2`). Lin and Zhou take `x` to be an integer variable;
+the proof here establishes their identity for every positive real `x`. -/
 public theorem tsum_lucasPoly_even_pow_even_index {x : ℝ} (hx : 0 < x) {k m : ℕ}
     (hk : 0 < k) (hm : 0 < m) :
     ∑' n : ℕ, (∑ j ∈ Finset.range m, ((2 * m).choose j : ℝ) * (-1) ^ (k * j) *
