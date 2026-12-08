@@ -1,10 +1,12 @@
 # Clifford algebras, spin geometry, and geometric algebra
 
-Clifford algebras over nondegenerate quadratic spaces, Atiyah–Bott–Shapiro classification, Pin, Spin, and $\mathrm{Spin}^c$ groups, spinor representations, and spin manifolds and Dirac operators.
+Clifford algebras over nondegenerate quadratic spaces, Atiyah–Bott–Shapiro classification, Pin, Spin, and $\mathrm{Spin}^c$ groups, spinor representations, spin manifolds and Dirac operators, geometric algebra and calculus, and Spacetime and Conformal Geometric Algebra formulations of physics.
 
 - [Clifford algebra structure and classification](clifford-structure-and-classification/README.md)
 - [Pin, Spin, and Spin-c groups](pin-spin-and-spin-c-groups/README.md)
 - [Spin manifolds and Dirac operators](spin-manifolds-and-dirac-operators/README.md)
+- [Geometric algebra and geometric calculus](geometric-algebra-and-calculus/README.md)
+- [Spacetime and Conformal Geometric Algebra](spacetime-and-conformal-geometric-algebra/README.md)
 
 ## Related topics
 
