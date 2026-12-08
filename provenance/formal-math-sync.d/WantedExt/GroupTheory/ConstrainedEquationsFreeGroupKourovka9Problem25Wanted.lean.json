@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ConstrainedEquationsFreeGroupKourovka9Problem25Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "17e58c0aaaf469c41f87135a6e7e81d01e05fcde8e4fbe317d60212864fda45f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b4416afadcc1353fc8d6a9ecd6c1172e80d25076ed0ff0980a72ba47f606cd81"}
+  ]
+}
