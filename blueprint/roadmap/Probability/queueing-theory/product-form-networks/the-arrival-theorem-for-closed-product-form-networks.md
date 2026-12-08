@@ -1,10 +1,10 @@
 # The arrival theorem for closed product-form networks
 
-In the closed network of [the Gordon–Newell product form](gordon-newell-networks.md), with $N$ single-server first-come first-served exponential stations and $K \ge 1$ customers, consider the stationary regime. When a customer leaves a station, the joint distribution of the numbers of customers at all stations at that jump epoch, not counting the jumping customer, equals the stationary distribution of the same network with $K - 1$ customers. The jumping customer thus sees the rest of the network in equilibrium as if it were not there, the counterpart for closed networks of Poisson arrivals seeing time averages in open ones.
+In the closed network of [the Gordon–Newell product form](stationary-product-form-for-a-closed-queueing-network.md), with $N$ single-server first-come first-served exponential stations and $K \ge 1$ customers, consider the stationary regime. When a customer leaves a station, the joint distribution of the numbers of customers at all stations at that jump epoch, not counting the jumping customer, equals the stationary distribution of the same network with $K - 1$ customers. The jumping customer thus sees the rest of the network in equilibrium as if it were not there, the counterpart for closed networks of Poisson arrivals seeing time averages in open ones.
 
 ## Depends on
 
-- [Product-form stationary distribution of a Gordon–Newell network](gordon-newell-networks.md)
+- [Stationary product form for a closed queueing network](stationary-product-form-for-a-closed-queueing-network.md)
 
 ## Expansion
 
