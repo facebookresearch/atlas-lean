@@ -25650,6 +25650,7 @@
   "WantedExt/Biology/QuarantineEfficacyWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/QuarantineIsolationFaceMaskWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers", "folder": "compartmental-models-and-reproduction-numbers"},
   "WantedExt/Biology/QuartetBalanceAldousBetaWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
+  "WantedExt/Biology/QuasiSteadyStateSlidingModesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Analytic steady states of reaction-network ODEs"},
   "WantedExt/Biology/QuasispeciesExcursionWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "WantedExt/Biology/QuinticHopfWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/RFOptimalRefinementWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "RF-optimal gene tree refinement and completion"},
