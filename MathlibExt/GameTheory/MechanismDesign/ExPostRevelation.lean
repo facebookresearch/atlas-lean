@@ -96,10 +96,18 @@ equilibrium `s`: `a (s t) = f t` for every type profile `t`, where `s t` is the 
 * for finitely many agents with finitely many types each, `s` is a Bayesian Nash equilibrium of
   the indirect mechanism for every prior on type profiles.
 
+Source's version: Corollary 9.26 is stated for quasilinear mechanisms (Definition 9.24), in which
+agent `i` of type `tᵢ` has utility `vᵢ(tᵢ, a(x)) - pᵢ(x)` at the action profile `x`, and its
+incentive compatibility is that of direct mechanisms on valuations (Definitions 9.14 and 9.15);
+for quasilinear utilities the reported utility functions correspond one to one to the valuations
+`vᵢ(tᵢ, ·)`. The Bayesian remark of §9.6.1 is stated for independent priors `Dᵢ` on the type
+sets. The general utilities, the incentive compatibility on reported utility functions and the
+priors on type profiles, correlated ones included, are derived here.
+
 Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", Chapter 9 of
-*Algorithmic Game Theory*, Cambridge University Press, 2007, Corollary 9.26 and its proof, and
-§9.6.1 for the Bayesian clause (Corollary 1.26 and §1.6.1 in the author's preprint, the version
-read). -/
+*Algorithmic Game Theory*, Cambridge University Press, 2007, Corollary 9.26 and its proof, with
+Definitions 9.14, 9.15 and 9.24, and §9.6.1 for the Bayesian clause (Corollary 1.26, Definitions
+1.14, 1.15 and 1.24 and §1.6.1 in the author's preprint, the version read). -/
 theorem revelationPrinciple_exPostNash {A : Type*} {u : ∀ i, Θ i → A × (ι → ℝ) → ℝ}
     {a : (∀ i, X i) → A} {pay : (∀ i, X i) → ι → ℝ} {s : ∀ i, Θ i → X i}
     {f : (∀ i, Θ i) → A} (hs : IsExPostNash u (fun x => (a x, pay x)) s)
