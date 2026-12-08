@@ -1,3 +1,5 @@
 # Two-sex Wolbachia transmission model
 
-- [Backward-bifurcation threshold for Wolbachia establishment in a two-sex mosquito model](backward-bifurcation-threshold-for-wolbachia-in-a-two-sex-mosquito-model.md)
+- [Forward invariance in a two-sex Wolbachia model](forward-invariance-in-a-two-sex-wolbachia-model.md)
+- [Stability of the Wolbachia-free equilibrium](stability-of-the-wolbachia-free-equilibrium.md)
+- [Stability of the complete-infection equilibrium](stability-of-the-complete-infection-equilibrium.md)
