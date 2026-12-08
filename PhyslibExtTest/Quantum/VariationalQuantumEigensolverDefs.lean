@@ -22,7 +22,7 @@ the sampled energy as the weighted sum of the Pauli estimates.
 
 namespace Quantum.VariationalQuantumEigensolver.Test
 
-open Quantum.VariationalQuantumEigensolver
+open Matrix Quantum.VariationalQuantumEigensolver
 
 variable {q m L : ℕ} (M : Model q m L) (shots : Fin L → ℕ)
 
