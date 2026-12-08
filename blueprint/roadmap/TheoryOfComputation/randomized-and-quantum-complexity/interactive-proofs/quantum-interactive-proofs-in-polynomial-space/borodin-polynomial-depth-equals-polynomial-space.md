@@ -1,6 +1,6 @@
 # Borodin: NC(poly) = PSPACE
 
-$\mathrm{NC}(\mathrm{poly}) = \mathrm{PSPACE}$. More generally, for space-constructible $s(n) \ge \log n$, space-uniform bounded fan-in circuits of depth $O(s(n))$ can be evaluated in space $O(s(n))$, and $\mathrm{NSPACE}(s(n)) \subseteq$ uniform depth $O(s(n)^2)$.
+A decision problem with yes-language $L$ belongs to $\mathrm{PSPACE}$ if and only if the total promise problem $(L,L^c)$ belongs to $\mathrm{NC}(\mathrm{poly})$. For every space-constructible $s$ with $s(n)\ge\lfloor\log_2(n+1)\rfloor$ for all $n$, consider $O(s(n))$-space-uniform bounded-fan-in Boolean circuit families of size at most $2^{O(s(n))}$. Every language decided by such a family of depth $O(s(n))$ is in $\mathrm{DSPACE}(s(n))$, and every language in $\mathrm{NSPACE}(s(n))$ is decided by such a family of depth $O(s(n)^2)$.
 
 ## Expansion
 
