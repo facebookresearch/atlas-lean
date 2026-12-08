@@ -6,10 +6,6 @@ $$
 \#\{(p,q)\in P\times P : \operatorname{dist}(p,q)=1\}=2u(P).
 $$
 
-## Depends on
-
-- [Number of unit distances](unit-dist-num.md)
-
 ## Remarks
 
 **The sources' versions.** Diestel states the degree-sum identity for graphs: "if we sum up all the vertex degrees in $G$, we count every edge exactly twice: once from each of its ends. Thus $|E| = \frac{1}{2}\sum_{v\in V} d(v) = \frac{1}{2}\, d(G)\cdot|V|$" (Section 1.2, p. 5). Erdős counts how often a distance occurs among the pairs of $n$ points: "Denoting by $g(n;r)$ the maximum number of times a given distance $r$ can occur among $n$ points of a plane" (Section 3, p. 248), and in the proof of his Theorem 2 he writes: "Assuming that there are $x_i$ points at distance $r$ from $P_i$, clearly $g(n;r)=\max\frac{1}{2}\sum_{i=1}^n x_i$" (proof of Theorem 2, p. 249). Erdős states it for a given distance $r$, inside the maximum over the sets of $n$ points of the plane; the statement above states it for the distance $1$ and each finite set $P$.

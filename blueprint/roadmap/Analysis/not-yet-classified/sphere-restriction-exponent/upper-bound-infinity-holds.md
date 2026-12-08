@@ -1,6 +1,6 @@
 # Upper Bound Infinity holds
 
-The trivial endpoint row holds: the extension estimate at `p = ∞`.
+The statement that the trivial endpoint row holds: the extension estimate at `p = ∞`.
 
 ## Sources
 

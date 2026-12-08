@@ -1,6 +1,6 @@
 # Upper Bound Four holds
 
-The Stein--Tomas row holds: `C₄₆ ≤ 4`.
+The statement that the Stein--Tomas row holds: `C₄₆ ≤ 4`.
 
 ## Sources
 

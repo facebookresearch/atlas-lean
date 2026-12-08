@@ -5,4 +5,6 @@ finitely presented algebras and the Zariski topos, analytic rings and the analyt
 synthetic differential geometry, and models of synthetic supergeometry. Statements specific to
 these models stay here, separate from the general categorical results.
 
+- [Affine presheaf reduction](affine-presheaf-reduction/README.md)
+
 ## Topics

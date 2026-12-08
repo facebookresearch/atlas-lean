@@ -59,7 +59,6 @@
 - [Consistency of the sandwich estimator](tendsto-in-measure-sandwich-covariance.md)
 - [Quadratic form of a rank-one operator](inner-rank-one-apply.md)
 - [Consistency of the empirical sandwich estimator](tendsto-in-measure-empirical-sandwich-co-2.md)
-- [The empirical sandwich estimates the limiting covariance](tendsto-in-measure-empirical-sandwich-co-3.md)
 - [Asymptotic normality of a generalized estimating equation estimator from differentiable scores](tendsto-in-distribution-sqrt-smul-sub-sa-4.md)
 - [Identically distributed clusters satisfy the Lindeberg condition](lindeberg-condition-triangular-inner-of.md)
 - [The norm Lindeberg condition implies the projected one](lindeberg-condition-triangular-inner-of-2.md)
