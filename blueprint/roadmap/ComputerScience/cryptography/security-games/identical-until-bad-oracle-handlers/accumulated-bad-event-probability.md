@@ -6,11 +6,9 @@ $$\Pr[A^{H}(\sigma_0) \text{ ends in a bad state}] \le q\,\delta$$
 
 for every good initial state $\sigma_0$. More generally, if the per-query bound from a state $\sigma$ is $\delta(\sigma)$ and each query increases a size measure by at most one, the bound is the sum of the per-step bounds along the worst path.
 
-## Proof sketch
+## Expansion
 
-Induct on the query budget: the first query triggers bad with probability at most $\delta$, and conditioned on staying good the residual program has budget $q-1$. Union bounding over the steps gives the claim.
-
-## Depends on
+Statement prerequisites:
 
 - [Stateful oracle handlers that are identical until bad](identical-until-bad-handlers.md)
 - [Query bound](../oracle-algorithms/is-query-bounded.md)
