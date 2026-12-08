@@ -28,7 +28,7 @@ https://doi.org/10.1371/journal.pcbi.1005456.
 
 @[expose] public section
 
-namespace WantedExt.Biology.ShiftedHillCircuitWanted
+namespace Domains.Biology.Dynamics.ShiftedHillCircuit
 
 open scoped BigOperators
 open MathlibExt.Biology.Dynamics.ToggleSwitch (hill)
@@ -66,4 +66,4 @@ noncomputable def circuitField {ι : Type*} (R : ι → Finset ι)
     (g k : ι → ℝ) (lam x0 : ι → ι → ℝ) (n : ι → ι → ℕ) (X : ι → ℝ) : ι → ℝ :=
   fun i ↦ g i * ∏ j ∈ R i, shiftedHill (lam j i) (x0 j i) (n j i) (X j) - k i * X i
 
-end WantedExt.Biology.ShiftedHillCircuitWanted
+end Domains.Biology.Dynamics.ShiftedHillCircuit
