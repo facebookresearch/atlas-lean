@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/43.lean` (google-deepmind/formal-conjectures, commit
+42c3417984020a56737ec1abfab9b6564dcad0cb):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 43
 -/
 module
