@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.MachineLearning.InformationTheory.LogLoss
 public import Domains.Biology.Immunology.HeteroscedasticAffinity
 public import Mathlib.Data.EReal.Basic
@@ -16,19 +15,21 @@ public import Mathlib.Data.EReal.Basic
 
 @[expose] public section
 
-namespace WantedExt.Biology.HeteroscedasticAffinityWanted
+namespace Domains.Biology.Immunology.AffinityPresentationLoss
 
 open Real ProbabilityTheory MeasureTheory
 open Domains.Biology.Immunology.HeteroscedasticAffinity
 open Cslib.MachineLearning.InformationTheory
 open scoped BigOperators ENNReal NNReal
 
-/-- Binary presentation cross-entropy in natural-log units. The prerequisite's average on a
+/-- **Cross-entropy in nats for one observed binary label.**
+Binary presentation cross-entropy in natural-log units. The prerequisite's average on a
 singleton is its per-example loss in bits; multiplication by `log 2` converts to nats. -/
 noncomputable def presentationTerm {X : Type*} (f : X → PMF Bool) (x : X) (b : Bool) : ℝ≥0∞ :=
   ENNReal.ofReal (log 2) * crossEntropyLoss f (fun _ : Fin 1 => (x, b))
 
-/-- Joint affinity and presentation loss: the extended-real sum of the real heteroscedastic
+/-- **Affinity loss plus cross-entropy for observed presentation labels.**
+The joint loss is the extended-real sum of the real heteroscedastic
 affinity loss `affinityLoss`, over the examples whose affinity label is observed, and the
 presentation terms `presentationTerm` of the examples whose presentation label is observed.
 Each presentation term is a binary cross-entropy in natural-log units and is `∞` at an observed
@@ -39,4 +40,4 @@ noncomputable def jointAffinityPresentationLoss {Θ X ι : Type*} [Fintype ι]
   (affinityLoss mean var x a θ : EReal) +
     (∑ i, (y i).elim 0 (presentationTerm (presentation θ) (x i))).toEReal
 
-end WantedExt.Biology.HeteroscedasticAffinityWanted
+end Domains.Biology.Immunology.AffinityPresentationLoss
