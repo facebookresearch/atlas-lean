@@ -6,13 +6,11 @@ $$
 \|q_i-q_j\|\leq \|p_i-p_j\| \qquad (1\leq i<j\leq N).
 $$
 
-Equivalently, $p$ is an expansion of $q$. This compares only the two endpoints. A continuous contraction in the same space would additionally require a continuous path of configurations along which every pairwise distance is nonincreasing. No path is part of the endpoint hypothesis.
+Equivalently, $p$ is an expansion of $q$. This compares only the two endpoints. No path is part of the endpoint hypothesis.
 
-## Depends on
+## Expansion
 
 The labels match the same two points in each comparison, and distance is measured by the Euclidean norm in both configurations.
-
-## Proof depends on
 
 This is the definition of the comparison, not an assertion about the existence of a motion.
 

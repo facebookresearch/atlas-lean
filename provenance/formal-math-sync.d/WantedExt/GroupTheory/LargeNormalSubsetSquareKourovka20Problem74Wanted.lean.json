@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LargeNormalSubsetSquareKourovka20Problem74Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e83ddabfc1f26a14732261d3f9aca10844474241c52b14644233b7e1b72b97a5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982); retain part (b) and its public imports while re-exporting the definitions and proved refutation for part (a). Also: Move the now-proved part (b) proposition and theorem into the publicly re-exported production module. Also: Comment-only: removes or marks unproved bounded-order equivalence remarks. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2e0b3724bc49c9ee41d8f57b33086e92321a5077044dcd74199f6bda60b0b013"}
+  ]
+}

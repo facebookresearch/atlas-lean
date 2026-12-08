@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/HypergraphChromaticEdgeCountErdosProblem832.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "86a56a30031908198affef014c406157bdd9500ea928fd670e8476550acfe196", "rationale": "Moved from WantedExt/Combinatorics/HypergraphChromaticEdgeCountErdosProblem832Wanted.lean when the wanted theorem was proved, preserving names, statements and audited docstrings (#978). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `chromaticEdgeLowerBound_refuted` a neutral bold title naming the statement."}
+  ]
+}

@@ -1,7 +1,8 @@
 # Folding and hybridization thermodynamics
 
-Two-state and cooperative models of conformational transitions: unfolding equilibria, stability curves and calorimetry, chemical denaturation, the Zimm–Bragg helix–coil model, and nearest-neighbor thermodynamics and melting of nucleic-acid duplexes.
+Two-state and cooperative models of conformational transitions: the two-state unfolding model, van 't Hoff equilibrium, stability curves and calorimetry, chemical denaturation, the Zimm–Bragg helix–coil model, and nearest-neighbor thermodynamics and melting of nucleic-acid duplexes.
 
+- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
 - [Two-state unfolding equilibrium and the van 't Hoff slope at the melting temperature](two-state-unfolding-and-the-van-t-hoff-slope.md)
 - [Protein stability curve with constant heat-capacity change](protein-stability-curve.md)
 - [Heat capacity of a two-state unfolding transition](two-state-heat-capacity.md)
