@@ -4,11 +4,11 @@
 
 $$\frac{dP(x; t)}{dt} = \alpha \big[P(x - 1; t) - P(x; t)\big] + \beta \big[(x + 1) P(x + 1; t) - x P(x; t)\big],$$
 
-with $P(-1; t) = 0$. The mean $y(t)$ solves the reaction rate equation $y' = \alpha - \beta y$, so $y(t) = c\, e^{-\beta t} + \alpha / \beta$ with $c = y_0 - \alpha/\beta$. The page assumes $y_0 \ge 0$ for this initial mean, and $z \in \mathbb{R}$ for every generating function below.
+with $P(-1; t) = 0$. The function $y(t) = c\, e^{-\beta t} + \alpha / \beta$, with $c = y_0 - \alpha/\beta$, solves the reaction rate equation $y' = \alpha - \beta y$ with $y(0) = y_0$. The page assumes $y_0 \ge 0$ for this initial value, and $z \in \mathbb{R}$ for every generating function below.
 
 **Fact.** The curve $t \mapsto \mathrm{Poisson}(y(t))$ satisfies the master equation for $t \ge 0$, with derivatives taken within $[0, \infty)$, and it is the only family of probability laws on $\mathbb{N}_0$, indexed by $t \ge 0$, that starts from $\mathrm{Poisson}(y_0)$ and satisfies the master equation in this sense. So if the initial law is $\mathrm{Poisson}(y_0)$, then $P(\cdot\,; t) = \mathrm{Poisson}(y(t))$ for all $t \ge 0$, i.e. the probability generating function is $G(z; t) = e^{(z - 1) y(t)}$, and $P(\cdot\,; t) \to \mathrm{Poisson}(\alpha/\beta)$ as $t \to \infty$.
 
-**Occupation measure.** If a cell is observed at a latent process time $t$ drawn from a sampling law $f$, "a sampling distribution $f(t)$, which describes the probability of observing a cell at a particular underlying process time" (Gorin et al., "Occupation measures provide a theoretical framework for scRNA-seq", before Eq. (12)), the probability of observing $x$ molecules is the occupation measure $P(x) = \int P(x; t)\, df(t) = \mathbb{E}_f[P(x; t)]$, and its generating function is $H(z) = \mathbb{E}_f[G(z; t)]$. The page assumes that $f$ is a probability law with $t \ge 0$ almost everywhere for this occupation measure. For the uniform law $df = T^{-1} dt$ on $[0, T]$ and $u = z - 1$,
+**Occupation measure.** If a cell is observed at a latent process time $t$ drawn from a sampling law $f$, "a sampling distribution $f(t)$, which describes the probability of observing a cell at a particular underlying process time" (Gorin et al., *RNA velocity unraveled*, section "Occupation measures provide a theoretical framework for scRNA-seq", before Eq. (12)), the probability of observing $x$ molecules is the occupation measure $P(x) = \int P(x; t)\, df(t) = \mathbb{E}_f[P(x; t)]$, and its generating function is $H(z) = \mathbb{E}_f[G(z; t)]$. The page assumes that $f$ is a probability law with $t \ge 0$ almost everywhere for this occupation measure. For the uniform law $df = T^{-1} dt$ on $[0, T]$ and $u = z - 1$,
 
 $$H(z) = \frac{1}{T} \int_0^T e^{u\, y(t)}\, dt = \frac{e^{u \alpha / \beta}}{\beta T} \Big[\mathrm{Ei}(u c) - \mathrm{Ei}\big(u c\, e^{-\beta T}\big)\Big],$$
 
@@ -16,7 +16,7 @@ for $u c \ne 0$, where $\mathrm{Ei}$ is the real exponential integral (principal
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Gorin et al., "Occupation measures provide a theoretical framework for scRNA-seq", after Eq. (16): "Although straightforward to evaluate, it does not appear to belong to any well-known parametric family."
+**The source's claims beyond the statement above.** Gorin et al., *RNA velocity unraveled*, section "Occupation measures provide a theoretical framework for scRNA-seq", after Eq. (16): "Although straightforward to evaluate, it does not appear to belong to any well-known parametric family."
 
 ## Sources
 
