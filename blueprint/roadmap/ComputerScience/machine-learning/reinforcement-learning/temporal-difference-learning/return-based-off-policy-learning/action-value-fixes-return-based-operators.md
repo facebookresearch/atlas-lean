@@ -21,6 +21,7 @@ No admissibility is assumed, and the behaviour policy may give probability zero 
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 - [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
 
 ## Expansion
 
