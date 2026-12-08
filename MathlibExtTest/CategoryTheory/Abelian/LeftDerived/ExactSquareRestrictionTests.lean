@@ -227,9 +227,12 @@ private theorem pastedSquare_eq_composite (n : ℕ) :
         ((𝟙 (restriction.obj residueObject)) ≫ restriction.map (𝟙 residueObject) ≫
           (𝟙 (restriction.obj residueObject))) ≫
         (compositeDerivedSquare n).app residueObject at h
-  rw [restriction.map_id residueObject] at h
-  simpa only [Functor.comp_map, Functor.map_id, Functor.map_comp,
-    Category.id_comp, Category.comp_id, Category.assoc] using h
+  rw [(integerIdentity.leftDerived n).map_id,
+    (residueIdentity.leftDerived n).map_id,
+    Category.id_comp, Category.id_comp, Category.comp_id,
+    restriction.map_id, Category.id_comp, Category.comp_id,
+    (integerIdentity.leftDerived n).map_id, Category.id_comp] at h
+  exact h
 
 private theorem compositeSquare_eq_four : compositeSquare = scalarSquare 4 := by
   apply NatTrans.ext
