@@ -31,13 +31,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Quasi-steady-state manifolds as sliding modes of the tropicalized dynamics
 
-For a pruned binomial fast flux `ν (M₁ - M₂) / Q` in direction `ν` over a common
-polynomial denominator `Q`, the fast equilibrium equation, the monomial balance
-equation, the maximum-tie tropical variety, and an affine hyperplane in logarithmic
-coordinates all coincide. Strict normal attraction of the smooth fast system implies
-attracting Filippov sliding of its tropicalization. Sliding does not imply continued
-smooth tracking: an explicit rational system has a smooth trajectory that exits a
-positive log-distance tolerance while a tropical sliding trajectory continues.
+For a pruned binomial fast flux `ν (M₁ - M₂) / Q` with positive binomial coefficients,
+distinct numerator exponents, a nonzero fast direction `ν`, and positive coefficients
+of the common polynomial denominator `Q`, the fast equilibrium equation, the monomial
+balance equation, the maximum-tie tropical variety, and an affine hyperplane in
+logarithmic coordinates all coincide. Under these hypotheses, strict normal attraction
+of the smooth fast system implies attracting Filippov sliding of its tropicalization.
+Sliding does not imply continued smooth tracking: an explicit rational system has a
+smooth trajectory that exits a positive log-distance tolerance while a tropical sliding
+trajectory continues.
 
 ## Main definitions
 
@@ -251,7 +253,8 @@ private theorem normalComponent_eq {n m : ℕ} (s : BinomialFastSystem n m)
   intro i _
   ring
 
-/-- The zero set of the smooth fast field is the monomial balance set. -/
+/-- With a nonzero fast direction and positive denominator coefficients, the zero set
+of the smooth fast field is the monomial balance set. -/
 private theorem smoothFast_eq_zero_set {n m : ℕ} (s : BinomialFastSystem n m)
     (hν : s.ν ≠ 0) (hb : ∀ k, 0 < s.b k) :
     {u | smoothFast s u = 0} = balanceSet s := by
@@ -346,8 +349,9 @@ private theorem normalComponent_convex {n m : ℕ} (s : BinomialFastSystem n m)
     intro i _
     ring
 
-/-- Strict normal attraction of the smooth fast system implies attracting Filippov
-sliding of its tropicalization. -/
+/-- With positive binomial coefficients, distinct numerator exponents, and positive
+denominator coefficients, strict normal attraction of the smooth fast system implies
+attracting Filippov sliding of its tropicalization. -/
 private theorem normallyAttracting_imp_sliding {n m : ℕ} (s : BinomialFastSystem n m)
     (hc₁ : 0 < s.c₁) (hc₂ : 0 < s.c₂) (hαβ : s.α ≠ s.β)
     (hb : ∀ k, 0 < s.b k) :

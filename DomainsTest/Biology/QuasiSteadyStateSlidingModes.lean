@@ -9,21 +9,37 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.QuasiSteadyStateSlidingModes
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
-/-! Tests for quasi-steady-state manifolds as sliding modes: a concrete two-species
-binomial fast system exercising the manifold coincidence and the sliding signs, the
-dominance bound on an interior point, and the explicit converse-failure data at an
-interior tolerance. -/
+/-!
+# Tests for quasi-steady-state manifolds as sliding modes
+
+A concrete attracting two-species binomial fast system with a nonconstant denominator
+exercises the manifold coincidence and sliding signs. The tests also cover the dominance
+bound at an interior point and the explicit converse-failure data at an interior tolerance.
+
+## References
+
+* V. Noel, D. Grigoriev, S. Vakulenko and O. Radulescu, "Tropical Geometries and
+  Dynamics of Biochemical Networks Application to Hybrid Cell Cycle Models",
+  Electronic Notes in Theoretical Computer Science 284 (2012), 75–91, Theorem 1
+  (the first two clauses, in the source's general QE/QSS setting),
+  https://doi.org/10.1016/j.entcs.2012.05.016;
+  arXiv:1109.4085, https://doi.org/10.48550/arXiv.1109.4085. The fast-system
+  formulation and the explicit example of the third clause are not in the source.
+-/
 
 namespace DomainsTest.Biology.QuasiSteadyStateSlidingModes
 
 open WantedExt.Biology.QuasiSteadyStateSlidingModesWanted
 
-/-- A concrete fast system on two species with one denominator term: flux
-`2 x₁²x₂ - 3 x₂` in direction `(1, 0)` over the constant denominator `1`. -/
-private def s₁ : BinomialFastSystem 2 0 :=
+/-- A concrete fast system on two species: flux `2 x₁²x₂ - 3 x₂` in direction
+`(-1, 0)` over the nonconstant denominator `1 + x₁`. -/
+private def s₁ : BinomialFastSystem 2 1 :=
   ⟨2, 3, fun i => if i = 0 then 2 else 1, fun i => if i = 0 then 0 else 1,
-    fun i => if i = 0 then 1 else 0, fun _ => 1, fun _ _ => 0⟩
+    fun i => if i = 0 then -1 else 0, fun _ => 1,
+    fun k i => if i = 0 then k.val else 0⟩
 
 /-- Positivity of the first coefficient of `s₁`. -/
 private theorem s₁_pos₁ : (0:ℝ) < s₁.c₁ := by norm_num [s₁]
@@ -48,8 +64,8 @@ private theorem s₁_b : ∀ k, 0 < s₁.b k := fun k => by norm_num [s₁]
 
 /-- Injectivity of the denominator exponents of `s₁`. -/
 private theorem s₁_γ : Function.Injective s₁.γ := by
-  intro k₁ k₂ _
-  exact Fin.ext_iff.mpr (by omega)
+  intro k₁ k₂ h
+  exact Fin.ext (by simpa [s₁] using congrFun h 0)
 
 /-- First component of the normal covector of `s₁`. -/
 private theorem s₁_normal0 : normal s₁ 0 = 2 := by simp [s₁, normal]
@@ -75,6 +91,49 @@ private theorem u₀_mem : u₀ ∈ balanceHyperplane s₁ := by
   have e1 : u₀ 1 = 0 := rfl
   rw [e0, e1]
   ring
+
+/-- The normal velocity has a strictly negative derivative at every balance point. -/
+private theorem s₁_attracting : IsNormallyAttracting s₁ := by
+  intro u hu
+  have hbal : 2 * Real.exp (u 0) ^ 2 * Real.exp (u 1) = 3 * Real.exp (u 1) := by
+    obtain ⟨⟨-, -, -, hb, -⟩, -, -⟩ :=
+      binomial_qss_sliding_and_converse_failure s₁ s₁_pos₁ s₁_pos₂ s₁_ne s₁_ν s₁_b s₁_γ
+    have h : u ∈ balanceSet s₁ := hb.symm ▸ hu
+    simpa [balanceSet, monomial, s₁, Fin.prod_univ_two, mul_assoc] using h
+  have hE : HasDerivAt (fun t : ℝ => Real.exp (u 0 + t * 2))
+      (Real.exp (u 0) * 2) 0 := by
+    simpa [Function.comp_def] using (Real.hasDerivAt_exp _).comp 0
+      (((hasDerivAt_id' (0 : ℝ)).mul_const 2).const_add (u 0))
+  have hN : HasDerivAt
+      (fun t : ℝ => -2 * (2 * Real.exp (u 0 + t * 2) ^ 2 * Real.exp (u 1) -
+        3 * Real.exp (u 1))) (-16 * Real.exp (u 0) ^ 2 * Real.exp (u 1)) 0 := by
+    convert ((((hE.mul hE).const_mul 2).mul_const (Real.exp (u 1))).sub
+      (hasDerivAt_const (0 : ℝ) (3 * Real.exp (u 1)))).const_mul (-2) using 1
+    · ext t
+      simp only [Pi.mul_apply, Pi.sub_apply]
+      ring
+    · ring
+  have hD := (hE.const_add 1).mul hE
+  have hDpos : 0 < (1 + Real.exp (u 0)) * Real.exp (u 0) :=
+    mul_pos (by linarith [Real.exp_pos (u 0)]) (Real.exp_pos _)
+  have hDne : (1 + Real.exp (u 0 + 0 * 2)) * Real.exp (u 0 + 0 * 2) ≠ 0 := by
+    simpa using ne_of_gt hDpos
+  have hderiv := hN.div hD hDne
+  have hzero : 2 * Real.exp (u 0) ^ 2 * Real.exp (u 1) -
+      3 * Real.exp (u 1) = 0 := sub_eq_zero.mpr hbal
+  simp only [Pi.mul_apply, zero_mul, add_zero] at hderiv
+  simp only [hzero, mul_zero, zero_mul, sub_zero] at hderiv
+  refine ⟨(-16 * Real.exp (u 0) ^ 2 * Real.exp (u 1)) /
+    ((1 + Real.exp (u 0)) * Real.exp (u 0)), ?_, ?_⟩
+  · exact div_neg_of_neg_of_pos
+      (mul_neg_of_neg_of_pos
+        (mul_neg_of_neg_of_pos (by norm_num) (sq_pos_of_pos (Real.exp_pos _)))
+        (Real.exp_pos _)) hDpos
+  · convert hderiv using 1
+    · ext t
+      simp [normalComponent, smoothFast, denominator, monomial, normal, s₁,
+        Fin.sum_univ_two, Fin.prod_univ_two]; ring
+    · field_simp [ne_of_gt hDpos]
 
 /-- An interior tolerance for the converse-failure example. -/
 private noncomputable def δ₀ : ℝ := Real.log (5 / 4) / 2
@@ -132,32 +191,32 @@ example : tropicalVariety s₁ = balanceSet s₁ := by
     binomial_qss_sliding_and_converse_failure s₁ s₁_pos₁ s₁_pos₂ s₁_ne s₁_ν s₁_b s₁_γ
   exact ht.trans hb.symm
 
-/-- Normal attraction of `s₁` gives inward-pointing tropical branches at `u₀`. -/
-example (hNA : IsNormallyAttracting s₁) :
+/-- The proved normal attraction gives inward-pointing tropical branches at `u₀`. -/
+example :
     0 < normalComponent s₁ (tropicalBranch s₁ false u₀) ∧
     normalComponent s₁ (tropicalBranch s₁ true u₀) < 0 := by
   obtain ⟨-, himp, -⟩ :=
     binomial_qss_sliding_and_converse_failure s₁ s₁_pos₁ s₁_pos₂ s₁_ne s₁_ν s₁_b s₁_γ
-  have h := himp hNA u₀ u₀_mem
+  have h := himp s₁_attracting u₀ u₀_mem
   exact ⟨h.1, h.2.1⟩
 
 /-- The two branch normal components at `u₀` have opposite strict signs. -/
-example (hNA : IsNormallyAttracting s₁) :
+example :
     normalComponent s₁ (tropicalBranch s₁ false u₀) *
       normalComponent s₁ (tropicalBranch s₁ true u₀) < 0 := by
   obtain ⟨-, himp, -⟩ :=
     binomial_qss_sliding_and_converse_failure s₁ s₁_pos₁ s₁_pos₂ s₁_ne s₁_ν s₁_b s₁_γ
-  have h := himp hNA u₀ u₀_mem
+  have h := himp s₁_attracting u₀ u₀_mem
   exact mul_neg_of_pos_of_neg h.1 h.2.1
 
 /-- A strictly interior convex combination vanishes in the normal direction at `u₀`. -/
-example (hNA : IsNormallyAttracting s₁) :
+example :
     ∃ θ ∈ Set.Ioo (0:ℝ) 1,
       normalComponent s₁ ((1 - θ) • tropicalBranch s₁ false u₀ +
         θ • tropicalBranch s₁ true u₀) = 0 := by
   obtain ⟨-, himp, -⟩ :=
     binomial_qss_sliding_and_converse_failure s₁ s₁_pos₁ s₁_pos₂ s₁_ne s₁_ν s₁_b s₁_γ
-  exact (himp hNA u₀ u₀_mem).2.2
+  exact (himp s₁_attracting u₀ u₀_mem).2.2
 
 /-- The dominance bound at the interior point `(1, 1)`. -/
 example : Real.log ((1:ℝ) / 4) + Real.log 2 < 0 := by
