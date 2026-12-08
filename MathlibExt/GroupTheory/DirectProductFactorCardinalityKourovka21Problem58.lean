@@ -237,10 +237,10 @@ private theorem exists_maximal_isDirectProduct_mk_ne (G : Type) [Group G] [Infin
   exact absurd h54 (by exact_mod_cast (by norm_num : ¬ (5 : ℕ) ≤ 4))
 
 /--
-**No infinite group has equicardinal maximal direct factors.** For every infinite group $G$ there
-are subsets $A, B_1, B_2 \subseteq G$ such that $B_1$ and $B_2$ are both maximal under inclusion
-among the subsets $B$ for which the product $AB$ is direct, but $B_1$ and $B_2$ have different
-cardinalities. That is, the answer to Kourovka Problem 21.58 is negative.
+**Negation of infinite groups with equicardinal maximal direct factors, as a statement.** For every
+infinite group $G$ there are subsets $A, B_1, B_2 \subseteq G$ such that $B_1$ and $B_2$ are both
+maximal under inclusion among the subsets $B$ for which the product $AB$ is direct, but $B_1$ and
+$B_2$ have different cardinalities. That is, the answer to Kourovka Problem 21.58 is negative.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 21.58 (M. H. Hooshmand); resolution: M. I.

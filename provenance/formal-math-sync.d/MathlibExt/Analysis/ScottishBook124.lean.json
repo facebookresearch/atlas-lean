@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Analysis/ScottishBook124.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "401daaaa7bab7de523ba92bb4ed222655e6c32dd21d62e820a826c3526aa6169", "rationale": "Moved from WantedExt/Analysis/ScottishBook124Wanted.lean when the Volterra-form statement was proved, preserving both declaration names and statements. ATLAS-side docstring edit not in formal-math: the theorem docstring quotes the posed statement and its sources, and labels our own readings. Also: derivations are kept out of the docstring."}
+    {"path": "MathlibExt/Analysis/ScottishBook124.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "26117bd7cd1efbddafbb5831d52ecc59550c66162ab19c31659a1567cf41784e", "rationale": "Moved from WantedExt/Analysis/ScottishBook124Wanted.lean when the Volterra-form statement was proved, preserving both declaration names and statements. ATLAS-side docstring edit not in formal-math: the theorem docstring quotes the posed statement and its sources, and labels our own readings. Also: derivations are kept out of the docstring. Also: a dated status line records that the Lean statement is proved in this library."}
   ]
 }
