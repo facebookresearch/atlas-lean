@@ -27626,6 +27626,7 @@
   "WantedExt/ComputerScience/BlockCipherUniformFamilyWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Ciphers and Strong Pseudorandom Permutations", "folder": "block-ciphers-and-strong-prps"},
   "WantedExt/ComputerScience/DijkstraTokenRingThresholdWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Consensus and agreement"},
   "WantedExt/ComputerScience/DiscreteGaussianWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
+  "WantedExt/ComputerScience/DiscriminatorySigmoidalWanted": {"to": "ComputerScience/machine-learning/neural-networks", "title": "Universal approximation and Barron theory"},
   "WantedExt/ComputerScience/DisjunctiveStableModelsWanted": {"to": "ComputerScience/databases", "title": "Datalog"},
   "WantedExt/ComputerScience/EllipticCurveDiscreteLogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
   "WantedExt/ComputerScience/EluderDimensionWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Contextual Bandits and Bellman Complexity Measures", "folder": "contextual-bandits-and-bellman-complexity-measures"},
