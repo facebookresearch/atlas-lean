@@ -28,10 +28,11 @@ so the supremum always exists (it is `∞` exactly when the failure of `φ` to b
 is unbounded).
 
 Sources: D. Calegari, *scl*, MSJ Memoirs, vol. 20, Mathematical Society of Japan (2009),
-https://math.uchicago.edu/~dannyc/books/scl/scl.pdf, Chapter 2, Definition 2.15;
-R. Frigerio, *Bounded Cohomology of Discrete Groups*, Mathematical Surveys and Monographs,
-vol. 227, American Mathematical Society (2017), https://doi.org/10.1090/surv/227, Chapter 2,
-Definition 2.7 (see also https://arxiv.org/abs/1610.08339v2). -/
+https://math.uchicago.edu/~dannyc/books/scl/scl.pdf, Chapter 2, Definition 2.15 (the least uniform
+bound for a quasimorphism; here the extended supremum is defined for every real-valued function on
+the group); R. Frigerio, *Bounded Cohomology of Discrete Groups*, Mathematical Surveys and
+Monographs, vol. 227, American Mathematical Society (2017), https://doi.org/10.1090/surv/227,
+Chapter 2, Definition 2.7 (see also https://arxiv.org/abs/1610.08339v2). -/
 noncomputable def quasimorphismDefect {G : Type*} [Group G] (φ : G → ℝ) : ℝ≥0∞ :=
   ⨆ (g : G) (h : G), ENNReal.ofReal |φ (g * h) - φ g - φ h|
 
