@@ -9,9 +9,9 @@ Let $\alpha, \gamma$ between $L_1$ and $L_2$ and $\alpha', \gamma'$ between $L_1
 
 For a program $P$ with semantics $\mathrm{lfp}(c)$ and analysis result $\mathrm{lfp}(a)$, where $c : L_1 \to L_1$ and $a : L_2 \to L_2$, the analysis is *sound* for $P$ if $\alpha(\mathrm{lfp}(c)) \sqsubseteq \mathrm{lfp}(a)$ and *complete* for $P$ if $\mathrm{lfp}(a) \sqsubseteq \alpha(\mathrm{lfp}(c))$.
 
-For example, in sign analysis abstract multiplication is the optimal abstraction of multiplication of sets of integers and is complete, while abstract addition is optimal but not complete: $\{1\} + \{-1\} = \{0\}$, yet the signs $+$ and $-$ add to the top element.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
 
@@ -20,5 +20,5 @@ For example, in sign analysis abstract multiplication is the optimal abstraction
 - A. Møller and M. I. Schwartzbach, *Static Program Analysis*, lecture notes, Aarhus University, version of October 15, 2026, <https://cs.au.dk/~amoeller/spa/>:
     - Section 12.2: abstraction and concretization functions, the two properties of a Galois connection, and Exercise 12.17 (equivalence with the adjunction condition);
     - Section 12.3: soundness of an analysis for a program and the general definition of a sound abstraction;
-    - Section 12.4: the optimal abstraction $\alpha' \circ c \circ \gamma$, with footnote 6 on the term "best", and optimality of the sign operators (Exercise 12.36);
-    - Section 12.5: completeness of an analysis and of an abstraction, completeness of abstract multiplication, and Exercise 12.43 (abstract addition is not complete).
+    - Section 12.4: the optimal abstraction and the term ‘best’ (footnote 6);
+    - Section 12.5: completeness of an analysis and of an abstraction.

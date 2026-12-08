@@ -1,7 +1,7 @@
 # DPLL search trees and tree-like resolution simulate each other
 
 Let $F$ be an unsatisfiable CNF formula with $n$ variables. Use failing DPLL search trees from
-[failing DPLL search trees give tree-like resolution refutations](failing-dpll-search-trees-give-tree-like.md), and tree-like resolution
+[failing DPLL search trees give tree-like resolution refutations](abstract-dpll-and-failing-search-trees/failing-dpll-search-trees-give-tree-like.md), and tree-like resolution
 refutations with weakening and size measured as the number of nodes.
 
 - A failing DPLL search tree with $s$ leaves yields a tree-like refutation of size $O(s \cdot n)$.
@@ -17,12 +17,12 @@ follow the falsified premise. Each leaf of the search tree reaches a clause of $
 
 ## Depends on
 
-- [Failing DPLL search trees give tree-like resolution refutations](failing-dpll-search-trees-give-tree-like.md)
+- [Failing DPLL search trees give tree-like resolution refutations](abstract-dpll-and-failing-search-trees/failing-dpll-search-trees-give-tree-like.md)
 - [Tree-like resolution derivation](../resolution-size-and-width/resolution-tree.md)
 
 ## Proof depends on
 
-- [Failing DPLL search trees give tree-like resolution refutations](failing-dpll-search-trees-give-tree-like.md)
+- [Failing DPLL search trees give tree-like resolution refutations](abstract-dpll-and-failing-search-trees/failing-dpll-search-trees-give-tree-like.md)
 
 ## Sources
 
