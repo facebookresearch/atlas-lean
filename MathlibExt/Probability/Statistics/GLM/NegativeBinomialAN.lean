@@ -769,18 +769,22 @@ theorem tendstoInDistribution_two_mul_logLik_sub_nbJointMLE
   · simp_rw [fderiv_score_nbRegDensity hp₀]
     rw [integral_neg, h_info]
 
-/-- **Wald test for negative binomial coefficients with an estimated shape.** Generic
-weighted-density form (arbitrary reference measure `ν`; negative binomial regression is
-`tendstoInDistribution_coefWaldStatistic_nbJointMLE_randomDesign`). Under the hypotheses of
-`tendstoInDistribution_waldStatistic_nbJointMLE`, assume the cross information between `β` and `θ`
-vanishes, `⟪I(p₀) (0, 1), (t, 0)⟫ = 0` (proved for negative binomial regression, `ν = μX ⊗ count`,
-in `inner_nbRegFisherInfo_nbShapeVec_nbCoefIncl`). Let `B̂ n` be any a.e.-measurable estimators of
-the coefficient block `B = Πβ I(p₀) ιβ` converging to `B` in probability (for example the
-coefficient block of a consistent estimator of `I(p₀)`). Then, with `θ` estimated jointly and
-treated as a nuisance parameter, the Wald statistic for `β` alone, `n ⟪B̂ n (β̂ - β₀), β̂ - β₀⟫`,
-converges in distribution to `χ²` with `|κ|` degrees of freedom. The block `B` is the information
-for `β` when `θ` is known, so estimating the shape costs no degree of freedom and does not change
-the reference law. -/
+/-- **Wald test for negative binomial coefficients with an estimated shape.** Consider negative
+binomial regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and shape
+$\theta$: an observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$ and observed
+information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually independent observations on a probability
+space with law $f_{p_0}\,\nu$ for a reference measure $\nu$ and true shape $\theta_0 > 0$, and let
+$I(p_0)$ be the Fisher information. Assume, for some $0 < \delta \le \theta_0$:
+$\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ on $B(p_0, \delta)$ for a measurable integrable $M$;
+$s_{p_0}$ is square integrable with mean zero; $J_{p_0}$ is integrable with mean $I(p_0)$; and
+$I(p_0)$ is invertible. Let $\hat p_n$ be almost everywhere measurable, consistent for $p_0$, and
+solve $\sum_{i<n}s_{\hat p_n}(z_i) = 0$ with probability tending to one. Assume $|\kappa| \ge 1$ and
+$I(p_0)$ is positive definite with vanishing cross information,
+$\langle I(p_0)(0, 1), (t, 0)\rangle = 0$ for every $t \in \mathbb{R}^\kappa$, and let $\hat B_n$ be
+almost everywhere measurable estimators of the coefficient block $B$ of $I(p_0)$, consistent in
+probability. Then $n\langle\hat B_n(\hat\beta_n - \beta_0), \hat\beta_n - \beta_0\rangle$ converges
+in distribution to the chi-square law with $|\kappa|$ degrees of freedom. -/
 theorem tendstoInDistribution_coefWaldStatistic_nbJointMLE
     {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)
@@ -1063,12 +1067,15 @@ theorem inner_nbCoefIncl_nbRegObsInfo_nbCoefIncl (p : NBParam κ) (z : (κ → �
     add_zero, Finset.mul_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
-/-- **Coefficient block of the negative binomial Fisher information.** In the random-design model
-(covariates of law `μX`, true shape `θ₀ > 0`), under the information identity
-`E[nbRegObsInfo p₀] = I(p₀)`, the coefficient block of `I(p₀)` is `E_x[F(θ₀, x ⬝ᵥ β₀) x xᵀ]` with
-`F = nbFisherWeight`: the information for `β` when `θ` is known (the random-design form of the
-fixed-shape Fisher information `Xᵀ diag(F) X` of `toBlocks₁₁_inv_nbJointFisherInfo`). The proof
-averages `hasSum_nbObsWeight_mul_negBinomialReal` over the covariates. -/
+/-- **Coefficient block of the negative binomial Fisher information.** Consider negative binomial
+regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and shape $\theta$: an
+observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$ and observed
+information $J_p(z)$. For an s-finite covariate law $\mu_X$ (reference measure $\mu_X \otimes$
+counting measure), $\theta_0 > 0$, $J_{p_0}$ integrable with mean $I(p_0)$, the coefficient block of
+$I(p_0)$ is $\mathbb{E}_x\big[F(\theta_0, x^\top\beta_0)\,xx^\top\big]$ with
+$F(\theta, \eta) = \theta e^\eta/(\theta + e^\eta)$: the information for $\beta$ with known shape.
+-/
 theorem inner_nbCoefBlock_nbRegFisherInfo {μX : Measure (κ → ℝ)} [SFinite μX]
     {p₀ : NBParam κ} (hp₀ : 0 < nbParamShape p₀)
     (hJ_int : Integrable (nbRegObsInfo p₀) (lawOf (μX.prod Measure.count) nbRegDensity p₀))
