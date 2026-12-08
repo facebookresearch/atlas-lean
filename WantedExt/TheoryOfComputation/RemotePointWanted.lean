@@ -35,8 +35,11 @@ It also requires an answer for every instance whose output coordinates are compu
 circuits in `𝒞` and whose output length is at least `n / (1 - H(δ)) + 1`, where
 `H(δ) = Real.binEntropy δ / Real.log 2` is the base-2 binary entropy.
 
+The sufficient binary-entropy stretch bound above is derived here by counting Hamming balls.
+
 Source: Y. Chen, Y. Huang, J. Li and H. Ren, "Range avoidance, remote point, and hard
-partial truth tables via satisfying-pairs algorithms", STOC 2023, ECCC TR23-072. -/
+partial truth tables via satisfying-pairs algorithms", STOC 2023, ECCC TR23-072, §1.1.2,
+Problem 1.5 and the following paragraph (remote-point problem and Chernoff bound only). -/
 public def_wanted remotePoint {σ : Signature.{0}}
     (ι : Interpretation σ Bool) (𝒞 : CircuitClass σ) (δ : ℝ)
     (hδpos : 0 < δ) (hδlt : δ < 1 / 2) :
