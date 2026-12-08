@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/BaerFittingGroupsKourovka2Problem21Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cf028a4bdbbd8025e79b21c79eeeb62203e03d1a62549fa7c3d31681748c2b90", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fe051b0c68bf78e692a633e9e9d1320aae68439165ca500893f6dfc9e2e93787"}
+  ]
+}
