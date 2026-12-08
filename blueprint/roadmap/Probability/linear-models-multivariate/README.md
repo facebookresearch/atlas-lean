@@ -20,6 +20,7 @@ Multivariate normal theory and linear models: Gaussian maximum likelihood, Cochr
 - [Exact recovery by basis pursuit](exact-recovery-by-basis-pursuit/README.md)
 - [Factor analysis and structural equation models](factor-analysis-and-structural-equation-models/README.md)
 - [Principal component analysis](principal-component-analysis/README.md)
+- [Projections onto spiked column spaces](projections-onto-spiked-column-spaces/README.md)
 - [Centring and covariance before PCA](centring-and-covariance-before-pca/README.md)
 - [Centred log-ratio transform of compositional data](centred-log-ratio-transform-of-compositional-dat/README.md)
 - [Regularized covariance estimation by banding](regularized-covariance-estimation-by-banding/README.md)

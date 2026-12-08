@@ -52,25 +52,27 @@ private theorem outer_Icc_eq_range (u k : ℕ) (hu : 0 < u) (f : ℕ → ℕ) :
     obtain ⟨u', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : u ≠ 0)
     rw [Nat.stirlingSecond_succ_zero, zero_mul]
 
+/-- For any coefficients `c`, the sum of `c m * S(m, K + 1) * n ^ (v + 1 - m)` over
+`m ∈ [0, v + 1]` equals the sum of `c (j + 1) * S(j + 1, K + 1) * n ^ (v - j)` over
+`j ∈ [0, v]`: the `m = 0` term vanishes since `S(0, K + 1) = 0`, and `m = j + 1`. -/
+private theorem sum_range_succ_shift (c : ℕ → ℕ) (n K v : ℕ) :
+    ∑ m ∈ Finset.range (v + 1 + 1), c m * Nat.stirlingSecond m (K + 1) * n ^ (v + 1 - m) =
+    ∑ j ∈ Finset.range (v + 1), c (j + 1) * Nat.stirlingSecond (j + 1) (K + 1) * n ^ (v - j) := by
+  rw [Finset.sum_range_succ' _ (v + 1)]
+  simp only [Nat.stirlingSecond_zero_succ, mul_zero, zero_mul, add_zero]
+  apply Finset.sum_congr rfl
+  intro j _
+  have e : v + 1 - (j + 1) = v - j := by omega
+  rw [e]
+
 private theorem inner_succ (n K v : ℕ) :
     ∑ m ∈ Finset.range (v + 1 + 1),
         Nat.choose (v + 1) m * Nat.stirlingSecond m (K + 1) * n ^ (v + 1 - m) =
     (n + (K + 1)) * ∑ m ∈ Finset.range (v + 1),
       Nat.choose v m * Nat.stirlingSecond m (K + 1) * n ^ (v - m) +
     ∑ m ∈ Finset.range (v + 1), Nat.choose v m * Nat.stirlingSecond m K * n ^ (v - m) := by
-  have hS0 : Nat.stirlingSecond 0 (K + 1) = 0 := Nat.stirlingSecond_zero_succ K
   have hCtop : Nat.choose v (v + 1) = 0 := Nat.choose_eq_zero_of_lt (Nat.lt_succ_self v)
-  have hpeel : ∑ m ∈ Finset.range (v + 1 + 1),
-        Nat.choose (v + 1) m * Nat.stirlingSecond m (K + 1) * n ^ (v + 1 - m) =
-      ∑ j ∈ Finset.range (v + 1),
-        Nat.choose (v + 1) (j + 1) * Nat.stirlingSecond (j + 1) (K + 1) * n ^ (v - j) := by
-    rw [Finset.sum_range_succ' _ (v + 1)]
-    simp only [hS0, mul_zero, zero_mul, add_zero]
-    apply Finset.sum_congr rfl
-    intro j _
-    have e : v + 1 - (j + 1) = v - j := by omega
-    rw [e]
-  rw [hpeel]
+  rw [sum_range_succ_shift (Nat.choose (v + 1)) n K v]
   have hsplit : ∀ j ∈ Finset.range (v + 1),
       Nat.choose (v + 1) (j + 1) * Nat.stirlingSecond (j + 1) (K + 1) * n ^ (v - j) =
       (Nat.choose v j * Nat.stirlingSecond (j + 1) (K + 1) * n ^ (v - j)) +
@@ -95,17 +97,7 @@ private theorem inner_succ (n K v : ℕ) :
         Nat.choose v (j + 1) * Nat.stirlingSecond (j + 1) (K + 1) * n ^ (v - j) =
       n * ∑ m ∈ Finset.range (v + 1),
         Nat.choose v m * Nat.stirlingSecond m (K + 1) * n ^ (v - m) := by
-    have hT : ∑ m ∈ Finset.range (v + 1 + 1),
-          Nat.choose v m * Nat.stirlingSecond m (K + 1) * n ^ (v + 1 - m) =
-        ∑ j ∈ Finset.range (v + 1),
-          Nat.choose v (j + 1) * Nat.stirlingSecond (j + 1) (K + 1) * n ^ (v - j) := by
-      rw [Finset.sum_range_succ' _ (v + 1)]
-      simp only [hS0, mul_zero, zero_mul, add_zero]
-      apply Finset.sum_congr rfl
-      intro j _
-      have e : v + 1 - (j + 1) = v - j := by omega
-      rw [e]
-    rw [← hT]
+    rw [← sum_range_succ_shift (Nat.choose v) n K v]
     rw [Finset.sum_range_succ _ (v + 1)]
     simp only [hCtop, zero_mul, add_zero]
     rw [Finset.mul_sum]
