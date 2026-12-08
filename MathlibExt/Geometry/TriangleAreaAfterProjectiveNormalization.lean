@@ -28,9 +28,7 @@ bound follows by cross-multiplication (`div_le_div_iff₀`) from `τ ≤ |det M|
 
 ## ii. Key results
 
-- `triangleAreaAfterProjectiveNormalization` (in
-  `WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted`):
-  the area formula and the lower bound.
+- `triangleAreaAfterProjectiveNormalization`: the area formula and the lower bound.
 
 ## iii. References
 
