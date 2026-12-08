@@ -9,3 +9,4 @@ Classes of prenex first-order sentences, given by quantifier prefix and vocabula
 - [Prefix Vocabulary Code injective](prefix-vocabulary-code-injective.md)
 - [Prefix Vocabulary Code injective](prefix-vocabulary-code-injective-2.md)
 - [Quantify Prefix](quantify-prefix.md)
+- [Prefix decomposition and coded satisfiability](prefix-vocabulary-class-characterization.md)
