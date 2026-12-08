@@ -1,12 +1,13 @@
 # Consequence over completely additive algebras is recursively axiomatizable
 
-For the modal language of a fixed finite signature, write $\Sigma\models_{\mathcal V}\varphi$ if every $\mathcal V$-BAO that validates every member of the set $\Sigma$ of formulas also validates $\varphi$. This consequence relation is recursively axiomatizable.
+For the modal language of a fixed finite signature, write $\Sigma\models_{\mathcal V}\varphi$ if every $\mathcal V$-BAO that validates every member of the set $\Sigma$ of formulas also validates $\varphi$. There is a proof calculus with a decidable notion of proof in which $\varphi$ is derivable from $\Sigma$ if and only if $\Sigma\models_{\mathcal V}\varphi$.
 
 ## Depends on
 
 - [Normal polymodal logic](normal-polymodal-logic.md)
 - [Modal validity in a Boolean algebra with operators](bao-validity.md)
 - [Completely additive Boolean algebra with operators](completely-additive-bao.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
