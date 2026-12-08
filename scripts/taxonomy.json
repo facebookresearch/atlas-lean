@@ -25211,6 +25211,7 @@
   "WantedExt/Biology/BayesianNMFClusteringWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/BeaconMembershipWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BestEffortTestingWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
+  "WantedExt/Biology/BileSaltFractionWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Ionization of drugs and bile acids"},
   "WantedExt/Biology/BinaryBTSPWanted": {"to": "Biology/mathematical-neuroscience", "title": "Behavioral time scale synaptic plasticity"},
   "WantedExt/Biology/BinnedLogScoreWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/Biochemistry/PCRObservabilityThresholdWanted": {"to": "Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing", "title": "Branching-process models of PCR amplification"},
