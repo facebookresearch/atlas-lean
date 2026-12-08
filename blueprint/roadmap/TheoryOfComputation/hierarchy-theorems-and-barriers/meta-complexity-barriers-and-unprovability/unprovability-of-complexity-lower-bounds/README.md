@@ -28,6 +28,5 @@ Unconditional and conditional results showing that strong circuit and proof comp
 - [PCRPolynomial](pcrpolynomial.md)
 - [Pcr Step](pcr-step.md)
 - [Pcr Refutation](pcr-refutation.md)
-- [Monomial Count](monomial-count.md)
 - [Encoding Parameter](encoding-parameter.md)
 - [Polynomial Calculus Resolution cannot efficiently prove algebraic circuit lower bounds](pcr-cannot-prove-algebraic-circuit-lower-bounds.md)

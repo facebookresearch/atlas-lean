@@ -69,8 +69,17 @@ noncomputable def leafCoefficient {R : Type*} [CommRing R] {n ℓ : ℕ}
   (circuitPolynomial { size := 0, gate := fun i => Fin.elim0 i, output := fun _ => a }).coeff
     (exponent m)
 
-/-- The variables in Table 2 of Garlík et al., Definition 3.1.
-Gate and input indices are zero-based; coefficient vectors are restricted by `monomials`. -/
+/-- The variables of `AlgCircuit(f,s,ℓ)` (Table 2 in Definition 3.1 of Garlík, Gryaznov, Lu,
+Santhanam and Tzameret, arXiv:2610.33938v1), for gates `v`, inputs `b` and gates `w` in `Fin s`,
+input variables `u_j` with `j : Fin n` and monomials `m` of total degree at most `ℓ`, with their
+intended meaning: `coefficient m v`, the coefficient of `m` in the polynomial computed by gate
+`v`; `inputCoefficient m v b`, the coefficient of `m` in the polynomial computed by the `b`th
+input of `v`; `gateType v`, `0` if `v` is a `+` gate and `1` if it is a `×` gate;
+`inputType v b`, `1` if the `b`th input of `v` is a gate and `0` if it is a variable or a
+constant; `inputVariableType v b`, `1` if that input is a variable and `0` if it is a constant;
+`inputConstant v b`, the value of a constant input; `inputVariable v b j`, `1` if and only if a
+variable input is `u_j`; `inputNode v b w`, `1` if and only if a gate input is gate `w` (only
+`w < v` occurs in `AlgCircuit`). Gate and input indices are zero-based. -/
 inductive EncodingVariable (n s ℓ : ℕ)
   | coefficient : Monomial n ℓ → Fin s → EncodingVariable n s ℓ
   | inputCoefficient : Monomial n ℓ → Fin s → Fin s → EncodingVariable n s ℓ
@@ -102,11 +111,25 @@ noncomputable def productExponent {n s ℓ : ℕ}
     (t : Fin (min ℓ s) → Monomial n ℓ) : Fin n →₀ ℕ :=
   ∑ b, exponent (t b)
 
-/-- The polynomial system `AlgCircuit(f,s,ℓ)` of Definition 3.1.
-The first two and fifth/sixth families are combined coefficientwise. Backward node
-references are enforced by `w < v`; the final gate is the output. Boolean axioms are
-provided by PCR. Empty gate sets have no output equation; product input indices use
-`[s] ∩ [ℓ]`, which is `[ℓ]` in the source's large-size regime. -/
+/-- The polynomial system `AlgCircuit(f,s,ℓ)` over `𝔽₂` (Definition 3.1 of Garlík, Gryaznov,
+Lu, Santhanam and Tzameret, arXiv:2610.33938v1), for gates `v`, inputs `b` of `v` and gates `w`
+(all in `Fin s`), input variables `u_j` (`j : Fin n`) and monomials `m` of total degree at most
+`ℓ`. Read as equations `p = 0`, its polynomials state: if the `b`th input of `v` is a constant
+(`constantMask v b = 1`), `inputCoefficient m v b` is `inputConstant v b` for the constant
+monomial and `0` for every other `m`; if it is a variable (`variableMask v b = 1`), no two
+`inputVariable v b j` are `1`, their sum is `1`, and if `inputVariable v b j = 1` then
+`inputCoefficient m v b` is `1` for `m = u_j` and `0` for every other `m`; if it is a gate
+(`inputType v b = 1`), no two `inputNode v b w` with `w < v` are `1`, their sum over `w < v` is
+`1`, and if `inputNode v b w = 1` for some `w < v` then `inputCoefficient m v b` is
+`coefficient m w`; if `v` is a `+` gate (`gateType v = 0`), `coefficient m v` is the sum of
+`inputCoefficient m v b` over all `b`; if `v` is a `×` gate (`gateType v = 1`),
+`coefficient m v` is the sum, over the tuples `t` of monomials for the first `min ℓ s` inputs
+whose exponents add up to that of `m`, of the product of `inputCoefficient (t b) v b` over those
+inputs, times the product of `inputCoefficient (constantMonomial n ℓ) v b` over the inputs
+`b ≥ ℓ`; for such a gate, that product over a tuple `t` of total degree above `ℓ` is `0`, and
+`inputCoefficient m v b = 0` for every input `b ≥ ℓ` and non-constant `m`; and the last gate
+`v = s - 1` has `coefficient m v` equal to the coefficient of `m` in `f`. Gate and input indices
+are zero-based, Boolean axioms are left to PCR, and for `s = 0` the system is empty. -/
 noncomputable def algCircuit {n s ℓ : ℕ} (f : MvPolynomial (Fin n) (ZMod 2)) :
     Set (EncodingPolynomial n s ℓ) :=
   { p |
@@ -149,7 +172,13 @@ noncomputable def algCircuit {n s ℓ : ℕ} (f : MvPolynomial (Fin n) (ZMod 2))
 abbrev PCRPolynomial (n s ℓ : ℕ) :=
   MvPolynomial (EncodingVariable n s ℓ × Bool) (ZMod 2)
 
-/-- The axiom and inference rules of PCR over the two-element field (Definition 2.25). -/
+/-- One step of a PCR proof over `𝔽₂` from `AlgCircuit(f,s,ℓ)` (Definition 2.25 of Garlík,
+Gryaznov, Lu, Santhanam and Tzameret, arXiv:2610.33938v1), where `(x, false)` is the formal
+variable `x` and `(x, true)` its complement: `p` is an axiom of `algCircuit f` written in the
+variables `(x, false)`, a Boolean axiom `y ^ 2 - y` for a variable `y` of either kind, a
+complementarity axiom `(x, false) + (x, true) - 1`, a combination `a q + b r` with `a, b ∈ 𝔽₂`
+of lines `q`, `r` in `previous`, or the product `y q` of a line `q` in `previous` with a
+variable `y`. -/
 noncomputable def pcrStep {n s ℓ : ℕ} (f : MvPolynomial (Fin n) (ZMod 2))
     (previous : List (PCRPolynomial n s ℓ)) (p : PCRPolynomial n s ℓ) : Prop :=
   (∃ q ∈ algCircuit f, p = rename (fun x => (x, false)) q) ∨
@@ -163,12 +192,8 @@ noncomputable def pcrRefutation {n s ℓ : ℕ} (f : MvPolynomial (Fin n) (ZMod 
     (π : List (PCRPolynomial n s ℓ)) : Prop :=
   π.getLast? = some 1 ∧ ∀ i : Fin π.length, pcrStep f (π.take i.val) (π.get i)
 
-/-- The number of distinct formal monomials appearing anywhere in a PCR proof. -/
-noncomputable def monomialCount {n s ℓ : ℕ} (π : List (PCRPolynomial n s ℓ)) : ℕ :=
-  (π.toFinset.biUnion (fun p => p.support)).card
-
-/-- The size parameters used for the sparse encoding in Definition 3.1:
-its size is polynomial in `s`, `n`, and `N^ℓ`, where `N` counts degree-bounded monomials. -/
+/-- The number `s + n + N ^ ℓ`, where `N` is the number of monomials in `n` variables of total
+degree at most `ℓ` (the cardinality of `monomials n ℓ`). -/
 def encodingParameter (n s ℓ : ℕ) : ℕ := s + n + (monomials n ℓ).card ^ ℓ
 
 /-- **PCR cannot efficiently prove algebraic circuit lower bounds.** There is a positive
@@ -189,6 +214,6 @@ theorem_wanted pcr_algebraic_circuit_lower_bounds :
       f.totalDegree ≤ ℓ → ((ℓ * n : ℕ) : ℝ) ^ c ≤ (s : ℝ) →
       threshold ≤ encodingParameter n s ℓ →
       ∀ π : List (PCRPolynomial n s ℓ), pcrRefutation f π →
-        encodingParameter n s ℓ ^ k < monomialCount π
+        encodingParameter n s ℓ ^ k < (π.toFinset.biUnion (fun p => p.support)).card
 
 end Cslib.TheoryOfComputation.PolynomialCalculusCircuitLowerBounds

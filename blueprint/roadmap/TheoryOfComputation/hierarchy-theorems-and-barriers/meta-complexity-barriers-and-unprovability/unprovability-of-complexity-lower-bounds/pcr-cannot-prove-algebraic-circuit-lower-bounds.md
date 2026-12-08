@@ -4,7 +4,7 @@ Garlík, Gryaznov, Lu, Santhanam and Tzameret prove that refuting the statement 
 
 For a polynomial $f(\bar{u})$ in $n$ variables, a size $s$ and a degree bound $\ell$, $\mathrm{lb}(f, s, \ell)$ (written $\mathsf{AlgCircuit}(f, s, \ell)$ in the source) is the polynomial system whose variables encode, for each of $s$ gates, its type (variable, constant, $+$ or $\times$), its inputs and the coefficient vector over all $N$ monomials of degree at most $\ell$ of the polynomial it computes, and whose axioms force the encoded object to be an algebraic circuit of size $s$ and syntactic degree $\ell$ computing $f$; its size is $\mathrm{poly}(s, n, N^\ell)$. A refutation of $\mathrm{lb}(f, s, \ell)$ is thus a proof that $f$ has no such circuit.
 
-**Theorem.** There is a constant $c > 0$ such that for every polynomial $f$ of degree at most $\ell$ over $\mathbb{F}_2$ in $n$ variables and every $s \ge (\ell n)^c$, every $\mathsf{PCR}_{\mathbb{F}_2}$ refutation of $\mathrm{lb}(f, s, \ell)$ requires superpolynomially many monomials.
+**Theorem.** There is a real constant $c > 0$ such that for every $k \in \mathbb{N}$ there is a threshold $T_k$ with the following property. Let $n, \ell, s \in \mathbb{N}$, let $f$ be a polynomial over $\mathbb{F}_2$ in $n$ variables of total degree at most $\ell$, let $N$ be the number of monomials in $n$ variables of total degree at most $\ell$, and suppose that $(\ell n)^c \le s$ and $s + n + N^\ell \ge T_k$. Then every $\mathsf{PCR}_{\mathbb{F}_2}$ refutation of $\mathrm{lb}(f, s, \ell)$ has more than $(s + n + N^\ell)^k$ distinct monomials across its lines.
 
 ## Proof sketch
 
