@@ -10,7 +10,7 @@ Let $L$ be a normal bimodal logic determined by a class of Kripke frames, and su
 
 ## Proof depends on
 
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md): the identity $\mathbf{K4} \times \mathbf{K4} = [\mathbf{K4},\mathbf{K4}]$.
+- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md): product frames, the commutator and the inclusion $[\mathbf{K4},\mathbf{K4}] \subseteq \mathbf{K4} \times \mathbf{K4}$, so every frame for $L$ is a frame for $[\mathbf{K4},\mathbf{K4}]$.
 - [Bimodal chessboards](bimodal-chessboards.md).
 - [Undecidability with an infinite chessboard frame](infinite-chessboard-modal-undecidability.md).
 - [Diagonal enumeration of the quadrant grid](diagonal-enumeration-of-the-quadrant-grid.md).
