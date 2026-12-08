@@ -25922,6 +25922,7 @@
   "WantedExt/Biology/TestingTemporalMonotonicityWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Partial identification of infection rates"},
   "WantedExt/Biology/TherapeuticWindowBolusWanted": {"to": "Biology/pharmacokinetics", "title": "Optimal combination therapy for positive bilinear systems", "folder": "optimal-combination-therapy-for-positive-bilinear-systems"},
   "WantedExt/Biology/ThermodynamicallyFeasibleFluxWanted": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
+  "WantedExt/Biology/ThetaSEIHRDReproductionNumberWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers"},
   "WantedExt/Biology/ThinnedPoissonRenewalWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Reporting-fraction bias in reproduction number estimation", "folder": "reporting-fraction-bias-in-reproduction-number-estimation"},
   "WantedExt/Biology/ThompsonSamplingVaccineAllocationWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/TreeDietWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Tree-diet treewidth reduction"},
