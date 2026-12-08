@@ -1,5 +1,7 @@
 # Correlated moment extensions of Wilson–Cowan dynamics
 
+- [State](state.md)
+- [Asymptotically Stable](asymptotically-stable.md)
 - [Saddle structure of correlated equilibria in the one-population moment model](saddle-structure-of-correlated-equilibria-in-the-one-population-moment-model.md)
 - [Correlation Index](correlation-index.md)
 - [Moment Index](moment-index.md)

@@ -35,13 +35,11 @@ has determinant $-f''(s^*)^2w^4\Delta^*<0$ whenever $\Delta^*>0$, so the fixed p
 
 **Consequence.** Assume $f''(s^*)\ne0$ at every $s^*$ with $wf'(s^*)=\alpha$. By Poincaré index arguments there are then no acceptable limit cycles either (a cycle in $\{\Delta>0\}$ would have to enclose fixed points of total index $+1$, but all such points are saddles of index $-1$). Hence, under this assumption, in one population the only stable behaviors are the uncorrelated stable equilibria of the scalar WC equation (in the degenerate example above, the Lyapunov stable points of the attracting line with $\Delta>0$ are a further, non-generic exception); genuinely correlation-induced attractors (new cycles with roughly half the WC period, extra bistability) require at least two populations.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Stability of uncorrelated Wilson–Cowan solutions in the infinite-size moment model](stability-of-uncorrelated-wilson-cowan-solutions-in-the-infinite-size-moment-model.md)
-
-## Proof sketch
-
-Setting $\dot\Delta=0$ with $\Delta\neq0$ pins $\nu^*$ by $wf'(w\nu^*+I)=\alpha$ independently of $\Delta$, and then the mean equation is linear in $\Delta$, with coefficient $\tfrac12 f''(s^*)w^2$ and constant term $f(s^*)-\alpha\nu^*$; when $f''(s^*)=0$ it has a solution only if that constant term vanishes, and then every $\Delta$ solves it. Using $wf'(s^*)=\alpha$ to simplify the linearization kills the $(2,2)$ entry, and the off-diagonal product $f''(s^*)^2w^4\Delta^*$ makes the determinant negative for every positive correlation.
 
 ## Sources
 
