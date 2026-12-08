@@ -29,7 +29,10 @@ noncomputable def posteriorResidual (μ z : ℝ) : ℝ :=
   z * gaussianPDFReal 0 1 μ / cdf (gaussianReal 0 1) μ -
     (1 - z) * gaussianPDFReal 0 1 μ / (1 - cdf (gaussianReal 0 1) μ)
 
-/-- The closed form agrees with the prerequisite's conditional mean at fixed covariates. -/
+/-- For a measurable residual `e` with the standard normal law under a probability measure `P`,
+covariate effects `c`, population means `tbar`, covariate values `t` and an affine term `m`, put
+`μ = ∑ j, c j * (t j - tbar j) + m` and let `z = caseInd (μ + e) 0` be the case indicator. At every
+outcome `ω`, `posteriorResidual μ (z ω)` is the mean of `e` under `P` conditioned on `{z = z ω}`. -/
 theorem posteriorResidual_eq_conditional {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (e : Ω → ℝ) (hem : Measurable e)
     (he : HasLaw e (gaussianReal 0 1) P) {ι : Type*} [Fintype ι]
@@ -61,7 +64,8 @@ noncomputable def logLikelihood {α : Type*} [Fintype α]
 noncomputable def sampleCorrelation {α : Type*} [Fintype α] (x y : α → ℝ) : ℝ :=
   sxy x y / Real.sqrt (sxy x x * sxy y y)
 
-/-- The normalization giving exactly sample size times squared sample correlation. -/
+/-- The LT variance estimator `sxy g g * sxy r r / n`: the product of the centred sums of squares of
+`g` and `r`, divided by the sample size `n = Fintype.card α`. -/
 noncomputable def ltVarianceEstimator {α : Type*} [Fintype α] (g r : α → ℝ) : ℝ :=
   sxy g g * sxy r r / Fintype.card α
 

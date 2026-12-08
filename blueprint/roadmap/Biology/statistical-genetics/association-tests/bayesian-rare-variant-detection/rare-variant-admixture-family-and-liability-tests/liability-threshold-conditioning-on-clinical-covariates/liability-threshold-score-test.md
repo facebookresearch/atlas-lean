@@ -10,7 +10,7 @@ with the covariate parameters $(c, m)$ fixed at values estimated from external p
 
 $$U = \ell'(0) = \sum_i g_i\, \hat\varepsilon_i, \qquad \hat\varepsilon_i = \mathbb{E}[\varepsilon_i \mid z_i, t_i]\big|_{\gamma = 0},$$
 
-the genotype-weighted sum of posterior mean residual liabilities. Under $H_0: \gamma = 0$, $\mathbb{E}[\hat\varepsilon_i \mid t_i] = 0$, so $U$ has mean zero conditionally on the genotypes and covariates; the statistic $U^2 / \widehat{\operatorname{Var}}(U)$, equivalently $n$ times the squared sample correlation between $g$ and $\hat\varepsilon$ (the LT statistic), is asymptotically $\chi^2_1$.
+the genotype-weighted sum of posterior mean residual liabilities. Under $H_0: \gamma = 0$, $\mathbb{E}[\hat\varepsilon_i \mid t_i] = 0$, so $U$ has mean zero conditionally on the genotypes and covariates; with $\widehat{\operatorname{Var}}(U) = S_{gg}\, S_{\hat\varepsilon\hat\varepsilon} / n$, where $S_{xy} = \sum_i (x_i - \bar x)(y_i - \bar y)$ and $n$ is the sample size, $U^2 / \widehat{\operatorname{Var}}(U)$ equals $n$ times the squared sample correlation between $g$ and $\hat\varepsilon$ (the LT statistic) whenever $S_{gg} > 0$ and $S_{\hat\varepsilon\hat\varepsilon} > 0$. For a sequence of such samples, of sizes $2, 3, 4, \dots$, with the genotypes and covariates fixed in each, if $V = \sum_i \operatorname{Var}(g_i \hat\varepsilon_i) > 0$, the Lindeberg condition $V^{-1} \sum_i \mathbb{E}\big[(g_i \hat\varepsilon_i)^2\, \mathbf{1}\{|g_i \hat\varepsilon_i| > \delta \sqrt{V}\}\big] \to 0$ holds for every $\delta > 0$, and $\widehat{\operatorname{Var}}(U) / V \to 1$ in probability, then $U^2 / \widehat{\operatorname{Var}}(U)$ converges in distribution to $\chi^2_1$ under $H_0$.
 
 ## Expansion
 
@@ -19,6 +19,10 @@ Differentiating, $\partial_\gamma \log \Phi(\mu_i + \gamma g_i)|_{0} = g_i \varp
 Statement prerequisites:
 
 - [Posterior mean residual liability](posterior-mean-residual-liability.md)
+
+## Remarks
+
+The source's claims beyond the statement above. The Score statistic "has the correct null distribution" (Methods, "Association test using posterior mean value of underlying quantitative trait"), and "All statistics are" $\chi^2$ "(1 dof)" (Table 2 caption).
 
 ## Sources
 
