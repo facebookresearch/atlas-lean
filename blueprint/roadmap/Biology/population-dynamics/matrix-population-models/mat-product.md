@@ -1,3 +1,4 @@
-# Mat Product
+# Fixed-density matrix product
 
-The fixed-density matrix product `A(x,ξ_t) ⋯ A(x,ξ_1)` (the identity for `t = 0`).
+The product `A(x,ξ_t) ⋯ A(x,ξ_1)` (the identity for
+`t = 0`).

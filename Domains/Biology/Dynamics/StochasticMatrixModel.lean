@@ -39,21 +39,23 @@ open scoped Matrix ENNReal
 
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup
 
-/-- The fixed-density matrix product `A(x,ξ_t) ⋯ A(x,ξ_1)` (the identity for `t = 0`). -/
+/-- **Fixed-density matrix product.** The product `A(x,ξ_t) ⋯ A(x,ξ_1)` (the identity for
+`t = 0`). -/
 def matProduct {n : ℕ} {E Ω : Type*}
     (A : (Fin n → ℝ) → E → Matrix (Fin n) (Fin n) ℝ)
     (ξ : ℕ → Ω → E) (x : Fin n → ℝ) : ℕ → Ω → Matrix (Fin n) (Fin n) ℝ
   | 0, _ => 1
   | t + 1, ω => A x (ξ (t + 1) ω) * matProduct A ξ x t ω
 
-/-- `log ‖A(x,ξ_t) ⋯ A(x,ξ_1)‖` in `EReal` (equal to `-∞` when the product is zero), for the
-`ℓ∞` operator norm. -/
+/-- **Log-norm of the fixed-density product.** `log ‖A(x,ξ_t) ⋯ A(x,ξ_1)‖` in `EReal` (equal to
+`-∞` when the product is zero), for the `ℓ∞` operator norm. -/
 noncomputable def logNormMatProduct {n : ℕ} {E Ω : Type*}
     (A : (Fin n → ℝ) → E → Matrix (Fin n) (Fin n) ℝ)
     (ξ : ℕ → Ω → E) (x : Fin n → ℝ) (t : ℕ) (ω : Ω) : EReal :=
   ENNReal.log (‖matProduct A ξ x t ω‖₊ : ℝ≥0∞)
 
-/-- The trajectory `X_{t+1} = A(X_t, ξ_{t+1}) X_t` from the initial state `x` (`X_0 = x`). -/
+/-- **Population trajectory.** The trajectory `X_{t+1} = A(X_t, ξ_{t+1}) X_t` from the initial
+state `x` (`X_0 = x`). -/
 def traj {n : ℕ} {E Ω : Type*}
     (A : (Fin n → ℝ) → E → Matrix (Fin n) (Fin n) ℝ)
     (ξ : ℕ → Ω → E) (x : Fin n → ℝ) : ℕ → Ω → (Fin n → ℝ)
@@ -74,8 +76,9 @@ theorem traj_succ {n : ℕ} {E Ω : Type*} (A : (Fin n → ℝ) → E → Matrix
     (ξ : ℕ → Ω → E) (x : Fin n → ℝ) (t : ℕ) (ω : Ω) :
     traj A ξ x (t + 1) ω = A (traj A ξ x t ω) (ξ (t + 1) ω) *ᵥ traj A ξ x t ω := rfl
 
-/-- When the projection matrix does not depend on the population state, the trajectory is the
-fixed-density product applied to the initial state. -/
+/-- **Trajectory of a density-independent model.** When the projection matrix does not depend
+on the population state, the trajectory is the fixed-density product applied to the initial
+state. -/
 theorem traj_eq_matProduct_mulVec {n : ℕ} {E Ω : Type*} (B : E → Matrix (Fin n) (Fin n) ℝ)
     (ξ : ℕ → Ω → E) (x : Fin n → ℝ) (t : ℕ) (ω : Ω) :
     traj (fun _ => B) ξ x t ω = matProduct (fun _ => B) ξ x t ω *ᵥ x := by
