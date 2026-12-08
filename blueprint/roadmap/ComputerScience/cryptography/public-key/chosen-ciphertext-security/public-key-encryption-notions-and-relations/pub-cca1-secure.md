@@ -19,10 +19,6 @@ messages do. The security parameter is unary. This is the standard transcript mo
 of a PPT oracle algorithm; it restricts local computation as well as query counts.
 It does not substitute `PolyQueryBounded` or an arbitrary admissibility predicate for PPT.
 
-Non-adaptive CCA restricts the second stage to no decryption queries. Batch CCA uses
-several challenge pairs with a common bit and excludes every challenge ciphertext;
-those are distinct experiments from the single-challenge definition specified here.
-
 ## Sources
 
 - D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023, chosen-ciphertext security of public-key encryption; J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, third edition, CRC Press, 2020, chosen-ciphertext security of public-key encryption.
