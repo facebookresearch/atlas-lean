@@ -9,4 +9,5 @@ Marker-based models of quantitative variation: haplotype reconstruction and QTL 
 - [Variance of actual relationship](variance-of-actual-relationship/README.md)
 - [Homolog At](homolog-at.md)
 - [Homolog Pair](homolog-pair.md)
+- [Model identities](model-identities.md)
 - [Haplotype-dosage QTL model and IBD relationships for polyploid diallel populations](haplotype-dosage-qtl-model-for-polyploid-diallel-populations.md)
