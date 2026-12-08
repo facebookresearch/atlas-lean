@@ -1,6 +1,8 @@
-# Continued-fraction Laplace transforms of birth–death transition probabilities
+# Birth–death transitions by continued fractions
 
-**Setting.** A general birth–death process (BDP) $X(t)$ on $\{0,1,2,\dots\}$ jumps from $n$ to $n+1$ at rate $\lambda_n$ and from $n$ to $n-1$ at rate $\mu_n$, with $\mu_0 = 0$. Assume the standing uniqueness condition $\sum_{k=0}^\infty\bigl(\pi_k + 1/(\lambda_k\pi_k)\bigr) = \infty$, where $\pi_0 = 1$ and $\pi_k = \lambda_0\cdots\lambda_{k-1}/(\mu_1\cdots\mu_k)$ for $k \ge 1$, so that the Kolmogorov forward equations have a unique solution $P_{ab}(t) = \mathbb P(X(t) = b \mid X(0) = a)$, which rarely have closed-form solutions for arbitrary rates. Let $f_{ab}(s) = \int_0^\infty e^{-st}P_{ab}(t)\,dt$. Define
+The Kolmogorov forward equations of a general birth–death process rarely have closed-form solutions for arbitrary birth and death rates. This page asks how the Laplace transforms of its transition probabilities can be written exactly, using only the rates, as continued fractions.
+
+**Setting.** A general birth–death process (BDP) $X(t)$ on $\{0,1,2,\dots\}$ jumps from $n$ to $n+1$ at rate $\lambda_n$ and from $n$ to $n-1$ at rate $\mu_n$, with $\mu_0 = 0$. Assume the standing uniqueness condition $\sum_{k=0}^\infty\bigl(\pi_k + 1/(\lambda_k\pi_k)\bigr) = \infty$, where $\pi_0 = 1$ and $\pi_k = \lambda_0\cdots\lambda_{k-1}/(\mu_1\cdots\mu_k)$ for $k \ge 1$, so that the Kolmogorov forward equations have a unique solution $P_{ab}(t) = \mathbb P(X(t) = b \mid X(0) = a)$, which rarely have closed-form solutions for arbitrary rates. Let $f_{ab}(s) = \int_0^\infty e^{-st}P_{ab}(t)\,dt$ be the Laplace transform of $P_{ab}(t)$. Define
 
 $$a_1 = 1, \quad a_n = -\lambda_{n-2}\mu_{n-1}\ (n \ge 2), \qquad b_1 = s + \lambda_0, \quad b_n = s + \lambda_{n-1} + \mu_{n-1}\ (n \ge 2),$$
 
@@ -20,8 +22,6 @@ and for $a \le b$,
 
 $$f_{ab}(s) = \Bigl(\prod_{j=a}^{b-1}\lambda_j\Bigr)\,\cfrac{B_a(s)}{B_{b+1}(s) + \cfrac{B_b(s)\,a_{b+2}}{b_{b+2} + \cfrac{a_{b+3}}{b_{b+3} + \cdots}}}.$$
 
-3. (First passage.) Making a set $S$ of states absorbing, by setting $\lambda_j = \mu_j = 0$ for $j \in S$, turns first-passage time distributions into transition probabilities of the modified process. For example, the density of the hitting time of $S$ from $i$ is the derivative of $\sum_{j\in S}P_{ij}(t)$, so the same continued fractions give Laplace transforms of first-passage times.
-
 Truncating the continued fraction at a finite depth and inverting the Laplace transform numerically gives $P_{ab}(t)$ for arbitrary rates. These transition probabilities serve as likelihoods for discretely observed BDPs and as building blocks of EM algorithms and integral functionals.
 
 ## Expansion
@@ -30,5 +30,5 @@ Laplace-transforming the forward equations started from $0$ gives $sf_{00} - 1 =
 
 ## Sources
 
-- Forrest W. Crawford, Marc A. Suchard, "Birth-death processes", arXiv (2013). Section "Transition probabilities for general BDPs" (Laplace-transform recurrences, continued fraction for $f_{00}$, theorem for $f_{ab}$), subsection "First passage times". <https://doi.org/10.48550/arXiv.1301.1305>.
-- Forrest W. Crawford, Marc A. Suchard, "Transition probabilities for general birth–death processes with applications in ecology, genetics, and evolution", Journal of Mathematical Biology 65(3) (2012), 553–580, <https://doi.org/10.1007/s00285-011-0471-z>: the refereed original of the Laplace-transform recurrences, the continued fraction for $f_{00}$ and the formula for $f_{ab}$ summarized in the review above.
+- Forrest W. Crawford, Marc A. Suchard, "Birth-death processes", arXiv (2013). Section "Transition probabilities for general BDPs": the continued fraction for $f_{00}$ and Theorem 1 (formula for $f_{ab}$). <https://doi.org/10.48550/arXiv.1301.1305>.
+- Forrest W. Crawford, Marc A. Suchard, "Transition probabilities for general birth–death processes with applications in ecology, genetics, and evolution", Journal of Mathematical Biology 65(3) (2012), 553–580, <https://doi.org/10.1007/s00285-011-0471-z>: its main theorem, the continued-fraction formula for $f_{ab}$, with the continued fraction for $f_{00}$.
