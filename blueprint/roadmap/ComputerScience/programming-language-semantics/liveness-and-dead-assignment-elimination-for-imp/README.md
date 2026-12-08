@@ -22,5 +22,3 @@ Live-variables analysis for the while language [IMP](../operational-semantics-of
 - [Liveness before a sequence](mem-live-before-seq.md)
 - [Liveness before a conditional](mem-live-before-ite.md)
 - [Liveness before a loop](mem-live-before-while.md)
-- [Vars](vars.md)
-- [Vars](vars-2.md)

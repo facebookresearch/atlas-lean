@@ -178,7 +178,8 @@ def UniformScheme.communication {n : ℕ} {β S Q A R C : Type*} [Fintype S]
     (_p : UniformScheme n β S Q A R C) : ℕ :=
   uniformCommunication S Q A
 
-/-- **Private information retrieval schemes.** Perfect `t`-privacy is equivalent to
+/-- **Coalition privacy and the indexed model of private information retrieval, as a statement.**
+Perfect `t`-privacy is equivalent to
 index independence of the joint law of every `t`-tuple of queries, allowing repeated
 servers. Ordinary perfect privacy is exactly `1`-privacy. Every uniform one-round
 scheme embeds into the indexed model with unchanged coins, queries and retained state,
