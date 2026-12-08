@@ -1,4 +1,4 @@
-# Mark coordinates of the $p$-local Burnside factors
+# The $p$-local idempotent splitting of the Burnside ring
 
 Let $G$ be a finite group, $p$ a prime, and $R=A(G)_{(p)}$. For a $p$-perfect subgroup $L\leq G$, let $e=\epsilon_L^G$ be its Dress idempotent. The localization $R[e^{-1}]$ is canonically isomorphic to $eR$, with unit $e$. The product of the canonical localization maps
 

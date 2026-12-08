@@ -21,4 +21,4 @@ model or representation universe is needed.
 
 - [The largest $p$-perfect subgroup](p-residual-largest-p-perfect-subgroup.md)
 - [Dress’s $p$-local Burnside idempotents](dress-p-local-burnside-idempotents.md)
-- [Mark coordinates of the $p$-local Burnside factors](p-local-burnside-idempotent-factors.md)
+- [The $p$-local idempotent splitting of the Burnside ring](p-local-burnside-idempotent-factors.md)
