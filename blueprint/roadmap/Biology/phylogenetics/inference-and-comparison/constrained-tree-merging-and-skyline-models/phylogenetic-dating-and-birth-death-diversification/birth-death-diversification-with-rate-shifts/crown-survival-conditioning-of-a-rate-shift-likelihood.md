@@ -10,13 +10,13 @@ where $E_R(t_0)$ is the extinction probability, by the present, of one lineage s
 
 **Proposition (conditioning ignores the augmentation).** In this formula the denominator depends only on $\theta_R$ and $t_0$. Consequently, two augmented histories with the same root regime are compared with the same survival correction, even when one of them places a shift to a regime with high extinction on a crown lineage, which makes survival of that lineage less likely than $1 - E_R(t_0)$.
 
-## Depends on
-
-- [Backward equations for a birth–death process with rate shifts](backward-equations-for-a-rate-shift-birth-death-process.md)
-
 ## Expansion
 
 A tree of extant taxa is observed only if both crown lineages leave sampled descendants; under the root regime alone these events are independent, each with probability $1 - E_R(t_0)$, which gives the division by $(1 - E_R(t_0))^2$ (as in the conditioning of Nee et al. 1994). Once shifts are part of the history, the survival probability of each crown lineage depends on the regimes mapped onto it, so dividing by the root-regime survival probability is a different conditioning event from the one the augmented likelihood describes. The source shows that, when extinction is high early in the process, conditioning that uses only current or root parameters can return invalid and potentially unbounded probabilities, and argues that the extinction term must be conditioned on the augmented history, not only on the unobserved shifts of the previous article.
+
+Statement prerequisites:
+
+- [Backward equations for a birth–death process with rate shifts](backward-equations-for-a-rate-shift-birth-death-process.md)
 
 ## Sources
 
