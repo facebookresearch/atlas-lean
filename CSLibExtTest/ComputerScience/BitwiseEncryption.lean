@@ -15,7 +15,9 @@ import CSLibExt.ComputerScience.BitwiseEncryption
 
 Three-bit words with the all-true/all-false adversary exercise the concrete advantage
 bound, the reduction-guess equality and the transition-count bound, on a concrete
-identity encryption with immediate-halting subroutines of known transition counts.
+identity encryption with one-step subroutines. The exact runtime is four: one step
+choosing, one guessing and two encrypting, skipping the challenge coordinate. These tests
+exercise the quantitative conjunct only; they do not test asymptotic security transfer.
 
 Source: C. Gentry, "Fully Homomorphic Encryption Using Ideal Lattices", STOC 2009,
 pp. 169–178; D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography",
@@ -72,24 +74,26 @@ private theorem test_bound {PK SK Rnd : ℕ → Type*} [∀ n, Nonempty (Rnd n)]
     hChoose hGuess hEncrypt hA hEnc
   exact ⟨b, hb, htime⟩
 
-private def constSubroutine {I O : Type} (f : I → O) : BitwiseSubroutine I O where
-  State := O
-  start := f
-  step := fun _ => none
-  output := id
-  terminates := fun _ => ⟨0, rfl⟩
+private def oneStepSubroutine {I O : Type} (f : I → O) : BitwiseSubroutine I O where
+  State := O × Bool
+  start x := (f x, false)
+  step s := if s.2 then none else some (s.1, true)
+  output := Prod.fst
+  terminates := fun _ => ⟨1, rfl⟩
 
-private theorem constSubroutine_time {I O : Type} (f : I → O) (x : I) :
-    (constSubroutine f).time x = 0 := by
-  have h0 : (constSubroutine f).step
-      ((fun s => ((constSubroutine f).step s).getD s)^[0]
-        ((constSubroutine f).start x)) = none := rfl
-  have hle : (constSubroutine f).time x ≤ 0 := Nat.find_min' _ h0
-  exact (Nat.le_zero.mp hle)
+private theorem oneStepSubroutine_time {I O : Type} (f : I → O) (x : I) :
+    (oneStepSubroutine f).time x = 1 := by
+  classical
+  apply (Nat.find_eq_iff _).2
+  refine ⟨rfl, ?_⟩
+  intro n hn
+  have hn0 : n = 0 := by omega
+  subst n
+  simp [oneStepSubroutine]
 
-private theorem constSubroutine_run {I O : Type} (f : I → O) (x : I) :
-    (constSubroutine f).run x = f x := by
-  simp only [BitwiseSubroutine.run, constSubroutine_time]
+private theorem oneStepSubroutine_run {I O : Type} (f : I → O) (x : I) :
+    (oneStepSubroutine f).run x = f x := by
+  simp only [BitwiseSubroutine.run, oneStepSubroutine_time]
   rfl
 
 private noncomputable def testE : (n : ℕ) → PKEScheme Bool Unit Unit Bool :=
@@ -108,57 +112,80 @@ private theorem test_hE :
 
 private def testChoose : BitwiseSubroutine (Unit × Unit)
     ((Fin 3 → Bool) × (Fin 3 → Bool)) :=
-  constSubroutine fun _ => ((fun _ => true), (fun _ => false))
+  oneStepSubroutine fun _ => ((fun _ => true), (fun _ => false))
 
 private def testGuess : BitwiseSubroutine (Unit × (Fin 3 → Bool) × Unit) Bool :=
-  constSubroutine fun p => p.2.1 ⟨0, by decide⟩
+  oneStepSubroutine fun p => p.2.1 ⟨0, by decide⟩
 
 private def testEncrypt : BitwiseSubroutine (Unit × Bool × Unit) Bool :=
-  constSubroutine fun p => p.2.1
+  oneStepSubroutine fun p => p.2.1
 
 private theorem testChoose_run :
     ∀ pk r, testChoose.run (pk, r) = testAdversary.choose pk r := by
   intro pk r
-  exact constSubroutine_run _ _
+  exact oneStepSubroutine_run _ _
 
 private theorem testGuess_run :
     ∀ pk cs r, testGuess.run (pk, cs, r) = testAdversary.guess pk cs r := by
   intro pk cs r
-  exact constSubroutine_run _ _
+  exact oneStepSubroutine_run _ _
 
 private theorem testEncrypt_run :
     ∀ pk m rs, testEncrypt.run (pk, m, rs) = testEncR 0 pk m rs := by
   intro pk m rs
-  exact constSubroutine_run _ _
+  exact oneStepSubroutine_run _ _
 
 private theorem test_timeA :
-    ∀ pk r cs, testChoose.time (pk, r) + testGuess.time (pk, cs, r) ≤ 0 := by
+    ∀ pk r cs, testChoose.time (pk, r) + testGuess.time (pk, cs, r) ≤ 2 := by
   intro pk r cs
-  simp [testChoose, testGuess, constSubroutine_time]
+  simp [testChoose, testGuess, oneStepSubroutine_time]
 
 private theorem test_timeEnc :
-    ∀ pk m rs, testEncrypt.time (pk, m, rs) ≤ 0 := by
+    ∀ pk m rs, testEncrypt.time (pk, m, rs) ≤ 1 := by
   intro pk m rs
-  simp [testEncrypt, constSubroutine_time]
+  simp [testEncrypt, oneStepSubroutine_time]
 
-/-- Three-bit words with identity encryption and immediate-halting subroutines satisfy the
+private theorem test_coordinate (j : Fin 3) :
+    (j : ℕ) ∈ (Bitwise.coordinate 3).support := by
+  rw [Bitwise.coordinate_of_neZero, PMF.support_map]
+  exact ⟨j, by simp [PMF.mem_support_iff], rfl⟩
+
+private theorem test_runtime (b : Bool) (pk r : Unit) (j : Fin 3)
+    (rs : Fin 3 → Unit) (c : Bool) :
+    (bitwiseReductionRun testChoose testGuess testEncrypt b pk r j rs c).2 = 4 ∧
+      (bitwiseReductionRun testChoose testGuess testEncrypt b pk r j rs c).1 =
+        if (j : ℕ) = 0 then c else false := by
+  have hj : (j : ℕ) = 0 ∨ (j : ℕ) = 1 ∨ (j : ℕ) = 2 := by omega
+  rcases hj with hj | hj | hj <;>
+    simp [bitwiseReductionRun, testChoose, testGuess, testEncrypt, oneStepSubroutine_time,
+      oneStepSubroutine_run, Fin.sum_univ_succ, Bitwise.hybridWord, hj]
+
+/-- Three-bit words with identity encryption and one-step subroutines satisfy the
 concrete bound, the reduction-guess equality and the transition-count bound. -/
 private theorem test_concrete :
     ∃ b : Bool,
       pubCpaAdvantage (bitwiseScheme (testE 0) 3) testAdversary ≤
         2 * 3 * pubCpaAdvantage (testE 0)
           (bitwiseReduction (testEncR 0) (testρ 0) testAdversary b) ∧
-      ∀ (pk : Unit) (r : Unit) (j : ℕ) (rs : Fin 3 → Unit) (c : Bool),
-        j ∈ (Bitwise.coordinate 3).support →
+      ∀ (pk : Unit) (r : Unit) (j : Fin 3) (rs : Fin 3 → Unit) (c : Bool),
+        (j : ℕ) ∈ (Bitwise.coordinate 3).support ∧
           (bitwiseReductionRun testChoose testGuess testEncrypt b pk r j rs c).1 =
             (bitwiseReduction (testEncR 0) (testρ 0) testAdversary b).guess pk c (r, j, rs) ∧
-          (bitwiseReductionRun testChoose testGuess testEncrypt b pk r j rs c).2 ≤ 0 + 3 * 0 := by
+          (bitwiseReductionRun testChoose testGuess testEncrypt b pk r j rs c).2 = 4 ∧
+          (bitwiseReductionRun testChoose testGuess testEncrypt b pk r j rs c).2 ≤ 2 + 3 * 1 ∧
+          (bitwiseReductionRun testChoose testGuess testEncrypt b pk r j rs c).1 =
+            if (j : ℕ) = 0 then c else false := by
   have hmain := pubCPASecure_bitwiseScheme_with_time (R := fun _ => Unit)
     (C := fun _ => Bool) testE testLength testEncR testρ test_hE
     (fun _ => False) (fun _ => False) testLength_poly
     (fun _ h => False.elim h) (fun _ h => False.elim h)
-  obtain ⟨b, hb, htime⟩ := hmain.2 0 testAdversary testChoose testGuess testEncrypt 0 0
+  obtain ⟨b, hb, htime⟩ := hmain.2 0 testAdversary testChoose testGuess testEncrypt 2 1
     testChoose_run testGuess_run testEncrypt_run test_timeA test_timeEnc
-  exact ⟨b, hb, htime⟩
+  refine ⟨b, hb, ?_⟩
+  intro pk r j rs c
+  have hsupport := test_coordinate j
+  obtain ⟨hout, hcost⟩ := htime pk r j rs c hsupport
+  obtain ⟨hexact, hguess⟩ := test_runtime b pk r j rs c
+  exact ⟨hsupport, hout, hexact, hcost, hguess⟩
 
 end CSLibExtTest.ComputerScience.BitwiseEncryption
