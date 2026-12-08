@@ -85,12 +85,9 @@ private theorem intervalIntegrable_sub {I : ℝ → ℝ} {r t : ℝ}
     (hIint : ∀ t, 0 ≤ t → IntervalIntegrable I volume 0 t)
     (hr : 0 ≤ r) (hrt : r ≤ t) :
     IntervalIntegrable I volume r t := by
-  have ht : 0 ≤ t := le_trans hr hrt
-  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hrt]
-  have h0t : IntegrableOn I (Ioc 0 t) volume :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le ht).mp (hIint t ht)
-  apply h0t.mono_set
-  exact Ioc_subset_Ioc hr le_rfl
+  apply (hIint t (le_trans hr hrt)).mono_set
+  rw [uIcc_of_le hrt, uIcc_of_le (le_trans hr hrt)]
+  exact Icc_subset_Icc hr le_rfl
 
 /-- Accumulated dose between two times is the difference of cumulative forces. -/
 private theorem dose_eq {I J : ℝ → ℝ}
@@ -98,10 +95,9 @@ private theorem dose_eq {I J : ℝ → ℝ}
     (hJ : ∀ t, 0 ≤ t → J t = ∫ s in 0..t, I s)
     {r t : ℝ} (hr : 0 ≤ r) (hrt : r ≤ t) :
     (∫ s in r..t, I s) = J t - J r := by
-  have hadd := intervalIntegral.integral_add_adjacent_intervals
-    (hIint r hr) (intervalIntegrable_sub hIint hr hrt)
-  rw [hJ r hr, hJ t (le_trans hr hrt)]
-  linear_combination hadd
+  rw [hJ t (le_trans hr hrt), hJ r hr]
+  exact intervalIntegral.integral_interval_sub_left
+    (hIint t (le_trans hr hrt)) (hIint r hr) |>.symm
 
 /-- The cumulative force of infection is nonnegative on `[0, ∞)`. -/
 private theorem J_nonneg {I J : ℝ → ℝ}
@@ -152,73 +148,19 @@ private theorem tendsto_J_nhdsWithin {I J : ℝ → ℝ}
     (hIint : ∀ t, 0 ≤ t → IntervalIntegrable I volume 0 t)
     (hJ : ∀ t, 0 ≤ t → J t = ∫ s in 0..t, I s) :
     Tendsto J (𝓝[Ioi 0] 0) (𝓝 0) := by
-  have hIae : AEStronglyMeasurable I (volume.restrict (uIoc 0 1)) := by
-    rw [uIoc_of_le zero_le_one]
-    exact (hIint 1 zero_le_one).aestronglyMeasurable
-  have hGcont : ContinuousAt
-      (fun s => ∫ t in 0..1, (Ioc 0 s).indicator I t ∂volume) 0 := by
-    refine intervalIntegral.continuousAt_of_dominated_interval
-      (X := ℝ) (E := ℝ) (μ := volume) (x₀ := 0) (a := 0) (b := 1)
-      (F := fun (s : ℝ) (t : ℝ) => (Ioc 0 s).indicator I t)
-      (bound := fun t => ‖I t‖) ?_ ?_ ?_ ?_
-    · apply Eventually.of_forall
-      intro s
-      exact hIae.indicator measurableSet_Ioc
-    · apply Eventually.of_forall
-      intro s
-      apply Eventually.of_forall
-      intro t _
-      change ‖(Ioc 0 s).indicator I t‖ ≤ ‖I t‖
-      by_cases ht : t ∈ Ioc 0 s
-      · rw [Set.indicator_of_mem ht]
-      · rw [Set.indicator_of_notMem ht]
-        simp
-    · exact (hIint 1 zero_le_one).norm
-    · apply Eventually.of_forall
-      intro t ht
-      rw [uIoc_of_le zero_le_one, mem_Ioc] at ht
-      have hev : ∀ᶠ s in 𝓝 (0 : ℝ), (Ioc 0 s).indicator I t = 0 := by
-        filter_upwards [eventually_lt_nhds ht.1] with s hs
-        apply Set.indicator_of_notMem _ I
-        rw [mem_Ioc]
-        exact fun h => not_le_of_gt hs h.2
-      have h0 : (fun s => (Ioc 0 s).indicator I t) 0 = 0 := by
-        change (Ioc 0 0).indicator I t = 0
-        rw [Set.Ioc_self]
-        exact Set.indicator_of_notMem (by simp) I
-      change Tendsto (fun s => (Ioc 0 s).indicator I t) (𝓝 0)
-        (𝓝 ((fun s => (Ioc 0 s).indicator I t) 0))
-      rw [h0]
-      exact Tendsto.congr' (Filter.EventuallyEq.symm hev) tendsto_const_nhds
-  have hG0 : (fun s => ∫ t in 0..1, (Ioc 0 s).indicator I t ∂volume) 0 = 0 := by
-    change (∫ t in 0..1, (Ioc 0 0).indicator I t ∂volume) = 0
-    rw [Set.Ioc_self, Set.indicator_empty]
-    simp
-  have hGJ : (fun s => ∫ t in 0..1, (Ioc 0 s).indicator I t ∂volume)
-      =ᶠ[𝓝[Ioi 0] 0] J := by
-    have hlt : ∀ᶠ s in 𝓝[Ioi 0] (0 : ℝ), s < 1 :=
-      (eventually_lt_nhds zero_lt_one).filter_mono nhdsWithin_le_nhds
-    filter_upwards [hlt, self_mem_nhdsWithin] with s hs1 hs0
-    rw [mem_Ioi] at hs0
-    have hs0' : 0 ≤ s := le_of_lt hs0
-    have hs1' : s ≤ 1 := le_of_lt hs1
-    have e1 : (fun t => (Ioc 0 s).indicator I t) = (Ioc 0 s).indicator I := rfl
-    have hcap : Ioc 0 1 ∩ Ioc 0 s = Ioc 0 s :=
-      Set.inter_eq_self_of_subset_right (Ioc_subset_Ioc le_rfl hs1')
-    change (∫ t in 0..1, (Ioc 0 s).indicator I t ∂volume) = J s
-    rw [hJ s hs0', intervalIntegral.integral_of_le zero_le_one, e1,
-      ← integral_indicator measurableSet_Ioc, Set.indicator_indicator,
-      integral_indicator (measurableSet_Ioc.inter measurableSet_Ioc), hcap,
-      ← intervalIntegral.integral_of_le hs0']
-  have hlim : Tendsto (fun s => ∫ t in 0..1, (Ioc 0 s).indicator I t ∂volume)
-      (𝓝[Ioi 0] 0) (𝓝 0) := by
-    have h : Tendsto (fun s => ∫ t in 0..1, (Ioc 0 s).indicator I t ∂volume)
-        (𝓝[Ioi 0] 0)
-        (𝓝 ((fun s => ∫ t in 0..1, (Ioc 0 s).indicator I t ∂volume) 0)) :=
-      hGcont.continuousWithinAt
-    rw [hG0] at h
-    exact h
-  exact Tendsto.congr' hGJ hlim
+  have hzero : (0 : ℝ) ∈ uIcc 0 1 := by simp
+  have hcont := intervalIntegral.continuousOn_primitive_interval'
+    (hIint 1 zero_le_one) hzero
+  have hmem : uIcc (0 : ℝ) 1 ∈ 𝓝[Ioi 0] 0 := by
+    filter_upwards [(eventually_lt_nhds zero_lt_one).filter_mono nhdsWithin_le_nhds,
+      self_mem_nhdsWithin] with t ht1 ht0
+    rw [uIcc_of_le zero_le_one, mem_Icc]
+    exact ⟨(mem_Ioi.mp ht0).le, ht1.le⟩
+  have hlim := (hcont 0 hzero).mono_of_mem_nhdsWithin hmem
+  simp only [ContinuousWithinAt, intervalIntegral.integral_same] at hlim
+  apply hlim.congr'
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  exact (hJ t (mem_Ioi.mp ht).le).symm
 
 /-- Susceptibles stay nonnegative: past the last zero, the differential law forces growth. -/
 private theorem S_nonneg {S I : ℝ → ℝ}

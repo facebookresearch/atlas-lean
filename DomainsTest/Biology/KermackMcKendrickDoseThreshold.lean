@@ -14,13 +14,11 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 /-!
 # Exponential-decay regression for the dose-threshold epidemic model
 
-A concrete instance with exponentially decaying force of infection, nontrivial
-susceptibles, fixed resistance at `m = 2`, and an exponential resistance density
-exercises all nine conclusions: the susceptible formula, the accumulated-dose
-identity, first-reaching infective onset at `log 2` for resistance `1 / 2`, the
-finite extended limits, the susceptible limit `2 / e`, the fixed-resistance
-Volterra equation, the distributed-resistance inner identity, and the
-reproduction number `2`.
+The exponential-decay instance checks the susceptible formula, accumulated dose,
+first-reaching onset, finite cumulative and susceptible limits, and reproduction
+number. Constant-force instances cross a fixed positive resistance and apply both
+Volterra specializations, including the exponential resistance density. Their
+initial-infective cumulative forces are continuous and nondecreasing.
 
 Source: Joan Ponce and Horst R. Thieme, "A Kermack–McKendrick type epidemic model with double
 threshold phenomenon (and a possible application to Covid-19)", Journal of Mathematical
@@ -118,8 +116,6 @@ example :
     (testJ 1 = (∫ a in (0:ℝ)..1, 2 * doseResponse (max (testJ (1 - a) - 2) 0) *
       testP a * testK a) + testJ 1) ∧
     IsDistributedResistance testNu testSigma ∧
-    (∀ y, 0 ≤ y → resistanceResponse testNu y =
-      ∫ m in Ici 0, doseResponse (max (y - m) 0) * testSigma m) ∧
     basicReproductionNumber 2 testP testK = ENNReal.ofReal 2 ∧
     doseResponse 0 = 0 ∧
     finalSusceptibles 2 ⊤ = 0 := by
@@ -280,7 +276,7 @@ example :
     · exact testSigmaInt
     · exact testSigmaVal
     · rfl
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have h := hS 1 zero_le_one
     rw [testS0] at h
     have hJ1 : testJ 1 = 1 - Real.exp (-1) := rfl
@@ -340,37 +336,6 @@ example :
   · have h := hfixed 2 ⟨by norm_num, rfl⟩ 1 zero_le_one
     rwa [testS0] at h
   · exact eDistProp
-  · intro y _
-    obtain ⟨hcont, hnn, _, _, _⟩ := eDistProp
-    have haemeas : AEMeasurable (fun m => ENNReal.ofReal (testSigma m))
-        ((volume.restrict (Ici 0)).restrict (Ici 0)) := by
-      rw [Measure.restrict_restrict measurableSet_Ici, inter_self]
-      exact (ENNReal.continuous_ofReal.comp_aestronglyMeasurable
-        (hcont.aestronglyMeasurable measurableSet_Ici)).aemeasurable
-    have htop : ∀ᵐ x ∂((volume.restrict (Ici 0)).restrict (Ici 0)),
-        (fun m => ENNReal.ofReal (testSigma m)) x < ⊤ :=
-      Eventually.of_forall (fun x => ENNReal.ofReal_lt_top)
-    have hwd := setIntegral_withDensity_eq_setIntegral_toReal_smul₀
-      (μ := volume.restrict (Ici 0)) (s := Ici 0)
-      (f := fun m => ENNReal.ofReal (testSigma m)) haemeas htop
-      (fun m => doseResponse (max (y - m) 0)) measurableSet_Ici
-    have hbase : (∫ m in Ici 0, (ENNReal.ofReal (testSigma m)).toReal •
-          doseResponse (max (y - m) 0) ∂(volume.restrict (Ici 0))) =
-        ∫ m in Ici 0, (ENNReal.ofReal (testSigma m)).toReal •
-          doseResponse (max (y - m) 0) ∂volume := by
-      rw [Measure.restrict_restrict measurableSet_Ici, inter_self]
-    have hmeas : (∫ m in Ici 0, (ENNReal.ofReal (testSigma m)).toReal •
-          doseResponse (max (y - m) 0) ∂(volume.restrict (Ici 0))) =
-        ∫ m in Ici 0, doseResponse (max (y - m) 0) * testSigma m ∂volume := by
-      rw [hbase]
-      apply setIntegral_congr_ae measurableSet_Ici
-      apply Eventually.of_forall
-      intro m hm
-      rw [ENNReal.toReal_ofReal (hnn m hm), smul_eq_mul]
-      exact mul_comm _ _
-    simp only [resistanceResponse, testNu]
-    rw [hwd]
-    exact hmeas
   · have hPk : IntegrableOn (fun a => testP a * testK a) (Ici 0) := by
       rw [testPKeq]
       exact testSigmaInt
@@ -384,5 +349,172 @@ example :
   · simp [doseResponse]
   · unfold finalSusceptibles
     rw [ite_eq_left rfl]
+
+private theorem response_bounds (y m : ℝ) :
+    0 ≤ doseResponse (max (y - m) 0) ∧ doseResponse (max (y - m) 0) ≤ 1 := by
+  constructor
+  · exact sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (le_max_right _ _)))
+  · exact sub_le_self _ (Real.exp_nonneg _)
+
+private theorem response_continuous (m : ℝ) :
+    Continuous (fun y => doseResponse (max (y - m) 0)) := by
+  unfold doseResponse
+  continuity
+
+private theorem resistance_integrable (ν : Measure ℝ) [IsProbabilityMeasure ν] (y : ℝ) :
+    IntegrableOn (fun m => doseResponse (max (y - m) 0)) (Ici 0) ν := by
+  apply (integrable_const (1 : ℝ)).mono'
+  · have h : Continuous (fun m => doseResponse (max (y - m) 0)) := by
+      unfold doseResponse
+      continuity
+    exact h.aestronglyMeasurable
+  · exact Eventually.of_forall fun m => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (response_bounds y m).1]
+      exact (response_bounds y m).2
+
+private theorem resistance_continuous (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+    Continuous (resistanceResponse ν) := by
+  apply continuous_of_dominated (bound := fun _ => (1 : ℝ))
+  · intro y
+    exact (resistance_integrable ν y).aestronglyMeasurable
+  · intro y
+    exact Eventually.of_forall fun m => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (response_bounds y m).1]
+      exact (response_bounds y m).2
+  · exact integrable_const _
+  · exact Eventually.of_forall response_continuous
+
+private theorem resistance_bounds (ν : Measure ℝ) [IsProbabilityMeasure ν] (y : ℝ) :
+    0 ≤ resistanceResponse ν y ∧ resistanceResponse ν y ≤ 1 := by
+  constructor
+  · exact integral_nonneg fun m => (response_bounds y m).1
+  · have h := integral_mono (resistance_integrable ν y) (integrable_const (1 : ℝ))
+      (fun m => (response_bounds y m).2)
+    have hmass : (∫ _m in Ici 0, (1 : ℝ) ∂ν) = ν.real (Ici 0) := by
+      simp [measureReal_def]
+    rw [hmass] at h
+    exact h.trans measureReal_le_one
+
+private noncomputable def rampJ0 (ν : Measure ℝ) (t : ℝ) : ℝ :=
+  t - ∫ s in 0..t, (1 / 2 : ℝ) * resistanceResponse ν s
+
+private theorem ramp_specializations (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (hsupport : ν (Iio 0) = 0) :
+    (∀ m, IsFixedResistance ν m → ∀ t, 0 ≤ t →
+      t = (∫ a in 0..t, doseResponse (max (t - a - m) 0) * (1 / 2 : ℝ)) +
+        rampJ0 ν t) ∧
+    (∀ σ, IsDistributedResistance ν σ → ∀ t, 0 ≤ t →
+      t = (∫ a in 0..t,
+        (∫ m in Ici 0, doseResponse (max (t - a - m) 0) * σ m) * (1 / 2 : ℝ)) +
+        rampJ0 ν t) := by
+  have hR := resistance_continuous ν
+  have hf : Continuous (fun s => (1 / 2 : ℝ) * resistanceResponse ν s) :=
+    continuous_const.mul hR
+  have hder : ∀ t, HasDerivAt (rampJ0 ν) (1 - (1 / 2 : ℝ) * resistanceResponse ν t) t := by
+    intro t
+    exact (hasDerivAt_id t).sub (intervalIntegral.integral_hasDerivAt_right
+      (hf.intervalIntegrable 0 t) (hf.stronglyMeasurableAtFilter volume (𝓝 t))
+      hf.continuousAt)
+  have hcont : ContinuousOn (rampJ0 ν) (Ici 0) :=
+    fun t _ => (hder t).continuousAt.continuousWithinAt
+  have hmono : MonotoneOn (rampJ0 ν) (Ici 0) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Ici 0) hcont
+    · exact fun t _ => (hder t).differentiableAt.differentiableWithinAt
+    · intro t _
+      rw [(hder t).deriv]
+      linarith [(resistance_bounds ν t).2]
+  have hSder : ∀ t, 0 < t → HasDerivAt (fun t : ℝ => Real.exp (-t))
+      (-(Real.exp (-t) * 1)) t := by
+    intro t _
+    simpa using ((hasDerivAt_id t).neg.exp)
+  have hVint : ∀ t, 0 ≤ t → IntervalIntegrable
+      (fun a => Real.exp (-0) * resistanceResponse ν (t - a) * 1 * (1 / 2 : ℝ))
+      volume 0 t := by
+    intro t _
+    have h : Continuous (fun a => Real.exp (-0) * resistanceResponse ν (t - a) *
+        1 * (1 / 2 : ℝ)) := by
+      exact ((continuous_const.mul (hR.comp (continuous_const.sub continuous_id))).mul
+        continuous_const).mul continuous_const
+    exact h.intervalIntegrable _ _
+  have hV : ∀ t, 0 ≤ t → t = (∫ a in 0..t,
+      Real.exp (-0) * resistanceResponse ν (t - a) * 1 * (1 / 2 : ℝ)) + rampJ0 ν t := by
+    intro t _
+    have heq : (fun a => Real.exp (-0) * resistanceResponse ν (t - a) * 1 * (1 / 2 : ℝ)) =
+        fun a => (1 / 2 : ℝ) * resistanceResponse ν (t - a) := by
+      funext a
+      simp only [neg_zero, Real.exp_zero, one_mul, mul_one]
+      exact mul_comm _ _
+    rw [heq, intervalIntegral.integral_comp_sub_left
+      (fun s => (1 / 2 : ℝ) * resistanceResponse ν s) t, sub_self, sub_zero, rampJ0]
+    ring
+  have main := dose_threshold_epidemic (fun t => Real.exp (-t)) (fun _ => 1)
+    id (rampJ0 ν) (fun _ => 1) (fun _ => (1 / 2 : ℝ)) ν hsupport
+    (by simp) (by fun_prop) hSder (fun _ _ => zero_le_one)
+    (fun _ _ => intervalIntegrable_const) (by intro t _; simp)
+    (by intro a _; exact ⟨zero_le_one, le_rfl⟩)
+    (by intro a _ b _ _; exact le_rfl) rfl aestronglyMeasurable_const
+    (Eventually.of_forall (by intro a; norm_num))
+    (eLpNormEssSup_lt_top_of_ae_bound (Eventually.of_forall
+      (fun _ => (by norm_num : ‖(1 / 2 : ℝ)‖ ≤ 1)))) hcont hmono
+    (by simp [rampJ0]) (fun y _ => resistance_integrable ν y) hVint hV
+  obtain ⟨_, _, _, _, _, _, hfixed, hdist, _⟩ := main
+  constructor
+  · intro m hm t ht
+    simpa using hfixed m hm t ht
+  · intro σ hσ t ht
+    simpa using hdist σ hσ t ht
+
+example :
+    (2 : ℝ) = (∫ a in 0..2, doseResponse (max (2 - a - 1) 0) * (1 / 2 : ℝ)) +
+      rampJ0 (Measure.dirac 1) 2 ∧
+    (∀ a ∈ Ioo (0 : ℝ) 1, 0 < doseResponse (max (2 - a - 1) 0) * (1 / 2 : ℝ)) := by
+  have hs : Measure.dirac (1 : ℝ) (Iio 0) = 0 := by simp
+  constructor
+  · exact (ramp_specializations (Measure.dirac 1) hs).1 1 ⟨zero_lt_one, rfl⟩ 2 (by norm_num)
+  · intro a ha
+    have hpos : 0 < 2 - a - 1 := by linarith [ha.2]
+    apply mul_pos _ (by norm_num)
+    rw [max_eq_left hpos.le]
+    exact sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos hpos))
+
+private theorem testDistributed : IsDistributedResistance testNu testSigma := by
+  refine ⟨?_, ?_, testSigmaInt, testSigmaVal, rfl⟩
+  · exact (Real.continuous_exp.comp continuous_neg).continuousOn
+  · exact fun m _ => (Real.exp_pos (-m)).le
+
+private theorem testNu_probability : IsProbabilityMeasure testNu := by
+  constructor
+  change ((volume.restrict (Ici 0)).withDensity
+    (fun m => ENNReal.ofReal (testSigma m))) univ = 1
+  rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_restrict
+    MeasurableSet.univ, univ_inter]
+  rw [← ofReal_integral_eq_lintegral_ofReal testSigmaInt
+    (Eventually.of_forall fun m => (Real.exp_pos (-m)).le), testSigmaVal,
+    ENNReal.ofReal_one]
+
+private theorem testNu_support : testNu (Iio 0) = 0 := by
+  apply (withDensity_absolutelyContinuous _ _)
+  rw [Measure.restrict_apply measurableSet_Iio]
+  have h : Iio (0 : ℝ) ∩ Ici 0 = ∅ := by
+    ext m
+    simp only [mem_inter_iff, mem_Iio, mem_Ici, mem_empty_iff_false, iff_false]
+    exact fun hm => (not_lt_of_ge hm.2) hm.1
+  rw [h, measure_empty]
+
+example :
+    (2 : ℝ) = (∫ a in 0..2,
+      (∫ m in Ici 0, doseResponse (max (2 - a - m) 0) * testSigma m) * (1 / 2 : ℝ)) +
+      rampJ0 testNu 2 ∧
+    (∀ a ∈ Ioo (0 : ℝ) 1, ∀ m ∈ Ioo (0 : ℝ) 1,
+      0 < doseResponse (max (2 - a - m) 0) * testSigma m * (1 / 2 : ℝ)) := by
+  let _ := testNu_probability
+  constructor
+  · exact (ramp_specializations testNu testNu_support).2 testSigma testDistributed 2 (by norm_num)
+  · intro a ha m hm
+    have hpos : 0 < 2 - a - m := by linarith [ha.2, hm.2]
+    apply mul_pos _ (by norm_num)
+    apply mul_pos _ (Real.exp_pos _)
+    rw [max_eq_left hpos.le]
+    exact sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos hpos))
 
 end DomainsTest.Biology.KermackMcKendrickDoseThreshold
