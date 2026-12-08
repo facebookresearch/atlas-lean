@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.NilElementsLocallyNilpotentRadicalKourovka2Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.64 (B. I.
-Plotkin). UnsolvedMath record UM-00700134 (`KOU-2.64`), dataset ulamai/UnsolvedMath v1.8.0.
+Plotkin). UnsolvedMath record UM-00700134 (`KOU-2.64`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A finite-dimensional linear group is a subgroup of `GLₙ(D) = (Mₙ(D))ˣ` over a skew field `D`, the
 setting of the Archive's counterexample. A nil-element is a left Engel element: for every `x` some

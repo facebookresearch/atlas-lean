@@ -1,4 +1,4 @@
-# Sambale's order bound for $2$-groups of bounded abelian rank fails (Kourovka 19.75)
+# Negation of Sambale's order bound for $2$-groups of bounded abelian rank, as a statement
 
 There
 exist natural numbers $e$ and $r$ and a finite $2$-group $P$ of exponent $2^e$ in which every
