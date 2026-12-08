@@ -11,7 +11,7 @@ A group $G$ admits a $k$-paradoxical decomposition if $k$ copies of $G$ are cove
     $$
 
     A **$2$-paradoxical decomposition** (with $m = n_1$ and $n = n_2$ pieces) is a **paradoxical decomposition** of $G$.
-2. The **Tarski number** of $G$ is the quantity $T(G) \in \mathbb{Z}_{>0} \cup \{\infty\}$ defined as the infimum of $m + n$ over all $2$-paradoxical decompositions $G = \bigcup_{i=1}^m P_i g_i = \bigcup_{j=1}^n Q_j h_j$ with pairwise disjoint pieces $P_1, \dots, P_m, Q_1, \dots, Q_n \subseteq G$ (taking $\inf \emptyset = \infty$ when $G$ admits no paradoxical decomposition).
+2. The **Tarski number** of $G$ is the quantity $T(G) \in \mathbb{Z}_{>0} \cup \{\infty\}$ defined as the infimum of $m + n$ over all $2$-paradoxical decompositions $G = \bigcup_{i=1}^m P_i g_i = \bigcup_{j=1}^n Q_j h_j$ with pairwise disjoint pieces $P_1, \dots, P_m, Q_1, \dots, Q_n \subseteq G$ (taking $\inf \emptyset = \infty$ when $G$ admits no paradoxical decomposition). The page assumes this convention; Ershov–Golan–Sapir define the Tarski number only for non-amenable groups (Definition 1.1 and the paragraph after it).
 
 ## Depends on
 

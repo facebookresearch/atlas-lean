@@ -2,7 +2,7 @@
 
 The Lodha-Moore group $G_0 = \langle a, b, c \rangle$ admits a finite presentation with $3$ generators and $9$ relations, is torsion-free, and contains no subgroup isomorphic to $F_2$.
 
-**Theorem (Lodha–Moore, 2016).** The Lodha–Moore group $G_0 = \langle a, b, c \rangle \le H(\mathbb{Z}[1/\sqrt{2}])$ satisfies:
+**Theorem (Lodha–Moore, 2016).** The Lodha–Moore group $G_0 = \langle a, b, c \rangle \le H$ satisfies:
 
 1. $G_0$ is finitely presented (admitting an explicit presentation on the $3$ generators $a, b, c$ with $9$ defining relations);
 2. $G_0$ is torsion-free;

@@ -25,5 +25,5 @@ Split out: (1) Ol'shanskii's graded small-cancellation presentation of a Tarski 
 
 ## Sources
 
-- A. Yu. Ol'shanskii, *On the question of the existence of an invariant mean on a group*, Uspekhi Mat. Nauk 35 (1980), no. 4, 199–200; English transl., Russian Math. Surveys 35 (1980), no. 4, 180–181, [DOI 10.1070/RM1980v035n04ABEH001872](https://doi.org/10.1070/RM1980v035n04ABEH001872).
+- A. Yu. Ol'shanskii, *On the question of the existence of an invariant mean on a group*, Uspekhi Mat. Nauk 35 (1980), no. 4, 199–200; English transl., Russian Math. Surveys 35 (1980), no. 4, 180–181, [DOI 10.1070/RM1980v035n04ABEH001876](https://doi.org/10.1070/RM1980v035n04ABEH001876).
 - Nicolas Monod, *Groups of piecewise projective homeomorphisms*, Proc. Natl. Acad. Sci. USA 110 (2013), no. 12, 4524–4527, [DOI 10.1073/pnas.1218426110](https://doi.org/10.1073/pnas.1218426110); [arXiv:1209.5229v2](https://arxiv.org/abs/1209.5229v2), Introduction.

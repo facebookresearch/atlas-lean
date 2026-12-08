@@ -30,7 +30,7 @@ Equivalently, $G$ is amenable if and only if the $2n$-step return probability $p
 
 ## Expansion
 
-Split out: (1) self-adjointness and contraction bound $\|M_S\| \le 1$ on $\ell^2(G)$; (2) forward direction from Reiter's condition $(P_2)$: almost-invariant unit vectors $f \in \ell^2(G)$ satisfy $\|M_S f - f\|_2 \le \max_{s \in S} \|s \cdot f - f\|_2 < \varepsilon$, hence $\|M_S\| = 1$; (3) converse direction: from $\|M_S\| = 1$, choose unit vectors $f_n \in \ell^2(G)$ with $|\langle M_S f_n, f_n \rangle| \to 1$; replacing $f_n$ by $|f_n|$ (which has $\||f_n|\|_2 = 1$ and satisfies $\langle M_S |f_n|, |f_n| \rangle \ge |\langle M_S f_n, f_n \rangle|$, handling $-1$ in the spectrum for bipartite Cayley graphs), so $\sum_{s \in S} \|s \cdot |f_n| - |f_n|\|_2^2 \to 0$ via $2|S|(1 - \langle M_S u, u \rangle)$, establishing Reiter's condition $(P_2)$ and hence a left-invariant mean; and (4) identification of $\|M_S\|$ with $\limsup_{n \to \infty} p^{(2n)}(1,1)^{1/(2n)}$ via the spectral theorem (Kesten 1959 Theorem 1).
+Split out: (1) self-adjointness of $M_S$ and the bound $\|M_S\| \le 1$; (2) the forward direction from Reiter's condition $(P_2)$; (3) the converse direction, from $\|M_S\| = 1$ to Reiter's condition $(P_2)$; (4) the identification of $\|M_S\|$ with $\limsup_{n \to \infty} p^{(2n)}(1,1)^{1/(2n)}$.
 
 ## Sources
 
