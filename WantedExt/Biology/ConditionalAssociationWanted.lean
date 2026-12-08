@@ -17,9 +17,10 @@ namespace WantedExt.Biology.ConditionalAssociationWanted
 
 open MathlibExt.Biology.StatisticalGenetics.FineMapping
 
-/-- Association with disease 2 conditional on association with disease 1, computed from
-normalized prior-weighted evidence. The indices `0, 1, 2, 3` denote neither disease,
-disease 1 only, disease 2 only, and both diseases, respectively. -/
+/-- Let `e i = normalizedWeightedEvidence π BF i`. The conditional posterior is
+`e 3 / (e 1 + e 3)`: the weight for both diseases divided by the combined weight for disease 1
+only and both diseases. The indices `0, 1, 2, 3` denote neither disease, disease 1 only, disease 2
+only, and both diseases, respectively. -/
 noncomputable def conditionalPosterior (π BF : Fin 4 → ℝ) : ℝ :=
   normalizedWeightedEvidence π BF 3 /
     (normalizedWeightedEvidence π BF 1 + normalizedWeightedEvidence π BF 3)
@@ -34,6 +35,10 @@ it exceeds `0.9` exactly when `φ₂ > 90`.
 Bayes factors favor association and use each disease's data alone; `wakefieldABF` is
 one example. Independent case–control data sets with no shared controls are represented
 by `h_independent`, the product Bayes factor for association with both diseases.
+
+The cited Online Methods give the independent-data Bayes factors and the conditional ratio
+`PP₁₂ / (PP₁ + PP₁₂)`. The monotonicity and Bayes-factor thresholds stated here are algebraic
+consequences.
 
 Source: S. Onengut-Gumuscu, W.-M. Chen, O. Burren et al., "Fine mapping of type 1 diabetes
 susceptibility loci and evidence for colocalization of causal variants with lymphoid gene

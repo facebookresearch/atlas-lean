@@ -1,5 +1,6 @@
 # Conditional Posterior
 
-Association with disease 2 conditional on association with disease 1, computed from
-normalized prior-weighted evidence. The indices `0, 1, 2, 3` denote neither disease,
-disease 1 only, disease 2 only, and both diseases, respectively.
+Let `e i = normalizedWeightedEvidence π BF i`. The conditional posterior is
+`e 3 / (e 1 + e 3)`: the weight for both diseases divided by the combined weight for disease 1
+only and both diseases. The indices `0, 1, 2, 3` denote neither disease, disease 1 only, disease 2
+only, and both diseases, respectively.
