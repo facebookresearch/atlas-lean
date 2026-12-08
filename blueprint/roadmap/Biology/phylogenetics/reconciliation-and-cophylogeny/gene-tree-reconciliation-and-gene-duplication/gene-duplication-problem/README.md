@@ -12,5 +12,7 @@ Reconciling rooted gene trees with a species tree by the LCA mapping, counting t
 - [Duplication Cost](duplication-cost.md)
 - [Triple Inconsistency Cost](triple-inconsistency-cost.md)
 - [Gene duplications as rooted-triple inconsistencies](gene-duplications-as-rooted-triple-inconsistencies.md)
-- [Integer linear program for the gene duplication problem](integer-linear-program-for-the-gene-duplication-problem.md)
+- [Gene duplication ILP finds optimal cost and tree](gene-duplication-ilp-finds-optimal-cost-and-tree.md)
+- [Triple-inconsistency of a node from O(n) triples](triple-inconsistency-of-a-node-from-o-n-triples.md)
+- [Size of the gene duplication ILP](size-of-the-gene-duplication-ilp.md)
 - [Poisson maximum likelihood reconciliation](poisson-maximum-likelihood-reconciliation.md)
