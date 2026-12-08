@@ -386,14 +386,15 @@ With `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})`,
 `V ≥ e²`, `α₆ > 0`, `α₅/α₆ ≤ 1 + c₇(λ)`, and even
 `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`, which absorbs the primes of `P(d)` at least
 `U`. The statement is existential and does not record Oesterlé's claim that `λ₀` and `c₇` are
-effectively computable. `λ₀` and `c₇` depend only on `M`, `c₁`, `c₂`, `c₃`, not on `G`, `d` or
-`h`.
+effectively computable. `λ₀` and `c₇` depend only on `M`, `c₁`, `c₂` and `c₃`, not on `d`, `h`,
+`P` or the `α_p, β_p, α'_p, β'_p`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, `λ₀` and `c₇(λ)` with `α₆ > 0` and
 `α₅/α₆ ≤ 1 + c₇(λ)` (p. 319, "on vérifie aisément"), with `α₆` taken over any `P ⊆ P(d)`, such
 as the primes of `P(d)` below `U`, in place of `P(d)`; `V ≥ e²` and the bound for
-`α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p)` are derived here. No source cited here states this step. -/
+`α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p)` are derived here. No source cited here states these
+derived bounds. -/
 theorem exists_closingConstants_ratio_le {M : ℝ} (hM : 0 < M) {c₁ : ℂ} (hc₁ : c₁ ≠ 0) (c₂ : ℂ)
     (c₃ : ℝ) :
     ∃ lam₀ : ℝ, ∃ c₇ : ℝ → ℝ, Tendsto c₇ atTop (𝓝 0) ∧ ∀ lam : ℝ, lam₀ ≤ lam → ∀ d : ℕ,
