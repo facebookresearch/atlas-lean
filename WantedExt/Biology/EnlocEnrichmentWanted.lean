@@ -41,7 +41,7 @@ noncomputable def conditionalComplex (P : ColocPrior Unit) (d : Bool) : ℝ :=
 /-- Log odds, used on probabilities strictly between zero and one. -/
 noncomputable def logOdds (p : ℝ) : ℝ := Real.log (p / (1 - p))
 
-/-- The finite-parameter logistic enrichment model, with both conditioning events supported. -/
+/-- The per-SNP prior `P` follows ENLOC's logistic enrichment model with real parameters `α₀` and `α₁`: for each molecular-trait indicator `d`, the marginal `molecularMass P d` is positive and the conditional complex-trait probability `conditionalComplex P d` equals `sigmoid (α₀ + α₁ d)`, with `d` read as 0 or 1. -/
 def HasEnrichment (P : ColocPrior Unit) (α₀ α₁ : ℝ) : Prop :=
   ∀ d : Bool, 0 < molecularMass P d ∧
     conditionalComplex P d = Real.sigmoid (α₀ + α₁ * (if d then 1 else 0))
