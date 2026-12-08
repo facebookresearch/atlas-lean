@@ -1,25 +1,19 @@
 # Stochastic renewable resource harvesting and safe standards of conservation
 
-In the model of Mitra and Roy, time is discrete. At each date the planner observes the stock $y_t \ge 0$ and splits it into harvest $c_t \ge 0$ and escapement $x_t = y_t - c_t \ge 0$; next period's stock is $y_{t+1} = f(x_t, r_{t+1})$, where the shocks $r_t$ are i.i.d. with distribution $\mu$ supported on $[a, b]$, $0 < a < b < \infty$. The growth function $f : \mathbb{R}_+ \times [a, b] \to \mathbb{R}_+$ satisfies:
+In the model of Mitra and Roy, time is discrete. At each date the planner observes the stock `$y_t \ge 0$` and splits it into harvest `$c_t \ge 0$` and escapement `$x_t = y_t - c_t \ge 0$`; next period's stock is `$y_{t+1} = f(x_t, r_{t+1})$`, where the shocks `$r_t$` are i.i.d. with distribution `$\mu$` supported on `$[a, b]$`, `$0 < a < b < \infty$`. For formalization, shock paths are real sequences `$\omega : \mathbb N \to \mathbb R$` with a probability law whose coordinates are independent and each have distribution `$\mu$`; `$\omega(t)$` represents `$r_{t+1}$`. An escapement policy has measurable coordinates on the full shock-path space, and its date-`$t$` coordinate depends only on coordinates with index less than `$t$`; feasibility holds almost surely at every date. The growth function `$f : \mathbb{R}_+ \times [a, b] \to \mathbb{R}_+$` is represented by a globally measurable extension to `$\mathbb R \times \mathbb R$`, used in both general and stationary stock dynamics. This measurable-extension convention prevents arbitrary nonmeasurable off-domain values from invalidating stationary policies; the economic regularity conditions below concern only the stated economic domain. The growth function satisfies:
 
-1. $f(x, r)$ is strictly increasing in $x$, non-decreasing in $r$, and $f(0, r) = 0$;
-2. $f$ is continuous, differentiable in $x > 0$, with $f'(x, r)$ continuous on $(0,\infty) \times [a,b]$;
-3. there is $\bar x > 0$ with $f(x, b) < x$ for all $x \ge \bar x$, and $y_0 \in (0, \bar x]$;
-4. $\nu = \inf_r \liminf_{x \downarrow 0} f'(x, r) > 0$;
-5. with $\hat x(r)$ the supremum of the maximizers of the average product $f(x, r)/x$ when $\liminf_{x \downarrow 0} f(x, r)/x < \infty$, and $\hat x(r) = 0$ otherwise, $f(\cdot, r)$ is concave on $[\hat x(r), \infty)$; write $\hat x = \sup_r \hat x(r)$;
-6. $\mu\{r : f(x, r) > f(x, a)\} = 1$ for every $x > 0$.
+1. `$f(x, r)$` is strictly increasing in `$x$`, non-decreasing in `$r$`, and `$f(0, r) = 0$`;
+2. `$f$` is continuous, differentiable in `$x > 0$`, with `$f'(x, r)$` continuous on `$(0,\infty) \times [a,b]$`;
+3. there is `$\bar x > 0$` with `$f(x, b) < x$` for all `$x \ge \bar x$`, and `$y_0 \in (0, \bar x]$`;
+4. `$\nu = \inf_{r \in [a,b]} \liminf_{x \downarrow 0} f'(x, r) > 0$`, where the lower limits and infimum are taken in the extended reals;
+5. with `$\hat x(r)$` the supremum of the positive maximizers of the average product `$f(x, r)/x$` when `$\liminf_{x \downarrow 0} f(x, r)/x < \infty$`, and `$\hat x(r) = 0$` otherwise, `$f(\cdot, r)$` is concave on `$[\hat x(r), \infty)$`; write `$\hat x = \sup_{r \in [a,b]} \hat x(r)$`. These suprema are taken in the nonnegative extended reals, with the supremum of an empty maximizer set equal to zero; concavity is required on the real nonnegative points above the threshold;
+6. `$\mu\{r : f(x, r) > f(x, a)\} = 1$` for every `$x > 0$`.
 
-Welfare $u : \mathbb{R}_+ \to \mathbb{R} \cup \{-\infty\}$ is concave with $\lim_{c \downarrow 0} u(c) = u(0)$, continuously differentiable on $(0, \infty)$, and either (i) there is $\xi > 0$ with $u'(c) > 0$ for $c \in (0, \xi)$ and $u'(c) < 0$ for $c > \xi$, or (ii) $u'(c) > 0$ for all $c > 0$ (set $\xi = \infty$ in case (ii)). The planner maximizes $\mathbb{E}\sum_t \delta^t u(c_t)$, $\delta \in (0,1)$, and some policy has value $> -\infty$ from every positive stock. The source considers stationary optimal policies given by measurable selections $H$ of the optimal escapement correspondence; such a policy generates stocks $y_t = f(H(y_{t-1}), r_t)$.
+Welfare `$u : \mathbb{R}_+ \to \mathbb{R} \cup \{-\infty\}$` is concave with `$\lim_{c \downarrow 0} u(c) = u(0)$`, continuously differentiable and finite on `$(0, \infty)$`, and either (i) there is `$\xi > 0$` with `$u'(c) > 0$` for `$c \in (0, \xi)$` and `$u'(c) < 0$` for `$c > \xi$`, or (ii) `$u'(c) > 0$` for all `$c > 0$` (set `$\xi = \infty$` in case (ii)). For formalization, utility is extended to real arguments with values in the extended reals, is never `$+\infty$` at nonnegative consumption, and its derivative at positive consumption is that of its real-valued restriction. Limits as consumption or escapement decreases to zero use the neighborhood filter at zero restricted to strictly positive real arguments.
 
-A stock $y^\ast > 0$ is a *safe standard of conservation* if, from every initial stock $y > y^\ast$, optimal stocks satisfy $\liminf_t y_t \ge y^\ast$ almost surely. *Global conservation* holds if there are safe standards in every interval $(0, \epsilon)$; *extinction* from $y$ means $y_t \to 0$ almost surely.
+The planner maximizes `$\mathbb{E}\sum_t \delta^t u(c_t)$`, `$\delta \in (0,1)$`, and some policy has value `$> -\infty$` from every positive stock. Expected discounted welfare is represented as the expected sum of discounted positive utility parts minus the expected sum of discounted negative utility parts; the positive part is explicitly required to be finite for every admissible policy from every positive stock. Optimality is compared against every admissible nonanticipating policy. The source considers stationary optimal policies given by measurable selections `$H$` of the optimal escapement correspondence; such a policy generates stocks `$y_t = f(H(y_{t-1}), r_t)$`. The optimal escapement correspondence consists of the almost-sure constant first-date escapements of optimal policies. A stationary optimal selection is a measurable function on the real stock space that selects from this correspondence at every positive stock and whose induced stationary policy is optimal from every positive stock.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+A stock `$y^\ast > 0$` is a _safe standard of conservation_ if, from every initial stock `$y > y^\ast$`, for every measurable stationary optimal selection, optimal stocks satisfy `$\liminf_t y_t \ge y^\ast$` almost surely. The lower limit is taken in the extended reals as discrete time tends to infinity; the almost-sure assertion is separate for each initial stock and selection. _Global conservation_ holds if there are safe standards in every interval `$(0, \epsilon)$`, for every real `$\epsilon > 0$`; _extinction_ from a positive stock `$y$` means that, for every measurable stationary optimal selection, `$y_t \to 0$` almost surely.
 
 ## Sources
 
