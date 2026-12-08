@@ -24,14 +24,6 @@ $$
 
 which equals $1$ at complete alignment and is approximately $0$ when the directions are random.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - T. Vicsek, A. Czirók, E. Ben-Jacob, I. Cohen, and O. Shochet, ["Novel type of phase transition in a system of self-driven particles"](https://doi.org/10.1103/PhysRevLett.75.1226), *Physical Review Letters* 75 (1995), no. 6, 1226–1229, Equations (1)–(3).
