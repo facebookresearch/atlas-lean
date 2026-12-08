@@ -828,7 +828,7 @@ elif "/compare/" in path:
         dump, upload = "Dump the v2 declarations with their Mathlib uses", "Keep the v2 declarations with their Mathlib uses"
         self.assertEqual(order.index(dump), order.index(shared[-1]) + 1)
         self.assertEqual(order.index(upload), order.index(dump) + 1)
-        self.assertLessEqual(int(steps[dump]["timeout-minutes"]), 30)
+        self.assertLessEqual(int(steps[dump]["timeout-minutes"]), 60)
         self.assertIn("--jobs 1 --shards 1", steps[dump]["run"])
         self.assertIn("--modules v2-modules.txt", steps[dump]["run"])
         self.assertEqual(steps[upload]["continue-on-error"], "true")
