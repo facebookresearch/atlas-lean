@@ -22,11 +22,9 @@ namespace MathlibExt.GroupTheory.FiniteThickeningIsNegligibleWanted
 
 /-- Finite thickening is negligible along a right Følner sequence.
 
-For a right Følner sequence `F` in a countable group `G`
-(`RightFolner.IsRightFolnerSequence`) and a finite set `S : Finset G`, the proportion of the
-thickening `F n * S = {f * s | f ∈ F n, s ∈ S}` lying outside `F n` tends to zero. No symmetry
-or identity-element assumption on `S` is needed; the empty thickening (`S = ∅`) gives ratio
-zero via `F n * ∅ = ∅`.
+For a right Følner sequence `F` in a countable group `G` and any finite set `S`, the
+cardinality of `(F n * S) \ F n`, divided by the cardinality of `F n`, tends to zero as `n`
+tends to infinity.
 
 Source: T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*,
 arXiv:1707.08898v2, Lemma 5.11 and its proof. -/
