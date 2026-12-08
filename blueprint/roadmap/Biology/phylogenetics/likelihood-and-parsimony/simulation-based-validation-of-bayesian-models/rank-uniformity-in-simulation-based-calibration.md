@@ -13,7 +13,7 @@ Because the Robinson–Foulds distance takes finitely many values, ties among th
 ## Depends on
 
 - [Nominal coverage of credible intervals under the prior predictive](nominal-coverage-of-credible-intervals-under-the-prior-predictive.md)
-- [Simulation-based calibration: conditional no-ties and randomized ranks](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/simulation-based-calibration-rank-uniformity-und.md)
+- [Simulation-based calibration: conditional no-ties and randomized ranks](../../../../ComputerScience/machine-learning/bayesian-inference-and-em/bayes-rule/simulation-based-calibration-rank-uniformity-und.md)
 - [Robinson–Foulds distance](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
 
 ## Expansion

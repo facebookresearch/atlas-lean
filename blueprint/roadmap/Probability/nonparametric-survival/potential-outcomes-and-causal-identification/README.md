@@ -85,10 +85,10 @@
 
 ## Related topics
 
-- [Causal Bayesian networks](../../../ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/README.md):
+- [Causal Bayesian networks](../../../ComputerScience/machine-learning/causal-inference/causal-bayesian-networks/README.md):
   graphical identification; the back-door criterion is a graphical test for conditional
   ignorability.
-- [Structural causal models and counterfactuals](../../../ComputerScience/machine-learning/probabilistic-graphical-models/structural-causal-models-and-counterfactuals/README.md):
+- [Structural causal models and counterfactuals](../../../ComputerScience/machine-learning/causal-inference/structural-causal-models-and-counterfactuals/README.md):
   potential outcomes defined as solutions of submodels, with consistency as a theorem.
 
 - [Expected Exposure Effect of consistent](expected-exposure-effect-of-consistent.md)

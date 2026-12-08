@@ -24,7 +24,7 @@ payoffs needs, in addition, a strong law of large numbers.
 
 - [No-regret dynamics converge to coarse correlated equilibria](is-coarse-correlated-eq-empirical.md):
   what vanishing regret for every player gives.
-- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/README.md):
+- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-regret/hedge-algorithm/README.md):
   another Hannan-consistent algorithm.
 
 ## Sources

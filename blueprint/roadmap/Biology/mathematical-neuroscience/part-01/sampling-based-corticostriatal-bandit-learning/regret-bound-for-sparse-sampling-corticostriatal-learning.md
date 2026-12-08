@@ -1,9 +1,9 @@
 # Regret bound for sparse-sampling corticostriatal learning
 
 Let $\nu$ be a
-[stochastic $A$-armed bandit](../../../../ComputerScience/machine-learning/reinforcement-learning/multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md),
+[stochastic $A$-armed bandit](../../../../ComputerScience/machine-learning/bandits-exploration-and-offline-rl/multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md),
 $A \ge 1$, whose rewards lie in $[0, 1]$ almost surely under every reward law, with
-[means](../../../../ComputerScience/machine-learning/reinforcement-learning/multi-armed-bandits/canonical-bandit-model/mean.md)
+[means](../../../../ComputerScience/machine-learning/bandits-exploration-and-offline-rl/multi-armed-bandits/canonical-bandit-model/mean.md)
 $\mu_a$. Let $a_0$ be an arm and $\Delta > 0$ and $D$ real numbers such that every other arm $a$ has gap
 $\Delta_a = \mu_{a_0} - \mu_a$ with $\Delta \le \Delta_a \le D \Delta$. Let $M \ge 1$ and $T$ be natural numbers, and
 set $L = \log(2 A T D \Delta^2 \log T)$ and $c = 16 L / \Delta$, where $\log$ is the
@@ -18,7 +18,7 @@ trial,
    so far in which the arm was chosen, this one included.
 
 Then its
-[regret](../../../../ComputerScience/machine-learning/reinforcement-learning/multi-armed-bandits/canonical-bandit-model/regret.md)
+[regret](../../../../ComputerScience/machine-learning/bandits-exploration-and-offline-rl/multi-armed-bandits/canonical-bandit-model/regret.md)
 after $T$ trials satisfies
 
 $$

@@ -7,7 +7,7 @@ Let a learner choose distributions $x^t \in \Delta_n$ against losses $\ell^t \in
 - [Swap regret](../../no-regret-dynamics/external-and-swap-regret/swap-regret.md)
 - [External regret](../../no-regret-dynamics/external-and-swap-regret/external-regret.md)
 - [Existence of a stationary play](../../no-regret-dynamics/blum-mansour-swap-regret-decomposition/exists-is-stationary-play.md)
-- [Regret against a family of modification rules; internal regret](../../../../ComputerScience/machine-learning/online-learning-and-boosting/swap-and-internal-regret/modification-rule-regret-and-internal-regret.md)
+- [Regret against a family of modification rules; internal regret](../../../../ComputerScience/machine-learning/online-learning-and-regret/swap-and-internal-regret/modification-rule-regret-and-internal-regret.md)
 
 ## Sources
 

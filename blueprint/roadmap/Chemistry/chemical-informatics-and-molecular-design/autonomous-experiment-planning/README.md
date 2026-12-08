@@ -17,7 +17,7 @@ Chemical decision criteria for autonomous experiments, including synthetic-route
 
 ## Related topics
 
-- [Kernel-density acquisition function](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/kernel-density-acquisition/kernel-density-acquisition-function.md)
-- [Categorical kernel-density acquisition on the simplex](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/kernel-density-acquisition/categorical-kernel-density-acquisition.md)
-- [Hierarchical achievement scalarisation of several objectives](../../../ComputerScience/heuristic-search-and-planning/black-box-objective-construction/hierarchical-achievement-scalarisation.md)
+- [Kernel-density acquisition function](../../../ComputerScience/machine-learning/monte-carlo-and-variational-inference/kernel-density-acquisition/kernel-density-acquisition-function.md)
+- [Categorical kernel-density acquisition on the simplex](../../../ComputerScience/machine-learning/monte-carlo-and-variational-inference/kernel-density-acquisition/categorical-kernel-density-acquisition.md)
+- [Hierarchical achievement scalarisation of several objectives](../../../ComputerScience/artificial-intelligence/search-and-game-playing/black-box-objective-construction/hierarchical-achievement-scalarisation.md)
 - [Expectation of a simple function on a box partition](../../../Probability/foundations/independent-events-and-random-variables/expectation-of-a-finite-box-partition.md)

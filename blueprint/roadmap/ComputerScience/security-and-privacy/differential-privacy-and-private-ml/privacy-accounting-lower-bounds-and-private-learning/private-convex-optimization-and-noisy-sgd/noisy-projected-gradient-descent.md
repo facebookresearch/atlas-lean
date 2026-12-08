@@ -26,7 +26,7 @@ Privacy: each step releases a gradient of $\ell_2$-sensitivity at most $2Ln$ plu
 
 - [Tight privacy amplification by subsampling](../shuffle-model-and-privacy-amplification/privacy-amplification-by-subsampling.md)
 - [Advanced composition](../../differential-privacy/differentially-private-pi-advanced.md)
-- [Regularized Follow-the-Leader / Online Mirror Descent regret](../../../../machine-learning/online-learning-and-boosting/regularized-follow-the-leader-online-mirror-descent-regret.md)
+- [Regularized Follow-the-Leader / Online Mirror Descent regret](../../../../machine-learning/online-learning-and-regret/online-convex-optimization-algorithms/part-02/regularized-follow-the-leader-online-mirror-descent-regret.md)
 
 ## Sources
 

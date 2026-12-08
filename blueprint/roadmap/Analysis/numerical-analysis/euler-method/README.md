@@ -28,5 +28,5 @@
 
 ## Related topics
 
-- [Residual networks as discretised flows](../../../ComputerScience/machine-learning/supervised-learning/residual-networks-as-discretised-flows/README.md): a residual network with the $1/L$ scaling is the explicit Euler scheme with step $1/L$, so first-order convergence gives a depth-uniform $C/L$ bound between the network and its continuous-depth flow.
+- [Residual networks as discretised flows](../../../ComputerScience/machine-learning/deep-learning-foundations-and-training/residual-networks-as-discretised-flows/README.md): a residual network with the $1/L$ scaling is the explicit Euler scheme with step $1/L$, so first-order convergence gives a depth-uniform $C/L$ bound between the network and its continuous-depth flow.
 - [Signature of a path](../../rough-paths-and-path-signatures/signature-of-a-path/README.md): the iterated integrals of the driving path, whose first level (the increment) is what one Euler step of a controlled equation uses.

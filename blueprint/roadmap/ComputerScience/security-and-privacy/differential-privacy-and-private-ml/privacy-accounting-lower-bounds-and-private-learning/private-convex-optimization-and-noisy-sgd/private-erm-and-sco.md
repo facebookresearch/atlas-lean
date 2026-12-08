@@ -5,8 +5,8 @@ Let $\mathcal{W} \subseteq \mathbb{R}^d$ be a nonempty, closed, convex set of fi
 ## Depends on
 
 - [Differential privacy](../../differential-privacy/differentially-private.md)
-- [Expected risk](../../../../machine-learning/generalization-bounds-and-concentration/risk.md)
-- [Empirical risk](../../../../machine-learning/generalization-bounds-and-concentration/empirical-risk.md)
+- [Expected risk](../../../../machine-learning/generalization-and-concentration-bounds/rademacher-and-margin-bounds/risk.md)
+- [Empirical risk](../../../../machine-learning/generalization-and-concentration-bounds/rademacher-and-margin-bounds/empirical-risk.md)
 
 ## Sources
 

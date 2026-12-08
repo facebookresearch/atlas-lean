@@ -16,7 +16,7 @@ $$\widehat{Z}_1 = \prod_{k=1}^{K} \frac{1}{n}\sum_{m=1}^{n} L(\theta_{k-1,m})^{\
 
 ## Proof depends on
 
-- [Importance sampling is unbiased](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/integral-is-estimate.md)
+- [Importance sampling is unbiased](../../../../../ComputerScience/machine-learning/monte-carlo-and-variational-inference/monte-carlo-and-importance-sampling/integral-is-estimate.md)
 
 ## Remarks
 

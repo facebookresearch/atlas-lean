@@ -16,7 +16,7 @@ Consequently, an enrichment ratio significantly above $1/P^{*}(D)$, where $P^{*}
 
 ## Proof depends on
 
-- [Bayes' rule for discrete observations](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/posterior-eq-bayes-posterior.md): $P(V \mid D)/P(V) = P(D \mid V)/P(D)$
+- [Bayes' rule for discrete observations](../../../../ComputerScience/machine-learning/bayesian-inference-and-em/bayes-rule/posterior-eq-bayes-posterior.md): $P(V \mid D)/P(V) = P(D \mid V)/P(D)$
 
 ## Expansion
 

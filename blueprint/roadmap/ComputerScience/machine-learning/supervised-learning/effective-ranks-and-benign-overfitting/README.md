@@ -25,4 +25,4 @@ relations between them (their Lemma 5).
 
 - [Least squares, ridge and lasso regression](../least-squares-ridge-and-lasso-regression/README.md): the regression estimators whose interpolating limit is studied here.
 - [Bias–variance decomposition](../bias-variance-decomposition/README.md): the split of the excess risk into the two terms that Theorem 4 bounds separately.
-- [Implicit regularization of SGD in linear models](../implicit-regularization-of-sgd-in-linear-models/README.md): stochastic gradient descent from zero, when it converges to an interpolant, converges to the minimum-norm interpolant studied here.
+- [Implicit regularization of SGD in linear models](../../deep-learning-foundations-and-training/implicit-regularization-of-sgd-in-linear-models/README.md): stochastic gradient descent from zero, when it converges to an interpolant, converges to the minimum-norm interpolant studied here.

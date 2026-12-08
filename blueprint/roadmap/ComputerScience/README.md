@@ -19,7 +19,7 @@ The design and analysis of algorithms continues with
 algorithms, [algebraic and numerical algorithms](algebraic-and-numerical-algorithms/README.md),
 [computational geometry](computational-geometry-and-graphics/README.md),
 [string algorithms](algorithmic-models-and-classical-problems/string-matching-and-edit-distance/README.md),
-[heuristic search and planning](heuristic-search-and-planning/README.md) and
+[heuristic search and planning](artificial-intelligence/README.md) and
 [quantum algorithms](quantum-algorithms/README.md).
 [Cryptography](cryptography/README.md) proves the security of encryption, authentication,
 signature and identification schemes by reductions between games, and develops differential
@@ -40,12 +40,13 @@ denotational semantics and a correct compiler to a stack machine.
 [Machine learning](machine-learning/README.md), the second largest field, covers
 [probabilistic graphical models](machine-learning/probabilistic-graphical-models/README.md) such as Bayesian networks
 and hidden Markov models, Bayesian inference, supervised learning, and
-[online learning and boosting](machine-learning/online-learning-and-boosting/README.md), with Novikoff's perceptron
+[online learning and boosting](machine-learning/online-learning-and-regret/README.md), with Novikoff's perceptron
 mistake bound and the Freund–Schapire bound on the training error of AdaBoost.
 
 - [Algebraic and numerical algorithms](algebraic-and-numerical-algorithms/README.md)
 - [Algorithm design and optimization](algorithm-design-and-optimization/README.md)
 - [Algorithmic models and classical problems](algorithmic-models-and-classical-problems/README.md)
+- [Heuristic search and planning](artificial-intelligence/README.md)
 - [Computational geometry and computer graphics](computational-geometry-and-graphics/README.md)
 - [Computer systems and networking](computer-systems-and-networking/README.md)
 - [Concurrency and distributed systems](concurrency-and-distributed-systems/README.md)
@@ -54,10 +55,8 @@ mistake bound and the Freund–Schapire bound on the training error of AdaBoost.
 - [Databases and information retrieval](databases-and-information-retrieval/README.md)
 - [Formal verification](formal-verification/README.md)
 - [Graph algorithms](graph-algorithms/README.md)
-- [Heuristic search and planning](heuristic-search-and-planning/README.md)
 - [Human-computer interaction](human-computer-interaction/README.md)
 - [Machine learning](machine-learning/README.md)
-- [Not yet classified](not-yet-classified/README.md)
 - [Programming languages](programming-languages/README.md)
 - [Quantum algorithms](quantum-algorithms/README.md)
-- [Computer security](security-and-privacy/README.md)
+- [Security and privacy](security-and-privacy/README.md)

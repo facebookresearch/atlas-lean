@@ -72,7 +72,7 @@ Computer-science developments, including algorithms applied to other domains.
 - [Propositional dynamic logic](../roadmap/Logic/modal-logic/propositional-dynamic-logic/README.md)
 - [Databases](../roadmap/ComputerScience/databases-and-information-retrieval/README.md)
 - [Machine learning](../roadmap/ComputerScience/machine-learning/README.md)
-- [Heuristic search and planning](../roadmap/ComputerScience/heuristic-search-and-planning/README.md)
+- [Heuristic search and planning](../roadmap/ComputerScience/artificial-intelligence/README.md)
 - [Quantum algorithms](../roadmap/ComputerScience/quantum-algorithms/README.md)
 
 ### PhyslibExt

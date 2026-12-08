@@ -6,7 +6,7 @@ In a finite cost-minimization game with costs in $[-M, M]$, *Hedge dynamics* wit
 
 Statement prerequisites:
 
-- [Hedge weights after a sequence of rounds](../../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/weights.md)
+- [Hedge weights after a sequence of rounds](../../../../ComputerScience/machine-learning/online-learning-and-regret/hedge-algorithm/weights.md)
 - [Mixed Nash equilibrium](../../nash-s-theorem/is-mixed-nash.md)
 
 ## Sources

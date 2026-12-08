@@ -12,7 +12,7 @@ Almost-sure reachability (qualitative existence) is decidable for POMDPs (one pl
 
 ## Depends on
 
-- [Decentralized POMDPs and joint-policy evaluation](../../../../ComputerScience/heuristic-search-and-planning/partially-observable-planning/decentralized-pomdps-and-joint-policy-evaluation.md)
+- [Decentralized POMDPs and joint-policy evaluation](../../../../ComputerScience/artificial-intelligence/planning-and-decision-making/partially-observable-planning/decentralized-pomdps-and-joint-policy-evaluation.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

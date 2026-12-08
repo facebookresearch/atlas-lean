@@ -18,7 +18,7 @@ Analyse optimistic FTRL as FTRL with an extra predicted loss: the standard be-th
 
 ## Proof depends on
 
-- [The Hedge loss bound](../../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/alg-loss-le.md)
+- [The Hedge loss bound](../../../../ComputerScience/machine-learning/online-learning-and-regret/hedge-algorithm/alg-loss-le.md)
 
 ## Sources
 

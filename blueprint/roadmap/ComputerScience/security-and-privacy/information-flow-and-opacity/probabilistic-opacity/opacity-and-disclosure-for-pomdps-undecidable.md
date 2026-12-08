@@ -23,7 +23,7 @@ For MDPs with perfect observation and secrets given as DPA, the value is computa
 ## Depends on
 
 - [Markov decision processes and adversaries](../../../../Logic/temporal-logic/probabilistic-model-checking/markov-decision-processes-and-adversaries.md)
-- [Finite POMDPs](../../../heuristic-search-and-planning/partially-observable-planning/finite-pomdps.md)
+- [Finite POMDPs](../../../artificial-intelligence/planning-and-decision-making/partially-observable-planning/finite-pomdps.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

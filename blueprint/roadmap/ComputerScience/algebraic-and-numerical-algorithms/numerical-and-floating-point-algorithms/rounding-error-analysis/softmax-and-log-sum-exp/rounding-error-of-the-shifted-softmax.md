@@ -14,11 +14,11 @@ That is, the bound holds up to a remainder that is $O(u^2)$ as $u \to 0$ with $n
 
 ## Depends on
 
-- [Softmax](../../../../machine-learning/attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
+- [Softmax](../../../../machine-learning/sequence-and-graph-architectures/softmax-attention-basics/softmax.md)
 
 ## Proof depends on
 
-- [Softmax](../../../../machine-learning/attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
+- [Softmax](../../../../machine-learning/sequence-and-graph-architectures/softmax-attention-basics/softmax.md)
 
 The proof is a direct perturbation analysis of the displayed evaluation under its per-operation error model.
 

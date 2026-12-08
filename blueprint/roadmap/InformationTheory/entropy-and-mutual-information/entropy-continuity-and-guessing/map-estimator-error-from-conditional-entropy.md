@@ -15,7 +15,7 @@ For each $y$ the most likely value has conditional probability $2^{-H_\infty(X\m
 ## Depends on
 
 - [Conditional entropy of a finite joint law](../conditional-entropy-and-mutual-information/finite-conditional-entropy.md)
-- [Maximum a posteriori hypothesis](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/is-map.md)
+- [Maximum a posteriori hypothesis](../../../ComputerScience/machine-learning/bayesian-inference-and-em/bayes-rule/is-map.md)
 
 ## Proof depends on
 

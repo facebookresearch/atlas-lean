@@ -36,7 +36,7 @@ $\alpha^{(t)}_j$ is the conditional posterior mean $\mathbb{E}(\alpha_j \mid \ma
 
 ## Proof depends on
 
-- [Dirichlet–multinomial conjugacy](../../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/posterior-categorical-seq-kernel-dirichl.md)
+- [Dirichlet–multinomial conjugacy](../../../../../../ComputerScience/machine-learning/bayesian-inference-and-em/conjugate-priors/posterior-categorical-seq-kernel-dirichl.md)
 
 ## Sources
 

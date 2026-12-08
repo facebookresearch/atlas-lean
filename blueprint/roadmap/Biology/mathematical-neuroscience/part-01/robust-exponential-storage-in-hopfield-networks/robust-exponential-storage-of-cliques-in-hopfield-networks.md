@@ -30,8 +30,8 @@ with $N(x)$ the states at Hamming distance one from $x$, is convex in $(W,\theta
 
 ## Depends on
 
-- [The one-coordinate energy identity with thresholds](../../../../ComputerScience/not-yet-classified/hopfield/energy-with-threshold-update.md)
-- [Convergence under a fair schedule](../../../../ComputerScience/not-yet-classified/hopfield/exists-stable-tail.md)
+- [The one-coordinate energy identity with thresholds](../../../../ComputerScience/machine-learning/sequence-and-graph-architectures/hopfield/energy-with-threshold-update.md)
+- [Convergence under a fair schedule](../../../../ComputerScience/machine-learning/sequence-and-graph-architectures/hopfield/exists-stable-tail.md)
 
 ## Expansion
 

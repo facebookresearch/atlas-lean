@@ -19,7 +19,7 @@ for every periodic sequence, where $h_1, \dots, h_m$ are the $n$-histories it pr
 
 ## Proof depends on
 
-- [Average-reward optimality equation](../../../../../ComputerScience/heuristic-search-and-planning/markov-decision-processes/average-reward-optimality-equation.md)
+- [Average-reward optimality equation](../../../../../ComputerScience/artificial-intelligence/planning-and-decision-making/markov-decision-processes/part-01/average-reward-optimality-equation.md)
 
 ## Proof sketch
 

@@ -1,0 +1,16 @@
+# Part 4 of 4
+
+- [Adversarial ε-return mixing time in a fixed-sum stochastic game](return-mixing-time.md)
+- [Running time and memory of LSVI-UCB](run-t-spec.md)
+- [LSVI-UCB with operation counts](run-t.md)
+- [Rewards of a linear MDP with features in the probability simplex](simplex-reward-mem-icc.md)
+- [Ridge estimates and optimistic values in the sweep of LSVI-UCB](sweep-spec.md)
+- [T-step discounted return of a policy in a Markov decision process](truncated-discounted-value.md)
+- [Value of an agent policy in a fixed-sum stochastic game](value.md)
+- [Weights of LSVI-UCB](weight.md)
+- [Witness rank of a class of models of a contextual decision process](witness-rank.md)
+- [Witnessed model misfit as a one-sided discrepancy between two joint laws](witnessed-misfit-eq-i-sup-joint-law.md)
+- [Witnessed model misfit for all test functions bounded by one](witnessed-misfit-eq-integral-total-varia.md)
+- [Witnessed model misfit is at most the average of per-context suprema](witnessed-misfit-le-avg-per-context-misf.md)
+- [Under Bellman domination the witness rank is a minimum over a nonempty set](witnessed-misfit-mem-witness-matrices.md)
+- [Witnessed model misfit in a contextual decision process](witnessed-misfit.md)

@@ -32,7 +32,7 @@ $\tau(k, Z) = \sum_{S \in Z} \bigl(1 - \frac{1}{\lambda_{D_k, S}}\bigr)$ for the
 
 ## Depends on
 
-- [Counterfactual probability given evidence](../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/structural-causal-models-and-counterfactuals/cf-prob.md)
+- [Counterfactual probability given evidence](../../../../../ComputerScience/machine-learning/causal-inference/structural-causal-models-and-counterfactuals/cf-prob.md)
 
 ## Expansion
 

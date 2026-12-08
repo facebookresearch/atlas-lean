@@ -14,12 +14,12 @@ Write $a_j$ as its level-$0$ approximation plus differences of consecutive appro
 
 ## Depends on
 
-- [Massart's finite-class lemma](../../../machine-learning/generalization-bounds-and-concentration/rademacher-complexity/rademacher-complexity-le-of-finite.md)
-- [Exponential moment of a Rademacher sum](../../../machine-learning/generalization-bounds-and-concentration/rademacher-complexity/average-exp-sign-corr-le.md)
+- [Massart's finite-class lemma](../../../machine-learning/generalization-and-concentration-bounds/rademacher-complexity/rademacher-complexity-le-of-finite.md)
+- [Exponential moment of a Rademacher sum](../../../machine-learning/generalization-and-concentration-bounds/rademacher-complexity/average-exp-sign-corr-le.md)
 
 ## Proof depends on
 
-- [Massart's finite-class lemma](../../../machine-learning/generalization-bounds-and-concentration/rademacher-complexity/rademacher-complexity-le-of-finite.md)
+- [Massart's finite-class lemma](../../../machine-learning/generalization-and-concentration-bounds/rademacher-complexity/rademacher-complexity-le-of-finite.md)
 
 ## Sources
 

@@ -1,16 +1,17 @@
 # Identifiability of causal quantities
 
-## Identified functionals
-
-- [Identified functionals on a class of models](identified-on.md)
-- [A functional of the observations is identified](of-eq-comp.md)
-- [An identified functional factors through the observations](exists-eq-comp.md)
-
-## Back-door and front-door identification
-
-- [Back-door criterion](backdoor-criterion.md)
 - [Class of models satisfying the back-door criterion](backdoor-class.md)
-- [Front-door criterion](frontdoor-criterion.md)
+- [Back-door criterion](backdoor-criterion.md)
+- [An identified functional factors through the observations](exists-eq-comp.md)
 - [Class of models satisfying the front-door criterion](frontdoor-class.md)
+- [Front-door criterion](frontdoor-criterion.md)
+- [Complete efficient criteria for generic identifiability of linear structural equation models](generic-identifiability-of-linear-structural-equation-models.md)
 - [Back-door identification](identified-on-backdoor-class.md)
 - [Front-door identification](identified-on-frontdoor-class.md)
+- [Identified functionals on a class of models](identified-on.md)
+- [Instrumental inequality and Balke-Pearl bounds](instrumental-inequality-and-balke-pearl-bounds.md)
+- [A functional of the observations is identified](of-eq-comp.md)
+- [Probabilities of causation and their bounds](probabilities-of-causation-and-their-bounds.md)
+- [Sequential exchangeability and the g-formula](sequential-exchangeability-and-the-g-formula.md)
+- [Soundness of the ID algorithm](soundness-of-the-id-algorithm.md)
+- [Transportability via S-admissible sets](transportability-via-s-admissible-sets.md)

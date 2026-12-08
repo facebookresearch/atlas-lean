@@ -19,7 +19,7 @@ One forward–backward pass of the null model therefore yields the statistic for
 ## Proof depends on
 
 - [Forward-backward smoothing is a joint-to-likelihood ratio](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/smoothed-eq.md)
-- [Bayes' rule for discrete observations](../../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/posterior-eq-bayes-posterior.md): $\Pr(y \mid x_c) = \Pr(y)\Pr(x_c \mid y)/\pi(x_c)$
+- [Bayes' rule for discrete observations](../../../../../../ComputerScience/machine-learning/bayesian-inference-and-em/bayes-rule/posterior-eq-bayes-posterior.md): $\Pr(y \mid x_c) = \Pr(y)\Pr(x_c \mid y)/\pi(x_c)$
 
 ## Expansion
 

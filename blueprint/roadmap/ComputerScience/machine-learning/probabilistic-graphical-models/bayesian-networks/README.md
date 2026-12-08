@@ -61,7 +61,7 @@
 - [Gaussian graphical models](../../../../Probability/linear-models-multivariate/gaussian-graphical-models/README.md):
   the undirected, Gaussian counterpart, where conditional independence is read off the zeros of
   the precision matrix.
-- [Causal Bayesian networks](../causal-bayesian-networks/README.md): the same networks read
+- [Causal Bayesian networks](../../causal-inference/causal-bayesian-networks/README.md): the same networks read
   causally, with interventions.
 
 - [Conditional independence given the Markov blanket](cond-indep-markov-blanket.md)

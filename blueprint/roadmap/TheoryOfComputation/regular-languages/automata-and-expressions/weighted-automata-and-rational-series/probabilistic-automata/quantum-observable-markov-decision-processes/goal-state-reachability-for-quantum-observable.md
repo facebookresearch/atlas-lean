@@ -12,7 +12,7 @@ Since QOMDPs contain POMDPs, the policy existence problem with infinite horizon 
 
 ## Depends on
 
-- [Finite POMDPs](../../../../../../ComputerScience/heuristic-search-and-planning/partially-observable-planning/finite-pomdps.md)
+- [Finite POMDPs](../../../../../../ComputerScience/artificial-intelligence/planning-and-decision-making/partially-observable-planning/finite-pomdps.md)
 - [Decidability by multi-stack machines](../../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

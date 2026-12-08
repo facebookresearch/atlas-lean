@@ -21,13 +21,13 @@ Moreover, if the E-step is exact ($q^{(t+1)} = p(\cdot \mid y; \theta^{(t)})$), 
 
 - [Hierarchical Gaussian generative model for cortical predictive coding](hierarchical-gaussian-generative-model.md)
 - [Variational free energy as an upper bound on surprise](../../../../neural-fields-rate-networks-and-oscillators/neural-circuits-dynamics-and-computation/free-energy-principle/variational-free-energy-bound-on-surprise.md)
-- [The evidence lower bound](../../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/elbo-le-log-lik.md)
+- [The evidence lower bound](../../../../../../ComputerScience/machine-learning/bayesian-inference-and-em/expectation-maximization-algorithm/elbo-le-log-lik.md)
 
 ## Proof depends on
 
 - [Hierarchical Gaussian generative model for cortical predictive coding](hierarchical-gaussian-generative-model.md)
 - [Variational free energy as an upper bound on surprise](../../../../neural-fields-rate-networks-and-oscillators/neural-circuits-dynamics-and-computation/free-energy-principle/variational-free-energy-bound-on-surprise.md)
-- [The evidence lower bound](../../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/elbo-le-log-lik.md)
+- [The evidence lower bound](../../../../../../ComputerScience/machine-learning/bayesian-inference-and-em/expectation-maximization-algorithm/elbo-le-log-lik.md)
 
 ## Sources
 

@@ -55,7 +55,7 @@ The discretized-SMC application requires its own model and state/weight correspo
 
 ## Related topics
 
-- [Gibbs sampling leaves the target stationary](../../bayesian-inference-and-sampling/markov-chain-monte-carlo/invariant-gibbs-kernel.md): the full-support coordinate case.
+- [Gibbs sampling leaves the target stationary](../../monte-carlo-and-variational-inference/markov-chain-monte-carlo/invariant-gibbs-kernel.md): the full-support coordinate case.
 - [Posterior decoding](posterior-path.md): a different operation, maximizing each smoothed marginal rather than sampling a joint path.
 
 ## Sources

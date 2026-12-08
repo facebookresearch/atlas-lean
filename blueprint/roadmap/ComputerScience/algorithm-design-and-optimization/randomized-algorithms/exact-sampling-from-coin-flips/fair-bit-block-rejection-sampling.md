@@ -14,7 +14,7 @@ Blocks are independent, so the number of rejected blocks is geometric with param
 
 - [Discrete distribution generating (DDG) tree](ddg-tree.md)
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
-- [Rejection sampling outputs the target law](../../../machine-learning/bayesian-inference-and-sampling/rejection-sampling/tsum-rejections-mul-trial.md)
+- [Rejection sampling outputs the target law](../../../machine-learning/monte-carlo-and-variational-inference/rejection-sampling/tsum-rejections-mul-trial.md)
 
 ## Proof depends on
 

@@ -27,7 +27,7 @@ Then, as $N\to\infty$ with $d$ fixed, the posterior $p(\beta\mid\mathbf x,\mathb
 
 ## Proof depends on
 
-- [The back-door adjustment](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/backdoor-adjustment.md)
+- [The back-door adjustment](../../../../../../ComputerScience/machine-learning/causal-inference/causal-bayesian-networks/backdoor-adjustment.md)
 
 ## Expansion
 

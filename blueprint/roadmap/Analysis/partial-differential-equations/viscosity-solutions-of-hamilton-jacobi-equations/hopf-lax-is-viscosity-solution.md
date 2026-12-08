@@ -20,7 +20,7 @@ Calder's sketch.
 - [Fenchel conjugate](../../convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md):
   $L$ is the convex conjugate of $H$, and $H = L^*$ by the Fenchel–Moreau theorem; here both are
   real valued, so the statement writes the supremum directly.
-- [Linear quadratic regulator](../../../ComputerScience/machine-learning/reinforcement-learning/linear-quadratic-regulator/README.md):
+- [Linear quadratic regulator](../../../ComputerScience/machine-learning/mdp-policy-gradient-and-td-learning/linear-quadratic-regulator/README.md):
   dynamic programming in discrete time, where the Riccati recursion plays the role of the
   Hamilton–Jacobi–Bellman equation for quadratic value functions.
 - [Kantorovich duality](../../../MeasureTheory/optimal-transport/kantorovich-duality/README.md):

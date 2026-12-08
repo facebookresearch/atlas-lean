@@ -15,7 +15,7 @@ Start from a query lower bound for an End-of-Line-type search problem and lift i
 
 ## Proof depends on
 
-- [Swap regret polylogarithmic in the number of actions](../../../../ComputerScience/machine-learning/online-learning-and-boosting/fast-swap-regret-and-correlated-equilibria/polylog-rounds-swap-regret.md)
+- [Swap regret polylogarithmic in the number of actions](../../../../ComputerScience/machine-learning/online-learning-and-regret/fast-swap-regret-and-correlated-equilibria/polylog-rounds-swap-regret.md)
 
 ## Sources
 

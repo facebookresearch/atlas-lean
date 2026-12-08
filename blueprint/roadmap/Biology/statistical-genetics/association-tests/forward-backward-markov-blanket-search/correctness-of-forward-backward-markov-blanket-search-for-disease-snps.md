@@ -9,7 +9,7 @@ Let $V$ be a finite set of discrete variables (SNP genotypes and a disease statu
 
 ## Depends on
 
-- [d-separation](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/dseparated.md)
+- [d-separation](../../../../ComputerScience/machine-learning/causal-inference/causal-bayesian-networks/dseparated.md)
 - [Markov Blanket](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/bayesian-networks/markov-blanket.md)
 
 ## Proof depends on

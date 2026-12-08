@@ -25,6 +25,6 @@ Regression with a zero-mean Gaussian-process prior $f \sim \mathrm{GP}(0, k)$ an
 ## Related topics
 
 - [Gaussian conditioning](../../../../Probability/distributions/continuous/gaussian-conditioning/README.md): the Schur-complement formula behind the posterior and the linear-Gaussian marginal behind the evidence.
-- [Bayesian linear regression](../../bayesian-inference-and-sampling/bayesian-linear-regression/README.md): the weight-space view: a linear model with a Gaussian prior on its weights is a Gaussian process (Rasmussen and Ghahramani 2001, Section 2), and its evidence is again a Gaussian marginal density of the data.
+- [Bayesian linear regression](../../bayesian-inference-and-em/bayesian-linear-regression/README.md): the weight-space view: a linear model with a Gaussian prior on its weights is a Gaussian process (Rasmussen and Ghahramani 2001, Section 2), and its evidence is again a Gaussian marginal density of the data.
 - [Multivariate normal distribution](../../../../Probability/distributions/continuous/multivariate-normal-distribution/README.md): the density formula used for the marginal likelihood.
 - [Bayesian inverse problems](../../../../Probability/bayesian-statistics/bayesian-inverse-problems/README.md): Gaussian-process regression is the linear case of a Bayesian inverse problem; for nonlinear forward maps the posterior is a reweighting of the Gaussian prior that is no longer Gaussian.

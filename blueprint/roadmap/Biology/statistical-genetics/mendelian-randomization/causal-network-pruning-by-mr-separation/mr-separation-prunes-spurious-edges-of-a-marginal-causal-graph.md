@@ -10,7 +10,7 @@ Candidate separating sets are all nodes on open paths from $X_i$ to $X_j$, a min
 
 ## Depends on
 
-- [d-separation](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/dseparated.md)
+- [d-separation](../../../../ComputerScience/machine-learning/causal-inference/causal-bayesian-networks/dseparated.md)
 
 ## Expansion
 

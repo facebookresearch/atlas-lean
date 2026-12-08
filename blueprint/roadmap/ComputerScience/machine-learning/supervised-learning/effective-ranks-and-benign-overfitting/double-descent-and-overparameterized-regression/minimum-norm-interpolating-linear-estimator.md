@@ -19,14 +19,14 @@ $$
 ## Depends on
 
 - [Ridge estimate](../../least-squares-ridge-and-lasso-regression/ridge-estimate.md)
-- [An interpolant in the span of the data has minimum norm](../../implicit-regularization-of-sgd-in-linear-models/norm-le-of-mem-span-of-interpolates.md)
+- [An interpolant in the span of the data has minimum norm](../../../deep-learning-foundations-and-training/implicit-regularization-of-sgd-in-linear-models/norm-le-of-mem-span-of-interpolates.md)
 
 ## Proof depends on
 
 - [Ridge estimate](../../least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 - [Closed form of ridge regression](../../least-squares-ridge-and-lasso-regression/ridge-le-ridge-estimate.md)
 - [Closed-form solution of the normal equations](../../least-squares-ridge-and-lasso-regression/normal-inv.md)
-- [An interpolant in the span of the data has minimum norm](../../implicit-regularization-of-sgd-in-linear-models/norm-le-of-mem-span-of-interpolates.md)
+- [An interpolant in the span of the data has minimum norm](../../../deep-learning-foundations-and-training/implicit-regularization-of-sgd-in-linear-models/norm-le-of-mem-span-of-interpolates.md)
 
 ## Sources
 

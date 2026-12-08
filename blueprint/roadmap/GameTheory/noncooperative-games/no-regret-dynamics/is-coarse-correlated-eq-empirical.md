@@ -14,7 +14,7 @@ the product distributions played in each round, of which this is the determinist
 
 ## Background
 
-- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/README.md): background, if every player runs Hedge the hypothesis holds with
+- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-regret/hedge-algorithm/README.md): background, if every player runs Hedge the hypothesis holds with
   $\varepsilon \to 0$ as $T \to \infty$.
 
 ## Sources

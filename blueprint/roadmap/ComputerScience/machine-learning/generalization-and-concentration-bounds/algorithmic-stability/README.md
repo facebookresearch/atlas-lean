@@ -1,0 +1,27 @@
+# Algorithmic stability
+
+An algorithm is uniformly stable if replacing one example of its training sample changes the loss of its output at every test example by at most $\varepsilon$. Uniform stability bounds the expected generalization gap by $\varepsilon$, with no reference to the size or complexity of the class of predictors the algorithm may output (Bousquet and Elisseeff 2002; Hardt, Recht and Singer 2016, Theorem 2.2). The proof is an exchange argument: replacing a training example by a fresh one does not change the law of the sample. The generalization bound below is stated for a bounded, jointly measurable loss.
+
+- [Sharp Generalization of Uniformly Stable Algorithms](sharp-generalization-of-uniformly-stable-algorithms/README.md)
+- [Uniform stability implies generalization in expectation](abs-integral-empirical-risk-sub-risk-le.md)
+- [Generalization of SGM in expectation](abs-integral-empirical-risk-sub-risk-sgm.md)
+- [Deletion stability bounds replacement stability](deletion-stability-bounds-replacement-stability.md)
+- [Expected generalization gap equals replace-one stability term](expected-generalization-gap-equals-replace-one-stability-ter.md)
+- [Feldman–Vondrák high-probability generalization bound](feldman-vondrak-high-probability-general.md)
+- [Random selection rule](index-measure.md)
+- [Uniform stability of SGM for convex, smooth, Lipschitz losses](integral-abs-sgm-output-sub-le.md)
+- [Is Deletion Stable](is-deletion-stable.md)
+- [SGM is uniformly stable](is-uniformly-stable-sgm.md)
+- [Uniform stability](is-uniformly-stable.md)
+- [Leave One Out Risk](leave-one-out-risk.md)
+- [Replace-one sampling preserves the law of an i.i.d. sample](map-update-prod-pi.md)
+- [Coupled distance of SGM along a fixed index sequence](norm-sgm-iterate-sub-le.md)
+- [SGM moves at most $L \sum_t \alpha_t$ from its start](norm-sgm-iterate-sub-start-le.md)
+- [Growth recursion for two bounded updates](norm-sub-le-min-mul-add-two-mul.md)
+- [On-average replace-one stability](on-average-replace-one-stability.md)
+- [Algorithmic stability](one-sub-le-measure-real-risk-le-div.md)
+- [Iterates of the stochastic gradient method](sgm-iterate.md)
+- [Output of the stochastic gradient method](sgm-output.md)
+- [Stability of regularized loss minimization](stability-of-regularized-loss-minimization.md)
+- [Dataset swap identity](swap-identity.md)
+- [Uniform stability implies high-probability generalization](uniform-stability-implies-high-probability-generalization.md)

@@ -25,8 +25,8 @@ For smooth losses, noisy SGD (one or a few passes) is uniformly stable with para
 ## Proof depends on
 
 - [Optimal excess empirical risk for private convex empirical risk minimization](private-erm-optimal-rates.md)
-- [SGM is uniformly stable](../../../../machine-learning/generalization-bounds-and-concentration/algorithmic-stability/is-uniformly-stable-sgm.md)
-- [Uniform stability](../../../../machine-learning/generalization-bounds-and-concentration/algorithmic-stability/is-uniformly-stable.md)
+- [SGM is uniformly stable](../../../../machine-learning/generalization-and-concentration-bounds/algorithmic-stability/is-uniformly-stable-sgm.md)
+- [Uniform stability](../../../../machine-learning/generalization-and-concentration-bounds/algorithmic-stability/is-uniformly-stable.md)
 
 ## Sources
 

@@ -14,7 +14,7 @@ i.e. the length never exceeds $2 - 2\,\mathrm{ST}$, and some data-generating pro
 
 ## Depends on
 
-- [Instrumental inequality and Balke-Pearl bounds](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/instrumental-inequality-and-balke-pearl-bounds.md)
+- [Instrumental inequality and Balke-Pearl bounds](../../../../ComputerScience/machine-learning/causal-inference/identifiability-of-causal-quantities/instrumental-inequality-and-balke-pearl-bounds.md)
 
 ## Expansion
 

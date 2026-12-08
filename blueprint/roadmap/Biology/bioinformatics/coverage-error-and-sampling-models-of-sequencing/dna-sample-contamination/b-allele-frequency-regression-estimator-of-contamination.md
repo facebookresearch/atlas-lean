@@ -28,7 +28,7 @@ At an $AA$ marker the contaminant contributes on average $p_B$ copies of $B$ per
 
 ## Proof depends on
 
-- [Bayes' rule for discrete observations](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/posterior-eq-bayes-posterior.md)
+- [Bayes' rule for discrete observations](../../../../ComputerScience/machine-learning/bayesian-inference-and-em/bayes-rule/posterior-eq-bayes-posterior.md)
 
 ## Sources
 

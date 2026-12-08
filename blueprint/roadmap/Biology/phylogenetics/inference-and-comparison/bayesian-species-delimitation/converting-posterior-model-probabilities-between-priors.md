@@ -12,7 +12,7 @@ so the posterior under $\pi'$ is recovered from the posterior under $\pi$ by $\m
 
 ## Depends on
 
-- [Bayes' rule for countably many hypotheses](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/bayes-posterior-apply-singleton.md)
+- [Bayes' rule for countably many hypotheses](../../../../ComputerScience/machine-learning/bayesian-inference-and-em/bayes-rule/bayes-posterior-apply-singleton.md)
 
 ## Expansion
 

@@ -17,7 +17,7 @@ $$\pi(\vartheta \mid C(t^*) \in A) = \frac{\pi(\vartheta)\, P_\vartheta(C(t^*) \
 
 ## Proof depends on
 
-- [Rejection ABC returns the tolerance-conditioned posterior](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/rejection-sampling/abc-rejection-target-law-and-zero-tolerance-disc.md)
+- [Rejection ABC returns the tolerance-conditioned posterior](../../../../ComputerScience/machine-learning/monte-carlo-and-variational-inference/rejection-sampling/abc-rejection-target-law-and-zero-tolerance-disc.md)
 
 ## Proof sketch
 
