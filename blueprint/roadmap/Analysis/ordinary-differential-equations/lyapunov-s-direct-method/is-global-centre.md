@@ -1,4 +1,5 @@
 # Is Global Centre
 
-A global centre is stable in both time directions and every other point lies on a
-nonconstant periodic orbit.
+`e` is a global centre of `f` in `D`: `IsStable f D e` and `IsStable (fun q => -f q) D e`,
+and every `q ∈ D` with `q ≠ e` is the initial point `γ 0` of a periodic orbit `γ` of `f` in `D`
+(`IsPeriodicOrbit f D γ`).

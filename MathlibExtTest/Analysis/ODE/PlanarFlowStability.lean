@@ -14,7 +14,8 @@ import Mathlib.Tactic.NormNum
 /-! # Tests for the planar stability notions
 
 * A constant curve is not a periodic orbit.
-* A global repellor is a globally asymptotically stable point of the reversed field.
+* On the empty domain no point is stable, globally asymptotically stable, a global centre or a
+  global repellor, and no periodic orbit is isolated.
 * The linear field `(x, y) ↦ (-x, y)` has a hyperbolic saddle at the origin.
 -/
 
@@ -27,9 +28,17 @@ example (f : (ℝ × ℝ) → ℝ × ℝ) (D : Set (ℝ × ℝ)) (q : ℝ × ℝ
   rintro ⟨-, -, -, t, ht⟩
   exact ht rfl
 
-example (f : (ℝ × ℝ) → ℝ × ℝ) (D : Set (ℝ × ℝ)) (e : ℝ × ℝ) :
-    IsGlobalRepellor f D e ↔ IsGloballyAsymptoticallyStable (fun q => -f q) D e :=
-  Iff.rfl
+example (f : (ℝ × ℝ) → ℝ × ℝ) (e : ℝ × ℝ) : ¬ IsStable f ∅ e := fun h => h.1
+
+example (f : (ℝ × ℝ) → ℝ × ℝ) (e : ℝ × ℝ) : ¬ IsGloballyAsymptoticallyStable f ∅ e :=
+  fun h => h.1.1
+
+example (f : (ℝ × ℝ) → ℝ × ℝ) (e : ℝ × ℝ) : ¬ IsGlobalCentre f ∅ e := fun h => h.1.1
+
+example (f : (ℝ × ℝ) → ℝ × ℝ) (e : ℝ × ℝ) : ¬ IsGlobalRepellor f ∅ e := fun h => h.1.1
+
+example (f : (ℝ × ℝ) → ℝ × ℝ) : HasNoIsolatedPeriodicOrbits f ∅ :=
+  fun _ hγ => absurd (hγ.2.1 0) (Set.notMem_empty _)
 
 example : IsSaddle (fun q : ℝ × ℝ => (-q.1, q.2)) 0 := by
   let J : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=

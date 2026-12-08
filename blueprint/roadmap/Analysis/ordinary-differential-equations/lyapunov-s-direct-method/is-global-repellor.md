@@ -1,3 +1,4 @@
 # Is Global Repellor
 
-A global repellor is globally asymptotically stable after reversing time.
+`e` is a global repellor of `f` in `D`: it is globally asymptotically stable in `D` for the
+reversed field, `IsGloballyAsymptoticallyStable (fun q => -f q) D e`.
