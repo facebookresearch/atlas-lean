@@ -29256,6 +29256,7 @@
   "WantedExt/Physics/LeapfrogDispersionWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Numerical integration of oscillators"},
   "WantedExt/Physics/LiouvilleHamiltonianFlowWanted": {"to": "Physics/classical-mechanics", "title": "Hamiltonian and Lagrangian mechanics"},
   "WantedExt/Physics/LuminosityDistanceWanted": {"to": "Physics/astrophysics", "title": "Radiation and observation"},
+  "WantedExt/Physics/MachConeWanted": {"to": "Physics/waves-and-acoustics", "title": "Sound in gases"},
   "WantedExt/Physics/NoetherPointSymmetryWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Noether symmetries and conservation"},
   "WantedExt/Physics/NonParalyzableDeadTimeWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
   "WantedExt/Physics/OneLoopBetaCoefficientWanted": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
