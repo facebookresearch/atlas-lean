@@ -1,24 +1,36 @@
 # Inhomogeneous Poisson processes by a deterministic time change
 
-Let $N$ be a [Poisson process](is-poisson-process.md) of rate $1$, let $\lambda : [0, \infty) \to [0, \infty)$ be locally integrable and let $\Lambda(t) = \int_0^t \lambda(u)\, du$. Then
-$M_t = N_{\Lambda(t)}$ has $M_0 = 0$ almost surely, almost surely nondecreasing paths, independent increments over consecutive intervals, and
+Let $N$ be a rate-one Poisson process. For a nonnegative locally integrable function $\lambda$ on $[0,\infty)$, put $\Lambda(t)=\int_0^t\lambda(u)\,du$ and $M_t=N_{\Lambda(t)}$. Then $M_0=0$ almost surely, the paths of $M$ are almost surely nondecreasing, and its consecutive increments are independent, with
 
-$$M_t - M_s \sim \mathrm{Poisson}\bigl(\Lambda(t) - \Lambda(s)\bigr) \qquad (0 \le s \le t),$$
+$$
+M_t-M_s\sim\operatorname{Poisson}\bigl(\Lambda(t)-\Lambda(s)\bigr),\qquad 0\le s\le t.
+$$
 
-because $\Lambda$ is continuous and nondecreasing, so consecutive intervals $[s_i, s_{i+1}]$ are mapped to consecutive intervals
-$[\Lambda(s_i), \Lambda(s_{i+1})]$, on which the increments of $N$ are independent and Poisson by the definition of a Poisson process of rate $1$ (a degenerate
-interval with $\Lambda(s_i) = \Lambda(s_{i+1})$ gives the increment $0$, which has the law $\mathrm{Poisson}(0)$). So $M$ is the inhomogeneous Poisson process with
-intensity $\lambda$. A constant $\lambda \equiv r$ gives the Poisson process of rate $r$; a piecewise-constant $\lambda$, as for a population
-bottleneck, gives Poisson increments with means $\sum_k \lambda_k |I_k \cap [s, t]|$.
+These are the counting-process properties of an inhomogeneous Poisson process of intensity $\lambda$.
 
 ## Depends on
 
 - [Poisson process](is-poisson-process.md)
 
-## Related topics
+## Proof
 
-- [Independent Poisson increments of the counting process](has-law-count-increments.md)
+Last–Penrose, §3.1, Definition 3.1, gives Poisson counts with parameter $\nu(B)$ for measurable sets $B$, and independent counts on pairwise disjoint sets. Here $\nu(du)=\lambda(u)\,du$, so the parameter on $(s,t]$ is $\Lambda(t)-\Lambda(s)$.
+
+In the arrival-time construction, the generalized inverse in Last–Penrose is
+
+$$
+g(u)=\inf\{v\ge0:\Lambda(v)\ge u\},\qquad \inf\varnothing=+\infty,\quad u>0.
+$$
+
+In the proof of Proposition A.31 (p. 258), Last–Penrose use the equivalence $g(u)\le t$ if and only if $u\le\Lambda(t)$. In Proposition 7.3, equation (7.6), they retain exactly the arrivals with $g(u)<\infty$.
+
+## Background
+
+- [Independent Poisson increments of the counting process](has-law-count-increments.md) describes the homogeneous exponential-waiting-time construction.
+
+For constant intensity $\lambda\equiv r$, the increment mean is $r(t-s)$. If $\lambda$ is constant with value $\lambda_k$ on each interval $I_k$ of a piecewise-constant partition, it is $\sum_k\lambda_k\,|I_k\cap(s,t]|$, where $|\cdot|$ denotes length.
 
 ## Sources
 
-- J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993) (mapping theorem). The time change is derived above.
+- G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge University Press (2018), [author version of 21 August 2017](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf), §7.1, Proposition 7.3 and equations (7.5)–(7.6), pp. 60–61, with Theorem 5.1 (the mapping theorem), pp. 38–39. Apply that construction to the locally finite measure $\lambda(u)\,du$.
+- J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), Chapter 4, for homogeneous Poisson counts.
