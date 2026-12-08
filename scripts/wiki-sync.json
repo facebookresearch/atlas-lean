@@ -71308,6 +71308,7 @@
 "EinsteinKinematics.inverse_position": "f2f18022eba73887",
 "EinsteinKinematics.inverse_time": "d917b38b8d150ac0",
 "EinsteinKinematics.length_contraction": "6ba1dcaa3a3c4a85",
+"EinsteinKinematics.lorentzBoost_kinematics": "1166d82ebb066230",
 "EinsteinKinematics.rest_endpoint_position": "cd347f80d53b9507",
 "EinsteinKinematics.rest_rod_length": "5f27b079a89369ee",
 "EinsteinKinematics.simultaneity_iff": "2dbc9c17776dac41",
