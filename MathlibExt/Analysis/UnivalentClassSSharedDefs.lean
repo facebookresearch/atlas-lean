@@ -20,7 +20,8 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
-# The class `S` of normalized univalent functions (Hayman–Lingham Problems 6.9, 6.42, 6.78): definitions
+# Definitions for the class `S` of normalized univalent functions (Hayman–Lingham Problems 6.9,
+6.42, 6.78)
 
 The definitions that the statements of `WantedExt.Analysis.UnivalentClassSShared`, and of the wanted
 modules built on it, use, moved here unchanged so that their proofs can import them.

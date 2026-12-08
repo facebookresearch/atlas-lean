@@ -32,7 +32,7 @@ Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fi
 Edition (2019), arXiv:1809.07200, Problem 6.14. UnsolvedMath record UM-02306014 (`AMR-022-6014`),
 dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-The class `S` is `IsNormalizedUnivalent` (`MathlibExt.Analysis.UnivalentClassSSharedDefs`): holomorphic
+Class `S` is `IsNormalizedUnivalent` (`MathlibExt.Analysis.UnivalentClassSSharedDefs`): holomorphic
 and injective on the unit disc with `f 0 = 0` and `f' 0 = 1`; `a_n = f⁽ⁿ⁾(0)/n!` is `taylorCoeff`
 from the Problem 6.9 module (`WantedExt.Analysis.PolyaSchoenbergConvolutionAMR22Problem6009Wanted`).
 The target is the theorem of Pommerenke that the list's Update 6.14 records as the answer:
