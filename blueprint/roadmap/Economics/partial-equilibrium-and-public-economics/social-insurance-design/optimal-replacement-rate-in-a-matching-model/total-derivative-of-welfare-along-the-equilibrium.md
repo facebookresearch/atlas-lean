@@ -30,10 +30,10 @@ $$SW(\theta(\Delta U^* + h), \Delta U^* + h) - SW(\theta^*, \Delta U^*) = \big(\
 
 ## Sources
 
-- Camille Landais, Pascal Michaillat and Emmanuel Saez, "A Macroeconomic Approach to Optimal Unemployment Insurance: Theory", *American Economic Journal: Economic Policy* 10(2) (2018), 152–181, <https://doi.org/10.1257/pol.20150088>, Section III, proof of Proposition 3 (the total derivative
+- Camille Landais, Pascal Michaillat and Emmanuel Saez, "A Macroeconomic Approach to Optimal Unemployment Insurance: Theory", *American Economic Journal: Economic Policy* 10(2) (2018), 152–181, <https://doi.org/10.1257/pol.20150088>, Section III, proof of Proposition 3, the total derivative:
 
-    $$dSW/d\Delta U = \partial SW/\partial\Delta U + (\partial SW/\partial\theta)(d\theta/d\Delta U)$$
+    $$dSW/d\Delta U = \partial SW/\partial\Delta U + (\partial SW/\partial\theta)(d\theta/d\Delta U).$$
 
-    ). The
+    The
     joint differentiability of $SW$ at the point is stated as a hypothesis.
     Source version: the authors' accepted version ("Article (Accepted version)", refereed), London School of Economics Research Online eprint 88304, <https://eprints.lse.ac.uk/88304/>; the section, proposition and equation locators above were read there.

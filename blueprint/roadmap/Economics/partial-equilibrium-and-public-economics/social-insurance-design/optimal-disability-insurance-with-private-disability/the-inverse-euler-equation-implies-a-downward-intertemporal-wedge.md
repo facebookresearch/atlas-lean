@@ -1,7 +1,6 @@
 # The inverse Euler equation implies a downward intertemporal wedge
 
-In the [disability insurance problem with private disability](disability-insurance-problem-with-private-disability.md), let $(c, l, x)$ solve the program (P) at an interior
-optimum with all consumptions positive, and let $t < T$ be a period with $0 < p_{t+1} < 1$. Then
+In the [disability insurance problem with private disability](disability-insurance-problem-with-private-disability.md), suppose $0 < p_s < 1$ for every period $s$ (left implicit in the source), let $(c, l, x)$ solve the program (P) with $l_s > 0$ for every $s$ and all consumptions positive, and let $t < T$. Then
 
 $$u'(c_t) < p_{t+1}\,u'(c_{t+1}) + (1 - p_{t+1})\,u'(x^{t+1}_{t+1}):$$
 
@@ -33,6 +32,6 @@ $p a + (1 - p) b > u'(c_t)$.
 
 ## Sources
 
-- Mikhail Golosov and Aleh Tsyvinski, "Designing Optimal Disability Insurance: A Case for Asset Testing", *Journal of Political Economy* 114(2) (2006), 257–279, <https://doi.org/10.1086/500549>, Section III, Corollary 1 (inequality (3)) and the inverse Euler equation of Proposition 1, part 2. Stated, as in the source, for an optimum of (P), assumed interior with positive consumptions; the source derives it from Proposition 1 by
+- Mikhail Golosov and Aleh Tsyvinski, "Designing Optimal Disability Insurance: A Case for Asset Testing", *Journal of Political Economy* 114(2) (2006), 257–279, <https://doi.org/10.1086/500549>, Section III, Corollary 1 (inequality (3)) and the inverse Euler equation of Proposition 1, part 2. Stated, as in the source, for an optimum of (P), assumed interior ($l_s > 0$ for every $s$) with positive consumptions and $0 < p_s < 1$ for every $s$ (the nondegeneracy of all $p_s$ is left implicit in the source); the source derives it from Proposition 1 by
   Jensen's inequality, and this page by the arithmetic-harmonic mean inequality.
   Version read: the publisher-typeset article (header "Journal of Political Economy, 2006, vol. 114, no. 2", from page 257).
