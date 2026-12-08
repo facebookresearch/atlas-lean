@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialMilnorAmplitudeFiniteTailTests.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "9567b70889947df0fa00f3c0d7487ae85c868aafd39be79c92c6e987b82bf477",
+      "rationale": "The actual non-ML F2 shift class remains nonzero under every finite-tail homotopy-limit map; the positive zero-differential family retains its sharp upper bound, unbounded nonzero lower cohomology and derived-limit bound after restriction."
+    }
+  ]
+}

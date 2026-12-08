@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorAmplitudeCofinal.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a7401ceef36fc5b1c6202394ba049054d22a0bd3ef9ff5694f84e5a6f8f1c55f",
+      "rationale": "Cofinal derived-limit and finite-tail homotopy-limit maps transport Milnor cohomological bounds and sharp criteria. Eventual stage bounds and the non-ML/unbounded-lower clients use the actual public maps, with no added coefficient-functor exactness or outcome isomorphism premise."
+    }
+  ]
+}
