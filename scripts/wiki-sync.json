@@ -193107,6 +193107,7 @@
 "WantedExt.Biology.PositionalInformationWanted.localGaussianErrorEntropy": "8391b718da6f6f84",
 "WantedExt.Biology.PositionalInformationWanted.marginalDensity": "fb273d68908cd8fe",
 "WantedExt.Biology.PositionalInformationWanted.positionalError": "5fb8af713294762e",
+"WantedExt.Biology.PositionalInformationWanted.positionalInformation_eq_densityIntegral": "bfe7583c62a96995",
 "WantedExt.Biology.PositionalInformationWanted.productMarginals": "5c4ef3b9f8d7027e",
 "WantedExt.Biology.PositiveDensityTrichotomyWanted.positiveDensity_trichotomy": "84e65692f5e75f30",
 "WantedExt.Biology.PosteriorCausalVariantCountWanted.associationCovariance": "eaec895d3586c9e9",
