@@ -10,7 +10,7 @@ $$\frac{dz}{dt} = \left(p + s e^{-\lambda t}\right) x - u z, \qquad z(0) = z_0,$
 
 with $p, s \ge 0$ and $p + s > 0$. Call a **bounce** a strict local minimum of $z$ at some time $b > 0$ followed by a strict local maximum at a later time $a > b$ (a transient rise that resolves on its own). Then $z$ has no bounce: there is a time $\tau^\ast \in [0,\infty]$ such that every strict local maximum of $z$ in $(0,\infty)$ lies in $(0, \tau^\ast]$ and every strict local minimum lies in $[\tau^\ast, \infty)$. The possible shapes of $z$ are therefore monotone, fall-then-rise, rise-then-fall, or rise-fall-rise, but never fall-rise-fall.
 
-This precise statement and its proof below are derived on this page; the source does not print them and argues the no-bounce claim only intuitively (see the last paragraph).
+The source gives an intuitive no-bounce argument; it does not state the precise separation or shape classification.
 
 ## Expansion
 
@@ -24,4 +24,4 @@ Proof prerequisites:
 
 ## Sources
 
-- Y. Yamamoto et al., "Tumour and immune cell dynamics explain the PSA bounce after prostate cancer brachytherapy", British Journal of Cancer (2016), <https://doi.org/10.1038/bjc.2016.171> (PMC4947697), Materials and methods, "Mathematical modelling" (Equations 1a and 3), Results, "Model fitting and parameter comparisons", and Discussion (the intuitive no-bounce argument; the precise theorem on this page is derived here, not printed in the source).
+- Y. Yamamoto et al., "Tumour and immune cell dynamics explain the PSA bounce after prostate cancer brachytherapy", British Journal of Cancer (2016), <https://doi.org/10.1038/bjc.2016.171> (PMC4947697), Materials and methods, "Mathematical modelling" (Equations 1a and 3), Results, "Model fitting and parameter comparisons", and Discussion (the intuitive no-bounce argument; the source does not state the precise separation or shape classification).
