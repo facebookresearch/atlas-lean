@@ -42,6 +42,16 @@ lemma differential_presentation_coe (n : ℕ) (q : (Fin n → W K A) →₀ A) :
       freeDifferentialDegree K A n q := by
   exact differentialToExterior_presentation K A n q
 
+lemma differential_smul_ιMulti_coe (n : ℕ) (a : A) (v : Fin n → W K A) :
+    (differential K A n (a • exteriorPower.ιMulti A n v) : E K A) =
+      ExteriorAlgebra.ι A (D K A a) * ExteriorAlgebra.ιMulti A n v +
+        a • tupleDifferential K A n v := by
+  have h := differential_presentation_coe K A n (Finsupp.single v a)
+  have hp : presentationForms K A n (Finsupp.single v a) = a • exteriorPower.ιMulti A n v :=
+    presentationForms_single K A n _ _
+  rw [hp, freeDifferentialDegree_single] at h
+  exact h
+
 lemma differentialToExterior_smul (n : ℕ) (a : A) (w : Forms K A n) :
     differentialToExterior K A n (a • w) =
       ExteriorAlgebra.ι A (D K A a) * (w : E K A) +
@@ -57,13 +67,7 @@ theorem differential_smul_differentials (n : ℕ) (r : A) (a : Fin n → A) :
     differential K A n (r • exteriorPower.ιMulti A n (fun i => D K A (a i))) =
       exteriorPower.ιMulti A (n + 1) (Fin.cons (D K A r) (fun i => D K A (a i))) := by
   apply Subtype.ext
-  have h := differential_presentation_coe K A n
-    (Finsupp.single (fun i => D K A (a i)) r)
-  have hp : presentationForms K A n (Finsupp.single (fun i => D K A (a i)) r) =
-      r • exteriorPower.ιMulti A n (fun i => D K A (a i)) :=
-    presentationForms_single K A n _ _
-  rw [hp, freeDifferentialDegree_single, tupleDifferential_differentials, smul_zero, add_zero] at h
-  rw [h]
+  rw [differential_smul_ιMulti_coe, tupleDifferential_differentials, smul_zero, add_zero]
   simp [ExteriorAlgebra.ιMulti_succ_apply, Matrix.vecTail]
 
 /-- A pure wedge of universal differentials in the original exterior power. -/
@@ -129,11 +133,8 @@ theorem differential_squared (n : ℕ) (w : Forms K A n) :
         (differential K A n (r • exteriorPower.ιMulti A n (fun i => D K A (a i)))) = 0
       rw [differential_smul_differentials]
       have hv : Fin.cons (D K A r) (fun i => D K A (a i)) =
-          (fun i : Fin (n + 1) => D K A ((Fin.cons r a : Fin (n + 1) → A) i)) := by
-        funext i
-        induction i using Fin.cases with
-        | zero => rfl
-        | succ i => rfl
+          (fun i : Fin (n + 1) => D K A ((Fin.cons r a : Fin (n + 1) → A) i)) :=
+        (Fin.comp_cons (D K A) r a).symm
       rw [hv]
       have hnext := differential_smul_differentials K A (n + 1) 1 (Fin.cons r a)
       rw [one_smul] at hnext
@@ -159,16 +160,6 @@ lemma wedge_smul_ιMulti (m n : ℕ) (a b : A)
   change (a • ExteriorAlgebra.ιMulti A m u) * (b • ExteriorAlgebra.ιMulti A n v) =
     (a * b) • ExteriorAlgebra.ιMulti A (m + n) (Fin.append u v)
   rw [smul_mul_assoc, mul_smul_comm, smul_smul, ExteriorAlgebra.ιMulti_mul_ιMulti]
-
-lemma differential_smul_ιMulti_coe (n : ℕ) (a : A) (v : Fin n → W K A) :
-    (differential K A n (a • exteriorPower.ιMulti A n v) : E K A) =
-      ExteriorAlgebra.ι A (D K A a) * ExteriorAlgebra.ιMulti A n v +
-        a • tupleDifferential K A n v := by
-  have h := differential_presentation_coe K A n (Finsupp.single v a)
-  have hp : presentationForms K A n (Finsupp.single v a) = a • exteriorPower.ιMulti A n v :=
-    presentationForms_single K A n _ _
-  rw [hp, freeDifferentialDegree_single] at h
-  exact h
 
 lemma differentialToExterior_smul_ιMulti (n : ℕ) (a : A) (v : Fin n → W K A) :
     differentialToExterior K A n (a • exteriorPower.ιMulti A n v) =
