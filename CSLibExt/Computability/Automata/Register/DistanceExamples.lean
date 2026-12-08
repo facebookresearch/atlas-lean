@@ -187,8 +187,8 @@ variable {S Atom : Type*}
 def kthLastRel (R : Atom → Atom → Prop) (k : ℕ) : Language (S × Atom) :=
   {w | ∃ u p v q, w = u ++ p :: (v ++ [q]) ∧ v.length + 2 = k ∧ R p.2 q.2}
 
-/-- **Example 5**: the words of length at least `k` whose `k`-th last atom equals the last atom.
--/
+/-- **Example 5**: for `k ≥ 2`, the words of length at least `k` whose `k`-th last atom equals the
+last atom (`kthLastRel (· = ·) k`, which is empty for `k ≤ 1`). -/
 def kthLastEqLast (k : ℕ) : Language (S × Atom) :=
   kthLastRel (· = ·) k
 
@@ -265,8 +265,8 @@ theorem kthLast_decomp_unique {u u' v v' : List (S × Atom)} {p p' q q' : S × A
   obtain ⟨rfl, rfl⟩ := List.append_singleton_inj.mp h₃
   exact ⟨rfl, rfl, rfl, rfl⟩
 
-/-- The complement of Example 5: the words of length less than `k`, and the longer words whose
-`k`-th last atom differs from the last atom. -/
+/-- For `k ≥ 2`, the complement of Example 5 consists of the words of length less than `k` together
+with the words of length at least `k` whose `k`-th last atom differs from the last atom. -/
 theorem compl_kthLastEqLast {k : ℕ} (hk : 2 ≤ k) :
     (kthLastEqLast k : Language (S × Atom))ᶜ =
       kthLastRel (· ≠ ·) k + shortWords k := by
@@ -472,12 +472,14 @@ theorem kthChainNRA_language {g : QFFormula Sig 1} {k : ℕ} (hk : 2 ≤ k)
   · rintro ⟨c, hr, hc⟩
     exact ⟨0, rfl, c, hr, hc⟩
 
-/-- **Example 5**: the chain automaton with guard `x = x₁` recognizes `kthLastEqLast k`. -/
+/-- **Example 5**: for `k ≥ 2`, the chain automaton with guard `x = x₁` recognizes
+`kthLastEqLast k`. -/
 theorem kthChainNRA_eq_language {k : ℕ} (hk : 2 ≤ k) :
     (kthChainNRA M S (regEqGuard Sig) k).language = (kthLastEqLast k : Language (S × Atom)) :=
   kthChainNRA_language hk fun _ _ => evalPartial_regEqGuard.trans eq_comm
 
-/-- The chain automaton with guard `x ≠ x₁` recognizes the long words of the complement. -/
+/-- For `k ≥ 2`, the chain automaton with guard `x ≠ x₁` recognizes `kthLastRel (· ≠ ·) k`, the
+words of length at least `k` whose `k`-th last atom differs from the last atom. -/
 theorem kthChainNRA_ne_language {k : ℕ} (hk : 2 ≤ k) :
     (kthChainNRA M S (regNeGuard Sig) k).language =
       (kthLastRel (· ≠ ·) k : Language (S × Atom)) :=
@@ -840,15 +842,14 @@ section Recognizability
 
 variable {Sig : ℕ → Type*} {Atom : Type*} {M : RelStructure Sig Atom} {S : Type*} [Finite S]
 
-/-- **Example 5**: for `k ≥ 2`, `kthLastEqLast k` is recognized by a one-register
-nondeterministic automaton with `k + 1` states. -/
+/-- **Example 5**: for `k ≥ 2`, `kthLastEqLast k` is recognized by a one-register nondeterministic
+automaton. -/
 theorem isOneNRARecognizable_kthLastEqLast {k : ℕ} (hk : 2 ≤ k) :
     IsOneNRARecognizable M (kthLastEqLast k : Language (S × Atom)) :=
   ⟨Fin (k + 1), inferInstance, kthChainNRA M S (regEqGuard Sig) k, kthChainNRA_eq_language hk⟩
 
-/-- **Example 5**: for `k ≥ 2`, the complement of `kthLastEqLast k` is recognized by a
-one-register nondeterministic automaton: the chain with guard `x ≠ x₁` plus a component for words
-of length less than `k`. -/
+/-- **Example 5**: for `k ≥ 2`, the complement of `kthLastEqLast k` is recognized by a one-register
+nondeterministic automaton. -/
 theorem isOneNRARecognizable_compl_kthLastEqLast {k : ℕ} (hk : 2 ≤ k) :
     IsOneNRARecognizable M (kthLastEqLast k : Language (S × Atom))ᶜ := by
   refine ⟨Fin (k + 1) ⊕ Fin k, inferInstance,

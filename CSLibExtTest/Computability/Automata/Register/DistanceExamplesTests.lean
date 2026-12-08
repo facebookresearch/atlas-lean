@@ -98,11 +98,11 @@ example :
   let r₂ : Fin 3 → Option ℕ := Config.update r₁ (some 1) 0
   let r₃ : Fin 3 → Option ℕ := Config.update r₂ (some 2) 7
   have h1 : A.Step (Config.init (0, false, false)) ((), 7) ⟨(1, false, false), r₁⟩ :=
-    ⟨_, mem_kthLastDRA_rules.mpr ⟨(), 0, false, Or.inl rfl⟩, rfl, rfl, rfl, QFFormula.evalPartial_top _ _,
-      rfl⟩
+    ⟨_, mem_kthLastDRA_rules.mpr ⟨(), 0, false, Or.inl rfl⟩, rfl, rfl, rfl,
+      QFFormula.evalPartial_top _ _, rfl⟩
   have h2 : A.Step ⟨(1, false, false), r₁⟩ ((), 0) ⟨(2, true, false), r₂⟩ :=
-    ⟨_, mem_kthLastDRA_rules.mpr ⟨(), 1, false, Or.inl rfl⟩, rfl, rfl, rfl, QFFormula.evalPartial_top _ _,
-      rfl⟩
+    ⟨_, mem_kthLastDRA_rules.mpr ⟨(), 1, false, Or.inl rfl⟩, rfl, rfl, rfl,
+      QFFormula.evalPartial_top _ _, rfl⟩
   have h3 : A.Step ⟨(2, true, false), r₂⟩ ((), 7) ⟨(0, true, true), r₃⟩ :=
     ⟨_, mem_kthLastDRA_rules.mpr ⟨(), 2, false, Or.inr (Or.inl rfl)⟩, rfl, rfl, rfl,
       evalPartial_regEqAt.mpr (by decide), rfl⟩
