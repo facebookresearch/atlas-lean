@@ -27615,6 +27615,7 @@
   "WantedExt/ComputerScience/AjtaiRelaxedBindingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
   "WantedExt/ComputerScience/ArithmeticRightShiftWanted": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
   "WantedExt/ComputerScience/AttackerKnowledgeWanted": {"to": "ComputerScience/computer-security", "title": "Declassification"},
+  "WantedExt/ComputerScience/AvailableExpressionsAnalysisWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "WantedExt/ComputerScience/BANLogicWanted": {"to": "ComputerScience/computer-security", "title": "Symbolic protocol analysis"},
   "WantedExt/ComputerScience/BM25TermWeightWanted": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
   "WantedExt/ComputerScience/BestResponseCalibrationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibration Distance and Sequential Calibration"},

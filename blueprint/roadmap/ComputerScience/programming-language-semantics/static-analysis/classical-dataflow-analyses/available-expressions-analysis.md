@@ -15,7 +15,9 @@ Write $\mathrm{exps}(E)$ for the nontrivial subexpressions of $E$, including $E$
 
 The right-hand sides are monotone, so the constraints have a least solution in this lattice, that is, the largest family of sets satisfying them, which is the result of the analysis. It is a forward *must* analysis: the computed sets may be too small but contain only expressions that are available whichever path reached the point. The expressions available before a node $v$ other than the entry are $\mathrm{JOIN}(v)$; before the entry none is available, although the intersection over its empty set of predecessors would be all of $\mathrm{Exps}$. Each transfer function has the gen/kill form $\ell \mapsto \mathit{gen}[v] \cup (\ell \setminus \mathit{kill}[v])$: for an assignment $X = E$, $\mathit{gen}[v] = \mathrm{exps}(E) \downarrow X$ and $\mathit{kill}[v]$ is the set of expressions containing $X$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Monotone frameworks and the work-list algorithm](../monotone-frameworks-and-the-worklist-algorithm.md)
 
