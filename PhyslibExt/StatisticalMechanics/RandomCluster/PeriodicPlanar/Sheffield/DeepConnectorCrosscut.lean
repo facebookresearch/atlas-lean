@@ -50,24 +50,21 @@ variable {V : Type*} [DecidableEq V] [Countable V]
 /-! ## A. Open walks and crosscuts -/
 
 omit [Countable V] in
-/-- A finite deep connector gives an open walk between two vertices just outside the half-plane,
-through a lower and an upper boundary vertex, otherwise inside the half-plane. See also
-`PeriodicPlaneEmbedding.finiteOpenExitedJoinedBoundaryArmEvent_openWalk`
-(`Sheffield.HalfPlaneCage`), the case `R = r`. -/
-lemma PeriodicPlaneEmbedding.finiteDeepOpenExitedJoinedBoundaryArmEvent_openWalk
+/-- For `r ≤ R`, a finite deep connector gives a lower boundary vertex `b` and an upper boundary
+vertex `u`, each joined by an open edge to a vertex outside the half-plane, together with an open
+walk from `b` to `u` all of whose vertices lie in the half-plane. -/
+private lemma PeriodicPlaneEmbedding.finiteDeepOpenExitedJoinedBoundaryArmEvent_boundaryOpenWalk
     (E : PeriodicPlaneEmbedding P) {omega : ConfigSpace (Sym2 V)}
     {r R c d : Real} {width : Nat} {L U : Finset V}
     (hrR : r ≤ R)
     (h : omega ∈
       E.finiteDeepOpenExitedJoinedBoundaryArmEvent r R c d width L U) :
     ∃ b ∈ E.lowerBoundaryRayVertices r c, ∃ z : V,
-      z ∉ E.rightHalfPlaneVertices r ∧
+      (P.openSubgraph omega).Adj b z ∧ z ∉ E.rightHalfPlaneVertices r ∧
     ∃ u ∈ E.upperBoundaryRayVertices r d, ∃ w : V,
-      w ∉ E.rightHalfPlaneVertices r ∧
-    ∃ q : (P.openSubgraph omega).Walk z w,
-      b ∈ q.support ∧ u ∈ q.support ∧
-      ∀ v ∈ q.support, v = z ∨ v = w ∨
-        v ∈ E.rightHalfPlaneVertices r := by
+      (P.openSubgraph omega).Adj u w ∧ w ∉ E.rightHalfPlaneVertices r ∧
+    ∃ p : (P.openSubgraph omega).Walk b u,
+      ∀ v ∈ p.support, v ∈ E.rightHalfPlaneVertices r := by
   rcases h.1.1 with
     ⟨x, hxL, hxInfinite, b, hb, _hbBoundary,
       z, hbz, hz, hbzOpen, hxb⟩
@@ -88,50 +85,49 @@ lemma PeriodicPlaneEmbedding.finiteDeepOpenExitedJoinedBoundaryArmEvent_openWalk
     P.connectedWithinSet_exists_openSubgraphWalk hyu
   obtain ⟨qxy, hqxy⟩ :=
     P.connectedWithinSet_exists_openSubgraphWalk hxy
-  have hbzAdj : (P.openSubgraph omega).Adj b z := ⟨hbz, hbzOpen⟩
-  have huwAdj : (P.openSubgraph omega).Adj u w := ⟨huw, huwOpen⟩
-  let left : (P.openSubgraph omega).Walk z x :=
-    qxb.reverse.cons hbzAdj.symm
-  let right : (P.openSubgraph omega).Walk y w :=
-    qyu.append
-      ((SimpleGraph.Walk.nil : (P.openSubgraph omega).Walk w w).cons huwAdj)
-  let q : (P.openSubgraph omega).Walk z w :=
-    (left.append qxy).append right
+  refine ⟨b, hb, z, ⟨hbz, hbzOpen⟩, hz, u, hu, w, ⟨huw, huwOpen⟩, hw,
+    (qxb.reverse.append qxy).append qyu, ?_⟩
+  intro v hv
+  simp only [SimpleGraph.Walk.mem_support_append_iff,
+    SimpleGraph.Walk.support_reverse] at hv
+  rcases hv with (hvLower | hvMiddle) | hvUpper
+  · exact hqxb v (by simpa using hvLower)
+  · exact hrR.trans
+      (E.rightHalfPlaneStripVertices_subset R width (hqxy v hvMiddle))
+  · exact hqyu v hvUpper
+
+omit [Countable V] in
+/-- A finite deep connector gives an open walk between two vertices just outside the half-plane,
+through a lower and an upper boundary vertex, otherwise inside the half-plane. See also
+`PeriodicPlaneEmbedding.finiteOpenExitedJoinedBoundaryArmEvent_openWalk`
+(`Sheffield.HalfPlaneCage`), the case `R = r`. -/
+lemma PeriodicPlaneEmbedding.finiteDeepOpenExitedJoinedBoundaryArmEvent_openWalk
+    (E : PeriodicPlaneEmbedding P) {omega : ConfigSpace (Sym2 V)}
+    {r R c d : Real} {width : Nat} {L U : Finset V}
+    (hrR : r ≤ R)
+    (h : omega ∈
+      E.finiteDeepOpenExitedJoinedBoundaryArmEvent r R c d width L U) :
+    ∃ b ∈ E.lowerBoundaryRayVertices r c, ∃ z : V,
+      z ∉ E.rightHalfPlaneVertices r ∧
+    ∃ u ∈ E.upperBoundaryRayVertices r d, ∃ w : V,
+      w ∉ E.rightHalfPlaneVertices r ∧
+    ∃ q : (P.openSubgraph omega).Walk z w,
+      b ∈ q.support ∧ u ∈ q.support ∧
+      ∀ v ∈ q.support, v = z ∨ v = w ∨
+        v ∈ E.rightHalfPlaneVertices r := by
+  obtain ⟨b, hb, z, hbz, hz, u, hu, w, huw, hw, p, hp⟩ :=
+    E.finiteDeepOpenExitedJoinedBoundaryArmEvent_boundaryOpenWalk hrR h
+  let q : (P.openSubgraph omega).Walk z w := (p.cons hbz.symm).concat huw
   refine ⟨b, hb, z, hz, u, hu, w, hw, q, ?_, ?_, ?_⟩
-  · have hbLeft : b ∈ left.support := by
-      dsimp only [left]
-      rw [SimpleGraph.Walk.support_cons,
-        SimpleGraph.Walk.support_reverse]
-      apply List.mem_cons_of_mem
-      simp
-    simp only [q, SimpleGraph.Walk.mem_support_append_iff]
-    exact Or.inl (Or.inl hbLeft)
-  · have huRight : u ∈ right.support := by
-      simp only [right, SimpleGraph.Walk.mem_support_append_iff]
-      exact Or.inl qyu.end_mem_support
-    simp only [q, SimpleGraph.Walk.mem_support_append_iff]
-    exact Or.inr huRight
+  · simp [q]
+  · simp [q]
   · intro v hv
-    simp only [q, SimpleGraph.Walk.mem_support_append_iff] at hv
-    rcases hv with (hv | hv) | hv
-    · dsimp only [left] at hv
-      rw [SimpleGraph.Walk.support_cons,
-        SimpleGraph.Walk.support_reverse] at hv
-      rcases List.mem_cons.mp hv with rfl | hv
-      · exact Or.inl rfl
-      · exact Or.inr (Or.inr (hqxb v (by simpa using hv)))
-    · exact Or.inr (Or.inr (hrR.trans
-        (E.rightHalfPlaneStripVertices_subset R width (hqxy v hv))))
-    · simp only [right, SimpleGraph.Walk.mem_support_append_iff] at hv
-      rcases hv with hv | hv
-      · exact Or.inr (Or.inr (hqyu v hv))
-      · rw [SimpleGraph.Walk.support_cons,
-          SimpleGraph.Walk.support_nil] at hv
-        simp only [List.mem_cons] at hv
-        rcases hv with hv | hv
-        · exact Or.inr (Or.inr (hv.symm ▸ hu.1.1))
-        · have hvw : v = w := by simpa using hv
-          exact Or.inr (Or.inl hvw)
+    simp only [q, SimpleGraph.Walk.support_concat, SimpleGraph.Walk.support_cons,
+      List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with (rfl | hv) | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inr (hp v hv))
+    · exact Or.inr (Or.inl rfl)
 
 omit [Countable V] in
 /-- A finite deep connector gives a simple open path in the half-plane from a lower to an upper
@@ -151,15 +147,8 @@ lemma PeriodicPlaneEmbedding.finiteDeepOpenExitedJoinedBoundaryArmEvent_simpleCr
           (∀ {x y : V}, s(x, y) ∈ q.edges →
             omega s(x, y) = true) ∧
           ∀ v ∈ q.support, v ∈ E.rightHalfPlaneVertices r := by
-  obtain ⟨x, _hxL, _hxInfinite, b, hb, hxb,
-    y, _hyU, _hyInfinite, u, hu, hyu, hxy⟩ :=
-      E.finiteDeepOpenExitedJoinedBoundaryArmEvent_witnesses h
-  obtain ⟨qxb, hqxb⟩ :=
-    P.connectedWithinSet_exists_openSubgraphWalk hxb
-  obtain ⟨qyu, hqyu⟩ :=
-    P.connectedWithinSet_exists_openSubgraphWalk hyu
-  obtain ⟨qxy, hqxy⟩ :=
-    P.connectedWithinSet_exists_openSubgraphWalk hxy
+  obtain ⟨b, hb, _z, _hbz, _hz, u, hu, _w, _huw, _hw, joined, hjoined⟩ :=
+    E.finiteDeepOpenExitedJoinedBoundaryArmEvent_boundaryOpenWalk hrR h
   have hbu : b ≠ u := by
     intro hbu
     subst u
@@ -168,15 +157,11 @@ lemma PeriodicPlaneEmbedding.finiteDeepOpenExitedJoinedBoundaryArmEvent_simpleCr
     change E.vertexCoord b 1 ≤ c at hbY
     change d ≤ E.vertexCoord b 1 at huY
     linarith
-  let joined : (P.openSubgraph omega).Walk b u :=
-    (qxb.reverse.append qxy).append qyu
   let qOpen : (P.openSubgraph omega).Walk b u := joined.toPath
   have hopenLe : P.openSubgraph omega ≤ P.graph := by
     intro v w hvw
     exact ((P.openSubgraph_adj omega v w).mp hvw).1
   let q : P.graph.Walk b u := qOpen.mapLe hopenLe
-  have hqEdgesOpen : qOpen.edges ⊆ joined.edges :=
-    joined.edges_toPath_subset_edges
   have hqSupportOpen : qOpen.support ⊆ joined.support :=
     joined.support_toPath_subset_support
   have hqNil : ¬q.Nil := SimpleGraph.Walk.not_nil_of_ne hbu
@@ -193,26 +178,9 @@ lemma PeriodicPlaneEmbedding.finiteDeepOpenExitedJoinedBoundaryArmEvent_simpleCr
     E.simpleWalkArc_injective_of_isPath q hqPath hqNil, ?_, ?_⟩
   · intro v w hvw
     rw [hqEdges] at hvw
-    have hvwJoined := hqEdgesOpen hvw
-    simp only [joined, SimpleGraph.Walk.edges_append,
-      SimpleGraph.Walk.edges_reverse] at hvwJoined
-    rcases List.mem_append.mp hvwJoined with hvwLeft | hvwUpper
-    · rcases List.mem_append.mp hvwLeft with hvwLower | hvwMiddle
-      · exact ((P.openSubgraph_adj omega _ _).mp
-          (qxb.adj_of_mem_edges (by simpa using hvwLower))).2
-      · exact ((P.openSubgraph_adj omega _ _).mp
-          (qxy.adj_of_mem_edges hvwMiddle)).2
-    · exact ((P.openSubgraph_adj omega _ _).mp
-        (qyu.adj_of_mem_edges hvwUpper)).2
+    exact ((P.openSubgraph_adj omega _ _).mp (qOpen.adj_of_mem_edges hvw)).2
   · intro v hv
     rw [hqSupport] at hv
-    have hvJoined := hqSupportOpen hv
-    simp only [joined, SimpleGraph.Walk.mem_support_append_iff,
-      SimpleGraph.Walk.support_reverse] at hvJoined
-    rcases hvJoined with (hvLower | hvMiddle) | hvUpper
-    · exact hqxb v (by simpa using hvLower)
-    · exact hrR.trans
-        (E.rightHalfPlaneStripVertices_subset R width (hqxy v hvMiddle))
-    · exact hqyu v hvUpper
+    exact hjoined v (hqSupportOpen hv)
 
 end StatMech.FK.PeriodicPlanar
