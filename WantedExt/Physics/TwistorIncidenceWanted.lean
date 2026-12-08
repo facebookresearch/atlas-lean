@@ -17,6 +17,8 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Projectivization.Basic
 public import MathlibExt.Physics.TwistorIncidenceMemProjTwistorIffTwistorForm
+public import MathlibExt.Physics.TwistorIncidenceTwistorIncidentSmulIffAndProjTwistorIncident
+public import MathlibExt.Physics.TwistorIncidenceTwistorLineAtInfinityEqProjectiveLine
 
 /-! # Twistor space and the incidence relation
 
@@ -31,21 +33,6 @@ namespace WantedExt.Physics
 
 open Matrix ComplexConjugate
 open scoped LinearAlgebra.Projectivization
-
-/-- A point `x = x^{AA'}` of complexified Minkowski space is incident with the twistor `Z` when
-`ω^A = i x^{AA'} π_{A'}`. -/
-def TwistorIncident (x : Matrix (Fin 2) (Fin 2) ℂ) (Z : Fin 4 → ℂ) : Prop :=
-  twistorOmega Z = Complex.I • (x *ᵥ twistorPi Z)
-
-/-- The line at infinity `I = {[Z] : π_{A'} = 0}`, tested on the chosen representative. -/
-noncomputable def twistorLineAtInfinity : Set (ℙ ℂ (Fin 4 → ℂ)) :=
-  {p | twistorPi p.rep = 0}
-
-/-- Incidence between a point `x` of complexified Minkowski space and a point `[Z]` of projective
-twistor space, tested on the chosen representative. -/
-noncomputable def ProjTwistorIncident (x : Matrix (Fin 2) (Fin 2) ℂ)
-    (p : ℙ ℂ (Fin 4 → ℂ)) : Prop :=
-  TwistorIncident x p.rep
 
 /-- **The twistor form is a real Hermitian form of signature `(2, 2)` and bidegree `(1, 1)`.**
 On twistor space `𝕋 = ℂ⁴`, with `Z = (ω^A, π_{A'})` and `Σ(Z) = ω^A π̄_A + π_{A'} ω̄^{A'}`:
@@ -68,43 +55,6 @@ public theorem_wanted twistorForm_real_hermitian_bidegree :
       (∀ Z : Fin 4 → ℂ, twistorForm Z = star Z ⬝ᵥ (H *ᵥ Z)) ∧
       ∃ S : Matrix (Fin 4) (Fin 4) ℂ, IsUnit S ∧ Sᴴ * H * S = diagonal ![1, 1, -1, -1]) ∧
     ∀ (c : ℂ) (Z : Fin 4 → ℂ), twistorForm (c • Z) = c * conj c * twistorForm Z
-
-/-- **The line at infinity of projective twistor space.** The twistors with `π_{A'} = 0` form a
-two-dimensional subspace `W` of `𝕋`, and for every nonzero twistor `Z`, `[Z]` lies on the line at
-infinity `I` exactly when `π_{A'} = 0`.
-
-Sources: R. Penrose, *Twistor algebra*, Journal of Mathematical Physics 8 (1967), 345–366;
-R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 2: Spinor and Twistor Methods in
-Space-Time Geometry*, Cambridge University Press, 1986, Chapter 6; S. A. Huggett and K. P. Tod,
-*An Introduction to Twistor Theory*, 2nd edition, Cambridge University Press, 1994;
-M. Atiyah, M. Dunajski and L. J. Mason, *Twistor theory at fifty: from contour integrals to
-twistor strings*, Proceedings of the Royal Society A 473 (2017), 20170530, Section 2.1,
-eq. (2.7) (the incidence relation); M. Dunajski, *Twistor theory and differential equations*,
-Journal of Physics A 42 (2009), 404004, eq. (1.4). -/
-public theorem_wanted twistorLineAtInfinity_eq_projective_line :
-    ∃ W : Submodule ℂ (Fin 4 → ℂ), Module.finrank ℂ W = 2 ∧
-      (∀ Z : Fin 4 → ℂ, Z ∈ W ↔ twistorPi Z = 0) ∧
-      ∀ (Z : Fin 4 → ℂ) (hZ : Z ≠ 0),
-        Projectivization.mk ℂ Z hZ ∈ twistorLineAtInfinity ↔ twistorPi Z = 0
-
-/-- **Incidence is a relation between points of `ℂ𝕄` and points of `ℙ𝕋`.** The incidence
-`ω^A = i x^{AA'} π_{A'}` of a point `x` of complexified Minkowski space with a twistor `Z` is
-unchanged by `Z ↦ λ Z` for `λ ∈ ℂˣ`, and for every nonzero `Z`, `x` is incident with `[Z]` exactly
-when it is incident with `Z`.
-
-Sources: R. Penrose, *Twistor algebra*, Journal of Mathematical Physics 8 (1967), 345–366;
-R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 2: Spinor and Twistor Methods in
-Space-Time Geometry*, Cambridge University Press, 1986, Chapter 6; S. A. Huggett and K. P. Tod,
-*An Introduction to Twistor Theory*, 2nd edition, Cambridge University Press, 1994;
-M. Atiyah, M. Dunajski and L. J. Mason, *Twistor theory at fifty: from contour integrals to
-twistor strings*, Proceedings of the Royal Society A 473 (2017), 20170530, Section 2.1,
-eq. (2.7) (the incidence relation); M. Dunajski, *Twistor theory and differential equations*,
-Journal of Physics A 42 (2009), 404004, eq. (1.4). -/
-public theorem_wanted twistorIncident_smul_iff_and_projTwistorIncident :
-    (∀ (x : Matrix (Fin 2) (Fin 2) ℂ) (c : ℂ) (Z : Fin 4 → ℂ), c ≠ 0 →
-      (TwistorIncident x (c • Z) ↔ TwistorIncident x Z)) ∧
-    ∀ (x : Matrix (Fin 2) (Fin 2) ℂ) (Z : Fin 4 → ℂ) (hZ : Z ≠ 0),
-      ProjTwistorIncident x (Projectivization.mk ℂ Z hZ) ↔ TwistorIncident x Z
 
 /-- **Hermitian parametrisation of real Minkowski space.** With
 `x^{AA'} = (1 / √2) !![t + z, x + i y; x - i y, t - z]`, this matrix is Hermitian, every

@@ -68,39 +68,39 @@ private theorem isIntegral_genericY (W : WeierstrassCurve F) [W.IsElliptic] :
     Affine.baseChange_a₄, Affine.baseChange_a₆] at heq
   linear_combination heq
 
+/-- The function field of `W` is finite-dimensional over any intermediate field `K` over which
+the generic `x` and the generic `y` are both integral, since `x` and `y` generate it. -/
+private theorem finiteDimensional_of_isIntegral_genericX_genericY (W : WeierstrassCurve F)
+    (K : IntermediateField F (Affine.baseChange W F).FunctionField)
+    (hx : _root_.IsIntegral K (Affine.genericX W F))
+    (hy : _root_.IsIntegral K (Affine.genericY W F)) :
+    FiniteDimensional K (Affine.baseChange W F).FunctionField := by
+  have htop : K⟮Affine.genericX W F, Affine.genericY W F⟯ = ⊤ :=
+    IntermediateField.adjoin_eq_top_of_adjoin_eq_top F
+      (Affine.FunctionField.adjoin_X_Y_eq_top (Affine.baseChange W F))
+  have hfin : FiniteDimensional K K⟮Affine.genericX W F, Affine.genericY W F⟯ :=
+    IntermediateField.finiteDimensional_adjoin_pair hx hy
+  rw [htop] at hfin
+  exact (IntermediateField.topEquiv (F := K)).toLinearEquiv.finiteDimensional
+
 -- The function field of an elliptic curve is algebraic over `F(x)`; public for reuse by the
 -- invariant differential in the function field.
 theorem isAlgebraic_adjoin_genericX (W : WeierstrassCurve F) [W.IsElliptic] :
     Algebra.IsAlgebraic F⟮Affine.genericX W F⟯ (Affine.baseChange W F).FunctionField := by
-  set x := Affine.genericX W F
-  set y := Affine.genericY W F
-  have htop : F⟮x⟯⟮y⟯ = ⊤ := by
-    apply IntermediateField.restrictScalars_injective F
-    rw [IntermediateField.adjoin_simple_adjoin_simple, IntermediateField.restrictScalars_top]
-    exact Affine.FunctionField.adjoin_X_Y_eq_top (Affine.baseChange W F)
-  have hfin : FiniteDimensional F⟮x⟯ F⟮x⟯⟮y⟯ :=
-    IntermediateField.adjoin.finiteDimensional (isIntegral_genericY W)
-  rw [htop] at hfin
-  have : FiniteDimensional F⟮x⟯ (Affine.baseChange W F).FunctionField :=
-    (IntermediateField.topEquiv (F := F⟮x⟯)).toLinearEquiv.finiteDimensional
-  infer_instance
+  have := finiteDimensional_of_isIntegral_genericX_genericY W F⟮Affine.genericX W F⟯
+    (isIntegral_algebraMap (x := AdjoinSimple.gen F (Affine.genericX W F))) (isIntegral_genericY W)
+  exact Algebra.IsAlgebraic.of_finite _ _
 
 /-- The function field of an elliptic curve has transcendence degree at most `1`. -/
 private theorem trdeg_le_one (W : WeierstrassCurve F) [W.IsElliptic] :
     Algebra.trdeg F (Affine.baseChange W F).FunctionField ≤
       Cardinal.mk PUnit.{u + 1} := by
   set x := Affine.genericX W F
-  have hx : Transcendental F x := by
-    have h1 := one_lt_valuationAtInfinity_xc (id_ne_zero W)
-    rw [id_point, Affine.genericPoint, Affine.Point.xc_some] at h1
-    exact transcendental_of_one_lt W h1
-  have hb : IsTranscendenceBasis F (fun _ : PUnit.{u + 1} => x) := by
-    rw [isTranscendenceBasis_iff_algebraicIndependent_isAlgebraic]
-    refine ⟨algebraicIndependent_unique_type_iff.mpr hx, ⟨fun z => ?_⟩⟩
-    rw [Set.range_const, ← IntermediateField.isAlgebraic_adjoin_iff]
-    have := isAlgebraic_adjoin_genericX W
-    exact Algebra.IsAlgebraic.isAlgebraic z
-  exact (hb.cardinalMk_eq_trdeg).symm.le
+  have := isAlgebraic_adjoin_genericX W
+  have : Algebra.IsAlgebraic (Algebra.adjoin F {x}) (Affine.baseChange W F).FunctionField :=
+    ⟨fun z => IntermediateField.isAlgebraic_adjoin_iff.mp (Algebra.IsAlgebraic.isAlgebraic z)⟩
+  simpa only [Cardinal.mk_singleton, Cardinal.mk_punit] using
+    Algebra.IsAlgebraic.trdeg_le_cardinalMk F ({x} : Set _)
 
 -- A function with a pole at the origin generates a subfield over which the function field is
 -- algebraic.
@@ -111,10 +111,8 @@ theorem isAlgebraic_adjoin_of_one_lt (W : WeierstrassCurve F) [W.IsElliptic]
     algebraicIndependent_unique_type_iff.mpr (transcendental_of_one_lt W ht)
   have hb : IsTranscendenceBasis F (fun _ : PUnit.{u + 1} => t) :=
     hi.isTranscendenceBasis_of_trdeg_le_of_finite (trdeg_le_one W)
-  refine ⟨fun z => ?_⟩
-  have := hb.isAlgebraic
-  rw [Set.range_const] at this
-  exact IntermediateField.isAlgebraic_adjoin_iff.mpr (Algebra.IsAlgebraic.isAlgebraic z)
+  have := hb.isAlgebraic_field
+  rwa [Set.range_const] at this
 
 variable {W₁ W₂ : WeierstrassCurve F} [W₁.IsElliptic] [W₂.IsElliptic]
 
@@ -140,16 +138,8 @@ theorem finiteDimensional_fieldRange_pullback {φ : Isogeny W₁ W₂} (hφ : φ
     IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   have hint : ∀ z : (Affine.baseChange W₁ F).FunctionField, _root_.IsIntegral M z :=
     fun z => ((Algebra.IsAlgebraic.isAlgebraic (R := F⟮t⟯) z).isIntegral).tower_top
-  have htop : M⟮Affine.genericX W₁ F, Affine.genericY W₁ F⟯ = ⊤ := by
-    apply IntermediateField.restrictScalars_injective F
-    rw [IntermediateField.restrictScalars_top, eq_top_iff,
-      ← Affine.FunctionField.adjoin_X_Y_eq_top (Affine.baseChange W₁ F)]
-    exact IntermediateField.adjoin_le_iff.mpr (fun z hz =>
-      IntermediateField.subset_adjoin M _ hz)
-  have hfin : FiniteDimensional M M⟮Affine.genericX W₁ F, Affine.genericY W₁ F⟯ :=
-    IntermediateField.finiteDimensional_adjoin (fun z _ => hint z)
-  rw [htop] at hfin
-  exact (IntermediateField.topEquiv (F := M)).toLinearEquiv.finiteDimensional
+  exact finiteDimensional_of_isIntegral_genericX_genericY W₁ M
+    (hint (Affine.genericX W₁ F)) (hint (Affine.genericY W₁ F))
 
 end Isogeny
 
