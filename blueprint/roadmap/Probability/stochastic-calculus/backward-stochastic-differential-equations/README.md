@@ -9,6 +9,7 @@ A backward stochastic differential equation $Y_t = \xi + \int_t^T g(s, Y_s, Z_s)
 - [Existence and uniqueness for BSDEs with Lipschitz generators](bsde-exists-unique.md)
 - [Nonlinear Feynman–Kac formula, classical case](bsde-feynman-kac-of-classical.md)
 - [Nonlinear expectations and their BSDE representation](nonlinear-expectations-and-bsde-representation/README.md)
+- [Numerical schemes for BSDEs](numerical-schemes/README.md)
 
 ## Related topics
 

@@ -12,3 +12,5 @@
 - [Yamada–Watanabe theorem: weak existence and pathwise uniqueness](yamada-watanabe-theorem-weak-existence-pathwise.md)
 - [Comparison theorem for one-dimensional stochastic differential equations](comparison-theorem-for-one-dimensional-sdes.md)
 - [Time discretization of the Ornstein–Uhlenbeck process](ou-time-discretization/README.md)
+- [Updating functions and path-dependent SDEs](mimicking-ito-processes/README.md)
+- [Affine and polynomial processes](affine-and-polynomial-processes/README.md)

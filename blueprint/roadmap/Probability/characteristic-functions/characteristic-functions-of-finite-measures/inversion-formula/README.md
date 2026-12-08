@@ -1,7 +1,10 @@
 # Inversion formula for characteristic functions
 
 A probability measure $\mu$ on $\mathbb R$ is recovered from its characteristic function $\varphi$: for $a < b$,
-$\lim_{T \to \infty} \frac{1}{2\pi} \int_{-T}^{T} \frac{e^{-ita} - e^{-itb}}{it} \, \varphi(t) \, dt = \mu((a, b)) + \frac12 \mu(\{a, b\})$.
+
+$$
+\lim_{T \to \infty} \frac{1}{2\pi} \int_{-T}^{T} \frac{e^{-ita} - e^{-itb}}{it} \, \varphi(t) \, dt = \mu((a, b)) + \frac12 \mu(\{a, b\}).
+$$
 
 ## Idea
 
@@ -14,6 +17,7 @@ for the point mass at $0$, $\varphi \equiv 1$, and with $a = -1$, $b = 1$ the in
 ## Statements
 
 - [Inversion formula for characteristic functions](levy-inversion-formula.md)
+- [Finite measures with equal characteristic functions are equal](ext-of-char-fun.md)
 
 ## Background
 
