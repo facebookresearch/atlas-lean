@@ -20,4 +20,5 @@ Inferring where an observed large outbreak started, when only the final configur
 - [Grid Graph](grid-graph.md)
 - [Grid Infected Indicator](grid-infected-indicator.md)
 - [Grid Centroid Weight](grid-centroid-weight.md)
+- [Reverse-time SIS source proposal and likelihood estimator](reverse-time-sissource-proposal.md)
 - [Reverse-time proposal for the source of a network SIS epidemic](reverse-time-proposal-for-the-source-of-a-network-sis-epidemic.md)

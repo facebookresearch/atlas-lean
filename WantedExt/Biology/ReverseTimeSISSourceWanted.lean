@@ -156,7 +156,6 @@ likelihood estimates, not their ratio.
 
 On an `r × c` grid, take `G := gridGraph r c` and `w := gridCentroidWeight`.
 Its directional neighbor indicators and signs give the source's powers-of-two weight.
-It is positive for every frozen set and candidate, so it satisfies `hw`.
 Nonempty grids require `0 < r` and `0 < c`.
 The source reports experiments on grids up to `100 × 100` whose likelihood maximizers
 concentrate on one or two neighboring vertices near
