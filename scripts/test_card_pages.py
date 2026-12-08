@@ -1802,5 +1802,44 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn('<p><a href="c/index.html#main">Continue to the mathematical page</a></p>', notice)
 
 
+class LinksFiles(unittest.TestCase):
+    """The hook cannot import scripts/: it lists the links files as scripts/graph_files.py does, both layouts', and
+    names each by its path below the folder, which is its name for today's files."""
+
+    def test_the_hook_lists_the_links_files_as_graph_files_does(self) -> None:
+        from scripts import graph_files
+
+        with tempfile.TemporaryDirectory() as folder:
+            links = Path(folder) / "blueprint" / "links"
+            for name in ("A.jsonl", ".hidden.jsonl", "_defaults.json", "notes.txt", "A/x.jsonl", "A/README.jsonl",
+                         "roadmap/README.jsonl", "roadmap/x.jsonl", "roadmap/A/README.jsonl",
+                         "roadmap/A/b/README.jsonl", "roadmap/A/README.json", "roadmap/.h/README.jsonl",
+                         "roadmap/T/README.jsonl/inner.jsonl"):
+                (links / name).parent.mkdir(parents=True, exist_ok=True)
+                (links / name).write_text("")
+            os.symlink("A.jsonl", links / "B.jsonl")
+            os.symlink(links / "roadmap" / "A", links / "roadmap" / "L")
+            (links / "roadmap" / "D").mkdir()
+            os.symlink("gone", links / "roadmap" / "D" / "README.jsonl")
+            listed = card_pages.links_files(links)
+            self.assertEqual(listed, [name[len(graph_files.LINKS) + 1:] for name in
+                                      graph_files.links_files(graph_files.Checkout(Path(folder), links=links))])
+            self.assertEqual(listed, [".hidden.jsonl", "A.jsonl", "B.jsonl", "roadmap/.h/README.jsonl",
+                                      "roadmap/A/README.jsonl", "roadmap/A/b/README.jsonl", "roadmap/D/README.jsonl",
+                                      "roadmap/README.jsonl"])
+
+    def test_today_s_files_are_digested_by_name_as_before(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            links = Path(folder)
+            files = {"Algebra.jsonl": b'{"id": 1}\n', "roadmap.jsonl": b"", "_defaults.json": b"{}\n"}
+            for name, data in files.items():
+                (links / name).write_bytes(data)
+            self.assertEqual(card_pages.links_digest(links), links_digest(files))
+            (links / "roadmap" / "A").mkdir(parents=True)
+            (links / "roadmap" / "A" / "README.jsonl").write_bytes(b'{"id": 2}\n')
+            self.assertEqual(card_pages.links_digest(links),
+                             links_digest({**files, "roadmap/A/README.jsonl": b'{"id": 2}\n'}))
+
+
 if __name__ == "__main__":
     unittest.main()

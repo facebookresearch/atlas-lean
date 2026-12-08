@@ -1265,5 +1265,40 @@ class QuotedArticleNames(unittest.TestCase):
         self.assertEqual(errors, "error: Lean sources could not be indexed: MathlibExt/T.lean changed\n")
 
 
+class ArticleAliases(unittest.TestCase):
+    def test_the_rows_of_both_layouts_list_the_duplicates(self) -> None:
+        # A row in its folder's file of the per-record layout (scripts/graph_files.py) lists its duplicates as one in
+        # a subject's file does, read in today's frame; a row both layouts hold is no row to count from.
+        from scripts import graph_files
+        from scripts import sync_wiki as sync
+
+        def row(page: str, declaration: str, duplicates: list[str], file: str) -> str:
+            value = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}],
+                     "object": [{"location": {"declaration": declaration}}],
+                     "extensions": {sync.OWN: {"duplicates": duplicates}}}
+            return json.dumps(graph_files.local(value, file)) + "\n"
+
+        with tempfile.TemporaryDirectory() as folder:
+            links = Path(folder) / "blueprint" / "links"
+            nested = "blueprint/links/roadmap/Algebra/groups/README.jsonl"
+            (links / "roadmap/Algebra/groups").mkdir(parents=True)
+            (links / "_defaults.json").write_text(json.dumps(sync.DEFAULTS) + "\n")
+            (links / "Algebra.jsonl").write_text(row("Algebra/a.md", "Ext.a", ["Ext.a'"], "blueprint/links/A.jsonl"))
+            (Path(folder) / nested).write_text(row("Algebra/groups/b.md", "Ext.b", ["Ext.b'"], nested))
+            with patch.object(extract, "BLUEPRINT", Path(folder) / "blueprint"), \
+                    sync.relocated(root=Path(folder), vault=Path(folder) / "blueprint"):
+                self.assertEqual(extract.article_aliases(), {"Ext.a'": "Ext.a", "Ext.b'": "Ext.b"})
+                (links / "Algebra.jsonl").write_text((links / "Algebra.jsonl").read_text() + row(
+                    "Algebra/groups/b.md", "Ext.c", [], "blueprint/links/Algebra.jsonl"))
+                with self.assertRaisesRegex(graph_files.DoubleRecord, "the page blueprint/roadmap/Algebra/groups/b.md"):
+                    extract.article_aliases()
+                # A links folder that is a symbolic link is no folder of rows: its rows are not read as none.
+                links.rename(Path(folder) / "elsewhere")
+                links.symlink_to(Path(folder) / "elsewhere")
+                for read in (extract.article_aliases, extract.article_manifest):
+                    with self.assertRaisesRegex(graph_files.LayoutError, "blueprint/links: not a regular folder"):
+                        read()
+
+
 if __name__ == "__main__":
     unittest.main()

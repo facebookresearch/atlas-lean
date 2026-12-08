@@ -83,11 +83,13 @@ if __package__:
     from . import card_moves
     from . import extract_v2_lean_dependencies as extract
     from . import generate_wiki as wiki
+    from . import graph_files
     from . import sync_wiki as sync
 else:
     import card_moves
     import extract_v2_lean_dependencies as extract
     import generate_wiki as wiki
+    import graph_files
     import sync_wiki as sync
 
 OWN = "org.atlas-wiki"
@@ -182,9 +184,28 @@ def by_page(rows_by_file: dict[str, list[dict]]) -> dict[Path, dict]:
     return rows
 
 
+def links_rows(folder: Path) -> dict[Path, list[dict]]:
+    """The rows of the links folder *folder*, both layouts' (sync_wiki.links_rows), by file, in today's frame: what
+    graph_files refuses, such as a row both layouts hold, stops the run."""
+    try:
+        return sync.links_rows(folder)
+    except graph_files.LayoutError as error:
+        raise SystemExit(str(error)) from None
+
+
+def links_paths() -> list[Path]:
+    """The links files of both layouts in the checkout (sync_wiki.links_paths): what graph_files refuses, such as a
+    links folder that is a symbolic link, stops the run."""
+    try:
+        return sync.links_paths(links_dir())
+    except graph_files.LayoutError as error:
+        raise SystemExit(str(error)) from None
+
+
 def read_annotations() -> dict[Path, dict]:
-    """Every annotation of blueprint/links/*.jsonl in the checkout, by the page it names, as sync_wiki reads them."""
-    return by_page({path.name: parse_rows(path.read_text()) for path in sorted(links_dir().glob("*.jsonl"))})
+    """Every annotation of the links files of both layouts in the checkout (sync_wiki.links_paths), by the page it
+    names, as sync_wiki reads them."""
+    return by_page(links_rows(links_dir()))
 
 
 def committed_annotations() -> dict[Path, dict] | None:
@@ -197,12 +218,21 @@ def committed_annotations() -> dict[Path, dict] | None:
     if root != wiki.ROOT.resolve():
         return None
     files = {}
-    for path in sorted(links_dir().glob("*.jsonl")):
+    for path in sync.links_paths(links_dir()):
         relative = path.resolve().relative_to(root).as_posix()
         shown = subprocess.run(["git", "-C", str(root), "show", f"HEAD:{relative}"], capture_output=True, text=True)
         if shown.returncode == 0:
-            files[path.name] = parse_rows(shown.stdout)
+            files[path] = [framed(row, sync.links_name(path, links_dir())) for row in parse_rows(shown.stdout)]
     return by_page(files)
+
+
+def framed(row: object, name: str) -> object:
+    """A row of the links file *name* (from the repository's root) in today's frame (graph_files.canonical); a
+    reference out of the file's frame stops the run."""
+    try:
+        return graph_files.canonical(row, name)
+    except graph_files.LayoutError as error:
+        raise SystemExit(str(error)) from None
 
 
 def source_commit() -> str | None:
@@ -1005,9 +1035,9 @@ def read_renames(path: Path) -> list[tuple[str, str]]:
 
 
 def read_links(folder: Path) -> dict[Path, dict]:
-    """The annotations of a links folder (the base commit's, say), by the page path they name below roadmap/, read as
-    the checkout's are (by_page)."""
-    return by_page({path.name: parse_rows(path.read_text()) for path in sorted(folder.glob("*.jsonl"))})
+    """The annotations of a links folder (the base commit's, say), both layouts', by the page path they name below
+    roadmap/, read as the checkout's are (by_page)."""
+    return by_page(links_rows(folder))
 
 
 class LiveFolders:
@@ -2093,11 +2123,13 @@ def rollup(dependencies: dict, annotations: dict[Path, dict] | None = None, grap
 
 
 def links_snapshot() -> dict[str, bytes | None]:
-    """The files of the links folder that the annotations are read from, each read once, by name: every `*.jsonl`
-    file, and the defaults file when there is one, None when it is no regular file, which Autoform cannot use
-    (scripts/sync_wiki.py, links_template). An OSError when a file cannot be read."""
+    """The files of the links folder that the annotations are read from, each read once, by its path below the folder,
+    which is its name for today's files: every links file of both layouts (sync_wiki.links_paths), and the defaults
+    file when there is one, None when it is no regular file, which Autoform cannot use (scripts/sync_wiki.py,
+    links_template). An OSError when a file cannot be read."""
     folder = links_dir()
-    files: dict[str, bytes | None] = {path.name: path.read_bytes() for path in sorted(folder.glob("*.jsonl"))}
+    files: dict[str, bytes | None] = {path.relative_to(folder).as_posix(): path.read_bytes()
+                                      for path in sync.links_paths(folder)}
     defaults = folder / LINKS_DEFAULTS
     try:
         found = os.lstat(defaults)
@@ -2112,8 +2144,8 @@ def links_snapshot() -> dict[str, bytes | None]:
 
 def links_digest(files: dict[str, bytes | None]) -> str:
     """The digest of a links folder as read (links_snapshot), which the moves receipt records and hooks/card_pages.py
-    recomputes from the files: sha256 over each file, in sorted order of name, as its name, a NUL, its length in bytes
-    (`-` for a defaults file that is no regular file), a NUL and its bytes."""
+    recomputes from the files: sha256 over each file, in sorted order of name (its path below the folder), as its name,
+    a NUL, its length in bytes (`-` for a defaults file that is no regular file), a NUL and its bytes."""
     digest = hashlib.sha256()
     for name in sorted(files):
         data = files[name]
@@ -2124,20 +2156,31 @@ def links_digest(files: dict[str, bytes | None]) -> str:
 
 def snapshot_annotations(files: dict[str, bytes | None]) -> dict[Path, dict]:
     """read_annotations, from the bytes of a links folder as read (links_snapshot): each row by the page it is about,
-    merged over the template its defaults file gives (scripts/sync_wiki.py, template_of and merged). A ValueError
-    names a file that is no UTF-8 JSON lines."""
+    in today's frame (graph_files.canonical), merged over the template its defaults file gives (scripts/sync_wiki.py,
+    template_of and merged). A ValueError names a file that is no UTF-8 JSON lines, or a row graph_files refuses, such
+    as one both layouts hold (graph_files.read_rows)."""
     if LINKS_DEFAULTS not in files:
         template: dict | None = {}
     else:
         template = None if files[LINKS_DEFAULTS] is None else sync.template_of(files[LINKS_DEFAULTS])
+    parsed = None
+    if any(graph_files.NEW_ROWS.fullmatch(f"{graph_files.LINKS}/{name}") for name in files):
+        # With per-record files, the rows are read as graph_files reads both layouts, with the rules today's files
+        # alone cannot break: a row in its page's folder file, and no page or id that both layouts hold.
+        parsed = graph_files.read_rows(graph_files.Files({f"{graph_files.LINKS}/{name}": data
+                                                          for name, data in files.items()
+                                                          if name != LINKS_DEFAULTS and data is not None}))
     rows = {}
     for name, data in sorted(files.items()):
         if name == LINKS_DEFAULTS:
             continue
-        try:
-            annotations = parse_rows(data.decode("utf-8"))
-        except ValueError as error:
-            raise ValueError(f"{links_dir().name}/{name}: {error}") from error
+        if parsed is not None:
+            annotations = [row.data for row in parsed[f"{graph_files.LINKS}/{name}"]]
+        else:
+            try:
+                annotations = parse_rows(data.decode("utf-8"))
+            except ValueError as error:
+                raise ValueError(f"{links_dir().name}/{name}: {error}") from error
         for annotation in annotations:
             if (page := sync.subject_of(sync.merged(annotation, template))[0]) is not None:
                 rows[page] = annotation
@@ -2272,7 +2315,7 @@ def run(argv: list[str]) -> int:
         # Refused as rollup refuses its output, before anything is touched; then an earlier receipt never outlives a
         # failure of this check.
         files = {"OUTPUT": output, **ledger_inputs(),
-                 **{f"the links file {path.name}": path for path in sorted(links_dir().glob("*.jsonl"))}}
+                 **{f"the links file {path.relative_to(links_dir()).as_posix()}": path for path in links_paths()}}
         if os.path.lexists(links_dir() / LINKS_DEFAULTS):
             files[f"the links file {LINKS_DEFAULTS}"] = links_dir() / LINKS_DEFAULTS
         folders = {"blueprint/": wiki.VAULT, f"{FRAGMENTS}/": wiki.ROOT / FRAGMENTS}
@@ -2294,7 +2337,7 @@ def run(argv: list[str]) -> int:
         inputs = {"--dependencies": dependency_file, "--registry": registry_file, "--renames": renames_file}
         files = {"OUTPUT": output, **{flag: Path(given) for flag, given in inputs.items() if given is not None},
                  **ledger_inputs(),
-                 **{f"the links file {path.name}": path for path in sorted(links_dir().glob("*.jsonl"))}}
+                 **{f"the links file {path.relative_to(links_dir()).as_posix()}": path for path in links_paths()}}
         folders = {"blueprint/": wiki.VAULT, f"{FRAGMENTS}/": wiki.ROOT / FRAGMENTS,
                    **{flag: Path(given) for flag, given in (("--base-links", base_links), ("--base-ledger", base_file))
                       if given is not None}}
@@ -2350,7 +2393,7 @@ def run(argv: list[str]) -> int:
     renames = None if renames_file is None else read_renames(Path(renames_file))
     # Rows Autoform would read otherwise, or not at all, which rows by page cannot show, are refused first, as
     # extraction and the sync refuse them.
-    rows = {path: parse_rows(path.read_text()) for path in sorted(links_dir().glob("*.jsonl"))}
+    rows = links_rows(links_dir())
     problems = sync.credit_problems(rows) + sync.pageless_rows(rows)
     if problems:
         for problem in problems:

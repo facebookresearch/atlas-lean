@@ -484,8 +484,8 @@ def article_manifest() -> set[str]:
     else:
         import sync_wiki
 
-    files = {links: sync_wiki.read_rows(links.read_text(encoding="utf-8"))
-             for links in sorted((BLUEPRINT / "links").glob("*.jsonl"))}
+    # Both layouts' rows, in today's frame (sync_wiki.links_rows); what graph_files refuses is a ValueError.
+    files = sync_wiki.links_rows(BLUEPRINT / "links")
     problems = sync_wiki.credit_problems(files) + sync_wiki.pageless_rows(files)
     if problems:
         raise ValueError(f"{len(problems)} annotation problems, so no article manifest: " + "; ".join(problems[:20]))
@@ -527,8 +527,7 @@ def article_aliases() -> dict[str, str]:
     else:
         import sync_wiki
 
-    aliases, problems = sync_wiki.listed_duplicates({links: sync_wiki.read_rows(links.read_text(encoding="utf-8"))
-                                                     for links in sorted((BLUEPRINT / "links").glob("*.jsonl"))})
+    aliases, problems = sync_wiki.listed_duplicates(sync_wiki.links_rows(BLUEPRINT / "links"))
     if problems:
         raise ValueError(f"{len(problems)} duplicates lists to fix, so no article manifest: "
                          + "; ".join(problems[:20]))

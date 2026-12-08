@@ -18,20 +18,25 @@ import unittest
 import unittest.mock
 from argparse import Namespace
 from pathlib import Path
+from types import SimpleNamespace
 
 if __package__:
     from . import generate_wiki as wiki
+    from . import graph_files
     from . import regroup_folder as regroup
     from . import sync_wiki as sync
+    from .test_graph_files import per_record
 else:
     import generate_wiki as wiki
+    import graph_files
     import regroup_folder as regroup
     import sync_wiki as sync
+    from test_graph_files import per_record
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
-COPIED = ("regroup_folder.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py", "extract_v2_lean_dependencies.py",
-          "cards.py")
+COPIED = ("regroup_folder.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py", "graph_files.py",
+          "extract_v2_lean_dependencies.py", "cards.py")
 
 TAXONOMY = {
     "schema": "atlas-wiki-taxonomy/v1",
@@ -568,6 +573,37 @@ class EndToEnd(unittest.TestCase):
                 wiki.TAXONOMY = saved
         self.assertEqual(spot[1]["to"], "Algebra/polynomials/several-variables")
 
+    def test_nest_in_a_field_moves_a_placement_a_sidecar_holds_in_its_sidecar(self) -> None:
+        # The placement of a module the nest moves, kept in the module's sidecar (graph_files), moves there; the
+        # others move in scripts/taxonomy.json as before, and no module ends up placed twice.
+        fixture = Fixture(self)
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        single = taxonomy["placements"].pop("MathlibExt/Algebra/Single")
+        fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
+        sidecar = "blueprint/modules/MathlibExt/Algebra/Single.json"
+        fixture.write(sidecar, json.dumps({"schema": "atlas-module/v1", "placement": single,
+                                           "docstrings": {"Ext.single": "0123456789abcdef"}}))
+        fixture.base = fixture.commit("a sidecar")
+        result = fixture.tool("nest", "Algebra/polynomials", "topic-a", "single.md", "--title", "Several variables",
+                              "--description", "Polynomials in several variables.")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"wrote {sidecar}", result.stdout)
+        self.assertEqual(json.loads(fixture.read(sidecar)), {
+            "schema": "atlas-module/v1",
+            "placement": {"to": "Algebra/polynomials/several-variables", "title": "Single"},
+            "docstrings": {"Ext.single": "0123456789abcdef"}})
+        placements = json.loads(fixture.read("scripts/taxonomy.json"))["placements"]
+        self.assertNotIn("MathlibExt/Algebra/Single", placements)
+        self.assertEqual(placements["MathlibExt/Algebra/PolyA"]["to"], "Algebra/polynomials/several-variables")
+        with sync.relocated(root=fixture.root, vault=fixture.root / "blueprint"):
+            saved = wiki.TAXONOMY
+            wiki.TAXONOMY = fixture.root / "scripts" / "taxonomy.json"
+            try:
+                spot = wiki.placement(("MathlibExt", "Algebra", "Single"), wiki.load_taxonomy()["placements"])
+            finally:
+                wiki.TAXONOMY = saved
+        self.assertEqual(spot[1]["to"], "Algebra/polynomials/several-variables")
+
     def test_dry_run_writes_nothing(self) -> None:
         fixture = Fixture(self)
         result = fixture.tool("parts", "Algebra/groups/big-topic", "--dry-run")
@@ -575,6 +611,36 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("dry run: nothing written in the checkout", result.stdout)
         self.assertIn("autoform move: 24 moves", result.stdout)
         self.assertEqual(fixture.git("status", "--porcelain"), "")
+
+    def test_rows_in_both_layouts_regroup_as_in_todays_files(self) -> None:
+        # big-topic's rows in the per-record layout (graph_files), the others in today's files: the nest moves the same
+        # pages, links and rows, each row read in today's frame and going with its page to its folder's file (the
+        # pages `autoform move` moves alone, through graph_files.placed_rows), the new folder's row to its subject's
+        # file, as the switch is off, and the checks pass.
+        arguments = ("nest", "Algebra/groups/big-topic", "first-1.md", "sub", "second-3.md", "--title", "Nested")
+        today, mixed = Fixture(self), Fixture(self)
+        per_record(mixed.root, ["Algebra/groups/big-topic"])
+        mixed.base = mixed.commit("per-record rows")
+
+        def view(fixture: Fixture) -> tuple:
+            result = fixture.tool(*arguments)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("card_moves.py check: exit 0", result.stdout)
+            self.assertIn("autoform check: exit 0", result.stdout)
+            rows = {graph_files.page_of(row.data): row.data
+                    for rows in graph_files.read_rows(graph_files.Checkout(fixture.root)).values() for row in rows}
+            new = rows["blueprint/roadmap/Algebra/groups/big-topic/nested/README.md"]["id"]
+            pages = {path.relative_to(fixture.root).as_posix(): path.read_text()
+                     for path in sorted((fixture.root / "blueprint/roadmap").rglob("*")) if path.is_file()}
+            return pages, json.dumps(rows, sort_keys=True).replace(new, "af_new"), json.dumps(
+                fixture.fragment()).replace(new, "af_new")
+
+        self.assertEqual(view(mixed), view(today))
+        folder = mixed.root / "blueprint/links/roadmap/Algebra/groups/big-topic"
+        self.assertIn("nested/first-1.md", (folder / "nested/README.jsonl").read_text())
+        self.assertIn("nested/sub/inner-one.md", (folder / "nested/sub/README.jsonl").read_text())
+        self.assertNotIn("first-1.md", (folder / "README.jsonl").read_text())
+        self.assertIn("big-topic/nested/README.md", mixed.read("blueprint/links/Algebra.jsonl"))
 
     def test_the_narrowed_copy_writes_what_the_whole_vault_does(self) -> None:
         arguments = ("nest", "Algebra/groups/big-topic", "first-1.md", "sub", "second-3.md", "--title", "Nested",
@@ -2908,6 +2974,43 @@ class LinksSignalsAndLedger(unittest.TestCase):
                     self.assertEqual(self.snapshot(fixture), before)
                     self.assertTrue(path.is_symlink())
                     self.assertEqual(fixture.status(), "")
+
+    def test_a_linked_folder_of_the_per_record_layout_is_refused(self) -> None:
+        # A folder below blueprint/links/roadmap/ that is a link, which no listed links file lies in, could still be
+        # written through: refused before anything is written.
+        fixture = Fixture(self)
+        outside = fixture.root / "elsewhere"
+        outside.mkdir()
+        link = fixture.root / "blueprint/links/roadmap/Algebra/far"
+        link.parent.mkdir(parents=True)
+        link.symlink_to(os.path.relpath(outside, link.parent))
+        fixture.base = fixture.commit("a linked folder of the per-record layout")
+        before = self.snapshot(fixture)
+        for extra in (("--plan-only",), ()):
+            result = fixture.tool(*NEST, *extra)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("blueprint/links/roadmap/Algebra/far: not a regular file (a symbolic link, say)",
+                          result.stderr)
+            self.assertEqual(self.snapshot(fixture), before)
+            self.assertEqual(list(outside.iterdir()), [])
+
+    def test_fix_subjects_writes_a_per_record_row_in_its_files_frame(self) -> None:
+        # The subject a move leaves is rewritten in the frame of the file that holds the row, and nothing else of it.
+        with tempfile.TemporaryDirectory() as folder:
+            vault = Path(folder) / "blueprint"
+            name = "blueprint/links/roadmap/Algebra/README.jsonl"
+            article = "af_" + "1" * 24
+            old = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/b.md"}], "id": article,
+                   "object": [{"type": "lean", "uri": "../..", "location": {"declaration": "Ext.b"}}]}
+            other = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/a.md"}], "id": "af_" + "2" * 24}
+            path = vault / "links" / "roadmap" / "Algebra" / "README.jsonl"
+            path.parent.mkdir(parents=True)
+            path.write_text("".join(graph_files.row_text(value, name) + "\n" for value in (other, old)))
+            plan = SimpleNamespace(moved=[("Algebra/b.md", "Algebra/c.md", article)])
+            self.assertEqual(regroup.fix_subjects(vault, plan), ["Algebra/c.md"])
+            new = {**old, "subject": [{"type": "generic", "uri": "../roadmap/Algebra/c.md"}]}
+            self.assertEqual(path.read_text(), "".join(graph_files.row_text(value, name) + "\n"
+                                                       for value in (other, new)))
 
     def test_a_signal_ignored_when_the_run_starts_stays_ignored(self) -> None:
         # As under nohup: SIGHUP ignored before the run. A hangup during the apply does not stop it.

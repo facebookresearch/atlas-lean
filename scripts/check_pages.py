@@ -28,13 +28,15 @@ broken, on what the change touches:
   wiki keeps only its text on the site, as render publishes it;
 - a page the head keeps that links to a page the change deletes or moves, or to a heading anchor it removes
   (found with `git grep -F` over the head, then resolved as above);
-- annotation rows (blueprint/links/): a `_defaults.json` that Autoform cannot use or that sets `kind` or `status`; a
-  line that is no JSON object, or, among the rows the change adds, no strict JSON (a key given twice, NaN or
-  Infinity); a row that carries `kind` or `status`, which only lean-facts writes; an id missing, malformed or on two
-  rows; a page with no row or with two, or whose id changes; a row of a page that is gone, or about no one page; two
-  rows crediting one declaration, or one crediting a declaration another holds back; an article id of the base that
-  the head lacks, unless a row the change adds to the move ledger retires it, an emptied folder's page among them
-  when no ledger row leaves an address below the folder (when one does, a warning: the site may keep a route);
+- annotation rows (blueprint/links/, in either layout: scripts/graph_files.py): a `_defaults.json` that Autoform
+  cannot use or that sets `kind` or `status`, and any other below the folder's own; a line that is no JSON object, or,
+  among the rows the change adds, no strict JSON (a key given twice, NaN or Infinity), a row whose references leave its
+  file's frame, or a per-record row outside its page's folder file; a row that carries `kind` or `status`, which only
+  lean-facts writes; an id missing, malformed or on two rows; a page with no row or with two, or whose id changes; a
+  row of a page that is gone, or about no one page; two rows crediting one declaration, or one crediting a declaration
+  another holds back; an article id of the base that the head lacks, unless a row the change adds to the move ledger
+  retires it, an emptied folder's page among them when no ledger row leaves an address below the folder (when one
+  does, a warning: the site may keep a route);
 - the move ledger: card_moves.check against the base, as `check the graph` runs it; each chain of moves against the
   head's tree and rows, as cards.check_moves checks it in the site's ledger step; and the reconciliation of every
   change of address or id since the base with the rows the change adds, as cards.reconcile does it in
@@ -94,18 +96,20 @@ if __package__:
     from . import card_moves
     from . import generate_wiki as wiki
     from . import graph_batch as batch
+    from . import graph_files
     from . import sync_wiki as sync
 else:
     import card_moves
     import generate_wiki as wiki
     import graph_batch as batch
+    import graph_files
     import sync_wiki as sync
 
 # The names this check takes from the wiki's tools; test_check_pages checks that each is still there, so that a change
 # to them fails the tests rather than this check.
 IMPORTED = {
     "sync_wiki": ("renderer", "published", "rendered", "merged", "subject_of", "split_frontmatter", "listed_links",
-                  "held_name", "LINKS", "LINKS_FILE", "template_of", "page_owner", "CreditError"),
+                  "held_name", "LINKS", "ROWS_FILE", "template_of", "page_owner", "CreditError"),
     "graph_batch": ("math_findings",),
     "generate_wiki": ("ROOT", "docstring_before", "safe_math_markdown"),
     "card_moves": ("FROZEN", "FRAGMENTS", "MOVES", "read_revision", "base_at", "check", "live_folders"),
@@ -366,15 +370,18 @@ PLAIN_ROW = re.compile(r'\{"subject": \[\{"type": "generic", "uri": "\.\./roadma
 
 
 class Row:
-    """A line of a links file: where it is, its text, and the JSON object it holds (None when it holds none), read
-    when first asked for."""
+    """A line of a links file of either layout: where it is, its text, and the JSON object it holds (None when it holds
+    none), read when first asked for, in today's frame (graph_files.canonical); a row whose references leave its file's
+    frame holds none either, and says why (frame)."""
 
-    __slots__ = ("file", "line", "text", "_data", "plain")
+    __slots__ = ("file", "line", "text", "_data", "plain", "frame")
 
     def __init__(self, file: str, line: int, text: str) -> None:
         self.file, self.line, self.text = file, line, text
         self._data = ...
-        match = PLAIN_ROW.match(text)
+        self.frame: str | None = None
+        # The start of a row in today's frame, which only today's files hold.
+        match = PLAIN_ROW.match(text) if graph_files.OLD_ROWS.fullmatch(file) else None
         self.plain = (ROADMAP + match.group(1), match.group(2)) if match and "/." not in match.group(1) \
             and not match.group(1).startswith(".") and "//" not in match.group(1) else None
 
@@ -387,7 +394,21 @@ class Row:
                 except (ValueError, RecursionError):
                     value = None
             self._data = value if isinstance(value, dict) else None
+            if self._data is not None and not graph_files.OLD_ROWS.fullmatch(self.file):
+                try:
+                    self._data = graph_files.canonical(self._data, self.file)
+                except graph_files.LayoutError as error:
+                    self._data, self.frame = None, str(error).removeprefix(f"{self.file}: ")
         return self._data
+
+    @property
+    def key(self) -> str:
+        """What the row is, whichever file holds it: its text in today's files, and in a per-record file the text
+        the sync writes of its row in today's frame (graph_files.row_text), so that a row moved between the layouts as
+        the sync writes it is the row it was; a line of a per-record file that holds no row is its text there."""
+        if graph_files.OLD_ROWS.fullmatch(self.file):
+            return self.text
+        return f"{self.file}\0{self.text}" if self.data is None else graph_files.row_text(self.data, None)
 
     def strict_problem(self) -> str | None:
         """Why the row is no strict JSON, as sync_wiki reads an added row (its unique_keys and no_constant): a key
@@ -418,6 +439,7 @@ class Row:
     def moved(self, file: str) -> Row:
         row = Row.__new__(Row)
         row.file, row.line, row.text, row._data, row.plain = file, self.line, self.text, self._data, self.plain
+        row.frame = self.frame
         return row
 
 
@@ -428,10 +450,28 @@ def parse_links(path: str, data: bytes) -> list[Row]:
     return [Row(path, number, line) for number, line in enumerate(re.split(r"\r\n|\r|\n", text), 1) if line.strip()]
 
 
+def named_by_sidecars(side: "Side") -> set[str]:
+    """The folders the placements in the module sidecars of *side* name with their `folder` key (graph_files): the
+    placements scripts/taxonomy.json does not hold. A sidecar that cannot be read names none, as the sync's own
+    reading of the placements stops on it."""
+    sidecars = [path for path in side.under(graph_files.MODULES) if graph_files.SIDECAR.fullmatch(path)
+                and side.is_file(path)]
+    side.read(sidecars)
+    found = set()
+    for path in sidecars:
+        try:
+            value = graph_files.parse_sidecar(side.data(path) or b"", path)
+        except graph_files.LayoutError:
+            continue
+        if isinstance(folder := value.get("placement", {}).get("folder"), str):
+            found.add(folder)
+    return found
+
+
 class Side:
     """One commit, as the check reads it: its tree under blueprint/ and the ledger's, its links' rows and pages."""
 
-    def __init__(self, git: Git, commit: str, name: str, parsed: dict[str, list[Row]]) -> None:
+    def __init__(self, git: Git, commit: str, name: str, parsed: dict[tuple[str, int], list[Row]]) -> None:
         self.git, self.commit, self.name = git, commit, name
         self.entries = git.tree(commit, "blueprint", card_moves.FROZEN, card_moves.FRAGMENTS)
         self.dirs = {posixpath.dirname(path) for path in self.entries}
@@ -517,14 +557,16 @@ class Side:
     template = property(read_template)
 
     def read_rows(self) -> list[Row]:
-        """The rows of the links files, by file in name order, then by line, with the pages and ids they name."""
+        """The rows of the links files of both layouts, by file in path order, then by line, with the pages and ids
+        they name."""
         if self._rows is None:
-            files = sorted(path for path in self.entries if sync.LINKS_FILE.fullmatch(path) and self.is_file(path))
-            oids = [self.entries[path][2] for path in files]
+            files = sorted(path for path in self.entries if sync.ROWS_FILE.fullmatch(path) and self.is_file(path))
+            # A file's rows by its blob and its depth, which says the frame its rows are read in.
+            oids = [(self.entries[path][2], graph_files.frame_depth(path)) for path in files]
             missing = [oid for oid in oids if oid not in self._parsed]
             for path, oid in zip(files, oids):
                 if oid in missing:
-                    self._parsed[oid] = parse_links(path, self.git.blobs([oid])[oid])
+                    self._parsed[oid] = parse_links(path, self.git.blobs([oid[0]])[oid[0]])
             self._rows = []
             for path, oid in zip(files, oids):
                 rows = self._parsed[oid]
@@ -836,7 +878,7 @@ def scope_of(changes, files: set[str] | None) -> Scope:
 class Check:
     def __init__(self, git: Git, base: str, head: str, files: set[str] | None) -> None:
         self.git, self.files = git, files
-        parsed: dict[str, list[Row]] = {}
+        parsed: dict[tuple[str, int], list[Row]] = {}
         self.base = Side(git, base, "the base", parsed)
         self.head = Side(git, head, "the head", parsed)
         self.changes = git.changes(base, head)
@@ -1133,23 +1175,23 @@ class Check:
     def changed_rows(self) -> tuple[list[Row], list[Row]]:
         """The rows the change adds (at the head) and removes (at the base), line by line, in the links files it
         changes; a row that only moves within or between them is neither."""
-        added_files = {new for _l, _o, new in self.scope.links if new and sync.LINKS_FILE.fullmatch(new)}
-        removed_files = {old for _l, old, _n in self.scope.links if old and sync.LINKS_FILE.fullmatch(old)}
+        added_files = {new for _l, _o, new in self.scope.links if new and sync.ROWS_FILE.fullmatch(new)}
+        removed_files = {old for _l, old, _n in self.scope.links if old and sync.ROWS_FILE.fullmatch(old)}
         head_rows = [row for row in self.head.rows if row.file in added_files]
         base_rows = [row for row in self.base.rows if row.file in removed_files]
-        before = Counter(row.text for row in base_rows)
-        after = Counter(row.text for row in head_rows)
+        before = Counter(row.key for row in base_rows)
+        after = Counter(row.key for row in head_rows)
         added, removed = [], []
         left = before.copy()
         for row in head_rows:
-            if left[row.text]:
-                left[row.text] -= 1
+            if left[row.key]:
+                left[row.key] -= 1
             else:
                 added.append(row)
         right = after.copy()
         for row in base_rows:
-            if right[row.text]:
-                right[row.text] -= 1
+            if right[row.key]:
+                right[row.key] -= 1
             else:
                 removed.append(row)
         return added, removed
@@ -1185,7 +1227,10 @@ class Check:
                         if mine != self.head.data(new):
                             self.warning("rows", new, "differs from this checkout's, whose defaults the credits are "
                                          "read with")
-                elif not sync.LINKS_FILE.fullmatch(new) and posixpath.basename(new).lower().endswith(
+                elif new == graph_files.MOVED_MARKER or posixpath.basename(new) == "_defaults.json":
+                    self.error("rows", new, next(problem for problem in graph_files.defaults_problems(
+                        graph_files.Files({new: b""}))).removeprefix(f"{new}: "))
+                elif not sync.ROWS_FILE.fullmatch(new) and posixpath.basename(new).lower().endswith(
                         (".json", ".jsonl", ".ndjson")):
                     self.error("rows", new, "Autoform reads it and the sync does not: keep annotations in "
                                "blueprint/links/*.jsonl")
@@ -1197,6 +1242,9 @@ class Check:
             if row.data is None:
                 if base_bad[row.text]:
                     base_bad[row.text] -= 1
+                    continue
+                if row.frame is not None:
+                    self.error("rows", row.where, f"is out of its file's frame: {row.frame}")
                     continue
                 self.error("rows", row.where, "is a line that is no JSON object: " + quoted(row.text.strip()))
         for row in added:
@@ -1230,6 +1278,11 @@ class Check:
                 self.error("rows", row.where, f"is about no one page, so Autoform leaves it out: {why}")
             elif not self.head.is_file(page):
                 self.error("rows", row.where, f"names {page}, which the head does not have", pages)
+            if page is not None and graph_files.NEW_ROWS.fullmatch(row.file) and (
+                    home := graph_files.links_file(page)) != row.file:
+                # As Autoform's move of a single page leaves its row in the folder it leaves.
+                self.error("rows", row.where, f"is about {page}, whose row belongs in {home}: run "
+                           f"`{graph_files.PLACE_ROWS}`", pages)
         # Each page the change adds, moves or names in a row it adds or removes has one row.
         pages = {page for page, old in self.changed_pages.items() if old != page}
         pages.update(page for row in added if (page := self.head.page_of(row)))
@@ -1672,7 +1725,7 @@ class Check:
                         listed_cache[readme] = {unquote(link) for link in sync.listed_links(copy)}
             return listed_cache[readme]
 
-        taxonomy = None
+        taxonomy, sidecar_folders = None, set()
         for page, old in sorted(self.changed_pages.items()):
             if old == page or not self.head.is_file(page) or page == ROADMAP + "README.md":
                 continue
@@ -1688,7 +1741,8 @@ class Check:
                     if taxonomy is None:
                         taxonomy = (self.head.git.run("show", f"{self.head.commit}:scripts/taxonomy.json", ok=(0, 128))
                                     .decode("utf-8", "replace"))
-                    named = f'"folder": "{name}"' in taxonomy
+                        sidecar_folders = named_by_sidecars(self.head)
+                    named = f'"folder": "{name}"' in taxonomy or name in sidecar_folders
                     if not name.isascii():
                         self.warning("folders", page, f"its folder's name {name!r} holds characters that are not "
                                      "ASCII, which no slug the tools write does")
