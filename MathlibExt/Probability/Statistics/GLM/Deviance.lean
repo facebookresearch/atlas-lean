@@ -134,8 +134,7 @@ theorem monotoneOn_log_sub_pade :
     field_simp
     ring
 
-/-- `2 x log x + 1 - x²` is antitone on `(0, ∞)`: its derivative `2 (log x + 1 - x)` is
-nonpositive. -/
+/-- **Monotonicity of 2x log x + 1 − x².** The function 2x log x + 1 − x² is antitone on (0, ∞). -/
 theorem antitoneOn_two_mul_mul_log_add_one_sub_sq :
     AntitoneOn (fun x : ℝ => 2 * x * log x + 1 - x ^ 2) (Set.Ioi 0) := by
   refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ioi 0)
@@ -370,10 +369,10 @@ theorem aemeasurable_cellCount [Finite ι] [DecidableEq ι] {X : ℕ → Ω → 
     (Measurable.of_discrete (f := fun j : ι => if j = i then (1 : ℝ) else 0)).comp_aemeasurable
       (hX k)
 
-/-- **Chi-square calibration of the deviance (simple null).** For i.i.d. categorical
-observations with cell probabilities `pᵢ > 0` on `k ≥ 2` cells, the deviance
-`Dₙ = ∑ᵢ 2 (Nᵢ log (Nᵢ / (n pᵢ)) - (Nᵢ - n pᵢ)) = 2 ∑ᵢ Nᵢ log (Nᵢ / (n pᵢ))` of the cell counts
-converges in distribution to `χ²_{k-1}`. -/
+/-- **Chi-square limit of the deviance for a simple null.** For i.i.d. categorical observations with
+cell probabilities `pᵢ > 0` on `k ≥ 2` cells, the deviance
+`Dₙ = ∑ᵢ 2 (Nᵢ log (Nᵢ / (n pᵢ)) - (Nᵢ - n pᵢ))` of the cell counts converges in distribution to
+`χ²_{k-1}`. -/
 theorem tendstoInDistribution_devianceStatistic [DecidableEq ι] {X : ℕ → Ω → ι} {p : ι → ℝ}
     (hX0 : ∀ i, P.real (X 0 ⁻¹' {i}) = p i) (hpos : ∀ i, 0 < p i)
     (hindep : iIndepFun X P) (hident : ∀ k, IdentDistrib (X k) (X 0) P P)
