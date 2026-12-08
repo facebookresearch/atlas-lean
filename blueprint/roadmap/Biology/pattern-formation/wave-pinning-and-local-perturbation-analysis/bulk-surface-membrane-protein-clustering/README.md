@@ -14,5 +14,6 @@ Bulk-surface reaction-diffusion models of protein aggregation on the plasma memb
 - [Membrane Mass](membrane-mass.md)
 - [Total Mass](total-mass.md)
 - [Closed Cytosol](closed-cytosol.md)
+- [Mass conservation and the well-mixed closure](total-mass-eq-initial-and-well-mixed-clo.md)
 - [Bulk-surface oligomerization model with recruitment feedback and its mass conservation](bulk-surface-oligomerization-model-and-mass-conservation.md)
 - [Weak recruitment feedback rules out Turing patterns in bulk-surface protein clustering](weak-recruitment-feedback-rules-out-turing-patterns.md)
