@@ -1,6 +1,6 @@
 # Upper Bound Four Sub Two Sevenths holds
 
-Tao--Vargas's row holds: `C₄₆ ≤ 4 - 2/7`.
+The statement that Tao--Vargas's row holds: `C₄₆ ≤ 4 - 2/7`.
 
 ## Sources
 
