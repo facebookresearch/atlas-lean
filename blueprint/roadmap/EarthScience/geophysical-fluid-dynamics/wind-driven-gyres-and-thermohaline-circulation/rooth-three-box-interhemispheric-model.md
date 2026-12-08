@@ -22,15 +22,13 @@ $$
 V_1 \frac{dS_1}{dt} = |q|(S_2 - S_1) - S_0 F_1, \qquad V_2 \frac{dS_2}{dt} = |q|(S_3 - S_2) + S_0(F_1 + F_3), \qquad V_3 \frac{dS_3}{dt} = |q|(S_1 - S_3) - S_0 F_3.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sign of the Stommel overturning transport](../stommel-s-thermohaline-box-model/stommel-exchange-sign.md)
 - [Total salt of the closed overturning loop changes only by forcing](../stommel-s-thermohaline-box-model/overturning-total-salt-deriv.md)
 - [Nondimensional reduced dynamics of Stommel's two-box thermohaline model](stommel-thermohaline-reduced-dynamics.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
