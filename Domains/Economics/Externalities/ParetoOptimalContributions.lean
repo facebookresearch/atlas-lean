@@ -19,9 +19,11 @@ import Mathlib.Tactic.Linarith
 In the repeated public good game of Heitzig, Lessmann and Zou, every player's period payoff is
 its benefit from the total contribution minus its cost. When the players share a total cost
 function, the players' period payoffs add up to the total benefit minus the total cost of the
-total contribution, which the target total contribution `QStar` maximizes. So a strategy profile
-that keeps the total contribution at `QStar` in every period cannot be Pareto-improved: no
-strategy profile gives every player at least the same weighted payoff and some player more.
+total contribution, which the target total contribution `Q⋆` maximizes. Every player values a
+play by its weighted payoff, a sum of its period payoffs with positive weights. So a strategy
+profile that keeps the total contribution at `Q⋆` in every period cannot be Pareto-improved
+among the strategy profiles whose weighted series converge absolutely: no such profile gives
+every player at least the same weighted payoff and some player more.
 
 ## Main results
 
@@ -31,8 +33,8 @@ strategy profile gives every player at least the same weighted payoff and some p
 
 The theorem is stated for benefit functions, cost functions of the contribution profile and a
 total cost function with only the hypotheses it uses: the players share the total cost, and
-`QStar` maximizes the total period payoff. It needs none of the other conditions of the source's
-model. Strategy profiles, public histories and the play after a history are main's
+`Q⋆` maximizes the total period payoff. It needs none of the other conditions of the source's
+model. Strategy profiles, public histories and the play after a history are the library's
 `DiscountedRepeatedGame.Policy`, `DiscountedRepeatedGame.History` and
 `DiscountedRepeatedGame.historyAt` for real contributions. Payoffs are sums weighted by positive
 weights and assumed summable; `DiscountedRepeatedGame.value`, which normalizes discounted payoffs
@@ -61,7 +63,8 @@ def periodPayoff (f : ι → ℝ → ℝ) (c : ι → (ι → ℝ) → ℝ) (q :
   f i (∑ j, q j) - c i q
 
 -- Player `i`'s weighted payoff from the play of `σ` after the public history `h`: the sum over
--- `r` of `w r` times its period payoff `r` periods after `h`.
+-- `r` of `w r` times its period payoff `r` periods after `h`. A series that is not summable sums
+-- to `0` (`tsum`).
 noncomputable def weightedPayoff (f : ι → ℝ → ℝ) (c : ι → (ι → ℝ) → ℝ) (w : ℕ → ℝ)
     (σ : Policy (fun _ : ι => ℝ)) (h : History (fun _ : ι => ℝ)) (i : ι) : ℝ :=
   ∑' r, w r * periodPayoff f c (σ (historyAt σ h r)) i
@@ -73,22 +76,27 @@ private theorem sum_periodPayoff {f : ι → ℝ → ℝ} {c : ι → (ι → �
   simp only [periodPayoff, Finset.sum_sub_distrib, hshare]
 
 /-- **Strategies that keep total contributions at the optimum cannot be Pareto-improved.** Let
-finitely many players `i : ι` have benefit functions `f i` of the total contribution and cost
+finitely many players `i` have benefit functions `f i` of the total contribution and cost
 functions `c i` of the contribution profile, and let the players share the total cost function
-`g`: `∑ i, c i q = g (∑ i, q i)` for every contribution profile `q`. Let `QStar` maximize the
+`g`: `∑ i, c i q = g (∑ i, q i)` for every contribution profile `q`. Let `Q⋆` maximize the
 total period payoff `∑ i, f i Q - g Q`. After a public history `h`, every player values the play
 of a strategy profile by its weighted payoff: the sum over `r` of `w r` times its period payoff
 `f i Q - c i q` at the profile `q`, with total `Q`, played `r` periods after `h`, with weights
-`w r > 0`. Let `σ` be a strategy profile under which the total contribution is `QStar` in every
+`w r > 0`. Let `σ` be a strategy profile under which the total contribution is `Q⋆` in every
 period after `h`, let `τ` be any strategy profile, and let every player's weighted series under
 `σ` and under `τ` be summable, that is, absolutely convergent. If every player's weighted
 payoff under `τ` is at least its weighted payoff under `σ`, then the two are equal for every
 player.
 
-Source's version: the source argues that no strategy profile achieves a higher total payoff
-than `σ` from that period on, whether one period's payoffs or discounted payoffs are counted, so
-that any profile giving some player a different payoff gives some player a strictly smaller
-one. The positive weights and the convergence of the series are introduced here.
+Source's version: in the source, the benefit functions `f i` are increasing, zero at `0` and
+have nonincreasing marginal benefits; the total cost `g` is nonnegative, nondecreasing and zero
+at `0`, has nondecreasing marginal costs, and is shared so as to equalize marginal costs; and
+`Q⋆` maximizes the total payoff (Eq. 1). There the source argues that no strategy profile
+achieves a higher total payoff than `σ` from that period on, whether one period's payoffs or
+discounted payoffs are counted, so that any profile giving some player a different payoff gives
+some player a strictly smaller one. The theorem keeps only the full sharing of the total cost and
+the optimality of `Q⋆`; the positive weights and the convergence of the series are introduced
+here.
 
 Source: J. Heitzig, K. Lessmann and Y. Zou, "Self-enforcing strategies to deter free-riding in
 the climate change mitigation game and other repeated public good games", Proc. Natl. Acad. Sci.
