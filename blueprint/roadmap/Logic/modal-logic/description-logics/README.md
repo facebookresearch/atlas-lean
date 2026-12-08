@@ -8,7 +8,7 @@ Reasoning in the description logic ALC and its extensions: the tableau algorithm
 - [Finite tree model property of ALC](finite-tree-model-property-of-alc.md)
 - [ALC concept satisfiability is PSPACE-complete](alc-concept-satisfiability-is-pspace-complete.md)
 - [ALC ABox consistency is PSPACE-complete](alc-abox-consistency-is-pspace-complete.md)
-- [ALC satisfiability with respect to general TBoxes is EXPTIME-complete](alc-satisfiability-with-general-tboxes-is-exptime-complete.md)
+- [ALC with general TBoxes](alc-with-general-tboxes/README.md)
 - [Modal free description logics with non-rigid designators](modal-free-description-logics-with-non-rigid.md)
 - [Global-ontology satisfiability for modal ALCO with the universal role is undecidable](global-ontology-satisfiability-for-modal-alco-u.md)
 - [Monodic standpoint ALCOIF with one rigid role is undecidable](standpoint-alcoif-with-a-rigid-role-is.md)
