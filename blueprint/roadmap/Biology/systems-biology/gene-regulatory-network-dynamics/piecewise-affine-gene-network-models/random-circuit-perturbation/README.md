@@ -7,4 +7,5 @@ Random circuit perturbation (RACIPE) studies a gene regulatory circuit through i
 - [Max Production](max-production.md)
 - [Circuit Field](circuit-field.md)
 - [Invariant Box](invariant-box.md)
+- [Shifted Hill circuit model and its invariant box](shifted-hill-invariant-box.md)
 - [Shifted Hill circuit model and its invariant box](shifted-hill-circuit-model-and-its-invariant-box.md)
