@@ -28097,6 +28097,7 @@
   "WantedExt/ComputerScience/AggregateCombineGNNWanted": {"to": "ComputerScience/machine-learning", "title": "Graph neural network verification"},
   "WantedExt/ComputerScience/AggregateSignatureBindingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lamport signature"},
   "WantedExt/ComputerScience/AjtaiRelaxedBindingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
+  "WantedExt/ComputerScience/AndersenInclusionConstraintsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "WantedExt/ComputerScience/ArithmeticRightShiftWanted": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
   "WantedExt/ComputerScience/AsynchronousStochasticApproximationBoundednessWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Temporal-difference learning"},
   "WantedExt/ComputerScience/AttackerKnowledgeWanted": {"to": "ComputerScience/computer-security", "title": "Declassification"},
