@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/SimplicialObject/BisimplicialEilenbergZilber/DifferentialMaps.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b26951edde20bed00a1987c439b9cd376c4415e2f216d6a938b510eefd91999e", "rationale": "Runs a tactic directly where `all_goals` acts on only one goal, as the unused-tactic linter of Mathlib v4.36.0 requires. The statements and proofs are otherwise unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "c50e07177415ac3bf15b60573de4672da0ab4eae8da5eed02c1ff6cbf4b5b413"}
+  ]
+}
