@@ -28219,6 +28219,7 @@
   "WantedExt/ComputerScience/GibbsPosteriorOracleWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "PAC-Bayes bounds"},
   "WantedExt/ComputerScience/GraphIsomorphismQuasipolynomialWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Graph isomorphism in quasipolynomial time"},
   "WantedExt/ComputerScience/GroundLogicalConsequencesWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
+  "WantedExt/ComputerScience/GuardedCommandsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Hoare logic metatheory"},
   "WantedExt/ComputerScience/HMACWanted": {"to": "ComputerScience/cryptography/hash-functions", "title": "Hash constructions and idealized models"},
   "WantedExt/ComputerScience/HRUSafetyUndecidabilityWanted": {"to": "ComputerScience/computer-security", "title": "Access control"},
   "WantedExt/ComputerScience/HandlersAsHomomorphismsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
