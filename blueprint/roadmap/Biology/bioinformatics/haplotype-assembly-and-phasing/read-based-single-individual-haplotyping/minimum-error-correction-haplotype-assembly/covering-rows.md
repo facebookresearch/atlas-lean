@@ -1,3 +1,4 @@
 # Covering Rows
 
-Coverage is the whole span between observed endpoints, including internal gaps.
+The rows covering site `j`: the rows `r` with observed entries at some sites `a ≤ j ≤ b`. A row
+thus covers every site from its first to its last observed site, internal gaps included.
