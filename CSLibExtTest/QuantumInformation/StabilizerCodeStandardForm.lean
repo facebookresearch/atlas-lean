@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.QuantumInformation.StabilizerCodeStandardForm
+import CSLibExt.QuantumInformation.StabilizerCodeStandardForm
 
 /-!
 # Tests for stabilizer-code standard form
