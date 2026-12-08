@@ -26044,6 +26044,7 @@
   "WantedExt/Biology/WrightFisherCriticalCurveWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/WrightFisherSPDEWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Spatial Wright–Fisher SPDE"},
   "WantedExt/Biology/YieldOptimizationWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Yield optimization in constraint-based models"},
+  "WantedExt/Biology/YuleSecondMomentWanted": {"to": "Biology/phylogenetics", "title": "Combinatorial phylogenetics"},
   "WantedExt/Biology/ZINBWaVEWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/ZeroRangeChemotaxisWanted": {"to": "Biology/pattern-formation", "title": "Nonlocal taxis and its local limit"},
   "WantedExt/CategoryTheory/BalancedTensorComplexWanted": {"to": "CategoryTheory/homological-algebra/complexes-and-homology", "title": "The balanced tensor complex over an arbitrary ring"},
