@@ -14,5 +14,6 @@
 - [Unconstrained Effect](unconstrained-effect.md)
 - [Effect Information](effect-information.md)
 - [Cause Information](cause-information.md)
+- [Cause and effect repertoires under causal marginalization](cause-effect-repertoires.md)
 - [Cause and effect repertoires under causal marginalization](cause-and-effect-repertoires-under-causal-marginalization.md)
 - [Integrated cause-effect information and the actual cause of an occurrence](integrated-cause-effect-information-and-the-actual-cause.md)
