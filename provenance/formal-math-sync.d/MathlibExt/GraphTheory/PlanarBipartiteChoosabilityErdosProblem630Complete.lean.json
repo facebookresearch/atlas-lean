@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/PlanarBipartiteChoosabilityErdosProblem630Complete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e089b977cfd4c2ec8957b647e4d2efb10014ccd2619c1d51aeeffe031151fb0e", "rationale": "Complete Alon-Tarsi (1992) proof of planarBipartiteThreeChoosable_holds replacing retired WantedExt."}
+  ]
+}
