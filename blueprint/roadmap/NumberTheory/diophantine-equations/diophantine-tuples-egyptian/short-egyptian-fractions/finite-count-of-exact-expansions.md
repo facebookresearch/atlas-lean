@@ -8,15 +8,7 @@ $$
 F(k)\le k^{2^k-1}.
 $$
 
-The case $k=0$ is allowed: there is no empty expansion of $1$ and $0^0=1$ in the bound.
-
-## Proof depends on
-
-- [Denominator bound in a fixed-length expansion](../denominator-le-pow-in-expansion-one.md)
-
-## Proof outline
-
-Embed the set into the product of the finite intervals $[1,k^{2^i}]$ indexed by $0\le i<k$. Check the empty product and compute the sum of the exponents $\sum_{i<k}2^i=2^k-1$.
+Here $k=0$ is included, with the convention $0^0=1$.
 
 ## Sources
 

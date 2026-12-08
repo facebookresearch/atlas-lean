@@ -1,10 +1,10 @@
 # Law of large numbers for the SI model with varying infectivity on a refining grid
 
-**Model.** Let $D_\varepsilon=[0,1)^d\cap\varepsilon\mathbb{Z}^d$ be a grid on the torus $\mathbb{T}^d=(0,1]^d$ with $\varepsilon^{-d}$ nodes, carrying about $N$ individuals per node. Susceptible (resp. infected) individuals jump to each of the $2d$ neighbouring nodes at rate $\nu_S/\varepsilon^2$ (resp. $\nu_I/\varepsilon^2$), independently. Each infected individual $j$ carries an i.i.d. random infectivity function $\lambda_j(\cdot)$ of its infection age, with mean $\bar\lambda(t)=\mathbb{E}\lambda_1(t)$ (and $\bar\lambda_0$ for the initially infected), uniformly bounded by $\lambda^*$. The force of infection at node $x$ is the total current infectivity $\mathfrak{F}^{N,\varepsilon}(t,x)$ of the infected individuals present there, and a susceptible at $y$ is infected at rate
+**Model.** Let $D_\varepsilon=[0,1)^d\cap\varepsilon\mathbb{Z}^d$ be a grid on the torus $\mathbb{T}^d=(0,1]^d$ with $\varepsilon^{-d}$ nodes, carrying about $N$ individuals per node. Susceptible (resp. infected) individuals jump to each of the $2d$ neighbouring nodes at rate $\nu_S/\varepsilon^2$ (resp. $\nu_I/\varepsilon^2$) with $\nu_S,\nu_I>0$, independently. Each infected individual $j$ carries an i.i.d. random infectivity function $\lambda_j(\cdot)$ of its infection age, with mean $\bar\lambda(t)=\mathbb{E}\lambda_1(t)$ (and $\bar\lambda_0$ for the initially infected), càdlàg, vanishing at negative ages and with $0\le\lambda_j(t)\le\lambda^*$ for $t\ge0$ (the same holds for the initially infected); all initial positions, infectivity functions, jump clocks and infection clocks are independent. The force of infection at node $x$ is the total current infectivity $\mathfrak{F}^{N,\varepsilon}(t,x)$ of the infected individuals present there, and a susceptible at $y$ is infected at rate
 
 $$\overline{\Gamma}^{N,\varepsilon}(t,y)=\frac{1}{N^{1-\gamma}B^{N,\varepsilon}(t,y)^{\gamma}}\sum_{x}\beta_\varepsilon^{y,x}(t)\,\mathfrak{F}^{N,\varepsilon}(t,x),\qquad\gamma\in[0,1],$$
 
-where $B^{N,\varepsilon}(t,y)$ is the local population size, $V_x$ is the cube of volume $\varepsilon^d$ centred at the grid site $x$ (the grid cells partition $\mathbb T^d$), and $\beta_\varepsilon^{y,x}(t)=\beta_t(y,V_x)$ comes from a transition kernel $\beta_t(y,dx)$ with $\beta_t(y,\mathbb{T}^d)\le\beta^*$ ($\gamma=0$: mass action, $\gamma=1$: frequency dependence; non-local contacts are allowed).
+where $B^{N,\varepsilon}(t,y)$ is the local population size, $V_x$ is the cube of volume $\varepsilon^d$ centred at the grid site $x$ (the grid cells partition $\mathbb T^d$), and $\beta_\varepsilon^{y,x}(t)=\beta_t(y,V_x)$ comes from a kernel $\beta_t(y,dx)$ of finite measures, measurable in $(t,y)$, with $\beta_t(y,\mathbb{T}^d)\le\beta^*$ for $t\ge0$ ($\gamma=0$: mass action, $\gamma=1$: frequency dependence; non-local contacts are allowed).
 
 **Initial data** (the source's Assumption 3.1). There are continuous $\mathbf s(0,\cdot),\mathbf i(0,\cdot):\mathbb T^d\to\mathbb R_+$ and constants $0<c\le C$ with $c\le\mathbf s(0,x)\le C$ and $\mathbf i(0,x)\le C$ for all $x$, and $\int_{\mathbb T^d}\big(\mathbf s(0,x)+\mathbf i(0,x)\big)\,dx=1$. For each $\varepsilon$ let $s^\varepsilon_0(x)=\varepsilon^{-d}\int_{V_x}\mathbf s(0,y)\,dy$ and $i^\varepsilon_0(x)=\varepsilon^{-d}\int_{V_x}\mathbf i(0,y)\,dy$ be the cell averages at the grid sites $x\in D_\varepsilon$, assumed positive, so that $\sum_x\big(s^\varepsilon_0(x)+i^\varepsilon_0(x)\big)=\varepsilon^{-d}$, with totals $s^\varepsilon_0=\sum_xs^\varepsilon_0(x)$ and $i^\varepsilon_0=\sum_xi^\varepsilon_0(x)$. Then:
 
@@ -16,21 +16,15 @@ where $B^{N,\varepsilon}(t,y)$ is the local population size, $V_x$ is the cube o
 
 $$N\varepsilon^d\to\infty,$$
 
-then for every $T>0$, $\sup_{0\le t\le T}\big(\|\bar S^{N,\varepsilon}(t)-\mathbf{s}(t)\|_\infty+\|\bar I^{N,\varepsilon}(t)-\mathbf{i}(t)\|_\infty\big)\to 0$ and $\|\bar{\mathfrak{F}}^{N,\varepsilon}(t)-\mathbf{f}(t)\|_\infty\to0$ in probability, where $(\mathbf{s},\mathbf{f},\mathbf{i})$ is the unique solution of
+then for every $T>0$, $\sup_{0\le t\le T}\big(\|\bar S^{N,\varepsilon}(t)-\mathbf{s}(t)\|_\infty+\|\bar I^{N,\varepsilon}(t)-\mathbf{i}(t)\|_\infty\big)\to 0$ in probability and, for every $t\ge0$, $\|\bar{\mathfrak{F}}^{N,\varepsilon}(t)-\mathbf{f}(t)\|_\infty\to0$ in probability, where $(\mathbf{s},\mathbf{f},\mathbf{i})$ is the unique triple that satisfies, for $t\ge0$, the mild system
 
 $$\begin{aligned}
-\partial_t\mathbf{s}&=\nu_S\Delta\mathbf{s}-\mathbf{s}\,\overline{\Gamma},\qquad \partial_t\mathbf{i}=\nu_I\Delta\mathbf{i}+\mathbf{s}\,\overline{\Gamma},\\
-\mathbf{f}(t,x)&=\bar\lambda_0(t)\big(T_I(t)\mathbf{i}(0)\big)(x)+\int_0^t\bar\lambda(t-s)\,T_I(t-s)\big(\mathbf{s}(s)\overline{\Gamma}(s)\big)(x)\,ds,\\
+\mathbf{s}(t)&=T_S(t)\mathbf{s}(0)-\int_0^tT_S(t-u)\big(\mathbf{s}(u)\overline{\Gamma}(u)\big)\,du,\qquad \mathbf{i}(t)=T_I(t)\mathbf{i}(0)+\int_0^tT_I(t-u)\big(\mathbf{s}(u)\overline{\Gamma}(u)\big)\,du,\\
+\mathbf{f}(t)&=\bar\lambda_0(t)\,T_I(t)\mathbf{i}(0)+\int_0^t\bar\lambda(t-u)\,T_I(t-u)\big(\mathbf{s}(u)\overline{\Gamma}(u)\big)\,du,\\
 \overline{\Gamma}(t,x)&=\frac{1}{(\mathbf{s}+\mathbf{i})(t,x)^{\gamma}}\int_{\mathbb{T}^d}\mathbf{f}(t,y)\,\beta_t(x,dy),
 \end{aligned}$$
 
-with $T_I$ the heat semigroup generated by $\nu_I\Delta$.
-
-## Expansion
-
-The proof goes in two steps. For fixed $\varepsilon$, a finite system of patches with i.i.d. infectivities converges as $N\to\infty$ to a system of integral equations on the grid, the force of infection being an average over infection times of $\bar\lambda(\text{age})$ transported by the infected individuals' migration semigroup. As $\varepsilon\to 0$, the discrete Laplacian semigroups converge to heat semigroups, giving the PDE/integral limit, and a priori bounds keep the total density bounded below so that $B^{-\gamma}$ stays Lipschitz. The joint limit needs the martingale noise per node, of order $(N\varepsilon^{d})^{-1/2}$ in sup norm up to logarithms, to vanish, which is the condition $N\varepsilon^d\to\infty$. The force-of-infection formula is the spatial analogue of the Kermack-McKendrick renewal equation: infections at time $s$ contribute mean infectivity $\bar\lambda(t-s)$ wherever the infected have moved by time $t$.
-
-The source (Assumption 3.2 (i) as printed in arXiv:2306.02341) writes the contact rate as "$\beta_\varepsilon^{x_\varepsilon,y_\varepsilon}(t)=\beta_t(x_\varepsilon,V_\varepsilon(x_\varepsilon))$", with the cell of the first site in the second argument. The page uses the cell of the other site, $\beta_\varepsilon^{y,x}(t)=\beta_t(y,V_x)$: with the printed form the rate would not depend on the infectious site at all, whereas the limit $\int\mathbf f(t,y)\,\beta_t(x,dy)$ integrates the kernel over the infectious sites.
+among triples with $\mathbf s,\mathbf i$ continuous on $[0,\infty)\times\mathbb T^d$ and $\mathbf f$ measurable with each $\mathbf f(t)$ continuous, which on each $[0,T]$ are nonnegative and bounded, with $\mathbf s+\mathbf i$ bounded below by a positive constant. Here $T_S$ and $T_I$ are the periodic heat semigroups generated by $\nu_S\Delta$ and $\nu_I\Delta$.
 
 ## Sources
 

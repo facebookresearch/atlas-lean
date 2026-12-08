@@ -9,4 +9,4 @@
 - [Outdegree](outdegree.md)
 - [Modular orientations](is-modular-orientation.md)
 - [Jaeger's modular orientation conjecture](conjecture.md)
-- [Jaeger's modular orientation conjecture is false](conjecture-refuted.md)
+- [Negation of Jaeger's modular orientation conjecture, as a statement](conjecture-refuted.md)
