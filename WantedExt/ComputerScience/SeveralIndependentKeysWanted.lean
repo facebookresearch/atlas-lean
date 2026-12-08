@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.SymmetricKey.PRF
+public import CSLibExt.Crypto.SymmetricKey.MultiKeyPRF
 public import CSLibExt.Crypto.Framework.Advantage
 public import Mathlib.Data.Nat.Log
 
@@ -83,7 +84,7 @@ structure Configuration extends MemoryBank where
   banks : ℕ × ℕ → MemoryBank := fun _ => {}
   coinPosition : ℕ := 0
 
-/-- Read or overwrite a contiguous block of memory bits. -/
+/-- Read the contiguous block of `length` memory bits starting at `address`. -/
 def readBlock (memory : ℕ → Bool) (address length : ℕ) : Bits length :=
   fun i => memory (address + i.val)
 
@@ -241,11 +242,6 @@ def singleTree {b k : ℕ} :
   | .liftBind query continuation =>
       .liftBind query.2 fun answer => singleTree (continuation answer)
 
-/-- Independent keys form a uniform key vector; random functions use the indexed domain. -/
-def manyKeys {b k : ℕ} (Q : ℕ) (F : Bits k → Bits b → Bits k) :
-    (Fin Q → Bits k) → (Fin Q × Bits b) → Bits k :=
-  fun keys query => F (keys query.1) query.2
-
 /-- Deterministic evaluation of `F` in at most `T` actual RAM steps, without an oracle. -/
 def EvaluatesWithin (program : Program) (n b k T : ℕ) (F : Bits k → Bits b → Bits k) : Prop :=
   ∀ key input, ∃ c,
@@ -274,7 +270,8 @@ def MultiPPT (Q b k r : ℕ → ℕ)
     RunsWithin program n (Q n) (b n) (k n) (r n) (t.eval n) ∧
     D n = denote program n (Q n) (b n) (k n) (r n) (t.eval n)
 
-/-- The same uniform execution model with one oracle, in the existing PRF signature. -/
+/-- Uniform polynomial-time single-oracle distinguishers with polynomially many random bits, in the
+existing PRF signature (the unique instance index removed by `singleTree`). -/
 def SinglePPT (b k r : ℕ → ℕ)
     (D : (n : ℕ) → Bits (r n) → OracleComp (Bits (b n)) (Bits (k n)) Bool) : Prop :=
   PolynomiallyBounded r ∧ ∃ (program : Program) (t : Polynomial ℕ), ∀ n,
@@ -282,9 +279,12 @@ def SinglePPT (b k r : ℕ → ℕ)
     D n = fun coins => singleTree (denote program n 1 (b n) (k n) (r n) (t.eval n) coins)
 
 /-- **Several independent PRF keys, concrete security and its asymptotic consequence.**
-For `Q` independent uniform keys, a distinguisher making at most `q` queries in total has
-advantage at most `Q * ε`, where `ε` is the best single-key advantage with at most `q` queries
-and time at most the original time plus `c * (Qk + q Time(F) + q(k+b) log q)`.
+For `F` mapping `k`-bit keys and `b`-bit inputs to `k`-bit outputs, computed by an oracle-free
+program in at most `T` steps (`EvaluatesWithin`), and `Q` independent uniform keys, a
+distinguisher that halts within `t` steps on every oracle and `r`-bit coin tape (`RunsWithin`)
+and makes at most `q` queries in total has advantage at most `Q * ε`, where `ε` is the best
+single-key advantage with at most `q` queries and time at most
+`t + c * (Qk + qT + q(k+b) ⌈log₂ max(2, q)⌉)`.
 The constant `c` is independent of all lengths, programs, and budgets. There is also a
 single-key distinguisher with these resources whose advantage times `Q` bounds the
 original advantage, including when `Q = 0` or `k = 0`, where the two worlds coincide.
@@ -298,6 +298,9 @@ reduction's additional random bits remain covered by the assumption.
 Source: M. Bellare, R. Canetti and H. Krawczyk, *Pseudorandom Functions Revisited: The Cascade
 Construction and its Concrete Security*, FOCS 1996, pp. 514–523, full-version Lemma 3.3.
 The RAM convention and the lower-bounded integer logarithm specify the concrete cost model.
+The source states the concrete bound for `m ≥ 1` keys, with time measured in its own RAM model;
+the source does not prove the asymptotic statement. `Cslib.Crypto.PRF.multiKey_prf_of_prf`
+proves the query-bounded hybrid without running time.
 -/
 theorem_wanted severalIndependentKeys :
     (∃ c : ℕ, 0 < c ∧
@@ -306,7 +309,7 @@ theorem_wanted severalIndependentKeys :
         EvaluatesWithin evaluator n b k T F →
         RunsWithin adversary n Q b k r t → QueryBounded adversary n Q b k r t q →
         let budget := t + c * simulationCost Q b k q T
-        let adv := prfAdvantage (manyKeys Q F) (denote adversary n Q b k r t)
+        let adv := prfAdvantage (Cslib.Crypto.PRF.multiKey F Q) (denote adversary n Q b k r t)
         (∃ (reduction : Program) (coins : ℕ),
           RunsWithin reduction n 1 b k coins budget ∧
           QueryBounded reduction n 1 b k coins budget q ∧
@@ -319,7 +322,7 @@ theorem_wanted severalIndependentKeys :
       (∃ (evaluator : Program) (T : Polynomial ℕ), ∀ n,
         EvaluatesWithin evaluator n (b n) (k n) (T.eval n) (F n)) →
       (∀ r : ℕ → ℕ, PRFSecure F (SinglePPT b k r)) →
-      ∀ r : ℕ → ℕ, PRFSecure (fun n => manyKeys (Q n) (F n)) (MultiPPT Q b k r))
+      ∀ r : ℕ → ℕ, PRFSecure (fun n => Cslib.Crypto.PRF.multiKey (F n) (Q n)) (MultiPPT Q b k r))
 
 end Cslib.Crypto.SeveralIndependentKeys
 

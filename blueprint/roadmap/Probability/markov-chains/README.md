@@ -24,6 +24,8 @@ Discrete-time Markov chains (construction, path measures, finite-dimensional dis
 - [Mixing times of Markov chains](mixing-times-of-markov-chains/README.md)
 - [Convergence theorem for finite Markov chains](convergence-theorem-for-finite-markov-chains/README.md)
 
+- [Absorption probabilities of finite Markov chains](absorption-probabilities-of-finite-markov-chains/README.md)
+- [Binomial chains](binomial-chains/README.md)
 - [Birth–death balance weights](birth-death-processes/README.md)
 
 - [Martingale problems](martingale-problems/README.md)
