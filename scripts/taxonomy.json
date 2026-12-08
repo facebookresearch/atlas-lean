@@ -2535,6 +2535,7 @@
   "WantedExt/Physics/RadialConductionResistanceWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Cylindrical insulation"},
   "WantedExt/Physics/ReducedMassIsotopeShiftWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/ReferencedConductorSystemWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
+  "WantedExt/Physics/RelaxationTimeDriftWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Kinetic theory, fluctuations and transport"},
   "WantedExt/Physics/ReynoldsLubricationWanted": {"to": "Physics/fluid-mechanics", "title": "Thin-film lubrication"},
   "WantedExt/Physics/SchwarzschildCriterionWanted": {"to": "Physics/astrophysics", "title": "Stellar energy transport"},
   "WantedExt/Physics/SingletOctetColorComponentsWanted": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},

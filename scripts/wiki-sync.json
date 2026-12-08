@@ -192509,6 +192509,7 @@
 "WantedExt.Physics.reduced_mass_isotope_shift": "04fabc4625958e73",
 "WantedExt.Physics.referenced_conductor_system": "a2439da84c99df18",
 "WantedExt.Physics.refractive_snell_from_stationary": "e518279cf2a21ae0",
+"WantedExt.Physics.relaxation_time_drift_mobility_conductivity": "c690d13555cf7bb4",
 "WantedExt.Physics.repvec": "9462c848b226f485",
 "WantedExt.Physics.reynolds_lubrication": "31a37c9b7f15fbcb",
 "WantedExt.Physics.schwarzschild_criterion": "7d0ffebd44eed176",
