@@ -30,4 +30,4 @@ In particular, in a chain where each industry $k$ sells to industry $k - 1$ and 
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.4.3 (path example, Figure 5) and Section 5.4.4, the definition of $\Lambda$ and the isolated-industry remark. Locators are to the working-paper version, whose numbering differs from the published article. Pages 24–25.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.4.3 (path example, Figure 5) and Section 5.4.4, the definition of $\Lambda$ and the isolated-industry remark. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Pages 24–25.

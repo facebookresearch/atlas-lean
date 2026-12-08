@@ -21,6 +21,7 @@ Consider the economy of [random techniques and supply chains](random-techniques-
 
 ## Depends on
 
+- [Efficiencies in stable equilibria](efficiencies-in-stable-equilibria.md)
 - [Random techniques and supply chains](random-techniques-and-supply-chains.md)
 - [Fréchet distribution of efficiencies](frechet-distribution-of-efficiencies.md)
 
@@ -37,7 +38,7 @@ A proof must:
 - for part 2, mix the Poissons over the Fréchet $F$, and use that a Poisson mixture inherits the power-law tail of its mixing distribution;
 - for part 3, derive the fixed-point equation for the Laplace–Stieltjes transform of employment, the source's equation (14). It splits labor into sales to the household and to customers. Then apply a Tauberian theorem; the source's version needs $\rho$ not to be an integer.
 
-The statement presumes that the equilibrium's efficiency distribution is this Fréchet law, which the source derives from its Proposition 3. That derivation is held in the inventory, so this page takes the distribution as a hypothesis.
+The page assumes that the equilibrium's cross-sectional distribution of efficiencies is this Fréchet law; the source derives it from its Proposition 3 under Assumption 2 (pages 574–575).
 
 ## Sources
 

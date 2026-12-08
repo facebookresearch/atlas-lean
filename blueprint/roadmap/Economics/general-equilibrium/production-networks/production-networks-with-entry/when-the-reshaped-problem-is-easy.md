@@ -5,7 +5,7 @@ In the setting of [reshaping the planner's problem](reshaping-the-planners-probl
 **Theorem.**
 
 1. If $\varepsilon_j = \varepsilon$ and $\alpha_j = \alpha$ for all $j$, and $\Omega_{ij} = d_ie_j$ for some vectors $d, e$, then the Karush–Kuhn–Tucker conditions are necessary and sufficient for a solution of $\mathcal R$.
-2. Let $\sigma = \varepsilon_j$ for all $j$, and let $\bar\Omega = \omega(\mathbf 1\mathbf 1^{\top} - I)$ with $\omega > 0$, and $\bar\beta$ a constant vector. There are $\nu > 0$ and $\bar f > 0$ such that, whenever $\|(\Omega, \beta) - (\bar\Omega, \bar\beta)\| < \nu$ and $f_j < \bar f$ for all $j$, the Karush–Kuhn–Tucker conditions are necessary and sufficient for a solution of $\mathcal R$.
+2. Let $\sigma = \varepsilon_j$ for all $j$, and let $\bar\Omega = \omega(\mathbf 1\mathbf 1^{\top} - I)$ with $\omega > 0$, and $\bar\beta$ a constant vector. There is $\nu > 0$ such that, for every $(\Omega, \beta)$ with $\|(\Omega, \beta) - (\bar\Omega, \bar\beta)\| < \nu$, there is $\bar f > 0$ such that, if $f_j < \bar f$ for all $j$, the Karush–Kuhn–Tucker conditions are necessary and sufficient for a solution of $\mathcal R$.
 
 ## Depends on
 

@@ -4,9 +4,8 @@ In the [nested CES production network economy](nested-ces-production-network-eco
 
 **Theorem.** For every $\theta \in \mathbb{R}^N$ there is $\mu(\theta) \in \mathbb{R}^N$ such that
 
-$$\lim_{t\to\infty}\bigl|p_i(\theta t) - \bigl(\mu_i(\theta) + \varphi_i(\theta)\,t\bigr)\bigr| = 0 \qquad (i = 1, \dots, N),$$
+$$\lim_{t\to\infty}\bigl|p_i(\theta t) - \bigl(\mu_i(\theta) + \varphi_i(\theta)\,t\bigr)\bigr| = 0 \qquad (i = 1, \dots, N).$$
 
-and $\theta \mapsto \mu(\theta)$ is continuous.
 
 ## Depends on
 
@@ -28,7 +27,7 @@ A proof must:
     for $\sigma_i \ne 1$, and its Cobb–Douglas counterpart for $\sigma_i = 1$, and show that it has a unique solution for each $z$;
 
 - show that $p(\theta t)/t \to \varphi(\theta)$, using that the log-sum-exp $\frac{1}{(1-\sigma_i)t}\log\sum_jA_{i,j}e^{(1-\sigma_i)t\,x_j}$ converges to $\max_{j \in S_i}x_j$ or $\min_{j \in S_i}x_j$ as $t \to \infty$, uniformly on bounded sets, together with the sup-norm contraction from [the tail-network recursion has a unique solution](tail-network-recursion-has-a-unique-solution.md);
-- identify the constant terms: once the maximizing or minimizing inputs are fixed, which happens for large $t$ outside ties, the remainder satisfies a contracting affine recursion, whose fixed point is $\mu(\theta)$. Ties between inputs need a separate argument, through the log of the number of tied inputs, and continuity of $\mu$ must be shown across directions where the active inputs change.
+- identify the constant terms: once the maximizing or minimizing inputs are fixed, which happens for large $t$ outside ties, the remainder satisfies a contracting affine recursion, whose fixed point is $\mu(\theta)$. Ties between inputs need a separate argument.
 
 ## Sources
 

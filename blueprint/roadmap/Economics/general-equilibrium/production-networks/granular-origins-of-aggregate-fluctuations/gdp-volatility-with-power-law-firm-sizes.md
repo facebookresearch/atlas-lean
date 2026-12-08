@@ -37,7 +37,7 @@ A proof must:
 - combine the joint convergence of numerator and denominator by Slutsky's lemma;
 - for $\zeta > 2$, apply part 2 of [GDP volatility in an islands economy](gdp-volatility-in-an-islands-economy.md).
 
-At $\zeta = 2$ the variance is infinite and the rate carries a slowly varying factor; this page states the thin-tailed case for $\zeta > 2$.
+The page assumes $\zeta > 2$ for the thin-tailed case; the source states equation (11), $\sigma_{GDP} \sim v_\zeta\,\sigma/N^{1/2}$, "for $\zeta \ge 2$".
 
 ## Sources
 

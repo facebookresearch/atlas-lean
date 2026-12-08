@@ -2,13 +2,13 @@
 
 In the islands economy of [GDP volatility in an islands economy](gdp-volatility-in-an-islands-economy.md), let the sizes be i.i.d. with $\Pr(S > x) = x^{-\zeta}$ for $x \ge 1$, with $\zeta \ge 1$. Let a firm of size $S$ have volatility $\sigma_{\mathrm{Firm}}(S) = kS^{-\alpha}$, with $k > 0$ and $0 < \alpha < 1$. Let the shocks $\varepsilon_i$ be i.i.d., independent of the sizes, symmetric, with variance $1$ and $E|\varepsilon_1|^p < \infty$ for some $p > \max\{2, \zeta/(1-\alpha)\}$, and assume $\zeta \ne 2(1-\alpha)$. Set
 
-$$\alpha' = \min\Bigl(\frac12,\ 1 + \alpha - \frac1\zeta\Bigr).$$
+$$\alpha' = \min\Bigl(\frac12,\ 1 - \frac{1-\alpha}{\zeta}\Bigr).$$
 
 **Theorem.** GDP growth can be written as
 
 $$\frac{\Delta Y_t}{Y_t} = kN^{-\alpha'}g_t \ \text{ if } \zeta > 1, \qquad \frac{\Delta Y_t}{Y_t} = k\,\frac{N^{-\alpha'}}{\ln N}\,g_t \ \text{ if } \zeta = 1,$$
 
-where $g_t$ converges in distribution, as $N \to \infty$, to a nondegenerate law. When $\zeta > 1$ the limit is a Lévy stable law with exponent $\min\{\zeta/(1-\alpha), 2\}$. This is a conditional version: it adds the hypotheses on the shocks, the bound $\alpha < 1$ and the exclusion of $\zeta = 2(1-\alpha)$, where the normalization needs a slowly varying correction, and it does not count as the original Proposition 3. Consequently, under Zipf's law ($\zeta = 1$) with $\alpha \le 1/2$, $\alpha' = \alpha$: firm and GDP volatilities scale with the same exponent in size.
+where $g_t$ converges in distribution, as $N \to \infty$, to a nondegenerate law. When $\zeta > 1$ the limit is a Lévy stable law with exponent $\min\{\zeta/(1-\alpha), 2\}$. The page assumes the hypotheses on the shocks, $\alpha < 1$ and $\zeta \ne 2(1-\alpha)$; the source's Proposition 3 assumes an islands economy with $P(S > x) = x^{-\zeta}$, $\zeta \in [1, \infty)$, and $\sigma_{\mathrm{Firm}}(S) = kS^{-\alpha}$ "for some $\alpha > 0$". Consequently, under Zipf's law ($\zeta = 1$) with $\alpha \le 1/2$, $\alpha' = \alpha$: firm and GDP volatilities scale with the same exponent in size.
 
 ## Depends on
 

@@ -17,8 +17,6 @@ Input–output models usually take the network as given. In this model each indu
 - [Unit cost of a Cobb–Douglas technology](unit-cost-of-a-cobb-douglas-technology.md)
 - [Unique cost-minimizing Cobb–Douglas bundle](unique-cost-minimizing-cobb-douglas-bundle.md)
 - [Equilibrium prices under Cobb–Douglas technologies](equilibrium-prices-under-cobb-douglas-technologies.md)
-- [Price operator of a Cobb–Douglas economy](price-operator-of-a-cobb-douglas-economy.md)
-- [Equilibrium prices with restricted supplier sets](equilibrium-prices-with-restricted-supplier-sets.md)
 - [Comparative statics of equilibrium prices](comparative-statics-of-equilibrium-prices.md)
 - [Positive technology shock](positive-technology-shock.md)
 - [A positive technology shock favors larger supplier sets](a-positive-technology-shock-favors-larger-supplier-sets.md)

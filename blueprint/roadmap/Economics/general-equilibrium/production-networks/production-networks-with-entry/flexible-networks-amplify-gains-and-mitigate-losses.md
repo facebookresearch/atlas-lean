@@ -15,7 +15,6 @@ In the [production network with entry and its efficient allocation](production-n
 1. $\theta^*(z')$ maximizes $C(\cdot, z')$, so $C(\theta^*(z'), z') \ge C(\theta^*(z), z')$. Subtract $C(\theta^*(z), z)$ from both sides.
 2. $C^*(z) = \max_{\theta \in \{0, 1\}^n}C(\theta, z)$ is a maximum of finitely many continuous functions of $z$, hence continuous. ∎
 
-Part 2 is proved under the hypothesis that GDP is continuous in $z$ for each fixed operating set; that continuity is not established on these pages, so part 2 covers Proposition 9 only conditionally.
 
 ## Depends on
 

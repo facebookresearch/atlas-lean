@@ -9,17 +9,17 @@ Consider a *symmetric* state: $M_i = M$, $\mu_i = \mu \ge 1$ and $z_i = 1$ for e
 
 **Theorem.**
 
-1. The supplier centralities are all equal, and so are the consumer centralities. Explicitly, with $c = \tilde M^{\sigma-1}\mu^{-\sigma}$ and $d = \mu^{1-\sigma}\tilde M^{\sigma-1}$ the common diagonal entries (assumed to satisfy $c(1-\alpha) < 1$ and $d(1-\alpha) < 1$),
+1. The supplier centralities are all equal, and so are the consumer centralities.
 
     $$\tilde\beta_i = \frac{1}{N\,(1 - c(1-\alpha))}, \qquad \tilde\alpha_i = \frac{d\,\alpha}{1 - d(1-\alpha)}.$$
 
-2. When $\sigma = 1$, $\tilde\alpha_i = 1$ and $\tilde\beta_i = \dfrac{1}{N(1 - (1-\alpha)/\mu)}$. If moreover markups are constant, then
+2. When $\sigma = 1$, $\tilde\alpha_i = 1$. If moreover markups are constant, then
 
     $$\dfrac{\partial\log C}{\partial\log f_i} = -\dfrac{1}{N\alpha(\varepsilon - 1)}$$
 
     for every $i$.
 
-So in regular Cobb–Douglas economies the consumer centralities do not depend on the connectedness $1 - \alpha$, while the output effect of fixed-cost shocks grows as $\alpha$ falls.
+So in regular Cobb–Douglas economies the output effect of fixed-cost shocks grows as $\alpha$ falls.
 
 **Proof.**
 
@@ -49,4 +49,4 @@ So in regular Cobb–Douglas economies the consumer centralities do not depend o
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.5, Definition 5.2 and Proposition 5.10. Locators are to the working-paper version, whose numbering differs from the published article. Page 27.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.5, Definition 5.2 and Proposition 5.10. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Page 27.

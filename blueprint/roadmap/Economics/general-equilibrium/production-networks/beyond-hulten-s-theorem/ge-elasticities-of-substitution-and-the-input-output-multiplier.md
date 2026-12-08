@@ -25,7 +25,7 @@ By [Hulten's theorem](hulten-s-theorem.md), $\xi = \sum_i \lambda_i$, the ratio 
 
 ## Proof depends on
 
-None.
+- [Hulten's theorem](hulten-s-theorem.md)
 
 ## Sources
 

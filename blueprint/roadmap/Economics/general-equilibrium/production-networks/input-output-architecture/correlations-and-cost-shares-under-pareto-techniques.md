@@ -28,7 +28,7 @@ A proof must:
 
 - for part 1, show that a used technique's buyer efficiency has a distribution independent of the supplier's efficiency, by computing
 
-    $$\Pr(q_b < q \mid q_s,\ \text{used}) = M\int_{z_0}^{q/q_s^{\alpha}}\tilde F(zq_s^{\alpha})\,dH(z)$$
+    $$\Pr(q_b < q \mid q_s,\ \text{used}) = \frac{\int_{z_0}^{q/q_s^{\alpha}}\tilde F(zq_s^{\alpha})\,dH(z)}{\int_{z_0}^{\infty}\tilde F(zq_s^{\alpha})\,dH(z)}$$
 
     under Assumption 2. Customer counts depend only on own efficiency, which gives the zero covariances. Employment is positively correlated because a supplier's labor scales with its customers' sizes;
 

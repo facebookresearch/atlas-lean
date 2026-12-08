@@ -6,7 +6,7 @@ Consider the [vertical economy with markups](../productivity-and-misallocation/v
 
 $$\Omega_{SS} = \frac{\mu^{-1} - \mu^{-N}}{1 - \mu^{-N}}, \qquad \tilde\lambda_S = \frac{\mu^N - 1}{\mu - 1} = \sum_{k=0}^{N-1} \mu^k,$$
 
-while a common productivity shock to all producers has $\frac{d\log Y}{d\log A} = \sum_{k=1}^N \tilde\lambda_k = N$. Since $\mu > 1$ and $N \ge 2$, $\tilde\lambda_S > N$: the aggregated weight overstates the effect.
+while a common productivity shock to all producers has $\frac{d\log Y}{d\log A} = \sum_{k=1}^N \tilde\lambda_k = N$. Since $\mu > 1$ and $N \ge 2$, $\tilde\lambda_S \ne N$: aggregated input-output data cannot be used to compute the impact of the aggregated shock.
 
 **Proof.**
 

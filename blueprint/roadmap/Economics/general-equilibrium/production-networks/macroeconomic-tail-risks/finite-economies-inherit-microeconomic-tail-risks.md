@@ -31,6 +31,7 @@ Let $\epsilon_1, \dots, \epsilon_n$ be independent, identically distributed, sym
 
 ## Depends on
 
+- [Aggregate output as a Domar-weighted sum of shocks](aggregate-output-as-a-domar-weighted-sum-of-shocks.md)
 - [Tail ratio and tail risk of a random variable](../../../../Probability/infinite-divisibility-regular-variation/normal-tail-comparisons/tail-ratio-and-tail-risk.md)
 
 ## Proof depends on

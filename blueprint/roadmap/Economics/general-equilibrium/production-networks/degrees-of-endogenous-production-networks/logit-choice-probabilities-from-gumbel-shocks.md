@@ -24,7 +24,7 @@ $$\Pr(k^\ast = k) = \int_0^\infty e^{-Q u}\, du = \frac{1}{Q} = \frac{e^{v_k/\si
 
 ## Depends on
 
-None.
+- [Gumbel CDF](../../../../Probability/distributions/continuous/the-gumbel-distribution-function-and-its-quantil/gumbel-cdf.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Second-order interconnections bound aggregate volatility from below
 
-Consider a sequence of [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy-and-influence-vector.md) $\mathcal E_n$ with input–output matrices $W_n$ and coefficients of variation $CV_n$ of their degrees. Their log sectoral shocks are independent across sectors, with mean zero and variances in a fixed interval $(\underline\sigma^2, \bar\sigma^2)$ with $\underline\sigma > 0$. Let $y_n$ be aggregate output.
+Consider a sequence of [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy-and-influence-vector.md) $\mathcal E_n$ with input–output matrices $W_n$ and coefficients of variation $CV_n$ of their degrees. Their log sectoral shocks are independent across sectors, with mean zero and variances in a fixed interval $(\underline\sigma^2, \bar\sigma^2)$ with $\underline\sigma > 0$. Let $y_n = v_n^{\top}\varepsilon_n$ be aggregate output, with $v_n$ the influence vector.
 
 **Theorem.**
 
@@ -10,6 +10,7 @@ where $\tau_2$ is the [second-order interconnectivity coefficient](second-order-
 
 ## Depends on
 
+- [Aggregate output is an influence-weighted sum of sectoral shocks](aggregate-output-is-influence-weighted-sum-of-sectoral-shocks.md)
 - [Second-order interconnectivity coefficient](second-order-interconnectivity-coefficient.md)
 - [Cobb–Douglas input–output economy and its influence vector](cobb-douglas-input-output-economy-and-influence-vector.md)
 

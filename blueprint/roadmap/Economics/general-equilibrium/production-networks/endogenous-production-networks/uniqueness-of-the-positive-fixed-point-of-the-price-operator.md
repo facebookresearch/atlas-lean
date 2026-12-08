@@ -27,7 +27,7 @@ So the economy has at most one equilibrium price vector under either hypothesis,
 
     $$\kappa_i(tP) \ge (1 - t)\, \kappa_i(0) + t\, \kappa_i(P) > t\, \kappa_i(P). \qquad \blacksquare$$
 
-Part 2, together with part 1, is the source's argument for the uniqueness of equilibrium prices. The source derives $\kappa(0) \gg 0$ from the essentiality of labor; this page assumes it. For Cobb–Douglas technologies with suppliers, $\kappa_i(0) = 0$, and strict subhomogeneity holds for another reason: see [the price operator of a Cobb–Douglas economy](price-operator-of-a-cobb-douglas-economy.md).
+Part 2, together with part 1, is the source's argument for the uniqueness of equilibrium prices. The source derives $\kappa(0) \gg 0$ from the essentiality of labor; this page assumes it.
 
 ## Depends on
 

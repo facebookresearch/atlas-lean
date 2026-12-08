@@ -4,7 +4,7 @@ When production needs several specifically sourced inputs, each obtained through
 
 ## Idea
 
-A variety is functional if each of its required inputs has an operational, functional supplier. Along deep supply trees this gives a fixed-point recursion whose largest fixed point is zero below a critical strength and bounded away from zero above it. A planner always invests strictly past the critical strength. In the decentralized equilibrium, for an intermediate range of productivity, investment settles at the critical strength, so the equilibrium is fragile.
+A variety is functional if each of its required inputs has an operational, functional supplier. Along deep supply trees this gives a fixed-point recursion whose largest fixed point is zero below a critical strength and bounded away from zero above it. A planner never invests near the critical strength: below a productivity threshold its investment yields almost no reliability, and above it the planner invests strictly past the critical strength. In the decentralized equilibrium, for an intermediate range of productivity, investment settles at the critical strength, so the equilibrium is fragile.
 
 ## Statements
 

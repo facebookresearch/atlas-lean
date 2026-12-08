@@ -1,6 +1,6 @@
 # Network irrelevance with uniform elasticities
 
-Consider a [nested-CES economy in standard form](nested-ces-economy-in-standard-form.md) with a single factor and a uniform elasticity of substitution, $\theta_k = \theta$ for every producer $k$. Suppose the shocked producers $i \in I$ are factor-augmenting: each uses only the factor, $\Omega_{ij} = 0$ for every good $j$. Let $\lambda_i$ be their steady-state sales shares.
+Consider a [nested-CES economy in standard form](nested-ces-economy-in-standard-form.md) with a single factor and a uniform elasticity of substitution, $\theta_k = \theta$ for every producer $k$. Suppose the shocked producers $i \in I$ are factor-augmenting: each uses only the factor, $\Omega_{ij} = 0$ for every good $j$, and together they use all of the factor, so that $\sum_{i \in I} \lambda_i = 1$. Let $\lambda_i$ be their steady-state sales shares.
 
 **Theorem.** As a function of the technologies $(A_i)_{i \in I}$, with all other technologies at their steady-state value $1$,
 
@@ -10,7 +10,7 @@ Consequently, at the steady state, for $i, j \in I$,
 
 $$\frac{\partial^2 \log Y}{\partial \log A_j\, \partial \log A_i} = (\theta - 1)\, \lambda_i \bigl(\mathbf 1(i = j) - \lambda_j\bigr).$$
 
-The second statement follows from the first by the [log curvature of a CES aggregate of productivities](log-curvature-of-a-ces-aggregate-of-productivities.md), with $\eta = \theta - 1$, once $\sum_{i \in I} \lambda_i = 1$ is shown. The network enters only through the sales shares.
+The second statement follows from the first by differentiating the log-CES expression twice (with $\eta = \theta - 1$), since $\sum_{i \in I} \lambda_i = 1$. The network enters only through the sales shares.
 
 ## Depends on
 
@@ -18,7 +18,6 @@ The second statement follows from the first by the [log curvature of a CES aggre
 
 ## Proof depends on
 
-- [Log curvature of a CES aggregate of productivities](log-curvature-of-a-ces-aggregate-of-productivities.md)
 
 ## Proof sketch
 

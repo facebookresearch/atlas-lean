@@ -15,7 +15,6 @@ To first order, the production network, the elasticities of substitution and the
 - [Second-order impact of correlated shocks](second-order-impact-of-correlated-shocks.md)
 - [Nested-CES economy in standard form](nested-ces-economy-in-standard-form.md)
 - [Second-order network centrality](second-order-network-centrality.md)
-- [Log curvature of a CES aggregate of productivities](log-curvature-of-a-ces-aggregate-of-productivities.md)
 - [Network irrelevance with uniform elasticities](network-irrelevance-with-uniform-elasticities.md)
 - [Network irrelevance for factor supply shocks](network-irrelevance-for-factor-supply-shocks.md)
 - [Producers with identical customers have identical macro influence](macro-influence.md)

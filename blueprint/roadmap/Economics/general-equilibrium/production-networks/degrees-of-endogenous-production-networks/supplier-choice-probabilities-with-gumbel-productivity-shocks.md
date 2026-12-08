@@ -40,6 +40,7 @@ The source states these probabilities conditional on the equilibrium price vecto
 
 ## Depends on
 
+- [Gumbel CDF](../../../../Probability/distributions/continuous/the-gumbel-distribution-function-and-its-quantil/gumbel-cdf.md)
 - [Economy with endogenous choice of suppliers](../endogenous-production-networks/economy-with-endogenous-choice-of-suppliers.md)
 - [Cobb–Douglas technology with Hicks-neutral productivity](../endogenous-production-networks/cobb-douglas-technology-with-hicks-neutral-productivity.md)
 

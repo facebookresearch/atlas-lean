@@ -4,14 +4,13 @@ In a firm-level production network built from relationship-specific links, each 
 
 ## Idea
 
-In this model links between firms are relationship-specific, and the terms of trade on each link are bargained over, with disagreement payoffs given by the economy without that link. Acemoglu and Tahbaz-Salehi study the existence, uniqueness and efficiency of equilibrium, and the fragility of equilibrium supply chains once links are chosen; their results are not stated here. This card states the economy and the exogenous network equilibrium only.
+In this model links between firms are relationship-specific, and the terms of trade on each link are bargained over, with disagreement payoffs given by the economy without that link. Acemoglu and Tahbaz-Salehi study the existence, uniqueness and efficiency of equilibrium, and the fragility of equilibrium supply chains once links are chosen; The statements below give the economy and its exogenous network equilibrium, equilibrium profits and their comparative statics, and the greatest equilibrium networks.
 
 ## Statements
 
 - [Supply-chain economy and exogenous network equilibrium](supply-chain-economy-and-exogenous-network-equilibrium.md)
 - [Aggregate productivity and endogenous network equilibrium](aggregate-productivity-and-endogenous-network-equilibrium.md)
 - [Bargaining profits in an exogenous network](bargaining-profits-in-an-exogenous-network.md)
-- [Firms without bargaining power earn zero gross profit](firms-without-bargaining-power-earn-zero-gross-profit.md)
 - [Expanding the network raises every firm's gross profit](expanding-the-network-raises-every-firm-s-gross-profit.md)
 - [Productivity and bargaining power comparative statics](productivity-and-bargaining-power-comparative-statics.md)
 - [Greatest equilibrium networks and shocks](greatest-equilibrium-networks-and-shocks.md)

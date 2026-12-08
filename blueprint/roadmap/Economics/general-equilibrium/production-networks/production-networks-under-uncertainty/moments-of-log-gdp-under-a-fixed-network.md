@@ -1,6 +1,6 @@
 # Moments of log GDP under a fixed network
 
-In the setting of [log prices and GDP under a fixed network](log-prices-and-gdp-under-a-fixed-network.md), let the productivity shocks be jointly normal, $\varepsilon \sim \mathcal N(\mu, \Sigma)$, and keep the techniques $\alpha$ fixed, so that $y(\alpha) = \omega(\alpha)^{\top}(\varepsilon + a(\alpha))$ with $\omega(\alpha)^{\top} = \beta^{\top} L(\alpha)$.
+In the setting of [log prices and GDP under a fixed network](log-prices-and-gdp-under-a-fixed-network.md), let the productivity shocks be jointly normal, $\varepsilon \sim \mathcal N(\mu, \Sigma)$ with $\Sigma$ positive definite, and keep the techniques $\alpha$ fixed, so that $y(\alpha) = \omega(\alpha)^{\top}(\varepsilon + a(\alpha))$ with $\omega(\alpha)^{\top} = \beta^{\top} L(\alpha)$.
 
 **Theorem.** $\mathbb E[y(\alpha)] = \omega(\alpha)^{\top}(\mu + a(\alpha))$ and $\mathbb V[y(\alpha)] = \omega(\alpha)^{\top} \Sigma\, \omega(\alpha)$. Consequently, with $\omega = \omega(\alpha)$,
 

@@ -14,7 +14,7 @@ Domar weights are $v^{\top} = \beta^{\top}(I - \mu A)^{-1}$, as in [aggregate ou
 
     For fixed $\mu \in (0, 1)$, $\delta_n \to \infty$ if and only if $k = k_n \to \infty$.
 
-2. *(A preferred good.)* Let $\mu = 0$, $\beta_1 = s/n$ and $\beta_i = (1 - s/n)/(n-1)$ for $i \ne 1$, with $1 \le s < n$. Then $v = \beta$, $v_{\max} = s/n$, $\|v\| = \frac1n\sqrt{s^2 + (n-s)^2/(n-1)}$, and $\delta_n \to \infty$ if and only if $s = s_n \to \infty$.
+2. *(A preferred good.)* Let $\mu = 0$, $\beta_1 = s/n$ and $\beta_i = (1 - s/n)/(n-1)$ for $i \ne 1$, with $1 \le s < n$. Then $v = \beta$, $v_{\max} = s/n$, $\|v\| = \frac1n\sqrt{s^2 + (n-s)^2/(n-1)}$, and $\delta_n \to \infty$ if $s = s_n \to \infty$.
 
 **Proof.** *Part 1.* Write $x = v^{\top}$, so that $x(I - \mu A) = \beta^{\top}$, that is, $x_i = \frac1n + \mu\sum_jx_ja_{ji}$.
 
@@ -37,7 +37,7 @@ $$\delta_n = \frac{v_1\sqrt n}{\|v\|} = \frac{\sqrt n\,(\mu k + 1 - \mu)}{\sqrt{
 
     $$\delta_n^2 \ge \frac{\mu^2k^2n}{C(k^2 + n)} \ge \frac{\mu^2}{2C}\min(k^2, n) \to \infty.$$
 
-*Part 2.* With $\mu = 0$, $v = \beta$. The weight $\beta_1 = s/n$ is the largest, because $s/n \ge (1 - s/n)/(n-1)$ is equivalent to $s \ge 1$. Also $\|v\|^2 = s^2/n^2 + (n-1)\bigl(\frac{n-s}{n(n-1)}\bigr)^2$, so $\delta_n^2 = \frac{s^2n}{s^2 + (n-s)^2/(n-1)}$. If $s$ stays bounded along a subsequence, the denominator is at least $(n-s)^2/(n-1)$, which grows like $n$, so $\delta_n$ stays bounded. If $s \to \infty$, the denominator is at most $s^2 + n$, so
+*Part 2.* With $\mu = 0$, $v = \beta$. The weight $\beta_1 = s/n$ is the largest, because $s/n \ge (1 - s/n)/(n-1)$ is equivalent to $s \ge 1$. Also $\|v\|^2 = s^2/n^2 + (n-1)\bigl(\frac{n-s}{n(n-1)}\bigr)^2$, so $\delta_n^2 = \frac{s^2n}{s^2 + (n-s)^2/(n-1)}$. If $s \to \infty$, the denominator is at most $s^2 + n$, so
 
 $$\delta_n^2 \ge \frac{s^2n}{s^2 + n} \ge \frac12\min(s^2, n) \to \infty.$$
 

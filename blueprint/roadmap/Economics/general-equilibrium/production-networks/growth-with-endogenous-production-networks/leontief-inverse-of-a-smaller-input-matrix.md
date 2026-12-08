@@ -6,7 +6,7 @@ $$\sum_{j} \alpha_{ij} \le \theta \qquad \text{and} \qquad \sum_{j} (\alpha_{ij}
 
 **Theorem.** The matrices $I - \alpha$ and $I - \beta$ are invertible. Their inverses $A = (I - \alpha)^{-1}$ and $B = (I - \beta)^{-1}$ satisfy, for every row $i$,
 
-$$0 \le \sum_j A_{ij} - \sum_j B_{ij} \le \frac{\epsilon}{(1 - \theta)^2}.$$
+$$\sum_j B_{ij} \ge \sum_j A_{ij} - \frac{\epsilon}{(1 - \theta)^2},$$
 
 **Proof.** The row sums of $\beta$ are at most those of $\alpha$, hence at most $\theta < 1$. So $I - \alpha$ and $I - \beta$ are [invertible](../../leontief-input-output-model/is-unit-one-sub-of-row-sum-lt-one.md), and [their inverses are the sums of the Neumann series](../../leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md) $A = \sum_{\ell \ge 0} \alpha^\ell$ and $B = \sum_{\ell \ge 0} \beta^\ell$, entrywise.
 

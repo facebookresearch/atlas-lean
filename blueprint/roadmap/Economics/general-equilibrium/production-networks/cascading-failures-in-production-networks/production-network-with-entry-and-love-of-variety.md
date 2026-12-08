@@ -47,4 +47,4 @@ None.
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 2 (model, Definitions 2.1–2.3) and Section 3 (Definitions 3.1–3.2). Locators are to the working-paper version whose text was read; its numbering differs from the published article, which was not checked. Pages 6–11.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 2 (model, Definitions 2.1–2.3) and Section 3 (Definitions 3.1–3.2). Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ whose text was read; its numbering differs from the published article, which was not checked. Pages 6–11.

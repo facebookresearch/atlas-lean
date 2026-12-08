@@ -12,7 +12,7 @@ Write $\tilde M_k$ and $\mu_k$ for the diagonal entries.
 
 $$\tilde\beta_k = \prod_{i=1}^{k-1} \tilde M_i^{\sigma-1}\mu_i^{-\sigma}, \qquad \tilde\alpha_k = \prod_{i=k}^{N} \tilde M_i^{\sigma-1}\mu_i^{1-\sigma}.$$
 
-In particular, if $\tilde M_i^{\sigma-1} = 0$ for some $i < k$, then $\tilde\beta_k = 0$, and if $\tilde M_i^{\sigma-1} = 0$ for some $i \ge k$, then $\tilde\alpha_k = 0$. This is the limiting case of an industry losing all its firms when $\sigma > 1$ and $\phi_i\varepsilon_i < 1$.
+In particular, if $\tilde M_i^{\sigma-1} = 0$ for some $i < k$, then $\tilde\beta_k = 0$, and if $\tilde M_i^{\sigma-1} = 0$ for some $i \ge k$, then $\tilde\alpha_k = 0$.
 
 **Proof.** Both matrices $D\Omega$ and $E\Omega$, with $D = \tilde M^{\sigma-1}\mu^{-\sigma}$ and $E = \mu^{1-\sigma}\tilde M^{\sigma-1}$, are strictly upper triangular, so the inverses exist and are finite sums.
 
@@ -31,4 +31,4 @@ Unrolling both recursions gives the products. ∎
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 3, the path example and Figure 1. Locators are to the working-paper version whose text was read; its numbering differs from the published article, which was not checked. Pages 12–13.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 3, the path example and Figure 1. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ whose text was read; its numbering differs from the published article, which was not checked. Pages 12–13.

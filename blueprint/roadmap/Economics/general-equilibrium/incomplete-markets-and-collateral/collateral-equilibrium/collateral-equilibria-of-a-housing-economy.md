@@ -6,7 +6,7 @@ $$(A^\alpha, c) = (\alpha\, p_{1F},\ \delta_{0H}), \qquad \alpha \in [0, 4].$$
 
 It promises the value of $\alpha$ units of date-1 food and is collateralized by one unit of date-0 housing. Normalize $p_{0F} = p_{1F} = 1$.
 
-**Theorem.** For every $(w, \alpha)$, the economy has a unique collateral equilibrium. In every equilibrium:
+**Theorem.** Assume, as the source does (its footnote 8), that no consumer both buys and sells the security. Then for every $(w, \alpha)$, the economy has a unique collateral equilibrium. In every equilibrium:
 
 - $p_{1H} = 4$, $p_{0H} \ge 5$ and $q_\alpha \ge \alpha$;
 - consumer 1 never sells the security, and consumer 2 never buys it;

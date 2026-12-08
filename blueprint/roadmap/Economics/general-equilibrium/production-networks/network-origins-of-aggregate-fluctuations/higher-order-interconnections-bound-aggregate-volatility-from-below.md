@@ -4,14 +4,14 @@ For a [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy-
 
 $$\tau_{m+1}(W) = \sum_{i=1}^n \sum_{\substack{j_1, \dots, j_m,\ k_1, \dots, k_m \\ \text{all distinct}}} d_{j_1} d_{k_1}\, w_{j_m i}\, w_{k_m i} \prod_{s=1}^{m-1} w_{j_s j_{s+1}} \prod_{r=1}^{m-1} w_{k_r k_{r+1}}.$$
 
-For $m = 1$ the formula differs from the [second-order interconnectivity coefficient](second-order-interconnectivity-coefficient.md) only in that the latter also requires $j_1$ and $k_1$ to differ from $i$.
 
-**Theorem.** Consider a sequence of such economies $\mathcal E_n$ with input–output matrices $W_n$ and coefficients of variation $CV_n$ of their degrees. Their log sectoral shocks are independent across sectors, with mean zero and variances in a fixed interval $(\underline\sigma^2, \bar\sigma^2)$ with $\underline\sigma > 0$. Let $y_n$ be aggregate output. Then for every integer $m \ge 2$,
+**Theorem.** Consider a sequence of such economies $\mathcal E_n$ with input–output matrices $W_n$ and coefficients of variation $CV_n$ of their degrees. Their log sectoral shocks are independent across sectors, with mean zero and variances in a fixed interval $(\underline\sigma^2, \bar\sigma^2)$ with $\underline\sigma > 0$. Let $y_n = v_n^{\top}\varepsilon_n$ be aggregate output, with $v_n$ the influence vector. Then for every integer $m \ge 2$,
 
 $$(\operatorname{var} y_n)^{1/2} = \Omega\Bigl(\frac{1}{\sqrt n} + \frac{CV_n}{\sqrt n} + \frac{\sqrt{\tau_2(W_n)}}{n} + \dots + \frac{\sqrt{\tau_m(W_n)}}{n}\Bigr).$$
 
 ## Depends on
 
+- [Aggregate output is an influence-weighted sum of sectoral shocks](aggregate-output-is-influence-weighted-sum-of-sectoral-shocks.md)
 - [Cobb–Douglas input–output economy and its influence vector](cobb-douglas-input-output-economy-and-influence-vector.md)
 - [Second-order interconnectivity coefficient](second-order-interconnectivity-coefficient.md)
 

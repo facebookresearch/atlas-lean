@@ -6,7 +6,7 @@ A *vertical economy* is a [production network with markups](production-network-w
 - each producer $k < N$ produces $y_k = A_k x_{k,k+1}$ from the output of producer $k + 1$;
 - the household consumes only good $1$, so $Y = c_1$.
 
-Every producer charges a markup $\mu_k \ge 1$ over marginal cost.
+Every producer charges a markup $\mu_k > 0$ over marginal cost.
 
 **Theorem.** At any equilibrium:
 
@@ -27,7 +27,7 @@ Every producer charges a markup $\mu_k \ge 1$ over marginal cost.
 
     $$\lambda_k = \frac{p_k y_k}{p_1 y_1} = \prod_{i<k}\frac{A_i}{\mu_i} \cdot \prod_{i<k} \frac{1}{A_i} = \prod_{i<k} \mu_i^{-1}. \qquad \blacksquare$$
 
-So the equilibrium allocation is the only feasible one, there are no changes in allocative efficiency, and yet the revenue-based Domar weights differ from the first-order effects whenever some upstream markup differs from one.
+So the equilibrium allocation is the only feasible one, there are no changes in allocative efficiency, and yet the revenue-based Domar weights differ from the first-order effects whenever the product of the upstream markups differs from one.
 
 ## Depends on
 

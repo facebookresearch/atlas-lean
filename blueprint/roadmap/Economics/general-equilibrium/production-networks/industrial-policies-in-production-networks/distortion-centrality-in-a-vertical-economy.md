@@ -8,9 +8,7 @@ Consider a [distorted equilibrium](distorted-equilibrium.md) with $S = 3$ sector
 
 So $\hat\omega_{21} = \hat\omega_{32} = 1$, $\hat\omega^F_3 = 1$, and all other entries of $\hat\Omega$ and $\hat\omega^F$ vanish. Assume every $Q_i > 0$ and write $\chi_2 = \chi_{21}$ and $\chi_3 = \chi_{32}$.
 
-**Theorem.** With $\delta = WL/Y$,
-
-$$(\xi_1, \xi_2, \xi_3) = \delta\,\bigl((1 + \chi_3)(1 + \chi_2),\ 1 + \chi_3,\ 1\bigr).$$
+**Theorem.** $(\xi_1, \xi_2, \xi_3)$ is proportional to $\bigl((1 + \chi_3)(1 + \chi_2),\ 1 + \chi_3,\ 1\bigr)$.
 
 In particular $\xi_1 \ge \xi_2 \ge \xi_3$, whatever the distortions.
 

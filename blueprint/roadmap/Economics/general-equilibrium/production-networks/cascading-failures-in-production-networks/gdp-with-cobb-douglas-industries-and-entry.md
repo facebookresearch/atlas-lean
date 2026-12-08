@@ -10,7 +10,7 @@ so the *exit centralities* $\tilde v_k = -\partial\log C/\partial\log f_k$ are
 
 $$\tilde v = \bigl(\beta^{\top}(I - \Omega)^{-1}\bigr)^{\top}\circ\frac{1}{\varepsilon - 1},$$
 
-which depend only on parameters. The equilibrium masses of firms are $M_k = (\tilde\beta_k/(f_k\varepsilon_k))^{1/(\varepsilon_k - 1)}$.
+The equilibrium masses of firms are $M_k = \tilde\beta_k/(f_k\varepsilon_k)$, so that the variety terms are $\tilde M_k = M_k^{1/(\varepsilon_k - 1)} = (\tilde\beta_k/(f_k\varepsilon_k))^{1/(\varepsilon_k - 1)}$.
 
 ## Depends on
 
@@ -31,4 +31,4 @@ A proof must:
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.2, Proposition 5.1. Locators are to the working-paper version, whose numbering differs from the published article. Pages 18–19.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.2, Proposition 5.1. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Pages 18–19.

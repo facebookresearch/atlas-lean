@@ -39,7 +39,7 @@ A proof must:
 
 - apply the [distortion-adjusted Solow residual](../productivity-and-misallocation/distortion-adjusted-solow-residual.md) with the endogenous markups to get part 1;
 - combine the labor-leisure condition $L^{1/\nu} = w/(P_c C)$ with the cash-in-advance constraint, to solve out $d\log L = \frac{\nu}{1+\nu}(\ldots)$ for part 2;
-- for part 3, show that the factor-share term vanishes or cancels when $\nu = \infty$, and that $\tilde\alpha\, d\log M$ reduces to $\mathbf 1\, d\log M$ with a single factor.
+- for part 3, show that the factor-share term vanishes or cancels when $\nu = \infty$, and that $e_s^{\top}\tilde\Psi\tilde\alpha = e_s^{\top}\mathbf 1$ with a single factor.
 
 The source also states the special case of industry-level flexible-price fractions $\delta_i$, which needs its own notation for $\delta$ and is not stated here.
 

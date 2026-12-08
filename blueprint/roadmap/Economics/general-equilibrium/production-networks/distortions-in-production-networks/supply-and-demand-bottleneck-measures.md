@@ -2,13 +2,17 @@
 
 In the Cobb–Douglas economy of [Cobb–Douglas prices with distortions](cobb-douglas-prices-with-distortions.md), with $a = \mathbf 1$ and distortions $\varphi$, define the *supply* and *demand bottleneck measures* of sector $i$:
 
-$$b^S_i = \alpha^{\top}\bigl[\operatorname{diag}(\varphi)^{-1} - G^{\top}\operatorname{diag}(\mathbf 1 - \alpha)\bigr]^{-1}e_i, \qquad b^D_i = v^{\top}\bigl[\operatorname{diag}(\varphi)^{-1} - G^{\top}\operatorname{diag}(\mathbf 1 - \alpha)\bigr]^{-1}e_i,$$
+$$b^S_i = \alpha^{\top}\bigl[\operatorname{diag}(\varphi)^{-1} - G^{\top}\operatorname{diag}(\mathbf 1 - \alpha)\bigr]^{-1}e_i, \qquad b^D_i = e_i^{\top}\bigl[\operatorname{diag}(\varphi)^{-1} - G^{\top}\operatorname{diag}(\mathbf 1 - \alpha)\bigr]^{-1}v,$$
 
 assuming the inverse exists.
 
 **Theorem.** In every state,
 
 $$\chi_i = \frac{\partial\log\Lambda}{\partial\log\varphi_i} = \frac{1}{\varphi_i}\,\Lambda^{-1}\,b^S_i\,b^D_i, \qquad \frac{\partial\log A}{\partial\log\varphi_i} = \beta_i - \chi_i.$$
+
+## Remarks
+
+The source prints (22) as $b^D_i = v^{\top}\bigl[\operatorname{diag}(\varphi)^{-1} - G^{\top}\operatorname{diag}(\mathbf 1 - \alpha)\bigr]^{-1}e_i$ (Section 5.2, p. 23). With that form the formula for $\chi_i$ does not reduce to Theorem 3(ii) at $\varphi = \mathbf 1$; with the form above, $b^S_i = 1$ and $b^D_i = \beta_i$ there.
 
 ## Depends on
 

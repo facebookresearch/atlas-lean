@@ -24,6 +24,7 @@ The distance therefore depends on the joint distribution of sales shares and mar
 
 ## Depends on
 
+- [Horizontal and roundabout economies with markups](horizontal-and-roundabout-economies-with-markups.md)
 - [Distance to the efficient frontier](distance-to-the-efficient-frontier.md)
 
 ## Proof depends on

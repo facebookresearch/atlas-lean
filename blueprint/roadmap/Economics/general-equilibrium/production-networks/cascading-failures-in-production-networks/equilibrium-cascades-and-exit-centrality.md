@@ -12,7 +12,7 @@ Under the hypotheses of [entry shifts supplier and consumer centrality](entry-sh
 
 2. The vector $g$ of derivatives $g_k = \partial\log C/\partial\log f_k$ is proportional to $\beta^{\top}\Psi_2(I - \Lambda)^{-1}$:
 
-    $$g^{\top} = \frac{1}{\sigma - 1}\,\frac{1}{\beta^{\top}\tilde\alpha + \beta^{\top}\Psi_2(I - \Lambda)^{-1}\mathbf 1}\,\beta^{\top}\Psi_2(I - \Lambda)^{-1}.$$
+$$g^{\top} = -\frac{1}{\sigma - 1}\,\frac{1}{\beta^{\top}\tilde\alpha + \beta^{\top}\Psi_2(I - \Lambda)^{-1}\mathbf 1}\,\beta^{\top}\Psi_2(I - \Lambda)^{-1}.$$
 
 3. Relative effects satisfy
 
@@ -20,7 +20,7 @@ Under the hypotheses of [entry shifts supplier and consumer centrality](entry-sh
 
     and
 
-    $$\frac{\partial\log C/\partial\log z_k}{\partial\log C/\partial\log z_j} = \frac{(g + \beta)^{\top}\operatorname{diag}(\tilde\alpha)^{-1}\Psi^d\alpha_k e_k}{(g + \beta)^{\top}\operatorname{diag}(\tilde\alpha)^{-1}\Psi^d\alpha_j e_j}.$$
+$$\frac{\partial\log C/\partial\log z_k}{\partial\log C/\partial\log z_j} = \frac{\bigl(\beta^{\top}\Psi_2(I - \Lambda)^{-1}\operatorname{diag}(\tilde\alpha)^{-1} + \beta^{\top}\bigr)\Psi^d\alpha_k e_k}{\bigl(\beta^{\top}\Psi_2(I - \Lambda)^{-1}\operatorname{diag}(\tilde\alpha)^{-1} + \beta^{\top}\bigr)\Psi^d\alpha_j e_j}$$
 
 4. $g_k \to 0$ as $\varepsilon_k \to \infty$.
 
@@ -51,4 +51,4 @@ A proof must:
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.4.4, Propositions 5.7–5.9 and the corollary on perfectly competitive industries. Locators are to the working-paper version, whose numbering differs from the published article. Pages 25–27.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.4.4, Propositions 5.7–5.9 and the corollary on perfectly competitive industries. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Pages 25–27.

@@ -34,6 +34,8 @@ Social feasibility gives $\sum_i \hat x^i_0 = \sum_i e^i_0$ in the date-$0$ comp
 
 The alternative plans face the equilibrium prices in every state at date 1. So the theorem compares security structures and trades that leave date-1 prices unchanged: among those, the market's choice cannot be Pareto improved.
 
+The page assumes condition 2. The source lists only social feasibility, that the plans 'given date 0 decisions, respect each consumer's budget set at every state s at date 1 at the given equilibrium prices', and deliveries equal to 'the minimum of the promise and the value of collateral'; its proof uses condition 2.
+
 ## Depends on
 
 - [Economy with collateralized securities](economy-with-collateralized-securities.md)

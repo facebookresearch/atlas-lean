@@ -1,6 +1,6 @@
 # Independent random matching
 
-A random full matching of an atomless population pairs every agent with another agent, with each agent's partner type distributed as the population's type distribution, and it is independent in types when, for almost all pairs of agents, the types of their partners are independent random variables, both defined on a Fubini extension of the product of the agent and sample spaces.
+A random full matching of an atomless population pairs every agent with another agent, with almost every agent's partner type distributed as the population's type distribution, and it is independent in types when, for almost all pairs of agents, the types of their partners are independent random variables, both defined on a Fubini extension of the product of the agent and sample spaces.
 
 ## Idea
 

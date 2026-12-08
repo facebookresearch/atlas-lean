@@ -12,14 +12,16 @@ Consider an [economy with collateralized securities](economy-with-collateralized
 
 A single security, the mortgage $A^\alpha = (\alpha p_{1F}, \alpha p_{2F}; \delta_{0H})$, promises the value of $\alpha$ units of food in each state and is collateralized by one unit of date-0 housing, with $\alpha \in [0, 4]$. Normalize the price of food to $1$ in every spot.
 
-**Theorem.** For every $\alpha \in [0, 4]$ with $\alpha \ne 5/2$, the economy has a unique collateral equilibrium. Depending on $\alpha$:
+**Theorem.** Assume, as the source does (its footnote 8), that no consumer both buys and sells the security. Then for every $\alpha \in [0, 4]$ with $\alpha \ne 5/2$, the economy has a unique collateral equilibrium. Depending on $\alpha$:
 
-- (I) $\alpha \in [0, 2)$: both consumers hold date-0 housing, consumer 2 borrows as much as she can and repays in both states, and $p_{0H} = 5$;
-- (II) $\alpha \in [2, 5/2)$: consumer 2 holds all the date-0 housing, repays in both states, and keeps all the housing at date 1;
-- (III) $\alpha \in (5/2, 3]$: consumer 2 repays in both states but does not keep all the housing at date 1;
-- (IV) $\alpha \in (3, 4]$: consumer 2 defaults in state 2. Her delivery is the value of the collateral, which is less than the promise.
+- (I) $\alpha \in [0, 2)$: both consumers hold date-0 housing, consumer 2 borrows as much as she can and repays in both states, and $p_{0H} = 5$; $p_{1H} = p_{2H} = 4$;
+- (II) $\alpha \in [2, 5/2)$: consumer 2 holds all the date-0 housing, borrows as much as she can, repays in both states, and keeps all the housing at date 1; $p_{1H} = p_{2H} = 4$;
+- (III) $\alpha \in (5/2, 3]$: consumer 2 holds all the date-0 housing, borrows as much as she can, and repays in both states but does not keep all the housing at date 1; $p_{1H} = 4$, $p_{2H} = 3$;
+- (IV) $\alpha \in (3, 4]$: consumer 2 holds all the date-0 housing, borrows as much as she can, and defaults in state 2; $p_{1H} = 4$, $p_{2H} = 3$. Her delivery is the value of the collateral, which is less than the promise.
 
 At $\alpha = 5/2$, equilibrium prices and consumptions are indeterminate.
+
+So as $\alpha$ rises past $5/2$, the state-2 price of housing falls from $4$ to $3$: the source calls this a crash.
 
 ## Depends on
 

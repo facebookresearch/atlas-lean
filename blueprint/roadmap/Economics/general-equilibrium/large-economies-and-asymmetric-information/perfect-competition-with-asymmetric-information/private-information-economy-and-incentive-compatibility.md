@@ -5,13 +5,9 @@ In the setting of an [idiosyncratic signal process](idiosyncratic-signal-process
 - With profile $t$ announced, agent $i$'s *ex post utility* of $x$ is $U(i, x, t) = \sum_{s \in S} u(i, x, s)\, P_S(\{s\} \mid t)$, and $\mathcal E^p_t = \{(I, \mathcal I, \lambda), U(\cdot, \cdot, t), e\}$ is a large deterministic economy.
 - An *allocation* of the private information economy is a map $x^p : I \times T \to \mathbb{R}^m_+$ that is integrable on $(I \times T, \mathcal I \boxtimes \mathcal T, \lambda \boxtimes P_T)$, where this page takes
 
-    $$\lambda \boxtimes P_T(A) = \sum_{s \in S} P_S(\{s\})\, \lambda \boxtimes P^T_s(A):$$
+    $$\lambda \boxtimes P_T(A) = \sum_{s \in S} P_S(\{s\})\, \lambda \boxtimes P^T_s(A),$$
 
-    the measure the source's $\lambda \boxtimes P$ gives the sets $A \times S$, which extends $\lambda \otimes P_T$ because each $\lambda \boxtimes P^T_s$, a Fubini extension of $\lambda \otimes P^T_s$, extends that product measure and $P_T = \sum_s P_S(\{s\}) P^T_s$, so on measurable rectangles
-
-    $$\lambda \boxtimes P_T(B \times C) = \sum_s P_S(\{s\})\, \lambda(B) P^T_s(C) = \lambda(B) P_T(C),$$
-
-    and the two measures agree on $\mathcal I \otimes \mathcal T$ by uniqueness of the product measure; it is *ex post feasible*, *ex post efficient* or an *ex post Walrasian allocation* if, for $P_T$-almost every $t$, the allocation $x^p_t = x^p(\cdot, t)$ is feasible, efficient, or (with a measurable price function $p : T \to \Delta^m$, the price simplex) a competitive equilibrium allocation of $\mathcal E^p_t$ at prices $p_t$.
+    the measure the source's $\lambda \boxtimes P$ gives the sets $A \times S$; it is *ex post feasible*, *ex post efficient* or an *ex post Walrasian allocation* if, for $P_T$-almost every $t$, the allocation $x^p_t = x^p(\cdot, t)$ is feasible, efficient, or (with a measurable price function $p : T \to \Delta^m$, the price simplex) a competitive equilibrium allocation of $\mathcal E^p_t$ at prices $p_t$.
 
 - For agent $i$ with signal $t_i$ who reports $t'_i$, let
 
@@ -29,7 +25,7 @@ The formula above for $\lambda \boxtimes P_T$ is the one determined by the Secti
 
 ## Proof depends on
 
-No further page. The claim that $\lambda \boxtimes P_T$ extends $\lambda \otimes P_T$ uses the Fubini-extension page listed under Depends on, for the fact that each $\lambda \boxtimes P^T_s$ extends $\lambda \otimes P^T_s$, and the uniqueness of a finite measure on $\mathcal I \otimes \mathcal T$ given its values on measurable rectangles.
+None.
 
 ## Sources
 

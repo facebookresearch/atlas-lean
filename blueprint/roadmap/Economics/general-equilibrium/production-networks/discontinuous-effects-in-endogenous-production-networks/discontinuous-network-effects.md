@@ -1,6 +1,6 @@
 # Discontinuous network effects
 
-Consider an economy with [restricted supplier sets](../endogenous-production-networks/equilibrium-prices-with-restricted-supplier-sets.md) with these features:
+Consider an [economy with endogenous choice of suppliers](../endogenous-production-networks/economy-with-endogenous-choice-of-suppliers.md) with these features:
 
 - $n \ge 2$ industries, Cobb–Douglas technologies with exponents $\alpha_{ij} > 0$, and no distortions ($\mu_i = 0$);
 - industries cannot use their own output: $\mathcal S_i$ is the family of subsets of $N \setminus \{i\}$;
@@ -21,7 +21,7 @@ Fix $\kappa > \max_{i \ne 1} 1/\alpha_{i1}$, and change industry 1's technology 
 
 The change $\kappa\epsilon$ can be arbitrarily small, so an arbitrarily small productivity change moves the equilibrium network from empty to complete.
 
-**Proof.** By [equilibrium prices with restricted supplier sets](../endogenous-production-networks/equilibrium-prices-with-restricted-supplier-sets.md), equilibrium log prices are the unique fixed point of the log price operator, and the supplier sets attain its minima.
+**Proof.** By [equilibrium prices under Cobb–Douglas technologies](../endogenous-production-networks/equilibrium-prices-under-cobb-douglas-technologies.md), equilibrium log prices are the unique fixed point of the log price operator, and the supplier sets attain its minima.
 
 1. Before the change,
 
@@ -30,7 +30,7 @@ The change $\kappa\epsilon$ can be arbitrarily small, so an arbitrarily small pr
     At $p = 0$, every nonempty set costs $\epsilon > 0$, so $T(0) = 0$, with the minimum attained only by $\emptyset$.
 
 2. After the change, let $T'$ be the log price operator and $p'$ its fixed point.
-    - *An upper bound on $p'$.* $T'(0)_1 = \min(0, -\kappa\epsilon, \epsilon) = -\kappa\epsilon$, and $T'(0)_i = \min(0, \epsilon) = 0$ for $i \ne 1$. So $T'(0) \le 0$. By monotonicity, $T'^2(0) \le T'(0)$ and then $T'^3(0) \le T'^2(0)$, so $q = T'^2(0)$ satisfies $T'(q) \le q$, and part 3 of the restricted-sets page gives $p' \le T'^2(0)$. With $T'(0) = (-\kappa\epsilon, 0, \dots, 0)$:
+    - *An upper bound on $p'$.* $T'(0)_1 = \min(0, -\kappa\epsilon, \epsilon) = -\kappa\epsilon$, and $T'(0)_i = \min(0, \epsilon) = 0$ for $i \ne 1$. So $T'(0) \le 0$. By monotonicity, $T'^2(0) \le T'(0)$ and then $T'^3(0) \le T'^2(0)$, so $q = T'^2(0)$ satisfies $T'(q) \le q$, and monotonicity of $T'$ gives $p' \le T'^2(0)$. With $T'(0) = (-\kappa\epsilon, 0, \dots, 0)$:
         - for $i \ne 1$, the set $\{1\}$ gives $T'^2(0)_i \le \epsilon - \alpha_{i1}\kappa\epsilon < 0$;
         - for $i = 1$, the set $N \setminus \{1\}$ gives $T'^2(0)_1 \le -\kappa\epsilon$.
 
@@ -44,11 +44,10 @@ The source reaches the new equilibrium by iterating the log price operator from 
 
 ## Depends on
 
-- [Equilibrium prices with restricted supplier sets](../endogenous-production-networks/equilibrium-prices-with-restricted-supplier-sets.md)
+- [Economy with endogenous choice of suppliers](../endogenous-production-networks/economy-with-endogenous-choice-of-suppliers.md)
 
 ## Proof depends on
 
-- [Equilibrium prices with restricted supplier sets](../endogenous-production-networks/equilibrium-prices-with-restricted-supplier-sets.md)
 - [Equilibrium prices under Cobb–Douglas technologies](../endogenous-production-networks/equilibrium-prices-under-cobb-douglas-technologies.md)
 
 ## Sources

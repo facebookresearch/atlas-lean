@@ -4,7 +4,7 @@ When firms must pay a fixed labor cost to operate, which firms operate, and so w
 
 ## Idea
 
-When operating a firm costs fixed labor, which firms operate, and so which connections of the network are active, is chosen together with quantities. Taschereau-Dumouchel studies the efficient allocation of this economy, how firm shutdowns propagate through supply chains and how the network changes over the business cycle; his results are not stated here. This card states the model and the efficient allocation only.
+When operating a firm costs fixed labor, which firms operate, and so which connections of the network are active, is chosen together with quantities. Taschereau-Dumouchel studies the efficient allocation of this economy, how firm shutdowns propagate through supply chains and how the network changes over the business cycle.
 
 ## Statements
 

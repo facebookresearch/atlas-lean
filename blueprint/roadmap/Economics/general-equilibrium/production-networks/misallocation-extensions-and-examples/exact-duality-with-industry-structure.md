@@ -1,10 +1,10 @@
 # Exact duality with industry structure
 
-Consider a nested-CES [production network with markups](../productivity-and-misallocation/production-network-with-markups.md) in which each industry $k$ aggregates its firms $i$ with a CES of elasticity $\xi_k$. Firm $i$ of industry $k$ has industry sales share $\delta_k(i)$, markup $\mu_k(i)$ and productivity $A_k(i)$. Define the industry markup and productivity by
+Consider a nested-CES [production network with markups](../productivity-and-misallocation/production-network-with-markups.md) in which the firms $i$ of each industry $k$ use the same input bundle with constant returns to scale, and a competitive industry aggregates their varieties with a CES of elasticity $\xi_k$. Firm $i$ of industry $k$ has industry sales share $\delta_k(i)$, markup $\mu_k(i)$ and productivity $A_k(i)$. Define the industry markup and productivity by
 
-$$\mu_k = \Bigl(\sum_i \frac{\delta_k(i)}{\mu_k(i)}\Bigr)^{-1}, \qquad \frac{A_k}{\bar A_k} = \frac{\mu_k}{\bar\mu_k}\Bigl(\sum_i \delta_k(i)\Bigl(\frac{\mu_k(i)/\bar\mu_k(i)}{A_k(i)/\bar A_k(i)}\Bigr)^{1 - \xi_k}\Bigr)^{\frac{1}{1-\xi_k}},$$
+$$\mu_k = \Bigl(\sum_i \frac{\delta_k(i)}{\mu_k(i)}\Bigr)^{-1}, \qquad \frac{A_k}{\bar A_k} = \frac{\mu_k}{\bar\mu_k}\Bigl(\sum_i \delta_k(i)\Bigl(\frac{\mu_k(i)/\bar\mu_k(i)}{A_k(i)/\bar A_k(i)}\Bigr)^{1 - \xi_k}\Bigr)^{-\frac{1}{1-\xi_k}},$$
 
-where barred values are steady-state values. The *dual industry-level economy* has the industry-level input-output matrix, markups $\mu_k$ and productivities $A_k$, output $\check Y$ and Domar weights $\check\lambda_k$.
+where barred values are steady-state values. The *dual industry-level economy* has the industry-level input-output matrix, markups $\mu_k$ and productivities $\check A_k = A_k$, output $\check Y$ and Domar weights $\check\lambda_k$.
 
 **Theorem.**
 

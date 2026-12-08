@@ -19,7 +19,7 @@ $$U(x, \theta) = \int_S u(x, s)\, f(s; \theta)\, d\mu(s).$$
 
     holds for $(\mu\otimes\mu)$-almost every $(s, s')$.
 
-- *(MCS) holds* for $u$ and $f$ if $x^*(\theta, B) = \operatorname{arg\,max}_{x \in B} U(x, \theta)$ is nondecreasing in $\theta$ and $B$: $x^*(\theta_H, B_H) \succeq x^*(\theta_L, B_L)$ whenever $\theta_H > \theta_L$ in $\Theta$ and $B_H \succeq B_L$ are sublattices of $X$. Empty sets are allowed; the empty set is both greater and smaller than any set in the strong set order.
+- *(MCS) holds* for $u$ and $f$ if $x^*(\theta, B) = \operatorname{arg\,max}_{x \in B} U(x, \theta)$ is nondecreasing in $\theta$ and $B$: $x^*(\theta_H, B_H) \succeq x^*(\theta_L, B_L)$ whenever $\theta_H \ge \theta_L$ in $\Theta$ and $B_H \succeq B_L$ are sublattices of $X$. Empty sets are allowed; the empty set is both greater and smaller than any set in the strong set order.
 
 ## Depends on
 

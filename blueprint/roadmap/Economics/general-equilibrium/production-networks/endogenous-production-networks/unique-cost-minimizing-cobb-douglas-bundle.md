@@ -24,7 +24,8 @@ so equality holds throughout. By [equality in the weighted AM–GM inequality](.
 
 ## Depends on
 
-None.
+- [Cobb–Douglas production function](../../../producer-theory/cobb-douglas-cost-function/cobb-douglas.md)
+- [Closed-form Cobb–Douglas cost expression](../../../producer-theory/cobb-douglas-cost-function/cobb-douglas-cost.md)
 
 ## Proof depends on
 

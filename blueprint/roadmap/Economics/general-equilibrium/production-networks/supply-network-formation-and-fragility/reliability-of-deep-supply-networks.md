@@ -9,10 +9,7 @@ Define $r_0(x) = 1$ and $r_d(x) = R_x(r_{d-1}(x))$ for $d \ge 1$. Let $\mu_\tau$
 **Theorem.**
 
 1. For each $x$, $r_d(x)$ decreases in $d$ to the largest fixed point $r^*(x)$ of $R_x$ in $[0, 1]$, and $\rho(x, \mu_\tau) \to r^*(x)$ as $\tau \to \infty$.
-2. $r^*$ is nondecreasing in $x$, and every positive fixed point of $R_x$ is at least $r_{\mathrm{crit}} := n^{-m/(m-1)}$.
-3. Let $x_{\mathrm{crit}} = \inf\{x : r^*(x) > 0\}$. Then $1/n \le x_{\mathrm{crit}} \le 1$, $r^*(x) = 0$ for $x < x_{\mathrm{crit}}$, and $r^*(x) \ge r_{\mathrm{crit}}$ for $x > x_{\mathrm{crit}}$.
-
-So the limiting reliability of deep networks jumps from $0$ to at least $r_{\mathrm{crit}}$ at $x_{\mathrm{crit}}$.
+2. There exist $x_{\mathrm{crit}}, r_{\mathrm{crit}} > 0$ such that $\rho(x, \mu_\tau) \to 0$ as $\tau \to \infty$ for every $x < x_{\mathrm{crit}}$, and $\rho(x, \mu_\tau) > r_{\mathrm{crit}}$ for every $x > x_{\mathrm{crit}}$ and all large enough $\tau$.
 
 **Proof.**
 

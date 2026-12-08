@@ -8,7 +8,7 @@ For sequences $a_n, b_n > 0$, write:
 
 A sequence of [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy-and-influence-vector.md) $\mathcal E_n$ with degrees $d^n_i$ has a *power-law degree sequence* with shape parameter $\beta > 1$ if there are:
 
-- a function $L$ with $L(t)\, t^{\delta} \to \infty$ and $L(t)\, t^{-\delta} \to 0$ as $t \to \infty$, for every $\delta > 0$;
+- a slowly varying function $L$ with $L(t)\, t^{\delta} \to \infty$ and $L(t)\, t^{-\delta} \to 0$ as $t \to \infty$, for every $\delta > 0$;
 - positive numbers $c_n = \Theta(1)$;
 
 such that the maximum degree satisfies $d^n_{\max} = \Theta(n^{1/\beta})$, and, for all $n$ and all $k < d^n_{\max}$,
