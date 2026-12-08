@@ -15,3 +15,5 @@ Embeddings of circles in three-space up to ambient isotopy: knot and link diagra
 - [Undecidable knot problems](undecidable-knot-problems/README.md)
 - [Combinatorial link polynomials](combinatorial-link-polynomials/README.md)
 - [Khovanov homology](khovanov-homology/README.md)
+- [Bar-Natan cobordisms and functoriality](bar-natan-cobordisms/README.md)
+- [Lee deformation and Rasmussen's s-invariant](lee-deformation-and-rasmussen-invariant/README.md)
