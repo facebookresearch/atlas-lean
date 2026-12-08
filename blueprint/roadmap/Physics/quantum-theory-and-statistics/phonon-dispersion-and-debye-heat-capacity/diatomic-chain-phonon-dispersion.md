@@ -55,6 +55,6 @@ directly gives $\omega_-(k)/|k| \to a\sqrt{K/(2(M_1+M_2))}$, and $\sin^2(\pi/2) 
 
 ## Sources
 
-- M. Born and K. Huang, *Dynamical Theory of Crystal Lattices* (Oxford University Press, 1954), Chapter II, Section 5, [Oxford Academic](https://academic.oup.com/book/53028).
+- M. Born and K. Huang, *Dynamical Theory of Crystal Lattices* (Oxford University Press, 1954), Chapter II, Section 5.
 - N. W. Ashcroft and N. D. Mermin, *Solid State Physics* (Holt, Rinehart and Winston, 1976), Chapter 22, Eqs. (22.34)–(22.42), pp. 433–437.
 - C. Kittel, *Introduction to Solid State Physics*, 8th ed. (Wiley, 2005), Chapter 4, Eqs. (19)–(24), pp. 96–99.
