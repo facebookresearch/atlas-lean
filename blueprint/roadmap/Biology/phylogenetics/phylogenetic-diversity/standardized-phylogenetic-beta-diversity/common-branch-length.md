@@ -10,11 +10,13 @@ the total weight of the edges that $T(A)$ and $T(B)$ share. It describes similar
 
 Its standardization against sample richness is its [standardized value](../../../../Probability/not-yet-classified/part-17/standardized-selection/standardized-value.md) under the null model in which $A$ and $B$ are independent and uniformly distributed on the subsets of $S$ of sizes $a = |A|$ and $b = |B|$, when the null variance is positive: the common length index $\mathrm{CLI}(T,A,B)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None; the deterministic quantity uses only the specified finite weighted tree and tip sets.
 
-## Proof depends on
+Proof prerequisites:
 
 None. The common length is defined directly from the two edge sets.
 
