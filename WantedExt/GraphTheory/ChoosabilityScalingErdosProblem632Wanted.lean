@@ -26,7 +26,8 @@ namespace MathlibExt.GraphTheory.ChoosabilityScalingErdosProblem632Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #632, https://www.erdosproblems.com/632 (status
-DISPROVED). UnsolvedMath record UM-30006960 (`EP-632`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006960 (`EP-632`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Graphs are finite; colours are natural numbers (finitely many lists use finitely many colours, so
 the palette loses nothing); `a, b, m` are positive integers, as in the resolving paper.
