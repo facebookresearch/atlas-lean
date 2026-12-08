@@ -18,13 +18,13 @@ Here $\phi$ is the microscopic SPP–obstacle interaction potential, $\mu > 0$ i
 
 The conclusions are unchanged under $\phi \mapsto -\phi$, since $W$ is quadratic in $\phi$. Repulsive and attractive SPP–obstacle forces therefore both produce short-range SPP aggregation.
 
-## Depends on
-
-- [Quasi-static obstacle density under strong tethers](quasi-static-obstacle-density-under-strong-tethers.md)
-
 ## Expansion
 
 To first order the obstacle density is $\rho_f = 1 + \tfrac{\gamma}{\eta}\partial_x^2(\phi * \rho_g)$. The SPP flux contains $\zeta^{-1}\rho_g\,\partial_x(\phi * \rho_f)$, and $\phi * \rho_f = \text{const} + \tfrac{\gamma}{\eta}(\phi * \phi'') * \rho_g$. Integrating by parts gives $\phi * \phi'' = \phi' * \phi' = W$. Differentiating $W$ in the distributional sense uses $\phi'' = \varphi'(|x|) + 2\varphi(0)\delta_0$. That gives $W'(x) = 2\varphi(0)\varphi(|x|)\operatorname{sign}(x) + \int \varphi'(|z|)\varphi(|x - z|)\operatorname{sign}(x - z)\,dz$. The second term vanishes at $0$ by symmetry, so the limit is $2\varphi(0)^2$. For $x \in (r_I, 2r_I)$ only the second term survives, and its integrand is a product of opposite-sign factors. Short-range attraction combined with self-repulsion and intermediate repulsion explains the size-controlled travelling clusters seen in simulations. A non-compact example, $\varphi_2(r) \propto e^{-r/r_I}$, gives $W_2'(x) \propto e^{-|x|/r_I}(2r_I - |x|)\operatorname{sign}(x)$: attractive for $|x| < 2r_I$ and repulsive beyond.
+
+Statement prerequisites:
+
+- [Quasi-static obstacle density under strong tethers](quasi-static-obstacle-density-under-strong-tethers.md)
 
 ## Sources
 

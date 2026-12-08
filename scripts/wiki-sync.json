@@ -192233,6 +192233,7 @@
 "WantedExt.Biology.ObservedPrevalencePoolingWanted.observedPrevalence": "366bd433e865a098",
 "WantedExt.Biology.ObservedPrevalencePoolingWanted.observedPrevalence_pooling": "20f0c0b1d26cb279",
 "WantedExt.Biology.ObservedPrevalencePoolingWanted.pooledRows": "33be60c3943890c7",
+"WantedExt.Biology.ObstacleInducedAttractionWanted.obstacle_induced_short_range_attraction": "377b0531dcfe6360",
 "WantedExt.Biology.Omics.ChromosomeConformationMetricFilteringWanted.consistentPathsDec_npHard": "807d1e7e8330f1dc",
 "WantedExt.Biology.Omics.ChromosomeConformationMetricFilteringWanted.consistentPathsUnitDec_npHard": "f44fe90b7a458c87",
 "WantedExt.Biology.Omics.ConfoundedGLMErrorBoundsWanted.jointMLE_estimation_error": "ecb87ff16ea9b3eb",
