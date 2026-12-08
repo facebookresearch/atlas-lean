@@ -31,7 +31,7 @@ $$
 \le4\bigl(\mathbb E[\omega_M(2^{-n};[0,T])^4]\bigr)^{1/2}\bigl(\mathbb E[(Q_T^m)^2]\bigr)^{1/2}.
 $$
 
-The second factor is bounded uniformly in $m$, and the first tends to zero by continuity and dominated convergence. Doob's inequality upgrades the terminal estimate to the supremum estimate. Completeness gives the limit, and restriction to a smaller horizon is a contraction for this norm, proving compatibility.
+Apply the second-moment bound to the martingale $M-M_0$, which starts at zero, has the same increments as $M$, and is bounded in absolute value by $2K$. This bounds the second factor uniformly in $m$. The first tends to zero by continuity and dominated convergence. Doob's inequality upgrades the terminal estimate to the supremum estimate. Completeness gives the limit, and restriction to a smaller horizon is a contraction for this norm, proving compatibility.
 
 ## Sources
 
