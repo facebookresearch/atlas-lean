@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook69.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b6b1ff05467fcf9fe36e916abab89a27c2c8922ce1ce0cc02c2aa785bcfc93d1", "rationale": "Moved `metricCenterSets`, `IsMetricCenter`, `ScottishBookProblem69Claim` from WantedExt/Analysis/FunctionalAnalysis/ScottishBook69Wanted.lean when `mazurUlam69_refuted` was proved, preserving their names, definitions and statements. Also: a dated status line records that the Lean statement is proved in this library."}
+  ]
+}
