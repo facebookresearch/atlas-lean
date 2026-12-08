@@ -27369,6 +27369,7 @@
   "Domains/Biology/Epidemiology/ReinfectionCounts": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "Domains/Biology/Epidemiology/RenewalEliminationProbability": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Inference from surveillance data"},
   "Domains/Biology/Epidemiology/SAIRActivationMigration": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral-feedback epidemic models"},
+  "Domains/Biology/Epidemiology/WithinHostCoalescentDensity": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "Domains/Biology/Omics/ActivityByContact": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "Activity-by-contact enhancer–gene model"},
   "Domains/Biology/Omics/AlignmentColumnConservation": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Functional scores, enrichment and networks"},
   "Domains/Biology/Omics/AlleleSpecificReporter": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allele-specific reporter assays"},
