@@ -10,6 +10,8 @@ positional determinacy are in [parity games](../parity-games/README.md).
 
 - [Separating automata for parity games](separating-automata-for-parity-games.md)
 - [Solving parity games with a separating automaton](solving-parity-games-with-a-separating-automaton.md)
+- [Prefix Play](prefix-play.md)
+- [Winning Statistics](winning-statistics.md)
 - [i-sequences and records](i-sequences-and-records.md)
 - [Long i-sequences detect the winner of a positional play](i-sequences-detect-the-winner-of-positional-plays.md)
 - [Records witness i-sequences](records-witness-i-sequences.md)
