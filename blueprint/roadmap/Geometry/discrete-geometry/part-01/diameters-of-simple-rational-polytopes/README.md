@@ -4,7 +4,9 @@
 
 - [Do the ordinary diameters of simple rational polytopes exceed every polynomial?](ordinary-graph-diameter-beats-all-polynomials.md)
 
-- [Is there no uniform polynomial Hirsch bound for simple rational polytopes?](polynomial-hirsch-bound-refuted.md)
+- [The polynomial Hirsch conjecture](polynomial-hirsch-conjecture.md)
+
+- [Combinatorial diameter of a polytope](combinatorial-diameter-of-a-polytope.md)
 
 - [Is there large face-move distance at prescribed dimension and excess?](large-face-move-distance-at-prescribed-dimension-and-excess.md)
 
