@@ -1,0 +1,140 @@
+{
+  "kind": "source-only native partial-total edge calibration",
+  "Native": "UNPERFORMED",
+  "own_source_set_sha256": "4986e1958a914b80dc716a5ca092f778ca37631f2a33216c3745c72033a4f83e",
+  "own_source_files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalE2Projection.lean",
+      "sha256": "5d24b427c20d9f1ac16318af328161f4f0954fe6095a9a15a2cb799d7aa23f56",
+      "lines": 133
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalEndpointNaturality.lean",
+      "sha256": "7b8ec4e9de8b3bd9001cba1dcd978631e4d3c3245695a045a961893f320c834e",
+      "lines": 106
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalFirstPageNaturality.lean",
+      "sha256": "392f78f7e20b867ff095f707b711cf4073d32cd2903c50b390bcf8953ef0bf97",
+      "lines": 60
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalFiveTermStageMaps.lean",
+      "sha256": "d7f3e437cd39217aacb87748a15efc38b21715aa60870ff299be70442b6603c4",
+      "lines": 112
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalFiveTermStageTwo.lean",
+      "sha256": "9f68c007d499a32ead2a570d4308432b0a9add804ac77a68fa6175bb4bc54ae6",
+      "lines": 157
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalHorizontalEdges.lean",
+      "sha256": "e6367add492cf56a11092cebc47de6cace8ef1a29bf7e442f9822c72712edbfb",
+      "lines": 77
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalHorizontalProjection.lean",
+      "sha256": "8ca0c5fefa92e3137e47b00f34275ffb0e1db0599cbbd0573b9ada7630e9e67e",
+      "lines": 135
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalNativeD2Kernel.lean",
+      "sha256": "4d675bbc0b718a4bce81b53f53d5c6f08db5d494731eceb44e4081fdbaa48aba",
+      "lines": 149
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalPageTransitionNaturality.lean",
+      "sha256": "e5d63b123f34b6191e62e31b6290b447c4543d697a4842a44f8efeb5d97b78a6",
+      "lines": 109
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalProjectionCycles.lean",
+      "sha256": "000a35892051cb12d6a722c0f9a4e1e7796da3142472d500902d6c37632769da",
+      "lines": 129
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalSecondPageNaturality.lean",
+      "sha256": "0710eb09e31e1af3e0747cea7caecc6716c808a61bb91ad74ce90d3f604a632e",
+      "lines": 47
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalStageRowNaturality.lean",
+      "sha256": "4ea2cda4b108d4ab4e8c83834985108c37c356084df2f0f2cb9b7d946e30851a",
+      "lines": 207
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalStageToSecondPage.lean",
+      "sha256": "dd5ac4f2ee3364d3acd4c77d56b3b608dbdc8dbc0af4ccb8618e3dc7d332657f",
+      "lines": 119
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/CokernelSequenceNaturality.lean",
+      "sha256": "61c1028bccbe4396245ed02dbf7238720a7dce872c209580a05a82f461a9b5f4",
+      "lines": 115
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/EndpointStabilization.lean",
+      "sha256": "9f7f3ee0a789d0c3e3e0eda6ba0a99a3543d36fe7b1737c62d3ce73112cb8d30",
+      "lines": 110
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/StableIntervalNaturality.lean",
+      "sha256": "9e2e60232e77995653bbd517c68ba2d546b24522abecfd49dd402b19a2d87f90",
+      "lines": 161
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/StageQuotientPadding.lean",
+      "sha256": "4a84babfe86c92cbd48c8b7465492770c2b423063b7a071e8e35c4519fd1d684",
+      "lines": 84
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/PartialTotalHorizontalEdgeTransgressionTests.lean",
+      "sha256": "8ae2b32ccd33b97ab70efd2e402e59e470384112973d129fed8206d438ec0111",
+      "lines": 49
+    }
+  ],
+  "actual_public_source_owners": [
+    {
+      "PR": 25027,
+      "head": "f06cd07b7e57cb95bf80751cd4ce640ebc8a2ee8",
+      "Root_ACK_sha256": "98078b9de62309062740dba451e9e1d3c8061d69c69a68ea759b0f1ac2d86e60",
+      "Native": "UNPERFORMED"
+    },
+    {
+      "PR": 25100,
+      "head": "c8b41486fc3e93fc6f1c4c1b35933671c4ce5f38",
+      "Root_ACK_sha256": "2a5702da69d8500dee4bbfe6580fa6fcabb0c56c074476ae1670937d8f14b7d8",
+      "Native": "UNPERFORMED"
+    }
+  ],
+  "coordinate_owner_actual_public_ACK": {
+    "PR": 25118,
+    "head": "137ba6c945c4f35b996434c686ffed588b2e5f3e",
+    "url": "https://github.com/facebookresearch/atlas-lean/pull/25118",
+    "Root_ACK_sha256": "de91e1c4a068fd942a4c353c534ca667315bb4a86824330f9ca6950122cbf10a",
+    "Native": "UNPERFORMED"
+  },
+  "coordinate_source_set_sha256": "9e21aa5938fa7a72ea802098d69354ec399862eb05e7b0ed4f1d628a1bdf82f9",
+  "original_development": {
+    "files": 87,
+    "lines": 13564,
+    "source_set_sha256": "10da5049f834d463e243d3109f97cadf88fe60dfd93229a67fb20f92f401d4f5",
+    "checkpoint_sha256": "e6eb6b2c49e123882841095fd10b7de97ace97cdeadfd536ba8776688bf8d2e9",
+    "prior_original1718_and4425_1730_1368_snapshots": "Preserved in immutable source history."
+  },
+  "CE_compatibility_extraction": {
+    "original167_projection_sha256": "d3cc4228a183b86dfb1d0d04b8ebfb0ce7a3b256210488f249425e3e3c10e5d2",
+    "retained_CE_module": "MathlibExt/Algebra/Homology/CartanEilenberg/HorizontalProjection.lean",
+    "qualified_name": "HomologicalComplex.CartanEilenbergResolution.horizontalProjection_comp_rowHomologyAugmentation",
+    "statement_and_complete_proof_body_byte_match": true,
+    "ordinary_CE_unit_source_lines": 2056
+  },
+  "client": "The actual horizontal degree-two projection is killed by this same constructed native second-page differential, via its actual kernel factor.",
+  "frozen_C4_C2_nonzero_client": {
+    "path": "MathlibExt/RepresentationTheory/GroupCohomology/CyclicFourTransgression.lean",
+    "sha256": "947e3bc4f4ff9a3259d352f83beb4b0d709ddadc3f415e853292501df0b31c0a",
+    "unchanged": true
+  },
+  "Graph_Place": "PR body only"
+}

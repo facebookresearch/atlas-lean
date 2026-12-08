@@ -1,0 +1,158 @@
+{
+  "Native": "UNPERFORMED",
+  "kind": "Source-only continuation of existing homological-algebra unit4",
+  "original_unit4_manifest_sha256": "fabfd49fad3b6ad91b96d151f95cce9822f1645beb3956373083c0e0dff9b392",
+  "original_full_dependency_handoff_sha256": "22efc53fdd7efeebaee309f256e3f194c83b5b58fed54348cd0e6c3ff81d7548",
+  "original_unit4_source_lines": 2003,
+  "original_unit4_source_and_history_retained": true,
+  "source_set_sha256": "6b406ec2a8bd0bf75a3b7c009bc6bf5e8929aba629259df81c34e293a24011c0",
+  "new_actual_integral_input_map_client_lines": 104,
+  "new_source_total_lines": 2107,
+  "actual_public_source_parent": {
+    "PR": 25924,
+    "head": "22c678f7454a2b84347bf77c481f2ac77c17408c",
+    "ACK_sha256": "bdd52cbf29d5f2ebc922b63977427fbd25b05e8d0d2533b8f824e0f5c4316a0a"
+  },
+  "canonical_totalization_reuse": "Existing mapTotalIso and mapped-summand formula used directly; no private119 finite-prefix provider or new totalization engine",
+  "no_duplicate_published_ordinary2400_or_Tor1824_source": true,
+  "owned_source_files": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Grothendieck/CoefficientMaps.lean",
+      "sha256": "0f8f81d3c15b6d8ce50c7de58f3297568bad56dd2378842c7f1005c5b6d3452e",
+      "blob_sha": "cab78613a515e1295036043baf25b6b7acb02825",
+      "lines": 311,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "0f8f81d3c15b6d8ce50c7de58f3297568bad56dd2378842c7f1005c5b6d3452e",
+        "frozen_source_blob": "cab78613a515e1295036043baf25b6b7acb02825"
+      }
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Grothendieck/EdgeNaturality.lean",
+      "sha256": "39ea3b23bd1b809e2c87cdcf0224e80c4b95b9f9c9778b3418cabac9c1603f90",
+      "blob_sha": "b08f4b58249aa8a74205b6e299317fee497f3eca",
+      "lines": 251,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "39ea3b23bd1b809e2c87cdcf0224e80c4b95b9f9c9778b3418cabac9c1603f90",
+        "frozen_source_blob": "b08f4b58249aa8a74205b6e299317fee497f3eca"
+      }
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Grothendieck/CanonicalEdges.lean",
+      "sha256": "a2853b81a3b5b5a06df421951ad98f4aaea599659248cda668b3e7728524071b",
+      "blob_sha": "1c45925e32737a1e5f4f796ac8a009010c81e384",
+      "lines": 254,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "a2853b81a3b5b5a06df421951ad98f4aaea599659248cda668b3e7728524071b",
+        "frozen_source_blob": "1c45925e32737a1e5f4f796ac8a009010c81e384"
+      }
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Grothendieck/SuppliedComparison.lean",
+      "sha256": "c6839ec827642c612563240653ff03b739c07e9327a24e8cb99e6795316a88c5",
+      "blob_sha": "d639a3cdc635e700a3f8f9e049a3ed1443d599e6",
+      "lines": 229,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "c6839ec827642c612563240653ff03b739c07e9327a24e8cb99e6795316a88c5",
+        "frozen_source_blob": "d639a3cdc635e700a3f8f9e049a3ed1443d599e6"
+      }
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Grothendieck/SuppliedModels.lean",
+      "sha256": "a54f99fa5c1be9ad2cfda7baf1da216dee0233961c459392c4c348af31f715d2",
+      "blob_sha": "890e06737a0aeabd55e962f702118a498ca95451",
+      "lines": 177,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "a54f99fa5c1be9ad2cfda7baf1da216dee0233961c459392c4c348af31f715d2",
+        "frozen_source_blob": "890e06737a0aeabd55e962f702118a498ca95451"
+      }
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Grothendieck/CanonicalMaps.lean",
+      "sha256": "950f4673e7588abb3e14a8e9baac1deea4c6c9b529924b7e49b0b5314a4c4373",
+      "blob_sha": "caad3ad8fe9181c8e595cf094d66b19e0120e177",
+      "lines": 154,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "950f4673e7588abb3e14a8e9baac1deea4c6c9b529924b7e49b0b5314a4c4373",
+        "frozen_source_blob": "caad3ad8fe9181c8e595cf094d66b19e0120e177"
+      }
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/CartanEilenberg/MappedTotalAugmentation.lean",
+      "sha256": "d964c3227b99a81153d3da8094dcc09c964556a69f621a268e5e788d236e8884",
+      "blob_sha": "756ac556a737ca036e208ff9014896452e3bc666",
+      "lines": 97,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "d9a4816055fd180ba85ca184b2319dc8784b7c5e65716625fa93ebe175e8d8d9",
+        "frozen_source_blob": "51953955465dff9846138f2f307b8094445c59b9"
+      }
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/CartanEilenberg/RowHomologyNaturality.lean",
+      "sha256": "cd17c78302c07174ad9b9aaa03ed10be2b4f1bec6d950453bc3b4f19d369dd62",
+      "blob_sha": "69d5ddf98982ab9e2d691237e9fb75dca6c050a3",
+      "lines": 142,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "cd17c78302c07174ad9b9aaa03ed10be2b4f1bec6d950453bc3b4f19d369dd62",
+        "frozen_source_blob": "69d5ddf98982ab9e2d691237e9fb75dca6c050a3"
+      }
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/CartanEilenberg/UnopHorizontalComparison.lean",
+      "sha256": "ec864c4b140a3c87fe57103222f7c708b34301a735ee0ebf42368c4724f7236f",
+      "blob_sha": "6741390df7b902ed2347ff9f05c04ffdf6f0a4d3",
+      "lines": 190,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "f4a17256f08c4db597629a20167c2b7bff9bf0fbbac8af72ca81a40b386b04ee",
+        "frozen_source_blob": "72a908faa65d0c31839d3905bb62d1fc191719ad"
+      }
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/CartanEilenberg/MappedHorizontalProjection.lean",
+      "sha256": "701e0c1b48da71b5fa055e0e34c34c30051c123b2f3a6953785229a48ada806f",
+      "blob_sha": "621da0044e35a60ab4ca1aa3c9af97260a8f78fa",
+      "lines": 91,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "8a9584763a5881cd1556870b28d1b23827895f416314f45e0b7d6f0cbd0ae655",
+        "frozen_source_blob": "c08e4b8ba708dfd1fbdb0608a53d888669d2800d"
+      }
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/CartanEilenberg/MappedAugmentationNaturality.lean",
+      "sha256": "4a64c870e0e802dc57d792de014183115a675f8f54c17f79a61fd2739f0ab76e",
+      "blob_sha": "99a4df08b274fcfc4f3cc9c3e8903c74e3c5058c",
+      "lines": 107,
+      "origin": {
+        "kind": "existing frozen HHA unit4 source",
+        "frozen_source_sha256": "4a64c870e0e802dc57d792de014183115a675f8f54c17f79a61fd2739f0ab76e",
+        "frozen_source_blob": "99a4df08b274fcfc4f3cc9c3e8903c74e3c5058c"
+      }
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/CartanEilenberg/ChangeOfRingsInputMapTests.lean",
+      "sha256": "68096622232d802bdab320d42b1adbf659d30d9f72eebdf404f8f0dda497143f",
+      "blob_sha": "f8886595670570f23826d7e2e1eaae2a74e85748",
+      "lines": 104,
+      "origin": {
+        "kind": "new integral input-map client",
+        "construction": "Actual integer quotient map, native projective lift and CE comparison over scalar extension to ZMod4; no supplied comparison premise."
+      }
+    }
+  ],
+  "source_roles": {
+    "producers": 11,
+    "producer_lines": 2003,
+    "clients": 1,
+    "client_lines": 104
+  },
+  "no_formal_sync_or_formal_commit_origin_claim": true
+}
