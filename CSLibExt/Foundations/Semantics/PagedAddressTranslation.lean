@@ -19,7 +19,8 @@ map from virtual page numbers to frames and permissions. Use each cache with the
 page size throughout. The model has no memory effects, address-width limits, or cache eviction.
 
 `translate_spec` gives the address split and the exact result and cache state in terms of a table
-walk, assuming every cached mapping agrees with a valid, present entry in the table.
+walk, assuming that, for every cached page, the cached mapping equals the mapping of that page's own
+table entry and that entry is valid and present.
 
 ## References
 
@@ -100,7 +101,8 @@ def walk (table : PageTable) (access : Access) (page : Nat) : Except Fault Mappi
 /-- One address space's translation cache, indexed by virtual page number. -/
 abbrev Cache := Nat → Option Mapping
 
-/-- Every cached mapping agrees with a valid, present entry of the same table. -/
+/-- For every page the cache holds, the cached mapping equals the mapping of that page's own table
+entry, and that entry is valid and present. -/
 def Cache.AgreesWith (cache : Cache) (table : PageTable) : Prop :=
   ∀ ⦃page mapping⦄, cache page = some mapping →
     let entry := table.lookup page

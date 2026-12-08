@@ -21,10 +21,11 @@ the address using the cached frame or reports a protection fault, without walkin
 miss, it walks the table and adds the mapping only if the walk succeeds. This combines refill and
 translation in one abstract step; it does not model memory effects, eviction or address-width limits.
 
-If each cached frame and its permissions match a valid, resident entry in the same table,
-translation gives the same outcome as an uncached walk and preserves this agreement. Any fault
-leaves the cache unchanged. A success records the walk's mapping for the requested page, which
-leaves the cache unchanged on a hit, and preserves the original byte offset in the physical frame.
+If, for every page the TLB holds, the cached frame and permissions equal those of that page's own
+table entry, and that entry is valid and resident, translation gives the same outcome as an uncached
+walk and preserves this agreement. Any fault leaves the cache unchanged. A success records the
+walk's mapping for the requested page, which leaves the cache unchanged on a hit, and preserves the
+original byte offset in the physical frame.
 
 ## Sources
 
