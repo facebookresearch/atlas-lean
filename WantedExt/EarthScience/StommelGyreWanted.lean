@@ -33,10 +33,6 @@ solutions. A zero-drag solution satisfies interior Sverdrup balance and transpor
 zonal stress-curl integral must vanish at every latitude if both east and west walls are zero.
 Derivatives at the basin boundary are taken within the coordinate intervals.
 
-The interior transport uses the convention of `sverdrup_transport`; the stress curl is the
-forcing in `ekman_pumping_divergence`, and Rayleigh drag parameterizes bottom Ekman-layer
-dissipation, whose local balance is described by `ekman_spiral_ode`.
-
 Sources: H. Stommel, *The westward intensification of wind-driven ocean currents*,
 Trans. AGU 29(2) (1948), 202–206, DOI:10.1029/TR029i002p00202;
 G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed. (2017), Section 19.1,
