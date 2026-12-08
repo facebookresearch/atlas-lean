@@ -17,6 +17,7 @@
 - TOPP 65: [Classifying planar point sets with constant line weight](classifying-planar-point-sets-with-constant-line-weight.md)
 - TOPP 69: [Straight-line drawings with isosceles triangular faces](straight-line-drawings-with-isosceles-triangular-faces.md)
 - TOPP 70: [Dilation after pruning a Yao graph](dilation-after-pruning-a-yao-graph.md)
-- TOPP 71: [The proposed half-pi dilation bound in convex position](the-proposed-half-pi-dilation-bound-in-convex-position.md)
+- [A convex Delaunay triangulation with dilation above half pi](convex-delaunay-dilation-counterexample.md) — TOPP 71.
+- [Arc versus chord detour in a unit circular sector](arc-versus-chord-detour-in-a-unit-circular-sector.md) — used in the TOPP 71 construction.
 - TOPP 74: [Piercing rectangle families by horizontal and vertical lines](piercing-rectangle-families-by-horizontal-and-vertical-lines.md)
 - TOPP 75: [Color classes without proper crossings in a geometric complete graph](color-classes-without-proper-crossings-in-a-geometric-complete-graph.md)
