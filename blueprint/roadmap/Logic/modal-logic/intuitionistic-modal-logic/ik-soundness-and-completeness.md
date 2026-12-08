@@ -1,6 +1,6 @@
 # Soundness and completeness of IK
 
-For each intuitionistic modal formula $\varphi$, $\varnothing\vdash_{\mathrm{IK}}\varphi$ if and only if every standard IK birelational model validates $\varphi$. The model class here has a nonempty partially ordered set of worlds, a modal relation satisfying (F1) and (F2), and a persistent valuation. Falsity is forced nowhere, and the diamond uses an $R$-successor at the current world. This is the theorem-validity result (empty context).
+For each intuitionistic modal formula $\varphi$, $\varnothing\vdash_{\mathrm{IK}}\varphi$ if and only if every IK birelational model validates $\varphi$. The model class here has a nonempty partially ordered set of worlds, a modal relation satisfying (F1) and (F2), and a persistent valuation. Falsity is forced nowhere, and the diamond uses an $R$-successor at the current world. This is the theorem-validity result (empty context).
 
 ## Proof sketch
 

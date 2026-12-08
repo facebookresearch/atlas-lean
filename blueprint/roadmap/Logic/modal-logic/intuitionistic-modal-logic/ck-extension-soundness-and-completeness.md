@@ -7,7 +7,7 @@ $$
 \text{every frame in this class validates }\Gamma\Rightarrow\varphi.
 $$
 
-These are the CK forcing clauses with an exploding world, including when all three conditions are imposed. In particular, the result for that selection concerns a different model class than the [standard IK theorem-validity result](ik-soundness-and-completeness.md).
+These are the CK forcing clauses with an exploding world, including when all three conditions are imposed. In particular, the result for that selection concerns a different model class than the [IK theorem-validity result](ik-soundness-and-completeness.md).
 
 ## Proof sketch
 

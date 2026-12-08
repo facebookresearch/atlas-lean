@@ -1,6 +1,6 @@
 # IK birelational models
 
-In the standard birelational semantics of IK, a frame is a nonempty set $W$ of worlds with an intuitionistic partial order $\le$ and a modal relation $R$. The frame satisfies both conditions below (all the universally quantified variables are worlds):
+In the birelational semantics of IK, a frame is a nonempty set $W$ of worlds with an intuitionistic partial order $\le$ and a modal relation $R$. The frame satisfies both conditions below (all the universally quantified variables are worlds):
 
 $$
 \begin{aligned}
