@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.RankedTreeCherriesComplete
+import Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherriesComplete
 import Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCoincidence
 
-namespace DomainsTest.Biology.RankedTreeCherriesComplete
+namespace DomainsTest.Biology.PopulationGenetics.Coalescent.RankedTreeCherriesComplete
 
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
@@ -95,4 +95,4 @@ example :
   rw [hsum, hcard]
   norm_num
 
-end DomainsTest.Biology.RankedTreeCherriesComplete
+end DomainsTest.Biology.PopulationGenetics.Coalescent.RankedTreeCherriesComplete
