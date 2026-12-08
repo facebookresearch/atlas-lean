@@ -25,4 +25,4 @@ This explicitly identifies the integrand in Itô's Brownian martingale represent
 
 - D. Nualart, *The Malliavin Calculus and Related Topics*, 2nd ed., Probability and Its Applications, Springer (2006), [Springer](https://link.springer.com/book/10.1007/3-540-28329-3), Chapter 1, Section 1.3, Proposition 1.3.14.
 - D. Ocone, *Malliavin's calculus and stochastic integral representations of functionals of diffusion processes*, Stochastics 12 (1984), 161–185, [DOI](https://doi.org/10.1080/17442508408833299).
-- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <https://nualart.ku.edu/Course.pdf>, Theorem 8.1.
+- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <http://web.archive.org/web/20250909115259/https://nualart.ku.edu/Course.pdf>, Theorem 8.1.
