@@ -1,25 +1,37 @@
 # Maximal thresholded Kendall tau colocalization statistic
 
-**Setting.** A dual-color fluorescence image (or region of interest) gives intensity pairs $(X_i, Y_i)$, $i\in\mathcal{I}$, $n = |\mathcal{I}|$, for two labelled molecules. Pearson's coefficient $r$ measures only linear dependence, and Manders' split coefficients $M_1 = \sum_{i:Y_i>\alpha_Y}X_i/\sum_iX_i$, $M_2 = \sum_{i:X_i>\alpha_X}Y_i/\sum_iY_i$ are linear measures between one channel and a thresholded indicator of the other. Both depend on monotone rescalings of intensity: for $(\log X,\log Y)$ bivariate normal with variance $9$ and correlation $0.9$, the Pearson correlation of $(X,Y)$ is only $(e^{8.1}-1)/(e^{9}-1) \approx 0.41$.
+**Setting.** Let $n\ge2$ and let $(X_1,Y_1),\dots,(X_n,Y_n)$ be finite real pairs, with order statistics $X_{(1)}\le\dots\le X_{(n)}$ and $Y_{(1)}\le\dots\le Y_{(n)}$. Write $\kappa\big((x,y),(x',y')\big)=\operatorname{sign}(x-x')\operatorname{sign}(y-y')$ for the [Kendall tau sign-product kernel](../../../../../Probability/nonparametric-survival/kendall-tau-a/kendall-tau-kernel.md), with $\operatorname{sign}0=0$, so a pair tied in either coordinate contributes $0$. For $I\subseteq\{1,\dots,n\}$ with $m=|I|\ge2$ let
 
-**Thresholded Kendall tau.** For thresholds $t_X, t_Y$ let $\mathcal{K}(t_X,t_Y) = \{i : X_i\ge t_X,\ Y_i\ge t_Y\}$, $n_{t} = |\mathcal{K}(t_X,t_Y)|$, and
+$$\tau_I=\frac{1}{m(m-1)}\sum_{i,j\in I,\ i\ne j}\kappa\big((X_i,Y_i),(X_j,Y_j)\big).$$
 
-$$\tau(t_X,t_Y) = \frac{1}{n_t(n_t-1)}\sum_{i\neq j\in\mathcal{K}(t_X,t_Y)}\operatorname{sign}(X_i-X_j)\operatorname{sign}(Y_i-Y_j)$$
+**Thresholded scores.** For thresholds $t_X,t_Y\in\mathbb{R}$ let $K(t_X,t_Y)=\{i: X_i\ge t_X,\ Y_i\ge t_Y\}$ and $m=|K(t_X,t_Y)|$. The standardized score, with values in $\mathbb{R}\cup\{-\infty\}$, is
 
-($-\infty$ if $n_t\le1$). Under independence $\operatorname{Var}\tau(t_X,t_Y) = \frac{2(2n_t+5)}{9n_t(n_t-1)}$, so the **colocalization statistic** is the maximal standardized value over signal-level thresholds,
+$$Z(t_X,t_Y)=\tau_{K(t_X,t_Y)}\sqrt{\frac{9m(m-1)}{2(2m+5)}}\quad\text{if } m\ge2,\qquad Z(t_X,t_Y)=-\infty\quad\text{if } m\le1 .$$
 
-$$\tau^* = \max_{t_X\ge X_{(\lfloor n/2\rfloor)},\ t_Y\ge Y_{(\lfloor n/2\rfloor)}}\ \tau(t_X,t_Y)\sqrt{\frac{9n_t(n_t-1)}{2(2n_t+5)}},$$
+**Definition.** The **maximal thresholded Kendall tau statistic** is
 
-where $X_{(k)}$ is the $k$th order statistic (the median lower bounds can be replaced by rough background thresholds).
+$$\tau^*=\max_{t_X\ge X_{(\lfloor n/2\rfloor)},\ t_Y\ge Y_{(\lfloor n/2\rfloor)}} Z(t_X,t_Y)=\max_{j,k\in\{\lfloor n/2\rfloor,\dots,n\}} Z\big(X_{(j)},Y_{(k)}\big),$$
 
-**Properties.** $\tau^*$ depends on the data only through ranks, so it is invariant under arbitrary increasing transformations of either channel, and it ignores pixels where either channel is background. The maximum is attained on thresholds at order statistics, $O(n^2)$ pairs, each needing $O(n\log n)$ for Kendall's tau, i.e. $O(n^3\log n)$ in total. Restricting $t_X = X_{(j)}$, $t_Y = Y_{(k)}$ to $j,k\in\mathcal{R}_n = \{\lfloor n - (1+1/\log\log n)^m\rfloor : m\in\mathbb{N}_+\}\cap[\lfloor n/2\rfloor, n]$, a nearly geometric grid, gives $\tau^*_{\rm app}$. The preprint prints this grid as $\{s : s = n - 1 + \lfloor(1/\log\log n)^j\rfloor,\ j\in\mathbb{N}_+,\ s\ge\lfloor n/2\rfloor\}$, which reduces to the single index $s = n-1$ as soon as $\log\log n > 1$; the grid above is the nearly geometric set that its figure and its proof use.
+a maximum over finitely many retained sets. The two expressions agree because $K(t_X,t_Y)$ changes only at data values. For $n\ge3$, using the natural logarithm so that $\log\log n>0$, let
 
-## Proof sketch
+$$R_n=\big\{\lfloor n-(1+1/\log\log n)^{j}\rfloor : j\in\mathbb{N}_{+}\big\}\cap\{\lfloor n/2\rfloor,\dots,n\},\qquad \tau^*_{\rm app}=\max_{j,k\in R_n} Z\big(X_{(j)},Y_{(k)}\big),$$
 
-Pearson and Manders coefficients are linear statistics of particular monotone transforms of the intensities, so the natural robust generalization is a rank correlation invariant to all monotone transforms; Kendall's tau is chosen because its null variance is explicit. Restricting to bright pixels on both channels targets dependence among signal pixels, and scanning over unknown signal thresholds with a variance-standardized statistic is a scan-statistic construction. The geometric grid works because neighbouring threshold pairs give highly correlated standardized statistics, so a grid with ratio $1 + 1/\log\log n$ loses only a negligible fraction of the maximum.
+with the convention that a maximum over the empty set is $-\infty$, so that $\tau^*_{\rm app}\le\tau^*$.
 
-In the source, $\tau^*_{\rm app}$ is computed at nearly linear cost and reported to have the same detection power as $\tau^*$. For testing, under $H_0$ (independent channels), the null law of $\tau^*$ is estimated by recomputing it after block-wise random shuffling of one channel, with block size set by the point spread function to preserve within-channel spatial dependence; the p-value is the fraction of shuffled values exceeding the observed one.
+## Expansion
+
+*Finiteness.* Since $\lfloor n/2\rfloor\ge1$, the lowest admissible thresholds keep at least $n-\lfloor n/2\rfloor+1$ indices in each coordinate, so their intersection has at least $n-2\lfloor n/2\rfloor+2\ge2$ elements, even with ties. So $\tau^*$ is a real number for every $n\ge2$. The grid statistic can be $-\infty$. Under the natural logarithm, $R_n$ is empty for $3\le n\le5$, $R_6=\{3\}$, $R_{20}=\{13,16,18\}$ and $R_{100}=\{66,79,87,92,95,97,98\}$. The grid is an asymptotic device.
+
+*Invariance.* Applying a strictly increasing map to the $X$ coordinates, or to the $Y$ coordinates, changes neither the signs, nor the retained sets at order-statistic thresholds, nor any score, so $\tau^*$ and $\tau^*_{\rm app}$ are unchanged. A merely nondecreasing map can create ties and change them.
+
+*Null variance and the searched maximum.* Let the pairs be i.i.d. with continuous marginals and independent coordinates, and fix a threshold pair independently of the data. Write $M=|K(t_X,t_Y)|$. For each $m\ge2$ with $\mathbb P(M=m)>0$, conditional on $M=m$ the statistic $\tau_K$ has mean $0$ and variance $2(2m+5)/(9m(m-1))$. This is what the normalizing factor reflects. The statement concerns one threshold pair. The maximum $\tau^*$ over thresholds has a different null distribution; the source gives no closed form for it and estimates it by Monte Carlo, recomputing $\tau^*$ after shuffling one coordinate. With ties the sign convention above is kept, and this variance is not asserted.
+
+*Computation and the grid.* Exact evaluation scans $O(n^2)$ threshold pairs with an $O(n\log n)$ Kendall evaluation each, for $O(n^3\log n)$ in total. The grid indices are nearly geometric, which makes the cost nearly linear in $n$. The manuscript remarks, without a written proof, that a careful inspection of the proof of its Theorem 1 shows that a test using $\tau^*_{\rm app}$ remains consistent and optimal under that theorem's condition. No equality of finite-sample power is claimed. The motivation in the source is that Pearson's correlation and Manders' split coefficients are linear statistics of particular monotone transforms of the intensities, whereas $\tau^*$ depends only on ranks within the retained set.
+
+Statement prerequisites:
+
+- [Kendall tau sign-product kernel](../../../../../Probability/nonparametric-survival/kendall-tau-a/kendall-tau-kernel.md)
 
 ## Sources
 
-- Shulei Wang, Ellen T. Arena, Kevin W. Eliceiri and Ming Yuan, "Automated and Robust Quantification of Colocalization in Dual-Color Fluorescence Microscopy: A Nonparametric Statistical Approach", *IEEE Transactions on Image Processing* 27 (2018), 622–636, <https://doi.org/10.1109/tip.2017.2763821>. Preprint version: arXiv:1710.00965 (2017), Sections 2 and 3.2 (definition of $\tau^*$, the fast approximation $\tau^*_{\rm app}$, Algorithm 1), <https://doi.org/10.48550/arXiv.1710.00965>.
+- Shulei Wang, Ellen T. Arena, Kevin W. Eliceiri and Ming Yuan, "Automated and Robust Quantification of Colocalization in Dual-Color Fluorescence Microscopy: A Nonparametric Statistical Approach", *IEEE Transactions on Image Processing* 27 (2018), 622–636, <https://doi.org/10.1109/tip.2017.2763821>. Locators refer to the manuscript arXiv:1710.00965v1 (2017), <https://doi.org/10.48550/arXiv.1710.00965>: Section II (pp. 2–3) for Kendall tau, the thresholded tau with the convention for at most one retained pair, the null variance and the definition of $\tau^*$; Section III-A (p. 3) for the absence of a closed-form null law and Monte Carlo evaluation; Section III-B (p. 4) for equation (5), the cost $O(n^3\log n)$, the grid $R_n$, equation (6) and the remark on $\tau^*_{\rm app}$; Algorithm 1 (p. 5).

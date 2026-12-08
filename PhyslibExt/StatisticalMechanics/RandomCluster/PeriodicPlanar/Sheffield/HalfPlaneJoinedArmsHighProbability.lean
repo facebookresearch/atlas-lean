@@ -101,21 +101,24 @@ def PeriodicPlaneEmbedding.primalHalfPlaneBarrierReady
 
 /-! ## B. High-probability joined arms -/
 
-/-- Joined arms to the rays `{y ≤ 0}` and `{y ≥ 1}` with `L ⊆ H_R` and probability above `1 - ε`.
-Weaker than the case `s = 0`, `t = 1` of
-`exists_highProbability_separated_finiteJoinedBoundaryArmEvent_with_margin` up to rewriting. Assumes
-positive association (FKG), translation invariance and almost surely exactly one infinite cluster
-for `mu`. -/
-lemma PeriodicPlaneEmbedding.exists_highProbability_finiteJoinedBoundaryArmEvent_with_margin
+/-- Let `E` be a periodic plane embedding of `P` on a countable vertex type with decidable
+equality. Suppose `mu` is a probability measure with positive association (FKG), is invariant
+under the translations of `P`, and gives probability one to having exactly one infinite cluster.
+For `r ≤ R` and `ε > 0`, there is an orbit-box size `N` such that every translate `S` of
+`P.orbitBox N` contained in `H_R` satisfies `2√(1 - p) < ε / 2`, where `p` is the probability that
+some vertex of `S` lies in an infinite open cluster and is connected within `H_r` to `∂H_r`
+(`infiniteSetConnectionWithin`). -/
+private lemma PeriodicPlaneEmbedding.exists_orbitBox_infiniteSetConnectionWithin_sqrt_lt
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
     (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
     {r R : Real} (hrR : r ≤ R) {epsilon : Real} (hepsilon : 0 < epsilon) :
-    ∃ L U : Finset V, ∃ n : Nat,
-      (L : Set V) ⊆ E.rightHalfPlaneVertices R ∧
-      1 - epsilon <
-        mu.real (E.finiteJoinedBoundaryArmEvent r 0 1 n L U) := by
+    ∃ N : Nat, ∀ z₀ : Site 2,
+      (((P.orbitBox N).image (P.shift z₀) : Finset V) : Set V) ⊆ E.rightHalfPlaneVertices R →
+      2 * Real.sqrt (1 - mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
+        (((P.orbitBox N).image (P.shift z₀) : Finset V) : Set V)
+        (E.rightHalfPlaneBoundaryVertices r))) < epsilon / 2 := by
   have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
     apply le_antisymm prob_le_one
     rw [← hunique]
@@ -144,6 +147,32 @@ lemma PeriodicPlaneEmbedding.exists_highProbability_finiteJoinedBoundaryArmEvent
         epsilon / 2 :=
     (tendsto_order.1 htwo).2 (epsilon / 2) (half_pos hepsilon)
   obtain ⟨N, hN⟩ := hev.exists
+  refine ⟨N, fun z₀ hS => lt_of_le_of_lt ?_ hN⟩
+  have hSr : P.shift z₀ '' (P.orbitBox N : Set V) ⊆ E.rightHalfPlaneVertices r := by
+    intro x hx
+    exact hrR.trans (hS (by simpa only [Finset.coe_image] using hx))
+  have hfull := E.infiniteBoundaryConnection_measureReal_ge_orbitBox_sq_of_shift
+    mu hFKG hTI hunique r N z₀ hSr
+  rw [← Finset.coe_image] at hfull
+  gcongr
+
+/-- Joined arms to the rays `{y ≤ 0}` and `{y ≥ 1}` with `L ⊆ H_R` and probability above `1 - ε`.
+Weaker than the case `s = 0`, `t = 1` of
+`exists_highProbability_separated_finiteJoinedBoundaryArmEvent_with_margin` up to rewriting. Assumes
+positive association (FKG), translation invariance and almost surely exactly one infinite cluster
+for `mu`. -/
+lemma PeriodicPlaneEmbedding.exists_highProbability_finiteJoinedBoundaryArmEvent_with_margin
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    {r R : Real} (hrR : r ≤ R) {epsilon : Real} (hepsilon : 0 < epsilon) :
+    ∃ L U : Finset V, ∃ n : Nat,
+      (L : Set V) ⊆ E.rightHalfPlaneVertices R ∧
+      1 - epsilon <
+        mu.real (E.finiteJoinedBoundaryArmEvent r 0 1 n L U) := by
+  obtain ⟨N, hN⟩ := E.exists_orbitBox_infiniteSetConnectionWithin_sqrt_lt
+    mu hFKG hTI hunique hrR hepsilon
   have heta : 0 < epsilon / 6 := div_pos hepsilon (by norm_num)
   obtain ⟨z₀, z, n, hS, hSlo, hjoined⟩ :=
     E.exists_inward_finiteJoinedBoundaryArmEvent_with_margin_measureReal_gt
@@ -152,21 +181,7 @@ lemma PeriodicPlaneEmbedding.exists_highProbability_finiteJoinedBoundaryArmEvent
   let Slo := S.image (P.shift (verticalShift z))
   let Shi := (S.image (P.shift (verticalShift 2))).image
     (P.shift (verticalShift z))
-  have hfull : (mu.real (P.orbitBoxHitsInfinite N)) ^ 2 ≤
-      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r)) := by
-    have hSr : P.shift z₀ '' (P.orbitBox N : Set V) ⊆
-        E.rightHalfPlaneVertices r := by
-      intro x hx
-      exact hrR.trans (hS (by simpa only [S, Finset.coe_image] using hx))
-    have h := E.infiniteBoundaryConnection_measureReal_ge_orbitBox_sq_of_shift
-      mu hFKG hTI hunique r N z₀ hSr
-    simpa only [S, Finset.coe_image] using h
-  have hsqrt : Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) ≤
-      Real.sqrt (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2) :=
-    Real.sqrt_le_sqrt (sub_le_sub_left hfull 1)
+  have hsqrt := hN z₀ hS
   refine ⟨Slo, Shi, n, hSlo, ?_⟩
   linarith
 
@@ -187,34 +202,8 @@ lemma exists_highProbability_separated_finiteJoinedBoundaryArmEvent_with_margin
       U = L.image (P.shift (verticalShift (1 + t))) ∧
       1 - epsilon <
         mu.real (E.finiteJoinedBoundaryArmEvent r s (s + t) n L U) := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun omega h => h.1
-  have hbox := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
-  have hsq : Tendsto
-      (fun N => (mu.real (P.orbitBoxHitsInfinite N)) ^ 2)
-      atTop (nhds 1) := by
-    simpa using hbox.pow 2
-  have hmiss : Tendsto
-      (fun N => 1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2)
-      atTop (nhds 0) := by
-    simpa using (tendsto_const_nhds (x := (1 : Real))).sub hsq
-  have hroot : Tendsto
-      (fun N => Real.sqrt
-        (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2))
-      atTop (nhds 0) := by
-    simpa using hmiss.sqrt
-  have htwo : Tendsto
-      (fun N => 2 * Real.sqrt
-        (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2))
-      atTop (nhds 0) := by
-    simpa using (tendsto_const_nhds (x := (2 : Real))).mul hroot
-  have hev : ∀ᶠ N in atTop,
-      2 * Real.sqrt (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2) <
-        epsilon / 2 :=
-    (tendsto_order.1 htwo).2 (epsilon / 2) (half_pos hepsilon)
-  obtain ⟨N, hN⟩ := hev.exists
+  obtain ⟨N, hN⟩ := E.exists_orbitBox_infiniteSetConnectionWithin_sqrt_lt
+    mu hFKG hTI hunique hrR hepsilon
   have heta : 0 < epsilon / 6 := div_pos hepsilon (by norm_num)
   obtain ⟨z₀, z, n, hS, hSlo, hjoined⟩ :=
     E.exists_inward_separated_finiteJoinedBoundaryArmEvent_with_margin_measureReal_gt
@@ -224,31 +213,9 @@ lemma exists_highProbability_separated_finiteJoinedBoundaryArmEvent_with_margin
   let Shi := (S.image (P.shift (verticalShift (1 + t)))).image
     (P.shift (verticalShift z))
   have hShiTranslate : Shi =
-      Slo.image (P.shift (verticalShift (1 + t))) := by
-    ext y
-    simp only [Shi, Slo, Finset.mem_image]
-    constructor
-    · rintro ⟨v, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨P.shift (verticalShift z) u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add, ← P.shift_add, add_comm]
-    · rintro ⟨v, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨P.shift (verticalShift (1 + t)) u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add, ← P.shift_add, add_comm]
-  have hfull : (mu.real (P.orbitBoxHitsInfinite N)) ^ 2 ≤
-      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r)) := by
-    have hSr : P.shift z₀ '' (P.orbitBox N : Set V) ⊆
-        E.rightHalfPlaneVertices r := by
-      intro x hx
-      exact hrR.trans (hS (by simpa only [S, Finset.coe_image] using hx))
-    have h := E.infiniteBoundaryConnection_measureReal_ge_orbitBox_sq_of_shift
-      mu hFKG hTI hunique r N z₀ hSr
-    simpa only [S, Finset.coe_image] using h
-  have hsqrt : Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) ≤
-      Real.sqrt (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2) :=
-    Real.sqrt_le_sqrt (sub_le_sub_left hfull 1)
+      Slo.image (P.shift (verticalShift (1 + t))) :=
+    Finset.image_comm fun u => by rw [← P.shift_add, ← P.shift_add, add_comm]
+  have hsqrt := hN z₀ hS
   refine ⟨Slo, Shi, n, hSlo, hShiTranslate, ?_⟩
   linarith
 
@@ -274,34 +241,8 @@ lemma PeriodicPlaneEmbedding.exists_highProbability_ordered_finiteJoinedBoundary
           E.vertexCoord y 1) ∧
       1 - epsilon < mu.real
         (E.finiteJoinedBoundaryArmEvent r (-(m : Real)) m n L U) := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun omega h => h.1
-  have hbox := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
-  have hsq : Tendsto
-      (fun N => (mu.real (P.orbitBoxHitsInfinite N)) ^ 2)
-      atTop (nhds 1) := by
-    simpa using hbox.pow 2
-  have hmiss : Tendsto
-      (fun N => 1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2)
-      atTop (nhds 0) := by
-    simpa using (tendsto_const_nhds (x := (1 : Real))).sub hsq
-  have hroot : Tendsto
-      (fun N => Real.sqrt
-        (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2))
-      atTop (nhds 0) := by
-    simpa using hmiss.sqrt
-  have htwo : Tendsto
-      (fun N => 2 * Real.sqrt
-        (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2))
-      atTop (nhds 0) := by
-    simpa using (tendsto_const_nhds (x := (2 : Real))).mul hroot
-  have hev : ∀ᶠ N in atTop,
-      2 * Real.sqrt (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2) <
-        epsilon / 2 :=
-    (tendsto_order.1 htwo).2 (epsilon / 2) (half_pos hepsilon)
-  obtain ⟨N, hN⟩ := hev.exists
+  obtain ⟨N, hN⟩ := E.exists_orbitBox_infiniteSetConnectionWithin_sqrt_lt
+    mu hFKG hTI hunique hrR hepsilon
   obtain ⟨K, hK⟩ :=
     exists_nat_abs_bound_on_finset (P.orbitBox N) (fun x => E.vertexCoord x 1)
   let m : Nat := K + band + buffer + 1
@@ -321,16 +262,8 @@ lemma PeriodicPlaneEmbedding.exists_highProbability_ordered_finiteJoinedBoundary
   let Shi := (S.image (P.shift (verticalShift (1 + t)))).image
     (P.shift (verticalShift z))
   have hShiTranslate : Shi =
-      Slo.image (P.shift (verticalShift (1 + t))) := by
-    ext y
-    simp only [Shi, Slo, Finset.mem_image]
-    constructor
-    · rintro ⟨v, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨P.shift (verticalShift z) u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add, ← P.shift_add, add_comm]
-    · rintro ⟨v, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨P.shift (verticalShift (1 + t)) u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add, ← P.shift_add, add_comm]
+      Slo.image (P.shift (verticalShift (1 + t))) :=
+    Finset.image_comm fun u => by rw [← P.shift_add, ← P.shift_add, add_comm]
   have horder : ∀ x ∈ Slo, ∀ y ∈ Shi,
       E.vertexCoord x 1 + 2 * (band + buffer : Nat) + 2 <
         E.vertexCoord y 1 := by
@@ -347,21 +280,7 @@ lemma PeriodicPlaneEmbedding.exists_highProbability_ordered_finiteJoinedBoundary
     dsimp only [t, m]
     push_cast
     linarith
-  have hfull : (mu.real (P.orbitBoxHitsInfinite N)) ^ 2 ≤
-      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r)) := by
-    have hSr : P.shift z₀ '' (P.orbitBox N : Set V) ⊆
-        E.rightHalfPlaneVertices r := by
-      intro x hx
-      exact hrR.trans (hS (by simpa only [S, Finset.coe_image] using hx))
-    have h := E.infiniteBoundaryConnection_measureReal_ge_orbitBox_sq_of_shift
-      mu hFKG hTI hunique r N z₀ hSr
-    simpa only [S, Finset.coe_image] using h
-  have hsqrt : Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) ≤
-      Real.sqrt (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2) :=
-    Real.sqrt_le_sqrt (sub_le_sub_left hfull 1)
+  have hsqrt := hN z₀ hS
   have hend : (-(m : Real)) + (t : Int) = m := by
     dsimp only [t]
     push_cast

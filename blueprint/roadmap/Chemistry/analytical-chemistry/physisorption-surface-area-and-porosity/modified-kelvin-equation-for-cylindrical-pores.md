@@ -1,62 +1,35 @@
 # Modified Kelvin equation for cylindrical pores
 
-The modified Kelvin equation is the classical equilibrium estimate of the relative pressure of pore condensation in a cylindrical pore, with meniscus curvature fixed by the radius minus the pre-adsorbed film thickness.
+The modified Kelvin model estimates the equilibrium condensation pressure in a cylindrical pore. Its output is a relative pressure: a dimensionless ratio, not a pressure in pascals.
 
-For a cylindrical pore of radius $r_p$ whose walls carry the adsorbed multilayer film formed before pore condensation,
-of thickness $t_c$ with $0 \le t_c < r_p$, the modified Kelvin equation (the report's Eqn (7)) estimates the relative
-pressure $p/p^\circ$ of pore condensation by
+For real numerical inputs $\gamma,V_m,R,T,r_p,t_c$, define the modified Kelvin relative pressure by
 
 $$
-\ln\frac{p}{p^\circ} = -\frac{2\gamma V_m}{RT\,(r_p - t_c)},
+x_K=\exp\!\left(-\frac{2\gamma V_m}{RT(r_p-t_c)}\right).
 $$
 
-where $\gamma > 0$ is the surface tension, $V_m > 0$ the molar volume of the bulk liquid, $p^\circ > 0$ its saturation
-pressure, $T > 0$ the temperature and $R > 0$ the gas constant.
+The quotient in the exponent is defined to be zero if its denominator vanishes. This convention extends the formula to all real inputs; it is not a physical assumption about a pore.
 
 ## Remarks
 
-Hence $0 < p/p^\circ < 1$, and with the fluid parameters fixed the estimated
-pressure increases with the effective radius $r_p - t_c$ (not with $r_p$ when $t_c$ also changes). When $t_c$ is taken
-from a thickness curve that itself depends on $p/p^\circ$, the relation is implicit in the pressure.
+**Physical model.** Let $r_p$ be the cylindrical pore radius and $t_c$ the thickness of the multilayer film already adsorbed on its walls, with $0\le t_c<r_p$ (both in m). Let $\gamma>0$ be the bulk liquid surface tension (J/m²), $V_m>0$ its molar volume (m³/mol), $R>0$ the molar gas constant (J/(mol·K)), and $T>0$ the absolute temperature (K). Both $2\gamma V_m$ and $RT(r_p-t_c)$ have units J·m/mol, so their ratio is dimensionless.
 
-The estimate is a fixed-curvature, macroscopic model: the meniscus curvature $2/(r_p - t_c)$ is an input of Eqn (7), not
-a consequence of the cylindrical wall alone, and no contact-angle, other meniscus-shape or metastability correction is
-included. It estimates the equilibrium gas–liquid transition. In open-ended pores condensation on the adsorption branch
-can be delayed by metastability of the adsorbed multilayer, so that branch is not in thermodynamic equilibrium and its
-observed condensation pressure is not what the estimate describes. For narrow mesopores, of pore diameter below about
-10 nm, Kelvin-based procedures such as BJH were observed to underestimate the pore size by about 20–30%.
+At a temperature below the critical point of the adsorptive, $p^\circ>0$ denotes its saturation vapour pressure at $T$, not a standard-state pressure. If $p>0$ is the equilibrium gas pressure at pore condensation, Thommes et al. (§§4.1 and 7.2, Eq. (7)) model the shift from bulk coexistence by
 
-The bounds and the monotonicity in the effective radius, and the failure of monotonicity in $r_p$, are derived in
-the Expansion; the report does not state them. The report gives Eqn (7), its combination with a thickness curve and
-the underestimate of narrow mesopore sizes in Section 7.2, and the delayed condensation from metastability of the
-adsorbed multilayer in Section 4.3.1.
-Section 7.2 also describes Eqn (7) as the shift of the gas–liquid phase transition of a confined fluid from bulk
-coexistence and calls its concepts macroscopic; the fixed curvature, the missing corrections and the implicit form
-with a thickness curve are read off Eqn (7).
+$$
+\ln(p/p^\circ)=-\frac{2\gamma V_m}{RT(r_p-t_c)}.
+$$
+
+Here $p$ and $p^\circ$ are measured in the same units (Pa in SI). The logarithmic equation [holds exactly when $p=p^\circ x_K$](log-div-eq-iff-eq-kelvin-pressure.md). This equivalence is algebra; the assertion that the ratio estimates a condensation pressure is the model. Its meniscus curvature $2/(r_p-t_c)$ is prescribed, not determined by the cylindrical wall alone. If the film thickness is taken from a $t$-curve that depends on relative pressure, the model equation is implicit in that pressure.
+
+**Consequences of the formula.** In the physical regime $x_K$ [lies in $(0,1)$](kelvin-rel-pressure-mem-ioo.md). For fixed fluid parameters it [increases with the effective radius](kelvin-rel-pressure-lt-of-effective-radi.md) $r_p-t_c$. Pore radius alone does not order the estimates when film thickness also varies: [a wider pore with a thicker film can have a lower estimated relative pressure](kelvin-rel-pressure-four-three-lt-three.md). For fixed positive $\gamma,V_m,R,T$ and fixed $t_c$, the formula [tends to zero as the effective radius approaches zero from above](tendsto-kelvin-rel-pressure-nhds-gt-zero.md). At $r_p=t_c$ the extended formula instead gives $x_K=1$ by convention; neither this value nor the one-sided limit describes a meniscus of zero radius.
+
+**Limits of the estimate.** The macroscopic formula contains no contact-angle or metastability correction. In open-ended pores, metastability of the adsorbed multilayer can delay condensation; the adsorption branch of the resulting hysteresis loop is not in thermodynamic equilibrium (§4.3.1). Its observed condensation pressure need not equal the equilibrium estimate. For model mesoporous molecular sieves with pore diameters below about 10 nm, the report describes Kelvin-based sizing procedures such as BJH underestimating the pore size by about 20–30% (§7.2). This is an observation about pore-size estimates, not an error bound for relative pressure.
 
 ## Context
 
 Graduate level. Kelvin-type analysis underlies the classical mesopore size distributions of porous solids, including mesoporous frameworks used for water capture.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The bounds follow from the negative right side; the monotonicity is that of $-c/x$ in $x = r_p - t_c > 0$ with
-$c = 2\gamma V_m/(RT) > 0$. The estimate depends on $r_p$ and $t_c$ only through $r_p - t_c$, so a wider pore with a thicker
-film can condense at a lower pressure: $(r_p, t_c) = (4, 3)$ gives $r_p - t_c = 1$ and
-$\ln(p/p^\circ) = -c$, below the value $-c/2$ for $(r_p, t_c) = (3, 1)$, where $r_p - t_c = 2$.
-
 ## Sources
 
-- M. Thommes, K. Kaneko, A. V. Neimark, J. P. Olivier, F. Rodriguez-Reinoso, J. Rouquerol and K. S. W. Sing, "Physisorption of gases, with special reference to the evaluation of surface area and pore size distribution (IUPAC Technical Report)", *Pure and Applied Chemistry* 87, 1051–1069 (2015), [doi.org](https://doi.org/10.1515/pac-2014-1117), Section 7.2, Eqn (7), $\ln(p/p^0) = -2\gamma V_m/(RT(r_p - t_c))$ with $t_c$ "the
-  thickness of the adsorbed multilayer film, which is formed prior to pore condensation", the combination with a $t$-curve,
-  and the observation on model mesoporous sieves that "for pore diameter < ∼ 10 nm the pore size will be underestimated by
-  ∼ 20–30 %"; Section 4.3.1 for delayed condensation from metastability of the adsorbed multilayer in open-ended pores,
-  which leaves the adsorption branch out of thermodynamic equilibrium.
+- M. Thommes, K. Kaneko, A. V. Neimark, J. P. Olivier, F. Rodriguez-Reinoso, J. Rouquerol and K. S. W. Sing, “Physisorption of gases, with special reference to the evaluation of surface area and pore size distribution (IUPAC Technical Report)”, *Pure and Applied Chemistry* 87 (2015), 1051–1069, [doi:10.1515/pac-2014-1117](https://doi.org/10.1515/pac-2014-1117). Section 4.1 defines the saturation-pressure reference for isotherms; §4.3.1 describes delayed condensation in open-ended pores. Section 7.2, Eq. (7), p. 1067, gives the cylindrical-pore relation and defines the film thickness. The same section discusses the thickness curve and the observed underestimate for narrow mesopores.
