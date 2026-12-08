@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Enriched/HomTransport.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95e4922e702eb58b650fab6f08af8517cf99c4847c7b448bbdb182abe77dd9c4", "rationale": "Keep the original Hom transport and add the enriched comparison on the original objects between two transports of the same enrichment. Its Hom maps are the inverse first transport followed by the second transport.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "12e19cc130800f570cced1ffbdf9dfa0f1b88e1ca94426570dcbdbc3969aa45a"}
+  ]
+}

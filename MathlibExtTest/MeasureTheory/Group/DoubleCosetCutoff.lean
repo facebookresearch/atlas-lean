@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 The exact source statement below is adapted from `anthropics/fermats-last-theorem`,
 commit `6e837e75355538c7f80bab5b956861e86c4eacc2`,
 `Theorems/Thm_MeasureTheory_exists_section_integral_mul_eq_sum_div_of_forall_eq_of_forall_exists.lean`.
-Copyright (c) 2026 Anthropic, PBC. Licensed under the Apache License, Version 2.0
+Copyright 2026 Anthropic, PBC
+Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 -/
 
@@ -69,7 +70,7 @@ theorem rescaleCutoff {G : Type*} [Group G] (U : Set G) (T : Subgroup G)
     [MeasurableSpace T] (τ : Measure T) (S : Finset G) (c : ENNReal) (y : G) :
     doubleCosetCutoff U T (c • τ) S y = c.toReal⁻¹ * doubleCosetCutoff U T τ S y := by
   classical
-  simp only [doubleCosetCutoff, Measure.smul_apply, smul_eq_mul,
+  simp only [doubleCosetCutoff, smul_apply, smul_eq_mul,
     ENNReal.toReal_mul, mul_inv_rev, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro s hs

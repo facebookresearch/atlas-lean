@@ -108,6 +108,15 @@ lemma IsBernoulliRV.measure_one (hX : IsBernoulliRV X μ p) :
   have h := hX.hasLaw.measure_eq (p := fun n : ℕ => n = 1) (measurableSet_singleton 1)
   simpa [Set.preimage_singleton, bernoulliMeasure_apply, ENNReal.coe_nnreal_eq] using h
 
+/-- **A Bernoulli variable takes only the values zero and one.** If $X : \Omega \to \mathbb{N}$
+is a Bernoulli random variable with parameter $p$ under a measure $\mu$, then for
+$\mu$-almost every $\omega$ we have $X(\omega) = 0$ or $X(\omega) = 1$. -/
+private lemma IsBernoulliRV.ae_zero_or_one (hX : IsBernoulliRV X μ p) :
+    ∀ᵐ ω ∂μ, X ω = 0 ∨ X ω = 1 := by
+  rcases hX with ⟨hp, hLaw⟩
+  rw [hLaw.ae_iff (p := fun n : ℕ => n = 0 ∨ n = 1) (.of_discrete), ae_iff]
+  exact bernoulliMeasure_apply_of_notMem_of_notMem ⟨p, hp⟩ (.of_discrete) (by simp) (by simp)
+
 /-- **Distribution of a sum of independent Bernoulli variables.** Let $\mu$ be a probability
 measure on a measurable space $\Omega$, let $m \in \mathbb{N}$, and let
 $X_1, \dots, X_m : \Omega \to \mathbb{N}$ be measurable, mutually independent random variables
@@ -143,28 +152,8 @@ theorem bernoulli_sum_pmf
       _ = j := hA.2
   have hdiff_null : μ ((fun ω => ∑ i : Fin m, X i ω) ⁻¹' {↑j} \
       ⋃ A ∈ PC, ⋂ i : Fin m, X i ⁻¹' ({if i ∈ A then 1 else 0} : Set ℕ)) = 0 := by
-    have hae : ∀ᵐ ω ∂μ, ∀ i, X i ω = 0 ∨ X i ω = 1 := by
-      rw [Filter.eventually_all]; intro i
-      suffices μ {ω | ¬(X i ω = 0 ∨ X i ω = 1)} = 0 from this
-      have heq : {ω | ¬(X i ω = 0 ∨ X i ω = 1)} = (X i ⁻¹' {0} ∪ X i ⁻¹' {1})ᶜ := by
-        ext; simp
-      rw [heq]
-      have hd : Disjoint (X i ⁻¹' {0}) (X i ⁻¹' {1}) :=
-        Set.disjoint_left.mpr (fun ω h0 h1 => by
-          simp [Set.mem_preimage] at h0 h1; omega)
-      have hfin : μ (X i ⁻¹' {0} ∪ X i ⁻¹' {1}) ≠ ⊤ := by
-        rw [measure_union hd ((hMeas i) (measurableSet_singleton 1)),
-          (hBernoulli i).measure_zero, (hBernoulli i).measure_one,
-          ← ENNReal.ofReal_add (by linarith [(hBernoulli i).nonneg, (hBernoulli i).le_one])
-            (hBernoulli i).nonneg]
-        simp
-      rw [measure_compl (.union ((hMeas i) (measurableSet_singleton 0))
-        ((hMeas i) (measurableSet_singleton 1))) hfin]
-      rw [measure_union hd ((hMeas i) (measurableSet_singleton 1)),
-        (hBernoulli i).measure_zero, (hBernoulli i).measure_one,
-        ← ENNReal.ofReal_add (by linarith [(hBernoulli i).nonneg, (hBernoulli i).le_one])
-          (hBernoulli i).nonneg]
-      simp
+    have hae : ∀ᵐ ω ∂μ, ∀ i, X i ω = 0 ∨ X i ω = 1 :=
+      Filter.eventually_all.2 fun i => (hBernoulli i).ae_zero_or_one
     apply le_antisymm _ (by simp)
     calc μ ((fun ω => ∑ i : Fin m, X i ω) ⁻¹' {↑j} \
           ⋃ A ∈ PC, ⋂ i : Fin m, X i ⁻¹' ({if i ∈ A then 1 else 0} : Set ℕ))

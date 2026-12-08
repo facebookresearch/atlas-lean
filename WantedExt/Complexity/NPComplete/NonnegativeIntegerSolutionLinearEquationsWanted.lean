@@ -23,10 +23,9 @@ doi:10.1090/S0002-9939-1976-0396605-3 (membership in NP).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.IntegerProgrammingWanted
+public import CSLibExt.Complexity.NPComplete.NonnegativeIntegerSolutionLinearEquationsDefs
 
 @[expose] public section
 
@@ -44,7 +43,7 @@ all `(x, b) ∈ X` (where the dot-product of two `m`-tuples `u` and `v` is `∑�
 
 This is the equality variant of [MP1] INTEGER PROGRAMMING in its comment. Integers are pairs of
 naturals `(positive part, negative part)`, and the dot product is that of
-`WantedExt.Complexity.NPComplete.IntegerProgrammingWanted` (`toInt`, `dot`); `X` is a list of
+`CSLibExt.Complexity.NPComplete.IntegerProgrammingDefs` (`toInt`, `dot`); `X` is a list of
 pairs, and a repeated pair imposes the same equation twice. The solution `y` is a list of `m`
 naturals, cast to integers in the dot product. Numbers use the binary encoding; Borosh and
 Treybig bound a smallest non-negative solution polynomially in the input size, which gives
@@ -54,42 +53,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the dimension `m` and the pairs `(x, b)` of `X`, integers as
-`(positive part, negative part)` pairs. -/
-abbrev NonnegativeIntegerSolutionLinearEquationsInstance :=
-  ℕ × List (List (ℕ × ℕ) × (ℕ × ℕ))
+/-- **NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted nonnegativeIntegerSolutionLinearEquations_mem_NP :
+    nonnegativeIntegerSolutionLinearEquationsDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every tuple `x` has length `m`. -/
-def WellFormed (i : NonnegativeIntegerSolutionLinearEquationsInstance) : Prop :=
-  ∀ p ∈ i.2, p.1.length = i.1
+/-- **SAT reduces to NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Some `m`-tuple `y` of non-negative integers satisfies `x · y = b` for every `(x, b) ∈ X`. -/
-def NonnegativeIntegerSolutionLinearEquationsFeasible
-    (i : NonnegativeIntegerSolutionLinearEquationsInstance) : Prop :=
-  ∃ y : List ℕ, y.length = i.1 ∧ ∀ p ∈ i.2, dot p.1 (y.map fun n : ℕ => (n : ℤ)) = toInt p.2
-
-open Classical in
-/-- NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS as a decision problem over bitstrings. -/
-noncomputable def nonnegativeIntegerSolutionLinearEquationsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := NonnegativeIntegerSolutionLinearEquationsInstance) x with
-  | some i => decide (WellFormed i ∧ NonnegativeIntegerSolutionLinearEquationsFeasible i)
-  | none => false
-
-/-- **NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS is NP-complete.** Source: Garey and
-Johnson (1979), [MP1], comment; Sahni (1974); Borosh and Treybig (1976). -/
-public theorem_wanted nonnegativeIntegerSolutionLinearEquations_npComplete :
-    nonnegativeIntegerSolutionLinearEquationsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nonnegativeIntegerSolutionLinearEquationsDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP1], comment; Sahni (1974);
+Borosh and Treybig (1976). -/
+public theorem_wanted satDec_polyManyOneRed_nonnegativeIntegerSolutionLinearEquations :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nonnegativeIntegerSolutionLinearEquationsDec
 
 end MetaMathlibExt.Complexity.NPComplete.NonnegativeIntegerSolutionLinearEquations

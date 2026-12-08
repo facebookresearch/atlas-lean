@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/NearIntegerDistancePointsUnboundedErdosProblem466Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "274336ee8d05c52b0d66b4782120453f835113a461bc6e565a55ec96c6fa3988", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "99a3734f25ce25593d921fd6bd07a1b76e6057a5aed4fcbbf79a67b53babbc44"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/VnArrangementCountConsecutive.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6dc06f9572c2c6e670839adf969623869c182af4ff656e602c337752724e939b", "rationale": "Move the statement from WantedExt/Combinatorics/Enumerative/Partition/DiagonalSequencesWanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

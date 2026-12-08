@@ -155,14 +155,10 @@ theorem execReads_sound {fuel : Nat} {c : Stmt} {s t : State}
             simpa [execReads, hb] using ReadSteps.read hb
           · simp [execReads, hb] at h
       | seq a b =>
-          simp only [execReads, TimeM.ret_bind] at h
-          cases ha : (execReads fuel a s).ret with
-          | none => simp only [ha, TimeM.ret_pure, reduceCtorEq] at h
-          | some u =>
-              have hb : (execReads fuel b u).ret = some t := by
-                simpa only [ha] using h
-              simpa only [execReads, TimeM.time_bind, ha] using
-                ReadSteps.seq (ih ha) (ih hb)
+          simp only [execReads_ret, exec, Option.bind_eq_some_iff] at h
+          obtain ⟨u, ha, hb⟩ := h
+          rw [← execReads_ret] at ha hb
+          simpa only [execReads, TimeM.time_bind, ha] using ReadSteps.seq (ih ha) (ih hb)
       | if_ b a c =>
           by_cases hb : beval b s
           · simp only [execReads, ite_eq_left hb] at h ⊢
@@ -171,15 +167,11 @@ theorem execReads_sound {fuel : Nat} {c : Stmt} {s t : State}
             exact .ifFalse hb (ih h)
       | «while» b I c =>
           by_cases hb : beval b s
-          · simp only [execReads, ite_eq_left hb, TimeM.ret_bind] at h
-            cases hc : (execReads fuel c s).ret with
-            | none => simp only [hc, TimeM.ret_pure, reduceCtorEq] at h
-            | some u =>
-                have hw : (execReads fuel (.while b I c) u).ret = some t := by
-                  simpa only [hc] using h
-                simpa only
-                  [execReads, ite_eq_left hb, TimeM.time_bind, hc] using
-                  ReadSteps.whileTrue hb (ih hc) (ih hw)
+          · simp only [execReads_ret, exec, ite_eq_left hb, Option.bind_eq_some_iff] at h
+            obtain ⟨u, hc, hw⟩ := h
+            rw [← execReads_ret] at hc hw
+            simpa only [execReads, ite_eq_left hb, TimeM.time_bind, hc] using
+              ReadSteps.whileTrue hb (ih hc) (ih hw)
           · simp only [execReads, ite_eq_right hb, TimeM.ret_pure] at h
             cases h
             simpa only [execReads, ite_eq_right hb, TimeM.time_pure] using

@@ -131,6 +131,20 @@ private theorem finrank_map_comap_eq {n : ℕ}
     LinearEquiv.finrank_map_eq _ _
   rw [hfin, heq, hmap]
 
+/-- Let `F` be a normed additive commutative group and `g : EuclideanSpace ℝ (Fin n) → F` be
+continuous with compact support. Applying `ENNReal.ofReal` to the integral of `‖g x‖ ^ 2` with
+respect to `volume` gives the lower integral of `‖g x‖ₑ ^ 2` with respect to `volume`. -/
+private theorem ofReal_integral_norm_sq_eq_lintegral {n : ℕ} {F : Type*}
+    [NormedAddCommGroup F] {g : EuclideanSpace ℝ (Fin n) → F}
+    (hg : Continuous g) (hsupp : HasCompactSupport g) :
+    ENNReal.ofReal (∫ x, ‖g x‖ ^ 2 ∂volume) = ∫⁻ x, ‖g x‖ₑ ^ 2 ∂volume := by
+  have hint : Integrable (fun x => ‖g x‖ ^ 2) volume :=
+    (hg.norm.pow 2).integrable_of_hasCompactSupport (hasCompactSupport_norm_sq hsupp)
+  rw [ofReal_integral_eq_lintegral_ofReal hint
+    (Filter.Eventually.of_forall fun _ => sq_nonneg _)]
+  congr 1 with x
+  rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+
 /-- Manifold and Euclidean Rayleigh quotients agree through `ofReal`. -/
 theorem rayleighQuotient_testFunction {n : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
@@ -144,18 +158,12 @@ theorem rayleighQuotient_testFunction {n : ℕ}
     TestFunction.hasCompactSupport f
   have hderiv : Continuous (fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ)) :=
     (TestFunction.contDiff f).continuous_fderiv (by simp)
-  have hnum_cont : Continuous (fun x : EuclideanSpace ℝ (Fin n) =>
-      (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ ^ 2 : ℝ)) :=
-    hderiv.norm.pow 2
   have hden_cont : Continuous (fun x : EuclideanSpace ℝ (Fin n) =>
       (|(f : EuclideanSpace ℝ (Fin n) → ℝ) x| ^ 2 : ℝ)) :=
     hcont.abs.pow 2
   have hsupp_deriv : HasCompactSupport
       (fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ)) :=
     HasCompactSupport.fderiv ℝ hsupp
-  have hnum_supp : HasCompactSupport (fun x : EuclideanSpace ℝ (Fin n) =>
-      (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ ^ 2 : ℝ)) :=
-    hasCompactSupport_norm_sq (g := fderiv ℝ _) hsupp_deriv
   have hnorm_eq : (fun x : EuclideanSpace ℝ (Fin n) =>
       (‖(f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ ^ 2 : ℝ)) =
       (fun x : EuclideanSpace ℝ (Fin n) =>
@@ -209,58 +217,17 @@ theorem rayleighQuotient_testFunction {n : ℕ}
         (|(f : EuclideanSpace ℝ (Fin n) → ℝ) x| ^ 2 : ℝ) ∂volume :=
       Continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero hden_cont
         hden_supp (fun x => sq_nonneg _) hden_ne
-    have hnum_int : Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
-        (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ ^ 2 : ℝ)) volume :=
-      Continuous.integrable_of_hasCompactSupport hnum_cont hnum_supp
-    have hden_int : Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
-        (|(f : EuclideanSpace ℝ (Fin n) → ℝ) x| ^ 2 : ℝ)) volume :=
-      Continuous.integrable_of_hasCompactSupport hden_cont hden_supp
-    have hnum_ae : 0 ≤ᵐ[volume] (fun x : EuclideanSpace ℝ (Fin n) =>
-        (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ ^ 2 : ℝ)) :=
-      Filter.Eventually.of_forall fun _ => sq_nonneg _
-    have hden_ae : 0 ≤ᵐ[volume] (fun x : EuclideanSpace ℝ (Fin n) =>
-        (|(f : EuclideanSpace ℝ (Fin n) → ℝ) x| ^ 2 : ℝ)) :=
-      Filter.Eventually.of_forall fun _ => sq_nonneg _
     have hnum_eq : ENNReal.ofReal (∫ x : EuclideanSpace ℝ (Fin n),
         (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ ^ 2 : ℝ) ∂volume) =
         ∫⁻ x : EuclideanSpace ℝ (Fin n),
-          (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ₑ ^ 2) ∂volume := by
-      have hbase : ENNReal.ofReal (∫ x : EuclideanSpace ℝ (Fin n),
-          (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ ^ 2 : ℝ) ∂volume) =
-          ∫⁻ x : EuclideanSpace ℝ (Fin n), ENNReal.ofReal
-            (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ ^ 2) ∂volume :=
-        ofReal_integral_eq_lintegral_ofReal hnum_int hnum_ae
-      have hpt : ∀ x : EuclideanSpace ℝ (Fin n),
-          ENNReal.ofReal (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ ^ 2)
-            = (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ₑ ^ 2) := by
-        intro x
-        have hnn : (0 : ℝ) ≤ ‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ :=
-          norm_nonneg _
-        have h1 : ENNReal.ofReal ‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ =
-            ‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ₑ := by
-          rw [show (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ : ℝ) =
-            (((‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖₊ : ℝ≥0)) : ℝ)
-            by rw [coe_nnnorm]]
-          rw [ENNReal.ofReal_coe_nnreal, enorm_eq_nnnorm]
-        rw [ENNReal.ofReal_pow hnn 2, h1]
-      rw [hbase]
-      exact congrArg _ (funext hpt)
+          (‖fderiv ℝ (f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ₑ ^ 2) ∂volume :=
+      ofReal_integral_norm_sq_eq_lintegral hderiv hsupp_deriv
     have hden_eq : ENNReal.ofReal (∫ x : EuclideanSpace ℝ (Fin n),
         (|(f : EuclideanSpace ℝ (Fin n) → ℝ) x| ^ 2 : ℝ) ∂volume) =
         ∫⁻ x : EuclideanSpace ℝ (Fin n),
           (‖(f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ₑ ^ 2) ∂volume := by
-      have hbase : ENNReal.ofReal (∫ x : EuclideanSpace ℝ (Fin n),
-          (|(f : EuclideanSpace ℝ (Fin n) → ℝ) x| ^ 2 : ℝ) ∂volume) =
-          ∫⁻ x : EuclideanSpace ℝ (Fin n), ENNReal.ofReal
-            (|(f : EuclideanSpace ℝ (Fin n) → ℝ) x| ^ 2) ∂volume :=
-        ofReal_integral_eq_lintegral_ofReal hden_int hden_ae
-      have hpt : ∀ x : EuclideanSpace ℝ (Fin n),
-          ENNReal.ofReal (|(f : EuclideanSpace ℝ (Fin n) → ℝ) x| ^ 2) =
-            (‖(f : EuclideanSpace ℝ (Fin n) → ℝ) x‖ₑ ^ 2) := by
-        intro x
-        rw [ENNReal.ofReal_pow (abs_nonneg _) 2, ← Real.enorm_eq_ofReal_abs _]
-      rw [hbase]
-      exact congrArg _ (funext hpt)
+      rw [← hnorm_eq]
+      exact ofReal_integral_norm_sq_eq_lintegral hcont hsupp
     have henergy_eq : dirichletEnergy 𝓘(ℝ, EuclideanSpace ℝ (Fin n))
         volume (f : EuclideanSpace ℝ (Fin n) → ℝ) =
         ∫⁻ x : EuclideanSpace ℝ (Fin n),
@@ -278,6 +245,37 @@ theorem rayleighQuotient_testFunction {n : ℕ}
       ENNReal.ofReal_div_of_pos hden_pos
     unfold rayleighQuotient DirichletLaplacian.rayleighQuotient
     rw [henergy_eq, hdiv, hnum_eq, hden_eq]
+
+/-- If a nonzero bundled test function `f` lies in the image under
+`(testFunctionLinearEquiv Ω).symm` of the members of `V'` in the smooth core, then its
+real Rayleigh quotient, through `ofReal`, is at most the supremum of the manifold
+Rayleigh quotient over the nonzero members of `V'`. -/
+private theorem ofReal_rayleighQuotient_le_iSup_of_mem_map {n : ℕ}
+    {Ω : Opens (EuclideanSpace ℝ (Fin n))}
+    {V' : Submodule ℝ C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
+      EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯}
+    {f : DirichletLaplacian.SmoothTestSpace Ω}
+    (hf : f ∈ Submodule.map (testFunctionLinearEquiv Ω).symm.toLinearMap
+      (Submodule.comap
+        (smoothTestSubmodule 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) Ω).subtype V'))
+    (hf0 : f ≠ 0) :
+    ENNReal.ofReal (DirichletLaplacian.rayleighQuotient f) ≤
+      ⨆ (u : ↥V'), ⨆ (_ : u ≠ 0),
+        rayleighQuotient 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) volume
+          ⇑(u : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
+            EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) := by
+  obtain ⟨y, hyV, rfl⟩ := Submodule.mem_map.mp hf
+  set u : ↥V' := ⟨y, hyV⟩
+  have hu0 : u ≠ 0 := by
+    intro h0
+    have hy0 : y = 0 := by
+      apply Subtype.ext
+      exact congrArg (Subtype.val : ↥V' → _) h0
+    apply hf0
+    rw [hy0]
+    exact map_zero _
+  rw [← rayleighQuotient_testFunction]
+  exact le_iSup₂_of_le u hu0 le_rfl
 
 /-- Real min-max is below the manifold min-max through `ofReal`. -/
 theorem ofReal_dirichletLaplacian_variationalEigenvalue_le {n : ℕ}
@@ -375,80 +373,9 @@ theorem ofReal_dirichletLaplacian_variationalEigenvalue_le {n : ℕ}
         intro q hq
         obtain ⟨fp, hfpne, rfl⟩ : ∃ f : ↥Vd,
             (f : DirichletLaplacian.SmoothTestSpace Ω) ≠ 0 ∧ _ := hq
-        obtain ⟨y, hyQ, hyx⟩ : ∃ y ∈ Submodule.comap
-            (smoothTestSubmodule 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) Ω).subtype V',
-            ⇑(testFunctionLinearEquiv Ω).symm.toLinearMap y =
-              (fp : DirichletLaplacian.SmoothTestSpace Ω) :=
-          Submodule.mem_map.mp fp.property
-        have hyV : (smoothTestSubmodule 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) Ω).subtype
-            y ∈ V' := Submodule.mem_comap.mp hyQ
-        have hyx' : (testFunctionLinearEquiv Ω).symm y =
-            (fp : DirichletLaplacian.SmoothTestSpace Ω) := hyx
-        set u0 : ↥V' := ⟨(smoothTestSubmodule 𝓘(ℝ,
-            EuclideanSpace ℝ (Fin n)) Ω).subtype y, hyV⟩ with hu0def
-        have hu_eq : (u0 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-            EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) =
-            (smoothTestSubmodule 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) Ω).subtype
-              y := by
-          rw [hu0def]
-        have hcoe_fun : (⇑(fp : DirichletLaplacian.SmoothTestSpace Ω) :
-            EuclideanSpace ℝ (Fin n) → ℝ) = ⇑(u0 : C^∞⟮𝓘(ℝ,
-              EuclideanSpace ℝ (Fin n)), EuclideanSpace ℝ (Fin n);
-              𝓘(ℝ, ℝ), ℝ⟯) := by
-          rw [← hyx', coe_testFunctionLinearEquiv_symm Ω y, hu_eq]
-          rfl
-        have hu0 : u0 ≠ 0 := by
-          intro h0
-          apply hfpne
-          have hcongr : (u0 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-              EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) =
-              ((0 : ↥V') : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-                EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) :=
-            congrArg Subtype.val h0
-          have hzero_val : ((0 : ↥V') : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-              EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) =
-              (0 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-                EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) := by
-            simp
-          have hcu : (u0 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-              EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) = 0 :=
-            hcongr.trans hzero_val
-          have hfun0 : (⇑(fp : DirichletLaplacian.SmoothTestSpace Ω) :
-              EuclideanSpace ℝ (Fin n) → ℝ) =
-              (0 : EuclideanSpace ℝ (Fin n) → ℝ) := by
-            rw [hcoe_fun, hcu, ContMDiffMap.coe_zero]
-          apply TestFunction.ext
-          intro a
-          exact congrFun hfun0 a
         have hof : ENNReal.ofReal (DirichletLaplacian.rayleighQuotient
-            (fp : DirichletLaplacian.SmoothTestSpace Ω)) ≤ b := by
-          rw [← rayleighQuotient_testFunction, hcoe_fun]
-          change rayleighQuotient 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) volume
-              ⇑(u0 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-                EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) ≤
-              ⨆ (u : ↥V'), ⨆ (_ : u ≠ 0),
-                rayleighQuotient 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) volume
-                  ⇑(u : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-                    EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯)
-          calc rayleighQuotient 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) volume
-                  ⇑(u0 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-                    EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯)
-              ≤ ⨆ (_ : u0 ≠ 0), rayleighQuotient 𝓘(ℝ,
-                  EuclideanSpace ℝ (Fin n)) volume
-                  ⇑(u0 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-                    EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) :=
-                le_iSup (fun (_ : u0 ≠ 0) => rayleighQuotient 𝓘(ℝ,
-                  EuclideanSpace ℝ (Fin n)) volume ⇑(u0 : C^∞⟮𝓘(ℝ,
-                    EuclideanSpace ℝ (Fin n)), EuclideanSpace ℝ (Fin n);
-                    𝓘(ℝ, ℝ), ℝ⟯)) hu0
-            _ ≤ ⨆ (u : ↥V'), ⨆ (_ : u ≠ 0),
-                  rayleighQuotient 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) volume
-                    ⇑(u : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-                      EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) :=
-                le_iSup (fun u : ↥V' => ⨆ (_ : u ≠ 0),
-                  rayleighQuotient 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) volume
-                    ⇑(u : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-                      EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯)) u0
+            (fp : DirichletLaplacian.SmoothTestSpace Ω)) ≤ b :=
+          ofReal_rayleighQuotient_le_iSup_of_mem_map fp.property hfpne
         have hof' : ENNReal.ofReal (DirichletLaplacian.rayleighQuotient
             (fp : DirichletLaplacian.SmoothTestSpace Ω)) ≤
             ENNReal.ofReal b.toReal := by
@@ -639,70 +566,6 @@ theorem variationalEigenvalue_eq_iInf_dirichletLaplacian {n : ℕ}
     intro f
     apply iSup_le
     intro hf
-    have hf_mem : (f.val : DirichletLaplacian.SmoothTestSpace Ω) ∈
-        Submodule.map (testFunctionLinearEquiv Ω).symm.toLinearMap
-          (Submodule.comap
-            (smoothTestSubmodule 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) Ω).subtype
-            V') := by
-      rw [← hVddef]
-      exact f.property
-    obtain ⟨y, hyQ, hyx⟩ : ∃ y, y ∈ Submodule.comap
-        (smoothTestSubmodule 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) Ω).subtype V' ∧
-        (testFunctionLinearEquiv Ω).symm.toLinearMap y =
-          (f.val : DirichletLaplacian.SmoothTestSpace Ω) :=
-      Submodule.mem_map.mp hf_mem
-    have huV : (smoothTestSubmodule 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) Ω).subtype
-        y ∈ V' :=
-      Submodule.mem_comap.mp hyQ
-    set u : ↥V' := ⟨(smoothTestSubmodule 𝓘(ℝ,
-      EuclideanSpace ℝ (Fin n)) Ω).subtype y, huV⟩ with hu_def
-    have hu_ne : u ≠ 0 := by
-      intro h0
-      apply hf
-      have hcongr : (u : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-          EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) =
-          ((0 : ↥V') : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-            EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) :=
-        congrArg Subtype.val h0
-      have hzero_val : ((0 : ↥V') : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-          EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) =
-          (0 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-            EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) := by
-        simp
-      have hu_val : (u : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-          EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) =
-          (smoothTestSubmodule 𝓘(ℝ,
-            EuclideanSpace ℝ (Fin n)) Ω).subtype y := by
-        rw [hu_def]
-      have hval0 : (smoothTestSubmodule 𝓘(ℝ,
-          EuclideanSpace ℝ (Fin n)) Ω).subtype y = 0 := by
-        rw [← hu_val, hcongr, hzero_val]
-      have hy0 : y = 0 := by
-        apply Subtype.ext
-        exact hval0
-      rw [← hyx, hy0]
-      exact map_zero _
-    have hfun : (⇑(f.val : DirichletLaplacian.SmoothTestSpace Ω) :
-        EuclideanSpace ℝ (Fin n) → ℝ) =
-        ⇑(u.val : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-          EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) := by
-      rw [← hyx]
-      exact coe_testFunctionLinearEquiv_symm Ω y
-    have hR : ENNReal.ofReal (DirichletLaplacian.rayleighQuotient
-        (f.val : DirichletLaplacian.SmoothTestSpace Ω)) =
-        rayleighQuotient 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) volume
-          ⇑(u.val : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n)),
-            EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯) := by
-      have hbase : rayleighQuotient 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) volume
-          ⇑(f.val : DirichletLaplacian.SmoothTestSpace Ω) =
-          ENNReal.ofReal (DirichletLaplacian.rayleighQuotient
-            (f.val : DirichletLaplacian.SmoothTestSpace Ω)) :=
-        rayleighQuotient_testFunction _
-      rw [hfun] at hbase
-      exact hbase.symm
-    rw [hR]
-    apply le_iSup_of_le u
-    apply le_iSup_of_le hu_ne
-    exact le_rfl
+    exact ofReal_rayleighQuotient_le_iSup_of_mem_map f.property hf
 
 end Manifold

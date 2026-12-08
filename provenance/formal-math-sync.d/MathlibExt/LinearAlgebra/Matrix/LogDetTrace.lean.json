@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/LinearAlgebra/Matrix/LogDetTrace.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e349dce9bf652f816a158b4e78c4e11344b6a21a8228523c4189705cef230418", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 82953e898 (Reuse the log-det/trace API for the Gaussian discrepancy); Restate docstrings to match the Lean statements (Atlas wiki audit, #991) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "11ee0a02c6acb4e966eb66e96353f31d256bf7fd638350a8d3424343be8a5411"}
+  ]
+}

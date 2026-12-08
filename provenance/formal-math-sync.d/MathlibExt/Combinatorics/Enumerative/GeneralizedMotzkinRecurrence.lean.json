@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/GeneralizedMotzkinRecurrence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "410b67746456dc718b69cef89365a97ff14a7a64a681749126d6773eaf64e3f2", "rationale": "Move and prove generalizedMotzkin_recurrence from GeneralizedMotzkinModPWanted, retaining its statement and docstring. Also: Reuse the public zero-off-center computation at modulus zero."}
+  ]
+}

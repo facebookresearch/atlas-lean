@@ -437,6 +437,21 @@ Here `L : Ω → ℝ` is any random estimate of the inflation factor (mean, medi
 about the joint law of the score and `L`: the coupling is absorbed into the probability
 `P Eᶜ` of the event where `L` is far from `λ`. -/
 
+/-- If `A ∩ E ⊆ B`, then `P A ≤ P B + P Eᶜ`: outside `E`, `A` is covered by `Eᶜ`. -/
+private lemma measure_le_add_compl_of_inter_subset {A B E : Set Ω} (h : A ∩ E ⊆ B) :
+    P A ≤ P B + P Eᶜ :=
+  (measure_le_inter_add_sdiff P A E).trans
+    (add_le_add (measure_mono h) (measure_mono fun _ hω => hω.2))
+
+/-- For a score `Z` with law `𝒩(0, λ)`, `λ > 0`, the true-`λ` tail is `χ²₁`:
+`P(Z² > t λ) = P(χ²₁ > t)` for every real `t`. -/
+private lemma measure_mul_lt_sq_eq_chiSqOneTail {Z : Ω → ℝ} {lam : ℝ≥0} (hlam : lam ≠ 0)
+    (hZ : HasLaw Z (gaussianReal 0 lam) P) (t : ℝ) :
+    P {ω | t * lam < Z ω ^ 2} = chiSqOneTail t := by
+  have hlam0 : (0 : ℝ) < lam := lt_of_le_of_ne lam.2 (by exact_mod_cast hlam.symm)
+  simp_rw [← lt_div_iff₀ hlam0]
+  rw [measure_reject_eq_chiSqOneTail hlam hZ hlam0, mul_div_cancel_right₀ _ hlam0.ne']
+
 /-- **Upper tail bound for Z²/L when L ≥ κλ on a set E.** For a score `Z` with law `𝒩(0, λ)`,
 `λ > 0`, and any function `L`: if `L ≥ κ λ` on a set `E` (`κ > 0`, e.g. `κ = 1 - δ`), then for
 `c ≥ 0`, `P(Z² / L > c) ≤ P(χ²₁ > c κ) + P(Eᶜ)`. Nothing is assumed about `L` off `E`; neither
@@ -445,23 +460,13 @@ theorem measure_lt_div_le_chiSqOneTail_add {Z : Ω → ℝ} {lam : ℝ≥0} (hla
     (hZ : HasLaw Z (gaussianReal 0 lam) P) {L : Ω → ℝ} {κ : ℝ} (hκ : 0 < κ) {E : Set Ω}
     (hE : ∀ ω ∈ E, κ * lam ≤ L ω) {c : ℝ} (hc : 0 ≤ c) :
     P {ω | c < Z ω ^ 2 / L ω} ≤ chiSqOneTail (c * κ) + P Eᶜ := by
-  have hlam0 : (0 : ℝ) < lam := lt_of_le_of_ne lam.2 (by exact_mod_cast hlam.symm)
-  have htrue : P {ω | c * κ < Z ω ^ 2 / lam} = chiSqOneTail (c * κ) := by
-    rw [measure_reject_eq_chiSqOneTail hlam hZ hlam0, mul_div_cancel_right₀ _ hlam0.ne']
-  calc P {ω | c < Z ω ^ 2 / L ω}
-      ≤ P ({ω | c < Z ω ^ 2 / L ω} ∩ E) + P ({ω | c < Z ω ^ 2 / L ω} \ E) :=
-        measure_le_inter_add_sdiff _ _ _
-    _ ≤ P {ω | c * κ < Z ω ^ 2 / lam} + P Eᶜ := by
-        gcongr
-        · rintro ω ⟨hω, hωE⟩
-          have hL := hE ω hωE
-          have hLpos : 0 < L ω := lt_of_lt_of_le (by positivity) hL
-          simp only [Set.mem_ofPred_eq] at hω ⊢
-          rw [lt_div_iff₀ hLpos] at hω
-          rw [lt_div_iff₀ hlam0]
-          nlinarith [mul_le_mul_of_nonneg_left hL hc]
-        · exact fun ω hω => hω.2
-    _ = chiSqOneTail (c * κ) + P Eᶜ := by rw [htrue]
+  rw [← measure_mul_lt_sq_eq_chiSqOneTail hlam hZ (c * κ)]
+  refine measure_le_add_compl_of_inter_subset fun ω ⟨hω, hωE⟩ => ?_
+  have hL := hE ω hωE
+  have hLpos : 0 < L ω := lt_of_lt_of_le (by positivity) hL
+  simp only [Set.mem_ofPred_eq] at hω ⊢
+  rw [lt_div_iff₀ hLpos] at hω
+  nlinarith [mul_le_mul_of_nonneg_left hL hc]
 
 /-- **Lower tail bound for Z²/L when 0 < L ≤ κλ on a set E.** For a score `Z` with law
 `𝒩(0, λ)`, `λ > 0`, and any function `L`: if `0 < L ≤ κ λ` on a set `E` (e.g. `κ = 1 + δ`),
@@ -471,22 +476,12 @@ theorem chiSqOneTail_le_measure_lt_div_add {Z : Ω → ℝ} {lam : ℝ≥0} (hla
     (hZ : HasLaw Z (gaussianReal 0 lam) P) {L : Ω → ℝ} {κ : ℝ} {E : Set Ω}
     (hE : ∀ ω ∈ E, 0 < L ω ∧ L ω ≤ κ * lam) {c : ℝ} (hc : 0 ≤ c) :
     chiSqOneTail (c * κ) ≤ P {ω | c < Z ω ^ 2 / L ω} + P Eᶜ := by
-  have hlam0 : (0 : ℝ) < lam := lt_of_le_of_ne lam.2 (by exact_mod_cast hlam.symm)
-  have htrue : P {ω | c * κ < Z ω ^ 2 / lam} = chiSqOneTail (c * κ) := by
-    rw [measure_reject_eq_chiSqOneTail hlam hZ hlam0, mul_div_cancel_right₀ _ hlam0.ne']
-  rw [← htrue]
-  calc P {ω | c * κ < Z ω ^ 2 / lam}
-      ≤ P ({ω | c * κ < Z ω ^ 2 / lam} ∩ E) + P ({ω | c * κ < Z ω ^ 2 / lam} \ E) :=
-        measure_le_inter_add_sdiff _ _ _
-    _ ≤ P {ω | c < Z ω ^ 2 / L ω} + P Eᶜ := by
-        gcongr
-        · rintro ω ⟨hω, hωE⟩
-          obtain ⟨hLpos, hL⟩ := hE ω hωE
-          simp only [Set.mem_ofPred_eq] at hω ⊢
-          rw [lt_div_iff₀ hlam0] at hω
-          rw [lt_div_iff₀ hLpos]
-          nlinarith [mul_le_mul_of_nonneg_left hL hc]
-        · exact fun ω hω => hω.2
+  rw [← measure_mul_lt_sq_eq_chiSqOneTail hlam hZ (c * κ)]
+  refine measure_le_add_compl_of_inter_subset fun ω ⟨hω, hωE⟩ => ?_
+  obtain ⟨hLpos, hL⟩ := hE ω hωE
+  simp only [Set.mem_ofPred_eq] at hω ⊢
+  rw [lt_div_iff₀ hLpos]
+  nlinarith [mul_le_mul_of_nonneg_left hL hc]
 
 /-! ### When calibration fails: a biased `λ̂` -/
 
@@ -500,8 +495,7 @@ theorem chiSqOneTail_lt_measure_lt_div_of_le_mul {Z : Ω → ℝ} {lam : ℝ≥0
     chiSqOneTail c < P {ω | c < Z ω ^ 2 / L ω} := by
   have hκ0 : 0 ≤ κ := by
     by_contra hneg
-    have hlam0 : (0 : ℝ) < lam := lt_of_le_of_ne lam.2 (by exact_mod_cast hlam.symm)
-    have : IsEmpty Ω := ⟨fun ω => by nlinarith [(hL ω).1, (hL ω).2]⟩
+    have : IsEmpty Ω := ⟨fun ω => by nlinarith [(hL ω).1, (hL ω).2, lam.coe_nonneg]⟩
     have hmap := hZ.map_eq
     rw [Measure.eq_zero_of_isEmpty P, Measure.map_zero] at hmap
     exact IsProbabilityMeasure.ne_zero (gaussianReal 0 lam) hmap.symm

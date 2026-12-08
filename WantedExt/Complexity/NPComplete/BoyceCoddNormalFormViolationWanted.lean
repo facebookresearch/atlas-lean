@@ -21,11 +21,9 @@ doi:10.1145/320064.320066.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Databases.NormalForms
-public import WantedExt.Complexity.NPComplete.PrimeAttributeNameWanted
+public import CSLibExt.Complexity.NPComplete.BoyceCoddNormalFormViolationDefs
 
 @[expose] public section
 
@@ -57,41 +55,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `n` of attribute names (`A = Fin n`), the functional dependencies
-`F` as pairs of lists of names, and the names of `A'`. -/
-abbrev BoyceCoddNormalFormViolationInstance := ℕ × List (List ℕ × List ℕ) × List ℕ
+/-- **BOYCE-CODD NORMAL FORM VIOLATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted boyceCoddNormalFormViolation_mem_NP :
+    boyceCoddNormalFormViolationDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every dependency is a pair of subsets of `A`, and
-`A' ⊆ A`. -/
-def WellFormed (i : BoyceCoddNormalFormViolationInstance) : Prop :=
-  (∀ p ∈ i.2.1, (∀ a ∈ p.1, a < i.1) ∧ ∀ a ∈ p.2, a < i.1) ∧ ∀ a ∈ i.2.2, a < i.1
+/-- **SAT reduces to BOYCE-CODD NORMAL FORM VIOLATION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- `A'` is not in Boyce-Codd normal form for `⟨A, F⟩`. -/
-def BoyceCoddNormalFormViolationFeasible (i : BoyceCoddNormalFormViolationInstance) : Prop :=
-  ¬ Cslib.Databases.IsBCNF (deps i.1 i.2.1) (attrs i.1 i.2.2)
-
-open Classical in
-/-- BOYCE-CODD NORMAL FORM VIOLATION as a decision problem over bitstrings. -/
-noncomputable def boyceCoddNormalFormViolationDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BoyceCoddNormalFormViolationInstance) x with
-  | some i => decide (WellFormed i ∧ BoyceCoddNormalFormViolationFeasible i)
-  | none => false
-
-/-- **BOYCE-CODD NORMAL FORM VIOLATION is NP-complete.** Source: Garey and Johnson (1979),
-[SR29]; Beeri and Bernstein (1979). -/
-public theorem_wanted boyceCoddNormalFormViolation_npComplete :
-    boyceCoddNormalFormViolationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L boyceCoddNormalFormViolationDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR29]; Beeri and Bernstein
+(1979). -/
+public theorem_wanted satDec_polyManyOneRed_boyceCoddNormalFormViolation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec boyceCoddNormalFormViolationDec
 
 end MetaMathlibExt.Complexity.NPComplete.BoyceCoddNormalFormViolation

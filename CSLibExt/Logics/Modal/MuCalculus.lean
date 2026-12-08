@@ -396,6 +396,25 @@ theorem compl_compl (S : World → Prop) :
   funext w
   exact propext not_not
 
+/-- **Duality step under a binder.** Let $M$ be a Kripke model and $\varphi$ a μ-calculus formula
+satisfying duality: for every environment $\rho$ and world $w$, $w$ satisfies $\neg\varphi$ under
+$\overline{\rho}$ (the environment $n \mapsto \neg\rho(n)$) iff $w$ does not satisfy $\varphi$
+under $\rho$. Then for every environment $\rho$ and predicate $S$ on worlds, the set of worlds
+satisfying $\neg\varphi$ under $\overline{\rho}$ extended by $S$ is the complement of the set of
+worlds satisfying $\varphi$ under $\rho$ extended by $w \mapsto \neg S(w)$. -/
+private theorem sat_neg_extend (φ : MuFormula Atom)
+    (ih : ∀ (env : ℕ → World → Prop) (w : World),
+      sat M (fun n => fun w => ¬ env n w) (MuFormula.neg φ) w ↔ ¬ sat M env φ w)
+    (env : ℕ → World → Prop) (S : World → Prop) :
+    sat M (extendEnv (fun n => fun w => ¬ env n w) S) (MuFormula.neg φ) =
+      fun w => ¬ sat M (extendEnv env (fun w => ¬ S w)) φ w := by
+  have hcomp : extendEnv (fun n => fun w => ¬ env n w) (fun w => ¬ ¬ S w) =
+      fun n => fun w => ¬ extendEnv env (fun w => ¬ S w) n w :=
+    (extendEnv_compl env (fun w => ¬ S w)).symm
+  funext v
+  conv_lhs => rw [← compl_compl S, hcomp]
+  exact propext (ih _ v)
+
 /-- **Duality.** Let $M$ be a Kripke model, $\rho$ an environment assigning a set of worlds to
 each variable index $n \in \mathbb{N}$, and $\varphi$ a μ-calculus formula. Let $\neg\varphi$ be
 the dual formula of $\varphi$, obtained by swapping atoms with negated atoms, $\bot$ with $\top$,
@@ -444,24 +463,6 @@ theorem sat_neg : ∀ (φ : MuFormula Atom) (env : ℕ → World → Prop) (w : 
   | mu φ ih =>
       intro env w
       simp only [MuFormula.neg]
-      -- `F' S = (F (Sᶜ))ᶜ` for the two operators, via the IH and `extendEnv_compl`.
-      have hF : ∀ S : World → Prop,
-          sat M (extendEnv (fun n => fun w => ¬ env n w) (fun w => ¬ ¬ S w))
-              (MuFormula.neg φ) =
-            fun w => ¬ sat M (extendEnv env (fun w => ¬ S w)) φ w := by
-        intro S
-        have hcomp : extendEnv (fun n => fun w => ¬ env n w) (fun w => ¬ ¬ S w) =
-            fun n => fun w => ¬ extendEnv env (fun w => ¬ S w) n w :=
-          (extendEnv_compl env (fun w => ¬ S w)).symm
-        funext v
-        rw [hcomp]
-        exact propext (ih _ v)
-      have hF' : ∀ S : World → Prop,
-          sat M (extendEnv (fun n => fun w => ¬ env n w) S) (MuFormula.neg φ) =
-            fun w => ¬ sat M (extendEnv env (fun w => ¬ S w)) φ w := by
-        intro S
-        conv_lhs => rw [← compl_compl S]
-        exact hF S
       constructor
       · intro hw
         by_contra hcon
@@ -470,7 +471,7 @@ theorem sat_neg : ∀ (φ : MuFormula Atom) (env : ℕ → World → Prop) (w : 
           apply mu_induction
           intro v hv hmem
           rw [sat_nu_unfold] at hmem
-          have h2 := congrFun (hF'
+          have h2 := congrFun (sat_neg_extend M φ ih env
             (sat M (fun n => fun w => ¬ env n w) (.nu (MuFormula.neg φ)))) v
           rw [h2] at hmem
           exact hmem hv
@@ -484,33 +485,15 @@ theorem sat_neg : ∀ (φ : MuFormula Atom) (env : ℕ → World → Prop) (w : 
                 (fun w => ¬ sat M env (.mu φ) w)) (MuFormula.neg φ) v =
                 ¬ sat M (extendEnv env
                   (fun w => ¬ (fun w => ¬ sat M env (.mu φ) w) w)) φ v :=
-              congrFun (hF' (fun w => ¬ sat M env (.mu φ) w)) v
+              congrFun (sat_neg_extend M φ ih env (fun w => ¬ sat M env (.mu φ) w)) v
             rw [h2]
-            have hPc : (fun w => ¬ (fun w => ¬ sat M env (.mu φ) w) w) = sat M env (.mu φ) := by
-              funext u
-              exact propext not_not
+            have hPc : (fun w => ¬ (fun w => ¬ sat M env (.mu φ) w) w) = sat M env (.mu φ) :=
+              compl_compl _
             rw [hPc, ← sat_mu_unfold]
             exact hv) w hcon
   | nu φ ih =>
       intro env w
       simp only [MuFormula.neg]
-      have hF : ∀ S : World → Prop,
-          sat M (extendEnv (fun n => fun w => ¬ env n w) (fun w => ¬ ¬ S w))
-              (MuFormula.neg φ) =
-            fun w => ¬ sat M (extendEnv env (fun w => ¬ S w)) φ w := by
-        intro S
-        have hcomp : extendEnv (fun n => fun w => ¬ env n w) (fun w => ¬ ¬ S w) =
-            fun n => fun w => ¬ extendEnv env (fun w => ¬ S w) n w :=
-          (extendEnv_compl env (fun w => ¬ S w)).symm
-        funext v
-        rw [hcomp]
-        exact propext (ih _ v)
-      have hF' : ∀ S : World → Prop,
-          sat M (extendEnv (fun n => fun w => ¬ env n w) S) (MuFormula.neg φ) =
-            fun w => ¬ sat M (extendEnv env (fun w => ¬ S w)) φ w := by
-        intro S
-        conv_lhs => rw [← compl_compl S]
-        exact hF S
       constructor
       · intro hw
         by_contra hcon
@@ -519,11 +502,10 @@ theorem sat_neg : ∀ (φ : MuFormula Atom) (env : ℕ → World → Prop) (w : 
           apply mu_induction
           intro v hv hmem
           rw [sat_nu_unfold] at hmem
-          have hPc : (fun w => ¬ (fun w => ¬ sat M env (.nu φ) w) w) = sat M env (.nu φ) := by
-            funext u
-            exact propext not_not
+          have hPc : (fun w => ¬ (fun w => ¬ sat M env (.nu φ) w) w) = sat M env (.nu φ) :=
+            compl_compl _
           rw [← hPc] at hmem
-          have h2 := congrFun (hF' (fun w => ¬ sat M env (.nu φ) w)) v
+          have h2 := congrFun (sat_neg_extend M φ ih env (fun w => ¬ sat M env (.nu φ) w)) v
           rw [h2] at hv
           exact hv hmem
         exact hle w hw hcon
@@ -535,7 +517,7 @@ theorem sat_neg : ∀ (φ : MuFormula Atom) (env : ℕ → World → Prop) (w : 
           apply nu_coinduction
           intro v hv
           by_contra hnot
-          have h2 := congrFun (hF' S) v
+          have h2 := congrFun (sat_neg_extend M φ ih env S) v
           have hFS : sat M (extendEnv (fun n => fun w => ¬ env n w) S)
               (MuFormula.neg φ) v := h2.symm ▸ hnot
           exact hv (hS v hFS)

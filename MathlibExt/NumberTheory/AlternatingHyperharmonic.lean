@@ -10,16 +10,32 @@ module
 
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import MathlibExt.NumberTheory.Harmonic.GeneralizedHarmonic
 import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.SpecialFunctions.Choose
+import Mathlib.Data.Nat.Choose.Basic
 import MathlibExt.Analysis.Series.StolzCesaro
 import MathlibExt.Analysis.SpecialFunctions.Log.AlternatingHarmonic
+import MathlibExt.NumberTheory.Harmonic.ShiftedChoose
 
 /-!
-# Type II alternating hyperharmonic numbers
+# Generalized hyperharmonic numbers and the type II alternating variant
 
-The type II numbers of order `r` are asymptotic to the alternating zeta value
-times `n ^ (r - 1) / (r - 1)!`.
+For natural $p \ge 2$ and $r \ge 1$, the generalized hyperharmonic number $H_n^{(p,r)}$ is
+asymptotic to $n^{r-1}\zeta(p)/(r-1)!$ as $n$ tends to infinity. For natural $p,r \ge 1$, the
+same estimate holds for the type II alternating numbers with $\bar\zeta(p)$ in place of $\zeta(p)$.
+Both proofs use Stolz–Cesàro: the first differences of the iterated sums and of the shifted
+binomial coefficients give the normalized sums of the preceding order. This avoids the
+coefficient expansion in Li's proofs.
+
+## References
+
+* Rusen Li, [*Sums over Primes II*](https://cs.uwaterloo.ca/journals/JIS/VOL27/Li/li15.html),
+  Journal of Integer Sequences 27 (2024), Article 24.4.1, pp. 1–16, Section 1 and Lemmas 2, 10, 13.
+* Rusen Li, *Sums over Primes*, INTEGERS 21 (2021), Article A94, pp. 1–7, Lemma 3 (the original
+  generalized hyperharmonic asymptotic cited by Lemma 2 of *Sums over Primes II*).
+* The normalized limit uses `stolz_cesaro` from `MathlibExt.Analysis.Series.StolzCesaro`;
+  the shifted binomial asymptotic uses `isEquivalent_add_choose` from
+  `MathlibExt.NumberTheory.Harmonic.ShiftedChoose`.
 -/
 
 namespace MetaMathlibExt
@@ -116,6 +132,13 @@ end
 
 namespace alternatingHyperharmonic_typeII_isEquivalent
 
+/-- For natural $p \ge 2$, the series $\sum_{k \ge 0} 1/(k+1)^p$ has sum
+$\sum_{n \ge 0} 1/n^p$, where the term at $n = 0$ is taken to be $0$. -/
+private theorem hasSum_one_div_nat_succ_pow {p : ℕ} (hp : 2 ≤ p) :
+    HasSum (fun k : ℕ => 1 / ((k + 1 : ℕ) : ℝ) ^ p) (∑' n : ℕ, 1 / (n : ℝ) ^ p) := by
+  apply (hasSum_nat_add_iff (f := fun n : ℕ => 1 / (n : ℝ) ^ p) 1).2
+  simpa [ne_of_gt (show 0 < p by omega)] using (Real.summable_one_div_nat_pow.mpr hp).hasSum
+
 private theorem harmonic_limit {p : ℕ} (hp : 1 ≤ p) :
     Tendsto (alternatingGeneralizedHarmonic p) atTop (𝓝 (alternatingZeta p)) := by
   have reindex (n : ℕ) : alternatingGeneralizedHarmonic p n =
@@ -133,19 +156,14 @@ private theorem harmonic_limit {p : ℕ} (hp : 1 ≤ p) :
   have hf : Summable f := Real.summable_one_div_nat_pow.mpr h
   have heven : HasSum (fun k => f (2 * k)) (c * Z) := by
     simpa [Z, f, c, mul_pow, one_div, mul_comm] using hf.hasSum.mul_left c
-  have ho := (hf.comp_injective (show Function.Injective (fun k : ℕ => 2 * k + 1) by
-    intro a b hab
-    dsimp at hab
-    omega)).hasSum
+  have ho := (hf.comp_injective
+    ((add_left_injective 1).comp (mul_right_injective₀ (two_ne_zero' ℕ)))).hasSum
   have hsplit := (heven.even_add_odd (f := f) ho).tsum_eq
-  have hfshift : HasSum (fun k => f (k + 1)) Z := by
-    apply (hasSum_nat_add_iff 1).2
-    simpa [Z, f, ne_of_gt (show 0 < p by omega)] using hf.hasSum
   let g (k : ℕ) := (-1 : ℝ) ^ k / ((k + 1 : ℕ) : ℝ) ^ p
   have hge : HasSum (fun k => g (2 * k)) (∑' k, f (2 * k + 1)) := by
     simpa [g, pow_mul, f, Function.comp_def] using ho
   have hgo : HasSum (fun k => g (2 * k + 1)) (-(c * Z)) := by
-    refine ((hfshift.mul_left c).neg).congr_fun ?_
+    refine (((hasSum_one_div_nat_succ_pow h).mul_left c).neg).congr_fun ?_
     intro k
     suffices ((2 * (k : ℝ) + 1 + 1) ^ p)⁻¹ = (2 ^ p)⁻¹ * ((k + 1 : ℝ) ^ p)⁻¹ by
       simpa [g, f, c, pow_succ (-1 : ℝ), pow_mul, div_eq_mul_inv] using this
@@ -161,6 +179,11 @@ private theorem harmonic_limit {p : ℕ} (hp : 1 ≤ p) :
   rw [← hvalue]
   exact (hge.even_add_odd (f := g) hgo).tendsto_sum_nat
 
+/-- For a natural number $p \ge 2$, the $p$-series $\sum_{n \ge 0} 1/n^p$, whose term at
+$n = 0$ is taken to be $0$, is positive. -/
+private theorem tsum_one_div_nat_pow_pos {p : ℕ} (hp : 2 ≤ p) : 0 < ∑' n : ℕ, 1 / (n : ℝ) ^ p :=
+  (Real.summable_one_div_nat_pow.mpr hp).tsum_pos (fun n => by positivity) 1 (by simp)
+
 private theorem zeta_pos {p : ℕ} (hp : 1 ≤ p) : 0 < alternatingZeta p := by
   rcases eq_or_lt_of_le hp with h | h
   · subst p
@@ -169,7 +192,7 @@ private theorem zeta_pos {p : ℕ} (hp : 1 ≤ p) : 0 < alternatingZeta p := by
   apply mul_pos
   · apply sub_pos.mpr (Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) ?_)
     exact sub_neg.mpr (by exact_mod_cast h)
-  · exact (Real.summable_one_div_nat_pow.mpr h).tsum_pos (fun n => by positivity) 1 (by simp)
+  · exact tsum_one_div_nat_pow_pos h
 
 -- Pascal's identity makes the first difference of the binomial denominator
 -- exactly the denominator of the preceding order at the next index.
@@ -196,15 +219,37 @@ private theorem iterated_limit {b : ℕ → ℝ} {L : ℝ} (hb : Tendsto b atTop
     ext n
     simp [signedIteratedPartialSum_succ, sum_Icc_succ_top, step]
 
-private theorem shifted_choose (d : ℕ) :
-    (fun n : ℕ => ((n + d).choose d : ℝ)) ~[atTop] fun n => (n : ℝ) ^ d / d.factorial := by
-  have shift : (fun n : ℕ => (n : ℝ)) ~[atTop] (fun n => ((n + d : ℕ) : ℝ)) := by
-    apply isEquivalent_of_tendsto_one
-    simpa [Pi.div_def] using tendsto_natCast_div_add_atTop (d : ℝ)
-  exact ((isEquivalent_choose d).comp_tendsto (tendsto_add_atTop_nat d)).trans
-    ((shift.symm.pow d).div (IsEquivalent.refl (u := fun _ => (d.factorial : ℝ))))
+private theorem iterated_isEquivalent {b : ℕ → ℝ} {L : ℝ} (hb : Tendsto b atTop (𝓝 L))
+    (hL : L ≠ 0) {r : ℕ} (hr : 1 ≤ r) :
+    (fun n : ℕ => signedIteratedPartialSum false b r n) ~[atTop]
+      fun n : ℕ => (n : ℝ) ^ (r - 1) * L / (r - 1).factorial := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hr)
+  simp only [Nat.add_one_sub_one]
+  have h := (isEquivalent_const_iff_tendsto hL).2 (iterated_limit hb d)
+  have hprod := h.mul (isEquivalent_add_choose d)
+  refine (hprod.congr_left (.of_forall fun n => ?_)).congr_right (.of_forall fun n => ?_)
+  · exact div_mul_cancel₀ _ (by exact_mod_cast (Nat.choose_pos (Nat.le_add_left d n)).ne')
+  · dsimp [Function.const]
+    ring
 
 end alternatingHyperharmonic_typeII_isEquivalent
+
+open alternatingHyperharmonic_typeII_isEquivalent in
+/-- **Asymptotic of generalized hyperharmonic numbers.** For a natural number $p$ let
+$H_n^{(p)} = \sum_{i=1}^{n} 1/i^p$ be the generalized harmonic numbers, and let the generalized
+hyperharmonic numbers be $H_n^{(p,1)} = H_n^{(p)}$ and $H_n^{(p,r+1)} = \sum_{k=1}^{n} H_k^{(p,r)}$.
+Then for all natural numbers $p \ge 2$ and $r \ge 1$, $H_n^{(p,r)} \sim n^{r-1} \zeta(p) / (r-1)!$
+as $n \to \infty$, where $\zeta(p) = \sum_{i \ge 1} 1/i^p$.
+
+Source: Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024),
+Article 24.4.1, Lemma 2 (`jis-2024-24.4.1-lem-2`). -/
+public theorem generalizedHyperharmonic_isEquivalent {p r : ℕ} (hp : 2 ≤ p) (hr : 1 ≤ r) :
+    (fun n : ℕ => signedIteratedPartialSum false (generalizedHarmonic p) r n) ~[atTop]
+      fun n : ℕ => (n : ℝ) ^ (r - 1) * (∑' i : ℕ, 1 / (i : ℝ) ^ p) / (r - 1).factorial := by
+  have hlim : Tendsto (generalizedHarmonic p) atTop (𝓝 (∑' i : ℕ, 1 / (i : ℝ) ^ p)) := by
+    refine (hasSum_one_div_nat_succ_pow hp).tendsto_sum_nat.congr' (.of_forall fun n => ?_)
+    simp [generalizedHarmonic_eq_sum_range, Real.rpow_natCast, one_div]
+  exact iterated_isEquivalent hlim (tsum_one_div_nat_pow_pos hp).ne' hr
 
 open alternatingHyperharmonic_typeII_isEquivalent in
 /-- **Asymptotic of type II alternating hyperharmonic numbers.** For a natural number $p$ let
@@ -219,15 +264,7 @@ Article 24.4.1, Lemma 13 (`jis-2024-24.4.1-lem-13`). -/
 public theorem alternatingHyperharmonic_typeII_isEquivalent {r p : ℕ} (hr : 1 ≤ r)
     (hp : 1 ≤ p) :
     (fun n : ℕ => signedIteratedPartialSum false (alternatingGeneralizedHarmonic p) r n) ~[atTop]
-      fun n : ℕ => (n : ℝ) ^ (r - 1) * alternatingZeta p / (r - 1).factorial := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hr)
-  simp only [Nat.add_one_sub_one]
-  have h := (isEquivalent_const_iff_tendsto (zeta_pos hp).ne').2
-    (iterated_limit (harmonic_limit hp) d)
-  have hprod := h.mul (shifted_choose d)
-  refine (hprod.congr_left (.of_forall fun n => ?_)).congr_right (.of_forall fun n => ?_)
-  · exact div_mul_cancel₀ _ (by exact_mod_cast (Nat.choose_pos (Nat.le_add_left d n)).ne')
-  · dsimp [Function.const]
-    ring
+      fun n : ℕ => (n : ℝ) ^ (r - 1) * alternatingZeta p / (r - 1).factorial :=
+  iterated_isEquivalent (harmonic_limit hp) (zeta_pos hp).ne' hr
 
 end MetaMathlibExt

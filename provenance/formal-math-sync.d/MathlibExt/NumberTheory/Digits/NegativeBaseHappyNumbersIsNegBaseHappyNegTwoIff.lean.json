@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/NegativeBaseHappyNumbersIsNegBaseHappyNegTwoIff.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df5f09e05756c6e8cfaa0497b4d830f2b73fae5584ec87eebfdd256d6e7aed7a", "rationale": "Moved `IsNegBaseHappy` from WantedExt/NumberTheory/Digits/NegativeBaseHappyNumbersWanted.lean when `isNegBaseHappy_neg_two_iff` was proved, preserving their names, definitions and statements."}
+  ]
+}

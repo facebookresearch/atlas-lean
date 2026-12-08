@@ -19,19 +19,13 @@ P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Table 5.3
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Order.Defs.Unbundled
-public import WantedExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTimeWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitChainsWeightedCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitChainsWeightedCompletion
-
-open TwoProcessorTreePrecedenceCompletionTime
-  (TwoProcessorTreePrecedenceCompletionTimeInstance Prec IsInTree IsOutTree
-    TwoProcessorTreePrecedenceCompletionTimeFeasible)
 
 /-!
 # TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME is NP-complete
@@ -52,7 +46,7 @@ explicitly, so the number of jobs, not only the number of chains, is part of the
 
 The instance, the strict-order precedence relation `Prec`, the chain conditions and the
 question are those of the two-processor tree-precedence problem of
-`WantedExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTimeWanted`: one pair
+`CSLibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTimeDefs`: one pair
 `(pᵢ, wᵢ)` per job, the number of processors, the bound `K`, and the list of the pairs `(i, j)`
 with `i` preceding `j`, which must name jobs and form a strict partial order (Mathlib's
 `IsStrictOrder`); the question asks for start times in `ℤ₀⁺` such that at every time at most
@@ -71,40 +65,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: `m = 2`, every processing time is `1`, every listed pair
-names two jobs, the listed pairs form a strict partial order, and the order is a set of chains
-(at most one immediate successor and at most one immediate predecessor per job). Weights and
-`K` are arbitrary natural numbers. -/
-def WellFormed (i : TwoProcessorTreePrecedenceCompletionTimeInstance) : Prop :=
-  i.1 = 2 ∧ (∀ p ∈ i.2.1, p.1 = 1) ∧
-    (∀ p ∈ i.2.2.2, p.1 < i.2.1.length ∧ p.2 < i.2.1.length) ∧
-    IsStrictOrder (TwoProcessorTreePrecedenceCompletionTime.Task i) (Prec i) ∧
-    IsInTree i ∧ IsOutTree i
+/-- **TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1;
+chains|∑wᵢCᵢ`) belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted twoProcessorUnitChainsWeightedCompletion_mem_NP :
+    twoProcessorUnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME as a decision
-problem over bitstrings. -/
-noncomputable def twoProcessorUnitChainsWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoProcessorTreePrecedenceCompletionTimeInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i)
-  | none => false
+/-- **SAT reduces to TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION
+TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`).** The reduction is polynomial-time and preserves the decision on
+every bit string.
 
-/-- **TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME
-(`P2|pᵢ = 1; chains|∑wᵢCᵢ`) is NP-complete.** Source: Timkovsky (2003); Brucker (2007),
-Table 5.3. -/
-public theorem_wanted twoProcessorUnitChainsWeightedCompletion_npComplete :
-    twoProcessorUnitChainsWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitChainsWeightedCompletionDec
+For the underlying NP-hardness result: Timkovsky (2003); Brucker (2007), Table 5.3. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitChainsWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitChainsWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitChainsWeightedCompletion

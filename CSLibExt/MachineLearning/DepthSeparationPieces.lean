@@ -307,6 +307,17 @@ private theorem no_interior_of_pieceMem (s : Finset ℝ) (k : ℕ) (x z : ℝ)
     (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hpne⟩)
   omega
 
+/-- If the points `(p, h p)`, `(q, h q)`, `(r, h r)` are collinear, in the form
+`h p * (q - r) + h q * (r - p) + h r * (p - q) = 0`, and `h` agrees with the line
+`t ↦ m * t + c` at two distinct points `q ≠ r`, then it also agrees with it at `p`. -/
+private theorem eq_line_of_collinear (h : ℝ → ℝ) (m c p q r : ℝ) (hqr : q ≠ r)
+    (hcol : h p * (q - r) + h q * (r - p) + h r * (p - q) = 0)
+    (hq : h q = m * q + c) (hr : h r = m * r + c) : h p = m * p + c := by
+  rw [hq, hr] at hcol
+  have hkey : (h p - (m * p + c)) * (q - r) = 0 := by
+    linear_combination hcol
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hkey).resolve_right (sub_ne_zero.mpr hqr))
+
 open Classical in
 private theorem aff_of_pieceMem (s : Finset ℝ) (h : ℝ → ℝ) (k : ℕ) (x z : ℝ)
     (hcol : ∀ a b c : ℝ, a ≤ b → b ≤ c →
@@ -325,30 +336,20 @@ private theorem aff_of_pieceMem (s : Finset ℝ) (h : ℝ → ℝ) (k : ℕ) (x 
     rw [htmp, hmzx]
     ring
   refine ⟨m, c, fun w hw => ?_⟩
-  have hne : x - z ≠ 0 := sub_ne_zero.mpr (ne_of_lt hxz)
   rcases le_total w x with hwx | hxw
   · have hno := fun p hp => no_interior_of_pieceMem s k w z hw hz p hp
     have heq := hcol w x z hwx (le_of_lt hxz) hno
-    rw [hx0, hz0] at heq
-    have hkey : (h w - (m * w + c)) * (x - z) = 0 := by
-      linear_combination heq
-    have h0 := (mul_eq_zero.mp hkey).resolve_right hne
-    exact sub_eq_zero.mp h0
+    exact eq_line_of_collinear h m c w x z (ne_of_lt hxz)
+      (by linear_combination heq) hx0 hz0
   · rcases le_total w z with hwz | hzw
     · have hno := fun p hp => no_interior_of_pieceMem s k x z hx hz p hp
       have heq := hcol x w z hxw hwz hno
-      rw [hx0, hz0] at heq
-      have hkey : (h w - (m * w + c)) * (z - x) = 0 := by
-        linear_combination heq
-      have h0 := (mul_eq_zero.mp hkey).resolve_right hzx
-      exact sub_eq_zero.mp h0
+      exact eq_line_of_collinear h m c w x z (ne_of_lt hxz)
+        (by linear_combination -heq) hx0 hz0
     · have hno := fun p hp => no_interior_of_pieceMem s k x w hx hw p hp
       have heq := hcol x z w (le_of_lt hxz) hzw hno
-      rw [hx0, hz0] at heq
-      have hkey : (h w - (m * w + c)) * (z - x) = 0 := by
-        linear_combination -heq
-      have h0 := (mul_eq_zero.mp hkey).resolve_right hzx
-      exact sub_eq_zero.mp h0
+      exact eq_line_of_collinear h m c w x z (ne_of_lt hxz)
+        (by linear_combination heq) hx0 hz0
 
 open Classical in
 private noncomputable def reluRoot (s : Finset ℝ) (h : ℝ → ℝ) (k : ℕ) : ℝ :=
@@ -465,70 +466,51 @@ theorem piecesLE_relu_comp (n : ℕ) (h : ℝ → ℝ) :
       have hRsub : reluRoot s h k ∈ s ∪ Finset.image (reluRoot s h)
           (Finset.range (s.card + 1)) :=
         Finset.mem_union_right _ hRmem
+      have ht : (y - x) / (z - x) ∈ Set.Icc (0 : ℝ) 1 :=
+        ⟨div_nonneg (sub_nonneg.mpr hxy) hzxpos.le,
+          (div_le_one hzxpos).mpr (sub_le_sub_right hyz x)⟩
+      have hline : h y = AffineMap.lineMap (h x) (h z) ((y - x) / (z - x)) := by
+        rw [AffineMap.lineMap_apply_ring', ← sub_eq_iff_eq_add, div_mul_eq_mul_div,
+          eq_div_iff_mul_eq hzxpos.ne']
+        linear_combination heq
       by_cases hnn : 0 ≤ h x ∧ 0 ≤ h z
       · obtain ⟨hx0, hz0⟩ := hnn
-        have hmul : h y * (z - x) = (z - y) * h x + (y - x) * h z := by
-          linear_combination heq
-        have hnn2 : 0 ≤ h y * (z - x) := by
-          rw [hmul]
-          exact add_nonneg (mul_nonneg (sub_nonneg.mpr hyz) hx0)
-            (mul_nonneg (sub_nonneg.mpr hxy) hz0)
-        have hy0 : 0 ≤ h y := nonneg_of_mul_nonneg_left hnn2 hzxpos
+        have hy0 : 0 ≤ h y := by
+          rw [hline]
+          exact (convex_Ici (𝕜 := ℝ) (0 : ℝ)).lineMap_mem hx0 hz0 ht
         rw [posPart_eq_self.mpr hx0, posPart_eq_self.mpr hy0,
           posPart_eq_self.mpr hz0]
         exact heq
       · by_cases hnp : h x ≤ 0 ∧ h z ≤ 0
         · obtain ⟨hx0, hz0⟩ := hnp
-          have hmul : h y * (z - x) = (z - y) * h x + (y - x) * h z := by
-            linear_combination heq
-          have hnn2 : h y * (z - x) ≤ 0 := by
-            rw [hmul]
-            exact add_nonpos (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hyz) hx0)
-              (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hxy) hz0)
-          have hy0 : h y ≤ 0 := nonpos_of_mul_nonpos_left hnn2 hzxpos
+          have hy0 : h y ≤ 0 := by
+            rw [hline]
+            exact (convex_Iic (𝕜 := ℝ) (0 : ℝ)).lineMap_mem hx0 hz0 ht
           rw [posPart_eq_zero.mpr hx0, posPart_eq_zero.mpr hy0,
             posPart_eq_zero.mpr hz0]
           ring
         · push Not at hnn hnp
-          have hnn' : h x < 0 ∨ h z < 0 := by
-            by_cases h1 : 0 ≤ h x
-            · exact Or.inr (hnn h1)
-            · exact Or.inl (lt_of_not_ge h1)
-          have hnp' : 0 < h x ∨ 0 < h z := by
-            by_cases h1 : h x ≤ 0
-            · exact Or.inr (hnp h1)
-            · exact Or.inl (lt_of_not_ge h1)
-          rcases hnn' with hnx | hnz <;> rcases hnp' with hpx | hpz
-          · exact absurd (lt_trans hnx hpx) (lt_irrefl _)
-          · have hm0 : m ≠ 0 := by
-              intro hm
-              have heqxz : h x = h z := by rw [hxx, hzz, hm]; ring
-              rw [heqxz] at hnx
-              exact absurd (lt_trans hpz hnx) (lt_irrefl _)
-            have hmzx : m * (z - x) = h z - h x := by
-              linear_combination hxx - hzz
-            have hmpos : 0 < m := pos_of_mul_pos_left
-              (by rw [hmzx]; exact sub_pos.mpr (lt_trans hnx hpz))
-              (le_of_lt hzxpos)
-            have hxm : h x / m < 0 := div_neg_of_neg_of_pos hnx hmpos
-            have hzm : 0 < h z / m := div_pos hpz hmpos
-            exact (reluRoot_mixed_contra s h k x z m c hmc hxmem hzmem
-              hxx hmzx hm0 hxm hzm hRsub hmem).elim
-          · have hm0 : m ≠ 0 := by
-              intro hm
-              have heqxz : h x = h z := by rw [hxx, hzz, hm]; ring
-              rw [heqxz] at hpx
-              exact absurd (lt_trans hpx hnz) (lt_irrefl _)
-            have hmzx : m * (z - x) = h z - h x := by
-              linear_combination hxx - hzz
-            have hmneg : m < 0 := Left.neg_of_mul_neg_left
-              (by rw [hmzx]; exact sub_neg.mpr (lt_trans hnz hpx))
-              (le_of_lt hzxpos)
-            have hxm : h x / m < 0 := div_neg_of_pos_of_neg hpx hmneg
-            have hzm : 0 < h z / m := div_pos_of_neg_of_neg hnz hmneg
-            exact (reluRoot_mixed_contra s h k x z m c hmc hxmem hzmem
-              hxx hmzx hm0 hxm hzm hRsub hmem).elim
-          · exact absurd (lt_trans hpz hnz) (lt_irrefl _)
+          have hmzx : m * (z - x) = h z - h x := by
+            linear_combination hxx - hzz
+          have hsigns : h x / m < 0 ∧ 0 < h z / m := by
+            rcases lt_or_ge (h x) 0 with hnx | hx0
+            · have hpz : 0 < h z := hnp (le_of_lt hnx)
+              have hmpos : 0 < m := pos_of_mul_pos_left
+                (by rw [hmzx]; exact sub_pos.mpr (lt_trans hnx hpz))
+                (le_of_lt hzxpos)
+              exact ⟨div_neg_of_neg_of_pos hnx hmpos, div_pos hpz hmpos⟩
+            · have hnz : h z < 0 := hnn hx0
+              have hpx : 0 < h x := lt_of_le_of_ne hx0
+                (fun h0 => absurd (hnp (le_of_eq h0.symm)) (not_lt.mpr (le_of_lt hnz)))
+              have hmneg : m < 0 := Left.neg_of_mul_neg_left
+                (by rw [hmzx]; exact sub_neg.mpr (lt_trans hnz hpx))
+                (le_of_lt hzxpos)
+              exact ⟨div_neg_of_pos_of_neg hpx hmneg, div_pos_of_neg_of_neg hnz hmneg⟩
+          have hm0 : m ≠ 0 := by
+            rintro rfl
+            simp at hsigns
+          exact (reluRoot_mixed_contra s h k x z m c hmc hxmem hzmem
+            hxx hmzx hm0 hsigns.1 hsigns.2 hRsub hmem).elim
 
 /-- Per-node bound for positive widths: the output of node `j` after `i`
 layers has at most `2 ^ i` times the product of widths over layers `1` to

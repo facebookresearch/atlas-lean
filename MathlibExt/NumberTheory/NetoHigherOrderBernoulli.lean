@@ -287,6 +287,17 @@ private theorem neto_iterate_derivative_rescale_exp_mul
   simp only [Algebra.smul_def, map_mul, map_natCast]
   ring
 
+/-- For a formal power series over `ℂ` and natural numbers `n` and `l`, the `n`-th coefficient
+of its `l`-th formal derivative, multiplied by `n!`, equals the `(n + l)`-th coefficient of the
+original series multiplied by `(n + l)!`. -/
+private theorem neto_factorial_mul_coeff_iterate_derivative (f : PowerSeries ℂ) (n l : ℕ) :
+    (n.factorial : ℂ) * PowerSeries.coeff n (PowerSeries.derivative^[l] f) =
+      ((n + l).factorial : ℂ) * PowerSeries.coeff (n + l) f := by
+  rw [PowerSeries.coeff_iterate_derivative, ← mul_assoc,
+    ← Nat.factorial_mul_ascFactorial n l]
+  push_cast
+  ring
+
 private theorem neto_normalized_coeff_exp_mul_derivative
     (a : ℂ) (f : PowerSeries ℂ) (n l : ℕ) :
     (n.factorial : ℂ) * PowerSeries.coeff n
@@ -299,9 +310,8 @@ private theorem neto_normalized_coeff_exp_mul_derivative
       PowerSeries.constantCoeff
           (PowerSeries.derivative^[k] (PowerSeries.derivative^[l] f)) =
         ((l + k).factorial : ℂ) * PowerSeries.coeff (l + k) f := by
-    rw [← Function.iterate_add_apply PowerSeries.derivative k l f,
-      PowerSeries.constantCoeff_iterate_derivative]
-    rw [add_comm]
+    rw [PowerSeries.constantCoeff_iterate_derivative,
+      neto_factorial_mul_coeff_iterate_derivative, add_comm k l]
   have hE : PowerSeries.constantCoeff
       (PowerSeries.rescale a (PowerSeries.exp ℂ)) = 1 := by
     rw [← PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.coeff_rescale,
@@ -383,8 +393,7 @@ private theorem neto_normalized_symmetry
   have hc := congrArg (PowerSeries.coeff n)
     (neto_reflected_exp_mul_derivative a f l href)
   simp only [PowerSeries.evalNegHom, PowerSeries.coeff_rescale,
-    PowerSeries.coeff_smul, map_sum, PowerSeries.coeff_iterate_derivative,
-    smul_eq_mul] at hc
+    PowerSeries.coeff_smul, map_sum, smul_eq_mul] at hc
   have hcoeff :
       (-1 : ℂ) ^ n * ((n.factorial : ℂ) * PowerSeries.coeff n
         (PowerSeries.rescale a (PowerSeries.exp ℂ) *
@@ -393,42 +402,12 @@ private theorem neto_normalized_symmetry
         ∑ k ∈ range (l + 1),
           a ^ (l - k) * (l.choose k : ℂ) *
             ((n + k).factorial : ℂ) * PowerSeries.coeff (n + k) f := by
-    calc
-      _ = (n.factorial : ℂ) *
-          ((-1 : ℂ) ^ n * PowerSeries.coeff n
-            (PowerSeries.rescale a (PowerSeries.exp ℂ) *
-              PowerSeries.derivative^[l] f)) := by ring
-      _ = (n.factorial : ℂ) *
-          ((-1 : ℂ) ^ l *
-            ∑ k ∈ range (l + 1),
-              a ^ (l - k) * (l.choose k : ℂ) *
-                (((n + 1).ascFactorial k : ℂ) *
-                  PowerSeries.coeff (n + k) f)) := by rw [hc]
-      _ = (-1 : ℂ) ^ l * ((n.factorial : ℂ) *
-          ∑ k ∈ range (l + 1),
-            a ^ (l - k) * (l.choose k : ℂ) *
-              (((n + 1).ascFactorial k : ℂ) *
-                PowerSeries.coeff (n + k) f)) := by ring
-      _ = (-1 : ℂ) ^ l *
-          ∑ k ∈ range (l + 1), (n.factorial : ℂ) *
-            (a ^ (l - k) * (l.choose k : ℂ) *
-              (((n + 1).ascFactorial k : ℂ) *
-                PowerSeries.coeff (n + k) f)) := by rw [mul_sum]
-      _ = _ := by
-        apply congr_arg ((-1 : ℂ) ^ l * ·)
-        apply sum_congr rfl
-        intro k hk
-        have hfac : (n.factorial : ℂ) * ((n + 1).ascFactorial k : ℂ) =
-            ((n + k).factorial : ℂ) := by
-          norm_cast
-          exact Nat.factorial_mul_ascFactorial n k
-        calc
-          _ = a ^ (l - k) * (l.choose k : ℂ) *
-              (((n.factorial : ℂ) * ((n + 1).ascFactorial k : ℂ)) *
-                PowerSeries.coeff (n + k) f) := by ring
-          _ = _ := by
-            rw [hfac]
-            simp only [mul_assoc]
+    rw [mul_left_comm ((-1 : ℂ) ^ n) (n.factorial : ℂ), hc,
+      mul_left_comm (n.factorial : ℂ) ((-1 : ℂ) ^ l), mul_sum]
+    congr 1
+    refine sum_congr rfl fun k _ => ?_
+    rw [mul_left_comm (n.factorial : ℂ) (a ^ (l - k) * (l.choose k : ℂ)),
+      neto_factorial_mul_coeff_iterate_derivative, ← mul_assoc]
   have hsum := hcoeff
   rw [neto_normalized_coeff_exp_mul_derivative] at hsum
   rw [neto_normalized_coeff_exp_mul_derivative,

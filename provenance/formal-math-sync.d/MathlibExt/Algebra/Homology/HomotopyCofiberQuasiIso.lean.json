@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/HomotopyCofiberQuasiIso.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a4ffaa001107e8dc53e7b136be0422cdbd52efc2a4856060d082d330afbaa41a",
+      "rationale": "Replace the duplicate private Abelian cone-comparison implementation by the newly shared arbitrary-preadditive theorem, retaining the actual quasi-isomorphism statement and hypotheses. Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. The merged source keeps the shared arbitrary-preadditive comparison call and the complete parent mathematical docs; Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "95a3e1731e193458ab7a57e5215be65baffc46660f163020919e529a71dc176d"
+    }
+  ]
+}

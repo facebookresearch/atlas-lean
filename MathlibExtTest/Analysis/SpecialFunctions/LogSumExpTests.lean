@@ -20,6 +20,8 @@ import Mathlib.Tactic.FinCases
   and in Mathlib's `HasGradientAt` API.
 * `softplus (-1) = softplus 1 - 1` and `-log (sigmoid 0) = softplus 0`.
 * `unitInterval.sigmoid 0` is `1/2` as a real number.
+* Along the line `q ↦ q (0, 1)` of scores, the softmax mean of `(0, 1)` has derivative `1/4` at
+  `q = 0`, the variance of a fair coin; and the softmax along that line is Lipschitz near `0`.
 -/
 
 namespace MathlibExtTest.LogSumExp
@@ -60,5 +62,19 @@ example : -log (sigmoid 0) = softplus 0 := by
 example : (unitInterval.sigmoid 0 : ℝ) = 1 / 2 := by
   rw [unitInterval.coe_sigmoid, sigmoid_zero]
   norm_num
+
+/-- Along the line `q ↦ q (0, 1)` of scores, `q ↦ (0, 1) ⬝ᵥ softmax (q (0, 1))` has derivative
+`1/4` at `q = 0`. -/
+example : HasDerivAt
+    (fun q : ℝ => ![(0 : ℝ), 1] ⬝ᵥ softmax (fun i => (q * ![(0 : ℝ), 1] i + 0) / 1)) (1 / 4) 0 := by
+  convert hasDerivAt_dotProduct_softmax ![(0 : ℝ), 1] 0 one_ne_zero 0 using 1
+  simp [softmax, Fin.sum_univ_two]
+  norm_num
+
+/-- The softmax along the line `q ↦ q (1, 2)` of scores is Lipschitz near `q = 0`. -/
+example : ∃ K ρ : ℝ, 0 ≤ K ∧ 0 < ρ ∧ ∀ q, |q - 0| < ρ →
+    ‖softmax (fun i => (q * ![(1 : ℝ), 2] i + 0) / 1) -
+      softmax (fun i => (0 * ![(1 : ℝ), 2] i + 0) / 1)‖ ≤ K * |q - 0| :=
+  exists_lipschitz_softmax _ _ _ _
 
 end MathlibExtTest.LogSumExp

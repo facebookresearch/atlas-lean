@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/RamseyGraphRegularInducedErdosProblem1031.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d2cbcf6decae10dceee15c5404de41a74567970a37a9a5ddcd8f75ae66f8894b", "rationale": "Moved `ramseyGraphLargeRegularInduced` from WantedExt/GraphTheory/RamseyGraphRegularInducedErdosProblem1031Wanted.lean when `ramseyGraphLargeRegularInduced_holds` was proved, preserving their names, definitions and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

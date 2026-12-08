@@ -102,6 +102,12 @@ theorem primeGapLiminf_le_iff_infinite (B : ℕ) :
     exact Filter.liminf_le_of_frequently_le
       ((Nat.frequently_atTop_iff_infinite.mpr h).mono fun n hn ↦ WithTop.coe_le_coe.mpr hn)
 
+/-- If $q$ is a prime with $p_n < q$, where $p_n$ is the $n$-th prime, then the $n$-th prime gap
+is at most $q - p_n$, since $p_{n+1} \le q$. -/
+private theorem primeGap_le_sub_of_prime {n q : ℕ} (hq : Nat.Prime q)
+    (hlt : Nat.nth Nat.Prime n < q) : primeGap n ≤ q - Nat.nth Nat.Prime n :=
+  Nat.sub_le_sub_right ((Nat.nth_add_one_le_iff Nat.infinite_setOfPred_prime hq).2 hlt) _
+
 /-- **Finite liminf of prime gaps and bounded gaps between primes.** Let
 $p_0 < p_1 < p_2 < \cdots$ be the primes in increasing order, let $g_n = p_{n+1} - p_n$ be the
 $n$-th prime gap, and let $L = \liminf_{n \to \infty} g_n$, taken in $\mathbb{N} \cup \{\infty\}$.
@@ -121,18 +127,14 @@ theorem primeGapLiminf_ne_top_iff_bounded_pairs :
     have hmono := Nat.nth_strictMono Nat.infinite_setOfPred_prime
     refine ⟨B + 1, Nat.succ_pos B, (hinf.image hmono.injective.injOn).mono ?_⟩
     rintro p ⟨n, hn, rfl⟩
-    exact ⟨Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime n,
-      Nat.nth Nat.Prime (n + 1),
-      Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime (n + 1),
-      hmono (Nat.lt_succ_self n), hn⟩
+    obtain ⟨hp, hq, hpq, _hnoBetween⟩ := consecutive_nth_prime n
+    exact ⟨hp, Nat.nth Nat.Prime (n + 1), hq, hpq, hn⟩
   · rintro ⟨B, _, hinfPrimes⟩
     have hinfImage : Set.Infinite ((Nat.nth Nat.Prime) '' {n : ℕ | primeGap n ≤ B}) := by
       apply hinfPrimes.mono
       rintro p ⟨hp, q, hq, hpq, hgap⟩
       obtain ⟨n, rfl⟩ := Nat.subset_range_nth hp
-      refine ⟨n, ?_, rfl⟩
-      have hnext := (Nat.nth_add_one_le_iff Nat.infinite_setOfPred_prime hq).2 hpq
-      exact (Nat.sub_le_sub_right hnext _).trans hgap
+      exact ⟨n, (primeGap_le_sub_of_prime hq hpq).trans hgap, rfl⟩
     have hle := (primeGapLiminf_le_iff_infinite B).mpr hinfImage.of_image
     exact ne_of_lt (hle.trans_lt (WithTop.coe_lt_top B))
 
@@ -156,13 +158,8 @@ theorem primeGap_eq_two_iff (n : ℕ) :
       have hn0 : n = 0 := by omega
       have hfour : Nat.Prime 4 := by simpa [hn0, Nat.nth_prime_zero_eq_two] using hq
       exact (by decide : ¬ Nat.Prime 4) hfour
-    have hnext : Nat.nth Nat.Prime (n + 1) ≤ Nat.nth Nat.Prime n + 2 :=
-      (Nat.nth_add_one_le_iff Nat.infinite_setOfPred_prime hq).2 (by
-        change Nat.nth Nat.Prime n < Nat.nth Nat.Prime n + 2
-        omega)
+    have hup := primeGap_le_sub_of_prime hq (Nat.lt_add_of_pos_right Nat.two_pos)
     have hlow := two_le_primeGap n hn
-    change Nat.nth Nat.Prime (n + 1) - Nat.nth Nat.Prime n = 2
-    change 2 ≤ Nat.nth Nat.Prime (n + 1) - Nat.nth Nat.Prime n at hlow
     omega
 
 /-- **The liminf of prime gaps is two exactly when there are infinitely many twin primes.** Let

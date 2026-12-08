@@ -16,11 +16,9 @@ Computational Geometry 45(4) (2011), 701-722, doi:10.1007/s00454-011-9342-z.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Analysis.Convex.Segment
-public import Mathlib.Basic.Real.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MinimumManhattanNetworkDefs
 
 @[expose] public section
 
@@ -57,63 +55,22 @@ bitstrings decoding to malformed instances, are no-instances. Each integer coord
 `(p, q)` of naturals standing for `p - q`, and `T` is the set of the listed points (a repeated
 point does not change it).
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the points of `T`, each a pair of integer coordinates given as
-(positive part, negative part) pairs, and the bound `L`. -/
-abbrev MinimumManhattanNetworkInstance := List ((ℕ × ℕ) × (ℕ × ℕ)) × ℕ
+/-- **MINIMUM MANHATTAN NETWORK belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumManhattanNetwork_mem_NP :
+    minimumManhattanNetworkDec ∈ Cslib.Complexity.NP
 
-/-- The points of `T` in the real plane. -/
-noncomputable def points (i : MinimumManhattanNetworkInstance) : List (ℝ × ℝ) :=
-  i.1.map fun c => ((((c.1.1 : ℤ) - c.1.2 : ℤ) : ℝ), (((c.2.1 : ℤ) - c.2.2 : ℤ) : ℝ))
+/-- **SAT reduces to MINIMUM MANHATTAN NETWORK.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- The `L₁` (rectilinear) distance `|x - x'| + |y - y'|`. -/
-noncomputable def l1Dist (a b : ℝ × ℝ) : ℝ :=
-  |a.1 - b.1| + |a.2 - b.2|
-
-/-- `w` is a rectilinear path in the set `U`: consecutive points share a coordinate, and the
-segment between them lies in `U`. -/
-def IsRectilinearPathIn (U : Set (ℝ × ℝ)) (w : List (ℝ × ℝ)) : Prop :=
-  w.IsChain fun a b => (a.1 = b.1 ∨ a.2 = b.2) ∧ segment ℝ a b ⊆ U
-
-/-- The length of the path `w`: the sum of the `L₁` distances of consecutive points. -/
-noncomputable def pathLength (w : List (ℝ × ℝ)) : ℝ :=
-  ((w.zip w.tail).map fun e => l1Dist e.1 e.2).sum
-
-/-- Well-formedness of an instance: `0 < L`. -/
-def WellFormed (i : MinimumManhattanNetworkInstance) : Prop :=
-  0 < i.2
-
-/-- Some list `N` of axis-parallel segments of total length at most `L` contains, for all points
-`p, q` of `T`, a rectilinear path from `p` to `q` whose length is the `L₁` distance of `p` and
-`q`. -/
-def MinimumManhattanNetworkFeasible (i : MinimumManhattanNetworkInstance) : Prop :=
-  ∃ N : List ((ℝ × ℝ) × (ℝ × ℝ)),
-    (∀ s ∈ N, s.1.1 = s.2.1 ∨ s.1.2 = s.2.2) ∧
-    (N.map fun s => l1Dist s.1 s.2).sum ≤ i.2 ∧
-    ∀ p ∈ points i, ∀ q ∈ points i, ∃ w : List (ℝ × ℝ),
-      w.head? = some p ∧ w.getLast? = some q ∧
-      IsRectilinearPathIn (⋃ s ∈ N, segment ℝ s.1 s.2) w ∧ pathLength w = l1Dist p q
-
-open Classical in
-/-- MINIMUM MANHATTAN NETWORK as a decision problem over bitstrings. -/
-noncomputable def minimumManhattanNetworkDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumManhattanNetworkInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumManhattanNetworkFeasible i)
-  | none => false
-
-/-- **MINIMUM MANHATTAN NETWORK is NP-complete.** Source: Chin, Guo and Sun (2011). -/
-public theorem_wanted minimumManhattanNetwork_npComplete :
-    minimumManhattanNetworkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumManhattanNetworkDec
+For the underlying NP-hardness result: Chin, Guo and Sun (2011). -/
+public theorem_wanted satDec_polyManyOneRed_minimumManhattanNetwork :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumManhattanNetworkDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumManhattanNetwork

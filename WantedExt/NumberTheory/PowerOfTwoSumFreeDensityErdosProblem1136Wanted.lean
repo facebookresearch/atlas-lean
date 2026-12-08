@@ -24,7 +24,8 @@ namespace MathlibExt.NumberTheory.PowerOfTwoSumFreeDensityErdosProblem1136Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1136, https://www.erdosproblems.com/1136 (status
-PROVED (LEAN)). UnsolvedMath record UM-30007177 (`EP-1136`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED (LEAN)). UnsolvedMath record UM-30007177 (`EP-1136`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `a = b` is allowed, as in the source (`a, b ∈ A`). Lower density is the repository's
 `Set.lowerDensity`. Compared with the formal-conjectures statement `ErdosProblems/1136.lean`
@@ -37,7 +38,7 @@ def AvoidsPowerOfTwoSums (A : Set ℕ) : Prop :=
   ∀ a ∈ A, ∀ b ∈ A, ∀ k : ℕ, a + b ≠ 2 ^ k
 
 /-- Erdős Problem 1136: some `A ⊆ ℕ` of lower density greater than `1/3` has no two elements
-summing to a power of two. -/
+(equal elements allowed) summing to a power of two. -/
 def powerOfTwoSumFreeLowerDensityAboveThird : Prop :=
   ∃ A : Set ℕ, 1 / 3 < A.lowerDensity ∧ AvoidsPowerOfTwoSums A
 

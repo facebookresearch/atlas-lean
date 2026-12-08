@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/RelativePositionReflection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "da281bb1f335229d8857216d3a0a9e756ee3c9313994a545ccebcce17b2b2b3d", "rationale": "Moved from WantedExt/Combinatorics/RelativePositionBinaryWordsWanted.lean when Proposition 11 of Coons, Ramsey and Strungaru was proved, preserving the declaration name, statement and docstring. The moved docstring retains the wiki restatement pending backport. Also: Use the public occurrence-position and infinite-letter APIs in the reflection proof."}
+  ]
+}

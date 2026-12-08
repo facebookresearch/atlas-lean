@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/PartialTotalFirstPage.lean", "published_sha256": "f8dc52275e150a62c5cf802f271ece9eecc0e9186a0c4be2769e1742734155a1", "rationale": "ATLAS adds its copyright notice, documents the signed-row coordinates, and infers the spectral-sequence instance from actual first-quadrant support.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0d86b1f5a9c0f5aca3de34e429c9372f75e6d7fd6dc71c6d9af66400d5906f10"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Sequences/AronsonTransform.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e1e78add113ca4be7b73e2a9837be057d8eef69b1777fd975375817d6aae7c6d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "36c192894c72ab23942535a687cba8f5b2c9f3e5d4f4551e1deb345ea092eceb"}
+  ]
+}

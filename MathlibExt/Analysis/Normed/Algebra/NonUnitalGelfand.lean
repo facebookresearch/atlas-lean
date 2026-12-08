@@ -97,11 +97,7 @@ theorem locallyCompactSpaceNonUnital : LocallyCompactSpace (characterSpace ℂ A
     · rintro ⟨ψ, rfl⟩
       exact ψ.property.1
     · intro hφ
-      have hcharacter : (φ : WeakDual ℂ A) ∈ characterSpace ℂ A := by
-        rcases φ.property with hcharacter | hzero
-        · exact hcharacter
-        · exact (hφ (Set.mem_singleton_iff.mp hzero)).elim
-      exact ⟨⟨φ, hcharacter⟩, Subtype.ext rfl⟩
+      exact ⟨⟨φ, Or.resolve_right φ.property hφ⟩, Subtype.ext rfl⟩
   have hopen : IsOpen (Set.range i) := by
     rw [hrange]
     exact isClosed_singleton.isOpen_compl.preimage
@@ -121,14 +117,12 @@ theorem isCompact_norm_superlevel (a : A) {ε : ℝ} (hε : 0 < ε) :
     · rintro ⟨ψ, hψ, rfl⟩
       exact ⟨Or.inl ψ.property, hψ⟩
     · rintro ⟨hφ, hvalue⟩
-      have hcharacter : φ ∈ characterSpace ℂ A := by
-        rcases hφ with hcharacter | hzero
-        · exact hcharacter
-        · obtain rfl := Set.mem_singleton_iff.mp hzero
-          change ε ≤ ‖(0 : ℂ)‖ at hvalue
-          rw [norm_zero] at hvalue
-          exact ((not_le.mpr hε) hvalue).elim
-      exact ⟨⟨φ, hcharacter⟩, hvalue, rfl⟩
+      have hne : φ ≠ 0 := by
+        rintro rfl
+        change ε ≤ ‖(0 : ℂ)‖ at hvalue
+        rw [norm_zero] at hvalue
+        exact (not_le.mpr hε) hvalue
+      exact ⟨⟨φ, Or.resolve_right hφ hne⟩, hvalue, rfl⟩
   rw [himage]
   exact (union_zero_isCompact (A := A)).inter_right
     (isClosed_le continuous_const (WeakDual.eval_continuous a).norm)

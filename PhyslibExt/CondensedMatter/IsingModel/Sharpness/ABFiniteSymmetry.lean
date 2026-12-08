@@ -123,32 +123,11 @@ lemma abfs_connWithin_univ_relabel (sigma : V ≃ V)
       ConnWithin (withGhost G) omega Set.univ
         ⟨abfsOptionEquiv sigma a, Set.mem_univ _⟩
         ⟨abfsOptionEquiv sigma b, Set.mem_univ _⟩ := by
-  constructor
-  · intro h
-    let f :
-        ((openSub (withGhost G)
-          (cfgEquiv (abfsEdgeEquiv sigma) omega)).induce Set.univ) →g
-        ((openSub (withGhost G) omega).induce Set.univ) :=
-      { toFun := fun z => ⟨abfsOptionEquiv sigma z, Set.mem_univ _⟩
-        map_rel' := fun {x y} hxy =>
-          (abfs_openSub_adj_relabel G sigma hG omega x y).mp hxy }
-    exact h.map f
-  · intro h
-    let f :
-        ((openSub (withGhost G) omega).induce Set.univ) →g
-        ((openSub (withGhost G)
-          (cfgEquiv (abfsEdgeEquiv sigma) omega)).induce Set.univ) :=
-      { toFun := fun z => ⟨(abfsOptionEquiv sigma).symm z, Set.mem_univ _⟩
-        map_rel' := fun {x y} hxy => by
-          apply (abfs_openSub_adj_relabel G sigma hG omega
-            ((abfsOptionEquiv sigma).symm x)
-            ((abfsOptionEquiv sigma).symm y)).mpr
-          simpa using hxy }
-    have e : ∀ c, f ⟨abfsOptionEquiv sigma c, Set.mem_univ _⟩ = ⟨c, Set.mem_univ _⟩ :=
-      fun c => Subtype.ext ((abfsOptionEquiv sigma).symm_apply_apply c)
-    have hm := h.map f
-    rw [e, e] at hm
-    exact hm
+  let φ : (openSub (withGhost G) (cfgEquiv (abfsEdgeEquiv sigma) omega)).induce Set.univ ≃g
+      (openSub (withGhost G) omega).induce Set.univ :=
+    { toEquiv := (abfsOptionEquiv sigma).subtypeEquiv (fun _ => by simp)
+      map_rel_iff' := fun {x y} => (abfs_openSub_adj_relabel G sigma hG omega x y).symm }
+  exact φ.reachable_iff.symm
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 lemma abfs_preimage_connEvent (sigma : V ≃ V)
@@ -157,20 +136,8 @@ lemma abfs_preimage_connEvent (sigma : V ≃ V)
         connEvent (withGhost G) Set.univ (some o) {none} =
       connEvent (withGhost G) Set.univ (some (sigma o)) {none} := by
   ext omega
-  change ConnToSet (withGhost G) (cfgEquiv (abfsEdgeEquiv sigma) omega)
-      Set.univ (some o) {none} <->
-    ConnToSet (withGhost G) omega Set.univ (some (sigma o)) {none}
-  constructor
-  · rintro ⟨_, b, _, hb, hconn⟩
-    have hbnone : b = none := Set.mem_singleton_iff.mp hb
-    subst b
-    exact ⟨Set.mem_univ _, none, Set.mem_univ _, rfl,
-      (abfs_connWithin_univ_relabel G sigma hG omega (some o) none).mp hconn⟩
-  · rintro ⟨_, b, _, hb, hconn⟩
-    have hbnone : b = none := Set.mem_singleton_iff.mp hb
-    subst b
-    exact ⟨Set.mem_univ _, none, Set.mem_univ _, rfl,
-      (abfs_connWithin_univ_relabel G sigma hG omega (some o) none).mpr hconn⟩
+  simpa [connEvent, ConnToSet] using
+    abfs_connWithin_univ_relabel G sigma hG omega (some o) none
 
 /-! ## C. Invariance of the magnetization -/
 

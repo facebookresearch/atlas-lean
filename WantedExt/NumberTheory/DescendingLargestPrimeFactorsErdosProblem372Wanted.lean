@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.DescendingLargestPrimeFactorsErdosProblem372Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #372, https://www.erdosproblems.com/372 (status
-PROVED). UnsolvedMath record UM-30006843 (`EP-372`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006843 (`EP-372`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `P(n)` is written `n.primeFactors.sup id`, the maximum of `n.primeFactors` (`0` for `n ≤ 1`).
 Compared with the formal-conjectures statement `ErdosProblems/372.lean` (equivalent; no code
@@ -38,12 +38,12 @@ def infinitelyManyDescendingLargestPrimeFactors : Prop :=
     (n + 2).primeFactors.sup id < (n + 1).primeFactors.sup id}.Infinite
 
 /--
-Resolved true: Balog proved that `P(n) > P(n + 1) > P(n + 2)` for `≫ √x` integers `n ≤ x` for all
-large `x`, answering the conjecture of Erdős and Pomerance; erdosproblems.com/372 lists the problem
-as proved. Source: T. F. Bloom, Erdős Problems, Problem #372, https://www.erdosproblems.com/372
-(status PROVED); resolution: A. Balog, On triplets with descending largest prime factors, Studia
-Sci. Math. Hungar. (2001), 45-50, the inequalities hold for ≫ √x integers n ≤ x for all large x
-(erdosproblems.com/372).
+Resolved true: there are infinitely many such `n`. Not proved here: Balog proved more, that
+`P(n) > P(n + 1) > P(n + 2)` for `≫ √x` integers `n ≤ x` for all large `x`, answering the conjecture
+of Erdős and Pomerance; erdosproblems.com/372 lists the problem as proved. Source: T. F. Bloom,
+Erdős Problems, Problem #372, https://www.erdosproblems.com/372 (status PROVED); resolution: A.
+Balog, On triplets with descending largest prime factors, Studia Sci. Math. Hungar. (2001), 45-50,
+the inequalities hold for ≫ √x integers n ≤ x for all large x (erdosproblems.com/372).
 -/
 public theorem_wanted infinitelyManyDescendingLargestPrimeFactors_holds :
     infinitelyManyDescendingLargestPrimeFactors

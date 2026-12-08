@@ -20,7 +20,10 @@ This node states a precise result. A good expansion adds a page for the pending 
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](alc-description-logic/concept.md)
+- [Interpretation](alc-description-logic/interpretation.md)
+- [Concept Satisfiable](alc-description-logic/concept-satisfiable.md)
+- [Is Subsumed By](alc-description-logic/is-subsumed-by.md)
 
 ## Sources
 

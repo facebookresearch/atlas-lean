@@ -67,15 +67,29 @@ counted once for each of its two labels at `v`. -/
 noncomputable def adjMatrix [Fintype L] [DecidableEq V] (G : RotationMap V L) : Matrix V V ℝ :=
   fun v w => ((Finset.univ.filter fun i => (G.rot (v, i)).1 = w).card : ℝ)
 
+/-- **The adjacency matrix acts by summing over labels.** `(A x)(v) = ∑_i x(w_i)`, where `w_i` is
+the endpoint of the edge with label `i` at `v`. -/
+theorem adjMatrix_mulVec_apply [Fintype V] [Fintype L] [DecidableEq V] (G : RotationMap V L)
+    (x : V → ℝ) (v : V) : (G.adjMatrix *ᵥ x) v = ∑ i, x (G.rot (v, i)).1 := by
+  simp only [mulVec, dotProduct, adjMatrix]
+  rw [← Finset.sum_fiberwise' Finset.univ (fun i => (G.rot (v, i)).1) x]
+  refine Finset.sum_congr rfl fun w _ => ?_
+  rw [Finset.sum_const, nsmul_eq_mul]
+
 /-- **Rows of the adjacency matrix sum to the degree.** For a rotation map with label type `L`,
 every row of the adjacency matrix sums to `|L|`: `A 1 = |L| 1`. -/
 theorem adjMatrix_mulVec_one [Fintype V] [Fintype L] [DecidableEq V] (G : RotationMap V L) :
     G.adjMatrix *ᵥ (1 : V → ℝ) = (Fintype.card L : ℝ) • (1 : V → ℝ) := by
   funext v
-  simp only [mulVec, dotProduct, adjMatrix, Pi.one_apply, mul_one, Pi.smul_apply, smul_eq_mul]
-  rw [← Nat.cast_sum, ← Finset.card_eq_sum_card_fiberwise (f := fun i => (G.rot (v, i)).1)
-    (s := Finset.univ) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
-  simp [Finset.card_univ]
+  simp [adjMatrix_mulVec_apply]
+
+/-- **Following an edge back.** If the edge with label `i` at `v` leads to `w`, then following
+the edge at `w` with the label `(G.rot (v, i)).2` it carries there returns to `(v, i)`. -/
+private lemma rot_rot_of_fst_eq (G : RotationMap V L) {v w : V} {i : L}
+    (h : (G.rot (v, i)).1 = w) : G.rot (w, (G.rot (v, i)).2) = (v, i) := by
+  have e : G.rot (v, i) = (w, (G.rot (v, i)).2) := Prod.ext h rfl
+  have := G.rot_rot (v, i)
+  rwa [e] at this
 
 /-- **The adjacency matrix of a rotation map is symmetric.** The rotation map itself matches the
 labels at `v` of edges to `w` with the labels at `w` of edges to `v`. -/
@@ -87,10 +101,7 @@ theorem adjMatrix_transpose [Fintype L] [DecidableEq V] (G : RotationMap V L) :
   refine Finset.card_bij (fun i _ => (G.rot (v, i)).2) ?_ ?_ ?_
   · intro i hi
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-    have h := G.rot_rot (v, i)
-    have e : G.rot (v, i) = (w, (G.rot (v, i)).2) := Prod.ext hi rfl
-    rw [e] at h
-    rw [h]
+    rw [G.rot_rot_of_fst_eq hi]
   · intro i hi j hj hij
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi hj
     have h1 : G.rot (v, i) = G.rot (v, j) := Prod.ext (hi.trans hj.symm) hij
@@ -99,16 +110,11 @@ theorem adjMatrix_transpose [Fintype L] [DecidableEq V] (G : RotationMap V L) :
     exact (Prod.ext_iff.mp this).2
   · intro j hj
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+    have h := G.rot_rot_of_fst_eq hj
     refine ⟨(G.rot (w, j)).2, ?_, ?_⟩
     · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      have h := G.rot_rot (w, j)
-      have e : G.rot (w, j) = (v, (G.rot (w, j)).2) := Prod.ext hj rfl
-      rw [e] at h
       rw [h]
-    · have h := G.rot_rot (w, j)
-      have e : G.rot (w, j) = (v, (G.rot (w, j)).2) := Prod.ext hj rfl
-      rw [e] at h
-      rw [h]
+    · rw [h]
 
 /-- **Square of a rotation map.** The square `G²` has an edge labelled `(i, j)` from `v` to `u`
 for every two-step walk `v → w → u` that leaves `v` along label `i` and `w` along label `j`:
@@ -202,15 +208,6 @@ theorem IsNDLambdaGraph.square [Fintype V] [Fintype L] [DecidableEq V] {G : Rota
     _ ≤ ((Fintype.card L : ℝ) * lam) ^ 2 * (((Fintype.card L : ℝ) * lam) ^ 2 * (x ⬝ᵥ x)) :=
         mul_le_mul_of_nonneg_left h1 (sq_nonneg _)
     _ = _ := by ring
-
-/-- **The adjacency matrix acts by summing over labels.** `(A x)(v) = ∑_i x(w_i)`, where `w_i` is
-the endpoint of the edge with label `i` at `v`. -/
-theorem adjMatrix_mulVec_apply [Fintype V] [Fintype L] [DecidableEq V] (G : RotationMap V L)
-    (x : V → ℝ) (v : V) : (G.adjMatrix *ᵥ x) v = ∑ i, x (G.rot (v, i)).1 := by
-  simp only [mulVec, dotProduct, adjMatrix]
-  rw [← Finset.sum_fiberwise' Finset.univ (fun i => (G.rot (v, i)).1) x]
-  refine Finset.sum_congr rfl fun w _ => ?_
-  rw [Finset.sum_const, nsmul_eq_mul]
 
 /-- **Every rotation map gives an `(N, D, 1)`-graph.** The normalised adjacency matrix of a
 regular multigraph has norm at most `1`: `‖A x‖ ≤ |L| ‖x‖` for every `x`, by the Cauchy-Schwarz

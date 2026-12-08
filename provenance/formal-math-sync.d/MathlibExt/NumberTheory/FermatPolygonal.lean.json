@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/FermatPolygonal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ea48b9d934b42ea95b997357b4693abfdc5e85ff5c268eed7a72d69597d46c7f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "355ca12f2e4b0d8a98ab025c51311fc7dfd973ce8934d2197705f4664e2e9a7f"}
+  ]
+}

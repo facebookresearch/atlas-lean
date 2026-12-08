@@ -23,11 +23,9 @@ Chapter 11 (the multiprocessor-task model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.UnitMultiprocessorTaskJobShopMakespanWanted
+public import CSLibExt.Complexity.NPComplete.UnitMultiprocessorTaskJobShopReleaseWeightedDefs
 
 @[expose] public section
 
@@ -56,7 +54,7 @@ that is the special case in which every task requires a single processor and con
 a job require different processors. Membership in NP: the start times are a certificate.
 
 The instance, tasks, well-formedness and schedules are those of
-`UnitMultiprocessorTaskJobShopMakespanWanted` (`JMPT2|p_ij = 1|C_max`): the instance
+`UnitMultiprocessorTaskJobShopMakespanDefs` (`JMPT2|p_ij = 1|C_max`): the instance
 `UnitMultiPurposeJobShopInstance` (the number `m` of processors, the jobs as lists of their tasks,
 each task given by the list of processors it requires, and in the last place the bound `K`), its
 `WellFormed` (`m = 2`, every job has a task, every processor set is nonempty and lies in
@@ -69,54 +67,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: a `JMPT2|p_ij = 1|C_max` instance (`m`, the jobs, and the bound `K`, here on the
-total weighted completion time) and the pairs `(r_j, w_j)` of release dates and weights, one per
-job. -/
-abbrev UnitMultiprocessorTaskJobShopReleaseWeightedInstance :=
-  UnitMultiPurposeJobShopInstance × List (ℕ × ℕ)
+/-- **MULTIPROCESSOR-TASK JOB SHOP `JMPT2|r_i;p_ij=1|Σw_iC_i` belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitMultiprocessorTaskJobShopReleaseWeighted_mem_NP :
+    unitMultiprocessorTaskJobShopReleaseWeightedDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: a well-formed `JMPT2|p_ij = 1|C_max` instance (`m = 2`,
-every job nonempty, every processor set nonempty in `{1, 2}`), and one pair `(r_j, w_j)` per
-job. -/
-def WellFormed (i : UnitMultiprocessorTaskJobShopReleaseWeightedInstance) : Prop :=
-  UnitMultiprocessorTaskJobShopMakespan.WellFormed i.1 ∧ i.2.length = i.1.2.1.length
+/-- **SAT reduces to MULTIPROCESSOR-TASK JOB SHOP `JMPT2|r_i;p_ij=1|Σw_iC_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Some unit-time multiprocessor-task job-shop schedule starts the first task of every job no
-earlier than its release date `r_j` and has `∑_j w_j C_j ≤ K`, where `C j` is the completion
-time of the last task of job `j`. -/
-def UnitMultiprocessorTaskJobShopReleaseWeightedFeasible
-    (i : UnitMultiprocessorTaskJobShopReleaseWeightedInstance) : Prop :=
-  ∃ σ : Operation i.1 → ℕ, IsUnitMPTSchedule i.1 σ ∧
-    (∀ j (k : Fin (i.1.2.1.get j).length), k.1 = 0 → (i.2.getD j (0, 0)).1 ≤ σ ⟨j, k⟩) ∧
-    ∃ C : Fin i.1.2.1.length → ℕ,
-      (∀ j (k : Fin (i.1.2.1.get j).length), k.1 + 1 = (i.1.2.1.get j).length →
-        C j = σ ⟨j, k⟩ + 1) ∧
-      ∑ j : Fin i.1.2.1.length, (i.2.getD j (0, 0)).2 * C j ≤ i.1.2.2
-
-open Classical in
-/-- MULTIPROCESSOR-TASK JOB SHOP `JMPT2|r_i;p_ij=1|Σw_iC_i` as a decision problem over
-bitstrings. -/
-noncomputable def unitMultiprocessorTaskJobShopReleaseWeightedDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitMultiprocessorTaskJobShopReleaseWeightedInstance) x with
-  | some i => decide (WellFormed i ∧ UnitMultiprocessorTaskJobShopReleaseWeightedFeasible i)
-  | none => false
-
-/-- **MULTIPROCESSOR-TASK JOB SHOP `JMPT2|r_i;p_ij=1|Σw_iC_i` is NP-complete.** Source: Timkovsky
-(1998); Brucker and Knust, scheduling classification, class `mpt_shop`; Brucker (2007),
-Chapter 11. -/
-public theorem_wanted unitMultiprocessorTaskJobShopReleaseWeighted_npComplete :
-    unitMultiprocessorTaskJobShopReleaseWeightedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitMultiprocessorTaskJobShopReleaseWeightedDec
+For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust, scheduling
+classification, class `mpt_shop`; Brucker (2007), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_unitMultiprocessorTaskJobShopReleaseWeighted :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitMultiprocessorTaskJobShopReleaseWeightedDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitMultiprocessorTaskJobShopReleaseWeighted

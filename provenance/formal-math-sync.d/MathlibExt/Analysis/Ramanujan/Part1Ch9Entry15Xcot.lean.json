@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry15Xcot.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d95955e5fcc79d8ee79d5ca55c21095458b5a6ab3c66f63f64435e4d4502aa17", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "b92c5d03fca171fc7accce42750da56065f54aff", "upstream_sha256": "0645c6449ab06d9d51f0270700b28d983cdb697ef359f00fa973f4fbba425a19"}
+  ]
+}

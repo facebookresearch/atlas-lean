@@ -163,18 +163,8 @@ theorem hpRo_arc {φ : CNF} {i l v : ℕ} {b : Bool} (hl : l ≤ 3 * φ.length)
     (l < 3 * φ.length ∧ v = hpRo φ.length i b (l + 1)) ∨
       (0 < l ∧ v = hpRo φ.length i b (l - 1)) ∨
       ((l = 0 ∨ l = 3 * φ.length) ∧ v = hpT φ.length (i + 1)) := by
-  cases b
-  · simp only [hpRo, Bool.false_eq_true, ite_false] at h ⊢
-    rcases hamEdges_from_hpR h (by omega) with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, -⟩
-    · exact .inr (.inl ⟨by omega, h2.trans (congrArg (hpR _ _) (by omega))⟩)
-    · exact .inl ⟨by omega, h2.trans (congrArg (hpR _ _) (by omega))⟩
-    · exact .inr (.inr ⟨by omega, h2⟩)
-    · omega
-  · rcases hamEdges_from_hpR h hl with h1 | h1 | h1 | ⟨h1, -⟩
-    · exact .inl h1
-    · exact .inr (.inl h1)
-    · exact .inr (.inr h1)
-    · omega
+  have h := hamEdges_from_hpR h (by split <;> omega)
+  cases b <;> simp [hpRo, hpR] at h ⊢ <;> omega
 
 /-- **In-neighbours of a row vertex outside the clause vertices.** Let $\varphi$ be a CNF formula
 with $m$ clauses. In Sipser's HAMPATH graph for $\varphi$, clause $j$ is vertex $j < m$, the top of
@@ -188,18 +178,8 @@ theorem arc_hpRo {φ : CNF} {i l u : ℕ} {b : Bool} (hl : l ≤ 3 * φ.length)
     (0 < l ∧ u = hpRo φ.length i b (l - 1)) ∨
       (l < 3 * φ.length ∧ u = hpRo φ.length i b (l + 1)) ∨
       ((l = 0 ∨ l = 3 * φ.length) ∧ u = hpT φ.length i) := by
-  cases b
-  · simp only [hpRo, Bool.false_eq_true, ite_false] at h ⊢
-    rcases hamEdges_to_hpR h (by omega) with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, -⟩
-    · exact .inl ⟨by omega, h2.trans (congrArg (hpR _ _) (by omega))⟩
-    · exact .inr (.inl ⟨by omega, h2.trans (congrArg (hpR _ _) (by omega))⟩)
-    · exact .inr (.inr ⟨by omega, h2⟩)
-    · omega
-  · rcases hamEdges_to_hpR h hl with h1 | h1 | h1 | ⟨h1, -⟩
-    · exact .inr (.inl h1)
-    · exact .inl h1
-    · exact .inr (.inr h1)
-    · omega
+  have h := hamEdges_to_hpR h (by split <;> omega)
+  cases b <;> simp [hpRo, hpR] at h ⊢ <;> omega
 
 /-! ### Lists
 
@@ -517,6 +497,20 @@ theorem exists_top_succ {i : ℕ} (hi : i < (hamVars φ).length) (hd : DetoursNo
   · exact ⟨true, by simpa [hpRo] using hw⟩
   · exact ⟨false, by simpa [hpRo] using hw⟩
 
+/-- **A detour cannot step against a row run.** Let $\varphi$ be a CNF formula with $m$ clauses
+and $k$ distinct variables, and let $t_n = m + n(3m + 2)$ be the top of diamond $n$. Let $p$ be a
+Hamiltonian path from $t_0$ to $t_k$ in Sipser's digraph for $\varphi$ on the vertices
+$0, \dots, t_k$ whose clause detours are normal, and let $q$ be $p$ with the clause vertices
+$0, \dots, m - 1$ deleted. Let $i < k$, and let $r_l$ be the $l$-th vertex of row $i$ counted
+from one of its ends, as in `row_run`. If $t_i$ is immediately followed by $r_0$ in $q$, then for
+every $l < 3m$ and every $j < m$ the vertices $r_{l+1}, j, r_l$ do not occur consecutively in $p$. -/
+private theorem not_detour_against_run {i j : ℕ} {b : Bool} (hi : i < (hamVars φ).length)
+    (hd : DetoursNormal φ p) (h0 : [hpT φ.length i, hpRo φ.length i b 0] <:+: dropClauses φ p)
+    (l : ℕ) (hl : l < 3 * φ.length) (hj : j < φ.length)
+    (hdet : [hpRo φ.length i b (l + 1), j, hpRo φ.length i b l] <:+: p) : False :=
+  not_pair_infix_swap (h.1.filter _) (row_run h hi hd h0 l hl)
+    (infix_dropClauses hdet hj (le_hpRo _ _ _ _) (le_hpRo _ _ _ _))
+
 end Contract
 
 /-! ### The assignment -/
@@ -544,7 +538,6 @@ theorem cnfSat_of_isHamPath {φ : CNF} {p : List ℕ}
       (hpT φ.length 0) (hpT φ.length (hamVars φ).length) p)
     (hd : DetoursNormal φ p) : CNFSat φ := by
   classical
-  have hnd : (dropClauses φ p).Nodup := h.1.filter _
   refine ⟨fun x => decide ([hpT φ.length ((hamVars φ).idxOf x),
     hpR φ.length ((hamVars φ).idxOf x) 0] <:+: dropClauses φ p), ?_⟩
   intro C hC
@@ -558,12 +551,12 @@ theorem cnfSat_of_isHamPath {φ : CNF} {p : List ℕ}
       rw [idxOf_getD_hamVars hi, decide_eq_true_iff]
       obtain ⟨b, hb⟩ := exists_top_succ h hi hd
       cases b
-      · have hrun := row_run h hi hd hb (3 * φ.length - (3 * j + 2)) (by omega)
-        simp only [hpRo, Bool.false_eq_true, ite_false] at hrun
-        rw [show 3 * φ.length - (3 * φ.length - (3 * j + 2)) = 3 * j + 2 by omega,
-          show 3 * φ.length - (3 * φ.length - (3 * j + 2) + 1) = 3 * j + 1 by omega] at hrun
-        exact (not_pair_infix_swap hnd (infix_dropClauses h1 hj (le_hpR _ _ _) (le_hpR _ _ _))
-          hrun).elim
+      · refine (not_detour_against_run h hi hd hb (3 * φ.length - (3 * j + 2)) (by omega) hj
+          ?_).elim
+        simp only [hpRo, Bool.false_eq_true, ite_false]
+        rw [show 3 * φ.length - (3 * φ.length - (3 * j + 2) + 1) = 3 * j + 1 by omega,
+          show 3 * φ.length - (3 * φ.length - (3 * j + 2)) = 3 * j + 2 by omega]
+        exact h1
       · simpa [hpRo] using hb
     · omega
   · have harc := hamEdges_of_infix h (pair_infix_of_triple h1).1
@@ -574,8 +567,7 @@ theorem cnfSat_of_isHamPath {φ : CNF} {p : List ℕ}
       beta_reduce
       rw [idxOf_getD_hamVars hi, decide_eq_false_iff_not]
       intro hb
-      have hrun := row_run (b := true) h hi hd (by simpa [hpRo] using hb) (3 * j + 1) (by omega)
-      simp only [hpRo, ite_true] at hrun
-      exact not_pair_infix_swap hnd hrun (infix_dropClauses h1 hj (le_hpR _ _ _) (le_hpR _ _ _))
+      exact not_detour_against_run h hi hd (b := true) (by simpa [hpRo] using hb) (3 * j + 1)
+        (by omega) hj h1
 
 end Cslib.Complexity.Karp
