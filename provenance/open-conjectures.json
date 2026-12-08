@@ -37,7 +37,7 @@
     },
     {
       "path": "OpenConjectures/Combinatorics/CernyResetWordBound/Statement.lean",
-      "imported_sha256": "c8b877dff81e50783bf25c6064f3b2d283e2c5ae3f8123765a8178a9ae36d5c6",
+      "imported_sha256": "9f7ec03bea071f785c066330b1ccf442bed3d85dc97b6dae2fa245eb359af63a",
       "statements": [
         "OpenConjectures.Combinatorics.CernyResetWordBound.conjecture"
       ],

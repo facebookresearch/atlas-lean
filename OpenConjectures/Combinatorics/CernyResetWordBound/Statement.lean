@@ -64,7 +64,8 @@ def IsSynchronizingWord {alpha sigma : Type*} (M : DFA alpha sigma) (w : List al
 def IsSynchronizing {alpha sigma : Type*} (M : DFA alpha sigma) : Prop :=
   ∃ w : List alpha, IsSynchronizingWord M w
 
-/-- A synchronizing finite complete automaton has a reset word of length at most (n−1)². -/
+/-- The Černý conjecture: for finite types of letters and states, every synchronizing DFA with n
+states has a reset word of length at most (n − 1)². -/
 def conjecture : Prop :=
   ∀ {alpha sigma : Type*} [Fintype alpha] [Fintype sigma] (M : DFA alpha sigma),
     IsSynchronizing M →
