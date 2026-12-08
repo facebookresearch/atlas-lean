@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.CompactElementsClosedKourovka9Problem48Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.48 (I. V.
-Protasov). UnsolvedMath record UM-00700581 (`KOU-9.48`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00700581 (`KOU-9.48`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Locally compact groups are Hausdorff topological groups; for them null-dimensional is the same as
 totally disconnected. An element `g` is compact (periodic) if the closure of `⟨g⟩` is compact.
