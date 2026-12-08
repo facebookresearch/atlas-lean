@@ -1,4 +1,4 @@
 # Is Response Regular
 
-Regularity of a response function on nonnegative concentrations, with continuous
-   differentiability required only at positive concentrations.
+A response function `f` is regular when it is continuous on `[0, ∞)` and continuously
+differentiable on `(0, ∞)`.
