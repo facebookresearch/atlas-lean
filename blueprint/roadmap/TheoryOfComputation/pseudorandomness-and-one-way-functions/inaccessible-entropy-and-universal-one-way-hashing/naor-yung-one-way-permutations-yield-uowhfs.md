@@ -9,7 +9,7 @@ Given a target $x$ and a challenge $y = f(z)$, the reduction chooses the key so 
 ## Depends on
 
 - [One-way permutation families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-permutation.md)
-- [Target collision resistance](../../../ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
+- [Target collision resistance](../../../ComputerScience/cryptography/idealized-models-and-hardness-assumptions/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
 
 ## Sources
 

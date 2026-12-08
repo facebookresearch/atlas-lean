@@ -10,7 +10,7 @@ where $\approx_\varepsilon$ denotes statistical distance at most $\varepsilon$ a
 
 ## Depends on
 
-- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 - [Leftover hash lemma as a strong extractor](../derandomization/leftover-hash-lemma-as-a-strong-extractor.md)
 
 ## Sources

@@ -8,7 +8,7 @@ Every reduction in Holenstein's construction maps an adversary with advice to an
 
 ## Depends on
 
-- [Security against adversaries with advice (nonuniform security)](../../../ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/security-against-adversaries-with-advice.md)
+- [Security against adversaries with advice (nonuniform security)](../../../ComputerScience/cryptography/security-games-and-reductions/computational-indistinguishability-of-ensembles/security-against-adversaries-with-advice.md)
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
 - [Pseudorandom generators against circuits](../derandomization/pseudorandom-generators-against-circuits.md)
 

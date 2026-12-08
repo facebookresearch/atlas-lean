@@ -17,7 +17,7 @@ The following two clauses are derived here and are not stated in the cited sourc
 ## Proof depends on
 
 - [The uniform law minimizes the probability of a repeat among i.i.d. samples](uniform-law-minimizes-collisions.md)
-- [Birthday lower bound, exponential form](../../../ComputerScience/cryptography/hash-functions/birthday-bound/one-sub-exp-le-collision-prob.md)
+- [Birthday lower bound, exponential form](../../../ComputerScience/cryptography/hash-functions-and-random-oracles/birthday-bound/one-sub-exp-le-collision-prob.md)
 
 ## Sources
 

@@ -9,13 +9,13 @@ One-way functions give pseudorandom generators (Håstad–Impagliazzo–Levin–
 ## Depends on
 
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
-- [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-functions/prfsecure.md)
+- [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-functions/prfsecure.md)
 
 ## Proof depends on
 
-- [Pseudorandom generators exist if and only if one-way functions exist](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/pseudorandom-generators-exist-if-and-only-if.md)
+- [Pseudorandom generators exist if and only if one-way functions exist](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/pseudorandom-generators-exist-if-and-only-if.md)
 - [Stretch amplification of a one-bit pseudorandom generator](prg-stretch-amplification.md)
-- [The GGM construction: pseudorandom generators give pseudorandom functions](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-functions/the-ggm-construction-pseudorandom-generators.md)
+- [The GGM construction: pseudorandom generators give pseudorandom functions](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-functions/the-ggm-construction-pseudorandom-generators.md)
 
 ## Sources
 

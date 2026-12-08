@@ -13,8 +13,8 @@ Otherwise run a boosting loop: maintain multiplicative soft weights, at each rou
 
 ## Proof depends on
 
-- [Next-bit predictors and distinguishers: exact transfer and the positional sum bound](../../../ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/predictor-distinguisher-correspondence.md)
-- [Selecting the best candidate by repeated trials](../../../ComputerScience/cryptography/security-games/probabilistic-oracle-programs/selecting-the-best-candidate-by-trials.md)
+- [Next-bit predictors and distinguishers: exact transfer and the positional sum bound](../../../ComputerScience/cryptography/security-games-and-reductions/computational-indistinguishability-of-ensembles/predictor-distinguisher-correspondence.md)
+- [Selecting the best candidate by repeated trials](../../../ComputerScience/cryptography/security-games-and-reductions/probabilistic-oracle-programs/part-03/selecting-the-best-candidate-by-trials.md)
 
 ## Sources
 

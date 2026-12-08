@@ -8,12 +8,12 @@ Hybrid $H_i$ outputs $i$ uniform bits followed by the emitted bits of the iterat
 
 ## Depends on
 
-- [Asymptotic PRG security relative to a class of distinguishers](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/prgsecure.md)
+- [Asymptotic PRG security relative to a class of distinguishers](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/prgsecure.md)
 
 ## Proof depends on
 
-- [Hybrid argument](../../../ComputerScience/cryptography/security-games/games-and-advantages/advantage-le-sum.md)
-- [Sequential and parallel composition of pseudorandom generators](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/sequential-and-parallel-composition-of.md)
+- [Hybrid argument](../../../ComputerScience/cryptography/security-games-and-reductions/games-and-advantages/advantage-le-sum.md)
+- [Sequential and parallel composition of pseudorandom generators](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/sequential-and-parallel-composition-of.md)
 
 ## Sources
 

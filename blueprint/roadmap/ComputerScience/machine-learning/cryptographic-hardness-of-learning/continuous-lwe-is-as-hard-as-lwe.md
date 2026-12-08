@@ -28,13 +28,13 @@ A good expansion adds pages for:
 ## Depends on
 
 - [Continuous learning with errors (CLWE)](continuous-lwe.md)
-- [Learning with errors](../../cryptography/public-key/hardness-assumptions/learning-with-errors.md)
-- [Distinguishing advantage](../../cryptography/security-games/games-and-advantages/advantage.md)
-- [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](../../cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/discrete-gaussian-on-a-lattice.md)
+- [Learning with errors](../../cryptography/lattice-post-quantum-and-advanced-encryption/hardness-assumptions/learning-with-errors.md)
+- [Distinguishing advantage](../../cryptography/security-games-and-reductions/games-and-advantages/advantage.md)
+- [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](../../cryptography/lattice-post-quantum-and-advanced-encryption/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/discrete-gaussian-on-a-lattice.md)
 
 ## Proof depends on
 
-- [LWE with a prescribed secret distribution](../../cryptography/public-key/lattice-and-code-based-cryptography/small-and-sparse-secret-lwe/lwe-with-a-secret-distribution.md)
+- [LWE with a prescribed secret distribution](../../cryptography/lattice-post-quantum-and-advanced-encryption/lattice-and-code-based-cryptography/small-and-sparse-secret-lwe/lwe-with-a-secret-distribution.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ Every $\mathsf{NISZK}$ proof is an honest-verifier $\mathsf{SZK}$ proof (the ver
 ## Depends on
 
 - [Promise-SZK and HVSZK: statistical zero-knowledge proofs for promise problems](promise-szk-and-hvszk.md)
-- [Zero-knowledge interactive proofs](../../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Zero-knowledge interactive proofs](../../../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 
 ## Sources
 

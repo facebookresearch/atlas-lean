@@ -7,7 +7,7 @@ $$
 $$
 
 by the triangle inequality $|z - m'| \le |z - m| + |m - m'|$. This pointwise ratio bound is the whole
-privacy proof of the [Laplace mechanism](../../../../ComputerScience/cryptography/laplace-and-exponential-mechanisms/README.md).
+privacy proof of the [Laplace mechanism](../../../../ComputerScience/security-and-privacy/differential-privacy-and-private-ml/laplace-and-exponential-mechanisms/README.md).
 
 ## Sources
 

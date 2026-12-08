@@ -27,11 +27,11 @@ The approximate-privacy transformation is a propose-test-release construction ar
 ## Depends on
 
 - [Private PAC learners and their sample complexity](private-pac-learner.md)
-- [Differential privacy](../../../../../cryptography/differential-privacy/differentially-private.md)
+- [Differential privacy](../../../../../security-and-privacy/differential-privacy-and-private-ml/differential-privacy/differentially-private.md)
 
 ## Proof depends on
 
-- [The exponential mechanism is differentially private](../../../../../cryptography/laplace-and-exponential-mechanisms/exp-mechanism-differentially-private.md)
+- [The exponential mechanism is differentially private](../../../../../security-and-privacy/differential-privacy-and-private-ml/laplace-and-exponential-mechanisms/exp-mechanism-differentially-private.md)
 
 ## Sources
 

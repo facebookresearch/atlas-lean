@@ -7,7 +7,7 @@ $$\Pr_{x \leftarrow \{0,1\}^n,\ \text{coins}}\bigl[H(x) \ne K^t(x)\bigr] \ge \fr
 ## Depends on
 
 - [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
-- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
+- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games-and-reductions/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
 
 ## Sources
 

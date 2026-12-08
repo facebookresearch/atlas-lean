@@ -8,8 +8,8 @@ Separately, the explicit lower bounds of Alon, Livni, Malliaris and Moran (Theor
 
 ## Depends on
 
-- [Differential privacy](../../../../../cryptography/differential-privacy/differentially-private.md)
-- [Neighbouring row databases](../../../../../cryptography/differential-privacy/hamming-adj.md)
+- [Differential privacy](../../../../../security-and-privacy/differential-privacy-and-private-ml/differential-privacy/differentially-private.md)
+- [Neighbouring row databases](../../../../../security-and-privacy/differential-privacy-and-private-ml/differential-privacy/hamming-adj.md)
 - [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Sources

@@ -22,7 +22,7 @@ The companion bound follows from Minkowski's convex body theorem, which needs st
 
 ## Depends on
 
-- [Shortest vector, independent vectors and guaranteed distance decoding problems](../../../cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/svp-sivp-givp-and-gdd.md)
+- [Shortest vector, independent vectors and guaranteed distance decoding problems](../../../cryptography/lattice-post-quantum-and-advanced-encryption/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/svp-sivp-givp-and-gdd.md)
 
 ## Proof depends on
 

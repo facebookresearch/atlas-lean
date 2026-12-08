@@ -4,8 +4,8 @@ An interactive proof system $(P,V)$ for a promise problem $\Pi=(\Pi_{\mathrm{yes
 
 ## Depends on
 
-- [Zero-knowledge interactive proofs](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
-- [Statistical honest-verifier zero knowledge](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-proofs/stat-hvzk.md)
+- [Zero-knowledge interactive proofs](../../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Statistical honest-verifier zero knowledge](../../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/zero-knowledge-proofs/stat-hvzk.md)
 
 ## Sources
 

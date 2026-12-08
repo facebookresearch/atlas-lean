@@ -26,13 +26,13 @@ A good expansion adds pages for:
 
 - [Continuous learning with errors (CLWE)](continuous-lwe.md)
 - [Homogeneous continuous learning with errors (hCLWE)](homogeneous-continuous-lwe.md)
-- [Approximate lattice problems GapSVP and SIVP](../../cryptography/public-key/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/gapsvp-and-sivp.md)
-- [Discrete Gaussian sampling problem](../../cryptography/public-key/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/discrete-gaussian-sampling-problem.md)
-- [Smoothing parameter of a lattice](../../cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/smoothing-parameter.md)
+- [Approximate lattice problems GapSVP and SIVP](../../cryptography/lattice-post-quantum-and-advanced-encryption/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/gapsvp-and-sivp.md)
+- [Discrete Gaussian sampling problem](../../cryptography/lattice-post-quantum-and-advanced-encryption/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/discrete-gaussian-sampling-problem.md)
+- [Smoothing parameter of a lattice](../../cryptography/lattice-post-quantum-and-advanced-encryption/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/smoothing-parameter.md)
 
 ## Proof depends on
 
-- [Quantum step of Regev's reduction: narrower Gaussian samples from a BDD solver](../../cryptography/public-key/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/regev-quantum-step.md)
+- [Quantum step of Regev's reduction: narrower Gaussian samples from a BDD solver](../../cryptography/lattice-post-quantum-and-advanced-encryption/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/regev-quantum-step.md)
 
 ## Sources
 

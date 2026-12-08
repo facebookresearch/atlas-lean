@@ -18,12 +18,12 @@ the length-$n$ discrete Fourier transform over $\mathbb{Z}_p$, with the primitiv
 
 ## Depends on
 
-- [The negacyclic ring $\mathbb{Z}_q[X]/(X^n+1)$](../../../cryptography/public-key/lattice-and-code-based-cryptography/lattice-problems/negacyclic-ring.md)
+- [The negacyclic ring $\mathbb{Z}_q[X]/(X^n+1)$](../../../cryptography/lattice-post-quantum-and-advanced-encryption/lattice-and-code-based-cryptography/lattice-problems/negacyclic-ring.md)
 - [Radix-two fast Fourier transform](../fast-fourier-transform/fft.md)
 
 ## Proof depends on
 
-- [CRT packing of plaintext slots](../../../cryptography/public-key/homomorphic-encryption/leveled-packed-fhe-bgv-and-bfv/crt-plaintext-slots.md)
+- [CRT packing of plaintext slots](../../../cryptography/lattice-post-quantum-and-advanced-encryption/homomorphic-encryption/leveled-packed-fhe-bgv-and-bfv/crt-plaintext-slots.md)
 
 ## Expansion
 

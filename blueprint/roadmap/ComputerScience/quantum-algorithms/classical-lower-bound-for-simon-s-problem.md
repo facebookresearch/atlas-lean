@@ -12,8 +12,8 @@ not ordinary operations or coherent quantum queries.
 
 ## Depends on
 
-- [Adaptive oracle algorithms](../cryptography/security-games/oracle-algorithms/oracle-comp.md)
-- [Query bound](../cryptography/security-games/oracle-algorithms/is-query-bounded.md)
+- [Adaptive oracle algorithms](../cryptography/security-games-and-reductions/oracle-algorithms/oracle-comp.md)
+- [Query bound](../cryptography/security-games-and-reductions/oracle-algorithms/is-query-bounded.md)
 
 ## Sources
 

@@ -16,12 +16,12 @@ The probability of distinctness is the sum, over injective $k$-tuples, of produc
 
 Statement prerequisites:
 
-- [The exact collision probability](../../../ComputerScience/cryptography/hash-functions/birthday-bound/collision-prob-eq.md)
+- [The exact collision probability](../../../ComputerScience/cryptography/hash-functions-and-random-oracles/birthday-bound/collision-prob-eq.md)
 - [Uniform distribution on a finite type](../../distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
 
 Proof prerequisites:
 
-- [The exact collision probability](../../../ComputerScience/cryptography/hash-functions/birthday-bound/collision-prob-eq.md)
+- [The exact collision probability](../../../ComputerScience/cryptography/hash-functions-and-random-oracles/birthday-bound/collision-prob-eq.md)
 
 ## Sources
 

@@ -9,7 +9,7 @@ Start from the inaccessible-entropy function of the one-way function, amplify th
 ## Depends on
 
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
-- [Target collision resistance](../../../ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
+- [Target collision resistance](../../../ComputerScience/cryptography/idealized-models-and-hardness-assumptions/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
 - [Collision finders and accessible average max-entropy](accessible-average-max-entropy.md)
 
 ## Proof depends on

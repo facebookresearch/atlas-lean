@@ -9,13 +9,13 @@ To answer a query $g$ with values in $[-b, b]$ locally, each individual reports 
 ## Depends on
 
 - [Private PAC learners and their sample complexity](private-pac-learner.md)
-- [Differential privacy](../../../../../cryptography/differential-privacy/differentially-private.md)
+- [Differential privacy](../../../../../security-and-privacy/differential-privacy-and-private-ml/differential-privacy/differentially-private.md)
 - [Statistical query model with tolerance and the SQ dimension](../../../statistical-query-dimension/statistical-query-dimension.md)
 
 ## Proof depends on
 
 - [Parities are not learnable from statistical queries](../../../statistical-query-dimension/parities-not-sq-learnable.md)
-- [The Laplace mechanism is differentially private](../../../../../cryptography/laplace-and-exponential-mechanisms/laplace-mechanism-differentially-private.md)
+- [The Laplace mechanism is differentially private](../../../../../security-and-privacy/differential-privacy-and-private-ml/laplace-and-exponential-mechanisms/laplace-mechanism-differentially-private.md)
 
 ## Sources
 

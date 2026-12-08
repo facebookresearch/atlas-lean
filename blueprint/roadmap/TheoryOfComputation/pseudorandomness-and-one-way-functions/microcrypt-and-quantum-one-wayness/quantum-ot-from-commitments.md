@@ -12,7 +12,7 @@ The receiver measures BB84 qubits sent by the sender, commits to bases and outco
 
 ## Proof depends on
 
-- [Leftover hash lemma](../../../ComputerScience/cryptography/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
 
 ## Sources
 

@@ -14,7 +14,7 @@ This is Allender, Buhrman, Koucký, van Melkebeek and Ronneburger's Theorem 45, 
 
 ## Proof depends on
 
-- [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-functions/prfsecure.md)
+- [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-functions/prfsecure.md)
 - [One-way functions imply adaptively secure pseudorandom functions](../hard-core-predicates-and-stretch/one-way-functions-imply-pseudorandom-functions.md)
 
 ## Sources

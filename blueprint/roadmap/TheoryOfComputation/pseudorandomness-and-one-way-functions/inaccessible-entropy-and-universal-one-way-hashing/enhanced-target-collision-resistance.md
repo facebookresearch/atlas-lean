@@ -4,7 +4,7 @@ A keyed hash family $H$ is *enhanced target collision resistant* if every probab
 
 ## Depends on
 
-- [Target collision resistance](../../../ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
+- [Target collision resistance](../../../ComputerScience/cryptography/idealized-models-and-hardness-assumptions/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
 
 ## Sources
 

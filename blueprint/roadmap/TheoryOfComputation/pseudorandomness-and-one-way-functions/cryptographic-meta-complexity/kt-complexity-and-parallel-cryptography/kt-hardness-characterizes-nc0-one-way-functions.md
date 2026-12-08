@@ -27,7 +27,7 @@ Since one-way functions in $\oplus\mathsf{L}$ yield one-way functions in DLOGTIM
 ## Proof depends on
 
 - [Conditionally entropy-preserving pseudorandom generators from one-way functions](../../meta-complexity-and-one-way-functions/conditionally-entropy-preserving-prgs.md)
-- [Degree-3 decomposable randomized encodings of log-depth computations](../../../../ComputerScience/cryptography/public-key/obfuscation-and-witness-encryption/compact-functional-encryption-to-obfuscation/nc0-randomized-encoding.md)
+- [Degree-3 decomposable randomized encodings of log-depth computations](../../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/obfuscation-and-witness-encryption/compact-functional-encryption-to-obfuscation/nc0-randomized-encoding.md)
 - [Yao's amplification: weak one-way functions yield strong one-way functions](../../one-way-function-transformations/yao-weak-to-strong-amplification.md)
 
 ## Sources

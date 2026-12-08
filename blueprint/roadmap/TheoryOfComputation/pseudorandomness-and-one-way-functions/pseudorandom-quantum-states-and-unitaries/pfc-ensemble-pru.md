@@ -9,7 +9,7 @@ First show non-adaptive security: after the Clifford twirl, $t$ parallel copies 
 ## Depends on
 
 - [Pseudorandom unitaries](pseudorandom-unitaries.md)
-- [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-functions/prfsecure.md)
+- [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-functions/prfsecure.md)
 
 ## Proof depends on
 

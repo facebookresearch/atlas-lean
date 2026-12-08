@@ -9,7 +9,7 @@ Construct an oracle encoding a function that requires quantum advantage (a Forre
 ## Depends on
 
 - [One-way functions exist](../impagliazzo-s-five-worlds/owfexists.md)
-- [Black-box constructions and oracle separations](../../../ComputerScience/cryptography/public-key/hardness-assumptions/black-box-constructions-and-oracle-separations.md)
+- [Black-box constructions and oracle separations](../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/hardness-assumptions/black-box-constructions-and-oracle-separations.md)
 
 ## Proof depends on
 

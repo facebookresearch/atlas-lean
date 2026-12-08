@@ -14,11 +14,11 @@ Fix $s$ and let $q(t) \in [0,1]$ be the second stage's success probability on ch
 
 ## Depends on
 
-- [The rewinding lemma](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-arguments/the-rewinding-lemma.md)
+- [The rewinding lemma](../../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/zero-knowledge-and-arguments/the-rewinding-lemma.md)
 
 ## Proof depends on
 
-- [The rewinding lemma](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-arguments/the-rewinding-lemma.md)
+- [The rewinding lemma](../../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/zero-knowledge-and-arguments/the-rewinding-lemma.md)
 
 ## Sources
 

@@ -14,7 +14,7 @@ machines in polynomial space.
 
 ## Background
 
-- [Zero-knowledge proofs](../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-proofs/README.md):
+- [Zero-knowledge proofs](../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/zero-knowledge-proofs/README.md):
   interactive proofs were introduced by Goldwasser, Micali and Rackoff together with zero knowledge;
   the graph-isomorphism protocol there is a three-message example.
 - [Goldwasser–Sipser theorem](goldwasser-sipser-theorem/README.md): private and public coins give

@@ -5,7 +5,7 @@ Let $f$ be a function on bit strings and $t(n)$ a polynomial. In the *repeated i
 ## Depends on
 
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
-- [Inversion experiment](../../../ComputerScience/cryptography/security-games/asymptotic-security/invert-game.md)
+- [Inversion experiment](../../../ComputerScience/cryptography/security-games-and-reductions/asymptotic-security/invert-game.md)
 
 ## Sources
 

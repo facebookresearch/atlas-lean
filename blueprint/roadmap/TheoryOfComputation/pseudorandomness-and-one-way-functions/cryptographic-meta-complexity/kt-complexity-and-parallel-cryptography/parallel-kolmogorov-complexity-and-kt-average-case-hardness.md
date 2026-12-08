@@ -23,7 +23,7 @@ Random access is what allows sublinear decoding time: a description much shorter
 ## Depends on
 
 - [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
-- [Probabilistic polynomial-time Turing machines](../../../../ComputerScience/cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
+- [Probabilistic polynomial-time Turing machines](../../../../ComputerScience/cryptography/security-games-and-reductions/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
 
 ## Proof depends on
 

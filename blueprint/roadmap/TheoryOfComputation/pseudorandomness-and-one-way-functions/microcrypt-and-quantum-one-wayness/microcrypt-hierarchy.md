@@ -14,7 +14,7 @@ Each forward implication is one of the constructions above: PFC-based PRUs from 
 - [Quantum bit commitments in canonical form](quantum-bit-commitments.md)
 - [Pseudorandom unitaries](../pseudorandom-quantum-states-and-unitaries/pseudorandom-unitaries.md)
 - [Pseudorandom quantum state generators](../pseudorandom-quantum-states-and-unitaries/pseudorandom-quantum-states.md)
-- [Black-box constructions and oracle separations](../../../ComputerScience/cryptography/public-key/hardness-assumptions/black-box-constructions-and-oracle-separations.md)
+- [Black-box constructions and oracle separations](../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/hardness-assumptions/black-box-constructions-and-oracle-separations.md)
 - [QMA for promise problems](../../randomized-and-quantum-complexity/local-hamiltonian-problem/qmapromise.md)
 
 ## Proof depends on

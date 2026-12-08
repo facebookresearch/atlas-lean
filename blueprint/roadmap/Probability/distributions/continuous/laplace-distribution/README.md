@@ -21,4 +21,4 @@ For $b > 0$ the Laplace law is a symmetric, two-sided exponential law around $m$
 
 ## Related topics
 
-- [Laplace and exponential mechanisms](../../../../ComputerScience/cryptography/laplace-and-exponential-mechanisms/README.md): the Laplace mechanism of differential privacy adds Laplace noise calibrated to the sensitivity of a query.
+- [Laplace and exponential mechanisms](../../../../ComputerScience/security-and-privacy/differential-privacy-and-private-ml/laplace-and-exponential-mechanisms/README.md): the Laplace mechanism of differential privacy adds Laplace noise calibrated to the sensitivity of a query.

@@ -8,14 +8,14 @@ Build the generator from the inaccessible-information structure of the one-way f
 
 ## Depends on
 
-- [Asymptotic PRG security relative to a class of distinguishers](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/prgsecure.md)
+- [Asymptotic PRG security relative to a class of distinguishers](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/prgsecure.md)
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
 - [Shannon entropy](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
 
 ## Proof depends on
 
 - [Goldreich–Levin for arbitrary one-way functions](../hard-core-predicates-and-stretch/goldreich-levin-for-arbitrary-one-way-functions.md)
-- [Leftover hash lemma](../../../ComputerScience/cryptography/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
 
 ## Sources
 

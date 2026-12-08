@@ -1,0 +1,16 @@
+# Part 4 of 4
+
+- [Sigma Index](sigma-index.md)
+- [Sigma Perm apply](sigma-perm-apply.md)
+- [Sigma Perm](sigma-perm.md)
+- [Slot Count of factorization](slot-count-of-factorization.md)
+- [Slot Factor nat Degree](slot-factor-nat-degree.md)
+- [Slot Rotation pow apply](slot-rotation-pow-apply.md)
+- [Slot Rotation](slot-rotation.md)
+- [Sqrt rotation bound](sqrt-rotation-bound.md)
+- [Sqrt rotation minimal](sqrt-rotation-minimal.md)
+- [Summand apply](summand-apply.md)
+- [Summand Bilinear](summand-bilinear.md)
+- [Tau Index](tau-index.md)
+- [Tau Perm apply](tau-perm-apply.md)
+- [Tau Perm](tau-perm.md)

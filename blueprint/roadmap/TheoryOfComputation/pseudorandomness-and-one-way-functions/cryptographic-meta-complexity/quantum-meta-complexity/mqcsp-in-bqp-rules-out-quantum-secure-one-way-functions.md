@@ -17,7 +17,7 @@ From a quantum-secure one-way function $f$ build a quantum-secure PRG $G_f$ (the
 
 - [The Minimum Quantum Circuit Size Problem MQCSP](minimum-quantum-circuit-size-problem.md)
 - [State and unitary minimum circuit size problems SMCSP and UMCSP](state-and-unitary-minimum-circuit-size-problems.md)
-- [Indistinguishability and virtual black-box obfuscation](../../../../ComputerScience/cryptography/program-obfuscation/indistinguishability-and-virtual-black-box.md)
+- [Indistinguishability and virtual black-box obfuscation](../../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/program-obfuscation/indistinguishability-and-virtual-black-box.md)
 - [BQP](../../../complexity-classes/time-and-space-complexity-classes/bqp.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 - [Negligible functions](../../../complexity-classes/time-and-space-complexity-classes/negligible.md)
@@ -28,7 +28,7 @@ None.
 
 ## Informally uses
 
-- [Pseudorandom generators exist if and only if one-way functions exist](../../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/pseudorandom-generators-exist-if-and-only-if.md)
+- [Pseudorandom generators exist if and only if one-way functions exist](../../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/pseudorandom-generators-exist-if-and-only-if.md)
 
 ## Sources
 

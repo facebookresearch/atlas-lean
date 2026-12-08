@@ -11,7 +11,7 @@ Commitments to EFI: the two committed states form an EFI pair (statistical bindi
 ## Depends on
 
 - [EFI pairs: efficient, statistically far, computationally indistinguishable states](efi-pairs.md)
-- [Security with abort against malicious adversaries](../../../ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/security-with-abort-against-malicious.md)
+- [Security with abort against malicious adversaries](../../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/secure-multiparty-computation/security-with-abort-against-malicious.md)
 - [Quantum interactive proofs (QIP) and IP subset QIP](../../randomized-and-quantum-complexity/quantum-interactive-proofs-and-ip-subset-qip.md)
 - [Quantum bit commitments in canonical form](quantum-bit-commitments.md)
 

@@ -12,7 +12,7 @@ Conditioned on acceptance at some trial the output has law exactly $\mu$; all $T
 
 ## Proof depends on
 
-- [Repeated simulation attempts with independent success coins](../../../cryptography/security-games/computational-indistinguishability-of-ensembles/repeated-attempts-with-independent-success-coins.md)
+- [Repeated simulation attempts with independent success coins](../../../cryptography/security-games-and-reductions/computational-indistinguishability-of-ensembles/repeated-attempts-with-independent-success-coins.md)
 
 ## Sources
 

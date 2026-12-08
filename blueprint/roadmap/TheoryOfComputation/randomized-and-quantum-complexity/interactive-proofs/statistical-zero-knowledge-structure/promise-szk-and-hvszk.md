@@ -4,8 +4,8 @@ A promise problem $\Pi=(\Pi_{\mathrm{yes}},\Pi_{\mathrm{no}})$ is in $\mathsf{HV
 
 ## Depends on
 
-- [Statistical honest-verifier zero knowledge](../../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-proofs/stat-hvzk.md)
-- [Zero-knowledge interactive proofs](../../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Statistical honest-verifier zero knowledge](../../../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/zero-knowledge-proofs/stat-hvzk.md)
+- [Zero-knowledge interactive proofs](../../../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 - [Polynomial-time reduction between promise problems](../../local-hamiltonian-problem/promise-reduces.md)
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
