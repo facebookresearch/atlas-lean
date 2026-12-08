@@ -6,6 +6,8 @@ For a model $M$ in the bimodal language without a diagonal constant, write $M\mo
 
 - [Indexed unary modal formulas](../formula-3.md)
 - [Kripke model](../../kripke-semantics/kripke-model.md)
+- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Satisfaction in a Kripke model](../../kripke-semantics/satisfies.md)
 
 ## Sources
 
