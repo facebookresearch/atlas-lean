@@ -8,11 +8,11 @@ that is, $D_N$ maps the values of a function at the Chebyshev points to the deri
 
 For example, $D_1 = \begin{pmatrix} \frac12 & -\frac12 \\ \frac12 & -\frac12 \end{pmatrix}$ and $D_2 = \begin{pmatrix} \frac32 & -2 & \frac12 \\ \frac12 & 0 & -\frac12 \\ -\frac12 & 2 & -\frac32 \end{pmatrix}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Chebyshev interpolant](../../approximation-theory/chebyshev-series-and-interpolation/cheb-interp.md)
-
-## Proof depends on
 
 ## Sources
 

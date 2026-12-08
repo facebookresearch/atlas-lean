@@ -23,3 +23,5 @@ Spectral collocation differentiates a function by differentiating a global inter
 - [Higher derivatives by matrix powers](cheb-differentiation-pow-mul-vec.md)
 
 - [Cheb Differentiation pow succ eq zero](cheb-differentiation-pow-succ-eq-zero.md)
+
+- [Cheb Diff Matrix](cheb-diff-matrix.md)

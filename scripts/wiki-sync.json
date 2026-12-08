@@ -187920,6 +187920,8 @@
 "WantedExt.Analysis.AubinLionsSimonWanted.HasDistributionalTimeDeriv": "4b28dcf472f8b71f",
 "WantedExt.Analysis.AubinLionsSimonWanted.IsContinuousRepresentative": "72198cd5b19edb28",
 "WantedExt.Analysis.AubinLionsSimonWanted.aubin_lions_simon": "1813f147778adfe2",
+"WantedExt.Analysis.ChebyshevDiffMatrixWanted.chebDiffMatrix": "d6ead2ab7fffcab4",
+"WantedExt.Analysis.ChebyshevDiffMatrixWanted.chebDiffMatrix_spec": "18f2f93963ff6ffd",
 "WantedExt.Analysis.Convex.ADMMConvergenceWanted.admm_residual_and_objective_convergence": "a9eadb9c2fb66f48",
 "WantedExt.Analysis.Convex.FirstOrderLowerBoundWanted.exists_lower_bound_strongly_convex": "e5771acf939efaa1",
 "WantedExt.Analysis.Convex.SelfConcordantWanted.bounds_of_dikin_lt_one": "cc94f0071e3b4dda",
