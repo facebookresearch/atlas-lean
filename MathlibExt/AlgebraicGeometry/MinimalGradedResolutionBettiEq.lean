@@ -259,10 +259,8 @@ private theorem graded_lift {k : Type*} [Field k] {n a b : ℕ} {N : Type*}
   refine ⟨linearFromImages v, ?_, ?_⟩
   · exact linearFromImages_graded sourceDegrees (freePiece targetDegrees)
       (freePiece_smul targetDegrees) v hv
-  · apply LinearMap.ext
-    intro x
-    rw [LinearMap.comp_apply, linearFromImages_apply, map_sum]
-    simp_rw [map_smul, hfv, ← map_smul, ← single_smul, ← map_sum, Finset.univ_sum_single]
+  · ext t
+    simp [linearFromImages_apply, hfv]
 
 private def constantVector {k : Type*} [Field k] {n b : ℕ} :
     (Fin b → PolynomialRing k n) →ₗ[k] (Fin b → k) where
@@ -381,6 +379,30 @@ private theorem reducedMap_supported {k : Type*} [Field k] {n a b : ℕ}
     rw [hcoeff, mul_zero]
   · simp [hx t ht]
 
+/-- If `f` maps each `freePiece sourceDegrees d` into `freePiece targetDegrees d` and
+`reducedMap g` is a left inverse of `reducedMap f`, then on the degree-`j` coordinates
+(`degreeRestrict` after `reducedMap` after `degreeExtend`) the block of `reducedMap g` is a
+left inverse of the block of `reducedMap f`. -/
+private theorem degreeBlock_comp_eq_id {k : Type*} [Field k] {n a b : ℕ}
+    (sourceDegrees : Fin a → ℤ) (targetDegrees : Fin b → ℤ)
+    (f : (Fin a → PolynomialRing k n) →ₗ[PolynomialRing k n]
+      (Fin b → PolynomialRing k n))
+    (g : (Fin b → PolynomialRing k n) →ₗ[PolynomialRing k n]
+      (Fin a → PolynomialRing k n))
+    (hf : ∀ d, ∀ z ∈ freePiece sourceDegrees d, f z ∈ freePiece targetDegrees d)
+    (hgf : ∀ x, reducedMap g (reducedMap f x) = x) (j : ℤ) :
+    ((degreeRestrict sourceDegrees j).comp
+        ((reducedMap g).comp (degreeExtend targetDegrees j))).comp
+      ((degreeRestrict targetDegrees j).comp
+        ((reducedMap f).comp (degreeExtend sourceDegrees j))) = LinearMap.id := by
+  apply LinearMap.ext
+  intro x
+  change degreeRestrict sourceDegrees j (reducedMap g (degreeExtend targetDegrees j
+    (degreeRestrict targetDegrees j (reducedMap f (degreeExtend sourceDegrees j x))))) = x
+  rw [degreeExtend_restrict targetDegrees j _ (reducedMap_supported sourceDegrees
+      targetDegrees f hf j (degreeExtend sourceDegrees j x) (fun t ht ↦ dite_eq_right ht)),
+    hgf, degreeRestrict_extend]
+
 private theorem degree_counts_eq {k : Type*} [Field k] {n a b : ℕ}
     (sourceDegrees : Fin a → ℤ) (targetDegrees : Fin b → ℤ)
     (f : (Fin a → PolynomialRing k n) →ₗ[PolynomialRing k n]
@@ -398,30 +420,10 @@ private theorem degree_counts_eq {k : Type*} [Field k] {n a b : ℕ}
     ((reducedMap f).comp (degreeExtend sourceDegrees j))
   let v := (degreeRestrict sourceDegrees j).comp
     ((reducedMap g).comp (degreeExtend targetDegrees j))
-  have hu : ∀ x, degreeExtend targetDegrees j (u x) =
-      reducedMap f (degreeExtend sourceDegrees j x) := by
-    intro x
-    apply degreeExtend_restrict
-    exact reducedMap_supported sourceDegrees targetDegrees f hf j _
-      (fun t ht ↦ dite_eq_right ht)
-  have hv : ∀ x, degreeExtend sourceDegrees j (v x) =
-      reducedMap g (degreeExtend targetDegrees j x) := by
-    intro x
-    apply degreeExtend_restrict
-    exact reducedMap_supported targetDegrees sourceDegrees g hg j _
-      (fun t ht ↦ dite_eq_right ht)
-  have hleft : v.comp u = LinearMap.id := by
-    apply LinearMap.ext
-    intro x
-    change degreeRestrict sourceDegrees j (reducedMap g
-      (degreeExtend targetDegrees j (u x))) = x
-    rw [hu, hgf, degreeRestrict_extend]
-  have hright : u.comp v = LinearMap.id := by
-    apply LinearMap.ext
-    intro x
-    change degreeRestrict targetDegrees j (reducedMap f
-      (degreeExtend sourceDegrees j (v x))) = x
-    rw [hv, hfg, degreeRestrict_extend]
+  have hleft : v.comp u = LinearMap.id :=
+    degreeBlock_comp_eq_id sourceDegrees targetDegrees f g hf hgf j
+  have hright : u.comp v = LinearMap.id :=
+    degreeBlock_comp_eq_id targetDegrees sourceDegrees g f hg hfg j
   have hcard := (LinearEquiv.ofLinearMap u v hright hleft).finrank_eq
   simpa only [Module.finrank_fintype_fun_eq_card, Fintype.card_subtype] using hcard
 
@@ -540,15 +542,8 @@ private theorem free_lift {R : Type*} [CommRing R] {a : ℕ} {A B : Type*}
     exact hr ⟨_, rfl⟩
   choose v hv using hv
   refine ⟨linearFromImages v, ?_⟩
-  apply LinearMap.ext
-  intro x
-  rw [LinearMap.comp_apply, linearFromImages_apply, map_sum]
-  simp_rw [map_smul, hv, ← map_smul]
-  have hs : (∑ t, x t • Pi.single t (1 : R)) = x := by
-    apply funext
-    intro t
-    simp [Pi.single_apply]
-  rw [← map_sum, hs]
+  ext t
+  simp [linearFromImages_apply, hv]
 
 private theorem comparison_homotopy {k : Type*} [Field k] {n : ℕ} {M : Type*}
     [AddCommGroup M] [Module (PolynomialRing k n) M]
@@ -598,6 +593,14 @@ private theorem comparison_homotopy {k : Type*} [Field k] {n : ℕ} {M : Type*}
           exact Submodule.smul_top_le_comap_smul_top (irrelevant (k := k) (n := n))
             hprev (P.minimal i ⟨x, rfl⟩)
 
+/-- `reducedMap f x` is the vector of constant terms of `f` applied to the constant lift
+of `x`. -/
+private theorem reducedMap_apply {k : Type*} [Field k] {n a b : ℕ}
+    (f : (Fin a → PolynomialRing k n) →ₗ[PolynomialRing k n]
+      (Fin b → PolynomialRing k n)) (x : Fin a → k) :
+    reducedMap f x = constantVector (f (constantLift x)) := by
+  simpa only [constantVector_lift] using reducedMap_constantVector f (constantLift x)
+
 private theorem reduced_comparison_eq {k : Type*} [Field k] {n : ℕ} {M : Type*}
     [AddCommGroup M] [Module (PolynomialRing k n) M]
     [Module k M] [IsScalarTower k (PolynomialRing k n) M]
@@ -607,12 +610,8 @@ private theorem reduced_comparison_eq {k : Type*} [Field k] {n : ℕ} {M : Type*
     (hf : ComparisonAt G P Q i f) (hg : ComparisonAt G P Q i g)
     (x : Fin (P.ranks i) → k) : reducedMap f x = reducedMap g x := by
   obtain ⟨h, e, heq, _, he⟩ := comparison_homotopy hf hg
-  have hfx : reducedMap f x = constantVector (f (constantLift x)) := by
-    simpa only [constantVector_lift] using reducedMap_constantVector f (constantLift x)
-  have hgx : reducedMap g x = constantVector (g (constantLift x)) := by
-    simpa only [constantVector_lift] using reducedMap_constantVector g (constantLift x)
   apply sub_eq_zero.mp
-  rw [hfx, hgx, ← map_sub]
+  rw [reducedMap_apply f, reducedMap_apply g, ← map_sub]
   change constantVector ((f - g) (constantLift x)) = 0
   rw [heq, LinearMap.add_apply, map_add]
   have hd := constantVector_of_mem_irrelevant
@@ -626,17 +625,12 @@ private theorem reducedMap_comp {k : Type*} [Field k] {n a b c : ℕ}
     (g : (Fin b → PolynomialRing k n) →ₗ[PolynomialRing k n]
       (Fin c → PolynomialRing k n)) (x : Fin a → k) :
     reducedMap (g.comp f) x = reducedMap g (reducedMap f x) := by
-  have hf : reducedMap f x = constantVector (f (constantLift x)) := by
-    simpa only [constantVector_lift] using reducedMap_constantVector f (constantLift x)
-  have hgf : reducedMap (g.comp f) x = constantVector (g (f (constantLift x))) := by
-    simpa only [constantVector_lift, LinearMap.comp_apply] using
-      reducedMap_constantVector (g.comp f) (constantLift x)
-  rw [hf, reducedMap_constantVector, hgf]
+  rw [reducedMap_apply (g.comp f), reducedMap_apply f, reducedMap_constantVector,
+    LinearMap.comp_apply]
 
 private theorem reducedMap_id {k : Type*} [Field k] {n a : ℕ} (x : Fin a → k) :
     reducedMap (LinearMap.id (R := PolynomialRing k n)) x = x := by
-  simpa only [constantVector_lift, LinearMap.id_apply] using
-    reducedMap_constantVector (LinearMap.id (R := PolynomialRing k n)) (constantLift x)
+  rw [reducedMap_apply, LinearMap.id_apply, constantVector_lift]
 
 /-- The graded Betti table does not depend on the chosen minimal resolution. -/
 theorem betti_eq {k : Type*} [Field k] {n : ℕ} {M : Type*}
@@ -651,14 +645,12 @@ theorem betti_eq {k : Type*} [Field k] {n : ℕ} {M : Type*}
       betti_zero_of_ranks_eq_zero G Q i j (Q.length_bound i hi)]
   · obtain ⟨f, hf⟩ := comparison_exists G P Q i
     obtain ⟨g, hg⟩ := comparison_exists G Q P i
-    have hgf : ∀ x, reducedMap g (reducedMap f x) = x := by
-      intro x
+    have hinv : ∀ {P Q : MinimalResolution G} {f g}, ComparisonAt G P Q i f →
+        ComparisonAt G Q P i g → ∀ x, reducedMap g (reducedMap f x) = x := by
+      intro P Q f g hf hg x
       have h := reduced_comparison_eq (comparison_comp hf hg) (comparison_id G P i) x
       simpa only [reducedMap_comp, reducedMap_id] using h
-    have hfg : ∀ x, reducedMap f (reducedMap g x) = x := by
-      intro x
-      have h := reduced_comparison_eq (comparison_comp hg hf) (comparison_id G Q i) x
-      simpa only [reducedMap_comp, reducedMap_id] using h
-    exact degree_counts_eq (P.degrees i) (Q.degrees i) f g hf.graded hg.graded hgf hfg j
+    exact degree_counts_eq (P.degrees i) (Q.degrees i) f g hf.graded hg.graded
+      (hinv hf hg) (hinv hg hf) j
 
 end WantedExt.AlgebraicGeometry.MinimalGradedResolutionWanted
