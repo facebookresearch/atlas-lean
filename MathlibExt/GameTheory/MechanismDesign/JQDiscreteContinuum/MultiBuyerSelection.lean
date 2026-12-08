@@ -29,7 +29,8 @@ that vanishes above `u` (for an actual buyer, its potential clamped at its monop
   buyers these are the buyers with an atom at `ū` (the set `W` of Algorithm 3).
 * `multiBuyer_selection`: `v ≤ ū ≤ u`; `Ψ ≥ ∆` on `[v, ū)` and `Ψ < ∆` above `ū`; the total
   potential at the threshold is bracketed by the one-sided limits,
-  `∑ potRight Ψ_i ū ≤ ∆ ≤ ∑ potLeft Ψ_i ū`; and there are shares `∆_i ∈ [potRight, potLeft]` with
+  `∑ Function.rightLim Ψ_i ū ≤ ∆ ≤ ∑ Function.leftLim Ψ_i ū`; and there are shares
+  `∆_i ∈ [Function.rightLim Ψ_i ū, Function.leftLim Ψ_i ū]` with
   `∑ ∆_i = ∆`, `∆_i ≤ Ψ_i(q)` for `q < ū` (the selection invariant), `Ψ_i(p) ≤ ∆_i` for `p > ū`,
   and `∆_i = Ψ_i(ū)` for every buyer outside the jump set.
 

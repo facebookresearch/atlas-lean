@@ -56,10 +56,10 @@ theorem buyerPot_nonneg_all (r : ℝ → ℝ) {p : ℝ} (hp : 0 ≤ p) : 0 ≤ b
   · exact pricingPotential_const_nonneg hp h (by linarith)
 
 /-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < ub`, `lam > 0`,
-`(valueLaw r).real (Iio p) < 1` on `(0, ub)`, `odds r p = p / lam` on `(0, v]`, strict monopoly
-on `(v, ub)`, `D > 0`, and `D ≤ buyerPotC r v q` for all `q < ub`: we have `sellQuantile r v <
-1`, `0 < exp (-D) * lam - (1 - exp (-D))`, `0 < exp (-D) * p - (1 - exp (-D)) * odds r p` on
-`(0, ub)`, and `D ≤ buyerPot r q` on `[v, ub)`. -/
+`(valueLaw r).real (Iio p) < 1` on `(0, ub)`, `odds r p = p / lam` on `(0, v]`, `p / (1 + odds r
+p) < v / (1 + v / lam)` for `p ∈ (v, ub)`, `D > 0`, and `D ≤ buyerPotC r v q` for all `q < ub`:
+we have `sellQuantile r v < 1`, `0 < exp (-D) * lam - (1 - exp (-D))`, `0 < exp (-D) * p - (1 -
+exp (-D)) * odds r p` on `(0, ub)`, and `D ≤ buyerPot r q` on `[v, ub)`. -/
 theorem share_consequences {r : ℝ → ℝ} {lam v ub D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv1 : 1 < v) (hvub : v < ub) (hlam : 0 < lam)
@@ -108,8 +108,10 @@ theorem share_consequences {r : ℝ → ℝ} {lam v ub D : ℝ}
     exact pos_of_mul_pos_right this (div_pos hv0 hlam).le
   exact ⟨hsv1, hl, hpot, hselq⟩
 
-/-- Under the hypotheses of `share_consequences`, for every `p ∈ (0, ub]`, `buyerPot
-(diminishCurve r D ub) p = buyerPot r p - D`. -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < ub`, `lam > 0`,
+`(valueLaw r).real (Iio p) < 1` on `(0, ub)`, `odds r p = p / lam` on `(0, v]`, `p / (1 + odds r
+p) < v / (1 + v / lam)` for `p ∈ (v, ub)`, `D > 0`, and `D ≤ buyerPotC r v q` for all `q < ub`,
+every `p ∈ (0, ub]` satisfies `buyerPot (diminishCurve r D ub) p = buyerPot r p - D`. -/
 theorem buyerPot_share_Ioc {r : ℝ → ℝ} {lam v ub D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv1 : 1 < v) (hvub : v < ub) (hlam : 0 < lam)
@@ -160,13 +162,21 @@ noncomputable def innerCurve (rr : ℕ → ℝ → ℝ) (d : ℕ → ℝ) (ub : 
 noncomputable def hybridCurve (rr : ℕ → ℝ → ℝ) (d : ℕ → ℝ) (ub : ℝ) (k i : ℕ) : ℝ → ℝ :=
   if i < k then innerCurve rr d ub i else rr i
 
-/-- For `n` buyers `rr 0, …, rr (n - 1)` with nonnegative shares `d k ≤ Ds` (`∑ d k`, `R (γ
-(k+1)) = R (γ k) + d k`), iteration parameters (`1 < vs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1`, `Ds = (vs
-- 1)/(3 * γs^2) * κ * δs`, `1 < γ k ≤ γs`, `ub ≤ γ n`), per-buyer curve/monopoly/odds/(C1)/cap
-invariants with `vv k < ub` whenever `0 < d k`, selection bounds `d k ≤ buyerPotC (rr k) (vv k)
-q` (`q < ub`) and `buyerPotC (rr k) (vv k) p ≤ d k` (`p > ub`), and initial slack on `(1, ub]`,
-proves for every `k < n` the weighted (E1) integral inequality moving buyer `k` from `rr k` to
-`innerCurve rr d ub k` with remaining buyers `hybridCurve rr d ub k`. -/
+/-- Let `1 < vs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1` and `Ds = (vs - 1) / (3 * γs^2) * κ * δs`. Let `1
+< γ k` for `k ≤ n` and `γ 0 ≤ γs`. For `k < n` let `R (γ (k + 1)) = R (γ k) + d k` and `0 ≤ d k
+≤ Ds`, and, when `0 < d k`, `d k ≤ buyerPotC (rr k) (vv k) q` for `q < ub` and `buyerPotC (rr k)
+(vv k) p ≤ d k` for `p > ub`. Let `R (γ 0) + ∑ i ∈ Finset.range n, buyerPot (rr i) p ≤ R p - δs`
+for `p ∈ (1, ub]`. For `k < n` let `rr k` be concave and continuous on `[0, 1]` with `rr k 0 =
+0` and maximized at `sellQuantile (rr k) (vv k)`, with `1 ≤ rightSlope (rr k) u` on `(0,
+sellQuantile (rr k) (vv k))` and `rightSlope (rr k) u ≤ γ k` on `(0, 1)`. Let `1 < vv k`, `vs ≤
+vv k ≤ γs`, `vv k < ub` and `0 < lam k`, with `(valueLaw (rr k)).real (Iio p) < 1` on `(0, ub)`,
+`odds (rr k) p = p / lam k` on `(0, vv k]`, and `p / (1 + odds (rr k) p) < vv k / (1 + vv k /
+lam k)` on `(vv k, ub)`. For `i < n` let `virtualCDF (rr i) 1 = 1 - qold i` and `virtualCDF
+(innerCurve rr d ub i) 1 = 1 - qnew i`, with `qold i ≤ qs i`, `qnew i ≤ qs i` and `0 ≤ qs i ≤
+1`, and let `κ ≤ ∏ i ∈ Finset.range n, (1 - qs i)`. Then for every `k < n`, `∫ x in γ (k + 1)..γ
+k, (exp (-Q x) - exp (-Q (γ (k + 1)))) ≤ ∫ x in 1..γ k, (∏ i ∈ (Finset.range n).erase k,
+virtualCDF (hybridCurve rr d ub k i) x) * (virtualCDF (rr k) x * exp (-Q (γ k)) - virtualCDF
+(innerCurve rr d ub k) x * exp (-Q (γ (k + 1))))`. -/
 theorem innerPass {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs γ : ℕ → ℝ}
     {κ γs Ds δs vs ub : ℝ}
     (hvs : 1 < vs) (hδ0 : 0 < δs) (hδ1 : δs ≤ 1 / 2) (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)
