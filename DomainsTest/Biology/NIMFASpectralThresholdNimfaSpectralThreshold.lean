@@ -17,9 +17,13 @@ The two-vertex complete graph `K₂` is connected and `1`-regular, so
 adjacency spectral radius is `1`, a positive eigenvalue dominating all eigenvalues in real
 part, the NIMFA colonization matrix is irreducible, and the persistence number is `τ`.
 
-The path graph `P₃` on three vertices is connected and non-regular, so the theorem also
-applies through its general case: the persistence number is `τ * ρ` with `ρ` positive, an
-eigenvalue, and dominating all eigenvalues in real part.
+The three-vertex complete graph `K₃` is connected and `2`-regular, so the theorem pins
+non-boundary values: its adjacency spectral radius is `2`, a positive eigenvalue dominating
+all eigenvalues in real part, and the persistence number is `2 * β / δ`.
+
+The path graph `P₃` on three vertices is connected, so the theorem applies through its
+general case: the persistence number is `τ * ρ` with `ρ` positive, an eigenvalue, and
+dominating all eigenvalues in real part.
 -/
 
 namespace DomainsTest.Biology.NIMFASpectralThresholdNimfaSpectralThreshold
@@ -102,6 +106,74 @@ theorem k2_irreducible :
     card_fin_two 2 1 (by norm_num) (by norm_num)
   exact h.2.1
 
+open Classical in
+private theorem top_fin_three_connected : (⊤ : SimpleGraph (Fin 3)).Connected where
+  preconnected u v := by
+    by_cases huv : u = v
+    · subst huv
+      exact ⟨SimpleGraph.Walk.nil⟩
+    · exact ⟨SimpleGraph.Walk.cons ((SimpleGraph.top_adj u v).mpr huv)
+        SimpleGraph.Walk.nil⟩
+
+private theorem card_fin_three : 2 ≤ Fintype.card (Fin 3) := by simp
+
+open Classical in
+private theorem regular_top_fin_three :
+    (⊤ : SimpleGraph (Fin 3)).IsRegularOfDegree 2 := by
+  intro v
+  have hdeg : (⊤ : SimpleGraph (Fin 3)).degree v = Fintype.card (Fin 3) - 1 := by
+    simp_rw [SimpleGraph.degree, SimpleGraph.neighborFinset_eq_filter, SimpleGraph.top_adj,
+      Finset.filter_ne]
+    rw [Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ]
+  rw [hdeg, Fintype.card_fin]
+
+open Classical in
+theorem k3_persistenceNumber (β δ : ℝ) (hβ : 0 < β) (hδ : 0 < δ) :
+    LevinsNetwork.persistenceNumber (β • (⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ)
+      (fun _ => δ) = 2 * β / δ := by
+  have h := nimfa_spectral_threshold (⊤ : SimpleGraph (Fin 3)) top_fin_three_connected
+    card_fin_three β δ hβ hδ
+  have hPN : LevinsNetwork.persistenceNumber (β • (⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ)
+      (fun _ => δ) = β / δ * (spectralRadius ℂ
+        (((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ).map (algebraMap ℝ ℂ))).toReal :=
+    h.2.2.1
+  have hρ2 : (spectralRadius ℂ
+      (((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ).map (algebraMap ℝ ℂ))).toReal =
+      ((2 : ℕ) : ℝ) :=
+    h.2.2.2 2 regular_top_fin_three
+  rw [hPN, hρ2]
+  push_cast
+  ring
+
+open Classical in
+theorem k3_spectral_facts :
+    (spectralRadius ℂ
+      (((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ).map (algebraMap ℝ ℂ))).toReal = 2 ∧
+    ((2 : ℝ) : ℂ) ∈ spectrum ℂ
+      (((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ).map (algebraMap ℝ ℂ)) ∧
+    ∀ μ ∈ spectrum ℂ
+      (((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ).map (algebraMap ℝ ℂ)), μ.re ≤ 2 := by
+  have h := nimfa_spectral_threshold (⊤ : SimpleGraph (Fin 3)) top_fin_three_connected
+    card_fin_three 2 1 (by norm_num) (by norm_num)
+  have hρ2 : (spectralRadius ℂ
+      (((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ).map (algebraMap ℝ ℂ))).toReal =
+      ((2 : ℕ) : ℝ) :=
+    h.2.2.2 2 regular_top_fin_three
+  have hmem : (((spectralRadius ℂ
+      (((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ).map (algebraMap ℝ ℂ))).toReal : ℝ) : ℂ)
+      ∈ spectrum ℂ (((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ).map (algebraMap ℝ ℂ)) :=
+    h.1.2.1
+  have hbound : ∀ μ ∈ spectrum ℂ
+      (((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ).map (algebraMap ℝ ℂ)),
+      μ.re ≤ (spectralRadius ℂ
+        (((⊤ : SimpleGraph (Fin 3)).adjMatrix ℝ).map (algebraMap ℝ ℂ))).toReal :=
+    h.1.2.2
+  rw [hρ2] at hmem hbound
+  refine ⟨?_, ?_, ?_⟩
+  · simpa using hρ2
+  · simpa using hmem
+  · simpa using hbound
+
 /-- Adjacency of the path graph on three vertices: `0 — 1 — 2`. -/
 private abbrev P3Adj (u v : Fin 3) : Prop :=
   (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)
@@ -117,10 +189,6 @@ private def P3 : SimpleGraph (Fin 3) where
     refine ⟨fun v h => ?_⟩
     simp only [P3Adj] at h
     rcases h with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ <;> revert h <;> decide
-
-private instance decRelP3 : DecidableRel P3.Adj := fun u v => by
-  have h : Decidable (P3Adj u v) := inferInstance
-  exact h
 
 open Classical in
 private theorem p3_connected : P3.Connected where
@@ -144,23 +212,6 @@ private theorem p3_connected : P3.Connected where
 private theorem p3_card : 2 ≤ Fintype.card (Fin 3) := by simp
 
 open Classical in
-private theorem p3_degree_zero : P3.degree 0 = 1 := by decide
-
-open Classical in
-private theorem p3_degree_one : P3.degree 1 = 2 := by decide
-
-open Classical in
-private theorem p3_not_regular : ∀ k, ¬ P3.IsRegularOfDegree k := by
-  intro k hk
-  have h0 := hk 0
-  have h1 := hk 1
-  rw [p3_degree_zero] at h0
-  rw [p3_degree_one] at h1
-  omega
-
-attribute [-instance] decRelP3
-
-open Classical in
 theorem p3_persistenceNumber (β δ : ℝ) (hβ : 0 < β) (hδ : 0 < δ) :
     LevinsNetwork.persistenceNumber (β • P3.adjMatrix ℝ)
       (fun _ => δ) = β / δ * (spectralRadius ℂ
@@ -170,14 +221,14 @@ theorem p3_persistenceNumber (β δ : ℝ) (hβ : 0 < β) (hδ : 0 < δ) :
   exact h.2.2.1
 
 open Classical in
-theorem p3_spectral_facts (β δ : ℝ) (hβ : 0 < β) (hδ : 0 < δ) :
+theorem p3_spectral_facts :
     0 < (spectralRadius ℂ ((P3.adjMatrix ℝ).map (algebraMap ℝ ℂ))).toReal ∧
     (((spectralRadius ℂ ((P3.adjMatrix ℝ).map (algebraMap ℝ ℂ))).toReal : ℝ) : ℂ)
       ∈ spectrum ℂ ((P3.adjMatrix ℝ).map (algebraMap ℝ ℂ)) ∧
     ∀ μ ∈ spectrum ℂ ((P3.adjMatrix ℝ).map (algebraMap ℝ ℂ)),
       μ.re ≤ (spectralRadius ℂ ((P3.adjMatrix ℝ).map (algebraMap ℝ ℂ))).toReal := by
   have h := nimfa_spectral_threshold P3 p3_connected
-    p3_card β δ hβ hδ
+    p3_card 2 1 (by norm_num) (by norm_num)
   exact h.1
 
 end DomainsTest.Biology.NIMFASpectralThresholdNimfaSpectralThreshold
