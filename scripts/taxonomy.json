@@ -25918,6 +25918,7 @@
   "WantedExt/Biology/StochasticSIRBoundsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/StoichiometricFourSubspaceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Metabolic networks, molecular biophysics and model selection"},
   "WantedExt/Biology/StrandSymmetricIdentifiabilityWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Root identifiability under strand-symmetric models", "folder": "root-identifiability-under-strand-symmetric-models"},
+  "WantedExt/Biology/StratifiedLDScoreStandardizedEffectWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Stratified LD-score regression"},
   "WantedExt/Biology/StrictlyPositiveEigenfunctionalWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Next-generation operator and basic reproduction number"},
   "WantedExt/Biology/StrokeVolumeWanted": {"to": "Biology/physiology/circulation", "title": "Stroke volume"},
   "WantedExt/Biology/StructureNoAdmixtureWanted": {"to": "Biology/population-structure", "title": "STRUCTURE Bayesian clustering of multilocus genotypes", "folder": "structure-bayesian-clustering"},
