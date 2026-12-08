@@ -6,14 +6,14 @@ $$\pi(H_{11}) = \frac{\tfrac52 f + (1 - f)}{3f + 2(1 - f)} = \frac12 + \frac{f}{
 
 $$\pi(H_{12}) = \frac{\tfrac32 f + (1 - f)}{3f + 2(1 - f)} = \frac12, \qquad \pi(H_2) = \frac12 - \frac f4, \qquad \pi(H_{22}) = \frac12 - \frac{f}{2 + f}.$$
 
-## Depends on
-
-- [Inheritance Vector](../inheritance-vector.md): the maternal inheritance state records which maternal homolog was transmitted
-- [Mendel's law of segregation](../../../../population-genetics/hardy-weinberg-law/transmit.md): transmission of one parental homolog per meiosis
-
 ## Expansion
 
 The denominator counts allele copies weighted by source: two maternal copies, and two (euploid) or three (trisomic) fetal copies. The numerator counts homolog-I copies: one from the mother, the maternally inherited fetal copies of homolog I ($1$ for $H_1$, $2$ for $H_{11}$, $1$ for $H_{12}$, $0$ for $H_2$, $H_{22}$) and half a copy from the paternal allele. SPH segments shift the allelic fraction by about $f/2$, twice the euploid shift $f/4$, while BPH segments show no shift at all; a trisomy is therefore visible only through SPH segments, and an unphased analysis must detect a deviation of the pooled distribution, whereas with phase the direction of the deviation is known at each site. In a trisomy, crossovers in the erroneous meiosis switch the state between SPH and BPH along the chromosome; phasing errors swap $H_1 \leftrightarrow H_2$ and $H_{11} \leftrightarrow H_{22}$.
+
+Statement prerequisites:
+
+- [Inheritance Vector](../inheritance-vector.md): the maternal inheritance state records which maternal homolog was transmitted
+- [Mendel's law of segregation](../../../../population-genetics/hardy-weinberg-law/transmit.md): transmission of one parental homolog per meiosis
 
 ## Sources
 
