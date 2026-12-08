@@ -18,14 +18,12 @@ $$\dot{A}_3 = \mu A_3 + \gamma \bar{A}_1 \bar{A}_2 - \bigl(g_1 |A_3|^2 + g_2 (|A
 
 Pure **stripes (rolls)** have one nonzero amplitude ($|A_1| > 0, A_2 = A_3 = 0$), whereas **hexagons (spots)** have equal amplitudes $|A_1| = |A_2| = |A_3| = R > 0$ and phase sum $\Phi = \arg(A_1 A_2 A_3) \in \{0, \pi\}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Turing instability](../../turing-patterns-and-diffusion-driven-instability/turing-instability.md)
 - [Critical wavenumber squared](../../turing-patterns-and-diffusion-driven-instability/critical-wavenumber-sq.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
