@@ -10,14 +10,14 @@ with $i_1, i_1', j_1, j_1' \in I^{(1)}$, $i_2, j_2 \in I^{(2)}$, $i_1'' \in I^{(
 
 **Theorem.** $A$ is a $k$-Dollo phylogeny matrix if and only if it has a $k$-Dollo completion $B$.
 
-## Depends on
-
-- [Perfect phylogeny](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-perfect-phylogeny.md)
-- [Four-gamete condition for compatibility](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-iff-not-four-gametes.md)
-
 ## Expansion
 
 Relabelling each lost entry by the index of the loss event turns the $k$-Dollo phylogeny into a multi-state perfect phylogeny in which every state of every character arises exactly once, on a tree where state $1$ descends from $0$ and each loss state $s \ge 2$ descends from $1$. The forbidden submatrices generalize the four-gamete obstruction of the binary case: they are two-character patterns that no tree with this state-tree structure can display, and the theorem (proved in the SPhyR paper) states that excluding them is also sufficient.
+
+Statement prerequisites:
+
+- [Perfect phylogeny](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-perfect-phylogeny.md)
+- [Four-gamete condition for compatibility](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-iff-not-four-gametes.md)
 
 ## Sources
 
