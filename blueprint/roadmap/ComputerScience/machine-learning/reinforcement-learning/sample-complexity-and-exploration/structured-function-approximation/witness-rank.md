@@ -24,17 +24,13 @@ $$
 
 The witness rank is $\mathrm{W}(\kappa, \beta, \mathcal{M}, \mathcal{F}, h) = \min_{A \in \mathcal{N}_{\kappa,h}} \mathrm{rank}(A, \beta) \in \mathbb{Z}_{\ge 0} \cup \{+\infty\}$, and $\mathrm{W}_\kappa = \max_{h\in[H]} \mathrm{W}(\kappa,\beta,\mathcal{M},\mathcal{F},h)$. Under Bellman domination with a symmetric $\mathcal{F}$ the set $\mathcal{N}_{\kappa,h}$ contains $\mathcal{W}$ itself (as $\mathcal{W} \ge 0$ and $\mathcal{W} \ge \mathcal{E}_B$), so the minimum is over a nonempty set and is attained.
 
-## Depends on
-
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Taking $A = \kappa\mathcal{E}_B$ shows that the witness rank never exceeds the rank of the scaled average Bellman error matrix; the source records that it can be much smaller, as for factored MDPs with a suitable $\mathcal{F}$. At the other extreme $A = \mathcal{W}$: rows are indexed by the model $M$ whose policy generates contexts, columns by the candidate $M'$. Any $\mathrm{rank}(\mathcal{W})$ linearly independent rows have a nonzero entry in every nonzero column, so that many context distributions witness the misfit of every candidate that is misfit under some $\pi_M$. A candidate that differs from $M^\star$ only at contexts no $\pi_M$ reaches has a zero column and is not detected. Without some such structure, realizability and Bellman domination alone allow a lower bound of order $K^{H-1}$ episodes (the source's Proposition 4). The dependence on $\beta$ is logarithmic in the sample-complexity bounds.
+
+Statement prerequisites:
+
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Sources
 

@@ -27968,6 +27968,7 @@
   "WantedExt/ComputerScience/WiesnerQuantumMoneyWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
   "WantedExt/ComputerScience/WilberInterleaveWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Wilber's Interleave and Funnel Lower Bounds", "folder": "wilber-and-funnel-lower-bounds"},
   "WantedExt/ComputerScience/WitnessEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"},
+  "WantedExt/ComputerScience/WitnessRankWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Sample complexity and exploration"},
   "WantedExt/ComputerScience/XorSketchWanted": {"to": "ComputerScience/data-structures/disjoint-sets-and-dynamic-trees", "title": "Fully Dynamic Connectivity and Spanning Forests"},
   "WantedExt/Dynamics/BasinOfInfinityJohnDomainAMR52Problem0025Wanted": {"to": "Dynamics/complex-dynamics", "title": "Polynomial Julia sets and basins of infinity"},
   "WantedExt/Dynamics/BernoulliShiftFactorNonamenableAMR11Problem0034Wanted": {"to": "Dynamics/ergodic-theory", "title": "Factors of Bernoulli shifts"},
