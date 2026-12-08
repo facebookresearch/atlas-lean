@@ -191964,6 +191964,8 @@
 "WantedExt.Biology.SplitSumWanted.splitSum": "ca6f12bd95659286",
 "WantedExt.Biology.SplitSumWanted.splitSum_frechetMean": "9b803eb219276991",
 "WantedExt.Biology.StandardizedRiskDifferenceWanted.standardizedRiskDifference_eq_weighted_stratumRiskDifferences": "44d39340afa60f80",
+"WantedExt.Biology.StateConcatenationWanted.alignmentScore": "1623d26ac96c34a4",
+"WantedExt.Biology.StateConcatenationWanted.uniqueMaximumParsimony_union": "de847814a2e5c27f",
 "WantedExt.Biology.StationaryCumulantsWanted.HasCumulantInterchanges": "b78cfcfb32b31fb7",
 "WantedExt.Biology.StationaryCumulantsWanted.jointMGF": "bb8100845d157d40",
 "WantedExt.Biology.StationaryCumulantsWanted.mixedDerivativeAtZero": "bf8c7c65c3a42c86",
