@@ -2,7 +2,9 @@
 
 Dissimilarities between rooted binary phylogenetic trees computed from vector encodings (ordered leaf attachment, Phylo2Vec, HOP) that depend on an ordering of the leaves, and their relation to agreement-forest measures: the rooted subtree prune and regraft distance and hybridization numbers.
 
-- [HOP measure equals the hybridization number](hop-measure-equals-the-hybridization-number.md)
+- [Minimum HOP measure equals the hybrid number](minimum-hop-measure-equals-the-hybrid-number.md)
+- [Hybrid number bounds the OLA and P2V minima](hybrid-number-bounds-the-ola-and-p2v-minima.md)
+- [Computing the minimum HOP measure is NP-hard](computing-the-minimum-hop-measure-is-np-hard.md)
 - [OLA measure is bounded by the rSPR distance](ola-measure-is-bounded-by-the-rspr-distance.md)
 - [Order-dependent distances along cherry-picking sequences](order-dependent-distances-along-cherry-picking-sequences.md)
 - [Taxa](taxa.md)

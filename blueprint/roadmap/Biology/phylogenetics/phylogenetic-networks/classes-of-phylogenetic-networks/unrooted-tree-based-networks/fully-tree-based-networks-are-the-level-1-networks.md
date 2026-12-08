@@ -8,7 +8,9 @@ This is the unrooted analogue of the characterisation of rooted networks in whic
 
 ## Depends on
 
-- [Level bound for unrooted tree-based networks](level-bound-for-unrooted-tree-based-networks.md)
+- [Blob decomposition for tree-based networks](blob-decomposition-for-tree-based-networks.md)
+- [Necessity of properness for tree-based networks](necessity-of-properness-for-tree-based-networks.md)
+- [Proper level-4 unrooted networks are tree-based](proper-level-4-unrooted-networks-are-tree-based.md)
 
 ## Expansion
 
