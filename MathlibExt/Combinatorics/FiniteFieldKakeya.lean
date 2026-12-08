@@ -22,6 +22,9 @@ import Mathlib.Tactic.Ring
 Every set containing a line in each direction in a three-dimensional finite vector space
 over a field of order `q` has at least `q ^ 3 / 27` points. The proof uses Dvir's polynomial
 method: evaluation on the set is injective on polynomials of total degree less than `q`.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `AIM-COMBINATORICS-0245`), CC BY 4.0.
 -/
 
 @[expose] public section
@@ -118,7 +121,7 @@ private theorem eq_zero_of_eval_eq_zero_on_kakeya [Fintype F] (E : Finset (Fin n
     exact_mod_cast hdeg.le
 
 /--
-**Finite field Kakeya sets in dimension three have cubic size.** There is a real number $c > 0$
+**The finite field Kakeya bound in dimension three, as a statement.** There is a real number $c > 0$
 such that for every finite field $F$ and every Kakeya set $E \subseteq F^3$, that is, a set such
 that for every $x \in F^3$ there is $y \in F^3$ with $\{y + a x : a \in F\} \subseteq E$, we have
 $|E| \ge c\,|F|^3$.
