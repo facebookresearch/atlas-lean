@@ -19,35 +19,22 @@ namespace WantedExt.Chemistry
 
 open scoped Matrix BigOperators
 
-/-- The fixed-coefficient life-cycle inventory model: technology matrix `A`, intervention
-matrix `B`, reference demand `f`, activity vector `x = A⁻¹ *ᵥ f` and inventory
-`g = B *ᵥ x`.
+/-- **Balance and row sums for an invertible inventory matrix.**
+For natural numbers `n` and `e`, let `A` be a real `n × n` matrix with `IsUnit A.det`,
+`B` a real `e × n` matrix, and `f` a real vector indexed by `Fin n`.
+Write `x = A⁻¹ *ᵥ f`. Then `A *ᵥ x = f`, and every `y` satisfying `A *ᵥ y = f` equals `x`.
+Moreover `B *ᵥ x = (B * A⁻¹) *ᵥ f`, and its entry at `k : Fin e` is `∑ j, B k j * x j`.
+For each `r : ℝ` and `i₀ : Fin n`, put `d = Pi.single i₀ r`. Then `d i₀ = r`,
+`d i = 0` for `i ≠ i₀`, and `A *ᵥ (A⁻¹ *ᵥ d) = d`.
 
-`A` is square with one row per product and one column per process: entry `A i j` is the
-net quantity of product `i` per reference activity of process `j`, counting outputs
-positively and inputs negatively. `B` shares the process columns with one row per
-elementary exchange with the environment, keeping product transfers between processes
-separate from environmental exchanges. For a reference demand vector `f`, the activity
-vector `x = A⁻¹ *ᵥ f` is the unique solution of the product balance `A *ᵥ x = f`, and
-the inventory is `g = B *ᵥ x = (B * A⁻¹) *ᵥ f` with components
-`g e = ∑ j, B e j * x j`. For one reference product `i₀` with required amount `r`,
-the demand is `Pi.single i₀ r`: its `i₀` row holds `r`, the other product rows are
-zero, and the product balance holds for that demand.
-
-Finiteness of the index types (here `Fin`) and invertibility of `A` as
-`IsUnit A.det` are the statement's explicit side conditions; squareness is the single
-shared index type of `A`. A zero demand row means zero net delivery of that product,
-not zero internal throughput. Each inventory row keeps its own unit, compartment and
-direction: quantities such as kilograms of fossil CO₂ released to air and litres of
-freshwater withdrawn stay distinct rows of `g` rather than summed values.
-
-Sources: T. Schaubroeck, *A more basic modeling framework for life cycle methods to
-cover non-linear, dynamic, and integrated effects*, Front. Sustain. 3 (2022), 957017,
-Introduction, equation (1) and the following paragraph, restating the linear inverse
-model of Heijungs and Suh, https://doi.org/10.3389/frsus.2022.957017;
-*Foundations of Chemical and Biological Engineering I*, “Life Cycle Assessment”,
-“Terminology” and “Step 2: Life Cycle Inventory”,
-https://pressbooks.bccampus.ca/chbe220/chapter/life-cycle-assessment/. -/
+Sources: T. Schaubroeck, *A more basic modeling framework for life cycle methods to cover
+non-linear, dynamic, and integrated effects–looking beyond linear inverse modeling* (2022),
+Introduction, equation (1), https://doi.org/10.3389/frsus.2022.957017, for the inverse model;
+*Foundations of Chemical and Biological Engineering I*, “Life Cycle Assessment”, “Terminology”
+and “Step 2: Life Cycle Inventory”,
+https://pressbooks.bccampus.ca/chbe220/chapter/life-cycle-assessment/,
+for inventory terminology. These passages do not state the uniqueness, component-sum or
+single-coordinate assertions as theorems. -/
 public theorem_wanted directExchanges_activityVector
     (n e : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin e) (Fin n) ℝ)
     (f : Fin n → ℝ) (hA : IsUnit A.det) :
