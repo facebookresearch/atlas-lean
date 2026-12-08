@@ -12,7 +12,7 @@ $$N - 6\sqrt N < r(\mathrm{med}) \le N - \sqrt N + 1.$$
 
 ## Proof depends on
 
-*Upper bound (source, proof of Proposition 4, p. 2486).* Taking $t = \sqrt N - 1$, build $N - t$ strict linear orders whose top elements are $t + 1, \dots, N$, placing each $j \in \{1, \dots, t\}$ in second place in $j$ distinct orders (using $\sum_{j=1}^t j = t(t+1)/2 \le N - t$ orders): any odd menu with median $c \ge t + 1$ is rationalized by the order with $c$ first, and any odd menu with median $j \le t$ has at most $j - 1$ elements above $j$, so at least one order with $j$ second has its top element outside the menu.
+*Upper bound (source, proof of Proposition 4, p. 2486).* The source puts $t = \sqrt N - 1$ and takes orders $\succ_k$, $k = t + 1, \dots, N$, such that $k$ is the top element of $\succ_k$ and every $j \in \{1, \dots, t\}$ is the second-best element in $(N - t)/t$ of them. If $\mathrm{med}(A) \in \{1, \dots, t\}$, then $A$ contains at most $t - 1$ elements of $\{t + 1, \dots, N\}$; since $(N - t)/t > t - 1$, $\mathrm{med}(A)$ is rationalized by one of the $(N - t)/t$ orders in which it is the second-best element.
 
 *Lower bound.* The source argues from a lemma: if $r(\mathrm{med}) = K$, there is an RMR with $K$ orders whose top elements are distinct and form an interval $\{j, \dots, j + K - 1\}$ of the natural order. Assuming $K \le N - 6\sqrt N$, it builds a menu $Y \in \mathcal D$ whose median $z$ lies in a block of about $\sqrt N$ elements just below that interval, such that no order of the RMR ranks $z$ first in $Y$.
 

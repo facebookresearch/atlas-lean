@@ -22,6 +22,7 @@ None beyond the definitions on this page.
 
 ## Proof depends on
 
+None beyond the statement prerequisites.
 
 - For a convex $y$ with $x_c \subseteq y \subseteq x$ and $\varepsilon > 0$, let $y_\varepsilon$ be the convex hull of $x_c$ together with the points of $y$ at least $\varepsilon$ below every tangent hyperplane.
 - The source's Claim 1 gives $\lambda < 1$ with
