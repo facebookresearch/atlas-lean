@@ -23,11 +23,13 @@ $$v(\theta, y) = \max\bigl\{a(\theta, y)\, \gamma(\theta, y) + \bigl(1 - a(\thet
 
 The woman's quantities $b(\omega, x)$, $\alpha(\omega, x)$ and $\Phi(x)$ are defined symmetrically from the men's profile, with $l(y \mid \omega) = n(\omega \mid y) g(y)/n(\omega)$ and $n(\omega) = \int_{\underline y}^{\bar y} n(\omega \mid y) g(y)\, dy$. A matching equilibrium in reservation-signal strategies is *trivial* if $\hat\theta(y) = \bar\theta$ and $\hat\omega(x) = \bar\omega$ for all types, so that no one marries, and *nontrivial* otherwise.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model is stated directly; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
