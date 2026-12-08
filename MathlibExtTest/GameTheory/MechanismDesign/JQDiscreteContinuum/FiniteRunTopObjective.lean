@@ -11,16 +11,39 @@ module
 import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.FiniteRunObjective
 import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.FiniteRunTopObjective
 
-/-! # Tests for ordered hybrid pass monotonicity and finite-run objective bounds
+/-! # Axiom checks for ordered hybrid pass monotonicity and finite-run objective bounds
 
-Verifies standard axioms on the main ordered-pass and finite-run objective theorems across
-`OrderedHybridObjective`, `OrderedPassQuantiles`, `FiniteRunObjective`, `TopOrderedObjective`,
-and `FiniteRunTopObjective`.
+Guards with `#guard_msgs` that the main theorems across `OrderedHybridObjective`,
+`OrderedPassQuantiles`, `FiniteRunObjective`, `TopOrderedObjective`, and `FiniteRunTopObjective`
+depend only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.JQDiscreteContinuum.FiniteRunTopObjective
 
-#print axioms MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.nextStateT_objective
-#print axioms MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.subroutine_terminal_objectiveT
+open MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
+
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.orderedHybridObjective_le_after_pass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms orderedHybridObjective_le_after_pass
+
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.orderedPass_quantile_inputs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms orderedPass_quantile_inputs
+
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.subroutine_terminal_objective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms subroutine_terminal_objective
+
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.orderedHybridObjective_le_after_top_pass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms orderedHybridObjective_le_after_top_pass
+
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.nextStateT_objective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms nextStateT_objective
+
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.subroutine_terminal_objectiveT' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms subroutine_terminal_objectiveT
 
 end MathlibExtTest.GameTheory.MechanismDesign.JQDiscreteContinuum.FiniteRunTopObjective
