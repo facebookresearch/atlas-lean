@@ -104,17 +104,13 @@ private theorem radSign_flip_sum_eq_zero {d : ℕ} (k : Fin d)
     exact Finset.sum_congr rfl (fun ω _ => hperm ω)
   linarith
 
--- N1 (part2)
-private theorem abs_bilinear_le_sq_mul_of_sign_bound
-    {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) {M β : ℝ} (hM : 0 ≤ M)
-    (hsign : ∀ (ε : Fin m → ℝ) (δ : Fin n → ℝ),
-      (∀ i, ε i = 1 ∨ ε i = -1) → (∀ j, δ j = 1 ∨ δ j = -1) →
-      |∑ i : Fin m, ∑ j : Fin n, A i j * ε i * δ j| ≤ β)
-    (a : Fin m → ℝ) (b : Fin n → ℝ)
-    (ha : ∀ i, |a i| ≤ M) (hb : ∀ j, |b j| ≤ M) :
-    |∑ i : Fin m, ∑ j : Fin n, A i j * a i * b j| ≤ M^2 * β := by
-  set c : Fin m → ℝ := fun i => ∑ j, A i j * b j with hc
-  set ε : Fin m → ℝ := fun i => if 0 ≤ c i then 1 else -1 with hε
+/-- Let x and c be real-valued functions on a finite type, and let M be real.
+If |x i| ≤ M for every i, there exists a vector ε with each entry equal to 1 or -1 such that
+|∑ i, x i * c i| ≤ M * |∑ i, ε i * c i|. -/
+private theorem exists_sign_abs_sum_mul_le {ι : Type*} [Fintype ι] {M : ℝ} (x c : ι → ℝ)
+    (hx : ∀ i, |x i| ≤ M) :
+    ∃ ε : ι → ℝ, (∀ i, ε i = 1 ∨ ε i = -1) ∧ |∑ i, x i * c i| ≤ M * |∑ i, ε i * c i| := by
+  set ε : ι → ℝ := fun i => if 0 ≤ c i then 1 else -1 with hε
   have hεsign : ∀ i, ε i = 1 ∨ ε i = -1 := by
     intro i
     simp only [hε]
@@ -125,6 +121,35 @@ private theorem abs_bilinear_le_sq_mul_of_sign_bound
     by_cases h : 0 ≤ c i
     · rw [ite_eq_left h, one_mul, abs_of_nonneg h]
     · rw [ite_eq_right h, neg_one_mul, abs_of_neg (lt_of_not_ge h)]
+  refine ⟨ε, hεsign, ?_⟩
+  have h1 : |∑ i, x i * c i| ≤ ∑ i, M * |c i| := by
+    calc |∑ i, x i * c i| ≤ ∑ i, |x i * c i| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ i, |x i| * |c i| := by
+            apply Finset.sum_congr rfl; intro i _; rw [abs_mul]
+      _ ≤ ∑ i, M * |c i| := by
+            apply Finset.sum_le_sum
+            intro i _
+            apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
+            exact hx i
+  have heq : (∑ i, ε i * c i) = ∑ i, |c i| :=
+    Finset.sum_congr rfl (fun i _ => hεc i)
+  have h2 : (∑ i, M * |c i|) = M * |∑ i, ε i * c i| := by
+    rw [heq, abs_of_nonneg (Finset.sum_nonneg (fun i _ => abs_nonneg _)),
+      Finset.mul_sum]
+  rwa [h2] at h1
+
+-- N1 (part2)
+private theorem abs_bilinear_le_sq_mul_of_sign_bound
+    {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) {M β : ℝ} (hM : 0 ≤ M)
+    (hsign : ∀ (ε : Fin m → ℝ) (δ : Fin n → ℝ),
+      (∀ i, ε i = 1 ∨ ε i = -1) → (∀ j, δ j = 1 ∨ δ j = -1) →
+      |∑ i : Fin m, ∑ j : Fin n, A i j * ε i * δ j| ≤ β)
+    (a : Fin m → ℝ) (b : Fin n → ℝ)
+    (ha : ∀ i, |a i| ≤ M) (hb : ∀ j, |b j| ≤ M) :
+    |∑ i : Fin m, ∑ j : Fin n, A i j * a i * b j| ≤ M^2 * β := by
+  set c : Fin m → ℝ := fun i => ∑ j, A i j * b j with hc
+  obtain ⟨ε, hεsign, hST⟩ := exists_sign_abs_sum_mul_le a c ha
   have hS : (∑ i : Fin m, ∑ j : Fin n, A i j * a i * b j) = ∑ i, a i * c i := by
     apply Finset.sum_congr rfl
     intro i _
@@ -133,29 +158,19 @@ private theorem abs_bilinear_le_sq_mul_of_sign_bound
     intro j _
     ring
   set d : Fin n → ℝ := fun j => ∑ i, A i j * ε i with hd
-  set δ : Fin n → ℝ := fun j => if 0 ≤ d j then 1 else -1 with hδ
-  have hδsign : ∀ j, δ j = 1 ∨ δ j = -1 := by
-    intro j
-    simp only [hδ]
-    by_cases h : 0 ≤ d j <;> simp [h]
-  have hδd : ∀ j, δ j * d j = |d j| := by
-    intro j
-    simp only [hδ]
-    by_cases h : 0 ≤ d j
-    · rw [ite_eq_left h, one_mul, abs_of_nonneg h]
-    · rw [ite_eq_right h, neg_one_mul, abs_of_neg (lt_of_not_ge h)]
-  have hT : (∑ i, ε i * c i) = ∑ j, d j * b j := by
+  obtain ⟨δ, hδsign, hTU⟩ := exists_sign_abs_sum_mul_le b d hb
+  have hT : (∑ i, ε i * c i) = ∑ j, b j * d j := by
     have e1 : (∑ i, ε i * c i) = ∑ i, ∑ j, ε i * (A i j * b j) := by
       apply Finset.sum_congr rfl
       intro i _
       rw [hc, Finset.mul_sum]
     have e2 : (∑ i, ∑ j, ε i * (A i j * b j)) = ∑ j, ∑ i, ε i * (A i j * b j) :=
       Finset.sum_comm
-    have e3 : (∑ j, ∑ i, ε i * (A i j * b j)) = ∑ j, d j * b j := by
+    have e3 : (∑ j, ∑ i, ε i * (A i j * b j)) = ∑ j, b j * d j := by
       apply Finset.sum_congr rfl
       intro j _
       simp only [hd]
-      rw [Finset.sum_mul]
+      rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro i _
       ring
@@ -172,45 +187,9 @@ private theorem abs_bilinear_le_sq_mul_of_sign_bound
   have hUbound : |∑ j, δ j * d j| ≤ β := by
     rw [hU]
     exact hsign ε δ hεsign hδsign
-  have hST : |∑ i, a i * c i| ≤ M * |∑ i, ε i * c i| := by
-    have h1 : |∑ i, a i * c i| ≤ ∑ i, M * |c i| := by
-      calc |∑ i, a i * c i| ≤ ∑ i, |a i * c i| :=
-            Finset.abs_sum_le_sum_abs _ _
-        _ = ∑ i, |a i| * |c i| := by
-              apply Finset.sum_congr rfl; intro i _; rw [abs_mul]
-        _ ≤ ∑ i, M * |c i| := by
-              apply Finset.sum_le_sum
-              intro i _
-              apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
-              exact ha i
-    have heq : (∑ i, ε i * c i) = ∑ i, |c i| :=
-      Finset.sum_congr rfl (fun i _ => hεc i)
-    have h2 : (∑ i, M * |c i|) = M * |∑ i, ε i * c i| := by
-      rw [heq, abs_of_nonneg (Finset.sum_nonneg (fun i _ => abs_nonneg _)),
-        Finset.mul_sum]
-    rwa [h2] at h1
-  have hTU : |∑ j, d j * b j| ≤ M * |∑ j, δ j * d j| := by
-    have h1 : |∑ j, d j * b j| ≤ ∑ j, M * |d j| := by
-      calc |∑ j, d j * b j| ≤ ∑ j, |d j * b j| :=
-            Finset.abs_sum_le_sum_abs _ _
-        _ = ∑ j, |d j| * |b j| := by
-              apply Finset.sum_congr rfl; intro j _; rw [abs_mul]
-        _ ≤ ∑ j, |d j| * M := by
-              apply Finset.sum_le_sum
-              intro j _
-              apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-              exact hb j
-        _ = ∑ j, M * |d j| := by
-              apply Finset.sum_congr rfl; intro j _; ring
-    have heq : (∑ j, δ j * d j) = ∑ j, |d j| :=
-      Finset.sum_congr rfl (fun j _ => hδd j)
-    have h2 : (∑ j, M * |d j|) = M * |∑ j, δ j * d j| := by
-      rw [heq, abs_of_nonneg (Finset.sum_nonneg (fun j _ => abs_nonneg _)),
-        Finset.mul_sum]
-    rwa [h2] at h1
   rw [hS]
   calc |∑ i, a i * c i| ≤ M * |∑ i, ε i * c i| := hST
-    _ = M * |∑ j, d j * b j| := by rw [hT]
+    _ = M * |∑ j, b j * d j| := by rw [hT]
     _ ≤ M * (M * |∑ j, δ j * d j|) := by
           apply mul_le_mul_of_nonneg_left hTU hM
     _ ≤ M * (M * β) := by
@@ -672,42 +651,30 @@ private theorem fullV_eq {d : ℕ} (X : EuclideanSpace ℝ (Fin d)) :
 private theorem fullV_inner {d : ℕ} (X Y : EuclideanSpace ℝ (Fin d)) :
     ⟪fullV X, fullV Y⟫_ℝ = ⟪X, Y⟫_ℝ := by
   change ⟪scaledVec (radEmbed X), scaledVec (radEmbed Y)⟫_ℝ = _
-  rw [scaledVec_inner, radEmbed_moment_a]
-  rw [← mul_assoc, inv_mul_cancel₀ (by positivity : (2:ℝ)^d ≠ 0), one_mul]
+  rw [scaledVec_inner, radEmbed_moment_a, inv_mul_cancel_left₀ (by positivity : (2:ℝ)^d ≠ 0)]
 
 -- N11c
 private theorem fullV_norm_le {d : ℕ} (X : EuclideanSpace ℝ (Fin d)) (hX : ‖X‖ ≤ 1) :
     ‖fullV X‖ ≤ 1 := by
   change ‖scaledVec (radEmbed X)‖ ≤ 1
   apply scaledVec_norm_le _ (by norm_num)
-  have h2 := radEmbed_moment_b (d := d) X
-  have h12 : ‖X‖^2 ≤ 1 := by nlinarith [norm_nonneg X, hX]
-  calc ((2:ℝ)^d)⁻¹ * ∑ ω, (radEmbed X ω)^2
-        = ((2:ℝ)^d)⁻¹ * ((2:ℝ)^d * ‖X‖^2) := by rw [h2]
-      _ = ‖X‖^2 := by
-          rw [← mul_assoc, inv_mul_cancel₀ (by positivity : (2:ℝ)^d ≠ 0), one_mul]
-      _ ≤ 1 := h12
-      _ = 1^2 := (one_pow 2).symm
+  rw [radEmbed_moment_b, inv_mul_cancel_left₀ (by positivity : (2:ℝ)^d ≠ 0), one_pow]
+  exact pow_le_one₀ (norm_nonneg X) hX
 
 -- N11d
 private theorem lowV_norm_le {d : ℕ} (X : EuclideanSpace ℝ (Fin d)) (hX : ‖X‖ ≤ 1) :
     ‖lowV X‖ ≤ 1 := by
   change ‖scaledVec (fun ω => truncAt 8 (radEmbed X ω))‖ ≤ 1
   apply scaledVec_norm_le _ (by norm_num)
-  have h2 := radEmbed_moment_b (d := d) X
   have hle : (∑ ω, (truncAt 8 (radEmbed X ω))^2) ≤ ∑ ω, (radEmbed X ω)^2 := by
     apply Finset.sum_le_sum
     intro ω _
     exact (truncAt_facts (show (0:ℝ) < 8 by norm_num)).2.1
-  have h12 : ‖X‖^2 ≤ 1 := by nlinarith [norm_nonneg X, hX]
   calc ((2:ℝ)^d)⁻¹ * ∑ ω, (truncAt 8 (radEmbed X ω))^2
         ≤ ((2:ℝ)^d)⁻¹ * ∑ ω, (radEmbed X ω)^2 :=
           mul_le_mul_of_nonneg_left hle (by positivity)
-      _ = ((2:ℝ)^d)⁻¹ * ((2:ℝ)^d * ‖X‖^2) := by rw [h2]
-      _ = ‖X‖^2 := by
-          rw [← mul_assoc, inv_mul_cancel₀ (by positivity : (2:ℝ)^d ≠ 0), one_mul]
-      _ ≤ 1 := h12
-      _ = 1^2 := (one_pow 2).symm
+      _ = ‖fullV X‖^2 := (scaledVec_norm_sq (radEmbed X)).symm
+      _ ≤ 1^2 := pow_le_pow_left₀ (norm_nonneg _) (fullV_norm_le X hX) 2
 
 -- N11e
 private theorem highV_norm_le {d : ℕ} (X : EuclideanSpace ℝ (Fin d)) (hX : ‖X‖ ≤ 1) :
@@ -730,12 +697,7 @@ private theorem highV_norm_le {d : ℕ} (X : EuclideanSpace ℝ (Fin d)) (hX : �
             Finset.sum_le_sum (fun ω _ => htail ω)
         _ = (∑ ω : Fin d → Bool, (radEmbed X ω)^4) / 64 :=
             (Finset.sum_div _ _ _).symm
-  have h12 : ‖X‖^2 ≤ 1 := by nlinarith [norm_nonneg X, hX]
-  have h14 : ‖X‖^4 ≤ 1 := by
-    have e : ‖X‖^4 = (‖X‖^2)^2 := by ring
-    rw [e]
-    calc (‖X‖^2)^2 ≤ 1^2 := pow_le_pow_left₀ (sq_nonneg _) h12 2
-      _ = 1 := one_pow 2
+  have h14 : ‖X‖^4 ≤ 1 := pow_le_one₀ (norm_nonneg X) hX
   have h4cancel : ((2:ℝ)^d)⁻¹ * ((3 * (2:ℝ)^d * ‖X‖^4) / 64) = 3 * ‖X‖^4 / 64 := by
     calc ((2:ℝ)^d)⁻¹ * ((3 * (2:ℝ)^d * ‖X‖^4) / 64)
           = (((2:ℝ)^d)⁻¹ * (2:ℝ)^d) * (3 * ‖X‖^4 / 64) := by ring
@@ -961,30 +923,8 @@ theorem grothendieck_inequality_real :
     cases h : ps i <;> simp [σ, h]
   · intro j
     cases h : qs j <;> simp [σ, h]
-  · have hσε : ∀ (ε' : Fin m → ℝ), (∀ i, ε' i = 1 ∨ ε' i = -1) →
-        ∀ i, σ (decide (ε' i = 1)) = ε' i := by
-      intro ε' hε' i
-      simp only [σ]
-      split_ifs with hd
-      · exact (of_decide_eq_true hd).symm
-      · have hne : ¬ ε' i = 1 := of_decide_eq_false (Bool.eq_false_of_ne_true hd)
-        have h2 : ε' i = -1 := by
-          rcases hε' i with h1 | h1
-          · exact absurd h1 hne
-          · exact h1
-        rw [h2]
-    have hσδ : ∀ (δ' : Fin n → ℝ), (∀ j, δ' j = 1 ∨ δ' j = -1) →
-        ∀ j, σ (decide (δ' j = 1)) = δ' j := by
-      intro δ' hδ' j
-      simp only [σ]
-      split_ifs with hd
-      · exact (of_decide_eq_true hd).symm
-      · have hne : ¬ δ' j = 1 := of_decide_eq_false (Bool.eq_false_of_ne_true hd)
-        have h2 : δ' j = -1 := by
-          rcases hδ' j with h1 | h1
-          · exact absurd h1 hne
-          · exact h1
-        rw [h2]
+  · have hσ : ∀ r : ℝ, (r = 1 ∨ r = -1) → σ (decide (r = 1)) = r := by
+      rintro r (rfl | rfl) <;> norm_num [σ]
     have hsign : ∀ (ε' : Fin m → ℝ) (δ' : Fin n → ℝ),
         (∀ i, ε' i = 1 ∨ ε' i = -1) → (∀ j, δ' j = 1 ∨ δ' j = -1) →
         |∑ i : Fin m, ∑ j : Fin n, A i j * ε' i * δ' j|
@@ -994,7 +934,7 @@ theorem grothendieck_inequality_real :
           = ∑ i, ∑ j, A i j * σ (decide (ε' i = 1)) * σ (decide (δ' j = 1)) := by
         apply Finset.sum_congr rfl; intro i _
         apply Finset.sum_congr rfl; intro j _
-        rw [hσε ε' hε' i, hσδ δ' hδ' j]
+        rw [hσ (ε' i) (hε' i), hσ (δ' j) (hδ' j)]
       rw [erew]
       exact hmax ⟨fun i => decide (ε' i = 1), fun j => decide (δ' j = 1)⟩
     have hN8 := abs_sum_inner_le_gtBound_mul (E := H) A (s := 1) (t := 1)
