@@ -31393,6 +31393,7 @@
   "WantedExt/Analysis/ScalarModelReferenceAdaptiveTrackingWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
   "WantedExt/Biology/CopulaCensoringIdentifiabilityWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/DiscreteSingleDelayWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
+  "WantedExt/Biology/GroupwiseEQTLFastInverseWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/HaplotypeDosageQTLWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/ImpulsiveGoodwinAffineFeedbackWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
   "WantedExt/Biology/ImpulsiveGoodwinOscillatorWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
