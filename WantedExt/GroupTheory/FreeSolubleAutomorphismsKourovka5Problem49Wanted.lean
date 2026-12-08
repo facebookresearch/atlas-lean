@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.FreeSolubleAutomorphismsKourovka5Problem49Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.49 (V. N.
-Remeslennikov). UnsolvedMath record UM-00700330 (`KOU-5.49`), dataset ulamai/UnsolvedMath v1.8.0.
+Remeslennikov). UnsolvedMath record UM-00700330 (`KOU-5.49`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The free soluble group of rank `m` and derived length `n` is `F_m / F_m^(n)` for the free group `F_m
 = FreeGroup (Fin m)`: `FreeSolubleGroup m n` of the Kourovka 1.89 entry, reused here. An

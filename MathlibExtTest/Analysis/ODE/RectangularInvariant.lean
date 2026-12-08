@@ -61,3 +61,8 @@ example {a b : ℝ} {x : ℝ → Bool → ℝ}
 
 #print axioms MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc
 #print axioms MathlibExt.Analysis.ODE.mapsTo_Icc_of_inward
+
+-- The barrier lemma: `t ↦ t`, whose derivative `1` is nonnegative, stays nonnegative on `[0, 1]`.
+example : ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ t :=
+  nonneg_of_derivative_nonneg_below_zero (u := fun t => t) (u' := fun _ => 1)
+    (fun t _ => hasDerivAt_id t) le_rfl (fun _ _ _ => zero_le_one)
