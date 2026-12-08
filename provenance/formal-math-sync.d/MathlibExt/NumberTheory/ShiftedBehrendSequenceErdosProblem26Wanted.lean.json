@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ShiftedBehrendSequenceErdosProblem26Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5bf2ef3bc9829fcc9a8f9c12619ba0171e882a268441c72cccf2596b51614360", "rationale": "Moved `shiftedMultiples` and `existsShiftWithDensityOneMultiples` from WantedExt/NumberTheory/ShiftedBehrendSequenceErdosProblem26Wanted.lean when `existsShiftWithDensityOneMultiples_refuted` was proved, preserving their names, definitions and namespace. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

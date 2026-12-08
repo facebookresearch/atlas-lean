@@ -1,7 +1,6 @@
-# Connected metric groups need not be arcwise connected
+# Negation of Scottish Book Problem 160, part (2), as a statement
 
-The claim of part (2) of Scottish
-Book Problem 160 is false: there is a metric group $G$ (a group with a metric for which
+There is a metric group $G$ (a group with a metric for which
 multiplication and inversion are continuous) that is connected in the sense of Hausdorff but
 not arcwise connected, that is, there are points $x, y \in G$ such that no continuous map
 $\gamma \colon \mathbb{R} \to G$ has $\gamma(0) = x$ and $\gamma(1) = y$.
