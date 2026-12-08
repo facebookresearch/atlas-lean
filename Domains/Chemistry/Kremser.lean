@@ -21,13 +21,15 @@ import Mathlib.Topology.Algebra.Ring.Real
 For `N ≥ 1` equilibrium stages with constant positive carrier flows and a linear
 equilibrium law of positive slope `m`, `kremserCoefficient N A` is
 `(N : ℝ) / ((N : ℝ) + 1)` at absorption factor `A = 1` and
-`(A ^ (N + 1) - A) / (A ^ (N + 1) - 1)` otherwise. `kremser_equation` proves the
-absorbed flow equals this coefficient times the entering solute flow in general, so the
-coefficient equals the absorbed fraction when the entering solute flow is positive,
-shows every flow vanishes for zero entering flow, shows the coefficient lies in
-`[0, 1]`, and shows `(N : ℝ) / ((N : ℝ) + 1)` is the punctured limit of the rational
-expression at `A = 1`. The proof solves the geometric stage-to-stage recurrence for
-the liquid compositions.
+`(A ^ (N + 1) - A) / (A ^ (N + 1) - 1)` otherwise. With solute-free entering
+liquid (`x 0 = 0`) and the stage component balances, `kremser_equation` proves the
+absorbed flow `L * x N` equals this coefficient times the entering gas solute flow,
+whatever the sign of the entering flow, so the coefficient equals the absorbed
+fraction when the entering solute flow is positive, shows every flow vanishes for
+zero entering flow, shows the coefficient lies in `[0, 1]`, and shows
+`(N : ℝ) / ((N : ℝ) + 1)` is the punctured limit of the rational expression at
+`A = 1`. The proof solves the geometric stage-to-stage recurrence for the liquid
+compositions.
 
 Source: L. Lamm and L. Jarboe, *Chemical Engineering Separations: A Handbook
 for Students*, LibreTexts, §1.4, “Absorption and Stripping,” absorption factor
