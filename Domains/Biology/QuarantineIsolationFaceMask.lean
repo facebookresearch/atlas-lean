@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
@@ -18,6 +17,19 @@ The population partition, infection force and nine equations of Ngonghala et al.
 with the stated susceptible-only equilibrium line. Only disease-induced deaths change the living
 population: summing the nine equations gives
 `N' = -(δ_u I_u + δ_a I_a + δ_h I_h + δ_icu I_icu)`, with no recruitment or migration.
+
+This module declares the nine-compartment structure `State`, nonnegativity
+`State.Nonnegative`, the living population `population`, the parameter structure `Params` with
+its admissibility predicate
+`Params.Admissible`, the mixing population `mixingPopulation`, the force of infection
+`forceOfInfection`, the nine right-hand sides `field`, the solution predicate `IsSolution`
+and the susceptible-only state `diseaseFree`, and proves that the constant susceptible-only
+trajectory is a solution (`diseaseFree_isSolution`).
+
+Source: C. N. Ngonghala, E. Iboi, S. Eikenberry, M. Scotch, C. R. MacIntyre, M. H. Bonds and
+A. B. Gumel, "Mathematical assessment of the impact of non-pharmaceutical interventions on
+curtailing the 2019 novel Coronavirus", Mathematical Biosciences 325 (2020), 108364,
+Section 2, Eq. (2.1) and the force of infection, https://doi.org/10.1016/j.mbs.2020.108364.
 -/
 
 @[expose] public section
@@ -212,8 +224,66 @@ Source: C. N. Ngonghala, E. Iboi, S. Eikenberry, M. Scotch, C. R. MacIntyre, M. 
 A. B. Gumel, "Mathematical assessment of the impact of non-pharmaceutical interventions on
 curtailing the 2019 novel Coronavirus", Mathematical Biosciences 325 (2020), 108364,
 Section 2, Eq. (2.1) and the force of infection, https://doi.org/10.1016/j.mbs.2020.108364. -/
-theorem_wanted diseaseFree_isSolution (P : Params) (hP : P.Admissible)
+public theorem diseaseFree_isSolution (P : Params) (hP : P.Admissible)
     (s0 : ℝ) (hs0 : 0 < s0) :
-    field P (diseaseFree s0) = diseaseFree 0 ∧ IsSolution P (fun _ => diseaseFree s0)
+    field P (diseaseFree s0) = diseaseFree 0 ∧ IsSolution P (fun _ => diseaseFree s0) := by
+  have _ := hP
+  have hforce : forceOfInfection P (diseaseFree s0) = 0 := by
+    simp [forceOfInfection, diseaseFree]
+  have hfield : field P (diseaseFree s0) = diseaseFree 0 := by
+    simp only [field, hforce]
+    simp [diseaseFree]
+  have hsol : IsSolution P (fun _ => diseaseFree s0) :=
+    { nonnegative := fun _ _ => by
+        simp only [State.Nonnegative, diseaseFree]
+        exact ⟨hs0.le, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl⟩
+      mixing_pos := fun _ _ => by
+        simpa [mixingPopulation, population, diseaseFree] using hs0
+      susceptible_u := fun t _ => by
+        change HasDerivWithinAt (fun _ : ℝ => s0) (field P (diseaseFree s0)).Su
+          (Set.Ici 0) t
+        rw [hfield]
+        exact hasDerivWithinAt_const t (Set.Ici 0) s0
+      susceptible_q := fun t _ => by
+        change HasDerivWithinAt (fun _ : ℝ => (0 : ℝ)) (field P (diseaseFree s0)).Sq
+          (Set.Ici 0) t
+        rw [hfield]
+        exact hasDerivWithinAt_const t (Set.Ici 0) (0 : ℝ)
+      exposed_u := fun t _ => by
+        change HasDerivWithinAt (fun _ : ℝ => (0 : ℝ)) (field P (diseaseFree s0)).Eu
+          (Set.Ici 0) t
+        rw [hfield]
+        exact hasDerivWithinAt_const t (Set.Ici 0) (0 : ℝ)
+      exposed_q := fun t _ => by
+        change HasDerivWithinAt (fun _ : ℝ => (0 : ℝ)) (field P (diseaseFree s0)).Eq
+          (Set.Ici 0) t
+        rw [hfield]
+        exact hasDerivWithinAt_const t (Set.Ici 0) (0 : ℝ)
+      infectious_u := fun t _ => by
+        change HasDerivWithinAt (fun _ : ℝ => (0 : ℝ)) (field P (diseaseFree s0)).Iu
+          (Set.Ici 0) t
+        rw [hfield]
+        exact hasDerivWithinAt_const t (Set.Ici 0) (0 : ℝ)
+      infectious_h := fun t _ => by
+        change HasDerivWithinAt (fun _ : ℝ => (0 : ℝ)) (field P (diseaseFree s0)).Ih
+          (Set.Ici 0) t
+        rw [hfield]
+        exact hasDerivWithinAt_const t (Set.Ici 0) (0 : ℝ)
+      infectious_a := fun t _ => by
+        change HasDerivWithinAt (fun _ : ℝ => (0 : ℝ)) (field P (diseaseFree s0)).Ia
+          (Set.Ici 0) t
+        rw [hfield]
+        exact hasDerivWithinAt_const t (Set.Ici 0) (0 : ℝ)
+      intensiveCare := fun t _ => by
+        change HasDerivWithinAt (fun _ : ℝ => (0 : ℝ)) (field P (diseaseFree s0)).Iicu
+          (Set.Ici 0) t
+        rw [hfield]
+        exact hasDerivWithinAt_const t (Set.Ici 0) (0 : ℝ)
+      recovered := fun t _ => by
+        change HasDerivWithinAt (fun _ : ℝ => (0 : ℝ)) (field P (diseaseFree s0)).R
+          (Set.Ici 0) t
+        rw [hfield]
+        exact hasDerivWithinAt_const t (Set.Ici 0) (0 : ℝ) }
+  exact ⟨hfield, hsol⟩
 
 end WantedExt.Biology.QuarantineIsolationFaceMaskWanted
