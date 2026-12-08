@@ -114,9 +114,7 @@ def HasHazardFrom (S hazard : ℝ → ℝ) (τ : ℝ) : Prop :=
     Hazards are characterized by their survival-weighted densities. Division at zero posterior
     survival gives the zero extension beyond the at-risk domain. The posterior hazard uses
     the updated carrier probability as its mixture weight. This weight is nonincreasing
-    when the carrier hazard dominates the non-carrier hazard; without that relative-risk
-    condition an unconditional monotonicity claim is not valid. Forward–backward pedigree
-    recursions are the separate inference result used to compute the genotype posterior.
+    when the carrier hazard dominates the non-carrier hazard.
 
     Source: G. Nuel, A. Lefebvre and O. Bouaziz, "Computing individual risks based on family
     history in genetic disease in the presence of competing risks", Computational and
