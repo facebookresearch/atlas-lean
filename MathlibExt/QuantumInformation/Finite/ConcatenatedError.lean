@@ -62,14 +62,16 @@ public theorem concatenatedError_le_of_depth {c ε : ℝ} (hc : 0 < c) {p : ℕ 
   push_cast
   exact (div_le_iff_of_neg hlog).1 hpow
 
-/-- Starting at zero forces every subsequent error to be zero. -/
+/-- If $0 < c$, every level has nonnegative error, the next error is at most `c` times the square of
+the last, and $p(0) = 0$, then $p(k) = 0$ for every $k$. -/
 public theorem concatenatedError_eq_zero {c : ℝ} (hc : 0 < c) {p : ℕ → ℝ}
     (hp : ∀ j, 0 ≤ p j) (hstep : ∀ j, p (j + 1) ≤ c * p j ^ 2) (h₀ : p 0 = 0)
     (k : ℕ) : p k = 0 := by
   apply le_antisymm _ (hp k)
   simpa [h₀, Nat.ne_of_gt (Nat.two_pow_pos k)] using concatenatedError_le hc hp hstep k
 
-/-- At a target error at least `1 / c`, no concatenation is needed below threshold. -/
+/-- If $0 < c$, $c\,p < 1$ and $1/c \le \varepsilon$, then $p \le \varepsilon$: at a target error at
+least $1/c$, no concatenation is needed below threshold. -/
 public theorem concatenatedError_initial_le {c p ε : ℝ} (hc : 0 < c) (h : c * p < 1)
     (hε : 1 / c ≤ ε) : p ≤ ε :=
   ((lt_div_iff₀ hc).2 (by simpa [mul_comm] using h)).le.trans hε
