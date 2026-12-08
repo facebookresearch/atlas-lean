@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.EqualConsecutiveDivisorCountsErdosProblem946Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #946, https://www.erdosproblems.com/946 (status
-PROVED). UnsolvedMath record UM-30007097 (`EP-946`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007097 (`EP-946`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `τ(n)` is `n.divisors.card`. The longest-run question mentioned on the page as a generalization is
 not part of the problem and is not stated. Compared with the formal-conjectures statement
