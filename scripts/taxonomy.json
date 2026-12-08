@@ -25292,6 +25292,7 @@
   "WantedExt/Biology/AdaptiveKalmanLearningRateWanted": {"to": "Biology/mathematical-neuroscience", "title": "Adaptive learning of neural encoding models"},
   "WantedExt/Biology/AdaptiveMonteCarloMultipleTestingWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/AdaptiveShrinkageWanted": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Adaptive shrinkage and the local false sign rate", "folder": "adaptive-shrinkage-and-local-false-sign-rate"},
+  "WantedExt/Biology/AdditiveByAdditiveEpistasisWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/AdditiveInteractionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions", "folder": "scale-dependence-of-gene-environment-interactions"},
   "WantedExt/Biology/AgeStructuredSIRFomiteWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
   "WantedExt/Biology/AhoTreeCharacterizationWanted": {"to": "Biology/phylogenetics", "title": "Best match graphs and orthology"},
