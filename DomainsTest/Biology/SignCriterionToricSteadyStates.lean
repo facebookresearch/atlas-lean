@@ -301,7 +301,7 @@ private theorem test_part2 :
           IsMultistationarityWitness testG testZ k x₁ x₂ ∧ x₂ - x₁ = σ ∧
             ∀ i, α i = 0 → x₁ i = a i ∧ x₂ i = a i) ∧
       (∀ (k : Fin 2 → ℝ) (x₁ x₂ : Fin 2 → ℝ),
-        IsMultistationarityWitness testG testZ k x₁ x₂ →
+          IsMultistationarityWitness testG testZ k x₁ x₂ →
           let α := fun i => Real.log (x₂ i) - Real.log (x₁ i)
           let σ := x₂ - x₁
           IsSignWitness testA testZ α σ ∧
