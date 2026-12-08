@@ -4,7 +4,9 @@ Let $X$ and $Y$ be square-integrable random variables with $\operatorname{Var}(Y
 
 Proof. For fixed $b$ the minimizing $a$ is $E[X - bY]$, leaving $\operatorname{Var}(X - bY) = \operatorname{Var}(X) - 2b\operatorname{Cov}(X, Y) + b^2\operatorname{Var}(Y)$, a strictly convex quadratic in $b$ minimized at $\operatorname{Cov}(X, Y)/\operatorname{Var}(Y)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Beta of a return relative to the market return](asset-beta.md): the beta of a return relative to the market return.
 
