@@ -22,9 +22,7 @@ set_option autoImplicit false
 
 namespace WantedExt.Biology.PreSpeciationMutationsWanted
 
-open Cslib.Bioinformatics.Phylogenetics.FelsensteinPruning
 open Cslib.Bioinformatics.Phylogenetics.Parsimony
-open Tree
 
 /-- The fixed-leaf Fitch count is the minimum Sankoff cost over root states on the F-tree. -/
 theorem fTree_fitch_score_eq (σ : Fin 4 → Nucleotide) :
