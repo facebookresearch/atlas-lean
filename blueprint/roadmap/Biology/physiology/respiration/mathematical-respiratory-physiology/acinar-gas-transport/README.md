@@ -15,4 +15,6 @@ from simulations that oxygen partial pressure varies little within a healthy aci
 - [Stationarity Function](stationarity-function.md)
 - [Stationarity condition for minimal ventilation power at fixed oxygen uptake](stationarity-condition-for-minimal-ventilation-power-at-fixed-oxygen-uptake.md)
 - [Unscreened perimeter length and acinus Péclet number](unscreened-perimeter-length-and-acinus-peclet-number.md)
+- [Whole Blood Uptake](whole-blood-uptake.md)
+- [Capillary Transfer Factor](capillary-transfer-factor.md)
 - [Capillary blood oxygen equation of an alveolated-acinus model](capillary-blood-oxygen-equation-of-an-alveolated-acinus-model.md)
