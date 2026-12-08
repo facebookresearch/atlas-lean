@@ -98,8 +98,9 @@ theorem storeyPi0Plus1_mono {lam : ℝ} (hlam : lam ≤ 1) {x y : Fin m → ℝ}
       exact hj.trans_le (hxy j)
   exact div_le_div_of_nonneg_right (by linarith) (mul_nonneg h1 (Nat.cast_nonneg m))
 
-/-- **Storey’s estimator is positive.** For m ≥ 1 and λ < 1 the finite-sample plus-one Storey
-estimator is strictly positive. -/
+/-- **Storey’s estimator is positive.** For $m \ge 1$ and $\lambda < 1$, the finite-sample
+(plus-one) Storey estimator $\hat\pi_0(\lambda) = (\#\{j : p_j > \lambda\} + 1)/((1-\lambda)m)$ is
+positive. -/
 theorem storeyPi0Plus1_pos (hm : m ≠ 0) {lam : ℝ} (hlam : lam < 1) (p : Fin m → ℝ) :
     0 < storeyPi0Plus1 lam p := by
   unfold storeyPi0Plus1

@@ -276,10 +276,9 @@ theorem ipwContrast_const [IsProbabilityMeasure μ] (T : Set Ω) (Y : Ω → ℝ
         Tᶜ.indicator (fun ω => Y ω / (1 - μ.real T)) ω) ∂μ := by
   simp only [ipwContrast, propensity_const]
 
-/-- **Randomization gives strong ignorability.** If the treatment indicator is independent of the
-potential outcomes `V` and the design probability satisfies `0 < P(T) < 1`, the treatment is
-strongly ignorable given the trivial covariate: independence gives exchangeability, and
-`0 < P(T) < 1` is positivity. -/
+/-- **Randomization gives strong ignorability.** On a probability space, if the treatment indicator
+$\mathbf 1_T$ is independent of the potential outcomes and $0 < P(T) < 1$, then treatment is
+strongly ignorable given a constant covariate. -/
 theorem stronglyIgnorable_of_indepFun [IsProbabilityMeasure μ] {β : Type*} [MeasurableSpace β]
     {T : Set Ω} {V : Ω → β} (hind : IndepFun (T.indicator (1 : Ω → ℝ)) V μ)
     (hT₀ : 0 < μ.real T) (hT₁ : μ.real T < 1) :

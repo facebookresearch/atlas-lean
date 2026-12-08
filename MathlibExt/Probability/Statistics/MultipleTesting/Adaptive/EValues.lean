@@ -193,8 +193,8 @@ theorem mul_card_div_le_alpha {α : ℝ} (hα : 0 ≤ α) (H0 : Finset (Fin m)) 
   rw [div_le_iff₀ hm']
   exact mul_le_mul_of_nonneg_left (by exact_mod_cast card_finset_fin_le H0) hα
 
-/-- **E-Bonferroni procedure.** The **e-Bonferroni** rejections at level `α` among `m` e-values:
-those with `m ≤ α e i` (for `α > 0`, `e i ≥ m / α`). -/
+/-- **E-Bonferroni procedure.** Among $m$ e-values $e_i$, the e-Bonferroni procedure at level
+$\alpha$ rejects those with $m \le \alpha e_i$; for $\alpha > 0$ this reads $e_i \ge m/\alpha$. -/
 noncomputable def eBonferroniRejections (α : ℝ) (e : Fin m → ℝ) : Finset (Fin m) :=
   Finset.univ.filter fun i => (m : ℝ) ≤ α * e i
 
@@ -379,9 +379,9 @@ theorem measure_exists_mem_exists_eBonferroniRejections_le_alpha {α : ℝ} (hα
 
 /-! ### FDR: self-consistent rejection sets and e-BH -/
 
-/-- **Self-consistent rejection sets for e-values.** A rejection set `R` is **self-consistent** for
-e-values `e` at level `α` if every rejected hypothesis has `m ≤ α |R| e i` (for `α > 0`,
-`e i ≥ m / (α |R|)`).
+/-- **Self-consistent rejection sets for e-values.** A rejection set $R$ is self-consistent for
+e-values $e_1, \dots, e_m$ at level $\alpha$ if every $i \in R$ has $m \le \alpha|R|e_i$. For
+$\alpha > 0$ and nonempty $R$ this reads $e_i \ge m/(\alpha|R|)$.
 
 Source: Wang and Ramdas (2022). -/
 def IsEBHSelfConsistent (α : ℝ) (e : Fin m → ℝ) (R : Finset (Fin m)) : Prop :=
@@ -621,9 +621,13 @@ theorem integral_falseDiscoveryProportion_eBHRejections_le {α : ℝ} (hα : 0 �
     (measurable_falseDiscoveryProportion_eBHRejections hmeas H0).aemeasurable
   exact ⟨hint, hle.trans (mul_card_div_le_alpha hα H0)⟩
 
-/-- **e-BH at a stopping time, lower-integral form.** If every true-null endpoint carries an
-e-process for a common filtration and `τ` is a bounded stopping time, the e-BH procedure
-applied to the stopped values `E i τ` has lower-integral FDP at most `α |H0| / m`. -/
+/-- **E-BH at a stopping time, lower-integral form.** For e-values $e_1, \dots, e_m$ and a level
+$\alpha$, let $\hat k$ be the largest $k \le m$ such that at least $k$ of the $e_i$ satisfy
+$m \le \alpha ke_i$; the e-BH procedure rejects all $i$ with $m \le \alpha\hat ke_i$ (for
+$\alpha > 0$ and $\hat k \ge 1$, $e_i \ge m/(\alpha\hat k)$; nothing when $\hat k = 0$). If every
+true-null endpoint carries an e-process for a common filtration, $\tau$ is a bounded stopping time
+and $\alpha \ge 0$, then e-BH applied to the stopped values $E_{i,\tau}$ has lower-integral false
+discovery proportion at most $\alpha|H_0|/m$. -/
 theorem lintegral_falseDiscoveryProportion_eBHRejections_stoppedValue_le {α : ℝ}
     (hα : 0 ≤ α) {𝒢 : Filtration ℕ m0} (E : Fin m → ℕ → Ω → ℝ) (H0 : Finset (Fin m))
     (hnull : ∀ i ∈ H0, IsEProcess μ 𝒢 (E i)) {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime 𝒢 τ)
