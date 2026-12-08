@@ -16,13 +16,11 @@ $$
 3. A $b$-matching is **perfect** if $x(\delta(v)) = b(v)$ for every $v \in V$.
 4. The **$u$-capacitated $b$-matching polytope** $P_b^u(G) \subseteq \mathbb{R}^E$ is the convex hull of all $u$-capacitated $b$-matchings of $G$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Incidence vector of a subgraph's edges](../matching-polytope/edge-incidence.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
