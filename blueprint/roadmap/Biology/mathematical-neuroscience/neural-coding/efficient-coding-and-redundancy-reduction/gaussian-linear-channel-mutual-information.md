@@ -31,17 +31,7 @@ I(S; Y) = h(Y) - h(Y \mid S) = \frac{1}{2}\ln\frac{\det\bigl(K(\Sigma_S + \Sigma
 
 Mutual information is finite, and multiplying the mutual information in bits by \(\ln 2\) gives the displayed value.
 
-**Derivation.** Set the effective additive noise vector \(Z = K\eta_{\mathrm{in}} + \eta_{\mathrm{out}}\). Because \(\eta_{\mathrm{in}}\) and \(\eta_{\mathrm{out}}\) are independent centered Gaussians independent of \(S\), \(Z \sim \mathcal{N}(0, R)\) with \(R = K\Sigma_{\mathrm{in}}K^\top + \Sigma_{\mathrm{out}} \succ 0\), \(Z\) is independent of \(S\), and \(Y = K S + Z\). Applying the Gaussian-input linear Gaussian channel mutual-information theorem with channel matrix \(K\), input covariance \(\Sigma_S\), and noise covariance \(R\), and converting from bits to nats by multiplying by \(\ln 2\), yields the stated identity immediately.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Mutual information of the Gaussian-input linear Gaussian channel](../../../../InformationTheory/channel-coding/gaussian-mimo-channel/log-determinant-mutual-information-of-a-gaussian/measure-mutual-information-linear-gaussi.md)
-
-Proof prerequisites:
-
-- [Mutual information of the Gaussian-input linear Gaussian channel](../../../../InformationTheory/channel-coding/gaussian-mimo-channel/log-determinant-mutual-information-of-a-gaussian/measure-mutual-information-linear-gaussi.md)
+The effective additive noise vector \(Z = K\eta_{\mathrm{in}} + \eta_{\mathrm{out}}\) has law \(\mathcal{N}(0, R)\) and is independent of \(S\), and \(Y = KS + Z\).
 
 ## Sources
 
