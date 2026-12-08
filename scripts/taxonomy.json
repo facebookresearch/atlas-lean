@@ -25798,6 +25798,7 @@
   "WantedExt/Biology/PrionCompetitiveExclusionWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
   "WantedExt/Biology/PrionReproductionNumberWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/ProductFormStationaryWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
+  "WantedExt/Biology/ProductIndependentRegulatoryModulesWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/ProfileLikelihoodPredictionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SIRHospitalCapacityWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/SIRPeakWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global behaviour of the SIR model"},
