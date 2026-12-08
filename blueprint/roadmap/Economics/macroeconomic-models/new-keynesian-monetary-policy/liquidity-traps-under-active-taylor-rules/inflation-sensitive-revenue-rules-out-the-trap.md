@@ -36,4 +36,4 @@ None.
 
 ## Sources
 
-- J. Benhabib, S. Schmitt-Grohé and M. Uribe, "Avoiding liquidity traps", *Journal of Political Economy* 110(3):535–563, 2002, <https://doi.org/10.1086/339713>, Section V.A, equations (16)–(25) (printed pp.547–550).
+- J. Benhabib, S. Schmitt-Grohé and M. Uribe, "Avoiding liquidity traps", *Journal of Political Economy* 110(3):535–563, 2002, <https://doi.org/10.1086/339713>, Section II.C, equations (16)–(17) (printed p.544), and Section V.A, equations (18)–(25) (printed pp.547–550).

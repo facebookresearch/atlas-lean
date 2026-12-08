@@ -16,4 +16,4 @@ be its elasticity. If $\eta(y^*) < -1$, then $\beta$ and $\pi/\lambda$ can alway
 
 ## Sources
 
-- C. Gu, F. Mattesini, C. Monnet and R. Wright, "Endogenous credit cycles", *Journal of Political Economy* 121(5):940–965, 2013, <https://doi.org/10.1086/673472>, Section III: Corollary 1 and the paragraph after it, printed p.955 (the elasticity is defined in the display before Corollary 1 on the same page).
+- C. Gu, F. Mattesini, C. Monnet and R. Wright, "Endogenous credit cycles", *Journal of Political Economy* 121(5):940–965, 2013, <https://doi.org/10.1086/673472>, Section IV: Corollary 1 and the paragraph after it, printed p.955 (the elasticity is defined in the display before Corollary 1 on the same page).

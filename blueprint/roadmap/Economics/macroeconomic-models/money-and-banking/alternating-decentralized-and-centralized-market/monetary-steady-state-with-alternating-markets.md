@@ -1,6 +1,6 @@
 # Monetary steady state with alternating markets
 
-In the setting of [bargaining with a linear value of money](bargaining-with-a-linear-value-of-money.md), let $\alpha\sigma \in (0, 1]$ be the probability that an agent is a buyer in a single-coincidence day meeting. The
+In the setting of [bargaining with a linear value of money](bargaining-with-a-linear-value-of-money.md), let $\alpha\sigma \in (0, 1/2]$ be the probability that an agent is a buyer in a single-coincidence day meeting. The
 money supply grows at the constant rate $\tau$ through lump-sum transfers at night, and the nominal interest rate $i$ is given by $1 + i = (1 + \tau)/\beta$. A monetary steady state is a
 quantity $q \in (0, q^*)$ satisfying the source's steady-state condition
 

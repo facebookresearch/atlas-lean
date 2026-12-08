@@ -6,7 +6,7 @@ $\phi_{t-1} = f(\phi_t)$ for the debt limit:
 1. If $U^1_x(0, 0)h'(0) + U^1_y(0, 0) > \lambda(1 - \beta)/(\beta\pi)$, there is at least one positive steady state
    $\phi_s = f(\phi_s) > 0$; if moreover $f(y^*) < y^*$, the repayment constraint binds at every steady state.
 
-2. Suppose the positive steady state $\phi_s$ is unique and let $\tilde\phi$ maximize $f$ on $[0, \phi_s]$. From every initial
+2. Under the condition of part 1, suppose the positive steady state $\phi_s$ is unique and let $\tilde\phi$ maximize $f$ on $[0, \phi_s]$. From every initial
    $0 < \phi_0 < \tilde\phi$ there is a nonstationary equilibrium, possibly more than one, with $\phi_t \to 0$.
 
 3. Suppose the positive steady state $\phi_s$ is unique and $f$ is differentiable at $\phi_s$. If $f'(\phi_s) < -1$, there is a two-period cycle, an equilibrium
