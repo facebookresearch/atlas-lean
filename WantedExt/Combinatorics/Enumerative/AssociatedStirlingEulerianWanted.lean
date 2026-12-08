@@ -20,6 +20,8 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCir
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRCyclePermEGFEq
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianInvolutionExcedanceCycleSum
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
 
 namespace MetaMathlibExt
 
@@ -529,25 +531,6 @@ public theorem_wanted fixedPointFreeInvolutionEGF_q_eq_exp {R : Type*} [CommRing
       PowerSeries.subst (PowerSeries.C ((2 : ℚ)⁻¹ • (q * x)) * PowerSeries.X ^ 2)
         (PowerSeries.exp R)
 
-/-- **Excedance generating function of permutations with $k$ cycles.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra and $x \in R$. For a permutation $\sigma$ of $\{0, \dots, n-1\}$ let
-$e(\sigma)$ be the number of $i$ with $\sigma(i) > i$ and $c(\sigma)$ the number of cycles of
-$\sigma$, fixed points included. Let
-$A(x,u) = \sum_{n \ge 0} \frac{u^n}{n!} \sum_{\sigma} x^{e(\sigma)} \in R[[u]]$, the inner sum
-over all permutations $\sigma$ of $\{0, \dots, n-1\}$, and for $k \ge 0$ let $A_k(x,u)$ be the
-same series with the inner sum restricted to the $\sigma$ with $c(\sigma) = k$. If
-$L \in R[[u]]$ has zero constant term and $\exp(L) = A(x,u)$, where
-$\exp(F) = \sum_{m \ge 0} F^m/m!$, then $A_k(x,u) = L^k/k!$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 43 (`jis-2025-25.5.7-cor-43`). -/
-public theorem_wanted permEGF_cycleCount_eq {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x : R) (k : ℕ) (L : PowerSeries R) (hL0 : PowerSeries.constantCoeff L = 0)
-    (hL : PowerSeries.subst L (PowerSeries.exp R) =
-      permExcedanceCycleEGF (fun _ _ => True) x 1) :
-    permExcedanceCycleEGF (fun _ σ => cycleQuotientCount σ = k) x 1 = ((k.factorial : ℚ)⁻¹) • L ^ k
-
 /-- **Brenti's excedance and cycle generating function.** Let $R$ be a commutative
 $\mathbb{Q}$-algebra and $x, q \in R$. For a permutation $\sigma$ of $\{0, \dots, n-1\}$ let
 $e(\sigma)$ be the number of $i$ with $\sigma(i) > i$ and $c(\sigma)$ the number of cycles of
@@ -923,36 +906,6 @@ public theorem_wanted rAssociatedPermEGF_firstPoints_q_iterate_derivative {R : T
           PowerSeries.C (((n.factorial : ℚ)⁻¹) •
             ∑ σ : Equiv.Perm (Fin n), x ^ excedanceCount n σ) * PowerSeries.X ^ n) ^ s *
         PowerSeries.subst (PowerSeries.C q * L) (PowerSeries.exp R)
-
-/-- **Excedances and cycles of involutions.** Let $R$ be a commutative $\mathbb{Q}$-algebra,
-$x, q \in R$ and $n \ge 0$. For a permutation $\sigma$ write $e(\sigma)$ for the number of $i$ with
-$\sigma(i) > i$ and $c(\sigma)$ for its number of cycles, fixed points included. For each $m$ let
-$W(m) = \sum_{\sigma} x^{e(\sigma)} q^{c(\sigma)}$, summed over the involutions $\sigma$ of
-$\{0, \dots, m-1\}$ (permutations all of whose cycles have length at most $2$). Then
-$$W(2n) = \sum_{k=0}^{n} \frac{(2n)!}{2^{n-k} (2k)! (n-k)!} q^{n+k} x^{n-k}$$
-and
-$$W(2n+1) = \sum_{k=0}^{n} \frac{(2n+1)!}{2^{n-k} (2k+1)! (n-k)!} q^{n+k+1} x^{n-k}.$$
-
-The paper prints the summation index as $j$ while the summands use $k$; the sums are read over
-$k$, as forced by Corollary 39: an involution of $2n$ (resp. $2n+1$) points with $n - k$
-two-cycles has $2k$ (resp. $2k+1$) fixed points.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 40 (`jis-2025-25.5.7-cor-40`). -/
-public theorem_wanted involution_excedance_cycle_sum {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x q : R) (n : ℕ) :
-    (∑ σ ∈ Finset.univ.filter (IsRMinusAssociatedCyclePerm 2 (2 * n)),
-        x ^ excedanceCount (2 * n) σ * q ^ cycleQuotientCount σ =
-      ∑ k ∈ Finset.range (n + 1),
-        (((2 * n).factorial : ℚ) / (2 ^ (n - k) * (2 * k).factorial * (n - k).factorial)) •
-          (q ^ (n + k) * x ^ (n - k))) ∧
-    ∑ σ ∈ Finset.univ.filter (IsRMinusAssociatedCyclePerm 2 (2 * n + 1)),
-        x ^ excedanceCount (2 * n + 1) σ * q ^ cycleQuotientCount σ =
-      ∑ k ∈ Finset.range (n + 1),
-        (((2 * n + 1).factorial : ℚ) /
-            (2 ^ (n - k) * (2 * k + 1).factorial * (n - k).factorial)) •
-          (q ^ (n + k + 1) * x ^ (n - k))
 
 /-- **Derivative formula for permutations whose first $s$ points lie in distinct cycles.** Let
 $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $s \in \mathbb{N}$. For a permutation

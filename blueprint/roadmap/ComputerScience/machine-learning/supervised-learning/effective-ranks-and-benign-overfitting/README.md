@@ -19,6 +19,7 @@ relations between them (their Lemma 5).
 - [The tail sum is at least its first term](le-tsum-tail.md)
 - [The tail sum of squares is at least the first square](sq-le-tsum-sq-tail.md)
 - [Tail sum of squares against the tail sum](tsum-sq-tail-le.md)
+- [Double descent and overparameterized regression](double-descent-and-overparameterized-regression/README.md)
 
 ## Related topics
 

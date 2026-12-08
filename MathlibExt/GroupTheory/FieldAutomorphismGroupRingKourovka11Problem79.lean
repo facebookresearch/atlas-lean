@@ -35,7 +35,8 @@ elements?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.79 (K. N.
-Ponomarëv). UnsolvedMath record UM-00700771 (`KOU-11.79`), dataset ulamai/UnsolvedMath v1.8.0.
+Ponomarëv). UnsolvedMath record UM-00700771 (`KOU-11.79`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G` is a finite subgroup of `RingAut F` and `ξ ∈ ℤG` a finitely supported function `G → ℤ`, acting
 by `x ^ ξ = ∏_g (g x) ^ (ξ g)` on nonzero `x`; `ξ ∉ pℤG` means some coefficient is not divisible by
@@ -263,15 +264,13 @@ private lemma exists_direction {F : Type*} [Field F] (p : ℕ) [CharP F p]
   let v (g : G) : F →* F := (g : RingAut F).toRingHom.toMonoidHom
   have hv : Function.Injective v := fun g h eq => Subtype.ext <| RingEquiv.ext
     (fun x => DFunLike.congr_fun eq x)
-  have hzero : ∑ g ∈ ξ.support, (ξ g : F) • (v g : F → F) = 0 := by
-    ext b
-    simpa [Finset.sum_apply, v] using h b
   apply hξ
   intro g
   apply (CharP.intCast_eq_zero_iff F p _).mp
   by_cases hg : g ∈ ξ.support
-  · exact linearIndependent_iff'.mp ((linearIndependent_monoidHom F F).comp v hv)
-      ξ.support (fun g => (ξ g : F)) hzero g hg
+  · by_contra hne
+    obtain ⟨i, _, hig, hvi⟩ := exists_collision ξ.support v (fun g => (ξ g : F)) g hg hne h
+    exact hig (hv hvi)
   · simp [Finsupp.notMem_support_iff.mp hg]
 
 private lemma zpow_parts {F : Type*} [Field F] (x : F) (n : ℤ) :
@@ -335,14 +334,14 @@ private lemma infinite_intersection {F : Type*} [Field F] (p : ℕ) [Fact p.Prim
   exact Finite.of_injective (fun x : E => (⟨x.val, hmem x⟩ : H))
     (fun _ _ eq => Subtype.ext (congrArg (fun z : H => (z : F)) eq))
 
-/-- **Subfields containing all group-ring powers have infinitely many invariants.** Let $p$ be a
-prime, $F$ an infinite field of characteristic $p$, $G$ a finite group of ring automorphisms of
-$F$, and $\xi = \sum_{g \in G} \xi_g \, g$ an element of the group ring $\mathbb{Z}G$ with
-$\xi \notin p\mathbb{Z}G$, that is, with some integer coefficient $\xi_g$ not divisible by $p$.
-For nonzero $x \in F$ put $x^\xi = \prod_{g \in G} g(x)^{\xi_g}$. If a subfield $K$ of $F$
-contains $x^\xi$ for every nonzero $x \in F$, then $K$ contains infinitely many elements $y$ with
-$g(y) = y$ for all $g \in G$. This is the positive answer to Kourovka Notebook Problem 11.79,
-given by K. N. Ponomarëv (1992).
+/-- **Group-ring powers and invariant elements (Kourovka 11.79), as a statement.** Let $p$ be a
+prime, $F$ an infinite field of characteristic $p$, $G$ a finite group of ring automorphisms of $F$,
+and $\xi = \sum_{g \in G} \xi_g \, g$ an element of the group ring $\mathbb{Z}G$ with
+$\xi \notin p\mathbb{Z}G$, that is, with some integer coefficient $\xi_g$ not divisible by $p$. For
+nonzero $x \in F$ put $x^\xi = \prod_{g \in G} g(x)^{\xi_g}$. If a subfield $K$ of $F$ contains
+$x^\xi$ for every nonzero $x \in F$, then $K$ contains infinitely many elements $y$ with $g(y) = y$
+for all $g \in G$. This is the positive answer to Kourovka Notebook Problem 11.79, given by K. N.
+Ponomarëv (1992).
 
 Source: E. I. Khukhro and V. D. Mazurov
 (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49

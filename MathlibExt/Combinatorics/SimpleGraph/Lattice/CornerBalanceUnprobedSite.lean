@@ -89,32 +89,24 @@ diagonally ahead of `e` nor the site beside its tail. -/
 def bpc_NotProbed (c : Site 2) (e : Dart) : Prop :=
   e.head + (-rot90Fun e.dir) ≠ c ∧ e.tail + (-rot90Fun e.dir) ≠ c
 
+/-- Removing the site `c` from `K` does not change whether a site `x ≠ c` belongs to it. -/
+private theorem bpc_mem_sdiff_singleton_of_ne {K : Set (Site 2)} {x c : Site 2} (hx : x ≠ c) :
+    x ∈ K \ {c} ↔ x ∈ K := by
+  rw [Set.mem_sdiff_singleton]
+  exact and_iff_left hx
+
 /-- Removing a site not probed at `e` does not change the successor of `e`. -/
 theorem bpc_dartNext_diff_singleton (K : Set (Site 2)) (c : Site 2) (e : Dart)
     (h : bpc_NotProbed c e) :
-    dartNext (K \ {c}) e = dartNext K e := by
-  apply bpc_dartNext_agree
-  · constructor
-    · intro hh; exact (Set.mem_sdiff _).mp hh |>.1
-    · intro hh; refine (Set.mem_sdiff _).mpr ⟨hh, ?_⟩
-      simp only [Set.mem_singleton_iff]; exact h.1
-  · constructor
-    · intro hh; exact (Set.mem_sdiff _).mp hh |>.1
-    · intro hh; refine (Set.mem_sdiff _).mpr ⟨hh, ?_⟩
-      simp only [Set.mem_singleton_iff]; exact h.2
+    dartNext (K \ {c}) e = dartNext K e :=
+  bpc_dartNext_agree K (K \ {c}) e (bpc_mem_sdiff_singleton_of_ne h.1)
+    (bpc_mem_sdiff_singleton_of_ne h.2)
 
 /-- Removing a site not probed at `e` does not change the turn at `e`. -/
 theorem bpc_turnZ_diff_singleton (K : Set (Site 2)) (c : Site 2) (e : Dart)
-    (h : bpc_NotProbed c e) : turnZ (K \ {c}) e = turnZ K e := by
-  apply bpc_turnZ_agree
-  · constructor
-    · intro hh; exact (Set.mem_sdiff _).mp hh |>.1
-    · intro hh; refine (Set.mem_sdiff _).mpr ⟨hh, ?_⟩
-      simp only [Set.mem_singleton_iff]; exact h.1
-  · constructor
-    · intro hh; exact (Set.mem_sdiff _).mp hh |>.1
-    · intro hh; refine (Set.mem_sdiff _).mpr ⟨hh, ?_⟩
-      simp only [Set.mem_singleton_iff]; exact h.2
+    (h : bpc_NotProbed c e) : turnZ (K \ {c}) e = turnZ K e :=
+  bpc_turnZ_agree K (K \ {c}) e (bpc_mem_sdiff_singleton_of_ne h.1)
+    (bpc_mem_sdiff_singleton_of_ne h.2)
 
 /-- If no dart of the orbit of `e` probes `c`, the orbit of `e` is the same for `K` and `K \ {c}`.
 -/
@@ -177,25 +169,12 @@ theorem bpc_cornerBalance_diff_singleton (K : Set (Site 2)) (c : Site 2)
     (hval : a'.1 = a.1)
     (hnp : ∀ i, bpc_NotProbed c ((dartNext K)^[i] a.1)) :
     cornerBalance (K \ {c}) a' = cornerBalance K a := by
-  classical
-  unfold cornerBalance
-  rw [bpc_dartOrbitPeriod_diff_singleton K c a a' hval hnp]
-  set p := dartOrbitPeriod K a with hp
-  have hright : rightCornerCount (K \ {c}) a'.1 p = rightCornerCount K a.1 p := by
-    unfold rightCornerCount
-    congr 2
-    apply Finset.filter_congr
-    intro i _
-    rw [hval, bpc_iterate_dartNext_diff_singleton K c a.1 hnp i,
-        bpc_turnZ_diff_singleton K c ((dartNext K)^[i] a.1) (hnp i)]
-  have hleft : leftCornerCount (K \ {c}) a'.1 p = leftCornerCount K a.1 p := by
-    unfold leftCornerCount
-    congr 2
-    apply Finset.filter_congr
-    intro i _
-    rw [hval, bpc_iterate_dartNext_diff_singleton K c a.1 hnp i,
-        bpc_turnZ_diff_singleton K c ((dartNext K)^[i] a.1) (hnp i)]
-  rw [hright, hleft]
+  rw [cornerBalance_eq_totalTurnZ, cornerBalance_eq_totalTurnZ,
+    bpc_dartOrbitPeriod_diff_singleton K c a a' hval hnp]
+  unfold totalTurnZ
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [hval, bpc_iterate_dartNext_diff_singleton K c a.1 hnp i]
+  exact bpc_turnZ_diff_singleton K c ((dartNext K)^[i] a.1) (hnp i)
 
 /-- The footprint of the boundary orbit of `a`: the sites probed by the successor rule along the
 orbit, together with the tails of its darts. -/
