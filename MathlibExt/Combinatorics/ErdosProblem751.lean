@@ -5,6 +5,16 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/751.lean` (google-deepmind/formal-conjectures, commit
+a7daf4f79d12490e88adee51e51ce0fac3b24bd7):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
@@ -139,6 +149,42 @@ private theorem conn_insert [DecidableEq V] {D : Finset V} (hD : Conn G D) {a x 
   · obtain ⟨p, hp⟩ := hD y hy z hz
     exact ⟨p, fun w hw => Finset.mem_insert_of_mem (hp w hw)⟩
 
+/-- Let `p` be a walk from `x` to `y` all of whose vertices satisfy `A`, and let `c ≠ c'` be two
+vertices not satisfying `A`, with `c` adjacent to `x` and `y` adjacent to `c'`. Then `c` and `c'`
+are joined by a path of length at least two whose inner vertices satisfy `A` and each of whose
+edges has an end satisfying `A`. -/
+private theorem exists_path_of_walk {A : V → Prop} {c c' x y : V} (p : G.Walk x y)
+    (hp : ∀ z ∈ p.support, A z) (hc : ¬ A c) (hc' : ¬ A c') (hcc' : c ≠ c')
+    (hcx : G.Adj c x) (hyc' : G.Adj y c') :
+    ∃ Q : G.Walk c c', Q.IsPath ∧ 2 ≤ Q.length ∧ (∀ z ∈ Q.support, z = c ∨ z = c' ∨ A z) ∧
+      ∀ e ∈ Q.edges, ∃ z, A z ∧ z ∈ e := by
+  classical
+  have hqA : ∀ z ∈ p.bypass.support, A z :=
+    fun z hz => hp z (p.support_bypass_subset_support hz)
+  refine ⟨cons hcx (p.bypass.concat hyc'), ?_, ?_, ?_, ?_⟩
+  · rw [cons_isPath_iff, isPath_concat]
+    refine ⟨⟨p.bypass_isPath, fun h => hc' (hqA _ h)⟩, ?_⟩
+    rw [support_concat, List.mem_append, List.mem_singleton]
+    rintro (h | h)
+    · exact hc (hqA _ h)
+    · exact hcc' h
+  · simp [length_concat]
+  · intro z hz
+    rw [support_cons, List.mem_cons, support_concat, List.mem_append,
+      List.mem_singleton] at hz
+    rcases hz with rfl | hz | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inr (hqA _ hz))
+    · exact Or.inr (Or.inl rfl)
+  · intro e he
+    rw [edges_cons, List.mem_cons, edges_concat, List.concat_eq_append, List.mem_append,
+      List.mem_singleton] at he
+    rcases he with rfl | he | rfl
+    · exact ⟨x, hp x p.start_mem_support, Sym2.mem_mk_right _ _⟩
+    · induction e using Sym2.ind with
+      | h a b => exact ⟨a, hqA _ (p.bypass.fst_mem_support_of_mem_edges he), Sym2.mem_mk_left _ _⟩
+    · exact ⟨y, hp y p.end_mem_support, Sym2.mem_mk_left _ _⟩
+
 /-- Two distinct vertices `c, c'` outside a connected set `D`, with neighbours `x, y` in `D`, are
 joined by a path of length at least two whose inner vertices lie in `D` and each of whose edges
 has an end in `D`. -/
@@ -147,33 +193,8 @@ private theorem exists_path_through {D : Finset V} (hD : Conn G D) {c c' x y : V
     (hcx : G.Adj c x) (hyc' : G.Adj y c') :
     ∃ Q : G.Walk c c', Q.IsPath ∧ 2 ≤ Q.length ∧ (∀ z ∈ Q.support, z = c ∨ z = c' ∨ z ∈ D) ∧
       ∀ e ∈ Q.edges, ∃ z ∈ D, z ∈ e := by
-  classical
   obtain ⟨p, hp⟩ := hD x hx y hy
-  have hqD : ∀ z ∈ p.bypass.support, z ∈ D :=
-    fun z hz => hp z (p.support_bypass_subset_support hz)
-  refine ⟨cons hcx (p.bypass.concat hyc'), ?_, ?_, ?_, ?_⟩
-  · rw [cons_isPath_iff, isPath_concat]
-    refine ⟨⟨p.bypass_isPath, fun h => hc' (hqD _ h)⟩, ?_⟩
-    rw [support_concat, List.mem_append, List.mem_singleton]
-    rintro (h | h)
-    · exact hc (hqD _ h)
-    · exact hcc' h
-  · simp [length_concat]
-  · intro z hz
-    rw [support_cons, List.mem_cons, support_concat, List.mem_append,
-      List.mem_singleton] at hz
-    rcases hz with rfl | hz | rfl
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inr (hqD _ hz))
-    · exact Or.inr (Or.inl rfl)
-  · intro e he
-    rw [edges_cons, List.mem_cons, edges_concat, List.concat_eq_append, List.mem_append,
-      List.mem_singleton] at he
-    rcases he with rfl | he | rfl
-    · exact ⟨x, hx, Sym2.mem_mk_right _ _⟩
-    · induction e using Sym2.ind with
-      | h a b => exact ⟨a, hqD _ (p.bypass.fst_mem_support_of_mem_edges he), Sym2.mem_mk_left _ _⟩
-    · exact ⟨y, hy, Sym2.mem_mk_left _ _⟩
+  exact exists_path_of_walk (A := (· ∈ D)) p hp hc hc' hcc' hcx hyc'
 
 /-- If no vertex of `S` outside `D` and outside `P` is adjacent to `D`, then a walk in `S` avoiding
 `P` that starts outside `D` never enters `D`. -/
@@ -721,49 +742,30 @@ private theorem closeCycles_of_card [DecidableRel G.Adj] (n : ℕ) :
         obtain ⟨c', hc', hc'c, x', hx'X, hc'x'⟩ := hXatt
         obtain ⟨p, hp⟩ := (Finset.mem_filter.mp hx'X).2
         have hpD : ∀ z ∈ p.support, z ∉ D := walk_avoid hclos p hp hwD
-        have hqS : ∀ z ∈ p.bypass.support, z ∈ S ∧ z ∉ C.support :=
-          fun z hz => hp z (p.support_bypass_subset_support hz)
-        have hqD : ∀ z ∈ p.bypass.support, z ∉ D :=
-          fun z hz => hpD z (p.support_bypass_subset_support hz)
+        obtain ⟨Q, hQ, -, hQsupp, hQe⟩ :=
+          exists_path_of_walk (A := fun z => (z ∈ S ∧ z ∉ C.support) ∧ z ∉ D) p
+            (fun z hz => ⟨hp z hz, hpD z hz⟩) (fun h => h.1.2 hc) (fun h => h.1.2 hc')
+            hc'c.symm hcw hc'x'.symm
         obtain ⟨a, ha, hac, hac', x, hx, hax⟩ := hpick c c' hcA
-        refine reroute hC hCS hDS hDconn hDC hmax hc hc' hc'c.symm
-          (Q := cons hcw (p.bypass.concat hc'x'.symm)) ?_ ?_ ?_ ?_ ?_ ha hac hac' hx hax
-        · rw [cons_isPath_iff, isPath_concat, support_concat, List.mem_append, List.mem_singleton]
-          refine ⟨⟨p.bypass_isPath, fun h => (hqS _ h).2 hc'⟩, ?_⟩
-          rintro (h | h)
-          · exact (hqS _ h).2 hc
-          · exact hc'c h.symm
+        refine reroute hC hCS hDS hDconn hDC hmax hc hc' hc'c.symm hQ ?_ ?_ ?_ ?_ ha hac hac' hx hax
         · intro z hz
-          rw [support_cons, List.mem_cons, support_concat, List.mem_append,
-            List.mem_singleton] at hz
-          rcases hz with rfl | hz | rfl
+          rcases hQsupp z hz with rfl | rfl | hz
           · exact hCS _ hc
-          · exact (hqS z hz).1
           · exact hCS _ hc'
+          · exact hz.1.1
         · intro z hz hzC
-          rw [support_cons, List.mem_cons, support_concat, List.mem_append,
-            List.mem_singleton] at hz
-          rcases hz with rfl | hz | rfl
-          · exact Or.inl rfl
-          · exact absurd hzC (hqS z hz).2
-          · exact Or.inr rfl
+          rcases hQsupp z hz with h | h | hz
+          · exact Or.inl h
+          · exact Or.inr h
+          · exact absurd hzC hz.1.2
         · intro z hz
-          rw [support_cons, List.mem_cons, support_concat, List.mem_append,
-            List.mem_singleton] at hz
-          rcases hz with rfl | hz | rfl
+          rcases hQsupp z hz with rfl | rfl | hz
           · exact hcD
-          · exact hqD z hz
           · exact fun h => hDC _ h hc'
+          · exact hz.2
         · intro e he hCe
-          rw [edges_cons, List.mem_cons, edges_concat, List.concat_eq_append, List.mem_append,
-            List.mem_singleton] at he
-          rcases he with rfl | he | rfl
-          · exact hwsupp (snd_mem_support_of_mem_edges _ hCe)
-          · induction e using Sym2.ind with
-            | h y₁ y₂ =>
-              exact (hqS _ (p.bypass.fst_mem_support_of_mem_edges he)).2
-                (fst_mem_support_of_mem_edges _ hCe)
-          · exact (hXC x' hx'X) (fst_mem_support_of_mem_edges _ hCe)
+          obtain ⟨z, hz, hze⟩ := hQe e he
+          exact hz.1.2 (mem_support_of_mem_edges hCe hze)
       · refine closeCycles_of_pendant hC hCS hlow ih' ⟨w, hwX⟩ hXS hXC hXcl ?_
         intro c₁ h₁ c₂ h₂ ⟨y₁, hy₁, e₁⟩ ⟨y₂, hy₂, e₂⟩
         have h₁c : c₁ = c := by
@@ -888,11 +890,15 @@ theorem exists_cycleLengths_lt_le_add_two_of_not_colorable (h : ¬ G.Colorable 3
   exact closeCycles_of_finset S hSne hdeg
 
 /--
-**Erdős Problem 751 is false.** It is not the case that both of the following hold:
-(i) for every natural number $k$ there is a simple graph $G$ with chromatic number $4$ in
-which any two distinct cycle lengths of $G$ differ by at least $k$; (ii) for all natural numbers
-$k$ and $g$ there is a simple graph $G$ with chromatic number $4$ and girth at least $g$ in which
-any two distinct cycle lengths of $G$ differ by at least $k$.
+**Negation of Erdős Problem 751, as a statement.** It is not the case that both of the following
+hold: (i) for every natural number $k$ there is a simple graph $G$ with chromatic number $4$ in
+which any two distinct cycle lengths of $G$ differ by at least $k$; (ii) for all natural numbers $k$
+and $g$ there is a simple graph $G$ with chromatic number $4$ and girth at least $g$ in which any
+two distinct cycle lengths of $G$ differ by at least $k$.
+
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source:
 J. A. Bondy and A. Vince, Cycles in a graph whose lengths differ by one or two, Journal of Graph
