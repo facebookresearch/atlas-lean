@@ -28,13 +28,15 @@ Let $u_+ = (x + i0)^{-1}$ and $u_- = (x - i0)^{-1}$ denote the tempered-distribu
     \widehat{\operatorname{p.v.} (1/x)}(\xi) = -i\pi \operatorname{sgn}(\xi).
     $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The tempered distributions $(x \pm i\varepsilon)^{-1}$ converge as $\varepsilon \to 0^+$](../sokhotski-plemelj-formula/exists-tempered-distribution-tendsto-inv.md)
 - [Existence of the Cauchy principal value of $\varphi(x)/x$](../cauchy-principal-value-exists.md)
 - [Fourier transform on the Schwartz space](../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The tempered distributions $(x \pm i\varepsilon)^{-1}$ converge as $\varepsilon \to 0^+$](../sokhotski-plemelj-formula/exists-tempered-distribution-tendsto-inv.md)
 - [The pairing with $(x + i\varepsilon)^{-1}$](../sokhotski-plemelj-formula/u-plus-eps.md)

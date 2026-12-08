@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/FourSubsetNilpotentPairKourovka17Problem3Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ace66d9bafdefb72c4a500a5d08a8a41eb219fe0ca4a5591121861d3ae9e447", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e73a40761f09785451747cd3e6b76f4a4533b5ccf42a1eca8fd227651623bb89"}
+    {"path": "WantedExt/GroupTheory/FourSubsetNilpotentPairKourovka17Problem3Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a2dc61284d85dec3395f05c1671b99d1c179328a30b184f973eeb3d5aa0f1914", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "e73a40761f09785451747cd3e6b76f4a4533b5ccf42a1eca8fd227651623bb89"}
   ]
 }

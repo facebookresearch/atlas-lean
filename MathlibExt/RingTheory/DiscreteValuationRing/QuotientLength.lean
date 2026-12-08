@@ -133,7 +133,7 @@ private theorem length_quotient_unit_mul {a : R} (ha : IsUnit a) (x : R) :
 end IsDiscreteValuationRing.PrincipalQuotLength
 
 open IsDiscreteValuationRing.PrincipalQuotLength in
-/-- For `φ : D →+* L` injective, `D` a DVR and `L` a local domain,
+/-- For `φ : D →+* L` injective, `D` a DVR, `L` a local domain and `f ∈ D` nonzero,
 `length_L (L / (φ f)) = length_D (D / (f)) * length_L (L / 𝔪_D L)`. -/
 public theorem IsDiscreteValuationRing.length_quotient_map_span_eq_length_mul_length
     {D L : Type*} [CommRing D] [IsDomain D] [IsDiscreteValuationRing D]
