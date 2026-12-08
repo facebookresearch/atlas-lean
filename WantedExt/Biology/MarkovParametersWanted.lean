@@ -57,8 +57,8 @@ at complex `s` (with `C`, `A`, `B` coerced to complex matrices):
 the impulse response is the entry-wise sum `H(t) = ∑ M_r t^r / r! ` for every real `t`;
 each Markov parameter is the entry-wise `r`-th time derivative `M_r = H^{(r)}(0)` at `0`;
 and for complex `s` with `‖s‖ > ρ(A(θ))` (the spectral radius over `ℂ`, a bound implied by
-every operator-norm bound `|s| > ‖A(θ)‖`, by `spectrum.spectralRadius_le_nnNorm`), the transfer evaluation is the entry-wise Laurent
-sum `W(s) = ∑ M_r s^{-(r+1)}` at infinity.
+every operator-norm bound `|s| > ‖A(θ)‖`, by `spectrum.spectralRadius_le_nnNorm`), the transfer
+evaluation is the entry-wise Laurent sum `W(s) = ∑ M_r s^{-(r+1)}` at infinity.
 
 Source: R. Bellman and K. J. Åström, "On structural identifiability", Mathematical Biosciences
 7(3–4) (1970), 329–339, Section 2 (Markov parameters `C A^r B`),
