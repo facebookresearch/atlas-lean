@@ -86,7 +86,10 @@ noncomputable def genePValue {m : ℕ} (G : Finset (Fin m)) (hG : G.Nonempty)
     (p : Fin m → ℝ) : ℝ :=
   (G.image (holmAdjusted G hG p)).min' (G.image_nonempty.mpr hG)
 
-/-- Benjamini–Yekutieli is applied to the gene p-values separately in each sample. -/
+/-- Benjamini–Yekutieli is applied to the gene p-values separately in each sample: sample `i`
+rejects the genes that the Benjamini–Hochberg procedure at level `q / H(g)` rejects for the gene
+p-values `genePValue (genes a) (hgenes a) (p i)`, where `H(g) = harmonic g` is the `g`-th harmonic
+number. -/
 noncomputable def fraser2Rejections {s m g : ℕ} (genes : Fin g → Finset (Fin m))
     (hgenes : ∀ a, (genes a).Nonempty) (p : Fin s → Fin m → ℝ) (q : ℝ) :
     Fin s → Finset (Fin g) :=
