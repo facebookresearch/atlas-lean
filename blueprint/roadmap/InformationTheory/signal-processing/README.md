@@ -10,3 +10,4 @@ Discrete and continuous signals and linear time-invariant systems, sampling and 
 
 - [Matched filters and Bayes detection in Gaussian noise](matched-filters-and-bayes-detection-in-gaussian/README.md)
 - [Speech, audio and music computation](speech-audio-and-music-computation/README.md)
+- [Multivariate neural connectivity and spectral Granger causality](multivariate-connectivity-and-spectral-granger/README.md)
