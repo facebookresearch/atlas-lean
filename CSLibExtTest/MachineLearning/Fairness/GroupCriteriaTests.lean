@@ -50,7 +50,7 @@ example (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) : (score x : ℝ) = x := by
   change min (max x 0) 1 = x
   rw [max_eq_left hx.1, min_eq_left hx.2]
 
--- This criterion is meaningful for the continuous score, not only for finite output types.
+-- With a single group, every measurable output, the continuous score included, satisfies it.
 example : law.StatisticalParity score :=
   ⟨measurable_score, indepFun_const_right (μ := uniform) score ()⟩
 
