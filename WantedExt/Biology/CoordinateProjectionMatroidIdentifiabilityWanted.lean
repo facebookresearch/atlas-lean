@@ -41,18 +41,18 @@ def coordinateIndependent {r : ℕ} (M : Set (Fin (r + 1) → ℝ))
     (fun i => Ideal.Quotient.mk (MvPolynomial.vanishingIdeal ℝ M) (MvPolynomial.X i)) S
 
 /-- **Coordinate projection matroid certificate of generic identifiability.**
-Let `M₁` and `M₂` be irreducible algebraic models in the probability simplex,
-with `dim M₁ ≥ dim M₂`. If a coordinate set is independent for `M₂` and dependent
-for `M₁`, then their intersection has dimension strictly below both dimensions.
-
-Irreducibility is expressed by primality of the models' vanishing ideals;
-dimension and matroid independence are those of their Zariski closures, as in
-the source's convention for algebraic models. Dimension `⊥` includes the empty
-intersection. This is a sufficient certificate for generic identifiability.
+Let `M₁` and `M₂` be subsets of the probability simplex in `r + 1` real coordinates
+whose ideals of vanishing real polynomials are prime (irreducible Zariski closures),
+with `algebraicDimension M₂ ≤ algebraicDimension M₁`. If a set `S` of coordinates is
+independent for `M₂` and not independent for `M₁` (`coordinateIndependent`), then
+`algebraicDimension (M₁ ∩ M₂) < min (algebraicDimension M₁) (algebraicDimension M₂)`;
+dimension `⊥` covers an empty intersection.
 
 Source: B. Hollering and S. Sullivant, "Identifiability in phylogenetics using
 algebraic matroids" (2019), Proposition 3.1, with Definition 2.5 and Proposition
-2.6, https://doi.org/10.48550/arXiv.1909.13754. -/
+2.6, https://doi.org/10.48550/arXiv.1909.13754. The source states it for irreducible
+algebraic models, the images of rational maps into the probability simplex
+(Section 2.1), with vanishing ideals of complex polynomials. -/
 theorem_wanted identifiable_of_coordinate_independence_difference {r : ℕ}
     (M₁ M₂ : Set (Fin (r + 1) → ℝ))
     (hM₁_simplex : M₁ ⊆ probabilitySimplex r)
