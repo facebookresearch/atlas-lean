@@ -24,6 +24,8 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 # Uniform probability mass functions
 
 The finite-type construction uses the public `PMF.ofFintype` constructor.
+The finite-set sampler is renamed `PMF.uniformFinset`; the pointwise, full-set, outer-measure and
+measurable-event counting formulas are retained.
 
 These are `PMF`-valued samplers. Pinned Mathlib (v4.36, as v4.35 before it) has no
 `PMF`-valued finite uniform sampler: in `Mathlib.Probability.Distributions.Uniform`, the former
