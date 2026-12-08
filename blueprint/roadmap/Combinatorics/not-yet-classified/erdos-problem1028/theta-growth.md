@@ -1,3 +1,3 @@
 # Theta Growth
 
-`H` grows like `n ^ (3 / 2)` (established).
+`H` grows like `n ^ (3 / 2)`.
