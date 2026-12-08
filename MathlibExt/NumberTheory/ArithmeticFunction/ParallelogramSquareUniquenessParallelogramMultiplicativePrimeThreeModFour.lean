@@ -27,6 +27,21 @@ namespace MetaMathlibExt
 
 open ArithmeticFunction
 
+/-- If a complex-valued multiplicative arithmetic function agrees with squaring on every
+positive prime power dividing `N`, it agrees with squaring on every divisor of `N`. -/
+private theorem eq_sq_of_prime_power_values (f : ArithmeticFunction ℂ)
+    (hf : f.IsMultiplicative) (N : ℕ)
+    (hpow : ∀ q s : ℕ, q.Prime → 0 < s → q ^ s ∣ N → f (q ^ s) = ((q ^ s : ℕ) : ℂ) ^ 2)
+    (a : ℕ) (ha : a ∣ N) : f a = (a : ℂ) ^ 2 := by
+  rcases eq_or_ne a 0 with rfl | ha0
+  · simp
+  rw [hf.multiplicative_factorization f ha0,
+    Nat.multiplicative_factorization (fun n : ℕ => (n : ℂ) ^ 2)
+      (fun x y _ => by rw [Nat.cast_mul, mul_pow]) (by simp) ha0]
+  refine Finset.prod_congr rfl fun q hq => ?_
+  exact hpow q (a.factorization q) (Nat.prime_of_mem_primeFactors hq)
+    (Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hq)) ((Nat.ordProj_dvd a q).trans ha)
+
 /-- If a complex-valued multiplicative arithmetic function agrees with squaring on positive
 powers of primes below `p`, it agrees with squaring at every `n` whose prime factors are below
 `p`. -/
@@ -34,18 +49,9 @@ public lemma smooth_eq_sq (f : ArithmeticFunction ℂ) (hf : f.IsMultiplicative)
     {p n : ℕ}
     (hind : ∀ q s : ℕ, q.Prime → q < p → 1 ≤ s → f (q ^ s) = (q : ℂ) ^ (2 * s))
     (hn : ∀ q : ℕ, q.Prime → q ∣ n → q < p) : f n = (n : ℂ) ^ 2 := by
-  induction n using Nat.recOnPosPrimePosCoprime with
-  | zero => simp
-  | one => simp [hf]
-  | prime_pow q s hq hs =>
-    have hqp := hn q hq (dvd_pow_self q hs.ne')
-    rw [hind q s hq hqp hs, Nat.cast_pow, ← pow_mul]
-    congr 1
-    omega
-  | coprime a b ha hb hab iha ihb =>
-    rw [hf.map_mul_of_coprime hab, iha (fun q hq hqa =>
-      hn q hq (dvd_mul_of_dvd_left hqa b)), ihb (fun q hq hqb =>
-      hn q hq (dvd_mul_of_dvd_right hqb a)), Nat.cast_mul, mul_pow]
+  refine eq_sq_of_prime_power_values f hf n (fun q s hq hs hd => ?_) n dvd_rfl
+  have hqp := hn q hq (dvd_trans (dvd_pow_self q hs.ne') hd)
+  rw [hind q s hq hqp hs, Nat.cast_pow, ← pow_mul, mul_comm]
 
 private theorem small_prime_factors {p n : ℕ} (hn0 : 0 < n) (hn : n < 2 * p)
     (hprime : n.Prime → n < p) : ∀ q : ℕ, q.Prime → q ∣ n → q < p := by
@@ -147,15 +153,7 @@ private theorem smooth_mul_norm_value (f : ArithmeticFunction ℂ) (hf : f.IsMul
     exact norm_value f hf hpar hind
       (Nat.eq_sq_add_sq_of_isSquare_mod_neg_one (ZMod.isSquare_neg_one_of_dvd hdn hn))
       (lt_of_le_of_lt (Nat.mul_le_mul_left 2 (Nat.le_of_dvd hn0 hdn)) hlt)
-  have hgen (a : ℕ) (ha : a ∣ c * n) : f a = (a : ℂ) ^ 2 := by
-    induction a using Nat.recOnPosPrimePosCoprime with
-    | zero => simp
-    | one => simp [hf]
-    | prime_pow q s hq hs => exact hpow q s hq hs ha
-    | coprime a b ha0 hb0 hab iha ihb =>
-      rw [hf.map_mul_of_coprime hab, iha (dvd_trans (dvd_mul_right a b) ha),
-        ihb (dvd_trans (dvd_mul_left b a) ha), Nat.cast_mul, mul_pow]
-  exact hgen (c * n) dvd_rfl
+  exact eq_sq_of_prime_power_values f hf (c * n) hpow (c * n) dvd_rfl
 
 private theorem small_square_value (f : ArithmeticFunction ℂ) (hf : f.IsMultiplicative)
     {p n : ℕ}
@@ -213,6 +211,23 @@ private theorem odd_square_value (f : ArithmeticFunction ℂ) (hf : f.IsMultipli
   simp only [hf.map_one] at h
   push_cast at h ⊢
   linear_combination -h / 2
+
+/-- Let `m n d p : ℕ` with `n ^ 2 ≤ m ^ 2`, `d ≠ 0` and `m ^ 2 - n ^ 2 = d * p`. If
+`f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2)`, `f` agrees with
+squaring at `m ^ 2 + n ^ 2`, `f (m ^ 2) = m ^ 4`, `f (n ^ 2) = n ^ 4` and
+`f (d * p) = d ^ 2 * f p`, then `f p = p ^ 2`. -/
+private theorem eq_sq_of_parallelogram (f : ArithmeticFunction ℂ) {m n d p : ℕ}
+    (hpar : f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2))
+    (hle : n ^ 2 ≤ m ^ 2) (hd : d ≠ 0) (hdiff : m ^ 2 - n ^ 2 = d * p)
+    (hsum : f (m ^ 2 + n ^ 2) = ((m ^ 2 + n ^ 2 : ℕ) : ℂ) ^ 2)
+    (hm : f (m ^ 2) = (m : ℂ) ^ 4) (hn : f (n ^ 2) = (n : ℂ) ^ 4)
+    (hprod : f (d * p) = (d : ℂ) ^ 2 * f p) : f p = (p : ℂ) ^ 2 := by
+  have h := hpar
+  rw [hsum, hdiff, hprod, hm, hn] at h
+  have hcast : ((d * p : ℕ) : ℂ) = ((m ^ 2 - n ^ 2 : ℕ) : ℂ) := by rw [hdiff]
+  push_cast [Nat.cast_sub hle] at h hcast
+  apply mul_left_cancel₀ (pow_ne_zero 2 (Nat.cast_ne_zero.mpr hd) : (d : ℂ) ^ 2 ≠ 0)
+  linear_combination h - ((d : ℂ) * p + (m : ℂ) ^ 2 - (n : ℂ) ^ 2) * hcast
 
 /-- **Parallelogram induction: primes congruent to 3 mod 4 from 19 on.**
 Let $f$ be a complex-valued multiplicative arithmetic function
@@ -275,22 +290,11 @@ public theorem parallelogram_multiplicative_prime_three_mod_four (f : Arithmetic
       apply Nat.sub_eq_of_eq_add
       have hsub : 2 * k - 3 + 3 = 2 * k := by omega
       nlinarith
-    have h := hpar (6 * k + 1) (2 * k - 3) (by omega) (by omega)
-    rw [hsum, hnorm (2 * k) 10 (by decide) (by omega) (by decide) (by nlinarith),
-      hdiff, hproduct 8 (k + 1) (by decide) (by omega) (by omega) (by omega),
-      hrsq, small_square_value f hf hind (by omega : 2 * k - 3 < p)] at h
-    have hsub : ((2 * k - 3 : ℕ) : ℂ) = 2 * (k : ℂ) - 3 := by
-      push_cast [Nat.cast_sub (by omega : 3 ≤ 2 * k)]
-      ring
-    rw [hsub] at h
-    have hpc : (p : ℂ) = 4 * (k : ℂ) - 1 := by
-      exact_mod_cast (show (p : ℤ) = 4 * (k : ℤ) - 1 by omega)
-    have hc : ((8 * (k + 1) : ℕ) : ℂ) ^ 2 ≠ 0 := by
-      exact pow_ne_zero 2 (Nat.cast_ne_zero.mpr (by omega))
-    apply (mul_left_cancel₀ hc)
-    push_cast at h ⊢
-    rw [hpc]
-    linear_combination h
+    exact eq_sq_of_parallelogram f (hpar (6 * k + 1) (2 * k - 3) (by omega) (by omega))
+      (Nat.pow_le_pow_left (by omega) 2) (by omega) hdiff
+      (by rw [hsum]; exact hnorm (2 * k) 10 (by decide) (by omega) (by decide) (by nlinarith))
+      hrsq (small_square_value f hf hind (by omega : 2 * k - 3 < p))
+      (hproduct 8 (k + 1) (by decide) (by omega) (by omega) (by omega))
   · obtain ⟨t, ht⟩ := hodd
     have hm : 5 * k + 3 = 2 * (5 * t + 4) := by omega
     have hms : ∀ q : ℕ, q.Prime → q ∣ 5 * k + 3 → q < p := by
@@ -306,22 +310,10 @@ public theorem parallelogram_multiplicative_prime_three_mod_four (f : Arithmetic
       apply Nat.sub_eq_of_eq_add
       have hsub : 3 * k - 5 + 5 = 3 * k := by omega
       nlinarith
-    have h := hpar (5 * k + 3) (3 * k - 5) (by omega) (by omega)
-    rw [hsum, hnorm k 34 (by decide) (by omega) (by decide) (by nlinarith),
-      hdiff, hproduct 4 (k + 4) (by decide) (by omega) (by omega) (by omega),
-      square_value f hf hind hms,
-      small_square_value f hf hind (by omega : 3 * k - 5 < p)] at h
-    have hsub : ((3 * k - 5 : ℕ) : ℂ) = 3 * (k : ℂ) - 5 := by
-      push_cast [Nat.cast_sub (by omega : 5 ≤ 3 * k)]
-      ring
-    rw [hsub] at h
-    have hpc : (p : ℂ) = 4 * (k : ℂ) - 1 := by
-      exact_mod_cast (show (p : ℤ) = 4 * (k : ℤ) - 1 by omega)
-    have hc : ((4 * (k + 4) : ℕ) : ℂ) ^ 2 ≠ 0 := by
-      exact pow_ne_zero 2 (Nat.cast_ne_zero.mpr (by omega))
-    apply (mul_left_cancel₀ hc)
-    push_cast at h ⊢
-    rw [hpc]
-    linear_combination h
+    exact eq_sq_of_parallelogram f (hpar (5 * k + 3) (3 * k - 5) (by omega) (by omega))
+      (Nat.pow_le_pow_left (by omega) 2) (by omega) hdiff
+      (by rw [hsum]; exact hnorm k 34 (by decide) (by omega) (by decide) (by nlinarith))
+      (square_value f hf hind hms) (small_square_value f hf hind (by omega : 3 * k - 5 < p))
+      (hproduct 4 (k + 4) (by decide) (by omega) (by omega) (by omega))
 
 end MetaMathlibExt

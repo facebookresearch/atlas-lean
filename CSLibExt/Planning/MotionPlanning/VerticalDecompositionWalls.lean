@@ -642,39 +642,28 @@ theorem downFree_iff {W : Workspace} {v : plane} : DownFree W v ↔ ∃ s, IsDow
       exact ⟨hsx.symm, by linarith, by rw [hsy2]; exact hy2'⟩
     exact hssub hmem
 
+/-- If the carrier of the vertical segment `t` lies in `F` and the point `(x, y)` on the
+line `t.x = x` is not in `F`, then `y` is outside the open interval `(t.y₁, t.y₂)`. -/
+private lemma le_y₁_or_y₂_le_of_carrier_subset {F : Set plane} {t : VSeg}
+    (ht : t.carrier ⊆ F) {x y : ℝ} (hx : t.x = x) (hy : (!₂[x, y] : plane) ∉ F) :
+    y ≤ t.y₁ ∨ t.y₂ ≤ y := by
+  by_contra h
+  rw [not_or, not_le, not_le] at h
+  apply hy (ht _)
+  rw [VSeg.carrier, Set.mem_ofPred_eq]
+  simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  exact ⟨hx.symm, h.1, h.2⟩
+
 /-- Up-extensions from the same point are unique. -/
 theorem IsUpExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     (hs : IsUpExt W v s) (ht : IsUpExt W v t) : s = t := by
   obtain ⟨hsx, hsy1, hssub, hstop⟩ := hs
   obtain ⟨htx, hty1, htsub, httop⟩ := ht
-  have h2 : s.y₂ = t.y₂ := by
-    apply le_antisymm
-    · by_contra hlt
-      replace hlt := lt_of_not_ge hlt
-      have hmem : (!₂[v 0, t.y₂] : plane) ∈ s.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        refine ⟨?_, ?_, ?_⟩
-        · exact hsx.symm
-        · rw [hsy1]
-          have h3 := t.y₁_lt_y₂
-          rw [hty1] at h3
-          exact h3
-        · exact hlt
-      exact httop (hssub hmem)
-    · by_contra hlt
-      replace hlt := lt_of_not_ge hlt
-      have hmem : (!₂[v 0, s.y₂] : plane) ∈ t.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        refine ⟨?_, ?_, ?_⟩
-        · exact htx.symm
-        · rw [hty1]
-          have h3 := s.y₁_lt_y₂
-          rw [hsy1] at h3
-          exact h3
-        · exact hlt
-      exact hstop (htsub hmem)
+  have h2 : s.y₂ = t.y₂ := le_antisymm
+    ((le_y₁_or_y₂_le_of_carrier_subset hssub hsx httop).resolve_left
+      (not_le.mpr (by linarith [t.y₁_lt_y₂])))
+    ((le_y₁_or_y₂_le_of_carrier_subset htsub htx hstop).resolve_left
+      (not_le.mpr (by linarith [s.y₁_lt_y₂])))
   cases s
   cases t
   simp_all
@@ -684,34 +673,11 @@ theorem IsDownExt.unique {W : Workspace} {v : plane} {s t : VSeg}
     (hs : IsDownExt W v s) (ht : IsDownExt W v t) : s = t := by
   obtain ⟨hsx, hsy2, hssub, hsbot⟩ := hs
   obtain ⟨htx, hty2, htsub, htbot⟩ := ht
-  have h1 : s.y₁ = t.y₁ := by
-    apply le_antisymm
-    · by_contra hlt
-      replace hlt := lt_of_not_ge hlt
-      have hmem : (!₂[v 0, s.y₁] : plane) ∈ t.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        refine ⟨?_, ?_, ?_⟩
-        · exact htx.symm
-        · exact hlt
-        · rw [hty2]
-          have h3 := s.y₁_lt_y₂
-          rw [hsy2] at h3
-          exact h3
-      exact hsbot (htsub hmem)
-    · by_contra hlt
-      replace hlt := lt_of_not_ge hlt
-      have hmem : (!₂[v 0, t.y₁] : plane) ∈ s.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        refine ⟨?_, ?_, ?_⟩
-        · exact hsx.symm
-        · exact hlt
-        · rw [hsy2]
-          have h3 := t.y₁_lt_y₂
-          rw [hty2] at h3
-          exact h3
-      exact htbot (hssub hmem)
+  have h1 : s.y₁ = t.y₁ := le_antisymm
+    ((le_y₁_or_y₂_le_of_carrier_subset htsub htx hsbot).resolve_right
+      (not_le.mpr (by linarith [s.y₁_lt_y₂])))
+    ((le_y₁_or_y₂_le_of_carrier_subset hssub hsx htbot).resolve_right
+      (not_le.mpr (by linarith [t.y₁_lt_y₂])))
   cases s
   cases t
   simp_all
@@ -723,19 +689,8 @@ theorem isUpExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
   constructor
   · rintro ⟨hsx, hsy1, hssub, hstop⟩
     refine ⟨hsx, hsy1, hssub, fun s' hx' hy1' hsub' => ?_⟩
-    by_contra hlt
-    replace hlt := lt_of_not_ge hlt
-    have hmem : (!₂[v 0, s.y₂] : plane) ∈ s'.carrier := by
-      rw [VSeg.carrier, Set.mem_ofPred_eq]
-      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-      refine ⟨?_, ?_, ?_⟩
-      · exact hx'.symm
-      · rw [hy1']
-        have h3 := s.y₁_lt_y₂
-        rw [hsy1] at h3
-        exact h3
-      · exact hlt
-    exact hstop (hsub' hmem)
+    exact (le_y₁_or_y₂_le_of_carrier_subset hsub' hx' hstop).resolve_left
+      (not_le.mpr (by linarith [s.y₁_lt_y₂]))
   · rintro ⟨hsx, hsy1, hssub, hmax⟩
     refine ⟨hsx, hsy1, hssub, ?_⟩
     intro htop
@@ -779,19 +734,8 @@ theorem isDownExt_iff_maximal {W : Workspace} {v : plane} {s : VSeg} :
   constructor
   · rintro ⟨hsx, hsy2, hssub, hsbot⟩
     refine ⟨hsx, hsy2, hssub, fun s' hx' hy2' hsub' => ?_⟩
-    by_contra hlt
-    replace hlt := lt_of_not_ge hlt
-    have hmem : (!₂[v 0, s.y₁] : plane) ∈ s'.carrier := by
-      rw [VSeg.carrier, Set.mem_ofPred_eq]
-      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-      refine ⟨?_, ?_, ?_⟩
-      · exact hx'.symm
-      · exact hlt
-      · rw [hy2']
-        have h3 := s.y₁_lt_y₂
-        rw [hsy2] at h3
-        exact h3
-    exact hsbot (hsub' hmem)
+    exact (le_y₁_or_y₂_le_of_carrier_subset hsub' hx' hsbot).resolve_right
+      (not_le.mpr (by linarith [s.y₁_lt_y₂]))
   · rintro ⟨hsx, hsy2, hssub, hmax⟩
     refine ⟨hsx, hsy2, hssub, ?_⟩
     intro hbot
@@ -908,100 +852,38 @@ theorem IsDownExt.bot_mem_boundary {W : Workspace} {v : plane} {s : VSeg}
   · rw [W.isOpen_freeSpace.interior_eq]
     exact hsbot
 
+/-- In general position, a boundary point `(v 0, y)` on the vertical line through a
+vertex `v`, with `y ≠ v 1`, lies in the open segment of some edge. -/
+private lemma exists_mem_openSegment_of_mem_boundary {W : Workspace}
+    (hGP : W.GeneralPosition) {v : plane} (hv : v ∈ W.allVertices) {y : ℝ} (hy : y ≠ v 1)
+    (hmem : (!₂[v 0, y] : plane) ∈ boundary W) :
+    ∃ e ∈ edges W, (!₂[v 0, y] : plane) ∈ openSegment ℝ e.1 e.2 := by
+  obtain ⟨e, he, hseg⟩ := hmem
+  have hne : ∀ w ∈ W.allVertices, (!₂[v 0, y] : plane) ≠ w := by
+    rintro w hw rfl
+    have hwv : (!₂[v 0, y] : plane) = v := eq_of_x_eq_of_gp hGP hw hv (by simp)
+    exact hy (by simpa using congrArg (fun p : plane => p 1) hwv)
+  obtain ⟨hv₁, hv₂⟩ := mem_allVertices_of_mem_edges he
+  exact ⟨e, he, mem_openSegment_of_ne_left_right (hne e.1 hv₁).symm (hne e.2 hv₂).symm hseg⟩
+
 /-- Under GP the terminal hit of an upward vertex wall lies in an edge's relative interior. -/
 theorem IsUpExt.top_mem_openSegment {W : Workspace} (hGP : W.GeneralPosition)
     {v : plane} (hv : v ∈ W.allVertices) {s : VSeg} (h : IsUpExt W v s) :
     ∃ e ∈ edges W, (!₂[v 0, s.y₂] : plane) ∈ openSegment ℝ e.1 e.2 := by
-  have hmem := h.top_mem_boundary
-  obtain ⟨hsx, hsy1, hssub, hstop⟩ := h
-  rw [boundary, Set.mem_ofPred_eq] at hmem
-  obtain ⟨e, he, hseg⟩ := hmem
-  rw [segment, Set.mem_ofPred_eq] at hseg
-  obtain ⟨a, b, ha, hb, hab, heq⟩ := hseg
-  by_cases ha0 : a = 0
-  · have hb1 : b = 1 := by
-      rw [ha0, zero_add] at hab
-      exact hab
-    rw [ha0, zero_smul, zero_add, hb1, one_smul] at heq
-    have he2mem : e.2 ∈ W.allVertices := (mem_allVertices_of_mem_edges he).2
-    have hx : e.2 0 = v 0 := by
-      rw [heq]
-      simp only [Fin.isValue, Matrix.cons_val_zero]
-    have heqv : e.2 = v := eq_of_x_eq_of_gp hGP he2mem hv hx
-    have hcongr : e.2 1 = v 1 := congrArg (fun p : plane => p 1) heqv
-    rw [heq] at hcongr
-    simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hcongr
-    have h3 := s.y₁_lt_y₂
-    have hfalse : False := by linarith
-    exact False.elim hfalse
-  · by_cases hb0 : b = 0
-    · have ha1 : a = 1 := by
-        rw [hb0, add_zero] at hab
-        exact hab
-      rw [hb0, zero_smul, add_zero, ha1, one_smul] at heq
-      have he1mem : e.1 ∈ W.allVertices := (mem_allVertices_of_mem_edges he).1
-      have hx : e.1 0 = v 0 := by
-        rw [heq]
-        simp only [Fin.isValue, Matrix.cons_val_zero]
-      have heqv : e.1 = v := eq_of_x_eq_of_gp hGP he1mem hv hx
-      have hcongr : e.1 1 = v 1 := congrArg (fun p : plane => p 1) heqv
-      rw [heq] at hcongr
-      simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hcongr
-      have h3 := s.y₁_lt_y₂
-      have hfalse : False := by linarith
-      exact False.elim hfalse
-    · refine ⟨e, he, ?_⟩
-      rw [openSegment, Set.mem_ofPred_eq]
-      exact ⟨a, b, lt_of_le_of_ne ha (Ne.symm ha0), lt_of_le_of_ne hb (Ne.symm hb0),
-        hab, heq⟩
+  have hy : s.y₂ ≠ v 1 := by
+    rw [← h.2.1]
+    exact s.y₁_lt_y₂.ne'
+  exact exists_mem_openSegment_of_mem_boundary hGP hv hy h.top_mem_boundary
 
 /-- In general position, the bottom endpoint of a down-extension from a vertex
 lies in the interior of an edge. -/
 theorem IsDownExt.bot_mem_openSegment {W : Workspace} (hGP : W.GeneralPosition)
     {v : plane} (hv : v ∈ W.allVertices) {s : VSeg} (h : IsDownExt W v s) :
     ∃ e ∈ edges W, (!₂[v 0, s.y₁] : plane) ∈ openSegment ℝ e.1 e.2 := by
-  have hmem := h.bot_mem_boundary
-  obtain ⟨hsx, hsy2, hssub, hsbot⟩ := h
-  rw [boundary, Set.mem_ofPred_eq] at hmem
-  obtain ⟨e, he, hseg⟩ := hmem
-  rw [segment, Set.mem_ofPred_eq] at hseg
-  obtain ⟨a, b, ha, hb, hab, heq⟩ := hseg
-  by_cases ha0 : a = 0
-  · have hb1 : b = 1 := by
-      rw [ha0, zero_add] at hab
-      exact hab
-    rw [ha0, zero_smul, zero_add, hb1, one_smul] at heq
-    have he2mem : e.2 ∈ W.allVertices := (mem_allVertices_of_mem_edges he).2
-    have hx : e.2 0 = v 0 := by
-      rw [heq]
-      simp only [Fin.isValue, Matrix.cons_val_zero]
-    have heqv : e.2 = v := eq_of_x_eq_of_gp hGP he2mem hv hx
-    have hcongr : e.2 1 = v 1 := congrArg (fun p : plane => p 1) heqv
-    rw [heq] at hcongr
-    simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hcongr
-    have h3 := s.y₁_lt_y₂
-    have hfalse : False := by linarith
-    exact False.elim hfalse
-  · by_cases hb0 : b = 0
-    · have ha1 : a = 1 := by
-        rw [hb0, add_zero] at hab
-        exact hab
-      rw [hb0, zero_smul, add_zero, ha1, one_smul] at heq
-      have he1mem : e.1 ∈ W.allVertices := (mem_allVertices_of_mem_edges he).1
-      have hx : e.1 0 = v 0 := by
-        rw [heq]
-        simp only [Fin.isValue, Matrix.cons_val_zero]
-      have heqv : e.1 = v := eq_of_x_eq_of_gp hGP he1mem hv hx
-      have hcongr : e.1 1 = v 1 := congrArg (fun p : plane => p 1) heqv
-      rw [heq] at hcongr
-      simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hcongr
-      have h3 := s.y₁_lt_y₂
-      have hfalse : False := by linarith
-      exact False.elim hfalse
-    · refine ⟨e, he, ?_⟩
-      rw [openSegment, Set.mem_ofPred_eq]
-      exact ⟨a, b, lt_of_le_of_ne ha (Ne.symm ha0), lt_of_le_of_ne hb (Ne.symm hb0),
-        hab, heq⟩
+  have hy : s.y₁ ≠ v 1 := by
+    rw [← h.2.1]
+    exact s.y₁_lt_y₂.ne
+  exact exists_mem_openSegment_of_mem_boundary hGP hv hy h.bot_mem_boundary
 
 /-! ## The wall set and its list -/
 
@@ -1205,38 +1087,16 @@ theorem wallSet_disjoint {W : Workspace} {s t : VSeg}
   have hsubT := wallSet_carrier_subset ht
   obtain ⟨hsbot, hstop⟩ := wallSet_endpoints_not_mem hs
   obtain ⟨htbot, httop⟩ := wallSet_endpoints_not_mem ht
-  have hy1 : s.y₁ = t.y₁ := by
-    apply le_antisymm
-    · by_contra hlt
-      replace hlt := lt_of_not_ge hlt
-      have hmem : (!₂[s.x, s.y₁] : plane) ∈ t.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        exact ⟨hxx, hlt, lt_trans hpsy1 hpty2⟩
-      exact hsbot (hsubT hmem)
-    · by_contra hlt
-      replace hlt := lt_of_not_ge hlt
-      have hmem : (!₂[t.x, t.y₁] : plane) ∈ s.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        exact ⟨hxx.symm, hlt, lt_trans hpty1 hpsy2⟩
-      exact htbot (hsubS hmem)
-  have hy2 : s.y₂ = t.y₂ := by
-    apply le_antisymm
-    · by_contra hlt
-      replace hlt := lt_of_not_ge hlt
-      have hmem : (!₂[t.x, t.y₂] : plane) ∈ s.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        exact ⟨hxx.symm, lt_trans hpsy1 hpty2, hlt⟩
-      exact httop (hsubS hmem)
-    · by_contra hlt
-      replace hlt := lt_of_not_ge hlt
-      have hmem : (!₂[s.x, s.y₂] : plane) ∈ t.carrier := by
-        rw [VSeg.carrier, Set.mem_ofPred_eq]
-        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-        exact ⟨hxx, lt_trans hpty1 hpsy2, hlt⟩
-      exact hstop (hsubT hmem)
+  have hy1 : s.y₁ = t.y₁ := le_antisymm
+    ((le_y₁_or_y₂_le_of_carrier_subset hsubT hxx.symm hsbot).resolve_right
+      (not_le.mpr (lt_trans hpsy1 hpty2)))
+    ((le_y₁_or_y₂_le_of_carrier_subset hsubS hxx htbot).resolve_right
+      (not_le.mpr (lt_trans hpty1 hpsy2)))
+  have hy2 : s.y₂ = t.y₂ := le_antisymm
+    ((le_y₁_or_y₂_le_of_carrier_subset hsubS hxx httop).resolve_left
+      (not_le.mpr (lt_trans hpsy1 hpty2)))
+    ((le_y₁_or_y₂_le_of_carrier_subset hsubT hxx.symm hstop).resolve_left
+      (not_le.mpr (lt_trans hpty1 hpsy2)))
   cases s
   cases t
   simp_all
