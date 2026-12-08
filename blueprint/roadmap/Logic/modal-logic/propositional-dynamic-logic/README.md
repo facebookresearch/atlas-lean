@@ -27,6 +27,9 @@ supplies the countermodel uses standard reachability for iteration.
 - [Small model property for PDL](pdl-small-model-property.md)
 - [Bounded model search for PDL](pdl-bounded-model-search.md)
 - [Correctness and termination of bounded PDL model search](pdl-bounded-model-search-correct.md)
+- [Iterated diamonds](delta.md)
+- [The noncompactness witness set](noncompact-set.md)
+- [Satisfiability of a set of PDL formulas](is-satisfiable.md)
 - [Noncompactness of propositional dynamic logic](pdl-noncompactness.md)
 
 The [filtration lemma for basic modal logic](../filtration-and-the-finite-model-property/satisfies-filtration-iff.md)
