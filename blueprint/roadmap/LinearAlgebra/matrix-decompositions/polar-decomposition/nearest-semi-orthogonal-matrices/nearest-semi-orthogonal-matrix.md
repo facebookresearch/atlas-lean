@@ -17,32 +17,13 @@ decomposition $G = U_r \Sigma_r V_r^{\mathsf{T}}$ ($P(0) = 0$). Then:
 4. If $r < k$, it is not unique: changing the signs of the $v_i$ with $\sigma_i = 0$ in a thin
    decomposition gives a second one.
 
-Remark (derived here, not stated in the cited paper): the nearest semi-orthogonal matrices are
-exactly the matrices $P(G) + \tilde U Q \tilde V^{\mathsf{T}}$, where the columns of $\tilde U$ and
-$\tilde V$ are orthonormal bases of the orthogonal complement of the column space of $G$ and of the
-kernel of $G$, and $Q$ is any semi-orthogonal $(m - r) \times (n - r)$ matrix. When $r = k$, one of
-$m - r$ and $n - r$ is $0$, $Q$ is empty and the set is $\{P(G)\}$.
-
-Proof: a semi-orthogonal $A$ has $\|A\|_F^2 = \operatorname{tr}(A^{\mathsf{T}} A) = k$, which gives
-the identity; it also has spectral norm at most $1$ (exactly $1$ unless $\min(m, n) = 0$), so the duality of the spectral and nuclear norms gives
-$\langle A, G \rangle = \sum_{i \le r} \sigma_i u_i^{\mathsf{T}} A v_i \le \sum_i \sigma_i$. The thin
-product of item 2 is semi-orthogonal and attains the bound. Equality forces
-$u_i^{\mathsf{T}} A v_i = 1$, so $A v_i = u_i$ and $A^{\mathsf{T}} u_i = v_i$, for every $i \le r$.
-If $r = n \le m$, this fixes $A$ on all of $\mathbb{R}^n$, and if $r = m \le n$, it fixes
-$A^{\mathsf{T}}$ on all of $\mathbb{R}^m$; either way $A = P(G)$. If $r < k$, the sign change of
-item 4 gives a different semi-orthogonal matrix with the same inner product.
-
-## Depends on
-
-- [Canonical polar factor of a rectangular matrix](../polar-decomposition-theorem/rectangular-polar-factor.md)
-
 ## Informally uses
 
 - [Real singular value decomposition](../../singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md):
   mathematical prerequisite, the decomposition whose thin and compact forms give the minimizers.
 - [Duality of the spectral and nuclear norms](../../singular-value-decomposition/duality-of-the-spectral-and-nuclear-norms/spectral-norm-dual-nuclear-norm.md):
   mathematical prerequisite, the bound $\langle A, G \rangle \le \sigma_1 + \dots + \sigma_k$ for
-  matrices $A$ of spectral norm at most $1$, used in the proof.
+  matrices $A$ of spectral norm at most $1$.
 
 ## Sources
 
