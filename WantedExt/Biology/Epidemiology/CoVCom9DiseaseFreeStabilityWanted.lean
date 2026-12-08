@@ -51,7 +51,12 @@ namespace WantedExt.Biology.Epidemiology.CoVCom9DiseaseFreeStabilityWanted
 
 open Filter Topology
 
-/-- **Parameters of the CoVCom9 model**, with no sign assumptions. -/
+/-- **Parameters of the CoVCom9 model**, with no sign assumptions: recruitment `Λ`, natural death
+`μ`, contact rate `φ`, relative infectiousness `α₁, α₂, α₃` of `E, Q, P` and `β₁, β₂, β₃` of
+`H, C, F`, transfer rates `ε₁` (E to I), `ε₂` (E to Q), `γ₁` (I to P), `γ₂` (I to R), `υ₁` (Q to P),
+`υ₂` (Q to S), `ρ₁, ρ₂, ρ₃` (P to H, C, F), `η` (C to H), `κ₁` (H to R), `κ₂` (H to C), `κ₃` (H to
+F), `δ₁` (F to R), `δ₂` (F to H), disease-induced death rates `d₁, …, d₇` of `E, I, Q, P, H, C, F`,
+and waning rate `τ` (R to S). -/
 structure Params where
   /-- Recruitment rate `Λ` of susceptibles. -/
   Λ : ℝ
@@ -201,7 +206,9 @@ noncomputable def incidence (P : Params) (x : Fin 9 → ℝ) : ℝ :=
 `Q' = ε₂E - π_Q Q`, `P' = γ₁I + υ₁Q - π_P P`,
 `H' = ρ₁P + ηC + δ₂F - π_H H`, `C' = ρ₂P + κ₂H - π_C C`,
 `F' = ρ₃P + κ₃H - π_F F`, `R' = γ₂I + κ₁H + δ₁F - τR - μR`,
-from the source's equations (2.3) and (3.13). -/
+the source's equations (2.3), with `π_E, …, π_F` as in (3.12). The source prints `υ₂U` in
+(2.3a) and `δ₂Q` in (2.3f); the field uses `υ₂Q` and `δ₂F`, the outflows of (2.3d) and (2.3h),
+as (3.11) and (3.14) do. -/
 noncomputable def field (P : Params) (x : Fin 9 → ℝ) : Fin 9 → ℝ :=
   ![P.Λ + P.υ₂ * x 3 + P.τ * x 8 - P.incidence x - P.μ * x 0,
     P.incidence x - P.piE * x 1,
@@ -245,8 +252,8 @@ noncomputable def R0 (P : Params) : ℝ :=
   MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 P.newInfectionMatrix
     P.transferMatrix
 
-/-- `Θ = ε₁γ₁/(π_E π_I) + ε₂υ₁/(π_E π_Q)`: the probability that an exposed
-individual becomes test-positive. -/
+/-- `Θ = ε₁γ₁/(π_E π_I) + ε₂υ₁/(π_E π_Q)`, the factor common to the `α₃`, `β₁`, `β₂` and `β₃`
+terms of (3.15). -/
 noncomputable def Theta (P : Params) : ℝ :=
   P.ε₁ * P.γ₁ / (P.piE * P.piI) + P.ε₂ * P.υ₁ / (P.piE * P.piQ)
 
@@ -255,9 +262,9 @@ noncomputable def Theta (P : Params) : ℝ :=
 def Delta (P : Params) : ℝ :=
   P.piH * P.piC * P.piF - P.δ₂ * P.κ₃ * P.piC - P.η * P.κ₂ * P.piF
 
-/-- **Closed form (3.15) of the basic reproduction number**: the sum
-`R_0E + R_0I + R_0Q + R_0P + R_0H + R_0C + R_0F` of secondary infections
-generated in each infectious state. -/
+/-- **Closed form (3.15) of the basic reproduction number**:
+`φ (α₁/π_E + ε₁/(π_E π_I) + α₂ε₂/(π_E π_Q) + Θ/π_P · (α₃ + β₁(ρ₁π_Cπ_F + δ₂ρ₃π_C + ηρ₂π_F)/Δ +
+β₂(ρ₂π_Hπ_F + κ₂ρ₁π_F + δ₂(κ₂ρ₃ - κ₃ρ₂))/Δ + β₃(ρ₃π_Hπ_C + κ₃ρ₁π_C + η(κ₃ρ₂ - κ₂ρ₃))/Δ))`. -/
 noncomputable def R0Formula (P : Params) : ℝ :=
   P.φ * (P.α₁ / P.piE + P.ε₁ / (P.piE * P.piI) +
     P.α₂ * P.ε₂ / (P.piE * P.piQ) +
@@ -273,8 +280,8 @@ noncomputable def R0Formula (P : Params) : ℝ :=
 noncomputable def diseaseFree (P : Params) : Fin 9 → ℝ :=
   ![P.Λ / P.μ, 0, 0, 0, 0, 0, 0, 0, 0]
 
-/-- The positively invariant region `Ω`: the nonnegative orthant with total
-population `N ≤ Λ/μ`. -/
+/-- The region `Ω` of the source's (2.5): the nonnegative orthant with total population
+`N ≤ Λ/μ`. -/
 def Omega (P : Params) : Set (Fin 9 → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ P.Λ / P.μ}
 
