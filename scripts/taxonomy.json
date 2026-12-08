@@ -31415,6 +31415,7 @@
   "WantedExt/Biology/MeanRevertingTreatmentWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Stochastic optimal treatment in the SIR model"},
   "WantedExt/Biology/PairwiseRegionalMixtureWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
   "WantedExt/Biology/TwoDelayGlucoseInsulinWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
+  "WantedExt/Biology/TwoLocusWrightFisherWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Interference between linked selected loci"},
   "WantedExt/Biology/TwoPopulationSCNWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/ComputerScience/MatroidSecretaryWanted": {"to": "ComputerScience/online-algorithms", "title": "Matroid Secretary Problems"},
   "WantedExt/ComputerScience/SparseErrorLPNWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"},
