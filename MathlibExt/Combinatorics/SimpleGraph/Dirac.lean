@@ -147,6 +147,42 @@ private theorem dirac_maxpath_ge_two {V : Type*} [Fintype V]
   have hQlen : Q.length = 2 := rfl
   omega
 
+/-- Let `G` be a simple graph on a finite vertex type with decidable adjacency. Let `P` be a
+path in `G`, `o ≤ 1`, and `x` a vertex all of whose neighbours lie on `P`, such that
+every index `k ≤ P.length` with `x` adjacent to `P.getVert k` satisfies
+`o ≤ k < P.length + o`. Then the degree of `x` is the number of indices `j < P.length`
+with `x` adjacent to `P.getVert (j + o)`. -/
+private theorem dirac_card_filter_adj_getVert {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    {a b : V} {P : G.Walk a b} (hP : P.IsPath) (o : ℕ) (ho : o ≤ 1) {x : V}
+    (hmem : ∀ w : V, G.Adj x w → w ∈ P.support)
+    (hidx : ∀ k, k ≤ P.length → G.Adj x (P.getVert k) → o ≤ k ∧ k < P.length + o) :
+    ((Finset.range P.length).filter (fun j => G.Adj x (P.getVert (j + o)))).card =
+      G.degree x := by
+  classical
+  set A := (Finset.range P.length).filter (fun j => G.Adj x (P.getVert (j + o))) with hA
+  have hinj : Set.InjOn (fun j => P.getVert (j + o)) (↑A) := by
+    intro y hy z hz heq
+    simp only [hA, Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hy hz
+    have e := hP.getVert_injOn (show y + o ≤ P.length by omega)
+      (show z + o ≤ P.length by omega) heq
+    omega
+  have himg : G.neighborFinset x = A.image (fun j => P.getVert (j + o)) := by
+    ext w
+    simp only [hA, SimpleGraph.mem_neighborFinset, Finset.mem_image,
+      Finset.mem_filter, Finset.mem_range]
+    constructor
+    · intro hadj
+      have hw := hmem w hadj
+      rw [SimpleGraph.Walk.mem_support_iff_exists_getVert] at hw
+      obtain ⟨k, hkvert, hkle⟩ := hw
+      obtain ⟨hok, hkl⟩ := hidx k hkle (by rw [hkvert]; exact hadj)
+      have hk : k - o + o = k := Nat.sub_add_cancel hok
+      refine ⟨k - o, ⟨by omega, by rw [hk, hkvert]; exact hadj⟩, by rw [hk, hkvert]⟩
+    · rintro ⟨j, ⟨hjl, hadj⟩, rfl⟩
+      exact hadj
+  rw [← Finset.card_image_of_injOn hinj, ← himg, SimpleGraph.card_neighborFinset_eq_degree]
+
 /-- Rotation index: along a longest path, some consecutive pair straddles the
 endpoints (`a` reaches forward, `b` reaches backward). Proved by counting:
 both neighbour-sets embed into `range length` disjointly. -/
@@ -157,71 +193,25 @@ private theorem dirac_rot_idx {V : Type*} [Fintype V]
     (hmax : ∀ (u' v' : V) (p' : G.Walk u' v'), p'.IsPath → p'.length ≤ P.length) :
     ∃ j, j < P.length ∧ G.Adj a (P.getVert (j + 1)) ∧ G.Adj b (P.getVert j) := by
   classical
-  have inj := hP.getVert_injOn
-  have hmemA : ∀ w : V, G.Adj a w → w ∈ P.support := fun w h =>
-    dirac_mem_of_adj_left_of_maxpath G hP hmax h.symm
-  have hmemB : ∀ w : V, G.Adj b w → w ∈ P.support := fun w h =>
-    dirac_mem_of_adj_right_of_maxpath G hP hmax h
-  classical
   set l := P.length with hl
   set A := Finset.range l |>.filter (fun j => G.Adj a (P.getVert (j + 1))) with hA
   set B := Finset.range l |>.filter (fun j => G.Adj b (P.getVert j)) with hB
-  have hinjA : Set.InjOn (fun j => P.getVert (j + 1)) (↑A) := by
-    intro x hx y hy heq
-    simp only [hA, Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hx hy
-    have ex : x + 1 ≤ l := by omega
-    have ey : y + 1 ≤ l := by omega
-    have e := inj ex ey heq
-    omega
   have hAcard : A.card = G.degree a := by
-    have himg : G.neighborFinset a = A.image (fun j => P.getVert (j + 1)) := by
-      ext w
-      simp only [hA, SimpleGraph.mem_neighborFinset, Finset.mem_image,
-        Finset.mem_filter, Finset.mem_range]
-      constructor
-      · intro hadj
-        have hmem := hmemA w hadj
-        rw [SimpleGraph.Walk.mem_support_iff_exists_getVert] at hmem
-        obtain ⟨k, hkvert, hkle⟩ := hmem
-        have hk0 : k ≠ 0 := by
-          intro hk0'
-          have hwa : w = a := by rw [← hkvert, hk0',
-            SimpleGraph.Walk.getVert_zero]
-          exact (G.ne_of_adj hadj).symm hwa
-        obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0
-        refine ⟨j, ⟨by omega, by rw [hkvert]; exact hadj⟩, hkvert⟩
-      · rintro ⟨j, ⟨hjl, hadj⟩, rfl⟩
-        exact hadj
-    have h1 : A.card = (A.image (fun j => P.getVert (j + 1))).card :=
-      (Finset.card_image_of_injOn hinjA).symm
-    rw [h1, ← himg, SimpleGraph.card_neighborFinset_eq_degree]
-  have hinjB : Set.InjOn (fun j => P.getVert j) (↑B) := by
-    intro x hx y hy heq
-    simp only [hB, Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hx hy
-    have ex : x ≤ l := by omega
-    have ey : y ≤ l := by omega
-    exact inj ex ey heq
+    refine dirac_card_filter_adj_getVert G hP 1 le_rfl
+      (fun w h => dirac_mem_of_adj_left_of_maxpath G hP hmax h.symm) fun k hk hadj => ?_
+    have hk0 : k ≠ 0 := by
+      rintro rfl
+      rw [SimpleGraph.Walk.getVert_zero] at hadj
+      exact G.irrefl hadj
+    omega
   have hBcard : B.card = G.degree b := by
-    have himg : G.neighborFinset b = B.image (fun j => P.getVert j) := by
-      ext w
-      simp only [hB, SimpleGraph.mem_neighborFinset, Finset.mem_image,
-        Finset.mem_filter, Finset.mem_range]
-      constructor
-      · intro hadj
-        have hmem := hmemB w hadj
-        rw [SimpleGraph.Walk.mem_support_iff_exists_getVert] at hmem
-        obtain ⟨k, hkvert, hkle⟩ := hmem
-        have hkl : k ≠ l := by
-          intro hkl'
-          have hwb : w = b := by rw [← hkvert, hkl',
-            SimpleGraph.Walk.getVert_length]
-          exact (G.ne_of_adj hadj).symm hwb
-        refine ⟨k, ⟨by omega, by rw [hkvert]; exact hadj⟩, hkvert⟩
-      · rintro ⟨j, ⟨hjl, hadj⟩, rfl⟩
-        exact hadj
-    have h1 : B.card = (B.image (fun j => P.getVert j)).card :=
-      (Finset.card_image_of_injOn hinjB).symm
-    rw [h1, ← himg, SimpleGraph.card_neighborFinset_eq_degree]
+    refine dirac_card_filter_adj_getVert G hP 0 (Nat.zero_le 1)
+      (fun w h => dirac_mem_of_adj_right_of_maxpath G hP hmax h) fun k hk hadj => ?_
+    have hkl : k ≠ l := by
+      rintro rfl
+      rw [hl, SimpleGraph.Walk.getVert_length] at hadj
+      exact G.irrefl hadj
+    omega
   by_contra hcon
   have hdis : Disjoint A B := by
     rw [Finset.disjoint_left]
@@ -433,13 +423,9 @@ private theorem dirac_cycle_of_maxpath {V : Type*} [Fintype V]
     intro m1 hm1 m2 hm2 heq
     simp only [Set.mem_ofPred_eq] at hm1 hm2
     simp only [SimpleGraph.Walk.getVert_tail] at heq
-    obtain ⟨k1, kb1, e1, hk1⟩ := hphi (m1 + 1) (by omega) (by omega)
-    obtain ⟨k2, kb2, e2, hk2⟩ := hphi (m2 + 1) (by omega) (by omega)
-    rw [e1, e2] at heq
-    have e := inj kb1 kb2 heq
-    rcases hk1 with ⟨rfl, h1c⟩ | ⟨rfl, h2c⟩ | ⟨rfl, h3c1, h3c2⟩ | ⟨rfl, h4c⟩ <;>
-      rcases hk2 with ⟨rfl, h5c⟩ | ⟨rfl, h6c⟩ | ⟨rfl, h7c1, h7c2⟩ | ⟨rfl, h8c⟩
-    all_goals omega
+    have e := hinjC (show m1 + 1 ∈ {m | 1 ≤ m ∧ m ≤ P.length + 1} from ⟨by omega, by omega⟩)
+      (show m2 + 1 ∈ {m | 1 ≤ m ∧ m ≤ P.length + 1} from ⟨by omega, by omega⟩) heq
+    omega
   exact ⟨C, hcyc, hClen, hsup⟩
 
 /-- The longest path spans every vertex: otherwise, rotating the cycle at the

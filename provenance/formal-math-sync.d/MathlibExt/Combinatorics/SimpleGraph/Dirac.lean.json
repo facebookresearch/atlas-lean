@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/Dirac.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a3430eb4cefc925cdd496dbbe18c7798b2fad6536b4c52ba807672411d09311e", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "87693a0d8af14e6be14f2ea070ea39f8a2908b907646a8d981fe09e12b4844ea"}
+  ]
+}
