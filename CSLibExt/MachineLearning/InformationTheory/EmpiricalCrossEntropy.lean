@@ -109,8 +109,8 @@ theorem empiricalCrossEntropy_eq_avg_surprisal {α : Type*} [Fintype α]
   rw [Finset.sum_congr rfl (fun a _ => hterm a), ← Finset.sum_mul, ← hbase,
     div_eq_mul_inv]
 
-/-- The empirical cross-entropy is infinite exactly when the model rules out a
-sampled token; both sides are `∞` in that case. -/
+/-- **When the empirical cross-entropy is infinite.** The empirical cross-entropy is infinite
+exactly when the model rules out a sampled token. -/
 theorem empiricalCrossEntropy_eq_top_iff {α : Type*} [Fintype α]
     {N : ℕ} (S : Fin N → α) (hN : N ≠ 0) (q : PMF α) :
     crossEntropy (empiricalPMF S hN) q = ∞ ↔ ∃ n, q (S n) = 0 := by
