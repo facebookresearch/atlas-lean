@@ -18,7 +18,9 @@ $$R_i^* = \operatorname{corr}\bigl(m_i^*,\ \hat f(m_i^*) \times B\bigr).$$
 (each $R_i^*$ is defined under the same nonconstancy conditions, which the procedure assumes hold for every draw). The empirical $P$ value of the deconvolution is the proportion of the null correlations
 $R_1^*, \dots, R_I^*$ that are at least as large as the observed $R$ ($I = 500$ in the original work).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nu-support vector regression deconvolution of cell-type fractions](nu-support-vector-regression-deconvolution-of-cell-type-fractions.md)
 

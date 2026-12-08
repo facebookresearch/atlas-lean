@@ -25480,6 +25480,7 @@
   "WantedExt/Biology/DDCFixationChainWanted": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
   "WantedExt/Biology/DStatisticCLTWanted": {"to": "Biology/population-structure/f-statistics", "title": "ABBA–BABA test and f-statistic estimators"},
   "WantedExt/Biology/DeNovoEvolutionaryRescueWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/DeconvolutionMonteCarloNullWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/DegradeAndFireSynchronyWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Cyclic repressor ring oscillators"},
   "WantedExt/Biology/DegreeStructuredNextGenerationMatrixWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/DelayedHIVCTLGlobalStabilityWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Within-host viral dynamics"},
