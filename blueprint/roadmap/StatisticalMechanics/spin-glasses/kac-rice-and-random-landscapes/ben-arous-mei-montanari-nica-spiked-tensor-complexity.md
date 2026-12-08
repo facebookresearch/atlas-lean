@@ -44,14 +44,14 @@ $$
 
 For $m \in [m_c, 1]$, the energy-maximized complexity $S_\star(m) := \max_x S_\star(m, x) = S_G(m)$ satisfies $S_G(m) \le 0$ for every $\lambda > 0$. If $\lambda < \lambda_c(p)$, then $S_G(m) < 0$ strictly on $[m_c, 1]$ (informative critical points are exponentially rare). If $\lambda \ge \lambda_c(p)$, then $S_G(m) = 0$ has a unique zero $m_*(\lambda) \in [m_c, 1)$ solving $m^{2p-4}(1 - m^2) = (2 p \lambda^2)^{-1}$, yielding informative critical points with zero exponential complexity (no exponentially many spurious informative extrema).
 
-3. (Persistent equatorial band.) For every fixed $\lambda > 0$, uninformative local maxima remain exponentially numerous in expectation around the equator $m = 0$, with equatorial maximum complexity $S_0(0) = \frac{1}{2}\log(p - 1) - \frac{p - 2}{p} > 0$, and for large $\lambda$ this positive-complexity equatorial band shrinks with width $\Theta(\lambda^{-1/(p-2)})$.
+3. (Persistent equatorial band.) For every fixed $\lambda > 0$, uninformative local maxima remain exponentially numerous in expectation around the equator $m = 0$, and for large $\lambda$ this positive-complexity equatorial band shrinks with width $\Theta(\lambda^{-1/(p-2)})$.
 
 ## Depends on
 
 - [Spiked Gaussian tensor model and maximum-likelihood landscape](spiked-tensor-model-and-mle-landscape.md): spiked Gaussian $p$-tensor landscape and counters $\mathrm{Crt}_{N,\star}, \mathrm{Crt}_{N,0}$
 - [Spiked tensor conditional Hessian as a rank-one GOE perturbation](spiked-hessian-rank-one-goe-perturbation.md): rank-one deformed GOE Hessian law and Maïda rate $L(\theta, t)$
 - [Kac–Rice formula for critical points on spheres](kac-rice-formula-for-critical-points-on-spheres.md): Kac–Rice formula on $S^{N-1}(1)$
-- [GOE determinant representation and semicircle logarithmic potential](goe-determinant-representation-and-semicircle-potential.md): semicircle logarithmic potential $\Phi_\star$
+- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): semicircle logarithmic potential $\Phi_\star$
 
 ## Proof depends on
 

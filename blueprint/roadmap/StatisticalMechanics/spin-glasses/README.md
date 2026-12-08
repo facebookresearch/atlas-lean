@@ -18,4 +18,4 @@ established the upper bound by Gaussian interpolation.
 - [Poisson-diluted Ising energy and conditional cavity weights](poisson-diluted-ising-law.md)
 - [Zero-temperature SK Brownian control value](zero-temperature-sk-control-model.md)
 - [High-dimensional random landscapes and Kac–Rice complexity](kac-rice-and-random-landscapes/README.md)
-- [Spherical p-spin Kac–Rice complexity (worked capstone: p = 2 vs p = 3)](spherical-p-spin-kac-rice-capstone/README.md)
+- [Spherical p-spin Kac–Rice complexity (worked capstone)](spherical-p-spin-kac-rice-capstone/README.md)

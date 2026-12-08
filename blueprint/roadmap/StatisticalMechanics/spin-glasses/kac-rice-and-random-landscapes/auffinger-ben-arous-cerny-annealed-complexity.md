@@ -55,12 +55,12 @@ $$
 ## Depends on
 
 - [Auffinger–Ben Arous–Černý exact finite-N complexity identities](auffinger-ben-arous-cerny-exact-finite-n-formula.md): exact finite-$N$ identities for $\mathbb{E}[\mathrm{Crt}_{N,k}(B)]$ and $\mathbb{E}[\mathrm{Crt}_N(B)]$
-- [GOE determinant representation and semicircle logarithmic potential](goe-determinant-representation-and-semicircle-potential.md): GOE $k$-th eigenvalue large deviation rate function $(k+1) J_1$
+- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): GOE $k$-th eigenvalue large deviation rate function $(k+1) J_1$
 
 ## Proof depends on
 
 - [Auffinger–Ben Arous–Černý exact finite-N complexity identities](auffinger-ben-arous-cerny-exact-finite-n-formula.md): Varadhan's lemma applied to the finite-$N$ $\mathrm{GOE}^N$ expectation
-- [GOE determinant representation and semicircle logarithmic potential](goe-determinant-representation-and-semicircle-potential.md): change of variables $z = -x E_\infty / \sqrt{2}$ matching $J_1$ to $I_1$ and semicircle convergence inside $[-\sqrt{2}, \sqrt{2}]$
+- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): change of variables $z = -x E_\infty / \sqrt{2}$ matching $J_1$ to $I_1$ and semicircle convergence inside $[-\sqrt{2}, \sqrt{2}]$
 
 ## Sources
 
