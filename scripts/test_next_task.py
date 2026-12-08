@@ -1757,7 +1757,8 @@ class Allocation(unittest.TestCase):
         self.assertEqual(picked["allocation"]["next_type"], "graph")
         row = picked["next"][0]
         self.assertEqual((row["phase"], row["claim_target"]), ("graph", "Algebra/part.v2"))
-        # Prepare the claim as CONTRIBUTING.md says: the claim_target on a `Nodes:` line of the draft's description.
+        # Prepare the claim as docs/contributing/picking-work.md says: the claim_target on a `Nodes:` line of the
+        # draft's description.
         pulls.append(pull(1700, title="Expand a node", branch="graph/part-v2",
                           body=f"Nodes: {row['claim_target']}\nRelated reading: the Algebra overview."))
         again = json.loads(run(self.site(pulls, items=items, nodes=nodes), "--json", env=TOKEN)[1])
