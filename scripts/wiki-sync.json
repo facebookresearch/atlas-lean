@@ -188625,7 +188625,7 @@
 "WantedExt.Biology.CompleteAssortativeMatingWanted.genotypeWeights": "eb1a3087697aea7e",
 "WantedExt.Biology.CompleteAssortativeMatingWanted.genotype_proportions": "0323737e3a03403d",
 "WantedExt.Biology.CompleteAssortativeMatingWanted.initialWeights": "31609aa6f501f4dd",
-"WantedExt.Biology.CompositeMotifSigWanted.compositeMotif_sig_le_sum": "41f8b1cb5b1de4d6",
+"WantedExt.Biology.CompositeMotifSigWanted.compositeMotif_sig_le_sum": "5ca0317afe9f4fb7",
 "WantedExt.Biology.CompositeMotifSigWanted.poissonTailProbability": "97fd7ae5a378cc2a",
 "WantedExt.Biology.CompositeMotifSigWanted.sigScore": "0005578e430d978f",
 "WantedExt.Biology.CompoundCueLearningWanted.predictionError": "0a05708a69f838e5",
