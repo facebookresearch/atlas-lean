@@ -35,9 +35,9 @@ def PositiveHolderRate {n : ℕ} (Ω : Set (E n)) (f : E n → ℝ) : Prop :=
   (∀ x ∈ closure Ω, 0 < f x) ∧
     ∃ α : ℝ≥0, 0 < α ∧ α ≤ 1 ∧ ∃ C : ℝ≥0, HolderOnWith C α f (closure Ω)
 
-/-- The single-strain Rayleigh quotients over nonzero elements of `H¹(Ω)`, with actual
-square-integrable weak partial derivatives. Nonzero is interpreted modulo almost-everywhere
-equality on the domain. -/
+/-- The single-strain Rayleigh quotients `(∫_Ω β φ²) / (∫_Ω (d |∇φ|² + γ φ²))` over `φ ∈ H¹(Ω)` that
+are not almost everywhere zero on `Ω`, where `|∇φ|² = Σ_j (∂_j φ)²` for square-integrable weak
+partial derivatives `∂_j φ` of `φ` on `Ω`. -/
 noncomputable def rayleighValues {n : ℕ} (Ω : Set (E n)) (d : ℝ)
     (β γ : E n → ℝ) : Set ℝ :=
   {r | ∃ φ : E n → ℝ, ∃ Dφ : Fin n → E n → ℝ,
@@ -46,8 +46,10 @@ noncomputable def rayleighValues {n : ℕ} (Ω : Set (E n)) (d : ℝ)
     r = (∫ x in Ω, β x * φ x ^ 2) /
       (∫ x in Ω, d * (∑ j, Dφ j x ^ 2) + γ x * φ x ^ 2)}
 
-/-- The basic reproduction number of one strain; it depends only on its infected diffusion
-rate, transmission and recovery rates, and the domain. -/
+/-- The basic reproduction number of one strain: the supremum of its Rayleigh values,
+`sup {(∫_Ω β φ²) / (∫_Ω (d |∇φ|² + γ φ²)) : φ ∈ H¹(Ω), φ ≠ 0}`, taken as `0` when that set is empty
+or not bounded above. It depends only on the strain's infected diffusion rate `d`, its transmission
+and recovery rates `β` and `γ`, and the domain. -/
 noncomputable def reproductionNumber {n : ℕ} (Ω : Set (E n)) (d : ℝ)
     (β γ : E n → ℝ) : ℝ :=
   sSup (rayleighValues Ω d β γ)
@@ -70,9 +72,14 @@ def PositiveInitialData {n k : ℕ} (Ω : Set (E n))
   (∀ x ∈ closure Ω, 0 ≤ S 0 x) ∧ (∃ x ∈ closure Ω, S 0 x ≠ 0) ∧
     ∀ i, (∀ x ∈ closure Ω, 0 ≤ I i 0 x) ∧ (∃ x ∈ closure Ω, I i 0 x ≠ 0)
 
-/-- A nonnegative global classical solution of the multi-strain SIS equations, continuous
-up to initial time, with homogeneous Neumann boundary conditions and initial total mass `N`.
-Spatial derivatives at the boundary are taken within the closed domain. -/
+/-- A nonnegative global classical solution `(S, I_1, …, I_k)` of the multi-strain SIS equations
+`∂_t S = d_S ΔS + Σ_i γ_i I_i − S Σ_i β_i I_i / (S + Σ_j I_j)` and
+`∂_t I_i = d_i ΔI_i − γ_i I_i + β_i S I_i / (S + Σ_j I_j)` in `Ω` for `t > 0` (a quotient with zero
+denominator counts as `0`): continuous on `[0, ∞) × Ω̄`, continuously differentiable in `(t, x)` on
+`(0, ∞) × Ω̄`, twice continuously differentiable in `x` on `Ω` for `t > 0`, nonnegative on
+`[0, ∞) × Ω̄`, with homogeneous Neumann boundary conditions `∂_ν S = ∂_ν I_i = 0` on `∂Ω` for
+`t > 0` and initial total mass `∫_Ω (S(0, x) + Σ_i I_i(0, x)) dx = N`. Spatial derivatives at the
+boundary are taken within the closed domain. -/
 def IsClassicalSolution {n k : ℕ} (Ω : Set (E n)) (ν : E n → E n)
     (dS : ℝ) (d : Fin k → ℝ) (β γ : Fin k → E n → ℝ) (N : ℝ)
     (S : ℝ → E n → ℝ) (I : Fin k → ℝ → E n → ℝ) : Prop :=

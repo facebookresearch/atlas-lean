@@ -1,5 +1,5 @@
 # Rayleigh Values
 
-The single-strain Rayleigh quotients over nonzero elements of `H¹(Ω)`, with actual
-square-integrable weak partial derivatives. Nonzero is interpreted modulo almost-everywhere
-equality on the domain.
+The single-strain Rayleigh quotients `(∫_Ω β φ²) / (∫_Ω (d |∇φ|² + γ φ²))` over `φ ∈ H¹(Ω)` that
+are not almost everywhere zero on `Ω`, where `|∇φ|² = Σ_j (∂_j φ)²` for square-integrable weak
+partial derivatives `∂_j φ` of `φ` on `Ω`.
