@@ -43,7 +43,7 @@ Algorithms for quantum computers and their analysis: Fourier sampling with the D
 
 ## Variational Quantum Eigensolver
 
-- [Finite-sample and sector guarantees for VQE](variational-quantum-eigensolver-2.md)
+- [Finite-sample and sector guarantees for VQE](finite-sample-and-sector-guarantees-for-vqe.md)
 
 ## Related topics
 
