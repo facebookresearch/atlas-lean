@@ -36,9 +36,8 @@ open Filter Topology
 
 namespace WantedExt.Biology.SynapticKernel
 
-/-- The synaptic filter input `u(t) = (A / τr) * exp (-t / τr)`, the solution of
-`τr * u' = -u` with `u(0) = A / τr`. Defined for all real inputs; the intended
-domain is `A > 0`, `τr > 0` and `t ≥ 0`. -/
+/-- The synaptic filter input `u(t) = (A / τr) * exp (-t / τr)`. Defined for all real
+inputs; the intended domain is `A > 0`, `τr > 0` and `t ≥ 0`. -/
 noncomputable def synInput (A τr t : ℝ) : ℝ :=
   (A / τr) * Real.exp (-t / τr)
 
@@ -59,7 +58,7 @@ noncomputable def alphaKernel (A τ t : ℝ) : ℝ :=
 /-- The bi-exponential peak time
 `t_peak = τr * τd / (τd - τr) * log (τd / τr)`. Defined for all real inputs
 (with `log 0 = 0` and `x / 0 = 0`); the intended domain is `τr > 0`, `τd > 0`
-with `τr ≠ τd`, where it is strictly positive. -/
+with `τr ≠ τd`. -/
 noncomputable def biexpPeak (τr τd : ℝ) : ℝ :=
   τr * τd / (τd - τr) * Real.log (τd / τr)
 
