@@ -18,9 +18,14 @@ namespace WantedExt.Biology.AlphaHelixWanted
 /-- Three-dimensional Euclidean coordinates, with lengths measured in ångströms. -/
 abbrev Point := EuclideanSpace ℝ (Fin 3)
 
-/-- An ideal circular helical backbone, indexed by `ℤ` in the N-to-C direction.
-The N, H and carbonyl O offsets are fixed in a frame rotating with each residue.
-Every residue has an N–H donor and a C=O acceptor; chain ends and defects are omitted. -/
+/-- An ideal circular helical backbone, given by three real numbers and three points of
+three-dimensional Euclidean space: the radius `radiusAngstrom` and the pitch `pitchAngstrom`,
+both in ångströms, the residues per turn `residuesPerTurn` (the continuous residue-coordinate
+advance in one complete turn), and the N, H and carbonyl O offsets `nitrogenOffset`,
+`hydrogenOffset` and `carbonylOxygenOffset`. No condition is imposed on these six values.
+Residues are indexed by `ℤ` in the N-to-C direction, and the offsets are fixed in a frame
+rotating with each residue. Every residue has an N–H donor and a C=O acceptor; chain ends and
+defects are omitted. -/
 structure HelicalBackbone where
   radiusAngstrom : ℝ
   /-- Continuous residue-coordinate advance in one complete turn. -/
@@ -30,8 +35,11 @@ structure HelicalBackbone where
   hydrogenOffset : Point
   carbonylOxygenOffset : Point
 
-/-- Circular backbone coordinates at continuous residue coordinate `t`.
-Integer coordinates mark residues; a turn advances `t` by `residuesPerTurn`. -/
+/-- The backbone point at continuous residue coordinate `t`: with r = `radiusAngstrom`,
+n = `residuesPerTurn` and p = `pitchAngstrom`, it is (r cos(2πt/n), r sin(2πt/n), p t/n), at
+distance |r| from the third coordinate axis and at height p t/n along it. Division by zero
+gives zero, so for n = 0 the point is (r, 0, 0) for every t. Integer coordinates mark
+residues; when n ≠ 0, a turn advances `t` by n and the height by p. -/
 noncomputable def HelicalBackbone.position (h : HelicalBackbone) (t : ℝ) : Point :=
   WithLp.toLp 2 ![
     h.radiusAngstrom * Real.cos (2 * Real.pi * t / h.residuesPerTurn),
