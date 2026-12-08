@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.LinearGroupPrimeOrderEigenvaluesKourovka11Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.35 (A. E.
-Zalesskiĭ). UnsolvedMath record UM-00700728 (`KOU-11.35`), dataset ulamai/UnsolvedMath v1.8.0.
+Zalesskiĭ). UnsolvedMath record UM-00700728 (`KOU-11.35`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `H` is a finite subgroup of `GL_n(ℂ)`. "Abelian normal subgroup" is a subgroup `A ≤ H`, normal in
 `H`, whose elements commute. The eigenvalues of `h` are the distinct roots of its characteristic
