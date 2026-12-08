@@ -160,6 +160,7 @@
 - [Reference Gram](reference-gram.md)
 - [Select Parameters](select-parameters.md)
 - [Selected Fit](selected-fit.md)
+- [Transfer Learning Update](transfer-learning-update.md)
 - [Transfer-learning update of a polygenic score](transfer-learning-polygenic-score-update.md)
 - [Haplotype phasing and imputation](haplotype-phasing-and-imputation/README.md)
 - [Heritability-model-informed effect-size priors for polygenic prediction](heritability-model-informed-effect-size-priors-for-polygenic-prediction.md)
