@@ -23,7 +23,7 @@ Source: E. Baake and A. Wakolbinger, "Lines of descent under selection", J. Stat
 
 @[expose] public section
 
-namespace WantedExt.Biology.AncestralSelectionGraphWanted
+namespace Domains.Biology.PopulationGenetics.AncestralSelectionGraph
 
 open scoped NNReal
 
@@ -147,4 +147,4 @@ def asgPrefixStateBefore (n m : ℕ) (κ : Fin m → ASGChannel) (j : Fin (m + 1
     ASGState :=
   ((List.ofFn κ).take j.val).foldl asgUpdate (asgInitial n)
 
-end WantedExt.Biology.AncestralSelectionGraphWanted
+end Domains.Biology.PopulationGenetics.AncestralSelectionGraph

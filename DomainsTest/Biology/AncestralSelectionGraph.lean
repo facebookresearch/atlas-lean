@@ -21,7 +21,7 @@ public section
 namespace DomainsTest.Biology.AncestralSelectionGraph
 
 open scoped NNReal
-open WantedExt.Biology.AncestralSelectionGraphWanted
+open Domains.Biology.PopulationGenetics.AncestralSelectionGraph
 
 /-- Branching line `0` of a two-line sample gives fresh lines `2` and `3`. -/
 example : (asgUpdate (asgInitial 2) (.branch 0)).active = {1, 2, 3} ∧
