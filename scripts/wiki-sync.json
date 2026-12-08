@@ -4455,6 +4455,8 @@
 "CSLibExt.MachineLearning.UniversalLearning.predictionError": "a817c0faf6d4eef3",
 "CSLibExt.MachineLearning.UniversalLearning.scaledRate": "1932a36ffae6ecfd",
 "CSLibExt.MachineLearning.UniversalLearning.zeroOneLoss": "321e82949526db87",
+"CSLibExt.MachineLearning.confusionCount": "50fa5d6db9416cfc",
+"CSLibExt.MachineLearning.empiricalRisk_eq_confusion_counts": "b86c88637d3a0b64",
 "CSLibExt.Privacy.AboveThreshold.answer": "ce310519a6333396",
 "CSLibExt.Privacy.AboveThreshold.count_true_responses_le": "c000c0c889a67c08",
 "CSLibExt.Privacy.AboveThreshold.laplaceSparse": "10b81cee2fb2f6ec",
