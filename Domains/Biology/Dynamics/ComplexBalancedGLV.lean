@@ -985,6 +985,12 @@ with vertex positions `yᵢ`, `κ` edge weights, `d ∈ ℝⁿ`, `ξ : ℝ → �
 `D = diag(d)` and `f_(G,κ)` the mass-action field of `G.network`, exactly when `ξ` satisfies the
 polyexponential system `dξ/dt = D ∑_{(i, j) ∈ E} κᵢⱼ e^{⟨yᵢ, ξ⟩} (yⱼ - yᵢ)` at `t`.
 
+Source's version: for positive weights, the system on the positive orthant is equivalent through
+`ξ = log x` to the polyexponential system (Definition 3.1 and Remark 3.2, with `d = 1`), and the
+scaled system with a positive diagonal `D` to the scaled polyexponential system (proof of
+Theorem 4.9, item 1). The statement for any real weights and any `d`, at each time `t`, is
+derived here.
+
 Source: D. Rojas La Luz, P. Y. Yu and G. Craciun, *Generalized Lotka–Volterra systems and complex
 balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
 numbering of arXiv:2412.13367 (the version read), Definition 3.1 and Remark 3.2 (the change of
