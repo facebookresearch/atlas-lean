@@ -211,6 +211,25 @@ theorem integral_norm_birkhoffAverage_sub_le
       _ = ∫ x, ‖g x - h x‖ ∂μ :=
           integral_congr_ae (Filter.Eventually.of_forall fun x => by simp [Pi.sub_apply])
 
+/-- **Dominated convergence in $L^1$.** Let $\mu$ be a measure on a measurable space $\alpha$,
+let $F_n : \alpha \to \mathbb{R}$ ($n \in \mathbb{N}$) and $f : \alpha \to \mathbb{R}$ be
+$\mu$-integrable, and let $b : \alpha \to \mathbb{R}$ be $\mu$-integrable with
+$|F_n(x)| \le b(x)$ for every $n$ and $\mu$-a.e. $x$. If $F_n(x) \to f(x)$ for
+$\mu$-a.e. $x$, then $\int |F_n(x) - f(x)| \, d\mu(x) \to 0$ as $n \to \infty$. -/
+private lemma tendsto_integral_norm_sub_of_dominated {F : ℕ → α → ℝ} {f : α → ℝ}
+    {bound : α → ℝ} (hF : ∀ n, Integrable (F n) μ) (hf : Integrable f μ)
+    (hbound : Integrable bound μ) (h_bound : ∀ n, ∀ᵐ x ∂μ, ‖F n x‖ ≤ bound x)
+    (h_lim : ∀ᵐ x ∂μ, Tendsto (fun n => F n x) atTop (𝓝 (f x))) :
+    Tendsto (fun n => ∫ x, ‖F n x - f x‖ ∂μ) atTop (𝓝 0) := by
+  have hDCT := tendsto_lintegral_norm_of_dominated_convergence
+    (fun n => (hF n).aestronglyMeasurable) hbound.hasFiniteIntegral h_bound h_lim
+  have h := (ENNReal.tendsto_toReal (a := 0) ENNReal.zero_ne_top).comp hDCT
+  rw [ENNReal.toReal_zero] at h
+  refine h.congr fun n => ?_
+  exact (integral_eq_lintegral_of_nonneg_ae
+    (Filter.Eventually.of_forall fun x => norm_nonneg (F n x - f x))
+    ((hF n).sub hf).norm.aestronglyMeasurable).symm
+
 /-- **Birkhoff's ergodic theorem in $L^1$ for bounded functions.** Let $\mu$ be a probability
 measure on a measurable space $\alpha$, let $T : \alpha \to \alpha$ be ergodic with respect to
 $\mu$ (in particular $T$ preserves $\mu$), let $M \ge 0$, and let $g : \alpha \to \mathbb{R}$ be
@@ -225,32 +244,11 @@ theorem tendsto_integral_norm_birkhoffAverage_of_bounded
     {M : ℝ} (hM : 0 ≤ M) (hgb : ∀ x, ‖g x‖ ≤ M) :
     Tendsto (fun n => ∫ x, ‖birkhoffAverage ℝ T g n x - ∫ y, g y ∂μ‖ ∂μ)
       atTop (𝓝 0) := by
-  have hInt : ‖∫ y, g y ∂μ‖ ≤ M := by
-    have h := norm_integral_le_of_norm_le_const (μ := μ) (f := g) (C := M)
-      (Filter.Eventually.of_forall hgb)
-    rwa [probReal_univ, mul_one] at h
-  have hDCT := tendsto_integral_of_dominated_convergence (μ := μ)
-    (F := fun n x => ‖birkhoffAverage ℝ T g n x - ∫ y, g y ∂μ‖)
-    (f := fun _ => (0 : ℝ)) (bound := fun _ => 2 * M)
-    (fun n => ((integrable_birkhoffAverage_of_measurePreserving
-      hT.toMeasurePreserving hg n).sub (integrable_const _)).norm.aestronglyMeasurable)
-    (integrable_const (2 * M))
-    (fun n => Filter.Eventually.of_forall fun x => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
-      calc ‖birkhoffAverage ℝ T g n x - ∫ y, g y ∂μ‖
-          ≤ ‖birkhoffAverage ℝ T g n x‖ + ‖∫ y, g y ∂μ‖ := norm_sub_le _ _
-        _ ≤ M + M := add_le_add
-            (norm_birkhoffAverage_le_of_bounded hM hgb n x) hInt
-        _ = 2 * M := by ring)
-    (by
-      filter_upwards [MathlibExt.Dynamics.Ergodic.BirkhoffWanted.birkhoff_pointwise_ergodic
-        hT hg] with x hx
-      have hlim : Tendsto (fun n => birkhoffAverage ℝ T g n x - ∫ y, g y ∂μ)
-          atTop (𝓝 (∫ y, g y ∂μ - ∫ y, g y ∂μ)) :=
-        hx.sub tendsto_const_nhds
-      rw [sub_self] at hlim
-      simpa using hlim.norm)
-  simpa using hDCT
+  exact tendsto_integral_norm_sub_of_dominated (bound := fun _ => M)
+    (integrable_birkhoffAverage_of_measurePreserving hT.toMeasurePreserving hg)
+    (integrable_const _) (integrable_const M)
+    (fun n => Filter.Eventually.of_forall (norm_birkhoffAverage_le_of_bounded hM hgb n))
+    (MathlibExt.Dynamics.Ergodic.BirkhoffWanted.birkhoff_pointwise_ergodic hT hg)
 
 /-- **Birkhoff's ergodic theorem in $L^1$ (ergodic case).** Let $\mu$ be a probability measure
 on a measurable space $\alpha$, let $T : \alpha \to \alpha$ be ergodic with respect to $\mu$ (in
@@ -320,24 +318,14 @@ theorem birkhoff_ergodic_theorem_L1
     simp only
     rw [min_eq_right h2, max_eq_right h1]
   have htrunc_L1 : Tendsto (fun k => ∫ x, ‖g' x - htrunc k x‖ ∂μ) atTop (𝓝 0) := by
-    have hDCT := tendsto_integral_of_dominated_convergence (μ := μ)
-      (F := fun k x => ‖g' x - htrunc k x‖) (f := fun _ => (0 : ℝ))
-      (bound := fun x => 2 * ‖g' x‖)
-      (fun k => (hg'int.sub (htrunc_int k)).norm.aestronglyMeasurable)
-      (hg'int.norm.const_mul 2)
-      (fun k => Filter.Eventually.of_forall fun x => by
-        rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
-        calc ‖g' x - htrunc k x‖
-            ≤ ‖g' x‖ + ‖htrunc k x‖ := norm_sub_le _ _
-          _ ≤ ‖g' x‖ + ‖g' x‖ := add_le_add (le_refl _) (htrunc_norm k x)
-          _ = 2 * ‖g' x‖ := by ring)
-      (by
-        filter_upwards with x
-        obtain ⟨K, hK⟩ := exists_nat_ge ‖g' x‖
-        refine tendsto_atTop_of_eventually_const (i₀ := K) (fun k hk => ?_)
-        have hxk : ‖g' x‖ ≤ (k : ℝ) := le_trans hK (by exact_mod_cast hk)
-        rw [htrunc_eq_of_le k x hxk, sub_self, norm_zero])
-    simpa using hDCT
+    simp_rw [norm_sub_rev (g' _)]
+    refine tendsto_integral_norm_sub_of_dominated (bound := fun x => ‖g' x‖)
+      htrunc_int hg'int hg'int.norm
+      (fun k => Filter.Eventually.of_forall (htrunc_norm k)) ?_
+    filter_upwards with x
+    obtain ⟨K, hK⟩ := exists_nat_ge ‖g' x‖
+    refine tendsto_atTop_of_eventually_const (i₀ := K) (fun k hk => ?_)
+    exact htrunc_eq_of_le k x (le_trans hK (by exact_mod_cast hk))
   -- `ε/3` argument.
   rw [Metric.tendsto_atTop]
   intro ε hε
