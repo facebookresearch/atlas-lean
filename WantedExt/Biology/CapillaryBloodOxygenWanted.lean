@@ -19,11 +19,33 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 namespace WantedExt.Biology.CapillaryBloodOxygenWanted
 
-/-- Pressure-dependent rate of oxygen uptake by whole blood. -/
+/-- The rate of oxygen uptake by whole blood at blood oxygen partial pressure `P`,
+`θ(P) = KcPrime σ (1 - S(P)) κ Hb`, for an oxyhemoglobin saturation function `S`, the forward
+reaction velocity `KcPrime` of oxygen with deoxyhemoglobin, the solubility `σ` of oxygen in blood,
+the oxygen-carrying capacity `κ` of hemoglobin and the hemoglobin concentration `Hb` in whole blood.
+Swan and Tawhai (2011), Equation 5, use this empirical expression of Staub and coauthors. Here every
+parameter is a real number and `S` is any real function.
+
+Source: A. J. Swan and M. H. Tawhai, "Evidence for minimal oxygen heterogeneity in the healthy human
+pulmonary acinus", Journal of Applied Physiology 110(2) (2011), 528–537,
+https://doi.org/10.1152/japplphysiol.00888.2010, The Computational Model, "Gas Exchange",
+Equation 5. -/
 noncomputable def wholeBloodUptake (σ Hb KcPrime κ : ℝ) (S : ℝ → ℝ) (P : ℝ) : ℝ :=
   KcPrime * σ * (1 - S P) * κ * Hb
 
-/-- Transfer factor combining the barrier and erythrocyte resistances. -/
+/-- The transfer factor at blood oxygen partial pressure `P`,
+`Tt(P) = (τh / (ρ φ SA) + 1 / (Vb θ(P)))⁻¹`, where `θ = wholeBloodUptake σ Hb KcPrime κ S` is the
+rate of oxygen uptake by whole blood: it combines the air–blood barrier term `τh / (ρ φ SA)`, with
+harmonic mean barrier thickness `τh`, Krogh's permeation coefficient `ρ`, surface correction factor
+`φ` and gas exchange surface area `SA`, and the erythrocyte term `1 / (Vb θ(P))`, with capillary
+blood volume `Vb`. Swan and Tawhai (2011), Equation 4, follow Weibel and coauthors. Here every
+parameter is a real number, and a quotient with zero denominator, and the inverse of `0`, are read
+as `0`.
+
+Source: A. J. Swan and M. H. Tawhai, "Evidence for minimal oxygen heterogeneity in the healthy human
+pulmonary acinus", Journal of Applied Physiology 110(2) (2011), 528–537,
+https://doi.org/10.1152/japplphysiol.00888.2010, The Computational Model, "Gas Exchange",
+Equation 4. -/
 noncomputable def capillaryTransferFactor (Vb σ Hb τh ρ φ SA KcPrime κ : ℝ)
     (S : ℝ → ℝ) (P : ℝ) : ℝ :=
   (τh / (ρ * φ * SA) + 1 / (Vb * wholeBloodUptake σ Hb KcPrime κ S P))⁻¹
