@@ -2561,6 +2561,7 @@
   "WantedExt/TheoryOfComputation/TranslationalTilingsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
   "WantedExt/TheoryOfComputation/TreeAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Automata on infinite trees"},
   "WantedExt/TheoryOfComputation/TruffetEliminationWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "Linear programming feasibility"},
+  "WantedExt/TheoryOfComputation/TwoDimensionalAutomataWanted": {"to": "TheoryOfComputation/regular-languages", "title": "Two-dimensional automata"},
   "WantedExt/TheoryOfComputation/UniformRefutersWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Meta-complexity barriers and unprovability"},
   "WantedExt/Physics/HoneycombTightBindingWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
   "WantedExt/Physics/HorizontalBandDraftWanted": {"to": "Physics/fluid-mechanics", "title": "Buoyancy and flotation of a prism"},
