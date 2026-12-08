@@ -69,18 +69,22 @@ private theorem fft_neg_samples (d : Nat) (xs : Vector ℂ (2 ^ d)) :
       (fft d (ZMod.stdAddChar (-1 : ZMod (2 ^ d))) xs).ret.toArray.getD j.val 0) =
       ZMod.dft (fun j : ZMod (2 ^ d) => xs.toArray.getD j.val 0) := by
   funext j
-  have h := fft_stdAddChar_neg_one d xs ⟨j.val, ZMod.val_lt j⟩
-  rw [ZMod.natCast_zmod_val] at h
-  exact (Array.getElem_eq_getD (h := by simpa using ZMod.val_lt j) 0).symm.trans h
+  simpa [ZMod.val_lt j] using fft_stdAddChar_neg_one d xs ⟨j.val, ZMod.val_lt j⟩
 
 private theorem ifft_neg_samples (d : Nat) (xs : Vector ℂ (2 ^ d)) :
     (fun j : ZMod (2 ^ d) =>
       (ifft d (ZMod.stdAddChar (-1 : ZMod (2 ^ d))) xs).ret.toArray.getD j.val 0) =
       ZMod.dft.symm (fun j : ZMod (2 ^ d) => xs.toArray.getD j.val 0) := by
   funext j
-  have h := ifft_stdAddChar_neg_one d xs ⟨j.val, ZMod.val_lt j⟩
-  rw [ZMod.natCast_zmod_val] at h
-  exact (Array.getElem_eq_getD (h := by simpa using ZMod.val_lt j) 0).symm.trans h
+  simpa [ZMod.val_lt j] using ifft_stdAddChar_neg_one d xs ⟨j.val, ZMod.val_lt j⟩
+
+/-- Two vectors `v w` of length `n > 0` are equal if their sample functions on `ZMod n`,
+sending `j` to entry `j.val`, are equal. -/
+private theorem vector_eq_of_samples_eq {n : Nat} [NeZero n] {v w : Vector ℂ n}
+    (h : (fun j : ZMod n => v.toArray.getD j.val 0) = fun j => w.toArray.getD j.val 0) :
+    v = w := by
+  refine Vector.ext fun k hk => ?_
+  simpa [ZMod.val_natCast_of_lt hk, hk] using congrFun h (k : ZMod n)
 
 /-- **Inverse FFT after FFT is the identity at the negative-sign root.** Let $N = 2^d$ and let
 $\omega = e^{-2\pi i/N}$, the value at $-1$ of the standard additive character of
@@ -89,11 +93,8 @@ root $\omega$ and then the inverse FFT procedure on its output with root $\omega
 theorem ifft_fft_stdAddChar_neg_one (d : Nat) (xs : Vector ℂ (2 ^ d)) :
     (ifft d (ZMod.stdAddChar (-1 : ZMod (2 ^ d)))
       (fft d (ZMod.stdAddChar (-1 : ZMod (2 ^ d))) xs).ret).ret = xs := by
-  apply Vector.ext
-  intro k hk
-  rw [ifft_stdAddChar_neg_one d _ ⟨k, hk⟩, fft_neg_samples,
-    LinearEquiv.symm_apply_apply, ZMod.val_natCast_of_lt hk]
-  exact (Array.getElem_eq_getD (h := by simpa using hk) 0).symm
+  apply vector_eq_of_samples_eq
+  rw [ifft_neg_samples, fft_neg_samples, LinearEquiv.symm_apply_apply]
 
 /-- **FFT after inverse FFT is the identity at the negative-sign root.** Let $N = 2^d$ and let
 $\omega = e^{-2\pi i/N}$, the value at $-1$ of the standard additive character of
@@ -102,10 +103,7 @@ with root $\omega$ and then the FFT procedure on its output with root $\omega$ r
 theorem fft_ifft_stdAddChar_neg_one (d : Nat) (xs : Vector ℂ (2 ^ d)) :
     (fft d (ZMod.stdAddChar (-1 : ZMod (2 ^ d)))
       (ifft d (ZMod.stdAddChar (-1 : ZMod (2 ^ d))) xs).ret).ret = xs := by
-  apply Vector.ext
-  intro k hk
-  rw [fft_stdAddChar_neg_one d _ ⟨k, hk⟩, ifft_neg_samples,
-    LinearEquiv.apply_symm_apply, ZMod.val_natCast_of_lt hk]
-  exact (Array.getElem_eq_getD (h := by simpa using hk) 0).symm
+  apply vector_eq_of_samples_eq
+  rw [fft_neg_samples, ifft_neg_samples, LinearEquiv.apply_symm_apply]
 
 end Cslib.Algorithms.Lean.TimeM

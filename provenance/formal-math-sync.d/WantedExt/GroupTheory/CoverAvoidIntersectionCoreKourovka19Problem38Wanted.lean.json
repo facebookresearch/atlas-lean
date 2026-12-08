@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CoverAvoidIntersectionCoreKourovka19Problem38Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e11f034040124e607655217673d18e860350192f4935ec1cb84b4c207e8c944d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b0975885217a56b88becf64d488c401023c7e2cc0f0e61fa279b46f5140d1e97"}
+  ]
+}

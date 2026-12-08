@@ -6,7 +6,9 @@ If $N = pq$ for distinct primes, then $0 < \tfrac{p+q}{2} - \sqrt{N} < \frac{(p-
 
 $(p-q)^2 = (p+q)^2 - 4N = (p+q-2\sqrt N)(p+q+2\sqrt N)$ and $p+q+2\sqrt N > 4\sqrt N$, so $0 < p+q-2\sqrt N < \frac{(p-q)^2}{4\sqrt N}$, which is below $1$ when $|p-q| < 2N^{1/4}$. Since $(p+q)/2$ is an integer greater than or equal to $\sqrt N$, it equals $\lceil \sqrt N\rceil$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [RSA key](../key.md)
 - [Factoring experiment](../../hardness-assumptions/factor-game.md)
