@@ -24,12 +24,14 @@ $$
 
 where, for $\theta$ with $\mathbb{E}[\Phi(\theta, x)^2] < \infty$, $V(\theta) = -\mathbb{E}[y \Phi(\theta, x)]$ is the linear potential and $U(\theta, \theta') = \mathbb{E}[\Phi(\theta, x) \Phi(\theta', x)]$ is the symmetric interaction kernel.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Barron norm](../../barron-norm.md)
 - [Wasserstein distance of order $p$](../../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Barron norm](../../barron-norm.md)
 - [Wasserstein distance of order $p$](../../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
