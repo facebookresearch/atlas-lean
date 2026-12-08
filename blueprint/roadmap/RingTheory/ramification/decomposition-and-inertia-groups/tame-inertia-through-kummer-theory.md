@@ -61,16 +61,7 @@ gives $\kappa(g) = \bar\zeta_3 \ne \bar\zeta_3^{2}$ in $\mathbb{F}_4$; indeed $\
 
 ## Expansion
 
-This node is still to be broken down at two steps. A good expansion states and links:
-
-- in item 2, that $L_0$ contains a primitive $N$-th root of unity and that, for $\varepsilon \in \mu_N(k_L)$, the
-  Teichmüller representative $[\varepsilon]$ is the only $N$-th root of unity of $L_0$ with residue $\varepsilon$,
-  with
-  [an element of a valuation subring that is a root of unity of order a unit of the subring and is `1` modulo its maximal ideal is `1`](../../valuation-rings/inertia-and-places-above-a-prime/inertia-and-roots-of-unity/eq-one-of-pow-eq-one-of-residue-eq-one.md)
-  for the uniqueness;
-- in item 4, that $\alpha$ is a uniformizer of $L_1$, the relation $\theta_0(s)^{e(L/L_1)} = \kappa(g)$ that the
-  correction above computes, and the case of the extension $L_1/L_0$, which identifies $\kappa$ with the embedding
-  $\theta_0$ of $L_1/L_0$ computed with $\alpha$.
+Two steps remain to be expanded: the lift of roots of unity in item 2 and the comparison of the two characters in item 4.
 
 ## Depends on
 
@@ -101,3 +92,7 @@ This node is still to be broken down at two steps. A good expansion states and l
   $\operatorname{Gal}(k_L/k)$ through the exact sequence on p. 24); the sentence identifying this isomorphism with
   $\theta_0$, printed on p. 23 in the same passage, is corrected above by the computation from the map (1.34) of
   Proposition 1.64, p. 23.
+- The Stacks Project, Lemma 15.114.11 (Tag 0BU7), <https://stacks.math.columbia.edu/tag/0BU7>: for a tower $M/L/K$
+  with $M/K$ and $L/K$ finite Galois, the inertia characters $\theta'$ of $M/K$ and $\theta$ of $L/K$ satisfy
+  $\theta(\sigma'|_L) = \theta'(\sigma')^{e'/e}$, "where $e'$ and $e$ are the ramification indices of
+  $A \to C_{\mathfrak m'}$ and $A \to B_\mathfrak m$" (the comparison in item 4).
