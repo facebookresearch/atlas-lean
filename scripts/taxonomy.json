@@ -2373,6 +2373,7 @@
   "WantedExt/Logic/ActionLogic": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/AssociativeNormalModalLogicWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/DPLLFuelSufficesWanted": {"to": "Logic/propositional-logic", "title": "DPLL algorithm"},
+  "WantedExt/Logic/GraphMatricesNormBoundsWanted": {"to": "Logic/proof-theory", "title": "Sum-of-Squares Lower Bounds and Pseudocalibration"},
   "WantedExt/Logic/LambekCalculusWithRelevantModalityWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/LasserreGapsWanted": {"to": "Logic/proof-theory", "title": "Algebraic and Semialgebraic Proof Systems"},
   "WantedExt/Logic/MarkovDecisionProcessWanted": {"to": "Logic/temporal-logic", "title": "Probabilistic model checking"},
