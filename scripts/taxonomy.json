@@ -25763,6 +25763,7 @@
   "WantedExt/Biology/SiteModelLRTWanted": {"to": "Biology/detecting-selection", "title": "Codon model tests for positive selection"},
   "WantedExt/Biology/SizeBiasedNegativeBinomialWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/SlowPromoterPoissonMixtureWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Intrinsic and extrinsic gene expression noise"},
+  "WantedExt/Biology/SlowestFirstPassageWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Slowest first passage times"},
   "WantedExt/Biology/SmallNoiseStochasticGrowthWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SparseCanonicalCorrelationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions"},
   "WantedExt/Biology/SpatialMultimodalPCAPosteriorWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
