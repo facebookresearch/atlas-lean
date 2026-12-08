@@ -124789,7 +124789,7 @@
 "MathlibExt.Probability.GaussianBlockSphericalPotential.stateComponent_apply": "636f1080557fb754",
 "MathlibExt.Probability.GaussianBlockSphericalPotential.sum_transitionWeight": "e549c171347cc089",
 "MathlibExt.Probability.GaussianBlockSphericalPotential.transitionWeight": "fc1660afd48e0211",
-"MathlibExt.Probability.GaussianEigenvalueDensityWanted.gaussianEigenvalueDensity": "a7171f5f9e80b344",
+"MathlibExt.Probability.GaussianEigenvalueDensityWanted.gaussianEigenvalueDensity": "1295fb3c16a91e09",
 "MathlibExt.Probability.GaussianEigenvalueDensityWanted.gaussianEigenvalueNormalizer": "5423bd8ef6d1e885",
 "MathlibExt.Probability.GaussianEigenvalueDensityWanted.gueCoordinate": "6904b5cefb8acd18",
 "MathlibExt.Probability.GaussianEigenvalueDensityWanted.increasingEigenvalues": "ea9e4396127411a3",
