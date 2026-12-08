@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.BeaconMembership
+import Domains.Biology.BeaconMembership
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Distributions.Bernoulli
 
@@ -25,8 +25,6 @@ https://doi.org/10.1186/s12920-017-0278-x; S. S. Shringarpure and C. D. Bustaman
 "Privacy risks from genomic data-sharing beacons", American Journal of Human Genetics 97
 (2015), Material and Methods and Appendix A, https://doi.org/10.1016/j.ajhg.2015.09.010.
 -/
-
-@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter
 open Domains.Biology.BeaconMembership
