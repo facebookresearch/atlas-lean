@@ -27,7 +27,8 @@ namespace MathlibExt.ModelTheory.WreathProductElementaryEquivalenceKourovka2Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.20 (M. I.
-Kargapolov). UnsolvedMath record UM-00700096 (`KOU-2.20`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700096 (`KOU-2.20`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Elementary equivalence is Mathlib's `ElementarilyEquivalent` for MathlibExt's first-order language
 of groups `groupLanguage`. The wreath product is the restricted (standard) one, the finitely
