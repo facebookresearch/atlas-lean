@@ -182,9 +182,9 @@ theorem prep_goodT {t s : Finset ℕ} (hst : s ⊆ t) {rr : ℕ → ℝ → ℝ}
 1]` with `rr i 0 ≥ 0`, `rr i 1 ≥ 0`, `sellQuantile (rr i) x < 1` (`x > 1`), `∑ i ∈ t, buyerPot
 (rr i) x ≤ R x` (`x > 1`), and `0 < virtualQuantile (rr i) (1 + ε) < 1` with `(1 + ε) *
 virtualQuantile (rr i) (1 + ε) < rr i (virtualQuantile (rr i) (1 + ε))`, iterating `stepGT hDs`
-from `prepStateT s rr ε` reaches an empty active set `((stepGT hDs)^[N] ...).1.s = ∅` in
-finitely many steps `N` with `(N : ℝ) ≤ potTotalT _ (prepStateT s rr ε) / Ds + s.card` and `R
-((stepGT hDs)^[N] ...).1.γ = R (prepStateT s rr ε).γ + potTotalT _ (prepStateT s rr ε)`. -/
+from `prepStateT s rr ε` reaches an empty active set in finitely many steps `N`, and its cutoff
+`γ` satisfies `R γ = R (Rinv (slackParam ε (prepPot s rr ε))) + potTotalT (fun i => segV (rr i)
+(1 + ε) (Rinv ε)) (prepStateT s rr ε)`. -/
 theorem prep_terminatesT {t s : Finset ℕ} (hst : s ⊆ t) {rr : ℕ → ℝ → ℝ} {ε Ds : ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1) (hr : ∀ i ∈ s, ConcaveOn ℝ (Icc 0 1) (rr i))
     (hcr : ∀ i ∈ s, ContinuousOn (rr i) (Icc 0 1)) (hr0 : ∀ i ∈ s, 0 ≤ rr i 0)

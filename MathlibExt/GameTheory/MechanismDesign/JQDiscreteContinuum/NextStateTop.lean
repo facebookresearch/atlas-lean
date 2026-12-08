@@ -102,16 +102,16 @@ theorem sell_pos_of_share {lam v U ub d : ℝ} (h : TopState r lam v U) (hd : 0 
     rw [buyerPotC, max_eq_left hpv.le, buyerPot, hs0, sub_zero, pricingPotential_const_one] at h1
     linarith
 
-/-- For a top-atom state and selected share `d > 0`, `(valueLaw r).real (Iio p) > 0` on `(0,
-ub)`. -/
+/-- For `TopState r lam v U`, `0 < d` and `d ≤ buyerPotC r v q` for all `q < ub`, `(valueLaw
+r).real (Iio p) < 1` for every `p ∈ (0, ub)`. -/
 theorem hF_of_share {lam v U ub d : ℝ} (h : TopState r lam v U) (hd : 0 < d)
     (hsel : ∀ q, q < ub → d ≤ buyerPotC r v q) :
     ∀ p ∈ Ioo 0 ub, (valueLaw r).real (Iio p) < 1 := fun p hp => by
   rw [valueLaw_real_Iio h.concave h.cont h.zero.ge]
   linarith [sell_pos_of_share h hd hsel p hp]
 
-/-- For a top-atom state and selected share `d > 0`, the odds-based revenue inequality holds on
-`(v, ub)`. -/
+/-- For `TopState r lam v U`, `0 < d` and `d ≤ buyerPotC r v q` for all `q < ub`, `p / (1 + odds
+r p) < v / (1 + v / lam)` for every `p ∈ (v, ub)`. -/
 theorem hrev_of_share {lam v U ub d : ℝ} (h : TopState r lam v U) (hd : 0 < d)
     (hsel : ∀ q, q < ub → d ≤ buyerPotC r v q) :
     ∀ p ∈ Ioo v ub, p / (1 + odds r p) < v / (1 + v / lam) := fun p hp =>

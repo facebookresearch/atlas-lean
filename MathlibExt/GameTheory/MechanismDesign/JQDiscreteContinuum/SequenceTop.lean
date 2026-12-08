@@ -254,6 +254,8 @@ theorem good_nextT {S : SubStateT} (hG : GoodT vv δ S) (hne : S.s.Nonempty) (hD
 
 /-! ### The heterogeneous sequence and its termination -/
 
+/-- Totalized transition on `{S : SubStateT // GoodT vv δ S}` given `0 < Ds`: advances via
+`nextStateT` when `S.1.s.Nonempty` and leaves `S` unchanged otherwise. -/
 noncomputable def stepGT (hDs : 0 < Ds) (S : {S : SubStateT // GoodT vv δ S}) :
     {S : SubStateT // GoodT vv δ S} :=
   if h : S.1.s.Nonempty then ⟨nextStateT vv Ds S.1 S.2 h hDs, (good_nextT S.2 h hDs).1⟩ else S
