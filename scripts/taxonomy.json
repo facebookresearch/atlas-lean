@@ -25538,6 +25538,7 @@
   "WantedExt/Biology/LassosumWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/LckBogdanovTakensWanted": {"to": "Biology/systems-biology", "title": "Autophosphorylation dynamics of Lck"},
   "WantedExt/Biology/LeafDepthMetaconceptWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Tree balance metaconcepts"},
+  "WantedExt/Biology/LiabilityThresholdScoreWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/LifetimeReproductiveOutputWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/LinearDeterminacyWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/LinearGrowthRateWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
