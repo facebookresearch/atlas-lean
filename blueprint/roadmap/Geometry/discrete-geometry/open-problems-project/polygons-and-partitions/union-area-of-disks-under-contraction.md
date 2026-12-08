@@ -21,5 +21,5 @@ Each label keeps its own radius; the disks need not be congruent. There is no as
 
 ## Sources
 
-- K. Bezdek and R. Connelly, [*Pushing disks apart—the Kneser–Poulsen conjecture in the plane*](https://doi.org/10.1515/crll.2002.101), J. reine angew. Math. 553 (2002), 221–236, §3, Corollary 1, p. 223, with the roles of the endpoints exchanged in inequality (1).
+- K. Bezdek and R. Connelly, [*Pushing disks apart—the Kneser–Poulsen conjecture in the plane*](https://doi.org/10.1515/crll.2002.101), J. reine angew. Math. 553 (2002), 221–236, §3, Corollary 1, with the roles of the endpoints exchanged in inequality (1); locators are those of arXiv:math/0108098v1.
 - [The Open Problems Project, problem 18](https://topp.openproblem.net/p18), “Pushing Disks Together.”
