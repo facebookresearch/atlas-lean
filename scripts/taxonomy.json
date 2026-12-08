@@ -25971,6 +25971,7 @@
   "WantedExt/Biology/StratifiedLDScoreStandardizedEffectWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Stratified LD-score regression"},
   "WantedExt/Biology/StrictlyPositiveEigenfunctionalWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Next-generation operator and basic reproduction number"},
   "WantedExt/Biology/StrokeVolumeWanted": {"to": "Biology/physiology/circulation", "title": "Stroke volume"},
+  "WantedExt/Biology/StrongTetherObstacleDensityWanted": {"to": "Biology/pattern-formation", "title": "Hyperbolic leader–follower swarm models"},
   "WantedExt/Biology/StructureNoAdmixtureWanted": {"to": "Biology/population-structure", "title": "STRUCTURE Bayesian clustering of multilocus genotypes", "folder": "structure-bayesian-clustering"},
   "WantedExt/Biology/SuperpositionWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Early outbreak inference from simulated branching processes", "folder": "early-outbreak-inference-from-simulated-branching-processes"},
   "WantedExt/Biology/SupervisedPCAWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
