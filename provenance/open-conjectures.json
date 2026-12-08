@@ -191,7 +191,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/AperySums.lean",
-      "imported_sha256": "efb970756b1998ffa9e242e053662131b5264c10a322f7eb0c3880c16cc337b7",
+      "imported_sha256": "28352954ced92ba481953bb8d30ee886e8d143cccf35f14c0851f35ce212de1e",
       "statements": [],
       "upstream_code": [
         {
@@ -9518,7 +9518,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA357506/Statement.lean",
-      "imported_sha256": "eb0e555fbeba7b30e698f0f84807a937e8338b4d99444072737da1bb887e0ce0",
+      "imported_sha256": "2c1fe02372d6f76738dbd23dcc85dfb661b0bc85f77ecaa1c2351d92c15fcf87",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA357506.apery_cube_product_prime_congruence"
       ],
@@ -9608,7 +9608,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA357565/Statement.lean",
-      "imported_sha256": "12bd4e303d35733c5cfebc95a5592530148b7074c2e8799006fa2ef0a01c04df",
+      "imported_sha256": "66a67992a47cc000c3e34eb0e95398ef804f0df238f8d3fcb0bdbe632692badb",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA357565.weighted_multichoose_prime_power_congruence"
       ],
@@ -9691,7 +9691,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA357958/Statement.lean",
-      "imported_sha256": "f9a536a24c403cc0fe809f5d44e6e2e2c46c71cc4dd5396f0bfd68c133d3ea08",
+      "imported_sha256": "44891f604d08090b7768ba96f957641ecef3ac8148f4429ebf51f9a4975aa982",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA357958.apery_linear_combination_prime_congruence",
         "OpenConjectures.NumberTheory.OeisA357958.apery_linear_combination_prime_power_congruence"
@@ -9791,7 +9791,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA357960/Statement.lean",
-      "imported_sha256": "81d9a5c708cde56adf13cc3f75376bd427b245ad7cd5c3bf66ba9b9edb6a9d29",
+      "imported_sha256": "36aea8d2dde8bbfb464ee568b633d48fa3a8ff2987a0f678d78cef1180ba30d3",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA357960.apery_power_product_prime_congruence",
         "OpenConjectures.NumberTheory.OeisA357960.apery_power_product_prime_power_congruence"
@@ -9887,7 +9887,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA361711/Statement.lean",
-      "imported_sha256": "a42e84f9ab5a9373ccb2a3986263cb0caf8167e1084128d08808377e6142ae28",
+      "imported_sha256": "dec0d03ce5a61775a47f4e3982ab89998159fd84e619d964e1bdee538e4dcea5",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA361711.alternating_binomial_square_prime_power_congruence"
       ],
@@ -9981,7 +9981,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA361715/Statement.lean",
-      "imported_sha256": "25fcf0dc198a851736a61a4e75d9b5f8f56a68c38cc929344f3adaa3b11a0cfe",
+      "imported_sha256": "b924cf433beb6e8c00b9a5761d6775a9efbcb05bd2ba1c4df3a98c415888ad57",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA361715.truncated_apery_prime_power_congruence"
       ],
@@ -10176,7 +10176,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA363983/Statement.lean",
-      "imported_sha256": "e790366f526dbd52861020fa08347a09fe826af6e911df7e13312d2df0cf64a4",
+      "imported_sha256": "460fc58875ef3bf4608eadb15562d3626da068ce6bbda5b1411d34a53196747a",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA363983.alternating_triple_binomial_supercongruence"
       ],
@@ -10266,7 +10266,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA374605/Statement.lean",
-      "imported_sha256": "18fbf8738c3e4a4fc4f20fd2deb0bfb5da9dfebbfab837a553b2d31970c158cb",
+      "imported_sha256": "fcf011b1bf451d471a48bfb62b83f1f29cf25549b43656136f483a245d101d8d",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA374605.apery_weighted_interval_prime_cube_divisibility"
       ],
@@ -10362,7 +10362,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA375178/Statement.lean",
-      "imported_sha256": "a98ab450311a4fb4c3aa046eb58023948cfe26810e2357efbf2269015b366446",
+      "imported_sha256": "6729b9b76967c9c846a704a2c74b2778a581c3a1f498ef2091917e3fa759ee99",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA375178.odd_multichoose_power_supercongruence"
       ],
@@ -10456,7 +10456,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA386548/Statement.lean",
-      "imported_sha256": "7fb0938c1a8ffabc384dff6ad06c558e73dbf76291d52e3b89df5c394771eb00",
+      "imported_sha256": "45fbda95e5408ceeb29cd01af86b30cc05550567ad1817cddaaf3b221eeed1e5",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA386548.diagonal_quadratic_rational_supercongruence"
       ],
@@ -10543,7 +10543,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA79727/Statement.lean",
-      "imported_sha256": "09ce68100a72204e485abad55b491fae1b84244b6f9f61255f4e178273fdb294",
+      "imported_sha256": "d0c98c3c69956c5c7d00bbfafe756e73623653e331df494d17e06d29a0cc0728",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA79727.central_binomial_cube_prime_square_congruence",
         "OpenConjectures.NumberTheory.OeisA79727.central_binomial_cube_prime_predecessor_congruence",

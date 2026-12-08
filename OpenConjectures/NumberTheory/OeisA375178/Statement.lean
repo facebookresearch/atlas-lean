@@ -51,11 +51,12 @@ Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
 
 namespace OpenConjectures.NumberTheory.OeisA375178
 
-/-- The source family of odd multichoose powers over k<n. -/
+/-- Σ_{k=0}^{n−1} C(n+k−1,k)^(2m+1). -/
 def oddMultichoosePowerSum (m n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range n, (n.multichoose k) ^ (2 * m + 1)
 
-/-- The proposed prime-power congruence for each positive odd-power parameter. -/
+/-- OEIS A375178: for every m ≥ 1, r ≥ 2 and prime p ≥ 2m + 5, b_m(pʳ) ≡ b_m(pʳ⁻¹) (mod
+p^(3r+2m+1)). -/
 def odd_multichoose_power_supercongruence : Prop :=
   ∀ m r p : ℕ, 1 ≤ m → 2 ≤ r → p.Prime → 2 * m + 5 ≤ p →
     Nat.ModEq (p ^ (3 * r + 2 * m + 1)) (oddMultichoosePowerSum m (p ^ r))

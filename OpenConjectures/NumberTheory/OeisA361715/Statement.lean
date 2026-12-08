@@ -52,11 +52,12 @@ Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
 
 namespace OpenConjectures.NumberTheory.OeisA361715
 
-/-- The truncated binomial-square and multichoose sum. -/
+/-- Σ_{k=0}^{n−1} C(n,k)²·C(n+k−1,k). -/
 def truncatedAperySum (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range n, (n.choose k) ^ 2 * n.multichoose k
 
-/-- The proposed prime-power congruence, stated in integer arithmetic. -/
+/-- Conjecture 2 of OEIS A361715: for every prime p ≥ 5 and r ≥ 2, a(pʳ) ≡ a(pʳ⁻¹) (mod p^(3r+3)).
+-/
 def truncated_apery_prime_power_congruence : Prop :=
   ∀ p r : ℕ, p.Prime → 5 ≤ p → 2 ≤ r →
     Int.ModEq (p ^ (3 * r + 3)) (truncatedAperySum (p ^ r))

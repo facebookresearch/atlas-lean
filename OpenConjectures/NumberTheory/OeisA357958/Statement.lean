@@ -52,16 +52,17 @@ namespace OpenConjectures.NumberTheory.OeisA357958
 
 open OpenConjectures.NumberTheory.AperySums
 
-/-- The source linear combination of the two Apéry constructions. -/
+/-- 5·aperyZetaThree(n) + 14·aperyZetaTwo(n − 1). -/
 def aperyLinearCombination (n : ℕ) : ℕ :=
   5 * aperyZetaThree n + 14 * aperyZetaTwo (n - 1)
 
-/-- Prime congruence for the Apéry linear combination. -/
+/-- Conjecture 1 of OEIS A357958: for every prime p ≥ 5, a(p) ≡ a(1) (mod p⁵). -/
 def apery_linear_combination_prime_congruence : Prop :=
   ∀ p : ℕ, p.Prime → 5 ≤ p →
     Nat.ModEq (p ^ 5) (aperyLinearCombination p) (aperyLinearCombination 1)
 
-/-- Prime-power congruence for the same source sequence. -/
+/-- Conjecture 2 of OEIS A357958: for every prime p ≥ 3 and r ≥ 2, a(pʳ) ≡ a(pʳ⁻¹) (mod p^(3r+3)).
+-/
 def apery_linear_combination_prime_power_congruence : Prop :=
   ∀ p r : ℕ, p.Prime → 3 ≤ p → 2 ≤ r →
     Nat.ModEq (p ^ (3 * r + 3)) (aperyLinearCombination (p ^ r))

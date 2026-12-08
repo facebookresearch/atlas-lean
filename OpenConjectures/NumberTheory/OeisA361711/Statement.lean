@@ -52,14 +52,14 @@ Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
 
 namespace OpenConjectures.NumberTheory.OeisA361711
 
-/-- The source alternating binomial-square sum, with its exceptional first input. -/
+/-- 0 at n = 0, 1 at n = 1, and Σ_{k=0}^{n−2} (−1)ᵏ·C(n,k)²·C(n−2,k) for n ≥ 2. -/
 def alternatingBinomialSquareSum : ℕ → ℤ
   | 0 => 0
   | 1 => 1
   | n + 2 => ∑ k ∈ Finset.range (n + 1),
       (-1 : ℤ) ^ k * ((n + 2).choose k : ℤ) ^ 2 * (n.choose k : ℤ)
 
-/-- The proposed congruence between consecutive prime-power scales. -/
+/-- OEIS A361711: for every prime p ≥ 5 and k ≥ 1, a(pᵏ) ≡ a(pᵏ⁻¹) (mod p^(3k)). -/
 def alternating_binomial_square_prime_power_congruence : Prop :=
   ∀ p k : ℕ, p.Prime → 5 ≤ p → 1 ≤ k →
     Int.ModEq (p ^ (3 * k)) (alternatingBinomialSquareSum (p ^ k))

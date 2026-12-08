@@ -53,26 +53,30 @@ namespace OpenConjectures.NumberTheory.OeisA79727
 
 open OpenConjectures.NumberTheory.OeisA3625
 
-/-- Cumulative central binomial cubes, with the inclusive upper index. -/
+/-- Σ_{k=0}^{n} C(2k,k)³. -/
 def centralBinomialCubeSum (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n + 1), ((2 * k).choose k) ^ 3
 
-/-- The proposed congruence at a prime-square input. -/
+/-- Bala's conjecture 1 in OEIS A079727: for every prime p ≡ 3, 5 or 6 (mod 7), a(p²) ≡ 8 + p² (mod
+p³). -/
 def central_binomial_cube_prime_square_congruence : Prop :=
   ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →
     Nat.ModEq (p ^ 3) (centralBinomialCubeSum (p ^ 2)) (8 + p ^ 2)
 
-/-- The proposed congruence at a prime times its predecessor. -/
+/-- Bala's conjecture 2 in OEIS A079727: for every prime p ≡ 3, 5 or 6 (mod 7), a(p(p − 1)) ≡ p²
+(mod p³). -/
 def central_binomial_cube_prime_predecessor_congruence : Prop :=
   ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →
     Nat.ModEq (p ^ 3) (centralBinomialCubeSum (p * (p - 1))) (p ^ 2)
 
-/-- The proposed congruence at half the predecessor of a prime square. -/
+/-- Bala's conjecture 3 in OEIS A079727: for every prime p ≡ 3, 5 or 6 (mod 7), a((p² − 1)/2) ≡ p²
+(mod p⁴). -/
 def central_binomial_cube_half_square_congruence : Prop :=
   ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →
     Nat.ModEq (p ^ 4) (centralBinomialCubeSum ((p ^ 2 - 1) / 2)) (p ^ 2)
 
-/-- Divisibility at products of distinct source primes. -/
+/-- Bala's conjecture 4 in OEIS A079727: if n is the product of a nonempty finite set of primes ≡ 3,
+5 or 6 (mod 7), then n² divides a((n − 1)/2). -/
 def central_binomial_cube_squarefree_product_divisibility : Prop :=
   ∀ S : Finset ℕ, S.Nonempty → (∀ p ∈ S, IsPrimeThreeFiveSixModSeven p) →
     let n := ∏ p ∈ S, p

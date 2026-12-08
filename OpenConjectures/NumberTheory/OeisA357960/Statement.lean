@@ -52,16 +52,17 @@ namespace OpenConjectures.NumberTheory.OeisA357960
 
 open OpenConjectures.NumberTheory.AperySums
 
-/-- The shifted Apéry power product, with an explicit zero extension at zero. -/
+/-- 0 at n = 0, otherwise aperyZetaThree(n − 1)⁵·aperyZetaTwo(n)⁶. -/
 def aperyPowerProduct (n : ℕ) : ℕ :=
   if n = 0 then 0 else aperyZetaThree (n - 1) ^ 5 * aperyZetaTwo n ^ 6
 
-/-- Prime congruence for the shifted Apéry power product. -/
+/-- Conjecture 1 of OEIS A357960: for every prime p ≥ 3, a(p) ≡ a(1) (mod p⁵). -/
 def apery_power_product_prime_congruence : Prop :=
   ∀ p : ℕ, p.Prime → 3 ≤ p →
     Nat.ModEq (p ^ 5) (aperyPowerProduct p) (aperyPowerProduct 1)
 
-/-- Prime-power congruence for the shifted Apéry power product. -/
+/-- Conjecture 2 of OEIS A357960: for every prime p ≥ 3 and r ≥ 2, a(pʳ) ≡ a(pʳ⁻¹) (mod p^(3r+3)).
+-/
 def apery_power_product_prime_power_congruence : Prop :=
   ∀ p r : ℕ, p.Prime → 3 ≤ p → 2 ≤ r →
     Nat.ModEq (p ^ (3 * r + 3)) (aperyPowerProduct (p ^ r))

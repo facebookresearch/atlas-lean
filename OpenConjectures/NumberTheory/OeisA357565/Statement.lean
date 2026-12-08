@@ -51,12 +51,13 @@ Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
 
 namespace OpenConjectures.NumberTheory.OeisA357565
 
-/-- The weighted square-and-cube sum, including the upper index n. -/
+/-- Σ_{k=0}^{n} (3·C(n+k−1,k)² + 2·C(n+k−1,k)³). -/
 def weightedMultichooseSum (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n + 1),
     (3 * (n.multichoose k) ^ 2 + 2 * (n.multichoose k) ^ 3)
 
-/-- The proposed prime-power congruence for the weighted multichoose sum. -/
+/-- Conjecture 2 of OEIS A357565: for every prime p ≥ 3 and r ≥ 2, a(pʳ) ≡ a(pʳ⁻¹) (mod p^(3r+3)).
+-/
 def weighted_multichoose_prime_power_congruence : Prop :=
   ∀ p r : ℕ, p.Prime → 3 ≤ p → 2 ≤ r →
     Nat.ModEq (p ^ (3 * r + 3)) (weightedMultichooseSum (p ^ r))

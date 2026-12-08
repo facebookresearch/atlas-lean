@@ -48,11 +48,11 @@ Full original code citations and credits accompany their consumers in `SOURCE-CO
 
 namespace OpenConjectures.NumberTheory.AperySums
 
-/-- The Apéry sequence for the zeta-two construction. -/
+/-- Σ_{k=0}^{n} C(n,k)²·C(n+k,k) (OEIS A005258). -/
 def aperyZetaTwo (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n + 1), (n.choose k) ^ 2 * (n + k).choose k
 
-/-- The Apéry sequence for the zeta-three construction. -/
+/-- Σ_{k=0}^{n} C(n,k)²·C(n+k,k)² (OEIS A005259). -/
 def aperyZetaThree (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n + 1), (n.choose k) ^ 2 * ((n + k).choose k) ^ 2
 

@@ -52,10 +52,10 @@ namespace OpenConjectures.NumberTheory.OeisA357506
 
 open OpenConjectures.NumberTheory.AperySums
 
-/-- The Apéry cube product; source inputs start at one. -/
+/-- aperyZetaTwo(n)³·aperyZetaTwo(n − 1). -/
 def aperyCubeProduct (n : ℕ) : ℕ := aperyZetaTwo n ^ 3 * aperyZetaTwo (n - 1)
 
-/-- The proposed prime-modulus supercongruence for the Apéry cube product. -/
+/-- OEIS A357506: for every prime p ≥ 3, a(p) ≡ 27 (mod p⁵). -/
 def apery_cube_product_prime_congruence : Prop :=
   ∀ p : ℕ, p.Prime → 3 ≤ p → Nat.ModEq (p ^ 5) (aperyCubeProduct p) 27
 

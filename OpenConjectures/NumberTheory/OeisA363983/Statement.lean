@@ -52,12 +52,12 @@ Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
 
 namespace OpenConjectures.NumberTheory.OeisA363983
 
-/-- The signed three-binomial sum from the source construction. -/
+/-- Σ_{k=0}^{n} (−1)^(n+k)·C(n,k)·C(n+k−1,k)·C(2k,n). -/
 def alternatingTripleBinomialSum (n : ℕ) : ℤ :=
   ∑ k ∈ Finset.range (n + 1), (-1 : ℤ) ^ (n + k) *
     (n.choose k : ℤ) * ((n + k - 1).choose k : ℤ) * ((2 * k).choose n : ℤ)
 
-/-- The proposed supercongruence at scaled prime powers. -/
+/-- OEIS A363983: for every prime p ≥ 5 and n, r ≥ 1, a(n·pʳ) ≡ a(n·pʳ⁻¹) (mod p^(3r)). -/
 def alternating_triple_binomial_supercongruence : Prop :=
   ∀ p n r : ℕ, p.Prime → 5 ≤ p → 1 ≤ n → 1 ≤ r →
     Int.ModEq (p ^ (3 * r)) (alternatingTripleBinomialSum (n * p ^ r))

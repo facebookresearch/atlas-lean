@@ -51,12 +51,13 @@ Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
 
 namespace OpenConjectures.NumberTheory.OeisA374605
 
-/-- The four-factor binomial sum from the interval-divisibility question. -/
+/-- Σ_{k=0}^{n} C(n,k)²·C(n+k,k)·C(3n+2k,n). -/
 def weightedAperyBinomialSum (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n + 1), (n.choose k) ^ 2 * (n + k).choose k *
     (3 * n + 2 * k).choose n
 
-/-- The proposed divisibility by the prime cube throughout the source interval. -/
+/-- OEIS A374605: for every prime p ≥ 5, p³ divides a(n) for every n with ⌈(2p + 1)/3⌉ ≤ n ≤ p − 1.
+-/
 def apery_weighted_interval_prime_cube_divisibility : Prop :=
   ∀ p : ℕ, p.Prime → 5 ≤ p → ∀ n : ℕ,
     (2 * p + 3) / 3 ≤ n → n ≤ p - 1 → p ^ 3 ∣ weightedAperyBinomialSum n

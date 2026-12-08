@@ -53,12 +53,12 @@ Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
 
 namespace OpenConjectures.NumberTheory.OeisA386548
 
-/-- The finite formula for the diagonal coefficient of the quadratic rational series. -/
+/-- Σ_{k=0}^{⌊n/2⌋} (−1)ᵏ·C(n+k−1,k)·C(n−k−1,n−2k). -/
 def diagonalQuadraticRationalCoefficient (n : ℕ) : ℤ :=
   ∑ k ∈ Finset.range (n / 2 + 1), (-1 : ℤ) ^ k *
     ((n + k - 1).choose k : ℤ) * ((n - k - 1).choose (n - 2 * k) : ℤ)
 
-/-- The proposed prime-power scaling congruence for the diagonal coefficients. -/
+/-- OEIS A386548: for every prime p ≥ 5 and n, k ≥ 1, a(n·pᵏ) ≡ a(n·pᵏ⁻¹) (mod p^(2k)). -/
 def diagonal_quadratic_rational_supercongruence : Prop :=
   ∀ p n k : ℕ, p.Prime → 5 ≤ p → 1 ≤ n → 1 ≤ k →
     Int.ModEq (p ^ (2 * k)) (diagonalQuadraticRationalCoefficient (n * p ^ k))
