@@ -152,6 +152,10 @@ example : costInsert 0 (.nil : BinaryTree ℕ) = 1 := rfl
 
 example : cost 0 (.nil : BinaryTree ℕ) = 1 := rfl
 
+/-- Inserting `5` into the right path counts individual rotations: one
+zig-zig and one zig, for a charge of 3. -/
+example : costInsert 5 rpath = 3 := rfl
+
 /-- Inserting below the minimum costs the splay alone; the rebuild is free. -/
 example : costInsert 0 path4 = cost 0 path4 := rfl
 
