@@ -1,28 +1,11 @@
 # Return-distribution function
 
-A return-distribution function assigns a probability law on the real line to every state–action pair. Distributional Bellman operators act on these families of laws, not on random variables.
+Let $\mathcal{X}$ and $\mathcal{A}$ be sets of states and actions, not necessarily finite or nonempty, and write $\mathscr{P}(\mathbb{R})$ for the set of Borel [probability measures](../../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb{R}$. A *return-distribution function* is a family $\eta = (\eta^{(x,a)})_{(x,a) \in \mathcal{X} \times \mathcal{A}}$ of elements of $\mathscr{P}(\mathbb{R})$, one for each state–action pair; the set of them is $\mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$.
 
-For finite $\mathcal{X}$ and $\mathcal{A}$, a *return-distribution function* is a family $\eta = (\eta^{(x,a)})_{(x,a) \in \mathcal{X} \times \mathcal{A}}$ of Borel probability measures on $\mathbb{R}$; the set of them is $\mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$. For $1 \le q < \infty$, $\mathscr{P}_q(\mathbb{R})$ denotes the probability measures $\nu$ with $\int |t|^q \, \nu(dt) < \infty$, and $\mathscr{P}_q(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ the return-distribution functions all of whose components lie in $\mathscr{P}_q(\mathbb{R})$. For $\eta \in \mathscr{P}_1(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ the mean vector $m(\eta) \in \mathbb{R}^{\mathcal{X} \times \mathcal{A}}$ is
+## Remarks
 
-$$m(\eta)(x,a) = \int_{\mathbb{R}} t \, \eta^{(x,a)}(dt).$$
-
-The cumulative distribution function of a component is $F_{\eta^{(x,a)}}(t) = \eta^{(x,a)}((-\infty, t])$.
-
-Bellemare, Dabney and Munos call such an object a value distribution and write it as a random vector $Z(x,a)$; a statement about $Z$ is a statement about the laws $\eta^{(x,a)}$ of its components, and a distributional equation $U \overset{D}{=} V$ asserts that $U$ and $V$ have the same law. Their space of "value distributions with bounded moments" is not specified further; each page of this topic names the moment class it needs.
-
-## Depends on
-
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Rowland and coauthors introduce the name "return distribution function" to stress that the object is a function from state–action pairs to probability measures, and state their results in terms of the measures themselves. Writing statements about laws avoids conflating random variables defined on different probability spaces, which Bellemare, Dabney and Munos do on purpose for legibility (Section 3.2).
+The source's claims beyond the statement above. Rowland, Bellemare, Dabney, Munos and Teh, Section 2.1 (p. 2): "We consider a Markov decision process (MDP) with a finite state space $\mathcal{X}$, a finite action space $\mathcal{A}$, and a transition kernel $p : \mathcal{X} \times \mathcal{A} \to \mathscr{P}(\mathbb{R} \times \mathcal{X})$ that defines a joint distribution over immediate reward and next state given a current state-action pair." Section 2.2 (p. 2): "Although Bellemare et al. [2017a] referred to the object $\eta_\pi$ as a *value distribution*, here we favour the more technically correct name *return distribution function*, to highlight that $\eta_\pi$ is a function mapping state-action pairs to probability distributions over returns."
 
 ## Sources
 
-- M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical Distributional Reinforcement Learning*, Proceedings of the 21st International Conference on Artificial Intelligence and Statistics (AISTATS 2018); numbers from arXiv:1802.08163v1, <https://arxiv.org/abs/1802.08163v1>: Section 2.2, eq. (2) and the name "return distribution function".
-- M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement Learning*, Proceedings of the 34th International Conference on Machine Learning (ICML 2017); numbers from arXiv:1707.06887v1, <https://arxiv.org/abs/1707.06887v1>: Section 3 (value distributions), Section 3.1 (distributional equations) and Section 3.2 (the space of value distributions with bounded moments).
+- M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical Distributional Reinforcement Learning*, Proceedings of the 21st International Conference on Artificial Intelligence and Statistics (AISTATS 2018); numbers from arXiv:1802.08163v1, <https://arxiv.org/abs/1802.08163v1>: Sections 2.1 and 2.2 and the name "return distribution function".
