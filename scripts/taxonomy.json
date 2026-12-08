@@ -25469,6 +25469,7 @@
   "WantedExt/Biology/HamiltonJacobiLimitWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/HaplotypeAssemblyCoverageWanted": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "Safe walks in metagenomic assembly"},
   "WantedExt/Biology/HeterogeneousSIRSelfSimilarWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
+  "WantedExt/Biology/HeterogeneousSISMediaEndemicWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/HeterogeneousSISMediaWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/HiCTADBoundaryScanWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
   "WantedExt/Biology/HierarchicalMethylationIdentifiabilityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
