@@ -304,4 +304,38 @@ theorem threshold_iff_criticalTemperature_le {Ω k_B T : ℝ} (hk : 0 < k_B) :
     Ω ≤ 2 * k_B * T ↔ Ω / (2 * k_B) ≤ T := by
   rw [div_le_iff₀ (by positivity : 0 < 2 * k_B), mul_comm T]
 
+/-- **Regular-solution model of an intercalation host.** For `k_B > 0`, `T > 0` and real `Ω`,
+the per-site free energy `freeEnergy Ω k_B T x = Ω x(1-x) + k_B T [x log x + (1-x) log(1-x)]`
+is the interaction energy `Ω x(1-x)` minus `T` times the binary mixing entropy per site
+`k_B * Real.binEntropy x`. With `0 log 0 = 0` it is continuous on `[0, 1]` with value `0` at
+both ends. On `(0, 1)` its derivative is the relative chemical potential
+`chemPot Ω k_B T x = Ω(1-2x) + k_B T log(x/(1-x))`, which equals
+`Ω(1-2x) + 2 k_B T artanh(2x-1)`. For `Ω = 0`, on `(0, 1)` the activity `exp(μ/(k_B T))` is
+`x/(1-x)` and the activity coefficient relative to `x` is `1/(1-x)`, which tends to `+∞` as
+`x → 1⁻`.
+
+Source: M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare (2014),
+Lecture 11, Eqs. (1)–(2), and Lecture 8, §1, Eqs. (8)–(9); M. Z. Bazant, *Theory of Chemical
+Kinetics and Charge Transfer Based on Nonequilibrium Thermodynamics*, Acc. Chem. Res. 46
+(2013), 1144–1160, arXiv:1208.1587v5, Eqs. (59)–(60), https://doi.org/10.1021/ar300145c. -/
+theorem regularSolution_intercalation (Ω k_B T : ℝ) (hk : 0 < k_B) (hT : 0 < T) :
+    (∀ x, freeEnergy Ω k_B T x = Ω * x * (1 - x) - k_B * T * Real.binEntropy x) ∧
+    ContinuousOn (freeEnergy Ω k_B T) (Icc 0 1) ∧
+    freeEnergy Ω k_B T 0 = 0 ∧ freeEnergy Ω k_B T 1 = 0 ∧
+    (∀ x ∈ Ioo (0 : ℝ) 1, HasDerivAt (freeEnergy Ω k_B T) (chemPot Ω k_B T x) x ∧
+      chemPot Ω k_B T x = Ω * (1 - 2 * x) + 2 * k_B * T * Real.artanh (2 * x - 1)) ∧
+    (∀ x ∈ Ioo (0 : ℝ) 1, Real.exp (chemPot 0 k_B T x / (k_B * T)) = x / (1 - x) ∧
+      Real.exp (chemPot 0 k_B T x / (k_B * T)) / x = 1 / (1 - x)) ∧
+    Tendsto (fun x ↦ Real.exp (chemPot 0 k_B T x / (k_B * T)) / x) (𝓝[<] 1) atTop := by
+  have hkT : 0 < k_B * T := mul_pos hk hT
+  refine ⟨freeEnergy_eq_sub_binEntropy Ω k_B T, ?_, freeEnergy_zero Ω k_B T,
+    freeEnergy_one Ω k_B T,
+    fun _ hx => ⟨hasDerivAt_freeEnergy Ω k_B T hx, chemPot_eq_artanh Ω k_B T hx⟩,
+    fun _ hx => ⟨ideal_activity hkT hx, ideal_activityCoeff hkT hx⟩,
+    tendsto_ideal_activityCoeff hkT⟩
+  simp_rw [show freeEnergy Ω k_B T =
+      (fun x ↦ Ω * x * (1 - x) - k_B * T * Real.binEntropy x) from
+      funext (freeEnergy_eq_sub_binEntropy Ω k_B T)]
+  fun_prop
+
 end Domains.Chemistry.Thermodynamics.RegularSolutionIntercalation
