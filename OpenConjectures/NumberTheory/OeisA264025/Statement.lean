@@ -72,8 +72,8 @@ noncomputable def squareHexagonalTriangularPrimeRepresentationCount (n : ℕ) : 
     (Nat.Prime z ∨ Nat.Prime (z + 1))
   }
 
-/-- Sun's conjecture (OEIS A264025, Conjecture (i), 2015): every positive integer is x² + y(2y + 1)
-+ z(z + 1)/2 with x, y, z natural and z or z + 1 prime. -/
+/-- Sun's conjecture (OEIS A264025, Conjecture (i), 2015): every positive integer is x² +
+y(2y + 1) + z(z + 1)/2 with x, y, z natural and z or z + 1 prime. -/
 def primeRestrictedSecondHexagonalUniversality : Prop :=
   ∀ n : ℕ, 0 < n → squareHexagonalTriangularPrimeRepresentationCount n > 0
 

@@ -41,10 +41,10 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Prime-restricted polygonal sums
 
-Zhi-Wei Sun's Conjecture (i) in OEIS A264010 (31 October 2015): every integer n > 2 is x² + y(y + 1)
-+ z(z + 1)/2 with x, y, z natural, y or y + 1 prime and z or z + 1 prime, and only n = 3, 4, 5, 6,
-10, 11, 15, 20, 29 and 1125 have exactly one such representation. It is stated here, not assumed or
-proved.
+Zhi-Wei Sun's Conjecture (i) in OEIS A264010 (31 October 2015): every integer n > 2 is x² +
+y(y + 1) + z(z + 1)/2 with x, y, z natural, y or y + 1 prime and z or z + 1 prime, and only n = 3,
+4, 5, 6, 10, 11, 15, 20, 29 and 1125 have exactly one such representation. It is stated here, not
+assumed or proved.
 
 ## Mathematical sources
 * https://doi.org/10.4064/aa127-2-1

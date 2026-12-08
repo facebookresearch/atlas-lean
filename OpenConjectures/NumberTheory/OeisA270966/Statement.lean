@@ -85,8 +85,8 @@ def primeAdjacentPentagonalRepresentationCount (n : ℕ) : ℕ :=
     (Nat.Prime (x + 1) ∨ Nat.Prime (y + 1)) ∧
     is_generalized_pentagonal (n - x_sq_y_sq)
 
-/-- Sun's conjecture (OEIS A270966, Conjecture (i), 2016): every positive integer is x² + y² + z(3z
-+ 1)/2 with natural x ≤ y, x + 1 or y + 1 prime, and z ∈ ℤ. -/
+/-- Sun's conjecture (OEIS A270966, Conjecture (i), 2016): every positive integer is x² + y² +
+z(3z + 1)/2 with natural x ≤ y, x + 1 or y + 1 prime, and z ∈ ℤ. -/
 def primeAdjacentPentagonalUniversality : Prop :=
   ∀ n : ℕ, 0 < n → primeAdjacentPentagonalRepresentationCount n > 0
 
