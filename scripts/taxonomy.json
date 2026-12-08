@@ -26086,6 +26086,7 @@
   "WantedExt/Biology/Ecology/ZeroDeterminantStrategyWanted": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
   "WantedExt/Biology/EffectiveReproductionRatioWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers"},
   "WantedExt/Biology/EffectiveSampleSizeRelevanceNetworkWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Data selection for network reverse engineering"},
+  "WantedExt/Biology/EffectiveSampleSizeWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
   "WantedExt/Biology/EigenRotationWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/Epidemiology/AgeStructuredSIRVaccinationWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/Epidemiology/AgentSEIRMeanFieldWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
