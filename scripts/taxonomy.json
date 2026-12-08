@@ -2522,6 +2522,7 @@
   "WantedExt/TheoryOfComputation/UniformRefutersWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Meta-complexity barriers and unprovability"},
   "WantedExt/Physics/HoneycombTightBindingWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
   "WantedExt/Physics/HydrogenGroundStateUncertaintyWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Uncertainty estimate of the hydrogen ground state"},
+  "WantedExt/Physics/InputToStateStabilityWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
   "WantedExt/Physics/LoadingRecordMassAndMomentWanted": {"to": "Physics/fluid-mechanics", "title": "Buoyancy and flotation of a prism"},
   "WantedExt/Physics/LookbackTimeComovingDistanceWanted": {"to": "Physics/physical-cosmology", "title": "The expanding universe", "folder": "expanding-universe"},
   "WantedExt/Physics/MacroscopicDeviationTimeAverageWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Foundations of statistical mechanics"},
