@@ -67,9 +67,10 @@ def observedCounts {Ω : Type*} {n : ℕ} (X : ℕ → Ω → Fin n → SitePatt
     (m : ℕ) (ω : Ω) (j : SitePattern) : ℕ :=
   ∑ i ∈ Finset.range m, locusCounts (X i ω) j
 
-/-- Independent-sites maximum likelihood under the three-species multispecies coalescent,
-a molecular clock, and Jukes–Cantor substitutions selects the strictly largest pooled
-cherry-pattern count. For true tree `S`, its cherry pattern has greater marginal probability
+/-- For site-pattern counts at `m` loci of `n` sites each, independent-sites maximum
+likelihood under the three-species multispecies coalescent, a molecular clock, and
+Jukes–Cantor substitutions selects the strictly largest pooled cherry-pattern count.
+For true tree `S`, its cherry pattern has greater marginal probability
 than either other cherry pattern, and the other two probabilities agree. At every common
 parameter value the majority topology has strictly greater isml likelihood; the same holds
 for concatenation at every common pair of clock ages. Consequently all attained maxima of
@@ -85,7 +86,10 @@ Sites within a locus share their genealogy; independence is assumed only between
 
 Source: T. Zhu and Z. Yang, "Complexity of the simplest species tree problem",
 Molecular Biology and Evolution 38 (2021), 3993–4009, Theorem 3 and the sections on
-concatenation and isml, https://doi.org/10.1093/molbev/msab009. -/
+concatenation and isml, https://doi.org/10.1093/molbev/msab009. The source does not prove the
+strict concatenation-likelihood inequality at every common pair of clock ages, nor the
+convergence for the count estimator and the concatenation estimates; it states the consistency
+of the isml species-tree estimate (Table 3, note). -/
 public theorem_wanted isml_selects_majority_and_consistent (S : RootedTriple) (p : Params) :
     (∀ S' : RootedTriple, S' ≠ S →
       marginalPatternProb S p S'.cherryPattern < marginalPatternProb S p S.cherryPattern) ∧

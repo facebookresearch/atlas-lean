@@ -25,4 +25,4 @@ Its proof consists of the steps listed under Expansion.
 
 ## Sources
 
-- T. Zhu and Z. Yang, "Complexity of the simplest species tree problem", *Molecular Biology and Evolution* (2021), Theorem 3 and the sections on concatenation and isml. <https://doi.org/10.1093/molbev/msab009> (PMC8382899)
+- T. Zhu and Z. Yang, "Complexity of the simplest species tree problem", *Molecular Biology and Evolution* (2021), Theorem 3 and the sections on concatenation and isml. <https://doi.org/10.1093/molbev/msab009> (PMC8382899) The source does not prove the strict concatenation-likelihood inequality at every common pair of clock ages (item 2, last sentence), nor the convergence for the count rule and the concatenation estimates (last sentence above the Expansion); it states the consistency of the isml species-tree estimate (Table 3, note).
