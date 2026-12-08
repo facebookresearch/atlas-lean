@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/CountableAbelianVerbalSubgroupKourovka8Problem18Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "60feab0fd1d0814aa891cedd34df56cd468f0ea50e287e584b87c08b4e72e8d9", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "576f3abefdff1a4360ea2ba4031a760c83df54a64ee15ab1fce374ebac7f80fe"}
+    {"path": "WantedExt/GroupTheory/CountableAbelianVerbalSubgroupKourovka8Problem18Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "411ffbfcbf35bf9dfb7dc2ecf63614bf99f61aafc9a0dcfa5406eb38a05e76cc", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean from MathlibExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Defs.lean.", "upstream_sha256": "576f3abefdff1a4360ea2ba4031a760c83df54a64ee15ab1fce374ebac7f80fe"}
   ]
 }
