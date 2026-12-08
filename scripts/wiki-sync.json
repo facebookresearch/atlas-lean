@@ -120941,6 +120941,7 @@
 "MathlibExt.Logic.LambekCalculusWithRelevantModalityWanted.lambekCalculusWithRelevantModality": "f5f87d478363bb39",
 "MathlibExt.Logic.LexicographicPathOrderingWanted.LpoData": "64584b14a537857c",
 "MathlibExt.Logic.LexicographicPathOrderingWanted.lexicographicPathOrdering": "da7fb3853180dab6",
+"MathlibExt.Logic.PebblingResolutionWanted.pebbling_resolution_bounds": "28fc86bea2b890b6",
 "MathlibExt.Logic.PolynomialInterpretationWanted.PolynomialInterpretation": "e2cc278cee0b4e02",
 "MathlibExt.Logic.PolynomialInterpretationWanted.Semantics": "eb92fad4e33d9053",
 "MathlibExt.Logic.PolynomialInterpretationWanted.semantics": "347db262aa3f521d",
