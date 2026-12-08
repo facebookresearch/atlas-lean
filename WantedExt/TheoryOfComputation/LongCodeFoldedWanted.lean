@@ -30,17 +30,19 @@ is the dictator table `LC(a)(g) = g(a)` on the `n`-dimensional cube. A table is
 folded (odd) when it commutes with complementation.
 -/
 
-/-- **Folded (odd) table.** A table `B : {0,1}^n → {0,1}` is folded when
+/-- **A folded table commutes with Boolean complementation.**
+A table `B : {0,1}^n → {0,1}` is folded when
 `B(ḡ) = !(B g)` for every `g`, where `ḡ = fun i => !(g i)` is the complement
 (tablewise Boolean negation) and `! ` is Boolean negation.
 
-Source: J. Håstad, "Some Optimal Inapproximability Results", Journal of the ACM
-48(4), 2001; R. O'Donnell, "Analysis of Boolean Functions", Cambridge University
-Press, 2014. -/
+Source: J. Håstad, "Some Optimal Inapproximability Results", Journal of the ACM 48(4), 2001.
+
+Source: R. O'Donnell, "Analysis of Boolean Functions", Cambridge University Press, 2014. -/
 def IsFolded (n : ℕ) (B : BoolCube n → Bool) : Prop :=
   ∀ g : BoolCube n, B (fun i : Fin n => !(g i)) = !(B g)
 
-/-- **Long code and folded tables specification.** A bundle, for `n` labels, of the
+/-- **A long-code specification pairs coordinate tables with their folding and distance laws.**
+A bundle, for `n` labels, of the
 long-code function and the folded predicate over tables on the `n`-dimensional cube,
 together with their basic properties. `longCode a` is the dictator table indexed by `a`
 (`longCode_eq`); `folded` holds exactly of the folded (odd) tables (`IsFolded`,
@@ -75,7 +77,8 @@ structure LongCodeFoldedSpecification (n : ℕ) where
     (if longCode a g then (1 : ZMod 2) else 0) =
       ∑ i : Fin n, (Pi.single a 1 : Fin n → ZMod 2) i * (if g i then 1 else 0)
 
-/-- **Long code and folded tables.** Let `α` be the finite set `Fin n` with `|α| = n`.
+/-- **Long codes are folded, and distinct labels give tables at distance one half.**
+Let `α` be the finite set `Fin n` with `|α| = n`.
 The long code `LC(a) : {0,1}^n → {0,1}` of `a : Fin n` is the dictator function on the
 `n`-dimensional cube indexed by `a`, `LC(a)(g) = g(a)` for every `g`; a table is folded
 (odd) when `B(ḡ) = !(B g)` for every `g`, where `ḡ` is the complement. Long codes are
@@ -85,9 +88,9 @@ coefficient at a set of even cardinality vanishes. The long code of `a` is the H
 encoding of the unit vector `e_a`: read in `ZMod 2`, `LC(a)(g)` is the inner product of
 `Pi.single a 1` with `g`. Distinct long codes are at relative distance exactly `1/2`.
 
-Sources: J. Håstad, "Some Optimal Inapproximability Results", Journal of the ACM
-48(4), 2001; R. O'Donnell, "Analysis of Boolean Functions", Cambridge University
-Press, 2014. -/
+Source: J. Håstad, "Some Optimal Inapproximability Results", Journal of the ACM 48(4), 2001.
+
+Source: R. O'Donnell, "Analysis of Boolean Functions", Cambridge University Press, 2014. -/
 public def_wanted longCodeFolded (n : ℕ) : LongCodeFoldedSpecification n
 
 end Cslib.LongCodeFoldedWanted
