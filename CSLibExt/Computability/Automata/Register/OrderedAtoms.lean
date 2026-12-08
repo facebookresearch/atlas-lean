@@ -25,10 +25,11 @@ import Mathlib.Order.WellFoundedSet
 /-!
 # Dense order atoms: WQO, oligomorphicity, orbit guards, and least supports
 
-This module verifies, for every countable dense linear order without endpoints `(α, ≤)` (in
-particular the dense rational order `(ℚ, ≤)`), the structural conditions used by the syntactic
+This module verifies, for every nonempty countable dense linear order without endpoints `(α, ≤)`
+(in particular the dense rational order `(ℚ, ≤)`), the structural conditions used by the syntactic
 synthesis theorem of `SupportedSynthesis`, and instantiates Theorems 2 and 3 of Klin, Lasota, and
-Toruńczyk (FoSSaCS 2021) for ordered atoms with syntactic deterministic register automata.
+Toruńczyk (FoSSaCS 2021) for ordered atoms over a finite set of input labels with syntactic
+deterministic register automata.
 
 ## Main results
 
