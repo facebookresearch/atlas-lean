@@ -1,6 +1,5 @@
 {
   "rows": [
-    {"path": "CSLibExt/Crypto/Framework/Advantage.lean", "disposition": "identical", "published_sha256": "c4a529d7a148403bd04ddb8820eaf0052c22787a9e6dea7336fc7f086ffbcdbf", "upstream_sha256": "35b8be334f200192170e5f5e95b550d8b58b7bf057538de639c080aeef9695af"},
     {"path": "CSLibExt/Crypto/Framework/Asymptotic.lean", "disposition": "identical", "published_sha256": "382dc55a6100de397fa9044f5c11e3a832b89ae4ba4b85f1e95be78a415ffe3b", "upstream_sha256": "1de9707bd9ed736c7d3c529ade222385c9fde35e6a918dd751fb70c6139275b4"},
     {"path": "CSLibExt/Crypto/Framework/Games.lean", "disposition": "identical", "published_sha256": "f43a4bc1a72907d16fc70ea1643821a8d247389cd4ef300b25c20154fe575db5", "upstream_sha256": "f7336c316bccbac2b1f56134e85b113ddb3b6bd7fbc01c6508bc414465200d6d"},
     {"path": "CSLibExt/Crypto/Framework/HashFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6cbcc290db2cd95ba578fc8156f751d4e9ca182fa3719d2c183bdab2bd8a8344", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 6cbf499d0 (State HashCommitment uses Framework collGame/collAdvantage directly (Codex review))", "upstream_sha256": "22b9800f382bf6030c1c37b144ec2505b535787650803af6759088ad0ec96aca"},

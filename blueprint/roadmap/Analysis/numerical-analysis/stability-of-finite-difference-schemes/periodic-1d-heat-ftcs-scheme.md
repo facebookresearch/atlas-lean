@@ -14,15 +14,9 @@ $$
 u_j^{n+1} = u_j^n + r \bigl(u_{j+1}^n - 2 u_j^n + u_{j-1}^n\bigr) = r u_{j-1}^n + (1 - 2r) u_j^n + r u_{j+1}^n \qquad (j \in \mathbb{Z} / N\mathbb{Z}),
 $$
 
-or in operator form $u^{n+1} = S_r u^n$, where $S_r = I + r D_2$ is the $N \times N$ real symmetric circulant update matrix and $(D_2 v)_j = v_{j+1} - 2 v_j + v_{j-1}$. Equip $\mathbb{C}^N$ with the discrete norms $\|v\|_{\ell^2_{\Delta x}} = (\Delta x \sum_{j=0}^{N-1} |v_j|^2)^{1/2}$ and $\|v\|_{\ell^\infty} = \max_{0 \le j < N} |v_j|$.
+or in operator form $u^{n+1} = S_r u^n$, where $S_r = I + r D_2$ is the $N \times N$ real symmetric circulant update matrix and $(D_2 v)_j = v_{j+1} - 2 v_j + v_{j-1}$. The discrete supremum norm is $\|v\|_{\ell^\infty}=\max_{0\le j<N}|v_j|$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+See also: [the weighted discrete ℓ² norm](discrete-l2-norm.md).
 
 ## Sources
 

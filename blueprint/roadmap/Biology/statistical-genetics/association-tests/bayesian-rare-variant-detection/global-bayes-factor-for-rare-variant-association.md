@@ -14,7 +14,7 @@ where $m(D\mid\cdot)$ is the marginal likelihood (evidence). With prior probabil
 
 $$\pi(H_1\mid D) = \frac{\pi_1\,\mathrm{BF}}{\pi_0 + \pi_1\,\mathrm{BF}}.$$
 
-**Prior choices for consistency.** Each $\beta_j$ is Gaussian with a variance drawn from an inverse-gamma prior truncated to a bounded interval, which keeps the eigenvalues of the prior covariance bounded; each variant enters independently with a prior inclusion probability that decreases with its minor allele frequency, favoring rare variants and controlling the a priori model size as $p$ grows.
+**Prior choices for consistency.** Each $\beta_j$ is Gaussian with a variance drawn from an inverse-gamma prior truncated to a bounded interval, which keeps the eigenvalues of the prior covariance bounded; each variant enters independently with a prior inclusion probability that decreases with its minor allele frequency, favoring rare variants.
 
 ## Expansion
 
