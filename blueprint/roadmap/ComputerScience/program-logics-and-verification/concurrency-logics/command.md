@@ -1,3 +1,3 @@
 # Command
 
-Commands with state transformers and set-valued guards.
+Annotated component commands; a sequence inherits its first command's precondition.
