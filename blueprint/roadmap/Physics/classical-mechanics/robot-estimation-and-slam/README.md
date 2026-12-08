@@ -11,7 +11,7 @@ State estimation, Lie-group filtering, pose-graph SLAM, semidefinite synchroniza
 - [Extended Kalman filter recursion for nonlinear state-space models](extended-kalman-filter-recursion-on-nonlinear-systems.md)
 - [Local exponential stability of the discrete-time extended Kalman filter](local-exponential-stability-of-the-extended-kalman-filter.md)
 - [Unscented transform and second-order moment accuracy](unscented-transform-and-second-order-moment-accuracy.md)
-- [Group-affine dynamical systems on matrix Lie groups](group-affine-systems-on-matrix-lie-groups.md)
+- [Group-affine systems on matrix Lie groups](group-affine-systems-on-matrix-lie-groups.md)
 - [Invariant extended Kalman filter and exact log-linear error dynamics](invariant-ekf-exact-log-linear-error-dynamics.md)
 
 ## Pose-graph SLAM and SE-Sync semidefinite relaxation
