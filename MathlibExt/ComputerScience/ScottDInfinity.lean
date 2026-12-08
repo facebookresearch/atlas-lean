@@ -29,31 +29,15 @@ namespace MathlibExt.Order.ScottDInfinityWanted
 
 open Set Topology Topology.WithScott
 open MathlibExt.Order.ScottContinuity.ContinuousLattice
+open MathlibExt.Order.InverseLimitDomainWanted (Maps Stage stage Level)
+
+attribute [local instance] MathlibExt.Order.InverseLimitDomainWanted.mapsSupSet
+  MathlibExt.Order.InverseLimitDomainWanted.mapsLattice
+  MathlibExt.Order.InverseLimitDomainWanted.Stage.lattice
 
 universe u
 
 noncomputable section
-
-/-- Scott-continuous maps, ordered pointwise. -/
-abbrev Maps (A B : Type u) [Preorder A] [Preorder B] :=
-  {f : A → B // ScottContinuous f}
-
-@[instance_reducible, local instance]
-def mapsSupSet (A B : Type u) [CompleteLattice A] [CompleteLattice B] :
-    SupSet (Maps A B) where
-  sSup s := ⟨sSup (Subtype.val '' s),
-    ScottContinuity.FunctionSpace.scottContinuous_sSup (by
-      rintro _ ⟨f, _, rfl⟩
-      exact f.2)⟩
-
-@[instance_reducible, local instance]
-def mapsLattice (A B : Type u) [CompleteLattice A] [CompleteLattice B] :
-    CompleteLattice (Maps A B) :=
-  completeLatticeOfSup _ fun s =>
-    ⟨fun f hf => le_sSup (s := Subtype.val '' s) ⟨f, hf, rfl⟩,
-      fun g hg => sSup_le (s := Subtype.val '' s) (by
-        rintro _ ⟨f, hf, rfl⟩
-        exact hg hf)⟩
 
 theorem maps_sSup_apply (A B : Type u) [CompleteLattice A] [CompleteLattice B]
     (s : Set (Maps A B)) (x : A) :
@@ -97,20 +81,6 @@ def ProjectionPair.lift (A B : Type u) [CompleteLattice A] [CompleteLattice B]
     change q.proj.1 (q.emb.1 (f.1 (q.proj.1 (q.emb.1 x)))) = f.1 x
     rw [q.retract, q.retract])
   approx g x := (q.approx _).trans (g.2.monotone (q.approx x))
-
-/-- A lattice together with its carrier, for iterating the function-space construction. -/
-structure Stage where
-  carrier : Type u
-  lattice : CompleteLattice carrier
-
-attribute [local instance] Stage.lattice
-
-/-- The tower `D₀ = A`, `Dₙ₊₁ = [Dₙ → Dₙ]`. -/
-def stage (A : Type u) [CompleteLattice A] : ℕ → Stage.{u}
-  | 0 => ⟨A, inferInstance⟩
-  | n + 1 => ⟨Maps (stage A n).carrier (stage A n).carrier, inferInstance⟩
-
-abbrev Level (A : Type u) [CompleteLattice A] (n : ℕ) := (stage A n).carrier
 
 /-- Iterate the lift of the chosen initial pair. -/
 def link (A : Type u) [CompleteLattice A] (q : ProjectionPair A (Maps A A)) :

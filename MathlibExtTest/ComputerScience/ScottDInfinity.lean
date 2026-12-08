@@ -29,7 +29,11 @@ open Set Topology Topology.WithScott
 open MathlibExt.Order.ScottDInfinityWanted
 open MathlibExt.Order.ScottContinuity.ContinuousLattice
 
-attribute [local instance] mapsSupSet mapsLattice Stage.lattice
+open MathlibExt.Order.InverseLimitDomainWanted (Maps Level)
+
+attribute [local instance] MathlibExt.Order.InverseLimitDomainWanted.mapsSupSet
+  MathlibExt.Order.InverseLimitDomainWanted.mapsLattice
+  MathlibExt.Order.InverseLimitDomainWanted.Stage.lattice
 
 noncomputable section
 
