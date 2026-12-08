@@ -16,7 +16,7 @@ Originally formulated by Fyodorov, Hiary, and Keating (2012) to link random matr
     \mathbb{P}(X_\infty \le y) = 2 e^{-y} K_1(2 e^{-y}), \qquad y \in \mathbb{R},
     $$
 
-    where $K_\nu$ is the modified Bessel function of the second kind (so $\mathbb{P}(X_\infty \le y) \to 1$ as $y \to +\infty$ with upper tail $\mathbb{P}(X_\infty > y) \sim 2 y e^{-2y}$, and $\mathbb{P}(X_\infty \le y) \to 0$ as $y \to -\infty$). The exact Bessel / sum-of-two-Gumbels identification of the limiting law remains conjectural.
+    where $K_\nu$ is the modified Bessel function of the second kind. The exact Bessel / sum-of-two-Gumbels identification of the limiting law remains conjectural.
 
 2. **Hermitian Wigner and general $\beta$-ensemble extension:** For a bulk compact interval $I \subset (-2, 2)$ and an $N \times N$ Hermitian Wigner matrix ($\beta \in \{1, 2\}$) or one-cut regular $\beta$-ensemble ($\beta > 0$) with centered log-characteristic polynomial $L_N(E)$,
 
@@ -24,7 +24,7 @@ Originally formulated by Fyodorov, Hiary, and Keating (2012) to link random matr
     \sqrt{\frac{\beta}{2}} \max_{E \in I} \bigl(\operatorname{Re} L_N(E) - \mathbb{E}[\operatorname{Re} L_N(E)]\bigr) = \log N - \frac{3}{4}\log\log N + Z_N,
     $$
 
-    where $Z_N$ is conjectured to converge in distribution to a randomly shifted Gumbel random variable $Z_\infty$ satisfying $c y e^{-2y} \le \mathbb{P}(Z_\infty > y) \le c^{-1} y e^{-2y}$ as $y \to +\infty$ (the subleading shift $-\frac{3}{4}\log\log N$ contrasts with the $-\frac{1}{4}\log\log N$ shift of $N$ i.i.d. Gaussians of variance $\frac{1}{2}\log N$).
+    where $Z_N$ is conjectured to converge in distribution to a randomly shifted Gumbel random variable $Z_\infty$ satisfying $c y e^{-2y} \le \mathbb{P}(Z_\infty > y) \le c^{-1} y e^{-2y}$ as $y \to +\infty$.
 
 ## Depends on
 

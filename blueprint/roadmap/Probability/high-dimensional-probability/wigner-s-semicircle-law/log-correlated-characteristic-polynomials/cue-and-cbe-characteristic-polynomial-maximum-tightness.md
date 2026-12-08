@@ -27,7 +27,6 @@ is tight as $N \to \infty$; specifically, for $\beta = 2$ (CUE), $\bigl(M_{N,2}^
 - [Circular beta-ensemble, CMV matrices, and Prüfer phases](circular-beta-ensemble-and-prufer-phases.md)
 - [Fisher–Hartwig Toeplitz determinant asymptotics for CUE characteristic polynomials](fisher-hartwig-toeplitz-asymptotics-for-cue-moments.md)
 - [Bramson–Aïdékon convergence of the branching random walk extremum](bramson-aidekon-maximum-of-branching-random-walk.md)
-- [Modified second-moment and ballot-barrier method for log-correlated maxima](modified-second-moment-barrier-method-for-extrema.md)
 
 ## Expansion
 
