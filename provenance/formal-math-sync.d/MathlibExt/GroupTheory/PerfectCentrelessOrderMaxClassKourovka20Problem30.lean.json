@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PerfectCentrelessOrderMaxClassKourovka20Problem30.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "39a669b3a1e87ab3c9c01e170a870e686c87ecbf351749ba0ff446c008ab5706", "rationale": "Moved from WantedExt/GroupTheory/PerfectCentrelessOrderMaxClassKourovka20Problem30Wanted.lean when the wanted statement was proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PerfectCentrelessOrderMaxClassKourovka20Problem30Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The November 25 review by akiezun requested a theorem docstring identifying the block upper triangular counterexample. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}
