@@ -7,6 +7,7 @@ Convex relaxations of the polynomial steady-state equations of mass-action model
 - [Connectivity of multistationarity regions](connectivity-of-multistationarity-regions/README.md)
 - [Steady-state region bounds by semidefinite programming](steady-state-region-bounds-by-semidefinite-programming/README.md)
 - [Parameter regions for multistationarity via positive parameterizations](parameter-regions-for-multistationarity-via-positive-parameterizations.md)
+- [LMICertificate](lmicertificate.md)
 - [X Of](x-of.md)
 - [E1](e1.md)
 - [Meas Matrix](meas-matrix.md)
