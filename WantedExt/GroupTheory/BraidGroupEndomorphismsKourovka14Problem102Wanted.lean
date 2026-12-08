@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.BraidGroupEndomorphismsKourovka14Problem102Want
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 14.102 (V. Lin; V. Shpilrain); part (c) in
 the Archive of Solved Problems. UnsolvedMath record UM-00701086 (`KOU-14.102`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Bₙ` is `BraidGroup n` of `BraidGroupShared` (Artin's presentation, as the Artin group of type
 `A_{n-1}`). (a) is stated for some `n > 4` and refuted, so the refutation covers every `n > 4`; a

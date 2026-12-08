@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/MatchingCutGirth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a1473f027ce1cc164ba805dd12c5e8b4e3511b6b628c4710ebd1a4f8b0abfe5b", "rationale": "Moved from WantedExt/Combinatorics/MatchingCutGirthWanted.lean (retired row) when its theorem_wanted conjecture_refuted was proved: same declaration names and statements for avgDegree, HasMatchingCut, conjecture and conjecture_refuted, with the proof. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/MatchingCutGirthWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
+  ]
+}
