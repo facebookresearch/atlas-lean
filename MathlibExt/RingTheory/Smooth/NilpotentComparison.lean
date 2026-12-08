@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -117,9 +117,12 @@ end SmoothNilpotentComparison
 
 namespace Algebra.FormallySmooth
 
-/-- Two formally smooth algebras with surjective maps to a common algebra,
-whose kernels are the extension of the same nilpotent ideal, are isomorphic
-over that common algebra. -/
+/--
+**Formally smooth lifts of the same algebra modulo a fixed nilpotent base ideal are isomorphic.**
+Let `R` be a commutative ring and `I` a nilpotent ideal of `R`. Let `A` and `A'` be formally smooth
+`R`-algebras with surjective `R`-algebra maps `g : A → A₀` and `g' : A' → A₀` to a common
+`R`-algebra `A₀`, whose kernels are the extensions `I A` and `I A'` of `I`. Then there is an
+`R`-algebra isomorphism `e : A ≃ A'` with `g' ∘ e = g`. -/
 public theorem exists_algEquiv_comp_eq_of_isNilpotent_of_ker_eq_map
     {R : Type u} [CommRing R] (I : Ideal R) (hI : IsNilpotent I)
     {A : Type v} {A' : Type w} {A₀ : Type x} [CommRing A] [CommRing A'] [CommRing A₀]
