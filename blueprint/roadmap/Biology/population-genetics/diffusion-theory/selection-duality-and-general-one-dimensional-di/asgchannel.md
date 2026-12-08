@@ -1,5 +1,6 @@
 # ASGChannel
 
+**Event kinds of the ancestral selection graph.**
 A backward event kind in the ancestral selection graph: branching of a line into its
 incoming and continuing branches, coalescence of two lines into their common parent line,
 a mutation mark of destination type `0` or `1` placed on a line, or an idle filler event
