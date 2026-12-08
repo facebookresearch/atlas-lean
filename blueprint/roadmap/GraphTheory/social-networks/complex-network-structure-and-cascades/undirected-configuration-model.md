@@ -10,17 +10,13 @@ $$
 H(\mathbf{d}) = \bigl\{(i, r) : 1 \le i \le n,\; 1 \le r \le d_i\bigr\}.
 $$
 
-When $m = 0$, $\mathrm{CM}_n(\mathbf{0})$ is the empty graph on $n$ vertices. For $m \ge 1$, select a perfect matching $M$ of $H(\mathbf{d})$ uniformly at random from all $(2m - 1)!! = (2m)! / (2^m m!)$ pairings. Each matched pair $\{(i, r), (j, s)\} \in M$ creates an undirected edge between vertices $i$ and $j$ (a self-loop if $i = j$, or a parallel edge if another pair also joins $i$ and $j$), producing a random multigraph $\mathrm{CM}_n(\mathbf{d})$ whose vertex $i$ has exact degree $d_i$ (counting each self-loop twice).
+Choose a perfect matching of these labeled half-edges uniformly at random. Its matrix entry at $(i,j)$ counts the half-edges at $i$ whose partner is at $j$. The undirected configuration model is the pushforward of the uniform matching law under this matrix-valued map.
 
-Every simple graph $G$ with degree sequence $\mathbf{d}$ arises from exactly $\prod_{i=1}^n d_i!$ distinct half-edge pairings, so conditioned on the event that $\mathrm{CM}_n(\mathbf{d})$ is simple (no self-loops or parallel edges), $\mathrm{CM}_n(\mathbf{d})$ is uniformly distributed over all simple graphs on $\{1, \dots, n\}$ with degree sequence $\mathbf{d}$.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 None. The construction uses only finite sets and uniform random perfect matchings.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
