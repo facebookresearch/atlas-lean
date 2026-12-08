@@ -58,9 +58,17 @@ positive away from `0` because `√2` is irrational. So `ρ` determines `σ` (it
 `levyKhintchin_triple_unique` need not be a probability measure, and the theorems need no
 infinite divisibility: they concern the exponent alone.
 
+The jump term, the exponent and the private lemmas on the bound of the jump term, its
+measurability and integrability and the continuity of the exponent are copies, adapted to this
+module, of the private `lkJump`, `lkExponent` and `lk_*` lemmas of
+`MathlibExt.Probability.LevyKhintchin`.
+
 The uniqueness of the triple in dimension one with the truncation `𝟙_{|x| ≤ 1}`, and the proof
 by second differences, are derived here; Schilling states the uniqueness of the Lévy triplet of
-a Lévy process on `ℝ^d`, with the truncation `𝟙_{(0,1)}(|y|)`.
+a Lévy process on `ℝ^d`, with the truncation `𝟙_{(0,1)}(|y|)`. There the characteristic function
+is `exp(-ψ)` and the exponent `ψ` has the drift term `-i l·ξ`, so in dimension one his triplet
+`(l, Q, ν)` is `l = γ - ∫_{|x| = 1} x dν(x)`, `Q = σ²` and the same `ν`; the integral is finite,
+as `ν({|x| = 1}) ≤ ∫ min(1, x²) dν`.
 
 ## References
 
@@ -442,8 +450,11 @@ be real numbers, `σ, σ' ≥ 0` real numbers, and `ν, ν'` measures on `ℝ` w
 Source: R. L. Schilling, *An Introduction to Lévy and Feller Processes*, arXiv:1603.00251v2
 (2016), Remark 7.7 (p. 48), stated there for Lévy triplets on `ℝ^d` (Definition 6.10, p. 42)
 with the truncation `𝟙_{(0,1)}(|y|)` of the Lévy–Khintchine formula (7.1) (p. 44), as the
-characteristic exponents of Lévy processes. Derived here: the statement in dimension one with
-the truncation `𝟙_{|x| ≤ 1}`, for any two exponents with the same exponential, and its proof. -/
+characteristic exponents of Lévy processes; there the characteristic function is `exp(-ψ)`
+and `ψ` has the drift term `-i l·ξ`, so in dimension one the triplet `(l, Q, ν)` is
+`l = γ - ∫_{|x| = 1} x dν(x)`, `Q = σ²` and the same `ν`. Derived here: the
+statement in dimension one with the truncation `𝟙_{|x| ≤ 1}`, for any two exponents with the same
+exponential, and its proof. -/
 theorem levyKhintchin_triple_unique_of_exp_eq {γ σ γ' σ' : ℝ} {ν ν' : Measure ℝ}
     (hσ : 0 ≤ σ) (hσ' : 0 ≤ σ') (hν0 : ν {0} = 0) (hν'0 : ν' {0} = 0)
     (hν : ∫⁻ x, ENNReal.ofReal (min 1 (x ^ 2)) ∂ν < ∞)
@@ -507,8 +518,11 @@ satisfies, for every real `t`,
 Source: R. L. Schilling, *An Introduction to Lévy and Feller Processes*, arXiv:1603.00251v2
 (2016), Remark 7.7 (p. 48), stated there for Lévy triplets on `ℝ^d` (Definition 6.10, p. 42)
 with the truncation `𝟙_{(0,1)}(|y|)` of the Lévy–Khintchine formula (7.1) (p. 44), as the
-characteristic exponents of Lévy processes. Derived here: the statement in dimension one with
-the truncation `𝟙_{|x| ≤ 1}`, for any measure `μ` on `ℝ`, and its proof. -/
+characteristic exponents of Lévy processes; there the characteristic function is `exp(-ψ)`
+and `ψ` has the drift term `-i l·ξ`, so in dimension one the triplet `(l, Q, ν)` is
+`l = γ - ∫_{|x| = 1} x dν(x)`, `Q = σ²` and the same `ν`. Derived here: the
+statement in dimension one with the truncation `𝟙_{|x| ≤ 1}`, for any measure `μ` on `ℝ`, and its
+proof. -/
 theorem levyKhintchin_triple_unique (μ : Measure ℝ) {γ σ γ' σ' : ℝ} {ν ν' : Measure ℝ}
     (hσ : 0 ≤ σ) (hσ' : 0 ≤ σ') (hν0 : ν {0} = 0) (hν'0 : ν' {0} = 0)
     (hν : ∫⁻ x, ENNReal.ofReal (min 1 (x ^ 2)) ∂ν < ∞)
