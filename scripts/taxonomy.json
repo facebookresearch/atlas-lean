@@ -15593,6 +15593,7 @@
   "Domains/Chemistry/Thermodynamics/QuantumOscillatorHighTemp": {"to": "Chemistry/chemical-thermodynamics", "title": "Quantum statistics and fluctuations"},
   "Domains/Chemistry/Thermodynamics/RegularSolutionIntercalation": {"to": "Chemistry/chemical-thermodynamics", "title": "Lattice-gas models of intercalation electrodes"},
   "Domains/Chemistry/Thermodynamics/RelativeActivityPotential": {"to": "Chemistry/chemical-thermodynamics", "title": "Reaction Gibbs energy and equilibrium constants"},
+  "Domains/Chemistry/Thermodynamics/VacancyFraction": {"to": "Chemistry/chemical-thermodynamics", "title": "Dilute vacancy equilibrium"},
   "Domains/Chemistry/Transport/CatalystSlab": {"to": "Chemistry/chemical-kinetics", "title": "Catalyst pellet diffusion and reaction"},
   "Domains/Chemistry/Transport/IdealReactorResidenceTimes": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "Domains/Chemistry/Transport/SerialTankResponse": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
