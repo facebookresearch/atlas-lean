@@ -1,3 +1,4 @@
 # Snp Heritability
 
-SNP heritability parameter of the standardized additive model.
+SNP heritability parameter `h² = ∑ₛ βₛ²` of the standardized additive model: the sum of the
+squared per-SNP coefficients.
