@@ -15,14 +15,6 @@ The page does not cover regulation, the uses of UDP-glucuronate, or the enzymes 
 
 Very and El Yazidi-Belkoura (2026) state that glucose 6-phosphate can generate UDP-glucose, which can be epimerized into UDP-galactose or oxidized into UDP-glucuronic acid (section UDP-GlcNAc: nutrient integrator in glycosylation, metabolism, and human diseases).
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 1.1.1.22, UDP-glucose 6-dehydrogenase, UDP-α-D-glucose + 2 NAD+ + H2O = UDP-α-D-glucuronate + 2 NADH + 2 H+, <https://iubmb.qmul.ac.uk/enzyme/EC1/1/1/22.html>.
