@@ -21,7 +21,7 @@ n}` (no solutions to `a = b + c` in `A`, and `A` maximal with this property). Es
 it true that `f_m(n) = o(2^{n/2})`?
 
 Source: T. F. Bloom, Erdős Problems, Problem #877, https://www.erdosproblems.com/877 (status
-PROVED). UnsolvedMath record UM-30007069 (`EP-877`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007069 (`EP-877`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sum-free is `MetaMathlibExt.IsSumFree`, as in Green Problem 1: no `x + y ∈ A` with `x, y ∈ A`
 (`x = y` allowed). Maximality is within `{1, …, n}`. The open-ended 'estimate `f_m(n)`'

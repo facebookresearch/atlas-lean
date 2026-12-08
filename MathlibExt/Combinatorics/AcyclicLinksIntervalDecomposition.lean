@@ -25,7 +25,7 @@ that (a) `dim F' - dim F = j + 2` and (b) the bottom elements `F` form a subcomp
 
 Source: R. P. Stanley, Positivity Problems and Conjectures in Algebraic Combinatorics (1999),
 Problem 5 (interval decompositions of complexes with acyclic links). UnsolvedMath record UM-00801178
-(`AMR-156-0004`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-156-0004`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Written with `k = j + 2 ≥ 1` (Doolittle–Goeckner's "`k`-fold acyclic": the link of every face with
 fewer than `k` vertices is acyclic); `j = -1` is Stanley's theorem on acyclic complexes. Complexes,

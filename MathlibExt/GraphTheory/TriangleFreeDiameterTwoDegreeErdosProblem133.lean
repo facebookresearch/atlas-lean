@@ -45,7 +45,7 @@ expresses diameter exactly two: the graph is not complete, so some pair is not a
 - P. Erdős, *Some old and new problems in various branches of combinatorics*,
   Discrete Math. 165–166 (1997), 227–231. https://doi.org/10.1016/S0012-365X(96)00173-2
 - T. F. Bloom, *Erdős Problems*, Problem #133, https://www.erdosproblems.com/133.
-- UnsolvedMath record UM-30006734 (`EP-133`), dataset `ulamai/UnsolvedMath` v1.8.0.
+- UnsolvedMath record UM-30006734 (`EP-133`), dataset `ulamai/UnsolvedMath` v1.8.0, CC BY 4.0.
   https://huggingface.co/datasets/ulamai/UnsolvedMath/tree/d371ee917ac9647fbb06cd6fc529deec6f3dda82
 - Compare Formal Conjectures, `FormalConjectures/ErdosProblems/133.lean`,
   `Erdos133.erdos_133.variants.isTheta`, which states the order of growth using `f` and

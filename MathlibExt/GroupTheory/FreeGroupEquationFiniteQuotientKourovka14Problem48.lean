@@ -32,7 +32,8 @@ then conjugated into a common Sylow 2-subgroup, where cubing is bijective.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.48 (L.
-Comerford). UnsolvedMath record UM-00701033 (`KOU-14.48`), dataset ulamai/UnsolvedMath v1.8.0.
+Comerford). UnsolvedMath record UM-00701033 (`KOU-14.48`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 An equation over `F` is an element `w` of `F ∗ F(x₀, …, xₙ₋₁)` (any number of unknowns); in the
 quotient `F / N` its coefficients are mapped to `F / N`. Finite quotients are `F / N` with `N`

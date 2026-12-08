@@ -24,7 +24,9 @@ The half-plane cannot be replaced by invertibility of $sI - A$. For $n = 1$, $A 
 - **Part 2.** Bound the integrand by $M e^{\alpha (t - \tau)} \|B\| K e^{\beta \tau} \le M \|B\| K e^{\gamma t}$.
 - **Part 3.** The double integral $\int_0^\infty \int_0^t e^{-st} e^{(t - \tau) A} B u(\tau)\, d\tau\, dt$ is absolutely convergent by the bounds $M e^{(\alpha - \operatorname{Re} s)(t - \tau)}$ and $K \|B\| e^{(\beta - \operatorname{Re} s)\tau}$. Substituting $t = \tau + r$ on the triangle $0 \le \tau \le t$ factors it as $\big(\int_0^\infty e^{-sr} e^{rA}\, dr\big) B \hat u(s)$, and part 1 identifies the first factor.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The one-sided Laplace transform](../../harmonic-analysis/integral-transforms/laplace-transform/laplace.md): the one-sided Laplace transform
 - [Convergence of the Laplace transform under an exponential bound](../../harmonic-analysis/integral-transforms/laplace-transform/laplace-convergent-of-norm-le-exp.md): absolute convergence under an exponential bound

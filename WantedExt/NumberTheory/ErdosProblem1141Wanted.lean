@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1141.lean` (google-deepmind/formal-conjectures, commit
+19626ad1ec9541c5cc269028d78332a370fef553):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 1141
 -/
 module
@@ -79,7 +89,14 @@ instance (n : ℕ) : Decidable (Erdos1141Prop n) :=
     | succ n' =>
       simp [Erdos1141Prop, Nat.le_sqrt, pow_two]
 
-/-- Infinitely many such `n` exist (claimed disproved (unrefereed)). -/
+/--
+Erdős Problem 1141 asks whether there are infinitely many $n$ such that $n-k^2$ is prime for all $k$
+with $(n,k)=1$ and $k^2<n$. It is posed in Erdős Problems, Problem 1141 (erdosproblems.com/1141),
+which reports (as of 28 November 2026) that “[a]n internal OpenAI model … has resolved this, proving
+that for any integer $a\geq 1$ there are only finitely many $n$ such that $n-ak^2$ is prime for all
+$k$ with $(k,n)=1$ and $ak^2<n$” (B. Alexeev, M. Putterman, M. Sawhney, M. Sellke, and G. Valiant,
+arXiv:2604.06609, unrefereed).
+-/
 def infinitelyManyGood : Prop :=
   Infinite { n | Erdos1141Prop n }
 
