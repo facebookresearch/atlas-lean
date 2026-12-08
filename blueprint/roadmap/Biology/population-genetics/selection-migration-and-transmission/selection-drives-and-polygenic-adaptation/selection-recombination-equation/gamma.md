@@ -1,5 +1,4 @@
 # Gamma
 
-Coordinatewise limit of the conditional delivered laws of depth truncations.
-The theorem asserts almost-sure finite stabilization, so this is the delivered law of the
-finite AIG there, rather than an unspecified value of a nonconvergent limit.
+Coordinatewise limit, as the depth grows, of the conditional delivered laws of the depth
+truncations of the graph grown from the root (age `0`, remaining time `t`).
