@@ -16,13 +16,13 @@ $$\dot S = -\beta IS, \qquad \dot I = \beta IS - \gamma I, \qquad \dot R = \gamm
 
 **Correction of the source.** The source's Eq. (2) prints the last equation as $\dot R = -\gamma I$ (its full display reads $\dot S = -\beta IS,\ \dot I = \beta IS - \gamma I,\ \dot R = -\gamma I$). That sign is a misprint: recovered individuals accumulate at rate $\gamma I$, so $S + I + R$ stays constant only with $\dot R = +\gamma I$, and differentiating $R(t) = \int_0^\infty n(t,a)(1 - e^{-\gamma a})\,da$ as in the Expansion also gives $+\gamma I$. The page states the corrected form.
 
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-
 ## Expansion
 
 Differentiate $I(t)$ under the integral, use $\partial_t n = -\partial_a n$, and integrate by parts in $a$. This gives $\dot I = n(t,0) - \gamma I$ (assuming $n(t,a)e^{-\gamma a} \to 0$ as $a \to \infty$). The boundary condition with $\tau(a) = \beta e^{-\gamma a}$ gives $n(t,0) = \beta S I$. The same computation gives $\dot R = \gamma I$, and $\dot S = -n(t,0)$ because $\int n\,da$ grows by the inflow at age $0$. The construction works for any life-cycle process $X$, Markov or not, so non-exponential stage durations need no extra compartments: the age profile follows a single one-dimensional PDE, and compartment counts are linear functionals of it.
+
+Statement prerequisites:
+
+- [Solution of the Kermack–McKendrick SIR system](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 
