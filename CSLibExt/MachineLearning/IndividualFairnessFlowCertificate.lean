@@ -36,7 +36,8 @@ def IsNetSupplyFeasible {V : Type*} [Fintype V] (S T : V → ℝ)
   (∀ x y, 0 ≤ h x y) ∧
     ∀ x, S x - T x ≤ (∑ y, h x y) - (∑ y, h y x)
 
-/-- Infimum of `transportCost d h` over all net-supply-feasible flows for `S T`. -/
+/-- The real-valued `iInf` of `transportCost d h` over net-supply-feasible flows for `S T`, with
+value `0` if the cost set is empty or unbounded below. -/
 noncomputable def feasibleFlowInf {V : Type*} [Fintype V] (d : V → V → ℝ)
     (S T : V → ℝ) : ℝ :=
   ⨅ h : {h : V → V → ℝ // IsNetSupplyFeasible S T h}, transportCost d h
@@ -123,7 +124,8 @@ theorem nonempty_feasibleSubtype {V : Type*} [Fintype V]
     Nonempty {h : V → V → ℝ // IsNetSupplyFeasible S T h} :=
   ⟨⟨_, isCoupling_toNetSupplyFeasible (isCoupling_mul hS hT)⟩⟩
 
-/-- Feasible flow costs are bounded below by zero for nonnegative costs. -/
+/-- For nonnegative ground costs on a finite type, the costs of net-supply-feasible flows are
+bounded below. -/
 theorem feasibleFlow_bddBelow {V : Type*} [Fintype V]
     {d : V → V → ℝ} (hd : ∀ x y, 0 ≤ d x y)
     {S T : V → ℝ} :
