@@ -1,4 +1,4 @@
-# Erdős Problem 871 is false (Larsen)
+# Negation of Erdős Problem 871 (Larsen), as a statement
 
 There is a set $A$ of natural numbers such that every
 sufficiently large $n$ is $a + b$ with $a, b \in A$ and, for every natural number $t$, every
@@ -9,4 +9,4 @@ $a, b \in C$.
 
 ## Sources
 
-- Larsen (formalized in Lean), per erdosproblems.com/871, https://www.erdosproblems.com/871; Lean disproof of Erdos Problem 871 (Larsen with Claude Opus 4.5), plby/lean-proofs, https://github.com/plby/lean-proofs/blob/dfe2d78128b493c572cf525b1b8edf4897fb7664/src/latest/ErdosProblems/Erdos871.lean#L2388.
+- Larsen, per erdosproblems.com/871, which states: "This has been disproved by Larsen using Claude Opus 4.5" (listed as "disproved (Lean)" in teorth/erdosproblems, data/problems.yaml at commit bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 7 December 2026), https://www.erdosproblems.com/871.
