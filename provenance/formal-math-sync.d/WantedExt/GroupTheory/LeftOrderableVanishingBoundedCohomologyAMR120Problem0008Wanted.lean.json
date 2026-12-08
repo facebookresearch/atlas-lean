@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LeftOrderableVanishingBoundedCohomologyAMR120Problem0008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b9edee031efd36e1937420ed07c671b2e59f3fd128163cb0e4bc1db7d0741038", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5ee9ac20b799b35fcb538db99c971f26e972d97880e7a2ea3d79fe9c806c5031"}
+  ]
+}

@@ -11,6 +11,10 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 ## Subtopics
 
 - [Optimal strategies of a zero-sum matrix game form a Nash equilibrium](optimal-strategies-of-a-zero-sum-matrix-game-for/README.md)
+- [The two-by-two zero-sum game with diagonal payoffs two and one](the-two-by-two-zero-sum-game-with-diagonal-payof/README.md)
+- [Perfect recall on decision occurrences](perfect-recall-on-decision-occurrences/README.md)
+- [Robinson's theorem: fictitious play solves finite zero-sum games](robinson-s-theorem-fictitious-play-solves-finite/README.md)
+- [Robinson's iterative method: the bracket gap closes](robinson-s-iterative-method-the-bracket-gap-clos/README.md)
 - [Pure best responses in finite zero-sum matrix games](pure-best-responses-in-finite-zero-sum-matrix-ga/README.md)
 
 ## Zermelo determinacy of finite two-person win-lose games
@@ -27,6 +31,19 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 - [Is Row LPOptimal](is-row-lpoptimal.md)
 - [Is Col LPFeasible](is-col-lpfeasible.md)
 - [Is Col LPOptimal](is-col-lpoptimal.md)
+- [Weak duality for the two programs](row-objective-le-col-objective.md)
+- [Equal feasible objectives certify both programs](optimal-of-feasible-of-objective-eq.md)
+- [Row Objective le value](row-objective-le-value.md)
+- [Value le col Objective](value-le-col-objective.md)
+- [Game-level certificate](matrix-game-value-eq-of-certificate.md)
+- [Maximin strategies are those guaranteeing the value](is-maximin-strategy-iff.md)
+- [Minimax strategies are those conceding at most the value](is-minimax-strategy-iff.md)
+- [Weights vec Mul add const](weights-vec-mul-add-const.md)
+- [Add const mul Vec weights](add-const-mul-vec-weights.md)
+- [Shift invariance of the value](matrix-game-value-add-const.md)
+- [Shift invariance of the maximin strategies](is-maximin-strategy-add-const-iff.md)
+- [Shift invariance of the minimax strategies](is-minimax-strategy-add-const-iff.md)
+- [Is Mixed Nash add const of optimal](is-mixed-nash-add-const-of-optimal.md)
 - [Rock Paper Scissors](rock-paper-scissors.md)
 
 ## Subgame-perfect equilibria of perfect-information games with chance nodes

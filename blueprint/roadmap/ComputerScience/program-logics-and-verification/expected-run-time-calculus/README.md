@@ -2,6 +2,7 @@
 
 A weakest-precondition-style calculus for the expected run-time of probabilistic programs with probabilistic assignments, probabilistic guards and demonic nondeterminism: the transformer, its soundness for an operational Markov decision process semantics, invariant-based proof rules for loops, and its relation to Nielson's calculus for deterministic programs.
 
+- [Demonic one-step cost](demonic-step-cost.md)
 - [Probabilistic programs with a run-time model](probabilistic-programs-with-a-run-time-model.md)
 - [Run-times](run-times.md)
 - [Expected run-time transformer](expected-run-time-transformer.md)
