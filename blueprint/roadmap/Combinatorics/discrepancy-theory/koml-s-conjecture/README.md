@@ -27,5 +27,5 @@
 - [Bansal–Jiang improvement on Banaszczyk's Komlós bound](bansal-jiang2025-little-sqrt-log-upper-b-2.md)
 - [Kunisky's lower bound for the Komlós constant](kunisky2023-lower-bound-holds.md)
 - [Kunisky's lower bounds for the Komlós constant in the dimensions $2^k$](kunisky-infinitely-many-dimensions-lower-2.md)
-- [Nikolov's theorem: the Komlós conjecture holds for vector colorings](nikolov2013-vector-coloring-bound-holds.md)
+- [The Komlós conjecture for vector colorings, as a statement](nikolov2013-vector-coloring-bound-holds.md)
 - [Nikolov's bound on vector discrepancy](nikolov2013-vector-discrepancy-upper-bou-2.md)

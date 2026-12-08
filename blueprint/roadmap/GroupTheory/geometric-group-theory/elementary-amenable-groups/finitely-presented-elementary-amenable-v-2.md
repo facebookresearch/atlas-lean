@@ -1,9 +1,8 @@
-# Finitely presented elementary amenable groups need not be virtually solvable
+# Negation of Kourovka Problem 16.52 (Linnell–Schick), as a statement
 
 There is a
 finitely presented elementary amenable group $G$ that is not solvable-by-finite: no subgroup of
-finite index in $G$ is solvable. This answers Kourovka Problem 16.52 (P. Linnell, T. Schick) in
-the negative.
+finite index in $G$ is solvable.
 
 As Belegradek and Cornulier observed, Houghton's groups $H_n$, finitely presented for $n \ge 3$
 by Brown, are elementary amenable (the locally finite group of finitary permutations extended by
