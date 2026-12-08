@@ -44,14 +44,16 @@ noncomputable def partialY (q : PlaneField) (t x y : ℝ) : ℝ :=
 
 def affineCoriolis (f₀ β y : ℝ) : ℝ := f₀ + β * y
 
-/-- **Material derivative on the plane.** The material derivative
+/-- **Material derivative on the plane.** For plane fields $u$, $v$, $q$, the material derivative
 $\partial_tq+u\,\partial_xq+v\,\partial_yq$. -/
 noncomputable def materialDerivative (u v q : PlaneField) (t x y : ℝ) : ℝ :=
   partialT q t x y + u t x y * partialX q t x y + v t x y * partialY q t x y
 
-/-- **Residuals of the nonlinear rotating shallow-water equations.** Momentum and conservative mass
-residuals at $h=H+\varepsilon\eta$, $u_\varepsilon=\varepsilon u$, $v_\varepsilon=\varepsilon v$:
-the vector with components $Du_\varepsilon-f(y)v_\varepsilon+g\,\partial_xh$,
+/-- **Residuals of the nonlinear rotating shallow-water equations.** For gravity $g$, mean depth
+$H$, Coriolis parameters $f_0$ and $\beta$, plane fields $\eta$ (surface elevation) and $u$, $v$
+(eastward and northward velocity), and an amplitude $\varepsilon$: momentum and conservative mass
+residuals at $h=H+\varepsilon\eta$, $u_\varepsilon=\varepsilon u$, $v_\varepsilon=\varepsilon v$, at
+the point $(t,x,y)$: the vector with components $Du_\varepsilon-f(y)v_\varepsilon+g\,\partial_xh$,
 $Dv_\varepsilon+f(y)u_\varepsilon+g\,\partial_yh$ and
 $\partial_th+\partial_x(hu_\varepsilon)+\partial_y(hv_\varepsilon)$, where $f(y)=f_0+\beta y$,
 $Dq=\partial_tq+u_\varepsilon\partial_xq+v_\varepsilon\partial_yq$ is
@@ -71,11 +73,13 @@ noncomputable def layerResidual (g H f₀ β : ℝ)
       partialX (fun t x y => h t x y * uε t x y) t x y +
       partialY (fun t x y => h t x y * vε t x y) t x y]
 
-/-- **Residuals of the shallow-water equations linearized about rest.** Momentum and mass residuals
-of the linearization about rest at depth `H`: the vector with components
-$\partial_tu-f(y)v+g\,\partial_x\eta$, $\partial_tv+f(y)u+g\,\partial_y\eta$ and
-$\partial_t\eta+H(\partial_xu+\partial_yv)$, where $f(y)=f_0+\beta y$ and $\partial_t$,
-$\partial_x$, $\partial_y$ are `partialT`, `partialX`, `partialY`. -/
+/-- **Residuals of the shallow-water equations linearized about rest.** For gravity $g$, Coriolis
+parameters $f_0$ and $\beta$, and plane fields $\eta$ (surface elevation) and $u$, $v$ (eastward and
+northward velocity): momentum and mass residuals of the linearization about rest at depth `H`, at
+the point $(t,x,y)$: the vector with components $\partial_tu-f(y)v+g\,\partial_x\eta$,
+$\partial_tv+f(y)u+g\,\partial_y\eta$ and $\partial_t\eta+H(\partial_xu+\partial_yv)$, where
+$f(y)=f_0+\beta y$ and $\partial_t$, $\partial_x$, $\partial_y$ are `partialT`, `partialX`,
+`partialY`. -/
 noncomputable def restResidual (g H f₀ β : ℝ)
     (η u v : PlaneField) (t x y : ℝ) : Fin 3 → ℝ :=
   ![partialT u t x y - affineCoriolis f₀ β y * v t x y + g * partialX η t x y,
@@ -83,10 +87,11 @@ noncomputable def restResidual (g H f₀ β : ℝ)
     partialT η t x y + H * (partialX u t x y + partialY v t x y)]
 
 /-- **Linearized rotating shallow-water equations about rest.** The linearized rotating
-shallow-water equations about rest at depth `H`, with $f(y)=f_0+\beta y$: at every $(t,x,y)$ the
-time slices of `u`, `v` and `η` have derivatives $f(y)v-g\,\partial_x\eta$,
-$-f(y)u-g\,\partial_y\eta$ and $-H(\partial_xu+\partial_yv)$ (as `HasDerivAt` statements), where
-$\partial_x$, $\partial_y$ are `partialX`, `partialY`. -/
+shallow-water equations about rest at depth `H`, for gravity $g$ and Coriolis parameters $f_0$ and
+$\beta$, with $f(y)=f_0+\beta y$: for the surface elevation `η` and the eastward and northward
+velocities `u` and `v` (plane fields), at every $(t,x,y)$ the time slices of `u`, `v` and `η` have
+derivatives $f(y)v-g\,\partial_x\eta$, $-f(y)u-g\,\partial_y\eta$ and $-H(\partial_xu+\partial_yv)$
+(as `HasDerivAt` statements), where $\partial_x$, $\partial_y$ are `partialX`, `partialY`. -/
 def restSystem (g H f₀ β : ℝ) (η u v : PlaneField) : Prop :=
   ∀ t x y,
     HasDerivAt (fun s => u s x y)
@@ -100,9 +105,10 @@ noncomputable def waveSpeed (g H : ℝ) (hg : 0 < g) (hH : 0 < H) :
     {c : ℝ // 0 < c ∧ c ^ 2 = g * H} :=
   ⟨Real.sqrt (g * H), shallow_water_wave_speed hg hH⟩
 
-/-- **Horizontal Coriolis acceleration on a local tangent plane.** The rotating-frame decomposition
-has horizontal Coriolis contribution $(-fv,fu)$ for local vertical angular velocity $f/2$. This is
-pointwise, even when `f` varies with `y`. -/
+/-- **Horizontal Coriolis acceleration on a local tangent plane.** For eastward and northward
+velocity components $u$ and $v$, the rotating-frame decomposition has horizontal Coriolis
+contribution $(-fv,fu)$ for local vertical angular velocity $f/2$. This is pointwise, even when `f`
+varies with northward position. -/
 theorem local_coriolis_acceleration (f u v : ℝ) (a r : Fin 3 → ℝ) :
     let Ω : Fin 3 → ℝ := ![0, 0, f / 2]
     let V : Fin 3 → ℝ := ![u, v, 0]
@@ -114,34 +120,6 @@ theorem local_coriolis_acceleration (f u v : ℝ) (a r : Fin 3 → ℝ) :
     ext i
     fin_cases i <;> simp [cross_apply] <;> ring
   rw [hc]
-
-/-- **Zero-rotation linear shallow water implies the wave equation.** Zero rotation reduces to the
-1D wave equation. Let `η` and `u` be fields of $(t,x)$, viewed as independent of `y`, with $v=0$,
-satisfying $\mathrm{restSystem}\,g\,H\,0\,0$. If for every $t,x$ the space slices of `η` and `u`
-have derivatives $\eta_x(t,x)$ and $u_x(t,x)$ (the functions `ηx` and `ux`), the time slice of $u_x$
-has derivative $\partial_x(\partial_tu)$ at `t` (mixed-derivative commutation), and
-$\eta_x(t,\cdot)$ is differentiable at `x`, then $\partial_t^2\eta=gH\,\partial_x\eta_x$ at $(t,x)$,
-where $\partial_t^2\eta$ is the derivative at `t` of $s\mapsto\partial_s\eta(s,x)$, each taken with
-`deriv`. -/
-theorem rest_wave_equation (g H : ℝ) (η u ηx ux : ℝ → ℝ → ℝ)
-    (hlinear : restSystem g H 0 0
-      (fun t x _ => η t x) (fun t x _ => u t x) (fun _ _ _ => 0))
-    (hηx : ∀ t x, HasDerivAt (fun z => η t z) (ηx t x) x)
-    (hux : ∀ t x, HasDerivAt (fun z => u t z) (ux t x) x)
-    (hcomm : ∀ t x, HasDerivAt (fun s => ux s x)
-      (deriv (fun z => deriv (fun s => u s z) t) x) t)
-    (hdiff : ∀ t x, DifferentiableAt ℝ (fun z => ηx t z) x) (t x : ℝ) :
-    deriv (fun s => deriv (fun r => η r x) s) t =
-      g * H * deriv (fun z => ηx t z) x := by
-  apply shallow_water_wave_eq t x hηx hux
-  · intro t x
-    simpa [affineCoriolis, partialX, partialY, (hux t x).deriv] using
-      (hlinear t x 0).2.2
-  · intro t x
-    simpa [affineCoriolis, partialX, (hηx t x).deriv, neg_mul] using
-      (hlinear t x 0).1
-  · exact hcomm
-  · exact hdiff
 
 structure PlaneLayerModel (g H f₀ β : ℝ) (hg : 0 < g) (hH : 0 < H) where
   coriolis : ℝ → ℝ
@@ -186,8 +164,8 @@ require an exact nonlinear solution to satisfy the linear equations, nor a fixed
 bound or positive depth for every perturbation amplitude.
 The f-plane sets `β = 0`; the beta-plane retains `β ≠ 0`. The horizontal Coriolis signs
 `(-f v, f u)` use `local_coriolis_acceleration` at each northward position. Vanishing rotation
-recovers nonrotating linear shallow water; `rest_wave_equation` supplies its transverse-independent
-wave-equation instance with the prerequisite's additional hypotheses. The wave speed is
+recovers nonrotating linear shallow water, whose transverse-independent case satisfies the wave
+equation of `shallow_water_wave_eq` under that theorem's additional hypotheses. The wave speed is
 `√(gH) > 0`, using `shallow_water_wave_speed`, and the external Rossby deformation radius is
 `√(gH) / |f₀|` under `f₀ ≠ 0`.
 

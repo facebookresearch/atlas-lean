@@ -9,7 +9,6 @@ Linearized f-plane and equatorial beta-plane rotating shallow-water waves, Poinc
 - [Residuals of the shallow-water equations linearized about rest](rest-residual.md)
 - [Linearized rotating shallow-water equations about rest](rest-system.md)
 - [Horizontal Coriolis acceleration on a local tangent plane](local-coriolis-acceleration.md)
-- [Zero-rotation linear shallow water implies the wave equation](rest-wave-equation.md)
 - [Rotating shallow-water equations on the f-plane and beta-plane](f-plane-and-beta-plane-shallow-water-equations.md)
 - [Poincare (inertia-gravity) wave dispersion on an f-plane](poincare-inertia-gravity-wave-dispersion.md)
 - [Coastal Kelvin wave dispersion and unidirectional trapping](coastal-kelvin-wave-dispersion.md)

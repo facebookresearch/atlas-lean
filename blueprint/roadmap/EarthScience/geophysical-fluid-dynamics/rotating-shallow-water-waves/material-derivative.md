@@ -1,4 +1,4 @@
 # Material derivative on the plane
 
-The material derivative
+For plane fields $u$, $v$, $q$, the material derivative
 $\partial_tq+u\,\partial_xq+v\,\partial_yq$.
