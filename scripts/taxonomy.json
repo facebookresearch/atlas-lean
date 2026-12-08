@@ -2431,6 +2431,7 @@
   "WantedExt/Logic/DefiniteStableModelWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/FairInitialPathsWanted": {"to": "Logic/temporal-logic", "title": "Model-checking algorithms"},
   "WantedExt/Logic/FiniteSolutionSetRichnessWanted": {"to": "Logic/proof-theory", "title": "Automatability of Proof Systems"},
+  "WantedExt/Logic/FiniteSuccessorPathFramesWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/GraphMatricesNormBoundsWanted": {"to": "Logic/proof-theory", "title": "Sum-of-Squares Lower Bounds and Pseudocalibration"},
   "WantedExt/Logic/HakenPigeonholeWanted": {"to": "Logic/propositional-logic", "title": "Propositional proof complexity"},
   "WantedExt/Logic/HerbrandModelsWanted": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
