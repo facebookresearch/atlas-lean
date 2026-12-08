@@ -1,5 +1,6 @@
 # One step of the PC adjacency phase
 
-One step of round `d` at the pair `p = (i, j)`, visited with `i < j`: if `i` and `j` are
-still adjacent and some candidate of size `d` separates them, delete the edge in both
-directions and record that candidate as the separating set of `(i, j)` and of `(j, i)`.
+For the ordered pair (i,j), if the current adjacency
+flag at (i,j) is true and a size-d candidate separates the ordered query, clear both adjacency flags
+and store the first such candidate in the fixed candidate order at both (i,j) and (j,i). Leave all
+other entries unchanged. If either test fails, return the original state.
