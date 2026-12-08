@@ -1,3 +1,4 @@
 # Quasi-stationary distributions of small-noise population chains
 
-- [Quasi-stationary distributions of small-noise population chains concentrate on interior attractors](qsd-limits-concentrate-on-interior-attractors.md)
+- [QSD limit points lie on interior attractors](qsd-limit-points-lie-on-interior-attractors.md)
+- [Binomial-Poisson chains have concentrating QSDs](binomial-poisson-chains-have-concentrating-qsds.md)
