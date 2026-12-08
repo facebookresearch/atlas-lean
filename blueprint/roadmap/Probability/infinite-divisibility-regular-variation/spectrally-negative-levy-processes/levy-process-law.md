@@ -1,5 +1,5 @@
-# Levy Process Law
+# Law of a Lévy process started at $x$
 
-The law `P_x` of the shifted process `x + X` under `P`: the pushforward of `P`
-along `ω ↦ fun t => x + X t ω`, as a measure on path space `ℝ≥0 → ℝ`. Expectation
-`E_x` is integration against this measure.
+The law $P_x$ of the shifted process $x + X$ under `P`: the pushforward of `P` along
+$\omega \mapsto (t \mapsto x + X_t(\omega))$, as a measure on path space
+$\mathbb{R}_{\ge 0} \to \mathbb{R}$. Expectation $E_x$ is integration against this measure.
