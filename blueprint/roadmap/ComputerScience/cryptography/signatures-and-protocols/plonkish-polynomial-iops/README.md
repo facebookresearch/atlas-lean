@@ -1,5 +1,12 @@
 # Plonkish Arithmetization and Polynomial IOPs
 
+- [Equality polynomial (evaluation)](equality-poly.md)
+- [Boolean vectors in the field](bool-vec.md)
+- [One layer of the equality table](eq-table-step.md)
+- [Equality table](eq-table.md)
+- [One counted layer of the equality table](eq-table-step-counted.md)
+- [Counted equality table](eq-table-counted.md)
+- [Properties of the multilinear equality polynomial](multilinear-equality-polynomial.md)
 - [The multilinear equality polynomial on the Boolean hypercube](eq-polynomial.md)
 - [Polynomial interactive oracle proofs](polynomial-iop.md)
 - [Zero-check reduction to sum-check via the equality polynomial](zerocheck-reduction.md)
