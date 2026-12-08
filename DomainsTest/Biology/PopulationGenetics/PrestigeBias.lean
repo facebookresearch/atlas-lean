@@ -14,10 +14,10 @@ import Mathlib.Tactic
 /-!
 # Tests for prestige-biased role-model choice
 
-When all role-models are equally successful (`β = 1`), the variance of the number of copiers of
-a role-model is `(N - 1) / (α N + (1 - α))`: with `N` copiers the frequency `Kⱼ / N` has variance
-`x (1 - x) / (α N + (1 - α))` at `x = 1 / N`, the variance of one generation of a Wright–Fisher
-population of size `α N + (1 - α)`. With two role-models, two copiers and `α = 1 / 2`, each
+The first copier chooses each role-model with probability proportional to its success. When all
+role-models are equally successful (`β = 1`), the number of copiers of a role-model has variance
+`(N - 1) / (α N + (1 - α))`, and as `α → 0⁺` all copiers choose a given role-model with probability
+tending to `1 / N`. With two role-models, two copiers, equal success and `α = 1 / 2`, each
 role-model is chosen once with probability `1 / 3`.
 -/
 
