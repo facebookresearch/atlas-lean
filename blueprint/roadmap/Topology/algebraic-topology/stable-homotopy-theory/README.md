@@ -31,3 +31,6 @@ example in which a class on the two-sphere makes the theory periodic.
 - [Milnor exact sequence for a tower of spectra](milnor-exact-sequence-of-a-tower.md)
 - [Complex topological $K$-theory in degree zero](complex-k-theory.md)
 - [Complex Bott periodicity](bott-periodicity.md)
+- [Unstable-to-stable homotopy and Serre finiteness](unstable-to-stable-and-serre-finiteness/README.md)
+- [Spectra, stability, and framed bordism](spectra-and-framed-bordism/README.md)
+- [Steenrod algebra and Adams spectral sequence](steenrod-algebra-and-adams-spectral-sequence/README.md)
