@@ -22987,6 +22987,7 @@
 "Cslib.Algorithms.Lean.FloatingPoint.IEEE.Value": "6a5cd9d6d01beb92",
 "Cslib.Algorithms.Lean.FloatingPoint.IEEE.Value.compare": "b86d5ce3dd81a504",
 "Cslib.Algorithms.Lean.FloatingPoint.IEEE.eval_add_comm": "b26195d5640b3e4a",
+"Cslib.Algorithms.Lean.FloatingPoint.IEEE.eval_agrees_with_fl_of_normal": "3d9331f3d225c942",
 "Cslib.Algorithms.Lean.FloatingPoint.IEEE.eval_mul_comm": "bd04249e99a5db4f",
 "Cslib.Algorithms.Lean.FloatingPoint.IEEE.not_add_assoc": "b416e9c9eabd4385",
 "Cslib.Algorithms.Lean.FloatingPoint.IEEE.not_le_nan_and_not_isPartialOrder": "fd1cdb0c3367932c",

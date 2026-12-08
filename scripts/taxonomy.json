@@ -2206,6 +2206,7 @@
   "WantedExt/ComputerScience/GrammarConstraintWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Global constraint propagation"},
   "WantedExt/ComputerScience/HistogramToHammingWanted": {"to": "ComputerScience/cryptography", "title": "k-fold adaptive composition and group privacy"},
   "WantedExt/ComputerScience/ICESampleWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Program synthesis"},
+  "WantedExt/ComputerScience/IEEEOperationNormalRangeWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/IaconoUnifiedBoundWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Distribution-Sensitive Bounds for Self-Adjusting BSTs", "folder": "distribution-sensitive-bst-bounds"},
   "WantedExt/ComputerScience/IncorrectnessLogicSoundnessWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Incorrectness logic"},
   "WantedExt/ComputerScience/IndexPairsWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Open Addressing Without Reordering"},
