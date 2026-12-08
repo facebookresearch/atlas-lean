@@ -25,8 +25,8 @@ This file works with the derivative-free quantity `g(p) = (p - 1) s(p)`, where
 * `one_le_rightSlope_of_antitoneOn`: if `g` is antitone on `[v, ∞)`, `v ≥ 1`, `s(v) = q̄` and
   `r(q̄) = v q̄`, then `1 ≤ ∂₊r(u)` for `u ∈ (0, q̄)`: the premise `hC1` of Lemma 20.
 * `antitoneOn_diminishSale`: **Lemma 19, derivative-free.** DIMINISH maps the sale probability
-  `s` to `s̄ = 1 - diminishCDF ∆ p (1 - s)`. If `p ↦ (p - 1) s(p)` is antitone on a set of prices
-  `p > 1` where `0 < s < 1`, so is `p ↦ (p - 1) s̄(p)`. The proof is
+  `s` to `s̄ = 1 - diminishCDF ∆ p (1 - s)`. For `∆ ≥ 0`, if `p ↦ (p - 1) s(p)` is antitone on a
+  set of prices `p > 1` where `0 < s < 1`, so is `p ↦ (p - 1) s̄(p)`. The proof is
   the closed form `ḡ = (g (p d + c) - c (p - 1)) / (p - c - c g)`, increasing in `g` and with
   `∂ḡ/∂p = -c d (1 + g)² / (p - c - c g)² ≤ 0` (here as an exact cross-multiplied identity).
 -/
@@ -48,7 +48,10 @@ private theorem price_mono (hr : ConcaveOn ℝ (Icc 0 1) r) (hr0 : 0 ≤ r 0) {u
   have hmem : q ∈ sellSet r (r q / q) := ⟨⟨hq.le, hq1⟩, by rw [div_mul_cancel₀ _ hq.ne']⟩
   exact (mem_sellSet_of_le hr hr0 hmem hu huq).2
 
-/-- **(C1) in quantile form from the antitone `g`.** -/
+/-- **(C1) in quantile form from antitone `(p - 1) * sellQuantile r p`.** Let `r` be concave on
+`[0, 1]` with `r(0) ≥ 0`, `v ≥ 1`, `0 < q ≤ 1`, `r(q) = v * q`, and `sellQuantile r v = q`. If
+`p ↦ (p - 1) * sellQuantile r p` is antitone on `[v, ∞)`, then `1 ≤ rightSlope r u` for every `u
+∈ (0, q)`. -/
 theorem one_le_rightSlope_of_antitoneOn (hr : ConcaveOn ℝ (Icc 0 1) r) (hr0 : 0 ≤ r 0)
     {v q : ℝ} (hv : 1 ≤ v) (hq : q ∈ Ioc (0 : ℝ) 1) (hrq : r q = v * q)
     (hsv : sellQuantile r v = q)
@@ -80,10 +83,12 @@ theorem one_le_rightSlope_of_antitoneOn (hr : ConcaveOn ℝ (Icc 0 1) r) (hr0 : 
 
 /-! ### Lemma 19, derivative-free -/
 
-/-- The diminished sale probability. -/
+/-- The scalar update `1 - diminishCDF D p (1 - s)`, defined for all real inputs. This
+definition alone gives no probability-range guarantee. -/
 noncomputable def diminishSale (D p s : ℝ) : ℝ := 1 - diminishCDF D p (1 - s)
 
-/-- The closed form of the diminished `g`, as a function of the price and the old `g`. -/
+/-- The rational quotient `(g * (p * d + c) - c * (p - 1)) / (p - c - c * g)`, defined for all
+real inputs `c, d, p, g`. -/
 noncomputable def gBar (c d p g : ℝ) : ℝ := (g * (p * d + c) - c * (p - 1)) / (p - c - c * g)
 
 /-- `(p - 1) s̄ = gBar c d p ((p - 1) s)` for `p > 1`, `0 < s < 1`, with `c = 1 - e^{-∆}` and
@@ -106,7 +111,8 @@ theorem mul_diminishSale_eq {D p s : ℝ} (hp : 1 < p) (hs0 : 0 < s) (hs1 : s < 
   congr 1
   ring
 
-/-- `gBar` is nondecreasing in `g` (where the denominator is positive). -/
+/-- For `0 ≤ c`, `0 ≤ d`, `c + d = 1`, `g ≤ g'`, and `0 < p - c - c * g'`, `gBar c d p g ≤ gBar
+c d p g'`. -/
 theorem gBar_mono_g {c d p g g' : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d) (hcd : c + d = 1) (hgg : g ≤ g')
     (hD : 0 < p - c - c * g') :
     gBar c d p g ≤ gBar c d p g' := by
@@ -119,8 +125,8 @@ theorem gBar_mono_g {c d p g g' : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d) (hcd : c + 
     subst this; ring
   nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hgg) (sq_nonneg p)) hd]
 
-/-- `gBar` is nonincreasing in `p` at fixed `g`: the cross-multiplied difference is
-`c d (1 + g)² (p' - p)`. -/
+/-- For `0 ≤ c`, `0 ≤ d`, `c + d = 1`, `p ≤ p'`, and `0 < p - c - c * g`, `gBar c d p' g ≤ gBar
+c d p g`. -/
 theorem gBar_anti_p {c d p p' g : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d) (hcd : c + d = 1) (hpp : p ≤ p')
     (hD : 0 < p - c - c * g) :
     gBar c d p' g ≤ gBar c d p g := by

@@ -45,7 +45,8 @@ open RevenueCurveLaw
 
 variable {r : ℝ → ℝ}
 
-/-- The right slope of `r - y·id` is `∂₊r - y` inside `(0, 1)`. -/
+/-- For `r` concave on `[0, 1]`, any real `y`, and `w ∈ (0, 1)`, `rightSlope (fun q => r q - y *
+q) w = rightSlope r w - y`. -/
 theorem rightSlope_sub_mul (hr : ConcaveOn ℝ (Icc 0 1) r) (y : ℝ) {w : ℝ}
     (hw : w ∈ Ioo (0 : ℝ) 1) : rightSlope (fun q => r q - y * q) w = rightSlope r w - y := by
   have h1 := SingleItemPricing.hasDerivWithinAt_rightSlope
@@ -109,17 +110,22 @@ theorem sub_mul_le_virtualQuantile_real (hr : ConcaveOn ℝ (Icc 0 1) r)
     have : (𝓝[Ioo a x] a).NeBot := left_nhdsWithin_Ioo_neBot hax
     exact ge_of_tendsto hcont (by filter_upwards [self_mem_nhdsWithin] with w hw using hbound w hw)
 
-/-- **The virtual quantile maximizes `r(q) - y q`.** The case `y > 0` of
-`sub_mul_le_virtualQuantile_real`, in the form used by Lemma 21.2. -/
+/-- **The virtual quantile maximizes `r(q) - y q` at a positive threshold.** For `r` concave and
+continuous on `[0, 1]`, `y > 0`, and `x ∈ [0, 1]`, `r x - y * x ≤ r (virtualQuantile r y) - y *
+virtualQuantile r y`. -/
 theorem sub_mul_le_virtualQuantile (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     {y : ℝ} (_hy : 0 < y) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     r x - y * x ≤ r (virtualQuantile r y) - y * virtualQuantile r y :=
   sub_mul_le_virtualQuantile_real hr hc y hx
 
-/-- **Main Lemma 4 at a virtual threshold `y > 0`.** The virtual tail is integrable on `(y, ∞)`
-and `r(0) + ∫_{x > y} Pr[Φ ≥ x] dx = r(q_y) - y q_y` with `q_y = Pr[Φ ≥ y]`. The identity is
-`add_setIntegral_virtualLaw_real_Ici_eq_sub` at the maximizer `q_y`; the integrability is that of
-the tail on `(0, ∞)`. -/
+/-- **Main Lemma 4 at a virtual threshold `y > 0`.** For `r` concave and continuous on `[0, 1]`
+and `y > 0`, let `Φ` have law `virtualLaw r` and put `q_y = virtualQuantile r y`. Then `x ↦
+(virtualLaw r).real (Ici x)` is integrable on `(y, ∞)` and `r(0) + ∫ x in Ioi y, (virtualLaw
+r).real (Ici x) = r(q_y) - y * q_y`.
+
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, Proc. 51st STOC (2019), pp. 674–685;
+arXiv:1811.00763v1, §5 (Main Lemma 4 evaluates the right side at the right limit of the CDF;
+this derived version evaluates at the right end `virtualQuantile r y`). -/
 theorem integral_virtualTail_threshold (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hc : ContinuousOn r (Icc 0 1)) {y : ℝ} (hy : 0 < y) :
     IntegrableOn (fun x => (virtualLaw r).real (Ici x)) (Ioi y) ∧

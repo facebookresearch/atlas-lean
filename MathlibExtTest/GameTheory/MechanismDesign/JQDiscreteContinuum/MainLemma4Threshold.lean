@@ -21,6 +21,9 @@ import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.MainLemma4Thres
     real-threshold form still applies with `q_y = 1`.
 * A concave curve that jumps down at `0` (`-1` at `0`, `q` elsewhere), not continuous on `[0, 1]`:
   at `y = 2`, `q_2 = 0` is not a maximizer of `r(q) - 2 q`.
+* Scalar DIMINISH update `diminishSale` and rational transform `gBar` at `D = log 2`, `p = 3`,
+  `s = 1/2`: `diminishSale = 1/4` and `gBar (1/2) (1/2) 3 1 = 1/2`, verified against
+  `mul_diminishSale_eq`.
 -/
 
 open Real Set Filter Topology MeasureTheory
@@ -193,6 +196,28 @@ example :
   rw [virtualQuantile_rb_two] at this
   norm_num [rb] at this
 
+/-! ### Scalar DIMINISH update `diminishSale` and rational transform `gBar` -/
+
+/-- At `D = log 2`, `p = 3`, `s = 1/2`, `exp (-D) = 1/2`, so
+`diminishSale (log 2) 3 (1/2) = 1/4`. -/
+example : diminishSale (Real.log 2) 3 (1 / 2) = 1 / 4 := by
+  unfold diminishSale diminishCDF
+  rw [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+  norm_num
+
+/-- At `c = 1/2`, `d = 1/2`, `p = 3`, `g = 1`, `gBar (1/2) (1/2) 3 1 = 1/2`. -/
+example : gBar (1 / 2) (1 / 2) 3 1 = 1 / 2 := by
+  unfold gBar
+  norm_num
+
+/-- The identity `(p - 1) * diminishSale = gBar` at `D = log 2`, `p = 3`, `s = 1/2`: both sides
+equal `1/2`, distinguishing `diminishSale = 1/4` from the weighted sale
+`(p - 1) * diminishSale = 1/2`. -/
+example :
+    (3 - 1) * diminishSale (Real.log 2) 3 (1 / 2) =
+      gBar (1 - Real.exp (-Real.log 2)) (Real.exp (-Real.log 2)) 3 ((3 - 1) * (1 / 2)) :=
+  mul_diminishSale_eq (by norm_num) (by norm_num) (by norm_num)
+
 end MathlibExtTest.GameTheory.MechanismDesign.JQDiscreteContinuum.MainLemma4Threshold
 
 /-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.sub_mul_le_virtualQuantile_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -201,3 +226,12 @@ end MathlibExtTest.GameTheory.MechanismDesign.JQDiscreteContinuum.MainLemma4Thre
 /-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.integral_virtualTail_threshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms integral_virtualTail_threshold
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.one_le_rightSlope_of_antitoneOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms one_le_rightSlope_of_antitoneOn
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.antitoneOn_diminishSale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms antitoneOn_diminishSale
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.antitoneOn_g_of_C1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms antitoneOn_g_of_C1
