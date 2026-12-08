@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ErdosProblem923.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe13492b74fe55d2bad92cc775d2ef7d01357b8e618955d76d3321373917af70", "rationale": "Moved from WantedExt/Combinatorics/ErdosProblem923Wanted.lean when the wanted theorem was proved, preserving the declaration names and statements. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}
