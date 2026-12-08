@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/RandomPowerSeriesConvergentPointErdosProblem527Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "046788940c2c85dc9b9be62d0bdca30c20ac18e78cdd21c3313d1e33cd6fa6f9", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8528632b51afa644181bd4a922cd9e16aeecc9a6c34d9d55153d3d8fdf5530eb"}
+  ]
+}

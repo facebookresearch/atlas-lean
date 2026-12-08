@@ -28,14 +28,14 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
-# The Erdős–Faudree triangle conjecture is false
+# The Erdős–Faudree triangle conjecture
 
 Erdős and Faudree conjectured (Erdős Problem 1034) that every graph on `n` vertices with more
 than `n² / 4` edges contains a triangle `T` and `(1 / 2 - o(1)) n` vertices, each adjacent to
 two vertices of `T`. This file proves `conjecture_refuted`: the conjecture is false.
 
-The counterexample here is elementary; its constant is weaker than that of Ma and Tang, recorded
-in the docstring of `conjecture_refuted`, but suffices. `CliqueJoin.graph p k q` joins an
+The counterexample is the construction of Ma and Tang's Theorem 2.1 (see the docstring of
+`conjecture_refuted`) at fixed parameters. `CliqueJoin.graph p k q` joins an
 independent set of `p` vertices to every vertex of `k` disjoint cliques of `q` vertices each. A
 triangle has at most one vertex in the independent set and its other vertices lie in a single
 clique; every vertex adjacent to two vertices of the triangle lies in the independent set or in
@@ -59,15 +59,11 @@ open Filter
 
 namespace MathlibExt.GraphTheory.ErdosProblem1034Wanted
 
-/-! Source record `FC-ErdosProblem1034`, ported from FormalConjectures
-`ErdosProblems/1034.lean` (`def JoinedToTwo`, `theorem erdos_1034`,
-`lower_bound`, `upper_bound`, `k4_free`) and checked against
-erdosproblems.com/1034. A conjecture of Erdős and Faudree (stronger than
-[905]). Status: resolved false (Ma–Tang; formalized in Lean). The
-historical positive claim is preserved as `conjecture` (disproved); its
-negation is the unregistered companion `disprovedForm`. The book lower
-bound and the Ma–Tang and K₄-free upper bounds are unregistered
-established companions. -/
+/-! Ported from FormalConjectures `ErdosProblems/1034.lean` (`def JoinedToTwo`,
+`theorem erdos_1034`, `lower_bound`, `upper_bound`, `k4_free`; see the adapted-portions header)
+and checked against erdosproblems.com/1034. A conjecture of Erdős and Faudree (stronger than
+[905]). The claim is stated as `conjecture` and its negation as `disprovedForm`; the book lower
+bound and the Ma–Tang and K₄-free upper bounds are stated as companions. -/
 
 /-- **Vertices joined to two vertices of a set.** Let $G$ be a simple graph on a vertex type $V$
 and let $T$ and $Y$ be finite sets of vertices. The set $Y$ is joined to two vertices of $T$ in
@@ -78,9 +74,7 @@ def JoinedToTwo {V : Type*} (G : SimpleGraph V) (T Y : Finset V) : Prop :=
 /-- **Erdős–Faudree triangle conjecture.** For every real $\varepsilon > 0$ the following holds
 for all sufficiently large $n$: every simple graph $G$ on the vertex set $\{0, \dots, n-1\}$ with
 more than $n^2/4$ edges contains a triangle $T$ and a set $Y$ of vertices, each adjacent in $G$
-to two distinct vertices of $T$, with $|Y| > (1/2 - \varepsilon)n$.
-
-This claim (Erdős Problem 1034) was disproved by Ma and Tang. -/
+to two distinct vertices of $T$, with $|Y| > (1/2 - \varepsilon)n$. -/
 def conjecture : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ (n : ℕ) in atTop, ∀ G : SimpleGraph (Fin n),
     (n : ℝ) ^ 2 / 4 < (G.edgeSet.ncard : ℝ) →
@@ -294,14 +288,23 @@ private theorem ncard_edgeSet_comap {V W : Type*} (G : SimpleGraph W) (e : V ≃
   exact Nat.card_congr (SimpleGraph.Iso.comap e G).mapEdgeSet
 
 /--
-**The Erdős–Faudree triangle conjecture is false.** It is not true that for every real
-$\varepsilon > 0$ and all sufficiently large $n$, every simple graph on the vertex set
+**Negation of the Erdős–Faudree triangle conjecture, as a statement.** It is not true that for every
+real $\varepsilon > 0$ and all sufficiently large $n$, every simple graph on the vertex set
 $\{0, \dots, n-1\}$ with more than $n^2/4$ edges contains a triangle $T$ and a set of more than
 $(1/2 - \varepsilon)n$ vertices, each adjacent to two distinct vertices of $T$.
 
-Source: Ma and Tang (disproof with upper bound (2-√(5/2)+o(1))n; K₄-free sketch with
-(2√3-3+o(1))n), per erdosproblems.com/1034, https://www.erdosproblems.com/1034. Moved from
-`OpenConjectures/GraphTheory/ErdosProblem1034`.
+J. Ma and Q. Tang's unrefereed note states: "In this note we disprove this conjecture by
+constructing graphs with more than $n^2/4$ edges in which every triangle has at most
+$(2 - \sqrt{5/2} + o(1))n$ vertices adjacent to at least two of its vertices." The proof below uses
+the construction of their Theorem 2.1, an independent set completely joined to disjoint cliques,
+with an independent set of $8s$ vertices and five cliques of $3s$ vertices, so that $n = 23s$ and at
+most $11s = (1/2 - 1/46)n$ vertices are adjacent to two vertices of any triangle.
+
+Source: J. Ma and Q. Tang, On Erdős Problem #1034, note (unrefereed),
+http://staff.ustc.edu.cn/~jiema/Erdos-1034.pdf, Theorem 2.1 and its proof; T. F. Bloom, Erdős
+Problems, Problem #1034, https://www.erdosproblems.com/1034 (status record: teorth/erdosproblems at
+commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines 19479–19483, informal
+status "disproved", last update 2025-12-04).
 -/
 theorem conjecture_refuted : ¬ conjecture := by
   intro h

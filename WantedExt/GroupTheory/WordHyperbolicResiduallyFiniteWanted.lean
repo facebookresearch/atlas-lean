@@ -23,7 +23,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.WordHyperbolicResiduallyFiniteWanted
 
-/-! Source record `AMR-010-0115__1100115`: Bestvina, Questions in Geometric
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-010-0115`), CC BY 4.0: Bestvina, Questions in Geometric
 Group Theory (2004), Question 1.15 (PDF page 4): is every word-hyperbolic
 group residually finite?
 https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf -/
