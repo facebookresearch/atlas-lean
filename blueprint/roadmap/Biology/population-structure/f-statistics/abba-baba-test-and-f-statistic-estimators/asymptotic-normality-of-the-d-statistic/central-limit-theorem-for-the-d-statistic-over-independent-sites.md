@@ -8,7 +8,7 @@ so that $|X_i| \le 1$ and $Y_i \ge 0$. The D-statistic is
 
 $$D_M = \frac{\sum_{i=1}^M X_i}{\sum_{i=1}^M Y_i} \in [-1, 1].$$
 
-Assume the sites are independent, frequencies evolve as martingales along the tree, and
+Assume the sites are independent; at each site the frequencies follow the [admixture-graph drift model](../../patterson-s-f-statistics/drift-model.md) on this tree, with lineage weight $1$ on the edges of the root-to-$H_k$ lineage and $0$ elsewhere (so $x_{ki}$ is the root frequency plus the drift increments on that lineage; the root frequency and the increments are square integrable, and increments on distinct edges have vanishing mixed second moments); the frequencies evolve as martingales along the tree (on each lineage, the frequency after the edges down to each depth is a martingale for that site's filtration); and
 
 1. $v_M := \sum_{i=1}^M \operatorname{Var}(X_i) \to \infty$;
 2. $\frac{1}{M}\sum_{i=1}^M \mathbb{E}\,Y_i \to \gamma > 0$;
@@ -26,7 +26,7 @@ Zero mean: condition on the ancestral frequencies at the internal nodes; given t
 
 Statement prerequisites:
 
-Its statement uses only the notions recalled above.
+- [Admixture-graph drift model](../../patterson-s-f-statistics/drift-model.md)
 
 Proof prerequisites:
 
