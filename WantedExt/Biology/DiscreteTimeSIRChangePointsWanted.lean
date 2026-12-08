@@ -45,9 +45,9 @@ noncomputable def ramp (center duration t : ℝ) : ℝ :=
   max 0 (min 1 ((t - (center - duration / 2)) / duration))
 
 /-- The joined spreading rate
-`rates 0 + ∑_{i < n} (rates (i + 1) - rates i) * ramp (times i) (durations i) t`: each change moves
-the rate from `rates i` to `rates (i + 1)` over a window of length `durations i` centred at
-`times i`, and changes whose windows overlap are added. -/
+`rates 0 + ∑_{i < n} (rates (i + 1) - rates i) * ramp (times i) (durations i) t`: for
+`durations i > 0`, each change moves the rate from `rates i` to `rates (i + 1)` over a window of
+length `durations i` centred at `times i`, and changes whose windows overlap are added. -/
 noncomputable def transmission (n : ℕ) (p : Params n) (t : ℝ) : ℝ :=
   p.rates 0 + ∑ i, (p.rates i.succ - p.rates i.castSucc) *
     ramp (p.times i) (p.durations i) t

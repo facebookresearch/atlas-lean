@@ -30,10 +30,6 @@ Properties:
 
 The source's claims beyond the statement above. Dehning et al. (2020), caption of Fig. 2C: "For all ramps that are centered around the same day, the resulting case numbers are fairly similar". Materials and Methods, "MCMC sampling details": "We chose the Student’s t distribution because it resembles a Gaussian distribution around the mean but features heavy tails, which make the MCMC more robust with respect to outliers".
 
-## Expansion
-
-The discrete update is the forward Euler step of the SIR system with $\Delta t = 1$ day; the only data-facing quantities are the delayed new infections $C_t$, which is why the delay $D$ and the change-point times $t_i$ are partially confounded and must be estimated jointly. Posterior sampling uses gradient-based Markov chain Monte Carlo (No-U-Turn sampling) initialized by variational inference, with convergence checked by the rank-normalized $\hat R < 1.05$; forecasts are obtained by continuing the recursion from every posterior sample under each intervention scenario.
-
 ## Sources
 
 - J. Dehning, J. Zierenberg, F. P. Spitzner, M. Wibral, J. P. Neto, M. Wilczek and V. Priesemann, "Inferring change points in the spread of COVID-19 reveals the effectiveness of interventions", Science 369 (2020), eabb9789, Materials and Methods, Eqs. (1)–(5) and the likelihood specification, <https://doi.org/10.1126/science.abb9789> (PMC7239331).
