@@ -86,9 +86,9 @@ theorem DSeparatedPa.symm {V : Type*} {Pa : V → Finset V} {X Y Z : Set V}
 sets, if $u$ and $w$ are adjacent ($u \in \mathrm{Pa}(w)$ or $w \in \mathrm{Pa}(u)$) then $\{u\}$
 and $\{w\}$ are not d-separated by any conditioning set $Z$.
 
-Source: T. S. Verma and J. Pearl, "On the equivalence of causal models", arXiv:1304.1108, Lemma 1,
-(1) implies (2), for a DAG. Its proof sketch: "That (1) implies (2) follows from the fact that a
-link is a path which cannot be de-activated". -/
+Source: T. Verma and J. Pearl, "Equivalence and synthesis of causal models", *Proceedings of UAI
+1990*, arXiv:1304.1108, Lemma 1, (1) implies (2), for a DAG. Its proof sketch: "That (1) implies (2)
+follows from the fact that a link is a path which cannot be de-activated". -/
 theorem not_dSeparatedPa_of_adjacent {V : Type*} {Pa : V → Finset V} {u w : V}
     (h : Adjacent Pa u w) (Z : Set V) : ¬DSeparatedPa Pa {u} {w} Z := by
   intro hds
