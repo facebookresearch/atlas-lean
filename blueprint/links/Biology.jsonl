@@ -1,5 +1,8 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/README.md"}], "id": "af_f0592a876e627b59948bbb0c"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/README.md"}], "id": "af_0c65a31c1df94d69bb532834"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-and-sugar-conversions/README.md"}], "id": "af_12ccfe970ff8bdd002190769"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-and-sugar-conversions/net-reaction-of-the-polyol-pathway.md"}], "id": "af_cf279007d81ae43ab1569f40", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/amino-acid-and-sugar-conversions/transamination-of-alanine-and-aspartate-with-2-oxoglutarate.md"}], "id": "af_c8859dfd16243f62d14e00fb", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/biomaterials-and-transport/README.md"}], "id": "af_18a3ce0a6de646999ab8cea7"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/biomaterials-and-transport/degradable-and-responsive-release/README.md"}], "id": "af_80041864b586431d9fd7fa83"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/biomaterials-and-transport/degradable-and-responsive-release/degradation-controlled-release-from-hydrogels.md"}], "id": "af_deec6766779147c686de7645", "extensions": {"org.autoform": {"not_ready": true}}}
@@ -36,6 +39,8 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/biomaterials-and-transport/tissue-adhesion-and-fracture/sprayable-gastrointestinal-hydrogel-sealant.md"}], "id": "af_d5b0e81281fd44949295672c", "extensions": {"org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/biomaterials-and-transport/tissue-adhesion-and-fracture/tissue-specific-aldehyde-amine-adhesion.md"}], "id": "af_8af816c87cfc4614bd0f1a3a", "extensions": {"org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/biomaterials-and-transport/tissue-adhesion-and-fracture/tough-adhesion-to-wet-tissue.md"}], "id": "af_34cb676d33dc409fa312c90f", "extensions": {"org.autoform": {"not_ready": true}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/food-energy-accounting/README.md"}], "id": "af_b079f65cfe3b783266a7fbd4"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/food-energy-accounting/atwater-general-factors-for-food-energy.md"}], "id": "af_d88ca69be6ebbe696302e67d", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/README.md"}], "id": "af_2dd2fba736324f89a0b1b0d5"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/innate-immune-agonist-engineering/README.md"}], "id": "af_57ba86c3a08e45799aa90a23"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/innate-immune-agonist-engineering/cancer-cell-cgas-restoration.md"}], "id": "af_762f6ff6453c44c38ca132fc", "extensions": {"org.autoform": {"not_ready": true}}}
