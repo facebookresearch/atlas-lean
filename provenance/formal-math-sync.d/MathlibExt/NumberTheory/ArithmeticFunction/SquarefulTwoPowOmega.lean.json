@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/SquarefulTwoPowOmega.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "16d8d7d8b6e674859cc356fc96ed7e644fef1262818c6bcfae02a3585a617025", "rationale": "Moved the coarse zeta factorization from WantedExt/NumberTheory/ArithmeticFunction/SquarefulTwoPowOmegaWanted.lean when the wanted statement was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ArithmeticFunction/SquarefulTwoPowOmegaWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved `squareful_two_pow_omega_LSeries_eq_zeta_quotient_fifteen` from WantedExt/NumberTheory/ArithmeticFunction/SquarefulTwoPowOmegaWanted.lean when proved, with the same names and statements. Prove the fine zeta factorization by extracting its local factors and generalizing the convergence estimate. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

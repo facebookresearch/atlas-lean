@@ -8,7 +8,9 @@ Consequently $\xi \mapsto \mathcal{L}x(\sigma + 2\pi i\xi)$ is bounded by $\|g\|
 
 **Proof.** For $s = \sigma + 2\pi i \xi$, $|e^{-st}| = e^{-\sigma t}$, so $t \mapsto e^{-st} x(t)$ is integrable on $(0, \infty)$ exactly when $g$ is integrable, and $e^{-st} x(t) = e^{-2\pi i \xi t} g(t)$ for $t > 0$, while $g = 0$ on $(-\infty, 0]$. The bound and continuity are those of the Fourier transform of an integrable function.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convergence of the Laplace transform](laplace-convergent.md): absolute convergence of the one-sided transform
 
