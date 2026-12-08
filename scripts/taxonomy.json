@@ -26131,6 +26131,7 @@
   "WantedExt/Biology/YieldOptimizationWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Yield optimization in constraint-based models"},
   "WantedExt/Biology/YuleSecondMomentWanted": {"to": "Biology/phylogenetics", "title": "Combinatorial phylogenetics"},
   "WantedExt/Biology/ZINBWaVEWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
+  "WantedExt/Biology/ZIPFAWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Compositional and microbiome data"},
   "WantedExt/Biology/ZeroRangeChemotaxisWanted": {"to": "Biology/pattern-formation", "title": "Nonlocal taxis and its local limit"},
   "WantedExt/CategoryTheory/BalancedTensorComplexWanted": {"to": "CategoryTheory/homological-algebra/complexes-and-homology", "title": "The balanced tensor complex over an arbitrary ring"},
   "WantedExt/CategoryTheory/FilteredComplexesWanted": {"to": "CategoryTheory/homological-algebra/spectral-sequences", "title": "Filtered complexes"},
