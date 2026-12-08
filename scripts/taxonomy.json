@@ -29614,6 +29614,7 @@
   "WantedExt/Probability/CardyConformalCrossingWanted": {"to": "Probability/percolation", "title": "Conformal invariance of critical planar percolation", "folder": "conformal-invariance-of-percolation"},
   "WantedExt/Probability/CauchySelfNormalizedBoundAIMProbabilityProblem23Wanted": {"to": "Probability/martingales", "title": "Self-normalized bounds for symmetric random walks"},
   "WantedExt/Probability/ConvexSubGaussianComparisonWanted": {"to": "Probability/concentration-inequalities", "title": "Convex comparison under sub-Gaussian tails"},
+  "WantedExt/Probability/CriticalSitePercolationExplorationWanted": {"to": "Probability/percolation", "title": "Conformal invariance of critical planar percolation"},
   "WantedExt/Probability/DirectedConfigurationMeeting": {"to": "Biology/coalescent-theory", "title": "Structured coalescent"},
   "WantedExt/Probability/DirichletProcessWanted": {"to": "Probability/bayesian-statistics", "title": "Dirichlet process"},
   "WantedExt/Probability/DiscreteGaussianFreeFieldWanted": {"to": "Probability/random-fields", "title": "Discrete and continuum Gaussian free field", "folder": "gaussian-free-field"},
