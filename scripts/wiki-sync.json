@@ -194984,6 +194984,7 @@
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.measMatrix": "d8099355cffa5a52",
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.semidefiniteRelaxation_dataConsistency": "c3f9509e30ff0219",
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.xOf": "d9ffded91aea3316",
+"WantedExt.Biology.SteppingStoneEquilibriumWanted.stepping_stone_equilibrium": "6ad484ed71b206cb",
 "WantedExt.Biology.StochasticFoodChainWanted.IsFoodChain": "a98e09b4e6e0c56b",
 "WantedExt.Biology.StochasticFoodChainWanted.OccupationConverges": "28b1a59d69808671",
 "WantedExt.Biology.StochasticFoodChainWanted.TimeAveragePersistent": "2bc205fc26e76d25",
