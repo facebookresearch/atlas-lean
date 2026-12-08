@@ -10,7 +10,6 @@ Lamport one-time signatures, Schnorr identification and Sigma protocols, and zer
 - [Zero-knowledge proof of quadratic residuosity](zero-knowledge-proof-of-quadratic-residuosity/README.md)
 - [Zero-knowledge proofs](zero-knowledge-proofs/README.md)
 - [Sigma Protocols and the Fiat–Shamir Transform](sigma-protocols-and-fiat-shamir/README.md)
-- [Sigma Protocols and Fiat–Shamir](sigma-protocols-and-fiat-shamir-2/README.md)
 - [Post-Quantum Signatures](post-quantum-signatures/README.md)
 - [Post-quantum signatures](post-quantum-signatures-2/README.md)
 - [Protocol analysis](protocol-analysis/README.md)
