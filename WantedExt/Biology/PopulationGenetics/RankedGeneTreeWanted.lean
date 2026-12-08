@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeCost
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankedProbabilityRoot
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -44,15 +45,6 @@ mass and $g_r$ the LCA cutoff for that history on the dated tree with strictly o
 theorem_wanted boundaryMass_pos_iff (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n)
     {r ℓ : ℕ} (hr : r ≤ n - 2) :
     0 < boundaryMass S G r ℓ ↔ ℓ ∈ Icc (minimumLineages S G r) n
-
-/-- For $n\ge2$ leaves the ranked probability is
-$P(G\mid S)=\sum_{\ell=g_{n-2}}^n B_{n-2}(\ell)/H_\ell$ (Theorem 1), where $B$ is the
-mass of the prescribed prefix at the root boundary and $g$ its minimum-lineage cutoff.
-The divisor $H_\ell=\ell!(\ell-1)!/2^{\ell-1}$ counts complete pair-merger histories of
-$\ell$ surviving lineages, not unranked topologies. -/
-theorem_wanted rankedProbability_root (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n) :
-    rankedProbability S G = ∑ ℓ ∈ Icc (minimumLineages S G (n - 2)) n,
-      boundaryMass S G (n - 2) ℓ / (Fintype.card (RankedHistory ℓ) : ℝ)
 
 /-- For a finite epoch $0\le e<n-2$ with populations $P$ and
 duration $t$, suppose $g_{e+1}\le\ell\le n$. Theorem 2 gives the conditioning identity
