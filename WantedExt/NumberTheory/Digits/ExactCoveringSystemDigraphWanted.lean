@@ -29,6 +29,7 @@ public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdOneCo
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryDigitsOneACompleteIff
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentZeroCyclicIff
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryTwoDigitsCompleteIff
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentRelIso
 
 /-!
 # Exact covering system digraphs of degree 2
@@ -52,9 +53,11 @@ theorem `negabinary_digits_one_a_complete_iff` is proved in
 theorem `negabinary_two_digits_complete_iff` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryTwoDigitsCompleteIff`, the
 theorem `ecsd_one_component_iff` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdOneComponentIff`, and the
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdOneComponentIff`, the
 theorem `ecsd_single_component_zero_cyclic_iff` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentZeroCyclicIff`.
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentZeroCyclicIff`, and the
+theorem `ecsd_single_component_relIso` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentRelIso`.
 
 For a representative set `S = {(aᵢ, dᵢ)}` of an exact covering system, the exact
 covering system digraph (ECSD) `G_S` has vertex set `ℤ` and an edge `n → dᵢ n + aᵢ`
@@ -156,23 +159,6 @@ theorem_wanted ecsd_type_three_three_cyclic (a : ℤ) (ha : Even a) (ha3 : a % 3
       ∀ m m' : ℤ, Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m m →
         Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m' m' → m ≡ m' [ZMOD |a - 1|] →
         m ≠ m' → ({m, m'} : Set ℤ) = {lo, hi}
-
-/-- **Single-component degree-2 ECSDs up to isomorphism.** Let $d_1, d_2 \in \{2, -2\}$ and let
-$a_1, a_2$ be integers with $a_1 - a_2$ odd. If the exact covering system digraph
-$G(d_1 n + a_1, d_2 n + a_2)$, with an edge $m \to d_i m + a_i$ for every integer $m$ and
-$i = 1, 2$, has a single component, that is, any two integers are joined by a path in its
-underlying undirected graph, then it is isomorphic as a digraph to $G(2n, -2n + 1)$ or to
-$G(-2n + 1, -2n + a)$ for some integer $a$ with $a = 0$, $a = 2$ or $a \equiv 1 \pmod 3$.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Proposition 2
-(`integers-2026-A107-prop-2`). -/
-theorem_wanted ecsd_single_component_relIso (d₁ d₂ a₁ a₂ : ℤ)
-    (hd₁ : d₁ = 2 ∨ d₁ = -2) (hd₂ : d₂ = 2 ∨ d₂ = -2) (ha : Odd (a₁ - a₂))
-    (h : ∀ m n : ℤ, Relation.EqvGen (ecsdAdj ![d₁, d₂] ![a₁, a₂]) m n) :
-    Nonempty (ecsdAdj ![d₁, d₂] ![a₁, a₂] ≃r ecsdAdj ![2, -2] ![0, 1]) ∨
-      ∃ a : ℤ, (a = 0 ∨ a = 2 ∨ a % 3 = 1) ∧
-        Nonempty (ecsdAdj ![d₁, d₂] ![a₁, a₂] ≃r ecsdAdj ![-2, -2] ![1, a])
 
 end
 
