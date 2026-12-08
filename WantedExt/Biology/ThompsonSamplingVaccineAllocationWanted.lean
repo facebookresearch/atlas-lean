@@ -250,7 +250,15 @@ policy is a Markov kernel with independent Beta draws, greedy sampled allocation
 Bernoulli feedback. Greedy allocation minimizes the sampled objective and preserves the rolling
 caps; success and failure parameters increase only for the corresponding observed outcomes.
 
-Regions are finite, populations and costs positive, and both flow denominators positive.
+The parameters are admissible: at least one region, positive populations and costs, positive total
+outflow and inflow in every region, nonnegative transmission and removal rates, mortality fractions
+in [0, 1], nonnegative flows vanishing outside each region's neighbours, balanced flows p_ij P_i =
+p_ji P_j and proportional outflow ∑_j f_ij = ρ P_i. The efficiency law has values in [0, 1] almost
+surely. The affine-objective and minimization clauses assume a valid compartment state, a
+probability law of the efficiencies with integrable coordinates of means `θ`, and allocations `x`
+and `y` feasible for the given caps and budget. The greedy-allocation, rolling-cap and
+parameter-update clauses assume a valid history (nonnegative allocations, zero outside the
+controlled regions, nonnegative rolling caps), a valid compartment state and a nonnegative budget.
 The source's numerical study takes `q.cost = q.population`.
 The zero-flow case needs a separate turnover convention. Compartment admissibility is an
 explicit input condition, not a claim that arbitrary discrete rates preserve fractions.

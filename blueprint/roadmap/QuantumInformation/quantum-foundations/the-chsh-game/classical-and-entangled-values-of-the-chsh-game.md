@@ -15,12 +15,6 @@ $3\pi/8$ on the pair that needs disagreement, so each pair is won with probabili
 observables the winning probability is $1/2 + \frac18 \langle A_0 B_0 + A_0 B_1 + A_1 B_0 - A_1 B_1 \rangle$, and Tsirelson's inequality
 bounds the expectation by $2\sqrt 2$.
 
-## Expansion
-
-A good expansion adds a page for each pending prerequisite below.
-
-- Proof prerequisite: Tsirelson's inequality: for Hermitian $\pm 1$ observables $A_0, A_1$ and $B_0, B_1$ with each $A_i$ commuting with each $B_j$, every state has CHSH expectation at most $2\sqrt 2$.
-
 ## Depends on
 
 - [Two-player nonlocal games: classical and entangled values](../two-player-nonlocal-games-classical-and-entangled-values.md)
@@ -29,6 +23,7 @@ A good expansion adds a page for each pending prerequisite below.
 ## Proof depends on
 
 - [Classical CHSH bound](chsh-le-three.md)
+- [Tsirelson's inequality for self-adjoint contractions in any state](../states-and-measurements-on-operator-algebras/tsirelson-inequality-for-states.md)
 
 ## Related topics
 
