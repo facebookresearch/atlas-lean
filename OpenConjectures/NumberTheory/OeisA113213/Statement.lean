@@ -40,18 +40,21 @@ public import Mathlib.Order.Filter.Basic
 Source: https://oeis.org/A113213
 Attribution: Thomas Ordowski (2015); sequence: Zak Seidov.
 
-The zero fallback is accompanied by eventual existence in the target.
-The cubic estimate and this definedness condition are separate source facets.
+Thomas Ordowski conjectured that a(n) = O(n³) (OEIS A113213, comment of 20 April 2015). The
+sequence's definition presumes that some m makes 2^n − m and 2^n + m both prime; as `a n` is 0 when
+none does, the target also requires such an m for every large enough n.
 
 -/
 
 @[expose] public section
 namespace OpenConjectures.NumberTheory.OeisA113213
-/-- Search nonnegative prime-pair offsets about a power of two, returning zero on failure. -/
+/-- The least m ≤ 2^n such that 2^n − m and 2^n + m are both prime (OEIS A113213's a(n)), or 0 when
+there is none; no m > 2^n qualifies, since 2^n − m is then 0. -/
 def a (n : ℕ) : ℕ :=
   let s := (List.range (2 ^ n + 1)).filter (fun m => (2 ^ n - m).Prime ∧ (2 ^ n + m).Prime)
   s.headD 0
-/-- Eventual existence and cubic growth of the least prime-pair offset about powers of two. -/
+/-- Ordowski's conjecture (OEIS A113213, 2015): for every large enough n some m makes 2^n − m and
+2^n + m both prime, and the least such m, a(n), is O(n³). -/
 def cubicPrimeGapBound : Prop :=
   (Filter.Eventually (fun n : ℕ => ∃ m, (2 ^ n - m).Prime ∧ (2 ^ n + m).Prime)
     Filter.atTop) ∧
