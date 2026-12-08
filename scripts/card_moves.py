@@ -709,6 +709,8 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
         for old in sorted(chain):
             seen, at, article_id = {old}, *chain[old]
             while at in chain:
+                if kind == "page" and article_id in statements and statements[article_id][1] == at:
+                    break
                 if at in seen:
                     errors.append(f"{MOVES}: the moves of {old} go round")
                     break
