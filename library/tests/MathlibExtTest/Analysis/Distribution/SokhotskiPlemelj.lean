@@ -8,39 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.Analysis.Distribution.SokhotskiPlemeljBoundaryValues
-public import MathlibExt.Analysis.Distribution.CauchyPrincipalValue
-public import MathlibExt.Analysis.Distribution.PlemeljLimitTemperedDistribution
-public import Mathlib.Analysis.Distribution.Support
-public import Mathlib.Basic.Real.Sign
+import MathlibExt.Analysis.Distribution.SokhotskiPlemelj
+
+/-! Check the complete theorem through the proved library. -/
 
 open Filter MeasureTheory Set
 open scoped FourierTransform Real Topology
+open MathlibExt.Analysis.Distribution.PlemeljLimitTemperedDistributionWanted
+open MathlibExt.Analysis.Distribution.SokhotskiPlemeljWanted
 
-namespace MathlibExt.Analysis.Distribution.SokhotskiPlemeljWanted
-
-open CauchyPrincipalValueWanted PlemeljLimitTemperedDistributionWanted
-
-noncomputable section
-
-/-- **Sokhotski–Plemelj identity and one-sided Fourier transforms.** The boundary distributions
-`uPlus = (x + i0)⁻¹` and `uMinus = (x - i0)⁻¹` act on complex-valued Schwartz functions by
-`pv(1/x) ∓ iπδ₀`, where the principal value is the limit of symmetric truncations. Their jump
-is `-2πiδ₀`. For positive `ε`, the Fourier transforms of the regularized kernels are the
-positive and negative half-line densities `-2πi exp(-2πεw)` and `2πi exp(2πεw)`, respectively.
-The boundary transforms are `-2πi H(w)` and `2πi H(-w)`, with exact distributional supports
-`[0, ∞)` and `(-∞, 0]`, and the principal-value transform is `-iπ sign(w)`.
-
-Here `H = 1_(0,∞)`. Half-line densities are specified by their Lebesgue pairings against every
-Schwartz test, so their value at zero does not affect the distributions. Mathlib's Fourier
-transform uses `exp(-2πixw)`, related to the source's `exp(-ixξ)` by `ξ = 2πw`; hence the damping
-contains `2π`. The distribution pairing is bilinear, with `𝓕 u ψ = u (𝓕 ψ)` and no conjugation.
-
-Source: Lars Hörmander, *The Analysis of Linear Partial Differential Operators I: Distribution
-Theory and Fourier Analysis*, 2nd ed., Springer, 2003, Theorem 3.1.11 and Example 7.1.17,
-https://doi.org/10.1007/978-3-642-61497-2. -/
-theorem_wanted sokhotskiPlemelj_and_fourier :
+example :
     ∃ pv : TemperedDistribution ℝ ℂ,
       (∀ φ : SchwartzMap ℝ ℂ,
         pv φ = principalValuePairing φ ∧
@@ -72,8 +49,5 @@ theorem_wanted sokhotskiPlemelj_and_fourier :
               (∫ w in Ioi (0 : ℝ), (Real.exp (-2 * π * ε * w) : ℂ) * ψ w)) ∧
           (∀ ψ : SchwartzMap ℝ ℂ,
             (𝓕 uMinusε) ψ = (2 * (π : ℂ) * Complex.I) *
-              (∫ w in Iio (0 : ℝ), (Real.exp (2 * π * ε * w) : ℂ) * ψ w)))
-
-end
-
-end MathlibExt.Analysis.Distribution.SokhotskiPlemeljWanted
+              (∫ w in Iio (0 : ℝ), (Real.exp (2 * π * ε * w) : ℂ) * ψ w))) :=
+  sokhotskiPlemelj_and_fourier
