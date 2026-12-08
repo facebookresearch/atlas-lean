@@ -67,9 +67,10 @@ theorem baseChange_tmul (k' : Type x) [CommRing k'] [Algebra k k']
 
 variable {W : Type w} [AddCommGroup W] [Module k W]
 
-/-- A representation `ρ` over a field `k` is absolutely irreducible if its
-base change to every field extension `k'` (in the universe `Type uK`) is
-irreducible. -/
+/-- **Absolutely irreducible representation.** Let `k` be a field, `G` a group and `ρ` a
+representation of `G` on a `k`-vector space `W`. Then `ρ` is absolutely irreducible if for every
+field `k'` in the chosen universe `Type uK` and every `k`-algebra structure on `k'`, the base change
+of `ρ` to `k'`, the representation of `G` on `k' ⊗[k] W`, is irreducible. -/
 class IsAbsolutelyIrreducible (ρ : Representation k G W) : Prop where
   absolutelyIrreducible :
     ∀ k' : Type uK, ∀ _ : Field k', ∀ _ : Algebra k k', IsIrreducible (baseChange k' ρ)
