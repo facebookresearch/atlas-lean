@@ -3,3 +3,5 @@
 Transcendental methods for complex algebraic varieties: the complex analytic space of a scheme, GAGA and coherent analytic cohomology, algebraic and holomorphic de Rham cohomology, Hodge structures on the cohomology of smooth proper varieties, limits of variations of Hodge structure and Hodge modules on curves, lattices and periods of K3 surfaces and hyperkähler manifolds, flat bundles and their monodromy, and nonabelian Hodge theory. Complex manifolds as such are under complex and symplectic geometry.
 
 - [Constant coefficients in Deligne lattice coordinates](constant-coefficients-in-deligne-lattice-coordin/README.md)
+- [Kähler manifolds and Hodge decomposition](kahler-hodge-theory/README.md)
+- [Algebraic cycles, Lefschetz theorems, and standard conjectures](algebraic-cycles-and-lefschetz/README.md)
