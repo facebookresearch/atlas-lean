@@ -15,3 +15,4 @@
 - [Resolvent Objective](resolvent-objective.md)
 - [Resolvent Kernel](resolvent-kernel.md)
 - [Resolvent Operator](resolvent-operator.md)
+- [Resolvent Kernel variational](resolvent-kernel-variational.md)
