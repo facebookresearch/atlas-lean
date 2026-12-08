@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PancakeFlippingWanted
+public import CSLibExt.Complexity.NPComplete.PancakeFlippingBinaryStringsDefs
 
 @[expose] public section
 
@@ -54,29 +52,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the strings `s` and `t` (lists of symbols) and the bound `B`. -/
-abbrev PancakeFlippingBinaryStringsInstance := List ℕ × List ℕ × ℕ
-
-/-- Well-formedness of an instance: `s` is a fully binary string (every symbol is `0` or `1`,
-and both occur), `t` is compatible with `s` (a permutation of it), and `B` is positive. -/
-def WellFormed (i : PancakeFlippingBinaryStringsInstance) : Prop :=
-  (∀ a ∈ i.1, a < 2) ∧ 0 ∈ i.1 ∧ 1 ∈ i.1 ∧ i.1.Perm i.2.1 ∧ 0 < i.2.2
-
-/-- Some sequence of at most `B` flips, each of a length `r` with `1 ≤ r ≤ n`, applied in order,
-turns `s` into `t`. -/
-def PancakeFlippingBinaryStringsFeasible (i : PancakeFlippingBinaryStringsInstance) : Prop :=
-  ∃ rs : List ℕ, rs.length ≤ i.2.2 ∧ (∀ r ∈ rs, 1 ≤ r ∧ r ≤ i.1.length) ∧
-    rs.foldl (fun x r => PancakeFlipping.flip r x) i.1 = i.2.1
-
-open Classical in
-/-- PREFIX REVERSAL DISTANCE FOR BINARY STRINGS as a decision problem over bitstrings. -/
-noncomputable def pancakeFlippingBinaryStringsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PancakeFlippingBinaryStringsInstance) x with
-  | some i => decide (WellFormed i ∧ PancakeFlippingBinaryStringsFeasible i)
-  | none => false
 
 /-- **PREFIX REVERSAL DISTANCE FOR BINARY STRINGS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

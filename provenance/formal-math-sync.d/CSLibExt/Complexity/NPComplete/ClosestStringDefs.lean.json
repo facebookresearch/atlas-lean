@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/ClosestStringDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f5b41dcb29b2d4f57950981354d467aec66aee2074fbcf39ec3ee28b73de7c51", "rationale": "Moved `ClosestStringInstance`, `WellFormed`, `ClosestStringFeasible`, `closestStringDec` from WantedExt/Complexity/NPComplete/ClosestStringWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}

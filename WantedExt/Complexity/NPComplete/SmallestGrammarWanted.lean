@@ -21,10 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Computability.ContextFreeGrammar
+public import CSLibExt.Complexity.NPComplete.SmallestGrammarDefs
 
 @[expose] public section
 
@@ -61,26 +58,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the string `w` and the bound `K`. -/
-abbrev SmallestGrammarInstance := List ℕ × ℕ
-
-/-- The size of a grammar: the total number of symbols on the right sides of all its rules. -/
-def grammarSize (g : ContextFreeGrammar ℕ) : ℕ :=
-  ∑ r ∈ g.rules, r.output.length
-
-/-- Some context-free grammar of size at most `K` generates exactly the string `w`. -/
-def SmallestGrammarFeasible (i : SmallestGrammarInstance) : Prop :=
-  ∃ g : ContextFreeGrammar ℕ, g.language = {i.1} ∧ grammarSize g ≤ i.2
-
-open Classical in
-/-- SMALLEST GRAMMAR as a decision problem over bitstrings. -/
-noncomputable def smallestGrammarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SmallestGrammarInstance) x with
-  | some i => decide (SmallestGrammarFeasible i)
-  | none => false
 
 /-- **SMALLEST GRAMMAR belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

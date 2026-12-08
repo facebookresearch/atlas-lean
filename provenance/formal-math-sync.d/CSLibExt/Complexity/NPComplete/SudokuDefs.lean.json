@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/SudokuDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "34c6182bcf2ea7041722e055a3b646d8587f7b39989cff1976ab7b8d79032f8f", "rationale": "Moved `SudokuInstance`, `WellFormed`, `SudokuFeasible`, `sudokuDec` from WantedExt/Complexity/NPComplete/SudokuWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}

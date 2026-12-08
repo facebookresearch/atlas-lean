@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.LatinSquareCompletionWanted
+public import CSLibExt.Complexity.NPComplete.SymmetricLatinSquareCompletionDefs
 
 @[expose] public section
 
@@ -57,39 +55,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The entry in row `r`, column `c` of an array of rows (`0` outside the array). -/
-def entry (M : List (List ℕ)) (r c : ℕ) : ℕ := (M.getD r []).getD c 0
-
-/-- Well-formedness of an instance: a well-formed LATIN SQUARE COMPLETION instance (`n > 0`, an
-`n × n` array with entries at most `n`) that is symmetric and has no filled symbol twice in a row.
--/
-def WellFormed (i : LatinSquareCompletionInstance) : Prop :=
-  LatinSquareCompletion.WellFormed i ∧
-    (∀ r < i.1, ∀ c < i.1, entry i.2 r c = entry i.2 c r) ∧
-    ∀ r < i.1, ∀ c < i.1, ∀ c' < i.1, c ≠ c' → entry i.2 r c ≠ 0 →
-      entry i.2 r c ≠ entry i.2 r c'
-
-/-- A completion as in `LatinSquareCompletion.LatinSquareCompletionFeasible` (every row and
-column a permutation of `1, …, n`, agreeing with the filled cells) that is also symmetric. -/
-def SymmetricLatinSquareCompletionFeasible (i : LatinSquareCompletionInstance) : Prop :=
-  ∃ completion : List (List ℕ), completion.length = i.1 ∧
-    (∀ row ∈ completion, row.length = i.1) ∧
-    (∀ r < i.1, ∀ c < i.1, (i.2.getD r []).getD c 0 = 0 ∨
-      (i.2.getD r []).getD c 0 = (completion.getD r []).getD c 0) ∧
-    (∀ r < i.1, (completion.getD r []).Perm ((List.range i.1).map (· + 1))) ∧
-    (∀ c < i.1, ((List.range i.1).map
-      (fun r => (completion.getD r []).getD c 0)).Perm ((List.range i.1).map (· + 1))) ∧
-    ∀ r < i.1, ∀ c < i.1, entry completion r c = entry completion c r
-
-open Classical in
-/-- SYMMETRIC LATIN SQUARE COMPLETION as a decision problem over bitstrings. -/
-noncomputable def symmetricLatinSquareCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := LatinSquareCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ SymmetricLatinSquareCompletionFeasible i)
-  | none => false
 
 /-- **SYMMETRIC LATIN SQUARE COMPLETION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

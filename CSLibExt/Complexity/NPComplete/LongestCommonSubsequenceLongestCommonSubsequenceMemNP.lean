@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Computability.BinaryNatEncoding
+public import CSLibExt.Complexity.NPComplete.LongestCommonSubsequenceDefs
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 import CSLibExt.Computability.Complexity.FramedCNF.Block
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -25,8 +25,9 @@ import Mathlib.Tactic.Linarith
 /-!
 # LONGEST COMMON SUBSEQUENCE belongs to NP
 
-This module defines longest-common-subsequence instances, feasibility, and the decision problem
-under the canonical bitstring encoding, and proves membership in `Cslib.Complexity.NP`.
+This module proves that the LONGEST COMMON SUBSEQUENCE decision problem, defined with its
+instances and feasibility in `CSLibExt.Complexity.NPComplete.LongestCommonSubsequenceDefs` under
+the canonical bitstring encoding, belongs to `Cslib.Complexity.NP`.
 Undecodable inputs are rejected. For a nonempty collection, a certificate is a common subsequence
 of length exactly `K`, bounded by the raw input length. Empty collections use an empty certificate
 and are accepted regardless of the length check.
@@ -44,31 +45,6 @@ SUBSEQUENCE; D. Maier, "The complexity of some problems on subsequences and supe
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.LongestCommonSubsequence
-
-/-- **Longest-common-subsequence instances.** A longest-common-subsequence instance is a pair
-$(R, K)$ of a finite list $R$ of binary strings (finite lists of booleans) and a natural number
-$K$. -/
-abbrev LongestCommonSubsequenceInstance := List (List Bool) × ℕ
-
-/-- **Feasible longest-common-subsequence instances.** A longest-common-subsequence instance
-$(R, K)$ is feasible when there is a binary string $w$ of length at least $K$ that is a
-subsequence of every string in $R$, that is, $w$ is obtained from each string in $R$ by deleting
-some of its entries. -/
-def LongestCommonSubsequenceFeasible
-    (i : LongestCommonSubsequenceInstance) : Prop :=
-  ∃ common : List Bool, i.2 ≤ common.length ∧ ∀ s ∈ i.1, common.Sublist s
-
-open Classical in
-/-- **The LONGEST COMMON SUBSEQUENCE decision problem.** LONGEST COMMON SUBSEQUENCE is the
-decision problem that accepts a bitstring $x$ exactly when $x$ decodes, under the canonical
-bitstring encoding, to a feasible longest-common-subsequence instance. Bitstrings that do not
-decode are rejected. -/
-noncomputable def longestCommonSubsequenceDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := LongestCommonSubsequenceInstance) x with
-  | some i => decide (LongestCommonSubsequenceFeasible i)
-  | none => false
 
 private theorem decoded_strings_member_length_le (x : List Bool) (strings : List (List Bool))
     (h : MetaMathlibExt.BitstringEncoding.bitDecode x = some strings)

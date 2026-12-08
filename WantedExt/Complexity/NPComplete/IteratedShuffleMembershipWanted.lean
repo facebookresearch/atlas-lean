@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ShuffleOfSeveralStringsWanted
+public import CSLibExt.Complexity.NPComplete.IteratedShuffleMembershipDefs
 
 @[expose] public section
 
@@ -58,26 +56,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the string `w` and the string `u`. -/
-abbrev IteratedShuffleMembershipInstance := List ℕ × List ℕ
-
-/-- Well-formedness of an instance: both strings are over the alphabet `{0, 1, 2}`. -/
-def WellFormed (i : IteratedShuffleMembershipInstance) : Prop :=
-  (∀ a ∈ i.1, a < 3) ∧ ∀ a ∈ i.2, a < 3
-
-/-- `w` is in the iterated shuffle of `u`: it is a shuffle of `m` copies of `u` for some `m`. -/
-def IteratedShuffleMembershipFeasible (i : IteratedShuffleMembershipInstance) : Prop :=
-  ∃ m : ℕ, i.1 ∈ shuffleAll (List.replicate m i.2)
-
-open Classical in
-/-- ITERATED SHUFFLE MEMBERSHIP as a decision problem over bitstrings. -/
-noncomputable def iteratedShuffleMembershipDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IteratedShuffleMembershipInstance) x with
-  | some i => decide (WellFormed i ∧ IteratedShuffleMembershipFeasible i)
-  | none => false
 
 /-- **ITERATED SHUFFLE MEMBERSHIP belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

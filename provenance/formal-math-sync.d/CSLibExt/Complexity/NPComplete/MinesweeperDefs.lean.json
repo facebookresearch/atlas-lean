@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/MinesweeperDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fdef030f6522cbeb55bb1809d3700a5809962a09fe7eb61e01d16ca429c67e4c", "rationale": "Moved `MinesweeperInstance`, `WellFormed`, `MinesweeperFeasible`, `minesweeperDec` from WantedExt/Complexity/NPComplete/MinesweeperWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}

@@ -19,11 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import WantedExt.Complexity.NPComplete.MinimumErrorCorrectionWanted
+public import CSLibExt.Complexity.NPComplete.MinimumFragmentRemovalDefs
 
 @[expose] public section
 
@@ -61,37 +57,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Rows `X` and `Y` conflict at column `k`: one has value `A` (`0`) and the other value `B`
-(`1`) there. -/
-def ConflictAt (X Y : List ℕ) (k : ℕ) : Prop :=
-  (X.getD k 2 = 0 ∧ Y.getD k 2 = 1) ∨ (X.getD k 2 = 1 ∧ Y.getD k 2 = 0)
-
-/-- The fragment conflict graph `G_F(M)`: the fragments (row positions), two of them adjacent
-when they conflict at some SNP (column). -/
-def fragmentConflictGraph (i : MinimumErrorCorrectionInstance) :
-    SimpleGraph (Fin i.2.1.length) :=
-  SimpleGraph.fromRel fun a b => ∃ k : Fin i.1, ConflictAt (i.2.1.get a) (i.2.1.get b) k
-
-/-- Well-formedness of an instance: every row has length `m` and entries in `{0, 1, 2}` (that of
-MINIMUM ERROR CORRECTION). -/
-def WellFormed (i : MinimumErrorCorrectionInstance) : Prop :=
-  MinimumErrorCorrection.WellFormed i
-
-/-- Removing some set `R` of at most `K` fragments leaves a feasible matrix: the conflict graph
-induced on the remaining fragments is bipartite. -/
-def MinimumFragmentRemovalFeasible (i : MinimumErrorCorrectionInstance) : Prop :=
-  ∃ R : Finset (Fin i.2.1.length), R.card ≤ i.2.2 ∧
-    ((fragmentConflictGraph i).induce ((↑R : Set (Fin i.2.1.length))ᶜ)).IsBipartite
-
-open Classical in
-/-- MINIMUM FRAGMENT REMOVAL as a decision problem over bitstrings. -/
-noncomputable def minimumFragmentRemovalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumErrorCorrectionInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumFragmentRemovalFeasible i)
-  | none => false
 
 /-- **MINIMUM FRAGMENT REMOVAL belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
