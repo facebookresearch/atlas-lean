@@ -12,7 +12,7 @@ This is the area of the common intersection of **all** disks, not a sum of pairw
 ## Depends on
 
 - [Endpoint contractions of labeled centers](endpoint-contractions-of-labeled-centers.md).
-- [Euclidean volume](../../../not-yet-classified/symmetric-mahler-volume-bound/euclidean-volume.md) in dimension two.
+- [Euclidean volume](../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md) in dimension two.
 
 ## Proof depends on
 

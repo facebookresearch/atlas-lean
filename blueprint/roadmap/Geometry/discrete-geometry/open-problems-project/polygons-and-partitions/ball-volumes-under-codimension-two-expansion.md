@@ -18,7 +18,7 @@ The motion may leave the subspace; the endpoint volumes do not use the ambient d
 ## Depends on
 
 - [Endpoint contractions of labeled centers](endpoint-contractions-of-labeled-centers.md), for the pairwise distance comparison, and its strengthened version along a piecewise-analytic path.
-- [Euclidean volume](../../../not-yet-classified/symmetric-mahler-volume-bound/euclidean-volume.md) in the original dimension.
+- [Euclidean volume](../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md) in the original dimension.
 
 ## Proof depends on
 

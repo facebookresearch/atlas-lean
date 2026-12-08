@@ -38,7 +38,7 @@ preserves every camera bearing measurement identically. Differentiating the free
 
 ## Background
 
-- [Characterization of essential matrices by their singular values](../../../Geometry/euclidean-geometry/multiple-view-geometry/essential-matrix-singular-value-characterization.md) and [An essential matrix determines four relative poses](../../../Geometry/euclidean-geometry/multiple-view-geometry/four-relative-poses-from-an-essential-matrix.md): pure visual relative pose up to scale.
+- [Characterization of essential matrices by their singular values](../../../Geometry/affine-and-projective-geometry/multiple-view-geometry/essential-matrix-singular-value-characterization.md) and [An essential matrix determines four relative poses](../../../Geometry/affine-and-projective-geometry/multiple-view-geometry/four-relative-poses-from-an-essential-matrix.md): pure visual relative pose up to scale.
 
 ## Sources
 

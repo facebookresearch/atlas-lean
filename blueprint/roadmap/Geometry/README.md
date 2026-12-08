@@ -21,8 +21,8 @@ sphere packings in $\mathbb{R}^3$ is $\pi/\sqrt{18}$, and covering problems such
 [Hadwiger's covering problem](packings-and-coverings/hadwiger-covering-and-illumination-problem/README.md), with every
 convex body in $\mathbb{R}^3$ covered by $14$ translates of its interior. [Convex geometry](convex-geometry/README.md)
 includes the
-[Brunn–Minkowski and Prékopa–Leindler inequalities](convex-geometry/brunn-minkowski-and-pr-kopa-leindler-inequalitie/README.md)
-and [Hadwiger's theorem](convex-geometry/hadwiger-s-theorem-on-valuations/README.md) that the continuous
+[Brunn–Minkowski and Prékopa–Leindler inequalities](convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/README.md)
+and [Hadwiger's theorem](convex-geometry/convex-bodies/hadwiger-s-theorem-on-valuations/README.md) that the continuous
 isometry-invariant valuations on convex bodies in $\mathbb{R}^n$ form a space of dimension $n + 1$.
 
 [Euclidean geometry](euclidean-geometry/README.md) runs from
@@ -43,6 +43,7 @@ is unknotted.
 
 - [Affine and projective geometry](affine-and-projective-geometry/README.md)
 - [Euclidean geometry](euclidean-geometry/README.md)
+- [Polygon geometry](polygon-geometry/README.md)
 - [Convex geometry](convex-geometry/README.md)
 - [Packings and coverings](packings-and-coverings/README.md)
 - [Discrete geometry](discrete-geometry/README.md)

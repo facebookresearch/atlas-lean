@@ -32,7 +32,7 @@ The non-overlap constraints alone make the feasible set of $\pi$ an interval-pac
 
 ## Proof depends on
 
-- [Totally unimodular systems have integral vertices](../../../../Geometry/convex-geometry/total-dual-integrality/totally-unimodular-systems-have-integral-vertices.md)
+- [Totally unimodular systems have integral vertices](../../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/totally-unimodular-systems-have-integral-vertices.md)
 
 ## Sources
 

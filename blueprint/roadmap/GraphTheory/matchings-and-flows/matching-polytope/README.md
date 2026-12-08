@@ -58,7 +58,7 @@ For a finite graph $G = (V, E)$, the matching polytope is the convex hull in $\m
 ## Related topics
 
 - [Kőnig's theorem](../k-nig-s-theorem/README.md): the bipartite case, where the degree constraints already describe the matching polytope.
-- [Total dual integrality](../../../Geometry/convex-geometry/total-dual-integrality/README.md): Edmonds' system is totally dual integral (Cunningham–Marsh), so its integrality also follows from the Edmonds–Giles theorem.
+- [Total dual integrality](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/README.md): Edmonds' system is totally dual integral (Cunningham–Marsh), so its integrality also follows from the Edmonds–Giles theorem.
 - [Ellipsoid method](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/README.md): with a polynomial separation routine for the odd-set constraints, it optimises over the matching polytope in polynomial time.
 - [Exponential deficit bound for perfect-matching entropy](perfect-matching-entropy-exponential-deficit.md)
 - [Pointwise upper and lower bounds for matching entropy](pointwise-perfect-matching-entropy-bounds.md)
