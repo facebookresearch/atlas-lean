@@ -1,16 +1,16 @@
 # Oracle inequality for Goldenshluger–Lepski Poisson intensity estimation
 
-**Setting.** For some $T_{\max} > 0$, $n$ i.i.d. Poisson processes with intensity $\lambda \in L^1\cap L^\infty$ that vanishes almost everywhere outside $[0, T_{\max}]$ are observed on $[0, T_{\max}]$ and superposed into $N^{a,n}$. For a kernel $K$ and bandwidth $h$, $K_h = h^{-1}K(\cdot/h)$ and $\hat\lambda^{K_h}_n(x) = \frac1n\sum_{T\in N^{a,n}}K_h(x - T)$.
+**Setting.** Let $T_{\max} > 0$ and $n \ge 1$. $n$ i.i.d. Poisson processes on $[0, T_{\max}]$ with a nonnegative intensity $\lambda \in L^1\cap L^\infty$ that vanishes almost everywhere outside $[0, T_{\max}]$ are observed and superposed into $N^{a,n}$. For a measurable kernel $K \in L^1 \cap L^2$ with $\int K = 1$ and a bandwidth $h$, $K_h = h^{-1}K(\cdot/h)$ and $\hat\lambda^{K_h}_n(x) = \frac1n\sum_{T\in N^{a,n}}K_h(x - T)$.
 
 **Estimator.** For bandwidths $h, h'$ in a finite set $\mathcal H$ let $\hat\lambda^{h,h'}_n = K_h\star\hat\lambda^{K_{h'}}_n$, fix $\eta > 0$, write $\mathrm{pen}(h) = \frac{(1+\eta)(1+\|K\|_1)\|K\|_2\sqrt{N^{a,n}([0,T_{\max}])}}{n\sqrt h}$, and set
 
 $$A(h) = \sup_{h'\in\mathcal H}\big\{\|\hat\lambda^{h,h'}_n - \hat\lambda^{K_{h'}}_n\|_2 - \mathrm{pen}(h')\big\}_+, \qquad \hat h = \arg\min_{h\in\mathcal H}\{A(h) + \mathrm{pen}(h)\}, \qquad \hat\lambda^{GL}_n = \hat\lambda^{K_{\hat h}}_n.$$
 
-**Theorem.** If $\mathcal H \subset \{D^{-1} : D = 1,\dots,D_{\max}\}$ with $D_{\max} = \delta n$ and $\|\lambda\|_\infty < \infty$, then
+**Theorem.** If $\mathcal H$ is a nonempty subset of $\{D^{-1} : D = 1,\dots,D_{\max}\}$ with $D_{\max} = \lfloor\delta n\rfloor$, $\delta > 0$, and $\|\lambda\|_\infty < \infty$, then a measurable choice of $\hat h$ exists, and every measurable choice satisfies
 
 $$E\|\hat\lambda^{GL}_n - \lambda\|_2^2 \le C_1\inf_{h\in\mathcal H}\Big\{\|K_h\star\lambda - \lambda\|_2^2 + \frac{\|\lambda\|_1}{nh}\|K\|_2^2\Big\} + C_2\,n^{-1},$$
 
-with $C_1$ depending on $\|K\|_1, \eta$ and $C_2$ on $\delta, \eta, \|K\|_1, \|K\|_2, \|\lambda\|_1, \|\lambda\|_\infty$. In particular, for $\mathcal H = \{1/D : 1 \le D \le \lfloor \delta n \rfloor\}$ and a kernel $K$ of order at least $r$, if the $r$-th derivative of $\lambda$ is in $L^2$, the estimator attains the rate $n^{-2r/(2r+1)}$ without knowing $r$.
+with positive constants $C_1$ depending only on $\|K\|_1, \eta$ and $C_2$ only on $\delta, \eta, \|K\|_1, \|K\|_2, \|\lambda\|_1, \|\lambda\|_\infty$. In particular, for $\mathcal H = \{1/D : 1 \le D \le \lfloor \delta n \rfloor\}$ and a kernel $K$ of order at least $r$, if the $r$-th derivative of $\lambda$ is in $L^2$, the estimator attains the rate $n^{-2r/(2r+1)}$ without knowing $r$.
 
 ## Remarks
 
