@@ -29,13 +29,13 @@ Write `I₀ ν` for the source integral in direction `ν`. If `S t = a + b * t` 
 `I 0 = a + b * μ = S μ`, and `I₀ ν = a + b * ν = S ν` for every `0 < ν ≤ 1`. The emergent flux
 `F = 2 * π * ∫ ν in 0..1, I₀ ν * ν` equals both `π * (a + 2 * b / 3)` and `π * S (2 / 3)`.
 When `a + b ≠ 0`, the limb-darkening quotient is `I₀ ν / I₀ 1 = (a + b * ν) / (a + b)`.
-The intensity and flux relations are exact for linear sources; the intensity relation is only
-an approximation for other source functions.
+The evaluations at optical depths `μ` and `2 / 3` assume that the source is affine.
 
 Sources: S. Srinivasan, *Stellar Atmospheres*, lecture notes, Instituto de Radioastronomía y
 Astrofísica, Universidad Nacional Autónoma de México (2020),
 [Lecture 05](https://www.irya.unam.mx/gente/s.srinivasan/Teaching/Stellar_Atmospheres2020/Lecture05.pdf),
-slide “Emergent intensity from atmosphere”, and
+slide “Emergent intensity from atmosphere” (slide 12, intensity relation in the gray Eddington
+atmosphere), and
 [Lecture 10](https://www.irya.unam.mx/gente/s.srinivasan/Teaching/Stellar_Atmospheres2020/Lecture10.pdf),
 the flux relation and Eddington–Milne model. The quotient follows by dividing the intensity
 relation by its value at `ν = 1`; neither lecture states it in this form. -/
