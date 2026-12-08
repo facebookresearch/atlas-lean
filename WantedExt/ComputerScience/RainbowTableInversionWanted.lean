@@ -26,15 +26,13 @@ Applied Cryptography", version 0.6, 2023, Section 18.7).
 
 * `rainbowSuffix`: the online suffix chain rebuilt from column `j`.
 
-The definitions `rainbowChain`, `rainbowChainCounted`, `rainbowEndpoint`,
-`rainbowTableList`, `rainbowSuffixCounted`, `rainbowRegenCounted`, `rainbowCovered`,
-`RainbowSearchResult`, `rainbowSearch` and `rainbowPrecomputeEvals` are defined in
+`rainbowChain`, `rainbowChainCounted`, `rainbowEndpoint`, `rainbowTableList`,
+`rainbowSuffixCounted`, `rainbowRegenCounted`, `rainbowCovered`, `RainbowSearchResult`,
+`rainbowSearch` and `rainbowPrecomputeEvals` are defined in
 `MathlibExt.ComputerScience.RainbowTableInversion`, and `rainbowTableInversion` is proved
 there.
 
 A Hellman table is the case of a single reduction function per table (`R` constant).
-During precomputation a chain whose endpoint duplicates a stored one is discarded, which
-is the `Function.Injective` hypothesis on the stored endpoints.
 -/
 
 @[expose] public section
