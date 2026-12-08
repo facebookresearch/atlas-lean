@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/CatalanWordsCapacityCatalanMaxEndCapacityDistGenFun.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "398a3ebc6c845a4c329c661b236c6d4439d9d38a82c61acf44a513f9e2b16530", "rationale": "Moved `dilateInvertSeries` from WantedExt/Combinatorics/Enumerative/CatalanWordsCapacityWanted.lean when `catalanMaxEndCapacityDist_genFun` was proved, preserving their names, definitions and statements."}
+  ]
+}
