@@ -16,10 +16,10 @@ locally unstable to composition fluctuations. For $\Omega>0$ the condition $\Ome
 
 See also these pages on the regular-solution free energy:
 
-- [the second derivative of the free energy](deriv-deriv-free-energy.md) and [its value at half filling](deriv-chem-pot-half.md), which state the formula for $g''$ on $(0,1)$ and $g''(\tfrac12) = 4k_BT - 2\Omega$, for all real parameters;
-- [strict convexity of the free energy](strict-convex-on-free-energy-icc.md) and [strict increase of the chemical potential](strict-mono-on-chem-pot.md), which state that for $k_BT > 0$ condition (i) makes $g$ strictly convex on $[0,1]$ and $\mu$ strictly increasing on $(0,1)$, the threshold $\Omega = 2k_BT$ included;
-- [negative curvature near half filling](curvature-neg-near-half.md) and [loss of convexity above the threshold](not-convex-on-free-energy-of-supercritic.md), which state that for $\Omega > 2k_BT$, $g'' < 0$ on a neighbourhood of $\tfrac12$ and the free energy is not convex on any open subinterval of $(0,1)$ containing $\tfrac12$;
-- [the threshold as a critical temperature](threshold-iff-critical-temperature-le.md), which states that for $k_B > 0$ the condition $\Omega \le 2k_BT$ is equivalent to $T \ge \Omega/(2k_B)$, for every real $\Omega$ and $T$.
+- [the second derivative of the free energy](regular-solution-of-a-homogeneous-intercalation/deriv-deriv-free-energy.md) and [its value at half filling](regular-solution-of-a-homogeneous-intercalation/deriv-chem-pot-half.md), which state the formula for $g''$ on $(0,1)$ and $g''(\tfrac12) = 4k_BT - 2\Omega$, for all real parameters;
+- [strict convexity of the free energy](regular-solution-of-a-homogeneous-intercalation/strict-convex-on-free-energy-icc.md) and [strict increase of the chemical potential](regular-solution-of-a-homogeneous-intercalation/strict-mono-on-chem-pot.md), which state that for $k_BT > 0$ condition (i) makes $g$ strictly convex on $[0,1]$ and $\mu$ strictly increasing on $(0,1)$, the threshold $\Omega = 2k_BT$ included;
+- [negative curvature near half filling](regular-solution-of-a-homogeneous-intercalation/curvature-neg-near-half.md) and [loss of convexity above the threshold](regular-solution-of-a-homogeneous-intercalation/not-convex-on-free-energy-of-supercritic.md), which state that for $\Omega > 2k_BT$, $g'' < 0$ on a neighbourhood of $\tfrac12$ and the free energy is not convex on any open subinterval of $(0,1)$ containing $\tfrac12$;
+- [the threshold as a critical temperature](regular-solution-of-a-homogeneous-intercalation/threshold-iff-critical-temperature-le.md), which states that for $k_B > 0$ the condition $\Omega \le 2k_BT$ is equivalent to $T \ge \Omega/(2k_B)$, for every real $\Omega$ and $T$.
 
 ## Context
 

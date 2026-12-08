@@ -7,6 +7,8 @@ Linear stability theory studies $y' = \lambda y$. For a nonlinear system $y' = f
 - [Witness to failure of dissipativity](not-is-dissipative-system-iff.md)
 - [One-sided Lipschitz condition](one-sided-lipschitz-condition.md)
 - [Solutions of a dissipative system are contractive](dissipative-systems-have-contractive-solutions.md)
+- [Is One Leg Step](is-one-leg-step-2.md)
+- [Is One Leg Step iff](is-one-leg-step-iff.md)
 - [One-leg twin of a linear multistep method](one-leg-twin.md)
 - [Solutions of the one-leg twin give solutions of the multistep method](one-leg-twin-solutions-give-multistep-solutions.md)
 - [G-stability](g-stability.md)
