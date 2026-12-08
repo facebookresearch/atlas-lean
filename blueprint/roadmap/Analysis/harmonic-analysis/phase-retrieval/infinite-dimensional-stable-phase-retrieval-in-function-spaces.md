@@ -10,8 +10,6 @@ $$
 \inf_{|\alpha| = 1} \|f - \alpha g\|_{L^p([0, 1])} \le C\,\bigl\| |f| - |g| \bigr\|_{L^p([0, 1])}.
 $$
 
-In particular, for $1 \le p < \infty$, any closed subspace $E \subset L^p([0, 1], \mathbb{R})$ of real-valued functions on which the $L^p$ and $L^q$ norms are equivalent for some $q > p$ (such as the closed span of Rademacher functions or a $\Lambda(q)$-set of characters on $\mathbb{T}$) cannot contain almost-disjoint pairs and therefore admits stable phase retrieval (and even complex stable phase retrieval under appropriate $\Lambda(4)$ / Sidon-type constructions).
-
 2. **Obstruction for $\ell^p$ and localized frames.** By contrast, no infinite-dimensional subspace of $c_0$ or $\ell^p(\mathbb{N})$ ($1 \le p < \infty$) can perform stable phase retrieval (since every infinite-dimensional subspace of $\ell^p(\mathbb{N})$ contains normalized block bases with arbitrarily small overlap), matching the universal instability of countable Hilbert-space frames.
 
 ## Expansion
