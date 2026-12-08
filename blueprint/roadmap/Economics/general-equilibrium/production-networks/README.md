@@ -1,0 +1,25 @@
+# Production networks
+
+Input–output economies and the propagation of sectoral shocks through the network of intermediate inputs: aggregate fluctuations, macroeconomic tail risks, endogenous supplier choice with the growth it sustains and the degree distributions it produces, entry and cascades of firm shutdowns, and the direction of technical change.
+
+- [Network origins of aggregate fluctuations](network-origins-of-aggregate-fluctuations/README.md)
+- [Beyond Hulten's theorem](beyond-hulten-s-theorem/README.md)
+- [Productivity and misallocation](productivity-and-misallocation/README.md)
+- [Misallocation extensions and examples](misallocation-extensions-and-examples/README.md)
+- [Cascading failures in production networks](cascading-failures-in-production-networks/README.md)
+- [Distortions in production networks](distortions-in-production-networks/README.md)
+- [Industrial policies in production networks](industrial-policies-in-production-networks/README.md)
+- [Granular origins of aggregate fluctuations](granular-origins-of-aggregate-fluctuations/README.md)
+- [Supply network formation and fragility](supply-network-formation-and-fragility/README.md)
+- [Macroeconomic tail risks](macroeconomic-tail-risks/README.md)
+- [Endogenous production networks](endogenous-production-networks/README.md)
+- [Efficiency of endogenous production networks](efficiency-of-endogenous-production-networks/README.md)
+- [Growth with endogenous production networks](growth-with-endogenous-production-networks/README.md)
+- [Degrees of endogenous production networks](degrees-of-endogenous-production-networks/README.md)
+- [Discontinuous effects in endogenous production networks](discontinuous-effects-in-endogenous-production-networks/README.md)
+- [Equilibrium bias of technology](equilibrium-bias-of-technology/README.md)
+- [Production networks with entry](production-networks-with-entry/README.md)
+- [Input–output architecture](input-output-architecture/README.md)
+- [Supply chain disruptions](supply-chain-disruptions/README.md)
+- [Tail risk in production networks](tail-risk-in-production-networks/README.md)
+- [Production networks under uncertainty](production-networks-under-uncertainty/README.md)

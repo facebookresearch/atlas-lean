@@ -19,19 +19,24 @@
 - [One step of the PC adjacency phase](pc-step.md)
 - [Ordered pairs of nodes](pc-pairs.md)
 - [One round of the PC adjacency phase](pc-round.md)
+- [The population PC adjacency phase](pc-adjacency.md)
 
 ## Graph lemmas and faithfulness
 
+- [Markov oracle](markov-oracle.md)
+- [Adjacency-faithfulness](adjacency-faithful.md)
+- [Faithfulness](faithful.md)
 - [Adjacent nodes are never d-separated](not-d-separated-of-adj.md)
 - [Faithful laws give Markov oracles](markov-oracle-2.md)
 - [Faithful laws give adjacency-faithful oracles](adjacency-faithful-2.md)
 
 ## Skeleton recovery and separating sets
 
+- [Skeleton recovery for an abstract oracle](pc-adjacency-skeleton-eq.md)
 - [Separating sets recorded by the PC adjacency phase](pc-adjacency-sepset.md)
 - [Separating sets are stored symmetrically](pc-adjacency-sepset-symm.md)
 - [For a symmetric oracle recorded sets separate both orders](pc-adjacency-sepset-of-symmetric.md)
-- [The PC adjacency phase reads only ordered queries](pc-adjacency-congr.md)
+- [Agreement on ordered queries gives the same PC adjacency result](pc-adjacency-congr.md)
 
 ## The d-separation and law oracles
 
@@ -46,8 +51,8 @@
 ## The unfaithful XOR collider
 
 - [XOR collider network](xor-net.md)
-- [Answer table of the XOR law](xor-table.md)
-- [The XOR collider has the edge from the first root to the child](xor-net-adj-zero-two.md)
+- [The empty-conditioning-set oracle on three nodes](xor-table.md)
+- [Adjacency of nodes 0 and 2 in the XOR collider](xor-net-adj-zero-two.md)
 - [The PC adjacency phase deletes every edge on the XOR table](pc-adjacency-xor-table-skeleton-adj.md)
 - [Separating sets on the XOR answer table are empty](pc-adjacency-xor-table-sepset.md)
 - [Joint law of the XOR collider](xor-net-joint-apply.md)
@@ -57,9 +62,4 @@
 - [The XOR law is not adjacency-faithful](xor-net-not-adjacency-faithful.md)
 - [The XOR law is not faithful](xor-net-not-faithful.md)
 - [Unfaithful-law counterexample](pc-adjacency-xor-net-misses-edge.md)
-- [Markov oracle](markov-oracle.md)
-- [Adjacency-faithfulness](adjacency-faithful.md)
-- [Faithfulness](faithful.md)
-- [The population PC adjacency phase](pc-adjacency.md)
-- [Skeleton recovery for an abstract oracle](pc-adjacency-skeleton-eq.md)
 - [PC adjacency phase fails on the XOR collider](pc-adjacency-xor-net-ne-skeleton.md)
