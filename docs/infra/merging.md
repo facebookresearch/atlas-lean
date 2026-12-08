@@ -20,9 +20,9 @@ middle of the queue only when it is known to be bad. After a bump, check PRs
 again before you queue them. [Merging in detail](merging.md)
 gives what preflight checks and the rest.
 
-Until a maintainer ends the pause, Codex's review is not required;
-[Codex review paused](#codex-review-paused) says
-what stands in.
+Codex review is retired: no pull request needs it.
+[Codex review retired](#codex-review-retired) says which approval each pull
+request needs instead.
 
 ## How the queue merges
 
@@ -39,13 +39,14 @@ exact head and the required checks. It checks that CI tested the head on a
 `main` that has the current pins, less than 6 hours ago. It checks conflicts
 with `main` and the queued PRs, and declarations that a queued PR also adds.
 
-## Codex review paused
+## Codex review retired
 
 Codex's review job has reached no verdict on any pull request since 25 November
 2026, first because of a spending limit and then because of the size of its
-checkout. Until a maintainer removes this paragraph and the pointers to it,
-which ends that period, no pull request needs Codex's review. Each still needs
-an approval at its exact head, posted from an account attributable to a named
+checkout, and Codex review is now retired: no pull request needs Codex's
+review. The Codex workflow (`.github/workflows/codex.yml`) is kept, so that it
+can be switched back on; until a maintainer changes this paragraph to do so,
+this paragraph applies. Each pull request needs an approval at its exact head, posted from an account attributable to a named
 person (their own account, or an app or agent account whose approval names the
 maintainer who runs it; not a workflow's or other shared login), by a
 maintainer, someone with write access, an agent one of them runs, or a reviewer

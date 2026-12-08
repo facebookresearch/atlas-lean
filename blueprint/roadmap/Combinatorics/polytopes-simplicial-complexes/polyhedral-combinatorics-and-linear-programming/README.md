@@ -22,6 +22,9 @@ Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl de
 - [Equivalence of separation and optimization for well-described polyhedra](equivalence-of-separation-and-optimization.md)
 - [Fractional matching polytope and Balinski's half-integrality theorem](fractional-matching-polytope-and-half-integrality.md)
 - [Matching polytope integrality gap on K_3 and bipartite integrality on C_4](triangle-matching-integrality-gap-and-bipartite-check.md)
+- [Is Feasible Basis](is-feasible-basis.md)
+- [Is Nondegenerate Basis](is-nondegenerate-basis.md)
+- [Is Leaving Index](is-leaving-index.md)
 
 ## Related topics
 
