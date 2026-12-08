@@ -50,7 +50,9 @@ namespace InterveningVsConditioning
 
 open Finset Convexity
 
-/-- The distribution on `Bool` that is `true` with probability `p`. -/
+/-- **Biased coin as a standard-simplex distribution on Bool.** For $0 \le p \le 1$, the
+distribution on `Bool`, as a point of the standard simplex, that gives `true` probability $p$ and
+`false` probability $1 - p$. -/
 noncomputable def coin (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) : StdSimplex ℝ Bool :=
   StdSimplex.duple (t := 1 - p) true false h0 (by linarith) (by ring)
 
@@ -78,7 +80,9 @@ theorem coin_true (p : ℝ) (h0 h1) : (coin p h0 h1).weights true = p := by
 theorem coin_false (p : ℝ) (h0 h1) : (coin p h0 h1).weights false = 1 - p := by
   simp [coin, StdSimplex.duple]
 
-/-- A `Fin.snoc`-built assignment is the corresponding matrix literal. -/
+/-- **Assignments built by appending values.** For `w : Fin 0 → Bool` and `a b c : Bool`, appending
+`a`, `b`, `c` with `Fin.snoc` gives the matrix literal:
+`Fin.snoc (Fin.snoc (Fin.snoc w a) b) c = ![a, b, c]` as a function `Fin 3 → Bool`. -/
 lemma snoc3_eq (w : Fin 0 → Bool) (a b c : Bool) :
     Fin.snoc (Fin.snoc (Fin.snoc w a) b) c = (![a, b, c] : Fin 3 → Bool) := by
   funext i
@@ -137,7 +141,7 @@ theorem confoundedNet_cond :
 
 /-- **Intervening differs from conditioning**: in the confounded network,
 `P(Y = true | do(X = true)) ≠ P(Y = true | X = true)`; the conditioning event has positive
-probability `P(X = true) = 1/2`. -/
+probability, `0 < P(X = true)` (its value, `1/2`, is the statement of `sum_joint_x1`). -/
 theorem confoundedNet_intervene_ne_cond :
     0 < ∑ x with x 1 = true, confoundedNet.joint x ∧
       ∑ x with x 2 = true, (confoundedNet.intervene 1 true).joint x ≠
