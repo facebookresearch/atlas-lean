@@ -22,14 +22,10 @@ Basic facts:
 
 The XOR form is what defeats binary search: the forbidden set $\{x_i\oplus y_j\}$ is spread across all of $\{0,1\}^n$ and no player can count its elements below a threshold locally. Lower bounds hold against $\mathsf{PostBPP}$ protocols with error at most $2^{-5n}$ (which need $\Omega(m)$ communication when $20n\le m<2^{n/2}$), against several pseudodeterministic $\mathsf{BPP}$ protocols that may perform win-win analyses on each other's inputs, and against robust $\mathsf{FMA}$ protocols of complexity $C$, which solve at most a $2^{-\Omega(m/C)+O(C+n)}$ fraction of inputs.
 
-## Depends on
+Statement prerequisites:
 
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../complexity-classes/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
 - [Multilinear extension of a Boolean function](multilinear-ext.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
