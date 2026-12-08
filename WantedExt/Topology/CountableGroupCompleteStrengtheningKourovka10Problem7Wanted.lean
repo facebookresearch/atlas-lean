@@ -27,7 +27,8 @@ namespace MathlibExt.Topology.CountableGroupCompleteStrengtheningKourovka10Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.7 (V. I.
-Arnautov). UnsolvedMath record UM-00700624 (`KOU-10.7`), dataset ulamai/UnsolvedMath v1.8.0.
+Arnautov). UnsolvedMath record UM-00700624 (`KOU-10.7`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The given group topology is assumed Hausdorff, as usual in this setting; a finer topology is then
 Hausdorff as well. Strengthening means a finer topology (`σ ≤ τ` in Mathlib's order on

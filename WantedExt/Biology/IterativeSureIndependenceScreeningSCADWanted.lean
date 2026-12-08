@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.FiniteProbability
 public import Mathlib.Algebra.BigOperators.Balance
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
@@ -25,7 +26,10 @@ namespace WantedExt.Biology.IterativeSureIndependenceScreeningSCADWanted
 
 open MeasureTheory ProbabilityTheory
 
-/-- The additive genetic model for a trait after correction for fixed covariates. -/
+/-- A linear genetic model for `n` observations of `p` SNPs on the probability space `(Ω, P)`: an
+overall mean `μ` (`mean`), SNP effects `β` (`effect`), a standard deviation `σ ≥ 0` (`sigma`) and
+a noise vector `ε : Ω → ℝⁿ` (`noise`) whose law under `P` is the multivariate Gaussian
+`MVNₙ(0, σ² I)`. -/
 structure GeneticModel (n p : ℕ) (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) where
   mean : ℝ
   effect : Fin p → ℝ
@@ -40,21 +44,15 @@ noncomputable def phenotype {n p : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : M
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun k => M.mean + ∑ j, X k j * M.effect j + M.noise ω k)
 
-/-- Ordinary-least-squares residualization against a finite-dimensional covariate space. -/
-noncomputable def olsResidual {n : ℕ} (C : Submodule ℝ (EuclideanSpace ℝ (Fin n)))
-    (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
-  y - C.starProjection y
-
-/-- Sample standard deviation, with the sum of squared deviations divided by `n − 1`. -/
-noncomputable def sampleDeviation {n : ℕ} (x : Fin n → ℝ) : ℝ :=
-  Real.sqrt ((∑ k, (Fintype.balance x k) ^ 2) / ((n : ℝ) - 1))
-
 /-- Center and scale each genotype column separately by its sample standard deviation. -/
 noncomputable def standardizedGenotypes {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) :
     Matrix (Fin n) (Fin p) ℝ :=
-  fun k j => Fintype.balance (fun i => X i j) k / sampleDeviation (fun i => X i j)
+  fun k j => Fintype.balance (fun i => X i j) k /
+    Real.sqrt (MathlibExt.Probability.FiniteProbability.sampleVarUnbiased (fun i => X i j))
 
-/-- Smoothly clipped absolute deviation, evaluated only at nonnegative magnitudes. -/
+/-- The SCAD (smoothly clipped absolute deviation) penalty with parameters `λ` (`lam`) and `γ`
+(`gamma`) at `t ≥ 0`: `λ t` if `t ≤ λ`, `(γ λ t − (t² + λ²)/2) / (γ − 1)` if `λ < t ≤ γ λ`, and
+`λ² (γ + 1) / 2` if `γ λ < t`. -/
 noncomputable def scadPenalty (lam gamma : ℝ) (t : NNReal) : ℝ :=
   if (t : ℝ) ≤ lam then lam * t
   else if (t : ℝ) ≤ gamma * lam then
@@ -65,22 +63,25 @@ noncomputable def scadPenalty (lam gamma : ℝ) (t : NNReal) : ℝ :=
 def SupportedOn {p : ℕ} (s : Finset (Fin p)) (β : Fin p → ℝ) : Prop :=
   Function.support β ⊆ (s : Set (Fin p))
 
-/-- Residual sum of squares plus the SCAD penalties for the screened coefficients. -/
+/-- `∑ₖ (rₖ − ∑_{j ∈ s} Z_{kj} βⱼ)² + ∑_{j ∈ s} scadPenalty lam gamma |βⱼ|`: the residual sum of
+squares of `r` on the columns of `Z` in `s`, with no intercept, plus the SCAD penalties of those
+coefficients. -/
 noncomputable def scadObjective {n p : ℕ} (Z : Matrix (Fin n) (Fin p) ℝ)
     (r : EuclideanSpace ℝ (Fin n)) (lam gamma : ℝ) (s : Finset (Fin p))
     (β : Fin p → ℝ) : ℝ :=
   (∑ k, (r k - ∑ j ∈ s, Z k j * β j) ^ 2) +
     ∑ j ∈ s, scadPenalty lam gamma ⟨|β j|, abs_nonneg (β j)⟩
 
-/-- The intercept and the standardized genotype vectors of the already selected SNPs. -/
+/-- The span of the all-ones vector and the columns of `Z` indexed by `s`. -/
 noncomputable def conditioningSpace {n p : ℕ} (Z : Matrix (Fin n) (Fin p) ℝ)
     (s : Finset (Fin p)) : Submodule ℝ (EuclideanSpace ℝ (Fin n)) :=
   Submodule.span ℝ
     ({WithLp.toLp 2 (fun _ : Fin n => (1 : ℝ))} ∪
       Set.range (fun j : s => WithLp.toLp 2 (fun k => Z k j)))
 
-/-- Screen unselected SNPs by marginal Pearson correlation of their original standardized
-columns with the current residual response. Positive variances exclude undefined correlations. -/
+/-- The SNPs `j ∉ s` such that column `j` of `Z` and the response `r` both have positive variance
+over the `n` observations and `significant s c` holds, where `c` is the Pearson correlation of
+column `j` of `Z` with `r` over the `n` observations. -/
 noncomputable def screen {n p : ℕ} (Z : Matrix (Fin n) (Fin p) ℝ)
     (r : EuclideanSpace ℝ (Fin n)) (significant : Finset (Fin p) → ℝ → Prop)
     (s : Finset (Fin p)) : Finset (Fin p) := by
@@ -98,9 +99,14 @@ def fixedEffectDesign {n q : ℕ} (C : Matrix (Fin n) (Fin q) ℝ) :
   fun k j => Sum.elim (fun _ => 1) (fun i => C k i) j
 
 open Classical in
-/-- A finite residual-screening-and-SCAD run followed by multi-locus mixed-model estimation
-and testing on the original trait, fixed-effect design, and union-restricted original genotypes.
-The estimator's fitting and testing rules are supplied through its interface. -/
+/-- A run of `rounds` rounds of residual screening and SCAD fitting: selected sets
+`S₀ = ∅, S₁, …, S_rounds` and coefficient vectors such that, in round `k`, with `r` the residual
+of `y` after orthogonal projection onto the span of the all-ones vector and the columns of `Z` in
+`S_k`, and `T = screen Z r significant S_k`, the round's coefficient vector vanishes outside `T`
+and minimizes `scadObjective Z r lam gamma T` over the vectors vanishing outside `T`, and
+`S_{k+1}` is `S_k` together with the `j ∈ T` whose coefficient is nonzero; together with the
+union `U` of the selected sets and the value of `mixedModelEstimator` at `U`, the columns of `X`
+in `U`, `fixedEffectDesign C` and `rawTrait`. -/
 structure ScreeningRun {n p q : ℕ} (X Z : Matrix (Fin n) (Fin p) ℝ)
     (y rawTrait : EuclideanSpace ℝ (Fin n)) (C : Matrix (Fin n) (Fin q) ℝ)
     (lam gamma : ℝ) (significant : Finset (Fin p) → ℝ → Prop) (rounds : ℕ)
@@ -112,7 +118,7 @@ structure ScreeningRun {n p q : ℕ} (X Z : Matrix (Fin n) (Fin p) ℝ)
   initial : selected 0 = ∅
   step : ∀ k : Fin rounds,
     let s := selected k.castSucc
-    let r := olsResidual (conditioningSpace Z s) y
+    let r := (conditioningSpace Z s)ᗮ.starProjection y
     let candidates := screen Z r significant s
     SupportedOn candidates (coefficient k) ∧
       IsMinOn (scadObjective Z r lam gamma candidates) {β | SupportedOn candidates β}
@@ -128,13 +134,14 @@ structure ScreeningRun {n p q : ℕ} (X Z : Matrix (Fin n) (Fin p) ℝ)
 following `y = μ + ∑ᵢ Xᵢ βᵢ + ε`, with `ε ∼ MVNₙ(0, σ² I)`.
 
 The source states: "We center each input variables so that the observed mean is 0, and scale
-each predictor so that the sample standard deviation is 1." Each genotype column is therefore
-centered and scaled separately, using divisor `n − 1`, and the corrected response is centered
+each predictor so that the sample standard deviation is 1." Each genotype column is centered
+and scaled separately, the sample standard deviation being taken with divisor `n − 1`, which the
+source does not specify, and the corrected response is centered
 before the no-intercept SCAD objective. At least two observations and positive sample deviations
 of the input columns supply the conditions needed for this convention.
 
 Following the source's ISIS paragraph, regress the response on the selected SNPs and use
-"the residuals as the new response" for marginal screening and SCAD on the remaining variables.
+"the residuals as the new responses" for marginal screening and SCAD on the remaining variables.
 Each round correlates original standardized candidate columns with the response residual,
 fits that residual on only newly screened candidates, and adds their nonzero coefficients.
 This gives the source's `T₁ ∪ T₂` construction and its cumulative iteration. Every unselected
@@ -162,13 +169,14 @@ public def_wanted iterativeSureIndependenceScreeningSCAD (n p : ℕ) (hn : 2 ≤
     (hp : n < p) (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (M : GeneticModel n p Ω P)
     (X : Matrix (Fin n) (Fin p) ℝ) (ω : Ω)
-    (hX : ∀ j, 0 < sampleDeviation (fun k => X k j))
+    (hX : ∀ j, 0 < Real.sqrt
+      (MathlibExt.Probability.FiniteProbability.sampleVarUnbiased (fun k => X k j)))
     (fixedCovariates : Submodule ℝ (EuclideanSpace ℝ (Fin n)))
     (q : ℕ) (C : Matrix (Fin n) (Fin q) ℝ)
     (hcovariates : Submodule.span ℝ
       (Set.range (fun j => WithLp.toLp 2 (fun k => C k j))) = fixedCovariates)
     (rawTrait : EuclideanSpace ℝ (Fin n))
-    (hcorrected : phenotype M X ω = olsResidual fixedCovariates rawTrait)
+    (hcorrected : phenotype M X ω = fixedCovariatesᗮ.starProjection rawTrait)
     (lam gamma : ℝ) (hlam : 0 < lam) (hgamma : 2 < gamma)
     (significant : Finset (Fin p) → ℝ → Prop) (rounds : ℕ) (hrounds : 0 < rounds)
     (mixedModelEstimator : (s : Finset (Fin p)) → Matrix (Fin n) s ℝ →
