@@ -30,8 +30,8 @@ def leafLabels {n : ℕ} : BranchLengthTree (Fin n) → List (Fin n)
   | .leaf i => [i]
   | .node _ l _ r => leafLabels l ++ leafLabels r
 
-/-- The labeled rooted topology, represented by its clades; child order and branch lengths
-are discarded. For uniquely labeled trees, equality identifies isomorphic labeled rooted trees. -/
+/-- The labeled rooted topology, represented by its clades (the leaf-label sets of its
+subtrees); child order and branch lengths are discarded. -/
 def rootedClades {n : ℕ} : BranchLengthTree (Fin n) → Finset (Finset (Fin n))
   | .leaf i => {{i}}
   | .node _ l _ r =>
@@ -40,14 +40,17 @@ def rootedClades {n : ℕ} : BranchLengthTree (Fin n) → Finset (Finset (Fin n)
 /-- The rate-one binary CFN generator. -/
 def cfnRate : Matrix (Fin 2) (Fin 2) ℝ := fun i j => if i = j then -1 else 1
 
-/-- Whole-sequence overlapping `k`-mer counts at every leaf. For `k = 0`, the sole word is
-empty and its count is `m + 1`; for `m < k`, all counts are zero. -/
+/-- Whole-sequence overlapping `k`-mer counts at every leaf of an alignment `a` with `m` sites
+(`a j i` is the state of leaf `i` at site `j`): for each leaf `i` and word `w` of length `k`, the
+number of start positions at which `w` occurs in the sequence of leaf `i`. For `k = 0`, the sole
+word is empty and its count is `m + 1`; for `m < k`, all counts are zero. -/
 def wholeCounts {n m : ℕ} (k : ℕ) (a : Fin m → Fin n → Fin 2) :
     Fin n → (Fin k → Fin 2) → ℕ :=
   fun i w => (kmers k (List.ofFn fun j => a j i)).count (List.ofFn w)
 
-/-- Joint law of the leaf count vectors under CFN, for positive branch lengths and unique leaf
-labels. Felsenstein's column likelihood uses a uniform root state and independent rate-one edge
+/-- Joint law of the leaf count vectors under CFN, for positive branch lengths and leaves
+labelled by each element of `Fin n` exactly once (`leafLabels T` a permutation of `Fin n`).
+Felsenstein's column likelihood uses a uniform root state and independent rate-one edge
 processes; the product gives independent sites. The finite sum pushes the alignment law
 forward to whole-sequence counts. -/
 noncomputable def countLaw {n : ℕ} (T : BranchLengthTree (Fin n)) (k m : ℕ) :
@@ -56,25 +59,28 @@ noncomputable def countLaw {n : ℕ} (T : BranchLengthTree (Fin n)) (k m : ℕ) 
     (∏ j : Fin m, ENNReal.ofReal (T.columnLik cfnRate (fun _ => 1 / 2) (a j))) •
       Measure.dirac (wholeCounts k a)
 
-/-- Success probability under a probability count law, allowing randomized estimators.
-Deterministic estimators are included as point-mass outputs. -/
+/-- The probability, under the count law `countLaw T k m` of the tree `T`, that the estimator,
+given the leaf count vectors, outputs the clade set `rootedClades T` of `T`. Randomized estimators
+are allowed (the output is a probability mass function on clade sets); deterministic estimators
+are included as point-mass outputs. It is a probability when the count law is a probability
+measure. -/
 noncomputable def successProbability {n : ℕ} (T : BranchLengthTree (Fin n)) (k m : ℕ)
     (estimator : (Fin n → (Fin k → Fin 2) → ℕ) → PMF (Finset (Finset (Fin n)))) : ℝ :=
   (∫⁻ x, estimator x (rootedClades T) ∂countLaw T k m).toReal
 
-/-- **Statistical inconsistency of phylogeny reconstruction from whole-sequence k-mer counts.**
-For each `n ≥ 3`, two trees with positive branch lengths and exactly the labels `Fin n` have
-nonisomorphic rooted topologies and distinct CFN column laws. They can be chosen independently
-of `k`. For every fixed `k`, their joint count laws are probability measures, their normalized
-total variation has limsup below one, and every count-only estimator has success at most
-`1 - ε` on at least one tree, uniformly for `m ≥ k`. The constant may depend on `k` and the
-trees, but not on the estimator or sequence length. This bounds worst-case reconstruction
-error; counting words in separate blocks is outside the observation model.
+/-- **Statistical inconsistency of phylogeny reconstruction from whole-sequence k-mer counts.** For
+each `n ≥ 3`, there exist two trees with positive branch lengths and exactly the labels `Fin n` that
+have nonisomorphic rooted topologies and distinct CFN column laws. They can be chosen independently
+of `k`. For every fixed `k`, their joint count laws are probability measures, their normalized total
+variation has limsup below one, and for some `ε > 0` every count-only estimator has success at most
+`1 - ε` on at least one tree, uniformly for `m ≥ k`. The constant may depend on `k` and the trees,
+but not on the estimator or sequence length. This bounds worst-case reconstruction error; counting
+words in separate blocks is outside the observation model.
 
 Source: Wai-Tong Louis Fan, Brandon Legried and Sebastien Roch,
-*An impossibility result for phylogeny reconstruction from k-mer counts*, arXiv:2010.14460,
-Theorem 1 and Section 3.1, https://doi.org/10.48550/arXiv.2010.14460.
-The source uses positive `k`; the empty-word convention extends the statement to `k = 0`.
+*An impossibility result for phylogeny reconstruction from k-mer counts*, Ann. Appl. Probab. 32
+(2022), no. 6, https://doi.org/10.1214/22-AAP1805; arXiv:2010.14460v2, Theorem 1 and Section 3.1.
+The source does not prove the case `k = 0`.
 Rooted clades distinguish the source's three-leaf trees `((A,C),B)` and `((A,B),C)`.
 Mathlib's `tvDist` is divided by two to use probability TV with maximum one. -/
 public theorem_wanted statisticalInconsistency (n : ℕ) (hn : 3 ≤ n) :
