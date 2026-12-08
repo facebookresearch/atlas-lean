@@ -36,8 +36,9 @@ public noncomputable def radiativeLifetime {I : Type*} [Fintype I]
     (k : I → ℝ) (S : Finset I) : ℝ :=
   1 / ∑ i ∈ S, k i
 
-/-- **Lifetime of an excited state.** An excited molecular entity decaying by first-order
-processes with rate constants `k i ≥ 0`, `i` in a finite type `I` generalizing `1, ..., m`,
+/-- **First-order decay and radiative comparison for the lifetime of an excited state.** An
+excited molecular entity decaying by first-order processes with rate constants `k i ≥ 0`, `i` in
+a finite type `I` generalizing `1, ..., m`,
 whose sum `K = ∑ i, k i` is positive, has lifetime `τ = 1 / K`. A population prepared
 with `c0 > 0` and obeying `HasDerivAt c (-K * c t) t` for `0 ≤ t` with `c 0 = c0` is
 `Chemistry.Kinetics.firstOrderSol c0 K` there (`Chemistry.Kinetics.firstOrderSol_unique`);
