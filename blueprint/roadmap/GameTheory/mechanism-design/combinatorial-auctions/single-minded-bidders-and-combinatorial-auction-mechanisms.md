@@ -6,7 +6,9 @@ A deterministic **exact allocation** chooses winners $W\subseteq I$ whose report
 
 Fix bidder $i$ and all other reports. Write $D(S)=\{b\ge0:i\text{ wins on }(S,b)\}$. **Strict-value monotonicity** means that if $b\in D(S)$, $\varnothing\ne S'\subseteq S$, and $b'>b$, then $b'\in D(S')$. This includes $S'=S$; no choice at equal bids on two different requests is prescribed. If $D(S)$ is nonempty, its **critical value** is $\inf D(S)$. The infimum need not itself win. If $D(S)$ is empty there is no winning price to charge.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Quasilinear utility](../the-taxation-principle/quasilinear-utility.md)
 
