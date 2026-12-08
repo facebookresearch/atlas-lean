@@ -4,6 +4,8 @@ Use the notation of the [single-regression implied weights](uniregression-implie
 
 $$w_i^{\mathrm{MRI}}(x) = \frac{1}{n_t} + (X_i - \bar X_t)^\top S_t^{-1}(x - \bar X_t) \quad (Z_i=1), \qquad w_i^{\mathrm{MRI}}(x) = \frac{1}{n_c} + (X_i - \bar X_c)^\top S_c^{-1}(x - \bar X_c) \quad (Z_i=0).$$
 
+Both groups are nonempty. For every outcome vector the treated and control least squares fits exist and are unique. The MRI estimators are $\widehat{\mathrm{ATE}} = n^{-1}\sum_i \{\hat m_1(X_i) - \hat m_0(X_i)\}$, $\widehat{\mathrm{ATT}} = n_t^{-1}\sum_{i:Z_i=1} \{\hat m_1(X_i) - \hat m_0(X_i)\}$, which equals $n_t^{-1}\sum_{i:Z_i=1} \{Y_i^{\mathrm{obs}} - \hat m_0(X_i)\}$, and $\widehat{\mathrm{CATE}}(x^*) = \hat m_1(x^*) - \hat m_0(x^*)$.
+
 **Proposition (Chattopadhyay and Zubizarreta, Proposition 2).** The MRI estimators are
 
 - $\widehat{\mathrm{ATE}} = \sum_{i:Z_i=1} w_i^{\mathrm{MRI}}(\bar X) Y_i^{\mathrm{obs}} - \sum_{i:Z_i=0} w_i^{\mathrm{MRI}}(\bar X) Y_i^{\mathrm{obs}}$,
@@ -14,14 +16,6 @@ and $\sum_{i:Z_i=1} w_i^{\mathrm{MRI}}(x) = \sum_{i:Z_i=0} w_i^{\mathrm{MRI}}(x)
 
 As with the single regression, the weights are outcome-free and so belong to the design stage of a study. If $n_t S_t = n_c S_c$ the URI weights coincide with $w^{\mathrm{MRI}}(\bar X)$.
 
-## Depends on
-
-- [Implied weights of the single-regression treatment-effect estimator](uniregression-implied-weights.md)
-
-## Expansion
-
-Within the treated group the fitted value at $x$ is $\hat m_1(x) = \bar Y_t + (x - \bar X_t)^\top S_t^{-1}\sum_{Z_i=1}(X_i - \bar X_t)Y_i^{\mathrm{obs}}$, which is $\sum_{Z_i=1} w_i^{\mathrm{MRI}}(x) Y_i^{\mathrm{obs}}$. The same holds for controls. Averaging $\hat m_1 - \hat m_0$ over the sample is evaluation at $\bar X$ by linearity, giving the ATE form; averaging over treated units gives evaluation at $\bar X_t$ and, since $\hat m_1(X_i)$ averages to $\bar Y_t$ there, the ATT form.
-
 ## Sources
 
-- A. Chattopadhyay and J. R. Zubizarreta, *On the implied weights of linear regression for causal inference*, Biometrika (2023). <https://doi.org/10.1093/biomet/asac058>. Section 3, Proposition 2.
+- A. Chattopadhyay and J. R. Zubizarreta, *On the implied weights of linear regression for causal inference*, Biometrika 110 (2023), 615–629, <https://doi.org/10.1093/biomet/asac058>; numbering from the authors' version, arXiv:2104.06581v4, Section 3, Proposition 2.
