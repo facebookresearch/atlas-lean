@@ -28,3 +28,4 @@
 - [Is Closed ker to GNS](is-closed-ker-to-gns.md)
 - [Mul mem ker to GNS](mul-mem-ker-to-gns.md)
 - [Ker to GNS zero](ker-to-gns-zero.md)
+- [Representation of a C*-algebra on a Hilbert space; cyclic vector and cyclic representation](cstar-representation.md)
