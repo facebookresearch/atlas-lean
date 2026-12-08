@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FreeGroupQuasivarietyVariablesKourovka3Problem5
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.52 (D. M.
-Smirnov). UnsolvedMath record UM-00700201 (`KOU-3.52`), dataset ulamai/UnsolvedMath v1.8.0.
+Smirnov). UnsolvedMath record UM-00700201 (`KOU-3.52`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Quasi-identities `∀ x (w₁ = 1 ∧ ⋯ ∧ wₖ = 1 → w = 1)` (finitely many premises, all words in `F_n`, `n
 = q.n` unknowns), their validity, the quasivariety `Models S` defined by a set `S` and the

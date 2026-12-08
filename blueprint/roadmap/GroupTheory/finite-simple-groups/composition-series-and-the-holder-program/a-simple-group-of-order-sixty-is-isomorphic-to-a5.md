@@ -9,14 +9,16 @@ The proof follows Milne. Let $P$ be a Sylow $2$-subgroup, of order $4$, and $s_2
 3. If $s_2 = 5$, the same action on the $5$ cosets of $N_G(P)$ embeds $G$ in $S_5$ as a subgroup of order $60$, that is of index $2$, so its image is $A_5$.
 4. If $s_2 = 15$: the number $s_5$ of Sylow $5$-subgroups divides $12$ and is $\equiv 1 \pmod 5$, so $s_5 = 6$, as $s_5 = 1$ would give a normal subgroup. Distinct subgroups of prime order $5$ meet trivially, so $G$ has $6 \cdot 4 = 24$ elements of order $5$. If any two distinct Sylow $2$-subgroups met trivially, they would contain $15 \cdot 3 = 45$ further nonidentity elements, and $24 + 45 > 59$. So two Sylow $2$-subgroups $P \ne Q$ meet in a subgroup $P \cap Q$ of order $2$. Groups of order $4$ are abelian, so $P \cap Q$ is normal in $P$ and in $Q$, and its normalizer $N$ contains $P$ and $Q$. Then $4$ divides $|N|$ and $|N| > 4$, so $[G : N] \in \{1, 3, 5\}$. Index $1$ would make $P \cap Q$ normal in $G$, and index $3$ is impossible as in case 2; so $[G : N] = 5$, and the action on the $5$ cosets of $N$ would identify $G$ with $A_5$ as in case 3, which is impossible because $A_5$ has $5$ Sylow $2$-subgroups; so case 4 does not occur.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the isomorphism with $A_5$
 
 - [Simple group](../../group-basics/simple-group.md), for simple groups
 - [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md), for $A_5$
 
-## Proof depends on
+Proof prerequisites:
 
 - [The number of Sylow p-subgroups is congruent to 1 modulo p](../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-is-congruent-to-one.md), for $s_2 \equiv 1 \pmod 2$ and $s_5 \equiv 1 \pmod 5$
 - [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-divides-the-index.md), for $s_2 \mid 15$ and $s_5 \mid 12$

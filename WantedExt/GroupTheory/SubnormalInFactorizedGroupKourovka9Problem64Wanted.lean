@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.SubnormalInFactorizedGroupKourovka9Problem64Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.64 (Ya. P.
-Sysak). UnsolvedMath record UM-00700597 (`KOU-9.64`), dataset ulamai/UnsolvedMath v1.8.0.
+Sysak). UnsolvedMath record UM-00700597 (`KOU-9.64`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G = AB` means `(A : Set G) * B = univ`; subnormality is Mathlib's `Subgroup.IsSubnormal`, inside
 `A` and `B` via `subgroupOf`. Groups are arbitrary groups in `Type`.
