@@ -1,7 +1,7 @@
 
 # Bilinear flow surplus with multidimensional skills and job attributes
 
-Workers have skill bundles $x \in \mathcal X = \prod_{k=1}^{X} [0, \bar x_k]$ and jobs have attribute bundles $y \in \mathcal Y = \prod_{j=1}^{Y} [\underline y_j, \bar y_j]$, with $X, Y \ge 1$. Output in a match is bilinear,
+Workers have skill bundles $x \in \mathcal X = \prod_{k=1}^{X} [0, \bar x_k]$ and jobs have attribute bundles $y \in \mathcal Y = \prod_{j=1}^{Y} [\underline y_j, \bar y_j]$, with $X, Y \ge 1$, $\bar x_k \in (0, \infty]$ and $0 \le \underline y_j < \bar y_j \le \infty$, where an infinite upper bound means the interval is unbounded above. Output in a match is bilinear,
 
 $$p(x, y) = (x + a)^\top Q\, y = \sum_{k=1}^{X} \sum_{j=1}^{Y} q_{kj}\,(x_k + a_k)\, y_j,$$
 

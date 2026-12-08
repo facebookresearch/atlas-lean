@@ -5,7 +5,7 @@ In the [directed search market with several applications per worker](directed-se
 
 $$p\, w + (1 - p)\, u_{i-1} = u_i, \qquad p = \frac{1 - e^{-\lambda}}{\lambda}.$$
 
-If the firm keeps a chosen applicant with a probability $r > 0$ that does not depend on $w$, its profit $r\, (1 - e^{-\lambda})(1 - w)$ is strictly concave in $\lambda \ge \bar\lambda$ with first-order condition
+If the firm keeps a chosen applicant with a probability $r > 0$ that does not depend on $w$, its profit $r\, (1 - e^{-\lambda})(1 - w)$ is strictly concave in $\lambda$ on $[\bar\lambda, \infty)$, where $\bar\lambda = \lambda(\bar w)$ is the queue length at the lower end $\bar w$ of the tier's wage range, with first-order condition
 
 $$u_i - u_{i-1} = e^{-\lambda}(1 - u_{i-1}).$$
 

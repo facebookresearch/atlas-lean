@@ -6,7 +6,7 @@ With the [urn-ball hiring and employment probabilities](urn-ball-hiring-and-empl
 1. $h'(a) > 0$ and $q'(a) < 0$ for $a > 0$;
 2. $h(a) = a\, q(a)$ for $a > 0$;
 3. for $a > 0$, $q(a) = -h(a)/\ln\bigl(1 - h(a)\bigr)$;
-4. for $a > 0$, $C\, q(a)/f(a) = C/(e^{a} - 1 - a)$, and for $C, S > 0$, $C q(a)/f(a) \ge S$ holds when $a \le \bar a$.
+4. for $a > 0$, $C\, q(a)/f(a) = C/(e^{a} - 1 - a)$, and for $C, S > 0$, $C q(a)/f(a) \ge S$ holds exactly when $a \le \bar a$.
 
 ## Depends on
 

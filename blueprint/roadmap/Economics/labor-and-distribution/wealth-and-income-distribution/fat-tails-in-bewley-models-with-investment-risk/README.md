@@ -1,7 +1,7 @@
 
 # Fat tails in Bewley models with investment risk
 
-Benhabib, Bisin and Zhu show that adding idiosyncratic returns on savings to the standard income fluctuation problem makes the stationary wealth distribution fat-tailed, even though consumption policies are not linear. Their argument goes through the problem without earnings, which has a linear saving rule, and through asymptotic linearity of the optimal rule for large wealth. Here the income fluctuation problem with capital income risk is defined, the linear rule of the problem without earnings is shown to satisfy the Euler and transversality conditions, and the tail exponent of the linear bound is shown to exceed one. The optimality of the linear rule and the existence of a unique stationary distribution with a fat tail are stated with their proofs not yet broken down into graph pages. The source's extensions and its general-equilibrium embedding are planned statements of this card, still to break down.
+Benhabib, Bisin and Zhu show that adding idiosyncratic returns on savings to the standard income fluctuation problem makes the stationary wealth distribution fat-tailed, even though consumption policies are not linear. Their argument goes through the problem without earnings, which has a linear saving rule, and through asymptotic linearity of the optimal rule for large wealth.
 
 ## Idea
 

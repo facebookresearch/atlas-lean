@@ -1,7 +1,7 @@
 
 # Pareto exponents of Markov multiplicative processes
 
-For a Markov multiplicative process with reset in which sizes grow by random factors depending on a finite Markov state and reset at random times, the stationary moment generating function $\mathbb E[S^z]$ is given explicitly by $(I - A(z))^{-1}$ whenever the spectral radius of the matrix $A(z)$ (combining type transitions, survival probabilities, and growth-rate moment generating functions) is strictly less than one, and $\rho(A(z)) = 1$ has at most one positive solution.
+For a Markov multiplicative process with reset in which sizes grow by random factors depending on a finite Markov state and reset at random times, the stationary moment generating function $\mathbb E[S^z]$ equals $r\, \varpi^\top (I - A(z))^{-1} \mathbf 1$, where $r$ is the probability of reset and $\varpi$ the distribution of types at reset, whenever the spectral radius of the matrix $A(z)$ (combining type transitions, survival probabilities, and growth-rate moment generating functions) is strictly less than one; under the source's Assumption 1, $\rho(A(z)) = 1$ has at most one positive solution.
 
 ## Idea
 
