@@ -2419,6 +2419,7 @@
   "WantedExt/Logic/HakenPigeonholeWanted": {"to": "Logic/propositional-logic", "title": "Propositional proof complexity"},
   "WantedExt/Logic/HerbrandModelsWanted": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
   "WantedExt/Logic/HeytingArithmeticWanted": {"to": "Logic/proof-theory", "title": "Heyting arithmetic"},
+  "WantedExt/Logic/IntuitionisticModalFormulasWanted": {"to": "Logic/modal-logic", "title": "Intuitionistic modal logics CK and IK"},
   "WantedExt/Logic/IntuitionisticNaturalDeductionWanted": {"to": "Logic/propositional-logic", "title": "Intuitionistic propositional logic"},
   "WantedExt/Logic/KnuthBendixOrderingWanted": {"to": "Logic/first-order-logic", "title": "Term rewriting"},
   "WantedExt/Logic/LambekCalculusWithRelevantModalityWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},

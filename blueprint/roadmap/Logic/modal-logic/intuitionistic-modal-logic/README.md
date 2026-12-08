@@ -33,3 +33,21 @@ IK is also characterized by Fischer Servi's translation into classical bimodal l
 
 - J. de Groot, I. Shillito and R. Clouston, [*Semantical Analysis of Intuitionistic Modal Logics between CK and IK*](https://doi.org/10.1109/LICS65433.2025.00020), LICS 2025, pp. 169–182. Originally posted in 2024 as [arXiv:2408.00262](https://arxiv.org/abs/2408.00262). The abstract and §I (PDF pp. 1–2 of [v3](https://arxiv.org/pdf/2408.00262v3)) describe the scope and the two translations.
 - A. K. Simpson, [*The Proof Theory and Semantics of Intuitionistic Modal Logic*](https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/fp/courses/15816-s10/papers/Simpson94.pdf), PhD thesis, University of Edinburgh, 1994, §3.4, printed pp. 59–61, equation (3.6), on the standard translation.
+
+- [The diamond-free sublanguage `L_□`](box-formula.md)
+
+- [Intuitionistic modal syntax](intuitionistic-modal-syntax.md)
+
+- [Box Formula And](box-formula-and.md)
+
+- [Box Formula Atom](box-formula-atom.md)
+
+- [Box Formula Box](box-formula-box.md)
+
+- [Box Formula Falsum](box-formula-falsum.md)
+
+- [Box Formula Imp](box-formula-imp.md)
+
+- [Box Formula Or](box-formula-or.md)
+
+- [Box Formula Val](box-formula-val.md)
