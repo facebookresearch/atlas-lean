@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Graph/BreadthFirstSearch/Parents/Internal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82a53dd17b96a22dc0ec0537a3aa6ddf8163866ac657917a4a34e14dad11cf9c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b207b9080d6f2d335e9b49a1ad08e60c6471db3d550ad6f411d23f19af06c5fd"}
+  ]
+}

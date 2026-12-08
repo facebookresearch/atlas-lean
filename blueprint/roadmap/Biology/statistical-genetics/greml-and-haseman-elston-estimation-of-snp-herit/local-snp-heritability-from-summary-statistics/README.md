@@ -13,4 +13,5 @@ Estimators of the trait variance explained by the typed variants of one locus (l
 - [Genome Estimator](genome-estimator.md)
 - [Known Total Estimator](known-total-estimator.md)
 - [Reported Genome Variance](reported-genome-variance.md)
+- [Truncated SVDHeritability estimators](truncated-svdheritability-estimators.md)
 - [Truncated-SVD and multi-locus local heritability estimators](truncated-svd-and-multi-locus-local-heritability-estimators.md)
