@@ -58,8 +58,7 @@ private def refinement :
     obtain ⟨rfl, rfl⟩ := h
     exact ⟨rfl, rfl⟩
 
--- The collected statement gives trace inclusion, the finite-execution map and the infinite-execution
--- map for this refinement.
+-- The collected statement gives trace inclusion and the infinite-execution map here.
 example : concrete.tracesFrom concreteInit ⊆ abstractBit.tracesFrom abstractInit :=
   (LTS.ForwardRefinement.dataRefinement refinement).1
 
