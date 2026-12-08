@@ -11,19 +11,11 @@ The expectations on the right are the separate uniform group means.
 
 **Conventions.** Use row and column permutation choices, the injectivity test in the original columns, and the exact factorial normalization and power means.
 
-## Remarks
+## Expansion
 
-The source is an unrefereed preprint.
-
-## Depends on
+Statement prerequisites:
 
 The statement uses the explicit definitions given above.
-
-## Proof outline
-
-The weighted counting comparison for the compatibility event, with a near-$1$ exponent and a sublinear explicit exponential loss uniform in the two balanced side lengths.
-
-Separate the counting and norm inequalities, then check the marginal weighting step for arbitrary nonnegative weights, including zeros. The result is only the weighted compatibility bound, not a uniform regular moment or rank bound.
 
 ## Sources
 

@@ -15,6 +15,7 @@
 - [One-sided angle bound for signed spin types](one-sided-angle-bound-for-signed-spin-types.md)
 - [Fiber-type dimension bound on occupied boards](fiber-type-dimension-bound-on-occupied-boards.md)
 - [Full-permutation mixing and supporting estimates for the Thorp shuffle](thorp-mixing-and-supporting-estimates.md)
+- [Compatible](compatible.md)
 - [Weighted compatibility on balanced rectangles](weighted-row-column-compatibility.md)
 - [Uniform weighted Schatten moments of a coordinate sweep](weighted-schatten-moments.md)
 
