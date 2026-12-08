@@ -2,6 +2,9 @@
 
 The convex order of probability measures on the line, and martingale transport plans: couplings $(X, Y)$ of two given laws with $E[Y \mid X] = X$.
 
+- [Finite first moment of a probability measure on the line](has-finite-first-moment.md)
+- [Probability measures on the line with finite first moment](p1.md)
+- [Extended-real integral of a real function](ereal-integral.md)
 - [Convex order of probability measures on the line](convex-order.md)
 - [Martingale transport plans](martingale-transport-plans.md)
 - [Convex order and martingale transport plans for finite measures](convex-order-of-finite-measures.md)
