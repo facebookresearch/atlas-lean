@@ -25266,6 +25266,7 @@
   "WantedExt/Biology/BayesianMissingInformationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "WantedExt/Biology/BayesianNMFClusteringWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/BeaconMembershipWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
+  "WantedExt/Biology/BeaconRandomizedResponseWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BestEffortTestingWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/BettiMonotonicityWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/BinaryBTSPWanted": {"to": "Biology/mathematical-neuroscience", "title": "Behavioral time scale synaptic plasticity"},

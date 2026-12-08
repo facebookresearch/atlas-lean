@@ -11,18 +11,18 @@ and symmetrically for "no", so each released answer is correct with probability 
 
 Applying the device once to the stored data, rather than independently at each query, prevents an adversary from averaging repeated answers to the same query. In the [beacon membership test](beacon-likelihood-ratio-test-reduces-to-counting-yes-answers.md) the perturbation raises the number of queries needed for a given power at the cost of accuracy $1-(1-b)^2$ per answer.
 
-## Depends on
+## Expansion
+
+For a "yes" output the likelihood ratio between the two possible true bits is $\bigl(1-(1-b)^2\bigr)/(1-b)^2 = 1/(1-b)^2 - 1$, and for a "no" output it is the same number. Bounding both ratios and their reciprocals by $e^{\varepsilon}$ gives the stated $\varepsilon$, which is the absolute value because the ratio falls below $1$ when $1-(1-b)^2 < (1-b)^2$. Part 2 is the observation that both mechanisms are binary symmetric channels, determined by their probability of a correct answer.
+
+Statement prerequisites:
 
 - [Differential privacy](../../../../../../../ComputerScience/cryptography/differential-privacy/differentially-private.md)
 - [Beacon likelihood-ratio test reduces to counting yes answers](beacon-likelihood-ratio-test-reduces-to-counting-yes-answers.md)
 
-## Proof depends on
+Proof prerequisites:
 
 Its proof consists of the steps listed under Expansion.
-
-## Expansion
-
-For a "yes" output the likelihood ratio between the two possible true bits is $\bigl(1-(1-b)^2\bigr)/(1-b)^2 = 1/(1-b)^2 - 1$, and for a "no" output it is the same number. Bounding both ratios and their reciprocals by $e^{\varepsilon}$ gives the stated $\varepsilon$, which is the absolute value because the ratio falls below $1$ when $1-(1-b)^2 < (1-b)^2$. Part 2 is the observation that both mechanisms are binary symmetric channels, determined by their probability of a correct answer.
 
 ## Sources
 
