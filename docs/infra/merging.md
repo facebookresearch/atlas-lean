@@ -1,6 +1,28 @@
-# Merging in detail
+# Merging pull requests
 
-This page details [How PRs merge](../../CONTRIBUTING.md#how-prs-merge) in CONTRIBUTING.md.
+Step 5 of the [typical workflow](../../CONTRIBUTING.md#a-typical-workflow): how
+an approved pull request reaches `main`, and the checks it must pass.
+
+## How PRs merge
+
+`main` takes changes only through GitHub's merge queue; do not push to it
+directly. When a PR is ready to merge and its required checks have passed, add
+it to the queue. The queue adds it to `main` only if the required checks pass
+on it on top of `main` and the PRs queued ahead of it.
+
+Before you queue a PR, run `python3 -I scripts/queue/preflight.py <number>` from
+an up-to-date checkout of `main`, never from the PR's branch. It prints READY or
+NOT READY and what to do next. With `--enqueue` it queues a READY PR with
+`enqueuePullRequest`, pinned to the head it checked. The
+[atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md) skill gives the
+rules that no check enforces. Never push to a queued PR. Take a PR out of the
+middle of the queue only when it is known to be bad. After a bump, check PRs
+again before you queue them. [Merging in detail](merging.md)
+gives what preflight checks and the rest.
+
+Until a maintainer ends the pause, Codex's review is not required;
+[Codex review paused](#codex-review-paused) says
+what stands in.
 
 ## How the queue merges
 
@@ -125,67 +147,3 @@ matching `.lake/build` cache; the v4.36.0 bump's PR build took 316 minutes.
 Merge groups behind the bump can build in parallel but cannot land ahead of it,
 and they may repeat that rebuild until a successful `main` build saves a cache
 for the new pins.
-
-## How the checks run
-
-This section details [Required checks](../../CONTRIBUTING.md#required-checks).
-
-`check the graph` runs `autoform check` on the graph as committed, and checks
-the card move ledger's integrity as the merge commit or merge group combines
-it, against the commit it was made from, with `scripts/card_moves.py check`,
-which reads the ledger's files and Git tree-entry metadata (names, modes and
-types) for regular roadmap `README.md` files, not page contents, and nothing
-else: it fails on rows that break a rule among them, an edited frozen file, an
-edited, renamed or deleted merged fragment, or new fragments that interact
-([Move ledger](../cards.md#move-ledger)). What needs the rest of the tree is
-not required: whether each move ends at a live page of its article is the site
-build's ledger step's, and whether every move since the base has its row is
-`check the cards`'s.
-
-`guard` is the Lean and Mathlib pin check. On a merge group it checks a pin
-change again against the queue's base. It also checks that the author of the
-PR, and on a merge group of every PR in it, has signed the CLA: the CLA app's
-`CLA Signed` label, or a successful `Meta CLA Check` of that app on the head
-merged.
-
-The three workflows that report these five checks are configured for
-`pull_request` and `merge_group`, without branch or path filters. If a PR has a merge conflict, resolve it before expecting
-its PR checks; a fork PR may also need a maintainer to approve the workflow run.
-`scripts/test_merge_queue_checks.py`, run by `scripts/check.sh preflight`,
-checks their pull-request and merge-group triggers, filters and concurrency
-groups, and that each required check comes from exactly one job, with no
-job-level `strategy` and no job-level `if` but the one that skips `build` on
-some PRs. CI's `decide which checks to run` job (`scripts/ci_scope.py`) skips
-`build` on a PR whose every changed path is graph data (`blueprint/`,
-`scripts/taxonomy.json`, `scripts/wiki-sync.json`, `scripts/card-moves.jsonl`,
-the move ledger's fragments in `scripts/card-moves.d/`,
-`scripts/mathgraph-map.jsonl`) or documentation (Markdown outside `scripts/`
-and `.github/`, and `.agents/` and `.claude/`), and a skipped required check
-counts as passed. On a PR whose every changed path is graph data, documentation,
-a Lean file of the nine libraries or under `provenance/`, `repository integrity`
-skips the tool test suites of `scripts/test_scripts.sh`, whose tests read
-only scripts, workflows and the pins (`ATLAS_TOOL_TESTS`). Merge groups and
-pushes to `main` always run every required check, and all of its tests.
-
-The other checks are advisory. Codex does not run on merge groups, but a formal
-Codex change request can cancel the PR's CI run while it is still queued or
-running; if `build` is cancelled, CI must pass before the PR can be queued. A
-completed build is unaffected. `public-references` is configured to run on PRs
-and merge groups, but stays advisory until the workflow governance described
-under [Public references](public-references.md#before-the-check-is-required) is in place. `graph sync` is
-configured to run on every PR and merge group, without filters. It reports a
-link or marker the Lean leaves behind, and whether a graph PR's wiki is in step
-with its own Lean
-([Maintaining articles](../BLUEPRINT.md#maintaining-articles)).
-Check workflows and Binary64 conformance are path-filtered on PRs. Blueprint
-Pages builds `main` every six hours. On a PR, its first job reads the whole diff and
-lets the build run only when the PR changes the wiki (`blueprint/`), the import
-map, the card move ledger, the tooling that builds and checks the site, the
-toolchain pins, a path where the build writes or fetches its outputs, Git
-attributes, or a file named like an Autoform output marker; PRs that change
-only Lean library files, `scripts/taxonomy.json` or `scripts/wiki-sync.json`
-run only its unit tests, in a few minutes, and PRs that change only Lean library
-files those tests do not read, provenance and documentation run neither
-([GitHub Actions and publication](../BLUEPRINT.md#github-actions-and-publication)).
-With write access, `gh workflow run blueprint-pages.yml --ref <branch>` builds
-and checks a branch on demand; only `main` publishes.

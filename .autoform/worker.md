@@ -14,6 +14,7 @@ through `uv run --project`, which would resolve AutoformBot's dependencies again
 
 Read [atlas-security](../.agents/skills/atlas-security/SKILL.md) first. The
 rules are ATLAS's own, as upstream `main` has them: [CONTRIBUTING.md](../CONTRIBUTING.md),
+[docs/contributing/working.md](../docs/contributing/working.md),
 [docs/contributing/graph-in-pull-requests.md](../docs/contributing/graph-in-pull-requests.md),
 [docs/contributing/reviewing.md](../docs/contributing/reviewing.md),
 [docs/BLUEPRINT.md](../docs/BLUEPRINT.md),
@@ -35,11 +36,11 @@ When you write or review, read sources by these two rules:
 Do the work of atlas-solve-issue's step 3, "Work", and write the pull request
 description its step 4 asks for; the worker does the other steps. In
 particular, these rules apply:
-[Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests),
-[Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
+[Lean pull requests and graph pull requests](../docs/contributing/working.md#lean-pull-requests-and-graph-pull-requests),
+[Say how a pull request touches the graph](../docs/contributing/working.md#say-how-a-pull-request-touches-the-graph)
 (the `Graph:` and `Place:` lines) and its details in
 [Lean and graph pull requests in detail](../docs/contributing/graph-in-pull-requests.md),
-[Copyright headers](../CONTRIBUTING.md#copyright-headers),
+[Copyright headers](../docs/contributing/code-style.md#copyright-headers),
 [provenance/README.md](../provenance/README.md),
 [Library roles](../docs/contributing/reviewing.md#library-roles),
 [Tests and repository integrity](../docs/contributing/reviewing.md#tests-and-repository-integrity)

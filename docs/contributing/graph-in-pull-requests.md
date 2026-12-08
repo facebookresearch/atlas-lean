@@ -1,9 +1,9 @@
 # Lean and graph pull requests in detail
 
 This page details
-[Lean pull requests and graph pull requests](../../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests),
-[Say how a pull request touches the graph](../../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
-and [Graph PRs](../../CONTRIBUTING.md#graph-prs) in CONTRIBUTING.md: each
+[Lean pull requests and graph pull requests](working.md#lean-pull-requests-and-graph-pull-requests),
+[Say how a pull request touches the graph](working.md#say-how-a-pull-request-touches-the-graph)
+and [Graph PRs](working.md#graph-prs) in the working instructions: each
 rule in full, with its reasons and edge cases.
 
 ## Lean and graph pull requests
@@ -178,7 +178,7 @@ renames, moves, removes or restates (links, `held` markers, `duplicates`
 entries and Mathlib-credited rows, and its fixes of the linked pages of the
 declarations it restates, with the folder-page item of a page whose title a fix
 changes; see [Say how a pull request touches the
-graph](../../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)),
+graph](working.md#say-how-a-pull-request-touches-the-graph)),
 whose links `check the graph` checks and whose markers and entries
 `graph sync` reports, and a graph-sync batch, which
 `scripts/graph_batch.py verify` shows to be exactly what the tools write for
@@ -210,7 +210,7 @@ needs a code owner's approval. Any other wiki change, a new place in
   (automatic reviews are disabled while the review budget is out); on a fork
   PR outside `codex.yml`'s trusted list the review stays advisory. While
   Codex's review is not required,
-  [How PRs merge](../../CONTRIBUTING.md#how-prs-merge) says what stands in.
+  [How PRs merge](../infra/merging.md#how-prs-merge) says what stands in.
   Agents produce graph changes faster than people can check them, and a poor
   expansion spreads into every task below it.
 

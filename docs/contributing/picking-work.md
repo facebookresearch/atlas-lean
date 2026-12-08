@@ -1,8 +1,66 @@
-# Picking tasks in detail
+# Picking work
 
-This page details [Picking a task](../../CONTRIBUTING.md#picking-a-task),
-[Claim the work you start](../../CONTRIBUTING.md#claim-the-work-you-start) and
-[Ways to help](../../CONTRIBUTING.md#ways-to-help) in CONTRIBUTING.md.
+Step 1 of the [typical workflow](../../CONTRIBUTING.md#a-typical-workflow): how
+to pick a task and claim it, and the details behind both.
+
+## Picking a task
+
+The [site](https://facebookresearch.github.io/atlas-lean/) lists the tasks that
+are ready now, in `tasks.json` and `graph-tasks.json`. You don't need to build
+the repository to pick one, and people and agents follow the same steps:
+
+1. With no specific task or kind of work assigned, run
+   `python3 scripts/next_task.py`, with a GitHub token in `GH_TOKEN`;
+   `--json` prints the suggestions for agents in **`next`**. No flag is needed
+   for graph work. All `-n` suggestions are alternatives for **one new task
+   of the allocated category**—claim one, not the whole menu.
+2. Skip a task that an open pull request names.
+3. Open a draft pull request early with the returned **`claim_target`**:
+   an article id for formalization, a node id for graph work. Mark it ready
+   for review when it is done, or close it if you stop. Read a graph node's
+   page and annotation before claiming it; if your launch instructions also
+   ask for an `af_` id, include its annotation's id as well as the node id.
+
+Rows of `next` with **`phase: graph`** are graph-building tasks: use the
+[graph skill](../../.agents/skills/atlas-graph-pr/SKILL.md) for them, and never
+filter them out as non-Lean tasks.
+[Picking tasks in detail](picking-work.md) says what the
+picker skips, where graph tasks come from and how the picker shares out work.
+
+Proving a task needs a built checkout, from CI's build of `main`: a `gh` login,
+`zstd` and about 15 GB free
+([why](#building-a-checkout)).
+
+```sh
+lake exe cache get    # Mathlib
+scripts/get_build.sh  # ATLAS, from CI's build of the nearest commit of main
+lake build            # what changed since
+```
+
+## Claim the work you start
+
+Many people and agents open pull requests here at once. Claim a substantial
+piece of work before you start it, so that others can steer around it:
+
+- **Open a draft pull request** when you start. Its description names each
+  ready formalization task on a `Tasks: af_…` line, and each graph task by its
+  node-id `claim_target` on a `Nodes: …` line. Comment on any issue the work
+  takes on, with a link to the draft, and close the draft if you stop.
+- **Or open an issue** whose title starts with `[Claim]`, for work that spans
+  several pull requests. It is a claim while it is open and has been updated
+  in the last 30 days.
+
+Look for an open pull request and an active `[Claim]` issue that cover the work
+before you start, and read the comments on the work's issue if it has one;
+`next_task.py` skips the tasks that open pull requests name, but does not read
+issues. A pull request that only cites a tracking issue, as the proofs of ready
+statements cite
+[#6002](https://github.com/facebookresearch/atlas-lean/issues/6002), does not
+take it on and leaves no comment there: the issue's page lists the pull
+requests that cite it. A claim only saves duplicated work: it reserves nothing
+else, and anyone may still review, fix or improve merged code.
+[Claims in detail](#claims-in-detail) gives
+the rest, and how to update a branch that someone else may also push to.
 
 ## What the site lists
 
@@ -117,14 +175,14 @@ Tools that pick tasks their own way can call its `load_priorities` and
 Proving a task needs a built checkout. `lake exe cache get` fetches only
 Mathlib's build, and ATLAS's own modules take hours to build from source, so
 start from CI's build of `main` instead.
-[Picking a task](../../CONTRIBUTING.md#picking-a-task) gives the commands.
+[Picking a task](#picking-a-task) gives the commands.
 
 ## Claims in detail
 
 Claim a substantial piece of work before you start it in one of two ways:
 
 - **Open a draft pull request** when you start, as
-  [Picking a task](../../CONTRIBUTING.md#picking-a-task) says. Its title names
+  [Picking a task](#picking-a-task) says. Its title names
   the topic, and its description names each ready formalization task on a
   `Tasks: af_…` line, and each graph task by its node-id `claim_target` on a
   `Nodes: …` line. Include the graph node's annotation id as well when your

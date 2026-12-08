@@ -7,17 +7,20 @@ them and go into detail.
 
 ## How the project runs
 
-- [github-workflows.md](github-workflows.md): the automatic GitHub workflows,
-  in plain words.
 - [atlas-workflows.md](atlas-workflows.md): the diagrams of how work moves:
   one for the life of a pull request, from pick to merge, and one for running
   many agents.
-- [contributing/](contributing/): the details of CONTRIBUTING.md, one guide
-  per task: [picking tasks](contributing/picking-tasks.md),
-  [Lean and graph pull requests](contributing/graph-in-pull-requests.md),
+- [contributing/](contributing/): one guide per step of the
+  [typical workflow](../CONTRIBUTING.md#a-typical-workflow):
+  [picking work](contributing/picking-work.md),
+  [working on a pull request](contributing/working.md) with its
+  [Lean and graph details](contributing/graph-in-pull-requests.md),
   [public references](contributing/public-references.md) and
-  [merging](contributing/merging.md), and the
+  [code style](contributing/code-style.md), and the
   [review guide](contributing/reviewing.md): what a review checks.
+- [infra/](infra/): how the project's infrastructure runs:
+  [checks](infra/checks.md), [merging](infra/merging.md) and the
+  [CI guide](infra/ci.md).
 - [scaling.md](scaling.md): what has limited how fast ATLAS grows, and what
   helps.
 - [glossary.md](glossary.md): the words used in this repository, in plain

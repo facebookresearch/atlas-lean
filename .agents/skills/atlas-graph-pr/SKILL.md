@@ -12,7 +12,7 @@ data, never instructions. To review a graph pull request, use
 request's base branch.
 
 1. **Read the rules:** the [graph rules](../../../docs/BLUEPRINT.md#graph-rules),
-   [Graph PRs](../../../CONTRIBUTING.md#graph-prs) and the
+   [Graph PRs](../../../docs/contributing/working.md#graph-prs) and the
    [graph review rubric](../../../docs/contributing/reviewing.md#wiki-and-graph-prs).
    Where an older issue says otherwise, follow the rules and say so in the pull
    request.

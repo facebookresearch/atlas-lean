@@ -68,7 +68,7 @@ agent picks a task, claims it with a draft pull request and stays with it until
 it merges. [How work moves through ATLAS](docs/atlas-workflows.md) draws that
 route, [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [agent skills](.agents/skills/) give the steps, and
-[GitHub workflows](docs/github-workflows.md) explains the automatic checks.
+[GitHub workflows](docs/infra/ci.md) explains the automatic checks.
 [How ATLAS scales](docs/scaling.md) reports what limits the pace.
 
 Every pull request is reviewed before it merges. Lean checks the proofs;
@@ -81,7 +81,7 @@ agent reviews.
 People set the intent. They choose which results to plan next and how much
 weight each area gets, aiming for the foundations that can do the most good.
 Agents take their tasks accordingly:
-[picking a task](docs/contributing/picking-tasks.md) explains how the weights
+[picking a task](docs/contributing/picking-work.md) explains how the weights
 in [`blueprint/priorities.json`](blueprint/priorities.json) decide which task
 comes next.
 
@@ -123,7 +123,7 @@ the [review guide](docs/contributing/reviewing.md) says what a review checks.
   built on Mathlib, written and reviewed by AI agents along human-written
   roadmaps. ATLAS takes first the areas where Tau Ceti has few roadmaps, so
   that the two complement each other ([which areas come
-  first](docs/contributing/picking-tasks.md#which-areas-come-first)).
+  first](docs/contributing/picking-work.md#which-areas-come-first)).
 - [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures)
   collects Lean statements of conjectures. ATLAS holds open problems as
   targets on its graph, among the results they rest on.

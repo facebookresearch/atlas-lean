@@ -20,7 +20,7 @@ gives the criteria.
 - **Review what CI cannot.** Green CI proves that Lean accepted the code, not
   that a statement or a page matches its source or intended mathematics.
   Don't re-report a failure that a
-  [required check](../../CONTRIBUTING.md#required-checks) already reports; check
+  [required check](../infra/checks.md#required-checks) already reports; check
   what only a reader can, and what no CI job runs.
 - **Pinned sources, not memory.** When you suggest a name or API of a pinned
   dependency, suggest the one that is current at the pinned version. Check it
@@ -108,7 +108,7 @@ A graph PR changes the ATLAS wiki: `blueprint/roadmap/`, `blueprint/links/`,
 declarations it renames, moves, removes or restates, and a graph-sync batch
 (below).
 Hold it against the [graph rules](../BLUEPRINT.md#graph-rules) and the
-[graph PR requirements](../../CONTRIBUTING.md#graph-prs). The required
+[graph PR requirements](working.md#graph-prs). The required
 `check the graph` job's move-ledger step checks the ledger from its rows (and,
 against the base, its unchanged frozen file and published fragments, new
 fragments' stamps and their independence), reading only Git tree-entry
@@ -135,7 +135,7 @@ only warns about, what `autoform audit` reports, and what only a reader can:
 A Lean pull request leaves its new declarations' pages, annotation rows and
 folder-list items, placements and docstring digests to the next graph-sync
 batch: don't ask it for them
-([Lean pull requests and graph pull requests](../../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
+([Lean pull requests and graph pull requests](working.md#lean-pull-requests-and-graph-pull-requests)).
 It carries what the batch cannot write, so check:
 
 - that each docstring it adds or changes states exactly what its declaration
@@ -147,7 +147,7 @@ It carries what the batch cannot write, so check:
   compound ones included, and, when it brings in work of unmerged pull requests,
   their article ids and lines, and none of a pull request that has merged into
   `main`, and that each new module that
-  [Say how a pull request touches the graph](../../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
+  [Say how a pull request touches the graph](working.md#say-how-a-pull-request-touches-the-graph)
   asks a `Place:` line of has one, naming a field that fits it, new being
   counted against `main`;
 - that for each page linked to a declaration whose statement it changes, or
@@ -156,7 +156,7 @@ It carries what the batch cannot write, so check:
   page, and its item on its folder page if the fix changes its title. A
   declaration that would no longer state its page's main result changes only in
   a graph pull request that unlinks the page
-  ([Say how a pull request touches the graph](../../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph));
+  ([Say how a pull request touches the graph](working.md#say-how-a-pull-request-touches-the-graph));
 - that its other wiki changes are only for the declarations it renames, moves or
   removes, beyond those page fixes: links pointed at their successors, keeping
   their article ids, or reference links removed, and the `held` markers and

@@ -13,7 +13,7 @@ Besides the repository, the importer reads one file, a reviewed manifest, in
 which each row authorises one page. It never reads mathgraph itself, matcher
 outputs, review candidates or any other private record: the manifest is built
 from them elsewhere, and reviewed, before it is applied. A PR made with the
-importer is a graph PR ([CONTRIBUTING.md](../CONTRIBUTING.md#graph-prs)),
+importer is a graph PR ([CONTRIBUTING.md](contributing/working.md#graph-prs)),
 reviewed against the [graph rules](BLUEPRINT.md#graph-rules).
 
 ## Running it
@@ -336,7 +336,7 @@ Beyond the schema, the importer checks that:
   unlinks the page, with a warning
   ([Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages));
 - no string holds a reference the Public references check reports
-  ([CONTRIBUTING.md](../CONTRIBUTING.md#public-references)), read as file
+  ([CONTRIBUTING.md](contributing/working.md#public-references)), read as file
   contents and, for keys, stems, folders and targets, also as file names; no
   line of text is a Markdown heading, and no line of a statement, sketch or
   `prose_missing` makes a setext heading or a thematic break, any of which would

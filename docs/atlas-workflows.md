@@ -5,7 +5,7 @@ them at once**
 
 > This guide describes the route that [CONTRIBUTING.md](../CONTRIBUTING.md)
 > and the guides it links set out. It adds no rules: where it and those files
-> differ, the files win. [github-workflows.md](github-workflows.md) explains the
+> differ, the files win. [CI guide](infra/ci.md) explains the
 > automatic checks.
 
 People and agents work on ATLAS side by side, through the same pull requests
@@ -27,18 +27,18 @@ merge queue all refer to one exact head.
 
 People steer what comes first: maintainers plan the nodes and weigh the areas
 in [`blueprint/priorities.json`](../blueprint/priorities.json)
-([Which areas come first](contributing/picking-tasks.md#which-areas-come-first)).
+([Which areas come first](contributing/picking-work.md#which-areas-come-first)).
 
 ## How tasks are shared out
 
 - **Allocation.** `scripts/next_task.py` gives each author one task. It aims at
   a quarter of graph work across claiming PRs, and within formalization lists
   statements to write before proofs, higher-weight areas first
-  ([How the picker allocates](contributing/picking-tasks.md#how-the-picker-allocates)).
+  ([How the picker allocates](contributing/picking-work.md#how-the-picker-allocates)).
 - **Claims.** An author claims a task at once with a draft PR that names it, so
   that others steer around it; work spanning several PRs can be claimed with a
   `[Claim]` issue. The picker skips claimed tasks
-  ([Claim the work you start](../CONTRIBUTING.md#claim-the-work-you-start)).
+  ([Claim the work you start](contributing/picking-work.md#claim-the-work-you-start)).
 - **One owner per PR.** One author normally sees a PR from its claim until it
   merges or closes, and one claimed reviewer reviews each new head. Neither
   stops when the PR is approved or queued.
@@ -97,19 +97,19 @@ flowchart TD
   class batch,site cbatch
 ```
 
-1. **Pick** one task ([Picking a task](../CONTRIBUTING.md#picking-a-task)).
+1. **Pick** one task ([Picking a task](contributing/picking-work.md#picking-a-task)).
 2. **Claim** it with a draft PR
-   ([Claim the work you start](../CONTRIBUTING.md#claim-the-work-you-start)).
+   ([Claim the work you start](contributing/picking-work.md#claim-the-work-you-start)).
 3. **Work** from current upstream `main`, as a Lean PR or a graph PR
-   ([Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
+   ([Lean pull requests and graph pull requests](contributing/working.md#lean-pull-requests-and-graph-pull-requests)).
 4. **Hand in:** review your own diff, run the checks, write the description's
    `Graph:` and `Place:` lines and mark the PR ready
-   ([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)).
+   ([Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph)).
 5. **Review:** a free reviewer claims the ready PR with a comment and posts one
    verdict on each head; the author fixes each finding in a new head
    ([review guide](contributing/reviewing.md)).
 6. **Queue** the head once it has all its required approvals
-   ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)).
+   ([How PRs merge](infra/merging.md#how-prs-merge)).
 7. **Batch:** a graph-sync batch then brings the graph up to date with the
    merged Lean, and the website rebuilds from `main`.
 
@@ -200,9 +200,9 @@ also adds a documented lemma `Foo.baz` in a new module `MathlibExt/Foo/Baz`.
 
 | What | Where | Rule |
 | --- | --- | --- |
-| Fix page `af_…` by hand so that it states the new hypothesis, with its folder-page item if the title changes | the same Lean PR | [What stays coupled](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests) |
-| Give both docstrings exactly what their declarations state | the same Lean PR | [A docstring states what its declaration states](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph) |
-| Write a `Graph:` line naming `af_…` plus `new`, and `Place: MathlibExt/Foo/Baz -> <field>`, as plain lines, before the merge | the PR description | [Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph) |
+| Fix page `af_…` by hand so that it states the new hypothesis, with its folder-page item if the title changes | the same Lean PR | [What stays coupled](contributing/working.md#lean-pull-requests-and-graph-pull-requests) |
+| Give both docstrings exactly what their declarations state | the same Lean PR | [A docstring states what its declaration states](contributing/working.md#say-how-a-pull-request-touches-the-graph) |
+| Write a `Graph:` line naming `af_…` plus `new`, and `Place: MathlibExt/Foo/Baz -> <field>`, as plain lines, before the merge | the PR description | [Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph) |
 | Check the page fix, the docstrings and both lines | the Lean PR's review | [Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs) |
 | Add the page, annotation row and folder-list item for `Foo.baz`, its docstring digest and the module's placement | the next graph-sync batch, a separate PR on `main` | [Graph-sync batches](BLUEPRINT.md#graph-sync-batches) |
 | Run `graph_batch.py verify` from `main` | the batch's review | [Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs) |
@@ -220,5 +220,5 @@ graph PRs](contributing/reviewing.md#wiki-and-graph-prs)).
   [graph-sync batches](BLUEPRINT.md#graph-sync-batches)
 - **Agents:** [AGENTS.md](../AGENTS.md) and the
   [skills](../.agents/skills/README.md)
-- **Automation, in plain words:** [github-workflows.md](github-workflows.md) ·
+- **Automation, in plain words:** [CI guide](infra/ci.md) ·
   [glossary](glossary.md)

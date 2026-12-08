@@ -4,7 +4,7 @@
 # the wiki files that scripts/sync_wiki.py declarations writes, a Lean pull
 # request's edits for the declarations it renames, moves, removes or restates,
 # and its fixes of their linked pages and folder-page items, and graph-sync
-# batches (CONTRIBUTING.md, Graph PRs).
+# batches (docs/contributing/working.md, Graph PRs).
 #
 # GitHub applies the last line that matches a path, so a directory comes
 # before the paths inside it, and the lines of a section share one list of
@@ -76,6 +76,7 @@
 /CLAUDE.md                                        @akiezun @VivienCabannes @CharlesArnal
 /CONTRIBUTING.md                                  @akiezun @VivienCabannes @CharlesArnal
 /docs/contributing/                               @akiezun @VivienCabannes @CharlesArnal
+/docs/infra/                                      @akiezun @VivienCabannes @CharlesArnal
 /docs/atlas-workflows.md                          @akiezun @VivienCabannes @CharlesArnal
 /.agents/                                         @akiezun @VivienCabannes @CharlesArnal
 /.claude/                                         @akiezun @VivienCabannes @CharlesArnal

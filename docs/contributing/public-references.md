@@ -1,6 +1,6 @@
 # Public references in detail
 
-This page details [Public references](../../CONTRIBUTING.md#public-references) in CONTRIBUTING.md.
+This page details [Public references](working.md#public-references) in the working instructions.
 
 ## What the check matches
 
