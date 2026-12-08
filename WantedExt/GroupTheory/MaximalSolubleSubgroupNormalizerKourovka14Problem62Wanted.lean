@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.MaximalSolubleSubgroupNormalizerKourovka14Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.62 (V. S.
-Monakhov). UnsolvedMath record UM-00701047 (`KOU-14.62`), dataset ulamai/UnsolvedMath v1.8.0.
+Monakhov). UnsolvedMath record UM-00701047 (`KOU-14.62`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A maximal soluble subgroup of `H` is a soluble subgroup `S ≤ H` not properly contained in a soluble
 subgroup of `H`. Since `H` is normal, `H N_G(S)` is the subgroup `H ⊔ N_G(S)`.

@@ -26,8 +26,9 @@ namespace MathlibExt.GroupTheory.GrowthFunctionLocalConvexityKourovka5Problem2Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.2 (V. V.
-Belyaev, N. F. Sesekin). UnsolvedMath record UM-00700286 (`KOU-5.2`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Belyaev, N. F. Sesekin). UnsolvedMath record UM-00700286 (`KOU-5.2`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The growth function of a finite generating family `P : Group.Generators G ι` is MathlibExt's
 `Group.Generators.growth`: the number of elements of word length at most `n` over the generators and

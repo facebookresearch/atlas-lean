@@ -35,7 +35,7 @@ chain is compact.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.92 (A. N. Skiba). UnsolvedMath record
-UM-00701521 (`KOU-18.92`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701521 (`KOU-18.92`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Classes of groups are isomorphism-closed predicates on groups in `Type` (`GroupClass`, as in the
 WantedExt module for Kourovka 12.97); a formation consists of finite groups, contains the trivial

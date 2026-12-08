@@ -40,7 +40,8 @@ OWR-1453-004: Reconstructing complete local rings from finite quotients.
 If complete local Noetherian rings `A`, `B` satisfy `A/𝔪^r ≅ B/𝔫^r`
 for every natural number `r`, must `A ≅ B`?
 
-Source record `OWR-1453-004__30000671`.
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-1453-004`), CC BY 4.0.
 
 `conjecture_refuted` gives a counterexample. Over the perfect closure of a rational
 function field in variables `xᵢ` over `𝔽₂`, an automorphism of each truncated Witt ring

@@ -25,7 +25,7 @@ is Euler's totient function. Suppose that `G` is simple. Is `H` necessarily simp
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.25 (B. Curtin, G. R. Pourgholi).
-UnsolvedMath record UM-00701573 (`KOU-19.25`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701573 (`KOU-19.25`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Groups are finite types (`Fintype`), element order is `orderOf`, and simplicity is
 `IsSimpleGroup` (nontrivial with only trivial normal subgroups).

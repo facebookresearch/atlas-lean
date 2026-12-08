@@ -26,7 +26,7 @@ solutions to `a = b + c` with `a, b, c ∈ A`. Then `f(n) = 2^{(1 + o(1)) n / 2}
 `sumFreeCountExponent_holds`.
 
 Source: T. F. Bloom, Erdős Problems, Problem #748, https://www.erdosproblems.com/748 (status
-PROVED). UnsolvedMath record UM-30007010 (`EP-748`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007010 (`EP-748`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `b = c` is allowed, as in the problem; the empty set counts. `f(n) = 2^{(1 + o(1)) n / 2}` is `log₂
 f(n) / n → 1/2`. Compared with the formal-conjectures statement `ErdosProblems/748.lean`

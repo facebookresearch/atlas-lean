@@ -33,7 +33,8 @@ boundary pointwise, is `G` right-orderable?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.20 (G. M.
-Bergman). UnsolvedMath record UM-00701322 (`KOU-17.20`), dataset ulamai/UnsolvedMath v1.8.0.
+Bergman). UnsolvedMath record UM-00701322 (`KOU-17.20`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The resolution is a counterexample on the closed disc, modelled as the square `I² = [0, 1]²` with
 its boundary, as in the source; the target is that this group, `fixingSubgroup` of the boundary in

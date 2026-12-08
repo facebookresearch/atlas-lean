@@ -59,7 +59,8 @@ the two distinct points $z_0$ and $z_1$.
 
 namespace MathlibExt.Analysis.LogarithmicPotentialEquilibriumFreeWanted
 
-/-! Source record `AMR-022-7078` (Problem 7.78). -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-7078`), CC BY 4.0 (Problem 7.78). -/
 
 /-- **Charge sequences.** A charge sequence is an arbitrary sequence $(z_n)_{n \in \mathbb{N}}$ of
 complex numbers, read as the positions of the charges. -/

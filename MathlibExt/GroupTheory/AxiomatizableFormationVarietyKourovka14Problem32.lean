@@ -79,8 +79,9 @@ namespace MathlibExt.GroupTheory.AxiomatizableFormationVarietyKourovka14Problem3
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.32 (A. M.
-Gaglione, D. Spellman). UnsolvedMath record UM-00701017 (`KOU-14.32`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Gaglione, D. Spellman). UnsolvedMath record UM-00701017 (`KOU-14.32`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Classes of groups are predicates on groups in `Type`. Subdirect products of finitely many factors
 are expressed by `G / N₁, G / N₂ ∈ 𝔉 → G / (N₁ ∩ N₂) ∈ 𝔉`, which together with homomorphic images

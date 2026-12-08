@@ -25,7 +25,7 @@ This module proves that every sufficiently large initial interval contains a cli
 independent set of arbitrarily large reciprocal-logarithmic weight.
 
 Source: T. F. Bloom, Erdős Problems, Problem #191, https://www.erdosproblems.com/191 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006757 (`EP-191`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006757 (`EP-191`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A 2-colouring of pairs is the edge/non-edge partition of a graph `G` on `ℕ`, of which only the pairs
 inside `{2, …, n}` matter; a monochromatic `X` is a clique or an independent set. Compared with the
