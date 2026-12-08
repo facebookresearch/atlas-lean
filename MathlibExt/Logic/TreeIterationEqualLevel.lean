@@ -12,13 +12,14 @@ public import Mathlib.Data.Fintype.Defs
 public import MathlibExt.ModelTheory.TreeIteration
 
 /-!
-# Definability of the clone predicate in weak tree iterations
+# Clone equivalences in weak tree iterations
 
-This module proves that the clone predicate is definable in the weak tree iteration
-when the alphabet is finite and every element is named by a singleton predicate
-(`clone_definable_of_namesElements`), together with the binary-alphabet instance. It
-carries the alphabet signature (`AlphabetSignature`), its interpretations
-(`AlphabetInterp`), the lifting of one alphabet symbol to words (`LiftUnary`), the
+This module proves the semantic equivalence between the clone predicate and the
+meaning of the source's defining formula when every alphabet element is named by a
+unary singleton predicate (`clone_definable_of_namesElements`), together with the
+binary-alphabet instance. The theorem retains `[Fintype M]` in its interface, but the
+proof does not use it. It carries the alphabet signature (`AlphabetSignature`), its
+interpretations (`AlphabetInterp`), the lifting of one alphabet symbol to words (`LiftUnary`), the
 element-naming hypothesis (`NamesElements`), and the binary instance (`Sig2`,
 `Interp2`, `BinaryLabel`) used by the statement.
 
