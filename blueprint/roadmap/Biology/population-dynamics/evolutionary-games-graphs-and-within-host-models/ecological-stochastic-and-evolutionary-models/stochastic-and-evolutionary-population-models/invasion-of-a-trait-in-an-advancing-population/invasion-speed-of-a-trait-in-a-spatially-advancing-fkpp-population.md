@@ -22,13 +22,13 @@ $$w(t, u_c t - C_1\log t) > \delta \quad\text{and}\quad w(t, u_c t + C_2\log t +
 
 So the trait invades at speed $u_c$, which for small $\tilde\beta$ strictly exceeds the speed $\sqrt{2(\tilde\gamma - \tilde\beta)}$ it would have in a resident population already at carrying capacity.
 
-## Depends on
-
-- [The minimal speed is the least Fisher–KPP front speed](../../../../../pattern-formation/fisher-kpp-travelling-waves/is-least-front-speeds.md)
-
 ## Expansion
 
 Since $v$ solves an autonomous F-KPP equation, the $w$-equation is a scalar F-KPP equation with a moving, time-dependent growth rate. Ahead of the resident front ($v \approx 0$) the trait grows at rate $1 - \tilde\beta$, behind it at rate $\tilde\gamma - \tilde\beta$. The Feynman–Kac representation expresses $w$ as an expectation over Brownian paths weighted by accumulated growth; the optimal paths either stay behind the front (speed $\sqrt{2(\tilde\gamma - \tilde\beta)}$) or ride at the resident front edge, where low density gives faster growth. Brownian bridge estimates for the time spent ahead of the front give the first branch of $u_c$, confirming the small-$\tilde\beta$ expansion proposed by Venegas-Ortiz, Allen and Evans.
+
+Statement prerequisites:
+
+- [The minimal speed is the least Fisher–KPP front speed](../../../../../pattern-formation/fisher-kpp-travelling-waves/is-least-front-speeds.md)
 
 ## Sources
 
