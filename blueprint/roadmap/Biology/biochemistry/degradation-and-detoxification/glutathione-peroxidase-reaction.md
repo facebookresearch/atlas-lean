@@ -15,14 +15,6 @@ The page does not cover regulation, the selenocysteine in the enzyme, other hydr
 
 The IUBMB entry for EC 1.11.1.9 states, in its comments, that the enzyme is a protein containing a selenocysteine residue and that steroid and lipid hydroperoxides can act as acceptor, but more slowly than hydrogen peroxide.
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 1.11.1.9, glutathione peroxidase, 2 glutathione + H2O2 = glutathione disulfide + 2 H2O, <https://iubmb.qmul.ac.uk/enzyme/EC1/11/1/9.html>. The comments of the entry are the source of the context sentence.
