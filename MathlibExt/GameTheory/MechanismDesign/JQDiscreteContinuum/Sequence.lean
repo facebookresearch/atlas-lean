@@ -47,7 +47,8 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 open RevenueCurveLaw AnonymousPricingConstant
 open OddsCurve (odds curveOfOdds OddsData)
 
-/-- A state of SUBROUTINE. -/
+/-- State of SUBROUTINE under a common cap: active buyer set `s : Finset ℕ`, curves `rr`,
+linear-odds parameters `lam`, common price cap `u : ℝ`, and continuum cutoff `γ : ℝ`. -/
 structure SubState where
   /-- the active family -/
   s : Finset ℕ
@@ -66,7 +67,9 @@ variable {vv : ℕ → ℝ} {δ Ds : ℝ}
 noncomputable def potTotal (vv : ℕ → ℝ) (S : SubState) : ℝ :=
   ∑ i ∈ S.s, buyerPot (S.rr i) (vv i)
 
-/-- The invariant of SUBROUTINE's states. -/
+/-- Invariant for a common-cap state `S : SubState`: every `i ∈ S.s` satisfies `BuyerState (S.rr
+i) (S.lam i) (vv i) S.u` and `0 < buyerPot (S.rr i) (vv i)`, `1 < S.γ`, and `R S.γ + ∑ i ∈ S.s,
+buyerPot (S.rr i) p ≤ R p - δ` for every `p ∈ (1, S.u]`. -/
 abbrev Good (vv : ℕ → ℝ) (δ : ℝ) (S : SubState) : Prop :=
   (∀ i ∈ S.s, BuyerState (S.rr i) (S.lam i) (vv i) S.u) ∧
     (∀ i ∈ S.s, 0 < buyerPot (S.rr i) (vv i)) ∧ 1 < S.γ ∧
@@ -76,19 +79,26 @@ abbrev Good (vv : ℕ → ℝ) (δ : ℝ) (S : SubState) : Prop :=
 noncomputable def topBuyer (vv : ℕ → ℝ) (s : Finset ℕ) (h : s.Nonempty) : ℕ :=
   Classical.choose (Finset.exists_max_image s vv h)
 
+/-- For a nonempty finite set `s` and `vv : ℕ → ℝ`, `topBuyer vv s h ∈ s` and `vv i ≤ vv
+(topBuyer vv s h)` for every `i ∈ s`. -/
 theorem topBuyer_spec (vv : ℕ → ℝ) (s : Finset ℕ) (h : s.Nonempty) :
     topBuyer vv s h ∈ s ∧ ∀ i ∈ s, vv i ≤ vv (topBuyer vv s h) :=
   Classical.choose_spec (Finset.exists_max_image s vv h)
 
-/-- `∆ = min (∆*, Ψ(v))`. -/
+/-- The step size `min Ds (∑ i ∈ S.s, buyerPot (S.rr i) (vv (topBuyer vv S.s h)))` on a nonempty
+state `S : SubState`. -/
 noncomputable def stepDelta (vv : ℕ → ℝ) (Ds : ℝ) (S : SubState) (h : S.s.Nonempty) : ℝ :=
   min Ds (∑ i ∈ S.s, buyerPot (S.rr i) (vv (topBuyer vv S.s h)))
 
-/-- The properties of the selected top and shares (alternative share rule). -/
+/-- Predicate asserting that top `ub` and shares `d` satisfy the alternative-rule selection
+conditions for state `S`, top buyer `k`, and step `D`: `vv k ≤ ub ≤ S.u`, `0 ≤ d i`,
+`Function.rightLim (buyerPotC (S.rr i) (vv i)) ub ≤ d i ≤ Function.leftLim (buyerPotC (S.rr i)
+(vv i)) ub`, `∑ i ∈ S.s, d i = D`, `d i ≤ buyerPotC (S.rr i) (vv i) q` (`q < ub`), and
+`buyerPotC (S.rr i) (vv i) p ≤ d i` (`p > ub`). -/
 abbrev SharesOK (vv : ℕ → ℝ) (S : SubState) (k : ℕ) (D ub : ℝ) (d : ℕ → ℝ) : Prop :=
   vv k ≤ ub ∧ ub ≤ S.u ∧
-    (∀ i ∈ S.s, 0 ≤ d i ∧ potRight (buyerPotC (S.rr i) (vv i)) ub ≤ d i ∧
-      d i ≤ potLeft (buyerPotC (S.rr i) (vv i)) ub) ∧
+    (∀ i ∈ S.s, 0 ≤ d i ∧ Function.rightLim (buyerPotC (S.rr i) (vv i)) ub ≤ d i ∧
+      d i ≤ Function.leftLim (buyerPotC (S.rr i) (vv i)) ub) ∧
     ∑ i ∈ S.s, d i = D ∧
     (∀ i ∈ S.s, ∀ q, q < ub → d i ≤ buyerPotC (S.rr i) (vv i) q) ∧
     (∀ i ∈ S.s, ∀ p, ub < p → buyerPotC (S.rr i) (vv i) p ≤ d i)
@@ -104,12 +114,14 @@ theorem sharesOK_exists {S : SubState} (hG : Good vv δ S) (hne : S.s.Nonempty) 
     (D := stepDelta vv Ds S hne) (by unfold stepDelta; rw [hDC])
   exact ⟨(ub, d), h⟩
 
-/-- The selected top `ū`. -/
+/-- The chosen cutoff `ub` (first component of `Classical.choose (sharesOK_exists hG hne hDs)`)
+for a good nonempty state `S : SubState` with `0 < Ds`. -/
 noncomputable def nextTop (vv : ℕ → ℝ) (Ds : ℝ) (S : SubState) (hG : Good vv δ S)
     (hne : S.s.Nonempty) (hDs : 0 < Ds) : ℝ :=
   (Classical.choose (sharesOK_exists hG hne hDs)).1
 
-/-- The selected shares. -/
+/-- The chosen share function `d : ℕ → ℝ` (second component of `Classical.choose
+(sharesOK_exists hG hne hDs)`) for a good nonempty state `S : SubState` with `0 < Ds`. -/
 noncomputable def nextShares (vv : ℕ → ℝ) (Ds : ℝ) (S : SubState) (hG : Good vv δ S)
     (hne : S.s.Nonempty) (hDs : 0 < Ds) : ℕ → ℝ :=
   (Classical.choose (sharesOK_exists hG hne hDs)).2
@@ -120,10 +132,12 @@ theorem nextShares_spec {S : SubState} (hG : Good vv δ S) (hne : S.s.Nonempty) 
       (nextShares vv Ds S hG hne hDs) :=
   Classical.choose_spec (sharesOK_exists hG hne hDs)
 
-/-- The new segments. -/
+/-- `nextLam lam d i` is `lam i` when `d i ≤ 0`, and `Real.exp (-d i) * lam i - (1 - Real.exp
+(-d i))` otherwise. -/
 noncomputable def nextLam (lam d : ℕ → ℝ) (i : ℕ) : ℝ :=
   if d i ≤ 0 then lam i else Real.exp (-d i) * lam i - (1 - Real.exp (-d i))
 
+/-- When `d i ≤ 0`, `nextLam lam d i = lam i`. -/
 theorem nextLam_of_nonpos {lam d : ℕ → ℝ} {i : ℕ} (h : d i ≤ 0) : nextLam lam d i = lam i := by
   simp only [nextLam, h, ↓reduceIte]
 
@@ -132,7 +146,9 @@ theorem nextLam_of_pos {lam d : ℕ → ℝ} {i : ℕ} (h : 0 < d i) :
     nextLam lam d i = Real.exp (-d i) * lam i - (1 - Real.exp (-d i)) := by
   simp only [nextLam, not_le.mpr h, ↓reduceIte]
 
-/-- **The next state.** -/
+/-- One SUBROUTINE transition on a good nonempty common-cap state `S`: replaces `rr` by
+`innerCurveEq`, `lam` by `nextLam`, `s` by buyers with positive updated monopoly potential, `u`
+by `nextTop`, and `γ` by `Rinv (R S.γ + stepDelta vv Ds S hne)`. -/
 noncomputable def nextState (vv : ℕ → ℝ) (Ds : ℝ) (S : SubState) (hG : Good vv δ S)
     (hne : S.s.Nonempty) (hDs : 0 < Ds) : SubState where
   s := S.s.filter fun i => 0 < buyerPot (innerCurveEq S.rr vv (nextShares vv Ds S hG hne hDs)
@@ -142,7 +158,10 @@ noncomputable def nextState (vv : ℕ → ℝ) (Ds : ℝ) (S : SubState) (hG : G
   u := nextTop vv Ds S hG hne hDs
   γ := Rinv (R S.γ + stepDelta vv Ds S hne)
 
-/-- **One step**: the next state is good, with the exact accounting of Lemma 17. -/
+/-- For a good nonempty state `S` (`Good vv δ S`) and `0 < Ds`, `S' = nextState vv Ds S hG hne
+hDs` satisfies `Good vv δ S'`, `potTotal vv S' = potTotal vv S - stepDelta vv Ds S hne`, `R S'.γ
+= R S.γ + stepDelta vv Ds S hne`, `0 < stepDelta vv Ds S hne`, `S'.s.card ≤ S.s.card`, and
+either `stepDelta vv Ds S hne = Ds` or `S'.s.card < S.s.card`. -/
 theorem good_next {S : SubState} (hG : Good vv δ S) (hne : S.s.Nonempty) (hDs : 0 < Ds) :
     Good vv δ (nextState vv Ds S hG hne hDs) ∧
       potTotal vv (nextState vv Ds S hG hne hDs) = potTotal vv S - stepDelta vv Ds S hne ∧
@@ -209,7 +228,8 @@ theorem good_next {S : SubState} (hG : Good vv δ S) (hne : S.s.Nonempty) (hDs :
 
 /-! ### The sequence of states and its termination -/
 
-/-- The step on good states: `nextState` while the active family is nonempty. -/
+/-- Totalized transition on `{S : SubState // Good vv δ S}` given `0 < Ds`: advances via
+`nextState` when `S.1.s.Nonempty` and leaves `S` unchanged when `S.1.s = ∅`. -/
 noncomputable def stepG (hDs : 0 < Ds) (S : {S : SubState // Good vv δ S}) :
     {S : SubState // Good vv δ S} :=
   if h : S.1.s.Nonempty then ⟨nextState vv Ds S.1 S.2 h hDs, (good_next S.2 h hDs).1⟩ else S

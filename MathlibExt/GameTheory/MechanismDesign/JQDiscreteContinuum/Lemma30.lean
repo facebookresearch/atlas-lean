@@ -48,7 +48,7 @@ variable {r : ℝ → ℝ}
 noncomputable def tailBudget (r : ℝ → ℝ) (p : ℝ) : ℝ :=
   p * (sellQuantile r p / (1 - sellQuantile r p))
 
-/-- `log (1 + budget)` is the potential. -/
+/-- For any curve `r : ℝ → ℝ` and real `p`, `Real.log (1 + tailBudget r p) = buyerPot r p`. -/
 theorem log_one_add_tailBudget (r : ℝ → ℝ) (p : ℝ) :
     Real.log (1 + tailBudget r p) = buyerPot r p := by
   simp only [buyerPot, pricingPotential, sub_sub_cancel, tailBudget]
@@ -105,7 +105,9 @@ theorem virtualTail_value_le (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn
       linarith
     linarith
 
-/-- **Lemma 30, tail-probability form.** -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) ≥ 0`, `r(1) ≥ 0`, `p > 0`, and
+`sellQuantile r p < 1`, `x ↦ (virtualLaw r).real (Ici x)` is integrable on `(p, ∞)` and `∫ x in
+Ioi p, (virtualLaw r).real (Ici x) ≤ tailBudget r p`. -/
 theorem lemma30_tail (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (hr0 : 0 ≤ r 0) (hr1 : 0 ≤ r 1) {p : ℝ} (hp : 0 < p) (hs1 : sellQuantile r p < 1) :
     IntegrableOn (fun x => (virtualLaw r).real (Ici x)) (Ioi p) ∧
@@ -122,7 +124,12 @@ theorem one_sub_virtualCDF (hr : ConcaveOn ℝ (Icc 0 1) r) (x : ℝ) :
   rw [virtualLaw_real_Iio hr x, virtualLaw_real_Ici hr x]
   ring
 
-/-- **Lemma 30** (`∫_p^∞ (1 - D) ≤ p (1 - F(p))/F(p)`), in curve form. -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) ≥ 0`, `r(1) ≥ 0`, `p > 0`, and
+`sellQuantile r p < 1`, `x ↦ 1 - virtualCDF r x` is integrable on `(p, ∞)` and `∫ x in Ioi p, (1
+- virtualCDF r x) ≤ tailBudget r p`.
+
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, Proc. 51st STOC (2019), pp. 674–685;
+arXiv:1811.00763v1, Appendix C, Lemma 30. -/
 theorem lemma30 (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (hr0 : 0 ≤ r 0) (hr1 : 0 ≤ r 1) {p : ℝ} (hp : 0 < p) (hs1 : sellQuantile r p < 1) :
     IntegrableOn (fun x => 1 - virtualCDF r x) (Ioi p) ∧
@@ -142,8 +149,11 @@ theorem virtualCDF_mem (hr : ConcaveOn ℝ (Icc 0 1) r) (x : ℝ) :
 
 /-! ### The tail budgets of a family -/
 
-/-- **The tail premises of `preprocessing_loss_le` at a price `p`**, from Lemma 30 and (C2) in
-curve form at `p` (`∑ Ψ(p, rᵢ) ≤ B`). -/
+/-- For a finite set `t`, curves `rr i` (`i ∈ t`) concave and continuous on `[0, 1]` with `rr i
+0 ≥ 0`, `rr i 1 ≥ 0`, `p > 0`, `sellQuantile (rr i) p < 1`, and `∑ i ∈ t, buyerPot (rr i) p ≤
+B`, each `virtualCDF (rr i)` is `[0, 1]`-valued and monotone, `1 - virtualCDF (rr i)` is
+integrable on `(p, ∞)` with integral at most `tailBudget (rr i) p`, `0 ≤ tailBudget (rr i) p`,
+and `∑ i ∈ t, Real.log (1 + tailBudget (rr i) p) ≤ B`. -/
 theorem tail_budgets {ι : Type*} (t : Finset ι) {rr : ι → ℝ → ℝ} {p B : ℝ} (hp : 0 < p)
     (hr : ∀ i ∈ t, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i ∈ t, ContinuousOn (rr i) (Icc 0 1))
     (hr0 : ∀ i ∈ t, 0 ≤ rr i 0) (hr1 : ∀ i ∈ t, 0 ≤ rr i 1)
@@ -161,7 +171,10 @@ theorem tail_budgets {ι : Type*} (t : Finset ι) {rr : ι → ℝ → ℝ} {p B
   simp only [log_one_add_tailBudget]
   exact hC2
 
-/-- The tail budgets at `p = 2`, against `R(2)`. -/
+/-- For a finite set `t`, curves `rr i` (`i ∈ t`) concave and continuous on `[0, 1]` with `rr i
+0 ≥ 0`, `rr i 1 ≥ 0`, `sellQuantile (rr i) 2 < 1`, and `∑ i ∈ t, buyerPot (rr i) x ≤ R x` for `x
+> 1`, each `1 - virtualCDF (rr i)` is integrable on `(2, ∞)` with integral at most `tailBudget
+(rr i) 2`, `0 ≤ tailBudget (rr i) 2`, and `∑ i ∈ t, Real.log (1 + tailBudget (rr i) 2) ≤ R 2`. -/
 theorem tail_budgets_two {ι : Type*} (t : Finset ι) {rr : ι → ℝ → ℝ}
     (hr : ∀ i ∈ t, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i ∈ t, ContinuousOn (rr i) (Icc 0 1))
     (hr0 : ∀ i ∈ t, 0 ≤ rr i 0) (hr1 : ∀ i ∈ t, 0 ≤ rr i 1)
@@ -173,7 +186,11 @@ theorem tail_budgets_two {ι : Type*} (t : Finset ι) {rr : ι → ℝ → ℝ}
       ∑ i ∈ t, Real.log (1 + tailBudget (rr i) 2) ≤ R 2 :=
   (tail_budgets t two_pos hr hc hr0 hr1 hs1 (hC2 2 one_lt_two)).2.2
 
-/-- The tail budgets at `p = u* = R⁻¹(ε)`, against `ε = R(u*)`. -/
+/-- For `ε > 0`, a finite set `t`, curves `rr i` (`i ∈ t`) concave and continuous on `[0, 1]`
+with `rr i 0 ≥ 0`, `rr i 1 ≥ 0`, `sellQuantile (rr i) (Rinv ε) < 1`, and `∑ i ∈ t, buyerPot (rr
+i) x ≤ R x` for `x > 1`, each `1 - virtualCDF (rr i)` is integrable on `(Rinv ε, ∞)` with
+integral at most `tailBudget (rr i) (Rinv ε)`, `0 ≤ tailBudget (rr i) (Rinv ε)`, and `∑ i ∈ t,
+Real.log (1 + tailBudget (rr i) (Rinv ε)) ≤ ε`. -/
 theorem tail_budgets_uStar {ι : Type*} (t : Finset ι) {rr : ι → ℝ → ℝ} {ε : ℝ} (hε0 : 0 < ε)
     (hr : ∀ i ∈ t, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i ∈ t, ContinuousOn (rr i) (Icc 0 1))
     (hr0 : ∀ i ∈ t, 0 ≤ rr i 0) (hr1 : ∀ i ∈ t, 0 ≤ rr i 1)

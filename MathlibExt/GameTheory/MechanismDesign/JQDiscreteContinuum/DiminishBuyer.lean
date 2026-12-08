@@ -24,12 +24,12 @@ with step `∆` maps them to `Ȳ(p) = p Y(p) / (d p - c Y(p))`, `d = e^{-∆}`, 
 new buyer is the curve `r̄ = curveOfOdds ū Ȳ` whose value law has odds `Ȳ` on `(0, ū)`
 (`OddsCurve.OddsData`).
 
-`diminishBuyer_data` proves, for this actual new curve, every premise of
-`lemma20_E1_curves_full` about the new buyer: concavity and continuity (Lemma 18), `r̄ 0 = 0`,
-the maximizer `q̄ = 1/(1 + Ȳ(v))` with `r̄(q̄) = v q̄` (`v̄ = v`, Lemma 16.2), the update of the
-monopoly quantile `1 - q̄ = diminishCDF ∆ v (1 - q)`, constraint (C1) in quantile form
-(Lemma 19), and virtual values at most `γ`. `lemma20_E1_diminish` then states (E1) for the
-actual DIMINISH step.
+`diminishBuyer_data` proves the new-curve structural invariants of `lemma20_E1_curves_full`:
+concavity and continuity (Lemma 18), `r̄ 0 = 0`, maximizer `q̄ = 1/(1 + Ȳ(v))` with `r̄(q̄) = v q̄`
+(Lemma 16.2), monopoly-quantile update `1 - q̄ = diminishCDF ∆ v (1 - q)`, constraint (C1) in
+quantile form (Lemma 19), and virtual slopes at most `γ`. The pointwise and integral lower
+comparison data on the new curve remain input hypotheses to `lemma20_E1_diminish` (discharged
+in `DiminishLink`).
 
 Hypotheses on the old buyer, which carry through the induction of SUBROUTINE: (C1) in quantile
 form, a normalized affine segment `Y = p/λ` on `(0, v]` (Lemma 2.2), `v` strictly beating every
@@ -47,8 +47,9 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 open RevenueCurveLaw AnonymousPricingConstant
 open OddsCurve (odds curveOfOdds OddsData)
 
-/-- The buyer after one DIMINISH step `∆` on prices `(0, ū)`: the curve whose value law has odds
-`Ȳ(p) = JQTopAtom.topOdds (1 - e^{-∆}) e^{-∆} p (odds r p)` there and no mass above `ū`. -/
+/-- `curveOfOdds U` applied to the transformed function `p ↦ JQTopAtom.topOdds (1 - Real.exp
+(-D)) (Real.exp (-D)) p (odds r p)`. Defined for all real inputs `r, D, U`; this definition
+alone does not guarantee that the transformed function is the odds of a distribution. -/
 noncomputable def diminishCurve (r : ℝ → ℝ) (D U : ℝ) : ℝ → ℝ :=
   curveOfOdds U fun p => JQTopAtom.topOdds (1 - Real.exp (-D)) (Real.exp (-D)) p (odds r p)
 
@@ -77,7 +78,10 @@ theorem monotoneOn_of_convexOn_tendsto_zero {u : ℝ} {Y : ℝ → ℝ} (hY : Co
   have := ge_of_tendsto (hlim.add_const (Y y)) hev
   simpa using this
 
-/-- (C1) in quantile form from `g` antitone on `[v, U]`, for a curve with prices at most `U`. -/
+/-- **(C1) in quantile form from antitone `g` on `[v, U]`.** Let `r` be concave on `[0, 1]` with
+`r(0) ≥ 0`, `v ≥ 1`, `0 < q ≤ 1`, `r(q) = v * q`, `sellQuantile r v = q`, and price cap `r(x) ≤
+x * U` on `[0, 1]`. If `g(p) = (p - 1) * sellQuantile r p` is antitone on `[v, U]`, then `1 ≤
+rightSlope r u` for every `u ∈ (0, q)`. -/
 theorem one_le_rightSlope_of_antitoneOn_Icc {r : ℝ → ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hr0 : 0 ≤ r 0) {v q U : ℝ} (hv : 1 ≤ v) (hq : q ∈ Ioc (0 : ℝ) 1) (hrq : r q = v * q)
     (hsv : sellQuantile r v = q) (hcap : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ x * U)
@@ -127,9 +131,10 @@ private lemma eq_div_one_add_of_odds {x y : ℝ} (hx : x < 1) (h : x / (1 - x) =
   rw [eq_div_iff h2]
   linarith
 
-/-- **(C1) for a curve built from odds.** If `v ∈ (1, ū)` maximizes `p/(1 + Y(p))` and
-`g(p) = (p - 1) s(p)` is antitone on `[v, ū)`, then `1 ≤ ∂₊r(u)` below the monopoly quantile
-`1/(1 + Y(v))`; the step from `[v, ū)` to `[v, ū]` passes the top atom to the limit. -/
+/-- **(C1) for a curve built from `OddsData U Y`.** Given `h : OddsData U Y`, `1 < v < U`,
+maximality `p / (1 + Y p) ≤ v / (1 + Y v)` for `p ∈ (0, U)`, and antitonicity of `g(p) = (p - 1)
+* sellQuantile (curveOfOdds U Y) p` on `[v, U)`, every `u ∈ (0, 1 / (1 + Y v))` satisfies `1 ≤
+rightSlope (curveOfOdds U Y) u`. -/
 theorem one_le_rightSlope_curveOfOdds {U v : ℝ} {Y : ℝ → ℝ} (h : OddsData U Y) (hv1 : 1 < v)
     (hvU : v < U) (hmaxo : ∀ p ∈ Ioo 0 U, p / (1 + Y p) ≤ v / (1 + Y v))
     (hg : AntitoneOn (fun p => (p - 1) * sellQuantile (curveOfOdds U Y) p) (Ico v U)) :
@@ -181,8 +186,19 @@ theorem one_le_rightSlope_curveOfOdds {U v : ℝ} {Y : ℝ → ℝ} (h : OddsDat
   exact fun u hu => one_le_rightSlope_of_antitoneOn_Icc h.concaveOn_curve h.curve_zero.ge
     hv1.le ⟨hqb_pos, hqb.2⟩ hrv hsvb hcap hgnew hu
 
-/-- **The new buyer produced by DIMINISH.** Every premise of `lemma20_E1_curves_full` on the
-new curve `r̄ = curveOfOdds ū Ȳ` holds. -/
+/-- **New-curve structural invariants for one DIMINISH step.** Given `r` concave and continuous
+on `[0, 1]` with `r(0) = 0`, `1 < v < U ≤ γ`, `lam > 0`, `D ≥ 0`, `exp (-D) * lam - (1 - exp
+(-D)) > 0`, `(valueLaw r).real (Iio p) < 1` on `(0, U)`, linear odds `odds r p = p / lam` on
+`(0, v]`, strict monopoly `p / (1 + odds r p) < v / (1 + v / lam)` on `(v, U)`, positive
+denominator `exp (-D) * p - (1 - exp (-D)) * odds r p > 0` on `(0, U)`, and (C1) on `(0,
+sellQuantile r v)`, the curve `rb = curveOfOdds U Yb` satisfies concavity, continuity, `rb 0 =
+0`, maximizer `qb = 1 / (1 + Yb v) ∈ [0, 1]` with `rb qb = v * qb`, `1 - qb = diminishCDF D v (1
+- sellQuantile r v)`, (C1) on `(0, qb)`, and `rightSlope rb u ≤ γ` on `(0, 1)`. The pointwise
+and integral lower comparison hypotheses on `rb` remain inputs to `lemma20_E1_diminish`.
+
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.3–5.4 (Algorithm 3
+DIMINISH, Lemmas 16.2, 18, 19; this bundled curve invariant lemma is derived here). -/
 theorem diminishBuyer_data {r : ℝ → ℝ} {lam v U γ D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv1 : 1 < v) (hvU : v < U) (hUγ : U ≤ γ) (hlam : 0 < lam) (hD0 : 0 ≤ D)
@@ -348,17 +364,17 @@ theorem diminishBuyer_data {r : ℝ → ℝ} {lam v U γ D : ℝ}
   exact ⟨hOD.concaveOn_curve, hOD.continuousOn_curve, hOD.curve_zero, hqb, hmax, hrv, hupd,
     hC1b, htop⟩
 
-/-- **Lemma 20, (E1), for an actual DIMINISH step.** Buyer `k` has the continuous concave revenue
-curve `r` (`r 0 = 0`) before the step and the actual curve `diminishCurve r ∆ ū` after it. All
-premises of `lemma20_E1_curves_full` about the new buyer are discharged by `diminishBuyer_data`
-and Lemma 21 / Lemma 22 by the lanes' theorems. Remaining premises:
+/-- **Conditional (E1) inequality for one actual DIMINISH step.** Buyer `k` moves from
+continuous concave `r` (`r(0) = 0`) to `diminishCurve r D U`. `diminishBuyer_data` supplies the
+new-curve structural invariants, while the iteration data (`hvs` .. `hslack`), other-buyer data
+(`hρ1` .. `hκ`), old-buyer invariants (`hmax`, `hC1`, `htop`, `hF`, `hlin`, `hrev`),
+positive-denominator conditions (`hpot`, `hl`), support-top triple (`hu'` .. `hML4_u`), and
+pointwise/integral lower comparison data on `diminishCurve r D U` (`hlower`) are taken as
+hypotheses. Concludes the weighted (E1) integral inequality between `γ'`, `γ` and `(1, γ)`.
 
-* the (P1) data of the iteration (`hvs` … `hslack`) and the other buyers (`hρ1` … `hκ`);
-* old buyer `k`: maximizer at `q = s(v)` (`hmax`), virtual values at most `γ` (`htop`),
-  (C1) in quantile form (`hC1`), the normalized segment `odds = p/λ` on `(0, v]` (`hlin`),
-  `v` strictly beating higher prices below `ū` (`hrev`), left CDF below `1` on `(0, ū)` (`hF`);
-* the step: `1 < v < ū ≤ γ`, potential above `∆` on `(0, ū)` (`hpot`, `hl`);
-* Lemma 21's support-top data (`hu'` … `hML4_u`) and pointwise data below `φu` (`hlower`). -/
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.4 (Lemma 20, inequality
+(E1); this conditional curve formulation with explicit `hlower` witness input is derived here). -/
 theorem lemma20_E1_diminish {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {r : ℝ → ℝ} {κ γs Ds δs vs γ γ' D v lam U u' φu Fu : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ v) (hvγs : v ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)
