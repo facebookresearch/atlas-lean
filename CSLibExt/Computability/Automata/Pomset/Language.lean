@@ -21,7 +21,10 @@ composition into an interleaving of words. Kappé et al., Definitions 2.6–2.8,
 
 namespace Cslib.Pomset
 
-/-- The two Kleene closures use the same recursion, but different binary products. -/
+/-- The `n`-fold product of `L` under the binary product `op`, by recursion on `n`:
+$0 \mapsto \{1\}$, where $1$ is the empty pomset `empty`, and
+$n + 1 \mapsto \{\mathrm{op}\ u\ v \mid u \in L,\ v \in \mathrm{iterate}\ n\}$. The two Kleene
+closures use this recursion with different binary products. -/
 def iterate {α : Type*} (op : Pom α → Pom α → Pom α) (L : Set (Pom α)) : ℕ → Set (Pom α)
   | 0 => {empty}
   | n + 1 => Set.image2 op L (iterate op L n)
@@ -32,8 +35,15 @@ inductive Expr (α : Type*) where
   | union (e f : Expr α) | seq (e f : Expr α) | par (e f : Expr α)
   | star (e : Expr α) | parallelStar (e : Expr α)
 
-/-- The set of pomsets denoted by an expression. The two iterations are unions over all
-finite repetition counts, including zero. -/
+/-- The set $[\![e]\!]$ of pomsets denoted by an expression $e$, by structural recursion: `zero`
+denotes $\emptyset$, `one` the set $\{1\}$ of the empty pomset, `letter` $a$ the set holding the
+one-event pomset $a$, `union` $e\ f$ the union $[\![e]\!] \cup [\![f]\!]$, `seq` $e\ f$ and `par`
+$e\ f$ the sets $\{u \cdot v \mid u \in [\![e]\!],\ v \in [\![f]\!]\}$ and
+$\{u \parallel v \mid u \in [\![e]\!],\ v \in [\![f]\!]\}$ of sequential and parallel products, and
+`star` $e$ and `parallelStar` $e$ the unions
+$\bigcup_{n \in \mathbb{N}} \mathrm{iterate}\ \mathrm{seq}\ [\![e]\!]\ n$ and
+$\bigcup_{n \in \mathbb{N}} \mathrm{iterate}\ \mathrm{par}\ [\![e]\!]\ n$. The two iterations are
+unions over all finite repetition counts, including zero. -/
 def Expr.denote {α : Type*} : Expr α → Set (Pom α)
   | .zero => ∅
   | .one => {empty}

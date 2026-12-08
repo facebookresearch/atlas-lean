@@ -90,11 +90,13 @@ end LabeledOrder
 /-- A partially ordered multiset of labeled occurrences, modulo labeled order isomorphism. -/
 abbrev Pom (α : Type*) := Quotient (inferInstance : Setoid (LabeledOrder α))
 
-/-- Sequential product of pomsets. -/
+/-- Sequential product of pomsets: the class of the ordered sum of representatives, in which every
+event of the first operand precedes every event of the second, with labels kept. -/
 def seq {α : Type*} : Pom α → Pom α → Pom α :=
   Quotient.map₂ LabeledOrder.seq (fun _ _ hp _ _ hq => LabeledOrder.seq_congr hp hq)
 
-/-- Parallel product of pomsets. -/
+/-- Parallel product of pomsets: the class of the disjoint sum of representatives, in which events
+of different operands are incomparable, with labels kept. -/
 def par {α : Type*} : Pom α → Pom α → Pom α :=
   Quotient.map₂ LabeledOrder.par (fun _ _ hp _ _ hq => LabeledOrder.par_congr hp hq)
 
