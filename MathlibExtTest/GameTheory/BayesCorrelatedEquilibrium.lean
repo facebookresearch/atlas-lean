@@ -37,8 +37,7 @@ namespace MathlibExtTest.GameTheory.BayesCorrelatedEquilibrium
 def nullInfo (ι Θ : Type*) [Fintype ι] [DecidableEq ι] :
     InformationStructure ι (fun _ => Unit) Θ where
   signal _ _ := 1
-  signal_nonneg _ _ := zero_le_one
-  sum_signal _ := by simp
+  isDistribution_signal _ := ⟨fun _ => zero_le_one, by simp⟩
 
 /-! ### One state and the null information structure -/
 
@@ -77,7 +76,7 @@ theorem isBayesCorrelatedEquilibrium_iff_isCorrelatedEq (G : BasicGame ι A Unit
     IsBayesCorrelatedEquilibrium G (nullInfo ι Unit) σ ↔
       IsCorrelatedEq (fun i a => -G.utility i a ()) (σ.prob (fun _ => ()) ()) 0 := by
   have hdist : MathlibExt.GameTheory.NoRegretDynamics.IsDistribution
-      (σ.prob (fun _ => ()) ()) := ⟨σ.prob_nonneg _ _, σ.sum_prob _ _⟩
+      (σ.prob (fun _ => ()) ()) := σ.isDistribution_prob _ _
   constructor
   · intro h
     refine ⟨hdist, fun i j k => ?_⟩
@@ -103,8 +102,7 @@ noncomputable def chickenGame : BasicGame (Fin 2) (fun _ => Fin 2) Unit where
 /-- Aumann's correlated distribution `chickenCE` as a decision rule. -/
 noncomputable def chickenRule : DecisionRule (Fin 2) (fun _ => Fin 2) (fun _ => Unit) Unit where
   prob _ _ := chickenCE
-  prob_nonneg _ _ := chickenCE_isCorrelatedEq.1.1
-  sum_prob _ _ := chickenCE_isCorrelatedEq.1.2
+  isDistribution_prob _ _ := chickenCE_isCorrelatedEq.1
 
 example : IsBayesCorrelatedEquilibrium chickenGame (nullInfo (Fin 2) Unit) chickenRule := by
   rw [isBayesCorrelatedEquilibrium_iff_isCorrelatedEq]
@@ -129,16 +127,23 @@ noncomputable def investGame : BasicGame Unit (fun _ => Bool) Bool where
 /-- Recommend to invest always in the good state and with probability `1/2` in the bad state. -/
 noncomputable def halfRule : DecisionRule Unit (fun _ => Bool) (fun _ => Unit) Bool where
   prob _ θ a := if θ then (if a () then 1 else 0) else 1 / 2
-  prob_nonneg _ θ a := by cases θ <;> split_ifs <;> norm_num
-  sum_prob _ θ := by
+  isDistribution_prob _ θ := by
+    refine ⟨fun a => ?_, ?_⟩
+    · dsimp only
+      cases θ
+      · norm_num
+      · simp only [ite_true]
+        split_ifs <;> norm_num
     rw [sum_unit_bool]
     cases θ <;> norm_num
 
 /-- Recommend to invest always. -/
 noncomputable def alwaysRule : DecisionRule Unit (fun _ => Bool) (fun _ => Unit) Bool where
   prob _ _ a := if a () then 1 else 0
-  prob_nonneg _ _ a := by split_ifs <;> norm_num
-  sum_prob _ _ := by
+  isDistribution_prob _ _ := by
+    refine ⟨fun a => ?_, ?_⟩
+    · dsimp only
+      split_ifs <;> norm_num
     rw [sum_unit_bool]
     norm_num
 
