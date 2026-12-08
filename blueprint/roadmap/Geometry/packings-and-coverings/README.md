@@ -21,3 +21,6 @@ Optimal arrangements of congruent bodies in space and the smallest sets or fewes
 - [Decomposability of coverings by convex translates](decomposability-of-coverings-by-convex-translate/README.md)
 - [Sphere packing in dimensions 8 and 24](sphere-packing-in-dimensions-8-and-24/README.md)
 - [Sum of side lengths of squares packed in a square](sum-of-side-lengths-of-squares-packed-in-a-squar/README.md)
+- [Cohn Elkies Scheme For Circle Packings](cohn-elkies-scheme-for-circle-packings/README.md)
+- [Zone Covering](zone-covering/README.md)
+- [Anchored Rectangle Packing](exists-unit-square-packing-area-ge.md)

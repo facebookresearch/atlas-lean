@@ -633,6 +633,15 @@
 {"folder": "Geometry/not-yet-classified/basic", "to": "Geometry/convex-geometry/basic", "article_id": "af_bc6609b0796ce90163a39bab"}
 {"page": "Geometry/not-yet-classified/basic/is-admissible-mahler-base", "to": "Geometry/convex-geometry/basic/is-admissible-mahler-base", "article_id": "af_c784e01dfc9eb1f4a7d82b99"}
 {"page": "Geometry/not-yet-classified/basic/mahler-volume-product-constant", "to": "Geometry/convex-geometry/basic/mahler-volume-product-constant", "article_id": "af_5cc722d57e2551b8fa4fda28"}
+{"folder": "Geometry/not-yet-classified/cohn-elkies-scheme-for-circle-packings", "to": "Geometry/packings-and-coverings/cohn-elkies-scheme-for-circle-packings", "article_id": "af_5bd9dde11a6ca10fa3643ed3"}
+{"page": "Geometry/not-yet-classified/cohn-elkies-scheme-for-circle-packings/dual-hexagonal-lattice", "to": "Geometry/packings-and-coverings/cohn-elkies-scheme-for-circle-packings/dual-hexagonal-lattice", "article_id": "af_a5f2c7426355d747a41c2363"}
+{"page": "Geometry/not-yet-classified/cohn-elkies-scheme-for-circle-packings/hex-basis", "to": "Geometry/packings-and-coverings/cohn-elkies-scheme-for-circle-packings/hex-basis", "article_id": "af_7621a7bf341fe19fc695fe14"}
+{"page": "Geometry/not-yet-classified/cohn-elkies-scheme-for-circle-packings/hex-basis-2", "to": "Geometry/packings-and-coverings/cohn-elkies-scheme-for-circle-packings/hex-basis-2", "article_id": "af_9cd6c12cccfb4df606255531"}
+{"page": "Geometry/not-yet-classified/cohn-elkies-scheme-for-circle-packings/hexagonal-lattice", "to": "Geometry/packings-and-coverings/cohn-elkies-scheme-for-circle-packings/hexagonal-lattice", "article_id": "af_6ecce79c1511743c85194c94"}
+{"page": "Geometry/not-yet-classified/cohn-elkies-scheme-for-circle-packings/planar-fourier", "to": "Geometry/packings-and-coverings/cohn-elkies-scheme-for-circle-packings/planar-fourier", "article_id": "af_f381ef0aaf24dbe9822940aa"}
+{"page": "Geometry/not-yet-classified/cohn-elkies-scheme-for-circle-packings/plane", "to": "Geometry/packings-and-coverings/cohn-elkies-scheme-for-circle-packings/plane", "article_id": "af_a9a8f4316b93246ff0a3a4e4"}
+{"page": "Geometry/not-yet-classified/cohn-elkies-scheme-for-circle-packings/statement", "to": "Geometry/packings-and-coverings/cohn-elkies-scheme-for-circle-packings/statement", "article_id": "af_8118e3aa0ffbfff5b3901bc3"}
+{"page": "Geometry/not-yet-classified/cohn-elkies-scheme-for-circle-packings/statement-holds", "to": "Geometry/packings-and-coverings/cohn-elkies-scheme-for-circle-packings/statement-holds", "article_id": "af_2fc3ed2d8af780949c1023c5"}
 {"folder": "Geometry/not-yet-classified/erdos-problem1090", "to": "Geometry/discrete-geometry/erdos-problem1090", "article_id": "af_1770e80c9b3e7ccc877a62ea"}
 {"page": "Geometry/not-yet-classified/erdos-problem1090/conjecture", "to": "Geometry/discrete-geometry/erdos-problem1090/conjecture", "article_id": "af_2063f78574a77ae88bb0e88e"}
 {"page": "Geometry/not-yet-classified/erdos-problem1090/conjecture-holds", "to": "Geometry/discrete-geometry/erdos-problem1090/conjecture-holds", "article_id": "af_bed87c8fc31778c758f7b88f"}
@@ -646,6 +655,7 @@
 {"page": "Geometry/not-yet-classified/erdos-problem92/has-min-equidistant-property", "to": "Geometry/discrete-geometry/erdos-problem92/has-min-equidistant-property", "article_id": "af_a73b1ea081e1cb8d30f7627d"}
 {"page": "Geometry/not-yet-classified/erdos-problem92/max-equidistant-points-at", "to": "Geometry/discrete-geometry/erdos-problem92/max-equidistant-points-at", "article_id": "af_75be3905346103c90491b9e0"}
 {"page": "Geometry/not-yet-classified/erdos-problem92/possible-f-values", "to": "Geometry/discrete-geometry/erdos-problem92/possible-f-values", "article_id": "af_b0f46fe7a5dc4f8cc610df23"}
+{"page": "Geometry/not-yet-classified/exists-unit-square-packing-area-ge", "to": "Geometry/packings-and-coverings/exists-unit-square-packing-area-ge", "article_id": "af_9609586526efcc163a17a006"}
 {"folder": "Geometry/not-yet-classified/lpbrunn-minkowski-conjecture", "to": "Geometry/convex-geometry/convex-bodies/lpbrunn-minkowski-conjecture", "article_id": "af_0bf1c78291707971811aa38a"}
 {"page": "Geometry/not-yet-classified/lpbrunn-minkowski-conjecture/ambient", "to": "Geometry/convex-geometry/convex-bodies/lpbrunn-minkowski-conjecture/ambient", "article_id": "af_294d1a20205f0ae25e5bc82b"}
 {"page": "Geometry/not-yet-classified/lpbrunn-minkowski-conjecture/is-convex-body", "to": "Geometry/convex-geometry/convex-bodies/lpbrunn-minkowski-conjecture/is-convex-body", "article_id": "af_688fda5fb501137b43a5b1bc"}
@@ -701,6 +711,12 @@
 {"page": "Geometry/not-yet-classified/symmetric-mahler-volume-bound/linfty-ball", "to": "Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/linfty-ball", "article_id": "af_212b70abd7c13a383ecfbd1a"}
 {"page": "Geometry/not-yet-classified/symmetric-mahler-volume-bound/polar-body", "to": "Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/polar-body", "article_id": "af_1eb2466da447eac5770649e9"}
 {"page": "Geometry/not-yet-classified/symmetric-mahler-volume-bound/statement", "to": "Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/statement", "article_id": "af_6550fab65b6aeec815982e19"}
+{"folder": "Geometry/not-yet-classified/zone-covering", "to": "Geometry/packings-and-coverings/zone-covering", "article_id": "af_d18b12991101c186b12fc652"}
+{"page": "Geometry/not-yet-classified/zone-covering/cyclic-zone-normals", "to": "Geometry/packings-and-coverings/zone-covering/cyclic-zone-normals", "article_id": "af_dc21560a4c6be3aa61ea88af"}
+{"page": "Geometry/not-yet-classified/zone-covering/mem-spherical-zone", "to": "Geometry/packings-and-coverings/zone-covering/mem-spherical-zone", "article_id": "af_ac08a3cb891c1faabc31a292"}
+{"page": "Geometry/not-yet-classified/zone-covering/spherical-zone", "to": "Geometry/packings-and-coverings/zone-covering/spherical-zone", "article_id": "af_f84192affbbdd6854eaa9211"}
+{"page": "Geometry/not-yet-classified/zone-covering/spherical-zone-covering-width-and-equali", "to": "Geometry/packings-and-coverings/zone-covering/spherical-zone-covering-width-and-equali", "article_id": "af_91d03522e6d7f8d8772359af"}
+{"page": "Geometry/not-yet-classified/zone-covering/spherical-zone-neg-normal", "to": "Geometry/packings-and-coverings/zone-covering/spherical-zone-neg-normal", "article_id": "af_8f09e697fc2d232e3d4602a7"}
 {"folder": "Geometry/packings-and-coverings/three-coloring-of-coverings-by-convex-homothets", "to": "Geometry/discrete-geometry/three-coloring-of-coverings-by-convex-homothets", "article_id": "af_ef796eb855d46ed2e2f96282"}
 {"page": "Geometry/packings-and-coverings/three-coloring-of-coverings-by-convex-homothets/conjecture", "to": "Geometry/discrete-geometry/three-coloring-of-coverings-by-convex-homothets/conjecture", "article_id": "af_9f945508cdcc485dc1b99d70"}
 {"page": "Geometry/packings-and-coverings/three-coloring-of-coverings-by-convex-homothets/conjecture-refuted", "to": "Geometry/discrete-geometry/three-coloring-of-coverings-by-convex-homothets/conjecture-refuted", "article_id": "af_c419d30a282e09cb2226ae8c"}
