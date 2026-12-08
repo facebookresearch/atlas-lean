@@ -31252,6 +31252,7 @@
   "CSLibExt/Bioinformatics/Motifs/GoodWord": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "Exact p-values of position weight matrix scores"},
   "CSLibExt/Bioinformatics/Motifs/LookaheadScoring": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "Lookahead scoring for PSSM matching"},
   "CSLibExt/Computability/Distributed/LossyChannelSystems": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
+  "CSLibExt/Crypto/PublicKey/Assumptions/SparseErrorLPN": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"},
   "Domains/Biology/Epidemiology/HouseholdReproductionNumber": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Household reproduction number and threshold"},
   "Domains/Biology/Epidemiology/ICUConstrainedSIR": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models", "folder": "quarantine-and-hospitalization-intervention-models"},
   "Domains/Biology/Epidemiology/ImmuneStatusSIRS": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
@@ -31357,7 +31358,8 @@
   "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/GammaProduct": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Gamma products at the origin"},
   "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/OrderAnalyticity": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Analytic dependence on the parabolic cylinder order"},
   "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/IntegralRepresentation": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Integral representation of the parabolic cylinder function"},
-  "MathlibExt/Analysis/MellinTransform/GaussianContinuation": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Meromorphic continuation of the Gaussian Laplace Mellin transform"}
+  "MathlibExt/Analysis/MellinTransform/GaussianContinuation": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Meromorphic continuation of the Gaussian Laplace Mellin transform"},
+  "WantedExt/ComputerScience/SparseErrorLPNWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"}
  },
  "mathlib_exclusions": {
   "Mathlib/Algebra/AddTorsor": "Deprecated re-export of the corresponding torsor module",
