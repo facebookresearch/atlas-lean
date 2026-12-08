@@ -10,14 +10,6 @@ $S_A$ is the program obtained from $S$ by deleting every assignment to a variabl
 
 Auxiliary variables are ordinary program variables of $S$: they may be assigned during a run and appear in the states the assertions of a proof outline describe. They are not the logical (specification) variables that a Hoare triple may use to name initial values, which no program assigns. Whether a variable is auxiliary depends on the program: a variable read by a guard is never auxiliary, and the empty set is a set of auxiliary variables of every program.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Implementation note: a formal treatment defines the deletion map $S \mapsto S_A$ by structural recursion on commands, including deletion inside $\mathbf{await}$ bodies, from the free-variable functions of terms and Boolean expressions.

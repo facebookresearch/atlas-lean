@@ -7,3 +7,8 @@ and the estimates of their prime sums near $s = 1$ contradict Rankin's bound.
 - [Irreducibility of the Galois representation of a weight-one cusp form](irreducibility-of-the-galois-representation-of-a-weight-one-cusp-form.md)
 - [Characters of Gal(Q̄/Q) of finite order unramified outside N come from Dirichlet characters](galois-characters-unramified-outside-n.md)
 - [A reducible two-dimensional representation with finite image is a sum of two characters](reducible-two-dimensional-representation-with-finite-image.md)
+- [Rankin's bound (5.1.1) in weight one](rankin511.md)
+- [Eq of is Arith Frob At](eq-of-is-arith-frob-at.md)
+- [The Frobenius values of an unramified character](exists-frob-value.md)
+- [Exists smul eq](exists-smul-eq.md)
+- [Prime sums of a Galois character, from the Chebotarev density theorem](norm-tsum-le-of-chebotarev.md)

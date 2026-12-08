@@ -12,14 +12,6 @@ $$\frac{dM}{dt} = f_M\,E - \delta_M\,M,$$
 
 with nonnegative initial data $P(0) > 0$, $E(0) = E_0 > 0$, and $M(0) = 0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. Antia, V. V. Ganusov, and R. Ahmed, "The role of models in understanding $\mathrm{CD8}^+$ T-cell memory", *Nature Reviews Immunology* 5(2) (2005), 101–111 (antigen-driven effector–memory T-cell modeling framework), <https://doi.org/10.1038/nri1550>.
