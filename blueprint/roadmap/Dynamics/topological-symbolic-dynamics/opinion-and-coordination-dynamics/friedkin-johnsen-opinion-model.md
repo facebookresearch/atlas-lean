@@ -12,11 +12,13 @@ $$
 
 Agent $i$ is called **stubborn** (or anchored) if $\lambda_i < 1$ (with weight $1 - \lambda_i > 0$ placed on the innate opinion $u_i$), **completely stubborn** if $\lambda_i = 0$ (so $x_i(t) = u_i$ for all $t \ge 1$), and **susceptible** if $\lambda_i = 1$. When $\Lambda = I$ ($\lambda_i = 1$ for all $i$), the dynamics reduces to the DeGroot averaging model $x(t) = W^t x(0)$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [DeGroot opinion dynamics](de-groot/degroot-opinion.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
