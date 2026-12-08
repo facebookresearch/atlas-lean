@@ -261,8 +261,7 @@ def regionEquiv {X : Type u} (c : X → ℕ) (v w : ClockInterp X) : Prop :=
   ∀ x, (v.1 x ≤ (c x : ℝ) ∨ w.1 x ≤ (c x : ℝ)) →
     (Int.fract (v.1 x) = 0 ↔ Int.fract (w.1 x) = 0)
 
-/-- A nonnegative value `s` with `intvClass m s = .openIvl d` lies strictly
-between `d` and `d + 1`, so its fractional part is nonzero. -/
+/-- A nonnegative real `s` with `intvClass m s = .openIvl d` has nonzero fractional part. -/
 private theorem fract_ne_zero_of_intvClass_openIvl {m d : ℕ} {s : ℝ} (hs : 0 ≤ s)
     (hC : intvClass m s = .openIvl d) : Int.fract s ≠ 0 := by
   have o := (intvClass_openIvl _ _ _ hs).mp hC

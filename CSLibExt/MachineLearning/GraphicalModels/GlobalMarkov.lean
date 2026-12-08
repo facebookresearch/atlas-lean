@@ -610,9 +610,9 @@ theorem ancProd_univ [Fintype α] : b.ancProd univ = b.joint := by
 
 omit [Nonempty α] in
 /-- Splitting `ancProd B` at a node `s`. Let `α` be finite with decidable equality, let
-`e = (Equiv.funSplitAt s α).symm`, and let `s ∉ S` have no child in `B`. Whether `e (a, y)`
-agrees with `x'` on `S` does not depend on the value `a` at `s`. The restriction of
-`ancProd B (e (a, y))` to that event (zero on disagreement) equals the split-off factor of `s`
+`e = (Equiv.funSplitAt s α).symm`, and let `s ∉ S` have no child in `B`. The restriction of
+`ancProd B (e (a, y))` to assignments agreeing with `x'` on `S` (zero on disagreement)
+equals the split-off factor of `s`
 times the restriction of the product over `j ≠ s` of the factors for `B.erase s`. The factor of
 `s` is the table weight `(cpt s (paVal s _)).weights a` if `s ∈ B` and the uniform weight
 `(card α)⁻¹` otherwise. Apart from the value `a`, the right side is evaluated at `e (a', y)` for
