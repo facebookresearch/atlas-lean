@@ -277,7 +277,7 @@ theorem empty_table_stops :
   have h := (VariableModel.run_specification model μ rule).2.2.2.2 false Tfalse
   exact (h.2 0).2.1.mpr (fun e ↦ empty_table_no_holds e)
 
-/-- Past the stop, prefixes stay put and the log stays empty. -/
+/-- Past the stop, prefixes stay put and every later execution-log entry is `none`. -/
 theorem stopped_prefix_stable (k : ℕ) :
     model.run rule false T (2 + k) = model.run rule false T 2 ∧
     model.executionLog rule false T (2 + k) = none := by
