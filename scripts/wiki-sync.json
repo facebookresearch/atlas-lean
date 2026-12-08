@@ -173764,6 +173764,7 @@
 "SimpleGraph.unique_neighbor_expansion": "06277e0a63909185",
 "SimpleGraph.variance_card_interedges_compl_powersetCard": "84d1ee065d6c2365",
 "SimpleGraph.vectorChromaticNumber": "207b7f7722d118ad",
+"SimpleGraph.vectorChromaticNumber_bounds": "af96aa9ce5c6e338",
 "SimpleGraph.vectorChromaticNumber_isLeast_and_sdp": "fff958cfc0be1dc7",
 "SimpleGraph.vertexCoverFinsets": "057a3c81ec875569",
 "SimpleGraph.weightedDist": "5afccdb2d93fbe5e",

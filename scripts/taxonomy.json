@@ -27961,6 +27961,7 @@
   "WantedExt/GraphTheory/TwoRegularMinorForcingWanted": {"to": "GraphTheory/planar-graphs-and-minors", "title": "Two-regular minors"},
   "WantedExt/GraphTheory/UniversalHighlyArcTransitiveOpenGardenProblem677Wanted": {"to": "GraphTheory/directed-graphs", "title": "Highly arc transitive digraphs"},
   "WantedExt/GraphTheory/UniversalPointSetsSubquadraticWanted": {"to": "GraphTheory/planar-graphs-and-minors", "title": "Universal point sets for planar graphs"},
+  "WantedExt/GraphTheory/VectorChromaticNumberBoundsWanted": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Theta Sandwich and Perfect Graph Optimization"},
   "WantedExt/GraphTheory/VectorChromaticNumberWanted": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Theta Sandwich and Perfect Graph Optimization"},
   "WantedExt/GraphTheory/ZeroDensityCycleLengthsErdosProblem72Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cycle lengths and circumference"},
   "WantedExt/GroupTheory/AbelianImagesUltraproductsKourovka20Problem13Wanted": {"to": "GroupTheory/abelian-groups", "title": "Homomorphic images of ultraproducts of groups"},
