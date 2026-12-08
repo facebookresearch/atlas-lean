@@ -158,19 +158,23 @@ noncomputable def sStar (P : Params) : ℝ :=
 noncomputable def yStar (P : Params) : ℝ :=
   P.mu * (1 - sStar P) / (force P * sStar P)
 
-/-- Resistant-strain infections at the coexistence candidate. -/
+/-- $i_r^* = \rho \Lambda s^* y^* k_r / (\sigma_r l_r + \mu k_r)$, the resistant-strain infections
+at the coexistence candidate. -/
 noncomputable def irStar (P : Params) : ℝ :=
   P.rho * force P * sStar P * yStar P * exitTreated P 0 / detStrain P 0
 
-/-- Sensitive-strain infections at the coexistence candidate. -/
+/-- $i_s^* = (1 - \rho) \Lambda s^* y^* k_s / (\sigma_s l_s + \mu k_s)$, the sensitive-strain
+infections at the coexistence candidate. -/
 noncomputable def isStar (P : Params) : ℝ :=
   (1 - P.rho) * force P * sStar P * yStar P * exitTreated P 1 / detStrain P 1
 
-/-- Resistant-strain treatments at the coexistence candidate. -/
+/-- $\tau_r^* = \sigma_r i_r^* / k_r$, the resistant-strain treatments at the coexistence candidate.
+-/
 noncomputable def trStar (P : Params) : ℝ :=
   P.sigma 0 * irStar P / exitTreated P 0
 
-/-- Sensitive-strain treatments at the coexistence candidate. -/
+/-- $\tau_s^* = \sigma_s i_s^* / k_s$, the sensitive-strain treatments at the coexistence candidate.
+-/
 noncomputable def tsStar (P : Params) : ℝ :=
   P.sigma 1 * isStar P / exitTreated P 1
 
@@ -178,7 +182,7 @@ noncomputable def tsStar (P : Params) : ℝ :=
 noncomputable def rStar (P : Params) : ℝ :=
   (P.gamma 0 * trStar P + P.gamma 1 * tsStar P) / P.mu
 
-/-- Susceptible mosquitoes at the coexistence candidate. -/
+/-- $x^* = 1 - y^*$, the susceptible mosquitoes at the coexistence candidate. -/
 noncomputable def xStar (P : Params) : ℝ := 1 - yStar P
 
 /-- The coexistence equilibrium candidate for $\omega = 0$, with $s^*$, $i_j^*$, $\tau_j^*$,
