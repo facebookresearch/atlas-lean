@@ -18,7 +18,9 @@ its first row sums to zero, and a unit increase of the predictor scales the jump
 by `exp 1`. For a fair-coin prior the inclusion Bayes factor equals the posterior inclusion
 odds; with prior `q = 1/3` it equals the posterior odds divided by the prior odds
 `q / (1 - q) = 1/2`. With predictor value `2` on the ordered pair `(0, 1)` the jump rate
-`0 → 1` is `2 * exp 2`, and a unit increase scales it by `exp 1`.
+`0 → 1` is `2 * exp 2`, and a unit increase scales it by `exp 1`. On `Bool` with prior
+`q = 1/3`, the identity indicator and the trivial observation, the inclusion Bayes factor
+is `1`.
 -/
 
 @[expose] public section
@@ -135,5 +137,41 @@ theorem bayesFactor_asymmetricPrior {Ω : Type*} [MeasurableSpace Ω] (P : Measu
     P δ qThird D hδ hindep hlaw hq0 hq1 hD hDpos p hpos
   rw [qThird_odds] at h
   exact h
+
+/-- Concrete witness indicators on `Bool`: the identity. -/
+def δwitness : Fin 1 → Bool → Bool := fun _ => id
+
+/-- On `Bool` with prior `q = 1/3`, the identity indicator and the trivial observation,
+the inclusion Bayes factor is `1`: posterior and prior odds coincide. -/
+theorem bayesFactor_concrete :
+    inclusionBayesFactor (bernoulliMeasure true false qThird) (δwitness 0) Set.univ = 1 := by
+  have hq0 : (0 : ℝ) < (qThird : ℝ) := by rw [qThird_coe]; norm_num
+  have hq1 : (qThird : ℝ) < 1 := by rw [qThird_coe]; norm_num
+  have hδ : ∀ p, Measurable (δwitness p) := fun p => measurable_id
+  have hindep : iIndepFun δwitness (bernoulliMeasure true false qThird) :=
+    iIndepFun.of_subsingleton
+  have hlaw : ∀ p, HasLaw (δwitness p) (bernoulliMeasure true false qThird)
+      (bernoulliMeasure true false qThird) := fun p => HasLaw.id
+  have hD : MeasurableSet (Set.univ : Set Bool) := MeasurableSet.univ
+  have hDpos : bernoulliMeasure true false qThird (Set.univ : Set Bool) ≠ 0 := by simp
+  have hT : MeasurableSet {x : Bool | x = true} := measurableSet_singleton true
+  have hF : MeasurableSet {x : Bool | x = false} := measurableSet_singleton false
+  have hPT : (bernoulliMeasure true false qThird).real {ω | δwitness 0 ω = true}
+      = (qThird : ℝ) :=
+    ((hlaw 0).measureReal_eq (p := fun x : Bool => x = true) hT).trans
+      (bernoulliMeasure_real_apply_of_mem_of_notMem qThird hT rfl (by simp))
+  have hPF : (bernoulliMeasure true false qThird).real {ω | δwitness 0 ω = false}
+      = 1 - (qThird : ℝ) :=
+    ((hlaw 0).measureReal_eq (p := fun x : Bool => x = false) hF).trans
+      (bernoulliMeasure_real_apply_of_notMem_of_mem qThird hF (by simp) rfl)
+  have hpos : 0 < (cond (bernoulliMeasure true false qThird) Set.univ).real
+      {ω | δwitness 0 ω = false} := by
+    rw [cond_univ, hPF, qThird_coe]
+    norm_num
+  have h := (glm_parameterization_properties.{0, 0, _} (1 : ℝ) (by norm_num) βex xex).2.2
+    (bernoulliMeasure true false qThird) δwitness qThird Set.univ
+    hδ hindep hlaw hq0 hq1 hD hDpos 0 hpos
+  rw [cond_univ, hPT, hPF, qThird_coe] at h
+  exact h.trans (by norm_num)
 
 end DomainsTest.Biology.GLMPhylogeographicDiffusion
