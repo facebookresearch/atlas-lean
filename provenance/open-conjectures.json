@@ -4,7 +4,7 @@
   "entries": [
     {
       "path": "OpenConjectures/Combinatorics/IncreasingTripleSequences/Statement.lean",
-      "imported_sha256": "bbb956d5f3a7ed02d27a11871fae9d894a1aa994b255b822398864e450f5d798",
+      "imported_sha256": "f6b2c183d54122bdab28c80310c9abf7198932d402a0aa6d35b7adf2e438c633",
       "statements": [
         "OpenConjectures.Combinatorics.IncreasingTripleSequences.conjecture"
       ],

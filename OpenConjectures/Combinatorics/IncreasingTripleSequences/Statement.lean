@@ -64,8 +64,8 @@ local infix:50 " <₂ " => ltTwo
 /-- All earlier/later pairs in the list satisfy the two-coordinate relation. -/
 def IsIncreasingTwo {α : Type*} [LT α] (s : List (Fin 3 → α)) : Prop := s.Pairwise ltTwo
 
-/-- The supremum of lengths of two-increasing sequences with coordinates in {1,…,n}.
-The length set is nonempty and bounded, so the natural supremum is an attained maximum. -/
+/-- The supremum in ℕ of the lengths of the two-increasing lists of triples of natural numbers
+whose coordinates all lie in {1,…,n}. -/
 noncomputable def maximalLength (n : ℕ) : ℕ :=
   sSup {
     List.length s | (s) (_ : ∀ a ∈ s, Set.range a ⊆ Set.Icc 1 n) (_ : IsIncreasingTwo s) }
