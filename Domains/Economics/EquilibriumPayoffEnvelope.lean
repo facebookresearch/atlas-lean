@@ -65,10 +65,16 @@ for every `e ∈ [0, 1]` outside a Lebesgue-null set `N` the map `y ↦ U(y, e)`
 at `y = e`, within `[0, 1]` (one-sided at an endpoint). Then `D`, whatever its values on `N`, is
 Lebesgue integrable on `[0, 1]`, and `Π(e) = Π(0) + ∫_0^e D(y) dy` for every `e ∈ [0, 1]`.
 
+Source's version: Eső and Szentes argue this step for the payoffs of their model (their equation
+(4)), with the equilibrium payoff Lipschitz by their Lemma 3 (p. 132) and the marginal payoff given
+by their model, and write only that the payoff "can be recovered from its derivative". The
+statement for arbitrary `U` and `P` on `[0, 1] × [0, 1]`, with the derivative off a null set as a
+hypothesis, and the integrability of `D` whatever its values on `N`, are derived here.
+
 Source: P. Eső and B. Szentes, *Dynamic contracting: an irrelevance theorem*, Theoretical
 Economics 12(1) (2017) 109–139, Section 3.1, the proof of Proposition 1 (pp. 117–118), which writes
 the agent's time-0 reporting payoff as `W(ε₀, ε̂₀) = U(ε₀, ε̂₀) - P(ε̂₀)`, uses that the equilibrium
-payoff is Lipschitz (their Lemma 3), applies Theorem 1 of Milgrom and Segal (2002) almost
+payoff is Lipschitz (their Lemma 3, p. 132), applies Theorem 1 of Milgrom and Segal (2002) almost
 everywhere, and recovers the payoff from its derivative. -/
 theorem equilibriumPayoff_eq_integral (U : ℝ → ℝ → ℝ) (P : ℝ → ℝ) {K : NNReal}
     (hIC : ∀ e ∈ Icc (0 : ℝ) 1, ∀ ê ∈ Icc (0 : ℝ) 1, U e ê - P ê ≤ U e e - P e)
