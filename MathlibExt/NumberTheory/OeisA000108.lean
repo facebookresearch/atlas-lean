@@ -36,9 +36,9 @@ formal-conjectures OEIS/108.lean, catalanReciprocalSum_fracPart_inj,
 https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OEIS/108.lean;
 public WIP formal proof (fork),
 https://github.com/mo271/formal-conjectures/blob/a32396489dcb8f86c3549b93aa358ac6a10a3a1f/FormalConjectures/OEIS/108.wip.lean#L255;
-G. Tsoukalas et al., Advancing Mathematics Research with AI-Driven Formal Proof Search,
-arXiv:2605.22763v2, https://arxiv.org/abs/2605.22763. Moved from
-`OpenConjectures/NumberTheory/OeisA000108`.
+Proof-route credit only: G. Tsoukalas et al., *Advancing Mathematics Research with AI-Driven Formal
+Proof Search*, unrefereed preprint, arXiv:2605.22763v2 (https://arxiv.org/abs/2605.22763v2). Moved
+from `OpenConjectures/NumberTheory/OeisA000108`.
 -/
 
 @[expose] public section
