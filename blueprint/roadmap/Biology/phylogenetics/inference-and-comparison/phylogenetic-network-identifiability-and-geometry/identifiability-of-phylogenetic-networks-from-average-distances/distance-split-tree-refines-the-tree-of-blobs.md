@@ -13,6 +13,7 @@ The refinement cannot in general be avoided: there are level-2 networks whose tr
 ## Depends on
 
 - [Average distance on a phylogenetic network and its basic invariances](average-distance-on-a-phylogenetic-network.md)
+- [Pairwise compatible splits determine a unique unrooted X-tree](../../../distance-methods/neighbor-joining/pairwise-compatible-splits-determine-a-unique-un.md)
 
 ## Expansion
 

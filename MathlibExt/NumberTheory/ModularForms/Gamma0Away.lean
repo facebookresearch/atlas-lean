@@ -16,7 +16,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -54,19 +54,19 @@ entry is divisible by `N`. -/
 def Gamma0Away : Subgroup (SL(2, ZAway q)) where
   carrier := { g | (N : ZAway q) ∣ g 1 0 }
   one_mem' := by
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     change (N : ZAway q) ∣ (1 : Matrix (Fin 2) (Fin 2) (ZAway q)) 1 0
     rw [Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)]
     exact dvd_zero _
   mul_mem' := by
     intro a b ha hb
-    simp only [Set.mem_setOf_eq] at ha hb ⊢
+    simp only [Set.mem_ofPred_eq] at ha hb ⊢
     change (N : ZAway q) ∣ (a.1 * b.1) 1 0
     rw [(Matrix.two_mul_expl a.1 b.1).2.2.1]
     exact dvd_add (ha.mul_right _) (hb.mul_left _)
   inv_mem' := by
     intro a ha
-    simp only [Set.mem_setOf_eq] at ha ⊢
+    simp only [Set.mem_ofPred_eq] at ha ⊢
     rw [SpecialLinearGroup.SL2_inv_expl a]
     simp only [SpecialLinearGroup.coe_mk]
     exact dvd_neg.mpr ha
@@ -238,10 +238,7 @@ theorem vertexOne_apply_one_zero (g : CongruenceSubgroup.Gamma0 N) :
 theorem vertexOne_mem (g : CongruenceSubgroup.Gamma0 N) :
     vertexOne N q g ∈ Gamma0Away N q := by
   rw [mem_Gamma0Away, vertexOne_apply_one_zero]
-  obtain ⟨k, hk⟩ := N_dvd_entry N g
-  refine ⟨(q : ZAway q) * algebraMap ℤ (ZAway q) k, ?_⟩
-  rw [hk, map_mul, eq_intCast, Int.cast_natCast]
-  ring
+  exact (mem_Gamma0Away.mp (vertexZero_mem N q g)).mul_left (q : ZAway q)
 
 theorem isUnit_intCast_q (hNq : Nat.Coprime N q) :
     IsUnit (((q : ℤ) : ZMod N)) := by
@@ -306,26 +303,27 @@ noncomputable def vertexOneAway :
     CongruenceSubgroup.Gamma0 N →* Gamma0Away N q :=
   (vertexOne N q).codRestrict (Gamma0Away N q) (vertexOne_mem N q)
 
-theorem gamma0AwayUnitsChar_comp_vertexZeroAway (hNq : Nat.Coprime N q) :
-    (gamma0AwayUnitsChar N q hNq).comp (vertexZeroAway N q) = gamma0UnitsHom N := by
+/-- For `q` coprime to `N`, if a homomorphism `f` from `Γ₀(N)` over `ℤ` to `Γ₀(N)` over
+`ℤ[1/q]` maps each `g` to a matrix whose lower-right entry is the image in `ℤ[1/q]` of the
+lower-right entry of `g`, then `gamma0AwayUnitsChar` composed with `f` is `gamma0UnitsHom`. -/
+private theorem gamma0AwayUnitsChar_comp_of_apply_one_one (hNq : Nat.Coprime N q)
+    (f : CongruenceSubgroup.Gamma0 N →* Gamma0Away N q)
+    (hf : ∀ g, (f g : SL(2, ZAway q)) 1 1 = algebraMap ℤ (ZAway q) ((g : SL(2, ℤ)) 1 1)) :
+    (gamma0AwayUnitsChar N q hNq).comp f = gamma0UnitsHom N := by
   ext g
-  show zAwayToZMod N q hNq ((vertexZero N q g : SL(2, ZAway q)) 1 1)
-      = CongruenceSubgroup.Gamma0Map N g
-  have h : (vertexZero N q g : SL(2, ZAway q)) 1 1
-      = algebraMap ℤ (ZAway q) ((g : SL(2, ℤ)) 1 1) := rfl
-  rw [h, zAwayToZMod_algebraMap]
+  show zAwayToZMod N q hNq ((f g : SL(2, ZAway q)) 1 1) = CongruenceSubgroup.Gamma0Map N g
+  rw [hf g, zAwayToZMod_algebraMap]
   rfl
+
+theorem gamma0AwayUnitsChar_comp_vertexZeroAway (hNq : Nat.Coprime N q) :
+    (gamma0AwayUnitsChar N q hNq).comp (vertexZeroAway N q) = gamma0UnitsHom N :=
+  gamma0AwayUnitsChar_comp_of_apply_one_one N q hNq (vertexZeroAway N q) fun _ => rfl
 
 theorem gamma0AwayUnitsChar_comp_vertexOneAway (hNq : Nat.Coprime N q) :
     (gamma0AwayUnitsChar N q hNq).comp (vertexOneAway N q) = gamma0UnitsHom N := by
-  ext g
-  show zAwayToZMod N q hNq ((vertexOne N q g : SL(2, ZAway q)) 1 1)
-      = CongruenceSubgroup.Gamma0Map N g
-  have h : (vertexOne N q g : SL(2, ZAway q)) 1 1
-      = algebraMap ℤ (ZAway q) ((g : SL(2, ℤ)) 1 1) := by
-    rw [coe_vertexOne_eq]
-    rfl
-  rw [h, zAwayToZMod_algebraMap]
+  refine gamma0AwayUnitsChar_comp_of_apply_one_one N q hNq (vertexOneAway N q) fun g => ?_
+  show (vertexOne N q g : SL(2, ZAway q)) 1 1 = _
+  rw [coe_vertexOne_eq]
   rfl
 
 end Ihara

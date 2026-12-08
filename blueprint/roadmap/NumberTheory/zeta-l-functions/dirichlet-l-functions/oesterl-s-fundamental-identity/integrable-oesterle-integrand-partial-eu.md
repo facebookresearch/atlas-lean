@@ -1,5 +1,5 @@
 # Absolute convergence of `J(U)`
 
-**Absolute convergence of `J(U)`**, following Oesterlé: under (C2) and (C4), for
-`σ > 3/2` and every real `U`, `G(U, ·)` and `d^{s-1}` are bounded on `Re s = σ` and
-`γΨ(s)(s-1)^{-3}` is integrable there.
+**Absolute convergence of `J(U)`**, following Oesterlé: for `d > 0` and `M > 0`, under (C2)
+and (C4), for `σ > 3/2` and every real `U`, the integrand `d^{s-1} γ(s) Ψ(s) G(U, s) (s-1)^{-3}`
+of `J(U)` is integrable on `Re s = σ`.

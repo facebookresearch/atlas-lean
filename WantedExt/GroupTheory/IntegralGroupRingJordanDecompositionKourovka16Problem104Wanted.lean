@@ -31,14 +31,15 @@ namespace MathlibExt.GroupTheory.IntegralGroupRingJordanDecompositionKourovka16P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.104 (A. W.
-Hales, I. B. S. Passi). UnsolvedMath record UM-00701295 (`KOU-16.104`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Hales, I. B. S. Passi). UnsolvedMath record UM-00701295 (`KOU-16.104`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `ℤ[G]` is the set of elements of `ℚ[G]` with integer coefficients. Semisimple over `ℚ` means a
 squarefree minimal polynomial over `ℚ` (equivalently separable, `ℚ` being perfect), and unipotent
 means `u - 1` nilpotent. The decompositions exist and are unique, so AJD and MJD are stated for
 every such decomposition. An invertible element of `ℤ[G]` has its inverse in `ℤ[G]`. Finitely many
-isomorphism classes is stated as a bound on the orders, which is equivalent.
+isomorphism classes is stated as a bound on the orders.
 -/
 
 /-- **Elements with integer coefficients.** An element $x$ of the monoid algebra $\mathbb{Q}[G]$
@@ -82,7 +83,7 @@ decomposition property (MJD) but not the additive Jordan decomposition property 
 at most $B$.
 
 A. W. Hales and I. B. S. Passi asked whether only finitely many isomorphism classes of finite
-$2$-groups $G$ have MJD but not AJD for $\mathbb{Z}[G]$; a bound on the orders is equivalent. -/
+$2$-groups $G$ have MJD but not AJD for $\mathbb{Z}[G]$. -/
 def finitelyManyTwoGroupsMJDNotAJD : Prop :=
   ∃ B : ℕ, ∀ (G : Type) [Group G] [Finite G], IsPGroup 2 G → HasMJD G → ¬ HasAJD G →
     Nat.card G ≤ B
@@ -91,8 +92,7 @@ def finitelyManyTwoGroupsMJDNotAJD : Prop :=
 **Finitely many $2$-groups have MJD but not AJD.** There is a natural number $B$ such that every
 finite $2$-group $G$ whose integral group ring $\mathbb{Z}[G]$ has the multiplicative Jordan
 decomposition property (MJD) but not the additive Jordan decomposition property (AJD) has order
-at most $B$. In particular, only finitely many isomorphism classes of finite $2$-groups have MJD
-but not AJD, which answers Kourovka Problem 16.104 in the affirmative.
+at most $B$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.104 (A. W.

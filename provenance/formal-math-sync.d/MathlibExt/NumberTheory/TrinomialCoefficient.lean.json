@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/TrinomialCoefficient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "383d68c167c531404775b2a1458c29662a32bdbdf48642b429c584d46bfe41b4", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039); Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: add the proved trinomial coefficient absorption identity from TwoPascalTriangleWanted, preserving its name and statement. Also: Own the shared vanishing lemma for coefficients past the end of a row. Also: prove Otmani's roots-of-unity filter (Theorem 9), preserving its name and statement. Also: Expose the defining middle-coefficient equation for use without unfolding in the Delannoy bridge. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9bfbad12a429780712d3f2be9ac14965347f7b589013b05ccac1325187f8b476"}
+  ]
+}

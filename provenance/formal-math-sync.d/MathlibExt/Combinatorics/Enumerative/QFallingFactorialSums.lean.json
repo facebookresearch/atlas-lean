@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/QFallingFactorialSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e4c731eabc20dfd25a46fe0759a82ee5e34058a3f11991d94b94691536d19aa4", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/CarlitzTypeQPolynomialsWanted.lean when the wanted statement was proved; same names and statements. Also: Move and prove Proposition 2.16, preserving its name, statement, and docstring. Also: State the partial-fraction coefficients exactly in the module overview."}
+  ]
+}

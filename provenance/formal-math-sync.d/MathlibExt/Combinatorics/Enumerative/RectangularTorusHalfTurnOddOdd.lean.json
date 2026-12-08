@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/RectangularTorusHalfTurnOddOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b341c4b28be8e4206020dda60f0de380c2fa1b4fab90a46bfd06f6d953447b70", "rationale": "Move the statement and docstring of rectangularTorus_r2_odd_odd unchanged from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean and prove it by conjugating each shifted half-turn to the unshifted grid half-turn."}
+  ]
+}

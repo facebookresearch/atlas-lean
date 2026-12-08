@@ -15,7 +15,6 @@ public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.Goodification.O
 public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.Goodification.CellTreeLabelAdjoin
 public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.Goodification.CellTreeLabelTransport
 public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.Goodification.OriginalCellWellOrderEnumeration
-public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.Goodification.ActualCoconeColimitTransport
 public import MathlibExt.CategoryTheory.SmallObject.GoodCellTree.CellTreeIncrement
 
 /-!
@@ -372,23 +371,9 @@ def oldOnlyOriginalIsColimit (ht0 : t ∉ D)
           (OriginalCellExtensionComparison.comparison G L O f beta t B hPred chi good g hOriginal)
       M D) := by
   letI := extensionOrder (capture G L O t B chi good g).support
-  let e := oldOnlyCarrierIso G L O f t B hPred chi good g D ht0
-  let z := OriginalLowerComparisonCocone.cocone
-    (OriginalCellExtensionComparison.labelOrderHom G L O f t B hPred chi good g)
-    (OriginalLocalizedCellExtension.tree G L B (O.label t) g chi good).diagram
-    O.diagram
-        (OriginalCellExtensionComparison.comparison G L O f beta t B hPred chi good g hOriginal)
-    M D
-  apply IsColimit.ofWhiskerEquivalence e.symm.equivalence
-  change IsColimit (z.whisker e.symm.equivalence.functor)
-  let zOld := OriginalLowerComparisonCocone.cocone f G.diagram O.diagram beta M D
-  have hDiagram : e.symm.equivalence.functor ⋙
-      restriction (OriginalLocalizedCellExtension.tree G L B (O.label t) g chi good).diagram
-        (OriginalLowerComparisonCocone.carrier
-          (OriginalCellExtensionComparison.labelOrderHom G L O f t B hPred chi good g) D) =
-      restriction G.diagram (OriginalLowerComparisonCocone.carrier f D) := rfl
-  exact ActualCoconeColimitTransport.isColimit hDiagram
-    (z.whisker e.symm.equivalence.functor) zOld rfl (fun _ => HEq.rfl) hOld
+  apply IsColimit.ofWhiskerEquivalence
+    (oldOnlyCarrierIso G L O f t B hPred chi good g D ht0).symm.equivalence
+  exact hOld
 
 /-- With the newborn present, the actual restricted support carrier is the full original
 preimage. -/
@@ -435,26 +420,10 @@ def withNewOriginalIsColimit
           (OriginalCellExtensionComparison.comparison G L O f beta t B hPred chi good g hOriginal)
       M D) := by
   letI := extensionOrder (capture G L O t B chi good g).support
-  let iso := actualCarrierIso G L O f t B hPred chi good g D ht
-  let z := OriginalLowerComparisonCocone.cocone
-    (OriginalCellExtensionComparison.labelOrderHom G L O f t B hPred chi good g)
-    (OriginalLocalizedCellExtension.tree G L B (O.label t) g chi good).diagram
-    O.diagram
-        (OriginalCellExtensionComparison.comparison G L O f beta t B hPred chi good g hOriginal)
-    M D
-  apply IsColimit.ofWhiskerEquivalence iso.symm.equivalence
-  let za := actualExtendedCocone G L O M f beta t B hPred chi good g hOriginal D ht
-  have hDiagram : iso.symm.equivalence.functor ⋙
-      restriction (OriginalLocalizedCellExtension.tree G L B (O.label t) g chi good).diagram
-        (OriginalLowerComparisonCocone.carrier
-          (OriginalCellExtensionComparison.labelOrderHom G L O f t B hPred chi good g) D) =
-      restriction (OriginalLocalizedCellExtension.tree G L B (O.label t) g chi good).diagram
-        (extendedLower (capture G L O t B chi good g).support (originalOldLower f D)
-          (capturedSupport_below G L O f t B hPred chi good g D ht)) := rfl
-  exact ActualCoconeColimitTransport.isColimit hDiagram
-    (z.whisker iso.symm.equivalence.functor) za rfl (fun _ => HEq.rfl)
-    (actualExtendedCoconeIsColimit G L O M f beta t B hPred chi good g hOriginal D ht
-      E hED hPredE hOldE e he sq)
+  apply IsColimit.ofWhiskerEquivalence
+    (actualCarrierIso G L O f t B hPred chi good g D ht).symm.equivalence
+  exact actualExtendedCoconeIsColimit G L O M f beta t B hPred chi good g hOriginal D ht
+    E hED hPredE hOldE e he sq
 
 end
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/PerfectSubsetSumCoverOddMultiple.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ac2d2a81d6c26b301443b61f6c7fef3a23dcd093775e0da900fd1c63868ba34", "rationale": "Move Greene–Higgins Lemma 11 from WantedExt/Combinatorics/Additive/PerfectSubsetSumCoverWanted.lean with its unchanged name, statement and docstring. Prove odd-multiple replacement by splitting the subset counts at the first index. The moved docstring retains the pending editorial backport. Also: Use the shared coverCount_cons lemma instead of reproving the subset partition. Also: Share the indexed odd replacement and odd rescaling lemmas for perfect 1-covers. Also: Prove Greene–Higgins Theorem 10 using the public odd-replacement and prescribed-element existence theorems."}
+  ]
+}

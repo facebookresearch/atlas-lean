@@ -67,18 +67,9 @@ theorem IsHomogeneousOnPosOrthant.sum_mul_fderiv_single {ι : Type*} [Fintype ι
     [DecidableEq ι] {r : ℝ} {f : (ι → ℝ) → ℝ} (hf : IsHomogeneousOnPosOrthant r f)
     {x : ι → ℝ} (hx : ∀ i, 0 < x i) (hd : DifferentiableAt ℝ f x) :
     ∑ i, x i * fderiv ℝ f x (Pi.single i 1) = r * f x := by
-  have heuler := hf.hasFDerivAt_apply_self hx hd.hasFDerivAt
-  have hsingle : ∀ i, x i • Pi.single i (1 : ℝ) = Pi.single i (x i) := by
-    intro i
-    funext j
-    simp only [Pi.smul_apply, smul_eq_mul, Pi.single_apply, mul_ite, mul_one, mul_zero]
-  have hx2 : (∑ i, x i • Pi.single i (1 : ℝ)) = x :=
-    (Finset.sum_congr rfl (fun i _ => hsingle i)).trans (Finset.univ_sum_single x)
   calc ∑ i, x i * fderiv ℝ f x (Pi.single i 1)
-      = (fderiv ℝ f x) (∑ i, x i • Pi.single i (1 : ℝ)) := by
-        rw [map_sum]
-        exact Finset.sum_congr rfl (fun i _ => by rw [map_smul, smul_eq_mul])
-    _ = (fderiv ℝ f x) x := by rw [hx2]
-    _ = r * f x := heuler
+      = fderiv ℝ f x (∑ i, x i • Pi.single i (1 : ℝ)) := by
+        simp only [map_sum, map_smul, smul_eq_mul]
+    _ = r * f x := by rw [← pi_eq_sum_univ' x, hf.hasFDerivAt_apply_self hx hd.hasFDerivAt]
 
 end MetaMathlibExt

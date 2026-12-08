@@ -1,4 +1,4 @@
-# Critical behavior of labelled bond percolation
+# Labeled bond percolation
 
 - [Critical norm limit and nonuniqueness for prescribed Cayley generators](cayley-norm-limit-and-nonuniqueness.md)
 - [Operator boundedness and a nonuniqueness gap for arbitrary Cayley generators](cayley-operator-boundedness-and-gap.md)
@@ -9,3 +9,4 @@
 
 - [Cubic bond and site percolation and their origin thresholds](cubic-bond-and-site-laws.md)
 - [Independent bonds with separate edge labels](labelled-independent-bond-law.md)
+- [Independent bond percolation with separate edge labels](independent-bond-percolation-with-edge-labels/README.md)

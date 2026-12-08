@@ -67,14 +67,17 @@ private theorem flip (s a b : Finset ι) : corners (s ∆ a) a b = corners s a b
 private theorem flip' (s a b : Finset ι) : corners (s ∆ b) a b = corners s a b := by
   rw [← swap, flip, swap]
 
-private theorem reroot {t s a b : Finset ι} (ht : t ∈ corners s a b) :
-    corners t a b = corners s a b := by
+/-- If `F (r ∆ a) = F r` and `F (r ∆ b) = F r` for every `r`, then `F` takes the value `F s`
+at every vertex of `corners s a b`. -/
+private theorem eq_of_mem_corners {α : Type*} {F : Finset ι → α} {s t a b : Finset ι}
+    (hA : ∀ r, F (r ∆ a) = F r) (hB : ∀ r, F (r ∆ b) = F r) (ht : t ∈ corners s a b) :
+    F t = F s := by
   simp only [corners, mem_insert, mem_singleton] at ht
-  rcases ht with rfl | rfl | rfl | rfl
-  · rfl
-  · apply flip
-  · apply flip'
-  · rw [flip', flip]
+  rcases ht with rfl | rfl | rfl | rfl <;> simp only [hA, hB]
+
+private theorem reroot {t s a b : Finset ι} (ht : t ∈ corners s a b) :
+    corners t a b = corners s a b :=
+  eq_of_mem_corners (F := fun r => corners r a b) (fun r => flip r a b) (fun r => flip' r a b) ht
 
 omit [DecidableEq ι] in
 private theorem different {a b : Finset ι} (ha : a.Nonempty) (h : Disjoint a b) : a ≠ b := by
@@ -192,12 +195,8 @@ theorem sideProduct_eq_of_same_mark (w : Finset ι → ℝ) {s t a b d : Finset 
   obtain ⟨ht, hm⟩ := (corners_eq_iff ha hb ha hd h g).mp e
   have ed : d = b := hm.elim And.right (fun z => (different ha h z.1).elim)
   subst d
-  simp only [corners, mem_insert, mem_singleton] at ht
-  rcases ht with rfl | rfl | rfl | rfl
-  · rfl
-  · apply product_flip
-  · apply product_flip'
-  · rw [product_flip', product_flip]
+  exact eq_of_mem_corners (F := fun r => sideProduct w r a b) (fun r => product_flip w r a b)
+    (fun r => product_flip' w r a b) ht
 
 end
 
@@ -282,8 +281,7 @@ private theorem four_per_mark (A : Finset (Finset ι)) (hA : ∀ a ∈ A, a.None
     · rintro ⟨ht, rfl, rfl⟩; exact ⟨⟨ha, hb, hd⟩, reroot ht, rfl⟩
   rw [eqn, card_product, card_singleton, mul_one, card_corners s (hA _ ha) hb hd]
 
-/-- Every rectangle has exactly two possible markings, one for each of its two disjoint
-nonempty side masks, irrespective of any weights assigned to the vertices. -/
+/-- There are twice as many markings as rectangles. -/
 theorem card_markings : (markings ι).card = (rectangles ι).card * 2 := by
   rw [card_eq_sum_card_fiberwise (f := Prod.fst) (t := rectangles ι) (by
     rintro ⟨V, a⟩ hm

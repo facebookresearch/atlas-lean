@@ -196,11 +196,11 @@ private theorem tendstoInDistribution_centered (hindep : iIndepFun X P)
   rw [hmeanW, hvarW] at h1
   exact h1
 
-/-- **The oracle statistic is asymptotically `χ²₁`.** With the means `μ_A, μ_B` and variances
-`Var A, Var B` known instead of fitted, `(N^{-1/2} ∑ (A - μ_A)(B - μ_B))² / (Var A · Var B)`
-converges in distribution to `χ²₁`: the same limit as the fitted statistic of
-`tendstoInDistribution_mul_sampleCorrSq`, so fitting the nuisance parameters costs the
-contrast no degree of freedom. -/
+/-- **The oracle statistic is asymptotically `χ²₁`.** Let `X m = (A m, B m)` be i.i.d. pairs of
+real random variables on a probability space with `A 0 ⟂ B 0`, both square integrable with
+positive variance. With the means `μ_A, μ_B` and variances `Var A, Var B` known instead of
+fitted, `(N^{-1/2} ∑ (A - μ_A)(B - μ_B))² / (Var A · Var B)` converges in distribution to
+`χ²₁`. -/
 theorem tendstoInDistribution_oracleStat (hindep : iIndepFun X P)
     (hident : ∀ m, IdentDistrib (X m) (X 0) P P)
     (hnull : IndepFun (fun ω ↦ (X 0 ω).1) (fun ω ↦ (X 0 ω).2) P)
