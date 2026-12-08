@@ -1,10 +1,10 @@
-# Mazur and Orlicz's Problem 26 has a negative answer
+# Negation of Mazur and Orlicz's Problem 26, as a statement
 
-The claim of Scottish Book Problem 26
-is false: there are a real vector space $E$ with a topology, of type $\{F_o\}$, and a sequence
-$(F_n)_{n \ge 0}$ of continuous linear functionals $E \to \mathbb{R}$ that converges to $0$
-uniformly on every bounded subset of $E$ but does not converge to $0$ uniformly on any open set
-containing $0$.
+The negation of the claim of Scottish
+Book Problem 26, in the following form: there are a real vector space $E$ with a topology, of type
+$\{F_o\}$, and a sequence $(F_n)_{n \ge 0}$ of continuous linear functionals $E \to \mathbb{R}$ that
+converges to $0$ uniformly on every bounded subset of $E$ but does not converge to $0$ uniformly on
+any open set containing $0$.
 
 ## Sources
 
