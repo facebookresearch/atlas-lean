@@ -243,8 +243,8 @@ consists of a number `ε_t > 0` and a number `ε_{t|t}` with `0 < ε_{t|t} ≤ 1
 
 Source: introduced here, for the collections `ε` of S. Hart, I. Kremer and M. Perry, "Evidence
 games: truth and commitment", *American Economic Review* 107(3) (2017), 690–713; numbering of the
-authors' accepted manuscript (the version read): Section 2.2.1, which are stated there with `ε_{t|t}
-> 0` only. -/
+authors' accepted manuscript (the version read): Section 2.2.1, which are stated there with
+`ε_{t|t} > 0` only. -/
 structure Perturbation (T : Type*) where
   /-- The bonus `ε_t` of type `t` for revealing the whole truth. -/
   bonus : T → ℝ
