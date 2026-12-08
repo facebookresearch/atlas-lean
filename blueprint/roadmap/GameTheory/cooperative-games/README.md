@@ -40,6 +40,5 @@ Reading: Osborne and Rubinstein (1994), §§13.1–13.2 and 14.4; Vickrey, [Coun
 
 - [Convex games and marginal allocations](convex-games-and-marginal-allocations/README.md)
 
-- [Maximum Nash welfare with fixed positive support](maximum-nash-welfare-with-fixed-positive-support/README.md)
 
 - [Voting games and pivotal power](voting-games-and-pivotal-power/README.md)

@@ -1,5 +1,9 @@
 # Palette Sparsification and Sublinear Coloring
 
+- [Is List Coloring](is-list-coloring.md)
+- [Conflict Graph](conflict-graph.md)
+- [List Instance](list-instance.md)
+- [Palette sparsification experiment and conflict graph](palette-sparsification.md)
 - [Palette sparsification experiment, sampled lists and the conflict graph](palette-sparsification-experiment.md)
 - [The conflict graph of palette sparsification has O(n log^2 n) edges](conflict-graph-has-quasilinear-size.md)
 - [Residual Palette](residual-palette.md)

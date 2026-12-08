@@ -33,3 +33,4 @@
 - [Mass of a public acyclic chain](public-acyclic-key-chain-apply.md)
 - [Public support of the acyclic chain](mem-support-public-acyclic-key-chain-iff.md)
 - [Bit-by-bit encryption of words](bitwise-scheme.md)
+- [Bit-by-bit encryption of words is IND-CPA secure](pub-cpasecure-bitwise-scheme-with-time.md)
