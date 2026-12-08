@@ -1,5 +1,5 @@
 # Error Mass
 
-The mass of one sparse error coordinate at `x`, with rate `r = ℓ^(-δ)`: `1 - r + r / p` at
-`x = 0` and `r / p` elsewhere. It is the law `(1 - r)` times a point mass at zero plus `r` times
-uniform on `ZMod p`, so the uniform branch also puts mass on zero.
+The mass of one sparse error coordinate at `x`. Let r = ℓ^(−δ). The weight at x is r · p⁻¹,
+with an additional 1 ∸ r when x = 0. Arithmetic is in the extended nonnegative reals; ∸ is
+truncated subtraction.
