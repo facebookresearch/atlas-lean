@@ -22,13 +22,11 @@ The **uniform sparsest cut** is the special case where every unordered pair $\{u
 
 3. Every cut $S$ with $\operatorname{dem}(S) > 0$ satisfies $\lambda^* \operatorname{dem}(S) \le c(\delta(S))$, hence weak duality $\lambda^* \le \phi^*$. The ratio $\phi^* / \lambda^*$ (when $\lambda^* > 0$) is the **flow–cut gap**.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Feasible flow](../max-flow-min-cut-theorem/is-feasible-flow.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

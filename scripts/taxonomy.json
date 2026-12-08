@@ -2330,6 +2330,7 @@
   "WantedExt/GraphTheory/MonochromaticTrianglePackingErdosProblem76Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Monochromatic clique packings"},
   "WantedExt/GraphTheory/MonochromaticTriangleUncoveredEdgesErdosProblem639Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Monochromatic covers in two-colourings"},
   "WantedExt/GraphTheory/MulticolourRamseyRatioErdosProblem553Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Multicolour Ramsey numbers"},
+  "WantedExt/GraphTheory/MulticommodityFlowSparsestCutWanted": {"to": "GraphTheory/matchings-and-flows", "title": "T-joins, dijoins, arborescences, and multicommodity flows"},
   "WantedExt/GraphTheory/NearBipartiteIndependenceErdosProblem73Wanted": {"to": "GraphTheory/graph-coloring", "title": "Nearly bipartite graphs"},
   "WantedExt/GraphTheory/NearlyBipartiteInfiniteChromaticErdosProblem74Wanted": {"to": "GraphTheory/graph-coloring", "title": "Nearly bipartite graphs"},
   "WantedExt/GraphTheory/NonnegativelyCurvedExpandersAMR39Problem0020Wanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Expander graphs"},
