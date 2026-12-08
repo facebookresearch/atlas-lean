@@ -10,7 +10,6 @@ module
 public import MathlibExt.Probability.Statistics.PCA
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import MathlibExt.Probability.Statistics.CovarianceMatrix
 
 
 /-!
