@@ -22,7 +22,9 @@ namespace WantedExt.Biology.Phylo2VecWanted
 open MathlibExt.Biology.Phylogenetics.TreeCount
 open scoped Nat
 
-/-- Coordinate `k : Fin (n - 1)` is the source's coordinate `j = k + 1`. -/
+/-- Phylo2Vec vectors on `n` leaves: integer vectors $v : \mathrm{Fin}(n - 1) \to \mathbb{Z}$ with
+$0 \le v(k) \le 2k$ for every `k`. Coordinate `k` is the source's coordinate $j = k + 1$, whose
+range is $\{0, \dots, 2(j - 1)\}$. -/
 def IntegerVectors (n : ℕ) : Type :=
   {v : Fin (n - 1) → ℤ // ∀ k, 0 ≤ v k ∧ v k ≤ 2 * (k.val : ℤ)}
 
@@ -41,7 +43,8 @@ def cherries : PlaneTree (ℕ × Multiset ℕ) → List (ℕ × Multiset ℕ)
   | .node (.leaf a) (.leaf b) => [(max a.1 b.1, a.2 + b.2)]
   | .node l r => cherries l ++ cherries r
 
-/-- The cherry containing the highest current leaf label. -/
+/-- Among the current cherries, the one whose higher leaf label is largest (`none` if the tree has
+no cherry). -/
 def highestCherry (t : PlaneTree (ℕ × Multiset ℕ)) : Option (ℕ × Multiset ℕ) :=
   (cherries t).foldl (fun best c =>
     match best with
@@ -101,7 +104,9 @@ inductive BirthHistory : ℕ → PlaneTree ℕ → Prop
   | step (j i : ℕ) (t : PlaneTree ℕ) (hj : 2 ≤ j) (hi : i < j)
       (ht : BirthHistory j t) : BirthHistory (j + 1) (graft j {i} t)
 
-/-- The birth-process subclass, defined independently of vector coordinates. -/
+/-- For `n` leaves, the topologies on leaves $0, \dots, n-1$ that have a birth history: starting
+from the cherry on $0, 1$, each new leaf `j` is attached to the pendant edge of an earlier leaf
+$i < j$. -/
 def BirthTree (n : ℕ) (T : RootedBinaryTree (Finset.range n)) : Prop :=
   ∃ t : PlaneTree.On (Finset.range n),
     BirthHistory n t.val ∧ (Quotient.mk _ t : RootedBinaryTree (Finset.range n)) = T
@@ -138,17 +143,15 @@ Its first coordinate is zero, and its cardinality is the product of the odd numb
 the birth-process subclass and `(n-1)!` trees; the subclass is proper for `n ≥ 3`,
 while both spaces are singletons for `n = 2`.
 
-Single-entry changes are exactly the insertion-based `RegraftLike` moves. Each tree
-has `(n-1)(n-2) ≤ n²` distinct such neighbors, and these moves connect the tree space.
-The source does not state the exact neighbor count; it follows by summing the
-`2k` alternative values of coordinate `k`. "Ordered" in the birth-process terminology
-does not distinguish left and right children, and `RegraftLike` specifies replay
-of later labels without asserting standard rooted SPR distance one.
+Single-entry changes are exactly the insertion-based `RegraftLike` moves. Each tree has
+`(n-1)(n-2) ≤ n²` distinct such neighbors, and these moves connect the tree space. "Ordered" in the
+birth-process terminology does not distinguish left and right children, and `RegraftLike` specifies
+replay of later labels without asserting standard rooted SPR distance one.
 
-Sources: M. J. Penn et al., "Phylo2Vec: A Vector Representation for Binary Trees",
-Systematic Biology 74(2) (2025), 250, Equations (1)–(2), Figure 2b and Appendix Lemma 1,
-https://doi.org/10.1093/sysbio/syae030; J. Felsenstein, "The number of evolutionary
-trees", Systematic Zoology 27(1) (1978), 27–33, https://doi.org/10.2307/2412810. -/
+Sources: M. J. Penn et al., "Phylo2Vec: A Vector Representation for Binary Trees", Systematic
+Biology 74(2) (2025), 250, Equations (1)–(2), Figure 2b, Appendix Lemma 1 and Appendix "Number of
+moves", https://doi.org/10.1093/sysbio/syae030; J. Felsenstein, "The number of evolutionary trees",
+Systematic Zoology 27(1) (1978), 27–33, https://doi.org/10.2307/2412810. -/
 public theorem_wanted phylo2Vec_bijection (n : ℕ) (hn : 2 ≤ n) :
   ∃ f : IntegerVectors n → RootedBinaryTree (Finset.range n),
     (∀ v T, f v = T ↔ Encodes n v T) ∧
