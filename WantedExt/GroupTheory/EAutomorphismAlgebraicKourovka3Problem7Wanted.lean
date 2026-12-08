@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.EAutomorphismAlgebraicKourovka3Problem7Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.7 (V. G.
-Vilyatser). UnsolvedMath record UM-00700161 (`KOU-3.7`), dataset ulamai/UnsolvedMath v1.8.0.
+Vilyatser). UnsolvedMath record UM-00700161 (`KOU-3.7`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 With `A` a proper subgroup of `B` the printed `A \ B` is empty. The definitions are those of
 Yagzhev's paper as stated in Yu. I. Merzlyakov's zbMATH review (Zbl 0692.20019): `σ` is algebraic if

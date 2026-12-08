@@ -7,3 +7,6 @@
 - [Sequential consistency of concurrent histories](sequential-consistency-of-concurrent-histories.md)
 - [Quadratic step complexity of the unbounded atomic snapshot](quadratic-step-complexity-of-the-unbounded-atomic-snapshot.md)
 - [Sequential consistency is weaker than linearizability and is not local](sequential-consistency-is-weaker-than-linearizability-and-is-not-local.md)
+- [Herlihy's wait-free universal construction with helping](herlihy-wait-free-universal-construction.md)
+- [Consensus number of m-register atomic assignment](m-register-assignment-consensus-number.md)
+- [Non-robustness of wait-free consensus hierarchies](non-robustness-of-the-wait-free-consensus-hierarchy.md)

@@ -5,6 +5,7 @@
 - [Normal numbers](is-normal-in-base.md)
 - [Normal numbers are simply normal](is-simply-normal-in-base-2.md)
 - [Absolutely normal numbers](is-absolutely-normal.md)
+- [Borel normality in base two](borel-normality-in-base-two/README.md)
 - [Campbell's sequence $h_1$](campbell-h1.md)
 - [Small values of $h_1$](campbell-h1-small.md)
 - [Campbell's sequence $h_2$](campbell-h2.md)

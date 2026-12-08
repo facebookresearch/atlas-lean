@@ -12,7 +12,9 @@ as polynomials in $\mathbb{Z}[X]$, that is, all coefficients of $(X+a)^n - X^n -
 
 The coefficient of $X^i$ for $0 < i < n$ is $\binom{n}{i} a^{n-i}$. If $n$ is prime these binomials vanish mod $n$ and $a^n \equiv a$ by Fermat. If $q^k \parallel n$ for a prime $q < n$, then $q^k \nmid \binom{n}{q}$ and $q \nmid a$, so the coefficient of $X^q$ is nonzero mod $n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The primality decision problem](../../../TheoryOfComputation/polynomial-time-problems/aks-primality-test/primes-dec.md)
 

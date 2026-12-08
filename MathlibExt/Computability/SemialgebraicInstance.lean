@@ -155,6 +155,20 @@ theorem m_le_size (I : Instance) : I.m ≤ I.size := by
   unfold Instance.m Instance.size
   omega
 
+/-- For a monomial `m` of a polynomial `p` in `I.polys`, the monomial
+size is at most `I.size`. -/
+theorem monomial_size_le {I : Instance} {p : Poly I.n} {m : Monomial I.n}
+    (hp : p ∈ I.polys) (hm : m ∈ p.monomials) : Monomial.size m ≤ I.size := by
+  have h1 : Monomial.size m ≤ (p.monomials.map Monomial.size).sum :=
+    List.le_sum_of_mem (List.mem_map_of_mem hm)
+  have h2 : Poly.size p ≤ (I.polys.map Poly.size).sum :=
+    List.le_sum_of_mem (List.mem_map_of_mem hp)
+  have h3 : (p.monomials.map Monomial.size).sum ≤ Poly.size p := by
+    unfold Poly.size
+    omega
+  unfold Instance.size
+  omega
+
 /-- For a monomial `m` of a polynomial `p` in `I.polys`, the two
 separate coefficient bounds hold: sign plus numerator magnitude bits
 and denominator bits are each at most `I.size`. -/
@@ -162,16 +176,7 @@ theorem coeff_bits_le_size {I : Instance} {p : Poly I.n} {m : Monomial I.n}
     (hp : p ∈ I.polys) (hm : m ∈ p.monomials) :
     1 + Nat.size m.coeff.num.natAbs ≤ I.size ∧
       Nat.size m.coeff.den ≤ I.size := by
-  have hmono : Monomial.size m ≤ I.size := by
-    have h1 : Monomial.size m ≤ (p.monomials.map Monomial.size).sum :=
-      List.le_sum_of_mem (List.mem_map_of_mem hm)
-    have h2 : Poly.size p ≤ (I.polys.map Poly.size).sum :=
-      List.le_sum_of_mem (List.mem_map_of_mem hp)
-    have h3 : (p.monomials.map Monomial.size).sum ≤ Poly.size p := by
-      unfold Poly.size
-      omega
-    unfold Instance.size
-    omega
+  have hmono := monomial_size_le hp hm
   have hnum : 1 + Nat.size m.coeff.num.natAbs ≤ Monomial.size m := by
     unfold Monomial.size
     omega
@@ -486,20 +491,6 @@ theorem sum_le_prod_add_one {ι : Type*} (s : Finset ι)
     calc e a + ∑ v ∈ s, e v
         ≤ e a * ∏ v ∈ s, (e v + 1) + ∏ v ∈ s, (e v + 1) := by omega
       _ = (e a + 1) * ∏ v ∈ s, (e v + 1) := by rw [add_mul, one_mul]
-
-/-- For a monomial `m` of a polynomial `p` in `I.polys`, the monomial
-size is at most `I.size`. -/
-theorem monomial_size_le {I : Instance} {p : Poly I.n} {m : Monomial I.n}
-    (hp : p ∈ I.polys) (hm : m ∈ p.monomials) : Monomial.size m ≤ I.size := by
-  have h1 : Monomial.size m ≤ (p.monomials.map Monomial.size).sum :=
-    List.le_sum_of_mem (List.mem_map_of_mem hm)
-  have h2 : Poly.size p ≤ (I.polys.map Poly.size).sum :=
-    List.le_sum_of_mem (List.mem_map_of_mem hp)
-  have h3 : (p.monomials.map Monomial.size).sum ≤ Poly.size p := by
-    unfold Poly.size
-    omega
-  unfold Instance.size
-  omega
 
 /-- For a monomial `m` of a polynomial `p` in `I.polys`, the exponent
 sum is at most `2 ^ I.size`. -/

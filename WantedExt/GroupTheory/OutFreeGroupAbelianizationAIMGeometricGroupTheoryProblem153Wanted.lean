@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.OutFreeGroupAbelianizationAIMGeometricGroupTheo
 /-!
 Source: AIM workshop The geometry of the outer automorphism group of a free group, problem list,
 https://aimath.org/WWN/outerauto/outerauto.pdf, Problem 3.2 (with Problem 3.1). UnsolvedMath record
-UM-20001644 (`AIM-GEOMETRIC_GROUP_THEORY-0153`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-20001644 (`AIM-GEOMETRIC_GROUP_THEORY-0153`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Out(Fₙ) = Aut(Fₙ) / Inn(Fₙ)` is the `OutFreeGroup n` of
 `WantedExt/GroupTheory/OutFreeGroupShared.lean` (`Inn(Fₙ)` is the normal closure of the image of
