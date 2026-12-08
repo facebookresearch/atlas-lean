@@ -78,16 +78,11 @@ private theorem mem_simplex_iff (K : ℕ) (π : Fin (K + 1) → ℝ) :
   simp only [simplex, Convexity.StdSimplex.range_toFun_comp_weights,
     Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
 
-private theorem convex_simplex (K : ℕ) : Convex ℝ (simplex K) := by
-  intro π hπ ρ hρ a b ha hb hab
-  obtain ⟨hπ₀, hπ₁⟩ := (mem_simplex_iff K π).mp hπ
-  obtain ⟨hρ₀, hρ₁⟩ := (mem_simplex_iff K ρ).mp hρ
-  apply (mem_simplex_iff K _).mpr
-  constructor
-  · intro k
-    exact add_nonneg (mul_nonneg ha (hπ₀ k)) (mul_nonneg hb (hρ₀ k))
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
-      ← Finset.mul_sum, hπ₁, hρ₁, mul_one, hab]
+private theorem convex_simplex (K : ℕ) : Convex ℝ (simplex K) :=
+  Convexity.ConvexSpace.AffineMap.convex_range
+    ⟨fun p : Convexity.StdSimplex ℝ (Fin (K + 1)) => (p.weights : Fin (K + 1) → ℝ),
+      (Convexity.IsAffineMap.linearMap Finsupp.lcoeFun).comp
+        (Convexity.StdSimplex.isAffineMap_weights ℝ (Fin (K + 1)))⟩
 
 private theorem compact_simplex (K : ℕ) : IsCompact (simplex K) := by
   exact isCompact_range (continuous_pi fun k =>
