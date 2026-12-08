@@ -4,11 +4,7 @@ For $N \ge 2$ agents moving in $\mathbb{R}^d$ ($d \ge 1$) with positions $x_i(t)
 
 ## Definition
 
-Let $N \ge 2$, $d \ge 1$, $\lambda > 0$, and let $\psi : [0, \infty) \to (0, \infty)$ be a bounded, nonincreasing, locally Lipschitz communication weight function; the canonical Cucker–Smale choice is
-
-$$
-\psi(r) = \frac{1}{(1 + r^2)^{\beta / 2}} \qquad (\beta \ge 0).
-$$
+Let $N \ge 2$, $d \ge 1$, $\lambda > 0$, and let $\psi : [0, \infty) \to (0, \infty)$ be a bounded, nonincreasing, locally Lipschitz communication weight function.
 
 The **continuous-time Cucker–Smale system** on $(\mathbb{R}^d)^N \times (\mathbb{R}^d)^N$ is
 
@@ -16,19 +12,7 @@ $$
 \frac{dx_i}{dt} = v_i, \qquad \frac{dv_i}{dt} = \frac{\lambda}{N} \sum_{j=1}^N \psi\bigl(\|x_j - x_i\|_2\bigr)\, (v_j - v_i) \qquad (1 \le i \le N).
 $$
 
-Because $\psi$ is symmetric in $(i, j)$, the mean velocity $\bar{v} = \frac{1}{N} \sum_{i=1}^N v_i(t)$ is conserved in time, and the center of mass moves linearly as $\bar{x}(t) = \bar{x}(0) + \bar{v} t$. Define the $L^2$ position and velocity fluctuation norms
-
-$$
-X(t) = \left(\sum_{i=1}^N \|x_i(t) - \bar{x}(t)\|_2^2\right)^{1/2}, \qquad V(t) = \left(\sum_{i=1}^N \|v_i(t) - \bar{v}\|_2^2\right)^{1/2}.
-$$
-
-A global solution exhibits **asymptotic flocking** if the velocities align ($\lim_{t \to \infty} V(t) = 0$) and the spatial configuration stays uniformly bounded ($\sup_{t \ge 0} X(t) < \infty$).
-
-## Expansion
-
-Statement prerequisites:
-
-- [Smooth dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
+Related definitions: [Fluctuation](fluctuation.md), [Is Asymptotically Flocking](is-asymptotically-flocking.md), [Canonical Weight](canonical-weight.md).
 
 ## Sources
 
