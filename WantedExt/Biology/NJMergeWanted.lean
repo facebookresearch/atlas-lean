@@ -117,8 +117,8 @@ zero-diagonal dissimilarity whose error at every pair is strictly less than half
 branch length `μ`; `hμ` and `hmin` specify the minimum over all edges, including pendant edges.
 Then every reachable NJMerge prefix has a completed extension, and every completed run
 returns exactly the true internal-edge splits. Thus arbitrary choices among tied admissible
-pairs cannot lead to failure or an incorrect topology. Binaryness of the true tree is explicit
-because neighbor joining produces a binary topology. Branch-length estimates are not asserted.
+pairs cannot lead to failure or an incorrect topology. Binaryness of the true tree is explicit.
+Branch-length estimates are not asserted.
 
 Source: E. K. Molloy and T. Warnow, *Statistically consistent divide-and-conquer pipelines for
 phylogeny estimation using NJMerge*, Algorithms for Molecular Biology 14 (2019), 14,
