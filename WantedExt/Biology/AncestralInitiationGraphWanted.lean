@@ -53,19 +53,24 @@ def fitMass {n : ℕ} (selected : Fin n) (ν : Haplotype n → ℝ)
 noncomputable def fitProportion {n : ℕ} (selected : Fin n) (ν : Haplotype n → ℝ) : ℝ :=
   ∑ x, fitMass selected ν x
 
-/-- The explicit pure-selection flow; its denominator is positive for probability input. -/
+/-- The selection flow at time `t`: `exp (s * t)` times the fit mass of `ν` at `x`, plus the unfit
+mass `ν x - fitMass selected ν x`, divided by `exp (s * t) * f + 1 - f`, where `f` is the fit
+proportion of `ν`. -/
 noncomputable def selectionFlow {n : ℕ} (selected : Fin n) (s t : ℝ)
     (ν : Haplotype n → ℝ) (x : Haplotype n) : ℝ :=
   (Real.exp (s * t) * fitMass selected ν x + (ν x - fitMass selected ν x)) /
     (Real.exp (s * t) * fitProportion selected ν + 1 - fitProportion selected ν)
 
-/-- The vector field for selection and single-crossover recombination. -/
+/-- The selection–recombination vector field:
+`s * (fitMass selected ν x - fitProportion selected ν * ν x)` plus, over the sites `i` other than
+the selected one, `ρ i * (spliceLaw selected i ν ν x - ν x)`. -/
 noncomputable def vectorField {n : ℕ} (selected : Fin n) (s : ℝ) (ρ : Fin n → ℝ)
     (ν : Haplotype n → ℝ) (x : Haplotype n) : ℝ :=
   s * (fitMass selected ν x - fitProportion selected ν * ν x) +
     ∑ i ∈ Finset.univ.erase selected, ρ i * (spliceLaw selected i ν ν x - ν x)
 
-/-- A continuous probability-valued solution on nonnegative times, with right derivative at zero. -/
+/-- A continuous, probability-valued solution on nonnegative times of the equation with vector field
+`vectorField selected s ρ`, starting from `ν` (`ω 0 = ν`), with a right derivative at zero. -/
 def IsSolution {n : ℕ} (selected : Fin n) (s : ℝ) (ρ : Fin n → ℝ)
     (ν : StdSimplex ℝ (Haplotype n)) (ω : ℝ → Haplotype n → ℝ) : Prop :=
   ω 0 = ν.weights ∧ ContinuousOn ω (Set.Ici 0) ∧
@@ -84,8 +89,7 @@ inductive InitiationGraph (n : ℕ) where
 noncomputable def clockLaw (r : ℝ) : Measure ℝ≥0∞ :=
   if r = 0 then Measure.dirac ⊤ else Measure.map ENNReal.ofReal (expMeasure r)
 
-/-- A site attaining the least finite waiting time, with `selected` as fallback.
-Independent exponential clocks have no simultaneous finite arrivals almost surely. -/
+/-- A site attaining the least finite waiting time, with `selected` as fallback. -/
 noncomputable def firstSite {n : ℕ} (selected : Fin n) (w : Fin n → ℝ≥0∞) : Fin n :=
   if h : ∃ i, w i < ⊤ ∧ ∀ j, w i ≤ w j then h.choose else selected
 
@@ -113,9 +117,8 @@ noncomputable def deliveredLaw {n : ℕ} (selected : Fin n) (s : ℝ)
   | .split i upper lower =>
       spliceLaw selected i (deliveredLaw selected s ν upper) (deliveredLaw selected s ν lower)
 
-/-- Coordinatewise limit of the conditional delivered laws of depth truncations.
-The theorem asserts almost-sure finite stabilization, so this is the delivered law of the
-finite AIG there, rather than an unspecified value of a nonconvergent limit. -/
+/-- Coordinatewise limit, as the depth grows, of the conditional delivered laws of the depth
+truncations of the graph grown from the root (age `0`, remaining time `t`). -/
 noncomputable def gamma {n : ℕ} (selected : Fin n) (s t : ℝ) (ν : Haplotype n → ℝ)
     (w : List Bool → Fin n → ℝ≥0∞) (x : Haplotype n) : ℝ :=
   limUnder atTop fun depth => deliveredLaw selected s ν (growGraph selected w depth t 0 []) x
