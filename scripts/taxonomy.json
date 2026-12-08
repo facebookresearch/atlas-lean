@@ -2455,6 +2455,7 @@
   "WantedExt/TheoryOfComputation/DistributedAutomataSchedulersWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Automata over data and structures"},
   "WantedExt/TheoryOfComputation/EqualityCommunicationMatrixWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Equality Lower Bounds and Randomized Separation"},
   "WantedExt/TheoryOfComputation/ExtendedSwitchingLemmaWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Lower bounds for AC0 circuits"},
+  "WantedExt/TheoryOfComputation/FGLSSGraphWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "WantedExt/TheoryOfComputation/FOLCutEliminationWanted": {"to": "Logic/proof-theory", "title": "Cut elimination for the classical sequent calculus"},
   "WantedExt/TheoryOfComputation/FriedbergMuchnik": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Friedberg–Muchnik theorem"},
   "WantedExt/TheoryOfComputation/GameTheoreticWitnessingWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Meta-complexity barriers and unprovability"},
