@@ -25545,6 +25545,7 @@
   "WantedExt/Biology/InnovationWhitenessWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Change points in switching gene regulatory networks", "folder": "change-points-in-switching-gene-regulatory-networks"},
   "WantedExt/Biology/InteractionRatesReplicatorWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/IntergeneIndelImbalanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
+  "WantedExt/Biology/InternodeDistanceVarianceWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Average internode distance species trees"},
   "WantedExt/Biology/IntronClustersWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/IntronJaccardWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Aberrant splicing detection"},
   "WantedExt/Biology/InvariantSubspaceCoarseGrainingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
