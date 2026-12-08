@@ -2384,6 +2384,7 @@
   "WantedExt/Logic/AssociativeNormalModalLogicWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/BDDRelationalProductWanted": {"to": "Logic/propositional-logic", "title": "Binary decision diagrams"},
   "WantedExt/Logic/DPLLFuelSufficesWanted": {"to": "Logic/propositional-logic", "title": "DPLL algorithm"},
+  "WantedExt/Logic/FiniteSolutionSetRichnessWanted": {"to": "Logic/proof-theory", "title": "Automatability of Proof Systems"},
   "WantedExt/Logic/GraphMatricesNormBoundsWanted": {"to": "Logic/proof-theory", "title": "Sum-of-Squares Lower Bounds and Pseudocalibration"},
   "WantedExt/Logic/HakenPigeonholeWanted": {"to": "Logic/propositional-logic", "title": "Propositional proof complexity"},
   "WantedExt/Logic/HerbrandModelsWanted": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
