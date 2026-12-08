@@ -54881,6 +54881,7 @@
 "Cslib.StabilizerGroupWanted.IsStabilizerState": "79ea1e2031ef97b5",
 "Cslib.StabilizerGroupWanted.stabilizerCodeSpace": "c8f576f72c360940",
 "Cslib.StabilizerGroupWanted.stabilizer_group_state": "9f94b15e62e6bc18",
+"Cslib.StabilizerNormalizerWanted.stabilizer_normalizer_eq_centralizer": "edf013ae9ed45da5",
 "Cslib.StaticAnalysis.IsCoherent": "6880bd3187642bda",
 "Cslib.StaticAnalysis.IsOctagon": "fcfe16a7fdb4dec8",
 "Cslib.StaticAnalysis.PointerGraph": "de1ca9d68036f978",
