@@ -39,7 +39,7 @@
 - [An all-index slow-growth sequence starting at zero](exists-slow-property-p-sequence-starting.md)
 - [Sequences with property Q have upper density at most 6/π², as a statement](upper-density-q.md)
 - [A squarefree sequence with property Q of density 6/π², as a statement](sharp-density-q.md)
-- [Sequences with property P have density zero](density-zero-of-p-holds.md)
+- [Density zero of sequences with property P, as a statement](density-zero-of-p-holds.md)
 - [Sequences with property P can grow arbitrarily slowly beyond linear](arbitrarily-slow-p-holds.md)
 - [A division-free criterion for density zero of property-P sequences](density-zero-of-p-iff-eventually-mul-le.md)
 - [Sequences with property Q have upper density at most 6/π²](upper-density-q-holds.md)
