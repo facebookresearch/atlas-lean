@@ -27,7 +27,8 @@ Strictly positive sizes and gross growth factors, with their Borel measurable sp
 abbrev Positive := {s : ℝ // 0 < s}
 
 /-- **State space of sizes and actual types.**
-The size and actual type of the process; $\mathrm{Fin}\,N$ relabels the types $1, \dots, N$. -/
+The size and actual type of the process, with $N$ types; $\mathrm{Fin}\,N$ relabels the types
+$1, \dots, N$. -/
 abbrev State (N : ℕ) := Positive × Fin N
 
 /-- **Primitives of a Markov multiplicative process with reset.**
