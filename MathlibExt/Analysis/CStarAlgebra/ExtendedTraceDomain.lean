@@ -59,9 +59,9 @@ def add (φ ψ : ExtendedTrace A) : ExtendedTrace A :=
      smul_value := by intro r a; rw [φ.1.smul_value, ψ.1.smul_value, mul_add] },
     fun x ↦ congrArg₂ (· + ·) (φ.2.1 x) (ψ.2.1 x), φ.2.2.add ψ.2.2⟩
 
-/-- For extended traces $\varphi, \psi$, $(\varphi + \psi)(x^* x) < \infty$ exactly when
-$\varphi(x^* x) < \infty$ and $\psi(x^* x) < \infty$: the finite square domain of the sum is the
-intersection of the two finite square domains. -/
+/-- For extended traces $\varphi, \psi$ and $x \in A$, $(\varphi + \psi)(x^* x) < \infty$ exactly
+when $\varphi(x^* x) < \infty$ and $\psi(x^* x) < \infty$: the finite square domain of the sum is
+the intersection of the two finite square domains. -/
 theorem finiteSquareDomain_add (φ ψ : ExtendedTrace A) :
     (add φ ψ).1.finiteSquareDomain = φ.1.finiteSquareDomain ∩ ψ.1.finiteSquareDomain := by
   ext x
