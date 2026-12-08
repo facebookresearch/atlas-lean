@@ -31359,7 +31359,8 @@
   "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/OrderAnalyticity": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Analytic dependence on the parabolic cylinder order"},
   "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/IntegralRepresentation": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Integral representation of the parabolic cylinder function"},
   "MathlibExt/Analysis/MellinTransform/GaussianContinuation": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Meromorphic continuation of the Gaussian Laplace Mellin transform"},
-  "WantedExt/ComputerScience/SparseErrorLPNWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"}
+  "WantedExt/ComputerScience/SparseErrorLPNWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"},
+  "WantedExt/ComputerScience/TurnstileStreamWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"}
  },
  "mathlib_exclusions": {
   "Mathlib/Algebra/AddTorsor": "Deprecated re-export of the corresponding torsor module",
