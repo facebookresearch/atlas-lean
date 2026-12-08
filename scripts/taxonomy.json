@@ -25602,6 +25602,7 @@
   "WantedExt/Biology/PopulationGenetics/Diffusion/CompetitiveLotkaVolterraWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Fixation under demographic fluctuations"},
   "WantedExt/Biology/PopulationGenetics/Diffusion/DominanceSweepWanted": {"to": "Biology/detecting-selection", "title": "Selective sweeps with arbitrary dominance"},
   "WantedExt/Biology/PopulationGenetics/Diffusion/MultitypeBranchingQuasiStationaryWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Conditioned Wright–Fisher diffusions"},
+  "WantedExt/Biology/PopulationGenetics/Diffusion/MultitypeBranchingSubcriticalReductionWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Conditioned Wright–Fisher diffusions"},
   "WantedExt/Biology/PopulationGenetics/Diffusion/NonEquilibriumSpectrumWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Poisson random field model"},
   "WantedExt/Biology/PopulationGenetics/HaploidTwoLocusSelectionWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
   "WantedExt/Biology/PopulationGenetics/HierarchicalDirichletHomozygosityWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Infinite-alleles model and homozygosity"},
