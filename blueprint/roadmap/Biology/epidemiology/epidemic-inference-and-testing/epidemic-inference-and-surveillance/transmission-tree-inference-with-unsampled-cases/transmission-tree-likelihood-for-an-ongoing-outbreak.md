@@ -22,10 +22,6 @@ $$P(T \mid \theta) = \prod_{i=1}^{n} \Big[ \big(1 - \pi_{t_i^{\mathrm{inf}}}\big
 
 where $\sigma_t$ and $\gamma_t$ are $\sigma$ and $\gamma$ truncated at $\tau = T_{\mathrm{obs}} - t$.
 
-## Depends on
-
-- [Likelihood of a partially sampled transmission tree](likelihood-of-a-partially-sampled-transmission-tree.md)
-
 ## Expansion
 
 Right-censoring at $T_{\mathrm{obs}}$ makes sampling depend on infection time: a case can only be
@@ -36,6 +32,10 @@ generating-function argument as in the finished case gives an integral equation,
 numerically backwards from $\omega_t = 1$ for $t \ge T_{\mathrm{obs}}$. The recursive
 decomposition over subtrees is unchanged, with $\omega_\ast$ replaced by $\bar\omega_t$ evaluated
 at each case's infection time.
+
+Statement prerequisites:
+
+- [Likelihood of a partially sampled transmission tree](likelihood-of-a-partially-sampled-transmission-tree.md)
 
 ## Sources
 
