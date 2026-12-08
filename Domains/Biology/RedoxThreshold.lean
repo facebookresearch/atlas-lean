@@ -8,10 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Order.Monotone.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Redox threshold of the Great Oxidation Event
@@ -23,6 +27,17 @@ growth rates agree.
 
 The source (Box 1) takes small positive immigration rates; `Params` allows nonnegative ones
 so that the no-immigration case `u₁ = u₂ = 0`, used for the ratio dynamics, is in scope.
+Assuming `r₂ < r₁`, `redox_threshold` gives the threshold identity; for solutions
+(`IsSolution`) on nonnegative times without immigration (`u₁ = u₂ = 0`), the
+log-ratio derivative at nonnegative times where both densities are positive, and,
+on intervals `[s, t]` with `0 ≤ s` where both densities are positive, strict increase
+or decrease of `x₁ / x₂` when iron availability stays above or below the threshold;
+oxygen balance for every real density; and the iron-threshold rearrangements for
+nonnegative oxygen and density.
+
+Source: A. H. Knoll and M. A. Nowak, "The timetable of evolution", Science Advances
+3(5) (2017), e1603076, section "The GOE and its biological consequences" and Box 1
+("A simple model for the GOE"), https://doi.org/10.1126/sciadv.1603076.
 -/
 
 @[expose] public section
@@ -87,6 +102,18 @@ def IsSolution (p : Params) (x₁ x₂ z₁ : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t → HasDerivAt x₁ (x₁ t * (p.r₁ * z₁ t - p.c * (x₁ t + x₂ t)) + p.u₁) t ∧
     HasDerivAt x₂ (x₂ t * (p.r₂ - p.c * (x₁ t + x₂ t)) + p.u₂) t
 
+private lemma ratio_hasDerivAt (p : Params) (x₁ x₂ z₁ : ℝ → ℝ)
+    (hsol : p.IsSolution x₁ x₂ z₁) (hu₁ : p.u₁ = 0) (hu₂ : p.u₂ = 0)
+    (t : ℝ) (ht : 0 ≤ t) (hx₂ : 0 < x₂ t) :
+    HasDerivAt (fun τ => x₁ τ / x₂ τ)
+      (x₁ t / x₂ t * (p.r₁ * z₁ t - p.r₂)) t := by
+  obtain ⟨h₁, h₂⟩ := hsol t ht
+  have hratio := h₁.fun_div h₂ hx₂.ne'
+  rw [hu₁, hu₂, add_zero, add_zero] at hratio
+  convert hratio using 1
+  · field_simp
+    ring
+
 /-- **Redox threshold of the Great Oxidation Event.** For `r₁ > r₂`, with `z₁* = r₂ / r₁`:
 the per-capita growth rates agree at the threshold (`r₁ z₁* = r₂`); for a solution on
 `t ≥ 0` without immigration (`u₁ = u₂ = 0`), at every time `t ≥ 0` with `x₁, x₂ > 0` the
@@ -107,7 +134,7 @@ is substituted.
 Source: A. H. Knoll and M. A. Nowak, "The timetable of evolution", Science Advances
 3(5) (2017), e1603076, section "The GOE and its biological consequences" and Box 1
 ("A simple model for the GOE"), https://doi.org/10.1126/sciadv.1603076. -/
-public theorem_wanted redox_threshold (p : Params) (hr : p.r₂ < p.r₁) :
+public theorem redox_threshold (p : Params) (hr : p.r₂ < p.r₁) :
     p.r₁ * p.threshold = p.r₂ ∧
     (∀ (x₁ x₂ z₁ : ℝ → ℝ), p.IsSolution x₁ x₂ z₁ → p.u₁ = 0 → p.u₂ = 0 →
       ∀ t : ℝ, 0 ≤ t → 0 < x₁ t → 0 < x₂ t →
@@ -123,7 +150,54 @@ public theorem_wanted redox_threshold (p : Params) (hr : p.r₂ < p.r₁) :
       (p.iron z₂ < p.threshold ↔ (p.r₁ - p.r₂) / (p.α * p.r₂) < z₂)) ∧
     (∀ x₂ : ℝ, 0 ≤ x₂ →
       (p.iron (p.oxygen x₂) < p.threshold ↔
-        p.b * (p.r₁ - p.r₂) / (p.a * p.α * p.r₂) < x₂))
+        p.b * (p.r₁ - p.r₂) / (p.a * p.α * p.r₂) < x₂)) := by
+  have hr₁ : p.r₁ ≠ 0 := ne_of_gt (p.r₂_pos.trans hr)
+  have hoxygen : ∀ z₂ : ℝ, 0 ≤ z₂ →
+      (p.iron z₂ < p.threshold ↔ (p.r₁ - p.r₂) / (p.α * p.r₂) < z₂) := by
+    intro z₂ hz₂
+    have hden : 0 < 1 + p.α * z₂ := by
+      nlinarith [mul_nonneg p.α_pos.le hz₂]
+    rw [iron, threshold, div_lt_div_iff₀ hden p.r₁_pos,
+      div_lt_iff₀ (mul_pos p.α_pos p.r₂_pos)]
+    constructor <;> intro h <;> nlinarith
+  refine ⟨?_, ?_, ?_, ?_, hoxygen, ?_⟩
+  · dsimp [threshold]
+    field_simp
+  · intro x₁ x₂ z₁ hsol hu₁ hu₂ t ht hx₁ hx₂
+    have hratio := ratio_hasDerivAt p x₁ x₂ z₁ hsol hu₁ hu₂ t ht hx₂
+    have hlog := hratio.log (div_pos hx₁ hx₂).ne'
+    simpa only [mul_div_cancel_left₀ _ (div_pos hx₁ hx₂).ne'] using hlog
+  · intro x₁ x₂ z₁ s t hsol hu₁ hu₂ hs hx₁ hx₂
+    have hd : ∀ τ ∈ Set.Icc s t, HasDerivAt (fun τ => x₁ τ / x₂ τ)
+        (x₁ τ / x₂ τ * (p.r₁ * z₁ τ - p.r₂)) τ := by
+      intro τ hτ
+      exact ratio_hasDerivAt p x₁ x₂ z₁ hsol hu₁ hu₂ τ (hs.trans hτ.1) (hx₂ τ hτ)
+    have hc : ContinuousOn (fun τ => x₁ τ / x₂ τ) (Set.Icc s t) :=
+      fun τ hτ => (hd τ hτ).continuousAt.continuousWithinAt
+    constructor
+    · intro hz
+      apply strictMonoOn_of_hasDerivWithinAt_pos (convex_Icc s t) hc
+        (fun τ hτ => (hd τ (interior_subset hτ)).hasDerivWithinAt)
+      intro τ hτ
+      have hτ' := interior_subset hτ
+      have hz' := (div_lt_iff₀ p.r₁_pos).mp (hz τ hτ')
+      exact mul_pos (div_pos (hx₁ τ hτ') (hx₂ τ hτ')) (by linarith)
+    · intro hz
+      apply strictAntiOn_of_hasDerivWithinAt_neg (convex_Icc s t) hc
+        (fun τ hτ => (hd τ (interior_subset hτ)).hasDerivWithinAt)
+      intro τ hτ
+      have hτ' := interior_subset hτ
+      have hz' := (lt_div_iff₀ p.r₁_pos).mp (hz τ hτ')
+      exact mul_neg_of_pos_of_neg (div_pos (hx₁ τ hτ') (hx₂ τ hτ')) (by linarith)
+  · intro x₂
+    dsimp [oxygen]
+    field_simp [p.b_pos.ne']
+    ring
+  · intro x₂ hx₂
+    rw [hoxygen (p.oxygen x₂) (div_nonneg (mul_nonneg p.a_pos.le hx₂) p.b_pos.le),
+      oxygen, div_lt_div_iff₀ (mul_pos p.α_pos p.r₂_pos) p.b_pos,
+      div_lt_iff₀ (mul_pos (mul_pos p.a_pos p.α_pos) p.r₂_pos)]
+    ring_nf
 
 end Params
 
