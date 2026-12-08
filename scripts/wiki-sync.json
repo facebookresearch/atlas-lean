@@ -164383,6 +164383,7 @@
 "PMF.iidDistinctProbability_eq_sum": "ec6e24e0567c96e7",
 "PMF.iidDistinctProbability_uniformFintype": "ad84e69708226616",
 "PMF.iidRepeatProbability": "4fbdd58364f76b6e",
+"PMF.iidRepeatProbability_birthday_bounds": "46b2eaf9c5547113",
 "PMF.iidRepeatProbability_eq_one_sub": "5be38809eb68ca4f",
 "PMF.iidRepeatProbability_uniform_minimizes": "61be5a7668ab0aa3",
 "PMF.iidRepeatProbability_uniform_minimizes_holds": "ada8bff35fcf06d0",
