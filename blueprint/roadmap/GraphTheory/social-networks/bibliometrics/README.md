@@ -13,3 +13,7 @@ Two databases can index the same four papers and disagree about how often they w
 ## Where the course topics come from
 
 The [Universidad de Granada Information Sciences degree](https://www.ugr.es/en/study/undergraduate/bachelors-degree-information-sciences) starts with Introduction to Information and Documentation. Its second year includes Descriptive Cataloguing, Knowledge Organisation Systems, Databases and Statistics; its third includes compulsory Bibliometry. [Universidad Carlos III de Madrid, *Metric Studies of Information* (2026–27)](https://aplicaciones.uc3m.es/cpa/cpa/generaFichaPDF?ano=2026&plan=572&asignatura=17461&idioma=2) recommends Statistical Data Analysis and connects data sources, indicators and their interpretation in practical work. The five readings above are a teaching sequence drawn from those topics, not either university's syllabus verbatim.
+
+- [From reference rows to citation counts](citation-counts.md)
+
+- [Citation Pairs](citation-pairs.md)
