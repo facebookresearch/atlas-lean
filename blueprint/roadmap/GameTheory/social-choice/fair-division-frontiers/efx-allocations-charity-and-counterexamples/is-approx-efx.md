@@ -1,3 +1,4 @@
 # Is Approx EFX
 
-Approximate EFX with a factor in `(0, 1]`, after removal of every good.
+For a factor `α` with `0 < α ≤ 1`, the partial allocation `X` is `α`-EFX for `v` when,
+for all agents `i` and `j` and every good `g ∈ X j`, `α * v i ((X j).erase g) ≤ v i (X i)`.
