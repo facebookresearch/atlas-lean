@@ -8,8 +8,7 @@ under the probability measure `P α`, with fixation time `T_fix`. Write `a` for 
 
 1. if `μ ∈ Θ(α)`, then `(α / log α) T_fix → 2` in probability;
 2. if `μ ∈ Θ(α^γ)` with `γ ∈ [0, 1]`, then `(α / log α) T_fix → 2 + S_{𝓘^{ι,γ}}` in probability,
-   where `S_{𝓘^{ι,γ}}` is the fixation time of the deterministic epidemic on the graph of `a`
-   (equal to `(1 - γ) Δ_ι` by `deterministicEpidemicTime_eq`);
+   where `S_{𝓘^{ι,γ}}` is the fixation time of the deterministic epidemic on the graph of `a`;
 3. if `μ(α) = 1 / log α` for large `α`, then for every probability measure `P'` and independent
    exponential variables `E_j` of rate `1` under `P'`, `(α / log α) T_fix` converges in
    distribution to `1 + S_{𝓙^ι}`, where `S_{𝓙^ι}` is the fixation time of the random epidemic on
