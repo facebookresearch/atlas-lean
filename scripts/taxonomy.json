@@ -27942,6 +27942,7 @@
   "WantedExt/ComputerScience/StochasticRoundingWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/StrongRSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/SubstringComplexityWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
+  "WantedExt/ComputerScience/SuffixArrayVarphiSamplesWanted": {"to": "ComputerScience/string-algorithms", "title": "Run-Length BWT Indexing and the r-Index"},
   "WantedExt/ComputerScience/SuffixArrayVarphiWanted": {"to": "ComputerScience/string-algorithms", "title": "Run-Length BWT Indexing and the r-Index", "folder": "run-length-bwt-indexing"},
   "WantedExt/ComputerScience/SuffixTrieWanted": {"to": "ComputerScience/data-structures/tries-and-integer-dictionaries", "title": "Suffix tree"},
   "WantedExt/ComputerScience/SumRoundoffWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
