@@ -28878,6 +28878,7 @@
   "WantedExt/Probability/AngularSynchronizationSDPTightnessAMR27Problem1002Wanted": {"to": "Probability/high-dimensional-probability", "title": "Angular synchronization"},
   "WantedExt/Probability/AnisotropicPercolationBoxCrossingOWR1731Problem004Wanted": {"to": "Probability/percolation/crossings", "title": "Box crossings in anisotropic percolation"},
   "WantedExt/Probability/AntiferromagneticIsingGlauberMixingAIMProbabilityProblem32Wanted": {"to": "Probability/markov-chains", "title": "Mixing of Glauber dynamics for the antiferromagnetic Ising model"},
+  "WantedExt/Probability/ApproximateCouplingWanted": {"to": "Probability/foundations", "title": "Statistical Distance and Couplings"},
   "WantedExt/Probability/BeardwoodHaltonHammersleyConstantWanted": {"to": "Probability/high-dimensional-probability", "title": "Beardwood–Halton–Hammersley theorem"},
   "WantedExt/Probability/BenArousGuionnetWanted": {"to": "Probability/large-deviations", "title": "Ben Arous–Guionnet large deviations"},
   "WantedExt/Probability/BernoulliProcessBoundednessAMR127Problem0007Wanted": {"to": "Probability/high-dimensional-probability", "title": "Bernoulli conjecture"},

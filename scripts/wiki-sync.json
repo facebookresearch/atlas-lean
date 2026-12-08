@@ -130465,6 +130465,7 @@
 "MathlibExt.Probability.TotalVariationCoupling.CoupledWithin.mono": "4f778063934fd3f9",
 "MathlibExt.Probability.TotalVariationCoupling.CoupledWithin.symm": "01a8a8281798efbd",
 "MathlibExt.Probability.TotalVariationCoupling.IsCoupling": "ebb966de293e168f",
+"MathlibExt.Probability.TotalVariationCoupling.coupledWithin_characterization_and_properties": "6ff0f77a35d9b7cf",
 "MathlibExt.Probability.TotalVariationCoupling.coupledWithin_iff": "dd5e8f4fa36f1279",
 "MathlibExt.Probability.TotalVariationCoupling.coupledWithin_zero_iff": "309870ffdce95f28",
 "MathlibExt.Probability.TotalVariationCoupling.exists_maximal_coupling": "580daa9334316b36",
