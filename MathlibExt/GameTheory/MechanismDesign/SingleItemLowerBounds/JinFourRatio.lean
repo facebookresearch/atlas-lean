@@ -64,8 +64,10 @@ of the optimal-revenue supremum `jinFourSPM` to `(anonymousReserveBenchmark jinF
 lies strictly in `(2159591 / 1000000, 2159592 / 1000000)`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
-Theorem 3. -/
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5, proof
+of Theorem 3 (the reported four-buyer instance and `OPT ≈ 2.1596`, `AR ≈ 1.0000`). The strict
+two-sided interval `(2.159591, 2.159592)` is derived here for the exact rational parameters of
+`jinFourLaws`. -/
 theorem jinFour_optimal_div_reserveBenchmark_mem :
     jinFourSPM / (anonymousReserveBenchmark jinFourLaws).toReal ∈
       Ioo (2159591 / 1000000) (2159592 / 1000000) := by
@@ -78,8 +80,9 @@ jinFourLaws).toReal` lies strictly inside the four-decimal rounding cell `(2.159
 `2.1596`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
-Theorem 3. -/
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5, proof
+of Theorem 3 (the reported approximation `2.1596`). The strict rounding interval is derived here
+for the exact rational parameters of `jinFourLaws`. -/
 theorem jinFour_optimal_div_reserveBenchmark_round :
     jinFourSPM / (anonymousReserveBenchmark jinFourLaws).toReal ∈
       Ioo (215955 / 100000) (215965 / 100000) := by
@@ -94,8 +97,10 @@ mechanism whose `ENNReal.ofReal` expected total payment strictly exceeds `ENNRea
 (2159591 / 1000000) * anonymousReserveBenchmark jinFourLaws`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
-Theorem 3. -/
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5, proof
+of Theorem 3 (the reported four-buyer instance). The upper bound for every Bayesian-admissible
+mechanism and the strict lower witness are derived here from `jinFour_isLUB_optimalRevenue` and
+`jinFour_anonymousReserveBenchmark_eq` for this law. -/
 theorem jinFour_optimal_ratio_sharp :
     (∀ p x, IsBayesianAdmissible jinFourLaws p x →
       ENNReal.ofReal (∫ t, ∑ j, x t j ∂Measure.pi jinFourLaws) ≤
