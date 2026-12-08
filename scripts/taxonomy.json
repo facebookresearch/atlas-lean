@@ -26483,6 +26483,7 @@
   "WantedExt/Chemistry/ButlerVolmerLinearResponseWanted": {"to": "Chemistry/chemical-kinetics", "title": "Electrode kinetics"},
   "WantedExt/Chemistry/ButlerVolmerTafelWanted": {"to": "Chemistry/chemical-kinetics", "title": "Electrode kinetics"},
   "WantedExt/Chemistry/CatalystSlabEffectivenessWanted": {"to": "Chemistry/chemical-kinetics", "title": "Catalyst pellet diffusion and reaction"},
+  "WantedExt/Chemistry/ContractedGaussianBasisFunctionWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Gaussian basis sets"},
   "WantedExt/Chemistry/ExitAgeDistributionWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "WantedExt/Chemistry/FirstOrderConversionComparisonWanted": {"to": "Chemistry/chemical-kinetics", "title": "Plug-flow reactor"},
   "WantedExt/Chemistry/FunctionalUnitReferenceFlowWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
