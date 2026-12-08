@@ -15,15 +15,7 @@ $$P_{ACO_2} = P \, \frac{\dot V_{CO_2}}{\dot V_A},$$
 and for every $c > 0$, multiplying the alveolar ventilation by $c$ at fixed $\dot V_{CO_2}$ and $P$ divides
 $P_{ACO_2}$ by $c$: halving alveolar ventilation doubles alveolar carbon dioxide.
 
-The inverse proportionality is a steady-state statement of the balance. Clinical forms of the equation carry a numerical
-constant that converts between the conditions at which the two volumes are reported; that constant is a units
-convention, not part of this result.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Alveolar Ventilation](alveolar-ventilation.md), for $\dot V_A$
+The inverse proportionality is a steady-state statement of the balance. Both volume rates are measured under the same conditions, so no conversion factor enters this formula.
 
 ## Sources
 
