@@ -64,7 +64,9 @@ open Filter
 open scoped Topology
 namespace OpenConjectures.NumberTheory.OeisA153330
 open Classical in
-/-- Signed adjacent stopping-time difference, undefined at zero or for a nonterminating input. -/
+/-- For `n ≥ 1`, `a n = some (T (n + 1) - T n)` in `ℤ`, where `T n` is the total Collatz stopping
+time `Nat.collatzStoppingTime n` (OEIS A006577); `a n = none` when `n = 0` or either stopping time
+is undefined. -/
 noncomputable def a (n : ℕ) : Option ℤ :=
   if n = 0 then none
   else
@@ -78,7 +80,9 @@ def indices (v : ℤ) : Set ℕ :=
 def zerosMajority : Prop :=
   1 / 2 < Filter.atTop.liminf (fun n : ℕ ↦
     (((Finset.Icc 1 n).filter (fun i ↦ a i = some 0)).card : ℝ) / (n : ℝ))
-/-- The four specified positive differences occur at exactly their listed index sets. -/
+/-- Among indices `n ≥ 1`, `a n = some 1` exactly for `n = 1`, `a n = some 6` exactly for `n = 2`,
+`a n = some 16` exactly for `n = 8`, and `a n = some 3` exactly for `n ∈ {4, 5}`: Ya-Ping Lu's
+Conjecture 2 in OEIS A153330 (May 04 2024). -/
 def exceptionalOccurrences : Prop :=
   indices 1 = {1} ∧
   indices 6 = {2} ∧
