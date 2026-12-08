@@ -7,14 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-The signature of `genus` is adapted from `LeanEval/AlgebraicGeometry/JacobianChallenge.lean`,
-leanprover/lean-eval, commit `38361be884302c7edce1908c4aef8296eb2cb27e`:
+Portions of this file are adapted from:
 
+`LeanEval/AlgebraicGeometry/JacobianChallenge.lean` (leanprover/lean-eval at
+commit 38361be884302c7edce1908c4aef8296eb2cb27e, https://github.com/leanprover/lean-eval):
+the signature of `genus`.
 Copyright (c) 2026 Christian Merten. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: Christian Merten
-
-The implementation of this signature uses coherent cohomology.
+Modification notice: the implementation of this signature uses coherent cohomology.
 -/
 
 module
