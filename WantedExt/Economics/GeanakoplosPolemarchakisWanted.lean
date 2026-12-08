@@ -37,7 +37,9 @@ structure Economy (S L H : ℕ) where
   endowment : Fin (H + 1) → Consumption S L
   utility : Fin (H + 1) → Utility S L
 
-/-- The state-separable polynomial
+/-- **State-separable quadratic in a consumption plan.** For constant coefficients `c s`,
+linear coefficients `b s l` and quadratic coefficient matrices `Q s`, the state-separable
+polynomial
 `∑ s, (c s + ∑ l, b s l * (x s l : ℝ)) +
   ∑ s, ∑ l, ∑ k, Q s l k * (x s l : ℝ) * (x s k : ℝ)`.
 It includes constant, linear and quadratic terms, with no factor of one-half. Every
@@ -52,10 +54,13 @@ def stateQuadratic (S L : ℕ) (c : Fin (S + 1) → ℝ)
 abbrev Coordinates (S L H d : ℕ) :=
   ((Fin (H + 1) × Fin (S + 1) × Fin (L + 1)) ⊕ (Fin (H + 1) × Fin d)) → ℝ
 
-/-- Real product coordinates for `z : I × (Fin (H + 1) → U)`. The endowment block,
-indexed by `.inl (h, s, l)`, is `z.1.val h s l`. The utility block, indexed by
-`.inr (h, j)`, is the `j`th coordinate of `z.2 h` in the chart selected at `w h`,
-namely `chartAt (EuclideanSpace ℝ (Fin d)) (w h) (z.2 h) j`. -/
+/-- **Endowment and utility-chart coordinates of an economy.** For chart centres `w h`, one
+per household, the real vector indexed by `.inl (h, s, l)` and `.inr (h, j)`. The endowment
+entries are copied unchanged: the entry at `.inl (h, s, l)` is `z.1.val h s l`. For each
+household, evaluate the chart selected at its centre on that household's utility parameter:
+the entry at `.inr (h, j)` is `chartAt (EuclideanSpace ℝ (Fin d)) (w h) (z.2 h) j`. The
+resulting real entries are chart coordinates when the parameter lies in that chart's source;
+outside the source they have no coordinate interpretation. -/
 def economyCoordinates (S L H d : ℕ) (U : Type) [TopologicalSpace U]
     [ChartedSpace (EuclideanSpace ℝ (Fin d)) U] (I : Set (EndowmentVector S L H))
     (w : Fin (H + 1) → U) (z : I × (Fin (H + 1) → U)) : Coordinates S L H d :=
@@ -63,7 +68,8 @@ def economyCoordinates (S L H d : ℕ) (U : Type) [TopologicalSpace U]
     | .inl (h, s, l) => z.1.val h s l
     | .inr (h, j) => chartAt (EuclideanSpace ℝ (Fin d)) (w h) (z.2 h) j
 
-/-- The pairs `z : I × (Fin (H + 1) → U)` consisting of an endowment in `I` and
+/-- **Domain of the endowment and utility-chart coordinates.** For chart centres `w h`, one per
+household, the pairs `z : I × (Fin (H + 1) → U)` consisting of an endowment in `I` and
 household utility parameters such that, for every `h`, `z.2 h` belongs to
 `(chartAt (EuclideanSpace ℝ (Fin d)) (w h)).source`. The first component's membership
 in `I` is enforced by its subtype; the displayed chart-source test is the remaining
@@ -73,47 +79,17 @@ def coordinateDomain (S L H d : ℕ) (U : Type) [TopologicalSpace U]
     (w : Fin (H + 1) → U) : Set (I × (Fin (H + 1) → U)) :=
   {z | ∀ h, z.2 h ∈ (chartAt (EuclideanSpace ℝ (Fin d)) (w h)).source}
 
-/-- Predicates for numeraire-asset economies together with the following defining equivalences.
-The state, good, household and asset indices are respectively `Fin (S + 1)`, `Fin (L + 1)`,
-`Fin (H + 1)` and `Fin (A + 1)`; good `0` is each state's numeraire. Consumption,
-endowments and commodity prices are nonnegative; portfolios and asset prices are real vectors.
-
-An asset-return matrix `R` is complete exactly when `R.rank = S + 1`, and incomplete
-exactly when it is not complete. For household `h`, the spot budget at `p` and fixed
-portfolio `y` consists of consumption plans `x` satisfying, in every state `s`,
-`∑ l, (p s l : ℝ) * ((x s l : ℝ) - (E.endowment h s l : ℝ)) ≤
-  (p s 0 : ℝ) * (R s ⬝ᵥ y)`.
-The full budget at asset prices `q` consists of pairs `(y, x)` satisfying this condition
-and `q ⬝ᵥ y = 0`.
-
-Commodity feasibility means `∑ h, ((x h s l : ℝ) - (E.endowment h s l : ℝ)) ≤ 0`
-for every state and good, allowing free disposal. Portfolio feasibility means
-`∑ h, y h a = 0` for every asset, and an allocation satisfies both conditions.
-Market clearing requires the commodity excess sum to equal zero whenever `0 < p s l`.
-A competitive equilibrium is a feasible allocation with market clearing, each household's
-pair in its full budget, and utility at least as high as at every pair in that budget.
-A spot equilibrium has the same feasibility and clearing conditions, with each household's
-consumption in its spot budget and utility maximal over consumption at its fixed portfolio.
-An allocation is constrained suboptimal exactly when it is feasible and some alternative
-spot equilibrium, at some prices and portfolio allocation, makes every household weakly
-better off and at least one strictly better off.
-
-An admissible economy space is `I × (Fin (H + 1) → U)`, where `I` is open and bounded
-and every endowment coordinate in `closure I` is strictly positive. The utility parameter
-space `U` has Hausdorff, second-countable topology and is a smooth manifold modelled on
-`EuclideanSpace ℝ (Fin d)`; `W : U → Utility S L` is injective. For every parameter
-`w` there is a radius `ε > 0` such that `‖c‖ < ε`, `‖b‖ < ε` and
-`‖fun s l k => Q s l k‖ < ε` imply the existence of `w'` with
-`W w' x = W w x + (stateQuadratic S L c b Q x : WithBot ℝ)` for every `x`.
-Thus the permitted perturbations include constant, linear and quadratic terms, and the
-radius may depend on `w`.
-
-A set `G` of economies is generic exactly when it is open and dense and, for every
-choice `w` of household chart centres,
-`volume (economyCoordinates S L H d U I w ''
-  (coordinateDomain S L H d U I w \ G)) = 0`.
-This is Lebesgue nullity of the complement in product endowment and utility-chart
-coordinates; no measure on the utility parameter space is supplied. -/
+/-- **Record of the numeraire-asset economy predicates.** A record of predicates on return
+matrices, budgets, allocations, equilibria, constrained suboptimality, admissible economy
+spaces and generic sets, each field paired with a field stating its defining equivalence:
+`complete` with `complete_iff`, `incomplete` with `incomplete_iff`, `spotBudget` with
+`mem_spotBudget`, `budget` with `mem_budget`, `commodityFeasible` with
+`commodityFeasible_iff`, `portfolioFeasible` with `portfolioFeasible_iff`, `allocation` with
+`allocation_iff`, `clears` with `clears_iff`, `competitiveEquilibrium` with
+`competitiveEquilibrium_iff`, `spotEquilibrium` with `spotEquilibrium_iff`,
+`constrainedSuboptimal` with `constrainedSuboptimal_iff`, `admissibleSpace` with
+`admissibleSpace_iff`, and `generic` with `generic_iff`. The model these fields specify is
+stated by `geanakoplosPolemarchakisEconomy`. -/
 structure EconomyDefinitions (S L H A : ℕ) where
   complete : Returns S A → Prop
   complete_iff : ∀ R, complete R ↔ R.rank = S + 1
