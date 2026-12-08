@@ -51,19 +51,6 @@ The contraction dynamics can be imposed in four ways:
 Only the displayed objective and constraint operators are defined here, not the full state-bounded feasible set,
 the existence of an optimum or a comparison of the four formulations.
 
-## Remarks
-
-These remarks are background from the source; they are not part of the definition.
-
-- The source takes $w = 1000$, $T_{\max} = 150$ Nm and $s_{\mathrm{F}} = 10$.
-- Among the source's bounds are $0.01 \le a \le 1$ in every formulation, $0.4 \le \tilde l_{\mathrm{M}} \le 1.6$ for normalized fiber
-  length, and $-50 \le u_{\mathrm{F}} \le 50$, $-1 \le u_{\mathrm{v}} \le 1$ for the extra controls.
-- The source states that evaluating $f_1$ and $f_2$ requires dividing by muscle activation.
-
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - F. De Groote, A. L. Kinney, A. V. Rao and B. J. Fregly, "Evaluation of direct collocation optimal control problem formulations for solving the muscle redundancy problem", *Annals of Biomedical Engineering* 44 (2016), 2922–2936, <https://doi.org/10.1007/s10439-016-1591-9>, cited from the open-access published version (PubMed Central, PMC5043004):
