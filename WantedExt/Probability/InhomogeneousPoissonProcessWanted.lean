@@ -28,11 +28,13 @@ every entire path is nondecreasing, its consecutive increments are independent, 
 Times and cumulative intensities are in `ℝ≥0`; the subtype value of `Λ` is the real integral.
 Increments use natural subtraction, which agrees with counting increments along monotone paths.
 
-Sources: G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge University Press
+Source: G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge University Press
 (2018), [author version of 21 August 2017](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf),
-§7.1, Proposition 7.3, equations (7.5)–(7.6), and Theorem 5.1, applied to the locally finite
-measure `intensity(u) du`; J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993),
-ch. 4. -/
+§7.1, Proposition 7.3, equations (7.5)–(7.6), and Theorem 5.1, applied to the locally finite measure
+`intensity(u) du`.
+
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4, for
+homogeneous Poisson counts. -/
 theorem_wanted IsPoissonProcess.timeChange
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N : ℝ≥0 → Ω → ℕ}
     (hN : IsPoissonProcess N 1 P) (intensity : ℝ → ℝ)
