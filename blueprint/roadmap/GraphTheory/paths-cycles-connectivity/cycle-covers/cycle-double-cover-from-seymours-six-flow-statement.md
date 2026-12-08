@@ -5,10 +5,11 @@ Assume every finite bridgeless loopless multigraph admits an integer flow with $
 ## Depends on
 
 - [Circuits and double covers of finite loopless multigraphs](loopless-multigraph-circuit-cover.md)
-- [Cubic expansion and finite group flows](cubic-expansion-and-finite-group-flows.md)
+- [Nowhere-zero group flows on loopless multigraphs](nowhere-zero-group-flows-on-multigraphs.md)
 
 ## Proof depends on
 
+- [The cubic expansion preserves bridgelessness](bridgeless-cubic-expansion.md)
 - [Cycle double cover from a nowhere-zero flow on a cubic expansion](cycle-double-cover-from-eight-flow-on-expansion.md)
 
 ## Expansion
