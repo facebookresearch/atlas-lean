@@ -37,7 +37,8 @@ noncomputable def Membrane.edgeVertices {nv ns nt : ℕ} (M : Membrane nv ns nt)
     (i : Fin ns) : Finset (EuclideanSpace ℝ (Fin 3)) :=
   Finset.univ.image (fun k => M.position (M.edge i k))
 
-/-- The oriented cross product of two triangle sides. -/
+/-- The oriented normal `(x₁ - x₀) × (x₂ - x₀)` of a triangle, for its vertices in their listed
+order; it is not normalized. -/
 noncomputable def Membrane.normal {nv ns nt : ℕ} (M : Membrane nv ns nt)
     (t : Fin nt) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (crossProduct
@@ -46,7 +47,9 @@ noncomputable def Membrane.normal {nv ns nt : ℕ} (M : Membrane nv ns nt)
 
 /-- Nondegenerate embedded triangulation of a closed surface. Local Euclidean charts exclude
 singular vertices. The bounded open region has precisely this surface as boundary; triangle
-orientations point out of that region, fixing the normal-angle convention. -/
+orientations point out of that region, fixing the normal-angle convention. Every edge of the
+triangulation is listed exactly once, with its two incident triangles, and the region is
+nonempty. -/
 structure Membrane.Valid {nv ns nt : ℕ} (M : Membrane nv ns nt) : Prop where
   vertices_distinct : Function.Injective M.position
   triangle_distinct : ∀ t, Function.Injective (M.triangle t)
@@ -86,7 +89,8 @@ noncomputable def Membrane.area {nv ns nt : ℕ} (M : Membrane nv ns nt) : ℝ :
 noncomputable def Membrane.enclosedVolume {nv ns nt : ℕ} (M : Membrane nv ns nt) : ℝ :=
   volume.real M.inside
 
-/-- Angle between outward normals of the two incident triangles, zero for coplanar faces. -/
+/-- Unoriented angle, in `[0, π]`, between the normals of the two triangles incident to the edge
+(outward normals for a valid membrane). -/
 noncomputable def Membrane.angle {nv ns nt : ℕ} (M : Membrane nv ns nt)
     (i : Fin ns) : ℝ :=
   InnerProductGeometry.angle (M.normal (M.adjacent i 0)) (M.normal (M.adjacent i 1))
@@ -106,8 +110,9 @@ def Springs.Uniform {ns : ℕ} (S : Springs ns) : Prop :=
   ∃ lm p kp : ℝ, 0 < lm ∧ 0 < p ∧ 0 < kp ∧
     ∀ i, S.lm i = lm ∧ S.p i = p ∧ S.kp i = kp
 
-/-- Stress-free reference lengths are the initial edge lengths of the same triangulation.
-The common `x0 > 1` is a maximum-extension factor, so `lmᵢ = l0ᵢ * x0`. -/
+/-- The reference lengths `l0ᵢ` are the edge lengths of an initial valid triangulation with the
+same edges and triangles, and the maximum extensions are `lmᵢ = l0ᵢ * x0` for a common
+`x0 > 1`. -/
 def Springs.StressFree {nv ns nt : ℕ} (S : Springs ns) (M : Membrane nv ns nt) : Prop :=
   ∃ initial : Membrane nv ns nt, initial.Valid ∧
     initial.edge = M.edge ∧ initial.triangle = M.triangle ∧
@@ -125,7 +130,9 @@ structure Parameters where
   triangleArea0 : ℝ
   totalVolume0 : ℝ
 
-/-- The page's sign and nonzero-denominator restrictions; `n` remains real-valued. -/
+/-- Admissible model constants: `kBT > 0`; a real power `n > 0` with `n ≠ 1`; `kb`, `ka`, `kd`,
+`kv` ≥ 0; and positive targets `totalArea0`, `triangleArea0` and `totalVolume0`; `theta0` is
+unrestricted. -/
 def Parameters.Valid (P : Parameters) : Prop :=
   0 < P.kBT ∧ 0 < P.n ∧ P.n ≠ 1 ∧ 0 ≤ P.kb ∧ 0 ≤ P.ka ∧ 0 ≤ P.kd ∧ 0 ≤ P.kv ∧
     0 < P.totalArea0 ∧ 0 < P.triangleArea0 ∧ 0 < P.totalVolume0
@@ -150,13 +157,17 @@ structure Energy where
   area : ℝ
   volume : ℝ
 
-/-- Total potential energy, distinguished from enclosed geometric volume. -/
+/-- Total potential energy `V = V_in-plane + V_bending + V_area + V_volume`, the sum of the four
+energy components; the volume term is the volume-constraint energy, not the enclosed geometric
+volume. -/
 def Energy.total (E : Energy) : ℝ := E.inPlane + E.bending + E.area + E.volume
 
 /-- **WLC–POW red-cell membrane potential energy.** For a finite nondegenerate closed embedded
 triangulated membrane, positive `kBT`, real `n > 0` with `n ≠ 1`, positive spring parameters and
 extensions `0 < lᵢ/lmᵢ < 1`, positive area/volume targets, and nonnegative penalty coefficients,
-construct the four energy components below and the equilibrium-length predicate for each spring.
+for springs that are uniform (`Springs.Uniform`) or stress-free for the membrane
+(`Springs.StressFree`), construct the four energy components (in-plane, bending, area and volume)
+and the equilibrium-length predicate for each spring.
 The first projection contains the components; their sum is `Energy.total`. The second
 projection holds exactly at admissible lengths where the WLC and POW forces balance.
 
@@ -165,12 +176,12 @@ with reference lengths equal to initial edge lengths, `lmᵢ = l0ᵢ * x0`, `x0 
 positive per-edge persistence lengths and POW constants. `IsEquilibrium` defines `l0` by
 balance of the WLC and POW forces. Areas, enclosed volume, and adjacent-face angles are derived
 from the geometry, with outward normals specifying the bending-angle convention. The local
-Euclidean condition spells out the page's requirement that the closed surface have no singular
-vertices; the enclosed region is nonempty, open, and bounded.
+Euclidean condition requires that the closed surface have no singular vertices; the enclosed
+region is nonempty, open, and bounded.
 
 Source: D. A. Fedosov, B. Caswell and G. E. Karniadakis, "A multiscale red blood cell model with
 accurate mechanics, rheology, and dynamics", Biophysical Journal 98(10) (2010), 2215–2225,
-https://doi.org/10.1016/j.bpj.2010.02.002, Model framework, equations (1)–(6) and the stress-free
+https://doi.org/10.1016/j.bpj.2010.02.002, Model framework, equations (1)–(5) and the stress-free
 model paragraph. -/
 def_wanted membraneEnergy {nv ns nt : ℕ} (M : Membrane nv ns nt) (hM : M.Valid)
     (P : Parameters) (hP : P.Valid) (S : Springs ns) (hS : S.Valid M)
