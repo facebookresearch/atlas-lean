@@ -1,4 +1,5 @@
 # Complex Taylor Coefficient
 
-The coefficient `gⱼₖ = ∂z^j ∂z̄^k G(0)`, so the Taylor monomial is
-`gⱼₖ z^j z̄^k / (j! k!)`.
+For `G : ℂ → ℂ` and natural numbers `j,k`, apply the barred Wirtinger derivative `k` times,
+then the unbarred derivative `j` times, and evaluate at `0`. Each operator uses the real Fréchet
+derivative, taken as zero where it does not exist. No factorial is included.

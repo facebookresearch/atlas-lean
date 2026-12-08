@@ -1,4 +1,4 @@
 # First Lyapunov Coefficient
 
-The first Lyapunov coefficient in Kuznetsov's eigen-coordinate and time convention:
-`ℓ₁(0) = Re(i g₂₀ g₁₁ + ω₀ g₂₁)/(2 ω₀²)`.
+For `G : ℂ → ℂ` and `ω₀ : ℝ`, put `gⱼₖ = complexTaylorCoefficient G j k`. Return
+`Re(i g₂₀ g₁₁ + ω₀ g₂₁)/(2 ω₀²)`, with value zero when `ω₀ = 0`.

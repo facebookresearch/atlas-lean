@@ -40,7 +40,3 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Complex Taylor Coefficient](complex-taylor-coefficient.md)
 
 - [First Lyapunov Coefficient](first-lyapunov-coefficient.md)
-
-- [Wirtinger Bar](wirtinger-bar.md)
-
-- [Wirtinger Z](wirtinger-z.md)
