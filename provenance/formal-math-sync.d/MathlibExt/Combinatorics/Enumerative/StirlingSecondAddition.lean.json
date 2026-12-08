@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/StirlingSecondAddition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c115a7896df558093bd1cc7f3f66c90957c6b7926925c332b1e475c0e3a540b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4077d54ef7e50a11fb81644577d3245c49b61ce4a403a3dbce4d3685647b7e2c"}
+  ]
+}
