@@ -54766,6 +54766,7 @@
 "Cslib.Testing.Ioco.passes_pass": "6edb0b1021ad8873",
 "Cslib.Testing.Ioco.suspension": "a69b3ed67be41873",
 "Cslib.Testing.Ioco.suspensionTraces": "91b74f141b8edad6",
+"Cslib.ThreeMoveGameWanted.three_move_game_exists": "157e98fb7f8eeb98",
 "Cslib.TimeMComplexity.ComputesInDeclaredPolyTime": "afc0ef24faf70d8f",
 "Cslib.TimeMComplexity.DecidesInDeclaredPolyTime": "4ef61ff67c839ab3",
 "Cslib.TimeMComplexity.DeclaredPolyManyOneRedVia": "d67a57f101036f6e",
