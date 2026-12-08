@@ -11,19 +11,15 @@ The **satisfiability problem for word equations with length constraints** asks, 
 
 Whether the satisfiability problem for word equations with linear length constraints is decidable is an open problem. Decidability is known only for restricted classes of equations or constraints, and undecidability is known for stronger counting constraints.
 
-## Depends on
+## Expansion
+
+This is a definition. The three presentations of length constraints are different input languages, and the sources treat them separately; no translation between them that preserves size is claimed here, so complexity statements always name the presentation they use. A system of linear equations is a special Boolean combination. In a positive, existential setting a strict inequality $c_0 + \sum c_x |x| < 0$ can be added with fresh string variables $y, z$ as $|y| = 1 \wedge c_0 + |y| + |z| + \sum c_x |x| = 0$, since $A$ is nonempty (Day et al., Remark 2); this is an existential projection, not a substitution that may be used under negation. Matiyasevich proposed word equations with length constraints as a route to the undecidability of Hilbert's tenth problem; Makanin's decidability theorem for word equations closed this route without length constraints, and the problem with length constraints remains open. Word equations with explicit NFA regular constraints alone remain decidable, and their satisfiability problem is PSPACE-complete.
+
+Statement prerequisites:
 
 - [Ordinary word equation](../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
 - [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 - [Encoded NFA](../encoded-finite-automata/encoded-nfa.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-This is a definition. The three presentations of length constraints are different input languages, and the sources treat them separately; no translation between them that preserves size is claimed here, so complexity statements always name the presentation they use. A system of linear equations is a special Boolean combination. In a positive, existential setting a strict inequality $c_0 + \sum c_x |x| < 0$ can be added with fresh string variables $y, z$ as $|y| = 1 \wedge c_0 + |y| + |z| + \sum c_x |x| = 0$, since $A$ is nonempty (Day et al., Remark 2); this is an existential projection, not a substitution that may be used under negation. Matiyasevich proposed word equations with length constraints as a route to the undecidability of Hilbert's tenth problem; Makanin's decidability theorem for word equations closed this route without length constraints, and the problem with length constraints remains open. Word equations with explicit NFA regular constraints alone remain decidable, and their satisfiability problem is PSPACE-complete.
 
 ## Sources
 
