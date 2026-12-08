@@ -13,11 +13,13 @@ $$\tilde M(r) = (1 - r)\, v\, (1 - e^{-\mu_1}) + r\, v\, (1 - e^{-\mu_2}).$$
 
 Write $h(\mu) = 1 - e^{-\mu} - \mu e^{-\mu}$, the probability that an additional firm at a location with queue length $\mu$ creates a match net of the one it takes from other firms there.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real functions; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
