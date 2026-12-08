@@ -22,6 +22,7 @@
 - [Tree Suffix Link](tree-suffix-link.md)
 - [Is Ref Pair](is-ref-pair.md)
 - [Is Canonical](is-canonical.md)
+- [Unmarked compressed suffix tree](suffix-tree-specification.md)
 - [State](state.md)
 - [Root](root.md)
 - [Automaton](automaton.md)
