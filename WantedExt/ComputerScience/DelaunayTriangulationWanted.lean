@@ -50,13 +50,12 @@ def isTriangleEdge (a b c u v : ℝ × ℝ) : Prop :=
   (u = a ∧ v = b) ∨ (u = b ∧ v = a) ∨ (u = b ∧ v = c) ∨
     (u = c ∧ v = b) ∨ (u = c ∧ v = a) ∨ (u = a ∧ v = c)
 
-/-- A triangulation of the finite planar point set `P`, in the face-based characterization:
-a finite set of triples of points of `P` whose filled triangles are nondegenerate, cover
-exactly the convex hull of `P`, and have pairwise disjoint interiors. The subdivision is
-edge-to-edge: distinct triangles meet in nothing, a shared vertex or a shared full edge,
-and no point of `P` lies in a triangle except at its vertices or on an edge except at its
-endpoints, so the segments meet only in common endpoints and contain no other point of
-`P`. This is the face set of a maximal planar subdivision with vertex set `P`. -/
+/-- A triangulation of a finite planar point set `P` is a finite set of triples whose
+vertices belong to `P` and include every point of `P`. Each triple has three distinct
+vertices and nonzero signed area. The filled triangles cover exactly the convex hull of
+`P` and have pairwise disjoint interiors. Two distinct filled triangles are disjoint or
+meet in exactly a common vertex or a full common edge. A point of `P` in a filled
+triangle must be one of its vertices; a point of `P` on an edge must be an endpoint. -/
 def isTriangulation (P : Finset (ℝ × ℝ))
     (tris : Finset ((ℝ × ℝ) × (ℝ × ℝ) × (ℝ × ℝ))) : Prop :=
   (∀ t ∈ tris, t.1 ∈ P ∧ t.2.1 ∈ P ∧ t.2.2 ∈ P) ∧
@@ -89,21 +88,20 @@ def isDelaunay (P : Finset (ℝ × ℝ))
   ∀ t ∈ tris, ∀ p ∈ P, ¬ inCircumcircleInterior t.1 t.2.1 t.2.2 p
 
 open Classical in
-/-- **Existence of Delaunay triangulations.** Let `P` be a set of `n ≥ 3` points in the plane,
-not all on one line, in general position: no three points of `P` are collinear and no four are
-cocircular. Then `P` has a Delaunay triangulation, a triangulation of `P` (`isTriangulation`)
-every one of whose triangles has an empty circumcircle (`isDelaunay`).
+/-- **A finite planar point set in general position has a Delaunay triangulation.**
+Let `P` be a set of `n ≥ 3` points in the plane, not all on one line. Suppose that no
+three distinct points of `P` are collinear and no four distinct points of `P` are
+cocircular. Then `P` has a triangulation in which the open circumdisk of every triangle
+contains no point of `P`.
 
-The cited sources give existence only under this general-position assumption, via the Voronoi
-dual. Finiteness is the `List`/`Finset` cardinality setup shared with the convex-hull
-prerequisite, and nondegeneracy is nonzero signed area (`planarTurn`).
+Source: D. M. Mount, CMSC 754: Computational Geometry, Spring 2020,
+https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf,
+Lecture 12, p. 75 (Voronoi dual and circumcircle property); Lecture 13, p. 80
+(no four sites cocircular). The statement also assumes no three collinear sites.
 
-Sources: Geometric Algorithms, Utrecht University, 2023, "Delaunay triangulations",
-https://ics-websites.science.uu.nl/docs/vakken/ga/2023/slides/slides9.pdf, slide 22, the
-empty circle property characterizing Delaunay triangulations; D. M. Mount, CMSC 754:
-Computational Geometry, Spring 2020, Lecture 12,
-https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf, the
-circumcircle property. -/
+Source: Geometric Algorithms, Utrecht University, 2023, “Delaunay triangulations”,
+https://ics-websites.science.uu.nl/docs/vakken/ga/2023/slides/slides9.pdf, slide 22
+(further reading). -/
 theorem_wanted exists_delaunayTriangulation (pts : List (ℝ × ℝ)) (n : ℕ)
     (hcard : pts.toFinset.card = n) (hn : 3 ≤ n)
     (hncol : ¬ Collinear ℝ (↑pts.toFinset : Set (ℝ × ℝ)))
