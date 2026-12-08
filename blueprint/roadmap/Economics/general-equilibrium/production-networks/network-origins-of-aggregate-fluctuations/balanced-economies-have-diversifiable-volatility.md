@@ -1,6 +1,6 @@
 # Balanced economies have diversifiable volatility
 
-A sequence of [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy-and-influence-vector.md) $\mathcal E_n$ with degrees $d^n_i$ is *balanced* if $\max_i d^n_i = \Theta(1)$. Let the economies share the input–output matrices $W_n$ and differ only in the labor share $\alpha$. Their log sectoral shocks are independent across sectors, with mean zero and variances in a fixed interval $(\underline\sigma^2, \bar\sigma^2)$ with $\underline\sigma > 0$. Let $y_n$ be aggregate output.
+A sequence of [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy-and-influence-vector.md) $\mathcal E_n$ with degrees $d^n_i$ is *balanced* if $\max_i d^n_i = \Theta(1)$. Let the economies share the input–output matrices $W_n$ and differ only in the labor share $\alpha$. Their log sectoral shocks are independent across sectors, with mean zero and variances in a fixed interval $(\underline\sigma^2, \bar\sigma^2)$ with $\underline\sigma > 0$. Let $y_n = v_n^{\top}\varepsilon_n$ be aggregate output, with $v_n$ the influence vector.
 
 **Theorem.** For a balanced sequence there is $\bar\alpha \in (0, 1)$ such that, for every $\alpha \ge \bar\alpha$,
 
@@ -8,6 +8,7 @@ $$(\operatorname{var} y_n)^{1/2} = \Theta\bigl(1/\sqrt n\bigr).$$
 
 ## Depends on
 
+- [Aggregate output is an influence-weighted sum of sectoral shocks](aggregate-output-is-influence-weighted-sum-of-sectoral-shocks.md)
 - [Cobb–Douglas input–output economy and its influence vector](cobb-douglas-input-output-economy-and-influence-vector.md)
 
 ## Proof depends on

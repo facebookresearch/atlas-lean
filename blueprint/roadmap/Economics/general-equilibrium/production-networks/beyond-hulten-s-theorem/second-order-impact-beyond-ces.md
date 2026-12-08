@@ -17,7 +17,7 @@ $$\frac{\partial^2 \log Y}{\partial \log A_j\, \partial \log A_i} = \sum_{k=0}^N
 
 A proof must:
 
-- prove the equality of the two expressions for $\Phi_k$, and its reduction to the covariance in the CES case. Both use the homogeneity of degree zero of $\partial_x C_k$, which gives $\sum_y \Omega_{ky}\,\theta_k(x, y) = 0$, and the treatment of the diagonal terms $x = y$, which the defining sum omits;
+- prove its reduction to the covariance in the CES case, which uses the homogeneity of degree zero of $\partial_x C_k$, which gives $\sum_y \Omega_{ky}\,\theta_k(x, y) = 0$, and the treatment of the diagonal terms $x = y$;
 - redo the log-linearization of [second-order network centrality](second-order-network-centrality.md) with general cost functions, where the response of input shares is given by the Allen–Uzawa elasticities.
 
 ## Sources

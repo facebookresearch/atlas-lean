@@ -4,13 +4,11 @@ Consider a [nested-CES economy in standard form](nested-ces-economy-in-standard-
 
 **Theorem.** At the steady state,
 
-$$\frac{\partial \log Y}{\partial \log A_i} = \frac{\partial \log Y}{\partial \log A_j}, \qquad \frac{\partial^2 \log Y}{\partial (\log A_i)^2} = \frac{\partial^2 \log Y}{\partial (\log A_j)^2},$$
+$$\frac{\partial \log Y}{\partial \log A_i} = \frac{\partial \log Y}{\partial \log A_j}.$$
 
-and
+## Remarks
 
-$$\partial^2 \log Y/(\partial \log A_l\, \partial \log A_i) = \partial^2 \log Y/(\partial \log A_l\, \partial \log A_j)$$
-
-for every producer $l$.
+Proposition 8 of the source also states $\frac{d^2 \log Y}{d \log A_i^2} = \frac{d^2 \log Y}{d \log A_j^2}$ and, for all $l$, $\frac{d^2 \log Y}{d \log A_l\, d \log A_i} = \frac{d^2 \log Y}{d \log A_l\, d \log A_j}$ (Baqaee–Farhi, NBER Working Paper 23145, revised September 2018, Section 4.1, Proposition 8). The statement above is its first-order part.
 
 ## Depends on
 
@@ -19,11 +17,10 @@ for every producer $l$.
 ## Proof depends on
 
 - [Hulten's theorem](hulten-s-theorem.md)
-- [Second-order network centrality](second-order-network-centrality.md)
 
 ## Proof sketch
 
-A proof must show that the columns $\Psi_{(i)}$ and $\Psi_{(j)}$ of the Leontief inverse agree in every row except rows $i$ and $j$ themselves, and that this suffices: the sales shares agree, $\lambda_i = \Psi_{0i} = \Psi_{0j} = \lambda_j$, and the covariance terms of [second-order network centrality](second-order-network-centrality.md) agree for every $k$, including $k = i$ and $k = j$, whose rows of $\Omega$ need separate treatment. It must also state the source's reason that the result needs a single factor.
+A proof must show that the columns $\Psi_{(i)}$ and $\Psi_{(j)}$ of the Leontief inverse differ only by $e_i - e_j$, so that $\lambda_i = \Psi_{0i} = \Psi_{0j} = \lambda_j$, and apply [Hulten's theorem](hulten-s-theorem.md).
 
 ## Sources
 

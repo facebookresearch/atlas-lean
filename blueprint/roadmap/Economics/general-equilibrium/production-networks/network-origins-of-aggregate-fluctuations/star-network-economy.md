@@ -6,7 +6,7 @@ Let $\mathcal E$ be a [Cobb–Douglas input–output economy](cobb-douglas-input
 
 $$v = \frac{\alpha}{n}\, \mathbf 1 + (1 - \alpha)\, e_1,$$
 
-where $e_1$ is the first unit vector. In particular $1 - \alpha \le \|v\|_2 \le 1$ for every $n$.
+where $e_1$ is the first unit vector.
 
 **Proof.** Write $M = W^{\top}$. Its first row is $\mathbf 1^{\top}$ and its other rows are zero, so $M = e_1 \mathbf 1^{\top}$ and $M^2 = e_1 (\mathbf 1^{\top} e_1) \mathbf 1^{\top} = M$. With $c = 1 - \alpha \in (0, 1)$,
 

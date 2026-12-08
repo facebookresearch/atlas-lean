@@ -13,7 +13,7 @@ Consider a collateral equilibrium of an [economy with collateralized securities]
 
 3. Exactly one of the following holds:
     - (i) all collateral and liquidity values of goods held and of securities are zero, and the equilibrium is a [GEI equilibrium](walrasian-and-gei-equilibrium-with-durable-goods.md) of the economy whose securities pay $D^j_s(p) = \operatorname{Del}((A^j, c^j), s, p)$;
-    - (ii) there are a consumer $i$, a security $j$ and a commodity $0k$ with $\varphi^i_j = 0$, $LV^i_{(A^j, c^j)} > 0$, $c^j_{0k} > 0$ and $CV^i_{0k} > 0$.
+    - (ii) fundamental value pricing fails and the equilibrium is not a GEI equilibrium of that economy: there are a consumer $i$, a security $j$ and a commodity $0k$ with $\varphi^i_j = 0$, $LV^i_{(A^j, c^j)} > 0$, $c^j_{0k} > 0$ and $CV^i_{0k} > 0$.
 
 ## Depends on
 

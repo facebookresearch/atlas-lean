@@ -21,10 +21,7 @@ None.
 
 ## Proof sketch
 
-A proof must:
-
-- state the conditions on $n(t)$ that it uses, at least that $n(t)$ is nondecreasing and tends to infinity, and redefine real GDP and the price index over the $n(t)$ products;
-- adapt the lower and upper bounds of [sustained growth with endogenous production networks](sustained-growth-with-endogenous-production-networks.md), and [asymptotic growth rate and the price index](asymptotic-growth-rate-and-the-price-index.md), whose bound on nominal GDP depends on the number of products.
+The source omits the proof: "Because they are minor variations on the proof of Theorem 6, the proofs of these corollaries are omitted" (Section 5.3, p. 56).
 
 ## Sources
 

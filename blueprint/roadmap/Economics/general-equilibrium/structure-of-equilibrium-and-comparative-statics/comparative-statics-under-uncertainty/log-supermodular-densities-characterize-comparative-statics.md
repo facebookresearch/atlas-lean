@@ -15,7 +15,7 @@ For a density with support independent of $\theta$, log-supermodularity in $(s, 
 
 ## Proof sketch
 
-Sufficiency rests on the preservation of log-supermodularity under integration (Ahlswede and Daykin; Karlin and Rinott): products of log-supermodular functions are log-supermodular, so $U$ is log-supermodular in $(x, \theta)$, which gives (MCS). Necessity uses test payoffs: when $X = S$, the indicators $u(x, s) = \mathbf 1_{B_\varepsilon(x)}(s)$ of small boxes around $x$ are log-supermodular, because the boxes are sublattices nondecreasing in $x$, and as $\varepsilon \to 0$ they recover $f$. A proof page needs pages for the preservation of log-supermodularity under integration and for the characterization of (MCS) by quasi-supermodularity and single crossing on which the source's Lemmas 1–4 rest.
+Sufficiency rests on the preservation of log-supermodularity under integration (Ahlswede and Daykin; Karlin and Rinott): products of log-supermodular functions are log-supermodular, so $U$ is log-supermodular in $(x, \theta)$, which gives (MCS). Necessity uses test payoffs: when $X = S$, the indicators $u(x, s) = \mathbf 1_{B_\varepsilon(x)}(s)$ of small boxes around $x$ are log-supermodular, because the boxes are sublattices nondecreasing in $x$, and as $\varepsilon \to 0$ they recover $f$.
 
 ## Sources
 

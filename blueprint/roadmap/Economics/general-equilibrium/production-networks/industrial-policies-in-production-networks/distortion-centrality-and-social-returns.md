@@ -1,18 +1,8 @@
 # Distortion centrality and social returns
 
-In a [distorted equilibrium](distorted-equilibrium.md) with every $Q_i > 0$, perturb sector $i$'s cost minimization by a subsidy $\tau_{ik}$ on input $k$: the producer faces $(1 + \chi_{ik})P_k/(1 + \tau_{ik})$ for good $k$, and all other conditions of the equilibrium are unchanged.
+In a [distorted equilibrium](distorted-equilibrium.md) with every $Q_i > 0$, add a government with public consumption $G$, financed by a lump-sum tax $T$ (so $C = WL - T$), that pays a subsidy $\tau_{ij}$ on sector $i$'s purchases of good $j$, so that the producer pays $(1 - \tau_{ij} + \chi_{ij})P_j$ per unit and the government spends $\tau_{ij}P_jM_{ij}$ (for labor: $(1 - \tau_{iL})W$ and $\tau_{iL}WL_i$), and adjusts $G$ to balance its budget with $T$ fixed. Suppose the equilibrium is differentiable in the subsidy at $0$.
 
-- *(Outside financing.)* The subsidy's cost $P_kM_{ik}\tau_{ik}/(1 + \tau_{ik})$ is financed from outside the economy. The *social marginal return* is
-
-    $$SR_{ik} = \frac{dC/d\tau_{ik}}{d\bigl(P_kM_{ik}\tau_{ik}/(1 + \tau_{ik})\bigr)/d\tau_{ik}}\Bigm|_{\tau_{ik} = 0}.$$
-
-- *(Public expenditure.)* Alternatively, a government spends $E$ financed by a lump-sum tax $T$, consumers consume $C = WL - T$, and the final good clears as $C + E = Y - {}$(the non-rebated distortion payments). The subsidy is financed by cutting $E = T - P_kM_{ik}\tau_{ik}/(1 + \tau_{ik})$ with $T$ fixed, and $SR_{ik} = -\dfrac{dC/d\tau_{ik}}{dE/d\tau_{ik}}\Bigm|_{\tau_{ik} = 0}$.
-
-Suppose the perturbed equilibrium is differentiable in $\tau_{ik}$ at $0$, and $M_{ik} > 0$.
-
-**Theorem.** In both settings, $SR_{ik} = PR_{ik}\cdot\xi_i$. More generally, for a common subsidy $\tau_i$ on a set $\Theta_i$ of inputs,
-
-$$SR_i = \xi_i\sum_{k \in \Theta_i}\sigma_{ik}/\sum_{k \in \Theta_i}\omega_{ik}.$$
+**Theorem.** The social value of policy expenditure $SV_{ij} = -\dfrac{dC/d\tau_{ij}}{dG/d\tau_{ij}}\Bigm|_{\tau = 0}$ equals $\xi_i$, for every input $j$ of sector $i$, labor included.
 
 ## Depends on
 
@@ -39,4 +29,4 @@ A proof must:
 
 ## Sources
 
-- E. Liu, "Industrial policies in production networks", *The Quarterly Journal of Economics* 134(4):1883–1948, 2019, <https://doi.org/10.1093/qje/qjz024>: Section 4.1, Definitions 4–5 and Theorem 1; Section 4.2, Definitions 6–7, Theorem 2 and Corollary 1; proofs in Appendices A.4–A.5. Locators are to the working paper draft of October 2017, whose text was read; the published numbering was not checked. Pages 18–23 and 56–58.
+- E. Liu, "Industrial policies in production networks", *The Quarterly Journal of Economics* 134(4):1883–1948, 2019, <https://doi.org/10.1093/qje/qjz024>: Section III.A, Proposition 1, p. 1899.

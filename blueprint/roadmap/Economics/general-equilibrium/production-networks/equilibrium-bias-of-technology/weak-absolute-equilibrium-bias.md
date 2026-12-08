@@ -32,7 +32,7 @@ identifies $\partial w_Z / \partial \theta_j$ with $\partial^2 F / \partial Z \p
 
 $$-[\nabla^2_{\theta Z} F]^{\top} [\nabla^2_{\theta\theta} F]^{-1} [\nabla^2_{\theta Z} F],$$
 
-which is nonnegative, and positive when $\nabla_Z \theta^* \ne 0$, because the Hessian in $\theta$ is negative semidefinite at the interior maximum (the page linked above) and, being nonsingular, negative definite. Beyond the linked page it needs pages for the first-order condition $\nabla f = 0$ at an interior local maximum of a differentiable function on an open subset of $\mathbb{R}^K$, the chain rule for a $C^1$ map composed with a curve differentiable at a point, and the symmetry of the second derivative of a $C^2$ function, which identifies the mixed partial derivatives and makes a nonsingular negative semidefinite Hessian negative definite.
+which is nonnegative, and positive when $\nabla_Z \theta^* \ne 0$, because the Hessian in $\theta$ is negative semidefinite at the interior maximum (the page linked above) and, being nonsingular, negative definite. The proof also uses the first-order condition $\nabla f = 0$ at an interior local maximum of a differentiable function on an open subset of $\mathbb{R}^K$, the chain rule for a $C^1$ map composed with a curve differentiable at a point, and the symmetry of the second derivative of a $C^2$ function, which identifies the mixed partial derivatives and makes a nonsingular negative semidefinite Hessian negative definite.
 
 ## Sources
 

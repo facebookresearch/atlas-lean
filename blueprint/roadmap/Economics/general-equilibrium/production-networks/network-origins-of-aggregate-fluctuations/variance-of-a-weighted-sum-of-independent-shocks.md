@@ -26,6 +26,8 @@ The terms split into two kinds.
 
 Summing the two kinds gives the formula. ∎
 
+In Mathlib, this follows directly from `ProbabilityTheory.IndepFun.variance_sum` and `ProbabilityTheory.variance_const_mul` (`Mathlib.Probability.Moments.Variance`).
+
 ## Depends on
 
 None.

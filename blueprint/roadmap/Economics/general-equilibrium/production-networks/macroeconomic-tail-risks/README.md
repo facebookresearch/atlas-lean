@@ -4,7 +4,7 @@ A multisector economy exhibits macroeconomic tail risks when large declines of a
 
 ## Idea
 
-The definitions above compare tail probabilities of aggregate output with those of a normal variable of the same standard deviation, so the measure is not driven by volatility. Aggregate output is a Domar-weighted sum of independent sectoral shocks. With normal shocks there are never tail risks; with exponential or super-exponential tails, tail risks arise exactly when sectoral dominance, the largest Domar weight relative to their spread, grows without bound. Heterogeneous Domar weights can then mimic heavy-tailed shocks. Denser input-output linkages, holding Domar weights fixed, make sectors fall together in large downturns.
+The definitions above compare tail probabilities of aggregate output with those of a normal variable of the same standard deviation, so the measure is not driven by volatility. Aggregate output is a Domar-weighted sum of independent sectoral shocks. With normal shocks there are never tail risks; with exponential tails, tail risks arise exactly when sectoral dominance, the largest Domar weight relative to their spread, grows without bound, and with super-exponential tails bounded dominance rules them out while fast enough growth of dominance creates them.
 
 ## Statements
 

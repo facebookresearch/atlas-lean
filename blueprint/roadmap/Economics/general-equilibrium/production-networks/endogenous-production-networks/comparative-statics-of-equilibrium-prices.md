@@ -25,7 +25,9 @@ Let $\kappa$ and $\kappa'$ be their [price operators](fixed-points-of-the-price-
 
     a contradiction. Hence $\nu \ge 1$, that is, $P^{**} \le P^*$. ∎
 
-Strict subhomogeneity holds, for instance, for [Cobb–Douglas economies](price-operator-of-a-cobb-douglas-economy.md), and under the hypotheses of part 2 of [uniqueness of the positive fixed point](uniqueness-of-the-positive-fixed-point-of-the-price-operator.md). The source compares the two price vectors by iterating $\kappa'$ from $P^*$ and using the uniqueness of equilibrium prices.
+Strict subhomogeneity holds, for instance, under the hypotheses of part 2 of [uniqueness of the positive fixed point](uniqueness-of-the-positive-fixed-point-of-the-price-operator.md). The source compares the two price vectors by iterating $\kappa'$ from $P^*$ and using the uniqueness of equilibrium prices.
+
+The page assumes that $\kappa'$ is strictly subhomogeneous. The source's Theorem 4 assumes only its Assumptions 1 and 2.
 
 ## Depends on
 

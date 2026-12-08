@@ -4,7 +4,7 @@ Near an efficient economy, sectoral productivity shocks move aggregate TFP by th
 
 ## Idea
 
-Markups and taxes whose proceeds are rebated act as wedges between prices and marginal products; those whose proceeds are wasted act like productivity losses. Aggregating to a representative-firm economy yields an efficiency wedge and a labor wedge. In Cobb–Douglas economies both responses are given by the influence vector, and the exact elasticity of the labor wedge to a sector's distortion is the product of that sector's supply and demand bottleneck measures.
+Markups and taxes whose proceeds are rebated act as wedges between prices and marginal products; those whose proceeds are wasted act like productivity losses. Aggregating to a representative-firm economy yields an efficiency wedge and a labor wedge. In Cobb–Douglas economies both responses are given by the influence vector, and the exact elasticity of the labor wedge to a sector's distortion is the product of that sector's supply and demand bottleneck measures, divided by the labor wedge and by the sector's distortion.
 
 ## Statements
 

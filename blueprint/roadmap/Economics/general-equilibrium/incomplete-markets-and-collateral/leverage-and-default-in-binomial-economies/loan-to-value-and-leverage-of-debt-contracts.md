@@ -25,7 +25,7 @@ Let $\varphi^h \in \mathbb{R}^J$ be the contract trades of investors $h \in H$, 
 
     $$\mathrm{DLTV}_h = \frac{\sum_{j \in J} \max\{0, \varphi^h_j\}\, \pi_j}{y^h\, p}.$$
 
-When the trades and holdings belong to a collateral equilibrium, the collateral constraint $\sigma^h \le y^h$ gives $\mathrm{LTV}_h \ge \mathrm{DLTV}_h$. Market clearing gives $\sum_h y^h = \sum_h y^h_{0*}$, so $\sigma \le \sum_h y^h_{0*}$ and $\mathrm{LTV}_Y \ge \mathrm{DLTV}_Y$. Both inequalities use $\pi \ge 0$, which holds for equilibrium prices.
+The source displays $\mathrm{LTV}_Y \ge \mathrm{DLTV}_Y$ in equation (4) and $\mathrm{LTV}_h \ge \mathrm{DLTV}_h$ in equation (5).
 
 The source divides $\mathrm{DLTV}_Y$ by the total endowment of the asset and $\mathrm{DLTV}_h$ by investor $h$'s own holding $y^h$. This page keeps both denominators as printed.
 

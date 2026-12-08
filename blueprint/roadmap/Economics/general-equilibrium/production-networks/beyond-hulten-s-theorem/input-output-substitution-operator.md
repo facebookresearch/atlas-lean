@@ -8,11 +8,9 @@ and it is symmetric in $x, y$.
 
 The *input-output substitution operator* of producer $k$ maps two vectors $u, v$ indexed by producers and factors to
 
-$$\Phi_k(u, v) = \sum_{x \ne y} \Omega_{kx}\, \Omega_{ky}\, \bigl(\theta_k(x, y) - 1\bigr)\, u_x\, v_y.$$
+$$\Phi_k(u, v) = \frac12 \sum_{x, y} \Omega_{kx}\, \Omega_{ky}\, \bigl(\theta_k(x, y) - 1\bigr)(u_x - u_y)(v_x - v_y),$$
 
-The source also writes it as
-
-$$\frac12 E_{\Omega^{(k)}}\bigl((\theta_k(x,y) - 1)(u_x - u_y)(v_x - v_y)\bigr).$$
+the difference form of the source's equation (19).
 
 When producer $k$ has a CES technology with elasticity $\theta_k$, it states that $\Phi_k(u, v) = (\theta_k - 1)\operatorname{Cov}_{\Omega^{(k)}}(u, v)$.
 

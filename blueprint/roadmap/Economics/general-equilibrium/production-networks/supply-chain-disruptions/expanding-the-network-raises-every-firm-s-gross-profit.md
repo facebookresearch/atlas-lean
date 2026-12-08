@@ -1,14 +1,13 @@
 # Expanding the network raises every firm's gross profit
 
-In the [supply-chain economy](supply-chain-economy-and-exogenous-network-equilibrium.md), suppose aggregate productivity is supermodular at the extensive margin, as defined in [aggregate productivity and endogenous network equilibrium](aggregate-productivity-and-endogenous-network-equilibrium.md). Let $G_1 \subseteq G_2$ be feasible networks in which every pair has positive total bargaining power, and let $\pi_i(G)$ be the gross profits given by [bargaining profits in an exogenous network](bargaining-profits-in-an-exogenous-network.md).
+In the [supply-chain economy](supply-chain-economy-and-exogenous-network-equilibrium.md), suppose aggregate productivity is supermodular at the extensive margin, as defined in [aggregate productivity and endogenous network equilibrium](aggregate-productivity-and-endogenous-network-equilibrium.md). Let $G_1 \subseteq G_2$ be feasible networks and suppose every firm's bargaining power is positive, and let $\pi_i(G)$ be the gross profits given by [bargaining profits in an exogenous network](bargaining-profits-in-an-exogenous-network.md).
 
 **Theorem.** $\pi_i(G_2) \ge \pi_i(G_1)$ for every firm $i$.
 
 **Proof.**
 
 - *Monotonicity of $A$.* If $G \subseteq G'$ then $A(G) \le A(G')$, because a planner restricted to $G'$ can replicate every allocation available under $G$.
-- *Zero bargaining power.* If $\theta_i = 0$, every partner of $i$ in $G_1$ or $G_2$ has positive bargaining power, so [firms without bargaining power earn zero gross profit](firms-without-bargaining-power-earn-zero-gross-profit.md) gives $\pi_i(G_2) = \pi_i(G_1) = 0$.
-- *Reduction.* If $\theta_i > 0$, fix $T \subseteq N\setminus\{i\}$. By part 3 of [bargaining profits in an exogenous network](bargaining-profits-in-an-exogenous-network.md), $\psi_i(T)$ is well defined and nonnegative, so, since $L > 0$, it suffices to show
+- *Reduction.* Fix $T \subseteq N\setminus\{i\}$. By part 3 of [bargaining profits in an exogenous network](bargaining-profits-in-an-exogenous-network.md), $\psi_i(T)$ is well defined and nonnegative, so, since $L > 0$, it suffices to show
 
     $$A(G_2|_{T\cup\{i\}}) - A(G_2|_T) \ge A(G_1|_{T\cup\{i\}}) - A(G_1|_T).$$
 
@@ -35,7 +34,6 @@ Combining the two inequalities gives the reduced claim. ∎
 ## Proof depends on
 
 - [Bargaining profits in an exogenous network](bargaining-profits-in-an-exogenous-network.md)
-- [Firms without bargaining power earn zero gross profit](firms-without-bargaining-power-earn-zero-gross-profit.md)
 
 ## Sources
 

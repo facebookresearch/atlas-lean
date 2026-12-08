@@ -20,7 +20,7 @@ In the setting of [bargaining profits in an exogenous network](bargaining-profit
 A proof must:
 
 - for part 1, apply intensive-margin supermodularity to each marginal contribution $A(G|_{T\cup\{k\}}) - A(G|_T)$ in the profit formula of [bargaining profits in an exogenous network](bargaining-profits-in-an-exogenous-network.md), with $G|_T \subseteq G|_{T\cup\{k\}}$, and use $\psi_k(T) \ge 0$;
-- for part 2, differentiate $\theta_k\psi_k(T)$ in $\theta_i$ and sign the resulting combination of marginal contributions using extensive-margin supermodularity, as in the source's proof in the Online Appendix, which is not in the bank. In the two-supplier example of the source, the profit formula reduces to
+- for part 2, differentiate $\theta_k\psi_k(T)$ in $\theta_i$ and sign the resulting combination of marginal contributions using extensive-margin supermodularity, as in the source's proof of Theorem 5 in its appendix. In the two-supplier example of the source, the profit formula reduces to
 
     $$\pi_1 = \frac{\theta_1}{\theta_0 + \theta_1}(A(01) - A(\emptyset))L + \frac{\theta_1}{\theta_0 + \theta_1 + \theta_2}(A(01, 02) - A(01) - A(02) + A(\emptyset))L,$$
 

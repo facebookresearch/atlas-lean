@@ -4,7 +4,7 @@ In an economy whose sectors face input distortions and are linked by input-outpu
 
 ## Idea
 
-Distortions drive production elasticities above expenditure shares. Influence, the response of consumption to a sector's productivity, then differs from sales. The social return to a sector's input spending is its private return times its distortion centrality. Centrality satisfies a backward recursion through the input-output demand matrix, so sectors that supply distorted sectors, which supply other distorted sectors, rank highest; in monotone hierarchies, upstream sectors rank first.
+Distortions drive production elasticities above expenditure shares. Influence, the response of consumption to a sector's productivity, then differs from sales. The social value of a dollar of subsidy to any of a sector's inputs is its distortion centrality. Centrality satisfies a backward recursion through the input-output demand matrix, so sectors that supply distorted sectors, which supply other distorted sectors, rank highest; in hierarchical networks, upstream sectors rank first.
 
 ## Statements
 
@@ -13,11 +13,11 @@ Distortions drive production elasticities above expenditure shares. Influence, t
 - [Production elasticities in a distorted equilibrium](production-elasticities-in-a-distorted-equilibrium.md)
 - [Sales in a distorted equilibrium](sales-in-a-distorted-equilibrium.md)
 - [Influence and sectoral shocks in a distorted equilibrium](influence-and-sectoral-shocks-in-a-distorted-equilibrium.md)
-- [Working capital and sales subsidies](working-capital-and-sales-subsidies.md)
+- [Sales subsidies](working-capital-and-sales-subsidies.md)
 - [Microfoundations of distorted equilibria](microfoundations-of-distorted-equilibria.md)
 - [Distortion centrality accumulates upstream](distortion-centrality-accumulates-upstream.md)
 - [Distortion centrality in a vertical economy](distortion-centrality-in-a-vertical-economy.md)
-- [Upstream sectors in monotone hierarchies](upstream-sectors-in-monotone-hierarchies.md)
+- [Upstream sectors in hierarchical networks](upstream-sectors-in-monotone-hierarchies.md)
 
 ## Sources
 

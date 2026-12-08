@@ -4,11 +4,11 @@ As in [interconnections and tail comovements](interconnections-and-tail-comoveme
 
 **Theorem.**
 
-1. *(Spreading the diagonal.)* Let $A$ be an input-output matrix and $0 \le \rho \le \mu\min_ia_{ii}$, with $\rho < 1$. Define
+1. *(Spreading the diagonal.)* Of two economies with identical Domar weights, let the first have input-output matrix $A$ and the second the matrix $A'$ below, and let $0 \le \rho \le \mu\min_ia_{ii}$, with $\rho < 1$. Define
 
     $$a'_{ij} = \frac{1}{1-\rho}\Bigl(a_{ij} + \frac{\rho(1-\mu)}{n\mu} - \frac{\rho}{\mu}\mathbf 1_{\{i=j\}}\Bigr).$$
 
-    Then $A'$ is an input-output matrix, $\mathcal L' = B\mathcal L$ with $b_{ij} = \rho/n + (1-\rho)\mathbf 1_{\{i=j\}}$, and the two economies have the same Domar weights when $\beta$ is uniform, $\beta_i = 1/n$.
+    Then $A'$ is an input-output matrix, $\mathcal L' = B\mathcal L$ with $b_{ij} = \rho/n + (1-\rho)\mathbf 1_{\{i=j\}}$, so the second economy is more interconnected.
 
 2. *(No linkages.)* If $A = I$, so that each sector uses only its own good, then $\mathcal L = (1-\mu)^{-1}I$ and $v_i = \beta_i/(1-\mu)$. Every economy with the same $\mu$ and the same Domar weights is at least as interconnected, with $B = (1-\mu)\mathcal L'$.
 
@@ -40,7 +40,6 @@ As in [interconnections and tail comovements](interconnections-and-tail-comoveme
 
     ∎
 
-The source states part 1 for any $\beta$ with identical Domar weights; this page states the Domar-weight claim for uniform $\beta$, the case the computation covers.
 
 ## Depends on
 

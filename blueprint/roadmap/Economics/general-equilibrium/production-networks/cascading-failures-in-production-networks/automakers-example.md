@@ -32,4 +32,4 @@ A proof must:
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.4.1 (example inspired by the automakers, Figure 4, read from the rendered page), Proposition 5.4, and Appendix C, Proposition C.1 with its proof. Locators are to the working-paper version, whose numbering differs from the published article. Pages 22 and 50–52.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.4.1 (example inspired by the automakers, Figure 4, read from the rendered page), Proposition 5.4, and Appendix C, Proposition C.1 with its proof. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Pages 22 and 50–52.

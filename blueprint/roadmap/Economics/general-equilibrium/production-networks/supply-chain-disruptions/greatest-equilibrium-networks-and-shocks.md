@@ -8,7 +8,7 @@ In the [supply-chain economy](supply-chain-economy-and-exogenous-network-equilib
 2. In the greatest equilibrium, any increase in a fixed cost $c_{ij}$ or $s_{ij}$ weakly shrinks the set of equilibrium links, and weakly decreases every firm's net profit and aggregate output.
 3. If aggregate productivity is also supermodular at the intensive margin, the same holds in the greatest equilibrium for any decrease in a productivity vector $A_i(I_i)$.
 4. There is a greatest efficient production network $G^{\mathrm{eff}}$, and the greatest equilibrium network $G^*$ satisfies $G^* \subseteq G^{\mathrm{eff}}$.
-5. Efficient aggregate output $Y^{\mathrm{eff}}$ is continuous in productivities and fixed costs.
+5. If aggregate productivity is also supermodular at the intensive margin, efficient aggregate output $Y^{\mathrm{eff}}$ is continuous in productivities and fixed costs.
 
 ## Depends on
 
@@ -27,7 +27,6 @@ A proof must:
 - for part 4, show that the planner's objective $A(G)L - \sum_{ij \in G}(c_{ij} + s_{ij})$ is supermodular in $G$, so the efficient networks form a lattice. Compare first-order link incentives: each firm captures only part of a link's contribution while bearing its full cost (hold-up), so equilibrium links are efficient links;
 - for part 5, use that $Y^{\mathrm{eff}}$ is a maximum over finitely many networks of functions continuous in the parameters.
 
-The source's Theorem 10(b), that equilibrium output generically changes discontinuously whenever the equilibrium network changes, needs a precise genericity notion and is held in the inventory.
 
 ## Sources
 

@@ -14,7 +14,7 @@ $$\bigl((q, p, \pi), (z^h, c^h, \bar y^h, \bar\varphi^h)_{h \in H}\bigr)$$
 
 is a collateral equilibrium, with the same prices, production and consumption, in which only max min contracts are traded.
 
-The source proves this by reduction to the two-state case, one state, one asset and one ray of promises at a time. This page states the theorem only. Its proof is not yet written out.
+The source proves this by reduction to the two-state case, one state, one asset and one ray of promises at a time. This page states the theorem only.
 
 ## Depends on
 

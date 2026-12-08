@@ -31,8 +31,8 @@ A proof must:
     $$P_c^{1-\sigma} = \sum_k \beta_k\, p_k^{1-\sigma} = \sum_k\tilde\beta_k\alpha_k z_k^{\sigma-1};$$
 
 - use zero profits, so that nominal income is the wage bill $w = 1$, to get $C = 1/P_c$;
-- check that the economy with $(\tilde\beta, 0)$ gives the same expression. The CES unit-cost formula must be derived inline, for instance by Hölder's inequality with exponents $\sigma$ and $\sigma/(\sigma - 1)$ or by a Lagrangian; no page in the reviewed prefix states it.
+- check that the economy with $(\tilde\beta, 0)$ gives the same expression. The CES unit-cost formula must be derived inline, for instance by Hölder's inequality with exponents $\sigma$ and $\sigma/(\sigma - 1)$ or by a Lagrangian.
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 4, Theorem 4.1. Locators are to the working-paper version, whose numbering differs from the published article. Page 14.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 4, Theorem 4.1. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Page 14.

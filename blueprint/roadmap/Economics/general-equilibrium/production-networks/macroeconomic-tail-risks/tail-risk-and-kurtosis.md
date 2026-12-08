@@ -4,7 +4,7 @@ Let $\sigma > 0$ and $p \in (0, 1]$. Let $y$ have the mixture distribution which
 
 **Theorem.**
 
-1. $\kappa_y = (1-p)\kappa_{\mathrm{uni}} + p\,\kappa_{\exp}$, where $\kappa_{\mathrm{uni}} = -6/5$ and $\kappa_{\exp} = 3$. In particular $\kappa_y < 0$ for $p < 2/7$.
+1. $\kappa_y = (1-p)\kappa_{\mathrm{uni}} + p\,\kappa_{\exp}$, where $\kappa_{\mathrm{uni}} = -6/5$ and $\kappa_{\exp} = 3$. In particular $\kappa_y < 0$ for all small enough $p$.
 2. For every $p \in (0, 1]$, $y$ exhibits [tail risks](../../../../Probability/infinite-divisibility-regular-variation/normal-tail-comparisons/tail-ratio-and-tail-risk.md): $\log\Pr(y < -\tau\sigma)/\log\Phi(-\tau) \to 0$.
 
 **Proof.**
@@ -13,7 +13,7 @@ Let $\sigma > 0$ and $p \in (0, 1]$. Let $y$ have the mixture distribution which
     - The uniform law on $[-\sqrt3\sigma, \sqrt3\sigma]$ has fourth moment $9\sigma^4/5$, so excess kurtosis $-6/5$.
     - The Laplace law with scale $b = \sigma/\sqrt2$ has fourth moment $24b^4 = 6\sigma^4$, so excess kurtosis $3$.
 
-    Then $\kappa_y < 0$ if and only if $3p < \frac65(1-p)$, that is, $p < 2/7$.
+
 
 2. For $\tau > \sqrt3$, the uniform component puts no mass below $-\tau\sigma$. So
 
@@ -23,6 +23,7 @@ Let $\sigma > 0$ and $p \in (0, 1]$. Let $y$ have the mixture distribution which
 
 ## Depends on
 
+- [Laplace distribution](../../../../Probability/distributions/continuous/laplace-distribution/laplace-measure.md)
 - [Tail ratio and tail risk of a random variable](../../../../Probability/infinite-divisibility-regular-variation/normal-tail-comparisons/tail-ratio-and-tail-risk.md)
 
 ## Proof depends on

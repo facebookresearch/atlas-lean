@@ -39,7 +39,6 @@ $$\sum_m b_m \tilde\Psi_{mk}\Psi_{ml} = \tilde\Psi_{hk}\Psi_{hl} = \tilde\lambda
 
 which gives the stated right side. Multiplying out the bracket of the source's form gives the same expression: the terms $\pm\lambda_l\delta_{lk}$ cancel. ∎
 
-Without the single-final-good assumption, the same computation leaves $\sum_m b_m \tilde\Psi_{mk}\Psi_{ml}$ in place of $\tilde\lambda_k\lambda_l$. The two differ by the covariance of $\tilde\Psi_{(k)}$ and $\Psi_{(l)}$ under $b$.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Supply network with specific sourcing
 
-There is a finite set $I$ of products, and each product $i$ has a continuum $V_i = \{i\} \times [0, 1]$ of varieties.
+There is a finite set $I$ of products, and each product $i$ has a continuum $V_i = \{i\} \times [0, 1/|I|]$ of varieties, so that the total mass of varieties is $1$.
 
 - *Inputs and depths.* Product $i$ requires the inputs $I(i) \subseteq I$. Each variety $v$ has a depth $d(v) \in \mathbb{Z}_{\ge0}$, and depths are distributed according to a probability measure $\mu$ on $\mathbb{Z}_{\ge0}$.
 - *Potential suppliers.* A variety $v \in V_i$ with $d(v) > 0$ has, for each $j \in I(i)$, a finite set $PS_j(v)$ of potential suppliers. These are distinct varieties of $j$ of depth $d(v) - 1$, drawn uniformly and independently.
@@ -9,7 +9,7 @@ There is a finite set $I$ of products, and each product $i$ has a continuum $V_i
 
 A variety is *functional* if it can produce positive output. Depth-$0$ varieties are always functional, and a variety of depth $d > 0$ is functional if and only if, for each required input $j$, some actual supplier in $S_j(v)$ is functional. The *reliability* is $\rho(x, \mu) = \sum_d\mu(d)\tilde\rho(x, d)$, where $\tilde\rho(x, d)$ is the probability that a variety of depth $d$ is functional.
 
-*Production and preferences.* Variety $v$ is produced with Cobb–Douglas constant-returns technology from labor and, for each required input, a perfect-substitute aggregate of its actual suppliers' goods. One unit of labor is supplied inelastically. The household's consumption is $C = \kappa\bigl(\int_V q_v^{\eta_C}\,dv\bigr)^{1/\eta_C}$ with $\frac12 < \eta_C < 1$ and $\kappa > 0$, and equilibrium is competitive, with monopolistic pricing of consumption goods.
+Gross output at reliability $r$ is $h(r)$ for a strictly increasing, concave $h : [0,1] \to \mathbb{R}$ with bounded continuous derivative and $h(0) = 0$, and at a symmetric outcome with reliability $r$ a functional firm earns gross profit $g(r)$ for a decreasing, continuously differentiable $g : [0,1] \to \mathbb{R}_{\ge0}$ (the source's Properties A and C).
 
 ## Depends on
 

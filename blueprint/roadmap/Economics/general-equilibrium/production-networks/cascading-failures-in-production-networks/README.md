@@ -24,10 +24,8 @@ Love of variety and markups make the effective input-output weights depend on th
 - [Exit centrality in the horizontal economy with general substitution](exit-centrality-in-the-horizontal-economy-with-general-substitution.md)
 - [Labor shares summarize the network under Cobb–Douglas](labor-shares-summarize-the-network-under-cobb-douglas.md)
 - [Labor productivity shocks with entry](labor-productivity-shocks-with-entry.md)
-- [Local amplification without entry](local-amplification-without-entry.md)
-- [Friends, enemies and frenemies](friends-enemies-and-frenemies.md)
 - [Variable markup functions](variable-markup-functions.md)
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Sections 2–5 and Appendices A–E, located in the working-paper version, whose numbering differs from the published article; and the published Supplementary Material, Appendix C.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Sections 2–5 and Appendices A–E, the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ., whose numbering differs from the published article; and the published Supplementary Material, Appendix C.

@@ -1,23 +1,20 @@
 # Bargaining profits in an exogenous network
 
-In the [supply-chain economy](supply-chain-economy-and-exogenous-network-equilibrium.md), with aggregate productivity $A$ and feasibility as in [aggregate productivity and endogenous network equilibrium](aggregate-productivity-and-endogenous-network-equilibrium.md), let $G$ be a feasible production network in which every pair $ij \in G$ has positive total bargaining power, $\theta_i + \theta_j > 0$.
+In the [supply-chain economy](supply-chain-economy-and-exogenous-network-equilibrium.md), with aggregate productivity $A$ and feasibility as in [aggregate productivity and endogenous network equilibrium](aggregate-productivity-and-endogenous-network-equilibrium.md), let $G$ be a feasible production network and suppose every firm's bargaining power is positive, $\theta_k > 0$ for all $k \in N$.
 
-For a firm $i$ with $\theta_i > 0$ and $T \subseteq N\setminus\{i\}$, every $R \supseteq T\cup\{i\}$ has $\sum_{k \in R}\theta_k \ge \theta_i > 0$, so the weight
+For $i \in N$ and $T \subseteq N\setminus\{i\}$ let
 
-$$\psi_i(T) = \sum_{R \supseteq T\cup\{i\}}\frac{(-1)^{|R|-|T|+1}}{\sum_{k \in R}\theta_k}$$
-
-is well defined.
+$$\psi_i(T) = \sum_{R \supseteq T\cup\{i\}}\frac{(-1)^{|R|-|T|+1}}{\sum_{k \in R}\theta_k}.$$
 
 **Theorem.**
 
 1. There is an exogenous network equilibrium in which every pair in $G$ reaches agreement, and its prices and quantities are generically unique.
 2. All input producers price at marginal cost.
-3. If $\theta_i > 0$, then $\psi_i(T) \ge 0$ for every $T \subseteq N\setminus\{i\}$, and firm $i$'s equilibrium gross profit is
+3. $\psi_i(T) \ge 0$ for every $T \subseteq N\setminus\{i\}$, and firm $i$'s equilibrium gross profit is
 
     $$\pi_i(G) = \theta_i\sum_{T \subseteq N\setminus\{i\}}\psi_i(T)\bigl[A(G|_{T\cup\{i\}}) - A(G|_T)\bigr]L.$$
 
-4. If $\theta_i = 0$, then $\pi_i(G) = 0$, by [firms without bargaining power earn zero gross profit](firms-without-bargaining-power-earn-zero-gross-profit.md), since every partner of $i$ in $G$ has positive bargaining power.
-5. The equilibrium allocation is efficient for the network $G$.
+4. The equilibrium allocation is efficient for the network $G$.
 
 ## Depends on
 
@@ -26,7 +23,7 @@ is well defined.
 
 ## Proof depends on
 
-- [Firms without bargaining power earn zero gross profit](firms-without-bargaining-power-earn-zero-gross-profit.md)
+None.
 
 ## Proof sketch
 
@@ -41,7 +38,7 @@ A proof must:
 
     with the sign matched by $(-1)^{|R|-|T|+1} = (-1)^{|R\setminus S|}$;
 
-- deduce part 5 from marginal-cost pricing and the first welfare theorem.
+- deduce part 4 from marginal-cost pricing and the first welfare theorem.
 
 ## Sources
 

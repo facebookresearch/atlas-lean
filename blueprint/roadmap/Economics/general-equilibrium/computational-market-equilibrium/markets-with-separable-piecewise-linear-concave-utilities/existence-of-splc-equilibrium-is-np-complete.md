@@ -18,7 +18,7 @@ The source also proves the hardness for $\epsilon$-approximate equilibria with $
 
 ## Proof sketch
 
-Membership in NP comes from [rational equilibria of polynomial bit size](splc-equilibria-can-be-chosen-rational.md), which can be checked in polynomial time with the flow characterization of equilibrium. Hardness is a reduction from exact cover by 3-sets: well-chosen segments make each agent buy a segment wholly or not at all according to how prices compare, so that equilibria encode exact covers. A proof page needs the source's market gadgets and the correctness of the reduction, which the source proves in Section 5, and a page for the polynomial-time check of a candidate equilibrium through the maximum flow of its network.
+Membership in NP comes from [rational equilibria of polynomial bit size](splc-equilibria-can-be-chosen-rational.md), which can be checked in polynomial time with the flow characterization of equilibrium. Hardness is a reduction from exact cover by 3-sets: well-chosen segments make each agent buy a segment wholly or not at all according to how prices compare, so that equilibria encode exact covers.
 
 ## Sources
 

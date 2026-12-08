@@ -4,7 +4,7 @@ A *CES economy in standard form* has:
 
 - $N + 1$ reproducible producers, indexed $0, 1, \dots, N$, where producer $0$ is final demand;
 - $F$ factors, indexed $N+1, \dots, N+F$;
-- input-output parameters $\omega = (\omega_{ij})$ with $\omega_{ij} \in [0, 1]$ and $\sum_{j=1}^{N+F} \omega_{ij} = 1$ for $0 \le i \le N$, with $\omega_{fj} = 0$ for factors $f$ and $\omega_{i0} = 0$ for every $i$;
+- input-output parameters $\omega = (\omega_{ij})$ with $\omega_{ij} \in [0, 1]$ and $\sum_{j=1}^{N+F} \omega_{ij} = 1$ for $0 \le i \le N$, with $\omega_{fj} = 0$ and $\omega_{0f} = 0$ for factors $f$ (final demand buys no factor directly), and $\omega_{i0} = 0$ for every $i$;
 - elasticities of substitution $\theta_i > 0$ for $0 \le i \le N$, with $\theta_i \ne 1$ (the Cobb–Douglas case is the limit $\theta_i \to 1$);
 - normalizing constants $\bar y_i$ and $\bar x_{ij}$ for outputs and input quantities.
 

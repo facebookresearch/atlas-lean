@@ -4,7 +4,7 @@ Consider a sequence of $n$-industry [economies with endogenous choice of supplie
 
 - every industry has a [Cobb–Douglas technology](../endogenous-production-networks/cobb-douglas-technology-with-hicks-neutral-productivity.md), with exponents from a fixed array $(\alpha_{ij})$, and preferences of the Cobb–Douglas form of Assumption 2′;
 - log productivities follow Assumption 4′ of [supplier choice probabilities with Gumbel productivity shocks](supplier-choice-probabilities-with-gumbel-productivity-shocks.md), with constants $b_j$ and independent Gumbel draws;
-- the exponents satisfy Assumption 5′ of [indegree and outdegree bounds](indegree-and-outdegree-bounds-in-large-production-networks.md), with average exogenous outdegrees $\bar\alpha_j$.
+- the exponents satisfy the source's Assumption 5′: there is $\theta < 1$ with $\sum_j\alpha_{ij} \le \theta$ for every $i$; for every $\epsilon > 0$ there is $T$ with $\sum_{j \ge T}\alpha_{ij} \le \epsilon$ for every $i$; and the average exogenous outdegrees $\bar\alpha_j$ of [indegree and outdegree bounds](indegree-and-outdegree-bounds-in-large-production-networks.md) exist.
 
 Let $O_j(n)$ be the normalized outdegrees of the equilibrium networks.
 
@@ -12,7 +12,6 @@ Let $O_j(n)$ be the normalized outdegrees of the equilibrium networks.
 
 $$\liminf_{n \to \infty} O_j(n) \ge \bar\alpha_j\, \frac{e^{b_j}}{1 + e^{b_j}} \quad \text{for every } j.$$
 
-Neither $\limsup_n O(n)$ nor $\liminf_n O(n)$ is a constant sequence: their entries are not all equal.
 
 The source compares the outdegree of $j$ with its expectation given equilibrium prices, using the independent choices of [supplier choice probabilities with Gumbel productivity shocks](supplier-choice-probabilities-with-gumbel-productivity-shocks.md), a Chernoff bound and the Borel–Cantelli lemma. It then bounds the prices through the growth analysis.
 

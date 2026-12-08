@@ -10,7 +10,7 @@ Consequently, at the steady state,
 
 $$\frac{\partial^2 \log Y}{\partial \log A_g\, \partial \log A_f} = \Bigl(1 - \frac{1}{\theta}\Bigr)\, \Lambda_f \bigl(\mathbf 1(g = f) - \Lambda_g\bigr).$$
 
-The second statement follows from the first by the [log curvature of a CES aggregate of productivities](log-curvature-of-a-ces-aggregate-of-productivities.md), with $\eta = (\theta - 1)/\theta$, since $\sum_f \Lambda_f = 1$.
+The second statement follows from the first by differentiating the log-CES expression twice (with $\eta = (\theta - 1)/\theta$), since $\sum_f \Lambda_f = 1$.
 
 ## Depends on
 
@@ -18,7 +18,6 @@ The second statement follows from the first by the [log curvature of a CES aggre
 
 ## Proof depends on
 
-- [Log curvature of a CES aggregate of productivities](log-curvature-of-a-ces-aggregate-of-productivities.md)
 
 ## Proof sketch
 

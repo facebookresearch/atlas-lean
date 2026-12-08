@@ -1,6 +1,6 @@
 # Unique efficient equilibrium network
 
-In the [technique choice under uncertainty and equilibrium](technique-choice-under-uncertainty-and-equilibrium.md), let
+In the [technique choice under uncertainty and equilibrium](technique-choice-under-uncertainty-and-equilibrium.md), write $a_i = \log A_i$, $a(\alpha) = (a_1(\alpha_1), \dots, a_n(\alpha_n))$ and $\mathcal L(\alpha) = (I - \alpha)^{-1}$, and let
 
 $$\bar a(\omega) = \max\{\omega^{\top}a(\alpha) : \alpha \in \mathcal A,\ \beta^{\top}(I - \alpha)^{-1} = \omega^{\top}\},$$
 

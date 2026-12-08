@@ -9,7 +9,7 @@ Equilibrium log prices are the unique fixed point of a contracting log price ope
 ## Statements
 
 - [Discontinuous network effects](discontinuous-network-effects.md)
-- [Quantities in a symmetric two-industry economy](quantities-in-a-symmetric-two-industry-economy.md)
+- [Symmetric two-industry economy](quantities-in-a-symmetric-two-industry-economy.md)
 - [Distortions and inefficient technology choice](distortions-and-inefficient-technology-choice.md)
 - [Discontinuous GDP in a two-industry economy](discontinuous-gdp-in-a-two-industry-economy.md)
 

@@ -3,7 +3,7 @@
 For a sequence of economies with tail ratios $R_n$, as in [macroeconomic tail risk of a multisector economy](macroeconomic-tail-risk-of-a-multisector-economy.md), and a sequence $\tau_n \to \infty$, the sequence *exhibits macroeconomic tail risks with respect to $(\tau_n)$* if $R_n(\tau_n) \to 0$. Given two sequences with tail ratios $R_n$ and $\bar R_n$:
 
 - $R_n$ exhibits *weakly more* macroeconomic tail risks than $\bar R_n$ if, for every $\tau_n \to \infty$, $\bar R_n(\tau_n) \to 0$ implies $R_n(\tau_n) \to 0$;
-- it exhibits *strictly more* if, in addition, some $\tau^*_n \to \infty$ has $R_n(\tau^*_n) \to 0$ while $\bar R_n(\tau^*_n)$ does not tend to $0$.
+- it exhibits *strictly more* if, in addition, some $\tau^*_n \to \infty$ has $R_n(\tau^*_n) \to 0$ while $\lim_n \bar R_n(\tau^*_n) > 0$.
 
 Let $\delta_n$ be the sectoral dominance of [sectoral dominance and exponential tails](sectoral-dominance-and-exponential-tails.md).
 

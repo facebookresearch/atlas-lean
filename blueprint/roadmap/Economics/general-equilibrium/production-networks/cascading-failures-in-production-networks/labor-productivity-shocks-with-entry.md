@@ -6,11 +6,11 @@ Under the hypotheses of [equilibrium cascades and exit centrality](equilibrium-c
 
 1. The equilibrium response of the masses of firms to a labor productivity shock in industry $k$ is
 
-    $$\frac{d\log M}{dz_k} = (I - \Lambda)^{-1}\Bigl(\mathbf 1\,\frac{d(P_c^{\sigma}C)/dz_k}{P_c^{\sigma}C} + \operatorname{diag}(\tilde\alpha)^{-1}\Psi^d e_k\Bigr).$$
+$$\frac{d\log M}{d\log z_k} = (I - \Lambda)^{-1}\Bigl((\sigma - 1)\operatorname{diag}(\tilde\alpha)^{-1}\Psi^d\alpha_k e_k - (\sigma - 1)\,\mathbf 1\,\frac{d\log C}{d\log z_k}\Bigr)$$
 
 2. With free entry, relative output effects of shocks to labor intensities are
 
-    $$\frac{\partial\log C/\partial\log\alpha_k}{\partial\log C/\partial\log\alpha_j} = \frac{g^{\top}(\operatorname{diag}(\tilde\alpha)^{-1} + I)\Psi^d e_k}{g^{\top}(\operatorname{diag}(\tilde\alpha)^{-1} + I)\Psi^d e_j}.$$
+$$\frac{\partial\log C/\partial\log\alpha_k}{\partial\log C/\partial\log\alpha_j} = \frac{\bigl(\beta^{\top}\Psi_2(I - \Lambda)^{-1}\operatorname{diag}(\tilde\alpha)^{-1} + \beta^{\top}\bigr)\Psi^d\alpha_k e_k}{\bigl(\beta^{\top}\Psi_2(I - \Lambda)^{-1}\operatorname{diag}(\tilde\alpha)^{-1} + \beta^{\top}\bigr)\Psi^d\alpha_j e_j}$$
 
 ## Depends on
 
@@ -26,4 +26,4 @@ A proof must differentiate the free-entry conditions in $z_k$. Unlike a fixed-co
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Appendix D (labor productivity shocks and the extensive margin), Propositions D.1 and D.2. Locators are to the working-paper version, whose numbering differs from the published article. Pages 53–55.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Appendix D (labor productivity shocks and the extensive margin), Propositions D.1 and D.2. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Pages 53–55.

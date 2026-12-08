@@ -1,6 +1,6 @@
 # Differential information economies with infinitely many commodities
 
-In a differential information economy each agent consumes only bundles measurable with respect to her private information partition of a finite state space, and commodities in each state form an infinite-dimensional ordered vector space; a quasi-equilibrium is a feasible allocation with a continuous price functional at which each agent's preferred bundles cost at least her endowment.
+In a differential information economy each agent consumes only bundles measurable with respect to her private information partition of a finite state space, and commodities in each state form an ordered Hausdorff locally convex space, possibly infinite-dimensional; a quasi-equilibrium is a feasible allocation with a nonzero continuous price functional at which each agent's bundle costs at most her endowment and each bundle she prefers costs at least her endowment.
 
 ## Idea
 

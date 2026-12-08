@@ -34,4 +34,4 @@ A proof must:
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 3, Lemma 3.1, Lemma 3.4 and Theorem 3.5, with proofs in Appendix A. Locators are to the working-paper version whose text was read; its numbering differs from the published article, which was not checked. Pages 10–13.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 3, Lemma 3.1, Lemma 3.4 and Theorem 3.5, with proofs in Appendix A. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ whose text was read; its numbering differs from the published article, which was not checked. Pages 10–13.

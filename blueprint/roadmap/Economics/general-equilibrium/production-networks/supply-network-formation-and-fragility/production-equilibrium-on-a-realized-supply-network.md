@@ -5,8 +5,6 @@ Consider a regular [supply network with specific sourcing](supply-network-with-s
 **Theorem.**
 
 1. The functionality probabilities satisfy $\tilde\rho(x, 0) = 1$ and $\tilde\rho(x, d) = \bigl(1 - (1 - x\tilde\rho(x, d-1))^n\bigr)^m$ for $d \ge 1$.
-2. In competitive equilibrium on the realized network, household consumption equals $\kappa h(\rho(x, \mu))$, where $h : [0, 1] \to \mathbb{R}_{\ge0}$ is increasing and continuous with bounded derivative and $h(0) = 0$.
-3. The expected gross profit of a functional variety equals $\kappa g(\rho(x, \mu))$, where $g : [0, 1] \to \mathbb{R}_{\ge0}$ is decreasing.
 
 ## Depends on
 
@@ -21,7 +19,6 @@ Consider a regular [supply network with specific sourcing](supply-network-with-s
 A proof must:
 
 - for part 1, show that the functional statuses of the $mn$ potential suppliers of a variety are independent, each with probability $\tilde\rho(x, d-1)$, and independent of the link realizations. This holds because suppliers are drawn uniformly from a continuum, so distinct varieties' supply trees overlap with probability zero;
-- for parts 2–3, solve the symmetric competitive equilibrium. Functional varieties all produce the same consumption quantity at the same markup price. Intermediate goods are priced at marginal cost. Labor is split across the functional varieties, whose mass is the reliability, and the CES aggregator with $\frac12 < \eta_C < 1$ gives the forms of $h$ and $g$.
 
 ## Sources
 

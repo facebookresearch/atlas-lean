@@ -40,6 +40,7 @@ So with an iceberg cost $\delta$ on every shipment, $d\ln Q/d\ln\delta = -1/(1-\
 
 ## Depends on
 
+- [Efficiencies in stable equilibria](efficiencies-in-stable-equilibria.md)
 - [Fréchet distribution of efficiencies](frechet-distribution-of-efficiencies.md)
 
 ## Proof depends on

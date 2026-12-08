@@ -12,8 +12,6 @@ In a [production network with entry and love of variety](production-network-with
 
     $$\mu_k = \frac{\sigma M_k}{\sigma M_k - 1}.$$
 
-In both cases the markup falls toward its competitive value as $M_k$ grows.
-
 ## Depends on
 
 - [Production network with entry and love of variety](production-network-with-entry-and-love-of-variety.md)

@@ -1,6 +1,6 @@
 # Domar weights respond to beliefs
 
-In the setting of [unique efficient equilibrium network](unique-efficient-equilibrium-network.md), let $\omega^*(\mu, \Sigma)$ be the efficient Domar weights, and let $\gamma$ be either a mean $\mu_i$ or an entry $\Sigma_{ij}$.
+In the setting of [unique efficient equilibrium network](unique-efficient-equilibrium-network.md), let $\omega^*(\mu, \Sigma)$ be the efficient Domar weights, $y = \log Y$ log GDP at the efficient network, and let $\gamma$ be either a mean $\mu_i$ or an entry $\Sigma_{ij}$.
 
 **Theorem.**
 
@@ -19,11 +19,11 @@ In the setting of [unique efficient equilibrium network](unique-efficient-equili
 
     and the source's Proposition 7 gives the remaining moment responses.
 
-3. Let $\omega^\circ$ be the maximizer of $\omega^{\top}\mu + \bar a(\omega)$ over $\mathcal O$ (the case $\Sigma = 0$), and suppose $\omega^\circ$ and $\omega^*$ are interior and $\bar a$ is $C^2$ near $\omega^\circ$. Then
+3. Let $\alpha^\circ_i$ maximize $A_i$ over $\mathcal A_i$, with the source's normalisation $A_i(\alpha^\circ_i) = 1$ and $\nabla \log A_i(\alpha^\circ_i) = 0$, and let $(\omega^\circ)^{\top} = \beta^{\top}(I - \alpha^\circ)^{-1}$ be the Domar weights of these ideal shares. If $\omega^* \in \operatorname{int}\mathcal O$ (the page assumes $\bar a$ is $C^2$ near $\omega^\circ$), then
 
-    $$\omega^* = \omega^\circ - [H^\circ]^{-1}\mathcal E^\circ + O(\|\omega^* - \omega^\circ\|^2),$$
+    $$\omega^* = \omega^\circ - [H^\circ]^{-1}\bigl(\mu - (\rho - 1)\Sigma\omega^\circ\bigr) + O(\|\omega^* - \omega^\circ\|^2),$$
 
-    where $H^\circ$ and $\mathcal E^\circ$ are evaluated at $\omega^\circ$.
+    where $H^\circ = \nabla^2\bar a(\omega^\circ) - (\rho - 1)\Sigma$.
 
 ## Depends on
 

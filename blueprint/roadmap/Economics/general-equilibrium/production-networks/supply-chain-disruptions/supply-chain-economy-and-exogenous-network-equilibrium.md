@@ -4,7 +4,9 @@ There are firms $N = \{0, 1, \dots, n\}$: firms $1, \dots, n$ produce differenti
 
 $$F_i(I_i, A_i(I_i), \lambda L_i, \lambda X_i) = \lambda F_i(I_i, A_i(I_i), L_i, X_i)$$
 
-for every $\lambda \ge 0$, is increasing and continuous in labor, inputs and $A_i(I_i)$, and has labor essential: $F_i(I_i, A_i(I_i), 0, X_i) = 0$. Every firm can produce with labor alone, and $F_0(\emptyset, A_0(\emptyset), L_0) = L_0$. Technology $F_i(I_i, \cdot)$ is available only if, for each $j \in I_i$, firm $i$ and supplier $j$ pay fixed costs $c_{ij} \ge 0$ and $s_{ij} \ge 0$ in units of the final good. The household supplies $L$ units of labor inelastically and consumes the final good, which a competitive fringe can also produce one-for-one from labor, so the wage and the final-good price are both $1$.
+for every $\lambda \ge 0$, is increasing and continuous in labor, inputs and $A_i(I_i)$, and has labor essential: $F_i(I_i, A_i(I_i), 0, X_i) = 0$. Every firm can produce with labor alone, and $F_0(\emptyset, A_0(\emptyset), L_0) = L_0$. Technology $F_i(I_i, \cdot)$ is available only if, for each $j \in I_i$, firm $i$ and supplier $j$ pay fixed costs $c_{ij} \ge 0$ and $s_{ij} \ge 0$ in units of the final good. The household supplies $L$ units of labor inelastically and consumes the final good, has a strictly increasing utility function and the budget constraint $Y = L + \sum_{i \in N}\varphi_i$, where $\varphi_i$ is firm $i$'s net profit (the source's $PY = wL + \sum_{i=0}^{n}\varphi_i$ with $w = P = 1$), which a competitive fringe can also produce one-for-one from labor, so the wage and the final-good price are both $1$.
+
+The page assumes strict quasi-concavity only where $L_i > 0$; the source states that $F_i$ "is strictly quasi-concave in inputs" (Section 2).
 
 The links paid for form the *production network* $G$, a directed graph with an edge $ij$ from supplier $j$ to customer $i$. For each $ij \in G$ the pair agrees on a network-contingent two-part tariff $(p_{ij}(\tilde G), t_{ij}(\tilde G))$ for every network $\tilde G \ni ij$: $j$ delivers as many units as $i$ demands at unit price $p_{ij}$, against a lump-sum transfer $t_{ij}$ from $i$ to $j$. Firm $i$'s gross profit is
 
@@ -14,7 +16,7 @@ with sales to the household in place of the first sum for firm $0$, and its net 
 
 $$(p_{ij}(G), t_{ij}(G)) \in \operatorname{arg\,max}_{(p_{ij}, t_{ij}) \in O_{ij}(G)} \bigl[\pi_i(G) - \pi_i(G \setminus \{ij\})\bigr]^{\theta_i} \bigl[\pi_j(G) - \pi_j(G \setminus \{ij\})\bigr]^{\theta_j},$$
 
-with bargaining powers $\theta_i, \theta_j \ge 0$, where a factor raised to the power $0$ is read as $1$, over the individually rational outcomes
+with bargaining powers $\theta_i, \theta_j > 0$, over the individually rational outcomes
 
 $$O_{ij}(G) = \{(p_{ij}, t_{ij}) : \pi_i(G) \ge \pi_i(G \setminus \{ij\}),\ \pi_j(G) \ge \pi_j(G \setminus \{ij\})\},$$
 

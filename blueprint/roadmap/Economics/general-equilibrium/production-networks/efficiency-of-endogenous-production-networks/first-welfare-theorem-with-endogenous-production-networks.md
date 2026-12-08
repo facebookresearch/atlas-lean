@@ -1,6 +1,6 @@
 # First welfare theorem with endogenous production networks
 
-Consider an [economy with endogenous choice of suppliers](../endogenous-production-networks/economy-with-endogenous-choice-of-suppliers.md) with no distortions, $\mu_i = 0$ for every $i$. Let $(P^*, S^*, C^*, L^*, X^*, Y^*)$ be an equilibrium.
+Consider an [economy with endogenous choice of suppliers](../endogenous-production-networks/economy-with-endogenous-choice-of-suppliers.md) satisfying Assumptions 1 and 2, in which every $F_i$ is differentiable with no distortions, $\mu_i = 0$ for every $i$. Let $(P^*, S^*, C^*, L^*, X^*, Y^*)$ be an equilibrium.
 
 **Theorem.** The equilibrium allocation $(S^*, L^*, X^*, C^*)$ is an [efficient allocation](efficient-allocation-with-endogenous-production-networks.md), and $S^*$ is an efficient production network.
 

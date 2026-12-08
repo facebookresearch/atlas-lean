@@ -5,7 +5,7 @@ In an [efficient production economy with Hicks-neutral productivity](efficient-p
 - equilibrium output $Y$ is three times continuously differentiable as a function of $\log A$;
 - [Hulten's theorem](hulten-s-theorem.md) holds at every point.
 
-**Theorem.** There is a constant $M$ such that, for every $\Delta$ with $\log(A + \Delta) \in U$ and $h = \log(A + \Delta) - \log A$,
+**Theorem.** There are a neighborhood $V \subseteq U$ of $\log A$ and a constant $M$ such that, for every $\Delta$ with $\log(A + \Delta) \in V$ and $h = \log(A + \Delta) - \log A$,
 
 $$\Bigl|\log \frac{Y(A + \Delta)}{Y(A)} - \frac12 \bigl[\lambda(A + \Delta) + \lambda(A)\bigr]^{\top} h\Bigr| \le M\, \|h\|^3.$$
 
@@ -19,7 +19,7 @@ $$\Bigl|\log \frac{Y(A + \Delta)}{Y(A)} - \frac12 \bigl[\lambda(A + \Delta) + \l
 
 ## Proof sketch
 
-A proof sets $g(t) = \log Y(\exp(\log A + t h))$ for $t \in [0, 1]$. By Hulten's theorem along the segment, $g'(t) = \lambda(\exp(\log A + th))^{\top} h$, so the left side is $|g(1) - g(0) - \frac12(g'(0) + g'(1))|$, the error of the trapezoidal rule for $\int_0^1 g'$. Taylor's theorem with remainder for $g$ and $g'$ bounds it by $\frac{5}{12} \sup_{[0,1]} |g'''|$, and $|g'''| \le M' \|h\|^3$ on a compact sub-neighborhood. The proof must link a page for Taylor's theorem with Lagrange or integral remainder, which this page does not yet name, and choose the neighborhood on which $M$ is uniform.
+A proof sets $g(t) = \log Y(\exp(\log A + t h))$ for $t \in [0, 1]$. By Hulten's theorem along the segment, $g'(t) = \lambda(\exp(\log A + th))^{\top} h$, so the left side is $|g(1) - g(0) - \frac12(g'(0) + g'(1))|$, the error of the trapezoidal rule for $\int_0^1 g'$. Taylor's theorem with remainder for $g$ and $g'$ bounds it by $\frac{5}{12} \sup_{[0,1]} |g'''|$, and $|g'''| \le M' \|h\|^3$ on a compact sub-neighborhood. The proof must use Taylor's theorem with Lagrange or integral remainder and choose the neighborhood on which $M$ is uniform.
 
 ## Sources
 

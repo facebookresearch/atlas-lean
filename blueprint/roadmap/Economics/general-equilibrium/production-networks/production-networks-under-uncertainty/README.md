@@ -4,7 +4,7 @@ In this model firms choose their input mix, a Cobb–Douglas technique, before s
 
 ## Idea
 
-When techniques are chosen before productivity shocks are realized, each firm ranks techniques by expected discounted profit, an expectation over the joint distribution of input prices. Kopytov, Mishra, Nimark and Taschereau-Dumouchel study how uncertainty shapes the equilibrium network and macroeconomic volatility and output; their Lemma 1 on log prices and GDP under a fixed network, and its Corollary 1 on the moments of log GDP, are stated below; their other results are not stated here.
+When techniques are chosen before productivity shocks are realized, each firm ranks techniques by expected discounted profit, an expectation over the joint distribution of input prices. Kopytov, Mishra, Nimark and Taschereau-Dumouchel study how uncertainty shapes the equilibrium network and macroeconomic volatility and output.
 
 ## Statements
 

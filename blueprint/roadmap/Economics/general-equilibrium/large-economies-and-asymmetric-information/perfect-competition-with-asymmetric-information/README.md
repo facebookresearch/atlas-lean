@@ -1,6 +1,6 @@
 # Perfect competition with asymmetric information
 
-A derived signal process in an economy with an atomless space of privately informed agents is idiosyncratic when each agent's own report affects the derived signals of only a null set of agents and, given the state of nature, the derived signals of almost all pairs of agents are independent.
+A derived signal process in an economy with an atomless space of privately informed agents is idiosyncratic when almost every agent's own report affects the derived signals of only a null set of agents and, given the state of nature, the derived signals of almost all pairs of agents are independent.
 
 ## Idea
 

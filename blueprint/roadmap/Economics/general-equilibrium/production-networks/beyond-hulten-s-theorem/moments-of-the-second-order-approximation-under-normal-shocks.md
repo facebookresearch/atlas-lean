@@ -20,7 +20,7 @@ None.
 
 ## Proof sketch
 
-A proof writes $X_i = A_i - \mu_i$, which are independent and centered normal, and needs three facts: $E X_i^3 = 0$, $E X_i^4 = 3\sigma_i^4$, and the factorization of expectations of products of independent variables. Those facts need linked provider pages, which this page does not yet name.
+A proof writes $X_i = A_i - \mu_i$, which are independent and centered normal, and needs three facts: $E X_i^3 = 0$, $E X_i^4 = 3\sigma_i^4$, and the factorization of expectations of products of independent variables.
 
 - The mean follows from $E X_i X_j = \sigma_i^2 \mathbf 1(i = j)$.
 - In the variance, the cross term between the linear and quadratic parts vanishes, because every term has an odd moment.

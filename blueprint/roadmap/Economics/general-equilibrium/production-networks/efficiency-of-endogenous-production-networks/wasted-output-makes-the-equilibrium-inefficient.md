@@ -1,6 +1,6 @@
 # Wasted output makes the equilibrium inefficient
 
-Consider an [economy with endogenous choice of suppliers](../endogenous-production-networks/economy-with-endogenous-choice-of-suppliers.md) and an equilibrium $(P^*, S^*, C^*, L^*, X^*, Y^*)$. Suppose some industry $i$ satisfies:
+Consider an [economy with endogenous choice of suppliers](../endogenous-production-networks/economy-with-endogenous-choice-of-suppliers.md) satisfying Assumptions 1 and 2, in which every $F_i$ is differentiable and an equilibrium $(P^*, S^*, C^*, L^*, X^*, Y^*)$. Suppose some industry $i$ satisfies:
 
 - $(1 - \lambda_i)\mu_i > 0$, so part of its distortion revenue is not rebated;
 - $Y^*_i > 0$;

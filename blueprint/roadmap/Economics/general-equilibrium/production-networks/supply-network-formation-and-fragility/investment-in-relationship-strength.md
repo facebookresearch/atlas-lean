@@ -2,15 +2,15 @@
 
 In a regular [supply network with specific sourcing](supply-network-with-specific-sourcing.md) with $n \ge 2$, let $\mu_\tau$ be depth distributions with $\mu_\tau([\tau, \infty)) \ge 1 - 1/\tau$. Let $C(x, \mu)$ be equilibrium consumption, as in [production equilibrium on a realized supply network](production-equilibrium-on-a-realized-supply-network.md), and let $x_{\mathrm{crit}}$ be as in [reliability of deep supply networks](reliability-of-deep-supply-networks.md).
 
-- *Planner.* A planner chooses a common strength $x \in [0, 1]$ to maximize $C(x, \mu) - c(x)$. The cost $c$ is convex, $c(0) = c'(0) = 0$ and $c'(x) \to \infty$ as $x \to 1$.
+- *Planner.* A planner chooses a common strength $x \in [0, 1]$ to maximize $C(x, \mu) - c_P(x)$, where $c_P$ is continuously differentiable and weakly convex, with $c_P(0) = 0$, $c_P(x_{\mathrm{crit}}) > 0$, $c_P'(0) = 0$ and $c_P'(x) \to \infty$ as $x \to 1$.
 - *Firms.* Each firm $(i, f)$ chooses its strength $x_{if} \in [\underline x, 1]$ at private cost $c(x_{if} - \underline x)$, before the network is realized. Assumption 1:
     - $\underline x < x_{\mathrm{crit}}$;
-    - $c'$ is increasing and weakly convex with $c(0) = 0$;
+    - $c'$ is increasing, continuously differentiable and strictly convex, with $c(0) = 0$;
     - $c'(y) \to 0$ as $y \downarrow 0$ and $c'(y) \to \infty$ as $y \uparrow 1 - \underline x$.
 
     When all other firms choose $x$, a firm's expected profit is $\Pi_{if} = P(x_{if}; x, \mu)\,\kappa g(r) - c(x_{if} - \underline x)$, where
 
-    $$P(x_{if}; x, \mu) = \mu(0) + E\bigl[(1 - (1 - x_{if}\tilde\rho(x, d-1))^n)^m\bigr]$$
+    $$P(x_{if}; x, \mu) = \mu(0) + (1 - \mu(0))\,E\bigl[(1 - (1 - x_{if}\tilde\rho(x, d-1))^n)^m\bigr]$$
 
     over $d \sim \mu$ conditional on $d \ge 1$. A *symmetric equilibrium* is an $x \ge \underline x$ at which $x_{if} = x$ maximizes $\Pi_{if}$. It is *undominated* if it maximizes social surplus net of investment among symmetric equilibria. Assumption 2: for every $x > x_{\mathrm{crit}}$ and all large $\tau$, $\Pi_{if}(\cdot\,; x, \mu_\tau)$ has a unique interior local maximum.
 
@@ -18,14 +18,11 @@ In a regular [supply network with specific sourcing](supply-network-with-specifi
 
 **Theorem.**
 
-1. *(Planner, $m \ge 2$.)* For all large $\tau$ there is $\kappa_{\mathrm{crit}}(\mu_\tau) > 0$ such that:
-    - every planner's solution is $0$ for $\kappa < \kappa_{\mathrm{crit}}$;
-    - every solution is strictly above $x_{\mathrm{crit}}$ for $\kappa > \kappa_{\mathrm{crit}}$;
-    - at $\kappa_{\mathrm{crit}}$, each solution is either $0$ or strictly above $x_{\mathrm{crit}}$.
-2. *(Equilibrium, $m \ge 3$, Assumptions 1–2.)* There are thresholds $\underline\kappa \le \bar\kappa$, depending only on $n$ and $m$, such that for every $\varepsilon > 0$ and all large $\tau$ there is a unique symmetric undominated equilibrium $x^*_\tau(\kappa)$, with:
-    - $x^*_\tau(\kappa) = 0$ for $\kappa < \underline\kappa$;
+1. *(Planner, $m \ge 2$.)* There is $\kappa_{\mathrm{crit}} > 0$ such that, for all small enough $\epsilon > 0$ and all large enough $\tau$: for $\kappa < \kappa_{\mathrm{crit}}$ every planner's solution is at most $x_{\mathrm{crit}} - \epsilon$, has cost less than $\epsilon$ and yields reliability less than $\epsilon$; for $\kappa > \kappa_{\mathrm{crit}}$ every solution is at least $x_{\mathrm{crit}} + \epsilon$ and yields reliability at least $r_{\mathrm{crit}} + \epsilon$; for $\kappa = \kappa_{\mathrm{crit}}$ every solution lies outside $[x_{\mathrm{crit}} - \epsilon, x_{\mathrm{crit}} + \epsilon]$ and its reliability outside $[\epsilon, r_{\mathrm{crit}} + \epsilon]$.
+2. *(Equilibrium, $m \ge 3$, Assumptions 1–2.)* There are thresholds $\underline\kappa < \bar\kappa$, depending only on $n$ and $m$, such that for every $\varepsilon > 0$ and all large $\tau$ there is a unique symmetric undominated equilibrium $x^*_\tau(\kappa)$, with:
+    - $x^*_\tau(\kappa) = \underline x$ (no investment) for $\kappa < \underline\kappa$;
     - $|x^*_\tau(\kappa) - x_{\mathrm{crit}}| \le \varepsilon$ for $\kappa \in [\underline\kappa, \bar\kappa]$ (critical equilibria);
-    - $x^*_\tau(\kappa) > x_{\mathrm{crit}} + \varepsilon$ for $\kappa > \bar\kappa$.
+    - $x^*_\tau(\kappa) > x_{\mathrm{crit}}$ for $\kappa > \bar\kappa$.
 
     Moreover, $x^*_\tau$ is increasing on $\kappa > \bar\kappa$.
 

@@ -35,7 +35,7 @@ Order $\mathbb{R}^n$ componentwise.
 
     For an equilibrium, conditions 1 (contestability) and 3 (cost minimization) of the equilibrium give exactly such sets $S^*_i$, at prices $P^* \in \mathbb{R}^n_{>0}$. ∎
 
-Parts 1, 2 and 4 follow the source's proof of Lemma A1 and of Theorem 1, with the lower corner of the box given by hypothesis 2. Part 3 is the Knaster–Tarski theorem for the monotone map $\kappa$ on the complete lattice $B$ (Tarski, 1955, Theorem 1). For Cobb–Douglas technologies with suppliers, the unit cost at zero prices is $0$, so the lower corner has to be chosen positive: see [the price operator of a Cobb–Douglas economy](price-operator-of-a-cobb-douglas-economy.md).
+Parts 1, 2 and 4 follow the source's proof of Lemma A1 and of Theorem 1, with the lower corner of the box given by hypothesis 2. Part 3 is the Knaster–Tarski theorem for the monotone map $\kappa$ on the complete lattice $B$ (Tarski, 1955, Theorem 1).
 
 ## Depends on
 

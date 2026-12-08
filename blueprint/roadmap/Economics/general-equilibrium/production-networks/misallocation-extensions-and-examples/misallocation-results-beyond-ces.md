@@ -10,6 +10,8 @@ $$\Phi_j(u, v) = -\sum_{x, y} \Omega_{jx}\bigl[\delta_{xy} + \Omega_{jy}(\theta_
 
 the sum running over all inputs, own elasticities included.
 
+Here $\Omega_{jx}$ is $j$'s expenditure share in cost of input $x$, the cost-based share $\tilde\Omega_{jx}$, and $\Omega^{(j)}$ is that row.
+
 **Theorem.**
 
 1. $\Phi_j$ satisfies
@@ -27,6 +29,7 @@ the sum running over all inputs, own elasticities included.
 
 ## Depends on
 
+- [Distance to the efficient frontier](../productivity-and-misallocation/distance-to-the-efficient-frontier.md)
 - [Factor shares after productivity and markup shocks](../productivity-and-misallocation/factor-shares-after-productivity-and-markup-shocks.md)
 
 ## Proof depends on
@@ -41,7 +44,7 @@ A proof must:
 - for part 2, use the CES values $\theta_j(x, y) = \theta_j$ for $x \ne y$ and $\theta_j(x, x) = -\theta_j(1 - \Omega_{jx})/\Omega_{jx}$;
 - for part 3, redo the log-linearization with the share elasticities $\delta_{xy} + \Omega_{jy}(\theta_j(x, y) - 1)$ in place of the CES ones.
 
-This is the markup counterpart of [second-order impact beyond CES](../beyond-hulten-s-theorem/second-order-impact-beyond-ces.md), whose operator omits the diagonal terms.
+This is the markup counterpart of [second-order impact beyond CES](../beyond-hulten-s-theorem/second-order-impact-beyond-ces.md).
 
 ## Sources
 
