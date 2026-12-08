@@ -24,11 +24,13 @@ The rule compares the two observations with each other, so it involves no yes/no
 
 An observer with $d' \approx 1.806$ has $P_C \approx 0.899$ in 2AFC. Using the [Gaussian yes/no observer](yes-no-sensitivity-and-bias.md) with equally frequent signal and noise trials, the same observer with the liberal criterion that gives hit rate $0.90$ and false-alarm rate $0.30$ is correct on $(0.90 + 0.70)/2 = 0.80$ of trials. The two proportions correct differ, but both tasks give the same $d'$: proportion correct is not a task-free measure of sensitivity, while $d'$ is the common parameter.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
 

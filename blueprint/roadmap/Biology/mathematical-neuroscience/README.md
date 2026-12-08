@@ -36,7 +36,7 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Sampling-based corticostriatal bandit learning](part-01/sampling-based-corticostriatal-bandit-learning/README.md)
 - [Synchronization of Rayleigh–van der Pol oscillator networks](part-01/synchronization-of-rayleigh-van-der-pol-oscillator-networks/README.md)
 - [Time-varying dynamic network model](part-01/time-varying-dynamic-network-model/README.md)
-- [Timescale hierarchy in multiareal cortical networks](part-01/timescale-hierarchy-in-multiareal-cortical-networks/README.md)
+- [Timescale hierarchy in multiareal cortex](part-01/timescale-hierarchy-in-multiareal-cortex/README.md)
 - [Weak chimeras in phase oscillator networks](part-01/weak-chimeras-in-phase-oscillator-networks/README.md)
 
 ## [Information, causation and spike-train statistics](part-02/README.md)
