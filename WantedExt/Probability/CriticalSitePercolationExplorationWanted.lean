@@ -114,7 +114,9 @@ def SeparatingEdge (δ : ℝ) (F : Finset Site) (n : ℕ)
   ∃ l r, EdgeSides δ u v l r ∧ (l ∈ F ∨ r ∈ F) ∧
     ¬ BlackSide F n c k ω u v l ∧ BlackSide F n c k ω u v r
 
-/-- The exploration interface as an oriented vertex-simple honeycomb edge path. -/
+/-- A list `γ` of honeycomb vertices is the exploration path when it starts at `c 0`, ends at
+`c k`, visits no vertex twice, each step is a `SeparatingEdge` (an edge of the domain or its
+boundary with black on its right and white on its left), and every vertex lies in the domain. -/
 def IsExploration (δ : ℝ) (F : Finset Site) (n : ℕ)
     (c : Fin (n + 3) → HoneycombVertex) (k : Fin (n + 3))
     (ω : StatMech.ConfigSpace Site) (γ : List HoneycombVertex) : Prop :=
