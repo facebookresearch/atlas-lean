@@ -1,18 +1,6 @@
 # Brahmagupta's theorem
 
-Let $ABCD$ be a convex quadrilateral inscribed in a circle of the Euclidean plane, that is, $A, B, C, D$ are pairwise distinct points of the circle whose diagonals $AC$ and $BD$, as closed segments, meet in a point $M$ interior to both, and suppose that $AC$ and $BD$ are perpendicular. Then the line through $M$ perpendicular to the side $BC$ passes through the midpoint of the opposite side $AD$.
-
-So in a convex orthodiagonal cyclic quadrilateral the perpendicular from the intersection of the diagonals to one side bisects the opposite side. With $M$ as origin, $A = (a, 0)$, $C = (c, 0)$, $B = (0, b)$, $D = (0, d)$, the power of the point $M$ with respect to the circle gives $|MA| \cdot |MC| = |MB| \cdot |MD|$ (Mathlib's [`EuclideanGeometry.mul_dist_eq_mul_dist_of_cospherical`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L109 "EuclideanGeometry.mul_dist_eq_mul_dist_of_cospherical")), and as $M$ lies inside both chords this is $ac = bd$ with signs, which is exactly the condition for the midpoint $(a/2, d/2)$ to lie on the line through $M$ with direction $(b, c)$ perpendicular to $BC$. This is distinct from [Brahmagupta's formula](../brahmagupta-area.md) for the area.
-
-## Expansion
-
-Statement prerequisites:
-
-None among the pages; the statement uses only a circle, lines and midpoints.
-
-Proof prerequisites:
-
-None among the pages; the coordinate argument above uses the power of a point along two lines, which Mathlib proves.
+Let $A,B,C,D,M$ be points of a real inner-product affine space. Suppose that $A,B,C,D$ lie on a common sphere, that $M$ lies strictly between $A$ and $C$ and strictly between $B$ and $D$, and that the vectors $C-A$ and $D-B$ are orthogonal. Then the vector from $M$ to the midpoint of $AD$ is orthogonal to $C-B$.
 
 ## Sources
 
