@@ -2,6 +2,9 @@
 
 Slater determinants, the Slater–Condon rules, fermionic creation and annihilation operators and the second-quantized electronic Hamiltonian.
 
+- [Electron Coord](electron-coord.md)
+- [Slater Measure](slater-measure.md)
+- [Slater Pi Measure](slater-pi-measure.md)
 - [Slater determinant](slater-determinant.md)
 - [Overlap of two Slater determinants](overlap-of-two-slater-determinants.md)
 - [Slater–Condon rules for one-electron operators](slater-condon-rules-one-electron.md)

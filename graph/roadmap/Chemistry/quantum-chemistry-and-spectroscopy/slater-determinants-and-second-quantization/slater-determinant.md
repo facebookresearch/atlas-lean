@@ -22,18 +22,18 @@ For coordinate antisymmetry (permuting the electron coordinates by $\sigma$ mult
 
 A Hartree–Fock reference uses one determinant; configuration interaction allows a linear combination of them. A general antisymmetric state need not be a single determinant. In the occupation-number convention of Cao et al. (§2.3), each bit in a basis label specifies whether its spin-orbital is occupied. The label corresponds to a determinant of the occupied orbitals, not to a separate electron for each qubit. Approximating a physical state by one determinant is a modeling choice, not a consequence of this definition.
 
-## Depends on
+## Expansion
+
+Each term of the determinant is a product of one orbital in each coordinate. Its squared $L^2$ norm is the product of their squared norms by Tonelli, so the finite sum is in $L^2$. Replacing a representative off a null set changes the expression only on a finite union of null coordinate cylinders in the product measure.
+
+Statement prerequisites:
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), with $p=2$ and complex values.
 - [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), applied to the finite orbital-value matrix.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Tonelli for products](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/products-of-measures-with-densities/lintegral-fintype-prod-eq-prod.md), applied to squared orbital magnitudes.
-
-## Expansion
-
-Each term of the determinant is a product of one orbital in each coordinate. Its squared $L^2$ norm is the product of their squared norms by Tonelli, so the finite sum is in $L^2$. Replacing a representative off a null set changes the expression only on a finite union of null coordinate cylinders in the product measure.
 
 ## Sources
 
