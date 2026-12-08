@@ -197,9 +197,11 @@ theorem buyerPot_diminishCurve_low {p : ℝ} (hp : p ∈ Ioc 0 v) :
     Real.log_exp]
   ring
 
-/-- Under the hypotheses of `buyerPot_diminishCurve_low` together with `sellQuantile r v < 1`
-and `D ≤ buyerPot r q` for all `q ∈ [v, U)`, `buyerPot (diminishCurve r D U) U = buyerPot r U -
-D`. -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < U`, `lam > 0`, `D ≥ 0`,
+`exp (-D) * lam - (1 - exp (-D)) > 0`, `(valueLaw r).real (Iio p) < 1` on `(0, U)`, `odds r p =
+p / lam` on `(0, v]`, `exp (-D) * p - (1 - exp (-D)) * odds r p > 0` on `(0, U)`, `sellQuantile
+r v < 1`, and `D ≤ buyerPot r q` for all `q ∈ [v, U)`, `buyerPot (diminishCurve r D U) U =
+buyerPot r U - D`. -/
 theorem buyerPot_diminishCurve_top (hsel : ∀ q ∈ Ico v U, D ≤ buyerPot r q) :
     buyerPot (diminishCurve r D U) U = buyerPot r U - D := by
   have hv0 : 0 < v := by linarith
@@ -252,7 +254,10 @@ theorem buyerPot_diminishCurve_top (hsel : ∀ q ∈ Ico v U, D ≤ buyerPot r q
   rw [buyerPot, hsb, sub_sub_cancel]
   exact pricingPotential_sub_of_le (F := fun _ => 1 - sellQuantile r U) hU0 hF0 hF1 hDU rfl
 
-/-- Under the hypotheses of `buyerPot_diminishCurve_top`, for every `p ∈ (0, U]`, `buyerPot
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < U`, `lam > 0`, `D ≥ 0`,
+`exp (-D) * lam - (1 - exp (-D)) > 0`, `(valueLaw r).real (Iio p) < 1` on `(0, U)`, `odds r p =
+p / lam` on `(0, v]`, `exp (-D) * p - (1 - exp (-D)) * odds r p > 0` on `(0, U)`, `sellQuantile
+r v < 1`, and `D ≤ buyerPot r q` for all `q ∈ [v, U)`, every `p ∈ (0, U]` satisfies `buyerPot
 (diminishCurve r D U) p = buyerPot r p - D`. -/
 theorem buyerPot_diminishCurve_Ioc (hsel : ∀ q ∈ Ico v U, D ≤ buyerPot r q) {p : ℝ}
     (hp : p ∈ Ioc 0 U) : buyerPot (diminishCurve r D U) p = buyerPot r p - D := by
