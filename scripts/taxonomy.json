@@ -25492,6 +25492,7 @@
   "WantedExt/Biology/FuzzyConflictGraphWanted": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Minimum error correction failure under read errors", "folder": "minimum-error-correction-failure-under-read-errors"},
   "WantedExt/Biology/FuzzyKnnSpikeGraphWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/GCASCAWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
+  "WantedExt/Biology/GLMPhylogeographicDiffusionWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/GLMReparametrizationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO"},
   "WantedExt/Biology/GaltonWatsonImmigrationCoalescenceWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/GammaChiasmaWanted": {"to": "Biology/population-genetics", "title": "Linkage disequilibrium and Haldane's map function"},
