@@ -1,10 +1,6 @@
 # Transcendence of positive even zeta values
 
-For every integer $m\ge1$, the real number $\zeta(2m)$ is transcendental over $\mathbb Q$. In particular, it is irrational. Equivalently, for every nonzero polynomial $P\in\mathbb Q[X]$,
-
-$$
-P\bigl(\zeta(2m)\bigr)\ne0.
-$$
+For every integer $m\ge1$, the real number $\zeta(2m)$ is transcendental over $\mathbb Q$.
 
 ## Expansion
 
