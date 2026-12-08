@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialSplitCoefficientHomology.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "ea9d3957c09facb3e92c5892bbba38c2eb6c1a863ada7c6a4bfaac3d325cd941",
+      "rationale": "Retain actual comparison and map homology values through computed split-bond native units without a K-injective input."
+    }
+  ]
+}

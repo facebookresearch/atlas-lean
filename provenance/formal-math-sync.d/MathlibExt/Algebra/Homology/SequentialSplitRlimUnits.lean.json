@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialSplitRlimUnits.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "c6d22d9514ae12bb07d37f68116c219037fb52f75ac3bdacde97484c7bf32cd8",
+      "rationale": "Compute original unbounded Rlim and composed exact-coefficient units from literal degreewise transition sections, reusing native difference and strict-holim engines."
+    }
+  ]
+}

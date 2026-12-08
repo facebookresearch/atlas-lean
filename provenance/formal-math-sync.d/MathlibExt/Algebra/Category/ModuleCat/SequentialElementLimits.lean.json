@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/SequentialElementLimits.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "940429e65bc251624a9ca0a0f812f3e2191c1c14b157def7a4101a423c8d230c",
+      "rationale": "Use original scalar-element cones and native limit lifts/projections for literal compatible module limit elements."
+    }
+  ]
+}

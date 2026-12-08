@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialFinsuppZeroSystemValues.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "200675f77c8aa24087b688ab778757fc81e5d157836a980070c3cb8fc19fdee8",
+      "rationale": "Earn independent all-integer zero-system unit values, native limit.post comparison readouts and their actual cohomology cokernel isomorphism."
+    }
+  ]
+}

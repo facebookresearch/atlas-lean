@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/SequentialFinsuppLimitComparison.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "bd48bfc80a9b47ad10173e42fd9b54ac881eb3e3a12530fac42b184cfd464913",
+      "rationale": "Earn the exact uniform finite-support image criterion and injectivity of the original native limit.post coefficient map."
+    }
+  ]
+}

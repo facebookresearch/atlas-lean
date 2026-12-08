@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialFinsuppDerivedDiagonal.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d4226a46665a79e27c58e08defa8abccf8f6a0b5f41e6cd4203a2b1ff3138a19",
+      "rationale": "Embed the coefficient module naturally into the actual unbounded comparison cohomology cokernel and earn failure of comparison invertibility and countable-product preservation."
+    }
+  ]
+}
