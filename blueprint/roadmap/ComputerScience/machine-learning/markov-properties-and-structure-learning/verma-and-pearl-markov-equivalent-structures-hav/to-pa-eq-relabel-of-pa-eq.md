@@ -1,4 +1,4 @@
-# The network’s parent-set structure is the relabelling of Pa
+# The network’s parent-set structure is the relabeling of Pa
 
 Let $Pa$ be a structure on a
 vertex set $V$ with decidable equality and $e : V \to \{0, \dots, m-1\}$ a bijection that is
