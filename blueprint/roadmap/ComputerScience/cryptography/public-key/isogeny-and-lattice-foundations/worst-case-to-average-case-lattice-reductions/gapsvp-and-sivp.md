@@ -6,7 +6,7 @@ For every real threshold $d$, $(b,d)$ is a YES input of GapSVP exactly when $\la
 
 ## Remarks
 
-The source's claims beyond the statement above. Regev, Definition 2.6: “An instance of $\mathrm{GapSVP}_\gamma$ is given by an $n$-dimensional lattice $L$ and a number $d>0$.” (small capitals not reproduced)
+The source's claims beyond the statement above. Regev, Definition 2.6: “An instance of $\mathrm{GapSVP}_\gamma$ is given by an $n$-dimensional lattice $L$ and a number $d>0$” (small capitals not reproduced).
 
 ## Sources
 
