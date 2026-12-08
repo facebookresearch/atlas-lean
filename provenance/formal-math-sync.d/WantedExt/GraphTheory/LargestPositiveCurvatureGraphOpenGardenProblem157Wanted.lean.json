@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/LargestPositiveCurvatureGraphOpenGardenProblem157Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "11028eb5bf150c51612856511b29118c5a899a004ee7ef3a77b57f1d3ae97cbc", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 100566757 (Address Codex review: Erdős 801 boundary, 1078 slack, small prisms) Also: the IsSpherical docstring says that it is the raw Euler test, which describes an embedding in the sphere only for a rotation system. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "748acd93a7bc5cdb1bbcfef6d780c8896633ac918fdabd4dc42a630f986c4011"}
+  ]
+}

@@ -18,13 +18,13 @@ $$\mathbb E(\beta_i \mid \tilde\beta_i) = \frac{1}{1 + \dfrac{Mp}{N h^2}}\; \bar
 
 For $p = 1$ this reduces to the uniform infinitesimal shrinkage factor $\left(1 + \frac{M}{N h^2}\right)^{-1}$.
 
-## Depends on
-
-- [Effect-estimate model for polygenic score accuracy](prsmodel.md)
-
 ## Expansion
 
 Marginally, $\tilde\beta_i$ is a two-component normal mixture with variances $h^2/(Mp) + 1/N$ (slab) and $1/N$ (spike), which gives $\bar p_i$ by Bayes' rule (the paper's Equation A1). Conditional on the slab, the normal-normal update gives $\beta_i \mid \tilde\beta_i \sim \mathcal N\big(k\tilde\beta_i, k/N\big)$ with $k = \frac{h^2/(Mp)}{h^2/(Mp) + 1/N} = \big(1 + \frac{Mp}{Nh^2}\big)^{-1}$; conditional on the spike the posterior is the point mass at $0$. Averaging the two conditional means with weights $\bar p_i$ and $1 - \bar p_i$ gives the formula. The authors call this unlinked-marker shrinkage "Bpred"; LDpred replaces it by a Gibbs sampler when markers are in LD.
+
+Statement prerequisites:
+
+- [Effect-estimate model for polygenic score accuracy](prsmodel.md)
 
 ## Sources
 

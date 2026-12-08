@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/EndomorphismFixedSubgroupInertKourovka19Problem105Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "93e3eb82ccb03582afb7cb573f1f7c57909a7be34e5d99866b2e48d4cf78e8e9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "39ebef973a5726f4fdf365e26a0fc72221086cde63a3b3f35936433f3b766a77"}
+  ]
+}
