@@ -107401,6 +107401,7 @@
 "MathlibExt.Economics.Accounting.sum_postAll_of_forall_isBalanced": "2db41ccf117d7423",
 "MathlibExt.Economics.Accounting.sum_post_of_isBalanced": "2114db8d0a60764c",
 "MathlibExt.Economics.Accounting.sum_straightLineCharge": "35aac9ea1e0ae9fa",
+"MathlibExt.Economics.AsymmetricLaplaceWanted.asymmetricLaplace_doublePareto_distributions": "a3c7ecdb2b2a017c",
 "MathlibExt.Economics.Bertrand.IsBertrandNash": "5a958749e5ee179b",
 "MathlibExt.Economics.Bertrand.bertrandProfit": "7ac4367512be9050",
 "MathlibExt.Economics.Bertrand.bertrandQuantity": "fc4293ecf80add90",

@@ -11,11 +11,13 @@ In the *$(a, \sigma)$ parameterization*, $a = 1/\alpha - 1/\beta$ and $\sigma = 
 
 A *geometric random variable with mean $1/p$*, for $p \in (0, 1)$, takes the value $n \in \{1, 2, \dots\}$ with probability $(1 - p)^{n - 1} p$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of densities and random variables; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
