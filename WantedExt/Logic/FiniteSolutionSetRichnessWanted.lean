@@ -29,7 +29,8 @@ noncomputable def monomialVector (n d : ℕ) (a : Fin n → ℝ) :
     degreeMonomials n d → ℝ :=
   fun m => MvPolynomial.eval a (MvPolynomial.monomial m.val 1)
 
-/-- The moment matrix for the uniform distribution on the fixed finite set `S`. -/
+/-- For nonempty `S`, this is the average over `a ∈ S` of the outer product of the
+degree-at-most-`d` monomial vector at `a` with itself. For empty `S`, it is the zero matrix. -/
 noncomputable def uniformMomentMatrix (n d : ℕ) (S : Finset (Fin n → ℝ)) :
     Matrix (degreeMonomials n d) (degreeMonomials n d) ℝ :=
   fun i j => (S.card : ℝ)⁻¹ *
@@ -39,7 +40,8 @@ noncomputable def uniformMomentMatrix (n d : ℕ) (S : Finset (Fin n → ℝ)) :
 `(δ, k, ε)`-rich up to degree `d` for the polynomial lists `(P, Q)`: every nonzero
 moment-matrix eigenvalue is at least `δ`; each kernel vector has a polynomial
 identity derived from `P` with every nonzero multiplier product of degree at most
-`k`; and every polynomial in `Q` exceeds `ε` at every point of `S`.
+`k`; and every polynomial in `Q` exceeds `ε` at every point of `S`. Here `d` and `k` are natural
+numbers and `δ` and `ε` are strictly positive real numbers.
 
 The monomial index includes the constant monomial, and the distribution is uniform
 on `S`; `S` need not contain every common zero. The data requested is the richness
