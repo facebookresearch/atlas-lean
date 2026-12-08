@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SignedUnitFractionZeroSumErdosProblem318Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e7c14a60dc0de8e6d14cadc7e5dbc4438b9054fcf7fb65c31061d14e1c2703f6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ba66640bd9b331a4b5814b961718fe45084fe894abe445686b4f4fef009db135"}
+  ]
+}
