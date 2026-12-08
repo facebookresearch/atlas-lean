@@ -40,3 +40,4 @@
 - [Polar Printed Jordan Quintic iterate not tendsto polar Factor](polar-printed-jordan-quintic-iterate-not.md)
 - [Polar Newton Schulz Scalar outside basin](polar-newton-schulz-scalar-outside-basin.md)
 - [Polar Factor zero](polar-factor-zero.md)
+- [Is Thin SVD](is-thin-svd.md)
