@@ -40,7 +40,8 @@ noncomputable def replicatorPoly (n : ℕ) (a : Fin (n + 1) → ℝ) (y : ℝ) :
 
 /-- Persistence probability of the degree-`n` random replicator polynomial:
 the probability that `fₙ(y) > 0` for all `y > 0` when the coefficients are
-i.i.d. standard normal (the product measure `⨅ _ : Fin (n+1), N(0,1)`). -/
+i.i.d. standard normal (the product measure $N(0,1)^{\otimes(n+1)}$ of $n+1$ independent standard
+normals). -/
 noncomputable def polyPersistence (n : ℕ) : ℝ :=
   (Measure.pi fun _ : Fin (n + 1) => gaussianReal 0 1).real
     {a | ∀ y : ℝ, 0 < y → 0 < replicatorPoly n a y}
@@ -48,8 +49,7 @@ noncomputable def polyPersistence (n : ℕ) : ℝ :=
 /-- Probability that the degree-`n` random replicator polynomial has no positive
 root, i.e. the `d = n + 1`-player game has no internal equilibrium: the
 probability that `fₙ(y) ≠ 0` for all `y > 0` when the coefficients are i.i.d.
-standard normal. By symmetry of the coefficients this equals twice
-`polyPersistence n`. -/
+standard normal. -/
 noncomputable def noInternalEquilibriumProb (n : ℕ) : ℝ :=
   (Measure.pi fun _ : Fin (n + 1) => gaussianReal 0 1).real
     {a | ∀ y : ℝ, 0 < y → replicatorPoly n a y ≠ 0}
@@ -75,7 +75,8 @@ persistence probability, by symmetry of the coefficients, hence decays like
 The conclusion is the conjunction of the polynomial persistence limit, the
 identification of the no-internal-equilibrium probability `qₙ` as
 `qₙ = 2 * polyPersistence n`, and the corollary limit
-`(log qₙ) / (π√(n+1)) → -b` with player count `d = n + 1`.
+`(log qₙ) / (π√(n+1)) → -b` with player count `d = n + 1`. Only the first conjunct is the source's
+Theorem 1.1; the source states neither the factor `2` nor the limit in `d`.
 
 The hypotheses state that `Z` is that process: `hGauss` (Gaussian),
 `hmean` (centered), `hcov` (stationary covariance `e^{-(s-t)²/4}`). `hcont`
