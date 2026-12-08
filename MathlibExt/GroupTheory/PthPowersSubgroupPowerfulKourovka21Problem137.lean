@@ -721,9 +721,9 @@ private theorem not_abelian_for_odd_prime (hp2 : 2 < p)
 
 
 /--
-**Kourovka 21.137 fails for every odd prime.** For every odd prime $p$ there is a finite
-$p$-group $G$ of exponent $p^2$ with a subgroup $P$ whose underlying set is exactly the set
-$\{x^p : x \in G\}$ of $p$-th powers in $G$, such that $P$ is not abelian.
+**Negation of Kourovka 21.137, abelian form for some odd prime, as a statement.** For every odd
+prime $p$ there is a finite $p$-group $G$ of exponent $p^2$ with a subgroup $P$ whose underlying set
+is exactly the set $\{x^p : x \in G\}$ of $p$-th powers in $G$, such that $P$ is not abelian.
 
 Muliarchyk's counterexample has order $p^{3p+1}$, and its subgroup of $p$-th powers is isomorphic
 to $\mathrm{UT}_3(\mathbb{F}_p) \times C_p^{p-1}$. The 21st issue of the Kourovka Notebook marks
