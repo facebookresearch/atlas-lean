@@ -4,7 +4,7 @@
   "entries": [
     {
       "path": "OpenConjectures/NumberTheory/AndricaPrimeGapConjecture/Statement.lean",
-      "imported_sha256": "f3cccfedaa042ee9249c50555f304603275fcedfd9d37b778309e96eb7db4235",
+      "imported_sha256": "a87207900506b3be71542d3466c72c52bd2d7f0afb4c0255077f93ae864be1fc",
       "statements": [
         "OpenConjectures.NumberTheory.AndricaPrimeGapConjecture.conjecture"
       ],

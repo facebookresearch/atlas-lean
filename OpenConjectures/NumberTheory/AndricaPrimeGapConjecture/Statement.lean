@@ -32,7 +32,8 @@ public import Mathlib.Data.Nat.Prime.Nth
 /-!
 # Andrica’s prime-gap conjecture
 
-For consecutive primes, the difference of their real square roots is strictly less than one.
+Andrica's conjecture states that, for consecutive primes, the difference of their real square roots
+is strictly less than one.
 `Nat.nth Nat.Prime` is zero based: index zero is 2. Thus all source indices n ≥ 1
 are represented, with explicit natural-to-real casts. The retrieved encyclopedic
 references present the statement as a conjecture; no complete literature clearance is claimed.
@@ -50,7 +51,8 @@ References and upstream attribution:
 
 namespace OpenConjectures.NumberTheory.AndricaPrimeGapConjecture
 
-/-- Every consecutive pair of primes satisfies Andrica’s strict square-root bound. -/
+/-- Andrica's conjecture: for every k, √p_{k+1} − √p_k < 1, where p_k = Nat.nth Nat.Prime k is the
+k-th prime, counted from p_0 = 2. -/
 def conjecture : Prop :=
   ∀ k : ℕ,
     Real.sqrt (((k + 1).nth Nat.Prime : ℕ) : ℝ) -
