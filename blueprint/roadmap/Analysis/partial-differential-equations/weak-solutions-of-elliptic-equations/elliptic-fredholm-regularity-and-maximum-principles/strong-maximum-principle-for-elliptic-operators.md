@@ -7,7 +7,7 @@ Let $U \subseteq \mathbb{R}^n$ be a bounded, connected, open set, and let $L$ be
 1. If $c \equiv 0$ in $U$ and $u$ attains its maximum over $\overline{U}$ at an interior point $x^0 \in U$, then $u$ is constant in $U$.
 2. If $c \ge 0$ in $U$ and $u$ attains a nonnegative maximum $M = \max_{\overline{U}} u \ge 0$ at an interior point $x^0 \in U$, then $u$ is constant in $U$.
 
-When $c \ge 0$ is not identically zero, the nonnegativity hypothesis $M \ge 0$ cannot be dropped: for $Lu = -u'' + u$ on $(-1, 1)$, the negative function $u(x) = -\cosh x$ satisfies $Lu = 0$ and attains its strict maximum $-1 < 0$ at the interior point $x = 0$. The proof applies Hopf's lemma to a maximal ball inside $\{u < M\}$ tangent to $\{u = M\}$.
+The proof applies Hopf's lemma to a maximal ball inside $\{u < M\}$ tangent to $\{u = M\}$.
 
 ## Depends on
 

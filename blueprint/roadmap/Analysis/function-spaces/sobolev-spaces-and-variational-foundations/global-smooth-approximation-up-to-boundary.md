@@ -8,8 +8,6 @@ $$
 \lim_{m \to \infty} \|u_m - u\|_{W^{k,p}(U)} = 0.
 $$
 
-The proof covers the compact boundary $\partial U$ by finitely many $C^1$ coordinate balls where $U$ lies strictly above a $C^1$ graph, shifts the function slightly outward along the local normal direction so the shifted domain contains the chart's intersection with $\overline{U}$, mollifies on the enlarged region, and patches with an interior approximation via a finite smooth partition of unity. Without boundary regularity, $C^\infty(\overline{U})$ can fail to be dense, for example on a slit disk.
-
 ## Depends on
 
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)

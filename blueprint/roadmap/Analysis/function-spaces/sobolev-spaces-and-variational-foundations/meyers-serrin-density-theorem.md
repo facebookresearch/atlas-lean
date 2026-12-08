@@ -8,7 +8,7 @@ $$
 \lim_{m \to \infty} \|u_m - u\|_{W^{k,p}(U)} = 0.
 $$
 
-Equivalently, the space $H^{k,p}(U)$ defined as the completion of $\{v \in C^\infty(U) : \|v\|_{W^{k,p}(U)} < \infty\}$ coincides with the weak-derivative space $W^{k,p}(U)$. The proof exhausts $U$ by concentric open shells $U_i$, constructs a countable locally finite smooth partition of unity $\{\zeta_i\}_{i=1}^\infty$ subordinate to the shell cover using mollified indicator cutoffs, mollifies each product $\zeta_i u$ with a shell-dependent radius $\varepsilon_i$ small enough that $\operatorname{supp}(\eta_{\varepsilon_i} * (\zeta_i u)) \subset\subset U$ and $\|\eta_{\varepsilon_i} * (\zeta_i u) - \zeta_i u\|_{W^{k,p}(U)} < \delta 2^{-i}$, and sums the locally finite series. The result does not require $u_m$ to extend smoothly to $\overline{U}$, and fails for $p = \infty$.
+Equivalently, the space $H^{k,p}(U)$ defined as the completion of $\{v \in C^\infty(U) : \|v\|_{W^{k,p}(U)} < \infty\}$ coincides with the weak-derivative space $W^{k,p}(U)$.
 
 ## Depends on
 

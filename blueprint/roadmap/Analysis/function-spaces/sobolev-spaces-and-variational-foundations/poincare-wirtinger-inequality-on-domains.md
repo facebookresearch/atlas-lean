@@ -14,7 +14,7 @@ $$
 \|u - (u)_U\|_{L^p(U)} \le C \|Du\|_{L^p(U)}.
 $$
 
-Connectedness is essential: if $U = U_1 \sqcup U_2$ has two disjoint nonempty open components, the locally constant function taking value $|U_2|$ on $U_1$ and $-|U_1|$ on $U_2$ has $Du = 0$ and $(u)_U = 0$ yet $u \ne 0$. For $1 \le p < \infty$, the proof argues by contradiction using Rellich–Kondrachov compactness to extract a $W^{1,p}$-weak / $L^p$-strong limit $u$ with $Du = 0$, $(u)_U = 0$, and $\|u\|_{L^p(U)} = 1$, contradicting constancy on connected $U$.
+For $1 \le p < \infty$, the proof argues by contradiction using Rellich–Kondrachov compactness to extract a $W^{1,p}$-weak / $L^p$-strong limit $u$ with $Du = 0$, $(u)_U = 0$, and $\|u\|_{L^p(U)} = 1$, contradicting constancy on connected $U$.
 
 ## Depends on
 

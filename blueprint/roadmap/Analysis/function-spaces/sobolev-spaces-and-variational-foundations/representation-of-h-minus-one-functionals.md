@@ -14,7 +14,7 @@ $$
 \|f\|_{H^{-1}(U)} = \inf \Bigl\{ \Bigl( \sum_{i=0}^n \|f^i\|_{L^2(U)}^2 \Bigr)^{1/2} : f = f^0 - \sum_{i=1}^n \partial_i f^i \text{ in } H^{-1}(U) \Bigr\},
 $$
 
-and the infimum is attained by taking $f^0 = u$ and $f^i = \partial_i u$, where $u \in H^1_0(U)$ is the Riesz representative of $f$ with respect to the $H^1(U)$ inner product.
+and the infimum is attained by taking $f^0 = u$ and $f^i = \partial_i u$, where $u \in H^1_0(U)$ is the Riesz representative of $f$ with respect to the $H^1(U)$ inner product, where $\|v\|_{H^1(U)} = \bigl(\int_U |v|^2 + |Dv|^2\,dx\bigr)^{1/2}$.
 
 ## Depends on
 
