@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 /-
 # Tree iterations with the equal-level relation
 
-The weak and strong tree iterations of a relational structure, chain logic with an
-abstract sibling logic and MSO on tree levels, and the definability of the clone
-predicate for finite alphabets with definable elements, with the binary-tree instance.
+The weak and strong tree iterations of a relational structure, and chain logic with an
+abstract sibling logic and MSO on tree levels. The theorem
+`clone_definable_of_namesElements` is proved in `MathlibExt.Logic.TreeIterationEqualLevel`.
 -/
 module
 
@@ -19,6 +19,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Fintype.Defs
 public import MathlibExt.ModelTheory.TreeIteration
+public import MathlibExt.Logic.TreeIterationEqualLevel
 
 /-!
 Source: Alex Spelten, Wolfgang Thomas and Sarah Winter, "Trees over infinite structures
@@ -43,18 +44,6 @@ open TreeIteration
 
 universe u
 
-/-- A finite relational signature: `k` relation symbols, `ar i` the arity of symbol `i`.
-There are no function symbols, as the source's alphabet structures are relational. -/
-structure AlphabetSignature where
-  /-- Number of relation symbols. -/
-  k : ℕ
-  /-- Arity of each relation symbol. -/
-  ar : Fin k → ℕ
-
-/-- An interpretation of `sig` on a domain `M`: a relation on `M` per symbol. -/
-def AlphabetInterp (sig : AlphabetSignature) (M : Type u) : Type u :=
-  ∀ i : Fin sig.k, (Fin (sig.ar i) → M) → Prop
-
 /-- The alphabet symbols of `sig` as an arity-indexed family, for
 `TreeIteration.RelationSymbol`. -/
 def AlphabetSymbols (sig : AlphabetSignature) (n : ℕ) : Type :=
@@ -78,18 +67,6 @@ abbrev IterationRealize {sig : AlphabetSignature} {M : Type u}
     (I : AlphabetInterp sig M) {strong sync : Bool} {n : ℕ}
     (s : IterationSymbols sig strong sync n) (w : Fin n → List M) : Prop :=
   TreeIteration.realize (AlphabetSymbolsInterp I) s w
-
-/-- The lifting of one alphabet symbol to a unary word predicate, via `LiftRelation`. -/
-def LiftUnary (sig : AlphabetSignature) {M : Type u} (I : AlphabetInterp sig M)
-    (i : Fin sig.k) (v : List M) : Prop :=
-  LiftRelation (I i) (fun _ => v)
-
-/-- Every element of `M` is named by a unary singleton predicate of `sig`: the source's
-standing Section 2 assumption that each element of a finite alphabet is definable. -/
-def NamesElements (sig : AlphabetSignature) {M : Type u}
-    (I : AlphabetInterp sig M) : Prop :=
-  ∀ m : M, ∃ i : Fin sig.k, sig.ar i = 1 ∧
-    ∀ f : Fin (sig.ar i) → M, I i f ↔ ∀ j, f j = m
 
 /-- An abstract alphabet logic `L` over `M`: formulas with `n` free variables and a
 satisfaction relation. The source does not define "logic" precisely; first-order logic is
@@ -165,40 +142,5 @@ and MSO on levels: the set of its sentences true in the structure. -/
 def Theory (sig : AlphabetSignature) {M : Type u} (I : AlphabetInterp sig M)
     (L : AlphabetLogic M) : Set (ChainSentence sig L) :=
   { ψ | ChainSentence.HoldsClosed I ψ }
-
-/-- The signature of `M₂`: two unary predicates. -/
-def Sig2 : AlphabetSignature := ⟨2, fun _ => 1⟩
-
-/-- `M₂ = ({0,1}, {0}, {1})`: symbol `i` names the singleton `{i}`. -/
-def Interp2 : AlphabetInterp Sig2 (Fin 2) := fun i f => ∀ j, f j = i
-
-/-- The label predicates of the binary tree with the equal-level relation: the liftings
-of `{0}` and `{1}`, the alphabet relations of `M#_{2,E}`. -/
-def BinaryLabel (b : Fin 2) (v : List (Fin 2)) : Prop :=
-  LiftUnary Sig2 Interp2 b v
-
-/-- The clone predicate is definable in the weak tree iteration when `M` is finite and
-every element is named by a singleton predicate: `C(v)` holds iff, for some `m` and `u`,
-`R_m^*(u)`, `S(u, v)` and `R_m^*(v)` hold. Finiteness makes the disjunction over `m ∈ M`
-finite, hence a genuine definition. The second conjunct is the `M₂` instance: the weak
-and strong iterations of `M₂` are interdefinable.
-Source: Alex Spelten, Wolfgang Thomas and Sarah Winter, "Trees over infinite structures
-and path logics with synchronization", in Proceedings 13th International Workshop on
-Verification of Infinite-State Systems (INFINITY 2011), Electronic Proceedings in
-Theoretical Computer Science 73, 2011, pp. 20-34, doi:10.4204/EPTCS.73.5, Section 2,
-https://arxiv.org/abs/1111.3107v1. -/
-public theorem_wanted clone_definable_of_namesElements :
-    (∀ (sig : AlphabetSignature) (M : Type u) [Fintype M] (I : AlphabetInterp sig M),
-      NamesElements sig I →
-      ∀ v : List M,
-        Clone v ↔
-          ∃ (m : M) (u : List M) (i : Fin sig.k),
-            sig.ar i = 1 ∧
-            (∀ f : Fin (sig.ar i) → M, I i f ↔ ∀ j, f j = m) ∧
-            LiftUnary sig I i u ∧ Child u v ∧ LiftUnary sig I i v) ∧
-    ∀ v : List (Fin 2),
-      Clone v ↔
-        ∃ (m : Fin 2) (u : List (Fin 2)),
-          BinaryLabel m u ∧ Child u v ∧ BinaryLabel m v
 
 end MathlibExt.Logic.TreeIterationEqualLevelWanted
