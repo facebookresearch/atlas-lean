@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook176.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "755340850b72f3f119aa9e1ff74190faec6cf9f5384b5ec406af6fb325e55d7b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: Moved from WantedExt/Analysis/FunctionalAnalysis/ScottishBook176Wanted.lean when the wanted statement was proved, keeping the names and statements. Also: the docstring of `eidelheit176_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}

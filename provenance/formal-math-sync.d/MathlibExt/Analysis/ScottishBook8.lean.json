@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/ScottishBook8.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f31183f26495b473d9bb7447e2384216b32d8d82cbec298afb827f1153b4080d", "rationale": "Moved from WantedExt/Analysis/ScottishBook8Wanted.lean when the factorization claim was refuted. The declarations retain their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/ScottishBook8Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the docstring of `mazur8CauchyProduct_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}
