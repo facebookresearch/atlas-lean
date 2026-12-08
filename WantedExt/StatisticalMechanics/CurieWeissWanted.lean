@@ -19,19 +19,20 @@ open MeasureTheory Chemistry.FiniteEnsembles
 
 namespace WantedExt.StatisticalMechanics
 
-/-- The zero-field Curie–Weiss Hamiltonian, partition function, and Gibbs measure on `N ≥ 1`
-Ising spins at inverse temperature `β > 0`, together with empirical magnetization, the uniform
-reference probability measure, normalized partition function, normalized pressure, and expectation.
-The returned data carry their defining formulas, the discrete magnetization range, and both
-normalizations of the Gibbs weights. Partition functions and pressure are specified for every real
-parameter, including the convention `p 0 = 0`. Expectation is integration against the Gibbs measure,
-equivalently the probability-weighted finite sum. The finite Boolean configuration space supplies
-finiteness, nonemptiness, and measurable singleton sets.
+/-- **The zero-field Curie–Weiss Hamiltonian is minus the squared spin sum divided by $2N$.**
+For $N≥1$ spins $σ_i∈\{-1,1\}$, write $S=\sum_i σ_i$. The empirical magnetisation is
+$m=S/N=-1+2k/N$ for some integer $0≤k≤N$, and $H=-S^2/(2N)=-Nm^2/2$.
+The uniform reference probability $ν$ gives each configuration mass $2^{-N}$.
+For every real $t$, $Z(t)=\sum_σ e^{-tH(σ)}$, $\widetilde Z(t)=2^{-N}Z(t)=\int e^{tNm^2/2}\,dν$,
+and $p(t)=N^{-1}\log\widetilde Z(t)=N^{-1}\log Z(t)-\log 2$, with $p(0)=0$.
+At $β>0$, the Gibbs mass is $μ(σ)=e^{-βH(σ)}/Z(β)=2^{-N}e^{βNm(σ)^2/2}/\widetilde Z(β)$.
+For every real observable $f$, its expectation is $\int f\,dμ=\sum_σ μ(σ)f(σ)$.
 
-Sources: S. Friedli and Y. Velenik, *Statistical Mechanics of Lattice Systems*, Cambridge
-University Press (2017), Chapter 2, Definition 2.1, https://doi.org/10.1017/9781316882603;
-R. S. Ellis, *Entropy, Large Deviations, and Statistical Mechanics*, Springer (1985),
-Chapter IV, §IV.4, https://doi.org/10.1007/978-1-4613-8533-2. -/
+Source: S. Friedli and Y. Velenik, *Statistical Mechanics of Lattice Systems*, Cambridge
+University Press (2017), Chapter 2, Definition 2.1 (background), https://doi.org/10.1017/9781316882603.
+
+Source: R. S. Ellis, *Entropy, Large Deviations, and Statistical Mechanics*, Springer
+(1985), Chapter IV, §IV.4 (background), https://doi.org/10.1007/978-1-4613-8533-2. -/
 public def_wanted curieWeiss (N : ℕ) (hN : 1 ≤ N) (β : ℝ) (hβ : 0 < β) :
     let Ω := StatMech.ConfigSpace (Fin N)
     Σ m : Ω → ℝ,
