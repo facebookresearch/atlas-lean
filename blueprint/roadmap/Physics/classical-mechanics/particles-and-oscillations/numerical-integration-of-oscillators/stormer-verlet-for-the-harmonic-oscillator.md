@@ -21,19 +21,13 @@ $$
 \kappa\,E(q_0, v_0) \le E(q_n, v_n) \le \kappa^{-1}E(q_0, v_0).
 $$
 
-So the energy error does not drift, unlike the explicit Euler step, whose matrix has determinant $1 + h^2\omega^2$.
-
-## Depends on
-
-- [Energy of a one-dimensional harmonic oscillator](../harmonic-oscillators-equilibrium-and-spring-netw/oscillator-energy.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Composing the three substeps gives $M$, and $\det M = a^2 + h^2c = 1$. Since $h^2c = 1 - a^2$, expanding $I(Mx)$ gives back $I(x)$. The trace of $M$ is $2a$: for $|a| < 1$, that is $0 < h\omega < 2$, $c > 0$, so $I$ is positive definite and invariant, which bounds the orbit. At $h\omega = 2$, $M = \begin{pmatrix} -1 & h \\ 0 & -1 \end{pmatrix}$, a Jordan block; for $h\omega > 2$, $|a| > 1$ and $M$ has a real eigenvalue of modulus greater than $1$. For part 4, $I/2 = E - (h^2\omega^4/8)q^2$ and $\omega^2q^2 \le 2E$ give $\kappa E \le I/2 \le E$ at every step.
+
+Statement prerequisites:
+
+- [Energy of a one-dimensional harmonic oscillator](../harmonic-oscillators-equilibrium-and-spring-netw/oscillator-energy.md)
 
 ## Sources
 
