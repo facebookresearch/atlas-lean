@@ -62,8 +62,6 @@ continuous function $\varphi : X \times Y \times \mathbb{R} \to \mathbb{R}$ that
 decreasing in its third argument and satisfies $\varphi(x, y, \mathbb{R}) = \mathbb{R}$ for all
 $(x, y) \in X \times Y$.
 
-Source's version: $X$ and $Y$ are compact subsets of metric spaces.
-
 Source: introduced here, for the generating functions of G. Nöldeke and L. Samuelson, *The
 implementation duality*, Econometrica 86 (2018), 1283–1324, Section 2.1, Assumption 1 (numbering
 of Cowles Foundation Discussion Paper 1993R2, March 2018, the version read), which are stated
