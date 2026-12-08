@@ -16,4 +16,3 @@ How sources sharing the links of a network should divide their capacity: Pareto 
 - [Utility-fair rate allocations](utility-fair-rate-allocations.md)
 - [Accumulation points of utility-fair allocations are max-min fair](accumulation-points-of-utility-fair-allocations-are-max-min-fair.md)
 - [Max-min fairness is the limit of utility fairness](max-min-fairness-is-the-limit-of-utility-fairness.md)
-- [Geometry of the feasible rate allocations](feasible-geometry.md)
