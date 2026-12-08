@@ -7,8 +7,3 @@ Hansen's generalized method of moments (GMM): population moment restrictions, co
 - [Asymptotic normality of the generalized method of moments estimator](gmm-asymptotic-normality.md)
 - [Hansen optimal GMM weighting matrix and asymptotic efficiency bound](hansen-optimal-weighting-and-efficiency-bound.md)
 - [Hansen's J-test of overidentifying moment restrictions](hansen-j-test-of-overidentifying-restrictions.md)
-- [GMM moment model](gmmmoment-model.md)
-- [Just-identified model](just-identified.md)
-- [Overidentified model](overidentified.md)
-- [GMM sample moment](gmm-sample-moment.md)
-- [GMM criterion](gmm-criterion.md)
