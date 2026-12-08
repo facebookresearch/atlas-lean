@@ -1,5 +1,6 @@
 # Symplectic Gram–Schmidt over $\mathbb{F}_2$
 
+Let $n, k$ be natural numbers with $k \le n$.
 Let $\omega$ be the [symplectic product](symplectic-product-of-pauli-operators.md) on $\mathbb{F}_2^{2n}$ and let
 $V \subseteq \mathbb{F}_2^{2n}$ be an isotropic subspace ($\omega(v, w) = 0$ for all $v, w \in V$) of dimension $n - k$.
 Its symplectic complement $V^{\perp} = \{ u : \omega(u, v) = 0 \ \forall v \in V \}$ has dimension $n + k$ and contains
@@ -7,17 +8,15 @@ $V$, and there are vectors $z_1, \dots, z_k, x_1, \dots, x_k \in V^{\perp}$ with
 
 $$\omega(z_i, z_j) = \omega(x_i, x_j) = 0, \qquad \omega(z_i, x_j) = \delta_{ij},$$
 
-such that $V^{\perp} = V \oplus \operatorname{span}(z_1, \dots, z_k, x_1, \dots, x_k)$. Proof: extend $V$ to a maximal
-isotropic subspace $V \oplus \operatorname{span}(z_1, \dots, z_k)$ inside $V^{\perp}$; nondegeneracy of $\omega$ gives
-$x_j \in V^{\perp}$ pairing with $z_j$ only, and replacing $x_2, \dots, x_k$ in turn by $x_j + \sum_{i < j} \omega(x_i, x_j) z_i$,
-with the $x_i$ already replaced, makes them isotropic while keeping $\omega(z_i, x_j) = \delta_{ij}$, as in Gram–Schmidt
-orthogonalization.
+such that $V^{\perp} = V \oplus \operatorname{span}(z_1, \dots, z_k, x_1, \dots, x_k)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md): nondegeneracy of the symplectic form
 

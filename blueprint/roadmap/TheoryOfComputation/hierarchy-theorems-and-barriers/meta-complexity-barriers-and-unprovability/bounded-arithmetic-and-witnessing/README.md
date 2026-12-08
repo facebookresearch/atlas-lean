@@ -21,4 +21,5 @@ The theories PV, S^i_2, T^i_2 and APC1, extended Frege with Cook's translation, 
 - [Is Winning Node](is-winning-node.md)
 - [`L`-strategy](is-strategy.md)
 - [Universal winning `L`-strategy](is-universal-winning.md)
+- [Game-theoretic witnessing theorem](game-theoretic-witnessing.md)
 - [Game-theoretic witnessing for sentences with arbitrarily many quantifiers](tree-exploration-witnessing-theorem.md)

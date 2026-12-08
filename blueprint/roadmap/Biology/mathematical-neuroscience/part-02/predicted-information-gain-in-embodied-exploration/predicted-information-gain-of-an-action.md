@@ -6,19 +6,29 @@ In a controllable Markov chain with unknown kernel $\boldsymbol\Theta$ (prior $f
 
 $$\mathrm{IG}(a,s,s^*) = I_M(\Theta\,\|\,\hat\Theta) - I_M(\Theta\,\|\,\hat\Theta^{a,s\to s^*}) = \sum_{s'}\Theta_{ass'}\log_2\frac{\hat\Theta^{a,s\to s^*}_{ass'}}{\hat\Theta_{ass'}},$$
 
-which the agent cannot compute because it depends on the true $\Theta$ and on the unknown outcome $s^*$. The second equality uses the row independence: the observation then changes no row of the estimate other than $(a,s)$. (The source draws its rows independently but does not state this hypothesis; for a prior tying rows together the gain is the sum of the KL terms over all rows that move.)
+which the agent cannot compute because it depends on the true $\Theta$ and on the unknown outcome $s^*$. The second equality uses the row independence: the observation then changes no row of the estimate other than $(a,s)$. (The page assumes independent rows; Theorem 2 of the source does not state this hypothesis.)
 
 **Theorem (predicted information gain).** If the agent is in state $s$ with data $\vec d$, the expected information gain of action $a$ over the posterior of $\boldsymbol\Theta$ and the outcome $s^*$ is
 
 $$\mathrm{PIG}(a,s) := \mathbb{E}_{s^*,\boldsymbol\Theta\mid\vec d}\big[\mathrm{IG}(a,s,s^*)\big] = \sum_{s^*}\hat\Theta_{ass^*}\,D_{\mathrm{KL}}\big(\hat\Theta^{a,s\to s^*}_{as\cdot}\,\big\|\,\hat\Theta_{as\cdot}\big).$$
 
-PIG is computable from the agent's own model: imagine each outcome $s^*$, measure how far it would move the model (KL divergence), and average with the current predictive probabilities. A greedy explorer chooses $a = \arg\max_a \mathrm{PIG}(a,s)$ in its current state; because the agent is embodied (it can only act where it is), better strategies plan over future states using PIG as a reward.
+PIG is computable from the agent's own model: imagine each outcome $s^*$, measure how far it would move the model (KL divergence), and average with the current predictive probabilities.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+Little and Sommer, Section 3.3, Eq. (9) and the sentences before it: "PIG represents a utility function that can be used to guide exploration. Since greedy maximization of PIG is optimal for the unembodied agent, one might expect a similar strategy to be promising for an embodied agent. Unlike the unembodied control, however, the embodied agent [PIG(greedy)] would only be able to select its action, not its state:"
+
+$$a_{\mathrm{PIG(greedy)}} := \arg\max_a \mathrm{PIG}(a,s) \qquad (9)$$
+
+Section 3.3, after Eq. (10): "Applying the VI algorithm to PIG, we construct a behavioral policy PIG(VI) that coordinates actions over several time steps toward the approximate maximization of expected information gain".
 
 ## Expansion
 
 Condition on $s^*$ first. Given $\vec d$ and $s^*$, the posterior mean of $\boldsymbol\Theta_{ass'}$ is $\hat\Theta^{a,s\to s^*}_{ass'}$, and the log ratio in IG does not depend on $\boldsymbol\Theta$, so the inner expectation becomes $D_{\mathrm{KL}}(\hat\Theta^{a,s\to s^*}_{as\cdot}\|\hat\Theta_{as\cdot})$. The outer average uses $p(s^*\mid a,s,\vec d) = \hat\Theta_{ass^*}$. The right-hand side had appeared earlier, ad hoc, as a model of human hypothesis testing; the theorem identifies it with the expected reduction in missing information.
 
-## Depends on
+Statement prerequisites:
 
 - [Bayesian estimate minimizes expected missing information](bayesian-estimate-minimizes-expected-missing-information.md)
 
