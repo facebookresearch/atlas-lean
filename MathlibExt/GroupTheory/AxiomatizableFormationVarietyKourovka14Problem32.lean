@@ -774,10 +774,10 @@ private theorem not_isVariety_isLocPowImage {S : Type} [Group S] [IsSimpleGroup 
   rw [← Subgroup.coe_subtype, hlift, h, map_one]
 
 /--
-**Not every axiomatizable formation of groups is a variety.** The Gaglione–Spellman question
-(Kourovka 14.32) has a negative answer: it is not the case that every first-order axiomatizable
-formation of groups is a variety, that is, some class of groups is a formation and is first-order
-axiomatizable but is not a variety.
+**Negation of axiomatizable formations being varieties (Kourovka 14.32), as a statement.** The
+Gaglione–Spellman question (Kourovka 14.32) has a negative answer: it is not the case that every
+first-order axiomatizable formation of groups is a variety, that is, some class of groups is a
+formation and is first-order axiomatizable but is not a variety.
 
 Kearnes proved more: every variety of groups that contains a finite non-solvable group contains a
 first-order axiomatizable subformation that is not a variety.
