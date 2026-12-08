@@ -7,9 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Cslib.Foundations.Semantics.LTS.Basic
-public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Data.Finset.Defs
 public import Mathlib.Logic.Function.Basic
 
 /-!
@@ -21,7 +20,7 @@ and infinite computations that repeat deadlocked states.
 
 @[expose] public section
 
-namespace Cslib.LossyChannelSystemsWanted
+namespace Cslib.Distributed.LossyChannelSystems
 
 /-- A transition operation over actions `A`, channels `C` and messages `M`: `send c m` sends the
 message `m` on channel `c`, `receive c m` receives `m` from channel `c`, and `action a` performs
@@ -67,4 +66,4 @@ structure Semantics {S A C M : Type*} [DecidableEq C]
       lts.UnlabelledTr (γ n) (γ (n + 1)) ∨
         (lts.IsTerminal (γ n) ∧ γ (n + 1) = γ n)
 
-end Cslib.LossyChannelSystemsWanted
+end Cslib.Distributed.LossyChannelSystems
