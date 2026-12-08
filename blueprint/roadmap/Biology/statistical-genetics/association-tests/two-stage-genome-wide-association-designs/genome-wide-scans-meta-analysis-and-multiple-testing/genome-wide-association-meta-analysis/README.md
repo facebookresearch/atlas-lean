@@ -3,6 +3,11 @@
 Combining per-SNP effect estimates from several association studies: inverse-variance weighting and heterogeneity, fixed effects (one common effect) and random effects (study effects drawn from a distribution) viewed as likelihood-ratio tests on the summary statistics, genomic control, meta-analysis of correlated estimates, and per-dataset effect predictions.
 
 - [Inverse-variance fixed-effects association test and the heterogeneity index](inverse-variance-fixed-effects-meta-analysis-and-heterogeneity.md)
+- [Standard Error](standard-error.md)
+- [Z Statistic](z-statistic.md)
+- [Gaussian Likelihood](gaussian-likelihood.md)
+- [Likelihood Ratio](likelihood-ratio.md)
+- [Two Sided PValue](two-sided-pvalue.md)
 - [Fixed-effects meta-analysis as a likelihood-ratio test](fixed-effects-meta-analysis-as-a-likelihood-ratio-test.md)
 - [DerSimonian–Laird random-effects association test](dersimonian-laird-random-effects-meta-analysis.md)
 - [Han–Eskin random-effects meta-analysis](han-eskin-random-effects-meta-analysis.md)

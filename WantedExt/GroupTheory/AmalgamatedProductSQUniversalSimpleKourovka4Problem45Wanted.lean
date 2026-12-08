@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.AmalgamatedProductSQUniversalSimpleKourovka4Pro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.45 (P. M.
-Neumann). UnsolvedMath record UM-00700252 (`KOU-4.45`), dataset ulamai/UnsolvedMath v1.8.0.
+Neumann). UnsolvedMath record UM-00700252 (`KOU-4.45`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The two factors are a family `G : Fin 2 → Type`, `A = G 0`, `B = G 1`, with `H = φ₀(C) ≤ A` and `K =
 φ₁(C) ≤ B` for injective homomorphisms `φᵢ` from a common group `C`; the amalgamated free product is

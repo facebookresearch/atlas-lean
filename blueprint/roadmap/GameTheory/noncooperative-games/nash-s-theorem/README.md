@@ -188,6 +188,10 @@ Brouwer's fixed-point theorem for products of simplices, by Nash's 1951 argument
 - [Is Mixed Supported In of refl Trans Gen of is Mixed Nash](is-mixed-supported-in-of-refl-trans-gen.md)
 - [Mem never Best Reply Iter of is Mixed Nash](mem-never-best-reply-iter-of-is-mixed-na.md)
 
+## Wanted: strict, weak and ε-strict dominance by mixed strategies
+
+- [Pure domination is mixed domination by a point mass](is-dominated-by-mixed-single-iff.md)
+
 ## Related topics
 
 - [Von Neumann's minimax theorem](../von-neumann-s-minimax-theorem/README.md): the two-player zero-sum case.
