@@ -122,45 +122,30 @@ private theorem two_small_powers (a b c : ℕ) (hb : b < a) (hc : c < b) :
   rw [pow_succ] at hp'
   omega
 
+/-- If `n = 2 ^ m + 2 ^ c + r` with `0 < r < 2 ^ c`, then `n` lies strictly between
+`2 ^ m + 2 ^ c` and `2 ^ m + 2 ^ (c + 1)`. -/
+private theorem interval_of_tail (m n c r : ℕ) (hn : n = 2 ^ m + 2 ^ c + r) (h0 : 0 < r)
+    (hr : r < 2 ^ c) : 2 ^ m + 2 ^ c < n ∧ n < 2 ^ m + 2 ^ (c + 1) := by
+  rw [pow_succ]
+  omega
+
 private theorem form_interval (m n : ℕ) (hform : twoComplexityAddTwoForm m n) :
     ∃ c : ℕ, 2 ^ m + 2 ^ c < n ∧ n < 2 ^ m + 2 ^ (c + 1) := by
   rcases hform with ⟨a, b, _, hb, _, rfl⟩ | ⟨a, b, c, _, hb, hc, _, _, rfl⟩ |
     ⟨a, ha, hpos, rfl⟩ | ⟨hm, rfl⟩
-  · refine ⟨a, ?_, ?_⟩
-    · have hp := Nat.two_pow_pos b
-      omega
-    · have hp := Nat.pow_lt_pow_right (a := 2) (by decide) hb
-      rw [pow_succ]
-      omega
-  · refine ⟨a, ?_, ?_⟩
-    · have hp := Nat.two_pow_pos b
-      have hp' := Nat.two_pow_pos c
-      omega
-    · have hp := two_small_powers a b c hb hc
-      rw [pow_succ]
-      omega
+  · exact ⟨a, interval_of_tail m _ a (2 ^ b) rfl (Nat.two_pow_pos b)
+      (Nat.pow_lt_pow_right (a := 2) (by decide) hb)⟩
+  · exact ⟨a, interval_of_tail m _ a (2 ^ b + 2 ^ c) (by ring) (by positivity)
+      (two_small_powers a b c hb hc)⟩
   · by_cases heq : a = m - 3
-    · refine ⟨a + 1, ?_, ?_⟩
-      · rw [← heq, pow_succ]
-        have hp := Nat.two_pow_pos (a - 1)
-        omega
-      · rw [← heq, pow_succ, pow_succ]
-        have hp := Nat.pow_lt_pow_right (a := 2) (by decide) (show a - 1 < a by omega)
-        omega
-    · refine ⟨m - 3, ?_, ?_⟩
-      · have hp := Nat.two_pow_pos a
-        have hp' := Nat.two_pow_pos (a - 1)
-        omega
-      · have hp := two_small_powers (m - 3) a (a - 1) (by omega) (by omega)
-        rw [pow_succ]
-        omega
-  · refine ⟨m - 5, ?_, ?_⟩
-    · have hp := Nat.two_pow_pos (m - 6)
-      have hp' := Nat.two_pow_pos (m - 7)
-      omega
-    · have hp := two_small_powers (m - 5) (m - 6) (m - 7) (by omega) (by omega)
-      rw [pow_succ]
-      omega
+    · refine ⟨a + 1, interval_of_tail m _ (a + 1) (2 ^ (a - 1)) ?_ (Nat.two_pow_pos (a - 1))
+        (Nat.pow_lt_pow_right (a := 2) (by decide) (show a - 1 < a + 1 by omega))⟩
+      rw [← heq, pow_succ]
+      ring
+    · exact ⟨m - 3, interval_of_tail m _ (m - 3) (2 ^ a + 2 ^ (a - 1)) (by ring) (by positivity)
+        (two_small_powers (m - 3) a (a - 1) (by omega) (by omega))⟩
+  · exact ⟨m - 5, interval_of_tail m _ (m - 5) (2 ^ (m - 6) + 2 ^ (m - 7)) (by ring)
+      (by positivity) (two_small_powers (m - 5) (m - 6) (m - 7) (by omega) (by omega))⟩
 
 private theorem build_form (m n : ℕ) (hform : twoComplexityAddTwoForm m n) :
     CanBuild 2 (m + 2) n := by
