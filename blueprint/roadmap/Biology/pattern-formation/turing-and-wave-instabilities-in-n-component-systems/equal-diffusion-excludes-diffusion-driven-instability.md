@@ -4,13 +4,13 @@ Consider the $n$-component reaction–diffusion system $\partial_t u = D \nabla^
 
 **Theorem.** If $D_1 = \dots = D_n = \delta \ge 0$, then for every $\mu > 0$ every eigenvalue of $J - \mu D$ has negative real part. Hence there is no neutral mode (Turing or wave), no crossing and no growing mode (neither a Turing nor a wave instability) around $P$.
 
-## Depends on
-
-- [Diffusion-driven instability (Turing 1952)](../turing-patterns-and-diffusion-driven-instability/turing-instability.md)
-
 ## Expansion
 
 With $D = \delta I$, $\lambda$ is an eigenvalue of $J - \mu D$ exactly when $\lambda + \mu\delta$ is an eigenvalue of $J$. Stability of $J$ gives $\operatorname{Re}(\lambda) < -\mu\delta \le 0$, so no eigenvalue of $J - \mu D$ reaches the closed right half-plane for any $\mu > 0$. Unequal diffusion is therefore necessary for either instability.
+
+Statement prerequisites:
+
+- [Diffusion-driven instability (Turing 1952)](../turing-patterns-and-diffusion-driven-instability/turing-instability.md)
 
 ## Sources
 

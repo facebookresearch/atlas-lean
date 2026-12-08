@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Bernoulli/SumPolyBernoulli.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "35ba1ddb2dd2d8801eb0db80f40be4be22657f2b09d8f74112ea5c3ba9238e40", "rationale": "Move and prove sum_bernoulli_eq_polyBernoulli from WantedExt/NumberTheory/BernoulliStirlingHarmonicWanted.lean, preserving its name, statement and published Corollary 3 docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

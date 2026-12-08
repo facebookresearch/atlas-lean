@@ -103,8 +103,9 @@ comes with precise rules, its entry links to them.
   ([Picking a task](../CONTRIBUTING.md#picking-a-task)).
 - **Taxonomy**: the subjects, fields and topics under which pages are filed,
   in `scripts/taxonomy.json`.
-- **Wanted statement**: a result stated in Lean whose proof, or whose
-  definition, is deferred, kept in the `WantedExt` library.
+- **Wanted statement**: a statement in Lean whose proof, or whose definition, is
+  deferred, kept in the `WantedExt` library. WantedExt holds target statements:
+  established results awaiting Lean proofs, and open problems.
 - **Wiki**: the graph's pages and data: everything under `blueprint/`, with
   `scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger and
   `scripts/mathgraph-map.jsonl`

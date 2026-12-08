@@ -225,6 +225,22 @@ private lemma deflection_eq_mode {EI k P x : ℝ} (hx : 0 ≤ x) :
 lemma deflection_neg (EI k P x : ℝ) : deflection EI k P (-x) = deflection EI k P x := by
   simp only [deflection, abs_neg]
 
+/-- For `EI > 0` and `k > 0`, `β = decayRate EI k` and `a = P * β / (2 * k)` satisfy
+`8 * EI * β ^ 3 * a = P`. -/
+private lemma decayRate_shear_eq {EI k : ℝ} (hEI : 0 < EI) (hk : 0 < k) (P : ℝ) :
+    8 * EI * decayRate EI k ^ 3 * (P * decayRate EI k / (2 * k)) = P := by
+  calc
+    _ = (4 * EI * decayRate EI k ^ 4) * P / k := by ring
+    _ = P := by rw [decayRate_pow_four hEI hk]; field_simp [hEI.ne', hk.ne']
+
+/-- For `EI > 0` and `k > 0`, the decaying mode jet with rate `decayRate EI k` and any coefficient
+pair `c` is a half-line jet. -/
+private lemma isHalfLineJet_modeJet_neg {EI k : ℝ} (hEI : 0 < EI) (hk : 0 < k) (c : ℝ × ℝ) :
+    IsHalfLineJet EI k (modeJet (decayRate EI k) (-1) c) := by
+  intro x _
+  rw [← jetField_eq hEI hk]
+  exact (hasDerivAt_modeJet (decayRate EI k) (-1) c x (.inl rfl)).hasDerivWithinAt
+
 /-- For `EI > 0` and `k > 0`, the profile `deflection EI k P` satisfies the point-load problem:
 it solves the equations on both half-lines, decays, and produces the prescribed jump at zero. -/
 theorem isPointLoadSolution_deflection {EI k : ℝ} (hEI : 0 < EI) (hk : 0 < k) (P : ℝ) :
@@ -232,27 +248,15 @@ theorem isPointLoadSolution_deflection {EI k : ℝ} (hEI : 0 < EI) (hk : 0 < k) 
   let β := decayRate EI k
   let a := P * β / (2 * k)
   let u := modeJet β (-1) (a, a)
-  have hjet : IsHalfLineJet EI k u := by
-    intro x _
-    rw [← jetField_eq hEI hk]
-    exact (hasDerivAt_modeJet β (-1) (a, a) x (.inl rfl)).hasDerivWithinAt
+  have hjet : IsHalfLineJet EI k u := isHalfLineJet_modeJet_neg hEI hk (a, a)
   have hdec : Tendsto (fun x ↦ u x 0) atTop (𝓝 0) := mode_decay (decayRate_pos hEI hk) (a, a)
-  have h0 : u 0 = ![a, 0, -2 * β ^ 2 * a, 4 * β ^ 3 * a] := by
-    rw [show u 0 = modeJet β (-1) (a, a) 0 from rfl, modeJet_zero]
-    funext j
-    fin_cases j <;> norm_num <;> ring
   refine ⟨u, u, hjet, hjet, ?_, hdec, hdec, ?_, rfl, ?_⟩
   · intro x hx
     rw [deflection_neg, deflection_eq_mode hx]
     exact ⟨rfl, rfl⟩
-  · rw [h0]
-    norm_num
-  · rw [h0]
-    change EI * (4 * β ^ 3 * a + 4 * β ^ 3 * a) = P
-    have hβ4 : β ^ 4 = k / (4 * EI) := decayRate_pow_four hEI hk
-    calc
-      _ = (4 * EI * β ^ 4) * P / k := by unfold a; ring
-      _ = P := by rw [hβ4]; field_simp [hEI.ne', hk.ne']
+  · norm_num [u, modeJet_zero]
+  · norm_num [u, modeJet_zero]
+    linear_combination decayRate_shear_eq hEI hk P
 
 /-! ## D. Uniqueness from the initial jets and decay -/
 
@@ -362,7 +366,6 @@ theorem IsPointLoadSolution.eq_deflection {EI k P : ℝ} {w : ℝ → ℝ}
   obtain ⟨u, v, hu, hv, hw, huD, hvD, h1, h2, h3⟩ := h
   let β := decayRate EI k
   have hb : 0 < β := decayRate_pos hEI hk
-  have hβ4 : β ^ 4 = k / (4 * EI) := decayRate_pow_four hEI hk
   have field (f : ℝ → Fin 4 → ℝ) (hf : IsHalfLineJet EI k f) :
       ∀ x ∈ Ici (0 : ℝ), HasDerivWithinAt f (jetField β (f x)) (Ici 0) x := by
     intro x hx
@@ -384,10 +387,7 @@ theorem IsPointLoadSolution.eq_deflection {EI k P : ℝ} {w : ℝ → ℝ}
   have ca : c.1 = P * β / (2 * k) := by
     rw [← h0, ← h2, ← hc1] at h3
     have hh : (8 * EI * β ^ 3) * c.1 = P := by linear_combination h3
-    have hk' : 4 * EI * β ^ 4 = k := by rw [hβ4]; field_simp [hEI.ne']
-    apply (eq_div_iff (by positivity : 2 * k ≠ 0)).2
-    rw [← hk', ← hh]
-    ring
+    exact mul_left_cancel₀ (by positivity) (hh.trans (decayRate_shear_eq hEI hk P).symm)
   have cc : c = (P * β / (2 * k), P * β / (2 * k)) := Prod.ext ca (hc1.symm.trans ca)
   funext x
   by_cases hx : 0 ≤ x
@@ -500,10 +500,7 @@ lemma ei_mul_iteratedDerivWithin_three_deflection_zero {EI k : ℝ} (hEI : 0 < E
   let β := decayRate EI k
   let a := P * β / (2 * k)
   let u := modeJet β (-1) (a, a)
-  have hu : IsHalfLineJet EI k u := by
-    intro x _
-    rw [← jetField_eq hEI hk]
-    exact (hasDerivAt_modeJet β (-1) (a, a) x (.inl rfl)).hasDerivWithinAt
+  have hu : IsHalfLineJet EI k u := isHalfLineJet_modeJet_neg hEI hk (a, a)
   have hw : EqOn (deflection EI k P) (fun x ↦ u x 0) (Ici 0) :=
     fun _ hx ↦ deflection_eq_mode hx
   have h3 : iteratedDerivWithin 3 (deflection EI k P) (Ici 0) 0 = u 0 3 :=
@@ -512,11 +509,7 @@ lemma ei_mul_iteratedDerivWithin_three_deflection_zero {EI k : ℝ} (hEI : 0 < E
   change EI * modeJet β (-1) (a, a) 0 3 = P / 2
   rw [modeJet_zero]
   norm_num
-  calc
-    _ = (4 * EI * β ^ 4) * P / (2 * k) := by unfold a; ring
-    _ = _ := by
-      rw [show β ^ 4 = k / (4 * EI) from decayRate_pow_four hEI hk]
-      field_simp [hEI.ne', hk.ne']
+  linear_combination decayRate_shear_eq hEI hk P / 2
 
 /-- For `EI > 0` and `k > 0`, the jump `EI * (w'''(0+) - w'''(0-))` of the profile `w` is `P`.
 The one-sided derivatives use the physical coordinate, so the left derivative has the opposite

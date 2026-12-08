@@ -48,3 +48,7 @@
 - [Independent interarrival times of a Poisson process](i-indep-fun-interarrival.md)
 - [Exponential interarrival times of a Poisson process](has-law-interarrival.md)
 - [Gamma law of the hitting times of a Poisson process](has-law-hitting-time.md)
+
+## Expected number of points of a thinning
+
+- [Expected number of points of a thinning](lintegral-thinning.md)

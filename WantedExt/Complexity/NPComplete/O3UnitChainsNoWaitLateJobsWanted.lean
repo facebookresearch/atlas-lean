@@ -23,10 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessWanted
+public import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitLateJobsDefs
 
 @[expose] public section
 
@@ -52,7 +49,7 @@ Given an integer `K`, the question is whether some feasible schedule has at most
 
 The instance (due dates `d_i` of the jobs listed one per entry, chain arcs, `K`) and its
 well-formedness (the arcs form chains on the jobs) are those of the flow shop
-`F3|p_ij=1;chains|ΣU_i` (`F3UnitChainsLateJobsWanted`). Machines are `Fin 3`, jobs `Fin n`. A
+`F3|p_ij=1;chains|ΣU_i` (`F3UnitChainsLateJobsDefs`). Machines are `Fin 3`, jobs `Fin n`. A
 schedule gives operation `O_jk` the start time `σ k j`; `σ` is a unit-time open-shop schedule
 obeying the chain arcs (`UnitOpenShopOutTreeMaxLateness.IsUnitOpenShopSchedule`: the operations
 on one machine, and the operations of one job, start at pairwise different times, and if `i`
@@ -76,31 +73,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- `σ k j` (start of job `j`'s unit operation on machine `k`) is a no-wait unit-time open-shop
-schedule on `m` machines for the precedence arcs `A`, job `j` starting at `S j`: `σ` is a
-unit-time open-shop schedule (`UnitOpenShopOutTreeMaxLateness.IsUnitOpenShopSchedule`), and every
-operation of job `j` starts in `[S j, S j + m)`, so that the `m` operations of the job run back to
-back from `S j` on. -/
-def IsNoWaitSchedule (m n : ℕ) (A : List (ℕ × ℕ)) (S : Fin n → ℕ) (σ : Fin m → Fin n → ℕ) :
-    Prop :=
-  IsUnitOpenShopSchedule m n A σ ∧ ∀ k j, S j ≤ σ k j ∧ σ k j < S j + m
-
-/-- Some no-wait schedule has at most `K` late jobs: jobs `j` with completion time
-`C_j = S j + 3` greater than the due date `d_j`. -/
-def O3UnitChainsNoWaitLateJobsFeasible (i : F3UnitChainsLateJobsInstance) : Prop :=
-  ∃ (S : Fin i.1.length → ℕ) (σ : Fin 3 → Fin i.1.length → ℕ),
-    IsNoWaitSchedule 3 i.1.length i.2.1 S σ ∧
-      (Finset.univ.filter fun j : Fin i.1.length => i.1.get j < S j + 3).card ≤ i.2.2
-
-open Classical in
-/-- `O3|p_ij=1;chains;no-wait|ΣU_i` as a decision problem over bitstrings. -/
-noncomputable def o3UnitChainsNoWaitLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := F3UnitChainsLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ O3UnitChainsNoWaitLateJobsFeasible i)
-  | none => false
 
 /-- **NO-WAIT OPEN SHOP `O3|p_ij=1;chains;no-wait|ΣU_i` belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

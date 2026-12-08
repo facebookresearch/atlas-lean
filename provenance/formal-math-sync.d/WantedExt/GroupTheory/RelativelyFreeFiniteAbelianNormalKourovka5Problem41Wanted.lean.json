@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/RelativelyFreeFiniteAbelianNormalKourovka5Problem41Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "215a392178e30031b7bd92d5640af598e3c9a23e7c9f975c08e50f488bd1e610", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "684ef68d7a403ff6424e1ee5580929a12c6517e998407ea760471d024295d7d5"}
+  ]
+}

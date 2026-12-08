@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasShiftedBinomialConvolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bb7d8585042f4b8869d4ca0b2bf5d56e36e2412b911a2ee106a2d0035116fc57", "rationale": "Move the shifted-binomial Lucas convolution from WantedExt/NumberTheory/Recurrences/SecondOrderBinomialSumsWanted.lean when proved, keeping its declaration name, statement and docstring. The moved docstring retains editorial changes whose backport remains pending. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

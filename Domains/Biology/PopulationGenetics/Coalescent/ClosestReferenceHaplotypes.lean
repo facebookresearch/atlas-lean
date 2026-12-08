@@ -457,15 +457,12 @@ theorem integral_closestCount {n : ℕ} (hn : 1 ≤ n) :
   classical
   let s := (univ.image (closestCount n)) ∪ Icc 1 n
   have hex (h : RankedHistory (n + 1)) : (closestCount n h : ℝ) =
-      ∑ u ∈ s, (u : ℝ) * sizeInd u (closestCount n h) := by
-    simp [sizeInd, mul_ite, s]
-  have hi (u : ℕ) : (∫ h, sizeInd u (closestCount n h) ∂randomJoining (n + 1)) = mass n u := by
-    simpa [closestCount] using
-      (integral_firstPartner n (List.replicate n 1) List.length_replicate hn u).trans
-        (firstJoinProb_singletons n u)
+      ∑ u ∈ s, (u : ℝ) * {g | closestCount n g = u}.indicator 1 h := by
+    simp [Set.indicator_apply, mul_ite, s]
   simp_rw [hex]
   rw [integral_finsetSum s (fun _ _ => .of_finite)]
-  simp_rw [integral_const_mul, hi]
+  simp_rw [integral_const_mul, integral_indicator_one (.of_discrete),
+    randomJoining_closestCount hn]
   rw [← sum_mul_mass hn]
   refine (sum_subset (s₁ := Icc 1 n) (s₂ := s) subset_union_right ?_).symm
   intro u _ hu
