@@ -24,7 +24,9 @@ Expanding $G(W*\varrho)^2=G(\varrho_0)^2+2\varepsilon G(\varrho_0)G'(\varrho_0)W
 
 ## Depends on
 
-- [Mean-field limit of density-suppressed random walks](mean-field-limit-of-density-suppressed-random-walks.md)
+- [Existence of weak solutions with L2 initial data](existence-of-weak-solutions-with-l2-initial-data.md)
+- [Very weak solutions for measure initial data](very-weak-solutions-for-measure-initial-data.md)
+- [Atomic measures as stationary solutions](atomic-measures-as-stationary-solutions.md)
 
 ## Sources
 

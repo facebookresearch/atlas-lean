@@ -1,6 +1,6 @@
 # Local limit of nonlocal hapto- and chemotaxis systems
 
-On a bounded smooth domain $\Omega\subset\mathbb R^n$, let $\mathcal R_r$ be either the [averaged-gradient operator](adhesion-velocity-as-averaged-gradient.md) $\mathcal T_r$ or its sphere-average analogue $\mathcal S_r$ for the nonlocal chemotactic gradient, and consider for $r\in(0,r_0]$
+On a bounded smooth domain $\Omega\subset\mathbb R^n$, let $\mathcal R_r$ be either the [averaged-gradient operator](adhesion-velocity-equals-averaged-gradient.md) $\mathcal T_r$ or its sphere-average analogue $\mathcal S_r$ for the nonlocal chemotactic gradient, and consider for $r\in(0,r_0]$
 
 $$\partial_tc_r=\nabla\cdot\Big(D_c(c_r,v_r)\nabla c_r-c_r\chi(c_r,v_r)\,\mathcal R_r\big(\nabla g(c_r,v_r)\big)\Big)+f_c(c_r,v_r),\qquad \partial_tv_r=D_v\Delta v_r+f_v(c_r,v_r),$$
 
@@ -18,11 +18,13 @@ $$c_{r_m}\to c,\qquad v_{r_m}\to v\qquad\text{in }L^2\big(0,T;L^2(\Omega)\big)\ 
 
 ## Depends on
 
-- [Adhesion velocity as an averaged gradient](adhesion-velocity-as-averaged-gradient.md)
+- [Adhesion velocity equals averaged gradient](adhesion-velocity-equals-averaged-gradient.md)
+- [Properties of the adhesion averaging operator](properties-of-the-adhesion-averaging-operator.md)
 
 ## Proof depends on
 
-- [Adhesion velocity as an averaged gradient](adhesion-velocity-as-averaged-gradient.md)
+- [Adhesion velocity equals averaged gradient](adhesion-velocity-equals-averaged-gradient.md)
+- [Properties of the adhesion averaging operator](properties-of-the-adhesion-averaging-operator.md)
 
 ## Expansion
 

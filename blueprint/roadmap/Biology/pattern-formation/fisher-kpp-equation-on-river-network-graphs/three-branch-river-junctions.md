@@ -13,11 +13,12 @@ For a junction value $\alpha \in (0,1)$, the **steady-state problem** asks for a
 
 **One upper branch, two lower branches.** $U = (-\infty,0)$ flows into $L_1, L_2 = (0,\infty)$, with conservation of flow $a_U\beta_U = a_{L_1}\beta_{L_1} + a_{L_2}\beta_{L_2}$ and Kirchhoff condition $a_{L_1}\partial_xw_{L_1}(t,0) + a_{L_2}\partial_xw_{L_2}(t,0) = a_U\partial_xw_U(t,0)$. Locally uniformly as $t\to\infty$: if $\beta_U < 2$, $w \to (1,1,1)$; if $\beta_U, \beta_{L_1}, \beta_{L_2} \ge 2$, $w \to (0,0,0)$ with $\|w_U\|_\infty \to 0$ and $\|w_{L_i}\|_\infty \to 1$; if $\beta_U \ge 2 > \min\{\beta_{L_1},\beta_{L_2}\}$, there is $\alpha_* \in (0,1)$ such that the steady-state problem has exactly one solution for each $\alpha \in [\alpha_*,1)$ and none for $\alpha < \alpha_*$, and $w$ converges to the solution with $\alpha = \alpha_*$, which is increasing in the flow direction.
 
-In all three simple graphs (including the [two-branch river](two-branch-river-trichotomy.md)) the long-time behaviour is a trichotomy: persistence at carrying capacity, washing out, or persistence below carrying capacity, decided by comparing the branch flow speeds with the Fisher–KPP spreading speed $2$; the flow speeds themselves are tied to the graph topology and cross-sections by conservation of flow.
+In all three simple graphs (including the [two-branch river](steady-states-of-the-two-branch-river-problem.md)) the long-time behaviour is a trichotomy: persistence at carrying capacity, washing out, or persistence below carrying capacity, decided by comparing the branch flow speeds with the Fisher–KPP spreading speed $2$; the flow speeds themselves are tied to the graph topology and cross-sections by conservation of flow.
 
 ## Depends on
 
-- [Fisher–KPP advection–diffusion on a two-branch river: steady states and trichotomy](two-branch-river-trichotomy.md)
+- [Steady states of the two-branch river problem](steady-states-of-the-two-branch-river-problem.md)
+- [Long-time trichotomy on a two-branch river](long-time-trichotomy-on-a-two-branch-river.md)
 
 ## Expansion
 
