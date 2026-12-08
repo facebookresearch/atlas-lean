@@ -35,3 +35,7 @@
 - [Existence of competitive equilibrium from a Marshallian selection](exists-is-walrasian-equilibrium-of-is-ma.md)
 - [Existence at strictly positive prices with exact clearing](exists-pos-is-walrasian-equilibrium-of-i.md)
 - [Existence of an efficient competitive equilibrium](exists-is-walrasian-equilibrium-is-paret.md)
+## Economies with production
+- [Variational inequalities and Walrasian equilibrium](variational-inequalities-and-walrasian-equilibrium/README.md)
+## Economies with discontinuous preferences
+- [Walrasian equilibrium with discontinuous preferences](walrasian-equilibrium-with-discontinuous-preferences/README.md)
