@@ -189862,6 +189862,7 @@
 "WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.copyVertex": "11b64e90ff16f684",
 "WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.isomorphic_paths_on_weight_levels": "a3693db66aa8b46f",
 "WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.stepEdges": "bbc723cd33a4ea09",
+"WantedExt.Biology.CumulativeCasesParallelTrendsWanted.cumulative_cases_parallel_trends_failure": "760d4486d72bdaf4",
 "WantedExt.Biology.DDCFixationChainWanted.Copy": "7949743f397797a7",
 "WantedExt.Biology.DDCFixationChainWanted.Mutation": "e5bacd24f44fed79",
 "WantedExt.Biology.DDCFixationChainWanted.State": "f806b2c81588f45e",

@@ -25640,6 +25640,7 @@
   "WantedExt/Biology/CrossTraitLaplacianWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/CumomerCascadeEdgeCountsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Cumomer labeling networks"},
   "WantedExt/Biology/CumomerCascadeIsomorphicPathsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Cumomer labeling networks"},
+  "WantedExt/Biology/CumulativeCasesParallelTrendsWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
   "WantedExt/Biology/CycleKLWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Information geometry of gradient flow systems"},
   "WantedExt/Biology/DDCFixationChainWanted": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
   "WantedExt/Biology/DStatisticCLTWanted": {"to": "Biology/population-structure/f-statistics", "title": "ABBA–BABA test and f-statistic estimators"},
