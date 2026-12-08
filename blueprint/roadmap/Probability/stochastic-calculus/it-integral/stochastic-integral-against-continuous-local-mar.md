@@ -13,7 +13,7 @@ for every stopping time $\tau$ and all $t$, almost surely. For $M=B$ a Brownian 
 ## Depends on
 
 - [Extension of the stochastic integral against a continuous square-integrable martingale to $L^2(d\langle M\rangle\otimes d\mathbb P)$](l2-d-m-x-dp-extension-of-the-stochastic-integral.md)
-- [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
+- [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingale.md)
 - [Quadratic variation process $\langle M\rangle$ for continuous local martingales](../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
 
 ## Expansion

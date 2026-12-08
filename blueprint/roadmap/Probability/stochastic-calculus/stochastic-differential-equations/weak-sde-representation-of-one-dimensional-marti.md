@@ -4,7 +4,7 @@ Let $I\subseteq\mathbb R$ be an interval, let $a,b:I\to\mathbb R$ be continuous 
 
 $$M_t=X_t-X_0-\int_0^tb(X_s)\,ds$$
 
-is a [continuous local martingale](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md) with [quadratic variation](../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md) $\langle M\rangle_t=\int_0^ta(X_s)\,ds$. Moreover, on the product of the underlying space with a space carrying an independent Brownian motion $W'$, with the product filtration replaced by its [usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md), the process
+is a [continuous local martingale](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingale.md) with [quadratic variation](../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md) $\langle M\rangle_t=\int_0^ta(X_s)\,ds$. Moreover, on the product of the underlying space with a space carrying an independent Brownian motion $W'$, with the product filtration replaced by its [usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md), the process
 
 $$W_t=\int_0^t a(X_s)^{-1/2}\,\mathbf 1_{\{a(X_s)>0\}}\,dM_s+\int_0^t\mathbf 1_{\{a(X_s)=0\}}\,dW'_s$$
 
@@ -17,7 +17,7 @@ so $X$ is a weak solution of the corresponding SDE.
 ## Depends on
 
 - [Martingale problems (generic definition)](../../markov-chains/martingale-problems/martingale-problems-generic-definition.md)
-- [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
+- [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingale.md)
 - [Quadratic variation of continuous local martingales](../../martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
 - [Stochastic integral against continuous local martingales (localized)](../it-integral/stochastic-integral-against-continuous-local-mar.md)
 - [Martingales and martingale problems are preserved by the usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md)

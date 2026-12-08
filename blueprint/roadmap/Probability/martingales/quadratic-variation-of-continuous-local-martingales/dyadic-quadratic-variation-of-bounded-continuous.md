@@ -13,7 +13,7 @@ and so converges in $L^2$ uniformly on $[0,T]$. Two estimates drive the proof: i
 ## Proof depends on
 
 - [Optional stopping theorem in continuous time](../optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
-- [Local martingales and localization](local-martingales-and-localization.md)
+- [Stopping a right-continuous martingale](stopping-a-right-continuous-martingale.md)
 - [Doob's $L^2$ maximal inequality in continuous time](../doob-s-maximal-inequalities/lintegral-i-sup-sq-le-of-continuous.md)
 - [Orthogonality of martingale increments](../square-integrable-martingales/integral-sub-mul-eq-zero.md)
 
