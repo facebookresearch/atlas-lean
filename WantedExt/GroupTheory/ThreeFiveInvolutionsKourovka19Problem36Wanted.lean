@@ -96,7 +96,7 @@ the proof.
 
 As of 7 December 2026, `threeFiveInvolutionsClassification_holds` is proved in E. Bettio, A proof of
 a conjecture by Jabara on groups in which all involutions are odd transpositions, J. Group Theory 24
-(2021), no. 5, 1055–1067, Theorem A; not proved here.
+(2021), no. 5, 1055–1067, Theorem A (p. 1055); not proved here.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.36 (E.

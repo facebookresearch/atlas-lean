@@ -102,6 +102,7 @@ def conjecture : Prop :=
     ∀ F : AnalyticCircleDiffeo, HasRotationNumber F.toLift α →
       IsAnalyticallyConjugateToRotation F.toLift α
 
+-- Moved from `OpenConjectures/Analysis/HermanProblem290`.
 /--
 **Herman's analytic linearization problem, as a statement to prove.**
 The statement that there is an irrational real number $\alpha$ that is not Diophantine such that,
@@ -115,8 +116,7 @@ proved that $\mathcal{H}$ strictly contains the set of Diophantine numbers.
 Source: H. Eliasson, B. Fayad and R.
 Krikorian, Jean-Christophe Yoccoz and the theory of circle diffeomorphisms (2018),
 arXiv:1810.07107 (account of J.-C. Yoccoz, Analytic linearization of circle diffeomorphisms,
-Lecture Notes in Math. 1784, Springer (2002), 125-173), https://arxiv.org/abs/1810.07107. Moved
-from `OpenConjectures/Analysis/HermanProblem290`.
+Lecture Notes in Math. 1784, Springer (2002), 125-173), https://arxiv.org/abs/1810.07107.
 -/
 public theorem_wanted conjecture_holds : conjecture
 

@@ -78,9 +78,9 @@ def sizeRamseyEqualsBinomial : Prop :=
 
 /--
 **Negation of the Dudek–Rödl size Ramsey equality, as a statement to prove.**
-The statement that it is not true that for every natural number $n$ the 3-uniform size Ramsey number
-$\hat r_3(n, n)$ equals the binomial coefficient $\binom{r_3(n, n)}{3}$, where $r_3(n, n)$ is the
-diagonal 3-uniform Ramsey number.
+The statement that it is not the case that for every natural number $n$ the 3-uniform size Ramsey
+number $\hat r_3(n, n)$ equals the binomial coefficient $\binom{r_3(n, n)}{3}$, where $r_3(n, n)$ is
+the diagonal 3-uniform Ramsey number.
 
 McKay shows that the complete 3-uniform hypergraph $K_{13}^{(3)}$ on 13 vertices with one triple
 removed cannot be 2-coloured without a monochromatic copy of the complete 3-uniform hypergraph
