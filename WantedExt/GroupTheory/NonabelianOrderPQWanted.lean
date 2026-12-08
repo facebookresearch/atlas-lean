@@ -26,10 +26,10 @@ namespace MathlibExt.GroupTheory.NonabelianOrderPQWanted
 Then there is a nonabelian group of order `p * q`, any two nonabelian groups of order
 `p * q` are isomorphic, and every such group is a semidirect product `C_q ⋊[θ] C_p`
 of cyclic groups of orders `q` and `p` for a nontrivial homomorphism
-`θ : C_p →* MulAut C_q`. Moreover, for every unit `i` of `ZMod q` of multiplicative
-order `p`, such a group has the presentation `⟨a, b ∣ a^p = b^q = 1, a * b * a⁻¹ = b^i⟩`,
-with `a` a generator of `C_p` and `b` a generator of `C_q` (the exponent of `b` is the
-least nonnegative representative `i.val`).
+`θ : C_p →* MulAut C_q`.
+Moreover, for every unit `i` of `ZMod q` of multiplicative order `p`, such a group
+is isomorphic to the group with presentation `⟨a, b ∣ a^p = b^q = 1, a * b * a⁻¹ = b^i⟩`,
+where the exponent of `b` is the least nonnegative representative `(i : ZMod q).val`.
 
 Nonabelian means `¬ IsMulCommutative G`; `C_n` is formalized as a group with
 `IsCyclic` and `Nat.card` equal to `n`. Finiteness (`Fintype`) is supplied following
