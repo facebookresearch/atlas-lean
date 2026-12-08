@@ -245,8 +245,15 @@ section RandomDesign
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
 
-/-- A Gaussian vector with covariance the Fisher information of the joint model, on
-`stdGaussian`: the limit object of the score central limit theorem. -/
+/-- **A Gaussian vector with the negative binomial Fisher information as covariance.** Consider
+negative binomial regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and
+shape $\theta$: an observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$. If $z$ has law
+$f_{p_0}\,\nu$ with $\theta_0 > 0$ and $s_{p_0}$ is square integrable with mean zero, there is a
+random vector $Y$ on the standard Gaussian space with
+$\langle Y, t\rangle \sim \mathcal N(0, \langle I(p_0)t, t\rangle)$ for every $t$, where
+$I(p_0) = \mathbb{E}_{p_0}[s_{p_0}s_{p_0}^\top]$ is the Fisher information (see `nbRegFisherInfo`).
+-/
 theorem exists_hasLaw_inner_nbRegFisherInfo {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ}
     (hp₀ : 0 < nbParamShape p₀) {X₀ : Ω → (κ → ℝ) × ℕ}
     (hX_law : HasLaw X₀ (lawOf ν nbRegDensity p₀) P)
