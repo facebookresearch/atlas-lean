@@ -25475,7 +25475,6 @@
   "WantedExt/Biology/MatrixNormContainmentWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/MeanAgeIncludingFixationWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Allele age and the Maruyama effect"},
   "WantedExt/Biology/MeanShearStressRadiusAdaptationWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
-  "WantedExt/Biology/MemoryOneStochasticGameWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/MetabolicLabellingKineticsWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/MethylationAgePredictorWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/MinimalSelectiveConcentrationWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
