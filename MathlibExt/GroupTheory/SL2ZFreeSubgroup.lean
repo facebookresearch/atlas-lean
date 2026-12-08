@@ -179,4 +179,31 @@ public theorem shearSubgroup_eq_closure : shearSubgroup = Subgroup.closure (Set.
 public noncomputable def freeGroupEquivShearSubgroup : FreeGroup (Fin 2) ≃* shearSubgroup :=
   MonoidHom.ofInjective shearMap_injective
 
+/-- **A free subgroup of rank two in `SL(2, ℤ)`.** The matrices `[[1, 2], [0, 1]]` and
+`[[1, 0], [2, 1]]` freely generate a free subgroup of rank two in `SL(2, ℤ)`: they are the two
+elements of a free group basis of the subgroup they generate.
+
+Source: Clara Löh, *Geometric Group Theory*, lecture notes (July 29, 2022), Example 3.4.1. -/
+public theorem exists_freeGroupBasis :
+    ∃ basis : FreeGroupBasis (Fin 2)
+        (Subgroup.closure ({generators 0, generators 1} : Set SL(2, ℤ))),
+      (basis 0 : SL(2, ℤ)) = generators 0 ∧ (basis 1 : SL(2, ℤ)) = generators 1 := by
+  have hrange : Set.range generators = ({generators 0, generators 1} : Set SL(2, ℤ)) := by
+    ext g
+    simp only [Set.mem_range, Fin.exists_fin_two, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro (h | h) <;> simp [← h]
+    · rintro (h | h) <;> simp [h]
+  have hsub : shearSubgroup = Subgroup.closure ({generators 0, generators 1} : Set SL(2, ℤ)) := by
+    rw [shearSubgroup_eq_closure, hrange]
+  let e : FreeGroup (Fin 2) ≃*
+      Subgroup.closure ({generators 0, generators 1} : Set SL(2, ℤ)) :=
+    freeGroupEquivShearSubgroup.trans (MulEquiv.subgroupCongr hsub)
+  have he : ∀ i, ((e (FreeGroup.of i) : _) : SL(2, ℤ)) = generators i := by
+    intro i
+    change ((MonoidHom.ofInjective shearMap_injective (FreeGroup.of i) : shearSubgroup) :
+      SL(2, ℤ)) = generators i
+    rw [MonoidHom.ofInjective_apply, shearMap_of]
+  exact ⟨FreeGroupBasis.ofRepr e.symm, he 0, he 1⟩
+
 end MathlibExt.GroupTheory.SL2ZFreeSubgroup
