@@ -25620,6 +25620,7 @@
   "WantedExt/Biology/PointNormalPosteriorMeanWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/PoissonExcessRelativeRiskWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PoissonMutationSelectionWanted": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
+  "WantedExt/Biology/PoissonSnapshotWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic cell biology, transport and inference"},
   "WantedExt/Biology/PoissonTypeDegreeDistributionsWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/PolarizedEpidemicTestingWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/PolyaAeppliFellerWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
