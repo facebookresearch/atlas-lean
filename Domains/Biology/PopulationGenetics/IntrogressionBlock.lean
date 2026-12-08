@@ -432,11 +432,13 @@ $$P^*(y) = \frac{2 m}{s}\, \theta\,
 Hence, if $s' > 0$, $c' > 0$ and $m'$ are a second set of parameters with $m'/s' = m/s$ and
 $s'/c' = \theta$, the two explicit equilibria agree at every $1 \le y \le L$.
 
-Source: derived here. C. Fraïsse and H. Sachdeva, *The rates of introgression and barriers to
-genetic exchange between hybridizing species: sex chromosomes vs autosomes*, Genetics 217 (2021)
-iyaa025, read in the version on PubMed Central (PMC8045713) states this form of the equilibrium as
-equation (4), and that block-length distributions with the same $m/s$ and $\theta$ coincide (section
-"X-linked introgression", equation (4) and the text after it). -/
+Source: C. Fraïsse and H. Sachdeva, *The rates of introgression and barriers to genetic exchange
+between hybridizing species: sex chromosomes vs autosomes*, Genetics 217 (2021) iyaa025, read in
+the version on PubMed Central (PMC8045713), equation (4) (section "X-linked introgression"), which
+gives this form of the equilibrium for the X-linked equation (3a), of the form of equation (1).
+That equal $m/s$ and $\theta$ give equal equilibria is derived here; the source says, in the text
+after equation (4), that the distribution of lengths of X-linked introgressing blocks should be
+nearly identical to that of autosomal ones when $m_X/s_X = m_A/s_A$ and $\theta_X = \theta_A$. -/
 theorem blockEquilibrium_eq (hs : 0 < s) (hc : 0 < c) (m : ℝ) :
     blockEquilibrium L s c m L = m / s * (s / c) / (s / c * L + L - 1) ∧
     (∀ y ∈ Ico 1 L, blockEquilibrium L s c m y =
@@ -455,11 +457,13 @@ X-linked ones, the block not recombining in males. Then $\theta_X = s_X / c_X$ a
 $\theta_A = s_A / c_A$ satisfy $\theta_X = \tfrac32 \theta_A$, and $\theta_A < \theta_X$ if $s > 0$
 and $c > 0$.
 
-Source: derived here. C. Fraïsse and H. Sachdeva, *The rates of introgression and barriers to
-genetic exchange between hybridizing species: sex chromosomes vs autosomes*, Genetics 217 (2021)
-iyaa025, read in the version on PubMed Central (PMC8045713) states $\theta_X = \tfrac32 \theta_A$
-for identical architectures and no sex bias (section "X-linked introgression", the text after
-equation (4)). -/
+Source: C. Fraïsse and H. Sachdeva, *The rates of introgression and barriers to genetic exchange
+between hybridizing species: sex chromosomes vs autosomes*, Genetics 217 (2021) iyaa025, read in
+the version on PubMed Central (PMC8045713) (section "X-linked introgression", the text after
+equation (4)), which states that autosomal and X-linked blocks with identical genetic
+architectures and no sex bias have $\theta_X = \tfrac32 \theta_A$, that is, that deleterious
+alleles on the X are more strongly coupled to each other than on autosomes, which for $s > 0$ and
+$c > 0$ is $\theta_A < \theta_X$. -/
 theorem xLinkedCoupling_eq (s : ℝ) {c : ℝ} (hc : c ≠ 0) :
     xLinkedParameter s s / xLinkedParameter c 0 =
       3 / 2 * (autosomalParameter s s / autosomalParameter c c) ∧
