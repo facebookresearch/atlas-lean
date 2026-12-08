@@ -8,7 +8,7 @@ Let $U \subseteq \mathbb{R}^n$ ($n \ge 1$) be a bounded open set with $C^1$ boun
 2. if $p = n$, then $W^{1,n}(U) \hookrightarrow\hookrightarrow L^q(U)$ is compact for every $1 \le q < \infty$;
 3. if $p > n$, then $W^{1,p}(U) \hookrightarrow\hookrightarrow C(\overline{U})$ is compact.
 
-In particular, $H^1(U) \hookrightarrow\hookrightarrow L^2(U)$ is compact in every dimension $n \ge 1$. For $W^{1,p}_0(U)$, the same compact embeddings hold on any bounded open set $U$ without boundary regularity by extending by zero outside $U$. The critical embedding $W^{1,p}(U) \hookrightarrow L^{p^*}(U)$ for $p < n$ is continuous but not compact.
+In particular, $H^1(U) \hookrightarrow\hookrightarrow L^2(U)$ is compact in every dimension $n \ge 1$. For $W^{1,p}_0(U)$, the same compact embeddings hold on any bounded open set $U$ without boundary regularity by extending by zero outside $U$.
 
 ## Depends on
 

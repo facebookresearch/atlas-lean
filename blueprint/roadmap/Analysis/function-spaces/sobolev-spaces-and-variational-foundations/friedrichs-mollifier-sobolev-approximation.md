@@ -17,8 +17,6 @@ $$
 \lim_{\varepsilon \to 0^+} \|u_\varepsilon - u\|_{W^{k,p}(V)} = 0.
 $$
 
-For $p = \infty$, properties (1) and (2) still hold, while norm convergence in (3) fails in general and is replaced by local weak-* convergence.
-
 ## Depends on
 
 - [Standard Friedrichs mollifier on Euclidean space](standard-mollifier-on-euclidean-space.md)

@@ -2,7 +2,7 @@
 
 On any open set $U \subseteq \mathbb{R}^n$ bounded in at least one coordinate direction, the $L^p$ norm of a function in $W^{1,p}_0(U)$ is bounded by a constant depending only on the slab width and $p$ times the $L^p$ norm of its weak gradient.
 
-Let $U \subseteq \mathbb{R}^n$ be an open set contained in a slab of finite width $d > 0$ (in particular, any bounded open set of diameter $d$), and let $1 \le p < \infty$. Then there exists a constant $C = C(d, p) > 0$ (explicitly, $C \le d$, and in fact $C \le d \, p^{-1/p}$ by integrating along the bounded coordinate direction) such that for every $u \in W^{1,p}_0(U)$,
+Let $U \subseteq \mathbb{R}^n$ be an open set contained in a slab of finite width $d > 0$ (in particular, any bounded open set of diameter $d$), and let $1 \le p < \infty$. Then there exists a constant $C = C(d, p) > 0$ such that for every $u \in W^{1,p}_0(U)$,
 
 $$
 \|u\|_{L^p(U)} \le C \, \|Du\|_{L^p(U)}.

@@ -10,10 +10,6 @@ $$
 
 with $[u]_{C^{0,\alpha}(B_{R/2}(x_0))} \le C R^{-\alpha - n/2} \|u\|_{L^2(B_R(x_0))}$.
 
-## Remarks
-
-This linear estimate is a step in the solution of Hilbert's nineteenth problem, not an analyticity theorem by itself. For a minimizer of a variational problem with a smooth, uniformly convex integrand, the derivatives solve the differentiated Euler–Lagrange equation, a linear equation of this form; the estimate makes them Hölder continuous, and Schauder estimates, under further regularity hypotheses on the integrand, give higher regularity and analyticity.
-
 ## Depends on
 
 - [Weak solution of a divergence-form elliptic equation](../is-weak-solution-on.md)
