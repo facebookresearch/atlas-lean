@@ -2,11 +2,12 @@
 
 Topics added since this subject's fields were last revised.
 
-## [Part 1 of 2](part-01/README.md)
+## [Part 1 of 1](part-01/README.md)
 
 - [Chapter11](part-01/chapter11/README.md)
 - [Chapter4](part-01/chapter4/README.md)
 - [Chapter5](part-01/chapter5/README.md)
+- [Bacon Shor Schedule](part-01/bacon-shor-schedule/README.md)
 - [Mutually Unbiased Bases Six](part-01/mutually-unbiased-bases-six/README.md)
 - [Shor Factoring](part-01/shor-factoring/README.md)
 - [Random-sampling error bound for the full BB84 test event](part-01/card-powerset-card-filter-inter-lt-and-l.md)

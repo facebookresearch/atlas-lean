@@ -5,3 +5,4 @@ Models of how an injected tracer or contrast agent passes through a tissue regio
 - [Central volume principle](central-volume-principle.md)
 - [Lumped two-compartment capillary–interstitial exchange model](lumped-two-compartment-capillary-interstitial-exchange-model.md)
 - [Transit times and mean ages of compartmental systems](transit-times-and-mean-ages-of-compartmental-systems/README.md)
+- [Physiologically-based pharmacokinetics and compartmental identifiability](pbpk-and-compartmental-identifiability/README.md)
