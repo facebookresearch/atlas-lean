@@ -1,12 +1,17 @@
 # Infinite Littlestone trees
 
-Let $H \subseteq \{0,1\}^X$. A **Littlestone tree** for $H$ of depth $d \le \infty$ is a family $\{x_u : u \in \{0,1\}^k, 0 \le k < d\}$ of points of $X$ indexed by the nodes of the complete binary tree, such that for every finite $k \le d$ and every path $y = (y_1, \dots, y_k) \in \{0,1\}^k$ there exists $h \in H$ with
+The class `H` admits an infinite Littlestone tree: the
+depth-`⊤` case of `HasLittlestoneTree`. One labelling of the nodes of an infinite complete binary
+tree, indexed by all finite binary words, realizes every finite binary path `y` by a concept
+`h ∈ H`: at position `i`, `h` assigns the label `y[i]` to the node indexed by the preceding
+prefix `y.take i`. The realizing concept may depend on the finite path; no concept realizing an
+entire infinite branch is required. No finiteness or measurability assumptions are imposed.
 
-$$
-h(x_{y_1 \cdots y_{i-1}}) = y_i \quad \text{for all } 1 \le i \le k .
-$$
+## Remarks
 
-The class has an **infinite Littlestone tree** if such a family exists with $d = \infty$, that is, every finite branch of an infinite complete binary tree is realized by some concept. The Littlestone dimension is the supremum of the depths of finite Littlestone trees; an infinite Littlestone tree forces infinite Littlestone dimension, but the converse fails in general (a class may have Littlestone trees of every finite depth and no infinite one).
+The source's claims beyond the statement above.
+
+“The Littlestone dimension is the supremum of the depths of finite Littlestone trees; an infinite Littlestone tree forces infinite Littlestone dimension, but the converse fails in general (a class may have Littlestone trees of every finite depth and no infinite one).” — ATLAS, “Infinite Littlestone trees”, `ecdb4691`, line 9, citing Bousquet et al., *A Theory of Universal Learning*, §1.4.
 
 ## Sources
 
