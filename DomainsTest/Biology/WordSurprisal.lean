@@ -10,10 +10,14 @@ module
 import Domains.Biology.WordSurprisal
 import Mathlib.Tactic.NormNum
 
-/-! Tests for `wordSurprisal_spec` on a two-sentence distribution over `Bool`: `[false]` and
+/-!
+# Word surprisal tests
+
+Tests for `wordSurprisal_spec` on a two-sentence distribution over `Bool`: `[false]` and
 `[false, true]`, each with mass `1 / 2`. After the prefix `[false]`, termination and the word
 `true` each have conditional probability `1 / 2` (one bit of surprisal at base two), while the
-word `false` has conditional probability `0` (infinite surprisal).
+word `false` has conditional probability `0` (infinite surprisal). The prefix `[false, true]`
+has probability `1 / 2`; termination after it has conditional probability `1` and zero surprisal.
 -/
 
 namespace DomainsTest.Biology.WordSurprisal
@@ -110,6 +114,31 @@ theorem test_hu : 0 < prefixProbability testP [false] := by
 theorem test_next_none_ne : nextSymbolProbability testP [false] none ≠ 0 := by
   rw [test_next_none]
   norm_num
+
+private theorem test_hu_true : 0 < prefixProbability testP [false, true] := by
+  rw [test_prefix_cons_true]
+  norm_num
+
+private theorem test_next_none_true : nextSymbolProbability testP [false, true] none = 1 := by
+  simp only [nextSymbolProbability, nextSymbolMass]
+  rw [testP_apply_right, test_prefix_cons_true]
+  exact ENNReal.div_self (by norm_num) (by norm_num)
+
+example : wordSurprisal testP 2 [false, true] none = 0 := by
+  have h := (wordSurprisal_spec testP 2 one_lt_two [false, true] test_hu_true none).2.2.2.1
+  simpa [test_next_none_true] using h
+
+example : wordSurprisal testP 2 [false] (some true) = 1 := by
+  have h := (wordSurprisal_spec testP 2 one_lt_two [false] test_hu (some true)).2.2.2.1
+  rw [test_next_some_true] at h
+  have hne : (1 / 2 : ℝ≥0∞) ≠ 0 := by norm_num
+  rw [ite_eq_right hne] at h
+  have ht : (1 / 2 : ℝ≥0∞).toReal = 1 / 2 := by norm_num
+  have hlog : Real.logb 2 (1 / 2 : ℝ≥0∞).toReal = -1 := by
+    rw [ht]
+    have h2 : (1 / 2 : ℝ) = 2⁻¹ := by norm_num
+    rw [h2, Real.logb_inv, Real.logb_self_eq_one one_lt_two]
+  simpa [hlog] using h
 
 -- The empty prefix has probability one.
 example : prefixProbability testP [] = 1 :=
