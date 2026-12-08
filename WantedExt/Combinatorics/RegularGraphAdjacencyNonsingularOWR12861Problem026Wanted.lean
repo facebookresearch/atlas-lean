@@ -28,7 +28,7 @@ namespace MathlibExt.Combinatorics.RegularGraphAdjacencyNonsingularOWR12861Probl
 /-!
 Source: V. Vu, problem (1) of the problem session, in Combinatorics, Oberwolfach Reports 11 (2014),
 Report 01/2014, pp. 84-85, DOI 10.4171/OWR/2014/01. UnsolvedMath record UM-30002475
-(`OWR-12861-026`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-12861-026`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G(n, d)` is the uniformly random `d`-regular simple graph on `n` labeled vertices, so the
 probability is the proportion of `d`-regular graphs on `Fin n` whose adjacency matrix has nonzero

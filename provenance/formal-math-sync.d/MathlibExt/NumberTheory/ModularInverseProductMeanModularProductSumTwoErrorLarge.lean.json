@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ModularInverseProductMeanModularProductSumTwoErrorLarge.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6ef8b14c0a5f33b5dc0af051287fbdf01279cfbb24e957cba6ff17772476916f", "rationale": "Moved `modularProductSum` from WantedExt/NumberTheory/ModularInverseProductMeanWanted.lean when `modularProductSum_two_error_large` was proved, preserving their names, definitions and statements. Also: the docstring of `modularProductSum` describes the case `k = 2`, `m = 1` as the sum over the admissible pairs with product congruent to 1."}
+  ]
+}
