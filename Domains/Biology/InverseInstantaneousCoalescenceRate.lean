@@ -98,7 +98,7 @@ coalescence rate** (IICR) equals the reciprocal of the hazard rate:
 $$\mathrm{IICR}(t)=\frac{R(t)}{f(t)}=h(t)^{-1}.$$
 
 For $t\ge 0$, the IICR is $+\infty$ when $f(t)=0$ and $R(t)>0$, and it is undefined exactly when
-$R(t)=0$. Two densities of $F$ give IICRs that agree Lebesgue-almost everywhere.
+$R(t)=0$. Two measurable densities of $F$ give IICRs that agree Lebesgue-almost everywhere.
 
 Source: S. Boitard, A. Arredondo, L. Chikhi, and O. Mazet, "Heterogeneity in effective size across
 the genome: effects on the inverse instantaneous coalescence rate (IICR) and implications for

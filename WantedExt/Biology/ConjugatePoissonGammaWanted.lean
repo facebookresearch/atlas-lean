@@ -35,8 +35,9 @@ def subjectLikelihoodClosedForm {n : ℕ} (α b : ℝ) (c v : Fin n → ℝ)
 model](overdispersion-decomposition-in-the-negative-binomial-gamma-mixed-model.md), write the
 negative binomial as a Poisson–gamma mixture:
 $y_{ij} \mid \omega_i, \upsilon_{ij} \sim \mathrm{Poisson}(\omega_i \upsilon_{ij} c_{ij})$ with
-$c_{ij} = \pi_{ij} e^{x_{ij}^T\beta}$, cell-level $\upsilon_{ij} \sim \mathrm{Gamma}(\phi, \phi)$
-and subject-level $\omega_i \sim \mathrm{Gamma}(\alpha, \lambda)$, all independent.
+$c_{ij} = \pi_{ij} e^{x_{ij}^T\beta}$ for library sizes $\pi_{ij} > 0$, cell-level
+$\upsilon_{ij} \sim \mathrm{Gamma}(\phi, \phi)$ and subject-level
+$\omega_i \sim \mathrm{Gamma}(\alpha, \lambda)$, all independent.
 
 **Proposition.** Conditionally on the cell-level effects
 $\upsilon_i = (\upsilon_{i1}, \dots, \upsilon_{in_i})$, the likelihood of subject $i$'s counts after
