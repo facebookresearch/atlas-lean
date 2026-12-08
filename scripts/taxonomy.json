@@ -25589,6 +25589,7 @@
   "WantedExt/Biology/MultisensoryCausalInferenceWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/MultitypePureBirthIdentifiabilityWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Multitype pure-birth tree model"},
   "WantedExt/Biology/MultivariableMendelianRandomizationWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
+  "WantedExt/Biology/MultivariateMixedModelAssociationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO"},
   "WantedExt/Biology/MutantImmuneTravellingWavesWanted": {"to": "Biology/systems-biology", "title": "Travelling waves of mutant epithelial cells in inflammatory bowel disease"},
   "WantedExt/Biology/MutationGeneratorMonomialsWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Wright–Fisher diffusion with mutation"},
   "WantedExt/Biology/NIMFASpectralThresholdWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
