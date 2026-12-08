@@ -152,7 +152,8 @@ structure Params where
 
 namespace Params
 
-/-- **Admissible parameters.** `Λ, μ > 0`, `0 ≤ ρ, η, ϕ ≤ 1`, `0 ≤ φ ≤ ω`, and every other
+/-- **Admissible parameters of the leaky-vaccine model.**
+`Λ, μ > 0`, `0 ≤ ρ, η, ϕ ≤ 1`, `0 ≤ φ ≤ ω`, and every other
 rate and modification parameter nonnegative.
 
 Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 2, Table 1 (`φ` is the part of `ω`
@@ -314,7 +315,8 @@ theorem totalPopulation_dfe (hP : P.Valid) : totalPopulation (dfe P) = P.Λ / P.
   field_simp
   ring
 
-/-- **The disease-free state is an equilibrium.** For admissible parameters,
+/-- **Disease-free equilibrium of the leaky-vaccine model, as a statement.**
+For admissible parameters,
 `field P (dfe P) = 0`.
 
 Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 3, Eq. (14). -/
