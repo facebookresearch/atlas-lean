@@ -26,8 +26,9 @@ noncomputable def descendantTaxa {V X : Type*} [Fintype X]
   classical
   exact Finset.univ.filter (fun a => Relation.ReflTransGen G.Adj v (label a))
 
-/-- Rooted phylogenetic diversity: an edge belongs to the minimal subtree containing
-the root and `S` exactly when some taxon of `S` descends from its child endpoint. -/
+/-- **Rooted phylogenetic diversity of a labelled digraph.** The sum of `length u w`
+over the edges `u → w` of `G` whose child endpoint `w` has some taxon of `S` among
+its descendant taxa. -/
 noncomputable def rootedPD {V X : Type*} [Fintype V] [Fintype X]
     (G : Digraph V) (label : X → V) (length : V → V → ℝ) (S : Set X) : ℝ := by
   classical
@@ -56,7 +57,8 @@ its Fair Proportion index. `label` bijectively labels all leaves (the sinks of t
 root-oriented tree); `hT` gives a unique root-to-vertex path. Arbitrary branching is
 allowed, including unary vertices and the one-vertex tree. Thus no binary restriction
 is imposed. A contributing edge has at least the taxon `a` below it, so its descendant
-count is positive.
+count is positive. Wicke and Fischer take all edge lengths positive (their Section 2);
+zero lengths are allowed here.
 
 Here `n = Fintype.card X`. The imported `shapleyFormula` sums over all coalitions
 `S` containing `a`, including singletons, with coefficient

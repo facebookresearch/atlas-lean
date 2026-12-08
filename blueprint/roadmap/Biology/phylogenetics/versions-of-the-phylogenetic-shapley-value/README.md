@@ -13,7 +13,7 @@ Different definitions of the Shapley value of a taxon in the phylogenetic-divers
 - [Phylogenetic-diversity game](pd-game.md)
 - [Modified Shapley Value](modified-shapley-value.md)
 - [Descendant Taxa](descendant-taxa.md)
-- [Rooted PD](rooted-pd-2.md)
+- [Rooted phylogenetic diversity of a labelled digraph](rooted-pd-2.md)
 - [Rooted PDGame](rooted-pdgame.md)
 - [Fair Proportion](fair-proportion.md)
 - [The phylogenetic Shapley value equals the Fair Proportion index](shapley-value-equals-fair-proportion-index.md)
