@@ -31217,6 +31217,7 @@
   "WantedExt/GroupTheory/MetabelianWeakMinNormalKourovka6Problem12Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Minimal condition on subgroups"},
   "WantedExt/GroupTheory/MinAbelianNormalFiniteIndexKourovka6Problem49Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Minimal condition on subgroups"},
   "WantedExt/GroupTheory/MinimalLocalNonSubformationKourovka9Problem60Wanted": {"to": "GroupTheory/soluble-finite-groups/formations", "title": "Local formations"},
+  "WantedExt/GroupTheory/MinimalNontrivialRepresentationDegreeWanted": {"to": "GroupTheory/combinatorics-in-groups", "title": "Product theorems and growth in finite simple groups", "folder": "product-theorems-in-finite-simple-groups"},
   "WantedExt/GroupTheory/MinimalRelationModulesKourovka4Problem54Wanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Relation modules of finite groups"},
   "WantedExt/GroupTheory/MinimumConditionCountableKourovka9Problem79Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Minimal condition on subgroups"},
   "WantedExt/GroupTheory/MobiusGroupMaximalClosedCircleAMR10Problem0401Wanted": {"to": "GroupTheory/orderable-groups", "title": "Group actions on one-manifolds"},
