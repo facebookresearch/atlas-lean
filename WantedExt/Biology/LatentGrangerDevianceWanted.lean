@@ -71,7 +71,9 @@ def reducedVARCount (s : Specification) : ℕ := fullVARCount s - degrees s
 noncomputable def varPenalty (s : Specification) (θ : Parameter s) : ℝ :=
   ∑ a : Coefficient s, |varMatrix s θ a.1 a.2.1 a.2.2|
 
-/-- Score coordinates and Hessian entries are actual Fréchet derivatives of the likelihood. -/
+/-- The score of a function `ℓ` at a point `θ`: its coordinate `a` is the Fréchet derivative of `ℓ`
+at `θ` applied to the unit vector $e_a$ with entry $1$ in coordinate `a` (`Pi.single`), the partial
+derivative in coordinate `a` ($0$ where `ℓ` is not differentiable). -/
 noncomputable def likelihoodScore {ι : Type*} [Fintype ι]
     (ℓ : (ι → ℝ) → ℝ) (θ : ι → ℝ) : ι → ℝ := by
   classical
@@ -91,7 +93,12 @@ noncomputable def regularizationBias {ι : Type*} [Fintype ι]
   exact - dotProduct (likelihoodScore ℓ θ)
       ((likelihoodHessian ℓ θ)⁻¹.mulVec (likelihoodScore ℓ θ))
 
-/-- The reduced bias uses derivatives in the free nuisance coordinates. -/
+/-- For a specification `s` and a log-likelihood `ℓ`, the de-biased deviance difference
+$2(\ell(\theta_f) - \ell(\theta_r)) - B_r + B_f$ of a full-model parameter $\theta_f$ (`θf`) and a
+reduced-model parameter $\theta_r$ (`θr`), given by its nuisance coordinates with the
+cross-coefficients from `s.source` to `s.target` set to zero: $B_f$ is the regularization bias of
+`ℓ` at `θf`, and the reduced bias $B_r$ is the regularization bias at `θr` of `ℓ` restricted to the
+reduced model, so it uses derivatives in the free nuisance coordinates. -/
 noncomputable def debiasedDeviance (s : Specification) (ℓ : Parameter s → ℝ)
     (θf : Parameter s) (θr : Nuisance s → ℝ) : ℝ := by
   classical
@@ -124,15 +131,21 @@ noncomputable def noncentralChiSquare (d : ℕ) (ν : ℝ) : Measure ℝ :=
   (standardNormals (Fin d)).map fun z =>
     ∑ a, (z a + if a.val = 0 then Real.sqrt ν else 0) ^ 2
 
-/-- The observation likelihood after integrating out the latent source trajectory. -/
+/-- For a family $p$ of densities, sensor observations $Y_1, Y_2, \dots$ and a horizon $T$, the
+log-likelihood $\log p_T(\theta; Y_1, \dots, Y_T)$ of a parameter $\theta$ at the first $T$ sensor
+observations; when $p_T(\theta; \cdot)$ is the density of the law of $(Y_1, \dots, Y_T)$, which
+integrates out the latent source trajectory, it is the observation log-likelihood. -/
 noncomputable def observationLogLikelihood (s : Specification) {Ω : Type*}
     (p : (T : ℕ) → Parameter s → (Fin T → Sensor s) → ℝ)
     (Y : ℤ → Ω → Sensor s) (T : ℕ) (ω : Ω) (θ : Parameter s) : ℝ :=
   Real.log (p T θ (fun t => Y (t.val + 1) ω))
 
-/-- The Gaussian latent VAR model. The noise sequences are independent of each other and each
-is i.i.d.; all component means are zero. `R` is fixed, whereas `Q` is diagonal and parametrized.
-The two equations are required on the integer-time realization. -/
+/-- The Gaussian latent VAR model, for a parameter set $U$, laws $P_\theta$ and an observation-noise
+covariance $R$: for every parameter $\theta \in U$ under the law $P_\theta$, the process variances
+(the diagonal of the process-noise covariance $Q$) are positive; the noise sequences are independent
+of each other and each is i.i.d. Gaussian; all component means are zero; the observation noise has
+second moments $R$ and the process noise has second moments $Q$. $R$ is fixed, whereas $Q$ is
+diagonal and parametrized. The two equations are required almost surely at every integer time. -/
 def IsStateSpaceModel (s : Specification) {Ω : Type*} [MeasurableSpace Ω]
     (P : Parameter s → Measure Ω) (U : Set (Parameter s))
     (Y : ℤ → Ω → Sensor s)
@@ -156,10 +169,15 @@ def IsStateSpaceModel (s : Specification) {Ω : Type*} [MeasurableSpace Ω]
         X θ t ω = (∑ k, (varMatrix s θ k).mulVec
           (X θ (t - (k.val + 1)) ω)) + w θ t ω))
 
-/-- A finite-dimensional local asymptotic quadratic experiment. The score has Gaussian limit
-with covariance `I = L Lᵀ` and local-alternative mean `I (0,δ)`. Uniform likelihood, score and
-Hessian expansions hold on every bounded root-sample-size neighborhood, and both fits are tight.
-These are sufficient regularity conditions, not hypotheses asserting a deviance limit. -/
+/-- For laws $P_\theta$, log-likelihoods `ℓ`, a nuisance point $\theta_0$, matrices $I$ and $L$,
+fits `θf` and `θr` and a local direction $\delta$: a finite-dimensional local asymptotic quadratic
+experiment at $\theta^* = (\theta_0, 0)$, under the local alternatives
+$P_{(\theta_0, \delta/\sqrt{T})}$ at sample size $T$: the log-likelihood, its score and its Hessian
+are jointly measurable and both fits are measurable; the root-sample-size-scaled score at $\theta^*$
+converges in distribution to $L Z + I (0, \delta)$ with $Z$ standard normal; uniform likelihood,
+score and Hessian expansions with matrix $I$ hold in probability on every bounded root-sample-size
+neighborhood of $\theta^*$; and both fits are root-sample-size tight. These conditions do not
+themselves assert a deviance limit. -/
 def IsRegularLikelihood (s : Specification) {Ω : Type*} [MeasurableSpace Ω]
     (P : Parameter s → Measure Ω) [∀ θ, IsProbabilityMeasure (P θ)]
     (ℓ : ℕ → Ω → Parameter s → ℝ) (θ₀ : Nuisance s → ℝ)
@@ -194,11 +212,14 @@ def IsRegularLikelihood (s : Specification) {Ω : Type*} [MeasurableSpace Ω]
             I.mulVec (Real.sqrt T • (θ - θstar))‖ > ε ∨
           ‖fun a b => (T : ℝ)⁻¹ * likelihoodHessian (ℓ T ω) θ a b + I a b‖ > ε)}) atTop (𝓝 0))
 
-/-- Prediction-error variance ratio, with positive variances in its statistical use. -/
+/-- The Granger-causality measure $\log(\mathrm{reducedVariance} / \mathrm{fullVariance})$ of the
+prediction-error variances `reducedVariance` without and `fullVariance` with the source: the log
+ratio of the two variances, with positive variances in its statistical use. -/
 noncomputable def grangerCausality (fullVariance reducedVariance : ℝ) : ℝ :=
   Real.log (reducedVariance / fullVariance)
 
-/-- The empirical noncentrality from `L > 0` independent trials. -/
+/-- The estimated noncentrality $\max((D_0 + \dots + D_{L-1})/L - d,\ 0)$ for the degree $d$, from
+$L > 0$ values $D_l$ of the statistic, one from each of $L$ independent trials. -/
 noncomputable def estimatedNoncentrality {L : ℕ} (D : Fin L → ℝ) (d : ℕ) : ℝ :=
   max ((∑ l, D l) / L - d) 0
 
@@ -209,35 +230,39 @@ noncomputable def criticalValue (d : ℕ) (α : ℝ) : ℝ :=
 noncomputable def declaresLink (d : ℕ) (α D : ℝ) : Prop :=
   criticalValue d α < D
 
-/-- The plug-in noncentral-CDF false-negative rate. -/
+/-- The plug-in false-negative rate: the CDF of the noncentral chi-square law with degree `d` and
+noncentrality `νhat`, evaluated at the central chi-square critical value
+$\mathrm{criticalValue}(d, \alpha)$ for the level $\alpha$. -/
 noncomputable def falseNegativeRate (d : ℕ) (νhat α : ℝ) : ℝ :=
   cdf (noncentralChiSquare d νhat) (criticalValue d α)
 
-/-- Benjamini–Yekutieli step-up cutoff for `m = M(M - 1)` increasingly sorted p-values,
-at FDR level `q`. Its harmonic correction accommodates arbitrary dependence.
-FDR control additionally requires valid true-null p-values; an asymptotic marginal
-chi-square limit alone is not a finite-sample validity assertion. -/
+/-- Benjamini–Yekutieli step-up cutoff for $m = M(M - 1)$ increasingly sorted p-values `orderedP`,
+$M$ being the number of cortical patches, at FDR level $q$: the largest $(k + 1) q / (m H_m)$ over
+$k < m$, with $H_m = 1 + 1/2 + \dots + 1/m$, that is at least the $(k + 1)$-th smallest p-value
+$\mathrm{orderedP}(k)$, or $0$ when there is none. -/
 noncomputable def byCutoff {m : ℕ} (orderedP : Fin m → ℝ) (q : ℝ) : ℝ :=
   sSup (insert 0 {c : ℝ | ∃ k : Fin m,
     c = (k.val + 1 : ℝ) * q / ((m : ℝ) * ∑ a : Fin m, 1 / (a.val + 1 : ℝ)) ∧
     orderedP k ≤ c})
 
-/-- **De-biased deviance for latent Granger causality.** For positive component and lag counts,
-a distinct directed pair, an interior reduced-model parameter, and an identifiable positive
-Fisher information, the statistic `2(ℓf - ℓr) - Br + Bf` tends under the null to `χ²(Kr²)`.
-Under the contiguous alternatives with cross-coefficients `δ/√T`, it tends to the noncentral
-chi-square law with the same degree and noncentrality
-`δᵀ (I11 - I10 I00⁻¹ I01) δ`.
+/-- **De-biased deviance for latent Granger causality.** For positive component, lag and sensor
+counts, a distinct directed pair, an interior reduced-model parameter, and an identifiable positive
+Fisher information, the statistic `2(ℓf - ℓr) - Br + Bf` tends under the null to `χ²(Kr²)`. Under
+the contiguous alternatives with cross-coefficients `δ/√T`, it tends to the noncentral chi-square
+law with the same degree and noncentrality `δᵀ (I11 - I10 I00⁻¹ I01) δ`.
 
-The likelihood is the marginal sensor likelihood of the stated Gaussian state-space model;
-the full and reduced fits lie in the open parameter set and maximize the likelihood with an
-ℓ₁ penalty on VAR coefficients on events whose probabilities tend to one under each fixed
-local alternative. The unknown positive diagonal process variances are nuisance parameters
-in both fits. The regularity conditions are made explicit as local score normality, uniform
-likelihood/score/Hessian expansions, and root-sample-size tightness of both fits. This states
-the result in that regular fixed-dimensional regime; it makes no claim for arbitrary penalty
-sequences or singular, unidentifiable models. Degrees are positive because the existing central
-chi-square measure at degree zero is the zero measure.
+The likelihood is the marginal sensor likelihood of the stated Gaussian state-space model, with
+positive definite observation-noise covariance `R`: for each `T` and each parameter in the open
+set, the law of the first `T` observations has an everywhere positive measurable density, and
+the log-likelihood is twice continuously differentiable on the open set. The full and reduced
+fits lie in the open parameter set and maximize the likelihood with an ℓ₁ penalty with
+nonnegative weights on VAR coefficients on events whose probabilities tend to one under each
+fixed local alternative. The unknown positive diagonal process variances are nuisance parameters in
+both fits. The regularity conditions are made explicit as local score normality, uniform
+likelihood/score/Hessian expansions, and root-sample-size tightness of both fits. This states the
+result in that regular fixed-dimensional regime; it makes no claim for arbitrary penalty sequences
+or singular, unidentifiable models. Degrees are positive because the existing central chi-square
+measure at degree zero is the zero measure.
 
 Source: B. Soleimani, P. Das, I. M. D. Karunathilake, S. E. Kuchinsky, J. Z. Simon and
 B. Babadi, “NLGC: Network localized Granger causality with application to MEG directional
