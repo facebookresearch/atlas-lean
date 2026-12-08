@@ -201,8 +201,9 @@ public theorem exists_freeGroupBasis :
     freeGroupEquivShearSubgroup.trans (MulEquiv.subgroupCongr hsub)
   have he : ∀ i, ((e (FreeGroup.of i) : _) : SL(2, ℤ)) = generators i := by
     intro i
-    show ((freeGroupEquivShearSubgroup (FreeGroup.of i) : shearSubgroup) : SL(2, ℤ)) = _
-    simp [freeGroupEquivShearSubgroup]
+    show ((MonoidHom.ofInjective shearMap_injective (FreeGroup.of i) : shearSubgroup) :
+      SL(2, ℤ)) = generators i
+    rw [MonoidHom.ofInjective_apply, shearMap_of]
   exact ⟨FreeGroupBasis.ofRepr e.symm, he 0, he 1⟩
 
 end MathlibExt.GroupTheory.SL2ZFreeSubgroup
