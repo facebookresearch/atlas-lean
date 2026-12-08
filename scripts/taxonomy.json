@@ -2497,7 +2497,6 @@
   "WantedExt/TheoryOfComputation/SearchProblemsWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Search problems and TFNP"},
   "WantedExt/TheoryOfComputation/SemigroupFreenessWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
   "WantedExt/TheoryOfComputation/SeparatingWordsWanted": {"to": "TheoryOfComputation/regular-languages/minimization", "title": "Separating words with automata", "folder": "separating-words"},
-  "WantedExt/TheoryOfComputation/SetCoverSmallPartitionGadgetWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "WantedExt/TheoryOfComputation/ShalunovDAGPartitionWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space and tree evaluation"},
   "WantedExt/TheoryOfComputation/ShoupCompositionWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Inaccessible Entropy and Universal One-Way Hashing"},
   "WantedExt/TheoryOfComputation/SimpleSetExistence": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
