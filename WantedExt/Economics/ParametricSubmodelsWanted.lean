@@ -28,9 +28,12 @@ noncomputable def meanZeroL2 (𝓧 : Type*) [MeasurableSpace 𝓧]
   (Submodule.span ℝ
     ({Lp.const 2 (P₀ : Measure 𝓧) (1 : ℝ)} : Set (Lp ℝ 2 (P₀ : Measure 𝓧)))).orthogonal
 
-/-- Quadratic-mean differentiation at zero, using the pairwise reference measure `Pη + P₀`.
-The nonnegative extended integral retains infinite errors, and the punctured filter
-excludes division by zero. -/
+/-- **Differentiability in quadratic mean of a curve of laws, relative to a base law.**
+For a curve `η ↦ P η` of probability laws on `𝓧`, a law `P₀` and a function `s : 𝓧 → ℝ`:
+the integral `∫ ((√p_η − √p₀) / η − (1/2) · s · √p₀)² dν_η` tends to `0` as `η → 0` with
+`η ≠ 0`, where `ν_η = P η + P₀` and `p_η`, `p₀` are the densities of `P η` and `P₀` with
+respect to `ν_η`; an infinite integral counts as not small. The value `P 0` does not enter
+the condition: the curve is compared with `P₀`. -/
 def HasQuadraticMeanDerivative (𝓧 : Type*) [MeasurableSpace 𝓧]
     (P : ℝ → ProbabilityMeasure 𝓧) (P₀ : ProbabilityMeasure 𝓧) (s : 𝓧 → ℝ) : Prop :=
   Tendsto (fun η : ℝ =>
@@ -41,7 +44,19 @@ def HasQuadraticMeanDerivative (𝓧 : Type*) [MeasurableSpace 𝓧]
       (((Real.sqrt (pη x) - Real.sqrt (p₀ x)) / η -
         (1 / 2 : ℝ) * s x * Real.sqrt (p₀ x)) ^ 2) ∂ν) (𝓝[≠] 0) (𝓝 0)
 
-/-- The defining data for regular submodels, their tangent space, and pathwise derivatives. -/
+/-- **Defining data of regular submodels, tangent spaces and pathwise differentiability.**
+For a family `model` of probability laws on `𝓧` and `P₀ ∈ model`, with `L²₀(P₀)` the
+mean-zero subspace `meanZeroL2`, the data consist of:
+- the fact that `h ∈ L²₀(P₀)` if and only if `∫ h dP₀ = 0`;
+- a predicate `regular γ s` on curves `γ : ℝ → model` and `s ∈ L²₀(P₀)`, holding if and only
+  if `γ 0 = P₀` and `HasQuadraticMeanDerivative` holds for `γ`, `P₀` and `s`;
+- the tangent set: the `s` with `regular γ s` for some `γ`;
+- the tangent space: the closure of the linear span of the tangent set in `L²₀(P₀)`;
+- a predicate `pathwiseDifferentiable ψ` on `ψ : model → ℝ`, holding if and only if some
+  `φ ∈ L²₀(P₀)` satisfies: for every `γ` and `s` with `regular γ s`, `η ↦ ψ (γ η)` has
+  derivative `⟨φ, s⟩` at `0`;
+- for each `k`, a predicate on `ψ : model → ℝᵏ`, holding if and only if every coordinate of
+  `ψ` is pathwise differentiable. -/
 structure SemiparametricDifferentialStructure (𝓧 : Type*) [MeasurableSpace 𝓧]
     (model : Set (ProbabilityMeasure 𝓧)) (P₀ : model) where
   meanZero_iff : ∀ h : Lp ℝ 2 (P₀.1 : Measure 𝓧),

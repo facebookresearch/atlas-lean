@@ -7,5 +7,5 @@ Semiparametric asymptotic efficiency theory: regular parametric submodels and ta
 - [Semiparametric convolution and efficiency bound theorem](semiparametric-efficiency-bound-theorem.md)
 - [Chamberlain semiparametric efficiency bound for conditional moment restrictions](chamberlain-conditional-moment-efficiency-bound.md)
 - [Mean Zero L2](mean-zero-l2.md)
-- [Has Quadratic Mean Derivative](has-quadratic-mean-derivative.md)
-- [Semiparametric Differential Structure](semiparametric-differential-structure.md)
+- [Differentiability in quadratic mean of a curve of laws, relative to a base law](has-quadratic-mean-derivative.md)
+- [Defining data of regular submodels, tangent spaces and pathwise differentiability](semiparametric-differential-structure.md)
