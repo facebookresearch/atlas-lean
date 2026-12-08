@@ -1,3 +1,4 @@
 # Reliability of driven spiking networks
 
-- [Random sinks and random SRB measures in driven balanced networks](random-sinks-and-random-srb-measures-in-driven-balanced-networks.md)
+- [Negative top exponent gives a random sink](negative-top-exponent-gives-a-random-sink.md)
+- [Positive top exponent gives a random SRB measure](positive-top-exponent-gives-a-random-srb-measure.md)
