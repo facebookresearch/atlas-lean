@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Manifold/ImmersionOfInjectiveMFDeriv.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "de0a58a80d76f80f9e6dc30c086066a82139cfe87c7326cce152eb102655221d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "47ea6d30604bc0c62cbc674559d74a8581d130a0f67d27e94125c3d4032e7c43"}
+  ]
+}

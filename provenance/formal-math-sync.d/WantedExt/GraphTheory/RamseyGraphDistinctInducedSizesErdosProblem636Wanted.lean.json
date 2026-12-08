@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/RamseyGraphDistinctInducedSizesErdosProblem636Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6782bb183b21925f285b5fba35d85bee6a348d7d98fbdb2f5c1686d10657da8e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f0923387fd5ff970620693ebcf7c4e1e543009efe43222b14a5754f6df4435a8"}
+  ]
+}

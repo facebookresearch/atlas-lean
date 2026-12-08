@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d17fdbbe121ed298175bbfdaa8227782c37c47f7bba423169ebb0c4022cfece7", "rationale": "Moved `IsJoint` and `jointsOrderThreeHalves` from WantedExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250Wanted.lean when `jointsOrderThreeHalves_holds` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc137a5bdd5e3dda119cf44e86d6ba380fed62b67786e91c2123ef487f1d783f", "rationale": "Moved `IsJoint` and `jointsOrderThreeHalves` from WantedExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250Wanted.lean when `jointsOrderThreeHalves_holds` was proved, preserving their names, definitions and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: state `joints_card_le` in its docstring."}
   ]
 }
