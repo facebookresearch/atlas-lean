@@ -9,8 +9,8 @@ and *valid* when it is valid at every point. A tiling is *periodic* if it is inv
 of $\mathbb{Z}^2$, and a tile set is *aperiodic* if it admits a valid tiling but no valid periodic tiling. A tile set is
 *NW-deterministic* if any two tiles $s, t \in T$ with $s_N = t_N$ and $s_W = t_W$ are equal.
 
-By compactness, a tile set that admits valid tilings of arbitrarily large squares admits a valid tiling of the whole
-plane.
+By the [compactness criterion for Wang tilings](exists-valid-iff-squares.md), a tile set that admits valid tilings of
+arbitrarily large squares admits a valid tiling of the whole plane.
 
 ## Sources
 

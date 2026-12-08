@@ -12,12 +12,14 @@ with equality when $\mu$ is uniform. Hence the probability of a collision ($x_i 
 
 The probability of distinctness is the sum, over injective $k$-tuples, of products of point masses, a multilinear symmetric function of the weights. Adding the points of $\alpha$ one at a time, the tangent-line form of Bernoulli's inequality shows that the sum is largest for equal weights, a weak form of Maclaurin's inequality.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The exact collision probability](../../../ComputerScience/cryptography/hash-functions/birthday-bound/collision-prob-eq.md)
 - [Uniform distribution on a finite type](../../distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The exact collision probability](../../../ComputerScience/cryptography/hash-functions/birthday-bound/collision-prob-eq.md)
 

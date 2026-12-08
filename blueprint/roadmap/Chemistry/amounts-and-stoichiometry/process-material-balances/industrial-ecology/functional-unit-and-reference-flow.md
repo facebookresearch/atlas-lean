@@ -12,11 +12,3 @@ Suppose the service is to protect one square metre for one year to the same spec
 
 - WRI and WBCSD, [*Product Life Cycle Accounting and Reporting Standard* (2011)](https://ghgprotocol.org/sites/default/files/standards/Product-Life-Cycle-Accounting-Reporting-Standard_041613.pdf), §§6.2 and 6.3.2, “Defining the unit of analysis”: functional unit, performance characteristics and reference flow. The quotient is the proportional, single-service case.
 - [*Foundations of Chemical and Biological Engineering I*, “Life Cycle Assessment”, Step 1: Goal Definition and Scoping](https://pressbooks.bccampus.ca/chbe220/chapter/life-cycle-assessment/), the paint example and comparison of shopping bags.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
