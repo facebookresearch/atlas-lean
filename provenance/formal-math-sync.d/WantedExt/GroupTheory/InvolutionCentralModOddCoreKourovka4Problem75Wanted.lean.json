@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/InvolutionCentralModOddCoreKourovka4Problem75Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "c967a2b7e5357e223233963b003b6928c770633bb6c4c8bb6edad2167f15e056", "rationale": "Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "78f9c3ea19a81819ad9b8abd1c2b7cf4a81e4e341b870f94aebcb55a65be5b60"}
+  ]
+}

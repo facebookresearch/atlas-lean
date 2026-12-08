@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/GoodSubnormalIntersectionKourovka8Problem74Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ce24ac5181f82f1d5a62e4cb03b8933ea596a86979e9ed7058dd1ce7027e4c0a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5119600759a4cbc3f4920976b19b0d96be53a26d00cb5ca99006f04a2d808f87"}
+  ]
+}

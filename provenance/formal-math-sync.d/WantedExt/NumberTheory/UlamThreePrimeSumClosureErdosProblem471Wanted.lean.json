@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/UlamThreePrimeSumClosureErdosProblem471Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a5d4a681f94e03f4a2ccd9258b08af14a4fced6abe16e6de5bcbd60e449a456c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "63fa8677e918a33162fa8f320f9cd01e2489cdb8b9ab88347584e523cbee126d"}
+  ]
+}

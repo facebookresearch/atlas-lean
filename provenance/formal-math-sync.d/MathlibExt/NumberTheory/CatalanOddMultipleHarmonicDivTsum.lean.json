@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CatalanOddMultipleHarmonicDivTsum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3817d156389768dbf38e1bdec308e2aa5e75ce1dfa9e0b6be996c3c4c6a79c3e", "rationale": "Moved the proved `catalan_oddMultipleHarmonic_div_tsum` declaration from WantedExt/NumberTheory/HyperharmonicEulerSumsWanted.lean when the wanted statement was proved; same name and statement, with the auxiliary lemmas used in its proof. Also: The human review of PR #8014 requested removing the extraction note from the theorem docstring while retaining Young’s citation. Also: Restore the wanted theorem docstring’s source paragraph explaining the denominator. Also: Expose the half-order coefficient formula and the half-integer power series evaluation so the central binomial proof can reuse them. Also: Restore the original half_shift_zeta_tsum name and statement as a public lemma used by the unchanged Catalan proof, keeping the separate HasSum lemma for the central binomial proof. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

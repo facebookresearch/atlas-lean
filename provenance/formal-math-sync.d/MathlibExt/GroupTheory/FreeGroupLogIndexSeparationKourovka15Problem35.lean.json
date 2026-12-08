@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FreeGroupLogIndexSeparationKourovka15Problem35.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2aa558e0ae73b62bac4e2eb0e041f18dcf86606fa6002666e668b448fefcd950", "rationale": "Moved from WantedExt/GroupTheory/FreeGroupLogIndexSeparationKourovka15Problem35Wanted.lean when the logarithmic-index separation refutation was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

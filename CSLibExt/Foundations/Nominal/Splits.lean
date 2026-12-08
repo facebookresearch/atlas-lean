@@ -161,12 +161,16 @@ def IsSplitOn (D : Set X) (ℱ : Set (Set X)) (U V : Set X) : Prop :=
 abbrev IsSplit (ℱ : Set (Set X)) (U V : Set X) : Prop :=
   IsSplitOn (Set.univ : Set X) ℱ U V
 
-/-- Explicit computable upper bound on the support size of a split in Lemma 3. -/
+/-- Explicit computable upper bound on the support size of a split in Lemma 3, for a bound `k` on
+the sum of the two witnessing subfamilies' dimensions, an orbit-count bound `l`, and a dimension
+bound `d`: `splitSupportBound 0 l d = 0` and
+`splitSupportBound (k + 1) l d = l * (d + splitSupportBound k (l * (d + 1) ^ d) d)`. -/
 def splitSupportBound : ℕ → ℕ → ℕ → ℕ
   | 0, _, _ => 0
   | k + 1, l, d => l * (d + splitSupportBound k (l * (d + 1) ^ d) d)
 
-/-- Explicit computable upper bound on the number of orbits of splits in Lemma 1. -/
+/-- Explicit computable upper bound `2 ^ (l * (splitSupportBound (2 * d) l d + 1) ^ d)` on the
+number of orbits of splits in Lemma 1, for an orbit-count bound `l` and dimension bound `d`. -/
 def splitOrbitBound (l d : ℕ) : ℕ :=
   2 ^ (l * (splitSupportBound (2 * d) l d + 1) ^ d)
 
