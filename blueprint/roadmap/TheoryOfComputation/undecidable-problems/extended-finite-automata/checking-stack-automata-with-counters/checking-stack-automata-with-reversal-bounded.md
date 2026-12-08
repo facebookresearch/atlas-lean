@@ -24,14 +24,6 @@ accepting state; it is *deterministic* if the transition relation is a partial f
 The *membership problem* for a class asks, given a machine $M$ and a word $w$, whether $M$ accepts $w$; the *emptiness
 problem* asks, given $M$, whether $L(M) = \emptyset$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For any complete class of machines defined by store types, the source shows that emptiness for the deterministic one-way

@@ -6,4 +6,4 @@
 - [Ordered Ramsey property](ordered-ramsey-prop.md)
 - [Ordered Ramsey number](ordered-ramsey-number.md)
 - [Order-robust ordered Ramsey conjecture for 100-regular graphs](conjecture.md)
-- [The order-robust ordered Ramsey conjecture holds](conjecture-holds.md)
+- [The order-robust ordered Ramsey conjecture, as a statement](conjecture-holds.md)
