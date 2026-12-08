@@ -277,18 +277,16 @@ private theorem split_unique {N : Type} {n : N} {x : Symbol Char N} (hx : x = .n
 /-- A single-nonterminal word splits around its nonterminal. -/
 private theorem split_exists {N : Type} {n : N} {w : List (Symbol Char N)}
     (hn : nonterminals w = [n]) : ∃ p q, w = p ++ [.nonterminal n] ++ q := by
-  induction w with
-  | nil => simp [nonterminals] at hn
-  | cons y w' ih =>
-    cases y with
-    | terminal t =>
-      have hn' : nonterminals w' = [n] := by simpa [nonterminals] using hn
-      obtain ⟨p, q, hsplit⟩ := ih hn'
-      exact ⟨.terminal t :: p, q, by simpa using hsplit⟩
+  have hnmem : n ∈ nonterminals w := by simp [hn]
+  obtain ⟨x, hx, hxn⟩ := List.mem_filterMap.mp hnmem
+  have hmem : .nonterminal n ∈ w := by
+    cases x with
+    | terminal t => cases hxn
     | nonterminal m =>
-      have hm : m = n ∧ nonterminals w' = [] := by simpa [nonterminals] using hn
-      rw [hm.1]
-      exact ⟨[], w', by simp⟩
+      have hm : m = n := Option.some.inj hxn
+      simpa [hm] using hx
+  obtain ⟨p, q, hpq⟩ := List.append_of_mem hmem
+  exact ⟨p, q, by simpa using hpq⟩
 
 /-- Every selected production is a rule of the chain grammar. -/
 private theorem selectedRule_mem_rules {A P : Type} [Fintype A] [Fintype P] (ν : A → ℕ)

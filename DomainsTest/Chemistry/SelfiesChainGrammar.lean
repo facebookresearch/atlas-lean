@@ -162,6 +162,78 @@ private theorem test_queue_deterministic (c₁ c₂ :
       [.nonterminal none]) c₂) : c₁ = c₂ :=
   (selfies_chain_grammar_wanted testν testTypeOf testName).2.2.2.2.2.1 _ _ _ h₁ h₂
 
+/-- The first queued atom emits `C` and the `X_2` continuation. -/
+private theorem test_queue_first_step :
+    QueueStep testν testTypeOf testName
+      ([(.implicit, ⟨1, by decide⟩), (.double, ⟨0, by decide⟩)], [.nonterminal none])
+      ([(.double, ⟨0, by decide⟩)], [.terminal 'C', .nonterminal (some ⟨1, by decide⟩)]) := by
+  apply QueueStep.pop (n := none)
+  · rfl
+  · have hr := ContextFreeRule.rewrites_of_exists_parts
+      (selectedRule testν testTypeOf testName none (.implicit, ⟨1, by decide⟩)) [] []
+    convert hr using 1 <;> decide
+
+/-- The zero-budget atom erases `X_2`, leaving `C` and an empty queue. -/
+private theorem test_queue_second_step :
+    QueueStep testν testTypeOf testName
+      ([(.double, ⟨0, by decide⟩)], [.terminal 'C', .nonterminal (some ⟨1, by decide⟩)])
+      ([], [.terminal 'C']) := by
+  apply QueueStep.pop (n := some ⟨1, by decide⟩)
+  · rfl
+  · have hr := ContextFreeRule.rewrites_of_exists_parts
+      (selectedRule testν testTypeOf testName (some ⟨1, by decide⟩)
+        (.double, ⟨0, by decide⟩)) [.terminal 'C'] []
+    convert hr using 1 <;> decide
+
+/-- The two-symbol queue reaches the concrete terminal word `C`. -/
+private theorem test_queue_execution :
+    Relation.ReflTransGen (QueueStep testν testTypeOf testName)
+      ([(.implicit, ⟨1, by decide⟩), (.double, ⟨0, by decide⟩)], [.nonterminal none])
+      ([], [.terminal 'C']) :=
+  (Relation.ReflTransGen.single test_queue_first_step).trans
+    (Relation.ReflTransGen.single test_queue_second_step)
+
+/-- The concrete result is stopped because its queue is empty. -/
+private theorem test_queue_result_stopped :
+    Stopped (([], [.terminal 'C']) :
+      List (BondPart × Fin 3) × List (Symbol Char (Nonterminal (maxBudget testν)))) :=
+  Or.inl rfl
+
+/-- The theorem identifies `C` with an empty queue as the unique stopped result. -/
+private theorem test_queue_result_unique (c :
+    List (BondPart × Fin 3) × List (Symbol Char (Nonterminal (maxBudget testν))))
+    (hc : Relation.ReflTransGen (QueueStep testν testTypeOf testName)
+      ([(.implicit, ⟨1, by decide⟩), (.double, ⟨0, by decide⟩)], [.nonterminal none]) c)
+    (hs : Stopped c) : c = ([], [.terminal 'C']) := by
+  obtain ⟨d, _, hd⟩ :=
+    (selfies_chain_grammar_wanted testν testTypeOf testName).2.2.2.2.2.2.1
+      [(.implicit, ⟨1, by decide⟩), (.double, ⟨0, by decide⟩)]
+  exact (hd c ⟨hc, hs⟩).trans (hd _ ⟨test_queue_execution, test_queue_result_stopped⟩).symm
+
+/-- A zero-budget start atom emits `[He]` while another queued atom remains. -/
+private theorem test_queue_no_nonterminal_step :
+    QueueStep testν testTypeOf testName
+      ([(.double, ⟨0, by decide⟩), (.implicit, ⟨1, by decide⟩)], [.nonterminal none])
+      ([(.implicit, ⟨1, by decide⟩)],
+        [.terminal '[', .terminal 'H', .terminal 'e', .terminal ']']) := by
+  apply QueueStep.pop (n := none)
+  · rfl
+  · have hr := ContextFreeRule.rewrites_of_exists_parts
+      (selectedRule testν testTypeOf testName none (.double, ⟨0, by decide⟩)) [] []
+    convert hr using 1 <;> decide
+
+/-- The execution stops with a nonempty queue because `[He]` has no nonterminal. -/
+private theorem test_queue_nonempty_stopped :
+    Relation.ReflTransGen (QueueStep testν testTypeOf testName)
+      ([(.double, ⟨0, by decide⟩), (.implicit, ⟨1, by decide⟩)], [.nonterminal none])
+      ([(.implicit, ⟨1, by decide⟩)],
+        [.terminal '[', .terminal 'H', .terminal 'e', .terminal ']']) ∧
+    Stopped (([(.implicit, ⟨1, by decide⟩)],
+      [.terminal '[', .terminal 'H', .terminal 'e', .terminal ']']) :
+      List (BondPart × Fin 3) × List (Symbol Char (Nonterminal (maxBudget testν)))) ∧
+    ([(.implicit, ⟨1, by decide⟩)] : List (BondPart × Fin 3)) ≠ [] :=
+  ⟨Relation.ReflTransGen.single test_queue_no_nonterminal_step, Or.inr rfl, by decide⟩
+
 /-- A concrete two-symbol queue has a unique stopped execution. -/
 private theorem test_stopped_two_queue : ∃! c,
     Relation.ReflTransGen (QueueStep testν testTypeOf testName)
