@@ -55,9 +55,10 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
 The module states membership in `Cslib.Complexity.NP`, one of the two halves of NP-completeness
-described in `WantedExt/README.md`. The theorem `satDec_polyManyOneRed_conjunctiveQueryContainment`
-is proved in
-`CSLibExt.Complexity.NPComplete.ConjunctiveQueryContainmentSatDecPolyManyOneRedConjunctiveQueryContainment`.
+described in `WantedExt/README.md`. The theorem
+`satDec_polyManyOneRed_conjunctiveQueryContainment` is proved in the module
+`ConjunctiveQueryContainmentSatDecPolyManyOneRedConjunctiveQueryContainment` of
+`CSLibExt.Complexity.NPComplete`.
 -/
 
 /-- **CONJUNCTIVE QUERY CONTAINMENT belongs to NP.** A yes-instance has a polynomially bounded
