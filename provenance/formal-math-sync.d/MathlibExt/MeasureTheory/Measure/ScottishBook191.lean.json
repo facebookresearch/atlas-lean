@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/MeasureTheory/Measure/ScottishBook191.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "48670bc508cc4127c8feb0ae7bfd6cf4f557daa98738fd88faf07f5de558d33f", "rationale": "Moved from WantedExt/MeasureTheory/ScottishBook191Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/MeasureTheory/ScottishBook191Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `szpilrajn191_refuted` a neutral bold title naming the statement."}
+  ]
+}
