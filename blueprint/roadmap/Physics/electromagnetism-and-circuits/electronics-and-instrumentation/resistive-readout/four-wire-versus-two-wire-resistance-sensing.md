@@ -1,6 +1,6 @@
 # Two-wire and four-wire resistance readings
 
-In a single ohmic series path without leakage, the voltage drop between two points divided by the nonzero path current gives the resistance of the intervening segment. A two-wire reading includes the force leads; a four-wire reading excludes them when the separate sense leads carry zero current.
+On the three-branch force path described below, number the four force terminals 0 through 3 in path order. For any two terminals $a\le b$, the potential at $a$ minus the potential at $b$, divided by the nonzero path current, equals the sum of the branch resistances from $a$ to $b$ (zero if $a=b$). A two-wire reading includes the force leads; a four-wire reading excludes them when the separate sense leads carry zero current.
 
 A known signed DC current $I\ne0$ passes through a force lead of resistance $r_1$, an ohmic specimen of resistance $R_x>0$, and a return force lead of resistance $r_2$, in series. Both lead resistances are finite and nonnegative. Orient voltage as the potential on the current-entry side minus that on the return side for positive $I$. Assume no leakage or offset voltages in the leads or specimen.
 
