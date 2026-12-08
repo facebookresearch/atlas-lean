@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -75,10 +75,13 @@ private theorem galLin_eq (x : B ⊗[𝒪] B) (σ : G) :
 end Algebra.TensorProduct.GaloisDescentAux
 
 open Algebra.TensorProduct.GaloisDescentAux in
-/-- Galois-ring descent: if `𝒪' ⊗[𝒪] 𝒪'` is identified with functions on `G`
-via the supplied semilinear action, and `C` is exactly the fixed-point ring
-of the action on `A`, then the canonical map `C ⊗[𝒪] 𝒪' →ₐ[𝒪] A` is
-bijective. -/
+/-- Galois-ring descent: let `𝒪'` be a flat `𝒪`-algebra and `τ` an action of a finite group `G`
+on `𝒪'` by `𝒪`-algebra automorphisms such that `x ⊗ y ↦ (σ ↦ x * τ σ y)` is a bijection
+`𝒪' ⊗[𝒪] 𝒪' → (G → 𝒪')`. Let `A` be a commutative `𝒪'`-algebra with an action `θ` of `G` by
+ring automorphisms that is semilinear over `τ`, `θ σ (l • a) = τ σ l • θ σ a`, let `C` be a
+commutative `𝒪`-algebra, and let `ι : C →ₐ[𝒪] A` be an injective `𝒪`-algebra homomorphism whose
+range is exactly the set of elements fixed by every `θ σ`. Then the canonical map
+`C ⊗[𝒪] 𝒪' →ₐ[𝒪] A`, `c ⊗ l ↦ ι c * l`, is bijective. -/
 public theorem Algebra.bijective_tensorProduct_lift_of_forall_iff_mem_range_of_galois
     (𝒪 : Type u) [CommRing 𝒪] (𝒪' : Type u) [CommRing 𝒪'] [Algebra 𝒪 𝒪']
     [Module.Flat 𝒪 𝒪']

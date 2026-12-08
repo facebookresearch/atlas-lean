@@ -20,10 +20,9 @@ S. Sahni, "Computationally related problems", SIAM Journal on Computing 3 (1974)
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.IntegralFlowBundlesWanted
+public import CSLibExt.Complexity.NPComplete.IntegralFlowBundlesUnitCapacitiesDefs
 
 @[expose] public section
 
@@ -57,34 +56,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from INDEPENDENT SET (`Cslib.Complexity.Karp.indSetDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed INTEGRAL FLOW WITH BUNDLES instance in which
-every bundle has capacity `1` and consists of exactly two distinct arcs. -/
-def WellFormed (i : IntegralFlowBundlesInstance) : Prop :=
-  IntegralFlowBundles.WellFormed i ∧ ∀ b ∈ i.2.2.2.2.1, b.2 = 1 ∧ b.1.toFinset.card = 2
+/-- **INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc bundles belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted integralFlowBundlesUnitCapacities_mem_NP :
+    integralFlowBundlesUnitCapacitiesDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc bundles as a decision problem
-over bitstrings. -/
-noncomputable def integralFlowBundlesUnitCapacitiesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IntegralFlowBundlesInstance) x with
-  | some i => decide (WellFormed i ∧ IntegralFlowBundlesFeasible i)
-  | none => false
+/-- **INDEPENDENT SET reduces to INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc
+bundles.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc bundles is NP-complete.**
-Source: Garey and Johnson (1979), [ND36], comment; Sahni (1974). -/
-public theorem_wanted integralFlowBundlesUnitCapacities_npComplete :
-    integralFlowBundlesUnitCapacitiesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L integralFlowBundlesUnitCapacitiesDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND36], comment; Sahni (1974). -/
+public theorem_wanted indSetDec_polyManyOneRed_integralFlowBundlesUnitCapacities :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.indSetDec integralFlowBundlesUnitCapacitiesDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntegralFlowBundlesUnitCapacities

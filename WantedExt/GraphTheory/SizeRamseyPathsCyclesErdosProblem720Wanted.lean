@@ -23,6 +23,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Order.Filter.AtTopBot.Defs
+public import MathlibExt.GraphTheory.SizeRamseyPathsCyclesErdosProblem720CycleSizeRamseySubquadraticHolds
 
 @[expose] public section
 
@@ -30,7 +31,7 @@ namespace MathlibExt.GraphTheory.SizeRamseyPathsCyclesErdosProblem720Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #720, https://www.erdosproblems.com/720 (status
-PROVED). UnsolvedMath record UM-30006992 (`EP-720`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006992 (`EP-720`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `H` ranges over finite graphs on `Fin N`; a colouring is a red subgraph `R ≤ H` with blue graph `H \
 R`, and a monochromatic copy of `G` is `G ⊑ R` or `G ⊑ H \ R`. The size Ramsey number `R̂(G)` is the
@@ -65,16 +66,6 @@ def pathSizeRamseySubquadratic : Prop :=
         (SimpleGraph.pathGraph (n + 1)).IsContained R ∨
           (SimpleGraph.pathGraph (n + 1)).IsContained (H \ R)
 
-/-- Erdős Problem 720 (c): `R̂(C_n) = o(n²)`, where `C_n` is the cycle with `n` edges. Stated
-through host graphs: for every `ε > 0` and all large `n`, some finite graph with at most `ε n²`
-edges has a monochromatic `C_n` in every red/blue colouring of its edges. -/
-def cycleSizeRamseySubquadratic : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∃ (N : ℕ) (H : SimpleGraph (Fin N)),
-    (H.edgeSet.ncard : ℝ) ≤ ε * (n : ℝ) ^ 2 ∧
-      ∀ R : SimpleGraph (Fin N), R ≤ H →
-        (SimpleGraph.cycleGraph n).IsContained R ∨
-          (SimpleGraph.cycleGraph n).IsContained (H \ R)
-
 /--
 Resolved false: Beck proved `R̂(P_n) ≪ n`, so `R̂(P_n) / n` is bounded; erdosproblems.com/720
 records Beck's answer. Source: T. F. Bloom, Erdős Problems, Problem #720,
@@ -92,14 +83,5 @@ erdosproblems.com/720: 'Answered by Beck, who proved that in fact R̂(P_n) ≪ n
 https://www.erdosproblems.com/720.
 -/
 public theorem_wanted pathSizeRamseySubquadratic_holds : pathSizeRamseySubquadratic
-
-/--
-Resolved true: Beck proved `R̂(C_n) ≪ n`, in particular `R̂(C_n) = o(n²)` (erdosproblems.com/720).
-Source: T. F. Bloom, Erdős Problems, Problem #720, https://www.erdosproblems.com/720 (status
-PROVED); resolution: J. Beck, On size Ramsey number of paths, trees, and circuits. I, J. Graph
-Theory 7 (1983), 115-129, erdosproblems.com/720: 'Answered by Beck, who proved that in fact R̂(P_n)
-≪ n and R̂(C_n) ≪ n', https://www.erdosproblems.com/720.
--/
-public theorem_wanted cycleSizeRamseySubquadratic_holds : cycleSizeRamseySubquadratic
 
 end MathlibExt.GraphTheory.SizeRamseyPathsCyclesErdosProblem720Wanted

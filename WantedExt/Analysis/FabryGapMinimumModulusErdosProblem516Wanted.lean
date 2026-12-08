@@ -25,7 +25,7 @@ namespace MathlibExt.Analysis.FabryGapMinimumModulusErdosProblem516Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #516, https://www.erdosproblems.com/516 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006913 (`EP-516`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006913 (`EP-516`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Exponents are strictly increasing and coefficients nonzero (so `f` is transcendental and `M(r) →
 ∞`). Finite order: `|f(z)| ≤ C exp(|z| ^ ρ)`. Since `m(r) ≤ M(r)`, the ratio is at most `1` once
@@ -53,9 +53,9 @@ Resolved true: Fuchs (Theorem 1) proved that for every `ε > 0`, `log m(r) > (1 
 outside a set of `r` of logarithmic density `0`, so at arbitrarily large `r`. Source: T. F. Bloom,
 Erdős Problems, Problem #516, https://www.erdosproblems.com/516 (status PROVED (LEAN)); resolution:
 W. H. J. Fuchs, Proof of a conjecture of G. Pólya concerning gap series, Illinois J. Math. 7 (1963),
-661-667, Theorem 1: if f = ∑ c_n z^{λ_n} is entire of finite order and the increasing exponents
-satisfy λ_n / n → ∞, then for every ε > 0, log L(r, f) > (1 - ε) log M(r, f) outside a set of r of
-logarithmic density 0 (L the minimum modulus); erdosproblems.com/516,
+661-667, Theorem 1: if f = ∑ c_n z^{λ_n} with nonzero c_n is entire of finite order and the
+increasing exponents satisfy λ_n / n → ∞, then for every ε > 0, log L(r, f) > (1 - ε) log M(r, f)
+outside a set of r of logarithmic density 0 (L the minimum modulus); erdosproblems.com/516,
 https://doi.org/10.1215/ijm/1255645102.
 -/
 public theorem_wanted fabryGapMinModulusLimsup_holds : fabryGapMinModulusLimsup

@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 `Definitions/Def_CerednikDrinfeld_DrinfeldQuadrupleRelations.lean`
 in https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -76,7 +76,6 @@ theorem coe_smulInto_apply {N N' : Submodule 𝒪 (Fin 2 → K)} (h : ∀ v ∈ 
     ((smulInto π h v : ↥N') : Fin 2 → K) = algebraMap 𝒪 K π • (v : Fin 2 → K) := rfl
 
 variable (B) in
-
 structure DrinfeldDatum : Type 1 where
 
   N₀ : PrimeSpectrum B → Submodule 𝒪 (Fin 2 → K)

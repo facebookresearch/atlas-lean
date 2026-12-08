@@ -5,3 +5,5 @@
 - [Rayleigh quotient of a shifted operator](rayleigh-quotient-algebra-map-sub.md)
 - [Spectrum bounds over nonzero vectors](self-adjoint-spectrum-subset-icc-nonzero.md)
 - [Spectrum bounds over all vectors](self-adjoint-spectrum-subset-icc.md)
+- [Singular sequences and the essential spectrum](mem-essential-spectrum-tfae.md)
+- [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)

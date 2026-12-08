@@ -32,6 +32,75 @@ Agents with quasi-linear utilities report valuations over a set of alternatives.
 
 - [Efficiency and truthfulness do not imply budget balance](vcg-is-not-budget-balanced.md)
 
+## Second-price auction with least-index tie-break
+
+- [Winner of a second-price auction with least-index tie-break](vickrey-winner.md)
+- [Price in a second-price auction](vickrey-price.md)
+- [Utility in a second-price auction](vickrey-utility.md)
+- [Vickrey Winner max](vickrey-winner-max.md)
+- [Truthful bidding is weakly dominant in a second-price auction](vickrey-truthful-dominant.md)
+- [Truthful bidding in a second-price auction is individually rational](vickrey-ir.md)
+
+## Two bidders, two types: the second-price auction versus a reserve price
+
+- [A buyer's type](value.md)
+- [The value of a type](to-real.md)
+- [Values are nonnegative](to-real-nonneg.md)
+- [The type set is `{low, high}`](univ-eq.md)
+- [Sum over the two types](sum-univ.md)
+- [The other buyer](other.md)
+- [A two-buyer profile is the pair of its entries](profile-eq.md)
+- [Prior on a type](type-prob.md)
+- [Independent prior](prior.md)
+- [Every profile has probability `1 / 4`](prior-eq.md)
+- [Expectation over type profiles](expect.md)
+- [Expectation as an average of the four profiles](expect-eq.md)
+- [The prior is normalized](expect-one.md)
+- [Single-item valuation of a type](sale-value.md)
+- [Ordinary second-price winner](second-price-winner.md)
+- [Ordinary second-price payment](second-price-payment-2.md)
+- [The ordinary second-price auction](second-price.md)
+- [Welfare of a winner](welfare-sale-value.md)
+- [Others' welfare of a winner](others-welfare-sale-value.md)
+- [The ordinary second-price auction is VCG with Clarke pivot payments](second-price-eq-vcg.md)
+- [The ordinary second-price auction is DSIC on the type domain](second-price-is-dominant-strategy-incent.md)
+- [The ordinary second-price auction is ex-post IR on the type domain](second-price-is-ex-post-individually-rat.md)
+- [Valuation of a type over sale outcomes](reserve-value.md)
+- [Reserve winner](reserve-winner.md)
+- [Reserve payment](reserve-payment.md)
+- [The reserve auction](reserve.md)
+- [The reserve auction is DSIC on the type domain](reserve-is-dominant-strategy-incentive-c.md)
+- [The reserve auction is ex-post IR on the type domain](reserve-is-ex-post-individually-rational.md)
+- [Realized welfare of the ordinary auction](second-price-welfare.md)
+- [Realized revenue of the ordinary auction](second-price-revenue.md)
+- [Realized welfare of the reserve auction](reserve-welfare.md)
+- [Realized revenue of the reserve auction](reserve-revenue.md)
+- [Payoffs in the ordinary auction](payoff-second-price.md)
+- [The reserve price `3` leaves the buyers nothing](payoff-reserve-three.md)
+- [Expected buyer surplus of the ordinary auction is `1`](expected-surplus-second-price.md)
+- [Expected revenue of the ordinary auction is `3 / 2`](expected-revenue-second-price.md)
+- [Expected revenue of the reserve price `3` is `9 / 4`](expected-revenue-reserve-three.md)
+- [Expected welfare of the ordinary auction is `5 / 2`](expected-welfare-second-price.md)
+- [Expected welfare of the reserve price `3` is `9 / 4`](expected-welfare-reserve-three.md)
+- [The reserve price raises strictly more revenue](revenue-second-price-lt-reserve.md)
+- [The ordinary auction is strictly more efficient](welfare-reserve-lt-second-price.md)
+
+## VCG mechanisms on a private-type domain
+
+- [Ex-post individual rationality](is-ex-post-individually-rational.md)
+- [Valuations of a type profile](of-types.md)
+- [The direct mechanism on types](direct.md)
+- [One report changes one valuation](of-types-update.md)
+- [Comparison with the direct-mechanism predicate](is-incentive-compatible-iff.md)
+- [Restriction to a type domain](is-dominant-strategy-incentive-compatibl.md)
+- [The VCG theorem on a type domain](is-dominant-strategy-incentive-compatibl-2.md)
+- [Ex-post individual rationality of VCG with Clarke pivot payments](is-ex-post-individually-rational-clarke.md)
+
+## Participation and payment shifts in a Groves mechanism
+
+- [Groves utility nonneg iff](groves-utility-nonneg-iff.md)
+- [Is Incentive Compatible add iff](is-incentive-compatible-add-iff.md)
+
 ## Related topics
 
 - [Revelation principle](../revelation-principle/README.md): dominant-strategy incentive compatibility of direct mechanisms.

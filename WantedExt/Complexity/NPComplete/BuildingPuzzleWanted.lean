@@ -25,6 +25,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Fintype.Card
 public import WantedExt.Complexity.NPComplete.LatinSquareCompletionWanted
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -53,8 +54,9 @@ The grid part reuses `LatinSquareCompletion`: `n` and the partial square `S`, ro
 `0` for a blank cell. The Building numbers are four lists of length `n`, with `0` for no
 number: `top`/`bottom` entry `c` is written above/below column `c`, and `left`/`right` entry
 `r` to the left/right of row `r`. `WellFormed` asks for `LatinSquareCompletion.WellFormed`
-(`n ≥ 1`, an `n × n` grid with entries at most `n`), no integer repeated in a row or column of
-`S` (a partial Latin square), and Building numbers at most `n`.
+(`n ≥ 1`, an `n × n` grid with entries at most `n`), no nonzero integer repeated in a row or
+column of `S` (a partial Latin square; the blank `0` may repeat), and Building numbers at most
+`n`.
 
 A building is seen from an end of its line exactly when it is higher than every building
 between it and that end, so the number of buildings seen is the number of such cells.
@@ -63,17 +65,19 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 open LatinSquareCompletion
 
-/-- An instance: the size `n` and the partial Latin square `S` (`0` = blank), and the Building
-numbers `(top, bottom, left, right)` (`0` = none). -/
+/-- An instance: a size `n` and a list of rows of naturals, read as the partial Latin square
+`S` (`0` = blank), and four lists of naturals, read as the Building numbers
+`(top, bottom, left, right)` (`0` = none). The data are raw: `S` need not be an `n × n` grid
+(`entry` reads a missing square as a blank), its entries may exceed `n`, a nonzero entry may
+repeat in a row or column, and the four lists need not have length `n` or entries at most `n`;
+these conditions and `n ≥ 1` belong to `WellFormed`. -/
 abbrev BuildingPuzzleInstance :=
   LatinSquareCompletionInstance × (List ℕ × List ℕ × List ℕ × List ℕ)
 
@@ -83,9 +87,9 @@ def size (i : BuildingPuzzleInstance) : ℕ := i.1.1
 /-- The entry of `S` in row `r`, column `c` (`0` = blank). -/
 def entry (i : BuildingPuzzleInstance) (r c : ℕ) : ℕ := (i.1.2.getD r []).getD c 0
 
-/-- Well-formedness: `S` is an `n × n` grid with entries at most `n` and `n ≥ 1`, no integer
-appears twice in a row or column of `S`, and the four lists of Building numbers have length `n`
-and entries at most `n`. -/
+/-- Well-formedness: `S` is an `n × n` grid with entries at most `n` and `n ≥ 1`, no nonzero
+integer appears twice in a row or column of `S` (`0` is a blank and may repeat), and the four
+lists of Building numbers have length `n` and entries at most `n`. -/
 def WellFormed (i : BuildingPuzzleInstance) : Prop :=
   LatinSquareCompletion.WellFormed i.1 ∧
     (∀ r < size i, ∀ c < size i, ∀ c' < size i, c ≠ c' → entry i r c ≠ 0 →
@@ -129,12 +133,18 @@ noncomputable def buildingPuzzleDec :
   | some i => decide (WellFormed i ∧ BuildingPuzzleFeasible i)
   | none => false
 
-/-- **BUILDING PUZZLE (SKYSCRAPERS) is NP-complete.** Source: Iwamoto and Matsui (2016);
-statement as in Haraguchi and Tanaka (2017). -/
-public theorem_wanted buildingPuzzle_npComplete :
-    buildingPuzzleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L buildingPuzzleDec
+/-- **BUILDING PUZZLE (SKYSCRAPERS) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted buildingPuzzle_mem_NP :
+    buildingPuzzleDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to BUILDING PUZZLE (SKYSCRAPERS).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Iwamoto and Matsui (2016); statement as in Haraguchi and
+Tanaka (2017). -/
+public theorem_wanted satDec_polyManyOneRed_buildingPuzzle :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec buildingPuzzleDec
 
 end MetaMathlibExt.Complexity.NPComplete.BuildingPuzzle

@@ -2,4 +2,167 @@
 
 - [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
 - [Equivalence of conjunctive queries is NP-complete](remaining-clauses-of-containment-equivalence-and-evaluation.md)
-- [CQ minimization (cores) and UCQ containment](cq-minimization-and-ucq-containment.md)
+- [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
+- [Conjunctive queries are preserved under homomorphisms](conjunctive-queries-are-preserved-under-homomorphisms.md)
+- [Conjunctive queries are monotone](conjunctive-queries-are-monotone.md)
+- [Boolean conjunctive queries are preserved under direct products](boolean-conjunctive-queries-are-preserved-under-direct-products.md)
+- [Inequality, negation, difference, union and equality are not expressible by conjunctive queries](queries-not-expressible-by-conjunctive-queries.md)
+- [Conjunctive-query evaluation parameterized by query size is W[1]-complete](cq-evaluation-parameterized-by-query-size-is-w1-complete.md)
+- [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
+- [Homomorphism criterion for containment of conjunctive queries with inequalities](containment-of-cqs-with-inequalities-via-homomorphic-images.md)
+- [Containment of conjunctive queries with inequalities is Π2p-complete](containment-of-cqs-with-inequalities-is-pi2p-complete.md)
+- [Containment of unions of conjunctive queries with inequalities is Π2p-complete](containment-of-ucqs-with-inequalities-is-pi2p-complete.md)
+- [Containment of an SPJ query in an SPJU query is in NP](containment-of-an-spj-query-in-an-spju-query-is-in-np.md)
+- [Containment of SPJU queries is Π2p-complete](containment-of-spju-queries-is-pi2p-complete.md)
+- [Containment of conjunctive queries under functional dependencies is NP-complete](cq-containment-under-fds-is-np-complete.md)
+- [Finite controllability of conjunctive-query containment under inclusion dependencies](finite-controllability-of-cq-containment-under-inds.md)
+- [Containment of conjunctive queries under inclusion dependencies is PSPACE-complete](cq-containment-under-inds-is-pspace-complete.md)
+- [Cores and minimization of conjunctive queries](cores-and-minimization/README.md)
+- [Bag containment of a Boolean UCQ in a Boolean CQ over non-trivial databases is undecidable](bag-containment-of-a-ucq-in-a-cq.md)
+- [Bag containment of Boolean conjunctive queries up to a constant factor is undecidable](bag-containment-up-to-a-constant-factor.md)
+- [Bag containment of Boolean CQs up to any factor 1 + ε is undecidable](scaled-bag-containment-of-cqs.md)
+- [Bag containment with one inequality is undecidable](bag-containment-with-one-inequality.md)
+- [Conjunctive regular path queries](conjunctive-regular-path-queries/README.md)
+- [Conjunctive queries and the Chandra-Merlin theorem](conjunctive-queries-and-the-chandra-merlin-theor/README.md)
+
+- [Contained](contained-2.md)
+
+- [Equivalent](equivalent.md)
+
+- [Hom](hom-2.md)
+
+- [Core](is-core.md)
+
+- [Minimization](is-minimization.md)
+
+- [Isomorphism](iso.md)
+
+- [Query](query.md)
+
+- [Admissible conjunctive queries over a schema](admissible.md)
+
+- [Has Var](has-var.md)
+
+- [Range restriction](safe.md)
+
+- [Atoms](atoms.md)
+
+- [Body Vars](body-vars.md)
+
+- [Consts](consts-2.md)
+
+- [Head Order](head-order.md)
+
+- [Head Vars](head-vars.md)
+
+- [Nodup head Order](nodup-head-order.md)
+
+- [Head reconstruction](reconstruct.md)
+
+- [Reconstruct map](reconstruct-map.md)
+
+- [Size](size.md)
+
+- [Var Order](var-order.md)
+
+- [Satisfies](satisfies-2.md)
+
+- [Schema](schema.md)
+
+- [Term](term.md)
+
+- [Consts](consts.md)
+
+- [Eval](eval.md)
+
+- [Eval subst](eval-subst.md)
+
+- [Is Var](is-var.md)
+
+- [Subst](subst.md)
+
+- [Vars](vars.md)
+
+- [Unions of conjunctive queries over a schema, with a shared head](ucqadmissible.md)
+
+- [UContained](ucontained.md)
+
+- [Active domain of `D` for `Q`, with the constants of `Q`](active-domain.md)
+
+- [Answers](answers-2.md)
+
+- [Answers Adom](answers-adom.md)
+
+- [The two semantics agree on safe queries](answers-adom-eq-answers.md)
+
+- [Answers Adom subset](answers-adom-subset.md)
+
+- [Answers Fin](answers-fin.md)
+
+- [Answers Fin subset](answers-fin-subset.md)
+
+- [Answers of CQ](answers-of-cq.md)
+
+- [Apply mem active Domain of mem body Vars](apply-mem-active-domain-of-mem-body-vars.md)
+
+- [Canon DB](canon-db-2.md)
+
+- [Safe answer sets are the head reconstructions over the active domain](coe-answers-fin.md)
+
+- [Assignment-level containment is answer-set containment](contained-iff-answers-subset-2.md)
+
+- [Homomorphism theorem with constants](contained-iff-hom-2.md)
+
+- [Frozen-body criterion](contained-iff-mem-answers-canon-db.md)
+
+- [Contained of CQ iff](contained-of-cq-iff.md)
+
+- [Extend](extend.md)
+
+- [Extend map apply](extend-map-apply.md)
+
+- [Safe answer sets are finite](finite-answers.md)
+
+- [Freeze](freeze.md)
+
+- [Head Vals](head-vals.md)
+
+- [Hom of CQ iff](hom-of-cq-iff.md)
+
+- [Map extend](map-extend.md)
+
+- [Mem active Domain](mem-active-domain.md)
+
+- [Safe answers lie in the active domain](mem-active-domain-of-mem-answers.md)
+
+- [Mem active Domain of mem head Vals](mem-active-domain-of-mem-head-vals.md)
+
+- [Mem answers](mem-answers-2.md)
+
+- [Mem answers iff reconstruct](mem-answers-iff-reconstruct.md)
+
+- [Mem tuples](mem-tuples.md)
+
+- [Of CQ](of-cq.md)
+
+- [Rel Adom](rel-adom.md)
+
+- [Safe of CQ iff](safe-of-cq-iff.md)
+
+- [Satisfies canon DB](satisfies-canon-db.md)
+
+- [Satisfies of CQ](satisfies-of-cq.md)
+
+- [Satisfying Tuples](satisfying-tuples.md)
+
+- [Tuples](tuples.md)
+
+- [Uanswers](uanswers.md)
+
+- [Answers](answers.md)
+
+- [Assignment-level containment is answer-set containment](contained-iff-answers-subset.md)
+
+- [Mem answers](mem-answers.md)
+
+- [Database Active Domain](database-active-domain.md)

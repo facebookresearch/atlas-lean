@@ -28,7 +28,8 @@ basis and three times the standard basis admit commuting lifts, but the basis it
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.93 (P.
-Hilton). UnsolvedMath record UM-00700910 (`KOU-12.93`), dataset ulamai/UnsolvedMath v1.8.0.
+Hilton). UnsolvedMath record UM-00700910 (`KOU-12.93`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Reading: 'splits at every prime' is read as in Hilton's localization theory and in Lorensen's paper:
 for every prime `p` the `p`-localized extension `N_p ↣ G_p ↠ Q_p` splits. The `p`-localization of a
@@ -400,13 +401,14 @@ private theorem splits_projection (p : ℕ) (hp : p.Prime) : SplitsAtPrime p pro
   · exact MonoidHom.id_comp j
 
 /--
-**Nilpotent extensions that split at every prime need not split.** It is not true that every
-extension of nilpotent groups with finitely generated quotient that splits at every prime splits:
-there are nilpotent groups $N$, $G$ and $Q$ with $Q$ finitely generated, an injective homomorphism
-$i \colon N \to G$ and a surjective homomorphism $\pi \colon G \to Q$ with $\operatorname{im} i =
-\ker \pi$, such that the extension splits at every prime $p$ (for some $p$-localizations $G_p$
-of $G$ and $Q_p$ of $Q$, the localized quotient map $\pi_p \colon G_p \to Q_p$ has a homomorphic
-section) but there is no homomorphism $s \colon Q \to G$ with $\pi \circ s = \mathrm{id}_Q$.
+**Negation of Kourovka 12.93 on nilpotent extensions that split at every prime, as a statement.** It
+is not true that every extension of nilpotent groups with finitely generated quotient that splits at
+every prime splits: there are nilpotent groups $N$, $G$ and $Q$ with $Q$ finitely generated, an
+injective homomorphism $i \colon N \to G$ and a surjective homomorphism $\pi \colon G \to Q$ with
+$\operatorname{im} i = \ker \pi$, such that the extension splits at every prime $p$ (for some
+$p$-localizations $G_p$ of $G$ and $Q_p$ of $Q$, the localized quotient map
+$\pi_p \colon G_p \to Q_p$ has a homomorphic section) but there is no homomorphism
+$s \colon Q \to G$ with $\pi \circ s = \mathrm{id}_Q$.
 
 Lorensen constructed such extensions in which $N$, $G$ and $Q$ are finitely generated and
 torsion-free.

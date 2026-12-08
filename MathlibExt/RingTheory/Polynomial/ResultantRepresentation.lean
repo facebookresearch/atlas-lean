@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -96,7 +96,6 @@ private theorem eval_map_Pof (N₁ : MvPolynomial (Fin 1) ℚ) (c : R) :
     ((Pof N₁).map (algebraMap ℚ R)).eval c = Nev N₁ (X - C c) := by
   unfold Pof Nev
   rw [coeff_vec_X_sub_C]
-
   have key : ((evalRingHom c).comp (mapRingHom (algebraMap ℚ R))).comp
       (MvPolynomial.aeval fun _ : Fin 1 => -(X : ℚ[X])).toRingHom =
       (MvPolynomial.aeval (R := ℚ) (fun _ : Fin 1 => -c)).toRingHom := by
@@ -159,7 +158,7 @@ private theorem coeff_Pof_n (N₁ : MvPolynomial (Fin 1) ℚ) (hn : Even n) :
         intro h0
         apply h
         rw [eq_single_of_apply d, ← h0]
-      rw [if_neg h0, if_neg h, mul_zero]
+      rw [ite_eq_right h0, ite_eq_right h, mul_zero]
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
   split_ifs with h
   · rfl
@@ -217,11 +216,11 @@ private theorem coeff_zero_genericW {S : Type*} [CommRing S] (c : Fin b → S) :
   | succ b =>
     right
     refine ⟨0, ?_⟩
-    rw [coeff_add, coeff_X_pow, if_neg (Nat.succ_ne_zero b).symm, zero_add, finsetSum_coeff]
+    rw [coeff_add, coeff_X_pow, ite_eq_right (Nat.succ_ne_zero b).symm, zero_add, finsetSum_coeff]
     rw [Finset.sum_eq_single (0 : Fin (b + 1))]
     · simp
     · intro i _ hi
-      rw [coeff_C_mul, coeff_X_pow, if_neg, mul_zero]
+      rw [coeff_C_mul, coeff_X_pow, ite_eq_right, mul_zero]
       intro h
       exact hi (Fin.ext h.symm)
     · intro h; exact (h (Finset.mem_univ _)).elim
@@ -279,7 +278,6 @@ private theorem Nf_succ_spec (m : ℕ) :
   (hpoly m).choose_spec
 
 include h1 in
-
 private theorem Nev_Nf_eq (m : ℕ) (G : ℤ[X]) (hG : G.Monic) (hdeg : G.natDegree = m)
     (hG0 : ((G.coeff 0 : ℤ) : K) ≠ 0) :
     Nev (Nf D n hpoly m) (G.map (Int.castRingHom ℚ)) = D G := by
@@ -294,13 +292,11 @@ private theorem Nev_Nf_eq (m : ℕ) (G : ℤ[X]) (hG : G.Monic) (hdeg : G.natDeg
     exact (Nf_succ_spec D n hpoly m).2.2 G hG hdeg hG0
 
 include h1 hmul in
-
 private theorem Psi_eq_zero (b : ℕ) :
     Psi b (Nf D n hpoly 1) (Nf D n hpoly b) (Nf D n hpoly (b + 1)) = 0 := by
   refine MvPolynomial.funext_set (fun _ => (fun c : ℤ => (c : ℚ)) '' {c : ℤ | ((c : ℤ) : K) ≠ 0})
     (fun _ => infinite_SQ K) (fun x hx => ?_)
   rw [map_zero]
-
   have hx' : ∀ i, ∃ c : ℤ, ((c : ℤ) : K) ≠ 0 ∧ (c : ℚ) = x i := fun i => by
     obtain ⟨c, hc, hcx⟩ := hx i (Set.mem_univ i)
     exact ⟨c, hc, hcx⟩
@@ -316,7 +312,6 @@ private theorem Psi_eq_zero (b : ℕ) :
   have hW : (W b).map (jA : _ →+* ℚ) = G₂.map (Int.castRingHom ℚ) := by
     rw [map_W, hG₂, Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_sum]
     simp [hjx, Polynomial.map_mul]
-
   have hmon₁ : G₁.Monic := monic_X_add_C (c 0)
   have hdeg₁ : G₁.natDegree = 1 := natDegree_X_add_C _
   have hc₁ : ((G₁.coeff 0 : ℤ) : K) ≠ 0 := by rw [hG₁]; simpa using hcK 0
@@ -340,7 +335,6 @@ private theorem Psi_eq_zero (b : ℕ) :
     hmul G₁ G₂ hmon₁ hmon₂.1 hc₁ hc₂, sub_self]
 
 include h1 hmul in
-
 private theorem Nev_linear_mul (b : ℕ) (γ : ℂ) (H : ℂ[X]) (hH : H.Monic) (hb : H.natDegree = b) :
     Nev (Nf D n hpoly (b + 1)) ((X - C γ) * H) =
       Nev (Nf D n hpoly 1) (X - C γ) * Nev (Nf D n hpoly b) H := by
@@ -399,7 +393,6 @@ private theorem Nev_eq_prod_roots : ∀ (b : ℕ) (H : ℂ[X]), H.Monic → H.na
     rw [Multiset.singleton_add, Multiset.map_cons, Multiset.prod_cons]
 
 include h1 hmul hn in
-
 private theorem eq_resultant (G : ℤ[X]) (hG : G.Monic) (hG0 : ((G.coeff 0 : ℤ) : K) ≠ 0) :
     D G = (G.map (Int.castRingHom ℚ)).resultant (P D n hpoly) := by
   set ι := algebraMap ℚ ℂ with hι
@@ -425,10 +418,13 @@ end PolynomialExistsMonicResultantAux
 
 namespace Polynomial
 
-/-- A multiplicative function on monic integer polynomials, given on each
-degree by a bounded-degree multivariate polynomial over `ℚ` with leading
-coefficient `1`, is given by taking the resultant with a fixed monic
-rational polynomial of that degree bound. -/
+/-- Let `K` be a field, `n` an even natural number, and `D` a function from integer polynomials to
+`ℚ` with `D(1) = 1`. Call a monic integer polynomial admissible if its constant coefficient is
+nonzero in `K`. Suppose that `D(G H) = D(G) D(H)` for all admissible `G` and `H`, and that for every
+`b` there is a polynomial `N` over `ℚ` in the variables `x_0, …, x_b`, of total degree at most `n`
+and with coefficient `1` on `x_0 ^ n`, such that `D(G) = N(g_0, …, g_b)` for every admissible `G` of
+degree `b + 1` with coefficients `g_i`. Then there is a monic rational polynomial `P` of degree `n`
+such that `D(G) = Res(G, P)` for every admissible `G`. -/
 public theorem exists_monic_eq_resultant_of_mul_of_forall_exists_mvPolynomial
     (K : Type*) [Field K] (D : Polynomial ℤ → ℚ) (n : ℕ) (hn : Even n) (h1 : D 1 = 1)
     (hmul : ∀ G H : Polynomial ℤ, G.Monic → H.Monic → ((G.coeff 0 : ℤ) : K) ≠ 0 →

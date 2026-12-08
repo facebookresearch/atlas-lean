@@ -140,6 +140,17 @@ noncomputable def approxEigenVec (μ : 𝕜) (N : ℕ) : ℓ²(ℤ, 𝕜) :=
 theorem approxEigenVec_apply (μ : 𝕜) (N : ℕ) (n : ℤ) :
     approxEigenVec μ N n = approxEigenFun μ N n := rfl
 
+/-- **Squared norm of a finitely supported vector in $\ell^2(\mathbb{Z})$.** Let $\mathbb{K}$
+be $\mathbb{R}$ or $\mathbb{C}$, let $x \in \ell^2(\mathbb{Z}, \mathbb{K})$ and let
+$s \subseteq \mathbb{Z}$ be a finite set such that $x_n = 0$ for every $n \notin s$. Then
+$\|x\|^2 = \sum_{n \in s} |x_n|^2$. -/
+private theorem norm_sq_eq_sum_of_forall_notMem_eq_zero (x : ℓ²(ℤ, 𝕜)) (s : Finset ℤ)
+    (hx : ∀ n ∉ s, x n = 0) : ‖x‖ ^ 2 = ∑ n ∈ s, ‖x n‖ ^ 2 := by
+  have h := lp.norm_rpow_eq_tsum (p := 2) (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) x
+  simp only [ENNReal.toReal_ofNat, Real.rpow_two] at h
+  rw [h]
+  exact tsum_eq_sum (fun n hn => by simp [hx n hn])
+
 /-- **Norm of the truncated approximate eigenvector.** Let $\mathbb{K}$ be $\mathbb{R}$ or
 $\mathbb{C}$, let $\mu \in \mathbb{K}$ with $|\mu| = 1$, and let $N \in \mathbb{N}$. The
 truncated approximate eigenvector $v_{\mu,N} \in \ell^2(\mathbb{Z}, \mathbb{K})$, whose $n$-th
@@ -147,28 +158,16 @@ coordinate is $\bar{\mu}^{\,n}$ for $-N \le n \le N$ and $0$ otherwise ($\bar{\m
 conjugate of $\mu$), satisfies $\|v_{\mu,N}\|^2 = 2N + 1$. -/
 theorem norm_sq_approxEigenVec {μ : 𝕜} (hμ : ‖μ‖ = 1) (N : ℕ) :
     ‖approxEigenVec μ N‖ ^ 2 = 2 * (N : ℝ) + 1 := by
-  have hexp : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by simp
-  have htsum : ‖approxEigenVec μ N‖ ^ (2 : ℝ) =
-      ∑' n, ‖approxEigenFun μ N n‖ ^ (2 : ℝ) := by
-    rw [← hexp]
-    exact lp.norm_rpow_eq_tsum (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) _
-  rw [Real.rpow_two] at htsum
-  rw [htsum]
-  have htsum2 : ∑' n, ‖approxEigenFun μ N n‖ ^ (2 : ℝ) =
-      ∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), ‖approxEigenFun μ N n‖ ^ (2 : ℝ) :=
-    tsum_eq_sum (by
-      intro n hn
-      rw [approxEigenFun_of_notMem hn]
-      simp [Real.zero_rpow (by norm_num : (2 : ℝ) ≠ 0)])
-  rw [htsum2]
+  rw [norm_sq_eq_sum_of_forall_notMem_eq_zero _ (Finset.Icc (-(N : ℤ)) (N : ℤ))
+    (fun n hn => by rw [approxEigenVec_apply, approxEigenFun_of_notMem hn])]
   have hterm : ∀ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ),
-      ‖approxEigenFun μ N n‖ ^ (2 : ℝ) = 1 := by
+      ‖approxEigenVec μ N n‖ ^ 2 = 1 := by
     intro n hn
-    rw [approxEigenFun_of_mem hn]
+    rw [approxEigenVec_apply, approxEigenFun_of_mem hn]
     have hnorm : ‖(star μ) ^ n‖ = 1 := by
       rw [norm_zpow, norm_star, hμ, one_zpow]
     rw [hnorm]
-    exact Real.one_rpow _
+    exact one_pow _
   rw [Finset.sum_congr rfl (fun n hn => hterm n hn), Finset.sum_const, nsmul_eq_mul]
   have hcard : ((Finset.Icc (-(N : ℤ)) (N : ℤ)).card : ℝ) = 2 * (N : ℝ) + 1 := by
     rw [Int.card_Icc]
@@ -217,32 +216,49 @@ each of absolute value $1$. -/
 theorem norm_sq_residual_approxEigenVec {μ : 𝕜} (hμ : ‖μ‖ = 1) (N : ℕ) :
     ‖(algebraMap 𝕜 (ℓ²(ℤ, 𝕜) →L[𝕜] ℓ²(ℤ, 𝕜)) μ - bilateralShiftCLM (𝕜 := 𝕜))
         (approxEigenVec μ N)‖ ^ 2 = 2 := by
-  have hexp : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by simp
-  have htsum : ‖(algebraMap 𝕜 (ℓ²(ℤ, 𝕜) →L[𝕜] ℓ²(ℤ, 𝕜)) μ - bilateralShiftCLM (𝕜 := 𝕜))
-        (approxEigenVec μ N)‖ ^ (2 : ℝ) =
-      ∑' n, ‖((algebraMap 𝕜 (ℓ²(ℤ, 𝕜) →L[𝕜] ℓ²(ℤ, 𝕜)) μ - bilateralShiftCLM (𝕜 := 𝕜))
-        (approxEigenVec μ N)) n‖ ^ (2 : ℝ) := by
-    rw [← hexp]
-    exact lp.norm_rpow_eq_tsum (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) _
-  rw [Real.rpow_two] at htsum
-  rw [htsum]
   have hne : (-(N : ℤ)) ≠ (N : ℤ) + 1 := by omega
-  have htsum2 : ∑' n, ‖((algebraMap 𝕜 (ℓ²(ℤ, 𝕜) →L[𝕜] ℓ²(ℤ, 𝕜)) μ - bilateralShiftCLM (𝕜 := 𝕜))
-        (approxEigenVec μ N)) n‖ ^ (2 : ℝ) =
-      ∑ n ∈ ({-(N : ℤ), (N : ℤ) + 1} : Finset ℤ),
-        ‖((algebraMap 𝕜 (ℓ²(ℤ, 𝕜) →L[𝕜] ℓ²(ℤ, 𝕜)) μ - bilateralShiftCLM (𝕜 := 𝕜))
-          (approxEigenVec μ N)) n‖ ^ (2 : ℝ) := by
-    apply tsum_eq_sum
-    intro n hn
+  rw [norm_sq_eq_sum_of_forall_notMem_eq_zero _ {-(N : ℤ), (N : ℤ) + 1} ?_,
+    Finset.sum_pair hne, residual_apply N (-(N : ℤ)), residual_apply N ((N : ℤ) + 1)]
+  · have hleft :
+        ‖μ * approxEigenFun μ N (-(N : ℤ)) - approxEigenFun μ N (-(N : ℤ) - 1)‖ ^ 2 = 1 := by
+      have hmem : -(N : ℤ) ∈ Finset.Icc (-(N : ℤ)) (N : ℤ) := by
+        rw [Finset.mem_Icc]
+        exact ⟨le_refl _, by omega⟩
+      have hnot : -(N : ℤ) - 1 ∉ Finset.Icc (-(N : ℤ)) (N : ℤ) := by
+        rw [Finset.mem_Icc]
+        push Not
+        intro h
+        omega
+      rw [approxEigenFun_of_mem hmem, approxEigenFun_of_notMem hnot, sub_zero]
+      have hnorm : ‖μ * (star μ) ^ (-(N : ℤ))‖ = 1 := by
+        rw [norm_mul, hμ, norm_zpow, norm_star, hμ, one_zpow, mul_one]
+      rw [hnorm]
+      exact one_pow _
+    have hright :
+        ‖μ * approxEigenFun μ N ((N : ℤ) + 1) - approxEigenFun μ N ((N : ℤ) + 1 - 1)‖ ^ 2 =
+          1 := by
+      have hnot : (N : ℤ) + 1 ∉ Finset.Icc (-(N : ℤ)) (N : ℤ) := by
+        rw [Finset.mem_Icc]
+        push Not
+        intro h
+        omega
+      have hmem : (N : ℤ) + 1 - 1 ∈ Finset.Icc (-(N : ℤ)) (N : ℤ) := by
+        rw [Finset.mem_Icc]
+        constructor <;> omega
+      rw [approxEigenFun_of_notMem hnot, approxEigenFun_of_mem hmem, mul_zero, zero_sub]
+      have heq : (N : ℤ) + 1 - 1 = (N : ℤ) := by omega
+      rw [heq, norm_neg, norm_zpow, norm_star, hμ, one_zpow]
+      exact one_pow _
+    rw [hleft, hright]
+    norm_num
+  · intro n hn
     simp only [Finset.mem_insert, Finset.mem_singleton] at hn
     push Not at hn
     obtain ⟨hn1, hn2⟩ := hn
     rw [residual_apply]
     by_cases h1 : n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ)
     · by_cases h2 : (n - 1) ∈ Finset.Icc (-(N : ℤ)) (N : ℤ)
-      · rw [approxEigenFun_of_mem h1, approxEigenFun_of_mem h2,
-          mul_star_zpow hμ n, sub_self]
-        simp [Real.zero_rpow (by norm_num : (2 : ℝ) ≠ 0)]
+      · rw [approxEigenFun_of_mem h1, approxEigenFun_of_mem h2, mul_star_zpow hμ n, sub_self]
       · exfalso
         have hm1 := Finset.mem_Icc.mp h1
         rw [Finset.mem_Icc] at h2
@@ -254,42 +270,7 @@ theorem norm_sq_residual_approxEigenVec {μ : 𝕜} (hμ : ‖μ‖ = 1) (N : �
         rw [Finset.mem_Icc] at h1
         push Not at h1
         omega
-      · rw [approxEigenFun_of_notMem h1, approxEigenFun_of_notMem h2]
-        simp [Real.zero_rpow (by norm_num : (2 : ℝ) ≠ 0)]
-  rw [htsum2, Finset.sum_pair hne]
-  have hleft : ‖((algebraMap 𝕜 (ℓ²(ℤ, 𝕜) →L[𝕜] ℓ²(ℤ, 𝕜)) μ - bilateralShiftCLM (𝕜 := 𝕜))
-        (approxEigenVec μ N)) (-(N : ℤ))‖ ^ (2 : ℝ) = 1 := by
-    rw [residual_apply]
-    have hmem : -(N : ℤ) ∈ Finset.Icc (-(N : ℤ)) (N : ℤ) := by
-      rw [Finset.mem_Icc]
-      exact ⟨le_refl _, by omega⟩
-    have hnot : -(N : ℤ) - 1 ∉ Finset.Icc (-(N : ℤ)) (N : ℤ) := by
-      rw [Finset.mem_Icc]
-      push Not
-      intro h
-      omega
-    rw [approxEigenFun_of_mem hmem, approxEigenFun_of_notMem hnot, sub_zero]
-    have hnorm : ‖μ * (star μ) ^ (-(N : ℤ))‖ = 1 := by
-      rw [norm_mul, hμ, norm_zpow, norm_star, hμ, one_zpow, mul_one]
-    rw [hnorm]
-    exact Real.one_rpow _
-  have hright : ‖((algebraMap 𝕜 (ℓ²(ℤ, 𝕜) →L[𝕜] ℓ²(ℤ, 𝕜)) μ - bilateralShiftCLM (𝕜 := 𝕜))
-        (approxEigenVec μ N)) ((N : ℤ) + 1)‖ ^ (2 : ℝ) = 1 := by
-    rw [residual_apply]
-    have hnot : (N : ℤ) + 1 ∉ Finset.Icc (-(N : ℤ)) (N : ℤ) := by
-      rw [Finset.mem_Icc]
-      push Not
-      intro h
-      omega
-    have hmem : (N : ℤ) + 1 - 1 ∈ Finset.Icc (-(N : ℤ)) (N : ℤ) := by
-      rw [Finset.mem_Icc]
-      constructor <;> omega
-    rw [approxEigenFun_of_notMem hnot, approxEigenFun_of_mem hmem, mul_zero, zero_sub]
-    have heq : (N : ℤ) + 1 - 1 = (N : ℤ) := by omega
-    rw [heq, norm_neg, norm_zpow, norm_star, hμ, one_zpow]
-    exact Real.one_rpow _
-  rw [hleft, hright]
-  norm_num
+      · rw [approxEigenFun_of_notMem h1, approxEigenFun_of_notMem h2, mul_zero, sub_zero]
 
 /-- **Every point of the unit circle lies in the spectrum of the bilateral shift.** Let
 $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and let $S$ be the bilateral shift on

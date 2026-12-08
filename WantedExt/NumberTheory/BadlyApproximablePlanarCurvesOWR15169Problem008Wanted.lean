@@ -29,7 +29,7 @@ namespace MathlibExt.NumberTheory.BadlyApproximablePlanarCurvesOWR15169Problem00
 Source: H. Husakova, Davenport's problem: an overview, in Arbeitsgemeinschaft: Diophantine
 Approximation, Fractal Geometry and Dynamics, Oberwolfach Reports 13 (2016), no. 48, pp. 2779-2780,
 Problem 1 and Definition 1, DOI 10.4171/OWR/2016/48. UnsolvedMath record UM-30003234
-(`OWR-15169-008`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-15169-008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Bad(i, j)` is defined in the same report (p. 2757, Definition 2) for weights `0 < i, j < 1`, `i + j
 = 1`: `(x, y)` with `max(‖qx‖^{1/i}, ‖qy‖^{1/j}) > c q⁻¹` for all `q ∈ ℕ`, some `c > 0`, `‖·‖` the
@@ -62,9 +62,10 @@ def davenportProblemPlanarCurves : Prop :=
       ¬ Set.Countable {p ∈ badSet i j | ∃ x ∈ Set.Ioo a b, p = (x, f x)}
 
 /--
-Resolved true: for every `C^(2)` non-degenerate planar curve `C_f`, `dim (Bad(i, j) ∩ C_f) = 1`
-(Badziahin and Velani; An, Beresnevich and Velani), and the report concludes "In particular, the
-answer to the Davenport's question in this case is positive" (p. 2780). Source: H. Husakova,
+Resolved true: Badziahin and Velani (and An, Beresnevich and Velani) proved that `C_f ∩ Bad(i, j)`
+is uncountable for every `C^(2)` non-degenerate planar curve `C_f`, as a consequence of a stronger
+result that is not proved here, `dim (Bad(i, j) ∩ C_f) = 1`; the report concludes "In particular,
+the answer to the Davenport's question in this case is positive" (p. 2780). Source: H. Husakova,
 Davenport's problem: an overview, in Arbeitsgemeinschaft: Diophantine Approximation, Fractal
 Geometry and Dynamics, Oberwolfach Reports 13 (2016), no. 48, pp. 2779-2780, Problem 1 and
 Definition 1, DOI 10.4171/OWR/2016/48; resolution: D. Badziahin and S. Velani, Badly approximable

@@ -18,6 +18,8 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.Basic
+public import MathlibExt.NumberTheory.SelbergClassFunction
+public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZero
 
 /-!
 # a-points of derivatives of functions in the Selberg class
@@ -43,68 +45,6 @@ namespace MetaMathlibExt
 open Filter Asymptotics
 
 @[expose] public section
-
-/-- **Functions in the Selberg class.** A function in the Selberg class consists of Dirichlet
-coefficients $a \colon \mathbb{N} \to \mathbb{C}$, a function $F \colon \mathbb{C} \to \mathbb{C}$,
-a number $r \in \mathbb{N}$ of Gamma factors, a conductor $Q > 0$, real numbers
-$\lambda_1, \dots, \lambda_r > 0$, complex numbers $\mu_1, \dots, \mu_r$ with
-$\operatorname{Re} \mu_j \ge 0$ and a root number $\omega \in \mathbb{C}$ with $|\omega| = 1$,
-such that:
-
-- $a(1) = 1$;
-- for every $s$ with $\operatorname{Re} s > 1$ the Dirichlet series $\sum_{n \ge 1} a(n) n^{-s}$
-  converges absolutely and equals $F(s)$;
-- (Ramanujan hypothesis) for every $\varepsilon > 0$ there is a constant $C$ with
-  $|a(n)| \le C n^{\varepsilon}$ for all $n$;
-- (Euler product) there are $b \colon \mathbb{N} \to \mathbb{C}$ with $b(n) = 0$ unless $n$ is a
-  prime power, a real $\theta < 1/2$ and a constant $C$ with $|b(n)| \le C n^{\theta}$ for all $n$,
-  and a real $\sigma_0$ such that for every $s$ with $\operatorname{Re} s > \sigma_0$ the series
-  $\sum_{n \ge 1} b(n) n^{-s}$ converges absolutely and $F(s) = \exp \sum_{n \ge 1} b(n) n^{-s}$;
-- (analytic continuation) there are $m \in \mathbb{N}$, an entire function $g$ and real numbers
-  $\rho$, $A$ with $|g(s)| \le A e^{|s|^{\rho}}$ for all $s$ (so $g$ has finite order) and
-  $g(s) = (s - 1)^m F(s)$ for all $s \ne 1$;
-- (functional equation) with $\Phi(s) = F(s) Q^s \prod_{j=1}^r \Gamma(\lambda_j s + \mu_j)$, the
-  identity $\Phi(s) = \omega \overline{\Phi(1 - \bar s)}$ holds for every $s \ne 0, 1$ such that
-  for no $j$ is $\lambda_j s + \mu_j$ or $\lambda_j (1 - \bar s) + \mu_j$ an integer $\le 0$.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Section 2. -/
-structure SelbergClassFunction where
-  /-- The Dirichlet coefficients `a(n)`. -/
-  coeff : ℕ → ℂ
-  /-- The function `F` (its value at the possible pole `s = 1` is irrelevant). -/
-  toFun : ℂ → ℂ
-  coeff_one : coeff 1 = 1
-  lseries : ∀ s : ℂ, 1 < s.re → LSeriesSummable coeff s ∧ LSeries coeff s = toFun s
-  ramanujan : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ n : ℕ, ‖coeff n‖ ≤ C * (n : ℝ) ^ ε
-  eulerProduct : ∃ b : ℕ → ℂ, (∀ n, b n ≠ 0 → IsPrimePow n) ∧
-    (∃ θ : ℝ, θ < 1 / 2 ∧ ∃ C : ℝ, ∀ n : ℕ, ‖b n‖ ≤ C * (n : ℝ) ^ θ) ∧
-    ∃ σ₀ : ℝ, ∀ s : ℂ, σ₀ < s.re → LSeriesSummable b s ∧ toFun s = Complex.exp (LSeries b s)
-  analyticContinuation : ∃ m : ℕ, ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
-    (∃ ρ A : ℝ, ∀ s : ℂ, ‖g s‖ ≤ A * Real.exp (‖s‖ ^ ρ)) ∧
-    ∀ s : ℂ, s ≠ 1 → g s = (s - 1) ^ m * toFun s
-  /-- The number `r` of Gamma factors. -/
-  r : ℕ
-  /-- The conductor `Q_F`. -/
-  Q : ℝ
-  Q_pos : 0 < Q
-  /-- The Gamma-factor scalings `λ_j`. -/
-  lam : Fin r → ℝ
-  lam_pos : ∀ j, 0 < lam j
-  /-- The Gamma-factor shifts `μ_j`. -/
-  mu : Fin r → ℂ
-  mu_re_nonneg : ∀ j, 0 ≤ (mu j).re
-  /-- The root number `ω`. -/
-  omega : ℂ
-  norm_omega : ‖omega‖ = 1
-  functionalEquation : ∀ s : ℂ, s ≠ 0 → s ≠ 1 →
-    (∀ j (n : ℕ), (lam j : ℂ) * s + mu j ≠ -(n : ℂ) ∧
-      (lam j : ℂ) * (1 - (starRingEnd ℂ) s) + mu j ≠ -(n : ℂ)) →
-    toFun s * (Q : ℂ) ^ s * ∏ j, Complex.Gamma ((lam j : ℂ) * s + mu j) =
-      omega * (starRingEnd ℂ) (toFun (1 - (starRingEnd ℂ) s) *
-        (Q : ℂ) ^ (1 - (starRingEnd ℂ) s) *
-        ∏ j, Complex.Gamma ((lam j : ℂ) * (1 - (starRingEnd ℂ) s) + mu j))
 
 namespace SelbergClassFunction
 
@@ -182,21 +122,6 @@ theorem aPointCount_of_nonpos (F : SelbergClassFunction) (k : ℕ) (a : ℂ) (E�
 end SelbergClassFunction
 
 open SelbergClassFunction
-
-/-- **Lemma 1 (no a-points of derivatives far to the right).** Let $F$ be a function in the
-Selberg class with Dirichlet coefficients $a(n)$, let $k \ge 1$, and let $a \in \mathbb{C}$ be such
-that $a \ne 0$ or $a(n) \ne 0$ for some $n \ge 2$. Then there is a real number $E_1 \ge 1$ such
-that the $k$-th derivative $F^{(k)}$ satisfies $F^{(k)}(s) \ne a$ for every $s \in \mathbb{C}$
-with $\operatorname{Re} s \ge E_1$.
-
-For $F = 1$ and $a = 0$ every point is a $0$-point, so the hypothesis on $a$ cannot be dropped.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Lemma 1 (`integers-2024-A11-lem-1`). -/
-public theorem_wanted SelbergClassFunction.exists_no_aPoint_right (F : SelbergClassFunction)
-    (k : ℕ) (hk : 1 ≤ k) (a : ℂ) (hF : a ≠ 0 ∨ ∃ n, 2 ≤ n ∧ F.coeff n ≠ 0) :
-    ∃ E₁ : ℝ, 1 ≤ E₁ ∧ ∀ s : ℂ, E₁ ≤ s.re → iteratedDeriv k F.toFun s ≠ a
 
 /-- **Asymptotics of the derivatives of the reflected function (Lemma 2).** Let $F$ be a function
 in the Selberg class with Gamma-factor data $\lambda_j$, $\mu_j$ for $1 \le j \le r$, conductor
@@ -283,64 +208,6 @@ public theorem_wanted SelbergClassFunction.logDeriv_aPoint_partialFraction
             (analyticOrderNatAt (fun z ↦ iteratedDeriv k F.toFun z - a) ρ : ℂ) / (s - ρ)‖ ≤
         C * Real.log s.im
 
-/-- **Lemma 6, case a ≠ 0 (expansion of the logarithmic derivative).** Let $F$ be a function in
-the Selberg class with Dirichlet coefficients $a(n)$, let $k \ge 1$ and let $a \in \mathbb{C}$ with
-$a \ne 0$. Then there is a real number $E$ such that for every $s \in \mathbb{C}$ with
-$\operatorname{Re} s \ge E$,
-$$
-\frac{F^{(k+1)}(s)}{F^{(k)}(s) - a} = \sum_{l \ge 0} \sum_{n_0, \dots, n_l \ge 1}
-\frac{(-1)^{k(l+1)}}{a^{l+1}} (\log n_0)^{k+1} (\log n_1 \cdots \log n_l)^k
-\frac{a(n_0) \cdots a(n_l)}{n_0^s \cdots n_l^s},
-$$
-where $F^{(k)}$ is the $k$-th derivative of $F$ and the sum over all pairs of $l \ge 0$ and
-positive integers $(n_0, \dots, n_l)$ converges unconditionally (equivalently, absolutely).
-
-The paper sums over $n_i \ge \ell$, where $\ell \ge 2$ is least with $a(\ell) \ne 0$; the added
-terms vanish because $\log 1 = 0$ and $a(n) = 0$ for $2 \le n < \ell$.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Lemma 6 (`integers-2024-A11-lem-6`). -/
-public theorem_wanted SelbergClassFunction.hasSum_logDeriv_aPoint_of_ne_zero
-    (F : SelbergClassFunction) (k : ℕ) (hk : 1 ≤ k) (a : ℂ) (ha : a ≠ 0) :
-    ∃ E : ℝ, ∀ s : ℂ, E ≤ s.re →
-      HasSum (fun p : (Σ l : ℕ, Fin (l + 1) → ℕ) ↦
-          if ∀ i, 1 ≤ p.2 i then
-            (-1) ^ (k * (p.1 + 1)) / a ^ (p.1 + 1) * (Real.log (p.2 0 : ℝ) : ℂ) ^ (k + 1) *
-              (∏ i : Fin p.1, (Real.log (p.2 i.succ : ℝ) : ℂ) ^ k) *
-              (∏ i, F.coeff (p.2 i)) / ∏ i, ((p.2 i : ℕ) : ℂ) ^ s
-          else 0)
-        (iteratedDeriv (k + 1) F.toFun s / (iteratedDeriv k F.toFun s - a))
-
-/-- **Expansion of the logarithmic derivative of the k-th derivative (Lemma 6, zeros case).**
-Let $F$ be a function in the Selberg class with Dirichlet coefficients $a(n)$, write $F^{(k)}$ for
-the $k$-th derivative of $F$, let $k \ge 1$, and let $\ell \ge 2$ be such that $a(\ell) \ne 0$
-and $a(n) = 0$ for $2 \le n < \ell$. Then there is a real number $E$ such that for every
-$s \in \mathbb{C}$ with $\operatorname{Re} s \ge E$,
-
-$$\frac{F^{(k+1)}(s)}{F^{(k)}(s)} = \sum_{l \ge 0} \sum_{n_0, \dots, n_l}
-\left(\frac{-1}{a(\ell) (\log \ell)^k}\right)^{l+1} (\log n_0)^{k+1} (\log n_1 \cdots \log n_l)^k
-\frac{\ell^{(l+1)s} a(n_0) \cdots a(n_l)}{(n_0 \cdots n_l)^s},$$
-
-where the inner sum runs over the natural numbers $n_0 \ge \ell$ and $n_1, \dots, n_l \ge \ell + 1$,
-and the sum over all pairs of $l$ and $(n_0, \dots, n_l)$ converges absolutely.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Lemma 6 (`integers-2024-A11-lem-6`). -/
-public theorem_wanted SelbergClassFunction.hasSum_logDeriv_zero (F : SelbergClassFunction)
-    (k : ℕ) (hk : 1 ≤ k) (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (hℓF : F.coeff ℓ ≠ 0)
-    (hmin : ∀ n, 2 ≤ n → n < ℓ → F.coeff n = 0) :
-    ∃ E : ℝ, ∀ s : ℂ, E ≤ s.re →
-      HasSum (fun p : (Σ l : ℕ, Fin (l + 1) → ℕ) ↦
-          if ℓ ≤ p.2 0 ∧ ∀ i : Fin p.1, ℓ + 1 ≤ p.2 i.succ then
-            (-1 / (F.coeff ℓ * (Real.log ℓ : ℂ) ^ k)) ^ (p.1 + 1) *
-              (Real.log (p.2 0 : ℝ) : ℂ) ^ (k + 1) *
-              (∏ i : Fin p.1, (Real.log (p.2 i.succ : ℝ) : ℂ) ^ k) *
-              (ℓ : ℂ) ^ (((p.1 + 1 : ℕ) : ℂ) * s) *
-              (∏ i, F.coeff (p.2 i)) / ∏ i, ((p.2 i : ℕ) : ℂ) ^ s
-          else 0)
-        (iteratedDeriv (k + 1) F.toFun s / iteratedDeriv k F.toFun s)
 
 /-- **Asymptotic count of a-points of derivatives in the Selberg class.** Let $F$ be a function in
 the Selberg class with conductor $Q$, Gamma-factor scalings $\lambda_1, \dots, \lambda_r$ and

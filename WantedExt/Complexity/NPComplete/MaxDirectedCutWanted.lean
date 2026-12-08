@@ -23,6 +23,7 @@ Theoretical Computer Science 1(3) (1976), 237-267, doi:10.1016/0304-3975(76)9005
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.Digraph.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -43,7 +44,7 @@ This is the decision version of MAXIMUM DIRECTED CUT of Crescenzi and Kann, the 
 Max-di-Cut of Håstad (Definition 2.7). Håstad (Theorem 8.3) proves that approximating Max-di-Cut
 within a constant factor is NP-hard; the gap reduction behind it is a polynomial-time many-one
 reduction to this decision problem. Hardness also follows from SIMPLE MAX CUT (Garey, Johnson
-and Stockmeyer, 1976; `MaxCutWanted`): replacing every edge `{u, v}` of an undirected graph by
+and Stockmeyer, 1976; `MaxCutDefs`): replacing every edge `{u, v}` of an undirected graph by
 the two arcs `(u, v)` and `(v, u)` gives a loop-free digraph in which the arcs from `V₁` to `V₂`
 are exactly one per edge between `V₁` and `V₂`. Membership in NP: the side of every endpoint of
 an arc is a certificate; vertices on no arc do not affect the count, so the certificate stays
@@ -58,18 +59,17 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), arc list, and the bound `K`. -/
 abbrev MaxDirectedCutInstance := ℕ × List (ℕ × ℕ) × ℕ
 
-/-- The directed graph `G = (V, A)` of the instance: an arc from `u` to `v` when `(u, v)` is
-listed. -/
+/-- The directed graph `G = (V, A)` of the instance on the vertices below `n`: an arc from `u` to
+`v`, both below `n`, when `(u, v)` is listed. Pairs with an endpoint at least `n` give no arc,
+and a listed pair `(u, u)` gives a loop. -/
 def Graph (i : MaxDirectedCutInstance) : Digraph (Fin i.1) where
   Adj u v := ((u : ℕ), (v : ℕ)) ∈ i.2.1
 
@@ -98,12 +98,18 @@ noncomputable def maxDirectedCutDec :
   | some i => decide (WellFormed i ∧ MaxDirectedCutFeasible i)
   | none => false
 
-/-- **MAX DIRECTED CUT is NP-complete.** Source: Crescenzi and Kann, MAXIMUM DIRECTED CUT; Håstad
-(2001); Garey, Johnson and Stockmeyer (1976). -/
-public theorem_wanted maxDirectedCut_npComplete :
-    maxDirectedCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxDirectedCutDec
+/-- **MAX DIRECTED CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted maxDirectedCut_mem_NP :
+    maxDirectedCutDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAX DIRECTED CUT.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM DIRECTED CUT; Håstad (2001);
+Garey, Johnson and Stockmeyer (1976). -/
+public theorem_wanted satDec_polyManyOneRed_maxDirectedCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxDirectedCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxDirectedCut
