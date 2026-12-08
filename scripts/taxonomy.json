@@ -2203,6 +2203,7 @@
   "WantedExt/EarthScience/LambertCylindricalEqualAreaWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
   "WantedExt/EarthScience/QGChannelConservationWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Quasigeostrophic energy and enstrophy"},
+  "WantedExt/EarthScience/SalinityTracerResidualWanted": {"to": "EarthScience/geochemistry-and-biogeochemical-cycles", "title": "Oceanography and marine biogeochemistry"},
   "WantedExt/EarthScience/SpatialSupportWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Geostatistics and spatial prediction"},
   "WantedExt/Economics/FamilyFirmsWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
   "WantedExt/GameTheory/AlphaMaximinShareWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
