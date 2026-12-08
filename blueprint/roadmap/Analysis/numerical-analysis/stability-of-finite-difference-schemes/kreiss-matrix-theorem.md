@@ -15,15 +15,11 @@ Equivalently, in terms of pseudospectra, where the $\varepsilon$-pseudospectrum 
 
 For part 1, when $|z| > 1$ the series $\sum_{n \ge 0} A^n z^{-n-1}$ converges absolutely because $\|A^n\| \le C$; its partial sums $P_m = \sum_{n=0}^{m} A^n z^{-n-1}$ satisfy $(zI - A) P_m = I - A^{m+1} z^{-m-1} \to I$, so it is $(zI - A)^{-1}$, with norm at most $\sum_n C |z|^{-n-1} = C/(|z| - 1)$. The bound $e C (n + 1)$ in part 2 follows from the Cauchy integral $A^n = \frac{1}{2\pi i}\oint z^n (zI - A)^{-1}\, dz$ over the circle of radius $1 + 1/(n+1)$; the bound $e C N$ is due to Spijker and LeVeque–Trefethen.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): applied to $w \mapsto (I - wA)^{-1}$, whose power-series coefficients $A^n$ are given by Cauchy integrals.
-
-## Related topics
-
-- [Von Neumann stability criterion](von-neumann-stability-criterion.md): the scalar case, where powers and resolvents of a $1 \times 1$ symbol agree.
 
 ## Sources
 
