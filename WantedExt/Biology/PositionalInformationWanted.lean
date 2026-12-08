@@ -22,33 +22,39 @@ namespace WantedExt.Biology.PositionalInformationWanted
 open MeasureTheory
 open scoped ENNReal ContDiff
 
-/-- The readout density obtained by averaging the conditional density over position. -/
+/-- **Marginal readout density.** `∫ x in [0, L], pCond x g * pX x`: the conditional density at
+`g` averaged over position with weight `pX` on `[0, L]`. -/
 noncomputable def marginalDensity (k : ℕ) (L : ℝ) (pX : ℝ → ℝ)
     (pCond : ℝ → (Fin k → ℝ) → ℝ) (g : Fin k → ℝ) : ℝ :=
   ∫ x in Set.Icc 0 L, pCond x g * pX x
 
-/-- The nested density-ratio integral in bits. -/
+/-- **Nested density-ratio information integral.**
+`∫ x in [0, L], pX x * ∫ g, pCond x g * log₂ (pCond x g / marginalDensity k L pX pCond g)`,
+with `log₂ 0 = 0` and division by zero giving `0`. -/
 noncomputable def densityInformation (k : ℕ) (L : ℝ) (pX : ℝ → ℝ)
     (pCond : ℝ → (Fin k → ℝ) → ℝ) : ℝ :=
   ∫ x in Set.Icc 0 L, pX x *
     ∫ g, pCond x g * Real.logb 2 (pCond x g / marginalDensity k L pX pCond g)
 
-/-- The product of the actual position and readout marginals. -/
+/-- **Product of the position and readout marginals of a joint law.** The product of the images
+of `μ` under the two projections. -/
 noncomputable def productMarginals (k : ℕ) (μ : ProbabilityMeasure (ℝ × (Fin k → ℝ))) :
     Measure (ℝ × (Fin k → ℝ)) :=
   (μ.toMeasure.map Prod.fst).prod (μ.toMeasure.map Prod.snd)
 
-/-- Local positional standard deviation obtained by linearizing the mean profile. -/
+/-- **Linearized positional error of a noisy readout.** `noise x / |deriv mean x|`, which is `0`
+where the derivative of `mean` vanishes. -/
 noncomputable def positionalError (mean noise : ℝ → ℝ) (x : ℝ) : ℝ :=
   noise x / |deriv mean x|
 
-/-- Differential entropy in bits of a centered Gaussian error with standard deviation `σ`.
-The intended use requires `σ > 0`. -/
+/-- **Differential entropy, in bits, of a centered Gaussian error.** The differential entropy in
+bits of a centered Gaussian error with standard deviation `σ`. The intended use requires `σ > 0`. -/
 noncomputable def localGaussianErrorEntropy (σ : ℝ) : ℝ :=
   -∫ y, Real.logb 2 (ProbabilityTheory.gaussianPDFReal 0 ⟨σ ^ 2, sq_nonneg σ⟩ y)
     ∂ProbabilityTheory.gaussianReal 0 ⟨σ ^ 2, sq_nonneg σ⟩
 
-/-- Uniform-position entropy minus the average local Gaussian error entropy. -/
+/-- **Small-noise Gaussian approximation to positional information.**
+`log₂ L - (1/L) * ∫ x in [0, L], localGaussianErrorEntropy (positionalError mean noise x)`. -/
 noncomputable def gaussianApproximation (L : ℝ) (mean noise : ℝ → ℝ) : ℝ :=
   Real.logb 2 L - (1 / L) *
     ∫ x in Set.Icc 0 L, localGaussianErrorEntropy (positionalError mean noise x)
@@ -56,18 +62,13 @@ noncomputable def gaussianApproximation (L : ℝ) (mean noise : ℝ → ℝ) : �
 /-- Positional information is the finite Shannon mutual information, in bits, between embryonic
 position and a noisy, possibly multigene readout. Its defining data are a real value equal to
 `InformationTheory.measureMutualInformation` and to the nested density-ratio integral, together
-with finiteness and nonnegativity. The normalized measurable densities represent the joint law
-and its actual marginals; the prior may be nonuniform. Absolute continuity and integrability
-make the finite density-integral interpretation applicable.
+with finiteness and nonnegativity.
 
 For a scalar Gaussian channel with a uniform prior and a smooth strictly monotone mean profile,
 the local positional error is `noise x / |deriv mean x|`. The defining conditions also include
 the displayed formula for `gaussianApproximation`. Positive noise, a nonzero derivative and
 log-integrability are explicit regularity conditions for division, logarithms and finite
-integrals. The formula defines an approximation intended for the regime
-`noise x ≪ |deriv mean x| * L`; the sources specify neither a numerical small-noise cutoff nor
-an approximation-error bound, so no such bound is asserted. The approximation is not identified
-with the exact mutual information.
+integrals.
 
 Sources: J. O. Dubuis, G. Tkačik, E. F. Wieschaus, T. Gregor and W. Bialek,
 "Positional information, in bits", PNAS 110(41) (2013), 16301–16308, Eqs. (1)–(4),

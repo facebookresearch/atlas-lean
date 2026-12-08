@@ -1,3 +1,3 @@
-# Gaussian Approximation
+# Small-noise Gaussian approximation to positional information
 
-Uniform-position entropy minus the average local Gaussian error entropy.
+`log₂ L - (1/L) * ∫ x in [0, L], localGaussianErrorEntropy (positionalError mean noise x)`.
