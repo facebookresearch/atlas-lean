@@ -1,6 +1,6 @@
 # Eigenvector witness for nonterminating linear loops
 
-Let $A$ be a real $N \times N$ matrix and $B$ a real $M \times N$ matrix, and consider the homogeneous linear loop
+Let $A$ be a real $N \times N$ matrix and $B$ a real $M \times N$ matrix with $0 < M$, and consider the homogeneous linear loop
 
 $$\mathbf{while}\ (Bx > 0)\ \{\, x := Ax \,\}$$
 
@@ -8,7 +8,7 @@ over $x \in \mathbb{R}^N$, where $Bx > 0$ means that every component is positive
 
 ## Informally uses
 
-- [Brouwer's fixed-point theorem for the standard simplex](../../../../Topology/algebraic-topology/brouwer-fixed-point-theorem/exists-fixed-point.md)
+- [Brouwer's fixed-point theorem for the standard simplex](../../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point.md)
 
 ## Sources
 

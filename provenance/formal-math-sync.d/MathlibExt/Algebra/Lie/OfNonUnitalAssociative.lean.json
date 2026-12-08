@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Lie/OfNonUnitalAssociative.lean",
+      "disposition": "diverged",
+      "published_sha256": "2cee1a2ffcf3c123feafc8edd85c82e9b334256447a29d69631b9d72c88eed4d",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "21baf20cdef6c53b2faebf99647f16d4f1f45faac8e0bbbb1a792ad2a958885c",
+      "rationale": "Retain the original nonunital commutator Lie constructors and algebra-map conversion, using the native ring bracket and the same proof bodies, independent universes and source author notice. Module documentation describes the mathematical construction.",
+      "backport": "pending"
+    }
+  ]
+}

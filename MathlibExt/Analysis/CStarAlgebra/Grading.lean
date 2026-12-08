@@ -735,20 +735,21 @@ theorem ofInvolution_generatorAut (σ : A ≃⋆ₐ[ℂ] A)
   ext a
   exact ofInvolution_apply_one σ hσ a
 
+/-- Two gradings of `A` are equal when their automorphisms `γ(n)` and `γ'(n)` agree at every
+element of `A`, for every degree `n ∈ ℤ/2ℤ`. -/
+private theorem ext_aut (γ γ' : CStarGrading A)
+    (h : ∀ (n : ZMod 2) (a : A),
+      PointNormCStarAddAction.aut γ n a = PointNormCStarAddAction.aut γ' n a) :
+    γ = γ' :=
+  PointNormCStarAction.ext_apply fun n a => h n.toAdd a
+
 theorem ofInvolution_generator_roundTrip (γ : CStarGrading A) :
     ofInvolution γ.generatorAut γ.generator_involutive = γ := by
-  apply PointNormCStarAction.ext_apply
-  intro n a
-  rcases zmod_two_eq_zero_or_one n.toAdd with h0 | h1
-  · have hn : n = (1 : Multiplicative (ZMod 2)) := by
-      exact Multiplicative.toAdd.injective (by simpa using h0)
-    subst n
-    exact (PointNormCStarAction.apply_one _ _).trans
-      (PointNormCStarAction.apply_one γ a).symm
-  · have hn : n = Multiplicative.ofAdd (1 : ZMod 2) := by
-      exact Multiplicative.toAdd.injective (by simpa using h1)
-    subst n
-    exact ofInvolution_apply_one γ.generatorAut γ.generator_involutive a
+  refine ext_aut _ _ fun n a => ?_
+  rcases zmod_two_eq_zero_or_one n with rfl | rfl
+  · exact (ofInvolution_apply_zero _ _ a).trans
+      (PointNormCStarAddAction.apply_zero γ a).symm
+  · exact ofInvolution_apply_one γ.generatorAut γ.generator_involutive a
 
 /-! ## Equivariant equivalences -/
 
@@ -896,6 +897,13 @@ def toHom (e : Equiv γA γB) : PointNormCStarAddAction.Hom γA γB where
 theorem toHom_apply (e : Equiv γA γB) (a : A) : e.toHom a = e a :=
   rfl
 
+/-- **A grading equivalence intertwines the generators.** For a grading equivalence
+`e : A ≃ B` between gradings `γ_A,γ_B` with degree-one automorphisms `σ_A,σ_B`, we have
+`e(σ_A(a)) = σ_B(e(a))` for every `a ∈ A`. -/
+private theorem map_generator (e : Equiv γA γB) (a : A) :
+    e (γA.generatorAut a) = γB.generatorAut (e a) :=
+  e.equivariant 1 a
+
 theorem mapsTo_part (e : Equiv γA γB) (n : ZMod 2) :
     Set.MapsTo e (γA.part n : Set A) (γB.part n : Set B) := by
   intro a ha
@@ -903,9 +911,7 @@ theorem mapsTo_part (e : Equiv γA γB) (n : ZMod 2) :
   change e a ∈ γB.part n
   rw [γA.mem_part_iff_generator] at ha
   rw [γB.mem_part_iff_generator]
-  have he := e.equivariant 1 a
-  change e (γA.generatorAut a) = γB.generatorAut (e a) at he
-  rw [← he, ha, map_smul]
+  rw [← e.map_generator, ha, map_smul]
 
 theorem mem_part_iff (e : Equiv γA γB) (n : ZMod 2) (a : A) :
     e a ∈ γB.part n ↔ a ∈ γA.part n := by
@@ -1089,30 +1095,17 @@ theorem transport_apply (e : A ≃⋆ₐ[ℂ] B) (γ : CStarGrading A)
 
 @[simp]
 theorem transport_refl (γ : CStarGrading A) :
-    transport (StarAlgEquiv.refl ℂ A) γ = γ := by
-  apply PointNormCStarAction.ext_apply
-  intro n a
-  have hn : Multiplicative.ofAdd n.toAdd = n :=
-    Multiplicative.ofAdd.apply_symm_apply n
-  rw [← hn]
-  change PointNormCStarAddAction.aut
-      (transport (StarAlgEquiv.refl ℂ A) γ) n.toAdd a =
-    PointNormCStarAddAction.aut γ n.toAdd a
-  rw [transport_apply]
-  rfl
+    transport (StarAlgEquiv.refl ℂ A) γ = γ :=
+  ext_aut _ _ fun n a => by
+    rw [transport_apply]
+    rfl
 
 theorem transport_trans (e : A ≃⋆ₐ[ℂ] B) (f : B ≃⋆ₐ[ℂ] C)
     (γ : CStarGrading A) :
-    transport (e.trans f) γ = transport f (transport e γ) := by
-  apply PointNormCStarAction.ext_apply
-  intro n c
-  have hn : Multiplicative.ofAdd n.toAdd = n :=
-    Multiplicative.ofAdd.apply_symm_apply n
-  rw [← hn]
-  change PointNormCStarAddAction.aut (transport (e.trans f) γ) n.toAdd c =
-    PointNormCStarAddAction.aut (transport f (transport e γ)) n.toAdd c
-  rw [transport_apply, transport_apply, transport_apply]
-  rfl
+    transport (e.trans f) γ = transport f (transport e γ) :=
+  ext_aut _ _ fun n c => by
+    rw [transport_apply, transport_apply, transport_apply]
+    rfl
 
 theorem transport_symm (e : A ≃⋆ₐ[ℂ] B) (γ : CStarGrading A) :
     transport e.symm (transport e γ) = γ := by
@@ -1144,16 +1137,14 @@ theorem transportEquiv_apply (e : A ≃⋆ₐ[ℂ] B)
 theorem Equiv.map_evenProjection {γA : CStarGrading A}
     {γB : CStarGrading B} (e : Equiv γA γB) (a : A) :
     e (γA.evenProjection a) = γB.evenProjection (e a) := by
-  have he := e.equivariant 1 a
-  change e (γA.generatorAut a) = γB.generatorAut (e a) at he
-  rw [evenProjection_apply, evenProjection_apply, map_smul, map_add, he]
+  rw [evenProjection_apply, evenProjection_apply, map_smul, map_add,
+    e.map_generator]
 
 theorem Equiv.map_oddProjection {γA : CStarGrading A}
     {γB : CStarGrading B} (e : Equiv γA γB) (a : A) :
     e (γA.oddProjection a) = γB.oddProjection (e a) := by
-  have he := e.equivariant 1 a
-  change e (γA.generatorAut a) = γB.generatorAut (e a) at he
-  rw [oddProjection_apply, oddProjection_apply, map_smul, map_sub, he]
+  rw [oddProjection_apply, oddProjection_apply, map_smul, map_sub,
+    e.map_generator]
 
 theorem Equiv.map_decomposition {γA : CStarGrading A}
     {γB : CStarGrading B} (e : Equiv γA γB) (a : A) :

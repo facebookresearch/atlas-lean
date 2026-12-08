@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Ring/JacobsonCommutativity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "18839cf921c7d6bca5c37fd0bd892532b91b6f16db2dd4c1e50660cf20f3b401", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #264). Also: proves the repeated span-of-adjoin argument once by adjoin induction, uses Mathlib's Subalgebra.isDomain instead of the local IsDomain setups, and deletes the private helper noZeroDivisors_of_subalgebra that these changes left unused (quality pass); no statement or docstring of a remaining declaration changes.", "upstream_sha256": "f39ef85f3b835276c3e2057bca463707c8156b82ba6a91cbcf1fbc4e6fe18ecd"}
+  ]
+}

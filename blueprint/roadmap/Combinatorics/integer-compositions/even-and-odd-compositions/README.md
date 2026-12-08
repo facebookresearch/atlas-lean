@@ -1,6 +1,7 @@
 # Even and odd compositions
 
 - [Signed count of compositions](composition-odd-minus-even.md)
+- [Signed count grouped by length](composition-odd-minus-even-eq-sum-card-l.md)
 - [Signed count of the compositions of zero](composition-odd-minus-even-zero-true.md)
 - [Huang's placement condition for small parts](is-huang-small-part-placement.md)
 - [Sequences without small parts satisfy Huang's placement condition](is-huang-small-part-placement-of-forall.md)

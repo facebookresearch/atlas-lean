@@ -1,6 +1,6 @@
 # Explicit codes achieving list-decoding capacity with optimal list size O(1/epsilon)
 
-For every $\varepsilon > 0$ and $R \in (0,1)$, folded Reed-Solomon codes and univariate multiplicity codes of rate $R$ with folding parameter $s = \Theta(1/\varepsilon^2)$ are $\big(1 - R - \varepsilon, O(1/\varepsilon)\big)$-list decodable over alphabets of polynomial size $q^s = n^{O(1/\varepsilon^2)}$. This list size is optimal up to constants and exponentially improves the previous bound $(1/\varepsilon)^{O(1/\varepsilon)}$; it resolves the question of Guruswami and Rudra of whether folded Reed-Solomon codes achieve capacity with list size polynomial in $1/\varepsilon$.
+For every $\varepsilon > 0$ and $R \in (0,1)$, folded Reed-Solomon codes and univariate multiplicity codes of rate $R$ with folding parameter $s = \Theta(1/\varepsilon^2)$, the latter of the polynomials of degree less than $k$ at distinct points of $\mathbb F_p$ for a prime $p > k$, are $\big(1 - R - \varepsilon, O(1/\varepsilon)\big)$-list decodable over alphabets of polynomial size $q^s = n^{O(1/\varepsilon^2)}$. This list size is optimal up to constants and exponentially improves the previous bound $(1/\varepsilon)^{O(1/\varepsilon)}$; it resolves the question of Guruswami and Rudra of whether folded Reed-Solomon codes achieve capacity with list size polynomial in $1/\varepsilon$.
 
 ## Proof sketch
 

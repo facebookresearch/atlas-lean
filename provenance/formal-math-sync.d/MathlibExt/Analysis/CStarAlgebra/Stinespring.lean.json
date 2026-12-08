@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/CStarAlgebra/Stinespring.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3bb331a13b632b09b1814d4d406766eddd48a56c308e2f53a54ca4e0f5bc3d9d", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b51fcb9c6b0edcdce8454bccd780242cf1da6ef1f5237cd461081f18943fa4fb"}
+  ]
+}

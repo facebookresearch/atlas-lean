@@ -1,0 +1,25 @@
+# Chen–Stein Poisson approximation
+
+The Chen–Stein method in the form of Arratia, Goldstein and Gordon: for a sum of dependent Bernoulli indicators with chosen neighbourhoods of dependence, the total-variation distance to the Poisson law of the same mean, and of the indicator process to independent Poisson variables, is bounded by the quantities b₁, b₂ and b₃, through bounds on the solution of the Stein equation.
+
+- [Poisson probability](poisson-prob.md)
+- [Poisson expectation](poisson-mean.md)
+- [Stein solution](stein-sol.md)
+- [Stein-solution bounds](stein-sol-bounds.md)
+- [The two forms of the total-variation norm agree](s-sup-integral-eq-tv-dist.md)
+- [Bernoulli Setting](bernoulli-setting.md)
+- [Pr](pr.md)
+- [Sum of the means](lam.md)
+- [W](w.md)
+- [Law WTo Nat](law-wto-nat.md)
+- [B₁](b.md)
+- [B₂](b-2.md)
+- [Outside Sigma](outside-sigma.md)
+- [Outside Sum Sigma](outside-sum-sigma.md)
+- [Coefficient b₃](b-3.md)
+- [Coefficient b₃'](b-4.md)
+- [`b₃' ≤ b₃`](b-le-b.md)
+- [Poisson approximation for the number of occurrences](tv-dist-law-wto-nat-poisson-le.md)
+- [Probability of no occurrence](abs-prob-w-eq-zero-sub-exp-le.md)
+- [Finite-dimensional process bound](tv-dist-block-sums-le.md)
+- [Poisson process approximation](tv-dist-process-le.md)

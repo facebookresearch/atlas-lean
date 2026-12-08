@@ -137,38 +137,33 @@ private theorem formula_support {L : Language} {α : Type*} {n : ℕ}
     obtain ⟨φ', hφ⟩ := h f hs hr
     exact ⟨.all φ', by simp only [LHom.onBoundedFormula, hφ]⟩
 
-private theorem finite_language {L : Language}
-    (s : Finset (Σ n, L.Functions n)) (r : Finset (Σ n, L.Relations n)) :
-    ∃ K : Language.{0, 0}, ∃ f : K →ᴸ L, f.Injective ∧
-      (∀ n a, (⟨n, a⟩ : Σ n, L.Functions n) ∈ s → a ∈ Set.range (f.onFunction (n := n))) ∧
-      (∀ n a, (⟨n, a⟩ : Σ n, L.Relations n) ∈ r → a ∈ Set.range (f.onRelation (n := n))) := by
+/-- For a finset `s` of symbols `⟨n, a⟩` with `a : F n`, there are types `G n : Type` and
+injections `g n : G n → F n` whose ranges contain every symbol of `s`. -/
+private theorem exists_injective_cover {F : ℕ → Type*} (s : Finset (Σ n, F n)) :
+    ∃ (G : ℕ → Type) (g : ∀ n, G n → F n), (∀ n, Function.Injective (g n)) ∧
+      ∀ n a, (⟨n, a⟩ : Σ n, F n) ∈ s → a ∈ Set.range (g n) := by
   classical
-  let SF := fun n => {a : L.Functions n // (⟨n, a⟩ : Σ n, L.Functions n) ∈ s}
-  let SR := fun n => {a : L.Relations n // (⟨n, a⟩ : Σ n, L.Relations n) ∈ r}
-  have hSF : ∀ n, Finite (SF n) := by
+  let S := fun n => {a : F n // (⟨n, a⟩ : Σ n, F n) ∈ s}
+  have hS : ∀ n, Finite (S n) := by
     intro n
     apply Finite.of_injective (fun a => (⟨⟨n, a.val⟩, a.property⟩ : s))
     intro a b h
     apply Subtype.ext
     simpa only [Sigma.mk.inj_iff, heq_eq_eq, true_and] using congrArg Subtype.val h
-  have hSR : ∀ n, Finite (SR n) := by
-    intro n
-    apply Finite.of_injective (fun a => (⟨⟨n, a.val⟩, a.property⟩ : r))
-    intro a b h
-    apply Subtype.ext
-    simpa only [Sigma.mk.inj_iff, heq_eq_eq, true_and] using congrArg Subtype.val h
-  let K : Language.{0, 0} := ⟨fun n => Shrink (SF n), fun n => Shrink (SR n)⟩
-  let f : K →ᴸ L := ⟨fun n a => ((equivShrink.{0} (SF n)).symm a).val,
-    fun n a => ((equivShrink.{0} (SR n)).symm a).val⟩
-  refine ⟨K, f, ⟨?_, ?_⟩, ?_, ?_⟩
+  refine ⟨fun n => Shrink (S n), fun n a => ((equivShrink.{0} (S n)).symm a).val, ?_, ?_⟩
   · intro n a b h
-    exact (equivShrink.{0} (SF n)).symm.injective (Subtype.ext h)
-  · intro n a b h
-    exact (equivShrink.{0} (SR n)).symm.injective (Subtype.ext h)
+    exact (equivShrink.{0} (S n)).symm.injective (Subtype.ext h)
   · intro n a ha
-    exact ⟨equivShrink.{0} (SF n) ⟨a, ha⟩, by simp only [f, Equiv.symm_apply_apply]⟩
-  · intro n a ha
-    exact ⟨equivShrink.{0} (SR n) ⟨a, ha⟩, by simp only [f, Equiv.symm_apply_apply]⟩
+    exact ⟨equivShrink.{0} (S n) ⟨a, ha⟩, by simp only [Equiv.symm_apply_apply]⟩
+
+private theorem finite_language {L : Language}
+    (s : Finset (Σ n, L.Functions n)) (r : Finset (Σ n, L.Relations n)) :
+    ∃ K : Language.{0, 0}, ∃ f : K →ᴸ L, f.Injective ∧
+      (∀ n a, (⟨n, a⟩ : Σ n, L.Functions n) ∈ s → a ∈ Set.range (f.onFunction (n := n))) ∧
+      (∀ n a, (⟨n, a⟩ : Σ n, L.Relations n) ∈ r → a ∈ Set.range (f.onRelation (n := n))) := by
+  obtain ⟨GF, gF, hgF, hsF⟩ := exists_injective_cover s
+  obtain ⟨GR, gR, hgR, hrR⟩ := exists_injective_cover r
+  exact ⟨⟨GF, GR⟩, ⟨gF, gR⟩, ⟨fun {n} => hgF n, fun {n} => hgR n⟩, hsF, hrR⟩
 
 private theorem ground_witness {L : Language.{0, 0}} {φ : L.BoundedFormula Empty 1}
     (hqf : φ.IsQF) (hground : Nonempty (L.Term Empty))

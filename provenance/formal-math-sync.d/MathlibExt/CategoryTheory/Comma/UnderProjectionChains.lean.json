@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Comma/UnderProjectionChains.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b3ccaba2b296d1b73a769fe2781825537b23a7336896485fda48e765bbc9271a", "rationale": "Reflow only the lines rejected by the pinned Lean 4.36 strict style checks. Declaration and proof tokens, documentation wording and attribution are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "dc7d4ecd46a4dd9c2f346a98fef1ba35c1da5d877540731ddf57967c44ba04eb"}
+  ]
+}

@@ -23,12 +23,9 @@ doi:10.1016/j.dam.2021.05.021, Table 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitChordalGraphsDefs
 
 @[expose] public section
 
@@ -65,34 +62,27 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianCircuitChordalGraphsDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianCircuitChordalGraphsDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance whose graph is
-chordal (no induced cycle of length at least `4`). -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧
-    ∀ k, 4 ≤ k → ¬ (SimpleGraph.cycleGraph k).IsIndContained (Graph i)
+/-- **HAMILTONIAN CIRCUIT on chordal graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitChordalGraphs_mem_NP :
+    hamiltonianCircuitChordalGraphsDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- HAMILTONIAN CIRCUIT on chordal graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitChordalGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on chordal graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- **HAMILTONIAN CIRCUIT on chordal graphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT37]; Müller (1996); Bertossi and Bonuccelli (1986). -/
-public theorem_wanted hamiltonianCircuitChordalGraphs_npComplete :
-    hamiltonianCircuitChordalGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitChordalGraphsDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Müller (1996); Bertossi
+and Bonuccelli (1986). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitChordalGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitChordalGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitChordalGraphs

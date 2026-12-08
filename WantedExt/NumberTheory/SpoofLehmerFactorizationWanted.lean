@@ -21,13 +21,16 @@ public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerBaseNot
 public import MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsFinite
 public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerLowerLeLeUpper
 public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerExponentsEqOne
+public import MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsCount
 
 /-!
 # Spoof Lehmer factorizations (wanted statements)
 
 Statements from Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26
 (2026), Article A33. The statement `spoofLehmer_lower_le_le_upper` is in
-`MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerLowerLeLeUpper`. A spoof
+`MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerLowerLeLeUpper`. The statement
+`lehmerEquation_solutions_count` is in
+`MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsCount`. A spoof
 factorization `x_1^{a_1} ⋯ x_r^{a_r}` is a multiset of pairs
 `(x_i, a_i)` of positive integers; `x_1 ⋯ x_r` denotes the factorization with all exponents `1`,
 encoded as `Multiset.map (fun a => (a, 1)) x`.
@@ -49,37 +52,6 @@ public theorem_wanted spoofLehmer_base_not_modEq_one_base (x : Multiset ℕ) (k 
     (hnt : ¬ IsTrivialSpoof (spoofOfBases x)) :
     ∀ a ∈ x, ∀ b ∈ x, ¬ a ≡ 1 [MOD b]
 
-/-- **Solutions of the Lehmer equation with at most six variables.** Call a finite multiset
-$\{x_1, \dots, x_r\}$ of natural numbers a solution of the Lehmer equation if $x_i \ge 2$ for
-every $i$ and $k (x_1 - 1) \cdots (x_r - 1) = x_1 \cdots x_r - 1$ for some integer $k > 0$.
-There are exactly $76$ solutions with $2 \le r \le 6$ (counted over all such $r$ together).
-Exactly $31$ of them have every $x_i$ odd, and exactly $45$ have every $x_i$ even.
-
-Solutions are counted as multisets, that is, up to the order of the $x_i$, as in Tables 1 and 2.
-
-Source: Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26 (2026),
-Article A33, Theorem 2 (`integers-2026-A33-thm-2`). -/
-public theorem_wanted lehmerEquation_solutions_count :
-    Set.ncard {x : Multiset ℕ | 2 ≤ Multiset.card x ∧ Multiset.card x ≤ 6 ∧
-      IsLehmerEquationSolution x} = 76 ∧
-    Set.ncard {x : Multiset ℕ | 2 ≤ Multiset.card x ∧ Multiset.card x ≤ 6 ∧
-      IsLehmerEquationSolution x ∧ ∀ a ∈ x, Odd a} = 31 ∧
-    Set.ncard {x : Multiset ℕ | 2 ≤ Multiset.card x ∧ Multiset.card x ≤ 6 ∧
-      IsLehmerEquationSolution x ∧ ∀ a ∈ x, Even a} = 45
-
-/-- **Finitely many nontrivial spoof Lehmer factorizations with $r$ factors.** For every natural
-number $r$, there are only finitely many finite multisets $F$ of pairs (base, exponent) of natural
-numbers with exactly $r$ elements such that $F$ is a nontrivial spoof $k$-Lehmer factorization for
-some integer $k$.
-
-The source also asserts that these factorizations can be computed explicitly and verifiably; that
-claim is not part of this statement.
-
-Source: Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26 (2026),
-Article A33, Theorem 6 (`integers-2026-A33-thm-6`). -/
-public theorem_wanted spoofLehmer_finite (r : ℕ) :
-    {F : Multiset (ℕ × ℕ) | Multiset.card F = r ∧
-      (∃ k : ℤ, IsSpoofLehmer k F) ∧ ¬ IsTrivialSpoof F}.Finite
 
 /-- **Spoof Lehmer factorizations with at most six factors.** Let $F$ be a finite multiset of pairs
 (base, exponent) of natural numbers with at most $6$ elements. Then $F$ is a nontrivial odd spoof

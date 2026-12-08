@@ -35,6 +35,13 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.FkPerfectWanted
 
+/-- If `n` and `S` are even natural numbers with `S = n ^ 2 + d ^ 2 + l * n`, then `d` is
+even. -/
+private lemma even_of_eq_sq_add_sq_add_mul {n d l S : ℕ} (hn : Even n) (hS : Even S)
+    (h : S = n ^ 2 + d ^ 2 + l * n) : Even d := by
+  rw [h] at hS
+  simpa [Nat.even_add, Nat.even_pow, Nat.even_mul, hn] using hS
+
 /-- **No $[2,\ell]$-near-perfect number of the form $2^a p$.** Let $\ell$ and $a$ be natural
 numbers with $\ell \ge 1$, and let $p$ be an odd prime. Then $2^a p$ is not
 $[2,\ell]$-near-perfect.
@@ -75,22 +82,8 @@ theorem not_isKLNearPerfect_two_two_pow_mul
   · have hS : (∑ i ∈ Finset.range (1 + 1), 2 ^ (i * 2)) = 5 := by decide
     rw [hS] at hsum
     simp only [pow_one] at hdvd hlt hsum
-    have h2n : (2 : ℕ) ∣ 2 * p := dvd_mul_right 2 p
-    have eN : Even ((2 * p) ^ 2) :=
-      even_iff_two_dvd.mpr (h2n.trans (dvd_pow_self (2 * p) (by decide : 2 ≠ 0)))
-    have eLN : Even (l * (2 * p)) := even_iff_two_dvd.mpr (h2n.trans (dvd_mul_left _ _))
-    have hevenL : Even (5 * (1 + p ^ 2)) :=
-      even_iff_two_dvd.mpr (dvd_mul_of_dvd_right (even_iff_two_dvd.mp heven1p2) 5)
-    have hevenR : Even ((2 * p) ^ 2 + d ^ 2 + l * (2 * p)) := by
-      rw [← hsum]
-      exact hevenL
-    have ed2 : Even (d ^ 2) := by
-      have hR := even_iff_two_dvd.mp hevenR
-      have hX := even_iff_two_dvd.mp eN
-      have hY := even_iff_two_dvd.mp eLN
-      have h : 2 ∣ d ^ 2 := by omega
-      exact even_iff_two_dvd.mpr h
-    have hed : Even d := (Nat.even_pow.mp ed2).1
+    have hed : Even d :=
+      even_of_eq_sq_add_sq_add_mul (even_two_mul p) (heven1p2.mul_left 5) hsum
     have h2d : 2 ∣ d := even_iff_two_dvd.mp hed
     obtain ⟨e, he⟩ := h2d
     have h2edvd : 2 * e ∣ 2 * p := by
@@ -113,27 +106,14 @@ theorem not_isKLNearPerfect_two_two_pow_mul
       rwa [Nat.add_sub_cancel_left] at hsub
     exact hp.not_dvd_one hcontra
   · have ha0 : a ≠ 0 := by omega
-    have h2n : (2 : ℕ) ∣ 2 ^ a * p := dvd_mul_of_dvd_left (dvd_pow_self 2 ha0) p
+    have hevenN : Even (2 ^ a * p) := (Nat.even_pow.mpr ⟨even_two, ha0⟩).mul_right p
     have h4n : (4 : ℕ) ∣ 2 ^ a * p := by
       have h : (2 : ℕ) ^ 2 ∣ 2 ^ a := Nat.pow_dvd_pow 2 ha2
       have h44 : (2 : ℕ) ^ 2 = 4 := by decide
       rw [h44] at h
       exact dvd_mul_of_dvd_left h p
-    have hevenL : Even ((∑ i ∈ Finset.range (a + 1), 2 ^ (i * 2)) * (1 + p ^ 2)) :=
-      even_iff_two_dvd.mpr (dvd_mul_of_dvd_right (even_iff_two_dvd.mp heven1p2) _)
-    have hevenR : Even ((2 ^ a * p) ^ 2 + d ^ 2 + l * (2 ^ a * p)) := by
-      rw [← hsum]
-      exact hevenL
-    have eN : Even ((2 ^ a * p) ^ 2) :=
-      even_iff_two_dvd.mpr (h2n.trans (dvd_pow_self (2 ^ a * p) (by decide : 2 ≠ 0)))
-    have eLN : Even (l * (2 ^ a * p)) := even_iff_two_dvd.mpr (h2n.trans (dvd_mul_left _ _))
-    have ed2 : Even (d ^ 2) := by
-      have hR := even_iff_two_dvd.mp hevenR
-      have hX := even_iff_two_dvd.mp eN
-      have hY := even_iff_two_dvd.mp eLN
-      have h : 2 ∣ d ^ 2 := by omega
-      exact even_iff_two_dvd.mpr h
-    have hed : Even d := (Nat.even_pow.mp ed2).1
+    have hed : Even d := even_of_eq_sq_add_sq_add_mul hevenN
+      (heven1p2.mul_left (∑ i ∈ Finset.range (a + 1), 2 ^ (i * 2))) hsum
     have h4d2 : (4 : ℕ) ∣ d ^ 2 := by
       have h2d := even_iff_two_dvd.mp hed
       have h := pow_dvd_pow_of_dvd h2d 2

@@ -158,19 +158,8 @@ theorem ifc_dartNext_singleton_iterate (c : Site 2) (e : Dart)
 See also `StatMech.Lattice.dartDir_cases`, the same statement for the direction of a dart. -/
 theorem ifc_unit_four_cases (g : Site 2) (hg : unitWt g = 1) :
     g = ![1, 0] ∨ g = ![-1, 0] ∨ g = ![0, 1] ∨ g = ![0, -1] := by
-  unfold unitWt at hg
-  rw [Fin.sum_univ_two] at hg
-  have hcase : ((g 0).natAbs = 1 ∧ (g 1).natAbs = 0) ∨ ((g 0).natAbs = 0 ∧ (g 1).natAbs = 1) := by
-    omega
-  rcases hcase with ⟨ha, hb⟩ | ⟨ha, hb⟩
-  · have hb' : g 1 = 0 := by omega
-    rcases Int.natAbs_eq_iff.mp ha with h | h
-    · left; funext i; fin_cases i <;> simp_all
-    · right; left; funext i; fin_cases i <;> simp_all
-  · have ha' : g 0 = 0 := by omega
-    rcases Int.natAbs_eq_iff.mp hb with h | h
-    · right; right; left; funext i; fin_cases i <;> simp_all
-    · right; right; right; funext i; fin_cases i <;> simp_all
+  have h := dartDir_cases (mkDart 0 g hg)
+  rwa [mkDart_dir] at h
 
 /-- Repeated clockwise quarter turns carry any unit vector of `ℤ²` to any other. -/
 theorem ifc_singleton_cover (g0 g1 : Site 2) (h0 : unitWt g0 = 1) (h1 : unitWt g1 = 1) :

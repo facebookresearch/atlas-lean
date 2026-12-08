@@ -89,4 +89,17 @@ example : hypergeometric 5 2 2 (by norm_num) (by norm_num) 1 = ENNReal.ofReal (3
   rw [hypergeometric_apply]
   norm_num [hypergeometricReal, Nat.choose]
 
+/-- Mixed moment for `N = 4`, `K = 2`, `n = 2`: `E[X (2 - X)] = 2 · 1 · 2 · 2 / (4 · 3) = 2/3`. -/
+example : ∑ k ∈ range (2 + 1), (k : ℝ) * ((2 : ℕ) - k) * hypergeometricReal 4 2 2 k = 2 / 3 := by
+  rw [sum_mul_sub_mul_hypergeometricReal (by norm_num) (by norm_num) (by norm_num)]; norm_num
+
+/-- The same by direct computation: `X = 1` has probability `4/6`. -/
+example : ∑ k ∈ range (2 + 1), (k : ℝ) * ((2 : ℕ) - k) * hypergeometricReal 4 2 2 k = 2 / 3 := by
+  norm_num [Finset.sum_range_succ, hypergeometricReal, Nat.choose]
+
+/-- Summed over the number of marked items, drawing `1` marked item in `2` draws from `4` items
+has total weight `5/3`. -/
+example : ∑ K ∈ range (4 + 1), hypergeometricReal 4 K 2 1 = 5 / 3 := by
+  rw [sum_hypergeometricReal_marked (by norm_num) (by norm_num)]; norm_num
+
 end MathlibExtTest.Probability.Distributions.Hypergeometric

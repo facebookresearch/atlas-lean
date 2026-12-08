@@ -21,3 +21,5 @@ Triangulations of planar point sets with empty circumcircles: edge flips, angle 
 - [Existence of constrained Delaunay triangulations](existence-of-constrained-delaunay-triangulations.md)
 - [Alpha complex](alpha-complex.md)
 - [The union of disks deformation retracts to the alpha shape](the-union-of-disks-deformation-retracts-to-the-alpha-shape.md)
+- [Least Vertex Angle](least-vertex-angle.md)
+- [Diagonal Min Angle](diagonal-min-angle.md)

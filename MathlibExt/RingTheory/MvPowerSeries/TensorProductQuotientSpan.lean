@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -84,7 +84,6 @@ private theorem exists_le_degree_eq (N : ℕ) (x : σ →₀ ℕ) (hx : N ≤ x.
       omega
 
 omit [Finite σ] in
-
 private theorem monomial_one_mem_pow_span_X (y : σ →₀ ℕ) :
     (monomial y (1 : R) : MvPowerSeries σ R) ∈
       Ideal.span (Set.range (X : σ → MvPowerSeries σ R)) ^ y.degree := by
@@ -111,7 +110,7 @@ private theorem mem_of_forall_coeff_eq_zero_of_forall_monomial_mem (N : ℕ) (I 
     with hD
   have hmemD : ∀ y, y ∈ D ↔ y.degree = N := by
     intro y
-    simp only [hD, Finset.mem_filter, Set.Finite.mem_toFinset, Set.mem_setOf_eq,
+    simp only [hD, Finset.mem_filter, Set.Finite.mem_toFinset, Set.mem_ofPred_eq,
       and_iff_right_iff_imp]
     intro h; exact h.le
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/RankAnalogueMaximalClassKourovka16Problem103.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e31b1b586ac33047f6f67ea3f2e50a0711d277086b918d46e3154660b2a4d3b9", "rationale": "Move the declarations from WantedExt/GroupTheory/RankAnalogueMaximalClassKourovka16Problem103Wanted.lean when proving the refutation, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/RankAnalogueMaximalClassKourovka16Problem103Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

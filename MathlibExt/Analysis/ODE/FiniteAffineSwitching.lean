@@ -507,6 +507,25 @@ private lemma swX_integ_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     simp only [hbg k hs']
   exact hbase.congr_uIoo hEq
 
+/-- Let `E` be a complete real normed space, `A` a continuous linear endomorphism, `x₀` the
+initial state, and `τ` a strictly increasing partition. Assume each `g k` is continuous on its
+closed piece and `b` agrees with `g k` on each open piece. At every `t` in the open piece
+`(τ k.castSucc, τ k.succ)`, the patched trajectory `swX` has two-sided derivative
+`A (swX t) + b t`. -/
+private lemma swX_hasDerivAt_interior {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] (A : E →L[ℝ] E) {n : ℕ} (τ : Fin (n + 1) → ℝ) (hτ : StrictMono τ)
+    (b : ℝ → E) (g : Fin n → ℝ → E)
+    (hg : ∀ k : Fin n, ContinuousOn (g k) (Icc (τ k.castSucc) (τ k.succ)))
+    (hbg : ∀ k : Fin n, EqOn b (g k) (Ioo (τ k.castSucc) (τ k.succ))) (x₀ : E)
+    (k : Fin n) (t : ℝ) (ht : t ∈ Ioo (τ k.castSucc) (τ k.succ)) :
+    HasDerivAt (swX A τ hτ g hg x₀) (A (swX A τ hτ g hg x₀ t) + b t) t := by
+  have hwithin := swX_derivWithin_piece A τ hτ g hg x₀ k t
+    (Ioo_subset_Icc_self ht)
+  have hmem : Icc (τ k.castSucc) (τ k.succ) ∈ 𝓝 t := Icc_mem_nhds ht.1 ht.2
+  have hat := hwithin.hasDerivAt hmem
+  have hgb : g k t = b t := (hbg k ht).symm
+  rwa [hgb] at hat
+
 -- Uniqueness on one closed piece, via Gronwall with a one-sided limit argument.
 private lemma swX_unique_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] (A : E →L[ℝ] E) {n : ℕ} (τ : Fin (n + 1) → ℝ) (hτ : StrictMono τ)
@@ -533,14 +552,7 @@ private lemma swX_unique_piece {E : Type*} [NormedAddCommGroup E] [NormedSpace �
         (A (y t - swX A τ hτ g hg x₀ t)) t := by
     intro t ht
     have hy' := hy.2.2.2 k t ht
-    have hx' : HasDerivAt (swX A τ hτ g hg x₀)
-        (A (swX A τ hτ g hg x₀ t) + b t) t := by
-      have hwithin := swX_derivWithin_piece A τ hτ g hg x₀ k t
-        (Ioo_subset_Icc_self ht)
-      have hmem : Icc (τ k.castSucc) (τ k.succ) ∈ 𝓝 t := Icc_mem_nhds ht.1 ht.2
-      have hat := hwithin.hasDerivAt hmem
-      have hgb : g k t = b t := (hbg k ht).symm
-      rwa [hgb] at hat
+    have hx' := swX_hasDerivAt_interior A τ hτ b g hg hbg x₀ k t ht
     have hsub := hy'.sub hx'
     have hval : (A (y t) + b t) - (A (swX A τ hτ g hg x₀ t) + b t)
         = A (y t - swX A τ hτ g hg x₀ t) := by
@@ -751,12 +763,7 @@ theorem switchedTrajectory_exists_unique {E : Type*} [NormedAddCommGroup E] [Nor
   · refine ⟨hτ, swX_init A τ hτ g hg x₀, ?_, ?_⟩
     · exact swX_cont_prefix A τ hτ g hg x₀ (Fin.last n)
     · intro k t ht
-      have hwithin := swX_derivWithin_piece A τ hτ g hg x₀ k t
-        (Ioo_subset_Icc_self ht)
-      have hmem : Icc (τ k.castSucc) (τ k.succ) ∈ 𝓝 t := Icc_mem_nhds ht.1 ht.2
-      have hat := hwithin.hasDerivAt hmem
-      have hgb : g k t = b t := (hbg k ht).symm
-      rwa [hgb] at hat
+      exact swX_hasDerivAt_interior A τ hτ b g hg hbg x₀ k t ht
   · intro k t ht
     exact swX_formula A τ hτ b g hg hbg x₀ k t ht
   · intro k t ht
@@ -775,7 +782,7 @@ noncomputable def twoLevelA : ℝ →L[ℝ] ℝ := -ContinuousLinearMap.id ℝ �
 /-- Switch times `0 < 1 < 2`. -/
 noncomputable def twoLevelTimes : Fin 3 → ℝ := ![0, 1, 2]
 
-/-- Two forcing levels: `u = 1` before the switch at `t = 1`, `u = 0` after it. -/
+/-- Two forcing levels: `u = 1` for `t < 1`, and `u = 0` from the switch instant `t = 1` on. -/
 noncomputable def twoLevelForcing (t : ℝ) : ℝ := if t < 1 then 1 else 0
 
 /-- The patched trajectory from `0`: charge `1 - e^{-t}`, then discharge from `1 - e^{-1}`. -/
@@ -815,24 +822,26 @@ private lemma branch1_hasDerivAt (t : ℝ) :
   have hval : (0:ℝ) - Real.exp (-t) * -1 = Real.exp (-t) := by ring
   exact hsub.congr_deriv hval
 
-private lemma twoLevel_ode0 (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
-    HasDerivAt twoLevelTrajectory
-      (twoLevelA (twoLevelTrajectory t) + twoLevelForcing t) t := by
-  have h1 := branch1_hasDerivAt t
-  have hev : twoLevelTrajectory =ᶠ[𝓝 t] (fun s : ℝ => 1 - Real.exp (-s)) := by
-    have h : ∀ᶠ s in 𝓝 t, s < 1 := eventually_lt_nhds ht.2
-    filter_upwards [h] with s hs
-    simp [twoLevelTrajectory, le_of_lt hs]
-  have htraj : twoLevelTrajectory t = 1 - Real.exp (-t) := by
-    simp [twoLevelTrajectory, le_of_lt ht.2]
-  have hu : twoLevelForcing t = 1 := by simp [twoLevelForcing, ht.2]
-  have hA : twoLevelA (twoLevelTrajectory t) = -(1 - Real.exp (-t)) := by
-    simp [twoLevelA, htraj, ContinuousLinearMap.id_apply]
-  have hval : Real.exp (-t)
-      = twoLevelA (twoLevelTrajectory t) + twoLevelForcing t := by
+/-- A function that equals the charging branch `1 - e^{-s}` for every `s < 1` solves the
+fixture ODE `x' = twoLevelA x + twoLevelForcing` at every `t < 1`. -/
+private lemma charge_hasDerivAt (f : ℝ → ℝ) (hf : ∀ s < 1, f s = 1 - Real.exp (-s)) (t : ℝ)
+    (ht : t < 1) : HasDerivAt f (twoLevelA (f t) + twoLevelForcing t) t := by
+  have hev : f =ᶠ[𝓝 t] (fun s : ℝ => 1 - Real.exp (-s)) := by
+    filter_upwards [eventually_lt_nhds ht] with s hs
+    exact hf s hs
+  have hu : twoLevelForcing t = 1 := by simp [twoLevelForcing, ht]
+  have hA : twoLevelA (f t) = -(1 - Real.exp (-t)) := by
+    simp [twoLevelA, hf t ht, ContinuousLinearMap.id_apply]
+  have hval : Real.exp (-t) = twoLevelA (f t) + twoLevelForcing t := by
     rw [hA, hu]
     ring
-  exact (h1.congr_of_eventuallyEq hev).congr_deriv hval
+  exact ((branch1_hasDerivAt t).congr_of_eventuallyEq hev).congr_deriv hval
+
+private lemma twoLevel_ode0 (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
+    HasDerivAt twoLevelTrajectory
+      (twoLevelA (twoLevelTrajectory t) + twoLevelForcing t) t :=
+  charge_hasDerivAt twoLevelTrajectory (fun s hs => by simp [twoLevelTrajectory, le_of_lt hs])
+    t ht.2
 
 private lemma twoLevel_ode1 (t : ℝ) (ht : t ∈ Ioo (1 : ℝ) 2) :
     HasDerivAt twoLevelTrajectory
@@ -958,7 +967,8 @@ private lemma twoLevel_piece1 (t : ℝ) (ht1 : 1 ≤ t) (ht2 : t ≤ 2) :
   · intro s hs
     exact twoLevel_ode1 s ⟨hs.1, lt_of_lt_of_le hs.2 ht2⟩
 
-/-- The two-level fixture satisfies the integral equation across the interior switch. -/
+/-- The two-level fixture satisfies the integral equation across the interior switch:
+`x t = ∫ s in 0..t, (-x s + u s)` for every `t ∈ [0, 2]`. -/
 theorem twoLevel_integral_equation :
     ∀ t ∈ Icc (0 : ℝ) 2, twoLevelTrajectory t =
       0 + ∫ s in (0 : ℝ)..t, (twoLevelA (twoLevelTrajectory s) + twoLevelForcing s) := by
@@ -991,22 +1001,7 @@ theorem reset_not_continuousOn :
     fin_cases k
     · change t ∈ Ioo (twoLevelTimes 0) (twoLevelTimes 1) at ht
       rw [times_zero, times_one] at ht
-      have h1 := branch1_hasDerivAt t
-      have hev : resetTrajectory =ᶠ[𝓝 t] (fun s : ℝ => 1 - Real.exp (-s)) := by
-        have h : ∀ᶠ s in 𝓝 t, s < 1 := eventually_lt_nhds ht.2
-        filter_upwards [h] with s hs
-        simp [resetTrajectory, hs]
-      have hreset : resetTrajectory t = 1 - Real.exp (-t) := by
-        simp [resetTrajectory, ht.2]
-      have hu : twoLevelForcing t = 1 := by simp [twoLevelForcing, ht.2]
-      have hA : twoLevelA (resetTrajectory t) = -(1 - Real.exp (-t)) := by
-        simp [twoLevelA, hreset,
-          ContinuousLinearMap.id_apply]
-      have hval : Real.exp (-t)
-          = twoLevelA (resetTrajectory t) + twoLevelForcing t := by
-        rw [hA, hu]
-        ring
-      exact (h1.congr_of_eventuallyEq hev).congr_deriv hval
+      exact charge_hasDerivAt resetTrajectory (fun s hs => by simp [resetTrajectory, hs]) t ht.2
     · change t ∈ Ioo (twoLevelTimes 1) (twoLevelTimes 2) at ht
       rw [times_one, times_two] at ht
       have hconst : HasDerivAt (fun _ : ℝ => (0:ℝ)) (0:ℝ) t := hasDerivAt_const t 0
@@ -1051,14 +1046,7 @@ theorem reset_not_continuousOn :
     have hr1 : resetTrajectory 1 = 0 := by simp [resetTrajectory]
     rw [hr1] at heq
     have hexp1 : Real.exp (-1 : ℝ) = 1 := by linarith [heq]
-    have hexp1' : Real.exp (1 : ℝ) = 1 := by
-      have h : (Real.exp 1)⁻¹ = 1 := by
-        have h := hexp1
-        rwa [Real.exp_neg] at h
-      exact inv_eq_one.mp h
-    have hge := Real.add_one_le_exp (1 : ℝ)
-    rw [hexp1'] at hge
-    norm_num at hge
+    exact absurd ((Real.exp_eq_one_iff (-1 : ℝ)).mp hexp1) (by norm_num)
   exact ⟨hode, hnc, fun hswitch => hnc hswitch.2.2.1⟩
 
 /-- The reset violates the integral equation across the switch boundary. -/
@@ -1099,13 +1087,6 @@ theorem reset_not_integral_equation :
     rwa [hrr] at hFTC
   rw [hcongr, hval] at h1
   have hexp1 : Real.exp (-1 : ℝ) = 1 := by linarith [h1]
-  have hexp1' : Real.exp (1 : ℝ) = 1 := by
-    have h : (Real.exp 1)⁻¹ = 1 := by
-      have h := hexp1
-      rwa [Real.exp_neg] at h
-    exact inv_eq_one.mp h
-  have hge := Real.add_one_le_exp (1 : ℝ)
-  rw [hexp1'] at hge
-  norm_num at hge
+  exact absurd ((Real.exp_eq_one_iff (-1 : ℝ)).mp hexp1) (by norm_num)
 
 end MathlibExt.Analysis.ODE.FiniteAffineSwitching

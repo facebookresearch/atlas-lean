@@ -46,4 +46,22 @@ example : ∃ m : ℕ, ∃ v : Fin 3 → EuclideanSpace ℝ (Fin m), (∀ i, ‖
     Matrix.gram ℝ v = 1 :=
   exists_gram_eq_of_sdpFeasible sdpFeasible_one
 
+/-- Dimension-bounded characterization: the `3 × 3` identity is the Gram matrix of unit vectors in
+`ℝ^3` and in zero-padded `ℝ^5`. -/
+example : ∃ v : Fin 3 → EuclideanSpace ℝ (Fin 3), (∀ i, ‖v i‖ = 1) ∧ Matrix.gram ℝ v = 1 :=
+  (sdpFeasible_iff_exists_unit_vectors (m := 3) (by simp) (1 : Matrix (Fin 3) (Fin 3) ℝ)).mp
+    sdpFeasible_one
+
+example : ∃ v : Fin 3 → EuclideanSpace ℝ (Fin 5), (∀ i, ‖v i‖ = 1) ∧ Matrix.gram ℝ v = 1 :=
+  (sdpFeasible_iff_exists_unit_vectors (m := 5) (by simp) (1 : Matrix (Fin 3) (Fin 3) ℝ)).mp
+    sdpFeasible_one
+
+/-- Negative case: a diagonal matrix with entry `2` is not the Gram matrix of unit vectors. -/
+example : ¬ ∃ v : Fin 2 → EuclideanSpace ℝ (Fin 2),
+    (∀ i, ‖v i‖ = 1) ∧ Matrix.gram ℝ v = (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+  rw [← sdpFeasible_iff_exists_unit_vectors (m := 2) (by simp)]
+  intro h
+  have h0 := h.2 0
+  simp at h0
+
 end MathlibExtTest.Combinatorics.Optimization.MaxCutRelaxation

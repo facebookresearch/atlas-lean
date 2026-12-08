@@ -1,8 +1,15 @@
 # Exact precomposition of δ-functors
 
 - [Precompose](precompose.md)
+- [Precompose connecting app](precompose-connecting-app.md)
+- [Precompose connecting comm](precompose-connecting-comm.md)
+- [Precompose connecting naturality](precompose-connecting-naturality.md)
 - [Precompose Functor](precompose-functor.md)
 - [Normalized Extension](normalized-extension.md)
 - [Hom eq of app zero](hom-eq-of-app-zero.md)
 - [Normalized Extension comparison](normalized-extension-comparison.md)
 - [Normalized Extension comparison app](normalized-extension-comparison-app.md)
+- [Precompose](precompose-2.md)
+- [Precompose connecting app](precompose-connecting-app-2.md)
+- [Precompose connecting comm](precompose-connecting-comm-2.md)
+- [Precompose connecting naturality](precompose-connecting-naturality-2.md)

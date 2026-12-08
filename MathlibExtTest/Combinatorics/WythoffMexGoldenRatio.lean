@@ -40,4 +40,15 @@ example : ∃ lam : ℕ → ℤ, lam 0 = 1 ∧ lam 1 = 0 ∧ ∀ n,
   norm_num [wythoffMexA_one, hfloor1] at h1
   exact ⟨lam, by omega, by omega, fun n => (hformula n).2⟩
 
+-- The terminal level itself is not in either sequence, whereas its successor is the first mex.
+example (ℓ : ℕ) (hℓ : 1 ≤ ℓ) : (∀ n, wythoffMexB ℓ n ≠ ℓ) ∧ wythoffMexA ℓ 0 = ℓ + 1 := by
+  refine ⟨?_, wythoffMexA_zero ℓ⟩
+  intro n he
+  exact (Nat.lt_irrefl ℓ) (((wythoffMex_properties ℓ hℓ).2.2.1 ℓ).mpr (Or.inr ⟨n, he⟩))
+
+-- At level two, (3,6) is the first pair. No first-coordinate term can reuse 6.
+example (n : ℕ) : wythoffMexA 2 n ≠ 6 := by
+  have h := (wythoffMex_properties 2 (by decide)).2.2.2.1 n 0
+  simpa [wythoffMexB_zero] using h
+
 end MetaMathlibExt.WythoffMexGoldenRatioTest

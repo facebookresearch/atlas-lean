@@ -1,7 +1,8 @@
 # Switching feedback from a nearest-neighbor estimate
 
-Fix a threshold $\varepsilon>0$ and a bounded real reference sequence
-$(y_t^*)_{t\ge 0}$ in advance. The feedback is a sequence of maps from
+Fix a real threshold $\varepsilon$ and a real reference sequence
+$(y_t^*)_{t\ge 0}$ in advance; Guo takes $\varepsilon>0$ and $y^*$ bounded,
+which the definition does not need. The feedback is a sequence of maps from
 real observation histories to real inputs. Set $u_0=0$. For $t\ge 1$, use
 $y_0,\ldots,y_t$ and the controls $u_0,\ldots,u_{t-1}$ already computed
 from their respective prefixes. Let $i_t$ and $\widehat f_t(y_t)$ be the
@@ -27,10 +28,6 @@ In the second case $y_{t+1}^*$ is a prescribed reference value, not the
 unobserved output $y_{t+1}$. The recursion therefore assigns an input to
 every history using only the observations through that time. The choice
 $u_0=0$ initializes the recursion before any past transition is available.
-
-## Depends on
-
-- [Nearest-neighbor estimate from past transitions](nearest-neighbor-estimate.md)
 
 ## Sources
 

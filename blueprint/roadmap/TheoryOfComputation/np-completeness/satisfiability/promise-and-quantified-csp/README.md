@@ -1,5 +1,14 @@
 # Promise and Quantified Constraint Satisfaction
 
+- [Pcsp Promise](pcsp-promise.md)
+- [Pcsp Decision Solves](pcsp-decision-solves.md)
+- [Pcsp Witness](pcsp-witness.md)
+- [Pcsp Search Solves](pcsp-search-solves.md)
+- [Pcsp Validate](pcsp-validate.md)
+- [Pcsp Decision From Search](pcsp-decision-from-search.md)
+- [Clique Template](clique-template.md)
+- [Graph Pcsp Instance](graph-pcsp-instance.md)
+- [Pcsp specification](pcsp-specification.md)
 - [Promise constraint satisfaction PCSP(A,B) for a pair of finite templates](promise-csp-of-a-template-pair.md)
 - [Quantified constraint satisfaction QCSP(Γ) over a finite constraint language](quantified-csp-over-finite-language.md)
 - [Polynomially and exponentially generated powers (PGP and EGP)](polynomially-exponentially-generated-powers.md)
@@ -13,3 +22,7 @@
 - [Zhuk–Martin: the Chen Conjecture holds for finite conservative constraint languages](zhuk-martin-chen-conjecture-conservative.md)
 - [Zhuk–Martin: QCSP monsters refute the Chen Conjecture (P, NP, coNP, PSPACE on three elements; DP and Θ2P on larger domains)](zhuk-martin-qcsp-monsters.md)
 - [Krokhin–Opršal–Wrochna–Živný: adjunction reductions for approximate graph colouring](kowz-adjunction-approximate-colouring.md)
+- [Existence of cyclic or WNU polymorphisms of a promise template is undecidable](cyclic-and-wnu-polymorphisms-of-promise-templates.md)
+- [Whether BLP or AIP solves a promise CSP is undecidable](whether-blp-or-aip-solves-a-pcsp-is-undecidable.md)
+- [Minion characterization of promise CSPs decided by the basic SDP](basic-sdp-minion-characterization-of-promise-csps.md)
+- [Robust algorithms for promise CSPs with majority or alternating-threshold polymorphisms](robust-algorithms-for-promise-csps-with-majority-or-alternating-threshold-polymorphisms.md)

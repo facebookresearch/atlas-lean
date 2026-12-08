@@ -174,15 +174,20 @@ private theorem FG_intervalIntegrable (x a b : ℝ) (hab : a ≤ b) :
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
   exact FG_integrableOn_Ioc x a b
 
-private theorem stepF_intervalIntegrable (a b : ℝ) (hab : a ≤ b) :
-    IntervalIntegrable stepF volume a b := by
+/-- A measurable function `f : ℝ → ℝ` with values in `[0, 1]` is interval integrable on
+`[a, b]` whenever `a ≤ b`. -/
+private theorem intervalIntegrable_of_mem_Icc_zero_one {f : ℝ → ℝ} (hf : Measurable f)
+    (h : ∀ t, f t ∈ Icc (0 : ℝ) 1) (a b : ℝ) (hab : a ≤ b) : IntervalIntegrable f volume a b := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
   apply Measure.integrableOn_of_bounded (M := 1) measure_Ioc_lt_top.ne ?_ ?_
-  · exact stepF_measurable.aemeasurable.aestronglyMeasurable
+  · exact hf.aemeasurable.aestronglyMeasurable
   · filter_upwards with t
-    have h := stepF_range t
-    rw [Real.norm_eq_abs, abs_of_nonneg h.1]
-    exact h.2
+    rw [Real.norm_eq_abs, abs_of_nonneg (h t).1]
+    exact (h t).2
+
+private theorem stepF_intervalIntegrable (a b : ℝ) (hab : a ≤ b) :
+    IntervalIntegrable stepF volume a b :=
+  intervalIntegrable_of_mem_Icc_zero_one stepF_measurable stepF_range a b hab
 
 private theorem intervalIntegral_piece_const {a b c : ℝ} {F : ℝ → ℝ} (hab : a ≤ b)
     (h : (Ioo a b).EqOn F fun _ => c) :
@@ -258,6 +263,16 @@ private theorem overlap_neg (x : ℝ) :
   have harg : -x + -u = -(x + u) := by ring
   rw [harg, stepF_neg, stepG_neg]
 
+/-- If `stepF t = u` and `stepG (x + t) = v` for all `a < t < b`, where `a ≤ b`, then the
+overlap integrand `stepF t * stepG (x + t)` integrates to `(b - a) * (u * v)` over `[a, b]`. -/
+private theorem integral_FG_piece_const {x a b u v : ℝ} (hab : a ≤ b)
+    (hf : ∀ t, a < t → t < b → stepF t = u) (hg : ∀ t, a < t → t < b → stepG (x + t) = v) :
+    (∫ t in a..b, stepF t * stepG (x + t)) = (b - a) * (u * v) := by
+  apply intervalIntegral_piece_const hab
+  intro t ht
+  change stepF t * stepG (x + t) = u * v
+  rw [hf t ht.1 ht.2, hg t ht.1 ht.2]
+
 private theorem overlap_le_of_mem_Icc_zero_half {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 2) :
     continuousOverlap stepF stepG x ≤ 5 / 12 := by
   have hsplit : (∫ t in (-1 : ℝ)..1, stepF t * stepG (x + t)) =
@@ -284,111 +299,35 @@ private theorem overlap_le_of_mem_Icc_zero_half {x : ℝ} (hx0 : 0 ≤ x) (hx1 :
       (FG_intervalIntegrable x (1 - x) 1 (by linarith))
     rw [← e1, ← e2, ← e3, ← e4, ← e5]
   have hp1 : (∫ t in (-1 : ℝ)..(-1 / 2 - x), stepF t * stepG (x + t)) =
-      ((-1 / 2 - x) - (-1)) * (3 / 16 : ℝ) := by
-    apply intervalIntegral_piece_const (by linarith)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 1 / 4 := by
-      refine stepF_outer ?_ ?_
-      · intro h
-        obtain ⟨a, b⟩ := mem_Icc.mp h
-        linarith
-      · exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 3 / 4 := by
-      refine stepG_outer ?_ ?_
-      · intro h
-        obtain ⟨a, b⟩ := mem_Icc.mp h
-        linarith
-      · exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    change stepF t * stepG (x + t) = (3 / 16 : ℝ)
-    rw [hf, hg]
-    norm_num
+      ((-1 / 2 - x) - (-1)) * (1 / 4 * (3 / 4) : ℝ) :=
+    integral_FG_piece_const (by linarith)
+      (fun t hlo hhi => stepF_outer (fun h => by linarith [h.1, h.2]) ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_outer (fun h => by linarith [h.1, h.2]) ⟨by linarith, by linarith⟩)
   have hp2 : (∫ t in (-1 / 2 - x)..(-1 / 2), stepF t * stepG (x + t)) =
-      ((-1 / 2) - (-1 / 2 - x)) * (1 / 16 : ℝ) := by
-    apply intervalIntegral_piece_const (by linarith)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 1 / 4 := by
-      refine stepF_outer ?_ ?_
-      · intro h
-        obtain ⟨a, b⟩ := mem_Icc.mp h
-        linarith
-      · exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 1 / 4 := by
-      apply stepG_middle
-      exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    change stepF t * stepG (x + t) = (1 / 16 : ℝ)
-    rw [hf, hg]
-    norm_num
+      ((-1 / 2) - (-1 / 2 - x)) * (1 / 4 * (1 / 4) : ℝ) :=
+    integral_FG_piece_const (by linarith)
+      (fun t hlo hhi => stepF_outer (fun h => by linarith [h.1, h.2]) ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_middle ⟨by linarith, by linarith⟩)
   have hp3 : (∫ t in (-1 / 2 : ℝ)..(1 / 2 - x), stepF t * stepG (x + t)) =
-      ((1 / 2 - x) - (-1 / 2)) * (3 / 16 : ℝ) := by
-    apply intervalIntegral_piece_const (by linarith)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 3 / 4 := by
-      apply stepF_middle
-      exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 1 / 4 := by
-      apply stepG_middle
-      exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    change stepF t * stepG (x + t) = (3 / 16 : ℝ)
-    rw [hf, hg]
-    norm_num
+      ((1 / 2 - x) - (-1 / 2)) * (3 / 4 * (1 / 4) : ℝ) :=
+    integral_FG_piece_const (by linarith)
+      (fun t hlo hhi => stepF_middle ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_middle ⟨by linarith, by linarith⟩)
   have hp4 : (∫ t in (1 / 2 - x)..(1 / 2), stepF t * stepG (x + t)) =
-      ((1 / 2) - (1 / 2 - x)) * (9 / 16 : ℝ) := by
-    apply intervalIntegral_piece_const (by linarith)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 3 / 4 := by
-      apply stepF_middle
-      exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 3 / 4 := by
-      refine stepG_outer ?_ ?_
-      · intro h
-        obtain ⟨a, b⟩ := mem_Icc.mp h
-        linarith
-      · exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    change stepF t * stepG (x + t) = (9 / 16 : ℝ)
-    rw [hf, hg]
-    norm_num
+      ((1 / 2) - (1 / 2 - x)) * (3 / 4 * (3 / 4) : ℝ) :=
+    integral_FG_piece_const (by linarith)
+      (fun t hlo hhi => stepF_middle ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_outer (fun h => by linarith [h.1, h.2]) ⟨by linarith, by linarith⟩)
   have hp5 : (∫ t in (1 / 2 : ℝ)..(1 - x), stepF t * stepG (x + t)) =
-      ((1 - x) - (1 / 2)) * (3 / 16 : ℝ) := by
-    apply intervalIntegral_piece_const (by linarith)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 1 / 4 := by
-      refine stepF_outer ?_ ?_
-      · intro h
-        obtain ⟨a, b⟩ := mem_Icc.mp h
-        linarith
-      · exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 3 / 4 := by
-      refine stepG_outer ?_ ?_
-      · intro h
-        obtain ⟨a, b⟩ := mem_Icc.mp h
-        linarith
-      · exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    change stepF t * stepG (x + t) = (3 / 16 : ℝ)
-    rw [hf, hg]
-    norm_num
-  have hp6 : (∫ t in (1 - x)..1, stepF t * stepG (x + t)) = ((1 : ℝ) - (1 - x)) * (0 : ℝ) := by
-    apply intervalIntegral_piece_const (by linarith)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 1 / 4 := by
-      refine stepF_outer ?_ ?_
-      · intro h
-        obtain ⟨a, b⟩ := mem_Icc.mp h
-        linarith
-      · exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 0 := by
-      apply stepG_zero
-      intro h
-      obtain ⟨a, b⟩ := mem_Icc.mp h
-      linarith
-    change stepF t * stepG (x + t) = (0 : ℝ)
-    rw [hf, hg]
-    norm_num
+      ((1 - x) - (1 / 2)) * (1 / 4 * (3 / 4) : ℝ) :=
+    integral_FG_piece_const (by linarith)
+      (fun t hlo hhi => stepF_outer (fun h => by linarith [h.1, h.2]) ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_outer (fun h => by linarith [h.1, h.2]) ⟨by linarith, by linarith⟩)
+  have hp6 : (∫ t in (1 - x)..1, stepF t * stepG (x + t)) =
+      ((1 : ℝ) - (1 - x)) * (1 / 4 * 0 : ℝ) :=
+    integral_FG_piece_const (by linarith)
+      (fun t hlo hhi => stepF_outer (fun h => by linarith [h.1, h.2]) ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_zero (fun h => by linarith [h.1, h.2]))
   rw [overlap_eq_interval, hsplit, hp1, hp2, hp3, hp4, hp5, hp6]
   linarith
 
@@ -414,87 +353,30 @@ private theorem overlap_le_of_mem_Icc_half_one {x : ℝ} (hx0 : 1 / 2 ≤ x) (hx
       (FG_intervalIntegrable x (1 / 2) 1 (by norm_num))
     rw [← e1, ← e2, ← e3, ← e4]
   have hp1 : (∫ t in (-1 : ℝ)..(-1 / 2), stepF t * stepG (x + t)) =
-      ((-1 / 2) - (-1)) * (1 / 16 : ℝ) := by
-    apply intervalIntegral_piece_const (by norm_num)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 1 / 4 := by
-      refine stepF_outer ?_ ?_
-      · intro h
-        obtain ⟨a, b⟩ := mem_Icc.mp h
-        linarith
-      · exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 1 / 4 := by
-      apply stepG_middle
-      exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    change stepF t * stepG (x + t) = (1 / 16 : ℝ)
-    rw [hf, hg]
-    norm_num
+      ((-1 / 2) - (-1)) * (1 / 4 * (1 / 4) : ℝ) :=
+    integral_FG_piece_const (by norm_num)
+      (fun t hlo hhi => stepF_outer (fun h => by linarith [h.1, h.2]) ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_middle ⟨by linarith, by linarith⟩)
   have hp2 : (∫ t in (-1 / 2 : ℝ)..(1 / 2 - x), stepF t * stepG (x + t)) =
-      ((1 / 2 - x) - (-1 / 2)) * (3 / 16 : ℝ) := by
-    apply intervalIntegral_piece_const (by linarith)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 3 / 4 := by
-      apply stepF_middle
-      exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 1 / 4 := by
-      apply stepG_middle
-      exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    change stepF t * stepG (x + t) = (3 / 16 : ℝ)
-    rw [hf, hg]
-    norm_num
+      ((1 / 2 - x) - (-1 / 2)) * (3 / 4 * (1 / 4) : ℝ) :=
+    integral_FG_piece_const (by linarith)
+      (fun t hlo hhi => stepF_middle ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_middle ⟨by linarith, by linarith⟩)
   have hp3 : (∫ t in (1 / 2 - x)..(1 - x), stepF t * stepG (x + t)) =
-      ((1 - x) - (1 / 2 - x)) * (9 / 16 : ℝ) := by
-    apply intervalIntegral_piece_const (by linarith)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 3 / 4 := by
-      apply stepF_middle
-      exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 3 / 4 := by
-      refine stepG_outer ?_ ?_
-      · intro h
-        obtain ⟨a, b⟩ := mem_Icc.mp h
-        linarith
-      · exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    change stepF t * stepG (x + t) = (9 / 16 : ℝ)
-    rw [hf, hg]
-    norm_num
+      ((1 - x) - (1 / 2 - x)) * (3 / 4 * (3 / 4) : ℝ) :=
+    integral_FG_piece_const (by linarith)
+      (fun t hlo hhi => stepF_middle ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_outer (fun h => by linarith [h.1, h.2]) ⟨by linarith, by linarith⟩)
   have hp4 : (∫ t in (1 - x)..(1 / 2), stepF t * stepG (x + t)) =
-      ((1 / 2 : ℝ) - (1 - x)) * (0 : ℝ) := by
-    apply intervalIntegral_piece_const (by linarith)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 3 / 4 := by
-      apply stepF_middle
-      exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 0 := by
-      apply stepG_zero
-      intro h
-      obtain ⟨a, b⟩ := mem_Icc.mp h
-      linarith
-    change stepF t * stepG (x + t) = (0 : ℝ)
-    rw [hf, hg]
-    norm_num
-  have hp5 : (∫ t in (1 / 2 : ℝ)..1, stepF t * stepG (x + t)) = ((1 : ℝ) - (1 / 2)) * (0 : ℝ) := by
-    apply intervalIntegral_piece_const (by norm_num)
-    intro t ht
-    obtain ⟨hlo, hhi⟩ := mem_Ioo.mp ht
-    have hf : stepF t = 1 / 4 := by
-      refine stepF_outer ?_ ?_
-      · intro h
-        obtain ⟨a, b⟩ := mem_Icc.mp h
-        linarith
-      · exact mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hg : stepG (x + t) = 0 := by
-      apply stepG_zero
-      intro h
-      obtain ⟨a, b⟩ := mem_Icc.mp h
-      linarith
-    change stepF t * stepG (x + t) = (0 : ℝ)
-    rw [hf, hg]
-    norm_num
+      ((1 / 2 : ℝ) - (1 - x)) * (3 / 4 * 0 : ℝ) :=
+    integral_FG_piece_const (by linarith)
+      (fun t hlo hhi => stepF_middle ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_zero (fun h => by linarith [h.1, h.2]))
+  have hp5 : (∫ t in (1 / 2 : ℝ)..1, stepF t * stepG (x + t)) =
+      ((1 : ℝ) - (1 / 2)) * (1 / 4 * 0 : ℝ) :=
+    integral_FG_piece_const (by norm_num)
+      (fun t hlo hhi => stepF_outer (fun h => by linarith [h.1, h.2]) ⟨by linarith, by linarith⟩)
+      (fun t hlo hhi => stepG_zero (fun h => by linarith [h.1, h.2]))
   rw [overlap_eq_interval, hsplit, hp1, hp2, hp3, hp4, hp5]
   linarith
 
@@ -507,24 +389,13 @@ private theorem stepF_le_three_quarters (t : ℝ) : stepF t ≤ 3 / 4 := by
     · norm_num
 
 private theorem Gshift_intervalIntegrable (x a b : ℝ) (hab : a ≤ b) :
-    IntervalIntegrable (fun t => stepG (x + t)) volume a b := by
-  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
-  apply Measure.integrableOn_of_bounded (M := 1) measure_Ioc_lt_top.ne ?_ ?_
-  · exact (stepG_measurable.comp (measurable_id.const_add x)).aemeasurable.aestronglyMeasurable
-  · filter_upwards with t
-    have h := stepG_range (x + t)
-    rw [Real.norm_eq_abs, abs_of_nonneg h.1]
-    exact h.2
+    IntervalIntegrable (fun t => stepG (x + t)) volume a b :=
+  intervalIntegrable_of_mem_Icc_zero_one (stepG_measurable.comp (measurable_id.const_add x))
+    (fun t => stepG_range (x + t)) a b hab
 
 private theorem stepG_intervalIntegrable (a b : ℝ) (hab : a ≤ b) :
-    IntervalIntegrable stepG volume a b := by
-  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
-  apply Measure.integrableOn_of_bounded (M := 1) measure_Ioc_lt_top.ne ?_ ?_
-  · exact stepG_measurable.aemeasurable.aestronglyMeasurable
-  · filter_upwards with t
-    have h := stepG_range t
-    rw [Real.norm_eq_abs, abs_of_nonneg h.1]
-    exact h.2
+    IntervalIntegrable stepG volume a b :=
+  intervalIntegrable_of_mem_Icc_zero_one stepG_measurable stepG_range a b hab
 
 private theorem overlap_le_of_mem_Icc_one_two {x : ℝ} (hx0 : 1 ≤ x) (hx1 : x ≤ 2) :
     continuousOverlap stepF stepG x ≤ 5 / 12 := by

@@ -65,15 +65,12 @@ theorem exists_indepFun_backward_of_hasGaussianLaw (hX : HasGaussianLaw X P)
   have hY2 : MemLp Y 2 P := hφX.add hN2
   have hYeq : Y = (fun ω => φ * X ω) + N := rfl
   have hcovXN : cov[X, N; P] = 0 := hXN.covariance_eq_zero hX2 hN2
-  have hcovNX : cov[N, X; P] = 0 := by rw [covariance_comm, hcovXN]
   have hcovXY : cov[X, Y; P] = φ * Var[X; P] := by
     rw [hYeq, covariance_add_right hX2 hφX hN2, covariance_const_mul_right, hcovXN,
       covariance_self hX2.aemeasurable, add_zero]
   have hcovYY : cov[Y, Y; P] = φ ^ 2 * Var[X; P] + Var[N; P] := by
-    rw [hYeq, covariance_add_left hφX hN2 (hφX.add hN2), covariance_add_right hφX hφX hN2,
-      covariance_add_right hN2 hφX hN2, covariance_const_mul_left, covariance_const_mul_right,
-      covariance_const_mul_right, covariance_const_mul_left, hcovXN, hcovNX,
-      covariance_self hX2.aemeasurable, covariance_self hN2.aemeasurable]
+    rw [covariance_self hY2.aemeasurable, hYeq, variance_add hφX hN2, covariance_const_mul_left,
+      hcovXN, variance_const_mul]
     ring
   set ψ : ℝ := cov[X, Y; P] / cov[Y, Y; P]
   refine ⟨ψ, ?_⟩

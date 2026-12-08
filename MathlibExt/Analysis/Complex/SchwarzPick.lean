@@ -50,14 +50,8 @@ private lemma schwarzPick_mobius_lt_one {p q : ℂ} (hp : ‖p‖ < 1) (hq : ‖
   have hden : 1 - star q * p ≠ 0 := schwarzPick_denom_ne_zero hp hq
   rw [norm_div, div_lt_one (norm_pos_iff.mpr hden)]
   have hkey := schwarzPick_normSq_key p q
-  have hp2 : Complex.normSq p < 1 := by
-    rw [Complex.normSq_eq_norm_sq]
-    calc ‖p‖ ^ 2 < 1 ^ 2 := pow_lt_pow_left₀ hp (norm_nonneg _) two_ne_zero
-      _ = 1 := one_pow 2
-  have hq2 : Complex.normSq q < 1 := by
-    rw [Complex.normSq_eq_norm_sq]
-    calc ‖q‖ ^ 2 < 1 ^ 2 := pow_lt_pow_left₀ hq (norm_nonneg _) two_ne_zero
-      _ = 1 := one_pow 2
+  have hp2 : Complex.normSq p < 1 := by rwa [← not_le, Complex.one_le_normSq_iff, not_le]
+  have hq2 : Complex.normSq q < 1 := by rwa [← not_le, Complex.one_le_normSq_iff, not_le]
   have hpos : 0 < (1 - Complex.normSq p) * (1 - Complex.normSq q) := by
     apply mul_pos <;> linarith [Complex.normSq_nonneg p, Complex.normSq_nonneg q]
   have hsq : Complex.normSq (p - q) < Complex.normSq (1 - star q * p) := by linarith
@@ -107,30 +101,23 @@ theorem schwarzPick
   have hzn : ‖z‖ < 1 := mem_ball_zero_iff.mp hz
   have hwn : ‖w‖ < 1 := mem_ball_zero_iff.mp hw
   have han : ‖f w‖ < 1 := mem_ball_zero_iff.mp (hf_maps hw)
-  set ψ : ℂ → ℂ := fun u => (u + w) / (1 + star w * u) with hψdef
-  have hψden : ∀ u ∈ Metric.ball (0 : ℂ) 1, 1 + star w * u ≠ 0 := by
-    intro u hu
-    have hun : ‖u‖ < 1 := mem_ball_zero_iff.mp hu
-    have hneg : ‖-w‖ < 1 := by simpa using hwn
-    have h := schwarzPick_denom_ne_zero (p := u) (q := -w) hun hneg
-    simpa [star_neg, sub_neg_eq_add] using h
+  have hneg : ‖-w‖ < 1 := by simpa using hwn
+  -- `ψ u = (u + w) / (1 + conj w * u)`, written as the M\"obius map at `-w`.
+  set ψ : ℂ → ℂ := fun u => (u - -w) / (1 - star (-w) * u) with hψdef
+  have hψden : ∀ u ∈ Metric.ball (0 : ℂ) 1, 1 - star (-w) * u ≠ 0 := fun u hu =>
+    schwarzPick_denom_ne_zero (mem_ball_zero_iff.mp hu) hneg
   have hψdiff : DifferentiableOn ℂ ψ (Metric.ball (0 : ℂ) 1) := by
-    have hnum : DifferentiableOn ℂ (fun u : ℂ => u + w) (Metric.ball (0 : ℂ) 1) := by
+    have hnum : DifferentiableOn ℂ (fun u : ℂ => u - -w) (Metric.ball (0 : ℂ) 1) := by
       fun_prop
-    have hden : DifferentiableOn ℂ (fun u : ℂ => 1 + star w * u) (Metric.ball (0 : ℂ) 1) := by
+    have hden : DifferentiableOn ℂ (fun u : ℂ => 1 - star (-w) * u) (Metric.ball (0 : ℂ) 1) := by
       fun_prop
     have h := hnum.div hden hψden
     rw [hψdef]
     exact h
-  have hψmaps : Set.MapsTo ψ (Metric.ball (0 : ℂ) 1) (Metric.ball (0 : ℂ) 1) := by
-    intro u hu
-    have hun : ‖u‖ < 1 := mem_ball_zero_iff.mp hu
-    have hneg : ‖-w‖ < 1 := by simpa using hwn
-    have h := schwarzPick_mobius_lt_one (p := u) (q := -w) hun hneg
-    have heq : ψ u = (u - -w) / (1 - star (-w) * u) := by
-      simp [hψdef, star_neg, sub_neg_eq_add]
-    rw [heq, mem_ball_zero_iff]
-    exact h
+  have hψmaps : Set.MapsTo ψ (Metric.ball (0 : ℂ) 1) (Metric.ball (0 : ℂ) 1) := fun u hu =>
+    mem_ball_zero_iff.mpr (schwarzPick_mobius_lt_one (mem_ball_zero_iff.mp hu) hneg)
+  have hfψ : ∀ u ∈ Metric.ball (0 : ℂ) 1, ‖f (ψ u)‖ < 1 := fun u hu =>
+    mem_ball_zero_iff.mp (hf_maps (hψmaps hu))
   set g : ℂ → ℂ := fun u => (f (ψ u) - f w) / (1 - star (f w) * f (ψ u)) with hgdef
   have hcomp : DifferentiableOn ℂ (fun u => f (ψ u)) (Metric.ball (0 : ℂ) 1) := by
     have h := hf_diff.comp hψdiff hψmaps
@@ -143,20 +130,14 @@ theorem schwarzPick
     exact (differentiableOn_const _).sub h1
   have hgden_ne : ∀ u ∈ Metric.ball (0 : ℂ) 1, 1 - star (f w) * f (ψ u) ≠ 0 := by
     intro u hu
-    have h1 : ψ u ∈ Metric.ball (0 : ℂ) 1 := hψmaps hu
-    have h2 : f (ψ u) ∈ Metric.ball (0 : ℂ) 1 := hf_maps h1
-    have hfn : ‖f (ψ u)‖ < 1 := mem_ball_zero_iff.mp h2
-    exact schwarzPick_denom_ne_zero hfn han
+    exact schwarzPick_denom_ne_zero (hfψ u hu) han
   have hgdiff : DifferentiableOn ℂ g (Metric.ball (0 : ℂ) 1) := by
     have h := hgnum.div hgden hgden_ne
     rw [hgdef]
     exact h
   have hgmaps : Set.MapsTo g (Metric.ball (0 : ℂ) 1) (Metric.closedBall (0 : ℂ) 1) := by
     intro u hu
-    have h1 : ψ u ∈ Metric.ball (0 : ℂ) 1 := hψmaps hu
-    have h2 : f (ψ u) ∈ Metric.ball (0 : ℂ) 1 := hf_maps h1
-    have hfn : ‖f (ψ u)‖ < 1 := mem_ball_zero_iff.mp h2
-    have h := schwarzPick_mobius_lt_one (p := f (ψ u)) (q := f w) hfn han
+    have h := schwarzPick_mobius_lt_one (p := f (ψ u)) (q := f w) (hfψ u hu) han
     have heq : g u = (f (ψ u) - f w) / (1 - star (f w) * f (ψ u)) := by
       simp [hgdef]
     rw [heq, mem_closedBall_zero_iff]
@@ -170,8 +151,7 @@ theorem schwarzPick
   have hUn : ‖(z - w) / (1 - star w * z)‖ < 1 := mem_ball_zero_iff.mp hUmem
   have hSch := Complex.norm_le_norm_of_mapsTo_ball hgdiff hgmaps hgzero hUn
   have hψU : ψ ((z - w) / (1 - star w * z)) = z := by
-    simp only [hψdef]
-    exact schwarzPick_psi_phi hzn hwn
+    simpa [hψdef] using schwarzPick_psi_phi hzn hwn
   have hgU : g ((z - w) / (1 - star w * z)) = (f z - f w) / (1 - star (f w) * f z) := by
     have hgg : g ((z - w) / (1 - star w * z))
         = (f (ψ ((z - w) / (1 - star w * z))) - f w) /

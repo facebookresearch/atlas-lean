@@ -27,10 +27,10 @@ namespace MathlibExt.GroupTheory.SameSpectrumIncomparableGroupsKourovka16Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.106 (W. J.
-Shi). UnsolvedMath record UM-00701297 (`KOU-16.106`), dataset ulamai/UnsolvedMath v1.8.0.
+Shi). UnsolvedMath record UM-00701297 (`KOU-16.106`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-`h(Γ) < ∞` is stated as a bound on the orders of the finite groups with spectrum `Γ`, which is
-equivalent since there are finitely many groups of each order. A quotient of a normal subgroup of
+`h(Γ) < ∞` is stated as a bound on the orders of the finite groups with spectrum `Γ`. A quotient of
+a normal subgroup of
 `B` is the image of some `N ⊴ B` under a surjective homomorphism.
 -/
 
@@ -54,8 +54,7 @@ with spectrum $\pi_e(G_1)$ has order at most some fixed bound $B$, and such that
 $G_2$ is isomorphic to a subgroup or to a quotient of a normal subgroup of the other.
 
 This is Kourovka Notebook Problem 16.106 (W. J. Shi), which asks for $h(\pi_e(G_1)) < \infty$,
-where $h(\Gamma)$ is the number of finite groups with spectrum $\Gamma$ up to isomorphism; the
-bound on orders is equivalent, since there are finitely many groups of each order. -/
+where $h(\Gamma)$ is the number of finite groups with spectrum $\Gamma$ up to isomorphism. -/
 def sameSpectrumIncomparableGroups : Prop :=
   ∃ (G₁ G₂ : Type) (_ : Group G₁) (_ : Group G₂) (_ : Finite G₁) (_ : Finite G₂),
     elementOrders G₁ = elementOrders G₂ ∧
@@ -74,8 +73,7 @@ def sameSpectrumIncomparableGroups : Prop :=
 - $G_1$ is not isomorphic to a subgroup of $G_2$ or to a quotient of a normal subgroup of $G_2$,
   and $G_2$ is not isomorphic to a subgroup of $G_1$ or to a quotient of a normal subgroup of $G_1$.
 
-The bound on orders says that only finitely many finite groups have spectrum $\pi_e(G_1)$, up to
-isomorphism. The Kourovka Archive gives the example $G_1 = L_{15}(2^{60}).3$ and
+The Kourovka Archive gives the example $G_1 = L_{15}(2^{60}).3$ and
 $G_2 = L_{15}(2^{60}).5$ (Grechkoseeva).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.),

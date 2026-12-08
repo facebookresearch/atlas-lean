@@ -158,26 +158,22 @@ private theorem d_smooth_path_not {p s : ℕ}
     (MetaMathlibExt.coconutSmoothPath i x).1 (.inl j) = x.1 (.inl (i.succAbove j)) := by
   simp [MetaMathlibExt.coconutSmoothPath, h]
 
+/-- After smoothing at the path vertex `i`, the level sum of `r` at level `j + 1` (the level of the
+path vertex `j : Fin p`) equals the old level sum at level `(i.succAbove j) + 1`, the level of the
+same vertex before renumbering. -/
+private theorem levelSum_smooth_path {p s : ℕ}
+    {x : (Fin (p + 1) ⊕ Fin s → ℕ) × (Fin (p + 1) ⊕ Fin s → ℕ)} {i : Fin (p + 1)} (j : Fin p) :
+    levelSum (MetaMathlibExt.coconutSmoothPath i x).2 (j.val + 1) =
+      levelSum x.2 ((i.succAbove j).val + 1) := by
+  rw [levelSum_path, r_smooth_path, levelSum_path]
+
 private theorem levels_left {p s : ℕ} {x : (Fin (p + 1) ⊕ Fin s → ℕ) × (Fin (p + 1) ⊕ Fin s → ℕ)}
     {i : Fin (p + 1)} (hi : i.val < p) {k : ℕ} (hk : k ≤ i.val) :
     levelSum (MetaMathlibExt.coconutSmoothPath i x).2 k = levelSum x.2 k := by
   by_cases hz : k = 0
   · simp [hz, levelSum_zero]
-  · have hkp : k - 1 < p := by omega
-    have hkp1 : k - 1 < p + 1 := by omega
-    let j : Fin p := ⟨k - 1, hkp⟩
-    let jold : Fin (p + 1) := ⟨k - 1, hkp1⟩
-    have hj : j.val + 1 = k := by simp [j]; omega
-    have hjold : jold.val + 1 = k := by simp [jold]; omega
-    have hlt : j.val < i.val := by simp [j]; omega
-    have hsucc : i.succAbove j = jold := by
-      apply Fin.ext
-      rw [succAbove_val_lt hlt]
-    calc levelSum (MetaMathlibExt.coconutSmoothPath i x).2 k
-        = (MetaMathlibExt.coconutSmoothPath i x).2 (.inl j) := hj ▸ levelSum_path _ _
-      _ = x.2 (.inl (i.succAbove j)) := r_smooth_path
-      _ = x.2 (.inl jold) := by rw [hsucc]
-      _ = levelSum x.2 k := (hjold ▸ (levelSum_path _ _).symm)
+  · obtain ⟨j, rfl⟩ : ∃ j : Fin p, j.val + 1 = k := ⟨⟨k - 1, by omega⟩, by simp; omega⟩
+    rw [levelSum_smooth_path, succAbove_val_lt (by omega : j.val < i.val)]
 
 private theorem levels_right {p s : ℕ} {x : (Fin (p + 1) ⊕ Fin s → ℕ) × (Fin (p + 1) ⊕ Fin s → ℕ)}
     {i : Fin (p + 1)} {k : ℕ} (hk : i.val < k) (hk' : k ≤ p + 1) :
@@ -188,23 +184,8 @@ private theorem levels_right {p s : ℕ} {x : (Fin (p + 1) ⊕ Fin s → ℕ) ×
     apply Finset.sum_congr rfl
     intro l _
     rfl
-  · have hkp : k - 1 < p := by omega
-    have hkp1 : k < p + 1 := by omega
-    let j : Fin p := ⟨k - 1, hkp⟩
-    let jold : Fin (p + 1) := ⟨k, hkp1⟩
-    have hj : j.val + 1 = k := by simp [j]; omega
-    have hjold : jold.val + 1 = k + 1 := by simp [jold]
-    have hle : i.val ≤ j.val := by simp [j]; omega
-    have hsucc : i.succAbove j = jold := by
-      apply Fin.ext
-      rw [succAbove_val_le hle]
-      simp [j, jold]
-      omega
-    calc levelSum (MetaMathlibExt.coconutSmoothPath i x).2 k
-        = (MetaMathlibExt.coconutSmoothPath i x).2 (.inl j) := hj ▸ levelSum_path _ _
-      _ = x.2 (.inl (i.succAbove j)) := r_smooth_path
-      _ = x.2 (.inl jold) := by rw [hsucc]
-      _ = levelSum x.2 (k + 1) := (hjold ▸ (levelSum_path _ _).symm)
+  · obtain ⟨j, rfl⟩ : ∃ j : Fin p, j.val + 1 = k := ⟨⟨k - 1, by omega⟩, by simp; omega⟩
+    rw [levelSum_smooth_path, succAbove_val_le (by omega : i.val ≤ j.val)]
 
 private theorem levelSum_path_pos {p s : ℕ} {r : Fin p ⊕ Fin s → ℕ}
     (hr : ∀ v, 0 < r v) (j : Fin p) : 0 < levelSum r (j.val + 1) := by
@@ -239,10 +220,7 @@ private theorem d_ge_two_pred {p s : ℕ} {x : (Fin (p + 1) ⊕ Fin s → ℕ) �
     (hi : i.val < p) (hd : x.1 (.inl i) = 1) {k : Fin (p + 1)} (hk : k.val + 1 = i.val) :
     2 ≤ x.1 (.inl k) := by
   have heq := old_path_eq hx k
-  have hrk : x.2 (.inl k) = levelSum x.2 i.val := by
-    have h : k.val + 1 = i.val := hk
-    calc x.2 (.inl k) = levelSum x.2 (k.val + 1) := (levelSum_path _ _).symm
-      _ = levelSum x.2 i.val := by rw [h]
+  have hrk : x.2 (.inl k) = levelSum x.2 i.val := by rw [← hk, levelSum_path]
   have hi_eq := old_path_eq hx i
   rw [hd, one_mul] at hi_eq
   have hri : levelSum x.2 (i.val + 1) = x.2 (.inl i) := levelSum_path _ _
@@ -252,12 +230,8 @@ private theorem d_ge_two_pred {p s : ℕ} {x : (Fin (p + 1) ⊕ Fin s → ℕ) �
     have h := levelSum_path_pos hx.2.1 (⟨i.val + 1, hlt⟩ : Fin (p + 1))
     simpa using h
   rw [hmid, hri] at heq
-  have hgt : x.2 (.inl k) < x.1 (.inl k) * x.2 (.inl k) := by omega
-  by_contra hcon
-  have hd1 : x.1 (.inl k) ≤ 1 := by omega
-  have hle := Nat.mul_le_mul_right (x.2 (.inl k)) hd1
-  rw [one_mul] at hle
-  omega
+  have hgt : 1 * x.2 (.inl k) < x.1 (.inl k) * x.2 (.inl k) := by omega
+  exact Nat.lt_of_mul_lt_mul_right hgt
 
 private theorem d_ge_two_succ {p s : ℕ} (hs : 1 ≤ s)
     {x : (Fin (p + 1) ⊕ Fin s → ℕ) × (Fin (p + 1) ⊕ Fin s → ℕ)}
@@ -265,9 +239,7 @@ private theorem d_ge_two_succ {p s : ℕ} (hs : 1 ≤ s)
     (hi : i.val < p) (hd : x.1 (.inl i) = 1) {k : Fin (p + 1)} (hk : k.val = i.val + 1) :
     2 ≤ x.1 (.inl k) := by
   have heq := old_path_eq hx k
-  have hrk : x.2 (.inl k) = levelSum x.2 (i.val + 2) := by
-    calc x.2 (.inl k) = levelSum x.2 (k.val + 1) := (levelSum_path _ _).symm
-      _ = levelSum x.2 (i.val + 2) := by rw [hk]
+  have hrk : x.2 (.inl k) = levelSum x.2 (i.val + 2) := by rw [← levelSum_path x.2 k, hk]
   have hi_eq := old_path_eq hx i
   rw [hd, one_mul] at hi_eq
   have hri : levelSum x.2 (i.val + 1) = x.2 (.inl i) := levelSum_path _ _
@@ -290,13 +262,9 @@ private theorem d_ge_two_succ {p s : ℕ} (hs : 1 ≤ s)
       exact h
   have hkv2 : k.val + 2 = i.val + 3 := by omega
   rw [hkv2, hk, hri] at heq
-  have hgt : x.2 (.inl k) < x.1 (.inl k) * x.2 (.inl k) := by
+  have hgt : 1 * x.2 (.inl k) < x.1 (.inl k) * x.2 (.inl k) := by
     rcases hpos with h | h <;> omega
-  by_contra hcon
-  have hd1 : x.1 (.inl k) ≤ 1 := by omega
-  have hle := Nat.mul_le_mul_right (x.2 (.inl k)) hd1
-  rw [one_mul] at hle
-  omega
+  exact Nat.lt_of_mul_lt_mul_right hgt
 
 private theorem r_at_i {p s : ℕ} {x : (Fin (p + 1) ⊕ Fin s → ℕ) × (Fin (p + 1) ⊕ Fin s → ℕ)}
     (hx : IsArithmeticalStructure (coconutTree (p + 1) s) x.1 x.2) {i : Fin (p + 1)}
@@ -365,10 +333,7 @@ public theorem IsArithmeticalStructure.coconutSmoothPath {p s : ℕ} (hs : 1 ≤
         rw [hri] at heq
         have hi_eq := r_at_i hx hd
         have hrk : x.2 (.inl (i.succAbove j)) = levelSum x.2 i.val := by
-          have h : (i.succAbove j).val + 1 = i.val := hkv
-          calc x.2 (.inl (i.succAbove j))
-              = levelSum x.2 ((i.succAbove j).val + 1) := (levelSum_path _ _).symm
-            _ = levelSum x.2 i.val := by rw [h]
+          rw [← hkv, levelSum_path]
         have hL1 : levelSum (MetaMathlibExt.coconutSmoothPath i x).2 j.val = levelSum x.2 j.val :=
           levels_left hi (by omega)
         have hL2 : levelSum (MetaMathlibExt.coconutSmoothPath i x).2 (j.val + 2) =
@@ -390,9 +355,7 @@ public theorem IsArithmeticalStructure.coconutSmoothPath {p s : ℕ} (hs : 1 ≤
           rw [hri] at heq
           have hi_eq := r_at_i hx hd
           have hrk : x.2 (.inl (i.succAbove j)) = levelSum x.2 (i.val + 2) := by
-            calc x.2 (.inl (i.succAbove j))
-                = levelSum x.2 ((i.succAbove j).val + 1) := (levelSum_path _ _).symm
-              _ = levelSum x.2 (i.val + 2) := by rw [hkv]
+            rw [← levelSum_path x.2 (i.succAbove j), hkv]
           have hL1 : levelSum (MetaMathlibExt.coconutSmoothPath i x).2 j.val =
               levelSum x.2 i.val := by
             rw [hsucc]

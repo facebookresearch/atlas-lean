@@ -1,5 +1,13 @@
 # Kronecker symbol and quadratic characters
 
+- [The Jacobi symbol `(a / 4|a| - 1)`](four-mul-nat-abs-sub-one-right.md)
+- [The Jacobi symbol `(a/·)` as a Dirichlet character modulo `4|a|`](jacobi-char.md)
+- [The values of `jacobiChar a` at odd numbers](jacobi-char-nat-cast.md)
+- [Values at odd primes](jacobi-char-odd-prime.md)
+- [The value of `jacobiChar a` at `-1`](jacobi-char-neg-one.md)
+- [`jacobiChar a` is even for `0 < a`:](jacobi-char-even-of-pos.md)
+- [`jacobiChar a` is odd for `a < 0`:](jacobi-char-odd-of-neg.md)
+- [`jacobiChar a` is quadratic:](jacobi-char-is-quadratic.md)
 - [Fundamental discriminant](is-fundamental-discriminant.md)
 - [Kronecker symbol at two](kronecker-at-two.md)
 - [Kronecker symbol at a prime](kronecker-at-prime.md)

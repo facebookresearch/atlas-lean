@@ -18,11 +18,9 @@ center", Algorithms - ESA 2002, LNCS 2461 (2002), 54-63, doi:10.1007/3-540-45749
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
-public import WantedExt.Complexity.NPComplete.GeometricTravelingSalesmanWanted
+public import CSLibExt.Complexity.NPComplete.CoveringPointsByLinesDefs
 
 @[expose] public section
 
@@ -45,7 +43,7 @@ decide whether a set of points in the plane can be covered by `k` lines".
 
 The points are listed explicitly, each as a pair of integer coordinates, each integer a pair
 `(p, q)` of naturals standing for `p - q`, decoded by `GeometricTravelingSalesman.point` (reused
-from `GeometricTravelingSalesmanWanted`). `P` is a set, so the decoded points are distinct. A
+from `GeometricTravelingSalesmanDefs`). `P` is a set, so the decoded points are distinct. A
 point `(x, y)` is placed in the real plane `ℝ × ℝ`; a straight line is Mathlib's
 `line[ℝ, a, b]` (the affine span of two distinct points `a ≠ b`). A family of `K` lines may
 repeat a line, so "at most `K` lines" is a family indexed by `Fin K`. A bound `K ≥ |P|` makes
@@ -55,42 +53,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the points, each a pair of integer coordinates in positive/negative-part
-form, and the bound `K`. -/
-abbrev CoveringPointsByLinesInstance := List ((ℕ × ℕ) × (ℕ × ℕ)) × ℕ
+/-- **COVERING POINTS BY LINES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted coveringPointsByLines_mem_NP :
+    coveringPointsByLinesDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: the points are distinct, and `K` is positive. -/
-def WellFormed (i : CoveringPointsByLinesInstance) : Prop :=
-  (i.1.map point).Nodup ∧ 0 < i.2
+/-- **SAT reduces to COVERING POINTS BY LINES.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- There are `K` straight lines, each through two distinct points of `ℝ × ℝ`, such that every
-point of `P` lies on one of them. -/
-def CoveringPointsByLinesFeasible (i : CoveringPointsByLinesInstance) : Prop :=
-  ∃ L : Fin i.2 → (ℝ × ℝ) × (ℝ × ℝ), (∀ j, (L j).1 ≠ (L j).2) ∧
-    ∀ q ∈ i.1, ∃ j, ((point q).map Int.cast Int.cast : ℝ × ℝ) ∈ line[ℝ, (L j).1, (L j).2]
-
-open Classical in
-/-- COVERING POINTS BY LINES as a decision problem over bitstrings. -/
-noncomputable def coveringPointsByLinesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CoveringPointsByLinesInstance) x with
-  | some i => decide (WellFormed i ∧ CoveringPointsByLinesFeasible i)
-  | none => false
-
-/-- **COVERING POINTS BY LINES is NP-complete.** Source: Megiddo and Tamir (1982); recorded in
-Agarwal, Procopiuc and Varadarajan (2002). -/
-public theorem_wanted coveringPointsByLines_npComplete :
-    coveringPointsByLinesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L coveringPointsByLinesDec
+For the underlying NP-hardness result: Megiddo and Tamir (1982); recorded in Agarwal, Procopiuc
+and Varadarajan (2002). -/
+public theorem_wanted satDec_polyManyOneRed_coveringPointsByLines :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec coveringPointsByLinesDec
 
 end MetaMathlibExt.Complexity.NPComplete.CoveringPointsByLines

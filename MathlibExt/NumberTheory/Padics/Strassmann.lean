@@ -23,6 +23,16 @@ the closed unit ball.
 
 namespace Padic
 
+/-- Let `p` be prime and let `b F : ℕ → ℚ_[p]`. If `b` tends to zero along the cofinite filter
+and `‖F n‖ ≤ ‖b (n + t)‖` for every `n`, then `F` tends to zero along the cofinite filter. -/
+private theorem tendsto_of_norm_le_shift (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
+    (hb : Filter.Tendsto b Filter.cofinite (nhds 0)) (F : ℕ → ℚ_[p]) (t : ℕ)
+    (hF : ∀ n, ‖F n‖ ≤ ‖b (n + t)‖) : Filter.Tendsto F Filter.cofinite (nhds 0) := by
+  rw [Nat.cofinite_eq_atTop] at hb ⊢
+  have hbt : Filter.Tendsto (fun n => b (n + t)) Filter.atTop (nhds 0) :=
+    (Filter.tendsto_add_atTop_iff_nat t).mpr hb
+  exact squeeze_zero_norm hF (tendsto_zero_iff_norm_tendsto_zero.mp hbt)
+
 /-- Factoring out a zero of a convergent power series over `ℚ_[p]`. -/
 private theorem strassmann_factor (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
     (hb : Filter.Tendsto b Filter.cofinite (nhds 0))
@@ -59,38 +69,6 @@ private theorem strassmann_factor (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
         _ = ‖b m‖ := by ring
     · rw [hGval, ite_eq_right h, norm_zero]
       exact norm_nonneg _
-  have hdom : ∀ F : ℕ → ℚ_[p], ∀ t : ℕ, (∀ n, ‖F n‖ ≤ ‖b (n + t)‖) →
-      Filter.Tendsto F Filter.cofinite (nhds 0) := by
-    intro F t hF
-    rw [Filter.tendsto_def]
-    intro s hs
-    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hs
-    have hbε : ∀ᶠ m in Filter.cofinite, dist (b m) 0 < ε := by
-      have hmem : Metric.ball (0 : ℚ_[p]) ε ∈ nhds (0 : ℚ_[p]) :=
-        Metric.ball_mem_nhds _ hε
-      have h2 := hb hmem
-      filter_upwards [h2] with m hm
-      have hm' : b m ∈ Metric.ball (0 : ℚ_[p]) ε := hm
-      exact Metric.mem_ball.mp hm'
-    have hfin : {m | ¬ dist (b m) 0 < ε}.Finite :=
-      Filter.eventually_cofinite.mp hbε
-    have hinj : Function.Injective (fun n => n + t) := fun a c h =>
-      Nat.add_right_cancel h
-    have hpre : ((fun n => n + t) ⁻¹' {m | ¬ dist (b m) 0 < ε}).Finite :=
-      Set.Finite.preimage (Set.injOn_of_injective hinj) hfin
-    have hsub : {n | ¬ F n ∈ s}
-        ⊆ (fun n => n + t) ⁻¹' {m | ¬ dist (b m) 0 < ε} := by
-      intro n hn
-      have hn' : ¬ F n ∈ s := hn
-      intro hcon
-      apply hn'
-      apply hball
-      rw [Metric.mem_ball]
-      calc dist (F n) 0 = ‖F n‖ := dist_zero_right _
-        _ ≤ ‖b (n + t)‖ := hF n
-        _ = dist (b (n + t)) 0 := (dist_zero_right _).symm
-        _ < ε := hcon
-    exact Filter.eventually_cofinite.mpr (Set.Finite.subset hpre hsub)
   have hG0 : Filter.Tendsto G Filter.cofinite (nhds 0) := by
     rw [Filter.tendsto_def]
     intro s hs
@@ -151,13 +129,13 @@ private theorem strassmann_factor (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
   have hcol : ∀ i, Summable (fun m => G (m, i)) := by
     intro i
     apply NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero
-    apply hdom _ 0
+    apply tendsto_of_norm_le_shift p b hb _ 0
     intro n
     exact hGbound (n, i)
   have hsum : ∀ z : ℚ_[p], ‖z‖ ≤ 1 → Summable (fun m => b m * z ^ m) := by
     intro z hz
     apply NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero
-    apply hdom _ 0
+    apply tendsto_of_norm_le_shift p b hb _ 0
     intro n
     calc ‖b n * z ^ n‖ = ‖b n‖ * ‖z ^ n‖ := norm_mul _ _
       _ ≤ ‖b n‖ * 1 := by
@@ -168,7 +146,7 @@ private theorem strassmann_factor (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
   have hsumk : ∀ i, Summable (fun k => b (k + (i + 1)) * α ^ k) := by
     intro i
     apply NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero
-    apply hdom _ (i + 1)
+    apply tendsto_of_norm_le_shift p b hb _ (i + 1)
     intro k
     calc ‖b (k + (i + 1)) * α ^ k‖ = ‖b (k + (i + 1))‖ * ‖α ^ k‖ := norm_mul _ _
       _ ≤ ‖b (k + (i + 1))‖ * 1 := by
@@ -181,7 +159,7 @@ private theorem strassmann_factor (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
     exact IsUltrametricDist.norm_tsum_le_of_forall_le (fun i => hGbound (m, i))
   have hSsum : Summable (fun m => ∑' i, G (m, i)) := by
     apply NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero
-    apply hdom _ 0
+    apply tendsto_of_norm_le_shift p b hb _ 0
     intro n
     exact hSbound n
   have hrow_eq : ∀ m, (∑' i, G (m, i))
@@ -330,6 +308,27 @@ private theorem strassmann_gap (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p]) (N
         Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr ⟨m, hmT, rfl⟩))
       exact Finset.le_max' U _ hUmem
 
+/-- Let `p` be prime, `c : ℕ → ℚ_[p]`, `z : ℚ_[p]` and `C : ℝ`. If `‖z‖ ≤ 1`, `c` tends to zero
+along the cofinite filter, and `‖c m‖ ≤ C < ‖c k‖` for every `m > k`, then the shifted power
+series `∑' m, c (m + k) * z ^ m` has norm `‖c k‖`. -/
+private theorem norm_tsum_shift_eq_of_dominant (p : ℕ) [Fact p.Prime] (c : ℕ → ℚ_[p])
+    (hc : Filter.Tendsto c Filter.cofinite (nhds 0)) (z : ℚ_[p]) (hz : ‖z‖ ≤ 1) (k : ℕ)
+    (C : ℝ) (hC : C < ‖c k‖) (hCb : ∀ m > k, ‖c m‖ ≤ C) :
+    ‖∑' m, c (m + k) * z ^ m‖ = ‖c k‖ := by
+  have hterm : ∀ m, ‖c (m + k) * z ^ m‖ ≤ ‖c (m + k)‖ := fun m => by
+    rw [norm_mul, norm_pow]
+    exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hz)
+  have hsum : Summable (fun m => c (m + k) * z ^ m) :=
+    NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero
+      (tendsto_of_norm_le_shift p c hc _ k hterm)
+  have htail : ‖∑' m, c (m + 1 + k) * z ^ (m + 1)‖ < ‖c k‖ := by
+    refine lt_of_le_of_lt ?_ hC
+    apply IsUltrametricDist.norm_tsum_le_of_forall_le
+    intro m
+    exact (hterm (m + 1)).trans (hCb _ (by omega))
+  rw [hsum.tsum_eq_zero_add, zero_add, pow_zero, mul_one,
+    IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm htail.ne', max_eq_left htail.le]
+
 @[expose] public section
 
 /-- **Strassmann's theorem.** Let $p$ be a prime and let $(b_m)_{m \ge 0}$ be a sequence in
@@ -350,57 +349,12 @@ public theorem strassmann (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
     | zero =>
       intro c hc hc0 hle hlt
       obtain ⟨C, hClt, hCbound⟩ := strassmann_gap p c 0 hc hlt
-      have hC0 : 0 ≤ C := le_trans (norm_nonneg _) (hCbound 1 one_pos)
       have hno : ∀ y : ℚ_[p], ‖y‖ ≤ 1 → ∑' m, c m * y ^ m ≠ 0 := by
-        intro y hy
-        obtain ⟨hfac, hcb, -⟩ := strassmann_factor p c hc 0 y
-          (by rw [norm_zero]; exact zero_le_one) hy
-        have h0sum : (∑' m, c m * (0 : ℚ_[p]) ^ m) = c 0 := by
-          have hsupp : ∀ m ∉ ({0} : Finset ℕ), c m * (0 : ℚ_[p]) ^ m = 0 := by
-            intro m hm
-            rw [Finset.mem_singleton] at hm
-            rw [zero_pow hm, mul_zero]
-          rw [tsum_eq_sum hsupp, Finset.sum_singleton, pow_zero, mul_one]
-        have hTbound :
-            ‖∑' i, (∑' m, c (m + (i + 1)) * (0 : ℚ_[p]) ^ m) * y ^ i‖ ≤ C := by
-          apply IsUltrametricDist.norm_tsum_le_of_forall_le
-          intro i
-          have hci : ‖∑' m, c (m + (i + 1)) * (0 : ℚ_[p]) ^ m‖ ≤ C :=
-            hcb i C (fun m _ => hCbound m (by omega))
-          have hyi : ‖y ^ i‖ ≤ 1 := by
-            rw [norm_pow]
-            exact pow_le_one₀ (norm_nonneg _) hy
-          calc ‖(∑' m, c (m + (i + 1)) * (0 : ℚ_[p]) ^ m) * y ^ i‖
-              = ‖∑' m, c (m + (i + 1)) * (0 : ℚ_[p]) ^ m‖ * ‖y ^ i‖ :=
-                norm_mul _ _
-            _ ≤ C * 1 := mul_le_mul hci hyi (norm_nonneg _) hC0
-            _ = C := by ring
-        rw [h0sum] at hfac
-        have htail :
-            ‖(y - 0) * (∑' i, (∑' m, c (m + (i + 1)) * (0 : ℚ_[p]) ^ m) * y ^ i)‖
-              < ‖c 0‖ := by
-          calc ‖(y - 0) * (∑' i, (∑' m, c (m + (i + 1)) * (0 : ℚ_[p]) ^ m) * y ^ i)‖
-              = ‖y - 0‖ * ‖∑' i, (∑' m, c (m + (i + 1)) * (0 : ℚ_[p]) ^ m) * y ^ i‖ :=
-                norm_mul _ _
-            _ ≤ 1 * C := by
-                refine mul_le_mul ?_ hTbound (norm_nonneg _) zero_le_one
-                rw [sub_zero]
-                exact hy
-            _ = C := by ring
-            _ < ‖c 0‖ := hClt
-        have hA : (∑' m, c m * y ^ m)
-            = c 0 + (y - 0) * (∑' i, (∑' m, c (m + (i + 1)) * (0 : ℚ_[p]) ^ m) * y ^ i) := by
-          linear_combination hfac
-        rw [hA]
-        intro hcon
-        have h1 : ‖c 0 + (y - 0) * (∑' i, (∑' m, c (m + (i + 1)) * (0 : ℚ_[p]) ^ m) * y ^ i)‖
-            = 0 := by rw [hcon, norm_zero]
-        have hne : ‖c 0‖
-            ≠ ‖(y - 0) * (∑' i, (∑' m, c (m + (i + 1)) * (0 : ℚ_[p]) ^ m) * y ^ i)‖ :=
-          (ne_of_lt htail).symm
-        rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hne,
-          max_eq_left (le_of_lt htail)] at h1
-        exact norm_ne_zero_iff.mpr hc0 h1
+        intro y hy hcon
+        have h1 := norm_tsum_shift_eq_of_dominant p c hc y hy 0 C hClt hCbound
+        simp only [Nat.add_zero] at h1
+        rw [hcon, norm_zero] at h1
+        exact norm_ne_zero_iff.mpr hc0 h1.symm
       exact Set.Finite.subset Set.finite_empty (fun y hy => by
         have hy' : ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0 := hy
         exact absurd hy'.2 (hno y hy'.1))
@@ -410,8 +364,6 @@ public theorem strassmann (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
       · obtain ⟨α₀, hα₀, hα₀z⟩ := hzero
         obtain ⟨-, hcb, hclim⟩ := strassmann_factor p c hc α₀ α₀ hα₀ hα₀
         obtain ⟨C, hClt, hCbound⟩ := strassmann_gap p c (N + 1) hc hlt
-        have hC0 : 0 ≤ C :=
-          le_trans (norm_nonneg _) (hCbound (N + 2) (by omega))
         have hc_le : ∀ i, ‖∑' m, c (m + (i + 1)) * α₀ ^ m‖ ≤ ‖c (N + 1)‖ :=
           fun i => hcb i _ (fun m _ => hle m)
         have hc_lt : ∀ i > N, ‖∑' m, c (m + (i + 1)) * α₀ ^ m‖ ≤ C := by
@@ -419,114 +371,8 @@ public theorem strassmann (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
           apply hcb i C
           intro m hm
           exact hCbound m (by omega)
-        have hcN : ‖∑' m, c (m + (N + 1)) * α₀ ^ m‖ = ‖c (N + 1)‖ := by
-          set e : ℕ → ℚ_[p] := fun m => if m = 0 then c (N + 1) else 0
-          have he0 : ∀ m, e m = if m = 0 then c (N + 1) else 0 := fun m => rfl
-          have hesum : (∑' m, e m) = c (N + 1) := by
-            have hsupp : ∀ m ∉ ({0} : Finset ℕ), e m = 0 := by
-              intro m hm
-              rw [he0]
-              rw [Finset.mem_singleton] at hm
-              exact ite_eq_right hm
-            rw [tsum_eq_sum hsupp, Finset.sum_singleton]
-            rw [he0, ite_eq_left rfl]
-          have hFsum : Summable (fun m => c (m + (N + 1)) * α₀ ^ m) := by
-            apply NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero
-            rw [Filter.tendsto_def]
-            intro s hs
-            obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hs
-            have hcε : ∀ᶠ m in Filter.cofinite, dist (c m) 0 < ε := by
-              have hmem : Metric.ball (0 : ℚ_[p]) ε ∈ nhds (0 : ℚ_[p]) :=
-                Metric.ball_mem_nhds _ hε
-              have h2 := hc hmem
-              filter_upwards [h2] with m hm
-              have hm' : c m ∈ Metric.ball (0 : ℚ_[p]) ε := hm
-              exact Metric.mem_ball.mp hm'
-            have hfin : {m | ¬ dist (c m) 0 < ε}.Finite :=
-              Filter.eventually_cofinite.mp hcε
-            have hinj : Function.Injective (fun n => n + (N + 1)) := fun a c_ h =>
-              Nat.add_right_cancel h
-            have hpre : ((fun n => n + (N + 1)) ⁻¹' {m | ¬ dist (c m) 0 < ε}).Finite :=
-              Set.Finite.preimage (Set.injOn_of_injective hinj) hfin
-            have hsub : {n | ¬ (c (n + (N + 1)) * α₀ ^ n) ∈ s}
-                ⊆ (fun n => n + (N + 1)) ⁻¹' {m | ¬ dist (c m) 0 < ε} := by
-              intro n hn
-              have hn' : ¬ (c (n + (N + 1)) * α₀ ^ n) ∈ s := hn
-              intro hcon
-              apply hn'
-              apply hball
-              rw [Metric.mem_ball]
-              have hα₀pow : ‖α₀ ^ n‖ ≤ 1 := by
-                rw [norm_pow]
-                exact pow_le_one₀ (norm_nonneg _) hα₀
-              calc dist (c (n + (N + 1)) * α₀ ^ n) 0
-                  = ‖c (n + (N + 1))‖ * ‖α₀ ^ n‖ := by
-                    rw [dist_zero_right, norm_mul]
-                _ ≤ dist (c (n + (N + 1))) 0 * 1 := by
-                    rw [dist_zero_right]
-                    exact mul_le_mul_of_nonneg_left hα₀pow (norm_nonneg _)
-                _ = dist (c (n + (N + 1))) 0 := by ring
-                _ < ε := hcon
-            exact Filter.eventually_cofinite.mpr (Set.Finite.subset hpre hsub)
-          have he_sum : Summable e := by
-            apply NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero
-            rw [Filter.tendsto_def]
-            intro s hs
-            obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hs
-            have hsub : {n | ¬ e n ∈ s} ⊆ ↑(({0} : Finset ℕ)) := by
-              intro n hn
-              have hn' : ¬ e n ∈ s := hn
-              rw [Finset.mem_coe, Finset.mem_singleton]
-              by_contra hcon
-              have hm0 : n ≠ 0 := by simpa using hcon
-              have he0' : e n = 0 := by
-                rw [he0]
-                exact ite_eq_right hm0
-              apply hn'
-              apply hball
-              rw [Metric.mem_ball, he0', dist_self]
-              exact hε
-            exact Filter.eventually_cofinite.mpr
-              (Set.Finite.subset (Finset.finite_toSet _) hsub)
-          have hR : (∑' m, c (m + (N + 1)) * α₀ ^ m) - c (N + 1)
-              = ∑' m, (c (m + (N + 1)) * α₀ ^ m - e m) := by
-            rw [← hesum]
-            exact (hFsum.tsum_sub he_sum).symm
-          have hRbound : ‖∑' m, (c (m + (N + 1)) * α₀ ^ m - e m)‖ ≤ C := by
-            apply IsUltrametricDist.norm_tsum_le_of_forall_le
-            intro m
-            by_cases hm : m = 0
-            · subst hm
-              have hthis : c (0 + (N + 1)) * α₀ ^ 0 - e 0 = 0 := by
-                rw [he0]
-                simp
-              rw [hthis, norm_zero]
-              exact hC0
-            · have hem : e m = 0 := by
-                rw [he0]
-                exact ite_eq_right hm
-              have hterm : c (m + (N + 1)) * α₀ ^ m - e m
-                  = c (m + (N + 1)) * α₀ ^ m := by
-                rw [hem, sub_zero]
-              rw [hterm]
-              have hα₀pow : ‖α₀ ^ m‖ ≤ 1 := by
-                rw [norm_pow]
-                exact pow_le_one₀ (norm_nonneg _) hα₀
-              calc ‖c (m + (N + 1)) * α₀ ^ m‖
-                  = ‖c (m + (N + 1))‖ * ‖α₀ ^ m‖ := norm_mul _ _
-                _ ≤ C * 1 := by
-                    refine mul_le_mul ?_ hα₀pow (norm_nonneg _) hC0
-                    exact hCbound _ (by omega)
-                _ = C := by ring
-          have hdecomp : (∑' m, c (m + (N + 1)) * α₀ ^ m)
-              = c (N + 1) + ∑' m, (c (m + (N + 1)) * α₀ ^ m - e m) := by
-            linear_combination hR
-          have hneC : ‖c (N + 1)‖
-              ≠ ‖∑' m, (c (m + (N + 1)) * α₀ ^ m - e m)‖ :=
-            (ne_of_lt (lt_of_le_of_lt hRbound hClt)).symm
-          rw [hdecomp,
-            IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hneC,
-            max_eq_left (le_of_lt (lt_of_le_of_lt hRbound hClt))]
+        have hcN : ‖∑' m, c (m + (N + 1)) * α₀ ^ m‖ = ‖c (N + 1)‖ :=
+          norm_tsum_shift_eq_of_dominant p c hc α₀ hα₀ (N + 1) C hClt hCbound
         have hcNne : (∑' m, c (m + (N + 1)) * α₀ ^ m) ≠ 0 := by
           have hposN : 0 < ‖c (N + 1)‖ := norm_pos_iff.mpr hcSN
           intro h0

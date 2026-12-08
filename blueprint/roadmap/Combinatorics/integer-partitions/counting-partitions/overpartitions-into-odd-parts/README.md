@@ -2,6 +2,9 @@
 
 - [Overpartitions into odd parts](overpartition-odd-parts-count.md)
 - [Overpartitions of zero into odd parts](overpartition-odd-parts-count-zero.md)
+- [Generating function of overpartitions into odd parts](overpartition-odd-parts-series.md)
+- [Coefficients of the odd-part overpartition series](coeff-overpartition-odd-parts-series.md)
+- [Euler cancellation for the odd-part overpartition series](pentagonal-mul-overpartition-odd-parts-s.md)
 - [Pentagonal recurrence for overpartitions into odd parts](overpartition-odd-pentagonal-recurrence.md)
 - [Triangular recurrence for overpartitions into odd parts](overpartition-odd-triangular-recurrence.md)
 - [Square recurrence for overpartitions into odd parts](overpartition-odd-square-recurrence.md)
@@ -16,6 +19,7 @@
 - [Merca's square recurrence for partitions with distinct even parts](distinct-even-parts-square-recurrence.md)
 - [Overpartitions into odd parts from partitions with distinct odd parts](overpartition-odd-eq-sum-distinct-odd-pa.md)
 - [Evenness of a triangular sum of partition counts with distinct odd parts](distinct-odd-parts-triangular-sum-even.md)
+- [Product for partitions into distinct odd parts](exists-has-prod-odd-distincts.md)
 - [Overpartitions into odd parts from overpartitions and squares](overpartition-odd-eq-sum-overpartition-s.md)
 - [Overpartitions of odd numbers into odd parts](overpartition-odd-odd-eq-two-mul-sum-ove.md)
 - [Overpartitions of even numbers into odd parts](overpartition-odd-even-eq-sum-overpartit.md)
@@ -26,3 +30,4 @@
 - [Pentagonal recurrence for partitions into distinct odd parts](odd-distincts-pentagonal-recurrence.md)
 - [Overpartitions into odd parts and partitions into distinct parts](overpartition-odd-triangular-sum-eq-dist.md)
 - [Pentagonal recurrence for partitions into distinct parts](distincts-pentagonal-recurrence.md)
+- [Euler quotient for the distinct odd-part product](odd-distinct-parts-mul-euler.md)

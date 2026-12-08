@@ -23,19 +23,13 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/ (single machine problems:
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PrecedenceUnitTaskTardinessWanted
-public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
+public import CSLibExt.Complexity.NPComplete.ChainsUnitTaskTardinessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitTaskTardiness
-
-open PrecedenceUnitTaskTardiness (PrecedenceUnitTaskTardinessInstance Prec
-  PrecedenceUnitTaskTardinessFeasible)
-open SequencingToMinimizeWeightedTardiness (Task)
 
 /-!
 # SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times is NP-complete
@@ -49,7 +43,7 @@ start) whose total tardiness `∑ⱼ Tⱼ`, with `Tⱼ = max{0, Cⱼ - dⱼ}` fo
 is at most `K`?
 
 This is `1|chains, pⱼ = 1|∑ Tⱼ` (Leung and Young 1990), the restriction of
-`1|prec, pⱼ = 1|∑ Tⱼ` (`WantedExt.Complexity.NPComplete.PrecedenceUnitTaskTardinessWanted`) to
+`1|prec, pⱼ = 1|∑ Tⱼ` (`CSLibExt.Complexity.NPComplete.PrecedenceUnitTaskTardinessDefs`) to
 chain-like precedence relations. The instance type, the precedence relation `Prec` (the listed
 pairs `(t, t')` with `t → t'`), that module's well-formedness condition (unit lengths and unit
 weights, positive due dates and positive `K` as in Garey and Johnson's [SS5], listed pairs that
@@ -68,46 +62,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- `t` is an immediate predecessor of `t'` (and `t'` an immediate successor of `t`): `t → t'`,
-and no job `c` has `t → c → t'`. -/
-def ImmediatePredecessor (i : PrecedenceUnitTaskTardinessInstance) (t t' : Task i.1) : Prop :=
-  Prec i t t' ∧ ∀ c, ¬ (Prec i t c ∧ Prec i c t')
+/-- **SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted chainsUnitTaskTardiness_mem_NP :
+    chainsUnitTaskTardinessDec ∈ Cslib.Complexity.NP
 
-/-- The precedence relation is chain-like: no job has more than one immediate predecessor, and
-no job has more than one immediate successor. -/
-def IsChainLike (i : PrecedenceUnitTaskTardinessInstance) : Prop :=
-  (∀ t' a b, ImmediatePredecessor i a t' → ImmediatePredecessor i b t' → a = b) ∧
-    ∀ t a b, ImmediatePredecessor i t a → ImmediatePredecessor i t b → a = b
+/-- **SAT reduces to SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: it is a well-formed instance of `1|prec, pⱼ = 1|∑ Tⱼ`
-(unit lengths and weights, positive due dates and `K`, listed pairs naming jobs and forming a
-strict partial order), and the precedence relation is chain-like. -/
-def WellFormed (i : PrecedenceUnitTaskTardinessInstance) : Prop :=
-  PrecedenceUnitTaskTardiness.WellFormed i ∧ IsChainLike i
-
-open Classical in
-/-- SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times as a decision problem
-over bitstrings. -/
-noncomputable def chainsUnitTaskTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PrecedenceUnitTaskTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ PrecedenceUnitTaskTardinessFeasible i)
-  | none => false
-
-/-- **SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times is NP-complete.**
-Source: Leung and Young (1990) (NP-hardness); Lenstra and Rinnooy Kan (1980). -/
-public theorem_wanted chainsUnitTaskTardiness_npComplete :
-    chainsUnitTaskTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chainsUnitTaskTardinessDec
+For the underlying NP-hardness result: Leung and Young (1990) (NP-hardness); Lenstra and Rinnooy
+Kan (1980). -/
+public theorem_wanted satDec_polyManyOneRed_chainsUnitTaskTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chainsUnitTaskTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsUnitTaskTardiness

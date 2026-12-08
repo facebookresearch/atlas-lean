@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/SAT/DavisPutnam/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9dc1334ee6c3a2518db41d213de2e823307aa313736b8d52ccb6ca6d646f26de", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: ATLAS-side edit for the v4.36.0 toolchain bump: its declarations move from the namespace `Cslib.Logic.PL` to `Cslib.Logic.LegacyPL`, because CSLib v4.36.0 declares its new `Proposition` as `Cslib.Logic.PL.Proposition`; formal-math needs the same move when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f0c7c51f169b6ab58640ca5bc1e29fd1c05f749f31650d7f5d15dcc95631e0cf"}
+  ]
+}

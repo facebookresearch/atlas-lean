@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Complexity/CookLevin/Precompute.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e9188cb9446df2be4558ca1e9dd2ba6fc15c434ac642e4c99bc892affca35ff3", "rationale": "Header change: ATLAS keeps the upstream Apache 2.0 attribution block for Joshua Tan's millennium-cook-levin port after the Meta header and adds a `Copyright 2026 Joshua Tan.` line to it; the code matches formal-math at b7f484b75d83, behind the pin. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #965). Also: use the successors of the deprecated if_pos, if_neg, dif_pos, dif_neg, if_true and if_false. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "65b4047ddc50634b1e7b427950ec584fae1f980b1e291490f4b51d9cee98e22d"}
+  ]
+}
