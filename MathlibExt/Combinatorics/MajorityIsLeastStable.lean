@@ -300,9 +300,9 @@ private theorem small_noise {n : ℕ} {f g : BoolCube n → ℝ}
   · rw [← pow_succ', Nat.sub_add_cancel h.card_pos]
 
 /--
-**Majority Is Least Stable fails in every odd dimension at least five.** For every odd natural
-number $n \ge 5$, the Majority Is Least Stable conjecture in $n$ variables fails: there are a
-linear threshold function $f : \{-1, 1\}^n \to \mathbb{R}$ and a real number $\rho$ with
+**Negation of Majority Is Least Stable in some odd dimension at least five, as a statement.** For
+every odd natural number $n \ge 5$, the Majority Is Least Stable conjecture in $n$ variables fails:
+there are a linear threshold function $f : \{-1, 1\}^n \to \mathbb{R}$ and a real number $\rho$ with
 $0 \le \rho \le 1$ such that $\mathrm{Stab}_\rho[f] < \mathrm{Stab}_\rho[\mathrm{Maj}_n]$, where
 $\mathrm{Stab}_\rho$ is the noise stability and $\mathrm{Maj}_n$ is the majority function.
 
