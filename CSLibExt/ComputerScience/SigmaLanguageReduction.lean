@@ -8,9 +8,22 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Identification.Sigma
 public import CSLibExt.Crypto.Identification.SigmaLanguageReduction.Basic
+
+/-!
+# Security of Sigma protocols under language reductions
+
+`StatisticallySound` bounds acceptance on statements with no witness. `reduceLanguage_security`
+transfers completeness and perfect special HVZK under preservation of related pairs, transfers
+statistical soundness under reflection of witness existence, and obtains the `1 / |Ch|` bound
+from source special soundness.
+
+## References
+
+* Dan Boneh and Victor Shoup, *A Graduate Course in Applied Cryptography*,
+  Version 0.6 (2023), the treatment of Sigma protocols and language reductions.
+-/
 
 @[expose] public section
 
@@ -43,7 +56,7 @@ the witness map takes the witness followed by the statement.
 
 Source: Dan Boneh and Victor Shoup, *A Graduate Course in Applied Cryptography*,
 Version 0.6 (2023), the treatment of Sigma protocols and language reductions. -/
-theorem_wanted reduceLanguage_security {X W X' W' K Cm Ch Z : Type*}
+public theorem reduceLanguage_security {X W X' W' K Cm Ch Z : Type*}
     [Fintype K] [Nonempty K] [Fintype Ch] [Nonempty Ch]
     (P : SigmaProtocol X' W' K Cm Ch Z) (Rel : X → W → Prop)
     (f : W → X → W') (g : X → X') :
@@ -58,5 +71,25 @@ theorem_wanted reduceLanguage_security {X W X' W' K Cm Ch Z : Type*}
       P.StatisticallySound (1 / (Fintype.card Ch : ℝ)) ∧
       ((∀ x, (∃ w', P.Rel (g x) w') → ∃ w, Rel x w) →
         Q.StatisticallySound (1 / (Fintype.card Ch : ℝ))))
+    := by
+  dsimp only
+  have transfer (reflect : ∀ x, (∃ w', P.Rel (g x) w') → ∃ w, Rel x w)
+      (ε : ℝ) (hP : P.StatisticallySound ε) :
+      (P.derive Rel g (fun x w => f w x)).StatisticallySound ε := by
+    intro R _ _ x hx a z
+    have hx' : ∀ w', ¬ P.Rel (g x) w' := by
+      intro w' hw'
+      obtain ⟨w, hw⟩ := reflect x ⟨w', hw'⟩
+      exact hx w ((P.derive_rel_iff Rel g (fun x w => f w x) x w).2 hw)
+    simpa only [cheatGame, derive_verify] using hP R (g x) hx' a z
+  refine ⟨?_, transfer, ?_⟩
+  · intro preserve
+    exact ⟨P.derive_complete Rel g (fun x w => f w x) preserve,
+      fun sim hsim => P.derive_specialHVZK Rel g (fun x w => f w x) preserve hsim⟩
+  · intro ext hP
+    have sound : P.StatisticallySound (1 / (Fintype.card Ch : ℝ)) := by
+      intro R _ _ x hx a z
+      exact P.winProb_cheatGame_le hP hx a z
+    exact ⟨sound, fun reflect => transfer reflect _ sound⟩
 
 end Cslib.Crypto.Identification.SigmaProtocol
