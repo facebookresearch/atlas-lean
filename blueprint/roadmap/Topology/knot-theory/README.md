@@ -17,3 +17,4 @@ Embeddings of circles in three-space up to ambient isotopy: knot and link diagra
 - [Khovanov homology](khovanov-homology/README.md)
 - [Bar-Natan cobordisms and functoriality](bar-natan-cobordisms/README.md)
 - [Lee deformation and Rasmussen's s-invariant](lee-deformation-and-rasmussen-invariant/README.md)
+- [Four-ball slice genus and categorified knot applications](slice-genus-and-categorified-applications/README.md)
