@@ -15,6 +15,10 @@ In higher dimension fewer matrices suffice: for every $h\in\mathbb N$, $\mathrm{
 
 - [The Post correspondence problem is undecidable for Claus instances of size 7](../../post-correspondence-problem/pcp-is-undecidable-for-claus-instances-of-size-7.md)
 
+## Expansion
+
+By Matiyasevich and Sénizergues, accessibility in semi-Thue systems with $3$ rules is undecidable, and Claus's reduction then makes Post's correspondence problem undecidable for $7$ pairs, even on [Claus instances](../../post-correspondence-problem/pcp-is-undecidable-for-claus-instances-of-size-7.md), which have a prescribed first and last pair (Corollary 7.9; Cassaigne and Nicolas use Claus instances in the sense of their Definition 7.7, which a good expansion relates to the form on the linked page); the mixed modification of the problem is undecidable on Claus instances with $7$ pairs as well (Halava, Harju and Hirvensalo). Theorem 7.18 shows that decidability of $\mathrm{Free}(2k-1)[\mathbb W\times\mathbb W]$ would decide both problems for $k$ pairs on Claus instances, which gives undecidability for $2\cdot7-1=13$ elements, and Proposition 7.1 extends it to every $k\ge13$. Pairs of binary words embed into $\mathbb N^{3\times3}$ by a multiplicative injective morphism (Lemma 7.20). The higher-dimensional bounds come from Theorem 8.1, which reduces $\mathrm{Free}(kd+1)[D]$ to $\mathrm{Free}(k+1)[D^{d\times d}]$.
+
 ## Sources
 
 - Julien Cassaigne and Francois Nicolas, "On the decidability of semigroup freeness", *RAIRO - Theoretical Informatics and Applications* 46(3), 2012, pp. 355–399, doi:[10.1051/ita/2012010](https://doi.org/10.1051/ita/2012010); read in arXiv:0808.3112v4 ([arXiv](https://arxiv.org/abs/0808.3112v4)), whose numbering is used: Corollaries 7.19 and 7.22 with Theorems 7.5, 7.6, 7.16, 7.18 and 7.21, Corollary 7.9 and Proposition 7.1; Theorem 8.1 and Corollary 8.3; Theorem 3.13 and Section 2 for small cases. The published version, read in its open-access copy at <https://www.numdam.org/item/10.1051/ita/2012010.pdf>, numbers the higher-dimensional result Corollary 8.6.

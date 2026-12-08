@@ -24,3 +24,4 @@ Matchings and factors in graphs, stable matchings, and flows in networks, includ
 - [Matching total dual integrality, b-matchings, and odd-cut separation](tutte-berge-blossom-and-b-matchings/README.md)
 - [T-joins, dijoins, arborescences, and multicommodity flows](t-joins-dijoins-and-network-flows/README.md)
 - [Gallai-Edmonds Structure and Blossoms](gallai-edmonds-structure-and-blossoms/README.md)
+- [Concave generalized flows](concave-generalized-flows/README.md)
