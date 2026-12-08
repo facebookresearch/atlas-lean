@@ -32,18 +32,13 @@ and suspension equivalences are conditions on those derived diagrams.
 
 ## Proof depends on
 
-- [Loop inversion implies stability](../../../../../CategoryTheory/higher-categories/stable-infinity-categories/loop-inversion-stability-criterion.md)
-- [The circle models intrinsic suspension and loops](circle-models-intrinsic-suspension-and-loops.md)
-- [Circle unit and counit in the chosen stable localization](chosen-spectrum-circle-unit-and-counit-equivalences.md)
 - [Full diagram localization of a complete model category](../../../../homotopical-algebra/model-category-development/direct-diagrams-and-localization/model-category-full-diagram-localization.md)
 - [Derived direct colimits compute infinity-colimits](../../../../homotopical-algebra/model-category-development/direct-diagrams-and-localization/direct-derived-colimit-is-infinity-colimit.md)
 
 ## Expansion
 
 Compare the stable symmetric-spectrum localization with spectrum
-objects in spaces. A direct calculation in the model uses finite
-diagram localization and the actual circle tensor–cotensor unit
-and counit to verify the loop-inversion criterion.
+objects in spaces.
 
 ## Sources
 

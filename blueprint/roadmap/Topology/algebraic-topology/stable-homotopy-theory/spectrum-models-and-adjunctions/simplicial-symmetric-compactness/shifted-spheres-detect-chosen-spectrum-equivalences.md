@@ -1,44 +1,45 @@
 # Shifted spheres detect chosen-spectrum equivalences
 
-A map of spectra in the Hovey–Shipley–Smith stable localization is an
-equivalence if and only if it induces isomorphisms on
-$[\Sigma^k\mathbb S,-]$ for every $k\in\mathbb Z$. These are
-homotopy-category maps in that localization, not naive level homotopy
-groups of arbitrary symmetric spectra.
+Let $f:X\to Y$ be a map in the Hovey–Shipley–Smith stable localization.
+Then $f$ is an equivalence if and only if the induced homomorphism
+
+$$
+[\Sigma^k\mathbb S,X]\longrightarrow[\Sigma^k\mathbb S,Y]
+$$
+
+is an isomorphism for every $k\in\mathbb Z$. Here the brackets denote
+maps in the homotopy category of the stable localization, so the groups
+are the derived stable homotopy groups.
 
 ## Proof sketch
 
-The represented exact sequence of a cofiber reduces detection to a
-zero-object test. If all shifted sphere groups of $Z$ vanish, replace
-$Z$ by a stable fibrant spectrum $RZ$. For every $n,r\ge 0$,
-simplicial enrichment and the free/evaluation adjunction compute
-$[F_n S^r,Z]=\pi_0\operatorname{Map}_*(S^r,(RZ)_n)$, which is
-$\pi_r((RZ)_n)$ at the given basepoint (the component set for $r=0$). The free spheres
-are shifted units, so these tests make each Kan level weakly
-contractible. The map $RZ\to 0$ is then a level equivalence and
-hence a stable equivalence. The calculation needs stable
-fibrant replacement, whether or not the original spectrum is semistable.
+The equivalence with $\mathrm{Sp}$ obtained by derived realization and
+orthogonal prolongation sends the localized sphere unit to the sphere
+of $\mathrm{Sp}$. It preserves suspension and homotopy-category maps,
+so the homomorphism induced by $f$ is identified with the corresponding
+map on $\pi_k$ in $\mathrm{Sp}$. Nikolaus–Scholze identify the stable
+homotopy groups of an orthogonal representative with these groups of
+the associated spectrum. Lurie's Remark 1.4.3.8 says that the transported
+map is an equivalence exactly when it is an isomorphism on all these
+groups.
 
 ## Depends on
 
 - [The category of spectra](../../spectra.md)
 - [Sphere spectrum](../../../../not-yet-classified/stable-spectra-infinity-source/sphere-spectrum.md)
-- [The circle models intrinsic suspension and loops](circle-models-intrinsic-suspension-and-loops.md)
 
 ## Proof depends on
 
-- [Free simplicial spheres are sphere shifts](free-simplicial-spheres-are-derived-sphere-shifts.md)
 - [The chosen symmetric-spectrum localization is stable](chosen-symmetric-spectrum-localization-is-stable.md)
-- [The stable model structure on symmetric sphere spectra](../../stable-structure/homotopy-groups-and-t-structures/symmetric-sphere-stable-model-structure.md)
-- [Free evaluation adjunction](../../../../not-yet-classified/free/free-evaluation-adjunction-2.md)
-- [The homotopy category of a stable infinity-category is triangulated](../../../../../CategoryTheory/higher-categories/stable-infinity-categories/stable-category-homotopy-category-triangulated.md)
+- [Homotopy groups of a spectrum](../../stable-homotopy-groups.md)
 
 ## Expansion
 
-Relate represented groups to the tests on each stable fibrant level.
+Identify the maps from each integer shift of the localized sphere with the
+stable homotopy groups under the unit-preserving comparison, naturally in
+the target and its maps.
 
 ## Sources
 
-- Hovey, Shipley and Smith, *Symmetric spectra*, JAMS 13 (2000), 149–208 — [published source](https://doi.org/10.1090/S0894-0347-99-00320-3), Proposition 2.2.6(3), Corollary 3.1.8 and Corollary 3.4.13.
-- Denis-Charles Cisinski, *Higher Categories and Homotopical Algebra*, Cambridge University Press (2019), corrected author edition of 30 July 2026 — [published source](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Proposition 7.10.13 for the derived mapping calculation.
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, AMS (1999) — [published source](https://doi.org/10.1090/surv/063), Lemma 7.1.10 and the all-integer represented exact sequences.
+- J. Lurie, [*Higher Algebra*](https://www.math.ias.edu/~lurie/papers/HA.pdf), September 2017, Remark 1.4.3.8, p. 153, for the all-degree equivalence test in spectra.
+- T. Nikolaus and P. Scholze, [*On topological cyclic homology*](https://doi.org/10.1007/s11511-018-0167-8), *Acta Math.* **221** (2018), 203–409, §II.2, Definition II.2.1(2)–(3) and the paragraph following it (checked author version arXiv:1707.01799v2, p. 37), for stable homotopy groups and their correspondence under orthogonal localization.
