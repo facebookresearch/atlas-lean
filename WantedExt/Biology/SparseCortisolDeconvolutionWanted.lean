@@ -22,7 +22,8 @@ open MeasureTheory ProbabilityTheory
 abbrev Input := Fin 1440 → ℝ
 abbrev Observations := Fin 144 → ℝ
 
-/-- Infusion rate first, clearance rate second. -/
+/-- A pair `(θ₁, θ₂)` of real numbers: the infusion rate of cortisol from the adrenal glands
+into the blood first, and the clearance rate of cortisol by the liver second. -/
 abbrev Rates := ℝ × ℝ
 
 def measurementMinute (r : Fin 144) : ℕ := 10 * (r.val + 1)
@@ -33,7 +34,10 @@ noncomputable def kernel (θ : Rates) (s : ℝ) : ℝ :=
 noncomputable def initialResponse (θ : Rates) : Observations :=
   fun r => Real.exp (-θ.2 * (measurementMinute r : ℝ))
 
-/-- Input index `j` denotes `q_{j+1}`; row `r` is sampled at minute `10*(r+1)`. -/
+/-- The `144 × 1440` input-response matrix for rates `θ = (θ₁, θ₂)`: its entry in row `r` and
+column `j` is `κ(10*(r+1) - j)` when `j < 10*(r+1)` and `0` otherwise, where
+`κ(s) = θ₁ / (θ₁ - θ₂) * (exp(-θ₂*s) - exp(-θ₁*s))`, with `x / 0 = 0`, so the matrix is zero
+when `θ₁ = θ₂`. Input index `j` denotes `q_{j+1}`; row `r` is sampled at minute `10*(r+1)`. -/
 noncomputable def inputResponse (θ : Rates) : Matrix (Fin 144) (Fin 1440) ℝ :=
   fun r j => if j.val < measurementMinute r then
     kernel θ ((measurementMinute r : ℝ) - (j.val : ℝ)) else 0
@@ -64,7 +68,12 @@ noncomputable def objective (y : Observations) (y₀ lam p : ℝ)
     (θ : Rates) (u : Input) : ℝ :=
   squaredResidual y y₀ θ u / 2 + lam * ∑ j : Fin 1440, Real.rpow |u j| p
 
-/-- A relation on proposed ideal iterates, with no assertion that such iterates exist. -/
+/-- Rate and input sequences `θ` and `u` follow the ideal coordinate-descent steps for
+`J(η, v) = (1/2) * ∑ r, (y r - (Aη*y₀ + Bη*v) r)^2 + lam * ∑ j, |v j|^p`, with `Aη*y₀ + Bη*v`
+the mean series of `initialResponse` and `inputResponse`: `θ 0` is feasible
+(`θ₁ > θ₂ ≥ 0` and `4*θ₂ ≤ θ₁`), `u 0` is nonnegative, and for every `l`, `u (l+1)` minimizes
+`J(θ l, ·)` over nonnegative inputs and `θ (l+1)` minimizes `J(·, u (l+1))` over feasible rates.
+No assertion is made that such sequences exist. -/
 noncomputable def idealIterates (y : Observations) (y₀ lam p : ℝ)
     (θ : ℕ → Rates) (u : ℕ → Input) : Prop :=
   θ 0 ∈ feasibleRates ∧ u 0 ∈ nonnegativeInputs ∧
@@ -75,15 +84,29 @@ noncomputable def idealIterates (y : Observations) (y₀ lam p : ℝ)
       IsMinOn (fun η => objective y y₀ lam p η (u (l + 1)))
         feasibleRates (θ (l + 1))
 
-/-- Eligible regularization weights for a supplied fitted-input path. -/
+/-- For a fitted-input path `fit`, giving an input for each weight, the regularization weights
+`λ > 0` for which `fit λ` is nonnegative and has at least 15 and at most 22 nonzero entries. -/
 noncomputable def sparsityWeights (fit : ℝ → Input) : Set ℝ :=
   {lam | 0 < lam ∧ fit lam ∈ nonnegativeInputs ∧
     15 ≤ supportCount (fit lam) ∧ supportCount (fit lam) ≤ 22}
 
-/-- Bundled model law, optimization problems, ideal iteration relation, and tuning domains.
-`cappedInputOutputs` describes admissible outputs of the source's FOCUSS-type reweighted-norm
-update, without identifying them with the ideal input argmin. `gcvChoices` accepts the source's
-GCV score as data; no score formula or existence of a best weight is imposed. -/
+/-- The data of the sparse cortisol deconvolution model for a noise law `noiseLaw` on the 144
+observations, each field fixed by its equation. Write `Aθ*y₀ + Bθ*u` for the mean series of
+`initialResponse` and `inputResponse`, call rates feasible when `θ₁ > θ₂ ≥ 0` and `4*θ₂ ≤ θ₁`,
+and let `J(θ, u) = (1/2) * ∑ r, (y r - (Aθ*y₀ + Bθ*u) r)^2 + lam * ∑ j, |u j|^p`.
+* `observationLaw θ y₀ u`, for `θ₁ > θ₂ ≥ 0` and a nonnegative input `u`, is the law of
+  `Aθ*y₀ + Bθ*u + v` for `v` drawn from `noiseLaw`.
+* `sparseInfimum y y₀` is the infimum of `∑ r, (y r - (Aθ*y₀ + Bθ*u) r)^2` over feasible rates
+  and nonnegative inputs with at least 15 and at most 22 nonzero entries.
+* For `lam > 0` and `0 < p ≤ 2`, `relaxedSolutions y y₀ lam p` is the set of minimizers of `J`
+  over feasible rates and nonnegative inputs, and `coordinateIterations y y₀ lam p` is the set
+  of sequence pairs satisfying `idealIterates y y₀ lam p`.
+* `cappedInputOutputs cap` is the set of nonnegative inputs with at most `cap` nonzero entries,
+  the admissible outputs of the source's FOCUSS-type reweighted-norm update, not identified
+  with the ideal input minimizer.
+* `selectableWeights fit` is `sparsityWeights fit`, and `gcvChoices fit gcvScore` is the set of
+  weights in `sparsityWeights fit` at which the supplied score `gcvScore` is least on that set;
+  no score formula or existence of a least weight is imposed. -/
 structure DeconvolutionSpecification (noiseLaw : Measure Observations) where
   observationLaw : Rates → ℝ → Input → Measure Observations
   observationLaw_eq : ∀ (θ : Rates) (y₀ : ℝ) (u : Input),
