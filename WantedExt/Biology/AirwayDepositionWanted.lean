@@ -68,7 +68,7 @@ def segmentTransition {n : ℕ} (daughters : Fin n → Option (Fin n × Fin n))
         else 0
 
 /-- A finite conducting-airway tree rooted at the trachea admits the particle-deposition
-Markov chain with one transient state per segment and two absorbing states, captured and
+Markov chain with one state per segment and two absorbing states, captured and
 escaped. Segment escape is the product of the three independent non-capture probabilities.
 At a bifurcation, escape is divided between the two daughters by their flow fractions;
 at a terminal segment it goes to the alveolar escape state. Capture has the complementary

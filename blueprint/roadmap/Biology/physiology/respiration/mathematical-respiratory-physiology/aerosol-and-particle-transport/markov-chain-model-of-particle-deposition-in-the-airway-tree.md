@@ -9,7 +9,7 @@ $$p_{e,k} = (1 - p_{s,k})\,(1 - p_{i,k})\,(1 - p_{d,k}).$$
 
 For each non-terminal segment $k$ with daughters $k_1, k_2$ let $\phi_{k_1}, \phi_{k_2} \ge 0$ with
 $\phi_{k_1} + \phi_{k_2} = 1$ be the fractions of the flow through $k$ that enter each daughter. The **Markov chain** has
-one transient state for each segment and two absorbing states, *captured* and *escaped* (the alveolar space), with
+one state for each segment and two absorbing states, *captured* and *escaped* (the alveolar space), with
 transition probabilities
 
 - from a non-terminal segment $k$: to each daughter $k_j$ with probability $p_{e,k}\, \phi_{k_j}$, and to *captured*
