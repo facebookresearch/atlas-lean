@@ -5,7 +5,6 @@ Membership problems for finitely generated submonoids, rational subsets and pref
 - [Membership problem for a subset of a finitely generated group](membership-problem-for-a-subset.md)
 - [Submonoid membership problem](submonoid-membership-problem.md)
 - [Group Word Evaluation](group-word-evaluation.md)
-- [Is Rational Subset](is-rational-subset.md)
 - [Rational Subset Membership](rational-subset-membership.md)
 - [Rational Subset Membership Solvable](rational-subset-membership-solvable.md)
 - [Rational subset membership problem](rational-subset-membership-problem.md)
