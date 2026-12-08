@@ -16,7 +16,7 @@ so $Q = \Theta(n^3)$; for example $Q = 1$ for $n = 2$ and $Q = 5$ for $n = 3$.
 
 - [Queyranne's algorithm minimizes symmetric submodular functions](queyranne-algorithm.md)
 - [Maximum adjacency orderings](maximum-adjacency-ordering.md)
-- [Value and independence oracle models](../../../greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/value-and-independence-oracle-models.md)
+- [Value and independence oracle models](../../../algorithm-design-and-optimization/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/value-and-independence-oracle-models.md)
 
 ## Sources
 

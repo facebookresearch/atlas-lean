@@ -5,7 +5,7 @@ Let $(H, \mathrm{cl})$ be a violator space with $n$ constraints and combinatoria
 ## Depends on
 
 - [Violator space](../part-02/violator-space.md)
-- [Uniformly random rearrangement of a list](../../../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
+- [Uniformly random rearrangement of a list](../../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/uniform-permutation.md)
 
 ## Sources
 

@@ -14,9 +14,9 @@ Single-variable calculus with the [mean value theorem](../real-functions/differe
 
 Outcomes: model rounding as $\mathrm{fl}(a \circ b) = (a \circ b)(1 + \delta)$ with $|\delta| \le u$; distinguish the conditioning of a problem from the stability of an algorithm; bound the forward error of a backward stable algorithm by the condition number times the backward error; recognize cancellation and choose summation orders and compensated sums.
 
-- [Floating-point rounding](../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-rounding/README.md) and [rounding error analysis](../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/README.md), with [the forward error bounded by condition number times backward error](../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/forward-error-bounded-by-condition-times-backward-error.md) and [Kahan's compensated summation](../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/kahan-compensated-summation-error-bound.md).
+- [Floating-point rounding](../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/floating-point-rounding/README.md) and [rounding error analysis](../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/rounding-error-analysis/README.md), with [the forward error bounded by condition number times backward error](../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/rounding-error-analysis/forward-error-bounded-by-condition-times-backward-error.md) and [Kahan's compensated summation](../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/rounding-error-analysis/kahan-compensated-summation-error-bound.md).
 - [Perturbation theory for linear systems](../../LinearAlgebra/matrix-decompositions/perturbation-theory-for-linear-systems/README.md): the condition number bound and the backward error of an approximate solution.
-- [Horner's method](../../ComputerScience/algebraic-and-numerical-algorithms/horner-s-method/README.md) and [interval arithmetic](interval-arithmetic/README.md) as two ways of evaluating with controlled error.
+- [Horner's method](../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/horner-s-method/README.md) and [interval arithmetic](interval-arithmetic/README.md) as two ways of evaluating with controlled error.
 
 Project: compute $\sum 1/k^2$ forwards, backwards, pairwise and with compensated summation in single and double precision, and compare the observed errors with the a priori bounds.
 
@@ -54,7 +54,7 @@ Project: plot the error of a centered difference against $h$ on a log scale to l
 Outcomes: perform Gaussian elimination as an LU factorization and count its operations; explain why partial pivoting is used and what element growth means for stability; factor symmetric positive definite matrices by Cholesky without pivoting; exploit banded structure.
 
 - [Gaussian elimination and reduced row echelon form](../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/README.md) and [LU decomposition](../../LinearAlgebra/matrix-decompositions/lu-decomposition/README.md).
-- [Growth in Gaussian elimination with partial pivoting](../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/growth-in-gaussian-elimination-with-partial-pivoting.md) and the backward stability results of rounding error analysis.
+- [Growth in Gaussian elimination with partial pivoting](../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/rounding-error-analysis/growth-in-gaussian-elimination-with-partial-pivoting.md) and the backward stability results of rounding error analysis.
 - [Cholesky factorization](../../LinearAlgebra/matrix-decompositions/cholesky-factorization/README.md): [existence and uniqueness](../../LinearAlgebra/matrix-decompositions/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md).
 
 Project: implement LU with and without partial pivoting and Cholesky; measure residuals and errors on random, Hilbert and tridiagonal matrices, and observe the $n^3$ cost.
@@ -120,7 +120,7 @@ Outcomes: transform a symmetric positive definite system by a symmetric positive
 
 - [Convergence of preconditioned conjugate gradients](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md).
 - The NP-completeness of [minimum fill-in](../../TheoryOfComputation/np-completeness/graph-covering-and-domination/minimum-fill-in/README.md), which is why sparse direct solvers order heuristically.
-- [Communication lower bounds](../../ComputerScience/algebraic-and-numerical-algorithms/communication-lower-bounds/README.md) and [matrix multiplication algorithms](../../ComputerScience/algebraic-and-numerical-algorithms/matrix-multiplication-algorithms/README.md), for the cost model behind blocked and sparse kernels.
+- [Communication lower bounds](../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/communication-lower-bounds/README.md) and [matrix multiplication algorithms](../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/matrix-multiplication-algorithms/README.md), for the cost model behind blocked and sparse kernels.
 
 Project: precondition CG for a variable-coefficient diffusion matrix by Jacobi and by incomplete Cholesky; plot the spectra of $M^{-1}A$ and the iteration counts against the grid size.
 
@@ -137,8 +137,8 @@ Project: compute a rank-$k$ approximation of an image or a kernel matrix by the 
 ## Graduate electives
 
 - **Approximation theory**: [approximation theory](../approximation-theory/README.md), including [Bernstein polynomials](../approximation-theory/bernstein-polynomials/README.md), [sparse recovery under the restricted isometry property](../approximation-theory/sparse-recovery-under-the-restricted-isometry-pr/README.md) and [low-rank matrix recovery](../approximation-theory/low-rank-matrix-recovery/README.md).
-- **Fast transforms and algorithms**: the [fast Fourier transform](../../ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/README.md) and [Strassen's algorithm](../../ComputerScience/algebraic-and-numerical-algorithms/strassen-algorithm/README.md).
-- **Mixed precision**: [iterative refinement in mixed precision](../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/mixed-precision-iterative-refinement-convergence-contract.md).
+- **Fast transforms and algorithms**: the [fast Fourier transform](../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/fast-fourier-transform/README.md) and [Strassen's algorithm](../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/strassen-algorithm/README.md).
+- **Mixed precision**: [iterative refinement in mixed precision](../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/rounding-error-analysis/mixed-precision-iterative-refinement-convergence-contract.md).
 - **Smooth optimization**: [line search methods](line-search-methods/README.md), [quasi-Newton methods](quasi-newton-methods/README.md) and [Newton's method for minimization](../convex-analysis-and-variations/newton-s-method-for-minimization/README.md).
 - **Statistics and data**: [principal component analysis](../../Probability/linear-models-multivariate/principal-component-analysis/README.md), where the SVD and the Davis–Kahan theorem meet sampling.
 

@@ -9,7 +9,7 @@ By the pendent pair lemma, either some global minimum cut separates the pendent 
 ## Depends on
 
 - [Maximum adjacency orderings](maximum-adjacency-ordering.md)
-- [Minimum cut size](../../../randomized-algorithms/karger-s-algorithm/is-min-cut.md)
+- [Minimum cut size](../../../algorithm-design-and-optimization/randomized-algorithms/karger-s-algorithm/is-min-cut.md)
 
 ## Proof depends on
 

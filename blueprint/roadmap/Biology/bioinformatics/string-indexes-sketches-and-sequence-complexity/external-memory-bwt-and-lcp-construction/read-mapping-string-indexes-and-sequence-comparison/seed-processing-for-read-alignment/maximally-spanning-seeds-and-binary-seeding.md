@@ -22,7 +22,7 @@ The source assumes $\Sigma_Q \subseteq \Sigma_R$ when it defines fully covering 
 
 ## Depends on
 
-- [FM-index backward search](../../../../../../ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/backward-search.md)
+- [FM-index backward search](../../../../../../ComputerScience/algorithmic-models-and-classical-problems/text-indexing-and-compression/burrows-wheeler-transform-and-fm-index/backward-search.md)
 
 ## Expansion
 

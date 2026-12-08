@@ -22,8 +22,8 @@ The hierarchical construction of the same paper improves the overhead to $O((\lo
 
 ## Proof depends on
 
-- [Batcher's odd-even merge sort sorts every input over every linear order](../../sorting-and-searching/sorting-networks/batcher-odd-even-mergesort/odd-even-sorter-sorts.md)
-- [Size of Batcher's odd-even merge sort](../../sorting-and-searching/sorting-networks/batcher-odd-even-mergesort/length-odd-even-sort-n.md)
+- [Batcher's odd-even merge sort sorts every input over every linear order](../../algorithmic-models-and-classical-problems/sorting-networks/batcher-odd-even-mergesort/odd-even-sorter-sorts.md)
+- [Size of Batcher's odd-even merge sort](../../algorithmic-models-and-classical-problems/sorting-networks/batcher-odd-even-mergesort/length-odd-even-sort-n.md)
 - [Oblivious RAM and oblivious simulation](oblivious-ram-and-oblivious-simulation.md)
 
 ## Expansion

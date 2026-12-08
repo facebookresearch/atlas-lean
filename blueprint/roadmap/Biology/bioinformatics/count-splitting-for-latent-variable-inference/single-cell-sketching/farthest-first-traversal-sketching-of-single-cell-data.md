@@ -30,12 +30,12 @@ nearest previous representative:
 
 ## Depends on
 
-- [The k-center objective](../../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/k-center-objective.md)
+- [The k-center objective](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/part-01/k-center-objective.md)
 
 ## Proof depends on
 
-- [Gonzalez's farthest-first traversal is a 2-approximation for metric k-center](../../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/gonzalez-farthest-first-two-approximation.md)
-- [Approximating metric k-center within a factor below 2 is NP-hard](../../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/k-center-hardness-below-two.md)
+- [Gonzalez's farthest-first traversal is a 2-approximation for metric k-center](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/part-01/gonzalez-farthest-first-two-approximation.md)
+- [Approximating metric k-center within a factor below 2 is NP-hard](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/part-01/k-center-hardness-below-two.md)
 
 ## Expansion
 

@@ -33,8 +33,8 @@ The identity is linearity over $\mathbb{Z}$ followed by reduction modulo $q$; re
 ## Depends on
 
 - [LWE with a prescribed secret distribution](../small-and-sparse-secret-lwe/lwe-with-a-secret-distribution.md)
-- [The block Korkine–Zolotarev (BKZ) reduction algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/bkz-algorithm.md)
-- [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
+- [The block Korkine–Zolotarev (BKZ) reduction algorithm](../../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/lattice-basis-reduction/bkz-algorithm.md)
+- [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
 
 ## Proof depends on
 

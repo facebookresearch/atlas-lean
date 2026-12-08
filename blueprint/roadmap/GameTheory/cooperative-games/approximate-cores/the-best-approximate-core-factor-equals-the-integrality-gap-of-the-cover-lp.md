@@ -9,7 +9,7 @@ An integral balanced family is a partition of $A$, whose cost is at least $c(A)$
 ## Depends on
 
 - [Cost-sharing game and its γ-approximate core](cost-sharing-game-and-its-approximate-core.md)
-- [Integrality gaps of linear programming relaxations](../../../ComputerScience/approximation-algorithms/lp-based-approximation/integrality-gaps-of-linear-programming.md)
+- [Integrality gaps of linear programming relaxations](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/lp-based-approximation/part-02/integrality-gaps-of-linear-programming.md)
 
 ## Proof depends on
 

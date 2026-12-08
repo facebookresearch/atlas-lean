@@ -6,7 +6,7 @@ Input clauses have three signed literals with canonically framed little-endian b
 
 ## Depends on
 
-- [The Goemans–Williamson constant](../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/gw-constant.md); the change of variable $\rho=\cos\theta$ identifies the infimum domains.
+- [The Goemans–Williamson constant](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/goemans-williamson-max-cut-algorithm/gw-constant.md); the change of variable $\rho=\cos\theta$ identifies the infimum domains.
 - [Finite-alphabet TM2 with binary input and output](../../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 
 ## Proof depends on

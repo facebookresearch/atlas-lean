@@ -11,7 +11,7 @@ For (1), summing the degrees $\deg_J(v)$ over $v \in U$ counts each edge of $J$ 
 
 ## Depends on
 
-- [T-joins and the T-join dominant polyhedron](../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/t-join-dominant.md)
+- [T-joins and the T-join dominant polyhedron](../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/part-02/t-join-dominant.md)
 
 ## Proof depends on
 

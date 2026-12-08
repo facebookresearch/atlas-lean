@@ -8,7 +8,7 @@ The prime generator that, on input $1^n$, draws up to $3n^2$ uniform $n$-bit odd
 
 ## Depends on
 
-- [The Miller–Rabin test](../../../../algebraic-and-numerical-algorithms/miller-rabin-primality-test/miller-rabin.md)
+- [The Miller–Rabin test](../../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/miller-rabin-primality-test/miller-rabin.md)
 - [RSA key](../../rsa-cryptosystem/key.md)
 
 ## Sources

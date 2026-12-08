@@ -17,7 +17,7 @@ The source's Proposition 1 prints the second claim as an equality, "a tree $\Gam
 
 ## Proof depends on
 
-- [Nice tree decompositions](../../../../../ComputerScience/dynamic-programming/tree-decomposition-dynamic-programming/nice-tree-decomposition.md)
+- [Nice tree decompositions](../../../../../ComputerScience/algorithm-design-and-optimization/dynamic-programming/tree-decomposition-dynamic-programming/nice-tree-decomposition.md)
 
 ## Expansion
 

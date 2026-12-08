@@ -2,7 +2,7 @@
 
 A $B^\varepsilon$-tree ($\varepsilon \in (0, 1]$) allocates a fraction of each internal disk block to pivots of degree $\Theta(B^\varepsilon)$ and the remainder to a pending-update buffer, spanning the update–query trade-off frontier continuously between write-optimized trees and standard B-trees.
 
-Consider the [external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md) with block size $B \ge 2$ and internal memory size $M \ge 2B$, storing $N > M$ key-value entries, and fix a tuning parameter $\varepsilon \in (0, 1]$ such that $B^\varepsilon \ge 2$. A *$B^\varepsilon$-tree* (Brodal and Fagerberg's buffered B-tree) is a balanced multiway search tree in which:
+Consider the [external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md) with block size $B \ge 2$ and internal memory size $M \ge 2B$, storing $N > M$ key-value entries, and fix a tuning parameter $\varepsilon \in (0, 1]$ such that $B^\varepsilon \ge 2$. A *$B^\varepsilon$-tree* (Brodal and Fagerberg's buffered B-tree) is a balanced multiway search tree in which:
 
 - leaves hold $\Theta(B)$ entries;
 - for $\varepsilon \in (0, 1)$, internal nodes (except the root) have degree $\Theta(B^\varepsilon)$ and store $\Theta(B^\varepsilon)$ pivots together with an update buffer of size $\Theta(B - B^\varepsilon) = \Theta(B)$ inside $O(1)$ blocks (at the endpoint $\varepsilon = 1$, buffers vanish and the structure reduces to a standard [B-tree](btree-external-memory-io-and-write-amplification.md)); and
@@ -41,7 +41,7 @@ $$
 ## Proof depends on
 
 - [External-memory B-tree I/O complexity and random-write amplification](btree-external-memory-io-and-write-amplification.md)
-- [The external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
+- [The external-memory model](../../algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
 
 ## Sources
 

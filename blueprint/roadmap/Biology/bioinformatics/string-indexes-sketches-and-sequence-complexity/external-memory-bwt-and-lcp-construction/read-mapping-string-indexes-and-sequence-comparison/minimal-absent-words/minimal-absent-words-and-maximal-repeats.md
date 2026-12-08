@@ -21,7 +21,7 @@ The source considers only nonempty $\alpha$ ("The restriction could be removed b
 ## Depends on
 
 - [Suffix array](../../../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array.md)
-- [Burrows–Wheeler transform](../../../../../../ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/bwt.md)
+- [Burrows–Wheeler transform](../../../../../../ComputerScience/algorithmic-models-and-classical-problems/text-indexing-and-compression/burrows-wheeler-transform-and-fm-index/bwt.md)
 - [The LCP array](../../../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/lcp-array.md)
 
 ## Proof depends on

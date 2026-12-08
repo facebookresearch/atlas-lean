@@ -4,8 +4,8 @@ Let $G = (V, E)$ be a simple connected undirected graph with minimum degree $\de
 
 ## Depends on
 
-- [Minimum cut size](../../../../randomized-algorithms/karger-s-algorithm/is-min-cut.md)
-- [Edge contraction](../../../../randomized-algorithms/karger-s-algorithm/contract.md)
+- [Minimum cut size](../../../../algorithm-design-and-optimization/randomized-algorithms/karger-s-algorithm/is-min-cut.md)
+- [Edge contraction](../../../../algorithm-design-and-optimization/randomized-algorithms/karger-s-algorithm/contract.md)
 - [Steiner minimum cuts of a terminal set](../isolating-cuts-and-steiner-min-cuts/steiner-minimum-cut.md)
 
 ## Sources

@@ -30,7 +30,7 @@ the order of the suffixes, so the final order is the suffix array.
 
 ## Proof depends on
 
-- [Running time of counting sort](../../../sorting-and-searching/counting-sort/counting-sort-time.md)
+- [Running time of counting sort](../../../algorithmic-models-and-classical-problems/distribution-sorting-and-searching/counting-sort/counting-sort-time.md)
 
 ## Sources
 

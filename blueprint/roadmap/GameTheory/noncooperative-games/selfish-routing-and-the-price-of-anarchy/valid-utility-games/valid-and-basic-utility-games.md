@@ -5,7 +5,7 @@ A *utility game* has players $i$ choosing strategies from finite sets $S_i$ of e
 ## Depends on
 
 - [Strategic Game](../../../not-yet-classified/part-02/strategic-game/strategic-game.md)
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

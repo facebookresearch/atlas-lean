@@ -4,8 +4,8 @@ Let $f$ be a symmetric set function on a finite set $V$ with $|V| \ge 2$ (for a 
 
 ## Depends on
 
-- [Minimum cut size](../../../randomized-algorithms/karger-s-algorithm/is-min-cut.md)
-- [Submodular set function](../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Minimum cut size](../../../algorithm-design-and-optimization/randomized-algorithms/karger-s-algorithm/is-min-cut.md)
+- [Submodular set function](../../../algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

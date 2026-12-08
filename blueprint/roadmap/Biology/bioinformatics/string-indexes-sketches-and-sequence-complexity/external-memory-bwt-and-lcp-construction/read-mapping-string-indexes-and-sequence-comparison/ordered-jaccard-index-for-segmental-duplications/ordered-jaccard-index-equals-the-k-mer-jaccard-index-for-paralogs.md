@@ -16,7 +16,7 @@ If the conditions of the lemma are satisfied, $s \circledast s'$ can be calculat
 
 ## Depends on
 
-- [Edit distance algorithm](../../../../../../ComputerScience/string-algorithms/edit-distance/edit-distance.md)
+- [Edit distance algorithm](../../../../../../ComputerScience/algorithmic-models-and-classical-problems/string-matching-and-edit-distance/edit-distance/edit-distance.md)
 - [The k-mers of a string](../../../../sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/kmers.md)
 
 ## Expansion

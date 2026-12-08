@@ -15,7 +15,7 @@ Sample edges (with weights treated as multiplicities) at a rate making the minim
 
 - [A near-maximum tree packing has many trees that 2-respect a minimum cut](tree-packing-two-respects-minimum-cut.md)
 - [Fixed-direction Chernoff bound](../../../../../Probability/large-deviations/cram-r-s-theorem/cramer-upper-bound.md)
-- [At most $n(n-1)/2$ minimum cuts](../../../../randomized-algorithms/karger-s-algorithm/two-mul-length-min-cuts-le.md)
+- [At most $n(n-1)/2$ minimum cuts](../../../../algorithm-design-and-optimization/randomized-algorithms/karger-s-algorithm/two-mul-length-min-cuts-le.md)
 
 ## Sources
 

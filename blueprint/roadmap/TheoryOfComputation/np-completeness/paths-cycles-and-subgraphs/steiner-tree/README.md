@@ -11,7 +11,7 @@
 
 ## Related topics
 
-- [Primal–dual method for constrained forests](../../../../ComputerScience/approximation-algorithms/primal-dual-method-for-constrained-forests/README.md): Steiner trees and Steiner
+- [Primal–dual method for constrained forests](../../../../ComputerScience/algorithm-design-and-optimization/approximation-algorithms/primal-dual-method-for-constrained-forests/README.md): Steiner trees and Steiner
   forests are proper constrained forest problems, approximable within $2 - 2/|A|$.
 - [Instances of POINT-TO-POINT CONNECTION](point-to-point-connection-instance.md)
 - [Well-formed instances of POINT-TO-POINT CONNECTION](well-formed-2.md)

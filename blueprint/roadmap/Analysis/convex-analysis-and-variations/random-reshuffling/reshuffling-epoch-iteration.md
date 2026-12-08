@@ -23,7 +23,7 @@ $$
 
 The recurrence is deterministic once the order is given. A random
 reshuffling run of $T$ epochs, for a nonnegative integer $T$, draws a fresh
-[uniformly random rearrangement](../../../ComputerScience/randomized-algorithms/average-case-running-time/uniform-permutation.md)
+[uniformly random rearrangement](../../../ComputerScience/algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/uniform-permutation.md)
 of the list $(1,\ldots,n)$ at the start of each epoch $0\le t\lt T$.
 For every bijection $\sigma$ and every previous permutation history of
 positive probability, the conditional probability
@@ -35,7 +35,7 @@ consists of one step, $x_{t+1}=x_t-\gamma\nabla f_1(x_t)$.
 ## Depends on
 
 - [Gradient of a function on Euclidean coordinate space](../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md) for the component gradients.
-- [Uniformly random rearrangement of a list](../../../ComputerScience/randomized-algorithms/average-case-running-time/uniform-permutation.md) for the per-epoch sampling law, not the recurrence at a prescribed order.
+- [Uniformly random rearrangement of a list](../../../ComputerScience/algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/uniform-permutation.md) for the per-epoch sampling law, not the recurrence at a prescribed order.
 
 ## Sources
 

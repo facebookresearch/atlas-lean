@@ -9,7 +9,7 @@ Same induction as Stoer-Wagner, with submodularity and symmetry replacing the gr
 ## Depends on
 
 - [Maximum adjacency orderings](maximum-adjacency-ordering.md)
-- [Submodular set function](../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on
 

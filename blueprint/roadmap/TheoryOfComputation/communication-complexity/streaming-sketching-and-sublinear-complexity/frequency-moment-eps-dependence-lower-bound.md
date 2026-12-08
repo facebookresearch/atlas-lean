@@ -34,17 +34,17 @@ $$
 
 ## Depends on
 
-- [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
+- [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
 
 ## Proof depends on
 
 - [Chakrabarti–Regev lower bound for Gap-Hamming Distance](gap-hamming-distance-communication-lower-bound.md)
 - [One-way communication complexity](one-way-communication-complexity.md)
-- [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
+- [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
 
 ## Background
 
-- [Polynomial space for approximating $F_k$, $k \ge 6$](../../../ComputerScience/randomized-algorithms/frequency-moments-of-data-streams/space-lower-bound-freq-moment.md): Polynomial space lower bound $\Omega(n^{1 - 5/k})$ for $F_k$ when $k \ge 6$.
+- [Polynomial space for approximating $F_k$, $k \ge 6$](../../../ComputerScience/algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/frequency-moments-of-data-streams/space-lower-bound-freq-moment.md): Polynomial space lower bound $\Omega(n^{1 - 5/k})$ for $F_k$ when $k \ge 6$.
 
 ## Sources
 

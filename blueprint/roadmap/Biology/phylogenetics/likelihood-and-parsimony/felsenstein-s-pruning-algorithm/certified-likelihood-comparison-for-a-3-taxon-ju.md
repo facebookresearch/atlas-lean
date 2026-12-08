@@ -22,7 +22,7 @@ A full treatment splits this target into separately stated results:
 
 Prerequisites:
 
-- [Certified enclosure for a rounded recursive log-likelihood sum](../../../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/abs-rsum-sub-sum-le.md)
+- [Certified enclosure for a rounded recursive log-likelihood sum](../../../../ComputerScience/algebraic-and-numerical-algorithms/numerical-and-floating-point-algorithms/rounding-error-analysis/abs-rsum-sub-sum-le.md)
 - [Felsenstein's pruning algorithm computes the likelihood conditioned on the root state](prune-eq-brute-lik.md)
 - [HKY85 matrix is a rate matrix](../../substitution-models/time-reversible-nucleotide-substitution-models/is-rate-matrix-hky-rate.md) (the Jukes–Cantor rate matrix is the HKY85 case with $\kappa=1$ and uniform base frequencies, up to the time scale)
 

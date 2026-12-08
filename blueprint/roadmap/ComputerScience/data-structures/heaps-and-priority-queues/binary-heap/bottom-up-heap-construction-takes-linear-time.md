@@ -16,12 +16,12 @@
 3. Write $S(n)$ for the sum. For $i < \lfloor n/2 \rfloor$ we have $\lfloor n/(i+1) \rfloor \ge 2$ and $\lfloor \lfloor n/(i+1) \rfloor / 2 \rfloor = \lfloor \lfloor n/2 \rfloor/(i+1) \rfloor$, so the height of $i$ in the tree with $n$ nodes is one more than in the tree with $\lfloor n/2 \rfloor$ nodes; every $i \ge \lfloor n/2 \rfloor$ is a leaf. Hence $S(n) = \lfloor n/2 \rfloor + S(\lfloor n/2 \rfloor)$, and since $s_2(n) = (n \bmod 2) + s_2(\lfloor n/2 \rfloor)$, induction on $n$ gives $S(n) + s_2(n) = n$. In particular $S \le n$, so the construction makes at most $n$ swaps and at most $2n$ comparisons.
 4. The binary expansion of $2^{h+1} - 1$ consists of $h + 1$ ones, so part 3 gives $S = 2^{h+1} - 1 - (h + 1)$. Directly, as in the source: write $S = \sum_{i=0}^{h} 2^i (h - i)$ and compute $2S - S$. The terms involving $h$ cancel, leaving $S = -h + \sum_{j=1}^{h} 2^j = 2^{h+1} - 2 - h$.
 
-[Heapsort with bottom-up heap construction](../../../sorting-and-searching/heapsort/bottom-up-heap-sort-correct-comparisons.md) builds on this construction.
+[Heapsort with bottom-up heap construction](../../../algorithmic-models-and-classical-problems/comparison-sorting-and-selection/heapsort/bottom-up-heap-sort-correct-comparisons.md) builds on this construction.
 
 ## Background
 
 - [Total sift-down cost is at most three per remaining level](sift-down-time-le.md)
-- [Heap sort](../../../sorting-and-searching/heapsort/heap-sort.md)
+- [Heap sort](../../../algorithmic-models-and-classical-problems/comparison-sorting-and-selection/heapsort/heap-sort.md)
 
 ## Sources
 

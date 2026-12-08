@@ -6,7 +6,7 @@
 
 ## Depends on
 
-- [Comparison trees](../../../../sorting-and-searching/algorithm-analysis-models/comparison-trees.md)
+- [Comparison trees](../../../../algorithmic-models-and-classical-problems/distribution-sorting-and-searching/algorithm-analysis-models/comparison-trees.md)
 
 ## Proof depends on
 

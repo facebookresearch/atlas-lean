@@ -8,8 +8,8 @@ Statement prerequisites:
 
 - [Open-addressing hash table](../open-addressing/open-addressing.md)
 - [Lookup in an open-addressing table](../open-addressing/lookup.md)
-- [Uniformly random rearrangement of a list](../../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
-- [Expected running time](../../../randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of a finite probe count.
+- [Uniformly random rearrangement of a list](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/uniform-permutation.md)
+- [Expected running time](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of a finite probe count.
 
 Proof prerequisites:
 

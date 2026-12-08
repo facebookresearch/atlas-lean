@@ -12,7 +12,7 @@ This is the definition of Bringmann, Cassis and Fischer, whose sparse-hitting bo
 ## Depends on
 
 - [SCC partition](../../traversal-and-connectivity/strongly-connected-components/is-sccpartition.md)
-- [Las Vegas and Monte Carlo algorithms](../../../randomized-algorithms/probabilistic-analysis-tools/las-vegas-and-monte-carlo-algorithms.md)
+- [Las Vegas and Monte Carlo algorithms](../../../algorithm-design-and-optimization/randomized-algorithms/probabilistic-analysis-tools/part-02/las-vegas-and-monte-carlo-algorithms.md)
 
 ## Sources
 

@@ -4,7 +4,7 @@ The minimum enclosing disk of $n \ge 1$ points in $\mathbb{R}^2$, in any positio
 
 ## Depends on
 
-- [Average formula for the expected time over random orderings](../../../../randomized-algorithms/average-case-running-time/expected-time-uniform-permutation.md)
+- [Average formula for the expected time over random orderings](../../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/expected-time-uniform-permutation.md)
 
 ## Proof depends on
 

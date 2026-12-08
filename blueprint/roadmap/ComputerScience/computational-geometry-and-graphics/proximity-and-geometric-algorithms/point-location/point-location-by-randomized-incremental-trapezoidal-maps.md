@@ -5,7 +5,7 @@ Let $S$ be a set of $n$ segments as in the definition of the trapezoidal map. In
 ## Depends on
 
 - [Trapezoidal map](trapezoidal-map.md)
-- [Average formula for the expected time over random orderings](../../../randomized-algorithms/average-case-running-time/expected-time-uniform-permutation.md)
+- [Average formula for the expected time over random orderings](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/expected-time-uniform-permutation.md)
 
 ## Proof depends on
 

@@ -11,14 +11,14 @@ each structure with its invariants and the cost of its operations:
 to [spanning trees, flows and matchings](graph-algorithms/spanning-trees-and-matchings/README.md) by the algorithms
 of Kruskal, Prim, Edmonds–Karp and Gale–Shapley.
 The design and analysis of algorithms continues with
-[sorting and searching](sorting-and-searching/README.md),
-[dynamic programming](dynamic-programming/README.md),
-[greedy algorithms and matroids](greedy-algorithms-and-matroids/README.md),
-[approximation](approximation-algorithms/README.md), [online](online-algorithms/README.md),
-[randomized](randomized-algorithms/README.md) and [parallel](parallel-algorithms/README.md)
+[sorting and searching](algorithmic-models-and-classical-problems/comparison-sorting-and-selection/README.md),
+[dynamic programming](algorithm-design-and-optimization/dynamic-programming/README.md),
+[greedy algorithms and matroids](algorithm-design-and-optimization/greedy-algorithms-and-matroids/README.md),
+[approximation](algorithm-design-and-optimization/approximation-algorithms/README.md), [online](algorithmic-models-and-classical-problems/paging-k-server-and-list-update/README.md),
+[randomized](algorithm-design-and-optimization/randomized-algorithms/README.md) and [parallel](algorithmic-models-and-classical-problems/parallel-and-memory-hierarchy-algorithms/README.md)
 algorithms, [algebraic and numerical algorithms](algebraic-and-numerical-algorithms/README.md),
 [computational geometry](computational-geometry-and-graphics/README.md),
-[string algorithms](string-algorithms/README.md),
+[string algorithms](algorithmic-models-and-classical-problems/string-matching-and-edit-distance/README.md),
 [heuristic search and planning](heuristic-search-and-planning/README.md) and
 [quantum algorithms](quantum-algorithms/README.md).
 [Cryptography](cryptography/README.md) proves the security of encryption, authentication,
@@ -44,28 +44,21 @@ and hidden Markov models, Bayesian inference, supervised learning, and
 mistake bound and the Freund–Schapire bound on the training error of AdaBoost.
 
 - [Algebraic and numerical algorithms](algebraic-and-numerical-algorithms/README.md)
-- [Approximation algorithms](approximation-algorithms/README.md)
-- [Computational geometry](computational-geometry-and-graphics/README.md)
+- [Algorithm design and optimization](algorithm-design-and-optimization/README.md)
+- [Algorithmic models and classical problems](algorithmic-models-and-classical-problems/README.md)
+- [Computational geometry and computer graphics](computational-geometry-and-graphics/README.md)
 - [Computer security](computer-security/README.md)
 - [Computer systems](computer-systems/README.md)
 - [Concurrent systems and protocols](concurrent-systems-and-protocols/README.md)
 - [Cryptography](cryptography/README.md)
 - [Data structures](data-structures/README.md)
 - [Databases](databases/README.md)
-- [Dynamic programming](dynamic-programming/README.md)
 - [Graph algorithms](graph-algorithms/README.md)
-- [Greedy algorithms and matroids](greedy-algorithms-and-matroids/README.md)
 - [Heuristic search and planning](heuristic-search-and-planning/README.md)
 - [Machine learning](machine-learning/README.md)
-- [Memory-hierarchy algorithms](memory-hierarchy-algorithms/README.md)
 - [Not yet classified](not-yet-classified/README.md)
-- [Online algorithms](online-algorithms/README.md)
-- [Parallel algorithms](parallel-algorithms/README.md)
 - [Process calculi and behavioural equivalence](process-calculi/README.md)
 - [Program logics and verification](program-logics-and-verification/README.md)
 - [Programming language semantics](programming-language-semantics/README.md)
 - [Quantum algorithms](quantum-algorithms/README.md)
-- [Randomized algorithms and probabilistic analysis](randomized-algorithms/README.md)
-- [Sorting and searching](sorting-and-searching/README.md)
-- [String algorithms](string-algorithms/README.md)
 - [Type systems and lambda calculi](type-systems-and-lambda-calculi/README.md)

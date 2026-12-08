@@ -20,7 +20,7 @@ Parts (a) and (b) hold because distinct labels differ in some coordinate $i$, wh
 ## Proof depends on
 
 - [Minimum isolating cuts are closed under intersection and union](isolating-cuts-lattice.md)
-- [Submodular set function](../../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+- [Submodular set function](../../../../algorithm-design-and-optimization/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Sources
 

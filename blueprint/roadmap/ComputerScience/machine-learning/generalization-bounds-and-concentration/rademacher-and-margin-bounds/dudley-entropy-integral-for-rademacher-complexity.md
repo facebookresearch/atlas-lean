@@ -29,7 +29,7 @@ Explicit constants. If $F$ lies within distance $R$ of some $f_0$, then $R' = c/
 - [Massart's finite-class lemma](../rademacher-complexity/rademacher-complexity-le-of-finite.md)
 - [Dudley's packing bound for classes of bounded VC dimension](../../pac-learning/sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/dudley-packing-bound-for-vc-classes.md)
 - [Rademacher generalization bound for bounded function classes](rademacher-generalization-bound.md)
-- [Dudley's chaining bound for Rademacher sums](../../../randomized-algorithms/random-strings-and-fingerprints/chaining-bound-for-rademacher-sums.md)
+- [Dudley's chaining bound for Rademacher sums](../../../algorithm-design-and-optimization/randomized-algorithms/random-strings-and-fingerprints/chaining-bound-for-rademacher-sums.md)
 
 ## Sources
 

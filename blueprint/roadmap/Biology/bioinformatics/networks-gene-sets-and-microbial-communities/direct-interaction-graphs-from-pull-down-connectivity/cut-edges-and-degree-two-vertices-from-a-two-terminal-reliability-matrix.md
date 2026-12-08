@@ -18,7 +18,7 @@ Each pair is tested in $O(|V|^2)$ time; removing a cut edge splits the problem i
 
 ## Depends on
 
-- [Bridge test for an edge set](../../../../ComputerScience/greedy-algorithms-and-matroids/graphic-matroid/bridge-in.md)
+- [Bridge test for an edge set](../../../../ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids/graphic-matroid/bridge-in.md)
 
 ## Expansion
 

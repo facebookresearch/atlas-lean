@@ -14,7 +14,7 @@ Group the minimum cuts into classes of pairwise crossing cuts; by the corner lem
 
 - [Corner structure of two crossing minimum cuts](crossing-minimum-cuts-corners.md)
 - [Minimum cuts of a weighted cactus are tree edges or pairs of edges on one cycle](cactus-minimum-cuts-classification.md)
-- [At most $n(n-1)/2$ minimum cuts](../../../ComputerScience/randomized-algorithms/karger-s-algorithm/two-mul-length-min-cuts-le.md)
+- [At most $n(n-1)/2$ minimum cuts](../../../ComputerScience/algorithm-design-and-optimization/randomized-algorithms/karger-s-algorithm/two-mul-length-min-cuts-le.md)
 - [Crossing pairs of vertex bipartitions](crossing-vertex-bipartitions.md)
 
 ## Sources

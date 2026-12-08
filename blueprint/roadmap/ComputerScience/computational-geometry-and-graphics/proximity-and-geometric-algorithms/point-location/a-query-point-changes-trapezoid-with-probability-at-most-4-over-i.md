@@ -5,7 +5,7 @@ Let $S$ be a set of $n$ non-crossing segments in general position, inserted in u
 ## Depends on
 
 - [Trapezoidal map](trapezoidal-map.md)
-- [Uniformly random rearrangement of a list](../../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
+- [Uniformly random rearrangement of a list](../../../algorithm-design-and-optimization/randomized-algorithms/average-case-running-time/uniform-permutation.md)
 
 ## Proof depends on
 

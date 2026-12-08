@@ -20,7 +20,7 @@ Because $k$ is small for short reads (about 4–5% of the read length), the band
 
 - [q-gram (seed) filtering lemma for approximate matching](../../../../sequence-alignment/q-gram-filtering-lemma-for-approximate-matching.md)
 - [One column update of the bit-vector algorithm](../../../../sequence-alignment/approximate-string-matching/step.md)
-- [Edit distance algorithm](../../../../../../ComputerScience/string-algorithms/edit-distance/edit-distance.md)
+- [Edit distance algorithm](../../../../../../ComputerScience/algorithmic-models-and-classical-problems/string-matching-and-edit-distance/edit-distance/edit-distance.md)
 
 ## Expansion
 
