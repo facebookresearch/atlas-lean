@@ -57,7 +57,8 @@ structure MatchingData {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
     polytope b u = convexHull ℝ
       {y | ∃ x : E → ℕ, isCapacitatedBMatching b u x ∧ y = fun e => (x e : ℝ)}
 
-/-- **B-matchings and capacitated b-matchings.** Definitions for a finite undirected
+/-- **A b-matching respects vertex degree bounds; capacities also bound edge multiplicities.**
+Definitions for a finite undirected
 multigraph with separate vertex and edge types and unordered endpoints. Parallel edges
 remain distinct; loops contribute twice their multiplicity to the degree. A b-matching
 has nonnegative integral edge multiplicities and satisfies every natural-number vertex
@@ -69,9 +70,10 @@ The capacitated b-matching polytope is the convex hull of the feasible integral 
 embedded coordinatewise in real edge space. The requested data carry these defining
 conditions in `MatchingData`.
 
-Sources: J. Edmonds and E. L. Johnson, "Matching: a well-solved class of integer linear
-programs", in *Combinatorial Structures and Their Applications* (1970), pp. 89–92;
-A. Schrijver, *Combinatorial Optimization: Polyhedra and Efficiency*, Vol. A (2003),
+Source: J. Edmonds and E. L. Johnson, "Matching: a well-solved class of integer linear
+programs", in *Combinatorial Structures and Their Applications* (1970), pp. 89–92.
+
+Source: A. Schrijver, *Combinatorial Optimization: Polyhedra and Efficiency*, Vol. A (2003),
 §§31.1 and 32.1. -/
 public def_wanted bMatchings {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
     (ends : E → Sym2 V) : MatchingData ends
