@@ -2595,6 +2595,7 @@
   "WantedExt/Physics/NegativeKillingEnergyWanted": {"to": "Physics/physical-cosmology", "title": "Rotating black holes"},
   "WantedExt/Physics/PlanarAndersonOperatorWanted": {"to": "Physics/quantum-mechanics", "title": "Planar Anderson operator"},
   "WantedExt/Physics/PlanarPIVDisplacementEstimatorWanted": {"to": "Physics/fluid-mechanics", "title": "Laminar boundary layers"},
+  "WantedExt/Physics/PoinsotPolhodeWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Spacecraft attitude dynamics, topological obstructions, and momentum-exchange control"},
   "WantedExt/Physics/QuadraticResponseHarmonicsWanted": {"to": "Physics/waves-and-acoustics", "title": "Standing waves and harmonics"},
   "WantedExt/Physics/QuarkColorQuadraticCasimirWanted": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
   "WantedExt/Physics/RCWeightedIntegratedSquaredVoltageGainWanted": {"to": "Physics/quantities-and-measurement", "title": "Noise and phase-sensitive detection"},
