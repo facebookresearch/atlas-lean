@@ -187908,6 +187908,7 @@
 "WantedExt.Analysis.LinearQuadraticInfiniteHorizonWanted.continuous_lqr_infinite_horizon": "17e7a87ade6e671c",
 "WantedExt.Analysis.Optimization.BarzilaiBorweinWanted.raydan_tendsto_gradient": "081f545d362c63c5",
 "WantedExt.Analysis.Optimization.FletcherReevesWanted.fletcherReeves_liminf_norm_gradient": "cf58a7d1cfa41a88",
+"WantedExt.Analysis.PerronEigenvectorWanted.perron_eigenvector_nonneg": "314988d521fba6d4",
 "WantedExt.Analysis.SecondOrderSufficientConditionWanted.isStrictLocalMin_of_fderiv_eq_zero_of_posDef": "678e17d3f8cccfdc",
 "WantedExt.Analysis.SubspaceIterationWanted.spectralProjector": "b8f83738fb27794f",
 "WantedExt.Analysis.SubspaceIterationWanted.subspace_iteration_convergence": "cdc574098488e1f9",
