@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/BrannanCoefficientAMR22Problem5044Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c4d27a4c343131a1e6fbd5aa17f212ce35594cba705c11a7530fca7bd203e99b", "rationale": "ATLAS-side docstring edit not in formal-math: the brannanOddCoefficientBound docstring says that Problem 5.44 asks for n >= 2 and that the statement includes the known case n = 1. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "dbfe316a6d496ca5899e669af52b111e07c904ef08d1a0a7296f3f4fbce7b27c"}
+  ]
+}

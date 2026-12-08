@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SylowCoveredByOtherSylowsKourovka2Problem30Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e36e5afc9076b5263893780622172659d216a510ed708eac502f42ffa3e4f7b7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5b3cc351dad284f5fe278a9adf2a3301768f22ee85c2c47a8720a975a6fabc5b"}
+  ]
+}

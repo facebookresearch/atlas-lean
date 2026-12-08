@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/FactorialEvenPrimeExponentsErdosProblem646Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b24f9ece41e6bf981e04b1bcdad0049c070e9cc0d74e08ade4c97da9e14ec62d", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "01032fdce4ca44ca4d4fcb7bad5f0965ef23ed7ebfcccef187b23938a9a00f91"}
+  ]
+}
