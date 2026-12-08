@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook167.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "2c16a2b00e84ed6c21eebc7b669ee0a2ea0e0f04940c6cc24e481fd029fd19a7", "rationale": "Move the proved Scottish Book Problem 167 refutation and original claim from WantedExt/Analysis/FunctionalAnalysis/ScottishBook167Wanted.lean; preserve both docstrings and historical source credit. Reuse the existing ATLAS square-summable shift and diagonal operators. Also: the docstring of `ulam167_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}
