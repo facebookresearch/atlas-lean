@@ -53,7 +53,9 @@ is given by an error automaton `A ^err_P`, a complete DFA over `αP` accepting i
 prefixes. Here `err : DFA αP Q` is that error automaton, with finite states `Q` (`Fintype Q`)
 and finite alphabet `αP` (`Fintype αP`); a Mathlib `DFA` has a total transition function, so it
 is complete by construction, and it accepts the finite words whose run from `err.start` ends
-in `err.accept`. The property is the infinite-word language
+in `err.accept`. Write `Φ` for the returned data. Let `A` be the finite action alphabet of the
+finite-state MDP `M`, `s` a state, `σ` an adversary, and `ρ` a finite history starting at `s`.
+The property is the infinite-word language
 `L(Φ_P) = {w ∈ αP ^ω | no prefix of w is in L(A ^err_P)}` (`Φ.langInf`) and the finite-word
 language `L ^*(Φ_P) = {w ∈ αP ^* | no prefix of w is in L(A ^err_P)}` (`Φ.langFin`).
 For an MDP `M` with `αP ⊆ α_M`, modelled by an injective embedding `ι : αP → A`, the
