@@ -14,11 +14,13 @@ public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.MainLemm
 /-! # Lemma 21's pointwise data below the top virtual value (Lemma 21.2)
 
 For each threshold `y ∈ [1, φu)`, `φu = topVirtual r`, Lemma 21 needs a price `p`, a new virtual
-level `φ' ≥ y`, and CDF values `Fp`, `Fp'` (`hlower` of `lemma20_E1_step`). The choice here is
+level `φ' ≥ y`, old left CDF `Fp`, and the closed-form scalar update `Fp'` (`hlower` of
+`lemma20_E1_step`). The choice here is
 
 * `p = r(q_y)/q_y`, the price at the virtual quantile `q_y = Pr[Φ ≥ y] > 0`;
 * `φ' = y`, so the condition on `(y, φ')` is vacuous;
-* `Fp = 1 - s(p)` (the old left CDF at `p`) and `Fp'` the DIMINISH closed form at `Fp`.
+* `Fp = 1 - s(p)` (the old left CDF at `p`) and `Fp'` the algebraic DIMINISH closed-form update
+  at `Fp` (not necessarily in `[0, 1]`; identified with the new CDF only where proved).
 
 The two integral conditions come from Main Lemma 4 at the threshold `y`
 (`integral_virtualTail_threshold`), in the two forms of the comparison:
@@ -57,7 +59,8 @@ theorem intervalIntegrable_virtualTail (hr : ConcaveOn ℝ (Icc 0 1) r)
   (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).2
     ((integrableOn_virtualLaw_real_Ici hr hc).mono_set fun _ hx => lt_trans ha hx.1)
 
-/-- `∫_y^γ D = (γ - y) - ∫_{(y, γ]} Pr[Φ ≥ x]`. -/
+/-- For `r` concave and continuous on `[0, 1]` and `0 < y ≤ γ`, `∫ x in y..γ, virtualCDF r x =
+(γ - y) - ∫ x in Ioc y γ, (virtualLaw r).real (Ici x)`. -/
 theorem integral_virtualCDF_split (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     {y γ : ℝ} (hy : 0 < y) (hyγ : y ≤ γ) :
     ∫ x in y..γ, virtualCDF r x = (γ - y) - ∫ x in Ioc y γ, (virtualLaw r).real (Ici x) := by
@@ -66,7 +69,9 @@ theorem integral_virtualCDF_split (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : Continu
     (intervalIntegrable_virtualTail hr hc hy hyγ), intervalIntegral.integral_const,
     intervalIntegral.integral_of_le hyγ, smul_eq_mul, mul_one]
 
-/-- **Old curve, truncation inequality.** -/
+/-- **Old-curve truncation inequality.** For `r` concave and continuous on `[0, 1]` and `0 < y ≤
+γ`, putting `q = virtualQuantile r y`, `(γ - y) - (r q - y * q - r 0) ≤ ∫ x in y..γ, virtualCDF
+r x`. -/
 theorem integral_virtualCDF_ge (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     {y γ : ℝ} (hy : 0 < y) (hyγ : y ≤ γ) :
     (γ - y) - (r (virtualQuantile r y) - y * virtualQuantile r y - r 0) ≤
@@ -78,7 +83,9 @@ theorem integral_virtualCDF_ge (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : Continuous
       (Eventually.of_forall Ioc_subset_Ioi_self)
   linarith
 
-/-- **New curve, identity** when every virtual value is at most `γ`. -/
+/-- **New-curve truncation identity.** For `r` concave and continuous on `[0, 1]`, `0 < y ≤ γ`,
+and `rightSlope r u ≤ γ` for all `u ∈ (0, 1)`, putting `q = virtualQuantile r y`, `∫ x in y..γ,
+virtualCDF r x = (γ - y) - (r q - y * q - r 0)`. -/
 theorem integral_virtualCDF_eq_of_le (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hc : ContinuousOn r (Icc 0 1)) {y γ : ℝ} (hy : 0 < y) (hyγ : y ≤ γ)
     (htop : ∀ u ∈ Ioo (0 : ℝ) 1, rightSlope r u ≤ γ) :
@@ -100,7 +107,7 @@ theorem integral_virtualCDF_eq_of_le (hr : ConcaveOn ℝ (Icc 0 1) r)
       setIntegral_congr_fun measurableSet_Ioi hzero, integral_zero, add_zero]
   linarith
 
-/-- For a concave curve, the right slope at `w` is at most the slope from any `x < w`. -/
+/-- For `r` concave on `[0, 1]` and `0 ≤ x < w < 1`, `rightSlope r w ≤ slope r x w`. -/
 theorem rightSlope_le_slope_left (hr : ConcaveOn ℝ (Icc 0 1) r) {x w : ℝ} (hx : 0 ≤ x)
     (hxw : x < w) (hw1 : w < 1) : rightSlope r w ≤ slope r x w := by
   have hw : w ∈ Ioo (0 : ℝ) 1 := ⟨hx.trans_lt hxw, hw1⟩
@@ -112,7 +119,9 @@ theorem rightSlope_le_slope_left (hr : ConcaveOn ℝ (Icc 0 1) r) {x w : ℝ} (h
         hr.neg.leftDeriv_le_rightDeriv_of_mem_interior hi)).trans
     (hr.leftDeriv_le_slope ⟨hx, (hxw.trans hw1).le⟩ ⟨hw.1.le, hw1.le⟩ hxw hl')
 
-/-- `1 - Fp' ≤ 0` where the potential at `p` is at most `∆`. -/
+/-- For `p > 1`, `0 < F ≤ 1`, and `pricingPotential (fun _ => F) p ≤ D`, the closed-form scalar
+update `Fp' = p * F / (p * exp (-D) + (p - 1) * F * (1 - exp (-D)))` satisfies `1 - Fp' ≤ 0`
+(`Fp'` is an algebraic witness, not necessarily a CDF value). -/
 theorem one_sub_formula_nonpos {D p F : ℝ} (hp : 1 < p) (hF0 : 0 < F) (hF1 : F ≤ 1)
     (hD : pricingPotential (fun _ => F) p ≤ D) :
     1 - p * F / (p * Real.exp (-D) + (p - 1) * F * (1 - Real.exp (-D))) ≤ 0 := by
@@ -137,7 +146,20 @@ theorem one_sub_formula_nonpos {D p F : ℝ} (hp : 1 < p) (hF0 : 0 < F) (hF1 : F
   rw [sub_nonpos, le_div_iff₀ hden, one_mul]
   nlinarith
 
-/-- **Lemma 21.2 data at a threshold `y`.** -/
+/-- **Pointwise lower comparison witnesses for Lemma 21.2.** Let `r, rb` be concave and
+continuous on `[0, 1]` with `r(0) = rb(0) = 0`, `r(x) ≤ Uo * x` on `[0, 1]`, `r` maximized at
+`sellQuantile r v ∈ (0, 1)` with `r (sellQuantile r v) = v * sellQuantile r v`, `vs ≤ v`, `Uo ≤
+γ' < γ`, and `rightSlope rb u ≤ γ` on `(0, 1)`. Assume the closed-interval link `1 - Fp'(p) ≤
+sellQuantile rb p` and slack `R γ + log (1 + p * s(p) / (1 - s(p))) ≤ R p - δs` on `[v, Uo]`.
+Then for every `y ∈ [1, topVirtual r)` there exist witnesses `p, φ', Fp, Fp'` with `vs ≤ p ≤
+γ'`, `y ≤ φ' ≤ γ`, `0 < Fp ≤ 1`, `Fp'` equal to the closed-form DIMINISH update of `Fp`,
+satisfying the old/new virtual-CDF integral bounds, pointwise `virtualCDF rb x ≤ Fp'` on `(y,
+φ')`, and the slack bound at `p`.
+
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.4 (Lemma 21, case below
+top virtual value; this explicit four-witness construction with `φ' = y` and assumed `[v, Uo]`
+link/slack is derived here). -/
 theorem lemma21_lower_data {rb : ℝ → ℝ} {v Uo γ γ' D vs δs : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hcap : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ Uo * x)

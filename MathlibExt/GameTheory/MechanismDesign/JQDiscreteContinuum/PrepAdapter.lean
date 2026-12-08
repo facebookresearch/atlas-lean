@@ -55,7 +55,9 @@ theorem lt_dilateCurve_cutoff (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (hr1
   unfold capCurve
   refine lt_min ((lt_div_iff₀ hc).2 (by linarith)) (by nlinarith)
 
-/-- **The preprocessed buyer's top state.** -/
+/-- For `c > 0`, `r` concave and continuous on `[0, 1]` with `r(0) ≥ 0`, `r(1) ≥ 0`, `u > 1`, `a
+= virtualQuantile r c ∈ (0, 1)`, and strict chord `c * a < r a`, the dilated curve satisfies
+`TopState (dilateCurve r c u a) (segK r c u) (segV r c u) u`. -/
 theorem topState_dilate (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hcr : ContinuousOn r (Icc 0 1)) (hr0 : 0 ≤ r 0) (hr1 : 0 ≤ r 1) (hu1 : 1 < u)
     (ha0 : 0 < virtualQuantile r c) (ha1 : virtualQuantile r c < 1)
@@ -104,15 +106,17 @@ theorem buyerPot_dilate_le {ε a p : ℝ} (hε : 0 ≤ ε) (hp : 0 ≤ p)
   unfold buyerPot
   exact pricingPotential_le_dilate hε hp (by linarith) (by linarith) (by linarith)
 
-/-- The preprocessed curve. -/
+/-- `prepCurve r ε` is `dilateCurve r (1 + ε) (Rinv ε) (virtualQuantile r (1 + ε))`. -/
 noncomputable def prepCurve (r : ℝ → ℝ) (ε : ℝ) : ℝ → ℝ :=
   dilateCurve r (1 + ε) (Rinv ε) (virtualQuantile r (1 + ε))
 
-/-- The total potential of the preprocessed active family. -/
+/-- `prepPot s rr ε p` is `∑ i ∈ s, buyerPot (prepCurve (rr i) ε) p`. -/
 noncomputable def prepPot (s : Finset ℕ) (rr : ℕ → ℝ → ℝ) (ε : ℝ) (p : ℝ) : ℝ :=
   ∑ i ∈ s, buyerPot (prepCurve (rr i) ε) p
 
-/-- **Inequality (31) in curve form**, from (C2) in curve form on the whole family `t ⊇ s`. -/
+/-- For `s ⊆ t`, `ε > 0`, curves `rr i` continuous on `[0, 1]` (`i ∈ s`) with `0 ≤ prepCurve (rr
+i) ε 0`, `sellQuantile (rr i) x < 1` for `x > 1`, and `∑ i ∈ t, buyerPot (rr i) x ≤ R x` for `x
+> 1`, every `p ∈ (1, Rinv ε]` satisfies `prepPot s rr ε p ≤ R ((1 + ε) * p)`. -/
 theorem ineq31_curves {t s : Finset ℕ} (hst : s ⊆ t) {rr : ℕ → ℝ → ℝ} {ε : ℝ} (hε0 : 0 < ε)
     (hcr : ∀ i ∈ s, ContinuousOn (rr i) (Icc 0 1)) (hdil0 : ∀ i ∈ s, 0 ≤ prepCurve (rr i) ε 0)
     (hs1 : ∀ i ∈ s, ∀ x, 1 < x → sellQuantile (rr i) x < 1)
@@ -130,8 +134,9 @@ theorem ineq31_curves {t s : Finset ℕ} (hst : s ⊆ t) {rr : ℕ → ℝ → �
 
 /-! ### The initial heterogeneous state and the run -/
 
-/-- The initial state: active family `s`, preprocessed curves, segments `segK`, tops and cap
-`u*`, threshold `γ* = R⁻¹(δ*)`. -/
+/-- Initial `SubStateT` for active family `s`, setting curves `prepCurve (rr i) ε`, segments
+`segK (rr i) (1 + ε) (Rinv ε)`, individual tops and common cap `Rinv ε`, and cutoff `Rinv
+(slackParam ε (prepPot s rr ε))`. -/
 noncomputable def prepStateT (s : Finset ℕ) (rr : ℕ → ℝ → ℝ) (ε : ℝ) : SubStateT where
   s := s
   rr := fun i => prepCurve (rr i) ε
@@ -140,7 +145,11 @@ noncomputable def prepStateT (s : Finset ℕ) (rr : ℕ → ℝ → ℝ) (ε : �
   u := Rinv ε
   γ := Rinv (slackParam ε (prepPot s rr ε))
 
-/-- **The initial heterogeneous state is good.** -/
+/-- For `s ⊆ t`, `0 < ε < 1`, curves `rr i` (`i ∈ s`) concave and continuous on `[0, 1]` with
+`rr i 0 ≥ 0`, `rr i 1 ≥ 0`, `sellQuantile (rr i) x < 1` (`x > 1`), `∑ i ∈ t, buyerPot (rr i) x ≤
+R x` (`x > 1`), and `0 < virtualQuantile (rr i) (1 + ε) < 1` with strict chord `(1 + ε) * a < rr
+i a`, `prepStateT s rr ε` satisfies `GoodT (fun i => segV (rr i) (1 + ε) (Rinv ε)) (slackParam ε
+(prepPot s rr ε))`. -/
 theorem prep_goodT {t s : Finset ℕ} (hst : s ⊆ t) {rr : ℕ → ℝ → ℝ} {ε : ℝ} (hε0 : 0 < ε)
     (hε1 : ε < 1) (hr : ∀ i ∈ s, ConcaveOn ℝ (Icc 0 1) (rr i))
     (hcr : ∀ i ∈ s, ContinuousOn (rr i) (Icc 0 1)) (hr0 : ∀ i ∈ s, 0 ≤ rr i 0)
@@ -169,8 +178,9 @@ theorem prep_goodT {t s : Finset ℕ} (hst : s ⊆ t) {rr : ℕ → ℝ → ℝ}
     (h.lin _ ⟨by linarith [h.one_lt], le_rfl⟩)]
   exact Real.log_pos (by linarith [h.lam_pos])
 
-/-- **SUBROUTINE from the preprocessed instance terminates** (alternative share rule,
-individual tops). -/
+/-- Under the hypotheses of `prep_goodT` together with `0 < Ds`, iterating `stepGT hDs` from
+`prepStateT s rr ε` reaches an empty active set `(stepGT hDs^[N] ...).1.s = ∅` in finitely many
+steps `N`. -/
 theorem prep_terminatesT {t s : Finset ℕ} (hst : s ⊆ t) {rr : ℕ → ℝ → ℝ} {ε Ds : ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1) (hr : ∀ i ∈ s, ConcaveOn ℝ (Icc 0 1) (rr i))
     (hcr : ∀ i ∈ s, ContinuousOn (rr i) (Icc 0 1)) (hr0 : ∀ i ∈ s, 0 ≤ rr i 0)

@@ -70,7 +70,7 @@ private theorem updated_curve_data {rr : ℕ → ℝ → ℝ} {vv d : ℕ → �
         obtain ⟨ha, hb, -, -, -, -, -, -, -, -, -, -, -, hγ⟩ :=
           JQTopAtom.diminishTop_data hr hc hr0 (heq ▸ hv1) (hcap hd) hlam hd.le
             (hl_of_lt_log hlam hdlt) hlin'
-        rw [innerCurveEq_of_lt hd (lt_of_not_ge hfull), ← diminishTopCurve_eq]
+        rw [innerCurveEq_of_lt hd (lt_of_not_ge hfull)]
         exact ⟨ha, hb, hγ⟩
   · rw [innerCurveEq_of_nonpos (not_lt.mp hd)]
     exact ⟨hr, hc, htop⟩

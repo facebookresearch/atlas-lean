@@ -42,7 +42,10 @@ open OddsCurve (odds curveOfOdds OddsData)
 
 variable {r : ℝ → ℝ}
 
-/-- The state of one active buyer with its own support top `U`. -/
+/-- Per-buyer invariant with individual support top `U`: `r` is concave and continuous on `[0,
+1]` with `r(0) = 0`, `1 < v ≤ U`, `lam > 0`, `odds r p = p / lam` on `(0, v]`, strict monopoly
+on `(v, U)` whenever `sellQuantile r p > 0`, maximizer at `sellQuantile r v`, (C1) on `(0,
+sellQuantile r v)`, and `r x ≤ U * x` on `[0, 1]`. -/
 structure TopState (r : ℝ → ℝ) (lam v U : ℝ) : Prop where
   concave : ConcaveOn ℝ (Icc 0 1) r
   cont : ContinuousOn r (Icc 0 1)
@@ -57,7 +60,7 @@ structure TopState (r : ℝ → ℝ) (lam v U : ℝ) : Prop where
   c1 : ∀ w ∈ Ioo 0 (sellQuantile r v), 1 ≤ rightSlope r w
   cap : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ U * x
 
-/-- A common-cap state is a top state. -/
+/-- Every common-cap state `BuyerState r lam v u` yields `TopState r lam v u`. -/
 theorem BuyerState.toTopState {lam v u : ℝ} (h : BuyerState r lam v u) : TopState r lam v u :=
   ⟨h.concave, h.cont, h.zero, h.one_lt, h.le_cap, h.lam_pos, h.lin, fun p hp _ => h.rev p hp,
     h.max, h.c1, h.cap⟩
@@ -72,7 +75,8 @@ theorem TopState.sell_lt_one {lam v U : ℝ} (h : TopState r lam v U) : sellQuan
   sellQuantile_lt_one_of_odds h.concave h.cont h.zero.ge (by linarith [h.one_lt]) h.lam_pos
     (h.lin v ⟨by linarith [h.one_lt], le_rfl⟩)
 
-/-- **A positive share puts the selected cap below the buyer's own support top.** -/
+/-- Given `TopState r lam v U`, `0 < d`, and `d ≤ buyerPotC r v q` for all `q < ub`, we have `ub
+≤ U`. -/
 theorem top_ge_of_share {lam v U ub d : ℝ} (h : TopState r lam v U) (hd : 0 < d)
     (hsel : ∀ q, q < ub → d ≤ buyerPotC r v q) : ub ≤ U := by
   by_contra hlt
@@ -83,7 +87,8 @@ theorem top_ge_of_share {lam v U ub d : ℝ} (h : TopState r lam v U) (hd : 0 < 
     buyerPot_eq_zero h.concave h.cont h.zero.ge h.cap hq] at h1
   linarith
 
-/-- A positive share keeps the buyer selling on `(0, ū)`. -/
+/-- Given `TopState r lam v U`, `0 < d`, and `d ≤ buyerPotC r v q` for all `q < ub`, every `p ∈
+(0, ub)` satisfies `0 < sellQuantile r p`. -/
 theorem sell_pos_of_share {lam v U ub d : ℝ} (h : TopState r lam v U) (hd : 0 < d)
     (hsel : ∀ q, q < ub → d ≤ buyerPotC r v q) : ∀ p ∈ Ioo 0 ub, 0 < sellQuantile r p := by
   intro p hp
@@ -114,9 +119,10 @@ theorem hrev_of_share {lam v U ub d : ℝ} (h : TopState r lam v U) (hd : 0 < d)
 
 /-! ### Preservation with proper tops -/
 
-/-- **Zero share**: the untouched curve keeps its state, with top `min U ū`. -/
+/-- Given `TopState r lam v U`, `v ≤ ub`, and `Function.rightLim (buyerPotC r v) ub ≤ 0`, the
+unchanged curve `r` satisfies `TopState r lam v (min U ub)`. -/
 theorem topState_zero_share {lam v U ub : ℝ} (h : TopState r lam v U) (hvub : v ≤ ub)
-    (hlow : potRight (buyerPotC r v) ub ≤ 0) : TopState r lam v (min U ub) := by
+    (hlow : Function.rightLim (buyerPotC r v) ub ≤ 0) : TopState r lam v (min U ub) := by
   have hcap2 := cap_of_zero_share h.concave h.cont h.zero (by linarith [h.one_lt]) hvub
     h.sell_lt_one h.max hlow
   refine ⟨h.concave, h.cont, h.zero, h.one_lt, le_min h.le_top hvub, h.lam_pos, h.lin,
@@ -125,7 +131,9 @@ theorem topState_zero_share {lam v U ub : ℝ} (h : TopState r lam v U) (hvub : 
   rw [min_mul_of_nonneg _ _ hx.1]
   exact le_min (h.cap x hx) (hcap2 x hx)
 
-/-- **Interior positive share** (`v < ū`): the DIMINISHed curve, with top `ū`. -/
+/-- Given `TopState r lam v U`, `v < ub`, `0 < D`, and `D ≤ buyerPotC r v q` for all `q < ub`,
+`diminishCurve r D ub` satisfies `TopState (diminishCurve r D ub) (Real.exp (-D) * lam - (1 -
+Real.exp (-D))) v ub`. -/
 theorem topState_interior {lam v U ub D : ℝ} (h : TopState r lam v U) (hvub : v < ub)
     (hDpos : 0 < D) (hsel : ∀ q, q < ub → D ≤ buyerPotC r v q) :
     TopState (diminishCurve r D ub) (Real.exp (-D) * lam - (1 - Real.exp (-D))) v ub := by
@@ -139,7 +147,8 @@ theorem topState_interior {lam v U ub D : ℝ} (h : TopState r lam v U) (hvub : 
   exact ⟨h1, h2, h3, h.one_lt, hvub.le, hl, h5, fun p hp _ => h6 p hp, h9, h8,
     fun x hx => (h11 x hx).trans_eq (mul_comm _ _)⟩
 
-/-- **Equality endpoint** (`v = ū`, `0 < ∆ < Ψ(v)`): the DIMINISHed curve, with top `v`. -/
+/-- Given `TopState r lam v U` and `0 < D < buyerPot r v`, `diminishCurve r D v` satisfies
+`TopState (diminishCurve r D v) (Real.exp (-D) * lam - (1 - Real.exp (-D))) v v`. -/
 theorem topState_top {lam v U D : ℝ} (h : TopState r lam v U) (hDpos : 0 < D)
     (hDlt : D < buyerPot r v) :
     TopState (diminishCurve r D v) (Real.exp (-D) * lam - (1 - Real.exp (-D))) v v := by
