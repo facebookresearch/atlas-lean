@@ -189,10 +189,10 @@ private theorem exclusions :
     exact (values i _).2.2.2
 
 /--
-**Negative answer to Kourovka 11.82 on shortest elements of normal closures.** There are a free
-group $F$, an element $r \ne 1$ of $F$, and a nontrivial element $s$ of the normal closure $R$ of
-$r$ in $F$ whose reduced word length is minimal among the nontrivial elements of $R$, such that $s$
-is conjugate neither to $r$ nor to $r^{-1}$, nor, for any $f \in F$, to
+**Negation of Kourovka 11.82 on shortest elements of normal closures, as a statement.** There are a
+free group $F$, an element $r \ne 1$ of $F$, and a nontrivial element $s$ of the normal closure $R$
+of $r$ in $F$ whose reduced word length is minimal among the nontrivial elements of $R$, such that
+$s$ is conjugate neither to $r$ nor to $r^{-1}$, nor, for any $f \in F$, to
 $[r, f] = r^{-1} f^{-1} r f$ or to $[r^{-1}, f] = r f^{-1} r^{-1} f$.
 
 The Kourovka Archive answers 11.82 "No, not always" (McCool).

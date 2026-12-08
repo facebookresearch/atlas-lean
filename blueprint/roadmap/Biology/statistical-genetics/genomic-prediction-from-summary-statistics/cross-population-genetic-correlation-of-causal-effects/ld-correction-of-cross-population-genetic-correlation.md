@@ -12,15 +12,15 @@ $$\rho_g = \frac{\mathbb{E}[g_1^\top g_2]}{\sqrt{\mathbb{E}[g_1^\top g_1]\,\math
 
 $$\tau(S_1, S_2) = \frac{\mathrm{tr}(S_1 S_2^\top)}{\sqrt{\mathrm{tr}(S_1 S_1^\top)\, \mathrm{tr}(S_2 S_2^\top)}},$$
 
-and $M_1, M_2 \neq 0$, the two correlations satisfy
+the page assumes, for this relation, that $g_1$ and $g_2$ have isotropic covariances: $\mathbb{E}[g_k g_k^\top] = \sigma_{g,k}^2 I_{M_G}$ for $k = 1, 2$ and $\mathbb{E}[g_1 g_2^\top] = \rho_g \sigma_{g,1} \sigma_{g,2} I_{M_G}$. Then
 
-$$\rho_g = \rho_b\, \tau(M_1, M_2).$$
+$$\rho_g\, \tau(S^{(1)}_{GG}, S^{(2)}_{GG}) = \rho_b\, \tau(S^{(1)}_{GA}, S^{(2)}_{GA})$$
 
-Hence, given $\tau(M_1, M_2) \neq 0$, an estimate $\hat\rho_g$ (by bivariate REML or from summary statistics) is corrected to $\hat\rho_b = \hat\rho_g / \tau(\hat M_1, \hat M_2)$, with $\hat M_k$ computed from reference-panel LD in population $k$. By Cauchy–Schwarz $|\tau(M_1, M_2)| \le 1$, so the correction never shrinks $|\hat\rho_g|$; it is the identity when $M_1 = M_2$.
+(Galinsky et al. 2019, Materials and Methods, "Estimating $\rho_g/\rho_b$", the display after "Combining the above equations").
 
-## Proof sketch
+## Remarks
 
-Since $g_k = M_k b_k$ and $\mathbb{E}[b_1 b_2^\top] = \rho_b \sigma_1 \sigma_2 I_M$, the trace identity gives $\mathbb{E}[g_1^\top g_2] = \mathrm{tr}\bigl(M_1\, \mathbb{E}[b_1 b_2^\top]\, M_2^\top\bigr) = \rho_b \sigma_1 \sigma_2\, \mathrm{tr}(M_1 M_2^\top)$, and likewise $\mathbb{E}[g_k^\top g_k] = \sigma_k^2\, \mathrm{tr}(M_k M_k^\top)$. Dividing gives the theorem. The source instead approximates the correlation of $S^{(k)}_{GG} g_k = S^{(k)}_{GA} b_k$ by two separate trace ratios, $\rho_g\, \tau(S^{(1)}_{GG}, S^{(2)}_{GG}) \approx \rho_b\, \tau(S^{(1)}_{GA}, S^{(2)}_{GA})$, which treats $g_k$ as having isotropic covariance; that heuristic gives $\rho_g/\rho_b \approx \tau(S^{(1)}_{GA}, S^{(2)}_{GA}) / \tau(S^{(1)}_{GG}, S^{(2)}_{GG})$, and it is exact only under that extra isotropy assumption. In the source's approximation the traces are of raw covariance (LD) matrices, and since $\mathrm{tr}(S_1^\top S_2) = \sum_{i,j} S^{(1)}_{ij} S^{(2)}_{ij}$ they are sums of (cross-population) LD scores estimable from reference panels; because sample squared correlations are biased upward, each $\hat r^2_{ij}$ is replaced by $\hat r^2_{ij} - (1 - \hat r^2_{ij})/(N_k - 2)$, and LD is restricted to 1 Mb windows. That entrywise calculation and adjustment do not apply to the exact identity: the entries of $M_k = S^{(k)\,-1}_{GG} S^{(k)}_{GA}$ are joint regression coefficients, not raw correlations. For instance, if every SNP is genotyped then $M_k = I$ for every invertible $S^{(k)}_{GG}$, including one with nonzero off-diagonal LD, so $\mathrm{tr}(M_k M_k^\top)$ is the number of SNPs, not a sum of raw LD scores. For the exact identity one computes $\hat M_1, \hat M_2$ from the reference panels and their Frobenius products $\mathrm{tr}(\hat M_1 \hat M_2^\top)$, $\mathrm{tr}(\hat M_k \hat M_k^\top)$ directly; the $r^2$ bias adjustment is not claimed to debias these.
+**The source's claims beyond the statement above.** K. J. Galinsky, Y. A. Reshef, H. K. Finucane et al. (2019), Materials and Methods, "Estimating $\rho_g/\rho_b$": "It similarly follows that $\mathrm{Corr}(S^{(1)}_{GG} g_1, S^{(2)}_{GG} g_2) = \rho_g\, \tau(S^{(1)}_{GG}, S^{(2)}_{GG})$" (display set inline). The source leaves implicit the isotropy of the covariances of $g_1$ and $g_2$ that this step uses. The same section, after the display of the statement above: "so that $\frac{\rho_g}{\rho_b} = \frac{\tau(S^{(1)}_{GG}, S^{(2)}_{GG})}{\tau(S^{(1)}_{GA}, S^{(2)}_{GA})}$" (display set inline). This display does not hold in general; see the description for a counterexample.
 
 ## Sources
 
