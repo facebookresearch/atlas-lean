@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SetFamily/ErdosProblem794.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "826126b3acb7c04bac51052cb7e885118d717630b59d789196ff696d8c855bec", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Moved from WantedExt/Combinatorics/ErdosProblem794Wanted.lean when the refutation was proved, preserving the declaration names and statements. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year. Also: give the docstring of `conjecture_refuted` a neutral bold title naming the statement.", "upstream_commit": "7d718ab3186fd60db1bdfa95243a4429f626079e", "upstream_sha256": "ea5ce98aab3c47e7ab4c75385a8707a3274145106a6152004758aebeb31cd6c5"}
+  ]
+}
