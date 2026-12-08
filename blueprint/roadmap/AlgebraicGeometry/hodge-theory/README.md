@@ -5,3 +5,5 @@ Transcendental methods for complex algebraic varieties: the complex analytic spa
 - [Constant coefficients in Deligne lattice coordinates](constant-coefficients-in-deligne-lattice-coordin/README.md)
 - [Kähler manifolds and Hodge decomposition](kahler-hodge-theory/README.md)
 - [Algebraic cycles, Lefschetz theorems, and standard conjectures](algebraic-cycles-and-lefschetz/README.md)
+- [Variations of Hodge structure and period maps](variations-of-hodge-structure/README.md)
+- [Mixed Hodge structures and degenerations](mixed-hodge-structures-and-degenerations/README.md)
