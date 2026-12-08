@@ -31,7 +31,7 @@ namespace MathlibExt.AlgebraicGeometry.FPureMultiplicityBoundAIMAlgebraicGeometr
 Source: AimPL: Test ideals and multiplier ideals, Problem 2.45 (K. Schwede),
 http://aimpl.org/testandmultiplierideals/2/ (remark: answered positively by Huneke-Watanabe at the
 AIM workshop). UnsolvedMath record UM-20000295 (`AIM-ALGEBRAIC_GEOMETRY-0295`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Rings are Noetherian local rings of prime characteristic `p`, the setting of `F`-purity. `F`-pure is
 Huneke and Watanabe's definition (3): `M → M ⊗_R F_* R`, `m ↦ m ⊗ 1`, is injective for every

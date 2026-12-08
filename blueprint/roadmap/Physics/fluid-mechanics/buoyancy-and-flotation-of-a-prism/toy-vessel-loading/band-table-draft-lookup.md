@@ -19,18 +19,6 @@ $$
 
 The scan stops after at most $n$ band tests: step 1 already ensured $q\le C_n$, so the last test cannot fail. At the stopping index, $q\le C_{i+1}$ by the successful test. Also $C_i\le q$: for $i=0$ this is the lower range check, and for $i>0$ the previous test failed, so $C_i<q$. All areas and thicknesses are positive, making $C$ strictly increasing and each divisor nonzero. In particular $D(0)=0$, $D(C_n)=h_n$, and a target exactly at a shared knot gets its height from the band below. Empty tables, repeated heights and zero-area bands are excluded inputs, not additional meanings of “no answer.”
 
-## Try the lookup
-
-Suppose the two bands occupy heights 0–2 and 2–5 cm with areas 400 and 800 cm². The prefix volumes are 0, 800 and 3200 cm³. At 2400 cm³ the first band is already full; the remaining 1600 cm³ fills 2 cm of the second band. The answer is 4 cm. At 800 cm³ the answer is 2 cm, at 3200 it is 5 cm, and at 3201 there is no answer.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. Strang and E. Herman, *Calculus Volume 2*, [§2.2, “Determining Volumes by Slicing,” constant-cross-section cylinder](https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing). Each increment here is area times thickness.

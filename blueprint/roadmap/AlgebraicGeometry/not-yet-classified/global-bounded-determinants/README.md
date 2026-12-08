@@ -1,6 +1,8 @@
 # Global Bounded Determinants
 
+- [Extended](extended.md)
 - [Scalar Presentation](scalar-presentation.md)
+- [Scalar Presentation cochain apply](scalar-presentation-cochain-apply.md)
 - [Scalar Term Sources](scalar-term-sources.md)
 - [Scalar Comparison](scalar-comparison.md)
 - [Scalar Tensor Sources](scalar-tensor-sources.md)
