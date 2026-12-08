@@ -1,4 +1,4 @@
-# Reaction Gibbs energy and equilibrium constants
+# Molar reaction Gibbs energy at zero inner potential, its standard value and the affinity
 
 Molar reaction Gibbs energy, its standard value, and reaction affinity for finitely many
 species. The real stoichiometric numbers `ν i` are positive for products and negative for
