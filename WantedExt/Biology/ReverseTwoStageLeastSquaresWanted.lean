@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.MendelianRandomization
+public import MathlibExt.Probability.Statistics.LinearModel.Sampling
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
@@ -28,6 +29,7 @@ open scoped Topology NNReal
 namespace WantedExt.Biology.StatisticalGenetics.ReverseTwoStageLeastSquaresWanted
 
 open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization
+open MathlibExt.Probability.Statistics.LinearModel (olsEstimator)
 
 /-- The two observed samples: exposure and instruments in the first, outcome and instruments
 in the second. -/
@@ -37,18 +39,13 @@ structure TwoSampleData (n₁ n₂ p : ℕ) where
   y₂ : Fin n₂ → ℝ
   Z₂ : Matrix (Fin n₂) (Fin p) ℝ
 
-/-- OLS through the origin on a full-column-rank design. The nonsingular inverse convention
-extends this formula by zero on singular designs. -/
-noncomputable def ols {n p : ℕ} (Z : Matrix (Fin n) (Fin p) ℝ) (r : Fin n → ℝ) :
-    Fin p → ℝ :=
-  ((Z.transpose * Z)⁻¹).mulVec (Z.transpose.mulVec r)
-
 /-- Regress the outcome sample on its instruments, predict outcomes in the exposure sample,
 then regress those predictions on the observed exposures. -/
 noncomputable def reverseSlope {n₁ n₂ p : ℕ} (d : TwoSampleData n₁ n₂ p) : ℝ :=
-  dotProduct d.x₁ (d.Z₁.mulVec (ols d.Z₂ d.y₂)) / dotProduct d.x₁ d.x₁
+  dotProduct d.x₁ (d.Z₁.mulVec (olsEstimator d.Z₂ d.y₂)) / dotProduct d.x₁ d.x₁
 
-/-- The unexplained exposure fraction using the structural first-stage errors. -/
+/-- The ratio `(ε ⬝ᵥ ε) / (x ⬝ᵥ x)` of the squared norm of the first-stage structural errors to
+the squared norm of the exposures: the unexplained exposure fraction. -/
 noncomputable def unexplainedFraction {n : ℕ} (x ε : Fin n → ℝ) : ℝ :=
   dotProduct ε ε / dotProduct x x
 
@@ -56,10 +53,12 @@ noncomputable def unexplainedFraction {n : ℕ} (x ε : Fin n → ℝ) : ℝ :=
 predictors. The degrees of freedom are `n` and `n - p`. -/
 noncomputable def adjustedRSquared {n p : ℕ} (x : Fin n → ℝ)
     (Z : Matrix (Fin n) (Fin p) ℝ) : ℝ :=
-  1 - (1 - dotProduct x (Z.mulVec (ols Z x)) / dotProduct x x) *
+  1 - (1 - dotProduct x (Z.mulVec (olsEstimator Z x)) / dotProduct x x) *
     (n : ℝ) / ((n : ℝ) - (p : ℝ))
 
-/-- Observations drawn from a common population into independent exposure and outcome samples. -/
+/-- The two samples read off the observation maps `W`: exposure and instruments evaluated at the
+points `W (0, i) ω` for `i < n₁`, outcome and instruments evaluated at the points `W (1, i) ω`
+for `i < n₂`. -/
 def sampleData {Ω S : Type*} (n₁ n₂ p : ℕ) (X Y : Ω → ℝ) (Z : Ω → Fin p → ℝ)
     (W : Fin 2 × ℕ → S → Ω) (ω : S) : TwoSampleData n₁ n₂ p where
   x₁ i := X (W (0, i.val) ω)
@@ -72,8 +71,10 @@ def sampleErrors {Ω S : Type*} (n : ℕ) (ε : Ω → ℝ)
     (W : Fin 2 × ℕ → S → Ω) (ω : S) : Fin n → ℝ :=
   fun i => ε (W (0, i.val) ω)
 
-/-- The population limit of Equation (7): the leading variance of the corrected estimator,
-combining outcome-regression uncertainty and the exposure-sample signal/error cross term. -/
+/-- The variance `(Var(θ ε + ξ) / n₂ + θ² Var(ε) / n₁) / R₂` under `μ`, the population limit of
+Equation (7): the leading variance of the corrected estimator, combining outcome-regression
+uncertainty and the exposure-sample signal/error cross term (see
+`reverse_two_stage_least_squares`). -/
 noncomputable def correctedVariance {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (θ R₂ : ℝ) (ε ξ : Ω → ℝ) (n₁ n₂ : ℕ) : ℝ :=
   (variance (fun ω => θ * ε ω + ξ ω) μ / (n₂ : ℝ) +
@@ -92,7 +93,7 @@ growth. Positive first-stage signal variance, positive error variances, a positi
 instrument second-moment matrix, and finite fourth moments of the instruments are regularity
 conditions. Integrability of the finite-sample
 reverse slopes is stated explicitly so null unbiasedness is an ordinary expectation.
-The totalized OLS formula is zero on singular designs. Population positive definiteness gives
+The OLS estimate `olsEstimator` is zero on singular designs. Population positive definiteness gives
 asymptotically full rank. Adjustment uses `n₁ > p` and the no-intercept, uncentered
 regression convention; population mean zero does not require sample means to vanish.
 
@@ -156,7 +157,7 @@ public theorem_wanted reverse_two_stage_least_squares
         θ * dotProduct ((d k ω).Z₁.mulVec β) (e k ω) /
           dotProduct (d k ω).x₁ (d k ω).x₁ +
         dotProduct (d k ω).x₁ ((d k ω).Z₁.mulVec
-          (ols (d k ω).Z₂ (d k ω).y₂ - θ • β)) /
+          (olsEstimator (d k ω).Z₂ (d k ω).y₂ - θ • β)) /
           dotProduct (d k ω).x₁ (d k ω).x₁) ∧
     (θ = 0 → ∀ k, ∫ ω, θhat k ω ∂ν = 0) ∧
     TendstoInMeasure ν κ atTop (fun _ => 1 - R₂) ∧
