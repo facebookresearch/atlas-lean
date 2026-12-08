@@ -21,7 +21,8 @@ public import Mathlib.Data.List.Infix
 
 namespace Cslib.Algorithms.Lean.SuffixTree
 
-/-- Inclusive interval substring `T[l..r]`; empty when `r + 1 ≤ l` or out of bounds. -/
+/-- Inclusive interval substring `T[l..r]`, that is `T.extract l (r + 1)`: empty when
+`r + 1 ≤ l` or `T.length ≤ l`, and cut off at the end of `T` when `T.length ≤ r`. -/
 def intervalSub {α : Type*} (T : List α) (l r : ℕ) : List α :=
   T.extract l (r + 1)
 
@@ -39,8 +40,8 @@ def IsLeaf {α : Type*} (T : List α) (s : SuffixTrie.State T) : Prop :=
 def IsExplicit {α : Type*} (T : List α) (s : SuffixTrie.State T) : Prop :=
   s = SuffixTrie.root T ∨ IsBranching T s ∨ IsLeaf T s
 
-/-- A compressed edge from explicit `s` to explicit `t` labelled by `T[l..r]`:
-a maximal nonempty path, so every strict intermediate prefix lands on an
+/-- A compressed edge from explicit `s` to explicit `t` labelled by `T[l..r]` with
+`l ≤ r < T.length`: a maximal nonempty path, so every strict intermediate prefix lands on an
 implicit state. -/
 def IsEdge {α : Type*} (T : List α) (s t : SuffixTrie.State T) (l r : ℕ) : Prop :=
   IsExplicit T s ∧ IsExplicit T t ∧ l ≤ r ∧ r < T.length ∧
@@ -55,7 +56,7 @@ def TreeSuffixLink {α : Type*} (T : List α) (s t : SuffixTrie.State T) : Prop 
     SuffixTrie.SuffixLink T s t
 
 /-- A reference pair for `p`: an explicit ancestor `s` and an interval spelling the
-remaining path, allowing an empty interval. -/
+remaining path, allowing an empty interval; a nonempty interval has `r < T.length`. -/
 def IsRefPair {α : Type*} (T : List α) (s : SuffixTrie.State T) (l r : ℕ)
     (p : SuffixTrie.State T) : Prop :=
   IsExplicit T s ∧ p.val = s.val ++ intervalSub T l r ∧ (l ≤ r → r < T.length)

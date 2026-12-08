@@ -4,9 +4,7 @@ The unmarked compressed suffix tree $\mathrm{STree}(T)$ of a finite string $T$ r
 
 Suffix links are stored on branching states and at the root. Dropping the first symbol from a non-root branching state's label gives a branching state: the two distinct continuation symbols still occur after this shorter label. The root's link and the special edges from $\bot$ are the auxiliary convention of the suffix trie, not part of the ordinary tree. A reference pair for a position consists of an explicit ancestor and a substring interval spelling the remaining path, allowing an empty interval. It is canonical when the ancestor is the closest explicit ancestor, so at an explicit state the remaining path is empty.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Suffix trie](suffix-trie.md)
 
