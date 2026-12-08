@@ -21,7 +21,8 @@ import Mathlib.Tactic.FinCases
 The theorem `conjecture_holds` proves the existence of an infinite antichain of
 finite multigraphs under cycle-continuous maps.
 
-UnsolvedMath record `OPG-323__3223`.
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-323`, dataset id 3223), CC BY 4.0.
 
 We use a variant of Šámal's path of 3-joined snarks. Every block is the same
 18-vertex snark. The three attachment vertices are distinguished by the number

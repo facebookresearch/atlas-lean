@@ -26,3 +26,4 @@ Probabilistic and kernel models of biological sequences and molecular structure:
 - [Explicit duration counter](explicit-duration-prob.md)
 - [The explicit counter realizes its duration law](explicit-duration-prob-eq.md)
 - [Ladders and explicit counters versus chains of self-looping states](segment-duration-constructions.md)
+- [Mismatch-profile formula and properties of the gapped k-mer kernel](gkm-kernel-mismatch-profile.md)

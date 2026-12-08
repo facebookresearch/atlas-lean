@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.InvolutionFewCommutingInvolutionsKourovka11Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 11.96 (S. P. Strunkov). UnsolvedMath record
-UM-00700788 (`KOU-11.96`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700788 (`KOU-11.96`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 An involution is an element of order 2; the involutions commuting with `t` include `t`, and their
 number is counted with `Set.encard`, so an infinite set never satisfies the bound. "Finitely many"
