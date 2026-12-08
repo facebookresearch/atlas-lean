@@ -1,6 +1,6 @@
 # Comparison of statistical experiments
 
-Finite-sample decision-theoretic comparison of statistical experiments following Blackwell, Sherman, Stein, Le Cam, and Torgersen: dominated experiments, randomized decision rules, Markov randomizations and abstract transitions, the Blackwell–Sherman–Stein equivalence, Le Cam deficiency and pseudometric, Torgersen's zonoid and linear-Gaussian/Poisson comparisons, and worked Gaussian and three-parameter examples.
+Finite-sample decision-theoretic comparison of statistical experiments following Blackwell, Sherman, Stein, Le Cam, and Torgersen: dominated experiments, randomized decision rules, Markov randomizations and abstract transitions, the Blackwell–Sherman–Stein equivalence, Le Cam deficiency and pseudometric, Torgersen's zonoid and linear-Gaussian/Poisson comparisons, and worked Gaussian and binomial examples.
 
 - [Statistical experiments and decision risk](statistical-experiments-and-decision-risk/README.md)
 - [Blackwell–Sherman–Stein randomization](blackwell-sherman-stein-randomization/README.md)
