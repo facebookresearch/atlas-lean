@@ -14,6 +14,7 @@ Perfusion-limited multi-organ PBPK mass balances, steady-state distribution volu
 - [Structural identifiability of the two-compartment mammillary PK model](two-compartment-mammillary-pk-structural-identifiability.md)
 - [Impulse Response](impulse-response.md)
 - [Transfer Eval](transfer-eval.md)
+- [Bellman–Åström Markov expansions for compartmental LTI structures](markov-expansions.md)
 - [Bellman–Åström Markov parameters of linear compartmental models](bellman-astrom-markov-parameter-identifiability.md)
 - [Finite Markov-parameter criterion for LTI structural identifiability](markov-parameter-identifiability-criterion.md)
 
