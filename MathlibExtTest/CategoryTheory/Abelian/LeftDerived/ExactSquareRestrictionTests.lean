@@ -230,8 +230,9 @@ private theorem pastedSquare_eq_composite (n : ℕ) :
   rw [(integerIdentity.leftDerived n).map_id,
     (residueIdentity.leftDerived n).map_id,
     Category.id_comp, Category.id_comp, Category.comp_id,
-    restriction.map_id, Category.id_comp, Category.comp_id,
-    (integerIdentity.leftDerived n).map_id, Category.id_comp] at h
+    restriction.map_id, Category.id_comp,
+    (integerIdentity.leftDerived n).map_id, Category.id_comp,
+    Category.comp_id] at h
   exact h
 
 private theorem compositeSquare_eq_four : compositeSquare = scalarSquare 4 := by
