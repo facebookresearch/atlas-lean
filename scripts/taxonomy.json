@@ -25736,6 +25736,7 @@
   "WantedExt/Biology/DoubleExponentialSigmoidWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
   "WantedExt/Biology/DriftCorrectedHaplotypeMomentsWanted": {"to": "Biology/population-genetics", "title": "Wright–Fisher Markov chain"},
   "WantedExt/Biology/DriveResistanceTransmissionWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection, drives, and polygenic adaptation"},
+  "WantedExt/Biology/DriverAccumulationWrightFisherWanted": {"to": "Biology/cancer-genomics", "title": "Cancer cell fraction estimation"},
   "WantedExt/Biology/DynamicalCompensationWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/Dynamics/AllelopathicPhytoplanktonFearWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/Dynamics/QuasispeciesLongGenomeWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
