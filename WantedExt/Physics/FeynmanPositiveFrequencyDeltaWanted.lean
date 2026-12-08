@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Analysis.Distribution.CauchyPrincipalValue
 public import MathlibExt.Analysis.Distribution.PlemeljLimitTemperedDistribution
+public import WantedExt.Analysis.SokhotskiPlemeljWanted
 
 /-! # Feynman's positive-frequency delta function on the real line -/
 
@@ -18,26 +18,20 @@ open Filter MeasureTheory Set
 
 namespace WantedExt.Physics
 
-open MathlibExt.Analysis.Distribution.CauchyPrincipalValueWanted
 open MathlibExt.Analysis.Distribution.PlemeljLimitTemperedDistributionWanted
+open MathlibExt.Analysis.Distribution.SokhotskiPlemeljWanted
 
-/-- Feynman's `δ₊`, obtained by scaling the limiting minus Plemelj distribution by `1 / (π i)`.
-Its type includes continuity and complex linearity on complex-valued Schwartz functions. -/
+/-- Feynman's `δ₊`, the boundary distribution `uMinus = (x - i0)⁻¹` scaled by `1 / (π i)`: on
+every complex-valued Schwartz function `φ` on `ℝ`,
+`δ₊(φ) = lim_{ε → 0⁺} (π i)⁻¹ ∫ φ(x) / (x - i ε) dx`. It is a tempered distribution, so it is
+continuous and complex-linear in `φ`. -/
 public noncomputable def feynmanDeltaPlus : TemperedDistribution ℝ ℂ :=
-  ((Real.pi : ℂ) * Complex.I)⁻¹ •
-    exists_temperedDistribution_tendsto_inv_add_mul_I.2.choose_spec.choose
+  ((Real.pi : ℂ) * Complex.I)⁻¹ • uMinus
 
-/-- The complex principal value of `φ(x) / x`, using the real principal-value theorem on the
-real and imaginary parts of the Schwartz function separately. -/
-public noncomputable def feynmanPrincipalValue (φ : SchwartzMap ℝ ℂ) : ℂ :=
-  ((cauchyPrincipalValue_exists (SchwartzMap.postcompCLM Complex.reCLM φ)).choose : ℂ) +
-    Complex.I *
-      ((cauchyPrincipalValue_exists (SchwartzMap.postcompCLM Complex.imCLM φ)).choose : ℂ)
-
-/-- Feynman's positive-frequency delta is the tempered distribution on `ℝ` given, on every
-complex-valued Schwartz function `φ`, by the boundary value
-`δ₊(φ) = lim_{ε → 0⁺} (π i)⁻¹ ∫ (x - i ε)⁻¹ φ(x) dx`.
-The complex principal value is the limit of the symmetric truncations of `φ(x) / x`, and
+/-- **Principal-value and positive-frequency forms of Feynman's δ₊.** On every complex-valued
+Schwartz function `φ` on `ℝ`, `feynmanDeltaPlus φ` is the boundary value
+`lim_{ε → 0⁺} (π i)⁻¹ ∫ (x - i ε)⁻¹ φ(x) dx`. The complex principal value
+`principalValuePairing φ` is the limit of the symmetric truncations of `φ(x) / x`, and
 `δ₊(φ) = φ(0) + (π i)⁻¹ p.v. ∫ φ(x) / x dx`.
 With the angular-frequency convention `φ̂(ω) = ∫ exp(-i ω x) φ(x) dx`, one also has
 `δ₊(φ) = π⁻¹ ∫₀^∞ φ̂(ω) dω`. All integrals use Lebesgue measure and both limits are
@@ -50,9 +44,9 @@ public theorem_wanted feynman_positive_frequency_delta (φ : SchwartzMap ℝ ℂ
     Tendsto (fun ε : ℝ => ((Real.pi : ℂ) * Complex.I)⁻¹ * uMinusEps ε φ)
       (nhdsWithin 0 (Ioi 0)) (nhds (feynmanDeltaPlus φ)) ∧
     Tendsto (fun ε : ℝ => ∫ x : ℝ in {x : ℝ | ε ≤ |x|}, φ x / (x : ℂ) ∂volume)
-      (nhdsWithin 0 (Ioi 0)) (nhds (feynmanPrincipalValue φ)) ∧
+      (nhdsWithin 0 (Ioi 0)) (nhds (principalValuePairing φ)) ∧
     feynmanDeltaPlus φ = TemperedDistribution.delta (0 : ℝ) φ +
-      ((Real.pi : ℂ) * Complex.I)⁻¹ * feynmanPrincipalValue φ ∧
+      ((Real.pi : ℂ) * Complex.I)⁻¹ * principalValuePairing φ ∧
     feynmanDeltaPlus φ = (Real.pi : ℂ)⁻¹ *
       ∫ ω : ℝ in Ioi 0,
         (∫ x : ℝ, Complex.exp (-Complex.I * (ω : ℂ) * (x : ℂ)) * φ x ∂volume) ∂volume
