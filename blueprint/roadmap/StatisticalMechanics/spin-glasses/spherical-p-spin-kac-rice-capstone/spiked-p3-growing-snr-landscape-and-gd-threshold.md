@@ -8,7 +8,7 @@ $$
 d\sigma_t = \nabla_{\mathbb{S}} f(\sigma_t)\, dt + \sqrt{\frac{2}{\beta N}}\, dB_t^{\mathbb{S}}
 $$
 
-($\beta = \infty$ being gradient flow). At a uniform random starting point $\sigma_0 \sim \operatorname{Unif}(S^{N-1}(1))$, the initial overlap has scale $|m_0| = |\langle \sigma_0, u\rangle| = \Theta(N^{-1/2})$, so the radial signal gradient $\lambda_N p m_0^{p-1} = \Theta(\lambda_N N^{-(p-1)/2})$ balances the random noise gradient $\Theta(N^{-1/2})$ precisely at the critical exponent $\alpha_c(p) = (p - 2)/2$ (at $p = 3$, $\lambda_N \asymp \sqrt{N}$).
+($\beta = \infty$ being gradient flow). At a uniform random starting point $\sigma_0 \sim \operatorname{Unif}(S^{N-1}(1))$, the initial overlap has scale $|m_0| = |\langle \sigma_0, u\rangle| = \Theta(N^{-1/2})$. Ben Arous–Gheissari–Jagannath trace the threshold $\alpha_c = (p - 2)/2$ to the weak curvature of the signal in this maximum-entropy region around the equator: escaping it is the obstacle to recovery, and the threshold is already there for the pure signal with no noise (§1, §2.5).
 
 **Theorem (Ben Arous–Gheissari–Jagannath, 2020, §2, Theorems 2.1 and 2.10).** For every integer $p \ge 3$:
 
@@ -16,13 +16,10 @@ $$
 
 2. (Stretched-exponential trapping below $\alpha < (p - 2)/2$ for Gibbs initializations.) Conversely, when $\lambda_N = N^\alpha$ with $\alpha < (p - 2)/2$, for any finite $\beta \in (0, \infty)$ and the Gibbs initialization $\pi_{0, \beta}^{+}$ of the noise-only Hamiltonian on the upper hemisphere (§2.3, Eq. (2.10)), Langevin dynamics requires at least stretched-exponential time in $N$ to attain macroscopic correlation with $u$ (§2.4, Theorem 2.10). (Extending the lower bound to uniform random initializations is explicitly formulated as a conjecture in Ben Arous–Gheissari–Jagannath, 2020.)
 
-This dynamical curvature threshold $\lambda_N \asymp N^{(p-2)/2}$ sits strictly above both the $O(1)$ statistical/Kac–Rice informative-cap threshold $\lambda_c(p)$ and the $\lambda_N \asymp N^{(p-2)/4}$ spectral / low-degree polynomial threshold.
-
 ## Depends on
 
 - [Spiked Gaussian tensor model and maximum-likelihood landscape](../kac-rice-and-random-landscapes/spiked-tensor-model-and-mle-landscape.md): spiked Gaussian $p$-tensor landscape $f(\sigma)$ on $S^{N-1}(1)$
-- [Equatorial vanishing obstruction for degree-p rank-one spikes (p >= 3)](spiked-p3-equatorial-band-obstruction.md): equatorial vanishing of $\nabla_{\mathbb{S}}(\lambda m^p)$ forcing scale $\lambda_N N^{-(p-1)/2}$ at $m = \Theta(N^{-1/2})$
-- [Informative-cap trivialization of the spiked 3-spin landscape above lambda_c(3)](spiked-p3-informative-cap-trivialization.md): contrast with the $O(1)$ informative-cap threshold $\lambda_c(3) = \sqrt{2/3}$
+- [Equatorial vanishing obstruction for degree-p rank-one spikes (p >= 3)](spiked-p3-equatorial-band-obstruction.md): equatorial vanishing of $\nabla_{\mathbb{S}}(\lambda m^p)$
 
 ## Proof depends on
 

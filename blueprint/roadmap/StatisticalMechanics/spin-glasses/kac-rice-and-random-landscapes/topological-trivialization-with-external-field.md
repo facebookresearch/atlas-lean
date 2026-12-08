@@ -11,8 +11,7 @@ $$
 and let $\mathcal{N}_N := \bigl|\{\sigma \in S^{N-1}(\sqrt{N}) : \nabla_{\mathbb{S}} H_N^{h}(\sigma) = 0\}\bigr|$ be the total number of stationary points. Define the *critical trivialization field*
 
 $$
-h_c := \sqrt{\xi''(1) - \xi'(1)} \ge 0
-\qquad \Bigl(\text{for pure } p\text{-spin } \xi(t) = t^p:\ h_c(p) = \sqrt{p(p - 2)}\Bigr).
+h_c := \sqrt{\xi''(1) - \xi'(1)} \ge 0.
 $$
 
 **Theorem (Belius–Černý–Nakajima–Schmidt, 2022, Theorems 1.1 and 1.2).**
@@ -45,7 +44,7 @@ $$
 ## Proof depends on
 
 - [Kac–Rice formula for critical points on spheres](kac-rice-formula-for-critical-points-on-spheres.md): exact Kac–Rice integral parameterized by latitude $\gamma = R(\sigma, \mathbf{u}_N)$ and radial derivative $x$
-- [GOE determinant representation and semicircle logarithmic potential](goe-determinant-representation-and-semicircle-potential.md): GOE one-point density reduction and semicircle logarithmic potential
+- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): semicircle logarithmic potential
 
 ## Expansion
 

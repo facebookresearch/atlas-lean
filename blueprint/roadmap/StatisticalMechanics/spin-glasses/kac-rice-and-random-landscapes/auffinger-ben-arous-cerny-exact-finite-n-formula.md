@@ -20,20 +20,16 @@ $$
 = 2 N \sqrt{\frac{2}{p}}\, (p - 1)^{N/2} \int_{\sqrt{\frac{p}{2(p - 1)}}\, B} \exp\biggl(-\frac{N(p - 2)}{2 p}\, x^2\biggr)\, \rho_N(x)\, dx.
 $$
 
-Notice that the sphere area $\operatorname{Area}(S^{N-1}(\sqrt{N})) = 2 \pi^{N/2} N^{(N-1)/2} / \Gamma(N/2)$, the gradient density $(2\pi p)^{-(N-1)/2}$, the energy density $\sqrt{N/(2\pi)}$, the Hessian scaling $(2p(p-1))^{(N-1)/2}$, and the GOE determinant prefactor $\sqrt{2}\,\Gamma(N/2) N^{-N/2}$ cancel identically at every finite $N \ge 2$ (leaving no Stirling approximation error), producing $2\sqrt{2/p}\,(p-1)^{N/2}$.
-
 ## Depends on
 
 - [Pure spherical p-spin Hamiltonian and critical-point counters](pure-spherical-p-spin-hamiltonian.md): critical-point counters $\mathrm{Crt}_{N,k}(B)$ and $\mathrm{Crt}_N(B)$
 - [Kac–Rice formula for critical points on spheres](kac-rice-formula-for-critical-points-on-spheres.md): spherical Kac–Rice formula
 - [Conditional shifted-GOE Hessian law of the pure spherical p-spin model](conditional-hessian-law-of-pure-spherical-p-spin.md): shifted-GOE conditional Hessian law and gradient density at $0$
-- [GOE determinant representation and semicircle logarithmic potential](goe-determinant-representation-and-semicircle-potential.md): exact GOE determinant reduction to $f_{\lambda_k^N}$ and $\rho_N$
 
 ## Proof depends on
 
 - [Kac–Rice formula for critical points on spheres](kac-rice-formula-for-critical-points-on-spheres.md): exact Kac–Rice integral over $S^{N-1}(\sqrt{N})$
 - [Conditional shifted-GOE Hessian law of the pure spherical p-spin model](conditional-hessian-law-of-pure-spherical-p-spin.md): substitution of $p_{\nabla H}(0) = (2\pi p)^{-(N-1)/2}$, $H/N \sim \mathcal{N}(0, 1/N)$, and Hessian rescaling
-- [GOE determinant representation and semicircle logarithmic potential](goe-determinant-representation-and-semicircle-potential.md): change of variables $x = u \sqrt{p / (2(p - 1))}$ and algebraic cancellation of $\Gamma(N/2)$, $\pi^{N/2}$, and $N^{N/2}$
 
 ## Sources
 
