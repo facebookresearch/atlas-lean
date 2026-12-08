@@ -25503,6 +25503,7 @@
   "WantedExt/Biology/KmerCompositionalDiversityWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/LaminarPatternsWanted": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
   "WantedExt/Biology/LaplacianDynamicsMatrixTreeWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "WantedExt/Biology/LaplacianEigenmodeApproximationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/LassosumWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/LckBogdanovTakensWanted": {"to": "Biology/systems-biology", "title": "Autophosphorylation dynamics of Lck"},
   "WantedExt/Biology/LeafDepthMetaconceptWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Tree balance metaconcepts"},
