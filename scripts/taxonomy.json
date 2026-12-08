@@ -5763,6 +5763,7 @@
   "CSLibExt/MachineLearning/IndividualFairnessBiasAttainment": {"to": "ComputerScience/machine-learning", "title": "Algorithmic fairness"},
   "CSLibExt/MachineLearning/IndividualFairnessFlowCertificate": {"to": "ComputerScience/machine-learning", "title": "Algorithmic fairness"},
   "CSLibExt/MachineLearning/IndividualFairnessLP": {"to": "ComputerScience/machine-learning", "title": "Algorithmic fairness"},
+  "CSLibExt/MachineLearning/InfiniteLittlestoneTrees": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable, Private and Universal Learning"},
   "CSLibExt/MachineLearning/InformationTheory/InformationGain": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Information gain in decision trees"},
   "CSLibExt/MachineLearning/InformationTheory/LogLoss": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Cross-entropy loss"},
   "CSLibExt/MachineLearning/KLRegularizedReward": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Preference and group-relative optimization"},
