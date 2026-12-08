@@ -1,6 +1,6 @@
-/* Cards (docs/cards.md#reading). hooks/card_pages.py links this file from every page when the build shows card
-   data: the block on a card's folder page, and the elements that keep the old anchors of moved statements, which
-   show only when the address names them. */
+/* Cards (docs/cards.md#reading). website/hooks/card_pages.py links this file from every page when the build shows
+   card data: the block on a card's folder page, and the elements that keep the old anchors of moved statements,
+   which show only when the address names them. */
 
 .md-typeset .atlas-card {
   margin: 1em 0;
