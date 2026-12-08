@@ -19,7 +19,7 @@ $s=0$, where it describes neutral mutation accumulation.
 
 ## Background
 
-- [Infinite-population Poisson mutation–selection equilibrium](multilocus-multiplicative-mutation-selection-poi.md)
+- [Infinite-population Poisson mutation–selection equilibrium](poisson-equilibrium-of-asexual-mutation-selection-balance.md)
 
 ## Expansion
 
