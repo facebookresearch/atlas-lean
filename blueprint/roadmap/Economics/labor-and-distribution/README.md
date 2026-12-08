@@ -25,3 +25,9 @@ Labor supply and human capital, wage decompositions, flows between employment an
 
 - [The dissimilarity index is a total-variation distance](dissimilarity-index-is-a-total-variation-distance.md)
 - [Mathematical labor economics, search and distribution, 2001–2026: a bibliography](bibliography-2001-2026-labor.md)
+- [Task Normalization](task-normalization.md)
+- [Final Good Formula](final-good-formula.md)
+- [Task Production Formula](task-production-formula.md)
+- [Household Utility Formula](household-utility-formula.md)
+- [Task Based Production Assumptions](task-based-production-assumptions.md)
+- [Task Based Production](task-based-production.md)
