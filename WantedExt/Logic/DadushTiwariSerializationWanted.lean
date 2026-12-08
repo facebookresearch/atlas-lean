@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Topology.Order.Compact
@@ -40,11 +39,10 @@ noncomputable def cgSequence {n : ℕ} (K : Set (Fin n → ℝ))
 `[]` is the root and `v ++ [b]` is the unique possible child of `v` labelled by `b`.
 The defining rules are: the root carries `K`; at each nonempty node the branching
 direction is nonzero and the rational bounds enclose every value of the branching linear
-form; at each nonempty node there is exactly one child for each integer in the bounds,
-and every actual child label lies in its parent's bounds; each actual child carries the
-corresponding integer hyperplane slice of its parent; a leaf is empty or has an
-integer-free branching interval. Directions and bounds at childless empty nodes are
-unused. -/
+form; at every node, the child labels are exactly the integers between its rational
+bounds, inclusive; each actual child carries the corresponding integer hyperplane slice of
+its parent; a leaf is empty or has an integer-free branching interval. At an empty leaf the
+interval contains no integer, and its direction is unused. -/
 structure EnumerativeBranchingProof (n : ℕ) (K : Set (Fin n → ℝ)) where
   /-- All nodes, including leaves. -/
   nodes : Finset (List ℤ)
@@ -68,14 +66,10 @@ structure EnumerativeBranchingProof (n : ℕ) (K : Set (Fin n → ℝ)) where
   bounds : ∀ v ∈ nodes, (relaxation v).Nonempty → ∀ x ∈ relaxation v,
     (lower v : ℝ) ≤ directionValue (direction v) x ∧
       directionValue (direction v) x ≤ (upper v : ℝ)
-  /-- At each nonempty node, there is exactly one child for each integer in the bounds,
-  and no other children. -/
-  children : ∀ v ∈ nodes, (relaxation v).Nonempty → ∀ b : ℤ,
+  /-- At every node, the child labels are exactly the integers between its rational bounds,
+  inclusive. -/
+  children : ∀ v ∈ nodes, ∀ b : ℤ,
     v ++ [b] ∈ nodes ↔ lower v ≤ (b : ℚ) ∧ (b : ℚ) ≤ upper v
-  /-- Every actual child label lies in its parent's bounds, even when the parent
-  relaxation is empty. -/
-  child_label : ∀ v ∈ nodes, ∀ b : ℤ, v ++ [b] ∈ nodes →
-    lower v ≤ (b : ℚ) ∧ (b : ℚ) ≤ upper v
   /-- Each actual child carries the corresponding integer hyperplane slice of its
   parent, even when the parent relaxation is empty. -/
   child_relaxation : ∀ v ∈ nodes, ∀ b : ℤ, v ++ [b] ∈ nodes →
@@ -83,17 +77,5 @@ structure EnumerativeBranchingProof (n : ℕ) (K : Set (Fin n → ℝ)) where
   /-- A leaf is empty or its branching interval contains no integer. -/
   leaves : ∀ v ∈ nodes, (∀ b : ℤ, v ++ [b] ∉ nodes) →
     relaxation v = ∅ ∨ ¬ ∃ b : ℤ, lower v ≤ (b : ℚ) ∧ (b : ℚ) ≤ upper v
-
-/-- Dadush–Tiwari serialization: an enumerative branching proof `T` for a compact convex
-`K ⊆ ℝⁿ` yields a sequential Chvátal–Gomory cutting planes proof of length at most
-`2 * T.nodes.card - 1`. The count includes all leaves, and `K` may be empty.
-
-Source: D. Dadush and S. Tiwari, *On the complexity of branching proofs*, CCC 2020,
-LIPIcs 169, Article 34, Theorem 4 (p. 34:10), Definition 12 (p. 34:13), and the
-Chvátal–Gomory definitions (pp. 34:4–34:5), doi:10.4230/LIPIcs.CCC.2020.34.
-Equivalently, arXiv:2006.04124v1, Theorem 1.4. -/
-public theorem_wanted enumerativeBranching_serializes {n : ℕ} (K : Set (Fin n → ℝ))
-    (hcompact : IsCompact K) (hconvex : Convex ℝ K) (T : EnumerativeBranchingProof n K) :
-    ∃ L : List (Fin n → ℤ), cgSequence K L = ∅ ∧ L.length ≤ 2 * T.nodes.card - 1
 
 end MathlibExt.Logic.DadushTiwariSerializationWanted
