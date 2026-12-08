@@ -1,7 +1,10 @@
 # Distribution-Sensitive Bounds for Self-Adjusting BSTs
 
+- [Working Set Number](working-set-number.md)
 - [Dynamic finger bound](dynamic-finger-bound.md)
 - [Sequential access in splay trees takes linear time](splay-sequential-access.md)
+- [Distinct Keys Between](distinct-keys-between.md)
+- [Unified Access Charge](unified-access-charge.md)
 - [Iacono's unified bound](unified-bound.md)
 - [Cole's dynamic finger theorem for splay trees](cole-dynamic-finger-theorem.md)
 - [Deque and traversal conjectures for splay trees](deque-and-traversal-conjectures.md)

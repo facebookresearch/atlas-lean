@@ -27,7 +27,7 @@ namespace MathlibExt.LinearAlgebra.TwoSidedPavingQuadraticOWR13674Problem020Want
 /-!
 Source: A. Marcus, in Arbeitsgemeinschaft: The Kadison-Singer Conjecture, Oberwolfach Reports 12
 (2015), no. 17, pp. 965-966, Problem 4(4), DOI 10.4171/OWR/2015/17. UnsolvedMath record UM-30002849
-(`OWR-13674-020`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-13674-020`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The question is read as asking for two-sided pavings with `O(ε⁻²)` blocks, matching the lower bound
 the source quotes: a constant `C` and, for every Hermitian zero-diagonal contraction `A`, a

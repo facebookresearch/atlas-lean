@@ -4,4 +4,4 @@
 - [Separable subgroup](is-separable-subgroup.md)
 - [Locally subgroup-separable (LERF) group](is-locally-subgroup-separable.md)
 - [Subgroup separability of soluble groups without Baumslag–Solitar subgroups (Kourovka 16.2)](solvable-lerfiff-no-baumslag-solitar.md)
-- [Kourovka Problem 16.2 has a negative answer](solvable-lerfiff-no-baumslag-solitar-ref.md)
+- [Negation of Kourovka Problem 16.2, as a statement](solvable-lerfiff-no-baumslag-solitar-ref.md)
