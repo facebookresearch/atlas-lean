@@ -13,13 +13,15 @@ public import CSLibExt.Crypto.PublicKey.BitwiseEncryption
 /-!
 # Bitwise encryption preserves CPA security with an ℓ-factor loss
 
-The scheme `bitwiseScheme (E n) (ℓ n)` encrypts each bit independently under the same public key.
-For every word adversary, its CPA advantage is at most `ℓ n` times that of the direct reduction
-`directBitwiseReduction (encR n) (ρ n) A` against the single-bit scheme, by a direct hybrid from
-one word to the other. Private helpers define the direct hybrids and their experiments, adapting
-the hybrid proof in `CSLibExt.Crypto.PublicKey.BitwiseEncryption` (`Bitwise.hybridWord`,
-`Bitwise.hybridExp`, `Bitwise.pubCpaExp_bitwiseReduction` and `Bitwise.advantage_hybridExp_eq`)
-to the hybrid between the two challenge words.
+At each security parameter `n`, let `E n` be a single-bit public-key scheme with encryption
+algorithm `encR n` and a coin law `ρ n` independent of the key and message: for every public key
+`pk` and bit `m`, `(E n).enc pk m = (ρ n).map (encR n pk m)`. For words of length `ℓ n`, the scheme
+encrypts the bits independently under one public key. Every word adversary `A` has CPA advantage at
+most `ℓ n` times that of `directBitwiseReduction (encR n) (ρ n) A` against `E n`. Private helpers
+define the direct hybrids and their experiments, adapting the hybrid proof in
+`CSLibExt.Crypto.PublicKey.BitwiseEncryption` (`Bitwise.hybridWord`, `Bitwise.hybridExp`,
+`Bitwise.pubCpaExp_bitwiseReduction` and `Bitwise.advantage_hybridExp_eq`) to the hybrid between the
+two challenge words.
 
 ## Main results
 
