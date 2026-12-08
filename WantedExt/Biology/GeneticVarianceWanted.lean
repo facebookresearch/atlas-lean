@@ -28,7 +28,8 @@ open MeasureTheory ProbabilityTheory Filter
 open WantedExt.Biology.StationaryCumulantsWanted
 open scoped BigOperators NNReal ENNReal Topology BoundedContinuousFunction
 
-/-- The selection coefficient corresponding to an additive negative log-fitness. -/
+/-- For a mutation effect `(x, z)`, the selection coefficient `1 - exp(-x)` corresponding to its
+additive negative log-fitness `x`; it does not depend on the trait effect `z`. -/
 noncomputable def selectionCoefficient (p : ℝ × ℝ) : ℝ :=
   1 - Real.exp (-p.1)
 
@@ -37,11 +38,15 @@ noncomputable def secondMoment {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (Z : Ω → ℝ) : ℝ≥0∞ :=
   ∫⁻ ω, ENNReal.ofReal (Z ω ^ 2) ∂P
 
-/-- The mutation second moment weighted by persistence, including infinity. -/
+/-- For a law `m` of mutation effects `(x, z)`, the persistence-weighted second moment
+`∫ z² / s dm ∈ [0, ∞]` of the trait effect, where `s = 1 - exp(-x)` is the selection coefficient and
+`1/s` the persistence; points with `s ≤ 0` (that is `x ≤ 0`) contribute `0`. -/
 noncomputable def weightedSecondMoment (m : Measure (ℝ × ℝ)) : ℝ≥0∞ :=
   ∫⁻ p, ENNReal.ofReal (p.2 ^ 2 / selectionCoefficient p) ∂m
 
-/-- The harmonic mean selection coefficient; an infinite inverse moment gives zero. -/
+/-- The harmonic mean `(∫ 1/s dm)⁻¹ ∈ [0, ∞]` of the selection coefficient `s = 1 - exp(-x)` under a
+law `m` of mutation effects `(x, z)`; points with `s ≤ 0` (that is `x ≤ 0`) contribute `0` to the
+inverse moment `∫ 1/s dm`, an infinite inverse moment gives `0` and a zero one gives `∞`. -/
 noncomputable def harmonicSelection (m : Measure (ℝ × ℝ)) : ℝ≥0∞ :=
   (∫⁻ p, ENNReal.ofReal (1 / selectionCoefficient p) ∂m)⁻¹
 
@@ -60,7 +65,7 @@ noncomputable def compoundMutation (m : Measure (ℝ × ℝ)) (ν : ℝ≥0) :
   Measure.sum (fun j : ℕ => poissonMeasure ν {j} •
     (Measure.pi (fun _ : Fin j => m)).map (fun q => ∑ i : Fin j, q i))
 
-/-- **Genetic variance under pure pleiotropy.**
+/-- **Under pure pleiotropy the limiting genetic variance is 2 * ν * E_m[Z²/S].**
 Mutation effects `(X, Z)` have probability law `m`, with `X > 0` and symmetry
 under `Z ↦ -Z`. Selection acts on negative log-fitness alone, and each generation
 adds an independent Poisson number of independent mutation effects. The laws `f`
@@ -88,6 +93,13 @@ variance equals this limit of generation variances, with the same symmetry and
 zero-mean interpretation. If its trait MGF is finite in a neighbourhood of zero,
 the second cumulant is the prerequisite's mixed CGF derivative `(0, 2)` and the
 real-valued mutation-moment formula applies.
+
+The source states the stationary identity (A 15), the independent case (A16) and the bound
+(A17)–(A18) for a stationary law. It does not prove the generation-wise statements, the monotone
+convergence of the variances, the localized bound `2 * ν * (k² * E[U²] + E_m[Z²] / ε)` or the
+weak-limit statements; it states the harmonic-mean equivalence without the condition
+`0 < E_m[Z²] < ∞` and the localization without `E_m[Z²] < ∞`, and prints (A18) as
+`V_G = E_m[Z²/S] ≤ k² E[U²]`, without the factor `2 * ν`.
 
 Source: T. Johnson and N. Barton, "Theoretical models of selection and mutation
 on quantitative traits", Philosophical Transactions of the Royal Society B
