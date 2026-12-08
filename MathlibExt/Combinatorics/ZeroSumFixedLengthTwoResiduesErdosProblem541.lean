@@ -25,7 +25,7 @@ namespace MathlibExt.Combinatorics.ZeroSumFixedLengthTwoResiduesErdosProblem541W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #541, https://www.erdosproblems.com/541 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006924 (`EP-541`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006924 (`EP-541`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Stated for primes as posed; Gao, Hamidoune and Wang proved it for every modulus. Compared with the
 formal-conjectures statement `ErdosProblems/541.lean` (equivalent to `erdos_541`; no code imported).

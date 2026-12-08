@@ -397,101 +397,6 @@ private theorem ce_b_rdN_nil (v : Bool) (St : ∀ k, List (Γ k)) (hX : St .X = 
   simp only [prog, TM2.stepAux, hX, List.head?_nil, Option.isNone_none,
     Bool.cond_true, id_eq]
 
-/-- **Reading the number of vertices.** Let $n$ and $i$ be natural numbers, $v$ a Boolean state,
-$r = (r_1, \dots, r_m)$ a list of bits and $S$ stack contents such that stack $X$ holds, top
-first, $n$ copies of $\mathrm{bit}(\mathrm{true})$, then $\mathrm{bit}(\mathrm{false})$, then
-$\mathrm{bit}(r_1), \dots, \mathrm{bit}(r_m)$, and stack $N$ holds exactly $i$ copies of the
-counter unit. Then $n + 1$ steps of the BINARY CSP emitter lead from label $\mathrm{rdN}$ with
-state $v$ and stacks $S$ to label $\mathrm{ed}$ with some state and some stacks $S'$ such that
-$S'(X)$ is $\mathrm{bit}(r_1), \dots, \mathrm{bit}(r_m)$, $S'(N)$ holds exactly $i + n$ copies of
-the counter unit, and every stack other than $X$ and $N$ is unchanged. -/
-theorem rdN_some (n : ℕ) : ∀ (i : ℕ) (v : Bool) (St : ∀ k, List (Γ k)) (r : List Bool),
-    St .X = (List.replicate n true ++ false :: r).map Sym.bit → St .N = cnt EmitSS.U i →
-    ∃ v' S', Run prog (n + 1) ⟨some .rdN, v, St⟩ ⟨some .ed, v', S'⟩ ∧ S' .X = r.map Sym.bit ∧
-      S' .N = cnt EmitSS.U (i + n) ∧ ∀ j, j ≠ .X → j ≠ .N → S' j = St j := by
-  induction n with
-  | zero =>
-    intro i v St r hX hN
-    have hX0 : St .X = Sym.bit false :: r.map Sym.bit := by
-      simp [hX, List.replicate_zero, List.nil_append, List.map_cons]
-    have hstep := ce_b_rdN_false v St (r.map Sym.bit) hX0
-    refine ⟨false, update St .X (r.map Sym.bit),
-      Run.of_eq (Run.single hstep) (by omega), Function.update_self _ _ _, ?_, ?_⟩
-    · rw [Function.update_of_ne (show K.N ≠ K.X by decide) _ _, hN, Nat.add_zero]
-    · intro j hjX hjN
-      exact Function.update_of_ne hjX _ _
-  | succ n ih =>
-    intro i v St r hX hN
-    have hcons : (List.replicate (n + 1) true ++ false :: r).map Sym.bit =
-        Sym.bit true :: (List.replicate n true ++ false :: r).map Sym.bit := by
-      simp [List.replicate_succ, List.cons_append, List.map_cons]
-    rw [hcons] at hX
-    have hstep := ce_b_rdN_true v St _ hX
-    set S1 :=
-      update (update St .X ((List.replicate n true ++ false :: r).map Sym.bit)) .N
-        (EmitSS.U :: St .N) with hS1
-    have h1 : Run prog 1 ⟨some .rdN, v, St⟩ ⟨some .rdN, true, S1⟩ := Run.single hstep
-    have hS1X : S1 .X = (List.replicate n true ++ false :: r).map Sym.bit := by
-      rw [hS1, Function.update_of_ne (show K.X ≠ K.N by decide) _ _,
-        Function.update_self _ _ _]
-    have hS1N : S1 .N = cnt EmitSS.U (i + 1) := by
-      rw [hS1, Function.update_self _ _ _, hN, cnt_succ]
-    obtain ⟨v', S', h2, hS'X, hS'N, hframe⟩ := ih (i + 1) true S1 r hS1X hS1N
-    have hadd : (i + 1) + n = i + (n + 1) := by omega
-    rw [hadd] at hS'N
-    have hcount : 1 + (n + 1) = (n + 1) + 1 := by omega
-    refine ⟨v', S', Run.of_eq (Run.trans h1 h2) hcount, hS'X, hS'N, ?_⟩
-    intro j hjX hjN
-    rw [hframe j hjX hjN, hS1, Function.update_of_ne hjN _ _,
-      Function.update_of_ne hjX _ _]
-
-/-- **Unterminated vertex count.** Let $r = (r_1, \dots, r_m)$ be a list of bits on which reading
-a unary length prefix fails. Then for every Boolean state $v$ and all stack contents $S$ whose
-stack $X$ holds $\mathrm{bit}(r_1), \dots, \mathrm{bit}(r_m)$, top first, $m + 1$ steps of the
-BINARY CSP emitter lead from label $\mathrm{rdN}$ with state $v$ and stacks $S$ to label
-$\mathrm{bad}$ with some state and some stacks that agree with $S$ on every stack other than $X$
-and $N$. -/
-theorem rdN_none : ∀ (r : List Bool), readUnaryLength r = none →
-    ∀ (v : Bool) (St : ∀ k, List (Γ k)), St .X = r.map Sym.bit →
-    ∃ v' S', Run prog (r.length + 1) ⟨some .rdN, v, St⟩ ⟨some .bad, v', S'⟩ ∧
-      ∀ j, j ≠ .X → j ≠ .N → S' j = St j := by
-  intro r
-  induction r with
-  | nil =>
-    intro h v St hX
-    have hX0 : St .X = [] := by simp [hX, List.map_nil]
-    have hstep := ce_b_rdN_nil v St hX0
-    exact ⟨true, St, Run.of_eq (Run.single hstep) (by decide), fun j _ _ => rfl⟩
-  | cons b rest ih =>
-    cases b with
-    | false =>
-      intro h v St hX
-      simp [readUnaryLength] at h
-    | true =>
-      intro h v St hX
-      have hrest : readUnaryLength rest = none := by
-        simp only [readUnaryLength] at h
-        revert h
-        cases hr : readUnaryLength rest with
-        | none => intro _; rfl
-        | some p => intro h; simp [Option.map_some] at h
-      have hXc : St .X = Sym.bit true :: rest.map Sym.bit := by
-        simp [hX, List.map_cons]
-      have hstep := ce_b_rdN_true v St _ hXc
-      set S1 := update (update St .X (rest.map Sym.bit)) .N (EmitSS.U :: St .N)
-        with hS1
-      have h1 : Run prog 1 ⟨some .rdN, v, St⟩ ⟨some .rdN, true, S1⟩ :=
-        Run.single hstep
-      have hS1X : S1 .X = rest.map Sym.bit := by
-        rw [hS1, Function.update_of_ne (show K.X ≠ K.N by decide) _ _,
-          Function.update_self _ _ _]
-      obtain ⟨v', S', h2, hframe⟩ := ih hrest true S1 hS1X
-      have hlen : (true :: rest).length = rest.length + 1 := rfl
-      refine ⟨v', S', Run.of_eq (Run.trans h1 h2) (by omega), ?_⟩
-      intro j hjX hjN
-      rw [hframe j hjX hjN, hS1, Function.update_of_ne hjN _ _,
-        Function.update_of_ne hjX _ _]
-
 /-- Pushing a counter unit appends it to the stack. -/
 private theorem ce_b_push_append {α : Type} (a : α) :
     ∀ (m : ℕ) (l : List α),
@@ -505,6 +410,102 @@ private theorem ce_b_push_append {α : Type} (a : α) :
       intro l
       simp [cnt_succ, List.cons_append, ih]
 
+/-- Reading a number in unary. Let $c$ be a stack other than $X$, $a$ a symbol of $c$, and
+$\mathit{self}$ and $\mathit{next}$ labels such that the statement at $\mathit{self}$ goes to
+$\mathrm{bad}$ if $X$ is empty and otherwise pops $X$, pushing $a$ on $c$ and repeating if the
+popped symbol is $\mathrm{bit}(\mathrm{true})$ and going to $\mathit{next}$ otherwise. Let $r$ be
+a list of bits, $v$ a Boolean state and $S$ stack contents whose stack $X$ holds the bit symbols
+of $r$, top first. If reading a unary length prefix of $r$ returns $u$ and the rest $r'$, then
+$u + 1$ steps of the BINARY CSP emitter lead from label $\mathit{self}$ with state $v$ and
+stacks $S$ to label $\mathit{next}$ with some state and some stacks $S'$ such that $S'(X)$ holds
+the bit symbols of $r'$, $S'(c)$ is $u$ copies of $a$ followed by $S(c)$, and every stack other
+than $X$ and $c$ is unchanged. If reading fails, then $|r| + 1$ steps lead from label
+$\mathit{self}$ with state $v$ and stacks $S$ to label $\mathrm{bad}$ with some state and some
+stacks that agree with $S$ on every stack other than $X$ and $c$. -/
+private theorem ce_b_read (c : K) (self next : Lab) (a : Γ c) (hcX : c ≠ .X)
+    (hprog : prog self = (.peek .X (fun _ o => o.isNone) <| .branch id (.goto fun _ => .bad) <|
+      .pop .X (fun _ o => EmitSS.isT o) <| .branch id
+        (.push c (fun _ => a) (.goto fun _ => self)) (.goto fun _ => next))) :
+    ∀ (r : List Bool) (v : Bool) (St : ∀ k, List (Γ k)), St .X = r.map Sym.bit →
+      match readUnaryLength r with
+      | some (u, r') => ∃ v' S', Run prog (u + 1) ⟨some self, v, St⟩ ⟨some next, v', S'⟩ ∧
+          S' .X = r'.map Sym.bit ∧ S' c = cnt a u ++ St c ∧ ∀ j, j ≠ .X → j ≠ c → S' j = St j
+      | none => ∃ v' S', Run prog (r.length + 1) ⟨some self, v, St⟩ ⟨some .bad, v', S'⟩ ∧
+          ∀ j, j ≠ .X → j ≠ c → S' j = St j := by
+  intro r
+  induction r with
+  | nil =>
+    intro v St hX
+    have hstep : TM2.stepAux (prog self) v St = ⟨some .bad, true, St⟩ := by
+      simp [hprog, TM2.stepAux, hX]
+    exact ⟨true, St, Run.single hstep, fun _ _ _ => rfl⟩
+  | cons b r ih =>
+    intro v St hX
+    cases b with
+    | false =>
+      have hstep : TM2.stepAux (prog self) v St =
+          ⟨some next, false, update St .X (r.map Sym.bit)⟩ := by
+        simp [hprog, TM2.stepAux, hX]
+      exact ⟨false, update St .X (r.map Sym.bit), Run.single hstep, Function.update_self _ _ _,
+        Function.update_of_ne hcX _ _, fun j hjX _ => Function.update_of_ne hjX _ _⟩
+    | true =>
+      set S1 := update (update St .X (r.map Sym.bit)) c (a :: St c) with hS1
+      have hstep : TM2.stepAux (prog self) v St = ⟨some self, true, S1⟩ := by
+        simp [hS1, hprog, TM2.stepAux, hX, Function.update_of_ne hcX]
+      have h1 : TM2.step prog ⟨some self, v, St⟩ = some ⟨some self, true, S1⟩ := by
+        simp [TM2.step, hstep]
+      have hS1X : S1 .X = r.map Sym.bit := by
+        simp [hS1, Function.update_of_ne hcX.symm]
+      have hframe : ∀ S' : ∀ k, List (Γ k), (∀ j, j ≠ .X → j ≠ c → S' j = S1 j) →
+          ∀ j, j ≠ .X → j ≠ c → S' j = St j := by
+        intro S' hfr j hjX hjc
+        rw [hfr j hjX hjc, hS1, Function.update_of_ne hjc _ _, Function.update_of_ne hjX _ _]
+      have hread : readUnaryLength (true :: r) =
+          (readUnaryLength r).map fun res => (res.1 + 1, res.2) := rfl
+      have ih' := ih true S1 hS1X
+      rw [hread]
+      rcases hr : readUnaryLength r with _ | ⟨u, r'⟩ <;> rw [hr] at ih'
+      · obtain ⟨v', S', hrun, hfr⟩ := ih'
+        exact ⟨v', S', Run.head h1 hrun, hframe S' hfr⟩
+      · obtain ⟨v', S', hrun, hX', hc', hfr⟩ := ih'
+        refine ⟨v', S', Run.head h1 hrun, hX', ?_, hframe S' hfr⟩
+        rw [hc', hS1, Function.update_self, ce_b_push_append, cnt_succ]
+
+/-- **Reading the number of vertices.** Let $n$ and $i$ be natural numbers, $v$ a Boolean state,
+$r = (r_1, \dots, r_m)$ a list of bits and $S$ stack contents such that stack $X$ holds, top
+first, $n$ copies of $\mathrm{bit}(\mathrm{true})$, then $\mathrm{bit}(\mathrm{false})$, then
+$\mathrm{bit}(r_1), \dots, \mathrm{bit}(r_m)$, and stack $N$ holds exactly $i$ copies of the
+counter unit. Then $n + 1$ steps of the BINARY CSP emitter lead from label $\mathrm{rdN}$ with
+state $v$ and stacks $S$ to label $\mathrm{ed}$ with some state and some stacks $S'$ such that
+$S'(X)$ is $\mathrm{bit}(r_1), \dots, \mathrm{bit}(r_m)$, $S'(N)$ holds exactly $i + n$ copies of
+the counter unit, and every stack other than $X$ and $N$ is unchanged. -/
+theorem rdN_some (n : ℕ) : ∀ (i : ℕ) (v : Bool) (St : ∀ k, List (Γ k)) (r : List Bool),
+    St .X = (List.replicate n true ++ false :: r).map Sym.bit → St .N = cnt EmitSS.U i →
+    ∃ v' S', Run prog (n + 1) ⟨some .rdN, v, St⟩ ⟨some .ed, v', S'⟩ ∧ S' .X = r.map Sym.bit ∧
+      S' .N = cnt EmitSS.U (i + n) ∧ ∀ j, j ≠ .X → j ≠ .N → S' j = St j := by
+  intro i v St r hX hN
+  let bits := List.replicate n true ++ false :: r
+  have h := ce_b_read .N .rdN .ed EmitSS.U (by decide) rfl bits v St hX
+  rw [(readUnaryLength_eq_some_iff bits n r).mpr rfl] at h
+  obtain ⟨v', S', hrun, hX', hN', hframe⟩ := h
+  refine ⟨v', S', hrun, hX', ?_, hframe⟩
+  rw [hN', hN]
+  simp [Nat.add_comm]
+
+/-- **Unterminated vertex count.** Let $r = (r_1, \dots, r_m)$ be a list of bits on which reading
+a unary length prefix fails. Then for every Boolean state $v$ and all stack contents $S$ whose
+stack $X$ holds $\mathrm{bit}(r_1), \dots, \mathrm{bit}(r_m)$, top first, $m + 1$ steps of the
+BINARY CSP emitter lead from label $\mathrm{rdN}$ with state $v$ and stacks $S$ to label
+$\mathrm{bad}$ with some state and some stacks that agree with $S$ on every stack other than $X$
+and $N$. -/
+theorem rdN_none : ∀ (r : List Bool), readUnaryLength r = none →
+    ∀ (v : Bool) (St : ∀ k, List (Γ k)), St .X = r.map Sym.bit →
+    ∃ v' S', Run prog (r.length + 1) ⟨some .rdN, v, St⟩ ⟨some .bad, v', S'⟩ ∧
+      ∀ j, j ≠ .X → j ≠ .N → S' j = St j := by
+  intro r h v St hX
+  have hr := ce_b_read .N .rdN .ed EmitSS.U (by decide) rfl r v St hX
+  rwa [h] at hr
+
 /-- Reading the first endpoint in unary. -/
 private theorem ce_b_rdU_some (u : ℕ) :
     ∀ (v : Bool) (St : ∀ k, List (Γ k)) (r : List Bool),
@@ -512,57 +513,10 @@ private theorem ce_b_rdU_some (u : ℕ) :
       ∃ v' S', Run prog (u + 1) ⟨some .rdU, v, St⟩ ⟨some .rdV, v', S'⟩ ∧
         S' .X = r.map Sym.bit ∧ S' .U = cnt EmitSS.U u ++ St .U ∧
         ∀ j, j ≠ .X → j ≠ .U → S' j = St j := by
-  induction u with
-  | zero =>
-      intro v St r hX
-      have hX0 : St .X = Sym.bit false :: r.map Sym.bit := by
-        simp [hX, List.replicate_zero, List.nil_append, List.map_cons]
-      have hstep :
-          TM2.stepAux (prog .rdU) v St =
-            ⟨some .rdV, false, update St .X (r.map Sym.bit)⟩ := by
-        simp [prog, TM2.stepAux, hX0]
-      refine ⟨false, update St .X (r.map Sym.bit), ?_, ?_, ?_, ?_⟩
-      · simpa using Run.single hstep
-      · simp [Function.update_self]
-      · simp [Function.update_of_ne, List.nil_append]
-      · intro j hjX _
-        exact Function.update_of_ne hjX _ _
-  | succ u ih =>
-      intro v St r hX
-      have hX1 :
-          St .X =
-            Sym.bit true :: (List.replicate u true ++ false :: r).map Sym.bit := by
-        simp [hX, List.replicate_succ, List.cons_append, List.map_cons]
-      have hstep :
-          TM2.stepAux (prog .rdU) v St =
-            ⟨some .rdU, true,
-              update (update St .X ((List.replicate u true ++ false :: r).map Sym.bit)) .U
-                (EmitSS.U :: St .U)⟩ := by
-        simp [prog, TM2.stepAux, hX1, Function.update_of_ne]
-      have hX1' :
-          (update (update St .X ((List.replicate u true ++ false :: r).map Sym.bit)) .U
-            (EmitSS.U :: St .U)) .X =
-            (List.replicate u true ++ false :: r).map Sym.bit := by
-        simp [Function.update_self, Function.update_of_ne]
-      have hS1U :
-          (update (update St .X ((List.replicate u true ++ false :: r).map Sym.bit)) .U
-            (EmitSS.U :: St .U)) .U =
-            EmitSS.U :: St .U := by
-        simp [Function.update_self]
-      have h1 :
-          TM2.step prog ⟨some .rdU, v, St⟩ =
-            some ⟨some .rdU, true,
-              update (update St .X ((List.replicate u true ++ false :: r).map Sym.bit)) .U
-                (EmitSS.U :: St .U)⟩ := by
-        simp [TM2.step, hstep]
-      obtain ⟨v', S', hrun, hX', hU', hfr⟩ := ih true _ _ hX1'
-      have hUf : S' .U = cnt EmitSS.U (u + 1) ++ St .U := by
-        rw [hU', hS1U, ce_b_push_append, cnt_succ]
-      have hframe : ∀ j, j ≠ .X → j ≠ .U → S' j = St j := by
-        intro j hjX hjU
-        rw [hfr j hjX hjU]
-        exact (Function.update_of_ne hjU _ _).trans (Function.update_of_ne hjX _ _)
-      exact ⟨v', S', Run.head h1 hrun, hX', hUf, hframe⟩
+  intro v St r hX
+  let bits := List.replicate u true ++ false :: r
+  have h := ce_b_read .U .rdU .rdV EmitSS.U (by decide) rfl bits v St hX
+  rwa [(readUnaryLength_eq_some_iff bits u r).mpr rfl] at h
 
 /-- Reading the second endpoint in unary. -/
 private theorem ce_b_rdV_some (w : ℕ) :
@@ -571,57 +525,10 @@ private theorem ce_b_rdV_some (w : ℕ) :
       ∃ v' S', Run prog (w + 1) ⟨some .rdV, v, St⟩ ⟨some .cmp, v', S'⟩ ∧
         S' .X = r.map Sym.bit ∧ S' .V = cnt EmitSS.U w ++ St .V ∧
         ∀ j, j ≠ .X → j ≠ .V → S' j = St j := by
-  induction w with
-  | zero =>
-      intro v St r hX
-      have hX0 : St .X = Sym.bit false :: r.map Sym.bit := by
-        simp [hX, List.replicate_zero, List.nil_append, List.map_cons]
-      have hstep :
-          TM2.stepAux (prog .rdV) v St =
-            ⟨some .cmp, false, update St .X (r.map Sym.bit)⟩ := by
-        simp [prog, TM2.stepAux, hX0]
-      refine ⟨false, update St .X (r.map Sym.bit), ?_, ?_, ?_, ?_⟩
-      · simpa using Run.single hstep
-      · simp [Function.update_self]
-      · simp [Function.update_of_ne, List.nil_append]
-      · intro j hjX _
-        exact Function.update_of_ne hjX _ _
-  | succ w ih =>
-      intro v St r hX
-      have hX1 :
-          St .X =
-            Sym.bit true :: (List.replicate w true ++ false :: r).map Sym.bit := by
-        simp [hX, List.replicate_succ, List.cons_append, List.map_cons]
-      have hstep :
-          TM2.stepAux (prog .rdV) v St =
-            ⟨some .rdV, true,
-              update (update St .X ((List.replicate w true ++ false :: r).map Sym.bit)) .V
-                (EmitSS.U :: St .V)⟩ := by
-        simp [prog, TM2.stepAux, hX1, Function.update_of_ne]
-      have hX1' :
-          (update (update St .X ((List.replicate w true ++ false :: r).map Sym.bit)) .V
-            (EmitSS.U :: St .V)) .X =
-            (List.replicate w true ++ false :: r).map Sym.bit := by
-        simp [Function.update_self, Function.update_of_ne]
-      have hS1V :
-          (update (update St .X ((List.replicate w true ++ false :: r).map Sym.bit)) .V
-            (EmitSS.U :: St .V)) .V =
-            EmitSS.U :: St .V := by
-        simp [Function.update_self]
-      have h1 :
-          TM2.step prog ⟨some .rdV, v, St⟩ =
-            some ⟨some .rdV, true,
-              update (update St .X ((List.replicate w true ++ false :: r).map Sym.bit)) .V
-                (EmitSS.U :: St .V)⟩ := by
-        simp [TM2.step, hstep]
-      obtain ⟨v', S', hrun, hX', hV', hfr⟩ := ih true _ _ hX1'
-      have hVf : S' .V = cnt EmitSS.U (w + 1) ++ St .V := by
-        rw [hV', hS1V, ce_b_push_append, cnt_succ]
-      have hframe : ∀ j, j ≠ .X → j ≠ .V → S' j = St j := by
-        intro j hjX hjV
-        rw [hfr j hjX hjV]
-        exact (Function.update_of_ne hjV _ _).trans (Function.update_of_ne hjX _ _)
-      exact ⟨v', S', Run.head h1 hrun, hX', hVf, hframe⟩
+  intro v St r hX
+  let bits := List.replicate w true ++ false :: r
+  have h := ce_b_read .V .rdV .cmp EmitSS.U (by decide) rfl bits v St hX
+  rwa [(readUnaryLength_eq_some_iff bits w r).mpr rfl] at h
 
 /-- **Reading an edge.** Let $u$ and $w$ be natural numbers, $r$ a list of bits, $v$ a Boolean
 state and $S$ stack contents in which the stacks $U$ and $V$ are empty and stack $X$ holds, top
@@ -663,104 +570,18 @@ private theorem ce_b_rdU_none : ∀ (r : List Bool), readUnaryLength r = none �
     ∀ (v : Bool) (St : ∀ k, List (Γ k)), St .X = r.map Sym.bit →
     ∃ v' S', Run prog (r.length + 1) ⟨some .rdU, v, St⟩ ⟨some .bad, v', S'⟩ ∧
       ∀ j, j ≠ .X → j ≠ .U → S' j = St j := by
-  intro r
-  induction r with
-  | nil =>
-      intro _ v St hX
-      have hstep : TM2.stepAux (prog .rdU) v St = ⟨some .bad, true, St⟩ := by
-        simp [prog, TM2.stepAux, hX, List.map_nil]
-      refine ⟨true, St, ?_, fun j _ _ => rfl⟩
-      simpa [List.length_nil] using Run.single hstep
-  | cons b r ih =>
-      intro h v St hX
-      cases b with
-      | false =>
-          have hsome : readUnaryLength (false :: r) = some (0, r) := rfl
-          rw [hsome] at h
-          simp at h
-      | true =>
-          have hrr : readUnaryLength r = none := by
-            have h2 :
-                readUnaryLength (true :: r) =
-                  (readUnaryLength r).map fun res => (res.1 + 1, res.2) := rfl
-            rwa [h2, Option.map_eq_none_iff] at h
-          have hX1 : St .X = Sym.bit true :: r.map Sym.bit := by
-            simp [hX, List.map_cons]
-          have hstep :
-              TM2.stepAux (prog .rdU) v St =
-                ⟨some .rdU, true,
-                  update (update St .X (r.map Sym.bit)) .U (EmitSS.U :: St .U)⟩ := by
-            simp [prog, TM2.stepAux, hX1, Function.update_of_ne]
-          have hX1' :
-              (update (update St .X (r.map Sym.bit)) .U (EmitSS.U :: St .U)) .X =
-              r.map Sym.bit := by
-            simp [Function.update_self, Function.update_of_ne]
-          have h1 :
-              TM2.step prog ⟨some .rdU, v, St⟩ =
-                some ⟨some .rdU, true,
-                  update (update St .X (r.map Sym.bit)) .U (EmitSS.U :: St .U)⟩ := by
-            simp [TM2.step, hstep]
-          obtain ⟨v', S', hrun, hfr⟩ := ih hrr true _ hX1'
-          have hlen : r.length + 1 + 1 = (true :: r).length + 1 := by
-            rw [List.length_cons]
-          have hrun' := Run.of_eq (Run.head h1 hrun) hlen
-          have hframe : ∀ j, j ≠ .X → j ≠ .U → S' j = St j := by
-            intro j hjX hjU
-            rw [hfr j hjX hjU]
-            exact (Function.update_of_ne hjU _ _).trans (Function.update_of_ne hjX _ _)
-          exact ⟨v', S', hrun', hframe⟩
+  intro r h v St hX
+  have hr := ce_b_read .U .rdU .rdV EmitSS.U (by decide) rfl r v St hX
+  rwa [h] at hr
 
 /-- The second endpoint parse failing. -/
 private theorem ce_b_rdV_none : ∀ (r : List Bool), readUnaryLength r = none →
     ∀ (v : Bool) (St : ∀ k, List (Γ k)), St .X = r.map Sym.bit →
     ∃ v' S', Run prog (r.length + 1) ⟨some .rdV, v, St⟩ ⟨some .bad, v', S'⟩ ∧
       ∀ j, j ≠ .X → j ≠ .V → S' j = St j := by
-  intro r
-  induction r with
-  | nil =>
-      intro _ v St hX
-      have hstep : TM2.stepAux (prog .rdV) v St = ⟨some .bad, true, St⟩ := by
-        simp [prog, TM2.stepAux, hX, List.map_nil]
-      refine ⟨true, St, ?_, fun j _ _ => rfl⟩
-      simpa [List.length_nil] using Run.single hstep
-  | cons b r ih =>
-      intro h v St hX
-      cases b with
-      | false =>
-          have hsome : readUnaryLength (false :: r) = some (0, r) := rfl
-          rw [hsome] at h
-          simp at h
-      | true =>
-          have hrr : readUnaryLength r = none := by
-            have h2 :
-                readUnaryLength (true :: r) =
-                  (readUnaryLength r).map fun res => (res.1 + 1, res.2) := rfl
-            rwa [h2, Option.map_eq_none_iff] at h
-          have hX1 : St .X = Sym.bit true :: r.map Sym.bit := by
-            simp [hX, List.map_cons]
-          have hstep :
-              TM2.stepAux (prog .rdV) v St =
-                ⟨some .rdV, true,
-                  update (update St .X (r.map Sym.bit)) .V (EmitSS.U :: St .V)⟩ := by
-            simp [prog, TM2.stepAux, hX1, Function.update_of_ne]
-          have hX1' :
-              (update (update St .X (r.map Sym.bit)) .V (EmitSS.U :: St .V)) .X =
-              r.map Sym.bit := by
-            simp [Function.update_self, Function.update_of_ne]
-          have h1 :
-              TM2.step prog ⟨some .rdV, v, St⟩ =
-                some ⟨some .rdV, true,
-                  update (update St .X (r.map Sym.bit)) .V (EmitSS.U :: St .V)⟩ := by
-            simp [TM2.step, hstep]
-          obtain ⟨v', S', hrun, hfr⟩ := ih hrr true _ hX1'
-          have hlen : r.length + 1 + 1 = (true :: r).length + 1 := by
-            rw [List.length_cons]
-          have hrun' := Run.of_eq (Run.head h1 hrun) hlen
-          have hframe : ∀ j, j ≠ .X → j ≠ .V → S' j = St j := by
-            intro j hjX hjV
-            rw [hfr j hjX hjV]
-            exact (Function.update_of_ne hjV _ _).trans (Function.update_of_ne hjX _ _)
-          exact ⟨v', S', hrun', hframe⟩
+  intro r h v St hX
+  have hr := ce_b_read .V .rdV .cmp EmitSS.U (by decide) rfl r v St hX
+  rwa [h] at hr
 
 /-- **An edge cut off by the end of the input.** Let $r$ be a list of bits on which reading a
 unary length prefix fails, or returns some number and a rest on which reading a unary length
@@ -892,6 +713,87 @@ private theorem ce_c_s1clr (n : ℕ) (clr : K) (St : ∀ k, List (Γ k))
   have h2 : (update St clr []) clr = [] := by simp
   exact h1.trans h2
 
+/-- Moving a counter into binary. Let $c$ be a stack outside the copies $\mathrm{un}(k)$, and
+$\mathit{self}$ and $\mathit{tgt}$ labels. Assume a label map $\varphi$ embeds the
+unary-to-binary conversion with framed output in the BINARY CSP emitter along the stack
+embedding into the copies $\mathrm{un}(k)$, sends the halting label of the conversion to
+$\mathit{tgt}$, and the statement at $\mathit{self}$ pops $c$ until it is empty, pushing a
+counter unit on $\mathrm{un}(A)$ for each, and then goes to $\varphi(\mathrm{emit}(\mathrm{hv}))$. Let
+$a$ be a symbol of $c$, $n$ a natural number, $\mathit{out}$ a list of bits, $v$ a Boolean state
+and $S$ stack contents in which $c$ holds exactly $n$ copies of $a$, the copies
+$\mathrm{un}(A)$, $\mathrm{un}(H)$ and $\mathrm{un}(T)$ are empty and $\mathrm{un}(O)$ holds
+$\mathit{out}$. Then within at most $709 n + 306$ steps the emitter goes from label
+$\mathit{self}$ with state $v$ and stacks $S$ to label $\mathit{tgt}$ with some state and some
+stacks $S'$ in which $\mathrm{un}(O)$ holds the self-delimiting frame of the binary
+representation of $n$ followed by $\mathit{out}$, the stacks $c$, $\mathrm{un}(A)$,
+$\mathrm{un}(H)$ and $\mathrm{un}(T)$ are empty, and every stack other than these four and
+$\mathrm{un}(O)$ is unchanged. -/
+private theorem ce_c_conv (c : K) (self tgt : Lab) (φ : UnaryNat.Lab → Lab)
+    (hc : ∀ k, K.un k ≠ c)
+    (hprog : prog self = xfer c [⟨.un .A, EmitSS.U⟩] self (φ (.emit .hv)))
+    (hdone : φ .done = tgt) (hemb : Embeds unEmb φ (UnaryNat.prog true) prog)
+    (a : Γ c) (n : ℕ) (out : List Bool) (v : Bool) (St : ∀ k, List (Γ k))
+    (hC : St c = cnt a n) (hA : St (.un .A) = []) (hH : St (.un .H) = [])
+    (hT : St (.un .T) = []) (hO : St (.un .O) = out) :
+    ∃ v' S', RunLe prog (709 * n + 306) ⟨some self, v, St⟩ ⟨some tgt, v', S'⟩ ∧
+      S' (.un .O) = delimit (Computability.encodeNat n) ++ out ∧ S' c = [] ∧
+      S' (.un .A) = [] ∧ S' (.un .H) = [] ∧ S' (.un .T) = [] ∧
+      ∀ j, j ≠ c → j ≠ .un .A → j ≠ .un .H → j ≠ .un .T → j ≠ .un .O → S' j = St j := by
+  have hcA : c ≠ .un .A := (hc .A).symm
+  have hx : Run prog (n + 1) ⟨some self, v, St⟩
+      ⟨some (φ (.emit .hv)), Flag.tag false,
+        addU [⟨.un .A, EmitSS.U⟩] n (update St c [])⟩ :=
+    xfer_run (M := prog) (self := self) (next := φ (.emit .hv)) (k := c)
+      (ps := [⟨.un .A, EmitSS.U⟩]) hprog (single_nodupKeys EmitSS.U) (by simpa using hcA)
+      a n v St hC
+  have hA₁ : addU [⟨.un .A, EmitSS.U⟩] n (update St c []) (.un .A) =
+      cnt EmitSS.U n :=
+    ce_c_s1A St n c hcA.symm hA
+  have hH₁ : addU [⟨.un .A, EmitSS.U⟩] n (update St c []) (.un .H) = [] :=
+    (ce_c_s1 St n c (.un .H) (hc .H) (by decide)).trans hH
+  have hT₁ : addU [⟨.un .A, EmitSS.U⟩] n (update St c []) (.un .T) = [] :=
+    (ce_c_s1 St n c (.un .T) (hc .T) (by decide)).trans hT
+  have hO₁ : addU [⟨.un .A, EmitSS.U⟩] n (update St c []) (.un .O) = out :=
+    (ce_c_s1 St n c (.un .O) (hc .O) (by decide)).trans hO
+  have hC₁ : addU [⟨.un .A, EmitSS.U⟩] n (update St c []) c = [] :=
+    ce_c_s1clr n c St hcA
+  obtain ⟨U, hrun, hUO, hUA, hUH, hUT, hUf⟩ := UnaryNat.run_framed n out
+    (Flag.tag false)
+    (fun k => addU [(⟨K.un EmitSS.K.A, EmitSS.U⟩ : Σ k, Γ k)] n (update St c []) (.un k)) hA₁
+    hH₁ hT₁ hO₁
+  obtain ⟨T', hrunE, hAgree, hFrame⟩ :=
+    runLe_embed (E := unEmb) (φ := φ) hemb hrun
+      (ce_c_agree (addU [⟨.un .A, EmitSS.U⟩] n (update St c [])))
+  rw [hdone] at hrunE
+  have hle : RunLe prog (n + 1) ⟨some self, v, St⟩
+      ⟨some (φ (.emit .hv)), Flag.tag false,
+        addU [⟨.un .A, EmitSS.U⟩] n (update St c [])⟩ :=
+    Run.le hx le_rfl
+  have htot : RunLe prog ((n + 1) + (708 * n + 304)) ⟨some self, v, St⟩
+      ⟨some tgt, false, T'⟩ :=
+    RunLe.trans hle hrunE
+  have hbound : (n + 1) + (708 * n + 304) ≤ 709 * n + 306 := by omega
+  have hT : ∀ k, T' (.un k) = U k :=
+    fun k => (hAgree k).trans (ce_c_unEmb_map k (U k))
+  refine ⟨false, T', RunLe.mono htot hbound, (hT .O).trans hUO,
+    (hFrame c hc).trans hC₁, (hT .A).trans hUA, (hT .H).trans hUH, (hT .T).trans hUT, ?_⟩
+  intro j hjC hjA hjH hjT hjO
+  cases j
+  case un k =>
+    have hkA : k ≠ .A := fun h => hjA (congrArg K.un h)
+    have hkH : k ≠ .H := fun h => hjH (congrArg K.un h)
+    have hkT : k ≠ .T := fun h => hjT (congrArg K.un h)
+    have hkO : k ≠ .O := fun h => hjO (congrArg K.un h)
+    have hUk : U k = addU [⟨.un .A, EmitSS.U⟩] n (update St c []) (.un k) :=
+      hUf k hkA hkH hkT hkO
+    have hSk : addU [⟨.un .A, EmitSS.U⟩] n (update St c []) (.un k)
+        = St (.un k) :=
+      ce_c_s1 St n c (.un k) hjC hjA
+    exact (hT k).trans (hUk.trans hSk)
+  all_goals
+    refine (hFrame _ fun k => ?_).trans (ce_c_s1 St n c _ hjC (by simp))
+    simp [unEmb]
+
 /-- **Writing the second endpoint in binary.** Let $w$ be a natural number, $\mathit{out}$ a list
 of bits, $v$ a Boolean state and $S$ stack contents in which $V$ holds exactly $w$ copies of the
 counter unit, the copies $\mathrm{un}(A)$, $\mathrm{un}(H)$ and $\mathrm{un}(T)$ are empty and
@@ -907,71 +809,9 @@ theorem conv_v (w : ℕ) (out : List Bool) (v : Bool) (St : ∀ k, List (Γ k))
     ∃ v' S', RunLe prog (709 * w + 306) ⟨some .mvV, v, St⟩ ⟨some .mvU, v', S'⟩ ∧
       S' (.un .O) = delimit (Computability.encodeNat w) ++ out ∧ S' .V = [] ∧
       S' (.un .A) = [] ∧ S' (.un .H) = [] ∧ S' (.un .T) = [] ∧
-      ∀ j, j ≠ .V → j ≠ .un .A → j ≠ .un .H → j ≠ .un .T → j ≠ .un .O → S' j = St j := by
-  have hx : Run prog (w + 1) ⟨some .mvV, v, St⟩
-      ⟨some (.binV (.emit .hv)), Flag.tag false,
-        addU [⟨.un .A, EmitSS.U⟩] w (update St .V [])⟩ :=
-    xfer_run (M := prog) (self := .mvV) (next := .binV (.emit .hv)) (k := .V)
-      (ps := [⟨.un .A, EmitSS.U⟩]) rfl (single_nodupKeys EmitSS.U) (by decide) EmitSS.U
-      w v St hV
-  have hA₁ : addU [⟨.un .A, EmitSS.U⟩] w (update St .V []) (.un .A) =
-      cnt EmitSS.U w :=
-    ce_c_s1A St w .V (by decide) hA
-  have hH₁ : addU [⟨.un .A, EmitSS.U⟩] w (update St .V []) (.un .H) = [] :=
-    (ce_c_s1 St w .V (.un .H) (by decide) (by decide)).trans hH
-  have hT₁ : addU [⟨.un .A, EmitSS.U⟩] w (update St .V []) (.un .T) = [] :=
-    (ce_c_s1 St w .V (.un .T) (by decide) (by decide)).trans hT
-  have hO₁ : addU [⟨.un .A, EmitSS.U⟩] w (update St .V []) (.un .O) = out :=
-    (ce_c_s1 St w .V (.un .O) (by decide) (by decide)).trans hO
-  have hV₁ : addU [⟨.un .A, EmitSS.U⟩] w (update St .V []) .V = [] :=
-    ce_c_s1clr w .V St (by decide)
-  obtain ⟨U, hrun, hUO, hUA, hUH, hUT, hUf⟩ := UnaryNat.run_framed w out
-    (Flag.tag false)
-    (fun k => addU [(⟨K.un EmitSS.K.A, EmitSS.U⟩ : Σ k, Γ k)] w (update St .V []) (.un k)) hA₁
-    hH₁ hT₁ hO₁
-  obtain ⟨T', hrunE, hAgree, hFrame⟩ :=
-    runLe_embed (E := unEmb) (φ := binVLabel) embeds_binV hrun
-      (ce_c_agree (addU [⟨.un .A, EmitSS.U⟩] w (update St .V [])))
-  have hle : RunLe prog (w + 1) ⟨some .mvV, v, St⟩
-      ⟨some (.binV (.emit .hv)), Flag.tag false,
-        addU [⟨.un .A, EmitSS.U⟩] w (update St .V [])⟩ :=
-    Run.le hx le_rfl
-  have htot : RunLe prog ((w + 1) + (708 * w + 304)) ⟨some .mvV, v, St⟩
-      ⟨some .mvU, false, T'⟩ :=
-    RunLe.trans hle hrunE
-  have hbound : (w + 1) + (708 * w + 304) ≤ 709 * w + 306 := by omega
-  have hT : ∀ k, T' (.un k) = U k :=
-    fun k => (hAgree k).trans (ce_c_unEmb_map k (U k))
-  refine ⟨false, T', RunLe.mono htot hbound, (hT .O).trans hUO,
-    (hFrame .V (fun k => by cases k <;> decide)).trans hV₁, (hT .A).trans hUA,
-    (hT .H).trans hUH, (hT .T).trans hUT, ?_⟩
-  intro j hjV hjA hjH hjT hjO
-  rcases j with _ | _ | _ | _ | _ | _ | _ | _ | k
-  · exact (hFrame .X (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St w .V .X (by decide) (by decide))
-  · exact (hFrame .O (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St w .V .O (by decide) (by decide))
-  · exact (hFrame .N (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St w .V .N (by decide) (by decide))
-  · exact (hFrame .U (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St w .V .U (by decide) (by decide))
-  · exact absurd rfl hjV
-  · exact (hFrame .Hc (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St w .V .Hc (by decide) (by decide))
-  · exact (hFrame .Sc (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St w .V .Sc (by decide) (by decide))
-  · exact (hFrame .Z (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St w .V .Z (by decide) (by decide))
-  · have hkA : k ≠ .A := fun h => hjA (congrArg K.un h)
-    have hkH : k ≠ .H := fun h => hjH (congrArg K.un h)
-    have hkT : k ≠ .T := fun h => hjT (congrArg K.un h)
-    have hkO : k ≠ .O := fun h => hjO (congrArg K.un h)
-    have hUk : U k = addU [⟨.un .A, EmitSS.U⟩] w (update St .V []) (.un k) :=
-      hUf k hkA hkH hkT hkO
-    have hSk : addU [⟨.un .A, EmitSS.U⟩] w (update St .V []) (.un k)
-        = St (.un k) :=
-      ce_c_s1 St w .V (.un k) (by simp) (fun h => hkA (K.un.inj h))
-    exact (hT k).trans (hUk.trans hSk)
+      ∀ j, j ≠ .V → j ≠ .un .A → j ≠ .un .H → j ≠ .un .T → j ≠ .un .O → S' j = St j :=
+  ce_c_conv .V .mvV .mvU binVLabel (fun _ => by simp) rfl rfl embeds_binV EmitSS.U w out v St
+    hV hA hH hT hO
 
 /-- **Writing the first endpoint in binary.** Let $u$ be a natural number, $\mathit{out}$ a list
 of bits, $v$ a Boolean state and $S$ stack contents in which $U$ holds exactly $u$ copies of the
@@ -988,71 +828,9 @@ theorem conv_u (u : ℕ) (out : List Bool) (v : Bool) (St : ∀ k, List (Γ k))
     ∃ v' S', RunLe prog (709 * u + 306) ⟨some .mvU, v, St⟩ ⟨some .frm, v', S'⟩ ∧
       S' (.un .O) = delimit (Computability.encodeNat u) ++ out ∧ S' .U = [] ∧
       S' (.un .A) = [] ∧ S' (.un .H) = [] ∧ S' (.un .T) = [] ∧
-      ∀ j, j ≠ .U → j ≠ .un .A → j ≠ .un .H → j ≠ .un .T → j ≠ .un .O → S' j = St j := by
-  have hx : Run prog (u + 1) ⟨some .mvU, v, St⟩
-      ⟨some (.binU (.emit .hv)), Flag.tag false,
-        addU [⟨.un .A, EmitSS.U⟩] u (update St .U [])⟩ :=
-    xfer_run (M := prog) (self := .mvU) (next := .binU (.emit .hv)) (k := .U)
-      (ps := [⟨.un .A, EmitSS.U⟩]) rfl (single_nodupKeys EmitSS.U) (by decide) EmitSS.U
-      u v St hU
-  have hA₁ : addU [⟨.un .A, EmitSS.U⟩] u (update St .U []) (.un .A) =
-      cnt EmitSS.U u :=
-    ce_c_s1A St u .U (by decide) hA
-  have hH₁ : addU [⟨.un .A, EmitSS.U⟩] u (update St .U []) (.un .H) = [] :=
-    (ce_c_s1 St u .U (.un .H) (by decide) (by decide)).trans hH
-  have hT₁ : addU [⟨.un .A, EmitSS.U⟩] u (update St .U []) (.un .T) = [] :=
-    (ce_c_s1 St u .U (.un .T) (by decide) (by decide)).trans hT
-  have hO₁ : addU [⟨.un .A, EmitSS.U⟩] u (update St .U []) (.un .O) = out :=
-    (ce_c_s1 St u .U (.un .O) (by decide) (by decide)).trans hO
-  have hU₁ : addU [⟨.un .A, EmitSS.U⟩] u (update St .U []) .U = [] :=
-    ce_c_s1clr u .U St (by decide)
-  obtain ⟨U, hrun, hUO, hUA, hUH, hUT, hUf⟩ := UnaryNat.run_framed u out
-    (Flag.tag false)
-    (fun k => addU [(⟨K.un EmitSS.K.A, EmitSS.U⟩ : Σ k, Γ k)] u (update St .U []) (.un k)) hA₁
-    hH₁ hT₁ hO₁
-  obtain ⟨T', hrunE, hAgree, hFrame⟩ :=
-    runLe_embed (E := unEmb) (φ := binULabel) embeds_binU hrun
-      (ce_c_agree (addU [⟨.un .A, EmitSS.U⟩] u (update St .U [])))
-  have hle : RunLe prog (u + 1) ⟨some .mvU, v, St⟩
-      ⟨some (.binU (.emit .hv)), Flag.tag false,
-        addU [⟨.un .A, EmitSS.U⟩] u (update St .U [])⟩ :=
-    Run.le hx le_rfl
-  have htot : RunLe prog ((u + 1) + (708 * u + 304)) ⟨some .mvU, v, St⟩
-      ⟨some .frm, false, T'⟩ :=
-    RunLe.trans hle hrunE
-  have hbound : (u + 1) + (708 * u + 304) ≤ 709 * u + 306 := by omega
-  have hT : ∀ k, T' (.un k) = U k :=
-    fun k => (hAgree k).trans (ce_c_unEmb_map k (U k))
-  refine ⟨false, T', RunLe.mono htot hbound, (hT .O).trans hUO,
-    (hFrame .U (fun k => by cases k <;> decide)).trans hU₁, (hT .A).trans hUA,
-    (hT .H).trans hUH, (hT .T).trans hUT, ?_⟩
-  intro j hjU hjA hjH hjT hjO
-  rcases j with _ | _ | _ | _ | _ | _ | _ | _ | k
-  · exact (hFrame .X (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St u .U .X (by decide) (by decide))
-  · exact (hFrame .O (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St u .U .O (by decide) (by decide))
-  · exact (hFrame .N (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St u .U .N (by decide) (by decide))
-  · exact absurd rfl hjU
-  · exact (hFrame .V (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St u .U .V (by decide) (by decide))
-  · exact (hFrame .Hc (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St u .U .Hc (by decide) (by decide))
-  · exact (hFrame .Sc (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St u .U .Sc (by decide) (by decide))
-  · exact (hFrame .Z (fun k => by cases k <;> decide)).trans
-      (ce_c_s1 St u .U .Z (by decide) (by decide))
-  · have hkA : k ≠ .A := fun h => hjA (congrArg K.un h)
-    have hkH : k ≠ .H := fun h => hjH (congrArg K.un h)
-    have hkT : k ≠ .T := fun h => hjT (congrArg K.un h)
-    have hkO : k ≠ .O := fun h => hjO (congrArg K.un h)
-    have hUk : U k = addU [⟨.un .A, EmitSS.U⟩] u (update St .U []) (.un k) :=
-      hUf k hkA hkH hkT hkO
-    have hSk : addU [⟨.un .A, EmitSS.U⟩] u (update St .U []) (.un k)
-        = St (.un k) :=
-      ce_c_s1 St u .U (.un k) (by simp) (fun h => hkA (K.un.inj h))
-    exact (hT k).trans (hUk.trans hSk)
+      ∀ j, j ≠ .U → j ≠ .un .A → j ≠ .un .H → j ≠ .un .T → j ≠ .un .O → S' j = St j :=
+  ce_c_conv .U .mvU .frm binULabel (fun _ => by simp) rfl rfl embeds_binU EmitSS.U u out v St
+    hU hA hH hT hO
 
 /-- **Framing a constraint.** For a list $p$ of bits, a Boolean state $v$ and stack contents $S$
 in which $\mathrm{un}(O)$ holds $p$, exactly $|p| + 1$ steps of the BINARY CSP emitter lead from
