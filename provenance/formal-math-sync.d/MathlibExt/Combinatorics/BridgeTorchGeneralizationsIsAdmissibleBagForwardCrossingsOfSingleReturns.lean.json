@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/BridgeTorchGeneralizationsIsAdmissibleBagForwardCrossingsOfSingleReturns.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "010aa28423c97777c01c0c2b018221e77e7d647e82a0a62c3807789b85bd36a2", "rationale": "Moved `forwardCrossings`, `returnCrossings`, `IsAdmissibleBag`, `bagWeight` from WantedExt/Combinatorics/BridgeTorchGeneralizationsWanted.lean when `isAdmissibleBag_forwardCrossings_of_single_returns` was proved, preserving their names, definitions and statements. Also: Use the crossing recursion and library sum identities directly in the proof, trim its imports, and cite the journal proposition. Also: Cite Definition 13, Section 3.2, of the journal version in the `IsAdmissibleBag` and `bagWeight` docstrings. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
