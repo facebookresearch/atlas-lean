@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "description": "Source credits for pointwise derivation on K-injective complexes and unit-compatible bounded-to-unbounded right-derived comparisons under existence of K-injective resolutions. Apache-adapted localization proof portions retain their notices.",
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0"
+  },
+  "adapted_reference": {
+    "repository": "https://github.com/AxiomMath/Stacks",
+    "commit": "ea58435651f8d008abd1b5ec5e534e75a56957bb",
+    "license": "Apache-2.0"
+  },
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/KInjectiveRightDerived.lean",
+      "published_sha256": "d16bd4f36929b6b53f9b23cf507250ba83f18a91f9dd342c2634cc5dfe1530ea",
+      "classification": "authored general native API and typed client; Apache-adapted proof portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusUnboundedComparison.lean",
+      "published_sha256": "ef071a684fdb1a63d991716ae3eefafa0b2562c6a313deba44cd082e3971f6a0",
+      "classification": "authored general native API and typed client; Apache-adapted proof portions credited in retained file notices",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusUnboundedComparisonTests.lean",
+      "published_sha256": "a61dc8381c9c23df6277d0a0e3bdc57674c83a86a5fe64296b47d293a3b53872",
+      "classification": "authored rational cycle, class, unit and coefficient-naturality client using native APIs",
+      "has_imported_legacy_origin_row": false
+    }
+  ]
+}
