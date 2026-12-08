@@ -27,17 +27,17 @@ $$\mathcal R_0 = \frac{\beta}{\gamma + \rho\sigma_A}.$$
 
 Test sensitivity and testing rate lower $\mathcal R_0$ by shortening the infectious period outside quarantine; specificity and the antibody test do not enter $\mathcal R_0$, but they determine how many susceptible and recovered individuals sit in quarantine.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](r0.md)
-
-## Proof depends on
-
-- [Eigenvalues of a block lower-triangular matrix](mem-spectrum-from-blocks-zero.md)
-
 ## Expansion
 
 New infections appear only in $I$ at rate $\beta S I/(N - Q_S - Q_I - Q_R)$; linearizing at the disease-free equilibrium above, where $I = Q_I = R = Q_R = 0$ and $N - Q_S = S > 0$, gives $\partial_I = \beta S/(N - Q_S) = \beta$ and $\partial_{Q_I} = 0$, so $\beta$ is the only non-zero entry of $F$. The paper evaluates it at $S = N$, $Q_S = 0$, with the same value, although that point is an equilibrium only without false positives; the value $\beta$ does not depend on how the susceptibles are split between $S$ and $Q_S$. Transitions out of $I$ occur at rate $\gamma + \rho\sigma_A$, and $Q_I$ is fed from $I$ at rate $\rho\sigma_A$ and left at rate $\gamma$, which gives $V$. Since $FV^{-1}$ is block triangular with diagonal blocks $\beta(V^{-1})_{11}$ and $0$, its eigenvalues are $\beta/(\gamma + \rho\sigma_A)$ and $0$, and its spectral radius is $\beta\,(V^{-1})_{11} = \beta/(\gamma + \rho\sigma_A)$. This is a modified and extended form of a testing model of Gray et al. (2020) used to study relaxation of distancing under imperfect tests.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](r0.md)
+
+Proof prerequisites:
+
+- [Eigenvalues of a block lower-triangular matrix](mem-spectrum-from-blocks-zero.md)
 
 ## Sources
 
