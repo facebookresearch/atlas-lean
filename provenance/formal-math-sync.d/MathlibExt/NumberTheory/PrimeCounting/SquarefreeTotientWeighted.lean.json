@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeCounting/SquarefreeTotientWeighted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a7dcd150704ec777cd25227e51ea780448078142553c436bab77eb449151369a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3800ea6435859b1be4cb98b6a5072a01d3431d8b847db4a2f9e0549b740a68c9"}
+  ]
+}

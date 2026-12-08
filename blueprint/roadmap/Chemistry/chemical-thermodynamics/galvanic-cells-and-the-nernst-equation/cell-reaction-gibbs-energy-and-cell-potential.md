@@ -27,6 +27,8 @@ junction with $E_j=\phi^\beta-\phi^\alpha$, and the electrode reactions balance 
 $\sum_{i\in\mathrm L}\nu_iz_i=z$ and $\sum_{j\in\mathrm R}\nu_jz_j=-z$, then $\Delta_rG_{\mathrm{cell}}=\Delta_rG-zFE_j$ and
 $E_{\mathrm{cell,eq}}=-\Delta_rG/(zF)+E_j$.
 
+The cell has thermal, mechanical and transfer equilibrium when the electric current is zero and the cell potential is the zero-current cell potential $E_{\mathrm{cell,eq}}$; it has reaction equilibrium only if $\Delta_rG=0$. By the two relations above, reaction equilibrium therefore requires $E_{\mathrm{cell,eq}}=0$ for a cell without liquid junction and $E_{\mathrm{cell,eq}}=E_j$ for a cell with one. These are the conditions of an exhausted cell, which can no longer do electrical work.
+
 ## Context
 
 Undergraduate electrochemistry: the open-circuit voltage of a battery is the free energy of its cell reaction per transferred charge. Without a junction, $E_{\mathrm{cell,eq}}=0$ exactly when the cell reaction has zero affinity.
@@ -46,4 +48,4 @@ Adding the two electrode equilibria gives $\Delta_rG_{\mathrm{cell}}=-z[\mu_e(\m
 
 ## Sources
 
-- H. DeVoe, *Thermodynamics and Chemistry*, 2nd edition, Chemistry LibreTexts edition, Section 14.3, Eqs. 14.3.2–14.3.14 (with Eq. 14.2.2 for the electron chemical potential in a terminal). [Section 14.3](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/DeVoes_Thermodynamics_and_Chemistry/14%3A_Galvanic_Cells/14.03%3A_Molar_Reaction_Quantities_of_the_Cell_Reaction)
+- H. DeVoe, *Thermodynamics and Chemistry*, 2nd edition, Chemistry LibreTexts edition, Section 14.3, Eqs. 14.3.2–14.3.14 (with Eq. 14.2.2 for the electron chemical potential in a terminal) and the last paragraph of §14.3.2 (reaction equilibrium of the cell). [Section 14.3](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/DeVoes_Thermodynamics_and_Chemistry/14%3A_Galvanic_Cells/14.03%3A_Molar_Reaction_Quantities_of_the_Cell_Reaction)

@@ -4,7 +4,7 @@
 
 $$x'(t) = \gamma\, x(t-\tau)\exp\Big(-\mu\tau - \kappa\int_{t-\tau}^{t} x(v)\,dv\Big) - \mu x(t) - \kappa x(t)^2,$$
 
-with positive continuous initial data on $[-\tau, 0]$. The decline terms of the delayed growth are consistent with the instantaneous decline $-\mu x - \kappa x^2$ of the model itself. Define
+with positive continuous initial data on $[-\tau, 0]$. Solutions with positive continuous initial data exist globally and stay positive. The decline terms of the delayed growth are consistent with the instantaneous decline $-\mu x - \kappa x^2$ of the model itself. Define
 
 $$\mathcal{R}_0 = \frac{\gamma e^{-\mu\tau}}{\mu}.$$
 
@@ -15,7 +15,7 @@ A positive equilibrium $x^*$ exists iff $\mathcal{R}_0 > 1$, and then it is uniq
 1. If $\mathcal{R}_0 \le 1$, then $0$ attracts all nonnegative solutions; if $\mathcal{R}_0 < 1$, $0$ is globally asymptotically stable.
 2. If $\mathcal{R}_0 > 1$, the positive equilibrium $x^*$ is globally asymptotically stable for positive initial data.
 
-In particular, unlike Hutchinson's delayed logistic equation, no delay produces sustained oscillations; a longer maturation delay only lowers $\mathcal{R}_0$ and, past $\tau_H = \ln(\gamma/\mu)/\mu$, drives the population extinct.
+In particular, unlike Hutchinson's delayed logistic equation, no delay produces sustained oscillations; a longer maturation delay only lowers $\mathcal{R}_0$ and, past $\tau_H = \ln(\gamma/\mu)/\mu$, drives the population extinct: $\mathcal{R}_0 > 1$ if and only if $\tau < \tau_H$.
 
 ## Expansion
 

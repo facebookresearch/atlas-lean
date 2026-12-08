@@ -1,6 +1,6 @@
 # Bisimulation
 
-Bisimulations between Kripke models and the modal formulas they preserve, van Benthem's characterization of the modal formulas among first-order formulas by bisimulation invariance, and weak Hennessy–Milner logic, whose observation formulas are preserved by weak bisimilarity of labelled transition systems.
+Bisimulations between Kripke models and the modal formulas they preserve, van Benthem's characterization of the modal formulas among first-order formulas by bisimulation invariance, weak Hennessy–Milner logic, whose observation formulas are preserved by weak bisimilarity of labelled transition systems, and the coalgebraic account of bisimulation: coalgebras of set functors and their behavioural equivalence, modal logics given by predicate liftings, and structural operational semantics rule formats, such as GSOS, whose bisimilarity is a congruence.
 
 ## Modal
 
@@ -13,3 +13,4 @@ Bisimulations between Kripke models and the modal formulas they preserve, van Be
 - [Bisimilar worlds are modally equivalent](satisfies-iff-2.md)
 - [Weak Hennessy–Milner logic](weak-hennessy-milner-logic/README.md)
 - [Van Benthem's characterization theorem](van-benthem-characterisation.md)
+- [Coalgebraic semantics](coalgebraic-semantics/README.md)

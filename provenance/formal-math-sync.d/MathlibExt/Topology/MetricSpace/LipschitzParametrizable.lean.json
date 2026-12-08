@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Topology/MetricSpace/LipschitzParametrizable.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9e73b451c0ae6f07f32b08557830371472759f190316bedf90d7504ae3986a48", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "d77e14ac9915a80099aa5a2fc9c0240e52e4f0bb6109d28e8956add7aac9750a"}
+  ]
+}

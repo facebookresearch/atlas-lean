@@ -21,12 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Order.Field.Rat
-public import Mathlib.Data.Finset.Card
-public import WantedExt.Complexity.NPComplete.IntegerProgrammingWanted
+public import CSLibExt.Complexity.NPComplete.KRelevancyDefs
 
 @[expose] public section
 
@@ -55,36 +50,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the dimension `m`, the constraint pairs `(x, b)` (entries as `(positive part,
-negative part)` pairs), and the bound `K`. -/
-abbrev KRelevancyInstance := ℕ × List (List (ℕ × ℕ) × (ℕ × ℕ)) × ℕ
-
-/-- The rational point `y` satisfies the constraint `x · y ≤ b`. -/
-def Satisfies {m : ℕ} (xb : List (ℕ × ℕ) × (ℕ × ℕ)) (y : Fin m → ℚ) : Prop :=
-  ∑ j : Fin m, (toInt (xb.1.getD j (0, 0)) : ℚ) * y j ≤ toInt xb.2
-
-/-- Well-formedness of an instance: every tuple has length `m`, the decoded constraints are
-pairwise distinct, and `0 < K ≤ |X|`. -/
-def WellFormed (i : KRelevancyInstance) : Prop :=
-  (∀ xb ∈ i.2.1, xb.1.length = i.1) ∧
-    (i.2.1.map fun xb => (xb.1.map toInt, toInt xb.2)).Nodup ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.2.1.length
-
-/-- A subset `X'` of at most `K` of the listed constraints (chosen by position) whose solutions
-over `ℚ^m` all satisfy every constraint of `X`. -/
-def KRelevancyFeasible (i : KRelevancyInstance) : Prop :=
-  ∃ S : Finset (Fin i.2.1.length), S.card ≤ i.2.2 ∧
-    ∀ y : Fin i.1 → ℚ, (∀ k ∈ S, Satisfies (i.2.1.get k) y) → ∀ k, Satisfies (i.2.1.get k) y
-
-open Classical in
-/-- K-RELEVANCY as a decision problem over bitstrings. -/
-noncomputable def kRelevancyDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := KRelevancyInstance) x with
-  | some i => decide (WellFormed i ∧ KRelevancyFeasible i)
-  | none => false
 
 /-- **K-RELEVANCY belongs to NP.** A certificate is the chosen set $S$ of at most $K$
 constraints together with, for each constraint $(x, b)$ of $X$, nonnegative Farkas multipliers
