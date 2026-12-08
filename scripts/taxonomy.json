@@ -15602,6 +15602,7 @@
   "Domains/Biology/StatisticalGenetics/LatentCausalVariable": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Latent causal variable model"},
   "Domains/Biology/StatisticalGenetics/LiMantelSegregationLiMantelTendstoAe": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Li–Mantel segregation ratio under complete ascertainment"},
   "Domains/Biology/StatisticalGenetics/LiMantelSegregationTruncBinomLawMean": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Li–Mantel segregation ratio under complete ascertainment"},
+  "Domains/Biology/StatisticalGenetics/MaternalPlasmaAllelicFraction": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Lander–Green multipoint pedigree likelihood"},
   "Domains/Biology/StatisticalGenetics/MaxCredibleAlleleFrequency": {"to": "Biology/statistical-genetics", "title": "Gene constraint scores (pLI and LOEUF)"},
   "Domains/Biology/StatisticalGenetics/MendelianRandomization": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "Domains/Biology/StatisticalGenetics/MixedModel": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},

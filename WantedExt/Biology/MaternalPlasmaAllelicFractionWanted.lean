@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.HardyWeinberg
 public import Domains.Biology.StatisticalGenetics.LanderGreenLikelihoodEqForward
+public import Domains.Biology.StatisticalGenetics.MaternalPlasmaAllelicFraction
 
 @[expose] public section
 
@@ -18,17 +19,7 @@ namespace WantedExt.Biology.MaternalPlasmaAllelicFractionWanted
 
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg (transmit)
 open WantedExt.Biology.StatisticalGenetics.LanderGreenWanted (InheritanceVector)
-
-/-- Expected homolog-I fraction at a heterozygous, phased maternal locus. The mother has one
-copy of each homolog; `true` and `false` label homologs I and II. The vector `v` lists the
-`n` maternally inherited fetal copies, and the fetus also has one paternally inherited copy.
-The paternal match has law `transmit (true, false)`, encoding equal probabilities of matching
-either maternal allele. Each maternal copy has weight `1 - f` and each fetal copy weight `f`.
-This weighted-copy ratio represents the plasma allelic fraction for `0 ≤ f < 1`. -/
-noncomputable def maternalPlasmaAllelicFraction (f : ℝ) {n : ℕ}
-    (v : InheritanceVector n) : ℝ :=
-  ((1 - f) + f * ((∑ i : Fin n, if v i then (1 : ℝ) else 0) +
-    (transmit (true, false) true).toReal)) / (2 * (1 - f) + ((n : ℝ) + 1) * f)
+open Domains.Biology.StatisticalGenetics.MaternalPlasmaAllelicFraction
 
 /-- **Expected maternal-plasma allelic fraction under fetal inheritance states.** At a
 heterozygous maternal locus phased to homologs I and II, let `0 ≤ f < 1`, with maternal and
