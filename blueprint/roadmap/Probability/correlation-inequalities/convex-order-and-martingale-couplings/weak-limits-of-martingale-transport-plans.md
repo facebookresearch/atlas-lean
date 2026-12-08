@@ -1,7 +1,7 @@
 # Weak limits of martingale transport plans
 
 1. A coupling $\pi$ of two probability measures with finite first moment is a [martingale transport plan](martingale-transport-plans.md) if and only if $\int \Delta(x)(y - x)\,d\pi(x, y) = 0$ for every bounded continuous $\Delta : \mathbb R \to \mathbb R$.
-2. For probability measures $\mu, \nu$ on $\mathbb R$ with finite first moment, $\Pi_M(\mu, \nu)$ is compact for weak convergence. More generally, if $\mu_n \to \mu$ weakly with $\mu_n \preceq_C \nu$ for every $n$, then $\Pi_M(\mu, \nu) \cup \bigcup_n \Pi_M(\mu_n, \nu)$ is compact for weak convergence, and every sequence $\pi_n \in \Pi_M(\mu_n, \nu)$ has a subsequence converging weakly to an element of $\Pi_M(\mu, \nu)$.
+2. For probability measures $\mu, \nu$ on $\mathbb R$ with finite first moment, $\Pi_M(\mu, \nu)$ is compact for weak convergence. More generally, if $(\mu_n)$ are finitely supported measures with $\mu_n \to \mu$ weakly and $\mu_n \preceq_C \nu$ for every $n$ (as in the proof of Theorem 2.6 of Beiglböck and Juillet), then $\Pi_M(\mu, \nu) \cup \bigcup_n \Pi_M(\mu_n, \nu)$ is compact for weak convergence, and every sequence $\pi_n \in \Pi_M(\mu_n, \nu)$ has a subsequence converging weakly to an element of $\Pi_M(\mu, \nu)$.
 
 ## Depends on
 
