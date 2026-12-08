@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/MonochromaticUnitFractionsErdosProblem46Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ed806ffaf37ff348d2c9a4e9ea1b6521e646d7c9a4f09b3b9ee3f109a8d0b234", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7030d7b94faef100d81f64290cc194e2e1fd2ed138822a4f1c9d06a4d3c243a9"}
+  ]
+}
