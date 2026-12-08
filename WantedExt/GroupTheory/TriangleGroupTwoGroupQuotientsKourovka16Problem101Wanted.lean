@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.TriangleGroupTwoGroupQuotientsKourovka16Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.101 (J.
-Wiegold). UnsolvedMath record UM-00701292 (`KOU-16.101`), dataset ulamai/UnsolvedMath v1.8.0.
+Wiegold). UnsolvedMath record UM-00701292 (`KOU-16.101`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Uncountably many" is read as an uncountable family of quotients by normal subgroups that are
 pairwise non-isomorphic. A `2`-group is a group all of whose elements have `2`-power order

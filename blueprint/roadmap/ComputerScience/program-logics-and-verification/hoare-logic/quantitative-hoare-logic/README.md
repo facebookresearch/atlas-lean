@@ -4,6 +4,7 @@ Potential-valued assertions account for the time consumed by the deterministic w
 
 ## Statements
 
+- [Rules Closed](rules-closed.md)
 - [Timed big-step semantics of IMP with integer states](big-step-semantics-of-imp-with-execution-time.md)
 - [Quantitative Hoare logic](quantitative-hoare-logic.md)
 - [Soundness and completeness of quantitative Hoare logic](soundness-and-completeness-of-quantitative-hoare-logic.md)
