@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ClosedSubgroupFunctorLatticeWidthKourovka16Problem82.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bb6e679d46a3537016bfa6c55fb7f7616306890e9e93a85f367c193aa1df0c59", "rationale": "Moved from WantedExt/GroupTheory/ClosedSubgroupFunctorLatticeWidthKourovka16Problem82Wanted.lean when the wanted theorem was proved, preserving declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstring of existsNonnilpotentClassOfSmallWidth_refuted a neutral bold title naming the statement."}
+  ]
+}

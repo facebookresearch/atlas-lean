@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FreeGroupPermutationFiniteOrbitsKourovka12Problem10Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ab282d8b9e019324078262772e39239ac1607944d89c90b1c66b46458ea4ad5a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: Move the proved `freeGroupEmbedsFiniteOrbits_holds` to MathlibExt/GroupTheory/FreeGroupPermutationFiniteOrbitsKourovka12Problem10.lean and re-export it here.", "upstream_sha256": "61acb9e843973d9a9a5c1ddabe55cc4f2fb01852434423f4d439aae20cf576ee"}
+  ]
+}

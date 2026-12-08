@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.JohnsonPresentationsInfiniteKourovka8Problem10W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.10 (D. L.
-Johnson). UnsolvedMath record UM-00700462 (`KOU-8.10`), dataset ulamai/UnsolvedMath v1.8.0.
+Johnson). UnsolvedMath record UM-00700462 (`KOU-8.10`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The group is Mathlib's `PresentedGroup` on two generators `a = of 0`, `b = of 1` with relators `aⁿ`
 and `ab (b³a³)⁻¹`; one target per value of `n`.

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FreeGroupCayleyHamiltonKourovka17Problem32.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dca20112d4e41be4a734a425b04cc149dbe5b46d810b133f22bc588814b5384a", "rationale": "moved from WantedExt/GroupTheory/FreeGroupCayleyHamiltonKourovka17Problem32Wanted.lean when the refutation was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FreeGroupCayleyHamiltonKourovka17Problem32Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

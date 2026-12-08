@@ -80,7 +80,9 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Open competitors for continuous Turan bounds](part-04/open-competitors-for-continuous-turan-bounds/README.md)
 - [Growth of the number of ordinary lines](part-04/growth-of-the-number-of-ordinary-lines/README.md)
 - [Partitioning complete geometric graphs into plane trees](part-04/partitioning-complete-geometric-graphs-into-plan/README.md)
+- [Rectilinear Steiner trees](part-04/rectilinear-steiner-trees/README.md)
 - [Rich lines and the Szemerédi–Trotter bound](part-04/rich-lines-and-the-szemer-di-trotter-bound/README.md)
+- [Rigidity of bar-joint frameworks](part-04/rigidity-of-bar-joint-frameworks/README.md)
 - [Schur's conjecture on diameter simplices](part-04/schur-s-conjecture-on-diameter-simplices/README.md)
 - [Hamiltonian cycles in segment visibility graphs](part-04/hamiltonian-cycles-in-segment-visibility-graphs/README.md)
 - [Hamiltonian polygons of disjoint segments](part-04/hamiltonian-polygons-of-disjoint-segments/README.md)
@@ -94,14 +96,14 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 ## Research directions
 
 - [Crystallization for the Lennard-Jones potential in the plane](crystallization-for-the-lennard-jones-potential-in-the-plane.md)
-- [Optimality of the body-centered cubic Wigner crystal](optimality-of-the-body-centered-cubic-wigner-crystal.md)
+- [Classical Coulomb jellium and the Wigner crystal](classical-coulomb-jellium-and-the-wigner-crystal/README.md)
 - [Power-saving bound for planar halving pairs](power-saving-planar-halving-and-level-switches.md)
 - [Power-saving bound for planar level switches](power-saving-planar-level-switch-count.md)
 
 ## Contents
 
 - [Discrete subgroups of Euclidean space](discrete-subgroups-of-euclidean-space/README.md)
-- [Euclidean Steinitz–Bergström bound with one constant](euclidean-signed-and-reordered-prefix-bound.md)
+- [Banaszczyk's conjectures on Euclidean signed series and rearrangements](euclidean-signed-and-reordered-prefix-bound.md)
 - [Signed prefixes imply bounded orderings](signed-prefixes-imply-bounded-orderings.md)
 - [Fair partitions of convex polygons](fair-partitions-of-convex-polygons/README.md)
 - [Discrete geometry in The Open Problems Project](open-problems-project/README.md)
