@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.TherapeuticWindowBolus
+import Domains.Biology.Biophysics.TherapeuticWindowBolus
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -29,7 +29,7 @@ at the maximal period `log 4` both dose bounds equal `6`.
 
 open Real Set WantedExt.Biology.TherapeuticWindowBolus
 
-namespace DomainsTest.Biology.TherapeuticWindowBolus
+namespace DomainsTest.Biology.Biophysics.TherapeuticWindowBolus
 
 example :
     (∀ D : ℝ, 0 < D →
@@ -82,4 +82,4 @@ example :
   rw [he.1, he.2] at hb
   exact hb.trans ⟨fun hd ↦ le_antisymm hd.2 hd.1, fun hd ↦ by simp [hd]⟩
 
-end DomainsTest.Biology.TherapeuticWindowBolus
+end DomainsTest.Biology.Biophysics.TherapeuticWindowBolus
