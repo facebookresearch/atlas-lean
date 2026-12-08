@@ -25942,6 +25942,7 @@
   "WantedExt/Biology/ComputationalBiology/ProfileVectorsDeBruijnWanted": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "ℓ-gram profile vectors for DNA storage"},
   "WantedExt/Biology/TumourBurdenRadiationWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
   "WantedExt/Biology/TwoAlternativeForcedChoiceWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
+  "WantedExt/Biology/TwoBoundaryWienerDiffusionWanted": {"to": "Biology/mathematical-neuroscience", "title": "Brain and cognitive science"},
   "WantedExt/Biology/TwoCopyVsSingleCopyRescueWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/TwoDoseMeaslesThresholdWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Two-dose vaccination measles model"},
   "WantedExt/Biology/TwoVariantLogisticWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Two-variant logistic replacement and the selection coefficient"},
