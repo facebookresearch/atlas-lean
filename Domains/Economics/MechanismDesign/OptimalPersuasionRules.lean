@@ -84,12 +84,12 @@ namespace Domains.Economics.MechanismDesign.OptimalPersuasionRules
 
 variable {X₁ X₂ : Type*}
 
-/-- **Listener's lottery.** A lottery that the listener applies to a speaker whose type is a pair
-`(x₁, x₂)` of aspects, with `x₁ ∈ X₁` and `x₂ ∈ X₂`: with probability `prob₀` no aspect is checked
-and the action `accept₀` is taken; with probability `prob₁` the first aspect is checked and the
-action `accept₁ x₁` is taken; with probability `prob₂` the second aspect is checked and the action
-`accept₂ x₂` is taken. The three probabilities are nonnegative and sum to `1`. An action is `true`
-for acceptance and `false` for rejection.
+/-- **Listener's lottery.** A lottery `⟨π₀, d₀; π₁, d₁; π₂, d₂⟩` that the listener applies to a
+speaker whose type is a pair `(x₁, x₂)` of aspects, with `x₁ ∈ X₁` and `x₂ ∈ X₂`: with probability
+`π₀` no aspect is checked and the action `d₀` is taken; with probability `π₁` the first aspect is
+checked and the action `d₁(x₁)` is taken; with probability `π₂` the second aspect is checked and
+the action `d₂(x₂)` is taken. The three probabilities are nonnegative and sum to `1`. An action is
+acceptance or rejection.
 
 Source: J. Glazer and A. Rubinstein, "On optimal rules of persuasion", *Econometrica* 72(6) (2004),
 1715–1736 (the version read: the published version, on the first author's page), Section 2, the
@@ -118,10 +118,10 @@ structure Lottery (X₁ X₂ : Type*) where
 
 namespace Lottery
 
-/-- **Acceptance probability of a listener's lottery.** For a lottery `q` of the listener and a type
-`x = (x₁, x₂)`, the probability that `q` accepts `x`: the sum of those of the probabilities
-`q.prob₀`, `q.prob₁` and `q.prob₂` whose action, `q.accept₀`, `q.accept₁ x₁` or `q.accept₂ x₂`, is
-acceptance.
+/-- **Acceptance probability of a listener's lottery.** For a lottery
+`q = ⟨π₀, d₀; π₁, d₁; π₂, d₂⟩` of the listener and a type `x = (x₁, x₂)`, the probability `q(x)`
+that `q` accepts `x`: the sum of those of `π₀`, `π₁` and `π₂` whose action, `d₀`, `d₁(x₁)` or
+`d₂(x₂)` respectively, is acceptance.
 
 Source: J. Glazer and A. Rubinstein, "On optimal rules of persuasion", *Econometrica* 72(6) (2004),
 1715–1736 (the version read: the published version, on the first author's page), Section 2, the
@@ -152,10 +152,10 @@ end Lottery
 open Classical in
 /-- **Mistakes induced by a persuasion mechanism.** For a set `A` of types that the listener should
 accept and a mechanism, that is a map `f` from a type `M` of messages to lotteries of the listener,
-the mistake of a type `x`: with `S` the supremum over the messages `m` of `(f m).acceptProb x`, it
-is `1 - S` if `x ∈ A` and `S` if `x ∉ A`, where the supremum over no messages is `0`. When some
-message attains `S`, it is the probability that the listener takes the wrong action against `x`
-when `x` sends such a message.
+the mistake of a type `x`: with `S` the supremum over the messages `m` of the acceptance
+probability `f(m)(x)`, it is `1 - S` if `x ∈ A` and `S` if `x ∉ A`, where the supremum over no
+messages is `0`. When some message attains `S`, it is the probability that the listener takes the
+wrong action against `x` when `x` sends such a message.
 
 Source: introduced here, for the vector of mistakes `(μ_x)` of J. Glazer and A. Rubinstein, "On
 optimal rules of persuasion", *Econometrica* 72(6) (2004), 1715–1736 (the version read: the
