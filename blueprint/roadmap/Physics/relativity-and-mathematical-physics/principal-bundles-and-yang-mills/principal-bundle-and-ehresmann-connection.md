@@ -13,6 +13,14 @@ A **principal (Ehresmann) connection** on $P$ is a smooth $\mathfrak{g}$-valued 
 
 Equivalently, $\omega$ specifies a smooth horizontal distribution $H_p = \ker(\omega_p) \subseteq T_p P$ satisfying $T_p P = V_p P \oplus H_p$ and $(R_g)_*(H_p) = H_{pg}$ for all $p \in P$, $g \in G$. Given a local section $s : U \to P$, the local gauge potential is the pullback $1$-form $A = s^* \omega \in \Omega^1(U; \mathfrak{g})$. The space $\mathcal{A}(P)$ of all smooth connections on $P$ is a nonempty affine space modeled on $\Omega^1(M; \operatorname{ad} P)$, identified with the space of horizontal $\operatorname{Ad}$-equivariant $\mathfrak{g}$-valued $1$-forms on $P$, where $\operatorname{ad} P = P \times_{\operatorname{Ad}} \mathfrak{g}$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. J. D. Hamilton, *Mathematical Gauge Theory: With Applications to the Standard Model of Particle Physics*, Universitext, Springer, 2017. https://doi.org/10.1007/978-3-319-68439-0, Chapter 4, §4.2 (principal $G$-bundles), and Chapter 5, §§5.1–5.2, Theorem 5.2.2 (Ehresmann connections and connection $1$-forms).
