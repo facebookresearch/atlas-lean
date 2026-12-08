@@ -24,7 +24,7 @@ Now use the freedom in the polynomial coefficients: choose the denominators so t
 
 This extends the first-order case (where each node has $G_i(s) = 1/(s+p_i)$ and one input feeding all nodes already suffices) to arbitrary-order nodal dynamics and shows that the input need only touch the upstream set, which for many biological networks is small.
 
-## Depends on
+Statement prerequisites:
 
 - [Single-input structural controllability of networks with nodal time constants](single-input-structural-controllability-with-nodal-time-constants.md)
 
