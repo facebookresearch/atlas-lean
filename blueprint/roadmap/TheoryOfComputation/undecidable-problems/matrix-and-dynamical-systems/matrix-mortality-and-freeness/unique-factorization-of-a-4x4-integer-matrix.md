@@ -14,6 +14,10 @@ The same problem for matrices in $\mathrm{SL}(2, \mathbb{Z})$ is decidable (and 
 
 - [The Post correspondence problem is undecidable](../../post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 
+## Expansion
+
+The proof reduces the *fixed element Post correspondence problem* (FEPCP) of Bell and Potapov: over the alphabet $\Gamma = \{a, b, a^{-1}, b^{-1}, \Delta, \Delta^{-1}, \star\}$, where $\Gamma \setminus \{\star\}$ generates a free group, and a finite set $P = \{(u_1, v_1), \dots, (u_n, v_n)\}$ of pairs of words over $\Gamma$, is there a nonempty index sequence $s_1, \dots, s_k$ with $u_{s_1} \cdots u_{s_k} = v_{s_1} \cdots v_{s_k} = \star$ in the free group? This problem is undecidable by a reduction from the Post correspondence problem. A homomorphism $\gamma$ maps the letters of $\Gamma$ injectively into $\mathrm{SL}(2, \mathbb{Z})$ through the classical embedding of the free group on two generators, and each pair gives the block-diagonal matrix $A_i = \mathrm{diag}(\gamma(u_i), \gamma(v_i)) \in \mathbb{Z}^{4 \times 4}$. Let $B = \mathrm{diag}(\gamma(\star), \gamma(\star))$ and $G = \{A_1, \dots, A_n, B\}$. The matrix $B$ always has the factorization consisting of $B$ alone, and it has a second factorization exactly when some product of the $A_i$ equals $B$, that is, exactly when the FEPCP instance has a solution.
+
 ## Sources
 
 - Sang-Ki Ko and I. Potapov, "Matrix Semigroup Freeness Problems in SL(2, ℤ)", in *SOFSEM 2017: Theory and Practice of Computer Science*, Lecture Notes in Computer Science 10139, Springer, 2017, pp. 268–279, doi:[10.1007/978-3-319-51963-0_21](https://doi.org/10.1007/978-3-319-51963-0_21); read as arXiv:1610.09834v1, whose numbering is used here: Theorem 13 with its proof (reduction from FEPCP), Theorem 12 and Theorem 15.
