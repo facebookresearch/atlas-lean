@@ -45,7 +45,9 @@ space; no full-support or global absolute-continuity assumption is imposed.
 Sources: R. Rafailov et al., *Direct Preference Optimization: Your Language Model is Secretly a
 Reward Model*, NeurIPS 2023, §3, equation (3), doi:10.52202/075280-2338;
 M. Gheshlaghi Azar et al., *A General Theoretical Paradigm to Understand Learning from Human
-Preferences*, AISTATS 2024, PMLR 238, §2 and §3.1.2, equation (3). -/
+Preferences*, AISTATS 2024, PMLR 238, §2 and §3.1.2, equation (3). These sections define the
+objective, not its extended-real bounds or absolute-continuity criterion
+(`KLRegularizedReward.objective_lt_top`, `KLRegularizedReward.bot_lt_objective_iff`). -/
 theorem klRegularizedReward {X Y : Type*} [Fintype X] [Fintype Y]
     [MeasurableSpace Y] [MeasurableSingletonClass Y] (ρ : PMF X) (r : X × Y → ℝ)
     (πref : X → PMF Y) (β : ℝ) (hβ : 0 < β) (π : X → PMF Y) :
