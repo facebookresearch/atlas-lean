@@ -7,7 +7,7 @@ For a cross between two parents heterozygous at $n$ independently sorting gene p
 **Statement.**
 
 1. Number of different F1 gametes: $2^n$. Number of different F2 genotypes: $3^n$. Number of different F2 phenotypes: $2^n$.
-2. For a trihybrid cross analysed with the forked-line method, with 3 yellow : 1 green, 3 round : 1 wrinkled and 3 tall : 1 dwarf, the probability of yellow, round and tall F2 offspring is $3\times3\times3=27$.
+2. For a trihybrid cross the F2 phenotypic ratio is $27:9:9:9:3:3:3:1$. With 3 yellow : 1 green, 3 round : 1 wrinkled and 3 tall : 1 dwarf, the forked-line method gives the yellow, round and tall class the weight $3\times3\times3=27$ in that ratio.
 3. For a tetrahybrid cross between individuals heterozygous at all four genes, the fraction homozygous recessive at each gene is $1/4$, so $(1/4)^4=1/256$ of the offspring are homozygous recessive at all four.
 4. The probability of a homozygous dominant at a gene is $1/4$ and of a heterozygote is $1/2$, so of a dominant phenotype is $1/4+1/2=3/4$ by the sum rule, and the probability of the dominant phenotype at all four genes is $(3/4)^4=81/256$ by the product rule.
 5. A Punnett square for four genes would need a $16\times16$ grid with 256 boxes.
