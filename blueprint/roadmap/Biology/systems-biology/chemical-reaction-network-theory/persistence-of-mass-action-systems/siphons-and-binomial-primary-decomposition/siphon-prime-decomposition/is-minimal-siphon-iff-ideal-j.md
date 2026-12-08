@@ -12,19 +12,6 @@ The source proves it from the [first clause](is-minimal-siphon-iff-ideal-i.md), 
 networks `I_G` and `J_G` have the same radical in `ℚ[c_1, …, c_s] / ⟨c_1 ⋯ c_s⟩`, so
 `I_G + ⟨c_1 ⋯ c_s⟩` and `J_G + ⟨c_1 ⋯ c_s⟩` have the same minimal primes.
 
-## Depends on
-
-- [Chemical reaction network](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
-- [Weakly reversible reaction network](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
-- [All Species Occur](all-species-occur.md)
-- [Is Minimal Siphon](is-minimal-siphon.md)
-- [Is Minimal Var Set](is-minimal-var-set.md)
-- [Ideal J](ideal-j.md)
-
-## Proof depends on
-
-- [Minimal siphons from the binomial ideal `I_G`](is-minimal-siphon-iff-ideal-i.md)
-
 ## Sources
 
 - A. Shiu and B. Sturmfels, "Siphons in chemical reaction networks", Bulletin of Mathematical
