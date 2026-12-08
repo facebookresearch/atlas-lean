@@ -7,4 +7,6 @@ Probability models of the sequencing experiment and its errors: Lander–Waterma
 - [Branching-process models of PCR amplification](branching-process-models-of-pcr-amplification/README.md)
 - [Novelty detection of non-B DNA from nanopore translocation times](novelty-detection-of-non-b-dna-from-nanopore-translocation-times/README.md)
 - [Rare variant discovery probability in population sequencing](rare-variant-discovery-probability-in-population-sequencing/README.md)
+- [Ribosome profiling P-site offsets](ribosome-profiling-p-site-offsets/README.md)
 - [DNA sample contamination](dna-sample-contamination/README.md)
+- [Essential genes from Tn-Seq read counts](essential-genes-from-tn-seq-read-counts/README.md)

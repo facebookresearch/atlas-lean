@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.WordMapsSurjectivityKourovka16Problem68Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.68 (J. Mycielski). UnsolvedMath record
-UM-00701260 (`KOU-16.68`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701260 (`KOU-16.68`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 One target per group. A non-trivial reduced word is a nontrivial element `w` of the free group `F₂`
 on `x₀`, `x₁`, and its word map sends `(x, y)` to the image of `w` under the homomorphism `x₀ ↦ x`,
