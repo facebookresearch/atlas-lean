@@ -2,8 +2,7 @@
 
 Let $\hat\beta_{(1)} \le \dots \le \hat\beta_{(J)}$ be the ordered single-SNP
 [ratio estimates](ratio-estimate.md) of $J \ge 1$ variants, and let $w_j > 0$ be the normalized weight of the
-variant whose estimate is $\hat\beta_{(j)}$, so that $\sum_{j=1}^J w_j = 1$ (typically $w_j$ is proportional to
-the [inverse-variance weight](ivw-weight.md) $w'_j = \hat\beta_{Xj}^2 / \sigma_j^2$). Define the cumulative
+variant whose estimate is $\hat\beta_{(j)}$, so that $\sum_{j=1}^J w_j = 1$. Define the cumulative
 weights $s_j = \sum_{k=1}^j w_k$ and the mid-point percentiles
 
 $$p_j = s_j - \frac{w_j}{2} \qquad (j = 1, \dots, J).$$
