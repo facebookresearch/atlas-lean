@@ -2,13 +2,15 @@
 
 There is an explicitly constructible bounded planar billiard table to which the halting problem of every Turing machine reduces: from a machine and an input one computes a boundary point and an open set that the orthogonal trajectory from the point meets exactly when the machine halts with a prescribed output pattern.
 
-Let billiard tables, billiard flows and computable points be as in [billiard tables and billiard flows](billiard-tables-and-billiard-flows.md).
+Let billiard tables, billiard flows and computable points be as in [billiard table](is-billiard-table.md), [billiard flow](billiard-flow.md) and [computable point](is-computable-point.md).
 
 **Theorem.** There exists an explicitly constructible planar, bounded and finitely piecewise smooth billiard table $B$ with the following property. Given any Turing machine $M$, any integer $N \ge 0$, any input tape $t$, any integer $k \in \mathbb{Z}$ and any finite string $(t^*_{k-N}, \ldots, t^*_{k+N})$ of tape symbols, one can algorithmically construct a point $p \in \partial B$ and an open set $U \subset \mathbb{R}^2$ such that the billiard trajectory starting perpendicularly to $\partial B$ from $p$ intersects $U$ if and only if $M$ halts on $t$ with its head at position $k$ and outputs a tape whose entries $k-N, \ldots, k+N$ are $t^*_{k-N}, \ldots, t^*_{k+N}$ (Corollary 3 of the source). Consequently, deciding for this table whether a given orthogonal trajectory from a computable boundary point reaches a given computable open set is undecidable.
 
 ## Depends on
 
-- [Billiard tables and billiard flows](billiard-tables-and-billiard-flows.md)
+- [Is Billiard Table](is-billiard-table.md)
+- [Billiard Flow](billiard-flow.md)
+- [Is Computable Point](is-computable-point.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
