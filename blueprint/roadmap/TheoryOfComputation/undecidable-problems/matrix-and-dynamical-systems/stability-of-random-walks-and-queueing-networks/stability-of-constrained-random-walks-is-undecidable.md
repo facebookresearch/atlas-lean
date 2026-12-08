@@ -17,6 +17,10 @@ As a remark, the same holds, by the 2002 paper as summarized in Section 7 of the
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
+## Expansion
+
+A good expansion links pages for the stability of counter machines and for the walks that simulate them. Gamarnik and Katz call a counter machine stable "if the value of counters is bounded as time goes to infinity" and recall that "determining whether a counter machine which started in a given configuration $(s_1, 0, 0)$ is stable is an undecidable problem, by a simple reduction to the halting problem" (Section 3.2 of their paper). The construction of a walk from a counter machine in Section 5 of the 2007 paper "is exactly the one used in [16] to analyze stability", [16] being the 2002 paper.
+
 ## Sources
 
 - Bjorn Poonen, "Undecidable problems: a sampler", in *Interpreting Gödel: Critical Essays* (J. Kennedy, ed.), Cambridge University Press, 2014, pp. 211–241, doi:[10.1017/CBO9780511756306.015](https://doi.org/10.1017/CBO9780511756306.015); read in arXiv:1204.0299v2 ([arXiv](https://arxiv.org/abs/1204.0299v2)), Section 11 (Probability), section numbering of arXiv:1204.0299v2.
