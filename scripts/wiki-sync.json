@@ -192190,6 +192190,8 @@
 "WantedExt.Biology.InformationDrivenVaccinationFinalSizeWanted.finalSizeFunction": "e71c87f3ba8e793a",
 "WantedExt.Biology.InformationDrivenVaccinationFinalSizeWanted.finalSizeLevel": "c4bc7b9717460821",
 "WantedExt.Biology.InformationDrivenVaccinationFinalSizeWanted.final_size_information_driven_vaccination": "a06d5ff73e62c06a",
+"WantedExt.Biology.InhibitoryEntericModulationWanted.ModulationOutputs": "9dadbe1f3aab872b",
+"WantedExt.Biology.InhibitoryEntericModulationWanted.inhibitoryEntericModulation": "e345fd82979fc72e",
 "WantedExt.Biology.InnovationWhitenessWanted.innovationWhiteness": "2d87eebe1b7664cf",
 "WantedExt.Biology.InstitutionalIncentiveCostWanted.expectedCost_smooth_bounds_limits": "3da20101384bde1c",
 "WantedExt.Biology.InteractionRatesReplicatorWanted.focalFertility": "f09fc06402df7a76",
