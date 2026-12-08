@@ -47,20 +47,24 @@ namespace OpenConjectures.NumberTheory.OeisA115257
 /-- Sum squared central binomial coefficients from degree zero through the given index. -/
 def a (n : ℕ) : ℕ :=
   (Finset.range (n + 1)).sum (fun k => (Nat.centralBinom k) ^ 2)
-/-- Polynomial with squared central binomial coefficients. -/
+/-- The polynomial `∑_{k=0}^{n} binomial(2k, k)^2 X^k` in `ℚ[X]`
+(`Nat.centralBinom k = (2k).choose k`). -/
 noncomputable def polyP (n : ℕ) : Polynomial ℚ :=
   (Finset.range (n + 1)).sum
     (fun k => Polynomial.C ((Nat.centralBinom k : ℚ) ^ 2) * Polynomial.X ^ k)
-/-- Polynomial with squared central binomial coefficients divided by k+1 in the rationals. -/
+/-- The polynomial `∑_{k=0}^{n} (binomial(2k, k)^2 / (k + 1)) X^k` in `ℚ[X]`, the division taken in
+`ℚ`. -/
 noncomputable def polyQ (n : ℕ) : Polynomial ℚ :=
   (Finset.range (n + 1)).sum
     (fun k => Polynomial.C (((Nat.centralBinom k : ℚ) ^ 2) / (k + 1 : ℚ)) *
       Polynomial.X ^ k)
-/-- Irreducibility of every positive truncation of the squared central-binomial family. -/
+/-- For every `n ≥ 1`, `polyP n = ∑_{k=0}^{n} binomial(2k, k)^2 X^k` is irreducible in `ℚ[X]`: the
+first family in Zhi-Wei Sun's conjecture (OEIS A115257, Mar 23 2013). -/
 def centralBinomialPIrreducible : Prop :=
   ∀ n : ℕ, 1 ≤ n → Irreducible (polyP n)
 
-/-- Irreducibility of the rational family whose coefficients are divided by degree plus one. -/
+/-- For every `n ≥ 1`, `polyQ n = ∑_{k=0}^{n} binomial(2k, k)^2 X^k / (k + 1)` is irreducible in
+`ℚ[X]`: the second family in Zhi-Wei Sun's conjecture (OEIS A115257, Mar 23 2013). -/
 def centralBinomialQIrreducible : Prop :=
   ∀ n : ℕ, 1 ≤ n → Irreducible (polyQ n)
 end OpenConjectures.NumberTheory.OeisA115257

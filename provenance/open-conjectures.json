@@ -3559,7 +3559,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA115257/Statement.lean",
-      "imported_sha256": "d5ce1c6d3bce49e0835c9cb04ce6df0e65fa6584d7b906c29557c1a3abc97697",
+      "imported_sha256": "a1448915b8f9be545520d24790f9a8e80c831944aede0581696d2f639c48844d",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA115257.centralBinomialPIrreducible",
         "OpenConjectures.NumberTheory.OeisA115257.centralBinomialQIrreducible"
