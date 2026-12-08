@@ -215,6 +215,17 @@ theorem toExplicitGame_payoff_one (G : ExplicitBimatrix) (s : G.toExplicitGame.P
 def size (G : ExplicitBimatrix) : ℕ :=
   G.toExplicitGame.size
 
+/-- For an explicit bimatrix game `G` and a row-and-column function `f` valued in an additive
+commutative monoid, summing `f` over the pure profiles of `G` equals the iterated sum over its
+rows and columns. -/
+private theorem sum_profile {M : Type*} [AddCommMonoid M] (G : ExplicitBimatrix)
+    (f : Fin G.rows → Fin G.cols → M) :
+    (∑ s : G.toExplicitGame.Profile, f (s (0 : Fin 2)) (s (1 : Fin 2))) = ∑ i, ∑ j, f i j := by
+  rw [← Fintype.sum_prod_type']
+  exact Equiv.sum_comp
+    (piFinTwoEquiv (fun i : Fin 2 => Fin ((![G.rows, G.cols] : Fin 2 → ℕ) i)))
+    (fun p => f p.1 p.2)
+
 /-- The size of an explicit bimatrix game is the binary length of `2`, `rows` and `cols` plus
 `ratBitLength` of every entry of both payoff matrices. -/
 theorem size_eq (G : ExplicitBimatrix) :
@@ -253,27 +264,13 @@ theorem size_eq (G : ExplicitBimatrix) :
     intro s
     change G.toExplicitGame.payoff (1 : Fin 2) s = _
     exact toExplicitGame_payoff_one G s
-  have hrow : (∑ s : G.toExplicitGame.Profile,
-        ExplicitGame.ratBitLength (G.rowPayoff (s (0 : Fin 2)) (s (1 : Fin 2))))
-      = ∑ i, ∑ j, ExplicitGame.ratBitLength (G.rowPayoff i j) := by
-    have h := Equiv.sum_comp
-      (piFinTwoEquiv (fun i : Fin 2 => Fin ((![G.rows, G.cols] : Fin 2 → ℕ) i)))
-      (fun p => ExplicitGame.ratBitLength (G.rowPayoff p.1 p.2))
-    rw [Fintype.sum_prod_type] at h
-    exact h
-  have hcol : (∑ s : G.toExplicitGame.Profile,
-        ExplicitGame.ratBitLength (G.colPayoff (s (0 : Fin 2)) (s (1 : Fin 2))))
-      = ∑ i, ∑ j, ExplicitGame.ratBitLength (G.colPayoff i j) := by
-    have h := Equiv.sum_comp
-      (piFinTwoEquiv (fun i : Fin 2 => Fin ((![G.rows, G.cols] : Fin 2 → ℕ) i)))
-      (fun p => ExplicitGame.ratBitLength (G.colPayoff p.1 p.2))
-    rw [Fintype.sum_prod_type] at h
-    exact h
   have htable : (∑ i : Fin G.toExplicitGame.numPlayers, ∑ s : G.toExplicitGame.Profile,
         ExplicitGame.ratBitLength (G.toExplicitGame.payoff i s))
       = ∑ i, ∑ j, (ExplicitGame.ratBitLength (G.rowPayoff i j) +
         ExplicitGame.ratBitLength (G.colPayoff i j)) := by
-    simp only [hsplit, e0, e1, hrow, hcol, ← Finset.sum_add_distrib]
+    simp only [hsplit, e0, e1, ← Finset.sum_add_distrib]
+    exact sum_profile G fun i j =>
+      ExplicitGame.ratBitLength (G.rowPayoff i j) + ExplicitGame.ratBitLength (G.colPayoff i j)
   simp only [size, ExplicitGame.size, ExplicitGame.headerBitLength, ExplicitGame.tableBitLength]
   rw [hhead, htable, hnum]
   ac_rfl
