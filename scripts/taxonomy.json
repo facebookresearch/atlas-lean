@@ -29753,6 +29753,7 @@
   "Domains/Biology/Ecology/SmithFretwell": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "Domains/Biology/Ecology/SnowdriftGame": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "Domains/Biology/Ecology/StarGraphMoran": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics on graphs"},
+  "Domains/Biology/Ecology/StochasticLotkaVolterraFoodChain": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "Domains/Biology/Ecology/ThreeStrategyMoran": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "Domains/Biology/Ecology/TwoColoredMoran": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "Domains/Biology/Ecology/TwoFleetFishery": {"to": "Biology/population-dynamics", "title": "Chemostat"},
