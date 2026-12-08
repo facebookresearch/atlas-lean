@@ -41,15 +41,15 @@ local notation "Op" n => Matrix (Bits n) (Bits n) ℂ
 
 variable {n : ℕ}
 
-/-- The index pairs of the Pauli operators $X^a Z^b$ on `n` qubits supported on `L`: the subtype
-$\{(a, b) \mid \forall i \notin L,\ a_i = 0 \wedge b_i = 0\}$ of pairs of bit strings
-$a, b \in \mathbb{Z}_2^n$. -/
+/-- For a set `L` of qubit positions, the index pairs of the Pauli operators $X^a Z^b$ on `n` qubits
+supported on `L`: the subtype $\{(a, b) \mid \forall i \notin L,\ a_i = 0 \wedge b_i = 0\}$ of pairs
+of bit strings $a, b \in \mathbb{Z}_2^n$. -/
 abbrev LocatedPauli (L : Finset (Fin n)) :=
   {e : (Bits n) × (Bits n) // ∀ i ∉ L, e.1 i = 0 ∧ e.2 i = 0}
 
-/-- The $\mathbb{C}$-linear span, among the complex matrices on `n` qubits, of the Pauli operators
-$X^a Z^b$ with $(a, b)$ indexed by `LocatedPauli` at `L`, that is, with $a_i = 0$ and $b_i = 0$ for
-every $i \notin L$. -/
+/-- For a set `L` of qubit positions, the $\mathbb{C}$-linear span, among the complex matrices on
+`n` qubits, of the Pauli operators $X^a Z^b$ with $(a, b)$ indexed by `LocatedPauli` at `L`, that
+is, with $a_i = 0$ and $b_i = 0$ for every $i \notin L$. -/
 noncomputable def locatedErrorSpace (L : Finset (Fin n)) : Submodule ℂ (Op n) :=
   Submodule.span ℂ (Set.range fun e : LocatedPauli L => pauli e.1.1 e.1.2)
 
