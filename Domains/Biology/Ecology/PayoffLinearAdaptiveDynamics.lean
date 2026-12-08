@@ -138,8 +138,8 @@ Source's version: the source assumes `T > R > P > S` and `R > (T + S) / 2 > P` a
 on the baseline and the slope under it; the theorem assumes only `T > S` and `R > P`.
 
 Source: C. Hilbe, M. A. Nowak and A. Traulsen, "Adaptive dynamics of extortion and compliance",
-PLoS ONE 8 (2013), e77886, Results, Eqs. (1), (2) and (5) and the first line of Eq. (6), and
-Methods, Eqs. (12)–(15) (the published article, the version read). -/
+PLoS ONE 8 (2013), e77886, Introduction, Eqs. (1) and (2); Results, Eq. (5) and the first line of
+Eq. (6); and Methods, Eqs. (12)–(15) (the published article, the version read). -/
 theorem isPayoffLinear_of_pTilde_eq {R S T P α β γ : ℝ} (hST : S < T) (hPR : P < R)
     {p : Fin 4 → ℝ} (hp : IsStrategy p)
     (hzd : pTilde p = fun i => α * payoffX R S T P i + β * payoffY R S T P i + γ)
@@ -205,8 +205,8 @@ Source's version: the source assumes `T > R > P > S` and `R > (T + S) / 2 > P`; 
 assumes only `T > R > S` and `2R > T + S`.
 
 Source: C. Hilbe, M. A. Nowak and A. Traulsen, "Adaptive dynamics of extortion and compliance",
-PLoS ONE 8 (2013), e77886, Methods, Eq. (16) with `r = 1`, and Fig. 2 (the published article, the
-version read). -/
+PLoS ONE 8 (2013), e77886, Methods, Eq. (16) with `r = 1` and the sentences around it, and Fig. 2
+(the published article, the version read). -/
 theorem isPayoffLinear_allC {R S T P : ℝ} (hRT : R < T) (hSR : S < R) (h2R : T + S < 2 * R) :
     IsPayoffLinear R S T P (fun _ => 1) R (-(T - R) / (R - S)) := by
   have hRS : 0 < R - S := by linarith
@@ -234,7 +234,7 @@ where `s = -1`, are derived here.
 
 Source: C. Hilbe, M. A. Nowak and A. Traulsen, "Adaptive dynamics of extortion and compliance",
 PLoS ONE 8 (2013), e77886, Results, the payoff assumption stated with Eq. (6), and Methods,
-Eq. (16) with `r = 0` and the sentence before it (the published article, the version read). -/
+Eq. (16) with `r = 0` and the sentences around it (the published article, the version read). -/
 theorem exists_isPayoffLinear_allD_iff {R S T P : ℝ} (hPT : P < T) (hSP : S < P) :
     ((∃ l s, IsPayoffLinear R S T P (fun _ => 0) l s) ↔ 2 * P ≤ T + S) ∧
       ∀ l s, IsPayoffLinear R S T P (fun _ => 0) l s → l = P ∧ s = (S - P) / (T - P) := by
