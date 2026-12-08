@@ -1127,7 +1127,6 @@
   }
  },
  "placements": {
-  "WantedExt/Logic/DadushTiwariSerializationWanted": {"to": "Logic/proof-theory", "title": "Stabbing Planes and Semi-Algebraic Branching"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCutConditional": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
@@ -2394,6 +2393,7 @@
   "WantedExt/Logic/CircumscribedKnowledgeBasesWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
   "WantedExt/Logic/ClockRegionsWanted": {"to": "Logic/temporal-logic", "title": "Timed and infinite-state verification"},
   "WantedExt/Logic/DPLLFuelSufficesWanted": {"to": "Logic/propositional-logic", "title": "DPLL algorithm"},
+  "WantedExt/Logic/DadushTiwariSerializationWanted": {"to": "Logic/proof-theory", "title": "Stabbing Planes and Semi-Algebraic Branching"},
   "WantedExt/Logic/DefiniteStableModelWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/FiniteSolutionSetRichnessWanted": {"to": "Logic/proof-theory", "title": "Automatability of Proof Systems"},
   "WantedExt/Logic/GraphMatricesNormBoundsWanted": {"to": "Logic/proof-theory", "title": "Sum-of-Squares Lower Bounds and Pseudocalibration"},
