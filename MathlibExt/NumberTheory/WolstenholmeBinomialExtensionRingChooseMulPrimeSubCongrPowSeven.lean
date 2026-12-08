@@ -18,9 +18,11 @@ import MathlibExt.NumberTheory.WolstenholmeBinomialCongruence
 /-!
 # The seventh-power binomial congruence
 
-The congruence for prime multiples of generalized integer binomial coefficients is obtained
-from the order-six finite-difference truncation. The remainder vanishes when the seventh
-binomial coefficient is zero; otherwise its valuation includes that coefficient's valuation.
+For a prime $p \ge 11$, a natural number $k$ and an integer $n$, this module proves the
+congruence for $\binom{np}{kp}$ modulo $p^7$. It derives the result from
+`ringChoose_mul_prime_sub_congr_sum_d` at order six. The remainder $X$ is either zero, or
+$\binom{n}{7} \ne 0$ and $v_p(X) \ge 7 + v_p(\binom{n}{7})$. In particular, $X = 0$ when
+$\binom{n}{7} = 0$.
 
 ## References
 
