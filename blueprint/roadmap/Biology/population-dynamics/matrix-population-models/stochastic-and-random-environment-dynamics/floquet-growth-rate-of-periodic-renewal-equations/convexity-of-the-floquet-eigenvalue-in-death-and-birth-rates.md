@@ -1,27 +1,27 @@
 # Convexity of the Floquet eigenvalue in death and birth rates
 
-**Model.** Consider a cell population structured by phase $i\in\{1,\dots,I\}$ and age $x\ge0$ within the phase. With time-periodic coefficients it follows the linear renewal system
+**Setting.** Fix $I\ge1$ phases and a period $T>0$. Coefficients $(B,d)$ are death rates $d_i(t,x)$ and birth or transition rates $B_{j\to i}(t,x)$ from phase $j$ to phase $i$, for time $t\in\mathbb R$ and age $x\ge0$. They are periodic and nonnegative when, at every age $x\ge0$, each rate is nonnegative and $T$-periodic in $t$. They are the coefficients of the renewal system
 
-$$\partial_tn_i+\partial_xn_i+d_i(t,x)\,n_i=0,\qquad n_i(t,0)=\sum_j\int_0^\infty B_{j\to i}(t,x)\,n_j(t,x)\,dx,$$
+$$\partial_tn_i+\partial_xn_i+d_i(t,x)\,n_i=0,\qquad n_i(t,0)=\sum_j\int_0^\infty B_{j\to i}(t,x)\,n_j(t,x)\,dx.$$
 
-where the death rates $d_i\ge0$ and birth or transition rates $B_{j\to i}\ge0$ are $T$-periodic in $t$. The cell-division-cycle model with transition rates $K_{i\to i+1}$ and doubling at mitosis is a special case. The long-run growth of the population is governed by the dominant (Floquet) eigenvalue $\lambda_F$: there are a nonnegative $T$-periodic eigenfunction and a positive periodic adjoint eigenfunction with growth $e^{\lambda_Ft}$. When these do not exist, $\lambda_F$ is defined as the infimum of the $\mu$ that admit a positive periodic adjoint sub-eigenfunction (a Collatz–Wielandt characterization).
+A level $\mu$ is admissible for $(B,d)$ when some $\varphi=(\varphi_i)$ is a positive periodic adjoint sub-eigenfunction: each $(t,x)\mapsto\varphi_i(t,x)$ is continuously differentiable on $\mathbb R\times[0,\infty)$ and $T$-periodic in $t$, and for all $t$ and all $x\ge0$, $\varphi_i(t,x)>0$ and
 
-**Theorem.** $\lambda_F$ is convex in the death rates and geometrically convex in the birth rates. Take two sets of $T$-periodic coefficients $(B^1,d^1)$ and $(B^2,d^2)$ with eigenvalues $\lambda_F^1$ and $\lambda_F^2$. For $\theta\in[0,1]$ define
+$$-\partial_t\varphi_i(t,x)-\partial_x\varphi_i(t,x)+\bigl(d_i(t,x)+\mu\bigr)\varphi_i(t,x)\ \ge\ \sum_jB_{i\to j}(t,x)\,\varphi_j(t,0),$$
 
-$$d_i^\theta=\theta d_i^1+(1-\theta)d_i^2,\qquad B_{j\to i}^\theta=(B_{j\to i}^1)^\theta(B_{j\to i}^2)^{1-\theta}.$$
+with the age derivative taken within $[0,\infty)$. The Floquet value $\lambda_F$ of $(B,d)$ is the infimum of its admissible levels (a periodic Collatz–Wielandt characterization; no eigenelements are assumed). It is finite when the admissible levels form a nonempty set that is bounded below. For coefficients that do not depend on time, the Perron value $\lambda_P$ is defined in the same way from time-independent $\psi_i$, continuously differentiable on $[0,\infty)$, with the rates read at $t=0$. It is finite under the same condition.
 
-Then the eigenvalue $\lambda_F^\theta$ of $(B^\theta,d^\theta)$ satisfies
+**Theorem.** Let $(B^1,d^1)$ and $(B^2,d^2)$ be periodic nonnegative coefficients with finite Floquet values $\lambda_F^1$ and $\lambda_F^2$, and let $\theta\in[0,1]$. Define
+
+$$d_i^\theta=\theta d_i^1+(1-\theta)d_i^2,\qquad B_{j\to i}^\theta=(B_{j\to i}^1)^\theta(B_{j\to i}^2)^{1-\theta}\quad(0^0=1).$$
+
+If the Floquet value $\lambda_F^\theta$ of $(B^\theta,d^\theta)$ is finite, then
 
 $$\lambda_F^\theta\le\theta\lambda_F^1+(1-\theta)\lambda_F^2 .$$
 
-**Consequences.**
+**Averaged comparisons.** Let $(B,d)$ be periodic nonnegative coefficients with finite Floquet value $\lambda_F$, such that $d_i(\cdot,x)$ and $B_{j\to i}(\cdot,x)$ are integrable on $[0,T]$ for every $x\ge0$.
 
-- Replace death rates by their time averages and birth rates by their geometric time averages $\exp\bigl(T^{-1}\int_0^T\log B_{j\to i}\,dt\bigr)$, and call the resulting eigenvalue $\lambda_g$. The inequality $\lambda_g\le\lambda_F$ can be recovered from the theorem by Jensen's inequality.
-- In particular, if the birth rates are time-independent, the Perron eigenvalue $\lambda_P$ of the time-averaged system satisfies $\lambda_P\le\lambda_F$. Periodic modulation of death rates alone never slows population growth compared with constant death at the same mean.
-
-## Expansion
-
-The proof is a continuous analogue of Kingman's theorem that the log Perron root of a nonnegative matrix is convex in its diagonal entries and geometrically convex in its off-diagonal entries. Death acts locally (like a diagonal entry) and birth acts nonlocally through the boundary condition (like an off-diagonal entry). If $\phi^1,\phi^2>0$ are adjoint sub-eigenfunctions for $(\mu_1,B^1,d^1)$ and $(\mu_2,B^2,d^2)$, divide each inequality by $\phi^k$ and take the convex combination of the equations for $\log\phi^k$. The arithmetic–geometric mean inequality $\theta a+(1-\theta)b\ge a^\theta b^{1-\theta}$ applied to the boundary terms then shows that $\phi^\theta=(\phi^1)^\theta(\phi^2)^{1-\theta}$ is a sub-eigenfunction for $(\theta\mu_1+(1-\theta)\mu_2,B^\theta,d^\theta)$. Letting $\mu_k\downarrow\lambda_F^k$ concludes.
+- Replace each death rate by its time mean $T^{-1}\int_0^Td_i(t,x)\,dt$ and each birth rate by its geometric time mean $\exp\bigl(T^{-1}\int_0^T\log B_{j\to i}(t,x)\,dt\bigr)$. The geometric mean is read as $0$ when $B_{j\to i}(\cdot,x)$ vanishes on a set of positive measure or $\log B_{j\to i}(\cdot,x)$ is not integrable on $[0,T]$. If the Perron value $\lambda_g$ of these time-independent coefficients is finite, then $\lambda_g\le\lambda_F$.
+- If moreover $B_{j\to i}(t,x)=B_{j\to i}(0,x)$ for all $t$ and all $x\ge0$, replace every rate by its time mean $T^{-1}\int_0^T(\cdot)\,dt$. If the Perron value $\lambda_P$ of these coefficients is finite, then $\lambda_P\le\lambda_F$.
 
 ## Sources
 

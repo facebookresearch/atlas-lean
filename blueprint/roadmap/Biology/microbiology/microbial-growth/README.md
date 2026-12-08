@@ -10,3 +10,4 @@ saturation by a carrying capacity.
 - [Growth phases of a batch culture](batch-culture-growth-phases.md)
 - [Generation time in exponential growth](generation-time.md)
 - [Specific growth rate of exponential growth is ln 2 over the generation time](specific-growth-rate-and-generation-time.md)
+- [Consequences of exponential growth with a generation time](exponential-growth-generation-time.md)
