@@ -19,3 +19,4 @@ Additive and Ramsey-type combinatorics inside groups: approximate subgroups and 
 - [Products of permuted sequences in groups](products-of-permuted-sequences-in-groups/README.md)
 - [Separated subsets of groups](separated-subsets-of-groups/README.md)
 - [Product theorem for special linear groups](product-theorem-special-linear.md)
+- [Product theorems and growth in finite simple groups](product-theorems-in-finite-simple-groups/README.md)

@@ -1,4 +1,4 @@
-# The disease-free state is an equilibrium
+# Disease-free equilibrium of the two-sex STI vaccination model, as a statement
 
 For admissible parameters and `u_f, u_m ≥ 0`,
 the vector field vanishes at `E₀`.
