@@ -25,8 +25,9 @@ score of an agent (`NominationProfile.score`), and the axioms of the source:
 * `NominationRule.IsMonotone`: an additional nomination of the winner keeps the winner;
 * `NominationRule.HasAnonymousBallots`: the winner depends only on the scores.
 
-The source takes `n = |N| ≥ 2`. The definitions here apply to every finite set of agents, with the
-positive-unanimity threshold `n - 1` taken in natural-number subtraction.
+The source takes `n = |N| ≥ 2`. The definitions here apply to every type of agents, finite where a
+score, the number of agents or a sum needs it, with the positive-unanimity threshold `n - 1` taken
+in natural-number subtraction.
 
 ## References
 

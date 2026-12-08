@@ -27,7 +27,8 @@ impartiality and negative unanimity (`RandomizedRule.IsImpartial`,
 randomized rule (`RandomizedRule.symmetrization`).
 
 As in `MathlibExt.GameTheory.SocialChoice.ImpartialNomination`, the definitions apply to every
-finite set of agents; the source takes at least two.
+type of agents, finite where a score, the number of agents or a sum needs it; the source takes a
+finite set of at least two.
 
 ## References
 
@@ -44,10 +45,10 @@ open Convexity Finset
 
 variable {N : Type*}
 
-/-- **Randomized nomination rules.** For a finite set `N` of agents, a randomized nomination rule
-`φ` maps each nomination profile `x` to a lottery over the agents, a point of the standard simplex:
-weights `φ_i(x) ≥ 0`, one for each agent `i`, with `∑_i φ_i(x) = 1`. The agent `i` wins at `x` with
-probability `φ_i(x)`.
+/-- **Randomized nomination rules.** For a set `N` of agents, a randomized nomination rule `φ` maps
+each nomination profile `x` to a lottery over the agents: weights `φ_i(x) ≥ 0`, one for each agent
+`i` and finitely many of them nonzero, with `∑_i φ_i(x) = 1` (for a finite set of agents, a point
+of the standard simplex). The agent `i` wins at `x` with probability `φ_i(x)`.
 
 Source: introduced here, for the randomized nomination rules of Holzman and Moulin (Econometrica
 81 (2013) 173–196, https://doi.org/10.3982/ECTA10523, Definition 4, p. 188; the published version
