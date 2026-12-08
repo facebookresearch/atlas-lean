@@ -3,6 +3,7 @@
 Minimum spanning trees (Kruskal, Prim, Borůvka), optimum arborescences, bipartite matching, assignment/Hungarian/auction algorithms and Gale–Shapley stable matching.
 
 - [The Auction Algorithm for Assignment](auction-algorithm-for-assignment/README.md)
+- [Edmonds' blossom algorithm for general matching](edmonds-blossom-algorithm/README.md)
 - [Gale–Shapley algorithm](gale-shapley-algorithm/README.md)
 - [Kruskal's algorithm](kruskal-s-algorithm/README.md)
 - [Linear constraints for consensus trees](linear-constraints-for-consensus-trees/README.md)

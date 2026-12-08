@@ -10,6 +10,7 @@ Neural network expressivity, depth separation, universal approximation, Barron s
 - [Iterated tent map as a feedforward ReLU network](iterated-tent-map-as-a-feedforward-relu-network/README.md)
 - [Matrix-aware optimizers](matrix-aware-optimizers/README.md)
 - [Neural-network control systems](neural-network-control-systems/README.md)
+- [Neural tangent kernel and adaptive stochastic optimization](ntk-and-adaptive-optimization/README.md)
 - [Oscillation lower bound for iterated tent maps](oscillation-lower-bound-for-iterated-tent-maps/README.md)
 - [Piece-count bounds for univariate ReLU networks](piece-count-bounds-for-univariate-relu-networks/README.md)
 - [Regularized Loss Minimization, Stability and SGD](regularized-loss-minimization-and-sgd/README.md)

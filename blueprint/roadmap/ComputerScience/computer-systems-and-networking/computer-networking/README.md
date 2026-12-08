@@ -9,3 +9,4 @@ Reliable transport protocols (alternating-bit, Go-Back-N), congestion control, n
 - [Network calculus](network-calculus/README.md)
 - [Routing protocols](routing-protocols/README.md)
 - [Verification of stateful networks](stateful-network-verification/README.md)
+- [Packet switch scheduling and transport protocols](switch-scheduling-and-transport/README.md)

@@ -7,4 +7,5 @@ Amortized analysis, kinetic and retroactive data structures, and cell-probe/dyna
 - [Cell Sampling and Super-Logarithmic Lower Bounds](cell-sampling-and-range-counting-lower-bounds/README.md)
 - [Information-Transfer Lower Bounds for Dynamic Problems](dynamic-information-transfer-lower-bounds/README.md)
 - [Kinetic data structures](kinetic-data-structures/README.md)
+- [Persistent, succinct and lock-free data structures](persistent-succinct-and-lock-free-structures/README.md)
 - [Retroactive data structures](retroactive-data-structures/README.md)
