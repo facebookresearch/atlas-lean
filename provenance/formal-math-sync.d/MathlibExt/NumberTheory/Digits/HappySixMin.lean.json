@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/HappySixMin.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be577a8a169f55453953c0493457fa8720d1fad3675389e819f36e229dd314c4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f7394983f6a36fc3311dcffeb9cdd15b6dce760c704be75e5e4dda653774bd00"}
+  ]
+}
