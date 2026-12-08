@@ -68,17 +68,24 @@ def zeroLoci {L : ℕ} (y : Haplotype L) : Finset (Fin L) :=
 def oneLoci {L : ℕ} (y : Haplotype L) : Finset (Fin L) :=
   Finset.univ.filter (fun l => y l = true)
 
-/-- **Collapsed-data haplotype reconstruction.** A pool of `k` diploid individuals
-contains `K = 2 * k` independent haplotypes. Its zero-locus probabilities are the
-`K`th powers of the population zero-locus probabilities. For `n > 0`, each empirical
-zero-locus proportion is a Bernoulli maximum-likelihood estimate. The empirical
-collapsed law maximizes the unrestricted multinomial likelihood, and inversion
-of its zero-locus probabilities gives the stated inclusion-exclusion estimator.
+/-- **Collapsed-data haplotype reconstruction.** A haplotype on `L` loci is a vector
+`y : Fin L → Bool` (`true` marks the variant allele), and `f` is the population law of a
+haplotype. A pool of `k` diploid individuals holds `K = 2 * k` independent haplotypes of law
+`f`; its collapsed vector is `true` exactly at the loci where at least one of them is `true`.
+For a set `Λ` of loci, let `f₀(Λ)` and `g₀(Λ)` be the probabilities that a haplotype, and the
+collapsed vector of a pool, are `false` at every locus of `Λ`. Then `g₀(Λ) = f₀(Λ) ^ K` for
+every `Λ`.
 
-The reconstruction is characterized by all of its zero-locus marginals, rather
-than defined by the displayed formula. It is real-valued: empirical inversion can
-give negative coordinates, so the source's closed-form collapsed-data estimator
-does not in general maximize likelihood over the haplotype probability simplex.
+Let `z₁, …, zₙ`, with `n > 0`, be collapsed vectors, and let `n₀(Λ)` be the number of them
+that are `false` at every locus of `Λ`. For every `Λ`, `n₀(Λ) / n` is the sample proportion
+of the indicators that `zᵢ` is `false` on `Λ`, and it maximizes their Bernoulli likelihood
+over `[0, 1]`. Some law `ĝ` on collapsed vectors maximizes `∏ᵢ g(zᵢ)` over all laws `g` and
+is `false` on every `Λ` with probability `n₀(Λ) / n`. Some real-valued function `f̂` on
+haplotypes has, for every `Λ`, sum over the haplotypes `false` on `Λ` equal to the `K`-th
+root of that probability of `ĝ`, and for every haplotype `y`, with `Λ(y)` and `Λ'(y)` the
+loci where `y` is `false` and `true`,
+`f̂(y) = (n₀(Λ(y)) / n) ^ (1 / K) +
+∑_{r = 1}^{|Λ'(y)|} (-1) ^ r ∑_{S ⊆ Λ'(y), |S| = r} (n₀(Λ(y) ∪ S) / n) ^ (1 / K)`.
 The positivity of `n` and `k` supplies the source's nonempty sample and pool.
 
 Source: A. Y. Kuk, X. Li, J. Xu and J. Xu, "An EM algorithm based on an internal list
