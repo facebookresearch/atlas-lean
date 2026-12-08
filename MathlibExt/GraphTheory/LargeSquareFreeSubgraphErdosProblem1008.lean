@@ -23,6 +23,11 @@ We specialize the sampling-and-deletion argument of D. Conlon, J. Fox and B. Sud
 *Large subgraphs without complete bipartite graphs*, Theorem 2.1 and Lemma 2.2
 (https://arxiv.org/abs/1401.6711). Counting labelled copies by two opposite oriented edges
 loses only an absolute factor. Finite averaging is expressed by rounding one edge at a time.
+
+The proposition `squareFreeSubgraphTwoThirds` states Erdős Problem 1008. Source: T. F. Bloom,
+Erdős Problems, Problem #1008, https://www.erdosproblems.com/1008. UnsolvedMath record
+UM-30007122 (`EP-1008`), dataset ulamai/UnsolvedMath v1.8.0. Compared with the
+formal-conjectures statement `ErdosProblems/1008.lean` (equivalent; no code imported).
 -/
 
 namespace MathlibExt.GraphTheory.LargeSquareFreeSubgraphErdosProblem1008Wanted
@@ -247,9 +252,12 @@ private theorem select_edges {E I : Type*} [Fintype I] (s : Finset E) (pat : I �
   refine ⟨_, filter_subset _ _, hnum.trans ((sub_le_sub_left ?_ _).trans hscore)⟩
   exact mul_le_mul_of_nonneg_right hcopy (by positivity)
 
-/-- Every finite simple graph contains a four-cycle-free subgraph with at least one quarter
-of the two-thirds power of its edge count. In particular the lower bound is uniform over
-all finite vertex types, including graphs with no edges. -/
+/-- There is a real `c > 0` such that every simple graph `G` on a finite vertex type `V : Type`
+has a subgraph `H ≤ G` that contains no copy of the `4`-cycle and has at least `c m^{2/3}` edges,
+where `m` is the number of edges of `G`; that is, `squareFreeSubgraphTwoThirds` holds. Source:
+D. Conlon, J. Fox and B. Sudakov, Large subgraphs without complete bipartite graphs,
+arXiv:1401.6711v1 (2014), Theorem 2.1 (the case `r = 2`), https://arxiv.org/abs/1401.6711; the
+question is Erdős Problem 1008 (T. F. Bloom, Erdős Problems, https://www.erdosproblems.com/1008). -/
 public theorem squareFreeSubgraphTwoThirds_holds : squareFreeSubgraphTwoThirds := by
   classical
   refine ⟨1 / 4, by norm_num, ?_⟩
