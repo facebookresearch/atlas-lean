@@ -77,20 +77,7 @@ private def E1 : Coding ↥(⊤ : Subring (ZMod 2)) where
       · intro h
         apply Subtype.ext
         simp [ha', hb', h]
-    have hmod : ((c : ZMod 2) = (d : ZMod 2)) ↔ c % 2 = d % 2 := by
-      constructor
-      · intro h
-        have h1 : (c : ZMod 2).val = (d : ZMod 2).val := by rw [h]
-        rwa [ZMod.val_natCast, ZMod.val_natCast] at h1
-      · intro h
-        have h2 : (2 : ZMod 2) = 0 := by decide
-        have hc : (c : ZMod 2) = ((c % 2 : ℕ) : ZMod 2) := by
-          conv_lhs => rw [← Nat.div_add_mod c 2]
-          simp [Nat.cast_add, Nat.cast_mul, h2]
-        have hd : (d : ZMod 2) = ((d % 2 : ℕ) : ZMod 2) := by
-          conv_lhs => rw [← Nat.div_add_mod d 2]
-          simp [Nat.cast_add, Nat.cast_mul, h2]
-        rw [hc, hd, h]
+    have hmod := ZMod.natCast_eq_natCast_iff' (a := c) (b := d) (c := 2)
     simp [hab, hmod]
   computable_add := by
     have hadd : Primrec₂ ((· + ·) : ℕ → ℕ → ℕ) := Primrec.nat_add
@@ -181,20 +168,7 @@ private def E2 : Coding ↥(⊤ : Subring (ZMod 2)) where
       · intro h
         apply Subtype.ext
         simp [ha', hb', h]
-    have hmod : ((c : ZMod 2) = (d : ZMod 2)) ↔ c % 2 = d % 2 := by
-      constructor
-      · intro h
-        have h1 : (c : ZMod 2).val = (d : ZMod 2).val := by rw [h]
-        rwa [ZMod.val_natCast, ZMod.val_natCast] at h1
-      · intro h
-        have h2 : (2 : ZMod 2) = 0 := by decide
-        have hc : (c : ZMod 2) = ((c % 2 : ℕ) : ZMod 2) := by
-          conv_lhs => rw [← Nat.div_add_mod c 2]
-          simp [Nat.cast_add, Nat.cast_mul, h2]
-        have hd : (d : ZMod 2) = ((d % 2 : ℕ) : ZMod 2) := by
-          conv_lhs => rw [← Nat.div_add_mod d 2]
-          simp [Nat.cast_add, Nat.cast_mul, h2]
-        rw [hc, hd, h]
+    have hmod := ZMod.natCast_eq_natCast_iff' (a := c) (b := d) (c := 2)
     simp [hab, hmod, Nat.cast_add]
   computable_add := by
     have hadd : Primrec₂ ((· + ·) : ℕ → ℕ → ℕ) := Primrec.nat_add

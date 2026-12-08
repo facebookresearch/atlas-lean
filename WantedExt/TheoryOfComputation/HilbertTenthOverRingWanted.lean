@@ -15,8 +15,6 @@ public import CSLibExt.TheoryOfComputation.HilbertTenthOverRingHilbertTenthDecid
 # Hilbert's tenth problem over a ring does not depend on the coding
 
 The notions are in `CSLibExt.Computability.Decidability.HilbertTenthOverRing`.
-The theorem `hilbertTenthDecidable_congr` is proved in
-`CSLibExt.TheoryOfComputation.HilbertTenthOverRingHilbertTenthDecidableCongr`.
 -/
 
 @[expose] public section
