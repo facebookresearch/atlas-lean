@@ -1,4 +1,5 @@
 # Is Conserved Pool Presentation
 
-The columns of `B` are a basis of the stoichiometric subspace of `N`, and the rows
-of `L` are a basis of its left kernel.
+`(B, L)` is a conserved-pool presentation of the real matrix `N` (finite index types `M`,
+`R`): the columns of `B` form a basis of the stoichiometric subspace `im N`, and the rows of
+`L` form a basis of the left kernel of `N`.
