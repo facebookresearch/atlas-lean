@@ -2453,6 +2453,7 @@
   "WantedExt/TheoryOfComputation/BottomUpRegisterAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Automata over data and structures"},
   "WantedExt/TheoryOfComputation/BuchiArithmeticDecidabilityWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Decidability of Büchi arithmetic"},
   "WantedExt/TheoryOfComputation/BuchiComplementLowerBoundWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Lower bounds for complementing Büchi automata"},
+  "WantedExt/TheoryOfComputation/BusyBeaverSequentialCompositionWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/CSGToLBA": {"to": "TheoryOfComputation/context-sensitive-languages", "title": "From context-sensitive grammars to linear bounded automata"},
   "WantedExt/TheoryOfComputation/CellularAutomatonWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/CheckingStackCountersWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
