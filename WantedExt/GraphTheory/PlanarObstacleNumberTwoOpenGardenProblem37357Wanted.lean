@@ -30,7 +30,7 @@ namespace MathlibExt.GraphTheory.PlanarObstacleNumberTwoOpenGardenProblem37357Wa
 /-!
 Source: Open Problem Garden, Obstacle number of planar graphs (node 37357; H. Alpert, C. Koch and J.
 D. Laison), http://www.openproblemgarden.org/op/obstacle_number_of_planar_graphs. UnsolvedMath
-record UM-00003119 (`OPG-37357`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00003119 (`OPG-37357`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only the first question, which is resolved, is stated here; the second (a uniform bound for planar
 graphs) is open and is the OpenConjectures entry `OpenGardenProblem37357`. Obstacle representations

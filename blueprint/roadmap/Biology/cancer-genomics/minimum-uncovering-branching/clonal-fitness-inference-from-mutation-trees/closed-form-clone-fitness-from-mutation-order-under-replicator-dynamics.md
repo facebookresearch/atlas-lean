@@ -18,10 +18,6 @@ $$f_i = 1 - \theta \sum_{j \in A_i \setminus \{0\}} \frac{1}{n - \mu_j + 1} \log
 
 where $A_i$ is the set of ancestors of $i$ including $i$. The heuristic then replaces the joint maximum-likelihood problem (Eq. (5)) by a discrete search over compatible orders $\mu$ maximizing the remaining mutation log-likelihood $\sum_{j=1}^n \log x_{p_j}(t_j)$ (Eq. (13)) evaluated at these estimated times and fitnesses, a single-machine scheduling problem with precedence constraints given by $T$.
 
-## Depends on
-
-- [Solution of the replicator equation](../../../population-dynamics/replicator-dynamics/is-solution.md)
-
 ## Expansion
 
 The normal rate factors are maximized at $\theta_i = \theta$, and the source's heuristic mean-spacing approximation sets each consecutive interval equal to the Poisson mean $1/\theta_{\sigma_j} = 1/\theta$ with $t_{\sigma_1} = 0$, giving $t_i = (\mu_i - 1)/\theta$ and $t_{n+1} = n/\theta$ (this is a surrogate estimate for Eq. (6), not an exact maximizer of the discrete Poisson likelihood, since $1/\theta$ need not be an integer). The multinomial factor is maximized when $x_i(t_{n+1}) = a_i / \sum_l a_l$, which implies $y_i(t_{n+1}) = a_i / (a_i + a_{p_i})$ for each clone and its parent. Inserting the two-clone solution with elapsed time $t_{n+1} - t_i = (n - \mu_i + 1)/\theta$ gives
@@ -29,6 +25,10 @@ The normal rate factors are maximized at $\theta_i = \theta$, and the source's h
 $$f_{p_i} - f_i = \frac{\theta}{n - \mu_i + 1} \log\!\left(\frac{\varepsilon}{1 - \varepsilon} \cdot \frac{a_{p_i}}{a_i}\right),$$
 
 and summing these differences along the path from the root, with $f_0 = 1$, gives the formula. The two-clone reduction holds because $\dot y_i = y_i (1 - y_i)(f_i - f_j)$ depends only on $f_i - f_j$.
+
+Statement prerequisites:
+
+- [Solution of the replicator equation](../../../population-dynamics/replicator-dynamics/is-solution.md)
 
 ## Sources
 

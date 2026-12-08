@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PropermutableSubgroupKourovka18Problem91Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1aee0774b6b0786be64c3a6765fa2b1b8693550bfc132f57eaf151b0c24c2276", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Move the proved `propermutableNotInIntermediate_holds` to MathlibExt/GroupTheory/PropermutableSubgroup.lean and re-export it here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "122cf3acbf8145c56a0b7e944df37414f8818d9f7184dfecada08edf3844e09b"}
+  ]
+}
