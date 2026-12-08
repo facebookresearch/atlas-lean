@@ -24,7 +24,7 @@ polylogarithmically many gates in $1/\varepsilon$, and its key step is the appro
 - [Approximate balanced group commutators in $SU(d)$](approximate-balanced-group-commutators-in-sud.md)
 - [Finite nets from an instruction set](epsilon-nets-from-an-instruction-set.md)
 - [The Solovay–Kitaev recursion step](solovay-kitaev-recursion-step.md)
-- [The Solovay–Kitaev theorem](solovay-kitaev-theorem.md)
+- [Solovay–Kitaev compilation of bounded-width circuits](solovay-kitaev-theorem.md)
 
 ## Related topics
 
