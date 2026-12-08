@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.EventRelatedFMRI
-import Mathlib.LinearAlgebra.Matrix.Notation
+public import Domains.Biology.EventRelatedFMRI
+public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -32,7 +32,7 @@ open Domains.Biology.EventRelatedFMRI
 local notation "X" => (!![1, 0, 1; 0, 1, 1] : Matrix (Fin 2) (Fin 3) ℝ)
 
 /-- Equal predictions determine the difference of the first two coefficients. -/
-example : ∀ β γ : Fin 3 → ℝ, X *ᵥ β = X *ᵥ γ →
+public theorem difference_identifiable : ∀ β γ : Fin 3 → ℝ, X *ᵥ β = X *ᵥ γ →
     (![1, -1, 0] : Fin 3 → ℝ) ⬝ᵥ β = (![1, -1, 0] : Fin 3 → ℝ) ⬝ᵥ γ := by
   apply (contrastIdentifiable_iff_vanishes_on_kernel 2 3 X ![1, -1, 0]).mpr
   intro v hv
@@ -43,7 +43,7 @@ example : ∀ β γ : Fin 3 → ℝ, X *ᵥ β = X *ᵥ γ →
   simp [Matrix.vecHead, Matrix.vecTail, add_right_cancel (h₀.trans h₁.symm)]
 
 /-- The null direction `(1, 1, -1)` prevents identification of the first coefficient. -/
-example : ¬ (∀ β γ : Fin 3 → ℝ, X *ᵥ β = X *ᵥ γ →
+public theorem firstCoefficient_not_identifiable : ¬ (∀ β γ : Fin 3 → ℝ, X *ᵥ β = X *ᵥ γ →
     (![1, 0, 0] : Fin 3 → ℝ) ⬝ᵥ β = (![1, 0, 0] : Fin 3 → ℝ) ⬝ᵥ γ) := by
   intro h
   have hv : X *ᵥ (![1, 1, -1] : Fin 3 → ℝ) = 0 := by
