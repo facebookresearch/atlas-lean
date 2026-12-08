@@ -4,6 +4,10 @@ Let $n\geq1$ and let $K\subseteq\mathbb R^n$ be compact, convex, symmetric about
 
 The symmetric Mahler conjecture asserts that $|K|\,|K^\circ|\geq4^n/n!$ for every such $K$ and every $n\ge1$.
 
+## Expansion
+
+With the polar set already linked, a good expansion gives a page for the volume product $|K|\,|K^\circ|$, and gives each case Iriyeh and Shibata record its own page: $n=1$, $n=2$ (Mahler) and $n=3$ with its equality cases (their Theorem 1.1). It gives pages to Artstein-Avidan, Karasev and Ostrover's Theorem 1.7 on the Hofer–Zehnder capacity of $K\times K^\circ$ and to their Theorem 1.6, that the symplectic isoperimetric conjecture implies the Mahler conjecture.
+
 ## Remarks
 
 **The source's version.** Iriyeh and Shibata state: "Any $K\in\mathcal{K}_{0}^{n}$ satisfies that $\mathcal{P}(K)=\lvert K\rvert\,\lvert K^{\circ}\rvert\geq\frac{4^{n}}{n!}$." (Section 1.1, "Conjecture (Symmetric Mahler's conjecture; [12])"), where "$\mathcal{K}^{n}_{0}$" is "the set of all $K\in\mathcal{K}^{n}$ which are centrally symmetric" and a convex body is "a compact convex set in $\mathbb{R}^{n}$ with nonempty interior" (Section 1.1). The source adds: "This is trivial for $n=1$ and was proved by Mahler himself for $n=2$ [11]." and "However, the case where $n\geq 3$ is still widely open." (Section 1.1), and proves the three-dimensional case: "For any three dimensional centrally symmetric convex body $K\in\mathcal{K}_{0}^{3}$, we have $\lvert K\rvert\,\lvert K^{\circ}\rvert\geq\frac{32}{3}$, with equality if and only if either $K$ or $K^{\circ}$ is a parallelepiped." (Theorem 1.1).

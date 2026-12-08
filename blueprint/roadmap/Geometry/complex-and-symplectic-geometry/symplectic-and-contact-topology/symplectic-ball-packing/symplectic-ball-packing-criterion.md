@@ -6,6 +6,10 @@ Siegel and Yao's Conjecture A asserts that a packing exists if and only if $\sum
 
 For the necessary direction, see [Necessary capacity inequalities for higher-dimensional ball packing](symplectic-ball-packing-necessary-inequalities.md).
 
+## Expansion
+
+A good expansion gives pages for the closed standard symplectic ball of capacity $r$ in $\mathbb C^n$ and for a symplectic packing, with the same balls and embeddings in both directions. With the necessary direction already stated in [Necessary capacity inequalities for higher-dimensional ball packing](symplectic-ball-packing-necessary-inequalities.md), it states the sufficiency, that the two inequalities give a packing, on its own page, following Siegel and Yao (Conjecture A and Section 1).
+
 ## Remarks
 
 **The source's version.** Siegel and Yao state: "For $n\geq 3$ and $R_{1},\dots,R_{k},R\in\mathbb{R}_{>0}$ for some $k\in\mathbb{Z}_{\geq 1}$, there exists a symplectic embedding $\bigsqcup_{i=1}^{k}B^{2n}(R_{i})\overset{s}{\hookrightarrow}{\operatorname{int}}(B^{2n}(R))$ if and only if the following hold: (volume obstruction) $R_{1}^{n}+\cdots+R_{k}^{n}<R^{n}$ (two ball obstruction) $R_{i}+R_{j}<R$ for all $1\leq i<j\leq k$." (Conjecture A), where "$B^{2n}(R)$ denote[s] the closed $2n$-dimensional symplectic ball of area $R$" (abstract). The source adds that "for essentially formal reasons (based on a Fredholm index computation in §7) there cannot be any stronger obstructions coming from pseudoholomorphic curves, at least under the standard paradigm for obstructing symplectic embeddings via closed or punctured curves" (Section 1).
