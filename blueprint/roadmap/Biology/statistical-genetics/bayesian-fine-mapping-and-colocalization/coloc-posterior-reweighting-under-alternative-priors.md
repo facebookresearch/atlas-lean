@@ -1,27 +1,24 @@
 # Coloc posterior reweighting under alternative priors
 
-Let $D$ be the summary data of two traits on a region and $\pi = (p_1, p_2, p_{12})$ the prior parameters of the colocalization model with regional hypotheses $H_0, \dots, H_4$. By Bayes' rule
+Let $\pi = (p_1, p_2, p_{12})$ and $\pi^* = (p_1^*, p_2^*, p_{12}^*)$ be two choices of [colocalization prior parameters](coloc-prior.md) on a finite set $\iota$ of variants, and let $\mathrm{BF}^{(1)}, \mathrm{BF}^{(2)} : \iota \to \mathbb{R}$ be non-negative per-variant Bayes factors of the two traits, summarising the data $D$. For a prior $\pi$ and one of the five [colocalization hypotheses](coloc-hypothesis.md) $h$, write
 
-$$P(H_i \mid D, \pi) \propto \mathrm{BF}_i \cdot P(H_i \mid \pi), \qquad \mathrm{BF}_i = \frac{P(D \mid H_i)}{P(D \mid H_0)},$$
+$$P(h \mid \pi) = \frac{\sum_{S \,:\, H(S) = h} w_\pi(S)}{\sum_{S} w_\pi(S)}, \qquad P(h \mid D, \pi) = \frac{\sum_{S \,:\, H(S) = h} w_\pi(S)\, \mathrm{BF}(S)}{\sum_{S} w_\pi(S)\, \mathrm{BF}(S)},$$
 
-and the Bayes factors do not depend on $\pi$.
+where $S$ ranges over configurations in $\iota_\ast \times \iota_\ast$, $w_\pi$ is the [unnormalized configuration weight](weight.md) of $\pi$ (weight $1$ on the null configuration), $\mathrm{BF}$ is the [configuration Bayes factor](coloc-bf.md), the same for both priors, and $P(h \mid D, \pi)$ is the ratio of the [colocalization normalization identity](coloc-posterior-eq.md).
 
-**Proposition (prior sensitivity without refitting).** For any alternative prior $\pi^*$,
+**Proposition (prior sensitivity without refitting).** Suppose that, for every hypothesis $h$, $P(h \mid \pi) = 0$ implies $P(h \mid \pi^*) = 0$. Then for every hypothesis $h$
 
-$$P(H_i \mid D, \pi^*) = \frac{P(H_i \mid D, \pi)\, P(H_i \mid \pi^*)/P(H_i \mid \pi)}{\sum_{j=0}^{4} P(H_j \mid D, \pi)\, P(H_j \mid \pi^*)/P(H_j \mid \pi)}.$$
+$$P(h \mid D, \pi^*) = \frac{P(h \mid D, \pi)\, P(h \mid \pi^*)/P(h \mid \pi)}{\sum_{h'} P(h' \mid D, \pi)\, P(h' \mid \pi^*)/P(h' \mid \pi)},$$
 
-A conclusion such as $P(H_4 \mid D, \pi) > 0.5$ is robust only if it holds over the plausible range of $p_{12}$; when it holds only for priors making $H_4$ at least as likely as $H_3$, the colocalization claim rests on the prior.
+with the convention $x / 0 = 0$, where $h'$ ranges over the five hypotheses.
 
-**Masking for multiple causal variants.** To relax the single-causal-variant assumption without a linkage-disequilibrium matrix aligned to study alleles, assume distinct causal variants of a trait are in linkage equilibrium: identify lead SNPs sequentially, at each step masking SNPs in LD with the leads already found. To colocalize a pair of lead SNPs, set the per-SNP Bayes factor to $1$ for every SNP-specific hypothesis involving a SNP in LD with any other lead SNP of that trait, then run the single-variant analysis.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above.
 
-- [Colocalization normalization identity](coloc-posterior-eq.md)
-- [Bayes factor of a colocalization configuration](coloc-bf.md)
+Wallace (2020), section "Sensitivity analysis": "In the expected case that an investigator does not have a strong prior belief in a single value for … we can use sensitivity analysis to consider whether conclusions are robust over a range of plausible values. Helpfully, it is not necessary to reanalyse the complete dataset multiple times." (symbol elided: $p_{12}$) and "Fig 5 shows an example where conclusions depend heavily on the relative prior belief in $H_3$ and $H_4$ and a conclusion of colocalisation by a decision rule of $P(H_4 \mid D, \pi) > 0.5$ is only valid if prior beliefs are that $H_4$ is at least as likely as $H_3$."
 
-## Expansion
-
-The identity is immediate: $P(H_i \mid D, \pi^*) \propto \mathrm{BF}_i P(H_i \mid \pi^*)$ and $\mathrm{BF}_i \propto P(H_i \mid D, \pi)/P(H_i \mid \pi)$. A full sensitivity analysis over a grid of $p_{12}$ values therefore costs one fit. Masking approximates stepwise conditioning when causal variants are independent; it multiplies the number of comparisons, but when causal variants are in LD with each other it often assigns posterior mass to $H_3$ when $H_4$ is true, so conditioning with an aligned LD matrix is preferred where available.
+Wallace (2020), section "Conditioning and masking to allow for multiple causal variants": "We also propose an alternative to conditioning which does not depend on allelic alignment and can be used with p-values alone: masking." and "Our proposed masking algorithm relaxes the assumption of a single causal variant by instead assuming that if multiple causal variants exist for any individual trait, they are in linkage equilibrium. It therefore first identifies lead SNPs, then successively masks all SNPs in LD with the top signals(s), testing for significant association in the remainder, and adding SNPs sequentially while residual association remains (Fig 6). When colocalising, each lead SNP is taken in turn, and any SNPs in LD with *any other* lead SNP are masked, by setting the per-SNP Bayes factor to 1 for any SNP-specific hypothesis relating to that SNP/trait pair."
 
 ## Sources
 
