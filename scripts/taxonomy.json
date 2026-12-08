@@ -25951,6 +25951,7 @@
   "WantedExt/Biology/PolarizedEpidemicTestingWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/PolyaAeppliFellerWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/PolynomialModelRecoveryWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Data selection for network reverse engineering"},
+  "WantedExt/Biology/PolyploidEmissionWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/PooledProportionWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/PopulationFokkerPlanckWanted": {"to": "Biology/mathematical-neuroscience", "title": "Fokker–Planck population density of integrate-and-fire neurons", "folder": "fokker-planck-population-density-of-integrate-and-fire-neurons"},
   "WantedExt/Biology/PopulationGenetics/Coalescent/AncientSizeChangeWanted": {"to": "Biology/coalescent-theory/site-frequency-spectrum", "title": "Site frequency spectrum under variable population size"},
