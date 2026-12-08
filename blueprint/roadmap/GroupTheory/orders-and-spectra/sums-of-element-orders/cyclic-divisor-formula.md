@@ -10,12 +10,14 @@ where the sum ranges over the positive divisors of $n$ and $\varphi$ is Euler's 
 
 Partition the elements of $C_n$ by their orders: for each divisor $d$ of $n$, exactly $\varphi(d)$ elements have order $d$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sum of element orders](sum-of-element-orders.md)
 - [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Elements of a given order in a finite cyclic group](../counts-of-elements-of-each-order/cyclic-order-count.md)
 - [Lagrange's theorem](../../group-basics/lagrange-theorem.md)
