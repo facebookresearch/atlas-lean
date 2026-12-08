@@ -16,7 +16,7 @@ Averaging over $N$ independent SNPs therefore gives relationship estimates whose
 
 (1) $E[w^2] = 1$ and independence give $\mathrm{Var}(w w') = E[w^2]E[w'^2] = 1$. (2) The fourth central moment of $\mathrm{Binomial}(2, p)$ is $2pq$, so $E[w^4] = 2pq/(2pq)^2 = 1/(2pq)$ and $\mathrm{Var}(w^2) = 1/(2pq) - 1$. (3) The numerator $x^2 - (1 + 2p)x + 2p^2$ takes the values $2p^2$, $-2pq$, $2q^2$ at $x = 0, 1, 2$, so $\tilde A_{jj} - 1$ takes the values $p/q$, $-1$, $q/p$ with probabilities $q^2$, $2pq$, $p^2$. Its mean is $pq - 2pq + pq = 0$ and its second moment is $p^2 + 2pq + q^2 = 1$.
 
-## Depends on
+Statement prerequisites:
 
 - [GCTA diagonal relationship estimator](../../quantitative-genetics/genomic-relationship-matrices/grm-diag.md)
 - [Genetic relationship matrix](grm.md)
