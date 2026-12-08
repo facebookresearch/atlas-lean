@@ -4,6 +4,7 @@ Face numbers and h-vectors of simplicial spheres and polytopes (Dehn–Sommervil
 
 - [Ordinary Ehrhart count](ordinary-ehrhart-count.md)
 - [Faces of convex polytopes](faces-of-convex-polytopes/README.md)
+- [Lift-and-project hierarchies, iterative rounding, and SDP paradigms](lift-and-project-and-rounding-paradigms/README.md)
 - [Face numbers of convex polytopes](face-numbers-of-convex-polytopes/README.md)
 - [Cyclic polytopes](cyclic-polytopes/README.md)
 - [Gale diagrams](gale-diagrams/README.md)
@@ -22,3 +23,4 @@ Face numbers and h-vectors of simplicial spheres and polytopes (Dehn–Sommervil
 - [Coboundary and Cosystolic Expansion](coboundary-and-cosystolic-expansion/README.md)
 - [Local Spectral High-Dimensional Expanders](local-spectral-high-dimensional-expanders/README.md)
 - [Convex and good-cover neural codes](convex-and-good-cover-neural-codes/README.md)
+- [Polyhedral combinatorics and linear programming](polyhedral-combinatorics-and-linear-programming/README.md)
