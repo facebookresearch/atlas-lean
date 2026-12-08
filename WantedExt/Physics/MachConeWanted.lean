@@ -21,6 +21,7 @@ namespace WantedExt.Physics
 /-- A point source moves at constant speed `v > 0` in a medium with wave speed `c > 0`.
 At time `-s`, for `s > 0`, its position is `(-v * s, 0, 0)`, so its wavefront at time zero
 is the Euclidean sphere `S s` with that centre and radius `c * s`.
+For a point `p = (x, y, z)`, write `ρ p = sqrt (y² + z²)` for its distance from the x-axis.
 
 If `c < v` and `0 < α < π / 2` with `sin α = c / v`, every wavefront lies in the closed
 solid cone `K = {p | p 0 ≤ 0 ∧ ρ p ≤ -p 0 * tan α}`. Each wavefront meets its boundary
@@ -34,7 +35,9 @@ exactly at the origin.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 Vol. I, New Millennium Edition (Basic Books, 2010), Sections 51-1 and 51-2,
-https://www.feynmanlectures.caltech.edu/I_51.html. -/
+https://www.feynmanlectures.caltech.edu/I_51.html. Figure 51–1 and Eq. (51.1) give the supersonic
+cone and its half-angle. The source does not prove the contact-circle coordinate formulas or the
+nesting and single-point intersection for `v ≤ c`. -/
 public theorem_wanted machCone_of_pointSource {c v : ℝ} (hc : 0 < c) (hv : 0 < v) :
     let centre : ℝ → EuclideanSpace ℝ (Fin 3) :=
       fun s => WithLp.toLp 2 ![-v * s, 0, 0]
