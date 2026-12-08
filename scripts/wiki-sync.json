@@ -48523,6 +48523,7 @@
 "Cslib.Logic.WSkS.Term": "34ccad3c6c7eea99",
 "Cslib.Logic.WSkS.Term.eval": "f5b615a96ac458fc",
 "Cslib.Logic.WSkS.WSkSDefinable": "3706180610452f7f",
+"Cslib.Logic.WellStructuredTransitionSystemsWanted.wellStructuredTransitionSystems_spec": "cf797f29fd067b42",
 "Cslib.LogicProgramming.DefiniteClause": "9abea02c62c602ea",
 "Cslib.LogicProgramming.DefiniteClause.groundInstance": "4ce20414f117aca3",
 "Cslib.LogicProgramming.DefiniteClause.toFormula": "624a3f2edeb7c062",
