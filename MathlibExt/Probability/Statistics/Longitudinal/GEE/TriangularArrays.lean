@@ -286,10 +286,12 @@ theorem lindeberg_of_bounded_cluster_growth (μ : Measure Ω) (U : ℕ → ℕ �
       _ ≤ ε * B n := hn.le
   simp [hzero]
 
-/-- **Triangular-array regime, CLT.** Rows of independent, mean-zero, measurable cluster scores
-with `|U n i| ≤ K · m n i`, normalized by the row standard deviation `Bₙ = √(rowVariance)`
-(not by `√n`). If the largest cluster is negligible, `K · Mₙ / Bₙ → 0`, then
-`∑_{i<n} U n i / Bₙ ⇒ N(0, 1)`. -/
+/-- **Triangular-array central limit theorem for cluster scores.** Let rows of cluster scores
+$U_{n,i}$, $i < n$, on a probability space be independent within rows, measurable, mean zero and
+bounded by $Km_{n,i}$ for some $K \ge 0$, with row variance $B_n^2$ eventually positive. If
+$KM_n/B_n \to 0$, where $M_n = \max_{i<n}m_{n,i}$ and
+$B_n = (\sum_{i<n}\mathbb{E}[U_{n,i}^2])^{1/2}$, then $\sum_{i<n}U_{n,i}/B_n$ converges in
+distribution to a standard normal variable. -/
 theorem triangular_cluster_clt {μ : Measure Ω} [IsProbabilityMeasure μ]
     (U : ℕ → ℕ → Ω → ℝ) (m : ℕ → ℕ → ℕ) {K : ℝ} (hK : 0 ≤ K)
     (hind : ∀ n, iIndepFun ((range n).restrict (U n)) μ)
@@ -426,9 +428,12 @@ theorem lindeberg_tendsto_zero_of_mem {μ : Measure Ω} [IsProbabilityMeasure μ
     _ < b / 2 + b / 2 := by rw [hε2]; linarith
     _ = b := add_halves b
 
-/-- **A dominant cluster breaks Lindeberg.** If some cluster `k n` holds at least a share
-`δ > 0` of the normalized row variance for infinitely many `n` (`limsup` share `> 0`), the
-Lindeberg condition fails. -/
+/-- **A dominant entry breaks the Lindeberg condition.** On a probability space, if a triangular
+array $X_{n,k}$ of measurable square-integrable variables has entries $k_n < n$ with
+$\mathbb{E}[X_{n,k_n}^2] \ge \delta > 0$ for infinitely many $n$, then the Lindeberg condition in
+the form $\sum_{k<n}\mathbb{E}[X_{n,k}^2\,\mathbf{1}\{|X_{n,k}| > \varepsilon\}] \to 0$ for every
+$\varepsilon > 0$ (the condition `LindebergConditionTriangular`, with no normalization by the row
+variance) fails. -/
 theorem not_lindeberg_of_dominant_cluster {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → ℕ → Ω → ℝ) (hmeas : ∀ n, ∀ k ∈ range n, Measurable (X n k))
     (hint2 : ∀ n, ∀ k ∈ range n, Integrable (fun ω => (X n k ω) ^ 2) μ)
@@ -476,7 +481,8 @@ theorem not_lindeberg_dominantSizes {μ : Measure Ω} [IsProbabilityMeasure μ]
 
 /-! ### Boundary case: no estimating-equation root -/
 
-/-- Logistic mean function `g(β) = e^β / (1 + e^β)`, with values in `(0, 1)`. -/
+/-- **Logistic mean function.** The logistic mean function is $g(\beta) = e^\beta/(1 + e^\beta)$,
+the logistic sigmoid. -/
 noncomputable def logisticMean (β : ℝ) : ℝ := Real.exp β / (1 + Real.exp β)
 
 lemma logisticMean_lt_one (β : ℝ) : logisticMean β < 1 :=

@@ -92,10 +92,12 @@ open scoped Nat
 
 /-! ### The full log mass function in `(θ, η)` -/
 
-/-- The full negative binomial log mass function of a count `y` under the log link, as a function
-of the shape `θ` and the linear predictor `η` (mean `μ = e^η`):
-`∑_{j<y} log (θ + j) - log y! + θ log θ + nbKernel θ y η`. For `θ > 0` it is
-`log NB(y; θ, e^η)` (`log_negBinomialReal_exp_eq_nbLogPmf`). -/
+/-- **Negative binomial log mass function in shape and linear predictor.** For a shape $\theta$, a
+count $y$ and a linear predictor $\eta$ (mean $\mu = e^\eta$), the negative binomial log mass
+function is $\sum_{j < y}\log(\theta + j) - \log y! + \theta\log\theta$ plus
+$y\eta - (y + \theta)\log(\theta + e^\eta)$. Here $\log$ is the real logarithm extended by
+$\log 0 = 0$ and $\log x = \log|x|$ for $x < 0$. See `log_negBinomialReal_exp_eq_nbLogPmf` (the
+negative binomial log mass function in shape and linear predictor). -/
 noncomputable def nbLogPmf (θ : ℝ) (y : ℕ) (η : ℝ) : ℝ :=
   ∑ j ∈ range y, log (θ + j) - log (y ! : ℝ) + θ * log θ + nbKernel θ y η
 
@@ -311,8 +313,11 @@ theorem hasSum_nbObsInfoRow {θ : ℝ} (hθ : 0 < θ) (x : κ → ℝ) (η : ℝ
   · simpa [nbObsInfoRow, nbFisherInfoRow, mul_comm] using
       hasSum_nbShapeObsInfo_mul_negBinomialReal hθ η
 
-/-- **The quadratic form of one observed-information row**: along the direction `(u, s)`,
-`w (x ⬝ᵥ u)² - 2 s c (x ⬝ᵥ u) + s² v`. -/
+/-- **Quadratic form of the negative binomial observed information.** For a shape $\theta$, a
+covariate row $x$, a count $y$, a linear predictor $\eta$ and a direction $(u, s)$, the
+observed-information matrix $J$ of one negative binomial regression observation (see `nbObsInfoRow`)
+satisfies $(u, s)^\top J\,(u, s) = w(x^\top u)^2 - 2sc\,(x^\top u) + s^2v$, with $w$, $c$ and $v$
+the observed weight, mixed term and observed shape information that define that matrix. -/
 theorem nbObsInfoRow_quadratic [Fintype κ] (θ : ℝ) (x : κ → ℝ) (y : ℕ) (η : ℝ) (u : κ → ℝ)
     (s : ℝ) :
     Sum.elim u (fun _ : Unit => s) ⬝ᵥ (nbObsInfoRow θ x y η *ᵥ Sum.elim u (fun _ : Unit => s)) =
@@ -331,9 +336,12 @@ theorem nbObsInfoRow_quadratic [Fintype κ] (θ : ℝ) (x : κ → ℝ) (y : ℕ
 
 variable [Fintype ι] [Fintype κ]
 
-/-- The joint negative binomial log-likelihood in `(β, θ)` with design `X`, fixed offset `o` and
-counts `y`: `∑ᵢ nbLogPmf θ yᵢ ((X β)ᵢ + oᵢ)`. For `θ > 0` it is `∑ᵢ log NB(yᵢ; θ, μᵢ)`
-(`log_negBinomialReal_exp_eq_nbLogPmf`), the shape included. -/
+/-- **Joint negative binomial regression log-likelihood.** For a design $X$, offset $o$ and counts
+$y$, the joint log-likelihood in $(\beta, \theta)$ is
+$\sum_i\big(c_i + y_i\eta_i - (y_i + \theta)\log(\theta + e^{\eta_i})\big)$ with $\eta = X\beta + o$
+and $c_i = \sum_{j < y_i}\log(\theta + j) - \log y_i! + \theta\log\theta$, each summand being the
+negative binomial log mass function in shape and linear predictor (see `nbLogPmf`) at $\theta$,
+$y_i$ and $\eta_i$. -/
 noncomputable def nbJointLogLik (X : Matrix ι κ ℝ) (o : ι → ℝ) (y : ι → ℕ) (p : (κ → ℝ) × ℝ) :
     ℝ :=
   ∑ i, nbLogPmf p.2 (y i) ((X *ᵥ p.1) i + o i)
@@ -343,8 +351,11 @@ noncomputable def nbJointShapeScore (X : Matrix ι κ ℝ) (o : ι → ℝ) (y :
     (p : (κ → ℝ) × ℝ) : ℝ :=
   ∑ i, nbShapeScore p.2 (y i) ((X *ᵥ p.1) i + o i)
 
-/-- The joint observed information `∑ᵢ nbObsInfoRow θ (X i) yᵢ ηᵢ` of the regression, i.e. minus
-the Hessian of `nbJointLogLik` (`hasDerivAt_nbJointScore_line`). -/
+/-- **Joint observed information of negative binomial regression.** For a shape $\theta$, design
+$X$, offset $o$, counts $y$ and coefficients $\beta$, the joint observed information is the sum over
+observations of the one-observation observed-information matrices (see `nbObsInfoRow`) at
+$\eta_i = (X\beta)_i + o_i$. See `hasDerivAt_nbJointScore_line` (the joint observed information is
+minus the Hessian). -/
 noncomputable def nbJointObsInfo (θ : ℝ) (X : Matrix ι κ ℝ) (o : ι → ℝ) (y : ι → ℕ)
     (β : κ → ℝ) : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ :=
   ∑ i, nbObsInfoRow θ (X i) (y i) ((X *ᵥ β) i + o i)
@@ -400,9 +411,13 @@ theorem hasFDerivAt_nbJointLogLik (X : Matrix ι κ ℝ) (o : ι → ℝ) (y : �
     exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
   · simp [nbJointShapeScore]
 
-/-- **The joint observed information is minus the Hessian.** For `θ > 0` and a direction
-`d = (u, s)`, the derivative at `t = 0` of `t ↦ ∇ℓ(p + t d) · d` (the joint score of
-`hasFDerivAt_nbJointLogLik` applied to `d`) is `-dᵀ J d` with `J = nbJointObsInfo θ X o y β`. -/
+/-- **The joint observed information is minus the Hessian.** For a design $X$, offset $o$ and counts
+$y$, let $\ell(\beta, \theta) = \sum_i\log\mathrm{NB}(y_i; \theta, e^{\eta_i})$ with
+$\eta = X\beta + o$ be the joint negative binomial log-likelihood. For $\theta > 0$ and a direction
+$d = (u, s)$, the derivative at $t = 0$ of $t \mapsto \nabla\ell((\beta, \theta) + td)\cdot d$ is
+$-d^\top Jd$, where $J = \sum_i J_i$ is the joint observed information (see `nbJointObsInfo`) and
+$J_i$ is the explicit one-observation block matrix at $\eta_i = (X\beta)_i + o_i$ (see
+`nbObsInfoRow`). -/
 theorem hasDerivAt_nbJointScore_line (X : Matrix ι κ ℝ) (o : ι → ℝ) (y : ι → ℕ)
     {p : (κ → ℝ) × ℝ} (hθ : 0 < p.2) (d : (κ → ℝ) × ℝ) :
     HasDerivAt (fun t : ℝ =>
