@@ -12,7 +12,7 @@ $$\mathbb E_{\rm hom,ijkl}=\frac1{|Y|}\int_{Y_w}\Big(\mathbb E_{ijkl}(x,y)+\big[
 
 and $\boldsymbol\sigma_{\rm hom}=\mathbb E_{\rm hom}\,\boldsymbol\varepsilon^{\rm el}(\nabla\mathbf u,\mathbf F_g^{-1})+K_{\rm hom}P_1$. The effective tensors depend on time through the growth tensor.
 
-**Macroscopic solution space.** $V$ is defined as the space $V_\delta$ of the [microscopic well-posedness page](well-posedness-of-the-microscopic-plant-tissue-growth-model.md) with $\Omega^\delta$ replaced by $\Omega$ (and no extension needed): $V=\{\mathbf u\in H^1(\Omega)^d:\mathbf u=0\text{ on }\Gamma_D\}$ for the clamped condition; $V=\{\mathbf u\in H^1(\Omega)^d:\mathbf u\cdot N=0\text{ on }\Gamma_D,\ \int_\Omega\Pi_{\mathcal G_\tau}(\mathbf u)\,dx=0,\ \int_\Omega\boldsymbol\rho_1\cdot(\nabla\mathbf u-\nabla\mathbf u^T)\boldsymbol\rho_2\,dx=0\}$ for the sliding condition; and $V=\{\mathbf u\in H^1(\Omega)^d:\int_\Omega\mathbf u\,dx=0,\ \int_\Omega(\partial_{x_j}u_i-\partial_{x_i}u_j)\,dx=0\text{ for }i\ne j\}$ if $\Gamma_D=\varnothing$. The uniqueness statement below refers to solutions in this normalized space.
+**Macroscopic solution space.** $V$ is defined as the space $V_\delta$ of the [microscopic well-posedness page](korn-inequality-for-cellwise-constant-growth.md) with $\Omega^\delta$ replaced by $\Omega$ (and no extension needed): $V=\{\mathbf u\in H^1(\Omega)^d:\mathbf u=0\text{ on }\Gamma_D\}$ for the clamped condition; $V=\{\mathbf u\in H^1(\Omega)^d:\mathbf u\cdot N=0\text{ on }\Gamma_D,\ \int_\Omega\Pi_{\mathcal G_\tau}(\mathbf u)\,dx=0,\ \int_\Omega\boldsymbol\rho_1\cdot(\nabla\mathbf u-\nabla\mathbf u^T)\boldsymbol\rho_2\,dx=0\}$ for the sliding condition; and $V=\{\mathbf u\in H^1(\Omega)^d:\int_\Omega\mathbf u\,dx=0,\ \int_\Omega(\partial_{x_j}u_i-\partial_{x_i}u_j)\,dx=0\text{ for }i\ne j\}$ if $\Gamma_D=\varnothing$. The uniqueness statement below refers to solutions in this normalized space.
 
 **Theorem.** Assume the hypotheses of the microscopic well-posedness theorem and, in addition, the $\delta$-uniform bound $\|\mathcal T^\delta(\nabla\mathbf u^\delta)\|_{L^\infty((0,T)\times\Omega;L^2(Y_w))}\le C$ on the periodically unfolded displacement gradients. Then, up to a subsequence, $\mathbf u^\delta\rightharpoonup\mathbf u$ weakly-$\ast$ in $L^\infty(0,T;V)$ and $\mathbf F_{g,\delta}\rightharpoonup\mathbf F_g$ weakly-$\ast$ in $L^\infty((0,T)\times\Omega)\cap W^{1,\infty}(0,T;L^q(\Omega))$, $q\in(1,\infty)$, where $(\mathbf u,\mathbf F_g)$ solves the macroscopic problem
 
@@ -34,7 +34,8 @@ This is Theorem 3.1 of the source (the source defines $V$ as $V_\delta$ with $\O
 
 ## Depends on
 
-- [Well-posedness of the microscopic morphoelastic model of plant tissue growth](well-posedness-of-the-microscopic-plant-tissue-growth-model.md)
+- [Korn inequality for cellwise-constant growth](korn-inequality-for-cellwise-constant-growth.md)
+- [Well-posedness of the microscopic growth model](well-posedness-of-the-microscopic-growth-model.md)
 
 ## Sources
 
