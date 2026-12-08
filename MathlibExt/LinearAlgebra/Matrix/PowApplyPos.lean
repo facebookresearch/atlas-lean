@@ -30,9 +30,7 @@ Mathlib's `Matrix.pow_apply_pos_iff_nonempty_path` states the corresponding fact
 
 Public helper: `Matrix.exists_pos_entry_compl_of_forall_exists_pow_pos`, which says that if every
 `(i, j)` entry is positive in some power, then every set of indices other than `∅` and the whole
-index type has a positive entry from one of its indices to an index outside it. It replaces the
-private lemma `outgoing` of `Domains/Biology/Ecology/IsothermalTheorem.lean`, whose proof it
-adapts.
+index type has a positive entry from one of its indices to an index outside it.
 -/
 
 @[expose] public section
@@ -86,8 +84,8 @@ theorem exists_pow_apply_pos_iff_reflTransGen {M : Matrix ι ι R} (hM : ∀ i j
 
 -- If every entry of a nonnegative matrix is positive in some power, every nonempty set of indices
 -- other than the whole index type has a positive entry from one of its indices to an index
--- outside it. Adapted from the private `outgoing` of `IsothermalTheorem`; the proof follows a
--- chain of positive entries from `exists_pow_apply_pos_iff_reflTransGen`.
+-- outside it. The proof follows a chain of positive entries from
+-- `exists_pow_apply_pos_iff_reflTransGen`.
 theorem exists_pos_entry_compl_of_forall_exists_pow_pos {M : Matrix ι ι R}
     (hM : ∀ i j, 0 ≤ M i j) (hirr : ∀ i j, ∃ n, 0 < (M ^ n) i j) {S : Finset ι}
     (hS : S.Nonempty) (hSU : S ≠ Finset.univ) : ∃ i ∈ S, ∃ j ∉ S, 0 < M i j := by

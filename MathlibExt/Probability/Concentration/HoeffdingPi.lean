@@ -137,8 +137,8 @@ Source: W. Hoeffding, "Probability inequalities for sums of bounded random varia
 Statist. Assoc. 58 (1963); numbering of the preprint, Institute of Statistics Mimeo Series No. 326,
 University of North Carolina at Chapel Hill (1962) (the version read), Theorem 2, inequality
 (2.10), which is stated there for the upper tail of a sum of independent random variables with
-values in bounded intervals; the form for the coordinates of a product measure and the two-sided
-bound are derived here. -/
+values in bounded intervals, together with the remark at (1.4) that the two-sided bound follows;
+the form for the coordinates of a product measure is derived here. -/
 theorem measure_pi_le_abs_sum_sub_integral_le {f : Ω → ℝ} (hf : Measurable f) {a b : ℝ}
     (hfab : ∀ y, f y ∈ Set.Icc a b) (s : Finset ι) {t : ℝ} (ht : 0 ≤ t) :
     (Measure.pi fun _ : ι => μ) {x | t ≤ |∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)|} ≤
