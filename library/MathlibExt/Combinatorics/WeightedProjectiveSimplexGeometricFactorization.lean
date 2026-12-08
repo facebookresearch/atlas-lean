@@ -141,8 +141,7 @@ public theorem hStar_geometric_factorization {d : ℕ} (r x : Fin d → ℕ)
     intro a ha
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp (Multiset.mem_coe.mp ha)
     exact hdiv _ (mem_expandSupport (Nat.ne_of_gt (hx i)))
-  have hqsum : q.sum = ∑ i, x i * r i := by
-    simpa only [List.map_id, id_eq] using sum_map_expandSupport r x id
+  have hqsum : q.sum = ∑ i, x i * r i := sum_expandSupport r x
   have hN : 1 + q.sum = L * ℓ := by
     change 1 + q.sum = L * ((1 + ∑ i, x i * r i) / L)
     rw [← hqsum, Nat.mul_div_cancel' hLN]

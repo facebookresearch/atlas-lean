@@ -190,6 +190,69 @@ private lemma card_inter_clique_indep_le_one {V : Type*} [DecidableEq V]
   have hbK : b ∈ (↑K : Set V) := Finset.mem_coe.mpr (Finset.mem_inter.mp hb).2
   exact hA haA hbA hab (hK haK hbK hab)
 
+/-- An injective map from an `ω`-set into `range ω` covers it. -/
+private lemma image_eq_range_of_injOn {V : Type*}
+    (f : V → ℕ) (K : Finset V) (ω : ℕ) (hKcard : K.card = ω)
+    (hb : ∀ v ∈ K, f v < ω) (hinj : Set.InjOn f (↑K : Set V)) :
+    K.image f = Finset.range ω := by
+  have himg : (K.image f).card = K.card := Finset.card_image_of_injOn hinj
+  have hsub : K.image f ⊆ Finset.range ω := by
+    intro n hn
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hn
+    exact Finset.mem_range.mpr (hb v hv)
+  have himg2 : (K.image f).card = (Finset.range ω).card := by
+    rw [himg, hKcard, Finset.card_range]
+  exact Finset.eq_of_subset_of_card_le hsub himg2.ge
+
+/-- A fiber over a hit value, under an injective map, is a singleton. -/
+private lemma filter_fiber_card_eq_one {V : Type*}
+    (f : V → ℕ) (K : Finset V) (c : ℕ) (hc : c ∈ K.image f)
+    (hinj : Set.InjOn f (↑K : Set V)) :
+    (K.filter (fun v => f v = c)).card = 1 := by
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hc
+  have hfib : K.filter (fun w => f w = f v) = {v} := by
+    ext w
+    simp only [Finset.mem_filter, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hwK, hfw⟩
+      exact hinj (Finset.mem_coe.mpr hwK) (Finset.mem_coe.mpr hv) hfw
+    · rintro rfl
+      exact ⟨hv, rfl⟩
+  rw [hfib, Finset.card_singleton]
+
+/-- An injective map from an `(ω - 1)`-set into `range ω`, missing `c`,
+covers the rest. -/
+private lemma image_eq_erase_range_of_injOn {V : Type*}
+    (f : V → ℕ) (Kp : Finset V) (ω c : ℕ) (hc : c < ω)
+    (hcard : Kp.card = ω - 1) (hb : ∀ v ∈ Kp, f v < ω)
+    (hinj : Set.InjOn f (↑Kp : Set V)) (hmiss : c ∉ Kp.image f) :
+    Kp.image f = (Finset.range ω).erase c := by
+  have himg : (Kp.image f).card = Kp.card := Finset.card_image_of_injOn hinj
+  have hsub : Kp.image f ⊆ (Finset.range ω).erase c := by
+    intro n hn
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hn
+    rw [Finset.mem_erase, Finset.mem_range]
+    refine ⟨?_, hb v hv⟩
+    intro heq
+    apply hmiss
+    rw [← heq]
+    exact Finset.mem_image_of_mem f hv
+  have hcardE : ((Finset.range ω).erase c).card = ω - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_range.mpr hc),
+      Finset.card_range]
+  have himg2 : (Kp.image f).card = ((Finset.range ω).erase c).card := by
+    rw [himg, hcard, hcardE]
+  exact Finset.eq_of_subset_of_card_le hsub himg2.ge
+
+/-- If `K ∩ B = Kp`, `f` is injective on `Kp` and `f` takes the value `c` on `Kp`, then
+exactly one vertex of `B` with `f`-value `c` lies in `K`. -/
+private lemma card_filter_inter_eq_one {V : Type*} [DecidableEq V] (f : V → ℕ)
+    (B K Kp : Finset V) (c : ℕ) (hKp : K ∩ B = Kp)
+    (hinj : Set.InjOn f (↑Kp : Set V)) (hc : c ∈ Kp.image f) :
+    (B.filter (fun v => f v = c) ∩ K).card = 1 := by
+  rw [Finset.filter_inter, Finset.inter_comm B K, hKp]
+  exact filter_fiber_card_eq_one f Kp c hc hinj
+
 /-- Step 2: a finite graph `G` satisfying (P) is perfect, by strong induction on the vertex set
 `u`, using Gasparian's rank argument. Part (a) is `step2a_aux`. Parts (b)–(d) build an incidence
 family of `α(G[u]) * ω(G[u]) + 1` independent sets: summing over the color classes, a maximum

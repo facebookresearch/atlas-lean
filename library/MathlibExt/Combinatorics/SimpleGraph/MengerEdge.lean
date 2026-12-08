@@ -45,26 +45,33 @@ private theorem path_meets_cut {V : Type*} [Fintype V] [DecidableEq V]
     ∃ e ∈ C, e ∈ p.val.edges :=
   p.val.exists_mem_edges_of_not_reachable_deleteEdges (s := (↑C : Set (Sym2 V))) hC.2
 
+/-- Pigeonhole for edge-disjoint paths: if each path of an edge-disjoint family of `l`
+`s-t` paths uses some edge of the finite set `S`, then `l ≤ S.card`. -/
+private theorem card_le_of_forall_exists_mem_edges {V : Type*} {G : SimpleGraph V}
+    {s t : V} {l : ℕ} (paths : Fin l → G.Path s t) (hdisj : IsEdgeDisjointSTPaths paths)
+    (S : Finset (Sym2 V)) (hS : ∀ i, ∃ e ∈ S, e ∈ (paths i).val.edges) :
+    l ≤ S.card := by
+  have key : ∀ i : Fin l, ∃ e : ↥S, (e : Sym2 V) ∈ (paths i).val.edges := by
+    intro i
+    obtain ⟨e, heS, hepath⟩ := hS i
+    exact ⟨⟨e, heS⟩, hepath⟩
+  choose f hf using key
+  have hinj : Function.Injective f := by
+    intro i j hij
+    by_contra hne
+    have hmem : ((f j : ↥S) : Sym2 V) ∈ (paths i).val.edges := hij ▸ hf i
+    exact (hdisj i j hne _ hmem) (hf j)
+  have hle := Fintype.card_le_of_injective f hinj
+  rwa [Fintype.card_fin, Fintype.card_coe] at hle
+
 /-- Weak duality, counting form: an edge-disjoint family of `l` paths injects into any
 `s-t` edge cut, so `l ≤ C.card`. -/
 private theorem weak_duality_aux {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {s t : V}
     {l : ℕ} (paths : Fin l → G.Path s t) (hdisj : IsEdgeDisjointSTPaths paths)
     (C : Finset (Sym2 V)) (hC : IsSTEdgeCut G s t C) :
-    l ≤ C.card := by
-  have key : ∀ i : Fin l, ∃ e : ↥C, (e : Sym2 V) ∈ (paths i).val.edges := by
-    intro i
-    obtain ⟨e, heC, hepath⟩ := path_meets_cut (paths i) C hC
-    exact ⟨⟨e, heC⟩, hepath⟩
-  choose f hf using key
-  have hinj : Function.Injective f := by
-    intro i j hij
-    by_contra hne
-    have hne' : i ≠ j := hne
-    have hmem : ((f j : ↥C) : Sym2 V) ∈ (paths i).val.edges := hij ▸ hf i
-    exact (hdisj i j hne' _ hmem) (hf j)
-  have hle := Fintype.card_le_of_injective f hinj
-  rwa [Fintype.card_fin, Fintype.card_coe] at hle
+    l ≤ C.card :=
+  card_le_of_forall_exists_mem_edges paths hdisj C fun i => path_meets_cut (paths i) C hC
 
 /-- The full edge set is an `s-t` edge cut when `s ≠ t`. -/
 private theorem univ_edge_cut {V : Type*} [Fintype V] [DecidableEq V]
@@ -115,18 +122,11 @@ private theorem card_le_edgeSet_card {V : Type*} {G : SimpleGraph V} [Fintype G.
     {s t : V} (hst : s ≠ t)
     {l : ℕ} (paths : Fin l → G.Path s t) (hdisj : IsEdgeDisjointSTPaths paths) :
     l ≤ Fintype.card G.edgeSet := by
-  have key : ∀ i : Fin l, ∃ e : G.edgeSet, (e : Sym2 V) ∈ (paths i).val.edges := by
-    intro i
-    obtain ⟨e, hepath⟩ := path_edges_nonempty hst (paths i)
-    exact ⟨⟨e, (paths i).val.edges_subset_edgeSet hepath⟩, hepath⟩
-  choose f hf using key
-  have hinj : Function.Injective f := by
-    intro i j hij
-    by_contra hne
-    have hmem : ((f j : G.edgeSet) : Sym2 V) ∈ (paths i).val.edges := hij ▸ hf i
-    exact (hdisj i j hne _ hmem) (hf j)
-  have hle := Fintype.card_le_of_injective f hinj
-  rwa [Fintype.card_fin] at hle
+  rw [← Set.toFinset_card]
+  apply card_le_of_forall_exists_mem_edges paths hdisj
+  intro i
+  obtain ⟨e, hepath⟩ := path_edges_nonempty hst (paths i)
+  exact ⟨e, Set.mem_toFinset.mpr ((paths i).val.edges_subset_edgeSet hepath), hepath⟩
 
 /-- There exists a maximum-size edge-disjoint family. -/
 private theorem exists_max_family {V : Type*} [Finite V]
@@ -586,24 +586,45 @@ private theorem path_balances {V : Type*} [DecidableEq V] {G : SimpleGraph V} :
       Finset.card_filter, Finset.sum_insert hnew, eq_comm (a := x)] at ih ⊢
     omega
 
+/-- If `u` is reachable from `s` by steps along darts satisfying `P`, then some walk
+from `s` to `u` uses only darts satisfying `P`. -/
+private theorem walk_of_reachable_darts {V : Type*} {G : SimpleGraph V} {s : V}
+    (P : G.Dart → Prop) {u : V}
+    (h : Relation.ReflTransGen
+      (fun a b => ∃ d : G.Dart, P d ∧ d.fst = a ∧ d.snd = b) s u) :
+    ∃ w : G.Walk s u, ∀ d ∈ w.darts, P d := by
+  induction h with
+  | refl =>
+    exact ⟨SimpleGraph.Walk.nil, by simp⟩
+  | @tail b c _ hres ih =>
+    obtain ⟨w, hw⟩ := ih
+    obtain ⟨d, hdP, hfst, hsnd⟩ := hres
+    have hadj : G.Adj b c := by
+      rw [← hfst, ← hsnd]
+      exact d.adj
+    refine ⟨w.append hadj.toWalk, ?_⟩
+    intro e he
+    rw [SimpleGraph.Walk.darts_append, SimpleGraph.Adj.darts_toWalk] at he
+    simp only [List.mem_append, List.mem_singleton] at he
+    rcases he with he | rfl
+    · exact hw e he
+    · have hprod : d.toProd = (b, c) := by
+        have heta : d.toProd = (d.fst, d.snd) := rfl
+        rw [heta, hfst, hsnd]
+      have hdeq : (⟨(b, c), hadj⟩ : G.Dart) = d :=
+        SimpleGraph.Dart.ext _ _ hprod.symm
+      rw [hdeq]
+      exact hdP
+
 /-- A residual-reachable vertex yields a residual walk (all darts unused forward). -/
 private theorem walk_of_resid_reachable {V : Type*} {G : SimpleGraph V} {s t : V}
     {k : ℕ} {paths : Fin k → G.Path s t} {u : V}
     (h : Relation.ReflTransGen (ResidualRel paths) s u) :
     ∃ w : G.Walk s u, ∀ d ∈ w.darts, d.toProd ∉ UsedPairs paths := by
-  induction h with
-  | refl =>
-    exact ⟨SimpleGraph.Walk.nil, by simp⟩
-  | @tail b _ _ hres ih =>
-    obtain ⟨w, hw⟩ := ih
-    obtain ⟨hab, hunused⟩ := hres
-    refine ⟨w.append hab.toWalk, ?_⟩
-    intro d hd
-    rw [SimpleGraph.Walk.darts_append, SimpleGraph.Adj.darts_toWalk] at hd
-    simp only [List.mem_append, List.mem_singleton] at hd
-    rcases hd with hdOld | rfl
-    · exact hw d hdOld
-    · simpa using hunused
+  apply walk_of_reachable_darts (fun d => d.toProd ∉ UsedPairs paths)
+  refine Relation.ReflTransGen.mono ?_ s u h
+  intro a b ⟨hab, hunused⟩
+  exact ⟨⟨(a, b), hab⟩, hunused, rfl, rfl⟩
 
 /-- A residual-reachable `t` yields a residual `s-t` path. -/
 private theorem path_of_resid_reachable {V : Type*} {G : SimpleGraph V} {s t : V}
@@ -773,29 +794,8 @@ private theorem walk_of_dart_reachable {V : Type*} {G : SimpleGraph V} {s : V}
     (D : Finset G.Dart) {u : V}
     (h : Relation.ReflTransGen
       (fun a b => ∃ d ∈ D, d.fst = a ∧ d.snd = b) s u) :
-    ∃ w : G.Walk s u, ∀ d ∈ w.darts, d ∈ D := by
-  induction h with
-  | refl =>
-    exact ⟨SimpleGraph.Walk.nil, by simp⟩
-  | @tail b c _ hres ih =>
-    obtain ⟨w, hw⟩ := ih
-    obtain ⟨d, hdD, hfst, hsnd⟩ := hres
-    have hadj : G.Adj b c := by
-      rw [← hfst, ← hsnd]
-      exact d.adj
-    refine ⟨w.append hadj.toWalk, ?_⟩
-    intro e he
-    rw [SimpleGraph.Walk.darts_append, SimpleGraph.Adj.darts_toWalk] at he
-    simp only [List.mem_append, List.mem_singleton] at he
-    rcases he with he | rfl
-    · exact hw e he
-    · have hprod : d.toProd = (b, c) := by
-        have heta : d.toProd = (d.fst, d.snd) := rfl
-        rw [heta, hfst, hsnd]
-      have hdeq : (⟨(b, c), hadj⟩ : G.Dart) = d :=
-        SimpleGraph.Dart.ext _ _ hprod.symm
-      rw [hdeq]
-      exact hdD
+    ∃ w : G.Walk s u, ∀ d ∈ w.darts, d ∈ D :=
+  walk_of_reachable_darts (· ∈ D) h
 
 /-- Positive balances always yield an `s-t` walk through `D`-darts. -/
 private theorem exists_walk_of_balances {V : Type*} [DecidableEq V] [Finite V]
