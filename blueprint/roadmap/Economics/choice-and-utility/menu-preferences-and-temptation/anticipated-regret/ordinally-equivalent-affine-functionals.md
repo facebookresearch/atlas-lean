@@ -1,4 +1,4 @@
-# Ordinally equivalent affine functionals are positive affine transforms
+# An affine functional that weakly respects another's order is a nonnegative affine transform of it
 
 Let $X$ be a nonempty convex subset of a real vector space, and let $u_1, u_2 : X \to \mathbb R$ be affine: $u_k(\lambda x + (1-\lambda) y) = \lambda u_k(x) + (1-\lambda) u_k(y)$ for $x, y \in X$ and $\lambda \in [0,1]$.
 
