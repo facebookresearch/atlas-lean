@@ -4,4 +4,4 @@ Let $A$ and $B$ be finite alphabets, possibly empty, and let $h, g : A^* \to B^*
 
 ## Sources
 
-- V. Halava and T. Harju, "Undecidability of infinite Post correspondence problem for instances of size 9", *RAIRO – Theoretical Informatics and Applications* 40(4):551–557, 2006, doi:10.1051/ita:2006039: Section 1 (instances, size, comparable words, infinite solutions, ultimately periodic words). Read in the open-access copy https://www.numdam.org/item/10.1051/ita:2006039.pdf (the published version).
+- V. Halava and T. Harju, "Undecidability of infinite Post correspondence problem for instances of size 9", *RAIRO – Theoretical Informatics and Applications* 40(4):551–557, 2006, doi:10.1051/ita:2006039: Section 1 (instances, comparable words, infinite solutions). Read in the open-access copy https://www.numdam.org/item/10.1051/ita:2006039.pdf (the published version).
