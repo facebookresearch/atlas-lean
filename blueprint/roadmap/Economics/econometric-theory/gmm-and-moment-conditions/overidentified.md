@@ -1,3 +1,3 @@
-# Overidentified
+# Overidentified model
 
-The model is overidentified when `m > k`.
+The model is overidentified when $m>k$.

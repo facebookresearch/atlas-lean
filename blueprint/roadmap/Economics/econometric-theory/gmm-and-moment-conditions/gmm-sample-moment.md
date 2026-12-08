@@ -1,3 +1,4 @@
-# Gmm Sample Moment
+# GMM sample moment
 
-The sample moment vector `ḡₙ(θ) = (1/n) ∑ᵢ g(Wᵢ, θ)`.
+The sample moment vector
+$\bar g_n(\theta)=\frac{1}{n}\sum_i g(W_i,\theta)$.
