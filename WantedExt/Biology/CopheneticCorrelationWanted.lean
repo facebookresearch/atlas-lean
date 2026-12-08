@@ -22,29 +22,34 @@ open Cslib.Bioinformatics.Phylogenetics.Splits
 
 local notation "SBS96" => Fin 6 × Fin 4 × Fin 4
 
-/-- Connectivity in one run, using its fixed choice of an exposure maximizer. -/
+/-- **Connectivity matrix of one NMF run.** Connectivity in one run, using its fixed choice of an
+exposure maximizer. -/
 def connectivity {samples k : ℕ} (a : Fin samples → Fin k)
     (m m' : Fin samples) : ℝ :=
   if a m = a m' then 1 else 0
 
-/-- The mean connectivity over the runs; the statement requires `runs > 0`. -/
+/-- **Consensus matrix of NMF runs.** The mean connectivity over the runs; the statement requires
+`runs > 0`. -/
 noncomputable def consensus {samples runs k : ℕ}
     (a : Fin runs → Fin samples → Fin k) (m m' : Fin samples) : ℝ :=
   (∑ r, connectivity (a r) m m') / (runs : ℝ)
 
-/-- Each unordered pair of distinct samples occurs once, in increasing order. -/
+/-- **Unordered pairs of distinct samples.** Each unordered pair of distinct samples occurs once,
+in increasing order. -/
 def samplePairs (samples : ℕ) : Finset (Fin samples × Fin samples) :=
   (Finset.univ : Finset (Fin samples)).offDiag.filter fun p => p.1 < p.2
 
-/-- Two strictly upper-triangular values differ. Empty and singleton vectors fail this test. -/
+/-- **Nonconstant pairwise values.** Two strictly upper-triangular values differ. Empty and
+singleton vectors fail this test. -/
 def NonconstantPairs {samples : ℕ} (x : Fin samples → Fin samples → ℝ) : Prop :=
   ∃ p ∈ samplePairs samples, ∃ q ∈ samplePairs samples, x p.1 p.2 ≠ x q.1 q.2
 
-/-- The mean over strictly upper-triangular sample pairs. -/
+/-- **Mean over sample pairs.** The mean over strictly upper-triangular sample pairs. -/
 noncomputable def pairMean {samples : ℕ} (x : Fin samples → Fin samples → ℝ) : ℝ :=
   (∑ p ∈ samplePairs samples, x p.1 p.2) / ((samplePairs samples).card : ℝ)
 
-/-- Pearson correlation of the two pair vectors, undefined if either vector is constant. -/
+/-- **Pearson correlation over sample pairs.** Pearson correlation of the two pair vectors,
+undefined if either vector is constant. -/
 noncomputable def pairCorrelation {samples : ℕ}
     (x y : Fin samples → Fin samples → ℝ) : Option ℝ := by
   classical
@@ -55,14 +60,16 @@ noncomputable def pairCorrelation {samples : ℕ}
         Real.sqrt (∑ p ∈ samplePairs samples, (y p.1 p.2 - pairMean y) ^ 2)))
     else none
 
-/-- Average Frobenius error: average the square roots of the squared NMF objectives. -/
+/-- **Average Frobenius error of NMF runs.** Average Frobenius error: average the square roots of
+the squared NMF objectives. -/
 noncomputable def averageError {samples runs k : ℕ} (A : Matrix SBS96 (Fin samples) ℕ)
     (W : Fin runs → Matrix SBS96 (Fin k) ℝ)
     (H : Fin runs → Matrix (Fin k) (Fin samples) ℝ) : ℝ :=
   (∑ r, Real.sqrt (Cslib.MachineLearning.NMF.objective
     (A.map (fun n => (n : ℝ))) (W r) (H r))) / (runs : ℝ)
 
-/-- Rank `k.val + 1` is retained when every step from rank two through it has a defined,
+/-- **Retained ranks for signature selection.** Rank `k.val + 1` is retained when every step from
+rank two through it has a defined,
 high correlation and a steep error decrease from the preceding rank. The predicates `high`
 and `steep` supply the qualitative criteria; requiring a consecutive prefix is a
 formalization choice. Rank one cannot be retained because its correlation is undefined. -/
