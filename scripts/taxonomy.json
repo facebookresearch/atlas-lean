@@ -30263,6 +30263,7 @@
   "WantedExt/SetTheory/DushnikMillerWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Partition relations for infinite cardinals"},
   "WantedExt/SetTheory/InfinitaryCombinatorics/FiniteDeltaSystemWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Delta systems"},
   "WantedExt/SetTheory/NoHomogeneousSetOfSuccessorWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Partition relations for infinite cardinals"},
+  "WantedExt/SetTheory/SmallDeltaSystemWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Delta systems"},
   "WantedExt/SetTheory/SupercompactWanted": {"to": "SetTheory/large-cardinals", "title": "Supercompactness"},
   "WantedExt/SetTheory/ZFCWanted": {"to": "SetTheory/axiomatic-set-theory", "title": "Zermelo–Fraenkel axioms"},
   "WantedExt/StatisticalMechanics/CanonicalEnergyHistogramWanted": {"to": "StatisticalMechanics/spin-models", "title": "Canonical probabilities from an energy histogram"},
