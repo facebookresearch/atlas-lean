@@ -14,10 +14,11 @@ import Mathlib.Topology.MetricSpace.Pseudo.Defs
 /-!
 # Tests for bistable convergence to the risk-seeking equilibrium
 
-On the concrete non-degenerate instance `β̄ = 1`, `δ = 1 / 4`, `τ_x = 1`, `k_p = 2`,
-`k_x = 0`, `u_0 = 0` (second threshold `β̄* = 1 / 2`), the bistability theorem applies and
-yields eventual `ε`-closeness to `OEE⁺`; a root exists on each side of the indifferent
-axis.
+For the concrete boundary instance `β̄ = 1`, `δ = 1 / 4`, `τ_x = 1`, `k_p = 2`,
+`k_x = 0`, `u_0 = 0` (second threshold `β̄* = 1 / 2`), convergence and eventual
+`ε`-closeness to `OEE⁺` are derived assuming the opinionated roots are exactly two
+ordered values. Separate tests establish a root on each side of the indifferent
+axis; they do not establish the exact-two-roots assumption.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.OpinionDrivenSISTendstoOeeOfPos
@@ -36,7 +37,7 @@ private theorem testParams_betaStar : testParams.betaStar = 1 / 2 := by
   simp only [testParams, Params.betaStar]
   norm_num
 
-/-- The bistability theorem on the concrete instance. -/
+/-- Conditional convergence on the concrete instance, assuming exactly two ordered roots. -/
 theorem tendsto_oee_concrete {xm xp : ℝ} (hle : xm ≤ xp)
     (hroots : testParams.opinionatedRoots = {xm, xp}) {z : ℝ → Fin 2 → ℝ}
     (hz : IsForwardSolution testParams.field z) (hp0 : z 0 0 ∈ Ioo 0 1)
@@ -50,7 +51,7 @@ theorem tendsto_oee_concrete {xm xp : ℝ} (hle : xm ≤ xp)
   · rw [testParams_betaStar]
     norm_num
 
-/-- Corollary: eventual `ε`-closeness to `OEE⁺` on the concrete instance. -/
+/-- Conditional eventual `ε`-closeness to `OEE⁺`, assuming exactly two ordered roots. -/
 theorem eventually_close_concrete {xm xp : ℝ} (hle : xm ≤ xp)
     (hroots : testParams.opinionatedRoots = {xm, xp}) {z : ℝ → Fin 2 → ℝ}
     (hz : IsForwardSolution testParams.field z) (hp0 : z 0 0 ∈ Ioo 0 1)
