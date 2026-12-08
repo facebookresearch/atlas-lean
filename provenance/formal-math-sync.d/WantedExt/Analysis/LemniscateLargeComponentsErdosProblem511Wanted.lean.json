@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/LemniscateLargeComponentsErdosProblem511Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "88c86fe26c641ebb5d67327b141179789abd96051f77769f0e15db079d17e973", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "757587919683cd2c2a00ac17b42e21cf0225bae6b30a985c7a4a9a2499044de7"}
+  ]
+}
