@@ -194048,6 +194048,7 @@
 "WantedExt.Probability.FellerGenealogy.reconstructed_cut_law": "c51f84254ffe1657",
 "WantedExt.Probability.FunctionalANOVA.functionalANOVA": "11e880c0de89a074",
 "WantedExt.Probability.GeneralizedExtremeValue.generalizedExtremeValueDistribution": "135f19125c204016",
+"WantedExt.Probability.LittlesLawSamplePathWanted.littles_law_sample_path": "4116fd6cad361619",
 "WantedExt.Probability.MultivariateLevyKhintchine.isInfinitelyDivisible_iff_levyKhintchine": "6c399a5868562775",
 "WantedExt.Probability.NoiselessGaussianDensity.noiselessGaussianModels": "1d903ff2524f0aac",
 "WantedExt.Probability.QueueingTransformMomentsWanted.queueing_transform_moment_limits": "560499beb1b9d977",

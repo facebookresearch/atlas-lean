@@ -21,7 +21,9 @@ exists and $l = \lambda w$.
 The statement is about a single sample path: no stationarity, independence or distributional
 assumption is made, and customers may depart in any order.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Area under the number-in-system path](area-under-number-in-system.md): the area $\int_0^t L$
   lies between the sojourn times of the customers who have left by time $t$ and those of all
