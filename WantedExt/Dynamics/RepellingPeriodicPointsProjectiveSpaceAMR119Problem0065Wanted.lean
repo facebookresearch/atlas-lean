@@ -33,7 +33,7 @@ namespace MathlibExt.Dynamics.RepellingPeriodicPointsProjectiveSpaceAMR119Proble
 /-!
 Source: G. Buzzard, J. E. Fornæss, E. A. Gavosto, S. G. Krantz (eds.), The Several Complex Variables
 Problem List, arXiv:math/9509202 (1995), Problem 68. UnsolvedMath record UM-00800269
-(`AMR-119-0065`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-119-0065`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A holomorphic self-map of `ℙᵏ` of degree `d` is given by a homogeneous lift `P` of degree `d`
 without common zeros other than `0`; `[x]` is periodic when `Pⁿ(x) = c x` with `c ≠ 0`, and it is
