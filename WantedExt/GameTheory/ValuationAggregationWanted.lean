@@ -61,7 +61,9 @@ abbrev Agenda (Atom : Type u) := {Y : Set (Formula Atom) // Y.Nonempty}
 def atomicAgenda {Atom : Type u} (Y : Agenda Atom) : Set Atom :=
   {p | Formula.atom p ∈ Y.val}
 
-/-- The agenda and aggregation predicates specified by the valuation model. -/
+/-- A record of seven propositions, labelled atomic closure of the agenda, independence of
+irrelevant alternatives, responsiveness, anonymity, systematicity, weak responsiveness and
+dictatorship; the record itself imposes no condition on them. -/
 structure AggregationPredicates where
   atomicallyClosed : Prop
   independent : Prop

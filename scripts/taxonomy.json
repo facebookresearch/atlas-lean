@@ -27823,7 +27823,7 @@
   "WantedExt/GameTheory/ThieleMethodsWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion", "folder": "proportional-representation-and-distortion"},
   "WantedExt/GameTheory/UncoveredSetWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "WantedExt/GameTheory/UtilityGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
-  "WantedExt/GameTheory/ValuationAggregationWanted": {"to": "GameTheory/social-choice", "title": "Aggregation theorems: Condorcet winners, impartiality and binary evaluations"},
+  "WantedExt/GameTheory/ValuationAggregationWanted": {"to": "GameTheory/social-choice", "title": "Aggregation theorems: Condorcet winners, impartiality and binary evaluations", "folder": "aggregation-theorems"},
   "WantedExt/GameTheory/WeightedEnvyFreenessWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/Geometry/AmbidextrousSofaWanted": {"to": "Geometry/discrete-geometry", "title": "Moving sofa problem"},
   "WantedExt/Geometry/ApollonianCirclePackingWanted": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Apollonian circle packings"},
