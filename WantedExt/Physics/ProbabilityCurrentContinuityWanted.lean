@@ -21,18 +21,30 @@ namespace WantedExt.Physics
 
 namespace ProbabilityCurrentContinuity
 
-/-- The time partial derivative, with the spatial coordinate fixed. -/
+/-- **Time derivative at fixed position.**
+At $(t,x)$ this is the derivative of $s\mapsto f(s,x)$ at $s=t$, or zero if that derivative
+does not exist. -/
 public noncomputable def timePartial {d : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (f : ℝ × (Fin d → ℝ) → E) (p : ℝ × (Fin d → ℝ)) : E :=
   deriv (fun t => f (t, p.2)) p.1
 
-/-- The spatial partial derivative in coordinate `j`, with time fixed. -/
+/-- **Spatial derivative along a coordinate axis at fixed time.**
+For the $j$th unit vector $e_j$, this is the derivative of $s\mapsto f(t,x+s e_j)$ at
+$s=0$, or zero if that derivative does not exist. -/
 public noncomputable def spatialPartial {d : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (f : ℝ × (Fin d → ℝ) → E) (j : Fin d)
     (p : ℝ × (Fin d → ℝ)) : E :=
   lineDeriv ℝ (fun x => f (p.1, x)) p.2 (Pi.single j 1)
 
-/-- The expansion of the minimally coupled kinetic operator `(-iℏ∇ - qA)²`. -/
+/-- **Expanded square of the minimally coupled momentum.**
+For a real vector potential $A$ and complex field $\psi$, its value is
+
+$$
+-\hbar^2\sum_j\partial_j^2\psi+i\hbar q\sum_j\partial_j(A_j\psi)
++i\hbar q\sum_j A_j\partial_j\psi+q^2(\sum_j A_j^2)\psi.
+$$
+
+All terms are evaluated at the same point; a coordinate derivative is zero when undefined. -/
 public noncomputable def kineticOperator {d : ℕ} (ℏ q : ℝ)
     (A : ℝ × (Fin d → ℝ) → Fin d → ℝ) (ψ : ℝ × (Fin d → ℝ) → ℂ)
     (p : ℝ × (Fin d → ℝ)) : ℂ :=
@@ -42,12 +54,16 @@ public noncomputable def kineticOperator {d : ℕ} (ℏ q : ℝ)
     Complex.I * ((ℏ * q : ℝ) : ℂ) * (∑ j, (A p j : ℂ) * spatialPartial ψ j p) +
     ((q ^ 2 * (∑ j, A p j ^ 2) : ℝ) : ℂ) * ψ p
 
-/-- The probability density `|ψ|²`. -/
+/-- **Probability density of a wavefunction.**
+At $(t,x)$ the density is $\rho(t,x)=|\psi(t,x)|^2$. -/
 public noncomputable def density {d : ℕ} (ψ : ℝ × (Fin d → ℝ) → ℂ)
     (p : ℝ × (Fin d → ℝ)) : ℝ :=
   Complex.normSq (ψ p)
 
-/-- The probability current computed from the kinetic momentum `-iℏ∇ - qA`. -/
+/-- **Probability current in kinetic-momentum form.**
+The $j$th component at $(t,x)$ is
+$J_j=m^{-1}\operatorname{Re}(\overline\psi\,[-i\hbar\partial_j\psi-qA_j\psi])$,
+with all fields evaluated at $(t,x)$. The value at $m=0$ is zero. -/
 public noncomputable def current {d : ℕ} (m ℏ q : ℝ)
     (A : ℝ × (Fin d → ℝ) → Fin d → ℝ) (ψ : ℝ × (Fin d → ℝ) → ℂ)
     (p : ℝ × (Fin d → ℝ)) (j : Fin d) : ℝ :=
@@ -58,27 +74,25 @@ end ProbabilityCurrentContinuity
 
 open ProbabilityCurrentContinuity
 
-/-- On an open spatial domain in `ℝᵈ` and an open time interval, a solution of the minimally
-coupled Schrödinger equation with positive mass and Planck parameter has probability density
-`ρ = |ψ|²` and current `J = Re (conj ψ * (-iℏ∇ - qA) ψ) / m`. The current also equals
-`(ℏ / m) Im (conj ψ * ∇ψ) - (q / m) A |ψ|²`. Its divergence and the time derivative of the
-density exist, are continuous, and sum to zero throughout the domain.
-
-Space is represented by its Cartesian coordinates `Fin d → ℝ`. The fields are ambient
-functions whose regularity and equation are required only on `I × U`; values outside this
-open domain do not affect the statement. Spatial partials use coordinate line derivatives.
-The hypotheses require exactly the time derivative, first spatial derivatives, and all second
-spatial derivatives of `ψ`, with continuity on the domain, and first spatial derivatives of
-the real vector potential. No second time or mixed time-space derivatives are required.
+/-- **Local conservation of probability for a charged Schrödinger field.**
+Let $I$ be an open time interval and $U\subseteq\mathbb R^3$ open, and let
+$m,\hbar>0$ and $q\in\mathbb R$. On $I\times U$ the real scalar potential $\varphi$ and
+real vector potential $A$ are continuous, and all first spatial partials of $A$ are continuous.
+The complex field $\psi$ has continuous first time, first spatial and second spatial partials.
+Suppose $i\hbar\partial_t\psi=(2m)^{-1}D\cdot D\psi+q\varphi\psi$, where
+$D=-i\hbar\nabla-qA$. With $\rho=|\psi|^2$ and the current
+$J=m^{-1}\operatorname{Re}(\overline\psi D\psi)$, $\partial_t\rho+\nabla\cdot J=0$ on $I\times U$.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
-Volume III, New Millennium Edition, California Institute of Technology online edition,
-Sections 21-1, 21-2 and 21-3. -/
-public theorem_wanted probability_current_continuity (d : ℕ) (hd : 1 ≤ d)
-    (U : Set (Fin d → ℝ)) (hU : IsOpen U) (I : Set ℝ) (hI : IsOpen I)
+Vol. III, New Millennium Edition, §§21-1–21-3, equations (21.3), (21.7), (21.11)–(21.12);
+§21-2: "Equation (21.11) shows that the probability is conserved locally." This statement
+assumes in addition the continuity and differentiability hypotheses on $\varphi$, $A$ and
+$\psi$ stated above, which the source leaves implicit. -/
+public theorem_wanted probability_current_continuity
+    (U : Set (Fin 3 → ℝ)) (hU : IsOpen U) (I : Set ℝ) (hI : IsOpen I)
     (hInterval : I.OrdConnected) (m ℏ q : ℝ) (hm : 0 < m) (hℏ : 0 < ℏ)
-    (φ : ℝ × (Fin d → ℝ) → ℝ) (A : ℝ × (Fin d → ℝ) → Fin d → ℝ)
-    (ψ : ℝ × (Fin d → ℝ) → ℂ)
+    (φ : ℝ × (Fin 3 → ℝ) → ℝ) (A : ℝ × (Fin 3 → ℝ) → Fin 3 → ℝ)
+    (ψ : ℝ × (Fin 3 → ℝ) → ℂ)
     (hφ : ContinuousOn φ (I ×ˢ U)) (hA : ContinuousOn A (I ×ˢ U))
     (hASpace : ∀ j p, p ∈ I ×ˢ U →
       HasLineDerivAt ℝ (fun x => A (p.1, x)) (spatialPartial A j p) p.2 (Pi.single j 1))
@@ -100,15 +114,6 @@ public theorem_wanted probability_current_continuity (d : ℕ) (hd : 1 ≤ d)
     let ρ := density ψ
     let J := current m ℏ q A ψ
     let divJ := fun p => ∑ j, spatialPartial (fun r => J r j) j p
-    (∀ p ∈ I ×ˢ U, ∀ j,
-      J p j = ℏ / m * (starRingEnd ℂ (ψ p) * spatialPartial ψ j p).im -
-        q / m * A p j * ρ p) ∧
-    (∀ p ∈ I ×ˢ U, HasDerivAt (fun t => ρ (t, p.2)) (timePartial ρ p) p.1) ∧
-    ContinuousOn (timePartial ρ) (I ×ˢ U) ∧
-    (∀ p ∈ I ×ˢ U, ∀ j,
-      HasLineDerivAt ℝ (fun x => J (p.1, x) j)
-        (spatialPartial (fun r => J r j) j p) p.2 (Pi.single j 1)) ∧
-    ContinuousOn divJ (I ×ˢ U) ∧
     ∀ p ∈ I ×ˢ U, timePartial ρ p + divJ p = 0
 
 end WantedExt.Physics

@@ -1,3 +1,3 @@
-# Density
+# Probability density of a wavefunction
 
-The probability density `|ψ|²`.
+At $(t,x)$ the density is $\rho(t,x)=|\psi(t,x)|^2$.
