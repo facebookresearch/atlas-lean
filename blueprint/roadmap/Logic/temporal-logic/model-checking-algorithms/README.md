@@ -22,4 +22,6 @@
 - [Exists Globally Fin](exists-globally-fin.md)
 - [Sat Exists Globally](sat-exists-globally.md)
 - [Realizable fairness preserves linear-time safety](fair-ltl/README.md)
+- [Fairness Constraint](fairness-constraint.md)
+- [Fair Path Semantics](fair-path-semantics.md)
 - [Partial-order reduction and stutter equivalence](partial-order-reduction-and-stutter-equivalence/README.md)
