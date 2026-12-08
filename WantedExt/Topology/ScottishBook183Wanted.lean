@@ -39,10 +39,11 @@ def ScottishBookProblem183Claim : Prop :=
       ∃ L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ), ∀ x, φ (g • x) = L (φ x)
 
 /--
-**Bogolyubov's Problem 183 has a negative answer.** Bogolyubov's linearization claim is false:
-there are $n \in \mathbb{N}$ and a compact, connected, locally connected topological group $G$
-acting continuously on $\mathbb{R}^n$ such that for no homeomorphism $\varphi$ of $\mathbb{R}^n$
-is every map $\varphi \circ g \circ \varphi^{-1}$, for $g \in G$, linear.
+**Negation of Bogolyubov's Problem 183, as a statement to prove.**
+The statement that it is not the case that for every $n \in \mathbb{N}$ and every compact,
+connected, locally connected topological group $G$ acting continuously on $\mathbb{R}^n$ there is a
+homeomorphism $\varphi$ of $\mathbb{R}^n$ such that every map $\varphi \circ g \circ \varphi^{-1}$,
+for $g \in G$, is linear.
 
 Source: N. N. Bogolyubov,
 Problem 183 of the Scottish Book; see the commentary in R. D. Mauldin
