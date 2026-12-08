@@ -132583,6 +132583,7 @@
 "MathlibExt.Topology.Sheaves.subsingleton_sheafH_one_of_gammaSurjective": "57e545456fc90e2a",
 "MathlibExt.Topology.Sheaves.subsingleton_sheafH_one_of_isFlasque": "51584cd9d8fb6524",
 "MathlibExt.Topology.Sheaves.subsingleton_sheafH_succ_of_isFlasque": "553c6822b9d07a13",
+"MathlibExt.Topology.SimplicialSmashProductWanted.exists_smash_product": "f2c258843066dee8",
 "MathlibExt.Topology.SliceDichotomyWanted.KnotTheory.exists_topologically_slice_not_smoothly_slice": "76f3f445b63e36a1",
 "MathlibExt.Topology.SmaleConjectureWanted.Topology.smale_conjecture": "cfa5098fd88152e0",
 "MathlibExt.Topology.SmashProductWanted.BasedSpace": "80b02619473a9779",

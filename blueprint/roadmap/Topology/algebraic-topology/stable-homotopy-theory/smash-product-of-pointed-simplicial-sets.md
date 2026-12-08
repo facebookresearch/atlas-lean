@@ -2,7 +2,9 @@
 
 For simplicial sets $X$ and $Y$ with chosen basepoints, the pointed smash product $X\wedge Y$ is the quotient of $X\times Y$ by $X\vee Y=(X\times\{*\})\cup(\{*\}\times Y)$. In simplicial degree $n$, collapse exactly the pairs in $X_n\times Y_n$ with a basepoint coordinate. The faces and degeneracies descend because they preserve the basepoint. The quotient is pointed at the collapsed subobject.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Simplicial sets](../../simplicial-homotopy-theory/simplicial-set.md)
 
