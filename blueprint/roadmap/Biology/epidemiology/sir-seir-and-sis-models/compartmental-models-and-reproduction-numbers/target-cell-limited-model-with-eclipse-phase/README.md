@@ -5,7 +5,7 @@ infection, newly infected cells pass through a non-producing eclipse phase befor
 and free virions are lost both by clearance and by entering target cells.
 
 - [Field](field.md)
-- [New Infections](new-infections.md)
-- [Transfers](transfers.md)
+- [New-infection matrix at the infection-free state](new-infections.md)
+- [Transfer matrix at the infection-free state](transfers.md)
 - [Jacobian](jacobian.md)
 - [Within-host reproduction number with eclipse phase and virion absorption](within-host-reproduction-number-with-eclipse-phase-and-virion-absorption.md)
