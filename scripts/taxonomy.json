@@ -28131,6 +28131,7 @@
   "WantedExt/Dynamics/TranscriticalBifurcationWanted": {"to": "Dynamics/smooth-dynamics", "title": "Bifurcations and chaotic attractors"},
   "WantedExt/Dynamics/TrigonometricAbelLimitCyclesAMR46Problem0006Wanted": {"to": "Dynamics/smooth-dynamics", "title": "Period functions and limit cycles of planar systems"},
   "WantedExt/Dynamics/UnipotentFlowsWanted": {"to": "Dynamics/homogeneous-dynamics", "title": "Unipotent flows"},
+  "WantedExt/Dynamics/VicsekModelWanted": {"to": "Dynamics/smooth-dynamics", "title": "Synchronization and collective motion"},
   "WantedExt/Dynamics/WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted": {"to": "Dynamics/complex-dynamics", "title": "Holomorphic dynamics on projective space"},
   "WantedExt/EarthScience/ContextPrecedenceGraphWanted": {"to": "EarthScience/geochronology-and-stratigraphy", "title": "Archaeological science and quantitative archaeology", "folder": "archaeological-science"},
   "WantedExt/EarthScience/DifferentialLevelingRunWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},

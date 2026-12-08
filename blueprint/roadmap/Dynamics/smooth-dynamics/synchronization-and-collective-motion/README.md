@@ -33,3 +33,17 @@ Phase-oscillator synchronization in finite and continuum Kuramoto models, a work
 - [Stability of equilibria](../stability-of-equilibria/README.md) and [LaSalle's invariance principle](../lasalle-s-invariance-principle/README.md)
 - [Graph Laplacians and Cheeger's inequality](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/README.md) and [Average consensus on a connected undirected graph](../../../Analysis/control-theory/average-consensus-on-a-connected-undirected-graph.md)
 - [Social and complex networks](../../../GraphTheory/social-networks/README.md)
+
+- [State](state.md)
+
+- [Advance Position](advance-position.md)
+
+- [Heading Vector](heading-vector.md)
+
+- [Mean Heading](mean-heading.md)
+
+- [Neighbors](neighbors.md)
+
+- [Periodic Distance](periodic-distance.md)
+
+- [Polarization](polarization.md)
