@@ -84,12 +84,18 @@ theorem lift_weak {P : C} {p : P ⟶ 𝟙_ C} (hp : weakEquivalences C p) {ℓ :
     (hℓ : ℓ ≫ d.p = p) : weakEquivalences C ℓ :=
   (weakEquivalences C).of_postcomp ℓ d.p d.hp.2 (hℓ ▸ hp)
 
-/-- The tensor factor equation `(ℓ ▷ X) ≫ (d.p ▷ X) = p ▷ X`. -/
+/-- Let `d.p : Z ⟶ 𝟙_ C` be the trivial fibration of a factorization of `⊥_ C ⟶ 𝟙_ C` as a
+cofibration followed by a trivial fibration. If `ℓ : P ⟶ Z` and `p : P ⟶ 𝟙_ C` satisfy
+`ℓ ≫ d.p = p`, then `(ℓ ▷ X) ≫ (d.p ▷ X) = p ▷ X` for every object `X`. -/
 theorem lift_whiskerRight_fac {P : C} {p : P ⟶ 𝟙_ C} {ℓ : P ⟶ d.Z} (hℓ : ℓ ≫ d.p = p) (X : C) :
     (ℓ ▷ X) ≫ (d.p ▷ X) = p ▷ X := by
   rw [← comp_whiskerRight, hℓ]
 
-/-- `ℓ ▷ X` is weak, through a supplied Brown copair factorization of the lift. -/
+/-- Assume `WhiskerRightTrivialCofibrationWeak C`, and let `d.p : Z ⟶ 𝟙_ C` be the trivial fibration
+of a factorization of `⊥_ C ⟶ 𝟙_ C` as a cofibration followed by a trivial fibration. Let `P` be
+cofibrant, `p : P ⟶ 𝟙_ C` a weak equivalence, `ℓ : P ⟶ Z` with `ℓ ≫ d.p = p`, and `X` cofibrant, and
+let `coprod.desc ℓ (𝟙 Z) : P ⨿ Z ⟶ Z` be factored as a cofibration followed by a trivial fibration.
+Then `ℓ ▷ X` is a weak equivalence. -/
 theorem whiskerRight_lift_weak_of_copair (hTC : WhiskerRightTrivialCofibrationWeak C)
     {P : C} [IsCofibrant P] {p : P ⟶ 𝟙_ C} (hp : weakEquivalences C p) {ℓ : P ⟶ d.Z}
     (hℓ : ℓ ≫ d.p = p) (X : C) (hX : IsCofibrant X)
@@ -102,7 +108,10 @@ theorem whiskerRight_lift_weak_of_copair (hTC : WhiskerRightTrivialCofibrationWe
   exact (weakEquivalence_iff _).1
     (functor_weakEquivalence_of_copairFactorization (tensorRight X) (hTC X hX) b)
 
-/-- `ℓ ▷ X` is weak, through Mathlib's chosen Brown factorization. -/
+/-- Assume `WhiskerRightTrivialCofibrationWeak C`, and let `d.p : Z ⟶ 𝟙_ C` be the trivial fibration
+of a factorization of `⊥_ C ⟶ 𝟙_ C` as a cofibration followed by a trivial fibration. Let `P` be
+cofibrant, `p : P ⟶ 𝟙_ C` a weak equivalence, `ℓ : P ⟶ Z` with `ℓ ≫ d.p = p`, and `X` cofibrant.
+Then `ℓ ▷ X` is a weak equivalence. -/
 theorem whiskerRight_lift_weak (hTC : WhiskerRightTrivialCofibrationWeak C)
     {P : C} [IsCofibrant P] {p : P ⟶ 𝟙_ C} (hp : weakEquivalences C p) {ℓ : P ⟶ d.Z}
     (hℓ : ℓ ≫ d.p = p) (X : C) (hX : IsCofibrant X) :
@@ -113,7 +122,11 @@ theorem whiskerRight_lift_weak (hTC : WhiskerRightTrivialCofibrationWeak C)
   exact (weakEquivalence_iff _).1
     (functor_weakEquivalence_of_trivialCofibrations (tensorRight X) (hTC X hX) ℓ)
 
-/-- `d.p ▷ X` is weak for every cofibrant `X`. -/
+/-- Assume `WhiskerRightTrivialCofibrationWeak C`, let `d.p : Z ⟶ 𝟙_ C` be the trivial fibration of
+a factorization of `⊥_ C ⟶ 𝟙_ C` as a cofibration followed by a trivial fibration, and let `P` be
+cofibrant with a weak equivalence `p : P ⟶ 𝟙_ C` such that `p ▷ X` is a weak equivalence for every
+cofibrant `X`, and `ℓ : P ⟶ Z` with `ℓ ≫ d.p = p`. Then `d.p ▷ X` is a weak equivalence for every
+cofibrant `X`. -/
 theorem whiskerRight_q_weak (hTC : WhiskerRightTrivialCofibrationWeak C)
     {P : C} [IsCofibrant P] {p : P ⟶ 𝟙_ C} (hp : weakEquivalences C p)
     (hpX : ∀ X : C, IsCofibrant X → weakEquivalences C (p ▷ X)) {ℓ : P ⟶ d.Z}
