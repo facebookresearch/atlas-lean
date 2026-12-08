@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/HermanProblem290Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a8ba2107bf0b6b94d5343a1ed3f5cbf432a2c5813d2d7d01e67f66d763794c07", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "0e5b5f1844f83b37359bdb0260ada8e834c49b11eec65599edc094db750f9414"}
+  ]
+}
