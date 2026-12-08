@@ -1,4 +1,4 @@
-# Bounded edge size does not guarantee a strongly maximal matching
+# Negation of the bounded-edge strongly maximal matching claim, as a statement
 
 There are a vertex set
 $V$, a set $E$ of finite subsets of $V$ and a natural number $k$ such that every edge in $E$ has

@@ -8,6 +8,8 @@ Methods for proving termination of term rewriting systems: the multiset extensio
 - [Characterizations of the multiset extension](characterizations-of-the-multiset-extension.md)
 - [Interpretation orderings are stable under substitutions](interpretation-orderings-are-stable-under-substitutions.md)
 - [Monotone interpretation orderings are compatible with operations](monotone-interpretation-orderings-are-compatible-with-operations.md)
+- [Polynomial Interpretation](polynomial-interpretation-2.md)
+- [Semantics](semantics.md)
 - [Polynomial interpretation](polynomial-interpretation.md)
 - [Polynomial interpretations give reduction orderings](polynomial-interpretations-give-reduction-orderings.md)
 - [Comparing polynomial interpretations is undecidable](comparing-polynomial-interpretations-is-undecidable.md)
