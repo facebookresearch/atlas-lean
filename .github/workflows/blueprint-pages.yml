@@ -9,12 +9,12 @@ name: Blueprint Pages
 # commit: only a PR's build checks the wiki's moves and card retirements since
 # that base against the move ledger, and fails on a Mathlib source link that
 # disagrees with its title. The `changes` job decides, and every other PR, such
-# as one that changes only Lean library files, scripts/taxonomy.json or
-# scripts/wiki-sync.json, skips the build and runs the build's unit tests
-# alone, in a few minutes (`tests`). A PR that changes only Lean library files
-# those tests do not read, provenance and documentation runs neither (`scope`,
-# scripts/ci_scope.py). main's scheduled build checks the whole wiki, its site and
-# its cards as they stand; a failure there is fixed on main.
+# as one that changes only Lean library files, scripts/taxonomy.json,
+# scripts/wiki-sync.json or modules' sidecars, skips the build and runs the
+# build's unit tests alone, in a few minutes (`tests`). A PR that changes only
+# Lean library files those tests do not read, provenance and documentation runs
+# neither (`scope`, scripts/ci_scope.py). main's scheduled build checks the whole
+# wiki, its site and its cards as they stand; a failure there is fixed on main.
 # Anyone with write access can build and check a branch on demand with
 # `gh workflow run blueprint-pages.yml --ref <branch>`.
 # Merge groups do not run it: it is not a required check, so it could not stop
@@ -169,6 +169,13 @@ jobs:
             scripts/card-moves.d/**
             scripts/mathlib-moves.d/**
             blueprint/**
+          # Below blueprint/**, what does not start the build by itself: a module's
+          # sidecar, named as scripts/graph_files.py's SIDECAR names one, which holds
+          # placements and docstring digests as scripts/taxonomy.json and
+          # scripts/wiki-sync.json do. mkdocs.yml keeps blueprint/modules/ off the
+          # site's pages, and the build's unit tests check the sidecars as they check
+          # those two files. Any other file there builds the site.
+          SKIP_PATTERN: blueprint/modules/(MathlibExt|CSLibExt|PhyslibExt|Domains|WantedExt)(/[^/]+)+[.]json
         run: |
           set -euo pipefail
           if [[ "$EVENT" != pull_request && "$EVENT" != merge_group && "$GITHUB_REF" == refs/heads/main ]]; then
@@ -185,11 +192,13 @@ jobs:
           # Isolated: the checkout's root, the working directory, must not shadow a module the decision imports.
           python3 -I - "$RUNNER_TEMP/changed-paths" <<'PY'
           import os
+          import re
           import sys
           import unicodedata
 
           patterns = [line.strip() for line in os.environ["BUILD_PATHS"].splitlines()]
           patterns = [line for line in patterns if line and not line.startswith("#")]
+          skip = re.compile(os.environ["SKIP_PATTERN"])
           with open(sys.argv[1], encoding="utf-8", errors="surrogateescape") as listing:
               changed = [path for path in listing.read().split("\0") if path]
 
@@ -205,7 +214,9 @@ jobs:
               return unicodedata.normalize("NFC", component).casefold()
 
 
-          matched = [pattern for pattern in patterns if any(matches(pattern, path) for path in changed)]
+          # A sidecar counts for no listed path, but every changed path counts for the Git attributes and markers below.
+          listed_changes = [path for path in changed if not skip.fullmatch(path)]
+          matched = [pattern for pattern in patterns if any(matches(pattern, path) for path in listed_changes)]
           # A .gitattributes file can change how the checkout writes any file below it, the build's inputs or a
           # marker as below, so one changed anywhere counts.
           attributes = any(path.rsplit("/", 1)[-1] == ".gitattributes" for path in changed)
@@ -227,8 +238,10 @@ jobs:
                   summary.write("The PR changes a file with the name of an Autoform output marker: the site is "
                                 "built.\n")
               if not matched and not attributes and not marked:
-                  summary.write(f"None of the PR's {len(changed)} changed paths is on the list: the build is "
-                                "skipped.\n")
+                  sidecars = len(changed) - len(listed_changes)
+                  summary.write(f"None of the PR's {len(changed)} changed paths is on the list"
+                                + (f", {sidecars} being modules' sidecars" if sidecars else "")
+                                + ": the build is skipped.\n")
           PY
 
   # On a PR, whether it needs the build's unit tests when it skips the build
