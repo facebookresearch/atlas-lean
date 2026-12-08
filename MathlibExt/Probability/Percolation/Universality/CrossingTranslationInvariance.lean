@@ -100,27 +100,23 @@ theorem cti_mem_rect_translate (a b c d : ℤ) (t : Site 2) (x : Site 2) :
 
 theorem cti_mem_leftSide_translate (a b c d : ℤ) (t : Site 2) (x : Site 2) :
     x ∈ leftSide a b c d ↔ (x + t) ∈ leftSide (a + t 0) (b + t 0) (c + t 1) (d + t 1) := by
-  simp only [mem_leftSide, mem_rect, Pi.add_apply]
-  constructor <;> rintro ⟨⟨h1, h2, h3, h4⟩, h5⟩ <;>
-    exact ⟨⟨by omega, by omega, by omega, by omega⟩, by omega⟩
+  rw [mem_leftSide, mem_leftSide]
+  exact and_congr (cti_mem_rect_translate a b c d t x) (by simp)
 
 theorem cti_mem_rightSide_translate (a b c d : ℤ) (t : Site 2) (x : Site 2) :
     x ∈ rightSide a b c d ↔ (x + t) ∈ rightSide (a + t 0) (b + t 0) (c + t 1) (d + t 1) := by
-  simp only [mem_rightSide, mem_rect, Pi.add_apply]
-  constructor <;> rintro ⟨⟨h1, h2, h3, h4⟩, h5⟩ <;>
-    exact ⟨⟨by omega, by omega, by omega, by omega⟩, by omega⟩
+  rw [mem_rightSide, mem_rightSide]
+  exact and_congr (cti_mem_rect_translate a b c d t x) (by simp)
 
 theorem cti_mem_bottomSide_translate (a b c d : ℤ) (t : Site 2) (x : Site 2) :
     x ∈ bottomSide a b c d ↔ (x + t) ∈ bottomSide (a + t 0) (b + t 0) (c + t 1) (d + t 1) := by
-  simp only [mem_bottomSide, mem_rect, Pi.add_apply]
-  constructor <;> rintro ⟨⟨h1, h2, h3, h4⟩, h5⟩ <;>
-    exact ⟨⟨by omega, by omega, by omega, by omega⟩, by omega⟩
+  rw [mem_bottomSide, mem_bottomSide]
+  exact and_congr (cti_mem_rect_translate a b c d t x) (by simp)
 
 theorem cti_mem_topSide_translate (a b c d : ℤ) (t : Site 2) (x : Site 2) :
     x ∈ topSide a b c d ↔ (x + t) ∈ topSide (a + t 0) (b + t 0) (c + t 1) (d + t 1) := by
-  simp only [mem_topSide, mem_rect, Pi.add_apply]
-  constructor <;> rintro ⟨⟨h1, h2, h3, h4⟩, h5⟩ <;>
-    exact ⟨⟨by omega, by omega, by omega, by omega⟩, by omega⟩
+  rw [mem_topSide, mem_topSide]
+  exact and_congr (cti_mem_rect_translate a b c d t x) (by simp)
 
 /-- Translation by `t` as a graph homomorphism between the open subgraphs induced on a rectangle
 and on its translate. -/
@@ -153,51 +149,54 @@ noncomputable def cti_inducedHomInv (a b c d : ℤ) (t : Site 2)
     simp only [sub_add_cancel] at key
     exact ⟨(key ⟨hadj, hopen⟩).1, (key ⟨hadj, hopen⟩).2⟩
 
+/-- Let `S` and `T` be side families with `S a b c d, T a b c d ⊆ rect a b c d` for all `a b c d`,
+such that `x ∈ S a b c d ↔ x + t ∈ S (a + t 0) (b + t 0) (c + t 1) (d + t 1)` for all `x`, and
+likewise for `T`. Then `rect a b c d` is crossed from `S` to `T` in `translateConfig t ω` iff its
+translate by `t` is crossed from the translated `S` to the translated `T` in `ω`. -/
+private theorem cti_crossing_translate_iff (S T : ℤ → ℤ → ℤ → ℤ → Set (Site 2))
+    (hS : ∀ {a b c d}, S a b c d ⊆ rect a b c d) (hT : ∀ {a b c d}, T a b c d ⊆ rect a b c d)
+    (a b c d : ℤ) (t : Site 2) (ω : ConfigSpace (Sym2 (Site 2)))
+    (hSt : ∀ x, x ∈ S a b c d ↔ x + t ∈ S (a + t 0) (b + t 0) (c + t 1) (d + t 1))
+    (hTt : ∀ x, x ∈ T a b c d ↔ x + t ∈ T (a + t 0) (b + t 0) (c + t 1) (d + t 1)) :
+    (∃ (x : S a b c d) (y : T a b c d),
+      ConnectedWithin 2 (translateConfig t ω) (rect a b c d) ⟨x, hS x.2⟩ ⟨y, hT y.2⟩) ↔
+    ∃ (x : S (a + t 0) (b + t 0) (c + t 1) (d + t 1))
+      (y : T (a + t 0) (b + t 0) (c + t 1) (d + t 1)), ConnectedWithin 2 ω
+        (rect (a + t 0) (b + t 0) (c + t 1) (d + t 1)) ⟨x, hS x.2⟩ ⟨y, hT y.2⟩ := by
+  constructor <;> rintro ⟨x, y, hxy⟩
+  · exact ⟨⟨x + t, (hSt x).1 x.2⟩, ⟨y + t, (hTt y).1 y.2⟩,
+      Reachable.map (cti_inducedHom a b c d t ω) hxy⟩
+  · exact ⟨⟨x - t, (hSt (x - t)).2 (by rw [sub_add_cancel]; exact x.2)⟩,
+      ⟨y - t, (hTt (y - t)).2 (by rw [sub_add_cancel]; exact y.2)⟩,
+      Reachable.map (cti_inducedHomInv a b c d t ω) hxy⟩
+
 theorem cti_horizontalCrossing_translate_fwd (a b c d : ℤ) (t : Site 2)
     (ω : ConfigSpace (Sym2 (Site 2)))
     (h : HorizontalCrossing (translateConfig t ω) a b c d) :
-    HorizontalCrossing ω (a + t 0) (b + t 0) (c + t 1) (d + t 1) := by
-  obtain ⟨x, y, hxy⟩ := h
-  refine ⟨⟨(x : Site 2) + t, (cti_mem_leftSide_translate a b c d t x).1 x.2⟩,
-          ⟨(y : Site 2) + t, (cti_mem_rightSide_translate a b c d t y).1 y.2⟩, ?_⟩
-  exact (hxy : (openSubgraphInduce 2 (translateConfig t ω) (rect a b c d)).Reachable _ _).map
-    (cti_inducedHom a b c d t ω)
+    HorizontalCrossing ω (a + t 0) (b + t 0) (c + t 1) (d + t 1) :=
+  (cti_crossing_translate_iff leftSide rightSide @leftSide_subset @rightSide_subset a b c d t ω
+    (cti_mem_leftSide_translate a b c d t) (cti_mem_rightSide_translate a b c d t)).1 h
 
 theorem cti_horizontalCrossing_translate_bwd (a b c d : ℤ) (t : Site 2)
     (ω : ConfigSpace (Sym2 (Site 2)))
     (h : HorizontalCrossing ω (a + t 0) (b + t 0) (c + t 1) (d + t 1)) :
-    HorizontalCrossing (translateConfig t ω) a b c d := by
-  obtain ⟨x, y, hxy⟩ := h
-  refine ⟨⟨(x : Site 2) - t, by
-            rw [cti_mem_leftSide_translate a b c d t]; simp only [sub_add_cancel]; exact x.2⟩,
-          ⟨(y : Site 2) - t, by
-            rw [cti_mem_rightSide_translate a b c d t]; simp only [sub_add_cancel]; exact y.2⟩, ?_⟩
-  exact (hxy :
-      (openSubgraphInduce 2 ω (rect (a + t 0) (b + t 0) (c + t 1) (d + t 1))).Reachable _ _).map
-    (cti_inducedHomInv a b c d t ω)
+    HorizontalCrossing (translateConfig t ω) a b c d :=
+  (cti_crossing_translate_iff leftSide rightSide @leftSide_subset @rightSide_subset a b c d t ω
+    (cti_mem_leftSide_translate a b c d t) (cti_mem_rightSide_translate a b c d t)).2 h
 
 theorem cti_verticalCrossing_translate_fwd (a b c d : ℤ) (t : Site 2)
     (ω : ConfigSpace (Sym2 (Site 2)))
     (h : VerticalCrossing (translateConfig t ω) a b c d) :
-    VerticalCrossing ω (a + t 0) (b + t 0) (c + t 1) (d + t 1) := by
-  obtain ⟨x, y, hxy⟩ := h
-  refine ⟨⟨(x : Site 2) + t, (cti_mem_bottomSide_translate a b c d t x).1 x.2⟩,
-          ⟨(y : Site 2) + t, (cti_mem_topSide_translate a b c d t y).1 y.2⟩, ?_⟩
-  exact (hxy : (openSubgraphInduce 2 (translateConfig t ω) (rect a b c d)).Reachable _ _).map
-    (cti_inducedHom a b c d t ω)
+    VerticalCrossing ω (a + t 0) (b + t 0) (c + t 1) (d + t 1) :=
+  (cti_crossing_translate_iff bottomSide topSide @bottomSide_subset @topSide_subset a b c d t ω
+    (cti_mem_bottomSide_translate a b c d t) (cti_mem_topSide_translate a b c d t)).1 h
 
 theorem cti_verticalCrossing_translate_bwd (a b c d : ℤ) (t : Site 2)
     (ω : ConfigSpace (Sym2 (Site 2)))
     (h : VerticalCrossing ω (a + t 0) (b + t 0) (c + t 1) (d + t 1)) :
-    VerticalCrossing (translateConfig t ω) a b c d := by
-  obtain ⟨x, y, hxy⟩ := h
-  refine ⟨⟨(x : Site 2) - t, by
-            rw [cti_mem_bottomSide_translate a b c d t]; simp only [sub_add_cancel]; exact x.2⟩,
-          ⟨(y : Site 2) - t, by
-            rw [cti_mem_topSide_translate a b c d t]; simp only [sub_add_cancel]; exact y.2⟩, ?_⟩
-  exact (hxy :
-      (openSubgraphInduce 2 ω (rect (a + t 0) (b + t 0) (c + t 1) (d + t 1))).Reachable _ _).map
-    (cti_inducedHomInv a b c d t ω)
+    VerticalCrossing (translateConfig t ω) a b c d :=
+  (cti_crossing_translate_iff bottomSide topSide @bottomSide_subset @topSide_subset a b c d t ω
+    (cti_mem_bottomSide_translate a b c d t) (cti_mem_topSide_translate a b c d t)).2 h
 
 /-- The left–right crossing event of the translated rectangle is the preimage of the original one
 under `translateConfig t`. -/
@@ -243,15 +242,10 @@ theorem cti_h2box_discharge {n : ℤ} {γ : ℝ}
     (k : ℕ) (_hk : 1 ≤ k) :
     γ ≤ halfMeasure.real
         (horizontalCrossingEvent (((k : ℤ) - 1) * n) (((k : ℤ) + 1) * n) 0 n) := by
+  have hright : 2 * n + ((k : ℤ) - 1) * n = ((k : ℤ) + 1) * n := by ring
   have h := cti_horizontalCrossing_translation_invariant 0 (2 * n) 0 n
-    (![((k : ℤ) - 1) * n, 0]) hmeas
-  have e0 : ((0 : ℤ) + (![((k : ℤ) - 1) * n, (0 : ℤ)] : Site 2) 0) = ((k : ℤ) - 1) * n := by
-    simp
-  have e1 : ((2 * n : ℤ) + (![((k : ℤ) - 1) * n, (0 : ℤ)] : Site 2) 0) = ((k : ℤ) + 1) * n := by
-    simp; ring
-  have e2 : ((0 : ℤ) + (![((k : ℤ) - 1) * n, (0 : ℤ)] : Site 2) 1) = 0 := by simp
-  have e3 : ((n : ℤ) + (![((k : ℤ) - 1) * n, (0 : ℤ)] : Site 2) 1) = n := by simp
-  rw [e0, e1, e2, e3] at h
+    ![((k : ℤ) - 1) * n, 0] hmeas
+  simp [hright] at h
   rw [h]; exact h2box0
 
 /-- The band hypothesis of `rai_cross_lb` at every position follows from the one at the origin. -/
@@ -261,15 +255,10 @@ theorem cti_hband_discharge {n : ℤ}
     (k : ℕ) (_hk : 1 ≤ k) :
     (1 : ℝ) / 2 ≤ halfMeasure.real
         (verticalCrossingEvent (((k : ℤ) - 1) * n) ((k : ℤ) * n) 0 n) := by
+  have hright : n + ((k : ℤ) - 1) * n = (k : ℤ) * n := by ring
   have h := cti_verticalCrossing_translation_invariant 0 n 0 n
-    (![((k : ℤ) - 1) * n, 0]) hmeas
-  have e0 : ((0 : ℤ) + (![((k : ℤ) - 1) * n, (0 : ℤ)] : Site 2) 0) = ((k : ℤ) - 1) * n := by
-    simp
-  have e1 : ((n : ℤ) + (![((k : ℤ) - 1) * n, (0 : ℤ)] : Site 2) 0) = (k : ℤ) * n := by
-    simp; ring
-  have e2 : ((0 : ℤ) + (![((k : ℤ) - 1) * n, (0 : ℤ)] : Site 2) 1) = 0 := by simp
-  have e3 : ((n : ℤ) + (![((k : ℤ) - 1) * n, (0 : ℤ)] : Site 2) 1) = n := by simp
-  rw [e0, e1, e2, e3] at h
+    ![((k : ℤ) - 1) * n, 0] hmeas
+  simp [hright] at h
   rw [h]; exact hband0
 
 /-- `rai_cross_pos` for `ℙ_{1/2}` with the translated hypotheses discharged: positive association,
