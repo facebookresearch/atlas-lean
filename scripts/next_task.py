@@ -1028,8 +1028,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"  page         {shown(item.get('page'))}\n  article      {shown(item['article_path'])}\n"
                   f"  priority     {shown(priority(item, priorities))}")
         if graph_chosen:
-            print("\nTo take one, open a draft pull request that names its node id (CONTRIBUTING.md, Picking a "
-                  "task). Read its page's `## Expansion` section first: it may only ask for a missing link.")
+            print("\nTo take one, open a draft pull request that names its node id (docs/contributing/picking-work.md, "
+                  "Picking a task). Read its page's `## Expansion` section first: it may only ask for a missing link.")
     return 0
 
 

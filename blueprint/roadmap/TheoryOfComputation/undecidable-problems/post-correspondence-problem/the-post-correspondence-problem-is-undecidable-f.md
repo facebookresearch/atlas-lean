@@ -26,6 +26,10 @@ Rozenberg), and the source leaves the cases of three and four pairs open.
 
 - [The halting problem for binary tag systems is undecidable](../../equivalence-of-models/tag-systems/the-halting-problem-for-binary-tag-systems-is-un.md)
 
+## Expansion
+
+A good expansion links a page for Lemma 9 of the source, the undecidability of the halting problem for binary tag systems "with deletion number $\beta$, alphabet $\{b, c\}$ and rules of the form $b \to b$ and $c \to u_0u_1 \dots u_lb$ ($u_i \in \{b, c\}$)" started on the input $u_{\beta-1}u_\beta \dots u_lb$, which the proof of Theorem 11 reduces to the Post correspondence problem for five pairs; the source derives its theorem on binary tag systems in general from it ("Our first main Theorem (Theorem 6) follows from Lemma 9.").
+
 ## Sources
 
 - T. Neary, "Undecidability in binary tag systems and the Post correspondence problem for five pairs of words", in *32nd Symposium on Theoretical Aspects of Computer Science (STACS 2015)*, LIPIcs 30, pp. 649–661, 2015, doi:10.4230/LIPIcs.STACS.2015.649: Definition 10, Theorem 11 and its proof, Lemma 9 (the restricted tag systems), and Section 1 (earlier bounds and the decidable case of two pairs). Read in the open-access copy https://drops.dagstuhl.de/storage/00lipics/lipics-vol030-stacs2015/LIPIcs.STACS.2015.649/LIPIcs.STACS.2015.649.pdf (the published version).

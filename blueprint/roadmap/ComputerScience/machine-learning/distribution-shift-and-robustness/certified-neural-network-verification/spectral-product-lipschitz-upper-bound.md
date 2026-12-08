@@ -1,16 +1,16 @@
 # Layerwise spectral-norm product bound on neural-network Lipschitz constant
 
-An `$L$`-layer feedforward neural network with a coordinatewise 1-Lipschitz activation has Euclidean Lipschitz constant at most `$\prod_{\ell=1}^{L} \|W_\ell\|_2$`.
+An $L$-layer feedforward neural network with a coordinatewise 1-Lipschitz activation has Euclidean Lipschitz constant at most $\prod_{\ell=1}^{L} \|W_\ell\|_2$.
 
-Let `$L \ge 1$`, let `$d_0, d_1, \dots, d_L \ge 1$`, let `$W_\ell \in \mathbb{R}^{d_\ell \times d_{\ell-1}}$` and `$b_\ell \in \mathbb{R}^{d_\ell}$` for `$\ell \in \{1, \dots, L\}$`, and let `$\phi : \mathbb{R} \to \mathbb{R}$` be 1-Lipschitz (for instance ReLU, leaky ReLU, softplus, tanh, sigmoid, arctan or softsign) applied coordinatewise. Define the `$L$`-layer feedforward network `$f : \mathbb{R}^{d_0} \to \mathbb{R}^{d_L}$` recursively by `$x^{(0)} = x$`, `$x^{(\ell)} = \phi(W_\ell x^{(\ell-1)} + b_\ell)$` for `$1 \le \ell \le L - 1$`, and `$f(x) = W_L x^{(L-1)} + b_L$`.
+Let $L \ge 1$, let $d_0, d_1, \dots, d_L \ge 1$, let $W_\ell \in \mathbb{R}^{d_\ell \times d_{\ell-1}}$ and $b_\ell \in \mathbb{R}^{d_\ell}$ for $\ell \in \{1, \dots, L\}$, and let $\phi : \mathbb{R} \to \mathbb{R}$ be 1-Lipschitz (for instance ReLU, leaky ReLU, softplus, tanh, sigmoid, arctan or softsign) applied coordinatewise. Define the $L$-layer feedforward network $f : \mathbb{R}^{d_0} \to \mathbb{R}^{d_L}$ recursively by $x^{(0)} = x$, $x^{(\ell)} = \phi(W_\ell x^{(\ell-1)} + b_\ell)$ for $1 \le \ell \le L - 1$, and $f(x) = W_L x^{(L-1)} + b_L$.
 
-Then for all `$x, y \in \mathbb{R}^{d_0}$`,
+Then for all $x, y \in \mathbb{R}^{d_0}$,
 
 $$
 \|f(x) - f(y)\|_2 \le \left(\prod_{\ell=1}^{L} \|W_\ell\|_2\right) \|x - y\|_2,
 $$
 
-where `$\|W_\ell\|_2 = \sup_{\|v\|_2 = 1} \|W_\ell v\|_2$` is the Euclidean spectral (operator) norm.
+where $\|W_\ell\|_2 = \sup_{\|v\|_2 = 1} \|W_\ell v\|_2$ is the Euclidean spectral (operator) norm.
 
 ## Expansion
 
