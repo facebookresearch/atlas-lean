@@ -224,8 +224,9 @@ theorem hasDerivAt_nbKernelMean_deriv {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 < μ
   field_simp
   ring
 
-/-- **The mean-scale negative binomial kernel is not concave.** For `θ > 0` and the count `y = 0`,
-the mean-scale kernel `μ ↦ -θ log (θ + μ)` is not concave on `μ > 0`. -/
+/-- **The mean-scale negative binomial kernel is not concave.** For $\theta > 0$ and the count
+$y = 0$, the mean-scale kernel $\mu \mapsto -\theta\log(\theta + \mu)$ is not concave on
+$(0, \infty)$. Compare `strictConcaveOn_nbKernel`. -/
 theorem not_concaveOn_nbKernelMean_zero {θ : ℝ} (hθ : 0 < θ) :
     ¬ ConcaveOn ℝ (Set.Ioi 0) (nbKernelMean θ 0) := by
   intro h
@@ -301,8 +302,13 @@ theorem hasFDerivAt_nbLogLik {θ : ℝ} (hθ : 0 < θ) (X : Matrix ι κ ℝ) (o
   rw [Finset.sum_comm]
   exact sum_congr rfl fun i _ => sum_congr rfl fun k _ => by ring
 
-/-- **The score vector is the gradient** of the log-likelihood transported to
-`EuclideanSpace ℝ κ`. -/
+/-- **Gradient of the negative binomial regression log-likelihood.** For a shape $\theta > 0$, a
+real design matrix $X$ with finitely many rows and columns, offset $o$, responses $y$ and
+$\eta(\beta) = X\beta + o$, let
+$\ell(\beta) = \sum_i\big(y_i\eta_i - (y_i + \theta)\log(\theta + e^{\eta_i})\big)$ be the negative
+binomial log-link log-likelihood (up to a term free of $\beta$) and
+$s_i = \theta(y_i - e^{\eta_i})/(\theta + e^{\eta_i})$. Then at every $\beta$, the Euclidean
+gradient of $\ell$ is $X^\top s(\beta)$. -/
 theorem hasGradientAt_nbLogLik {θ : ℝ} (hθ : 0 < θ) (X : Matrix ι κ ℝ) (o y : ι → ℝ)
     (β : κ → ℝ) :
     HasGradientAt (fun b : EuclideanSpace ℝ κ => nbLogLik θ X o y b.ofLp)
@@ -383,8 +389,8 @@ theorem nbLogLik_maximizer_unique {θ : ℝ} (hθ : 0 < θ) {X : Matrix ι κ �
   have e2 := isMaxOn_iff.1 h₂ m (Set.mem_univ _)
   linarith
 
-/-- An invertible Gram matrix `Xᵀ X` makes the design injective, so
-`nbLogLik_maximizer_unique` applies. -/
+/-- **An invertible Gram matrix gives full column rank.** If $X$ is a real matrix with finitely many
+rows and columns and $X^\top X$ is invertible, then $\beta \mapsto X\beta$ is injective. -/
 theorem mulVec_injective_of_isUnit_gram [DecidableEq κ] {X : Matrix ι κ ℝ}
     (h : IsUnit (Xᵀ * X)) : Function.Injective X.mulVec := by
   intro v w hvw
@@ -400,9 +406,12 @@ theorem nbScore_zero_neg {θ : ℝ} (hθ : 0 < θ) (η : ℝ) : nbScore θ 0 η 
   exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hθ (by linarith [exp_pos η]))
     (add_exp_pos hθ η)
 
-/-- **No root of the score equation for all-zero counts.** If `θ > 0`, every count is `0` and the
-design has a column `j` with nonnegative entries, not all zero (for example an intercept), then
-component `j` of the score vector is negative at every `β`. -/
+/-- **No root of the negative binomial score equation for all-zero counts.** For a shape
+$\theta > 0$, a real design matrix $X$ with finitely many rows and columns, offset $o$, responses
+$y$ and $\eta(\beta) = X\beta + o$, let $s_i = \theta(y_i - e^{\eta_i})/(\theta + e^{\eta_i})$. If
+every count is $0$ and some column $j$ of $X$ has nonnegative entries, not all zero (an intercept,
+say), then component $j$ of the score vector $X^\top s(\beta)$, namely $\sum_i X_{ij}s_i(\beta)$, is
+negative at every $\beta$. -/
 theorem nbGradient_zero_neg {θ : ℝ} (hθ : 0 < θ) {X : Matrix ι κ ℝ} (j : κ)
     (hX0 : ∀ i, 0 ≤ X i j) (hX : ∃ i, 0 < X i j) (o : ι → ℝ) (β : κ → ℝ) :
     nbGradient θ X o 0 β j < 0 := by
