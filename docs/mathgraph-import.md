@@ -48,6 +48,6 @@ with `--base <commit>`, the map at that commit unchanged at its start and each
 line appended since recording a page the same change adds, with its annotation
 and its statement and sketch digests. Blueprint Pages runs it right after the
 wiki tests, with the base commit as `--base` on a pull request. The map is a
-graph file: the [graph rules](BLUEPRINT.md#graph-rules) and `REVIEWING.md`
-list it with the graph paths, and `.github/CODEOWNERS` gives it the owners of
-the wiki tooling.
+graph file: the [graph rules](BLUEPRINT.md#graph-rules) and
+`docs/contributing/reviewing.md` list it with the graph paths, and
+`.github/CODEOWNERS` gives it the owners of the wiki tooling.
