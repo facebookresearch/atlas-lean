@@ -20,3 +20,5 @@ Tiling a region by translated copies of finitely many tiles is undecidable alrea
 - [Translational tiling of four-dimensional space with three tiles is undecidable](translational-tiling-of-four-dimensional-space-w.md)
 - [Translational tiling of ℤ³ by six polycubes is undecidable](translational-tiling-of-z3-by-six-polycubes.md)
 - [Whether polyominoes tile some rectangle is undecidable](rectangular-tileability-is-undecidable.md)
+- [Bordered domino systems](bordered-domino-system.md)
+- [The bordered finite-rectangle domino problem is undecidable](bordered-domino-problem-is-undecidable.md)
