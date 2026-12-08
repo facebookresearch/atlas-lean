@@ -9,7 +9,8 @@ distances. Their Pearson correlation with the dissimilarities uses only pairs `m
 is defined exactly when both pair vectors are nonconstant, and lies in `[-1,1]`.
 At rank one, or whenever every run assigns all samples to one component, consensus is
 entrywise one, dissimilarities and cophenetic distances are zero, and correlation is undefined.
-The reconstruction error is the mean of the per-run Frobenius errors. If any ranks satisfy
+The reconstruction error, the mean of the per-run Frobenius errors, is nonnegative.
+If any ranks satisfy
 the retention criteria, a largest retained rank can be selected.
 
 The statement conditions on the outputs of runs from random initializations, requiring
