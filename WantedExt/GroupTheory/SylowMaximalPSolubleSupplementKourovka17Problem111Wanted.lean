@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SylowMaximalPSolubleSupplementKourovka17Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.111 (A. N.
-Skiba). UnsolvedMath record UM-00701412 (`KOU-17.111`), dataset ulamai/UnsolvedMath v1.8.0.
+Skiba). UnsolvedMath record UM-00701412 (`KOU-17.111`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A finite group is `p`-soluble when it has a chain `1 = H₀ ≤ ⋯ ≤ Hₙ = G`, each term normal in the
 next, whose factors are `p`-groups or `p'`-groups (factor orders are relative indices). A maximal

@@ -10,13 +10,11 @@ $$
 
 Return $A_n$ in natural index order. Operations are exact integer arithmetic; there is no division, absolute value, bit reversal, or modular reduction. A zero output mask is legal. For $n=m=1$, $s$ the identity and $v=1$, the initial pair $(1,-1)$ becomes $(0,2)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Parity](../piling-up-lemma-and-toy-substitution-permutation/parity.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

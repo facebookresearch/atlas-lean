@@ -4,13 +4,22 @@
 
 <!--
 One `Graph:` line, as CONTRIBUTING.md asks: the article ids (`af_…`) of the
-pages this pull request proves, fixes or extends, plus `new` when it adds
+pages this pull request proves, fixes or extends, naming every planned page it
+proves, fixes or extends, compound ones included, plus `new` when it adds
 declarations that get pages (the next graph-sync batch writes them for a Lean
 pull request), or `none` when it changes nothing the graph shows (`batch` on a
-graph-sync batch). A new module may say where it goes on a `Place: <module> ->
-<field>` line, outside this comment and before the merge; one in a folder that
-is no subject needs one to get pages. Name each ready task it takes on a
-`Tasks: af_…` line.
+graph-sync batch). In a stack, the pull request whose merge into `main` brings
+in the work of others carries their lines; drop the article ids of any that
+merged into `main` before it. Each new module of MathlibExt, CSLibExt,
+PhyslibExt, Domains or WantedExt that no placement covers yet, neither its own
+nor its folder's, gets a `Place: <module> -> <field>` line, outside this comment
+and before the merge, unless it takes declarations only of modules that
+`scripts/taxonomy.json` on `main` already places, by their own entry or their
+folder's, all in one place. A Lean pull request fixes by hand each linked page
+whose declaration's statement it changes, or whose link it points at a successor
+that states something else, and the page's item on its folder page when the fix
+changes its title. CONTRIBUTING.md ("Say how a pull request touches the graph")
+gives the details. Name each ready task it takes on a `Tasks: af_…` line.
 -->
 Graph:
 
