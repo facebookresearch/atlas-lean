@@ -19,4 +19,4 @@ which exist almost surely, are deterministic and lie in $[-\infty, +\infty]$; th
 ## Sources
 
 - Sebastian J. Schreiber, "A Dynamical Trichotomy for Structured Populations Experiencing Positive Density-Dependence in Stochastic Environments", in Springer Proceedings in Mathematics & Statistics (2017), 55–66, <https://doi.org/10.1007/978-981-10-6409-8_3>. Published version of arXiv:1701.08443v1, cited next; locators there refer to the arXiv version.
-- S. J. Schreiber, "A dynamical trichotomy for structured populations experiencing positive density-dependence in stochastic environments", arXiv:1701.08443v1 (2017), Section 2 (assumptions A1–A5 and Examples 1–3) and Section 3, Theorem 3.1. <https://doi.org/10.48550/arXiv.1701.08443>
+- S. J. Schreiber, "A dynamical trichotomy for structured populations experiencing positive density-dependence in stochastic environments", arXiv:1701.08443v1 (2017), Section 2 (assumptions A1–A5) and Section 3, Theorem 3.1. <https://doi.org/10.48550/arXiv.1701.08443>

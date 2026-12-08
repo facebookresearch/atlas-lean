@@ -14,7 +14,8 @@ import Domains.Biology.Dynamics.StochasticMatrixModel
 # Tests for stochastic density-dependent matrix population models
 
 The recursions of the trajectory and of the fixed-density product, and a one-class population
-whose projection matrix is the constant `2`: it doubles at every step.
+whose projection matrix is the constant `2`: it doubles at every step. A zero projection matrix
+makes the product zero, whose log-norm is `-∞`.
 -/
 
 namespace Domains.Biology.Dynamics.StochasticMatrixModel
@@ -39,5 +40,10 @@ example (ξ : ℕ → Unit → Unit) (ω : Unit) :
 example (ξ : ℕ → Unit → Unit) (ω : Unit) (x : Fin 1 → ℝ) (t : ℕ) :
     traj (fun _ _ => !![(2 : ℝ)]) ξ x t ω = matProduct (fun _ _ => !![(2 : ℝ)]) ξ x t ω *ᵥ x :=
   traj_eq_matProduct_mulVec (fun _ => !![(2 : ℝ)]) ξ x t ω
+
+attribute [local instance] Matrix.linftyOpNormedAddCommGroup in
+example (ξ : ℕ → Unit → Unit) (ω : Unit) (x : Fin 1 → ℝ) :
+    logNormMatProduct (fun _ _ => (0 : Matrix (Fin 1) (Fin 1) ℝ)) ξ x 1 ω = ⊥ := by
+  simp [logNormMatProduct, matProduct]
 
 end Domains.Biology.Dynamics.StochasticMatrixModel
