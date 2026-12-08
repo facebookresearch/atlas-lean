@@ -10,6 +10,9 @@ module
 
 import Domains.Biology.CoralCalcification
 import Mathlib.Tactic.NormNum
+import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Data.Matrix.Mul
 
 /-!
 # Tests for local well-posedness of the discretized coral-calcification model

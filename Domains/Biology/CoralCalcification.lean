@@ -33,8 +33,10 @@ This module declares the ultrametric ball distance `ballDist`, the diffusion pre
 prefactor and of the `p`-adic absolute value on nonzero differences, the zero row sums
 by splitting off the diagonal, and existence and uniqueness by packing the system into
 a smooth vector field on a finite-dimensional space and applying the Picard–Lindelöf
-theorem, with uniqueness on each side of `t₀` from the Gronwall estimate on the
-compact hull of the two trajectories.
+theorem. On each side of `t₀`, both trajectories over the compact time segment lie
+in a common closed ball, where the smooth field is Lipschitz. Gronwall's uniqueness
+theorems `ODE_solution_unique_of_mem_Icc_right` and `ODE_solution_unique_of_mem_Icc_left`
+then apply.
 
 Sources: Angela Fuquen-Tibatá, Yuriria Cortés-Poza, J. Rogelio Pérez-Buendía,
 "A p-adic reaction-diffusion model of branching coral growth and calcification
@@ -116,9 +118,11 @@ private noncomputable def vecField (p m : ℕ) (α d η β σ : ℝ)
     (fun i => d * (diffMatrix p m α *ᵥ x.2.1) i + reactG η β (x.1 i) (x.2.1 i)),
     (fun i => reactH η β (x.1 i) (x.2.1 i)))
 
-/-- The packed vector field is smooth: each component is a sum of a matrix-vector
-product, rewritten as a finite sum of coordinate projections, and a polynomial
-reaction term in the coordinate projections. -/
+/-- The packed vector field is smooth: the `u` component is a matrix-vector product
+plus `reactF`, and the `v` component is `d` times a matrix-vector product plus `reactG`.
+The matrix-vector products are finite sums of coordinate projections, and the reaction
+terms are polynomial in the coordinates. The `w` component is only the polynomial
+reaction term `reactH`. -/
 private theorem contDiff_vecField (p m : ℕ) (α d η β σ : ℝ) {n : WithTop ℕ∞} :
     ContDiff ℝ n (vecField p m α d η β σ) := by
   have hU : ContDiff ℝ n
@@ -144,13 +148,6 @@ private theorem contDiff_vecField (p m : ℕ) (α d η β σ : ℝ) {n : WithTop
     simp only [reactH]
     fun_prop
   exact hU.prodMk (hV.prodMk hW)
-
-/-- Each coordinate of matrix-vector multiplication is continuous. -/
-private theorem continuous_mulVec_apply (p m : ℕ) (α : ℝ) (i : Fin (p ^ m)) :
-    Continuous fun y : Fin (p ^ m) → ℝ => (diffMatrix p m α *ᵥ y) i := by
-  simp only [Matrix.mulVec_apply_eq_sum]
-  refine continuous_finsetSum _ fun j _ => ?_
-  exact Continuous.mul continuous_const (continuous_apply j)
 
 /-- A curve on an open interval with a continuous derivative function is `C ^ 1`. -/
 private theorem contDiffOn_one_of_hasDerivAt {a b : ℝ} {c g : ℝ → ℝ}
@@ -351,47 +348,9 @@ public theorem existsUnique_solution (p m : ℕ) (α d η β σ : ℝ)
       exact hasDerivAt_pi.mp h3 i
     have hγC : ContinuousOn γ (Set.Ioo (t₀ - ε) (t₀ + ε)) :=
       HasDerivAt.continuousOn hγ
-    have huC : ContinuousOn (fun t => (γ t).1) (Set.Ioo (t₀ - ε) (t₀ + ε)) :=
-      continuous_fst.comp_continuousOn hγC
-    have hvC : ContinuousOn (fun t => (γ t).2.1) (Set.Ioo (t₀ - ε) (t₀ + ε)) :=
-      (continuous_fst.comp continuous_snd).comp_continuousOn hγC
-    have huCi : ∀ i, ContinuousOn (fun t => (γ t).1 i) (Set.Ioo (t₀ - ε) (t₀ + ε)) :=
-      fun i => (continuous_apply i).comp_continuousOn huC
-    have hvCi : ∀ i, ContinuousOn (fun t => (γ t).2.1 i) (Set.Ioo (t₀ - ε) (t₀ + ε)) :=
-      fun i => (continuous_apply i).comp_continuousOn hvC
-    have hmuC : ∀ i, ContinuousOn (fun t => (diffMatrix p m α *ᵥ (γ t).1) i)
+    have hfieldC : ContinuousOn (fun t => vecField p m α d η β σ (γ t))
         (Set.Ioo (t₀ - ε) (t₀ + ε)) :=
-      fun i => (continuous_mulVec_apply p m α i).comp_continuousOn huC
-    have hmvC : ∀ i, ContinuousOn (fun t => (diffMatrix p m α *ᵥ (γ t).2.1) i)
-        (Set.Ioo (t₀ - ε) (t₀ + ε)) :=
-      fun i => (continuous_mulVec_apply p m α i).comp_continuousOn hvC
-    have hguC : ∀ i, ContinuousOn
-        (fun t => (diffMatrix p m α *ᵥ (γ t).1) i + reactF σ β ((γ t).1 i) ((γ t).2.1 i))
-        (Set.Ioo (t₀ - ε) (t₀ + ε)) := by
-      intro i
-      refine ContinuousOn.add (hmuC i) ?_
-      have hrc : Continuous fun q : ℝ × ℝ => reactF σ β q.1 q.2 := by
-        simp only [reactF]
-        fun_prop
-      exact hrc.comp_continuousOn ((huCi i).prodMk (hvCi i))
-    have hgvC : ∀ i, ContinuousOn
-        (fun t => d * (diffMatrix p m α *ᵥ (γ t).2.1) i
-          + reactG η β ((γ t).1 i) ((γ t).2.1 i))
-        (Set.Ioo (t₀ - ε) (t₀ + ε)) := by
-      intro i
-      refine ContinuousOn.add (ContinuousOn.mul continuousOn_const (hmvC i)) ?_
-      have hrc : Continuous fun q : ℝ × ℝ => reactG η β q.1 q.2 := by
-        simp only [reactG]
-        fun_prop
-      exact hrc.comp_continuousOn ((huCi i).prodMk (hvCi i))
-    have hgwC : ∀ i, ContinuousOn
-        (fun t => reactH η β ((γ t).1 i) ((γ t).2.1 i))
-        (Set.Ioo (t₀ - ε) (t₀ + ε)) := by
-      intro i
-      have hrc : Continuous fun q : ℝ × ℝ => reactH η β q.1 q.2 := by
-        simp only [reactH]
-        fun_prop
-      exact hrc.comp_continuousOn ((huCi i).prodMk (hvCi i))
+      (contDiff_vecField p m α d η β σ (n := 0)).continuous.comp_continuousOn hγC
     refine ⟨ε, hε, (fun t => (γ t).1, fun t => (γ t).2.1, fun t => (γ t).2.2),
       ⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩, ?_⟩
     · exact fun t ht i => hU t ht i
@@ -402,17 +361,22 @@ public theorem existsUnique_solution (p m : ℕ) (α d η β σ : ℝ)
         (c := fun t => (γ t).1 i)
         (g := fun t => (diffMatrix p m α *ᵥ (γ t).1) i
           + reactF σ β ((γ t).1 i) ((γ t).2.1 i))
-        (fun t ht => hU t ht i) (hguC i)
+        (fun t ht => hU t ht i)
+        ((continuous_apply i).comp_continuousOn (continuous_fst.comp_continuousOn hfieldC))
     · intro i
       exact contDiffOn_one_of_hasDerivAt
         (c := fun t => (γ t).2.1 i)
         (g := fun t => d * (diffMatrix p m α *ᵥ (γ t).2.1) i
           + reactG η β ((γ t).1 i) ((γ t).2.1 i))
-        (fun t ht => hV t ht i) (hgvC i)
+        (fun t ht => hV t ht i)
+        ((continuous_apply i).comp_continuousOn
+          ((continuous_fst.comp continuous_snd).comp_continuousOn hfieldC))
     · intro i
       exact contDiffOn_one_of_hasDerivAt (c := fun t => (γ t).2.2 i)
         (g := fun t => reactH η β ((γ t).1 i) ((γ t).2.1 i))
-        (fun t ht => hW t ht i) (hgwC i)
+        (fun t ht => hW t ht i)
+        ((continuous_apply i).comp_continuousOn
+          ((continuous_snd.comp continuous_snd).comp_continuousOn hfieldC))
     · exact congrArg Prod.fst hγ0
     · exact congrArg (fun x => x.2.1) hγ0
     · exact congrArg (fun x => x.2.2) hγ0
