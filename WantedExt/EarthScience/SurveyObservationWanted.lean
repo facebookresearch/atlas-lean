@@ -20,7 +20,11 @@ namespace WantedExt.EarthScience
 
 /-- For real inputs $s,z,\alpha$, the east–north–up offset is
 $(s\sin z\sin\alpha,\ s\sin z\cos\alpha,\ s\cos z)$. For a survey observation, $s$ is slope
-distance, $z$ is measured from up and $\alpha$ clockwise from north, both in radians. -/
+distance, $z$ is measured from up and $\alpha$ clockwise from north, both in radians.
+
+Source: OpenStax, *Calculus Volume 3*, §2.7, Theorem 2.16,
+https://openstax.org/books/calculus-volume-3/pages/2-7-cylindrical-and-spherical-coordinates, with
+east as x, north as y, and θ = π/2 − α. -/
 public noncomputable def surveyObservationOffset (s z α : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   !₂[s * Real.sin z * Real.sin α, s * Real.sin z * Real.cos α, s * Real.cos z]
 
@@ -34,9 +38,9 @@ The azimuth is the unique representative in `[0, 2π)` of this horizontal direct
 The spherical-coordinate equalities substitute `ρ = s`, `φ = z`, `θ = π / 2 - α` into
 OpenStax's formulas, with east as `x` and north as `y`. Right-handedness is the positive
 column determinant relative to the ambient standard basis. The cross product of north
-with east is negative up. More generally, `A 0 = north`, its derivative at zero is east,
-and `A t` crossed with its derivative is negative up at every `t`: increasing azimuth
-turns clockwise when viewed from the positive up axis towards the origin.
+with east is negative up. `A 0 = north`. For every real `t`, the derivative of `A` at `t` is
+`T(t) = cos t • east − sin t • north`, and `A(t) × T(t) = −up`. In particular, `T(0) = east`:
+increasing azimuth turns clockwise when viewed from positive up towards the origin.
 
 Up is the chosen local vertical and north the declared horizontal reference. All lengths
 use one common unit. Trigonometric arguments are radians; multiply degree readings by `π / 180`.
@@ -50,8 +54,9 @@ distance/angle lecture topics;
 OpenStax, *Calculus Volume 3*, §2.7, Theorem 2.16, "Converting among Spherical, Cylindrical,
 and Rectangular Coordinates",
 https://openstax.org/books/calculus-volume-3/pages/2-7-cylindrical-and-spherical-coordinates.
-The sources give the forward coordinates and the clockwise-from-north azimuth convention; they
-do not state the moving-frame identities. -/
+OpenStax gives the spherical-to-rectangular formulas. Clockwise from the declared north is the
+azimuth convention used here. Penn State supplies surveying context; the UT Tyler syllabus is cited
+for the course outcomes only. The moving-frame identities are not attributed to these sources. -/
 public theorem_wanted surveyObservation_enu
     (b : OrthonormalBasis (Fin 3) ℝ (EuclideanSpace ℝ (Fin 3)))
     (h_rightHanded : 0 < Matrix.det (fun i j : Fin 3 => b j i))
