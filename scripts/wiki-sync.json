@@ -192286,6 +192286,7 @@
 "WantedExt.Biology.TumourBurdenRadiationWanted.tStar": "7199cc06d4cde188",
 "WantedExt.Biology.TumourBurdenRadiationWanted.tumour_burden_exponential_kill": "8ee674df0f592000",
 "WantedExt.Biology.TwoAlternativeForcedChoiceWanted.proportionCorrect_eq_normalCDF": "870f6f82f078938b",
+"WantedExt.Biology.TwoCopyVsSingleCopyRescueWanted.two_copy_vs_single_copy_rescue": "0c27d884809c1e1b",
 "WantedExt.Biology.TwoDoseMeaslesThresholdWanted.Params": "f0fbdbaef1dbd9fa",
 "WantedExt.Biology.TwoDoseMeaslesThresholdWanted.Params.Admissible": "c6072e1c116de352",
 "WantedExt.Biology.TwoDoseMeaslesThresholdWanted.Params.D": "5de6d4e69b520a73",
