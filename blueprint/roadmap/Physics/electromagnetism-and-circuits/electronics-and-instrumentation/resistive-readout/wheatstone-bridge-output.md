@@ -10,19 +10,7 @@ $$
 V_{\rm out}=E\left(\frac{B}{A+B}-\frac{D}{C+D}\right).
 $$
 
-For example, with four equal arms both midpoints sit at $E/2$, so the detector reads zero even when the source is on. A detector that draws appreciable current couples the legs; treating them as independent dividers then gives the wrong model.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Branch equations of a linear network](../../circuit-theory/modified-nodal-analysis/satisfies-branch-equations.md)
-- [Voltage and current at a resistively loaded port](../../circuit-theory/kron-reduction-and-thevenin-norton-equivalents/one-port-resistive-load.md)
-
-Proof prerequisites:
-
-- [Branch equations of a linear network](../../circuit-theory/modified-nodal-analysis/satisfies-branch-equations.md)
-- [Voltage and current at a resistively loaded port](../../circuit-theory/kron-reduction-and-thevenin-norton-equivalents/one-port-resistive-load.md)
+For example, with four equal arms both midpoints sit at $E/2$, so the detector reads zero even when the source is on. The formula assumes that the detector draws no current.
 
 ## Sources
 
