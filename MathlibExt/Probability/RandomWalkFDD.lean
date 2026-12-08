@@ -64,6 +64,10 @@ inlines the archived `IsRademacher`, `fnIncrement` and `varianceVector` definiti
 formalization and its original license/provenance remain in `v1/` (the original license text is
 `v1/LICENSE`). This records equivalence to the archived Lean statement, not verification against
 the printed textbook.
+
+The file also proves `ProbabilityTheory.tendstoInDistribution_toLp_of_indepFun`: two independent
+blocks with values in finite-dimensional real inner product spaces, converging in distribution to
+the laws `μ` and `ν`, converge jointly, in `WithLp 2 (E × F)`, to the product law `μ.prod ν`.
 -/
 
 set_option autoImplicit false
