@@ -15,11 +15,12 @@ public import WantedExt.EarthScience.StommelReducedDynamicsWanted
 
 namespace EarthScience
 
-/-- Rooth's three-box interhemispheric thermohaline model, with southern polar box 1,
+/-- **Rooth three-box salinity equations in both overturning regimes.**
+Rooth's three-box interhemispheric thermohaline model, with southern polar box 1,
 equatorial box 2, and northern polar box 3. All parameters are real; the volumes, reference
-salinity, equation-of-state coefficients, and hydraulic constant are positive. Polar
-temperatures are fixed, and the freshwater fluxes are unrestricted, with equatorial
-evaporation balancing the polar freshwater input: `F2 = -(F1 + F3)`.
+salinity, equation-of-state coefficients, and hydraulic constant are positive. Polar temperatures
+are fixed. The freshwater fluxes are unrestricted, and the signed equatorial freshwater flux
+balances the two polar fluxes: `F2 = -(F1 + F3)`.
 
 At the specified time `t`, assume the density-driven transport law and the fixed-volume
 upwind salinity budgets. Positive transport denotes northern sinking, with surface flow
