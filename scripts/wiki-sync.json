@@ -192439,6 +192439,7 @@
 "WantedExt.Biology.PoissonSnapshotWanted.noiseLaw": "4e3ef303bd535b66",
 "WantedExt.Biology.PoissonSnapshotWanted.poisson_snapshot": "ca8b54420b832cfe",
 "WantedExt.Biology.PoissonSnapshotWanted.snapshotCount": "c82c8ec6b92c792b",
+"WantedExt.Biology.PoissonSpikeCountEncodingWanted.poisson_spike_count_likelihood": "977116647a620b71",
 "WantedExt.Biology.PoissonTypeDegreeDistributionsWanted.HasConstantDegreeRatio": "374e3244343100d0",
 "WantedExt.Biology.PoissonTypeDegreeDistributionsWanted.PoissonType": "521e8f67d8b92ef3",
 "WantedExt.Biology.PoissonTypeDegreeDistributionsWanted.poissonType_characterization": "fd658086cf4a543e",
