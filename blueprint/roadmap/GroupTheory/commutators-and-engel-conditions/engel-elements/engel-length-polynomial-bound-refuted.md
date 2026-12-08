@@ -1,4 +1,4 @@
-# Engel lengths of products admit no polynomial bound (Kourovka 11.88)
+# Negation of polynomial bounds on Engel lengths of products (Kourovka 11.88), as a statement
 
 There is a group $G$
 such that for every polynomial $\varphi(x, y)$ in two variables with natural-number coefficients
@@ -18,8 +18,7 @@ length.) Let $u_n$ and $v_n$ be $c_n$ and $c_n^{-1} b_0$ in coordinate $n$ and $
 are Engel elements of length at most $(n + 1)p - n + 1$, and $u_n v_n$ has length at least $p^n$,
 which exceeds every polynomial in the lengths of the factors (Theorem 1: there are Engel groups in
 which the Engel length of a product of two elements is bounded by no polynomial in the Engel
-lengths of the factors). The refutation of this statement uses only that $u_n$, $v_n$ and
-$u_n v_n$ are Engel elements of one group. The Kourovka Archive answers 11.88 "No, it does not".
+lengths of the factors). The Kourovka Archive answers 11.88 "No, it does not".
 
 ## Sources
 

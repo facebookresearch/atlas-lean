@@ -3,6 +3,7 @@
 Numerical and polynomial invariants of graphs such as degree sequences, arboricity, induced forest number, Shannon capacity and the chromatic symmetric function, and graph labelings.
 
 - [Chromatic symmetric function](chromatic-symmetric-function/README.md)
+- [Cutwidth and impedance of vertex orderings](cutwidth-and-impedance-of-vertex-orderings/README.md)
 - [Cycle code alphabet lifts](cycle-code-alphabet-lifts/README.md)
 - [Edge-graceful labelings](edge-graceful-labelings/README.md)
 - [Induced forest number](induced-forest-number/README.md)

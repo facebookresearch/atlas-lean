@@ -26,7 +26,8 @@ namespace MathlibExt.NumberTheory.DensityZeroThinBasisErdosProblem333Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #333, https://www.erdosproblems.com/333 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006827 (`EP-333`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006827 (`EP-333`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Density zero is natural density zero. `B ⊆ ℕ` may contain `0`: with `B` restricted to positive
 integers, `A = {1}` (never in `B + B`) would be a trivial counterexample. Compared with the
