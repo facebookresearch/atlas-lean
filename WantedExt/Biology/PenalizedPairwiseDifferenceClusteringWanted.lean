@@ -23,7 +23,8 @@ namespace WantedExt.Biology.PenalizedPairwiseDifferenceClusteringWanted
 open Domains.Biology.CancerGenomics.PenalizedPrevalenceClustering
   MathlibExt.Biology.CancerGenomics.DetectionPower
 
-/-- The logistic prevalence in the page's exponential-ratio notation. -/
+/-- For every real $\omega$, $\operatorname{sigmoid}(\omega) = e^{\omega}/(1 + e^{\omega})$, where
+$\operatorname{sigmoid}(\omega) = 1/(1 + e^{-\omega})$. -/
 theorem sigmoid_eq_exp_ratio (ω : ℝ) :
     Real.sigmoid ω = Real.exp ω / (1 + Real.exp ω) := by
   rw [Real.sigmoid_def, Real.exp_neg]
@@ -34,8 +35,10 @@ theorem sigmoid_eq_exp_ratio (ω : ℝ) :
 noncomputable def fittedCluster {N : ℕ} (ω : Fin N → ℝ) (i : Fin N) : Finset (Fin N) :=
   Finset.univ.filter fun j => ω j = ω i
 
-/-- Log likelihood of the independent-binomial working model. For `IsClipFit`, all expected
-variant allele fractions are interior and every likelihood factor is positive. -/
+/-- For purity $\rho$, variants $v_i = (n_i, r_i, C_i)$ and logits $\omega_i$, the sum over $i$ of
+$\log\big(\binom{n_i}{r_i}\theta_i^{r_i}(1-\theta_i)^{n_i-r_i}\big)$, where $\theta_i$ is
+`expectedVAF` at $\rho$, $v_i$ and $\omega_i$, and $\log$ is Lean's total real logarithm
+($\log 0 = 0$ and $\log x = \log\lvert x\rvert$ for $x < 0$). -/
 noncomputable def binomialLogLikelihood {N : ℕ} (ρ : ℝ) (v : Fin N → Variant)
     (ω : Fin N → ℝ) : ℝ :=
   ∑ i, Real.log (binomPmf (v i).depth (expectedVAF ρ (v i) (ω i)) (v i).reads)
@@ -58,16 +61,11 @@ triples. For each candidate `lam ∈ Λ`, fitting minimizes half the sum of
 `max 1 (round ((rᵢ/nᵢ)(ρ Cᵢ + 2(1-ρ))/ρ))`, and
 `θᵢ = sigmoid(ωᵢ) mᵢ / (ρ Cᵢ + 2(1-ρ))`. The working read model is independent binomial,
 with log likelihood `binomialLogLikelihood`. The penalty family is supplied, nonnegative on
-nonnegative arguments and zero at zero; lasso, MCP and SCAD are instances. Zero at zero makes
-the diagonal terms in `clipObjective` vanish.
+nonnegative arguments and zero at zero. Zero at zero makes the diagonal terms in
+`clipObjective` vanish.
 
-The supplied `select lam ω` chooses among fits on the finite regularization grid. An
-information-criterion instance minimizes `κ k(ω) - 2 ℓ(ω)` over all such fits, with
-`ℓ = binomialLogLikelihood ρ v`: AIC takes `κ = 2`, BIC takes `κ = log s` for a supplied
-sample size `s > 1`, and the parameter-count convention `k` is supplied by the instance.
-A bootstrap likelihood-ratio instance uses statistics `2(ℓ(ω_alt) - ℓ(ω_null))` and
-bootstrap-calibrated critical values; the reference fits and rule choosing among accepted
-fits belong to that instance. Selection need not minimize a scalar criterion.
+`select lam ω` is a supplied predicate deciding which pairs of a tuning parameter `lam ∈ Λ`
+and a fit `ω` for it are kept; the declaration fixes no selection rule.
 
 Equal fitted logits form initial clusters. The final partition merges clusters holding
 strictly fewer than 1% of variants into a nearest surviving larger cluster. Explicit
