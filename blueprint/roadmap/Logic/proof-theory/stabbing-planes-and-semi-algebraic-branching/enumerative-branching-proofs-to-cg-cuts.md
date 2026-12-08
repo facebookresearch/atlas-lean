@@ -15,13 +15,23 @@ Once the current relaxation is empty, no further cut is needed. Write $|T|$ for 
 
 **Theorem.** If $T$ is an enumerative branching proof of integer infeasibility for $K$, then there is a list $L = (a_1, \dots, a_N)$ of vectors in $\mathbb{Z}^n$ with $\mathrm{CG}(K, L) = \emptyset$ and $N \le 2|T| - 1$.
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
+Dadush and Tiwari count cuts, not the bits used to write their integer coefficients (Theorem 4, p. 34:10). For a rational polytope, they distinguish this length bound from a polynomial bound on the size of a certified proof obtained by recompilation (pp. 34:4–34:5). Their formal definition of an enumerative branching proof takes rational lower and upper bounds (Definition 12, p. 34:13).
+
+## Depends on
 
 Compact convex subsets of $\mathbb{R}^n$ and integer vectors, as defined above.
 
-Proof prerequisites:
+## Proof sketch
+
+Start at the root with branching direction $a$ and push the hyperplane $a \cdot x = b$ backwards through $K$, starting from the maximum of $a \cdot x$ over $K$. A Chvátal–Gomory cut along $a$ first rounds the maximum down to an integer $b$.
+
+The subtree of the child labelled $a \cdot x = b$ is a valid enumerative proof for the face $K \cap \{a \cdot x = b\}$. Recursively, it yields cuts that empty this face. A lifting lemma for Chvátal–Gomory cuts lifts each of them from the face to a cut on $K$ with the same effect on the face, by adding a large multiple of $a$.
+
+Once the face is removed, the next cut along $a$ lowers $b$ by one. The process continues until $b$ drops below the minimum of $a \cdot x$ over $K$. An induction over the subtrees rooted at the children of the root bounds the number of cuts by $2|T| - 1$.
+
+## Proof depends on
 
 - Lifting Chvátal–Gomory cuts from a face $K \cap \{a \cdot x = b\}$ of a compact convex set to $K$, with the same number of cuts and the same effect on the face (source, Lemmas 20 and 30) (no page).
 
