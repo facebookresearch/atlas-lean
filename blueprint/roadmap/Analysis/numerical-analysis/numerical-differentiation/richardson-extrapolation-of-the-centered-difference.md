@@ -1,6 +1,7 @@
 # Richardson extrapolation of the centered difference quotient
 
 Let $h_0>0$, let $f:\mathbb R\to\mathbb R$ be five times continuously differentiable on $[x-2h_0,x+2h_0]$, and write $D(t)=(f(x+t)-f(x-t))/(2t)$. There is a constant $C\ge 0$ such that for every $0<h\le h_0$,
+
 $$\left|f'(x)-\frac{4D(h)-D(2h)}{3}\right|\le C h^4.$$
 
 ## Related topics
