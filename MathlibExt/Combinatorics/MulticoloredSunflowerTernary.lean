@@ -27,9 +27,9 @@ y + z = 0` for all `(x, y, z) ∈ S` contains three triples with `x₁ + y₂ + 
 
 We prove the conjecture by expanding the zero-sum indicator over the field of three elements.
 
-Source: C. Umans, in Complexity Theory, Oberwolfach Reports 9 (2012), no. 54, p. 3292, Conjecture 7,
-DOI 10.4171/OWR/2012/54. UnsolvedMath record UM-30002241 (`OWR-12177-010`), dataset
-ulamai/UnsolvedMath v1.8.0.
+Source: C. Umans, in Complexity Theory, Oberwolfach Reports 9 (2012), no. 4 (Report 54/2012),
+p. 3292, Conjecture 7, DOI 10.4171/OWR/2012/54. UnsolvedMath record UM-30002241 (`OWR-12177-010`),
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The three triples must not all be equal, and the bound is required only for `n > n₀`, as in Alon,
 Shpilka and Umans's statement of the conjecture (On sunflowers and matrix multiplication, CCC 2012,
@@ -243,28 +243,43 @@ private lemma card_lowDegree (n : ℕ) : ((lowDegree n).card : ℝ) ≤ (14 / 5 
   rw [← mul_pow]
   exact pow_le_pow_left₀ (by positivity) (by norm_num [r]) _
 
-/-- **The multicolored sunflower conjecture holds.** There are a real number $\varepsilon > 0$ and a
-natural number $n_0$ such that for every $n > n_0$, every finite set $S$ of triples $(x, y, z)$ of
-vectors in $(\mathbb{Z}/3)^n$ with $x + y + z = 0$ for every $(x, y, z) \in S$ and with
-$|S| \ge 3^{(1 - \varepsilon) n}$ contains a multicolored sunflower: triples
-$(x_1, y_1, z_1), (x_2, y_2, z_2), (x_3, y_3, z_3) \in S$, not all three equal, with
-$x_1 + y_2 + z_3 = 0$.
+/--
+**The multicolored sunflower conjecture of Alon, Shpilka and Umans, as a statement.** The statement
+that there are a real number $\varepsilon > 0$ and a natural number $n_0$ such that for every
+$n > n_0$, every finite set $S$ of triples $(x, y, z)$ of vectors in $(\mathbb{Z}/3)^n$ with
+$x + y + z = 0$ for every $(x, y, z) \in S$ and with $|S| \ge 3^{(1 - \varepsilon) n}$ contains a
+multicolored sunflower: triples $(x_1, y_1, z_1), (x_2, y_2, z_2), (x_3, y_3, z_3) \in S$, not all
+three equal, with $x_1 + y_2 + z_3 = 0$.
 
-This was resolved in the affirmative: a set $S$ as above with no multicolored sunflower is a
-tricolored sum-free set ($x_a + y_b + z_c = 0$ only for $a = b = c$), and Blasiak, Church, Cohn,
-Grochow, Naslund, Sawin and Umans proved (Theorem A′) that such sets in $(\mathbb{Z}/3)^n$ have at
-most $3 \cdot 3^{(1 - \delta/\log 3) n}$ elements, $\delta = 0.0566\ldots$; Alon, Shpilka and Umans
-had shown that this tricolored version of the cap set bound disproves the strong USP conjecture.
+As of 7 December 2026, the Lean statement `multicoloredSunflowerConjecture_holds` is proved in this
+library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
-Source: C. Umans, in Complexity Theory, Oberwolfach Reports 9 (2012), no. 54, p.
-3292, Conjecture 7, DOI 10.4171/OWR/2012/54; resolution: J. Blasiak, T. Church, H. Cohn, J. A.
-Grochow, E. Naslund, W. F. Sawin and C. Umans, On cap sets and the group-theoretic approach to
-matrix multiplication, Discrete Anal. 2017:3, arXiv:1605.06702, Theorem A′: for H ≅ (ℤ/q)ⁿ, q a
-prime power, every tricolored sum-free set in H (Definition 3.1) has at most 3 |H|^{1 - δ/log q}
-elements, δ = 0.0566...; Section 1: Alon, Shpilka and Umans showed that a tricolored version of the
-cap set bounds would disprove the strong USP conjecture (the source's Theorem 8), and Theorem A
-disproves it via their result; Kleinberg, Sawin and Speyer, arXiv:1607.00047, abstract, restate the
-bound as 3 θⁿ, θ ≈ 2.755, https://arxiv.org/abs/1605.06702.
+Alon, Shpilka and Umans (CCC 2012, Conjecture 6; read in the authors' copy) state: "There exists
+$\epsilon > 0$ so that for $n > n_0$, every collection
+$F \subseteq \mathbb{Z}_3^n \times \mathbb{Z}_3^n \times \mathbb{Z}_3^n$ of at least
+$3^{(1-\epsilon)n}$ ordered sunflowers contains a multicolored sunflower", where a triple $(x,y,z)$
+is an ordered sunflower "if the set $\{x, y, z\}$ is a sunflower in $\mathbb{Z}_3^n$", and a
+collection of ordered triples "contains a multicolored sunflower if it contains three triples,
+$(x^{(1)}, y^{(1)}, z^{(1)})$, $(x^{(2)}, y^{(2)}, z^{(2)})$, $(x^{(3)}, y^{(3)}, z^{(3)})$, not all
+equal, for which $\{x^{(1)}, y^{(2)}, z^{(3)}\}$ form a sunflower". Umans states it as Conjecture 7
+of Oberwolfach Report 54/2012 (p. 3292).
+
+Blasiak, Church, Cohn, Grochow, Naslund, Sawin and Umans (Discrete Anal. 2017:3, Theorem A′; read in
+arXiv:1605.06702v3, §1) prove: "There exists an absolute constant
+$\delta = 2\varepsilon = 0.05663\dots$ such that if $H \cong (\mathbb{Z}/q\mathbb{Z})^n$ for some
+prime power $q$, then every tricolored sum-free set in $H$ has size at most
+$3 \cdot |H|^{1-\frac{\delta}{\log q}}$."
+
+Source: N. Alon, A. Shpilka and C. Umans, On sunflowers and matrix multiplication, 2012 IEEE 27th
+Conference on Computational Complexity (CCC 2012), 214–223, https://doi.org/10.1109/CCC.2012.26,
+Conjecture 6, read in the authors' copy, https://web.math.princeton.edu/~nalon/PDFS/sfmmccc2.pdf; C.
+Umans, in Complexity Theory, Oberwolfach Rep. 9 (2012), no. 4 (Report 54/2012), 3267–3304, p. 3292,
+Conjecture 7, https://doi.org/10.4171/OWR/2012/54; J. Blasiak, T. Church, H. Cohn, J. A. Grochow, E.
+Naslund, W. F. Sawin and C. Umans, On cap sets and the group-theoretic approach to matrix
+multiplication, Discrete Anal. 2017:3, https://doi.org/10.19086/da.1245, Theorem A′, read in
+arXiv:1605.06702v3, https://arxiv.org/abs/1605.06702v3.
 -/
 theorem multicoloredSunflowerConjecture_holds : multicoloredSunflowerConjecture := by
   classical
