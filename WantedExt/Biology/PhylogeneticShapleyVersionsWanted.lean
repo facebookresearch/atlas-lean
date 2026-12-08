@@ -28,7 +28,7 @@ def leafLabels : BranchLengthTree (Fin 4) → List (Fin 4)
   | .leaf a => [a]
   | .node _ l _ r => leafLabels l ++ leafLabels r
 
-/-- Exactly the four taxa, each occurring at one leaf. -/
+/-- **Well-formed four-taxon tree.** Exactly the four taxa, each occurring at one leaf. -/
 def WellFormed (T : BranchLengthTree (Fin 4)) : Prop :=
   (leafLabels T).Nodup ∧ (leafLabels T).toFinset = Finset.univ
 
@@ -49,9 +49,8 @@ noncomputable def rootedGame (T : BranchLengthTree (Fin 4)) : CoopGame (Fin 4) :
       empty := by simp }
 
 /-- Unrooted phylogenetic diversity on the same tree after forgetting its root.
-The minimal connecting subtree contains an edge precisely when the coalition meets both
-sides of its cut. Suppressing the degree-two root preserves this sum; singleton diversity
-is zero. -/
+An edge counts precisely when a coalition member descends from it and another coalition
+member does not; singleton diversity is zero. -/
 noncomputable def unrootedGame (T : BranchLengthTree (Fin 4)) : CoopGame (Fin 4) := by
   classical
   exact

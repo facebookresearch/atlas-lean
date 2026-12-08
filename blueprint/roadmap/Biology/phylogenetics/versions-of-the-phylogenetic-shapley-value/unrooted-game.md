@@ -1,6 +1,5 @@
 # Unrooted Game
 
 Unrooted phylogenetic diversity on the same tree after forgetting its root.
-The minimal connecting subtree contains an edge precisely when the coalition meets both
-sides of its cut. Suppressing the degree-two root preserves this sum; singleton diversity
-is zero.
+An edge counts precisely when a coalition member descends from it and another coalition
+member does not; singleton diversity is zero.
