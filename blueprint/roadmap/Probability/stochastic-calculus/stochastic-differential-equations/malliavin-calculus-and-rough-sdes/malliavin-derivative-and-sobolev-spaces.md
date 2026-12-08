@@ -18,13 +18,13 @@ For a continuously differentiable $\varphi : \mathbb{R} \to \mathbb{R}$ with $|\
 
 ## Depends on
 
-- [Isonormal Gaussian process and Wiener–Itô chaos decomposition](isonormal-gaussian-process-and-wiener-chaos.md)
+- [Isonormal Gaussian process and Wiener chaoses](isonormal-gaussian-process-and-wiener-chaos.md)
 
 ## Proof depends on
 
-- [Isonormal Gaussian process and Wiener–Itô chaos decomposition](isonormal-gaussian-process-and-wiener-chaos.md)
+- [Isonormal Gaussian process and Wiener chaoses](isonormal-gaussian-process-and-wiener-chaos.md)
 
 ## Sources
 
 - D. Nualart, *The Malliavin Calculus and Related Topics*, 2nd ed., Probability and Its Applications, Springer (2006), [Springer](https://link.springer.com/book/10.1007/3-540-28329-3), Chapter 1, Section 1.2, Definition 1.2.1, Proposition 1.2.1, and Proposition 1.2.3.
-- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <https://nualart.ku.edu/Course.pdf>, Sections 5.1–5.2, Definition 5.1, Proposition 5.3 and Proposition 5.4 (with $\alpha = 0$ for the chain rule).
+- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <http://web.archive.org/web/20250909115259/https://nualart.ku.edu/Course.pdf>, Sections 5.1–5.2, Definition 5.1, Proposition 5.3 and Proposition 5.4.

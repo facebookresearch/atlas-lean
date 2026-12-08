@@ -33,4 +33,4 @@ differing by the Itô correction $\frac{1}{2}\langle B \rangle_T = \frac{1}{2}T$
 
 - I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Graduate Texts in Mathematics 113, Springer (1991), [Springer](https://link.springer.com/book/10.1007/978-1-4612-0949-2), Chapter 3, Section 3.2, Example 3.2.10 and Section 3.3.
 - P. E. Protter, *Stochastic Integration and Differential Equations*, 2nd ed., Stochastic Modelling and Applied Probability 21, Springer (2005), [Springer](https://link.springer.com/book/10.1007/978-3-662-10061-5), Chapter II, Section 7 (Fisk–Stratonovich integral).
-- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <https://nualart.ku.edu/Course.pdf>, Section 4.6 (Proposition 4.8, and the chain rule for $f \in C^3$ with $f(x) = x^2/2$).
+- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <http://web.archive.org/web/20250909115259/https://nualart.ku.edu/Course.pdf>, Section 4.6 (Proposition 4.8, and the chain rule for $f \in C^3$ with $f(x) = x^2/2$).

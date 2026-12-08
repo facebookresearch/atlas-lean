@@ -22,10 +22,10 @@ Moreover:
 ## Proof depends on
 
 - [Itô integral as an element of $L^2$](../../it-integral/ito-integral-l2.md)
-- [Isonormal Gaussian process and Wiener–Itô chaos decomposition](isonormal-gaussian-process-and-wiener-chaos.md)
+- [Isonormal Gaussian process and Wiener chaoses](isonormal-gaussian-process-and-wiener-chaos.md)
 - [Malliavin derivative and Gaussian Sobolev spaces $\mathbb{D}^{k,p}$](malliavin-derivative-and-sobolev-spaces.md)
 
 ## Sources
 
 - D. Nualart, *The Malliavin Calculus and Related Topics*, 2nd ed., Probability and Its Applications, Springer (2006), [Springer](https://link.springer.com/book/10.1007/3-540-28329-3), Chapter 1, Section 1.3, Definition 1.3.1, Proposition 1.3.3, and Proposition 1.3.11.
-- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <https://nualart.ku.edu/Course.pdf>, Definition 5.4, property (30) and Theorem 5.7.
+- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <http://web.archive.org/web/20250909115259/https://nualart.ku.edu/Course.pdf>, Definition 5.4, property (30) and Theorem 5.7.

@@ -35,4 +35,4 @@ Break the theorem into four self-contained milestones following Nualart Chapter 
 - D. Nualart, *The Malliavin Calculus and Related Topics*, 2nd ed., Probability and Its Applications, Springer (2006), [Springer](https://link.springer.com/book/10.1007/3-540-28329-3), Chapter 2, Section 2.1, Theorem 2.1.4 and Section 2.3, Theorem 2.3.2.
 - P. Malliavin, *Stochastic calculus of variation and hypoelliptic operators*, Proc. Internat. Symp. SDE Kyoto (1978), 195–263.
 - J. Norris, *Simplified Malliavin calculus*, Séminaire de Probabilités XX, Lecture Notes in Math. 1204, Springer (1986), 101–130, [Springer](https://link.springer.com/chapter/10.1007/BFb0075716).
-- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <https://nualart.ku.edu/Course.pdf>, Definition 9.4, Theorem 9.6 and Theorem 10.8.
+- D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of Kansas, <http://web.archive.org/web/20250909115259/https://nualart.ku.edu/Course.pdf>, Definition 9.4, Theorem 9.6 and Theorem 10.8.

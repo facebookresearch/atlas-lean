@@ -2,7 +2,7 @@
 
 Isonormal Gaussian processes, Wiener chaos decomposition, Malliavin derivative and Sobolev spaces, Skorokhod divergence and integration by parts, the Clark–Ocone representation, Malliavin's smoothness criterion for densities, and the Brownian rough-path bridge to rough differential equations.
 
-- [Isonormal Gaussian process and Wiener–Itô chaos decomposition](isonormal-gaussian-process-and-wiener-chaos.md)
+- [Isonormal Gaussian process and Wiener chaoses](isonormal-gaussian-process-and-wiener-chaos.md)
 - [Malliavin derivative and Gaussian Sobolev spaces $\mathbb{D}^{k,p}$](malliavin-derivative-and-sobolev-spaces.md)
 - [Skorokhod divergence operator and Malliavin integration by parts](skorokhod-divergence-and-malliavin-integration-by-parts.md)
 - [Clark–Ocone martingale representation formula](clark-ocone-representation-formula.md)
