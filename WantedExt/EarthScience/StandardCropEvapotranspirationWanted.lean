@@ -27,8 +27,7 @@ asserting that the supplied coefficient is intended for these standard condition
 
 The constructed nonnegative rate is `Kc crop field period * ETo field period`, measured
 in mm/day as water depth per unit field area per day. Either zero input gives zero output.
-No reference-rate calculation or denominator restriction is required. Varying the supplied
-nonnegative values gives the function on `[0, ∞) × [0, ∞)`.
+No reference-rate calculation or denominator restriction is required.
 
 Sources: R. G. Allen, L. S. Pereira, D. Raes and M. Smith, _Crop Evapotranspiration:
 Guidelines for Computing Crop Water Requirements_, FAO Irrigation and Drainage Paper 56,
