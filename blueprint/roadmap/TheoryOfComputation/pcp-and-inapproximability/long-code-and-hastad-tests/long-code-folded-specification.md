@@ -1,4 +1,4 @@
-# Long code and folded tables specification
+# A long-code specification pairs coordinate tables with their folding and distance laws
 
 A bundle, for `n` labels, of the
 long-code function and the folded predicate over tables on the `n`-dimensional cube,
