@@ -46,8 +46,10 @@ This node is still to be broken down. A good expansion states and links:
 - [Dual abelian variety](../../dual-abelian-variety.md), for $\hat A$, $\varphi_L$ and ${}^t i$
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for isogenies and their
   degree
-- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
-  for the lattices of periods and the Riemann form over $\mathbb{C}$
+- [The exponential and the lattice of periods of a complex abelian variety](../autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md),
+  for the lattices of periods over $\mathbb{C}$
+- [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
+  for the Riemann form over $\mathbb{C}$
 
 ## Sources
 

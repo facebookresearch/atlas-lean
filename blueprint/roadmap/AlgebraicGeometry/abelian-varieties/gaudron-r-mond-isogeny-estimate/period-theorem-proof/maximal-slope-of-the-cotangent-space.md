@@ -49,7 +49,9 @@ and Rémond (pp. 10–11):
 - [Néron model of an abelian variety](../../neron-model.md), for the integral structure of $t_A$
 - [Semistable reduction theorem for abelian varieties](../../semistable-reduction-theorem.md), for
   the convention on slopes
-- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
+- [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
+  for the Riemann form of $L_\sigma$
+- [The Riemann form is positive definite exactly for ample sheaves](../autissier-matrix-lemma-proof/riemann-form-positive-definite-iff-ample.md),
   for the archimedean norms
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h(A)$
 

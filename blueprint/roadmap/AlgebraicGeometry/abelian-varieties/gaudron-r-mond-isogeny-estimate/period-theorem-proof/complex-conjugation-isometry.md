@@ -36,8 +36,12 @@ $\overline{H}$.
 - [Polarization](../../polarization.md)
 - [Base change of an abelian variety along a field extension](../../stable-faltings-height/field-base-change.md),
   for $\bar A$ and $A_\sigma$
-- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
-  for tangent spaces, lattices of periods and Riemann forms
+- [The exponential and the lattice of periods of a complex abelian variety](../autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md),
+  for tangent spaces and lattices of periods
+- [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
+  for Riemann forms
+- [The Riemann form is positive definite exactly for ample sheaves](../autissier-matrix-lemma-proof/riemann-form-positive-definite-iff-ample.md),
+  for the norms of the Riemann forms
 
 ## Proof depends on
 

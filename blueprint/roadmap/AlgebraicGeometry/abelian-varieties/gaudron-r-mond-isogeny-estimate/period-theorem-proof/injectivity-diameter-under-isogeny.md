@@ -30,8 +30,10 @@ give the two inequalities.
 
 ## Proof depends on
 
-- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
-  for the lift $df$ of $f$ to the tangent spaces and the Riemann form of $f^* L$
+- [The exponential and the lattice of periods of a complex abelian variety](../autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md),
+  for the tangent spaces and lattices of periods of $A$ and $B$
+- [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
+  for the Riemann forms of $L$ and $f^* L$
 
 ## Sources
 

@@ -27,18 +27,23 @@ the diagonal $B$, $\delta(A, L, B) = \rho(A, L) / \sqrt{2}$. Gaudron and Rémond
 $\delta(A, L, B)$ as the least norm of a nonzero element of the lattice $\Omega_A / \Omega_B$ of
 the real vector space $t_A / t_B$, with the quotient norm.
 
-Gaudron and Rémond take the Riemann form $H$ of $L$ from its Appell–Humbert data $(H, \chi)$: $H$ is
-a hermitian form on $t_A$, linear in the second variable, with $\operatorname{Im} H(\Omega_A,
-\Omega_A) \subset \mathbb{Z}$; it depends only on the class of $L$ in the Néron–Severi group, and
-it is positive definite because $L$ is ample.
+Gaudron and Rémond take the Riemann form $H$ of $L$ from its
+[Appell–Humbert datum](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md), and it is
+[positive definite](../autissier-matrix-lemma-proof/riemann-form-positive-definite-iff-ample.md) because $L$ is ample.
 
 ## Depends on
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
 - [Polarization](../../polarization.md)
+- [The exponential and the lattice of periods of a complex abelian variety](../autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md),
+  for $t_A$ and $\Omega_A$
+- [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
+  for the Riemann form
+- [The Riemann form is positive definite exactly for ample sheaves](../autissier-matrix-lemma-proof/riemann-form-positive-definite-iff-ample.md),
+  for the norm $\lVert \cdot \rVert_L$
 - [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
-  for $t_A$, $\Omega_A$, the Riemann form and $\rho(A, L)$
+  for $\rho(A, L)$
 - [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 

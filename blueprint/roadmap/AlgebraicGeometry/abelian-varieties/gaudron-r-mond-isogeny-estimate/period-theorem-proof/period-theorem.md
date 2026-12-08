@@ -65,8 +65,12 @@ and $x \le (\deg_L A)^{-1/g}$, the theorem follows.
 - [Polarization](../../polarization.md)
 - [Base change of an abelian variety along a field extension](../../stable-faltings-height/field-base-change.md),
   for $A_\sigma$
-- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
-  for $\Omega_{A_\sigma}$ and $\lVert \cdot \rVert_{L,\sigma}$
+- [The exponential and the lattice of periods of a complex abelian variety](../autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md),
+  for $\Omega_{A_\sigma}$
+- [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
+  for the Riemann form of $L_\sigma$
+- [The Riemann form is positive definite exactly for ample sheaves](../autissier-matrix-lemma-proof/riemann-form-positive-definite-iff-ample.md),
+  for $\lVert \cdot \rVert_{L,\sigma}$
 - [Avoidance and essential minima](essential-minimum.md)
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md)
 
