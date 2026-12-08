@@ -21,7 +21,6 @@ Topics added since this subject's fields were last revised.
 - [Component Group](component-group/README.md)
 - [Constant Term Slash Det P](constant-term-slash-det-p/README.md)
 - [Cyclotomic Eigenspace Vanishing](cyclotomic-eigenspace-vanishing/README.md)
-- [Eisenstein Weight Two Basis](eisenstein-weight-two-basis/README.md)
 - [Erdos Problem1051](erdos-problem1051/README.md)
 - [Erdos Problem1096](erdos-problem1096/README.md)
 - [Erdos Problem1141](erdos-problem1141/README.md)
