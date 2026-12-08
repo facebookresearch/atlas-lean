@@ -11,6 +11,10 @@ Let $M$ be a discounted MDP with a finite state set and a nonempty finite action
 
 $$\|Q^\star_{s,u} - Q^\star_{s,u'}\|_\infty \le |u - u'| \quad\text{and}\quad \|Q^\pi_{s,u} - Q^\pi_{s,u'}\|_\infty \le |u - u'|.$$
 
+## Remarks
+
+**The source's claims beyond the statement above.** Agarwal, Kakade and Yang, §2, footnote 2: "We consider the setting where the rewards are in $[0,1]$"; §2: "$\gamma \in (0,1)$ is a discount factor"; Lemma 8: "for all policies $\pi$".
+
 ## Sources
 
-- A. Agarwal, S. Kakade and L. F. Yang, "Model-Based Reinforcement Learning with a Generative Model is Minimax Optimal", *Proceedings of the Thirty Third Conference on Learning Theory*, PMLR 125 (2020), 67–83, [proceedings.mlr.press](https://proceedings.mlr.press/v125/agarwal20b.html): Section 4.2 (definition of $M_{s,u}$), Lemma 8 and Lemma 9; Lemmas 8 and 9 are stated there for all stationary policies, stochastic ones included, of which the deterministic case here is a special case.
+- A. Agarwal, S. Kakade and L. F. Yang, "Model-Based Reinforcement Learning with a Generative Model is Minimax Optimal", *Proceedings of the Thirty Third Conference on Learning Theory*, PMLR 125 (2020), 67–83, [proceedings.mlr.press](https://proceedings.mlr.press/v125/agarwal20b.html): Section 4.2 (definition of $M_{s,u}$), Lemma 8 and Lemma 9. The paper allows stochastic stationary policies. The statement above restricts to deterministic stationary policies, but allows arbitrary real rewards and includes $\gamma=0$.
