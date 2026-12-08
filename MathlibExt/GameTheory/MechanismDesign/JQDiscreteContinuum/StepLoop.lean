@@ -120,7 +120,8 @@ theorem le_buyerPot_of_forall_lt (hr : ConcaveOn ℝ (Icc 0 1) r)
   ge_of_tendsto (tendsto_buyerPot_left hr hc hr0 hp hs1)
     (by filter_upwards [Ioo_mem_nhdsLT hap] with q hq using h q hq)
 
-/-- The potential through the odds. -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) ≥ 0` and `0 < sellQuantile r p`,
+`buyerPot r p = Real.log (1 + p / odds r p)`. -/
 theorem buyerPot_eq_log_odds (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (hr0 : 0 ≤ r 0) {p : ℝ} (hs0 : 0 < sellQuantile r p) :
     buyerPot r p = Real.log (1 + p / odds r p) := by
@@ -136,7 +137,8 @@ theorem buyerPot_nonneg (hc : ContinuousOn r (Icc 0 1)) (hr0 : 0 ≤ r 0) {p : �
     (hs1 : sellQuantile r p < 1) : 0 ≤ buyerPot r p :=
   pricingPotential_const_nonneg hp (by linarith) (by linarith [(sellQuantile_mem hc hr0 p).1.1])
 
-/-- The potential in the form used by the slack hypotheses. -/
+/-- For any curve `r : ℝ → ℝ` and real `p`, `buyerPot r p = Real.log (1 + p * (1 - (1 -
+sellQuantile r p)) / (1 - sellQuantile r p))`. -/
 theorem buyerPot_eq' (r : ℝ → ℝ) (p : ℝ) :
     buyerPot r p = Real.log (1 + p * (1 - (1 - sellQuantile r p)) / (1 - sellQuantile r p)) := by
   simp only [buyerPot, pricingPotential, mul_div_assoc]
@@ -156,7 +158,10 @@ variable {lam v U D : ℝ}
 include hr hc hr0 hv1 hvU hlam hl hF hlin hpot hD0 hsv1
 
 omit hsv1 in
-/-- **Below `v`.** Both potentials are constant and differ by `∆`. -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < U`, `lam > 0`, `D ≥ 0`,
+`exp (-D) * lam - (1 - exp (-D)) > 0`, `(valueLaw r).real (Iio p) < 1` on `(0, U)`, `odds r p =
+p / lam` on `(0, v]`, `exp (-D) * p - (1 - exp (-D)) * odds r p > 0` on `(0, U)`, and `p ∈ (0,
+v]`, `buyerPot (diminishCurve r D U) p = buyerPot r p - D`. -/
 theorem buyerPot_diminishCurve_low {p : ℝ} (hp : p ∈ Ioc 0 v) :
     buyerPot (diminishCurve r D U) p = buyerPot r p - D := by
   have hv0 : 0 < v := by linarith
@@ -192,7 +197,9 @@ theorem buyerPot_diminishCurve_low {p : ℝ} (hp : p ∈ Ioc 0 v) :
     Real.log_exp]
   ring
 
-/-- **At the endpoint `ū`**, an equality, for jump buyers too. -/
+/-- Under the hypotheses of `buyerPot_diminishCurve_low` together with `sellQuantile r v < 1`
+and `D ≤ buyerPot r q` for all `q ∈ [v, U)`, `buyerPot (diminishCurve r D U) U = buyerPot r U -
+D`. -/
 theorem buyerPot_diminishCurve_top (hsel : ∀ q ∈ Ico v U, D ≤ buyerPot r q) :
     buyerPot (diminishCurve r D U) U = buyerPot r U - D := by
   have hv0 : 0 < v := by linarith
@@ -245,7 +252,8 @@ theorem buyerPot_diminishCurve_top (hsel : ∀ q ∈ Ico v U, D ≤ buyerPot r q
   rw [buyerPot, hsb, sub_sub_cancel]
   exact pricingPotential_sub_of_le (F := fun _ => 1 - sellQuantile r U) hU0 hF0 hF1 hDU rfl
 
-/-- **The decrement on `(0, ū]`.** -/
+/-- Under the hypotheses of `buyerPot_diminishCurve_top`, for every `p ∈ (0, U]`, `buyerPot
+(diminishCurve r D U) p = buyerPot r p - D`. -/
 theorem buyerPot_diminishCurve_Ioc (hsel : ∀ q ∈ Ico v U, D ≤ buyerPot r q) {p : ℝ}
     (hp : p ∈ Ioc 0 U) : buyerPot (diminishCurve r D U) p = buyerPot r p - D := by
   rcases le_or_gt p v with hpv | hpv
@@ -260,8 +268,11 @@ end
 
 /-! ### The slack inside an iteration -/
 
-/-- **Buyer `k`'s slack on `[v, ū]`** (`hslackAll` of `lemma20_E1_share`) from (33) for the
-iteration's buyers and the decrements of the processed buyers `A`. -/
+/-- For disjoint finite sets `A, B`, `k ∈ B`, curves `rr i, rb i`, shares `d i`, and reals `Rγ,
+Rγk, δ, v, ub`: if on `[v, ub]` every `i ∈ A` has `buyerPot (rb i) p = buyerPot (rr i) p - d i`
+and `0 ≤ buyerPot (rb i) p`, every `i ∈ B` has `0 ≤ buyerPot (rr i) p`, `Rγk = Rγ + ∑ i ∈ A, d
+i`, and `Rγ + ∑ i ∈ A ∪ B, buyerPot (rr i) p ≤ R p - δ`, then for every `p ∈ [v, ub]`, `Rγk +
+log (1 + p * (1 - (1 - sellQuantile (rr k) p)) / (1 - sellQuantile (rr k) p)) ≤ R p - δ`. -/
 theorem slackAll_process {ι : Type*} [DecidableEq ι] {A B : Finset ι} {k : ι} (hk : k ∈ B)
     (hAB : Disjoint A B) {rr rb : ι → ℝ → ℝ} {d : ι → ℝ} {Rγ Rγk δ v ub : ℝ}
     (hdim : ∀ i ∈ A, ∀ p ∈ Icc v ub, buyerPot (rb i) p = buyerPot (rr i) p - d i)

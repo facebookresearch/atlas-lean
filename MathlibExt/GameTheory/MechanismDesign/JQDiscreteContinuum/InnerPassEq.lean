@@ -22,7 +22,7 @@ buyer `k` (e.g. Case II of Lemma 17, `∆ = Ψ(v)`). For such a buyer the select
 and there are two branches, distinct from the interior case `v_k < ū` (where `∆_k < Ψ_k(v_k)`
 always, `share_lt_pot`):
 
-* **top atom**, `0 < ∆_k < Ψ_k(v_k)`: the new buyer is `diminishCurve r ∆ ū` (`= diminishTopCurve`),
+* **top atom**, `0 < ∆_k < Ψ_k(v_k)`: the new buyer is `diminishCurve r ∆ ū`,
   with its whole segment `p/λ̄` up to `ū` and an atom there (`lemma20_E1_topeq`, through
   `lemma20_E1_top` and `JQTopAtom.diminishTop_data`);
 * **retirement**, `∆_k = Ψ_k(v_k)` (`e^{-∆} λ = 1 - e^{-∆}`): the new buyer is the zero buyer
@@ -96,13 +96,15 @@ theorem hl_of_lt_log {lam D : ℝ} (hlam : 0 < lam) (h : D < Real.log (1 + lam))
     rw [Real.exp_neg, ← div_eq_inv_mul, lt_div_iff₀ (Real.exp_pos D), one_mul]; exact h1
   linarith
 
-/-- The selection gives `∆ ≤ Ψ(v)` whenever `v ≤ ū`. -/
+/-- For `v ≤ ub`, if `D ≤ buyerPotC r v q` for all `q < ub`, then `D ≤ buyerPot r v`. -/
 theorem share_le_pot {v ub D : ℝ} (hvub : v ≤ ub)
     (hsel : ∀ q, q < ub → D ≤ buyerPotC r v q) : D ≤ buyerPot r v := by
   have h := hsel (v - 1) (by linarith)
   rwa [buyerPotC, max_eq_right (by linarith : v - 1 ≤ v)] at h
 
-/-- In the interior case `v < ū` the share is strictly below `Ψ(v)`. -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < ub`, `lam > 0`,
+`(valueLaw r).real (Iio p) < 1` on `(0, ub)`, `odds r p = p / lam` on `(0, v]`, strict monopoly
+on `(v, ub)`, `D > 0`, and `D ≤ buyerPotC r v q` for all `q < ub`, we have `D < buyerPot r v`. -/
 theorem share_lt_pot {lam v ub D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv1 : 1 < v) (hvub : v < ub) (hlam : 0 < lam)
@@ -152,10 +154,6 @@ theorem buyerPot_linear_curve {U μ p : ℝ} (hU : 0 < U) (hμ : 0 < μ) (hp : p
   rw [hs, h1, div_div_div_cancel_right₀ hne, ht, one_div_div,
     mul_comm p, div_mul_cancel₀ μ hp.1.ne']
 
-/-- Definitional unfolding `diminishTopCurve r D U = diminishCurve r D U`. -/
-theorem diminishTopCurve_eq (r : ℝ → ℝ) (D U : ℝ) : diminishTopCurve r D U = diminishCurve r D U :=
-  rfl
-
 /-- **Top atom**: the potential drops by `∆` on `(0, ū]` when `v = ū` and `∆ < Ψ(ū)`. -/
 theorem buyerPot_top_Ioc {lam U D : ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0) (hU : 0 < U) (hlam : 0 < lam)
@@ -180,77 +178,14 @@ theorem buyerPot_top_Ioc {lam U D : ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r)
     Real.log_exp]
   ring
 
-/-! ### Lemma 21's top data with `v ≤ ū` -/
-
-/-- `lemma21_top_data_new` with `v ≤ ū` (the same proof; the strict inequality was not used). -/
-theorem lemma21_top_data_le (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
-    (hr0 : r 0 = 0) {v ub D : ℝ}
-    (hsv : sellQuantile r v ∈ Ioo (0 : ℝ) 1)
-    (hC1 : ∀ u ∈ Ioo 0 (sellQuantile r v), 1 ≤ rightSlope r u)
-    (hv1 : 1 < v) (hvub : v ≤ ub) (hD0 : 0 ≤ D)
-    (hbey : ∀ p, ub < p → pricingPotential (fun _ => 1 - sellQuantile r p) p ≤ D) :
-    ∃ φu Fu : ℝ, 1 ≤ φu ∧ φu ≤ ub ∧ 0 < Fu ∧ Fu ≤ 1 ∧ pricingPotential (fun _ => Fu) ub ≤ D ∧
-      (∀ γ, ub ≤ γ → ∫ x in φu..γ, (1 - virtualCDF r x) ≤ (ub - φu) * (1 - Fu)) ∧
-      ∀ y ∈ Ico 1 φu, 0 < virtualQuantile r y ∧
-        r (virtualQuantile r y) / virtualQuantile r y ≤ ub := by
-  have hr0le : 0 ≤ r 0 := hr0.ge
-  have hub0 : 0 < ub := by linarith
-  have hsub : sellQuantile r ub ≤ sellQuantile r v := sellQuantile_antitone hr0le hvub
-  have hale : rightQuantile r ub ≤ sellQuantile r ub := rightQuantile_le hr0le ub
-  have ha1 : rightQuantile r ub < 1 := (hale.trans hsub).trans_lt hsv.2
-  have hupa : ∀ p, ub < p → sellQuantile r p ≤ rightQuantile r ub := fun p hp =>
-    sellQuantile_le_rightQuantile hc hr0le hp
-  have hs1 : ∀ p, ub < p → sellQuantile r p < 1 := fun p hp => (hupa p hp).trans_lt ha1
-  have hb := rightQuantile_bound hc hr0le hub0 hD0 hs1 hbey
-  rcases eq_or_lt_of_le (rightQuantile_nonneg hc hr0le ub) with ha | ha
-  · have hcap := cap_of_rightQuantile_zero hr0 (u := ub) (fun p hp => by rw [ha]; exact hupa p hp)
-    obtain ⟨h1, h2, h3, h4⟩ := lemma21_top_data hr hr0le hcap hsv hC1 hD0
-    refine ⟨topVirtual r, 1, h1, h2, one_pos, le_rfl, h3, fun γ _ => h4 γ, fun y hy => ?_⟩
-    have hbdd : BddAbove (rightSlope r '' Ioo 0 1) :=
-      ⟨ub, by rintro _ ⟨w, hw, rfl⟩; exact rightSlope_le_of_cap hr hr0le hcap hw⟩
-    obtain ⟨_, ⟨w, hw, rfl⟩, hyw⟩ := exists_lt_of_lt_csSup
-      (⟨_, ⟨1 / 2, ⟨by norm_num, by norm_num⟩, rfl⟩⟩ : (rightSlope r '' Ioo 0 1).Nonempty) hy.2
-    have hqy0 : 0 < virtualQuantile r y :=
-      hw.1.trans_le (le_csSup (bddAbove_insert_virtualSet y) (mem_insert_of_mem _ ⟨hw, hyw.le⟩))
-    refine ⟨hqy0, ?_⟩
-    rw [div_le_iff₀ hqy0]
-    exact hcap _ ⟨hqy0.le, virtualQuantile_le_one y⟩
-  · set a := rightQuantile r ub with ha_def
-    have hra : r a = ub * a := mul_eq_of_rightQuantile hr hc hr0le hupa hale ha ha1
-    have hav : a ≤ sellQuantile r v := hale.trans hsub
-    have hsl1 : ∀ w ∈ Ioo 0 a, 1 ≤ rightSlope r w := fun w hw =>
-      hC1 w ⟨hw.1, hw.2.trans_le hav⟩
-    have hne : (rightSlope r '' Ioo 0 a).Nonempty := ⟨_, ⟨a / 2, ⟨by linarith, by linarith⟩, rfl⟩⟩
-    have hbddb : BddBelow (rightSlope r '' Ioo 0 a) :=
-      ⟨1, by rintro _ ⟨w, hw, rfl⟩; exact hsl1 w hw⟩
-    set φu := min (sInf (rightSlope r '' Ioo 0 a)) ub with hφu_def
-    have hφ1 : 1 ≤ φu :=
-      le_min (le_csInf hne (by rintro _ ⟨w, hw, rfl⟩; exact hsl1 w hw)) (by linarith)
-    have hφub : φu ≤ ub := min_le_right _ _
-    have hφw : ∀ w ∈ Ioo 0 a, φu ≤ rightSlope r w := fun w hw =>
-      (min_le_left _ _).trans (csInf_le hbddb ⟨w, hw, rfl⟩)
-    have hsa_ub : rightSlope r a ≤ ub := by
-      have := rightSlope_le_slope_left hr le_rfl ha ha1
-      rw [slope_def_field, hr0, sub_zero, sub_zero, hra, mul_div_assoc, div_self ha.ne',
-        mul_one] at this
-      exact this
-    have hsa : rightSlope r a ≤ φu :=
-      le_min (le_csInf hne (by
-        rintro _ ⟨w, hw, rfl⟩
-        exact antitoneOn_rightSlope hr ⟨hw.1, hw.2.trans ha1⟩ ⟨ha, ha1⟩ hw.2.le)) hsa_ub
-    refine ⟨φu, 1 - a, hφ1, hφub, by linarith, by linarith,
-      buyerPotential_right_le hub0 ha.le ha1 hb, fun γ hγ =>
-        integral_top_le_of_rightQuantile hr hc hr0 ha ha1 hra (by linarith) (hφub.trans hγ) hφw hsa,
-      fun y hy => ?_⟩
-    have hqa : a ≤ virtualQuantile r y :=
-      le_virtualQuantile_of_forall ha ha1.le fun w hw => hy.2.le.trans (hφw w hw)
-    have hqy0 : 0 < virtualQuantile r y := ha.trans_le hqa
-    exact ⟨hqy0, price_le_of_rightQuantile_le hc hr0le hupa ha1 hqy0
-      (virtualQuantile_le_one y) hqa⟩
-
 /-! ### (E1) in the two branches -/
 
-/-- **(E1), top-atom branch** (`v = ū`, `0 < ∆ < Ψ(v)`). -/
+/-- Given iteration parameters (`1 < vs ≤ v ≤ γs`, `1 < γ' < γ ≤ γs`, `R γ' = R γ + D`, `0 < D ≤
+Ds = (vs - 1)/(3 * γs^2) * κ * δs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1`), other buyers `ρ i`, old buyer
+`r` (concave and continuous on `[0, 1]`, `r(0) = 0`, maximized at `sellQuantile r v`, (C1),
+`rightSlope r ≤ γ`, `1 < v`, `v = ub ≤ γ'`, `lam > 0`, `odds r p = p / lam` on `(0, v]`, `D <
+buyerPot r v`), beyond-top bound `buyerPotC r v p ≤ D` for `p > v`, and slack at `v`, proves the
+weighted (E1) integral inequality for `diminishCurve r D v`. -/
 theorem lemma20_E1_topeq {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {κ γs Ds δs vs γ γ' D lam v ub : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ v) (hvγs : v ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)
@@ -287,35 +222,36 @@ theorem lemma20_E1_topeq {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) 
     have h := hshare_beyond p hp
     rwa [buyerPotC, max_eq_left hp.le] at h
   obtain ⟨φu, Fu, hφ1, hφU, hFu0, hFu1, hpotu, hML4, hY0⟩ :=
-    lemma21_top_data_le hr hc hr0 ⟨hs0, hs1⟩ hC1 hv1 le_rfl hDpos.le hbey
+    lemma21_top_data_new hr hc hr0 ⟨hs0, hs1⟩ hC1 hv1 le_rfl hDpos.le hbey
   obtain ⟨hr', hc', hr0', -, -, -, -, -, -, hFb, -, -, -, htop'⟩ :=
     JQTopAtom.diminishTop_data hr hc hr0 hv1 hγv hlam hDpos.le hl hlin
-  have hr'' : ConcaveOn ℝ (Icc 0 1) (diminishTopCurve r D v) := hr'
-  have hc'' : ContinuousOn (diminishTopCurve r D v) (Icc 0 1) := hc'
-  have hr0'' : diminishTopCurve r D v 0 = 0 := hr0'
-  have htop'' : ∀ u ∈ Ioo (0 : ℝ) 1, rightSlope (diminishTopCurve r D v) u ≤ γ := htop'
-  have hFb' : (valueLaw (diminishTopCurve r D v)).real (Iio v) =
+  have hr'' : ConcaveOn ℝ (Icc 0 1) (diminishCurve r D v) := hr'
+  have hc'' : ContinuousOn (diminishCurve r D v) (Icc 0 1) := hc'
+  have hr0'' : diminishCurve r D v 0 = 0 := hr0'
+  have htop'' : ∀ u ∈ Ioo (0 : ℝ) 1, rightSlope (diminishCurve r D v) u ≤ γ := htop'
+  have hFb' : (valueLaw (diminishCurve r D v)).real (Iio v) =
       v * (valueLaw r).real (Iio v) /
         (v * Real.exp (-D) + (v - 1) * (valueLaw r).real (Iio v) * (1 - Real.exp (-D))) := hFb
   rw [valueLaw_real_Iio hr'' hc'' hr0''.ge, valueLaw_real_Iio hr hc hr0le] at hFb'
   have hlink : ∀ p ∈ Icc v v, 1 - p * (1 - sellQuantile r p) / (p * Real.exp (-D) +
       (p - 1) * (1 - sellQuantile r p) * (1 - Real.exp (-D))) ≤
-        sellQuantile (diminishTopCurve r D v) p := by
+        sellQuantile (diminishCurve r D v) p := by
     intro p hp
     rw [show p = v from le_antisymm hp.2 hp.1]
     linarith [hFb']
-  have hlower := lemma21_lower_data_gen (rb := diminishTopCurve r D v) (γ := γ) (δs := δs)
+  have hlower := lemma21_lower_data_gen (rb := diminishCurve r D v) (γ := γ) (δs := δs)
     (Y0 := φu) (P := v) hr hc hr0 hmax hrv ⟨hs0, hs1⟩ hvv hubγ' hγ'γ hr'' hc'' hr0'' htop''
     hY0 hlink (fun p hp => by
       rw [show p = v from le_antisymm hp.2 hp.1]; exact hslackAll v ⟨le_rfl, le_rfl⟩)
   have hslack := hslackAll v ⟨le_rfl, le_rfl⟩
   rw [sub_sub_cancel] at hslack
-  rw [← diminishTopCurve_eq]
   exact lemma20_E1_top s ρ hvs hvv hvγs hγ' hγ'γ hγ hR hDpos.le hDs hδ0 hδ1 hκ0 hκ1 hDs_def
     hslack hρ1 hqos hqs1 hκ hr hc hr0 hmax hC1 htop hv1 hγv hlam hl hlin hv1 hubγ' hφ1 hφU
     hFu0 hFu1 hpotu (hML4 γ hγv) hlower
 
-/-- **(E1), retirement branch** (`v = ū`, `∆ = Ψ(v)`): the new buyer is the zero buyer. -/
+/-- Under the hypotheses of `lemma20_E1_topeq` with `D = buyerPot r v` (instead of `D < buyerPot
+r v`), proves the weighted (E1) integral inequality replacing `r` by the zero buyer `fun _ =>
+0`. -/
 theorem lemma20_E1_retire {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {κ γs Ds δs vs γ γ' D lam v ub : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ v) (hvγs : v ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)
@@ -349,7 +285,7 @@ theorem lemma20_E1_retire {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ)
     have h := hshare_beyond p hp
     rwa [buyerPotC, max_eq_left hp.le] at h
   obtain ⟨φu, Fu, hφ1, hφU, hFu0, hFu1, hpotu, hML4, hY0⟩ :=
-    lemma21_top_data_le hr hc hr0 ⟨hs0, hs1⟩ hC1 hv1 le_rfl hDpos.le hbey
+    lemma21_top_data_new hr hc hr0 ⟨hs0, hs1⟩ hC1 hv1 le_rfl hDpos.le hbey
   have hz_conc : ConcaveOn ℝ (Icc 0 1) (fun _ : ℝ => (0 : ℝ)) := concaveOn_const 0 (convex_Icc 0 1)
   have hz_cont : ContinuousOn (fun _ : ℝ => (0 : ℝ)) (Icc 0 1) := continuousOn_const
   have hγ0 : 0 ≤ γ := by linarith
@@ -395,10 +331,12 @@ noncomputable def innerCurveEq (rr : ℕ → ℝ → ℝ) (vv d : ℕ → ℝ) (
   if d i ≤ 0 then rr i
   else if buyerPot (rr i) (vv i) ≤ d i then fun _ => 0 else diminishCurve (rr i) (d i) ub
 
-/-- The other buyers in the `k`-th process. -/
+/-- `hybridCurveEq rr vv d ub k i` is `innerCurveEq rr vv d ub i` if `i < k`, and `rr i`
+otherwise. -/
 noncomputable def hybridCurveEq (rr : ℕ → ℝ → ℝ) (vv d : ℕ → ℝ) (ub : ℝ) (k i : ℕ) : ℝ → ℝ :=
   if i < k then innerCurveEq rr vv d ub i else rr i
 
+/-- When `d i ≤ 0`, `innerCurveEq rr vv d ub i = rr i`. -/
 theorem innerCurveEq_of_nonpos {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {ub : ℝ} {i : ℕ}
     (h : d i ≤ 0) : innerCurveEq rr vv d ub i = rr i := by
   simp only [innerCurveEq, h, ↓reduceIte]
@@ -410,15 +348,20 @@ theorem innerCurveEq_of_lt {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {ub :
     innerCurveEq rr vv d ub i = diminishCurve (rr i) (d i) ub := by
   simp only [innerCurveEq, not_le.mpr h0, not_le.mpr hlt, ↓reduceIte]
 
-/-- When `0 < d i` and `buyerPot (rr i) (vv i) ≤ d i`, `innerCurveEq` applies `diminishTopCurve`
-at `buyerPot`. -/
+/-- When `0 < d i` and `buyerPot (rr i) (vv i) ≤ d i`, `innerCurveEq rr vv d ub i = fun _ => 0`. -/
 theorem innerCurveEq_of_ge {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {ub : ℝ} {i : ℕ}
     (h0 : 0 < d i) (hge : buyerPot (rr i) (vv i) ≤ d i) :
     innerCurveEq rr vv d ub i = fun _ => 0 := by
   simp only [innerCurveEq, not_le.mpr h0, hge, ↓reduceIte]
 
-/-- **(E1) for every process of the inner pass**, with shares that may vanish and `v_k ≤ ū`
-(interior, top-atom and retirement branches). -/
+/-- For `n` buyers `rr 0, …, rr (n - 1)` with nonnegative shares `d k ≤ Ds`, iteration
+parameters (`1 < vs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1`, `Ds = (vs - 1)/(3 * γs^2) * κ * δs`, `1 < γ k
+≤ γs`, `ub ≤ γ n`), per-buyer curve/monopoly/odds/(C1)/cap invariants allowing `vv k ≤ ub`
+whenever `0 < d k` (covering interior, top-atom, and retirement branches), selection bounds `d k
+≤ buyerPotC (rr k) (vv k) q` (`q < ub`) and `buyerPotC (rr k) (vv k) p ≤ d k` (`p > ub`), and
+initial slack on `(1, ub]`, proves for every `k < n` the weighted (E1) integral inequality
+moving buyer `k` from `rr k` to `innerCurveEq rr vv d ub k` with remaining buyers `hybridCurveEq
+rr vv d ub k`. -/
 theorem innerPass_le {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs γ : ℕ → ℝ}
     {κ γs Ds δs vs ub : ℝ}
     (hvs : 1 < vs) (hδ0 : 0 < δs) (hδ1 : δs ≤ 1 / 2) (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)

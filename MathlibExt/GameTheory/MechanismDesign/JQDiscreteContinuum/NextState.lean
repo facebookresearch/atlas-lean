@@ -55,7 +55,9 @@ theorem cap_le_gamma {ι : Type*} (s : Finset ι) {Ψ : ι → ℝ → ℝ} {γ 
   have h0 : 0 ≤ ∑ i ∈ s, Ψ i u := Finset.sum_nonneg fun i hi => hnn i hi u (by linarith)
   linarith
 
-/-- The cap below every threshold of an inner pass. -/
+/-- For `n` steps with `1 < γ k`, `R (γ (k + 1)) = R (γ k) + d k`, `0 ≤ d k`, `∑ i ∈
+Finset.range n, d i ≤ δ`, nonnegative potentials `Ψ i p` for `p > 0`, and initial slack `R (γ 0)
++ ∑ i ∈ Finset.range n, Ψ i p ≤ R p - δ` on `(1, u]`, we have `u ≤ γ k` for every `k ≤ n`. -/
 theorem cap_le_gamma_pass {n : ℕ} {Ψ : ℕ → ℝ → ℝ} {d γ : ℕ → ℝ} {u δ : ℝ}
     (hγpos : ∀ k ≤ n, 1 < γ k) (hRstep : ∀ k < n, R (γ (k + 1)) = R (γ k) + d k)
     (hd0 : ∀ k < n, 0 ≤ d k) (hsum : ∑ i ∈ Finset.range n, d i ≤ δ)
@@ -76,7 +78,8 @@ theorem cap_le_gamma_pass {n : ℕ} {Ψ : ℕ → ℝ → ℝ} {d γ : ℕ → �
       (fun i hi _ => hd0 i (Finset.mem_range.1 hi))
   linarith
 
-/-- A cap gives the slope bound. -/
+/-- For `r` concave on `[0, 1]` with `r(0) = 0`, price cap `r x ≤ u * x` on `[0, 1]`, and `u ≤
+γk`, every `w ∈ (0, 1)` satisfies `rightSlope r w ≤ γk`. -/
 theorem htop_of_cap (hr : ConcaveOn ℝ (Icc 0 1) r) (hr0 : r 0 = 0) {u γk : ℝ}
     (hcap : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ u * x) (hu : u ≤ γk) :
     ∀ w ∈ Ioo (0 : ℝ) 1, rightSlope r w ≤ γk := fun _ hw =>
@@ -101,19 +104,23 @@ zero share forces under the alternative rule) has no value above `ū`. -/
 theorem cap_of_zero_share (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (hr0 : r 0 = 0) {v ub : ℝ} (hv0 : 0 < v) (hvub : v ≤ ub) (hs1 : sellQuantile r v < 1)
     (hmax : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ r (sellQuantile r v))
-    (hlow : potRight (buyerPotC r v) ub ≤ 0) : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ ub * x := by
+    (hlow : Function.rightLim (buyerPotC r v) ub ≤ 0) : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ ub * x := by
   have hanti := antitone_buyerPotC (antitoneOn_buyerPot hr hc hr0.ge hv0 hs1 hmax)
   refine cap_of_rightQuantile_zero hr0 fun p hp => le_of_eq ?_
   have hvp : v ≤ p := hvub.trans hp.le
   have hle : buyerPot r p ≤ 0 := by
-    have h := (le_potRight hanti hp).trans hlow
+    have h := (hanti.le_rightLim hp).trans hlow
     rwa [buyerPotC, max_eq_left hvp] at h
   exact sellQuantile_eq_zero_of_pot hc hr0.ge (hv0.trans_le hvp)
     ((sellQuantile_antitone hr0.ge hvp).trans_lt hs1) hle
 
 /-! ### The per-buyer state -/
 
-/-- The state of one active buyer at a pass with support cap `u`. -/
+/-- Per-buyer invariant for an active curve `r` with linear-odds parameter `lam`, monopoly price
+`v`, and common support cap `u`: `r` is concave and continuous on `[0, 1]` with `r(0) = 0`, `1 <
+v ≤ u`, `lam > 0`, `odds r p = p / lam` on `(0, v]`, strict monopoly on `(v, u)`, `(valueLaw
+r).real (Iio p) < 1` on `(0, u)`, maximizer at `sellQuantile r v`, (C1) on `(0, sellQuantile r
+v)`, and `r x ≤ u * x` on `[0, 1]`. -/
 structure BuyerState (r : ℝ → ℝ) (lam v u : ℝ) : Prop where
   concave : ConcaveOn ℝ (Icc 0 1) r
   cont : ContinuousOn r (Icc 0 1)
@@ -134,15 +141,19 @@ theorem BuyerState.sell_lt_one {lam v u : ℝ} (h : BuyerState r lam v u) :
   sellQuantile_lt_one_of_odds h.concave h.cont h.zero.ge (by linarith [h.one_lt]) h.lam_pos
     (h.lin v ⟨by linarith [h.one_lt], le_rfl⟩)
 
-/-- **The alternative rule's shares exist** at every state with an active buyer `k` of largest
-monopoly price `v`, for `∆ = min (∆*, Ψ(v))`. -/
+/-- For a finite active set `s` with `BuyerState (rr i) (lam i) (vv i) u` (`i ∈ s`), `k ∈ s`
+with `0 < buyerPot (rr k) (vv k)`, `0 < Ds`, and `D = min Ds (∑ i ∈ s, buyerPotC (rr i) (vv i)
+(vv k))`, there exist `ub ∈ [vv k, u]` and shares `d : ℕ → ℝ` with `0 ≤ d i`, `Function.rightLim
+(buyerPotC (rr i) (vv i)) ub ≤ d i ≤ Function.leftLim (buyerPotC (rr i) (vv i)) ub`, `∑ i ∈ s, d
+i = D`, `d i ≤ buyerPotC (rr i) (vv i) q` (`q < ub`), and `buyerPotC (rr i) (vv i) p ≤ d i` (`p
+> ub`). -/
 theorem shares_exist {s : Finset ℕ} {rr : ℕ → ℝ → ℝ} {lam vv : ℕ → ℝ} {k : ℕ} {u D Ds : ℝ}
     (hst : ∀ i ∈ s, BuyerState (rr i) (lam i) (vv i) u) (hk : k ∈ s)
     (_hvmax : ∀ i ∈ s, vv i ≤ vv k) (hact : 0 < buyerPot (rr k) (vv k)) (hDs : 0 < Ds)
     (hD : D = min Ds (∑ i ∈ s, buyerPotC (rr i) (vv i) (vv k))) :
     ∃ ub : ℝ, ∃ d : ℕ → ℝ, vv k ≤ ub ∧ ub ≤ u ∧
-      (∀ i ∈ s, 0 ≤ d i ∧ potRight (buyerPotC (rr i) (vv i)) ub ≤ d i ∧
-        d i ≤ potLeft (buyerPotC (rr i) (vv i)) ub) ∧
+      (∀ i ∈ s, 0 ≤ d i ∧ Function.rightLim (buyerPotC (rr i) (vv i)) ub ≤ d i ∧
+        d i ≤ Function.leftLim (buyerPotC (rr i) (vv i)) ub) ∧
       ∑ i ∈ s, d i = D ∧
       (∀ i ∈ s, ∀ q, q < ub → d i ≤ buyerPotC (rr i) (vv i) q) ∧
       (∀ i ∈ s, ∀ p, ub < p → buyerPotC (rr i) (vv i) p ≤ d i) := by
@@ -166,13 +177,14 @@ theorem shares_exist {s : Finset ℕ} {rr : ℕ → ℝ → ℝ} {lam vv : ℕ �
   set ub := selectTotal s (fun i => buyerPotC (rr i) (vv i)) D (vv k) u
   have h0 : 0 ≤ buyerPotC (rr i) (vv i) (ub + 1) :=
     buyerPot_nonneg_all _ (by linarith [(hst i hi).one_lt, le_max_right (ub + 1) (vv i)])
-  exact h0.trans ((le_potRight (hanti i hi) (lt_add_one ub)).trans (hd i hi).1)
+  exact h0.trans (((hanti i hi).le_rightLim (lt_add_one ub)).trans (hd i hi).1)
 
 /-! ### Surviving buyers -/
 
-/-- **Zero share keeps the state**, with the new cap `ū`. -/
+/-- Given `BuyerState r lam v u`, `v ≤ ub ≤ u`, and `Function.rightLim (buyerPotC r v) ub ≤ 0`,
+the unchanged curve `r` satisfies `BuyerState r lam v ub`. -/
 theorem state_zero_share {lam v u ub : ℝ} (h : BuyerState r lam v u) (hvub : v ≤ ub)
-    (hubu : ub ≤ u) (hlow : potRight (buyerPotC r v) ub ≤ 0) : BuyerState r lam v ub where
+    (hubu : ub ≤ u) (hlow : Function.rightLim (buyerPotC r v) ub ≤ 0) : BuyerState r lam v ub where
   concave := h.concave
   cont := h.cont
   zero := h.zero
@@ -187,8 +199,9 @@ theorem state_zero_share {lam v u ub : ℝ} (h : BuyerState r lam v u) (hvub : v
   cap := cap_of_zero_share h.concave h.cont h.zero (by linarith [h.one_lt]) hvub h.sell_lt_one
     h.max hlow
 
-/-- **Interior surviving buyer** (`v < ū`, positive share): the DIMINISHed curve is in the
-state with cap `ū` and segment `λ̄ = e^{-∆} λ - (1 - e^{-∆})`. -/
+/-- Given `BuyerState r lam v u`, `v < ub ≤ u`, `0 < D`, and `D ≤ buyerPotC r v q` for all `q <
+ub`, `diminishCurve r D ub` satisfies `BuyerState (diminishCurve r D ub) (Real.exp (-D) * lam -
+(1 - Real.exp (-D))) v ub`. -/
 theorem state_interior {lam v u ub D : ℝ} (h : BuyerState r lam v u) (hvub : v < ub)
     (hubu : ub ≤ u) (hDpos : 0 < D) (hsel : ∀ q, q < ub → D ≤ buyerPotC r v q) :
     BuyerState (diminishCurve r D ub) (Real.exp (-D) * lam - (1 - Real.exp (-D))) v ub := by
@@ -204,8 +217,8 @@ theorem state_interior {lam v u ub D : ℝ} (h : BuyerState r lam v u) (hvub : v
   exact ⟨h1, h2, h3, h.one_lt, hvub.le, hl, h7, h5, h6, h9, h8,
     fun x hx => (h11 x hx).trans_eq (mul_comm _ _)⟩
 
-/-- **Top-atom surviving buyer** (`v = ū`, `0 < ∆ < Ψ(v)`): the DIMINISHed curve is in the state
-with cap `ū = v`. -/
+/-- Given `BuyerState r lam v u` and `0 < D < buyerPot r v`, `diminishCurve r D v` satisfies
+`BuyerState (diminishCurve r D v) (Real.exp (-D) * lam - (1 - Real.exp (-D))) v v`. -/
 theorem state_top {lam v u D : ℝ} (h : BuyerState r lam v u) (hDpos : 0 < D)
     (hDlt : D < buyerPot r v) :
     BuyerState (diminishCurve r D v) (Real.exp (-D) * lam - (1 - Real.exp (-D))) v v := by
