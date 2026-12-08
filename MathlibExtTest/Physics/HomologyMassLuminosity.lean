@@ -13,10 +13,12 @@ import MathlibExt.Physics.HomologyMassLuminosity
 /-!
 # Tests for stellar homology mass–luminosity scaling
 
-The homology scaling laws are applied at the interior mass coordinate `x = 1 / 2` with
-non-degenerate parameter ratios (`M₁ = 2 * M₀`, `R₁ = 3 * R₀`, `μ₁ = 5 * μ₀`,
-`κ₁ = 7 * κ₀`): the density, pressure, and temperature ratios, constancy of the interior
-luminosity ratio, the surface mass–luminosity ratio, and the main-sequence lifetime ratio.
+The density, pressure, and temperature ratios are checked at `x = 1 / 2` with
+`M₁ = 2 * M₀`, `R₁ = 3 * R₀`, and `μ₁ = 5 * μ₀`. The interior luminosity ratio at
+`x = 1 / 2` is checked to equal the surface ratio, without fixing any parameter ratios.
+The surface mass–luminosity ratio and the main-sequence lifetime ratio use the surface
+luminosities at `x = 1`, with `M₁ = 2 * M₀`, `μ₁ = 5 * μ₀`, and `κ₁ = 7 * κ₀`,
+without fixing the radius ratio. The lifetime test also assumes `f > 0` and `q > 0`.
 
 Sources: O. R. Pols, [*Stellar Structure and Evolution*][pols], Utrecht University lecture
 notes (September 2011), Section 7.4, Eq. (7.20), Eqs. (7.23)–(7.24), and Eqs. (7.28)–(7.33);
