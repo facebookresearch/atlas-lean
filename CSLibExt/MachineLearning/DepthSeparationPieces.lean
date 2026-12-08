@@ -410,8 +410,8 @@ private theorem reluRoot_mixed_contra (s : Finset ℝ) (h : ℝ → ℝ) (k : �
     exact absurd ⟨hrx, hrz⟩ (hmem r hrt)
   · exact (hex ⟨r, hrmem, hr0⟩).elim
 
-/-- ReLU after a bounded-piece function: at most one new breakpoint per
-affine piece (the unique root of a nonconstant affine piece). -/
+/-- **ReLU after a piecewise affine function.** If $h : \mathbb{R} \to \mathbb{R}$ has at most $n$
+affine pieces, then $x \mapsto \max(h(x), 0)$ has at most $2n$ affine pieces. -/
 theorem piecesLE_relu_comp (n : ℕ) (h : ℝ → ℝ) :
     PiecesLE n h → PiecesLE (2 * n) (fun x => (h x)⁺) := by
   classical

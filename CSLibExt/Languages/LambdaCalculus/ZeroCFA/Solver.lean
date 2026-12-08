@@ -75,7 +75,7 @@ structure SolverState (T : Type u) (V : Type v) : Type (max u v) where
 
 namespace SolverState
 
-/-- **The initial state.** Every set of the algorithm is empty. -/
+/-- **The initial state of the cubic algorithm.** Every set of the algorithm is empty. -/
 def init {T : Type u} {V : Type v} : SolverState T V where
   sol _ := []
   succ _ := []
