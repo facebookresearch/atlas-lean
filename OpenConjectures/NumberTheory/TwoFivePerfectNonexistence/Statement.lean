@@ -59,12 +59,15 @@ SOURCE-CONTEXT.md.
 
 namespace OpenConjectures.NumberTheory.TwoFivePerfectNonexistence
 
-/-- Total arithmetic identity underlying `(m,k)`-perfection; source inputs are positive. -/
+/-- The m-th iterate of the sum-of-divisors function σ sends n to k * n. This is defined for every
+natural n; at n = 0 it holds for all m and k, since σ 0 = 0, so (m, k)-perfection, which is for
+positive n, needs 0 < n as well. -/
 def divisorSumIterateEqualsMultiple (n m k : ℕ) : Prop :=
   (fun x => ArithmeticFunction.sigma 1 x)^[m] n = k * n
 
-/-- Chosen negative answer to Wikipedia's neutral existence question.
-OEIS records an earlier positive conjecture; no answer is proved here. -/
+/-- There is no positive integer n with σ(σ(n)) = 5n, where σ is the sum of divisors: the negative
+answer to the open question "Do any (2, 5)-perfect numbers exist?" (Wikipedia, List of unsolved
+problems in mathematics, revision 1389111916). -/
 def no_positive_two_five_perfect_number : Prop :=
   ¬ ∃ n : ℕ, 0 < n ∧ divisorSumIterateEqualsMultiple n 2 5
 

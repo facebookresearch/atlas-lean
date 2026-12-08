@@ -3026,7 +3026,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/TwoFivePerfectNonexistence/Statement.lean",
-      "imported_sha256": "e92f19cf66a440ec49aefc2ad0b329089ac5bb40596737489c921bcdcec39fec",
+      "imported_sha256": "aa609d84826b7bb7d8c727a4edd763039e77ee97575856faa5d2bc932a56da1e",
       "statements": [
         "OpenConjectures.NumberTheory.TwoFivePerfectNonexistence.no_positive_two_five_perfect_number"
       ],
