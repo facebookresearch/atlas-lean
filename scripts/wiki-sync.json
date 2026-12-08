@@ -189052,6 +189052,8 @@
 "WantedExt.Biology.CoinfectionAggregationWanted.liftState": "9fb7b350d4d791ff",
 "WantedExt.Biology.CoinfectionAggregationWanted.reducedField": "e62f69f7490e914b",
 "WantedExt.Biology.CoinfectionAggregationWanted.slowField": "7dd084ad91cc8134",
+"WantedExt.Biology.CollapsedHaplotypeMLEWanted.collapsedHaplotypeMLE_spec": "2880b37a1adf6dc0",
+"WantedExt.Biology.CollapsedHaplotypeMLEWanted.independentDraws": "b2d99af6a363ea57",
 "WantedExt.Biology.ColocPriorSensitivityWanted.colocPosterior_reweight": "e661d99947d815e6",
 "WantedExt.Biology.CommonBranchLengthWanted.commonBranchLength": "f3bf1a708a61aadf",
 "WantedExt.Biology.CommonBranchLengthWanted.sampleEdges": "722b2ed6420a0d8a",

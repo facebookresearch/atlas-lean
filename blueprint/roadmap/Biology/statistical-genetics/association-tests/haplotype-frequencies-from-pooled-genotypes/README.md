@@ -4,3 +4,5 @@ Estimation of multi-locus haplotype distributions of rare variants when only all
 
 - [Collapsed-data MLE of haplotype frequencies from pooled genotypes](collapsed-data-mle-of-haplotype-frequencies.md)
 - [Collapsing amplifies rare haplotype frequencies and the EM with an internal list](collapsing-amplifies-rare-haplotype-frequencies.md)
+- [Independent Draws](independent-draws.md)
+- [Collapsed-data haplotype reconstruction](collapsed-haplotype-mle-spec.md)
