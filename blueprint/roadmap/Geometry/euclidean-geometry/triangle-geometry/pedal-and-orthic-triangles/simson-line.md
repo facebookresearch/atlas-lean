@@ -4,15 +4,13 @@ Let $A$, $B$, $C$ be affinely independent points of a two-dimensional real Eucli
 
 The three projections are never all equal, since no point lies on all three side lines, so when they are collinear they span a unique line, the Simson line (or Wallace line) of $P$. For $P = A$ it is the altitude from $A$; for the point of $\Gamma$ diametrically opposite $A$ it is the line $BC$.
 
-## Proof sketch
+## Expansion
 
-Kedlaya's proof is an angle chase in the cyclic quadrilaterals formed by $P$, the vertices and the feet of the perpendiculars, which have right angles at the feet; the quadrilaterals are cyclic by Thales' theorem, and the inscribed angle theorem and its converse equate the angles; these are Mathlib results, the latter two in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md).
-
-## Depends on
+Statement prerequisites:
 
 None among the graph's pages: the statement uses only the circumcircle, which it names, and the orthogonal projections to the side lines, which it defines.
 
-## Proof depends on
+Proof prerequisites:
 
 None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
 
