@@ -25,11 +25,12 @@ namespace MathlibExt.NumberTheory.DisjointUnitSumsCountErdosProblem296Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #296, https://www.erdosproblems.com/296 (status PROVED
 (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980). UnsolvedMath record UM-30006811 (`EP-296`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980). UnsolvedMath record UM-30006811 (`EP-296`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Two targets: the estimate `k(N) = (1 + o(1)) log N` and the question `k(N) = o(log N)` (answered
-no). `k(N)` is a maximum, as `k(N) ≤ ∑_{n ≤ N} 1/n`. Compared with the formal-conjectures statement
-`ErdosProblems/296.lean` (equivalent to the estimate, stated there as two bounds; no code imported).
+no). `k(N)` is a maximum, as every such `k` is at most `∑_{n ≤ N} 1/n` (not proved here). Compared
+with the formal-conjectures statement `ErdosProblems/296.lean` (equivalent to the estimate, stated
+there as two bounds; no code imported).
 -/
 
 open Filter Topology Asymptotics
@@ -39,7 +40,8 @@ def HasDisjointUnitSums (N k : ℕ) : Prop :=
   ∃ A : Fin k → Finset ℕ, (∀ i, A i ⊆ Finset.Icc 1 N) ∧ (∀ i, ∑ n ∈ A i, (1 : ℚ) / n = 1) ∧
     Pairwise fun i j => Disjoint (A i) (A j)
 
-/-- `k(N)`: the largest such `k` (at most `∑_{n ≤ N} 1/n`). -/
+/-- `k(N)`: the largest such `k`, as `sSup`. It is a maximum because every such `k` is at most
+`∑_{n ≤ N} 1/n` (not proved here; the `A i` are disjoint and each has reciprocal sum `1`). -/
 noncomputable def maxDisjointUnitSums (N : ℕ) : ℕ :=
   sSup {k | HasDisjointUnitSums N k}
 

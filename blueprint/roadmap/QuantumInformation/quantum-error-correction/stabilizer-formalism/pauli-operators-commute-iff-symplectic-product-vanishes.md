@@ -1,23 +1,21 @@
 # Pauli operators commute exactly when their symplectic product vanishes
 
-For all $a, b, a', b' \in \mathbb{F}_2^n$,
+For all elements $(k, x, z)$ and $(k', x', z')$ of the $n$-qubit [Pauli group](pauli-group-on-n-qubits.md), the
+operators $P = i^k X^x Z^z$ and $Q = i^{k'} X^{x'} Z^{z'}$ satisfy
 
-$$(X^a Z^b)(X^{a'} Z^{b'}) = (-1)^{\omega((a, b), (a', b'))}\, (X^{a'} Z^{b'})(X^a Z^b),$$
+$$P Q = (-1)^{\omega((x, z), (x', z'))}\, Q P,$$
 
-where $\omega$ is the [symplectic product](symplectic-product-of-pauli-operators.md). Hence two Pauli operators
-commute when $\omega = 0$ and anticommute when $\omega = 1$; since phases are central, any two elements of the
-$n$-qubit Pauli group either commute or anticommute.
+where $\omega$ is the [symplectic product](symplectic-product-of-pauli-operators.md) of their binary vectors, read as
+$0$ or $1$ in the exponent. Moreover, $P$ and $Q$ commute if and only if $\omega((x, z), (x', z')) = 0$, and they
+anticommute when it is $1$. So any two elements of the Pauli group commute or anticommute.
 
-Proof: on a basis state, $X^a Z^b X^{a'} Z^{b'} |v\rangle = (-1)^{b' \cdot v + b \cdot (v + a')} |v + a + a'\rangle$ and
-$X^{a'} Z^{b'} X^a Z^b |v\rangle = (-1)^{b \cdot v + b' \cdot (v + a)} |v + a + a'\rangle$; the ratio of the two signs is
-$(-1)^{a' \cdot b + a \cdot b'}$.
+Proof: the phases $i^k$ and $i^{k'}$ are scalars, so it suffices to compare the two products of $X^x Z^z$ and
+$X^{x'} Z^{z'}$. On a basis state, $X^x Z^z X^{x'} Z^{z'} |v\rangle = (-1)^{z' \cdot v + z \cdot (v + x')} |v + x + x'\rangle$
+and $X^{x'} Z^{z'} X^x Z^z |v\rangle = (-1)^{z \cdot v + z' \cdot (v + x)} |v + x + x'\rangle$; the ratio of the two signs
+is $(-1)^{x' \cdot z + x \cdot z'}$. Since $X^x Z^z X^{x'} Z^{z'}$ is never $0$, it does not equal its negative, so $P$ and
+$Q$ do not commute when $\omega = 1$.
 
-## Depends on
-
-- [Pauli operator $X^a Z^b$ on $n$ qubits](../css-codes/pauli.md)
-- [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md)
-
-## Proof depends on
+## Informally uses
 
 - [Action of a Pauli operator on a vector](../css-codes/pauli-mul-vec-apply.md)
 

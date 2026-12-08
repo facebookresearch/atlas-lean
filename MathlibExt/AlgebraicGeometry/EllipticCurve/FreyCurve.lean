@@ -20,7 +20,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -30,6 +30,12 @@ Released under the Apache License, Version 2.0.
 The source is machine-generated proof code built around a proof-extraction
 framework; the statements and proofs are reused here with that machinery
 removed and the names restated in Mathlib style.
+
+`Definitions/Def_FLTPrelim_FreyPackage.lean` carries its own header:
+Copyright (c) 2024 Kevin Buzzard, Ruben Van de Velde, Pietro Monticone. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Ported from the Imperial College London FLT formalization
+(https://github.com/ImperialCollegeLondon/FLT, blueprint §2.5–2.6).
 -/
 
 module
@@ -58,7 +64,10 @@ def WeierstrassCurve.IsSemistableModel (W : WeierstrassCurve ℤ) : Prop :=
   ∀ p : ℕ, p.Prime → (p : ℤ) ∣ W.Δ → ¬ (p : ℤ) ∣ W.c₄
 
 /-- A Weierstrass curve over `ℚ` is *peu ramifiée* at `ℓ` with respect to
-`p` when `p` divides the `ℓ`-adic valuation of its discriminant. -/
+`p` when `p` divides `padicValRat ℓ` of its discriminant: the multiplicity of `ℓ` in the
+numerator minus that in the denominator. This integer is `0` when the discriminant is `0` and
+when `ℓ` is `0` or `1`; it agrees with the `ℓ`-adic valuation only for prime `ℓ` and nonzero
+discriminant. -/
 def WeierstrassCurve.IsPeuRamifieeAt (W : WeierstrassCurve ℚ) (p ℓ : ℕ) : Prop :=
   (p : ℤ) ∣ padicValRat ℓ W.Δ
 

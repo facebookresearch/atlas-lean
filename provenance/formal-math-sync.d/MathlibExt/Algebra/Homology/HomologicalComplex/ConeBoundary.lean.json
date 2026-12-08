@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/HomologicalComplex/ConeBoundary.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c514260819233df412a4139b920c87bf3fcb87e5ef717f209ec97edf85221f6c",
+      "rationale": "Retain the canonical cone-homology, extension-class and boundary comparisons with their actual maps, hypotheses, signs and independent category worlds. Remove the scoped backward elaboration directives and use literal homologyMap_triangle_mor₃_comp_shiftIso and homologyMap_map_triangle_mor₃_comp_shiftIso names. Transport the evaluated extension-by-zero splitting with native extendFunctorCompEvalIso and ShortComplex.mapNatIso; remove unused Hom-complex imports and unused deprecated spellings.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3a80b1ccc6a723bade0b3cc8c61065d8f9276479b2aa4504f84f6465f0bc267a"
+    }
+  ]
+}

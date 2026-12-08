@@ -89,8 +89,8 @@ private theorem cov_cross_zero {q : Type*} [Fintype q]
   rw [ProbabilityTheory.covariance_const_mul_left, hcross t l, mul_zero]
 
 /-- Var(Y) = (I − B)⁻¹(ΓΦΓ′ + Ψ)((I − B)⁻¹)′
-    (StataCorp sem methods and formulas; Drton (2.2));
-    only second moments and zero cross covariance are used. -/
+    (StataCorp sem methods and formulas; Drton (2.2)), under a probability measure `P` and
+    for invertible `I − B` (`hdet`); only second moments and zero cross covariance are used. -/
 public theorem covariance_structural {p q : Type*} [Fintype p]
   [DecidableEq p] [Fintype q] {Ω : Type*} {mΩ : MeasurableSpace Ω}
   {P : Measure Ω} [IsProbabilityMeasure P] (B : Matrix p p ℝ)

@@ -28,9 +28,9 @@ open scoped BigOperators ENNReal
 For normalized real weights on a finite type, `E[(X - θ)²] = Var X +
 (E X - θ)²` (`expectation_sq_sub_eq_variance_add_sq`). Only the
 normalization `∑ x, p x = 1` is used: the identity is algebraic and
-needs no nonnegativity of `p` (the statistical reading, e.g.
-`variance_le_expectation_sq_sub`, does). Without normalization the
-identity fails.
+needs no nonnegativity of `p`, and neither does its consequence
+`variance_le_expectation_sq_sub`. Without normalization the identity
+fails.
 
 The bridge theorems identify the finite quantities with the
 measure-theoretic ones for a `PMF` law: `meanSquaredError` and `bias`

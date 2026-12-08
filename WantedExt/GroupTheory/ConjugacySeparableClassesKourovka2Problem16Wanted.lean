@@ -32,16 +32,17 @@ namespace MathlibExt.GroupTheory.ConjugacySeparableClassesKourovka2Problem16Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.16 (M. I.
-Kargapolov). UnsolvedMath record UM-00700092 (`KOU-2.16`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700092 (`KOU-2.16`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Conjugacy separable: elements whose images are conjugate in every finite quotient `G / N` (`N`
 normal of finite index, written as `g x g⁻¹ y⁻¹ ∈ N` for some `g`) are conjugate in `G`. Polycyclic
 is `IsPolycyclic` of `GroupClassesShared`: a finite subnormal series with cyclic factors. (b) is
 stated for free soluble groups `F_r / F_r^{(l)}` of finite rank `r` and every derived length `l`.
 (c) is `GLₙ(ℤ)` for every `n`; (d) finitely generated subgroups of `GLₙ(K)` over a field `K : Type`;
-(e) finitely generated groups with `derivedSeries G 2 = ⊥`. `IsConjugacySeparable` is the shared
-definition in `WantedExt/GroupTheory/KourovkaNotebookShared.lean`; `FreeSolubleGroup` is that of the
-Kourovka 1.89 entry, reused here.
+(e) finitely generated groups with `Subgroup.derivedSeries G 2 = ⊥`. `IsConjugacySeparable` is the
+shared definition in `WantedExt/GroupTheory/KourovkaNotebookShared.lean`; `FreeSolubleGroup` is that
+of the Kourovka 1.89 entry, reused here.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared
@@ -71,7 +72,7 @@ def finitelyGeneratedLinearConjugacySeparable : Prop :=
 /-- Kourovka 2.16(e) (M. I. Kargapolov): every finitely generated metabelian group is conjugacy
 separable. -/
 def finitelyGeneratedMetabelianConjugacySeparable : Prop :=
-  ∀ (G : Type) [Group G], Group.FG G → derivedSeries G 2 = ⊥ → IsConjugacySeparable G
+  ∀ (G : Type) [Group G], Group.FG G → Subgroup.derivedSeries G 2 = ⊥ → IsConjugacySeparable G
 
 /--
 Resolved true: the Kourovka Archive answers 2.16(a) "Yes" (Remeslennikov; Formanek): polycyclic

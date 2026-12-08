@@ -11,7 +11,7 @@ $$V(x) \propto (1 + \sigma^2) \int_0^\infty g(S)\, H(S, x)\, 2x(1-x)\, S^{2\tau}
 and the total variance $V_T = \int_0^1 V(x)\, dx$ carries the same factor $1 + \sigma^2$. Consequently:
 
 1. The distribution of trait variance over allele frequency, $V(x)/V_T$, does not depend on $\sigma$: however weak the correlation between trait and fitness effects, it is the same as when the trait is fitness ($\tau = 1$, $\sigma = 0$) whenever $\tau = 1$.
-2. For $\tau = 0$ the trait effects are independent of selection, and the frequency distribution of trait variance is that of the neutral and nearly neutral mutations, which segregate at high frequency.
+2. For $\tau = 0$ the trait effects are independent of selection; under the source's leptokurtic Gamma distribution of selection strengths (shape $\beta = 0.20$, mean $\bar S = 3{,}000$ or $30$, as in Eyre-Walker 2010, Fig. 3), the frequency distribution of trait variance is that of the neutral and nearly neutral mutations, which segregate at high frequency (the high-frequency share falls as the shape parameter increases).
 3. For $\tau = 1$, when the mean of $S$ is large most trait variance is contributed by rare, strongly selected mutations, which is invisible to association studies of common variants.
 
 ## Remarks

@@ -17,6 +17,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import MathlibExt.Analysis.Polynomial.Lagrange
+import MathlibExt.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Nodal
 
 /-!
 # A bound for the Lebesgue function of the Chebyshev extrema
@@ -26,6 +27,22 @@ After reflecting the angles to the full circle, the terms group in pairs on eith
 an evaluation angle. The closest pair is bounded separately, and a telescoping sum of
 logarithms of sines bounds the rest. This gives the upper bound of Trefethen's
 *Approximation Theory and Approximation Practice*, Theorem 15.2.
+
+For $n \ge 1$ and a real function $f$, if a polynomial $q$ of degree at most $n$ obeys
+$|f-q| \le E$ on $[-1,1]$, then the degree-$n$ Chebyshev interpolant of $f$ has error at most
+$(2 + (2/\pi)\log(n+1))E$ there. This is the interpolation bound in Theorem 16.1, written for
+any such comparison polynomial, with no continuity assumption needed.
+
+## References
+
+* Lloyd N. Trefethen, *Approximation Theory and Approximation Practice, Extended Edition*,
+  SIAM, Philadelphia (2019), Chapter 16, “Best and Near-Best,” Theorem 16.1, p. 120,
+  inequality (16.2), https://doi.org/10.1137/1.9781611975949.ch16.
+* Trefethen, same edition, Chapter 15, Theorem 15.1 for the near-best argument and
+  Theorem 15.2, inequality (15.8a), for the Chebyshev-extrema Lebesgue bound.
+* H. Ehlich and K. Zeller, *Auswertung der Normen von Interpolationsoperatoren*,
+  Mathematische Annalen 164 (1966), pp. 105–112, Theorem 4, the source Trefethen credits for
+  (15.8a).
 -/
 
 open Finset Polynomial Real
@@ -282,128 +299,6 @@ private theorem cheb_node_injective (n : ℕ) : Function.Injective (fun j : Fin 
   · exact hij
   · exact (ne_of_lt (Chebyshev.node_lt (by omega : i.val ≤ n) hij) h).elim
 
--- This polynomial is a nonzero constant multiple of the nodal polynomial.
-private noncomputable def chebNodal (n : ℕ) : ℝ[X] :=
-  (X ^ 2 - 1) * derivative (Chebyshev.T ℝ (n : ℤ))
-
-private theorem eval_chebNodal_cos (n : ℕ) (θ : ℝ) :
-    (chebNodal n).eval (cos θ) = -(n : ℝ) * sin θ * sin ((n : ℝ) * θ) := by
-  have hU := Chebyshev.U_real_cos θ ((n : ℤ) - 1)
-  push_cast at hU
-  rw [sub_add_cancel] at hU
-  unfold chebNodal
-  rw [Chebyshev.T_derivative_eq_U]
-  simp only [eval_mul, eval_sub, eval_pow, eval_X, eval_one, Int.cast_natCast, eval_natCast]
-  rw [show cos θ ^ 2 - 1 = -(sin θ)^2 by linarith [sin_sq_add_cos_sq θ], ← hU]
-  ring
-
-private theorem eval_chebNodal_node {n : ℕ} (hn : 1 ≤ n) (j : Fin (n + 1)) :
-    (chebNodal n).eval (Chebyshev.node n j) = 0 := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
-  rw [Chebyshev.node, eval_chebNodal_cos,
-    show (n : ℝ) * ((j.val : ℝ) * π / n) = j.val * π by field_simp, sin_nat_mul_pi, mul_zero]
-
-private theorem chebNodal_eq {n : ℕ} (hn : 1 ≤ n) :
-    chebNodal n = C (chebNodal n).leadingCoeff *
-      Lagrange.nodal univ (fun j : Fin (n + 1) => Chebyshev.node n j) := by
-  let v (j : Fin (n + 1)) := Chebyshev.node n j
-  have hnz : n ≠ 0 := by omega
-  have hcast : ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := by rw [Nat.cast_sub hn, Nat.cast_one]
-  have hdU : (Chebyshev.U ℝ ((n : ℤ) - 1)).natDegree = n - 1 := by
-    rw [← hcast, Chebyshev.natDegree_U_natCast]
-  have hU : Chebyshev.U ℝ ((n : ℤ) - 1) ≠ 0 :=
-    Chebyshev.U_ne_zero ℝ _ (by omega)
-  have hc : (n : ℝ[X]) ≠ 0 := Nat.cast_ne_zero.mpr hnz
-  have hX : (X ^ 2 - 1 : ℝ[X]) ≠ 0 := by
-    intro h
-    have he := congrArg (eval (0 : ℝ)) h
-    norm_num at he
-  have hdeg : (chebNodal n).natDegree = n + 1 := by
-    unfold chebNodal
-    rw [Chebyshev.T_derivative_eq_U]
-    have he : (X ^ 2 - 1 : ℝ[X]).natDegree = 2 := by
-      simpa using (natDegree_X_pow_sub_C (n := 2) (1 : ℝ))
-    rw [Int.cast_natCast, natDegree_mul hX (mul_ne_zero hc hU), he, ← C_eq_natCast,
-      natDegree_C_mul (Nat.cast_ne_zero.mpr hnz), hdU]
-    omega
-  have hp : chebNodal n ≠ 0 := by
-    intro h
-    rw [h, natDegree_zero] at hdeg
-    omega
-  have hdvd : Lagrange.nodal univ v ∣ chebNodal n := by
-    rw [Lagrange.nodal_eq]
-    apply prod_dvd_of_coprime
-    · intro i _ j _ h
-      exact isCoprime_X_sub_C_of_isUnit_sub (isUnit_iff_ne_zero.mpr
-        (sub_ne_zero.mpr ((cheb_node_injective n).ne h)))
-    · intro i _
-      exact dvd_iff_isRoot.mpr (eval_chebNodal_node hn i)
-  apply Eq.symm
-  apply eq_of_dvd_of_natDegree_le_of_leadingCoeff
-  · have hu : IsUnit (C (chebNodal n).leadingCoeff) :=
-      (isUnit_iff_ne_zero.mpr (leadingCoeff_ne_zero.mpr hp)).map C
-    simpa only [one_mul] using mul_dvd_mul (hu.dvd : C (chebNodal n).leadingCoeff ∣ 1) hdvd
-  · rw [natDegree_C_mul (leadingCoeff_ne_zero.mpr hp), Lagrange.natDegree_nodal, card_univ,
-      Fintype.card_fin, hdeg]
-  · simp [leadingCoeff_mul, Lagrange.nodal_monic.leadingCoeff]
-
-private theorem cheb_ode_eval (n : ℕ) (x : ℝ) :
-    (1 - x ^ 2) * ((Chebyshev.T ℝ (n : ℤ)).derivative.derivative.eval x) =
-      x * (Chebyshev.T ℝ (n : ℤ)).derivative.eval x -
-        (n : ℝ) ^ 2 * (Chebyshev.T ℝ (n : ℤ)).eval x := by
-  simpa only [Function.iterate_succ_apply', Function.iterate_zero_apply, eval_mul, eval_sub,
-    eval_one, eval_pow, eval_X, Int.cast_natCast, eval_natCast] using
-    congrArg (eval x) (Chebyshev.one_sub_X_sq_mul_derivative_derivative_T_eq_poly_in_T
-      (R := ℝ) (n : ℤ))
-
-private theorem eval_derivative_chebNodal (n : ℕ) (x : ℝ) :
-    (chebNodal n).derivative.eval x =
-      (n : ℝ)^2 * (Chebyshev.T ℝ (n : ℤ)).eval x +
-      x * (Chebyshev.T ℝ (n : ℤ)).derivative.eval x := by
-  simp only [chebNodal, derivative_mul, derivative_sub, derivative_one, sub_zero,
-    derivative_pow, derivative_X, mul_one]
-  norm_num
-  linarith only [cheb_ode_eval n x]
-
-private theorem abs_eval_derivative_chebNodal_node {n : ℕ} (hn : 1 ≤ n) (j : Fin (n + 1)) :
-    |(chebNodal n).derivative.eval (Chebyshev.node n j)| =
-      (if j.val = 0 ∨ j.val = n then 2 else 1) * (n : ℝ)^2 := by
-  let x := Chebyshev.node n j
-  let T := Chebyshev.T ℝ (n : ℤ)
-  have hj : j.val ≤ n := by omega
-  have ht : T.eval x = (-1 : ℝ) ^ j.val := Chebyshev.eval_T_real_node (mem_Iic.mpr hj)
-  have ht' : |(n : ℝ)^2 * T.eval x| = (n : ℝ)^2 := by
-    rw [abs_mul, abs_of_nonneg (sq_nonneg _), ht, abs_pow]
-    simp
-  change |(chebNodal n).derivative.eval x| = _
-  rw [eval_derivative_chebNodal]
-  change |(n : ℝ)^2 * T.eval x + x * T.derivative.eval x| = _
-  by_cases h : j.val = 0 ∨ j.val = n
-  · have hx : x ^ 2 = 1 := by
-      rcases h with h | h
-      · simp [x, h, Chebyshev.node_eq_one]
-      · simp [x, h, Chebyshev.node_eq_neg_one (by omega : n ≠ 0)]
-    have hode := cheb_ode_eval n x
-    change (1 - x ^ 2) * T.derivative.derivative.eval x =
-      x * T.derivative.eval x - (n : ℝ)^2 * T.eval x at hode
-    rw [hx, sub_self, zero_mul] at hode
-    rw [ite_eq_left h, show (n : ℝ)^2 * T.eval x + x * T.derivative.eval x =
-      2 * ((n : ℝ)^2 * T.eval x) by linarith only [hode], abs_mul, ht']
-    norm_num
-  · have hxl : -1 < x := by
-      rw [← Chebyshev.node_eq_neg_one (by omega : n ≠ 0)]
-      exact Chebyshev.node_lt le_rfl (by omega : j.val < n)
-    have hxr : x < 1 := by
-      rw [← Chebyshev.node_eq_one (n := n)]
-      exact Chebyshev.node_lt hj (by omega : 0 < j.val)
-    have hxx : x^2 - 1 ≠ 0 := by
-      have hh := mul_pos (show 0 < x + 1 by linarith) (show 0 < 1 - x by linarith)
-      exact ne_of_lt (by nlinarith : x^2 - 1 < 0)
-    have hz := eval_chebNodal_node hn j
-    simp only [chebNodal, eval_mul, eval_sub, eval_one, eval_pow, eval_X] at hz
-    change (x ^ 2 - 1) * T.derivative.eval x = 0 at hz
-    rw [ite_eq_right h, (mul_eq_zero.mp hz).resolve_left hxx, mul_zero, add_zero, ht', one_mul]
-
 private theorem cot_add_pi (t : ℝ) : cot (t + π) = cot t := by
   rw [cot_eq_cos_div_sin, cot_eq_cos_div_sin, cos_add_pi, sin_add_pi, neg_div_neg_eq]
 
@@ -434,24 +329,30 @@ private theorem abs_basis_le_cot {n : ℕ} (hn : 1 ≤ n) (θ : ℝ) (j : Fin (n
           (if j.val = 0 ∨ j.val = n then 2 else 1)) := by
   let v (i : Fin (n + 1)) := Chebyshev.node n i
   let p := Lagrange.nodal univ v
-  let c := (chebNodal n).leadingCoeff
+  let c : ℝ := (n : ℝ) * 2 ^ (n - 1)
   let b : ℝ := if j.val = 0 ∨ j.val = n then 2 else 1
   let φ : ℝ := (j : ℕ) * π / n
   have hb : 0 < b := by dsimp [b]; split <;> positivity
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hc : |c| ≠ 0 := abs_ne_zero.mpr (by dsimp [c]; positivity)
   change |(Lagrange.basis univ v j).eval (cos θ)| ≤ _
-  have hw : chebNodal n = C c * p := chebNodal_eq hn
-  have hd := abs_eval_derivative_chebNodal_node hn j
-  change |(chebNodal n).derivative.eval (v j)| = b * (n : ℝ)^2 at hd
+  have hrange : Lagrange.nodal (range (n + 1)) (Chebyshev.node n) = p := by
+    unfold p v
+    simp only [Lagrange.nodal_eq]
+    exact (Fin.prod_univ_eq_prod_range (fun i => X - C (Chebyshev.node n i)) (n + 1)).symm
+  have hw := (Chebyshev.extremaNodal_eq hn).trans (congrArg (C c * ·) hrange)
+  have hd : |(Chebyshev.extremaNodal n).derivative.eval (v j)| = b * (n : ℝ) ^ 2 := by
+    have hs := Chebyshev.eval_derivative_extremaNodal_node hn (show j.val ≤ n by omega)
+    change (Chebyshev.extremaNodal n).derivative.eval (v j) =
+      b * (n : ℝ) ^ 2 * (-1 : ℝ) ^ j.val at hs
+    rw [hs, abs_mul, abs_pow, abs_neg, abs_one, one_pow, mul_one, abs_of_pos (by positivity)]
   rw [hw, derivative_C_mul, eval_mul, eval_C, abs_mul] at hd
-  have hc : |c| ≠ 0 := by
-    intro hc0
-    rw [hc0, zero_mul] at hd
-    exact (mul_pos hb (sq_pos_of_pos hn0)).ne' hd.symm
-  have hp := eval_chebNodal_cos n θ
+  have hp := Chebyshev.eval_extremaNodal_cos n θ
   rw [hw, eval_mul, eval_C] at hp
-  have hpa := congrArg abs hp
-  rw [abs_mul, abs_mul, abs_mul, abs_neg, abs_of_pos hn0] at hpa
+  change c * p.eval (cos θ) = _ at hp
+  have hpa : |c| * |p.eval (cos θ)| =
+      (n : ℝ) * |sin θ| * |sin ((n : ℝ) * θ)| := by
+    simpa only [abs_mul, abs_neg, abs_of_pos hn0] using congrArg abs hp
   have hβ := sin_div_cos_sub_cos (θ := θ) (φ := φ) hx
   have hβ' := congrArg abs hβ
   rw [abs_div, abs_div, abs_neg, abs_of_pos (show (0 : ℝ) < 2 by norm_num)] at hβ'
@@ -656,5 +557,50 @@ public theorem sum_abs_lagrange_basis_chebyshev_le {n : ℕ} (hn : 1 ≤ n) {x :
         (cot (((j : ℝ) + d) * a) + cot (((j : ℝ) + 1 - d) * a))) := by
       rw [← mul_sum, hsum, ht, abs_sin_shift hd hd']
     _ ≤ _ := paired_cot_sum_le hn hd hd'
+
+/-- **Chebyshev interpolants are near-best** (ATAP Theorem 16.1): for `n ≥ 1`, if a polynomial
+`q` of degree `≤ n` satisfies `|f - q| ≤ E` on `[-1, 1]`, then the Chebyshev interpolant
+`p_n` of the real function `f` satisfies `|f - p_n| ≤ (2 + (2/π) log(n + 1)) E` there.
+Taking `q` the best approximation gives the usual form `‖f - p_n‖ ≤ (2 + (2/π) log(n + 1))
+‖f - p_n^*‖`. -/
+public theorem abs_sub_chebInterp_le_of_near_best {f : ℝ → ℝ} {n : ℕ} (hn : 1 ≤ n)
+    {q : ℝ[X]} (hq : q.natDegree ≤ n) {E : ℝ}
+    (hE : ∀ y ∈ Set.Icc (-1 : ℝ) 1, |f y - q.eval y| ≤ E) {x : ℝ}
+    (hx : x ∈ Set.Icc (-1) 1) :
+    |f x - (Lagrange.interpolate (Finset.univ : Finset (Fin (n + 1)))
+        (fun j => Chebyshev.node n j) (fun j => f (Chebyshev.node n j))).eval x| ≤
+      (2 + 2 / π * Real.log (n + 1)) * E := by
+  let v (j : Fin (n + 1)) := Chebyshev.node n j
+  let interpolate := Lagrange.interpolate Finset.univ v
+  let a (j : Fin (n + 1)) := f (v j)
+  let b (j : Fin (n + 1)) := q.eval (v j)
+  have hq_interp : q = interpolate b := by
+    apply Lagrange.eq_interpolate (cheb_node_injective n).injOn
+    rw [Finset.card_univ, Fintype.card_fin]
+    exact q.degree_le_natDegree.trans_lt (by exact_mod_cast Nat.lt_succ_of_le hq)
+  let basisValue (j : Fin (n + 1)) := (Lagrange.basis Finset.univ v j).eval x
+  have hresidual : |(interpolate a).eval x - q.eval x| ≤ (2 / π * log (n + 1) + 1) * E := by
+    rw [← eval_sub, hq_interp, ← map_sub]
+    change |(Lagrange.interpolate Finset.univ v (a - b)).eval x| ≤ _
+    simp only [Lagrange.interpolate_apply, eval_finsetSum, eval_mul, eval_C, Pi.sub_apply]
+    change |∑ j, (a j - b j) * basisValue j| ≤ _
+    calc
+      _ ≤ ∑ j, |a j - b j| * |basisValue j| := by
+        simpa only [abs_mul] using
+          Finset.abs_sum_le_sum_abs (fun j ↦ (a j - b j) * basisValue j) Finset.univ
+      _ ≤ ∑ j, E * |basisValue j| :=
+        Finset.sum_le_sum fun j _ ↦
+          mul_le_mul_of_nonneg_right (hE (v j) Chebyshev.node_mem_Icc) (abs_nonneg _)
+      _ ≤ _ := by
+        rw [← Finset.mul_sum, mul_comm E]
+        exact mul_le_mul_of_nonneg_right (sum_abs_lagrange_basis_chebyshev_le hn hx)
+          ((abs_nonneg _).trans (hE x hx))
+  change |f x - (interpolate a).eval x| ≤ _
+  calc
+    _ ≤ |f x - q.eval x| + |(interpolate a).eval x - q.eval x| := by
+      rw [abs_sub_comm ((interpolate a).eval x) (q.eval x)]
+      exact abs_sub_le _ _ _
+    _ ≤ E + (2 / π * log (n + 1) + 1) * E := add_le_add (hE x hx) hresidual
+    _ = _ := by ring
 
 end MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted

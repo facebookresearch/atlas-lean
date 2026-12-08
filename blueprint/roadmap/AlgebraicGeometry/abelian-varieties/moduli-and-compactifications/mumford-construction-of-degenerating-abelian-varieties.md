@@ -56,7 +56,7 @@ theorem.
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties
 
 ## Proof depends on
 

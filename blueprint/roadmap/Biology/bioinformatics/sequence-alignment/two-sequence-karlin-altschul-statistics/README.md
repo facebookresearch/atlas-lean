@@ -99,3 +99,4 @@
 
 - [Maximal segment score of a random sequence](../../../../Probability/random-walks/maximal-segment-score-of-a-random-sequence/README.md): the maximal segment score of one i.i.d. score sequence, its ladder decomposition and Cramér root; for lattice-valued scores and a positive root θ > 0, the one-sequence tail hypothesis holds only with K = 0.
 - [Gumbel limit of the maximal segment score](../../../../Probability/random-walks/gumbel-limit-of-the-maximal-segment-score/README.md): for one score sequence satisfying the Cramér conditions and given a renewal input (a ladder input and the renewal tail of the excursion heights), the Gumbel limit of the maximal segment score for nonlattice scores, and liminf and limsup bounds for lattice scores.
+- [Finite Markov chain imbedding](finite-markov-chain-imbedding/README.md)

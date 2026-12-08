@@ -28,10 +28,11 @@ open Set Filter Topology
 
 namespace MathlibExt.Analysis.ODE.ForwardLinear
 
-/-- **Forward Duhamel agreement.** The Duhamel trajectory for the
-extended forcing is the unique forward solution: every forward
-curve with the same initial value and right derivatives agrees
-with it on `[0, ∞)`. -/
+/-- **Forward Duhamel agreement.** Let `A` be a bounded linear operator on a real Banach space
+`E`, let `b : ℝ → E` be continuous on `[0, ∞)` and let `x₀ ∈ E`. If `y : ℝ → E` is continuous on
+`[0, ∞)`, `y 0 = x₀` and, at every `t ≥ 0`, `y` has right derivative `A (y t) + b t`, then
+`y t = exp (t • A) x₀ + ∫ s in 0..t, exp ((t - s) • A) (b s)` for every `t ≥ 0` (the Duhamel
+formula). -/
 theorem forward_duhamel_eqOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] (A : E →L[ℝ] E) {b : ℝ → E} (hb : ContinuousOn b (Ici 0))
     (x₀ : E) {y : ℝ → E} (hy0 : y 0 = x₀) (hy_cont : ContinuousOn y (Ici 0))

@@ -16,12 +16,9 @@ on Algebraic and Discrete Methods 4 (1983), 253-261, doi:10.1137/0604028.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
-public import Mathlib.Basic.Real.Basic
+public import CSLibExt.Complexity.NPComplete.MaximumCoverageLocationDefs
 
 @[expose] public section
 
@@ -61,87 +58,22 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. The radius `r(v)` is a pair
 `(a, b)` of naturals with `a > 0` and `b > 0`, standing for `a / b`.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), the edge list with lengths (an entry
-`(u, v, l)` is the edge `{u, v}` of length `l`), the customers of the vertices in order (an
-entry `(w, a, b)` is the gain `w` and the radius `a / b`), the number `p` of facilities, and the
-target `W`. -/
-abbrev MaximumCoverageLocationInstance := ℕ × List (ℕ × ℕ × ℕ) × List (ℕ × ℕ × ℕ) × ℕ × ℕ
+/-- **MAXIMUM COVERAGE LOCATION ON A NETWORK belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumCoverageLocation_mem_NP :
+    maximumCoverageLocationDec ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : MaximumCoverageLocationInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 (i.2.1.map fun e => (e.1, e.2.1))
+/-- **SAT reduces to MAXIMUM COVERAGE LOCATION ON A NETWORK.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- The length of an edge `s`: the length recorded for the list entry whose endpoints are the
-endpoints of `s` (unique under `WellFormed`). -/
-def edgeLength (i : MaximumCoverageLocationInstance) (s : Sym2 (Fin i.1)) : ℕ :=
-  ((i.2.1.find? fun e => s.map Fin.val = s(e.1, e.2.1)).map fun e => e.2.2).getD 0
-
-/-- The total length of a walk (the sum of the lengths of its edges). -/
-def walkLength (i : MaximumCoverageLocationInstance) {u v : Fin i.1}
-    (W : (Graph i).Walk u v) : ℕ :=
-  (W.edges.map (edgeLength i)).sum
-
-/-- The gain `w(v)` of the customer at vertex `v`. -/
-def gain (i : MaximumCoverageLocationInstance) (v : Fin i.1) : ℕ :=
-  (i.2.2.1.getD v (0, 0, 1)).1
-
-/-- The threshold radius `r(v) = a / b` of the customer at vertex `v`. -/
-noncomputable def radius (i : MaximumCoverageLocationInstance) (v : Fin i.1) : ℝ :=
-  ((i.2.2.1.getD v (0, 0, 1)).2.1 : ℝ) / (i.2.2.1.getD v (0, 0, 1)).2.2
-
-/-- `(a, b, t)` is a point of `G`: the vertex `a` (`a = b`, `t = 0`), or the point of the edge
-`{a, b}` at distance `t` from `a`, with `0 ≤ t ≤ d({a, b})`. -/
-def OnGraph (i : MaximumCoverageLocationInstance) (x : Fin i.1 × Fin i.1 × ℝ) : Prop :=
-  (x.1 = x.2.1 ∧ x.2.2 = 0) ∨
-    ((Graph i).Adj x.1 x.2.1 ∧ 0 ≤ x.2.2 ∧ x.2.2 ≤ edgeLength i s(x.1, x.2.1))
-
-/-- The shortest-route distance from vertex `v` to the point `x = (a, b, t)` is less than `r`:
-some walk reaches `a` with total length plus `t` less than `r`, or reaches `b` with total length
-plus `d({a, b}) - t` less than `r`. -/
-def DistLT (i : MaximumCoverageLocationInstance) (v : Fin i.1) (x : Fin i.1 × Fin i.1 × ℝ)
-    (r : ℝ) : Prop :=
-  (∃ W : (Graph i).Walk v x.1, (walkLength i W : ℝ) + x.2.2 < r) ∨
-    ∃ W : (Graph i).Walk v x.2.1,
-      (walkLength i W : ℝ) + ((edgeLength i s(x.1, x.2.1) : ℝ) - x.2.2) < r
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), and there is one
-customer per vertex, each with a radius `a / b` where `0 < a` and `0 < b`. -/
-def WellFormed (i : MaximumCoverageLocationInstance) : Prop :=
-  ((i.2.1.map fun e => (e.1, e.2.1)).Nodup ∧
-    ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.1 ≠ e.2.1 ∧
-      (e.2.1, e.1) ∉ i.2.1.map fun e => (e.1, e.2.1)) ∧
-    i.2.2.1.length = i.1 ∧ ∀ c ∈ i.2.2.1, 0 < c.2.1 ∧ 0 < c.2.2
-
-open Classical in
-/-- Some set `P` of at most `p` points of `G` covers customers of total gain at least `W`, a
-customer `v` being covered when some point of `P` is at distance less than `r(v)` from `v`. -/
-def MaximumCoverageLocationFeasible (i : MaximumCoverageLocationInstance) : Prop :=
-  ∃ P : Finset (Fin i.1 × Fin i.1 × ℝ), P.card ≤ i.2.2.2.1 ∧ (∀ x ∈ P, OnGraph i x) ∧
-    i.2.2.2.2 ≤ ∑ v with ∃ x ∈ P, DistLT i v x (radius i v), gain i v
-
-open Classical in
-/-- MAXIMUM COVERAGE LOCATION ON A NETWORK as a decision problem over bitstrings. -/
-noncomputable def maximumCoverageLocationDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaximumCoverageLocationInstance) x with
-  | some i => decide (WellFormed i ∧ MaximumCoverageLocationFeasible i)
-  | none => false
-
-/-- **MAXIMUM COVERAGE LOCATION ON A NETWORK is NP-complete.** Source: Megiddo, Zemel, and
-Hakimi (1983). -/
-public theorem_wanted maximumCoverageLocation_npComplete :
-    maximumCoverageLocationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumCoverageLocationDec
+For the underlying NP-hardness result: Megiddo, Zemel, and Hakimi (1983). -/
+public theorem_wanted satDec_polyManyOneRed_maximumCoverageLocation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumCoverageLocationDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumCoverageLocation

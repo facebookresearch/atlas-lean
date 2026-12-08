@@ -248,6 +248,14 @@ private theorem coeffSum_eq_iff (d : ℕ) (v w : ℂ → ℂ) :
     have hj' := mem_range.mp hj
     rw [← Nat.cast_sub (R := ℂ) (by omega : j ≤ i), h (i - j) (by omega)]
 
+/-- For `f : Polynomial ℂ` (possibly zero) with `d = f.natDegree`, the `(d + 1)`-st forward
+difference vanishes at every `x`: `∑_{k=0}^{d+1} (-1)^(d+1-k) * choose (d+1) k * f (x + k) = 0`. -/
+private theorem sum_signedChoose_eval_eq_zero (f : Polynomial ℂ) (x : ℂ) :
+    ∑ k ∈ range (f.natDegree + 1 + 1), (-1 : ℂ) ^ (f.natDegree + 1 - k) *
+      ((f.natDegree + 1).choose k : ℂ) * f.eval (x + k) = 0 := by
+  simpa [fwdDiff_iter_eq_sum_shift, zsmul_eq_mul, nsmul_eq_mul] using
+    congrFun f.fwdDiff_iter_degree_add_one_eq_zero x
+
 -- Split the vanishing (d + 1)-st difference at -1-i into its negative and nonnegative samples.
 private theorem reflected_coeffSum (f : Polynomial ℂ) (i : ℕ) (hi : i ≤ f.natDegree) :
     hStarCoeff f (f.natDegree - i) =
@@ -255,11 +263,8 @@ private theorem reflected_coeffSum (f : Polynomial ℂ) (i : ℕ) (hi : i ≤ f.
   let d := f.natDegree
   let term (k : ℕ) := (-1 : ℂ) ^ (d + 1 - k) * ((d + 1).choose k : ℂ) *
     f.eval (-((i : ℂ) + 1) + k)
-  have hzero : ∑ k ∈ range (d + 1 + 1), term k = 0 := by
-    have h := congrFun f.fwdDiff_iter_degree_add_one_eq_zero (-((i : ℂ) + 1))
-    rw [fwdDiff_iter_eq_sum_shift] at h
-    simpa only [term, d, nsmul_one, zsmul_eq_mul, Int.cast_mul, Int.cast_pow, Int.cast_neg,
-      Int.cast_one, Int.cast_natCast, Pi.zero_apply] using h
+  have hzero : ∑ k ∈ range (d + 1 + 1), term k = 0 :=
+    sum_signedChoose_eval_eq_zero f (-((i : ℂ) + 1))
   change i ≤ d at hi
   have hleft : ∑ k ∈ range (i + 1), term k =
       -coeffSum d i (fun x => (-1) ^ d * f.eval (-(x + 1))) := by
@@ -340,20 +345,12 @@ public def IsSNN (f : Polynomial ℂ) : Prop :=
 -- evaluated at zero, with its summation order reversed.
 private theorem hStarCoeff_natDegree_add_one (f : Polynomial ℂ) :
     hStarCoeff f (f.natDegree + 1) = 0 := by
-  let n := f.natDegree + 1
-  have h := congrFun f.fwdDiff_iter_degree_add_one_eq_zero (0 : ℂ)
-  rw [fwdDiff_iter_eq_sum_shift] at h
-  change (∑ k ∈ Finset.range (n + 1),
-    ((-1 : ℤ) ^ (n - k) * n.choose k) • f.eval (0 + k • (1 : ℂ))) = 0 at h
+  have h := HStarReflection.sum_signedChoose_eval_eq_zero f 0
   unfold hStarCoeff
-  change (∑ j ∈ Finset.range (n + 1),
-    (-1 : ℂ) ^ j * (n.choose j : ℂ) * f.eval ((n : ℂ) - (j : ℂ))) = 0
-  rw [← Finset.sum_range_reflect (fun j ↦
-    (-1 : ℂ) ^ j * (n.choose j : ℂ) * f.eval ((n : ℂ) - (j : ℂ))) (n + 1)]
+  rw [← Finset.sum_range_reflect]
   refine Eq.trans (Finset.sum_congr rfl fun k hk ↦ ?_) h
-  have hk' : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  rw [Nat.add_sub_cancel, Nat.choose_symm hk', Nat.cast_sub hk', sub_sub_cancel]
-  simp [zsmul_eq_mul, nsmul_eq_mul]
+  have hk' : k ≤ f.natDegree + 1 := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  rw [Nat.add_sub_cancel, Nat.choose_symm hk', Nat.cast_sub hk', sub_sub_cancel, zero_add]
 
 private def signedChoose (n j : ℕ) : ℂ := (-1 : ℂ) ^ j * (n.choose j : ℂ)
 

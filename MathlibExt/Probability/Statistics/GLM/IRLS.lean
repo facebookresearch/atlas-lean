@@ -106,14 +106,10 @@ variable {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k]
 def weightedGram (X : Matrix m k ℝ) (w : m → ℝ) : Matrix k k ℝ :=
   Xᵀ * diagonal w * X
 
-/-- The closed-form weighted least-squares candidate for `b` in `z ≈ X b` with weights `w`: the
-generalized least-squares formula with covariance `diag(w)⁻¹`, which for nonzero weights is
-`(Xᵀ W X)⁻¹ Xᵀ W z` (`wlsClosedForm_eq`). With nonzero weights and an invertible weighted Gram
-matrix it is the unique solution of the weighted normal equations
-(`normal_eq_iff_eq_wlsClosedForm`); if the weights are also nonnegative it minimizes the
-weighted residual sum of squares, so it is the weighted least-squares estimate
-(`wrss_wlsClosedForm_le`). With a negative weight it need not minimize, and for a singular Gram
-matrix Mathlib's total matrix inverse makes it a junk value. -/
+/-- **Closed-form weighted least-squares candidate.** For a design $X$, weights $w$ and responses
+$z$, the closed-form weighted least-squares candidate is the generalized least-squares formula with
+covariance $\operatorname{diag}(w)^{-1}$ applied to $z$. The companion result `wlsClosedForm_eq`
+gives its form for nonzero weights. -/
 noncomputable def wlsClosedForm (X : Matrix m k ℝ) (w z : m → ℝ) : k → ℝ :=
   glsMatrix X (diagonal w⁻¹) *ᵥ z
 
@@ -208,11 +204,9 @@ noncomputable def workingResponse (X : Matrix m k ℝ) (y : m → ℝ) (mean wei
     (β : k → ℝ) : m → ℝ :=
   fun i => (X *ᵥ β) i + (y i - mean ((X *ᵥ β) i)) / weight ((X *ᵥ β) i)
 
-/-- One IRLS update: the closed-form weighted least-squares candidate for the working response
-on `X` with the IRLS weights. With nonzero weights and an invertible weighted Gram matrix it is
-`β + (Xᵀ W X)⁻¹ Xᵀ (y - μ(β))` (`irlsStep_eq`), and it is a weighted least-squares fit when the
-weights are moreover positive (`irlsStep_wrss_le`); otherwise it need not be a least-squares
-fit (see `wlsClosedForm`). -/
+/-- **Iteratively reweighted least-squares step.** One IRLS step from $\beta$ is the closed-form
+weighted least-squares candidate for the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, $\eta = X\beta$, on $X$ with weights $V(\eta_i)$. -/
 noncomputable def irlsStep (X : Matrix m k ℝ) (y : m → ℝ) (mean weight : ℝ → ℝ)
     (β : k → ℝ) : k → ℝ :=
   wlsClosedForm X (irlsWeights weight X β) (workingResponse X y mean weight β)
@@ -222,11 +216,12 @@ noncomputable def irlsIterate (X : Matrix m k ℝ) (y : m → ℝ) (mean weight 
     (β₀ : k → ℝ) (n : ℕ) : k → ℝ :=
   (irlsStep X y mean weight)^[n] β₀
 
-/-- The canonical-link GLM hypotheses on a score `score` and Hessian `hess`, with mean function
-`mean = b'`, variance function `weight = b''` and dispersion `1`:
-`score β = Xᵀ (y - μ(β))` and `hess β = -Xᵀ W(β) X`, where `μᵢ(β) = mean (X β)ᵢ` and
-`W(β) = diag (weight (X β)ᵢ)`. The Hessian identity, with no dependence on `y`, is where the
-canonical link enters: observed and Fisher information coincide. -/
+/-- For a real matrix `X` with rows indexed by a finite type `m` and columns by a finite type `k`,
+responses `y : m → ℝ`, a mean function `mean : ℝ → ℝ` and a variance function `weight : ℝ → ℝ`,
+a score `score : (k → ℝ) → (k → ℝ)` and a Hessian `hess : (k → ℝ) → Matrix k k ℝ` satisfy the
+canonical-link GLM identities when `score β = Xᵀ (y - μ(β))` and `hess β = -Xᵀ W(β) X` for every
+`β : k → ℝ`, where `μᵢ(β) = mean (X β)ᵢ` and `W(β) = diag (weight (X β)ᵢ)`. The Hessian identity
+does not involve `y`. -/
 structure IsCanonicalScoreHessian (X : Matrix m k ℝ) (y : m → ℝ) (mean weight : ℝ → ℝ)
     (score : (k → ℝ) → k → ℝ) (hess : (k → ℝ) → Matrix k k ℝ) : Prop where
   /-- The score is `Xᵀ (y - μ(β))`. -/
@@ -247,8 +242,13 @@ private theorem weights_mul_workingResponse (β : k → ℝ)
   simp only [workingResponse, irlsWeights, Pi.mul_apply, Pi.add_apply, Pi.sub_apply]
   field_simp
 
-/-- The IRLS step is `β + (Xᵀ W X)⁻¹ Xᵀ (y - μ(β))` for nonzero weights and an invertible
-weighted Gram matrix. -/
+/-- **Closed form of the iteratively reweighted least-squares step.** For a design $X$, responses
+$y$, a mean function $\mu$ and a weight function $V$, write $\eta = X\beta$,
+$W(\beta) = \operatorname{diag}(V(\eta_i))$, the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, and let the IRLS step be the closed-form weighted
+least-squares candidate for $z$ on $X$ with weights $V(\eta_i)$. If the weights at $\beta$ are
+nonzero and $X^\top W(\beta)X$ is invertible, the IRLS step is
+$\beta + (X^\top W(\beta)X)^{-1}X^\top(y - \mu(X\beta))$. -/
 theorem irlsStep_eq (β : k → ℝ) (hw : ∀ i, irlsWeights weight X β i ≠ 0)
     (hG : IsUnit (weightedGram X (irlsWeights weight X β))) :
     irlsStep X y mean weight β =
@@ -258,9 +258,13 @@ theorem irlsStep_eq (β : k → ℝ) (hw : ∀ i, irlsWeights weight X β i ≠ 
   rw [irlsStep, wlsClosedForm_eq hw, weights_mul_workingResponse β hw, mulVec_add,
     transpose_mulVec_mul_mulVec, mulVec_add, mulVec_mulVec, nonsing_inv_mul _ hdet, one_mulVec]
 
-/-- **IRLS is weighted least squares.** With positive IRLS weights and an invertible weighted
-Gram matrix at `β`, the IRLS step minimizes the weighted residual sum of squares of the working
-response with the IRLS weights. -/
+/-- **Iteratively reweighted least squares is weighted least squares.** For a design $X$, responses
+$y$, a mean function $\mu$ and a weight function $V$, write $\eta = X\beta$,
+$W(\beta) = \operatorname{diag}(V(\eta_i))$, the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, and let the IRLS step be the closed-form weighted
+least-squares candidate for $z$ on $X$ with weights $V(\eta_i)$. If the weights at $\beta$ are
+positive and $X^\top W(\beta)X$ is invertible, the IRLS step minimizes the weighted residual sum of
+squares of the working response with these weights. -/
 theorem irlsStep_wrss_le (β : k → ℝ) (hw : ∀ i, 0 < irlsWeights weight X β i)
     (hG : IsUnit (weightedGram X (irlsWeights weight X β))) (b : k → ℝ) :
     wrss X (irlsWeights weight X β) (workingResponse X y mean weight β)
@@ -268,11 +272,15 @@ theorem irlsStep_wrss_le (β : k → ℝ) (hw : ∀ i, 0 < irlsWeights weight X 
       wrss X (irlsWeights weight X β) (workingResponse X y mean weight β) b :=
   wrss_wlsClosedForm_le (fun i => (hw i).ne') (fun i => (hw i).le) hG _ b
 
-/-- **Newton–Raphson is IRLS.** Under the canonical-link score and Hessian identities, with
-nonzero weights and an invertible weighted Gram matrix at `β`, the Newton–Raphson update equals
-the IRLS step, the closed-form weighted least-squares candidate for the working response with
-the IRLS weights; with positive weights that step is a weighted least-squares fit
-(`irlsStep_wrss_le`). -/
+/-- **Newton–Raphson is iteratively reweighted least squares.** For a design $X$, responses $y$, a
+mean function $\mu$ and a weight function $V$, write $\eta = X\beta$,
+$W(\beta) = \operatorname{diag}(V(\eta_i))$, the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, and let the IRLS step be the closed-form weighted
+least-squares candidate $(X^\top W(\beta)X)^{-1}X^\top W(\beta)z$, the solution of the weighted
+normal equations for $z$ on $X$. Suppose the score and Hessian satisfy the canonical-link identities
+$U(\beta) = X^\top(y - \mu(X\beta))$ and $H(\beta) = -X^\top W(\beta)X$. If the weights at $\beta$
+are nonzero and $X^\top W(\beta)X$ is invertible, the Newton–Raphson step
+$\beta - H(\beta)^{-1}U(\beta)$ equals the IRLS step. -/
 theorem newtonStep_eq_irlsStep {score : (k → ℝ) → k → ℝ} {hess : (k → ℝ) → Matrix k k ℝ}
     (h : IsCanonicalScoreHessian X y mean weight score hess) (β : k → ℝ)
     (hw : ∀ i, irlsWeights weight X β i ≠ 0)
@@ -285,8 +293,15 @@ theorem newtonStep_eq_irlsStep {score : (k → ℝ) → k → ℝ} {hess : (k �
   rw [irlsStep_eq β hw hG, newtonStep, h.score_eq, h.hess_eq, hinv, neg_mulVec,
     sub_neg_eq_add]
 
-/-- Newton–Raphson and IRLS generate the same iterates when the weights are nonzero and the
-weighted Gram matrix is invertible at every point. -/
+/-- **Newton–Raphson and iteratively reweighted least squares have the same iterates.** For a design
+$X$, responses $y$, a mean function $\mu$ and a weight function $V$, write $\eta = X\beta$,
+$W(\beta) = \operatorname{diag}(V(\eta_i))$, the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, and let the IRLS step be the closed-form weighted
+least-squares candidate $(X^\top W(\beta)X)^{-1}X^\top W(\beta)z$, the solution of the weighted
+normal equations for $z$ on $X$. Suppose the score and Hessian satisfy the canonical-link identities
+$U(\beta) = X^\top(y - \mu(X\beta))$ and $H(\beta) = -X^\top W(\beta)X$. If the weights are nonzero
+and $X^\top W(\beta)X$ is invertible at every $\beta$, the Newton–Raphson and IRLS iterates from any
+$\beta_0$ coincide. -/
 theorem newtonIterate_eq_irlsIterate {score : (k → ℝ) → k → ℝ}
     {hess : (k → ℝ) → Matrix k k ℝ} (h : IsCanonicalScoreHessian X y mean weight score hess)
     (hw : ∀ β i, irlsWeights weight X β i ≠ 0)
@@ -296,16 +311,27 @@ theorem newtonIterate_eq_irlsIterate {score : (k → ℝ) → k → ℝ}
     funext fun β => newtonStep_eq_irlsStep h β (hw β) (hG β)
   rw [this, irlsIterate]
 
-/-- **Fixed points of IRLS are score roots.** With nonzero weights and an invertible weighted
-Gram matrix at `β`, the IRLS step fixes `β` iff the canonical score `Xᵀ (y - μ(β))` vanishes. -/
+/-- **Fixed points of iteratively reweighted least squares are score roots.** For a design $X$,
+responses $y$, a mean function $\mu$ and a weight function $V$, write $\eta = X\beta$,
+$W(\beta) = \operatorname{diag}(V(\eta_i))$, the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, and let the IRLS step be the closed-form weighted
+least-squares candidate for $z$ on $X$ with weights $V(\eta_i)$. If the weights at $\beta$ are
+nonzero and $X^\top W(\beta)X$ is invertible, the IRLS step fixes $\beta$ if and only if
+$X^\top(y - \mu(X\beta)) = 0$. -/
 theorem irlsStep_eq_self_iff (β : k → ℝ) (hw : ∀ i, irlsWeights weight X β i ≠ 0)
     (hG : IsUnit (weightedGram X (irlsWeights weight X β))) :
     irlsStep X y mean weight β = β ↔ Xᵀ *ᵥ (y - fun i => mean ((X *ᵥ β) i)) = 0 := by
   rw [irlsStep, eq_comm, ← normal_eq_iff_eq_wlsClosedForm hw hG, mul_sub,
     weights_mul_workingResponse β hw, add_sub_cancel_left]
 
-/-- Under the canonical-link hypotheses, with nonzero weights and an invertible weighted Gram
-matrix at `β`, `β` is a fixed point of IRLS iff the score vanishes at `β`. -/
+/-- **Fixed points of iteratively reweighted least squares under the canonical link.** For a design
+$X$, responses $y$, a mean function $\mu$ and a weight function $V$, write $\eta = X\beta$,
+$W(\beta) = \operatorname{diag}(V(\eta_i))$, the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, and let the IRLS step be the closed-form weighted
+least-squares candidate for $z$ on $X$ with weights $V(\eta_i)$. Suppose the score and Hessian
+satisfy the canonical-link identities $U(\beta) = X^\top(y - \mu(X\beta))$ and
+$H(\beta) = -X^\top W(\beta)X$. If the weights at $\beta$ are nonzero and $X^\top W(\beta)X$ is
+invertible, $\beta$ is a fixed point of the IRLS step if and only if $U(\beta) = 0$. -/
 theorem irlsStep_eq_self_iff_score_eq_zero {score : (k → ℝ) → k → ℝ}
     {hess : (k → ℝ) → Matrix k k ℝ} (h : IsCanonicalScoreHessian X y mean weight score hess)
     (β : k → ℝ) (hw : ∀ i, irlsWeights weight X β i ≠ 0)
@@ -315,10 +341,10 @@ theorem irlsStep_eq_self_iff_score_eq_zero {score : (k → ℝ) → k → ℝ}
 
 /-! ### The canonical link produces the Hessian identity -/
 
-/-- **Canonical link ⇒ Hessian identity.** If `mean` has derivative `weight` at every linear
-predictor value (for a canonical link, `mean = b'` and `weight = b''`), then the canonical score
-`β ↦ Xᵀ (y - μ(β))` has derivative `-Xᵀ W(β) X` at `β`, which is `hess_eq` of
-`IsCanonicalScoreHessian`. -/
+/-- **Derivative of the canonical score.** For a design $X$, responses $y$ and coefficients $\beta$,
+if $\mu$ has derivative $V(\eta_i)$ at every $\eta_i = (X\beta)_i$, then
+$\beta' \mapsto X^\top(y - \mu(X\beta'))$ has derivative $-X^\top W(\beta)X$ at $\beta$, with
+$W(\beta) = \operatorname{diag}(V(\eta_i))$. -/
 theorem hasFDerivAt_canonicalScore (β : k → ℝ)
     (hmean : ∀ i, HasDerivAt mean (weight ((X *ᵥ β) i)) ((X *ᵥ β) i)) :
     HasFDerivAt (fun β' => Xᵀ *ᵥ (y - fun i => mean ((X *ᵥ β') i)))
@@ -341,8 +367,12 @@ theorem hasFDerivAt_canonicalScore (β : k → ℝ)
   change (Xᵀ *ᵥ -(irlsWeights weight X β * (X *ᵥ v))) j = _
   rw [mulVec_neg, transpose_mulVec_mul_mulVec]
 
-/-- Under the canonical-link hypotheses, if `mean` has derivative `weight` everywhere, then
-`hess β` is the derivative of `score` at `β`. -/
+/-- **The canonical Hessian is the derivative of the score.** For a design $X$, responses $y$, a
+mean function $\mu$ and a weight function $V$, write $\eta = X\beta$ and
+$W(\beta) = \operatorname{diag}(V(\eta_i))$. Suppose the score and Hessian satisfy the
+canonical-link identities $U(\beta) = X^\top(y - \mu(X\beta))$ and $H(\beta) = -X^\top W(\beta)X$.
+If $\mu$ has derivative $V$ everywhere, then $H(\beta)$ is the derivative of $U$ at every $\beta$.
+-/
 theorem IsCanonicalScoreHessian.hasFDerivAt {score : (k → ℝ) → k → ℝ}
     {hess : (k → ℝ) → Matrix k k ℝ} (h : IsCanonicalScoreHessian X y mean weight score hess)
     (hmean : ∀ x, HasDerivAt mean (weight x) x) (β : k → ℝ) :

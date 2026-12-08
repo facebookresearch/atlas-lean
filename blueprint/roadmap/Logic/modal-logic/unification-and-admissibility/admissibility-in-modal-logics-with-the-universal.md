@@ -12,7 +12,7 @@ For every normal modal logic $L$ with $\mathbf{K}_u \subseteq L \subseteq \mathb
 
 ## Proof depends on
 
-- [Unification in modal logics between K_u and K4_u is undecidable](unification-in-modal-logics-with-the-universal.md)
+- [Unification in modal logics between K_u and K4_u is undecidable](unification-between-ku-and-k4u-is-undecidable.md)
 
 ## Expansion
 

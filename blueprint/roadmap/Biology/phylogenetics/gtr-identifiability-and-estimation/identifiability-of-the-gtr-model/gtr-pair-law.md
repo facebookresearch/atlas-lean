@@ -1,7 +1,7 @@
 # Pair-site law of a GTR branch
 
 Let `ι` be a finite set of states. Write `Q(π, s)` for the
-[GTR rate matrix](../../time-reversible-nucleotide-substitution-models/gtr-rate.md) with base
+[GTR rate matrix](../../substitution-models/time-reversible-nucleotide-substitution-models/gtr-rate.md) with base
 frequencies `π` and exchangeabilities `s`: `Q(π, s) i j = s i j · π j` for `i ≠ j` and
 `Q(π, s) i i = -∑_{k ≠ i} s i k · π k`. For real base frequencies `π`, exchangeabilities `s` and a
 branch length `t`, the pair-site law of the branch is `F(π, s, t) i j = π i · exp (t · Q(π, s)) i j`
