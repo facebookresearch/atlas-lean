@@ -4,19 +4,29 @@ Let $A$ be a real $n \times n$ matrix and fix any norm on $\mathbb{R}^n$. The fo
 
 1. $A$ is [Hurwitz](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md): every complex eigenvalue of $A$ has negative real part;
 2. there are $M, c > 0$ with $\|e^{tA} v\| \le M e^{-ct} \|v\|$ for all $t \ge 0$ and $v \in \mathbb{R}^n$;
-3. every solution of $\dot \xi = A \xi$ satisfies $\xi(t) \to 0$ as $t \to \infty$.
+3. every solution $\xi : [0, \infty) \to \mathbb{R}^n$ of $\dot \xi = A \xi$ (with the right derivative at $0$) satisfies $\xi(t) \to 0$ as $t \to \infty$.
 
-Condition 2 does not depend on the norm, since all norms on $\mathbb{R}^n$ are equivalent.
+Condition 2 does not depend on the norm.
 
-1 $\Rightarrow$ 2 is the [exponential decay of a Hurwitz semigroup](../lyapunov-s-indirect-method/exists-norm-exp-smul-mul-vec-le.md), stated there for the maximum norm, and 2 $\Rightarrow$ 3 is immediate since $\xi(t) = e^{tA} \xi(0)$. For 3 $\Rightarrow$ 1 (and directly for 2 $\Rightarrow$ 1), let $\lambda = a + i b$ be an eigenvalue of $A$ with complex eigenvector $v$; then $e^{tA} v = e^{\lambda t} v$, so $|e^{tA} v| = e^{at} |v|$. If $a \ge 0$ this does not tend to $0$, and the real or imaginary part of $e^{tA} v$ is a real solution that does not tend to $0$; under condition 2 the same identity gives $e^{at} \le M' e^{-ct}$ for a constant $M'$, so $a \le -c < 0$.
+## Remarks
 
-## Depends on
+**The source's claims beyond the statement above.**
 
-- [Hurwitz matrix](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md): the definition used in condition 1.
+> Let $A$ be an $n \times n$ real (respectively, complex) matrix.
 
-## Proof depends on
+— E. D. Sontag, *Mathematical Control Theory*, 2nd ed. (1998), Proposition C.5.1, p. 491.
 
-- [Exponential decay of a Hurwitz semigroup](../lyapunov-s-indirect-method/exists-norm-exp-smul-mul-vec-le.md): the implication 1 $\Rightarrow$ 2.
+> All real (respectively, complex) solutions of the differential equation
+>
+> $$\dot\xi(t) = A\xi(t)$$
+>
+> satisfy that
+>
+> $$\xi(t) \to 0 \text{ as } t \to \infty$$
+>
+> if and only if all eigenvalues of $A$ have negative real parts.
+
+— ibid., Proposition C.5.1, part 1, with display (C.28), p. 491.
 
 ## Background
 
