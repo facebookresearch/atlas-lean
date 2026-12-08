@@ -25666,6 +25666,7 @@
   "WantedExt/Biology/SelectedMeansWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/SelkovUnboundedOscillationsWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Selkov glycolytic oscillator"},
   "WantedExt/Biology/SequenceCenterGaussianMixtureWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
+  "WantedExt/Biology/SerialParallelEpistasisWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Epistasis in metabolic networks"},
   "WantedExt/Biology/SexBiasedAdmixturePulseWanted": {"to": "Biology/population-structure", "title": "Diversity and ancestry of admixed populations"},
   "WantedExt/Biology/ShortCycleMomentEstimatorWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Fragile breakage model distance estimation"},
   "WantedExt/Biology/ShortestPathCountWanted": {"to": "Biology/bioinformatics", "title": "Shortest-path counting in probabilistic networks"},
