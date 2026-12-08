@@ -94,14 +94,24 @@ def chain : Network 3 :=
 def shortcut : Network 3 :=
   fun a b => decide ((a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 0 ∧ b = 2))
 
-/-- A normalized prior that deliberately distinguishes two graphs with the same closure. -/
+/-- Attachment prior on three S-genes and one E-gene: the E-gene is attached to S-gene `0` with
+weight one under the network `chain`, and to S-gene `2` with weight one under every other network.
+-/
 noncomputable def rawAttachmentPrior : AttachmentPrior 3 1 := by
   classical
   exact fun Φ _ j => if j = (if Φ = chain then 0 else 2) then 1 else 0
 
-/-- The chain example witnesses both qualifications: arbitrary graph-dependent attachments
-can change likelihood within a closure class, and raw-edge priors can favor a nonclosed MAP
-graph. Indices `0,1,2` represent the three signaling genes. -/
+/-- The proposition collecting the three-gene chain example. Take one E-gene, every p-value `1/4`,
+`π = 0`, `β = 3`, edge beliefs equal to the edges of `chain` (`0 → 1 → 2`) and `r = 27/16`. The
+closure of `chain` is `shortcut` (`chain` with `0 → 2` added), which is its own closure and differs
+from `chain`; `rawAttachmentPrior` is nonnegative, sums to one over S-genes and is not
+closure-invariant; the alternative density at `1/4` is `r`; under `rawAttachmentPrior`, `chain` has
+likelihood `r` and `shortcut` likelihood `r ^ 3`, with `r < r ^ 3`, and for every `lam > 2 * log r`
+the log posterior of `shortcut` is below that of `chain`, `chain` is not transitively closed, and
+`chain` maximizes the posterior; under the uniform attachment prior `1/3`, `chain` and `shortcut`
+both have likelihood `(r + r ^ 2 + r ^ 3) / 3`, and for every `lam > 2 * log r` the log posterior of
+`shortcut` is below that of `chain` and `chain` maximizes the posterior. Indices `0,1,2` represent
+the three signaling genes. -/
 noncomputable def RawGraphCounterexample : Prop :=
   let D : Fin 1 → Fin 3 → ℝ := fun _ _ => 1 / 4
   let π : Fin 3 → ℝ := fun _ => 0
@@ -145,8 +155,11 @@ methodological context; no AIC-fitting or selection assumptions are imposed here
 
 Attachment priors depending only on positive-length transitive closure give equal likelihood
 for equal closures and allow a likelihood maximum among closed representatives. Uniform
-attachments are an instance. The analogous posterior restriction requires a closure-invariant
-graph prior as well. The chain counterexample shows why neither qualification can be dropped.
+attachments are an instance. The analogous posterior restriction holds when the graph prior is
+closure-invariant as well. In the chain counterexample, a graph-dependent attachment prior gives
+different likelihoods within one closure class, and for `lam > 2 * log r` the Laplace edge prior
+centred on the chain makes the chain, which is not transitively closed, a maximum a posteriori
+network.
 
 The observation domain includes both endpoints of `[0,1]`. Mathlib's Beta density uses zero
 at those endpoints, a valid density representative. Positivity is therefore required only
