@@ -23,11 +23,13 @@ Since every linear combination is centered Gaussian with this variance, the vect
 
 This is the Wiener integral in van Neerven's lecture notes, specialized to real-valued integrands and real or $\mathbb R^m$-valued Brownian motion: there a Brownian motion is an $L^2(0, T)$-isonormal process, whose finite families are jointly Gaussian with covariance given by the inner product, the integral of a step function is the isonormal process applied to it, and the integral and its isometry extend exactly to $L^2(0, T)$; independent Brownian motions $W^1, \dots, W^m$ together form an isonormal process on $L^2(0, T; \mathbb R^m)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Itô integral as an element of $L^2$](ito-integral-l2.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Closure of real Gaussian laws under $L^2$ limits](../../distributions/continuous/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm-real.md)
 
