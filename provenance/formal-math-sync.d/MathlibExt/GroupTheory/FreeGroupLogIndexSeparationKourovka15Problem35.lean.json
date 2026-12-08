@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/FreeGroupLogIndexSeparationKourovka15Problem35.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8d7bb2e68c3aaff18a38a0f26c143c4635dc26f8c03345dde775e7f85c38e9a3", "rationale": "Moved from WantedExt/GroupTheory/FreeGroupLogIndexSeparationKourovka15Problem35Wanted.lean when the logarithmic-index separation refutation was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/GroupTheory/FreeGroupLogIndexSeparationKourovka15Problem35.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2aa558e0ae73b62bac4e2eb0e041f18dcf86606fa6002666e668b448fefcd950", "rationale": "Moved from WantedExt/GroupTheory/FreeGroupLogIndexSeparationKourovka15Problem35Wanted.lean when the logarithmic-index separation refutation was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
   ]
 }

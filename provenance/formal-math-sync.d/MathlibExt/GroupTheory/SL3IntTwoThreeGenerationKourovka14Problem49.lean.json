@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/SL3IntTwoThreeGenerationKourovka14Problem49.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb23dbd296d083fd0e3c45499341e2e70ed318612fe5997b02fb74484781f0a1", "rationale": "Moved from WantedExt/GroupTheory/SL3IntTwoThreeGenerationKourovka14Problem49Wanted.lean when the non-generation statement was proved, preserving the declaration names, statements and docstrings. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/GroupTheory/SL3IntTwoThreeGenerationKourovka14Problem49.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e444e6da08c68bd31a26ac97bb9df2ecdd1dbb7f4be3426f86a5af3a42afd368", "rationale": "Moved from WantedExt/GroupTheory/SL3IntTwoThreeGenerationKourovka14Problem49Wanted.lean when the non-generation statement was proved, preserving the declaration names, statements and docstrings. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the docstring's bold lead is a neutral title."}
   ]
 }
