@@ -8,7 +8,9 @@ $$\Pr[|X| \ge B] \le 4\exp\!\left(-\frac{B^2}{2\eta}\right).$$
 
 If $|X| \ge B$ then one of the two counts deviates from its mean $\eta/2$ by at least $B/2$ in the appropriate direction. Hoeffding's inequality (Hoeffding, Theorem 2) bounds each of the four one-sided deviations by $\exp(-2(B/2)^2/\eta)$, and a union bound gives the constant $4$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Hoeffding's inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
 

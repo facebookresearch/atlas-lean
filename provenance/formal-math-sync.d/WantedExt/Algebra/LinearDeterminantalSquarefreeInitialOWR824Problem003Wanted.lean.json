@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/LinearDeterminantalSquarefreeInitialOWR824Problem003Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "de8f36f8189404817d4b60b624bd9f6833d1f7453411093459427e139a01fd09", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "71b4537e359a6fde74c93f1edc8a2b9262bc6e634b0f3f76c4addc1c7ffc0768"}
+  ]
+}
