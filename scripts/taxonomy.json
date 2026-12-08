@@ -29014,6 +29014,7 @@
   "WantedExt/NumberTheory/DivisorRatioSumErdosProblem673Wanted": {"to": "NumberTheory/arithmetic-functions/divisor-totient-functions", "title": "Gaps between divisors"},
   "WantedExt/NumberTheory/DivisorSumBinarySeriesIrrationalErdosProblem250Wanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality of arithmetic series"},
   "WantedExt/NumberTheory/DivisorsShortIntervalWanted": {"to": "NumberTheory/arithmetic-functions/divisor-totient-functions", "title": "Divisors in short intervals"},
+  "WantedExt/NumberTheory/DoubleCosetOperatorWeightTwoWanted": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular curves and Hecke operators of level $N$"},
   "WantedExt/NumberTheory/DoublingSequenceSubsumDensityErdosProblem347Wanted": {"to": "NumberTheory/additive-number-theory", "title": "Complete sequences"},
   "WantedExt/NumberTheory/DoublyExponentialReciprocalSumWanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Reciprocal sums of doubly exponential sequences"},
   "WantedExt/NumberTheory/DowkerHalfSumWanted": {"to": "NumberTheory/exponential-sums", "title": "Watson's cosecant and cosine sums"},

@@ -19860,6 +19860,7 @@
 "CongruenceSubgroup.card_heckeRepsGamma1": "4d1932fe93ae751b",
 "CongruenceSubgroup.conj_mem_Gamma1_of_mem_Gamma0": "85fbf9016eecb082",
 "CongruenceSubgroup.det_and_dvd_of_mem_doubleCoset": "ca67931ee5782960",
+"CongruenceSubgroup.doubleCosetOperatorWeightTwo": "9a02585dcfc5aef5",
 "CongruenceSubgroup.doubleCoset_eq_of_mem": "4f0e1283fd6097ba",
 "CongruenceSubgroup.dvd_mul_mul_one_zero": "fd0f47d998a420a1",
 "CongruenceSubgroup.existsUnique_mul_inv_mem_Gamma0_prime": "0f366eeae981bd5c",
