@@ -27925,6 +27925,7 @@
   "WantedExt/ComputerScience/Binary32MulNormalWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/BinarySearchTreePointSetsWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "The Geometric View of Binary Search Tree Access"},
   "WantedExt/ComputerScience/BitwiseEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Homomorphic encryption"},
+  "WantedExt/ComputerScience/BlindGuessKeyRecoveryWanted": {"to": "ComputerScience/cryptography/security-games", "title": "Games and advantages"},
   "WantedExt/ComputerScience/BlockCipherUniformFamilyWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Ciphers and Strong Pseudorandom Permutations", "folder": "block-ciphers-and-strong-prps"},
   "WantedExt/ComputerScience/DijkstraTokenRingThresholdWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Consensus and agreement"},
   "WantedExt/ComputerScience/DiscreteGaussianWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
