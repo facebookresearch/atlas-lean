@@ -356,9 +356,9 @@ private lemma lt_totient (m n : ℕ) (hmn : m ≤ n) : 3 * 7 ^ m < (3 * 7 ^ (n +
     _ = 2 * (7 ^ n * 6) := by ac_rfl
 
 /--
-**Deaconescu's totient lower bound conjecture fails (Kourovka 15.43(a)).** Not every finite group
-$G$ satisfies $\varphi(|G|) \le |\mathrm{Aut}(G)|$: there is a finite group $G$ with
-$|\mathrm{Aut}(G)| < \varphi(|G|)$, where $\varphi$ is Euler's totient function and
+**Negation of Deaconescu's totient lower bound conjecture (Kourovka 15.43(a)), as a statement.** Not
+every finite group $G$ satisfies $\varphi(|G|) \le |\mathrm{Aut}(G)|$: there is a finite group $G$
+with $|\mathrm{Aut}(G)| < \varphi(|G|)$, where $\varphi$ is Euler's totient function and
 $\mathrm{Aut}(G)$ is the group of automorphisms of $G$.
 
 Bray and Wilson prove more than is stated here: the ratio $|\mathrm{Aut}(G)| / \varphi(|G|)$ can be
