@@ -10,13 +10,13 @@ $$\prod_i \Omega^{1}_i \, \Omega^{2}_i,$$
 
 with the index case contributing only its collection-delay term, and the joint posterior of ancestries, infection dates, $\mu$ and $\pi$ is proportional to this product times their prior.
 
-## Depends on
-
-- [Genetic pseudo-likelihood of a transmission ancestry](genetic-pseudo-likelihood-of-a-transmission-ancestry.md)
-
 ## Expansion
 
 The three factors say, in turn, that the sample was collected a plausible time after infection, that the infection of $i$ followed that of its sampled ancestor by the sum of $\kappa_i$ independent generation times, and that exactly $\kappa_i - 1$ links of the chain were missed. Allowing $\kappa_i > 1$ is what lets the method reconstruct incompletely sampled outbreaks, and the geometric factor makes long unobserved chains costly unless the sampling proportion $\pi$ is small. The distributions $f$ and $w$ are assumed known, which makes the method less suited to pathogens with long asymptomatic carriage. Imported cases are not modelled explicitly: a preliminary run flags cases whose genetic log-likelihood is an outlier (more than five times the average influence) and their ancestry is set to unknown in the final run. Simulations recovered 70–90% of true ancestries in most settings and showed that without genetic information the transmission tree is very hard to infer.
+
+Statement prerequisites:
+
+- [Genetic pseudo-likelihood of a transmission ancestry](genetic-pseudo-likelihood-of-a-transmission-ancestry.md)
 
 ## Sources
 
