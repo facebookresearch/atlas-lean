@@ -31394,6 +31394,7 @@
   "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/IntegralRepresentation": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Integral representation of the parabolic cylinder function"},
   "MathlibExt/Analysis/MellinTransform/GaussianContinuation": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Meromorphic continuation of the Gaussian Laplace Mellin transform"},
   "WantedExt/Analysis/ScalarModelReferenceAdaptiveTrackingWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
+  "WantedExt/Biology/BulkSurfaceOligomerizationWanted": {"to": "Biology/pattern-formation", "title": "Wave-pinning and local perturbation analysis"},
   "WantedExt/Biology/CopulaCensoringIdentifiabilityWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/CubicalRandomWalkWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/DiscreteSingleDelayWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
