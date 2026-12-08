@@ -56,4 +56,3 @@ In the [PAC-Bayes bounds](pac-bayes-bounds/README.md), Catoni's bound for bounde
 
 ## Generalization bound for sample compression schemes
 
-- [Generalization bound for sample compression schemes](sample-compression-validation-risk.md)
