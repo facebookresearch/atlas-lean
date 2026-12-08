@@ -1,6 +1,6 @@
 # Kurtz's law of large numbers for density-dependent chains
 
-Let $X^N$ be the density-dependent chains of the [random time-change representation](random-time-change-representation-of-density-dep.md): finitely many jump directions $l\in\Lambda\subset\mathbb Z^d$, bounded continuous rates $\beta_l$, and
+Let $X^N$ be the density-dependent chains of the [random time-change representation](poisson-clock-construction-on-the-lattice.md): finitely many jump directions $l\in\Lambda\subset\mathbb Z^d$, bounded continuous rates $\beta_l$, and
 
 $$X^N_t=X^N_0+\sum_{l\in\Lambda}\frac lN\,Y_l\!\left(N\int_0^t\beta_l(X^N_s)\,ds\right).$$
 
@@ -12,7 +12,7 @@ Example (selection in a large Moran population): for $d=1$, $\Lambda=\{1,-1\}$, 
 
 ## Depends on
 
-- [Random time-change representation of density-dependent chains](random-time-change-representation-of-density-dep.md)
+- [Random time-change representation of density-dependent chains](poisson-clock-construction-on-the-lattice.md)
 - [Global existence and uniqueness for globally Lipschitz ODEs](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 
 ## Proof depends on
