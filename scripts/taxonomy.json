@@ -2568,6 +2568,7 @@
   "WantedExt/Physics/MeanAbsorbedDoseWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation metrology"},
   "WantedExt/Physics/MinimumEffortInterceptWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Minimum-effort intercept guidance is proportional navigation"},
   "WantedExt/Physics/MinkowskiConformalCompactificationWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Conformal compactification of Minkowski space"},
+  "WantedExt/Physics/MonteCarloCanonicalAverageWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Foundations of statistical mechanics"},
   "WantedExt/Physics/NegativeKillingEnergyWanted": {"to": "Physics/physical-cosmology", "title": "Rotating black holes"},
   "WantedExt/Physics/PlanarAndersonOperatorWanted": {"to": "Physics/quantum-mechanics", "title": "Planar Anderson operator"},
   "WantedExt/Physics/QuarkColorQuadraticCasimirWanted": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
