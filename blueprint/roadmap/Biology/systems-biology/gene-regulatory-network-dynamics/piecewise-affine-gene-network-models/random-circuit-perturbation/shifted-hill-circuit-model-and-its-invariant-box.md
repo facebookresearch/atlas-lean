@@ -1,28 +1,12 @@
-# Shifted Hill circuit model and its invariant box
+# Shifted Hill circuit model
 
-For a regulatory link from gene $j$ to gene $i$ with threshold $x^0_{ji} > 0$, Hill coefficient $n_{ji} \in \mathbb{N}$ with $n_{ji} \ge 1$ and maximal fold change $\lambda_{ji} \ge 0$ ($\lambda_{ji} > 1$ for activation, $0 \le \lambda_{ji} < 1$ for inhibition), define the shifted Hill function
+For genes indexed by $\iota$ with regulator sets $\mathcal R_i$, basal production rates $g_i$, degradation rates $k_i$, maximal fold changes $\lambda_{ji}$, thresholds $x^0_{ji}$ and Hill coefficients $n_{ji} \in \mathbb{N}$, the vector field of the shifted Hill circuit sends a state $X : \iota \to \mathbb{R}$ to
 
-$$H^S_{ji}(x) \;=\; \lambda_{ji} + (1 - \lambda_{ji})\,\frac{1}{1 + (x/x^0_{ji})^{n_{ji}}}, \qquad x \ge 0 .$$
+$$\Bigl(g_i \prod_{j \in \mathcal R_i} H^S_{ji}(X_j) \;-\; k_i X_i\Bigr)_{i \in \iota}, \qquad H^S_{ji}(x) \;=\; \lambda_{ji} + \frac{1 - \lambda_{ji}}{1 + (x/x^0_{ji})^{n_{ji}}},$$
 
-A circuit on genes $1, \dots, N$ with regulator sets $\mathcal R_i$ is modelled by
-
-$$\dot X_i \;=\; g_i \prod_{j \in \mathcal R_i} H^S_{ji}(X_j) \;-\; k_i X_i, \qquad g_i, k_i > 0,$$
-
-with basal production rate $g_i$ and degradation rate $k_i$. For example, the toggle switch is $\dot A = g_A H^S_{BA}(B) - k_A A$, $\dot B = g_B H^S_{AB}(A) - k_B B$ with both links inhibitory. Let
-
-$$m_i = g_i \prod_{j \in \mathcal R_i} \min(1, \lambda_{ji}), \qquad G_i = g_i \prod_{j \in \mathcal R_i} \max(1, \lambda_{ji}) .$$
-
-$G_i$ is the maximal production rate of gene $i$. RACIPE samples $G_i$ in a common range and sets $g_i = G_i/\prod_j \max(1, \lambda_{ji})$, so that all genes share the same scale of maximal production.
+where $x/x^0_{ji}$ is $0$ when $x^0_{ji} = 0$.
 
 Its bounds, invariant box and equilibria are stated in [Bounds, invariant box and equilibria of a shifted Hill circuit](shifted-hill-invariant-box.md).
-
-## Depends on
-
-- [Hill repression function](../../../regulatory-and-signalling-circuits/genetic-toggle-switch/hill.md)
-
-## Expansion
-
-In the RACIPE protocol, Hill coefficients are integers from $1$ to $6$, degradation rates lie in $[0.1, 1]$, $G_i \in [1, 100]$, activation fold changes $\lambda^+ \in [1, 100]$, and inhibition fold changes are sampled through $1/\lambda^-$ so that strong repression is common. Thresholds follow the half-functional rule: each is drawn from $[0.02M, 1.98M]$, where $M$ is the median steady-state level of the regulator estimated from a random ensemble, so that every link is active in roughly half of the models. The stable states found across thousands of models then cluster into the circuit's robust phenotypes, such as the two states of the toggle switch.
 
 ## Sources
 
