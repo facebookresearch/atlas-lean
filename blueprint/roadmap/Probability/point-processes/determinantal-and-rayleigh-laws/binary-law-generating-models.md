@@ -52,7 +52,9 @@
 
 — J. Borcea, P. Brändén and T. M. Liggett, arXiv:0707.2340v2, Proposition 3.5, p. 18.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Real stable polynomials](../../../Algebra/zeros-of-polynomials/stable-polynomials/is-real-stable.md)
 
