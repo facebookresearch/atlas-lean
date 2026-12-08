@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.MeasureTheory.Integral.CircleIntegral
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Analysis.Complex.MeanValue
 import MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable
@@ -32,13 +34,26 @@ private abbrev annulus (c : ℂ) (r R : ℝ) := {z : ℂ | r < ‖z - c‖ ∧ �
 private lemma isOpen_annulus (c : ℂ) (r R : ℝ) : IsOpen (annulus c r R) :=
   isOpen_Ioo.preimage (continuous_id.sub (continuous_const (y := c))).norm
 
-private noncomputable def coeff (f : ℂ → ℂ) (c : ℂ) (s : ℝ) (n : ℤ) : ℂ :=
+/-- The `n`th Laurent coefficient computed on the circle of radius `s` centered at `c`.
+For a holomorphic function on an open annulus, this is independent of the chosen positive radius
+inside the annulus; see `laurentCoeff_eq`. -/
+public noncomputable def laurentCoeff (f : ℂ → ℂ) (c : ℂ) (s : ℝ) (n : ℤ) : ℂ :=
   circleAverage (fun w ↦ (w - c) ^ (-n) * f w) c s
 
-private lemma coeff_eq {f : ℂ → ℂ} {c : ℂ} {r R s t : ℝ}
-    (hf : DifferentiableOn ℂ f (annulus c r R))
+/-- The Cauchy integral formula for the Laurent coefficient on a nonzero circle. -/
+public theorem laurentCoeff_eq_circleIntegral (f : ℂ → ℂ) (c : ℂ) {s : ℝ} (hs : s ≠ 0)
+    (n : ℤ) :
+    laurentCoeff f c s n =
+      (2 * Real.pi * I)⁻¹ * (∮ w in C(c, s), (w - c)⁻¹ * (w - c) ^ (-n) * f w) := by
+  simpa only [laurentCoeff, smul_eq_mul, mul_assoc] using
+    (circleAverage_eq_circleIntegral (c := c) (f := fun w ↦ (w - c) ^ (-n) * f w) hs)
+
+/-- The Laurent coefficients computed on any two positive circles within the same
+annulus of holomorphy agree. -/
+public theorem laurentCoeff_eq {f : ℂ → ℂ} {c : ℂ} {r R s t : ℝ}
+    (hf : DifferentiableOn ℂ f {z : ℂ | r < ‖z - c‖ ∧ ‖z - c‖ < R})
     (hs : s ∈ Ioo (max r 0) R) (ht : t ∈ Ioo (max r 0) R) (n : ℤ) :
-    coeff f c s n = coeff f c t n := by
+    laurentCoeff f c s n = laurentCoeff f c t n := by
   wlog hst : s ≤ t generalizing s t
   · exact (this ht hs (le_of_not_ge hst)).symm
   have hs₀ := (le_max_right r 0).trans_lt hs.1
@@ -52,7 +67,7 @@ private lemma coeff_eq {f : ℂ → ℂ} {c : ℂ} {r R s t : ℝ}
     exact ((differentiableAt_id.sub_const c).zpow
       (Or.inl (norm_pos_iff.mp (hs₀.trans_le hsw)))).mul
       (hf.differentiableAt ((isOpen_annulus c r R).mem_nhds hwA))
-  rw [coeff, coeff, circleAverage_eq_circleIntegral hs₀.ne',
+  rw [laurentCoeff, laurentCoeff, circleAverage_eq_circleIntegral hs₀.ne',
     circleAverage_eq_circleIntegral ht₀.ne']
   congr 1
   exact (circleIntegral_sub_center_inv_smul_eq_of_differentiable_on_annulus_off_countable
@@ -67,9 +82,9 @@ private lemma fourier_two_pi (n : ℤ) (θ : ℝ) :
   field_simp [Real.pi_ne_zero]
 
 private lemma fourierCoeff_circle (f : ℂ → ℂ) (c : ℂ) {s : ℝ} (hs : 0 < s) (n : ℤ) :
-    fourierCoeffOn two_pi_pos (f ∘ circleMap c s) n = (s : ℂ) ^ n * coeff f c s n := by
+    fourierCoeffOn two_pi_pos (f ∘ circleMap c s) n = (s : ℂ) ^ n * laurentCoeff f c s n := by
   have hs' : (s : ℂ) ≠ 0 := ofReal_ne_zero.mpr hs.ne'
-  rw [fourierCoeffOn_eq_integral, sub_zero, coeff, circleAverage]
+  rw [fourierCoeffOn_eq_integral, sub_zero, laurentCoeff, circleAverage]
   simp only [one_div, smul_eq_mul, real_smul]
   rw [mul_left_comm ((s : ℂ) ^ n)]
   congr 1
@@ -83,7 +98,7 @@ private lemma fourierCoeff_circle (f : ℂ → ℂ) (c : ℂ) {s : ℝ} (hs : 0 
 private lemma hasSum_circle {f : ℂ → ℂ} {c : ℂ} {r R s : ℝ}
     (hf : DifferentiableOn ℂ f (annulus c r R)) (hs : s ∈ Ioo (max r 0) R)
     {z : ℂ} (hz : ‖z - c‖ = s) :
-    HasSum (fun n : ℤ ↦ coeff f c s n * (z - c) ^ n) (f z) := by
+    HasSum (fun n : ℤ ↦ laurentCoeff f c s n * (z - c) ^ n) (f z) := by
   have hs₀ := (le_max_right r 0).trans_lt hs.1
   have hmem (θ : ℝ) : circleMap c s θ ∈ annulus c r R := by
     simpa [annulus, abs_of_pos hs₀] using And.intro ((le_max_left r 0).trans_lt hs.1) hs.2
@@ -105,6 +120,29 @@ private lemma hasSum_circle {f : ℂ → ℂ} {c : ℂ} {r R s : ℝ}
   simp only [smul_eq_mul]
   ring
 
+/-- Computing the coefficients on any one positive circle inside an annulus of holomorphy
+gives a Laurent series that sums to the function at every point of the annulus. -/
+public theorem hasSum_laurentCoeff {c z : ℂ} {r R s : ℝ} {f : ℂ → ℂ}
+    (hf : DifferentiableOn ℂ f {w : ℂ | r < ‖w - c‖ ∧ ‖w - c‖ < R})
+    (hs : s ∈ Ioo (max r 0) R)
+    (hz : z ∈ {w : ℂ | r < ‖w - c‖ ∧ ‖w - c‖ < R}) :
+    HasSum (fun n : ℤ ↦ laurentCoeff f c s n * (z - c) ^ n) (f z) := by
+  by_cases hzc : z = c
+  · subst z
+    have hr : r < 0 := by simpa using hz.1
+    have hs₀ := (le_max_right r 0).trans_lt hs.1
+    have hball : closedBall c |s| ⊆ annulus c r R := by
+      intro w hw
+      refine ⟨hr.trans_le (norm_nonneg _), lt_of_le_of_lt ?_ hs.2⟩
+      simpa [mem_closedBall, dist_eq_norm, abs_of_pos hs₀] using hw
+    have hmean := ((hf.mono hball).mono closure_ball_subset_closedBall).diffContOnCl.circleAverage
+    have hzero : laurentCoeff f c s 0 = f c := by simpa [laurentCoeff] using hmean
+    simpa [hzero] using (hasSum_single (f := fun n : ℤ ↦ laurentCoeff f c s n * (c - c) ^ n) 0
+      (fun n hn ↦ by simp [zero_zpow _ hn]))
+  · have ht : ‖z - c‖ ∈ Ioo (max r 0) R :=
+      ⟨max_lt hz.1 (norm_pos_iff.mpr (sub_ne_zero.mpr hzc)), hz.2⟩
+    exact (hasSum_circle hf ht rfl).congr_fun fun n ↦ by rw [laurentCoeff_eq hf ht hs]
+
 /--
 **Laurent expansion on an annulus.** Let $c \in \mathbb{C}$, let $r$ and $R$ be real numbers, and
 let $f : \mathbb{C} \to \mathbb{C}$ be holomorphic on the annulus
@@ -124,22 +162,7 @@ public theorem laurentExpansion
       HasSum (fun n : ℤ => a n * (z - c) ^ n) (f z) := by
   by_cases h : max r 0 < R
   · obtain ⟨s, hs⟩ := exists_between h
-    refine ⟨coeff f c s, fun z hz ↦ ?_⟩
-    by_cases hzc : z = c
-    · subst z
-      have hr : r < 0 := by simpa using hz.1
-      have hs₀ := (le_max_right r 0).trans_lt hs.1
-      have hball : closedBall c |s| ⊆ annulus c r R := by
-        intro w hw
-        refine ⟨hr.trans_le (norm_nonneg _), lt_of_le_of_lt ?_ hs.2⟩
-        simpa [mem_closedBall, dist_eq_norm, abs_of_pos hs₀] using hw
-      have hmean := ((hf.mono hball).mono closure_ball_subset_closedBall).diffContOnCl.circleAverage
-      have hzero : coeff f c s 0 = f c := by simpa [coeff] using hmean
-      simpa [hzero] using (hasSum_single (f := fun n : ℤ ↦ coeff f c s n * (c - c) ^ n) 0
-        (fun n hn ↦ by simp [zero_zpow _ hn]))
-    · have ht : ‖z - c‖ ∈ Ioo (max r 0) R :=
-        ⟨max_lt hz.1 (norm_pos_iff.mpr (sub_ne_zero.mpr hzc)), hz.2⟩
-      exact (hasSum_circle hf ht rfl).congr_fun fun n ↦ by rw [coeff_eq hf ht hs]
+    exact ⟨laurentCoeff f c s, fun _ hz ↦ hasSum_laurentCoeff hf hs hz⟩
   · refine ⟨0, fun z hz ↦ (h ?_).elim⟩
     exact max_lt (hz.1.trans hz.2) ((norm_nonneg _).trans_lt hz.2)
 

@@ -36,3 +36,13 @@ example : ∃ a : ℤ → ℂ, a 0 = 3 ∧ ∀ z : ℂ, ‖z‖ < 1 →
       (fun n hn ↦ by simp [zero_zpow _ hn])
   refine ⟨a, hcenter.unique (by simpa using ha 0 (by norm_num)), fun z hz ↦ ?_⟩
   simpa using ha z ⟨by simpa using (neg_one_lt_zero.trans_le (norm_nonneg z)), by simpa using hz⟩
+
+-- The constructive API can be consumed without reopening the implementation.
+open MathlibExt.Analysis.Complex.LaurentSeriesWanted in
+example {f : ℂ → ℂ} {c z : ℂ} {r R s t : ℝ}
+    (hf : DifferentiableOn ℂ f {w : ℂ | r < ‖w - c‖ ∧ ‖w - c‖ < R})
+    (hs : s ∈ Set.Ioo (max r 0) R) (ht : t ∈ Set.Ioo (max r 0) R)
+    (hz : z ∈ {w : ℂ | r < ‖w - c‖ ∧ ‖w - c‖ < R}) :
+    (∀ n : ℤ, laurentCoeff f c s n = laurentCoeff f c t n) ∧
+      HasSum (fun n : ℤ ↦ laurentCoeff f c s n * (z - c) ^ n) (f z) :=
+  ⟨laurentCoeff_eq hf hs ht, hasSum_laurentCoeff hf hs hz⟩
