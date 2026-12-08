@@ -65,8 +65,8 @@ private theorem all_words (w : Fin 2 → Fin 3) : (∏ j, late (w j)) = 0 := by
   rw [Fin.prod_univ_two]
   exact (by decide : ∀ i j, late i * late j = 0) (w 0) (w 1)
 
-private theorem square_nonzero (a : ZMod 8) (h : reduce a = 2) : a * a ≠ 0 :=
-  (by decide : ∀ a : ZMod 8, reduce a = 2 → a * a ≠ 0) a h
+private theorem mixed_value (a b : ZMod 8) (ha : reduce a = 2) (hb : reduce b = 2) : a * b = 4 :=
+  (by decide : ∀ a b : ZMod 8, reduce a = 2 → reduce b = 2 → a * b = 4) a b ha hb
 
 private theorem last_leg : cocone.ι.app (2 : Fin 3) = 𝟙 (diagram.obj (2 : Fin 3)) := by
   change diagram.map (last.from (2 : Fin 3)) = 𝟙 _
@@ -78,14 +78,21 @@ example : ∃ y : Fin 3 → diagram.obj (2 : Fin 3), (∀ w : Fin 2 → Fin 3, (
   obtain ⟨j, y, hy, words⟩ :=
     CommRingCat.FilteredColimit.exists_stage_wordVanishingTuple isColimit 1 3 late all_words
   have hj : j = 2 := by
-    have hs := words (fun _ ↦ (0 : Fin 3))
-    rw [Fin.prod_univ_two] at hs
-    have hread := congrArg (fun x : C ↦ x.2.1) (hy 0)
+    have hm := words (![0, 2] : Fin 2 → Fin 3)
+    rw [Fin.prod_univ_two] at hm
+    change y 0 * y 2 = 0 at hm
+    have h₀ := congrArg (fun x : C ↦ x.2.1) (hy 0)
+    have h₂ := congrArg (fun x : C ↦ x.2.1) (hy 2)
+    have four_ne_zero : (4 : ZMod 8) ≠ 0 := by decide
     fin_cases j
-    · change reduce ((y 0 : A).2.1) = 2 at hread
-      exact (square_nonzero _ hread (congrArg (fun x : A ↦ x.2.1) hs)).elim
-    · change reduce ((y 0 : B).2.1) = 2 at hread
-      exact (square_nonzero _ hread (congrArg (fun x : B ↦ x.2.1) hs)).elim
+    · change reduce ((y 0 : A).2.1) = 2 at h₀
+      change reduce ((y 2 : A).2.1) = 2 at h₂
+      exact (four_ne_zero ((mixed_value _ _ h₀ h₂).symm.trans
+        (congrArg (fun x : A ↦ x.2.1) hm))).elim
+    · change reduce ((y 0 : B).2.1) = 2 at h₀
+      change reduce ((y 2 : B).2.1) = 2 at h₂
+      exact (four_ne_zero ((mixed_value _ _ h₀ h₂).symm.trans
+        (congrArg (fun x : B ↦ x.2.1) hm))).elim
     · rfl
   subst j
   have read (i : Fin 3) : y i = late i := by
