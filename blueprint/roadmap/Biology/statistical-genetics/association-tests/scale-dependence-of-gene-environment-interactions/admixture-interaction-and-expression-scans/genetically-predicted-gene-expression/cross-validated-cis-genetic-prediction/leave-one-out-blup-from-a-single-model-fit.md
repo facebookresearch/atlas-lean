@@ -28,7 +28,7 @@ once $H$ is available.
 
 ## Proof depends on
 
-- [BLUP is the conditional expectation](../../../../../../quantitative-genetics/linear-mixed-models-and-blup/cond-exp-mixed-model.md): the left-out prediction is the BLUP from the other $N - 1$ individuals
+- [BLUP is the conditional expectation](../../../../../../quantitative-genetics/variance-components-blup-and-genomic-prediction/linear-mixed-models-and-blup/cond-exp-mixed-model.md): the left-out prediction is the BLUP from the other $N - 1$ individuals
 - [Gaussian conditioning (Schur complement)](../../../../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): the Schur-complement form of that conditional mean
 
 ## Expansion

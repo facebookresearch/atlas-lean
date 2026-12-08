@@ -18,7 +18,7 @@ Averaging over $N$ independent SNPs therefore gives relationship estimates whose
 
 ## Depends on
 
-- [GCTA diagonal relationship estimator](../../quantitative-genetics/genomic-relationship-matrices/grm-diag.md)
+- [GCTA diagonal relationship estimator](../../quantitative-genetics/kinship-pedigrees-and-resemblance/genomic-relationship-matrices/grm-diag.md)
 - [Genetic relationship matrix](grm.md)
 
 ## Sources

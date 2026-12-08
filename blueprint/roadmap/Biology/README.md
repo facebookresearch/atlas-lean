@@ -75,7 +75,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 - [Population dynamics](population-dynamics/matrix-population-models/stochastic-and-random-environment-dynamics/population-dynamics-reading-guide.md): Long-run growth, invasion rates and stochastic persistence in fluctuating environments.
 - [Population genetics](population-genetics/inbreeding-and-regular-systems-of-mating/population-genetics-reading-guide.md): Genealogies conditioned on a pedigree.
 - [Population structure](population-structure/eigenanalysis-of-population-structure/population-structure-reading-guide.md): What a leading eigenvalue detects in population structure.
-- [Quantitative genetics](quantitative-genetics/gene-dropping-and-identity-by-descent/quantitative-genetics-reading-guide.md): Pedigree expectations, realized sharing and marker covariance.
+- [Quantitative genetics](quantitative-genetics/kinship-pedigrees-and-resemblance/gene-dropping-and-identity-by-descent/quantitative-genetics-reading-guide.md): Pedigree expectations, realized sharing and marker covariance.
 - [Statistical genetics](statistical-genetics/multiple-testing/combining-p-values/statistical-genetics-reading-guide.md): Combining dependent p-values is not false-discovery control.
 - [Inference in systems biology](systems-biology/systems-biology-reading-guide.md): Observability, structural identifiability and profile likelihood in systems-biology models.
 

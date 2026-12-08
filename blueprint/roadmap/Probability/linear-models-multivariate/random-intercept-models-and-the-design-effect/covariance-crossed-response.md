@@ -10,5 +10,5 @@ with `Z` the [crossed design](crossed-design.md). Then for all observations `(i,
 `Cov(Y_{(i,j)}, Y_{(i',j')}) = [i = i'] σ_s² + [j = j'] σ_w² + [(i, j) = (i', j')] σ_e²`,
 
 where `[·]` is `1` if the condition holds and `0` otherwise. This is the
-[covariance of the mixed-model response](../../../Biology/quantitative-genetics/linear-mixed-models-and-blup/covariance-mixed-model-response.md),
+[covariance of the mixed-model response](../../../Biology/quantitative-genetics/variance-components-blup-and-genomic-prediction/linear-mixed-models-and-blup/covariance-mixed-model-response.md),
 `Z G Zᵀ + σ_e² I`, with its [entries](phen-cov-crossed-apply.md) computed.

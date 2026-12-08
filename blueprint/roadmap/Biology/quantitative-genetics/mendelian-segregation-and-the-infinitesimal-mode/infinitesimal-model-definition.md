@@ -9,12 +9,12 @@ with the segregation deviation $R$ independent of the parental values and of eve
 deviations of different offspring independent given the pedigree. The within-family variance depends only on the
 pedigree, not on the parents' trait values; for non-inbred parents it is $V_0/2$. So selection on the parents changes the
 distribution of offspring only through the mean of the parental values, consistent with the
-[parent–offspring covariance](../fisher-s-decomposition-of-genetic-variance/cov-parent-offspring-eq.md) of half the additive variance. The model arises as a
+[parent–offspring covariance](../genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/cov-parent-offspring-eq.md) of half the additive variance. The model arises as a
 [limit of many additive loci](infinitesimal-model-as-a-limit-of-many-loci.md).
 
 ## Depends on
 
-- [Parent–offspring covariance is half the additive variance](../fisher-s-decomposition-of-genetic-variance/cov-parent-offspring-eq.md)
+- [Parent–offspring covariance is half the additive variance](../genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/cov-parent-offspring-eq.md)
 - [The infinitesimal model as a limit of many loci](infinitesimal-model-as-a-limit-of-many-loci.md)
 
 ## Sources

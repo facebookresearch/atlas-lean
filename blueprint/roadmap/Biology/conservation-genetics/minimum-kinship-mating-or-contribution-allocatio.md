@@ -1,6 +1,6 @@
 # Optimal contributions under independent parental sampling
 
-Let $n\ge1$ candidate parents have fixed [gene-dropping kinships](../quantitative-genetics/pedigree-kinship-and-inbreeding/gene-drop-kinship.md)
+Let $n\ge1$ candidate parents have fixed [gene-dropping kinships](../quantitative-genetics/kinship-pedigrees-and-resemblance/pedigree-kinship-and-inbreeding/gene-drop-kinship.md)
 $F_{ij}$, including diagonal self-kinships. Choose each offspring's two
 parents $I,J$ independently with the same distribution $c_i\ge0$,
 $\sum_i c_i=1$, with replacement. This model permits selfing and does not
@@ -27,11 +27,11 @@ estimates $\hat a$.
 
 ## Depends on
 
-- [Gene-dropping kinship](../quantitative-genetics/pedigree-kinship-and-inbreeding/gene-drop-kinship.md)
+- [Gene-dropping kinship](../quantitative-genetics/kinship-pedigrees-and-resemblance/pedigree-kinship-and-inbreeding/gene-drop-kinship.md)
 
 ## Proof depends on
 
-- [Inbreeding is the kinship of the parents](../quantitative-genetics/pedigree-kinship-and-inbreeding/inbreeding-of-parents-eq-some.md)
+- [Inbreeding is the kinship of the parents](../quantitative-genetics/kinship-pedigrees-and-resemblance/pedigree-kinship-and-inbreeding/inbreeding-of-parents-eq-some.md)
 
 ## Expansion
 

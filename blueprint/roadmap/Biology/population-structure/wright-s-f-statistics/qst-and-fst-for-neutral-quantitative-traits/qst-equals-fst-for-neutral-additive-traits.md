@@ -25,7 +25,7 @@ The mean trait value of a population is $\sum_\ell 2a_\ell p_\ell$ up to a const
 ## Depends on
 
 - [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
-- [Multilocus additive genetic variance](../../../quantitative-genetics/fisher-s-decomposition-of-genetic-variance/multi-add-var.md)
+- [Multilocus additive genetic variance](../../../quantitative-genetics/genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/multi-add-var.md)
 
 ## Sources
 

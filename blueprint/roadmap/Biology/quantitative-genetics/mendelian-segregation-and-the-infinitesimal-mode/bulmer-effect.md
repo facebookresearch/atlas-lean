@@ -24,7 +24,7 @@ $h^2 = \frac12$, but keeping $Z = 1$ ($\kappa = 1$) leaves $\operatorname{Var}(A
 
 ## Related topics
 
-- [Breeder's equation](../breeder-s-equation/response-eq.md)
+- [Breeder's equation](../selection-response-and-breeding/breeder-s-equation/response-eq.md)
 
 ## Sources
 

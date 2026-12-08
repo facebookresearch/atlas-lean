@@ -23,7 +23,7 @@ A significant $\gamma$ shows that alleles which predict the trait today trended 
 ## Depends on
 
 - [Logit-linear mixed-model test for directional selection](logit-linear-mixed-model-test-for-directional-selection.md)
-- [Genetic relationship matrix entry](../../quantitative-genetics/genomic-relationship-matrices/grm.md)
+- [Genetic relationship matrix entry](../../quantitative-genetics/kinship-pedigrees-and-resemblance/genomic-relationship-matrices/grm.md)
 - [Variance components of the linear mixed model](../../statistical-genetics/mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/model.md)
 
 ## Expansion

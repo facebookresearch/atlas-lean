@@ -20,7 +20,7 @@ Graduate. This underlies the Cholesky and low-rank factorizations of the two-ele
 
 ## Proof depends on
 
-- [Cholesky decomposition of multivariate genetic and environmental covariance](../../../Biology/quantitative-genetics/covariance-between-relatives/classical-twin-design-and-the-ace-model/cholesky-decomposition-of-multivariate-ace-covariance.md)
+- [Cholesky decomposition of multivariate genetic and environmental covariance](../../../Biology/quantitative-genetics/kinship-pedigrees-and-resemblance/covariance-between-relatives/classical-twin-design-and-the-ace-model/cholesky-decomposition-of-multivariate-ace-covariance.md)
 
 ## Expansion
 

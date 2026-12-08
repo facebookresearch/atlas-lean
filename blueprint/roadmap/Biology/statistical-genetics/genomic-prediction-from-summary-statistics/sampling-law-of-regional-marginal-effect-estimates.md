@@ -13,7 +13,7 @@ When $h_l^2$ is small this gives the approximation $\tilde\beta^{(l)} \mid \beta
 ## Depends on
 
 - [Effect-estimate model for polygenic score accuracy](prsmodel.md)
-- [The LDpred-inf posterior](../../quantitative-genetics/linear-mixed-models-and-blup/cond-distrib-ldpred-inf.md)
+- [The LDpred-inf posterior](../../quantitative-genetics/variance-components-blup-and-genomic-prediction/linear-mixed-models-and-blup/cond-distrib-ldpred-inf.md)
 
 ## Expansion
 

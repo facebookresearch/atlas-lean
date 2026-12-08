@@ -28,7 +28,7 @@ The quadratic for $p$ comes from $2\vartheta p^2-(1+3\vartheta)p+(1+\vartheta-\m
 ## Depends on
 
 - [Weak- and strong-migration limits with intermediate dominance](weak-and-strong-migration-limits-with-intermediate-dominance.md)
-- [Gametic linkage disequilibrium](../../../../quantitative-genetics/dominance-linkage-disequilibrium/ld-d.md)
+- [Gametic linkage disequilibrium](../../../../quantitative-genetics/genetic-values-and-variance-decomposition/dominance-linkage-disequilibrium/ld-d.md)
 
 ## Sources
 
