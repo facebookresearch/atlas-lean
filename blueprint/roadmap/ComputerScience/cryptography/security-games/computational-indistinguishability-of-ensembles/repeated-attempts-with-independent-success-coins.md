@@ -1,6 +1,6 @@
 # Repeated simulation attempts with independent success coins
 
-Let $\mu$ be a distribution on outputs and let $p \in [0,1]$. Suppose each attempt of a procedure independently succeeds with probability $p$, and conditioned on success its output has law $\mu$. Running $k$ attempts and returning the output of the first successful one (or a fixed fallback $d$ if all fail) produces a distribution $\nu_k$ with
+Let $\mu$ be a distribution on outputs and let $p \in [0,1]$. Draw each attempt of a procedure independently from the same law, and suppose that for every measurable output set $B$ the probability that an attempt succeeds and returns a value in $B$ is $p\,\mu(B)$. Running $k$ attempts and returning the output of the first successful one (or a fixed fallback $d$ if all fail) produces a distribution $\nu_k$ with
 
 $$\Delta(\nu_k, \mu) \le (1 - p)^k.$$
 
@@ -10,7 +10,9 @@ In particular, a simulator that guesses a verifier's challenge from a set of siz
 
 Conditioned on at least one success the output is exactly $\mu$, by independence of the success coins from the outputs; all failures happen with probability $(1-p)^k$, and on that event the distance is at most $1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
