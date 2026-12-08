@@ -9,8 +9,9 @@ LICENSE file in the root directory of this source tree.
 /-
 # Continuous Turán numbers
 
-Statements from Sections 2-6 of Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24
-(2024), Article A1 (primary text: arXiv:2105.04864).
+Statements from Sections 2-5 of Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24
+(2024), Article A1 (primary text: arXiv:2105.04864). The theorem `opx_two_row_growing_iff` is
+proved in `MathlibExt.Combinatorics.ContinuousTuranOpxTwoRowGrowingIff`.
 
 `S ⊆ ℝ²` contains `P ⊆ ℝ²` when coordinate maps expanding all distances (slope at least one)
 send `P` into `S`; `opx(n, P)` is the supremum of the Lebesgue measure of open `P`-free subsets
@@ -35,6 +36,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 public import MathlibExt.Combinatorics.ContinuousTuran
 public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDDilateLe
+public import MathlibExt.Combinatorics.ContinuousTuranOpxTwoRowGrowingIff
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -257,24 +259,6 @@ public theorem_wanted exists_opx_isBigO_inverseAckermann {P : Set (ℝ × ℝ)} 
     (hrow : Set.InjOn Prod.snd P) :
     ∃ t : ℕ, (fun n : ℕ => opx n P) =O[Filter.atTop]
       (fun n : ℕ => (n : ℝ) * 2 ^ (inverseAckermann n ^ t))
-
-/-- **Two-row patterns of growing width.** For each real $n$ let $Q_n \subseteq \mathbb{R}^2$
-be a set all of whose points have $y$-coordinate $0$ or $1$, whose least $x$-coordinate is $0$
-and whose greatest $x$-coordinate is $s(n)$. Then the following are equivalent: for every
-$\varepsilon > 0$, $\operatorname{opx}(n, Q_n) \ge n^{2 - \varepsilon}$ for all sufficiently large
-real $n$; and for every $\varepsilon > 0$, $s(n) \ge n^{1 - \varepsilon}$ for all sufficiently
-large real $n$.
-
-In asymptotic notation: $\operatorname{opx}(n, Q_n) = \Omega(n^{2 - o(1)})$ if and only if
-$s(n) = \Omega(n^{1 - o(1)})$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1,
-Proposition 6.4 (`integers-2024-A1-prop-6-4`). -/
-public theorem_wanted opx_two_row_growing_iff (s : ℝ → ℝ) (Q : ℝ → Set (ℝ × ℝ))
-    (hmin : ∀ n, IsLeast (Prod.fst '' Q n) 0) (hmax : ∀ n, IsGreatest (Prod.fst '' Q n) (s n))
-    (hy : ∀ n, ∀ p ∈ Q n, p.2 = 0 ∨ p.2 = 1) :
-    (∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, n ^ (2 - ε) ≤ opx n (Q n)) ↔
-      ∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, n ^ (1 - ε) ≤ s n
 
 /-- **Containment of a point pattern in d-dimensional grid cells.** Let $d$ be a natural number,
 let $A \subseteq \mathbb{N}^d$ be a set of cells and let $P \subseteq \mathbb{R}^d$. Then $A$
