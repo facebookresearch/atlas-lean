@@ -33,11 +33,11 @@ A result of Aurell, Carmona, Dayanıklı and Laurière on the finite-state graph
 `exists_lipschitz_hamiltonianMinimizer` is proved in
 `Domains.Biology.Epidemiology.FiniteStateGraphonGameExistsLipschitzHamiltonianMinimizer`.
 
-This statement assumes the regularity of the minimizer (continuity in `(t, z, h)` and a
-Lipschitz constant in `z` on the bounded set reached by the value functions), and it adds the
-regularity the formal statement needs: rates continuous in `(a, z)` and Lipschitz in `z`, a
-running cost continuous in `(t, z, a)`, a terminal cost continuous in `z`, and measurability of
-the data in the player index.
+The statement assumes regularity of the minimizer (continuity in `(t, z, h)` and a Lipschitz
+constant in `z` on the bounded set reached by the value functions), and it adds the regularity
+the formal statement needs: rates continuous in `(a, z)` and Lipschitz in `z`, a running cost
+continuous in `(t, z, a)`, a terminal cost continuous in `z`, and measurability of the data in
+the player index.
 
 ## References
 
