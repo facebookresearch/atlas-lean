@@ -467,32 +467,16 @@ private theorem greedy_complete {C S : Type} [DecidableEq C] [DecidableEq S]
 /-- Greedy clusters form a hierarchy on the split subset. -/
 private theorem run_hierarchy {C S : Type} [DecidableEq C] [DecidableEq S] {k : ℕ}
     (M : C → Fin k → S) (s₀ : S) (A : Finset C) (H : Finset (Finset C))
-    (h : GreedyRun M s₀ A H) :
-    A ∈ H ∧ (∀ D ∈ H, D.Nonempty ∧ D ⊆ A) ∧ (∀ x ∈ A, ({x} : Finset C) ∈ H) ∧
-      (∀ C_ ∈ H, ∀ D_ ∈ H, C_ ⊆ D_ ∨ D_ ⊆ C_ ∨ Disjoint C_ D_) := by
+    (h : GreedyRun M s₀ A H) : IsHierarchy A H := by
   induction h with
   | star A hne hsame =>
-    refine ⟨Finset.mem_insert.mpr (Or.inl rfl), ?_, ?_, ?_⟩
-    · intro D hD
-      rw [Finset.mem_insert, Finset.mem_image] at hD
-      rcases hD with rfl | ⟨x, hx, rfl⟩
-      · exact ⟨hne, fun x hx => hx⟩
-      · exact ⟨Finset.singleton_nonempty x, Finset.singleton_subset_iff.mpr hx⟩
-    · intro x hx
-      rw [Finset.mem_insert]
-      exact Or.inr (Finset.mem_image_of_mem _ hx)
-    · intro C_ hC D_ hD
-      rw [Finset.mem_insert, Finset.mem_image] at hC hD
-      rcases hC with rfl | ⟨x, hx, rfl⟩
-      · rcases hD with rfl | ⟨y, hy, rfl⟩
-        · exact Or.inl (fun x hx => hx)
-        · exact Or.inr (Or.inl (Finset.singleton_subset_iff.mpr hy))
-      · rcases hD with rfl | ⟨y, hy, rfl⟩
-        · exact Or.inl (Finset.singleton_subset_iff.mpr hx)
-        · by_cases hxy : x = y
-          · subst hxy
-            exact Or.inl (fun x hx => hx)
-          · exact Or.inr (Or.inr (Finset.disjoint_singleton.mpr hxy))
+    have hF : ∀ C_ ∈ (∅ : Finset (Finset C)), C_.Nonempty ∧ C_ ⊆ A :=
+      fun C_ hC => absurd hC (Finset.notMem_empty C_)
+    have hlam : ∀ C_ ∈ (∅ : Finset (Finset C)), ∀ D_ ∈ (∅ : Finset (Finset C)),
+        C_ ⊆ D_ ∨ D_ ⊆ C_ ∨ Disjoint C_ D_ :=
+      fun C_ hC _ _ => absurd hC (Finset.notMem_empty C_)
+    have h := isHierarchy_completion hne (F := ∅) hF hlam
+    rwa [Finset.empty_union] at h
   | split A q H₁ H₂ hq hmax h₁ h₂ IH₁ IH₂ =>
     have hO'sub : carriers M A q ⊆ A := carriers_subset M A q
     have hAne : A.Nonempty := by
