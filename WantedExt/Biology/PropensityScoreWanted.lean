@@ -49,9 +49,10 @@ independence of each response separately. Both real potential responses are inte
 
 For every measurable `b`, balancing means Mathlib's `CondIndepFun` for `X` and `Z`
 given `b ∘ X`. It holds precisely when `e(X) = f(b(X))` almost everywhere for a
-measurable real function `f`. Under strong ignorability given `X`, the joint pair is
-conditionally independent of `Z` given `b(X)`, and both treatment probabilities are
-strictly positive almost everywhere for the law of `b(X)`. The difference of the
+measurable real function `f`. Under strong ignorability given `X`, for every
+measurable balancing score `b`, the joint pair is conditionally independent of `Z`
+given `b(X)`, and both treatment probabilities are strictly positive almost
+everywhere for the law of `b(X)`. The difference of the
 `treatmentMean` versions is integrable for that law, equals the conditional mean of
 `r₁ - r₀` almost everywhere, and its integral is `E(r₁ - r₀)`. Null-stratum values do
 not enter these conclusions. No finite or discrete covariate restriction is imposed.
