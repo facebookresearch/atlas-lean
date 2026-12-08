@@ -12,4 +12,5 @@
 - TOPP 66: [The least number of reflex vertices in a polygonization](the-least-number-of-reflex-vertices-in-a-polygonization.md)
 - TOPP 67: [Optimizing a fair partition of a convex polygon](optimizing-a-fair-partition-of-a-convex-polygon.md)
 - TOPP 73: [Congruent pieces that cover as much of a polygon as possible](congruent-pieces-that-cover-as-much-of-a-polygon-as-possible.md)
-- TOPP 78: [Equal-area rectangular tiles with pairwise different perimeters](equal-area-rectangular-tiles-with-pairwise-different-perimeters.md)
+- [TOPP 78: Rectangling a rectangle](rectangling-a-rectangle-topp-78.md)
+- [Seven equal-area, pairwise noncongruent rectangles in a square](seven-equal-area-noncongruent-rectangles-in-a-square.md)
