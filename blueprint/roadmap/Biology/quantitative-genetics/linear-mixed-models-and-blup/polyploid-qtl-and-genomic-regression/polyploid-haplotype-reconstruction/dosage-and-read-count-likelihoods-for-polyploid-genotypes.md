@@ -22,13 +22,13 @@ which reduces to part 1 when $\mathbb P(y \mid d') = \mathbf 1\{y = d'\}$ (so $\
 
 These are the emission probabilities of the hidden Markov model whose hidden states follow the [parental-origin chain](parental-origin-markov-chain-for-autotetraploid-gametes.md); offspring are conditionally independent given the phased parental genotypes.
 
-## Depends on
-
-- [Parental-origin Markov chain for autotetraploid gametes](parental-origin-markov-chain-for-autotetraploid-gametes.md)
-
 ## Expansion
 
 Part 3 is part 2 with the binomial replaced by an arbitrary likelihood: summing $\mathbb P(y \mid d')$ against $\mathbb P(d' \mid d, \varepsilon)$ gives $(1-\varepsilon)\mathbb P(y \mid d)$ from $d' = d$ plus $\varepsilon/K$ times the sum over the other $K$ dosages, which is $\eta - \mathbb P(y \mid d)$. In the binomial, $d'/K$ is the fraction of allele-2 copies, and a read shows allele 1 if it samples an allele-1 copy correctly or an allele-2 copy with a sequencing error.
+
+Statement prerequisites:
+
+- [Parental-origin Markov chain for autotetraploid gametes](parental-origin-markov-chain-for-autotetraploid-gametes.md)
 
 ## Sources
 
