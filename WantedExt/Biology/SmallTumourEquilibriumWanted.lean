@@ -24,20 +24,23 @@ open scoped RealInnerProductSpace
 
 abbrev Space (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
-/-- Divergence in Euclidean coordinates, evaluated only on differentiable fluxes below. -/
+/-- Divergence of a vector field on `ℝᵈ` in Euclidean coordinates: the trace of its derivative at
+`x`. -/
 noncomputable def fluxDivergence {d : ℕ} (F : Space d → Space d) (x : Space d) : ℝ :=
   ∑ i : Fin d, (fderiv ℝ F x (EuclideanSpace.single i 1)) i
 
-/-- A bounded, nonempty connected domain with a smooth boundary and outward unit normal.
-Local defining functions are negative inside the domain. -/
+/-- A bounded, nonempty connected domain with a locally `C³` boundary and outward unit normal: near
+each boundary point, the domain is where a local defining function, `C³` with nonzero gradient
+there, is negative, and the normal is that function's normalized gradient. -/
 def RegularDomain {d : ℕ} (Ω : Set (Space d)) (ν : Space d → Space d) : Prop :=
   IsOpen Ω ∧ IsConnected Ω ∧ IsCompact (closure Ω) ∧
     ∀ x ∈ frontier Ω, ∃ U : Set (Space d), IsOpen U ∧ x ∈ U ∧
       ∃ ρ : Space d → ℝ, ContDiffOn ℝ 3 ρ U ∧ ρ x = 0 ∧ gradient ρ x ≠ 0 ∧
         Ω ∩ U = {y ∈ U | ρ y < 0} ∧ ν x = ‖gradient ρ x‖⁻¹ • gradient ρ x
 
-/-- Responses are nonnegative and nondecreasing on the biological mass half-line and `C²`
-only near zero. Derivatives at zero are right derivatives. -/
+/-- The response functions `f`, `g`, `ψ` are nonnegative and nondecreasing on the biological mass
+half-line `[0, ∞)`, vanish at zero, and are `C²` on some `[0, ε]` with `ε > 0`; moreover
+`ψ'(0) = 0`. Derivatives at zero are right derivatives. -/
 def Responses (f g ψ : ℝ → ℝ) : Prop :=
   (∃ ε : ℝ, 0 < ε ∧ ∀ h ∈ [f, g, ψ], ContDiffOn ℝ 2 h (Icc 0 ε)) ∧
     (∀ h ∈ [f, g, ψ], MonotoneOn h (Ici 0) ∧ ∀ μ ∈ Ici 0, 0 ≤ h μ) ∧
@@ -65,8 +68,12 @@ structure ImmuneModel (d : ℕ) where
   k_c : ℝ
   τ : ℝ
 
-/-- Explicit classical regularity, ellipticity, positivity, and nondegeneracy assumptions.
-Continuity and interior witnesses exclude weights supported only on null sets. -/
+/-- Admissibility: `d > 0`; `(Ω, ν)` is a `RegularDomain`; `f`, `g`, `ψ` satisfy `Responses`; `D`,
+`K`, `χ`, `θ`, `δ`, `S`, `S_r`, `σ` are `C²` on the closure of `Ω`; `D ≥ a` and `K ≥ a` there for
+some `a > 0`; `χ`, `θ`, `δ`, `S`, `S_r` are nonnegative in `Ω`; `g'(0) S(x) > 0` and `δ(x') > 0` at
+some interior points `x`, `x'` (with `g'(0)` a right derivative); `γ`, `γ_r`, `τ` are positive and
+`k_r`, `k_c` nonnegative. Continuity and interior witnesses exclude weights supported only on null
+sets. -/
 def Admissible {d : ℕ} (m : ImmuneModel d) : Prop :=
   0 < d ∧ RegularDomain m.Ω m.ν ∧ Responses m.f m.g m.ψ ∧
     (∀ h ∈ [m.D, m.K, m.χ, m.θ, m.δ, m.S, m.S_r, m.σ],
@@ -78,15 +85,20 @@ def Admissible {d : ℕ} (m : ImmuneModel d) : Prop :=
     (∃ x ∈ m.Ω, 0 < m.δ x) ∧
     0 < m.γ ∧ 0 < m.γ_r ∧ 0 ≤ m.k_r ∧ 0 ≤ m.k_c ∧ 0 < m.τ
 
-/-- The fixed potential has the sign used in the stationary system and zero Neumann flux. -/
+/-- The fixed potential `Φ` is `C³` on the closure of `Ω`, solves `∇·(K∇Φ) = σ` in `Ω`, and has zero
+Neumann flux `K∇Φ·ν = 0` on the boundary, the gradient there taken within the closure. This is the
+sign used in the stationary system. -/
 def IsPotential {d : ℕ} (m : ImmuneModel d) : Prop :=
   ContDiffOn ℝ 3 m.Φ (closure m.Ω) ∧
     (∀ x ∈ m.Ω, fluxDivergence (fun y => m.K y • gradient m.Φ y) x = m.σ x) ∧
     ∀ x ∈ frontier m.Ω, ⟪m.K x • gradientWithin m.Φ (closure m.Ω) x, m.ν x⟫ = 0
 
-/-- Both stationary immune equations, the cytokine identity, Dirichlet conditions, and kill
-constraint. The effector field is positive in the interior; cytokines and protumour cells
-may vanish, since the hypotheses allow `ψ = 0`. -/
+/-- Stationary immune fields at tumour mass `μ` and kill level `ℓ`: `C` and `C_r` are `C²` on the
+closure of `Ω`, `C > 0` and `C_r ≥ 0` in `Ω`, `I ≥ 0`, `C = C_r = 0` on the boundary,
+`γC + k_r I θ C + k_c C C_r - f(μ) ∇·(Cχ∇Φ) - ∇·(D∇C) = g(μ) S` and
+`γ_r C_r - f(μ) ∇·(C_r χ∇Φ) - ∇·(D∇C_r) = I (S_r + k_r θ C)` in `Ω`, `I = ψ(μ)/τ`, and `δC` is
+integrable on `Ω` with `∫_Ω δC = ℓ`. Cytokines and protumour cells may vanish, since the hypotheses
+allow `ψ = 0`. -/
 def Stationary {d : ℕ} (m : ImmuneModel d) (μ ℓ : ℝ)
     (C C_r : Space d → ℝ) (I : ℝ) : Prop :=
   ContDiffOn ℝ 2 C (closure m.Ω) ∧ ContDiffOn ℝ 2 C_r (closure m.Ω) ∧
@@ -110,16 +122,18 @@ structure GrowthFragmentation where
   V : ℝ → ℝ
   Q : (ℝ → ℝ) →ₗ[ℝ] (ℝ → ℝ)
 
-/-- Mass conservation on integrable size profiles in the domain of the division operator. -/
+/-- Mass conservation of the division operator: `∫₀ᵇ z Q(u)(z) dz = 0` for every `u` such that `u`,
+`z u` and `z Q(u)` are integrable on `(0, b)`. -/
 def MassConserving (A : GrowthFragmentation) : Prop :=
   ∀ u : ℝ → ℝ, IntegrableOn u (Ioo 0 A.b) →
     IntegrableOn (fun z => z * u z) (Ioo 0 A.b) →
     IntegrableOn (fun z => z * A.Q u z) (Ioo 0 A.b) →
     (∫ z in Ioo 0 A.b, z * A.Q u z) = 0
 
-/-- The positive normalized principal eigenprofile, with a finite positive first moment.
-The growth rate and profile are differentiable only in the interior; the profile is
-right-continuous at zero. -/
+/-- An eigenpair `(λ, N)` of the growth-fragmentation operator: `b > 0`; `V ≥ 0` on `(0, b)`; `V`
+and `N` are differentiable on `(0, b)` and `∂_z(V N) - Q(N) + λ N = 0` there; `N > 0` on `(0, b)`,
+`N(0) = 0`, and `N` is right-continuous at zero; `N` is integrable on `(0, b)` with `∫₀ᵇ N = 1`; and
+`z N` is integrable with `∫₀ᵇ z N > 0`. -/
 def PrincipalEigenpair (A : GrowthFragmentation) (lambda : ℝ) (N : ℝ → ℝ) : Prop :=
   0 < A.b ∧ DifferentiableOn ℝ A.V (Ioo 0 A.b) ∧
     (∀ z ∈ Ioo 0 A.b, 0 ≤ A.V z) ∧ DifferentiableOn ℝ N (Ioo 0 A.b) ∧
@@ -129,9 +143,11 @@ def PrincipalEigenpair (A : GrowthFragmentation) (lambda : ℝ) (N : ℝ → ℝ
     0 < (∫ z in Ioo 0 A.b, z * N z) ∧
     ∀ z ∈ Ioo 0 A.b, deriv (fun y => A.V y * N y) z - A.Q N z + lambda * N z = 0
 
-/-- An equilibrium specialized to zero protumour growth enhancement (`b₁ = 0`): the size
-profile has mass `μ`, solves the corresponding stationary tumour equation, and is coupled
-to stationary immune fields. The physical potential is `φ = -f(μ) Φ`. -/
+/-- An equilibrium specialized to zero protumour growth enhancement (`b₁ = 0`) at tumour mass
+`μ > 0`: the size profile `n` is differentiable and positive on `(0, b)`, right-continuous at zero
+with `n(0) = 0`, and `∫₀ᵇ z n = μ`; `(C, C_r, I)` are `Stationary` fields at mass `μ` and kill level
+`∫_Ω δC`; `∂_z(V n) - Q(n) + n ∫_Ω δC = 0` on `(0, b)`; and the physical potential `φ = -f(μ) Φ`
+solves `-∇·(K∇φ) = f(μ) σ` in `Ω` with `K∇φ·ν = 0` on the boundary. -/
 def EquilibriumPhase {d : ℕ} (m : ImmuneModel d) (A : GrowthFragmentation)
     (μ : ℝ) (n : ℝ → ℝ) (C C_r : Space d → ℝ) (I : ℝ) : Prop :=
   0 < μ ∧ DifferentiableOn ℝ n (Ioo 0 A.b) ∧ ContinuousWithinAt n (Ici 0) 0 ∧
@@ -146,14 +162,13 @@ def EquilibriumPhase {d : ℕ} (m : ImmuneModel d) (A : GrowthFragmentation)
     ∀ x ∈ frontier m.Ω,
       ⟪m.K x • gradientWithin (fun w => -m.f μ * m.Φ w) (closure m.Ω) x, m.ν x⟫ = 0
 
-/-- Small-tumour equilibrium phases: a positive kill threshold admits a positive, increasing
-mass branch and stationary immune fields. Mass uniqueness is local: among masses in
-`(0, μStar)` with classical positive stationary fields. No uniqueness of the field tuple
-is asserted. The response hypotheses alone do not imply global mass uniqueness.
-For a mass-conserving growth-fragmentation operator with positive normalized principal
-profile `N`, a principal eigenvalue below the threshold gives an equilibrium with size
-profile `μ̄₁(lambda) N / ∫ z N` and mass `μ̄₁(lambda)`. This refinement uses `EquilibriumPhase`,
-which is specialized to zero protumour growth enhancement (`b₁ = 0`).
+/-- Small-tumour equilibrium phases: a positive kill threshold admits a positive, increasing mass
+branch and stationary immune fields. Mass uniqueness is local: among masses in `(0, μStar)` with
+classical positive stationary fields. No uniqueness of the field tuple is asserted. For a
+mass-conserving growth-fragmentation operator with positive normalized principal profile `N`, a
+principal eigenvalue below the threshold gives an equilibrium with size profile
+`μ̄₁(lambda) N / ∫ z N` and mass `μ̄₁(lambda)`. This refinement uses `EquilibriumPhase`, which is
+specialized to zero protumour growth enhancement (`b₁ = 0`).
 
 This is a classical formulation with an explicit bounded connected domain, locally `C³`
 boundary, `C²` spatial coefficients, responses `C²` only on some `[0, ε]` with `ε > 0`,
