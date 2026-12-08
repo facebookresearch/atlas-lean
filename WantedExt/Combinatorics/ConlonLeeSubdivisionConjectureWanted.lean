@@ -68,6 +68,7 @@ def conjecture : Prop :=
 
 -- Carried source audit `OWR-16931-006` (see the Moved/ record).
 
+-- Moved from `OpenConjectures/Combinatorics/ConlonLeeSubdivisionConjecture`.
 /-- **The Conlon–Lee subdivision conjecture, as a statement to prove.**
 For a simple graph $F$ and a natural number $n$, let $\mathrm{ex}(n, F)$ be the maximum number of
 edges of a simple graph on $n$ vertices that contains no copy of $F$ (not necessarily induced), or
@@ -85,8 +86,7 @@ subdivisions, Bull. London Math. Soc. 53 (2021), no. 1, 108–118, Theorem 1.7 (
 here.
 
 Source: O. Janzer, The extremal number of longer subdivisions, Bull. London
-Math. Soc. 53 (2021) 108-118, arXiv:1905.08001, https://doi.org/10.1112/blms.12404. Moved from
-`OpenConjectures/Combinatorics/ConlonLeeSubdivisionConjecture`. -/
+Math. Soc. 53 (2021) 108-118, arXiv:1905.08001, https://doi.org/10.1112/blms.12404. -/
 public theorem_wanted conjecture_holds : conjecture
 
 end MathlibExt.Combinatorics.ConlonLeeSubdivisionConjectureWanted

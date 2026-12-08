@@ -107,6 +107,7 @@ Source URL http://aimpl.org/hypergraphturan/1/. -/
 noncomputable def conjecture : Prop :=
   Filter.Tendsto (fun k : ℕ => (k : ℝ) * (1 - turanDensityComplete k)) Filter.atTop Filter.atTop
 
+-- Moved from `OpenConjectures/Combinatorics/DeCaenTuranDefectGrowth`.
 /--
 **Negation of de Caen's conjecture, as a statement to prove.**
 The statement that it is not the case that $k \, (1 - \pi(K_{k+1}^{(k)}))$ tends to $\infty$ as
@@ -124,8 +125,7 @@ not proved here.
 
 Source: O. Pikhurko, Constructions
 of Turán systems that are tight up to a multiplicative constant, Advances in Mathematics 464
-(2025), 110148, https://pikhurko.github.io/E/Pikhurko25am.pdf. Moved from
-`OpenConjectures/Combinatorics/DeCaenTuranDefectGrowth`.
+(2025), 110148, https://pikhurko.github.io/E/Pikhurko25am.pdf.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 

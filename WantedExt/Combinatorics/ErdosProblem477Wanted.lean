@@ -33,6 +33,7 @@ def conjecture : Prop :=
 
 -- Carried source audit `UM-00002137-Q001` (see the Moved/ record).
 
+-- Moved from `OpenConjectures/Combinatorics/ErdosProblem477`.
 /--
 **Erdős Problem 477, as a statement to prove.**
 The statement that there are a polynomial $f$ with integer coefficients of degree at least $2$ and a
@@ -44,8 +45,7 @@ pipeline-math) proved that such a set $A$ exists for $f(k) = k^d$ with every eve
 
 Source:
 T. F. Bloom, Erdős Problem #477, erdosproblems.com (live page, LaTeX source and forum threads
-read 2026-10-22), https://www.erdosproblems.com/477. Moved from
-`OpenConjectures/Combinatorics/ErdosProblem477`.
+read 2026-10-22), https://www.erdosproblems.com/477.
 -/
 public theorem_wanted conjecture_holds : conjecture
 

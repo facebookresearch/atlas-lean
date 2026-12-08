@@ -82,8 +82,8 @@ def maxMinimalBaseSizeEqMaxIndependentSize : Prop :=
 
 /--
 **Negation of Kourovka Problem 16.45, as a statement to prove.**
-The statement that it is not true that $b(G) = \mu'(G)$ for every finite group $G$, where $b(G)$ is
-the largest size of a minimal base of $G$ over all actions of $G$ on a set, and $\mu'(G)$ is the
+The statement that it is not the case that $b(G) = \mu'(G)$ for every finite group $G$, where $b(G)$
+is the largest size of a minimal base of $G$ over all actions of $G$ on a set, and $\mu'(G)$ is the
 largest size of an independent subset of $G$.
 
 The counterexample in the source is Kriebel's affine group $G = \mathbb{F}_{29}^2 \rtimes
