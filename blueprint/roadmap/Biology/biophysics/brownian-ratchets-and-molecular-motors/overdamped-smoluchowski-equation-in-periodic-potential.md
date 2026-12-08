@@ -14,13 +14,11 @@ $$J(x, t) = -\frac{1}{\gamma} \bigl(U'(x) - F\bigr) P(x, t) - D\,\partial_x P(x,
 
 where $\beta = (k_B T)^{-1} = (\gamma D)^{-1}$. A **stationary solution** satisfies $\partial_x J = 0$, so $J(x) \equiv J$ is spatially constant, and the **mean drift velocity** is $v = L J$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Smoluchowski's steady radial current](../diffusion-limited-rate/current-eq-smoluchowski.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
