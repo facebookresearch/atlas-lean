@@ -2395,6 +2395,7 @@
   "WantedExt/Logic/ClockRegionsWanted": {"to": "Logic/temporal-logic", "title": "Timed and infinite-state verification"},
   "WantedExt/Logic/DPLLFuelSufficesWanted": {"to": "Logic/propositional-logic", "title": "DPLL algorithm"},
   "WantedExt/Logic/DefiniteStableModelWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
+  "WantedExt/Logic/FairInitialPathsWanted": {"to": "Logic/temporal-logic", "title": "Model-checking algorithms"},
   "WantedExt/Logic/FiniteSolutionSetRichnessWanted": {"to": "Logic/proof-theory", "title": "Automatability of Proof Systems"},
   "WantedExt/Logic/GraphMatricesNormBoundsWanted": {"to": "Logic/proof-theory", "title": "Sum-of-Squares Lower Bounds and Pseudocalibration"},
   "WantedExt/Logic/HakenPigeonholeWanted": {"to": "Logic/propositional-logic", "title": "Propositional proof complexity"},
