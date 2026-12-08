@@ -26079,6 +26079,7 @@
   "WantedExt/Biology/OrchardNetworksWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Orchard phylogenetic networks"},
   "WantedExt/Biology/POMDPFreeEnergyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/PRSCSxWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
+  "WantedExt/Biology/PRSFamilyHistoryLiabilityWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Liability-scale heritability from LD-score regression"},
   "WantedExt/Biology/PRSPCAWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/PVECalibratedEffectSizePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian variable selection regression"},
   "WantedExt/Biology/PairBasedSTDPWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
