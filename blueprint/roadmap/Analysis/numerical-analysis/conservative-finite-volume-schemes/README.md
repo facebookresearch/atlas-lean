@@ -1,6 +1,7 @@
 # Conservative finite-volume schemes
 
 - [Lax-Wendroff theorem on conservative schemes](lax-wendroff-theorem-on-conservative-schemes.md)
+- [Three Point Update](three-point-update.md)
 - [Conservative three-point finite-volume scheme and discrete mass conservation](conservative-three-point-finite-volume-scheme.md)
 - [Godunov's finite-volume method and numerical flux](godunov-numerical-flux.md)
 - [Variational min-max formula and monotonicity of Godunov's numerical flux](godunov-flux-variational-formula-and-monotonicity.md)

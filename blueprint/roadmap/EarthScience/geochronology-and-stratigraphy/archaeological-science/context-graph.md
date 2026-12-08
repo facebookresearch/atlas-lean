@@ -6,19 +6,19 @@ An arrow here means **earlier formation to later formation**. It records an acce
 
 ## Reading a contact
 
-Dye and Buck orient arcs **younger to older**; this definition deliberately reverses them so that an earliest-first list reads forward. Use the column names, not their position in a file. For an accepted truncation of deposit D by cut C and subsequent filling of C by deposit F, the arrows are D → C and C → F. D precedes F by a path even if there is no D → F observation. A missing edge alone is not evidence of incomparability.
-
-A positive-length directed path is a chain of one or more accepted arrows. On an [acyclic graph](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic.md) this reachability is strict precedence. A directed cycle instead signals that the accepted rows cannot all mean strict precedence: return to the records. Do not delete whichever edge makes a favorite chronology work. Proposed correlations between parts of a once-whole deposit are not precedence arrows, in either direction. This model keeps them out unless the units and their identifications are reconsidered separately.
+For a row with younger identifier $v$ and older identifier $u$, the graph contains the edge $u\to v$. A proposed correlation alone is not an accepted precedence observation.
 
 ## Sources
 
 - T. S. Dye and C. E. Buck, [“Archaeological sequence diagrams and Bayesian chronological models,” *Computing the Sequence Diagram*: “Identification of Contexts,” “Observed Stratigraphic Relationships” (Fig. 3) and “Parts of Once-Whole Contexts”](https://eprints.whiterose.ac.uk/id/eprint/90295/1/accepted_paper.pdf). These distinguish a register, observation pairs and correlations, and specify the younger-first arc convention used in the paper.
 - E. C. Harris, *Principles of Archaeological Stratigraphy*, 2nd ed., [ch. 5, “The laws of archaeological stratigraphy,” and ch. 7 on interfaces](https://www.sciencedirect.com/book/monograph/9780123266514/principles-of-archaeological-stratigraphy).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Digraphs and acyclicity](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. The graph is defined from the register and the accepted rows.

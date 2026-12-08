@@ -40,12 +40,20 @@
 - [Mutation–selection balance in a haploid population](haploid-mutation-selection-balance.md)
 - [Mutation–selection balance for a recessive allele](recessive-mutation-selection-balance.md)
 
+- [Fitness](fitness.md)
+- [Select](select.md)
+- [Generation](generation.md)
 - [Poisson equilibrium of multiplicative mutation–selection balance in an asexual population](poisson-equilibrium-of-asexual-mutation-selection-balance.md)
 
 - [Background selection reduces the effective size to the mutation-free class](background-selection-deterministic-reduction-fac.md)
 
 - [Almost-sure repeated clicking of a finite mutation ratchet](muller-s-ratchet-model-and-almost-sure-clicking.md)
 
+- [Copy](copy.md)
+- [State](state.md)
+- [Mutation](mutation.md)
+- [Mutation Result](mutation-result.md)
+- [Destination Rate](destination-rate.md)
 - [Fixation chain of a duplicate gene pair in the duplication–degeneration–complementation model](ddc-fixation-chain-of-a-gene-duplicate-pair.md)
 - [Probability of duplicate-gene preservation by subfunctionalization](probability-of-duplicate-gene-preservation-by-subfunctionalization.md)
 - [Background selection with recombination and a distribution of selection strengths](background-selection-with-recombination-and-a-distribution-of-effects.md)
