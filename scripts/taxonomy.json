@@ -25543,6 +25543,7 @@
   "WantedExt/Biology/MatrixNormContainmentWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/McKendrickMaturationWanted": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Age-structured maturation and distributed delay"},
   "WantedExt/Biology/MeanAgeIncludingFixationWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Allele age and the Maruyama effect"},
+  "WantedExt/Biology/MeanArterialPressureWanted": {"to": "Biology/physiology/circulation", "title": "Mean arterial pressure"},
   "WantedExt/Biology/MeanShearStressRadiusAdaptationWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
   "WantedExt/Biology/MembraneFreeEnergyWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/MetabolicLabellingKineticsWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
