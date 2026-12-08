@@ -12,6 +12,7 @@ convention on each page that uses them. The main source is Fontaine–Ouyang's b
 - [Periods Functor](periods-functor.md)
 - [Continuous Category Compatibility](continuous-category-compatibility.md)
 - [Continuous Dual Comparison](continuous-dual-comparison.md)
+- [Admissible representations for a regular ring of periods](admissible-representations-of-regular-pe.md)
 - [Admissible representations for a regular ring of periods](admissible-representations.md)
 - [Tate–Sen theorem on the Galois cohomology of C(i)](tate-sen-theorem.md)
 - [Hodge–Tate representations](hodge-tate-representations.md)
