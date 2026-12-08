@@ -41,15 +41,17 @@ open OddsCurve (odds curveOfOdds OddsData)
 
 /-! ### Strict decrease of the potential above `v` -/
 
-/-- Strict monopoly in odds form gives `Y(p) > p/λ` above `v`. -/
+/-- For `lam > 0`, `0 < v < p`, `0 ≤ Y p`, and `p / (1 + Y p) < v / (1 + v / lam)`, `p / lam < Y
+p`. -/
 theorem lt_odds_of_rev {Y : ℝ → ℝ} {lam v p : ℝ} (hlam : 0 < lam) (hv : 0 < v) (hvp : v < p)
     (hY0 : 0 ≤ Y p) (hrev : p / (1 + Y p) < v / (1 + v / lam)) : p / lam < Y p := by
   have := (rev_lt_iff hv hlam (by linarith)).1 hrev
   have : 0 < (p - v) / v := div_pos (by linarith) hv
   linarith
 
-/-- **Strict decrease of `p/Y(p)` on `[v, U)`.** For `Y` convex on `(0, U)` with `Y = p/λ` on
-`(0, v]` and `Y(p) > p/λ` on `(v, U)`. -/
+/-- **Strict decrease of `p / Y(p)` on `[v, U)`.** For `lam > 0`, `0 < v < U`, `Y` convex on
+`(0, U)` with `Y p = p / lam` on `(0, v]` and `p / lam < Y p` on `(v, U)`, `p ↦ p / Y p` is
+strictly antitone on `[v, U)`. -/
 theorem strictAntiOn_div_odds {Y : ℝ → ℝ} {lam v U : ℝ} (hlam : 0 < lam) (hv : 0 < v)
     (hvU : v < U) (hY : ConvexOn ℝ (Ioo 0 U) Y) (hlin : ∀ p ∈ Ioc 0 v, Y p = p / lam)
     (hgt : ∀ p ∈ Ioo v U, p / lam < Y p) : StrictAntiOn (fun p => p / Y p) (Ico v U) := by
@@ -103,9 +105,10 @@ theorem strictAntiOn_div_odds {Y : ℝ → ℝ} {lam v U : ℝ} (hlam : 0 < lam)
 noncomputable def selectTop (Y : ℝ → ℝ) (d v U : ℝ) : ℝ :=
   sSup {p ∈ Ico v U | 1 < d * (1 + p / Y p)}
 
-/-- **Properties of the choice of `ū`.** With `d = e^{-∆} ∈ (0, 1]`, `c = 1 - d`,
-`d (1 + λ) > 1` (positive denominator), and the odds hypotheses of `strictAntiOn_div_odds`:
-`v ≤ ū ≤ U`, the potential bound on `(0, ū)`, and `d (1 + p/Y(p)) ≤ 1` on `(ū, U)`. -/
+/-- **Properties of `selectTop Y d v U`.** For `lam > 0`, `0 < v < U`, `Y` convex on `(0, U)`
+with `Y p = p / lam` on `(0, v]` and `p / lam < Y p` on `(v, U)`, `d > 0`, and `1 < d * (1 +
+lam)`, `ū = selectTop Y d v U` satisfies `v ≤ ū ≤ U`, `0 < d * p - (1 - d) * Y p` on `(0, ū)`,
+and `d * (1 + p / Y p) ≤ 1` on `(ū, U)`. -/
 theorem selectTop_spec {Y : ℝ → ℝ} {lam v U d : ℝ} (hlam : 0 < lam) (hv : 0 < v)
     (hvU : v < U) (hY : ConvexOn ℝ (Ioo 0 U) Y) (hlin : ∀ p ∈ Ioc 0 v, Y p = p / lam)
     (hgt : ∀ p ∈ Ioo v U, p / lam < Y p) (hd0 : 0 < d) (hl : 1 < d * (1 + lam)) :
@@ -143,11 +146,10 @@ theorem selectTop_spec {Y : ℝ → ℝ} {lam v U d : ℝ} (hlam : 0 < lam) (hv 
     exact absurd (le_csSup hbdd hpS) (not_le.2 hp.1)
 
 
-/-- **The potential bound from the algorithm's selection invariant.** Algorithm 2 picks `ū` and the
-buyer's step `∆_i` so that `∆_i ≤ Ψ_i(q)` for every `q ∈ [v, ū)` (for a buyer without an atom at
-`ū`, `∆_i = Ψ_i(ū)` and `Ψ_i` is nonincreasing; for a buyer with its atom at `ū`, `∆_i ≤ Ψ_i(ū⁻)`).
-This non-strict invariant, `1 ≤ d (1 + q/Y(q))` on `[v, ū)`, together with the strict decrease of
-`p/Y(p)` above `v`, gives the strict potential bound `hpot` on `(0, ū)` whenever `v < ū`. -/
+/-- **Strict positive-denominator bound from the selection invariant.** Under the normalized
+convex-odds hypotheses (`lam > 0`, `0 < v < U`, `Y` convex on `(0, U)`, `Y p = p / lam` on `(0,
+v]`, `p / lam < Y p` on `(v, U)`), together with `v < ub ≤ U`, `d > 0`, and `1 ≤ d * (1 + q / Y
+q)` on `[v, ub)`, every `p ∈ (0, ub)` satisfies `0 < d * p - (1 - d) * Y p`. -/
 theorem hpot_of_selection {Y : ℝ → ℝ} {lam v U ub d : ℝ} (hlam : 0 < lam) (hv : 0 < v)
     (hvU : v < U) (hY : ConvexOn ℝ (Ioo 0 U) Y) (hlin : ∀ p ∈ Ioc 0 v, Y p = p / lam)
     (hgt : ∀ p ∈ Ioo v U, p / lam < Y p) (hvub : v < ub) (hubU : ub ≤ U)
@@ -178,8 +180,10 @@ theorem hpot_of_selection {Y : ℝ → ℝ} {lam v U ub d : ℝ} (hlam : 0 < lam
   have : d * p - (1 - d) * Y p = Y p * (d * (1 + p / Y p) - 1) := by field_simp; ring
   rw [this]; exact mul_pos hYp (by linarith)
 
-/-- **The selection invariant for a buyer without an atom at `ū`.** If `∆_i = Ψ_i(ū)` at a price
-`ū ∈ (v, U)`, i.e. `d (1 + ū/Y(ū)) = 1`, then `1 ≤ d (1 + q/Y(q))` on `[v, ū)`. -/
+/-- **Selection invariant from equality at an interior cutoff.** Under the normalized
+convex-odds hypotheses (`lam > 0`, `0 < v < U`, `Y` convex on `(0, U)`, `Y p = p / lam` on `(0,
+v]`, `p / lam < Y p` on `(v, U)`), if `ub ∈ (v, U)`, `d > 0`, and `d * (1 + ub / Y ub) = 1`,
+then `1 ≤ d * (1 + q / Y q)` for every `q ∈ [v, ub)`. -/
 theorem selection_of_eq {Y : ℝ → ℝ} {lam v U ub d : ℝ} (hlam : 0 < lam) (hv : 0 < v)
     (hvU : v < U) (hY : ConvexOn ℝ (Ioo 0 U) Y) (hlin : ∀ p ∈ Ioc 0 v, Y p = p / lam)
     (hgt : ∀ p ∈ Ioo v U, p / lam < Y p) (hub : ub ∈ Ioo v U) (hd0 : 0 < d)
@@ -192,7 +196,7 @@ theorem selection_of_eq {Y : ℝ → ℝ} {lam v U ub d : ℝ} (hlam : 0 < lam) 
 
 /-! ### Next-step invariants -/
 
-/-- The new buyer's odds are `Ȳ` on `(0, ū)`. -/
+/-- Given `h : OddsData U Y` and `p ∈ (0, U)`, `odds (curveOfOdds U Y) p = Y p`. -/
 theorem odds_curveOfOdds {U : ℝ} {Y : ℝ → ℝ} (h : OddsData U Y) {p : ℝ} (hp : p ∈ Ioo 0 U) :
     odds (curveOfOdds U Y) p = Y p := by
   have hs := h.sellQuantile_curve hp
