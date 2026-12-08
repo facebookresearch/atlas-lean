@@ -195248,6 +195248,7 @@
 "WantedExt.Probability.MultivariateLevyKhintchine.isInfinitelyDivisible_iff_levyKhintchine": "6c399a5868562775",
 "WantedExt.Probability.NoiselessGaussianDensity.noiselessGaussianModels": "1d903ff2524f0aac",
 "WantedExt.Probability.QueueingTransformMomentsWanted.queueing_transform_moment_limits": "560499beb1b9d977",
+"WantedExt.Probability.RandomWalkOrderStatistics.randomWalkOrderStatisticsAndGaps": "932b354f4691ac61",
 "WantedExt.Probability.ReducedSplitting.reducedSplittingTree_isCPP": "24c39a5379e83efd",
 "WantedExt.Probability.RewindingBoundedAtoms.sq_sub_mul_le_winProb_rewind": "6c3903527f0b7014",
 "WantedExt.Probability.Statistics.BalkePearlBoundsWanted.width_le_noncompliance": "fe11976fddf930c6",
