@@ -18,10 +18,6 @@ $$
 U := \psi - T_B \eta.
 $$
 
-## Remarks
-
-In Hölder–Zygmund spaces $C^\alpha \times C^\beta$ with $\alpha + \beta > 0$, the Bony remainder satisfies $R(a, u) \in C^{\alpha + \beta}$, while in $L^2$-based Sobolev spaces $H^\alpha(\mathbb{R}^d) \times H^\beta(\mathbb{R}^d)$ with $\alpha + \beta > 0$, it maps into $H^{\alpha + \beta - d/2}(\mathbb{R}^d)$ (Bony 1981, Section 2).
-
 ## Depends on
 
 - [Zakharov–Craig–Sulem Hamiltonian formulation of water waves](zakharov-craig-sulem-hamiltonian-formulation.md)
