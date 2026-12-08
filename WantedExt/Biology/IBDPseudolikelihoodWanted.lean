@@ -70,10 +70,9 @@ An empty interior sample gives zero by real division. -/
 noncomputable def interiorKDE (fit : FittingRules) (data : List unitInterval) (x : ℝ) : ℝ :=
   (data.map (fun y => fit.kernelFit data y x)).sum / data.length
 
-/-- Longest-segment likelihood relative to `δ₀ + δ₁ + volume.restrict (0,1)`:
-endpoint masses at zero and one, and the interior KDE weighted by its empirical mixing mass.
-The interior KDE is weighted by the empirical interior fraction, so that the component
-integrates to one; Eq. (3) of Wong et al. 2025 prints `f_kde(x)` on `(0, 1)`. -/
+/-- Longest-segment likelihood relative to `δ₀ + δ₁ + volume.restrict (0,1)`: endpoint masses at
+zero and one, and the interior KDE weighted by the empirical interior fraction. Eq. (3) of Wong
+et al. 2025 prints `f_kde(x)` on `(0, 1)`. -/
 noncomputable def longestComponent {C : ℕ} (fit : FittingRules)
     (samples : List (IBDFeatures C)) (i : Fin C) (x : unitInterval) : ℝ :=
   if (x : ℝ) = 0 then endpointMass samples i 0
@@ -125,10 +124,10 @@ The score is their product. Classify by any maximizing relationship, retaining a
 compare hypothesis sets by the ratio of their maximum scores.
 
 The interior KDE of the longest-segment component is weighted by the empirical interior
-fraction, so that the component integrates to one; Eq. (3) of the source prints `f_kde(x)` on
-`(0, 1)`. Simulation generation and the fitting rules are inputs, rather than a claimed fit or
-accuracy guarantee. Kernels are nonnegative, integrable, and normalized on `(0,1)` so that the
-interior component has its stated mixing mass. Chromosome and simulation counts are positive.
+fraction; Eq. (3) of the source prints `f_kde(x)` on `(0, 1)`. Simulation generation and the
+fitting rules are inputs, rather than a claimed fit or accuracy guarantee. Kernels are
+nonnegative, integrable, and normalized on `(0,1)` so that the interior component has its stated
+mixing mass. Chromosome and simulation counts are positive.
 Candidate and hypothesis sets are finite and nonempty; the denominator maximum is positive. The
 Beta component uses Mathlib's zero endpoint convention. No independence of the features is
 required.
