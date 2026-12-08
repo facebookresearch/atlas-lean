@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/UnivalentClassSSharedDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "082a4cb3e49cdba269bf388e5697aad3ee804a32b156162ea8e9a5f9ee7140f6", "rationale": "Moved `IsNormalizedUnivalent` from WantedExt/Analysis/UnivalentClassSShared.lean, preserving their names and definitions."}
+  ]
+}
