@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/SeriesParallelDistanceExponentAMR99Problem0069Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "30d82dcf1a99a1df98542a070f53b1b97fb5021ffe01b028e0cd2331a96f1d56", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c0b54ec73012131144331217423e9b6b63cbbef1059e3e441b522cfaf812ec73"}
+  ]
+}

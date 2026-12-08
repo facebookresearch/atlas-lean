@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/InfiniteGroupPrimeOrderSubgroupsKourovka2Problem73Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76f6bc9ebbd459febed0c4389b408c2bc34d91e0db0b88efbb5a5d624537b22a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "89a57d8daf86fe5207adf72a7faed1353dc00fb21008fa90830a7b3fd4725626"}
+  ]
+}

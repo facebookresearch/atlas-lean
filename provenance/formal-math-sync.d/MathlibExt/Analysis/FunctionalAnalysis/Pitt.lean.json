@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/Pitt.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ef3830b69f948e7ffd8bbc993128bd24b6afc56e2a0daa829295832130121008", "rationale": "Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9b5566af9fb17e853e8dd68f6bf8a4a4ed4922517865b1566ab1d6c743dd32da"}
+  ]
+}
