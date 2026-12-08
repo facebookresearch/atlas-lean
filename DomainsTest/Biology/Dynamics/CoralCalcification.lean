@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.CoralCalcification
+import Domains.Biology.Dynamics.CoralCalcification
 import Mathlib.Tactic.NormNum
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Basic
