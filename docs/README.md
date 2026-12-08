@@ -25,7 +25,7 @@ them and go into detail.
   helps.
 - [glossary.md](glossary.md): the words used in this repository, in plain
   terms.
-- [BUMPS.md](BUMPS.md): moving to new releases of Lean, Mathlib, CSLib and
+- [version-bumps.md](version-bumps.md): moving to new releases of Lean, Mathlib, CSLib and
   Physlib.
 
 ## The graph and the website
