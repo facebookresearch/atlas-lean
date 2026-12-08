@@ -103,8 +103,8 @@ below the smallest eigenvalue.
 
 For any nonempty invariant sector, its minimum energy bounds the energy of every prepared state
 when all prepared states lie in the sector. An electron-number reference and an ansatz
-commuting with the number observable suffice. Expressing the restricted Hamiltonian in orthonormal sector
-coordinates gives that same minimum. Without sector confinement the full-matrix bound applies,
+commuting with the number observable suffice. Expressing the restricted Hamiltonian in
+orthonormal sector coordinates gives that same minimum. Without sector confinement the full-matrix bound applies,
 and its minimum can occur outside the chosen sector.
 
 Positive shot counts and a positive stopping count express actual finite sampling and a
