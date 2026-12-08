@@ -237,6 +237,15 @@
       "rationale": "Add genuinely new base-category bar maps and coefficient naturality for the public category-homology localization comparison. Reuse canonical Main bar, localization and homology owners; preserve the exact original Lean code, hypotheses, universes, notices and existing clients.",
       "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
       "upstream_sha256": "546217badd5ad4a8e6eda9c6dab5cdc699f123c87e60e25bcc359e49cfd6e24b"
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/CategoryHomology/BarAdjunctionTests.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "12f3b53c54413fb78a14d5232bcbce69c0f553f82b845b20b6382b96b7ba1a84",
+      "rationale": "Import coefficient-aware prisms and adjunction homology with the noninvertible integral coefficient client. Retain public types, public imports, original documentation, hypotheses, independent universes and notices. The sole face-transport dependency is proved from canonical Main finite-index and eqToHom-map laws, removing a private weighted-bar import without a new API wrapper.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "27967a851bc3bea0a2085047ec21d3d7651beb1b2652b5c41d0e9b70ece462b2"
     }
   ]
 }

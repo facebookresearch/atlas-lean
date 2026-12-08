@@ -682,6 +682,24 @@
       "rationale": "Receive the unchanged general category-homology API or client from public PR #6371 as inherited support. Preserve its exact public code, hypotheses, universes and author notices. Only the selected generic API is received; no K-theory corpus or foreign PR is changed. Public source revision a84b48df82dfc35ccde49b96e7639225be0b7725.",
       "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
       "upstream_sha256": "f352c0688ee061d821afa5d537b9ea1f0cfe10d35d84f8ada8bec8da43ff397a"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/BarAdjunction.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "058fbfc809f28c5d4ec188e8f36b1460e9ca481b39f4e4f7a0ce46f6debcdb0a",
+      "rationale": "Import coefficient-aware prisms and adjunction homology with the noninvertible integral coefficient client. Retain public types, public imports, original documentation, hypotheses, independent universes and notices. The sole face-transport dependency is proved from canonical Main finite-index and eqToHom-map laws, removing a private weighted-bar import without a new API wrapper.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "ab56f3d6b5f1054478a0995bd7df5019f89600ce1d01c7a702493fd7f9109a51"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/BarBaseHomotopy.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "8e6ec55a0d3f571d4cc6609274f35f2a0ac6ef64bf67d1001216f97c7c34cb50",
+      "rationale": "Import coefficient-aware prisms and adjunction homology with the noninvertible integral coefficient client. Retain public types, public imports, original documentation, hypotheses, independent universes and notices. The sole face-transport dependency is proved from canonical Main finite-index and eqToHom-map laws, removing a private weighted-bar import without a new API wrapper.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "51e1a65b13fe048c0d1d32f3b019a3b2bc9fd6e72087ba4a8ecf9a93bf90ab59"
     }
   ]
 }
