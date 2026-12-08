@@ -32,13 +32,16 @@ namespace WantedExt.Biology.WhiteNoiseTransmissionWanted
 /-- The state `(s, i, r, w)` in `ℝ⁴`. -/
 abbrev State := Fin 4 → ℝ
 
-/-- The drift of the SIR model with an environmental reservoir. -/
+/-- The drift of the SIR model with an environmental reservoir: at `x = (s, i, r, w)`,
+with `q = (β₁ i + β₂ w) s`, it is
+`(recruitment - q - d s, q - (d + d₁ + σ) i, σ i - d r, α i - η w)`. -/
 def drift (recruitment β₁ β₂ d d₁ σ α η : ℝ) (x : State) : State :=
   let q := (β₁ * x 1 + β₂ * x 3) * x 0
   ![recruitment - q - d * x 0, q - (d + d₁ + σ) * x 1,
     σ * x 1 - d * x 2, α * x 1 - η * x 3]
 
-/-- The diffusion vector for one shared real Brownian motion. -/
+/-- The diffusion vector for one shared real Brownian motion: at `x = (s, i, r, w)`,
+with `h = η₁ s i + η₂ s w`, it is `(-h, h, 0, 0)`. -/
 def diffusion (η₁ η₂ : ℝ) (x : State) : State :=
   let h := η₁ * x 0 * x 1 + η₂ * x 0 * x 3
   ![-h, h, 0, 0]
@@ -49,11 +52,17 @@ noncomputable def stoppedDiffusion {Ω : Type*} (g : State → State)
     (X : ℝ≥0 → Ω → State) (θ : Ω → ℝ≥0) (j : Fin 4) (t : ℝ≥0) (ω : Ω) : ℝ :=
   if t ≤ θ ω then g (X t ω) j else 0
 
-/-- A continuous strong local solution on `[0, τ)`, specified by stopped Itô equations.
-The finite stopping times `θ n` increase to `τ` from below. Each stopped process is progressive
-and almost surely continuous, and each stopped diffusion is square integrable and
-Itô-approximable on every finite horizon. Equations hold almost surely at each fixed time;
-values of `X` at and after `τ` have no role. -/
+/-- `X` is a continuous strong local solution on `[0, τ)` of `dX = b(X) dt + g(X) dB`
+with `X 0 = x₀`, specified by stopped Itô equations. `τ` is a stopping time and, almost surely,
+`0 < τ`, `X 0 = x₀` and `X` is continuous on `[0, τ)`. There are finite stopping times `θ n`
+that almost surely increase to `τ` and stay below it, such that each stopped process
+`X^{θ n}` is progressive and almost surely continuous and, for every coordinate `j` and every
+`t`, the stopped diffusion (`g (X u) j` for `u ≤ θ n`, `0` after) is square integrable and
+Itô-approximable on `[0, t]`, `u ↦ b (X u) j` is almost surely interval integrable on
+`[0, t ∧ θ n]`, and almost surely
+`X (t ∧ θ n) j = x₀ j + ∫_0^{t ∧ θ n} b (X u) j du + ∫_0^t (stopped diffusion) dB`, the last
+integral being the repository's `L²` Itô integral `itoIntegral`. Values of `X` at and after
+`τ` have no role. -/
 def IsLocalSolution {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (F : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : ℝ≥0 → Ω → ℝ)
     (b g : State → State) (x₀ : State) (X : ℝ≥0 → Ω → State)
@@ -103,8 +112,9 @@ Square integrability is required only after localization, through `IsLocalSoluti
 
 Source: T. Khan, G. Zaman and Y. El-Khatib, "Modeling the dynamics of novel coronavirus
 (COVID-19) via stochastic epidemic model", Results in Physics 24 (2021), 104004,
-https://doi.org/10.1016/j.rinp.2021.104004, equations (5)–(6) and the local-existence step
-in the proof of Theorem 2, equations (18)–(19). -/
+https://doi.org/10.1016/j.rinp.2021.104004, model (1) and the local-existence step at the start
+of the proof of Theorem 2. The source assumes all parameters nonnegative and does not prove
+the statement for parameters of other signs. -/
 theorem_wanted whiteNoiseTransmission_existsUnique {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
     (F : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : ℝ≥0 → Ω → ℝ)
