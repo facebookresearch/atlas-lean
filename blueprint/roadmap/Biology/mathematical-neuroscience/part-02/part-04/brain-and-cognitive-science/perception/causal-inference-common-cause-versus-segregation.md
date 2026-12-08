@@ -56,14 +56,6 @@ The two limits are the classical models: $p_c \to 1$ gives forced fusion ($\hat 
 
 Take $\sigma_V = 1$, $\sigma_A = 2$, $\sigma_P = 10$, $\mu_P = 0$ and $p_c = 1/2$. With $x_V = 0$ and $x_A = 1$, the posterior probability of a common cause is about $0.81$; the fused estimate is $\hat s_{C=1} \approx 0.198$, the segregated one $\hat s_{A,C=2} \approx 0.962$, and $\hat s_A \approx 0.347$, so the sound is pulled strongly toward the light. With $x_V = 0$ and $x_A = 8$, the posterior probability falls to about $0.010$ and $\hat s_A \approx 7.63$, close to the segregated estimate $7.69$ rather than the fused estimate $1.59$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - K. P. Körding, U. Beierholm, W. J. Ma, S. Quartz, J. B. Tenenbaum and L. Shams, "Causal inference in multisensory perception", *PLoS ONE* 2(9) (2007), e943: Results, "Causal Bayesian inference" and Figure 1 (common-cause and separate-cause structures); Methods, "Generative model" (prior mean $0$, so $\mu_P = 0$ there, while Equations 4, 11 and 12 carry a general prior mean $\mu_P$), "Estimating the probability of a common cause", Equations 1–6, and "Optimally estimating the position", Equations 7–12 (squared-error cost, posterior-mean estimates as a mixture of the fused and segregated estimates, nonlinearity of the combined estimate).
