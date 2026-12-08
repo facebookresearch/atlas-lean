@@ -4,21 +4,7 @@ The one-dimensional overdamped Fokker–Planck (Smoluchowski) equation governs t
 
 **Definition.** Fix spatial period $L > 0$, viscous friction coefficient $\gamma > 0$, temperature $T > 0$ ($k_B > 0$), diffusion coefficient $D = k_B T / \gamma > 0$, external force $F \in \mathbb{R}$, and a smooth $L$-periodic potential $U \in C^2(\mathbb{R})$ with $U(x + L) = U(x)$ for all $x \in \mathbb{R}$. Define the **tilted potential** $\tilde{U}(x) = U(x) - F x$.
 
-The **overdamped Smoluchowski (Fokker–Planck) equation** for the reduced $L$-periodic probability density $P(x, t) \ge 0$ ($P(x + L, t) = P(x, t)$, $\int_0^L P(x, t)\,dx = 1$) is the continuity equation
-
-$$\partial_t P(x, t) = -\partial_x J(x, t),$$
-
-with **probability current**
-
-$$J(x, t) = -\frac{1}{\gamma} \bigl(U'(x) - F\bigr) P(x, t) - D\,\partial_x P(x, t) = -D\, e^{-\beta \tilde{U}(x)} \partial_x \!\left(e^{\beta \tilde{U}(x)} P(x, t)\right),$$
-
-where $\beta = (k_B T)^{-1} = (\gamma D)^{-1}$. A **stationary solution** satisfies $\partial_x J = 0$, so $J(x) \equiv J$ is spatially constant, and the **mean drift velocity** is $v = L J$.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Smoluchowski's steady radial current](../diffusion-limited-rate/current-eq-smoluchowski.md)
+The **overdamped Smoluchowski equation** for the probability current $J(x, t) = -\frac{1}{\gamma}\bigl(U'(x) - F\bigr) P(x, t) - D\,\partial_x P(x, t)$ has as its classical reduced solutions the functions $P : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ such that, for $t \ge 0$, $P(\cdot, t)$ is nonnegative, $L$-periodic and interval integrable on $[0, L]$ with $\int_0^L P(x, t)\,dx = 1$; and, for $t > 0$, the slice $P(\cdot, t)$ is $C^2$ and $\partial_t P(x, t)$ exists and equals $-\partial_x J(x, t)$ for every $x$.
 
 ## Sources
 

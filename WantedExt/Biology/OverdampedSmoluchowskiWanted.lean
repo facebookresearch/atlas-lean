@@ -28,22 +28,23 @@ noncomputable def probabilityCurrent (γ D F : ℝ) (U : ℝ → ℝ)
     (P : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   -(deriv U x - F) / γ * P x t - D * deriv (fun y => P y t) x
 
-/-- A nonnegative, spatially periodic probability density, normalized on one cell at each
-nonnegative time; interval integrability makes the normalization an ordinary finite integral. -/
+/-- For every `t ≥ 0`, `P(·, t)` is nonnegative, `L`-periodic and interval integrable on
+`[0, L]`, and `∫₀ᴸ P(x, t) dx = 1`. -/
 def IsReducedDensity (L : ℝ) (P : ℝ → ℝ → ℝ) : Prop :=
   ∀ t, 0 ≤ t → (∀ x, 0 ≤ P x t) ∧ Function.Periodic (fun x => P x t) L ∧
     IntervalIntegrable (fun x => P x t) volume 0 L ∧ (∫ x in 0..L, P x t) = 1
 
-/-- A classical reduced Smoluchowski solution: spatial slices are `C²` at positive times,
-and the continuity equation `∂ₜP = -∂ₓJ` holds with an existing time derivative. -/
+/-- `P` is a reduced density (`IsReducedDensity L P`); for every `t > 0` the slice `P(·, t)` is
+`C²`; and for every `x` and `t > 0`, `∂ₜP(x, t)` exists and equals `-∂ₓJ(x, t)`, where `J` is the
+probability current for `γ, D, F, U`. -/
 def IsSmoluchowskiSolution (L γ D F : ℝ) (U : ℝ → ℝ) (P : ℝ → ℝ → ℝ) : Prop :=
   IsReducedDensity L P ∧
     (∀ t, 0 < t → ContDiff ℝ 2 (fun x => P x t)) ∧
     ∀ x t, 0 < t → HasDerivAt (P x)
       (-deriv (fun y => probabilityCurrent γ D F U P y t) x) t
 
-/-- Mean drift velocity, obtained by averaging the drift coefficient against the reduced
-probability density over one spatial cell. -/
+/-- The mean drift velocity `v(t) = ∫₀ᴸ (-(U'(x) - F)/γ) P(x, t) dx`: the drift coefficient
+`-(U' - F)/γ` averaged against `P(·, t)` over one cell `[0, L]`. -/
 noncomputable def meanDriftVelocity (L γ F : ℝ) (U : ℝ → ℝ)
     (P : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x in 0..L, -(deriv U x - F) / γ * P x t
@@ -51,7 +52,7 @@ noncomputable def meanDriftVelocity (L γ F : ℝ) (U : ℝ → ℝ)
 /-- **Overdamped Smoluchowski equation in a periodic potential.** For positive period `L`,
 friction `γ`, Boltzmann constant `kB` and temperature `T`, set `D = kB T / γ` and
 `β = (kB T)⁻¹`. For any constant real force `F` and `C²`, `L`-periodic potential `U`, a classical
-reduced solution obeys `∂ₜP = -∂ₓJ`, where
+reduced solution obeys, for every `t > 0`, `∂ₜP = -∂ₓJ`, where
 `J = -(U' - F) P / γ - D ∂ₓP = -D exp(-β Ũ) ∂ₓ(exp(β Ũ) P)` and `Ũ = U - F x`.
 Moreover `D > 0` and `β = (γ D)⁻¹`. The current and drift integrands are interval integrable.
 If the time derivative of the density vanishes at every positive time, the spatial derivative

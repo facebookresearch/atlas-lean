@@ -1,4 +1,4 @@
 # Is Reduced Density
 
-A nonnegative, spatially periodic probability density, normalized on one cell at each
-nonnegative time; interval integrability makes the normalization an ordinary finite integral.
+For every `t ≥ 0`, `P(·, t)` is nonnegative, `L`-periodic and interval integrable on
+`[0, L]`, and `∫₀ᴸ P(x, t) dx = 1`.
