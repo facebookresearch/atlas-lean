@@ -30,11 +30,15 @@ principal-value theorem on the real and imaginary parts of a Schwartz function. 
     Complex.I *
       Complex.ofReal (Classical.choose (cauchyPrincipalValue_exists (φ.postcompCLM Complex.imCLM)))
 
-/-- The positive-sign boundary distribution selected from the proved kernel-limit theorem. -/
+/-- For every complex-valued Schwartz function $\varphi$ on $\mathbb R$, the tempered distribution
+$u_+$ is defined by $\langle u_+,\varphi\rangle=\lim_{\varepsilon\downarrow0}
+\int_{\mathbb R}\varphi(x)/(x+i\varepsilon)\,dx$. -/
 @[expose] public def uPlus : TemperedDistribution ℝ ℂ :=
   Classical.choose exists_temperedDistribution_tendsto_inv_add_mul_I.2
 
-/-- The negative-sign boundary distribution selected from the same pair of boundary limits. -/
+/-- For every complex-valued Schwartz function $\varphi$ on $\mathbb R$, the tempered distribution
+$u_-$ is defined by $\langle u_-,\varphi\rangle=\lim_{\varepsilon\downarrow0}
+\int_{\mathbb R}\varphi(x)/(x-i\varepsilon)\,dx$. -/
 @[expose] public def uMinus : TemperedDistribution ℝ ℂ :=
   Classical.choose
     (Classical.choose_spec exists_temperedDistribution_tendsto_inv_add_mul_I.2)
