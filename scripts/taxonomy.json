@@ -30154,6 +30154,7 @@
   "WantedExt/SetTheory/SupercompactWanted": {"to": "SetTheory/large-cardinals", "title": "Supercompactness"},
   "WantedExt/SetTheory/ZFCWanted": {"to": "SetTheory/axiomatic-set-theory", "title": "Zermelo–Fraenkel axioms"},
   "WantedExt/StatisticalMechanics/CanonicalEnergyHistogramWanted": {"to": "StatisticalMechanics/spin-models", "title": "Canonical probabilities from an energy histogram"},
+  "WantedExt/StatisticalMechanics/CurieWeissWanted": {"to": "StatisticalMechanics/renormalization-group-and-mean-field", "title": "Curie–Weiss mean-field ferromagnet (worked capstone)"},
   "WantedExt/StatisticalMechanics/FeynmanKacChordCurrentsWanted": {"to": "StatisticalMechanics/nonequilibrium-fluctuation-relations", "title": "Current fluctuation theorems"},
   "WantedExt/Statistics/OptimalCircleEmbeddingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/TheoryOfComputation/BusyBeaverWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
