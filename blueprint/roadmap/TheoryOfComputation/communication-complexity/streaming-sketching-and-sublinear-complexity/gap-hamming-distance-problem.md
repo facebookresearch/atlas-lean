@@ -12,14 +12,12 @@ $$
 
 A two-party public-coin randomized protocol computes a promise problem $f : \mathcal{D} \to \{0,1\}$ with error at most $\varepsilon \in [0, 1/2)$ if its error probability is at most $\varepsilon$ on every $(x, y) \in \mathcal{D}$ (its behavior outside $\mathcal{D}$ is unconstrained); $R_\varepsilon(f)$ denotes the minimum worst-case cost of such a protocol.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
 - [Randomized communication complexity](../randomized-communication-protocols/rand-complexity.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
 - [Randomized communication complexity](../randomized-communication-protocols/rand-complexity.md)
