@@ -48,13 +48,15 @@ Attribution: Zhi-Wei Sun (2012).
 @[expose] public section
 open Nat Int Finset
 namespace OpenConjectures.NumberTheory.OeisA185150
-/-- Count qualifying odd primes in the open square interval using their Jacobi symbols. -/
+/-- The number of odd primes p with n^2 < p < (n + 1)^2 and Jacobi symbol (n/p) = 1, which at an odd
+prime p is the Legendre symbol (OEIS A185150's a(n)). -/
 def a (n : ℕ) : ℕ :=
   (Finset.Ioo (n ^ 2) ((n + 1) ^ 2)).filter (fun p : ℕ =>
     p.Prime ∧
     p ≠ 2 ∧
     jacobiSym (n : ℤ) p = 1
   ) |>.card
-/-- Each positive square interval has an odd prime with the specified residue symbol. -/
+/-- Zhi-Wei Sun's conjecture (OEIS A185150, 2012): for every n > 0 there is an odd prime p with n^2
+< p < (n + 1)^2 and Legendre symbol (n/p) = 1. -/
 def quadraticResiduePrimeBetweenSquares : Prop := ∀ (n : ℕ), 0 < n → 0 < a n
 end OpenConjectures.NumberTheory.OeisA185150

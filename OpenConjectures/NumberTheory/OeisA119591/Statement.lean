@@ -45,13 +45,15 @@ Attribution: Eric Chen (2015); sequence: Pierre CAMI.
 @[expose] public section
 open Nat Set
 namespace OpenConjectures.NumberTheory.OeisA119591
-/-- Least positive exponent yielding a prime; zero for inputs below two or no witness. -/
+/-- For n ≥ 2, the least k > 0 with 2 n^k − 1 prime (OEIS A119591's a(n)); 0 when n < 2 or when
+there is no such k. -/
 noncomputable def leastPrimeExponent (n : ℕ) : ℕ :=
   if _h : n ≥ 2 then
     let S : Set ℕ := {k : ℕ | 0 < k ∧ Nat.Prime (2 * n ^ k - 1)}
     sInf S
   else
     0
-/-- Each base at least two has a positive exponent making twice its power minus one prime. -/
+/-- Eric Chen's conjecture (OEIS A119591, 2015): for every n ≥ 2 some k > 0 makes 2 n^k − 1
+prime. -/
 def powerPrimeExists : Prop := ∀ n : ℕ, n ≥ 2 → ∃ k : ℕ, 0 < k ∧ Nat.Prime (2 * n ^ k - 1)
 end OpenConjectures.NumberTheory.OeisA119591

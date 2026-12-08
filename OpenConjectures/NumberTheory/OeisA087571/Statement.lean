@@ -53,12 +53,14 @@ def ofDigitsMsf (D : List ℕ) : ℕ :=
 /-- Concatenate n,n-1,...,n-k; the source uses this only for k<n. -/
 def concatNum (n : ℕ) (k : ℕ) : ℕ :=
   ofDigitsMsf (getAllDigitsMsf ((List.range (k + 1)).map fun i => n - i))
-/-- Search descending decimal concatenations by length, returning zero if none is prime. -/
+/-- The least prime among the decimal concatenations of n, n − 1, …, n − k for k < n (OEIS A087571's
+a(n)), or 0 if none of them is prime. -/
 def a (n : ℕ) : ℕ :=
   match ((List.range n).map (concatNum n)).find? Nat.Prime with
   | some p => p
   | none => 0
-/-- Composite inputs with a nonzero prime concatenation occur beyond every bound. -/
+/-- Murthy's conjecture (OEIS A087571): for every M there is a composite n > M with a n ≠ 0, that
+is, some concatenation n, n − 1, …, n − k with k < n is prime. -/
 def compositeConcatenationsUnbounded : Prop :=
   ∀ (M : ℕ), ∃ n > M, 1 < n ∧ ¬ n.Prime ∧ a n ≠ 0
 end OpenConjectures.NumberTheory.OeisA087571

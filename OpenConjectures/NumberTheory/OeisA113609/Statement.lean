@@ -47,7 +47,8 @@ instance instDecidableIsPrimePowerOrOne (n : ℕ) : Decidable (IsPrimePowerOrOne
   simp only [IsPrimePowerOrOne]
   exact instDecidableOr
 
-/-- A further two-apart pair of nonprime prime powers occurs at or beyond one million. -/
+/-- Zumkeller's conjecture (OEIS A113609), in the form "there are more (but not < 10^6)": some q ≥
+10^6 has q and q + 2 both prime powers and neither of them prime. -/
 def furtherCompositePrimePowerPair : Prop :=
   ∃ q ≥ 1000000,
     IsPrimePowerOrOne q ∧ IsPrimePowerOrOne (q + 2) ∧

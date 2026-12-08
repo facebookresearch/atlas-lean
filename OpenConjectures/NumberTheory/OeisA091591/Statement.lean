@@ -42,11 +42,12 @@ Attribution: Hugo Pfoertner (2004); implication to Legendre: T. D. Noe (2007).
 
 @[expose] public section
 namespace OpenConjectures.NumberTheory.OeisA091591
-/-- Count twin-prime pairs that lie entirely inside the open square interval. -/
+/-- The number of twin-prime pairs (p, p + 2) with n^2 < p and p + 2 < (n + 1)^2. -/
 def a (n : ℕ) : ℕ :=
   (((Finset.Ioo (n ^ 2) ((n + 1) ^ 2)).filter
     fun p => p.Prime ∧ (p + 2).Prime ∧ p + 2 < (n + 1) ^ 2)).card
-/-- Every square interval of index greater than 122 contains a complete twin-prime pair. -/
+/-- The conjecture of OEIS A091591: for every n > 122 there are twin primes p, p + 2 with n^2 < p
+and p + 2 < (n + 1)^2. -/
 def twinPrimesBetweenSquares : Prop :=
   ∀ n : ℕ, n > 122 → a n > 0
 end OpenConjectures.NumberTheory.OeisA091591

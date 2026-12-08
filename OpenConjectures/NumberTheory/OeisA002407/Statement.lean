@@ -44,7 +44,8 @@ namespace OpenConjectures.NumberTheory.OeisA002407
 /-- Membership in the Cuban primes: a prime difference of consecutive positive cubes. -/
 def IsCubanPrime (p : ℕ) : Prop :=
   p.Prime ∧ ∃ k > 0, p + k ^ 3 = (k + 1) ^ 3
-/-- Infinitely many primes occur as differences of adjacent positive cubes. -/
+/-- The conjecture that there are infinitely many Cuban primes, primes p with p + k^3 = (k + 1)^3
+for some k > 0 (OEIS A002407: "This sequence is believed to be infinite."). -/
 def cubanPrimesInfinite : Prop :=
   {p : ℕ | IsCubanPrime p}.Infinite
 end OpenConjectures.NumberTheory.OeisA002407

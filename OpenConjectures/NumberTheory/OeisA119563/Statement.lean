@@ -43,8 +43,10 @@ Attribution: Cino Hilliard (2006).
 @[expose] public section
 open Nat
 namespace OpenConjectures.NumberTheory.OeisA119563
-/-- The adjusted sum of the corresponding Fermat and Mersenne expressions. -/
+/-- 2^(2^n) + 2^n − 1, the Fermat number 2^(2^n) + 1 plus the Mersenne number 2^n − 1, minus one
+(OEIS A119563). -/
 def a (n : ℕ) : ℕ := 2 ^ (2 ^ n) + 2 ^ n - 1
-/-- Infinitely many terms of the adjusted Fermat–Mersenne sum are prime. -/
+/-- The affirmative answer to the question of OEIS A119563 "Are there infinitely many primes in this
+sequence?": 2^(2^n) + 2^n − 1 is prime for infinitely many n. -/
 def fermatMersennePrimesInfinite : Prop := {n : ℕ | Nat.Prime (a n)}.Infinite
 end OpenConjectures.NumberTheory.OeisA119563

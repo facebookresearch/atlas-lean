@@ -41,12 +41,14 @@ Attribution: Jonathan Vos Post (2006).
 
 @[expose] public section
 namespace OpenConjectures.NumberTheory.OeisA114137
-/-- The gap to the least larger odd semiprime; repeated prime factors are allowed. -/
+/-- The least odd semiprime greater than 2^n, minus 2^n (OEIS A114137's a(n)); a semiprime p q may
+have p = q. -/
 noncomputable def a (n : ℕ) : ℕ :=
   let m := 2 ^ n
   let s : Set ℕ := { s | s > m ∧ s.IsSemiprime ∧ Odd s }
   sInf s - m
-/-- The least odd-semiprime gap above a power of two equals one at infinitely many indices. -/
+/-- The affirmative answer to the question of OEIS A114137 "does 1 occur infinitely often?": a n = 1
+for infinitely many n, that is, 2^n + 1 is an odd semiprime for infinitely many n. -/
 def unitGapsInfinite : Prop :=
   Set.Infinite {n : ℕ | a n = 1}
 end OpenConjectures.NumberTheory.OeisA114137
