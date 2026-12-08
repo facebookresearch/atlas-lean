@@ -30,7 +30,7 @@ None beyond the definitions on this page.
 The source's proof (Appendix C.5):
 
 - (1 ⇒ 2): more regret aversion makes $v_2$ ordinally follow $v_1$, so $v_2 = \alpha v_1 + \beta$. Then $\beta = 0$ because coordinates sum to $0$, and $\alpha > 0$ by singleton nontriviality.
-- Given a menu $A$, the source (Appendix C.5, p. 303) picks $p, q$ with $\{p\} \succ_1 \{q\}$ and uses independence and continuity to find $\lambda \in (0, 1)$ and $\bar p$ with $\lambda A + (1 - \lambda)\{\hat p\} \sim_1 \{\bar p\}$, then compares the two value functions to get $V_2(A) \ge \alpha V_1(A)$ and $r_2 \le \alpha r_1$.
+- Given a menu $A$, the source (Appendix C.5, p. 303) picks $p, q$ with $\{p\} \succ_1 \{q\}$ and $\hat p = \tfrac12 p + \tfrac12 q$, and uses independence and continuity to find $\lambda \in (0, 1)$ and $\bar p$ with $\lambda A + (1 - \lambda)\{\hat p\} \sim_1 \{\bar p\}$, then compares the two value functions to get $V_2(A) \ge \alpha V_1(A)$ and $r_2 \le \alpha r_1$.
 - (2 $\Rightarrow$ 1) follows directly from the representation.
 
 ## Sources

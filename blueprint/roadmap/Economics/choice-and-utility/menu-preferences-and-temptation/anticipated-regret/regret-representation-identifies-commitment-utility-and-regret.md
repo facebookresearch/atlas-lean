@@ -23,8 +23,6 @@ None beyond the definitions on this page.
 ## Proof depends on
 
 - [Every regret representation is an additive expected-utility representation](regret-representation-is-additive-eu.md)
-- [Support functions of menus](support-functions-of-menus.md)
-- [Ordinally equivalent affine functionals are positive affine transforms](ordinally-equivalent-affine-functionals.md)
 
 The source's proof (Section 3.2, Theorem 3, footnotes 9–10) appeals to the mixture space theorem to conclude that two regret representations of the same preference are positive affine transforms of one another, $V' = \alpha V + \beta$ with $\alpha > 0$, evaluates at the uniform lottery to get $\beta = 0$, and reads off $v' = \alpha v$ on singletons and $r' = \alpha r$ from $V(A) = \max_{p \in A} v(p) - r(A)$.
 
