@@ -33,23 +33,29 @@ abbrev State := Option ℕ
 
 instance : MeasurableSpace State := ⊤
 
-/-- Event rates on the current `k` lines. Neutral channels with `i < j` index unordered
-pairs; diagonal selective channels index branching lines; mutation channels index pruning
-and killing marks. These are diffusion parameters, rather than finite Moran channel rates. -/
+/-- Event rates on the current `k` lines: `1` for each neutral channel `i j` with `i < j` (one for
+each unordered pair of lines), `σ` for each diagonal selective channel `i i` (a branching of line
+`i`), `ϑ * ν a` for each mutation channel at a line with type `a` (the pruning and killing marks),
+and `0` for every other neutral or selective channel. These are diffusion parameters, rather than
+finite Moran channel rates. -/
 noncomputable def ancestralChannelRate (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (k : ℕ) :
     Channel k → ℝ≥0
   | .neutral i j => if i < j then 1 else 0
   | .selective i j => if i = j then σ else 0
   | .mutation _ a => ϑ * ν a
 
-/-- The line count after an ancestral event. A type-`0` mark kills the whole process;
-a type-`1` mark removes one line. Line indices are renewed after each event. -/
+/-- The line count after an ancestral event on `k` lines: `k - 1` after a neutral channel (a
+coalescence), `k + 1` after a selective channel (a branching), `k - 1` after a type-`1` mutation
+mark (a pruning), and the cemetery state `Δ` after a type-`0` mutation mark, which kills the whole
+process. Line indices are renewed after each event. -/
 def ancestralTarget (k : ℕ) : Channel k → State
   | .neutral _ _ => some (k - 1)
   | .selective _ _ => some (k + 1)
   | .mutation _ a => if a = 0 then none else some (k - 1)
 
-/-- Off-diagonal jump rates, with no exits from the cemetery state and no self-jumps. -/
+/-- The jump rate from `x` to `y`: `0` when `y = x` or `x` is the cemetery state `Δ`, and, for
+`x = some k` and `y ≠ x`, the sum of `ancestralChannelRate σ ϑ ν k e` over the channels `e` on `k`
+lines with `ancestralTarget k e = y`. -/
 noncomputable def jumpRate (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (x y : State) : ℝ≥0 := by
   classical
   exact if x = y then 0 else
@@ -62,9 +68,13 @@ noncomputable def jumpRate (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (x y : Sta
 noncomputable def totalRate (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (k : ℕ) : ℝ≥0 :=
   ∑ e : Channel k, ancestralChannelRate σ ϑ ν k e
 
-/-- Joint law of a holding duration and the next count: an exponential clock independent
-of a rate-weighted event target. At zero exit rate, rate-one clocks with self-loops represent
-an absorbing path; their clock rate is not an exit rate. -/
+/-- Joint law of a holding duration and the next count: an exponential clock independent of the
+event target. From `some k` with `totalRate σ ϑ ν k ≠ 0`, the clock has rate `totalRate σ ϑ ν k` and
+the target is `ancestralTarget k e` with probability
+`ancestralChannelRate σ ϑ ν k e / totalRate σ ϑ ν k` for each channel `e`. From the cemetery state
+`Δ`, or from `some k` with `totalRate σ ϑ ν k = 0`, the clock has rate `1` and the target is the
+current state: these self-loops represent an absorbing path, and their clock rate is not an exit
+rate. -/
 noncomputable def stepLaw (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) :
     State → Measure (ℝ × State)
   | none => (expMeasure 1).prod (Measure.dirac none)
