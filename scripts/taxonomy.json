@@ -2361,6 +2361,7 @@
   "WantedExt/GraphTheory/TriangleFreeSchurTripleErdosProblem895Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Independent Schur triples"},
   "WantedExt/GraphTheory/TriangleRamseyFreeIndependenceErdosProblem925Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Multicolour Ramsey numbers"},
   "WantedExt/GraphTheory/UncountableChromaticOddCyclesErdosProblem594Wanted": {"to": "GraphTheory/graph-coloring", "title": "Graphs of uncountable chromatic number"},
+  "WantedExt/GraphTheory/UndirectedConfigurationModelWanted": {"to": "GraphTheory/social-networks", "title": "Complex network structure, robustness, and cascades", "folder": "complex-network-structure-and-cascades"},
   "WantedExt/GraphTheory/UnitDistanceDimensionFourEdgesErdosProblem1007Wanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Dimension of graphs"},
   "WantedExt/GraphTheory/VertexTransitiveAdjacencyEigenvalueKourovka15Problem89Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Infinite vertex-transitive graphs"},
   "WantedExt/GraphTheory/WeightedCactusWanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cactus Representations and Sparse Connectivity Certificates", "folder": "cactus-representation-and-sparse-certificates"},
