@@ -15,7 +15,7 @@ Core geometry of algebraic stacks: representable diagonals, 2-fiber products, sm
 - [Properties of morphisms of algebraic stacks smooth-local on source and target](properties-of-morphisms-smooth-local-on-source-and-target.md)
 - [Strong Rim–Schlessinger condition for algebraic stacks](rim-schlessinger-condition-for-algebraic-stacks.md)
 - [Artin's criterion for algebraicity of stacks](artins-criterion-for-algebraicity-of-stacks.md)
-- [Classifying stack Bμₙ: diagonal, inertia, and the Deligne–Mumford versus Artin dichotomy](classifying-stack-b-mu-n.md)
+- [Classifying stack Bμₙ: algebraicity, and a non-étale point in characteristic p](classifying-stack-b-mu-n.md)
 
 ## Sources
 
