@@ -331,6 +331,7 @@
 "Affine.Triangle.dist_touchpoint_eq_semiperimeter_sub": "2f7ea3b3fb8f8203",
 "Affine.Triangle.exists_mem_cevians_of_weights": "c10dfc47ed05dd69",
 "Affine.Triangle.incenter_eq_midpoint_mixtilinear_touchpoints": "966efa18ccd2234a",
+"Affine.Triangle.incircle_tangent_lengths": "09d4c6dc0834feb8",
 "Affine.Triangle.orthicTriangle": "c49a59bf6e43306d",
 "Affine.Triangle.orthicTriangle_points": "3ce0cb3d09b57d6a",
 "Affine.Triangle.orthocenter_eq_orthicTriangle_incenter": "9f6da20338ff70b4",
