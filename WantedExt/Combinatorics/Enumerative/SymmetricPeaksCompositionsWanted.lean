@@ -8,13 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Probability.Distributions.Geometric
 public import Mathlib.RingTheory.MvPolynomial.Basic
-public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositions
 public import MathlibExt.Combinatorics.Enumerative.SymmetricPeakHeightBivariateGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.SymmetricPeakHeightClosedForm
@@ -24,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.SymmetricValleyDepthGeneratin
 public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsSymmetricPeakCompositionsTrivariateGenFun
 public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsIntegralSymmetricPeakValleyGeometric
 public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsSymmetricValleyDepthSumCompositionsLength
+public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsSymmetricValleyCompositionsTrivariateGenFun
 
 /-!
 # Heights of symmetric peaks and depths of symmetric valleys over compositions
@@ -44,9 +41,11 @@ The paper's geometric variables take values in `{1, 2, …}`; Mathlib's
 `ProbabilityTheory.geometricMeasure` lives on `{0, 1, …}`. The shift does not change any
 of the four statistics.
 
-The trivariate generating function of Theorem 3 is stated coefficientwise as a
-multivariate power series; it uses the corrected reading recorded in its docstring
-and audit row.
+The trivariate generating function of Theorem 3 is proved in
+`MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositionsSymmetricValleyCompositionsTrivariateGenFun`;
+it uses the corrected reading recorded in its docstring and audit row. This module
+re-exports it, together with any definitions that moved with it, from that module along
+with its other imports.
 
 The univariate generating function of `hsp(n)` in Lemma 1, (5) is proved in
 `MathlibExt.Combinatorics.Enumerative.SymmetricPeakHeightGeneratingFunction`, and the bivariate
@@ -67,48 +66,3 @@ Not stated (see the source audit table): the bivariate part of Lemma 2 (false as
 extracted), Theorem 2(b) (false as extracted) and the variances of Theorem 6 (false as printed in
 the journal).
 -/
-
-open MeasureTheory ProbabilityTheory PowerSeries
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-
-/-- **Trivariate generating function for symmetric valleys in compositions.** For a composition
-$c$ write $\ell(c)$ for its number of parts, $\mathrm{sv}(c)$ for the number of symmetric
-valleys and $\mathrm{dsv}(c)$ for the symmetric valley depth sum of its sequence of parts. In
-the ring $\mathbb{Z}[y, p, d][[x]]$ of formal power series in $x$ whose coefficients are
-polynomials in $y, p, d$ with integer coefficients,
-$$
-\sum_{n \ge 0} \sum_{c \models n} x^n y^{\ell(c)} p^{\mathrm{sv}(c)} d^{\mathrm{dsv}(c)} =
-\frac{1}{1 - \sum_{a \ge 1} \frac{x^a y}{1 - y^2 x^{a+1}
-\sum_{b=1}^{a-1} (p d^{a-b} - 1) x^{b-1}}},
-$$
-where $c \models n$ ranges over the compositions of $n$. Precisely: for every $n \ge 0$ the
-coefficients of $x^n$ on the two sides agree when the sum over $a$ is restricted to
-$1 \le a \le n$ (the terms with $a > n$ do not contribute to them). The inner sum equals
-$p(x^{a-1} - d^{a-1})/(x/d - 1) - (x^{a-1} - 1)/(x - 1)$.
-
-Corrected reading: the paper prints $(p x^{a-1} - d^{a-1})/(x/d - 1)$, with $p$ on the first
-term only; that is false (at $n = 3$ it gives the composition $111$ a symmetric valley of depth
-$0$). The corrected term $p(x^{a-1} - d^{a-1})/(x/d - 1)$ is the penultimate line of the
-paper's proof, $x^a y^2 p d^a ((x/d)^a - x/d)/(x/d - 1)$, and agrees with the paper's
-specialization $d = 1$, $(x^{a-1} - 1)(p - 1)/(x - 1)$.
-
-Source: Walaa Asakly and Noor Kezil, *The Heights of Symmetric Peaks and the Depths of
-Symmetric Valleys over Compositions of an Integer*, INTEGERS 26 (2026), Article A65, Theorem 3 (`integers-2026-A65-thm-3`). -/
-public theorem_wanted symmetricValley_compositions_trivariate_genFun (n : ℕ) :
-    PowerSeries.coeff n (PowerSeries.mk fun m => ∑ c : Composition m,
-        MvPolynomial.X (0 : Fin 3) ^ c.length * MvPolynomial.X 1 ^ symmetricValleyCount c.blocks *
-          MvPolynomial.X 2 ^ symmetricValleyDepthSum c.blocks :
-        PowerSeries (MvPolynomial (Fin 3) ℤ)) =
-      PowerSeries.coeff n (PowerSeries.invOfUnit (1 - ∑ a ∈ Finset.Icc 1 n,
-        X ^ a * PowerSeries.C (MvPolynomial.X 0) *
-          PowerSeries.invOfUnit (1 - PowerSeries.C (MvPolynomial.X 0 ^ 2) * X ^ (a + 1) *
-            ∑ b ∈ Finset.Ico 1 a,
-              PowerSeries.C (MvPolynomial.X 1 * MvPolynomial.X 2 ^ (a - b) - 1) * X ^ (b - 1)) 1) 1)
-
-end
-
-end MetaMathlibExt
