@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/complex-taylor-coefficient.md"}], "id": "af_7c62998ab9e32d222bd84ef4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.PlanarHopfNormalFormWanted.complexTaylorCoefficient"}}]}
