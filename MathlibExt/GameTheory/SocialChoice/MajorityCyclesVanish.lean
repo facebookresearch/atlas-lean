@@ -34,7 +34,7 @@ the population: if `p_xy ≠ p_yx` for some pair, then `c_n → 0`.
 * `StrictWeakOrder C`: the strict weak orders on a type `C`, as `Bool`-valued relations.
 * `prefProb p x y`: the probability `p_xy`.
 * `prefCount v x y`: the number `N_xy` of orders of the profile `v` ranking `x` above `y`.
-* `IsMajorityCycle v`: the strict majority relation of the profile `v` is a cycle.
+* `HasMajorityCycle v`: the strict majority relation of the profile `v` is a cycle.
 * `cycleProb p n`: the probability `c_n` of a majority cycle among `n` independent draws.
 
 ## Main results
@@ -133,19 +133,19 @@ is the number of orders of `v` ranking `x` strictly above `y`.
 Source: I. Tsetlin, M. Regenwetter and B. Grofman, "The impartial culture maximizes the
 probability of majority cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the
 published version on B. Grofman's UC Irvine page), Section 3, the definition of `P_c(p)`. -/
-def IsMajorityCycle {n : ℕ} (v : Fin n → StrictWeakOrder (Fin 3)) : Prop :=
+def HasMajorityCycle {n : ℕ} (v : Fin n → StrictWeakOrder (Fin 3)) : Prop :=
   (prefCount v 1 0 < prefCount v 0 1 ∧ prefCount v 2 1 < prefCount v 1 2 ∧
       prefCount v 0 2 < prefCount v 2 0) ∨
     (prefCount v 0 1 < prefCount v 1 0 ∧ prefCount v 1 2 < prefCount v 2 1 ∧
       prefCount v 2 0 < prefCount v 0 2)
 
-instance {n : ℕ} : DecidablePred (IsMajorityCycle (n := n)) :=
+instance {n : ℕ} : DecidablePred (HasMajorityCycle (n := n)) :=
   fun _ => inferInstanceAs (Decidable (_ ∨ _))
 
 /-- **Probability of a majority cycle.** Let `p` be a probability distribution on the strict weak
 orders over `C = {a, b, c}` (`Fin 3`), given by its values `p B`. For `n` orders drawn
 independently from `p`, `c_n = cycleProb p n` is the probability that their strict majority
-relation is a cycle (`IsMajorityCycle`): the sum of the product weights `∏_k p (v k)` over the
+relation is a cycle (`HasMajorityCycle`): the sum of the product weights `∏_k p (v k)` over the
 profiles `v : Fin n → StrictWeakOrder (Fin 3)` whose majority relation is a cycle.
 
 Source: I. Tsetlin, M. Regenwetter and B. Grofman, "The impartial culture maximizes the
@@ -153,7 +153,7 @@ probability of majority cycles", Soc. Choice Welf. 21 (2003) 387–398 (the vers
 published version on B. Grofman's UC Irvine page), Section 3, the probability whose limit is
 `P_c(p)`. -/
 noncomputable def cycleProb (p : StrictWeakOrder (Fin 3) → ℝ) (n : ℕ) : ℝ :=
-  ∑ v : Fin n → StrictWeakOrder (Fin 3), if IsMajorityCycle v then ∏ k, p (v k) else 0
+  ∑ v : Fin n → StrictWeakOrder (Fin 3), if HasMajorityCycle v then ∏ k, p (v k) else 0
 
 /-! ### Chebyshev's inequality for independent draws -/
 

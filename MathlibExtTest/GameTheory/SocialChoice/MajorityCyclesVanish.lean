@@ -37,11 +37,11 @@ private def cab : StrictWeakOrder (Fin 3) := linear ![1, 2, 0] (by decide)
 example : ¬ IsStrictWeakOrder (Fin 3) fun x y => decide (x = 0 ∧ y = 1) = true := by decide
 
 -- Condorcet's profile `abc`, `bca`, `cab` has the majority cycle `a > b > c > a`.
-example : IsMajorityCycle ![abc, bca, cab] := by decide
+example : HasMajorityCycle ![abc, bca, cab] := by decide
 
 -- One voter never forms a majority cycle, so `c_1 = 0` for every distribution.
 example (p : StrictWeakOrder (Fin 3) → ℝ) : cycleProb p 1 = 0 := by
-  have h : ∀ v : Fin 1 → StrictWeakOrder (Fin 3), ¬ IsMajorityCycle v := by decide
+  have h : ∀ v : Fin 1 → StrictWeakOrder (Fin 3), ¬ HasMajorityCycle v := by decide
   exact Finset.sum_eq_zero fun v _ => by simp [h v]
 
 /-! The point mass on `a > b > c`: its weak majority relation is the transitive order
