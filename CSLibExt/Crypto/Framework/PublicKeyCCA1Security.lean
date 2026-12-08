@@ -40,7 +40,8 @@ def cca1Rounds (length cap : ℕ) (next : CCA1Input → Bool × List Bool)
               input.2.2.2 ++ [(request.2, bits)]) fuel
       else .pure input
 
-/-- A uniform, two-stage adversary with a polynomial random tape and query budgets.
+/-- A two-stage adversary specified by four fixed transcript-processing functions, with a
+polynomial random tape and query budgets.
 The challenge messages have the fixed length `length.eval n`; `getD` pads short outputs
 with false and ignores bits past that length. Both stages retain the public key,
 random tape, and complete transcript, and the second stage receives the challenge. -/
@@ -83,10 +84,6 @@ polynomially many queries in each stage. Oracle answers have polynomial length b
 messages do. The security parameter is unary. This is the standard transcript model
 of a PPT oracle algorithm; it restricts local computation as well as query counts.
 It does not substitute `PolyQueryBounded` or an arbitrary admissibility predicate for PPT.
-
-Non-adaptive CCA restricts the second stage to no decryption queries. Batch CCA uses
-several challenge pairs with a common bit and excludes every challenge ciphertext;
-those are distinct experiments from the single-challenge definition specified here.
 
 Sources: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6,
 2023, chosen-ciphertext security of public-key encryption; J. Katz and Y. Lindell,

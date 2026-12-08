@@ -34,4 +34,15 @@ example (input : CCA1Input) :
 example (next : CCA1Input → Bool × List Bool) (input : CCA1Input) :
     cca1Rounds 1 5 next input 0 = .pure input := rfl
 
+/-- The second stage starts from the first stage's state: the query made before the challenge,
+with its answer, is in the transcript that the final guess reads. -/
+example (pk : List Bool) (coins : Fin ((Polynomial.C 1 : Polynomial ℕ).eval 0) → Bool)
+    (challenge : List Bool) :
+    let A := cca1Adversary 0 (Polynomial.C 1) (fun _ => (true, [true])) (fun _ => ([], []))
+      (fun _ => (false, [])) (fun s => decide (s.2.2.2.2 = [([true], [false])])) 0
+    OracleComp.run (fun _ => none)
+      ((OracleComp.run (fun _ => none) (A.run pk coins)).2 challenge) = true := by
+  simp [cca1Adversary, cca1Rounds]
+  rfl
+
 end Cslib.Crypto.Framework.PublicKeyCCA1SecurityTests
