@@ -37,7 +37,7 @@ namespace MathlibExt.GroupTheory.NormalCoveringSymmetricKourovka18Problem23Wante
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.23 (D.
 Bubboloni, C. E. Praeger, P. Spiga). UnsolvedMath record UM-00701452 (`KOU-18.23`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The conjectured value is `(n/2)(1 - 1/p₁)` (`r = 1`, `α₁ = 1`), `(n/2)(1 - 1/p₁) + 1` (`r = 1`, `α₁
 ≥ 2`), `(n/2)(1 - 1/p₁)(1 - 1/p₂) + 1` (`r = 2`, `α₁ + α₂ = 2`) and `(n/2)(1 - 1/p₁)(1 - 1/p₂) + 2`

@@ -29,7 +29,7 @@ From `WantedExt/GroupTheory/PermutedProductsCountKourovka18Problem50Wanted.lean`
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.50 (S. Kohl). UnsolvedMath record
-UM-00701479 (`KOU-18.50`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701479 (`KOU-18.50`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The product `g_{σ(1)} ⋯ g_{σ(n)}` is the product of `List.ofFn (g ∘ σ)`; groups are taken in `Type`.
 The resolution is an AI-generated solution confirmed by S. Kohl, with an independent account by van

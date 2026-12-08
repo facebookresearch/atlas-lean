@@ -24,7 +24,7 @@ We give a counterexample using affine transformations of the plane over the fiel
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.56 (V. N. Knyagina, V. S. Monakhov).
-UnsolvedMath record UM-00701358 (`KOU-17.56`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701358 (`KOU-17.56`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A minimal non-nilpotent subgroup is a non-nilpotent subgroup all of whose proper subgroups are
 nilpotent. `HM` is the pointwise set product, `H_G` is `H.normalCore`, and `H/H_G` is the quotient
