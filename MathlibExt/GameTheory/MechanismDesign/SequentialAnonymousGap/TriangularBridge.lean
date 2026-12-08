@@ -39,7 +39,8 @@ noncomputable def triParam {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) 
     SingleItemPricing.TriParam :=
   ⟨v, v * q / (1 - q), hv, div_pos (mul_pos hv hq0) (by linarith)⟩
 
-/-- Upper tail of the capped law at every price, in the library's form. -/
+/-- For c > 0 and v > 0, the capped law accepts the price p with probability 0 if v < p and
+c/(max p 0 + c) otherwise. -/
 theorem acceptProb_cappedLaw_eq {c v : ℝ} (hc : 0 < c) (hv : 0 < v) (p : ℝ) :
     acceptProb (cappedLaw c v) p = if v < p then 0 else c / (max p 0 + c) := by
   split_ifs with h
@@ -65,7 +66,7 @@ theorem triLaw_eq_library {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
     triLaw v q = SingleItemPricing.triLaw (triParam hv hq0 hq1) :=
   cappedLaw_eq_triLaw (triParam hv hq0 hq1)
 
-/-- Atom size of the library parameter: `Pr[b = v] = q`. -/
+/-- For 0 < v and 0 < q < 1, the scale r = vq/(1 − q) of triParam satisfies r/(v + r) = q. -/
 theorem triParam_atom {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
     (triParam hv hq0 hq1).r / ((triParam hv hq0 hq1).v + (triParam hv hq0 hq1).r) = q := by
   simp only [triParam]

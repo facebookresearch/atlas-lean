@@ -79,8 +79,9 @@ lemma gridInstance_params {b δ : ℝ} (hδ : 0 < δ) {n : ℕ} (hn : 1 < b - n 
     rw [div_lt_one (by linarith)]; linarith
   · exact key n b hn a ha
 
-/-- **Lemma 6, finite form.** For every `ε > 0` there is a finite triangular list, feasible for
-constraint (C3.1), with excess revenue at least `∫₁^∞ (1 - e^{-Q}) - ε`. -/
+/-- **Lemma 6 of Jin, Lu, Tang and Xiao, finite form.** For every ε > 0 there is a list l of
+pairs (vᵢ, qᵢ) with vᵢ > 0 and 0 < qᵢ < 1 such that 1 − x⁻² ≤ triProd l x for every x > 1 (their
+constraint (C3.1)) and ∫₁^∞ (1 − e^{−Q}) − ε ≤ excess l. -/
 theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
     ∃ l : List (ℝ × ℝ), (∀ a ∈ l, 0 < a.1 ∧ 0 < a.2 ∧ a.2 < 1) ∧
       (∀ x, 1 < x → 1 - (x ^ 2)⁻¹ ≤ triProd l x) ∧ (∫ t in Ioi 1, integrand t) - ε ≤ excess l := by
@@ -319,8 +320,8 @@ lemma familySeqRevenue_eq (hl : ∀ a ∈ l, 0 < a.1 ∧ 0 < a.2 ∧ a.2 < 1) (h
 
 /-- **Theorem 1, lower bound.** For every `ε > 0` there is a finite family of independent
 regular buyers whose best anonymous revenue over nonnegative prices is `1` (attained at the
-price `1`) and a sequential posted-price mechanism, visiting every buyer once, whose revenue
-formula `seqRevenue` is at least `C* - ε`. -/
+price `1`) and a sequential posted-price mechanism with nonnegative prices, visiting every buyer
+once, whose revenue formula `seqRevenue` is at least `C* - ε`. -/
 theorem exists_regular_family {ε : ℝ} (hε : 0 < ε) :
     ∃ (ι : Type) (_ : Fintype ι) (μ : ι → Measure ℝ) (order : List ι) (price : ι → ℝ),
       (∀ i, IsRegularLaw (μ i)) ∧ order.Nodup ∧ (∀ i, i ∈ order) ∧ (∀ i, 0 ≤ price i) ∧
