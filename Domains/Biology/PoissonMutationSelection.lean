@@ -94,14 +94,14 @@ private lemma norm_fitness (s : ℝ) (hs1 : s < 1) (n : ℕ) :
   rw [fitness_eq, norm_pow, Real.norm_eq_abs, abs_of_nonneg h1s]
 
 /-- In an infinite, strictly asexual haploid population with discrete, non-overlapping
-generations, multiplicative fitness `(1 - s)^k`, and independent Poisson mutation of
-mean `U > 0` after selection, the Poisson law of mean `U / s` is an equilibrium.
+generations, multiplicative fitness `(1 - s)^k` with `0 < s < 1`, and independent Poisson
+mutation of mean `U > 0` after selection, the Poisson law of mean `U / s` is an equilibrium.
 The census is after mutation and before selection. Selection is normalized, mean fitness
 is `exp (-U)` independently of `s`, and mutation-free frequency is `exp (-(U / s))`.
 
 The natural-count census law is connected to `poissonProbMeasure` by pushforward along
-`Nat.cast`. Independent Poisson addition is covered by
-`ProbabilityTheory.iIndepFun.hasLaw_sum_poissonMeasure`; no prerequisite is assumed.
+`Nat.cast`. Selection maps `Po(U / s)` to `Po((1 - s) U / s)`, and the sum with an independent
+`Po(U)` is `Po(U / s)` by `ProbabilityTheory.IndepFun.hasLaw_add_poissonMeasure`.
 
 Sources: T. Johnson, "The approach to mutation–selection balance in an infinite asexual
 population, and the evolution of mutation rates", Proc. R. Soc. Lond. B 266 (1999),
