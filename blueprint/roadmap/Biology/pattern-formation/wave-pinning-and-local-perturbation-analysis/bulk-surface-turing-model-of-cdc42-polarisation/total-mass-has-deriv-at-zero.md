@@ -19,4 +19,4 @@ source's `F = k₂ I - k₋₂ A + k₃ A² I` and
 
 ## Sources
 
-- J. Borgqvist, A. Malik, C. Lundholm, A. Logg, P. Gerlee, and M. Cvijovic, "Cell polarisation in a bulk-surface model can be driven by both classic and non-classic Turing instability", npj Systems Biology and Applications 7, 13 (2021), Results, "The reaction–diffusion model of Cdc42 activation", equations (1)–(2); https://doi.org/10.1038/s41540-021-00173-x.
+- J. Borgqvist, A. Malik, C. Lundholm, A. Logg, P. Gerlee, and M. Cvijovic, "Cell polarisation in a bulk-surface model can be driven by both classic and non-classic Turing instability", npj Systems Biology and Applications 7, 13 (2021), Results, "The reaction–diffusion model of Cdc42 activation", equations (1)–(3) and the mass-conservation computation after (3); https://doi.org/10.1038/s41540-021-00173-x.

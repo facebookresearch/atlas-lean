@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.Cdc42BulkSurface
+public import Domains.Biology.Dynamics.Cdc42BulkSurface
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
@@ -17,7 +17,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 namespace WantedExt.Biology.Cdc42BulkSurfaceWanted
 
-open MeasureTheory
+open MeasureTheory Domains.Biology.Dynamics.Cdc42BulkSurface
 
 /-- **Mass conservation in the bulk-surface Cdc42 model.** Mass conservation for the
 bulk-surface Cdc42 model on the ball `Ω = {‖x‖ < R}` with membrane `Γ = {‖x‖ = R}`,
