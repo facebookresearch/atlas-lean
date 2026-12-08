@@ -22,9 +22,8 @@ namespace WantedExt.Biology.Tkf91DistanceWanted
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
 
-/-- The TKF91 branching parameter. For `0 < lam < μ` and `t ≥ 0`, a mortal
-link has no descendants at time `t` with probability `μ * tkfBeta lam μ t`.
-Source: Thorne, Kishino and Felsenstein (1991), equations (8)–(10). -/
+/-- The TKF91 parameter β(t) = (1 - e^{-(μ - λ) t}) / (μ - λ e^{-(μ - λ) t}),
+written `tkfBeta lam μ t` and defined for all real arguments. -/
 noncomputable def tkfBeta (lam μ t : ℝ) : ℝ :=
   (1 - Real.exp (-(μ - lam) * t)) / (μ - lam * Real.exp (-(μ - lam) * t))
 
@@ -43,7 +42,8 @@ noncomputable def mortalDescendantLaw (lam μ t : ℝ) : Measure ℕ :=
 
 /-- TKF91 length at time `t`, conditional on root length `M`. For
 `0 < lam < μ` and `t ≥ 0`, sum the independent descendants of the `M` mortal
-links and the geometric count descended from the immortal link. This is
+links and an independent geometric count for the immortal link: the number of failures before
+the first success, with success probability `1 - lam * tkfBeta lam μ t`. This is
 birth–death with immigration: rates `lam * (M + 1)` and `μ * M` from state `M`.
 Substitutions and alphabet states do not affect this length law. -/
 noncomputable def lengthTransition (lam μ t : ℝ) (M : ℕ) : Measure ℕ :=
@@ -53,8 +53,8 @@ noncomputable def lengthTransition (lam μ t : ℝ) (M : ℕ) : Measure ℕ :=
       (Measure.pi fun _ : Fin M => mortalDescendantLaw lam μ t))
 
 /-- Joint leaf-length law of a cherry of height `h`. For `0 < lam < μ`
-and `h ≥ 0`, the root has stationary mass `(1 - lam / μ) * (lam / μ)^M`
-and mean `lam / (μ - lam)`. Both branches start from that same root length
+and `h ≥ 0`, the root has stationary mass `(1 - lam / μ) * (lam / μ)^M`. Both branches
+start from that same root length
 and evolve independently conditional on it. The leaf-to-leaf distance is `2 * h`.
 The interval projection totalizes the root parameter outside the stated domain. -/
 noncomputable def cherryLengthLaw (lam μ h : ℝ) : Measure (ℕ × ℕ) :=
@@ -82,8 +82,8 @@ estimator's success probability is also strictly below one. The prior may have
 additional atoms or a nonatomic part. The supremum over all `f : ℕ × ℕ → ℝ`
 is inside the limsup, so the estimator may depend on `lam`. Success is averaged
 over the prior using the conditional law `cherryLengthLaw lam μ h`.
-Since pairwise distance is `2 * h`, this also obstructs exact distance estimation
-as the stationary expected length `lam / (μ - lam)` tends to infinity.
+Since pairwise distance is `2 * h`, this also obstructs exact distance estimation as `lam`
+tends to `μ`.
 The Berry–Esseen prerequisite is
 `MathlibExt.Probability.BerryEsseenWanted.berry_esseen`.
 

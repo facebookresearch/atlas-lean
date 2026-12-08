@@ -1,6 +1,6 @@
 # Impossibility of consistent distance estimation from sequence lengths under TKF91
 
-**Model (TKF91).** Sequences are strings over an alphabet preceded by an *immortal link* $\bullet$. In continuous time each non-immortal site is substituted at rate $\nu$ (new state drawn from $\pi$), deleted at rate $\mu$, and every site including $\bullet$ inserts a new site with state drawn from $\pi$ immediately to its right at rate $\lambda$. The length $|\vec x|$ (number of non-immortal sites) is then a linear birth–death process with immigration: births at rate $\lambda(M+1)$ and deaths at rate $\mu M$ from length $M$. For $\lambda<\mu$ its stationary law is geometric, $\Pi(M)=(1-\lambda/\mu)(\lambda/\mu)^M$, with mean $\lambda/(\mu-\lambda)$. On a rooted tree the root sequence is drawn from stationarity and the process runs independently along branches.
+**Model (TKF91).** Sequences are strings over an alphabet preceded by an *immortal link* $\bullet$. In continuous time each non-immortal site is substituted at rate $\nu$ (new state drawn from $\pi$), deleted at rate $\mu$, and every site including $\bullet$ inserts a new site with state drawn from $\pi$ immediately to its right at rate $\lambda$. The length $|\vec x|$ (number of non-immortal sites) is then a linear birth–death process with immigration: births at rate $\lambda(M+1)$ and deaths at rate $\mu M$ from length $M$. For $\lambda<\mu$ its stationary law is geometric, $\Pi(M)=(1-\lambda/\mu)(\lambda/\mu)^M$. On a rooted tree the root sequence is drawn from stationarity and the process runs independently along branches.
 
 **Theorem.** Let $T^1,T^2$ be two-leaf trees (cherries) with heights $h_1>h_2>0$, and let $\mathcal L_i$ be the joint law of the two leaf sequence lengths $(N_1^{(i)},N_2^{(i)})$ under TKF91 on $T^i$ started from stationarity. For every fixed $\mu\in(0,\infty)$,
 
@@ -17,6 +17,10 @@ Rescale time so that $\mu=1$. Along a branch of length $t$, each of the $M$ init
 Proof prerequisites:
 
 - [Berry–Esseen theorem](../../../../Probability/central-limit-theorems/berry-esseen-theorem/berry-esseen-bound/berry-esseen.md)
+
+## Remarks
+
+The source's claims beyond the statement above. Fan, Legried and Roch (arXiv:2005.11625v1, Section 1, after (1)): "$\bar{L} = \frac{\lambda/\mu}{1-\lambda/\mu}$ is the expected length at stationarity".
 
 ## Sources
 
