@@ -16,7 +16,7 @@ A **RowDiff cycle** is a directed cycle $u_1 \to u_2 \to \cdots \to u_r \to u_1$
 
 ## Depends on
 
-- [De Bruijn multigraph of a string](../de-bruijn-edges.md)
+- [Compacted de Bruijn graph and unitigs](../compacted-de-bruijn-graph-and-unitigs.md)
 
 ## Expansion
 

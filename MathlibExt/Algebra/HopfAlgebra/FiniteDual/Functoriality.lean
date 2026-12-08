@@ -83,18 +83,13 @@ noncomputable def map (f : H →ₐc[k] K) :
     (by
       ext phi
       apply (dualDistribEquiv k H).injective
-      apply LinearMap.ext
-      intro xy
-      induction xy using TensorProduct.inductionOn with
-      | add xy₁ xy₂ hxy₁ hxy₂ =>
-          simpa only [map_add, LinearMap.add_apply] using
-            congrArg₂ (fun a b => a + b) hxy₁ hxy₂
-      | tmul x y =>
-          simp only [AlgHom.comp_apply]
-          simp only [Bialgebra.comulAlgHom, AlgHom.ofLinearMap_apply]
-          rw [dualDistribEquiv_tensor_map_apply,
-            dualDistribEquiv_comul_apply, dualDistribEquiv_comul_apply]
-          simp [BialgHom.toCoalgHom_apply])
+      apply TensorProduct.ext'
+      intro x y
+      simp only [AlgHom.comp_apply]
+      simp only [Bialgebra.comulAlgHom, AlgHom.ofLinearMap_apply]
+      rw [dualDistribEquiv_tensor_map_apply,
+        dualDistribEquiv_comul_apply, dualDistribEquiv_comul_apply]
+      simp [BialgHom.toCoalgHom_apply])
 
 /-- The dual morphism evaluates by precomposition. -/
 @[simp, grind =]
@@ -182,13 +177,8 @@ private noncomputable def evalAlgHom :
     calc
       ((evalLinearEquiv k H x) * (evalLinearEquiv k H y)).ofConv phi =
           dualDistribEquiv k H (Coalgebra.comul phi) (x ⊗ₜ[k] y) := by
-        rw [LinearMap.convMul_apply]
-        generalize Coalgebra.comul (R := k) phi = z
-        induction z using TensorProduct.inductionOn with
-        | add z₁ z₂ hz₁ hz₂ =>
-            simpa only [map_add, LinearMap.add_apply] using
-              congrArg₂ (fun a b => a + b) hz₁ hz₂
-        | tmul a b => simp [evalLinearEquiv_apply_apply]
+        let 𝓡 := Coalgebra.Repr.arbitrary k phi
+        simp [← 𝓡.eq, 𝓡.convMul_apply, evalLinearEquiv_apply_apply]
       _ = phi.ofConv (x * y) := dualDistribEquiv_comul_apply k H phi x y
 
 @[simp]
@@ -200,13 +190,8 @@ private theorem convMul_apply_eq_dualDistribEquiv
     (phi psi : ConvolutionDual k H) (x : H) :
     (phi * psi).ofConv x =
       dualDistribEquiv k H (phi ⊗ₜ[k] psi) (Coalgebra.comul x) := by
-  rw [LinearMap.convMul_apply]
-  generalize Coalgebra.comul (R := k) x = z
-  induction z using TensorProduct.inductionOn with
-  | add z₁ z₂ hz₁ hz₂ =>
-      simpa only [map_add, LinearMap.add_apply] using
-        congrArg₂ (fun a b => a + b) hz₁ hz₂
-  | tmul a b => simp
+  let 𝓡 := Coalgebra.Repr.arbitrary k x
+  simp [← 𝓡.eq, 𝓡.convMul_apply]
 
 private theorem dualDistribEquiv_tensor_eval_apply
     (z : H ⊗[k] H) (phi psi : ConvolutionDual k H) :
@@ -231,22 +216,17 @@ private noncomputable def evalCoalgHom :
   map_comp_comul := by
     ext x
     apply (dualDistribEquiv k (ConvolutionDual k H)).injective
-    apply LinearMap.ext
-    intro phipsi
-    induction phipsi using TensorProduct.inductionOn with
-    | add z₁ z₂ hz₁ hz₂ =>
-        simpa only [map_add, LinearMap.add_apply] using
-          congrArg₂ (fun a b => a + b) hz₁ hz₂
-    | tmul phi psi =>
-        simp only [LinearMap.comp_apply]
-        calc
-          _ = dualDistribEquiv k H (phi ⊗ₜ[k] psi) (Coalgebra.comul x) := by
-            exact dualDistribEquiv_tensor_eval_apply k H (Coalgebra.comul x) phi psi
-          _ = (phi * psi).ofConv x :=
-            (convMul_apply_eq_dualDistribEquiv k H phi psi x).symm
-          _ = _ := (evalAlgHom_apply_apply k H x (phi * psi)).symm.trans
-            (dualDistribEquiv_comul_apply
-              k (ConvolutionDual k H) (evalAlgHom k H x) phi psi).symm
+    apply TensorProduct.ext'
+    intro phi psi
+    simp only [LinearMap.comp_apply]
+    calc
+      _ = dualDistribEquiv k H (phi ⊗ₜ[k] psi) (Coalgebra.comul x) := by
+        exact dualDistribEquiv_tensor_eval_apply k H (Coalgebra.comul x) phi psi
+      _ = (phi * psi).ofConv x :=
+        (convMul_apply_eq_dualDistribEquiv k H phi psi x).symm
+      _ = _ := (evalAlgHom_apply_apply k H x (phi * psi)).symm.trans
+        (dualDistribEquiv_comul_apply
+          k (ConvolutionDual k H) (evalAlgHom k H x) phi psi).symm
 
 /-- Evaluation into the double finite dual as a bialgebra morphism. -/
 private noncomputable def evalBialgHom :

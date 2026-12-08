@@ -114,33 +114,29 @@ theorem b₂_observedLaw (x y : Bool) :
     observedLaw b₂ x y = if x = y then (1 / 2 : ℝ) else 0 := by
   cases x <;> cases y <;> simp [observedLaw, b₂_joint]
 
+/-- Truncated factorization for `do(X = x)` on a network with three Boolean nodes: the joint of
+`b.intervene 1 x` at `(u, x', y)` is `0` unless `x' = x`, and otherwise is the product of the
+factors of nodes `0` and `2`. -/
+private theorem joint_intervene_one (b : BayesNet Bool 3) (x u x' y : Bool) :
+    (b.intervene 1 x).joint ![u, x', y]
+      = if x' = x then (b.cpt 0 (b.paVal 0 ![u, x', y])).weights u
+          * (b.cpt 2 (b.paVal 2 ![u, x', y])).weights y else 0 := by
+  have herase : Finset.univ.erase (1 : Fin 3) = {0, 2} := by decide
+  have h02 : (0 : Fin 3) ∉ ({2} : Finset (Fin 3)) := by decide
+  rw [BayesNet.joint_intervene, herase, Finset.prod_insert h02, Finset.prod_singleton]
+  rfl
+
 theorem b₁_intervene_joint (x u x' y : Bool) :
     (b₁.intervene 1 x).joint ![u, x', y]
       = if x' = x then 1 / 2 * (if x' = y then (1 : ℝ) else 0) else 0 := by
-  rw [BayesNet.joint_intervene]
-  have hidx : (![u, x', y] : Fin 3 → Bool) 1 = x' := by simp
-  rw [hidx]
-  by_cases h : x' = x
-  · rw [ite_eq_left h, ite_eq_left h]
-    have herase : Finset.univ.erase (1 : Fin 3) = {0, 2} := by decide
-    have h01 : (0 : Fin 3) ∉ ({2} : Finset (Fin 3)) := by decide
-    rw [herase, Finset.prod_insert h01, Finset.prod_singleton]
-    simp [b₁, BayesNet.paVal, fairCoin_weights, Finsupp.single_apply]
-  · rw [ite_eq_right h, ite_eq_right h]
+  rw [joint_intervene_one]
+  simp [b₁, BayesNet.paVal, fairCoin_weights, Finsupp.single_apply]
 
 theorem b₂_intervene_joint (x u x' y : Bool) :
     (b₂.intervene 1 x).joint ![u, x', y]
       = if x' = x then 1 / 2 * (if u = y then (1 : ℝ) else 0) else 0 := by
-  rw [BayesNet.joint_intervene]
-  have hidx : (![u, x', y] : Fin 3 → Bool) 1 = x' := by simp
-  rw [hidx]
-  by_cases h : x' = x
-  · rw [ite_eq_left h, ite_eq_left h]
-    have herase : Finset.univ.erase (1 : Fin 3) = {0, 2} := by decide
-    have h01 : (0 : Fin 3) ∉ ({2} : Finset (Fin 3)) := by decide
-    rw [herase, Finset.prod_insert h01, Finset.prod_singleton]
-    simp [b₂, BayesNet.paVal, fairCoin_weights, Finsupp.single_apply]
-  · rw [ite_eq_right h, ite_eq_right h]
+  rw [joint_intervene_one]
+  simp [b₂, BayesNet.paVal, fairCoin_weights, Finsupp.single_apply]
 
 theorem b₁_doProb_tt : doProb b₁ true true = 1 := by
   simp [doProb, b₁_intervene_joint]

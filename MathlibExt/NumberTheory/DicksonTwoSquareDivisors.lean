@@ -241,15 +241,14 @@ public theorem card_sq_add_two_mul_sq_ellipse_eq :
           2 * shiftedFloorResidueCount ⌈(n : ℝ) / 4⌉₊ (1 / 4)
             (Int.fract (-(n : ℝ) / 4)) 1 2 +
           2 * n + 2 * (n / 3 : ℕ) - 4 * ⌈(n : ℝ) / 4⌉₊ := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · exact_mod_cast (show (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (↑(0 : ℕ) : ℤ)} : ℤ) =
-        (↑(1 : ℕ) : ℤ) by rw [card_ellipse_eq_parityCount]; decide +kernel)
-  · exact_mod_cast (show (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (↑(1 : ℕ) : ℤ)} : ℤ) =
-        (↑(3 : ℕ) : ℤ) by rw [card_ellipse_eq_parityCount]; decide +kernel)
-  · exact_mod_cast (show (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (↑(2 : ℕ) : ℤ)} : ℤ) =
-        (↑(5 : ℕ) : ℤ) by rw [card_ellipse_eq_parityCount]; decide +kernel)
-  · exact_mod_cast (show (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (↑(5 : ℕ) : ℤ)} : ℤ) =
-        (↑(11 : ℕ) : ℤ) by rw [card_ellipse_eq_parityCount]; decide +kernel)
+  have card_eq_of_parityCount (n m : ℕ)
+      (h : 1 + 2 * ((parityCount 3 n n : ℤ) + parityCount 1 n n) = m) :
+      Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (n : ℤ)} = m := by
+    exact_mod_cast (card_ellipse_eq_parityCount n).trans h
+  refine ⟨card_eq_of_parityCount 0 1 (by decide +kernel),
+    card_eq_of_parityCount 1 3 (by decide +kernel),
+    card_eq_of_parityCount 2 5 (by decide +kernel),
+    card_eq_of_parityCount 5 11 (by decide +kernel), ?_⟩
   · intro n hn₁ hn₂ hn₅
     let K := ⌈(n : ℝ) / 4⌉₊
     change (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (n : ℤ)} : ℤ) =

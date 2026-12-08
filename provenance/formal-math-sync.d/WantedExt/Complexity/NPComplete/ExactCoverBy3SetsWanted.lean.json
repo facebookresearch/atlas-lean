@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/ExactCoverBy3SetsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a28d9078ca0e6977dfaa097169197e93e1de50c66a7de556dac34b031f053b2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Align the module docstring with the split statement. Also: Move the definitions `ExactCoverBy3SetsInstance`, `WellFormed`, `ExactCoverBy3SetsFeasible`, `exactCoverBy3SetsDec` to CSLibExt/Complexity/NPComplete/ExactCoverBy3SetsDefs.lean and import them here.", "upstream_commit": "e5cb037e80ebe4c3c177e7a72400392582d854e3", "upstream_sha256": "1120832e641e7e396a7aabb045043947dcb59611b3c96426c67faa290c6c7002"}
+  ]
+}

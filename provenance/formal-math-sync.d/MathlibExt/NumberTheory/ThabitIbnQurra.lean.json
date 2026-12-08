@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ThabitIbnQurra.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d1955e589e247347b032af55a5728eaa0d19a2e8432079ec99fda1ecb0f99130", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "d3115fa8a3d0b6f93ae76d39f3c3689e886c32bbaa00a11ace750986a3fc516b"}
+  ]
+}

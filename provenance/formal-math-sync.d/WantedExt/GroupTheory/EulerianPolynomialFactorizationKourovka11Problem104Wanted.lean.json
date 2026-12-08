@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/EulerianPolynomialFactorizationKourovka11Problem104Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ace55a0fb71effe779990d640fa2264ed411804cccb4ed481ee65ef24db3b84", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5cffba839ed641e0ce31efe8c208cfeaca4c87ad1766e3657c2f3d6e65fc8b51"}
+  ]
+}

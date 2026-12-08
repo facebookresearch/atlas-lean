@@ -87,21 +87,38 @@ lemma realizedList_take_succ_eq_of_agree {R : Finset E} (S : CausalOrder R)
 
 /-! ## A. Predictability -/
 
+lemma prefixSet_realizedEquiv_eq_take
+    (S : CausalOrder (Finset.univ : Finset E)) (base : ConfigSpace E)
+    (m : ℕ) (_hm : m ≤ Fintype.card E) :
+    prefixSet (realizedEquiv S base : Fin (Fintype.card E) → E) m =
+      ((realizedList S base).take m).toFinset := by
+  ext e
+  have hefull : e ∈ realizedList S base := by
+    rw [← List.mem_toFinset, realizedList_toFinset]
+    exact Finset.mem_univ e
+  rw [List.mem_toFinset]
+  constructor
+  · intro he
+    obtain ⟨j, hj, hje⟩ := (mem_prefixSet_iff _ _ _).mp he
+    have hidx : (realizedList S base).idxOf e < m := by
+      have hj' : j = (realizedEquiv S base).symm e :=
+        (realizedEquiv S base).injective (by simpa using hje)
+      subst j
+      simpa only [realizedEquiv_symm_val] using hj
+    exact (List.mem_take_iff_idxOf_lt hefull).mpr hidx
+  · intro he
+    have hidx := (List.mem_take_iff_idxOf_lt hefull).mp he
+    rw [mem_prefixSet_iff]
+    refine ⟨(realizedEquiv S base).symm e, ?_, by simp⟩
+    simpa only [realizedEquiv_symm_val] using hidx
+
 lemma realizedEquiv_predictable
     (S : CausalOrder (Finset.univ : Finset E)) :
     AdaptiveCodingLaw.PredictableOrder (fun x => realizedEquiv S x) := by
   intro x y t hxy
   have hagree : Agree ((realizedList S x).take (t : ℕ)).toFinset x y := by
-    intro e he
-    apply hxy e
-    rw [mem_prefixSet_iff]
-    have hetake : e ∈ (realizedList S x).take (t : ℕ) := by
-      simpa only [List.mem_toFinset] using he
-    have hefull : e ∈ realizedList S x := List.mem_of_mem_take hetake
-    have hidx : (realizedList S x).idxOf e < (t : ℕ) :=
-      (List.mem_take_iff_idxOf_lt hefull).mp hetake
-    refine ⟨(realizedEquiv S x).symm e, ?_, by simp⟩
-    simpa only [realizedEquiv_symm_val] using hidx
+    rw [← prefixSet_realizedEquiv_eq_take S x t t.isLt.le]
+    exact hxy
   have ht : (t : ℕ) < (Finset.univ : Finset E).card := by
     simp
   have htake := realizedList_take_succ_eq_of_agree S x y (t : ℕ) ht hagree
@@ -149,6 +166,21 @@ lemma decisionTree_realizedEquiv_predictable (T : DecisionTree E) :
   exact realizedEquiv_predictable S
 
 omit [Fintype E] in
+/-- If `known` agrees with `base` outside `R` and `base e = b`, then `known` updated to `b` at
+`e` agrees with `base` outside `R.erase e`. -/
+private lemma known_update_erase_agree {known base : ConfigSpace E} {R : Finset E} {e : E}
+    (b : Bool) (hb : base e = b) (hknown : ∀ z, z ∉ R → known z = base z) :
+    ∀ z, z ∉ R.erase e → Function.update known e b z = base z := by
+  intro z hz
+  by_cases hze : z = e
+  · subst z
+    simp [hb]
+  · rw [Function.update_of_ne hze]
+    apply hknown z
+    intro hzR
+    exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+
+omit [Fintype E] in
 lemma sharedEdges_extendDecisionTreeAt_eq_sdiff_take
     (t : ℕ) (T : DecisionTree E) (known base : ConfigSpace E) (R : Finset E)
     (hknown : ∀ z, z ∉ R → known z = base z) :
@@ -162,16 +194,7 @@ lemma sharedEdges_extendDecisionTreeAt_eq_sdiff_take
       by_cases heR : e ∈ R
       · simp only [heR, dite_eq_left]
         by_cases hb : base e
-        · have hk : ∀ z, z ∉ R.erase e →
-              Function.update known e true z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z
-              simp [hb]
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+        · have hk := known_update_erase_agree true hb hknown
           cases t with
           | zero =>
               simp only [sharedEdges, hb, ite_true,
@@ -190,16 +213,7 @@ lemma sharedEdges_extendDecisionTreeAt_eq_sdiff_take
                 Finset.mem_erase]
               by_cases hze : z = e <;> simp [hze]
         · have hb' : base e = false := Bool.eq_false_of_not_eq_true hb
-          have hk : ∀ z, z ∉ R.erase e →
-              Function.update known e false z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z
-              simp [hb']
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+          have hk := known_update_erase_agree false hb' hknown
           cases t with
           | zero =>
               simp only [sharedEdges, hb, Bool.false_eq_true, ite_false,
@@ -229,31 +243,6 @@ lemma sharedEdges_extendDecisionTreeAt_eq_sdiff_take
           ext z
           simp [heR]
 
-lemma prefixSet_realizedEquiv_eq_take
-    (S : CausalOrder (Finset.univ : Finset E)) (base : ConfigSpace E)
-    (m : ℕ) (_hm : m ≤ Fintype.card E) :
-    prefixSet (realizedEquiv S base : Fin (Fintype.card E) → E) m =
-      ((realizedList S base).take m).toFinset := by
-  ext e
-  have hefull : e ∈ realizedList S base := by
-    rw [← List.mem_toFinset, realizedList_toFinset]
-    exact Finset.mem_univ e
-  rw [List.mem_toFinset]
-  constructor
-  · intro he
-    obtain ⟨j, hj, hje⟩ := (mem_prefixSet_iff _ _ _).mp he
-    have hidx : (realizedList S base).idxOf e < m := by
-      have hj' : j = (realizedEquiv S base).symm e :=
-        (realizedEquiv S base).injective (by simpa using hje)
-      subst j
-      simpa only [realizedEquiv_symm_val] using hj
-    exact (List.mem_take_iff_idxOf_lt hefull).mpr hidx
-  · intro he
-    have hidx := (List.mem_take_iff_idxOf_lt hefull).mp he
-    rw [mem_prefixSet_iff]
-    refine ⟨(realizedEquiv S base).symm e, ?_, by simp⟩
-    simpa only [realizedEquiv_symm_val] using hidx
-
 omit [Fintype E] in
 lemma realizedList_take_queried_extendDecisionTree
     (T : DecisionTree E) (known base : ConfigSpace E) (R : Finset E)
@@ -266,80 +255,30 @@ lemma realizedList_take_queried_extendDecisionTree
       rw [extendDecisionTree]
       by_cases he : e ∈ R
       · rw [dite_eq_left he]
+        have hset : ∀ Q : Finset E, insert e Q ∩ R = insert e (Q ∩ R.erase e) := fun Q => by
+          rw [Finset.insert_inter_of_mem he, Finset.inter_erase, Finset.insert_erase_eq_insert]
+        have heA : ∀ Q : Finset E, e ∉ Q ∩ R.erase e := fun Q => by simp
         by_cases hb : base e
-        · have hk : ∀ z, z ∉ R.erase e →
-              Function.update known e true z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z
-              simp [hb]
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+        · have hk := known_update_erase_agree true hb hknown
           have hi := iho (Function.update known e true) (R.erase e) hk
-          let A := opened.queried base ∩ R.erase e
-          have heA : e ∉ A := by simp [A]
-          have hset : (insert e (opened.queried base) ∩ R) = insert e A := by
-            ext z
-            simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_erase, A]
-            constructor
-            · rintro ⟨rfl | hz, hzR⟩
-              · exact Or.inl rfl
-              · by_cases hze : z = e
-                · exact Or.inl hze
-                · exact Or.inr ⟨hz, hze, hzR⟩
-            · rintro (rfl | ⟨hz, hze, hzR⟩)
-              · exact ⟨Or.inl rfl, he⟩
-              · exact ⟨Or.inr hz, hzR⟩
           simp only [DecisionTree.queried, hb, ite_true, hset,
-            Finset.card_insert_of_notMem heA, realizedList, List.take_succ_cons,
-            List.toFinset_cons]
+            Finset.card_insert_of_notMem (heA (opened.queried base)), realizedList,
+            List.take_succ_cons, List.toFinset_cons]
           rw [hi]
         · have hb' : base e = false := Bool.eq_false_of_not_eq_true hb
-          have hk : ∀ z, z ∉ R.erase e →
-              Function.update known e false z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z
-              simp [hb']
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+          have hk := known_update_erase_agree false hb' hknown
           have hi := ihc (Function.update known e false) (R.erase e) hk
-          let A := closed.queried base ∩ R.erase e
-          have heA : e ∉ A := by simp [A]
-          have hset : (insert e (closed.queried base) ∩ R) = insert e A := by
-            ext z
-            simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_erase, A]
-            constructor
-            · rintro ⟨rfl | hz, hzR⟩
-              · exact Or.inl rfl
-              · by_cases hze : z = e
-                · exact Or.inl hze
-                · exact Or.inr ⟨hz, hze, hzR⟩
-            · rintro (rfl | ⟨hz, hze, hzR⟩)
-              · exact ⟨Or.inl rfl, he⟩
-              · exact ⟨Or.inr hz, hzR⟩
           simp only [DecisionTree.queried, hb, Bool.false_eq_true, ite_false, hset,
-            Finset.card_insert_of_notMem heA, realizedList, List.take_succ_cons,
-            List.toFinset_cons]
+            Finset.card_insert_of_notMem (heA (closed.queried base)), realizedList,
+            List.take_succ_cons, List.toFinset_cons]
           rw [hi]
       · rw [dite_eq_right he]
         have hkb : known e = base e := hknown e he
         by_cases hb : base e
-        · have hset : insert e (opened.queried base) ∩ R =
-              opened.queried base ∩ R := by
-            ext z
-            simp [he]
-          simp only [hkb, hb, ite_true, DecisionTree.queried, hset]
+        · simp only [hkb, hb, ite_true, DecisionTree.queried, Finset.insert_inter_of_notMem he]
           exact iho known R hknown
-        · have hset : insert e (closed.queried base) ∩ R =
-              closed.queried base ∩ R := by
-            ext z
-            simp [he]
-          simp only [hkb, hb, Bool.false_eq_true, ite_false, DecisionTree.queried, hset]
+        · simp only [hkb, hb, Bool.false_eq_true, ite_false, DecisionTree.queried,
+            Finset.insert_inter_of_notMem he]
           exact ihc known R hknown
 
 lemma prefixSet_decisionTree_realizedEquiv_queried (T : DecisionTree E)

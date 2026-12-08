@@ -17,12 +17,21 @@ Turn “the maximum is at most $t$” into an intersection. Find the step that f
 Use one shape convention to read the support of a limit. In the worked capstone, derive the entire finite-sample distribution for exponential observations before taking a limit. Then try uniform observations: what replaces $\log n$ when the parent has an upper endpoint at one?
 
 - [Three types of normalized maxima](gev-types.md)
+- [Maximum domain of attraction](maxima-attraction.md)
+- [A moving cutoff for an IID maximum](maxima-tail-criterion.md)
+- [Worked capstone: the exponential maximum and its Gumbel limit](maxima-exponential-cdf.md)
+- [Bounded contrast: the uniform endpoint limit](maxima-uniform-limit.md)
 
 ### 3. Choose what to retain
 
 Return to the exponential example: above a fixed threshold its excess law is exact, but its finite block maximum is not Gumbel. Interpret a return level in units of blocks, not observations.
 
 - [Block maxima or threshold excesses?](threshold-excesses.md)
+- [Extracting block maxima and strict threshold excesses](threshold-scan.md)
+- [Generalized Pareto distribution function](threshold-gpd.md)
+- [Exact threshold stability of a generalized Pareto law](threshold-stability.md)
+- [From an excess CDF to an exact block tail](threshold-to-block.md)
+- [Computing a return level from a GEV block model](gev-return-level.md)
 
 ## Scope and further reading
 

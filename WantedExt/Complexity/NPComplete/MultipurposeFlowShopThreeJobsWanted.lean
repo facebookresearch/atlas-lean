@@ -25,9 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsDefs
 
 @[expose] public section
 
@@ -45,7 +43,7 @@ consisting of `r` operations `O_i1, …, O_ir` with processing times `p_ij ∈ �
 `K`. QUESTION: is there a feasible schedule with makespan `max_i C_i ≤ K`?
 
 The MPM flow-shop model and its schedules are those of `FMPM|prec; p_ij = 1|C_max`
-(`WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted`, which states
+(`CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs`, which states
 Brucker's model with arbitrary processing times: `StagesWellFormed`, `IsMPMFlowShopSchedule`,
 `completionTime`, reused here): operation `O_ij` runs on one machine of `μ_j`, `O_ij` cannot
 start before `O_i,j-1` is completed, and no two time intervals `[S_ij, S_ij + p_ij)` overlap on
@@ -62,40 +60,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the number of machines `m`, the stage machine sets `[μ_1, …, μ_r]`, one list
-`[p_i1, …, p_ir]` of processing times per job, and the bound `K`. -/
-abbrev MultipurposeFlowShopThreeJobsInstance := ℕ × List (List ℕ) × List (List ℕ) × ℕ
-
-/-- The jobs of the instance, `Fin n` for `n` listed jobs (`n = 3` in a well-formed instance). -/
-abbrev Job (i : MultipurposeFlowShopThreeJobsInstance) : Type := Fin i.2.2.1.length
-
-/-- The stages of the instance, `Fin r` for `r` machine sets. -/
-abbrev Stage (i : MultipurposeFlowShopThreeJobsInstance) : Type := Fin i.2.1.length
-
-/-- The processing time `p_js` of the operation of job `j` in stage `s`. -/
-def processingTime (i : MultipurposeFlowShopThreeJobsInstance) (j : Job i) (s : Stage i) : ℕ :=
-  (i.2.2.1.get j).getD s 0
-
-/-- Well-formedness of an instance: the machine environment is well formed, there are exactly
-three jobs, and every job lists one processing time per stage. -/
-def WellFormed (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  StagesWellFormed i.1 i.2.1 ∧ i.2.2.1.length = 3 ∧ ∀ job ∈ i.2.2.1, job.length = i.2.1.length
-
-/-- Some MPM flow-shop schedule of the jobs has makespan at most `K`. -/
-def MultipurposeFlowShopThreeJobsFeasible (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, ∃ a : Job i → Stage i → Fin i.1,
-    IsMPMFlowShopSchedule i.1 i.2.1 (processingTime i) σ a ∧
-      ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2
-
-open Classical in
-/-- `FMPM|n = 3|C_max` as a decision problem over bitstrings. -/
-noncomputable def multipurposeFlowShopThreeJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopThreeJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeFlowShopThreeJobsFeasible i)
-  | none => false
 
 /-- **`FMPM|n = 3|C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

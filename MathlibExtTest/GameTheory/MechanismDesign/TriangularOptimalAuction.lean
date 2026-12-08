@@ -22,7 +22,15 @@ import Mathlib.Tactic.NormNum
 2. Tied top values with a `q = 1` point mass (`TRI(4, q = 1/2)` and `Measure.dirac 4`):
    - both descending orders earn `4` and attain `IsGreatest`.
 3. Mixed triangular + point-mass + zero-value (`v = ![4, 2, 0]`) and empty `Fin 0` boundaries.
-4. `#guard_msgs` axiom checks confirming `[propext, Classical.choice, Quot.sound]` only.
+4. Scope checks:
+   - the index-order revenue formula needs no descending order: with the tops `![2, 4]` in index
+     order it gives `2`;
+   - `descendingOrder ![1, 2, 1]` keeps the tied buyers `0` and `2` in index order;
+   - the top-payment identity with a buyer whose law is not triangular next to the top buyer;
+   - one buyer valued `1` with probability `3/4` and `2` otherwise, a law that is not finite
+     triangular: posting the top `2` earns `1/2`, posting `1` earns `1`, so the benchmark identity
+     fails, and the law has no finite triangular parameters `(2, 1/4)`.
+5. `#guard_msgs` axiom checks confirming `[propext, Classical.choice, Quot.sound]` only.
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.TriangularOptimalAuction
@@ -183,6 +191,111 @@ example :
     simp
   rw [← hrev]
   exact isGreatest_finiteTriangular_optimalRevenue _ h0 hdesc
+
+/-! ### Scope checks -/
+
+private noncomputable def νUp : Fin 2 → Measure ℝ := ![triLaw θ2, triLaw θ4]
+private def vUp : Fin 2 → ℝ := ![2, 4]
+
+/-- Posting the tops in index order needs no descending order: with the tops `![2, 4]` the formula
+gives `2`, the ascending revenue. -/
+example : sequentialPostedPriceRevenue νUp 1 vUp = 2 := by
+  have h : ∀ i : Fin 2, IsFiniteTriangularLawWith (νUp i) (vUp i) (qHetero i) := by
+    intro i
+    fin_cases i
+    · simpa [νUp, vUp, qHetero, θ2, show (2 : ℝ) / (2 + 2) = 1 / 2 by norm_num] using
+        IsFiniteTriangularLawWith.tri θ2
+    · simpa [νUp, vUp, qHetero, θ4, show (4 : ℝ) / (4 + 4) = 1 / 2 by norm_num] using
+        IsFiniteTriangularLawWith.tri θ4
+  rw [sequentialPostedPriceRevenue_finiteTriangular_one νUp h, Fin.sum_univ_two]
+  have hf0 : Finset.univ.filter (fun j : Fin 2 => j < 0) = ∅ := by decide
+  have hf1 : Finset.univ.filter (fun j : Fin 2 => j < 1) = {0} := by decide
+  rw [hf0, hf1, Finset.prod_empty, Finset.prod_singleton]
+  norm_num [vUp, qHetero]
+
+/-- `descendingOrder` is the stable sort of `-v`: the tied buyers `0` and `2` of `![1, 2, 1]` keep
+their index order. -/
+example :
+    (descendingOrder ![(1 : ℝ), 2, 1]).symm 0 < (descendingOrder ![(1 : ℝ), 2, 1]).symm 2 := by
+  have hs := (Tuple.isStable_iff (fun i : Fin 3 => -(![(1 : ℝ), 2, 1] i))
+    (descendingOrder ![(1 : ℝ), 2, 1])).1 (Tuple.isStable_sort _)
+  have hle := (hs (i := 0) (j := 2) (by simp)).1 (by decide)
+  refine lt_of_le_of_ne hle fun h => ?_
+  exact absurd ((descendingOrder ![(1 : ℝ), 2, 1]).symm.injective h) (by decide)
+
+/-- A buyer valued `1` with probability `3/4` and `2` otherwise. -/
+private noncomputable def νTwo : Measure ℝ :=
+  ENNReal.ofReal (3 / 4) • Measure.dirac 1 + ENNReal.ofReal (1 / 4) • Measure.dirac 2
+
+private theorem ofReal_three_quarters_add :
+    ENNReal.ofReal (3 / 4) + ENNReal.ofReal (1 / 4) = 1 := by
+  rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
+
+private theorem νTwo_eval {s : Set ℝ} (hs : MeasurableSet s) :
+    νTwo s =
+      ENNReal.ofReal (3 / 4) * s.indicator 1 1 + ENNReal.ofReal (1 / 4) * s.indicator 1 2 := by
+  simp only [νTwo, add_apply, smul_apply, Measure.dirac_apply' _ hs, smul_eq_mul]
+
+private instance : IsProbabilityMeasure νTwo := by
+  constructor
+  rw [νTwo_eval MeasurableSet.univ]
+  simp only [indicator_univ, Pi.one_apply, mul_one]
+  exact ofReal_three_quarters_add
+
+private theorem νTwo_Ici_one : νTwo (Ici 1) = 1 := by
+  rw [νTwo_eval measurableSet_Ici, indicator_of_mem (by norm_num), indicator_of_mem (by norm_num)]
+  simp only [Pi.one_apply, mul_one]
+  exact ofReal_three_quarters_add
+
+private theorem νTwo_Ici_two : νTwo (Ici 2) = ENNReal.ofReal (1 / 4) := by
+  rw [νTwo_eval measurableSet_Ici, indicator_of_notMem (by norm_num),
+    indicator_of_mem (by norm_num)]
+  simp only [Pi.one_apply, mul_one, mul_zero, zero_add]
+
+/-- The top-payment identity asks for a finite triangular law only at the differentiated buyer:
+here buyer `0` is a point mass at `3` and buyer `1` has the two-point law. -/
+example :
+    (3 : ℝ) * 1 * MathlibExt.GameTheory.MechanismDesign.SingleParameter.interimAlloc
+        (Measure.pi ![Measure.dirac (3 : ℝ), νTwo]) (fun _ _ => (1 : ℝ)) 0 3 =
+      ∫ t, (if (3 : ℝ) ≤ t 0 then (3 : ℝ) else 0) * 1
+        ∂(Measure.pi ![Measure.dirac (3 : ℝ), νTwo]) := by
+  have : ∀ j : Fin 2, IsProbabilityMeasure (![Measure.dirac (3 : ℝ), νTwo] j) := by
+    intro j; fin_cases j <;> simp <;> infer_instance
+  exact top_mul_interimAlloc_eq_integral (ι := Fin 2) ![Measure.dirac (3 : ℝ), νTwo] (i := 0)
+    (by simpa using IsFiniteTriangularLawWith.dirac (v := (3 : ℝ)) (by norm_num))
+    measurable_const fun _ => ⟨zero_le_one, le_rfl⟩
+
+private theorem revTwo (r : ℝ) :
+    sequentialPostedPriceRevenue (fun _ : Fin 1 => νTwo) 1 (fun _ => r) =
+      r * (νTwo (Ici r)).toReal := by
+  rw [sequentialPostedPriceRevenue_eq, Fin.sum_univ_one,
+    Finset.filter_eq_empty_iff.2 fun j _ => by simp [Subsingleton.elim j 0],
+    Finset.prod_empty, mul_one, measureReal_def]
+
+/-- Posting the top `2` earns `1/2`. -/
+theorem revTwo_top :
+    sequentialPostedPriceRevenue (fun _ : Fin 1 => νTwo) 1 (fun _ => 2) = 1 / 2 := by
+  rw [revTwo, νTwo_Ici_two, ENNReal.toReal_ofReal (by norm_num)]; norm_num
+
+/-- Posting `1` earns `1`. -/
+theorem revTwo_one : sequentialPostedPriceRevenue (fun _ : Fin 1 => νTwo) 1 (fun _ => 1) = 1 := by
+  rw [revTwo, νTwo_Ici_one]; simp
+
+/-- So the benchmark exceeds the revenue of posting the top. -/
+theorem revTwo_top_lt_benchmark :
+    ENNReal.ofReal (sequentialPostedPriceRevenue (fun _ : Fin 1 => νTwo) 1 (fun _ => 2)) <
+      sequentialPostedPriceBenchmark (fun _ : Fin 1 => νTwo) := by
+  refine lt_of_lt_of_le ?_ (le_iSup₂_of_le (((1 : Equiv.Perm (Fin 1)), fun _ => (1 : ℝ)))
+    ⟨mem_univ _, fun _ => zero_le_one⟩ le_rfl)
+  rw [revTwo_top, revTwo_one, ENNReal.ofReal_lt_ofReal_iff one_pos]
+  norm_num
+
+/-- The two-point law has no finite triangular parameters with top `2` and top mass `1/4`:
+otherwise the benchmark identity would equate the two sides above. -/
+example : ¬ IsFiniteTriangularLawWith νTwo 2 (1 / 4) := fun h =>
+  (revTwo_top_lt_benchmark).ne (sequentialPostedPriceBenchmark_finiteTriangular
+    (fun _ : Fin 1 => νTwo) (v := fun _ => 2) (q := fun _ => 1 / 4) (fun _ => h)
+    (σ := 1) fun _ _ _ => le_rfl).symm
 
 /-! ### Axiom guards -/
 

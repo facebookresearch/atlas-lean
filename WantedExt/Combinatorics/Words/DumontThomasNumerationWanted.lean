@@ -16,6 +16,8 @@ public import MathlibExt.Combinatorics.Words.DumontThomasProperPrefix
 public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationRange
 public import MathlibExt.Combinatorics.Words.DumontThomasRightNumeration
 public import MathlibExt.Combinatorics.Words.DumontThomasSeedAutomatic
+public import MathlibExt.Combinatorics.Words.DumontThomasNumerationDumontThomasRepFibonacciIffFibonacciComplement
+public import MathlibExt.Combinatorics.Words.DumontThomasNumerationDumontThomasRepIffStrictMonoRange
 
 namespace MetaMathlibExt
 
@@ -98,43 +100,6 @@ public theorem_wanted dumontThomasRep_quotient_remainder_neg {A : Type*} (η : A
       IsLetterAdmissibleSequence η
         (u ((∑ j ∈ Finset.range (k - p), (morphIterate η j (s (j + p)).1).length : ℕ) -
           ((morphIterate η (k - p) [u (-1)]).length : ℤ))) s (p - 1)
-
-/-- **Characterization of Dumont–Thomas complement representations.** Let $\eta$ be a
-substitution on an alphabet $A$ and let $u : \mathbb{Z} \to A$ be a two-sided periodic point of
-$\eta$ with least period $p$ whose seed letters $u_{-1}$ and $u_0$ are both growing. Write
-$\prec$ for the complement radix order and $L$ for the Dumont–Thomas image language of $\eta$,
-$u$ and $p$. Let $f$ be a map from $\mathbb{Z}$ to finite words over $\mathbb{N}$. Then $f(n)$
-is the Dumont–Thomas complement representation of $n$ for $\eta$, $u$ and $p$ for every
-$n \in \mathbb{Z}$ if and only if $f(n) \prec f(n')$ whenever $n < n'$, the image of $f$ is $L$,
-and $f(0)$ is the one-letter word $0$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Theorem 8.4. -/
-public theorem_wanted dumontThomasRep_iff_strictMono_range {A : Type*} (η : A → List A)
-    (u : ℤ → A) (p : ℕ) (hu : IsPeriodicPointWithGrowingSeed η u p) (f : ℤ → List ℕ) :
-    (∀ n, IsDumontThomasRep η u p n (f n)) ↔
-      ((∀ n n', n < n' → ComplementRadixLT (f n) (f n')) ∧
-        Set.range f = dumontThomasLanguage η u p ∧ f 0 = [0])
-
-/-- **Fibonacci complement numeration.** Let $\varphi$ be the Fibonacci substitution on
-$\{0, 1\}$, given by $\varphi(0) = 01$ and $\varphi(1) = 0$, and let
-$\gamma : \mathbb{Z} \to \{0, 1\}$ be a two-sided periodic point of $\varphi$ with period $2$
-such that $\gamma_{-1} = 1$ and $\gamma_0 = 0$. Then for every integer $n$ and every finite
-word $w$ over $\mathbb{N}$, $w$ is the Dumont–Thomas complement representation of $n$ for
-$\varphi$, $\gamma$ and period $2$ if and only if $w$ has odd length, every digit of $w$ is
-$0$ or $1$, the word $11$ does not occur in $w$, $w$ starts neither with $000$ nor with $101$,
-and the Fibonacci complement value of $w$ is $n$.
-
-Period $2$ is automatically the least period here, since $\varphi(1) = 0$ does not end in $1$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Proposition 9.2. -/
-public theorem_wanted dumontThomasRep_fibonacci_iff_fibonacciComplement (γ : ℤ → Fin 2)
-    (hγ : IsTwoSidedPeriodicPoint (fun a : Fin 2 => if a = 0 then [0, 1] else [0]) γ 2)
-    (hγneg : γ (-1) = 1) (hγ₀ : γ 0 = 0) (n : ℤ) (w : List ℕ) :
-    IsDumontThomasRep (fun a : Fin 2 => if a = 0 then [0, 1] else [0]) γ 2 n w ↔
-      (w.length % 2 = 1 ∧ (∀ d ∈ w, d < 2) ∧ ¬ [1, 1] <:+: w ∧ ¬ [0, 0, 0] <+: w ∧
-        ¬ [1, 0, 1] <+: w ∧ fibonacciComplementValue w = n)
 
 end
 

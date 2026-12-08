@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Ecology.BdDbMoran
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -28,6 +29,10 @@ import Mathlib.Tactic.NormNum
   individuals, also for `r = 1`, where it is `1 / 2`.
 * The two disjoint edges of item 5: the Bd formula would give `4 / 5`, the fixation probability
   is `0`.
+* The birth-death Moran process of `BirthDeathMoran` on regular graphs, for `r > 0`: on the cycle
+  on five vertices, regular of degree `2`, two mutants fix with the probability
+  `moranFixation r 5 2` of the well-mixed Moran process; on the graph with one vertex, regular of
+  degree `0`, the single mutant has fixed already, and `moranFixation r 1 1 = 1`.
 -/
 
 namespace DomainsTest.Biology.Ecology.BdDbMoran
@@ -115,5 +120,25 @@ example : fixationProbFrom (bdMatrix twoEdges 2) {0, 1} = 0 ∧
   obtain ⟨-, -, -, -, hbd, -, h⟩ := (fixationProbFrom_bd_db_of_isSymm_of_regular oneEdge_nonneg
     oneEdge_isSymm one_pos oneEdge_row oneEdge_connected one_pos one_pos {0}).2.2.2.2
   exact ⟨(hbd 2 two_pos).2.2, by simpa using h⟩
+
+/-! ### The birth-death Moran process on a regular graph -/
+
+-- The cycle on five vertices, regular of degree `2`: for `r > 0`, two mutants fix with the
+-- probability of the well-mixed Moran process with five individuals.
+example (r : ℝ) (hr : 0 < r) :
+    Domains.Biology.Ecology.BirthDeathMoran.fixationProbFrom (SimpleGraph.cycleGraph 5)
+      (fun _ => r) (fun _ => 1) {0, 1} = moranFixation r 5 2 := by
+  rw [fixationProbFrom_birthDeath_eq_moranFixation SimpleGraph.connected_cycleGraph_add_one
+    (k := 2) (fun _ => SimpleGraph.cycleGraph_degree_three_le) hr, Fintype.card_fin]
+  rfl
+
+-- The graph with one vertex is connected and regular of degree `0`: for `r > 0`, the single
+-- mutant has fixed already.
+example (r : ℝ) (hr : 0 < r) :
+    Domains.Biology.Ecology.BirthDeathMoran.fixationProbFrom (⊤ : SimpleGraph (Fin 1))
+      (fun _ => r) (fun _ => 1) {0} = 1 := by
+  rw [fixationProbFrom_birthDeath_eq_moranFixation SimpleGraph.connected_top
+    SimpleGraph.IsRegularOfDegree.top hr, card_singleton, Fintype.card_fin,
+    MathlibExt.Biology.PopulationGenetics.Moran.moranFixation_self hr one_ne_zero]
 
 end DomainsTest.Biology.Ecology.BdDbMoran

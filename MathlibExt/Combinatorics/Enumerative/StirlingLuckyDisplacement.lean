@@ -540,7 +540,10 @@ public theorem spot_injective {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirli
   apply (Finite.surjective_iff_bijective.mp (stirlingTotalDisplacement_eq.spots_surjective hw)).1
   exact Fin.ext (Nat.add_right_cancel h)
 
-private theorem earlier_of_skipped {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w)
+/-- For a Stirling permutation read as a parking function, a skipped spot already has an
+occupant: if car `i` parks past the spot where car `j` parks, despite preferring that spot or one
+before it, then `j` arrived before `i`. -/
+public theorem earlier_of_skipped {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w)
     {i j : Fin (2 * n)} (hp : w i ≤ stirlingParkSpot w j)
     (hs : stirlingParkSpot w j < stirlingParkSpot w i) : j < i := by
   let q := parkSpots (stirlingPref w) j
@@ -588,7 +591,11 @@ private theorem spot_le_iff_lucky {n : ℕ} {w : Fin (2 * n) → ℕ}
   rw [spot_injective hw hji] at hj
   exact (Finset.mem_filter.mp hj).2
 
-private theorem spot_le_of_later {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w)
+/-- **An upper bound for an earlier car's parking spot.** Let $w$ be a Stirling permutation of
+order $n$, read as a parking function of length $2n$. Number cars and spots from $1$, and let
+$p(i)$ be the spot where car $i$ parks. For cars $i < j$, if $w_i \le p(j)$, then
+$p(i) \le p(j)$: spot $p(j)$ is still free when car $i$ arrives. -/
+public theorem spot_le_of_later {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w)
     {i j : Fin (2 * n)} (hij : i < j) (h : w i ≤ stirlingParkSpot w j) :
     stirlingParkSpot w i ≤ stirlingParkSpot w j :=
   le_of_not_gt (fun hs => (not_lt_of_ge hij.le) (earlier_of_skipped hw h hs))
@@ -1137,6 +1144,84 @@ public theorem extremely_lucky_eq_of_displacement_eq (n : ℕ) (w w' : Fin (2 * 
     (ExtremelyLuckyDisplacement.le_of_eq_second hw hw' second_iff eq_at_second i)
     (ExtremelyLuckyDisplacement.le_of_eq_second hw' hw (fun j => (second_iff j).symm)
       (fun j hj => (eq_at_second j ((second_iff j).mp hj)).symm) i)
+
+/-- **Characterization of extremely lucky Stirling permutations.** Let $w$ be a Stirling
+permutation of order $n$, read as a parking function of length $2n$. Then $w$ has exactly $n$
+lucky cars if and only if the second occurrences of the letters of $w$ appear in decreasing
+order: for all positions $a < b$ such that $w_a$ also occurs before position $a$ and $w_b$ also
+occurs before position $b$, we have $w_b < w_a$.
+
+Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
+Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
+Proposition 17, p. 9 (`jis-2024-24.6.7-prop-17`). -/
+public theorem stirlingLuckySet_card_eq_iff (n : ℕ) (w : Fin (2 * n) → ℕ)
+    (hw : IsStirlingPermutation n w) :
+    (stirlingLuckySet w).card = n ↔
+      ∀ a b : Fin (2 * n), (∃ c < a, w c = w a) → (∃ c < b, w c = w b) → a < b → w b < w a := by
+  have occupant (i : Fin (2 * n)) : ∃ j, stirlingParkSpot w j = w i := by
+    obtain ⟨j, hj⟩ := stirlingTotalDisplacement_eq.spots_surjective hw (stirlingPref w i)
+    exact ⟨j, (congrArg (fun q : Fin (2 * n) => q.val + 1) hj).trans
+      (IsAdmissibleLuckySet.pref_val_add_one hw i)⟩
+  constructor
+  · intro h a b ha _ hab
+    by_contra! hle
+    -- A repeated letter parks above n. In particular it skips b's preferred spot, whose
+    -- occupant is lucky and therefore has the same preference as b.
+    have hhigh := (ExtremelyLuckyDisplacement.second_iff_high hw h a).mp ha
+    obtain ⟨j, hj⟩ := occupant b
+    have hb := (Finset.mem_Icc.mp (hw.1 b)).2
+    have hja : j < a := ExtremelyLuckyDisplacement.earlier_of_skipped hw
+      (hj.symm ▸ hle) (by omega)
+    have hlow := (ExtremelyLuckyDisplacement.spot_le_iff_lucky hw h j).mp (hj.le.trans hb)
+    have hbetween := hw.lt_of_eq_of_between hja hab (hlow.symm.trans hj)
+    omega
+  · intro hdec
+    -- If a first appearance were displaced, its spot would belong to an earlier car with
+    -- a smaller preference. Induction makes that car a second appearance, out of order.
+    have first_lucky (i : Fin (2 * n)) : (¬ ∃ j < i, w j = w i) → stirlingParkSpot w i = w i := by
+      refine (wellFounded_lt (α := Fin (2 * n))).induction
+        (C := fun i => (¬ ∃ j < i, w j = w i) → stirlingParkSpot w i = w i) i ?_
+      intro i ih hfirst
+      by_contra hne
+      have hgt := lt_of_le_of_ne (stirlingTotalDisplacement_eq.pref_le_spot hw.1 i) (Ne.symm hne)
+      obtain ⟨j, hj⟩ := occupant i
+      have hji : j < i := ExtremelyLuckyDisplacement.earlier_of_skipped hw hj.ge (hj ▸ hgt)
+      have hs : ∃ c < j, w c = w j := by
+        by_contra h
+        exact hfirst ⟨j, hji, (ih j hji h).symm.trans hj⟩
+      obtain ⟨k, hk, hki⟩ := ExtremelyLuckyDisplacement.other_occurrence hw i
+      have hik : i < k := lt_of_le_of_ne (le_of_not_gt fun h => hfirst ⟨k, h, hk⟩) hki.symm
+      have hrev := hdec j k hs ⟨i, hik, hk.symm⟩ (hji.trans hik)
+      have hle := stirlingTotalDisplacement_eq.pref_le_spot hw.1 j
+      omega
+    let lucky := Finset.univ.filter fun i => stirlingParkSpot w i = w i
+    have hcover : lucky.image w = Finset.Icc 1 n := by
+      ext v
+      constructor
+      · rintro hv
+        obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hv
+        exact hw.1 i
+      · intro hv
+        let s := Finset.univ.filter fun i => w i = v
+        have hs : s.Nonempty := by
+          obtain ⟨i, hi⟩ := stirlingTotalDisplacement_eq.letters_covered hw v hv
+          exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩⟩
+        let i := s.min' hs
+        have hi : w i = v := (Finset.mem_filter.mp (Finset.min'_mem s hs)).2
+        refine Finset.mem_image.mpr ⟨i, Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, first_lucky i ?_⟩, hi⟩
+        rintro ⟨j, hj, he⟩
+        exact hj.not_ge (Finset.min'_le s j
+          (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he.trans hi⟩))
+    have hinj : Set.InjOn w (↑lucky) := by
+      intro i hi j hj heq
+      exact ExtremelyLuckyDisplacement.spot_injective hw
+        ((Finset.mem_filter.mp hi).2.trans (heq.trans (Finset.mem_filter.mp hj).2.symm))
+    calc
+      (stirlingLuckySet w).card = lucky.card := Finset.card_image_of_injective _
+        (fun _ _ h => Fin.ext (Nat.add_right_cancel h))
+      _ = (lucky.image w).card := (Finset.card_image_of_injOn hinj).symm
+      _ = n := by rw [hcover, Nat.card_Icc]; omega
 
 end
 

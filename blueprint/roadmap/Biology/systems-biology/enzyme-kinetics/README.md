@@ -15,3 +15,4 @@ Enzyme mechanisms and their reduced rate laws: the Michaelis–Menten mechanism 
 - [Speed-coefficient model reduction](speed-coefficient-model-reduction/README.md)
 - [Steady states of post-translational modification systems](steady-states-of-post-translational-modification-systems/README.md)
 - [Effective higher-order cooperativity of allosteric ensembles](effective-higher-order-cooperativity-of-allosteric-ensembles/README.md)
+- [Total and reverse quasi-steady-state reductions](total-and-reverse-qssa/README.md)

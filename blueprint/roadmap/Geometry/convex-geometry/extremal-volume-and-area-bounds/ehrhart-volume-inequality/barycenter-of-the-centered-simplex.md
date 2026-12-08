@@ -1,11 +1,14 @@
 # Barycenter of the centered simplex
 
-For every natural dimension $n$, the barycenter of $K_n$ is zero. This includes the zero-dimensional singleton; the claim does not require $n>0$.
+For every natural dimension $n$, the barycenter of $K_n$, the Lebesgue set average $V(K_n)^{-1}\int_{K_n} x\,dx$ of the identity, where $V$ is the real Lebesgue volume with the unit cube of volume one, is zero. This includes the zero-dimensional singleton; the claim does not require $n>0$.
 
 ## Depends on
 
-- [Lattice-normalized volume and barycenter](lattice-normalized-volume-and-barycenter.md)
 - [The centered dilation of the standard simplex](centered-simplex.md)
+
+## Proof depends on
+
+- [Coordinate formula for the barycenter](set-average-id-apply.md)
 
 ## Expansion
 

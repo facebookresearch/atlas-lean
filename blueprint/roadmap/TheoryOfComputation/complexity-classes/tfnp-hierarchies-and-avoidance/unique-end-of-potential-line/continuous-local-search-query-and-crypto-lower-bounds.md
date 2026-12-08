@@ -11,7 +11,7 @@ For (i), hide a random metered line inside the cube; each query reveals the line
 ## Depends on
 
 - [Indistinguishability and virtual black-box obfuscation](../../../../ComputerScience/cryptography/program-obfuscation/indistinguishability-and-virtual-black-box.md)
-- [END-OF-METERED-LINE: an END-OF-LINE instance with an odometer circuit whose miscounts are solutions](end-of-metered-line.md)
+- [END-OF-METERED-LINE: an END-OF-THE-LINE instance with a meter whose miscounts are solutions](end-of-metered-line.md)
 - [CONTINUOUS-LOCALOPT, GENERAL-CONTINUOUS-LOCALOPT and the class CLS of Daskalakis–Papadimitriou](../continuous-local-search-and-gradient-descent/continuous-localopt-and-cls.md)
 
 ## Proof depends on
