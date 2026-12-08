@@ -27,7 +27,8 @@ namespace MathlibExt.Topology.ClosedSubgroupSpaceKSpaceKourovka9Problem46Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.46 (I. V.
-Protasov). UnsolvedMath record UM-00700579 (`KOU-9.46`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00700579 (`KOU-9.46`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Reading. `G` is a Hausdorff locally compact group; countable weight is second countability. The
 `E`-topology is the Vietoris topology on the closed subgroups (the 8.63 module's `vietorisTopology`;
