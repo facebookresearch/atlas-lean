@@ -62,7 +62,8 @@ example : retainedTau tied {0, 1, 2} = 2 / 3 := by
   norm_num [Finset.sum_insert, Finset.filter_insert, Finset.filter_singleton,
     tied, kendallTauKernel, Real.sign]
 
-example : maximalThresholdedKendall.atCutoff (List.ofFn concordant) (2, 2) = (1 : WithBot ℝ) := by
+private theorem concordant_cutoff_two :
+    maximalThresholdedKendall.atCutoff (List.ofFn concordant) (2, 2) = (1 : WithBot ℝ) := by
   rw [concordant_list]
   norm_num [maximalThresholdedKendall.atCutoff, maximalThresholdedKendall.orientation,
     List.offDiag]
@@ -75,7 +76,8 @@ example : maximalThresholdedKendall.atCutoff (List.ofFn concordant) (4, 4) = ⊥
   rw [concordant_list]
   norm_num [maximalThresholdedKendall.atCutoff]
 
-example : maximalThresholdedKendall (List.ofFn discordant) = (((-1 : ℝ) : WithBot ℝ)) := by
+private theorem discordant_maximal :
+    maximalThresholdedKendall (List.ofFn discordant) = (((-1 : ℝ) : WithBot ℝ)) := by
   rw [discordant_list]
   have hs : ([0, 1, 2, 3] : List ℝ).Pairwise (· ≤ ·) := by
     norm_num [List.pairwise_cons]
@@ -87,12 +89,22 @@ example : maximalThresholdedKendall (List.ofFn discordant) = (((-1 : ℝ) : With
     maximalThresholdedKendall.atCutoff, maximalThresholdedKendall.orientation,
     List.offDiag]
 
+example : (1 : WithBot ℝ) ≤ maximalThresholdedKendall (List.ofFn concordant) := by
+  have hs : ([0, 1, 2, 3] : List ℝ).Pairwise (· ≤ ·) := by
+    norm_num [List.pairwise_cons]
+  have hsort := List.mergeSort_eq_self (· ≤ ·) hs
+  apply (maximalTau_spec 4 concordant (by norm_num)).2.1.2
+  refine ⟨2, 2, ?_, ?_, concordant_cutoff_two.symm⟩
+  · norm_num [orderStatistic, concordant, Fin.univ_val_map, hsort]
+  · norm_num [orderStatistic, concordant, Fin.univ_val_map, hsort]
+
 example : ∃ tX tY : ℝ,
-    orderStatistic (fun i => (tied i).1) 2 ≤ tX ∧
-    orderStatistic (fun i => (tied i).2) 2 ≤ tY ∧
-    maximalThresholdedKendall (List.ofFn tied) =
-      maximalThresholdedKendall.atCutoff (List.ofFn tied) (tX, tY) := by
-  exact (maximalTau_spec 4 tied (by norm_num)).2.1.1
+    orderStatistic (fun i => (discordant i).1) 2 ≤ tX ∧
+    orderStatistic (fun i => (discordant i).2) 2 ≤ tY ∧
+    maximalThresholdedKendall.atCutoff (List.ofFn discordant) (tX, tY) =
+      (((-1 : ℝ) : WithBot ℝ)) := by
+  obtain ⟨tX, tY, htX, htY, h⟩ := (maximalTau_spec 4 discordant (by norm_num)).2.1.1
+  exact ⟨tX, tY, htX, htY, h.symm.trans discordant_maximal⟩
 
 example : 0 < Real.log (Real.log (4 : ℝ)) := by
   exact ((maximalTau_spec 4 tied (by norm_num)).2.2 (by norm_num)).1
