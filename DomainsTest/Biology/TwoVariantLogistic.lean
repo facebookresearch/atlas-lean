@@ -15,12 +15,14 @@ import Mathlib.Probability.Distributions.Bernoulli
 # Tests for two-variant logistic replacement and the selection coefficient
 
 Concrete corollaries of
-`WantedExt.Biology.TwoVariantLogisticWanted.two_variant_logistic_replacement` at
-`N_D = 1`, `N_G = 2`, `r = 1`, `s = 1 / 2`: frequency bounds and values, the log-odds,
+`WantedExt.Biology.TwoVariantLogisticWanted.two_variant_logistic_replacement`, with most
+tests at `N_D = 1`, `N_G = 2`, `r = 1`, `s = 1 / 2`: frequency bounds and values, the log-odds,
 recentering, identification of `r * s`, recovery of `s`, interval projection, the
 Euler–Lotka renewal equation on a fixed generation interval, the exponential and
 fixed-interval reproduction numbers, a single Bernoulli genotype sample, and a paired
-two-sample Bernoulli observation with its regression log-likelihood.
+two-sample Bernoulli observation with its regression log-likelihood. Identification is
+tested for arbitrary rates `r s r' s'`, and recovery of `s` is also tested at `r = 2`,
+`s = 1 / 4`.
 -/
 
 namespace DomainsTest.Biology.TwoVariantLogistic
