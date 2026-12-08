@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/AbsoluteLucasPseudoprimesPrimaryThirteenCarmichaelPairsOfPrimeKTuples.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d09500dc91425df43483a6ed36c06c4ab806e382061ea8ffda8f2cc44c2ea3f", "rationale": "Moved `IsSecondaryDCarmichael` from WantedExt/NumberTheory/AbsoluteLucasPseudoprimesWanted.lean when `primaryThirteenCarmichael_pairs_of_primeKTuples` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/NumberTheory/AbsoluteLucasPseudoprimesPrimaryThirteenCarmichaelPairsOfPrimeKTuples.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d41ae68668138537140fd9b8445849f6b74e592edd752bf427464296d392a125", "rationale": "Theorems 8 and 9 moved out of the wanted module into their proved modules, and the thirteen-Carmichael module imports the shared IsSecondaryDCarmichael from the five-Carmichael module instead of a second copy."}
   ]
 }

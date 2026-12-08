@@ -34,10 +34,6 @@ These remarks are background from the source; they are not part of the definitio
 
     $$\frac{\partial \mathbf{F}_a}{\partial \lambda_a} = \boldsymbol{\Pi}_1 \otimes \boldsymbol{\Pi}^1 + \boldsymbol{\Pi}_2 \otimes \boldsymbol{\Pi}^2 - 2 \lambda_a^{-3} \boldsymbol{\Pi}_3 \otimes \boldsymbol{\Pi}^3 .$$
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - J. Stålhand, A. Klarbring and G. A. Holzapfel, "A mechanochemical 3D continuum model for smooth muscle contraction under finite strains", *Journal of Theoretical Biology* 268 (2011), 120–130, <https://doi.org/10.1016/j.jtbi.2010.10.008>, cited from the authors' accepted manuscript (HAL, hal-00642436), whose numbering and pages are used here: Section 2.2, pp. 9–11, the decomposition (3) and equations (4)–(9).

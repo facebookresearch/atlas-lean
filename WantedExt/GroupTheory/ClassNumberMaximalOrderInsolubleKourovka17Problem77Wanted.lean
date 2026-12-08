@@ -27,8 +27,9 @@ namespace MathlibExt.GroupTheory.ClassNumberMaximalOrderInsolubleKourovka17Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.77 (R.
-Heffernan, D. MacHale). UnsolvedMath record UM-00701379 (`KOU-17.77`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Heffernan, D. MacHale). UnsolvedMath record UM-00701379 (`KOU-17.77`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The number of conjugacy classes is `Nat.card (ConjClasses G)`; a group of maximal order with `k`
 classes is one whose order is at least that of every finite group with `k` classes (such groups
