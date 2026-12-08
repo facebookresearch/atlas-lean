@@ -19,11 +19,11 @@ The statement is a scaling within the model. Blood is not Newtonian, vessels are
 flow is pulsatile, so the law describes how radius, length and viscosity enter resistance rather than the measured
 resistance of a particular vessel.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Pump power and the Poiseuille pipe law](../../../Physics/fluid-mechanics/pipe-flow-networks/pump-power-and-the-poiseuille-pipe-law.md), for Poiseuille's law as a constitutive law
-
-## Proof depends on
 
 ## Sources
 
