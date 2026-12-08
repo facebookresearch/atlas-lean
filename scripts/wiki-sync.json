@@ -192051,6 +192051,8 @@
 "WantedExt.Biology.MINDyNeuralMassWanted.field": "bf510ec8b52099ae",
 "WantedExt.Biology.MINDyNeuralMassWanted.mindy_model_and_transfer": "21c5c5752bc34bf8",
 "WantedExt.Biology.MINDyNeuralMassWanted.transfer": "78e6cc21480e6496",
+"WantedExt.Biology.MarkovBlanketUniquenessWanted.IsMarkovBlanket": "23806bbde26b0abe",
+"WantedExt.Biology.MarkovBlanketUniquenessWanted.markovBlanket_unique": "34dcbbbebf4a9cf9",
 "WantedExt.Biology.MarkovParametersWanted.impulseResponse": "8dd58faca50545ed",
 "WantedExt.Biology.MarkovParametersWanted.markovParameter": "fef5a2e1c1257113",
 "WantedExt.Biology.MarkovParametersWanted.markov_expansions": "2c05937812f0c68d",
