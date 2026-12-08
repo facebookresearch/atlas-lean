@@ -126,6 +126,7 @@ private theorem interior_forall (n₁ n₂ : ℕ) (δ₁ σ₁ σ₂ : ℝ)
       jointNoncentrality n₁ n₂ δ₁ σ₁ σ₂ ρ =
         singleTraitNoncentrality n₁ n₂ δ₁ σ₁ / (1 - ρ ^ 2) := by
   intro ρ hρ
+  have hthird := interior_eq n₁ n₂ δ₁ σ₁ σ₂ ρ hn₁ hn₂ hσ₁ hσ₂ hρ
   rw [mem_Ioo] at hρ
   have hρ2 : ρ ^ 2 < 1 := by nlinarith [hρ.1, hρ.2, sq_nonneg (ρ + 1), sq_nonneg (ρ - 1)]
   have h1ρ : (0 : ℝ) < 1 - ρ ^ 2 := by linarith
@@ -149,8 +150,7 @@ private theorem interior_forall (n₁ n₂ : ℕ) (δ₁ σ₁ σ₂ : ℝ)
     exact mul_pos hK hqfpos
   · rw [hlam]
     field_simp
-  · rw [hlam, singleTraitNoncentrality]
-    field_simp
+  · exact hthird
 
 private theorem endpoint_div (n₁ n₂ : ℕ) (δ₁ σ₁ σ₂ : ℝ) (s : ℝ)
     (hn₁ : 0 < n₁) (hn₂ : 0 < n₂)
@@ -429,9 +429,14 @@ private theorem gaussian_sq_tail_atTop (K : ℝ) (hK : 0 ≤ K) :
 private theorem chiSquare_real_Iic_zero (d : ℕ) :
     (chiSquareMeasure d).real (Iic 0) = 0 := by
   have hIio : (chiSquareMeasure d) (Iio 0) = 0 := by
-    rw [chiSquareMeasure, gammaMeasure, withDensity_apply _ measurableSet_Iio,
-      setLIntegral_congr_fun measurableSet_Iio
-        (fun x hx => gammaPDF_of_neg (mem_Iio.mp hx)), lintegral_zero]
+    rw [chiSquareMeasure]
+    have h := ae_nonneg_gammaMeasure ((d : ℝ) / 2) (1 / 2)
+    rw [ae_iff] at h
+    have hset : {x : ℝ | ¬ 0 ≤ x} = Iio (0 : ℝ) := by
+      ext x
+      simp only [mem_ofPred_eq, mem_Iio, not_le]
+    rw [hset] at h
+    exact h
   have hsing : (chiSquareMeasure d) {0} = 0 := chiSquareMeasure_singleton d 0
   have hunion : Iic (0 : ℝ) = Iio 0 ∪ {0} := by
     ext x
