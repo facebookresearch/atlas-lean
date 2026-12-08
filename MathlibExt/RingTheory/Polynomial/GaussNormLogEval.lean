@@ -119,7 +119,7 @@ private theorem abv_eval_eq_gaussNorm_mul_prod_aux {K : Type*} [Field K] [IsAlgC
 
 /-- For a nonzero polynomial over an algebraically closed field with a
 nonarchimedean absolute value, the logarithm of the absolute value at a point
-of the closed unit disk is the logarithm of the Gauss norm plus the sum of
+`z` of the closed unit disk with `p(z) ≠ 0` is the logarithm of the Gauss norm plus the sum of
 `log (v (z - a))` over the roots `a` in the closed unit disk, counted with
 multiplicity. -/
 public theorem log_abv_eval_eq_log_gaussNorm_add_sum {K : Type*} [Field K] [IsAlgClosed K]
