@@ -24,17 +24,11 @@ $$
 c_{i,1} V_1 + c_{i,2} V_2 = M_i \qquad (i = 1, \dots, n).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Molar electrochemical potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential.md)
-
-## Proof depends on
-
-None.
-
-## Related topics
-
-- [Donnan membrane equilibrium](donnan-membrane-equilibrium.md) derives the multi-ion Gibbs–Donnan ratio law and the closed-form equal-volume uni-univalent salt transfer and membrane potential.
 
 ## Sources
 
