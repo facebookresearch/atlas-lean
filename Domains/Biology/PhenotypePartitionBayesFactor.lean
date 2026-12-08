@@ -187,7 +187,6 @@ noncomputable def marginalIndirect (γ : κ → TraitPartition ι)
     (q : Option κ → ℝ) (j : ι) : ℝ :=
   ∑ k ∈ Finset.univ.filter (fun k ↦ j ∈ (γ k).I), q (some k)
 
-open scoped Classical in
 set_option linter.unusedVariables false in
 /-- **Partitions are conditional tests, with model averaging** (Stephens 2013,
 conditions C1–C2 and Eqs (1), (2), (5)–(9)). For every non-null partition, the Bayes
@@ -276,6 +275,7 @@ public theorem partitionBayesFactor_conditional_averaged_marginals
       div_ne_zero hnum hZ'
     field_simp
   · intro j
+    classical
     have hunion : Finset.univ.filter (fun k ↦ j ∈ (γ k).U)
           ∪ Finset.univ.filter (fun k ↦ j ∈ (γ k).D)
           ∪ Finset.univ.filter (fun k ↦ j ∈ (γ k).I) = Finset.univ := by
