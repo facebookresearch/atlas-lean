@@ -18,12 +18,11 @@ $$\mu(x)=g'(x)=\Omega(1-2x)+k_BT\ln\frac{x}{1-x}=\Omega(1-2x)+2k_BT\operatorname
 
 For $\Omega=0$ (the **ideal lattice gas** or ideal solid solution) $\mu=k_BT\ln\frac{x}{1-x}$, i.e. activity
 $a=x/(1-x)$ and activity coefficient $\gamma=1/(1-x)$ relative to $x$; $\gamma\to\infty$ as $x\to1$ because of
-crowding. $\Omega>0$ corresponds to effective attraction between intercalated particles and favours phase
-separation.
+crowding.
 
 ## Context
 
-Graduate electrochemistry of intercalation electrodes. The model describes the voltage profiles of Li-ion electrode materials, from solid-solution (sloping) to phase-separating (flat) behaviour, and is the thermodynamic starting point for intercalation pseudocapacitance in layered hosts such as conductive coordination polymers and layered organic cathodes.
+Graduate electrochemistry of intercalation electrodes. The model describes the voltage profiles of Li-ion electrode materials, from solid-solution (sloping) to phase-separating (flat) behaviour, and is the thermodynamic starting point for intercalation pseudocapacitance in layered hosts such as conductive coordination polymers and layered organic cathodes. The interaction threshold for convexity of $g$ is in [Critical interaction for convexity of the regular solution](critical-interaction-for-phase-separation.md).
 
 ## Expansion
 
