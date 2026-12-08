@@ -1,4 +1,4 @@
 # Batch Mass
 
-Joint probability of one measurement batch on independent prepared copies.
-Independence is conditional on the current circuit parameters.
+At fixed `θ`, the probability of batch `x` is the product over terms `ℓ` and shots `j` of the
+Born probabilities of outcome `x(ℓ, j)` in the `ℓ`-th basis on `U(θ)ψ₀`.
