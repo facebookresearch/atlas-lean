@@ -42,8 +42,9 @@ ratio `jinThreeSPM / (anonymousReserveBenchmark jinThreeLaws).toReal` equals `ji
 (because `anonymousReserveBenchmark jinThreeLaws = 1`).
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
-Theorem 3. -/
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5, proof
+of Theorem 3 (the OPT formula and AR = 1). The exact equality for `jinThreeLaws` is derived here
+from `jinThree_anonymousReserveBenchmark_eq`. -/
 theorem jinThree_optimal_div_reserveBenchmark_eq :
     jinThreeSPM / (anonymousReserveBenchmark jinThreeLaws).toReal = jinThreeSPM := by
   rw [jinThree_anonymousReserveBenchmark_eq, ENNReal.toReal_ofReal zero_le_one, div_one]
@@ -53,8 +54,9 @@ jinThreeLaws).toReal` lies strictly inside the four-decimal rounding cell `(2.13
 of `2.1361`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
-Theorem 3. -/
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5, proof
+of Theorem 3 and Figure 4 (the reported approximation). The strict rounding interval is derived
+here for `v₁ = 15699/10000` and the chosen root `v₂ = jinThreeV₂`. -/
 theorem jinThree_optimal_div_reserveBenchmark_round :
     jinThreeSPM / (anonymousReserveBenchmark jinThreeLaws).toReal ∈
       Ioo (213605 / 100000) (213615 / 100000) := by
@@ -69,8 +71,10 @@ jinThreeLaws` mechanism whose `ENNReal.ofReal` expected total payment strictly e
 `ENNReal.ofReal c * anonymousReserveBenchmark jinThreeLaws`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
-Theorem 3. -/
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5, proof
+of Theorem 3 (the OPT formula and AR = 1). The upper bound for every Bayesian-admissible
+mechanism and the strict lower witnesses for every `0 ≤ c < jinThreeSPM` are derived here from
+`jinThree_isLUB_optimalRevenue` for this law. -/
 theorem jinThree_optimal_ratio_sharp :
     (∀ p x, IsBayesianAdmissible jinThreeLaws p x →
       ENNReal.ofReal (∫ t, ∑ j, x t j ∂Measure.pi jinThreeLaws) ≤
