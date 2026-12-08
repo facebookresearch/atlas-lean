@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Cdc42BulkSurface
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
@@ -17,25 +18,6 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 namespace WantedExt.Biology.Cdc42BulkSurfaceWanted
 
 open MeasureTheory
-
-/-- The Euclidean three-dimensional cytosolic space. -/
-abbrev Space := EuclideanSpace ℝ (Fin 3)
-
-/-- The Laplace–Beltrami operator on the radius-`R` sphere, evaluated using a smooth
-ambient extension `h`. At `‖x‖ = R > 0`, `n = x / R` is the outward unit normal and
-`ΔΓ h = Δ h - D²h(n,n) - (2/R) Dh(n)`. -/
-noncomputable def surfaceLaplacian (R : ℝ) (h : Space → ℝ) (x : Space) : ℝ :=
-  let n := R⁻¹ • x
-  Laplacian.laplacian h x - iteratedFDeriv ℝ 2 h x ![n, n] -
-    (2 / R) * fderiv ℝ h x n
-
-/-- Bulk mass plus membrane mass. The membrane area integral is parametrized by the
-unit sphere with Mathlib's area measure and the radius-squared area scaling. -/
-noncomputable def totalMass (R : ℝ) (G A I : ℝ → Space → ℝ) (t : ℝ) : ℝ :=
-  (∫ x in Metric.ball (0 : Space) R, G t x) +
-    R ^ 2 * ∫ y : Metric.sphere (0 : Space) 1,
-      (A t (R • (y : Space)) + I t (R • (y : Space)))
-      ∂(volume : Measure Space).toSphere
 
 /-- **Mass conservation in the bulk-surface Cdc42 model.** Mass conservation for the
 bulk-surface Cdc42 model on the ball `Ω = {‖x‖ < R}` with membrane `Γ = {‖x‖ = R}`,
@@ -57,7 +39,8 @@ source's `F = k₂ I - k₋₂ A + k₃ A² I` and
 Source: J. Borgqvist, A. Malik, C. Lundholm, A. Logg, P. Gerlee, and M. Cvijovic,
 "Cell polarisation in a bulk-surface model can be driven by both classic and
 non-classic Turing instability", npj Systems Biology and Applications 7, 13 (2021),
-Results, "The reaction–diffusion model of Cdc42 activation", equations (1)–(2);
+Results, "The reaction–diffusion model of Cdc42 activation", equations (1)–(3) and the
+mass-conservation computation after (3);
 https://doi.org/10.1038/s41540-021-00173-x. -/
 public theorem_wanted totalMass_hasDerivAt_zero
     (R DG DA DI : ℝ) (hR : 0 < R)
