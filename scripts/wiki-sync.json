@@ -187778,6 +187778,7 @@
 "WantedExt.Biology.BQuartetInferenceWanted.bQuartet_inference": "be7e727cc32a6aff",
 "WantedExt.Biology.BQuartetInferenceWanted.restrictionTaxonVertex": "fa5ec8b8157f0d91",
 "WantedExt.Biology.BQuartetInferenceWanted.taxonRestrictionGraph": "c330ce35152e9818",
+"WantedExt.Biology.BackgroundMortalityEquivalenceWanted.background_mortality_post_reproductive_survival_equivalence": "ff11693e68ed0287",
 "WantedExt.Biology.BackwardMigrationRatesWanted.backwardMigrationRates": "0e737d0d8c7ec1a6",
 "WantedExt.Biology.BackwardMigrationRatesWanted.constantSizePolynomial": "15d7a7eb560ed09b",
 "WantedExt.Biology.BackwardMigrationRatesWanted.daughterFlow": "23ab27bd7d45d815",
