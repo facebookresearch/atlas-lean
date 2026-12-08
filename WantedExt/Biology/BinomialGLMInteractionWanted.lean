@@ -25,12 +25,14 @@ open Domains.Biology.CancerGenomics.RegionalHeterogeneity
 open MathlibExt.Probability.Statistics.MultipleTesting
 open scoped BigOperators
 
-/-- Gene effects, sample-wide cellularity shifts, and departures on the logit scale. -/
+/-- Success probability of gene `i` in sample `j`: the inverse logit of the gene effect `α i` plus
+the sample-wide cellularity shift `β j` plus the departure `γ i j`. -/
 noncomputable def successProbability {g b : ℕ} (α : Fin g → ℝ) (β : Fin b → ℝ)
     (γ : Fin g → Fin b → ℝ) (i : Fin g) (j : Fin b) : ℝ :=
   Real.sigmoid (α i + β j + γ i j)
 
-/-- Sum-to-zero constraints give the main effects and interactions identifiable coordinates. -/
+/-- Sum-to-zero constraints: the sample effects `β j` sum to zero, and the interactions `γ i j` sum
+to zero over samples for each gene and over genes for each sample. -/
 def CenteredEffects {g b : ℕ} (β : Fin b → ℝ) (γ : Fin g → Fin b → ℝ) : Prop :=
   (∑ j, β j) = 0 ∧ (∀ i, (∑ j, γ i j) = 0) ∧ (∀ j, (∑ i, γ i j) = 0)
 
@@ -58,11 +60,13 @@ def mainEffectSpace (g b : ℕ) : Submodule ℝ (Fin g → Fin b → ℝ) where
     rintro c η ⟨α, β, hη⟩
     exact ⟨c • α, c • β, fun i j => by simp [hη i j, mul_add]⟩
 
-/-- The tumour-wide interaction null. -/
+/-- The tumour-wide interaction null: every interaction vanishes, `γ i j = 0` for all genes `i` and
+samples `j`. -/
 def InteractionNull {g b : ℕ} (γ : Fin g → Fin b → ℝ) : Prop :=
   ∀ i j, γ i j = 0
 
-/-- The gene-specific null involves only the selected gene's interactions. -/
+/-- The gene-specific null: all interactions of the selected gene `k` vanish, `γ k j = 0` for every
+sample `j`. -/
 def GeneInteractionNull {g b : ℕ} (γ : Fin g → Fin b → ℝ) (k : Fin g) : Prop :=
   ∀ j, γ k j = 0
 
@@ -102,8 +106,8 @@ def bhRejectionLevels {m : ℕ} (p : Fin m → ℝ) (t : Fin m) : Set ℝ :=
   {q : ℝ | q ∈ Set.Icc 0 1 ∧
     p t ≤ q * stepUpIndex (fun k => q * k / m) p / m}
 
-/-- BH adjusted p-value, expressed as the least level at which the step-up rule rejects.
-This includes ties and returns zero for a zero raw p-value. -/
+/-- BH adjusted p-value: the infimum of the significance levels in `[0, 1]` at which the BH step-up
+rule rejects (`bhRejectionLevels`). -/
 noncomputable def bhAdjustedPValue {m : ℕ} (p : Fin m → ℝ) (t : Fin m) : ℝ :=
   sInf (bhRejectionLevels p t)
 
@@ -123,10 +127,10 @@ structure TestResult (g : ℕ) where
 /-- **Binomial GLM interaction test for intratumour heterogeneity.** On the read counts used by
 `Panel.heterogeneityIndex`, use the quasi-binomial model with inverse-logit gene effects `α`,
 sample-wide cellularity shifts `β`, and interactions `γ`, with mean `n * π` and variance
-`φ * n * π * (1 - π)`. The dispersion `φ ≥ 1` is fixed across fits. Sum-to-zero constraints
-identify the effects. Each tumour `t` has its own gene and sample counts `g t` and `b t`:
-there are `g t * b t` observations, `g t + b t - 1` main-effect parameters, and at most
-`(g t - 1) * (b t - 1)` identifiable interactions.
+`φ * n * π * (1 - π)`. The dispersion `φ ≥ 1` is fixed across fits. The sample effects and
+interactions satisfy the sum-to-zero constraints `CenteredEffects`. Each tumour `t` has its own gene
+and sample counts `g t` and `b t`: there are `g t * b t` observations, `g t + b t - 1` main-effect
+parameters, and at most `(g t - 1) * (b t - 1)` identifiable interactions.
 
 Compare the additive null `∀ i j, γ t i j = 0` to the full model using twice the improvement in
 binomial log likelihood divided by `φ`, with a chi-square reference having
@@ -134,7 +138,7 @@ binomial log likelihood divided by `φ`, with a chi-square reference having
 that gene only and has null `∀ j, γ t k j = 0`; its chi-square reference degrees of freedom are
 the increase in model dimension. Correct tumour p-values with the Benjamini–Hochberg step-up
 procedure over the entire family and call a tumour heterogeneous at the supplied corrected
-significance level. Raw p-values lie in `[0, 1]`, so each BH adjustment set contains level one.
+significance level. Raw p-values lie in `[0, 1]`, and each BH adjustment set is nonempty.
 
 This is a specification of the testing procedure, not an exact finite-sample chi-square-law or
 FDR-control claim. The latent `X` are real-valued quasi-counts with finite second moments, not
