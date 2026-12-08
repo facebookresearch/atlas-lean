@@ -22,7 +22,6 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.GCongr
 import MathlibExt.Combinatorics.LittlewoodOfford
-import MathlibExt.Combinatorics.SubsetSumConcentrationErdosProblem362
 
 /-!
 # Concentration of fixed-size subset sums
@@ -31,7 +30,8 @@ import MathlibExt.Combinatorics.SubsetSumConcentrationErdosProblem362
 `fixedSizeSubsetSumCountBound_holds` proves it with the absolute constant `64`.
 
 Source: T. F. Bloom, Erdős Problems, Problem #362,
-https://www.erdosproblems.com/362 (status PROVED (LEAN)); resolution: A. Sárközy and E. Szemerédi,
+https://www.erdosproblems.com/362 (status PROVED (LEAN)). UnsolvedMath record UM-30006838
+(`EP-362`), dataset ulamai/UnsolvedMath v1.8.0. Resolution: A. Sárközy and E. Szemerédi,
 Über ein Problem von Erdős und Moser, Acta Arith. (1965), 205-208; G. Halász, Estimates for the
 concentration function of combinatorial number theory and probability, Period. Math. Hungar. (1977),
 197-211, erdosproblems.com/362: the first question answered by Sárközy and Szemerédi, the second by
