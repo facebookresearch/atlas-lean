@@ -32,7 +32,8 @@ open MetaMathlibExt.ComplexityTheory
 def boolean_instance (I : CSPInstance) : Prop :=
   CSPWellFormed I ∧ I.2.1 = 2
 
-/-- Satisfiable Boolean instances, including instances with no constraints. -/
+/-- A well-formed Boolean instance belongs to this set if some assignment satisfies every
+constraint. With no constraints, every assignment has value one. -/
 def satisfiable_instances : Set CSPInstance :=
   {I | boolean_instance I ∧ ∃ assign, cspVal I assign = 1}
 
@@ -53,9 +54,9 @@ def PromiseP (yes no : Set CSPInstance) : Prop :=
     S ∈ Cslib.Turing.MultiTapeTM.Classes.P ∧ separates S yes no
 
 /-- Languages with nonadaptive Boolean PCPs using at most two proof queries, perfect
-completeness, and a constant positive soundness gap. Randomness is logarithmic in input
-length; padding gives exactly `c * (Nat.log2 (n + 1) + 1)` random bits. Query positions and
-verdicts are polynomial-time computable under the canonical encodings. -/
+completeness, and a constant positive soundness gap. On inputs of length `n`, the verifier uses
+exactly `c * (Nat.log2 (n + 1) + 1)` random bits. Query positions and verdicts are
+polynomial-time computable under the canonical encodings. -/
 def constant_gap_two_query_pcp : DecisionComplexityClass :=
   {L | ∃ δ : ℝ, 0 < δ ∧ ∃ c : ℕ,
     ∃ queries : List Bool × List Bool → List ℕ,
@@ -87,10 +88,6 @@ For the complexity-theoretic consequence, if all languages in `NP` have constant
 logarithmic-randomness, Boolean PCPs with at most two queries and perfect completeness, then
 `P = NP`. These classes use the canonical multi-stack model; polynomial-time computability
 of the characteristic function of `S` is stated explicitly alongside multi-tape membership.
-
-Each forbidden Boolean pair yields a clause excluding that pair, giving at most four clauses
-of width two per constraint. Exact satisfiability is then decided by the implication-graph
-criterion `Cslib.Algorithms.SAT.TwoSAT.cnfSat_iff_of_isTwoCNF`.
 
 Source: O. Goldreich, "Computational Complexity: A Conceptual Perspective", Cambridge
 University Press, 2008. -/
