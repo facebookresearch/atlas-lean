@@ -293,11 +293,13 @@ theorem exists_taxEquilibrium_path {Pd Ps : ℝ → ℝ} {qstar : ℝ}
     filter_upwards [hright'] with τ hτ
     exact hτ
 
-/-- Harberger small-tax approximation with a controlled remainder: for inverse demand and supply
-`C²` at `qstar` with `Ps'(qstar) > Pd'(qstar)`, along any equilibrium path continuous at `τ = 0`
-(the branch through `qstar`), the deadweight loss equals `τ² / (2 (Ps'(qstar) - Pd'(qstar)))` up
-to `O(τ³)`. For nonlinear schedules the triangle formula is not exact; only the remainder is
-controlled. -/
+/-- **Harberger approximation of deadweight loss for small taxes.** Harberger small-tax
+approximation with a controlled remainder. Let `Pd` and `Ps` be twice continuously differentiable at
+`q*` with `Ps'(q*) - Pd'(q*) > 0`, and let `τ ↦ q(τ)` be an equilibrium path through `q*`:
+`q(0) = q*`, `q` continuous at `0`, and `Pd(q(τ)) - Ps(q(τ)) = τ` for `τ` near `0`. Then the
+deadweight loss `∫_{q(τ)}^{q*} (Pd(x) - Ps(x)) dx` equals `τ² / (2 (Ps'(q*) - Pd'(q*)))` up to a
+remainder `O(τ³)` as `τ → 0`. For nonlinear schedules the triangle formula need not be exact; only
+the remainder is controlled. -/
 theorem deadweightLoss_sub_harberger_isBigO {Pd Ps : ℝ → ℝ} {qstar : ℝ} {q : ℝ → ℝ}
     (hd : ContDiffAt ℝ 2 Pd qstar) (hs : ContDiffAt ℝ 2 Ps qstar)
     (hslope : 0 < deriv Ps qstar - deriv Pd qstar)
