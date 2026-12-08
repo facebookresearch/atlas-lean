@@ -64,19 +64,6 @@ theorem sat_know_of_common_of_mem {i : Agent} (hi : i ∈ G) :
   intro h v hrel
   exact h v (Relation.ReflTransGen.single ⟨i, hi, hrel⟩)
 
-/-- Induction: a formula that holds at `w` and is preserved along every
-single group step is common knowledge at `w`. -/
-theorem common_induction
-    (h0 : Sat M φ w)
-    (hstep : ∀ u, Sat M φ u → ∀ i ∈ G, ∀ v, M.rel i u v → Sat M φ v) :
-    Sat M (.common G φ) w := by
-  intro v h
-  induction h with
-  | refl => exact h0
-  | tail _ h2 ih =>
-      obtain ⟨i, hi, hrel⟩ := h2
-      exact hstep _ ih i hi _ hrel
-
 /-- Induction, general invariant form: any predicate `P` that holds at `w`,
 implies `φ` wherever it holds, and is preserved along every single group
 step, certifies common knowledge of `φ` at `w`. -/
@@ -94,6 +81,14 @@ theorem sat_common_induction {P : World → Prop}
         exact hstep _ ih i hi _ hrel
   intro v h
   exact himp v (hP v h)
+
+/-- Induction: a formula that holds at `w` and is preserved along every
+single group step is common knowledge at `w`. -/
+theorem common_induction
+    (h0 : Sat M φ w)
+    (hstep : ∀ u, Sat M φ u → ∀ i ∈ G, ∀ v, M.rel i u v → Sat M φ v) :
+    Sat M (.common G φ) w :=
+  sat_common_induction M (P := Sat M φ) h0 (fun _ h => h) hstep
 
 end Epistemic
 end Cslib
