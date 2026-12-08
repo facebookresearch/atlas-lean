@@ -9,3 +9,4 @@ Classification of extracellularly recorded neurons by community detection on a d
 - [Sym Matrix](sym-matrix.md)
 - [Fuzzy Graph](fuzzy-graph.md)
 - [Fuzzy $k$-nearest-neighbour graph of spike waveforms](fuzzy-k-nearest-neighbour-graph-of-spike-waveforms.md)
+- [The local scales and the bounds of the fuzzy k-nearest-neighbour graph of spike waveforms](local-scale-properties-and-fuzzy-graph-b.md)

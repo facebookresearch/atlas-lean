@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.UltraflatUnimodularPolynomialsAMR22Problem4031Want
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 4.31 (P. Erdős and D. Newman). UnsolvedMath record
-UM-02304031 (`AMR-022-4031`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-02304031 (`AMR-022-4031`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only (D4) and (D5) are stated here. The other parts of Problem 4.31: (D2) for unimodular
 coefficients is refuted (WantedExt `UnimodularPolynomialSupNormErdosProblem230Wanted`, the same

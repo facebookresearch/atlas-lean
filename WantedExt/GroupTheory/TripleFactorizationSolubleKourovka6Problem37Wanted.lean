@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.TripleFactorizationSolubleKourovka6Problem37Wan
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.37 (V. S.
 Monakhov; question of H. Wielandt and O. H. Kegel). UnsolvedMath record UM-00700382 (`KOU-6.37`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Products are set products of subgroups; soluble is Mathlib's `Group.IsSolvable`.
 -/

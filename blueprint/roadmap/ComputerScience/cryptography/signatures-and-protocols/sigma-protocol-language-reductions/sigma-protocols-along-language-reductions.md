@@ -6,7 +6,9 @@ Let $R \subseteq \mathcal{X} \times \mathcal{Y}$ and $R' \subseteq \mathcal{X}' 
 
 Transcripts of $P'_{f,g}$ on $(x, y)$ are transcripts of $P'$ on $(f(x,y), g(y))$, which lies in $R'$ by (i), so completeness and the simulated transcript law are inherited; the verifier only sees $g(y)$. An extractor for $P'$ on $g(y)$ outputs a witness for $g(y)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [A Sigma protocol](../zero-knowledge-proofs/sigma-protocol.md)
 - [Completeness of a Sigma protocol](../zero-knowledge-proofs/complete.md)
