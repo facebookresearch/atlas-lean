@@ -15,7 +15,7 @@ On the $i$-th signing query, at most $Q_s + Q_{\mathrm{ro}} + 1$ oracle points h
 ## Depends on
 
 - [The random oracle model](../../lattice-post-quantum-and-advanced-encryption/random-oracle-constructions/the-random-oracle-model.md)
-- [Guessing probability, min-entropy and collision probability](../../hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 - [A Sigma protocol](../../zero-knowledge-snarks-and-mpc/zero-knowledge-proofs/sigma-protocol.md)
 - [Fiat–Shamir signatures from Sigma protocols are EUF-CMA secure in the random oracle model](../../signatures-and-commitments/sigma-protocols-and-fiat-shamir/identification-and-fiat-shamir/fiat-shamir-signatures.md)
 - [Signature schemes and (strong) unforgeability in the random oracle model](../../signatures-and-commitments/sigma-protocols-and-fiat-shamir/random-oracle-signatures/rom-signature-unforgeability.md)

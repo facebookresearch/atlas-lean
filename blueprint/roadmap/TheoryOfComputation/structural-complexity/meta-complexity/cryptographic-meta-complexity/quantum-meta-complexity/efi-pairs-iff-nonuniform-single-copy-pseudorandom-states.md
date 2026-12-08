@@ -14,13 +14,13 @@ As a corollary there is an explicit universal EFI construction: an $(\epsilon,\d
 
 ## Depends on
 
-- [EFI pairs: efficient, statistically far, computationally indistinguishable states](../../../../pseudorandomness/complexity-foundations-of-cryptography/microcrypt-and-quantum-one-wayness/efi-pairs.md)
-- [Haar-random states and t-copy indistinguishability](../../../../pseudorandomness/complexity-foundations-of-cryptography/pseudorandom-quantum-states-and-unitaries/haar-random-states.md)
+- [EFI pairs: efficient, statistically far, computationally indistinguishable states](../../../../../ComputerScience/cryptography/quantum-cryptography/microcrypt-and-quantum-one-wayness/efi-pairs.md)
+- [Haar-random states and t-copy indistinguishability](../../../../../ComputerScience/cryptography/quantum-cryptography/pseudorandom-quantum-states-and-unitaries/haar-random-states.md)
 - [Negligible functions](../../../time-and-space-classes/time-and-space-complexity-classes/part-04/negligible.md)
 
 ## Proof depends on
 
-- [Pseudorandom quantum state generators](../../../../pseudorandomness/complexity-foundations-of-cryptography/pseudorandom-quantum-states-and-unitaries/pseudorandom-quantum-states.md)
+- [Pseudorandom quantum state generators](../../../../../ComputerScience/cryptography/quantum-cryptography/pseudorandom-quantum-states-and-unitaries/pseudorandom-quantum-states.md)
 
 ## Sources
 

@@ -9,7 +9,7 @@ By Lindsey's lemma, every $S \times T$ submatrix of the $N \times N$ Hadamard ma
 ## Depends on
 
 - [K-Ramsey graphs and bipartite K-Ramsey graphs](ramsey-graphs-and-bipartite-ramsey-graphs.md)
-- [Guessing probability, min-entropy and collision probability](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Proof depends on
 

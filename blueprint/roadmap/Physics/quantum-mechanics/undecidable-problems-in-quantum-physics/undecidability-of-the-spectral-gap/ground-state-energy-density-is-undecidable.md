@@ -22,7 +22,7 @@ In the construction, $E_\rho=0$ exactly when a fixed universal Turing machine do
 ## Proof depends on
 
 - [Halting is undecidable](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [Quantum phase estimation](../../../../ComputerScience/quantum-algorithms/quantum-phase-estimation.md)
+- [Quantum phase estimation](../../../../TheoryOfComputation/quantum-computation/quantum-circuits-and-primitives/phase-estimation-coefficient-bound/quantum-phase-estimation.md)
 
 ## Expansion
 

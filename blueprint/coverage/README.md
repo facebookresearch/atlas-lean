@@ -73,7 +73,7 @@ Computer-science developments, including algorithms applied to other domains.
 - [Databases](../roadmap/ComputerScience/databases-and-information-retrieval/README.md)
 - [Machine learning](../roadmap/ComputerScience/machine-learning/README.md)
 - [Heuristic search and planning](../roadmap/ComputerScience/artificial-intelligence/README.md)
-- [Quantum algorithms](../roadmap/ComputerScience/quantum-algorithms/README.md)
+- [Quantum algorithms](../roadmap/TheoryOfComputation/quantum-computation/quantum-algorithms/README.md)
 
 ### PhyslibExt
 

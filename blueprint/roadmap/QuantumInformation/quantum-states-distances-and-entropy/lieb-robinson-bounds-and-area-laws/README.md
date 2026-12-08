@@ -17,5 +17,5 @@ Qudit frustration-free local Hamiltonians and spectral gaps, lattice spin system
 
 ## Related topics
 
-- [Fermion-to-qubit encodings](../../../ComputerScience/quantum-algorithms/fermion-to-qubit-encodings/README.md): Jordan–Wigner and Bravyi–Kitaev transformations and their Pauli-weight scaling.
+- [Fermion-to-qubit encodings](../../../TheoryOfComputation/quantum-computation/quantum-circuits-and-primitives/fermion-to-qubit-encodings/README.md): Jordan–Wigner and Bravyi–Kitaev transformations and their Pauli-weight scaling.
 - [Tensor Network States](../tensor-network-states/README.md): MPO, MPDO, and PEPS symmetry and positivity results.

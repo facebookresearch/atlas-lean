@@ -12,6 +12,7 @@ Valiant's PAC model, VC and Natarajan dimensions, agnostic PAC, ERM, query and s
 - [Exact learning from queries](exact-learning-from-queries/README.md)
 - [Learnability of convex learning problems](learnability-of-convex-problems/README.md)
 - [Learning k-CNF by elimination](learning-k-cnf-by-elimination/README.md)
+- [Learning under the uniform distribution](learning-under-the-uniform-distribution/README.md)
 - [Replicable Learning](replicable-learning/README.md)
 - [Replicable, Private and Universal Learning](replicable-private-and-universal-learning/README.md)
 - [Representative samples and uniform convergence](representative-samples-and-uniform-convergence/README.md)

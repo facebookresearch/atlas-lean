@@ -1,9 +1,9 @@
 # Setup certificate of the Kogge–Stone adder for $K \ge 1$, $n \ge 2$
 
 Let $n \ge 2$ and $K \ge 1$, and consider the $n$-bit
-[Kogge–Stone carry-lookahead adder with $K$ levels](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/kogge-stone-adder/carry-lookahead-adder.md),
+[Kogge–Stone carry-lookahead adder with $K$ levels](../../../../ComputerScience/computer-systems-and-networking/computer-architecture-and-digital-logic/kogge-stone-adder/carry-lookahead-adder.md),
 a circuit with $2n + 1$ inputs (the bits of the two summands and the carry-in) whose
-[depth is $2K + 3$](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/kogge-stone-adder/carry-lookahead-adder-depth.md).
+[depth is $2K + 3$](../../../../ComputerScience/computer-systems-and-networking/computer-architecture-and-digital-logic/kogge-stone-adder/carry-lookahead-adder-depth.md).
 Let its gate delays $d_j$ satisfy $0 \le d_j \le D$, let its inputs arrive at times $a_i \le t_q$
 with $t_q \ge 0$, and let $t_s, u, T$ be reals. If
 

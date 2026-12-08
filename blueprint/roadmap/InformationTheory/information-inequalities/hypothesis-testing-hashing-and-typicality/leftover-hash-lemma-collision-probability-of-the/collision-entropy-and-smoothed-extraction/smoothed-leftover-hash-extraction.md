@@ -21,7 +21,7 @@ The following smoothing forms for an arbitrary hash family are derived here and 
 
 ## Proof depends on
 
-- [Leftover hash lemma with side information](../../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma-with-side-information.md)
+- [Leftover hash lemma with side information](../../../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma-with-side-information.md)
 - [Universal hash family](../../../../../ComputerScience/data-structures/hashing/universal-hashing/is-universal.md)
 - [Concentration of conditional information in independent samples](concentration-of-conditional-information.md)
 

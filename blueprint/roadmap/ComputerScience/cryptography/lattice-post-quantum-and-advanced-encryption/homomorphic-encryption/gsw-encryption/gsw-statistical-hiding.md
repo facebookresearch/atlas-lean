@@ -18,7 +18,7 @@ Each row $r_i^{\mathsf T} A$ is a universal hash of $r_i$, so by the leftover ha
 
 ## Proof depends on
 
-- [Leftover hash lemma](../../../hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma.md)
 
 ## Sources
 

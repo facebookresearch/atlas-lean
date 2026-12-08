@@ -14,7 +14,7 @@ A returned key consistent with the sample is a consistent hypothesis from the fi
 
 ## Depends on
 
-- [Learning from uniform random examples](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/learning-under-the-uniform-distribution/learning-from-uniform-random-examples.md)
+- [Learning from uniform random examples](../../../../ComputerScience/machine-learning/pac-and-query-learning/learning-under-the-uniform-distribution/learning-from-uniform-random-examples.md)
 
 ## Proof depends on
 

@@ -23,7 +23,7 @@ Images of a uniform seed on a finite set $\Sigma$ satisfy the mass hypothesis wi
 ## Depends on
 
 - [Conditional entropy of a finite joint law](../../../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/finite-conditional-entropy.md)
-- [Guessing probability, min-entropy and collision probability](../../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 - [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on

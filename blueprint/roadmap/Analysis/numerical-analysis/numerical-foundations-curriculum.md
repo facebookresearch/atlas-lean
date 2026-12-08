@@ -120,7 +120,7 @@ Outcomes: transform a symmetric positive definite system by a symmetric positive
 
 - [Convergence of preconditioned conjugate gradients](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md).
 - The NP-completeness of [minimum fill-in](../../TheoryOfComputation/np-hard-graph-problems/feedback-sets-and-graph-editing/minimum-fill-in/README.md), which is why sparse direct solvers order heuristically.
-- [Communication lower bounds](../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/communication-lower-bounds/README.md) and [matrix multiplication algorithms](../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/matrix-multiplication-algorithms/README.md), for the cost model behind blocked and sparse kernels.
+- [Communication lower bounds](../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/communication-lower-bounds/README.md) and [matrix multiplication algorithms](../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/matrix-multiplication-algorithms/README.md), for the cost model behind blocked and sparse kernels.
 
 Project: precondition CG for a variable-coefficient diffusion matrix by Jacobi and by incomplete Cholesky; plot the spectra of $M^{-1}A$ and the iteration counts against the grid size.
 

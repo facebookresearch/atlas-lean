@@ -14,7 +14,7 @@ Members of the class have average agreement at least $\theta$ by the learning gu
 
 ## Depends on
 
-- [Learners computed by small circuits, with adaptive or non-adaptive membership queries](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/learning-under-the-uniform-distribution/learners-computed-by-small-circuits.md)
+- [Learners computed by small circuits, with adaptive or non-adaptive membership queries](../../../../ComputerScience/machine-learning/pac-and-query-learning/learning-under-the-uniform-distribution/learners-computed-by-small-circuits.md)
 - [Natural property](../../hierarchy-theorems-and-barriers/natural-proofs-barrier/natural-property.md)
 - [Usefulness against P/poly](../../hierarchy-theorems-and-barriers/natural-proofs-barrier/useful-against-ppoly.md)
 

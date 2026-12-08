@@ -14,8 +14,8 @@ By concentration of the sample conditional entropy of $k$ independent copies, $W
 
 ## Proof depends on
 
-- [Leftover hash lemma](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
-- [Conditional guessing probability and min-entropy](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/conditional-guessing-probability-and-min-entropy.md)
+- [Leftover hash lemma](../../extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma.md)
+- [Conditional guessing probability and min-entropy](../../extractors-dispersers-and-local-decoding/randomness-extraction/conditional-guessing-probability-and-min-entropy.md)
 - [Hoeffding's inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
 
 ## Sources

@@ -18,7 +18,7 @@ Purify the encryption so that the computational-basis values are measured after 
 
 ## Proof depends on
 
-- [Leftover hash lemma](../../hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma.md)
 
 ## Sources
 

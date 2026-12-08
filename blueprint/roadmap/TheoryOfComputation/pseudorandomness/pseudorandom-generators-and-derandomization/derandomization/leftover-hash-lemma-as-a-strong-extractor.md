@@ -10,7 +10,7 @@ A function $\mathrm{Ext} : \{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$ is a *stron
 
 ## Proof depends on
 
-- [Leftover hash lemma](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma.md)
 
 ## Sources
 

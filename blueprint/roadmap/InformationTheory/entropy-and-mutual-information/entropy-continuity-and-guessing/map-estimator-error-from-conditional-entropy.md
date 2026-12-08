@@ -19,7 +19,7 @@ For each $y$ the most likely value has conditional probability $2^{-H_\infty(X\m
 
 ## Proof depends on
 
-- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Sources
 

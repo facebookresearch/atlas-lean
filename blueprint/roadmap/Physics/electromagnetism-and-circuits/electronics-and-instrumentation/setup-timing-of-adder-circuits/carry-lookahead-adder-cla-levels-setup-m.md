@@ -1,9 +1,9 @@
 # Kogge–Stone setup certificate with $\lfloor\log_2 n\rfloor + 1$ levels
 
 Let $n \ge 2$ and consider the $n$-bit Kogge–Stone carry-lookahead adder with
-[$\lfloor \log_2 n \rfloor + 1$ levels](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/kogge-stone-adder/cla-levels.md),
+[$\lfloor \log_2 n \rfloor + 1$ levels](../../../../ComputerScience/computer-systems-and-networking/computer-architecture-and-digital-logic/kogge-stone-adder/cla-levels.md),
 enough for $n \le 2^{\lfloor \log_2 n \rfloor + 1}$, so that its outputs are the bits of the sum;
-its [depth is $2 \lfloor \log_2 n \rfloor + 5$](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/kogge-stone-adder/carry-lookahead-adder-depth-cla-levels.md).
+its [depth is $2 \lfloor \log_2 n \rfloor + 5$](../../../../ComputerScience/computer-systems-and-networking/computer-architecture-and-digital-logic/kogge-stone-adder/carry-lookahead-adder-depth-cla-levels.md).
 Let its gate delays $d_j$ satisfy $0 \le d_j \le D$, let its inputs arrive at times $a_i \le t_q$
 with $t_q \ge 0$, and let $t_s, u, T$ be reals. If
 

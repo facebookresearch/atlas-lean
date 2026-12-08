@@ -7,7 +7,7 @@ A set $X \subseteq \mathbb{N}^k$ is [semilinear](../../../../../TheoryOfComputat
 - [Semilinear set of vectors](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
 ## Proof depends on
 
-- [Quantifier elimination for Presburger arithmetic](../../../../../Logic/first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md)
+- [Quantifier elimination for Presburger arithmetic](../../../../../Logic/first-order-logic/presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md)
 
 ## Expansion
 

@@ -11,7 +11,7 @@ Derived (not stated in the cited sources): with tolerance $\tau > 0$ and error $
 ## Depends on
 
 - [Statistical query model with tolerance and the SQ dimension](statistical-query-dimension.md)
-- [Orthogonality of the parity characters](../../../quantum-algorithms/deutsch-jozsa-and-bernstein-vazirani-algorithms/sum-sign-of-bit-bit-dot.md)
+- [Orthogonality of the parity characters](../../../../TheoryOfComputation/quantum-computation/quantum-algorithms/deutsch-jozsa-and-bernstein-vazirani-algorithms/sum-sign-of-bit-bit-dot.md)
 
 ## Proof depends on
 

@@ -24,11 +24,11 @@ Interpret $\mathrm{Ext}$ as a bipartite multigraph between $N = 2^n$ source vert
 
 ## Depends on
 
-- [Guessing probability, min-entropy and collision probability](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../extractors-dispersers-and-local-decoding/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Proof depends on
 
-- [Guessing probability, min-entropy and collision probability](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../extractors-dispersers-and-local-decoding/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Sources
 

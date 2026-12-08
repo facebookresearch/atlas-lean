@@ -24,12 +24,12 @@ Decompose the Guruswami–Umans–Vadhan construction into four reusable modules
 ## Depends on
 
 - [Leftover hash lemma as a strong extractor](../derandomization/leftover-hash-lemma-as-a-strong-extractor.md)
-- [Guessing probability, min-entropy and collision probability](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../extractors-dispersers-and-local-decoding/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Proof depends on
 
 - [Leftover hash lemma as a strong extractor](../derandomization/leftover-hash-lemma-as-a-strong-extractor.md)
-- [Guessing probability, min-entropy and collision probability](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../extractors-dispersers-and-local-decoding/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Background
 

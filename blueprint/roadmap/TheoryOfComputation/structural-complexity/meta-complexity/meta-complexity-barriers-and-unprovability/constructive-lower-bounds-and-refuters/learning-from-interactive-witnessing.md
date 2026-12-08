@@ -10,7 +10,7 @@ It suffices that the witnessing works for distributions given by a Nisan–Wigde
 
 ## Depends on
 
-- [Randomized membership-query learner as a family of decision trees](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/learning-under-the-uniform-distribution/membership-query-learner.md)
+- [Randomized membership-query learner as a family of decision trees](../../../../../ComputerScience/machine-learning/pac-and-query-learning/learning-under-the-uniform-distribution/membership-query-learner.md)
 - [Circuit complexity of a Boolean function and truth tables](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 
 ## Proof depends on

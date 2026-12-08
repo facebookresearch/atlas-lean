@@ -15,7 +15,7 @@ Build the generator from the inaccessible-information structure of the one-way f
 ## Proof depends on
 
 - [Goldreich–Levin for arbitrary one-way functions](../../../pseudorandomness/complexity-foundations-of-cryptography/hard-core-predicates-and-stretch/goldreich-levin-for-arbitrary-one-way-functions.md)
-- [Leftover hash lemma](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../../pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma.md)
 
 ## Sources
 

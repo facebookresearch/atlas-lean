@@ -15,15 +15,15 @@ The adversary knows the generation algorithm, hence a size bound $s$ for circuit
 ## Depends on
 
 - [State and unitary minimum circuit size problems SMCSP and UMCSP](state-and-unitary-minimum-circuit-size-problems.md)
-- [Pseudorandom quantum state generators](../../../../pseudorandomness/complexity-foundations-of-cryptography/pseudorandom-quantum-states-and-unitaries/pseudorandom-quantum-states.md)
-- [Haar-random states and t-copy indistinguishability](../../../../pseudorandomness/complexity-foundations-of-cryptography/pseudorandom-quantum-states-and-unitaries/haar-random-states.md)
+- [Pseudorandom quantum state generators](../../../../../ComputerScience/cryptography/quantum-cryptography/pseudorandom-quantum-states-and-unitaries/pseudorandom-quantum-states.md)
+- [Haar-random states and t-copy indistinguishability](../../../../../ComputerScience/cryptography/quantum-cryptography/pseudorandom-quantum-states-and-unitaries/haar-random-states.md)
 - [Negligible functions](../../../time-and-space-classes/time-and-space-complexity-classes/part-04/negligible.md)
 - [BQP](../../../time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md)
 - [Chia–Chou–Zhang–Zhang: MQCSP in BQP rules out quantum-secure one-way functions](mqcsp-in-bqp-rules-out-quantum-secure-one-way-functions.md)
 
 ## Proof depends on
 
-- [Pseudorandom states from quantum-secure pseudorandom functions](../../../../pseudorandomness/complexity-foundations-of-cryptography/pseudorandom-quantum-states-and-unitaries/random-phase-prs.md)
+- [Pseudorandom states from quantum-secure pseudorandom functions](../../../../../ComputerScience/cryptography/quantum-cryptography/pseudorandom-quantum-states-and-unitaries/random-phase-prs.md)
 
 ## Sources
 

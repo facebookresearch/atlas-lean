@@ -17,7 +17,7 @@ So, among classes given by a skeleton, exactly the chain-free ones are decidable
 ## Proof depends on
 
 - [Acyclic transducer constraints are PSPACE-complete](acyclic-transducer-constraints-are-pspace-complete.md)
-- [Cooper's theorem](../../../../decision-procedures/presburger-arithmetic-and-real-addition/cooper-s-theorem.md)
+- [Cooper's theorem](../../../../../Logic/first-order-logic/presburger-arithmetic/presburger-arithmetic-and-real-addition/cooper-s-theorem.md)
 - [Diagonal transducer constraints are undecidable](diagonal-transducer-constraints-are-undecidable.md)
 
 ## Expansion

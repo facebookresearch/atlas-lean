@@ -14,7 +14,7 @@ Group the sum by the value $y \in T$ of the hint: for fixed $y$, $\sum_{x : \mat
 
 ## Depends on
 
-- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Sources
 

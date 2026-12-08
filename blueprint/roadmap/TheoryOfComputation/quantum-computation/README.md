@@ -1,6 +1,9 @@
 # Quantum computation and complexity
 
-Quantum complexity classes (BQP, QMA), local Hamiltonians and NLTS, quantum separations from the polynomial hierarchy (Forrelation), quantum interactive proofs (QIP, MIP*) and nonlocal games.
+Quantum circuits and primitives, quantum algorithms (Deutsch–Jozsa, Grover, Shor), quantum query complexity, quantum complexity classes (BQP, QMA) and local Hamiltonians, and quantum interactive proofs and nonlocal games.
 
-- [Quantum complexity classes and hamiltonians](quantum-complexity-classes-and-hamiltonians/README.md)
+- [Quantum circuits and primitives](quantum-circuits-and-primitives/README.md)
+- [Quantum algorithms](quantum-algorithms/README.md)
+- [Quantum query complexity](quantum-query-complexity/README.md)
+- [Quantum complexity classes and local Hamiltonians](quantum-complexity-classes-and-hamiltonians/README.md)
 - [Quantum interactive proofs and nonlocal games](quantum-interactive-proofs-and-nonlocal-games/README.md)
