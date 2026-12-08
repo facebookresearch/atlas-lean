@@ -6,11 +6,13 @@ $$(\beta - \tilde\lambda)(\tilde\lambda - \alpha) \le \|r\|_2^2.$$
 
 The residual is orthogonal to $\tilde u$, so $\langle (A - \alpha I)\tilde u, (A - \beta I)\tilde u \rangle = \|r\|_2^2 + (\tilde\lambda - \alpha)(\tilde\lambda - \beta)$; expanding $\tilde u$ in an orthonormal eigenbasis shows that the left side is $\sum_i |\xi_i|^2 (\lambda_i - \alpha)(\lambda_i - \beta) \ge 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Rayleigh form of an operator](../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/rayleigh-form.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Spectral theorem for normal matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
 
