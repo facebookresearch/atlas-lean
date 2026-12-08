@@ -4,9 +4,7 @@ A **Gale–Stewart game** is an infinite two-player game of perfect information 
 
 For a concept class $H \subseteq \{0,1\}^X$ and $x_1, y_1, \dots, x_t, y_t$ write $H_{x_1, y_1, \dots, x_t, y_t} = \{h \in H : h(x_i) = y_i \text{ for } i \le t\}$. In the **learning game** $\mathfrak{G}$, in each round $\tau$ the player $P_A$ chooses $\xi_\tau \in X$, then $P_L$ chooses $\eta_\tau \in \{0,1\}$; $P_L$ wins in round $\tau$ if $H_{\xi_1, \eta_1, \dots, \xi_\tau, \eta_\tau} = \emptyset$, and $P_A$ wins if this never happens. The winning set of $P_L$ is finitely decidable, so $\mathfrak{G}$ is a Gale–Stewart game. In the online-learning reading, $\eta_\tau$ is the label opposite to the learner's prediction at $\xi_\tau$: an adversary who keeps $H_{\xi_1, \eta_1, \dots, \xi_\tau, \eta_\tau}$ nonempty can force a mistake in every round.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Online classification protocol, mistakes and regret](../../../../online-learning-and-boosting/online-classification-protocol-mistakes-and-regret.md)
 
