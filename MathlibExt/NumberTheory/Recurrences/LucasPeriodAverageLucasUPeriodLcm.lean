@@ -18,7 +18,8 @@ This module proves `MetaMathlibExt.lucasUPeriod_lcm`: for a Lucas sequence with 
 parameters $P$ and $Q \ne 0$, and positive integers $m$ and $n$ with $mn$ coprime to $Q$,
 the period and the restricted period modulo $\operatorname{lcm}(m, n)$ are the least common
 multiples of the periods modulo $m$ and $n$, and the same holds for every positive iterate
-of both period maps. The full period divides an index exactly for common returns modulo
+of both period maps, each taken to be zero when it has no positive return of the required kind.
+The full period divides an index exactly for common returns modulo
 each factor. The restricted period is the least positive index with a term divisible by the
 modulus and a successor coprime to it, or 0 when there is none; Cassini's identity makes
 the restricted period zero at every modulus not coprime to $Q$, while
@@ -399,7 +400,11 @@ private theorem lucasURestrictedPeriod_iterate_lcm (params : LucasSequenceParams
 
 /-- **Periods of Lucas sequences modulo a least common multiple.** Let $U$ be the Lucas sequence
 with integer parameters $P$ and $Q \neq 0$, and write $\pi(m)$ and $\rho(m)$ for its period and
-restricted period modulo $m$. Let $m$ and $n$ be positive integers with $\gcd(mn, Q) = 1$. Then
+restricted period modulo $m$.
+For each natural modulus $k$, $\pi(k)$ is the least positive $t$ with $k\mid U_t$ and
+$k\mid(U_{t+1}-1)$, and $\rho(k)$ is the least positive $t$ with $k\mid U_t$ and
+$\gcd(U_{t+1},k)=1$. Each map returns $0$ if no such $t$ exists; at $k=0$, $0\mid z$ means $z=0$.
+Let $m$ and $n$ be positive integers with $\gcd(mn, Q) = 1$. Then
 $\pi(\operatorname{lcm}(m, n)) = \operatorname{lcm}(\pi(m), \pi(n))$ and
 $\rho(\operatorname{lcm}(m, n)) = \operatorname{lcm}(\rho(m), \rho(n))$, and for every $i \ge 1$
 the $i$-fold iterates $\pi^i$ and $\rho^i$ of the maps $k \mapsto \pi(k)$ and $k \mapsto \rho(k)$
