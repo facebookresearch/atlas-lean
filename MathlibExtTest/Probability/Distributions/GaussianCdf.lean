@@ -223,6 +223,16 @@ which is why symmetry needs no hypothesis on `p`. -/
 example : cdfQuantile (gaussianReal 0 1) (1 - 1) = 0 ∧ -cdfQuantile (gaussianReal 0 1) 1 = 0 := by
   simp [cdfQuantile]
 
+/-- `N(3, 4)` gives `(-∞, 3)` probability `1 / 2`, and `N(0, 1)` gives `(-∞, 1)` the standard
+normal cdf at `1`. -/
+example : (gaussianReal 3 4).real (Set.Iio 3) = 1 / 2 ∧
+    (gaussianReal 0 1).real (Set.Iio 1) = cdf (gaussianReal 0 1) 1 := by
+  constructor
+  · rw [measureReal_Iio_gaussianReal 3 3 (by norm_num)]
+    simpa using cdf_gaussianReal_zero
+  · rw [measureReal_Iio_gaussianReal 0 1 one_ne_zero]
+    simp
+
 end MathlibExt.Probability.GaussianCdf
 
 #print axioms ProbabilityTheory.cdfQuantile_gaussianReal_one_sub
