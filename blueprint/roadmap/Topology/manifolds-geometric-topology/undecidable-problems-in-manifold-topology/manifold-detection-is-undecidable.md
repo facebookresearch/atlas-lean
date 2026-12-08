@@ -20,7 +20,7 @@ Conventions: the input is an arbitrary finite simplicial complex, with no dimens
 - [The n-sphere is algorithmically unrecognizable for n at least five](sphere-recognition-is-undecidable.md)
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
 - [Topological Poincaré conjecture in dimensions at least 5](../poincar-conjecture/poincare-high-dim-topological.md)
-- [Suspension of a topological space](../../algebraic-topology/cones-and-suspensions/let-x-be-a-topological-space.md)
+- [Suspension of a topological space](../../algebraic-topology/homotopy-theory/cones-and-suspensions/let-x-be-a-topological-space.md)
 
 ## Expansion
 

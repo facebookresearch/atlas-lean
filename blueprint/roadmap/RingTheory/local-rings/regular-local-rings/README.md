@@ -1,5 +1,10 @@
 # Regular local rings
 
+- [Regular local ring](regular-local-ring.md)
+- [The associated graded ring of a regular local ring is a polynomial ring](associated-graded-polynomial.md)
+- [Localizations of a regular local ring are regular](localization-regular.md)
+- [A regular local ring is a unique factorization domain](regular-local-ufd.md)
+- [A regular local ring is Gorenstein](regular-local-gorenstein.md)
 - [Quotient of a regular local ring by a regular parameter is regular](quotient-span-singleton-of-not-mem-sq-of.md)
 - [Power series over a regular local ring](power-series-over-a-regular-local-ring/README.md)
 - [Regular local rings are domains](regular-local-rings-are-domains/README.md)

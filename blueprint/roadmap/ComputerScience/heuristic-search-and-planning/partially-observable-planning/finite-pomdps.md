@@ -12,7 +12,7 @@ the trajectory law induced by $b_0$, the policy, $P$ and $Z$.
 ## Depends on
 
 - [Markov decision process](../value-iteration/mdp.md)
-- [History-dependent randomized policies and trajectory laws](../markov-decision-processes/history-dependent-randomized-policies-and-trajectory-laws.md)
+- [History-dependent randomized policies and trajectory laws](../markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 
 ## Sources
 

@@ -5,7 +5,7 @@ of $\mathcal X$, a [semi-metric](../semi-metric.md) $\ell$, a function $f$
 [locally smooth around a maximizer](../local-smoothness-around-a-maximizer.md) with respect to $\ell$, with maximum
 $f^*$, a function $\delta$ that [bounds the diameters of the cells](../bounded-diameters.md), cells
 [well shaped](../well-shaped-cells.md) for $\ell$ and $\delta$ with constant $\nu > 0$, $d \ge 0$ and $C > 0$ that
-satisfy the [$\nu$-near-optimality condition up to $\delta(0)$](../near-optimality-dimension.md) for $f$, and integers
+satisfy the [$\nu$-near-optimality condition up to $\delta(0)$](../near-optimality-condition.md) for $f$, and integers
 $H \ge 1$ and $n \ge 1$. Assume moreover that $d > 0$ and that $\delta(h) = c \gamma^h$ for every $h \ge 0$, with
 $c > 0$ and $0 < \gamma < 1$. Then every run of [SOO](soo.md) with budget $n$ and the constant depth function
 $h_{\max}(t) = H$ has [loss](../loss.md) $r_n$ satisfying
@@ -49,7 +49,7 @@ $\gamma^{-1} > 0$ bounds the first term.
 - [Local smoothness around a maximizer](../local-smoothness-around-a-maximizer.md)
 - [Bounded diameters of the cells](../bounded-diameters.md)
 - [Well-shaped cells](../well-shaped-cells.md)
-- [Near-optimality dimension](../near-optimality-dimension.md)
+- [Near-optimality condition](../near-optimality-condition.md)
 - [Loss of a returned point](../loss.md)
 - [Simultaneous optimistic optimization (SOO)](soo.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)

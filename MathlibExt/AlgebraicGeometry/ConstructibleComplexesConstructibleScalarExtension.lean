@@ -13,18 +13,27 @@ import Mathlib.RingTheory.TensorProduct.Finite
 /-!
 # Scalar extension of bounded constructible complexes
 
-Derived field extension preserves bounded algebraic constructibility with the
-same stratification. The proof transports local trivializations and cohomology
-through scalar extension.
+On any topological space, local trivializations of a finite-rank local system over
+a field `k` remain finite-rank local trivializations after extension to a field `l`
+with an algebra structure over `k`.
 
-Sources: A. Dimca, *Sheaves in Topology*, Chapters 2–4; M. de Cataldo and
-L. Migliorini, *The decomposition theorem, perverse sheaves and the topology
-of algebraic maps*, arXiv:0712.0349, §1.5.
+For a bounded algebraically constructible complex on a complex algebraic variety,
+`constructible_scalarExtension` preserves bounded algebraic constructibility after
+derived extension from `k` to `l`, with the same stratification. Its proof transports
+cohomology through derived extension and applies `scalarExtension_localSystem`
+on each stratum.
+
+## References
+
+* Alexandru Dimca, *Sheaves in Topology*, Universitext, Springer, 2004,
+  Chapters 2–4.
+* Mark Andrea A. de Cataldo and Luca Migliorini, *The decomposition theorem,
+  perverse sheaves and the topology of algebraic maps*, Bulletin of the American
+  Mathematical Society 46 (2009), no. 4, pp. 535–633, §1.5, item 5, p. 544
+  (finite-rank local systems and constructible cohomology).
 -/
 
 @[expose] public noncomputable section
-
-namespace WantedExt.AlgebraicGeometry.ConstructibleComplexesWanted
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 open MathlibExt.AlgebraicGeometry
@@ -33,6 +42,8 @@ open MathlibExt.AlgebraicGeometry.PerverseSheaves
 open MathlibExt.AlgebraicGeometry.ConstructibleComplexes
 
 attribute [local instance] HasDerivedCategory.standard
+
+namespace WantedExt.AlgebraicGeometry.ConstructibleComplexesWanted
 
 private def scalarExtensionPullbackIso (k l : Type) [Field k] [Field l] [Algebra k l]
     (Z W : TopCat.{0}) (f : Z ⟶ W) :
@@ -69,7 +80,14 @@ private theorem localSystem_of_iso (k : Type) [Field k] (Z : TopCat.{0})
   exact ⟨U, hx, V, hV, ⟨(TopCat.Sheaf.pullback (ModuleCat.{0} k)
     (openInclusion Z U)).mapIso e.symm ≪≫ i⟩⟩
 
-private theorem scalarExtension_localSystem_local (k l : Type) [Field k] [Field l]
+end WantedExt.AlgebraicGeometry.ConstructibleComplexesWanted
+
+namespace MathlibExt.AlgebraicGeometry.ConstructibleComplexes
+
+open WantedExt.AlgebraicGeometry.ConstructibleComplexesWanted
+
+/-- Field extension preserves local triviality and finite rank. -/
+public theorem scalarExtension_localSystem (k l : Type) [Field k] [Field l]
     [Algebra k l] (Z : TopCat.{0}) (F : CoefficientSheaf k Z)
     (hF : ConstructibleComplexes.IsFiniteRankLocalSystem k Z F) :
     ConstructibleComplexes.IsFiniteRankLocalSystem l Z ((scalarExtension k l Z).obj F) := by
@@ -82,6 +100,10 @@ private theorem scalarExtension_localSystem_local (k l : Type) [Field k] [Field 
   · exact (scalarExtensionPullbackIso k l (TopCat.of U) Z (openInclusion Z U)).app F ≪≫
       (scalarExtension k l (TopCat.of U)).mapIso e ≪≫
         (scalarExtensionConstantIso k l (TopCat.of U)).app V
+
+end MathlibExt.AlgebraicGeometry.ConstructibleComplexes
+
+namespace WantedExt.AlgebraicGeometry.ConstructibleComplexesWanted
 
 private def scalarExtensionHomologyIso (k l : Type) [Field k] [Field l] [Algebra k l]
     (Z : TopCat.{0}) (K : CoefficientDerived k Z) (j : ℤ) :
@@ -116,6 +138,6 @@ public theorem constructible_scalarExtension (k l : Type) [Field k] [Field l]
       (((scalarExtensionPullbackIso k l (space (S.stratum a)) (space X) f).app _).symm ≪≫
         (TopCat.Sheaf.pullback (ModuleCat.{0} l) f).mapIso
           (scalarExtensionHomologyIso k l (space X) K j).symm)
-      (scalarExtension_localSystem_local k l (space (S.stratum a)) _ (hS a j))
+      (ConstructibleComplexes.scalarExtension_localSystem k l (space (S.stratum a)) _ (hS a j))
 
 end WantedExt.AlgebraicGeometry.ConstructibleComplexesWanted

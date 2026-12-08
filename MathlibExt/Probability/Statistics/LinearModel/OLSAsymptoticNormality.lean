@@ -986,8 +986,8 @@ theorem popScoreCov_eq_hc0PopMeat {k : Type*} [Fintype k] {Ω : Type*} [Measurab
     popScoreCov X0 U0 μ = hc0PopMeat X0 U0 μ :=
   rfl
 
-/-- The asymptotic covariance `Q⁻¹ Ω Q⁻¹` of `√n (β̂ₙ - β)` is the population HC0 sandwich
-`hc0PopSandwich`. -/
+/-- For any `X0`, `U0` and `μ`, the matrix `Q⁻¹ Ω Q⁻¹`, with `Q = popGram X0 μ` and
+`Ω = popScoreCov X0 U0 μ`, is the population HC0 sandwich `hc0PopSandwich`. -/
 theorem popScoreCov_sandwich_eq_hc0PopSandwich {k : Type*} [Fintype k] [DecidableEq k]
     {Ω : Type*} [MeasurableSpace Ω] (X0 : Ω → (k → ℝ)) (U0 : Ω → ℝ) (μ : Measure Ω) :
     (popGram X0 μ)⁻¹ * popScoreCov X0 U0 μ * (popGram X0 μ)⁻¹ = hc0PopSandwich X0 U0 μ := by

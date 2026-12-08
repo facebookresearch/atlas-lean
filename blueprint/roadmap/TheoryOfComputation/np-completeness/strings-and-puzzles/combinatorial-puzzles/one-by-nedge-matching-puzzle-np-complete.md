@@ -2,6 +2,22 @@
 
 The decision problem 1 × n EDGE-MATCHING PUZZLE belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [1 × n EDGE-MATCHING PUZZLE belongs to NP](one-by-nedge-matching-puzzle-mem-np.md), and [SAT reduces to 1 × n EDGE-MATCHING PUZZLE](sat-dec-poly-many-one-red-one-by-nedge-m.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [1 × n EDGE-MATCHING PUZZLE as a decision problem](one-by-nedge-matching-puzzle-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [1 × n EDGE-MATCHING PUZZLE belongs to NP](one-by-nedge-matching-puzzle-mem-np.md)
+- [SAT reduces to 1 × n EDGE-MATCHING PUZZLE](sat-dec-poly-many-one-red-one-by-nedge-m.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - J. Bosboom, E. D. Demaine, M. L. Demaine, A. Hesterberg, P. Manurangsi, and A. Yodpinyanee, "Even 1 × n edge-matching and jigsaw puzzles are really hard", Journal of Information Processing 25 (2017), 682-694, doi:10.2197/ipsjjip.25.682 (arXiv:1701.00146), Definition 3 ($h \times w$ Edge-Matching Puzzle) and Theorem 1 (gap hardness of 1 × n placement, whose yes side is a complete assembly).

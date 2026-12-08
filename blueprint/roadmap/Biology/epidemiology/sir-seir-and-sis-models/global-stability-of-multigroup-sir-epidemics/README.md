@@ -15,3 +15,4 @@
 ## Multigroup SIRGlobal Stability Wanted
 
 - [Guo–Li–Shuai theorem](exists-endemic-globally-stable.md)
+- [Two-group SIR contact thresholds](two-group-sir-contact-thresholds/README.md)

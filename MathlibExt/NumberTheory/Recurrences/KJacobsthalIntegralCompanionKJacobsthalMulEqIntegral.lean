@@ -27,9 +27,18 @@ We prove the integral representation of the companion `k`-Jacobsthal numbers at 
 `companionKJacobsthal_mul_eq_integral`, and Theorem 9, `two_mul_companionKJacobsthal`, which the
 integral proof uses.
 
-Statements from Weerayuth Nilsrakoo and Achariya Nilsrakoo, "An Integral Representation of
-k-Jacobsthal and k-Jacobsthal-Lucas Numbers", *INTEGERS* 25 (2025), Article A74
-(<https://math.colgate.edu/~integers/z74/z74.pdf>).
+For natural numbers $k$, $\ell$ and $n$, the integral for $J_{k,\ell n}$ is the specialization
+with companion initial values $(0,1)$, and the integral for $j_{k,\ell n}$ uses $(2,k)$.
+Both formulas also cover $k=0$, which the paper excludes. The exponent $n-1$ is an integer;
+at $n=0$ the integral for $J_{k,\ell n}$ has a vanishing prefactor.
+
+## References
+
+* Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
+  k-Jacobsthal–Lucas Numbers*, INTEGERS 25 (2025), Article A74, pp. 1–15: Theorem 1, p. 3;
+  Theorem 3, p. 5, equation (9); Section 4 (the $(0,1)$ and $(2,k)$ specializations), p. 9;
+  Theorem 9, p. 10; and Theorem 12, p. 12.
+  https://math.colgate.edu/~integers/z74/z74.pdf
 
 The Lean proof adapts two existing ones. `integral_kernel` follows
 `jacobsthal_mul_add_eq_integral.integral_kernel` in
@@ -179,5 +188,61 @@ public theorem companionKJacobsthal_mul_eq_integral (k ℓ n : ℕ) (a b : ℤ) 
   simp only [pow_add, pow_mul, mul_pow, pow_one]
   field_simp
   ring
+
+/-- **Integral representation of k-Jacobsthal numbers at multiples.** Let $k$, $\ell$ and $n$ be
+natural numbers, let $J_{k,n} = U_n(k, -2)$ and $j_{k,n} = V_n(k, -2)$ be the $k$-Jacobsthal and
+$k$-Jacobsthal–Lucas numbers, and let $\Delta_k = \sqrt{k^2 + 8}$. Then
+$$J_{k,\ell n} = \frac{n J_{k,\ell}}{2^n} \int_{-1}^{1}
+(j_{k,\ell} + \Delta_k J_{k,\ell} x)^{n-1} \, dx.$$
+Here $n - 1$ is an integer exponent, so for $n = 0$ the power is a reciprocal.
+
+Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
+k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
+Theorem 1 (`integers-2025-A74-thm-1`). -/
+public theorem lucasU_kJacobsthal_mul_eq_integral (k ℓ n : ℕ) :
+    (lucasU (kJacobsthalParams k) (ℓ * n) : ℝ) =
+      n * J[k, ℓ] / 2 ^ n *
+        ∫ x in (-1 : ℝ)..1, (jL[k, ℓ] + Δ[k] * J[k, ℓ] * x) ^ ((n : ℤ) - 1) := by
+  have h := companionKJacobsthal_mul_eq_integral k ℓ n 0 1
+  rw [companionKJacobsthal_zero_one] at h
+  simp only [Int.cast_zero, Int.cast_one, zero_mul, zero_add, sub_zero, mul_one, add_zero] at h
+  rw [h, intervalIntegral.integral_const_mul, pow_succ]
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
+
+/-- **Integral representation of k-Jacobsthal–Lucas numbers at multiples.** Let $k$, $\ell$ and
+$n$ be natural numbers, let $J_{k,n} = U_n(k, -2)$ and $j_{k,n} = V_n(k, -2)$ be the
+$k$-Jacobsthal and $k$-Jacobsthal–Lucas numbers, and let $\Delta_k = \sqrt{k^2 + 8}$. Then
+$$j_{k,\ell n} = \frac{1}{2^n} \int_{-1}^{1} (j_{k,\ell} + (n+1) \Delta_k J_{k,\ell} x)
+(j_{k,\ell} + \Delta_k J_{k,\ell} x)^{n-1} \, dx.$$
+Here $n - 1$ is an integer exponent, so for $n = 0$ the power is a reciprocal.
+
+Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
+k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
+Theorem 3 (`integers-2025-A74-thm-3`). -/
+public theorem lucasV_kJacobsthal_mul_eq_integral (k ℓ n : ℕ) :
+    (lucasV (kJacobsthalParams k) (ℓ * n) : ℝ) =
+      1 / 2 ^ n * ∫ x in (-1 : ℝ)..1,
+        (jL[k, ℓ] + (n + 1) * Δ[k] * J[k, ℓ] * x) * (jL[k, ℓ] + Δ[k] * J[k, ℓ] * x) ^ ((n : ℤ) - 1)
+    := by
+  have hV : companionKJacobsthal k 2 k (ℓ * n) = lucasV (kJacobsthalParams k) (ℓ * n) := by
+    apply mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0)
+    simpa only [sub_self, zero_mul, add_zero] using two_mul_companionKJacobsthal k 2 k (ℓ * n)
+  have h := companionKJacobsthal_mul_eq_integral k ℓ n 2 k
+  rw [hV] at h
+  push_cast at h
+  simp only [sub_self, zero_mul, add_zero] at h
+  calc
+    _ = 1 / (2 : ℝ) ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
+          2 * ((jL[k, ℓ] + (n + 1) * Δ[k] * J[k, ℓ] * x) *
+            (jL[k, ℓ] + Δ[k] * J[k, ℓ] * x) ^ ((n : ℤ) - 1)) := by
+      rw [h]
+      congr 1
+      apply intervalIntegral.integral_congr
+      intro x _
+      ring
+    _ = _ := by
+      rw [intervalIntegral.integral_const_mul, pow_succ]
+      field_simp
 
 end MetaMathlibExt

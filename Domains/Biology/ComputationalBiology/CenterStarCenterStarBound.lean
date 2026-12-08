@@ -71,8 +71,9 @@ def erasesTo (l : List (Option α)) (X : List α) : Prop := l.filterMap id = X
 def IsPairAlignmentOf (A : PairAlignment α) (X Y : List α) : Prop :=
   erasesTo A.left X ∧ erasesTo A.right Y
 
-/-- Optimal pairwise value: infimum of alignment values. Characterized by
-`hD_le` (lower bound) and `hD_att` (attainment) in the theorems below. -/
+/-- Optimal pairwise value: the infimum (`sInf` in `ℝ`) of the values of the pairwise alignments
+of `X` and `Y`. The center-star theorems take as hypotheses that this value is a lower bound of
+those values (`hD_le`) and is attained (`hD_att`). -/
 noncomputable def pairDist (s : Option α → Option α → ℝ)
     (X Y : List α) : ℝ :=
   sInf {v | ∃ A : PairAlignment α, IsPairAlignmentOf A X Y ∧

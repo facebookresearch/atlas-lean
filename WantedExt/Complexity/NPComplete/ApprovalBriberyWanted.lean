@@ -17,6 +17,7 @@ Theorem 4.2 (approval-bribery is NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -45,11 +46,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number `c` of candidates, the voters' approval vectors, the distinguished
@@ -85,12 +84,18 @@ noncomputable def approvalBriberyDec :
   | some i => decide (WellFormed i ∧ ApprovalBriberyFeasible i)
   | none => false
 
-/-- **APPROVAL BRIBERY is NP-complete.** Source: Faliszewski, Hemaspaandra and Hemaspaandra
-(2009), Theorem 4.2. -/
-public theorem_wanted approvalBribery_npComplete :
-    approvalBriberyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L approvalBriberyDec
+/-- **APPROVAL BRIBERY belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted approvalBribery_mem_NP :
+    approvalBriberyDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to APPROVAL BRIBERY.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Faliszewski, Hemaspaandra and Hemaspaandra (2009), Theorem
+4.2. -/
+public theorem_wanted satDec_polyManyOneRed_approvalBribery :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec approvalBriberyDec
 
 end MetaMathlibExt.Complexity.NPComplete.ApprovalBribery

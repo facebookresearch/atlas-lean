@@ -4,7 +4,7 @@
 - [Satisfaction of an inclusion dependency](inclusion-dependencies-and-finite-implication.md)
 - [Tuple- and equality-generating dependencies and the chase](tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Weakly acyclic dependencies have polynomially bounded chase](weakly-acyclic-dependencies-have-polynomially-bounded-chase.md)
-- [Finite and unrestricted implication of functional and inclusion dependencies](finite-and-unrestricted-implication-of-functional-and-inclusion.md)
+- [Finite implication of functional and inclusion dependencies need not be unrestricted](finite-and-unrestricted-implication-of-functional-and-inclusion.md)
 - [Successful terminating chases yield universal models](successful-terminating-chases-yield-universal-models.md)
 - [Data exchange: universal solutions and certain answers of UCQs](data-exchange-universal-solutions-and-certain-answers-of-ucq.md)
 - [Multivalued and join dependencies](multivalued-and-join-dependencies/README.md)

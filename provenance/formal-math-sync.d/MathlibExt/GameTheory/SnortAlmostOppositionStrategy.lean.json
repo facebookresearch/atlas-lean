@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/GameTheory/SnortAlmostOppositionStrategy.lean", "published_sha256": "eaf94ce97cbea5eede41d372e92510ba7f65ed6a1801e971e5158f503337703e", "rationale": "Move the first-player outcome definition unchanged from WantedExt/GraphTheory/SnortOppositionsWanted.lean and prove its almost-opposable strategy theorem (Lemma 3), preserving the declaration names, statements and docstrings."}
+  ]
+}

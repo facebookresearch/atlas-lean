@@ -112,26 +112,6 @@ public theorem_wanted isZeckendorfCollection_periodic (L : List ℕ) (hL : 2 ≤
       ∀ m, 1 ≤ m → IsImmediatePredecessor (periodicZeckendorfCollection L)
         (Finsupp.single m 1) (periodicTheta L m)
 
-/-- **Fundamental sequences of Zeckendorf collections.** Let $E$ be a Zeckendorf collection and
-index coefficient functions and sequences from $0$. Suppose that, for each $m \ge 1$,
-$\theta^{(m)}$ is the immediate predecessor in $E$ of the coefficient function with entry $1$ at
-index $m$ and $0$ elsewhere. For a sequence $H$ write $\mathrm{eval}_H(\mu) = \sum_k \mu_k H_k$.
-Then there is a unique strictly increasing sequence $H$ of positive integers such that
-$\mathrm{eval}_H$ is a bijection from $E$ onto $\mathbb N$. Moreover, every such $H$ satisfies
-$H_m = H_0 + \mathrm{eval}_H(\theta^{(m)})$ for all $m \ge 1$, and for all $\mu, \nu \in E$,
-$\mu <_a \nu$ (that is, $\mu_k < \nu_k$ at the largest index $k$ where $\mu$ and $\nu$ differ)
-if and only if $\mathrm{eval}_H(\mu) < \mathrm{eval}_H(\nu)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 5 (`integers-2025-A25-thm-5`; arXiv:2308.12872v1, Section 2.2, quoting Chang 2021). -/
-public theorem_wanted existsUnique_zeckendorf_fundamentalSequence {E : Set (ℕ →₀ ℕ)}
-    (hE : IsZeckendorfCollection E) (θ : ℕ → ℕ →₀ ℕ)
-    (hθ : ∀ m, 1 ≤ m → IsImmediatePredecessor E (Finsupp.single m 1) (θ m)) :
-    (∃! H : ℕ → ℕ, StrictMono H ∧ (∀ k, 0 < H k) ∧ Set.BijOn (zeckendorfEval H) E Set.univ) ∧
-      ∀ H : ℕ → ℕ, StrictMono H → (∀ k, 0 < H k) → Set.BijOn (zeckendorfEval H) E Set.univ →
-        (∀ m, 1 ≤ m → H m = H 0 + zeckendorfEval H (θ m)) ∧
-          ∀ μ ∈ E, ∀ ν ∈ E, (AscLexLT μ ν ↔ zeckendorfEval H μ < zeckendorfEval H ν)
-
 /-- **Criterion for one Zeckendorf collection to contain another.** Let $E$ and $\tilde E$ be
 Zeckendorf collections. For $n \ge 2$ let $\beta^n$ be the basis coefficient function with entry
 $1$ at position $n$ (positions counted from $1$) and $0$ elsewhere, and let $\hat\beta^n$ be the
@@ -308,62 +288,8 @@ public theorem_wanted existsUnique_lStar_fundamentalSequence (L : List ℕ) (hL 
           (1 + (L.getD (L.length - 1) 0 : ℝ)) * ω ^ L.length = 0 →
         ∀ m, Q m = ω ^ (m + 1)
 
-/-- **The coefficient function $\inf(\varepsilon)$.** Let $L$ be a list of natural numbers and
-$\varepsilon : \mathbb{N} \to \mathbb{N}$ a coefficient function, with indices starting at $0$.
-If $\varepsilon$ has a last nonzero entry, at index $c$, then $\inf(\varepsilon)$ agrees with
-$\varepsilon$ at the indices $i < c$, equals $\varepsilon_c - 1$ at $c$, and agrees with the
-maximal $L^*$-block starting at index $c + 1$ at the indices $i > c$. Otherwise, that is, when
-$\varepsilon$ has infinite support or is zero, $\inf(\varepsilon) = \varepsilon$.
 
-In the paper's one-based indexing the last nonzero entry sits at index $c + 1$, and
-$\inf(\varepsilon) = \operatorname{res}_{c+1}(\varepsilon) - \beta^{c+1} + \bar\beta^{c+2}$,
-where $\operatorname{res}_{c+1}(\varepsilon)$ keeps the entries of $\varepsilon$ at the indices
-at most $c + 1$, $\beta^{c+1}$ has a single entry $1$ at index $c + 1$ and zeros elsewhere, and
-$\bar\beta^{c+2}$ is the maximal $L^*$-block starting at index $c + 2$ (all in paper indices).
 
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Section 2 (arXiv:2308.12872v1, Section 2.3). -/
-public noncomputable def lStarInf (L : List ℕ) (ε : ℕ → ℕ) : ℕ → ℕ := by
-  classical
-  exact if h : ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0 then
-    fun i => if i < h.choose then ε i else if i = h.choose then ε i - 1
-      else maxLStarBlock L (h.choose + 1) i
-  else ε
-
-/-- **$\inf(\varepsilon) = \varepsilon$ for infinite support.** Let $L$ be a list of natural
-numbers and $\varepsilon : \mathbb{N} \to \mathbb{N}$ a coefficient function with infinitely many
-nonzero entries (for every $c$ there is $i > c$ with $\varepsilon_i \ne 0$). Then
-$\inf(\varepsilon) = \varepsilon$, where $\inf$ is taken with respect to $L$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Section 2 (arXiv:2308.12872v1, Section 2.3). -/
-public theorem lStarInf_of_infinite_support (L : List ℕ) {ε : ℕ → ℕ}
-    (hε : ∀ c, ∃ i, c < i ∧ ε i ≠ 0) : lStarInf L ε = ε := by
-  have h : ¬ ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0 := by
-    rintro ⟨c, -, hc⟩
-    obtain ⟨i, hi, hne⟩ := hε c
-    exact hne (hc i hi)
-  simp [lStarInf, h]
-
-/-- **$\varepsilon$ and $\inf(\varepsilon)$ have the same value.** Let $L$ be a list of natural
-numbers of length at least $2$ with nonzero first entry, let $E^*$ be the set of nonzero
-coefficient functions $\mathbb N \to \mathbb N$ that are sums of finitely or infinitely many
-disjoint proper $L^*$-blocks, and let $Q$ be a strictly decreasing sequence in $(0, 1)$ such that
-$\varepsilon \mapsto \sum_k \varepsilon_k Q_k$ is a bijection from $E^*$ onto $(0, 1)$; indices
-start at $0$. For $\varepsilon \in E^*$ define $\inf(\varepsilon)$ as follows: if $\varepsilon$
-has infinitely many nonzero entries, then $\inf(\varepsilon) = \varepsilon$; otherwise, with $c$
-the largest index such that $\varepsilon_c \ne 0$, $\inf(\varepsilon)$ agrees with $\varepsilon$
-at the indices below $c$, has entry $\varepsilon_c - 1$ at index $c$, and agrees at the indices
-above $c$ with the maximal $L^*$-block starting at index $c + 1$. Then every
-$\varepsilon \in E^*$ satisfies $\sum_k \varepsilon_k Q_k = \sum_k \inf(\varepsilon)_k Q_k$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 4 (`integers-2025-A25-lem-4`; arXiv:2308.12872v1, Section 2.3). -/
-public theorem_wanted tsum_lStarInf_mul_eq (L : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) {Q : ℕ → ℝ} (hQ : StrictAnti Q) (hQ01 : ∀ n, 0 < Q n ∧ Q n < 1)
-    (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection L)
-      (Set.Ioo 0 1)) {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L) :
-    ∑' k, (ε k : ℝ) * Q k = ∑' k, (lStarInf L ε k : ℝ) * Q k
 
 /-- **Nearby expansions share long prefixes.** Let $L$ be a list of natural numbers of length at
 least $2$ with nonzero first entry, let $E^*$ be its $L^*$-collection, and let $Q$ be a strictly

@@ -17,6 +17,7 @@ doi:10.1587/transinf.2019FCP0004 (Section 1: the rules and the decision problem;
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -62,11 +63,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- The number of cells of territory `k` whose mark is `b` under the filling `m`. -/
@@ -99,11 +98,17 @@ noncomputable def juosanDec :
   | some i => decide (WellFormed i ∧ JuosanFeasible i)
   | none => false
 
-/-- **JUOSAN is NP-complete.** Source: Iwamoto and Ibusuki (2020), Theorem 1. -/
-public theorem_wanted juosan_npComplete :
-    juosanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L juosanDec
+/-- **JUOSAN belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted juosan_mem_NP :
+    juosanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to JUOSAN.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Iwamoto and Ibusuki (2020), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_juosan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec juosanDec
 
 end MetaMathlibExt.Complexity.NPComplete.Juosan

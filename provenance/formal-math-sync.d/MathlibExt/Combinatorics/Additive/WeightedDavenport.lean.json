@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/WeightedDavenport.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cf17fd070d0bf6c99eaf73922082c76eb402923394727235324bd7004211343a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: prove the nested ceiling identity for divisors and move it here from WantedExt. Also: Expose the natural-weight witness characterization in its owning module and reuse it for modular weights.", "upstream_commit": "32f650dc531f451fc5a8e070974074bba2d3e961", "upstream_sha256": "294cc8a66587ffbc479e65d4272d1f716233d25595563c4b6a6593f7c1dde278"}
+  ]
+}

@@ -289,39 +289,8 @@ theorem isDCCPolyomino_singleton : IsDCCPolyomino {((0 : ℤ), (0 : ℤ))} := by
     simp only at h1 h2 ⊢
     ext <;> simp; omega
 
-/-- A Dyck word has height at most `3` when no prefix has
-more than three more `U`s than `D`s (the height-`3` analogue
-of `MetaMathlibExt.IsDyckHeightAtMostTwo`).
 
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 3
-(Dyck paths of height at most `3`). -/
-def IsDyckHeightAtMostThree (p : DyckWord) : Prop :=
-  ∀ i ≤ p.toList.length,
-    (p.toList.take i).count DyckStep.U ≤ (p.toList.take i).count DyckStep.D + 3
 
-/-- The empty Dyck word has height at most `3`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 3. -/
-theorem isDyckHeightAtMostThree_zero : IsDyckHeightAtMostThree 0 := by
-  intro i _
-  rw [(DyckWord.toList_eq_nil (p := 0)).mpr rfl]
-  simp
-
-/-- **Proposition 3**: for every `n`, `Sₙ(321, 4123)` is in
-bijection with the Dyck paths of semilength `n` and height at
-most `3` (Mathlib `DyckWord`s, `IsDyckHeightAtMostThree`).
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 3. -/
-theorem_wanted avoid_321_4123_equiv_dyck_height_le_three (n : ℕ) :
-    Nonempty ({σ : Equiv.Perm (Fin n) //
-        ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123} ≃
-      {p : DyckWord // p.semilength = n ∧ IsDyckHeightAtMostThree p})
 
 /-- **Proposition 4**: `|Sₙ(321, 2143)| = F_{2n-1}` for the
 vincular pattern `2143`.

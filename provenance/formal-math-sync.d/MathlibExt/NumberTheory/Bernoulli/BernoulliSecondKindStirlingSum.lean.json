@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Bernoulli/BernoulliSecondKindStirlingSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f4ccb121d3100d41ea2a5a10971c96a4a0f0ce1540b445ca88765cc730e403d2", "rationale": "Move and prove the signed Stirling sum for Bernoulli numbers of the second kind from WantedExt/NumberTheory/BernoulliSecondKindWanted.lean, preserving its name, statement and docstring. Also: Move and prove sum_signed_div_add in the existing BernoulliSecondKindStirlingSum module and re-export it through the existing public import."}
+  ]
+}

@@ -1,0 +1,30 @@
+# Recognising a sheet in a subset of space
+
+A subset of three-space is a smooth embedded surface near a point precisely when it is locally a smooth graph in suitable Cartesian coordinates, or equivalently the image of a rank-two chart filling a neighbourhood in the subspace topology. Full rank alone describes only a branch; it does not exclude a second sheet accumulating there.
+
+## Expansion
+
+- A smooth map $X:U\to\mathbb R^3$ on an open plane set has rank two at a parameter exactly when some pair of its coordinate functions has nonsingular Jacobian there. This pair gives smooth coordinates on a small parameter disc and writes that branch as a graph.
+- A subset is a smooth embedded surface near $p$ precisely when some ambient neighbourhood cuts out a smooth graph after permuting Cartesian axes; equivalently that neighbourhood cuts out the image of a rank-two chart with continuous inverse. The projection from a graph gives the inverse explicitly.
+- The same local test can use a smooth equation $h=c$ with $\nabla h(p)\ne0$: solve for a coordinate with nonzero partial derivative. Conversely, a graph $z=g(x,y)$ has defining equation $z-g(x,y)=0$. A regular level can be empty or disconnected; its nonempty connected components are surfaces in the connected-surface convention.
+- An injective immersion need not pass the neighbourhood test. On $-\pi/2<t<\pi$ the ruled patch $(t,s)\mapsto(\sin t,\sin(2t),s)$ has rank two and is injective, but points with $t\to\pi$ accumulate on the line $t=0$ from a different tangent direction. The image is not an embedded surface there.
+- For an embedded surface with its subspace topology, properness of the inclusion (compact sets have compact inverse images) is equivalent to closedness of the image in space. An entire smooth graph is proper, while an open disc in a plane is not. For a connected surface without boundary, compactness is stronger than properness: a plane is proper and noncompact.
+
+## Depends on
+
+- [Local defining function](../curvature-of-hypersurfaces/is-local-defining-function.md)
+- [Injective differential gives an immersion](../../differential-topology/immersions/immersion-at-of-injective-mfderiv.md)
+- [Regular level sets are locally graphs](../../differential-topology/regular-level-sets/regular-level-set-local-graph.md)
+- [Regular level sets are locally parametrized by immersions](../../differential-topology/regular-level-sets/regular-level-set-local-parametrization.md)
+
+## Proof depends on
+
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Inverse function theorem](../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
+
+## Sources
+
+- A. Petrunin and S. Zamora Barrera, *What is differential geometry?: curves and surfaces*, v7, [§§8A–F, pp. 76–79, especially Exercise 8.5](https://arxiv.org/pdf/2012.11814v7#page=76).
+- J. W. Robbin and D. A. Salamon, *Introduction to Differential Geometry*, 12 January 2011, [§1.1.3, Theorem 1.10, pp. 6–8](https://web.archive.org/web/20120526142843id_/http://www.math.ethz.ch:80/~salamon/PREPRINTS/diffgeo.pdf#page=14).
+- F. Paulin, *Géométrie différentielle élémentaire*, ENS, 2006–2007, [§2.2, Theorem 2.5, pp. 11–12](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=11).
+- R. Sjamaar, *Manifolds and Differential Forms*, revised 2017, [§§6.1–2, pp. 75–85](https://pi.math.cornell.edu/~sjamaar/manifolds/manifold.pdf#page=81).

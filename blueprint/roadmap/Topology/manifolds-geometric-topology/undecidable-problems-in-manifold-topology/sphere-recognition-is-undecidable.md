@@ -13,7 +13,7 @@ Conventions: the dimension $n$ is fixed and the complex is the input. Since the 
 - [Algorithmic recognition problem for a manifold](recognition-problem-for-a-manifold.md)
 - [Finite abstract simplicial complex](../../../Combinatorics/polytopes-simplicial-complexes/rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
 - [Closed manifold, not required to be connected](../closed-topological-manifold.md)
-- [Integral singular homology](../../algebraic-topology/hurewicz-theorem/integral-homology.md)
+- [Integral singular homology](../../algebraic-topology/homology-cohomology/hurewicz-theorem/integral-homology.md)
 - [Homeomorphism](../../topological-spaces/homeomorphism.md)
 - [Triangulable closed manifold](../triangulation-conjecture/triangulable.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
@@ -21,7 +21,7 @@ Conventions: the dimension $n$ is fixed and the complex is the input. Since the 
 ## Proof depends on
 
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
-- [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../algebraic-topology/hurewicz-theorem/hurewicz-theorem.md)
+- [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../algebraic-topology/homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)
 - [Topological Poincaré conjecture in dimensions at least 5](../poincar-conjecture/poincare-high-dim-topological.md)
 
 ## Expansion

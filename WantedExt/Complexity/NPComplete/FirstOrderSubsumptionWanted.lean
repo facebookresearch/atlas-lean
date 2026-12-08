@@ -53,7 +53,7 @@ closed terms `(lang ar).Term Empty`; `s(Eᵢ)` is `Term.subst`.
 Expressions are given by the prefix token lists `tokens` of that module (Mathlib's
 `Term.listEncode`): `(0, u)` is the variable `u` and `(1, f)` the function symbol `f`, followed
 by the tokens of its arguments. Since the arities are part of the instance, a token list
-determines the expression.
+determines the expression (not proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

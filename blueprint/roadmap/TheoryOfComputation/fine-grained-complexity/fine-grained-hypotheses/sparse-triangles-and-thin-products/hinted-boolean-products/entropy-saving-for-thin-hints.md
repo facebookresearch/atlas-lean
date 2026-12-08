@@ -8,6 +8,10 @@ For every $0<\tau<\varepsilon_*$ some $\gamma>0$ gives both the vector-hinted an
 - [Phased Boolean products](../machine-and-inputs/three-hinted-boolean-products.md)
 - [Decay and entropy parameters](../machine-and-inputs/thin-product-decay-parameters.md)
 
+## Proof depends on
+
+- [Entropy-tuned thin-product query bounds](../thin-products-and-lopsided-triangles/entropy-tuned-thin-product-queries.md)
+
 ## Proof outline
 
 Formalize the matrix block construction and its correctness across phases; verify time in each phase without using input supplied later.

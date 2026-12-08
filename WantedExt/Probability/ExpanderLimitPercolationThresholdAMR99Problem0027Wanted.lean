@@ -59,11 +59,13 @@ abbrev ball {V : Type*} (G : SimpleGraph V) (v : V) (r : ℕ) :
     SimpleGraph {w : V // G.dist v w ≤ r} :=
   G.induce {w : V | G.dist v w ≤ r}
 
-/-- Local convergence of graphs (Benjamini's `d_loc`, in the form Hutchcroft uses for transitive
-graphs): for every `r` there is `N` such that for all `n ≥ N`, every vertex `vₙ` of `Gₙ` and every
+/-- Local convergence of graphs, in the form Hutchcroft gives for transitive graphs (Ann. Probab. 48
+(2020), 1352-1371, Section 1, before Conjecture 1.1): for every `r` there is `N` such that for all
+`n ≥ N`, every vertex `vₙ` of `Gₙ` and every
 vertex `v` of `G`, the ball of radius `r` around `vₙ` in `Gₙ` is isomorphic to the ball of radius
 `r` around `v` in `G` by an isomorphism sending `vₙ` to `v`. These are the balls of `ball`, so
-for disconnected graphs they also contain the vertices outside the component of their centre. -/
+for disconnected graphs they also contain the vertices outside the component of their centre.
+Hutchcroft takes `r ≥ 1`; the case `r = 0` is trivial for connected graphs. -/
 def ConvergesLocally {V : ℕ → Type*} (Gs : ∀ n, SimpleGraph (V n)) {W : Type*}
     (G : SimpleGraph W) : Prop :=
   ∀ r : ℕ, ∃ N : ℕ, ∀ n ≥ N, ∀ (vn : V n) (v : W),
@@ -81,8 +83,7 @@ noncomputable def walkProb {V : Type*} [DecidableEq V] (G : SimpleGraph V) [G.Lo
 
 /-- `lim sup_n walkProb G o (2n) o ^ (1/(2n))`. When `o` has positive degree it is the spectral
 radius `lim sup_n p_{2n}(o, o)^{1/(2n)}` of simple random walk on `G` from the root `o`, which sees
-only the component of `o`; it is `ρ(G)` and does not depend on the root when `G` is connected or
-transitive. At an isolated root it is `0`. -/
+only the component of `o`. At an isolated root it is `0`. -/
 noncomputable def spectralRadius {V : Type*} [DecidableEq V] (G : SimpleGraph V) [G.LocallyFinite]
     (o : V) : ℝ :=
   limsup (fun n : ℕ => walkProb G o (2 * n) o ^ ((1 : ℝ) / (2 * n))) atTop

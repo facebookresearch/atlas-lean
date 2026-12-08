@@ -12,6 +12,8 @@ Consider steady flows of one conserved quantity.
 
 ## Depends on
 
+- [Ideal mixer and nonselective splitter](ideal-mixer-and-nonselective-splitter.md)
+
 ## Proof depends on
 
 - [Ideal mixer and nonselective splitter](ideal-mixer-and-nonselective-splitter.md), for the bypass

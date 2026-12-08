@@ -51,7 +51,7 @@ expression (the composition of no functions). The instance gives each expression
 (Polish) token list `PlusSubOneExpr.tokens`, as in the parent: `(0, k)` is the variable `xₖ`,
 `(1, c)` is the constant `c`, `(2, 0)` is `plus`, and `(3, 0)` is `sub1`, each operator followed
 by the tokens of its operands in order. Every token fixes its operator's arity, so a token list
-determines its tree.
+determines its tree (not proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

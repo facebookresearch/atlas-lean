@@ -12,6 +12,8 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurrence
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibility
+public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceInitialZero
 
 namespace MetaMathlibExt
 
@@ -26,9 +28,8 @@ Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
 public noncomputable def recurrencePeriodMod (w : ℕ → ℤ) (m : ℕ) : ℕ :=
   sInf {ℓ | 0 < ℓ ∧ ∀ n : ℕ, w (n + ℓ) ≡ w n [ZMOD m]}
 
-/-- The restricted period `h_w(m)`: the least positive `f` such that
-`w (n + f) ≡ M * w n (mod m)` for all `n`, for some multiplier `M` coprime to `m` (`0` if there
-is none).
+/-- The restricted period `h_w(m)`: the least positive `f` such that, for some fixed multiplier `M`
+coprime to `m`, `w (n + f) ≡ M * w n (mod m)` for all `n` (`0` if there is none).
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -54,14 +55,6 @@ public def IsUniformlyDistributedMod (w : ℕ → ℤ) (m : ℕ) : Prop :=
   0 < recurrencePeriodMod w m ∧
     ∀ x : ℤ, m * residueCount w m (recurrencePeriodMod w m) x = recurrencePeriodMod w m
 
-/-- `w` is regular modulo `p` (`p`-regular): `w₀ w₂ - w₁² ≢ 0 (mod p)`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Section 2. -/
-public def IsRegularMod (w : ℕ → ℤ) (p : ℕ) : Prop :=
-  ¬ (p : ℤ) ∣ w 0 * w 2 - w 1 ^ 2
-
 /-- A constant sequence has period length `1` modulo every `m`.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
@@ -77,7 +70,8 @@ public theorem recurrencePeriodMod_const (c : ℤ) (m : ℕ) :
   · exact lt_irrefl 0 h0.1
   · exact (Set.eq_empty_iff_forall_notMem.mp h0) 1 hmem
 
-/-- A constant sequence has restricted period `1` modulo every `m` (multiplier `1`).
+/-- A constant sequence has restricted period `1` modulo every `m` (witnessed by the multiplier
+`1`).
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -93,11 +87,10 @@ public theorem recurrenceRestrictedPeriodMod_const (c : ℤ) (m : ℕ) :
   · exact lt_irrefl 0 h0.1
   · exact (Set.eq_empty_iff_forall_notMem.mp h0) 1 hmem
 
-/-- **Theorem 1.3.** Let `w(a, b)` be uniformly distributed modulo `pᵉ` (`e ≥ 1`,
+/-- **Theorem 1.3.** Let `p` be prime and `w(a, b)` uniformly distributed modulo `pᵉ` (`e ≥ 1`,
 `p ∤ b`) with `λ_w(pᵉ) = pᵉ E`. For `g > 0` coprime to `p`, `d = gcd(g, E)`, `r = E/d`, and any
-`s ≥ 0`, each residue modulo `pᵉ` appears exactly `r` times among `w_{s + n g}`,
-`0 ≤ n < pᵉ r`. Further, if `p ≥ 3` then `a ≢ 0 (mod p)` and `E = ord_p(a/2)`, while `E = 1` if
-`p = 2`.
+`s ≥ 0`, each residue modulo `pᵉ` appears exactly `r` times among `w_{s + n g}`, `0 ≤ n < pᵉ r`.
+Further, if `p ≥ 3` then `a ≢ 0 (mod p)` and `E = ord_p(a/2)`, while `E = 1` if `p = 2`.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -113,9 +106,9 @@ public theorem_wanted uniformlyDistributed_subsequence_residueCount
       (3 ≤ p → ¬ (p : ℤ) ∣ a ∧ E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹)) ∧
       (p = 2 → E = 1)
 
-/-- **Theorem 1.1** (Vélez). Let `w(a, b)` be uniformly distributed modulo `pᵉ` (`e ≥ 1`,
-`p ∤ b`) with `λ_w(pᵉ) = pᵉ E`. For every `s ≥ 0`, each residue modulo `pᵉ` appears exactly once
-among `w_{s + n E}`, `0 ≤ n < pᵉ`. Moreover, if `p ≥ 3` then `a ≢ 0 (mod p)` and
+/-- **Theorem 1.1** (Vélez). Let `p` be prime and `w(a, b)` uniformly distributed modulo `pᵉ`
+(`e ≥ 1`, `p ∤ b`) with `λ_w(pᵉ) = pᵉ E`. For every `s ≥ 0`, each residue modulo `pᵉ` appears
+exactly once among `w_{s + n E}`, `0 ≤ n < pᵉ`. Moreover, if `p ≥ 3` then `a ≢ 0 (mod p)` and
 `E = ord_p(a/2)`, while `E = 1` if `p = 2`.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
@@ -130,10 +123,10 @@ public theorem_wanted velez_uniformlyDistributed_subsequence
       (3 ≤ p → ¬ (p : ℤ) ∣ a ∧ E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹)) ∧
       (p = 2 → E = 1)
 
-/-- **Theorem 1.2** (Bumby). Let `w(a, b)` be uniformly distributed modulo `p` (`p ∤ b`) with
-`λ_w(p) = p E`. If `c` is a multiple of `E` with `gcd(c, p) = 1`, then for every `s ≥ 0` the
-terms `w_s, w_{s+c}, …, w_{s+(p-1)c}` are congruent modulo `p` to an arithmetic progression with
-nonzero difference.
+/-- **Theorem 1.2** (Bumby). Let `p` be prime and `w(a, b)` uniformly distributed modulo `p`
+(`p ∤ b`) with `λ_w(p) = p E`. If `c` is a multiple of `E` with `gcd(c, p) = 1`, then for every
+`s ≥ 0` the terms `w_s, w_{s+c}, …, w_{s+(p-1)c}` are congruent modulo `p` to an arithmetic
+progression with nonzero difference.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -145,10 +138,11 @@ public theorem_wanted bumby_uniformlyDistributed_arithmeticProgression
     (hcp : Nat.Coprime c p) (s : ℕ) :
     ∃ A B : ℤ, ¬ (p : ℤ) ∣ B ∧ ∀ i < p, w (s + i * c) ≡ A + i * B [ZMOD p]
 
-/-- **Theorem 2.3 (i).** With `p ∤ b` and `D = a² + 4b`: `w(a, b)` is uniformly distributed
-modulo `p` iff `p ∣ D` and `w` is `p`-regular. In this case `h(p) = p`; if `p ≥ 3` then
+/-- **Theorem 2.3 (i).** For a prime `p` with `p ∤ b` and `D = a² + 4b`: `w(a, b)` is uniformly
+distributed modulo `p` iff `p ∣ D` and `w` is `p`-regular. In this case `h(p) = p`; if `p ≥ 3` then
 `a ≢ 0 (mod p)` and `E(p) = λ(p)/p = ord_p(a/2)`; if `p = 2` then `E(p) = 1`; and `E(p) ∣ p - 1`.
-(The equalities `E(p) = ord_p(M_w(p)) = ord_p(α)` and `α ≡ β ≡ a/2` are not formalized.)
+(The equalities `E(p) = ord_p(M_w(p)) = ord_p(α)` and `α ≡ β ≡ a/2` are not formalized.) Here
+`w_{n+2} = a w_{n+1} + b w_n`.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -163,9 +157,10 @@ public theorem_wanted uniformlyDistributedMod_prime_iff
           (3 ≤ p → ¬ (p : ℤ) ∣ a ∧ E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹)) ∧
           (p = 2 → E = 1) ∧ E ∣ p - 1)
 
-/-- **Theorem 2.3 (ii).** For `p ≥ 5`, `e ≥ 2`, `p ∤ b`: `w(a, b)` is uniformly distributed
+/-- **Theorem 2.3 (ii).** For a prime `p ≥ 5`, `e ≥ 2`, `p ∤ b`: `w(a, b)` is uniformly distributed
 modulo `pᵉ` iff `p ∣ D` and `w` is `p`-regular. In this case `a ≢ 0 (mod p)`, `h(pᵉ) = pᵉ`,
-`E(p) = λ(p)/p = ord_p(a/2)`, `λ(pᵉ) = pᵉ E(p)`, and `E(p) ∣ p - 1`.
+`E(p) = λ(p)/p = ord_p(a/2)`, `λ(pᵉ) = pᵉ E(p)`, and `E(p) ∣ p - 1`. Here
+`w_{n+2} = a w_{n+1} + b w_n` and `D = a² + 4b`.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -216,9 +211,10 @@ public theorem_wanted uniformlyDistributedMod_two_pow_iff
         recurrenceRestrictedPeriodMod w (2 ^ e) = 2 ^ e ∧ recurrencePeriodMod w 2 / 2 = 1 ∧
           recurrencePeriodMod w (2 ^ e) = 2 ^ e)
 
-/-- **Theorem 2.3 (v), second sentence.** If `b` is odd and `2 ∣ D`, then `a` is even and `w` is
-`2`-regular iff `w₀ ≢ w₁ (mod 2)`. (The first sentence, for odd `p`, is false as printed and is
-not formalized; see the audit row.)
+/-- **Theorem 2.3 (v), second sentence.** For integers `a`, `b` and `w` with
+`w (n + 2) = a w (n + 1) + b w n` and discriminant `D = a² + 4b`: if `b` is odd and `2 ∣ D`, then
+`a` is even and `w` is `2`-regular iff `w₀ ≢ w₁ (mod 2)`. (The first sentence, for odd `p`, is false
+as printed and is not formalized; see the audit row.)
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -228,33 +224,12 @@ public theorem_wanted isRegularMod_two_iff_of_two_dvd_discr
         (hD : (2 : ℤ) ∣ a ^ 2 + 4 * b) :
     (2 : ℤ) ∣ a ∧ (IsRegularMod w 2 ↔ ¬ w 0 ≡ w 1 [ZMOD 2])
 
-/-- **Lemma 2.2 (i).** If `p ∤ b` and `w₀ ≡ 0 (mod p)`, then `w` is `p`-irregular iff
-`w₁ ≡ 0 (mod p)`.
 
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (i) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted not_isRegularMod_iff_of_dvd_zero
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
-        (hb : ¬ (p : ℤ) ∣ b) (h0 : (p : ℤ) ∣ w 0) :
-    ¬ IsRegularMod w p ↔ (p : ℤ) ∣ w 1
-
-/-- **Lemma 2.2 (ii).** If `p` is odd, `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `(D/p) = -1`, then `w`
-is `p`-regular.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (ii) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted isRegularMod_of_legendreSym_eq_neg_one
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
-        (hp2 : p ≠ 2) (hb : ¬ (p : ℤ) ∣ b)
-    (hw01 : ¬ ((p : ℤ) ∣ w 0 ∧ (p : ℤ) ∣ w 1)) (hD : legendreSym p (a ^ 2 + 4 * b) = -1) :
-    IsRegularMod w p
-
-/-- **Lemma 2.2 (iii).** If `p` is odd, `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `(D/p) = 1`, then the
-characteristic roots `α, β` (with `α + β = a`, `αβ = -b`) lie in `ℤ/pℤ`, `αβ ≠ 0`, `w` is
-`p`-irregular iff `w₁ ≡ α w₀` or `w₁ ≡ β w₀`, and `w₁ ≡ α w₀` implies `w_n ≡ αⁿ w₀` for all `n`
-(the `β` case is the same statement with the roots swapped).
+/-- **Lemma 2.2 (iii).** Let `p` be an odd prime and `w` satisfy `w_{n+2} = a w_{n+1} + b w_n`, with
+`D = a² + 4b`. If `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `(D/p) = 1`, then the characteristic roots `α, β`
+(with `α + β = a`, `αβ = -b`) lie in `ℤ/pℤ`, `αβ ≠ 0`, `w` is `p`-irregular iff `w₁ ≡ α w₀` or
+`w₁ ≡ β w₀`, and `w₁ ≡ α w₀` implies `w_n ≡ αⁿ w₀` for all `n` (the `β` case is the same statement
+with the roots swapped).
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -269,10 +244,10 @@ public theorem_wanted not_isRegularMod_iff_of_legendreSym_eq_one
           (¬ IsRegularMod w p ↔ (w 1 : ZMod p) = α * w 0 ∨ (w 1 : ZMod p) = β * w 0) ∧
           ((w 1 : ZMod p) = α * w 0 → ∀ n : ℕ, (w n : ZMod p) = α ^ n * w 0)
 
-/-- **Lemma 2.2 (iv).** If `p` is odd, `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `p ∣ D`, then
+/-- **Lemma 2.2 (iv).** If `p` is an odd prime, `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `p ∣ D`, then
 `a ≢ 0 (mod p)`, `w` is `p`-irregular iff `w₁ ≡ (a/2) w₀ (mod p)`, and in that case
-`w_n ≡ (a/2)ⁿ w₀` for all `n`. (The congruence `α ≡ β ≡ a/2` for the characteristic roots is
-not formalized.)
+`w_n ≡ (a/2)ⁿ w₀` for all `n`. (The congruence `α ≡ β ≡ a/2` for the characteristic roots is not
+formalized.) Here `w_{n+2} = a w_{n+1} + b w_n` and `D = a² + 4b`.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -298,21 +273,11 @@ public theorem_wanted not_isRegularMod_two_iff
     (¬ IsRegularMod w 2 ↔ (2 : ℤ) ∣ a ∧ ¬ (2 : ℤ) ∣ b ∧ ¬ (2 : ℤ) ∣ w 0 ∧ ¬ (2 : ℤ) ∣ w 1) ∧
       (¬ IsRegularMod w 2 → (2 : ℤ) ∣ a ^ 2 + 4 * b ∧ ∀ n : ℕ, ¬ (2 : ℤ) ∣ w n)
 
-/-- **Lemma 2.2 (vi).** If `p ∤ b` and `w` is `p`-irregular, then either `p ∣ w_n` for all `n`
-or `p ∤ w_n` for all `n`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (vi) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted dvd_all_or_not_dvd_all_of_not_isRegularMod
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
-        (hb : ¬ (p : ℤ) ∣ b) (hirr : ¬ IsRegularMod w p) :
-    (∀ n : ℕ, (p : ℤ) ∣ w n) ∨ ∀ n : ℕ, ¬ (p : ℤ) ∣ w n
-
-/-- **Lemma 2.2 (vii)**, without the multiplier. If `p ∤ b` and two recurrences `w, w'` with the
-same parameters `(a, b)` are both `p`-regular, then for every `e ≥ 1` they have the same period
-length `λ(pᵉ)` and the same restricted period `h(pᵉ)`, hence the same `E(pᵉ) = λ(pᵉ)/h(pᵉ)`.
-(The congruence `M_w(pᵉ) ≡ M_{w'}(pᵉ)` of multipliers is not formalized.)
+/-- **Lemma 2.2 (vii)**, without the multiplier. If `p` is prime, `p ∤ b` and two recurrences
+`w, w'` with the same parameters `(a, b)` are both `p`-regular, then for every `e ≥ 1` they have the
+same period length `λ(pᵉ)` and the same restricted period `h(pᵉ)`, hence the same
+`E(pᵉ) = λ(pᵉ)/h(pᵉ)`. (The congruence `M_w(pᵉ) ≡ M_{w'}(pᵉ)` of multipliers is not formalized.)
+Here `w` and `w'` both satisfy `x_{n+2} = a x_{n+1} + b x_n`.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS

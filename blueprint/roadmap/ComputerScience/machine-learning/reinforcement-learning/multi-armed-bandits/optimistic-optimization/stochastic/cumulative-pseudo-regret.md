@@ -1,17 +1,17 @@
 # Cumulative pseudo-regret
 
-Consider the [interaction](noisy-evaluations.md) of a strategy with budget $n$ and a Markov kernel $\nu$ from
-$\mathcal X$ to $[0, 1]$, with mean-payoff function $f$ and $f^* = \sup_{\mathcal X} f$. The *cumulative pseudo-regret*
-after $n$ rounds is the random variable
+Consider the [interaction](strategies-and-interaction/interaction.md) over $n$ rounds of a strategy and a Markov kernel
+$\nu$ from a nonempty measurable space $\mathcal X$ to $[0, 1]$, with mean-payoff function $f$ and best mean payoff
+$f^* = \sup_{\mathcal X} f$. The *cumulative pseudo-regret* after $n$ rounds is the random variable
 
 $$
 R_n = n f^* - \sum_{t=1}^{n} f(X_t) \ge 0.
 $$
 
 As $\mathbb E[Y_t] = \mathbb E[\mathbb E[Y_t \mid H_{t-1}, X_t]] = \mathbb E[f(X_t)]$, the expected pseudo-regret
-$\mathbb E[R_n]$ equals the expected cumulative regret $n f^* - \mathbb E\big[\sum_{t=1}^n Y_t\big]$. Recommending
-$X_T$ with $T$ drawn uniformly from $\{1, \dots, n\}$, independently of the rest, gives an expected
-[loss](../loss.md) $\mathbb E[f^* - f(X_T)] = \mathbb E[R_n]/n$ when $f$ attains its maximum.
+$\mathbb E[R_n]$ equals the expected cumulative regret $n f^* - \mathbb E\big[\sum_{t=1}^n Y_t\big]$. For $n \ge 1$,
+recommending $X_T$ with $T$ drawn uniformly from $\{1, \dots, n\}$, independently of the rest, gives an expected
+[loss](../loss.md) $\mathbb E[f^* - f(X_T)] = \mathbb E[R_n]/n$.
 
 ## Sources
 
@@ -24,4 +24,9 @@ $X_T$ with $T$ drawn uniformly from $\{1, \dots, n\}$, independently of the rest
 ## Depends on
 
 - [Noisy evaluations](noisy-evaluations.md)
+- [Mean-payoff function](mean-payoff-function.md)
+- [Best mean payoff](best-mean-payoff.md)
+- [The mean-payoff function is measurable with values in the unit interval](mean-payoff-function-is-measurable.md)
+- [Interaction of a strategy with noisy evaluations](strategies-and-interaction/interaction.md)
+- [Conditional mean of a reward in the interaction](strategies-and-interaction/conditional-mean-of-a-reward.md)
 - [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)

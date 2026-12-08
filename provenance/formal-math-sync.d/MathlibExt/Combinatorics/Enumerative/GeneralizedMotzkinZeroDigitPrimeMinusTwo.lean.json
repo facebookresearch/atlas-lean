@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/GeneralizedMotzkinZeroDigitPrimeMinusTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "357961bfe46c1bcf7f999de71b2a0a1e9f873e14687edf49b8d3d5ee4d3169ba", "rationale": "Move the statement and docstring of generalizedMotzkin_zero_digit_prime_minus_two from GeneralizedMotzkinModPWanted.lean and prove the second case of Kohen’s Corollary 3 by the two-shift carry decomposition. Also: Use the public nonvanishing consequence of the digit product for the prefix factor."}
+  ]
+}

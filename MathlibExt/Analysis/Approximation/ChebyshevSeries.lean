@@ -18,6 +18,8 @@ import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
+import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 /-!
 # Chebyshev series of Lipschitz functions
@@ -54,6 +56,55 @@ Chebyshev points `x_j = cos(j π / n)`, `0 ≤ j ≤ n`. -/
 noncomputable def chebInterp (f : ℝ → ℂ) (n : ℕ) : ℂ[X] :=
   Lagrange.interpolate (Finset.univ : Finset (Fin (n + 1)))
     (fun j => ((Chebyshev.node n j : ℝ) : ℂ)) (fun j => f (Chebyshev.node n j))
+
+/-- **Characterization of the Chebyshev interpolant.** A polynomial is `chebInterp f n`
+exactly when its degree is at most `n` (including the zero polynomial) and it has
+value `f (Chebyshev.node n j)` at each of the `n + 1` Chebyshev nodes. -/
+theorem eq_chebInterp_iff (f : ℝ → ℂ) (n : ℕ) (p : ℂ[X]) :
+    p = chebInterp f n ↔
+      p.degree < (↑(n + 1 : ℕ) : WithBot ℕ) ∧
+        ∀ j : Fin (n + 1), p.eval (Chebyshev.node n j : ℂ) = f (Chebyshev.node n j) := by
+  have hnode : Function.Injective (fun j : Fin (n + 1) => (Chebyshev.node n j : ℂ)) := by
+    intro i j h
+    apply Fin.ext
+    exact (Chebyshev.strictAntiOn_node n).injOn
+      (Finset.mem_coe.mpr (Finset.mem_range.mpr i.isLt))
+      (Finset.mem_coe.mpr (Finset.mem_range.mpr j.isLt)) (Complex.ofReal_injective h)
+  simpa only [chebInterp, Finset.card_univ, Fintype.card_fin, Finset.mem_univ, forall_const] using
+    (Lagrange.eq_interpolate_iff (fun j : Fin (n + 1) => f (Chebyshev.node n j))
+      (s := Finset.univ) hnode.injOn (f := p)).symm
+
+/-- **Chebyshev coefficients of a basis polynomial.** The coefficient of index $k$ of $T_m$ is
+$1$ for $k=m$ and $0$ otherwise, by Chebyshev orthogonality. -/
+theorem chebCoeff_T (m k : ℕ) :
+    chebCoeff (fun x ↦ ((Chebyshev.T ℝ m).eval x : ℝ)) k = if k = m then 1 else 0 := by
+  have hInt : (∫ θ in (0 : ℝ)..π,
+      ((Chebyshev.T ℝ m).eval (cos θ) : ℝ) * (cos (k * θ) : ℂ)) =
+      ((∫ x, (Chebyshev.T ℝ m).eval x * (Chebyshev.T ℝ k).eval x
+        ∂Chebyshev.measureT : ℝ) : ℂ) := by
+    rw [Chebyshev.integral_measureT_eq_integral_cos, ← intervalIntegral.integral_ofReal]
+    refine intervalIntegral.integral_congr fun θ _ ↦ ?_
+    simp only [Complex.ofReal_mul, Chebyshev.T_real_cos, Int.cast_natCast]
+  rw [chebCoeff, hInt]
+  by_cases h : k = m
+  · subst m
+    rw [ite_eq_left rfl]
+    by_cases hk : k = 0
+    · subst k
+      simp only [Nat.cast_zero]
+      rw [Chebyshev.integral_eval_T_real_mul_self_measureT_zero, ← Complex.ofReal_mul]
+      simp [Real.pi_ne_zero]
+    · rw [Chebyshev.integral_T_real_mul_self_measureT_of_ne_zero hk, ite_eq_right hk,
+        ← Complex.ofReal_mul]
+      norm_cast
+      field_simp [Real.pi_ne_zero]
+  · rw [Chebyshev.integral_eval_T_real_mul_eval_T_real_measureT_of_ne (Ne.symm h)]
+    simp [h]
+
+/-- **Degree-zero Chebyshev projection.** The projection of a function to constants has value
+its zeroth Chebyshev coefficient, at every evaluation point. -/
+theorem chebProj_zero (f : ℝ → ℂ) (x : ℝ) : chebProj f 0 x = chebCoeff f 0 := by
+  simp [chebProj, Finset.range_one]
 
 local instance twoPiPositive : Fact (0 < 2 * π) := ⟨by positivity⟩
 
@@ -285,5 +336,15 @@ theorem hasSum_chebCoeff_of_lipschitz {f : ℝ → ℂ} {K : NNReal}
   rw [← htotal]
   refine htail.congr_fun fun k => ?_
   simpa only [Nat.cast_add, Nat.cast_one] using hpair (k + 1) (by omega)
+
+/-- **Chebyshev projection error as a series tail.** For a function that is Lipschitz on
+$[-1,1]$, at any $x \in [-1,1]$ the error of its degree-$n$ Chebyshev projection is the sum
+of the terms of its Chebyshev series of indices $n+1,n+2,\ldots$. -/
+theorem hasSum_chebCoeff_tail_of_lipschitz {f : ℝ → ℂ} {L : NNReal}
+    (hf : LipschitzOnWith L f (Set.Icc (-1) 1)) (n : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (-1) 1) :
+    HasSum (fun k : ℕ ↦
+      chebCoeff f (k + (n + 1)) * (((Chebyshev.T ℝ (k + (n + 1))).eval x : ℝ) : ℂ))
+      (f x - chebProj f n x) := by
+  exact (hasSum_nat_add_iff' (n + 1)).mpr ((hasSum_chebCoeff_of_lipschitz hf).2 x hx)
 
 end MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted

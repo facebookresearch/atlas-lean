@@ -1,4 +1,4 @@
-# Thorp shuffle and coordinate sweeps
+# Thorp sweeps
 
 - [Quantitative all-grid moment estimate under scalar and perturbation bounds](all-grid-quantitative-moment.md)
 - [Binary coordinate-sweep contraction, sign, and fixed-sweep mixing](binary-sweep-contraction-and-mixing.md)

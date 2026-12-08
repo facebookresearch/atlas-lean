@@ -30,8 +30,7 @@ import Mathlib.Tactic.Ring
 This module proves `degenerate_secondOrder_sums`: the sums of the Lucas sequences
 `U(0, -1)` and `U(-2, 1)`, the moduli with integral averages for three recurrences, and
 the block-sum and affine-sum formulas for the eight degenerate second-order recurrences.
-It defines `lucasAllAveragesIntegral`, the property that `n` divides every `n`-term sum
-of a recurrence.
+It uses `lucasAllAveragesIntegral` from `LucasPeriodAverage` for all-recurrence integrality.
 
 Statements from Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of
 Terms of Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36.
@@ -49,22 +48,6 @@ unity) is `IsNondegenerateLucasPair params.p params.q`; `Q ≠ 0` is built into
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Integral averages of all recurrences.** For integers $P$ and $Q \ne 0$ and a natural number
-$n$, the property that $n$ has integral averages means that every integer sequence
-$(w_k)_{k \ge 0}$ with $w_{k+2} = P w_{k+1} - Q w_k$ for all $k$ satisfies
-$n \mid w_1 + \dots + w_n$; for $n > 0$ this says that the average
-$A_W(n) = (w_1 + \dots + w_n)/n$ is an integer.
-
-In the paper's notation $a = P$ and $b = -Q$, so the recurrence reads
-$w_{k+2} = a w_{k+1} + b w_k$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Section 2 (definition of
-`B_W(n)` and `A_W(n)`). -/
-def lucasAllAveragesIntegral (params : LucasSequenceParams) (n : ℕ) : Prop :=
-  ∀ w : ℕ → ℤ, (∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) →
-    (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, w i
 
 open degenerate_secondOrder_closedForms in
 private theorem sum_u_aux (n : ℕ) :

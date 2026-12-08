@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Order.Filter.AtTopBot.Basic
+import MathlibExt.NumberTheory.ZeckendorfTruncationBoundary
 import MathlibExt.NumberTheory.ZeckendorfVariationOne
 
 open Filter MetaMathlibExt
@@ -121,6 +122,62 @@ example (p : ℕ) (hp : p ≤ 1) : alternating p ∈ zeckAdic ∧
     hn k (by dsimp [k]; omega)] at hstep
   simp at hstep
   omega
+
+-- The hand-computed carry for 17 + 1 = 18 replaces bits 2 and 4 by bit 5, retaining bit 7.
+-- This checks all four truncation branches for d = 1, as well as the eventual value.
+example : zeckAdicTruncVariation 1 2 oddCylinder = -1 ∧
+    zeckAdicTruncVariation 1 3 oddCylinder = -1 ∧
+    zeckAdicTruncVariation 1 4 oddCylinder = -2 ∧
+    zeckAdicTruncVariation 1 5 oddCylinder = -1 ∧
+    zeckAdicTruncVariation 1 6 oddCylinder = -1 ∧
+    zeckAdicVariation 1 oddCylinder = -1 := by
+  have hpair : 2 ≤ (5 : ℕ) ∧ oddCylinder 5 = false ∧ oddCylinder (5 + 1) = false := by decide
+  have hmin (i : ℕ) (hi : i < 5) :
+      ¬ (2 ≤ i ∧ oddCylinder i = false ∧ oddCylinder (i + 1) = false) := by
+    simp only [oddCylinder, decide_eq_false_iff_not]
+    omega
+  have hbits (i : ℕ) : zeckOdometer oddCylinder i = decide (i = 5 ∨ i = 7) := by
+    rw [Bool.eq_iff_iff, zeckOdometer_apply_eq_true_iff, decide_eq_true_eq]
+    constructor
+    · rintro (⟨h, hm⟩ | ⟨ht, j, hj, h⟩)
+      · left
+        by_cases hi : i < 5
+        · exact (hmin i hi h).elim
+        · by_contra he
+          exact hm 5 (by omega) hpair
+      · have hj' : 5 ≤ j := by
+          by_contra! hj'
+          exact hmin j hj' h
+        simp only [oddCylinder, decide_eq_true_eq] at ht
+        omega
+    · rintro (rfl | rfl)
+      · exact Or.inl ⟨hpair, hmin⟩
+      · exact Or.inr ⟨by decide, 5, by decide, hpair⟩
+  have step (k : ℕ) (hk : 1 ≤ k) := zeckAdicTruncVariation_succ 1 oddCylinder hk
+  simp only [Function.iterate_one, hbits] at step
+  have h2 : zeckAdicTruncVariation 1 2 oddCylinder = -1 := by
+    simpa [oddCylinder, zeckAdicTruncVariation_eq_zero_of_le_one 1 oddCylinder le_rfl] using
+      step 1 (by decide)
+  have h3 : zeckAdicTruncVariation 1 3 oddCylinder = -1 := by
+    simpa [oddCylinder, h2] using step 2 (by decide)
+  have h4 : zeckAdicTruncVariation 1 4 oddCylinder = -2 := by
+    simpa [oddCylinder, h3] using step 3 (by decide)
+  have h5 : zeckAdicTruncVariation 1 5 oddCylinder = -1 := by
+    simpa [oddCylinder, h4] using step 4 (by decide)
+  have htail (i : ℕ) (hi : 5 < i) : zeckOdometer oddCylinder i = oddCylinder i := by
+    rw [hbits, Bool.eq_iff_iff]
+    simp only [oddCylinder, decide_eq_true_eq]
+    omega
+  have hstable (k : ℕ) (hk : 5 ≤ k) : zeckAdicTruncVariation 1 k oddCylinder = -1 :=
+    (stable_from (by decide) htail k hk).trans h5
+  exact ⟨h2, h3, h4, h5, hstable 6 (by decide),
+    zeckAdicVariation_eq_of_eventually (eventually_atTop.mpr ⟨5, hstable⟩)⟩
+
+example : zeckAdicVariation 1 oddCylinder = -1 :=
+  (zeckAdicVariation_one_of_mem_cylinder_odd oddCylinder_mem (d := 1)
+    (by decide) (by decide) (by decide) (fun i hi hid => by
+      obtain rfl : i = 1 := by omega
+      decide)).1
 
 -- A concrete client of each cylinder-to-stabilization implication.
 example : ∃ d, ∀ᶠ k in atTop, zeckAdicTruncVariation 1 k evenCylinder = d :=

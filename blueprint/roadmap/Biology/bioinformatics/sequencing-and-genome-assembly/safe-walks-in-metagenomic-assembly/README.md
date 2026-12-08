@@ -4,3 +4,4 @@ Characterization of the walks that appear in every solution when a metagenome is
 
 - [Node-safe walks for metagenomic reconstructions](node-safe-walks-for-metagenomic-reconstructions.md)
 - [Edge-safe walks for metagenomic reconstructions](edge-safe-walks-for-metagenomic-reconstructions.md)
+- [Genome and transcript assembly](genome-and-transcript-assembly/README.md)

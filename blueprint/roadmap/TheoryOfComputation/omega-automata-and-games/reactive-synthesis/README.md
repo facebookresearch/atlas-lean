@@ -18,3 +18,10 @@
 - [Token rings and isomorphic and parameterized realizability](token-rings-and-isomorphic-and-parameterized-rea.md)
 - [Deadlock avoidance control for lock-sharing systems is undecidable](deadlock-avoidance-control-for-lock-sharing-syst.md)
 - [Lock-sharing systems and deadlock avoidance control](lock-sharing-systems-and-deadlock-avoidance-cont.md)
+
+## Deterministic parity specifications (Church's problem)
+
+- [Deterministic parity specifications](det-parity-spec.md)
+- [Run of a deterministic parity specification](run.md)
+- [Realizing a parity specification by a transducer](realizes.md)
+- [The synthesis parity game of a specification](synthesis-game.md)

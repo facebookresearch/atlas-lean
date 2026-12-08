@@ -86,8 +86,7 @@ end C
 
 
 def good(score: int = 5) -> str:
-    return json.dumps(dict(is_error=False, total_cost_usd=0.1,
-                           structured_output={r: dict(score=score, reason="because") for r in qr.RUBRICS}))
+    return json.dumps({r: dict(score=score, reason="because") for r in qr.RUBRICS})
 
 
 def git(repo: Path, *args: str, date: str = "") -> None:
@@ -115,13 +114,15 @@ class VerdictTest(unittest.TestCase):
         verdict, error = qr.parse_verdict(0, good(4))
         self.assertIsNone(error)
         self.assertEqual(verdict["scores"]["tactics"]["score"], 4)
+        self.assertIsNone(verdict["cost_usd"])
         bad = json.loads(good())
+        del bad["faithfulness"]
         cases = {
             "exit": (1, good()),
             "json": (0, "not json"),
             "array": (0, "[]"),
-            "is_error": (0, json.dumps(dict(json.loads(good()), is_error=True))),
-            "missing": (0, json.dumps(dict(bad, structured_output={"faithfulness": {"score": 5, "reason": "r"}}))),
+            "missing": (0, json.dumps(bad)),
+            "extra": (0, json.dumps(dict(json.loads(good()), note="unrequested"))),
             "range": (0, good(6)),
             "bool": (0, good().replace('"score": 5', '"score": true')),
             "reason": (0, good().replace('"because"', '"  "')),
@@ -131,8 +132,37 @@ class VerdictTest(unittest.TestCase):
                 self.assertIsNone(qr.parse_verdict(code, stdout)[0])
 
 
+    def test_codex_call_pins_sol_and_uses_the_read_only_profile(self):
+        row = qr.statements(PLAIN, "MathlibExt/C.lean")[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+
+            def fake_codex(cmd, **kwargs):
+                self.assertEqual(cmd[:4], ["codex", "-a", "never", "exec"])
+                self.assertEqual(cmd[cmd.index("--model") + 1], "gpt-6.2-sol")
+                self.assertIn('default_permissions="quality_review"', cmd)
+                self.assertIn("permissions.quality_review.network.enabled=false", cmd)
+                self.assertIn("mcp_servers={}", cmd)
+                self.assertIn('web_search="disabled"', cmd)
+                self.assertEqual(kwargs["cwd"], out / "source")
+                self.assertIn("C.moved", kwargs["input"])
+                schema = Path(cmd[cmd.index("--output-schema") + 1])
+                self.assertEqual(json.loads(schema.read_text()), qr.SCHEMA)
+                Path(cmd[cmd.index("--output-last-message") + 1]).write_text(good(4))
+                return subprocess.CompletedProcess(cmd, 0)
+
+            with mock.patch.object(qr.subprocess, "run", side_effect=fake_codex) as proc:
+                verdict, error = qr.judge(row, out, "rubrics")
+            proc.assert_called_once()
+        self.assertIsNone(error)
+        self.assertEqual(verdict["scores"]["faithfulness"]["score"], 4)
+
+
 class RunTest(unittest.TestCase):
     def setUp(self):
+        boundary = mock.patch.object(qr, "verify_codex_boundary")
+        self.boundary = boundary.start()
+        self.addCleanup(boundary.stop)
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
         self.mathlib = root / "mathlib"
@@ -160,8 +190,7 @@ class RunTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def args(self, **kw):
-        base = dict(out=str(self.out), mathlib=str(self.mathlib), random=0, new=10, since="2021-01-01",
-                    model="m", jobs=2)
+        base = dict(out=str(self.out), mathlib=str(self.mathlib), random=0, new=10, since="2021-01-01", jobs=2)
         base.update(kw)
         return argparse.Namespace(**base)
 
@@ -185,11 +214,18 @@ class RunTest(unittest.TestCase):
             qr.run(self.args(), self.repo)
         self.assertFalse(self.out.exists())
 
-    def test_unusable_cost_is_unknown_not_fatal(self):
-        response = json.dumps(dict(json.loads(good(3)), total_cost_usd="0.10"))
-        with mock.patch.object(qr, "judge", lambda *a: qr.parse_verdict(0, response)):
+    def test_failed_boundary_stops_before_judging(self):
+        self.boundary.side_effect = SystemExit("source-only profile unavailable")
+        with mock.patch.object(qr, "judge") as judge, self.assertRaisesRegex(SystemExit, "source-only"):
+            qr.run(self.args(random=1, new=0), self.repo)
+        judge.assert_not_called()
+        self.assertFalse((self.out / "summary.json").exists())
+
+    def test_summary_records_sol_and_unknown_cost(self):
+        with mock.patch.object(qr, "judge", lambda *a: qr.parse_verdict(0, good(3))):
             summary = qr.run(self.args(random=2, new=0), self.repo)
-        self.assertEqual((summary["status"], summary["judged"], summary["cost_usd"]), ("complete", 2, 0))
+        self.assertEqual((summary["status"], summary["judged"], summary["cost_usd"]), ("complete", 2, None))
+        self.assertEqual(summary["model"], "gpt-6.2-sol")
         self.assertEqual(summary["strata"]["random"]["all"]["mean"]["tactics"], 3.0)
 
     def test_run_aborts_if_a_checkout_moves_while_freezing(self):

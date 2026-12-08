@@ -70,12 +70,17 @@
 - [An event time at or before the horizon is its own truncated endpoint](truncated-endpoint-eq-of-le.md)
 - [An event time at or beyond the horizon truncates to the horizon](truncated-endpoint-eq-of-ge.md)
 - [Truncation changes event times beyond the horizon](truncation-changes-value.md)
+- [Integral indicator div eq](integral-indicator-div-eq.md)
+- [Measure Real inter preimage eq propensity mul](measure-real-inter-preimage-eq-propensit.md)
+- [Set Integral inter eq propensity mul](set-integral-inter-eq-propensity-mul.md)
+- [Sum powerset Card ite mem](sum-powerset-card-ite-mem.md)
 
 ## Failures of identifying assumptions and partial identification
 
 - [Violations of parallel trends and their dependence on the outcome scale](parallel-trends-violations-and-scale-dependence.md)
 - [A discontinuous untreated mean produces a jump with no treatment effect](discontinuous-untreated-mean-in-regression-discontinuity.md)
 - [Worst-case bounds for a mean with missing outcomes](worst-case-bounds-for-a-mean-with-missing-outcomes.md)
+- [Manski's bounds on a treatment effect](manski-treatment-bounds/README.md)
 - [A defier model in which the Wald ratio is not the complier effect](wald-ratio-with-defiers.md)
 
 ## Related topics

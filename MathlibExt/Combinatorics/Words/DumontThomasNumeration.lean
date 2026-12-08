@@ -232,6 +232,15 @@ public theorem substitutionAutomaton_fibonacci_small :
         none := by
   decide
 
+/-- **Letter-map iterates preserve concatenation.** For a letter map $\eta$ with its
+extension by concatenation, every iterate of the extension sends the concatenation of two
+finite words to the concatenation of their images. -/
+public theorem morphIterate_append {A : Type*} (η : A → List A) (k : ℕ) (u v : List A) :
+    morphIterate η k (u ++ v) = morphIterate η k u ++ morphIterate η k v := by
+  induction k with
+  | zero => simp only [morphIterate_zero]
+  | succ k ih => simp only [morphIterate_succ, ih, morphExtend_append]
+
 namespace morphIterate_getElem_eq_substitutionAutomaton_tail
 
 private theorem iterate_split {A : Type*} (η : A → List A) {w u v : List A}
@@ -242,12 +251,6 @@ private theorem iterate_split {A : Type*} (η : A → List A) {w u v : List A}
   | succ n ih =>
     rw [morphIterate_succ η (n + 1), ih, morphExtend_append, ← morphIterate_succ,
       ← morphIterate_succ]
-
-private theorem iterate_append {A : Type*} (η : A → List A) (k : ℕ) (u v : List A) :
-    morphIterate η k (u ++ v) = morphIterate η k u ++ morphIterate η k v := by
-  induction k with
-  | zero => simp only [morphIterate_zero]
-  | succ k ih => simp only [morphIterate_succ, ih, morphExtend_append]
 
 -- The suffix after the selected letter absorbs the unvisited part of each image.
 private theorem read_with_suffix {A : Type*} (η : A → List A) (s : ℕ → List A × A)
@@ -327,7 +330,7 @@ public theorem admissibleSequence_weightedLength_lt {A : Type*} (η : A → List
   obtain ⟨a, hread, _⟩ :=
     morphIterate_getElem_eq_substitutionAutomaton_tail.read_with_suffix η s k (s k).2 [] hadm
   obtain ⟨hlen, _⟩ := List.getElem?_eq_some_iff.mp hread
-  rw [Finset.sum_range_succ, morphIterate_getElem_eq_substitutionAutomaton_tail.iterate_append,
+  rw [Finset.sum_range_succ, morphIterate_append,
     List.length_append]
   omega
 
@@ -365,7 +368,7 @@ public theorem letterAdmissibleSequence_eq_of_weightedLength_eq {A : Type*}
       have himage : morphIterate η n ((u n).1 ++ [(u n).2]) <+:
           morphIterate η n (v n).1 := by
         refine ⟨morphIterate η n rest, ?_⟩
-        rw [← morphIterate_getElem_eq_substitutionAutomaton_tail.iterate_append, hrest]
+        rw [← morphIterate_append, hrest]
       have hbound := admissibleSequence_weightedLength_lt η hη u n hu.1
       rw [hw, Finset.sum_range_succ] at hbound
       have hlen := himage.length_le
@@ -433,7 +436,7 @@ public theorem tail_injective_and_strictMono {A : Type*} (η : A → List A)
     have himage : morphIterate η q ((u q).1 ++ [(u q).2]) <+:
         morphIterate η q (v q).1 := by
       refine ⟨morphIterate η q rest, ?_⟩
-      rw [← morphIterate_getElem_eq_substitutionAutomaton_tail.iterate_append, hrest]
+      rw [← morphIterate_append, hrest]
     refine (admissibleSequence_weightedLength_lt η hη u q hu.1).trans_le
       (himage.length_le.trans ?_)
     simp only [weight, Finset.sum_range_succ (n := q)]
@@ -760,9 +763,9 @@ public theorem lastLetterDigits_fibonacci :
     lastLetterDigits (fun a : Fin 2 => if a = 0 then [0, 1] else [0]) 2 1 = [0, 1] := by
   decide
 
-namespace seedAutomaton_neutral_padding
-
-private theorem iterate_singleton_ne_nil {A : Type*} {η : A → List A} (hη : IsNonErasing η)
+/-- **Iterated letter images of a non-erasing map are nonempty.** If each letter has a
+nonempty image under $\eta$, then every iterate of $\eta$ on a single letter is nonempty. -/
+public theorem morphIterate_singleton_ne_nil {A : Type*} {η : A → List A} (hη : IsNonErasing η)
     (n : ℕ) (a : A) : morphIterate η n [a] ≠ [] := by
   induction n with
   | zero => simp [morphIterate_zero]
@@ -772,6 +775,8 @@ private theorem iterate_singleton_ne_nil {A : Type*} {η : A → List A} (hη : 
     change morphExtend η ([b] ++ rest) ≠ []
     rw [morphExtend_append, morphExtend_singleton]
     simp [isNonErasing_iff.mp hη b]
+
+namespace seedAutomaton_neutral_padding
 
 -- The first block in the iterated image is obtained by taking digit zero first.
 private theorem run_replicate_zero {A : Type*} {η : A → List A} (hη : IsNonErasing η)
@@ -787,7 +792,7 @@ private theorem run_replicate_zero {A : Type*} {η : A → List A} (hη : IsNonE
       Option.bind_some, ih, morphIterate_getElem_eq_substitutionAutomaton_tail.iterate_split η
         hsplit]
     exact (List.getElem?_append_left (List.length_pos_iff.mpr
-      (iterate_singleton_ne_nil hη n b))).symm
+      (morphIterate_singleton_ne_nil hη n b))).symm
 
 -- The last block is obtained by reading the last index of the current image before recursing.
 private theorem run_lastLetterDigits {A : Type*} {η : A → List A} (hη : IsNonErasing η)
@@ -804,7 +809,7 @@ private theorem run_lastLetterDigits {A : Type*} {η : A → List A} (hη : IsNo
     simp only [lastLetterDigits_succ_of_getLast? η n a b hb, substitutionAutomaton_cons,
       ← List.getLast?_eq_getElem?, hb, Option.bind_some, ih,
       morphIterate_getElem_eq_substitutionAutomaton_tail.iterate_split η hsplit,
-      List.getLast?_append, List.getLast?_eq_some_getLast (iterate_singleton_ne_nil hη n b),
+      List.getLast?_append, List.getLast?_eq_some_getLast (morphIterate_singleton_ne_nil hη n b),
       Option.some_or]
 
 end seedAutomaton_neutral_padding
@@ -835,14 +840,14 @@ public theorem seedAutomaton_neutral_padding {A : Type*} (η : A → List A) (u 
   have hper := hu.isTwoSidedPeriodicPoint
   have hzero : substitutionAutomaton η (u 0) (List.replicate p 0) = some (u 0) := by
     have hlen := List.length_pos_iff.mpr
-      (seedAutomaton_neutral_padding.iterate_singleton_ne_nil hη p (u 0))
+      (morphIterate_singleton_ne_nil hη p (u 0))
     rw [seedAutomaton_neutral_padding.run_replicate_zero hη, List.getElem?_eq_getElem hlen]
     congr 1
     simpa using hper.2.1 1 0 (by simpa using hlen)
   have hone : substitutionAutomaton η (u (-1)) (lastLetterDigits η p (u (-1))) =
       some (u (-1)) := by
     have hlen := List.length_pos_iff.mpr
-      (seedAutomaton_neutral_padding.iterate_singleton_ne_nil hη p (u (-1)))
+      (morphIterate_singleton_ne_nil hη p (u (-1)))
     have hlast : (morphIterate η p [u (-1)]).length - 1 <
         (morphIterate η p [u (-1)]).length := by omega
     rw [seedAutomaton_neutral_padding.run_lastLetterDigits hη, List.getLast?_eq_getElem?,
@@ -863,12 +868,11 @@ public theorem seedAutomaton_neutral_padding {A : Type*} (η : A → List A) (u 
   · simpa only [seedAutomaton_one_cons] using
       repeat_loop (u (-1)) (lastLetterDigits η p (u (-1))) hone i
 
-namespace dumontThomasRep_quotient_remainder_pos
-
-open morphIterate_getElem_eq_substitutionAutomaton_tail (iterate_append)
-
-private theorem expansion_prefix {A : Type*} (η : A → List A) (s : ℕ → List A × A)
-    (k : ℕ) (x : A) (hs : IsLetterAdmissibleSequence η x s k) :
+/-- **An admissible expansion and its selected letter form a prefix.** For a letter map $\eta$
+and an $x$-admissible sequence $(m_i,a_i)_{0 \le i \le k}$, the word
+$\eta^k(m_k) \cdots \eta^0(m_0) a_0$ is a prefix of $\eta^{k+1}(x)$. -/
+public theorem IsLetterAdmissibleSequence.expansion_prefix {A : Type*} (η : A → List A)
+    (s : ℕ → List A × A) (k : ℕ) (x : A) (hs : IsLetterAdmissibleSequence η x s k) :
     ((List.range (k + 1)).reverse.map fun j => morphIterate η j (s j).1).flatten ++ [(s 0).2] <+:
       morphIterate η (k + 1) [x] := by
   induction k generalizing x with
@@ -880,14 +884,17 @@ private theorem expansion_prefix {A : Type*} (η : A → List A) (s : ℕ → Li
     have hshort : IsLetterAdmissibleSequence η (s (k + 1)).2 s k :=
       ⟨fun i hi => hs.1 i (Nat.lt_succ_of_lt hi), hs.1 k k.lt_succ_self⟩
     have htop := morphIterate_prefix hs.2 η (k + 1)
-    rw [iterate_append] at htop
+    rw [morphIterate_append] at htop
     rw [morphIterate_succ_right, morphExtend_singleton]
     simp only [List.range_succ (n := k + 1), List.reverse_append, List.reverse_singleton,
       List.singleton_append, List.map_cons, List.flatten_cons, List.append_assoc]
     exact ((List.prefix_append_right_inj _).mpr (ih _ hshort)).trans htop
 
-private theorem periodic_iterate_eq {A : Type*} {η : A → List A} {u : ℤ → A} {p : ℕ}
-    (hu : IsTwoSidedPeriodicPoint η u p) (n : ℕ) (hn : p ∣ n) :
+/-- **The right seed image at a multiple of the period.** If $u$ is a two-sided periodic
+point of a letter map $\eta$ with period $p$ and $p \mid n$, then $\eta^n(u_0)$ is the
+prefix of the right half of $u$ of length $|\eta^n(u_0)|$. -/
+public theorem IsTwoSidedPeriodicPoint.iterate_right_seed {A : Type*} {η : A → List A}
+    {u : ℤ → A} {p : ℕ} (hu : IsTwoSidedPeriodicPoint η u p) (n : ℕ) (hn : p ∣ n) :
     morphIterate η n [u 0] =
       (List.range (morphIterate η n [u 0]).length).map (fun j : ℕ => u j) := by
   obtain ⟨m, rfl⟩ := hn
@@ -899,8 +906,6 @@ private theorem periodic_iterate_eq {A : Type*} {η : A → List A} {u : ℤ →
     · simp
     · intro i hi _
       simpa only [List.getElem_map, List.getElem_range] using hu.2.1 _ i hi
-
-end dumontThomasRep_quotient_remainder_pos
 
 /-- **Quotient and remainder for positive Dumont–Thomas representations.** Let $\eta$ be a
 substitution and let $u$ be a two-sided periodic point of $\eta$ with least period $p$ whose
@@ -967,9 +972,9 @@ public theorem dumontThomasRep_quotient_remainder_pos {A : Type*} (η : A → Li
       (hv : IsLetterAdmissibleSequence η (u 0) v (n - 1)) :
       ((List.range n).reverse.map fun j => morphIterate η j (v j).1).flatten ++ [(v 0).2] <+:
         (List.range (morphIterate η n [u 0]).length).map (fun j : ℕ => u j) := by
-    rw [← dumontThomasRep_quotient_remainder_pos.periodic_iterate_eq hper n hd]
+    rw [← hper.iterate_right_seed n hd]
     simpa only [Nat.sub_add_cancel hn] using
-      dumontThomasRep_quotient_remainder_pos.expansion_prefix η v (n - 1) (u 0) hv
+      IsLetterAdmissibleSequence.expansion_prefix η v (n - 1) (u 0) hv
   have seed_terminal {w : List A} {n : ℕ} {a : A}
       (h : w ++ [a] <+: (List.range n).map (fun j : ℕ => u j)) : u (w.length : ℕ) = a := by
     have hi : w.length < n := Nat.lt_of_succ_le (by simpa using h.length_le)
@@ -1025,7 +1030,7 @@ public theorem dumontThomasRep_quotient_remainder_pos {A : Type*} (η : A → Li
       have hfirst : [c] <+: (t j).1 := ⟨cs, hcs.symm⟩
       have hlen := (morphIterate_prefix hfirst η j).length_le
       have hc := List.length_pos_iff.mpr
-        (seedAutomaton_neutral_padding.iterate_singleton_ne_nil hu.1.isNonErasing j c)
+        (morphIterate_singleton_ne_nil hu.1.isNonErasing j c)
       exact List.length_pos_iff.mpr (List.flatten_ne_nil_iff.mpr
         ⟨_, List.mem_map.mpr ⟨j, List.mem_reverse.mpr (List.mem_range.mpr hj), rfl⟩,
           List.length_pos_iff.mp (hc.trans_le hlen)⟩)
@@ -1033,7 +1038,7 @@ public theorem dumontThomasRep_quotient_remainder_pos {A : Type*} (η : A → Li
     refine ⟨fun i hi => hs.1 i (by omega), ?_⟩
     simpa only [Nat.sub_add_cancel hp, hlet] using hs.1 (p - 1) (by dsimp [b] at hb; omega)
   refine ⟨?_, htrunc⟩
-  have h := dumontThomasRep_quotient_remainder_pos.expansion_prefix η s (p - 1) (u q) htrunc.2
+  have h := IsLetterAdmissibleSequence.expansion_prefix η s (p - 1) (u q) htrunc.2
   rw [Nat.sub_add_cancel hp] at h
   dsimp only [r]
   rw [← hNletter, ← length_expansion p (fun j => morphIterate η j (s j).1)]

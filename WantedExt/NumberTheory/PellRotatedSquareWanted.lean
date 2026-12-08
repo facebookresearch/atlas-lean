@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.PellInverseClosedForm
+public import MathlibExt.NumberTheory.PellRotatedSquare
 public import MathlibExt.NumberTheory.PellShiftedIntercepts
 public import MathlibExt.NumberTheory.PellShiftedQuadrants
 public import MathlibExt.NumberTheory.PellRotatedSquarePellShiftedNormBijOnIci
@@ -31,22 +32,6 @@ bases `α ± β √D` are positive, so real powers are used.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **The Pell interpolation functions agree with the solution sequence at natural numbers.** Let
-$D$ be an integer and let $(\alpha, \beta)$ be a fundamental solution of $x^2 - Dy^2 = 1$, that
-is, an integer solution with $\alpha > 1$ and $\beta > 0$ such that $\alpha \le x$ for every
-integer solution $(x, y)$ with $x > 1$ (one exists only when $D$ is positive and not a square).
-For $n \ge 0$ let $u_n, v_n$ be the integers with $u_n + v_n\sqrt D = (\alpha + \beta\sqrt D)^n$,
-and for real $t$ let $u(t) = ((\alpha + \beta\sqrt D)^t + (\alpha - \beta\sqrt D)^t)/2$ and
-$v(t) = ((\alpha + \beta\sqrt D)^t - (\alpha - \beta\sqrt D)^t)/(2\sqrt D)$. Then $u(n) = u_n$ and
-$v(n) = v_n$ for every natural number $n$.
-
-Source: Kun Yi Ong and Eddie Shahril Bin Ismail, *Integer Solutions of Pell Equation in a Closed
-Rotated Square Region*, INTEGERS 25 (2025), Article A112, Proposition 1.2
-(`integers-2025-A112-prop-1-2`). -/
-public theorem_wanted pellU_pellV_natCast {D : ℤ} {a : Pell.Solution₁ D}
-    (ha : Pell.IsFundamental a) (n : ℕ) :
-    pellU D a.x a.y n = (a ^ n).x ∧ pellV D a.x a.y n = (a ^ n).y
 
 /-- **Pell solutions in a closed rotated square.** Let $D$ be an integer and let $(\alpha, \beta)$
 be a fundamental solution of $x^2 - Dy^2 = 1$, that is, an integer solution with $\alpha > 1$
@@ -98,24 +83,6 @@ public theorem_wanted pell_solutions_in_rotated_square_explicit {D : ℤ} {a : P
       Q = {p | ∃ n : ℕ, (n : ℤ) ≤ m ∧ ∃ i j : ℤ, (i = 1 ∨ i = -1) ∧ (j = 1 ∨ j = -1) ∧
         p = (i * (a ^ n).x, j * (a ^ n).y)} ∧
       (Q.ncard : ℤ) = 2 + 4 * m)
-
-/-- **The shifted Pell norm function at zero is at most the bound.** Let $D$, $\alpha$, $\beta$,
-$a$ and $b$ be integers and let $i, j \in \{1, -1\}$. Put $\varepsilon = \alpha + \beta \sqrt{D}$
-and $\bar\varepsilon = \alpha - \beta \sqrt{D}$, let
-$u(x) = (\varepsilon^x + \bar\varepsilon^x) / 2$ and
-$v(x) = (\varepsilon^x - \bar\varepsilon^x) / (2 \sqrt{D})$ for real $x$, let
-$f_{i,j}(x) = |i u(x) + a| + |j v(x) + b|$ and let $K = |a| + \max(|b| + 1, \sqrt{1 + D b^2})$.
-Then $f_{i,j}(0) \le K$.
-
-Here $\sqrt{s} = 0$ for $s < 0$, a quotient by $0$ is $0$, and $c^0 = 1$ for every real $c$; no
-further condition is placed on the integers.
-
-Source: Kun Yi Ong and Eddie Shahril Bin Ismail, *Integer Solutions of Pell Equation in a Closed
-Rotated Square Region*, INTEGERS 25 (2025), Article A112, Lemma 3.5
-(`integers-2025-A112-lem-3-5`). -/
-public theorem_wanted pellShiftedNorm_zero_le_pellShiftBound (D α β a b : ℤ) {i j : ℤ}
-    (hi : i = 1 ∨ i = -1) (hj : j = 1 ∨ j = -1) :
-    pellShiftedNorm D α β a b i j 0 ≤ pellShiftBound D a b
 
 end
 

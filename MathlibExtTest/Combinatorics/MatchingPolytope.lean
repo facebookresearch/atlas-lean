@@ -45,4 +45,27 @@ example : (fun _ : triangle.edgeSet => (1 / 2 : ℝ)) ∉ matchingPolytope trian
   rw [hs, sum_const, card_univ, hc] at h
   norm_num at h
 
+example : (fun _ : triangle.edgeSet => (1 / 2 : ℝ)) ∉ perfectMatchingPolytope triangle := by
+  rw [perfectMatchingPolytope_eq]
+  intro hx
+  have h := hx.2.2 univ (by decide)
+  have h0 : (1 : ℝ) ≤ 0 := by simpa using h
+  norm_num at h0
+
+private abbrev singleEdge := (⊤ : SimpleGraph (Fin 2))
+
+example : (fun _ : singleEdge.edgeSet => (1 : ℝ)) ∈ perfectMatchingPolytope singleEdge := by
+  rw [perfectMatchingPolytope_eq]
+  refine ⟨fun _ => zero_le_one, ?_, ?_⟩
+  · intro v
+    have hc : ∀ v : Fin 2, (univ.filter (fun e : singleEdge.edgeSet => v ∈ e.val)).card = 1 := by
+      decide
+    simp [hc]
+  · intro U hU
+    have hc : ∀ U : Finset (Fin 2), Odd U.card →
+        (univ.filter (fun e : singleEdge.edgeSet =>
+          e.val ∉ U.sym2 ∧ e.val ∉ (univ \ U).sym2)).card = 1 := by
+      decide
+    rw [sum_const, hc U hU, one_nsmul]
+
 end MathlibExtTest.Combinatorics.MatchingPolytope

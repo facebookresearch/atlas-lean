@@ -17,6 +17,7 @@ doi:10.1016/S0304-3975(02)00536-4, Theorem 2.1 (with `r = 1`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -50,11 +51,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n`, edge list, bound `K`. -/
@@ -88,12 +87,17 @@ noncomputable def identifyingCodeDec :
   | some i => decide (WellFormed i ∧ IdentifyingCodeFeasible i)
   | none => false
 
-/-- **IDENTIFYING CODE is NP-complete.** Source: Charon, Hudry and Lobstein (2003),
-Theorem 2.1. -/
-public theorem_wanted identifyingCode_npComplete :
-    identifyingCodeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L identifyingCodeDec
+/-- **IDENTIFYING CODE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted identifyingCode_mem_NP :
+    identifyingCodeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to IDENTIFYING CODE.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Charon, Hudry and Lobstein (2003), Theorem 2.1. -/
+public theorem_wanted satDec_polyManyOneRed_identifyingCode :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec identifyingCodeDec
 
 end MetaMathlibExt.Complexity.NPComplete.IdentifyingCode

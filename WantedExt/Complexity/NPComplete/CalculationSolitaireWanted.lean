@@ -21,6 +21,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Logic.Relation
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -55,11 +56,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number of ranks `k`, the numbers of cards on the foundations (entry
@@ -115,12 +114,17 @@ noncomputable def calculationSolitaireDec :
   | some i => decide (WellFormed i ∧ CalculationSolitaireFeasible i)
   | none => false
 
-/-- **GENERALIZED CALCULATION SOLITAIRE is NP-complete.** Source: Iwamoto and Ide (2023),
-Theorem 1. -/
-public theorem_wanted calculationSolitaire_npComplete :
-    calculationSolitaireDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L calculationSolitaireDec
+/-- **GENERALIZED CALCULATION SOLITAIRE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted calculationSolitaire_mem_NP :
+    calculationSolitaireDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GENERALIZED CALCULATION SOLITAIRE.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Iwamoto and Ide (2023), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_calculationSolitaire :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec calculationSolitaireDec
 
 end MetaMathlibExt.Complexity.NPComplete.CalculationSolitaire

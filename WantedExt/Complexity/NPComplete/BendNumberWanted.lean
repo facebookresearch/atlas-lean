@@ -84,9 +84,9 @@ abbrev BendNumberInstance := ℕ × List (ℕ × ℕ) × ℕ
 def WellFormed (i : BendNumberInstance) : Prop :=
   RectilinearPlanarity.WellFormed (i.1, i.2.1) ∧ 0 < i.2.2
 
-/-- The path replacing the edge `(u, v)` when it is subdivided by the `k` new vertices
-`o, …, o + k - 1`: the edges `(u, o), (o, o + 1), …, (o + k - 1, v)`, or `(u, v)` when
-`k = 0`. -/
+/-- For natural-number vertex labels `u`, `v` and `o` and a count `k`, the path replacing the
+edge `(u, v)` when it is subdivided by the `k` new vertices `o, …, o + k - 1`: the list of edges
+`(u, o), (o, o + 1), …, (o + k - 1, v)`, or `[(u, v)]` when `k = 0`. -/
 def chain (u v o k : ℕ) : List (ℕ × ℕ) :=
   (u :: (List.range k).map (o + ·)).zip ((List.range k).map (o + ·) ++ [v])
 

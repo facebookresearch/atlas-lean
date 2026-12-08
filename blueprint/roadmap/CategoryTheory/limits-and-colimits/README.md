@@ -4,3 +4,5 @@ Universal cones and cocones over diagrams: their existence, preservation, reflec
 
 - [Shapes of limits and colimits](shapes-of-limits/README.md)
 - [Limits of diagrams](limits-of-diagrams/README.md)
+
+- [Limits and colimits: a curriculum guide](curriculum/README.md)

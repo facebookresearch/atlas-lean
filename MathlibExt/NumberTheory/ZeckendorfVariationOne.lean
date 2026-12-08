@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.ZeckendorfNewInformationZone
 import Mathlib.Order.Filter.AtTopBot.Basic
+import MathlibExt.NumberTheory.ZeckendorfTruncationBoundary
 
 /-!
 # Existence of the Zeckendorf digit-sum variation for shift one
@@ -26,11 +27,17 @@ The alternating prefix before the first pair of zeros yields the two cylinders i
 $C_{001(01)^d}$ for one at $j=2d+3$, with $d\ge 0$. Cylinder words are written from the
 highest index to the lowest, with digit $x_2$ on the right.
 
+For $d \ge 0$ and $x$ in the odd cylinder $C_{001(01)^d}$ of Zeckendorf-adic integers,
+`zeckAdicVariation_one_of_mem_cylinder_odd` computes the variation $-d$ and its truncations
+at every order $k \ge 2$. Adding one clears the $d+1$ lower ones, sets digit $2d+3$,
+and leaves the higher digits unchanged.
+
 ## References
 
 * Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
   An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-  (2024), Article 24.3.2, pp. 1–48, Section 2.2, Section 4, and Lemma 27 (first part, p. 27).
+  (2024), Article 24.3.2, pp. 1–48, Sections 2.1, 2.2 and 4, and Lemma 27 (p. 27; the
+  existence criterion and the formulas on the second cylinder).
 -/
 
 namespace MetaMathlibExt
@@ -139,5 +146,99 @@ public theorem zeckAdicVariation_one_exists_iff {x : ℕ → Bool} (hx : x ∈ z
   · rintro ⟨d, ⟨h₃, h₂, -⟩ | ⟨h₄, h₃, -, -⟩⟩
     · exact ⟨2 * d + 2, by omega, h₂, h₃⟩
     · exact ⟨2 * d + 3, by omega, h₃, h₄⟩
+
+/-- **The variation $\Delta^{(1)}$ on the cylinder $C_{001(01)^d}$.** Let $d \ge 0$ and let $x$ be a
+Zeckendorf-adic integer in the cylinder $C_{001(01)^d}$, that is, one whose digits satisfy
+$x_{2d+4} = x_{2d+3} = 0$, $x_{2d+2} = 1$ and $x_{2i+1} = 0$, $x_{2i} = 1$ for $1 \le i \le d$.
+Write $\Delta_k^{(1)}(x)$ for the truncated variation of order $k$ and $\Delta^{(1)}(x)$ for the
+variation, both for $r = 1$. Then $\Delta^{(1)}(x) = -d$, and for every $k \ge 2$:
+$\Delta_k^{(1)}(x) = -k/2$ if $k$ is even and $k \le 2d + 2$; $\Delta_k^{(1)}(x) = (1 - k)/2$ if
+$k$ is odd and $k \le 2d + 1$; $\Delta_k^{(1)}(x) = (3 - k)/2$ if $k = 2d + 3$; and
+$\Delta_k^{(1)}(x) = -d$ if $k \ge 2d + 4$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Lemma 27 (`jis-2024-24.3.2-lem-27`), second cylinder. -/
+public theorem zeckAdicVariation_one_of_mem_cylinder_odd {x : ℕ → Bool}
+    (hx : x ∈ zeckAdic) {d : ℕ} (h4 : x (2 * d + 4) = false) (h3 : x (2 * d + 3) = false)
+    (h2 : x (2 * d + 2) = true)
+    (hb : ∀ i, 1 ≤ i → i ≤ d → x (2 * i + 1) = false ∧ x (2 * i) = true) :
+    zeckAdicVariation 1 x = -d ∧ ∀ k, 2 ≤ k →
+      (k % 2 = 0 → k ≤ 2 * d + 2 → 2 * zeckAdicTruncVariation 1 k x = -k) ∧
+      (k % 2 = 1 → k ≤ 2 * d + 1 → 2 * zeckAdicTruncVariation 1 k x = 1 - k) ∧
+      (k = 2 * d + 3 → 2 * zeckAdicTruncVariation 1 k x = 3 - k) ∧
+      (2 * d + 4 ≤ k → zeckAdicTruncVariation 1 k x = -d) := by
+  have heven (k : ℕ) (hk : 2 ≤ k) (hk' : k ≤ 2 * d + 2) (hp : k % 2 = 0) :
+      x k = true := by
+    by_cases he : k = 2 * d + 2
+    · simpa only [he] using h2
+    · have h := (hb (k / 2) (by omega) (by omega)).2
+      rwa [show 2 * (k / 2) = k by omega] at h
+  have hodd (k : ℕ) (hk : 2 ≤ k) (hk' : k ≤ 2 * d + 2) (hp : k % 2 = 1) :
+      x k = false := by
+    have h := (mem_zeckAdic_iff.mp hx).2.2 (k - 1) (by omega)
+      (heven (k - 1) (by omega) (by omega) (by omega))
+    rwa [Nat.sub_add_cancel (by omega : 1 ≤ k)] at h
+  have hpair : 2 ≤ 2 * d + 3 ∧ x (2 * d + 3) = false ∧ x (2 * d + 3 + 1) = false :=
+    ⟨by omega, h3, h4⟩
+  have hfirst (i : ℕ) (hi : i < 2 * d + 3) :
+      ¬ (2 ≤ i ∧ x i = false ∧ x (i + 1) = false) := by
+    rintro ⟨hi', hfalse, hfalse'⟩
+    by_cases hp : i % 2 = 0
+    · rw [heven i hi' (by omega) hp] at hfalse
+      contradiction
+    · rw [heven (i + 1) (by omega) (by omega) (by omega)] at hfalse'
+      contradiction
+  have hbelow (k : ℕ) (hk : k < 2 * d + 3) : zeckOdometer x k = false := by
+    apply Bool.eq_false_iff.mpr
+    rintro ht
+    rcases zeckOdometer_apply_eq_true_iff.mp ht with ⟨h, -⟩ | ⟨-, i, hi, h⟩
+    · exact hfirst k hk h
+    · exact hfirst i (hi.trans hk) h
+  have hcarry : zeckOdometer x (2 * d + 3) = true :=
+    zeckOdometer_apply_eq_true_iff.mpr (Or.inl ⟨hpair, hfirst⟩)
+  have habove (k : ℕ) (hk : 2 * d + 3 < k) : zeckOdometer x k = x k := by
+    apply Bool.eq_iff_iff.mpr
+    rw [zeckOdometer_apply_eq_true_iff]
+    constructor
+    · rintro (⟨-, hmin⟩ | h)
+      · exact (hmin _ hk hpair).elim
+      · exact h.1
+    · exact fun h => Or.inr ⟨h, _, hk, hpair⟩
+  have hlow (k : ℕ) (hk : 1 ≤ k) (hk' : k ≤ 2 * d + 2) :
+      zeckAdicTruncVariation 1 k x = -((k / 2 : ℕ) : ℤ) := by
+    induction k, hk using Nat.le_induction with
+    | base => simpa using zeckAdicTruncVariation_eq_zero_of_le_one 1 x le_rfl
+    | succ k hk ih =>
+      rw [zeckAdicTruncVariation_succ 1 x hk, Function.iterate_one, hbelow _ (by omega),
+        ih (by omega)]
+      by_cases hp : (k + 1) % 2 = 0
+      · rw [heven _ (by omega) hk' hp]
+        simp only [Bool.toNat_false, Bool.toNat_true, Nat.cast_zero, Nat.cast_one]
+        omega
+      · rw [hodd _ (by omega) hk' (by omega)]
+        simp only [Bool.toNat_false, Nat.cast_zero, add_zero, sub_zero]
+        omega
+  have hhigh (k : ℕ) (hk : 2 * d + 3 ≤ k) : zeckAdicTruncVariation 1 k x = -d := by
+    induction k, hk using Nat.le_induction with
+    | base =>
+      rw [show 2 * d + 3 = (2 * d + 2) + 1 by omega, zeckAdicTruncVariation_succ 1 x (by omega),
+        Function.iterate_one, hcarry, h3, hlow _ (by omega) le_rfl]
+      simp only [Bool.toNat_true, Bool.toNat_false, Nat.cast_one, Nat.cast_zero]
+      omega
+    | succ k hk ih =>
+      simpa only [Function.iterate_one, habove (k + 1) (by omega), add_sub_cancel_right, ih] using
+        zeckAdicTruncVariation_succ 1 x (by omega : 1 ≤ k)
+  refine ⟨zeckAdicVariation_eq_of_eventually (eventually_atTop.mpr ⟨_, hhigh⟩),
+    fun k hk => ⟨?_, ?_, ?_, fun h => hhigh k (by omega)⟩⟩
+  · intro hp h
+    rw [hlow k (by omega) h]
+    omega
+  · intro hp h
+    rw [hlow k (by omega) (by omega)]
+    omega
+  · rintro rfl
+    rw [hhigh _ le_rfl]
+    omega
 
 end MetaMathlibExt

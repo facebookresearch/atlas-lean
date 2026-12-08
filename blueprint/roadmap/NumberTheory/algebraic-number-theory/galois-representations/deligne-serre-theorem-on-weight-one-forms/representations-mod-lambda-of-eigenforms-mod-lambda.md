@@ -45,7 +45,7 @@ reduction modulo $\lambda$ has a semisimplification $\varphi$, unramified outsid
 with finite image; by the [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md)
 every element of $\varphi(G)$ is a Frobenius element $F_{\varphi,p}$ with $p \nmid N\ell$, so the coefficients of every
 $\det(1 - sT)$, $s \in \varphi(G)$, lie in $k_f$ (6.12.1), and $\varphi$ is
-[realizable over $k_f$](realizability-of-a-semisimple-representation-over-a-finite-subfield.md).
+[realizable over $k_f$](proof-of-realizability-over-a-finite-subfield/realizability-of-a-semisimple-representation-over-a-finite-subfield.md).
 
 ## Depends on
 
@@ -58,7 +58,7 @@ $\det(1 - sT)$, $s \in \varphi(G)$, lie in $k_f$ (6.12.1), and $\varphi$ is
 - [Lifting common eigenvalues from the residue field of a discrete valuation ring](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), for the reduction to a true eigenvector (6.10)
 - [λ-adic representations attached to eigenforms of weight at least two](lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md), for $\rho_\lambda$ (6.12)
 - [Chebotarev density theorem](../../adeles-class-field-theory/chebotarev-density-theorem.md), applied to the finite Galois extension cut out by $\varphi$, for (6.12.1)
-- [Realizability of a semisimple representation over a finite subfield](realizability-of-a-semisimple-representation-over-a-finite-subfield.md), for the passage from $k_\lambda$ to $k_f$ (6.13)
+- [Realizability of a semisimple representation over a finite subfield](proof-of-realizability-over-a-finite-subfield/realizability-of-a-semisimple-representation-over-a-finite-subfield.md), for the passage from $k_\lambda$ to $k_f$ (6.13)
 
 ## Expansion
 
