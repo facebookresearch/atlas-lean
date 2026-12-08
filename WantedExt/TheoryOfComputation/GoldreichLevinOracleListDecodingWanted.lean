@@ -54,7 +54,7 @@ def decodeCandidates (n : ℕ) (out : List Bool) : List (Fin n → Bool) :=
 
 /-- **The candidate list produced by one run.** Run the oracle machine that chooses queries
 with `nextQ` and outputs with `final`, with oracle answers from `B`, query-length cap `cap`
-and `fuel` adaptive queries, on the bitstring encoding of the unary input tapes and the
+and at most `fuel` adaptive queries, on the bitstring encoding of the unary input tapes and the
 coins, starting from the empty history; then decode the output bitstring into candidates. -/
 def glList (nextQ : List Bool × List (List Bool × Bool) → List Bool)
     (final : List Bool × List (List Bool × Bool) → List Bool)
@@ -66,7 +66,8 @@ def glList (nextQ : List Bool × List (List Bool × Bool) → List Bool)
 
 /-- **Heavy codewords.** An `n`-bit string `x` is heavy for `B` at accuracy `1 / m` when the
 fraction of `r ∈ {0, 1} ^ n` with `B r = ⟨x, r⟩` is at least `1 / 2 + 1 / m`, where `⟨x, r⟩`
-is the inner product modulo 2 (`xorDot`). -/
+is the inner product modulo 2 (`xorDot`). For `m = 0`, the reciprocal term is taken to be zero, so
+the agreement threshold is `1 / 2`. -/
 def isHeavy {n : ℕ} (B : (Fin n → Bool) → Bool) (m : ℕ) (x : Fin n → Bool) : Prop :=
   (1 / 2 : ℚ) + 1 / (m : ℚ) ≤
     (Set.ncard {r : Fin n → Bool |
@@ -91,10 +92,11 @@ polynomial in `n` and `m`, by the running time)". Queries naming `n`-bit strings
 by `B`, and simultaneity is the single list: one successful run covers every heavy `x`.
 The bound `1 ≤ m`, so `ε = 1 / m` is positive, is the source's `ε > 0`.
 
-Sources: O. Goldreich, "Computational Complexity: A Conceptual Perspective", Cambridge
-University Press, 2008, Theorem 7.8; O. Goldreich and L. A. Levin, "A Hard-Core Predicate
-for All One-Way Functions", Proceedings of the 21st Annual ACM Symposium on Theory of
-Computing (STOC), 1989. -/
+Source: O. Goldreich, "Computational Complexity: A Conceptual Perspective", Cambridge
+University Press, 2008, Theorem 7.8.
+
+Source: O. Goldreich and L. A. Levin, "A Hard-Core Predicate for All One-Way Functions",
+Proceedings of the 21st Annual ACM Symposium on Theory of Computing (STOC), 1989. -/
 public theorem_wanted goldreich_levin_oracle_list_decoding :
     ∃ t p q s : Polynomial ℕ,
     ∃ nextQ : List Bool × List (List Bool × Bool) → List Bool,

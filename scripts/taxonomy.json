@@ -2489,7 +2489,7 @@
   "WantedExt/TheoryOfComputation/GodelFirstIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},
   "WantedExt/TheoryOfComputation/GodelSecondIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},
   "WantedExt/TheoryOfComputation/GoemansLinialGapWanted": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Graph partitioning and balanced cuts"},
-  "WantedExt/TheoryOfComputation/GoldreichLevinOracleListDecodingWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Hard-Core Predicates, Goldreich–Levin Decoding and Generator Stretch"},
+  "WantedExt/TheoryOfComputation/GoldreichLevinOracleListDecodingWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Hard-Core Predicates, Goldreich–Levin Decoding and Generator Stretch", "folder": "hard-core-predicates-and-stretch"},
   "WantedExt/TheoryOfComputation/GreensRelationsWanted": {"to": "TheoryOfComputation/regular-languages/syntactic-monoids", "title": "Green's relations"},
   "WantedExt/TheoryOfComputation/GreibachNormalFormWanted": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Greibach normal form"},
   "WantedExt/TheoryOfComputation/GridNormWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Weaker Fine-Grained Hypotheses and Combinatorial Matrix Multiplication"},
