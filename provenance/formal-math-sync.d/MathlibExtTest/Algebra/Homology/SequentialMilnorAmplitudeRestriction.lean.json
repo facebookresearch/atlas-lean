@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialMilnorAmplitudeRestriction.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "6b8c7d53b022e5e1436902327d0e141f6a51603e2b83010f9079df6ea1c3e7d0",
+      "rationale": "Retain the actual nonzero coefficient image of the native Milnor top obstruction under faithful exact integer restriction."
+    }
+  ]
+}

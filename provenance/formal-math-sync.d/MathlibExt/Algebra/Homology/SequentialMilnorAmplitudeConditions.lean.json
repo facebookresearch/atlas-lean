@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorAmplitudeConditions.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "574325732a80a1d8e40da0f7aab9848d6680287a2fa7e57f4f1e0e03aeb26ef4",
+      "rationale": "Discharge the top obstruction from actual epic differences, original eventual sections and actual eventual top transition isomorphisms."
+    }
+  ]
+}
