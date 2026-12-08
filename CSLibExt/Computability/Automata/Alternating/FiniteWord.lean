@@ -104,9 +104,10 @@ universe u v
 
 variable {Q : Type u} {α : Type v} [Fintype Q] [Fintype α] [Nonempty α] (A : AlternatingFinite Q α)
 
-/-- A finite state-labelled run on a residual word. At a branch `label i` is the root of the
-`i`th child. Labels need not be distinct; the transition sees their set, not their multiplicity.
-Running out of input ends a run, whether or not that leaf is accepting. -/
+/-- A finite run from state `q` on the residual word. On $[\,]$ the node is a leaf labelled `q`. On
+$a :: w$ it has $k \le \mathrm{card}\,Q$ children, each a run on `w`; their labels may repeat, and
+the set of those labels must satisfy $\mathrm{step}(q, a)$. Finality is tested separately by
+`Run.Accepting`. -/
 inductive Run : Q → List α → Type (max u v)
   | leaf (q : Q) : Run q []
   | branch {q : Q} {a : α} {w : List α} (k : ℕ) (bound : k ≤ Fintype.card Q)
