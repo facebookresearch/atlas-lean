@@ -1,12 +1,10 @@
 # Geometry and hydrogen bonds of the α helix
 
-An α helix is a coil of the protein backbone with 3.6 residues in each turn and 5.4 Å between successive turns, stabilized by hydrogen bonds between backbone N–H and C=O groups four residues apart.
+An ideal regular α helix is modeled as a positive-radius circular coil of the protein backbone with exactly 3.6 residues in each turn and exactly 5.4 Å between successive turns, stabilized in the model by hydrogen bonds between backbone N–H and C=O groups four residues apart.
 
-**Statement.** In an α helix each turn of the backbone contains $3.6$ amino-acid residues, and the distance between successive turns (the pitch) is $5.4$ Å. The helix is stabilized by hydrogen bonds between backbone N–H and C=O groups four residues apart (McMurry, *Organic Chemistry*, Section 26.9).
+The backbone data consist of three unrestricted real numbers—the radius r and pitch p in ångströms and the continuous residue-coordinate advance n per turn—and three unrestricted points of ℝ³ specifying fixed N, H and carbonyl O offsets. Its point at continuous residue coordinate t is (r cos(2πt/n), r sin(2πt/n), p t/n), at distance |r| from the third coordinate axis and height p t/n. Division by zero gives zero, so for n = 0 this point is (r, 0, 0) for every t; for n ≠ 0, a turn advances t by n and the height by p. Residues are indexed by all integers in the N-to-C direction. Atom positions are obtained by rotating each fixed offset through angle 2πi/n about the third coordinate axis and translating by the backbone point at i. Every residue has an N–H donor and a C=O acceptor; chain ends, defects and missing-donor exceptions are omitted.
 
-## Context
-
-Protein structure. The first source gives the 3.6 residues per turn, the 5.4 Å per turn and the hydrogen bonds between N–H and C=O groups four residues apart. The page says nothing about which amino acids form or break helices, about bent or distorted helices, or about the 3₁₀ and π helices.
+**Statement.** In this ideal regular α-helix model, r > 0, each turn of the backbone contains 3.6 amino-acid residues as a continuous residue-coordinate advance n = 18/5, and the distance between successive turns (the pitch) is p = 27/5 = 5.4 Å. The helix is stabilized in the model by hydrogen bonds between backbone N–H and C=O groups four residues apart (McMurry, _Organic Chemistry_, Section 26.9). Precisely, for every pair of integer indices i and j, the donor N–H at j satisfies the geometric bonding criterion with carbonyl O at i if and only if j = i + 4, excluding all other pairings. The criterion requires positive N–H and H–O distances, N–O distance at most 2.8 Å, and H strictly between N and O on a straight line. This cutoff and exact collinearity are explicit modeling conventions; stabilization is represented only by these bonds, with no energy function or global thermodynamic stability asserted.
 
 ## Sources
 
