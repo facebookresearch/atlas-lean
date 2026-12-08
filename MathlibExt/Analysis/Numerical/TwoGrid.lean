@@ -101,18 +101,14 @@ theorem sub_step_eq_mulVec (g : TwoGridLevel R fine coarse) {f solution : fine �
     (h : g.A *ᵥ solution = f) (u : fine → R) :
     solution - g.step f u = g.errorMatrix *ᵥ (solution - u) := by
   let pre := smootherUpdate g.A g.B f u
-  have hpre : solution - pre = (1 - g.B * g.A) *ᵥ (solution - u) :=
-    sub_smootherUpdate_eq g.A g.B h u
-  have hcorrect : solution - (pre + g.Q *ᵥ (g.coarseMatrix⁻¹ *ᵥ
-      (g.P *ᵥ (f - g.A *ᵥ pre)))) =
-      (1 - g.Q * g.coarseMatrix⁻¹ * g.P * g.A) *ᵥ (solution - pre) := by
-    rw [← h]
-    simp only [sub_mulVec, one_mulVec, ← mulVec_mulVec, mulVec_sub]
-    abel
+  have hcorrect : pre + g.Q *ᵥ (g.coarseMatrix⁻¹ *ᵥ (g.P *ᵥ (f - g.A *ᵥ pre))) =
+      smootherUpdate g.A (g.Q * g.coarseMatrix⁻¹ * g.P) f pre := by
+    simp only [smootherUpdate, mulVec_mulVec, Matrix.mul_assoc]
   change solution - smootherUpdate g.A g.Bᵀ f
     (pre + g.Q *ᵥ (g.coarseMatrix⁻¹ *ᵥ (g.P *ᵥ (f - g.A *ᵥ pre)))) = _
-  rw [sub_smootherUpdate_eq g.A g.Bᵀ h, hcorrect, hpre, errorMatrix,
-    mulVec_mulVec, mulVec_mulVec]
+  rw [hcorrect, sub_smootherUpdate_eq g.A g.Bᵀ h,
+    sub_smootherUpdate_eq g.A (g.Q * g.coarseMatrix⁻¹ * g.P) h,
+    sub_smootherUpdate_eq g.A g.B h, errorMatrix, mulVec_mulVec, mulVec_mulVec]
 
 omit [DecidableEq fine] in
 /-- With an invertible coarse operator, exact coarse correction reproduces every
