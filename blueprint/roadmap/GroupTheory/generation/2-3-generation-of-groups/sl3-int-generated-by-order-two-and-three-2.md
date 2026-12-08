@@ -1,12 +1,9 @@
-# $\mathrm{SL}_3(\mathbb{Z})$ is not $(2,3)$-generated
+# Negation of $(2,3)$-generation of $\mathrm{SL}_3(\mathbb{Z})$ (Kourovka 14.49), as a statement
 
 There are no $a, b \in
 \mathrm{SL}_3(\mathbb{Z})$ such that $a$ has order $2$, $b$ has order $3$, and $a$ and $b$ generate
 $\mathrm{SL}_3(\mathbb{Z})$. Equivalently, $\mathrm{SL}_3(\mathbb{Z})$ is not a quotient of the
 modular group $\mathrm{PSL}_2(\mathbb{Z}) \cong C_2 \ast C_3$.
-
-This is the negative answer to Kourovka Notebook Problem 14.49 (M. Conder), due to Tamburini and
-Zucca, and Nuzhin.
 
 ## Sources
 
