@@ -55,8 +55,9 @@ substituting the `i_k*` formulas with `i*` expressed through `Θ` into
 `Θ = ⟨k⟩⁻¹ ∑ₖ k p(k) i_k*`.
 
 Source: Y. Wang, J. Cao, Z. Jin, H. Zhang and G.-Q. Sun, "Impact of media coverage on epidemic
-spreading in complex networks", Physica A 392(23) (2013), 5824–5835, §3.2, Eqs. (5)–(12),
-Theorem 3 and Remark 3, https://doi.org/10.1016/j.physa.2013.07.067. -/
+spreading in complex networks", Physica A 392(23) (2013), 5824–5835, §3.2, Eqs. (5)–(12) and
+Theorem 3, https://doi.org/10.1016/j.physa.2013.07.067, for the case `R₀ > 1`; the source does
+not state the case `R₀ ≤ 1`. -/
 theorem_wanted endemicEquilibrium (n : ℕ) (hn : 0 < n) (P : Params n)
     (hp : ∀ k, 0 ≤ P.p k) (hsum : ∑ k, P.p k = 1) (hN : 0 < P.N)
     (hbeta : 0 < P.beta) (hmu : 0 < P.mu) (ha : 0 < P.a)
