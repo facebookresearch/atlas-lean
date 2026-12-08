@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.BraidDerivedNotCommutatorKourovka6Problem22Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.22 (G. S.
-Makanin). UnsolvedMath record UM-00700369 (`KOU-6.22`), dataset ulamai/UnsolvedMath v1.8.0.
+Makanin). UnsolvedMath record UM-00700369 (`KOU-6.22`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The braid group `B₃` is the Artin group of type `A₂` from `MathlibExt.GroupTheory.ArtinGroup`, with
 standard generators `x = σ₁ = of 0` and `y = σ₂ = of 1` and relation `x y x = y x y`. The derived

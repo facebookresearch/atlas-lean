@@ -9,3 +9,4 @@ Decidability and complexity of satisfiability of word equations with constants o
 - [The existential theory of a free monoid on at least two letters is decidable](existential-theory-of-free-monoids-is-decidable.md)
 - [Satisfiability of unary word-equation systems is NP-hard](word-equation-satisfiability-is-np-hard.md)
 - [Satisfiability of word equations in nondeterministic linear space](word-equation-satisfiability-in-nondeterministic-linear-space.md)
+- [Quadratic equations in at most two unknowns with semilinear length constraints](quadratic-equation-two-unknowns-with-length.md)
