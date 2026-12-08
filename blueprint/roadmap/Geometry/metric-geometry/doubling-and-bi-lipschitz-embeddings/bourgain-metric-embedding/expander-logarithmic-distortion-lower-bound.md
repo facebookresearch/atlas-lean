@@ -12,17 +12,15 @@ $$\frac{1}{n} \sum_{u, v \in V} \|f(u) - f(v)\|_2^2 \le \frac{2}{d(1 - \lambda)}
 
 with the degree-growth lower bound showing that at least half of all pairs $(u, v) \in V^2$ lie at graph distance $d_G(u, v) \ge c_d \log n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Spectral expander](../../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Spectral expander](../../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)
-
-## Remarks
-
-This lower bound matches the upper bound of [Bourgain's $O(\log n)$-distortion metric embedding into $\ell_2$](bourgain-metric-embedding-l2.md) up to a multiplicative constant.
 
 ## Sources
 
