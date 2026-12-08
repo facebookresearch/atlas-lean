@@ -132,4 +132,3 @@ Topics added since this subject's fields were last revised.
 - [Linear Congruence Count](card-filter-sum-mul-eq-mul-val.md)
 - [Coprime Shift](exists-int-coprime-add-mul-of-gcd-eq-one.md)
 - [Irrational Of Int Linear Forms](irrational-of-tendsto-int-linear-forms.md)
-- [Zeta Three](irrational-zeta-three.md)
