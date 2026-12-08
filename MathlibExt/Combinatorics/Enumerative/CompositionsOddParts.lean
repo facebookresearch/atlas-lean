@@ -10,11 +10,11 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Combinatorics.Enumerative.Composition
 public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Combinatorics.Enumerative.Composition
 import Mathlib.Data.Finset.Powerset
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
@@ -264,8 +264,12 @@ public theorem circularCompositionCountMod_univ_one (n : ℕ) :
 private def compositionCuts (n : ℕ) : Composition (n + 1) ≃ Finset (Fin n) :=
   (compositionEquiv (n + 1)).trans (compositionAsSetEquiv (n + 1))
 
-private theorem compositionCuts_length (n : ℕ) (s : Finset (Fin n)) :
-    ((compositionCuts n).symm s).length = s.card + 1 := by
+/-- **Length from internal composition cuts.** Under Mathlib's cut-set equivalence, a set `s`
+of shifted internal cuts of a composition of `n + 1` gives a composition of length `s.card + 1`.
+-/
+public theorem compositionCuts_length (n : ℕ) (s : Finset (Fin n)) :
+    (((compositionEquiv (n + 1)).trans (compositionAsSetEquiv (n + 1))).symm s).length =
+      s.card + 1 := by
   let e : Fin n ↪ Fin (n + 2) := (Fin.succEmb n).trans Fin.castSuccEmb
   let c := (compositionAsSetEquiv (n + 1)).symm s
   change c.toComposition.length = _
@@ -295,57 +299,57 @@ private theorem compositionCuts_length (n : ℕ) (s : Finset (Fin n)) :
     Finset.card_insert_of_notMem notZero, Finset.card_insert_of_notMem notLast,
     Finset.card_map, Nat.add_sub_cancel]
 
+/-- **Compositions counted by length through their cuts.** For a decidable predicate `P` on
+lengths, the compositions of `n + 1` whose length satisfies `P` are as many as the subsets `S` of
+`Finset.range n` with `P (S.card + 1)`; a composition corresponds to its shifted internal cuts. -/
+private theorem card_composition_filter_length (n : ℕ) (P : ℕ → Prop) [DecidablePred P] :
+    (Finset.univ.filter (fun c : Composition (n + 1) => P c.length)).card =
+      ((Finset.range n).powerset.filter (fun S => P (S.card + 1))).card := by
+  let e := compositionCuts n
+  have hlen (c : Composition (n + 1)) : c.length = (e c).card + 1 := by
+    have hlen : (e.symm (e c)).length = (e c).card + 1 := compositionCuts_length n (e c)
+    rwa [e.symm_apply_apply] at hlen
+  have hrange : Finset.range n = (Finset.univ : Finset (Fin n)).map Fin.valEmbedding := by
+    rw [Fin.map_valEmbedding_univ, Nat.Iio_eq_range]
+  refine Finset.card_bij (fun c _ => (e c).map Fin.valEmbedding) ?_ ?_ ?_
+  · intro c hc
+    refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_⟩
+    · rw [hrange, Finset.map_subset_map]
+      exact Finset.subset_univ _
+    · rw [Finset.card_map, ← hlen]
+      exact (Finset.mem_filter_univ c).mp hc
+  · intro a _ b _ hab
+    exact e.injective (Finset.map_injective Fin.valEmbedding hab)
+  · intro S hS
+    obtain ⟨hsub, hP⟩ := Finset.mem_filter.mp hS
+    rw [Finset.mem_powerset, hrange] at hsub
+    obtain ⟨s, -, rfl⟩ := Finset.subset_map_iff.mp hsub
+    refine ⟨e.symm s, (Finset.mem_filter_univ _).mpr ?_, by rw [e.apply_symm_apply]⟩
+    rw [hlen, e.apply_symm_apply]
+    simpa only [Finset.card_map] using hP
+
 private theorem card_circularCutSets_with_last (m q n : ℕ) :
     ((circularCutSets m q (n + 1)).filter (fun S => n ∈ S)).card =
       (Finset.univ.filter (fun c : Composition (n + 1) => c.length % m = q % m)).card := by
-  let e := compositionCuts n
-  let toCuts : Composition (n + 1) → Finset ℕ := fun c =>
-    insert n ((e c).map Fin.valEmbedding)
-  have notLast (s : Finset (Fin n)) : n ∉ s.map Fin.valEmbedding := by
-    intro h
-    obtain ⟨i, _, hi⟩ := Finset.mem_map.mp h
-    exact (Nat.ne_of_lt i.isLt) hi
-  have hcard (c : Composition (n + 1)) : (toCuts c).card = c.length := by
-    change (insert n ((e c).map Fin.valEmbedding)).card = _
-    rw [Finset.card_insert_of_notMem (notLast (e c)), Finset.card_map,
-      ← compositionCuts_length n (e c), e.symm_apply_apply]
-  symm
-  refine Finset.card_bij (fun c _ => toCuts c) ?_ ?_ ?_
-  · intro c hc
-    refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_⟩,
-      Finset.mem_insert_self _ _⟩
-    · intro j hj
-      rcases Finset.mem_insert.mp hj with rfl | hj
-      · exact Finset.mem_range.mpr (Nat.lt_succ_self _)
-      · obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hj
-        exact Finset.mem_range.mpr (Nat.lt_succ_of_lt i.isLt)
-    · refine ⟨⟨n, Finset.mem_insert_self _ _⟩, ?_⟩
-      rw [hcard]
-      exact (Finset.mem_filter.mp hc).2
-  · intro a _ b _ hab
-    apply e.injective
-    apply Finset.map_injective Fin.valEmbedding
-    simpa only [toCuts, Finset.erase_insert (notLast _)] using
-      congrArg (fun S : Finset ℕ => S.erase n) hab
+  rw [card_composition_filter_length n (fun k => k % m = q % m)]
+  -- Deleting the last cut reduces the number of cuts by one. The inverse reinserts that cut.
+  refine Finset.card_nbij' (fun S => S.erase n) (insert n) ?_ ?_ ?_ ?_
   · intro S hS
-    obtain ⟨hS, hn⟩ := Finset.mem_filter.mp hS
-    obtain ⟨hsub, _, hmod⟩ := Finset.mem_filter.mp hS
-    let s : Finset (Fin n) := Finset.univ.filter (fun i => (i : ℕ) ∈ S)
-    have hs : s.map Fin.valEmbedding = S.erase n := by
-      ext j
-      simp only [Finset.mem_map, Finset.mem_erase, s, Finset.mem_filter_univ]
-      constructor
-      · rintro ⟨i, hi, rfl⟩
-        exact ⟨Nat.ne_of_lt i.isLt, hi⟩
-      · rintro ⟨hne, hj⟩
-        have hlt := Finset.mem_range.mp (Finset.mem_powerset.mp hsub hj)
-        exact ⟨⟨j, by omega⟩, hj, rfl⟩
-    have hEq : toCuts (e.symm s) = S := by
-      change insert n ((e (e.symm s)).map Fin.valEmbedding) = S
-      rw [e.apply_symm_apply, hs, Finset.insert_erase hn]
-    refine ⟨e.symm s, (Finset.mem_filter_univ _).mpr ?_, hEq⟩
-    rw [← hcard, hEq]
-    exact hmod
+    simp only [circularCutSets, Finset.coe_filter, Finset.mem_filter, Finset.mem_powerset,
+      Set.mem_ofPred_eq, Finset.range_add_one, Finset.subset_insert_iff] at hS ⊢
+    exact ⟨hS.1.1, by rw [Finset.card_erase_add_one hS.2]; exact hS.1.2.2⟩
+  · intro S hS
+    simp only [Finset.coe_filter, Finset.mem_powerset, Set.mem_ofPred_eq] at hS
+    have hnS : n ∉ S := fun h => Finset.notMem_range_self (hS.1 h)
+    simp only [circularCutSets, Finset.coe_filter, Finset.mem_filter, Finset.mem_powerset,
+      Set.mem_ofPred_eq, Finset.range_add_one, Finset.card_insert_of_notMem hnS]
+    exact ⟨⟨Finset.insert_subset_insert n hS.1, Finset.insert_nonempty n S, hS.2⟩,
+      Finset.mem_insert_self n S⟩
+  · intro S hS
+    exact Finset.insert_erase (Finset.mem_filter.mp hS).2
+  · intro S hS
+    exact Finset.erase_insert fun h =>
+      Finset.notMem_range_self (Finset.mem_powerset.mp (Finset.mem_filter.mp hS).1 h)
 
 /-- Lemma 9: for `0 ≤ q < m` and `n ≥ 1`, `b(ℕ, m, q; n) = c(ℕ, m, q; n) - c(ℕ, m, q; n - 1)`.
 
@@ -363,19 +367,13 @@ public theorem compositionCountMod_univ_eq_circular_sub {m q n : ℕ} (hq : q < 
   have hwithout : (circularCutSets m q (n + 1)).filter (fun S => n ∉ S) =
       circularCutSets m q n := by
     ext S
-    simp only [circularCutSets, Finset.mem_filter, Finset.mem_powerset]
+    simp only [circularCutSets, Finset.mem_filter, Finset.mem_powerset, Finset.range_add_one]
     constructor
-    · rintro ⟨⟨hsub, hp⟩, hn⟩
-      refine ⟨?_, hp⟩
-      intro j hj
-      have hlt := Finset.mem_range.mp (hsub hj)
-      have hne : j ≠ n := fun h => hn (h ▸ hj)
-      exact Finset.mem_range.mpr (by omega)
+    · rintro ⟨⟨hsub, hp⟩, hnS⟩
+      exact ⟨(Finset.subset_insert_iff_of_notMem hnS).mp hsub, hp⟩
     · rintro ⟨hsub, hp⟩
-      refine ⟨⟨?_, hp⟩, ?_⟩
-      · intro j hj
-        exact Finset.mem_range.mpr (Nat.lt_succ_of_lt (Finset.mem_range.mp (hsub hj)))
-      · exact fun h => Nat.lt_irrefl _ (Finset.mem_range.mp (hsub h))
+      exact ⟨⟨hsub.trans (Finset.subset_insert n _), hp⟩,
+        fun h => Finset.notMem_range_self (hsub h)⟩
   have hsplit := Finset.card_filter_add_card_filter_not
     (s := circularCutSets m q (n + 1)) (fun S => n ∈ S)
   rw [hwithout, card_circularCutSets_with_last] at hsplit
@@ -409,48 +407,15 @@ public theorem compositionCountMod_univ_eq_circular_pred {m q n : ℕ} (hm : 1 <
           circularCompositionCountMod (setMultiplicity Set.univ) m 0 (n - 1) + 1
         else circularCompositionCountMod (setMultiplicity Set.univ) m (q - 1) (n - 1) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
-  let withLast := (circularCutSets m q (n + 1)).filter (fun S => n ∈ S)
   let shifted := (Finset.range n).powerset.filter (fun S => (S.card + 1) % m = q)
   let residue := if q = 0 then m - 1 else q - 1
   let rest := circularCutSets m residue n
   have hres : residue < m := by
     dsimp only [residue]
     split <;> omega
-  have hlast {S : Finset ℕ} (hS : S ⊆ Finset.range n) : n ∉ S :=
-    fun h => Nat.lt_irrefl _ (Finset.mem_range.mp (hS h))
-  -- Deleting the last cut reduces the number of cuts by one. The inverse reinserts that cut.
-  have hbij : withLast.card = shifted.card := by
-    refine Finset.card_bij (fun S _ => S.erase n) ?_ ?_ ?_
-    · intro S hS
-      obtain ⟨hS, hnS⟩ := Finset.mem_filter.mp hS
-      obtain ⟨hsub, _, hmod⟩ := Finset.mem_filter.mp hS
-      refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_⟩
-      · intro j hj
-        obtain ⟨hne, hjS⟩ := Finset.mem_erase.mp hj
-        have hlt := Finset.mem_range.mp (Finset.mem_powerset.mp hsub hjS)
-        exact Finset.mem_range.mpr (by omega)
-      · have hne : n ∉ S.erase n := fun h => (Finset.mem_erase.mp h).1 rfl
-        rw [← Finset.card_insert_of_notMem hne, Finset.insert_erase hnS]
-        simpa only [Nat.mod_eq_of_lt hq] using hmod
-    · intro S hS U hU he
-      exact (Finset.insert_erase (Finset.mem_filter.mp hS).2).symm.trans
-        ((congrArg (insert n) he).trans (Finset.insert_erase (Finset.mem_filter.mp hU).2))
-    · intro S hS
-      obtain ⟨hS, hmod⟩ := Finset.mem_filter.mp hS
-      have hsub := Finset.mem_powerset.mp hS
-      have hnS := hlast hsub
-      refine ⟨insert n S, Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨?_, ?_⟩,
-        Finset.mem_insert_self _ _⟩, Finset.erase_insert hnS⟩
-      · refine Finset.mem_powerset.mpr ?_
-        intro j hj
-        rcases Finset.mem_insert.mp hj with rfl | hj
-        · exact Finset.mem_range.mpr (Nat.lt_succ_self _)
-        · exact Finset.mem_range.mpr (Nat.lt_succ_of_lt (Finset.mem_range.mp (hsub hj)))
-      · refine ⟨⟨n, Finset.mem_insert_self _ _⟩, ?_⟩
-        simpa only [Finset.card_insert_of_notMem hnS, Nat.mod_eq_of_lt hq] using hmod
   have hlinear : compositionCountMod (setMultiplicity Set.univ) m q (n + 1) = shifted.card := by
     rw [compositionCountMod_univ_eq_card hq]
-    simpa only [Nat.mod_eq_of_lt hq] using (card_circularCutSets_with_last m q n).symm.trans hbij
+    exact card_composition_filter_length n (fun k => k % m = q)
   -- The empty image is possible precisely for the one-part composition, in residue one.
   have hmem (S : Finset ℕ) : S ∈ shifted ↔ S ∈ rest ∨ (S = ∅ ∧ q = 1) := by
     constructor
@@ -496,21 +461,19 @@ open Finset in
 public theorem compositionCountMod_univ_succ_eq_sum_choose {m q : ℕ} (hq : q < m) (r : ℕ) :
     compositionCountMod (setMultiplicity Set.univ) m q (r + 1) =
       ∑ j ∈ (range (r + 1)).filter (fun j => (j + 1) % m = q), r.choose j := by
-  rw [compositionCountMod_univ_eq_card hq]
-  let cuts := (univ : Finset (Fin r)).powerset
+  rw [compositionCountMod_univ_eq_card hq, card_composition_filter_length r (fun k => k % m = q)]
+  let cuts := (range r).powerset
   let sizes := (range (r + 1)).filter (fun j => (j + 1) % m = q)
   calc
     _ = (cuts.filter (fun s => s.card ∈ sizes)).card := by
-      symm
-      refine card_bijective (compositionCuts r).symm (compositionCuts r).symm.bijective ?_
-      intro s
-      have hs : s.card ≤ r := by simpa using card_le_univ s
-      simp [cuts, sizes, hs, compositionCuts_length]
+      refine congrArg card (filter_congr fun s hs => ?_)
+      have hs : s.card ≤ r := by simpa using card_le_card (mem_powerset.mp hs)
+      simp [sizes, Nat.lt_succ_of_le hs]
     _ = ∑ j ∈ sizes, (cuts.filter (fun s => s.card = j)).card :=
       (sum_card_fiberwise_eq_card_filter cuts sizes card).symm
     _ = _ := by
       refine sum_congr rfl fun j _ => ?_
-      rw [← powersetCard_eq_filter, card_powersetCard, card_univ, Fintype.card_fin]
+      rw [← powersetCard_eq_filter, card_powersetCard, card_range]
 
 open Finset in
 private theorem composition_count_mul_eq_root_sum {m q r : ℕ} (hq : q < m)

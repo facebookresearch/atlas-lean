@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.ExponentNilpotentLengthKourovka3Problem26Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.26 (F. Gross;
-V. D. Mazurov). UnsolvedMath record UM-00700177 (`KOU-3.26`), dataset ulamai/UnsolvedMath v1.8.0.
+V. D. Mazurov). UnsolvedMath record UM-00700177 (`KOU-3.26`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Nilpotent length at most `n`: a chain of `n + 1` normal subgroups from `1` to `G` with nilpotent
 factors, a factor `K / L` being nilpotent when some term of the lower central series of `K`

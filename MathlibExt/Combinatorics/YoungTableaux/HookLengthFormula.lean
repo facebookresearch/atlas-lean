@@ -68,15 +68,17 @@ private theorem pointWeight_self (x : ℕ → ℚ) (r : ℕ) : pointWeight x r r
 private theorem pointWeight_after (x : ℕ → ℚ) {r i : ℕ} (hi : r < i) :
     pointWeight x r i = 0 := by simp [pointWeight, hi.not_gt, hi.ne']
 
+/-- The weights `pointWeight x r k` sum to zero over `k ∈ [a, b)` when `r < a`. -/
+private theorem sum_pointWeight_of_lt (x : ℕ → ℚ) {r a b : ℕ} (ha : r < a) :
+    ∑ k ∈ Ico a b, pointWeight x r k = 0 :=
+  sum_eq_zero fun _ hk => pointWeight_after x (lt_of_lt_of_le ha (mem_Ico.mp hk).1)
+
 private theorem sum_pointWeight (x : ℕ → ℚ) {i r b : ℕ} (hi : i ≤ r) (hb : r < b) :
     ∑ k ∈ Ico i b, pointWeight x r k = tailWeight x r i := by
   induction hi using Nat.decreasingInduction with
   | self =>
-    rw [Finset.sum_eq_single r]
-    · simp [pointWeight_self, tailWeight]
-    · intro k hk hkr
-      exact pointWeight_after x (lt_of_le_of_ne (mem_Ico.mp hk).1 hkr.symm)
-    · simp [hb]
+    rw [Finset.sum_eq_sum_Ico_succ_bot hb, sum_pointWeight_of_lt x (Nat.lt_succ_self r)]
+    simp [pointWeight_self, tailWeight]
   | of_succ i hi ih =>
     rw [Finset.sum_eq_sum_Ico_succ_bot (by omega : i < b), ih]
     simp only [tailWeight, Finset.prod_eq_prod_Ico_succ_bot (by omega : i < r),
@@ -87,8 +89,7 @@ private theorem pointWeight_step (x : ℕ → ℚ) {i r b : ℕ} (hi : i ≤ r) 
     (hx : x r = 0) (hn : ∀ k < r, x k ≠ 0) :
     x i * pointWeight x r i = ∑ k ∈ Ico (i + 1) b, pointWeight x r k := by
   rcases hi.eq_or_lt with rfl | h
-  · rw [hx, zero_mul]
-    exact (sum_eq_zero fun k hk => pointWeight_after x (mem_Ico.mp hk).1).symm
+  · simp [hx, sum_pointWeight_of_lt x (Nat.lt_succ_self i)]
   · rw [sum_pointWeight x h hb]
     simp [pointWeight, h, hn i h]
 
@@ -150,14 +151,10 @@ private theorem endpoint_step {μ : YoungDiagram} {r s : ℕ} (hc : Corner μ (r
           (fun _ => excess_row_ne hc),
         ← pointWeight_step (excess μ r) hj hb.1 (excess_corner hc) (fun _ => excess_col_ne hc), hs]
       ring
-    · rw [pointWeight_after (excess μ r) (lt_of_not_ge hj),
-        sum_eq_zero (s := Ico (j + 1) (μ.rowLen i)) (f := pointWeight (excess μ r) s)
-          (fun k hk => pointWeight_after _ (by have := (mem_Ico.mp hk).1; omega))]
-      ring
-  · rw [pointWeight_after (fun k => excess μ k s) (lt_of_not_ge hi),
-      sum_eq_zero (s := Ico (i + 1) (μ.colLen j)) (f := pointWeight (fun k => excess μ k s) r)
-        (fun k hk => pointWeight_after _ (by have := (mem_Ico.mp hk).1; omega))]
-    ring
+    · have h : s < j := lt_of_not_ge hj
+      simp [pointWeight_after, h, sum_pointWeight_of_lt (excess μ r) (Nat.lt_succ_of_lt h)]
+  · have h : r < i := lt_of_not_ge hi
+    simp [pointWeight_after, h, sum_pointWeight_of_lt (fun k => excess μ k s) (Nat.lt_succ_of_lt h)]
 
 private theorem endpoint_at_corner {μ : YoungDiagram} {i j : ℕ} (hc : Corner μ (i, j)) :
     ∑ c ∈ corners μ, endpoint μ c i j = 1 := by

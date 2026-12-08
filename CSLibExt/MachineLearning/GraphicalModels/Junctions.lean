@@ -80,85 +80,39 @@ theorem chain_edge {α : Type*}
   change (∃ h : (i : ℕ) < j, (⟨i, h⟩ : Fin j) ∈ chainPa j) ↔ _
   fin_cases i <;> fin_cases j <;> decide
 
+/-- On three nodes, a path `p` (without repeated nodes) from `x` to a node `y ≠ x` is either
+`[x, y]` with `x`, `y` adjacent, or `[x, m, y]` through a node `m` different from `x` and `y`
+and adjacent to both. -/
+private theorem isPath_three {α : Type*} {b : BayesNet α 3} {x y : Fin 3} {p : List (Fin 3)}
+    (hxy : x ≠ y) (hp : b.IsPath x y p) :
+    (p = [x, y] ∧ b.Adj x y) ∨
+      ∃ m, m ≠ x ∧ m ≠ y ∧ p = [x, m, y] ∧ b.Adj x m ∧ b.Adj m y := by
+  obtain ⟨hnd, hch, hh, hlast⟩ := hp
+  have hlen : p.length ≤ 3 := by simpa using hnd.length_le_card
+  rcases p with _ | ⟨a, _ | ⟨m, _ | ⟨c, _ | ⟨d, l⟩⟩⟩⟩
+  · simp at hh
+  · simp at hh hlast
+    subst hh hlast
+    exact absurd rfl hxy
+  · simp at hh hlast
+    subst hh hlast
+    exact Or.inl ⟨rfl, (List.isChain_cons_cons.1 hch).1⟩
+  · simp at hh hlast hnd
+    subst hh hlast
+    simp only [List.isChain_cons_cons, List.IsChain.singleton, and_true] at hch
+    exact Or.inr ⟨m, Ne.symm hnd.1.1, hnd.2, rfl, hch⟩
+  · simp at hlen
+
 theorem chain_dsep {α : Type*} [Nonempty α]
     (cpt : (k : Fin 3) → (chainPa k → α) → StdSimplex ℝ α) :
     (BayesNet.mk chainPa cpt).DSeparated {0} {2} {1} := by
   intro x hx y hy p hp
   simp only [Set.mem_singleton_iff] at hx hy
-  subst hx
-  subst hy
-  unfold BayesNet.IsPath at hp
-  obtain ⟨hnd, hch, hh, hlast⟩ := hp
-  cases p with
-  | nil => exact absurd hh (by decide)
-  | cons a t =>
-    cases t with
-    | nil =>
-      have e1 : [a].head? = some a := rfl
-      have ha : (0 : Fin 3) = a := by
-        have h2 : some (0 : Fin 3) = some a := hh.symm.trans e1
-        simpa using h2
-      subst ha
-      exact absurd hlast (by decide)
-    | cons b t2 =>
-      cases t2 with
-      | nil =>
-        have e1 : [a, b].head? = some a := rfl
-        have ha : (0 : Fin 3) = a := by
-          have h2 : some (0 : Fin 3) = some a := hh.symm.trans e1
-          simpa using h2
-        subst ha
-        have hadj : (BayesNet.mk chainPa cpt).Adj 0 b :=
-          (List.isChain_cons_cons.1 hch).1
-        have hb : b = 1 := by
-          simp only [BayesNet.Adj, chain_edge] at hadj
-          rcases hadj with (⟨-, rfl⟩ | ⟨h01, -⟩) | (⟨-, h01'⟩ | ⟨rfl, -⟩)
-          · rfl
-          · exact absurd h01 (by decide)
-          · exact absurd h01' (by decide)
-          · rfl
-        subst hb
-        exact absurd hlast (by decide)
-      | cons c t3 =>
-        cases t3 with
-        | nil =>
-          have e1 : [a, b, c].head? = some a := rfl
-          have ha : (0 : Fin 3) = a := by
-            have h2 : some (0 : Fin 3) = some a := hh.symm.trans e1
-            simpa using h2
-          subst ha
-          have hadj1 : (BayesNet.mk chainPa cpt).Adj 0 b :=
-            (List.isChain_cons_cons.1 hch).1
-          have hb : b = 1 := by
-            simp only [BayesNet.Adj, chain_edge] at hadj1
-            rcases hadj1 with (⟨-, rfl⟩ | ⟨h01, -⟩) | (⟨-, h01'⟩ | ⟨rfl, -⟩)
-            · rfl
-            · exact absurd h01 (by decide)
-            · exact absurd h01' (by decide)
-            · rfl
-          subst hb
-          have hc0 : c ≠ 0 := by
-            intro hcon
-            subst hcon
-            simp at hnd
-          have hadj2 : (BayesNet.mk chainPa cpt).Adj 1 c :=
-            (List.isChain_cons_cons.1 (List.isChain_cons_cons.1 hch).2).1
-          have hc : c = 2 := by
-            simp only [BayesNet.Adj, chain_edge] at hadj2
-            rcases hadj2 with (⟨h10, -⟩ | ⟨-, rfl⟩) | (⟨hc0', -⟩ | ⟨-, h12⟩)
-            · exact absurd h10 (by decide)
-            · rfl
-            · exact absurd hc0' hc0
-            · exact absurd h12 (by decide)
-          subst hc
-          refine ⟨0, by decide, Or.inr ⟨by simp only [chain_edge]; decide, by simp⟩⟩
-        | cons d l =>
-          have e1 : (a :: b :: c :: d :: l).head? = some a := rfl
-          have ha : (0 : Fin 3) = a := by
-            have h2 : some (0 : Fin 3) = some a := hh.symm.trans e1
-            simpa using h2
-          subst ha
-          fin_cases b <;> fin_cases c <;> fin_cases d <;> simp at hnd
+  subst hx hy
+  rcases isPath_three (by decide) hp with ⟨-, hadj⟩ | ⟨m, hm0, hm2, rfl, -⟩
+  · simp [BayesNet.Adj, chain_edge] at hadj
+  · obtain rfl : m = 1 := by fin_cases m <;> simp_all
+    exact ⟨0, by decide, Or.inr ⟨by simp only [chain_edge]; decide, by simp⟩⟩
 
 theorem fork_edge {α : Type*}
     (cpt : (k : Fin 3) → (forkPa k → α) → StdSimplex ℝ α) {i j : Fin 3} :
@@ -171,90 +125,23 @@ theorem fork_dsep {α : Type*} [Nonempty α]
     (BayesNet.mk forkPa cpt).DSeparated {1} {2} {0} := by
   intro x hx y hy p hp
   simp only [Set.mem_singleton_iff] at hx hy
-  subst hx
-  subst hy
-  unfold BayesNet.IsPath at hp
-  obtain ⟨hnd, hch, hh, hlast⟩ := hp
-  cases p with
-  | nil => exact absurd hh (by decide)
-  | cons a t =>
-    cases t with
-    | nil =>
-      have e1 : [a].head? = some a := rfl
-      have ha : (1 : Fin 3) = a := by
-        have h2 : some (1 : Fin 3) = some a := hh.symm.trans e1
-        simpa using h2
-      subst ha
-      exact absurd hlast (by decide)
-    | cons b t2 =>
-      cases t2 with
-      | nil =>
-        have e1 : [a, b].head? = some a := rfl
-        have ha : (1 : Fin 3) = a := by
-          have h2 : some (1 : Fin 3) = some a := hh.symm.trans e1
-          simpa using h2
-        subst ha
-        have hadj : (BayesNet.mk forkPa cpt).Adj 1 b :=
-          (List.isChain_cons_cons.1 hch).1
-        have hb : b = 0 := by
-          simp only [BayesNet.Adj, fork_edge] at hadj
-          rcases hadj with (⟨h10, -⟩ | ⟨h10', -⟩) | (⟨rfl, -⟩ | ⟨rfl, -⟩)
-          · exact absurd h10 (by decide)
-          · exact absurd h10' (by decide)
-          · rfl
-          · rfl
-        subst hb
-        exact absurd hlast (by decide)
-      | cons c t3 =>
-        cases t3 with
-        | nil =>
-          have e1 : [a, b, c].head? = some a := rfl
-          have ha : (1 : Fin 3) = a := by
-            have h2 : some (1 : Fin 3) = some a := hh.symm.trans e1
-            simpa using h2
-          subst ha
-          have hadj1 : (BayesNet.mk forkPa cpt).Adj 1 b :=
-            (List.isChain_cons_cons.1 hch).1
-          have hb : b = 0 := by
-            simp only [BayesNet.Adj, fork_edge] at hadj1
-            rcases hadj1 with (⟨h10, -⟩ | ⟨h10', -⟩) | (⟨rfl, -⟩ | ⟨rfl, -⟩)
-            · exact absurd h10 (by decide)
-            · exact absurd h10' (by decide)
-            · rfl
-            · rfl
-          subst hb
-          have hc1 : c ≠ 1 := by
-            intro hcon
-            subst hcon
-            simp at hnd
-          have hadj2 : (BayesNet.mk forkPa cpt).Adj 0 c :=
-            (List.isChain_cons_cons.1 (List.isChain_cons_cons.1 hch).2).1
-          have hc : c = 2 := by
-            simp only [BayesNet.Adj, fork_edge] at hadj2
-            rcases hadj2 with (⟨-, hc1'⟩ | ⟨-, rfl⟩) | (⟨-, h01⟩ | ⟨-, h02⟩)
-            · exact absurd hc1' hc1
-            · rfl
-            · exact absurd h01 (by decide)
-            · exact absurd h02 (by decide)
-          subst hc
-          refine ⟨0, by decide, Or.inr ⟨by simp only [fork_edge]; decide, by simp⟩⟩
-        | cons d l =>
-          have e1 : (a :: b :: c :: d :: l).head? = some a := rfl
-          have ha : (1 : Fin 3) = a := by
-            have h2 : some (1 : Fin 3) = some a := hh.symm.trans e1
-            simpa using h2
-          subst ha
-          fin_cases b <;> fin_cases c <;> fin_cases d <;> simp at hnd
+  subst hx hy
+  rcases isPath_three (by decide) hp with ⟨-, hadj⟩ | ⟨m, hm1, hm2, rfl, -⟩
+  · simp [BayesNet.Adj, fork_edge] at hadj
+  · obtain rfl : m = 0 := by fin_cases m <;> simp_all
+    exact ⟨0, by decide, Or.inr ⟨by simp only [fork_edge]; decide, by simp⟩⟩
 
-/-- **Chain junction**: for every choice of tables on the chain `0 → 1 → 2`, the end nodes are
-conditionally independent given the middle node, `X₀ ⫫ X₂ | X₁`. -/
+/-- **Chain junction.** For every finite nonempty value set and every choice of conditional
+probability tables on the chain $0 \to 1 \to 2$, the end nodes are conditionally independent given
+the middle node: $X_0 \perp X_2 \mid X_1$. -/
 theorem condIndep_chain {α : Type*} [Fintype α] [Nonempty α]
     (cpt : (k : Fin 3) → (chainPa k → α) → StdSimplex ℝ α) :
     CondIndep (BayesNet.mk chainPa cpt).joint {0} {2} {1} := by
   exact (BayesNet.mk chainPa cpt).condIndep_of_dSeparated (chain_dsep cpt)
 
-/-- **Fork junction**: for every choice of tables on the fork `1 ← 0 → 2`, the two children are
-conditionally independent given the common parent, `X₁ ⫫ X₂ | X₀`. -/
+/-- **Fork junction.** For every finite nonempty value set and every choice of conditional
+probability tables on the fork $1 \leftarrow 0 \to 2$, the two children are conditionally
+independent given the common parent: $X_1 \perp X_2 \mid X_0$. -/
 theorem condIndep_fork {α : Type*} [Fintype α] [Nonempty α]
     (cpt : (k : Fin 3) → (forkPa k → α) → StdSimplex ℝ α) :
     CondIndep (BayesNet.mk forkPa cpt).joint {1} {2} {0} := by
@@ -376,253 +263,39 @@ theorem berkson_joint_FFT : berksonNet.joint ![false, false, true] = 0 := by
     ite_eq_right (show ¬ decide (![false, false, true] 0 = true ∨
       ![false, false, true] 1 = true) = ![false, false, true] 2 from by decide)]
 
+/-- The sum of a real-valued function over the eight points of `Fin 3 → Bool`, written out
+term by term. -/
+private theorem sum_fin3_bool (f : (Fin 3 → Bool) → ℝ) :
+    ∑ v, f v = f ![true, true, true] + f ![true, true, false] + f ![true, false, true] +
+      f ![true, false, false] + f ![false, true, true] + f ![false, true, false] +
+      f ![false, false, true] + f ![false, false, false] := by
+  rw [show (univ : Finset (Fin 3 → Bool)) = {![true, true, true], ![true, true, false],
+    ![true, false, true], ![true, false, false], ![false, true, true], ![false, true, false],
+    ![false, false, true], ![false, false, false]} from by decide]
+  simp [add_assoc]
+
 theorem berkson_marginal_2 :
     marginal berksonNet.joint {2} ![true, true, true] = 3 / 4 := by
-  rw [marginal, Finset.sum_filter]
-  have huniv : (Finset.univ : Finset (Fin 3 → Bool)) =
-      {![true, true, true], ![true, true, false], ![true, false, true], ![true, false, false],
-       ![false, true, true], ![false, true, false], ![false, false, true], ![false, false,
-           false]} := by
-    decide
-  rw [huniv,
-    Finset.sum_insert (show ![true, true, true] ∉
-      ({![true, true, false], ![true, false, true], ![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, true, false] ∉
-      ({![true, false, true], ![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, false, true] ∉
-      ({![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, false, false] ∉
-      ({![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, true, true] ∉
-      ({![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, true, false] ∉
-      ({![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, false, true] ∉
-      ({![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_singleton]
-  have hTTT : (∀ v ∈ ({2} : Set (Fin 3)), (![true, true, true] : Fin 3 → Bool) v = ![true, true,
-      true] v) := by
-    decide
-  have hTTF : ¬ (∀ v ∈ ({2} : Set (Fin 3)), (![true, true, false] : Fin 3 → Bool) v = ![true,
-      true, true] v) := by
-    decide
-  have hTFT : (∀ v ∈ ({2} : Set (Fin 3)), (![true, false, true] : Fin 3 → Bool) v = ![true, true,
-      true] v) := by
-    decide
-  have hTFF : ¬ (∀ v ∈ ({2} : Set (Fin 3)), (![true, false, false] : Fin 3 → Bool) v = ![true,
-      true, true] v) := by
-    decide
-  have hFTT : (∀ v ∈ ({2} : Set (Fin 3)), (![false, true, true] : Fin 3 → Bool) v = ![true, true,
-      true] v) := by
-    decide
-  have hFTF : ¬ (∀ v ∈ ({2} : Set (Fin 3)), (![false, true, false] : Fin 3 → Bool) v = ![true,
-      true, true] v) := by
-    decide
-  have hFFT : (∀ v ∈ ({2} : Set (Fin 3)), (![false, false, true] : Fin 3 → Bool) v = ![true, true,
-      true] v) := by
-    decide
-  have hFFF : ¬ (∀ v ∈ ({2} : Set (Fin 3)), (![false, false, false] : Fin 3 → Bool) v = ![true,
-      true, true] v) := by
-    decide
-  rw [ite_eq_left hTTT, ite_eq_right hTTF, ite_eq_left hTFT, ite_eq_right hTFF, ite_eq_left hFTT,
-      ite_eq_right hFTF, ite_eq_left hFFT, ite_eq_right hFFF]
-  rw [berkson_joint_TTT, berkson_joint_TFT, berkson_joint_FTT, berkson_joint_FFT]
+  rw [marginal, Finset.sum_filter, sum_fin3_bool]
+  simp [berksonNet_joint]
   norm_num
 
 theorem berkson_marginal_02 :
     marginal berksonNet.joint ({0} ∪ {2}) ![true, true, true] = 1 / 2 := by
-  rw [marginal, Finset.sum_filter]
-  have huniv : (Finset.univ : Finset (Fin 3 → Bool)) =
-      {![true, true, true], ![true, true, false], ![true, false, true], ![true, false, false],
-       ![false, true, true], ![false, true, false], ![false, false, true], ![false, false,
-           false]} := by
-    decide
-  rw [huniv,
-    Finset.sum_insert (show ![true, true, true] ∉
-      ({![true, true, false], ![true, false, true], ![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, true, false] ∉
-      ({![true, false, true], ![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, false, true] ∉
-      ({![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, false, false] ∉
-      ({![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, true, true] ∉
-      ({![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, true, false] ∉
-      ({![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, false, true] ∉
-      ({![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_singleton]
-  have hTTT : (∀ v ∈ (({0} ∪ {2} : Set (Fin 3))), (![true, true, true] : Fin 3 → Bool) v = ![true,
-      true, true] v) := by
-    decide
-  have hTTF : ¬ (∀ v ∈ (({0} ∪ {2} : Set (Fin 3))), (![true, true,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hTFT : (∀ v ∈ (({0} ∪ {2} : Set (Fin 3))), (![true, false,
-      true] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hTFF : ¬ (∀ v ∈ (({0} ∪ {2} : Set (Fin 3))), (![true, false,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFTT : ¬ (∀ v ∈ (({0} ∪ {2} : Set (Fin 3))), (![false, true,
-      true] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFTF : ¬ (∀ v ∈ (({0} ∪ {2} : Set (Fin 3))), (![false, true,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFFT : ¬ (∀ v ∈ (({0} ∪ {2} : Set (Fin 3))), (![false, false,
-      true] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFFF : ¬ (∀ v ∈ (({0} ∪ {2} : Set (Fin 3))), (![false, false,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  rw [ite_eq_left hTTT, ite_eq_right hTTF, ite_eq_left hTFT, ite_eq_right hTFF, ite_eq_right hFTT,
-      ite_eq_right hFTF, ite_eq_right hFFT, ite_eq_right hFFF]
-  rw [berkson_joint_TTT, berkson_joint_TFT]
+  rw [marginal, Finset.sum_filter, sum_fin3_bool]
+  simp [berksonNet_joint]
   norm_num
 
 theorem berkson_marginal_12 :
     marginal berksonNet.joint ({1} ∪ {2}) ![true, true, true] = 1 / 2 := by
-  rw [marginal, Finset.sum_filter]
-  have huniv : (Finset.univ : Finset (Fin 3 → Bool)) =
-      {![true, true, true], ![true, true, false], ![true, false, true], ![true, false, false],
-       ![false, true, true], ![false, true, false], ![false, false, true], ![false, false,
-           false]} := by
-    decide
-  rw [huniv,
-    Finset.sum_insert (show ![true, true, true] ∉
-      ({![true, true, false], ![true, false, true], ![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, true, false] ∉
-      ({![true, false, true], ![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, false, true] ∉
-      ({![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, false, false] ∉
-      ({![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, true, true] ∉
-      ({![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, true, false] ∉
-      ({![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, false, true] ∉
-      ({![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_singleton]
-  have hTTT : (∀ v ∈ (({1} ∪ {2} : Set (Fin 3))), (![true, true, true] : Fin 3 → Bool) v = ![true,
-      true, true] v) := by
-    decide
-  have hTTF : ¬ (∀ v ∈ (({1} ∪ {2} : Set (Fin 3))), (![true, true,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hTFT : ¬ (∀ v ∈ (({1} ∪ {2} : Set (Fin 3))), (![true, false,
-      true] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hTFF : ¬ (∀ v ∈ (({1} ∪ {2} : Set (Fin 3))), (![true, false,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFTT : (∀ v ∈ (({1} ∪ {2} : Set (Fin 3))), (![false, true,
-      true] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFTF : ¬ (∀ v ∈ (({1} ∪ {2} : Set (Fin 3))), (![false, true,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFFT : ¬ (∀ v ∈ (({1} ∪ {2} : Set (Fin 3))), (![false, false,
-      true] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFFF : ¬ (∀ v ∈ (({1} ∪ {2} : Set (Fin 3))), (![false, false,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  rw [ite_eq_left hTTT, ite_eq_right hTTF, ite_eq_right hTFT, ite_eq_right hTFF, ite_eq_left hFTT,
-      ite_eq_right hFTF, ite_eq_right hFFT, ite_eq_right hFFF]
-  rw [berkson_joint_TTT, berkson_joint_FTT]
+  rw [marginal, Finset.sum_filter, sum_fin3_bool]
+  simp [berksonNet_joint]
   norm_num
 
 theorem berkson_marginal_012 :
     marginal berksonNet.joint ({0} ∪ {1} ∪ {2}) ![true, true, true] = 1 / 4 := by
-  rw [marginal, Finset.sum_filter]
-  have huniv : (Finset.univ : Finset (Fin 3 → Bool)) =
-      {![true, true, true], ![true, true, false], ![true, false, true], ![true, false, false],
-       ![false, true, true], ![false, true, false], ![false, false, true], ![false, false,
-           false]} := by
-    decide
-  rw [huniv,
-    Finset.sum_insert (show ![true, true, true] ∉
-      ({![true, true, false], ![true, false, true], ![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, true, false] ∉
-      ({![true, false, true], ![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, false, true] ∉
-      ({![true, false, false],
-        ![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![true, false, false] ∉
-      ({![false, true, true], ![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, true, true] ∉
-      ({![false, true, false], ![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, true, false] ∉
-      ({![false, false, true],
-        ![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_insert (show ![false, false, true] ∉
-      ({![false, false, false]} : Finset (Fin 3 → Bool)) from by decide),
-    Finset.sum_singleton]
-  have hTTT : (∀ v ∈ (({0} ∪ {1} ∪ {2} : Set (Fin 3))), (![true, true,
-      true] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hTTF : ¬ (∀ v ∈ (({0} ∪ {1} ∪ {2} : Set (Fin 3))), (![true, true,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hTFT : ¬ (∀ v ∈ (({0} ∪ {1} ∪ {2} : Set (Fin 3))), (![true, false,
-      true] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hTFF : ¬ (∀ v ∈ (({0} ∪ {1} ∪ {2} : Set (Fin 3))), (![true, false,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFTT : ¬ (∀ v ∈ (({0} ∪ {1} ∪ {2} : Set (Fin 3))), (![false, true,
-      true] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFTF : ¬ (∀ v ∈ (({0} ∪ {1} ∪ {2} : Set (Fin 3))), (![false, true,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFFT : ¬ (∀ v ∈ (({0} ∪ {1} ∪ {2} : Set (Fin 3))), (![false, false,
-      true] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  have hFFF : ¬ (∀ v ∈ (({0} ∪ {1} ∪ {2} : Set (Fin 3))), (![false, false,
-      false] : Fin 3 → Bool) v = ![true, true, true] v) := by
-    decide
-  rw [ite_eq_left hTTT, ite_eq_right hTTF, ite_eq_right hTFT, ite_eq_right hTFF,
-      ite_eq_right hFTT, ite_eq_right hFTF, ite_eq_right hFFT, ite_eq_right hFFF]
-  rw [berkson_joint_TTT]
-  norm_num
+  rw [marginal, Finset.sum_filter, sum_fin3_bool]
+  simp [berksonNet_joint]
 
 theorem berkson_edge {i j : Fin 3} :
     berksonNet.Edge i j ↔ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 2) := by
@@ -632,83 +305,15 @@ theorem berkson_edge {i j : Fin 3} :
 theorem berkson_dsep_empty : berksonNet.DSeparated {0} {1} ∅ := by
   intro x hx y hy p hp
   simp only [Set.mem_singleton_iff] at hx hy
-  subst hx
-  subst hy
-  unfold BayesNet.IsPath at hp
-  obtain ⟨hnd, hch, hh, hlast⟩ := hp
-  cases p with
-  | nil => exact absurd hh (by decide)
-  | cons a t =>
-    cases t with
-    | nil =>
-      have e1 : [a].head? = some a := rfl
-      have ha : (0 : Fin 3) = a := by
-        have h2 : some (0 : Fin 3) = some a := hh.symm.trans e1
-        simpa using h2
-      subst ha
-      exact absurd hlast (by decide)
-    | cons b t2 =>
-      cases t2 with
-      | nil =>
-        have e1 : [a, b].head? = some a := rfl
-        have ha : (0 : Fin 3) = a := by
-          have h2 : some (0 : Fin 3) = some a := hh.symm.trans e1
-          simpa using h2
-        subst ha
-        have hadj : berksonNet.Adj 0 b :=
-          (List.isChain_cons_cons.1 hch).1
-        have hb : b = 2 := by
-          simp only [BayesNet.Adj, berkson_edge] at hadj
-          rcases hadj with (⟨-, rfl⟩ | ⟨h01, -⟩) | (⟨-, h02⟩ | ⟨-, h02'⟩)
-          · rfl
-          · exact absurd h01 (by decide)
-          · exact absurd h02 (by decide)
-          · exact absurd h02' (by decide)
-        subst hb
-        exact absurd hlast (by decide)
-      | cons c t3 =>
-        cases t3 with
-        | nil =>
-          have e1 : [a, b, c].head? = some a := rfl
-          have ha : (0 : Fin 3) = a := by
-            have h2 : some (0 : Fin 3) = some a := hh.symm.trans e1
-            simpa using h2
-          subst ha
-          have hadj1 : berksonNet.Adj 0 b :=
-            (List.isChain_cons_cons.1 hch).1
-          have hb : b = 2 := by
-            simp only [BayesNet.Adj, berkson_edge] at hadj1
-            rcases hadj1 with (⟨-, rfl⟩ | ⟨h01, -⟩) | (⟨-, h02⟩ | ⟨-, h02'⟩)
-            · rfl
-            · exact absurd h01 (by decide)
-            · exact absurd h02 (by decide)
-            · exact absurd h02' (by decide)
-          subst hb
-          have hc0 : c ≠ 0 := by
-            intro hcon
-            subst hcon
-            simp at hnd
-          have hadj2 : berksonNet.Adj 2 c :=
-            (List.isChain_cons_cons.1 (List.isChain_cons_cons.1 hch).2).1
-          have hc : c = 1 := by
-            simp only [BayesNet.Adj, berkson_edge] at hadj2
-            rcases hadj2 with (⟨h20, -⟩ | ⟨h21, -⟩) | (⟨hc0', -⟩ | ⟨rfl, -⟩)
-            · exact absurd h20 (by decide)
-            · exact absurd h21 (by decide)
-            · exact absurd hc0' hc0
-            · rfl
-          subst hc
-          refine ⟨0, by decide, Or.inl ⟨by simp only [berkson_edge]; decide,
-              by simp only [berkson_edge]; decide, by simp⟩⟩
-        | cons d l =>
-          have e1 : (a :: b :: c :: d :: l).head? = some a := rfl
-          have ha : (0 : Fin 3) = a := by
-            have h2 : some (0 : Fin 3) = some a := hh.symm.trans e1
-            simpa using h2
-          subst ha
-          fin_cases b <;> fin_cases c <;> fin_cases d <;> simp at hnd
+  subst hx hy
+  rcases isPath_three (by decide) hp with ⟨-, hadj⟩ | ⟨m, hm0, hm1, rfl, -⟩
+  · simp [BayesNet.Adj, berkson_edge] at hadj
+  · obtain rfl : m = 2 := by fin_cases m <;> simp_all
+    exact ⟨0, by decide, Or.inl ⟨by simp only [berkson_edge]; decide,
+      by simp only [berkson_edge]; decide, by simp⟩⟩
 
-/-- The conditioning event `X₂ = true` has positive probability: `P(X₂ = true) = 3/4`. -/
+/-- **The collider event has probability three quarters.** For independent fair bits $X_0$ and $X_1$
+and their OR child $X_2$, $P(X_2 = \text{true}) = 3/4$. -/
 theorem berksonNet_marginal_collider :
     marginal berksonNet.joint {2} ![true, true, true] = 3 / 4 := by
   exact berkson_marginal_2
@@ -717,9 +322,8 @@ theorem berksonNet_marginal_collider :
 theorem berksonNet_condIndep_parents : CondIndep berksonNet.joint {0} {1} ∅ := by
   exact berksonNet.condIndep_of_dSeparated berkson_dsep_empty
 
-/-- **Collider junction (Berkson's paradox)**: conditioning on the collider makes the
-independent parents dependent, `¬ X₀ ⫫ X₁ | X₂`: at `x = (true, true, true)`,
-`P(X₀, X₁, X₂) P(X₂) = 1/4 · 3/4 ≠ 1/2 · 1/2 = P(X₀, X₂) P(X₁, X₂)`. -/
+/-- **Collider junction (Berkson's paradox).** Let $X_0$ and $X_1$ be independent fair coins and
+$X_2 = X_0 \lor X_1$. Then $X_0$ and $X_1$ are not conditionally independent given $X_2$. -/
 theorem berksonNet_not_condIndep_given_collider :
     ¬ CondIndep berksonNet.joint {0} {1} {2} := by
   intro h

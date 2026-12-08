@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.LocallyCompactClosedSubgroupsTopologyKourovka3P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.35 (K. Ross;
-Yu. N. Mukhin). UnsolvedMath record UM-00700185 (`KOU-3.35`), dataset ulamai/UnsolvedMath v1.8.0.
+Yu. N. Mukhin). UnsolvedMath record UM-00700185 (`KOU-3.35`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The two topologies are terms `σ τ : TopologicalSpace G`; locally compact topological groups are
 taken Hausdorff, as is standard in this setting. Topologically isomorphic means some group

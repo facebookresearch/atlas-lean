@@ -216,6 +216,12 @@ theorem two_mul_choose_two_succ (a : ℕ) : 2 * (a + 1).choose 2 = a * (a + 1) :
     _ = (a + 1) * a := hcancel
     _ = a * (a + 1) := Nat.mul_comm _ _
 
+/-- **Twice a triangular number, cast to a semiring.** In every commutative semiring $R$, for every
+natural number $t$, $2\binom{t+1}{2} = t(t+1)$. -/
+private theorem two_mul_choose_two_succ_cast (R : Type*) [CommSemiring R] (t : ℕ) :
+    (2 : R) * (((t + 1).choose 2 : ℕ) : R) = (t : R) * ((t : R) + 1) := by
+  exact_mod_cast congrArg (Nat.cast : ℕ → R) (two_mul_choose_two_succ t)
+
 private theorem five_dvd_two_mul_add_one_of_pentagonal_add_triangle
     (k : ℤ) (t : ℕ)
     (h : 5 ∣ pentagonal k + (t + 1).choose 2 + 1) :
@@ -232,13 +238,7 @@ private theorem five_dvd_two_mul_add_one_of_pentagonal_add_triangle
       rw [hpk]
     push_cast at hcc
     simpa using hcc
-  have htri : (2 : ZMod 5) * ((((t + 1).choose 2 : ℕ)) : ZMod 5)
-      = (t : ZMod 5) * ((t : ZMod 5) + 1) := by
-    have h2T := two_mul_choose_two_succ t
-    have hcc : ((((2 * (t + 1).choose 2 : ℕ))) : ZMod 5) = ((((t * (t + 1) : ℕ))) : ZMod 5) := by
-      rw [h2T]
-    push_cast at hcc ⊢
-    simpa [Nat.cast_mul, Nat.cast_add] using hcc
+  have htri := two_mul_choose_two_succ_cast (ZMod 5) t
   have h2dist : (2 : ZMod 5) * ((pentagonal k : ℕ) : ZMod 5)
       + (2 : ZMod 5) * ((((t + 1).choose 2 : ℕ)) : ZMod 5) + 2 = 0 := by
     have h2copy := h2
@@ -1319,6 +1319,20 @@ theorem pentagonalSeries_pow_three :
   rw [map_sub] at h0
   exact sub_eq_zero.mp h0
 
+/-- **Divisibility of a coefficient of Jacobi's cube series.** Let $J(X)$ be Jacobi's cube series,
+and let $p$ and $b$ be natural numbers. If $p \mid 2t+1$ for every natural number $t$ with
+$t(t+1)/2 = b$, then $p$ divides the coefficient of $X^b$ in $J(X)$. -/
+private theorem dvd_coeff_jacobiCubeSeries (p b : ℕ)
+    (h : ∀ t : ℕ, (t + 1).choose 2 = b → p ∣ 2 * t + 1) :
+    (p : ℤ) ∣ PowerSeries.coeff b jacobiCubeSeries := by
+  by_cases hb : ∃ t : ℕ, (t + 1).choose 2 = b
+  · obtain ⟨t, rfl⟩ := hb
+    rw [coeff_jacobiCubeSeries_triangle t]
+    have hp : (p : ℤ) ∣ 2 * (t : ℤ) + 1 := by exact_mod_cast h t rfl
+    exact hp.mul_left _
+  · rw [coeff_jacobiCubeSeries_eq_zero (fun t ht => hb ⟨t, ht⟩)]
+    exact dvd_zero _
+
 private theorem five_dvd_coeff_pentagonalSeries_pow_four (m : ℕ) :
     (5 : ℤ) ∣ PowerSeries.coeff (5 * m + 4)
       (PowerSeries.pentagonalSeries ℤ ^ 4) := by
@@ -1332,29 +1346,10 @@ private theorem five_dvd_coeff_pentagonalSeries_pow_four (m : ℕ) :
   obtain ⟨a, b⟩ := ab
   have hmem : a + b = 5 * m + 4 := Finset.mem_antidiagonal.mp hab
   by_cases ha : a ∈ Set.range pentagonal
-  · by_cases hb : ∃ t : ℕ, (t + 1).choose 2 = b
-    · obtain ⟨t, rfl⟩ := hb
-      obtain ⟨k, rfl⟩ := ha
-      have h5 : 5 ∣ pentagonal k + (t + 1).choose 2 + 1 := by omega
-      have h2t := five_dvd_two_mul_add_one_of_pentagonal_add_triangle
-        k t h5
-      have htri := coeff_jacobiCubeSeries_triangle t
-      rw [htri]
-      have h51 : (5 : ℤ) ∣ (2 * (t : ℤ) + 1) := by
-        have h51' : (5 : ℤ) ∣ ((((2 * t + 1 : ℕ))) : ℤ) :=
-          Int.natCast_dvd_natCast.mpr h2t
-        have hcast : ((((2 * t + 1 : ℕ))) : ℤ) = 2 * (t : ℤ) + 1 := by
-          push_cast
-          ring
-        rw [hcast] at h51'
-        exact h51'
-      have hmid : (5 : ℤ) ∣ (-1 : ℤ) ^ t * (2 * (t : ℤ) + 1) :=
-        h51.trans (dvd_mul_left (2 * (t : ℤ) + 1) ((-1 : ℤ) ^ t))
-      exact hmid.mul_left _
-    · have hJ0 : PowerSeries.coeff b jacobiCubeSeries = 0 :=
-        coeff_jacobiCubeSeries_eq_zero (fun t ht => hb ⟨t, ht⟩)
-      rw [hJ0, mul_zero]
-      exact dvd_zero _
+  · obtain ⟨k, rfl⟩ := ha
+    refine (dvd_coeff_jacobiCubeSeries 5 b fun t ht => ?_).mul_left _
+    have h5 : 5 ∣ pentagonal k + (t + 1).choose 2 + 1 := by omega
+    exact five_dvd_two_mul_add_one_of_pentagonal_add_triangle k t h5
   · have hE0 : PowerSeries.coeff a (PowerSeries.pentagonalSeries ℤ) = 0 :=
       PowerSeries.coeff_pentagonalSeries_eq_zero ℤ ha
     rw [hE0, zero_mul]
@@ -1493,22 +1488,8 @@ private theorem seven_dvd_two_mul_add_one_of_triangle_add_triangle
     (s t m : ℕ)
     (h : (s + 1).choose 2 + (t + 1).choose 2 = 7 * m + 5) :
     7 ∣ 2 * s + 1 := by
-  have htri_s : (2 : ZMod 7) * ((((s + 1).choose 2 : ℕ)) : ZMod 7)
-      = (s : ZMod 7) * ((s : ZMod 7) + 1) := by
-    have h2S := two_mul_choose_two_succ s
-    have hcc : ((((2 * (s + 1).choose 2 : ℕ))) : ZMod 7)
-        = ((((s * (s + 1) : ℕ))) : ZMod 7) := by
-      rw [h2S]
-    push_cast at hcc ⊢
-    simpa using hcc
-  have htri_t : (2 : ZMod 7) * ((((t + 1).choose 2 : ℕ)) : ZMod 7)
-      = (t : ZMod 7) * ((t : ZMod 7) + 1) := by
-    have h2T := two_mul_choose_two_succ t
-    have hcc : ((((2 * (t + 1).choose 2 : ℕ))) : ZMod 7)
-        = ((((t * (t + 1) : ℕ))) : ZMod 7) := by
-      rw [h2T]
-    push_cast at hcc ⊢
-    simpa using hcc
+  have htri_s := two_mul_choose_two_succ_cast (ZMod 7) s
+  have htri_t := two_mul_choose_two_succ_cast (ZMod 7) t
   have hsum : ((((s + 1).choose 2 : ℕ)) : ZMod 7)
       + ((((t + 1).choose 2 : ℕ)) : ZMod 7) = 5 := by
     have hcast : ((((s + 1).choose 2 + (t + 1).choose 2 : ℕ)) : ZMod 7)
@@ -1559,33 +1540,14 @@ private theorem seven_dvd_coeff_pentagonalSeries_pow_six (m : ℕ) :
   intro ab hab
   obtain ⟨i, j⟩ := ab
   have hmem : i + j = 7 * m + 5 := Finset.mem_antidiagonal.mp hab
-  by_cases hi : ∃ s : ℕ, (s + 1).choose 2 = i
-  · by_cases hj : ∃ t : ℕ, (t + 1).choose 2 = j
-    · obtain ⟨s, rfl⟩ := hi
-      obtain ⟨t, rfl⟩ := hj
-      have h7 : 7 ∣ 2 * s + 1 :=
-        seven_dvd_two_mul_add_one_of_triangle_add_triangle s t m hmem
-      have htri_s := coeff_jacobiCubeSeries_triangle s
-      have htri_t := coeff_jacobiCubeSeries_triangle t
-      rw [htri_s, htri_t]
-      have h71 : (7 : ℤ) ∣ (2 * (s : ℤ) + 1) := by
-        have h71' : (7 : ℤ) ∣ ((((2 * s + 1 : ℕ))) : ℤ) :=
-          Int.natCast_dvd_natCast.mpr h7
-        have hcast : ((((2 * s + 1 : ℕ))) : ℤ) = 2 * (s : ℤ) + 1 := by
-          push_cast
-          ring
-        rw [hcast] at h71'
-        exact h71'
-      have hmid : (7 : ℤ) ∣ (-1 : ℤ) ^ s * (2 * (s : ℤ) + 1) :=
-        dvd_mul_of_dvd_right h71 _
-      exact dvd_mul_of_dvd_left hmid _
-    · have hJ0 : PowerSeries.coeff j jacobiCubeSeries = 0 :=
-        coeff_jacobiCubeSeries_eq_zero (fun t ht => hj ⟨t, ht⟩)
-      rw [hJ0, mul_zero]
-      exact dvd_zero _
-  · have hJ0 : PowerSeries.coeff i jacobiCubeSeries = 0 :=
-      coeff_jacobiCubeSeries_eq_zero (fun s hs => hi ⟨s, hs⟩)
-    rw [hJ0, zero_mul]
+  by_cases hj : ∃ t : ℕ, (t + 1).choose 2 = j
+  · obtain ⟨t, rfl⟩ := hj
+    refine (dvd_coeff_jacobiCubeSeries 7 i fun s hs => ?_).mul_right _
+    rw [← hs] at hmem
+    exact seven_dvd_two_mul_add_one_of_triangle_add_triangle s t m hmem
+  · have hJ0 : PowerSeries.coeff j jacobiCubeSeries = 0 :=
+      coeff_jacobiCubeSeries_eq_zero (fun t ht => hj ⟨t, ht⟩)
+    rw [hJ0, mul_zero]
     exact dvd_zero _
 
 /-- **Ramanujan's congruence modulo 7.** For every natural number $m$, the number of partitions

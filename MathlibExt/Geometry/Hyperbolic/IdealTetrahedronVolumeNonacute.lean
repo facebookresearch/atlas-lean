@@ -137,6 +137,40 @@ private def quadAngles (θ₀ θ₁ : ℝ) : ℕ → ℝ :=
 private def auxAngles (θ₀ θ₁ : ℝ) : ℕ → ℝ :=
   fun k => if k = 0 then θ₀ + θ₁ else (π - (θ₀ + θ₁)) / 2
 
+/-- Let `(a, b)` lie on two lines `x cos α + y sin α = a cos α + b sin α` and
+`x cos β + y sin β = a cos β + b sin β`, with `α < β < α + π`. If a point `(x, y)` lies in the two
+half-planes `≤` of these lines, then it lies in the half-plane `≤` of the line through `(a, b)` with
+normal direction `γ`, for every `γ` with `α ≤ γ ≤ β`. -/
+private theorem halfPlane_le_of_angle_between {α β γ a b x y : ℝ} (hαβ : α < β) (hβα : β < α + π)
+    (hαγ : α ≤ γ) (hγβ : γ ≤ β)
+    (h1 : x * Real.cos α + y * Real.sin α ≤ a * Real.cos α + b * Real.sin α)
+    (h2 : x * Real.cos β + y * Real.sin β ≤ a * Real.cos β + b * Real.sin β) :
+    x * Real.cos γ + y * Real.sin γ ≤ a * Real.cos γ + b * Real.sin γ :=
+  halfPlane_le_of_between (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith))
+    (Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith))
+    (Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)) h1 h2
+
+/-- Let `S` be a measurable set and `f` a measurable function such that the level set `f = c` has
+hyperbolic volume `0`. Then the hyperbolic volume of `S` is the sum of those of its parts
+`f ≤ c` and `c ≤ f`. -/
+private theorem hyperbolicVolume_eq_add_of_null {S : Set (ℝ × ℝ × ℝ)} {f : ℝ × ℝ × ℝ → ℝ} {c : ℝ}
+    (hS : MeasurableSet S) (hf : Measurable f) (hnull : hyperbolicVolume {p | f p = c} = 0) :
+    hyperbolicVolume S =
+      hyperbolicVolume (S ∩ {p | f p ≤ c}) + hyperbolicVolume (S ∩ {p | c ≤ f p}) := by
+  have hunion : S ∩ {p | f p ≤ c} ∪ S ∩ {p | c ≤ f p} = S := by
+    ext p
+    constructor
+    · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> exact h
+    · intro h
+      rcases le_total (f p) c with h' | h'
+      · exact Or.inl ⟨h, h'⟩
+      · exact Or.inr ⟨h, h'⟩
+  have hdisj : AEDisjoint hyperbolicVolume (S ∩ {p | f p ≤ c}) (S ∩ {p | c ≤ f p}) :=
+    measure_mono_null (fun p ⟨⟨_, h1⟩, ⟨_, h2⟩⟩ ↦ le_antisymm h1 h2) hnull
+  have hsum := measure_union₀
+    (hS.inter (measurableSet_le (measurable_const (a := c)) hf)).nullMeasurableSet hdisj
+  simpa only [hunion] using hsum
+
 /-- **The volume of an ideal tetrahedron over an obtuse triangle.** Let `θ₀, θ₁ > 0` with
 `θ₀ + θ₁ < π/2`. Then the ideal tetrahedron `idealPolygonCone 3 (triangleAngles θ₀ θ₁ θ₂)`, with
 `θ₂ = π - θ₀ - θ₁ > π/2`, has hyperbolic volume `Л(θ₀) + Л(θ₁) + Л(θ₂)`. -/
@@ -216,13 +250,8 @@ theorem hyperbolicVolume_idealTetrahedron_of_obtuse {θ₀ θ₁ θ₂ : ℝ} (h
         have k2 : p.1 * Real.cos (φ + 2 * π) + p.2.1 * Real.sin (φ + 2 * π) ≤
             1 * Real.cos (φ + 2 * π) + 0 * Real.sin (φ + 2 * π) := by
           rw [Real.cos_add_two_pi, Real.sin_add_two_pi]; linarith
-        have h := halfPlane_le_of_between (γ := θ₀ + 2 * π) (by
-            rw [show φ + 2 * π - (π + φ + ψ) = π - ψ by ring, Real.sin_pi_sub]
-            exact Real.sin_pos_of_pos_of_lt_pi hψ0 (by linarith))
-          (by rw [show φ + 2 * π - (θ₀ + 2 * π) = θ₁ by simp only [φ]; ring]
-              exact (Real.sin_pos_of_pos_of_lt_pi h1 (by linarith)).le)
-          (by rw [show θ₀ + 2 * π - (π + φ + ψ) = θ₀ + ψ by simp only [φ, ψ]; ring]
-              exact (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)).le) k1 k2
+        have h := halfPlane_le_of_angle_between (γ := θ₀ + 2 * π) (by linarith) (by linarith)
+          (by linarith) (by linarith) k1 k2
         rw [Real.cos_add_two_pi, Real.sin_add_two_pi] at h
         linarith
       · -- the side `BC`, from the sides `AC` and `CW` through `C`
@@ -232,13 +261,8 @@ theorem hyperbolicVolume_idealTetrahedron_of_obtuse {θ₀ θ₁ θ₂ : ℝ} (h
         have k2 : p.1 * Real.cos (2 * φ + ψ) + p.2.1 * Real.sin (2 * φ + ψ) ≤
             Real.cos (2 * φ) * Real.cos (2 * φ + ψ) + Real.sin (2 * φ) * Real.sin (2 * φ + ψ) := by
           linarith
-        have h := halfPlane_le_of_between (γ := 2 * θ₀ + θ₁) (by
-            rw [show 2 * φ + ψ - φ = φ + ψ by ring]
-            exact Real.sin_pos_of_pos_of_lt_pi (by linarith) (by simp only [ψ]; linarith))
-          (by rw [show 2 * φ + ψ - (2 * θ₀ + θ₁) = θ₁ + ψ by simp only [φ]; ring]
-              exact (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)).le)
-          (by rw [show 2 * θ₀ + θ₁ - φ = θ₀ by simp only [φ]; ring]
-              exact (Real.sin_pos_of_pos_of_lt_pi h0 (by linarith)).le) k1 k2
+        have h := halfPlane_le_of_angle_between (γ := 2 * θ₀ + θ₁) (by linarith) (by linarith)
+          (by linarith) (by linarith) k1 k2
         linarith
       · rw [q2, qv]; simpa using c1
       · rw [q3, qv]; simpa using c2
@@ -271,13 +295,8 @@ theorem hyperbolicVolume_idealTetrahedron_of_obtuse {θ₀ θ₁ θ₂ : ℝ} (h
         have k2 : p.1 * Real.cos (φ + π) + p.2.1 * Real.sin (φ + π) ≤
             Real.cos (2 * φ) * Real.cos (φ + π) + Real.sin (2 * φ) * Real.sin (φ + π) := by
           rw [Real.cos_add_pi, Real.sin_add_pi]; linarith
-        have h := halfPlane_le_of_between (γ := 2 * φ + ψ) (by
-            rw [show φ + π - (2 * θ₀ + θ₁) = π - θ₀ by simp only [φ]; ring, Real.sin_pi_sub]
-            exact Real.sin_pos_of_pos_of_lt_pi h0 (by linarith))
-          (by rw [show φ + π - (2 * φ + ψ) = ψ by simp only [ψ]; ring]
-              exact (Real.sin_pos_of_pos_of_lt_pi hψ0 (by linarith)).le)
-          (by rw [show 2 * φ + ψ - (2 * θ₀ + θ₁) = θ₁ + ψ by simp only [φ]; ring]
-              exact (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)).le) k1 k2
+        have h := halfPlane_le_of_angle_between (γ := 2 * φ + ψ) (by linarith) (by linarith)
+          (by linarith) (by linarith) k1 k2
         linarith
       · -- the side `WA`, from the sides `CA` and `AB` through `A`
         rw [q3, qv]; simp only [OfNat.ofNat_ne_zero, OfNat.ofNat_ne_one, ite_false]
@@ -287,13 +306,8 @@ theorem hyperbolicVolume_idealTetrahedron_of_obtuse {θ₀ θ₁ θ₂ : ℝ} (h
         have k2 : p.1 * Real.cos (θ₀ + 2 * π) + p.2.1 * Real.sin (θ₀ + 2 * π) ≤
             1 * Real.cos (θ₀ + 2 * π) + 0 * Real.sin (θ₀ + 2 * π) := by
           rw [Real.cos_add_two_pi, Real.sin_add_two_pi]; linarith
-        have h := halfPlane_le_of_between (γ := π + φ + ψ) (by
-            rw [show θ₀ + 2 * π - (φ + π) = π - θ₁ by simp only [φ]; ring, Real.sin_pi_sub]
-            exact Real.sin_pos_of_pos_of_lt_pi h1 (by linarith))
-          (by rw [show θ₀ + 2 * π - (π + φ + ψ) = θ₀ + ψ by simp only [φ, ψ]; ring]
-              exact (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)).le)
-          (by rw [show π + φ + ψ - (φ + π) = ψ by ring]
-              exact (Real.sin_pos_of_pos_of_lt_pi hψ0 (by linarith)).le) k1 k2
+        have h := halfPlane_le_of_angle_between (γ := π + φ + ψ) (by linarith) (by linarith)
+          (by linarith) (by linarith) k1 k2
         linarith
     · rintro ⟨⟨hc, hz⟩, hH⟩
       refine ⟨fun k hk => ?_, hz⟩
@@ -307,20 +321,9 @@ theorem hyperbolicVolume_idealTetrahedron_of_obtuse {θ₀ θ₁ θ₂ : ℝ} (h
         linarith
   -- volumes
   have hmP := measurableSet_idealPolygonCone 4 (quadAngles θ₀ θ₁)
-  have hmO : MeasurableSet O := measurableSet_idealPolygonCone 3 _
-  have hunion : P ∩ H ∪ P ∩ H' = P := by
-    ext p
-    constructor
-    · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> exact h
-    · intro h
-      rcases le_total (p.1 * Real.cos φ + p.2.1 * Real.sin φ) (Real.cos φ) with h' | h'
-      · exact Or.inl ⟨h, h'⟩
-      · exact Or.inr ⟨h, h'⟩
-  have hnull : hyperbolicVolume (P ∩ H ∩ (P ∩ H')) = 0 :=
-    measure_mono_null (fun p ⟨⟨_, h1⟩, ⟨_, h2⟩⟩ ↦ le_antisymm h1 h2)
-      (hyperbolicVolume_setOf_eq φ (Real.cos φ))
-  have hsum := measure_union_add_inter (μ := hyperbolicVolume) (P ∩ H) (hO ▸ hmO)
-  rw [hnull, add_zero, hunion, ← hT, ← hO, hyperbolicVolume_idealPolygonCone hFP,
+  have hsum : hyperbolicVolume P = hyperbolicVolume (P ∩ H) + hyperbolicVolume (P ∩ H') :=
+    hyperbolicVolume_eq_add_of_null hmP (by fun_prop) (hyperbolicVolume_setOf_eq φ (Real.cos φ))
+  rw [← hT, ← hO, hyperbolicVolume_idealPolygonCone hFP,
     hyperbolicVolume_idealPolygonCone hFT] at hsum
   have hSP : ∑ k ∈ Finset.range 4, lobachevsky (quadAngles θ₀ θ₁ k) =
       lobachevsky θ₀ + lobachevsky θ₁ + 2 * lobachevsky ψ := by
@@ -405,13 +408,8 @@ theorem hyperbolicVolume_idealTetrahedron_of_right {θ₀ θ₁ : ℝ} (h0 : 0 <
             Real.cos π * Real.cos (π / 2 + π) + Real.sin π * Real.sin (π / 2 + π) := by
           rw [e3π, Real.cos_two_pi_sub, Real.sin_two_pi_sub, Real.cos_pi_div_two,
             Real.sin_pi_div_two]; simp; linarith
-        have h := halfPlane_le_of_between (γ := θ₀ + π) (by
-            rw [show π / 2 + π - (2 * θ₀ + θ₁) = π - θ₀ by linarith, Real.sin_pi_sub]
-            exact Real.sin_pos_of_pos_of_lt_pi h0 (by linarith))
-          (by rw [show π / 2 + π - (θ₀ + π) = θ₁ by linarith]
-              exact (Real.sin_pos_of_pos_of_lt_pi h1 (by linarith)).le)
-          (by rw [show θ₀ + π - (2 * θ₀ + θ₁) = π / 2 by linarith, Real.sin_pi_div_two]
-              norm_num) k1 k2
+        have h := halfPlane_le_of_angle_between (γ := θ₀ + π) (by linarith) (by linarith)
+          (by linarith) (by linarith) k1 k2
         rw [← cos_eq_of_sub_eq (by ring : θ₀ + π - π = θ₀)] at h
         exact h
       · -- the side `(-B)A`, from the sides `CA` and `AB` through `A = 1`
@@ -423,13 +421,8 @@ theorem hyperbolicVolume_idealTetrahedron_of_right {θ₀ θ₁ : ℝ} (h0 : 0 <
         have k2 : p.1 * Real.cos (θ₀ + 2 * π) + p.2.1 * Real.sin (θ₀ + 2 * π) ≤
             1 * Real.cos (θ₀ + 2 * π) + 0 * Real.sin (θ₀ + 2 * π) := by
           rw [Real.cos_add_two_pi, Real.sin_add_two_pi]; linarith
-        have h := halfPlane_le_of_between (γ := 2 * θ₀ + θ₁ + π) (by
-            rw [show θ₀ + 2 * π - (π / 2 + π) = π - θ₁ by linarith, Real.sin_pi_sub]
-            exact Real.sin_pos_of_pos_of_lt_pi h1 (by linarith))
-          (by rw [show θ₀ + 2 * π - (2 * θ₀ + θ₁ + π) = π / 2 by linarith, Real.sin_pi_div_two]
-              norm_num)
-          (by rw [show 2 * θ₀ + θ₁ + π - (π / 2 + π) = θ₀ by linarith]
-              exact (Real.sin_pos_of_pos_of_lt_pi h0 (by linarith)).le) k1 k2
+        have h := halfPlane_le_of_angle_between (γ := 2 * θ₀ + θ₁ + π) (by linarith) (by linarith)
+          (by linarith) (by linarith) k1 k2
         have e : Real.cos (2 * θ₀ + θ₁ + π) = Real.cos θ₁ := by
           rw [show 2 * θ₀ + θ₁ + π = 2 * π - θ₁ by linarith, Real.cos_two_pi_sub]
         linarith
@@ -489,24 +482,13 @@ theorem hyperbolicVolume_idealTetrahedron_of_right {θ₀ θ₁ : ℝ} (h0 : 0 <
       linarith
   have hmR := measurableSet_idealPolygonCone 4 (rectAngles θ₀ θ₁)
   have hmU : MeasurableSet U := measurableSet_le measurable_const measurable_snd.fst
-  have hmL : MeasurableSet L := measurableSet_le measurable_snd.fst measurable_const
   have hVL : hyperbolicVolume (R ∩ L) = hyperbolicVolume (R ∩ U) := by
     rw [← hpre, (measurePreserving_rotate_hyperbolicVolume π).measure_preimage
       (hmR.inter hmU).nullMeasurableSet]
-  have hunion : R ∩ U ∪ R ∩ L = R := by
-    ext p
-    constructor
-    · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> exact h
-    · intro h
-      rcases le_total 0 p.2.1 with hy | hy
-      · exact Or.inl ⟨h, hy⟩
-      · exact Or.inr ⟨h, hy⟩
-  have hinter : hyperbolicVolume (R ∩ U ∩ (R ∩ L)) = 0 :=
-    measure_mono_null (t := {p : ℝ × ℝ × ℝ | p.2.1 = 0})
-      (fun p ⟨⟨_, h1'⟩, ⟨_, h2'⟩⟩ ↦ le_antisymm h2' h1')
+  have hsum : hyperbolicVolume R = hyperbolicVolume (R ∩ L) + hyperbolicVolume (R ∩ U) :=
+    hyperbolicVolume_eq_add_of_null hmR measurable_snd.fst
       (hyperbolicVolume_absolutelyContinuous volume_setOf_snd_fst_eq_zero)
-  have hsum := measure_union_add_inter (μ := hyperbolicVolume) (R ∩ U) (hmR.inter hmL)
-  rw [hinter, add_zero, hunion, hVL, hyperbolicVolume_idealPolygonCone hF] at hsum
+  rw [hVL, hyperbolicVolume_idealPolygonCone hF] at hsum
   have hval : ∑ k ∈ Finset.range 4, lobachevsky (rectAngles θ₀ θ₁ k) =
       2 * (lobachevsky θ₀ + lobachevsky θ₁) := by
     simp [Finset.sum_range_succ, rectAngles]; ring

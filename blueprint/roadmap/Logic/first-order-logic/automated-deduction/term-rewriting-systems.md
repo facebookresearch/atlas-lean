@@ -2,10 +2,11 @@
 
 A *term rewriting system* over a signature $\Sigma$ and a set of variables $V$ is a set $R$ of rules $l \to r$ between terms of $T(\Sigma, V)$ such that $l$ is not a variable and every variable of $r$ occurs in $l$. The rewrite relation $\to_R$ is the least relation containing $\sigma(l) \to_R \sigma(r)$ for every rule $l \to r$ and substitution $\sigma$ and closed under contexts: if $s \to_R t$ then $u[s]_p \to_R u[t]_p$ for every term $u$ and position $p$ of $u$.
 
-## Depends on
+## Expansion
 
-- [Terms for unification](../first-order-unification/term.md)
-- [Unification of ranked terms through the curried encoding](../first-order-unification/unification-of-ranked-terms-through-the-curried-encoding.md)
+Statement prerequisites:
+
+- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 
 ## Sources
 

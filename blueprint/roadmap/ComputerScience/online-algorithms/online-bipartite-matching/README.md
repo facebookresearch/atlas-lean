@@ -36,3 +36,5 @@
 - [Greedy is half-competitive as an online matcher](card-le-two-mul-matched-greedy-matcher.md)
 - [Greedy against a perfect matching of the arrivals](length-le-two-mul-matched-greedy-matcher.md)
 - [The ratio one half is tight for greedy](greedy-tight.md)
+- [Pick eq some iff](pick-eq-some-iff.md)
+- [Rank Law apply](rank-law-apply.md)

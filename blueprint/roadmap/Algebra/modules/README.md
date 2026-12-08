@@ -15,4 +15,8 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Torsion submodule](torsion-submodule.md)
 - [Structure theorem for finitely generated modules over a principal ideal domain, invariant factor form](structure-theorem-invariant-factor-form.md)
 - [Uniqueness of the rank and the invariant factors over a principal ideal domain](uniqueness-of-invariant-factors.md)
+- [Modules over product rings](modules-over-product-rings/README.md)
 - [Simple and semisimple modules](simple-and-semisimple-modules/README.md)
+- [Simultaneous eventual vanishing of a finite family](zero-exact-finite-family.md)
+- [Quotient chain complex $C/A$ of a chain complex of $R$-modules by a subcomplex $A$: the modules $C_n/A_n$ with the boundary maps induced by $\partial$](quotient-chain-complex.md)
+- [Short exact sequence of chain complexes of $R$-modules](short-exact-sequence-chain-complexes.md)

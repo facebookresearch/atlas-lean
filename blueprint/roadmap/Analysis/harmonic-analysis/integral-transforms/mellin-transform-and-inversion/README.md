@@ -29,6 +29,7 @@
 
 ## Inverse Mellin transforms of products of transforms of positive measures
 
+- [Of Real prod cpow](of-real-prod-cpow.md)
 - [Inverse Mellin transforms of products of transforms of positive measures](mellin-inv-prod-transform-inv-sub-pow.md)
 
 ## Comparison of inverse Mellin transforms for comparable measures
@@ -38,3 +39,7 @@
 ## Comparing the squares with a continuous measure
 
 - [Comparing the squares with a continuous measure](squares-measure-comparison.md)
+
+## Reduction of the product formula to one measure
+
+- [Reduction of the product formula to one measure](mellin-inv-prod-transform-eq-integral-on.md)
