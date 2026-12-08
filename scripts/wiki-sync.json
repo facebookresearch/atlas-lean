@@ -106669,6 +106669,8 @@
 "MathlibExt.Dynamics.LaxApproximationWanted.Dynamics.LaxApproximation.cubeShift": "70af4dea9d80b7b3",
 "MathlibExt.Dynamics.LaxApproximationWanted.Dynamics.LaxApproximation.deltaDist": "4d0376701517f794",
 "MathlibExt.Dynamics.LaxApproximationWanted.Dynamics.LaxApproximation.lax_approximation": "43c48c27c6b7f44b",
+"MathlibExt.Dynamics.LogisticMapFixedPointsAndMultipliersWanted.fixedPoints_and_multipliers": "4b6158b3f78df083",
+"MathlibExt.Dynamics.LogisticMapFixedPointsAndMultipliersWanted.logisticMap": "436c2e9f0bf3739f",
 "MathlibExt.Dynamics.MandelbrotBoundaryWanted.Dynamics.MandelbrotBoundary.Mandelbrot": "92cb62677b48e2f0",
 "MathlibExt.Dynamics.MandelbrotBoundaryWanted.Dynamics.MandelbrotBoundary.Tc": "4407aed8101becfb",
 "MathlibExt.Dynamics.MandelbrotBoundaryWanted.Dynamics.MandelbrotBoundary.mandelbrot_boundary_dimh": "e9e62b69b0158566",
