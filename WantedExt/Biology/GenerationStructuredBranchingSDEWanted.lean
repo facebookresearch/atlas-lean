@@ -29,7 +29,9 @@ abbrev State (g : ℕ) := EuclideanSpace ℝ (Fin g)
 /-- A binary ancestry path, with the most recent daughter index first. -/
 abbrev Cell := List Bool
 
-/-- Independent driving randomness, before specifying its joint law. -/
+/-- Driving random variables on `Ω`, with no law imposed: an initial state `initial`, and for each
+cell `a` a path `brownian a` in `State g` indexed by time since birth, a clock `clock a` and a mark
+`mark a`. Their joint law is specified separately, in `IsBranchingSDE`. -/
 structure Drivers (g : ℕ) (Ω : Type*) where
   initial : Ω → State g
   brownian : Cell → ℝ≥0 → Ω → State g
@@ -46,8 +48,11 @@ def driverFamily {g : ℕ} {Ω : Type*} (D : Drivers g Ω)
   | .inr (a, .inr false) => fun ω => .inr (.inl (D.clock a ω))
   | .inr (a, .inr true) => fun ω => .inr (.inl (D.mark a ω))
 
-/-- Unborn cells and cells without an event have infinite birth time or lifetime.
-Paths use time elapsed since birth and continue the diffusion after its event. -/
+/-- Genealogy data on `Ω`, with no constraint imposed: for each cell `a`, a birth time `birth a` and
+a lifetime `lifetime a` in `[0, ∞]`, a path `path a` in `State g` indexed by time elapsed since
+birth, and a flag `divides a` (true for a division, false for a death). The conventions that unborn
+cells have infinite birth time, that cells without an event have infinite lifetime, and that paths
+continue the diffusion after the event are imposed, almost surely, by `IsBranchingSDE`. -/
 structure Genealogy (g : ℕ) (Ω : Type*) where
   birth : Cell → Ω → ℝ≥0∞
   lifetime : Cell → Ω → ℝ≥0∞
@@ -61,10 +66,18 @@ noncomputable def hazard {g : ℕ} {Ω : Type*} (b d : ℝ≥0 → State g → �
     b ((G.birth a ω).toNNReal + Real.toNNReal r) (G.path a ω (Real.toNNReal r)) +
       d ((G.birth a ω).toNNReal + Real.toNNReal r) (G.path a ω (Real.toNNReal r))
 
-/-- A measurable, independently driven binary branching SDE realization.
-Unit exponential clocks are run at integrated rate `b + d`; independent uniform marks
-choose division with probability `b / (b + d)`. The path equation is the additive-noise
-gradient SDE, and the ancestry recursion creates both daughters at the parent position. -/
+/-- A measurable, independently driven binary branching SDE realization with founder law `μ₀`,
+potential `Ψ`, division rate `b`, death rate `d` and noise coefficient `sqrt τ`. Under `P`, the
+initial state has law `μ₀`, each coordinate of each cell's driving path is a real Brownian motion,
+the clocks are unit exponential and the marks uniform on `[0, 1]`, all jointly independent
+(`driverFamily`), and the genealogy's fields are measurable. Almost surely: the root cell `[]` is
+born at time 0 at the initial state; each born cell's path is continuous and solves the
+additive-noise gradient SDE `X u = X 0 - ∫₀ᵘ ∇Ψ (birth + r) (X r) dr + sqrt τ • (B u - B 0)` in time
+since birth; its lifetime is the time at which its integrated rate `hazard b d` reaches its clock
+(infinite if it never does); at a finite event it divides if `mark * (b + d) < b` at the event time
+and position, which chooses division with probability `b / (b + d)`, and otherwise dies; both
+daughters of a dividing cell are born at its event time at its event position, and the daughters of
+other cells are never born (infinite birth time). -/
 def IsBranchingSDE {g : ℕ} {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (μ₀ : Measure (State g)) (Ψ b d : ℝ≥0 → State g → ℝ) (τ : ℝ)
     (D : Drivers g Ω) (G : Genealogy g Ω) : Prop :=
@@ -135,12 +148,16 @@ noncomputable def totalIntensity {g : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (G : Genealogy g Ω) (t : ℝ≥0) : Measure (State g) :=
   P.bind (populationMeasure G t)
 
-/-- Backward diffusion operator for noise coefficient `sqrt τ`. -/
+/-- Backward diffusion operator at time `t` for drift `-∇Ψ t` and noise coefficient `sqrt τ`:
+`θ ↦ -⟪∇Ψ t, ∇θ⟫ + (τ / 2) Δθ`, with Mathlib's `gradient` and `Laplacian.laplacian`. -/
 noncomputable def diffusionOperator {g : ℕ} (Ψ : ℝ≥0 → State g → ℝ) (τ : ℝ)
     (t : ℝ≥0) (θ : State g → ℝ) (x : State g) : ℝ :=
   -inner ℝ (gradient (Ψ t) x) (gradient θ x) + τ / 2 * Laplacian.laplacian θ x
 
-/-- Weak right-hand side for one generation, including its predecessor as an integer. -/
+/-- Weak right-hand side of the generation-`m` equation at time `t` for a test `θ`:
+`∫ (L θ - (b t + d t) θ) dρ(m) + ∫ 2 (b t) θ dρ(m - 1)`, where `ρ = intensity P G t`,
+`L = diffusionOperator Ψ τ t`, and the predecessor `m - 1` is taken as an integer, so that
+`ρ(-1) = 0`. -/
 noncomputable def generationRHS {g : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (G : Genealogy g Ω) (Ψ b d : ℝ≥0 → State g → ℝ) (τ : ℝ)
     (m : ℕ) (θ : State g → ℝ) (t : ℝ≥0) : ℝ :=
@@ -148,21 +165,25 @@ noncomputable def generationRHS {g : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     ∂intensity P G t (m : ℤ)) +
   ∫ x, 2 * b t x * θ x ∂intensity P G t ((m : ℤ) - 1)
 
-/-- Weak right-hand side for the total intensity. -/
+/-- Weak right-hand side of the total-intensity equation at time `t` for a test `θ`:
+`∫ (L θ + (b t - d t) θ) d(totalIntensity P G t)`, where `L = diffusionOperator Ψ τ t`. -/
 noncomputable def totalRHS {g : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (G : Genealogy g Ω) (Ψ b d : ℝ≥0 → State g → ℝ) (τ : ℝ)
     (θ : State g → ℝ) (t : ℝ≥0) : ℝ :=
   ∫ x, diffusionOperator Ψ τ t θ x + (b t x - d t x) * θ x
     ∂totalIntensity P G t
 
-/-- **Generation-structured master equation, Proposition 5.** The expected counting
-measures of an independently driven binary branching gradient SDE satisfy the weak
-generation equations, with zero negative generation and founder law in generation zero.
-Their sum satisfies the total-intensity equation with reaction coefficient `b - d`.
-The weak equations are stated in time-integrated form for compactly supported `C²` tests;
-intensity pairings hold for every bounded measurable test. Measurability and the existence
-of the pathwise drift integrals are explicit in the stochastic realization, without assuming
-smooth densities or normalizing the intensities.
+/-- **Generation-structured master equation, Proposition 5.** Let `P` and the founder law `μ₀` be
+probability measures, `τ ≥ 0`, each `Ψ t` differentiable with `(t, x) ↦ ∇Ψ t x` measurable and
+`∇Ψ t` Lipschitz with one constant for all `t`, and the rates `b`, `d` measurable and nonnegative
+with `b + d` bounded above. For an independently driven binary branching gradient SDE realization
+(`IsBranchingSDE`), the expected counting measures of the generations are finite and satisfy the
+weak generation equations, with zero negative generation and founder law in generation zero. Their
+sum, the total intensity, is finite and satisfies the total-intensity equation with reaction
+coefficient `b - d`. The weak equations are stated in time-integrated form for compactly supported
+`C²` tests; intensity pairings hold for every bounded measurable test. Measurability and the
+existence of the pathwise drift integrals are explicit in the stochastic realization, without
+assuming smooth densities or normalizing the intensities.
 
 E. Ventre, A. Forrow, N. Gadhiwala, P. Chakraborty, O. Angel and G. Schiebinger,
 "Trajectory inference for a branching SDE model of cell differentiation via lineage tracing",
