@@ -1140,7 +1140,6 @@
   }
  },
  "placements": {
-  "WantedExt/Biology/ConductanceBasedSynapseWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCutConditional": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
@@ -25606,6 +25605,7 @@
   "WantedExt/Biology/ComputationalBiology/ContextPairHMMConsistencyWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Pair hidden Markov models"},
   "WantedExt/Biology/ConcordanceWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks"},
   "WantedExt/Biology/ConditionalAssociationWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
+  "WantedExt/Biology/ConductanceBasedSynapseWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "WantedExt/Biology/ConflictFreeRowSplitsWanted": {"to": "Biology/cancer-genomics", "title": "Minimum uncovering branching"},
   "WantedExt/Biology/ConjugatePoissonGammaWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/ConnectomeLaplacianWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
