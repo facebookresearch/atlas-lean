@@ -26,14 +26,6 @@ $$
 
 with $N \ge 1$, $\alpha_j, \theta_j \in \mathbb{R}$, and $y_j \in \mathbb{R}^n$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. Cybenko, *Approximation by superpositions of a sigmoidal function*, Mathematics of Control, Signals, and Systems 2(4) (1989), 303–314, Section 2 (definitions of sigmoidal and discriminatory functions). <https://doi.org/10.1007/BF02551274>
