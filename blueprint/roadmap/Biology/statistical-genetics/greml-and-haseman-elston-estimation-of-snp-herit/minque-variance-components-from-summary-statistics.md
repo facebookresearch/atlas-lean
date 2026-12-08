@@ -20,11 +20,9 @@ $$q_i=y^{\top}A_iy=\frac{n\,s_y^2}{p_i}\sum_{l\in\mathcal C_i}w_l\big(\hat z_l^2
 
 Thus $q$ needs only the marginal $z$-scores and $s_y^2$, while $S_{ij}=\operatorname{tr}(A_iK_j)$ depends only on the genotypes, through average relatedness (equivalently average weighted SNP correlation), which can be estimated from a random subset of individuals or a reference panel. The MQS framework of Zhou (2017) uses moment equations of this weighted-SNP form: equal weights reproduce Haseman–Elston cross-product regression, and weights built from LD scores and prior variance components give, for $k=1$, LD score regression with the intercept fixed at one.
 
-## Proof sketch
+## Expansion
 
-For $y$ with mean zero and covariance $\Sigma=\sum_j\sigma_j^2K_j+\sigma_{k+1}^2M$, $\mathbb E[y^{\top}Ay]=\operatorname{tr}(A\Sigma)$, and the condition $\operatorname{tr}(A_iM)=0$ removes the residual variance from the equations. For the weighted forms, $y^{\top}x_lx_l^{\top}y=(x_l^{\top}y)^2=n\,s_y^2\hat z_l^2$ and $y^{\top}My=(n-1)s_y^2$, which give the displayed $q_i$. In the counterexample $u^{\top}y=1$ and $\|y\|^2=2$ for both phenotypes, $\operatorname{tr}(AM)=\operatorname{tr}(A)=0$, and $\operatorname{tr}(AK)=1\ne0$ for $K=uu^{\top}$. Solving the $k$ linear equations obtained by equating observed and expected quadratic forms is Rao's MINQUE idea; the choice of $A_i$ affects efficiency, not unbiasedness. Because $S$ averages over all SNP pairs and $q$ only over SNPs, subsampling for $S$ costs little accuracy, which makes the estimator orders of magnitude faster than REML and usable when only summary statistics are shared. Unlike REML it does not rely on normal residuals for unbiasedness.
-
-## Depends on
+Statement prerequisites:
 
 - [GREML covariance matrix $\sigma_g^2 K + \sigma_e^2 I$](greml-cov.md)
 - [Random-effects model of LD-score regression](../ld-score-regression-and-summary-statistics/ld-score-regression/model.md)
