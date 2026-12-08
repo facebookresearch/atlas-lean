@@ -12,19 +12,15 @@ The flux $v$ is **loopless** when it admits no sign-compatible internal cycle. E
 
 The balance $Sk=0$ is over all species, including species exchanged with the environment: a cycle of internal reactions that converts an exchanged species (for instance ATP to ADP) is not an internal cycle, and an exchange-driven cycle can therefore be feasible.
 
-## Depends on
-
-- [Thermodynamically feasible flux for given chemical potentials](thermodynamically-feasible-flux.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 With $\Omega_{mr}=-\operatorname{sign}(v_r)S_{mr}$ on the active internal reactions, De Martino et al. describe cycles as nonzero solutions $\kappa\ge0$ of $\Omega\kappa=0$; the correspondence is $k_r=\operatorname{sign}(v_r)\kappa_r$, stated in their Section 2.2.4 as $n_r=\operatorname{sign}(v_r)k_r$. Dependence on signs only: the three conditions mention $v$ only through which $v_r$ vanish and their signs.
 
 In the two-metabolite network of De Martino et al. (internal $A\to B$ and $B\to A$, an intake of $A$ and an outtake of $B$), $k=(1,1,0,0)$ is a sign-compatible internal cycle of $v$ exactly when the two internal fluxes are both positive; with opposite signs neither $k$ nor $-k$ qualifies.
+
+Statement prerequisites:
+
+- [Thermodynamically feasible flux for given chemical potentials](thermodynamically-feasible-flux.md)
 
 ## Sources
 
