@@ -299,8 +299,9 @@ section EqualityAtoms
 
 variable {Atom S : Type*}
 
-/-- **Example 3**: over equality atoms, guessing is strictly more expressive: the complement of
-Example 2 is recognized with guessing, but by no register automaton without guessing. -/
+/-- **Example 3**: over equality atoms (infinitely many atoms, a finite nonempty label alphabet),
+the complement of Example 2 is recognized by a register automaton with guessing but by no register
+automaton without guessing. -/
 theorem isGuessingNRARecognizable_compl_lastRepeated_and_not_isNRARecognizable [Infinite Atom]
     [Finite S] [Nonempty S] :
     IsGuessingNRARecognizable (eqStructure Atom) (lastRepeated : Language (S × Atom))ᶜ ∧
@@ -331,8 +332,8 @@ theorem not_forall_guessing_and_coGuessing_imp_dra [Infinite Atom] [Finite S] [N
       not_isDRARecognizable_of_guessing_and_coGuessing (Atom := Atom) (S := S)
     exact h₃ (h _ h₁.toGuessingNRA h₂.toGuessingNRA)
 
-/-- The reversal of Example 3 is the complement of Example 1, so it is recognized
-deterministically without guessing, and in particular with guessing. -/
+/-- The reversal of Example 3 is recognized by a register automaton with guessing, over every
+relational structure (finite label alphabet). -/
 theorem isGuessingNRARecognizable_reverse_compl_lastRepeated {Sig : ℕ → Type*}
     {M : RelStructure Sig Atom} [Finite S] :
     IsGuessingNRARecognizable M (lastRepeated : Language (S × Atom))ᶜ.reverse :=

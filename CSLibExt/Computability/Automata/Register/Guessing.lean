@@ -201,7 +201,7 @@ structure GuessingRule (Q S : Type*) (Sig : ℕ → Type*) (r : ℕ) where
   /-- Target control state. -/
   dst : Q
 
-/-- A nondeterministic register automaton with guessing over relational structure `M`, finite label
+/-- A nondeterministic register automaton with guessing over relational structure `M`, label
 alphabet `S`, control states `Q`, and `r` registers. -/
 structure GuessingAutomaton {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom)
     (S Q : Type*) (r : ℕ) where
@@ -252,7 +252,7 @@ theorem guessVal_smul (π : RelAut M) (a : Fin r → Option Atom) (y : Atom) :
     change Option.map (π • ·) (a j) = Option.map (π • ·) (QFFormula.guessVal a y j.castSucc)
     simp
 
-/-- Steps with guessing are equivariant: apply `π` also to the guessed atom. -/
+/-- Steps with guessing are equivariant. -/
 theorem step_aut (A : GuessingAutomaton M S Q r) (π : RelAut M) {c c' : Config Q Atom r}
     {p : S × Atom} (h : A.Step c p c') : A.Step (π • c) (actLetter π p) (π • c') := by
   obtain ⟨t, ht, hsrc, hlab, hdst, y, hguard, hregs⟩ := h
