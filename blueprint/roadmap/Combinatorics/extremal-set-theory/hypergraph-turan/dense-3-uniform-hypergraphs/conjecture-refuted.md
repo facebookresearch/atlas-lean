@@ -1,4 +1,4 @@
-# Refutation of Erdős Problem 794
+# Negation of Erdős Problem 794, as a statement
 
 It is not true that for every natural number $n$ and every
 family $H$ of $3$-element subsets of $\{0, 1, \dots, 3n - 1\}$ with at least $n^3 + 1$ members,

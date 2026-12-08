@@ -32,7 +32,7 @@ typed processes. [Type systems and lambda calculi](type-systems-and-lambda-calcu
 [Hindley–Milner type inference](type-systems-and-lambda-calculi/hindley-milner-type-inference/README.md), where
 Algorithm W is sound and complete and finds principal types, relational parametricity for
 [System F](type-systems-and-lambda-calculi/system-f/README.md) and
-[System Fω](type-systems-and-lambda-calculi/system-f-2/README.md), and strong normalization of the
+[System Fω](type-systems-and-lambda-calculi/system-f-omega/README.md), and strong normalization of the
 [calculus of constructions](type-systems-and-lambda-calculi/calculus-of-constructions/README.md).
 [Programming-language semantics](programming-language-semantics/README.md) gives the IMP language operational and
 denotational semantics and a correct compiler to a stack machine.
