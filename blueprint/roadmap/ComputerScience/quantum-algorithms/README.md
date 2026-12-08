@@ -21,7 +21,6 @@ Algorithms for quantum computers and their analysis: Fourier sampling with the D
 - [Sampled Energy](sampled-energy.md)
 - [Batch Mass](batch-mass.md)
 - [Experiment](experiment.md)
-- [Best](best.md)
 - [Sector Energies](sector-energies.md)
 - [Variational quantum eigensolver](variational-quantum-eigensolver.md)
 - [Simon's algorithm](simon-s-algorithm.md)

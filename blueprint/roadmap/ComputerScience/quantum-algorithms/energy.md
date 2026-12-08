@@ -1,3 +1,3 @@
 # Energy
 
-Exact energy, defined by the observable expectation postulate.
+At `θ` the exact energy is `Re⟨ψ, Hψ⟩`, where `ψ = U(θ)ψ₀`.

@@ -8,9 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import PhyslibExt.Quantum.FiniteState
-public import MathlibExt.Quantum.PauliExpansion
-public import Mathlib.Data.List.OfFn
+public import PhyslibExt.Quantum.VariationalQuantumEigensolverDefs
+public import Mathlib.Data.List.MinMax
 
 @[expose] public section
 
@@ -18,99 +17,26 @@ namespace Quantum.VariationalQuantumEigensolver
 
 open Matrix Quantum.FiniteState
 
-/-- A Pauli Hamiltonian, a normalized reference and a circuit denotation on `q` qubits.
-The coordinate equivalence identifies bitstrings with `Fin (2 ^ q)`. The measurement bases
-are orthonormal eigenbases of the Pauli terms, with their actual eigenvalues. -/
-structure Model (q m L : ℕ) where
-  coordinates : (Fin q → ZMod 2) ≃ Fin (2 ^ q)
-  pauli : Fin L → Matrix (Fin (2 ^ q)) (Fin (2 ^ q)) ℂ
-  pauliStrings : ∀ l, ∃ a b : Fin q → ZMod 2,
-    pauli l = Matrix.reindex coordinates coordinates
-      (MathlibExt.Quantum.PauliExpansion.hermPauli a b)
-  weights : Fin L → ℝ
-  hamiltonian : Matrix (Fin (2 ^ q)) (Fin (2 ^ q)) ℂ
-  expansion : hamiltonian = ∑ l, (weights l : ℂ) • pauli l
-  hermitian : hamiltonian.IsHermitian
-  reference : EuclideanSpace ℂ (Fin (2 ^ q))
-  normalized : IsNormalized reference
-  circuit : (Fin m → ℝ) → Matrix.unitaryGroup (Fin (2 ^ q)) ℂ
-  basis : Fin L → OrthonormalBasis (Fin (2 ^ q)) ℂ (EuclideanSpace ℂ (Fin (2 ^ q)))
-  outcomes : Fin L → Fin (2 ^ q) → ℝ
-  eigenbasis : ∀ l i, WithLp.toLp 2 (pauli l *ᵥ (basis l i).ofLp) =
-    (outcomes l i : ℂ) • basis l i
+/-- **Finite-sample and sector guarantees for VQE.** For a real-weighted Pauli Hamiltonian, VQE
+prepares parametrized circuit states, measures each term in an eigenbasis on independent copies,
+combines the sample means and updates the parameters with a classical optimizer. After any
+positive finite number of batches it returns the best sampled estimate and its parameters. The
+exact energy equals the conjugated expectation and the weighted sum of Pauli expectations, and
+is bounded below by the full Hamiltonian's smallest eigenvalue. Selecting the best observation
+does not give an upper bound, as witnessed by a positive-probability experiment below the
+smallest eigenvalue.
 
-/-- The state prepared by the circuit. -/
-def prepared {q m L : ℕ} (M : Model q m L) (θ : Fin m → ℝ) :
-    EuclideanSpace ℂ (Fin (2 ^ q)) :=
-  WithLp.toLp 2 ((M.circuit θ : Matrix _ _ ℂ) *ᵥ M.reference.ofLp)
-
-/-- Exact energy, defined by the observable expectation postulate. -/
-noncomputable def energy {q m L : ℕ} (M : Model q m L) (θ : Fin m → ℝ) : ℝ :=
-  expectationValue M.hamiltonian (prepared M θ)
-
-/-- Individual eigenbasis outcomes, with a separate number of copies for each Pauli term. -/
-abbrev Samples (q L : ℕ) (shots : Fin L → ℕ) :=
-  (l : Fin L) → Fin (shots l) → Fin (2 ^ q)
-
-/-- The sample mean of the measured eigenvalues of one Pauli term. -/
-noncomputable def pauliEstimate {q m L : ℕ} (M : Model q m L) (shots : Fin L → ℕ)
-    (x : Samples q L shots) (l : Fin L) : ℝ :=
-  (∑ j, M.outcomes l (x l j)) / shots l
-
-/-- Hamiltonian averaging combines the Pauli sample means using the Hamiltonian's coefficients. -/
-noncomputable def sampledEnergy {q m L : ℕ} (M : Model q m L) (shots : Fin L → ℕ)
-    (x : Samples q L shots) : ℝ :=
-  ∑ l, M.weights l * pauliEstimate M shots x l
-
-/-- Joint probability of one measurement batch on independent prepared copies.
-Independence is conditional on the current circuit parameters. -/
-noncomputable def batchMass {q m L : ℕ} (M : Model q m L) (shots : Fin L → ℕ)
-    (θ : Fin m → ℝ) (x : Samples q L shots) : ℝ :=
-  ∏ l, ∏ j, bornProb (M.basis l) (prepared M θ) (x l j)
-
-/-- A finite VQE experiment. The accumulator stores the observed parameter/energy history and
-its path probability. The classical optimizer reads the entire preceding history; a fresh
-independent batch is measured after each update. -/
-noncomputable def experiment {q m L : ℕ} (M : Model q m L) (shots : Fin L → ℕ)
-    (θ₀ : Fin m → ℝ) (update : List ((Fin m → ℝ) × ℝ) → (Fin m → ℝ))
-    (xs : List (Samples q L shots)) : List ((Fin m → ℝ) × ℝ) × ℝ :=
-  xs.foldl (fun acc x =>
-    let θ := if acc.1.isEmpty then θ₀ else update acc.1
-    (acc.1 ++ [(θ, sampledEnergy M shots x)], acc.2 * batchMass M shots θ x)) ([], 1)
-
-/-- Return the observed estimate of least energy together with its parameters, retaining the
-first observation in a tie. An empty history has no result. -/
-noncomputable def best {m : ℕ} (history : List ((Fin m → ℝ) × ℝ)) :
-    Option ((Fin m → ℝ) × ℝ) :=
-  match history with
-  | [] => none
-  | r :: rs => some (rs.foldl (fun a b => if b.2 < a.2 then b else a) r)
-
-/-- Exact energies of normalized states in a sector. In particular, an electron-number sector
-is `Module.End.eigenspace (Matrix.toEuclideanLin number) (N : ℂ)`. -/
-noncomputable def sectorEnergies {q m L : ℕ} (M : Model q m L)
-    (S : Submodule ℂ (EuclideanSpace ℂ (Fin (2 ^ q)))) : Set ℝ :=
-  expectationValue M.hamiltonian '' {ψ | ψ ∈ S ∧ IsNormalized ψ}
-
-/-- **Variational quantum eigensolver.** For a real-weighted Pauli Hamiltonian, VQE prepares
-parametrized circuit states, measures each term in an eigenbasis on independent copies, combines
-the sample means and updates the parameters with a classical optimizer. After any positive
-finite number of batches it returns the best sampled estimate and its parameters. The exact
-energy equals the conjugated expectation and the weighted sum of Pauli expectations, and is
-bounded below by the full Hamiltonian's smallest eigenvalue. Selecting the best observation does
-not give an upper bound, as witnessed by a positive-probability experiment below the smallest
-eigenvalue.
-
-For any nonempty invariant sector, its minimum energy bounds the energy of every prepared state when
-all prepared states lie in the sector. An electron-number reference and an ansatz commuting with the
-number observable suffice. Expressing the restricted Hamiltonian in orthonormal sector coordinates
-gives that same minimum. Without sector confinement the full-matrix bound applies, and its minimum
-can occur outside the chosen sector.
+For any invariant sector containing a unit vector, its minimum energy bounds the energy of every
+prepared state when all prepared states lie in the sector. An electron-number reference and an
+ansatz commuting with the number observable suffice. Expressing the restricted Hamiltonian in
+orthonormal sector coordinates gives that same minimum. Without sector confinement the full-matrix
+bound applies, and its minimum can occur outside the chosen sector.
 
 Positive shot counts and a positive stopping count express actual finite sampling and a nonempty set
 of observations, not optimizer convergence. `circuit` is the unitary denotation of the parametrized
 circuit; no specific gate set or optimization routine is prescribed. Hermiticity is a certificate
-for the real-weighted Pauli expansion.
+for the real-weighted Pauli expansion. Returning the first minimum of the history on ties is a
+convention of this model.
 
 Sources: A. Peruzzo et al., *A variational eigenvalue solver on a photonic quantum processor*,
 Nature Communications 5 (2014), 4213, main text and Fig. 1, https://doi.org/10.1038/ncomms5213;
@@ -130,7 +56,7 @@ theorem_wanted variationalQuantumEigensolver {q m L : ℕ} (M : Model q m L)
     (∀ x : Fin steps → Samples q L shots,
         let trial := experiment M shots θ₀ update (List.ofFn x)
         trial.1.length = steps ∧
-        ∃ r, best trial.1 = some r ∧ r ∈ trial.1 ∧ ∀ s ∈ trial.1, r.2 ≤ s.2) ∧
+        ∃ r, List.argmin Prod.snd trial.1 = some r ∧ r ∈ trial.1 ∧ ∀ s ∈ trial.1, r.2 ≤ s.2) ∧
     (∀ S : Submodule ℂ (EuclideanSpace ℂ (Fin (2 ^ q))),
       (∀ ψ ∈ S, WithLp.toLp 2 (M.hamiltonian *ᵥ ψ.ofLp) ∈ S) →
       (∃ ψ ∈ S, IsNormalized ψ) →
@@ -153,7 +79,7 @@ theorem_wanted variationalQuantumEigensolver {q m L : ℕ} (M : Model q m L)
       ∃ (θ₀' : Fin m' → ℝ) (update' : List ((Fin m' → ℝ) × ℝ) → (Fin m' → ℝ))
           (steps' : ℕ) (x : Fin steps' → Samples q' L' shots'),
         0 < steps' ∧ 0 < (experiment M' shots' θ₀' update' (List.ofFn x)).2 ∧
-        ∃ r, best (experiment M' shots' θ₀' update' (List.ofFn x)).1 = some r ∧
+        ∃ r, List.argmin Prod.snd (experiment M' shots' θ₀' update' (List.ofFn x)).1 = some r ∧
           r.2 < Finset.univ.inf' Finset.univ_nonempty M'.hermitian.eigenvalues) ∧
     (∃ (q' m' L' : ℕ) (M' : Model q' m' L')
         (number : Matrix (Fin (2 ^ q')) (Fin (2 ^ q')) ℂ) (N : ℕ),
