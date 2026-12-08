@@ -27,7 +27,7 @@ namespace MathlibExt.Analysis.ConnectedLemniscateRadiusTwoErdosProblem1046Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1046, https://www.erdosproblems.com/1046 (status
 field DISPROVED, contradicted by the page text). UnsolvedMath record UM-30007145 (`EP-1046`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The disc is open; since `E` is open and bounded this is the same as a closed disc. The site's status
 field, and the UnsolvedMath record copied from it, say disproved, but the page text says "The answer
