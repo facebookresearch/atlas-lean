@@ -736,9 +736,10 @@ private theorem mem_gClosure_wreath :
   exact (comm_prod_eq_one_iff).mpr hcomm
 
 /--
-**Groups with the same quasi-identities need not be geometrically equivalent.** The statement
-of Kourovka Problem 14.71 is false: there are groups $G$ and $H$ such that every quasi-identity
-holds in $G$ if and only if it holds in $H$, but $G$ and $H$ are not geometrically equivalent.
+**Negation of Kourovka 14.71 on quasi-identities and geometric equivalence, as a statement.** The
+statement of Kourovka Problem 14.71 is false: there are groups $G$ and $H$ such that every
+quasi-identity holds in $G$ if and only if it holds in $H$, but $G$ and $H$ are not geometrically
+equivalent.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group
 Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,

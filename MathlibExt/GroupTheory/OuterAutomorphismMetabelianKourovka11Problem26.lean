@@ -815,9 +815,9 @@ private theorem ringProj_ker (d : Rˣ) (hd : (d : R) = 2)
 end Affine
 
 /--
-**Every group is the outer automorphism group of a centreless metabelian group.** For every group
-$G$ there is a metabelian group $M$ (one whose second derived subgroup $M''$ is trivial) with
-trivial centre such that the outer automorphism group
+**Negation of Kourovka 11.26 on automorphisms of centreless metabelian groups, as a statement.** For
+every group $G$ there is a metabelian group $M$ (one whose second derived subgroup $M''$ is trivial)
+with trivial centre such that the outer automorphism group
 $\operatorname{Out}(M) = \operatorname{Aut}(M)/\operatorname{Inn}(M)$ is isomorphic to $G$. This
 answers Kourovka Problem 11.26 (Göbel) in the negative (Göbel and Paras).
 
