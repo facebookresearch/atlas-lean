@@ -15,8 +15,11 @@ $K_{\mathrm{IC}} = M_{\mathrm{IC}}/V_{\mathrm{IC}}$.
   $\Phi_{dt}^{eq}, \Phi_{cd}^{eq} \ge 0$; $A_{cd}$ and $A_{\mathrm{in}}$ are real; the reference intake
   $\Phi_{\mathrm{in}}^{ss} \ge 0$ and, in the cross-talk variants, the baseline $K_{\mathrm{IC}}^{\mathrm{base}}$ are given
   constants.
-- The state is restricted to $K_{\mathrm{int}} \ge 0$ and $N_{al} \ge 0$, so that the uptake term and the power laws below
-  are defined. No invariance of this state domain is asserted.
+- The vector field and its flows are defined for every state: for $N_{al} < 0$ the powers $C_{al}^{B_{dt}}$ and
+  $C_{al}^{B_{cdS}}$ take the values of the real power function `Real.rpow`, and the uptake term's division by
+  $K_m + K_{\mathrm{int}}$ gives $0$ when that sum is $0$. A solution is a continuous trajectory that stays in
+  $K_{\mathrm{int}} \ge 0$ and $N_{al} \ge 0$ for $t \ge 0$ and satisfies the balances below at every $t > 0$ where both inputs
+  are continuous. No invariance of this state domain is asserted.
 
 **Internal balance.**
 
@@ -57,12 +60,6 @@ $M_{\mathrm{gut}}^{ss} = 0.9\,\Phi_{\mathrm{in}}^{ss}/k_{\mathrm{gut}}$.
 $\omega = \max\bigl(0,\ m(K_{\mathrm{IC}} - K_{\mathrm{IC}}^{\mathrm{base}}) + 1\bigr)$, one of the following replaces the
 corresponding law above: $\Phi_{dt} = \Phi_{dt}^{eq}\gamma_{al}\gamma_{\mathrm{in}}\,\omega$ with $m = 0.1$;
 $\Phi_{cd} = \Phi_{cd}^{eq}\lambda_{al}\,\omega$ with $m = 0.1$; or $\Phi_{cdR} = A_{cd}\Phi_{dtK}\,\omega$ with $m = -0.1$.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Michaelis–Menten rate law](../../../systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md), for the pump uptake
 
 ## Context
 

@@ -1,3 +1,4 @@
-# State
+# State of the potassium model
 
-Four potassium amounts and normalized aldosterone; insulin is a prescribed input.
+The potassium amounts `mGut`, `mPl`, `mInt`, `mIC` in the
+gut, plasma, interstitial and intracellular fluid, and the normalized aldosterone level `nAl`.
