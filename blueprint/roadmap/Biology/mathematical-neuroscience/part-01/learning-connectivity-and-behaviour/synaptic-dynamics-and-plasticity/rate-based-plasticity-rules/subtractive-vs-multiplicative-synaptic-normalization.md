@@ -15,11 +15,13 @@ Under symmetric $n$-input Hebbian learning with positive cross-input correlation
 
 **Derivation.** For multiplicative normalization, $Q$ has simple top eigenvalue $a + n b > a$ with unit eigenvector $n^{-1/2}\mathbf{1}$, so Oja convergence forces $w(t) \to n^{-1/2}\mathbf{1}$. For subtractive normalization, projecting $Q w$ onto $\mathbf{1}^\perp$ annihilates the $b\mathbf{1}\mathbf{1}^\top w$ component completely, leaving $\tau_w \dot{w}_\perp = a w_\perp$ with $a > 0$; thus any initial asymmetry amplifies exponentially, producing winner-take-all or ocular-dominance segregation under box constraints.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Oja Field](../../../../convergence-of-oja-s-principal-component-rule/oja-field.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Oja Field](../../../../convergence-of-oja-s-principal-component-rule/oja-field.md)
 - [Convergence of the averaged Oja rule](../../../../convergence-of-oja-s-principal-component-rule/tendsto-oja.md)
