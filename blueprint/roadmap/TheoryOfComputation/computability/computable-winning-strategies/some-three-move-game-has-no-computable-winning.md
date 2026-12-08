@@ -8,13 +8,9 @@ There is a game in which two players alternately choose three natural numbers, w
 
 A computable winning condition does not make winning effective.
 
-## Expansion
+## Remarks
 
 See also: [Exactly one wins](../../../GameTheory/combinatorial-games/computability-of-winning-strategies/exactly-one-wins.md) and [Deciding the winner of a finite game with a computable winning function is undecidable](../../../GameTheory/combinatorial-games/computability-of-winning-strategies/deciding-the-winner-of-a-finite-game-is-undecidable.md).
-
-Proof prerequisites:
-
-- [Post's theorem: simple sets exist](../halting-problem-and-rice-s-theorem/post-s-theorem-simple-sets-exist.md)
 
 ## Sources
 
