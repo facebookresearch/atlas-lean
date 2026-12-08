@@ -10,14 +10,18 @@ module
 
 public import Domains.Biology.PopulationGenetics.Diffusion.KimuraFixationProcess
 public import Mathlib.Probability.ConditionalProbability
+public import Mathlib.Probability.Process.HittingTime
 import Domains.Biology.PopulationGenetics.Diffusion.NeutralMartingaleProblem.Fixation
 import MathlibExt.Probability.Process.ContinuousOptionalStopping
-import MathlibExt.Probability.Process.HittingTimeClosed
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Topology.MetricSpace.Thickening
+import Mathlib.Topology.Order.Compact
+import Mathlib.Topology.Order.Monotone
+import Mathlib.Topology.Separation.Basic
 
 /-!
 # Mean first-arrival time of a neutral allele
@@ -36,10 +40,10 @@ units of `2N` generations) under a probability measure `P`, with `X 0 = p` almos
 
 ## Method
 
-Let `T = T_x ∧ T_0`. It is a stopping time, the first visit of the continuous adapted path to the
-closed set `{0, x}` (`MathlibExt.Probability.HittingTimeClosed`), and it is finite almost surely
-because the path is absorbed at `0` or `1` (`ae_exists_absorbed`). Before `T` the path stays in
-`(0, x)`, and at `T` it is at `x` exactly on the event `T_x < T_0`.
+Let `T = T_x ∧ T_0`. It is a stopping time, as the first visit of the continuous adapted path to
+the closed set `{0, x}` (proved here for closed sets, in continuous time), and it is finite almost
+surely because the path is absorbed at `0` or `1` (`ae_exists_absorbed`). Before `T` the path
+stays in `(0, x)`, and at `T` it is at `x` exactly on the event `T_x < T_0`.
 
 * The frequency `X` is a martingale with continuous paths. Optional stopping at the bounded times
   `T ∧ n` and `s` (`stoppedValue_ae_eq_condExp_of_le_of_continuous`), integrated over an event of
@@ -198,6 +202,116 @@ private theorem tendsto_meanFirstArrival (x : ℝ) :
   convert this using 2
   ring
 
+/-! ### First hitting times of closed sets -/
+
+-- The general criterion is the planned page af_22a6c0e721abd4fd2b8a424a, "Hitting times of closed
+-- sets by continuous adapted processes are stopping times", whose proof the open draft #19893
+-- expands; these private lemmas can be replaced by a Lean statement of it once one exists.
+
+section HittingClosed
+
+open Metric
+
+variable {Ω ι E : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrder ι]
+  [TopologicalSpace ι] [OrderTopology ι] [PseudoEMetricSpace E] {u : ι → Ω → E} {C : Set E}
+  {n : ι} {ω : Ω}
+
+-- A finite hitting time of a closed set by a continuous path is attained.
+private theorem hittingAfter_mem_of_isClosed (hu : Continuous fun i => u i ω) (hC : IsClosed C)
+    (h : hittingAfter u C n ω ≠ ⊤) : u (hittingAfter u C n ω).untopA ω ∈ C := by
+  classical
+  have hex : ∃ j, n ≤ j ∧ u j ω ∈ C := by
+    by_contra hno
+    push Not at hno
+    exact h (hittingAfter_eq_top_iff.2 hno)
+  have hS : IsClosed {i | n ≤ i ∧ u i ω ∈ C} := isClosed_Ici.inter (hC.preimage hu)
+  have hmem := hS.csInf_mem hex ⟨n, fun _ hj => hj.1⟩
+  rw [hittingAfter, ite_eq_left hex]
+  simpa only [WithTop.untopA, WithTop.untopD_coe] using hmem.2
+
+-- The hitting time of a closed set by a continuous path is at most `t` exactly when the path is
+-- in the set at some time of `[n, t]`.
+private theorem hittingAfter_le_iff_of_isClosed (hu : Continuous fun i => u i ω) (hC : IsClosed C)
+    {t : ι} : hittingAfter u C n ω ≤ t ↔ ∃ j ∈ Icc n t, u j ω ∈ C := by
+  constructor
+  · intro h
+    have htop : hittingAfter u C n ω ≠ ⊤ := fun h' => by simp [h'] at h
+    have hle := le_hittingAfter (u := u) (s := C) (n := n) ω
+    refine ⟨(hittingAfter u C n ω).untopA, ?_, hittingAfter_mem_of_isClosed hu hC htop⟩
+    lift hittingAfter u C n ω to ι using htop with i' hi'
+    simp only [WithTop.untopA, WithTop.untopD_coe]
+    exact ⟨mod_cast hle, mod_cast h⟩
+  · rintro ⟨j, hj, hjC⟩
+    exact (hittingAfter_le_of_mem hj.1 hjC).trans (mod_cast hj.2)
+
+-- The first visit of a continuous adapted process to a closed set is a stopping time, for every
+-- filtration. For `n ≤ t`, the path is in `C` during `[n, t]` exactly when, for every `k`, it is
+-- within `1 / (k + 1)` of `C` at `t` or at a point in `[n, t]` of a countable dense set: one
+-- direction uses the continuity of the path at a visiting time, the other the minimum of
+-- `i ↦ infEDist (u i) C` on the compact interval `[n, t]`.
+private theorem isStoppingTime_hittingAfter_of_isClosed [DenselyOrdered ι]
+    [TopologicalSpace.SeparableSpace ι] [MeasurableSpace E] [OpensMeasurableSpace E]
+    {ℱ : Filtration ι m} (hu : Adapted ℱ u) (hcont : ∀ ω, Continuous fun i => u i ω)
+    (hC : IsClosed C) (n : ι) : IsStoppingTime ℱ (hittingAfter u C n) := by
+  intro t
+  by_cases hnt : n ≤ t
+  swap
+  · have hempty : {ω | hittingAfter u C n ω ≤ t} = ∅ := by
+      ext ω
+      simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
+      intro h
+      exact hnt (mod_cast (le_hittingAfter (u := u) (s := C) (n := n) ω).trans h)
+    rw [hempty]
+    exact @MeasurableSet.empty _ (ℱ t)
+  obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense ι
+  set D' : Set ι := insert t (D ∩ Icc n t) with hD'
+  have hD'c : D'.Countable := (hDc.mono inter_subset_left).insert t
+  have hD'sub : D' ⊆ Icc n t := by
+    rintro q (rfl | hq)
+    · exact ⟨hnt, le_rfl⟩
+    · exact hq.2
+  have heq : {ω | hittingAfter u C n ω ≤ t} =
+      ⋂ k : ℕ, ⋃ q ∈ D', {ω | u q ω ∈ thickening (1 / ((k : ℝ) + 1)) C} := by
+    ext ω
+    simp only [mem_ofPred_eq, mem_iInter, mem_iUnion, exists_prop]
+    rw [hittingAfter_le_iff_of_isClosed (hcont ω) hC]
+    constructor
+    · rintro ⟨j, hj, hjC⟩ k
+      have hε : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
+      have hW : IsOpen {i | u i ω ∈ thickening (1 / ((k : ℝ) + 1)) C} :=
+        isOpen_thickening.preimage (hcont ω)
+      have hjW : u j ω ∈ thickening (1 / ((k : ℝ) + 1)) C := self_subset_thickening hε C hjC
+      rcases eq_or_lt_of_le hj.2 with hjt | hjt
+      · exact ⟨t, mem_insert t _, hjt ▸ hjW⟩
+      · obtain ⟨b, hjb, hb⟩ := exists_Ico_subset_of_mem_nhds (hW.mem_nhds hjW) ⟨t, hjt⟩
+        obtain ⟨q, hqD, hq⟩ := hDd.exists_between (lt_min hjb hjt)
+        refine ⟨q, mem_insert_of_mem t ⟨hqD, hj.1.trans hq.1.le, hq.2.le.trans
+          (min_le_right _ _)⟩, hb ⟨hq.1.le, hq.2.trans_le (min_le_left _ _)⟩⟩
+    · intro h
+      have hφ : Continuous fun i => infEDist (u i ω) C := continuous_infEDist.comp (hcont ω)
+      obtain ⟨j, hj, hmin⟩ := (isCompact_Icc (a := n) (b := t)).exists_isMinOn
+        ⟨n, le_rfl, hnt⟩ hφ.continuousOn
+      refine ⟨j, hj, ?_⟩
+      have hzero : infEDist (u j ω) C = 0 := by
+        refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_) bot_le
+        obtain ⟨k, hk⟩ := exists_nat_one_div_lt (NNReal.coe_pos.2 hε)
+        obtain ⟨q, hqD, hq⟩ := h k
+        have h1 : infEDist (u j ω) C ≤ infEDist (u q ω) C := hmin (hD'sub hqD)
+        have h2 : infEDist (u q ω) C < ENNReal.ofReal (1 / ((k : ℝ) + 1)) :=
+          mem_thickening_iff_infEDist_lt.1 hq
+        have h3 : ENNReal.ofReal (1 / ((k : ℝ) + 1)) ≤ (ε : ENNReal) := by
+          rw [← ENNReal.ofReal_coe_nnreal]
+          exact ENNReal.ofReal_le_ofReal hk.le
+        rw [zero_add]
+        exact (h1.trans h2.le).trans h3
+      rw [← hC.closure_eq]
+      exact mem_closure_iff_infEDist_zero.2 hzero
+  rw [heq]
+  refine MeasurableSet.iInter fun k => MeasurableSet.biUnion hD'c fun q hq => ?_
+  exact ℱ.mono (hD'sub hq).2 _ ((hu q) isOpen_thickening.measurableSet)
+
+end HittingClosed
+
 /-! ### Paths stopped at the first visit to `0` or `x` -/
 
 section Path
@@ -223,7 +337,7 @@ private theorem mem_Ioo_of_lt (hpx : p < x) (hcont : Continuous fun t => X t ω)
 
 private theorem apply_hittingAfter (hcont : Continuous fun t => X t ω) {y : ℝ}
     (h : hittingAfter X {y} 0 ω ≠ ⊤) : X (hittingAfter X {y} 0 ω).untopA ω = y :=
-  MathlibExt.Probability.HittingTimeClosed.hittingAfter_mem_of_isClosed hcont isClosed_singleton h
+  hittingAfter_mem_of_isClosed hcont isClosed_singleton h
 
 -- At the first visit to `0` or `x`, the path is at `x` exactly on the event `T_x < T_0`.
 private theorem apply_min_hittingAfter (hcont : Continuous fun t => X t ω)
@@ -332,7 +446,7 @@ private def arrival (X : ℝ≥0 → Ω → ℝ) (x : ℝ) : Set Ω :=
 omit [IsProbabilityMeasure μ] in
 private theorem isStoppingTime_hittingAfter (hX : IsWrightFisherSolution 0 ℱ μ X) (y : ℝ) :
     IsStoppingTime ℱ (hittingAfter X {y} 0) :=
-  MathlibExt.Probability.HittingTimeClosed.isStoppingTime_hittingAfter_of_isClosed
+  isStoppingTime_hittingAfter_of_isClosed
     hX.2.2.1.adapted hX.2.1 isClosed_singleton 0
 
 omit [IsProbabilityMeasure μ] in
