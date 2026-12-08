@@ -46,11 +46,13 @@ above $\ell$, the maximal extension $F_S$ of $F$ unramified outside $S$ contains
 unity, so $\chi_\ell$ factors through $\operatorname{Gal}(F_S/F)$ and the twists $\mathbb{Z}_\ell(i)$ and
 $\mathbb{Q}_\ell/\mathbb{Z}_\ell(i)$ are modules over that group.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The ring of p-adic integers](../../p-adic-numbers/p-adic-integers.md), for $\mathbb{Z}_\ell$ and its units, the values of the cyclotomic character
 
-## Proof depends on
+Proof prerequisites:
 
 - [Cyclotomic fields are unramified at primes not dividing $m$](../cyclotomic-fields/ramification-and-inertia-in-cyclotomic-fields/is-unramified-in-of-not-dvd.md), applied to $\mathbb{Q}(\mu_{\ell^n})$, so that $F(\mu_{\ell^n}) = F \cdot \mathbb{Q}(\mu_{\ell^n})$ is unramified outside the places above $\ell$ and the archimedean places
 
