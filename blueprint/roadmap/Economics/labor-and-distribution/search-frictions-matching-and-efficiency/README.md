@@ -19,3 +19,7 @@ Who matches with whom, how large firms are, and whether the market allocation is
 - [Wage posting with portfolios of applications](wage-posting-with-portfolios-of-applications/README.md)
 - [Wages in search with multi-worker firms](wages-in-search-with-multi-worker-firms/README.md)
 - [Block recursive equilibria with search on the job](block-recursive-equilibria-with-search-on-the-job/README.md)
+- [Hire Prob](hire-prob.md)
+- [Offer Prob High](offer-prob-high.md)
+- [Marginal Match](marginal-match.md)
+- [Two Location Planning Data](two-location-planning-data.md)
