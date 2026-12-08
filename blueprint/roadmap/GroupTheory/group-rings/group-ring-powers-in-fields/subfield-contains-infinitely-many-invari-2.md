@@ -1,4 +1,4 @@
-# Subfields containing all group-ring powers have infinitely many invariants
+# Group-ring powers and invariant elements (Kourovka 11.79), as a statement
 
 Let $p$ be a
 prime, $F$ an infinite field of characteristic $p$, $G$ a finite group of ring automorphisms of
@@ -6,8 +6,7 @@ $F$, and $\xi = \sum_{g \in G} \xi_g \, g$ an element of the group ring $\mathbb
 $\xi \notin p\mathbb{Z}G$, that is, with some integer coefficient $\xi_g$ not divisible by $p$.
 For nonzero $x \in F$ put $x^\xi = \prod_{g \in G} g(x)^{\xi_g}$. If a subfield $K$ of $F$
 contains $x^\xi$ for every nonzero $x \in F$, then $K$ contains infinitely many elements $y$ with
-$g(y) = y$ for all $g \in G$. This is the positive answer to Kourovka Notebook Problem 11.79,
-given by K. N. Ponomarëv (1992).
+$g(y) = y$ for all $g \in G$.
 
 ## Sources
 
