@@ -129,48 +129,57 @@ example : IsMaxOn (bernoulliLikelihood (zeroSample z0 {0, 1}))
   ((collapsedHaplotypeMLE_spec 2 3 1 (by decide) (by decide) f0 z0).2.1
     {0, 1}).2
 
-/-- Part C: some law maximizes the collapsed likelihood. -/
-example : ∃ ĝ : PMF (Haplotype 2),
-    IsMaxOn (fun g : PMF (Haplotype 2) => ∏ i, g (z0 i)) Set.univ ĝ := by
-  obtain ⟨ĝ, hmax, -, -⟩ :=
+/-- Part C: the maximizer with its zero-masses, and the estimate with its
+zero-moments and Möbius value. -/
+example : ∃ ĝ : PMF (Haplotype 2), ∃ fhat : Haplotype 2 → ℝ,
+    IsMaxOn (fun g : PMF (Haplotype 2) => ∏ i, g (z0 i)) Set.univ ĝ ∧
+    zeroMass ĝ {0, 1} = 1 / 3 ∧
+    zeroMass ĝ {0} = 2 / 3 ∧
+    zeroMoment fhat {0} = Real.rpow (2 / 3) (1 / (2 * 1 : ℝ)) ∧
+    zeroMoment fhat {0, 1} = Real.rpow (1 / 3) (1 / (2 * 1 : ℝ)) ∧
+    fhat y01 = zeroMoment fhat {0} - zeroMoment fhat {0, 1} ∧
+    fhat y01
+      = Real.rpow (2 / 3) (1 / (2 * 1 : ℝ))
+        - Real.rpow (1 / 3) (1 / (2 * 1 : ℝ)) := by
+  obtain ⟨ĝ, hmax, hmass, fhat, hmoment, hformula⟩ :=
     (collapsedHaplotypeMLE_spec 2 3 1 (by decide) (by decide) f0 z0).2.2
-  exact ⟨ĝ, hmax⟩
-
-/-- Part C: the maximizer has zero-mass `1 / 3` on both loci. -/
-example : ∃ ĝ : PMF (Haplotype 2), zeroMass ĝ {0, 1} = 1 / 3 := by
-  obtain ⟨ĝ, -, hmass, -⟩ :=
-    (collapsedHaplotypeMLE_spec 2 3 1 (by decide) (by decide) f0 z0).2.2
-  refine ⟨ĝ, ?_⟩
-  have h := hmass {0, 1}
-  rw [count01] at h
-  rw [h]
-  norm_num
-
-/-- Part C: the estimate's zero-moment is the `K`-th root law. -/
-example : ∃ fhat : Haplotype 2 → ℝ, ∃ ĝ : PMF (Haplotype 2),
-    zeroMoment fhat {0}
-      = Real.rpow (zeroMass ĝ {0}) (1 / (2 * ((1 : ℕ) : ℝ))) := by
-  obtain ⟨ĝ, -, -, fhat, hmoment, -⟩ :=
-    (collapsedHaplotypeMLE_spec 2 3 1 (by decide) (by decide) f0 z0).2.2
-  exact ⟨fhat, ĝ, hmoment {0}⟩
-
-/-- Part C: the estimate's Möbius formula on the mixed haplotype. -/
-example : ∃ fhat : Haplotype 2 → ℝ, fhat y01
-    = Real.rpow (2 / 3) (1 / (2 * 1 : ℝ))
-      - Real.rpow (1 / 3) (1 / (2 * 1 : ℝ)) := by
-  obtain ⟨ĝ, -, -, fhat, -, hformula⟩ :=
-    (collapsedHaplotypeMLE_spec 2 3 1 (by decide) (by decide) f0 z0).2.2
-  refine ⟨fhat, ?_⟩
-  have h := hformula y01
-  rw [loci0, loci1] at h
-  have hcard1 : ({1} : Finset (Fin 2)).card = 1 := Finset.card_singleton 1
-  rw [hcard1, Finset.Icc_self, Finset.sum_singleton] at h
-  have hpc : ({1} : Finset (Fin 2)).powersetCard 1 = {{1}} := by decide
-  rw [hpc, Finset.sum_singleton] at h
-  have hunion : ({0} : Finset (Fin 2)) ∪ {1} = {0, 1} := by decide
-  rw [hunion, count0, count01] at h
-  rw [pow_one] at h
-  ring_nf at h ⊢
-  exact h
+  have hm01 : zeroMass ĝ {0, 1} = 1 / 3 := by
+    have h := hmass {0, 1}
+    rw [count01] at h
+    rw [h]
+    norm_num
+  have hm0 : zeroMass ĝ {0} = 2 / 3 := by
+    have h := hmass {0}
+    rw [count0] at h
+    rw [h]
+    norm_num
+  have hexp : (1 : ℝ) / (2 * ((1 : ℕ) : ℝ)) = 1 / (2 * 1 : ℝ) := by norm_num
+  have hmo0 : zeroMoment fhat {0} = Real.rpow (2 / 3) (1 / (2 * 1 : ℝ)) := by
+    have h := hmoment {0}
+    rw [hm0, hexp] at h
+    exact h
+  have hmo01 :
+      zeroMoment fhat {0, 1} = Real.rpow (1 / 3) (1 / (2 * 1 : ℝ)) := by
+    have h := hmoment {0, 1}
+    rw [hm01, hexp] at h
+    exact h
+  have hform : fhat y01
+      = Real.rpow (2 / 3) (1 / (2 * 1 : ℝ))
+        - Real.rpow (1 / 3) (1 / (2 * 1 : ℝ)) := by
+    have h := hformula y01
+    rw [loci0, loci1] at h
+    have hcard1 : ({1} : Finset (Fin 2)).card = 1 :=
+      Finset.card_singleton 1
+    rw [hcard1, Finset.Icc_self, Finset.sum_singleton] at h
+    have hpc : ({1} : Finset (Fin 2)).powersetCard 1 = {{1}} := by decide
+    rw [hpc, Finset.sum_singleton] at h
+    have hunion : ({0} : Finset (Fin 2)) ∪ {1} = {0, 1} := by decide
+    rw [hunion, count0, count01] at h
+    rw [pow_one] at h
+    ring_nf at h ⊢
+    exact h
+  have hsum : fhat y01 = zeroMoment fhat {0} - zeroMoment fhat {0, 1} := by
+    rw [hform, hmo0, hmo01]
+  exact ⟨ĝ, fhat, hmax, hm01, hm0, hmo0, hmo01, hsum, hform⟩
 
 end DomainsTest.Biology.CollapsedHaplotypeMLE
