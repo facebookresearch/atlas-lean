@@ -19,8 +19,10 @@ $$
 where $C = \sum_{n \in \mathbb{Z}} \left(\int_{\mathbb{R}} |V_\varphi f(\frac{\beta}{2} n, t)|^2\,dt\right) T_{\frac{\beta}{2} n} \widetilde{\varphi}_0(p) = |f(p)|^2 > 0$. In particular, $X = \frac{\beta}{2}\mathbb{Z} \times \mathbb{R}$ is a uniqueness set for Gaussian Gabor phase retrieval on $V_\beta^\infty(\varphi)$.
 
 2. **Local stability (Grohs–Liehr, Theorem 1.2).** Let $\gamma > 0$, $f \in V_\beta^\infty(\varphi)$ and $p_1 < p_2 < \dots < p_J$ ($J \ge 2$) with $|f(p_j)| \ge \gamma$ for all $j$. If $r = \max_{1 \le j \le J-1} (p_{j+1} - p_j)$ and $I = [p_1 - r, p_J + r]$, then for every $g \in V_\beta^\infty(\varphi)$
-$$\min_{\tau \in \mathbb{T}} \|f - \tau g\|_{L^\infty(I)} \lesssim_{\beta, \sigma} (J-1)\, e^{\frac{r^2}{4\sigma^2}}\, \frac{\max\{\|f\|_{L^\infty(I)}^2,\ \|f\|_{L^\infty(I)} + \|g\|_{L^\infty(I)}\}}{\min\{\gamma, \gamma^3\}}\, \bigl\| |V_\varphi f|^2 - |V_\varphi g|^2 \bigr\|_{\frac{\beta}{2}, \infty},$$
-where $\|F\|_{\alpha, \infty} = \sup_{n \in \mathbb{Z}} \|F(\alpha n, \cdot)\|_{L^1(\mathbb{R})}$ and the implicit constant depends only on $\beta$ and $\sigma$. Grohs–Liehr, Theorem 1.3, gives an approximation of $f$ on $[p_1, p_J]$ from finitely many noisy spectrogram samples with an explicit error bound.
+
+    $$\min_{\tau \in \mathbb{T}} \|f - \tau g\|_{L^\infty(I)} \lesssim_{\beta, \sigma} (J-1)\, e^{\frac{r^2}{4\sigma^2}}\, \frac{\max\{\|f\|_{L^\infty(I)}^2,\ \|f\|_{L^\infty(I)} + \|g\|_{L^\infty(I)}\}}{\min\{\gamma, \gamma^3\}}\, \bigl\| |V_\varphi f|^2 - |V_\varphi g|^2 \bigr\|_{\frac{\beta}{2}, \infty},$$
+
+    where $\|F\|_{\alpha, \infty} = \sup_{n \in \mathbb{Z}} \|F(\alpha n, \cdot)\|_{L^1(\mathbb{R})}$ and the implicit constant depends only on $\beta$ and $\sigma$. Grohs–Liehr, Theorem 1.3, gives an approximation of $f$ on $[p_1, p_J]$ from finitely many noisy spectrogram samples with an explicit error bound.
 
 ## Expansion
 
