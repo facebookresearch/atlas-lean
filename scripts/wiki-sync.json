@@ -126143,6 +126143,7 @@
 "MathlibExt.Probability.NearestNeighborEnvironment.iidLaw": "09d089456b3689cf",
 "MathlibExt.Probability.NearestNeighborEnvironment.iidLaw_map_eval": "3b4da8c10835a7cf",
 "MathlibExt.Probability.NearestNeighborEnvironment.iidLaw_pi": "2efbe59a56c502f0",
+"MathlibExt.Probability.NearestNeighborEnvironment.iid_annealedLaw_specification": "b62c5bcc590a8bce",
 "MathlibExt.Probability.NearestNeighborEnvironment.measurableSet_escapesInDirection": "77147548bfa1df76",
 "MathlibExt.Probability.NearestNeighborEnvironment.measurableSet_prefix": "b799f9f878cc8311",
 "MathlibExt.Probability.NearestNeighborEnvironment.measurable_quenchedLaw": "f73fd53ab24b0dd6",
