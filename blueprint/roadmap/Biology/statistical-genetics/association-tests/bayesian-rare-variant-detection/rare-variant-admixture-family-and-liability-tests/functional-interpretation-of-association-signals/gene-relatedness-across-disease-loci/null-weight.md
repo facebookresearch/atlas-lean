@@ -1,3 +1,4 @@
 # Null Weight
 
-A connected region's p-value is `pf` times its independent uniform mark.
+The null weight of the `i`-th connected region: the connection weight `-log (p / pf)` of its
+p-value `p = pf * u_i`, where `u_i` is its uniform mark.

@@ -28,7 +28,8 @@ def bestRank {N : ℕ} (ranking : Fin N ≃ Fin N) (seed : Finset (Fin N))
     (hne : seed.Nonempty) : ℕ :=
   seed.inf' hne (fun a => (ranking a).val + 1)
 
-/-- The seed-region correction of its best gene rank. -/
+/-- The seed-region correction `1 - (1 - R / N) ^ n_s` of the region's best rank `R`, where `N` is
+the number of genes and `n_s` the number of genes in the seed region. -/
 noncomputable def seedPValue {N : ℕ} (ranking : Fin N ≃ Fin N)
     (seed : Finset (Fin N)) (hne : seed.Nonempty) : ℝ :=
   1 - (1 - (bestRank ranking seed hne : ℝ) / N) ^ seed.card
@@ -39,7 +40,8 @@ noncomputable def eligibleSeeds {N m : ℕ} (query : Finset (Fin N))
   classical
   exact Finset.univ.filter (fun s => Disjoint (seeds s) query)
 
-/-- Connection uses the strict GRAIL threshold. -/
+/-- The seed regions connected to a candidate gene: the eligible seed regions (those sharing no gene
+with the query) whose seed p-value is strictly below the threshold `pf`. -/
 noncomputable def connectedSeeds {N m : ℕ} (query : Finset (Fin N))
     (seeds : Fin m → Finset (Fin N)) (hne : ∀ s, (seeds s).Nonempty)
     (ranking : Fin N ≃ Fin N) (pf : ℝ) : Finset (Fin m) := by
@@ -47,22 +49,28 @@ noncomputable def connectedSeeds {N m : ℕ} (query : Finset (Fin N))
   exact (eligibleSeeds query seeds).filter
     (fun s => seedPValue ranking (seeds s) (hne s) < pf)
 
-/-- The weight of a connected region, totalized for other real inputs. -/
+/-- The weight `-log (p / pf)` of a connected region with seed p-value `p` and threshold `pf`; the
+same formula is used for all real `p` and `pf`, with Lean's conventions `x / 0 = 0`, `log 0 = 0` and
+`log x = log |x|` for `x < 0`. -/
 noncomputable def connectionWeight (p pf : ℝ) : ℝ :=
   -Real.log (p / pf)
 
-/-- The candidate gene's weighted count of connected seed regions. -/
+/-- The candidate gene's weighted count `c_g`: the sum, over its connected seed regions, of the
+connection weights `-log (p_{g,s} / pf)` of their seed p-values. -/
 noncomputable def weightedCount {N m : ℕ} (query : Finset (Fin N))
     (seeds : Fin m → Finset (Fin N)) (hne : ∀ s, (seeds s).Nonempty)
     (ranking : Fin N ≃ Fin N) (pf : ℝ) : ℝ :=
   ∑ s ∈ connectedSeeds query seeds hne ranking pf,
     connectionWeight (seedPValue ranking (seeds s) (hne s)) pf
 
-/-- Continuous independent normalized ranks used in the unrelatedness approximation. -/
+/-- The law of `n + 1` independent normalized ranks, each uniform on `[0, 1]`: the product of
+`n + 1` copies of the uniform (Lebesgue) measure on the unit interval, used in the unrelatedness
+approximation. -/
 noncomputable def uniformRankLaw (n : ℕ) : Measure (Fin (n + 1) → unitInterval) :=
   Measure.pi (fun _ => (volume : Measure unitInterval))
 
-/-- The same minimum-rank correction for a nonempty continuous rank sample. -/
+/-- The minimum-rank correction `1 - (1 - min_i u_i) ^ (n + 1)` of a continuous rank sample `u` of
+`n + 1` values in `[0, 1]`. -/
 noncomputable def correctedUniformMinimum (n : ℕ)
     (u : Fin (n + 1) → unitInterval) : ℝ :=
   1 - (1 - Finset.univ.inf' (by simp) (fun i => (u i : ℝ))) ^ (n + 1)
@@ -70,11 +78,14 @@ noncomputable def correctedUniformMinimum (n : ℕ)
 /-- A hit count together with independent normalized p-values of connected regions. -/
 abbrev NullOutcome := ℕ × (ℕ → unitInterval)
 
-/-- The Poissonized null: hit count of mean `μ`, independent of uniform marks. -/
+/-- The Poissonized null of mean `μ`: a Poisson hit count of mean `μ`, independent of a sequence of
+independent marks, each uniform on `[0, 1]` (the product of the Poisson law of mean `μ` with the
+infinite product of uniform measures on the unit interval). -/
 noncomputable def poissonUniformNull (μ : ℝ≥0) : Measure NullOutcome :=
   (poissonMeasure μ).prod (Measure.infinitePi (fun _ : ℕ => (volume : Measure unitInterval)))
 
-/-- A connected region's p-value is `pf` times its independent uniform mark. -/
+/-- The null weight of the `i`-th connected region: the connection weight `-log (p / pf)` of its
+p-value `p = pf * u_i`, where `u_i` is its uniform mark. -/
 noncomputable def nullWeight (pf : ℝ) (i : ℕ) (ω : NullOutcome) : ℝ :=
   connectionWeight (pf * (ω.2 i : ℝ)) pf
 
@@ -82,11 +93,13 @@ noncomputable def nullWeight (pf : ℝ) (i : ℕ) (ω : NullOutcome) : ℝ :=
 noncomputable def nullWeightedCount (pf : ℝ) (ω : NullOutcome) : ℝ :=
   ∑ i ∈ Finset.range ω.1, nullWeight pf i ω
 
-/-- A gene's p-value is the actual upper-tail probability in the approximating null. -/
+/-- A gene's p-value at score `c`: the probability, under the Poissonized null of mean `μ` with
+threshold `pf`, that the null weighted count is at least `c`. -/
 noncomputable def genePValue (μ : ℝ≥0) (pf c : ℝ) : ℝ :=
   (poissonUniformNull μ).real {ω | c ≤ nullWeightedCount pf ω}
 
-/-- Correct the best gene's p-value for the number of genes in a nonempty query. -/
+/-- The query-region p-value `1 - (1 - min_{g ∈ q} p_g) ^ n_q` of a nonempty query `q` with `n_q`
+genes and gene p-values `p_g`. -/
 noncomputable def regionPValue {N : ℕ} (query : Finset (Fin N))
     (hne : query.Nonempty) (pg : Fin N → ℝ) : ℝ :=
   1 - (1 - query.inf' hne pg) ^ query.card
