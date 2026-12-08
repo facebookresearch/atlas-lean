@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.SizeBiasedNegativeBinomial
+public import Domains.Biology.Epidemiology.SizeBiasedNegativeBinomialTransmissionShare
 import MathlibExt.MeasureTheory.Integral.IntervalIntegral.NatFloor
 
 /-!
@@ -29,7 +29,7 @@ https://doi.org/10.1038/nature04153.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.SizeBiasedNegativeBinomial
+namespace DomainsTest.Biology.Epidemiology.SizeBiasedNegativeBinomialTransmissionShare
 
 open MeasureTheory
 open MathlibExt.Biology.Epidemiology.Superspreading
@@ -102,4 +102,4 @@ example : populationTail 1 1 (9 / 5) ∈ Set.Icc (0 : ℝ) 1 ∧
   rw [population_cumulative] at hcomplement
   exact ⟨hbound, by linarith, hcomplement, htail⟩
 
-end DomainsTest.Biology.SizeBiasedNegativeBinomial
+end DomainsTest.Biology.Epidemiology.SizeBiasedNegativeBinomialTransmissionShare
