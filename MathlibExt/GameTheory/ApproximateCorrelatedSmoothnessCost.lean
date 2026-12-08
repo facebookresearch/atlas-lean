@@ -28,7 +28,10 @@ mixed Nash equilibria cost at most `λ / (1 - μ)` times the social cost of any 
 Finiteness of the player and strategy types is the finite-game hypothesis of the source.
 
 Source: Tim Roughgarden, *Intrinsic Robustness of the Price of Anarchy*, Journal of the ACM
-62(5) (2015), Article 32 (Definition 2.1, §3.1 and Theorem 3.2). -/
+62(5) (2015), Article 32, Definition 2.1, §3.1 and Theorem 3.2 (smoothness and the exact
+bound). The additive switching-error bound is the extension in
+`MathlibExt.GameTheory.ApproximateCorrelatedSmoothness`; §4.1 of the paper uses a
+multiplicative approximation. -/
 public theorem smoothness_bounds_approxCorrelatedEq_cost
     {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Type*} [∀ i, Fintype (S i)]
     [∀ i, DecidableEq (S i)] {cost : ι → (∀ i, S i) → ℝ} {σ : (∀ i, S i) → ℝ}
