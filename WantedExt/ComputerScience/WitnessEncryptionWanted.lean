@@ -133,9 +133,12 @@ independent uniform random bits and `n + r + D.size ≤ 2^(λ^c)` has distinguis
 with zeros if needed.
 
 Sources: S. Garg, C. Gentry, A. Sahai and B. Waters, "Witness Encryption and its
-Applications", STOC 2013, IACR ePrint 2013/258, Definition 3.1; Y. Huang, R. Ilango
-and H. Ren, "NP-Hardness of Approximating Meta-Complexity: A Cryptographic Approach",
-STOC 2023, ECCC TR23-046, Definition 2.1. -/
+Applications", IACR ePrint 2013/258, Definition 3.1, for correctness and fixed-statement
+soundness; here decryption returns a bit and the PPT adversary also receives the unary
+parameter and the statement. Y. Huang, R. Ilango and H. Ren, "NP-Hardness of Approximating
+Meta-Complexity: A Cryptographic Approach", ECCC TR23-046, revision 1, Definition 2.1,
+for subexponential circuit security; the padded pair input, size accounting and exact
+bounds at every parameter are conventions of this formalization. -/
 def_wanted witnessEncryption (L : DecisionProblem) (R : List Bool × List Bool → Bool)
     (hNP : L ∈ NP) (hR : IsPolyTime R) (p : Polynomial ℕ)
     (hbalanced : ∀ x w : List Bool, R (x, w) = true → w.length ≤ p.eval x.length)
