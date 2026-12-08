@@ -252,7 +252,8 @@ instance [DecidableEq QA] (A : ListDesc Sig S QA rA) (last : Option (Fin A.rules
     (q : QA) : Decidable (StartOK A last q) := by
   cases last <;> unfold StartOK <;> infer_instance
 
-/-- The `A`-rule `k` may follow the annotated prefix ending with `last`. -/
+/-- The source of rule `k` is initial if `last = none`, and equals the destination of the preceding
+rule if `last = some j`. This tests only the control states, not the guard. -/
 def SrcOK (A : ListDesc Sig S QA rA) (last : Option (Fin A.rules.length))
     (k : Fin A.rules.length) : Prop :=
   StartOK A last (ruleA A k).src
@@ -314,7 +315,8 @@ def RedState.equivSum (n rA : ℕ) (QB : Type*) :
 instance (n rA : ℕ) (QB : Type*) [Fintype QB] : Fintype (RedState n rA QB) :=
   Fintype.ofEquiv _ (RedState.equivSum n rA QB).symm
 
-/-- Transition rules of the reduction. -/
+/-- A transition rule on control states `RedState A.rules.length rA QB`, with a rule index or a copy
+marker as label, signature `Sig` and `rA + rB + 1` registers. -/
 abbrev CRule (A : ListDesc Sig S QA rA) (_B : ListDesc Sig S QB rB) :=
   TransitionRule (RedState A.rules.length rA QB) (Option (Fin A.rules.length)) Sig (rA + rB + 1)
 
@@ -369,8 +371,13 @@ def acceptBad (A : ListDesc Sig S QA rA) (_B : ListDesc Sig S QB rB) :
       (allVecs rA).flatMap fun d =>
         .bad l d true :: (if AccOK A l then [] else [.bad l d false]))
 
-/-- **The reduction.** From finite descriptions of `A` and `B`, a finite description of a register
-automaton that is universal iff `L(A) ⊆ L(B)` and that is unambiguous whenever `B` is. -/
+/-- **A register automaton on annotated letters and their copies.** Take the disjoint union of the
+component checking for an invalid accepting-run code of `A` and the component simulating an
+annotated run of `A` alongside `B`. The initial states are the ready checker with no defined
+registers and the ready simulators for the initial states of `B`; the rules are `rulesFrom` over
+`allSrc` and `allLabels`. Mark the sink and all copy-pending checker states accepting. A ready
+checker accepts when `AccOK` fails; a ready simulator accepts when `AccOK` holds and its `B` state
+accepts. No copy-pending simulator accepts. -/
 def reduce (A : ListDesc Sig S QA rA) (B : ListDesc Sig S QB rB) :
     ListDesc Sig (Option (Fin A.rules.length)) (RedState A.rules.length rA QB) (rA + rB + 1) where
   init := insert (.bad none (fun _ => false) false) (B.init.image (.good none false))
