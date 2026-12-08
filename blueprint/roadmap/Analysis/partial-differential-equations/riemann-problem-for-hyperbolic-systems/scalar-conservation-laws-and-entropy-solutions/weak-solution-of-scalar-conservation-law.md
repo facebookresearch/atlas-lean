@@ -9,8 +9,8 @@ an integral weak solution of the Cauchy problem `∂ₜu + divₓ F(u) = 0` in
 `∫₀ᵀ ∫ (u ∂ₜφ + F(u) · ∇ₓφ) dx dt + ∫ u₀ φ(·, 0) dx = 0`.
 Space-time is `E (n + 1)` with time first (`spacetimePoint`); test functions are
 `IsTestFunctionOn (spacetimeTestDomain T)`, hence possibly nonzero at `t = 0`.
-The `LocallyLipschitz F` and `u₀ ∈ L^∞` hypotheses are the page's standing assumptions
-on the flux and the data. Integrals are Lebesgue integrals, taken to be `0`
+The `LocallyLipschitz F` and `u₀ ∈ L^∞` conditions are standing assumptions on the flux
+and the data. Integrals are Lebesgue integrals, taken to be `0`
 when the integrand is not integrable.
 
 ## Expansion
