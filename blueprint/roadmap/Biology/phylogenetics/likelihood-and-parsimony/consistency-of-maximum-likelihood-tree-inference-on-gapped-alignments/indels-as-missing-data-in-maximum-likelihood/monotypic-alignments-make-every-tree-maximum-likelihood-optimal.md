@@ -12,15 +12,19 @@ where gaps are treated as missing data (summed over all states). The supremum ne
 
 **Theorem.** If $A$ is monotypic, then every tree on $S$ is an optimal solution of maximum likelihood under Jukes–Cantor when gaps are treated as missing data.
 
-**Consequence.** For any model of sequence evolution with indels under which monotypic alignments have positive probability, maximum likelihood with gaps as missing data can fail to be statistically consistent, even when given the true alignment.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above.
 
-- [Jukes–Cantor transition probability](../../../substitution-models/jukes-cantor-model/jc-prob.md)
+- "More specifically, for those models of evolution for which monotypic alignments have non-zero probability, ML, treating gaps as missing data, may not be statistically consistent." (Warnow 2012, paragraph after Theorem 1)
 
 ## Expansion
 
 At any site of a monotypic alignment, the observed characters all agree, so letting every $p(e) \to 0$ makes the likelihood of the site equal to the root probability $1/4$ of that nucleotide; no setting can do better since the site likelihood is at most the probability of the root state matching the observed nucleotide. Multiplying over $R$ independent sites gives $(1/4)^R$ for every topology, so the likelihood carries no information about $T$. If a process with insertions and deletions can produce, with probability bounded away from zero, alignments that are monotypic after removing gaps (for example when substitution rates are very low but indels frequent), ML returns all trees with that probability, and so cannot converge to the true tree.
+
+Statement prerequisites:
+
+- [Jukes–Cantor transition probability](../../../substitution-models/jukes-cantor-model/jc-prob.md)
 
 ## Sources
 

@@ -598,20 +598,31 @@ private theorem unp_closed {P : Finset (ℕ × ℕ)} {i j : ℕ}
   rw [Finset.mem_Ico] at hx
   exact h (i, j) (Finset.mem_singleton_self _) ⟨hx.1, by dsimp only; omega⟩
 
+/-- If the pair `(a, b)` of the structure `P` is strictly inside no pair of `P`, then every pair
+`q ∈ P` lies on one side of `b + 1` (`q.2 < b + 1` or `b + 1 ≤ q.1`) and on one side of `a`
+(`q.2 < a` or `a ≤ q.1`). -/
+private theorem side_of_not_enclosed {P : Finset (ℕ × ℕ)} {a b : ℕ}
+    (hP : IsStructure pair m s P) (hp : (a, b) ∈ P) (hext : ∀ r ∈ P, ¬ Encloses r (a, b))
+    (q : ℕ × ℕ) (hq : q ∈ P) : (q.2 < b + 1 ∨ b + 1 ≤ q.1) ∧ (q.2 < a ∨ a ≤ q.1) := by
+  rcases eq_or_ne q (a, b) with rfl | hne
+  · dsimp only; omega
+  have hd := hP.disjoint q hq _ hp hne
+  have h1 := hP.noncrossing _ hp q hq
+  have h2 := hP.noncrossing q hq _ hp
+  have he := hext q hq
+  have := hP.lt hq
+  unfold Encloses at he; dsimp only at hd h1 h2 he ⊢; omega
+
 private theorem pairwiseDisjoint_exterior {Q : Finset (ℕ × ℕ)} (hQ : IsStructure pair m s Q) :
     (↑(exteriorBranches Q) : Set (ℕ × ℕ)).PairwiseDisjoint fun q => Finset.Icc q.1 q.2 := by
-  intro q hq q' hq' hne
+  rintro ⟨a, b⟩ hq ⟨c, d⟩ hq' hne
   simp only [Finset.coe_filter, exteriorBranches, Set.mem_ofPred_eq] at hq hq'
   refine Finset.disjoint_left.mpr fun x hx hx' => ?_
   rw [Finset.mem_Icc] at hx hx'
-  have h1 := hQ.disjoint q hq.1 q' hq'.1 hne
-  have h2 := hQ.noncrossing q hq.1 q' hq'.1
-  have h3 := hQ.noncrossing q' hq'.1 q hq.1
-  have h4 := hq.2 q' hq'.1
-  have h5 := hq'.2 q hq.1
-  have := hQ.lt hq.1; have := hQ.lt hq'.1
-  unfold Encloses at h4 h5
-  omega
+  have h1 := (side_of_not_enclosed hQ hq.1 hq.2 (c, d) hq'.1).1
+  have h2 := (side_of_not_enclosed hQ hq'.1 hq'.2 (a, b) hq.1).1
+  have h3 := hQ.disjoint _ hq.1 _ hq'.1 hne
+  dsimp only at hx hx' h1 h2 h3; omega
 
 private theorem sum_span_add_unp {Q : Finset (ℕ × ℕ)} {lo hi : ℕ}
     (hQ : IsStructure pair m s Q) (hr : Rng lo hi Q) :
@@ -756,6 +767,18 @@ private theorem rng_filter_left {P : Finset (ℕ × ℕ)} {lo hi : ℕ} (u : ℕ
 private theorem rng_filter_right {P : Finset (ℕ × ℕ)} {lo hi : ℕ} (u : ℕ) (hr : Rng lo hi P) :
     Rng u hi (P.filter fun q => u ≤ q.1) := fun q hq => by
   rw [Finset.mem_filter] at hq; exact ⟨hq.2, (hr q hq.1).2⟩
+
+/-- A structure `P` on `[lo, hi)` whose pairs each lie left of `u` (`q.2 < u`) or right of `u`
+(`u ≤ q.1`) is the union of its pairs left of `u`, a structure on `[lo, u)`, and its pairs
+right of `u`, a structure on `[u, hi)`. -/
+private theorem split_structure {P : Finset (ℕ × ℕ)} {lo hi u : ℕ}
+    (hP : IsStructure pair m s P) (hr : Rng lo hi P) (h : ∀ q ∈ P, q.2 < u ∨ u ≤ q.1) :
+    P = P.filter (fun q => q.2 < u) ∪ P.filter (fun q => u ≤ q.1) ∧
+      IsStructure pair m s (P.filter fun q => q.2 < u) ∧
+      IsStructure pair m s (P.filter fun q => u ≤ q.1) ∧
+      Rng lo u (P.filter fun q => q.2 < u) ∧ Rng u hi (P.filter fun q => u ≤ q.1) :=
+  ⟨split_union P u h, hP.mono (Finset.filter_subset _ _), hP.mono (Finset.filter_subset _ _),
+    rng_filter_left u hr, rng_filter_right u hr⟩
 
 private theorem rng_insert {Q : Finset (ℕ × ℕ)} {i j hi : ℕ} (hr : Rng (i + 1) j Q)
     (hj : j < hi) : Rng i hi (insert (i, j) Q) := fun q hq => by
@@ -992,34 +1015,18 @@ private theorem V_step (E : LoopEnergy) (len i : ℕ)
       have hkl' := hQr _ hklQ
       have hkl2 := hQs.lt hklQ
       dsimp only at hkl' hkl2
-      have hsplit : ∀ q ∈ Q, q.2 < l + 1 ∨ l + 1 ≤ q.1 := by
-        intro q hq
-        by_contra hc
-        push Not at hc
-        have hne' : q ≠ (k, l) := by rintro rfl; dsimp only at hc; omega
-        have hd := hQs.disjoint q hq _ hklQ hne'
-        have hc1 := hQs.noncrossing _ hklQ q hq
-        have he := hext q hq
-        have := hQs.lt hq
-        unfold Encloses at he; dsimp only at hd hc1 he; omega
-      have hQ12 := split_union Q (l + 1) hsplit
-      have r₁ : Rng (i + 1) (l + 1) (Q.filter fun q => q.2 < l + 1) := rng_filter_left _ hQr
-      have r₂ : Rng (l + 1) j (Q.filter fun q => l + 1 ≤ q.1) := rng_filter_right _ hQr
-      have s₁ := hQs.mono (Finset.filter_subset (fun q : ℕ × ℕ => q.2 < l + 1) Q)
-      have s₂ := hQs.mono (Finset.filter_subset (fun q : ℕ × ℕ => l + 1 ≤ q.1) Q)
+      obtain ⟨hQ12, s₁, s₂, r₁, r₂⟩ := split_structure hQs hQr
+        fun q hq => (side_of_not_enclosed hQs hklQ hext q hq).1
       have n₁ : (Q.filter fun q => q.2 < l + 1).Nonempty :=
         ⟨(k, l), Finset.mem_filter.mpr ⟨hklQ, by dsimp only; omega⟩⟩
       obtain ⟨e, he, hne'⟩ :=
         Finset.exists_mem_ne (show 1 < (exteriorBranches Q).card by omega) (k, l)
       have heQ := exteriorBranches_subset _ he
       have he1 : l + 1 ≤ e.1 := by
+        have hside := (side_of_not_enclosed hQs heQ (Finset.mem_filter.mp he).2 (k, l) hklQ).2
         have := hmin e he
-        have hd := hQs.disjoint e heQ _ hklQ hne'
-        have hc1 := hQs.noncrossing _ hklQ e heQ
-        have hx := (Finset.mem_filter.mp he).2 _ hklQ
-        have := hQs.lt heQ
-        have := hQr e heQ
-        unfold Encloses at hx; dsimp only at hd hc1 hx this ⊢; omega
+        have := (hQs.disjoint e heQ _ hklQ hne').1
+        dsimp only at hside this ⊢; omega
       have n₂ : (Q.filter fun q => l + 1 ≤ q.1).Nonempty :=
         ⟨e, Finset.mem_filter.mpr ⟨heQ, he1⟩⟩
       have hej := hQr e heQ
@@ -1146,27 +1153,16 @@ private theorem WM_step (E : LoopEnergy) (len i : ℕ)
     have hklt := hPs.lt hkj
     dsimp only at hil2 hkj2 hilt hklt
     have hlj : l ≠ j := by rintro rfl; exact hij hil
-    have hd := hPs.disjoint _ hil _ hkj (by intro h; simp only [Prod.ext_iff] at h; omega)
-    have hnc := hPs.noncrossing _ hil _ hkj
-    dsimp only at hd hnc
-    have hsplit : ∀ q ∈ P, q.2 < l + 1 ∨ l + 1 ≤ q.1 := by
-      intro q hq
-      by_contra hc
-      push Not at hc
-      have hne' : q ≠ (i, l) := by rintro rfl; dsimp only at hc; omega
-      have h1 := hPs.disjoint q hq _ hil hne'
-      have h2 := hPs.noncrossing _ hil q hq
-      have := hr q hq; have := hPs.lt hq
-      dsimp only at h1 h2 this; omega
-    have hP12 := split_union P (l + 1) hsplit
-    have r₁ : Rng i (l + 1) (P.filter fun q => q.2 < l + 1) := rng_filter_left _ hr
-    have r₂ : Rng (l + 1) (j + 1) (P.filter fun q => l + 1 ≤ q.1) := rng_filter_right _ hr
-    have s₁ := hPs.mono (Finset.filter_subset (fun q : ℕ × ℕ => q.2 < l + 1) P)
-    have s₂ := hPs.mono (Finset.filter_subset (fun q : ℕ × ℕ => l + 1 ≤ q.1) P)
+    have hext : ∀ r ∈ P, ¬ Encloses r (i, l) := fun r hr' he => by
+      have := hr r hr'; unfold Encloses at he; dsimp only at he; omega
+    obtain ⟨hP12, s₁, s₂, r₁, r₂⟩ := split_structure hPs hr
+      fun q hq => (side_of_not_enclosed hPs hil hext q hq).1
     have n₁ : (P.filter fun q => q.2 < l + 1).Nonempty :=
       ⟨(i, l), Finset.mem_filter.mpr ⟨hil, by dsimp only; omega⟩⟩
-    have n₂ : (P.filter fun q => l + 1 ≤ q.1).Nonempty :=
-      ⟨(k, j), Finset.mem_filter.mpr ⟨hkj, by dsimp only; omega⟩⟩
+    have n₂ : (P.filter fun q => l + 1 ≤ q.1).Nonempty := by
+      have hside := (side_of_not_enclosed hPs hil hext (k, j) hkj).1
+      dsimp only at hside
+      exact ⟨(k, j), Finset.mem_filter.mpr ⟨hkj, by dsimp only; omega⟩⟩
     refine (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans ?_))
     refine (Finset.inf_le (Finset.mem_univ (⟨l - i + 1, by omega⟩ : Fin len))).trans ?_
     dsimp only
@@ -1244,20 +1240,10 @@ private theorem exterior_char (E : LoopEnergy) (len : ℕ) :
       have hil2 := hPr _ hil
       have hilt := hPs.lt hil
       dsimp only at hil2 hilt
-      have hsplit : ∀ q ∈ P, q.2 < i ∨ i ≤ q.1 := by
-        intro q hq
-        by_contra hc
-        push Not at hc
-        have hne' : q ≠ (i, l) := by rintro rfl; dsimp only at hc; omega
-        have h1 := hPs.disjoint q hq _ hil hne'
-        have h2 := hPs.noncrossing q hq _ hil
-        have := hPr q hq; have := hPs.lt hq
-        dsimp only at h1 h2 this; omega
-      have hP12 := split_union P i hsplit
-      have r₁ : Rng 0 i (P.filter fun q => q.2 < i) := rng_filter_left _ hPr
-      have r₂ : Rng i (0 + (l + 1)) (P.filter fun q => i ≤ q.1) := rng_filter_right _ hPr
-      have s₁ := hPs.mono (Finset.filter_subset (fun q : ℕ × ℕ => q.2 < i) P)
-      have s₂ := hPs.mono (Finset.filter_subset (fun q : ℕ × ℕ => i ≤ q.1) P)
+      have hext : ∀ r ∈ P, ¬ Encloses r (i, l) := fun r hr' he => by
+        have := hPr r hr'; unfold Encloses at he; dsimp only at he; omega
+      obtain ⟨hP12, s₁, s₂, r₁, r₂⟩ := split_structure hPs hPr
+        fun q hq => (side_of_not_enclosed hPs hil hext q hq).2
       refine (min_le_right _ _).trans ?_
       refine (Finset.inf_le (Finset.mem_univ (⟨i, by omega⟩ : Fin (l + 1)))).trans ?_
       dsimp only
