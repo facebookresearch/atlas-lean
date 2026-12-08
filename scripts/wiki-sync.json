@@ -189275,6 +189275,8 @@
 "WantedExt.Biology.DelayedHIVCTLGlobalStabilityWanted.nsfd_globallyAsymptoticallyStable": "74fc719a718d5b54",
 "WantedExt.Biology.DelayedViscoelasticWanted.charFun": "fb2f943a9686a285",
 "WantedExt.Biology.DelayedViscoelasticWanted.re_neg_of_charFun_eq_zero": "a80c1e9c095bc7d2",
+"WantedExt.Biology.DelimitedSpeciesTreeCountWanted.DelimitedSpeciesTree": "57aeb7772f52ebc8",
+"WantedExt.Biology.DelimitedSpeciesTreeCountWanted.nat_card_delimitedSpeciesTree": "38c6b904e09b2cf0",
 "WantedExt.Biology.DemographicRedundancyWanted.ConstantPopulation": "f565d854cd06c542",
 "WantedExt.Biology.DemographicRedundancyWanted.EquivalentFractionalDynamics": "6221ec8bbbc96bbd",
 "WantedExt.Biology.DemographicRedundancyWanted.IsFractionSolution": "ac512893782f11c2",

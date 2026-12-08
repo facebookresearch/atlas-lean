@@ -10,13 +10,13 @@ where $\left\{ {n \atop k} \right\}$ is the Stirling number of the second kind, 
 
 Values: $D(20) \approx 6.03 \times 10^{23}$; splitting a species of $25$ samples into two admits $2^{24} - 1 = 16{,}777{,}215$ assignments.
 
-## Proof depends on
-
-- [Schröder's count of rooted binary phylogenetic trees](../../../../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/nat-card-rooted-binary-tree.md)
-
 ## Expansion
 
 Choose the partition into $k$ species in $\left\{ {n \atop k} \right\}$ ways and then a rooted binary tree on the $k$ labelled species in $(2k-3)!!$ ways; the choices are independent, and summing over $k$ gives $D(n)$. For two blocks, each of the $2^m$ subsets and its complement give the same unordered partition, and the empty set is excluded, so there are $(2^m - 2)/2 = 2^{m-1} - 1$ partitions. The super-exponential growth of $D(n)$ (already $\approx 6.03 \times 10^{23}$ for 20 samples, as opposed to comparing two prespecified hypotheses) is what forces heuristic search (subtree pruning and regrafting, rerooting, merging sister species, splitting species, and moving guide-tree clades of samples between species) rather than exhaustive evaluation, and the size of the split move is why only a subset of assignments is examined at each step.
+
+Proof prerequisites:
+
+- [Schröder's count of rooted binary phylogenetic trees](../../../../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/nat-card-rooted-binary-tree.md)
 
 ## Sources
 
