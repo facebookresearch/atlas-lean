@@ -79,8 +79,6 @@ $k \ge 2$, every natural number $m$ and every simple graph $H$ on the vertex set
 $\{0, \dots, m - 1\}$, there are real numbers $\delta > 0$ and $C$ such that
 $\mathrm{ex}(n, H^{k-1}) \le C \cdot n^{1 + 1/k - \delta}$ for every natural number $n$.
 
-This was proved by Janzer (Bull. London Math. Soc. 53 (2021) 108–118, Theorem 1.7).
-
 As of 7 December 2026, `conjecture_holds` is proved in O. Janzer, The extremal number of longer
 subdivisions, Bull. London Math. Soc. 53 (2021), no. 1, 108–118, Theorem 1.7 (p. 109); not proved
 here.

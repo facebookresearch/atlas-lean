@@ -1,3 +1,4 @@
 # Blocking ignores the direction of traversal
 
-In a parent-set structure, a path is blocked by $Z$ at three consecutive nodes $u, m, w$ if and only if it is blocked by $Z$ at $w, m, u$: blocking at a node does not depend on the direction in which the path is traversed.
+For any parent-set structure, set Z and nodes
+u, m, w, the triple (u, m, w) is blocked at m by Z if and only if (w, m, u) is blocked at m by Z.
