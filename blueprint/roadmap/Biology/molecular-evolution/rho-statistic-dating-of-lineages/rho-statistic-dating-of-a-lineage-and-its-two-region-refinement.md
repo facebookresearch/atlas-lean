@@ -3,8 +3,7 @@
 **Setting.** A lineage (for example a mitochondrial founder lineage) is sampled $n$ times, and the
 sampled sequences are placed on a rooted phylogeny of the lineage with links $1, \dots, k$. On link $i$,
 $l_i$ mutations are observed in the genomic region under study and $n_i$ sampled sequences descend
-from that link. Mutations occur as a Poisson process at rate $u$ per year in the region, which holds
-exactly under simple substitution models (Kimura's three-parameter model or simpler).
+from that link. The root is the most recent common ancestor of the samples, all samples are contemporaneous, and mutations occur as a Poisson process at rate $u$ per year in the region, independently on different links and independently of the second region below.
 
 **Rho statistic.** The average number of mutations from the root to the samples and its estimated
 variance are
@@ -23,9 +22,13 @@ $$t^{*} = \frac{\sum_{i=1}^{k} n_i\, l_i + \sum_{i=1}^{k} m_i\, r_i}{n u + m v} 
 
 the total root-to-tip mutation count over both regions divided by the number of mutations it is expected to accumulate per year of TMRCA. Then:
 
-1. $\operatorname{Var}(t^{*}) < \operatorname{Var}(\hat{t})$ whenever $0 < m \le 2$;
+1. $\operatorname{Var}(t^{*}) < \operatorname{Var}(\hat{t})$ whenever $0 < m \le 2$ and the TMRCA is positive;
 2. if the phylogeny is star-like, $t^{*}$ has the smallest variance among unbiased estimators that
    are convex combinations of the two region-specific estimators.
+
+## Remarks
+
+The source's claims beyond the statement above. Behar et al. (2008), Materials and Methods, "Coalescence analysis": "Assume also that mutation counts have a Poisson distribution, which is exactly true under simple substitution models (Kimura's 3 parameter model or simpler), and approximately true under more complicated models."
 
 ## Expansion
 
