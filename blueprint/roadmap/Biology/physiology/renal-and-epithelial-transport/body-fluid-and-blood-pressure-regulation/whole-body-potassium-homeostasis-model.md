@@ -58,11 +58,11 @@ $\omega = \max\bigl(0,\ m(K_{\mathrm{IC}} - K_{\mathrm{IC}}^{\mathrm{base}}) + 1
 corresponding law above: $\Phi_{dt} = \Phi_{dt}^{eq}\gamma_{al}\gamma_{\mathrm{in}}\,\omega$ with $m = 0.1$;
 $\Phi_{cd} = \Phi_{cd}^{eq}\lambda_{al}\,\omega$ with $m = 0.1$; or $\Phi_{cdR} = A_{cd}\Phi_{dtK}\,\omega$ with $m = -0.1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Michaelis–Menten rate law](../../../systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md), for the pump uptake
-
-## Proof depends on
 
 ## Context
 
