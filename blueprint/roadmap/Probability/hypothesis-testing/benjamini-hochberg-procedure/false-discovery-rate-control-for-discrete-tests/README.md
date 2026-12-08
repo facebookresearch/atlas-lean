@@ -20,7 +20,7 @@
 - [False discovery rate control of the discrete Benjamini–Hochberg procedure](integral-false-discovery-proportion-dbh.md)
 - [Largest sum over at most r coordinates](max-subset-sum.md)
 - [Sums over small sets are bounded by the maximal subset sum](sum-le-max-subset-sum.md)
-- [The maximal subset sum is the least upper bound](max-subset-sum-le.md)
+- [Any bound on the subset sums bounds the maximal subset sum](max-subset-sum-le.md)
 - [The maximal subset sum is nonnegative](max-subset-sum-nonneg.md)
 - [The maximal subset sum is nondecreasing in r](max-subset-sum-mono-right.md)
 - [The maximal subset sum is at most the full sum](max-subset-sum-le-sum.md)
