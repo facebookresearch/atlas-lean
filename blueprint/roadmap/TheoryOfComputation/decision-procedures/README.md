@@ -8,6 +8,7 @@ Algorithms deciding questions about finite automata, regular expressions and con
 - [First-order theory purification](first-order-theory-purification/README.md)
 - [Primitive recursive list operations](primitive-recursive-list-operations/README.md)
 - [Emptiness of context-free grammars](emptiness-of-context-free-grammars/README.md)
+- [Ackermann's reduction to equality logic](ackermann-s-reduction-to-equality-logic/README.md)
 - [Computable reduction of context-free grammars](computable-reduction-of-context-free-grammars/README.md)
 - [Cooper normalization](cooper-normalization/README.md)
 - [Encoded finite automata](encoded-finite-automata/README.md)
