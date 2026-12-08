@@ -145,7 +145,6 @@
 
 - [Centering Adjustment](centering-adjustment.md)
 
-- [Centering Matrix](centering-matrix.md)
 
 - [Estimate](estimate.md)
 
