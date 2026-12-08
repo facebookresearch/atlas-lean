@@ -114443,6 +114443,7 @@
 "MathlibExt.Geometry.BourgainLinesIncidenceAIMCombinatoricsProblem249Wanted.IsPlane": "f6a98e18a23a2e6c",
 "MathlibExt.Geometry.BourgainLinesIncidenceAIMCombinatoricsProblem249Wanted.bourgainLinesIncidenceCubeBound": "4b9451558e7944ac",
 "MathlibExt.Geometry.BourgainLinesIncidenceAIMCombinatoricsProblem249Wanted.bourgainLinesIncidenceCubeBound_holds": "42232ed642ef74f3",
+"MathlibExt.Geometry.BrahmaguptaWanted.inner_midpoint_vsub_side_eq_zero_of_orthodiagonal": "3bab430348c6487a",
 "MathlibExt.Geometry.CATZeroSpaceShared.IsCATZero": "fbbe56fd3ef24c6e",
 "MathlibExt.Geometry.CATZeroSpaceShared.IsGeodesicSpace": "0f98821065c8d0cc",
 "MathlibExt.Geometry.CartanHadamardConjectureWanted.conjecture": "da304fcd7c71911c",
