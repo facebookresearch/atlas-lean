@@ -63,18 +63,18 @@ def a : ℕ → ℤ
   | 1 => 1
   | n + 2 => 5 * a (n + 1) - 8 * a n
 
-/-- The source recurrence, including its first nontrivial index. -/
+/-- a(n + 2) = 5a(n + 1) − 8a(n) for every n. -/
 theorem a_succ_succ (n : ℕ) : a (n + 2) = 5 * a (n + 1) - 8 * a n := rfl
 
-/-- Reduction of Sun's rational sum in `ZMod (p^e)`. For odd primes and positive
-`e`, the denominator is a unit, so the inverse represents rational reduction.
-Outside that domain this is only the totalized modular expression. -/
+/-- ∑_{k<p} a(4k) C(2k,k)³ ((−4096)^k)⁻¹ in `ZMod (p^e)`, with `ZMod`'s inverse. For an odd prime p
+the power is a unit (`denominator_isUnit`), so this is the reduction modulo p^e of the rational sum
+∑_{k<p} a(4k) C(2k,k)³/(−4096)^k. -/
 def modularSum (p e : ℕ) : ZMod (p ^ e) :=
   ∑ k ∈ Finset.range p,
     (a (4 * k) : ZMod (p ^ e)) * (Nat.choose (2 * k) k : ZMod (p ^ e)) ^ 3 *
       (((-4096 : ℤ) : ZMod (p ^ e)) ^ k)⁻¹
 
-/-- The denominators in the rational sum are units on its stated domain. -/
+/-- For a prime p ≠ 2 and all e and k, (−4096)^k is a unit in `ZMod (p^e)`. -/
 theorem denominator_isUnit (p e k : ℕ) (hp : p.Prime) (hodd : p ≠ 2) :
     IsUnit (((-4096 : ℤ) : ZMod (p ^ e)) ^ k) := by
   have htwo : ¬ p ∣ 2 := fun h =>
@@ -87,12 +87,14 @@ theorem denominator_isUnit (p e k : ℕ) (hp : p.Prime) (hodd : p ≠ 2) :
     simpa using hunit.neg
   exact hneg.pow k
 
-/-- Zhi-Wei Sun, March 13, 2013: the first, modulo-square, claim. -/
+/-- Zhi-Wei Sun, March 13, 2013: the first, modulo-square, claim: for every odd prime p,
+`modularSum p 2 = 0`, that is, ∑_{k<p} a(4k) C(2k,k)³/(−4096)^k ≡ 0 (mod p²). -/
 def squareModulusCongruence : Prop :=
   ∀ p : ℕ, p.Prime → p ≠ 2 → modularSum p 2 = 0
 
-/-- Zhi-Wei Sun, March 13, 2013: the separate modulo-cube claim in the
-three specified residue classes. -/
+/-- Zhi-Wei Sun, March 13, 2013: the separate modulo-cube claim in the three specified residue
+classes: for every odd prime p ≡ 1, 2 or 4 (mod 7), `modularSum p 3 = 0`, that is, the same sum is ≡
+0 (mod p³). -/
 def cubeModulusCongruence : Prop :=
   ∀ p : ℕ, p.Prime → p ≠ 2 →
     p % 7 ∈ ({1, 2, 4} : Set ℕ) → modularSum p 3 = 0

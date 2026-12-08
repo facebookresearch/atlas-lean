@@ -290,7 +290,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA000224/Statement.lean",
-      "imported_sha256": "f985e1f9dd86f7d6acb569cba6ee81537bec68597cb8d7e175080d63af12019d",
+      "imported_sha256": "189403bb4cc0a5bb8f0bfb0b0674d21b491968c41d10868a38cbb7155d6b6f7f",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA000224.oddPrimeCriterion"
       ],
@@ -364,7 +364,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA108866/Statement.lean",
-      "imported_sha256": "091f8f51faff67fb6477981bfbe153bd9cb28bb8deea39d5d29228c700a63e2a",
+      "imported_sha256": "8df67247d5a0ac078049055df28d8dd4c1575106450d96d41386868c98996273",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA108866.numeratorPrimeCriterion"
       ],
@@ -429,7 +429,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA179524/Statement.lean",
-      "imported_sha256": "8e0c3f1edf34c217296c250753497872c61bf05f864dcc8787b17f9304403bc6",
+      "imported_sha256": "705ba5e8376b1ad548335989eb0185c831014f9ecfa21f7697a7aa1359257438",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA179524.splitResidueCongruence",
         "OpenConjectures.NumberTheory.OeisA179524.doubledPrimeCongruence",
@@ -484,7 +484,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA179537/Statement.lean",
-      "imported_sha256": "a2d8c916b9229099275fb27a849047bbc77a826989093d3eeb7793c1d7ac17fd",
+      "imported_sha256": "9e6b2af78b23f4a9af005f125dbcd8b0b05e8a7c82e43fead4cb56b635433cb7",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA179537.splitPrimeCongruence",
         "OpenConjectures.NumberTheory.OeisA179537.inertPrimeCongruence",
@@ -537,7 +537,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA190969/Statement.lean",
-      "imported_sha256": "803fca8ae82feed87223027ec6cdc9822d02cbb49d32e153ba2726b285dee499",
+      "imported_sha256": "ae4b51f53be9b4d43c371136eba1f72c885f6364d0d85231f6315c6d925c5dc7",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA190969.squareModulusCongruence",
         "OpenConjectures.NumberTheory.OeisA190969.cubeModulusCongruence"

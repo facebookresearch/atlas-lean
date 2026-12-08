@@ -60,8 +60,9 @@ def a (n : ℕ) : ℕ :=
   if n = 0 then 1
   else Finset.card ((Finset.range n).image (fun k : ℕ => k ^ 2 % n))
 
-/-- Thomas Ordowski's odd-prime criterion (OEIS comment, April 13, 2025).
-The source's implicit exclusion of `n = 1` is necessary. -/
+/-- Thomas Ordowski's conjecture (OEIS A000224 comment, 13 April 2025), for every n > 1: n is an odd
+prime if and only if n² ≡ 1 (mod a(n)(a(n) − 1)). The comment states it for every n; at n = 1 the
+modulus is 0 and the equivalence fails, so n > 1 here. -/
 def oddPrimeCriterion : Prop :=
   ∀ (n : ℕ) (_hn : 1 < n),
     (n.Prime ∧ n ≠ 2) ↔ n ^ 2 ≡ 1 [MOD a n * (a n - 1)]

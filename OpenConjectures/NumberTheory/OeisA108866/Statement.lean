@@ -64,14 +64,14 @@ def numeratorExpression (n : ℕ) : ℚ :=
     -2 / (n : ℚ) + ∑ i ∈ Finset.range n, (2 : ℚ) ^ (i + 1) / (i + 1 : ℚ)
   else 0
 
-/-- Expansion on the natural domain of the source expression. -/
+/-- For n > 0, `numeratorExpression n = −2/n + ∑_{k=1}^{n} 2^k/k`. -/
 theorem numeratorExpression_eq (n : ℕ) (hn : 0 < n) :
     numeratorExpression n =
       -2 / (n : ℚ) + ∑ i ∈ Finset.range n, (2 : ℚ) ^ (i + 1) / (i + 1 : ℚ) := by
   simp only [numeratorExpression, ite_eq_left hn]
 
-/-- Thomas Ordowski's criterion, March 2, 2020, closed over all `n > 3`.
-`Rat.num` is the reduced integer numerator, and the modulus is the integer `n²`. -/
+/-- Thomas Ordowski's conjecture (OEIS A108866 comment, 2 March 2020): for every n > 3, the reduced
+numerator (`Rat.num`) of −2/n + ∑_{k=1}^{n} 2^k/k is divisible by n² if and only if n is prime. -/
 def numeratorPrimeCriterion : Prop :=
   ∀ (n : ℕ) (_hn : 3 < n),
     (numeratorExpression n).num ≡ 0 [ZMOD (n : ℤ) ^ 2] ↔ n.Prime
