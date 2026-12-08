@@ -314,17 +314,22 @@ of `K_N` has temperature `1`, and a single mutant of fitness `r` fixes with prob
 `ρ(K_N, r, U) = ρ(K_N, r, T) = (1 - 1/r) / (1 - 1/r^N)`. For every fixed `r > 1` this value tends
 to `1 - 1/r` as `N → ∞`.
 
-Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak state
-`ρ(K_N, r, U) = ρ(K_N, r, T) = (1 - 1/r) / (1 - 1/r^N) → 1 - 1/r` for mutants of fitness `r > 1`
-(Methods, "Amplifiers", Eq. (2)), on a complete graph that their Fig. 1b draws with self-loops.
-Tkadlec, Pavlogiannis, Chatterjee and Nowak state the value `(1 - 1/r) / (1 - 1/r^N)` for `r > 1`
-for the complete graph `K_N` with all edges of unit weight (Introduction, and Results, "Amplifiers
-and strong amplifiers"). The range `0 < r < 1`, the value from each vertex and the temperatures are
-derived here.
+Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak work on the complete graph with
+self-loops that describes the well-mixed population (Introduction; Fig. 1b). They state that there
+a single mutant of relative fitness `r` fixes with probability `(1 - 1/r) / (1 - 1/r^N)`, which
+tends to `1 - 1/r` for `r > 1` (Introduction; Supplementary Note 1, Section 2.1), that this
+probability does not depend on where the mutant arises (Supplementary Note 1, Section 2.1), and
+that `ρ(K_N, r, U) = ρ(K_N, r, T) = (1 - 1/r) / (1 - 1/r^N) → 1 - 1/r` for mutants of fitness
+`r > 1` (Methods, "Amplifiers", Eq. (2)). Tkadlec, Pavlogiannis, Chatterjee and Nowak state the
+value `(1 - 1/r) / (1 - 1/r^N)` for `r > 1` for the complete graph `K_N` with all edges of unit
+weight (Introduction, and Results, "Amplifiers and strong amplifiers"). The temperatures are
+derived here, and so is the value on `K_N` without self-loops for `0 < r < 1`.
 
 Source: A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily
 strong amplifiers of natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71
-(the version read: the copy in PubMed Central), Fig. 1b and Methods, "Amplifiers", Eq. (2);
+(the version read: the copy in PubMed Central), Introduction, Fig. 1b and Methods, "Amplifiers",
+Eq. (2), and Supplementary Note 1, Section 2.1 (the version read: the Supplementary Information
+file in PubMed Central);
 J. Tkadlec, A. Pavlogiannis, K. Chatterjee and M. A. Nowak, "Fast and strong amplifiers of natural
 selection", Nat. Commun. 12 (2021) 4009 (the version read: the copy in PubMed Central),
 Introduction, and Results, "Amplifiers and strong amplifiers". -/
@@ -970,9 +975,10 @@ private theorem temperatureFixation_star_le (M : ℕ) {r : ℝ} (hr : 1 < r) :
       _ ≤ 2 * (1 + x) ^ 2 / x * ((n + x) * (n * x + 1) * D) :=
           mul_le_mul_of_nonneg_left h1 (by positivity)
 
-/-- **The star is a uniform amplifier but not a temperature amplifier.** For `N` vertices, let
-`S_N` be the star, whose centre is joined to each of the
-other `N - 1` vertices, the leaves, with unit weights and no self-loops (`starWeights N`).
+/-- **Stars with at least three vertices are uniform amplifiers but not temperature amplifiers.**
+For `N` vertices, let `S_N` be the star, whose centre is joined to each of the other `N - 1`
+vertices, the leaves, with unit weights and no self-loops (`starWeights N`).
+
 * For `N ≥ 3`, the centre has temperature `N - 1` and every leaf temperature `1 / (N - 1)`.
 * For `N ≥ 3`, `S_N` is a uniform amplifier: `ρ(S_N, r, U) > (1 - 1/r) / (1 - 1/r^N)` for every
   `r > 1`.
