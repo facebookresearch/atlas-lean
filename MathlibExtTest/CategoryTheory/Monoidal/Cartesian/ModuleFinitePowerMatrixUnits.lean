@@ -12,6 +12,8 @@ import MathlibExt.CategoryTheory.Monoidal.Cartesian.ModuleFinitePowerMatrixUnits
 import all MathlibExtTest.CategoryTheory.Monoidal.Cartesian.ModuleFinitePowerMatrix
 import all MathlibExt.CategoryTheory.Monoidal.Cartesian.ModuleFinitePowerMatrix
 import all MathlibExt.CategoryTheory.Monoidal.Cartesian.ModuleFinitePower
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.LinearAlgebra.Finsupp.Defs
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -132,5 +134,166 @@ example : IsIso (scalarMap (row 1)) :=
 example : toMatrix terminalS terminalS_carrier (inv nativeIso.hom) = row (-1) :=
   toMatrix_inv_eq_unit_inv terminalS terminalS_carrier nativeIso.hom unitRow
     (readMatrix.apply_symm_apply (row 1)).symm
+
+namespace OneSidedInverse
+
+open ModuleFinitePowerMatrixTest (Token uniqueMap maps_equal)
+
+private abbrev V := ℕ →₀ ℤ
+private abbrev E := Module.End ℤ V
+
+private def upShift : E := Finsupp.lmapDomain ℤ ℤ Nat.succ
+private def downShift : E := Finsupp.lcomapDomain Nat.succ Nat.succ_injective
+private def e₀ : V := Finsupp.single 0 1
+
+private theorem down_up : downShift * upShift = 1 := by
+  apply LinearMap.ext
+  intro v
+  exact Finsupp.leftInverse_lcomapDomain_mapDomain (R := ℤ) (M := ℤ)
+    Nat.succ Nat.succ_injective v
+
+private theorem down_e₀ : downShift e₀ = 0 := by
+  ext i
+  simp [downShift, e₀]
+
+private theorem up_down_e₀ : (upShift * downShift) e₀ = 0 := by
+  rw [mul_apply_eq_comp, down_e₀, map_zero]
+
+private def tailModule : ModuleObjCat (C := Type) E where
+  X := Token
+  moduleObj := {
+    zero := uniqueMap
+    add := uniqueMap
+    neg := uniqueMap
+    smul := uniqueMap
+    zero_add := maps_equal _ _
+    add_zero := maps_equal _ _
+    add_assoc := maps_equal _ _
+    left_neg := maps_equal _ _
+    right_neg := maps_equal _ _
+    add_comm := maps_equal _ _
+    one_smul := maps_equal _ _
+    mul_smul := maps_equal _ _
+    smul_add := maps_equal _ _
+    add_smul := maps_equal _ _ }
+
+private def tailTerminal : IsTerminal tailModule.X :=
+  IsTerminal.ofUniqueHom (fun _ ↦ uniqueMap) (fun _ _ ↦ maps_equal _ _)
+
+private abbrev regularPower := power (ModuleObjCat.regular (C := Type) E) tailModule 1
+private abbrev Rows := Matrix (Fin 1) (Fin 1) (𝟙_ Type ⟶ E)
+private def entryRow (a : E) : Rows := Matrix.of fun _ _ ↦ ↾fun _ ↦ a
+private abbrev rightMultiply (a : E) : regularPower ⟶ regularPower :=
+  ofMatrix tailModule tailTerminal (entryRow a)
+
+private theorem entry_mul (a b : E) : entryRow a * entryRow b = entryRow (a * b) := by
+  apply Matrix.ext
+  intro i j
+  simp only [Matrix.mul_apply, Fin.sum_univ_one, entryRow, Matrix.of_apply]
+  rfl
+
+private theorem entry_one : entryRow (1 : E) = 1 := by
+  apply Matrix.ext
+  intro i j
+  fin_cases i
+  fin_cases j
+  rfl
+
+private def matrixAtZero (m : Rows) : ℤ := (m 0 0 PUnit.unit e₀) 0
+
+/-- One product of the original rank-one matrices is the identity. In the reverse order,
+its scalar kills the zeroth basis vector, instead of fixing it. -/
+example : entryRow downShift * entryRow upShift = 1 ∧
+    matrixAtZero (entryRow upShift * entryRow downShift) = 0 ∧ matrixAtZero 1 = 1 := by
+  constructor
+  · rw [entry_mul, down_up, entry_one]
+  · constructor
+    · rw [entry_mul]
+      change ((upShift * downShift) e₀) 0 = 0
+      rw [up_down_e₀]
+      rfl
+    · rw [← entry_one]
+      change e₀ 0 = 1
+      simp [e₀]
+
+private theorem arrow_apply (a : E) (x : E × Token) :
+    (rightMultiply a).hom x = (x.1 * a, token) := by
+  let y : E × Token := (rightMultiply a).hom x
+  change y = (x.1 * a, token)
+  refine Prod.ext ?_ (Subtype.ext (y.2.property.trans token.property.symm))
+  let probe : 𝟙_ Type ⟶ regularPower.X := ↾fun _ ↦ x
+  have h := ofMatrix_value tailModule tailTerminal (entryRow a) probe (0 : Fin 1)
+  rw [Fin.sum_univ_one] at h
+  exact congrArg (fun f : 𝟙_ Type ⟶ E ↦ f PUnit.unit) h
+
+private theorem composite_apply (a b : E) (x : E × Token) :
+    (rightMultiply a ≫ rightMultiply b).hom x = (x.1 * (a * b), token) := by
+  change (rightMultiply b).hom ((rightMultiply a).hom x) = _
+  rw [arrow_apply, arrow_apply, mul_assoc]
+
+private def point (a : E) : 𝟙_ Type ⟶ regularPower.X := ↾fun _ ↦ (a, token)
+
+private def readAtZero (f : regularPower ⟶ regularPower) : ℤ :=
+  (((point 1 ≫ f.hom ≫ regularCoordinate tailModule 1 0) PUnit.unit) e₀) 0
+
+/-- The actual rank-one arrows compose to the identity only in the displayed order.
+The unit input reads `0` in the opposite order and `1` under the identity. -/
+example : rightMultiply downShift ≫ rightMultiply upShift = 𝟙 regularPower ∧
+    readAtZero (rightMultiply upShift ≫ rightMultiply downShift) = 0 ∧
+    readAtZero (𝟙 regularPower) = 1 := by
+  constructor
+  · apply ModuleObjCat.hom_ext
+    apply ConcreteCategory.ext_apply
+    rintro ⟨a, t⟩
+    have h := composite_apply downShift upShift ((a : E), (t : Token))
+    rw [down_up, mul_one] at h
+    exact h.trans (Prod.ext rfl (Subtype.ext (token.property.trans t.property.symm)))
+  · constructor
+    · have h := congrArg (fun x : E × Token ↦ (x.1 e₀) 0)
+        (composite_apply upShift downShift (1, token))
+      change readAtZero (rightMultiply upShift ≫ rightMultiply downShift) =
+        (((1 : E) * (upShift * downShift)) e₀) 0 at h
+      rw [one_mul, up_down_e₀] at h
+      exact h
+    · change e₀ 0 = 1
+      simp [e₀]
+
+private abbrev missingCoordinate : E := 1 - upShift * downShift
+
+private theorem missing_up : missingCoordinate * upShift = 0 := by
+  change (1 - upShift * downShift) * upShift = 0
+  rw [sub_mul, one_mul, mul_assoc, down_up, mul_one, sub_self]
+
+private theorem missing_at_zero : (missingCoordinate e₀) 0 = 1 := by
+  change (e₀ - (upShift * downShift) e₀) 0 = 1
+  rw [up_down_e₀, sub_zero]
+  simp [e₀]
+
+/-- The shift arrow has no inverse in the other order, not just a failed candidate.
+The original points with scalar `1 - upShift * downShift` and zero collide under it. -/
+example : ¬ ∃ g : regularPower ⟶ regularPower,
+    rightMultiply upShift ≫ g = 𝟙 regularPower := by
+  rintro ⟨g, hg⟩
+  have collision : point missingCoordinate ≫ (rightMultiply upShift).hom =
+      point 0 ≫ (rightMultiply upShift).hom := by
+    apply ConcreteCategory.ext_apply
+    rintro ⟨⟩
+    change (rightMultiply upShift).hom (missingCoordinate, token) =
+      (rightMultiply upShift).hom ((0 : E), token)
+    have h : missingCoordinate * upShift = (0 : E) * upShift :=
+      missing_up.trans (zero_mul upShift).symm
+    exact (arrow_apply upShift (missingCoordinate, token)).trans
+      ((congrArg (fun v : E ↦ (v, token)) h).trans
+        (arrow_apply upShift ((0 : E), token)).symm)
+  have h := congrArg (fun f : 𝟙_ Type ⟶ regularPower.X ↦ f ≫ g.hom) collision
+  have hg' : (rightMultiply upShift).hom ≫ g.hom = 𝟙 regularPower.X :=
+    congrArg ModuleObjCat.Hom.hom hg
+  simp only [Category.assoc, hg', Category.comp_id] at h
+  have bad := congrArg (fun f : 𝟙_ Type ⟶ regularPower.X ↦
+    (((f ≫ regularCoordinate tailModule 1 0) PUnit.unit) e₀) 0) h
+  change (missingCoordinate e₀) 0 = 0 at bad
+  exact (by decide : (1 : ℤ) ≠ 0) (missing_at_zero.symm.trans bad)
+
+end OneSidedInverse
 
 end ModuleFinitePowerMatrixUnitsTest
