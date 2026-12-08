@@ -51,12 +51,12 @@ def IsSolution {ι : Type*} [Fintype ι] [DecidableEq ι]
   IsIntegralCurveOn z (fun _ => field β γ ν A) (Set.Ici 0) ∧
     ∀ t, 0 ≤ t → Feasible (z t)
 
-/-- **Global stability of the SIS patch endemic equilibrium with equal migration rates.**
-For finitely many, nonempty patches, positive transmission and recovery rates, a symmetric
-irreducible connectivity matrix, common migration rate `ν > 0`, and `R₀ > 1`, there is a
-unique normalized endemic equilibrium with every infectious coordinate strictly positive.
-Forward solutions exist in the feasible region for every initial state with some infection;
-the equilibrium is Lyapunov stable relative to these states and attracts every such solution.
+/-- **Unique globally stable SIS patch endemic state for positive common migration.** For finitely
+many, nonempty patches, positive transmission and recovery rates, a symmetric irreducible
+connectivity matrix, common migration rate `ν > 0`, and `R₀ > 1`, there is a unique normalized
+endemic equilibrium with every infectious coordinate strictly positive. Forward solutions exist in
+the feasible region for every initial state with some infection; the equilibrium is Lyapunov stable
+relative to these states and attracts every such solution.
 
 Total population is normalized to one, as in the disease-free state `(1/ℓ, 0)`.
 The common migration rate is positive; allowing zero would disconnect the patch dynamics.

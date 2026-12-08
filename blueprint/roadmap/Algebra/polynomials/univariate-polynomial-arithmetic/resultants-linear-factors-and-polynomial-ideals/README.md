@@ -8,4 +8,4 @@ Resultants of monic polynomials and multiplicative functions given by them, idea
 - [Rational polynomials that are signed powers of a linear factor](eq-one-or-eq-neg-one-of-map-eq-c-mul-x-a.md)
 - [Multiplicative functions on monic polynomials as resultants](exists-monic-eq-resultant-of-mul-of-fora.md)
 - [Polynomial values and the Gauss norm over a nonarchimedean field](log-abv-eval-eq-log-gauss-norm-add-sum.md)
-- [Modules over ℚ\[X\] killed by Xⁿ − 1](nonempty-linear-equiv-of-finrank-torsion.md)
+- [Modules over the rational polynomial ring killed by Xⁿ − 1](nonempty-linear-equiv-of-finrank-torsion.md)

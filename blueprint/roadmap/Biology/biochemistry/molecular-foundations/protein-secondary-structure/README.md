@@ -5,6 +5,11 @@ The regular local shapes of a polypeptide backbone, starting with the α helix: 
 The pages treat ideal, straight structures. They do not predict which sequences fold into which structure.
 
 - [Geometry and hydrogen bonds of the α helix](geometry-and-hydrogen-bonds-of-the-alpha-helix.md)
+- [Point](point.md)
+- [Helical Backbone](helical-backbone.md)
+- [Position](position.md)
+- [Atom Position](atom-position.md)
+- [Nh Carbonyl Hydrogen Bond](nh-carbonyl-hydrogen-bond.md)
 
 ## Existing foundations to reuse
 
