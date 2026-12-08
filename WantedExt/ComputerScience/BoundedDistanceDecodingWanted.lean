@@ -41,11 +41,7 @@ The acceptable outputs for `(b, t)` are exactly the lattice vectors `v ∈ L` cl
 is `‖t - v‖ ≤ ‖t - w‖` for every `w ∈ L`. On either promise the outputs are nonempty and form a
 subsingleton, so there is exactly one lattice vector closest to `t`.
 
-Distance to the lattice is `Metric.infDist` to its coercion to a set; closeness is via norms.
-The bound `d` ranges over `ℝ`. The page states only `d < λ₁/2` for the absolute form; the promise
-inequality `dist ≤ d` here parallels the relative `≤`. Positive dimension `0 < n` is required for
-the same reason as in `gapSVPAndSIVP`: the imported minima use infima, and in dimension zero the
-first minimum is zero with no nonzero vector attaining it.
+The dimension `n` is positive, and the absolute distance bound `d` ranges over `ℝ`.
 
 Source: O. Regev, *On Lattices, Learning with Errors, Random Linear Codes, and Cryptography*,
 JACM 56 (2009), article 34; STOC (2005). -/
