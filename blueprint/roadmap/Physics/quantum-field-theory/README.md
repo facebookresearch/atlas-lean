@@ -11,3 +11,4 @@ Quantum fields, gauge charges, their symmetries and explicitly specified models 
 - [Module categories and Morita equivalence](module-categories-and-morita-equivalence/README.md)
 - [State-sum TQFTs and higher gauge theory](state-sum-tqfts-and-higher-gauge-theory/README.md)
 - [Lattice models of topological order](lattice-models-of-topological-order/README.md)
+- [Non-invertible symmetries and SymTFT](non-invertible-symmetries-and-symtft/README.md)
