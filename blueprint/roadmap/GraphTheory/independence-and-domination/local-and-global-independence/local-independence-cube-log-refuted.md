@@ -6,9 +6,13 @@ every set of $\lfloor (\log n)^3 \rfloor$ vertices contains an independent set o
 $\lceil \log n \rceil$ vertices (natural logarithm) has an independent set of at least
 $c\,(\log n)^3$ vertices. Equivalently, for every $c > 0$ there are infinitely many $n$ with such a
 graph whose independent sets all have fewer than $c\,(\log n)^3$ vertices. That is, the proposition
-[Erdős Problem 804, second question](local-independence-cube-log.md) is false. Status (2007): Alon
-and Sudakov answered the cubic-logarithmic second question negatively (*On graphs with subgraphs
-having large independence numbers*, J. Graph Theory 56, 149–157, abstract).
+[Erdős Problem 804, second question](local-independence-cube-log.md) is false. Alon and Sudakov
+(2007), abstract: "Let $G$ be a graph on $n$ vertices in which every induced subgraph on
+$s = \log^3 n$ vertices has an independent set of size at least $t = \log n$. What is the largest
+$q = q(n)$ so that every such $G$ must contain an independent set of size at least $q$? This is one
+of several related questions raised by Erdős and Hajnal. We show that
+$q(n) = \Theta(\log^2 n/\log\log n)$, …" (exponents as printed; the text layer of the authors' PDF
+drops them).
 
 ## Sources
 
