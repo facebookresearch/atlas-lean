@@ -4,13 +4,13 @@ A two-layer ReLU network of width $m$ trained by Damian, Lee, and Soltanolkotabi
 
 Let $d \ge r \ge 1$ and $p \ge 2$ be integers, let $x_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, I_d)$, and let $y_i = f^*(x_i) + \varepsilon_i$ with symmetric two-point label noise $\varepsilon_i \stackrel{\text{i.i.d.}}{\sim} \mathrm{Unif}\{\,-\varsigma, \varsigma\,\}$ (Section 2.1), where $f^*(x) = g(U^\top x)$ is a degree-$p$ polynomial normalized to $\mathbb{E}[f^*(x)^2] = 1$ on an unknown $r$-dimensional subspace $U \in \mathbb{R}^{d \times r}$ ($U^\top U = I_r$) satisfying Damian–Lee–Soltanolkotabi Assumptions 1–2 with $H = \mathbb{E}[\nabla^2 f^*(x)]$ of rank $r$ and normalized pseudo-inverse parameter $\kappa = \|H^\dagger\|_{\mathrm{op}} / \sqrt{r}$.
 
-Train a two-layer ReLU network of width $m$ via Algorithm 1 (subtract the fitted linear part $\alpha + \beta \cdot x$, take one first-layer gradient step with $\eta_1 = \tilde{O}(\sqrt{d})$ and weight decay $\lambda_1 = \eta_1^{-1}$, re-sample biases, and run $T = \tilde{\Theta}(\eta^{-1} \lambda^{-1})$ steps of weight-decayed gradient descent on the second layer $a$ using the same data). Then (Theorem 1) whenever $n \ge \tilde{\Omega}(d^2 \kappa^2 r)$ and $d \ge \tilde{\Omega}(\kappa r^{3/2})$, with probability at least $0.99$,
+Train a two-layer ReLU network of width $m$ via Algorithm 1 (subtract the fitted linear part $\alpha + \beta \cdot x$, take one first-layer gradient step with $\eta_1 = \tilde{O}(\sqrt{d})$ and weight decay $\lambda_1 = \eta_1^{-1}$, re-sample biases, and run $T = \tilde{\Theta}(\eta^{-1} \lambda^{-1})$ steps of gradient descent with learning rate $\eta$ and weight decay $\lambda$ on the second layer $a$ using the same data, where $\lambda$ is a suitable weight decay and $\eta$ is sufficiently small). Then (Theorem 1) whenever $n \ge \tilde{\Omega}(d^2 \kappa^2 r)$ and $d \ge \tilde{\Omega}(\kappa r^{3/2})$, with probability at least $0.99$,
 
 $$
 \mathbb{E}_{x, y}\bigl[|f_{\theta(T)}(x) - y|\bigr] - \varsigma \le \tilde{O}\left(\sqrt{\frac{d \, r^p \kappa^{2 p}}{n}} + \sqrt{\frac{r^p \kappa^{2 p}}{m}} + \frac{1}{n^{1/4}}\right).
 $$
 
-For fixed $\kappa$, this gives sample complexity $n = \tilde{O}(d^2 r + d r^p)$ (further reduced to $d^2 r + r^p$ in Theorem 3 when fresh data is drawn after the first step), strictly beating fixed kernels that require $n \gg d^{p - \delta}$ samples for degree-$p$ polynomials.
+For fixed $\kappa$, this gives sample complexity $n = \tilde{O}(d^2 r + d r^p)$ (further reduced to $d^2 r + r^p$ in Theorem 3 when fresh data is drawn after the first step), which contrasts with the lower bound for random features and NTK methods requiring $d^p$ samples to learn any degree-$p$ polynomial (Damian–Lee–Soltanolkotabi, Section 1).
 
 ## Depends on
 

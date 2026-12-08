@@ -4,13 +4,13 @@ Any correlational statistical query (CSQ) algorithm making $q$ queries to learn 
 
 Let $d \ge 2$ and let $x \sim \mathcal{N}(0, I_d)$. A **correlational statistical query (CSQ)** with tolerance $\tau > 0$ specifies a query function $h \in L^2(\mathcal{N}(0, I_d))$ with $\|h\|_{L^2} \le 1$ and receives any $v \in \mathbb{R}$ satisfying $|v - \mathbb{E}[y \, h(x)]| \le \tau$.
 
-1. **Single-index CSQ lower bound (Damian–Nichani–Ge–Lee Theorem 2).** Let $\sigma \in L^2(\mathcal{N}(0, 1))$ be a normalized link function with information exponent $k^* \ge 1$, and consider $\mathcal{F}_\sigma = \{\sigma(w \cdot x) : w \in \mathbb{S}^{d-1}\}$. Any CSQ algorithm using $q$ queries requires tolerance
+1. **Single-index CSQ lower bound (Damian–Nichani–Ge–Lee Theorem 2).** Let $\sigma$ be a link function with $\mathbb{E}_{z \sim \mathcal{N}(0, 1)}[\sigma(z)^2] = 1$ that is differentiable with $|\sigma'(z)| \le C_1 (1 + z^2)^{C_2}$ for some constants $C_1, C_2$ (Assumption 1 of the source), with information exponent $k^* \ge 1$, and consider $\mathcal{F}_\sigma = \{\sigma(w \cdot x) : w \in \mathbb{S}^{d-1}\}$. Any CSQ algorithm using $q$ queries requires tolerance
 
 $$
 \tau \lesssim \left(\frac{\log(q d)}{d}\right)^{k^* / 4}
 $$
 
-to output a predictor $f \in \mathcal{F}_\sigma$ with population squared loss strictly less than $1/2$.
+to output a predictor $f \in \mathcal{F}_\sigma$ with population correlation loss $\mathbb{E}[1 - f(x) \, y] < 1/2$ (Section 3.2 of the source).
 2. **Degree-$p$ polynomial CSQ lower bound (Damian–Lee–Soltanolkotabi Theorem 2 and Section 5.2).** For every integer $p \ge 0$, there exists a class $\mathcal{F}_p$ of degree-$p$ single-index polynomials such that any CSQ learner using $q$ queries requires tolerance $\tau \le \log^{p/4}(q d) / d^{p/4}$ to output $f \in \mathcal{F}_p$ with $L^2$ loss at most $1$.
 
 ## Depends on

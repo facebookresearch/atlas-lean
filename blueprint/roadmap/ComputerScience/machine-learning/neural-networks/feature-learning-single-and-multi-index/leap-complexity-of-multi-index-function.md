@@ -14,7 +14,7 @@ $$
 \operatorname{Leap}(h^*) = \min_{\pi \in \Pi_m} \max_{1 \le i \le m} \left\|S_{\pi(i)} \setminus \bigcup_{j=0}^{i-1} S_{\pi(j)}\right\|_1.
 $$
 
-In the Boolean setting, $\operatorname{Leap}(h^*) = 1$ if and only if $h^*$ satisfies the merged-staircase property; in the Gaussian single-index case ($P = 1$), $\operatorname{Leap}(h^*)$ counts multiplicity and reduces to the information exponent $k^*$.
+In the Boolean setting, $\operatorname{Leap}(h^*) = 1$ if and only if $h^*$ satisfies the merged-staircase property, and in the Gaussian case each new coordinate is counted with multiplicity (Section 1.1). The source relates the leap complexity to the information exponent of Ben Arous, Gheissari, and Jagannath (Section 1.3).
 
 ## Depends on
 

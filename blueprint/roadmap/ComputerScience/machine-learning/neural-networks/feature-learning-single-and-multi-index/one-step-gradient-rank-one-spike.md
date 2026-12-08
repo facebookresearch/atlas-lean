@@ -14,7 +14,6 @@ $$
 \|G_0 - A\|_{\mathrm{op}} \le \frac{C \log^2 n}{\sqrt{n}} \, \|G_0\|_{\mathrm{op}}.
 $$
 
-At learning rate $\eta = \Theta(1)$, Ba et al. Theorem 3 characterizes the resulting BBP-type outlier singular value and alignment of the leading singular vector of $W_1 = W_0 + \eta \sqrt{N} G_0$ with the target direction $\theta^*$.
 
 ## Depends on
 
@@ -28,4 +27,4 @@ At learning rate $\eta = \Theta(1)$, Ba et al. Theorem 3 characterizes the resul
 
 ## Sources
 
-- J. Ba, M. A. Erdogdu, T. Suzuki, Z. Wang, D. Wu, and G. Yang, *High-dimensional asymptotics of feature learning: how one gradient step improves the representation*, Advances in Neural Information Processing Systems 35 (NeurIPS 2022), 37932–37946, Proposition 2 and Theorem 3. <https://doi.org/10.52202/068431-2749>
+- J. Ba, M. A. Erdogdu, T. Suzuki, Z. Wang, D. Wu, and G. Yang, *High-dimensional asymptotics of feature learning: how one gradient step improves the representation*, Advances in Neural Information Processing Systems 35 (NeurIPS 2022), 37932–37946, Proposition 2. <https://doi.org/10.52202/068431-2749>

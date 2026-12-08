@@ -14,7 +14,7 @@ $$
 \Bigl|R_H(f_d, X) - R_H(P_{\le \ell} f_d, X) - \|P_{>\ell} f_d\|_{L^2}^2\Bigr| \le \varepsilon \|f_d\|_{L^2} \|P_{>\ell} f_d\|_{L^2},
 $$
 
-and in particular $R_H(f_d, X) \ge \|P_{>\ell} f_d\|_{L^2}^2 - \varepsilon \|f_d\|_{L^2} \|P_{>\ell} f_d\|_{L^2}$. Specializing to $\ell = 1$ ($n \le d^{2 - \delta}$, covering the proportional regime $n \asymp d$) shows that no rotationally invariant fixed kernel can beat the nonlinear energy $\|P_{>1} f_d\|_{L^2}^2$ (which for a single-index target $\phi(\langle x, \theta^* \rangle)$ converges to $\sum_{k \ge 2} c_k(\phi)^2 / k!$, Section 3.3 Equation (23)).
+and in particular $R_H(f_d, X) \ge \|P_{>\ell} f_d\|_{L^2}^2 - \varepsilon \|f_d\|_{L^2} \|P_{>\ell} f_d\|_{L^2}$. Specializing to $\ell = 1$ ($n \le d^{2 - \delta}$, covering the proportional regime $n \asymp d$) shows that no rotationally invariant fixed kernel can beat the nonlinear energy $\|P_{>1} f_d\|_{L^2}^2$ (for a single-index target $f_d(x) = \sigma(\langle w, x \rangle)$ with $\|w\|_2 = 1$ and $d^{1 + \delta} \le n \le d^{2 - \delta}$, Section 3.3, Equation (23), gives $R_H(\sigma; X) = \|\sigma_{>1}\|_{L^2(\mathbb{R}, \gamma)}^2 + o_{d, \mathbb{P}}(1) \cdot \|\sigma\|_{L^2(\mathbb{R}, \gamma)}^2$, where $\sigma_{>1}$ is the projection of $\sigma$ orthogonal to polynomials of degree at most $1$ in $L^2(\mathbb{R}, \gamma)$).
 
 ## Depends on
 
