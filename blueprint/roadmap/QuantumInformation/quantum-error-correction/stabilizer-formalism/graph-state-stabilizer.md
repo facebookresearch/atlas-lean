@@ -17,4 +17,5 @@ indexing the qubits by `Fin n`.
 
 ## Sources
 
-- M. Hein, J. Eisert and H. J. Briegel, *Multiparty entanglement in graph states*, Phys. Rev. A 69 (2004), 062311, arXiv:quant-ph/0307130, Section II, equations (6)-(7) and the Ising-interaction (controlled-`Z`) description of `|G⟩`; M. Van den Nest, J. Dehaene and B. De Moor, *Graphical description of the action of local Clifford transformations on graph states*, Phys. Rev. A 69 (2004), 022316, arXiv:quant-ph/0308151, Section II.
+- M. Hein, J. Eisert and H. J. Briegel, *Multiparty entanglement in graph states*, Phys. Rev. A 69 (2004), 062311, [arXiv:quant-ph/0307130](https://arxiv.org/abs/quant-ph/0307130), §II.B, equations (5)–(10) and the text following (7) on the joint eigenbasis.
+- M. Van den Nest, J. Dehaene and B. De Moor, *Graphical description of the action of local Clifford transformations on graph states*, Phys. Rev. A 69 (2004), 022316, [arXiv:quant-ph/0308151](https://arxiv.org/abs/quant-ph/0308151), §§II.A–B (stabilizer generators and column convention).
