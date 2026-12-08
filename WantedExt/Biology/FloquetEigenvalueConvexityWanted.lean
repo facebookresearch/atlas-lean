@@ -104,9 +104,10 @@ noncomputable def interpolate {I : ℕ} (θ : ℝ) (c₁ c₂ : Coefficients I) 
 noncomputable def arithmeticMean (T : ℝ) (f : ℝ → ℝ) : ℝ :=
   (∫ t in Set.Icc 0 T, f t) / T
 
-/-- Geometric time mean with the extended-log convention: zero on a positive-measure
-zero set, or when the negative logarithm has divergent integral. For nonnegative integrable
-rates the positive logarithm is integrable, so the remaining branch is exactly `exp(mean log)`. -/
+/-- Geometric time mean with the extended-log convention: zero when `f` vanishes on a set of
+positive measure in `[0, T]`, or when the negative logarithm has divergent integral. For
+nonnegative integrable rates the positive logarithm is integrable, so the remaining branch is
+exactly `exp(mean log)`. -/
 noncomputable def geometricMean (T : ℝ) (f : ℝ → ℝ) : ℝ := by
   classical
   exact if (∀ᵐ t ∂volume.restrict (Set.Icc 0 T), 0 < f t) ∧
@@ -152,7 +153,7 @@ inspired by the Collatz–Wielandt characterization (Appendix A, (7), written th
 renewal equation): the infimum of the levels admitting a positive periodic dual
 sub-eigenfunction, without assuming existence of eigenelements. Autonomous Perron values are
 defined here in the same way, with time-independent adjoints. All
-level sets used in a comparison are nonempty and bounded below, so their real infima
+level sets used in a comparison are assumed nonempty and bounded below, so their real infima
 represent finite growth values.
 
 Source: Jean Clairambault, Stéphane Gaubert and Thomas Lepoutre,
