@@ -17,4 +17,5 @@ On large configuration-model networks, SIR epidemics with arbitrary (non-exponen
 - [Passage Time](passage-time.md)
 - [Infection Time](infection-time.md)
 - [Cavity Attempt Time](cavity-attempt-time.md)
+- [Equivalence and exactness of the message-passing and edge-based compartmental models](message-passing-ebcm-equivalence.md)
 - [Message passing and edge-based models for non-Markovian SIR](message-passing-and-edge-based-models-for-non-markovian-sir.md)
