@@ -54,8 +54,7 @@ given resistance mutation, and let `T ≥ 0`. Write `B = B(T)` for the birth-cou
 (`acquisitionProb b d μ T N₀`). Then:
 
 1. `B = b N₀ e^{(b-d)T} / (b - d)`;
-2. `μ B / (1 + μ B) ≤ R ≤ μ B`: the approximation `R ≈ μ B` for `μ B ≪ 1`, so `R / (μ B) → 1`
-   as `μ B → 0`.
+2. `μ B / (1 + μ B) ≤ R ≤ μ B`, which compare `R` with the approximation `μ B`.
 
 The upper bound's Bernoulli condition `1 ≤ B` needs no extra hypothesis: since
 `e^{(b-d)T} ≥ 1` and `b / (b - d) ≥ 1`, `B ≥ N₀`, so it holds whenever `N₀ ≥ 1`; with `N₀ = 0`,
