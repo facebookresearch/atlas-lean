@@ -1,12 +1,17 @@
-# Four Prop All holds
+# The finite free Stam inequality
 
-Claimed to hold (unrefereed): Theorem B.1 proves the inequality for every degree n and all monic real-rooted p,
-q including repeated roots (Phi = infinity convention, matching Phi's ⊤ branch); degrees 2 and 3
-are special cases. Lean degenerate cases n = 0, 1 give ⊤ ≤ ⊤ (Phi = 0, 1/0 = ⊤ in ENNReal) and
-are trivially true. All three targets hold. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Theorem B.1 of
-arXiv:2602.05192v2 (Appendix B.4) proves the inequality for all monic real-rooted p, q of every
-degree n, repeated roots included via Lemma B.2. Source: First Proof, arXiv:2602.05192v2,
-Appendix B.4 (Garza Vargas, Srivastava, Stier), Theorem B.1,
-https://arxiv.org/html/2602.05192v2. Moved from
-`OpenConjectures/Algebra/FiniteAdditiveConvolution`.
+The statement that for every natural number $n$ and all real
+polynomials $p$ and $q$ that are monic of degree $n$ and each have $n$ real roots counted with
+multiplicity, $1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_n q)$, read in the extended
+nonnegative reals, where $1/0 = \infty$ and $1/\infty = 0$.
+
+J. Garza Vargas, N. Srivastava and Z. Stier state this inequality for any two monic real-rooted
+polynomials of degree $n$ as Theorem B.1 of "The finite free Stam inequality", Appendix B.4 of the
+unrefereed preprint M. Abouzaid et al., "First Proof", arXiv:2602.05192v2 (2026), and claim a proof
+there; they describe it as "conjectured by D. Shlyakhtenko". Their unrefereed preprint "Finite Free
+Information Inequalities", arXiv:2602.15822v2 (2026), states the finite free Stam inequality as
+Theorem 1.4 and derives this form from it (Remark 1.5).
+
+## Sources
+
+- J. Garza Vargas, N. Srivastava and Z. Stier, *The finite free Stam inequality*, Appendix B.4 of M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026, unrefereed), Theorem B.1, https://arxiv.org/abs/2602.05192v2; J. Garza-Vargas, N. Srivastava and Z. Stier, *Finite Free Information Inequalities*, arXiv:2602.15822v2 (2026, unrefereed), Theorem 1.4 and Remark 1.5, https://arxiv.org/abs/2602.15822v2.
