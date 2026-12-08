@@ -51,6 +51,11 @@ A preference is main's `StrictTotalOrder`, with `r.lt b a` meaning that `b` is p
 a profile is a map from agents to preferences, and a mechanism a map from profiles to matrices.
 The null object is any object `null`; its supply plays no role in these results.
 
+The source also says that a mechanism satisfies a property of random assignments if its outcome has
+it at every profile, and that a random assignment stochastically dominates another at a profile if
+each agent's random allocation does at that agent's preference. No declaration here states these
+two conventions; `IsSDEfficient` spells out the second.
+
 For the converse, at an acceptable object `a` the truncation `cutBelow r a null` keeps exactly the
 objects at least as good as `a` acceptable, and it is a truncation of every preference with the
 same ranking down to `a`. At the null object, the agent's probabilities of the acceptable objects
@@ -83,7 +88,9 @@ types, the supply (quota) `q_a` of each type `a`, a positive integer counting id
 with `∑_a q_a ≥ |N|`.
 
 Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
-to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
+to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2,
+which gives each type `a` a quota `q_a` of identical copies with `∑_a q_a ≥ |N|`, and does not
+require `q_a > 0`. -/
 structure Supply (N A : Type*) [Fintype N] [Fintype A] where
   /-- The supply of each object type. -/
   quota : A → ℕ
@@ -103,8 +110,7 @@ def IsRandomAssignment (S : Supply N A) (P : N → A → ℝ) : Prop :=
   (∀ i a, 0 ≤ P i a ∧ P i a ≤ 1) ∧ (∀ a, ∑ i, P i a ≤ S.quota a) ∧ ∀ i, ∑ a, P i a = 1
 
 /-- **Mechanism.** For supplies of the object types, a mechanism is a map `φ` from the profiles
-`≻ = (≻_i)` of strict preferences of the agents over the object types to random assignments. It
-satisfies a property of random assignments if `φ(≻)` has it at `≻` for every profile `≻`.
+`≻ = (≻_i)` of strict preferences of the agents over the object types to random assignments.
 
 Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
 to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
@@ -132,8 +138,7 @@ noncomputable def surplus (r : StrictTotalOrder A) (a : A) (p : A → ℝ) : ℝ
 omit [Fintype N] in
 /-- **Stochastic dominance.** For a strict preference `≻`, a random allocation `p` stochastically
 dominates a random allocation `p'` at `≻` if `F(≻, a, p) ≥ F(≻, a, p')` for every object type
-`a`; a random assignment stochastically dominates another at a profile if each agent's random
-allocation does at that agent's preference.
+`a`.
 
 Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
 to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
@@ -201,9 +206,6 @@ is acceptable at a strict preference `≻` if `a ≻ ∅`. A strict preference `
 acceptable at `≻'` is ranked by `≻` above every type acceptable at `≻` but not at `≻'`: it drops
 a tail of the list of acceptable types and keeps the order of those that remain.
 
-Source's version: the source requires the first two conditions (after Roth and Rothblum); its
-proof that weak invariance implies weak truncation robustness uses the third.
-
 Source: introduced here, for the truncations of T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and
 M. U. Ünver, "Two axiomatic approaches to the probabilistic serial mechanism", *Theoretical
 Economics* 9 (2014), 253–277, Section 6, which is stated there by the first two conditions. -/
@@ -217,9 +219,10 @@ omit [Fintype N] in
 robust if `φ_{i,a}(≻) = φ_{i,a}(≻'_i, ≻_{-i})` for every profile `≻`, agent `i` and object type
 `a`, whenever `≻'_i` is a truncation of `≻_i` with `a ≻'_i ∅`.
 
-Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
-to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 6,
-Definition 3. -/
+Source: introduced here, for the weak truncation robustness of T. Hashimoto, D. Hirata, O. Kesten,
+M. Kurino and M. U. Ünver, "Two axiomatic approaches to the probabilistic serial mechanism",
+*Theoretical Economics* 9 (2014), 253–277, Section 6, Definition 3, which is stated there for
+truncations defined by `U(≻', ∅) ⊆ U(≻, ∅)` and the same order on `U(≻', ∅)` alone. -/
 def IsWeaklyTruncationRobust (null : A) (φ : (N → StrictTotalOrder A) → N → A → ℝ) : Prop :=
   ∀ (pr : N → StrictTotalOrder A) (i : N) (a : A) (r : StrictTotalOrder A),
     IsTruncation null (pr i) r → r.lt a null → φ (update pr i r) i a = φ pr i a
@@ -245,13 +248,6 @@ omit [Fintype N] [DecidableEq N] in
 theorem mem_upperContour : b ∈ upperContour r a ↔ b = a ∨ r.lt b a := by
   classical
   simp [upperContour]
-
-omit [Fintype A] [Fintype N] [DecidableEq N] in
-private theorem asymm (h : r.lt a b) : ¬ r.lt b a := fun h' => r.irrefl a (r.trans h h')
-
-omit [Fintype A] [Fintype N] [DecidableEq N] in
-private theorem lt_of_not_lt_of_ne (h : ¬ r.lt a b) (hne : a ≠ b) : r.lt b a :=
-  (r.total hne).resolve_left h
 
 omit [Fintype N] [DecidableEq N] in
 -- Under a truncation, an object that stays acceptable has the same upper contour set, with the
@@ -394,7 +390,8 @@ theorem isTruncation_cutBelow (har : r.lt a null) (hU : upperContour r' a = uppe
     have hnot : null ∉ upperContour r' a := by
       rw [hU, mem_upperContour]
       exact hn
-    refine lt_of_not_lt_of_ne (fun h => hnot (mem_upperContour.2 (Or.inr h))) ?_
+    refine ((trichotomous_of _ _ _).resolve_left
+      (fun h => hnot (mem_upperContour.2 (Or.inr h)))).resolve_left ?_
     exact fun h => hn (Or.inl h)
   have hgood : ∀ {x}, x ∈ upperContour r a → r'.lt x null := by
     intro x hx
@@ -424,7 +421,8 @@ theorem isTruncation_cutBelow (har : r.lt a null) (hU : upperContour r' a = uppe
     have hya : ¬ (y = a ∨ r.lt y a) := fun h => hny ((cutBelow_lt_null_iff har).2 h)
     have hy' : y ∉ upperContour r' a := fun h => hya (mem_upperContour.1 (hU'.2 h))
     have hay : r'.lt a y := by
-      refine lt_of_not_lt_of_ne (fun h => hy' (mem_upperContour.2 (Or.inr h))) ?_
+      refine ((trichotomous_of _ _ _).resolve_left
+        (fun h => hy' (mem_upperContour.2 (Or.inr h)))).resolve_left ?_
       exact fun h => hya (Or.inl h)
     rcases mem_upperContour.1 (hU'.1 (mem_upperContour.2 hxa)) with hxa' | hxa'
     · exact hxa' ▸ hay
@@ -459,7 +457,7 @@ theorem add_sum_acceptableSet {S : Supply N A} {φ : (N → StrictTotalOrder A) 
     exact mem_erase.2 ⟨fun h => (pr i).irrefl _ (h ▸ hlt), mem_univ _⟩
   · have hne : b ≠ null := (mem_erase.1 hb).1
     have hnlt : ¬ (pr i).lt b null := fun h => hbn (mem_acceptableSet.2 h)
-    exact hIR pr i b (lt_of_not_lt_of_ne hnlt hne)
+    exact hIR pr i b (((trichotomous_of _ _ _).resolve_left hnlt).resolve_left hne)
 
 omit [Fintype N] in
 -- Weak invariance implies weak truncation robustness.
@@ -508,7 +506,7 @@ theorem isWeaklyInvariant_of_isWeaklyTruncationRobust {S : Supply N A}
       rw [update_idem] at h2
       rw [← h2, h1]
     · -- An unacceptable object: both probabilities vanish.
-      have hlt : (pr i).lt null a := lt_of_not_lt_of_ne hacc han
+      have hlt : (pr i).lt null a := ((trichotomous_of _ _ _).resolve_left hacc).resolve_left han
       have hlt' : r'.lt null a := by
         have hmem : null ∈ upperContour r' a := by
           rw [hU, mem_upperContour]
