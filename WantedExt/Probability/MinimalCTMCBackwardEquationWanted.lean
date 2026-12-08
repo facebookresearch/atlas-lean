@@ -19,7 +19,9 @@ open scoped ENNReal NNReal
 
 namespace ProbabilityTheory
 
-/-- The transition entries of the minimal chain for a stable conservative rate matrix on a
+/-- **Minimal backward equation for a countable CTMC.**
+
+The transition entries of the minimal chain for a stable conservative rate matrix on a
 nonempty countable discrete state space solve the backward equation and are the least
 nonnegative solution with initial matrix the identity. Stability is per state, encoded by the
 finite exit rates `q i`; neither a uniform rate bound nor non-explosion is assumed.
@@ -31,8 +33,10 @@ derivative is ordinary, and at zero it is within `Ici 0`. Every rate series in t
 equation converges. Competing families need only be nonnegative solutions: no stochasticity,
 boundedness, or local bound on their infinite rate sums is required.
 
-Sources: C. Goldschmidt, *SB3.1 Applied Probability*, Hilary Term 2021 notes, Theorem 4.15,
-pp. 18–19; J. R. Norris, *Markov Chains* (1997), §2.8. -/
+Source: C. Goldschmidt, *SB3.1 Applied Probability*, Hilary Term 2021 notes, Theorem 4.15,
+pp. 18–19.
+
+Source: J. R. Norris, *Markov Chains* (1997), §2.8. -/
 theorem_wanted minimalCTMC_backwardEquation_and_minimal {I : Type*}
     [Nonempty I] [Countable I] [MeasurableSpace I] [DiscreteMeasurableSpace I]
     (Q : I → I → ℝ) (q : I → ℝ≥0)

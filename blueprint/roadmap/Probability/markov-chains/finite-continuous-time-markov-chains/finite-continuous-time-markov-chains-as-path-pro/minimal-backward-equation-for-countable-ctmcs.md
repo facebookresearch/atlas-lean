@@ -6,12 +6,6 @@ $$p'_{ij}(t)=\sum_{k\in I}q_{ik}p_{kj}(t),\qquad p_{ij}(0)=\delta_{ij}.$$
 
 They are the minimal nonnegative solution: among all entrywise nonnegative families differentiable on $[0,\infty)$ (with a right derivative at zero) and satisfying the backward equation for every $t\ge0$ with $P(0)=I$, $p$ is least at every entry and time. No non-explosion assumption is needed.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Jump-and-holding-time construction of a minimal CTMC](jump-and-holding-time-construction-for-minimal-ctmcs.md)
-
 ## Sources
 
 - C. Goldschmidt, [*SB3.1 Applied Probability*](https://courses.maths.ox.ac.uk/course/view.php?id=4409), Hilary Term 2021 notes, Theorem 4.15, pp. 18–19 (first-jump decomposition and minimality).
