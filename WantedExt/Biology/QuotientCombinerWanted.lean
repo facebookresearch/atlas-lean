@@ -28,15 +28,25 @@ noncomputable def quotientCombiner (p : unitInterval) (e : ℝ≥0∞) : unitInt
   ⟨(min (ENNReal.ofReal (p : ℝ) / e) 1).toReal, ENNReal.toReal_nonneg,
     ENNReal.toReal_le_of_le_ofReal zero_le_one (by simp)⟩
 
-/-- The quotient combiner sends an independent valid p-value and e-value to a valid p-value
-and is admissible among functions nondecreasing in the p-value and nonincreasing in the e-value
-that preserve validity for every independent eligible pair. Random variables are measurable;
-`unitInterval` supplies the p-value range, and the lower Lebesgue integral of the extended
-nonnegative e-value is at most one. Zero and infinity remain in the domains.
+/-- **Quotient combiner of an independent p-value and e-value.** For a null hypothesis $H$, a
+p-value is a random variable $P$ with values in $[0, 1]$ that is valid under $H$,
+$\Pr(P \le t) \le t$ for all $t \in [0, 1]$, and an e-value is a random variable $E$ with values in
+$[0, \infty]$ and $\mathbb{E}[E] \le 1$ under $H$. Define the quotient combiner
+$Q : [0, 1] \times [0, \infty] \to [0, 1]$,
 
-Source: N. Ignatiadis, R. Wang and A. Ramdas, "E-values as unnormalized weights in multiple
-testing", Biometrika (2023), https://doi.org/10.1093/biomet/asad057, manuscript Section 3.1,
-Theorem 3.1 and Remark 3.2; supplement Section S1.1(ii). -/
+$$Q(p, e) = \frac{p}{e} \wedge 1$$
+
+(with $0/0 = 0$, $p/0 = \infty$ for $p > 0$ and $p/\infty = 0$, so $Q(0, 0) = 0$).
+**Theorem.** If $P$ and $E$ are independent
+under $H$, then $Q(P, E)$ is a valid p-value, and $Q$ is admissible in the source's class: no
+function $F : [0, 1] \times [0, \infty] \to [0, 1]$ that is nondecreasing in $p$, nonincreasing in
+$e$, and returns a valid p-value $F(P, E)$ for every independent valid p-value $P$ and e-value $E$
+satisfies $F \le Q$ pointwise with $F(p, e) < Q(p, e)$ for some $(p, e)$.
+
+Source: N. Ignatiadis, R. Wang and A. Ramdas, *E-values as unnormalized weights in multiple
+testing*, Biometrika (2023). <https://doi.org/10.1093/biomet/asad057> Section 3.1, Theorem 3.1 and
+Remark 3.2; proof in the supplement, Section S1.1(ii). Section numbering follows the authors'
+manuscript; the journal's numbering may differ. -/
 public theorem_wanted quotientCombiner_valid_and_admissible :
     (∀ (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
       (P : Ω → unitInterval) (E : Ω → ℝ≥0∞)

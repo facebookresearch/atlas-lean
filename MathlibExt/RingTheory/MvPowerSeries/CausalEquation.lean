@@ -82,8 +82,9 @@ noncomputable def pIntegral (i : σ) (f b : MvPowerSeries σ K) : MvPowerSeries 
     coeff n (pIntegral i f b) =
       if n i = 0 then coeff n b else coeff (n.update i (n i - 1)) f / (n i : K) := rfl
 
-/-- **Differentiating a formal integral.** Over a field of characteristic zero, differentiating the
-formal integral along its integration axis recovers the integrand for any boundary series. -/
+/-- **Differentiating a formal integral.** Let `K` be a field of characteristic zero. For all
+multivariate formal power series `f` and `b` over `K` and every variable `i`,
+`∂/∂X_i (pIntegral i f b) = f`. -/
 @[simp] theorem pderiv_pIntegral [CharZero K] (i : σ) (f b : MvPowerSeries σ K) :
     pderiv i (pIntegral i f b) = f := by
   classical
@@ -96,8 +97,10 @@ formal integral along its integration axis recovers the integrand for any bounda
   push_cast
   exact div_mul_cancel₀ _ hn
 
-/-- **Integrating a derivative.** Over a field of characteristic zero, integrating the derivative of
-a series along `i`, using its `i`-degree-zero slice as boundary, recovers the series. -/
+/-- **Integrating a derivative.** Let `K` be a field of characteristic zero. For every multivariate
+formal power series `f` over `K` and every variable `i`, `pIntegral i (∂f/∂X_i) f = f`: integrating
+the derivative along `X_i`, with the `X_i`-degree-zero coefficients of `f` as boundary values,
+recovers `f`. -/
 @[simp] theorem pIntegral_pderiv [CharZero K] (i : σ) (f : MvPowerSeries σ K) :
     pIntegral i (pderiv i f) f = f := by
   classical
@@ -195,14 +198,17 @@ pIntegral i (F (approx i F boundary n)) boundary`, where `pIntegral i f b` is th
 `f` along `X_i` whose coefficients at exponents with `n i = 0` are those of `b`. The coefficient at
 an exponent `n` with `n i > 0` is the coefficient of `f` at `n` with `n i` lowered by one, divided
 by `n i` in `K` (with `x / 0 = 0`). For the antiderivative identity in characteristic zero, see
-`MvPowerSeries.Causal.pderiv_pIntegral`. -/
+`MvPowerSeries.pderiv_pIntegral`. -/
 noncomputable def approx (i : σ) (F : MvPowerSeries σ K → MvPowerSeries σ K)
     (boundary : MvPowerSeries σ K) : ℕ → MvPowerSeries σ K
   | 0 => boundary
   | n + 1 => pIntegral i (F (approx i F boundary n)) boundary
 
-/-- **Formal solution of a causal equation.** The series whose coefficient at exponent `n` is the
-coefficient at `n` of Picard iterate `n i`. -/
+/-- **Formal solution of a causal equation.** For a field `K`, a variable `i : σ`, a map `F` on
+multivariate formal power series over `K` and a boundary series `boundary`, `solution i F boundary`
+is the power series whose coefficient at each exponent `n` is the coefficient at `n` of the Picard
+iterate `approx i F boundary (n i)`, where `approx 0 = boundary` and
+`approx (k + 1) = pIntegral i (F (approx k)) boundary`. -/
 noncomputable def solution (i : σ) (F : MvPowerSeries σ K → MvPowerSeries σ K)
     (boundary : MvPowerSeries σ K) : MvPowerSeries σ K :=
   fun n => coeff n (approx i F boundary (n i))
@@ -233,8 +239,16 @@ theorem approx_agree (hF : IsCausal i F) {n m : ℕ} (hnm : n ≤ m) :
   | base => exact Agree.refl _ _ _
   | succ m hnm ih => exact ih.trans ((approx_succ_agree hF m).mono hnm)
 
-/-- **Picard iterates agree with the solution.** If `F` is causal on axis `i`, its `n`th Picard
-iterate agrees with `solution i F boundary` at every exponent of `i`-degree at most `n`. -/
+/-- **Picard iterates agree with the solution.** If `F` is causal on axis `i`, then for every `n`
+the Picard iterate `approx i F boundary n` agrees with `solution i F boundary` through degree `n` on
+axis `i`.
+
+Here `K` is a field, `σ` an index set of variables and `i : σ` the selected axis. A map `F` on
+formal power series is causal on axis `i` when, for every `k`, series agreeing through degree `k` on
+axis `i` (coefficients equal at every exponent `n` with `n i ≤ k`) have images agreeing through
+degree `k` on axis `i`. The Picard iterates are `approx 0 = boundary` and
+`approx (n + 1) = pIntegral i (F (approx n)) boundary`, and `solution i F boundary` takes its
+coefficient at `n` from the iterate `approx (n i)`. -/
 theorem solution_agree (hF : IsCausal i F) (n : ℕ) :
     Agree i n (approx i F boundary n) (solution i F boundary) := by
   classical
@@ -262,8 +276,16 @@ private theorem solution_reconstructs (hF : IsCausal i F) :
         (Agree.refl i 0 boundary)
       exact step.symm.trans (solution_agree hF (n + 1))
 
-/-- **The formal solution solves the equation.** Over a field of characteristic zero, if `F` is
-causal on axis `i`, then `u = solution i F boundary` satisfies `pderiv i u = F u`. -/
+/-- **The formal solution solves the equation.** Let `K` be a field of characteristic zero and `F` a
+map on multivariate formal power series over `K` that is causal on axis `i`. Then
+`solution i F boundary` satisfies the formal differential equation `∂u/∂X_i = F u`.
+
+Here `K` is a field, `σ` an index set of variables and `i : σ` the selected axis. A map `F` on
+formal power series is causal on axis `i` when, for every `k`, series agreeing through degree `k` on
+axis `i` (coefficients equal at every exponent `n` with `n i ≤ k`) have images agreeing through
+degree `k` on axis `i`. The Picard iterates are `approx 0 = boundary` and
+`approx (n + 1) = pIntegral i (F (approx n)) boundary`, and `solution i F boundary` takes its
+coefficient at `n` from the iterate `approx (n i)`. -/
 theorem solution_pde [CharZero K] (hF : IsCausal i F) :
     pderiv i (solution i F boundary) = F (solution i F boundary) := by
   classical

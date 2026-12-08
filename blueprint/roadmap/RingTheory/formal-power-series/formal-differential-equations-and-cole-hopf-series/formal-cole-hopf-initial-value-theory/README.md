@@ -13,7 +13,7 @@
 - [The Cole–Hopf transform of the heat solution solves Burgers](cole-hopf-heat-solution-pde.md)
 - [Initial slice of the transformed heat solution](cole-hopf-heat-solution-slice.md)
 - [Cole–Hopf transform of the heat solution](cole-hopf-heat-solution-eq-solution.md)
-- [Uniqueness of the Cole–Hopf Burgers solution](exists-unique-burgers-of-heat-boundary.md)
+- [Existence and uniqueness of the Burgers solution with Cole–Hopf boundary data](exists-unique-burgers-of-heat-boundary.md)
 - [Existence and uniqueness for formal Burgers](exists-unique-burgers.md)
 - [Normalized inverse Cole–Hopf profile](initial-heat-profile.md)
 - [Spatial zero slice of the normalized profile](initial-heat-profile-slice.md)

@@ -39,12 +39,10 @@ open Polynomial
 
 namespace Polynomial
 
-/-- If a rational polynomial becomes, over `ℚ_[ℓ]`, a sign times a positive integer power of a
-linear factor `X + C r`, and both its leading sign `a` and its constant
-coefficient are `±1`, then the shift `r` itself is `±1` (viewed in `ℚ_[ℓ]`).
-
-Comparing the coefficients of `X ^ (g - 1)` and `X ^ 0` shows `r` comes from
-the rational `a * P.coeff (g - 1) / g`, whose `g`-th power is `±1`. -/
+/-- **Rational polynomials that are signed powers of a linear factor.** Let `ℓ` be a prime, `g ≥ 1`
+a natural number, `P` a polynomial with rational coefficients, and `a ∈ {1, -1}`. Suppose that the
+constant coefficient of `P` is `1` or `-1`, and that over the `ℓ`-adic numbers `P = a (X + r) ^ g`
+for some `r ∈ ℚ_ℓ`. Then `r = 1` or `r = -1`. -/
 public theorem eq_one_or_eq_neg_one_of_map_eq_C_mul_X_add_C_pow
     (ℓ : ℕ) [Fact ℓ.Prime] (g : ℕ) (hg : 1 ≤ g) (P : ℚ[X]) (a : ℚ)
     (ha : a = 1 ∨ a = -1)

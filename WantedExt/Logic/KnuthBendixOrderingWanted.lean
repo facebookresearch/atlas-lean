@@ -38,21 +38,39 @@ noncomputable def occurrenceCount {L : FirstOrder.Language.{u, v}} {X : Type w}
   classical
   exact t.rec (fun y => if x = y then 1 else 0) (fun _ _ counts => ∑ i, counts i)
 
-/-- The Knuth–Bendix ordering on terms over a finite signature, for an admissible weight
-function and strict partial precedence. The precedence is the strict `>` relation of the
-supplied partial order on all arity-tagged function symbols. Variables have a common positive
-weight, constants have at least that weight, and every zero-weight unary symbol exceeds every
-other symbol in the precedence. Binary and higher-arity symbols may have weight zero.
+/-- **Knuth–Bendix ordering.** Let $\Sigma$ be a finite signature with set of function symbols
+$\Omega$, let $X$ be the set of variables, let $\succ$ be a strict partial ordering (the
+*precedence*) on $\Omega$, and let $w : \Omega \cup X \to \mathbb R_{\ge 0}$ be a *weight function*
+satisfying the *admissibility conditions*:
 
-The returned relation satisfies exactly the variable-occurrence condition — every variable
-occurs at least as often in `s` as in `t` — and the greater-weight or equal-weight cases:
-a positive iterate of one unary symbol over a variable, greater root precedence, or equal
-roots with lexicographically greater arguments under the same relation.
+-  $w(x) = w_0$ for every variable $x \in X$, for a fixed real $w_0 > 0$;
+-  $w(c) \ge w_0$ for every constant $c \in \Omega$;
+-  if $w(f) = 0$ for some unary $f \in \Omega$, then $f \succ g$ for every $g \in \Omega$ with
+  $g \ne f$.
 
-Source: U. Waldmann, *Automated Reasoning*, winter semester 2019/20, §4.5, p. 121,
-https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf. This specifies the ordering definition;
-the subsequent simplification-ordering theorem is separate.
--/
+A binary or higher-arity symbol may have weight zero: besides nonnegativity there is no lower bound
+on its weight. The maximality condition concerns zero-weight **unary** symbols. Extend $w$ to terms
+by $w(f(t_1, \dots, t_n)) = w(f) + \sum_{i=1}^n w(t_i)$, and write $\#(x, t)$ for the number of
+occurrences of $x$ in $t$.
+
+The *Knuth–Bendix ordering* $\succ_{\mathrm{kbo}}$ on $T_\Sigma(X)$ induced by $\succ$ and $w$ is
+defined by: $s \succ_{\mathrm{kbo}} t$ if and only if
+
+1.  $\#(x, s) \ge \#(x, t)$ for all variables $x$, and $w(s) > w(t)$, or
+2.  $\#(x, s) \ge \#(x, t)$ for all variables $x$, $w(s) = w(t)$, and
+   -  (a) $t = x$ and $s = f^n(x)$ for a variable $x$, a unary symbol $f$ and some $n \ge 1$, where
+     $f^n(x)$ is $f$ applied $n$ times to $x$, or
+   -  (b) $s = f(s_1, \dots, s_m)$, $t = g(t_1, \dots, t_n)$ and $f \succ g$, or
+   -  (c) $s = f(s_1, \dots, s_m)$, $t = f(t_1, \dots, t_m)$ and
+     $(s_1, \dots, s_m) \mathrel{(\succ_{\mathrm{kbo}})_{\mathrm{lex}}} (t_1, \dots, t_m)$, the
+     $m$-fold lexicographic combination of $\succ_{\mathrm{kbo}}$.
+
+The variable condition compares numbers of occurrences, not only sets of variables.
+
+Source: U. Waldmann, [*Automated
+Reasoning*](https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf), winter semester 2019/20,
+§4.5, p. 121, admissibility, recursive weight and cases (1), (2a)–(2c). Theorem 4.31, immediately
+following, is the separate simplification-ordering theorem. -/
 def_wanted knuthBendixOrdering
     (L : FirstOrder.Language.{u, v}) (X : Type w)
     [Finite (FunctionSymbol L)] [PartialOrder (FunctionSymbol L)]

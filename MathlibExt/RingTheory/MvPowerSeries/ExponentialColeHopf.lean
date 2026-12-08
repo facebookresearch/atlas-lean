@@ -267,9 +267,16 @@ theorem exponentialHeatMoment_eq_heatSolution :
 noncomputable def exponentialBurgersSeries : MvPowerSeries (Fin 2) ℚ :=
   coleHopf ν 1 (exponentialHeatMoment s c k ν 0)
 
-/-- **The exponential Cole–Hopf series is the formal Burgers solution.** If the sum of the
-amplitudes is nonzero, the explicit Cole–Hopf series equals the canonical formal Burgers solution
-with boundary given by the Cole–Hopf transform of the initial exponential heat profile. -/
+/-- **The exponential Cole–Hopf series is the formal Burgers solution.** If `∑ i ∈ s, c i ≠ 0`, then
+`exponentialBurgersSeries s c k ν` equals the canonical formal solution of the Burgers equation
+`∂_t u = ν ∂_x² u - u ∂_x u` whose time-zero coefficients are those of the Cole–Hopf transform of
+the initial profile `∑ i ∈ s, c i exp(k_i x)`.
+
+Here `s` is a finite index set, `c k : ι → ℚ` are amplitudes and frequencies, `ν ∈ ℚ` is the
+viscosity, variable `0` is time `t` and variable `1` is space `x`. The heat moment series is
+`exponentialHeatMoment s c k ν n = ∑ i ∈ s, c i k_i ^ n exp(ν k_i ^ 2 t + k_i x)` (as a formal power
+series with rational coefficients), and `exponentialBurgersSeries s c k ν = coleHopf ν 1
+(exponentialHeatMoment s c k ν 0) = -2ν (∂_x φ) φ⁻¹` with `φ` the moment of order `0`. -/
 theorem exponentialBurgersSeries_eq_solution (hc : (∑ i ∈ s, c i) ≠ 0) :
     exponentialBurgersSeries s c k ν =
       Causal.solution 0 (burgersRhs ν 1)
@@ -285,11 +292,23 @@ theorem exponentialBurgersSeries_formal (hc : (∑ i ∈ s, c i) ≠ 0) :
   exact eq_sub_iff_add_eq.mp (pderiv_coleHopf_of_heat ν 0 1 (exponentialHeatMoment s c k ν 0)
     (by simpa using hc) (exponentialHeatMoment_heat s c k ν))
 
-/-- **Evaluation of the exponential Cole–Hopf series.** Suppose the sum of the amplitudes is nonzero
-and the order-zero and order-one heat series and the inverse of the order-zero series have geometric
-majorants. On a closed polydisc whose radii are strictly below the corresponding radii of all three
-majorants, the formal Cole–Hopf series evaluates to the classical solution and the heat profile is
-nonzero. -/
+/-- **Evaluation of the exponential Cole–Hopf series.** Suppose `∑ i ∈ s, c i ≠ 0`, and let
+geometric majorants `m0`, `m1`, `mi` majorize the heat moment series of orders `0` and `1` and the
+inverse of the order-`0` series. If `r : Fin 2 → ℚ≥0` is strictly smaller than all their radii and
+`x ∈ ℝ²` satisfies `|x i| ≤ r i`, then the sum of the series `exponentialBurgersSeries s c k ν` at
+`x` equals the classical solution `u(x 0, x 1)`, and the heat profile `H_0(x 0, x 1)` is nonzero.
+
+Here `s` is a finite index set, `c k : ι → ℚ` are amplitudes and frequencies, `ν ∈ ℚ` is the
+viscosity, variable `0` is time `t` and variable `1` is space `x`. The sum of a rational power
+series `a` at a real point `x` is `∑' α, coeff α a · ∏ i, x i ^ α i` (an unconditional sum, taken
+to be `0` when the terms are not summable). The heat moment series is
+`exponentialHeatMoment s c k ν n = ∑ i ∈ s, c i k_i ^ n exp(ν k_i ^ 2 t + k_i x)` (as a formal power
+series with rational coefficients), and `exponentialBurgersSeries s c k ν = coleHopf ν 1
+(exponentialHeatMoment s c k ν 0) = -2ν (∂_x φ) φ⁻¹` with `φ` the moment of order `0`. A geometric
+majorant `m` with bound `M ≥ 0` and radii `R_i > 0` majorizes a rational power series `a` when
+`|coeff α a| ≤ M ∏ i, R_i ^ (-α i)` for every exponent `α`. The real heat moments are
+`H_n(t, x) = ∑ i ∈ s, c i k_i ^ n exp(ν k_i ^ 2 t + k_i x)`, and the classical exponential Burgers
+solution is `u(t, x) = -2ν H_1(t, x) / H_0(t, x)`. -/
 theorem geometricSum_exponentialBurgersSeries
     (hc : (∑ i ∈ s, c i) ≠ 0)
     {m0 m1 mi : GeometricMajorant (Fin 2)} {r : Fin 2 → ℚ≥0}

@@ -255,9 +255,11 @@ private noncomputable def dualPrimitivesEquivDualCotangent :
 
 end Proof
 
-/-- The dimension of the primitives of the Cartier dual of a finite-dimensional commutative and
-cocommutative Hopf algebra over a field equals the dimension of its cotangent space at the
-counit. -/
+/-- **Dimension of the primitives of the Cartier dual.** Let `k` be a field and `A` a commutative
+and cocommutative Hopf algebra over `k` that is finite-dimensional, with counit `ε`. The dimension
+over `k` of the space of primitives of the Cartier dual (the linear functionals `φ : A → k` with
+`φ (a b) = φ a · ε b + ε a · φ b`) equals the dimension over `k` of the cotangent space `I ⧸ I ^ 2`
+of the augmentation ideal `I = ker ε`. -/
 theorem finrank_dualPrimitives_eq_finrank_cotangentSpaceAtCounit
     (k : Type u) [Field k] (A : Type v) [CommRing A] [HopfAlgebra k A]
     [Coalgebra.IsCocomm k A] [Module.Finite k A] :

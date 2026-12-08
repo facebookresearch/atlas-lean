@@ -2,4 +2,4 @@
 
 - [Cotangent space of a bialgebra at the counit](cotangent-space-at-counit.md)
 - [Primitives of the Cartier dual](dual-primitives.md)
-- [Dual primitives and the cotangent space have the same dimension](finrank-dual-primitives-eq-finrank-cotan.md)
+- [Dimension of the primitives of the Cartier dual](finrank-dual-primitives-eq-finrank-cotan.md)

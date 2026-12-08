@@ -78,9 +78,13 @@ variable {R : Type*} [CommRing R] {S : Type*} [CommRing S] [Algebra R S]
 
 namespace MvPowerSeries
 
-/-- **Adic evaluation of a power series.** Evaluation of a multivariate power series `f` over `R`
-at `x : σ → S`, computed in the `J`-adic topology of `S` (with the discrete topology on `R`). It
-agrees with polynomial evaluation on polynomials (`MvPowerSeries.adicEval_coe`). -/
+/-- **Adic evaluation of a power series.** Let `R` and `S` be commutative rings, `S` an `R`-algebra,
+`J` an ideal of `S`, `x : σ → S`, and `f` a multivariate power series over `R` in the variables `σ`.
+`adicEval J x f` is the evaluation of `f` at `x`, obtained by extending polynomial evaluation by
+continuity for the `J`-adic topology on `S` and the discrete topology on `R`. On polynomials it is
+ordinary polynomial evaluation; for general `f` it is meaningful when `S` is `J`-adically complete,
+each coordinate `x_i` is topologically nilpotent, and the family `x` tends to `0` along the cofinite
+filter on `σ`. -/
 noncomputable def adicEval (J : Ideal S) (x : σ → S) (f : MvPowerSeries σ R) : S :=
   letI : UniformSpace R := ⊥
   letI : WithIdeal S := ⟨J⟩
