@@ -131718,6 +131718,8 @@
 "MathlibExt.Probability.WaldCrossTerms.wald_cross_terms_zero_of_bounded": "395e0158c43b126e",
 "MathlibExt.Probability.WaldDiagonalTerms.integrable_stopped_sum_sq_diag": "dcc70965117929d1",
 "MathlibExt.Probability.WaldDiagonalTerms.wald_diagonal_terms": "6e672cd4f56bf3f4",
+"MathlibExt.Probability.WienerIntegralGaussianWanted.IsPreBrownianRealOn": "ce8bb22a0b261e2d",
+"MathlibExt.Probability.WienerIntegralGaussianWanted.wiener_integral_gaussian": "dac92c563834e6c5",
 "MathlibExt.Probability.WignerMatrixMomentsWanted.concentration_trace_lipschitz": "873e0119e236ee56",
 "MathlibExt.Probability.WignerMatrixMomentsWanted.symmetricMatrix": "68eb5164436d056e",
 "MathlibExt.Probability.WignerMatrixMomentsWanted.symmetricMatrix_isHermitian": "4d7052d3a9680983",
