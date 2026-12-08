@@ -140,6 +140,8 @@
       "rationale": "The polynomial augmentation ideal and its canonical quotient comparison. Preserve the archived source/proofs/hypotheses/worlds and legal attribution; only required whitespace wrapping differs. Exact originating body hash verified against immutable9a495da. Native/backport pending.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "96f359b5e6aa1f7d24aac7b7ba110c358f0f6f28a5157a1d58faf8d9440f0f73"
-    }
+    },
+    {"path": "MathlibExt/RingTheory/FilteredAlgebra/AssociatedGradedMap.lean", "backport": "pending", "disposition": "identical", "published_sha256": "086e9820149a165293e42d36aee535b7493c0e6725e27d96955d6300c1fff5c8", "rationale": "Retain the general API for actual maps of associated graded algebras, with exact source statements, proofs, client clauses and original notices.", "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450", "upstream_sha256": "086e9820149a165293e42d36aee535b7493c0e6725e27d96955d6300c1fff5c8"},
+    {"path": "MathlibExt/RingTheory/MvPolynomial/LeadingProduct.lean", "backport": "pending", "disposition": "identical", "published_sha256": "c6b8bb7cea46ff54080f18fc01e4da0098d8ceb6a96c280d960782a025a56b8a", "rationale": "Retain the general API for leading products at an actual polynomial degree bound, with exact source statements, proofs, client clauses and original notices.", "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450", "upstream_sha256": "c6b8bb7cea46ff54080f18fc01e4da0098d8ceb6a96c280d960782a025a56b8a"}
   ]
 }
