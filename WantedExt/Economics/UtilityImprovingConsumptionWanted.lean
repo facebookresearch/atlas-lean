@@ -28,8 +28,7 @@ discounted utility of constant consumption has strictly greater discounted cost.
 
 Dates are natural numbers; the tail is reindexed by `n = s - t`, so its consumption
 is `consumption (t + n)` and its discount weight is `δ ^ n`. Both comparisons use
-`discountedValue`, the real infinite sum. Boundedness and smoothness on the
-nonnegative half-line ensure that the discounted series are summable.
+`discountedValue`, the real infinite sum.
 
 Source: D. Mookherjee and D. Ray, "Persistent inequality", Review of Economic
 Studies 70(2):369–393 (2003), https://doi.org/10.1111/1467-937X.00248, typeset
