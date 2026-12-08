@@ -1,3 +1,4 @@
 # Homolog At
 
-Positions in a chosen list representative of the genotype retain repeated labels.
+The haplotype at position `r` (counting from 0, `r < ploidy`) of a list ordering of the genotype
+`g` (a multiset of `ploidy` haplotypes), the ordering chosen noncomputably.

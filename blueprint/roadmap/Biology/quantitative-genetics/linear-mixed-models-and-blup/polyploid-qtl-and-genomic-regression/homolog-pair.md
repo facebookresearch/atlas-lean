@@ -1,3 +1,3 @@
 # Homolog Pair
 
-Each unordered pair of distinct positions has exactly one representative with `r < s`.
+The ordered pairs `(r, s)` of positions, `r, s < ploidy`, with `r < s`.
