@@ -1,0 +1,16 @@
+# Behavior driven mosquito control
+
+- [Hopf oscillations from imitation dynamics of household breeding-site control](hopf-oscillations-from-imitation-dynamics-of-breeding-site-control.md)
+- [Parameters of the breeding-site control game](params.md)
+- [Admissible parameters of the breeding-site control game](admissible.md)
+- [Carrying capacity under breeding-site control](carrying-capacity.md)
+- [Vector field of the breeding-site control game](vector-field.md)
+- [Basic offspring number of the mosquito population](offspring-number.md)
+- [Risk factor of the breeding-site control game](alpha.md)
+- [States `E03` and `E04` of the breeding-site control game](mosquito-equilibrium.md)
+- [The partial-engagement state `E05` of the breeding-site control game](interior-equilibrium.md)
+- [Linear coefficient `B` of the stability quadratic of the breeding-site control game](quadratic-b.md)
+- [Constant coefficient `C` of the stability quadratic of the breeding-site control game](quadratic-c.md)
+- [Linear stability of a state of the breeding-site control game](is-linearly-stable.md)
+- [Linear instability of a state of the breeding-site control game](is-linearly-unstable.md)
+- [Jacobian matrix of the breeding-site control game](jacobian.md)

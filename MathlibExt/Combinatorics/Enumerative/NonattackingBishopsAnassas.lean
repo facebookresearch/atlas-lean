@@ -28,6 +28,14 @@ The proof orders the diagonals of each color by length. Adding the longest diago
 a recurrence for the number of placements on that color. Pascal's identity and the Stirling
 recurrence show that the one-color sum satisfies it. Splitting a placement by color then
 gives the convolution for the whole board.
+
+## References
+
+* Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
+  Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorems 4 and 6 (Theorem 4,
+  equations (2) and (4), gives the black-board recurrence and closed form).
+* Donald E. Knuth, *Two Notes on Notation*, American Mathematical Monthly 99 (1992),
+  pp. 403–422, the section on Stirling numbers (integer-argument convention).
 -/
 
 namespace MetaMathlibExt
@@ -232,6 +240,85 @@ Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops a
 Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.8. -/
 public theorem bishopColorQuasiCoeff_zero_zero (z : ℂ) : bishopColorQuasiCoeff 0 0 z = 1 := by
   simp [bishopColorQuasiCoeff, twoAssocStirlingSecond, santosBeta_zero]
+
+-- Group the summands by the index left after removing `j`.
+private theorem sum_triangular (q : ℕ) (f : ℕ → ℕ → ℤ) :
+    (∑ p ∈ range (q + 1), ∑ j ∈ range (p + 1), f (p - j) j) =
+      ∑ r ∈ range (q + 1), ∑ j ∈ range (q - r + 1), f r j := by
+  rw [sum_sigma', sum_sigma']
+  refine sum_nbij' (fun x => ⟨x.1 - x.2, x.2⟩) (fun x => ⟨x.1 + x.2, x.2⟩)
+    ?_ ?_ ?_ ?_ (fun _ _ => rfl)
+  · rintro ⟨p, j⟩ hp
+    simp only [mem_sigma, mem_range] at hp ⊢
+    omega
+  · rintro ⟨r, j⟩ hr
+    simp only [mem_sigma, mem_range] at hr ⊢
+    omega
+  · rintro ⟨p, j⟩ hp
+    simp only [mem_sigma, mem_range] at hp
+    congr 1
+    change p - j + j = p
+    omega
+  · rintro ⟨r, j⟩ _
+    simp
+
+/-- **Ward's identity for Stirling numbers of the second kind.** For natural numbers $k \le m$,
+$$S(m, m - k) = \sum_{p=0}^{k} S_2(k + p, p) \binom{m}{k + p},$$
+where $S$ denotes the Stirling numbers of the second kind and $S_2$ the 2-associated Stirling
+numbers of the second kind.
+
+Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Lemma 8 (`jis-2025-25.8.6-lem-8`). -/
+public theorem stirlingSecond_sub_eq_sum_associated (m k : ℕ) (hk : k ≤ m) :
+    (Nat.stirlingSecond m (m - k) : ℤ) =
+      ∑ p ∈ range (k + 1), twoAssocStirlingSecond (k + p) p * m.choose (k + p) := by
+  let q := m - k
+  have hm : k + q = m := Nat.add_sub_of_le hk
+  -- Changing the cutoff to `q` only removes or adds zero summands.
+  let g (p : ℕ) : ℤ := twoAssocStirlingSecond (k + p) p * m.choose (k + p)
+  have hcut : ∑ p ∈ range (k + 1), g p = ∑ p ∈ range (q + 1), g p := by
+    rcases le_total k q with h | h
+    · refine sum_subset (range_mono (Nat.succ_le_succ h)) fun p _ hp => ?_
+      simp only [mem_range, not_lt] at hp
+      simp [g, twoAssocStirlingSecond_eq_zero_of_lt_two_mul _ _ (by omega : k + p < 2 * p)]
+    · symm
+      refine sum_subset (range_mono (Nat.succ_le_succ h)) fun p _ hp => ?_
+      simp only [mem_range, not_lt] at hp
+      simp [g, Nat.choose_eq_zero_of_lt (by omega : m < k + p)]
+  -- Expand inclusion–exclusion. The two choices combine by choosing the
+  -- retained elements first, then the excluded singleton elements.
+  let f (r j : ℕ) : ℤ := (m.choose (k + r) : ℤ) * Nat.stirlingSecond (k + r) r *
+    ((-1) ^ j * (q - r).choose j)
+  have hexpand : ∑ p ∈ range (q + 1), g p =
+      ∑ p ∈ range (q + 1), ∑ j ∈ range (p + 1), f (p - j) j := by
+    refine sum_congr rfl fun p _ => ?_
+    simp only [g, twoAssocStirlingSecond, sum_mul]
+    refine sum_congr rfl fun j hj => ?_
+    rw [mem_range] at hj
+    have hindex : k + p - j = k + (p - j) := by omega
+    have hchoose := Nat.choose_mul (n := m) (k := k + p) (s := k + p - j) (by omega)
+    rw [show k + p - (k + p - j) = j by omega, show m - (k + p - j) = q - (p - j) by omega,
+      Nat.choose_symm (by omega : j ≤ k + p), hindex] at hchoose
+    have hcast : (m.choose (k + p) : ℤ) * (k + p).choose j =
+        (m.choose (k + (p - j)) : ℤ) * (q - (p - j)).choose j := by exact_mod_cast hchoose
+    dsimp [f]
+    rw [hindex]
+    calc
+      _ = ((-1 : ℤ) ^ j * Nat.stirlingSecond (k + (p - j)) (p - j)) *
+            ((m.choose (k + p) : ℤ) * (k + p).choose j) := by ring
+      _ = _ := by rw [hcast]; ring
+  -- The alternating binomial sum vanishes except at `r = q`.
+  change (Nat.stirlingSecond m q : ℤ) = ∑ p ∈ range (k + 1), g p
+  rw [hcut, hexpand, sum_triangular]
+  symm
+  rw [sum_eq_single q]
+  · simp [f, ← mul_sum, hm]
+  · intro r hr hrq
+    have hne : q - r ≠ 0 := by
+      rw [mem_range] at hr
+      omega
+    simp [f, ← mul_sum, Int.alternating_sum_range_choose_of_ne hne]
+  · simp
 
 end
 
@@ -768,6 +855,57 @@ public theorem bishopsSquare_eq_sum (m k : ℕ) :
   simp only [extra, Nat.add_sub_cancel, Nat.sub_zero]
   rw [show (m : ℤ) - (k - j : ℕ) = m - k + j by omega]
 
+/-- **Sum formula for bishops on the black squares.** Let $R_K(m, k)$ be the number of
+nonattacking placements of $k$ bishops on the black squares $(i, j)$, with $i + j$ odd, of the
+board $\{1, \dots, m\}^2$, and let ${n \brace j}$ be Knuth's extended Stirling numbers of the
+second kind. For all natural numbers $m$ and $k$,
+$$R_K(m, k) = \sum_{j=0}^{k} \binom{\lfloor m/2 \rfloor}{j} {m-j \brace m-k}.$$
+
+Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 4 (`jis-2025-25.8.6-thm-4`). -/
+public theorem bishopsBlack_eq_sum (m k : ℕ) :
+    bishopsBlack m k =
+      ∑ j ∈ range (k + 1), (m / 2).choose j * extStirlingSecond ((m : ℤ) - j) ((m : ℤ) - k) := by
+  have hboard : blackSquares m = board 1 m := by
+    ext p
+    simp [blackSquares, board, color, falling, Int.odd_iff]
+  calc
+    bishopsBlack m k = (rooks 1 m k).card := by
+      rw [bishopsBlack, hboard]
+      exact color_count (by decide) m k
+    _ = weight (m / 2) m ((m : ℤ) - k) := by
+      simpa only [extra, Nat.add_sub_cancel] using rooks_weight 1 (by decide) m k
+    _ = _ := weight_sum (by omega) k
+
+private theorem bishopsWhite_eq_card_rooks (m k : ℕ) :
+    bishopsWhite m k = (rooks 0 m k).card := by
+  have hboard : whiteSquares m = board 0 m := by
+    ext p
+    simp [whiteSquares, board, color, falling, Int.even_iff]
+  rw [bishopsWhite, hboard]
+  exact color_count (by decide) m k
+
+/-- **Extended Stirling formula for bishops on white squares.** For all natural numbers $m$ and
+$k$, the number $R_W(m, k)$ of placements of $k$ nonattacking bishops on the white squares (those
+$(i, j)$ with $i + j$ even) of the $m \times m$ board $[1, m]^2$ satisfies
+$$R_W(m, k) = \sum_{j=0}^{k} \binom{\lceil m/2 \rceil}{j} S(m - j, m - k),$$
+where $S(a, b)$ is Knuth's extended Stirling number of the second kind for integers $a, b$: the
+Stirling number of the second kind when $a, b \ge 0$, the unsigned Stirling number of the first
+kind with arguments $-b, -a$ when $a, b < 0$, and $0$ otherwise.
+
+Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 4, equation (3)
+(`jis-2025-25.8.6-thm-4`). -/
+public theorem bishopsWhite_eq_sum (m k : ℕ) :
+    bishopsWhite m k =
+      ∑ j ∈ range (k + 1),
+        ((m + 1) / 2).choose j * extStirlingSecond ((m : ℤ) - j) ((m : ℤ) - k) := by
+  calc
+    bishopsWhite m k = (rooks 0 m k).card := bishopsWhite_eq_card_rooks m k
+    _ = weight ((m + 1) / 2) m ((m : ℤ) - k) := by
+      simpa only [extra, Nat.sub_zero] using rooks_weight 0 (by decide) m k
+    _ = _ := weight_sum (by omega) k
+
 /-- **Recurrence for bishops on the black squares.** Let $R_K(m, k)$ be the number of
 nonattacking placements of $k$ bishops on the black squares $(i, j)$, with $i + j$ odd, of the
 board $\{1, \dots, m\}^2$, and let $\pi(m) \in \{0, 1\}$ be the remainder of $m$ modulo $2$.
@@ -813,23 +951,68 @@ public theorem bishopsBlack_recurrence (m k : ℕ) :
     simp [rooks, rows, powersetCard_eq_empty.mpr
       (show (∅ : Finset (ℕ × ℤ)).card < k + 1 by simp)]
 
+/-- **Recurrence for bishops on white squares.** Write $R_W(m, k)$ for the number of placements of
+$k$ nonattacking bishops on the white squares (those $(i, j)$ with $i + j$ even) of the
+$m \times m$ board $[1, m]^2$, and $\pi(n) \in \lbrace 0, 1 \rbrace$ for the remainder of $n$
+modulo $2$. For all natural numbers $m$ and $k$,
+
+$$
+R_W(m + 1, k + 1) = R_W(m, k + 1) + \bigl(m - k + \pi(m + 1)\bigr) R_W(m, k),
+$$
+
+$R_W(m, 0) = 1$ and $R_W(0, k + 1) = 0$.
+
+Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 4 (`jis-2025-25.8.6-thm-4`). -/
+public theorem bishopsWhite_recurrence (m k : ℕ) :
+    (bishopsWhite (m + 1) (k + 1) : ℤ) =
+        bishopsWhite m (k + 1) + ((m : ℤ) - k + ((m + 1) % 2 : ℕ)) * bishopsWhite m k ∧
+      bishopsWhite m 0 = 1 ∧ bishopsWhite 0 (k + 1) = 0 := by
+  have hwhite := bishopsWhite_eq_card_rooks
+  refine ⟨?_, card_nonattackingPlacements_zero .., ?_⟩
+  · rw [hwhite, hwhite, hwhite, rooks_step, Nat.cast_add, Nat.cast_mul]
+    by_cases hk : k ≤ (columns 0 m).card
+    · have hcoeff : ((columns 0 m).card : ℤ) - k =
+          (m : ℤ) - k + ((m + 1) % 2 : ℕ) := by
+        simp only [columns, Int.card_Ico, Nat.cast_zero]
+        omega
+      rw [Nat.cast_sub hk, hcoeff]
+    · -- Every rook uses a distinct column of the new row's column set.
+      have hz : (rooks 0 m k).card = 0 := by
+        by_contra h
+        obtain ⟨s, hs⟩ := card_pos.mp (Nat.pos_of_ne_zero h)
+        obtain ⟨hsub, hcard, _, hinj⟩ := mem_rooks.mp hs
+        apply hk
+        rw [← hcard, ← card_image_of_injOn hinj]
+        apply card_le_card
+        intro t ht
+        obtain ⟨p, hp, rfl⟩ := mem_image.mp ht
+        obtain ⟨hr, hc⟩ := mem_rows.mp (hsub hp)
+        exact columns_mono 0 hr.le hc
+      simp [hz]
+  · rw [hwhite]
+    simp [rooks, rows, powersetCard_eq_empty.mpr
+      (show (∅ : Finset (ℕ × ℤ)).card < k + 1 by simp)]
+
 namespace AnassaRooks
 
-open scoped Classical
 
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
+open scoped Classical in
 private noncomputable def rooks (b : Finset (α × β)) (mark : α × β → Prop) (k p : ℕ) :
     Finset (Finset (α × β)) :=
   (b.powersetCard k).filter fun s =>
     Set.InjOn Prod.fst (s : Set (α × β)) ∧ Set.InjOn Prod.snd (s : Set (α × β)) ∧
       (s.filter mark).card = p
 
+open scoped Classical in
 private theorem mem_rooks {b s : Finset (α × β)} {mark : α × β → Prop} {k p : ℕ} :
     s ∈ rooks b mark k p ↔ s ⊆ b ∧ s.card = k ∧ Set.InjOn Prod.fst (s : Set (α × β)) ∧
       Set.InjOn Prod.snd (s : Set (α × β)) ∧ (s.filter mark).card = p := by
   simp only [rooks, mem_filter, mem_powersetCard, and_assoc]
 
+open scoped Classical in
 private theorem card_filter_insert_rook (mark : α × β → Prop) {s : Finset (α × β)}
     {x : α × β} (hx : x ∉ s) :
     ((insert x s).filter mark).card = (s.filter mark).card + (if mark x then 1 else 0) := by
@@ -848,6 +1031,7 @@ private theorem injOn_insert_rook {γ : Type*} {f : α × β → γ} {s : Finset
   · exact hi ha' hb' h
 
 -- A placement either avoids the new row or comes from inserting a rook in a free column.
+open scoped Classical in
 private theorem rook_step (b : Finset (α × β)) (mark : α × β → Prop) (r : α)
     (cols : Finset β) (k p d c : ℕ) (fresh : ∀ x ∈ b, x.1 ≠ r)
     (hmark : ∀ y ∈ cols, (if mark (r, y) then 1 else 0) = d)
@@ -959,6 +1143,7 @@ private theorem image_swap_image (s : Finset (α × β)) :
     (s.image Prod.swap).image Prod.swap = s := by
   simp [image_image, Function.comp_def]
 
+open scoped Classical in
 private theorem mem_rooks_swap {b s : Finset (α × β)} {mark : α × β → Prop} {k p : ℕ}
     (hs : s ∈ rooks b mark k p) :
     s.image Prod.swap ∈ rooks (b.image Prod.swap) (fun x => mark x.swap) k p := by
@@ -1010,6 +1195,7 @@ private def encode (m : ℕ) (x : Cell) : Cell :=
   let d := x.1 - x.2
   (x.1, if 0 < d then d else -((m : ℤ) + d))
 
+open scoped Classical in
 private noncomputable def decode (m : ℕ) (x : Cell) : Cell :=
   (x.1, if below x then x.1 - x.2 else (m : ℤ) + x.1 + x.2)
 
@@ -1097,6 +1283,7 @@ private theorem card_filter_image {α β : Type*} [DecidableEq β]
   congr 1
   exact filter_congr h
 
+open scoped Classical in
 private theorem anassas_eq_rooks (m k p : ℕ) :
     anassasBelow m k p = (rooks (board m) below k p).card := by
   have he {s : Finset Cell} (hs : s ⊆ squareBoard m) :
@@ -1151,6 +1338,7 @@ private theorem board_succ (m : ℕ) : board (m + 1) = withCol (withRow m) m := 
   simp only [mem_withCol, mem_withRow, mem_board, indices, mem_Icc, Nat.cast_add, Nat.cast_one]
   omega
 
+open scoped Classical in
 private noncomputable def upper (m : ℕ) : Finset Cell := (board m).filter (fun x => ¬ below x)
 
 private theorem mem_upper {m : ℕ} {x : Cell} :
@@ -1197,6 +1385,7 @@ private theorem rooks_zero (b : Finset Cell) (p : ℕ) :
   split <;> simp
 
 -- With no marked rooks, the original placement is supported on the unmarked subboard.
+open scoped Classical in
 private theorem rooks_unmarked (m k : ℕ) :
     rooks (board m) below k 0 = rooks (upper m) below k 0 := by
   ext s
@@ -1211,6 +1400,7 @@ private theorem rooks_unmarked (m k : ℕ) :
   rw [hz] at this
   exact notMem_empty _ this
 
+open scoped Classical in
 private theorem rooks_one (b : Finset Cell) (p : ℕ) :
     (rooks b below 1 p).card = (b.filter fun x => (if below x then 1 else 0) = p).card := by
   symm
@@ -1233,6 +1423,7 @@ private theorem board_zero : board 0 = ∅ := by
 private theorem upper_zero : upper 0 = ∅ := by
   simp [upper, board_zero]
 
+open scoped Classical in
 private theorem positive_card (m : ℕ) :
     ((board (m + 1)).filter below).card = (upper m).card := by
   apply card_nbij (fun x : Cell => (x.2, 1 - x.1))
@@ -1264,6 +1455,7 @@ private theorem cols_withRow {m : ℕ} {x : Cell} (hx : x ∈ withRow m) :
   simp only [indices, mem_Icc] at hx
   omega
 
+open scoped Classical in
 private theorem positive_columns {m : ℕ} {s : Finset Cell} (hs : s ⊆ board m) :
     (s.filter below).image Prod.snd ⊆ indices m := by
   intro j hj
@@ -1274,6 +1466,7 @@ private theorem positive_columns {m : ℕ} {s : Finset Cell} (hs : s ⊆ board m
   simp only [indices, mem_Icc]
   omega
 
+open scoped Classical in
 private theorem row_step_nat (m k p : ℕ) :
     (rooks (withRow m) below (k + 1) (p + 1)).card =
       (rooks (board m) below (k + 1) (p + 1)).card +
@@ -1341,6 +1534,7 @@ private theorem cast_mul_sub (n j a : ℕ) (ha : a ≠ 0 → j ≤ n) :
   · simp [h]
   · rw [Nat.cast_sub (ha h)]
 
+open scoped Classical in
 private theorem row_step (m k p : ℕ) :
     ((rooks (withRow m) below (k + 1) (p + 1)).card : ℤ) =
       (rooks (board m) below (k + 1) (p + 1)).card +
@@ -1397,6 +1591,7 @@ private theorem upper_count (m k : ℕ) :
       rw [h1, h2, h3, show ((m + 1 + 1 : ℕ) : ℤ) = ((m + 1 : ℕ) : ℤ) + 1 by omega,
         bishopsSquare_eq_sum.stirling_step _ _ (by omega), add_comm]
 
+open scoped Classical in
 private theorem one_count (m p : ℕ) :
     (rooks (board m) below 1 p).card =
       (if p = 0 then Nat.stirlingSecond (m + 1) m else 0) +

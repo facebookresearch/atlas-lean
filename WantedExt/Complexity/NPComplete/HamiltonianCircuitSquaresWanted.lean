@@ -22,10 +22,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GraphSquareRootWanted
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitSquaresDefs
 
 @[expose] public section
 
@@ -42,11 +39,11 @@ QUESTION: does `G` contain a Hamiltonian circuit?
 
 This is restriction (3) of [GT37] HAMILTONIAN CIRCUIT in Garey and Johnson's comment. The
 instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted` (a simple graph on `Fin n`,
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` (a simple graph on `Fin n`,
 `n > 0`, given by an edge list; a Hamiltonian circuit needs at least three vertices). The
 restriction adds that the graph has a square root,
 `GraphSquareRoot.GraphSquareRootFeasible` of
-`WantedExt.Complexity.NPComplete.GraphSquareRootWanted`: some `H` on `Fin n` has
+`CSLibExt.Complexity.NPComplete.GraphSquareRootDefs`: some `H` on `Fin n` has
 `H.square = G` (MathlibExt's `SimpleGraph.square`).
 
 Underground proves that deciding whether the square of a given graph `H` is Hamiltonian is
@@ -64,20 +61,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance whose graph is
-the square of a graph on the same vertices. -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧ GraphSquareRoot.GraphSquareRootFeasible i
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT for squares of graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitSquaresDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
 
 /-- **HAMILTONIAN CIRCUIT for squares of graphs is NP-complete.** Source: Garey and Johnson
 (1979), [GT37], comment (3); Underground (1978). -/

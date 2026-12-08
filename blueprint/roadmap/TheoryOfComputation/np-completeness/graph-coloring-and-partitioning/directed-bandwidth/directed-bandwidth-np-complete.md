@@ -1,0 +1,24 @@
+# DIRECTED BANDWIDTH is NP-complete
+
+The DIRECTED BANDWIDTH decision problem belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
+
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [DIRECTED BANDWIDTH belongs to NP](directed-bandwidth-mem-np.md), and [SAT reduces to DIRECTED BANDWIDTH](sat-dec-poly-many-one-red-directed-bandw.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [DIRECTED BANDWIDTH as a decision problem](directed-bandwidth-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [DIRECTED BANDWIDTH belongs to NP](directed-bandwidth-mem-np.md)
+- [SAT reduces to DIRECTED BANDWIDTH](sat-dec-poly-many-one-red-directed-bandw.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
+## Sources
+
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT41] DIRECTED BANDWIDTH.
+- M. R. Garey, R. L. Graham, D. S. Johnson, and D. E. Knuth, "Complexity results for bandwidth minimization", SIAM Journal on Applied Mathematics 34 (1978), 477-495, doi:10.1137/0134037.

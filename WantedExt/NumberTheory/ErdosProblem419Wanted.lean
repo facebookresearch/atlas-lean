@@ -1,0 +1,73 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/419.lean` (google-deepmind/formal-conjectures, commit
+0b434969fc19920d230197c53a5f7313353012ff):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
+# Erdős Problem 419
+-/
+module
+
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Order.Filter.AtTopBot.Basic
+public import Mathlib.Order.Filter.Basic
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.Topology.Defs.Filter
+public import Mathlib.Topology.UniformSpace.Real
+public import Batteries.Util.ProofWanted
+
+@[expose] public section
+
+open Filter
+open scoped ArithmeticFunction.sigma
+
+namespace MathlibExt.NumberTheory.ErdosProblem419Wanted
+
+/-! Source record `FC-ErdosProblem419`, ported from FormalConjectures
+`ErdosProblems/419.lean` (`theorem erdos_419`) and checked against
+erdosproblems.com/419. `σ` is Mathlib's divisor-sum notation;
+`MapClusterPt` is Mathlib's. The upstream answer wrapper is dropped.
+Status: resolved true (limit points are exactly `{1} ∪ {1 + 1/k}`,
+per erdosproblems.com/419; the formal proof is linked from the FC file). -/
+
+/-- The factorial divisor-count ratio. -/
+noncomputable def factorialDivisorRatio (n : ℕ) : ℝ :=
+  (σ 0 (n + 1).factorial : ℝ) / (σ 0 n.factorial : ℝ)
+
+/-- Attained ratio values. -/
+def limitPointSet : Set ℝ :=
+  {1} ∪ {x | ∃ k : ℕ, 1 ≤ k ∧ x = 1 + 1 / (k : ℝ)}
+
+/-- The ratio's limit points are exactly the harmonic staircase. -/
+def conjecture : Prop :=
+  {x : ℝ | MapClusterPt x atTop factorialDivisorRatio} = limitPointSet
+
+/--
+Resolved true: Holds. Erdos-Graham-Ivic-Pomerance (1996), with the same argument by Sawhney on
+the registry page, show the limit points of tau((n+1)!)/tau(n!) are exactly {1} together with
+{1+1/k : k>=1}. MapClusterPt over the sequence is the limit-point notion. 2 = 1+1/1 is attained
+at every prime n+1, and 1 is the limit of 1+1/k. Identical to upstream, which links a Lean
+proof. This records external mathematics; no external Lean proof was replayed or imported by
+this migration. Source: Erdos Problems #419, https://www.erdosproblems.com/419; P. Erdos, S. W.
+Graham, A. Ivic, C. Pomerance, On the number of divisors of n! (1996), 337-355,
+https://www.erdosproblems.com/latex/419; formal-conjectures erdos_419,
+https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/419.lean.
+Moved from `OpenConjectures/NumberTheory/ErdosProblem419`.
+-/
+public theorem_wanted conjecture_holds : conjecture
+
+end MathlibExt.NumberTheory.ErdosProblem419Wanted

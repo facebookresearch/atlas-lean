@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -102,7 +102,6 @@ private theorem exists_evalNewtonSlope {f : (HahnSeries ℚ K)[X]} (hf : f.Monic
         (f.coeff 0).order = (f.coeff j₀).order + j₀ • γ := by
   classical
   set δ : ℚ := (f.coeff 0).order
-
   set ψ : ℕ → ℚ := fun j => (δ - (f.coeff j).order) / (j : ℚ)
   obtain ⟨j₀, hj₀mem, hj₀max⟩ :=
     Finset.exists_max_image (evalSlopeSupport f) ψ (evalSlopeSupport_nonempty hf hdeg)
@@ -110,18 +109,15 @@ private theorem exists_evalNewtonSlope {f : (HahnSeries ℚ K)[X]} (hf : f.Monic
   set γ : ℚ := ψ j₀
   have hj₀pos : (0 : ℚ) < (j₀ : ℚ) := by exact_mod_cast hj₀1
   refine ⟨γ, ?_, j₀, hj₀1, hj₀le, hj₀ne, ?_⟩
-  ·
-    intro j hj1 hjle hjne
+  · intro j hj1 hjle hjne
     have hjpos : (0 : ℚ) < (j : ℚ) := by exact_mod_cast hj1
     have hmem : j ∈ evalSlopeSupport f := mem_evalSlopeSupport.mpr ⟨hjle, hj1, hjne⟩
     have hle : ψ j ≤ γ := hj₀max j hmem
-
     rw [nsmul_eq_mul]
     have hmul : δ - (f.coeff j).order ≤ (j : ℚ) * γ := by
       rw [div_le_iff₀ hjpos] at hle; linarith [hle]
     linarith
-  ·
-    rw [nsmul_eq_mul]
+  · rw [nsmul_eq_mul]
     have heq : (j₀ : ℚ) * γ = δ - (f.coeff j₀).order := by
       simp only [γ, ψ]; field_simp
     linarith
@@ -138,7 +134,7 @@ private theorem evalEdgeForm_coeff (f : (HahnSeries ℚ K)[X]) (γ : ℚ) (k : �
   rw [Finset.sum_eq_single k]
   · simp
   · intro j _ hj
-    simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (Ne.symm hj), mul_zero]
+    simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, ite_eq_right (Ne.symm hj), mul_zero]
   · intro h
     exact absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hk)) h
 
@@ -168,11 +164,9 @@ private theorem coeff_eval_single_of_lt_order_zero {f : (HahnSeries ℚ K)[X]} {
   refine Finset.sum_eq_zero fun j hj => ?_
   have hjle : j ≤ f.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   rcases Nat.eq_zero_or_pos j with hzero | hpos
-  ·
-    subst hzero
+  · subst hzero
     rw [zero_smul, sub_zero, HahnSeries.coeff_eq_zero_of_lt_order hg, zero_mul]
-  ·
-    rcases eq_or_ne (f.coeff j) 0 with hcoeff | hcoeff
+  · rcases eq_or_ne (f.coeff j) 0 with hcoeff | hcoeff
     · simp [hcoeff]
     · have hbound : (f.coeff 0).order ≤ (f.coeff j).order + j • γ := hslope j hpos hjle hcoeff
       have hlt : g - j • γ < (f.coeff j).order := by linarith
@@ -254,9 +248,9 @@ private theorem eval_sub_eval_eq_sum_taylor (f : (HahnSeries ℚ K)[X]) (r h : H
   rw [← Finset.add_sum_erase _ (fun j => (Polynomial.taylor r f).coeff j * h ^ j) h0mem,
     ← Finset.add_sum_erase _
       (fun j => if j = 0 then 0 else (Polynomial.taylor r f).coeff j * h ^ j) h0mem]
-  rw [pow_zero, mul_one, add_sub_cancel_left, if_pos rfl, zero_add]
+  rw [pow_zero, mul_one, add_sub_cancel_left, ite_eq_left rfl, zero_add]
   refine Finset.sum_congr rfl fun j hj => ?_
-  rw [if_neg (Finset.ne_of_mem_erase hj)]
+  rw [ite_eq_right (Finset.ne_of_mem_erase hj)]
 
 private def KaplanskySlope (f : (HahnSeries ℚ K)[X]) (r r' : HahnSeries ℚ K) : Prop :=
   ∀ j, 1 ≤ j → j ≤ f.natDegree →
@@ -280,7 +274,7 @@ private theorem KaplanskySlope.addVal_eval_le {f : (HahnSeries ℚ K)[X]} {r r' 
     refine (HahnSeries.addVal ℚ K).map_le_sum fun j hj => ?_
     rcases Nat.eq_zero_or_pos j with rfl | hpos
     · simp
-    · rw [if_neg hpos.ne', (HahnSeries.addVal ℚ K).map_mul, (HahnSeries.addVal ℚ K).map_pow]
+    · rw [ite_eq_right hpos.ne', (HahnSeries.addVal ℚ K).map_mul, (HahnSeries.addVal ℚ K).map_pow]
       exact h j hpos (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
   calc HahnSeries.addVal ℚ K (f.eval r)
       ≤ min (HahnSeries.addVal ℚ K (f.eval r)) (HahnSeries.addVal ℚ K (f.eval r' - f.eval r)) :=
@@ -315,7 +309,7 @@ private theorem exists_addVal_taylor_coeff_of_addVal_eval_lt {f : (HahnSeries �
     refine (HahnSeries.addVal ℚ K).map_lt_sum (ne_of_lt (lt_of_lt_of_le hlt le_top)) fun j hj => ?_
     rcases Nat.eq_zero_or_pos j with rfl | hpos
     · simpa using lt_of_lt_of_le hlt le_top
-    · rw [if_neg hpos.ne', (HahnSeries.addVal ℚ K).map_mul, (HahnSeries.addVal ℚ K).map_pow,
+    · rw [ite_eq_right hpos.ne', (HahnSeries.addVal ℚ K).map_mul, (HahnSeries.addVal ℚ K).map_pow,
         show r - r' = -(r' - r) by ring, (HahnSeries.addVal ℚ K).map_neg]
       exact habs j hpos (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
   rw [show r' + (r - r') = r by ring] at hsum
@@ -386,7 +380,6 @@ private theorem exists_kaplanskyLE_of_eval_ne_zero [IsAlgClosed K] {f : (HahnSer
   have hgdeg : 1 ≤ g.natDegree := by rw [hg, Polynomial.natDegree_taylor]; exact hdeg
   have hg0 : g.coeff 0 ≠ 0 := by rw [hg, Polynomial.taylor_coeff_zero]; exact hr
   obtain ⟨γ, hslope, j₀, hj₀1, hj₀le, hj₀ne, hj₀eq⟩ := exists_evalNewtonSlope hgmonic hgdeg
-
   have hconst : (evalEdgeForm g γ).coeff 0 ≠ 0 := by
     rw [evalEdgeForm_coeff_zero]; exact HahnSeries.leadingCoeff_ne_zero.mpr hg0
   have hj₀coeff : (evalEdgeForm g γ).coeff j₀ ≠ 0 := by
@@ -397,7 +390,6 @@ private theorem exists_kaplanskyLE_of_eval_ne_zero [IsAlgClosed K] {f : (HahnSer
       (le_trans hj₀1 (Polynomial.le_natDegree_of_ne_zero hj₀coeff))).ne')
   have hcne : c ≠ 0 := fun hc0 => by
     rw [Polynomial.IsRoot, hc0, ← Polynomial.coeff_zero_eq_eval_zero] at hc; exact hconst hc
-
   have hvanish : ∀ q ≤ (g.coeff 0).order, (g.eval (HahnSeries.single γ c)).coeff q = 0 := by
     intro q hq
     rcases lt_or_eq_of_le hq with hlt' | heq
@@ -423,8 +415,7 @@ private theorem exists_kaplanskyLE_of_eval_ne_zero [IsAlgClosed K] {f : (HahnSer
         rw [add_zero]; exact heq.symm
       exact add_left_cancel heq'
     exact HahnSeries.single_eq_zero_iff.mp h0
-  ·
-    intro j hj hjle
+  · intro j hj hjle
     rw [add_sub_cancel_left, heval0, HahnSeries.addVal_apply_of_ne hg0]
     rcases eq_or_ne ((Polynomial.taylor r f).coeff j) 0 with hzero | hne
     · rw [hzero, AddValuation.map_zero, top_add]; exact le_top
@@ -494,7 +485,7 @@ private theorem kaplanskyLimitCoeff_eq {C : Set (HahnSeries ℚ K)} (hC : IsChai
     {a : HahnSeries ℚ K} (ha : a ∈ C) {g : ℚ} (hga : KaplanskyBelowSlope f a g) :
     kaplanskyLimitCoeff (f := f) C g = a.coeff g := by
   unfold kaplanskyLimitCoeff
-  rw [dif_pos ⟨a, ha, hga⟩]
+  rw [dite_eq_left ⟨a, ha, hga⟩]
   obtain ⟨hb, hgb⟩ := (⟨a, ha, hga⟩ : ∃ a ∈ C, KaplanskyBelowSlope f a g).choose_spec
   exact kaplanskyChain_coeff_eq hC hb ha hgb hga
 
@@ -506,7 +497,7 @@ private theorem kaplanskyLimitCoeff_isPWO_support {C : Set (HahnSeries ℚ K)}
   intro s hanti hs
   have hf0 : kaplanskyLimitCoeff (f := f) C (s 0) ≠ 0 := hs 0
   have hex : ∃ a ∈ C, KaplanskyBelowSlope f a (s 0) := by
-    by_contra hnone; rw [kaplanskyLimitCoeff, dif_neg hnone] at hf0; exact hf0 rfl
+    by_contra hnone; rw [kaplanskyLimitCoeff, dite_eq_right hnone] at hf0; exact hf0 rfl
   obtain ⟨a₀, ha₀, hga₀⟩ := hex
 
   have hsk : ∀ k, s k ∈ a₀.support := by
@@ -559,18 +550,15 @@ private theorem kaplanskySlope_kaplanskyLimit {C : Set (HahnSeries ℚ K)}
 private theorem exists_kaplanskyLE_upperBound {C : Set (HahnSeries ℚ K)}
     (hC : IsChain (KaplanskyLE f) C) :
     ∃ ub, ∀ a ∈ C, KaplanskyLE f a ub := by
-
   by_cases hmax : ∃ m ∈ C, ∀ a ∈ C, KaplanskyLE f a m
   · obtain ⟨m, _, hm⟩ := hmax; exact ⟨m, hm⟩
   push Not at hmax
-
   have hnomax : ∀ a ∈ C, ∃ b ∈ C, KaplanskyLE f a b ∧ a ≠ b := by
     intro a ha
     obtain ⟨b, hb, hnle⟩ := hmax a ha
     rcases hC.total ha hb with hab | hab
     · exact ⟨b, hb, hab, fun heq => hnle (heq ▸ KaplanskyLE.refl f a)⟩
     · exact absurd hab hnle
-
   refine ⟨kaplanskyLimit hC, fun a ha => ?_⟩
   obtain ⟨b, hb, hab, hne⟩ := hnomax a ha
   have hltab : HahnSeries.addVal ℚ K (f.eval a) < HahnSeries.addVal ℚ K (f.eval b) := by

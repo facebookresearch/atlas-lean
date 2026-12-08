@@ -12,7 +12,8 @@ The theorem statement is adapted from
 and its paired `P2M/Sol/S_Algebra_TensorProduct_eq_zero_of_forall_lift_apply_eq_zero.lean`
 in https://github.com/anthropics/fermats-last-theorem at commit
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright (c) 2026 Anthropic, PBC. Licensed under the Apache License, Version 2.0.
+Copyright 2026 Anthropic, PBC
+Licensed under the Apache License, Version 2.0.
 The upstream NOTICE also credits Mathlib and its respective authors under Apache 2.0.
 The proof below uses tensor coordinates instead of the source's double basis sum;
 it does not require the source's finite-dimensionality assumption.
@@ -43,7 +44,13 @@ namespace Algebra.TensorProduct
 variable {K L A P : Type*} [Field K] [Field L] [Algebra K L]
   [CommRing A] [Algebra K A] (pt : P → A →ₐ[K] L)
 
-private theorem eq_zero_of_forall_point_eq_zero
+/-- **A separating family of points detects zero.** Let `K` be a field, `L` a field extension
+of `K`, `A` a commutative `K`-algebra, and `pt : P → (A →ₐ[K] L)` any family of `K`-algebra
+maps into `L`, not necessarily all of them. If the scalar-extended evaluation map
+`L ⊗[K] A → (P → L)` is injective, an element of `A` at which every map of the family vanishes
+is zero. The index `P` and the algebra may be infinite, and the evaluation map need not be
+surjective. -/
+theorem eq_zero_of_forall_point_eq_zero
     (hinj : Function.Injective
       (lift (Algebra.ofId L (P → L)) (AlgHom.pi pt)
         (fun _ _ => Commute.all _ _) : L ⊗[K] A →ₐ[L] (P → L)))
@@ -52,6 +59,22 @@ private theorem eq_zero_of_forall_point_eq_zero
   apply hinj
   ext p
   simpa using ha p
+
+/-- **A separating family of points detects algebra maps.** Let `K` be a field, `L` a field
+extension of `K`, `A` a commutative `K`-algebra, and `pt : P → (A →ₐ[K] L)` any family of
+`K`-algebra maps into `L`, not necessarily all of them. If the scalar-extended evaluation map
+`L ⊗[K] A → (P → L)` is injective, two `K`-algebra maps from a `K`-algebra `B` into `A` that
+agree after composition with every map of the family are equal. -/
+theorem algHom_eq_of_forall_point_comp_eq {B : Type*} [Semiring B] [Algebra K B]
+    (hinj : Function.Injective
+      (lift (Algebra.ofId L (P → L)) (AlgHom.pi pt)
+        (fun _ _ => Commute.all _ _) : L ⊗[K] A →ₐ[L] (P → L)))
+    {u u' : B →ₐ[K] A} (h : ∀ p, (pt p).comp u = (pt p).comp u') : u = u' := by
+  ext b
+  rw [← sub_eq_zero]
+  refine eq_zero_of_forall_point_eq_zero pt hinj _ fun p => ?_
+  rw [map_sub, sub_eq_zero]
+  exact DFunLike.congr_fun (h p) b
 
 /-- If the scalar-extended evaluation map is injective, a tensor vanishing at
 all pairs of selected algebraic points is zero. The algebra and the point

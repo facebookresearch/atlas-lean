@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -107,7 +107,6 @@ private theorem tors_pi {ι : Type} [Fintype ι] (G : ι → Type) [∀ i, AddCo
 private theorem tors_zmod (n : ℕ) [NeZero n] (N : ℕ) : tors (ZMod n) N = Nat.gcd N n := by
   classical
   unfold tors
-
   let φ : ZMod n →+ ZMod n := nsmulAddMonoidHom N
   have hker : Nat.card {x : ZMod n // N • x = 0} = Nat.card φ.ker := by
     refine Nat.card_congr ⟨fun x => ⟨x.1, x.2⟩, fun y => ⟨y.1, y.2⟩, fun _ => rfl, fun _ => rfl⟩
@@ -130,7 +129,6 @@ private theorem tors_zmod (n : ℕ) [NeZero n] (N : ℕ) : tors (ZMod n) N = Nat
   have hq : 0 < n / n.gcd N := Nat.div_pos (Nat.le_of_dvd (NeZero.pos n) (Nat.gcd_dvd_left n N)) hg
   rw [Nat.gcd_comm]
   have := h1
-
   nlinarith [this, hdiv]
 
 private theorem tors_pi_zmod {ι : Type} [Fintype ι] (n : ι → ℕ) [∀ i, NeZero (n i)] (N : ℕ) :
@@ -183,11 +181,11 @@ private theorem prod_gcd_prime_pow (hp : ∀ i, (p i).Prime) (r : ℕ) (hr : r.P
   rw [← Finset.prod_pow_eq_pow_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   by_cases h : p i = r
-  · rw [if_pos h, h]
+  · rw [ite_eq_left h, h]
     rcases le_total k (e i) with hk | hk
     · rw [min_eq_left hk, Nat.gcd_eq_left (pow_dvd_pow r hk)]
     · rw [min_eq_right hk, Nat.gcd_eq_right (pow_dvd_pow r hk)]
-  · rw [if_neg h, pow_zero]
+  · rw [ite_eq_right h, pow_zero]
     exact Nat.Coprime.pow _ _ ((Nat.coprime_primes hr (hp i)).mpr (Ne.symm h))
 
 private theorem S_succ (r k : ℕ) : S p e r (k + 1) = S p e r k + cge p e r (k + 1) := by
@@ -195,11 +193,11 @@ private theorem S_succ (r k : ℕ) : S p e r (k + 1) = S p e r k + cge p e r (k 
   rw [Finset.card_filter, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases h : p i = r
-  · simp only [h, true_and, if_true]
+  · simp only [h, true_and, ite_true]
     by_cases hk : k + 1 ≤ e i
-    · rw [if_pos hk, min_eq_left hk, min_eq_left (Nat.le_of_succ_le hk)]
+    · rw [ite_eq_left hk, min_eq_left hk, min_eq_left (Nat.le_of_succ_le hk)]
     · have hle : e i ≤ k := Nat.lt_succ_iff.mp (Nat.lt_of_not_le hk)
-      rw [if_neg hk, add_zero, min_eq_right (Nat.le_succ_of_le hle), min_eq_right hle]
+      rw [ite_eq_right hk, add_zero, min_eq_right (Nat.le_succ_of_le hle), min_eq_right hle]
   · simp [h]
 
 private theorem cge_eq (r k : ℕ) : cge p e r k = ceq p e r k + cge p e r (k + 1) := by
@@ -406,12 +404,12 @@ private def torsionSub (n : ℕ) (D : Type*) [AddCommGroup D] : AddSubgroup D wh
   carrier := {y | n • y = 0}
   add_mem' := by
     intro a b ha hb
-    simp only [Set.mem_setOf_eq] at ha hb ⊢
+    simp only [Set.mem_ofPred_eq] at ha hb ⊢
     rw [nsmul_add, ha, hb, add_zero]
-  zero_mem' := by simp only [Set.mem_setOf_eq, nsmul_zero]
+  zero_mem' := by simp only [Set.mem_ofPred_eq, nsmul_zero]
   neg_mem' := by
     intro a ha
-    simp only [Set.mem_setOf_eq] at ha ⊢
+    simp only [Set.mem_ofPred_eq] at ha ⊢
     rw [neg_nsmul, ha, neg_zero]
 
 private theorem mem_torsionSub {n : ℕ} {D : Type*} [AddCommGroup D] (y : D) : y ∈ torsionSub n D
@@ -442,7 +440,6 @@ private noncomputable def homZModEquivTorsion (n : ℕ) (D : Type*) [AddCommGrou
 private theorem nonempty_addEquiv_hom_zmod_zmod {d n : ℕ} [NeZero d] (hn : n ∣ d) :
     Nonempty ((ZMod n →+ ZMod d) ≃+ ZMod n) := by
   obtain ⟨g, hinj, hrange⟩ := exists_addMonoidHom_injective_forall_nsmul_eq_zero_iff (M := d) hn
-
   have hTR : torsionSub n (ZMod d) = g.range := by
     ext y
     rw [mem_torsionSub, AddMonoidHom.mem_range, hrange]

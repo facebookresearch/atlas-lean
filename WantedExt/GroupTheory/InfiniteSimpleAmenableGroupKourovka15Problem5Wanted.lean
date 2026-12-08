@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.InfiniteSimpleAmenableGroupKourovka15Problem5Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.5 (P. de la
-Harpe). UnsolvedMath record UM-00701093 (`KOU-15.5`), dataset ulamai/UnsolvedMath v1.8.0.
+Harpe). UnsolvedMath record UM-00701093 (`KOU-15.5`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Amenability is MathlibExt's Følner-condition `IsAmenable`, equivalent for discrete groups to the
 existence of an invariant mean; simplicity is Mathlib's `IsSimpleGroup`.

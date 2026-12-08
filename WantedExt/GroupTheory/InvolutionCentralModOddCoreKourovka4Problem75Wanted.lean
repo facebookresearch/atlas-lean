@@ -22,7 +22,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Torsion
 public import WantedExt.GroupTheory.DenseTorsionFreeGroupsKourovka1Problem63Wanted
-public import WantedExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.GroupClassesShared
 public import WantedExt.GroupTheory.InvolutionOddProductCentralKourovka11Problem13Wanted
 
 @[expose] public section
@@ -32,7 +32,7 @@ namespace MathlibExt.GroupTheory.InvolutionCentralModOddCoreKourovka4Problem75Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 4.75 (V. P. Shunkov). UnsolvedMath record
-UM-00700282 (`KOU-4.75`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700282 (`KOU-4.75`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Periodic is `IsMulTorsion`. The Sylow `2`-subgroups of a periodic group are its maximal
 `2`-subgroups (Mathlib's `Sylow 2 G`, defined for every group); each is required to be locally

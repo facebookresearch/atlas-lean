@@ -23,11 +23,9 @@ doi:10.1016/j.dam.2021.05.021, Table 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.PerfectGraph
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitPerfectDefs
 
 @[expose] public section
 
@@ -43,7 +41,7 @@ open MathlibExt.Combinatorics.SimpleGraph.PerfectGraphWanted (IsPerfect)
 INSTANCE: a perfect graph `G = (V, E)`.
 QUESTION: does `G` contain a Hamiltonian circuit?
 
-This is HAMILTONIAN CIRCUIT ([GT37], `HamiltonianCycleUndirectedWanted`) restricted to perfect
+This is HAMILTONIAN CIRCUIT ([GT37], `HamiltonianCycleUndirectedDefs`) restricted to perfect
 graphs. Johnson's 1985 table and its 2022 revision by de Figueiredo, de Melo, Sasaki and Silva list
 the entry as NP-complete. Akiyama, Nishizeki and Saito prove HAMILTONIAN CIRCUIT NP-complete for
 bipartite graphs (planar, of maximum degree 3: `HamiltonianCircuitPlanarBipartiteSubcubicWanted`).
@@ -75,34 +73,27 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianCircuitPerfectDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianCircuitPerfectDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance (at least one
-vertex and a simple edge list on the vertices `0, ..., n - 1`) whose graph is perfect. -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧ IsPerfect (Graph i)
+/-- **HAMILTONIAN CIRCUIT for perfect graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitPerfect_mem_NP :
+    hamiltonianCircuitPerfectDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- HAMILTONIAN CIRCUIT for perfect graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitPerfectDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
+/-- **SAT reduces to HAMILTONIAN CIRCUIT for perfect graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- **HAMILTONIAN CIRCUIT for perfect graphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT37]; Akiyama, Nishizeki and Saito (1980); de Figueiredo, de Melo, Sasaki and Silva (2022),
-Table 1. -/
-public theorem_wanted hamiltonianCircuitPerfect_npComplete :
-    hamiltonianCircuitPerfectDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitPerfectDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Akiyama, Nishizeki and
+Saito (1980); de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitPerfect :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitPerfectDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitPerfect

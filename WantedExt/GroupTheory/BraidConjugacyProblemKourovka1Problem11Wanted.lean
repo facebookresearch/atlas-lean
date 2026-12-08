@@ -17,7 +17,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.RE
-public import WantedExt.GroupTheory.BraidGroupShared
+public import MathlibExt.GroupTheory.BraidGroupShared
 
 @[expose] public section
 
@@ -26,8 +26,9 @@ namespace MathlibExt.GroupTheory.BraidConjugacyProblemKourovka1Problem11Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.11 (E. Artin;
-M. D. Greendlinger). UnsolvedMath record UM-00700009 (`KOU-1.11`), dataset ulamai/UnsolvedMath
-v1.8.0.
+M. D. Greendlinger). UnsolvedMath record UM-00700009 (`KOU-1.11`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `Bₙ` is `BraidGroup n` of `BraidGroupShared`, the Artin group of type `A_{n-1}`, i.e. Artin's
 presentation on `σ₁, …, σₙ₋₁`. Solvability of the conjugacy problem is `ComputablePred` on pairs of
