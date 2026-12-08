@@ -16,7 +16,7 @@ import Mathlib.Topology.Algebra.Order.Field
 # Tests for the positive-excess score monotonicity and asymptotics
 
 At mean `2`: the score is strictly increasing on `(0,∞)` (sampled across the switch point),
-every positive value is attained with unique preimage, and the score tends to infinity
+the value `1` is attained, preimages in `(0,∞)` are unique, and the score tends to infinity
 (derived from the ratio limit).
 -/
 
@@ -40,7 +40,7 @@ example : score 2 1 < score 2 3 := by
     norm_num
   exact h h1 h3 (by norm_num)
 
-/-- Every positive value is attained at mean `2`: `1` has a positive preimage. -/
+/-- At mean `2`, the value `1` has a positive preimage. -/
 example : ∃ t ∈ Set.Ioi (0 : ℝ), score 2 t = 1 := by
   have h := (strictMonoOn_and_bijOn_and_tendsto_score 2 (by norm_num)).2.1
   have hmem : (1 : ℝ) ∈ Set.Ioi 0 := zero_lt_one
