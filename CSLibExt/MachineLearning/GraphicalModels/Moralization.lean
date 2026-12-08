@@ -2074,8 +2074,10 @@ private theorem exists_isPath_of_trail {α : Type*} {n : ℕ} (b : BayesNet α n
           hhead hlast htriple hex le_rfl
         exact ⟨x, hx, y, hy, p, hpath, hunblk⟩
 
-/-- **Moralization criterion, forward** (Evans Thm 5.1, =>): d-separation
-implies separation in the moral graph of the ancestral closure. -/
+/-- **Moralization criterion, forward direction.** Let $b$ be a Bayesian network on $n$ nodes and
+$X$, $Y$, $Z$ pairwise disjoint sets of nodes. If $Z$ d-separates $X$ from $Y$ in the graph of $b$,
+then $Z$ separates $X$ from $Y$ in the moral graph of the ancestral set
+$\operatorname{an}(X \cup Y \cup Z)$. -/
 theorem separatedBy_moralGraph_of_dSeparated {X Y Z : Set (Fin n)}
     (hXY : Disjoint X Y) (hXZ : Disjoint X Z) (hYZ : Disjoint Y Z)
     (h : b.DSeparated X Y Z) :
@@ -2290,8 +2292,10 @@ private theorem exists_walk_avoiding_of_unblocked
                     · exact hxZ
                     · exact hw' v hv'
 
-/-- **Moralization criterion, backward** (Evans Thm 5.1, <=): separation in
-the moral graph of the ancestral closure implies d-separation. -/
+/-- **Moralization criterion, backward direction.** Let $b$ be a Bayesian network on $n$ nodes and
+$X$, $Y$, $Z$ pairwise disjoint sets of nodes. If $Z$ separates $X$ from $Y$ in the moral graph of
+the ancestral set $\operatorname{an}(X \cup Y \cup Z)$, then $Z$ d-separates $X$ from $Y$ in the
+graph of $b$. -/
 theorem dSeparated_of_separatedBy_moralGraph {X Y Z : Set (Fin n)}
     (hXY : Disjoint X Y) (hXZ : Disjoint X Z) (hYZ : Disjoint Y Z)
     (h : (b.moralGraph (b.ancestorsOf (X ∪ Y ∪ Z))).SeparatedBy X Y Z) :
