@@ -32,15 +32,18 @@ open MeasureTheory ProbabilityTheory Set
 open MathlibExt.Probability.FokkerPlanck
 open scoped NNReal ENNReal BigOperators Topology
 
-/-- Spatial coordinates, with Lebesgue volume. -/
+/-- Points of `ℝ^d`, written as functions `Fin d → ℝ`, with Lebesgue measure as volume. -/
 abbrev Space (d : ℕ) := Fin d → ℝ
 
-/-- Independent birth clocks, initial positions, diffusion seeds, and degradation clocks. -/
+/-- A sample of the population's randomness: four sequences indexed by `ℕ`, of birth clocks (real
+numbers), initial positions (points of `Space d`), diffusion seeds (elements of `S`) and degradation
+clocks (real numbers). -/
 abbrev Noise (d : ℕ) (S : Type*) :=
   (ℕ → ℝ) × (ℕ → Space d) × (ℕ → S) × (ℕ → ℝ)
 
-/-- All clocks have unit exponential law; division by the respective rate rescales them.
-The product supplies independence both between particles and between the four noise families. -/
+/-- The law of the noise: birth clocks and degradation clocks are i.i.d. with the unit exponential
+law, initial positions are i.i.d. with law `source`, and diffusion seeds are i.i.d. with law `Q`,
+the four families being independent (a product of infinite product measures). -/
 noncomputable def noiseLaw {d : ℕ} {S : Type*} [MeasurableSpace S]
     (source : Measure (Space d)) [IsProbabilityMeasure source]
     (Q : Measure S) [IsProbabilityMeasure Q] : Measure (Noise d S) := by
@@ -51,23 +54,29 @@ noncomputable def noiseLaw {d : ℕ} {S : Type*} [MeasurableSpace S]
       ((Measure.infinitePi fun _ : ℕ => Q).prod
         (Measure.infinitePi fun _ : ℕ => expMeasure 1)))
 
-/-- The age of particle `i` at time zero; its birth time is the negative of this value.
-For a positive birth rate these are the ordered points of the negative-half-line Poisson process. -/
+/-- The age at time zero of particle `i`: the sum of its first `i + 1` birth clocks divided by the
+birth rate, `(ω.1 0 + ⋯ + ω.1 i) / birthRate`. The particle's birth time is the negative of this
+value. -/
 noncomputable def age {d : ℕ} {S : Type*} (birthRate : ℝ≥0) (ω : Noise d S) (i : ℕ) : ℝ :=
   PoissonProcess.arrivalTime (fun k (_ : Unit) => ω.1 k / birthRate) (i + 1) ()
 
-/-- The degradation lifetime, with infinite lifetime when the degradation rate is zero. -/
+/-- The degradation lifetime of particle `i`: its degradation clock divided by the degradation rate,
+`ω.2.2.2 i / μ` (as an extended nonnegative real), and `∞` when `μ = 0`. -/
 noncomputable def lifetime {d : ℕ} {S : Type*} (μ : ℝ≥0)
     (ω : Noise d S) (i : ℕ) : ℝ≥0∞ :=
   if μ = 0 then ∞ else ENNReal.ofReal (ω.2.2.2 i / μ)
 
-/-- First exit, measured from birth. An absent exit has value infinity. -/
+/-- The first exit time of `path` from `Ω`: the infimum of the times `t ≥ 0` with `path t ∉ Ω`, and
+`∞` when there is none. Particle paths are indexed by the time since birth. -/
 noncomputable def exitTime {d : ℕ} (Ω : Set (Space d))
     (path : ℝ≥0 → Space d) : ℝ≥0∞ :=
   hittingAfter (fun t (_ : Unit) => path t) Ωᶜ 0 ()
 
-/-- The actual snapshot count. The extended sum retains infinity on an infinite population.
-The first-exit comparison permanently removes a particle even if its path later re-enters. -/
+/-- The number, in `ℝ≥0∞`, of particles in `A` at time zero: particle `i` counts when its age is
+below its lifetime and below the first exit time from `Ω` of its path
+`t ↦ X (ω.2.1 i) t (ω.2.2.1 i)` (started at its initial position, driven by its seed), and that path
+lies in `A` at time `age i`. The sum is `∞` on an infinite population. A particle whose path has
+left `Ω` is not counted, even if the path re-enters. -/
 noncomputable def snapshotCount {d : ℕ} {S : Type*} (Ω A : Set (Space d))
     (birthRate μ : ℝ≥0) (X : Space d → ℝ≥0 → S → Space d) (ω : Noise d S) : ℝ≥0∞ := by
   classical
@@ -78,10 +87,12 @@ noncomputable def snapshotCount {d : ℕ} {S : Type*} (Ω A : Set (Space d))
         X (ω.2.1 i) (age birthRate ω i).toNNReal (ω.2.2.1 i) ∈ A
     then 1 else 0
 
-/-- A weak SDE realization, for every starting point. Brownian coordinates are independent;
-their vector increments are independent of the filtration's past, and the solution is
-progressive. The drift integral is required to exist, so its totalized value cannot hide
-divergence. The filtered realization permits weak solutions. -/
+/-- `X` solves `dX = α(X) dt + √2 dB` weakly from every starting point on `(S, Q)` with filtration
+`F`: `α` is measurable and `X` is jointly measurable; the coordinates of `B` are independent
+standard real Brownian motions under `Q`, `B` is adapted to `F`, and each increment `B t - B s` with
+`s ≤ t` is independent of `F s`; each `X x` is progressively measurable; and for every `x`, almost
+surely `t ↦ X x t` is continuous, `s ↦ α (X x s)` is integrable on every `[0, t]`, and
+`X x t = x + ∫₀ᵗ α (X x s) ds + √2 B t`. -/
 def IsDiffusion {d : ℕ} {S : Type*} [mS : MeasurableSpace S]
     (Q : Measure S) (F : Filtration ℝ≥0 mS) (α : Space d → Space d)
     (B : ℝ≥0 → S → Space d) (X : Space d → ℝ≥0 → S → Space d) : Prop :=
@@ -106,8 +117,10 @@ def HasRegularBoundary {d : ℕ} {S : Type*} [MeasurableSpace S]
   ∀ x ∈ frontier Ω, ∀ᵐ ω ∂Q, ∀ ε : ℝ≥0, 0 < ε →
     ∃ t : ℝ≥0, 0 < t ∧ t < ε ∧ X x t ω ∉ Ω
 
-/-- The source is a normalized density, or the paper's one-dimensional point source
-in an interval with zero drift. -/
+/-- The initial-position law `source` is either Lebesgue measure on `Ω` with a density `f` that is
+measurable, nonnegative on `Ω` and integrable on `Ω` with `∫_Ω f = 1`, or, in dimension one, the
+point mass at some `z ∈ (0, L)` when `Ω = (0, L)` for some `L > 0` and the drift vanishes on `Ω`
+(the source paper's one-dimensional model). -/
 def IsSource {d : ℕ} (Ω : Set (Space d)) (α : Space d → Space d)
     (source : Measure (Space d)) : Prop :=
   (∃ f : Space d → ℝ, Measurable f ∧ (∀ x ∈ Ω, 0 ≤ f x) ∧
@@ -118,11 +131,14 @@ def IsSource {d : ℕ} (Ω : Set (Space d)) (α : Space d → Space d)
     0 < L ∧ z ∈ Ioo 0 L ∧ Ω = {x | x j ∈ Ioo 0 L} ∧
       (∀ x ∈ Ω, α x = 0) ∧ source = Measure.dirac (fun _ : Fin d => z))
 
-/-- The absorbing adjoint equation in transposition form. Testing against compactly
-supported `C²` functions that vanish on the boundary encodes the homogeneous Dirichlet
-condition, without imposing classical differentiability on the source or intensity.
-For a source density `f`, the right side is `-birthRate * ∫ x in Ω, f x * h x`.
-For a Dirac source at `z`, it is `-birthRate * h z`. Here `divergence (grad h)` is the Laplacian. -/
+/-- `u` is a nonnegative measurable function, integrable on `Ω` and zero on the boundary of `Ω`,
+that solves `-div (α u) + Δu - μu = -birthRate · source` with zero boundary values in transposition
+form: for every `C²` function `h` with compact support that vanishes on the boundary of `Ω`, the
+function `u (∇h · α + Δh - μh)` is integrable on `Ω` and
+`∫_Ω u (∇h · α + Δh - μh) = -birthRate ∫ h d(source)`, where `Δh = divergence (grad h)` is the
+Laplacian. Testing against such `h` encodes the homogeneous Dirichlet condition without requiring
+`u` or the source to be differentiable. For a source density `f` the right side is
+`-birthRate ∫_Ω f h`; for a point mass at `z` it is `-birthRate · h z`. -/
 def IsDirichletIntensity {d : ℕ} (Ω : Set (Space d)) (birthRate μ : ℝ≥0)
     (α : Space d → Space d) (source : Measure (Space d)) (u : Space d → ℝ) : Prop :=
   Measurable u ∧ (∀ x, 0 ≤ u x) ∧ IntegrableOn u Ω ∧
@@ -136,12 +152,13 @@ def IsDirichletIntensity {d : ℕ} (Ω : Set (Space d)) (birthRate μ : ℝ≥0)
         -(birthRate : ℝ) * ∫ x, h x ∂source
 
 /-- **Poisson snapshot theorem for birth–diffusion–death particles.** Exponential birth
-gaps give stationary rate-`birthRate` births on the negative half-line. Initial positions have
-the probability law `source`, independently of the independent SDE realizations and
+gaps give stationary births of positive rate `birthRate` on the negative half-line. Initial
+positions have the probability law `source`, independently of the independent SDE realizations and
 rate-`μ` degradation clocks. Particles are permanently removed at their first exit.
 In a positive-dimensional open domain with compact closure and diffusion-regular boundary,
-the time-zero population is almost surely finite and its counts in every finite disjoint
-Borel family are independent Poisson variables with parameters `∫ x in A, u x`.
+the time-zero population is almost surely finite and its counts in every finite family of
+disjoint Borel subsets `A` of `Ω` are independent Poisson variables with parameters
+`∫ x in A, u x`.
 The intensity solves `-div (α u) + Δ u - μ u = -birthRate source` with absorbing boundary
 conditions, in the transposition sense `IsDirichletIntensity`. This weak formulation
 avoids adding smoothness assumptions absent from the source. Counts are embedded in
@@ -151,8 +168,10 @@ The density-source statement uses the first alternative of `IsSource`, with
 `source = (volume.restrict Ω).withDensity (fun x => ENNReal.ofReal (f x))`, for a
 measurable nonnegative density `f` of integral one. The second alternative covers only
 the paper's one-dimensional Dirac-source specialization. In dimension one, for
-`Ω = (0,L)`, zero drift, and `source = δ_z`, the displayed hyperbolic intensity holds
-when `μ > 0`; the general result includes `μ = 0`.
+`Ω = (0,L)` with `L > 0`, drift zero on `Ω`, and `source = δ_z` with `z ∈ (0,L)`, the same
+`u` satisfies
+`u x = birthRate / √μ * sinh (√μ * min x z) * sinh (√μ * (L - max x z)) / sinh (√μ * L)`
+for `x ∈ Ω` when `μ > 0`; the general result includes `μ = 0`.
 
 Sources: C. E. Miles, S. A. McKinley, F. Ding and R. B. Lehoucq,
 "Inferring stochastic rates from heterogeneous snapshots of particle positions",
