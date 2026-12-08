@@ -117,7 +117,18 @@ and by its reviewers
   the page's statement or from the library's Lean statement of it, such as a
   `WantedExt` target against Mathlib's `RiemannHypothesis`, the page says which
   statement was proved, unless the two are shown equivalent in Lean or by a
-  settling source. Other unrefereed work (a preprint, report, draft,
+  settling source. A page never says that Lean proves more than it does: it
+  names exactly what the linked declarations prove. A paper accepted but not yet
+  published settles what it proves when its acceptance is public, stated and
+  dated: the authors' statement in the arXiv listing cited at a fixed version,
+  or the journal's own list of accepted papers. The page then says so, as in
+  `The arXiv listing states the paper was accepted to <journal> (arXiv:<id>v<k>, listing read <date>).`,
+  or names the journal's list and the date it was read; it never calls the
+  paper published and takes no preprint note. A consequence settled through
+  such a paper may take a dated status line (below), which cites the source of
+  the implication with its locator, and never says that this library proves it
+  unless a linked declaration does.
+  Other unrefereed work (a preprint, report, draft,
   manuscript, submission under review, online answer, blog post or talk), an
   open wiki such as Wikipedia or nLab, and a problem list such as the Kourovka
   Notebook settle nothing, at any version, though a page may cite them beside a
