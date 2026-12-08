@@ -52,8 +52,8 @@ Module map:
 
 The Ω(n lg n) lower bound for `array` (§7.3's Θ(n lg n) claim) is
 not formalised; only the O(n lg n) upper bound (`Tadds_le_array`)
-is proved. The `T*` counters measure calls of their respective
-functions, not total runtime; see each module for its cost model.
+is proved. The `T*` counters are explicit step-cost models, not total
+runtime; see each module for its cost model.
 
 ## Reference
 

@@ -14,7 +14,7 @@ public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.ToList
 /-!
 # Braun-tree-to-list regression tests
 
-Concrete `BinaryTree.left` / `BinaryTree.right` / `bvalue` / `isNonLeaf` /
+Concrete `BinaryTree.left` / `BinaryTree.right` / `SplayTree.root?` / `isNonLeaf` /
 `list_fast_rec` / `list_fast` / `Tlist_fast_rec` cases, and
 restatements of the unfolding equations, Theorem 11.8, the
 `list_fast` corollary, and Theorem 11.9.
@@ -46,8 +46,8 @@ private def tLeaf : BinaryTree Nat := Leaf
 
 example : BinaryTree.left t3 = Node Leaf 2 Leaf := by decide
 example : BinaryTree.right t3 = Node Leaf 3 Leaf := by decide
-example : bvalue t3 = some 1 := by decide
-example : bvalue (Leaf : BinaryTree Nat) = none := by decide
+example : SplayTree.root? t3 = some 1 := by decide
+example : SplayTree.root? (Leaf : BinaryTree Nat) = none := by decide
 example : BinaryTree.left (Leaf : BinaryTree Nat) = Leaf := by decide
 example : BinaryTree.right (Leaf : BinaryTree Nat) = Leaf := by decide
 
@@ -75,7 +75,7 @@ example {α : Type u} {t : BinaryTree α} : isNonLeaf t = true ↔ t ≠ Leaf :=
 /-- The one-step unfolding equation for `list_fast_rec`. -/
 example {α : Type u} (ts : List (BinaryTree α)) :
     list_fast_rec ts = if (ts.filter isNonLeaf).isEmpty then []
-      else (ts.filter isNonLeaf).filterMap bvalue ++
+      else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
         list_fast_rec ((ts.filter isNonLeaf).map BinaryTree.left ++
           (ts.filter isNonLeaf).map BinaryTree.right) :=
   list_fast_rec_eq ts

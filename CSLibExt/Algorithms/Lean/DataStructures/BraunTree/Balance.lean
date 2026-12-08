@@ -20,6 +20,7 @@ module
 
 public import Mathlib.Data.Tree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
+public import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Nat.Basic
 public import Mathlib.Data.Nat.Init
@@ -83,7 +84,7 @@ def bal : ℕ → List α → BinaryTree α × List α
   decreasing_by all_goals omega
 
 /-- **Lemma 4.9** (Chapter 4, strengthened with Braunness for Exercise 11.4):
-`n ≤ |xs| ∧ bal n xs = (t, zs)` implies `braun t`, `inorder t = take n xs`,
+`n ≤ |xs| ∧ bal n xs = (t, zs)` implies `braun t`, `BinarySearchTree.inorder t = take n xs`,
 `zs = drop n xs`, and `|t| = n`. Proved by induction on `n`. In the step,
 the two recursive calls give Braun trees `l`, `r` with `|l| = (n+1)/2`
 and `|r| = n - (n+1)/2`; the numNodes disjunction for `braun ⟨l; y; r⟩` is the
@@ -92,7 +93,8 @@ left recursive call returns `[]`, `bal` returns the left tree and `[]`
 without the second call. -/
 theorem bal_spec {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
     {t : BinaryTree α} {zs : List α} (h : bal n xs = (t, zs)) :
-    braun t ∧ inorder t = List.take n xs ∧ zs = List.drop n xs ∧ numNodes t = n := by
+    braun t ∧ BinarySearchTree.inorder t = List.take n xs ∧
+      zs = List.drop n xs ∧ numNodes t = n := by
   induction n using Nat.strong_induction_on generalizing xs t zs with
   | _ n ih =>
     cases n with
@@ -135,8 +137,8 @@ theorem bal_spec {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
             have hIH1 := ih ((n' + 1) / 2) (by omega) (xs := xs) (t := l)
               (zs := y :: ys') (by omega) h1
             obtain ⟨hbl, hinl, hdrop1, hszl⟩ := hIH1
-            have hlen_l : (inorder l).length = (n' + 1) / 2 := by
-              rw [inorder_length, hszl]
+            have hlen_l : (BinarySearchTree.inorder l).length = (n' + 1) / 2 := by
+              rw [BinarySearchTree.numNodes_eq_length_inorder.symm, hszl]
             have hm' : n' - (n' + 1) / 2 ≤ ys'.length := by
               have hlen1 : (y :: ys').length
                   = (List.drop ((n' + 1) / 2) xs).length := by
@@ -153,28 +155,29 @@ theorem bal_spec {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
               by_cases hev : (n' + 1) % 2 = 0
               · right; omega
               · left; omega
-            have hxs : xs = inorder l ++ (y :: ys') := by
+            have hxs : xs = BinarySearchTree.inorder l ++ (y :: ys') := by
               rw [hinl, hdrop1, List.take_append_drop]
-            have htake : List.take (n' + 1) xs = inorder l ++ (y :: inorder r) := by
+            have htake : List.take (n' + 1) xs =
+                BinarySearchTree.inorder l ++ (y :: BinarySearchTree.inorder r) := by
               rw [hxs, List.take_append]
-              have htake1 : List.take (n' + 1) (inorder l) = inorder l :=
+              have htake1 : List.take (n' + 1) (BinarySearchTree.inorder l)
+                  = BinarySearchTree.inorder l :=
                 List.take_of_length_le (by rw [hlen_l]; omega)
-              rw [htake1, show n' + 1 - (inorder l).length
+              rw [htake1, show n' + 1 - (BinarySearchTree.inorder l).length
                   = n' - (n' + 1) / 2 + 1 from by rw [hlen_l]; omega,
                 List.take_succ_cons, ← hinr]
             have hdrop : List.drop (n' + 1) xs = zs' := by
               rw [hxs, List.drop_append]
-              have hdrop1 : List.drop (n' + 1) (inorder l) = [] := by
+              have hdrop1 : List.drop (n' + 1) (BinarySearchTree.inorder l) = [] := by
                 apply List.eq_nil_of_length_eq_zero
                 rw [List.length_drop, hlen_l]
                 omega
-              rw [hdrop1, List.nil_append, show n' + 1 - (inorder l).length
+              rw [hdrop1, List.nil_append, show n' + 1 - (BinarySearchTree.inorder l).length
                   = n' - (n' + 1) / 2 + 1 from by rw [hlen_l]; omega,
                 List.drop_succ_cons]
               exact hdrop2.symm
             refine ⟨hbraun, ?_, ?_, ?_⟩
-            · exact (rfl : inorder (Node l y r)
-                = inorder l ++ (y :: inorder r)).trans htake.symm
+            · exact (BinarySearchTree.inorder_node y l r).trans htake.symm
             · exact hdrop.symm
             · simp only [numNodes, hszl, hszr]; omega
 
@@ -184,7 +187,8 @@ theorem bal_braun {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
     {t : BinaryTree α} {zs : List α} (h : bal n xs = (t, zs)) : braun t :=
   (bal_spec hn h).1
 
-/-- **Corollary 4.12** (Chapter 4): `bal` returns an almost-complete tree. -/
+/-- Corollary 4.12: if `n ≤ xs.length` and `bal n xs = (t, zs)`, then `t`
+    is almost complete. -/
 theorem bal_acomplete {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
     {t : BinaryTree α} {zs : List α} (h : bal n xs = (t, zs)) : acomplete t :=
   braun_acomplete (bal_braun hn h)
@@ -196,13 +200,13 @@ def bal_list (n : ℕ) (xs : List α) : BinaryTree α := (bal n xs).1
 /-- `balance_list xs = bal_list |xs| xs` (Chapter 4). -/
 def balance_list (xs : List α) : BinaryTree α := bal_list xs.length xs
 
-/-- For `n ≤ |xs|`, `inorder (bal_list n xs) = take n xs`. -/
+/-- For `n ≤ |xs|`, `BinarySearchTree.inorder (bal_list n xs) = take n xs`. -/
 theorem bal_list_inorder {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
-    inorder (bal_list n xs) = List.take n xs := by
-  change inorder ((bal n xs).1) = List.take n xs
+    BinarySearchTree.inorder (bal_list n xs) = List.take n xs := by
+  change BinarySearchTree.inorder ((bal n xs).1) = List.take n xs
   cases h : bal n xs with
   | mk t zs =>
-    change inorder t = List.take n xs
+    change BinarySearchTree.inorder t = List.take n xs
     exact (bal_spec hn h).2.1
 
 /-- For `n ≤ |xs|`, `braun (bal_list n xs)`. -/
@@ -214,10 +218,10 @@ theorem bal_list_braun {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     change braun t
     exact (bal_spec hn h).1
 
-/-- `inorder (balance_list xs) = xs`. -/
+/-- `BinarySearchTree.inorder (balance_list xs) = xs`. -/
 theorem balance_list_inorder {xs : List α} :
-    inorder (balance_list xs) = xs := by
-  change inorder (bal_list xs.length xs) = xs
+    BinarySearchTree.inorder (balance_list xs) = xs := by
+  change BinarySearchTree.inorder (bal_list xs.length xs) = xs
   rw [bal_list_inorder (le_refl _), List.take_of_length_le (le_refl _)]
 
 /-- `braun (balance_list xs)`. -/
@@ -225,24 +229,25 @@ theorem balance_list_braun {xs : List α} : braun (balance_list xs) := by
   change braun (bal_list xs.length xs)
   exact bal_list_braun (le_refl _)
 
-/-- `bal_tree n t = bal_list n (inorder t)` (Chapter 4). -/
-def bal_tree (n : ℕ) (t : BinaryTree α) : BinaryTree α := bal_list n (inorder t)
+/-- `bal_tree n t = bal_list n (BinarySearchTree.inorder t)` (Chapter 4). -/
+def bal_tree (n : ℕ) (t : BinaryTree α) : BinaryTree α := bal_list n (BinarySearchTree.inorder t)
 
 /-- `balance_tree t = bal_tree |t| t` (Chapter 4). -/
 def balance_tree (t : BinaryTree α) : BinaryTree α := bal_tree (numNodes t) t
 
-/-- `inorder (bal_tree n t) = take n (inorder t)`. -/
+/-- `BinarySearchTree.inorder (bal_tree n t) = take n (BinarySearchTree.inorder t)`. -/
 theorem bal_tree_inorder {n : ℕ} {t : BinaryTree α} (hn : n ≤ numNodes t) :
-    inorder (bal_tree n t) = List.take n (inorder t) := by
-  change inorder (bal_list n (inorder t)) = List.take n (inorder t)
-  exact bal_list_inorder (by rwa [inorder_length])
+    BinarySearchTree.inorder (bal_tree n t) = List.take n (BinarySearchTree.inorder t) := by
+  change BinarySearchTree.inorder (bal_list n (BinarySearchTree.inorder t))
+      = List.take n (BinarySearchTree.inorder t)
+  exact bal_list_inorder (by rwa [BinarySearchTree.numNodes_eq_length_inorder.symm])
 
-/-- `inorder (balance_tree t) = inorder t`. -/
+/-- `BinarySearchTree.inorder (balance_tree t) = BinarySearchTree.inorder t`. -/
 theorem balance_tree_inorder {t : BinaryTree α} :
-    inorder (balance_tree t) = inorder t := by
-  change inorder (bal_tree (numNodes t) t) = inorder t
+    BinarySearchTree.inorder (balance_tree t) = BinarySearchTree.inorder t := by
+  change BinarySearchTree.inorder (bal_tree (numNodes t) t) = BinarySearchTree.inorder t
   rw [bal_tree_inorder (le_refl _),
-    List.take_of_length_le (by simp [inorder_length])]
+    List.take_of_length_le (by simp [BinarySearchTree.numNodes_eq_length_inorder.symm])]
 
 /-- `Tbal n xs`: running time of `bal n xs` (Exercise 4.9): 1 per call. -/
 def Tbal : ℕ → List α → ℕ

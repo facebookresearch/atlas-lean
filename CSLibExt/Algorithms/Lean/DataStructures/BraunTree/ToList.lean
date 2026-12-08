@@ -23,6 +23,7 @@ public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Splice
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Array
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.OfList
+public import CSLibExt.Algorithms.Lean.DataStructures.SplayTree
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Nat.Basic
 public import Mathlib.Data.Nat.Init
@@ -52,12 +53,10 @@ bound proved sufficient from `children_sum_lt`.
 
 ## Cost model
 
-`Tlist_fast_rec` follows the book's closed form: `|ts| + 1 +
-5 * (|us| + 1) + Tlist_fast_rec children`, plus one for the call,
-where `us` is the filtered (non-`Leaf`) child list. At each level the
-counter charges for the current list's length and for the number of
-surviving (non-`Leaf`) roots, not just one per recursive call. The counter
-measures calls of this function, not allocation, traversal, or total
+Let `us = ts.filter isNonLeaf`. Charge `ts.length + 2`. If `us` is
+nonempty, also charge `5 * (us.length + 1)` and recurse on
+`us.map BinaryTree.left ++ us.map BinaryTree.right`. This is a weighted
+level cost, not a count of recursive calls, and not allocation or total
 runtime.
 
 The bound in `Tlist_fast_rec_le` is a bound on this modelled
@@ -89,12 +88,6 @@ namespace BraunTree
 open BinaryTree
 
 variable {α : Type u}
-
-/-- `bvalue t`: the root value of `t`, if any: `bvalue Leaf = none`
-    and `bvalue (Node _ x _) = some x`. -/
-def bvalue : BinaryTree α → Option α
-  | nil => none
-  | node x _ _ => some x
 
 /-- `isNonLeaf t`: whether `t` is not `Leaf` (a `Bool` predicate, so no
 `DecidableEq` instance is needed for filtering). -/
@@ -182,7 +175,7 @@ def list_fast_rec_go : ℕ → List (BinaryTree α) → List α
   | 0, _ => []
   | fuel + 1, ts =>
     if (ts.filter isNonLeaf).isEmpty then []
-    else (ts.filter isNonLeaf).filterMap bvalue ++
+    else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
       list_fast_rec_go fuel ((ts.filter isNonLeaf).map BinaryTree.left ++
         (ts.filter isNonLeaf).map BinaryTree.right)
 
@@ -228,11 +221,11 @@ theorem list_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (BinaryTree α)),
         change list_fast_rec_go (m + 1) ts = list_fast_rec_go ((ts.map numNodes).sum) ts
         rw [hs]
         change (if (ts.filter isNonLeaf).isEmpty then []
-            else (ts.filter isNonLeaf).filterMap bvalue ++
+            else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
               list_fast_rec_go m ((ts.filter isNonLeaf).map BinaryTree.left ++
                 (ts.filter isNonLeaf).map BinaryTree.right))
           = (if (ts.filter isNonLeaf).isEmpty then []
-            else (ts.filter isNonLeaf).filterMap bvalue ++
+            else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
               list_fast_rec_go s ((ts.filter isNonLeaf).map BinaryTree.left ++
                 (ts.filter isNonLeaf).map BinaryTree.right))
         rw [ite_eq_right hneg, ite_eq_right hneg,
@@ -244,7 +237,7 @@ theorem list_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (BinaryTree α)),
     `list_fast_rec` of their children. -/
 theorem list_fast_rec_eq (ts : List (BinaryTree α)) :
     list_fast_rec ts = if (ts.filter isNonLeaf).isEmpty then []
-      else (ts.filter isNonLeaf).filterMap bvalue ++
+      else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
         list_fast_rec ((ts.filter isNonLeaf).map BinaryTree.left ++
           (ts.filter isNonLeaf).map BinaryTree.right) := by
   change list_fast_rec_go ((ts.map numNodes).sum) ts = _
@@ -267,11 +260,11 @@ theorem list_fast_rec_eq (ts : List (BinaryTree α)) :
       isEmpty_ne_of_ne hne
     rw [hs]
     change (if (ts.filter isNonLeaf).isEmpty then []
-        else (ts.filter isNonLeaf).filterMap bvalue ++
+        else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
           list_fast_rec_go s ((ts.filter isNonLeaf).map BinaryTree.left ++
             (ts.filter isNonLeaf).map BinaryTree.right))
       = (if (ts.filter isNonLeaf).isEmpty then []
-        else (ts.filter isNonLeaf).filterMap bvalue ++
+        else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
           list_fast_rec ((ts.filter isNonLeaf).map BinaryTree.left ++
             (ts.filter isNonLeaf).map BinaryTree.right))
     rw [ite_eq_right hneg, ite_eq_right hneg, list_fast_rec_go_correct s _ hchild_le_s]
@@ -362,18 +355,18 @@ theorem filter_ne_leaf_replicate (n : ℕ) :
   | succ n ih => simp [List.replicate_succ, ih, isNonLeaf]
 
 /-- Reading the values of the singleton trees gives the list. -/
-theorem filterMap_bvalue_map {xs : List α} :
-    ((xs.map fun x => Node Leaf x Leaf).filterMap bvalue) = xs := by
+theorem filterMap_root?_map {xs : List α} :
+    ((xs.map fun x => Node Leaf x Leaf).filterMap SplayTree.root?) = xs := by
   induction xs with
   | nil => rfl
-  | cons x xs ih => simp [bvalue, ih]
+  | cons x xs ih => simp [SplayTree.root?, ih]
 
-/-- `filterMap bvalue` of a tree list of length `n` whose `i`-th tree
+/-- `filterMap SplayTree.root?` of a tree list of length `n` whose `i`-th tree
 has value `xs[i]` (for `i < n`) is `take n xs`. -/
-theorem filterMap_bvalue_eq_take {ts : List (BinaryTree α)} {xs : List α} {n : ℕ}
+theorem filterMap_root?_eq_take {ts : List (BinaryTree α)} {xs : List α} {n : ℕ}
     (hlen : ts.length = n) (hxs : n ≤ xs.length)
-    (h : ∀ i, i < n → (ts[i]?).bind bvalue = xs[i]?) :
-    ts.filterMap bvalue = List.take n xs := by
+    (h : ∀ i, i < n → (ts[i]?).bind SplayTree.root? = xs[i]?) :
+    ts.filterMap SplayTree.root? = List.take n xs := by
   induction ts generalizing xs n with
   | nil =>
     have hn0 : n = 0 := by simpa using hlen.symm
@@ -395,11 +388,11 @@ theorem filterMap_bvalue_eq_take {ts : List (BinaryTree α)} {xs : List α} {n :
       have hxs' : n - 1 ≤ xs'.length := by
         simp only [List.length_cons] at hxs
         omega
-      have h0 : bvalue t = some x := by
+      have h0 : SplayTree.root? t = some x := by
         have hh := h 0 (by omega)
         simp only [List.getElem?_cons_zero] at hh
         exact hh
-      have h' : ∀ i, i < n - 1 → (ts[i]?).bind bvalue = (xs')[i]? := by
+      have h' : ∀ i, i < n - 1 → (ts[i]?).bind SplayTree.root? = (xs')[i]? := by
         intro i hi
         have hh := h (i + 1) (by omega)
         rwa [List.getElem?_cons_succ, List.getElem?_cons_succ] at hh
@@ -490,7 +483,7 @@ private theorem list_fast_rec_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List �
       cases xs with
       | nil => simp [List.isEmpty]
       | cons x xs' =>
-        rw [ite_eq_right (by simp [List.isEmpty]), filterMap_bvalue_map]
+        rw [ite_eq_right (by simp [List.isEmpty]), filterMap_root?_map]
         have hchild : list_fast_rec ((((x :: xs').map fun x => Node Leaf x Leaf).map
             BinaryTree.left)
             ++ (((x :: xs').map fun x => Node Leaf x Leaf).map BinaryTree.right)) = [] := by
@@ -527,13 +520,13 @@ private theorem list_fast_rec_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List �
         intro hcon
         rw [hcon, List.length_nil] at hlen
         exact (pow_ne_zero k (by norm_num)) hlen.symm
-      have hvalue : ts.filterMap bvalue = List.take (2 ^ k) xs := by
-        apply filterMap_bvalue_eq_take (by rw [hlen]) hcase
+      have hvalue : ts.filterMap SplayTree.root? = List.take (2 ^ k) xs := by
+        apply filterMap_root?_eq_take (by rw [hlen]) hcase
         intro i hi
         have hi' : i < ts.length := by rw [hlen]; exact hi
         have hxi : i < xs.length := by omega
         obtain ⟨l, x, r, ht, hx, _, _⟩ := braun_list_node_of_ne (h i hi') hxi
-        have hbind : (some (Node l x r)).bind bvalue = some x := rfl
+        have hbind : (some (Node l x r)).bind SplayTree.root? = some x := rfl
         rw [List.getElem?_eq_getElem hi', List.getElem?_eq_getElem hxi, ht, hbind, hx]
       have hchildren : list_fast_rec (ts.map BinaryTree.left ++ ts.map BinaryTree.right)
           = List.drop (2 ^ k) xs := by
@@ -647,9 +640,10 @@ theorem filter_length_le_sum (ts : List (BinaryTree α)) :
       omega
 
 /-- `Tlist_fast_rec_go fuel ts`: `Tlist_fast_rec` with an explicit fuel bound
-(structural recursion on `fuel`, as for `list_fast_rec_go`). The formula is
-the book's: `|ts| + 1` for the `filter`/`length` work, plus `5 * (|us| + 1)`
-for the `map`/`append` work when `us ≠ []`, plus `1` for the dispatch. -/
+(structural recursion on `fuel`, as for `list_fast_rec_go`). Let
+`us = ts.filter isNonLeaf`. Charge `ts.length + 2`. If `us` is nonempty,
+also charge `5 * (us.length + 1)` and recurse on
+`us.map BinaryTree.left ++ us.map BinaryTree.right`. -/
 def Tlist_fast_rec_go : ℕ → List (BinaryTree α) → ℕ
   | 0, _ => 0
   | fuel + 1, ts =>
@@ -709,10 +703,11 @@ private theorem Tlist_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (BinaryT
         rw [ite_eq_right hneg, ite_eq_right hneg, ih m (by omega) _ hchild_m,
           ih (s + 2) (by omega) _ hchild_s]
 
-/-- The one-step unfolding equation for `Tlist_fast_rec`: the charged
-    cost of one level (length, filter and surviving-root work, plus
-    one) plus the cost of the children's level, or just the length
-    charge when no tree is non-`Leaf`. -/
+/-- The one-step unfolding equation for `Tlist_fast_rec`. Let
+    `us = ts.filter isNonLeaf`. Charge `ts.length + 2`. If `us` is
+    nonempty, also charge `5 * (us.length + 1)` and recurse on
+    `us.map BinaryTree.left ++ us.map BinaryTree.right`. This is a
+    weighted level cost, not a count of recursive calls. -/
 theorem Tlist_fast_rec_eq (ts : List (BinaryTree α)) :
     Tlist_fast_rec ts = (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
       else 5 * ((ts.filter isNonLeaf).length + 1) +

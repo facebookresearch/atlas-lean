@@ -58,9 +58,11 @@ running-time bounds for the §11.3.2 sketches (`Tlookup1`, `Tupdate1`,
 
 ## Deviations
 
-`lookup1` returns `Option α` (`none` outside the range) whereas the
-book / Isabelle version is total (arbitrary outside the range);
-(11.1) / (11.2) are therefore stated with `some` on the Lean side.
+`lookup1` returns `Option α`. A missing tree position returns `none`.
+On a Braun tree, the occupied positions are precisely `1` through
+`numNodes t`. The book / Isabelle version is total (arbitrary at a
+missing position); (11.1) / (11.2) are therefore stated with `some`
+on the Lean side.
 `update1`'s `Leaf` case creates a `Node`: this is the book's own first
 equation, `update1 _ x ⟨⟩ = ⟨⟨⟩, x, ⟨⟩⟩` (§11.3), not a deviation; it
 is what `add_hi` / `adds` need. `log2_mono` /
@@ -112,12 +114,13 @@ theorem list_length {t : BinaryTree α} : (list t).length = numNodes t := by
 
 /-- `lookup1 i t`: element at 1-based index `i` (root = 1, left child
 holds even indices, right child odd ones). Argument order `(i, t)`
-differs from the book/Isabelle `(t, i)`. Returns `Option α` (`none`
-outside range); the book/Isabelle version returns `'a` (total, arbitrary
-outside range) — see `list_eq_map_lookup1` for the (11.2) rendering.
-The index layout matches the list order only on Braun trees: on a
-non-Braun tree an index can address a node that is not at that list
-position (see `lookup1_list`, which needs `braun`). -/
+differs from the book/Isabelle `(t, i)`. A missing tree position
+returns `none`. On a Braun tree, the occupied positions are precisely
+`1` through `numNodes t`. The book/Isabelle version returns `'a`
+(total, arbitrary at a missing position) — see `list_eq_map_lookup1`
+for the (11.2) rendering. On a non-Braun tree an index can address a
+node that is not at that list position (see `lookup1_list`, which
+needs `braun`). -/
 def lookup1 : ℕ → BinaryTree α → Option α
   | _, Leaf => none
   | i, Node l x r =>
@@ -468,10 +471,10 @@ theorem list_add_hi {t : BinaryTree α} (h : braun t) (x : α) :
     list (update1 x (numNodes t + 1) t) = list t ++ [x] :=
   (add_hi_spec h x).2.2
 
-/-- `adds xs n t`: append `xs` to the tree `t`, where `n` is the current
-numNodes of `t` (book §11.3; `adds` in `Array_Braun.thy`). The caller must
-maintain `n = |t|`; each step appends one element with `update1 (n + 1)`
-and bumps `n`. The book's `array xs` is `(adds xs 0 ⟨⟩, |xs|)`
+/-- `adds xs n t`: Starting at `n`, insert successive entries at indices
+`n+1`, `n+2`, … using `update1`. This appends to the represented list
+when `braun t` and `n = numNodes t` (book §11.3; `adds` in
+`Array_Braun.thy`). The book's `array xs` is `(adds xs 0 ⟨⟩, |xs|)`
 (see `BraunArray.ofList_eq_adds`). -/
 def adds : List α → ℕ → BinaryTree α → BinaryTree α
   | [], _, t => t
@@ -524,11 +527,10 @@ theorem size_adds (xs : List α) {t : BinaryTree α} (h : braun t) :
     numNodes (adds xs (numNodes t) t) = numNodes t + xs.length :=
   (adds_spec_gen xs t h (numNodes t) rfl).2.2
 
-/-- Append a whole list to `t` by repeated `update1`-appending. This is
-`adds` starting from the tree's own numNodes: the starting numNodes is computed
-once and `adds` carries the growing index forward, so appending costs
-one `update1` per element rather than a fresh `numNodes` traversal per
-element. -/
+/-- Compute `numNodes t` once, then call `adds xs (numNodes t) t`. If `t`
+is Braun, the resulting list is `list t ++ xs`. `adds` carries the
+growing index forward, so this costs one `update1` per element rather
+than a fresh `numNodes` traversal per element. -/
 def ofListAux : BinaryTree α → List α → BinaryTree α
   | t, xs => adds xs (numNodes t) t
 
@@ -725,18 +727,18 @@ theorem lookup_trie_spec {t : BinaryTree α} {bs : List Bool} (h : braun t)
         rw [show lookup_trie (Node l x r) (true :: bs) = lookup_trie r bs from rfl, e]
         exact ih hbr (by omega) hb
 
-/-- `update_trie bs x t`: update the element at trie path `bs` to `x`.
-A `Leaf` on the path is created as a node, so this is `update1` at
-`nat_of bs` unconditionally (Exercise 11.5). -/
+/-- `update_trie bs x t`: Follow `bs` through existing nodes. At the end
+of the path replace the current root by `x`; at the first `Leaf`,
+return a singleton containing `x` and discard the remaining path.
+This agrees with `update1 x (nat_of bs) t` (Exercise 11.5). -/
 def update_trie : List Bool → α → BinaryTree α → BinaryTree α
   | _, x, Leaf => Node Leaf x Leaf
   | [], x, Node l _ r => Node l x r
   | false :: bs, x, Node l y r => Node (update_trie bs x l) y r
   | true :: bs, x, Node l y r => Node l y (update_trie bs x r)
 
-/-- **Exercise 11.5.** Trie update is 1-based update at `nat_of bs`,
-unconditionally: a missing node on the path is created, as `update1`
-creates it. -/
+/-- **Exercise 11.5.** `update_trie bs x t = update1 x (nat_of bs) t`,
+unconditionally. -/
 theorem update_trie_spec {t : BinaryTree α} {bs : List Bool} (x : α) :
     update_trie bs x t = update1 x (nat_of bs) t := by
   induction bs generalizing t with
