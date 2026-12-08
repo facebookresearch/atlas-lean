@@ -75,12 +75,8 @@ private theorem matchAt_drop {α : Type*} {s X : List α} {k r : ℕ} (h : Match
 -- Two lists sharing a nonempty head prefix have the same head.
 private theorem head?_append_append {α : Type*} {B : List α} (hB : B ≠ []) (y u v : List α) :
     (y ++ B ++ u).head? = (y ++ B ++ v).head? := by
-  cases y with
-  | nil =>
-      cases B with
-      | nil => exact absurd rfl hB
-      | cons b bs => simp
-  | cons a as => simp
+  rw [List.head?_append_of_ne_nil (y ++ B) (by simp [hB]),
+    List.head?_append_of_ne_nil (y ++ B) (by simp [hB])]
 
 -- Dropping `d` past a block boundary exposes the next block.
 private theorem drop_of_concat {α : Type*} {s P Q₁ Q₂ : List α} {b d : ℕ}
