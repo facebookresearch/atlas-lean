@@ -33,14 +33,20 @@ noncomputable def phasePairMeasure : Measure (ℝ × ℝ) :=
 
 /-- The lagged von Mises joint density relative to angle-length measure,
 `vonMisesJointDensity κ μ x y = exp(κ cos(y - x - μ)) / ((2π)² I₀(κ))`, where `I₀` is the
-modified Bessel function of the first kind of order `0`. -/
+modified Bessel function of the first kind of order `0`.
+
+Source: C. Kirst, M. Timme and D. Battaglia, "Dynamic information routing in complex networks",
+Nature Communications 7 (2016), 11061, Supplementary Note 4, eqs. (65)–(67). -/
 noncomputable def vonMisesJointDensity (κ μ x y : ℝ) : ℝ :=
   Real.exp (κ * Real.cos (y - x - μ)) /
     ((2 * Real.pi) ^ 2 * modifiedBesselI 0 κ)
 
 /-- The concentration formula for information sharing,
 `concentrationInformation κ = κ I₁(κ) / I₀(κ) - log I₀(κ)`, where `I₀` and `I₁` are the modified
-Bessel functions of the first kind of orders `0` and `1`, and `log` is the natural logarithm. -/
+Bessel functions of the first kind of orders `0` and `1`, and `log` is the natural logarithm.
+
+Source: C. Kirst, M. Timme and D. Battaglia, "Dynamic information routing in complex networks",
+Nature Communications 7 (2016), 11061, Equation (4). -/
 noncomputable def concentrationInformation (κ : ℝ) : ℝ :=
   κ * modifiedBesselI 1 κ / modifiedBesselI 0 κ - Real.log (modifiedBesselI 0 κ)
 
@@ -54,13 +60,13 @@ The concentration function vanishes at zero and is strictly increasing on
 `[0, ∞)`. At zero its asymptotic equivalence to `κ² / 4` is taken through
 positive concentrations, within the nonnegative domain. At infinity it is
 asymptotically equivalent to `log(2πκ / exp(1)) / 2`; the additive error also
-tends to zero. Thus network dynamics, coupling, topology, noise, and reference state influence
-the information value only through the lagged concentration.
+tends to zero.
 
 Source: C. Kirst, M. Timme and D. Battaglia, "Dynamic information routing in
 complex networks", Nature Communications 7 (2016), 11061, Equation (4),
 Supplementary Note 4 and Methods ("Analytic derivation of the dMI and dTE
-curves"), https://doi.org/10.1038/ncomms11061. -/
+curves"), https://doi.org/10.1038/ncomms11061. The source does not prove that this function
+vanishes at 0, is strictly increasing on [0, ∞), or its behaviour as κ → 0⁺ and κ → ∞. -/
 theorem_wanted delayedMutualInformation_vonMises
     (κ μ : ℝ → ℝ) (P : ℝ → Measure (ℝ × ℝ)) (hκ : ∀ d : ℝ, 0 ≤ κ d)
     (hP : ∀ d : ℝ, P d = phasePairMeasure.withDensity fun z =>
