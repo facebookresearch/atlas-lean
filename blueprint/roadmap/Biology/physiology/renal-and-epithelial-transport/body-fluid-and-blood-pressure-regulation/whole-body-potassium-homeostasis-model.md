@@ -8,8 +8,7 @@ $K_{\mathrm{pl}} = M_{\mathrm{pl}}/V_{\mathrm{pl}}$, $K_{\mathrm{int}} = M_{\mat
 $K_{\mathrm{IC}} = M_{\mathrm{IC}}/V_{\mathrm{IC}}$.
 
 **Inputs and standing hypotheses (page restrictions).**
-- $\Phi_{\mathrm{in}}$ is a given nonnegative piecewise continuous function of $t$, and $\rho_{\mathrm{ins}}$ a given positive
-  piecewise continuous function of $t$.
+- $\Phi_{\mathrm{in}}$ and $\rho_{\mathrm{ins}}$ are arbitrary real functions of $t$.
 - All constants are finite real numbers. The volumes $V_{\mathrm{pl}}, V_{\mathrm{int}}, V_{\mathrm{IC}}$ and $k_{\mathrm{gut}},
   P_{ECF}, P_{\mathrm{trans}}, V_{\max}, K_m, \Phi_{GFR}, T_{al}, A_{dt}, A_{cdS}, B_{dt}, B_{cdS}$ are positive;
   $\Phi_{dt}^{eq}, \Phi_{cd}^{eq} \ge 0$; $A_{cd}$ and $A_{\mathrm{in}}$ are real; the reference intake
@@ -17,9 +16,8 @@ $K_{\mathrm{IC}} = M_{\mathrm{IC}}/V_{\mathrm{IC}}$.
   constants.
 - The vector field and its flows are defined for every state: for $N_{al} < 0$ the powers $C_{al}^{B_{dt}}$ and
   $C_{al}^{B_{cdS}}$ take the values of the real power function `Real.rpow`, and the uptake term's division by
-  $K_m + K_{\mathrm{int}}$ gives $0$ when that sum is $0$. A solution is a continuous trajectory that stays in
-  $K_{\mathrm{int}} \ge 0$ and $N_{al} \ge 0$ for $t \ge 0$ and satisfies the balances below at every $t > 0$ where both inputs
-  are continuous. No invariance of this state domain is asserted.
+  $K_m + K_{\mathrm{int}}$ gives $0$ when that sum is $0$. A [solution](is-solution.md) stays in
+  $K_{\mathrm{int}} \ge 0$ and $N_{al} \ge 0$ for $t \ge 0$. No invariance of this state domain is asserted.
 
 **Internal balance.**
 
@@ -67,7 +65,8 @@ The model is the source's Eqs. (1)–(24) and (27)–(31) with its Materials and
 filtration rate, the 92% proximal reabsorption, the definitions of $K_{ECF}$ and $C_{\mathrm{Na}} = 144$ mEq/L, and the
 independent intake. The source's Table 1 gives positive values for the constants listed above as positive, including
 $T_{al} = 60$ min, $B_{dt} = 0.238$ and $B_{cdS} = 0.411$, and the source chooses $\Phi_{dt}^{eq}$ so that urinary
-excretion is $0.9\,\Phi_{\mathrm{in}}^{ss}$ at steady state.
+excretion is $0.9\,\Phi_{\mathrm{in}}^{ss}$ at steady state. In the source's setting the intake $\Phi_{\mathrm{in}}$ is a
+nonnegative piecewise continuous function of $t$ and the insulin factor $\rho_{\mathrm{ins}}$ a positive one.
 
 The insulin factor is an input here. The source's nominal intracellular potassium baseline is
 $K_{\mathrm{IC}}^{\mathrm{base}} = 130$ mEq/L (text after its Eq. (28)). The source models the insulin factor with a meal profile of serum insulin (its Eq. (25)) and a
