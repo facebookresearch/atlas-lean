@@ -17,14 +17,6 @@ In local coordinates $(q^i, v^i)$ on $TQ$, the fiber derivative takes the form $
 
 When $L$ is hyperregular, its associated Hamiltonian $H \in C^\infty(T^*Q)$ is defined by $H = E \circ (\mathbb{F}L)^{-1}$; the inverse fiber derivative $\mathbb{F}H : T^*Q \to TQ$ satisfies $\mathbb{F}H = (\mathbb{F}L)^{-1}$ and $L(v) = \langle \mathbb{F}L(v), v \rangle - H(\mathbb{F}L(v))$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. Abraham and J. E. Marsden, *Foundations of Mechanics*, 2nd ed., Addison-Wesley / AMS Chelsea Publishing, 1978. https://doi.org/10.1090/chel/364, Chapter 3, §§3.5–3.6, Definitions 3.5.1 and 3.6.1 (fiber derivative, regular and hyperregular Lagrangians).
