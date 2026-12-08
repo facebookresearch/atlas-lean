@@ -10,14 +10,6 @@ $$
 
 where $(\Delta_G f)(x) = \sum_{y \sim x} c_{xy}(f(y) - f(x))$. Because $G$ is connected and $\partial V \ne \emptyset$, the Dirichlet Laplacian $-\Delta_G|_{V_0}$ is symmetric and strictly positive definite. The **discrete Gaussian free field (DGFF)** on $G$ with zero boundary values on $\partial V$ is the centered Gaussian random vector $h = (h(x))_{x \in V}$ with $h|_{\partial V} \equiv 0$ and Lebesgue density on $\mathbb{R}^{V_0}$ proportional to $\exp(-\frac{1}{2}\mathcal{E}(h, h))$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Sheffield, *Gaussian free fields for mathematicians*, Probab. Theory Related Fields 139 (2007), 521–541, [Springer](https://doi.org/10.1007/s00440-006-0050-1), Section 4.1.
