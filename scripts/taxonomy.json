@@ -27556,6 +27556,7 @@
   "WantedExt/ComputerScience/FOmegaTypeIntervalsWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Advanced type systems"},
   "WantedExt/ComputerScience/FeldmanVondrakStabilityWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
   "WantedExt/ComputerScience/FermatFactoringWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
+  "WantedExt/ComputerScience/FiniteUnrestrictedCoincidenceWanted": {"to": "ComputerScience/databases", "title": "Dependency reasoning"},
   "WantedExt/ComputerScience/FunctionalEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
   "WantedExt/ComputerScience/GallagerHumbletSpiraWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/ComputerScience/GraphIsomorphismQuasipolynomialWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Graph isomorphism in quasipolynomial time"},

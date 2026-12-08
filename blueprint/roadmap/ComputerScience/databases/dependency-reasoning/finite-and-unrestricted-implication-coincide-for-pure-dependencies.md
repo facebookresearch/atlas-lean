@@ -2,11 +2,9 @@
 
 Fix a countably infinite value domain. On any one finite schema $S$, [finite implication](../dependencies-and-the-chase/finitely-implies.md) and [unrestricted implication](../dependencies-and-the-chase/implies.md) use the same [satisfaction relation](../dependencies-and-the-chase/holds-in-2.md) for [schema dependencies](../dependencies-and-the-chase/dependency.md). For every $S$, every set $F$ of FDs on $S$ and every FD $\sigma$ on $S$, $F\models_{\rm fin}\sigma$ if and only if $F\models_{\rm unr}\sigma$. The same equivalence holds for every $S$ when all the hypotheses and the conclusion are INDs.
 
-## Proof outline
+## Expansion
 
-Unrestricted implication always gives finite implication. For the converse for FDs, collect the hypotheses on the conclusion's relation; its finite attribute set admits only finitely many distinct FDs. Embed the two Boolean values in the value domain and leave the other relations empty: any Boolean counterexample with at most two rows then gives a finite database counterexample. In its absence the two-tuple completeness theorem yields an Armstrong derivation, hence unrestricted validity. For INDs, finite completeness gives a derivation by IND1–IND3, each sound on arbitrary instances.
-
-## Depends on
+Statement prerequisites:
 
 - [Relational schema](../dependencies-and-the-chase/relational-schema.md)
 - [Functional and inclusion dependencies on a schema](../dependencies-and-the-chase/dependency.md)
@@ -14,7 +12,7 @@ Unrestricted implication always gives finite implication. For the converse for F
 - [Finite implication of dependencies](../dependencies-and-the-chase/finitely-implies.md)
 - [Unrestricted implication of dependencies](../dependencies-and-the-chase/implies.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Unrestricted implication gives finite implication](../dependencies-and-the-chase/finitely-implies-of-implies.md)
 - [Completeness of Armstrong's axioms, two-tuple form](../functional-dependencies/derives-of-forall-two-tuple.md)

@@ -40145,6 +40145,7 @@
 "Cslib.Databases.exists_isMinimalCover": "7a444ef4921b7609",
 "Cslib.Databases.findKey": "a43b48e4f37b45c3",
 "Cslib.Databases.findKey_isCandidateKey": "1f54bd5dd3296c42",
+"Cslib.Databases.finitelyImplies_iff_implies_fd_ind": "70b90c21832a3f74",
 "Cslib.Databases.getElem?_label": "7505c32da7e44a99",
 "Cslib.Databases.hashJoin": "587579433719b5ee",
 "Cslib.Databases.hashJoin_toFinset": "0f9b6cb82591a0bd",
