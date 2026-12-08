@@ -115,7 +115,8 @@ private theorem firstAgain_run_iff (acc acc' : Set (Fin 3)) {c c' : Config (Fin 
     | nil c => exact .nil c
     | cons hs _ ih => exact .cons hs ih
 
-/-- Every configuration has a successor: the automaton is complete. -/
+/-- From state `0` or with register `0` defined, each input has a successor with register `0`
+defined. -/
 private theorem firstAgain_exists_step (acc : Set (Fin 3)) (c : Config (Fin 3) ℚ 1)
     (hc : c.state = 0 ∨ (c.regs 0).isSome) (p : Unit × ℚ) :
     ∃ c', (firstAgain acc).Step c p c' ∧ (c'.regs 0).isSome := by
@@ -156,8 +157,8 @@ private theorem firstAgain_reachable_nonempty (acc : Set (Fin 3)) (w : List (Uni
     obtain ⟨c', hs, hc'⟩ := firstAgain_exists_step acc c hc p
     exact ⟨c', ⟨q₀, hq₀, hr.append (.cons hs (.nil _))⟩, Or.inr hc'⟩
 
-/-- Flipping the accepting states of the complete deterministic automaton complements its
-language. -/
+/-- Flipping the accepting states of the deterministic automaton, which is complete on reachable
+configurations, complements its language. -/
 private theorem firstAgain_language_compl :
     (firstAgain {0, 1}).language = (firstAgain {2}).languageᶜ := by
   ext w
