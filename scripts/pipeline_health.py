@@ -789,8 +789,8 @@ class Lifecycle:
     def review_state(self, sha: str | None, at: datetime) -> str | None:
         """The review state of the head: `changes` when a reviewer's latest review requests changes on the
         head; `stale-changes` when one requests changes on an earlier head, which blocks the queue until that
-        reviewer looks again or it is dismissed (preflight checks this for every reviewer but Codex, whose
-        earlier-head requests CONTRIBUTING.md leaves to whoever queues); `approved` when a reviewer's latest
+        reviewer looks again or it is dismissed (preflight checks this for every reviewer, Codex's earlier-head
+        requests included while Codex is off); `approved` when a reviewer's latest
         review approves the exact head and none requests changes; otherwise None."""
         standing = self.standing_reviews(at).values()
         if any(state == "CHANGES_REQUESTED" and commit == sha for state, commit, _ in standing):
@@ -1582,8 +1582,9 @@ def unqueued(lifecycles, current, live, now, required) -> dict:
     """Open pull requests out of the queue with green CI and a standing approval of their exact head, by the
     first thing GitHub shows that stands between them and the queue under CONTRIBUTING.md's rules and
     scripts/queue/preflight.py's checks. CI's age counts from the creation of the head's latest passing run, as
-    preflight counts it. Preflight's missing-Codex-verdict failure, which every pull request has while Codex
-    gives none, is left out (CONTRIBUTING.md, How PRs merge)."""
+    preflight counts it. While Codex is off, such an approval can stand in for Codex's verdict, but this
+    report does not read what preflight also checks: the reviewer's write access and that they wrote none of the
+    commits (CONTRIBUTING.md, How PRs merge)."""
     by_number = {pr["number"]: pr for pr in live["prs"]}
     found = []
     for number, stage in current.items():

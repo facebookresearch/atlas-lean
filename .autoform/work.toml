@@ -34,7 +34,7 @@ blueprint = "blueprint"
 claim = "draft"
 
 [review]
-# Codex reviews only when a maintainer asks for it, so the loop waits for no review bot. The reviewer reads these
+# Codex is off (its workflow is disabled), so the loop waits for no review bot. The reviewer reads these
 # files as main has them; it reviews only Lean and graph content, so it skips the paths that need a maintainer, and
 # graph-sync batches, which REVIEWING.md has verified with scripts/graph_batch.py from main, which it cannot run.
 guide = ["REVIEWING.md", ".agents/skills/atlas-security/SKILL.md", "CONTRIBUTING.md", "docs/BLUEPRINT.md",
