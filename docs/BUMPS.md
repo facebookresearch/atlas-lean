@@ -74,7 +74,7 @@ draft, or hold a change request on it, until step 6.
    `duplicates` entries that name it, when it changes what a linked declaration
    states it fixes the declaration's page, and it updates the rows of the
    Mathlib-credited pages whose Mathlib declarations it moves
-   ([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph),
+   ([Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph),
    [Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages)).
 
 4. **Keep it close to main.** Merge main in, never rebase, so the first commit
