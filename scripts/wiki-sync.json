@@ -107564,6 +107564,7 @@
 "MathlibExt.Economics.Producer.profitDomain": "3107c48edf5b8741",
 "MathlibExt.Economics.Producer.profitFn": "4c220487e5fa2670",
 "MathlibExt.Economics.Producer.sum_marginalProduct_mul_eq": "245ea4424e222100",
+"MathlibExt.Economics.ProfessionalManagerWanted.professionalManager_stake_wage_and_monitoring": "d22cfa3f4648d503",
 "MathlibExt.Economics.PublicGood.CommonBenefit": "6aaddf0b1534f76f",
 "MathlibExt.Economics.PublicGood.CommonBenefit.exists_efficientTotal": "163d95a4aefb03d8",
 "MathlibExt.Economics.PublicGood.CommonBenefit.exists_peak": "8884da43f1f43fcb",

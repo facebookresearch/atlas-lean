@@ -2205,6 +2205,7 @@
   "WantedExt/EarthScience/QGChannelConservationWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Quasigeostrophic energy and enstrophy"},
   "WantedExt/EarthScience/SpatialSupportWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Geostatistics and spatial prediction"},
   "WantedExt/Economics/FamilyFirmsWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
+  "WantedExt/Economics/ProfessionalManagerWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
   "WantedExt/GameTheory/AlphaMaximinShareWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/ApprovalCommitteePriceableWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "WantedExt/GameTheory/BayesianSmoothnessWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
