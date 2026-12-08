@@ -30,7 +30,8 @@ mechanism are the Michaelis constant `K_M = (k₋₁ + k₂)/k₁` (`michaelisCo
 substrate dissociation constant `K_S = k₋₁/k₁` (`substrateDissociation`) and the
 enzyme–inhibitor dissociation constant `K_I = k₋₃/k₃` (the mixed-inhibition module's `dissocEI`).
 
-The network, its mass-action field and the Michaelis constant are the shared definitions of
+The network is defined in `Domains.Biology.CompetitiveInhibition`, and its mass-action field
+and the Michaelis constant are the shared definitions of
 `MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork` and
 `MathlibExt.Biology.Dynamics.MichaelisMenten`; the substrate and complex rates are the shared
 `substrateRate` and `complexRate`; the free inhibitor obeys the same binding law as the
@@ -52,6 +53,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.MichaelisMenten
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Domains.Biology.CompetitiveInhibition
 
 @[expose] public section
 
@@ -59,58 +61,6 @@ namespace WantedExt.Biology.CompetitiveInhibitionWanted
 
 open MathlibExt.Biology.Dynamics.MichaelisMenten
 open MathlibExt.Biology.Dynamics.ComplexBalanced
-
-/-- **Species of the competitive-inhibition mechanism.** The six species: substrate, inhibitor, free
-enzyme, enzyme–substrate complex, enzyme–inhibitor complex, product. -/
-inductive Species : Type
-  | S | I | E | ES | EI | P
-  deriving DecidableEq
-
-instance : Fintype Species where
-  elems := {.S, .I, .E, .ES, .EI, .P}
-  complete := fun x => by cases x <;> simp
-
-/-- **Reactions of the competitive-inhibition mechanism.** The five reactions: substrate binding,
-substrate unbinding, catalysis, inhibitor binding, inhibitor unbinding. -/
-inductive Reaction : Type
-  | bindS | unbindS | catalysis | bindI | unbindI
-  deriving DecidableEq
-
-instance : Fintype Reaction where
-  elems := {.bindS, .unbindS, .catalysis, .bindI, .unbindI}
-  complete := fun x => by cases x <;> simp
-
-/-- The competitive-inhibition reaction network `E + S ⇌ ES → E + P`, `E + I ⇌ EI`:
-substrate and inhibitor bind only the free enzyme and never together. -/
-def competitiveInhibition : ReactionNetwork Species Reaction where
-  src := fun r s => match r, s with
-    | .bindS, .S => 1
-    | .bindS, .E => 1
-    | .unbindS, .ES => 1
-    | .catalysis, .ES => 1
-    | .bindI, .E => 1
-    | .bindI, .I => 1
-    | .unbindI, .EI => 1
-    | _, _ => 0
-  prod := fun r s => match r, s with
-    | .bindS, .ES => 1
-    | .unbindS, .S => 1
-    | .unbindS, .E => 1
-    | .catalysis, .E => 1
-    | .catalysis, .P => 1
-    | .bindI, .EI => 1
-    | .unbindI, .E => 1
-    | .unbindI, .I => 1
-    | _, _ => 0
-
-/-- The rate constants of the five reactions: `k₁` for `E + S → ES`, `k₋₁` for `ES → E + S`,
-`k₂` for `ES → E + P`, `k₃` for `E + I → EI` and `k₋₃` for `EI → E + I`. -/
-def rateConstants (k₁ kb k₂ k₃ kb₃ : ℝ) : Reaction → ℝ
-  | .bindS => k₁
-  | .unbindS => kb
-  | .catalysis => k₂
-  | .bindI => k₃
-  | .unbindI => kb₃
 
 /-- **Solution of the competitive-inhibition system.** Functions `ℝ → ℝ` with a
 two-sided derivative at every `t ≥ 0`, `t = 0` included, satisfying
@@ -133,35 +83,5 @@ structure IsSolution (k₁ kb k₂ k₃ kb₃ : ℝ) (s i e c y p : ℝ → ℝ)
 definition reads the quotient as `0`. -/
 noncomputable def substrateDissociation (k₁ kb : ℝ) : ℝ :=
   kb / k₁
-
-/-- **Mass-action system of the competitive-inhibition mechanism.**
-With `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0`, the mass-action vector field of
-the competitive-inhibition network at each species is the rate of the displayed system:
-`s' = -k₁ e s + k₋₁ c`, `i' = -k₃ e i + k₋₃ y`, `p' = k₂ c`,
-`c' = k₁ e s - (k₋₁ + k₂) c`, `y' = k₃ e i - k₋₃ y`, `e' = -c' - y'`.
-Eilertsen, Schnell and Walcher write it with the conservation laws `e = e₀ - c₁ - c₂` and
-`i = i₀ - c₂` substituted (`c₁ = c`, `c₂ = y`), as the three equations (75):
-`s' = -k₁ (e₀ - c₁ - c₂) s + k₋₁ c₁`, `c₁' = k₁ (e₀ - c₁ - c₂) s - (k₋₁ + k₂) c₁`,
-`c₂' = k₃ (e₀ - c₁ - c₂) (i₀ - c₂) - k₋₃ c₂`; the two forms agree on the states where those
-laws hold.
-
-Source: J. Eilertsen, S. Schnell and S. Walcher, Bull. Math. Biol. 85 (2023), article 48,
-the network (74) and the system (75) of arXiv:2211.10836v2, Section 6.3. -/
-theorem_wanted massActionField_eq_rates (k₁ kb k₂ k₃ kb₃ : ℝ)
-    (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hk₃ : 0 < k₃) (hkb₃ : 0 < kb₃) (hkb : 0 ≤ kb)
-    (x : Species → ℝ) :
-    competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.S =
-      substrateRate k₁ kb (x Species.S) (x Species.ES) (x Species.E) ∧
-    competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.I =
-      substrateRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E) ∧
-    competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.E =
-      (-complexRate k₁ kb k₂ (x Species.S) (x Species.ES) (x Species.E) +
-        substrateRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E)) ∧
-    competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.ES =
-      complexRate k₁ kb k₂ (x Species.S) (x Species.ES) (x Species.E) ∧
-    competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.EI =
-      -substrateRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E) ∧
-    competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.P =
-      k₂ * x Species.ES
 
 end WantedExt.Biology.CompetitiveInhibitionWanted
