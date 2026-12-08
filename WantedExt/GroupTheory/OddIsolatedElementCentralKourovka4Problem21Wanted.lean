@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.OddIsolatedElementCentralKourovka4Problem21Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.21 (G.
-Glauberman). UnsolvedMath record UM-00700231 (`KOU-4.21`), dataset ulamai/UnsolvedMath v1.8.0.
+Glauberman). UnsolvedMath record UM-00700231 (`KOU-4.21`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Conjugate to no other element of `P`" means that `gxg⁻¹ ∈ P` implies `gxg⁻¹ = x`. The target is
 stated for elements `x` of order `p`, the case treated by Artemovich's paper (Isolated elements of

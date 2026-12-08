@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.CompactPeriodicLocallyFiniteKourovka3Problem41W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.41 (V. P.
-Platonov). UnsolvedMath record UM-00700190 (`KOU-3.41`), dataset ulamai/UnsolvedMath v1.8.0.
+Platonov). UnsolvedMath record UM-00700190 (`KOU-3.41`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Compact groups are Hausdorff compact topological groups (without Hausdorff, any periodic group with
 the indiscrete topology would be compact); locally finite: finitely generated subgroups are finite.

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/AztecDragonPowerOfTwoAMR122Problem0015Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f7d3aa8286bbb147f4cc45bf8940f2e4c416b44569cb6a636b49a1323544d0e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "35aa5fa895ac76f3794bb7a78e3fb94bd4dfc84b1532837915faf05a341c814a"}
+  ]
+}
