@@ -15,3 +15,8 @@ so they form a Cauchy sequence, which converges by completeness; continuity of $
 - [Banach's fixed-point theorem: existence](fixed-point-is-fixed-pt.md)
 - [Banach's fixed-point theorem: uniqueness](fixed-point-unique.md)
 - [Iterates of a contracting map converge to its fixed point](tendsto-iterate-fixed-point.md)
+- [A priori error bound for the iterates of a contracting map](apriori-dist-iterate-fixed-point-le.md)
+- [Fixed points of maps contracting on a complete invariant set](exists-fixed-point-in-complete-invariant-set.md): with uniqueness, the fixed point lies in every complete invariant set containing a starting point
+- [Blackwell's sufficient conditions for a contraction](blackwell-sufficient-conditions.md): an operator on bounded functions that is monotone and discounts is a contracting map
+- [Contracting map](contracting-with.md): the definition
+- [The fixed point of a contracting map](fixed-point.md): the point the statements are about

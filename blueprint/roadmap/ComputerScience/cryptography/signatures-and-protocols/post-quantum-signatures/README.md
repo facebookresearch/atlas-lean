@@ -7,6 +7,7 @@ Signature schemes designed to resist quantum attacks: ML-DSA, SLH-DSA, unbalance
 - [SLH-DSA (SPHINCS+) Hash-Based Signatures](slh-dsa-signatures/README.md)
 - [Unbalanced Oil and Vinegar Signatures](uov-signatures/README.md)
 - [VOLE-in-the-Head Signatures](vole-in-the-head/README.md)
+- [SLH-DSA addresses and tweakable hash calls](slh-dsa-addresses-and-tweakable-hash-calls/README.md)
 - [ML-DSA Power2Round](power2-round.md)
 - [Exact characterization of Power2Round](power2-round-eq-iff.md)
 - [ML-DSA Decompose, HighBits and LowBits](decompose.md)
