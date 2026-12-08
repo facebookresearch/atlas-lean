@@ -1,6 +1,6 @@
 # The growth bounds as asymptotic elasticity conditions
 
-For a concave, nondecreasing, differentiable $U : \mathbb R \to \mathbb R$ with $U(0) = 0$ and $U(x) > 0$ for large $x$:
+For a concave, nondecreasing $U : \mathbb R \to \mathbb R$ with $U(0) = 0$ and $U(x) > 0$ for large $x$, where $U'$ denotes the left-hand derivative of $U$:
 
 1. the bound $U(\lambda x) \le \lambda^\gamma U(x)$ for $x \ge \tilde x$ and $\lambda \ge 1$, for some $\tilde x > 0$ and $0 < \gamma < 1$, is equivalent to $\limsup_{x \to \infty} x U'(x)/U(x) < 1$;
 2. the bound of the page on [asymptotic elasticity at $-\infty$](../utility-maximization-on-the-real-line/asymptotic-elasticity-at-minus-infinity.md) is equivalent to $\liminf_{x \to -\infty} x U'(x)/U(x) > 1$.

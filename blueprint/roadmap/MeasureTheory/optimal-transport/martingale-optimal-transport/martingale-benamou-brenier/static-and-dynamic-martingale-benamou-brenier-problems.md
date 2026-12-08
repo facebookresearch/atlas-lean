@@ -5,7 +5,7 @@ In the setting of the [martingale Benamou–Brenier problem](martingale-benamou-
 1. $WT(\mu, \nu) = MT(\mu, \nu) < \infty$;
 2. the static problem has a unique optimizer $\pi^*$;
 3. the dynamic problem has an optimizer $M^*$, unique in law;
-4. $\pi^* = \mathrm{law}(M^*_0, M^*_1)$, and $M^*$ is obtained from $\pi^*$ by setting $M^*_t = E[\nabla F_X(B_1) \mid \mathcal F_t]$, where $X \sim \mu$ is independent of the Brownian motion $B$ with $B_0 = 0$ and $\nabla F_x$ pushes $\gamma^d$ forward to $\pi^*_x$.
+4. $\pi^* = \mathrm{law}(M^*_0, M^*_1)$, and $M^*$ is obtained from $\pi^*$ by setting $M^*_t = E[\nabla F_X(B_1) \mid \mathcal F_t]$, where $X \sim \mu$ is independent of the Brownian motion $B$ with $B_0 = 0$ and $F_x$ is a convex function with $\nabla F_x$ pushing $\gamma^d$ forward to $\pi^*_x$.
 
 ## Depends on
 

@@ -20,7 +20,7 @@ $A_n = \{\tau_n = T\}$ and $\Delta_n = (S_{\tau_n} - S_{\tau_{n-1}}) 1_{\Omega \
 
 ## Proof
 
-Write $\tau = \tau_{n-1}$, $D = \Omega \setminus A_{n-1} = \{\tau < T\}$, $m = \min_j S^j_\tau$ and $\eta = \varepsilon m / (4d)$, which is $\mathcal F_\tau$-measurable. By the linked lemma $S$ has strong conditional full support, so for every $\mathcal F_\tau$-measurable path $f$ starting at $S_\tau$, almost surely on $D$ the path $(S_{\tau + s})_{s \in [0, T - \tau]}$ stays within uniform distance $\eta$ of $f$ with positive conditional probability given $\mathcal F_\tau$.
+Write $\tau = \tau_{n-1}$, $D = \Omega \setminus A_{n-1} = \{\tau < T\}$, $m = \min_j S^j_\tau$ and $\eta = \varepsilon m / (8d)$, which is $\mathcal F_\tau$-measurable. By the linked lemma $S$ has strong conditional full support, so for every $\mathcal F_\tau$-measurable path $f$ starting at $S_\tau$, almost surely on $D$ the path $(S_{\tau + s})_{s \in [0, T - \tau]}$ stays within uniform distance $\eta$ of $f$ with positive conditional probability given $\mathcal F_\tau$.
 
 1. *Staying inside.* For $f \equiv S_\tau$, every path in the tube has $|S^j_{\tau + s} - S^j_\tau| < \eta \le \varepsilon S^j_\tau / 8$, so each ratio $S^j / S^j_\tau$ stays in
 
@@ -33,7 +33,7 @@ Write $\tau = \tau_{n-1}$, $D = \Omega \setminus A_{n-1} = \{\tau < T\}$, $m = \
 
     $$|(1 + \varepsilon)^z - 1| \ge \varepsilon / (1 + \varepsilon) > \varepsilon / 2,$$
 
-    $$v \cdot q_{iz} \ge |v_i|\, \frac{\varepsilon S^i_\tau}{2} - \sqrt{d - 1}\, \eta \ge \frac{\varepsilon m}{2 \sqrt d} - \frac{\sqrt{d - 1}\, \varepsilon m}{4 d} =: \rho > 0 .$$
+    $$v \cdot q_{iz} \ge |v_i|\, \frac{\varepsilon S^i_\tau}{2} - \sqrt{d - 1}\, \eta \ge \frac{\varepsilon m}{2 \sqrt d} - \frac{\sqrt{d - 1}\, \varepsilon m}{8 d} =: \rho > 0 .$$
 
     So the finite set $K = \{q_{iz}\}$ has $\max_{q \in K} v \cdot q \ge \rho$ for every unit $v$. The convex hull of $K$ is compact, as the image of a simplex under a continuous map, hence closed. If some $x$ with $|x| < \rho$ were outside it, [strict separation](../../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md) would give a unit $v$ with $v \cdot x > \max_{q \in K} v \cdot q \ge \rho > |x|$, which is impossible. So the open ball of radius $\rho$ about $0$ lies in the convex hull of $K$, which is inside the convex hull of the conditional support.
 

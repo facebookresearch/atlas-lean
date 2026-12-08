@@ -1,6 +1,6 @@
 # Propagation of bounds for good functions
 
-Let $c$ be a cost function and $G$ a finite set.
+Let $c$ be a continuous cost function and $G$ a finite set.
 
 1. Let $G = \{(x_i, y_i^-), (x_i, y_i^+) : i = 1, 2\}$ with $y_i^- < x_i < y_i^+$ and $]y_1^-, y_1^+[\, \cap\, ]y_2^-, y_2^+[\, \ne \emptyset$. For bounded intervals $K_1^\pm$ there are bounded intervals $K_2^\pm$ such that every $G$-good $\psi$ with $\psi(y_1^\pm) \in K_1^\pm$ has $\psi(y_2^\pm) \in K_2^\pm$.
 2. Let $G = \{(x_1, y_1^-), (x_1, y_1^+), (x_2, y_2)\}$ with $y_1^- < x_1 < y_1^+$ and $y_2 \in\, ]y_1^-, y_1^+[$. For bounded intervals $K_1^\pm$ there is a bounded interval $K_2$ such that every $G$-good $\psi$ with $\psi(y_1^\pm) \in K_1^\pm$ has $\psi(y_2) \in K_2$.

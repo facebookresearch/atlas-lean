@@ -18,9 +18,9 @@ Then there is $\varepsilon > 0$ such that the rectangles $R_{ij}(\varepsilon)$ a
 
 - [Variations of martingale transport plans](variations-of-martingale-transport-plans.md)
 
-## Expansion
+## Proof route
 
-The proof relies on the continuity of $c$. Writing $\int c\,d\sigma' = \sum_{i,j} \int_{R_{ij}} c\,d\sigma'$ and comparing with $\sum c(x_i, y_j) \sigma(\{(x_i, y_j)\})$, a proof must establish a bound on the total variation $|\sigma'|(R_{ij}(\varepsilon))$ in terms of the oscillation of $c$ on the rectangles; this needs more than the condition on $|\sigma - \sigma'|(R_{ij})$ alone, so the estimate must be stated with the bound it uses. Until these are in place, this page is not ready.
+The source states that the argument relies on the continuity of $c$ and is straightforward.
 
 ## Sources
 

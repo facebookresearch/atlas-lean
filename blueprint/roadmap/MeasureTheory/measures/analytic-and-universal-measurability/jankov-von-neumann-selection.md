@@ -5,6 +5,7 @@ Let $X$ and $Y$ be Polish spaces and let $A \subseteq X \times Y$ be [analytic](
 ## Depends on
 
 - [Analytic sets](analytic-set.md)
+- [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
 

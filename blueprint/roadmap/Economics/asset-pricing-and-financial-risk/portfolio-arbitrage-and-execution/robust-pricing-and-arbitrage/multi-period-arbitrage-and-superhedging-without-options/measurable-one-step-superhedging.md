@@ -27,7 +27,11 @@ for every $\omega \in \Omega_t$ such that $\mathrm{NA}(\mathcal P_t(\omega))$ ho
 - [Martingale measures with an integrable weight](martingale-measures-with-an-integrable-weight.md)
 - [A probability with bounded density integrating countably many random variables](../one-period-nondominated-arbitrage-and-superhedging/bounded-density-integrating-countably-many-variables.md)
 - [Projection and measurable selection for Suslin sets over the universal σ-algebra](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/projection-and-selection-for-suslin-sets-over-the-universal-sigma-algebra.md)
-- [Joint measurability of lower semicontinuous integrands](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/joint-measurability-of-lower-semicontinuous-integrands.md)
+- Joint measurability of $(y, \omega) \mapsto \Theta_y(\omega) \wedge m$ in $\mathcal B(\mathbb R^d) \otimes \mathcal U(\Omega_t)$, listed under `## Expansion`.
+
+## Expansion
+
+This page becomes ready once a valid joint-measurability prerequisite for $(y, \omega) \mapsto \Theta_y(\omega) \wedge m$ in $\mathcal B(\mathbb R^d) \otimes \mathcal U(\Omega_t)$ is stated and linked (Bouchard and Nutz invoke Lemma 4.12, which does not hold for arbitrary lower semicontinuous integrands on general measurable spaces).
 
 ## Sources
 

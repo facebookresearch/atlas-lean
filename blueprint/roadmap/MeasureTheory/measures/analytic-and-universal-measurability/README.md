@@ -25,7 +25,6 @@ The universal σ-algebra of a Polish space is the intersection of the completion
 - [ε-optimal measurable selectors for lower semianalytic functions](epsilon-optimal-analytically-measurable-selectors.md)
 - [Analytic sets are universally measurable](analytic-sets-are-universally-measurable.md)
 - [Projection and measurable selection for Suslin sets over the universal σ-algebra](projection-and-selection-for-suslin-sets-over-the-universal-sigma-algebra.md)
-- [Joint measurability of lower semicontinuous integrands](joint-measurability-of-lower-semicontinuous-integrands.md)
 
 ## Sources
 

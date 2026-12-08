@@ -1,6 +1,12 @@
 # Overinvestment in intermediation by a monopolistic marketmaker
 
-In the setting of the [marketmakers' search intensities](equilibrium-search-intensities-of-marketmakers.md) with $z = 1$, let $w_I(\rho)$ be investor welfare and $\rho_S$ the intensity maximizing social welfare. If $\lambda = 0$, then $w_I$ does not depend on $\rho$ and $\rho_M = \rho_S$. If $\lambda > 0$ and $q \in \{0, 1\}$, then $w_I$ decreases in $\rho$ and $\rho_M > \rho_S$.
+In the setting of the [marketmakers' search intensities](equilibrium-search-intensities-of-marketmakers.md) with $z = 1$, define investor welfare and social welfare by
+
+$$w_I(\rho) = E\int_0^\infty \big(s - \delta\mu_{lo}(t, \rho) - \rho\mu_m(t, \rho)(A(t, \rho) - B(t, \rho))\big)e^{-rt}\,dt,$$
+
+$$w_S(\rho) = E\int_0^\infty \big(s - \delta\mu_{lo}(t, \rho)\big)e^{-rt}\,dt - \frac{\Gamma(\rho)}{r},$$
+
+and let $\rho_S$ be a maximizer of $w_S$. If $\lambda = 0$, then $w_I$ does not depend on $\rho$ and $\rho_M = \rho_S$. If $\lambda > 0$ and $q \in \{0, 1\}$, then $w_I$ decreases in $\rho$ and $\rho_M > \rho_S$.
 
 ## Depends on
 

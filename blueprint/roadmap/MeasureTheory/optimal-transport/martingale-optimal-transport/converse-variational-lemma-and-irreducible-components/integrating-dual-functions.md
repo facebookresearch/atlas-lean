@@ -9,11 +9,14 @@ Let $\mu \preceq_C \nu$ be probability measures with finite first moment, concen
 
     which by part 1 does not depend on $\pi$.
 
-3. If moreover $\Delta$ is measurable and $\varphi(x) + \psi(y) + \Delta(x)(y - x) \le c(x, y)$ for all $x, y \in I$, for a cost $c$ satisfying the sufficient integrability condition, then $\int \varphi\,d\mu + \int \psi\,d\nu \le \int c\,d\pi$ for every martingale plan $\pi$; and if equality holds $\pi$-almost surely and $\int c\,d\pi$ is finite, then equality holds in the integrated form.
+3. If moreover $\Delta$ is measurable and $\varphi(x) + \psi(y) + \Delta(x)(y - x) \le c(x, y)$ for all $x, y \in I$, for a continuous cost $c$ satisfying the sufficient integrability condition, then $\int \varphi\,d\mu + \int \psi\,d\nu \le \int c\,d\pi$ for every martingale plan $\pi$; and if equality holds $\pi$-almost surely and $\int c\,d\pi$ is finite, then equality holds in the integrated form.
+
+The page assumes the sufficient integrability condition and, for the equality, that $\int c\,d\pi$ is finite; the source states Corollary A.17 for the continuous cost fixed throughout its Sections A.2 and A.3.
 
 ## Depends on
 
 - [Convex order and martingale transport plans for finite measures](../../../../Probability/correlation-inequalities/convex-order-and-martingale-couplings/convex-order-of-finite-measures.md)
+- [The martingale optimal transport problem and competitors](../left-curtain-martingale-coupling/martingale-optimal-transport-problem-and-competitors.md)
 
 ## Proof depends on
 

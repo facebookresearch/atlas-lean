@@ -4,7 +4,7 @@ This card is about maximizing the long-run growth rate of wealth uniformly over 
 
 ## Idea
 
-The robust growth rate is the generalized principal eigenvalue of the generator $\frac12\sum c_{ij}\partial^2_{ij}$, and an optimal wealth process is $e^{\lambda^* t}\eta^*(X_t)$ for a positive eigenfunction $\eta^*$. The value is a saddle point: no model in the robust class lets any strategy grow faster, because principal eigenpairs on bounded subdomains produce models under which the corresponding wealth process is a numéraire.
+The robust growth rate is the generalized principal eigenvalue of the generator $\frac12\sum c_{ij}\partial^2_{ij}$, and an optimal wealth process is $e^{\lambda^* t}\eta^*(X_t)$ for a positive eigenfunction $\eta^*$.The value is a saddle point: no strategy has a worst-case growth rate over the robust class above $\lambda^*$, because principal eigenpairs on bounded subdomains produce models in the class under which the corresponding wealth process is a numéraire, with growth rates decreasing to $\lambda^*$.
 
 ## Statements
 

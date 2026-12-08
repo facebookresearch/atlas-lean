@@ -2,6 +2,8 @@
 
 Let $\mu \preceq_C \nu$ be probability measures with finite first moment, $c$ a cost satisfying the sufficient integrability condition, and $\alpha$ a martingale transport plan from $\mu$ to $\nu$ of finite cost. Then $\alpha$ is optimal if and only if $\int c\,d\sigma \le 0$ for every [variation](variations-of-martingale-transport-plans.md) $\sigma$ with $\sigma^+ \le \alpha$ and $\int |c|\,d|\sigma| < \infty$.
 
+The page assumes that $\alpha$ has finite cost and tests only variations with $\int |c|\,d|\sigma| < \infty$, so that every integral is finite; the source states the equivalence for a cost satisfying the sufficient integrability condition.
+
 ## Depends on
 
 - [Variations of martingale transport plans](variations-of-martingale-transport-plans.md)

@@ -2,9 +2,11 @@
 
 For the [exponential utility indifference value process](exponential-utility-indifference-value-process.md), for every $t \in [0, T]$ and $\alpha \in (0, \infty)$, almost surely
 
-$$E_{Q^E}[B \mid \mathcal F_t] \le C_t(B; \alpha) \le E_{Q^E}[B \mid \mathcal F_t] + \frac\alpha2\|B\|^2_\infty e^{\alpha\|B\|_\infty}.$$
+$$E_{Q^E}[B \mid \mathcal F_t] \le C_t(B; \alpha) \le E_{Q^E}[B \mid \mathcal F_t] + \alpha\, c(B).$$
 
 In particular $C_t(B; \alpha) \to E_{Q^E}[B \mid \mathcal F_t]$ as $\alpha \to 0$, at rate $\alpha$.
+
+Here $c(B)$ is a constant that depends only on $B$.
 
 ## Depends on
 
@@ -41,4 +43,4 @@ which yields the stated bound.
 
 ## Sources
 
-- M. Mania and M. Schweizer, "Dynamic exponential utility indifference valuation", *The Annals of Applied Probability* 15(3):2113–2143, 2005, <https://doi.org/10.1214/105051605000000395>, read from the IMS electronic reprint arXiv:math/0508489v1, which differs from the original only in pagination and typographic detail: Section 6.1, Theorem 17 and its proof, here stated for each fixed $t$ with an explicit constant.
+- M. Mania and M. Schweizer, "Dynamic exponential utility indifference valuation", *The Annals of Applied Probability* 15(3):2113–2143, 2005, <https://doi.org/10.1214/105051605000000395>, read from the IMS electronic reprint arXiv:math/0508489v1, which differs from the original only in pagination and typographic detail: Section 6.1, Theorem 17 and its proof, here stated for each fixed $t$.

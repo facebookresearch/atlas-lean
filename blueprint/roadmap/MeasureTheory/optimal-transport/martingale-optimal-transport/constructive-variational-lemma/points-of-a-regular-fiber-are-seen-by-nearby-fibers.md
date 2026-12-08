@@ -1,6 +1,6 @@
 # Points of a regular fiber are seen by nearby fibers
 
-Let $\pi$, $\mu$, $(\pi_x)$ and $S$ be as in the lemma on [regular points of a disintegration](regular-points-of-a-disintegration.md), and let $x \in S$. If $B_1, \dots, B_k$ are rational semiopen intervals with $\pi_x(B_j) > 0$ for every $j$, then for every $\varepsilon > 0$ there is $A \subseteq S \cap [x - \varepsilon, x + \varepsilon]$ with $\mu(A) > 0$ and $\pi_t(B_j) > 0$ for all $t \in A$ and $j = 1, \dots, k$.
+Let $\pi$, $\mu$, $(\pi_x)$ and $S$ be as in the lemma on [regular points of a disintegration](regular-points-of-a-disintegration.md), and let $x \in S$. If $B_1, \dots, B_k$ are pairwise disjoint rational semiopen intervals with $\pi_x(B_j) > 0$ for every $j$, then for every $\varepsilon > 0$ there is $A \subseteq S \cap [x - \varepsilon, x + \varepsilon]$ with $\mu(A) > 0$ and $\pi_t(B_j) > 0$ for all $t \in A$ and $j = 1, \dots, k$.
 
 ## Depends on
 

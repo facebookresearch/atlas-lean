@@ -1,6 +1,6 @@
 # Face-lifting superreplication under proportional transaction costs
 
-With proportional transaction costs that tend to zero, the cheapest way to superreplicate a European claim $g(S_T)$ on a price process with conditional full support costs, in the limit, the concave envelope of $g$ at the current price, which a static position in the stock already achieves.
+With proportional transaction costs that tend to zero, the cheapest way to superreplicate a European claim $g(S_T)$, for $g$ lower semicontinuous and bounded from below, on a price process with conditional full support costs, in the limit, the concave envelope of $g$ at the current price, which a static position in the stock already achieves.
 
 ## Idea
 

@@ -16,7 +16,7 @@ for all $\varepsilon > 0$, and the bound of the model free Itô isometry holds w
 
 ## Proof route
 
-The isometry bound with $a = d_c(F, G)^{1/2}$ and $b = (d|\log a|)^{1/2}$ gives
+The isometry bound with $a = d_c(F, G)^{1/2}$ and $b = \sqrt d\,|\log a|$ gives
 
 $$d_c(F \cdot S, G \cdot S) \lesssim (1 + \sqrt c)\,d_c(F, G)^{1/2 - \varepsilon}$$
 
