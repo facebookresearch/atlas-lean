@@ -25721,6 +25721,7 @@
   "WantedExt/Biology/NNIDiameterWanted": {"to": "Biology/phylogenetics/algorithms-on-phylogenetic-networks", "title": "NNI diameter of unrooted phylogenetic network space", "folder": "nni-diameter-of-unrooted-phylogenetic-network-space"},
   "WantedExt/Biology/NNLIFBlowUpWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
   "WantedExt/Biology/NestTrailFoodExchangeWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
+  "WantedExt/Biology/NestedHBDWanted": {"to": "Biology/quantitative-genetics", "title": "Homozygosity-by-descent hidden Markov models"},
   "WantedExt/Biology/NestedSubclassAccuracyWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Neurons, channels and neural coding"},
   "WantedExt/Biology/NeuronalLeastActionWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/NeuropercolationPhaseTransitionWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neuropercolation with long-range axons"},
