@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/MachineLearning/Generative/Categorical.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "47f5bde88be5abf28b0c56b3183f5c9cf4bb0a67efe4167207a4d6ad49d79ac7", "rationale": "Restate the generative-classifier docstrings to match their Lean statements.", "upstream_sha256": "b1ada8a9024ce2a337b79e54f4a3e9841a6fd20a01e758b58edf8c56e64d04ec"}
+  ]
+}

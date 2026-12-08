@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/PentagonEdgesAboveTuranErdosProblem608.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bbaa437dbf4102fdbbe1e4f1f07818a49e271a99aefc672d845b92f235f6650a", "rationale": "Move both definitions and prove the refutation using a rational specialization of the Füredi–Maleki construction, preserving all three names. Also: Correct the journal volume and use Mathlib’s descending-factorial identity for the binomial edge count. Also: give the docstring of `pentagonEdgesAboveTuran_refuted` a neutral bold title naming the statement."}
+  ]
+}
