@@ -48,7 +48,8 @@ noncomputable instance (m : ℕ) : DecidableEq (Path m) := Classical.decEq _
 instance (m : ℕ) : Inhabited (Path m) :=
   ⟨⟨fun _ => H, by simp [IsPath, prefixCount, U, H, D]⟩⟩
 
-/-- Deutsch's tree energy in path coordinates: `α (|U| + |H| + 1) + β |I|`. -/
+/-- The energy `α (|U| + |H| + 1) + β |I|` of a path, where `|a|` is the number of occurrences of
+the letter `a`. -/
 noncomputable def energy (α β : ℝ) {m : ℕ} (x : Path m) : ℝ :=
   α * ((prefixCount x.val U m : ℝ) + prefixCount x.val H m + 1) +
     β * prefixCount x.val I m
@@ -60,7 +61,8 @@ theorem partitionFunction_pos (α β : ℝ) (m : ℕ) :
     0 < partitionFunction α β m := by
   exact Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty
 
-/-- Normalized Gibbs weights on all valid two-Motzkin paths. -/
+/-- The Gibbs law on the paths of length `m`: `exp (-energy α β x) / Z`, where `Z` is the sum of
+`exp (-energy α β y)` over all paths `y` of length `m`. -/
 noncomputable def gibbs (α β : ℝ) (m : ℕ) (x : Path m) : ℝ :=
   Real.exp (-energy α β x) / partitionFunction α β m
 
@@ -113,7 +115,10 @@ noncomputable def colourProposal (α β : ℝ) {m : ℕ} (x y : Path m) : ℝ :=
           (Real.exp (-α) + Real.exp (-β))
     else wordMass x.val y
 
-/-- Two independently uniform positions; vertical symbols may be nonadjacent. -/
+/-- Proposal mass from `x` to `y` of the swap move: positions `i` and `j` are chosen independently
+and uniformly among the `m` positions; if `x i` and `x j` are both `U` or `D`, the word with these
+two letters swapped is proposed, and otherwise `x`; a proposed word that is not a path gives no
+mass. -/
 noncomputable def verticalProposal {m : ℕ} (x y : Path m) : ℝ := by
   classical
   exact average m fun i => average m fun j =>
@@ -136,13 +141,17 @@ noncomputable def acceptedMass (α β : ℝ) {m : ℕ} (x y : Path m) : ℝ :=
   (pairProposal α x y + colourProposal α β x y +
     verticalProposal x y + mixedProposal x y) / 8
 
-/-- Invalid proposals, ineligible positions, and rejected moves all stay at `x`. -/
+/-- The transition matrix: `acceptedMass α β x y` from `x` to each `y ≠ x`, and the remaining mass
+`1 - ∑_{z ≠ x} acceptedMass α β x z` on `x` itself, so that invalid proposals, ineligible positions
+and rejected moves all stay at `x`. -/
 noncomputable def transition (α β : ℝ) (m : ℕ) : Matrix (Path m) (Path m) ℝ :=
   fun x y => if x = y then
     1 - ∑ z ∈ univ.erase x, acceptedMass α β x z
   else acceptedMass α β x y
 
-/-- The existing Dirichlet-form spectral gap for the normalized Gibbs distribution. -/
+/-- The spectral gap of `transition α β m` for `π = gibbs α β m`: the infimum of `E(f, f) / Var(f)`
+over the `f` with `Var(f) ≠ 0`, where `E(f, f) = ½ ∑ π(x) P(x, y) (f x - f y)²` and
+`Var(f) = ½ ∑ (f x - f y)² π(x) π(y)`, and `0` if there is no such `f`. -/
 noncomputable def gap (α β : ℝ) (m : ℕ) : ℝ :=
   MathlibExt.Probability.DirichletForm.spectralGap (gibbs α β m)
     (fun x => (gibbs_pos α β m x).le) (gibbs_sum α β m) (transition α β m)
@@ -157,7 +166,7 @@ def MixedAfter (α β : ℝ) (m t : ℕ) (ε : ℝ) : Prop :=
   ∀ s ≥ t, ∀ x : Path m,
     tvDist (fun y => (transition α β m ^ s) x y) (gibbs α β m) ≤ ε
 
-/-- Least discrete mixing time; the wanted result also asserts that such a time exists. -/
+/-- The least `t` with `MixedAfter α β m t ε`, and `0` if there is none. -/
 noncomputable def mixingTime (α β : ℝ) (m : ℕ) (ε : ℝ) : ℕ :=
   sInf {t | MixedAfter α β m t ε}
 
@@ -172,9 +181,6 @@ Discrete time requires a ceiling in the mixing bound. The nontrivial spectral an
 claims use `m ≥ 1`; length zero has a single state and the imported gap convention is zero.
 Positions are selected uniformly from all positions (adjacent starts for pair moves), with
 independent position choices for the vertical swap; ineligible selections hold.
-
-Deutsch's bijection sends plane trees with `n = m + 1` edges to these paths, with
-`|I| = d₁` for non-root unary nodes and `|U| + |H| + 1 = d₀` for leaves, hence the energy above.
 
 Sources: A. Kirkpatrick and K. Patton, "Markov Chain-based Sampling for Exploring RNA Secondary
 Structure under the Nearest Neighbor Thermodynamic Model" (2020), Sections 2–3 and Theorem 4.5,

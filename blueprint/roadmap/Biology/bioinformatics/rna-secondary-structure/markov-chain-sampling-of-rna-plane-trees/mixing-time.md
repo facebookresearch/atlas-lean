@@ -1,3 +1,3 @@
 # Mixing Time
 
-Least discrete mixing time; the wanted result also asserts that such a time exists.
+The least `t` with `MixedAfter α β m t ε`, and `0` if there is none.
