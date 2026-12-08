@@ -180,24 +180,8 @@ theorem globalMarkov_of_gibbsFactorization {V α : Type*} [Fintype V] [Decidable
           exact huP hreach
   have hprod : ∀ (S : Finset (Set V)) (P : Set V),
       (∀ C ∈ S, DependsOn (ψ C) P) → DependsOn (fun x => ∏ C ∈ S, ψ C x) P := by
-    intro S P
-    refine Finset.induction_on S ?_ ?_
-    · intro hS x y _
-      simp
-    · intro a s ha ih hS
-      have haP : DependsOn (ψ a) P := hS a (Finset.mem_insert_self a s)
-      have hsP : ∀ C ∈ s, DependsOn (ψ C) P :=
-        fun C hC => hS C (Finset.mem_insert_of_mem hC)
-      have ihP := ih hsP
-      intro x y hxy
-      have hax : ψ a x = ψ a y := haP hxy
-      have hsx : ∏ C ∈ s, ψ C x = ∏ C ∈ s, ψ C y := ihP hxy
-      have e : (fun x => ∏ C ∈ insert a s, ψ C x) = fun x => ψ a x * ∏ C ∈ s, ψ C x := by
-        funext x
-        exact Finset.prod_insert ha
-      rw [e]
-      beta_reduce
-      rw [hax, hsx]
+    intro S P hS x y hxy
+    exact Finset.prod_congr rfl fun C hC => hS C hC hxy
   set f : (V → α) → ℝ := fun x => ∏ C ∈ 𝒞.filter (· ⊆ P), ψ C x with hf_def
   set g : (V → α) → ℝ := fun x => ∏ C ∈ 𝒞.filter (fun C => ¬ C ⊆ P), ψ C x with hg_def
   have hf : DependsOn f P := by
@@ -330,17 +314,8 @@ theorem GibbsFactorization.nonneg {V α : Type*} [Fintype V] [DecidableEq V]
   obtain ⟨𝒞, ψ, _, hnn, _, hp⟩ := h
   intro x
   rw [hp]
-  have aux : ∀ s : Finset (Set V), s ⊆ 𝒞 → 0 ≤ ∏ C ∈ s, ψ C x := by
-    intro s
-    refine Finset.induction_on s ?_ ?_
-    · intro _
-      simp
-    · intro a t ha ih hsub
-      rw [Finset.prod_insert ha]
-      have haC : a ∈ 𝒞 := hsub (Finset.mem_insert_self a t)
-      have htC : t ⊆ 𝒞 := fun c hc => hsub (Finset.mem_insert_of_mem hc)
-      exact mul_nonneg (hnn a haC x) (ih htC)
-  exact aux 𝒞 fun c hc => hc
+  exact Finset.prod_induction (fun C => ψ C x) (fun r => 0 ≤ r) (fun _ _ => mul_nonneg)
+    zero_le_one fun C hC => hnn C hC x
 
 /-- A Gibbs weight satisfies the pairwise Markov property. -/
 theorem pairwiseMarkov_of_gibbsFactorization {V α : Type*} [Fintype V] [DecidableEq V]
