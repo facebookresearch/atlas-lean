@@ -29,7 +29,7 @@ For independent Brownian motions `Wʲ` on `[0, T]` and deterministic measurable
 `N(0, ∫₀ᵀ gⱼ²)`; for a single `f` they are i.i.d. with law `N(0, ∫₀ᵀ f²)`.
 
 The integral is the repository's `L²` Itô integral `ProbabilityTheory.itoIntegral`,
-and the statement proves (rather than assumes) `IsItoApproximable` for every
+and the target asks for (rather than assumes) `IsItoApproximable` for every
 measurable `L²` integrand, plus almost-everywhere invariance, so every `L²` class
 is covered through its measurable representatives. Brownian motion is
 finite-horizon (`IsPreBrownianRealOn`): `B 0 = 0` a.s. with centered Gaussian
@@ -68,7 +68,9 @@ Itô integrals is centered Gaussian with covariance `∫ fᵢ fⱼ`, and each in
 independent through `T`, and deterministic measurable `gⱼ ∈ L²(0, T)`, the integrals `∫ gⱼ dWʲ`
 are independent with laws `N(0, ∫ gⱼ²)` (hence i.i.d. for constant `g`). The integral depends
 only on the `L²` class: a.e.-equal measurable integrands give a.e.-equal integrals.
-J. van Neerven, *Stochastic Evolution Equations*, Lecture 6. -/
+
+Source: J. van Neerven, *Stochastic Evolution Equations*, Lecture 6, “Stochastic integration I: the
+Wiener integral” (2010), for the classical Wiener integral. -/
 theorem_wanted wiener_integral_gaussian {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {F : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {T : ℝ≥0} :
     (∀ (k : ℕ) (B : ℝ≥0 → Ω → ℝ) (f : Fin k → ℝ → ℝ)
