@@ -21,8 +21,8 @@ namespace WantedExt.Biology.GeneTreeBranchRatesWanted
 open scoped BigOperators
 
 /-- **Gene-tree branch rates under a species-tree relaxed clock.** Conditional on a
-fixed gene-tree branch embedded in a dated species tree, `c` is the locus clock rate,
-`R j` is the relative rate of species branch `j`, `L j` is its residence duration,
+fixed gene-tree branch embedded in a dated species tree, `c > 0` is the locus clock rate,
+`R j > 0` is the relative rate of species branch `j`, `L j` is its residence duration,
 and `S j` is the expected substitutions per site accumulated during that residence.
 The clock assumption is `S j = (c * R j) * L j`. The total expected substitutions
 are `c * ∑ j, R j * L j`, and their quotient by the total duration is the locus
@@ -40,7 +40,8 @@ are additional conditional data here, not lengths or rates supplied by that law.
 Source: H. A. Ogilvie, R. R. Bouckaert, and A. J. Drummond, "StarBEAST2 brings
 faster species tree inference and accurate estimates of substitution rates",
 Molecular Biology and Evolution 34(8) (2017), 2101–2114, "Species Tree Relaxed
-Clocks", equations (7)–(8), Figure 1 and Table 1, DOI: 10.1093/molbev/msx126. -/
+Clocks", equations (7)–(8), Figure 1 and Table 1, DOI: 10.1093/molbev/msx126. The source does not
+prove the bounds by the scaled minimum and maximum or the single-branch case. -/
 public theorem_wanted geneTreeBranchRates {ι : Type*} [Fintype ι] [Nonempty ι]
     (c l : ℝ) (R L S : ι → ℝ)
     (hc : 0 < c) (hR : ∀ j, 0 < R j) (hL : ∀ j, 0 ≤ L j)
