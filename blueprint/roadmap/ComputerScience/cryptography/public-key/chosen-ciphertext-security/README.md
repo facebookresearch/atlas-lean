@@ -12,3 +12,7 @@ Public-key security notions and their relations, and chosen-ciphertext secure en
 - [The adversary that decrypts under the public key](pk-decrypt-adversary.md)
 - [KEM of a public-key encryption scheme](of-pke.md)
 - [Public-key CCA adversary built from a KEM CCA adversary](to-pub-cca.md)
+- [Scheme](scheme.md)
+- [Adversary](adversary.md)
+- [Valid](valid.md)
+- [Functional-encryption semantic-security experiment](semantic-security-experiment.md)
