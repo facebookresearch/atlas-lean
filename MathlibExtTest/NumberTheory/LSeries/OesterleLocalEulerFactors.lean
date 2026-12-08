@@ -19,7 +19,7 @@ namespace OesterleLocalEulerFactorsTest
 
 #check @eulerFactor_shape_of_kroneckerSym
 
-/-- At an inert prime the local factor is `1`. -/
+/-- At an inert prime the local factor is `1` for `Re s > 1/2`. -/
 example {D : ℤ} (hD : IsFundamentalDiscriminant D) {g α β α' β' : ℕ → ℂ} {b : ℕ → ℝ}
     (hg : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable g s)
     (hprod : ∀ s : ℂ, 3 / 2 < s.re →
