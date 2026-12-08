@@ -64,7 +64,10 @@ namespace OpenConjectures.NumberTheory.OeisA279056
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- For `n > 0`, the number of `(w, x, y, z)` in ℕ⁴ with `0 < w`,
+`w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2 = n` and `x ^ 3 + 8 * y * z * (2 * y - z)` a square in ℤ, and `0` at
+`n = 0`. This is the count of part (ii) of the conjecture in OEIS A279056, not the sequence itself,
+whose condition is `x ^ 3 + 4 * y * z * (y - z)`. -/
 def asymmetricCubicFourSquareRepresentationCount (n : ℕ) : ℕ :=
   if n = 0 then 0 else
   let B : ℕ := n.sqrt + 1
@@ -82,7 +85,8 @@ def asymmetricCubicFourSquareRepresentationCount (n : ℕ) : ℕ :=
     w^2 + x^2 + y^2 + z^2 = n ∧
     square_cond
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Part (ii) of Sun's conjecture in OEIS A279056:
+`asymmetricCubicFourSquareRepresentationCount n > 0` for every `n > 0`. -/
 def asymmetricCubicFourSquarePositivity : Prop :=
   ∀ (n : ℕ), n > 0 → 0 < asymmetricCubicFourSquareRepresentationCount n
 

@@ -72,7 +72,8 @@ def count_restricted_two_squares (k : ℕ) : ℕ :=
     (Finset.product (Finset.range (sqrt k + 1)) (Finset.range (sqrt k + 1)))
   )
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of `(x, y, z, w)` in ℕ⁴ with `x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = n`, `z ≤ w`, `3 * x` or
+`y` a square, and `x + 2 * y` a square (OEIS A300667). -/
 def squareLinearFormFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let is_sq (m : ℕ) : Prop := (sqrt m) * (sqrt m) = m
   Finset.sum (Finset.range (sqrt n + 1)) fun x =>
@@ -83,7 +84,8 @@ def squareLinearFormFourSquareRepresentationCount (n : ℕ) : ℕ :=
         count_restricted_two_squares k
       else 0
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- The positivity clause of Conjecture 1 in OEIS A300667:
+`squareLinearFormFourSquareRepresentationCount n > 0` for every `n`. -/
 def squareLinearFormFourSquareUniversality : Prop :=
   ∀ (n : ℕ), squareLinearFormFourSquareRepresentationCount n > 0
 

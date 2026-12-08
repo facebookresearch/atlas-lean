@@ -6811,7 +6811,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA275298/Statement.lean",
-      "imported_sha256": "4472a0eec6fc9b90ef3d69def1bcbeb8d66a4118f83fb505a6a818aa3cf55669",
+      "imported_sha256": "b49ef5e435fcecf51b1f5509b6af7c15c14af7dc017e8498d4e9e091d505eb88",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA275298.orderedCubicFourSquarePositivity"
       ],
@@ -6880,7 +6880,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA275409/Statement.lean",
-      "imported_sha256": "ed5fbfa62c94f4ce36cf59195c78a1f53a041452bc8b5a2c3efcbe9cffcdad73",
+      "imported_sha256": "da01894efb44eb178668a02d41ac6ec4499ca43edab92c1b0dc388bf5219b1d4",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA275409.squareLinearFormZeroClassification",
         "OpenConjectures.NumberTheory.OeisA275409.squareLinearFormSingletonClassification"
@@ -6951,7 +6951,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA275471/Statement.lean",
-      "imported_sha256": "60a7970f9ffea2bc8edde8dbe3f93e1366790c80f8a4f95f4df741bb72c853f7",
+      "imported_sha256": "685e60d5d1a843bf4b530425eeb8fc31c4cea28080bdd0b76bf87000c94eb672",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA275471.squareDyadicFourSquareExceptionalUniversality"
       ],
@@ -7089,7 +7089,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA279056/Statement.lean",
-      "imported_sha256": "919c658bf2bf803144aa97d0ad887ee60fbc2511272c1b6e7d918628c48180a9",
+      "imported_sha256": "ca487df2c1e7ed82d0823f78904b894afb7ac2362cd7946aab80d3ab9b7a5386",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA279056.asymmetricCubicFourSquarePositivity"
       ],
@@ -7158,7 +7158,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA279612/Statement.lean",
-      "imported_sha256": "b64c96efc02f34182e65a47b238cf4a0c9e890a6eabf0e8e57a08f74e4da6fcf",
+      "imported_sha256": "80f333af5f1d1d53ce8114ed893e6e444b423db480e783ffa3a34e2480f81ae3",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA279612.powerOfFourLinearFormUniversality",
         "OpenConjectures.NumberTheory.OeisA279612.powerOfFourLinearFormSingletonClassification"
@@ -7691,7 +7691,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA291624/Statement.lean",
-      "imported_sha256": "dac4c448d3747305eb7e576ffd6f879ae1a3868fff1fb2d1f9e81d6d5d94a587",
+      "imported_sha256": "c38337be215a6e1e69681cd89b5c83f334db4290bd3322ee1da6e0d57f505c2c",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA291624.primeTripleFourSquareUniversality"
       ],
@@ -7764,7 +7764,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA300667/Statement.lean",
-      "imported_sha256": "6520fdca82a513971a2309a22b19bb55e9e14e4c60686ddd7d6a445a476e8fba",
+      "imported_sha256": "d2f48298aebea9e850d2fbf7c2fcc827748a04a6101b0ca852e153b4e64a2c18",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA300667.squareLinearFormFourSquareUniversality"
       ],
@@ -7844,7 +7844,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA301376/Statement.lean",
-      "imported_sha256": "2bf312261c906b441c95af1b5c761cc97eb34c3902a3d3249f10b4beaac61e36",
+      "imported_sha256": "a007b964556fdbd96b81d8a291f7dc29eaeb2c28acbc0047240b6463d9fc2cc2",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA301376.dyadicHyperbolaSquareUniversality"
       ],

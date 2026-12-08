@@ -62,7 +62,8 @@ namespace OpenConjectures.NumberTheory.OeisA275471
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of `(k, x, y, z)` in ℕ⁴ with `n = 4 ^ k * (1 + x ^ 2 + y ^ 2) + z ^ 2`, `x ≤ y` and
+`x % 2 = y % 2` (OEIS A275471). -/
 def squareDyadicFourSquareRepresentationCount (n : ℕ) : ℕ :=
   (Finset.range (n + 1)).sum fun k =>
     (Finset.range (n.sqrt + 1)).sum fun x =>
@@ -74,7 +75,8 @@ def squareDyadicFourSquareRepresentationCount (n : ℕ) : ℕ :=
           if R.sqrt * R.sqrt = R then 1 else 0
         else 0
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Sun's conjecture in OEIS A275471: for every `n > 0`,
+`squareDyadicFourSquareRepresentationCount n > 0` if and only if `n ≠ 449`. -/
 def squareDyadicFourSquareExceptionalUniversality : Prop :=
   ∀ n : ℕ, n > 0 → (squareDyadicFourSquareRepresentationCount n > 0 ↔ n ≠ 449)
 

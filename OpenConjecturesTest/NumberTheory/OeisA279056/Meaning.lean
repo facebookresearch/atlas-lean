@@ -39,7 +39,7 @@ theorem OpenConjecturesTest.NumberTheory.OeisA279056.Meaning.boundaryCheck2 :
     Finset.filter_insert, Int.sqrt]
 
 
--- A nonunit value of the displayed source formula; this does not prove universality.
+-- A nonunit value of the part (ii) count, not of A279056 itself; this does not prove universality.
 set_option maxHeartbeats 4000000 in
 -- The explicit finite representation calculation needs additional simplification steps.
 theorem OpenConjecturesTest.NumberTheory.OeisA279056.Meaning.nonunitCount3 :

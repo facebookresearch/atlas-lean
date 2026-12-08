@@ -64,7 +64,8 @@ namespace OpenConjectures.NumberTheory.OeisA291624
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of `(x, y, z, w)` in ℕ⁴ with `x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = n` such that
+`p = x + 2 * y + 5 * z`, `p - 2` and `p + 4` are all prime (OEIS A291624). -/
 def primeTripleFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let B : ℕ := sqrt n
   Finset.sum (Finset.range (B + 1)) fun x =>
@@ -82,7 +83,8 @@ def primeTripleFourSquareRepresentationCount (n : ℕ) : ℕ :=
       else 0
     else 0
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Sun's conjecture in OEIS A291624: `primeTripleFourSquareRepresentationCount n > 0` for every
+`n > 1` not divisible by `4`. -/
 def primeTripleFourSquareUniversality : Prop :=
   ∀ (n : ℕ), n > 1 ∧ ¬ (4 ∣ n) → primeTripleFourSquareRepresentationCount n > 0
 

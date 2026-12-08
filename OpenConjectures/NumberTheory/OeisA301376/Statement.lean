@@ -73,7 +73,8 @@ def dyadicHyperbolaRepresentation (n x y z w : ℕ) : Prop :=
 noncomputable instance (n x y z w : ℕ) :
     Decidable (dyadicHyperbolaRepresentation n x y z w) := Classical.dec _
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of `(x, y, z, w)` in ℕ⁴ with `x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = n ^ 2`, `z ≤ w` and
+`x ^ 2 - (3 * y) ^ 2 = 4 ^ k` in ℤ for some `k ≤ n` (OEIS A301376). -/
 noncomputable def dyadicHyperbolaFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let R := Finset.range (n + 1)
   let domain : Finset ((ℕ × ℕ) × (ℕ × ℕ)) := (R.product R).product (R.product R)
@@ -83,7 +84,8 @@ noncomputable def dyadicHyperbolaFourSquareRepresentationCount (n : ℕ) : ℕ :
     dyadicHyperbolaRepresentation n x y z w
   )
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- The first clause of Sun's conjecture in OEIS A301376:
+`dyadicHyperbolaFourSquareRepresentationCount n > 0` for every `n > 0`. -/
 def dyadicHyperbolaSquareUniversality : Prop :=
   ∀ (n : ℕ), n > 0 → dyadicHyperbolaFourSquareRepresentationCount n > 0
 

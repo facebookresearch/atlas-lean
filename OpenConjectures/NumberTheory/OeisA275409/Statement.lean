@@ -63,7 +63,8 @@ namespace OpenConjectures.NumberTheory.OeisA275409
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of `(w, x, y, z)` in ℕ⁴ with `2 * w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2 = n` and
+`w + x + 2 * y + 4 * z` a square (OEIS A275409). -/
 noncomputable def squareLinearFormRepresentationCount (n : ℕ) : ℕ :=
   let is_sq (k : ℕ) : Prop := k.sqrt * k.sqrt = k
   let M : ℕ := n.sqrt + 1
@@ -88,11 +89,13 @@ def A275409_zero_set : Finset ℕ :=
 def A275409_one_set : Finset ℕ :=
   {0, 2, 7, 8, 9, 12, 14, 15, 22, 23, 24, 25, 36, 39, 44, 45, 60, 87, 98, 106, 110, 111, 183}
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Part (i) of Sun's conjecture in OEIS A275409, zero values: for every `n`,
+`squareLinearFormRepresentationCount n > 0` if and only if `n ∉ {3, 10}`. -/
 def squareLinearFormZeroClassification : Prop :=
   ∀ n : ℕ, squareLinearFormRepresentationCount n > 0 ↔ n ∉ A275409_zero_set
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Part (i) of Sun's conjecture in OEIS A275409, singletons: for every `n`,
+`squareLinearFormRepresentationCount n = 1` if and only if `n ∈ A275409_one_set`. -/
 def squareLinearFormSingletonClassification : Prop :=
   ∀ n : ℕ, squareLinearFormRepresentationCount n = 1 ↔ n ∈ A275409_one_set
 

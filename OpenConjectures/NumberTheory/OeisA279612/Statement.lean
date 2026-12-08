@@ -67,7 +67,8 @@ namespace OpenConjectures.NumberTheory.OeisA279612
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of `(x, y, z, w)` in ℕ⁴ with `x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = n` and
+`x + 2 * y - 2 * z` a power of `4` in ℤ, `4 ^ 0 = 1` included (OEIS A279612). -/
 def powerOfFourLinearFormRepresentationCount (n : ℕ) : ℕ :=
   let B := Nat.sqrt n
   let B_m := 3 * B + 1
@@ -89,11 +90,14 @@ def powerOfFourLinearFormRepresentationCount (n : ℕ) : ℕ :=
 /-- The sixteen bases of the source singleton families multiplied by powers of sixteen. -/
 def Q : Finset ℕ := {1, 2, 3, 6, 7, 8, 12, 15, 27, 31, 47, 72, 76, 92, 111, 127}
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- The positivity clause of part (i) of Sun's conjecture in OEIS A279612:
+`powerOfFourLinearFormRepresentationCount n > 0` for every `n > 0`. -/
 def powerOfFourLinearFormUniversality : Prop :=
   ∀ n : ℕ, 0 < n → powerOfFourLinearFormRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- The singleton clause of part (i) of Sun's conjecture in OEIS A279612: for every `n > 0`,
+`powerOfFourLinearFormRepresentationCount n = 1` if and only if `n = 16 ^ k * q` for some `k` and
+some `q ∈ Q`. -/
 def powerOfFourLinearFormSingletonClassification : Prop :=
   ∀ n : ℕ, 0 < n → (powerOfFourLinearFormRepresentationCount n = 1 ↔ ∃ k q, q ∈ Q ∧ n = 16 ^ k *
   q)

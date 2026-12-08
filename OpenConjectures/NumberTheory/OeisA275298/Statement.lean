@@ -64,7 +64,8 @@ namespace OpenConjectures.NumberTheory.OeisA275298
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of `(w, x, y, z)` in ℕ⁴ with `w ^ 3 + x ^ 2 + y ^ 2 + z ^ 2 = n`, `w ≤ x` and `x - w`
+a square, `y ≤ z` and `w < z` (OEIS A275298). -/
 def orderedCubicFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let bound := n + 1
   (range bound).sum fun w =>
@@ -79,7 +80,8 @@ def orderedCubicFourSquareRepresentationCount (n : ℕ) : ℕ :=
           else
             0
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- The positivity clause of part (i) of Sun's conjecture in OEIS A275298:
+`orderedCubicFourSquareRepresentationCount n > 0` for every `n > 0`. -/
 def orderedCubicFourSquarePositivity : Prop :=
   ∀ (n : ℕ), n > 0 → orderedCubicFourSquareRepresentationCount n > 0
 
