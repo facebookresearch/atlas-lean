@@ -30,3 +30,24 @@ Random-graph ensembles for heterogeneous complex networks, small-world clusterin
 - [Random-cluster model](../../../StatisticalMechanics/random-cluster-model/README.md) and [Sharpness of the phase transition for Bernoulli percolation](../../../Probability/percolation/sharpness/sharpness-of-the-phase-transition-for-bernoulli/README.md)
 - [Dynamical Systems](../../../Dynamics/README.md)
 - [NIMFA equations and their spectral epidemic threshold](../../../Biology/epidemiology/epidemics-on-networks/mean-field-and-pair-approximations/n-intertwined-mean-field-approximation/nimfa-equations-and-their-spectral-epidemic-threshold.md): the quenched spectral threshold $1/\lambda_1$ of SIS contagion on a finite network.
+- [Half Edge](half-edge.md)
+- [Matching](matching.md)
+- [Mult](mult.md)
+
+- [Is Extension](is-extension.md)
+
+- [New Edges Oriented](new-edges-oriented.md)
+
+- [PASnapshot](pasnapshot.md)
+
+- [Pa Degree](pa-degree.md)
+
+- [Pa Edge Embed](pa-edge-embed.md)
+
+- [Pa Intermediate Deg](pa-intermediate-deg.md)
+
+- [Pa New Edge](pa-new-edge.md)
+
+- [Pa Vert Embed](pa-vert-embed.md)
+
+- [Pa Weight](pa-weight.md)
