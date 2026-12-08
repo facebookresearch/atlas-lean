@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.ErdosProblem1130Wanted
 
-/-! Source record `UM-00002505-Q001`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-1130`), CC BY 4.0. -/
 
 /-- Extended nodes with `x₀ = -1` and `x_{n+1} = 1`: `z 0 = -1`,
 `z (i+1) = x i` for `i < n`, `z (n+1) = 1`. -/
