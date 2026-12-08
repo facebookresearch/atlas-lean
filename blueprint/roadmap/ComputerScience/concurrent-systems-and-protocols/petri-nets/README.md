@@ -7,6 +7,7 @@ Place/transition Petri nets and vector addition systems: reachability, boundedne
 - [Firing Sequences](firing-sequences.md)
 - [Reachability Graph](reachability-graph.md)
 - [Reachability Problem](reachability-problem.md)
+- [Reachability set and reachability graph](reachability-characterization.md)
 - [Reachability set and reachability graph](reachability-set-and-reachability-graph.md)
 - [Boundedness and safeness of Petri nets](boundedness-and-safeness.md)
 - [Liveness and deadlock-freedom of Petri nets](liveness-and-deadlock-freedom.md)
