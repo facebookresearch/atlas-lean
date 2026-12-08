@@ -10,7 +10,7 @@ Synaptic conductance currents, receptor gating kinetics, impulse-response kernel
 - [Effective Time Constant](effective-time-constant.md)
 - [Membrane Field](membrane-field.md)
 - [Reversal Interval](reversal-interval.md)
-- [Conductance-based synaptic current and effective membrane time constant](synaptic-conductance-current.md)
+- [Conductance-based synapses: total conductance, time-constant bound and reversal-interval invariance](synaptic-conductance-current.md)
 - [Two-state kinetic synaptic gating model](kinetic-synaptic-gating-model.md)
 - [Bi-exponential and alpha-function synaptic conductance kernels](biexponential-and-alpha-synaptic-kernels.md)
 - [Divisive subthreshold gain control by shunting inhibition](shunting-inhibition-divisive-gain-bound.md)
