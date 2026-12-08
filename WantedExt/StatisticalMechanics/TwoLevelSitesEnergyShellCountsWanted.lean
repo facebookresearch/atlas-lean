@@ -52,9 +52,9 @@ def initCounts (N : ℕ) : Fin (N + 1) → ℕ :=
 def predIndex {N : ℕ} (r : Fin (N + 1)) (h : 1 ≤ r.val) : Fin (N + 1) :=
   ⟨r.val - 1, by have := r.isLt; omega⟩
 
-/-- **One descending sweep.** Update the single row at indices `k + 1, …, 1` in descending order,
-each to the sum of the two current entries; index `0` is never touched. Because the sweep runs
-downwards, each update reads the two old summands. -/
+/-- **One descending sweep.** `sweepDescend N a K` updates the row `a` in place at the indices
+`j = K, K - 1, …, 1`, in this order, skipping any `j > N`: each such entry becomes its current value
+plus the current entry at index `j - 1`. Index `0` is never touched. -/
 def sweepDescend (N : ℕ) (a : Fin (N + 1) → ℕ) : ℕ → (Fin (N + 1) → ℕ)
   | 0 => a
   | k + 1 =>
@@ -80,10 +80,15 @@ occupancies `0` or `1`, site energies `0` and `ε > 0`
 (`Chemistry.FiniteEnsembles.twoLevelEnergy`) and additive total energy, the descending in-place
 integer algorithm computes the energy-shell counts. Starting from `a[0] = 1` and `a[r] = 0` for
 `1 ≤ r ≤ N`, each round `m = 0, …, N - 1` replaces `a[r]` by `a[r] + a[r - 1]` for
-`r = m + 1, …, 1` in descending order, leaving `a[0]` unchanged, using a single row. After `m`
-sites, entry `r` counts the length-`m` binary strings with exactly `r` ones and is zero for
-`r > m`; the output is `a[r] = N.choose r`, the number of configurations of total energy
-`r * ε`, including the single empty configuration when `N = 0`. The closed-form recurrence is
+`r = m + 1, …, 1` in descending order, leaving `a[0]` unchanged, using a single row. Each round
+reads only old entries: for every array `a` and every `m < N`, the round leaves `a[0]` and every
+`a[r]` with `r > m + 1` unchanged and sets `a[r]` to the old `a[r] + a[r - 1]` for `1 ≤ r ≤ m + 1`.
+After `m` sites, entry `r` counts the length-`m` binary strings with exactly `r` ones and is zero
+for `r > m`; the output is `a[r] = N.choose r`, the number of configurations of total energy
+`r * ε`, including the single empty configuration when `N = 0`. A configuration with `k` excited
+sites has total energy `k * ε`, and for every natural number `r`, including `r > N`, the
+configurations of total energy `r * ε` are exactly as many as the length-`N` binary strings with
+exactly `r` ones. The closed-form recurrence is
 the binomial recursion `Nat.choose_succ_succ`; the choice of excited positions is the
 fixed-size-subset count `Finset.card_filter_powersetCard_inter_eq_choose`.
 
