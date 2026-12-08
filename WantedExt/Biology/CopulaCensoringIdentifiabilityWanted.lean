@@ -49,6 +49,7 @@ without requiring strict positivity everywhere. Joint absolute continuity and co
 copula partial derivatives are the hypotheses of the observed-density prerequisite.
 `EndpointMaxCondition` explicitly supplies the limits and attained maxima in (C2).
 Copula-parameter injectivity is an additional hypothesis.
+In (C1), a density ratio is taken to be zero wherever its denominator is zero.
 
 Source: C. Czado and I. Van Keilegom, "Dependent censoring based on parametric copulas",
 Biometrika 110 (2023), 721–738, https://doi.org/10.1093/biomet/asac067, Section 2,
