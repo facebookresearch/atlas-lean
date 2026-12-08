@@ -16,7 +16,7 @@ In the setting of the [observed-data density](copula-dependent-censoring-observe
 
 By (C2b), at $a = 0$ or $a = \infty$ the factor $1 - h_{C|T}$ in $f_{Y,\Delta}(t, 1)$ tends to $1$, so $\lim_{t \to a} f_{Y,\Delta,\alpha_1}(t, 1)/f_{Y,\Delta,\alpha_2}(t, 1) = \lim_{t\to a} f_{T,\theta_{T1}}(t)/f_{T,\theta_{T2}}(t)$; equality of the observed densities forces this limit to be $1$ and (C1) gives $\theta_{T1} = \theta_{T2}$. Similarly (C2a) identifies $\theta_C$. With both margins known, $F_Y = F_T + F_C - \mathcal C_\theta(F_T, F_C)$ determines $\mathcal C_\theta$ along the curve $t \mapsto (u_t, v_t)$, which pins down $\theta$ under the injectivity hypothesis (the paper's proof appeals to uniqueness of the copula at this step).
 
-## Depends on
+Statement prerequisites:
 
 - [Observed-data density under copula-dependent censoring](copula-dependent-censoring-observed-density.md)
 
