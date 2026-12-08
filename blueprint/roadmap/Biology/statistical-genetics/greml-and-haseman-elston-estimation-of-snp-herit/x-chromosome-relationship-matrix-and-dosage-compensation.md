@@ -14,7 +14,8 @@ The lyonization coefficient is $d = 1$ for equal X-linked genetic variance in bo
 
 ## Depends on
 
-- [Partitioned GREML with several relationship matrices](partitioned-greml-with-several-relationship-matrices.md)
+- [Partitioned GREML covariance and joint REML](partitioned-greml-covariance-and-joint-reml.md)
+- [Separate fit inflates per-set SNP heritability](separate-fit-inflates-per-set-snp-heritability.md)
 
 ## Expansion
 
