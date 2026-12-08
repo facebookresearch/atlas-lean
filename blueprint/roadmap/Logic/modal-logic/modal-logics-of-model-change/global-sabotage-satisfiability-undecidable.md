@@ -29,7 +29,14 @@ world is already known before applying remember (§3, Definition 6, p. 5).
 
 ## Expansion
 
-Supply and link a published correctness argument for the monomodal reduction in both directions. In particular, justify the availability of a single deletion that removes the last marking successor whenever an unremembered world must be stored. The earlier multimodal reduction does not supply this step.
+State and link the uniqueness of the marking successor and the correctness of the monomodal
+reduction in both directions. For the remember step, check C. Areces, R. Fervari, G. Hoffmann
+and M. Martel, “Satisfiability for relation-changing logics,” *Journal of Logic and Computation*
+28(7):1443–1470, 2018, <https://doi.org/10.1093/logcom/exy022>, §4.2.1, “Global Sabotage,”
+Definition 26, Proposition 28 and the proof of Lemma 29 (pp. 18–20 in the
+[author-hosted 2018 copy](https://carlosareces.github.io/content/papers/files/jlc18.pdf),
+not the version of record). That copy strengthens the structural condition so that a single
+deletion removes the only marking successor at a relevant, as yet unremembered world.
 
 ## Sources
 
