@@ -27,7 +27,7 @@ namespace MathlibExt.Analysis.SchauderCompactImage
 
 /-- **Schauder's fixed-point theorem for maps with compact image closure.** Let `C` be a
 nonempty closed convex subset of a Banach space `E` over a field `𝕜` with `RCLike 𝕜`
-(so `𝕜 = ℝ` or `𝕜 = ℂ`), with convexity over `ℝ` in both cases. Let `f : E → E` map
+(in particular, `ℝ` or `ℂ`), with convexity over `ℝ`. Let `f : E → E` map
 `C` into itself and be continuous on `C`. If the closure `K = closure (f '' C)` of the
 whole image in `E` is compact, then `f x = x` for some `x ∈ C`. The domain need be
 neither compact nor bounded, and the image need not be closed.
