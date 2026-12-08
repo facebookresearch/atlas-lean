@@ -6,7 +6,9 @@ $$(F_{A,B}f)(s)=\chi_B(s)+\chi_{A\setminus B}(s)\sum_{t\in R(s)}P(s,t)f(t).$$
 
 The operator is monotone. It gives $1$ on $B$ (including $A\cap B$), $0$ off $A\cup B$, and a one-step expectation on $A\setminus B$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Discrete-time Markov chains](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
 
