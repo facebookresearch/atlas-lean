@@ -69,8 +69,9 @@ weights are doubly stochastic, and strong connectivity carries over to them, so
 graph is the case of `BdDbMoran.fixationProbFrom_bd_db_of_isSymm_of_regular` with symmetric
 weights of common row sum `N - 1`. For the two cliques, the mutant sets inside one copy form a
 family that no step leaves. For the star, the process on the unit weights of the edges is the
-birth-death Moran process of `BirthDeathMoran` on `SimpleGraph.starGraph`, whose fixation
-probabilities from a leaf and from the centre are given by
+birth-death Moran process of `BirthDeathMoran` on `SimpleGraph.starGraph`
+(`BdDbMoran.birthDeath_transitionMatrix_eq_bdMatrix`), whose fixation probabilities from a leaf and
+from the centre are given by
 `StarGraphMoran.fixationProb_starGraph`. With `x = 1/r`, `n = N - 1`, `a = n + x` and
 `b = n x + 1`, its constants are `h_c = x a / b` and `h_l = x b / a`. The uniform comparison then
 reduces, by Bernoulli's inequality for `(b / a)^{n - 1}`, to `∑_{k ≤ n - 2} x^k > (n - 1) x^n`,
@@ -83,8 +84,6 @@ and the temperature comparison to `n (1 + x)^2 < a b`, which holds because
   amplifiers of natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71.
 * J. Tkadlec, A. Pavlogiannis, K. Chatterjee and M. A. Nowak, "Fast and strong amplifiers of
   natural selection", Nat. Commun. 12 (2021) 4009.
-* E. Lieberman, C. Hauert and M. A. Nowak, "Evolutionary dynamics on graphs", Nature 433 (2005)
-  312–316.
 -/
 
 @[expose] public section
@@ -121,10 +120,14 @@ noncomputable def temperature (W : Matrix (Fin N) (Fin N) ℝ) (h : Fin N) : ℝ
 /-- **Temperatures sum to the number of vertices.** For a real `N × N` matrix `W` of edge weights
 whose rows all have a positive sum, `∑_h t_h = N`.
 
+Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak note that the temperatures sum to the
+number of vertices, for weights that sum to `1` over the edges leaving each vertex (Supplementary
+Note 1, Section 3.2). The form for any positive row sums is derived here.
+
 Source: A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily
-strong amplifiers of natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71
-(the version read: the copy in PubMed Central), Methods, "Initialization scheme", Eq. (1) and the
-temperature initialization that follows it. -/
+strong amplifiers of natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71,
+Supplementary Note 1, Section 3.2 (the version read: the Supplementary Information file in PubMed
+Central). -/
 theorem sum_temperature {W : Matrix (Fin N) (Fin N) ℝ} (hpos : ∀ i, 0 < ∑ j, W i j) :
     ∑ h, temperature W h = N := by
   unfold temperature
@@ -135,14 +138,14 @@ theorem sum_temperature {W : Matrix (Fin N) (Fin N) ℝ} (hpos : ∀ i, 0 < ∑ 
 
 /-- **Fixation probability under uniform initialization.** For a real `N × N` matrix `W` of edge
 weights and a mutant fitness `r`, `ρ(W, r, U) = (1 / N) ∑_v ρ_v`, where `ρ_v` is the limit as
-`n → ∞` of the `n`-step transition weight of the birth-death Moran process on `W`
-(`bdMatrix W r`) from the state with a single mutant at `v` to the state in which every vertex
-holds a mutant, or a default value when that limit does not exist. In each step of the process an
-individual is chosen with weight proportional to its fitness, `r` for a mutant and `1` for a
-resident, and its offspring replaces the individual at `j` with weight `w_ij / ∑_l w_il`, where `i`
-is the parent. For nonnegative weights with positive row sums, `r > 0` and `N ≥ 1`, `ρ_v` is the
-probability that a single mutant placed at `v` fixes, and `ρ(W, r, U)` is the fixation probability
-of a single mutant placed at a uniformly random vertex.
+`n → ∞` of the `n`-step transition weight of the birth-death Moran process on `W` (`bdMatrix W r`)
+from the state with a single mutant at `v` to the state in which every vertex holds a mutant, or an
+unspecified value when that limit does not exist. In each step of the process an individual is
+chosen with weight proportional to its fitness, `r` for a mutant and `1` for a resident, and its
+offspring replaces the individual at `j` with weight `w_ij / ∑_l w_il`, where `i` is the parent. For
+nonnegative weights with positive row sums, `r > 0` and `N ≥ 1`, `ρ_v` is the probability that a
+single mutant placed at `v` fixes, and `ρ(W, r, U)` is the fixation probability of a single mutant
+placed at a uniformly random vertex.
 
 Source: introduced here, for the fixation probability `ρ(G, r, U)` of A. Pavlogiannis, J. Tkadlec,
 K. Chatterjee and M. A. Nowak, "Construction of arbitrarily strong amplifiers of natural selection
@@ -156,11 +159,10 @@ noncomputable def uniformFixation (W : Matrix (Fin N) (Fin N) ℝ) (r : ℝ) : �
 edge weights and a mutant fitness `r`, `ρ(W, r, T) = ∑_h (t_h / N) ρ_h`, where `t_h` is the
 temperature of `h` (`temperature W h`) and `ρ_h` is the limit as `n → ∞` of the `n`-step transition
 weight of the birth-death Moran process on `W` (`bdMatrix W r`) from the state with a single mutant
-at `h` to the state in which every vertex holds a mutant, or a default value when that limit does
-not exist. For nonnegative weights with positive row sums, `r > 0` and `N ≥ 1`, the temperatures
-are nonnegative and sum to `N`, `ρ_h` is the probability that a single mutant placed at `h` fixes,
-and `ρ(W, r, T)` is the fixation probability of a single mutant placed at `h` with probability
-`t_h / N`.
+at `h` to the state in which every vertex holds a mutant, or an unspecified value when that limit
+does not exist. For nonnegative weights with positive row sums, `r > 0` and `N ≥ 1`, `ρ_h` is the
+probability that a single mutant placed at `h` fixes, and `ρ(W, r, T)` is the fixation probability
+of a single mutant placed at `h` with probability `t_h / N`.
 
 Source: introduced here, for the fixation probability `ρ(G, r, T)` of A. Pavlogiannis, J. Tkadlec,
 K. Chatterjee and M. A. Nowak, "Construction of arbitrarily strong amplifiers of natural selection
@@ -305,16 +307,27 @@ private theorem fixation_of_const {W : Matrix (Fin N) (Fin N) ℝ} {r ρ : ℝ} 
   · simp only [temperatureFixation, hρ, ht, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp
 
-/-- **The complete graph.** Let `K_N` be the complete graph on `N ≥ 2` vertices with unit weights
-and no self-loops (`completeWeights N`). For every `r > 0` with `r ≠ 1`, every vertex of `K_N` has
-temperature `1`, and a single mutant of fitness `r` fixes with probability
+/-- **Fixation on the complete graph.** Let `K_N` be the complete graph on `N ≥ 2` vertices with
+unit weights and no self-loops (`completeWeights N`). For every `r > 0` with `r ≠ 1`, every vertex
+of `K_N` has temperature `1`, and a single mutant of fitness `r` fixes with probability
 `(1 - 1/r) / (1 - 1/r^N)` (`moranFixation r N`) from every vertex, so
 `ρ(K_N, r, U) = ρ(K_N, r, T) = (1 - 1/r) / (1 - 1/r^N)`. For every fixed `r > 1` this value tends
 to `1 - 1/r` as `N → ∞`.
 
+Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak state
+`ρ(K_N, r, U) = ρ(K_N, r, T) = (1 - 1/r) / (1 - 1/r^N) → 1 - 1/r` for mutants of fitness `r > 1`
+(Methods, "Amplifiers", Eq. (2)), on a complete graph that their Fig. 1b draws with self-loops.
+Tkadlec, Pavlogiannis, Chatterjee and Nowak state the value `(1 - 1/r) / (1 - 1/r^N)` for `r > 1`
+for the complete graph `K_N` with all edges of unit weight (Introduction, and Results, "Amplifiers
+and strong amplifiers"). The range `0 < r < 1`, the value from each vertex and the temperatures are
+derived here.
+
 Source: A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily
 strong amplifiers of natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71
-(the version read: the copy in PubMed Central), Methods, "Amplifiers", Eq. (2). -/
+(the version read: the copy in PubMed Central), Fig. 1b and Methods, "Amplifiers", Eq. (2);
+J. Tkadlec, A. Pavlogiannis, K. Chatterjee and M. A. Nowak, "Fast and strong amplifiers of natural
+selection", Nat. Commun. 12 (2021) 4009 (the version read: the copy in PubMed Central),
+Introduction, and Results, "Amplifiers and strong amplifiers". -/
 theorem complete_fixation {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) :
     (∀ N : ℕ, 2 ≤ N → (∀ h, temperature (completeWeights N) h = 1) ∧
       (∀ v, fixationProbFrom (bdMatrix (completeWeights N) r) {v} = moranFixation r N) ∧
@@ -387,24 +400,23 @@ private theorem pow_apply_ge {A : Matrix (Fin N) (Fin N) ℝ} {c : ℝ} (hc : 0 
     calc c ^ (k + 1) * ((W ^ k) i l * W l j) = (c ^ k * (W ^ k) i l) * (c * W l j) := by ring
       _ ≤ (A ^ k) i l * A l j := mul_le_mul h1 h2 (mul_nonneg hc (hW l j)) (h3.trans h1)
 
-/-- **Strongly connected isothermal graphs.** Let `N ≥ 1` and let `W` be a real `N × N` matrix of
-edge weights with nonnegative entries and positive row sums, strongly connected (for all vertices
-`i` and `j`, some power has `(W^k)_ij > 0`: every vertex reaches every other along edges of
-positive weight) and isothermal (every vertex has temperature `t_h = 1`). Then for every `r > 0`
-with `r ≠ 1`, `ρ(W, r, U) = ρ(W, r, T) = (1 - 1/r) / (1 - 1/r^N)` (`moranFixation r N`), the value
-of the complete graph `K_N`; so `W` is neither a uniform nor a temperature amplifier.
+/-- **Strongly connected isothermal graphs are not amplifiers.** Let `N ≥ 1` and let `W` be a real
+`N × N` matrix of edge weights with nonnegative entries and positive row sums, strongly connected
+(for all vertices `i` and `j`, some power has `(W^k)_ij > 0`: every vertex reaches every other
+along edges of positive weight) and isothermal (every vertex has temperature `t_h = 1`). Then for
+every `r > 0` with `r ≠ 1`, `ρ(W, r, U) = ρ(W, r, T) = (1 - 1/r) / (1 - 1/r^N)`
+(`moranFixation r N`), so `W` is neither a uniform nor a temperature amplifier.
 
-Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak state that isothermal structures do
-not change the fixation probability compared to the well-mixed population (Fig. 1c), and use this
-under both initialization schemes for the isothermal grid (Results, "Simulation results"). The
-hypotheses of strong connectivity and positive row sums, and the reduction to the isothermal
-theorem of Lieberman, Hauert and Nowak for the row-normalized weights, are derived here.
+Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak state, citing Lieberman, Hauert and
+Nowak, that the fixation probability of a wide class of population structures is the same as for
+the well-mixed population (Introduction), that isothermal structures do not change it (Fig. 1c),
+and they use this under both initialization schemes for the isothermal grid (Results, "Simulation
+results"). The hypotheses of strong connectivity and positive row sums are added here.
 
 Source: A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily
 strong amplifiers of natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71
-(the version read: the copy in PubMed Central), Fig. 1c and Results, "Simulation results";
-E. Lieberman, C. Hauert and M. A. Nowak, "Evolutionary dynamics on graphs", Nature 433 (2005)
-312–316, p. 313. -/
+(the version read: the copy in PubMed Central), Introduction, Fig. 1c and Results, "Simulation
+results". -/
 theorem isothermal_fixation (hN : 0 < N) (hW : ∀ i j, 0 ≤ W i j) (hpos : ∀ i, 0 < ∑ j, W i j)
     (hirr : ∀ i j, ∃ k : ℕ, 0 < (W ^ k) i j) (hiso : ∀ h, temperature W h = 1) :
     (∀ r : ℝ, 0 < r → r ≠ 1 →
@@ -495,12 +507,14 @@ private theorem same_block_of_ne_zero {i j : Fin (2 * m)} (h : twoCliques m i j 
   · exact hij.2
   · exact absurd rfl h
 
-/-- **Connectivity is needed.** For `m ≥ 2`, let `G` be the graph on `N = 2m` vertices made of two
-disjoint copies of the complete graph `K_m`, with unit weights and no self-loops
+/-- **Two disjoint cliques: fixation probability zero.** For `m ≥ 2`, let `G` be the graph on
+`N = 2m` vertices made of two disjoint copies of the complete graph `K_m`, the first on the
+vertices `0, …, m - 1` and the second on the others, with unit weights and no self-loops
 (`twoCliques m`). Its weights are nonnegative with positive row sums and every vertex has
 temperature `1`, so `G` is isothermal, but it is not strongly connected: no power of its weight
-matrix has a positive entry from a vertex of one copy to a vertex of the other. For every `r > 0`,
-a single mutant placed at any vertex fixes with probability `0`, so `ρ(G, r, U) = ρ(G, r, T) = 0`.
+matrix has a positive entry from a vertex of the first copy to a vertex of the second. For every
+`r > 0`, a single mutant placed at any vertex fixes with probability `0`, so
+`ρ(G, r, U) = ρ(G, r, T) = 0`.
 
 Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak construct their amplifiers from
 connected graphs (Results, "Construction of strong amplifiers"), and Tkadlec, Pavlogiannis,
@@ -765,22 +779,6 @@ private theorem sum_adjMatrix {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (u : V) : ∑ l, G.adjMatrix ℝ u l = G.degree u := by
   simp [SimpleGraph.adjMatrix_apply, Finset.sum_boole, ← SimpleGraph.neighborFinset_eq_filter]
 
--- On a graph without isolated vertices, the birth-death Moran process of `BirthDeathMoran`, with
--- mutant fitness `r` and resident fitness `1`, is the process `bdMatrix` on the unit weights of
--- the edges. This mirrors a private lemma of `BdDbMoran`.
-private theorem transitionMatrix_eq_bdMatrix {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hdeg : ∀ v, G.degree v ≠ 0) (r : ℝ) :
-    BirthDeathMoran.transitionMatrix G (fun _ => r) (fun _ => 1) =
-      bdMatrix (G.adjMatrix ℝ) r := by
-  ext S T
-  simp only [BirthDeathMoran.transitionMatrix, bdMatrix, replacementMatrix, bdWeight,
-    Matrix.of_apply]
-  refine sum_congr rfl fun u _ => sum_congr rfl fun v _ => ?_
-  rw [sum_adjMatrix]
-  congr 2
-  simp only [BirthDeathMoran.dispersal, hdeg u, ite_false, SimpleGraph.adjMatrix_apply]
-  split_ifs <;> simp
-
 private theorem star_degree_ne_zero (n : ℕ) (v : Fin (n + 2)) :
     (SimpleGraph.starGraph (0 : Fin (n + 2))).degree v ≠ 0 := by
   by_cases hv : v = 0
@@ -796,7 +794,8 @@ theorem fixationProbFrom_starWeights (n : ℕ) (r : ℝ) (S : Finset (Fin (n + 2
     fixationProbFrom (bdMatrix (starWeights (n + 2)) r) S =
       BirthDeathMoran.fixationProbFrom (SimpleGraph.starGraph (0 : Fin (n + 2))) (fun _ => r)
         (fun _ => 1) S := by
-  rw [starWeights_eq, ← transitionMatrix_eq_bdMatrix _ (star_degree_ne_zero n) r]
+  rw [starWeights_eq,
+    ← BdDbMoran.birthDeath_transitionMatrix_eq_bdMatrix _ (star_degree_ne_zero n) r]
   rfl
 
 -- On the star, `ρ(S_N, r, U)` is the fixation probability of `BirthDeathMoran` on
@@ -971,7 +970,8 @@ private theorem temperatureFixation_star_le (M : ℕ) {r : ℝ} (hr : 1 < r) :
       _ ≤ 2 * (1 + x) ^ 2 / x * ((n + x) * (n * x + 1) * D) :=
           mul_le_mul_of_nonneg_left h1 (by positivity)
 
-/-- **The star.** For `N` vertices, let `S_N` be the star, whose centre is joined to each of the
+/-- **The star is a uniform amplifier but not a temperature amplifier.** For `N` vertices, let
+`S_N` be the star, whose centre is joined to each of the
 other `N - 1` vertices, the leaves, with unit weights and no self-loops (`starWeights N`).
 * For `N ≥ 3`, the centre has temperature `N - 1` and every leaf temperature `1 / (N - 1)`.
 * For `N ≥ 3`, `S_N` is a uniform amplifier: `ρ(S_N, r, U) > (1 - 1/r) / (1 - 1/r^N)` for every
@@ -984,8 +984,8 @@ other `N - 1` vertices, the leaves, with unit weights and no self-loops (`starWe
 Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak state that
 `ρ(S_N, r, U) → 1 - 1/r^2 > 1 - 1/r` as `N → ∞`, so that the stars are uniform amplifiers, and
 that they are not temperature amplifiers, since `ρ(S_N, r, T) → 0` (Methods, "Amplifiers"). The
-comparisons with the complete graph for every `N ≥ 3` and every `r > 1`, and the temperatures,
-are derived here, from the fixation probabilities of the star from a leaf and from the centre.
+comparisons with the complete graph for every `N ≥ 3` and every `r > 1`, the temperatures and the
+case `S_2 = K_2` are derived here.
 
 Source: A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily
 strong amplifiers of natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71
