@@ -1,4 +1,4 @@
-# Finite field Kakeya sets in dimension three have cubic size
+# The finite field Kakeya bound in dimension three, as a statement
 
 There is a real number $c > 0$
 such that for every finite field $F$ and every Kakeya set $E \subseteq F^3$, that is, a set such
@@ -7,9 +7,7 @@ $|E| \ge c\,|F|^3$.
 
 Dvir proved by the polynomial method that every Kakeya set $K \subseteq F^n$ over a finite field
 $F$ with $q$ elements has $|K| \ge C_n q^n$, with $C_n$ depending only on $n$ (Theorem 3, the
-Alon–Tao form of his Theorem 1). For $n = 3$ this answers Tao's question, which asks for
-$|E| \gtrsim |F|^{5/2 + \varepsilon}$ for some $\varepsilon > 0$, beyond Wolff's bound
-$|F|^{5/2}$, with $\varepsilon = 1/2$.
+Alon–Tao form of his Theorem 1).
 
 ## Sources
 

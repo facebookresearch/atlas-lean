@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/ModelTheory/PureSubgroupTheoryDecidableKourovka3Problem21Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f6d274c518b6ba5b832b00b4a6e980062e96ba7f94a9b4c4184dd1c2293def3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b3e8df86932396f7d1105dffa052b9265668cc5a7769bdd51e8173c8f807e9f9"}
+  ]
+}
