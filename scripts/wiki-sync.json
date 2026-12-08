@@ -194782,6 +194782,8 @@
 "WantedExt.Physics.refractive_snell_from_stationary": "e518279cf2a21ae0",
 "WantedExt.Physics.repvec": "9462c848b226f485",
 "WantedExt.Physics.robot_forward_dynamics_control_affine": "5e822fb5deb62090",
+"WantedExt.Physics.rolling_gravity_work": "4e6630cbfb7accbf",
+"WantedExt.Physics.rolling_without_slipping_inclined_plane": "a7852ec76ef5b9f7",
 "WantedExt.Physics.schwarzschild_criterion": "7d0ffebd44eed176",
 "WantedExt.Physics.secondPartial": "f8075ad4ef57e746",
 "WantedExt.Physics.sigmaSymbol": "94a19ffc135e0597",
