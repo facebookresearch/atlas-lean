@@ -14,7 +14,10 @@ For (1), take integral generators $r_1, \dots, r_k \in \mathbb{Z}^n$ of $C$ (by 
 
 ## Depends on
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
+- [Polyhedral cone](polyhedral-cone.md)
+- [Finitely generated cone](fg-cone.md)
+- [Pointed polyhedron](is-pointed.md)
+- [Rational polyhedron](is-rational-polyhedron.md)
 - [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
 
 ## Proof depends on

@@ -71,8 +71,9 @@ theorem hPolyhedron_empty {n : ℕ} (A : Matrix (Fin 0) (Fin n) ℝ)
   ext x
   simp [hPolyhedron]
 
-/-- **Rational polyhedron.** An H-polyhedron is rational when its constraint
-matrix and right-hand side have rational entries.
+/-- **Rational polyhedron.** The pair `(A, b)` defining the H-polyhedron `P(A, b)` is
+rational when the constraint matrix `A` and the right-hand side `b` have rational entries;
+this is a property of the pair, not of the set `P(A, b)`.
 
 Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
 §7.1; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
@@ -128,8 +129,8 @@ theorem fgCone_empty {n : ℕ} : fgCone (∅ : Finset (Fin n → ℝ)) = {0} := 
 
 /-- **Recession cone.** The recession (characteristic) cone of `P ⊆ ℝⁿ` is the
 set of directions `d` such that `x + t d ∈ P` for every `x ∈ P` and every
-`t ≥ 0`. The page defines it for nonempty convex `P`; here it is defined for
-any set and applied to nonempty H-polyhedra in `recession_cone_hPolyhedron`.
+`t ≥ 0`. It is defined for every set `P`; for `P = ∅` the condition is vacuous
+and the cone is all of `ℝⁿ`.
 
 Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
 §8.2; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
@@ -137,15 +138,16 @@ def recessionCone {n : ℕ} (P : Set (Fin n → ℝ)) : Set (Fin n → ℝ) :=
   {d | ∀ x ∈ P, ∀ t : ℝ, 0 ≤ t → x + t • d ∈ P}
 
 /-- **Lineality space.** The lineality space of `P ⊆ ℝⁿ` is
-`rec(P) ∩ (-rec(P))`.
+`rec(P) ∩ (-rec(P))`, where `rec(P)` is the recession cone of `P` and
+`-rec(P) = {-d : d ∈ rec(P)}`.
 
 Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
 §8.2; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
 def linealitySpace {n : ℕ} (P : Set (Fin n → ℝ)) : Set (Fin n → ℝ) :=
   recessionCone P ∩ -recessionCone P
 
-/-- **Pointed polyhedron.** A polyhedron is pointed when its lineality space
-is `{0}`.
+/-- **Pointed polyhedron.** A set `P ⊆ ℝⁿ`, such as a polyhedron, is pointed when
+its lineality space is `{0}`.
 
 Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
 §8.2; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
@@ -156,9 +158,6 @@ def IsPointed {n : ℕ} (P : Set (Fin n → ℝ)) : Prop :=
 `P = P(A, b)` be nonempty. Then its recession cone is `{d : A d ≤ 0}`, the
 polyhedral cone `polyhedralCone A`, independent of `b`; and its lineality
 space is `ker A = {d : A d = 0}`.
-
-The page states this for nonempty `P = P(A, b)`; convexity of H-polyhedra is
-not assumed since it follows from the definition.
 
 Sources: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986
 (paperback 1998), Ch. 7-8 (§7.1-7.2, §8.2),
