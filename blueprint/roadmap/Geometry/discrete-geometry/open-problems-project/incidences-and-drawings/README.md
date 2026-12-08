@@ -5,7 +5,7 @@
 - [TOPP 30: Does every thrackle on n vertices have at most n edges?](conways-question-on-thrackle-edge-counts.md)
 - [TOPP 30: A linear upper bound for thrackle edges](a-linear-upper-bound-for-thrackle-edges.md)
 - TOPP 34: [Subdividing pseudosegments for extension](subdividing-pseudosegments-for-extension.md)
-- TOPP 39: [Extremal unit and distinct distances](extremal-unit-and-distinct-distances.md)
+- TOPP 39: [Extremal unit and distinct distances](extremal-unit-and-distinct-distances/README.md)
 - TOPP 44: [Three-coloring great-circle arrangements](three-coloring-great-circle-arrangements.md)
 - TOPP 45: [Minimum size of a universal planar point set](minimum-size-of-a-universal-planar-point-set.md)
 - TOPP 46: [Two-bend drawings on the cubic lattice](two-bend-drawings-on-the-cubic-lattice.md)
