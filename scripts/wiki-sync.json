@@ -94945,6 +94945,8 @@
 "MathlibExt.Analysis.PDE.SemilinearFlow.isC0Semigroup_exp": "3acd7f2e00a95f3d",
 "MathlibExt.Analysis.PDE.SemilinearFlow.lipschitzOnWith_nemytskii": "2ce6133e16a47b0d",
 "MathlibExt.Analysis.PDE.SemilinearFlow.nemytskii": "75c7771a53666145",
+"MathlibExt.Analysis.PDE.WaveFiniteSpeedWanted.finite_speed_domain_of_dependence": "a8041b54356b5473",
+"MathlibExt.Analysis.PDE.WaveFiniteSpeedWanted.waveEnergy": "4c811846b2fe762f",
 "MathlibExt.Analysis.PDE.WeakSolutions.energy": "f6332d571d0be6bf",
 "MathlibExt.Analysis.PDE.WeakSolutions.existsUnique_weakSolution": "92af2e52d13b3adf",
 "MathlibExt.Analysis.PDE.WeakSolutions.gradientForm": "bbf642483b2a8cec",
