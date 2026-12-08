@@ -28,7 +28,7 @@ namespace MathlibExt.Combinatorics.StanleyStembridgeEPositivityAMR156Problem0022
 Source: R. P. Stanley, Positivity Problems and Conjectures in Algebraic Combinatorics (1999),
 Problem 21 (Stanley-Stembridge conjecture; Stanley and Stembridge, J. Combin. Theory Ser. A 62
 (1993), Conjecture 5.5). UnsolvedMath record UM-00801196 (`AMR-156-0022`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `X_G` is written in `n = |V|` variables: the sum of `∏_v x_{κ v}` over proper colourings `κ : V →
 Fin n`. Restricting a symmetric function of degree `n` to `n` variables is injective, the products

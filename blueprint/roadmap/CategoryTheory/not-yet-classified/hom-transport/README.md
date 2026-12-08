@@ -22,3 +22,4 @@
 - [From Transport map](from-transport-map.md)
 - [To Transport comp from Transport](to-transport-comp-from-transport.md)
 - [From Transport comp to Transport](from-transport-comp-to-transport.md)
+- [Comparison Functor](comparison-functor.md)
