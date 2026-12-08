@@ -1,4 +1,4 @@
-# A non-squarefree base-two pseudoprime beyond $10^{13}$ exists
+# Guy's question on non-squarefree base-two pseudoprimes beyond 10¹³, as a statement
 
 There is a natural number
 $n > 10^{13}$ that is a Fermat pseudoprime to base $2$ (a composite number $n > 1$ with

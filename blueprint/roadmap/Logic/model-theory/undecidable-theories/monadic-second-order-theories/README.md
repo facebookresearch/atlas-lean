@@ -2,6 +2,8 @@
 
 Monadic second-order theories of orders, trees and the natural numbers, alone or with extra quantifiers and cardinality relations, that are undecidable.
 
+- [Monadic second-order logic with one binary relation](monadic-second-order-logic-one-binary-relation.md)
+- [Monadic second-order consequence with one binary relation is undecidable](mso-consequence-one-binary-relation-is-undecidable.md)
 - [Cardinality relations on finite sets of naturals](cardinality-relations-on-finite-sets.md)
 - [Chain logic of the binary tree with MSO on tree levels is undecidable](chain-logic-of-the-binary-tree-with-mso-on.md)
 - [Finite satisfiability of MSO with a non-regular cardinality relation is undecidable](finite-satisfiability-of-mso-with-a-cardinality.md)

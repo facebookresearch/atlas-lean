@@ -18,11 +18,6 @@ $$\max_{\ell,\ell'}\mathrm{Var}\big[\hat\delta_{\mathrm{int}}^m(\ell,\ell')\big]
 
 The source's Theorem 1 prints "a constant $C>0$ such that, for any integer $n\ge4$ and real $f>0$"; this page restricts to $f\in(0,f_0]$ because no constant works for all $f>0$: when every branch is at least $f$, the gene trees agree with the species tree with probability tending to $1$ as $f\to\infty$, so the variance tends to $0$, and the proof's per-block estimate $\tfrac29(1-\Theta(f))$ is a small-$f$ estimate.
 
-## Depends on
-
-- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
-- [Rooted binary species tree with branch lengths](../../../coalescent-theory/multispecies-coalescent/species-tree.md)
-
 ## Expansion
 
 The extremal species tree is a caterpillar whose backbone alternates *short* branches of length $f$ and *long* branches. Short branches create local uncertainty in how many lineages coalesce onto the path between two leaves; long branches make essentially all lineages coalesce within each block, so the block contributions to the internode distance are nearly independent. The proof chains four estimates: by independence of genes, $\mathrm{Var}[\hat\delta_{\mathrm{int}}^m] = \frac1m \mathrm{Var}[d_g^{\mathcal T_1}]$; full coalescence in all blocks has probability at least $1-1/n$; on that event the gene-tree distance is a sum of about $(n-2)/2$ i.i.d. block contributions, giving $\mathrm{Var}[d_g^{\mathcal T_1}] \ge \frac{n-2}{2}\,\mathrm{Var}[X_1\mid \text{block coalesces}]\,\mathbb P[\text{all blocks coalesce}]$; and each block contributes
@@ -30,6 +25,11 @@ The extremal species tree is a caterpillar whose backbone alternates *short* bra
 $$\mathrm{Var}[X_1\mid \text{block coalesces}] = \tfrac13 e^{-f}\big(1-\tfrac13 e^{-f}\big) = \tfrac29\,(1-\Theta(f)).$$
 
 *Implications.* Making all variances negligible requires the number of genes $m$ to grow at least linearly in $n$ for methods that use all pairwise distances (such as NJst, based on Neighbor-Joining), whereas certain quartet-based methods (ASTRAL) have sample complexity logarithmic in $n$. Fast-converging methods that use only distances up to the tree depth, at most of order $\log n$ in graph distance, are not affected by the $n/m$ bound. The theorem bounds the variance only; correlations between internode distances computed from the same gene trees may produce cancellations, so it does not by itself give a sample-complexity lower bound.
+
+Statement prerequisites:
+
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [Rooted binary species tree with branch lengths](../../../coalescent-theory/multispecies-coalescent/species-tree.md)
 
 ## Sources
 
