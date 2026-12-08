@@ -1,6 +1,7 @@
 # Contact process
 
-- [The contact process on homogeneous trees has at least two phase transitions](pemantle-the-contact-process-on-homogeneous-trees-has-two-phase-transi.md)
+- [Contact process on a homogeneous tree](contact-process-on-a-homogeneous-tree.md)
+- [Separation of global and local survival on homogeneous trees](separation-of-global-and-local-survival-on-homogeneous-trees.md)
 - [The critical contact process dies out](bezuidenhout-grimmett-the-critical-contact-process-dies-out.md)
 - [Self-duality of the contact process](contact-process-self-duality.md)
 - [Upper invariant measure and nontrivial critical rate of the contact process](contact-process-upper-invariant-measure-and-critical-rate.md)
