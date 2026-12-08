@@ -68,8 +68,10 @@ structure InfiniteRun (w : ℕ → α) where
 noncomputable def prefixMean (c : ℕ → ℚ) (n : ℕ) : ℝ :=
   (∑ i ∈ Finset.range (n + 1), (c i : ℝ)) / (n + 1)
 
-/-- The limsup of the nonempty prefix means of an infinite run's weights. The finite
-transition set bounds the weights, hence also the means. -/
+/-- The upper limit $\limsup_{n \to \infty} \mathrm{prefixMean}(c)(n)$ of the nonempty prefix means
+of an infinite run's weights, taken in `ℝ`: when that upper limit is infinite ($+\infty$ or
+$-\infty$), the real `limsup` is the junk value $0$. The finite transition set bounds the weights,
+hence also the means. -/
 noncomputable def upperMean (c : ℕ → ℚ) : ℝ := limsup (prefixMean c) atTop
 
 /-- Upper limiting average of a run; only enabled transitions contribute. -/
@@ -80,7 +82,8 @@ noncomputable def runMean {w : ℕ → α} (r : A.InfiniteRun w) : ℝ :=
 noncomputable def sumValue (w : List α) : EReal :=
   ⨅ r : A.FiniteRun w, ((A.pathSum r.path : ℝ) : EReal)
 
-/-- Infimum over all runs on this infinite word, before any averaging over words. -/
+/-- Infimum of the run means `runMean` over all runs on this infinite word, before any averaging
+over words; it is $\top$ when the word has no run. -/
 noncomputable def limAvgValue (w : ℕ → α) : EReal :=
   ⨅ r : A.InfiniteRun w, (A.runMean r : EReal)
 
@@ -162,7 +165,9 @@ theorem exists_weight_bounds : ∃ lo hi : ℚ,
   exact ⟨lo, hi, fun s a t h =>
     ⟨hlo ⟨⟨(s, a, t), h⟩, rfl⟩, hhi ⟨⟨(s, a, t), h⟩, rfl⟩⟩⟩
 
-/-- Integer weights are a restriction on enabled edges, not on rounded run values. -/
+/-- Every enabled transition has an integer weight: $\mathrm{weight}(s, a, t) \in \mathbb Z$
+whenever $t \in \mathrm{step}(s, a)$. Integer weights are a restriction on enabled edges, not on
+rounded run values. -/
 def HasIntegerWeights : Prop :=
   ∀ s a t (h : t ∈ A.step s a), ∃ z : ℤ, A.weight s a t h = z
 
