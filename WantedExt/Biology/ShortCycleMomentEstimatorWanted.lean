@@ -14,10 +14,10 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 
 namespace WantedExt.Biology.ShortCycleMomentEstimatorWanted
 
-/-- **Short-cycle moment estimator of the 3-break rate.** The observations are the number `b`
-of broken regions and the counts `c₂`, `c₃` of alternating 2- and 3-cycles in the breakpoint graph
-of two circular genomes. Here `b = ∑ ℓ ≥ 2, ℓ c_ℓ`; trivial 1-cycles, and hence the total number
-of fragile regions, are unobserved. Breakpoints are chosen uniformly in a model with 2-breaks
+/-- **Exact surrogate system of the short-cycle moment estimator.** The observations are the number
+`b` of broken regions and the counts `c₂`, `c₃` of alternating 2- and 3-cycles in the breakpoint
+graph of two circular genomes. Here `b = ∑ ℓ ≥ 2, ℓ c_ℓ`; trivial 1-cycles, and hence the total
+number of fragile regions, are unobserved. Breakpoints are chosen uniformly in a model with 2-breaks
 and 3-breaks.
 
 The source gives leading-order approximations `n - b ≈ n exp(-γ)`,
@@ -27,12 +27,13 @@ one edge. These approximations neglect splitting of longer cycles, whose probabi
 order `b / n²` when `b = O(n)`. The exact equalities below describe the estimator's surrogate
 moment model; they do not assert exact finite-population stochastic moments or an error bound.
 
-For a positive candidate `γ`, reconstruct the real-valued estimates `n`, `k₂`, `k₃` and `p`
-from `b`, `c₂`, `c₃`. The eliminated scalar equation holds exactly when all three surrogate
-moments hold, together with the defining relation for `γ`. Both reconstruction denominators
-are positive. The reconstructed rate belongs to `[0, 1]` exactly when the reconstructed
-3-break count is nonnegative. A numerical procedure must select a positive root; existence
-and uniqueness for arbitrary observations are not asserted.
+For `b > 0` and a positive candidate `γ`, the real-valued estimates are `n = b / (1 - exp(-γ))`,
+`k₂ = c₂ exp(2γ)`, `k₃ = (n γ - 2 k₂) / 3` and `p = k₃ / (k₂ + k₃)`. The eliminated scalar equation
+`γ exp(-3γ) = (1 - exp(-γ)) / b · (2 c₂ exp(-γ) + 3 c₃ - 6 c₂² exp(γ) (1 - exp(-γ)) / b)` holds
+exactly when all three surrogate moments hold, together with the defining relation for `γ`. Both
+reconstruction denominators are positive. The reconstructed rate belongs to `[0, 1]` exactly when
+the reconstructed 3-break count is nonnegative. A numerical procedure must select a positive root;
+existence and uniqueness for arbitrary observations are not asserted.
 
 The target rate is `k₃ / (k₂ + k₃)`, and `k₂ + k₃` estimates the actual rearrangement count.
 The method uses only `b`, `c₂`, `c₃` and makes no parsimony assumption. Simulation accuracy and
