@@ -7,10 +7,6 @@ $$
 \widehat R=\frac{aN_{01}+bN_{10}}{n}.
 $$
 
-## Why the weights go on these cells
-
-Partition the sample by the pair $(y_k,h(x_k))$. Only the two off-diagonal cells contribute to either sum. Each of their records contributes one error. The cost table indexes decision first, so each false positive counted in $N_{01}$ costs $C_{10}=a$, while each false negative counted in $N_{10}$ costs $C_{01}=b$. No independence assumption is needed for these counting identities. Testing a rule on fresh observations is what makes the counts useful for estimating its future performance.
-
 ## Expansion
 
 Statement prerequisites:
