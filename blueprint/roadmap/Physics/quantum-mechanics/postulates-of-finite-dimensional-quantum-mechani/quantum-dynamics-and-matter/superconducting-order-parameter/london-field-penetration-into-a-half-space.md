@@ -14,15 +14,9 @@ $$
 b(x)=B_0\,e^{-x/\lambda},\qquad J=\Big(0,\ \frac{B_0}{\mu_0\lambda}e^{-x/\lambda},\ 0\Big)\ \ (x>0).
 $$
 
-The second equation is the London equation, here a hypothesis of the model, not a consequence of Maxwell's equations. Feynman obtains it from the current of the macroscopic wave function with uniform density $n$ and phase constant in a suitable gauge, which gives $J=-\frac{nq^2}mA$; Ampère's law without displacement current is the first equation. The theorem is the resulting expulsion of the field from the bulk (the Meissner effect) for this geometry: the field and the screening current live in a surface layer of thickness of order $\lambda$. Without boundedness the conclusion fails, since $e^{x/\lambda}$ also solves the equations.
+## Remarks
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. III, §21–6, Eqs. (21.23)–(21.24) and the text following: “If I use Eq. (21.21) for $\mathbf J$, I have $\nabla^2\mathbf A=\lambda^2\mathbf A$, (21.23) where $\lambda^2$ is just a new constant; $\lambda^2=\rho\,\frac{q}{\epsilon_0 mc^2}$. (21.24) We can now try to solve this equation for $\mathbf A$ and see what happens in detail. For example, in one dimension Eq. (21.23) has exponential solutions of the form $e^{-\lambda x}$ and $e^{+\lambda x}$. These solutions mean that the vector potential must *decrease* exponentially as you go from the surface into the material. (It can’t increase because there would be a blow up.) If the piece of metal is very large compared to $1/\lambda$, the field only penetrates to a thin layer at the surface—a layer about $1/\lambda$ in thickness. The entire remainder of the interior is free of field, as sketched in Fig. 21–3. This is the explanation of the Meissner effect.”
 
 ## Expansion
 

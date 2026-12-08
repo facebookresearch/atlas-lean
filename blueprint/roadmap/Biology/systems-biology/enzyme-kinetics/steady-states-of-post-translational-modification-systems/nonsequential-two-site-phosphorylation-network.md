@@ -13,14 +13,12 @@ ATP, ADP and inorganic phosphate are held at constant levels by a process that i
 
 The source's main result, a planarity invariant of the steady-state phosphoform concentrations, is not stated here.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
