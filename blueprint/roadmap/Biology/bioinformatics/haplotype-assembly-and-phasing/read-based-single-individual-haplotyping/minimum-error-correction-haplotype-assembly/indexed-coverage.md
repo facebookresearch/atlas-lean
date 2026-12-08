@@ -1,3 +1,4 @@
 # Indexed Coverage
 
-Indexed input lists contain every spanning row once, in increasing row order.
+The lists `rows j` index the coverage of `M`: for every site `j`, `rows j` is strictly
+increasing in row order and contains exactly the rows covering `j`.

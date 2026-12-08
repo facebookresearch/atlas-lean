@@ -23,10 +23,12 @@ The statement records the exact coverage recurrence and a uniform RAM complexity
 
 namespace WantedExt.Biology.CoverageMECWanted
 
-/-- Binary observations and gaps, with rows first and sites second. -/
+/-- A fragment matrix with `m` rows (fragments) and `n` sites: the entry of row `r` at site `j` is
+`some b` for an observed allele `b` and `none` for a gap. -/
 abbrev FragmentMatrix (m n : ℕ) := Fin m → Fin n → Option Bool
 
-/-- Coverage is the whole span between observed endpoints, including internal gaps. -/
+/-- The rows covering site `j`: the rows `r` with observed entries at some sites `a ≤ j ≤ b`. A row
+thus covers every site from its first to its last observed site, internal gaps included. -/
 def coveringRows {m n : ℕ} (M : FragmentMatrix m n) (j : Fin n) : Finset (Fin m) :=
   Finset.univ.filter fun r => ∃ a b : Fin n,
     a ≤ j ∧ j ≤ b ∧ (M r a).isSome ∧ (M r b).isSome
@@ -58,25 +60,33 @@ def columnCost {m n : ℕ} (M : FragmentMatrix m n) (i : Fin n)
     (P : Finset (Fin m)) : ℕ :=
   minority M i P + minority M i (coveringRows M i \ P)
 
-/-- The mathematical optimum of the prefix, with the first group at its last site fixed. -/
+/-- For a site `i` and a set `P` of rows, the least cost on the sites `j ≤ i` over all row
+groupings `g` and haplotypes `h₀, h₁` such that the rows covering `i` with `g r = true` are
+exactly `P`; the cost counts the observed entries that differ from the haplotype of their
+row's group (`h₁` for `g r = true`, `h₀` otherwise). It is `0` when no grouping qualifies. -/
 noncomputable def mecPrefix {m n : ℕ} (M : FragmentMatrix m n) (i : Fin n)
     (P : Finset (Fin m)) : ℕ :=
   sInf {c | ∃ g h₀ h₁, restriction g (coveringRows M i) = P ∧
     prefixCost M i g h₀ h₁ = c}
 
-/-- The minimum over predecessor states with the prescribed intersection restriction. -/
+/-- For sites `i, j` and a set `Q` of rows, the least `mecPrefix M i P` over the sets `P` of rows
+covering `i` whose intersection with the rows covering `j` is `Q`; it is `0` when there is
+no such `P`. -/
 noncomputable def marginal {m n : ℕ} (M : FragmentMatrix m n) (i j : Fin n)
     (Q : Finset (Fin m)) : ℕ :=
   sInf {c | ∃ P : Finset (Fin m), P ⊆ coveringRows M i ∧
     P ∩ coveringRows M j = Q ∧ mecPrefix M i P = c}
 
-/-- Indexed input lists contain every spanning row once, in increasing row order. -/
+/-- The lists `rows j` index the coverage of `M`: for every site `j`, `rows j` is strictly
+increasing in row order and contains exactly the rows covering `j`. -/
 def IndexedCoverage {m n : ℕ} (M : FragmentMatrix m n)
     (rows : Fin n → List (Fin m)) : Prop :=
   ∀ j, (rows j).Pairwise (· < ·) ∧
     ∀ r, r ∈ rows j ↔ r ∈ coveringRows M j
 
-/-- Read-only input fields; row and allele queries use (site, slot) indices. -/
+/-- The read-only input fields of the RAM: the number of rows, the number of sites, the number of
+rows covering a site (`depth`), and the row and its allele at a given slot of a site's coverage
+list (`row`, `allele`). -/
 inductive InputField
   | rowCount | siteCount | depth | row | allele
 
@@ -98,7 +108,8 @@ def inputValue {m n : ℕ} (M : FragmentMatrix m n) (rows : Fin n → List (Fin 
         | some true => 2
     else 0
 
-/-- Word-RAM arithmetic; results are reduced to the word range by `step`. -/
+/-- The RAM's arithmetic operations on natural numbers: addition, truncated subtraction,
+multiplication, division, remainder, and the comparison `a ≤ b` with value `1` or `0`. -/
 inductive Arithmetic
   | add | sub | mul | div | mod | lessEqual
 
@@ -111,7 +122,10 @@ def Arithmetic.eval (op : Arithmetic) (a b : ℕ) : ℕ :=
   | .mod => a % b
   | .lessEqual => if a ≤ b then 1 else 0
 
-/-- All operands other than literal constants and jump targets name registers. -/
+/-- A RAM instruction: write a literal to a register; apply an arithmetic operation to two
+registers; load from, or store to, the memory address held in a register; read an input field
+at the site and slot held in two registers; jump to one of two targets according to whether a
+register is zero; or halt. -/
 inductive Instruction
   | literal (dst value : ℕ)
   | arithmetic (dst : ℕ) (op : Arithmetic) (a b : ℕ)
@@ -127,7 +141,8 @@ structure Configuration where
   memory : ℕ → ℕ
   halted : Bool
 
-/-- The word width includes coverage, input-address bits, and a uniform constant. -/
+/-- The word width `t + ⌊log₂ (m + 1)⌋ + ⌊log₂ (n + 1)⌋ + C` for `m` rows, `n` sites, coverage `t`
+and a constant `C`. -/
 def wordBits (m n t C : ℕ) : ℕ := t + Nat.log2 (m + 1) + Nat.log2 (n + 1) + C
 
 def initial : Configuration := ⟨0, fun _ => 0, fun _ => 0, false⟩
@@ -135,7 +150,10 @@ def initial : Configuration := ⟨0, fun _ => 0, fun _ => 0, false⟩
 def writeWord (mem : ℕ → ℕ) (address value : ℕ) : ℕ → ℕ :=
   fun a => if a = address then value else mem a
 
-/-- One step executes one instruction, including random-access input and table operations. -/
+/-- One RAM step: a halted configuration is unchanged, and a missing instruction or `halt` halts.
+Otherwise the instruction at the program counter is executed, every value written to a register
+or to memory is reduced modulo `wordRange`, and the program counter advances by one, or is set
+to the chosen target by a jump. -/
 def step (wordRange : ℕ) (program : List Instruction) (readInput : InputField → ℕ → ℕ → ℕ)
     (s : Configuration) : Configuration :=
   if s.halted then s else
@@ -169,8 +187,8 @@ def run (wordRange : ℕ) (program : List Instruction) (readInput : InputField �
     (steps : ℕ) : Configuration :=
   (step wordRange program readInput)^[steps] initial
 
-/-- Output memory: optimum at zero, then row groups, then the two haplotypes. Empty rows
-may retain their default group without a write. -/
+/-- The output group of row `r`: `true` exactly when the memory word at address `1 + r` is
+nonzero. -/
 def outputGroup (m : ℕ) (s : Configuration) : Fin m → Bool :=
   fun r => s.memory (1 + r.val) != 0
 

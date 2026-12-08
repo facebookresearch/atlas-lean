@@ -1,4 +1,4 @@
 # Output Group
 
-Output memory: optimum at zero, then row groups, then the two haplotypes. Empty rows
-may retain their default group without a write.
+The output group of row `r`: `true` exactly when the memory word at address `1 + r` is
+nonzero.
