@@ -19484,6 +19484,7 @@
   "MathlibExt/GroupTheory/HyperbolicGroupIsDeltaHyperbolicOfIsHyperbolic": {"to": "GroupTheory/geometric-group-theory", "title": "Hyperbolic groups"},
   "MathlibExt/GroupTheory/IndecomposableGroup": {"to": "GroupTheory/finite-simple-groups", "title": "Composition series and the Holder program"},
   "MathlibExt/GroupTheory/InducedClassFunction": {"to": "GroupTheory/characters-of-finite-groups", "title": "Induced characters and Frobenius–Schur indicators"},
+  "MathlibExt/GroupTheory/InducedClassFunctionSpec": {"to": "GroupTheory/characters-of-finite-groups", "title": "Induced characters and Frobenius–Schur indicators"},
   "MathlibExt/GroupTheory/InnerAutomorphismQuotient": {"to": "GroupTheory/automorphisms", "title": "Inner automorphisms and characteristic subgroups"},
   "MathlibExt/GroupTheory/InnerAutomorphisms": {"to": "GroupTheory/automorphisms", "title": "Inner automorphisms and characteristic subgroups"},
   "MathlibExt/GroupTheory/IntProdPrimeIndexSubgroups": {"to": "GroupTheory/abelian-groups", "title": "Cyclic sublattices of abelian groups"},
