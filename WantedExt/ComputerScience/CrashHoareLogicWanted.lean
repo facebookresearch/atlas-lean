@@ -74,27 +74,28 @@ structure Logic (size : ℕ) (Value : Type*) where
           ∃ atCrash postCrash : Disk size Value,
             e.outcome = .crashed atCrash postCrash ∧ atCrash ∈ C
   recovery : Set (Disk size Value) → Command size Value → Command size Value →
-    Set (Disk size Value) → Prop
+    (Bool → Set (Disk size Value)) → Prop
   recovery_iff : ∀ (P : Set (Disk size Value)) (c r : Command size Value)
-    (Q : Set (Disk size Value)),
+    (Q : Bool → Set (Disk size Value)),
     recovery P c r Q ↔
       ∀ e ∈ c.executions, e.start ∈ P →
-        (∃ d' : Disk size Value, e.outcome = .terminated d' ∧ d' ∈ Q) ∨
+        (∃ d' : Disk size Value, e.outcome = .terminated d' ∧ d' ∈ Q false) ∨
           ∃ atCrash postCrash : Disk size Value,
             e.outcome = .crashed atCrash postCrash ∧
-              ∀ d' : Disk size Value, Restarts r postCrash d' → d' ∈ Q
+              ∀ d' : Disk size Value, Restarts r postCrash d' → d' ∈ Q true
 
 /-- **Crash Hoare logic over the asynchronous disk model.** The wanted data is the logic
 `Logic size Value`: validity of crash triples `{P} c {Q} {C}` (`Logic.triple`, pinned by
-`Logic.triple_iff`: every execution of `c` from `P` either terminates in `Q` or crashes
-in a disk in `C` at the crash point, while each post-crash disk follows the model's crash
-relation (`Command.crashLaw`)) and validity of recovery specifications (`Logic.recovery`,
-pinned by `Logic.recovery_iff`: `c` runs until it terminates or first crashes, then after
-a crash the machine reboots and runs `r`, and only `r` may crash and restart, any number
-of times, until it terminates, per `Restarts`; `c` is never rerun). States are disks of
-the reused `Cslib.Hoare.AsyncDisk.model`, and every crash outcome follows that model's
-crash relation (`Command.crashLaw`). Recovery validity is partial: it constrains the
-executions in which `r` eventually terminates.
+`Logic.triple_iff`: every execution of `c` from `P` either terminates in `Q` or crashes in a disk in
+`C` at the crash point, while each post-crash disk follows the model's crash relation
+(`Command.crashLaw`)) and validity of recovery specifications `{P} c ≫ r {Q}` (`Logic.recovery`,
+pinned by `Logic.recovery_iff`: every execution of `c` from `P` either terminates in a disk in
+`Q false`, or crashes, and then every run of `r` from the post-crash disk that terminates, after
+crashing and restarting any number of times per `Restarts`, ends in a disk in `Q true`; the flag
+says whether the run completed or recovered, the source's `ret`; `c` is never rerun). States are
+disks of the reused `Cslib.Hoare.AsyncDisk.model`, and every crash outcome follows that model's
+crash relation (`Command.crashLaw`). Recovery validity is partial: it constrains the executions in
+which `r` eventually terminates.
 
 Source: H. Chen, D. Ziegler, T. Chajed, A. Chlipala, M. F. Kaashoek and N. Zeldovich,
 "Using Crash Hoare logic for certifying the FSCQ file system", SOSP 2015, Section 3. -/
