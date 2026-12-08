@@ -1,12 +1,11 @@
-# Arbitrarily large $p$-groups all of whose maximal subgroups are special
+# Kourovka Problem 16.13 in its strong form, as a statement
 
 For every prime $p$
 and every natural number $n$ there is a finite $p$-group $G$ of order greater than $n$ such that
 every maximal subgroup $H$ of $G$ is special, that is, its center $Z(H)$, its commutator subgroup
-$[H, H]$ and its Frattini subgroup $\Phi(H)$ coincide. This answers Kourovka Problem 16.13
-positively.
+$[H, H]$ and its Frattini subgroup $\Phi(H)$ coincide.
 
-The Kourovka Archive records this answer, citing Cossey (2014); for $p = 2$ a Sylow $2$-subgroup of
+The Kourovka Archive records this, citing Cossey (2014); for $p = 2$ a Sylow $2$-subgroup of
 $L_3(4)$ is another example (Zenkov).
 
 ## Sources

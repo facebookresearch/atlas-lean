@@ -25,10 +25,6 @@ penalized objectives; no identification with a posterior probability density is 
 The supplied matrix $H$ is part of the definition. The source's separately printed Fourier-basis indexing and
 Tikhonov closed-form expression are not adopted.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - A. B. Allegra, A. A. Gharibans, G. E. Schamberg, D. C. Kunkel, T. P. Coleman, "Bayesian inverse methods for spatiotemporal characterization of gastric electrical activity from cutaneous multi-electrode recordings", *PLOS ONE* 14(10) (2019), e0220315, published version, Methods ("Forward model", "Basis functions", "MAP estimation for source localization" and the four penalty subsections), Eqs. (3)–(22), <https://doi.org/10.1371/journal.pone.0220315>.
