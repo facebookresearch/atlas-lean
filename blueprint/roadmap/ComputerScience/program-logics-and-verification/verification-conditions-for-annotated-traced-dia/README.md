@@ -11,3 +11,8 @@
 The verification conditions of an IMP program compile into annotations of its traced diagram.
 
 - [Compiling IMP verification conditions into diagram annotations](compiling-imp-verification-conditions-into-diagr/README.md)
+- [Compiled wp iff](compiled-wp-iff.md)
+- [Compiled tvalid iff](compiled-tvalid-iff.md)
+- [Compiled tderivable iff](compiled-tderivable-iff.md)
+- [Compiled while iff lfp](compiled-while-iff-lfp.md)
+- [Annotated total](annotated-total.md)
