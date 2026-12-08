@@ -20,7 +20,7 @@ and belongs to $I^{1/2 - m}(X \times X \setminus \Delta, (C^\sigma)')$ off the d
 
 2. **Uniqueness modulo smoothing.** If $\tilde{E}$ is any left or right parametrix of $P$ whose twisted wavefront relation satisfies $\mathrm{WF}'(K_{\tilde{E}}) \subseteq \Delta \cup C^\sigma$ on $T^*X \setminus 0$, then $\tilde{E} - E_\sigma \in \Psi^{-\infty}(X)$.
 
-For the wave operator $\Box_g$ on a globally hyperbolic Lorentzian manifold of dimension $\dim M \ge 3$ (where $\operatorname{Char}(\Box_g)$ has two connected light-cone components, future and past), the four orientation choices yield the retarded, advanced, Feynman, and anti-Feynman parametrices.
+For the Klein–Gordon operator $\Box + m^2$ in $\mathbb{R}^n$ with $n \ge 3$, Duistermaat and Hörmander (Section 6.6) note that orienting both components of $\operatorname{Char}(P)$ alike gives the Feynman propagator or its complex conjugate, and orienting them oppositely gives the advanced or retarded fundamental solution.
 
 ## Depends on
 
