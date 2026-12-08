@@ -18,13 +18,27 @@ namespace Cslib.MachineLearning.LatentVariable
 
 open MeasureTheory ProbabilityTheory Matrix SharedGaussianScores
 
-/-- Iterate the sparse EM update; a failed update propagates as `none`. -/
+/-- **Fixed number of sparse EM updates for the iCluster model.** For a stacked data matrix
+`X` with `n` columns, a lasso threshold `λ ≥ 0` and initial parameters (a platform for each
+feature row, loadings `W` and noise variances `ψᵢ > 0`), round `0` returns the initial
+parameters and round `r + 1` applies one sparse EM update to the parameters after round `r`.
+One update forms the posterior mean `M = AX` of the scores, with `A = Wᵀ(WWᵀ + diag(ψ))⁻¹`,
+and the expected scatter `S = n(I − AW) + MMᵀ`; it takes the diagonal entries of
+`(XXᵀ − WMXᵀ)/n` as the new variances, replaces each entry `b` of `XMᵀS⁻¹` by
+`sign(b) max(|b| − λ, 0)` and rescales each resulting column to unit Euclidean norm. An update
+is undefined for empty data, a singular `S`, a nonpositive new variance or a zero thresholded
+column, and every later round is then undefined too. The source iterates until convergence;
+here the number of rounds is an argument, and neither convergence nor maximization of the EM
+objective is asserted.
+
+Source: R. Shen, A. B. Olshen and M. Ladanyi, Bioinformatics 25 (2009), §2.4,
+<https://doi.org/10.1093/bioinformatics/btp543>. -/
 def iClusterFit {T d q n : ℕ} (lam : NNReal) (X : Matrix (Fin d) (Fin n) ℝ)
     (initial : Model T d q) : ℕ → Option (Model T d q)
   | 0 => some initial
   | r + 1 => (iClusterFit lam X initial r).bind (fun current => current.sparseStep lam X)
 
-/-- The iCluster joint latent-variable model, fitted scores and k-means clustering.
+/-- **Fitted iCluster model, its posterior scores and a k-means run on the scores.**
 There are `n` matched tumour columns, `T` platforms, `d` stacked feature rows and `K - 1`
 shared latent coordinates, with `K > 0`. Platform rows are fibers of `view`, allowing
 unequal feature counts. Centered data use no intercept; Gaussian samples need not have
@@ -45,13 +59,15 @@ initial model. The threshold-and-normalize update is not asserted to be an exact
 K-means starts from the supplied labels and centers; labels may be empty and no global
 optimality or convergence claim is imposed.
 
-Sources: R. Shen, A. B. Olshen and M. Ladanyi, "Integrative clustering of multiple genomic
+Source: R. Shen, A. B. Olshen and M. Ladanyi, "Integrative clustering of multiple genomic
 data types using a joint latent variable model with application to breast and lung cancer
 subtype analysis", Bioinformatics 25 (2009), 2906–2912, §§2.2–2.4,
-<https://doi.org/10.1093/bioinformatics/btp543>; K. A. Hoadley, C. Yau, T. Hinoue et al.,
-"Cell-of-origin patterns dominate the molecular classification of 10,000 tumors from 33
-types of cancer", Cell 173 (2018), 291–304, STAR Methods "Integrative clustering with
-iCluster", <https://doi.org/10.1016/j.cell.2018.03.022>. -/
+<https://doi.org/10.1093/bioinformatics/btp543>.
+
+Source: K. A. Hoadley, C. Yau, T. Hinoue et al., "Cell-of-origin patterns dominate the
+molecular classification of 10,000 tumors from 33 types of cancer", Cell 173 (2018),
+291–304, STAR Methods "Integrative clustering with iCluster",
+<https://doi.org/10.1016/j.cell.2018.03.022>. -/
 def_wanted iClusterJointLatentVariableModel {T d n K : ℕ} (hK : 0 < K)
     (lam : NNReal) (X : Matrix (Fin d) (Fin n) ℝ)
     (initial : Model T d (K - 1)) (rounds : ℕ)
