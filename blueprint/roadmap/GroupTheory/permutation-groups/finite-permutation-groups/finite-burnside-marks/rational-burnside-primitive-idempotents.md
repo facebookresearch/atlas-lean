@@ -28,7 +28,6 @@ claimed characteristic marks and hence the formula.
 ## Depends on
 
 - [The mark homomorphism of finite group actions](finite-set-mark-homomorphism.md)
-- [Möbius inversion of Burnside orbit coefficients](burnside-orbit-coefficients-by-mobius-inversion.md)
 
 ## Proof depends on
 

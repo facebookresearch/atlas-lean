@@ -16,5 +16,3 @@ model or representation universe is needed.
 - [Additive induction on Burnside marks](induction-on-burnside-marks.md)
 - [Möbius inversion of Burnside orbit coefficients](burnside-orbit-coefficients-by-mobius-inversion.md)
 - [Rational primitive idempotents of a Burnside ring](rational-burnside-primitive-idempotents.md)
-- [Restriction of rational Burnside idempotents](restriction-of-rational-burnside-idempotents.md)
-- [Induction of rational Burnside idempotents](induction-of-rational-burnside-idempotents.md)
