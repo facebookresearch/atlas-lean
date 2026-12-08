@@ -1,6 +1,7 @@
 # ElGamal Variants and Their Properties
 
 - [Multiplicative homomorphism of ElGamal](elgamal-homomorphism.md)
+- [One Way Recovery Game](one-way-recovery-game.md)
 - [One-way and unpredictable public-key encryption](one-way-and-unpredictable-pke.md)
 - [Secure key derivation function for a group](secure-key-derivation-function.md)
 - [Multiplicative ElGamal is semantically secure if and only if DDH holds](elgamal-semantic-security-iff-ddh.md)
