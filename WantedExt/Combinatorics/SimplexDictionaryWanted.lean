@@ -28,21 +28,24 @@ public def IsFeasibleBasis {m : ℕ} (bbar : Fin m → ℝ) : Prop :=
 public def IsNondegenerateBasis {m : ℕ} (bbar : Fin m → ℝ) : Prop :=
   ∀ i : Fin m, 0 < bbar i
 
-/-- A leaving index has a positive pivot coordinate and attains the minimum ratio among
-the positive pivot coordinates. -/
+/-- For basic coordinates $\bar b$ and pivot column $d$, row $i$ is a leaving index if and only if
+$d_i>0$ and $\bar b_i/d_i\leq\bar b_k/d_k$ for every row $k$ with $d_k>0$. Ties are allowed. -/
 public def IsLeavingIndex {m : ℕ} (bbar d : Fin m → ℝ) (i : Fin m) : Prop :=
   0 < d i ∧ ∀ k : Fin m, 0 < d k → bbar i / d i ≤ bbar k / d k
 
-/-- **Simplex dictionary, reduced costs, and pivot step.** The dictionary of a basis for
-the standard-form program maximizing `c ⬝ᵥ x` subject to `A *ᵥ x = b` and `0 ≤ x` consists
-of the basic coordinates, the basic solution, and the reduced costs, with the defining
-conditions below. These are the three components of `data`, respectively.
+/-- **Simplex dictionary, reduced costs, and pivot step.** The dictionary of a basis for the
+standard-form program maximizing `c ⬝ᵥ x` subject to `A *ᵥ x = b` and `0 ≤ x` consists of the basic
+coordinates, the basic solution, and the reduced costs, returned in that order. Write $M=A_B$ and
+let $N$ be the nonbasic indices. The components are $\bar b=M^{-1}b$, the basic solution $x^B$ with
+$x^B_B=\bar b$ and $x^B_N=0$, and the reduced costs $r=c-A^\top(M^\top)^{-1}c_B$, with $r_B=0$. The
+basic solution satisfies $Ax^B=b$, and no nonzero vector in the kernel of $A$ is supported on the
+support of $x^B$.
 
-The embedding `B` enumerates exactly `m` distinct basic columns, and `hB` requires their
-square submatrix to be invertible. The nonbasis is the complement of their set. Feasibility
-means nonnegative basic coordinates; nondegeneracy means strictly positive basic coordinates.
-Every feasible point satisfies the dictionary and objective identities. At a feasible basis,
-an entering nonbasic index with positive reduced cost admits a minimum-ratio leaving index
+The embedding `B` enumerates exactly `m` distinct basic columns, and `hB` requires their square
+submatrix to be invertible. The nonbasis is the complement of their set. Feasibility means
+nonnegative basic coordinates; nondegeneracy means strictly positive basic coordinates. For every
+feasible $x$, $x_B=\bar b-M^{-1}A_Nx_N$ and $c^\top x=c_B^\top\bar b+r_N^\top x_N$. At a feasible
+basis, an entering nonbasic index with positive reduced cost admits a minimum-ratio leaving index
 whenever its pivot column has a positive coordinate. Every such leaving index specifies an
 invertible exchanged basis and a nonnegative step, which may be zero. Ties are allowed, and
 nondegeneracy is not required for a pivot.
