@@ -79,8 +79,10 @@ stays formalization-only, since Atlas's graph must not be matched against anothe
 
 Reading the open pull requests uses GitHub GraphQL when GH_TOKEN (or GITHUB_TOKEN) is set, so a pull request
 closing on an earlier page does not shift the remaining pages. Without a token the open list still uses REST
-pagination, and only a task list without a commit date can be used. Every request to the API sends the token when
-set, and a redirect away from it drops the token. Only the Python standard library is used.
+pagination, and only a task list without a commit date can be used; the open list's other pages are read only when
+GitHub's answer to the first does not say that its unauthenticated limit has too few requests left for them. Every
+request to the API sends the token when set, and a redirect away from it drops the token. Only the Python standard
+library is used.
 """
 
 from __future__ import annotations
@@ -169,9 +171,10 @@ OPENER = urllib.request.build_opener(SameOriginRedirects)
 
 
 def request(url: str, token: str | None = None, media: str = "application/vnd.github+json",
-            data: bytes | None = None) -> bytes:
+            data: bytes | None = None, received: dict | None = None) -> bytes:
     """The body *url* answers with, compressed on the way when the server can, to a POST of the JSON *data* when
-    there is some; only a request to the GitHub API sends *token*, and asks for *media*."""
+    there is some; only a request to the GitHub API sends *token*, and asks for *media*. *received*, when given, gets
+    the answer's headers, by their names in lower case."""
     headers = {"User-Agent": "atlas-next-task", "Accept-Encoding": "gzip"}
     if data is not None:
         headers["Content-Type"] = "application/json"
@@ -182,6 +185,8 @@ def request(url: str, token: str | None = None, media: str = "application/vnd.gi
     try:
         with OPENER.open(urllib.request.Request(url, data=data, headers=headers), timeout=60) as response:
             body = response.read()
+            if received is not None:
+                received.update((name.lower(), value) for name, value in response.headers.items())
             return gzip.decompress(body) if response.headers.get("Content-Encoding") == "gzip" else body
     except urllib.error.HTTPError as error:
         if error.code in (403, 429) and error.headers.get("X-RateLimit-Remaining") == "0":
@@ -324,10 +329,11 @@ def moment(text: str) -> datetime:
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def listed(url: str, token: str | None, media: str = "application/vnd.github+json") -> list[dict]:
-    """The rows *url* lists, a JSON array."""
+def listed(url: str, token: str | None, media: str = "application/vnd.github+json",
+           received: dict | None = None) -> list[dict]:
+    """The rows *url* lists, a JSON array; *received*, when given, gets the answer's headers (see request)."""
     try:
-        rows = json.loads(request(url, token, media=media))
+        rows = json.loads(request(url, token, media=media, received=received))
     except ValueError:
         rows = None
     if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
@@ -340,11 +346,15 @@ def open_pulls(repository: str, token: str | None) -> list[dict]:
     into a shrinking list: closing an earlier PR must not make us skip a still-open claim."""
     if not token:
         found: list[dict] = []
+        received: dict[str, str] = {}
         for number in range(1, OPEN_PAGES + 1):
-            rows = listed(f"{API}/repos/{repository}/pulls?state=open&per_page={PER_PAGE}&page={number}", None, RENDERED)
+            url = f"{API}/repos/{repository}/pulls?state=open&per_page={PER_PAGE}&page={number}"
+            rows = listed(url, None, RENDERED, received if number == 1 else None)
             found += rows
             if len(rows) < PER_PAGE:
                 return found
+            if number == 1:
+                headroom(repository, received)
     else:
         owner, _, name = repository.partition("/")
         query = ("query($owner: String!, $name: String!, $after: String) { repository(owner: $owner, name: $name) { "
@@ -374,6 +384,23 @@ def open_pulls(repository: str, token: str | None) -> list[dict]:
             seen.add(cursor)
     raise Failure(f"GitHub lists {repository}'s open pull requests on more than {OPEN_PAGES} pages of {PER_PAGE}, more "
                   "than this script reads")
+
+
+def headroom(repository: str, received: dict[str, str]) -> None:
+    """Stop before the other pages of the open pull requests, read without a token, when GitHub's answer to the first
+    page, *received*, says that its unauthenticated limit has fewer requests left than they may take. Its Link
+    header's rel="last" page is the last one, L, and X-RateLimit-Remaining the requests left. As the reading stops on
+    a short page, it takes floor(open/100) + 1 requests in all: after the first, the pages up to L and, when L is
+    full, one more, empty, so at most L. Without either header, or with one that is not a number, the headroom is
+    unknown and the pages are read: a limit used up on the way still stops the script, with GitHub's reset time (see
+    request), rather than give a partial list."""
+    last = re.search(r'<([^>]*)>\s*;\s*rel="last"', received.get("link", ""))
+    pages = urllib.parse.parse_qs(urllib.parse.urlsplit(last.group(1)).query).get("page", [""])[-1] if last else ""
+    remaining = received.get("x-ratelimit-remaining", "")
+    if all(text.isascii() and text.isdigit() for text in (pages, remaining)) and int(remaining) < int(pages):
+        raise Failure(f"reading {repository}'s {pages} pages of open pull requests without a token takes up to {pages} "
+                      f"more requests, and GitHub's unauthenticated limit has {remaining} left: set GH_TOKEN or "
+                      "GITHUB_TOKEN to a GitHub token (or run `gh auth login` and pass GH_TOKEN=$(gh auth token))")
 
 
 def pull_row(node: dict) -> dict:
