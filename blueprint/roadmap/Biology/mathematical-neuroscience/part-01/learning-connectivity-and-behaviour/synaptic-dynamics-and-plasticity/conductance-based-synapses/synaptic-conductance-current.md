@@ -22,14 +22,6 @@ $$
 
 **Boundary cases.** When every $g_k(t) = 0$, the equation reduces to the passive RC membrane with time constant $\tau_m = C_m / g_L$. Unlike current-based synapses, when $I_{\mathrm{app}} = 0$ the driving force $V - E_k$ reverses sign across $E_k$, making the closed reversal-potential interval $[\min(E_L, E_1, \dots, E_M), \max(E_L, E_1, \dots, E_M)]$ forward invariant for any nonnegative conductances $g_k(t) \ge 0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - P. Dayan and L. F. Abbott, *Theoretical Neuroscience*, MIT Press, 2001, Ch. 5, §5.8 (Synapses), Eqs. (5.33)–(5.35). <https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/>
