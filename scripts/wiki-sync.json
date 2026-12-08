@@ -120138,6 +120138,8 @@
 "MathlibExt.Logic.LambekCalculusWithRelevantModalityWanted.IsRelevantLambekCalculus": "20883e292ba7ce25",
 "MathlibExt.Logic.LambekCalculusWithRelevantModalityWanted.OverOnly": "a83472d434d0c2b9",
 "MathlibExt.Logic.LambekCalculusWithRelevantModalityWanted.lambekCalculusWithRelevantModality": "f5f87d478363bb39",
+"MathlibExt.Logic.MutualDefaultNegationWanted.program": "3be637bfb88fdb6e",
+"MathlibExt.Logic.MutualDefaultNegationWanted.stableModels_eq_singletons": "97822973960fb1da",
 "MathlibExt.Logic.PolynomialInterpretationWanted.PolynomialInterpretation": "e2cc278cee0b4e02",
 "MathlibExt.Logic.PolynomialInterpretationWanted.Semantics": "eb92fad4e33d9053",
 "MathlibExt.Logic.PolynomialInterpretationWanted.semantics": "347db262aa3f521d",
