@@ -31388,6 +31388,7 @@
   "WantedExt/ComputerScience/MatroidSecretaryWanted": {"to": "ComputerScience/online-algorithms", "title": "Matroid Secretary Problems"},
   "WantedExt/ComputerScience/SparseErrorLPNWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"},
   "WantedExt/ComputerScience/TurnstileStreamWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
+  "WantedExt/EarthScience/EventSedimentLoadWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Highway runoff monitoring"},
   "WantedExt/Physics/DecayRecoveryConstantSupplyWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Radioactive change and counting statistics"}
  },
  "mathlib_exclusions": {
