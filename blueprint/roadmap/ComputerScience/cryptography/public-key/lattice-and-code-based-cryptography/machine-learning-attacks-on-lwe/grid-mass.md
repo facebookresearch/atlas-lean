@@ -1,3 +1,3 @@
-# Grid Mass
+# Von Mises grid mass of an angle
 
-Grid mass evaluated at a real representative of an observation.
+`vonMisesDensity μ κ θ / gridNormalizer p κ μ`.

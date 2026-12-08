@@ -20,27 +20,38 @@ namespace Cslib.Crypto.CircularRegression
 
 open scoped BigOperators
 
-/-- Real representative of an integer residue's angle modulo `p`. -/
+/-- **Angle of an integer modulo `p`.** The real number `2π z / p`, not reduced modulo `2π`. -/
 noncomputable def angle (p : ℕ) (z : ℤ) : ℝ :=
   2 * Real.pi * (z : ℝ) / (p : ℝ)
 
-/-- Integral representation of the modified Bessel function of order zero. -/
+/-- **Modified Bessel function of order zero.** `I₀(κ) = (1/2π) ∫ θ in -π..π, exp (κ cos θ)`. -/
 noncomputable def besselI0 (κ : ℝ) : ℝ :=
   (∫ θ in -Real.pi..Real.pi, Real.exp (κ * Real.cos θ)) / (2 * Real.pi)
 
-/-- Von Mises density with location `μ` and concentration `κ`. -/
+/-- **Von Mises density.** `exp (κ cos (θ - μ)) / (2π I₀(κ))`, with location `μ` and concentration
+`κ`. -/
 noncomputable def vonMisesDensity (μ κ θ : ℝ) : ℝ :=
   Real.exp (κ * Real.cos (θ - μ)) / (2 * Real.pi * besselI0 κ)
 
-/-- Reciprocal of the scaling constant on the `p` angle classes. -/
+/-- **Normalizer of the von Mises grid model on `p` angle classes.** `∑ k < p, vonMisesDensity μ κ
+(2π k / p)`. -/
 noncomputable def gridNormalizer (p : ℕ) (κ μ : ℝ) : ℝ :=
   ∑ k : Fin p, vonMisesDensity μ κ (angle p (k.val : ℤ))
 
-/-- Grid mass evaluated at a real representative of an observation. -/
+/-- **Von Mises grid mass of an angle.** `vonMisesDensity μ κ θ / gridNormalizer p κ μ`. -/
 noncomputable def gridMass (p : ℕ) (κ μ θ : ℝ) : ℝ :=
   vonMisesDensity μ κ θ / gridNormalizer p κ μ
 
-/-- The objective, grid observation model, iteration rules, and their stated properties. -/
+/-- **Circular regression data for one-dimensional LWE.** A loss `loss`, a grid likelihood
+`gridLikelihood` on integer candidates, iterates `iterates`, a halting predicate `haltsAt` and
+an output `output`, such that: the loss is `L(s) = -∑ᵢ cos (angle p bᵢ - (2π/p) aᵢ s)`; the grid
+likelihood at `s` is `∏ᵢ gridMass p κ (angle p (aᵢ s)) (angle p bᵢ)`; the grid normalizer at
+every location `angle p j` equals its value at `0`; at integer candidates the grid likelihood is
+larger exactly when the loss is smaller; the loss is at least `-m`, with equality exactly when
+every cosine is `1`; when every error is zero, the loss at `s₀` is `-m`; the iterates start at
+`initial` and satisfy `s_{t+1} = s_t + η (2π/p) ∑ᵢ aᵢ sin (angle p bᵢ - (2π/p) aᵢ s_t)`;
+`haltsAt t` holds exactly when `t` is the first step whose loss is at most `-m + ε`; and `output
+t` is the integer in `(s_t - 1/2, s_t + 1/2]`. -/
 structure Procedure (m p : ℕ) (a b e : Fin m → ℤ) (s₀ : ℤ)
     (κ η initial ε : ℝ) where
   loss : ℝ → ℝ
@@ -85,13 +96,7 @@ equals its value at zero. For integer candidate secrets, increasing the grid lik
 equivalent to decreasing the loss. At real candidates the same objective is a surrogate,
 not a normalized likelihood. Its value is at least `-m`, with equality exactly when every
 cosine equals one. If every error is zero, the modular sample equations imply attainment
-at the true secret. These claims are fields of `Procedure`. The stopping condition may
-never hold on noisy data; no convergence, termination, or recovery is asserted.
-
-The deterministic statement applies to every realized integer error vector, including
-samples from a centered discrete Gaussian. The Gaussian error law and the von Mises
-observation model are distinct. Neither a decision LWE security assumption nor an unproved
-Gaussian existence statement is a hypothesis.
+at the true secret.
 
 Sources: K. Lauter, C. Yuanchen Li, K. Maughan, R. Newton, and M. Srivastava,
 "Machine Learning for Modular Multiplication", Research Directions in Number Theory,

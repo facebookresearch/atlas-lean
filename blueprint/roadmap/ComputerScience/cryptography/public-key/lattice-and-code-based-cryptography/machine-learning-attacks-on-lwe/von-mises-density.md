@@ -1,3 +1,4 @@
-# Von Mises Density
+# Von Mises density
 
-Von Mises density with location `μ` and concentration `κ`.
+`exp (κ cos (θ - μ)) / (2π I₀(κ))`, with location `μ` and concentration
+`κ`.

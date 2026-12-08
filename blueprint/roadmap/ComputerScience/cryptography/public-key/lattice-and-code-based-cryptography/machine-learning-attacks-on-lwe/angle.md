@@ -1,3 +1,3 @@
-# Angle
+# Angle of an integer modulo `p`
 
-Real representative of an integer residue's angle modulo `p`.
+The real number `2π z / p`, not reduced modulo `2π`.
