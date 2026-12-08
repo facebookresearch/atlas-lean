@@ -21,16 +21,11 @@ types, and `name : P → String` gives their atom parts. This explicitly fixes a
 atom-symbol alphabet, independently of the finite atom-type universe: finiteness of `A`
 alone would not make an unrestricted collection of spellings finite.
 
-Terminals are SMILES characters. `none` is the start nonterminal; `some j` is `X_(j+1)`.
-There is no `X_0` nonterminal. Queue exhaustion reads a sentential form by erasure, whereas
+Terminals are SMILES characters. Queue exhaustion reads a sentential form by erasure, whereas
 Mathlib's grammar language requires a fully terminal derivation.
 
-The grammar, defined in `Domains.Chemistry.SelfiesChainGrammar`, is the chain layer of the
-later library grammar. Branch and ring symbols, argument
-consumption, recursion, restoration of a parent site, and deferred ring-budget updates
-are outside its alphabet and transition relation. Budgets have the meaning used by
-`MolecularGraph.IsAdmissible`; no assertion about chemical stability or SMILES syntactic
-validity is made here.
+Budgets have the meaning used by `MolecularGraph.IsAdmissible`; no assertion about chemical
+stability or SMILES syntactic validity is made here.
 -/
 
 @[expose] public section
