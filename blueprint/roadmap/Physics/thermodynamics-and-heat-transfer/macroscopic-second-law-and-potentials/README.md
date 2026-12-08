@@ -4,6 +4,9 @@ Equivalence of the Kelvin–Planck and Clausius statements, the general Clausius
 
 - [Equivalence of the Kelvin–Planck and Clausius statements of the second law](kelvin-planck-and-clausius-statements-equivalence.md)
 - [Clausius inequality for arbitrary thermodynamic cycles and existence of entropy](clausius-theorem-for-general-thermodynamic-cycles.md)
+- [Helmholtz Energy](helmholtz-energy.md)
+- [Enthalpy Energy](enthalpy-energy.md)
+- [Gibbs Energy](gibbs-energy.md)
 - [Legendre-transform thermodynamic potentials: Helmholtz energy, enthalpy and Gibbs energy](legendre-thermodynamic-potentials-helmholtz-enthalpy-gibbs.md)
 - [Convexity, concavity and thermodynamic stability inequalities](thermodynamic-potential-convexity-and-stability.md)
 - [Maxwell relations for a simple compressible thermodynamic system](maxwell-relations-from-thermodynamic-potentials.md)

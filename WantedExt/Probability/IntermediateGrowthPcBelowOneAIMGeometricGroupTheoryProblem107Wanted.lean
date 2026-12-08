@@ -26,8 +26,9 @@ namespace MathlibExt.Probability.IntermediateGrowthPcBelowOneAIMGeometricGroupTh
 
 /-!
 Source: AimPL: Amenability of discrete groups, Problem 3.7, http://aimpl.org/amenablediscrete/3/.
-UnsolvedMath record UM-20001598 (`AIM-GEOMETRIC_GROUP_THEORY-0107`), dataset ulamai/UnsolvedMath
-v1.8.0.
+UnsolvedMath record UM-20001598 (`AIM-GEOMETRIC_GROUP_THEORY-0107`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `ρ_c` is read as the critical probability `p_c` of Bernoulli bond percolation on a Cayley graph
 (MathlibExt's `criticalProb`), for every finite generating family `P : Group.Generators G ι`. The
