@@ -25,9 +25,8 @@ in `ℝⁿ`, under Assumptions 1–3 and 6. The filtration represents the histor
 and step sizes are adapted, the read times are measurable at the current time, and the noise
 is measurable at the next time. Steps lie in `[0, 1]`, reads are nonfuture and eventually
 refreshed, and the squared-step sums have a deterministic bound. The deterministic noise
-constants are nonnegative. Conditional centering is expressed by equality of the conditional
-Lebesgue expectations of the positive and negative parts; the conditional second-moment
-bound makes these finite almost surely, without requiring unconditional integrability.
+constants are nonnegative. Conditional centering means that given the current history, the positive
+and negative parts of the noise have equal conditional expectations.
 
 The product norm of `fun i => y i / v i` is `maxᵢ |y i| / v i` for positive `v`.
 The product norm of `fun s : Fin (t + 1) => x s ω` is the running unweighted coordinate
