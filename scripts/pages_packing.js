@@ -181,11 +181,13 @@
       }
       if (isFetched(path)) {
         return fetch.call(window, request).then(function (response) {
-          // A copy from before the catalog was stored gzipped has it plain at its address: read it there, as it is.
+          // A copy from before the catalog was stored gzipped has it plain at its address: read it there, as it is,
+          // past the cache, so that a copy whose stored catalog is missing gives its note, never an older catalog.
           if (response.status === 404 && path === "dependencies/index.json") {
             var plain = new URL(file.href);
             plain.pathname = root.pathname + path;
-            return fetch.call(window, new Request(new Request(plain.href, asked), {redirect: "error"}));
+            return fetch.call(window, new Request(new Request(plain.href, asked),
+                                                  {redirect: "error", cache: "no-cache"}));
           }
           if (!response.ok) return response;
           return new Response(inflated(response), {headers: {"Content-Type": type}});

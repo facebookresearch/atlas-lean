@@ -518,6 +518,13 @@ class PackTests(unittest.TestCase):
         def missing_catalog(out):
             (out / f"{CATALOG}.gz").unlink()
 
+        def linked_note(out):
+            # The note's bytes, at a symbolic link to a file outside the copy.
+            note = out.parent / f"{out.name}-note.json"
+            note.write_bytes(packing.CATALOG_NOTE)
+            (out / CATALOG).unlink()
+            (out / CATALOG).symlink_to(note)
+
         def site_catalog(out):
             (out / f"{CATALOG}.gz").write_bytes(packing.deflate((self.site / CATALOG).read_bytes()))
 
@@ -574,6 +581,7 @@ class PackTests(unittest.TestCase):
             plain_data: f"{map_part}: copied plain, though it is stored as {map_part}.gz",
             plain_catalog: "dependencies/index.json: is not the note that names dependencies/index.json.gz",
             missing_catalog: "dependencies/index.json.gz: missing",
+            linked_note: "dependencies/index.json: a symbolic link",
             site_catalog: "dependencies/index.json.gz: does not inflate to the site's dependencies/index.json with "
                           ".gz after each data_url of a stored data file",
             explorer_link: "index.html: is not the site's page with javascripts/pages-packing.js loaded first in its "
@@ -1193,7 +1201,40 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
     const response = await window.fetch(site + path, {credentials: "same-origin"});
     out.answers.push([response.status, await response.text()]);
   }
-  out.calls = calls.map(call => [call[1].slice(site.length), call[2], call[4]]);
+  out.calls = calls.map(call => [call[1].slice(site.length), call[2], call[4], call[6]]);
+  console.log(JSON.stringify(out));
+})();
+"""
+    # The explorer's fetch of the catalog, with a signal, when the stored catalog's answer is not the file: the server
+    # answers 500 (mode "500"), or 404 while the asker aborts (mode "abort"). As a browser does, the fetch of a request
+    # whose signal is aborted fails with an AbortError and sends nothing.
+    FALLBACK_EDGE = SERVER + r"""
+const controller = new AbortController();
+const window = {fetch: async (input, init) => {
+  const request = new Request(input, init);
+  if (request.signal.aborted) throw new DOMException("The operation was aborted.", "AbortError");
+  if (mode === "500" && request.url.endsWith("dependencies/index.json.gz")) {
+    calls.push([request.method, request.url, request.credentials, request.signal.aborted, request.redirect, null,
+                request.cache, null]);
+    return new Response("unavailable", {status: 500});
+  }
+  const response = await server(input, init);
+  if (mode === "abort" && request.url.endsWith("dependencies/index.json.gz")) controller.abort();
+  return response;
+}};
+const context = {window, URL, Request, Response, DecompressionStream, TypeError, Error, String, Number, Uint8Array,
+  Math, location: {href: site + "index.html", hash: ""},
+  document: {baseURI: site + "index.html",
+             currentScript: {src: site + "javascripts/pages-packing.js", getAttribute: () => null}}};
+vm.createContext(context);
+vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
+(async () => {
+  const out = {};
+  try {
+    const response = await window.fetch(site + "dependencies/index.json", {signal: controller.signal});
+    out.answer = [response.status, await response.text()];
+  } catch (error) { out.answer = [error.name, error.message]; }
+  out.calls = calls.map(call => [call[1].slice(site.length), call[3], call[4], call[6]]);
   console.log(JSON.stringify(out));
 })();
 """
@@ -1207,10 +1248,24 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
             with self.subTest(name):
                 out = self.run_node(self.FALLBACK, "range", "[]", files={**files, CATALOG: at_address})
                 self.assertEqual(out["answers"], [[200, at_address.decode()]] * 2 + [[404, "missing"]])
-                twice = [["dependencies/index.json.gz", "same-origin", "error"],
-                         ["dependencies/index.json", "same-origin", "error"]]
+                # The plain address is asked for past the cache: a copy whose stored catalog is missing gives its
+                # note, never a catalog the browser kept from the copy before.
+                twice = [["dependencies/index.json.gz", "same-origin", "error", "default"],
+                         ["dependencies/index.json", "same-origin", "error", "no-cache"]]
                 self.assertEqual(out["calls"], twice * 2 + [["dependencies/scopes/Logic/gone.json.gz", "same-origin",
-                                                             "error"]])
+                                                             "error", "default"]])
+
+    def test_the_catalog_s_fallback_is_for_a_404_alone_and_keeps_the_asker_s_signal(self):
+        files = {path: data for path, data in loader_files().items() if not path.startswith("dependencies/index.json")}
+        files[CATALOG] = CATALOG_TEXT
+        # Another failure than a missing file is answered as it came, with no fetch of the plain address.
+        out = self.run_node(self.FALLBACK_EDGE, "500", "[]", files=files)
+        self.assertEqual(out["answer"], [500, "unavailable"])
+        self.assertEqual(out["calls"], [["dependencies/index.json.gz", False, "error", "default"]])
+        # The fallback carries the asker's signal: aborted after the 404, it fails as aborted and asks for nothing more.
+        out = self.run_node(self.FALLBACK_EDGE, "abort", "[]", files=files)
+        self.assertEqual(out["answer"], ["AbortError", "The operation was aborted."])
+        self.assertEqual(out["calls"], [["dependencies/index.json.gz", False, "error", "default"]])
 
     def test_a_server_that_ignores_ranges_or_sends_another_range(self):
         # A server that ignores the range sends the whole bundle, which the script cuts to the page's member; one
