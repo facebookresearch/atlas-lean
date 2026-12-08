@@ -1,4 +1,4 @@
-# Transient climate response to cumulative carbon emissions (TCRE) factorization
+# Transient climate response to cumulative emissions (TCRE)
 
 The transient climate response to cumulative carbon emissions (TCRE) is the ratio of transient warming to cumulative carbon emissions.
 
@@ -6,13 +6,13 @@ Let $I > 0$ be cumulative anthropogenic carbon emissions producing atmospheric c
 
 ## Depends on
 
-- [Bounds and asymptotic airborne fraction under multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
-- [Carbonate-alkalinity Revelle approximation and ocean carbon-uptake saturation](revelle-factor-carbonate-approximation-and-saturation.md)
+- [Cumulative airborne fraction under a multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
+- [Carbonate-alkalinity approximation of the Revelle buffer factor](revelle-factor-carbonate-approximation-and-saturation.md)
 - [Friedlingstein linear climate–carbon feedback decomposition and gain](friedlingstein-climate-carbon-feedback-gain.md)
 
 ## Proof depends on
 
-- [Bounds and asymptotic airborne fraction under multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
+- [Cumulative airborne fraction under a multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
 
 ## Sources
 

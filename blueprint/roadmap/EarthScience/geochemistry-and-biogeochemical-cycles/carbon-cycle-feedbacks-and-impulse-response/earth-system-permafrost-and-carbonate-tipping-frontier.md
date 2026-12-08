@@ -6,13 +6,13 @@ This frontier node covers nonlinear biogeochemical feedbacks and long-timescale 
 
 ## Depends on
 
-- [Carbonate-alkalinity Revelle approximation and ocean carbon-uptake saturation](revelle-factor-carbonate-approximation-and-saturation.md)
+- [Carbonate-alkalinity approximation of the Revelle buffer factor](revelle-factor-carbonate-approximation-and-saturation.md)
 - [Friedlingstein linear climate–carbon feedback decomposition and gain](friedlingstein-climate-carbon-feedback-gain.md)
-- [Transient climate response to cumulative carbon emissions (TCRE) factorization](transient-climate-response-to-cumulative-emissions.md)
+- [Transient climate response to cumulative emissions (TCRE)](transient-climate-response-to-cumulative-emissions.md)
 
 ## Proof depends on
 
-- [Transient climate response to cumulative carbon emissions (TCRE) factorization](transient-climate-response-to-cumulative-emissions.md)
+- [Transient climate response to cumulative emissions (TCRE)](transient-climate-response-to-cumulative-emissions.md)
 
 ## Expansion
 

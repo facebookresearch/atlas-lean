@@ -5,7 +5,7 @@ Saturation mixing ratio and specific humidity, moist static energy conservation,
 - [Saturation mixing ratio, specific humidity, and virtual temperature](saturation-mixing-ratio-and-specific-humidity.md)
 - [Moist static energy conservation along hydrostatic adiabatic ascent](moist-static-energy-conservation.md)
 - [Equivalent potential temperature of moist air](equivalent-potential-temperature.md)
-- [Saturated (moist) adiabatic lapse rate and comparison with the dry adiabat](moist-adiabatic-lapse-rate.md)
+- [Saturated (moist) adiabatic lapse rate](moist-adiabatic-lapse-rate.md)
 - [Lifting condensation level, level of free convection, and equilibrium level](lcl-lfc-and-equilibrium-level.md)
 - [Convective available potential energy (CAPE), CIN, and parcel updraft velocity bound](cape-cin-and-parcel-updraft-bound.md)
 - [Convective quasi-equilibrium, weak temperature gradients, and self-aggregation](moist-convective-quasi-equilibrium-frontier.md)

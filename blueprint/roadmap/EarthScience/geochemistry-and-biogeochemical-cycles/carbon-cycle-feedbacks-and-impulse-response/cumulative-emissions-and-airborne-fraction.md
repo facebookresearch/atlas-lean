@@ -1,4 +1,4 @@
-# Bounds and asymptotic airborne fraction under multi-reservoir impulse response
+# Cumulative airborne fraction under a multi-reservoir impulse response
 
 Under a linear multi-reservoir carbon-cycle impulse response, the cumulative airborne fraction is the ratio of the atmospheric carbon anomaly to cumulative emissions.
 

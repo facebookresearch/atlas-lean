@@ -23,7 +23,7 @@ $$
 ## Depends on
 
 - [Saturation mixing ratio, specific humidity, and virtual temperature](saturation-mixing-ratio-and-specific-humidity.md)
-- [Saturated (moist) adiabatic lapse rate and comparison with the dry adiabat](moist-adiabatic-lapse-rate.md)
+- [Saturated (moist) adiabatic lapse rate](moist-adiabatic-lapse-rate.md)
 - [Buoyancy acceleration of a displaced dry parcel](../static-stability-of-a-dry-atmosphere/potential-temp-buoyancy-accel.md)
 
 ## Proof depends on

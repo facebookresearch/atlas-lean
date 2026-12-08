@@ -6,11 +6,11 @@ This frontier node covers the role of baroclinic eddies in setting Earth's obser
 
 ## Depends on
 
-- [Held–Hou formula for the meridional width of the Hadley cell](held-hou-hadley-cell-width.md)
+- [Held–Hou equal-area closure for the axisymmetric Hadley cell](held-hou-equal-area-closure.md)
 
 ## Proof depends on
 
-- [Held–Hou formula for the meridional width of the Hadley cell](held-hou-hadley-cell-width.md)
+- [Held–Hou equal-area closure for the axisymmetric Hadley cell](held-hou-equal-area-closure.md)
 
 ## Expansion
 
