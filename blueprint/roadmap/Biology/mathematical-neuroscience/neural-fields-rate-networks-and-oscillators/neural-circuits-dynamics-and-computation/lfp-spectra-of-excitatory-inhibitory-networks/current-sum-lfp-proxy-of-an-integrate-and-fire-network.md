@@ -8,7 +8,7 @@ where $I_{A,k} \ge 0$ and $I_{G,k} \ge 0$ are the magnitudes of the AMPA-type (e
 
 $$J\,\frac{\tau_m}{\tau_d - \tau_r}\Bigl(e^{-(t - t^* - \tau_L)/\tau_d} - e^{-(t - t^* - \tau_L)/\tau_r}\Bigr)\,\mathbf 1\{t \ge t^* + \tau_L\},$$
 
-with latency $\tau_L = 1$ ms, rise and decay times $\tau_r < \tau_d$ specific to AMPA or GABA, and efficacy $J$ depending on the pre- and postsynaptic populations; external input arrives as Poisson spike trains through AMPA synapses, with a common time-varying rate. The simulated LFP is the sum of the absolute synaptic currents onto pyramidal cells,
+with latency $\tau_L = 1$ ms, rise and decay times $0 < \tau_r < \tau_d$ that depend on the synapse type (AMPA or GABA) and on the receiving population, and efficacy $J$ depending on the pre- and postsynaptic populations; external input arrives as Poisson spike trains through AMPA synapses, with a common time-varying rate. The simulated LFP is the sum of the absolute synaptic currents onto pyramidal cells,
 
 $$\mathrm{LFP}(t) \;=\; \sum_{k \in \text{pyramidal}} \bigl(|I_{A,k}(t)| + |I_{G,k}(t)|\bigr),$$
 
