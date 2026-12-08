@@ -15,3 +15,4 @@ saturation by a carrying capacity.
 - [Pirt maintenance metabolism equation and observed growth yield](pirt-maintenance-metabolism-equation.md)
 - [Droop cell-quota model of variable-yield microbial growth](droop-cell-quota-growth-model.md)
 - [Peak growth rate and two-root threshold of Haldane substrate inhibition](haldane-substrate-inhibition-kinetics.md)
+- [Consequences of exponential growth with a generation time](exponential-growth-generation-time.md)

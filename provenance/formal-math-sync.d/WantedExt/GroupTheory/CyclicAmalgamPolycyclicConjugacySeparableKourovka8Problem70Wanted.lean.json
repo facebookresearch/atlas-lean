@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CyclicAmalgamPolycyclicConjugacySeparableKourovka8Problem70Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f280db810fb763a30b50ece2ea9a2dafed60fcb6a06c37f1cbac95c152261029", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ef3b0650ab21984e509dc4b6007b58628d5822e61b4d4dec0d5447ef05fc3302"}
+  ]
+}
