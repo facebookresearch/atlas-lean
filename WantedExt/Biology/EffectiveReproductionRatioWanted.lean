@@ -30,11 +30,11 @@ radius of the transmitting compartments `(E, I, A)` at disease-free susceptibili
 The ratio is less than one exactly when the frozen linearization `F - V` is Hurwitz,
 the linear decline threshold for this subsystem.
 
-The contact and diagnosis-delay intervention formulas are hypotheses. Nonnegative
-`S₀` and contact rates make explicit their population and rate interpretation;
-diagnosis positivity is the model's stated condition. The pointwise result needs
-no sign assumptions on the intervention speeds or asymptotic convergence claims.
-Quarantine and hospital compartments do not transmit in this model.
+The contact and diagnosis-delay intervention formulas are hypotheses, with `cb < c₀` and
+`δI₀ < δIf`. The parameters satisfy `β ∈ [0, 1]`, `q ∈ [0, 1)`, `θ ≥ 0`, `ϱ ∈ [0, 1]`,
+`σ > 0`, `α ≥ 0`, `γI > 0` and `γA > 0`, with `S₀ ≥ 0`, `0 ≤ c t` and `0 < δI t` for
+`t ≥ 0`. The pointwise result needs no sign assumptions on the intervention speeds `r₁`
+and `r₂`. Quarantine and hospital compartments do not transmit in this model.
 
 Source: B. Tang, N. L. Bragazzi, Q. Li, S. Tang, Y. Xiao and J. Wu,
 "An updated estimation of the risk of transmission of the novel coronavirus
