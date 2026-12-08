@@ -12,7 +12,7 @@ A histogram describes what was recorded; an encoding model assigns probabilities
 
 - [Event-related fMRI design and estimable contrasts](fmri-design-and-contrasts.md): test a difference in an indirect hemodynamic measurement, not in individual spikes.
 - [Source ambiguity in an EEG or MEG lead field](eeg-meg-lead-field.md): exhibit different source configurations that produce the same sensor pattern.
-- [Poisson spike-count encoding model](poisson-spike-count-encoding.md)
+- [Poisson spike-count encoding](poisson-spike-count-encoding.md)
 
 - [Peristimulus time histogram](peristimulus-time-histogram.md)
 

@@ -6,15 +6,9 @@ Split the perturbation state and controls into:
 - *longitudinal*: $u, w, q, \theta$, with elevator and throttle;
 - *lateral-directional*: $v, p, r, \phi$, with aileron and rudder.
 
-**Theorem.** In the linearized equations $\dot x = Ax + Bu$, the matrices $A$ and $B$ are block diagonal with respect to this split. The longitudinal forces and pitching moment ($X$, $Z$, $M$) do not depend on lateral-directional perturbations or controls. The side force, rolling moment and yawing moment ($Y$, $L$, $N$) do not depend on longitudinal perturbations or controls. In particular the products of inertia satisfy $I_{xy} = I_{yz} = 0$, while $I_{xz}$ may be nonzero and couples only roll and yaw.
+Let the mass be positive and the inertia tensor about the centre of mass be positive definite. Work on an open, reflection-invariant state–control domain with $\cos\theta\ne0$. On it the force and moment maps are differentiable and transform under reflection as $(X,-Y,Z)$ and $(-L,M,-N)$. At every domain point a motion of the same body realises the six-degree-of-freedom equations at time zero: its orientation and centre-of-mass coordinates are $C^2$ there, its body and angular velocities are $(u,v,w)$ and $(p,q,r)$, and their derivatives are the corresponding components of the field $f$. Inertial gravity $(0,0,g)$, with $g>0$, has body components $g(-\sin\theta,\sin\phi\cos\theta,\cos\phi\cos\theta)$. The attitude components are $\dot\theta=q\cos\phi-r\sin\phi$ and $\dot\phi=p+(q\sin\phi+r\cos\phi)\tan\theta$. At the trim in this domain, $v=p=r=\phi=0$, aileron and rudder are zero, $f=0$, and $f$ is differentiable.
 
-**Proof.** Reflection in the symmetry plane maps a motion to a motion. In body components it acts by a linear involution $S$ that fixes every longitudinal variable and longitudinal control, and negates every lateral-directional variable and control: $v, p, r, \phi$ and the aileron and rudder deflections change sign. The equations of motion are equivariant under $S$, and the trim point is fixed by $S$. Hence the Jacobians at the trim commute with $S$: $SA = AS$ and $SB = BS$. A linear map that commutes with an involution preserves its $\pm 1$ eigenspaces, so $A$ and $B$ map longitudinal to longitudinal and lateral to lateral. Invariance of the mass distribution under $y \mapsto -y$ gives $I_{xy} = I_{yz} = 0$.
-
-The decoupling is exact only to first order. For example, the lift change from a roll rate cancels between the two wings only in the linear approximation. Analyzing a particular aircraft also needs published stability and control derivatives with their validity domains, a trim-existence argument, and analysis of the lateral modes (spiral, roll subsidence and Dutch roll).
-
-## Depends on
-
-- [Six-degree-of-freedom body equations of a rigid motion](six-dof-body-equations.md)
+**Theorem.** In the linearized equations $\dot x = Ax + Bu$, the matrices $A$ and $B$ are block diagonal with respect to this split. At the trim the first derivatives of $X,Z,M$ vanish on purely lateral-directional state and control perturbations, and those of $Y,L,N$ vanish on purely longitudinal perturbations. In particular the products of inertia satisfy $I_{xy} = I_{yz} = 0$, while $I_{xz}$ may be nonzero and couples only roll and yaw.
 
 ## Background
 
