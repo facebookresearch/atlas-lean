@@ -2624,6 +2624,7 @@
   "WantedExt/Physics/QuarkColorQuadraticCasimirWanted": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
   "WantedExt/Physics/RCWeightedIntegratedSquaredVoltageGainWanted": {"to": "Physics/quantities-and-measurement", "title": "Noise and phase-sensitive detection"},
   "WantedExt/Physics/RadialConductionResistanceWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Cylindrical insulation"},
+  "WantedExt/Physics/RankineHugoniotWanted": {"to": "Physics/fluid-mechanics", "title": "Oblique shock waves"},
   "WantedExt/Physics/ReducedMassIsotopeShiftWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/ReferencedConductorSystemWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/RefractiveIndexDiluteMediumWanted": {"to": "Physics/waves-and-acoustics", "title": "Radiation, scattering and refraction"},
