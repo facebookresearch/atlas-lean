@@ -1,4 +1,4 @@
-# Sets of small doubling contain many arithmetic progressions
+# Katz's question on progressions in sets of small doubling, as a statement
 
 For a finite set
 $A \subseteq \mathbb{Z}$ write $A + A = \{a + b : a, b \in A\}$. For every natural number $k \ge 3$
@@ -6,7 +6,7 @@ and every real number $C \ge 2$ there is a real number $c > 0$ such that every f
 $A \subseteq \mathbb{Z}$ with $|A + A| < C|A|$ has at least $c|A|^2$ pairs $(a, d)$ of integers
 with $a + i d \in A$ for all natural numbers $i < k$.
 
-This answers Katz's Problem 1.5 affirmatively. On the AIM additive-combinatorics list B. Green
+On the AIM additive-combinatorics list B. Green
 observes that a large subset of $A$ is Freiman-isomorphic to a dense subset of
 $\mathbb{Z}/p\mathbb{Z}$ (Ruzsa's lemma), and Szemerédi's theorem with Varnavides averaging gives
 $\gg_{k,C} |A|^2$ $k$-term progressions. The pairs with $d = 0$, which are also counted, take care of small sets.
