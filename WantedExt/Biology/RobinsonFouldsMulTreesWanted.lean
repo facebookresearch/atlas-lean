@@ -26,7 +26,9 @@ open scoped symmDiff
 the label-list length is the vertex count, so input size bounds the number of vertices. -/
 abbrev TreeCode := List ℕ × List (ℕ × ℕ)
 
-/-- The unrooted graph on the explicitly listed vertices. -/
+/-- The simple graph on the vertices `0, …, n - 1`, where `n` is the length of the vertex-label
+list, in which two distinct vertices are adjacent exactly when the edge list contains the pair in
+either order. -/
 def graph (t : TreeCode) : SimpleGraph (Fin t.1.length) :=
   SimpleGraph.fromRel fun u v => (u.val, v.val) ∈ t.2
 
@@ -37,8 +39,8 @@ instance (t : TreeCode) : DecidableRel (graph t).Adj :=
 /-- The degree-one vertices of a mul-tree. -/
 abbrev Leaf (t : TreeCode) := {v : Fin t.1.length // (graph t).degree v = 1}
 
-/-- Repeated labels are allowed. The label set is the image of this map, making it surjective
-onto that set. -/
+/-- The label of a leaf: the entry of the vertex-label list at the leaf's vertex. Repeated labels
+are allowed, and the label set is the image of this map, making it surjective onto that set. -/
 def leafLabel (t : TreeCode) (l : Leaf t) : ℕ := t.1.get l.val
 
 /-- A finite unrooted tree with a simple edge-list presentation; no binary-degree restriction
@@ -54,9 +56,10 @@ def MatchingMultiplicities (t s : TreeCode) : Prop :=
   ∀ a : ℕ, Fintype.card {l : Leaf t // leafLabel t l = a} =
     Fintype.card {l : Leaf s // leafLabel s l = a}
 
-/-- Give the leaves of `t` their own identities as distinct labels, and label the leaves of
-`s` using `e.symm`. Consistency means each distinct label refines the same original label.
-Every pair of consistent full differentiations has this form after a common relabeling. -/
+/-- A label-preserving bijection `e` from the leaves of `t` to the leaves of `s`: every leaf `l` of
+`t` has the same label as `e l`. Giving the leaves of `t` their own identities as distinct labels
+and labelling the leaves of `s` through `e.symm`, each distinct label refines the same original
+label. -/
 def Consistent (t s : TreeCode) (e : Leaf t ≃ Leaf s) : Prop :=
   ∀ l : Leaf t, leafLabel t l = leafLabel s (e l)
 
@@ -90,9 +93,10 @@ theorem ordinaryRF_eq_rfDist {X : Type} [Fintype X] [DecidableEq X]
   rw [ordinaryRF, sides, sides, ← h]
   omega
 
-/-- The minimum over consistent full differentiations is at most `d` exactly when one such
-differentiation has distance at most `d`: the choices form a finite nonempty set when label
-multiplicities match. The underlying graphs are fixed, and negative integer thresholds reject. -/
+/-- Some label-preserving bijection `e` from the leaves of `t` to the leaves of `s` (see
+`Consistent`) gives ordinary RF distance at most `d` between the two underlying graphs, each leaf
+`e l` of `s` taking the identity of `l`. The underlying graphs are fixed, and negative integer
+thresholds reject. -/
 def DistanceAtMost (t s : TreeCode) (d : ℤ) : Prop :=
   ∃ e : Leaf t ≃ Leaf s, Consistent t s e ∧
     (ordinaryRF (graph t) (graph s) (fun l : Leaf t => l.val)
@@ -117,8 +121,11 @@ noncomputable def mulTreeRFDec : Cslib.Complexity.DecisionProblem := fun x =>
 /-- Deciding whether the generalized Robinson–Foulds distance between two finite unrooted
 mul-trees with matching label multiplicities is at most an integer threshold is NP-complete.
 The generalized distance minimizes ordinary RF distance over consistent full differentiations,
-which preserve the two underlying trees. Trees need not be binary. Labels are represented by
-natural numbers, and the explicit vertex-label and edge lists give unbounded finite inputs.
+which preserve the two underlying trees. Trees need not be binary, and internal vertices of any
+degree, including two, are allowed. The source states the result for mul-trees whose internal
+vertices all have degree at least three; it does not prove the case with internal vertices of degree
+two. Labels are represented by natural numbers, and the explicit vertex-label and edge lists give
+unbounded finite inputs.
 
 Source: R. Chaudhary, J. G. Burleigh and D. Fernández-Baca,
 "Inferring species trees from incongruent multi-copy gene trees using the Robinson-Foulds
