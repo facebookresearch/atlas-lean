@@ -28,11 +28,12 @@ namespace MathlibExt.Probability
 
 /-- **Law of a Lévy process started at $x$.**
 
-For a real-valued process $X = (X_t)_{t \ge 0}$ on a measurable space $\Omega$, a measure $P$ on
-$\Omega$ and a starting point $x \in \mathbb{R}$: the law $P_x$ of the shifted process $x + X$ under
-$P$, that is, the pushforward of $P$ along $\omega \mapsto (t \mapsto x + X_t(\omega))$, as a
-measure on path space $\mathbb{R}_{\ge 0} \to \mathbb{R}$. Expectation $E_x$ is integration against
-this measure. -/
+The pushforward of `P` along $\omega \mapsto (t \mapsto x + X_t(\omega))$, a measure on path
+space $\mathbb{R}_{\ge 0} \to \mathbb{R}$. When `P` is a probability measure and every `X t` is
+measurable, it is the law $P_x$ of the shifted process $x + X$ under `P`, and expectation $E_x$ is
+integration against it. As for Mathlib's `Measure.map`, if the path map is not almost everywhere
+measurable it is instead the zero measure when `P = 0` and otherwise the Dirac mass at an
+unspecified path. -/
 public noncomputable def levyProcessLaw {Ω : Type*} [MeasurableSpace Ω]
     (X : ℝ≥0 → Ω → ℝ)
     (P : Measure Ω) (x : ℝ) : Measure (ℝ≥0 → ℝ) :=
