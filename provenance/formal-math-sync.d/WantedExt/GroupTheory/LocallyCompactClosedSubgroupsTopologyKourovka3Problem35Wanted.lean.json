@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LocallyCompactClosedSubgroupsTopologyKourovka3Problem35Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7cf377455bd2597e78f4981f64aa4844f23bdb74dd9821cccd9ab4245a5c4613", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "62837ac87c60f68e219c3206d90171de31af7c4b4be5b0022cbf864f9677c915"}
+  ]
+}

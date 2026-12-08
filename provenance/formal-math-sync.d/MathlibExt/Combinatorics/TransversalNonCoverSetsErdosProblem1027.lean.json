@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/TransversalNonCoverSetsErdosProblem1027.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "308baeb66bd50e62cb6fd7f325cc82d3384e826348aae7040990f3ee98edbb6a", "rationale": "Moved from WantedExt/Combinatorics/TransversalNonCoverSetsErdosProblem1027Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/TransversalNonCoverSetsErdosProblem1027Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Add a dated status line to the docstring of manyTransversalNonCoverSets_holds: the Lean statement is proved in this library. Also: Give the docstring of manyTransversalNonCoverSets_holds a neutral bold title."}
+  ]
+}

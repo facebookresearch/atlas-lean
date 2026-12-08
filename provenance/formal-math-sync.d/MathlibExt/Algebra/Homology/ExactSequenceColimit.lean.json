@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/ExactSequenceColimit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bbcea23bed8a50cc9d0a036b0225167f1d194aa78033f2b4cf459721205f2c49", "rationale": "Relative to the body at immutable revision 9a495da20622876d4a72852b4de7e0921e976bc0, publicly import Abelian.FunctorCategory for the pointwise abelian instance. Rewrite the documentation for pointwise colimits of exact five-object sequences, the four coprojection equations and the exact-colimit hypotheses, retaining independent category universes. Add the Atlas copyright header and retain the original author notice; this is an import and documentation adaptation, not a header-only copy. Immutable upstream comparison: 9a495da20622876d4a72852b4de7e0921e976bc0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "7355813e8a352ca473a73661fe7839ee18b01f7ab7fef9cae4900874e67c2a4e"}
+  ]
+}

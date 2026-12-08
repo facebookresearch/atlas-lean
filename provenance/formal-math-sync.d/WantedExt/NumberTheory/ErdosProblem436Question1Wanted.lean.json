@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosProblem436Question1Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f4f92abfb197a49fc6e63b4d711b4de7af96c1195f2eef073988b8359c05853a", "rationale": "ATLAS-side docstring edit not in formal-math: the IsKthPowerResidue docstring now states r = x^k mod p for a non-zero class x, with the classical reading (r non-zero, a run of units) only for prime p. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "9443cdeed653033e89ed04b862ba9ddf0742db56147513e9ba72b59232fd91cd"}
+  ]
+}
