@@ -58,29 +58,29 @@ def IsUniqueMinimizer {S : Type*} (F : S → ℝ) (x : S) : Prop :=
 noncomputable def imbalance {p : ℕ} (w ν : Fin p → ℝ) (a : Fin p) : ℝ :=
   w a * ν a - ∑ b ∈ Finset.univ.erase a, w b * ν b
 
-/-- **Central limit theorem and stickiness of spider Fréchet means.** For a finite nonempty
-spider, a probability law without origin mass and with finite second moment has unique
-population and positive-size sample squared-distance minimizers. The coordinates under the
-product law are i.i.d. `w` gives the leg probabilities and `ν` their positive conditional
-radial means (its value on a zero-weight leg is immaterial).
+/-- **Central limit theorem and stickiness of spider Fréchet means.** For a spider with at
+least three legs, a probability law without origin mass, with positive mass on every leg and
+with finite second moment has unique population and positive-size sample squared-distance
+minimizers. The coordinates under the product law are i.i.d. `w` gives the leg probabilities
+and `ν` their positive conditional radial means.
 
 A positive folded expectation gives eventual membership in that leg and a centered Gaussian
 CLT, including the degenerate zero-variance Gaussian. A unique zero folded expectation, with
 all other legs strictly negative, gives the positive-part Gaussian limit, its half-mass atom
-at zero, and convergence of the exact-origin probabilities to one half. In particular, two
-mass-carrying critical legs do not satisfy this unique-critical hypothesis. If all folded
+at zero, and convergence of the exact-origin probabilities to one half. If all folded
 expectations are negative, the sample mean is eventually exactly the origin and its scaled
 distance vanishes. Every almost-sure threshold is allowed to depend on the sample path.
 
 Sources: C. Shen, V. Patrangenaru and R. Moore, "A Phylogenetic Trees Analysis of SARS-CoV-2"
 (2021), Section 3, Theorem 2 and Corollary 3, https://doi.org/10.48550/arXiv.2106.06918;
 T. Hotz et al., "Sticky central limit theorems on open books", Ann. Appl. Probab. 23 (2013),
-2238–2258, Proposition 5.6 and the partly sticky CLT, https://doi.org/10.1214/12-AAP899. -/
+2238–2258, Definition 1.1 and Assumption 2.3 (at least three leaves, each of positive mass),
+Proposition 5.6 and Theorem 5.7, https://doi.org/10.1214/12-AAP899. -/
 public theorem_wanted frechet_mean_clt_and_stickiness
-    (p : ℕ) (hp : 0 < p) (Q : Measure (Spider p)) [IsProbabilityMeasure Q]
+    (p : ℕ) (hp : 3 ≤ p) (Q : Measure (Spider p)) [IsProbabilityMeasure Q]
     (h_origin : Q {origin p} = 0)
     (h_second : Integrable (fun x => radius x ^ 2) Q)
-    (w ν : Fin p → ℝ) (h_weights : ∀ a, 0 ≤ w a)
+    (w ν : Fin p → ℝ) (h_weights : ∀ a, 0 < w a)
     (h_weights_sum : ∑ a, w a = 1) (h_means : ∀ a, 0 < ν a)
     (h_leg_mass : ∀ a, Q (leg a) = ENNReal.ofReal (w a))
     (h_leg_mean : ∀ a, ∫ x in leg a, radius x ∂Q = w a * ν a) :
