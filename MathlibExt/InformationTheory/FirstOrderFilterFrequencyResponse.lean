@@ -28,8 +28,10 @@ responses of the first-order low-pass filter `1 / (1 + s * τ)` and its compleme
 high-pass filter `s * τ / (1 + s * τ)` are `firstOrderLowPass (ω * τ)` and
 `firstOrderHighPass (ω * τ)`. The main result,
 `InformationTheory.firstOrderFilterFrequencyResponse`, states their squared gains,
-the arctangent formulas for their phases, the half-power corner at `|ω| = 1 / τ`
-with its signed corner phases, and the decibel limits and logarithmic asymptotes.
+the arctangent formulas for the low-pass phase at every frequency and the high-pass
+phase at nonzero frequency (with no phase assigned to its zero response at `ω = 0`),
+the half-power corner at `|ω| = 1 / τ` with its signed corner phases, and the decibel
+limits and logarithmic asymptotes.
 
 Source: K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists
 and Engineers*, 2nd ed., Princeton University Press, 2021, electronic edition v3.0i,
