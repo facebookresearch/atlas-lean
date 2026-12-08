@@ -38,7 +38,9 @@ the true one, then `a*` is a global optimum of the agent.
 ## Implementation notes
 
 The partial derivatives `f_{a_j}(x | a*)` and `c_j(a*)` are `lineDeriv ℝ (f x) a* (Pi.single j 1)`
-and `lineDeriv ℝ c a* (Pi.single j 1)`, the derivatives along the `j`-th coordinate. Integrals are
+and `lineDeriv ℝ c a* (Pi.single j 1)`, the derivatives along the `j`-th coordinate, which are `0`
+where the derivative does not exist; for the source's density, continuously differentiable in the
+action, and its differentiable cost they are the partial derivatives of the page. Integrals are
 Bochner integrals for the Lebesgue measure on `ℝ^n` restricted to `X`. The proof is Kirkegaard's:
 under the first-order conditions the expected utility of money under the linearized density, minus
 the tangent plane of the cost, is `EU(a*)` for every action, and a convex cost lies above its
@@ -60,11 +62,12 @@ namespace Domains.Economics.LinearizedIncentiveCompatibility
 open MeasureTheory
 
 /-- **Linearized sufficient condition for global incentive compatibility.** Let `A ⊆ ℝ^m` be a
-convex set of actions and `X ⊆ ℝ^n` a set of signals, let `f(x | a)` be the density of the signals
-under the action `a`, `v` the agent's utility of money, `c : ℝ^m → ℝ` his cost, convex on `A`,
-and `w : ℝ^n → ℝ` a wage schedule. Let `a* ∈ A` be an action at which `c` is differentiable, and
-write `f_{a_j}(x | a*)` and `c_j(a*)` for the partial derivatives of `f(x | ·)` and of `c` with
-respect to the `j`-th coordinate of the action at `a*`. Suppose that `∫_X v(w(x)) f(x | a*) dx`
+convex set of actions and `X ⊆ ℝ^n` a set of signals, let `f(x | a)` be a real function, the
+signals' density under the action `a` in the source's model, `v` the agent's utility of money,
+`c : ℝ^m → ℝ` his cost, convex on `A`, and `w : ℝ^n → ℝ` a wage schedule. Let `a* ∈ A` be an action
+at which `c` is differentiable, and write `f_{a_j}(x | a*)` and `c_j(a*)` for the partial
+derivatives of `f(x | ·)` and of `c` with respect to the `j`-th coordinate of the action at `a*`,
+which are `0` where the derivative does not exist. Suppose that `∫_X v(w(x)) f(x | a*) dx`
 exists, and that `w` is locally incentive compatible for `a*`: for every `j` the integral
 `∫_X v(w(x)) f_{a_j}(x | a*) dx` exists and equals `c_j(a*)`. If, with
 `f^L(x | a, a*) = f(x | a*) + ∑_j (a_j - a*_j) f_{a_j}(x | a*)`,
