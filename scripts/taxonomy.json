@@ -2186,6 +2186,7 @@
   "WantedExt/ComputerScience/DegreePlusOneListColoringWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
   "WantedExt/ComputerScience/DijkstraScholtenWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Two-phase commit"},
   "WantedExt/ComputerScience/DistortionWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
+  "WantedExt/ComputerScience/DivideAndConquerUpperHullWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/DualHellyNumberWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable, Private and Universal Learning"},
   "WantedExt/ComputerScience/DualRegevEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/DynamicFingerBoundWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Distribution-Sensitive Bounds for Self-Adjusting BSTs"},
