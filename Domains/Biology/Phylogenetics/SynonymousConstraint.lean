@@ -456,13 +456,13 @@ def IsAltMLE (D : MG94Data Lf ι α) {n : ℕ} (X : Fin n → Lf → ι) (W : Fi
   0 < a ∧ 0 ≤ b ∧ (∀ h, 0 < D.windowSiteLik X W a b h) ∧
     D.windowLogLik X W a b = D.altMaxLogLik X W
 
-/-- **Synonymous constraint element.** Let $D$ be a global maximum-likelihood fit of the
-alignment, $W$ a set of codon sites, $(a, b)$ a maximum-likelihood estimate of the alternative
-window model, $\lambda$ a level and $m$ the number of windows tested. Then $W$ is a synonymous
-constraint element when the estimated synonymous rate is below the alignment-wide rate,
-$a < 1$, and the upper-tail probability $P(\chi^2_1 > \Lambda_W)$ of the window's likelihood
-ratio statistic under the chi-square law with one degree of freedom is below the Bonferroni
-threshold $\lambda / m$, with $\lambda / 0$ read as $0$.
+/-- **Synonymous constraint element.** For codon model data $D$, a set $W$ of codon sites, rates
+$a$ and $b$, a level $\lambda$ and a number $m$ of windows tested, $W$ is a synonymous constraint
+element when $D$ is a global maximum-likelihood fit of the alignment, $(a, b)$ is a
+maximum-likelihood estimate of the alternative window model, the estimated synonymous rate is
+below the alignment-wide rate, $a < 1$, and the upper-tail probability $P(\chi^2_1 > \Lambda_W)$
+of the window's likelihood ratio statistic under the chi-square law with one degree of freedom is
+below the Bonferroni threshold $\lambda / m$, with $\lambda / 0$ read as $0$.
 
 Source: R. S. Sealfon, M. F. Lin, I. Jungreis, M. Y. Wolf, M. Kellis and P. C. Sabeti, "FRESCo:
 finding regions of excess synonymous constraint in diverse viruses", Genome Biology 16 (2015),
