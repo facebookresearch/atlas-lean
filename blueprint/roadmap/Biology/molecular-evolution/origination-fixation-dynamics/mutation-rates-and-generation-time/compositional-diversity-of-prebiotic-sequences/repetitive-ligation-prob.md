@@ -1,6 +1,6 @@
 # Repetitive Ligation Prob
 
-The probability `p₁ * (1 - (1 - p₂) ^ N)` that at least one ligation occurs
-on a repetitive (low `C_k`) template whose `N` sites are copies of one motif, so
-annealing (probability `p₁`) happens to all sites or none, and then each of the
-`N` annealed sites forms a bond independently with probability `p₂`.
+The closed form `p₁ * (1 - (1 - p₂) ^ N)` (the ratio's denominator `p_low`
+in Derr et al. 2012). This definition does not state that it is the
+at-least-one-ligation probability `repetitiveEventProb` of the shared-annealing
+model; `ligation_diversity_advantage` states that.
