@@ -26049,6 +26049,7 @@
   "WantedExt/Biology/UniformizationStabilityWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/UniversalTreeBasedNetworksWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/UniversalTreeSetWanted": {"to": "Biology/phylogenetics", "title": "Combinatorial phylogenetics"},
+  "WantedExt/Biology/UnlimitedGrowthCriterionWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models"},
   "WantedExt/Biology/UnscreenedPerimeterLengthAcinusPecletNumberWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/VBQTLJointModelWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "Hidden-factor models for gene-expression association"},
   "WantedExt/Biology/VaccineEfficacyBetaBinomialWanted": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
