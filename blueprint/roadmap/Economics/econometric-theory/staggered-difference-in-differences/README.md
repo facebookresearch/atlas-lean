@@ -6,3 +6,5 @@ Causal inference with staggered treatment timing: cohort parallel trends, the Go
 - [Goodman-Bacon decomposition of two-way fixed effects under staggered timing](goodman-bacon-twfe-decomposition.md)
 - [Callaway–Sant'Anna identification of group-time average treatment effects](callaway-santanna-group-time-att-identification.md)
 - [Convex aggregation of group-time treatment effects without cross-period contamination](nonnegative-aggregation-of-group-time-effects.md)
+- [Cohort Mean](cohort-mean.md)
+- [Panel Design Conditions](panel-design-conditions.md)
