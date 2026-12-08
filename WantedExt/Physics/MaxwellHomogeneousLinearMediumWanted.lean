@@ -39,9 +39,7 @@ public def solvesMaxwell
     Space.curl (fun y => H (y, t)) x =
       σ • E (x, t) + ε • deriv (fun τ : ℝ => E (x, τ)) t
 
-/-- Maxwell's equations in a homogeneous isotropic linear medium: `C¹`
-characterization through the macroscopic equations, plus the `C²`
-divergence-propagation consequence.
+/-- **Maxwell's equations and propagation of divergence constraints in a homogeneous medium**
 
 Let `Ω ⊆ ℝ³` be open, `J ⊆ ℝ` an open interval, and `ε > 0`, `μ > 0`, `σ ≥ 0`
 the permittivity, permeability and conductivity. For continuously differentiable
@@ -56,11 +54,13 @@ equations on `Ω × J`, taking the divergence gives `∂ₜ(∇ ⬝ H) = 0` and
 `ε ∂ₜ(∇ ⬝ E) = -σ ∇ ⬝ E`, so the divergence equations hold for all times in the
 interval `J` once they hold at one time.
 
-Sources: D. H. Staelin, *Electromagnetics and Applications*, §2.5, "Maxwell's
-equations and media",
-https://phys.libretexts.org/Bookshelves/Electricity_and_Magnetism/Electromagnetics_and_Applications_%28Staelin%29/02%3A_Introduction_to_Electrodynamics/2.05%3A_Electric_and_magnetic_fields_in_media;
-J. D. Jackson, *Classical Electrodynamics*, 3rd edition, Wiley, 1999, Chapter 6;
-D. M. Pozar, *Microwave Engineering*, 4th edition, Wiley, 2012, Chapter 1. -/
+Source: D. H. Staelin, *Electromagnetics and Applications*, MIT OCW 6.013, Spring 2009,
+ch. 2, §2.5.1, equations (2.5.1)–(2.5.7) (field equations and constitutive relations):
+https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/MIT6_013S09_chap02.pdf
+
+Source: J. D. Jackson, *Classical Electrodynamics*, 3rd ed., Wiley, 1999, ch. 6 (background).
+
+Source: D. M. Pozar, *Microwave Engineering*, 4th ed., Wiley, 2012, ch. 1 (background). -/
 public theorem_wanted maxwellHomogeneousLinearMedium
     (Ω : Set (Space 3)) (J : Set ℝ) (ε μ σ : ℝ)
     (E H : Space 3 × ℝ → EuclideanSpace ℝ (Fin 3))
