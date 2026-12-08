@@ -30,11 +30,9 @@ which is unstable unless $n/(n - mk)$ is small (the authors recommend $< 2$). If
 
 $$\hat h^2_{g,\mathrm{local},i} = g(\hat\beta_i, k) - \frac{k}{n}(1 - h_g^2), \qquad \operatorname{Var}[\hat h^2_{g,\mathrm{local},i}] = \operatorname{Var}[g(\hat\beta_i, k)] + \Bigl(\frac{k}{n}\Bigr)^2\operatorname{Var}[h_g^2] .$$
 
-## Remarks
+## Expansion
 
-Noise in $\hat V$ mostly corrupts its small eigenvalues, whose reciprocals blow up in the full quadratic form, while the leading projections carry most of the signal. Truncation keeps only $k$ terms, each contributing $(1 - h^2)/n$ of pure noise in expectation when the retained eigenpairs match, which the $-k$ and $n - k$ correct; a mismatch $\hat w_i \ne w_i$ rescales both the noise and the signal of term $i$ by $w_i/\hat w_i$. Ridge regularization ($\hat w_i \mapsto \hat w_i + \lambda$) instead shrinks every term and biases the estimate downwards. With several loci the residual variance depends on all local heritabilities, which couples the corrections into an $m \times m$ linear system; summing the equations with equal $k$ gives the closed form for $\hat h_g^2$.
-
-## Depends on
+Statement prerequisites:
 
 - [Unbiased local SNP heritability from GWAS summary statistics](unbiased-local-snp-heritability-from-gwas-summary-statistics.md)
 
