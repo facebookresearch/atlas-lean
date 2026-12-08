@@ -23,7 +23,7 @@
 - [Exactly k* p-values lie below the step-up threshold](num-below-step-up-index.md)
 - [Setting a p-value to zero does not decrease the step-up index](step-up-index-le-update.md)
 - [The step-up index is positive once a p-value is zero](one-le-step-up-index-update.md)
-- [Replacing a rejected p-value by zero keeps the step-up index](step-up-index-update-eq.md)
+- [Zeroing a p-value at most its updated step-up threshold keeps the step-up index](step-up-index-update-eq.md)
 - [Leave-one-out property of step-up procedures](step-up-leave-one-out.md)
 - [Measurability of the count below a random threshold](measurable-num-below-comp.md)
 - [Measurability of the count below a fixed threshold](measurable-num-below.md)
