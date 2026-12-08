@@ -12,7 +12,7 @@ for $q \in A^*$, $a \in A$ and $u \in \Sigma^*$. Two words $u, v \in \Sigma^*$ a
 
 ## Remarks
 
-The source's claims beyond the statement above. From the opening of Section 3: "We want to model the behavior of a fifo-queue whose entries come from a finite set $A$ with $|A| \geq 2$ (if $A$ is a singleton, the queue degenerates into a partially blind counter)." Lemma 3.3(3): "$a\bar b \equiv \bar b a$ if $a \neq b$". Example 3.1: "Differently, we have $\varepsilon.\bar a a = \bot \neq \varepsilon = \varepsilon.a\bar a$, i.e., the sequences of basic actions $\bar a a$ and $a\bar a$ behave differently on certain queues."
+The source's claims beyond the statement above. From the opening of Section 3: "We want to model the behavior of a fifo-queue whose entries come from a finite set $A$ with $|A| \geq 2$ (if $A$ is a singleton, the queue degenerates into a partially blind counter)." Lemma 3.3(3): "$a\bar b \equiv \bar b a$ if $a \neq b$". Example 3.1: "Differently, we have $\varepsilon.\bar a a = \bot \neq \varepsilon = \varepsilon.a\bar a$, i.e., the sequences of basic actions $a\bar a$ and $\bar a a$ behave differently on certain queues."
 
 ## Expansion
 
