@@ -14,18 +14,16 @@ public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitudeCoefficients
 public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitudeBands
 
 /-!
-# Faithful coefficient detection of native holim amplitude
+# Detecting homotopy-limit bounds with faithful coefficients
 
-A faithful additive coefficient functor reflects actual zero objects
-through the original identity and zero maps. Exactness therefore detects
-uniform stage cohomology amplitude by the native homology comparison.
+An exact faithful additive functor F preserves and reflects zero
+cohomology objects, and hence uniform stage cohomological bounds.
+If F preserves ∏_n H^a(K_n), it also preserves and reflects vanishing
+of the top R¹lim obstruction and, under the stage bound, the sharp upper bound.
 
-Preservation of the actual top cohomology product detects the top R1lim
-obstruction and sharp amplitude, even without an assumed holim comparison
-isomorphism. Preservation of the actual complex product gives the native
-holim coefficient isomorphism in every degree and detects full upper,
-lower and interval amplitudes. All maps are the original coefficient and
-Milnor maps; no output zero-object or amplitude result is supplied.
+Preservation of the product of tower complexes after applying F
+degreewise gives a homotopy-limit homology comparison isomorphism.
+Faithfulness then detects all upper, lower, and interval bounds.
 -/
 
 @[expose] public noncomputable section
@@ -79,8 +77,8 @@ theorem top_obstruction_isZero_iff :
       (SequentialMilnorAmplitudeCoefficients.topCoefficientIso (F := F) (K := K) (a := a))).mpr h)
   · exact SequentialMilnorAmplitudeCoefficients.mapped_top_isZero F
 
-/-- The sharp bound is detected by faithful coefficients through the
-actual top product only, using the original top-obstruction equivalence. -/
+/-- Under the stage upper bound, exact faithful coefficients preserving
+the top-cohomology product preserve and reflect the sharp upper bound. -/
 theorem sharp_bound_iff (hK : StageLE K a) :
     HolimLE (SequentialHolimMilnorCoefficients.mapped F K) a ↔ HolimLE K a := by
   rw [sharp_iff_top_isZero (SequentialMilnorAmplitudeCoefficients.mapped_stage_bound F hK),

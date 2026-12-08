@@ -13,16 +13,14 @@ module
 public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitude
 
 /-!
-# Original native holim edge computations when the preceding R1lim vanishes
+# Milnor edge isomorphisms when the preceding R¹lim vanishes
 
-The original Milnor row has zero left endpoint when the actual preceding
-R1lim object is zero. Native exactness makes its original edge monomorphic,
-and its original epimorphism gives an actual edge isomorphism. Every
-chosen limit projection is then the original native stage cohomology map.
+If R¹lim H^(j-1)(K_n) = 0, the Milnor edge map gives
+H^j(holim K) ≅ lim H^j(K_n).
+Composing with the n-th limit projection is the cohomology map induced
+by holim K → K_n.
 
-Native tower-map naturality retains these original edge computations.
-This is a conditional computation from the actual Milnor endpoints, not
-an assumed homology/limit comparison or inverse-limit exactness theorem.
+This isomorphism and its projection formulas are natural in tower maps.
 -/
 
 @[expose] public noncomputable section

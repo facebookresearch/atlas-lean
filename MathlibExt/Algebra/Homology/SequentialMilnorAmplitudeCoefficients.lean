@@ -14,17 +14,15 @@ public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitudeMaps
 public import MathlibExt.Algebra.Homology.SequentialHolimMilnorCoefficients
 
 /-!
-# Actual coefficient naturality of the native holim amplitude obstruction
+# Coefficient maps on the top Milnor obstruction
 
-Exact additive coefficients retain the uniform stage cohomology bound
-through the original native homology coefficient isomorphisms. The
-existing coefficient Milnor row identifies the top obstruction map with
-the actual coefficient holim cohomology map under the earned top isomorphisms.
+An exact additive functor F preserves a uniform upper bound on stage
+cohomology. The coefficient Milnor square identifies its map on
+R¹lim H^a(K_n) with its map on H^(a+1)(holim K) under the top isomorphisms.
 
-Preservation of the actual top homology product transports top R1lim
-vanishing and therefore the sharp bound. This is a particular original
-product condition, not an assumed output comparison or blanket exactness
-of inverse limit.
+If F preserves the product ∏_n H^a(K_n), the top coefficient comparison
+is an isomorphism. It then transports vanishing of the top obstruction
+and the sharp homotopy-limit upper bound.
 -/
 
 @[expose] public noncomputable section
@@ -56,8 +54,7 @@ theorem mapped_stage_bound {K : ℕᵒᵖ ⥤ CochainComplex C ℤ} {a : ℤ} (h
   exact (Iso.isZero_iff (NativeCoefficientHomology.iso F (K.obj (op n)) q)).mp
     (F.map_isZero (hK n q hq))
 
-/-- The original coefficient Milnor injection square is precisely the
-native top obstruction comparison, including its original coefficient value. -/
+/-- The top Milnor isomorphism commutes with exact coefficient change. -/
 @[reassoc]
 theorem topIso_coefficient {K : ℕᵒᵖ ⥤ CochainComplex C ℤ} {a : ℤ} (hK : StageLE K a) :
     SequentialHolimMilnorCoefficients.left F K a ≫
@@ -70,8 +67,8 @@ section PreservedTopProduct
 variable {K : ℕᵒᵖ ⥤ CochainComplex C ℤ} {a : ℤ}
   [PreservesLimit (Discrete.functor (fun n : ℕ => (K.obj (op n)).homology a)) F]
 
-/-- Native preservation of the actual preceding homology product gives
-the original first-derived coefficient comparison isomorphism. -/
+/-- The coefficient comparison on R¹lim is an isomorphism when F preserves
+the top-cohomology product. -/
 def topCoefficientIso : F.obj (topObstruction K a) ≅
     topObstruction (SequentialHolimMilnorCoefficients.mapped F K) a :=
   asIso (SequentialHolimMilnorCoefficients.left F K a)

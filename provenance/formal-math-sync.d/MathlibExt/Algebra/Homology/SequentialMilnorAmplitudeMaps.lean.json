@@ -4,7 +4,7 @@
       "path": "MathlibExt/Algebra/Homology/SequentialMilnorAmplitudeMaps.lean",
       "disposition": "diverged",
       "backport": "pending",
-      "published_sha256": "f2ce8253421ae45d135943ee1cb25a1dcfc2f60cbdfb640d590a2d42cfc16bc6",
+      "published_sha256": "e8381be65ebb2e72f8c3d8077c31c4fb1699d2fc5ce159b6f0c4bb1c240533ad",
       "rationale": "Retain actual top-isomorphism tower-map naturality and original stage/edge invisibility of top obstruction classes."
     }
   ]

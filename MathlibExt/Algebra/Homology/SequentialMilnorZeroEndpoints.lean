@@ -13,16 +13,14 @@ module
 public import MathlibExt.Algebra.Homology.SequentialHolimDerivedMilnor
 
 /-!
-# Actual zero endpoints of the native Milnor row
+# Zero inverse systems and the Milnor endpoints
 
-When every actual coefficient of an inverse tower is zero, native product
-projections make its chosen product zero. The original monic limit-to-
-product map and original epic R1lim quotient then make both chosen
-Milnor endpoint objects zero.
+If every object of an inverse system A is zero, then its product and
+inverse limit are zero. Under the hypotheses defining R¹lim, that
+first derived limit is also zero.
 
-These are consequences of the original operators and native universal
-properties, without assuming exactness of inverse limit or selecting
-zero endpoint isomorphisms.
+The limit embeds into the product, and R¹lim is a quotient of the
+product by the sequential difference map.
 -/
 
 @[expose] public noncomputable section

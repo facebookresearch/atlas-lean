@@ -4,7 +4,7 @@
       "path": "MathlibExt/Algebra/Homology/SequentialRlimAmplitudeCoefficients.lean",
       "disposition": "diverged",
       "backport": "pending",
-      "published_sha256": "694bdaaf97d189a85914346eedf5b7cc12450ad357cc6908bde49213024e9fd7",
+      "published_sha256": "5150aea45a86bf732f2c3ce007198d0f9cddf0be56ce3dcd88f1866ac3e7ffc7",
       "rationale": "Transport and faithfully detect actual native Rlim sharp amplitude through the original top coefficient product."
     }
   ]

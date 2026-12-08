@@ -21,18 +21,17 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 /-!
-# A sharp native Milnor upper bound with genuinely unbounded lower cohomology
+# A sharp upper bound with unbounded lower cohomology
 
-The literal zero-differential family is F2 in every nonpositive integer
-degree and zero in positive degrees. The actual constant tower retains
-this original complex. Its top homology bonds are original identity maps,
-so their explicit sections earn top R1lim vanishing and sharp holim
-cohomology vanishing above zero.
+Let the zero-differential complex have F₂ in every nonpositive degree
+and zero in positive degrees, and form its constant tower.
+The top-cohomology transitions are identities, so R¹lim of the top
+cohomology tower vanishes and holim K has upper bound zero.
 
-Every nonpositive cohomology object is nonzero and finite dimensional by
-the actual native zero-family homology chart. Thus the lower cohomology
-tail is unbounded; no bounded-below or output-computation hypothesis is
-used. The example remains an actual native holim computation.
+The Milnor edge identifies its cohomology in each degree with that
+of the complex. Every nonpositive cohomology object is nonzero and
+finite dimensional. This gives a sharp upper bound with no lower
+cohomological bound.
 -/
 
 @[expose] public noncomputable section
@@ -103,8 +102,8 @@ def homologyTowerIso (q : ℤ) :
     change 𝟙 _ ≫ 𝟙 _ = 𝟙 _ ≫ homologyMap (𝟙 complex) q
     rw [homologyMap_id])
 
-/-- The actual native edge and original constant-limit projection earn
-the original complex cohomology value in every unbounded integer degree. -/
+/-- The Milnor edge and constant-limit comparison identify the homotopy-limit
+cohomology with the complex cohomology in every degree. -/
 def holimHomologyIso (q : ℤ) : (sequentialHomotopyLimit K).homology q ≅ complex.homology q :=
   SequentialMilnorAmplitudeEdge.iso K (q - 1) q (by omega) (allDegree_limOne_zero (q - 1)) ≪≫
     HasLimit.isoOfNatIso (homologyTowerIso q).symm ≪≫

@@ -16,19 +16,17 @@ public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitudeMaps
 public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitudeBands
 
 /-!
-# The actual non-ML top-degree loss in native holim amplitude
+# A nonzero top obstruction for the finite-support shift tower
 
-The original F2 prepend-zero tower is put in native degree-zero single
-complexes. Every actual stage has cohomology only in degree zero, while
-the actual top R1lim class is nonzero. Its image under the earned top
-Milnor isomorphism is nonzero H1 of the original native holim and has
-zero value at every native stage.
+Place the prepend-zero shift tower on ℕ →₀ F₂ in cochain degree zero.
+Every stage has cohomology only in degree zero, while a nonzero R¹lim
+class maps under the Milnor injection to a nonzero H¹(holim K) class.
+Its projection to every stage and its Milnor edge value are zero.
 
-Thus the one-step amplitude bound holds and the sharp zero upper bound
-fails for this actual non-ML top tower. The original diagonal and W
-inclusion maps retain their previously earned nonzero/zero readouts.
-This is a native holim client, without an identification with RΓ or an
-assertion about a sharp finite-amplitude theorem for another functor.
+Thus the homotopy limit has upper bound one but not upper bound zero.
+The top-cohomology tower is not Mittag–Leffler.
+This is a homotopy-limit computation; an RΓ interpretation requires
+a separate comparison.
 -/
 
 @[expose] public noncomputable section
@@ -76,8 +74,7 @@ theorem holimClass_ne_zero : holimClass ≠ 0 := by
   intro h
   exact topClass_ne_zero (by rw [← holimClass_read, h, map_zero])
 
-/-- The actual native Milnor injection is the same original map as the
-top amplitude isomorphism in this importing coefficient world. -/
+/-- The Milnor injection sends topClass to holimClass. -/
 theorem native_injection_value :
     (SequentialHolimDerivedMilnor.injection K 0 1 (by rfl)).hom topClass = holimClass := rfl
 

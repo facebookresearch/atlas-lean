@@ -14,18 +14,17 @@ public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitudeMaps
 public import MathlibExt.Algebra.Homology.AbelianInverseSystemDerivedLimit
 
 /-!
-# Actual native unbounded Rlim amplitude through its earned holim realization
+# Cohomological bounds for derived inverse limits
 
-The published native Rlim realization identifies its cohomology with the
-actual product-difference holim of the original system-complex tower.
-The generic Milnor bounds therefore give one-step and sharp bounds for
-this actual Rlim functor. The top obstruction is still the original
-R1lim of the original top cohomology tower.
+For a complex I of inverse systems, its cohomological realization gives
+H^q(Rlim I) ≅ H^q(holim K), where K is the associated tower of complexes.
+A uniform stage upper bound a gives an upper bound a+1 for Rlim I.
+The top isomorphism is R¹lim H^a(K_n) ≅ H^(a+1)(Rlim I).
 
-Its top isomorphism and original native map naturality retain the actual
-Rlim arrows. This is an earned comparison for native Rlim of system
-complexes; no identification with an unrelated derived-section functor
-or actual resolution totalization is assumed.
+The sharper upper bound a is equivalent to vanishing of this obstruction,
+and the top isomorphism is natural in maps of complexes of inverse systems.
+These statements concern the derived inverse-limit functor.
+An identification with RΓ requires a separate comparison.
 -/
 
 @[expose] public noncomputable section
@@ -54,7 +53,7 @@ abbrev tower (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) := InverseSystemInjectiv
 def LE (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) (a : ℤ) : Prop :=
   ∀ q : ℤ, a < q → IsZero ((H (C := C) q).obj ((RF (C := C)).obj (DerivedCategory.Q.obj I)))
 
-/-- The actual native realization transfers the original Milnor bound. -/
+/-- The homotopy-limit realization transfers the upper bound a+1 to Rlim I. -/
 theorem one_step {I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ} {a : ℤ} (hI : StageLE (tower I) a) : LE I (a + 1) := by
   intro q hq
   exact (Iso.isZero_iff (AbelianInverseSystemDerivedLimit.homologyRealization I q)).mpr
@@ -86,8 +85,7 @@ theorem sharp_iff_top_isZero {I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ} {a : ℤ
     exact (Iso.isZero_iff (topIso I a hI)).mpr (h (a + 1) (by omega))
   · exact sharp hI
 
-/-- The original native Rlim map is the actual map on top obstruction
-cohomology under the two earned top identifications. -/
+/-- The top R¹lim isomorphism is natural in maps of complexes of inverse systems. -/
 @[reassoc]
 theorem topIso_naturality {I J : CochainComplex (ℕᵒᵖ ⥤ C) ℤ} {a : ℤ}
     (hI : StageLE (tower I) a) (hJ : StageLE (tower J) a) (f : I ⟶ J) :

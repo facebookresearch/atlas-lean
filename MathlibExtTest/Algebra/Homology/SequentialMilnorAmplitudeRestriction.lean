@@ -16,18 +16,17 @@ public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitudeCoefficients
 public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitudeDetection
 
 /-!
-# Actual coefficient transport of a nonzero Milnor amplitude obstruction
+# Restriction of scalars preserves a nonzero Milnor obstruction
 
-Restrict the original F2 finite-support tower to integer modules through
-the actual native restriction functor. Exactness retains its original
-stage bound, and native product preservation gives the actual top R1lim
-coefficient isomorphism. The original nonzero top class stays nonzero.
+Restrict the finite-support shift tower from F₂-modules to ℤ-modules.
+The restriction functor is exact, faithful, and preserves products.
+Its top R¹lim coefficient comparison carries the nonzero source class
+to a nonzero class in the restricted tower.
 
-The native coefficient Milnor map carries the actual source H1 class to
-the independently computed target top class under the earned amplitude
-isomorphism. Thus the one-step loss and failure of the sharp zero upper
-bound are retained by these literal coefficient maps, without a chosen
-output map or injectivity preservation assumption.
+The coefficient Milnor middle map sends the source H¹(holim K) class
+to the class obtained from the target top isomorphism.
+The upper bound one and failure of upper bound zero persist,
+and faithful restriction detects the sharp-bound condition.
 -/
 
 @[expose] public noncomputable section
@@ -73,8 +72,7 @@ theorem holimClass_ne_zero : holimClass ≠ 0 := by
   intro h
   exact topClass_ne_zero (by rw [← holimClass_read, h, map_zero])
 
-/-- This is the actual published coefficient Milnor middle map, with
-its original source cohomology class and independently computed target. -/
+/-- The coefficient Milnor middle map sends the source homotopy-limit class to holimClass. -/
 theorem actual_coefficient_map_value :
     (SequentialHolimMilnorCoefficients.middle Φ K 1).hom
       (SequentialMilnorAmplitudeFinsupp.holimClass : Φ.obj ((sequentialHomotopyLimit K).homology 1)) =
@@ -98,8 +96,7 @@ theorem not_sharp : ¬ SequentialMilnorAmplitude.HolimLE mapped 0 := by
   have hz := h 1 (by decide)
   exact holimClass_ne_zero (congrArg (fun f => f.hom holimClass) (hz.eq_of_src (𝟙 _) 0))
 
-/-- Actual faithful restriction detects the same sharp-amplitude
-condition through native preservation of the original top product. -/
+/-- Faithful restriction preserves and reflects the sharp degree-zero upper bound. -/
 theorem faithful_sharp_detection : SequentialMilnorAmplitude.HolimLE mapped 0 ↔
     SequentialMilnorAmplitude.HolimLE K 0 :=
   SequentialMilnorAmplitudeDetection.sharp_bound_iff Φ SequentialMilnorAmplitudeFinsupp.stage_bound

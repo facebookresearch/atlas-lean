@@ -14,17 +14,16 @@ public import MathlibExt.Algebra.Homology.SequentialRlimAmplitude
 public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitudeDetection
 
 /-!
-# Actual coefficient transport and detection of native Rlim amplitude
+# Coefficient transport and detection of derived-limit bounds
 
-Exact coefficients retain the original system-complex stage bound.
-The earned native Rlim/holim realization transfers the one-step bound
-to the actual coefficient system. Preservation of the original top
-cohomology product transports top R1lim vanishing and the sharp bound.
+An exact additive functor F preserves the uniform stage upper bound
+for a complex of inverse systems and hence the upper bound a+1 for
+its derived inverse limit.
 
-Faithful exact coefficients detect that same sharp native Rlim bound
-through the top obstruction isomorphism. This does not assume a model or
-identify native Rlim with another derived-section functor; the only
-comparison used is the original published native Rlim realization.
+If F preserves the top-cohomology product, it transports the top R¹lim
+obstruction and the sharper upper bound a. If F is also faithful,
+it reflects that sharp bound.
+Using these derived-limit statements for RΓ requires a separate identification.
 -/
 
 @[expose] public noncomputable section
@@ -78,8 +77,8 @@ theorem mapped_sharp (hI : StageLE (InverseSystemInjectiveModels.tower I) a)
   apply SequentialRlimAmplitude.sharp (mapped_stage F hI)
   simpa only [AbelianInverseSystemCoefficients.tower_complexes] using ht
 
-/-- Faithfulness reflects the actual top obstruction, so the sharp
-native Rlim amplitude condition is detected through this top product. -/
+/-- Exact faithful coefficients preserving the top-cohomology product
+preserve and reflect the sharp derived-limit upper bound. -/
 theorem sharp_detection [F.Faithful] (hI : StageLE (InverseSystemInjectiveModels.tower I) a) :
     SequentialRlimAmplitude.LE (mapped F I) a ↔ SequentialRlimAmplitude.LE I a := by
   rw [SequentialRlimAmplitude.sharp_iff_top_isZero (mapped_stage F hI),

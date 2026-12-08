@@ -13,16 +13,14 @@ module
 public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitude
 
 /-!
-# Finite cohomological bands of the actual native holim
+# Cohomological intervals for sequential homotopy limits
 
-Uniform vanishing below b is retained by the native holim because both
-actual Milnor endpoints are already zero there. Together with the upper
-amplitude theorem, a stage band from b to a gives a holim band from b to
-a+1. Earned top R1lim vanishing gives the sharp band from b to a.
+If every stage has cohomology zero below b, then holim K also has
+cohomology zero below b. A uniform stage interval [b,a] therefore gives
+the homotopy limit the interval [b,a+1].
 
-The lower statement does not require a termwise lower bound on the
-complexes. The upper one-step loss remains exactly the original top
-derived-limit obstruction, without a blanket exactness or ML claim.
+The sharper interval [b,a] holds exactly when R¹lim H^a(K_n) vanishes.
+The hypotheses are bounds on stage cohomology.
 -/
 
 @[expose] public noncomputable section

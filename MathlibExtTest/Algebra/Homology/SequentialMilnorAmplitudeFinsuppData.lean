@@ -16,17 +16,14 @@ public import Mathlib.Data.ZMod.Basic
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
-# Actual non-ML top coefficients for the native Milnor amplitude obstruction
+# The finite-support shift tower is not Mittag–Leffler
 
-The coefficient world is F2 and the original tower is prepend-zero shift
-on finitely supported vectors. Its actual nonzero R1lim coefficient class
-is retained from the public finite-support proof.
+Let T be the prepend-zero shift on ℕ →₀ F₂. Restriction from stage n
+to stage zero is T^n. Its image contains the n-th basis vector, whereas
+every vector in the image of T^(n+1) has zero n-th coordinate.
 
-The original restriction to zero is the corresponding shift power. Its
-range contains the matching shifted first-basis vector, while the next
-range has zero in that coordinate. Native range stabilization would
-contradict that original coordinate. Thus this actual top tower is
-non-Mittag-Leffler, without an assumed obstruction or failure statement.
+The images of the restriction maps therefore do not stabilize, so the
+tower is not Mittag–Leffler. Its canonical basis class in R¹lim is nonzero.
 -/
 
 @[expose] public noncomputable section
@@ -81,8 +78,7 @@ theorem shiftPower_basis (r : ℕ) : (T ^ r) (firstBasisVector (1 : k)) r = 1 :=
     rw [vectorShift_succ]
     exact ih
 
-/-- The actual range sequence into zero is strictly decreasing at every
-possible chosen stabilization stage. -/
+/-- Strictly decreasing images of restrictions to stage zero rule out the Mittag–Leffler property. -/
 theorem not_MittagLeffler : ¬ A.IsSequentialMittagLeffler := by
   intro h
   rw [Functor.isSequentialMittagLeffler_iff_range_stabilizes] at h

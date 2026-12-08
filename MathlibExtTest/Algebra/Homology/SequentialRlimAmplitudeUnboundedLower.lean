@@ -16,17 +16,16 @@ public import MathlibExt.Algebra.Homology.SequentialSplitRlimUnits
 public import MathlibExt.Algebra.Homology.ZeroFamilyConstantModels
 
 /-!
-# A sharp actual native Rlim amplitude bound with unbounded lower degrees
+# A derived-limit upper bound with unbounded lower degrees
 
-The original finite-dimensional F2 zero family in all nonpositive degrees
-is put in the actual constant-system complex. Its actual tower is the
-same unbounded-lower cohomological family. Original identity transition
-sections earn top R1lim vanishing and computation by the native Rlim unit.
+Form the complex of constant inverse systems from the F₂
+zero-differential family in all nonpositive degrees.
+Identity top-cohomology transitions give R¹lim vanishing and upper
+bound zero for its derived inverse limit, despite unbounded lower cohomology.
 
-The native Rlim amplitude theorem therefore gives the sharp zero upper
-bound on this actual system complex. The actual native realization retains
-the original holim cohomology bound. No identification with RΓ or another
-total derived model is assumed.
+Degreewise identity sections also make the derived-limit unit an isomorphism.
+These are statements about derived inverse limits.
+An interpretation as RΓ requires a separate comparison.
 -/
 
 @[expose] public noncomputable section

@@ -16,18 +16,15 @@ public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitudeMaps
 public import Mathlib.Algebra.Homology.SingleHomology
 
 /-!
-# Native Milnor amplitude and endpoint values for arbitrary single degrees
+# Homotopy limits of inverse systems in a single degree
 
-An original inverse system placed in native single degree a has uniform
-cohomological band [a,a]. The generic actual Milnor amplitude therefore
-gives the original holim band [a,a+1]. Native single homology charts and
-the original Milnor top and edge isomorphisms identify its two possible
-cohomology objects with the original limit and R1lim of the system.
+Place an inverse system A in cochain degree a and let K be the resulting
+tower. Its homotopy limit has cohomology only in degrees a and a+1, with
+isomorphisms H^a(holim K) ≅ lim A and R¹lim A ≅ H^(a+1)(holim K).
 
-Both original endpoint maps are natural for actual tower maps, and the
-sharp upper bound is equivalent to vanishing of the original R1lim.
-The existing native singles, limit and Milnor engines are reused; no
-arbitrary-degree model or output comparison is assumed.
+The isomorphisms come from the Milnor edge and injection and are natural
+in maps of inverse systems. The sharp upper bound a holds exactly when
+R¹lim A vanishes.
 -/
 
 @[expose] public noncomputable section
@@ -62,8 +59,7 @@ theorem stage_lower (A : ℕᵒᵖ ⥤ C) (a : ℤ) : StageGE (tower A a) a := b
 theorem band (A : ℕᵒᵖ ⥤ C) (a : ℤ) : HolimBand (tower A a) a (a + 1) :=
   one_step_band ⟨stage_lower A a, stage_upper A a⟩
 
-/-- This is the actual native single-degree homology isomorphism at
-each original system object, assembled through its original map law. -/
+/-- The degree-a cohomology tower of A placed in degree a is naturally isomorphic to A. -/
 def homologyTowerIso (A : ℕᵒᵖ ⥤ C) (a : ℤ) : A ≅ sequentialHomologyTower (tower A a) a :=
   NatIso.ofComponents (fun n => (singleObjHomologySelfIso (ComplexShape.up ℤ) a (A.obj n)).symm)
     (fun f => (singleObjHomologySelfIso_inv_naturality (ComplexShape.up ℤ) a (A.map f)).symm)

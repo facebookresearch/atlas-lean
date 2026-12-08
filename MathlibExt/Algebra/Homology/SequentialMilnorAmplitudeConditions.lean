@@ -14,16 +14,15 @@ public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitude
 public import MathlibExt.CategoryTheory.Limits.Shapes.SequentialEventuallySplitDifference
 
 /-!
-# Earned top-degree conditions for sharp native holim amplitude
+# Conditions for vanishing of the top Milnor obstruction
 
-An epimorphic original difference on the actual top cohomology tower
-makes its actual R1lim quotient zero. The generic sharp Milnor amplitude
-criterion then applies to the original native holim.
+If the difference map on ∏_n H^a(K_n) is an epimorphism, then
+R¹lim H^a(K_n) = 0. Together with the uniform stage upper bound a,
+this gives the same upper bound for holim K.
 
-Literal sections of top transition maps from a fixed stage onward, or
-actual eventual top transition isomorphisms, earn that epimorphism through
-the existing recursive difference APIs. These are conditions on original
-maps; no ML, output isomorphism or chosen model is assumed.
+Sections of the top-cohomology transition maps from a fixed stage onward
+make the difference map a split epimorphism. Eventual transition
+isomorphisms are a special case.
 -/
 
 @[expose] public noncomputable section

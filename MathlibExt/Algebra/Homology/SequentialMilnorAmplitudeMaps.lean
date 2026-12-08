@@ -13,17 +13,16 @@ module
 public import MathlibExt.Algebra.Homology.SequentialMilnorAmplitude
 
 /-!
-# Original tower-map naturality of the native Milnor top obstruction
+# Naturality of the top Milnor isomorphism
 
-The top amplitude isomorphism is the original actual Milnor injection.
-Its native tower-map naturality therefore identifies the actual R1lim map
-of the original top homology towers with the actual H(a+1) holim map.
+For towers with uniform stage upper bound a, the Milnor injection
+identifies the map on R¹lim H^a(K_n) with the map on H^(a+1)(holim K).
+The top isomorphism is therefore natural in maps of towers.
 
-The original stage and edge maps vanish in that degree by the uniformly
-zero current homology tower. Thus every nonzero top obstruction class has
-its actual stage-invisible holim image. Original quasi-isomorphic stage
-maps preserve the stage amplitude hypothesis, without choosing a model or
-supplying an output naturality square.
+In degree a+1, every stage projection and the Milnor edge map are zero.
+A nonzero top obstruction class consequently has a nonzero homotopy-limit
+image whose projection to every stage is zero.
+Stagewise quasi-isomorphisms preserve the uniform cohomological upper bound.
 -/
 
 @[expose] public noncomputable section
@@ -60,8 +59,7 @@ theorem top_edge_zero {K : ℕᵒᵖ ⥤ CochainComplex C ℤ} {a : ℤ} (hK : S
     SequentialHolimDerivedMilnor.edge K a (a + 1) (by omega) = 0 :=
   (limit_endpoint_isZero hK (by omega)).eq_of_tgt _ _
 
-/-- Actual stagewise quasi-isomorphisms preserve the original uniform
-cohomological bound, including every unbounded lower degree. -/
+/-- Stagewise quasi-isomorphisms preserve the uniform cohomological upper bound. -/
 theorem StageLE_of_stage_quasiIso {K L : ℕᵒᵖ ⥤ CochainComplex C ℤ} {a : ℤ}
     (hK : StageLE K a) (f : K ⟶ L) [∀ n : ℕ, QuasiIso (f.app (op n))] : StageLE L a := by
   intro n q hq

@@ -14,17 +14,17 @@ public import MathlibExt.Algebra.Homology.SequentialMilnorZeroEndpoints
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
-# Upper cohomological amplitude of the actual native sequential holim
+# Upper cohomological bounds for sequential homotopy limits
 
-Uniform stage cohomology vanishing above a gives native holim cohomology
-vanishing above a+1 by the two original Milnor endpoints. The actual
-Milnor injection identifies H(a+1) of holim with R1lim of the original
-top cohomology tower. Its vanishing gives the sharp bound above a, and
-the same actual isomorphism proves the converse.
+Let C be abelian with enough injectives and exact countable products.
+For a tower K of cochain complexes, the Milnor short exact sequence is
+0 → R¹lim H^(q-1)(K_n) → H^q(holim K) → lim H^q(K_n) → 0.
+If H^q(K_n) = 0 for every n and q > a, then H^q(holim K) = 0 for q > a+1.
 
-No lower cohomological bound, ML or supplied Milnor isomorphism is used.
-The object is the actual native product-difference holim; identifying it
-with another derived functor requires a separate earned comparison.
+The Milnor injection gives R¹lim H^a(K_n) ≅ H^(a+1)(holim K).
+Thus vanishing above a is equivalent to vanishing of this top obstruction.
+There is no lower cohomological bound in the hypotheses.
+Applying these results to RΓ requires a separate identification with holim K.
 -/
 
 @[expose] public noncomputable section
@@ -61,8 +61,8 @@ theorem derived_endpoint_isZero {K : ℕᵒᵖ ⥤ CochainComplex C ℤ} {a q : 
     IsZero (SequentialCoefficient.derivedOne.obj (sequentialHomologyTower K q)) :=
   SequentialMilnorZeroEndpoints.derivedOne_isZero _ (fun n => hK n q hq)
 
-/-- This is the actual Milnor injection, made invertible by the zero
-actual right endpoint and native exactness, not an output assumption. -/
+/-- Under the uniform stage upper bound, the Milnor injection identifies
+R¹lim H^a(K_n) with H^(a+1)(holim K). -/
 def topIso (K : ℕᵒᵖ ⥤ CochainComplex C ℤ) (a : ℤ) (hK : StageLE K a) :
     topObstruction K a ≅ (sequentialHomotopyLimit K).homology (a + 1) := by
   let S := SequentialHolimDerivedMilnor.shortComplex K a (a + 1) (by omega)
@@ -85,8 +85,7 @@ theorem one_step {K : ℕᵒᵖ ⥤ CochainComplex C ℤ} {a : ℤ} (hK : StageL
   have hright : IsZero S.X₃ := limit_endpoint_isZero hK (by omega)
   exact hS.exact.isZero_X₂ (hleft.eq_of_src _ _) (hright.eq_of_tgt _ _)
 
-/-- The top actual R1lim condition discharges the only possible extra
-cohomology degree. No blanket ML condition is assumed. -/
+/-- Vanishing of R¹lim H^a(K_n) removes the possible cohomology in degree a+1. -/
 theorem sharp {K : ℕᵒᵖ ⥤ CochainComplex C ℤ} {a : ℤ} (hK : StageLE K a)
     (hTop : IsZero (topObstruction K a)) : HolimLE K a := by
   intro q hq

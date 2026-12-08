@@ -4,7 +4,7 @@
       "path": "MathlibExt/Algebra/Homology/SequentialMilnorAmplitudeConditions.lean",
       "disposition": "diverged",
       "backport": "pending",
-      "published_sha256": "914c5711f0a7843533fb38cf20bc46efc4e822f725e20bbf9e5043e903f59b53",
+      "published_sha256": "574325732a80a1d8e40da0f7aab9848d6680287a2fa7e57f4f1e0e03aeb26ef4",
       "rationale": "Discharge the top obstruction from actual epic differences, original eventual sections and actual eventual top transition isomorphisms."
     }
   ]
