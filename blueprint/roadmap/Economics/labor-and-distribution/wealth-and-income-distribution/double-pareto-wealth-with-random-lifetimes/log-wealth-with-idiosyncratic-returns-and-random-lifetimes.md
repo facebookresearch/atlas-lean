@@ -11,11 +11,13 @@ $$\tfrac12 b_0^2 f''(x) - a_0 f'(x) - \delta f(x) = 0 \quad (x \neq x_0), \qquad
 
 These are the stationary Kolmogorov forward equation away from $x_0$ and the jump in the derivative that the reinjection of newborns at $x_0$ produces.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real functions and their derivatives; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
