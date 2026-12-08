@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FourEngelGroupsKourovka9Problem50Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "13da7051d2fbc5e4e991e1be2d8c9f6f514876a6da547bae33830e9e5e0ab942", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree). Also: import the proved Engel definitions from MathlibExt.GroupTheory.EngelElementLengthPolynomialKourovka11Problem88 instead of the retired wanted module. Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cc3066296c9c6b1599a75b6e9d0e422f72d45d6f7e6afaa1e5bbe3398fca66f1"}
+  ]
+}

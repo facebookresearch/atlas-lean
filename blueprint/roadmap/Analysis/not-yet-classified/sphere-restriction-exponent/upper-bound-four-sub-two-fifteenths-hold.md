@@ -1,6 +1,6 @@
 # Upper Bound Four Sub Two Fifteenths holds
 
-Bourgain's row holds: `C₄₆ ≤ 4 - 2/15`.
+The statement that Bourgain's row holds: `C₄₆ ≤ 4 - 2/15`.
 
 ## Sources
 
