@@ -2427,7 +2427,6 @@
   "WantedExt/TheoryOfComputation/HopcroftPaulValiantWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space, tree evaluation and treewidth"},
   "WantedExt/TheoryOfComputation/ImmuneSetExistence": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Existence of immune sets"},
   "WantedExt/TheoryOfComputation/InfinitaryRationalWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Rational relations and transductions"},
-  "WantedExt/TheoryOfComputation/InfinitePostCorrespondenceWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Post correspondence problem"},
   "WantedExt/TheoryOfComputation/InherentAmbiguityWanted": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Ambiguity of context-free grammars"},
   "WantedExt/TheoryOfComputation/IntegerWeightedAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Weighted and counter ω-automata"},
   "WantedExt/TheoryOfComputation/LL1ParsingWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Semantic LL(1) predictive parsing"},
