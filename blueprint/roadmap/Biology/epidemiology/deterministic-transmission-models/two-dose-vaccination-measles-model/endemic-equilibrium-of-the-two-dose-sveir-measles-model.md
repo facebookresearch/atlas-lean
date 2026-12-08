@@ -37,10 +37,6 @@ $$
 
 Positive coefficients are necessary for local asymptotic stability. The Routh–Hurwitz criterion for a quartic additionally requires $a_3 a_2 > a_1$ and $a_3 a_2 a_1 > a_1^2 + a_3^2 a_0$; the source asserts stability of the endemic equilibrium for $\mathcal R_0 > 1$ from coefficient positivity alone, without checking these inequalities.
 
-## Depends on
-
-- [Reproduction number and disease-free threshold of the two-dose SVEIR measles model](reproduction-number-and-disease-free-threshold-of-the-two-dose-sveir-measles-model.md)
-
 ## Expansion
 
 At equilibrium the $I$ equation gives $\alpha E^* = (\gamma + \delta + \mu) I^*$ and the $E$ equation gives $\beta S^* I^* = (\alpha + \mu) E^*$; with $I^* > 0$ these force $S^* = (\alpha + \mu)(\gamma + \delta + \mu)/(\alpha\beta)$, which equals $S^0/\mathcal R_0$. The vaccine compartments follow linearly from $S^*$. Substituting $V_1^*$ into the $S$ equation and using $\mu N = S^0 D/(\rho + \sigma + \mu)$ yields
@@ -50,6 +46,10 @@ $$
 $$
 
 so $I^* > 0$ exactly when $\mathcal R_0 > 1$. The coefficients of the quartic are obtained by expanding the reduced $4 \times 4$ Jacobian and simplifying with the equilibrium relation $\alpha\beta S^* = (\alpha + \mu)(\gamma + \delta + \mu)$.
+
+Statement prerequisites:
+
+- [Reproduction number and disease-free threshold of the two-dose SVEIR measles model](reproduction-number-and-disease-free-threshold-of-the-two-dose-sveir-measles-model.md)
 
 ## Sources
 
