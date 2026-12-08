@@ -16,13 +16,6 @@ $$\hat\rho_{g,\mathrm{local}} = \frac{z_{\mathrm{TWAS}}}{\sqrt{N_T\,h^2_{g,\math
 
 where in practice the variance explained by the locus's lead SNP is used for $h^2_{g,\mathrm{local}}(T)$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [In-sample LD matrix](../../../genomic-prediction-from-summary-statistics/ld-matrix.md)
-- [Unbiased local SNP heritability from GWAS summary statistics](../../../greml-and-haseman-elston-estimation-of-snp-herit/local-snp-heritability-from-summary-statistics/unbiased-local-snp-heritability-from-gwas-summary-statistics.md)
-
 ## Sources
 
 - N. Mancuso, H. Shi, P. Goddard et al., "Integrating gene expression with summary association statistics to identify genes associated with 30 complex traits", American Journal of Human Genetics 100 (2017), 473–487, Material and Methods ("Estimating Genetic Correlation of Expression and Complex Traits from Summary Data", "Genetic Correlation between Traits at the Level of Predicted Expression"), <https://doi.org/10.1016/j.ajhg.2017.01.031> (PMC5339290).
