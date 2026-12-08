@@ -19,7 +19,7 @@ The question does not assume any particular bound.
 
 ## Expansion
 
-Keep the ambient dimension and the counting convention explicit for each bound. The [planar unit-distance upper bound](../../../part-01/distinct-and-unit-distances/unit-distance-upper-bound.md) counts unordered pairs, so its bound for $f_2(n)$ has twice the constant. The [two-circle construction](unit-distance-pairs-from-two-orthogonal-circles.md) gives a separate lower bound in dimension four; it does not address the cases $d=2$ or $d=3$.
+TOPP 39 (12 February 2002, “Partial and Related Results”) gives $f_2(n)=O(n^{4/3})$, citing Spencer, Szemerédi and Trotter (1984), among others. See the [unordered planar bound](../../../part-01/distinct-and-unit-distances/unit-distance-upper-bound.md) and, in dimension four, the [two-circle construction](unit-distance-pairs-from-two-orthogonal-circles.md).
 
 ## Sources
 
