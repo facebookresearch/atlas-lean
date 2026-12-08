@@ -20,7 +20,7 @@ where $\mathcal C_*\models F$ means that $F$ is true at every pointed model of $
 
 ## Expansion
 
-State the soundness result with its proof prerequisites: validity of the reduction schemes, validity of the lifted base schemes and preservation of validity by the inherited rules and by action necessitation. The latter uses closure of $\mathcal C$ only for executable actions. As in the source, once soundness is established, the reduction theorem transfers validity to the action-free equivalent and completeness of the base logic then gives the required theorem.
+State the soundness result with its proof prerequisites: validity of the reduction schemes, validity of the lifted base schemes and preservation of validity by the two inherited rules and by action necessitation. The latter uses closure of $\mathcal C$ only for executable actions. As in the source, once soundness is established, the reduction theorem transfers validity to the action-free equivalent and completeness of the base logic then gives the required theorem.
 
 ## Sources
 
