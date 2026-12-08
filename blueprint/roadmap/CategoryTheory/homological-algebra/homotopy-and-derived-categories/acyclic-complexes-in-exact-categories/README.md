@@ -11,3 +11,4 @@ Conflation-exact complexes and the homotopy and derived categories they define. 
 - [Thickness of exact-category acyclic complexes with boundedness conditions](thickness-of-bounded-acyclic-complexes.md)
 - [Derived categories of an exact category with boundedness conditions](derived-categories-of-exact-categories.md)
 - [Recognizing derived isomorphisms by acyclic cones](acyclic-cone-recognizes-derived-isomorphism.md)
+- [Weak completion and bounded derived categories](weak-completion-and-bounded-derived-categories/README.md)
