@@ -1,7 +1,9 @@
 # For a nonempty CW complex $X$ and $n \ge 1$, the quotient $X^n/X^{n-1}$ is homeomorphic to a wedge of $n$-spheres, one for each $n$-cell, via the characteristic maps
 
 Let $X$ be a nonempty CW complex with $n$-skeleta $X^n$, and let $n \ge 1$. Let $\Phi_\alpha\colon D^n_\alpha \to X^n$ be the characteristic maps of the $n$-cells. If $X$ has at least one $n$-cell, the composite $\bigsqcup_\alpha D^n_\alpha \to X^n \to X^n/X^{n-1}$ induces a homeomorphism
+
 $$\Big(\bigsqcup_\alpha D^n_\alpha\Big)\Big/\Big(\bigsqcup_\alpha S^{n-1}_\alpha\Big) \xrightarrow{\ \cong\ } X^n/X^{n-1}.$$
+
 The left side is the wedge sum $\bigvee_\alpha D^n_\alpha/S^{n-1}_\alpha$, a wedge of $n$-spheres with one sphere for each $n$-cell. If there are no $n$-cells, then $X^n = X^{n-1}$ and $X^n/X^{n-1}$ is a point, the empty wedge.
 
 ## Proof sketch

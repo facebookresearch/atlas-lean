@@ -3,7 +3,9 @@
 Let $X$ be a topological space, $A \subseteq X$ a subspace, and $G$ an abelian group. Let $C_n(X)$ be the singular chain group of $X$, the free abelian group on the singular $n$-simplices $\sigma\colon \Delta^n \to X$, with singular boundary map $\partial_n\colon C_n(X) \to C_{n-1}(X)$. The singular chain group $C_n(A)$ is the subgroup spanned by the simplices with image in $A$, and $\partial_n$ carries it into $C_{n-1}(A)$. So $\partial_n$ induces a boundary map on the quotients $C_n(X, A) = C_n(X)/C_n(A)$, which form the relative singular chain complex of $(X, A)$.
 
 The *relative singular chain complex with coefficients in $G$* is the chain complex with groups $C_n(X, A; G) = (C_n(X)/C_n(A)) \otimes_{\mathbb{Z}} G$ and boundary maps $\partial_n \otimes \mathrm{id}_G\colon C_n(X, A; G) \to C_{n-1}(X, A; G)$. The *relative singular homology of $(X, A)$ with coefficients in $G$* is its homology:
+
 $$H_n(X, A; G) = \ker(\partial_n \otimes \mathrm{id}_G) \,/\, \operatorname{im}(\partial_{n+1} \otimes \mathrm{id}_G)$$
+
 for each integer $n \ge 0$.
 
 ## Expansion
