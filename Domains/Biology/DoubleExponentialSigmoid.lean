@@ -19,12 +19,16 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 This module defines the single-spike kernel, rectified calcium, sigmoid and Hill fluorescence
 responses, peak time, and Laplace response of the double-exponential sigmoid
-spike-to-fluorescence forward model, and proves `doubleExponentialSigmoid_model`: for rise and
-decay times `τr > 0` and `τd > 0`, the calcium, fluorescence, and Hill equations hold by
-unfolding; the kernel attains its maximum over `s ≥ 0` at `peakTime τr τd`; for
-`ζ.re > -1 / τd`, the integrand `exp (-ζ s) * spikeKernel τr τd s` is integrable on `[0, ∞)`
-and its integral is `1 / (ζ + 1 / τd) - 1 / (ζ + 1 / τd + 1 / τr)`; the magnitude of the
-transform at `ω * I` is nonincreasing for `ω ≥ 0` and tends to zero as `ω → ∞`.
+spike-to-fluorescence forward model, and proves `doubleExponentialSigmoid_model`: given a
+probability measure, Gaussian marginal laws for the internal and external noise, summability
+of the spike sums at every time, and rise and decay times `τr > 0` and `τd > 0`, the calcium,
+fluorescence, and Hill equations hold by unfolding; the kernel attains its maximum over
+`s ≥ 0` at `peakTime τr τd`; for `ζ.re > -1 / τd`, the integrand
+`exp (-ζ s) * spikeKernel τr τd s` is integrable on `[0, ∞)` and its integral is
+`1 / (ζ + 1 / τd) - 1 / (ζ + 1 / τd + 1 / τr)`; the magnitude of the transform at `ω * I`
+is nonincreasing for `ω ≥ 0` and tends to zero as `ω → ∞`. The proof uses only the
+positivity of the time constants; the measure, noise-law, and summability hypotheses are
+interface assumptions the proof does not need.
 
 Source: Z. Wei, B. J. Lin, T. W. Chen, K. Daie, K. Svoboda, and S. Druckmann,
 "A comparison of neuronal population dynamics measured with calcium imaging and
