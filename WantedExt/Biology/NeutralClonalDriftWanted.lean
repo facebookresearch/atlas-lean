@@ -70,11 +70,8 @@ def fixationEvent (N : ℕ) (r : ℝ) (k₀ : Fin (N + 1)) : Set (CloneNoise N) 
     (ctmcPath (cloneSizeRateMatrix N r) k₀ ω
       (absorptionTime N r k₀ ω).toNNReal).val = N}
 
-/-- In a periodic one-dimensional niche of `N ≥ 2` equipotent stem cells, each cell divides
-independently at rate `r > 0`, replacing either nearest neighbour with probability `1/2`.
-An initially contiguous labelled arc stays contiguous until extinction or monoclonal fixation.
-Its size is therefore modelled by `cloneSizeRateMatrix`: the two interfaces give expansion
-and contraction rates `r` each, with total exit rate `2 * r` and absorbing sizes `0` and `N`.
+/-- For `N ≥ 2` and `r > 0`, the clone-size walk on `{0,…,N}` jumps to each neighbour at rate `r` in
+the interior and is absorbed at `0` or `N`.
 The CTMC starts deterministically at `k₀`, so conditioning on the initial size is built into
 its path. For `0 < k₀ < N`, fixation has probability `k₀ / N`, absorption is almost surely
 finite, the mean absorption time is `k₀ * (N - k₀) / (2 * r)`, and the conditional mean
