@@ -33,8 +33,9 @@ slope `s ∈ [-1, 1]`. Extortioners have `l = P` and `0 < s < 1`, compliers `l =
 
 Zero-determinant strategies with a finite slope `s ≠ 1` are `(l, s)`-strategies, with
 `-1 ≤ s < 1` and `P ≤ l ≤ R`, and so is unconditional cooperation; unconditional defection is
-one exactly when `2P ≤ T + S`, a condition that the prisoner's dilemma inequalities alone do not
-give (for `(T, R, P, S) = (5, 4, 3, 0)` its slope is `-3/2`). Two `(l, s)`-strategies with
+one exactly when `2P ≤ T + S`, a condition that the source's payoff assumption
+`R > (T + S) / 2 > P` includes but that `T > R > P > S` and `2R > T + S` alone do not give (for
+`(T, R, P, S) = (5, 4, 3, 0)` its slope is `-3/2`). Two `(l, s)`-strategies with
 `s₁ s₂ ≠ 1` determine each other's payoffs, which are those of the source's Eq. (8). The
 adaptive dynamics of a resident `(l, s)` with `-1 < s < 1` conserves the slope and moves the
 baseline at rate `s / (1 + s)` in an infinite population; in a population of `N ≥ 2` it moves at
@@ -133,9 +134,12 @@ memory-one strategy whose vector `(p_CC - 1, p_CD - 1, p_DC, p_DD)` is
 `(l, s)`-strategy with slope `s = -α / β` and baseline payoff `l = -γ / (α + β)`, and moreover
 `s < 1` and `P ≤ l ≤ R`.
 
+Source's version: the source assumes `T > R > P > S` and `R > (T + S) / 2 > P` and proves the bounds
+on the baseline and the slope under it; the theorem assumes only `T > S` and `R > P`.
+
 Source: C. Hilbe, M. A. Nowak and A. Traulsen, "Adaptive dynamics of extortion and compliance",
-PLoS ONE 8 (2013), e77886, Eqs. (1), (2) and (5) and the first line of Eq. (6) (the published
-article, the version read). -/
+PLoS ONE 8 (2013), e77886, Results, Eqs. (1), (2) and (5) and the first line of Eq. (6), and
+Methods, Eqs. (12)–(15) (the published article, the version read). -/
 theorem isPayoffLinear_of_pTilde_eq {R S T P α β γ : ℝ} (hST : S < T) (hPR : P < R)
     {p : Fin 4 → ℝ} (hp : IsStrategy p)
     (hzd : pTilde p = fun i => α * payoffX R S T P i + β * payoffY R S T P i + γ)
@@ -197,9 +201,12 @@ theorem stationary_const {c : ℝ} {q v : Fin 4 → ℝ}
 that always cooperates, `(1, 1, 1, 1)`, is an `(l, s)`-strategy with baseline payoff `R` and slope
 `-(T - R) / (R - S)`.
 
+Source's version: the source assumes `T > R > P > S` and `R > (T + S) / 2 > P`; the theorem
+assumes only `T > R > S` and `2R > T + S`.
+
 Source: C. Hilbe, M. A. Nowak and A. Traulsen, "Adaptive dynamics of extortion and compliance",
-PLoS ONE 8 (2013), e77886, Fig. 2 and the remark on unconditional strategies in its legend (the
-published article, the version read). -/
+PLoS ONE 8 (2013), e77886, Methods, Eq. (16) with `r = 1`, and Fig. 2 (the published article, the
+version read). -/
 theorem isPayoffLinear_allC {R S T P : ℝ} (hRT : R < T) (hSR : S < R) (h2R : T + S < 2 * R) :
     IsPayoffLinear R S T P (fun _ => 1) R (-(T - R) / (R - S)) := by
   have hRS : 0 < R - S := by linarith
@@ -220,10 +227,14 @@ theorem isPayoffLinear_allC {R S T P : ℝ} (hRT : R < T) (hSR : S < R) (h2R : T
 cooperates, `(0, 0, 0, 0)`, is an `(l, s)`-strategy for some baseline payoff `l` and slope `s` if
 and only if `2P ≤ T + S`, and then `l = P` and `s = (S - P) / (T - P)`.
 
+Source's version: the source assumes `T > R > P > S` and `R > (T + S) / 2 > P`, so that
+`2P < T + S`, and under this assumption states that unconditional defection is payoff-linear,
+with these `l` and `s`. That `2P ≤ T + S` is also necessary, and the boundary case `2P = T + S`,
+where `s = -1`, are derived here.
+
 Source: C. Hilbe, M. A. Nowak and A. Traulsen, "Adaptive dynamics of extortion and compliance",
-PLoS ONE 8 (2013), e77886, Eq. (6) and Fig. 2, where unconditional defection is a corner of the
-set of enforceable relations (the published article, the version read); the condition
-`2P ≤ T + S` is derived here. -/
+PLoS ONE 8 (2013), e77886, Results, the payoff assumption stated with Eq. (6), and Methods,
+Eq. (16) with `r = 0` and the sentence before it (the published article, the version read). -/
 theorem exists_isPayoffLinear_allD_iff {R S T P : ℝ} (hPT : P < T) (hSP : S < P) :
     ((∃ l s, IsPayoffLinear R S T P (fun _ => 0) l s) ↔ 2 * P ≤ T + S) ∧
       ∀ l s, IsPayoffLinear R S T P (fun _ => 0) l s → l = P ∧ s = (S - P) / (T - P) := by
@@ -285,9 +296,13 @@ that of `p₂` is `((1 - s₂) s₁ l₂ + (1 - s₁) l₁) / (1 - s₁ s₂)`. 
 players earn `l₁`, whatever their slopes; so an `(l, s)`-strategy with `s² ≠ 1` earns its
 baseline payoff `l` against itself.
 
+Source's version: the source states Eq. (8) for the prisoner's dilemma, and remarks in its
+Discussion that, of its results, only the characterization of the enforceable pairs in Eq. (6)
+depends on the order of the payoffs; the theorem takes any payoffs.
+
 Source: C. Hilbe, M. A. Nowak and A. Traulsen, "Adaptive dynamics of extortion and compliance",
-PLoS ONE 8 (2013), e77886, Eqs. (7) and (8) and the remark after them (the published article,
-the version read). -/
+PLoS ONE 8 (2013), e77886, Eqs. (7) and (8) and the remark after them, and the Discussion (the
+published article, the version read). -/
 theorem payoffs_of_isPayoffLinear {R S T P l₁ s₁ l₂ s₂ : ℝ} {p₁ p₂ v : Fin 4 → ℝ}
     (h₁ : IsPayoffLinear R S T P p₁ l₁ s₁) (h₂ : IsPayoffLinear R S T P p₂ l₂ s₂)
     (hs : s₁ * s₂ ≠ 1) (hv : IsStationary (markovMatrix p₁ p₂) v) :
@@ -329,10 +344,11 @@ noncomputable def fixationSlope (N : ℕ) (x y : Fin 2 → ℝ) : ℝ :=
   deriv (fun w => fixation N (1 + w * traitPayoff x x) (1 + w * traitPayoff x y)
     (1 + w * traitPayoff y x) (1 + w * traitPayoff y y) 1 1) 0
 
-theorem update_zero (l s y : ℝ) : Function.update ![l, s] 0 y = ![y, s] := by
+-- Updating a coordinate of a trait.
+private theorem update_zero (l s y : ℝ) : Function.update ![l, s] 0 y = ![y, s] := by
   ext i; fin_cases i <;> simp
 
-theorem update_one (l s y : ℝ) : Function.update ![l, s] 1 y = ![l, y] := by
+private theorem update_one (l s y : ℝ) : Function.update ![l, s] 1 y = ![l, y] := by
   ext i; fin_cases i <;> simp
 
 -- Equal baselines give the baseline payoff.
@@ -355,6 +371,7 @@ theorem eventually_traitPayoff_same {l s : ℝ} (hs : s * s ≠ 1) :
   filter_upwards [c1, c2, c3] with y h1 h2 h3
   exact ⟨traitPayoff_same h1, traitPayoff_same h2, traitPayoff_same h3⟩
 
+-- The derivative of the payoff in the focal player's baseline, at a common slope.
 theorem hasDerivAt_traitPayoff_left (l y s : ℝ) :
     HasDerivAt (fun x => traitPayoff ![x, s] ![l, s]) ((1 - s) * s / (1 - s * s)) y := by
   have := (((hasDerivAt_id y).const_mul ((1 - s) * s)).add_const ((1 - s) * l)).div_const
@@ -363,6 +380,7 @@ theorem hasDerivAt_traitPayoff_left (l y s : ℝ) :
   · ext x; simp [traitPayoff]
   · simp
 
+-- The derivative of the payoff in the co-player's baseline, at a common slope.
 theorem hasDerivAt_traitPayoff_right (l y s : ℝ) :
     HasDerivAt (fun x => traitPayoff ![l, s] ![x, s]) ((1 - s) / (1 - s * s)) y := by
   have := (((hasDerivAt_id y).const_mul (1 - s)).const_add ((1 - s) * s * l)).div_const
@@ -371,6 +389,7 @@ theorem hasDerivAt_traitPayoff_right (l y s : ℝ) :
   · ext x; simp [traitPayoff]
   · simp
 
+-- The payoff of a trait against itself is its baseline, so its derivative in the baseline is `1`.
 theorem hasDerivAt_traitPayoff_self {s : ℝ} (hs : s * s ≠ 1) (y : ℝ) :
     HasDerivAt (fun x => traitPayoff ![x, s] ![x, s]) 1 y := by
   have : (fun x => traitPayoff ![x, s] ![x, s]) = id := by
@@ -378,6 +397,7 @@ theorem hasDerivAt_traitPayoff_self {s : ℝ} (hs : s * s ≠ 1) (y : ℝ) :
   rw [this]
   exact hasDerivAt_id y
 
+-- The weak-selection derivative of the fixation probability, from `hasDerivAt_fixation_weak`.
 theorem fixationSlope_eq {N : ℕ} (hN : 2 ≤ N) (x y : Fin 2 → ℝ) :
     fixationSlope N x y =
       (N * (traitPayoff x x + 2 * traitPayoff x y - traitPayoff y x - 2 * traitPayoff y y) -
@@ -385,10 +405,11 @@ theorem fixationSlope_eq {N : ℕ} (hN : 2 ≤ N) (x y : Fin 2 → ℝ) :
           (6 * N) :=
   (hasDerivAt_fixation_weak hN _ _ _ _).deriv
 
-/-- **Adaptive dynamics of payoff-linear strategies.** Write `A(l', s'; l, s)` for
+/-- **Selection gradients of payoff-linear strategies.** Write `A(l', s'; l, s)` for
 `((1 - s') s l' + (1 - s) l) / (1 - s' s)`, the payoff of an `(l', s')`-strategy against an
-`(l, s)`-strategy whenever `s' s ≠ 1`, and let the residents be `(l, s)`-strategies with
-`-1 < s < 1`. Mutant traits `(l', s')` are compared with the resident's.
+`(l, s)`-strategy whenever `s' s ≠ 1`. The gradients below are taken at every resident trait
+`(l, s)` with `-1 < s < 1`, in particular at every resident `(l, s)`-strategy with `-1 < s < 1`;
+mutant traits `(l', s')` are compared with the resident's.
 
 1. Infinite population: the selection gradient of the invasion fitness
    `A(l', s'; l, s) - A(l, s; l, s)` at the resident is `(s / (1 + s), 0)`; the partial
