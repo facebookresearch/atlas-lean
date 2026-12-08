@@ -9,14 +9,6 @@ In any higher-order separation logic with a masked update modality, invariants t
 
 Finally assume a type $G$ and $S, F : G \to \mathit{iProp}$ with $\mathrm{True} \vdash |\!\Rrightarrow_0 \exists \gamma.\ S(\gamma)$, $S(\gamma) \vdash |\!\Rrightarrow_0 F(\gamma)$, $S(\gamma) \ast F(\gamma) \vdash \mathrm{False}$ and $F(\gamma) \vdash F(\gamma) \ast F(\gamma)$. Then $\mathrm{True} \vdash |\!\Rrightarrow_1 \mathrm{False}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Following the source's documentation: define $\gamma \mapsto P \triangleq \exists \iota.\ \boxed{S(\gamma) \lor (F(\gamma) \ast \square P)}^{\iota}$, which is persistent; allocation follows from token allocation, mask weakening and invariant allocation; opening both invariants named by $\gamma$ without a later gives $\gamma \mapsto P \ast \gamma \mapsto Q \ast \square P \vdash |\!\Rrightarrow_1 \square Q$; and this weak agreement replays the liar argument with $A(\gamma) \triangleq \exists P.\ \square(P \Rightarrow |\!\Rrightarrow_1 \mathrm{False}) \land \gamma \mapsto P$. All Iris versions satisfy every hypothesis except opening without a later.
