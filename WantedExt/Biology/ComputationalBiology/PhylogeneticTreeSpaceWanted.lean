@@ -33,7 +33,7 @@ The CAT(0) inequality is stated in the form of the paper (Section 4.1): for a ge
 to `b` and the point `x` on it at distance `t` from `a`, the distance from `x` to any `c` is at
 most the distance between the corresponding points of the Euclidean comparison triangle, which
 by Stewart's theorem has square `((d(a, b) - t) d(a, c)² + t d(b, c)²) / d(a, b) - t (d(a, b) - t)`.
-Theorem 4.1 uses the shared CAT(0) predicate `IsCATZero` of `WantedExt.Geometry.CATZeroSpaceShared`.
+Theorem 4.1 uses the shared CAT(0) predicate `IsCATZero` of `MathlibExt.Geometry.CATZeroSpaceSharedDefs`.
 Split compatibility is `CSLibExt.Bioinformatics.Phylogenetics.Splits.Compatible`.
 
 Sources: L. J. Billera, S. P. Holmes and K. Vogtmann, "Geometry of the space of phylogenetic
@@ -46,7 +46,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
-public import WantedExt.Geometry.CATZeroSpaceShared
+public import MathlibExt.Geometry.CATZeroSpaceSharedDefs
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 @[expose] public section
