@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/PlanarGraphQueueNumberAMR54Problem0052Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "20c86072054dcf0845d53c9aa8527d41c3b6bcfa65418c65eec1280ca9c4cbfa", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 2fd8ec86a (Queue layouts: assign queues to edges only) Also: the HasQueueLayout docstring says that the edgeless remark needs vertices that inject into the natural numbers. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "67c4117ca2df53141bc4f3239005f13bc6352c41162ce6845b1cf7a1afbcc45a"}
+  ]
+}

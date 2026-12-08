@@ -25,7 +25,8 @@ namespace MathlibExt.NumberTheory.TripleRepresentationSumErdosProblem764Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #764, https://www.erdosproblems.com/764 (status
-DISPROVED). UnsolvedMath record UM-30007022 (`EP-764`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007022 (`EP-764`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `1_A ∗ 1_A ∗ 1_A (n)` is the number of ordered triples of elements of `A` with sum `n`
 (`MathlibExt`'s `AdditiveCombinatorics.orderedRepresentationCount` counts pairs only, so the triple
