@@ -393,15 +393,16 @@ distribution if its entries are nonnegative and sum to one.
 5. *Negative fitness.* For $\gamma_i^1 = \gamma_i^2 = -1$ the denominator of
     $\pi^{\infty,1}_{\mathrm{sel},i}$ is $-(p_i + q_i) + \sqrt{(p_i + q_i)^2} = 0$.
 
-Source's version: Bayliss et al. take every $\gamma(y) \ge 1$ and every
-$\gamma_i^1, \gamma_i^2 \ge 1$; they prove that the limit in item 2 exists for every initial
-distribution (Proposition 2.2) and that it does not depend on the initial distribution under the
-extra hypothesis that some number of steps of the model contracts the $\ell^1$ distance between
-distributions by a factor $c < 1$ (Proposition 2.3). Here the limit never depends on the
-initial distribution, and the stationary distribution is unique, for every positive fitness
-vector. In item 3 they show that the product is stationary (Proposition 2.4), the single-gene
-first entry being the unique root in $(0, 1)$ of a quadratic equation (Lemma A.1); that the
-product is the limit from every initial distribution, and items 4 and 5, are derived here.
+Source's version: Bayliss et al. take every $\gamma(y) \ge 1$, and every
+$\gamma_i^1, \gamma_i^2 \ge 1$ with $\min(\gamma_i^1, \gamma_i^2) = 1$ (pp. 10–11); they prove that
+the limit in item 2 exists for every initial distribution (Proposition 2.2) and that it does not
+depend on the initial distribution under the extra hypothesis that some number of steps of the
+model contracts the $\ell^1$ distance between distributions by a factor $c < 1$
+(Proposition 2.3). Here the limit never depends on the initial distribution, and the stationary
+distribution is unique, for every positive fitness vector. In item 3 they show that the product
+is stationary (Proposition 2.4), the single-gene first entry being the unique root in $(0, 1)$ of
+a quadratic equation (Lemma A.1); that the product is the limit from every initial distribution,
+and items 4 and 5, are derived here.
 
 Source: C. D. Bayliss, C. Fallaize, R. Howitt and M. V. Tretyakov, "Mutation and Selection in
 Bacteria: Modelling and Calibration", Bulletin of Mathematical Biology 81 (2019), 639–675,
