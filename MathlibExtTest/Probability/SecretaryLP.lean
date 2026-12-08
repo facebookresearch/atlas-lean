@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.SecretaryLP
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 
 /-! # Tests for `MathlibExt.Probability.SecretaryLP` -/
@@ -36,16 +37,18 @@ example (z : Arrival 2 Unit × Unit) : thresholdPolicy (n := 2) (R := Unit) 1 z 
   have hne : (Finset.univ.filter (fun i : Fin 2 =>
       1 ≤ i.val + 1 ∧ ∀ j : Fin 2, j.val ≤ i.val → z.1.1 j ≤ z.1.1 i)).Nonempty := ⟨0, h0⟩
   simp only [thresholdPolicy]
-  rw [dif_pos hne]
+  rw [dite_eq_left hne]
   exact congrArg some (le_antisymm (Finset.min'_le _ _ h0) (Fin.zero_le _))
 
 /-- With a cutoff past the last of two positions the threshold rule hires nobody. -/
 example (z : Arrival 2 Unit × Unit) : thresholdPolicy (n := 2) (R := Unit) 3 z = none := by
+  have hnone : ¬ (Finset.univ.filter (fun i : Fin 2 =>
+      3 ≤ i.val + 1 ∧ ∀ j : Fin 2, j.val ≤ i.val → z.1.1 j ≤ z.1.1 i)).Nonempty := by
+    rintro ⟨i, hi⟩
+    have hlt := i.isLt
+    have h3 := (Finset.mem_filter.mp hi).2.1
+    omega
   simp only [thresholdPolicy]
-  rw [dif_neg]
-  rintro ⟨i, hi⟩
-  have hlt := i.isLt
-  have h3 := (Finset.mem_filter.mp hi).2.1
-  omega
+  rw [dite_eq_right hnone]
 
 end MathlibExtTest.Probability.SecretaryLP
