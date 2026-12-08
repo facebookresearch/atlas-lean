@@ -18,7 +18,12 @@ so the exact p-value of the real matrix is obtained from a finite integer comput
 ## Depends on
 
 - [Exact p-value of a score threshold](../position-weight-matrices/p-value.md)
-- [Good-word decomposition of the PWM p-value](good-word-decomposition-of-the-pwm-p-value.md)
+- [Extensions of a good word reach the threshold](extensions-of-a-good-word-reach-the-threshold.md)
+- [Unique good prefix of a high-scoring word](unique-good-prefix-of-a-high-scoring-word.md)
+- [PWM P-value as a sum over good prefixes](pwm-p-value-as-a-sum-over-good-prefixes.md)
+- [Useful intermediate scores for a score range](useful-intermediate-scores-for-a-score-range.md)
+- [Permuting columns preserves score distribution](permuting-columns-preserves-score-distribution.md)
+- [Sorting columns by spread minimizes score ranges](sorting-columns-by-spread-minimizes-score-ranges.md)
 
 ## Expansion
 
