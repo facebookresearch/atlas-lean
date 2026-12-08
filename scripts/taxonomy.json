@@ -25764,6 +25764,7 @@
   "WantedExt/Biology/PhylogeographicDiffusionWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/PiecewiseDeterministicWaningBoostingWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Waning and boosting of immune status"},
   "WantedExt/Biology/PlasmaIdentifiabilityTwoSiteWanted": {"to": "Biology/pharmacokinetics", "title": "Interstitial-fluid monitoring of plasma pharmacokinetics"},
+  "WantedExt/Biology/PleiotropicScalingWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/PointNormalPosteriorMeanWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/PoissonExcessRelativeRiskWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PoissonMutationSelectionWanted": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
