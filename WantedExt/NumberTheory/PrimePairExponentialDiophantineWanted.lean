@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.PrimePowAddOneEqSq
 public import MathlibExt.NumberTheory.ThreePowEqSqAddTwoIff
 public import MathlibExt.NumberTheory.TwoAddSevenPowEqSqIff
 public import MathlibExt.NumberTheory.PrimePairExponentialDiophantinePrimePairPowAddTwoPowOddMulPowNeSq
+public import MathlibExt.NumberTheory.PrimePairExponentialDiophantineTwoMulSqAddOneEqThreePowIff
 
 /-!
 # The equations `(-1)^α pˣ + (-1)^β (2ᵏ(2p - 1))ʸ = z²` for prime pairs `(p, 2p - 1)`
@@ -30,6 +31,8 @@ Statements from Jing Zhang and Yuan Li, *On the Equation
 (-1)^α p^x + (-1)^β (2^k(2p - 1))^y = z^2 for Prime Pairs (p, 2p - 1)*, INTEGERS 24 (2024),
 Article A64. The statement `prime_pair_pow_add_two_pow_odd_mul_pow_ne_sq` is proved in
 `MathlibExt.NumberTheory.PrimePairExponentialDiophantinePrimePairPowAddTwoPowOddMulPowNeSq`.
+The statement `two_mul_sq_add_one_eq_three_pow_iff` is proved in
+`MathlibExt.NumberTheory.PrimePairExponentialDiophantineTwoMulSqAddOneEqThreePowIff`.
 All unknowns `x`, `y`, `z` are non-negative integers; equations with a subtraction are read
 in `ℤ`.
 -/
@@ -63,15 +66,6 @@ theorem_wanted mordell_curves_two_eighteen_one_six_two_integer_points :
     (∀ x y : ℤ, y ^ 2 = x ^ 3 - 2 ↔ x = 3 ∧ (y = 5 ∨ y = -5)) ∧
       (∀ x y : ℤ, y ^ 2 = x ^ 3 - 18 ↔ x = 3 ∧ (y = 3 ∨ y = -3)) ∧
       ∀ x y : ℤ, y ^ 2 ≠ x ^ 3 - 162
-
-/-- **Solutions of $2x^2 + 1 = 3^y$.** For natural numbers $x, y$, we have $2x^2 + 1 = 3^y$ if and
-only if $(x, y)$ is $(0, 0)$, $(1, 1)$, $(2, 2)$ or $(11, 5)$.
-
-Source: Jing Zhang and Yuan Li, *On the Equation (-1)^α p^x + (-1)^β (2^k(2p - 1))^y = z^2 for
-Prime Pairs (p, 2p - 1)*, INTEGERS 24 (2024), Article A64, Lemma 9. -/
-theorem_wanted two_mul_sq_add_one_eq_three_pow_iff (x y : ℕ) :
-    2 * x ^ 2 + 1 = 3 ^ y ↔
-      (x, y) = (0, 0) ∨ (x, y) = (1, 1) ∨ (x, y) = (2, 2) ∨ (x, y) = (11, 5)
 
 /-- **The exponential equations for the prime pair (2, 3).** The six equations
 $(-1)^\alpha 2^x + (-1)^\beta (2^k \cdot 3)^y = z^2$ with $\alpha, \beta, k \in \{0, 1\}$ and

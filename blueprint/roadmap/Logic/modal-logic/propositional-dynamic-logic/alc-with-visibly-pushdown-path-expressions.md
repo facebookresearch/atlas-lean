@@ -10,7 +10,8 @@ The description logic ALC_vpl extends ALC with existential and universal restric
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../alc-description-logic/concept.md)
+- [Interpretation](../alc-description-logic/interpretation.md)
 - [PDL formulas](propositional-dynamic-logic-pdl/formula.md)
 - [Visibly pushdown automata and visibly pushdown languages](../../../TheoryOfComputation/context-free-languages/visibly-pushdown-languages/visibly-pushdown-automata.md)
 

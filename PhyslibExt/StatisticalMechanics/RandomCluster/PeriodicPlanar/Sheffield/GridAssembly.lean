@@ -121,6 +121,13 @@ def PeriodicPlaneEmbedding.RightPreferred
 
 /-! ## B. Crossing bound from a labeled grid -/
 
+/-- If `x` and `y` are king-adjacent sites, then for every site `base` some king offset moves
+`base + x` to `base + y`. -/
+private lemma exists_preferenceKingOffset_add_eq {x y : Site 2} (base : Site 2) (hxy : KingAdj x y) :
+    ∃ ij, base + x + preferenceKingOffset ij = base + y := by
+  obtain ⟨ij, hij⟩ := exists_preferenceKingOffset_of_kingAdj hxy
+  exact ⟨ij, by rw [hij, add_assoc]⟩
+
 /-- Crossing bound from a labeled preference grid: under FKG, translation invariance and an almost
 surely unique infinite cluster, there is a connector radius such that any grid of buffered
 connectors inside the rectangles, labeled bottom/top and left/right consistently with the side
@@ -182,23 +189,9 @@ lemma PeriodicPlaneEmbedding.exists_uniformRadius_gridPreference_crossing_max_te
   have hwitnessH (n : Nat) := (hx n).2.2.2
   choose xV hxVadj hxVfalse using hwitnessV
   choose xH hxHadj hxHfalse using hwitnessH
-  have hoffV (n : Nat) := exists_preferenceKingOffset_of_kingAdj (hxVadj n)
-  have hoffH (n : Nat) := exists_preferenceKingOffset_of_kingAdj (hxHadj n)
-  choose ijV hijV using hoffV
-  choose ijH hijH using hoffH
+  choose ijV hzV using fun n => exists_preferenceKingOffset_add_eq (base n) (hxVadj n)
+  choose ijH hzH using fun n => exists_preferenceKingOffset_add_eq (base n) (hxHadj n)
   let z : Nat -> Site 2 := fun n => base n + preferenceGridSite (x n)
-  have hzV (n : Nat) :
-      z n + preferenceKingOffset (ijV n) =
-        base n + preferenceGridSite (xV n) := by
-    dsimp only [z]
-    rw [hijV n]
-    simp only [add_assoc]
-  have hzH (n : Nat) :
-      z n + preferenceKingOffset (ijH n) =
-        base n + preferenceGridSite (xH n) := by
-    dsimp only [z]
-    rw [hijH n]
-    simp only [add_assoc]
   apply huniform z ijV ijH a b c d
   · intro n
     exact hrect n (x n)

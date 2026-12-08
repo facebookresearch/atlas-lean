@@ -39,8 +39,9 @@ open Finset
 
 variable {ι κ : Type*} [Fintype ι]
 
-/-- The **support** of column `j` of a binary matrix `M` with finitely many rows: the set of rows
-`i` with `M i j = true` (Hujdurović, Husić, Milanič, Rizzi and Tomescu 2018, Section 2). -/
+/-- **Support of a column of a binary matrix.** The support of column `j` of a binary matrix `M`
+with finitely many rows: the set of rows `i` with `M i j = true` (Hujdurović, Husić, Milanič,
+Rizzi and Tomescu 2018, Section 2). -/
 def colSupport (M : Matrix ι κ Bool) (j : κ) : Finset ι :=
   {i | M i j = true}
 

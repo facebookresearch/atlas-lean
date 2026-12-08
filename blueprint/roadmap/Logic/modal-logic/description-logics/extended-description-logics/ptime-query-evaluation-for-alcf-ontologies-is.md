@@ -14,7 +14,8 @@ The source also shows that there is no PTime/coNP dichotomy for query evaluation
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../../alc-description-logic/concept.md)
+- [Interpretation](../../alc-description-logic/interpretation.md)
 - [Answers of a conjunctive query](../../../../ComputerScience/databases/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Datalog programs and the immediate consequence operator](../../../../ComputerScience/databases/datalog/datalog-programs-and-the-immediate-consequence-operator.md)
 - [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)

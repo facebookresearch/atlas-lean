@@ -1,0 +1,11 @@
+# Aggregation theorems: Condorcet winners, impartiality and binary evaluations
+
+Theorems on aggregating many individual inputs into one collective outcome: the exact probability of a Condorcet winner under random preferences, when majority cycles survive in large electorates, which majority relations rules that aggregate information can produce, why impartial nomination with anonymous ballots is trivial, which feasibility constraints on binary evaluations force dictatorship, and how Arrow's theorem reduces to a finite case.
+
+- [Probability of a Condorcet winner](condorcet-winner-probability/README.md)
+- [Social indeterminacy](social-indeterminacy/README.md)
+- [Impartial nominations](impartial-nominations/README.md)
+- [Impossibility domains for binary aggregation](binary-aggregation-impossibility-domains/README.md)
+- [Judgement aggregation in many-valued logic](judgement-aggregation-in-many-valued-logic/README.md)
+- [Majority cycles in large electorates](majority-cycles-in-large-electorates/README.md)
+- [Inductive reduction of Arrow's theorem](arrow-inductive-reduction/README.md)

@@ -15,6 +15,19 @@ The proof shows that more and more relations are Diophantine. The first steps ar
 - [Hilbert's tenth problem over the integers is undecidable](hilbert-s-tenth-problem-over-the-integers-is-undecidable.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](dprm-theorem.md): the theorem behind the answer, that recursively enumerable sets are Diophantine
 - [Hilbert's tenth problem over a ring](hilbert-s-tenth-problem-over-a-ring.md): the decision problem for a general ring
+- [Coding of a ring by natural numbers](coding.md)
+- [Computable presentation of a ring](computable-presentation.md)
+- [Computable conversion of codings](converts-to.md)
+- [Element coded under the restriction of a coding](restrict-val.md)
+- [Restriction of a coding to a subring](restrict.md)
+- [Inputs of Hilbert's tenth problem](h10-input.md)
+- [The polynomial of an input](poly.md)
+- [Instances of Hilbert's tenth problem](is-instance.md)
+- [Yes-instances of Hilbert's tenth problem](is-yes.md)
+- [Hilbert's tenth problem over a computably presented ring](hilbert-tenth-decidable-over.md)
+- [Hilbert's tenth problem over a ring of algebraic numbers](hilbert-tenth-decidable-algebraic.md)
+- [Hilbert's tenth problem over a ring does not depend on the coding](hilbert-tenth-decidable-congr.md)
+- [Hilbert's tenth problem over a ring of algebraic numbers does not depend on the presentation](hilbert-tenth-decidable-algebraic-congr.md)
 - [Diophantine sets](is-diophantine.md): Diophantine subsets of powers of a ring
 - [Diophantine subsets of a ring](is-diophantine-set.md): the case of subsets of the ring itself
 - [The whole space is Diophantine](is-diophantine-univ.md): a first example

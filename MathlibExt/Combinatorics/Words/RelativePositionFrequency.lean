@@ -125,10 +125,7 @@ public theorem tendsto_letterCount_div_iff_tendsto_letterPosition_div {w : ℕ �
     exact div_le_div_of_nonneg_right
       (by exact_mod_cast (letterPosition_letterCount_lt hm).le) (Nat.cast_nonneg _)
   refine ⟨fun d hd _ => ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
-  · intro hfreq
-    apply (tendsto_add_atTop_iff_nat 1).mp
-    have h := ((hfreq.comp hs).inv₀ hd.ne').sub hsmall
-    simpa only [sub_zero, one_div] using h.congr fun n => (hsample n).symm
+  · exact tendsto_relativePosition_div_of_frequency.tendsto_letterPosition_div hd
   · intro hpos
     have hfactor : Tendsto (fun n : ℕ => ((n + 1 : ℕ) : ℝ) / n) atTop (𝓝 1) := by
       have h := (tendsto_const_nhds (x := (1 : ℝ))).add

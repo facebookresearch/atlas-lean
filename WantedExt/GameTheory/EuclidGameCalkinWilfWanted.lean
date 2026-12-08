@@ -12,7 +12,9 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Ring.Int.Defs
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.GameTheory.EuclidGameCalkinWilf
+public import MathlibExt.GameTheory.EuclidGameContinuedFraction
 public import MathlibExt.GameTheory.EuclidGameGoldenRemoteness
+public import MathlibExt.GameTheory.EuclidGameGoldenRemotenessSymm
 public import MathlibExt.GameTheory.SmithRemoteness
 
 namespace MetaMathlibExt
@@ -31,46 +33,6 @@ public theorem_wanted count_max_remoteness_calkinWilfRow (k : ℕ) :
     ((calkinWilfRow k).filter fun p =>
         SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from p) = k).length =
       if Even k then 2 ^ (k / 2) else 2 ^ ((k + 1) / 2)
-
-/-- **Golden-ratio bounds for N-positions of maximal remoteness below 1.** Let $\varphi$ be the
-golden ratio. If the pair $(m, n)$, read as the fraction $m/n$, lies in row $k$ of the Calkin–Wilf
-tree, $m < n$, the position $(m, n)$ of Euclid is not a P-position, and its Smith remoteness in
-Euclid equals $k$, then $1/(\varphi + 1) < m/n < 1/\varphi$.
-
-Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
-of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Corollary 6.4. -/
-public theorem_wanted golden_bounds_of_max_remoteness_N_symm (k m n : ℕ)
-    (hk : (m, n) ∈ calkinWilfRow k) (hmn : m < n) (hN : euclidPPosition m n = false)
-    (hr : SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from (m, n)) = k) :
-    1 / (Real.goldenRatio + 1) < (m : ℝ) / n ∧ (m : ℝ) / n < 1 / Real.goldenRatio
-
-
-/-- **Continued fractions with maximal optimal play in Euclid.** For natural numbers
-$a_0, \dots, a_r$ write $[a_0, \dots, a_r]$ for the continued fraction
-$a_0 + 1/(a_1 + 1/(\cdots + 1/a_r))$, and $1^j$ for a block of $j$ ones; read a positive rational
-$u/v$ in lowest terms as the position $(u, v)$ of the Euclid game. Let $n \ge 1$, $i$ and $k$ be
-natural numbers. If the position of $[1^{n-1}, 2]$ lies in row $k$ of the Calkin–Wilf tree, its
-Smith remoteness is $k$. If the position of $[1^{n-1}, 3]$ lies in row $k$, its Smith remoteness
-is less than $k$. If $1 \le i \le n - 2$ and the position of $[1^i, 2, 1^{n-2-i}, 2]$ lies in
-row $k$, its Smith remoteness is $k$ when $i \equiv n \pmod 2$ and less than $k$ when
-$i \not\equiv n \pmod 2$.
-
-Proposition 6.6 also identifies these pairs as the ones taking the most steps in the Euclidean
-algorithm, a result of Hopkins and Tangboonduangjit; that half is not part of this statement.
-
-Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
-of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Proposition 6.6. -/
-public theorem_wanted continued_fraction_max_remoteness (n i k : ℕ) (hn : 1 ≤ n) :
-    let cf : List ℕ → ℚ := fun l => l.foldr (fun a x => (a : ℚ) + x⁻¹) 0
-    let pos : ℚ → euclidGame.Pos := fun q => (q.num.toNat, q.den)
-    let rem := SpragueGrundy.smithRemoteness euclidGame
-    let A := cf (List.replicate (n - 1) 1 ++ [2])
-    let B := cf (List.replicate (n - 1) 1 ++ [3])
-    let C := cf (List.replicate i 1 ++ [2] ++ List.replicate (n - 2 - i) 1 ++ [2])
-    (((pos A).1, (pos A).2) ∈ calkinWilfRow k → rem (pos A) = k) ∧
-      (((pos B).1, (pos B).2) ∈ calkinWilfRow k → rem (pos B) < k) ∧
-      (1 ≤ i → i ≤ n - 2 → ((pos C).1, (pos C).2) ∈ calkinWilfRow k →
-        (i % 2 = n % 2 → rem (pos C) = k) ∧ (i % 2 ≠ n % 2 → rem (pos C) < k))
 
 end
 

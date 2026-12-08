@@ -16,4 +16,4 @@ Powering multiplies the number of edges by $d^{t-1}$, a linear blow-up for const
 
 ## Sources
 
-- I. Dinur, "The PCP theorem by gap amplification", *Journal of the ACM* 54(3), 2007; ECCC TR05-046, <https://eccc.weizmann.ac.il/report/2005/046/>: Section 1.2, the definition of $G^t$, Lemma 1.6 (amplification lemma) and the remarks following it, and Proposition 2.5 (edges of random walks in expanders).
+- I. Dinur, "The PCP theorem by gap amplification", *Journal of the ACM* 54(3), 2007: Section 1.2, the definition of $G^t$, Lemma 1.6 (amplification lemma) and the remarks following it, and Proposition 2.5 (edges of random walks in expanders). Preprint: ECCC TR05-046, <https://eccc.weizmann.ac.il/report/2005/046/>.

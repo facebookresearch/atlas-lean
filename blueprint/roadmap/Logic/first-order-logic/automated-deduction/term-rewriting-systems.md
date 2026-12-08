@@ -4,8 +4,7 @@ A *term rewriting system* over a signature $\Sigma$ and a set of variables $V$ i
 
 ## Depends on
 
-- [Terms for unification](../first-order-unification/term.md)
-- [Unification of ranked terms through the curried encoding](../first-order-unification/unification-of-ranked-terms-through-the-curried-encoding.md)
+- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 
 ## Sources
 

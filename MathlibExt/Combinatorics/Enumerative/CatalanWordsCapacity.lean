@@ -2012,6 +2012,111 @@ public theorem smoothCapacityDist_eval_zero (n i : ℕ) (hi : 2 ≤ i) (hin : i 
 
 end
 
+namespace smoothWords_zero_capacity_count
+
+private theorem sum_choose_Icc_zero (m : ℕ) :
+    ∑ j ∈ Icc 0 m, (m.choose j : ℤ) = 2 ^ m := by
+  have h : Icc 0 m = range (m + 1) := by
+    ext j
+    simp only [mem_Icc, mem_range]
+    omega
+  rw [h]
+  exact_mod_cast Nat.sum_range_choose m
+
+-- Appending a final one adds the preceding counts for last letters one and two.
+private theorem eval_ending_one (m : ℕ) :
+    (smoothCapacityDist (m + 2) 1).eval 0 = 2 ^ m := by
+  induction m with
+  | zero =>
+    have h : ((smoothWords 1).filter fun w => w (Fin.last 0) = 2) = ∅ := by decide
+    have hzero : smoothCapacityDist 1 2 = 0 := by
+      rw [smoothCapacityDist_succ 0 2, h, capacityDist_eq_sum, sum_empty]
+    rw [(smoothCapacityDist_boundary 2 (by omega)).2.2.2 (by omega),
+      show (2 : ℕ) - 1 = 1 by decide, (smoothCapacityDist_boundary 1 le_rfl).1, hzero]
+    simp
+  | succ m ih =>
+    rw [(smoothCapacityDist_boundary (m + 1 + 2) (by omega)).2.2.2 (by omega),
+      show m + 1 + 2 - 1 = m + 2 by omega, Polynomial.eval_add, ih,
+      smoothCapacityDist_eval_zero (m + 2) 2 le_rfl (by omega)]
+    simp only [Nat.sub_self, Nat.add_sub_cancel, sum_choose_Icc_zero, pow_succ, mul_two]
+
+private theorem eval_total_by_last (m : ℕ) :
+    (capacityDist (smoothWords (m + 1))).eval 0 =
+      ∑ i ∈ Icc 1 (m + 1), (smoothCapacityDist (m + 1) i).eval 0 := by
+  rw [← Polynomial.eval_finsetSum]
+  congr 1
+  simp only [smoothCapacityDist_succ, capacityDist_eq_sum]
+  exact (sum_fiberwise_of_maps_to
+    (s := smoothWords (m + 1)) (t := Icc 1 (m + 1)) (g := fun w => w (Fin.last m))
+    (fun w hw => (Fintype.mem_piFinset.mp (mem_filter.mp hw).1) (Fin.last m))
+    (fun w => (Polynomial.X : ℤ[X]) ^ wordCapacity w)).symm
+
+-- In the tails for last letters at least two, the j-th entry occurs for i = 2, ..., j + 2.
+private theorem eval_total_add_two (m : ℕ) :
+    (capacityDist (smoothWords (m + 2))).eval 0 =
+      2 ^ m + ∑ j ∈ range (m + 1), ((j : ℤ) + 1) * (m.choose j : ℤ) := by
+  have hs : Icc 1 (m + 2) = insert 1 (Icc 2 (m + 2)) := by
+    ext i
+    simp only [mem_Icc, mem_insert]
+    omega
+  rw [eval_total_by_last (m + 1), hs, sum_insert (by simp), eval_ending_one]
+  congr 1
+  calc
+    _ = ∑ i ∈ Icc 2 (m + 2), ∑ j ∈ Icc (i - 2) m, (m.choose j : ℤ) := by
+      refine sum_congr rfl fun i hi => ?_
+      obtain ⟨hlo, hhi⟩ := mem_Icc.mp hi
+      simpa only [Nat.add_sub_cancel] using smoothCapacityDist_eval_zero (m + 2) i hlo hhi
+    _ = ∑ j ∈ range (m + 1), ∑ _i ∈ Icc 2 (j + 2), (m.choose j : ℤ) := by
+      apply sum_comm'
+      intro i j
+      simp only [mem_Icc, mem_range]
+      omega
+    _ = _ := by
+      refine sum_congr rfl fun j _ => ?_
+      rw [sum_const, Nat.card_Icc, show j + 2 + 1 - 2 = j + 1 by omega,
+        nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
+
+private theorem eval_total_add_three (m : ℕ) :
+    (capacityDist (smoothWords (m + 3))).eval 0 = ((m : ℤ) + 5) * 2 ^ m := by
+  have hweighted : ∑ j ∈ range (m + 2), (j : ℤ) * ((m + 1).choose j : ℤ) =
+      ((m : ℤ) + 1) * 2 ^ m := by
+    exact_mod_cast Nat.sum_range_mul_choose (m + 1)
+  have hrow : ∑ j ∈ range (m + 2), ((m + 1).choose j : ℤ) = 2 ^ (m + 1) := by
+    exact_mod_cast Nat.sum_range_choose (m + 1)
+  rw [show m + 3 = m + 1 + 2 by omega, eval_total_add_two]
+  simp only [add_mul, one_mul, sum_add_distrib, hweighted, hrow, pow_succ]
+  ring
+
+end smoothWords_zero_capacity_count
+
+open smoothWords_zero_capacity_count in
+/-- **Number of smooth words of capacity zero.** Let $r(n, i; q)$ be the capacity distribution of
+the smooth words of length $n$ ending in $i$ and $r(n; q)$ that of all smooth words of length $n$,
+so that $r(n, i; 0)$ and $r(n; 0)$ count the smooth words of capacity $0$. Then $r(1, 1; 0) = 1$
+and $r(n, 1; 0) = 2^{n-2}$ for every $n \ge 2$; moreover $r(1; 0) = 1$, $r(2; 0) = 2$ and
+$r(n; 0) = (n + 2) \cdot 2^{n-3}$ for every $n \ge 3$ (Mansour and Shattuck's Theorem 6, totals).
+
+The paper states the formula for $r(n; 0)$ for $n \ge 2$; at $n = 2$ it reads $4 \cdot 2^{-1} = 2$,
+so that case is stated separately.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 6 (`integers-2025-A5-thm-6`). -/
+public theorem smoothWords_zero_capacity_count (n : ℕ) (hn : 2 ≤ n) :
+    (smoothCapacityDist n 1).eval 0 = 2 ^ (n - 2) ∧ (smoothCapacityDist 1 1).eval 0 = 1 ∧
+      (3 ≤ n → (capacityDist (smoothWords n)).eval 0 = (n + 2) * 2 ^ (n - 3)) ∧
+        (capacityDist (smoothWords 2)).eval 0 = 2 ∧ (capacityDist (smoothWords 1)).eval 0 = 1 := by
+  have hone := (smoothCapacityDist_boundary 1 le_rfl).1
+  refine ⟨?_, by simp [hone], ?_, ?_, ?_⟩
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+    simpa only [Nat.add_sub_cancel] using eval_ending_one m
+  · intro hn'
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+    simpa only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_ofNat, add_assoc,
+      show (3 : ℤ) + 2 = 5 by decide] using eval_total_add_three m
+  · norm_num [eval_total_add_two 0]
+  · rw [eval_total_by_last 0]
+    simp [hone]
+
 end SmoothCapacity
 
 end MetaMathlibExt

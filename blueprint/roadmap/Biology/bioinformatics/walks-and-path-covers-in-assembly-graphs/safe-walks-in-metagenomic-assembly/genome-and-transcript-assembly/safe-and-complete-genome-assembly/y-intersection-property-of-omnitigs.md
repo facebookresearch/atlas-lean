@@ -13,11 +13,11 @@
 
 ## Proof depends on
 
-- [An omnitig whose first arc is a join arc has at most one extension to the right](extension-property-of-omnitigs.md)
+- [Extension property of omnitigs](../../is-omnitig-extension-property.md)
 
 ## Expansion
 
-As a prefix of the omnitig $fWg$, the walk $fW$ is an omnitig, and $f$ is a join arc, so no arc other than $g$ extends it to the right ([An omnitig whose first arc is a join arc has at most one extension to the right](extension-property-of-omnitigs.md)); in particular $fWg'$ is not an omnitig for any sibling split arc $g'\ne g$ of $g$. The second item is the same argument in the reverse graph $G^R$, which is strongly connected and not a single closed path: omnitigs of $G^R$ are the reversed omnitigs of $G$, and join and split arcs swap roles, so $g^R W^R$ is an omnitig of $G^R$ whose first arc $g^R$ is a join arc, and $f^R$ is the only arc that extends it to the right; a sibling join arc $f'\ne f$ of $f$ gives an arc $f'^R\ne f^R$, so $f'Wg$, whose reverse is $g^R W^R f'^R$, is not an omnitig.
+As a prefix of the omnitig $fWg$, the walk $fW$ is an omnitig, and $f$ is a join arc, so no arc other than $g$ extends it to the right ([Extension property of omnitigs](../../is-omnitig-extension-property.md), item 2); in particular $fWg'$ is not an omnitig for any sibling split arc $g'\ne g$ of $g$. The second item is the same argument in the reverse graph $G^R$, which is strongly connected and not a single closed path: omnitigs of $G^R$ are the reversed omnitigs of $G$, and join and split arcs swap roles, so $g^R W^R$ is an omnitig of $G^R$ whose first arc $g^R$ is a join arc, and $f^R$ is the only arc that extends it to the right; a sibling join arc $f'\ne f$ of $f$ gives an arc $f'^R\ne f^R$, so $f'Wg$, whose reverse is $g^R W^R f'^R$, is not an omnitig.
 
 ## Sources
 

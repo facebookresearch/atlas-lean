@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/WythoffTerminalKomakHofstadter.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ff610ada94fa6a1f1a47f4759bdddf0245ca13bcdddedaa224eb0c3008daa7d5", "rationale": "Move the Hofstadter recursion for the Komak sequence (`komakG_hofstadter`, Renard and Rigo, Proposition 4) from WantedExt/Combinatorics/WythoffTerminalPositionsWanted.lean with its name, statement, and docstring intact, and prove it through the closed form of Hofstadter's G-sequence. Also: Use the lemmas `le_floor_mul_goldenRatio` and `strictMono_floor_mul_goldenRatio`, now public in MathlibExt/NumberTheory/GeneralizedHofstadterGoldenRatio.lean, instead of private copies."}
+  ]
+}

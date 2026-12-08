@@ -256,57 +256,31 @@ theorem twoFilm_overall_KG {H kG kL pb cb pi ci N : ℝ} (hH : 0 < H)
   rw [hNe] at hfactor
   exact hfactor.symm
 
+/-- If `f x → 0` along `l` and `k ≠ 0`, then `1 / (1 / k + f x) → k` along `l`:
+adding a vanishing resistance to `1 / k` leaves the coefficient `k` in the limit. -/
+private lemma tendsto_one_div_one_div_add_of_tendsto_zero {α : Type*} {l : Filter α} {k : ℝ}
+    (hk : k ≠ 0) {f : α → ℝ} (hf : Filter.Tendsto f l (nhds 0)) :
+    Filter.Tendsto (fun x => 1 / (1 / k + f x)) l (nhds k) := by
+  have h := ((tendsto_const_nhds (x := 1 / k)).add hf).inv₀ (by simpa using hk)
+  simpa [one_div] using h
+
 set_option linter.unusedVariables false in
 /-- Vanishing gas-side resistance: for `H > 0` and `kL > 0`, as `kG → ∞`, the liquid-basis overall
 coefficient tends to the liquid film coefficient `kL`. -/
 theorem tendsto_overallKL_kG_atTop {H kL : ℝ} (hH : 0 < H) (hkL : 0 < kL) :
     Filter.Tendsto (fun kG => overallKL H kG kL) Filter.atTop (nhds kL) := by
-  have hkL' : kL ≠ 0 := ne_of_gt hkL
-  have h1kL : (1 : ℝ) / kL ≠ 0 := div_ne_zero one_ne_zero hkL'
-  have hHkG : Filter.Tendsto (fun kG : ℝ => H / kG) Filter.atTop (nhds (0 : ℝ)) := by
-    have h1 : Filter.Tendsto (fun _ : ℝ => H) Filter.atTop (nhds H) :=
-      tendsto_const_nhds
-    have h2 : Filter.Tendsto (fun kG : ℝ => kG⁻¹) Filter.atTop (nhds (0 : ℝ)) :=
-      tendsto_inv_atTop_zero
-    have hprod : Filter.Tendsto (fun kG : ℝ => H * kG⁻¹) Filter.atTop (nhds (H * 0)) :=
-      h1.mul h2
-    rw [mul_zero] at hprod
-    simpa [div_eq_mul_inv] using hprod
-  have hden : Filter.Tendsto (fun kG : ℝ => 1 / kL + H / kG) Filter.atTop
-      (nhds ((1 : ℝ) / kL)) := by
-    have h1 : Filter.Tendsto (fun _ : ℝ => (1 : ℝ) / kL) Filter.atTop
-        (nhds ((1 : ℝ) / kL)) := tendsto_const_nhds
-    have hadd := h1.add hHkG
-    simpa using hadd
-  have hinv := hden.inv₀ h1kL
-  have hlim : ((1 : ℝ) / kL)⁻¹ = kL := by rw [one_div, inv_inv]
+  have hHkG : Filter.Tendsto (fun kG : ℝ => H / kG) Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop Filter.tendsto_id
   unfold overallKL
-  simpa [one_div, hlim] using hinv
+  exact tendsto_one_div_one_div_add_of_tendsto_zero (ne_of_gt hkL) hHkG
 
 set_option linter.unusedVariables false in
 /-- Vanishing liquid-side resistance: for `H > 0` and `kG > 0`, as `kL → ∞`, the gas-basis overall
 coefficient tends to the gas film coefficient `kG`. -/
 theorem tendsto_overallKG_kL_atTop {H kG : ℝ} (hH : 0 < H) (hkG : 0 < kG) :
     Filter.Tendsto (fun kL => overallKG H kG kL) Filter.atTop (nhds kG) := by
-  have hkG' : kG ≠ 0 := ne_of_gt hkG
-  have h1kG : (1 : ℝ) / kG ≠ 0 := div_ne_zero one_ne_zero hkG'
-  have hzero : Filter.Tendsto (fun kL : ℝ => 1 / (H * kL)) Filter.atTop (nhds (0 : ℝ)) := by
-    have h1 : Filter.Tendsto (fun _ : ℝ => (1 : ℝ) / H) Filter.atTop (nhds ((1 : ℝ) / H)) :=
-      tendsto_const_nhds
-    have h2 : Filter.Tendsto (fun kL : ℝ => kL⁻¹) Filter.atTop (nhds (0 : ℝ)) :=
-      tendsto_inv_atTop_zero
-    have hprod : Filter.Tendsto (fun kL : ℝ => (1 / H) * kL⁻¹) Filter.atTop
-        (nhds ((1 : ℝ) / H * 0)) := h1.mul h2
-    rw [mul_zero] at hprod
-    simpa only [one_div, mul_inv] using hprod
-  have hden : Filter.Tendsto (fun kL : ℝ => 1 / kG + 1 / (H * kL)) Filter.atTop
-      (nhds ((1 : ℝ) / kG)) := by
-    have h1 : Filter.Tendsto (fun _ : ℝ => (1 : ℝ) / kG) Filter.atTop
-        (nhds ((1 : ℝ) / kG)) := tendsto_const_nhds
-    have hadd := h1.add hzero
-    simpa using hadd
-  have hinv := hden.inv₀ h1kG
-  have hlim : ((1 : ℝ) / kG)⁻¹ = kG := by rw [one_div, inv_inv]
+  have hzero : Filter.Tendsto (fun kL : ℝ => 1 / (H * kL)) Filter.atTop (nhds 0) :=
+    Filter.Tendsto.const_div_atTop (Filter.tendsto_id.const_mul_atTop hH) 1
   unfold overallKG
-  simpa [one_div, hlim] using hinv
+  exact tendsto_one_div_one_div_add_of_tendsto_zero (ne_of_gt hkG) hzero
 end Engineering.Process.MassTransfer

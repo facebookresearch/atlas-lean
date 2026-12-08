@@ -23,6 +23,7 @@
 - [Path measure from a point as a trajectory measure](markov-chain-path-measure-dirac-eq-traj.md)
 - [Integral of a shifted path functional](integral-shift-path-traj-eq-markov-expec.md)
 
-- [A Markov kernel run on a Poisson clock is a pure-jump Markov process](uniformized-pure-jump-markov-process-on-a-polish.md)
+- [Semigroup and generator of a Markov chain on a Poisson clock](poissonized-markov-chain-semigroup.md)
+- [Expected marked ring count at a stopping time](expected-marked-jump-count-at-a-stopping-time.md)
 - [The coordinate process of the canonical Markov chain is a Markov chain](is-markov-chain-markov-chain-measure.md)
 - [The canonical Markov chain started at a point is there at time zero](ae-eval-zero-markov-chain-measure-dirac.md)

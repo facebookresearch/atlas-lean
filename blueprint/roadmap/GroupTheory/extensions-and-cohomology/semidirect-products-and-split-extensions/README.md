@@ -9,6 +9,8 @@ Semidirect products and their recognition inside a group, isomorphism criteria f
 - [Group extension](group-extension.md)
 - [Splitting of a group extension](splitting-of-a-group-extension.md)
 - [Central extension](central-extension.md)
+- [A central extension has abelian kernel](central-extension-abelian-kernel.md)
+- [A semidirect-product extension is central exactly when the action is trivial and the kernel is abelian](a-semidirect-product-extension-is-central-iff-the-action-is-trivial-and-the-kernel-abelian.md)
 - [An extension with complete kernel is a direct product](an-extension-of-a-complete-group-is-a-direct-product.md)
 
 ## In Mathlib

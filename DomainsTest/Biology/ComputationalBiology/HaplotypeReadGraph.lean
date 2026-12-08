@@ -447,4 +447,292 @@ example : (readReachability R2 5).Adj w1 w3 :=
 example : ¬ (readReachability R1 3).Adj va va := fun h =>
   absurd (start_lt_of_readGraph h va va rfl rfl) (lt_irrefl _)
 
+namespace Construction
+
+/-! ### Construction-based complete consistency -/
+
+-- Eriksson et al., "Viral population estimation using pyrosequencing", PLoS Comput. Biol. 4
+-- (2008) e1000074, Results, "Haplotype reconstruction": a haplotype is completely consistent with
+-- `R` "if the haplotype can be constructed from a subset of overlapping reads of R that agree on
+-- their overlaps", and the Proposition: "The set of haplotypes completely consistent with a set of
+-- reads is an explaining set for these reads if, and only if, every vertex of the read graph lies
+-- on a directed path from the source to the sink." The definition is read here as: some `S ⊆ R`
+-- whose reads agree pairwise, give `h` its letters, cover every position, and overlap along `h`
+-- (each position `p > 0` lies in one read of `S` with `p - 1`). With this reading, the examples
+-- below show that the Proposition's "only if" half fails (`Kb`), and that the constructible
+-- haplotypes need not be those spelled by the paths from the source to the sink, even when every
+-- vertex lies on such a path (`Kc`). The library definition `IsCompletelyConsistent` is the
+-- path-based one.
+def IsConstructible (R : Finset (AlignedRead ℕ)) (n : ℕ) (h : Fin n → ℕ) : Prop :=
+  ∃ S ⊆ R, (∀ r ∈ S, ∀ r' ∈ S, r.AgreesWith r') ∧ (∀ r ∈ S, ContainsRead h r) ∧
+    (∀ p : Fin n, ∃ r ∈ S, r.start ≤ p ∧ (p : ℕ) < r.stop) ∧
+    ∀ p : Fin n, 0 < (p : ℕ) → ∃ r ∈ S, r.start < p ∧ (p : ℕ) < r.stop
+
+-- The read `00` at position `0`.
+def kx : AlignedRead ℕ := ⟨0, [0, 0]⟩
+-- The read `001` at position `0`.
+def kz : AlignedRead ℕ := ⟨0, [0, 0, 1]⟩
+-- The read `00` at position `1`.
+def ky : AlignedRead ℕ := ⟨1, [0, 0]⟩
+-- The read `10` at position `0`.
+def ku : AlignedRead ℕ := ⟨0, [1, 0]⟩
+-- The reads of the first counterexample.
+def Kb : Finset (AlignedRead ℕ) := {kx, kz, ky}
+-- The reads of the second counterexample.
+def Kc : Finset (AlignedRead ℕ) := {kx, kz, ky, ku}
+
+/-! #### First counterexample: the "only if" half fails -/
+
+example : irredundantReads Kb = {kz, ky} := by decide
+
+theorem mem_Kb {r : AlignedRead ℕ} (hr : r ∈ irredundantReads Kb) : r = kz ∨ r = ky := by
+  have : r ∈ ({kz, ky} : Finset (AlignedRead ℕ)) := by
+    rw [show ({kz, ky} : Finset (AlignedRead ℕ)) = irredundantReads Kb by decide]
+    exact hr
+  simpa using this
+
+-- No arc enters the vertex of `ky`, so it lies on no path from the source to the sink.
+theorem not_mem_path_ky (r : IrredundantRead Kb) (hr : r.1 = ky) :
+    ¬ ∃ p, (readGraph Kb 3).IsPathBetween .source .sink p ∧ .read r ∈ p := by
+  rw [exists_isPathBetween_mem_iff readGraph_isAcyclic]
+  rintro ⟨h, -⟩
+  rcases Relation.ReflTransGen.cases_tail h with h | ⟨z, -, hz⟩
+  · cases h
+  · cases z with
+    | source =>
+      have h0 : r.1.start = 0 := hz
+      rw [hr] at h0
+      exact absurd h0 (by decide)
+    | sink => exact hz
+    | read a =>
+      have h1 : a.1.Precedes r.1 := hz.1
+      rw [hr] at h1
+      rcases mem_Kb a.2 with ha | ha <;> rw [ha] at h1 <;> exact absurd h1 (by decide)
+
+theorem constructible_Kb_000 : IsConstructible Kb 3 ![0, 0, 0] :=
+  ⟨{kx, ky}, by decide, by decide, by decide, by decide, by decide⟩
+
+theorem constructible_Kb_001 : IsConstructible Kb 3 ![0, 0, 1] :=
+  ⟨{kz}, by decide, by decide, by decide, by decide, by decide⟩
+
+-- The constructible haplotypes `000` and `001` explain `Kb`, yet the vertex of `ky` lies on no
+-- path from the source to the sink: the Proposition's "only if" half fails for them.
+example : IsExplainingSet {h | IsConstructible Kb 3 h} Kb ∧
+    ¬ ∀ v, ∃ p, (readGraph Kb 3).IsPathBetween .source .sink p ∧ v ∈ p := by
+  refine ⟨fun r hr => ?_, fun hall => not_mem_path_ky ⟨ky, by decide⟩ rfl (hall _)⟩
+  simp only [Kb, Finset.mem_insert, Finset.mem_singleton] at hr
+  rcases hr with rfl | rfl | rfl
+  · exact ⟨_, constructible_Kb_000, by decide⟩
+  · exact ⟨_, constructible_Kb_001, by decide⟩
+  · exact ⟨_, constructible_Kb_000, by decide⟩
+
+/-! #### Second counterexample: the two definitions differ -/
+
+example : irredundantReads Kc = {kz, ky, ku} := by decide
+
+theorem mem_Kc {r : AlignedRead ℕ} (hr : r ∈ irredundantReads Kc) :
+    r = kz ∨ r = ky ∨ r = ku := by
+  have : r ∈ ({kz, ky, ku} : Finset (AlignedRead ℕ)) := by
+    rw [show ({kz, ky, ku} : Finset (AlignedRead ℕ)) = irredundantReads Kc by decide]
+    exact hr
+  simpa using this
+
+-- `kz` as an irredundant read of `Kc`.
+def wz : IrredundantRead Kc := ⟨kz, by decide⟩
+-- `ky` as an irredundant read of `Kc`.
+def wy : IrredundantRead Kc := ⟨ky, by decide⟩
+-- `ku` as an irredundant read of `Kc`.
+def wu : IrredundantRead Kc := ⟨ku, by decide⟩
+
+theorem adj_wu_wy : (readGraph Kc 3).Adj (.read wu) (.read wy) := by
+  refine ⟨by change ku.Precedes ky; decide, ?_⟩
+  rintro ⟨x, h1, h2⟩
+  have e1 := start_lt_of_transGen h1
+  have e2 := start_lt_of_transGen h2
+  change 0 < x.1.start at e1
+  change x.1.start < 1 at e2
+  omega
+
+theorem path_z : (readGraph Kc 3).IsPathBetween .source .sink [.source, .read wz, .sink] := by
+  refine ⟨⟨?_, rfl, rfl⟩, by decide⟩
+  simp only [List.isChain_cons_cons, List.isChain_singleton, and_true]
+  exact ⟨(rfl : kz.start = 0), (rfl : kz.stop = 3)⟩
+
+theorem path_uy :
+    (readGraph Kc 3).IsPathBetween .source .sink [.source, .read wu, .read wy, .sink] := by
+  refine ⟨⟨?_, rfl, rfl⟩, by decide⟩
+  simp only [List.isChain_cons_cons, List.isChain_singleton, and_true]
+  exact ⟨(rfl : ku.start = 0), adj_wu_wy, (rfl : ky.stop = 3)⟩
+
+-- Every vertex of the read graph of `Kc` lies on a path from the source to the sink.
+theorem forall_mem_path_Kc :
+    ∀ v, ∃ p, (readGraph Kc 3).IsPathBetween .source .sink p ∧ v ∈ p := by
+  intro v
+  cases v with
+  | source => exact ⟨_, path_z, by simp⟩
+  | sink => exact ⟨_, path_z, by simp⟩
+  | read r =>
+    obtain ⟨r, hr⟩ := r
+    rcases mem_Kc hr with rfl | rfl | rfl
+    · exact ⟨_, path_z, by simp [wz]⟩
+    · exact ⟨_, path_uy, by simp [wy]⟩
+    · exact ⟨_, path_uy, by simp [wu]⟩
+
+theorem consistent_001 : IsCompletelyConsistent Kc 3 ![0, 0, 1] := by
+  refine ⟨_, path_z, fun r hr => ?_⟩
+  simp only [List.mem_cons, List.mem_nil_iff, reduceCtorEq, false_or, or_false,
+    ReadVertex.read.injEq] at hr
+  subst hr
+  change ContainsRead ![0, 0, 1] kz
+  decide
+
+theorem consistent_100 : IsCompletelyConsistent Kc 3 ![1, 0, 0] := by
+  refine ⟨_, path_uy, fun r hr => ?_⟩
+  simp only [List.mem_cons, List.mem_nil_iff, reduceCtorEq, false_or, or_false,
+    ReadVertex.read.injEq] at hr
+  rcases hr with rfl | rfl
+  · change ContainsRead ![1, 0, 0] ku
+    decide
+  · change ContainsRead ![1, 0, 0] ky
+    decide
+
+-- `000` is spelled by no path from the source to the sink: every such path begins with `kz` or
+-- `ku`, which `000` does not contain.
+theorem not_consistent_000 : ¬ IsCompletelyConsistent Kc 3 ![0, 0, 0] := by
+  rintro ⟨p, ⟨⟨hch, hh, hl⟩, -⟩, hc⟩
+  rcases p with _ | ⟨x, rest⟩
+  · simp at hh
+  · simp only [List.head?_cons, Option.some.injEq] at hh
+    subst hh
+    rcases rest with _ | ⟨v, rest⟩
+    · simp at hl
+    · rw [List.isChain_cons_cons] at hch
+      cases v with
+      | source => exact hch.1
+      | sink => exact hch.1
+      | read r =>
+        have hstart : r.1.start = 0 := hch.1
+        have hcr := hc r (by simp)
+        obtain ⟨r, hr⟩ := r
+        rcases mem_Kc hr with rfl | rfl | rfl
+        · exact absurd hcr (by change ¬ ContainsRead ![0, 0, 0] kz; decide)
+        · exact absurd hstart (by change ¬ ky.start = 0; decide)
+        · exact absurd hcr (by change ¬ ContainsRead ![0, 0, 0] ku; decide)
+
+theorem constructible_Kc_000 : IsConstructible Kc 3 ![0, 0, 0] :=
+  ⟨{kx, ky}, by decide, by decide, by decide, by decide, by decide⟩
+
+theorem constructible_Kc_001 : IsConstructible Kc 3 ![0, 0, 1] :=
+  ⟨{kz}, by decide, by decide, by decide, by decide, by decide⟩
+
+theorem constructible_Kc_100 : IsConstructible Kc 3 ![1, 0, 0] :=
+  ⟨{ku, ky}, by decide, by decide, by decide, by decide, by decide⟩
+
+-- A letter of a contained read is the haplotype's letter.
+theorem apply_eq_of_containsRead {h : Fin 3 → ℕ} {r : AlignedRead ℕ} (hc : ContainsRead h r)
+    (p : Fin 3) {a : ℕ} (hp : r.letterAt p = some a) : h p = a := by
+  have e := hc p (by rw [hp]; rfl)
+  rw [hp] at e
+  exact (Option.some.inj e).symm
+
+theorem eq_001 {h : Fin 3 → ℕ} (hc : ContainsRead h kz) : h = ![0, 0, 1] := by
+  funext i
+  fin_cases i
+  · exact apply_eq_of_containsRead (a := 0) hc 0 (by decide)
+  · exact apply_eq_of_containsRead (a := 0) hc 1 (by decide)
+  · exact apply_eq_of_containsRead (a := 1) hc 2 (by decide)
+
+theorem eq_of_containsRead_ky {h : Fin 3 → ℕ} {a b : ℕ} (h0 : h 0 = a) (h1 : h 1 = b)
+    (hc : ContainsRead h ky) : h = ![a, b, 0] := by
+  funext i
+  fin_cases i
+  · exact h0
+  · exact h1
+  · exact apply_eq_of_containsRead (a := 0) hc 2 (by decide)
+
+-- The paths from the source to the sink spell exactly `001` and `100`.
+theorem consistent_Kc {h : Fin 3 → ℕ} (hcons : IsCompletelyConsistent Kc 3 h) :
+    h = ![0, 0, 1] ∨ h = ![1, 0, 0] := by
+  obtain ⟨p, ⟨⟨hch, hh, hl⟩, -⟩, hc⟩ := hcons
+  rcases p with _ | ⟨x, rest⟩
+  · simp at hh
+  simp only [List.head?_cons, Option.some.injEq] at hh
+  subst hh
+  rcases rest with _ | ⟨v, rest⟩
+  · simp at hl
+  rw [List.isChain_cons_cons] at hch
+  cases v with
+  | source => exact absurd hch.1 (fun h => h)
+  | sink => exact absurd hch.1 (fun h => h)
+  | read r =>
+    have hstart : r.1.start = 0 := hch.1
+    have hcr := hc r (by simp)
+    obtain ⟨r, hr⟩ := r
+    rcases mem_Kc hr with rfl | rfl | rfl
+    · exact Or.inl (eq_001 hcr)
+    · exact absurd hstart (by change ¬ ky.start = 0; decide)
+    · right
+      rcases rest with _ | ⟨w, rest⟩
+      · simp at hl
+      rw [List.isChain_cons_cons] at hch
+      cases w with
+      | source => exact absurd hch.2.1 (fun h => h)
+      | sink =>
+        have : ku.stop = 3 := hch.2.1
+        exact absurd this (by decide)
+      | read r' =>
+        have hpr : ku.Precedes r'.1 := hch.2.1.1
+        have hcr' := hc r' (by simp)
+        obtain ⟨r', hr'⟩ := r'
+        rcases mem_Kc hr' with rfl | rfl | rfl
+        · exact absurd (show ku.Precedes kz from hpr) (by decide)
+        · exact eq_of_containsRead_ky
+            (apply_eq_of_containsRead (r := ku) (a := 1) hcr 0 (by decide))
+            (apply_eq_of_containsRead (r := ku) (a := 0) hcr 1 (by decide)) hcr'
+        · exact absurd (show ku.Precedes ku from hpr) (by decide)
+
+-- The constructible haplotypes are exactly `000`, `001` and `100`.
+theorem constructible_Kc {h : Fin 3 → ℕ} (hcons : IsConstructible Kc 3 h) :
+    h = ![0, 0, 0] ∨ h = ![0, 0, 1] ∨ h = ![1, 0, 0] := by
+  obtain ⟨S, hS, -, hc, hcov, -⟩ := hcons
+  obtain ⟨r₀, hr₀, h0, h0'⟩ := hcov 0
+  obtain ⟨r₂, hr₂, h2, h2'⟩ := hcov 2
+  have hm₀ := hS hr₀
+  have hm₂ := hS hr₂
+  simp only [Kc, Finset.mem_insert, Finset.mem_singleton] at hm₀ hm₂
+  have c₀ := hc r₀ hr₀
+  have c₂ := hc r₂ hr₂
+  rcases hm₂ with rfl | rfl | rfl | rfl
+  · exact absurd h2' (by decide)
+  · exact Or.inr (Or.inl (eq_001 c₂))
+  · rcases hm₀ with rfl | rfl | rfl | rfl
+    · exact Or.inl (eq_of_containsRead_ky (apply_eq_of_containsRead (a := 0) c₀ 0 (by decide))
+        (apply_eq_of_containsRead (a := 0) c₀ 1 (by decide)) c₂)
+    · exact Or.inr (Or.inl (eq_001 c₀))
+    · exact absurd h0 (by decide)
+    · exact Or.inr (Or.inr (eq_of_containsRead_ky
+        (apply_eq_of_containsRead (a := 1) c₀ 0 (by decide))
+        (apply_eq_of_containsRead (a := 0) c₀ 1 (by decide)) c₂))
+  · exact absurd h2' (by decide)
+
+-- Every vertex of the read graph of `Kc` lies on a path from the source to the sink, yet the
+-- haplotypes spelled by those paths are `001` and `100`, while the constructible ones are `000`,
+-- `001` and `100`.
+example : (∀ v, ∃ p, (readGraph Kc 3).IsPathBetween .source .sink p ∧ v ∈ p) ∧
+    {h | IsCompletelyConsistent Kc 3 h} = {![0, 0, 1], ![1, 0, 0]} ∧
+    {h | IsConstructible Kc 3 h} = {![0, 0, 0], ![0, 0, 1], ![1, 0, 0]} := by
+  refine ⟨forall_mem_path_Kc, Set.ext fun h => ⟨consistent_Kc, ?_⟩,
+    Set.ext fun h => ⟨constructible_Kc, ?_⟩⟩
+  · rintro (rfl | rfl)
+    · exact consistent_001
+    · exact consistent_100
+  · rintro (rfl | rfl | rfl)
+    · exact constructible_Kc_000
+    · exact constructible_Kc_001
+    · exact constructible_Kc_100
+
+example : ¬ IsCompletelyConsistent Kc 3 ![0, 0, 0] := not_consistent_000
+
+end Construction
+
 end HaplotypeReadGraphTest

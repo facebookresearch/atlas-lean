@@ -18,15 +18,15 @@ $$\mathbb E V_A \approx \frac{a^2 + d^2/3}{K},\qquad \mathbb E V_D \approx \frac
 
 3. *Complete dominance* ($d = a$): $V_A/V_G = 2/3$ at $p = 1/2$, but $\eta^2 = 0.75$ under the uniform and $\eta^2 = 0.8$ under the U-shaped distribution; as the dominant allele becomes rare ($p \to 0$), $V_A/V_G \to 1$. Even for pure overdominance ($a = 0$) all genetic variance becomes additive at extreme frequencies.
 
-## Depends on
+## Expansion
+
+Use $\int_0^1 p(1-p)\,dp = 1/6$, $\int_0^1 p(1-p)(1-2p)\,dp = 0$, $\int_0^1 p(1-p)(1-2p)^2\,dp = 1/30$ and $\int_0^1 p^2(1-p)^2\,dp = 1/30$ for part 1. Under the U-shaped density the factor $p(1-p)$ in $V_A$ cancels, leaving $\frac1K\int(a + d(1-2p))^2dp = (a^2 + d^2/3)/K$, while $V_D$ keeps one factor $p(1-p)$ and gives $d^2/(3K)$. The mechanism is that when one allele is rare almost all individuals are heterozygotes or common homozygotes, so the regression of genotypic value on allele count fits the genotypic values almost exactly. Since neutral and nearly neutral variants are concentrated at extreme frequencies, high narrow-sense heritability is the expected outcome even when gene action is far from additive.
+
+Statement prerequisites:
 
 - [Additive variance at a biallelic locus](../../../fisher-s-decomposition-of-genetic-variance/add-var-biallelic.md)
 - [Dominance variance at a biallelic locus](../../../fisher-s-decomposition-of-genetic-variance/dom-var-biallelic.md)
 - [Fisher's variance decomposition](../../../fisher-s-decomposition-of-genetic-variance/gen-var-eq-add-var-add-dom-var.md)
-
-## Expansion
-
-Use $\int_0^1 p(1-p)\,dp = 1/6$, $\int_0^1 p(1-p)(1-2p)\,dp = 0$, $\int_0^1 p(1-p)(1-2p)^2\,dp = 1/30$ and $\int_0^1 p^2(1-p)^2\,dp = 1/30$ for part 1. Under the U-shaped density the factor $p(1-p)$ in $V_A$ cancels, leaving $\frac1K\int(a + d(1-2p))^2dp = (a^2 + d^2/3)/K$, while $V_D$ keeps one factor $p(1-p)$ and gives $d^2/(3K)$. The mechanism is that when one allele is rare almost all individuals are heterozygotes or common homozygotes, so the regression of genotypic value on allele count fits the genotypic values almost exactly. Since neutral and nearly neutral variants are concentrated at extreme frequencies, high narrow-sense heritability is the expected outcome even when gene action is far from additive.
 
 ## Sources
 

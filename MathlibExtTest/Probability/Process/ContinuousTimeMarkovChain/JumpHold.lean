@@ -67,4 +67,15 @@ example : JumpHold.jumpTime rate4 0 succSteps 3 =
   have h := JumpHold.jumpTime_succ_eq rate4 0 succSteps 2
   simpa [succSteps, rate4] using h
 
+/-- With the jump law `P x = δ_{x + 1}`, almost surely every step sends every state `x` to
+`x + 1`, and the `k`-th step moves `x` with the law `δ_{x + 1}`. -/
+example : (∀ᵐ ω ∂JumpHold.inputMeasure (fun x : ℕ => PMF.pure (x + 1)),
+      ∀ k x, (ω k).1 x = x + 1) ∧
+    (JumpHold.inputMeasure (fun x : ℕ => PMF.pure (x + 1))).map (fun ω => (ω 3).1 5) =
+      Measure.dirac 6 := by
+  refine ⟨?_, ?_⟩
+  · filter_upwards [JumpHold.ae_step_mem_support (fun x : ℕ => PMF.pure (x + 1))] with ω hω k x
+    simpa using hω k x
+  · rw [JumpHold.map_inputMeasure_step, PMF.toMeasure_pure]
+
 end MathlibExtTest.Probability.Process.ContinuousTimeMarkovChain.JumpHold

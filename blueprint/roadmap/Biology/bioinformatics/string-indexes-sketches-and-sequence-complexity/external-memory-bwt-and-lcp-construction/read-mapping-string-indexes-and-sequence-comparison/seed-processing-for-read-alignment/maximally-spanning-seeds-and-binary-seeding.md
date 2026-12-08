@@ -1,6 +1,6 @@
 # Maximally spanning seeds and binary seeding
 
-**Setting.** A seed is a triple $(q, r, l)$ stating that the query $Q$ on $[q, q + l)$ equals the reference $R$ on $[r, r + l)$. A full-text index (such as an FMD-index) supports, in $O(1)$ each, backward and forward extension of an implicit occurrence set by one character. For a seed set $S$ let $S.\mathrm{begin} = \min\{q\}$ and $S.\mathrm{end} = \max\{q + l\}$ over its seeds.
+**Setting.** A seed is a triple $(q, r, l)$ stating that the query $Q$ on $[q, q + l)$ equals the reference $R$ on $[r, r + l)$. A full-text index (such as an FMD-index) supports, in $O(1)$ each, backward and forward extension of an implicit occurrence set by one character. As in the source, every character of $Q$ occurs in $R$: $\Sigma_Q \subseteq \Sigma_R$, where $\Sigma_Q$ and $\Sigma_R$ are the sets of characters of $Q$ and $R$. For a seed set $S$ let $S.\mathrm{begin} = \min\{q\}$ and $S.\mathrm{end} = \max\{q + l\}$ over its seeds.
 
 - $S$ is **fully covering** if every query position $0 \le i < |Q|$ lies in some seed of $S$ (possible only if the query alphabet is contained in the reference alphabet).
 - A seed is **non-enclosed** in $S$ if no other seed $(q', r', l')$ of $S$ has $q' \le q < q + l \le q' + l'$.
@@ -15,6 +15,10 @@
 **Corollary 2.** Binary seeding terminates for every query $Q$ and reference index.
 
 Maximally spanning seeds form a subset of the supermaximal exact matches (non-enclosed seeds); the omitted non-enclosed seeds are those completely covered by two or more longer non-enclosed seeds, which cannot be part of an optimal alignment.
+
+## Remarks
+
+The source assumes $\Sigma_Q \subseteq \Sigma_R$ when it defines fully covering seed sets: "If the reference alphabet $\Sigma_R$ is a proper subset of the query alphabet $\Sigma_Q$, it is impossible to compute a fully covering set of seeds. So, we assume $\Sigma_Q \subseteq \Sigma_R$" (Methods, "Seeding", property (1)). Its statement that binary seeding "computes a fully covering set of seeds", its observation that the procedure "always delivers a non-empty set of seeds" and its Corollaries 1 and 2 are made under that assumption (Methods, "Seeding").
 
 ## Depends on
 

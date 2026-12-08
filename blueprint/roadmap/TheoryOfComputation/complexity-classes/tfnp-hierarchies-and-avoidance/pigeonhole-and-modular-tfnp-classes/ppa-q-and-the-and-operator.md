@@ -6,7 +6,8 @@ Fix an integer $q\ge2$. **BIPARTITE$_q$**: a balanced bipartite graph $G=(V\cup 
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../../total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [The class TFNP](../../total-search-problems/tfnp.md)
+- [Search reductions](../../total-search-problems/search-red.md)
 
 ## Sources
 

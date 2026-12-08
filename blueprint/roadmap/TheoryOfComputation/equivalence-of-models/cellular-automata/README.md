@@ -56,3 +56,17 @@ The group conventions specialize to the lattice model below.
 - [Memory of the identity](is-memory-set-id.md)
 
 - [A rule on an indexed neighborhood](is-memory-set-of-indexed-local-rule.md)
+
+- [Topology of cellular automata](cellular-automaton-topology-wanted.md)
+
+- [Cellular Automaton](cellular-automaton.md)
+
+- [Configuration](configuration.md)
+
+- [Is Nilpotent](is-nilpotent.md)
+
+- [Is Reversible](is-reversible.md)
+
+- [Global Trans](global-trans.md)
+
+- [Shift](shift.md)

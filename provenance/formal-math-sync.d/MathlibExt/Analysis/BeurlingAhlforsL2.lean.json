@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/BeurlingAhlforsL2.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cd10afd0dea04afe4468551211a14dd8e0a739a8e1026582875c4a8ead367d23", "rationale": "Moved the L² norm theorem from WantedExt/Analysis/BeurlingAhlforsWanted.lean when it was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/BeurlingAhlforsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The docstring of `l2Norm_wanted` drops the sentence saying that its proof is not supplied and describes the supplied proof instead, as the reviews of #8107 asked. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

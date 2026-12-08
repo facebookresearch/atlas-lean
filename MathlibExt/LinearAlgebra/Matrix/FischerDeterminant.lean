@@ -150,9 +150,7 @@ private theorem complexify_posSemidef {n : ℕ}
   let T := CFC.sqrt M
   let φ : Matrix (Fin n) (Fin n) ℝ →+* Matrix (Fin n) (Fin n) ℂ := Complex.ofRealHom.mapMatrix
   have hTT : T * T = M := CFC.sqrt_mul_sqrt_self M (ha := hM.nonneg)
-  have hT : Tᴴ = T := by
-    rw [← Matrix.star_eq_conjTranspose]
-    exact IsSelfAdjoint.of_nonneg (CFC.sqrt_nonneg M)
+  have hT : Tᴴ = T := IsSelfAdjoint.of_nonneg (CFC.sqrt_nonneg M)
   have hφT : (φ T)ᴴ = φ T := by
     change (T.map Complex.ofReal)ᴴ = T.map Complex.ofReal
     rw [← Matrix.conjTranspose_map Complex.ofReal (fun x => by simp), hT]
@@ -188,6 +186,28 @@ theorem det_le_det_of_posSemidef_le {n : Type*} [Fintype n] [DecidableEq n]
   rwa [hdet, hdet] at h
 
 
+/-- For `A` positive definite and `[[A, B], [Bᴴ, D]]` positive semidefinite,
+the Schur complement `D - Bᴴ * A⁻¹ * B` is positive semidefinite and
+`det [[A, B], [Bᴴ, D]] = det A * det (D - Bᴴ * A⁻¹ * B)`. -/
+private theorem schur_posSemidef_and_det_fromBlocks {m n : Type*} [Fintype m]
+    [Fintype n] [DecidableEq m] [DecidableEq n] {A : Matrix m m ℝ} {B : Matrix m n ℝ}
+    {D : Matrix n n ℝ} (hA : A.PosDef)
+    (hM : (Matrix.fromBlocks A B Bᴴ D).PosSemidef) :
+    (D - Bᴴ * A⁻¹ * B).PosSemidef ∧
+      (Matrix.fromBlocks A B Bᴴ D).det = A.det * (D - Bᴴ * A⁻¹ * B).det := by
+  let _ := hA.isUnit.invertible
+  refine ⟨(Matrix.PosDef.fromBlocks₁₁ B D hA).mp hM, ?_⟩
+  rw [Matrix.det_fromBlocks₁₁, Matrix.invOf_eq_nonsing_inv A]
+
+/-- For `A` positive definite, `D` minus the Schur complement
+`D - Bᴴ * A⁻¹ * B` is positive semidefinite, since it equals `Bᴴ * A⁻¹ * B`. -/
+private theorem posSemidef_sub_schur {m n : Type*} [Fintype m] [Fintype n]
+    [DecidableEq m] [DecidableEq n] {A : Matrix m m ℝ} (hA : A.PosDef)
+    (B : Matrix m n ℝ) (D : Matrix n n ℝ) :
+    (D - (D - Bᴴ * A⁻¹ * B)).PosSemidef := by
+  rw [sub_sub_cancel]
+  exact (hA.inv.posSemidef).conjTranspose_mul_mul_same B
+
 /-- **Fischer's inequality, positive definite case**: the block
 determinant formula plus determinant monotonicity. -/
 private theorem fischer_det_fromBlocks_le_of_posDef {m n : Type*} [Fintype m]
@@ -195,21 +215,9 @@ private theorem fischer_det_fromBlocks_le_of_posDef {m n : Type*} [Fintype m]
     {D : Matrix n n ℝ} (hA : A.PosDef)
     (hM : (Matrix.fromBlocks A B Bᴴ D).PosSemidef) :
     (Matrix.fromBlocks A B Bᴴ D).det ≤ A.det * D.det := by
-  let _ := hA.isUnit.invertible
-  have hAdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit
-  have hInv : ⅟A = A⁻¹ :=
-    invOf_eq_right_inv (Matrix.mul_nonsing_inv A hAdet)
-  have hSchur : (D - Bᴴ * A⁻¹ * B).PosSemidef :=
-    (Matrix.PosDef.fromBlocks₁₁ B D hA).mp hM
-  have hdet : (Matrix.fromBlocks A B Bᴴ D).det =
-      A.det * (D - Bᴴ * A⁻¹ * B).det := by
-    rw [Matrix.det_fromBlocks₁₁, hInv]
-  have hle : (D - Bᴴ * A⁻¹ * B).det ≤ D.det := by
-    refine det_le_det_of_posSemidef_le hSchur ?_
-    have hpsd : (Bᴴ * A⁻¹ * B).PosSemidef :=
-      (hA.inv.posSemidef).conjTranspose_mul_mul_same B
-    have hsub : D - (D - Bᴴ * A⁻¹ * B) = Bᴴ * A⁻¹ * B := sub_sub_cancel D _
-    rwa [hsub]
+  obtain ⟨hSchur, hdet⟩ := schur_posSemidef_and_det_fromBlocks hA hM
+  have hle : (D - Bᴴ * A⁻¹ * B).det ≤ D.det :=
+    det_le_det_of_posSemidef_le hSchur (posSemidef_sub_schur hA B D)
   rw [hdet]
   exact mul_le_mul_of_nonneg_left hle hA.posSemidef.det_nonneg
 
@@ -281,15 +289,7 @@ theorem fischer_det_fromBlocks_eq_iff {m n : Type*} [Fintype m] [Fintype n]
     (Matrix.fromBlocks A B Bᴴ D).det = A.det * D.det ↔ B = 0 := by
   constructor
   · intro heq
-    let _ := hA.isUnit.invertible
-    have hAdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit
-    have hInv : ⅟A = A⁻¹ :=
-      invOf_eq_right_inv (Matrix.mul_nonsing_inv A hAdet)
-    have hSchur : (D - Bᴴ * A⁻¹ * B).PosSemidef :=
-      (Matrix.PosDef.fromBlocks₁₁ B D hA).mp hM
-    have hdet : (Matrix.fromBlocks A B Bᴴ D).det =
-        A.det * (D - Bᴴ * A⁻¹ * B).det := by
-      rw [Matrix.det_fromBlocks₁₁, hInv]
+    obtain ⟨hSchur, hdet⟩ := schur_posSemidef_and_det_fromBlocks hA hM
     have hSdet : (D - Bᴴ * A⁻¹ * B).det = D.det := by
       rw [hdet] at heq
       exact mul_left_cancel₀ hA.det_pos.ne' heq
@@ -297,18 +297,12 @@ theorem fischer_det_fromBlocks_eq_iff {m n : Type*} [Fintype m] [Fintype n]
       hSchur.posDef_iff_det_ne_zero.mpr (by rw [hSdet]; exact hD.det_pos.ne')
     -- Conjugate `D` by the inverse square root of the Schur complement.
     set T := CFC.sqrt (D - Bᴴ * A⁻¹ * B) with hTdef
-    have hT_herm : Tᴴ = T := by
-      rw [← Matrix.star_eq_conjTranspose]
-      exact IsSelfAdjoint.of_nonneg (CFC.sqrt_nonneg (D - Bᴴ * A⁻¹ * B))
     have hTT : T * T = D - Bᴴ * A⁻¹ * B :=
       CFC.sqrt_mul_sqrt_self (D - Bᴴ * A⁻¹ * B) (ha := hSpos.posSemidef.nonneg)
     have hT_psd : T.PosSemidef :=
       Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (D - Bᴴ * A⁻¹ * B))
-    have hTdet_unit : IsUnit T.det := by
-      have hSunit : IsUnit (D - Bᴴ * A⁻¹ * B).det :=
-        (Matrix.isUnit_iff_isUnit_det _).mp hSpos.isUnit
-      rw [← hTT, Matrix.det_mul] at hSunit
-      exact isUnit_of_mul_isUnit_left hSunit
+    have hTdet_unit : IsUnit T.det := (Matrix.isUnit_iff_isUnit_det T).mp
+      ((CFC.isUnit_sqrt_iff (D - Bᴴ * A⁻¹ * B) hSpos.posSemidef.nonneg).mpr hSpos.isUnit)
     have hTTinv : T * T⁻¹ = 1 := Matrix.mul_nonsing_inv T hTdet_unit
     have hTinvT : T⁻¹ * T = 1 := Matrix.nonsing_inv_mul T hTdet_unit
     have hTinv_herm : (T⁻¹)ᴴ = T⁻¹ := hT_psd.isHermitian.inv
@@ -330,20 +324,16 @@ theorem fischer_det_fromBlocks_eq_iff {m n : Type*} [Fintype m] [Fintype n]
             = T⁻¹ * D * T⁻¹ - T⁻¹ * (D - Bᴴ * A⁻¹ * B) * T⁻¹ := by rw [hcan]
           _ = T⁻¹ * (D - (D - Bᴴ * A⁻¹ * B)) * T⁻¹ := by noncomm_ring
       rw [hsub]
-      have hDS : (D - (D - Bᴴ * A⁻¹ * B)).PosSemidef := by
-        have hsub2 : D - (D - Bᴴ * A⁻¹ * B) = Bᴴ * A⁻¹ * B := sub_sub_cancel D _
-        rw [hsub2]
-        exact (hA.inv.posSemidef).conjTranspose_mul_mul_same B
-      have h := hDS.conjTranspose_mul_mul_same T⁻¹
+      have h := (posSemidef_sub_schur hA B D).conjTranspose_mul_mul_same T⁻¹
       rwa [hTinv_herm] at h
+    have hDW : D = T * W * T := by
+      rw [hWdef]
+      have hassoc : T * (T⁻¹ * D * T⁻¹) * T = (T * T⁻¹) * D * (T⁻¹ * T) := by
+        noncomm_ring
+      rw [hassoc, hTTinv, hTinvT, one_mul, mul_one]
     -- `det W = 1` and every eigenvalue of `W` is at least `1`, so every
     -- eigenvalue equals `1`, hence `trace W = n` and `W = 1`.
     have hdetW : W.det = 1 := by
-      have hDW : D = T * W * T := by
-        rw [hWdef]
-        have hassoc : T * (T⁻¹ * D * T⁻¹) * T = (T * T⁻¹) * D * (T⁻¹ * T) := by
-          noncomm_ring
-        rw [hassoc, hTTinv, hTinvT, one_mul, mul_one]
       have hdetD : D.det = (D - Bᴴ * A⁻¹ * B).det * W.det := by
         calc D.det = (T * W * T).det := by rw [hDW]
           _ = T.det * W.det * T.det := by
@@ -377,27 +367,19 @@ theorem fischer_det_fromBlocks_eq_iff {m n : Type*} [Fintype m] [Fintype n]
     have hWD : W = 1 := sub_eq_zero.mp hW1
     -- Hence the Schur complement equals `D`, so `Bᴴ * A⁻¹ * B = 0`.
     have hDS : D = D - Bᴴ * A⁻¹ * B := by
-      have hDW : D = T * W * T := by
-        rw [hWdef]
-        have hassoc : T * (T⁻¹ * D * T⁻¹) * T = (T * T⁻¹) * D * (T⁻¹ * T) := by
-          noncomm_ring
-        rw [hassoc, hTTinv, hTinvT, one_mul, mul_one]
       calc D = T * W * T := hDW
         _ = T * 1 * T := by rw [hWD]
         _ = T * T := by rw [mul_one]
         _ = D - Bᴴ * A⁻¹ * B := hTT
-    have hX : Bᴴ * A⁻¹ * B = 0 := by
-      have h1 : Bᴴ * A⁻¹ * B = D - (D - Bᴴ * A⁻¹ * B) := (sub_sub_cancel D _).symm
-      rw [h1, ← hDS, sub_self]
+    have hX : Bᴴ * A⁻¹ * B = 0 := sub_eq_self.mp hDS.symm
     -- Hence `B = 0`: write `Bᴴ * A⁻¹ * B = (√(A⁻¹) * B)ᴴ * (√(A⁻¹) * B)`.
     set U := CFC.sqrt (A⁻¹) * B with hUdef
     have hsqrt_sq : CFC.sqrt (A⁻¹) * CFC.sqrt (A⁻¹) = A⁻¹ :=
       CFC.sqrt_mul_sqrt_self (A⁻¹) (ha := hA.inv.posSemidef.nonneg)
     have hU0 : U = 0 := by
       have hUU : Uᴴ * U = Bᴴ * A⁻¹ * B := by
-        have hsqrt_herm : (CFC.sqrt (A⁻¹))ᴴ = CFC.sqrt (A⁻¹) := by
-          rw [← Matrix.star_eq_conjTranspose]
-          exact IsSelfAdjoint.of_nonneg (CFC.sqrt_nonneg (A⁻¹))
+        have hsqrt_herm : (CFC.sqrt (A⁻¹))ᴴ = CFC.sqrt (A⁻¹) :=
+          IsSelfAdjoint.of_nonneg (CFC.sqrt_nonneg (A⁻¹))
         rw [hUdef, Matrix.conjTranspose_mul, hsqrt_herm]
         have hassoc : Bᴴ * CFC.sqrt (A⁻¹) * (CFC.sqrt (A⁻¹) * B) =
             Bᴴ * (CFC.sqrt (A⁻¹) * CFC.sqrt (A⁻¹)) * B := by
@@ -406,16 +388,9 @@ theorem fischer_det_fromBlocks_eq_iff {m n : Type*} [Fintype m] [Fintype n]
         rw [hassoc, hsqrt_sq]
       have hzero : Uᴴ * U = 0 := by rw [hUU, hX]
       exact Matrix.conjTranspose_mul_self_eq_zero.mp hzero
-    have hUnit : IsUnit (CFC.sqrt (A⁻¹)).det := by
-      have hdet : (CFC.sqrt (A⁻¹)).det ≠ 0 := by
-        have hsq : (CFC.sqrt (A⁻¹)).det ^ 2 = (A⁻¹).det := by
-          calc (CFC.sqrt (A⁻¹)).det ^ 2
-              = (CFC.sqrt (A⁻¹)).det * (CFC.sqrt (A⁻¹)).det := sq _
-            _ = (CFC.sqrt (A⁻¹) * CFC.sqrt (A⁻¹)).det := (Matrix.det_mul _ _).symm
-            _ = (A⁻¹).det := by rw [hsqrt_sq]
-        exact (pow_ne_zero_iff (by norm_num : (2 : ℕ) ≠ 0)).mp
-          (by rw [hsq]; exact hA.inv.det_pos.ne')
-      exact isUnit_iff_ne_zero.mpr hdet
+    have hUnit : IsUnit (CFC.sqrt (A⁻¹)).det :=
+      (Matrix.isUnit_iff_isUnit_det (CFC.sqrt (A⁻¹))).mp
+        ((CFC.isUnit_sqrt_iff (A⁻¹) hA.inv.posSemidef.nonneg).mpr hA.inv.isUnit)
     have hB : B = (CFC.sqrt (A⁻¹))⁻¹ * U := by
       rw [hUdef]
       have hassoc : (CFC.sqrt (A⁻¹))⁻¹ * (CFC.sqrt (A⁻¹) * B) =

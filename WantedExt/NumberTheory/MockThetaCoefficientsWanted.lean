@@ -12,12 +12,21 @@ import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 public import MathlibExt.NumberTheory.MockThetaCoefficients
+public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection
+public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
 
 Statements from Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of
-Some Mock Theta Functions*, INTEGERS 25 (2025), Article A72.
+Some Mock Theta Functions*, INTEGERS 25 (2025), Article A72. The statement
+`eulerProduct_p_dissection` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection`, the statement
+`eulerProduct_cube_p_dissection` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection`, and the statement
+`mockThetaV_coeff_six_mul_add_five_mod_three` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree`.
 
 `f_k = (q^k; q^k)_∞` is `qEulerProduct k`, written `𝔣 k` (the paper's `ℓ_k`). Quotients of
 Euler products use `invOfUnit` (every `f_k`, `k ≥ 1`, has constant coefficient `1`);
@@ -35,55 +44,6 @@ namespace MetaMathlibExt
 
 local notation "𝔣" => qEulerProduct
 
-/-- **The $p$-dissection of $f_1$.** Let $p \ge 5$ be a prime, let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$ for $k \ge 1$, and let
-$f(a, b) = \sum_{m \in \mathbb{Z}} a^{m(m+1)/2} b^{m(m-1)/2}$ be Ramanujan's general theta
-function. Put $c = (p-1)/6$ if $p \equiv 1 \pmod 6$ and $c = (-p-1)/6$ otherwise. Then, as
-integer power series,
-$$
-f_1 = \sum_{t=-(p-1)/2,\ t \ne c}^{(p-1)/2} (-1)^t q^{(3t^2+t)/2}
-f\bigl(-q^{(3p^2+(6t+1)p)/2}, -q^{(3p^2-(6t+1)p)/2}\bigr) +
-(-1)^c q^{(p^2-1)/24} f_{p^2}.
-$$
-Moreover, $(3t^2 + t)/2 \not\equiv (p^2 - 1)/24 \pmod p$ for every integer $t$ with
-$-(p-1)/2 \le t \le (p-1)/2$ and $t \ne c$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Lemma 2 (`integers-2025-A72-lem-2`). -/
-public theorem_wanted eulerProduct_p_dissection (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) :
-    let c : ℤ := if p % 6 = 1 then ((p : ℤ) - 1) / 6 else (-(p : ℤ) - 1) / 6
-    𝔣 1 =
-        ∑ t ∈ (Finset.Icc (-(((p : ℤ) - 1) / 2)) (((p : ℤ) - 1) / 2)).erase c,
-          (-1) ^ t.natAbs * X ^ ((3 * t ^ 2 + t) / 2).toNat *
-            ramanujanThetaMonomial (-1) ((3 * (p : ℤ) ^ 2 + (6 * t + 1) * p) / 2).toNat
-              ((3 * (p : ℤ) ^ 2 - (6 * t + 1) * p) / 2).toNat +
-          (-1) ^ c.natAbs * X ^ ((p ^ 2 - 1) / 24) * 𝔣 (p ^ 2) ∧
-      ∀ t ∈ (Finset.Icc (-(((p : ℤ) - 1) / 2)) (((p : ℤ) - 1) / 2)).erase c,
-        ¬ (3 * t ^ 2 + t) / 2 ≡ ((p : ℤ) ^ 2 - 1) / 24 [ZMOD p]
-
-/-- **The $p$-dissection of $f_1^3$.** Let $p$ be an odd prime and, for $k \ge 1$, let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series,
-$$
-f_1^3 = \sum_{k=0,\ k \ne (p-1)/2}^{p-1} (-1)^k q^{k(k+1)/2}
-\sum_{n \ge 0} (-1)^n (2pn + 2k + 1) q^{pn(pn+2k+1)/2} +
-p (-1)^{(p-1)/2} q^{(p^2-1)/8} f_{p^2}^3.
-$$
-Moreover, $(k^2 + k)/2 \not\equiv (p^2 - 1)/8 \pmod p$ for every integer $k$ with
-$0 \le k \le p - 1$ and $k \ne (p-1)/2$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Lemma 3 (`integers-2025-A72-lem-3`). -/
-public theorem_wanted eulerProduct_cube_p_dissection (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
-    𝔣 1 ^ 3 =
-        ∑ k ∈ (Finset.range p).erase ((p - 1) / 2),
-          (-1) ^ k * X ^ (k * (k + 1) / 2) *
-            PowerSeries.mk (fun e => ∑ n ∈ Finset.range (e + 1),
-              if p * n * (p * n + 2 * k + 1) / 2 = e then
-                (-1) ^ n * ((2 * p * n + 2 * k + 1 : ℕ) : ℤ) else 0) +
-          (p : ℤ⟦X⟧) * (-1) ^ ((p - 1) / 2) * X ^ ((p ^ 2 - 1) / 8) * 𝔣 (p ^ 2) ^ 3 ∧
-      ∀ k ∈ (Finset.range p).erase ((p - 1) / 2),
-        ¬ (k ^ 2 + k) / 2 ≡ (p ^ 2 - 1) / 8 [MOD p]
-
 /-- **Generating function for the odd-indexed coefficients of $v(q)$.** Let $P_v(n)$ be the
 coefficient of $q^n$ in the eighth-order mock theta function $v(q)$, and for $k \ge 1$ let
 $f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series,
@@ -94,15 +54,6 @@ Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients
 Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 1 (`integers-2025-A72-thm-1`). -/
 public theorem_wanted mockThetaV_odd_generatingFunction :
     𝔣 1 * 𝔣 2 * PowerSeries.mk (fun n => coeff (2 * n + 1) mockThetaV) = 𝔣 4 ^ 3
-
-/-- **The coefficients of $q^{6n+5}$ in $v(q)$ are divisible by 3.** Let $P_v(n)$ be the
-coefficient of $q^n$ in the eighth-order mock theta function $v(q)$. Then
-$P_v(6n+5) \equiv 0 \pmod 3$ for every $n \ge 0$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 2 (i) (`integers-2025-A72-thm-2`). -/
-public theorem_wanted mockThetaV_coeff_six_mul_add_five_mod_three (n : ℕ) :
-    coeff (6 * n + 5) mockThetaV ≡ 0 [ZMOD 3]
 
 /-- **Infinite family of congruences modulo 2 for $v(q)$.** Let $P_v(n)$ be the coefficient of
 $q^n$ in the eighth-order mock theta function $v(q)$, and for $k \ge 1$ let
