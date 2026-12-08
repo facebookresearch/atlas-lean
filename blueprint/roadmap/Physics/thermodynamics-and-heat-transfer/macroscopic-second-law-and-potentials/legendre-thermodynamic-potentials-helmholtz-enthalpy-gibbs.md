@@ -26,10 +26,6 @@ $$
 
 When $U$ is strictly convex and $C^2$ in $(S, V)$ and $(T, -P)$ lies in the range of $\nabla_{(S,V)} U$, each infimum is uniquely attained where $\partial_S U = T$ and $\partial_V U = -P$, and the inverse Legendre transform recovers $U$ as $\sup_T(F + TS) = \sup_P(H - PV) = \sup_{T,P}(G + TS - PV)$.
 
-## Context
-
-Connects the convex-analytic Fenchel conjugate directly to the three classical thermodynamic potentials used at constant $(T, V)$, constant $(S, P)$, and constant $(T, P)$ respectively.
-
 ## Depends on
 
 - [Equilibrium postulates for the entropy](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/fundamental-relation.md)
@@ -40,10 +36,6 @@ Connects the convex-analytic Fenchel conjugate directly to the three classical t
 ## Proof depends on
 
 None.
-
-## Expansion
-
-Note that $-F(T, V, N) = U^*(T; V, N)$ is the standard convex Fenchel conjugate of $S \mapsto U(S, V, N)$, and $-H(S, P, N) = U^*(-P; S, N)$ is the conjugate in $V$. At a smooth interior minimizer $(S^*, V^*)$, the envelope theorem cancels the implicit derivatives of $(S^*, V^*)$ and produces the exact differentials $dF, dH, dG$.
 
 ## Sources
 
