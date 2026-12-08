@@ -77,10 +77,16 @@ weight `2` and level `N ≥ 1` (`CuspForm.IsGamma0Newform`), `aₙ` being
 eigenform of weight `2` on `Γ₀(N)` (`CuspForm.IsNormalizedEigenform`), an eigenform of every
 `T_ℓ` (primes `ℓ ∤ N`) and every `U_p` (primes `p ∣ N`) with `a₁ = 1`.
 
-Sources: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003),
-Theorem 11.1.10(1), p. 96, for `U_p f = a_p f` at every level (statement only; trivial character,
-`k = 2`); M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 3.7 and its proof, p. 4,
-for the argument, for `Γ₁(N)`. -/
+Sources: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
+134–160, doi:10.1007/BF01359701, Theorem 3 (i) and (ii), p. 147: a newform
+`F = x + Σ a(n) xⁿ` on `Γ₀(m)` satisfies `F | T_p = a(p) F` for the primes `p ∤ m` and
+`F | U_q = a(q) F` for the primes `q ∣ m`. Their "weight `k`" is weight `2k` here (p. 135); at
+their `k = 1`, weight `2`, their `T_p` and `U_q` ((3.1), p. 141) are the `T_ℓ` and `U_p` here,
+and their newforms (Lemma 18, p. 145, normalized by (4.1), p. 146) are, by Lemma 21, p. 146, the
+forms `CuspForm.IsGamma0Newform` here. W. Stein, *Newforms and Euler Products*, Math 252 lecture
+notes (11/10/2003), Theorem 11.1.10(1), p. 96, for `U_p f = a_p f` at every level (statement
+only; trivial character, `k = 2`); M. Corato Zanarella, *Atkin-Lehner Theory* (2018),
+Corollary 3.7 and its proof, p. 4, for the argument, for `Γ₁(N)`. -/
 theorem IsGamma0Newform.heckeULin_eigen (hf : IsGamma0Newform f) :
     (∀ (p : ℕ) (_ : p.Prime) (hpN : p ∣ N), heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
       f.IsNormalizedEigenform :=
