@@ -21,6 +21,7 @@ public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.YangChen
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsComputations
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsCardBoundedSubsequenceSumsGeMixedSignZero
+public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsYangChenCardGeneralizedHFoldSumsetEqFour
 
 /-!
 # Subset and subsequence sums with bounded numbers of terms (statements)
@@ -61,24 +62,6 @@ public theorem_wanted yangChen_card_generalizedHFoldSumset_eq_iff_isAP {k : ℕ}
     (a : Fin k → ℤ) (ha : StrictMono a) :
     ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
       (Set.range a).IsAPOfLength k
-
-/-- **Yang–Chen inverse theorem for four terms.** Let $a_0 < a_1 < a_2 < a_3$ be integers,
-$A = \{a_0, a_1, a_2, a_3\}$, $\bar r = (r_0, r_1, r_2, r_3)$ positive integers and $h \ge 2$ an
-integer with $h \le r_0 + r_1 + r_2 + r_3 - 2$, and let $L(\bar r, h)$ be the Yang–Chen bound.
-If $r_1 = r_2 = 1$, then the generalized $h$-fold sumset $h^{(\bar r)}A$ has exactly
-$L(\bar r, h)$ elements if and only if $a_1 - a_0 = a_3 - a_2$. If $r_1 \ge 2$ or $r_2 \ge 2$,
-then $h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements if and only if $A$ is an arithmetic
-progression of length $4$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 5 (Yang and Chen) (`integers-2024-A116-thm-5`). -/
-public theorem_wanted yangChen_card_generalizedHFoldSumset_eq_four (a : Fin 4 → ℤ)
-    (ha : StrictMono a) (r : Fin 4 → ℕ) (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h)
-    (hhr : h + 2 ≤ r 0 + r 1 + r 2 + r 3) :
-    (r 1 = 1 → r 2 = 1 → (((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
-      a 1 - a 0 = a 3 - a 2)) ∧
-    (2 ≤ r 1 ∨ 2 ≤ r 2 → (((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
-      (Set.range a).IsAPOfLength 4))
 
 /-! ## Direct and inverse theorems for subset sums -/
 
