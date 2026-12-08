@@ -12,6 +12,8 @@ import Domains.Biology.ProportionExpression
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Fintype.Fin
 
 /-!
 # Proportion expression on three transcripts
