@@ -37,7 +37,8 @@
 
 - [Mean identity for multitype Galton–Watson processes](multitype-galton-watson-processes.md)
 
-- [Exploration walk of a Galton–Watson forest](exploration-walk-of-a-realized-galton-watson-for.md)
+- [Independent offspring in breadth-first forest exploration](offspring-law-under-forest-exploration.md)
+- [Total progeny is the first empty queue in forest exploration](first-empty-queue-of-a-forest.md)
 - [Normalized growth of supercritical multitype Galton–Watson processes](normalized-growth-of-multitype-galton-watson-pro.md)
 
 - [Concat Pow](concat-pow.md)
