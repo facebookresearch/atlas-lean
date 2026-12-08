@@ -12,4 +12,4 @@
 - [$\sigma$-nilpotent groups](is-sigma-nilpotent.md)
 - [$\sigma$-soluble groups](is-sigma-soluble.md)
 - [Skiba's $\sigma$-subnormality question (Kourovka 19.84)](sigma-subnormal-from-joins-with-conjugat.md)
-- [A counterexample to Skiba's $\sigma$-subnormality question](sigma-subnormal-from-joins-with-conjugat-2.md)
+- [Negation of Skiba's $\sigma$-subnormality question, as a statement](sigma-subnormal-from-joins-with-conjugat-2.md)

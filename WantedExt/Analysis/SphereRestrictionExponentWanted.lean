@@ -101,7 +101,7 @@ def conjectureRestrictionExponentEqThree : Prop :=
   restrictionExponent = (3 : ENNReal)
 
 /--
-The trivial endpoint row holds: the extension estimate at `p = ∞`.
+The statement that the trivial endpoint row holds: the extension estimate at `p = ∞`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `∞` (trivial).
@@ -109,7 +109,7 @@ upper-bound row `∞` (trivial).
 public theorem_wanted upperBoundInfinity_holds : upperBoundInfinity
 
 /--
-Stein's 1967 row holds: `C₄₆ ≤ 6`.
+The statement that Stein's 1967 row holds: `C₄₆ ≤ 6`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `6`: E. M. Stein (1967), as it appears in C. Fefferman, Inequalities for strongly
@@ -118,7 +118,7 @@ singular convolution operators, Acta Math. 124 (1970), 9–36.
 public theorem_wanted upperBoundSix_holds : upperBoundSix
 
 /--
-The Stein--Tomas row holds: `C₄₆ ≤ 4`.
+The statement that the Stein--Tomas row holds: `C₄₆ ≤ 4`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `4`: P. A. Tomas, A restriction theorem for the Fourier transform, Bull. Amer. Math.
@@ -128,7 +128,7 @@ Orthogonality, and Oscillatory Integrals, Princeton Math. Ser. 43, Princeton Uni
 public theorem_wanted upperBoundFour_holds : upperBoundFour
 
 /--
-Bourgain's row holds: `C₄₆ ≤ 4 - 2/15`.
+The statement that Bourgain's row holds: `C₄₆ ≤ 4 - 2/15`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `4 - 2/15`: J. Bourgain, On the restriction and multiplier problems in ℝ³, in
@@ -139,7 +139,7 @@ bound for every `p > 58/15`.
 public theorem_wanted upperBoundFourSubTwoFifteenths_holds : upperBoundFourSubTwoFifteenths
 
 /--
-Wolff and Moyua--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/11`.
+The statement that Wolff and Moyua--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/11`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `4 - 2/11`: T. Wolff, An improved bound for Kakeya type maximal functions, Rev. Mat.
@@ -149,7 +149,7 @@ and restriction properties of the Fourier transform, Int. Math. Res. Not. 1996, 
 public theorem_wanted upperBoundFourSubTwoElevenths_holds : upperBoundFourSubTwoElevenths
 
 /--
-Tao--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/9`.
+The statement that Tao--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/9`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `4 - 2/9`: T. Tao, A. Vargas and L. Vega, A bilinear approach to the restriction and
@@ -158,7 +158,7 @@ Kakeya conjectures, J. Amer. Math. Soc. 11 (1998), no. 4, 967–1000.
 public theorem_wanted upperBoundFourSubTwoNinths_holds : upperBoundFourSubTwoNinths
 
 /--
-Tao--Vargas's row holds: `C₄₆ ≤ 4 - 2/7`.
+The statement that Tao--Vargas's row holds: `C₄₆ ≤ 4 - 2/7`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `4 - 2/7`: T. Tao and A. Vargas, A bilinear approach to cone multipliers I.
@@ -167,7 +167,7 @@ Restriction estimates, Geom. Funct. Anal. 10 (2000), no. 1, 185–215.
 public theorem_wanted upperBoundFourSubTwoSevenths_holds : upperBoundFourSubTwoSevenths
 
 /--
-Tao and Bourgain--Guth's row holds: `C₄₆ ≤ 10/3`.
+The statement that Tao and Bourgain--Guth's row holds: `C₄₆ ≤ 10/3`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `10/3`: T. Tao, A sharp bilinear restriction estimate for paraboloids, Geom. Funct.
@@ -177,7 +177,7 @@ based on multilinear estimates, Geom. Funct. Anal. 21 (2011), no. 6, 1239–1295
 public theorem_wanted upperBoundTenThirds_holds : upperBoundTenThirds
 
 /--
-Guth's row holds: `C₄₆ ≤ 13/4`.
+The statement that Guth's row holds: `C₄₆ ≤ 13/4`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `13/4`: L. Guth, A restriction estimate using polynomial partitioning, J. Amer.
@@ -186,7 +186,7 @@ Math. Soc. 29 (2016), no. 2, 371–413.
 public theorem_wanted upperBoundThirteenFourths_holds : upperBoundThirteenFourths
 
 /--
-Wang's row holds: `C₄₆ ≤ 3 + 3/13`.
+The statement that Wang's row holds: `C₄₆ ≤ 3 + 3/13`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `3 + 3/13`: H. Wang, A restriction estimate in ℝ³ using brooms, Duke Math. J. 171
@@ -195,7 +195,7 @@ upper-bound row `3 + 3/13`: H. Wang, A restriction estimate in ℝ³ using broom
 public theorem_wanted upperBoundThreeAddThreeThirteenths_holds : upperBoundThreeAddThreeThirteenths
 
 /--
-Wang--Wu's 2022 row holds: `C₄₆ ≤ 3 + 3/14`.
+The statement that Wang--Wu's 2022 row holds: `C₄₆ ≤ 3 + 3/14`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `3 + 3/14`: H. Wang and S. Wu, An improved restriction estimate in ℝ³,
@@ -204,7 +204,7 @@ arXiv:2210.03878 (2022), an unrefereed preprint.
 public theorem_wanted upperBoundThreeAddThreeFourteenths_holds : upperBoundThreeAddThreeFourteenths
 
 /--
-Wang--Wu's 2024 row holds: `C₄₆ ≤ 22/7`.
+The statement that Wang--Wu's 2024 row holds: `C₄₆ ≤ 22/7`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `22/7`: H. Wang and S. Wu, Restriction estimates using decoupling theorems and
@@ -213,8 +213,10 @@ two-ends Furstenberg inequalities, arXiv:2411.08871 (2024), an unrefereed prepri
 public theorem_wanted upperBoundTwentyTwoSevenths_holds : upperBoundTwentyTwoSevenths
 
 /--
-Stein's restriction conjecture for the unit two-sphere: `C₄₆ = 3`. It is open: the lower bound
-`3 ≤ C₄₆` is classical, and the best upper-bound row of the source catalogue is `22/7`, from an
+The statement that `C₄₆ = 3`: Stein's restriction conjecture for the unit two-sphere.
+
+Optimization Problems `constants/46a.md` (at commit `f2042cd6`, 5 November 2026) lists the lower
+bound `3` as "Conjectured to be sharp [Ste1979]" and gives `22/7` as its best upper bound, from an
 unrefereed preprint of H. Wang and S. Wu.
 
 OpenAI's preprint *Local smoothing for the Euclidean wave equation* (OpenAI Math Release, 25 October
@@ -229,8 +231,8 @@ Soc., 1979, 3–20.
 public theorem_wanted conjectureRestrictionExponentEqThree_holds : conjectureRestrictionExponentEqThree
 
 /--
-The Stein--Tomas `L²` estimate holds: the Fourier extension from the unit two-sphere is bounded from
-`L²(S²)` to `L⁴(ℝ³)`.
+The statement that the Stein--Tomas `L²` estimate holds: the Fourier extension from the unit
+two-sphere is bounded from `L²(S²)` to `L⁴(ℝ³)`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
 upper-bound row `4` ("From the Stein–Tomas theorem") and its note that in the Tomas–Stein theorem

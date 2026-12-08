@@ -1,4 +1,4 @@
-# An unsolvable equation over a free group that is solvable in every finite quotient
+# Negation of Kourovka Problem 14.48 on equations over free groups, as a statement
 
 There are
 a free group $F$ on some set of generators, a natural number $n$ and an equation $w$ over $F$ in
@@ -8,7 +8,7 @@ free group on $x_0, \dots, x_{n-1}$, such that no $g_0, \dots, g_{n-1} \in F$ sa
 index in $F$ there are $h_0, \dots, h_{n-1} \in F / N$ such that substituting $h_i$ for $x_i$ and
 mapping the coefficients of $w$ to their images in $F / N$ sends $w$ to $1$.
 
-Resolved false: the Kourovka Archive answers 14.48 "No, not always", citing Coulbois and Khelif:
+The Kourovka Archive answers 14.48 "No, not always", citing Coulbois and Khelif:
 some equation over a free group has no solution in it but has a solution in every finite quotient.
 
 ## Sources
