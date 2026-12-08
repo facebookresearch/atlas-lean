@@ -10,14 +10,16 @@ the mean cost of the $ab$ paths from a tip of $A$ to a tip of $B$. It is the two
 
 Its standardization against sample richness is its [standardized value](../../../../Probability/not-yet-classified/part-17/standardized-selection/standardized-value.md) under the null model in which $A$ and $B$ are independent and uniformly distributed on the subsets of $S$ of sizes $a$ and $b$, when the null variance is positive: the β net relatedness index $\mathrm{NRI}_\beta(T,A,B)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None; the deterministic quantity uses only the specified finite weighted tree and tip sets.
 
-## Proof depends on
+Proof prerequisites:
 
 None. The two-sample average is defined directly from the weighted paths.
 
 ## Sources
 
-- C. Tsirogiannis and B. Sandel, *Fast computations for measures of phylogenetic beta diversity*, PLoS ONE 11(4) (2016), e0151167: "The Community Distance" (p. 4) and Eq. (1). <https://doi.org/10.1371/journal.pone.0151167> (PMCID: PMC4824508)
+- C. Tsirogiannis and B. Sandel, *Fast computations for measures of phylogenetic beta diversity*, PLoS ONE 11(4) (2016), e0151167: "The Community Distance" (p. 4, unnumbered display) and "The β Net Relatedness Index" (Eq. (1)). <https://doi.org/10.1371/journal.pone.0151167> (PMCID: PMC4824508)

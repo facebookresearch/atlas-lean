@@ -329,13 +329,8 @@ theorem regressionWeights_iff_min_variance {n : ℕ} {Ω : Type*} [MeasurableSpa
         (b - M.regressionWeights)
       simp only [star_trivial] at hn
       linarith
-    have hz := M.phenotypicCov_posDef.posSemidef.dotProduct_mulVec_zero_iff.mp
-      (show star (b - M.regressionWeights) ⬝ᵥ
-        (M.phenotypicCov *ᵥ (b - M.regressionWeights)) = 0 by simpa using hq)
-    have hb := M.phenotypicCov_posDef.mulVec_injective
-      (show M.phenotypicCov *ᵥ (b - M.regressionWeights) = M.phenotypicCov *ᵥ 0 by
-        simpa using hz)
-    exact sub_eq_zero.mp hb
+    exact sub_eq_zero.mp ((variance_index_eq_zero_iff M (b - M.regressionWeights)).mp
+      ((variance_index M (b - M.regressionWeights)).trans hq))
   · rintro rfl d
     rw [M.error_variance_decomposition d]
     have h := M.phenotypicCov_posDef.posSemidef.dotProduct_mulVec_nonneg
@@ -450,13 +445,9 @@ theorem pearsonRatio_eq_upper_iff {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {�
         (M.phenotypicCov *ᵥ (b - k • M.regressionWeights)) = 0 := by
       rw [M.quadratic_sub_weights, hkQ]
       nlinarith [hkt]
-    have heq : b - k • M.regressionWeights = 0 := by
-      apply M.phenotypicCov_posDef.mulVec_injective
-      have hz' := M.phenotypicCov_posDef.posSemidef.dotProduct_mulVec_zero_iff.mp
-        (show star (b - k • M.regressionWeights) ⬝ᵥ
-          (M.phenotypicCov *ᵥ (b - k • M.regressionWeights)) = 0 by simpa using hz)
-      simpa using hz'
-    exact ⟨k, hk, sub_eq_zero.mp heq⟩
+    exact ⟨k, hk, sub_eq_zero.mp
+      ((variance_index_eq_zero_iff M (b - k • M.regressionWeights)).mp
+        ((variance_index M (b - k • M.regressionWeights)).trans hz))⟩
   · rintro ⟨k, hk, rfl⟩
     rw [M.pearson_smul_pos _ hk, M.pearson_regression _hc]
 
@@ -636,6 +627,26 @@ theorem regressionWeights_eq_economic_mul_heritability {n : ℕ} {Ω : Type*} [M
   field_simp [M.phenotypicCov_posDef.diag_pos.ne']
   nlinarith [h]
 
+/-- Maximizers of the correlation. Let `μ` be a probability measure on `Ω` and `M` a Smith–Hazel
+model on `n` traits under `μ`, with `Var[M.aggregate; μ] > 0` and `M.objectiveCov ≠ 0`. For every
+nonzero coefficient vector `b`, `b` maximizes `pearsonRatio μ (M.index d) M.aggregate` over all
+nonzero `d` if and only if `b = k • M.regressionWeights` for some `k > 0`. -/
+private lemma Model.pearsonRatio_max_iff {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] (M : Model n Ω μ) {b : Fin n → ℝ} (hb : b ≠ 0)
+    (hH : 0 < Var[M.aggregate; μ]) (hc : M.objectiveCov ≠ 0) :
+    (∀ d : Fin n → ℝ, d ≠ 0 →
+      pearsonRatio μ (M.index d) M.aggregate ≤ pearsonRatio μ (M.index b) M.aggregate) ↔
+      ∃ k : ℝ, 0 < k ∧ b = k • M.regressionWeights := by
+  rw [← pearsonRatio_eq_upper_iff M hb hH hc]
+  constructor
+  · intro h
+    have hmax := h M.regressionWeights (M.weights_ne_zero hc)
+    rw [M.pearson_regression hc] at hmax
+    exact le_antisymm (pearsonRatio_le M hb hH hc) hmax
+  · intro h d hd
+    rw [h]
+    exact pearsonRatio_le M hd hH hc
+
 /-- **Optimal indices for uncorrelated traits** (Hazel 1943, p. 487). Let `μ` be a probability
 measure on `Ω` and `M` a Smith–Hazel model on `n` traits under `μ`, with diagonal phenotypic and
 additive genetic covariance matrices (`M.phenotypicCov i j = 0` and `M.geneticCov i j = 0` for
@@ -653,15 +664,8 @@ theorem diagonal_pearsonRatio_max_iff {n : ℕ} {Ω : Type*} [MeasurableSpace Ω
   have hw : M.regressionWeights = (fun i => M.economic i * M.heritability i) := by
     funext i
     exact regressionWeights_eq_economic_mul_heritability M _hP _hG i
-  rw [← hw, ← pearsonRatio_eq_upper_iff M _hb _hH _hc]
-  constructor
-  · intro h
-    have hmax := h M.regressionWeights (M.weights_ne_zero _hc)
-    rw [M.pearson_regression _hc] at hmax
-    exact le_antisymm (pearsonRatio_le M _hb _hH _hc) hmax
-  · intro h d hd
-    rw [h]
-    exact pearsonRatio_le M hd _hH _hc
+  rw [← hw]
+  exact M.pearsonRatio_max_iff _hb _hH _hc
 
 /-- **The aggregate and an index are jointly Gaussian.** Let `μ` be a measure on `Ω` and `M` a
 Smith–Hazel model on `n` traits under `μ` whose additive values and residuals `(A, E)` are
@@ -732,6 +736,22 @@ theorem gain_eq_zero_of_variance_aggregate_eq_zero {n : ℕ} {Ω : Type*} [Measu
     (variance_aggregate_eq_zero_iff M).mp _hH]
   simp
 
+/-- Gain orders indices as correlation does. Let `μ` be a probability measure on `Ω` and `M` a
+Smith–Hazel model on `n` traits under `μ` whose additive values and residuals `(A, E)` are jointly
+Gaussian under `μ`, with `Var[M.aggregate; μ] > 0`. For nonzero coefficient vectors `b`, `d` and
+every threshold `z`, `M.gain b z ≤ M.gain d z` if and only if
+`pearsonRatio μ (M.index b) M.aggregate ≤ pearsonRatio μ (M.index d) M.aggregate`. -/
+private lemma Model.gain_le_gain_iff {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] (M : Model n Ω μ)
+    (hAE : HasGaussianLaw (fun ω => (M.additive ω, M.residual ω)) μ)
+    {b d : Fin n → ℝ} (hb : b ≠ 0) (hd : d ≠ 0) (hH : 0 < Var[M.aggregate; μ]) (z : ℝ) :
+    M.gain b z ≤ M.gain d z ↔
+      pearsonRatio μ (M.index b) M.aggregate ≤ pearsonRatio μ (M.index d) M.aggregate := by
+  have hi := MathlibExt.Probability.Causality.MissingData.inverseMillsRatio_pos (-z)
+  have hs : 0 < populationSD μ M.aggregate := Real.sqrt_pos.mpr hH
+  rw [gain_eq_pearsonRatio M hAE hb hH, gain_eq_pearsonRatio M hAE hd hH,
+    mul_le_mul_iff_left₀ hs, mul_le_mul_iff_right₀ hi]
+
 /-- **The optimal index maximizes the genetic gain** (Smith 1936; Hazel 1943). Let `μ` be a
 probability measure on `Ω` and `M` a Smith–Hazel model on `n` traits under `μ` whose additive values
 and residuals `(A, E)` are jointly Gaussian under `μ`, with `Var[M.aggregate; μ] > 0` and
@@ -745,24 +765,8 @@ theorem gain_max_iff {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure �
     (_hc : M.objectiveCov ≠ 0) (z : ℝ) :
     (∀ d : Fin n → ℝ, d ≠ 0 → M.gain d z ≤ M.gain b z) ↔
       ∃ k : ℝ, 0 < k ∧ b = k • M.regressionWeights := by
-  have hi := MathlibExt.Probability.Causality.MissingData.inverseMillsRatio_pos (-z)
-  have hs : 0 < populationSD μ M.aggregate := Real.sqrt_pos.mpr _hH
-  have horder : ∀ d, d ≠ 0 → (M.gain d z ≤ M.gain b z ↔
-      pearsonRatio μ (M.index d) M.aggregate ≤ pearsonRatio μ (M.index b) M.aggregate) := by
-    intro d hd
-    rw [gain_eq_pearsonRatio M _hAE hd _hH, gain_eq_pearsonRatio M _hAE _hb _hH,
-      mul_le_mul_iff_left₀ hs, mul_le_mul_iff_right₀ hi]
-  rw [← pearsonRatio_eq_upper_iff M _hb _hH _hc]
-  constructor
-  · intro h
-    have hmax := (horder M.regressionWeights (M.weights_ne_zero _hc)).mp
-      (h M.regressionWeights (M.weights_ne_zero _hc))
-    rw [M.pearson_regression _hc] at hmax
-    exact le_antisymm (pearsonRatio_le M _hb _hH _hc) hmax
-  · intro h d hd
-    apply (horder d hd).mpr
-    rw [h]
-    exact pearsonRatio_le M hd _hH _hc
+  rw [← M.pearsonRatio_max_iff _hb _hH _hc]
+  exact forall₂_congr fun d hd => M.gain_le_gain_iff _hAE hd _hb _hH z
 
 /-- **The reversed optimal index minimizes the genetic gain** (Smith 1936; Hazel 1943). Let `μ` be a
 probability measure on `Ω` and `M` a Smith–Hazel model on `n` traits under `μ` whose additive values
@@ -777,23 +781,15 @@ theorem gain_min_iff {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure �
     (_hc : M.objectiveCov ≠ 0) (z : ℝ) :
     (∀ d : Fin n → ℝ, d ≠ 0 → M.gain b z ≤ M.gain d z) ↔
       ∃ k : ℝ, k < 0 ∧ b = k • M.regressionWeights := by
-  have hi := MathlibExt.Probability.Causality.MissingData.inverseMillsRatio_pos (-z)
-  have hs : 0 < populationSD μ M.aggregate := Real.sqrt_pos.mpr _hH
-  have horder : ∀ d, d ≠ 0 → (M.gain b z ≤ M.gain d z ↔
-      pearsonRatio μ (M.index b) M.aggregate ≤ pearsonRatio μ (M.index d) M.aggregate) := by
-    intro d hd
-    rw [gain_eq_pearsonRatio M _hAE _hb _hH, gain_eq_pearsonRatio M _hAE hd _hH,
-      mul_le_mul_iff_left₀ hs, mul_le_mul_iff_right₀ hi]
   rw [← pearsonRatio_eq_lower_iff M _hb _hH _hc]
   constructor
   · intro h
     have hn : -M.regressionWeights ≠ 0 := neg_ne_zero.mpr (M.weights_ne_zero _hc)
-    have hmin := (horder (-M.regressionWeights) hn).mp (h (-M.regressionWeights) hn)
+    have hmin := (M.gain_le_gain_iff _hAE _hb hn _hH z).mp (h (-M.regressionWeights) hn)
     rw [M.pearson_neg, M.pearson_regression _hc] at hmin
     exact le_antisymm hmin (lower_le_pearsonRatio M _hb _hH _hc)
   · intro h d hd
-    apply (horder d hd).mpr
-    rw [h]
+    rw [M.gain_le_gain_iff _hAE _hb hd _hH z, h]
     exact lower_le_pearsonRatio M hd _hH _hc
 
 end SmithHazel
