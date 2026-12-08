@@ -1,14 +1,14 @@
 # General one-dimensional beta-ensemble with confining potential
 
-For inverse temperature $\beta > 0$ and a lower semicontinuous confining external potential $V : \mathbb{R} \to (-\infty, \infty]$, the one-dimensional $\beta$-ensemble (or log-gas) is the $N$-particle Gibbs probability measure on $\mathbb{R}^N$ with density proportional to $\prod_{i < j} |\lambda_i - \lambda_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_{i=1}^N V(\lambda_i)\bigr)$.
+For inverse temperature $\beta > 0$ and a continuous confining external potential $V : \mathbb{R} \to \mathbb{R}$, the one-dimensional $\beta$-ensemble (or log-gas) is the $N$-particle Gibbs probability measure on $\mathbb{R}^N$ with density proportional to $\prod_{i < j} |\lambda_i - \lambda_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_{i=1}^N V(\lambda_i)\bigr)$.
 
-Fix an integer $N \ge 1$, an inverse temperature $\beta > 0$, and a **lower semicontinuous** confining potential $V : \mathbb{R} \to (-\infty, \infty]$ that is finite on a set of positive Lebesgue measure and satisfies the growth condition
+Fix an integer $N \ge 1$, an inverse temperature $\beta > 0$, and a **continuous** confining potential $V : \mathbb{R} \to \mathbb{R}$ satisfying the growth condition
 
 $$
 \liminf_{|x| \to \infty} \frac{V(x)}{\log |x|} > \max\!\left(2,\; \frac{2}{\beta}\right)
 $$
 
-(lower semicontinuity ensures $V$ is locally bounded below, and the growth bound ensures $\int_{\mathbb{R}} (1 + |x|)^{(N - 1)\beta} e^{-\frac{\beta N}{2} V(x)}\, dx < \infty$ for every $N \ge 1$ and every $\beta > 0$). The **one-dimensional $\beta$-ensemble** (or **one-dimensional log-gas**) with potential $V$ is the probability measure $\mathbb{P}_{N,\beta,V}$ on $\mathbb{R}^N$ defined by
+The **one-dimensional $\beta$-ensemble** (or **one-dimensional log-gas**) with potential $V$ is the probability measure $\mathbb{P}_{N,\beta,V}$ on $\mathbb{R}^N$ defined by
 
 $$
 d\mathbb{P}_{N,\beta,V}(\lambda_1, \dots, \lambda_N) := \frac{1}{Z_{N,\beta,V}} \prod_{1 \le i < j \le N} |\lambda_i - \lambda_j|^\beta \exp\!\left(-\frac{\beta N}{2} \sum_{i=1}^N V(\lambda_i)\right) d\lambda_1 \cdots d\lambda_N,
