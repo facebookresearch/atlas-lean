@@ -195329,6 +195329,7 @@
 "WantedExt.LinearAlgebra.RealJordanFormWanted.powerNullity": "f5f49feee081e82b",
 "WantedExt.LinearAlgebra.RealJordanFormWanted.real_jordan_form": "acc213f67663808c",
 "WantedExt.LinearAlgebra.RealJordanFormWanted.real_similarity_of_complex_similarity": "9f5a6417c73cb97e",
+"WantedExt.LinearAlgebra.SpectralRadiusMGFConvexWanted.convexOn_spectralRadius_mgf": "377d71f38d7d5b86",
 "WantedExt.Logic.FairInitialPathsWanted.FairPathSemantics": "3b0ee249321eccfb",
 "WantedExt.Logic.FairInitialPathsWanted.FairnessConstraint": "17501f21915be7a8",
 "WantedExt.Logic.FairInitialPathsWanted.fair_initial_path_semantics": "9be8e2d2a577a8e1",

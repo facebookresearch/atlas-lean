@@ -28870,6 +28870,7 @@
   "WantedExt/LinearAlgebra/MaxMinGeneralizedEigenvalueWanted": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Generalized eigenvalues of max and min matrices"},
   "WantedExt/LinearAlgebra/PowerSumMatrixWanted": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Newton's identities for traces of matrix powers"},
   "WantedExt/LinearAlgebra/RealJordanFormWanted": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Jordan normal form"},
+  "WantedExt/LinearAlgebra/SpectralRadiusMGFConvexWanted": {"to": "LinearAlgebra/special-matrices", "title": "Perron–Frobenius theorem"},
   "WantedExt/LinearAlgebra/TotallyPositiveInitialMinorsWanted": {"to": "LinearAlgebra/special-matrices", "title": "Total positivity"},
   "WantedExt/Logic/SelfComplementaryGraphsNotBorelAMR150Problem0049Wanted": {"to": "Topology/descriptive-set-theory", "title": "Self-complementary graphs on ω"},
   "WantedExt/Logic/SplittingSetWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
