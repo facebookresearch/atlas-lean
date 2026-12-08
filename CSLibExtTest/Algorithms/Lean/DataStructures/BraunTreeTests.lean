@@ -15,7 +15,7 @@ public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree
 # Braun-tree regression tests
 
 Concrete computations for the core Braun-tree priority queue:
-`insert`, `delLeft`, `siftDown`, `delMin`, `getMin`, `isEmpty`,
+`insert`, `delLeft`, `siftDown`, `delMin`, `SplayTree.root?`, `isEmpty`,
 together with the invariant and multiset preservation theorems
 applied to small trees. All checks are kernel-checked `example`s
 using the public API; well-founded-recursive functions are unfolded
@@ -55,12 +55,12 @@ example : delLeft (Node Leaf 1
 /-- `delLeft` on the empty tree is `none`. -/
 example : delLeft (Leaf : BinaryTree ℕ) = none := by decide
 
-/-- `getMin` returns the minimum. -/
-example : getMin (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) = some 1 := by
+/-- `SplayTree.root?` returns the minimum. -/
+example : SplayTree.root? (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) = some 1 := by
   decide
 
-/-- `getMin` on the empty tree is `none`. -/
-example : getMin (Leaf : BinaryTree ℕ) = none := by decide
+/-- `SplayTree.root?` on the empty tree is `none`. -/
+example : SplayTree.root? (Leaf : BinaryTree ℕ) = none := by decide
 
 /-- `isEmpty` on the empty and non-empty trees. -/
 example : isEmpty (Leaf : BinaryTree ℕ) = true := by decide

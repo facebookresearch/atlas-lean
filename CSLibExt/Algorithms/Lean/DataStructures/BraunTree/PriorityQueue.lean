@@ -20,6 +20,7 @@ module
 
 public import Mathlib.Data.Tree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
+public import CSLibExt.Algorithms.Lean.DataStructures.SplayTree
 public import Mathlib.Algebra.Order.Group.Multiset
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Order.Basic
@@ -38,7 +39,7 @@ the same numNodes as the right subtree or one element more
 root is `≤` every element of both subtrees).
 
 Operations: `BraunTree.insert`, `BraunTree.delLeft` (delete the leftmost
-element), `BraunTree.siftDown`, `BraunTree.delMin`, `BraunTree.getMin`,
+element), `BraunTree.siftDown`, `BraunTree.delMin`, `SplayTree.root?`,
 `BraunTree.isEmpty`. Correctness, with the hypotheses each statement
 needs: `insert` adds one occurrence (`mset_insert`, `size_insert`) and
 preserves `braun` and `Heap` (`braun_insert`, `heap_insert`); `delLeft`,
@@ -51,8 +52,8 @@ are heaps (without the `braun` parent hypothesis the claims need not
 hold: `siftDown Leaf a (Node Leaf b Leaf)` returns the singleton `a`,
 dropping the right child); `delMin` on a non-empty `braun` tree removes
 one occurrence of the root (`mset_delMin`), preserves `braun` / `Heap`,
-and drops the numNodes by one; `getMin` on a non-empty heap is the minimum
-of the multiset (`getMin_eq_Min_mset`); and `isEmpty t = true ↔
+and drops the numNodes by one; `SplayTree.root?` on a non-empty heap is the minimum
+of the multiset (`root?_eq_Min_mset`); and `isEmpty t = true ↔
 msetTree t = 0` (`isEmpty_iff_mset_eq_zero`). `BraunTree.pq_spec`
 discharges the priority-queue ADT.
 
@@ -62,7 +63,7 @@ Reference: T. Nipkow (ed.), *Functional Data Structures and Algorithms*
 ## Totality and decidability
 
 `delLeft` returns `Option (α × BinaryTree α)`: `none` on `Leaf` (the
-empty case is totalised explicitly). `getMin` returns `Option α`.
+empty case is totalised explicitly). `SplayTree.root?` returns `Option α`.
 `insert` / `siftDown` / the time functions need decidable `<` / `≤`.
 
 `siftDown` is well-founded-recursive on `numNodes l + numNodes r`. The defining
@@ -116,14 +117,6 @@ theorem heap_node {l r : BinaryTree α} {a : α} :
     Heap (Node l a r) ↔
       (∀ x ∈ msetTree l, a ≤ x) ∧ (∀ x ∈ msetTree r, a ≤ x) ∧ Heap l ∧ Heap r :=
   Iff.rfl
-
-/-- The root, made total: `none` on the empty tree. -/
-def getMin : BinaryTree α → Option α
-  | nil => none
-  | node a _ _ => some a
-
-omit [LinearOrder α] in
-theorem getMin_node (l r : BinaryTree α) (a : α) : getMin (Node l a r) = some a := rfl
 
 /-- The set of elements of a tree. The `Heap`
     definition above uses `msetTree` membership instead of `setTree`
@@ -345,12 +338,13 @@ theorem delLeft_some_of_ne_leaf {t : BinaryTree α} (ht : t ≠ Leaf) :
 
 /-- Combined specification of `delLeft`: when `delLeft t = some (x, t')`,
     `msetTree t = {x} + msetTree t'`, `numNodes t = numNodes t' + 1`,
-    `Heap t → Heap t'`, `braun t → braun t'`, and `height t' ≤ height t`.
-    The corollaries below are its projections. -/
+    `Heap t → Heap t'`, and `braun t → braun t'`. The corresponding
+    corollaries below are its projections; the height law is proved
+    separately without an order. -/
 theorem delLeft_spec {t : BinaryTree α} {x : α} {t' : BinaryTree α}
     (h : delLeft t = some (x, t')) :
     msetTree t = {x} + msetTree t' ∧ numNodes t = numNodes t' + 1 ∧
-    (Heap t → Heap t') ∧ (braun t → braun t') ∧ height t' ≤ height t := by
+    (Heap t → Heap t') ∧ (braun t → braun t') := by
   induction t generalizing x t' with
   | nil => simp [delLeft] at h
   | node c l r ih =>
@@ -358,12 +352,11 @@ theorem delLeft_spec {t : BinaryTree α} {x : α} {t' : BinaryTree α}
       | nil =>
           simp only [delLeft] at h
           obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-          refine ⟨?_, ?_, ?_, ?_, ?_⟩
+          refine ⟨?_, ?_, ?_, ?_⟩
           · simp [msetTree]
           · simp [numNodes]
           · intro hh; rw [heap_node] at hh; exact hh.2.2.2
           · intro hb; rw [braun_node] at hb; exact hb.2.2
-          · simp [height]
       | node x₁ l₁ r₁ =>
           cases hdl : delLeft (Node l₁ x₁ r₁) with
           | none => simp [delLeft, hdl] at h
@@ -371,10 +364,10 @@ theorem delLeft_spec {t : BinaryTree α} {x : α} {t' : BinaryTree α}
               obtain ⟨y, l'⟩ := p
               have hdl' : delLeft (Node l₁ x₁ r₁) = some (y, l') := hdl
               have ihspec := ih hdl'
-              obtain ⟨ihmset, ihsize, ihheap, ihbraun, ihheight⟩ := ihspec
+              obtain ⟨ihmset, ihsize, ihheap, ihbraun⟩ := ihspec
               simp only [delLeft, hdl] at h
               obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-              refine ⟨?_, ?_, ?_, ?_, ?_⟩
+              refine ⟨?_, ?_, ?_, ?_⟩
               · have h1 : msetTree (Node (Node l₁ x₁ r₁) c r)
                     = {c} + msetTree (Node l₁ x₁ r₁) + msetTree r := rfl
                 have h2 : msetTree (Node r c l') = {c} + msetTree r + msetTree l' := rfl
@@ -415,12 +408,6 @@ theorem delLeft_spec {t : BinaryTree α} {x : α} {t' : BinaryTree α}
                   rw [ihsize]
                 simp only [Node] at hsize hsz
                 omega
-              · have h1 : height (Node (Node l₁ x₁ r₁) c r)
-                    = max (height (Node l₁ x₁ r₁)) (height r) + 1 := rfl
-                have h2 : height (Node r c l')
-                    = max (height r) (height l') + 1 := rfl
-                simp only [Node] at h1 h2 ⊢
-                omega
 
 /-- The plus form: the multiset of the tree is the removed element
     plus the multiset of the remaining tree. -/
@@ -444,13 +431,36 @@ theorem delLeft_heap {t : BinaryTree α} {x : α} {t' : BinaryTree α}
     then `braun t'`. -/
 theorem delLeft_braun {t : BinaryTree α} {x : α} {t' : BinaryTree α}
     (h : delLeft t = some (x, t')) (ht : braun t) : braun t' :=
-  (delLeft_spec h).2.2.2.1 ht
+  (delLeft_spec h).2.2.2 ht
 
+omit [LinearOrder α] in
 /-- Deleting the leftmost element does not increase the height: `height t' ≤ height t` when
     `delLeft t = some (x, t')`. -/
 theorem delLeft_height {t : BinaryTree α} {x : α} {t' : BinaryTree α}
-    (h : delLeft t = some (x, t')) : height t' ≤ height t :=
-  (delLeft_spec h).2.2.2.2
+    (h : delLeft t = some (x, t')) : height t' ≤ height t := by
+  induction t generalizing x t' with
+  | nil => simp [delLeft] at h
+  | node c l r ih =>
+      cases l with
+      | nil =>
+          simp only [delLeft] at h
+          obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+          simp [height]
+      | node x₁ l₁ r₁ =>
+          cases hdl : delLeft (Node l₁ x₁ r₁) with
+          | none => simp [delLeft, hdl] at h
+          | some p =>
+              obtain ⟨y, l'⟩ := p
+              have hdl' : delLeft (Node l₁ x₁ r₁) = some (y, l') := hdl
+              have ihheight := ih hdl'
+              simp only [delLeft, hdl] at h
+              obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+              have h1 : height (Node (Node l₁ x₁ r₁) c r)
+                  = max (height (Node l₁ x₁ r₁)) (height r) + 1 := rfl
+              have h2 : height (Node r c l')
+                  = max (height r) (height l') + 1 := rfl
+              simp only [Node] at h1 h2 ihheight ⊢
+              omega
 
 /-- The minus form of `delLeft_mset`: the removed element `x` occurs in
     `msetTree t`, and `msetTree t' = msetTree t - {x}`. If `x` occurs
@@ -493,10 +503,10 @@ theorem heap_root_le {l r : BinaryTree α} {a : α} (h : Heap (Node l a r)) :
   · exact le_refl _
   · exact h1 y hy
   · exact h2 y hy
-/-- On a non-empty heap, `getMin` is the minimum of the multiset of
-    elements: if `Heap t` and `t ≠ Leaf` then `getMin t = Min_mset (msetTree t)`. -/
-theorem getMin_eq_Min_mset {t : BinaryTree α} (ht : Heap t) (hne : t ≠ Leaf) :
-    getMin t = Min_mset (msetTree t) := by
+/-- On a non-empty heap, `SplayTree.root?` is the minimum of the multiset of
+    elements: if `Heap t` and `t ≠ Leaf` then `SplayTree.root? t = Min_mset (msetTree t)`. -/
+theorem root?_eq_Min_mset {t : BinaryTree α} (ht : Heap t) (hne : t ≠ Leaf) :
+    SplayTree.root? t = Min_mset (msetTree t) := by
   cases t with
   | nil => exact absurd rfl hne
   | node a l r =>
@@ -853,8 +863,8 @@ theorem heap_delMin {t : BinaryTree α} (hheap : Heap t) (hbraun : braun t) :
 /-- In root form: if `t = Node l a r` is `braun`, then
     `msetTree (delMin t) = msetTree t - {a}`: exactly one occurrence of
     the root is removed. The root form (quantified over `l`, `a`, `r` with
-    `t = Node l a r`) lets `mset_delMin_getMin` identify the removed
-    element with `getMin t`. -/
+    `t = Node l a r`) lets `mset_delMin_root?` identify the removed
+    element with `SplayTree.root? t`. -/
 theorem mset_delMin {t : BinaryTree α} (hbraun : braun t) :
     ∀ l a r, t = Node l a r →
       msetTree (delMin t) = msetTree t - {a} := by
@@ -896,10 +906,11 @@ theorem mset_delMin {t : BinaryTree α} (hbraun : braun t) :
           rw [add_tsub_cancel_left]
           ac_rfl
 
-/-- The element `delMin` deletes is `getMin t`: for a non-empty `braun` tree there is `a` with
-    `getMin t = some a` and `msetTree (delMin t) = msetTree t - {a}`. -/
-theorem mset_delMin_getMin {t : BinaryTree α} (hbraun : braun t) (ht : t ≠ Leaf) :
-    ∃ a, getMin t = some a ∧ msetTree (delMin t) = msetTree t - {a} := by
+/-- The element `delMin` deletes is `SplayTree.root? t`: for a non-empty
+    `braun` tree there is `a` with `SplayTree.root? t = some a` and
+    `msetTree (delMin t) = msetTree t - {a}`. -/
+theorem mset_delMin_root? {t : BinaryTree α} (hbraun : braun t) (ht : t ≠ Leaf) :
+    ∃ a, SplayTree.root? t = some a ∧ msetTree (delMin t) = msetTree t - {a} := by
   cases t with
   | nil => exact absurd rfl ht
   | node a l r =>
@@ -962,10 +973,9 @@ def T_delLeft : BinaryTree α → ℕ
   | node _ Leaf _ => 1
   | Node (Node l₁ x₁ r₁) _ _ => T_delLeft (Node l₁ x₁ r₁) + 1
 
-/-- Step-counting version of `siftDown` (with the same totalisation
-    case as `siftDown`): 1 when `a` stays at the root or the inputs
-    are leaves, otherwise 1 plus the step count of the recursive
-    sift-down into one child. -/
+/-- Charge 1 in each terminal equation, including a swap with a
+    singleton left child. In a recursive equation charge 1 plus the cost
+    of the chosen child call. -/
 def T_siftDown : BinaryTree α → α → BinaryTree α → ℕ
   | Leaf, _, _ => 1
   | Node Leaf _ _, _, Leaf => 1
@@ -1170,7 +1180,7 @@ theorem T_delMin_le {t : BinaryTree α} (hbraun : braun t) :
     tree has empty multiset and satisfies `braun` and `Heap`;
     insertion adds one occurrence and preserves `braun` / `Heap`;
     deletion on a `braun` heap node removes the root occurrence and
-    preserves `braun` / `Heap`; on a non-empty `braun` heap, `getMin`
+    preserves `braun` / `Heap`; on a non-empty `braun` heap, `SplayTree.root?`
     is the minimum of the multiset; the root of a heap node is `≤`
     every element of the tree; and `isEmpty t = true ↔
     msetTree t = 0`. -/
@@ -1185,7 +1195,7 @@ theorem pq_spec :
       msetTree (delMin (Node l a r)) = msetTree (Node l a r) - {a} ∧
       braun (delMin (Node l a r)) ∧ Heap (delMin (Node l a r))) ∧
     (∀ (t : BinaryTree α), braun t ∧ Heap t → msetTree t ≠ 0 →
-      getMin t = Min_mset (msetTree t)) ∧
+      SplayTree.root? t = Min_mset (msetTree t)) ∧
     (∀ (l : BinaryTree α) (a : α) (r : BinaryTree α), Heap (Node l a r) →
       ∀ y ∈ msetTree (Node l a r), a ≤ y) ∧
     (∀ (t : BinaryTree α), isEmpty t = true ↔ msetTree t = 0) := by
@@ -1196,7 +1206,7 @@ theorem pq_spec :
     exact ⟨mset_delMin h.1 l a r rfl, braun_delMin h.1,
       heap_delMin h.2 h.1⟩
   · intro t h hm
-    exact getMin_eq_Min_mset h.2 (by
+    exact root?_eq_Min_mset h.2 (by
       intro hleaf; subst hleaf; simp [msetTree] at hm)
   · intro l a r h y hy
     exact heap_root_le h y hy

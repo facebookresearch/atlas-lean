@@ -524,7 +524,7 @@ theorem mset_delMin2 {l : BinaryTree α} {a : α} {r : BinaryTree α}
     and `Heap`; insertion adds one occurrence and preserves `braun` /
     `Heap`; deletion on a `braun` heap node removes the root occurrence
     and preserves `braun` / `Heap`; on a non-empty `braun` heap,
-    `getMin` is the minimum of the multiset; the root of a heap node
+    `SplayTree.root?` is the minimum of the multiset; the root of a heap node
     is `≤` every element; and `isEmpty t = true ↔ msetTree t = 0`. -/
 theorem pq_spec2 :
     msetTree (Leaf : BinaryTree α) = 0 ∧
@@ -537,7 +537,7 @@ theorem pq_spec2 :
       msetTree (delMin2 (Node l a r)) = msetTree (Node l a r) - {a} ∧
       braun (delMin2 (Node l a r)) ∧ Heap (delMin2 (Node l a r))) ∧
     (∀ (t : BinaryTree α), braun t ∧ Heap t → msetTree t ≠ 0 →
-      getMin t = Min_mset (msetTree t)) ∧
+      SplayTree.root? t = Min_mset (msetTree t)) ∧
     (∀ (l : BinaryTree α) (a : α) (r : BinaryTree α), Heap (Node l a r) →
       ∀ y ∈ msetTree (Node l a r), a ≤ y) ∧
     (∀ (t : BinaryTree α), isEmpty t = true ↔ msetTree t = 0) := by
@@ -547,7 +547,7 @@ theorem pq_spec2 :
   · intro l a r h
     exact ⟨mset_delMin2 h.1, braun_delMin2 h.1, heap_delMin2 h.2 h.1⟩
   · intro t h hm
-    exact getMin_eq_Min_mset h.2 (by
+    exact root?_eq_Min_mset h.2 (by
       intro hleaf; subst hleaf; simp [msetTree] at hm)
   · intro l a r h y hy
     exact heap_root_le h y hy
