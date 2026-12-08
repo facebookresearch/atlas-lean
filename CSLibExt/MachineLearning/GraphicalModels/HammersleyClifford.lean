@@ -580,8 +580,9 @@ theorem gibbsFactorization_of_globalMarkov_of_pos {V α : Type*} [Fintype V]
     (pairwiseMarkov_of_localMarkov (fun x => le_of_lt (hp x))
       (localMarkov_of_globalMarkov h))
 
-/-- **Hammersley–Clifford, local form.** For a strictly positive finite
-weight, the local Markov property implies clique factorization. -/
+/-- **Hammersley–Clifford, local form.** Let $G$ be a simple graph on finite $V$, let $\alpha$ be
+finite, and let $p : \alpha^V \to \mathbb{R}$ be strictly positive. If $p$ is locally Markov for
+$G$, then $p$ factorizes over its cliques. -/
 theorem gibbsFactorization_of_localMarkov_of_pos {V α : Type*} [Fintype V]
     [DecidableEq V] [Fintype α] {G : SimpleGraph V} {p : (V → α) → ℝ}
     (hp : ∀ x, 0 < p x) (h : LocalMarkov G p) : GibbsFactorization G p := by
@@ -597,8 +598,10 @@ theorem gibbsFactorization_iff_globalMarkov_of_pos {V α : Type*} [Fintype V]
   · exact globalMarkov_of_gibbsFactorization
   · exact gibbsFactorization_of_globalMarkov_of_pos hp
 
-/-- For strictly positive finite weights, Gibbs factorization is equivalent to
-the pairwise Markov property. -/
+/-- **Hammersley–Clifford: positive weights factorize exactly when they are pairwise Markov.** Let
+$G$ be a simple graph on a finite vertex set $V$, let $\alpha$ be a finite state set, and let
+$p : \alpha^V \to \mathbb{R}$ be strictly positive. Then $p$ factorizes over cliques of $G$ if and
+only if $p$ is pairwise Markov for $G$. -/
 theorem gibbsFactorization_iff_pairwiseMarkov_of_pos {V α : Type*} [Fintype V]
     [DecidableEq V] [Fintype α] {G : SimpleGraph V} {p : (V → α) → ℝ}
     (hp : ∀ x, 0 < p x) : GibbsFactorization G p ↔ PairwiseMarkov G p := by
