@@ -28485,6 +28485,7 @@
   "WantedExt/Geometry/MostowRigidityWanted": {"to": "Geometry/riemannian-geometry", "title": "Mostow rigidity theorem"},
   "WantedExt/Geometry/MovingSofaWanted": {"to": "Geometry/discrete-geometry", "title": "Moving sofa problem"},
   "WantedExt/Geometry/NewlanderNirenbergWanted": {"to": "Geometry/complex-and-symplectic-geometry", "title": "Newlander–Nirenberg theorem"},
+  "WantedExt/Geometry/NewtonTangentialQuadrilateralWanted": {"to": "Geometry/euclidean-geometry/polygons", "title": "Tangential and bicentric quadrilaterals"},
   "WantedExt/Geometry/OptimalMoebiusWanted": {"to": "Geometry/curves-and-surfaces", "title": "Optimal paper Möbius band"},
   "WantedExt/Geometry/PicksTheoremWanted": {"to": "Geometry/discrete-geometry", "title": "Pick's theorem"},
   "WantedExt/Geometry/PlatonicClassificationWanted": {"to": "Geometry/discrete-geometry", "title": "Platonic solids and regular polytopes"},
