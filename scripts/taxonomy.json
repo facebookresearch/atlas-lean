@@ -25883,6 +25883,7 @@
   "WantedExt/Chemistry/FirstOrderConversionComparisonWanted": {"to": "Chemistry/chemical-kinetics", "title": "Plug-flow reactor"},
   "WantedExt/Chemistry/MolarMassAveragesWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Polymer molar-mass averages"},
   "WantedExt/Chemistry/MolarReactionGibbsEnergyWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Reaction Gibbs energy and equilibrium constants"},
+  "WantedExt/Chemistry/MolecularCoulombHamiltonianWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Molecular Hamiltonian and Born–Oppenheimer separation"},
   "WantedExt/Chemistry/PariserParrPopleModelWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Hartree–Fock theory"},
   "WantedExt/Chemistry/RachfordRiceMonotonicityWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
   "WantedExt/Chemistry/SelfiesChainGrammarWanted": {"to": "Chemistry/chemical-informatics-and-molecular-design", "title": "Molecular string representations"},
