@@ -59,23 +59,26 @@ def geometricData (p : unitInterval) : Type :=
     Integrable (fun n : ℕ ↦ (n : ℝ)) (μ : Measure ℕ) ∧
     (∫ n : ℕ, (n : ℝ) ∂(μ : Measure ℕ)) = 1 / (p : ℝ) }
 
-/-- **Asymmetric Laplace and double Pareto distributions.** Construct the Laplace and
- double Pareto probability laws for real `m` and positive rates `α`, `β`, with their
- defining density and positive-variable logarithmic characterization carried in
- `distributionData`. The Laplace law is asymmetric when `asymmetricRates α β` holds;
- equal rates are allowed. Its alternative notation is `AL(m, a, σ)`, represented by
- `alLaw`, where `a = 1 / α - 1 / β` and `σ = sqrt (2 / (α * β))`.
+/-- **Asymmetric Laplace and double Pareto distributions.**
+For real $m$ and positive rates $\alpha,\beta$, let $c=\alpha\beta/(\alpha+\beta)$.
+The Laplace law has density $c\exp(-\alpha(x-m))$ for $x\ge m$ and
+$c\exp(-\beta(m-x))$ for $x<m$. Equal rates are allowed; unequal rates give the
+asymmetric case. The same law is $\mathrm{AL}(m,a,\sigma)$ for
+$a=1/\alpha-1/\beta$ and $\sigma=\sqrt{2/(\alpha\beta)}$.
 
- The double Pareto junction parameter is `M = exp m` (the page's mode parameter).
- Its strict upper and lower tails have coefficients `β / (α + β)` and `α / (α + β)`;
- the lower-tail formula is for `0 < y ≤ M`. `HasLaw` includes almost-everywhere
- measurability. The auxiliary geometric data use support starting at one and mean
- `1 / p` for `0 < p < 1`, by shifting Mathlib's zero-based `geometricMeasure`.
+A real random variable $Y$ has the double Pareto law if and only if $Y>0$
+almost surely and $\log Y$ has this Laplace law. With junction $M=\exp m$, the
+strict upper tail at $y\ge M$ is $\frac{\beta}{\alpha+\beta}(y/M)^{-\alpha}$;
+the strict lower tail at $0<y\le M$ is $\frac{\alpha}{\alpha+\beta}(y/M)^\beta$.
 
- Source: A. A. Toda, "Incomplete market dynamics and cross-sectional distributions",
- Journal of Economic Theory 154:310–348 (2014),
- https://doi.org/10.1016/j.jet.2014.09.015. Section 5.1, equations (5.1), (5.2), and
- (5.4) in the author's version dated February 4, 2015. -/
+For each $0<p<1$, the auxiliary geometric law is supported on the positive
+integers. Its mass at $n\ge1$ is $(1-p)^{n-1}p$, and its mean is $1/p$.
+
+Source: A. A. Toda, “Incomplete market dynamics and cross-sectional distributions”,
+*Journal of Economic Theory* 154 (2014), 310–348, https://doi.org/10.1016/j.jet.2014.09.015.
+In the author's version of 4 February 2015, see §5.1, (5.1)–(5.4), and the
+Appendix proof of Theorem 5.1 for the geometric law. Equation (5.1) calls $M$
+the mode; here it is the junction, including when $0<\beta<1$. -/
 def_wanted asymmetricLaplace_doublePareto_distributions
     (m α β : ℝ) (hα : 0 < α) (hβ : 0 < β) :
     distributionData m α β ×
