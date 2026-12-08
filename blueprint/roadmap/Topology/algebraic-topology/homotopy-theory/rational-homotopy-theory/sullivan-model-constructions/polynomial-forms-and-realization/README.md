@@ -7,5 +7,6 @@ Polynomial simplex algebras, compatible cochain systems, integration and the ful
 - [Geometric and cellular comparisons](geometric-comparison/README.md)
 - [Rational cochain dictionaries](native-cochain-dictionaries/README.md)
 - [Polynomial simplex forms](simplex-forms/README.md)
+- [Pointed polynomial paths](pointed-paths/README.md)
 - [Sullivan realization maps](spatial-realization/README.md)
 - [Tensor systems and de Rham comparison](tensor-and-comparison/README.md)
