@@ -4,7 +4,7 @@ Let $Z$ be a finite set with $|Z| \ge 2$,
 
 $$\mathcal U = \{u \in \mathbb R^Z : \sum_z u_z = 0,\ \sum_z u_z^2 = 1\}$$
 
-(a compact subset of $\mathbb R^Z$), and $u(p) = u \cdot p$ for $p \in \Delta(Z)$. For a nonempty closed $A \subseteq \Delta(Z)$, its *support function* is $\sigma_A(u) = \max_{p \in A} u \cdot p$, a continuous function on $\mathcal U$. Mixtures of sets are
+and $u(p) = u \cdot p$ for $p \in \Delta(Z)$. For a nonempty closed $A \subseteq \Delta(Z)$, its *support function* is $\sigma_A(u) = \max_{p \in A} u \cdot p$, a continuous function on $\mathcal U$. Mixtures of sets are
 
 $$\lambda A + (1-\lambda) B = \{\lambda a + (1-\lambda) b : a \in A, b \in B\}.$$
 
