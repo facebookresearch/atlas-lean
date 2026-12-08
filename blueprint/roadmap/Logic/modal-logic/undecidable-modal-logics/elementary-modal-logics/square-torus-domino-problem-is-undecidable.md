@@ -1,6 +1,6 @@
 # The square-torus domino problem is undecidable
 
-Given a finite [domino system](square-torus-domino-tiling.md) $\mathcal D=(D,D_H,D_V)$, it is undecidable whether there is a positive integer $m$ for which $\mathcal D$ tiles $\mathbb Z_m\times\mathbb Z_m$. The input does not include a period bound, and adjacencies wrap around both coordinates.
+Given a finite [domino system](square-torus-domino-tiling.md) $\mathcal D=(D,D_H,D_V)$, it is undecidable whether there is a positive integer $m$ for which $\mathcal D$ tiles $\mathbb Z_m\times\mathbb Z_m$.
 
 ## Depends on
 
@@ -13,9 +13,9 @@ None.
 
 ## Expansion
 
-Theorem 4(ii) gives the result for the adjacency-relation definition of tilings of square tori. An expansion records the proof prerequisites. One route is to link Jeandel’s reduction from empty-input halting to periodic Wang tilings and the connection between his common period in both coordinate directions and the square-torus input formulation. The quadrant problem in Theorem 4(i) is a different decision problem.
+An expansion links the recursive inseparability result for domino systems in Börger, Grädel and Gurevich, Theorem 3.1.7, and the passage from a periodic tiling of $\mathbb Z\times\mathbb Z$ with positive horizontal and vertical periods to a tiling of some $\mathbb Z_m\times\mathbb Z_m$, as well as the converse passage.
 
 ## Sources
 
-- J. Michaliszyn, J. Otop and P. Witkowski, “Satisfiability vs. Finite Satisfiability in Elementary Modal Logics”, *GandALF 2012*, EPTCS 96 (2012), 141–154, <https://doi.org/10.4204/EPTCS.96.11>: Definition 3 and Theorem 4(ii) (§2.1, p. 144), citing Gurevich and Koryakov, “Remarks on Berger’s paper on the domino problem”, *Siberian Mathematical Journal* 13 (1972), 319–321, <https://doi.org/10.1007/BF00971620>.
-- E. Jeandel, “The periodic domino problem revisited”, *Theoretical Computer Science* 411 (2010), 4010–4016, <https://doi.org/10.1016/j.tcs.2010.08.017>; [author’s accepted version](https://members.loria.fr/EJeandel/publis/undec.pdf), §1, Problem 2 (p. 2) and Theorem 4 (p. 3), and §2, proof of Theorem 4 (pp. 3–8), for periodic Wang tilings.
+- E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Springer, 1997, [authors’ copy](https://web.eecs.umich.edu/~gurevich/Books/00.pdf): Definitions 3.1.2 and 3.1.5 and Theorem 3.1.7 (pp. 89–90, finite domino systems, periodic tilings and recursive inseparability), and Appendix A.5 (pp. 419–420, proof for the periodic domino problem and inseparability).
+- J. Michaliszyn, J. Otop and P. Witkowski, “Satisfiability vs. Finite Satisfiability in Elementary Modal Logics”, *GandALF 2012*, EPTCS 96 (2012), 141–154, <https://doi.org/10.4204/EPTCS.96.11>: Definition 3 and Theorem 4(ii) (§2.1, p. 144, the square-torus problem). The authors attribute Theorem 4 to their references [2, 8] and refer to [4] for a more modern exposition.

@@ -10,7 +10,7 @@ wRv\quad\Longleftrightarrow\quad &wSv\ \text{or}\\
 \end{aligned}
 $$
 
-The second clause links ramified worlds to their strict descendants in the tree. The set of worlds need not be finite.
+The second clause links ramified worlds to their strict descendants in the tree.
 
 ## Depends on
 

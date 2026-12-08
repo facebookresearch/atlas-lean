@@ -18,4 +18,5 @@ None.
 
 ## Sources
 
-- J. Michaliszyn, J. Otop and P. Witkowski, “Satisfiability vs. Finite Satisfiability in Elementary Modal Logics”, *GandALF 2012*, EPTCS 96 (2012), 141–154, <https://doi.org/10.4204/EPTCS.96.11>: Definition 3 and Theorem 4(ii) (§2.1, p. 144); §3 (p. 146, finite list of modal tile letters).
+- E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Springer, 1997, [authors’ copy](https://web.eecs.umich.edu/~gurevich/Books/00.pdf): Definition 3.1.2 (p. 89, finiteness of $D$ and tiling by adjacency relations on $\mathbb Z_m\times\mathbb Z_m$).
+- J. Michaliszyn, J. Otop and P. Witkowski, “Satisfiability vs. Finite Satisfiability in Elementary Modal Logics”, *GandALF 2012*, EPTCS 96 (2012), 141–154, <https://doi.org/10.4204/EPTCS.96.11>: Definition 3 (§2.1, p. 144, modulo adjacency on finite tori).
