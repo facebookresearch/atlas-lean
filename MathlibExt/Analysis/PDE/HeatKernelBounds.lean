@@ -141,6 +141,17 @@ private theorem kernel_bound {a b R t x : ℝ} (ha : 0 < a)
       · positivity
     _ = _ := by ring
 
+/-- Combining a coefficient bound `0 ≤ p ≤ K * s` with a kernel bound `0 ≤ k ≤ C * g`
+and `K ≤ D`, for nonnegative `s`, `C`, `g`, gives `p * k ≤ D * C * (s * g)`. -/
+private theorem mul_le_of_coeff_le {p k K D C g s : ℝ} (hp0 : 0 ≤ p) (hp : p ≤ K * s)
+    (hk0 : 0 ≤ k) (hk : k ≤ C * g) (hKD : K ≤ D) (hs : 0 ≤ s) (hC : 0 ≤ C) (hg : 0 ≤ g) :
+    p * k ≤ D * C * (s * g) := by
+  calc
+    p * k ≤ (K * s) * (C * g) := mul_le_mul hp hk hk0 (hp0.trans hp)
+    _ = K * (C * (s * g)) := by ring
+    _ ≤ D * (C * (s * g)) := mul_le_mul_of_nonneg_right hKD (by positivity)
+    _ = D * C * (s * g) := by ring
+
 /-- A single integrable function dominates the kernel and its first two spatial
 (and first time) derivatives on `a ≤ t ≤ b`, `|x| ≤ R`, with `a > 0`.
 The integration variable `y` is unrestricted. -/
@@ -155,7 +166,6 @@ theorem exists_integrable_heatKernel_bound {a b R : ℝ} (ha : 0 < a) (hab : a �
   let G := fun y : ℝ => exp (-(1 / (8 * b)) * y ^ 2)
   have hC : 0 ≤ C := by dsimp [C]; positivity
   have hQ : 0 < Q := by dsimp [Q]; positivity
-  have hD : 0 ≤ D := by dsimp [D]; positivity
   have hG (y : ℝ) : 0 ≤ G y := (exp_pos _).le
   have hi0 : Integrable G := integrable_exp_neg_mul_sq (by positivity)
   have hi2 : Integrable (fun y : ℝ => y ^ 2 * G y) := by
@@ -191,31 +201,19 @@ theorem exists_integrable_heatKernel_bound {a b R : ℝ} (ha : 0 < a) (hab : a �
     have h2 : Q / (2 * a) ≤ D := by dsimp [D]; linarith
     have h3 : Q / (4 * a ^ 2) + 1 / (2 * a) ≤ D := by dsimp [D]; linarith
     refine ⟨?_, ?_, ?_⟩
-    · rw [Real.norm_eq_abs, abs_of_nonneg hk0]
-      calc
-        _ ≤ C * G y := hk
-        _ ≤ D * (C * G y) := le_mul_of_one_le_left (mul_nonneg hC (hG y)) h1
-        _ ≤ D * (C * G y) * (1 + y ^ 2) :=
-          le_mul_of_one_le_right (mul_nonneg hD (mul_nonneg hC (hG y))) (by nlinarith [sq_nonneg y])
-        _ = _ := by ring
+    · rw [Real.norm_eq_abs, abs_of_nonneg hk0, ← one_mul (heatKernel ℝ t (x - y))]
+      exact mul_le_of_coeff_le zero_le_one (by nlinarith [sq_nonneg y]) hk0 hk h1
+        (by positivity) hC (hG y)
     · simp only [heatKernelDx, Real.norm_eq_abs, abs_mul, abs_div, abs_neg,
         abs_of_pos (by positivity : 0 < 2 * t), abs_of_nonneg hk0]
-      calc
-        _ ≤ (Q * (1 + y ^ 2) / (2 * a)) * (C * G y) := by
-          apply mul_le_mul
-          · exact (div_le_div_of_nonneg_left (abs_nonneg _) (by positivity)
+      have hd : |x - y| / (2 * t) ≤ Q / (2 * a) * (1 + y ^ 2) := by
+        calc
+          _ ≤ Q * (1 + y ^ 2) / (2 * a) :=
+            (div_le_div_of_nonneg_left (abs_nonneg _) (by positivity)
               (by linarith : 2 * a ≤ 2 * t)).trans
                 (div_le_div_of_nonneg_right hz (by positivity))
-          · exact hk
-          · exact hk0
-          · positivity
-        _ ≤ D * C * ((1 + y ^ 2) * G y) := by
-          calc
-            _ = (Q / (2 * a)) * (C * ((1 + y ^ 2) * G y)) := by ring
-            _ ≤ _ := by
-              have hh := mul_le_mul_of_nonneg_right h2
-                (mul_nonneg hC (mul_nonneg (by positivity : 0 ≤ 1 + y ^ 2) (hG y)))
-              simpa only [mul_assoc] using hh
+          _ = _ := by ring
+      exact mul_le_of_coeff_le (by positivity) hd hk0 hk h2 (by positivity) hC (hG y)
     · simp only [heatKernelDxx, Real.norm_eq_abs, abs_mul, abs_of_nonneg hk0]
       have he : |(x - y) ^ 2 / (4 * t ^ 2) - 1 / (2 * t)| ≤
           (Q / (4 * a ^ 2) + 1 / (2 * a)) * (1 + y ^ 2) := by
@@ -235,13 +233,6 @@ theorem exists_integrable_heatKernel_bound {a b R : ℝ} (ha : 0 < a) (hab : a �
             add_le_add le_rfl
               (le_mul_of_one_le_right haa (by nlinarith [sq_nonneg y] : (1 : ℝ) ≤ 1 + y ^ 2))
           _ = _ := by ring
-      calc
-        _ ≤ ((Q / (4 * a ^ 2) + 1 / (2 * a)) * (1 + y ^ 2)) * (C * G y) :=
-          mul_le_mul he hk hk0 (by positivity)
-        _ = (Q / (4 * a ^ 2) + 1 / (2 * a)) * (C * ((1 + y ^ 2) * G y)) := by ring
-        _ ≤ _ := by
-          have hh := mul_le_mul_of_nonneg_right h3
-            (mul_nonneg hC (mul_nonneg (by positivity : 0 ≤ 1 + y ^ 2) (hG y)))
-          simpa only [mul_assoc] using hh
+      exact mul_le_of_coeff_le (abs_nonneg _) he hk0 hk h3 (by positivity) hC (hG y)
 
 end MathlibExt.Analysis.PDE.HeatKernel

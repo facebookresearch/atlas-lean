@@ -145,41 +145,32 @@ theorem IsLocalDiffeomorphAt.congr_of_eventuallyEq {f g : M → N} {x : M}
     rw [hW _ hz.2]
     exact hf.localInverse_right_inv hz.1
 
+/-- A partial equivalence with open source and target, `C^n` on its source with inverse `C^n` on
+its target, is a local diffeomorphism at every point of its source. -/
+private theorem isLocalDiffeomorphAt_of_partialEquiv (e : PartialEquiv M N) (hs : IsOpen e.source)
+    (ht : IsOpen e.target) (hf : ContMDiffOn I J n e e.source)
+    (hg : ContMDiffOn J I n e.symm e.target) {x : M} (hx : x ∈ e.source) :
+    IsLocalDiffeomorphAt I J n e x :=
+  isLocalDiffeomorphAt_of_invOn hs ht e.mapsTo e.mapsTo_symm e.invOn hf hg hx
+
 /-- An extended chart of a manifold without boundary is a local diffeomorphism at every point of
 its source. -/
 private theorem isLocalDiffeomorphAt_extChartAt [I.Boundaryless] [IsManifold I n M] {x y : M}
     (hy : y ∈ (chartAt H x).source) :
     IsLocalDiffeomorphAt I 𝓘(𝕜, E) n (extChartAt I x) y := by
-  refine isLocalDiffeomorphAt_of_invOn (g := (extChartAt I x).symm) (chartAt H x).open_source
-    (isOpen_extChartAt_target x) ?_ ?_ ⟨?_, ?_⟩ contMDiffOn_extChartAt
+  rw [← extChartAt_source (I := I)] at hy
+  exact isLocalDiffeomorphAt_of_partialEquiv (extChartAt I x) (isOpen_extChartAt_source x)
+    (isOpen_extChartAt_target x) (by rw [extChartAt_source]; exact contMDiffOn_extChartAt)
     (contMDiffOn_extChartAt_symm x) hy
-  · intro z hz
-    exact (extChartAt I x).map_source (by rwa [extChartAt_source])
-  · intro z hz
-    rw [← extChartAt_source (I := I)]
-    exact (extChartAt I x).map_target hz
-  · intro z hz
-    exact (extChartAt I x).left_inv (by rwa [extChartAt_source])
-  · intro z hz
-    exact (extChartAt I x).right_inv hz
 
 /-- The inverse of an extended chart of a manifold without boundary is a local diffeomorphism at
 every point of its target. -/
 private theorem isLocalDiffeomorphAt_extChartAt_symm [I.Boundaryless] [IsManifold I n M] {x : M}
     {z : E} (hz : z ∈ (extChartAt I x).target) :
-    IsLocalDiffeomorphAt 𝓘(𝕜, E) I n (extChartAt I x).symm z := by
-  refine isLocalDiffeomorphAt_of_invOn (g := extChartAt I x) (isOpen_extChartAt_target x)
-    (chartAt H x).open_source ?_ ?_ ⟨?_, ?_⟩ (contMDiffOn_extChartAt_symm x)
-    contMDiffOn_extChartAt hz
-  · intro w hw
-    rw [← extChartAt_source (I := I)]
-    exact (extChartAt I x).map_target hw
-  · intro y hy
-    exact (extChartAt I x).map_source (by rwa [extChartAt_source])
-  · intro w hw
-    exact (extChartAt I x).right_inv hw
-  · intro y hy
-    exact (extChartAt I x).left_inv (by rwa [extChartAt_source])
+    IsLocalDiffeomorphAt 𝓘(𝕜, E) I n (extChartAt I x).symm z :=
+  isLocalDiffeomorphAt_of_partialEquiv (extChartAt I x).symm (isOpen_extChartAt_target x)
+    (isOpen_extChartAt_source x) (contMDiffOn_extChartAt_symm x)
+    (by rw [PartialEquiv.symm_target, extChartAt_source]; exact contMDiffOn_extChartAt) hz
 
 /-- If `f` is `C^n` near `x`, its expression in the extended charts at `x` and `f x` is `C^n`
 near the image of `x`, when the source manifold has no boundary. -/
@@ -222,20 +213,9 @@ theorem HasFDerivAt.isLocalDiffeomorphAt [IsRCLikeNormedField 𝕜] [CompleteSpa
       exact ContinuousLinearMap.isInvertible_equiv
     exact hfa.continuousAt_fderiv hn0 ha.eventually_nhds
   obtain ⟨W, hW, hWo, haW⟩ := eventually_nhds_iff.mp (hfn.and hinv)
-  refine isLocalDiffeomorphAt_of_invOn (g := e.symm) (U := e.source ∩ W)
-    (V := e.target ∩ e.symm ⁻¹' W) (e.open_source.inter hWo) (e.isOpen_inter_preimage_symm hWo)
-    ?_ ?_ ⟨?_, ?_⟩ ?_ ?_ ⟨hae, haW⟩
-  · intro z hz
-    rw [← he]
-    exact ⟨e.map_source hz.1, by simpa [e.left_inv hz.1] using hz.2⟩
-  · intro y hy
-    exact ⟨e.map_target hy.1, hy.2⟩
-  · intro z hz
-    rw [← he]
-    exact e.left_inv hz.1
-  · intro y hy
-    rw [← he]
-    exact e.right_inv hy.1
+  rw [← he]
+  refine isLocalDiffeomorphAt_of_partialEquiv (e.restrOpen W hWo).toPartialEquiv
+    (e.restrOpen W hWo).open_source (e.restrOpen W hWo).open_target ?_ ?_ ⟨hae, haW⟩
   · intro z hz
     exact (hW z hz.2).1.contMDiffAt.contMDiffWithinAt
   · intro y hy

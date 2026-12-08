@@ -84,7 +84,7 @@ side has, or different edges, fails the run.
 `placements` of `scripts/taxonomy.json` (or of the files it is given): the
 module's own key, else its nearest placed directory, as `generate_wiki.py`
 places ATLAS's modules. A key's value is exactly `{"to":
-"Subject/field[/subfield]", "title": "..."}`, or `{"exclude": "reason"}` as the
+"Subject/field[/subfield...]", "title": "..."}`, or `{"exclude": "reason"}` as the
 classification proposals write it; a top-level `mathlib_exclusions` map (`{key:
 reason}`) excludes too, and its keys must be Mathlib keys. Keys of the ATLAS
 libraries are left alone. The bare key `Mathlib` belongs to the root file
