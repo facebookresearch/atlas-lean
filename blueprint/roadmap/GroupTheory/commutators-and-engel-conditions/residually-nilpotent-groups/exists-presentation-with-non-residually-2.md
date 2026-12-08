@@ -1,4 +1,4 @@
-# Free central extensions need not be residually nilpotent
+# Mikhailov–Passi question on free central extensions (Kourovka 16.65), as a statement
 
 There exist a free group $F$ and a
 normal subgroup $R$ of $F$ such that $F/R$ is finitely presented and residually torsion-free
