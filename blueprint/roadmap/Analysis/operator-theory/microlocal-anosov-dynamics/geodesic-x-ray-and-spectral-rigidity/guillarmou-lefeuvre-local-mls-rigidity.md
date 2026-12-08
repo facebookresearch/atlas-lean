@@ -1,16 +1,16 @@
 # Guillarmou–Lefeuvre local marked-length-spectrum rigidity for Anosov manifolds
 
-On any closed Riemannian manifold $(M, g_0)$ ($n \ge 2$) with Anosov geodesic flow and $s$-injective $I_2^{g_0}$ (in particular when $K_{g_0} \le 0$), every smooth metric $g$ sufficiently $C^N$-close to $g_0$ with $\mathcal{L}_g = \mathcal{L}_{g_0}$ is isometric to $g_0$ by a diffeomorphism isotopic to the identity.
+If $(M, g_0)$ is a closed surface with Anosov geodesic flow, or a closed manifold of dimension $n \ge 3$ with Anosov geodesic flow and nonpositive sectional curvature, then every smooth metric $g$ sufficiently $C^N$-close to $g_0$ with the same marked length spectrum is isometric to $g_0$: $\psi^* g = g_0$ for some diffeomorphism $\psi$.
 
-Let $(M, g_0)$ be a closed connected smooth Riemannian manifold of dimension $n \ge 2$ whose geodesic flow is Anosov, and assume that the closed-geodesic X-ray transform $I_2^{g_0}$ on symmetric $2$-tensors is $s$-injective (which holds in particular whenever $K_{g_0} \le 0$, or whenever $n = 2$).
+Let $(M, g_0)$ be either a closed smooth Riemannian surface with Anosov geodesic flow, or a closed smooth Riemannian manifold of dimension $n \ge 3$ with Anosov geodesic flow and nonpositive sectional curvature.
 
-**Theorem (Guillarmou–Lefeuvre).** There exist a sufficiently large integer $N = N(n)$ and a constant $\varepsilon > 0$ depending on $(M, g_0)$ such that if $g$ is any smooth Riemannian metric on $M$ satisfying
+**Theorem (Guillarmou–Lefeuvre).** Let $N > 3n/2 + 8$. There exists $\varepsilon > 0$ such that if $g$ is any smooth Riemannian metric on $M$ satisfying
 
 $$
 \|g - g_0\|_{C^N(M)} < \varepsilon \qquad \text{and} \qquad \mathcal{L}_g(c) = \mathcal{L}_{g_0}(c) \quad \text{for all } c \in \mathcal{C},
 $$
 
-then there exists a smooth diffeomorphism $\psi : M \to M$ isotopic to the identity such that $\psi^* g = g_0$.
+then there exists a diffeomorphism $\psi : M \to M$ such that $\psi^* g = g_0$.
 
 ## Expansion
 
@@ -36,5 +36,5 @@ A complete expansion of the Guillarmou–Lefeuvre (2019) proof should break down
 
 ## Sources
 
-- C. Guillarmou and T. Lefeuvre, *The marked length spectrum of Anosov manifolds*, Ann. of Math. (2) 190 (2019), no. 1, 321–344, Theorems 1 and 2, [DOI: 10.4007/annals.2019.190.1.6](https://doi.org/10.4007/annals.2019.190.1.6).
+- C. Guillarmou and T. Lefeuvre, *The marked length spectrum of Anosov manifolds*, Ann. of Math. (2) 190 (2019), no. 1, 321–344, Theorem 1 and Corollary 1.1, [DOI: 10.4007/annals.2019.190.1.6](https://doi.org/10.4007/annals.2019.190.1.6).
 - C. Guillarmou, G. Knieper, and T. Lefeuvre, *Geodesic stretch, pressure metric and marked length spectrum rigidity*, Ergodic Theory Dynam. Systems 42 (2022), no. 3, 974–1022, [DOI: 10.1017/etds.2021.75](https://doi.org/10.1017/etds.2021.75).
