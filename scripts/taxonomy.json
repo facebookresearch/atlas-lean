@@ -26019,6 +26019,7 @@
   "WantedExt/Biology/QuartetBalanceAldousBetaWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/QuasiSteadyStateSlidingModesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Analytic steady states of reaction-network ODEs"},
   "WantedExt/Biology/QuasispeciesExcursionWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
+  "WantedExt/Biology/QuaternaryScoreWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Upstream regulator inference on causal graphs"},
   "WantedExt/Biology/QuinticHopfWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/QuotientCombinerWanted": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Multiple testing with e-value weights"},
   "WantedExt/Biology/RFOptimalRefinementWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "RF-optimal gene tree refinement and completion"},
