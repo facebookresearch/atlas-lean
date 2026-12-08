@@ -25665,6 +25665,7 @@
   "WantedExt/Biology/MotifCumulantResummingWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/MultiCommunityGiantComponentWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Stochastic and network epidemic models"},
   "WantedExt/Biology/MultiHostMultiStageMultiVectorWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
+  "WantedExt/Biology/MultiStrainDiffusiveSISThresholdWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Multi-strain diffusive SIS model"},
   "WantedExt/Biology/MulticopyPlasmidEstablishmentWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/MultilayerDecomposabilityWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/MultilayerPageRankWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
