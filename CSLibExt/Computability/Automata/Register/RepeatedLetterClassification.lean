@@ -30,7 +30,7 @@ deterministically recognizable over oligomorphic atoms
 (`not_isDRARecognizable_lastRepeated_of_oligomorphic`), covering equality atoms and `(ℚ, ≤)`.
 
 **Section 4, after Theorem 1.** Over `(ℚ, ≤)` the complement of Example 2 is recognized by a
-nondeterministic automaton with two registers (Example 4), and "the use of two registers is
+nondeterministic automaton with two registers (Example 4), and "the use of two registers in NRA is
 necessary": it is not recognized by any one-register nondeterministic automaton
 (`not_isOneNRARecognizable_compl_lastRepeated_rat`). Otherwise Example 2 and its complement would
 both be one-register recognizable, so Theorem 2 (the Myhill–Nerode collapse, applicable since
@@ -112,9 +112,9 @@ theorem nerodeRel_lastRepeated_iff {u v : List (S × Atom)} :
       rw [append_append_singleton_mem_lastRepeated, append_append_singleton_mem_lastRepeated,
         hatoms]
 
-/-- **Section 5, the printed phrase is false**: "two words are Myhill–Nerode equivalent iff they
-contain the same set of letters" fails for `a a` and `a`, which contain the same letters but differ
-on the empty continuation. -/
+/-- **Section 5, the printed phrase is false**: "two words are Myhill-Nerode equivalent with
+respect to that language if and only if they contain the same set of letters" fails for `a a` and
+`a`, which contain the same letters but differ on the empty continuation. -/
 theorem not_nerodeRel_iff_sameAtoms (s : S) (a : Atom) :
     ¬∀ u v : List (S × Atom), nerodeRel (lastRepeated : Language (S × Atom)) u v ↔
       ∀ b, b ∈ u.map Prod.snd ↔ b ∈ v.map Prod.snd := by
@@ -155,9 +155,8 @@ theorem atomCount_actWord {G : Type*} [Group G] [MulAction G Atom] (g : G) (w : 
   ext a
   simp only [List.mem_toFinset, Finset.mem_image, List.mem_map]
 
-/-- **Section 5**: over any relational structure on an infinite atom type, the Myhill–Nerode
-quotient of Example 2 is not orbit-finite: equivalent words and automorphic words have the same
-number of distinct atoms, and every number occurs. -/
+/-- **Section 5**: for a nonempty label set `S` and any relational structure on an infinite atom
+type, the Myhill–Nerode quotient of Example 2 is not orbit-finite. -/
 theorem not_orbitFinite_nerodeClass_lastRepeated {Sig : ℕ → Type*} {M : RelStructure Sig Atom}
     [Infinite Atom] [Nonempty S]
     (hL : IsEquivariantLang (RelAut M) (lastRepeated : Language (S × Atom))) :
@@ -188,9 +187,9 @@ theorem not_orbitFinite_nerodeClass_lastRepeated {Sig : ℕ → Type*} {M : RelS
   have hle : atomCount (rep y) ≤ N := hN ⟨y, hy, rfl⟩
   omega
 
-/-- **Section 5**: by Theorem 3 (the direction proved for every oligomorphic structure), Example 2
-is not deterministically recognizable over any oligomorphic relational structure on an infinite
-atom type, in particular over equality atoms and over `(ℚ, ≤)`. -/
+/-- **Section 5**: for a nonempty label set `S`, Example 2 is not deterministically recognizable
+over any oligomorphic relational structure on an infinite atom type, in particular over equality
+atoms and over `(ℚ, ≤)`. -/
 theorem not_isDRARecognizable_lastRepeated_of_oligomorphic {Sig : ℕ → Type*}
     {M : RelStructure Sig Atom} [Infinite Atom] [Nonempty S] (holigo : Oligomorphic M) :
     ¬IsDRARecognizable M (lastRepeated : Language (S × Atom)) := fun h => by
@@ -205,20 +204,20 @@ section TwoRegisters
 
 variable {S : Type*} [Finite S] [Nonempty S]
 
-/-- **Section 4**: over `(ℚ, ≤)`, the complement of Example 2 is not recognized by any one-register
-nondeterministic automaton. Otherwise Example 2 and its complement would both be one-register
-recognizable, and Theorem 2 (the Myhill–Nerode collapse for atoms admitting WQO) would make the
-Myhill–Nerode quotient of Example 2 orbit-finite. -/
+/-- **Section 4**: for a finite, nonempty label set `S`, over `(ℚ, ≤)` the complement of Example 2
+is not recognized by any one-register nondeterministic automaton. -/
 theorem not_isOneNRARecognizable_compl_lastRepeated_rat :
     ¬IsOneNRARecognizable (orderStructure ℚ) (lastRepeated : Language (S × ℚ))ᶜ := fun h => by
+  -- Otherwise Example 2 and its complement would both be one-register recognizable, and Theorem 2
+  -- (the Myhill-Nerode collapse for atoms admitting WQO) would make the quotient orbit-finite.
   have : Infinite ℚ := Infinite.of_injective (Nat.cast : ℕ → ℚ) Nat.cast_injective
   obtain ⟨hL, hOF⟩ := oneNra_and_coOneNra_imp_orbitFinite_nerodeClass admitsWQO_orderStructure
     isOneNRARecognizable_lastRepeated h
   exact not_orbitFinite_nerodeClass_lastRepeated hL hOF
 
-/-- **Section 4 and Example 4**: over `(ℚ, ≤)`, the complement of Example 2 is recognized by a
-nondeterministic automaton with two registers (and finitely many states), but by none with one
-register. -/
+/-- **Section 4 and Example 4**: for a finite, nonempty label set `S`, over `(ℚ, ≤)` the complement
+of Example 2 is recognized by a nondeterministic automaton with two registers and finitely many
+states, but by none with one register. -/
 theorem compl_lastRepeated_rat_two_registers :
     (∃ (Q : Type) (_ : Finite Q) (A : RegisterAutomaton (orderStructure ℚ) S Q 2),
       A.language = (lastRepeated : Language (S × ℚ))ᶜ) ∧
