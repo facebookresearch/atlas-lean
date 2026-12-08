@@ -27362,7 +27362,6 @@
 "Cslib.Algorithms.Lean.SuffixTree.storedKeys_length": "8820022561b9e9fe",
 "Cslib.Algorithms.Lean.SuffixTree.suffixEntries": "f4e994a7e1c5ef20",
 "Cslib.Algorithms.Lean.SuffixTree.suffixTree": "5168a9306ef4876a",
-"Cslib.Algorithms.Lean.SuffixTree.suffixTree_specification": "c2f044ce66ff6ad2",
 "Cslib.Algorithms.Lean.SuffixTree.terminated": "f7f0ad2eea2df873",
 "Cslib.Algorithms.Lean.SuffixTree.terminated_drop_eq_suffix_map": "2bdc37529f80e872",
 "Cslib.Algorithms.Lean.SuffixTrie.AugmentedArc": "0fc8b3d5bd756568",
