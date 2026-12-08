@@ -17,13 +17,17 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 
 Specializations to the strict interval `[0, 1]` and gain `2`: constant
 equi-affine speed implies the one-third power law, which implies the two-thirds
-power law, which gives `κv^3 = 8`, which gives back constant speed; and a
-unit-determinant shear with nonzero translation preserves equi-affine speeds
-and lengths. On the same interval, the concrete parabola `t ↦ (t, t^2/2)` has
-velocity `(1, t)`, acceleration `(0, 1)` and determinant `1`, hence constant
-equi-affine speed `1` with positive speed and curvature; it satisfies the
-one-third power law, the two-thirds power law and `κv^3 = 1` with gain `1`,
-and its shear image has equi-affine speed `1`.
+power law, which gives `κv^3 = 8`, which gives back constant equi-affine
+speed `2`; and a unit-determinant shear with nonzero translation preserves
+equi-affine speeds and lengths. On the same interval, the concrete parabola
+`t ↦ (t, t^2/2)` has velocity `(1, t)`, acceleration `(0, 1)` and determinant
+`1`, hence constant equi-affine speed `1` with positive speed and curvature;
+it satisfies the one-third power law, the two-thirds power law and `κv^3 = 1`
+with gain `1`, and its shear image has equi-affine speed `1`. The concrete
+trajectory `t ↦ (2t, 2t^2)` has velocity `(2, 4t)`, acceleration `(0, 4)` and
+determinant `8`, hence constant equi-affine speed `2` with positive speed and
+curvature; it satisfies the one-third power law, the two-thirds power law and
+`κv^3 = 8` with gain `2`.
 
 Source: T. Flash and A. A. Handzel, "Affine differential geometry analysis of
 human arm movements", Biological Cybernetics 96(6) (2007), 577-601,
@@ -298,5 +302,186 @@ private theorem parab_shear_equiAffineSpeed :
   have hinv := (main.2.2.2 shear shift shear_det).1 t ht
   rw [hinv]
   exact parab_equiAffineSpeed t ht
+
+-- The trajectory `t ↦ (2t, 2t^2)` on `[0, 1]`.
+private noncomputable def traj2 : ℝ → EuclideanSpace ℝ (Fin 2) :=
+  fun t => (2 * t) • e0 + (2 * t ^ 2) • e1
+
+-- Its velocity `t ↦ (2, 4t)`.
+private noncomputable def traj2Dot : ℝ → EuclideanSpace ℝ (Fin 2) :=
+  fun t => (2 : ℝ) • e0 + (4 * t) • e1
+
+-- Its acceleration `t ↦ (0, 4)`.
+private noncomputable def traj2DDot : ℝ → EuclideanSpace ℝ (Fin 2) :=
+  fun _ => (4 : ℝ) • e1
+
+-- Coordinates of the velocity.
+private theorem traj2Dot_coord0 (t : ℝ) : traj2Dot t 0 = 2 := by
+  simp only [traj2Dot, e0, e1, PiLp.add_apply, PiLp.smul_apply,
+    Matrix.cons_val_zero, smul_eq_mul]
+  ring
+
+private theorem traj2Dot_coord1 (t : ℝ) : traj2Dot t 1 = 4 * t := by
+  simp only [traj2Dot, e0, e1, PiLp.add_apply, PiLp.smul_apply,
+    Matrix.cons_val_one, Matrix.cons_val_zero, smul_eq_mul]
+  ring
+
+-- Coordinates of the acceleration.
+private theorem traj2DDot_coord0 (t : ℝ) : traj2DDot t 0 = 0 := by
+  simp only [traj2DDot, e1, PiLp.smul_apply, Matrix.cons_val_zero, smul_eq_mul,
+    mul_zero]
+
+private theorem traj2DDot_coord1 (t : ℝ) : traj2DDot t 1 = 4 := by
+  simp only [traj2DDot, e1, PiLp.smul_apply, Matrix.cons_val_one,
+    Matrix.cons_val_zero, smul_eq_mul, mul_one]
+
+-- The velocity is the derivative of the trajectory.
+private theorem traj2_hasDerivAt (t : ℝ) : HasDerivAt traj2 (traj2Dot t) t := by
+  have hbase1 : HasDerivAt (fun s : ℝ => 2 * s) 2 t := by
+    simpa using (hasDerivAt_id' t).const_mul 2
+  have h1 : HasDerivAt (fun s : ℝ => (2 * s) • e0) ((2 : ℝ) • e0) t :=
+    hbase1.smul_const e0
+  have hsq : HasDerivAt (fun s : ℝ => s * s) (1 * t + t * 1) t :=
+    (hasDerivAt_id' t).mul (hasDerivAt_id' t)
+  have hmul : HasDerivAt (fun s : ℝ => 2 * (s * s)) (2 * (1 * t + t * 1)) t :=
+    hsq.const_mul 2
+  have heq : (fun s : ℝ => 2 * s ^ 2) = fun s => 2 * (s * s) := by
+    funext s
+    rw [pow_two]
+  have hbase : HasDerivAt (fun s : ℝ => 2 * s ^ 2) (2 * (1 * t + t * 1)) t := by
+    rw [heq]
+    exact hmul
+  have hscalar : 2 * (1 * t + t * 1) = 4 * t := by ring
+  have h2 : HasDerivAt (fun s : ℝ => (2 * s ^ 2) • e1) ((4 * t) • e1) t := by
+    have h := hbase.smul_const e1
+    rw [hscalar] at h
+    exact h
+  have h := h1.add h2
+  have hval : (2 : ℝ) • e0 + (4 * t) • e1 = traj2Dot t := by
+    simp only [traj2Dot]
+  have h' : HasDerivAt traj2 ((2 : ℝ) • e0 + (4 * t) • e1) t := h
+  rw [hval] at h'
+  exact h'
+
+-- The acceleration is the derivative of the velocity.
+private theorem traj2Dot_hasDerivAt (t : ℝ) :
+    HasDerivAt traj2Dot (traj2DDot t) t := by
+  have h1 : HasDerivAt (fun _ : ℝ => (2 : ℝ) • e0) 0 t :=
+    hasDerivAt_const t ((2 : ℝ) • e0)
+  have hbase : HasDerivAt (fun s : ℝ => 4 * s) 4 t := by
+    simpa using (hasDerivAt_id' t).const_mul 4
+  have h2 : HasDerivAt (fun s : ℝ => (4 * s) • e1) ((4 : ℝ) • e1) t :=
+    hbase.smul_const e1
+  have h := h1.add h2
+  have hval : (0 : EuclideanSpace ℝ (Fin 2)) + (4 : ℝ) • e1 = traj2DDot t := by
+    simp only [traj2DDot, zero_add]
+  have h' : HasDerivAt traj2Dot (0 + (4 : ℝ) • e1) t := h
+  rw [hval] at h'
+  exact h'
+
+-- First derivative of the trajectory within `[0, 1]`.
+private theorem traj2_derivWithin (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
+    derivWithin traj2 (Set.Icc 0 1) t = traj2Dot t :=
+  (traj2_hasDerivAt t).hasDerivWithinAt.derivWithin
+    ((uniqueDiffOn_Icc (by norm_num : (0:ℝ) < 1)).uniqueDiffWithinAt ht)
+
+-- Second derivative of the trajectory within `[0, 1]`.
+private theorem traj2_accel (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
+    accel traj2 0 1 t = traj2DDot t := by
+  have hcongr : Set.EqOn (fun s => derivWithin traj2 (Set.Icc 0 1) s)
+      traj2Dot (Set.Icc 0 1) := fun s hs => traj2_derivWithin s hs
+  have h1 : derivWithin (fun s => derivWithin traj2 (Set.Icc 0 1) s)
+      (Set.Icc 0 1) t = derivWithin traj2Dot (Set.Icc 0 1) t :=
+    derivWithin_congr hcongr (hcongr ht)
+  have h2 : derivWithin traj2Dot (Set.Icc 0 1) t = traj2DDot t :=
+    (traj2Dot_hasDerivAt t).hasDerivWithinAt.derivWithin
+      ((uniqueDiffOn_Icc (by norm_num : (0:ℝ) < 1)).uniqueDiffWithinAt ht)
+  simp only [accel, h1, h2]
+
+-- The determinant of velocity and acceleration is constantly `8`.
+private theorem traj2_det (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
+    planarDet (derivWithin traj2 (Set.Icc 0 1) t) (accel traj2 0 1 t) = 8 := by
+  rw [traj2_derivWithin t ht, traj2_accel t ht]
+  have hdet : planarDet (traj2Dot t) (traj2DDot t)
+      = (traj2Dot t) 0 * (traj2DDot t) 1 - (traj2Dot t) 1 * (traj2DDot t) 0 :=
+    Matrix.det_fin_two_of _ _ _ _
+  rw [hdet, traj2Dot_coord0, traj2Dot_coord1, traj2DDot_coord0, traj2DDot_coord1]
+  ring
+
+-- The trajectory is `C^2` on `[0, 1]`.
+private theorem traj2_contDiff : ContDiffOn ℝ 2 traj2 (Set.Icc 0 1) := by
+  have h1 : ContDiffOn ℝ 2 (fun t : ℝ => (2 * t) • e0) (Set.Icc 0 1) :=
+    (contDiffOn_const.mul contDiffOn_id).smul_const e0
+  have h2 : ContDiffOn ℝ 2 (fun t : ℝ => (2 * t ^ 2) • e1) (Set.Icc 0 1) :=
+    (contDiffOn_const.mul (contDiffOn_id.pow 2)).smul_const e1
+  exact h1.add h2
+
+-- The trajectory's equi-affine speed is constantly `2` on `[0, 1]`.
+private theorem traj2_equiAffineSpeed :
+    ∀ t ∈ Set.Icc 0 1, equiAffineSpeed traj2 0 1 t = 2 := by
+  intro t ht
+  have hdet := traj2_det t ht
+  have hrpow : (8 : ℝ) ^ (1 / 3 : ℝ) = 2 := by
+    have h8 : (8 : ℝ) = 2 ^ 3 := by norm_num
+    have h13 : (1 / 3 : ℝ) = ((((3 : ℕ)) : ℝ))⁻¹ := by rw [one_div]; norm_num
+    rw [h8, h13]
+    exact Real.pow_rpow_inv_natCast (n := 3) (by norm_num) (by norm_num)
+  simp only [equiAffineSpeed, hdet, abs_of_pos (by norm_num : (0:ℝ) < 8), hrpow]
+
+-- The trajectory has positive speed on `[0, 1]`.
+private theorem traj2_speed_pos :
+    ∀ t ∈ Set.Icc 0 1, 0 < speed traj2 0 1 t := by
+  intro t ht
+  have hderiv := traj2_derivWithin t ht
+  have h1 : traj2Dot t 0 = 2 := traj2Dot_coord0 t
+  have hne : traj2Dot t ≠ 0 := by
+    intro h0
+    rw [h0, PiLp.zero_apply] at h1
+    exact (by norm_num : (0:ℝ) ≠ 2) h1
+  simp only [speed, hderiv]
+  exact norm_pos_iff.mpr hne
+
+-- The trajectory has positive curvature on `[0, 1]`.
+private theorem traj2_curvature_pos :
+    ∀ t ∈ Set.Icc 0 1, 0 < curvature traj2 0 1 t := by
+  intro t ht
+  have hdet : |planarDet (derivWithin traj2 (Set.Icc 0 1) t)
+      (accel traj2 0 1 t)| = 8 := by
+    rw [traj2_det t ht, abs_of_pos (by norm_num : (0:ℝ) < 8)]
+  have hpos := traj2_speed_pos t ht
+  simp only [curvature, hdet]
+  exact div_pos (by norm_num) (pow_pos hpos 3)
+
+-- The trajectory satisfies the one-third power law with gain `2`.
+private theorem traj2_power_law :
+    ∀ t ∈ Set.Icc 0 1,
+      speed traj2 0 1 t = 2 * (curvature traj2 0 1 t) ^ (-1 / 3 : ℝ) ∧
+      speed traj2 0 1 t = 2 * (radius traj2 0 1 t) ^ (1 / 3 : ℝ) := by
+  have main := oneThirdPowerLaw_equiv traj2 0 1 2 (by norm_num) traj2_contDiff
+    traj2_speed_pos traj2_curvature_pos (by norm_num)
+  exact main.1.mp traj2_equiAffineSpeed
+
+-- The trajectory satisfies the two-thirds power law with gain `2`.
+private theorem traj2_angular_law :
+    ∀ t ∈ Set.Icc 0 1,
+      angularVelocity traj2 0 1 t
+        = curvature traj2 0 1 t * speed traj2 0 1 t ∧
+      angularVelocity traj2 0 1 t
+        = 2 * (curvature traj2 0 1 t) ^ (2 / 3 : ℝ) := by
+  have main := oneThirdPowerLaw_equiv traj2 0 1 2 (by norm_num) traj2_contDiff
+    traj2_speed_pos traj2_curvature_pos (by norm_num)
+  exact main.2.1.mp traj2_power_law
+
+-- The trajectory satisfies `κv^3 = 8`.
+private theorem traj2_cube_law :
+    ∀ t ∈ Set.Icc 0 1,
+      curvature traj2 0 1 t * (speed traj2 0 1 t) ^ 3 = 8 := by
+  have main := oneThirdPowerLaw_equiv traj2 0 1 2 (by norm_num) traj2_contDiff
+    traj2_speed_pos traj2_curvature_pos (by norm_num)
+  have h := main.2.2.1.mp traj2_angular_law
+  have h8 : (2 : ℝ) ^ 3 = 8 := by norm_num
+  intro t ht
+  have ht' := h t ht
+  rwa [h8] at ht'
 
 end DomainsTest.Biology.OneThirdPowerLaw
