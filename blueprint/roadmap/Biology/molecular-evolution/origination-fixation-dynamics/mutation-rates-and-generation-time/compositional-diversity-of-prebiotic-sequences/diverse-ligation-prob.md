@@ -1,6 +1,6 @@
 # Diverse Ligation Prob
 
-The probability `1 - (1 - p₁ * p₂) ^ N` that at least one ligation occurs on
-a compositionally diverse (high `C_k`) template with `N` distinct sites that
-anneal independently: at each site, adjacent annealing happens with probability
-`p₁` and bond formation then happens with probability `p₂`.
+The closed form `1 - (1 - p₁ * p₂) ^ N` (the ratio's numerator `p_high` in
+Derr et al. 2012). This definition does not state that it is the
+at-least-one-ligation probability `diverseEventProb` of the independent-site
+model; `ligation_diversity_advantage` states that.

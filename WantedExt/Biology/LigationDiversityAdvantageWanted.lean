@@ -63,22 +63,24 @@ def repetitiveEvent (N : ℕ) : Finset (Bool × (Fin N → Bool)) :=
 def repetitiveEventProb (N : ℕ) (p₁ p₂ : ℝ) : ℝ :=
   ∑ AB ∈ repetitiveEvent N, repetitiveWeight N p₁ p₂ AB.1 AB.2
 
-/-- The probability `1 - (1 - p₁ * p₂) ^ N` that at least one ligation occurs on
-a compositionally diverse (high `C_k`) template with `N` distinct sites that
-anneal independently: at each site, adjacent annealing happens with probability
-`p₁` and bond formation then happens with probability `p₂`. -/
+/-- The closed form `1 - (1 - p₁ * p₂) ^ N` (the ratio's numerator `p_high` in
+Derr et al. 2012). This definition does not state that it is the
+at-least-one-ligation probability `diverseEventProb` of the independent-site
+model; `ligation_diversity_advantage` states that. -/
 def diverseLigationProb (N : ℕ) (p₁ p₂ : ℝ) : ℝ :=
   1 - (1 - p₁ * p₂) ^ N
 
-/-- The probability `p₁ * (1 - (1 - p₂) ^ N)` that at least one ligation occurs
-on a repetitive (low `C_k`) template whose `N` sites are copies of one motif, so
-annealing (probability `p₁`) happens to all sites or none, and then each of the
-`N` annealed sites forms a bond independently with probability `p₂`. -/
+/-- The closed form `p₁ * (1 - (1 - p₂) ^ N)` (the ratio's denominator `p_low`
+in Derr et al. 2012). This definition does not state that it is the
+at-least-one-ligation probability `repetitiveEventProb` of the shared-annealing
+model; `ligation_diversity_advantage` states that. -/
 def repetitiveLigationProb (N : ℕ) (p₁ p₂ : ℝ) : ℝ :=
   p₁ * (1 - (1 - p₂) ^ N)
 
-/-- The ligation advantage ratio `R`: the at-least-one-ligation probability on
-the diverse template divided by that on the repetitive template. -/
+/-- The ligation advantage ratio `R` (the ratio `p_high / p_low` of Derr et al.
+2012): `diverseLigationProb N p₁ p₂ / repetitiveLigationProb N p₁ p₂`, that is
+`(1 - (1 - p₁ * p₂) ^ N) / (p₁ * (1 - (1 - p₂) ^ N))`, with Lean's convention
+`x / 0 = 0`. -/
 noncomputable def ligationAdvantageRatio (N : ℕ) (p₁ p₂ : ℝ) : ℝ :=
   diverseLigationProb N p₁ p₂ / repetitiveLigationProb N p₁ p₂
 
@@ -99,11 +101,15 @@ independent per-site annealing (`diverseWeight`, `diverseEventProb`) while the
 repetitive model has shared all-or-none annealing (`repetitiveWeight`,
 `repetitiveEventProb`).
 
-Source: J. Derr, M. L. Manapat, S. Rajamani, K. Leu, R. Xulvi-Brunet,
-I. Joseph, M. A. Nowak and I. A. Chen, "Prebiotically plausible mechanisms
-increase compositional diversity of nucleic acid sequences", Nucleic Acids
-Research 40 (2012), 4711–4722, Results ("Experimental: compositional diversity
-in template-directed ligation of DNA"), https://doi.org/10.1093/nar/gks065. -/
+Source of the ratio formula and of the conclusion that `R` exceeds 1 (stated
+there for `p₁, p₂ < 1`, with the derivation in its supplementary data; the
+reading of `N` as the number of sites, the two site models and the equality case
+`N = 1` are not stated in its main text): J. Derr, M. L. Manapat, S. Rajamani,
+K. Leu, R. Xulvi-Brunet, I. Joseph, M. A. Nowak and I. A. Chen, "Prebiotically
+plausible mechanisms increase compositional diversity of nucleic acid
+sequences", Nucleic Acids Research 40 (2012), 4711–4722, Results ("Experimental:
+compositional diversity in template-directed ligation of DNA"),
+https://doi.org/10.1093/nar/gks065. -/
 public theorem_wanted ligation_diversity_advantage
     (N : ℕ) (hN : 1 ≤ N)
     (p₁ p₂ : ℝ) (hp₁lo : 0 < p₁) (hp₁hi : p₁ < 1)
