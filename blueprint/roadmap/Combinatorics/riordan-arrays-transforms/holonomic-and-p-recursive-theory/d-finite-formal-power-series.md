@@ -10,10 +10,6 @@ $$
 
 in $K[[x]]$. Equivalently, the $K(x)$-vector subspace of $K((x))$ spanned by all formal derivatives $\{y^{(m)} : m \in \mathbb{N}\}$ is finite-dimensional, and its dimension is the minimal order of a nonzero annihilating linear differential operator in $K[x]\langle D_x \rangle$.
 
-## Remarks
-
-The characteristic-$0$ assumption ensures that the formal derivative $D_x$ has kernel $K$ and avoids the collapse $D_x^p = 0$ in characteristic $p > 0$.
-
 ## Depends on
 
 None.

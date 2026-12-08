@@ -16,7 +16,7 @@ A differential field extension $(E, D) \supseteq (F, D)$ (meaning $E \supseteq F
 2. **Logarithmic:** there exists $u_i \in F_{i - 1}^\times$ such that $D(\theta_i) = D(u_i) / u_i$ (written $\theta_i = \log u_i$);
 3. **Exponential:** there exists $u_i \in F_{i - 1}$ such that $\theta_i \neq 0$ and $D(\theta_i) = \theta_i\, D(u_i)$ (written $\theta_i = \exp u_i$).
 
-An element $f \in F$ has an **elementary antiderivative** over $(F, D)$ if there exists an elementary extension $(E, D) \supseteq (F, D)$ with $C_E = C_F$ (or, in the algebraic-constant form, an elementary extension $(E, D) \supseteq (\overline{C_F} F, D)$ with $C_E = \overline{C_F}$) and an element $g \in E$ such that $D(g) = f$.
+An element $f \in F$ has an **elementary antiderivative** over $(F, D)$ if there exists an elementary extension $(E, D) \supseteq (F, D)$ with $C_E = C_F$ and an element $g \in E$ such that $D(g) = f$.
 
 ## Depends on
 
