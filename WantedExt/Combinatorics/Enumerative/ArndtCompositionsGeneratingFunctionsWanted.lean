@@ -36,6 +36,7 @@ public import MathlibExt.Combinatorics.Enumerative.KArndtTotalGFNeg
 public import MathlibExt.Combinatorics.Enumerative.KArndtTotalGFNonneg
 public import MathlibExt.Combinatorics.Enumerative.ReducedAntiPalindromicGeneratingFunction
 public import WantedExt.Combinatorics.Enumerative.ArndtCompositionsWanted
+public import MathlibExt.Combinatorics.Enumerative.ArndtCompositionsGeneratingFunctionsArndtCompositionCountEqAlternatingSumAndRecurrence
 
 namespace MetaMathlibExt
 
@@ -78,31 +79,6 @@ Approach*, INTEGERS 24 (2024), Article A35, Section 2.1 (each class has `2^{⌊�
 theorem antiPalindromicCompositionCount_six_four :
     antiPalindromicCompositionCount 6 4 = 4 ∧ reducedAntiPalindromicCompositionCount 6 4 = 1 := by
   decide
-
-/-- **Alternating sum and recurrence for Arndt compositions.** Let $a(n, m)$ be the number of
-Arndt compositions of $n$ with $m$ parts, and write $K = n - m - \lfloor m/2 \rfloor$. For all
-$n, m \ge 0$: if $m + \lfloor m/2 \rfloor \le n$, then
-$$a(n, m) = \sum_{\ell=0}^{K} \binom{m+\ell-1}{\ell} \binom{n-m-\ell-1}{K-\ell} (-1)^{K-\ell},$$
-and otherwise $a(n, m) = 0$. Moreover, for all $n \ge 3$ and $m \ge 2$,
-$a(n, m) = a(n-1, m) + a(n-2, m) - a(n-3, m) + a(n-3, m-2)$. The binomial coefficients are the
-generalized ones, $\binom{r}{k} = r(r-1)\cdots(r-k+1)/k!$ for an integer $r$, so the upper
-index $-1$ is allowed and $\binom{-1}{k} = (-1)^k$.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Theorem 2 (`integers-2024-A35-thm-2`). -/
-public theorem_wanted arndtCompositionCount_eq_alternating_sum_and_recurrence :
-    (∀ n m : ℕ, (arndtCompositionCount (fun _ => True) n m : ℤ) =
-      if m + m / 2 ≤ n then
-        ∑ ℓ ∈ Finset.range (n - m - m / 2 + 1),
-          Ring.choose ((m : ℤ) + ℓ - 1) ℓ * Ring.choose ((n : ℤ) - m - ℓ - 1) (n - m - m / 2 - ℓ) *
-            (-1) ^ (n - m - m / 2 - ℓ)
-      else 0) ∧
-    ∀ n m : ℕ, 3 ≤ n → 2 ≤ m →
-      (arndtCompositionCount (fun _ => True) n m : ℤ) =
-        arndtCompositionCount (fun _ => True) (n - 1) m +
-          arndtCompositionCount (fun _ => True) (n - 2) m -
-            arndtCompositionCount (fun _ => True) (n - 3) m +
-              arndtCompositionCount (fun _ => True) (n - 3) (m - 2)
 
 /-- **Holonomic recurrence for Arndt compositions.** Let $a(n, m)$ be the number of Arndt
 compositions of $n$ with $m$ parts. For all $n, m \ge 0$,
