@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FiniteSimpleGroupsBoundedExponentKourovka1Problem21Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "403b631b96e22f1fd0a331dc78622bdd823ee3a2b951ac8402e4a39fe45f39f7", "rationale": "Comment-only: removes or marks unproved bounded-order equivalence remarks. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "daab589d43ab870065b02d79acf578ea345a51ee07657e5af4597a6d8e62893e"}
+  ]
+}

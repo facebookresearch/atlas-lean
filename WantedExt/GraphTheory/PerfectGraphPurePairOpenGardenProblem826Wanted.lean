@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.PerfectGraphPurePairOpenGardenProblem826Wanted
 /-!
 Source: Open Problem Garden, Complete bipartite subgraphs of perfect graphs (node 826; J. Fox),
 http://www.openproblemgarden.org/op/complete_bipartite_subgraphs_of_perfect_graphs. UnsolvedMath
-record UM-00003153 (`OPG-826`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00003153 (`OPG-826`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A complete bipartite subgraph of `G` or of its complement with sides `A`, `B` is a pure pair:
 disjoint vertex sets with `A` complete or anticomplete to `B`. The bound `n^{1 - o(1)}` is read as
