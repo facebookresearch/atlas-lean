@@ -154,9 +154,10 @@ representatives `r` with `r g r⁻¹ ∈ S`. When `|S|` is invertible in `k`, it
 `|S|⁻¹ ∑_{x ∈ G, x⁻¹ g x ∈ S} χ_W(x⁻¹ g x)`, the induced class function
 `ClassFunction.induced` (the Frobenius formula).
 
-Source: E. Kowalski, *An introduction to the representation theory of groups* (ETH Zürich notes,
-2025 version), the function model (2.22), Propositions 2.3.11 and 2.3.15, and Proposition 2.7.43
-with formula (2.49), over any field.
+Source: E. Kowalski, *An Introduction to the Representation Theory of Groups*, Graduate Studies in
+Mathematics 155 (American Mathematical Society, 2014); in the author's 2025 notes, the function
+model (2.22), Propositions 2.3.11 and 2.3.15, and Proposition 2.7.43 with formula (2.49), over any
+field.
 
 Source: P. Webb, *A Course in Finite Group Representation Theory* (Cambridge University Press,
 2016), Proposition 4.3.1, the structure of $RG \otimes_{RH} V$ over any commutative ring $R$.
