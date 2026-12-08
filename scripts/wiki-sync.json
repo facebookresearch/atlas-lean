@@ -109530,6 +109530,8 @@
 "MathlibExt.GameTheory.GrimTriggerMonitoring.not_exists_signal_rule_eq_grim": "ab65290a2e8d8f5b",
 "MathlibExt.GameTheory.GrimTriggerMonitoring.not_implements": "6c18a8470a2152ae",
 "MathlibExt.GameTheory.GrimTriggerMonitoring.signals": "7d933c03eff66930",
+"MathlibExt.GameTheory.HedgeRegret.externalRegret_le_and_isCoarseCorrelatedEq": "5a1d3826a8d98f6d",
+"MathlibExt.GameTheory.HedgeRegret.tunedRate": "5063e346cce381b7",
 "MathlibExt.GameTheory.ImpartialPairwiseComparison.IsIPCRates": "b667cf4b53681f24",
 "MathlibExt.GameTheory.ImpartialPairwiseComparison.IsIPCRates.bound_nonneg": "e98d1e26ec243099",
 "MathlibExt.GameTheory.ImpartialPairwiseComparison.IsIPCRates.continuous_rate": "3322f191926542e7",
