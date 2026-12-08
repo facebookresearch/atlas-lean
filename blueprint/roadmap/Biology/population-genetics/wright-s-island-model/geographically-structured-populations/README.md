@@ -33,5 +33,4 @@ geographically structured populations.
 - T. Maruyama, "Analysis of population structure. I. One-dimensional stepping-stone models of finite length",
   *Ann. Hum. Genet.* 34 (1970), 201–219, <https://doi.org/10.1111/j.1469-1809.1970.tb00235.x>.
 - T. Maruyama, "Analysis of population structure. II. Two-dimensional stepping stone models of finite length and
-  other geographically structured populations", *Ann. Hum. Genet.* 35 (1971), 179–196,
-  <https://doi.org/10.1111/j.1469-1809.1956.tb01391.x>.
+  other geographically structured populations", *Ann. Hum. Genet.* 35 (1971), 179–196, <https://doi.org/10.1111/j.1469-1809.1956.tb01391.x>.

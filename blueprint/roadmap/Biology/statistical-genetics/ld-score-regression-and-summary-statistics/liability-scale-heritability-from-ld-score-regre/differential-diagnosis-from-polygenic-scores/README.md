@@ -16,4 +16,5 @@ Assigning posterior probabilities to clinically related diagnoses from case-cont
 - [Diagnostic Posterior](diagnostic-posterior.md)
 - [Liability Scores](liability-scores.md)
 - [Reference Covariance](reference-covariance.md)
+- [DDx-PRS configuration and diagnostic posteriors](ddx-prs-posterior.md)
 - [Posterior over liability configurations from case-control polygenic scores](posterior-over-liability-configurations-from-case-control-polygenic-scores.md)
