@@ -5,7 +5,7 @@ principally [polarized](../../polarization.md)
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
 $g \ge 1$ over $K$. For an embedding $\sigma \colon K \hookrightarrow \mathbb{C}$, let
 $\rho(A_\sigma, L_\sigma)$ be the
-[injectivity diameter](complex-uniformization-and-riemann-form.md) of the complex abelian variety
+[injectivity diameter](injectivity-diameter-of-a-polarization.md) of the complex abelian variety
 $A_\sigma$: the least norm $\lVert \omega \rVert_{L,\sigma}$ of a nonzero period $\omega$ of
 $A_\sigma$, for the hermitian norm on its tangent space given by the Riemann form of $L_\sigma$
 (the first minimum of the lattice of periods). Then
@@ -52,7 +52,7 @@ term of its sum from below by [the real inequality](real-inequality-for-the-matr
 - [Polarization](../../polarization.md), for principal polarizations
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $K$
-- [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](injectivity-diameter-of-a-polarization.md),
   for $\rho(A_\sigma, L_\sigma)$
 
 ## Proof depends on

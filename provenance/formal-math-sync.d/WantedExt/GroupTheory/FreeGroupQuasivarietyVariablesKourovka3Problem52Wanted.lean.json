@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FreeGroupQuasivarietyVariablesKourovka3Problem52Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "b56a00914b751af910a22ac54e3f6711d0120a52e7d10fa94230621d3c9345f2", "rationale": "Import the quasi-identity definitions from their proved module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "22ca650c709db01ca1ca957716de6f9b247966ad7a2a0da88d59de57c21daf27"}
+  ]
+}

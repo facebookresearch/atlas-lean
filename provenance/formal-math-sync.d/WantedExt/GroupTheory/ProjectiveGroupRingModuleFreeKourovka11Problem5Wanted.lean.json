@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ProjectiveGroupRingModuleFreeKourovka11Problem5Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ed62433dd4dff3fcecf6bf507992a0f7e4b0f3e61004d8c8333ed5789e2402f5", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences); Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also adapted to the v4.36.0 toolchain bump. Also: Import the shared group classes from MathlibExt. Also: Move the freeness proposition and its proved refutation to MathlibExt and publicly re-export both under their original names. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "388e8ac0159e945465747c4fe0bc4a32c2ffc0274d2516e109e24b9f6d41ec6a"}
+  ]
+}

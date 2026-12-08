@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SetFamily/ErdosSzemerediSunflower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f33de38e4a554fc8594759bee34a5bb8f4ab07c7fd9988edb8ffca0c8ed01eff", "rationale": "Moved from WantedExt/Combinatorics/ErdosProblem857WeakSunflowerWanted.lean when the sunflower bound was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ErdosProblem857WeakSunflowerWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: complete the UnsolvedMath dataset credit with its licence (Atlas credit completion)"}
+  ]
+}
