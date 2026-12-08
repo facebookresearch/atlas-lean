@@ -112,7 +112,6 @@
 - [Masses of the next generation](next-gen-law-apply.md)
 - [The empty generation stays empty](next-gen-law-of-sum-eq-zero.md)
 - [Transition kernel of generation `n`](driver-kernel.md)
-- [Law of the sequence of generations](path-law.md)
 - [The waiting time to cancer](waiting-time.md)
 - [The generation-`0` state](ae-eval-zero-path-law.md)
 - [Law of generation `1`](map-eval-one-path-law.md)

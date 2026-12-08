@@ -29,7 +29,8 @@ triangular matrix group obstruct finite normal generation of the relation subgro
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.17 (O. V.
-Belegradek). UnsolvedMath record UM-00701446 (`KOU-18.17`), dataset ulamai/UnsolvedMath v1.8.0.
+Belegradek). UnsolvedMath record UM-00701446 (`KOU-18.17`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 In a quasivariety `𝔎` the group presented by `⟨X | S⟩` is `F(X) ⧸ R`, with `R` the intersection of
 all normal `N ⊇ S` with `F(X) ⧸ N ∈ 𝔎`. For torsion-free groups `F(X) ⧸ N` is torsion-free exactly
