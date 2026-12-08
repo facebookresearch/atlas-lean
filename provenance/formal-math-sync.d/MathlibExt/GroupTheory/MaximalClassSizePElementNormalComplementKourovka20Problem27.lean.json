@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/MaximalClassSizePElementNormalComplementKourovka20Problem27.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d696c201981212b07283ed844f087614aa667e99a8689eca0e05dc421e4f6fa0", "rationale": "Move the definitions and theorem from WantedExt/GroupTheory/MaximalClassSizePElementNormalComplementKourovka20Problem27Wanted.lean when proving the theorem, preserving their names and statements. Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0)."}
+    {"path": "MathlibExt/GroupTheory/MaximalClassSizePElementNormalComplementKourovka20Problem27.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "455fafec8ddb27015f20ff7d2f6732a9ae845f6a3ebb23e532bc1a1bb92fc09c", "rationale": "Move the definitions and theorem from WantedExt/GroupTheory/MaximalClassSizePElementNormalComplementKourovka20Problem27Wanted.lean when proving the theorem, preserving their names and statements. Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0). Also: the theorem's bold title names the statement without a verdict."}
   ]
 }
