@@ -38,8 +38,10 @@ namespace MathlibExt.Probability.HypercubeRefresh
 
 variable {n : ℕ}
 
-/-- The transition matrix of the fair-bit refresh walk on the `n`-dimensional Boolean cube.
-The expectation samples uniformly from coordinate/bit pairs; a walk requires `n > 0`. -/
+/-- The transition matrix of the fair-bit refresh walk on the `n`-dimensional Boolean cube:
+$P(x, y) = \frac{1}{2n} \cdot \#\{(i, b) : x \text{ with coordinate } i \text{ set to } b
+\text{ equals } y\}$, so $P(x, x) = 1/2$, $P(x, y) = 1/(2n)$ for Hamming neighbours and $0$
+otherwise, and the zero matrix when $n = 0$. -/
 noncomputable def transition (n : ℕ) : Matrix (Fin n → Bool) (Fin n → Bool) ℝ :=
   fun x y ↦ 𝔼 a : Fin n × Bool, if Function.update x a.1 a.2 = y then 1 else 0
 
@@ -48,7 +50,8 @@ private theorem apply_row (x : Fin n → Bool) (f : (Fin n → Bool) → ℝ) :
   simp only [transition, Finset.expect_mul, ← Finset.expect_sum_comm, ite_mul, one_mul, zero_mul]
   simp
 
-/-- The coordinate refresh has nonnegative transition probabilities and rows of mass one. -/
+/-- For $0 < n$, the coordinate refresh has nonnegative transition probabilities and rows of mass
+one. -/
 theorem transition_stochastic (hn : 0 < n) : transition n ∈ rowStochastic ℝ (Fin n → Bool) := by
   have : NeZero n := ⟨hn.ne'⟩
   refine mem_rowStochastic_iff_sum.mpr ⟨fun x y ↦ Finset.expect_nonneg (fun a _ ↦ ?_), ?_⟩
@@ -159,8 +162,9 @@ private theorem avg_row (hn : 0 < n) (t : ℕ) (y : Fin n → Bool) :
     sum_col_of_mem_colStochastic ((colStochastic ℝ _).pow_mem hc t)]
   simp
 
-/-- At time `t` the distance from uniform, for every initial vertex, is at most
-`n (1 − 1/n)^t`. The uniform reference law is stationary by symmetry and stochasticity. -/
+/-- For $0 < n$, at time `t` the total variation distance of row `x` of $P^t$ from the uniform law
+$1/2^n$ is at most $n (1 - 1/n)^t$. The uniform reference law is stationary by symmetry and
+stochasticity. -/
 theorem tvRow_le_geometric (hn : 0 < n) (t : ℕ) (x : Fin n → Bool) :
     tvRow (transition n ^ t) (fun _ ↦ 1 / (2 : ℝ) ^ n) x ≤ n * (1 - 1 / (n : ℝ)) ^ t := by
   have h1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
@@ -176,7 +180,7 @@ theorem tvRow_le_geometric (hn : 0 < n) (t : ℕ) (x : Fin n → Bool) :
     _ ≤ (1 - 1 / (n : ℝ)) ^ t * n := mul_le_mul_of_nonneg_left (hh y) (pow_nonneg hb t)
     _ = _ := mul_comm _ _
 
-/-- The geometric distance bound is no larger than `n exp(−t/n)`. -/
+/-- For $0 < n$, the geometric distance bound is no larger than $n \exp(-t/n)$. -/
 theorem geometric_le_exp (hn : 0 < n) (t : ℕ) :
     (n : ℝ) * (1 - 1 / (n : ℝ)) ^ t ≤ n * Real.exp (-(t : ℝ) / n) := by
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
