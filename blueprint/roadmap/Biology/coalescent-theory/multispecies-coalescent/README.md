@@ -158,3 +158,41 @@
 - [The branch of an internal node](branch.md)
 - [A matching coalescent history from its branches](of-prefix.md)
 - [Matching coalescent histories in prefix form](prefix-equiv.md)
+
+## First events of the time-inhomogeneous structured coalescent
+
+- [Measurable event Rate](measurable-event-rate.md)
+- [Event Rate nonneg](event-rate-nonneg.md)
+- [Card channel](card-channel.md)
+- [Backward Rate proportional split](backward-rate-proportional-split.md)
+- [Backward Rate affine](backward-rate-affine.md)
+- [Backward Rate const size](backward-rate-const-size.md)
+- [Epoch Law counts](epoch-law-counts.md)
+- [Channel wait cdf](channel-wait-cdf.md)
+- [Integral backward Rate affine](integral-backward-rate-affine.md)
+- [Integral backward Rate const size](integral-backward-rate-const-size.md)
+- [Backward Rate balance](backward-rate-balance.md)
+- [Backward Rate split sum](backward-rate-split-sum.md)
+- [Epoch Law zero eq race](epoch-law-zero-eq-race.md)
+- [Event Rate rescale](event-rate-rescale.md)
+- [Pair coalescence law](pair-coalescence-law.md)
+- [Lineage migration law](lineage-migration-law.md)
+
+## Species tree estimation under taxon deletion
+
+- [Positive Lengths](positive-lengths.md)
+- [Admissible](admissible.md)
+- [Unrooted Topology](unrooted-topology.md)
+- [Restrict Clusters](restrict-clusters.md)
+- [Add Root Length](add-root-length.md)
+- [Restrict Tree](restrict-tree.md)
+- [Deletion](deletion.md)
+- [Obs Prob](obs-prob.md)
+- [Full Data Prob](full-data-prob.md)
+- [Estimate Prob](estimate-prob.md)
+- [Is Consistent](is-consistent.md)
+- [Topology-dependent taxon deletion destroys identifiability](exists-deletion-not-is-consistent.md)
+
+## Independent taxon deletion commutes with the multispecies coalescent
+
+- [Independent taxon deletion commutes with the multispecies coalescent](gene-tree-prob-restrict-clusters.md)

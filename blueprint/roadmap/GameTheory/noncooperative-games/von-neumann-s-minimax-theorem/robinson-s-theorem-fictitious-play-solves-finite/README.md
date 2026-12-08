@@ -1,0 +1,17 @@
+# Robinson's theorem: fictitious play solves finite zero-sum games
+
+- [Le weighted U](le-weighted-u.md)
+- [Weighted V le](weighted-v-le.md)
+- [Exists saddle bounds](exists-saddle-bounds.md)
+- [Robinson's theorem, gap form](tendsto-gap-div.md)
+- [Sub V](sub-v.md)
+- [Tendsto gap div of any](tendsto-gap-div-of-any.md)
+- [Robinson's theorem, lower estimate](tendsto-min-div-of-tendsto-gap.md)
+- [Robinson's theorem, upper estimate](tendsto-max-div-of-tendsto-gap.md)
+- [Robinson's theorem, lower estimate](tendsto-min-div.md)
+- [Robinson's theorem, upper estimate](tendsto-max-div.md)
+- [Robinson's theorem](tendsto-sup-sub-inf-div.md)
+- [Robinson's theorem](tendsto-inf-div.md)
+- [Robinson's theorem](tendsto-sup-div.md)
+- [Robinson's theorem (1951)](robinson.md)
+- [Robinson of any](robinson-of-any.md)
