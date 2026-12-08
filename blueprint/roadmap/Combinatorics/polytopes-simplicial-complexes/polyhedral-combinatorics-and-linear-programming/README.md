@@ -10,7 +10,7 @@ Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl de
 - [Simplex dictionary, reduced costs, and pivot step](simplex-dictionary-and-reduced-costs.md)
 - [Simplex optimality, unboundedness, and improvement criteria](simplex-optimality-and-unboundedness-criteria.md)
 - [Bland's anti-cycling theorem for the simplex method](bland-anti-cycling-theorem.md)
-- [Ghouila–Houri equicoloring criterion for total unimodularity](ghouila-houri-total-unimodularity-criterion.md)
+- [Ghouila–Houri equicoloring criterion](ghouila-houri-total-unimodularity-criterion.md)
 - [Hoffman–Kruskal characterization of total unimodularity](hoffman-kruskal-characterization.md)
 - [Total unimodularity of directed and bipartite incidence matrices](bipartite-and-directed-incidence-total-unimodularity.md)
 - [Hilbert bases and the Giles–Pulleyblank TDI theorem](hilbert-basis-and-giles-pulleyblank-tdi-theorem.md)

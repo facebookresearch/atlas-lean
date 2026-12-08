@@ -30,11 +30,9 @@ table are $(x, c) = (0, 0), (1, 1), (2, 1), (3, 2), (4, 1), (5, 2), (6, 2), (7, 
 For the weights $(1, 1, 1)$ and any player $i$, the two other players have weight $1$, so
 $H_i(0, 0) = 1$, $H_i(1, 1) = 2$, $H_i(2, 2) = 1$, since the two singleton coalitions have distinct players.
 
-## Proof sketch
+## Expansion
 
-Induct on the number of processed players. Partition the counted subsets into those omitting the last player and those containing that player. Deleting the last player from the latter gives a bijection to subsets of size one less and weight less by that player's weight. The two cases are disjoint even when that weight is zero. No retained entry uses a weight greater than its own.
-
-## Depends on
+Statement prerequisites:
 
 - [Coalition counts by size and weight excluding a player](coalition-counts-by-size-and-weight-excluding-a-player.md)
 
