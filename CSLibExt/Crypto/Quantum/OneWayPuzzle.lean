@@ -67,7 +67,8 @@ theorem QuantumProcedure.outcomeProb_nonneg
     0 ≤ A.outcomeProb x y :=
   Complex.normSq_nonneg _
 
-/-- The outcome weights form a normalized finite probability distribution. -/
+/-- The outcome weights sum to one; with `QuantumProcedure.outcomeProb_nonneg` they form a
+probability distribution on the outcomes. -/
 theorem QuantumProcedure.sum_outcomeProb
     {α : Type} [MetaMathlibExt.BitstringEncoding α]
     (A : QuantumProcedure α) (x : List Bool) :
@@ -144,13 +145,12 @@ noncomputable def adversarySuccess
     S.outcomeProb x y *
       A.procedure.eventProb (A.input n (S.output x y).1) (V (S.output x y).1)
 
-/-- **One-way puzzles**, specified as a predicate on sampler/verifier pairs:
-a quantum polynomial-time sampler on `1^n` produces classical puzzle/key
-pairs, honest verification fails with negligible probability, and every
-non-uniform polynomial-size quantum adversary family indexed by `n` produces
-an accepted key from the puzzle with negligible probability. Verification is
-an arbitrary Boolean predicate with no efficiency requirement. This records
-the definition without asserting existence of one-way puzzles.
+/-- **One-way puzzles against classical-advice adversaries**, specified as a predicate on
+sampler/verifier pairs: a quantum polynomial-time sampler on `1^n` produces classical puzzle/key
+pairs, honest verification fails with negligible probability, and every non-uniform polynomial-size
+quantum adversary family indexed by `n` produces an accepted key from the puzzle with negligible
+probability. Verification is an arbitrary Boolean predicate with no efficiency requirement. This
+records the definition without asserting existence of one-way puzzles.
 
 The sampler uses the repository's uniform `BQP` circuit presentation:
 polynomially many zero ancillas and rational-entry 2-local unitary gates,
