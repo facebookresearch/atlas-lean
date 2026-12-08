@@ -59,6 +59,13 @@ private theorem distance_top {x : V} (h : IsSplitHorizonStep G c y D hop E next)
     (hall : ∀ v, G.Adj x v → candidate c D hop x v = ⊤) : E x = ⊤ :=
   distance_eq h hx (fun v hv ↦ (hall v hv).ge) (Or.inl rfl)
 
+/-- In a split-horizon step from `D, hop` to `E, next` toward `y`, if `x ≠ y` and every
+neighbour `v` of `x` either routes through `x` (`hop v = some x`, so its advertisement to `x`
+is poisoned) or advertises `D v = ⊤`, then `E x = ⊤`. -/
+private theorem distance_top_of_poisoned {x : V} (h : IsSplitHorizonStep G c y D hop E next)
+    (hx : x ≠ y) (hall : ∀ v, G.Adj x v → hop v = some x ∨ D v = ⊤) : E x = ⊤ :=
+  distance_top h hx fun v hv ↦ by rcases hall v hv with h | h <;> simp [candidate, h]
+
 private theorem finite_next_hop {x : V} (h : IsSplitHorizonStep G c y D hop E next)
     (hx : x ≠ y) (hf : E x ≠ ⊤) :
     ∃ v, next x = some v ∧ G.Adj x v ∧ E x = candidate c D hop x v := by
@@ -99,13 +106,9 @@ private theorem path_after_failure (c : Fin 3 → Fin 3 → ℕ) (hAB : c 0 1 = 
       (by simp [candidate, hAB, hB, hBC₀, h3])
       (fun v hv hne ↦ (hne ((hAadj v).1 hv)).elim)
   have hBtop (k : ℕ) (h : hop k 0 = some 1 ∨ D k 0 = ⊤) : D (k + 1) 1 = ⊤ :=
-    distance_top (hstep k) (by decide) fun v hv ↦ by
-      obtain rfl := (hBadj v).1 hv
-      rcases h with h | h <;> simp [candidate, h]
+    distance_top_of_poisoned (hstep k) (by decide) fun v hv ↦ (hBadj v).1 hv ▸ h
   have hAtop (k : ℕ) (h : D k 1 = ⊤) : D (k + 1) 0 = ⊤ :=
-    distance_top (hstep k) (by decide) fun v hv ↦ by
-      obtain rfl := (hAadj v).1 hv
-      simp [candidate, h]
+    distance_top_of_poisoned (hstep k) (by decide) fun v hv ↦ (hAadj v).1 hv ▸ Or.inr h
   have hB₁ : D 1 1 = ⊤ := hBtop 0 (Or.inl hAB₀)
   refine ⟨hB₁, fun k hk ↦ ?_⟩
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hk
@@ -126,9 +129,8 @@ private theorem triangle_first {D E : Fin 4 → ℕ∞} {hop next : Fin 4 → Op
     (hBA : hop 1 = some 0) (hCA : hop 2 = some 0) :
     E 0 = ⊤ ∧ E 1 = 2 ∧ E 2 = 2 ∧ next 1 = some 0 ∧ next 2 = some 0 := by
   -- B and C still receive A's old advertisement in the first synchronous round.
-  have hA' : E 0 = ⊤ := distance_top h (by decide) fun v hv ↦ by
-    have hv' := (adj 0 v).1 hv
-    fin_cases v <;> simp_all [candidate]
+  have hA' : E 0 = ⊤ := distance_top_of_poisoned h (by decide) fun v hv ↦ by
+    fin_cases v <;> simp_all
   have h10 : T.Adj 1 0 := (adj 1 0).2 (by decide)
   have h20 : T.Adj 2 0 := (adj 2 0).2 (by decide)
   have h2 : (1 : ℕ∞) + 1 = 2 := by decide
@@ -152,9 +154,8 @@ private theorem triangle_second {D E : Fin 4 → ℕ∞} {hop next : Fin 4 → O
     (hA : D 0 = ⊤) (hB : D 1 = 2) (hC : D 2 = 2)
     (hBA : hop 1 = some 0) (hCA : hop 2 = some 0) :
     E 0 = ⊤ ∧ E 1 = 3 ∧ E 2 = 3 ∧ next 1 = some 2 ∧ next 2 = some 1 := by
-  have hA' : E 0 = ⊤ := distance_top h (by decide) fun v hv ↦ by
-    have hv' := (adj 0 v).1 hv
-    fin_cases v <;> simp_all [candidate]
+  have hA' : E 0 = ⊤ := distance_top_of_poisoned h (by decide) fun v hv ↦ by
+    fin_cases v <;> simp_all
   have h12 : T.Adj 1 2 := (adj 1 2).2 (by decide)
   have h21 : T.Adj 2 1 := (adj 2 1).2 (by decide)
   have h3 : (1 : ℕ∞) + 2 = 3 := by decide
@@ -179,18 +180,16 @@ private theorem triangle_third {D E : Fin 4 → ℕ∞} {hop next : Fin 4 → Op
   have h01 : T.Adj 0 1 := (adj 0 1).2 (by decide)
   have h4 : (1 : ℕ∞) + 3 = 4 := by decide
   refine ⟨distance_eq h (by decide) ?_ (Or.inr ⟨1, h01, ?_⟩),
-    distance_top h (by decide) ?_, distance_top h (by decide) ?_⟩
+    distance_top_of_poisoned h (by decide) ?_, distance_top_of_poisoned h (by decide) ?_⟩
   · intro v hv
     have hv' := (adj 0 v).1 hv
     have hc := unit 0 v hv
     fin_cases v <;> simp_all [candidate]
   · simp [candidate, unit 0 1 h01, hB, hBC, h4]
   · intro v hv
-    have hv' := (adj 1 v).1 hv
-    fin_cases v <;> simp_all [candidate]
+    fin_cases v <;> simp_all
   · intro v hv
-    have hv' := (adj 2 v).1 hv
-    fin_cases v <;> simp_all [candidate]
+    fin_cases v <;> simp_all
 
 private theorem triangle_advance {D E : Fin 4 → ℕ∞} {hop next : Fin 4 → Option (Fin 4)}
     (adj : ∀ x v, T.Adj x v ↔ x ≠ 3 ∧ v ≠ 3 ∧ x ≠ v)
@@ -209,12 +208,12 @@ private theorem triangle_advance {D E : Fin 4 → ℕ∞} {hop next : Fin 4 → 
   obtain ⟨hE, hnext⟩ := distance_hop_of_strict_min h hx hxadj (ENat.natCast_ne_top (d + 1))
     (by simp [candidate, hh, hxu.symm, hd, unit x v hxadj, Nat.cast_add, add_comm])
     (fun w hw hwv ↦ by simp [candidate, ht w ((adj x w).1 hw).2.1 hwv])
-  refine ⟨x, hx, hxv, hE, hnext, fun z hz hzx ↦ distance_top h hz fun w hw ↦ ?_⟩
+  refine ⟨x, hx, hxv, hE, hnext, fun z hz hzx ↦ distance_top_of_poisoned h hz fun w hw ↦ ?_⟩
   by_cases hwv : w = v
   · subst w
     have hzu : z = u := not_ne_iff.mp fun hzu ↦ hzx (hthird z hz ((adj z v).1 hw).2.2 hzu)
-    simp [candidate, hh, hzu]
-  · simp [candidate, ht w ((adj z w).1 hw).2.1 hwv]
+    exact Or.inl (hzu ▸ hh)
+  · exact Or.inr (ht w ((adj z w).1 hw).2.1 hwv)
 
 private theorem triangle_after_failure
     (adj : ∀ x v, T.Adj x v ↔ x ≠ 3 ∧ v ≠ 3 ∧ x ≠ v)

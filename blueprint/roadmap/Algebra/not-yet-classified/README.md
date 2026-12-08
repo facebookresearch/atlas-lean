@@ -271,7 +271,6 @@ Topics added since this subject's fields were last revised.
 - [Trunc GETransition Composition](trunc-getransition-composition/README.md)
 - [Ulift Composition](ulift-composition/README.md)
 - [Unital](unital/README.md)
-- [Unitary Compression](unitary-compression/README.md)
 - [Universe](universe/README.md)
 - [Up Nat To Int](up-nat-to-int/README.md)
 - [Weighted Closed Form Spaces](weighted-closed-form-spaces/README.md)
