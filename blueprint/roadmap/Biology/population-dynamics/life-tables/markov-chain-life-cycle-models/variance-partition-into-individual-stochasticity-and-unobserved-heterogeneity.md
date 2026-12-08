@@ -10,7 +10,7 @@ that is, $V(\xi) = \mathbb E_\pi\bigl[V(\xi_k)\bigr] + V_\pi\bigl[\mathbb E(\xi_
 
 ## Remarks
 
-The source's claims beyond the statement above. Jenouvrier et al. (2018), Section 3.6, on the second term of Eq. (14): "In the absence of UH, this component is zero." Jenouvrier et al. (2018), Section 3.6 (Table 3): "About 4% of the variance in age at first reproduction, 6% of the variance in longevity and 22% of the variance in LRO is due to UH."
+**The source's claims beyond the statement above.** Jenouvrier et al. (2018), Section 3.6, on the second term of Eq. (14): "In the absence of UH, this component is zero." Jenouvrier et al. (2018), Section 3.6 (Table 3): "About 4% of the variance in age at first reproduction, 6% of the variance in longevity and 22% of the variance in LRO is due to UH."
 
 ## Sources
 
