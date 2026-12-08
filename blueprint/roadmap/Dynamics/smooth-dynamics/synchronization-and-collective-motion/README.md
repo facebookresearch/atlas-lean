@@ -34,3 +34,4 @@ Phase-oscillator synchronization in finite and continuum Kuramoto models, a work
 - [Graph Laplacians and Cheeger's inequality](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/README.md) and [Average consensus on a connected undirected graph](../../../Analysis/control-theory/average-consensus-on-a-connected-undirected-graph.md)
 - [Social and complex networks](../../../GraphTheory/social-networks/README.md)
 
+- [Smoothness of the finite-`N` Kuramoto model](kuramoto-field-cont-diff.md)
