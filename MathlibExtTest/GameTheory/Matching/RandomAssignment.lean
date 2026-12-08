@@ -18,9 +18,10 @@ import Mathlib.Tactic.NormNum
 # Tests for random assignment with quotas
 
 * Two agents and two object types `0` and `1`, both agents preferring `0`: with one copy of each
-  type, giving each agent each type with probability `1/2` is a non-wasteful, sd-envy-free random
-  assignment; with two copies of type `0`, it is wasteful and not sd-efficient, as giving both
-  agents type `0` stochastically dominates it.
+  type, giving each agent each type with probability `1/2` is a non-wasteful, sd-envy-free and
+  ordinally fair random assignment, while giving agent `0` type `0` and agent `1` type `1` is not
+  ordinally fair; with two copies of type `0`, the uniform one is wasteful and not sd-efficient, as
+  giving both agents type `0` stochastically dominates it.
 * One agent and the types `0`, `1` and the null object `2`: the mechanism that gives the agent
   type `0` when it is acceptable, and the null object otherwise, is individually rational and
   weakly truncation robust, so weakly invariant by the theorem.
@@ -89,6 +90,19 @@ example : IsNonWasteful unitSupply (fun _ => byIndex 2) half := by
 
 example (pr : Fin 2 → StrictTotalOrder (Fin 2)) : IsSDEnvyFree pr half :=
   fun _ _ _ => le_rfl
+
+example : IsOrdinallyFair (fun _ => byIndex 2) half :=
+  fun _ _ _ _ => le_rfl
+
+-- Giving agent `0` type `0` and agent `1` type `1` is not ordinally fair: agent `0` gets type `0`,
+-- and its surplus there exceeds agent `1`'s.
+private noncomputable def diagonal : Fin 2 → Fin 2 → ℝ := fun i a => if a = i then 1 else 0
+
+example : ¬ IsOrdinallyFair (fun _ => byIndex 2) diagonal := by
+  intro h
+  have := h 0 0 1 (by norm_num [diagonal])
+  rw [surplus_byIndex_zero, surplus_byIndex_zero] at this
+  norm_num [diagonal] at this
 
 -- With two copies of type `0`, it is wasteful and not sd-efficient.
 private noncomputable def allZero : Fin 2 → Fin 2 → ℝ := fun _ a => if a = 0 then 1 else 0
