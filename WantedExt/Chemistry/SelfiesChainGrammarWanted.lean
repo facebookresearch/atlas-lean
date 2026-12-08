@@ -25,17 +25,13 @@ Terminals are SMILES characters. `none` is the start nonterminal; `some j` is `X
 There is no `X_0` nonterminal. Queue exhaustion reads a sentential form by erasure, whereas
 Mathlib's grammar language requires a fully terminal derivation.
 
-This is the chain layer of the later library grammar. Branch and ring symbols, argument
+The grammar is the chain layer of the later library grammar. The chain grammar and its
+transition relation are defined in `Domains.Chemistry.SelfiesChainGrammar`, where
+`selfies_chain_grammar_wanted` is proved. Branch and ring symbols, argument
 consumption, recursion, restoration of a parent site, and deferred ring-budget updates
 are outside its alphabet and transition relation. Budgets have the meaning used by
 `MolecularGraph.IsAdmissible`; no assertion about chemical stability or SMILES syntactic
 validity is made here.
-
-The definitions `BondPart`, `BondPart.order`, `BondPart.spelling`, `BondPart.demote`,
-`organicSubset`, `renderAtom`, `maxBudget`, `Nonterminal`, `continuation`, `selectedRule`,
-`chainGrammar`, `nonterminals`, `QueueStep` and `Stopped` are now defined in
-`Domains.Chemistry.SelfiesChainGrammar`, and the theorem `selfies_chain_grammar_wanted` is
-proved there. This module keeps `erase` and `outputLanguage`.
 -/
 
 @[expose] public section
