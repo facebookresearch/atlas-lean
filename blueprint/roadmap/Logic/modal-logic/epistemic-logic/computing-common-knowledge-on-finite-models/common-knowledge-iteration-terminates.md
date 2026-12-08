@@ -1,13 +1,13 @@
 # The iteration stabilizes within the number of worlds
 
 For an epistemic model with a finite set $W$ of worlds, a finite set $G$ of agents and $S \subseteq W$,
-the stages of the [iteration for the common-knowledge region](common-knowledge-iteration.md) decrease,
+the [common-knowledge stages](common-knowledge-stages.md) decrease,
 $X_0 \supseteq X_1 \supseteq \cdots$, and $X_{k+1} = X_k$ for some $k \le |W|$; from then on the
 stages are constant. Hence the iteration terminates after at most $|W| + 1$ steps.
 
 ## Depends on
 
-- [Iteration for the common-knowledge region](common-knowledge-iteration.md)
+- [Finite stages of the common-knowledge iteration](common-knowledge-stages.md)
 
 ## Expansion
 

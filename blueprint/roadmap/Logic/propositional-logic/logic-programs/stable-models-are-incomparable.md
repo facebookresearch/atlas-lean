@@ -4,12 +4,14 @@ Let $P$ be a [finite ground normal logic program](normal-logic-program.md). If $
 
 **Proof.** If $X \subseteq Y$, every rule deleted in forming the [reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md) $P^X$ is also deleted in forming $P^Y$, so $P^Y \subseteq P^X$. The [least model](../../../ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/least-herbrand-model-of-a-definite-logic-program.md) $X$ of $P^X$ is a model of the smaller program $P^Y$, so $Y$, the least model of $P^Y$, is contained in $X$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normal logic program](normal-logic-program.md)
 - [Stable models of a normal logic program](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Gelfond–Lifschitz reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
 - [Least Herbrand model of a definite logic program](../../../ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/least-herbrand-model-of-a-definite-logic-program.md)
