@@ -25456,7 +25456,7 @@
   "WantedExt/Biology/GeneralizedPropensityScoreSpatialInterferenceWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/GenerationIntervalContractionWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Generation interval contraction"},
   "WantedExt/Biology/GenotypeCovarianceEigenstructureWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
-  "WantedExt/Biology/GlucocorticoidReceptorWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
+  "WantedExt/Biology/GlucocorticoidReceptorWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
   "WantedExt/Biology/GluedReactionNetworksWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/GoldenshlugerLepskiPoissonWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/GoodwinOperonWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Operon dynamics with state-dependent delays"},
