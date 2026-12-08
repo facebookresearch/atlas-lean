@@ -1,3 +1,4 @@
 # SIRS model with Levy jump noise
 
-- [Extinction threshold of the SIRS model with Lévy jumps](extinction-threshold-of-the-sirs-model-with-levy-jumps.md)
+- [Well-posedness of the jump-diffusion SIRS model](well-posedness-of-the-jump-diffusion-sirs-model.md)
+- [Extinction threshold of the jump SIRS model](extinction-threshold-of-the-jump-sirs-model.md)
