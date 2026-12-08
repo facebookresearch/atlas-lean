@@ -279,7 +279,7 @@ def classPreservingAutomorphismsInner : Prop :=
     ∀ α : MulAut G, ∃ h : G, α = MulAut.conj h
 
 /--
-**Groups whose automorphisms all preserve conjugacy classes can have outer automorphisms.** The
+**Negation of innerness of automorphisms when all preserve conjugacy classes, as a statement.** The
 claim of Kourovka Problem 16.62 is false: there is a group $G$ such that every automorphism of $G$
 sends each element $g \in G$ to a conjugate of $g$, but some automorphism of $G$ is not inner,
 that is, not of the form $x \mapsto h x h^{-1}$ for any $h \in G$.

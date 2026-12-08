@@ -6,3 +6,4 @@ General processes indexed by time: filtrations, adapted, progressively measurabl
 - [Interacting particle systems, graphical constructions, and duality](interacting-particle-systems/README.md)
 - [Stochastic heat equation and KPZ universality](stochastic-heat-equation-and-kpz/README.md)
 - [Multiscale SDE averaging, homogenization, and periodic diffusion](multiscale-sde-homogenization/README.md)
+- [Singular SPDEs, mild and variational foundations, and regularity structures](singular-spdes/README.md)
