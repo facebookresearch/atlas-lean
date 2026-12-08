@@ -1379,6 +1379,7 @@
   "CSLibExt/TheoryOfComputation/MultiTapeInfiniteWords": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "CSLibExt/TheoryOfComputation/SetCoverSmallPartitionGadget": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "CSLibExt/TheoryOfComputation/VanBenthemCharacterisation": {"to": "Logic/modal-logic", "title": "Bisimulation"},
+  "Domains/Biology/AncestralSelectionGraph": {"to": "Biology/population-genetics/diffusion-theory", "title": "Selection duality and general one-dimensional diffusions"},
   "Domains/Biology/BDeuPurity": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "Domains/Biology/Biochemistry/BileSaltFraction": {"to": "Biology/biochemistry/molecular-foundations", "title": "Ionization of drugs and bile acids"},
   "Domains/Biology/Biochemistry/ChromatographicRetention": {"to": "Biology/biochemistry/molecular-foundations", "title": "Laboratory techniques"},
