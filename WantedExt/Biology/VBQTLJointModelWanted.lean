@@ -71,13 +71,20 @@ noncomputable def rootLaw (G J N C K : ℕ)
       (Measure.pi fun _ : Fin N × Fin G => gaussianReal 0 1)).prod
       (Measure.pi fun _ : Fin K × Fin J => gaussianReal 0 1))
 
-/-- Conditional loading law, given all the prior blocks. -/
+/-- Conditional law of the loadings given the prior blocks: independent centred Gaussians (via
+`precisionNormal`), the weight of each gene on known factor `c` with the `c`-th known-factor
+precision, and the loading of each gene on hidden factor `k` with the `k`-th hidden-factor
+precision. -/
 noncomputable def loadingLaw (G J N C K : ℕ) (r : Roots G J N C K) :
     Measure (Loadings G C K) :=
   (Measure.pi fun gc : Fin G × Fin C => precisionNormal 0 (r.1.2.1 gc.2)).prod
     (Measure.pi fun gk : Fin G × Fin K => precisionNormal 0 (r.1.2.2 gk.2))
 
-/-- Genetic, known-factor and hidden-factor linear predictors, respectively. -/
+/-- Linear predictors at gene `g` and individual `j`, for genotypes `s` (SNP × individual) and known
+covariates `f` (factor × individual): for `i = 0` the genetic term
+`∑ n, 1[association n g] * effect n g * s (n, j)`, for `i = 1` the known-factor term
+`∑ c, weight g c * f (c, j)`, and for `i = 2` the hidden-factor term `∑ k, loading g k * x k j`,
+where `x` are the hidden-factor values. -/
 noncomputable def predictor (G J N C K : ℕ)
     (s : Fin N × Fin J → ℝ) (f : Fin C × Fin J → ℝ)
     (r : Roots G J N C K) (l : Loadings G C K) (i : Fin 3) (gj : Fin G × Fin J) : ℝ :=
@@ -89,23 +96,31 @@ noncomputable def predictor (G J N C K : ℕ)
   else
     ∑ k : Fin K, l.2 (gj.1, k) * r.2.2 (k, gj.2)
 
-/-- The three conditionally independent Gaussian component arrays. -/
+/-- Conditional law of the three component arrays given genotypes `s`, covariates `f`, the prior
+blocks and the loadings: all entries independent; entry `(g, j)` of component `i` is Gaussian (via
+`precisionNormal`) with mean `predictor G J N C K s f r l i (g, j)` and precision the noise
+precision of gene `g`, the same for the three components. -/
 noncomputable def componentLaw (G J N C K : ℕ)
     (s : Fin N × Fin J → ℝ) (f : Fin C × Fin J → ℝ)
     (r : Roots G J N C K) (l : Loadings G C K) : Measure (Fin 3 → Expression G J) :=
   Measure.pi fun i : Fin 3 => Measure.pi fun gj : Fin G × Fin J =>
     precisionNormal (predictor G J N C K s f r l i gj) (r.1.1 gj.1)
 
-/-- Conditional expression likelihood: the mean is the sum of the three components. -/
+/-- Conditional law of the observed expression given the latent variables: entries independent;
+entry `(g, j)` is Gaussian (via `precisionNormal`) with mean the sum of the three components at
+`(g, j)` and precision the noise precision of gene `g`. -/
 noncomputable def observationLaw (G J N C K : ℕ) (z : Latent G J N C K) :
     Measure (Expression G J) :=
   Measure.pi fun gj : Fin G × Fin J =>
     precisionNormal (∑ i : Fin 3, z.2.2 i gj) (z.1.1.1 gj.1)
 
-/-- A block-factorized variational distribution. The genetic block can retain dependence
-between indicators, so the one-SNP restriction applies to the approximation, independently
-of the Bernoulli generative priors. Finer factorizations are included by taking product
-measures within these blocks. -/
+/-- Variational laws: probability measures `Q` on the latent variables that are products of five
+block laws, on the precisions, the genetics (association indicators and effects jointly), the
+hidden-factor values, the loadings, and the three components, and under which, almost surely, every
+gene has at most one SNP whose association indicator is `true` (the one-SNP restriction). The
+genetic block may keep dependence between indicators, so this restriction constrains the
+approximation only, not the independent Bernoulli priors. Finer factorizations are the special cases
+with product measures inside these blocks. -/
 def VariationalLaw (G J N C K : ℕ) :=
   {Q : ProbabilityMeasure (Latent G J N C K) //
     (∃ (qP : ProbabilityMeasure (Precisions G C K))

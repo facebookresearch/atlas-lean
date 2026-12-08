@@ -1,6 +1,9 @@
 # Variational Law
 
-A block-factorized variational distribution. The genetic block can retain dependence
-between indicators, so the one-SNP restriction applies to the approximation, independently
-of the Bernoulli generative priors. Finer factorizations are included by taking product
-measures within these blocks.
+Variational laws: probability measures `Q` on the latent variables that are products of five
+block laws, on the precisions, the genetics (association indicators and effects jointly), the
+hidden-factor values, the loadings, and the three components, and under which, almost surely, every
+gene has at most one SNP whose association indicator is `true` (the one-SNP restriction). The
+genetic block may keep dependence between indicators, so this restriction constrains the
+approximation only, not the independent Bernoulli priors. Finer factorizations are the special cases
+with product measures inside these blocks.
