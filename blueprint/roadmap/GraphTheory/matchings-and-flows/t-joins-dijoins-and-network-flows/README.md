@@ -34,6 +34,7 @@ Polyhedral and min-max network optimization beyond single-commodity flow: $T$-jo
 - [Normalized Semimetrics](normalized-semimetrics.md)
 - [Semimetric Relaxation](semimetric-relaxation.md)
 - [Flow Cut Gap](flow-cut-gap.md)
+- [Weak duality of multicommodity flow and sparsest cut](multicommodity-flow-sparsest-cut-weak-du.md)
 - [Ford–Fulkerson terminates on integral capacities](ford-fulkerson-integral-termination.md)
 - [Is Augmenting Path](is-augmenting-path.md)
 - [Res Gap](res-gap.md)
