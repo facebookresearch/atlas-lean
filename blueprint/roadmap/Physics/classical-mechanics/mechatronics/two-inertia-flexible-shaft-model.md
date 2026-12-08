@@ -63,13 +63,11 @@ $$
 
 The denominators are the two positive inertias. Interpret the differential balances between input discontinuities, keeping angles and speeds continuous across a jump. The damper reacts to **relative** speed, not either shaft’s absolute speed.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The constitutive law and both balances are specified above.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
