@@ -39,7 +39,8 @@ namespace MathlibExt.Combinatorics.TransitiveSubtournamentLogErdosProblem1216Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1216, https://www.erdosproblems.com/1216 (status
-DISPROVED). UnsolvedMath record UM-30007257 (`EP-1216`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007257 (`EP-1216`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `f(n)` is the largest such number (the source's "let f(n) be such that" with the asked equality
 means the optimal value), as `sSup`; the set is bounded by `n`. The equality is read for every `n ≥
@@ -477,13 +478,18 @@ private theorem hasChain_fifteen (T : Rel) (ht : IsTournament T) :
     ⟨oriented_of_records hu hr, counts_of_tight hu hr 4 _ hsu⟩
 
 /--
-**Erdős Problem 1216 is false.** It is not the case that $f(n) = \lfloor \log_2 n \rfloor + 1$ for
-every $n \ge 1$, where $f(n)$ is the largest $m$ such that every tournament on $n$ vertices
-contains a transitive subtournament on $m$ vertices.
+**Negation of Erdős Problem 1216, as a statement.** It is not the case that
+$f(n) = \lfloor \log_2 n \rfloor + 1$ for every $n \ge 1$, where $f(n)$ is the largest $m$ such that
+every tournament on $n$ vertices contains a transitive subtournament on $m$ vertices.
 
 Reid and Parker proved $f(n) \ge \lfloor \log_2 n + 4 - \log_2 7 \rfloor$ for all $n \ge 14$; at
 $n = 14$ this gives $f(14) \ge 5 > 4 = \lfloor \log_2 14 \rfloor + 1$, while Stearns' bound
 $f(n) \ge \lfloor \log_2 n \rfloor + 1$ holds for every $n \ge 1$.
+
+As of 7 December 2026, the Lean statement `transitiveSubtournamentNumberEqLogTwo_refuted` is proved
+in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source: T. F. Bloom, Erdős Problems, Problem
 #1216, https://www.erdosproblems.com/1216 (status DISPROVED); resolution: K. B. Reid and E. T.

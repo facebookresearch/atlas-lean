@@ -1,0 +1,214 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.MachineLearning.Regression.LeastSquares
+public import Domains.Biology.StatisticalGenetics.LDScore
+public import Mathlib.Analysis.SpecialFunctions.Artanh
+
+/-! # Sparse canonical correlation cross-tissue features -/
+
+@[expose] public section
+
+namespace WantedExt.Biology.SparseCanonicalCorrelationWanted
+
+open Matrix Finset
+open Cslib.MachineLearning.LeastSquares
+
+/-- Squared Euclidean length, independent of the sup norm on function spaces. -/
+noncomputable def squareLength {p : ℕ} (w : Fin p → ℝ) : ℝ :=
+  ∑ i, w i ^ 2
+
+/-- A weight vector `w` is feasible for the bound `c` when its squared Euclidean length is at most
+`1` and its `ℓ₁` norm `∑ i, |w i|` is at most `c` (the diagonal CCA constraint). -/
+def Feasible {p : ℕ} (c : ℝ) (w : Fin p → ℝ) : Prop :=
+  squareLength w ≤ 1 ∧ ∑ i, |w i| ≤ c
+
+/-- The CCA cross-product objective `uᵀ C v`, that is `u ⬝ᵥ (C *ᵥ v)`, for a cross-product matrix
+`C` and weight vectors `u` and `v`. -/
+noncomputable def objective {p₁ p₂ : ℕ} (C : Matrix (Fin p₁) (Fin p₂) ℝ)
+    (u : Fin p₁ → ℝ) (v : Fin p₂ → ℝ) : ℝ :=
+  u ⬝ᵥ (C *ᵥ v)
+
+/-- For `t ≥ 0`, the soft threshold `softThreshold t z` minimizes `(z - s) ^ 2 + 2 * t * |s|` over
+all real `s`, and it is `0` when `|z| ≤ t`. -/
+theorem softThreshold_certificate (t z : ℝ) (ht : 0 ≤ t) :
+    (∀ s : ℝ, (z - softThreshold t z) ^ 2 + 2 * t * |softThreshold t z| ≤
+      (z - s) ^ 2 + 2 * t * |s|) ∧ (|z| ≤ t → softThreshold t z = 0) := by
+  refine ⟨fun s => softThreshold_le ht z s, ?_⟩
+  intro hz
+  have h := abs_le.mp hz
+  simp only [softThreshold, not_lt.mpr h.2, not_lt.mpr h.1, ite_false]
+
+/-- An exact coordinate maximum with a soft threshold KKT certificate. Strictly subthreshold
+coordinates vanish, including when the Euclidean multiplier is zero and ties remain. -/
+def IsSparseUpdate {p : ℕ} (z : Fin p → ℝ) (c : ℝ) (w : Fin p → ℝ) : Prop :=
+  Feasible c w ∧ (∀ w', Feasible c w' → w' ⬝ᵥ z ≤ w ⬝ᵥ z) ∧
+    ∃ t μ : ℝ, 0 ≤ t ∧ 0 ≤ μ ∧
+      (∀ i, softThreshold t (z i) = μ * w i) ∧
+      t * ((∑ i, |w i|) - c) = 0 ∧ μ * (squareLength w - 1) = 0 ∧
+      ∀ i, |z i| < t → w i = 0
+
+/-- Alternating maximization until convergence to weights optimal in both coordinates.
+The limit is a coordinatewise fixed point, with no assertion of global joint optimality. -/
+structure AlternatingRun {p₁ p₂ : ℕ} (C : Matrix (Fin p₁) (Fin p₂) ℝ)
+    (c : ℝ × ℝ) where
+  u : ℕ → Fin p₁ → ℝ
+  v : ℕ → Fin p₂ → ℝ
+  initial_unit : squareLength (v 0) = 1
+  genotype_update : ∀ s : ℕ, IsSparseUpdate (C *ᵥ v s) c.1 (u (s + 1))
+  tissue_update : ∀ s : ℕ, IsSparseUpdate (Cᵀ *ᵥ u (s + 1)) c.2 (v (s + 1))
+  weights : (Fin p₁ → ℝ) × (Fin p₂ → ℝ)
+  genotype_limit : Filter.Tendsto u Filter.atTop (nhds weights.1)
+  tissue_limit : Filter.Tendsto v Filter.atTop (nhds weights.2)
+  genotype_optimal : IsSparseUpdate (C *ᵥ weights.2) c.1 weights.1
+  tissue_optimal : IsSparseUpdate (Cᵀ *ᵥ weights.1) c.2 weights.2
+
+/-- The converged weights maximize the CCA objective in each coordinate separately. -/
+theorem AlternatingRun.coordinate_optimal {p₁ p₂ : ℕ}
+    {C : Matrix (Fin p₁) (Fin p₂) ℝ} {c : ℝ × ℝ} (run : AlternatingRun C c) :
+    (∀ u', Feasible c.1 u' →
+      objective C u' run.weights.2 ≤ objective C run.weights.1 run.weights.2) ∧
+    (∀ v', Feasible c.2 v' →
+      objective C run.weights.1 v' ≤ objective C run.weights.1 run.weights.2) := by
+  refine ⟨run.genotype_optimal.2.1, ?_⟩
+  intro v' hv'
+  simpa only [objective, dotProduct_transpose_mulVec] using run.tissue_optimal.2.1 v' hv'
+
+/-- Least squares for a rank one component of the cross product matrix. -/
+noncomputable def componentRSS {p₁ p₂ : ℕ} (C : Matrix (Fin p₁) (Fin p₂) ℝ)
+    (u : Fin p₁ → ℝ) (v : Fin p₂ → ℝ) (d : ℝ) : ℝ :=
+  ∑ j, rss (fun i (_ : Fin 1) => u i) (fun i => C i j) (fun _ => d * v j)
+
+/-- Regress out a fitted rank one component before fitting the next pair. For unit vectors
+the minimizing coefficient is the cross product objective, as in penalized matrix decomposition. -/
+def IsResidual {p₁ p₂ : ℕ} (C C' : Matrix (Fin p₁) (Fin p₂) ℝ)
+    (u : Fin p₁ → ℝ) (v : Fin p₂ → ℝ) : Prop :=
+  ∃ d : ℝ, (∀ d', componentRSS C u v d ≤ componentRSS C u v d') ∧
+    ∀ i j, C' i j = C i j - d * u i * v j
+
+/-- The first three converged alternating fits, with successive residual cross products. -/
+structure ThreePairs {p₁ p₂ : ℕ} (C : Matrix (Fin p₁) (Fin p₂) ℝ)
+    (c : ℝ × ℝ) where
+  cross : Fin 3 → Matrix (Fin p₁) (Fin p₂) ℝ
+  initial_cross : cross 0 = C
+  run : (r : Fin 3) → AlternatingRun (cross r) c
+  residual : ∀ r : Fin 2,
+    IsResidual (cross r.castSucc) (cross r.succ)
+      (run r.castSucc).weights.1 (run r.castSucc).weights.2
+
+/-- Row permutations preserve the pairing of tissues within each individual. -/
+def permuteRows {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (σ : Equiv.Perm (Fin n)) :
+    Matrix (Fin n) (Fin p) ℝ :=
+  fun i j => X (σ i) j
+
+/-- Center a finite sample before computing Pearson correlation. -/
+noncomputable def centered {n : ℕ} (a : Fin n → ℝ) : Fin n → ℝ :=
+  fun i => a i - (∑ j, a j) / n
+
+/-- The Pearson formula; scientific use is restricted by `FisherDefined`. -/
+noncomputable def correlation {n : ℕ} (a b : Fin n → ℝ) : ℝ :=
+  (centered a ⬝ᵥ centered b) /
+    (Real.sqrt (squareLength (centered a)) * Real.sqrt (squareLength (centered b)))
+
+/-- Fisher's transformation requires nonconstant samples and correlation strictly inside
+`(-1, 1)`. Grid points violating these conditions are excluded from selection. -/
+def FisherDefined {n : ℕ} (a b : Fin n → ℝ) : Prop :=
+  0 < squareLength (centered a) ∧ 0 < squareLength (centered b) ∧
+    -1 < correlation a b ∧ correlation a b < 1
+
+/-- Original and permuted fits over a list of penalty pairs, in its given order. -/
+structure TuningRuns {n p₁ p₂ m k : ℕ} (G : Matrix (Fin n) (Fin p₁) ℝ)
+    (X : Matrix (Fin n) (Fin p₂) ℝ) (grid : Fin m → ℝ × ℝ)
+    (permutations : Fin k → Equiv.Perm (Fin n)) where
+  original : (q : Fin m) → ThreePairs (Gᵀ * X) (grid q)
+  permuted : (q : Fin m) → (r : Fin k) →
+    AlternatingRun (Gᵀ * permuteRows X (permutations r)) (grid q)
+
+/-- Every correlation used to evaluate one grid point has a defined Fisher transformation. -/
+def TuningRuns.Valid {n p₁ p₂ m k : ℕ} {G : Matrix (Fin n) (Fin p₁) ℝ}
+    {X : Matrix (Fin n) (Fin p₂) ℝ} {grid : Fin m → ℝ × ℝ}
+    {permutations : Fin k → Equiv.Perm (Fin n)}
+    (fits : TuningRuns G X grid permutations) (q : Fin m) : Prop :=
+  FisherDefined (G *ᵥ ((fits.original q).run 0).weights.1)
+      (X *ᵥ ((fits.original q).run 0).weights.2) ∧
+    ∀ r, FisherDefined (G *ᵥ (fits.permuted q r).weights.1)
+      (permuteRows X (permutations r) *ᵥ (fits.permuted q r).weights.2)
+
+/-- Absolute difference between the original Fisher correlation and its permutation mean;
+used only on valid grid points with a positive permutation count. -/
+noncomputable def TuningRuns.score {n p₁ p₂ m k : ℕ}
+    {G : Matrix (Fin n) (Fin p₁) ℝ} {X : Matrix (Fin n) (Fin p₂) ℝ}
+    {grid : Fin m → ℝ × ℝ} {permutations : Fin k → Equiv.Perm (Fin n)}
+    (fits : TuningRuns G X grid permutations) (q : Fin m) : ℝ :=
+  |Real.artanh (correlation (G *ᵥ ((fits.original q).run 0).weights.1)
+      (X *ᵥ ((fits.original q).run 0).weights.2)) -
+    (∑ r, Real.artanh (correlation (G *ᵥ (fits.permuted q r).weights.1)
+      (permuteRows X (permutations r) *ᵥ (fits.permuted q r).weights.2))) / k|
+
+/-- Select the first score maximizer among valid grid points. There is no selection exactly
+when no grid point is valid. -/
+structure Workflow {n p₁ p₂ m k : ℕ} (G : Matrix (Fin n) (Fin p₁) ℝ)
+    (X : Matrix (Fin n) (Fin p₂) ℝ) (grid : Fin m → ℝ × ℝ)
+    (permutations : Fin k → Equiv.Perm (Fin n)) where
+  fits : TuningRuns G X grid permutations
+  selected : Option (Fin m)
+  selection_spec : match selected with
+    | none => ∀ q, ¬ fits.Valid q
+    | some q => fits.Valid q ∧ (∀ j, fits.Valid j → fits.score j ≤ fits.score q) ∧
+        ∀ j, fits.Valid j → fits.score j = fits.score q → q ≤ j
+
+/-- The three expression features `X *ᵥ ω₂⁽ʳ⁾`, `r = 1, 2, 3`, of the selected grid point's fits, in
+canonical-pair order; `none` when no grid point is valid. -/
+noncomputable def Workflow.features {n p₁ p₂ m k : ℕ}
+    {G : Matrix (Fin n) (Fin p₁) ℝ} {X : Matrix (Fin n) (Fin p₂) ℝ}
+    {grid : Fin m → ℝ × ℝ} {permutations : Fin k → Equiv.Perm (Fin n)}
+    (result : Workflow G X grid permutations) : Option (Fin 3 → Fin n → ℝ) :=
+  result.selected.map fun q r => X *ᵥ ((result.fits.original q).run r).weights.2
+
+/-- **Sparse canonical correlation cross-tissue features.** Construct the diagonal penalized
+CCA workflow for standardized cis-genotypes and expression, with cross product `Gᵀ * X` and
+objective `uᵀ (Gᵀ * X) v`. Replace classical Gram normalization by Euclidean squared lengths
+at most one and impose the two `ℓ₁` bounds. Each coordinate update maximizes this objective
+with the other weight fixed, has a soft threshold certificate, and has zero strictly
+subthreshold coordinates. Small penalties promote sparsity, without a universal support-size
+claim or a claim about every tied maximizer.
+
+Start every fit with unit Euclidean tissue weights and alternate until convergence. Each
+returned pair is the limit of the alternating updates and is optimal in both coordinates;
+coordinatewise optimality does not assert global joint maximality. Fit three pairs by
+successive rank one least-squares residualization. Evaluate the first pair on the original
+data and each of `k` row permutations over the given ordered grid. Select the first valid
+maximizer of the absolute difference between the original Fisher-transformed correlation and
+its permutation mean. An invalid grid point does not discard valid alternatives; there is
+no selection exactly when no grid point is valid.
+
+The returned `Workflow.features` is precisely the three vectors `Xω₂⁽¹⁾, Xω₂⁽²⁾, Xω₂⁽³⁾`,
+linear combinations across tissues, with no positivity or sum-to-one requirement. Sample
+size at least two, positive dimensions, a nonempty grid, positive permutation count, and
+nonnegative penalties are explicit. Fisher scores require positive centered sums of squares
+and correlations in `(-1, 1)`; nonnegative penalties alone do not ensure these conditions.
+The first-entry tie rule is a deterministic convention. This wanted construction records
+converged fits; it supplies no proof that arbitrary initializations converge.
+
+Sources: H. Feng et al., PLoS Genetics 17 (2021), e1008973, Methods “sCCA” and “sCCA-TWAS”,
+https://doi.org/10.1371/journal.pgen.1008973; D. M. Witten, R. Tibshirani and T. Hastie,
+Biostatistics 10 (2009), 515–534, https://doi.org/10.1093/biostatistics/kxp008. -/
+public def_wanted sparseCanonicalCorrelationFeatures (n p₁ p₂ m k : ℕ)
+    (G : Matrix (Fin n) (Fin p₁) ℝ) (X : Matrix (Fin n) (Fin p₂) ℝ)
+    (hG : MathlibExt.Biology.StatisticalGenetics.LDScore.IsStandardized G)
+    (hX : MathlibExt.Biology.StatisticalGenetics.LDScore.IsStandardized X)
+    (hn : 2 ≤ n) (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) (hm : 0 < m) (hk : 0 < k)
+    (grid : Fin m → ℝ × ℝ)
+    (hgrid : ∀ q, 0 ≤ (grid q).1 ∧ 0 ≤ (grid q).2)
+    (permutations : Fin k → Equiv.Perm (Fin n)) :
+    Workflow G X grid permutations
+
+end WantedExt.Biology.SparseCanonicalCorrelationWanted

@@ -27,7 +27,8 @@ namespace MathlibExt.Probability.AntiferromagneticIsingGlauberMixingAIMProbabili
 
 /-!
 Source: AimPL: Markov chain mixing times, Problem 1.3, http://aimpl.org/markovmixing/1/.
-UnsolvedMath record UM-20002590 (`AIM-PROBABILITY-0032`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-20002590 (`AIM-PROBABILITY-0032`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The model is the zero-field Ising model with coupling `J = -1` at inverse temperature `β > 0`: `μ(σ)
 ∝ exp(-β ∑_{uv ∈ E} σ_u σ_v)` on spins `±1`, and the chain is the Glauber (heat-bath) dynamics, as
