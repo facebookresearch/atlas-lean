@@ -22,11 +22,9 @@ $$
 
 As a sum of independent normal variables, $\hat L$ is normal with mean $Lf + \mathrm{bias}_f(\hat L)$ and variance $\mathrm{sd}(\hat L)^2 = \sum_i w(x_i)^2 \sigma^2(x_i)$, which does not depend on $f$.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None: this page defines objects; the remark on $Lf$ is verified on the page.
 
