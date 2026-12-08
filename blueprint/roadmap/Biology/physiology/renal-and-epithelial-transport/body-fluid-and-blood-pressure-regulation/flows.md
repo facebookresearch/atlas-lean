@@ -1,3 +1,4 @@
-# Flows
+# Concentrations, controls and flows of the potassium model
 
-Concentrations, controls, and each intermediate internal and renal flow.
+One real value for each
+concentration, control signal and internal or renal flow named by the fields.

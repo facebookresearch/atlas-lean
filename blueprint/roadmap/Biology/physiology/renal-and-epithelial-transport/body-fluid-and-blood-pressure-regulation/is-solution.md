@@ -1,5 +1,6 @@
-# Is Solution
+# Solution of the potassium model
 
-A continuous, piecewise classical trajectory in the stated domain. The ODE is
-required at positive times where both inputs are continuous, allowing input jumps.
-This predicate does not assert existence or invariance of the domain.
+A trajectory `x` with `mInt / vInt ≥ 0` and
+`nAl ≥ 0` at every `t ≥ 0`, each component continuous on `[0, ∞)`, and, at every `t > 0` where
+both `intake` and `insulin` are continuous, each component differentiable at `t` with
+derivative the corresponding component of `rhs p intake insulin v t (x t)`.
