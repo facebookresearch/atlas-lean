@@ -1,4 +1,4 @@
 # Mix Tail
 
-Mixture tail `R(t) = Σᵢ aᵢ exp(-μᵢ t)` with `μᵢ = 1/λᵢ`: the survival function
-`Pr(T₂ ≥ t)` of the pairwise coalescence time at a random genomic position.
+Mixture tail `R(t) = Σᵢ aᵢ exp(-μᵢ t)` with `μᵢ = 1/λᵢ` (taking `1/0 = 0`), for any real
+weights `aᵢ`, sizes `λᵢ` and time `t`.
