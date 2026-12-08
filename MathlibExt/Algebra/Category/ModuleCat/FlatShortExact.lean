@@ -43,7 +43,7 @@ theorem moduleCat_flat_first (h : S.ShortExact)
   let e : S.X₁ ≃ₗ[R] LinearMap.ker S.g.hom :=
     (LinearEquiv.ofInjective S.f.hom h.moduleCat_injective_f).trans
       (LinearEquiv.ofEq _ _ h.exact.moduleCat_range_eq_ker)
-  exact Module.Flat.of_linearEquiv e.symm
+  exact Module.Flat.of_linearEquiv e
 
 /-- A flat quotient makes the source short exact sequence pure for every coefficient. -/
 theorem moduleCat_map_tensor (h : S.ShortExact) [Module.Flat R S.X₃]
