@@ -14,7 +14,9 @@ None.
 
 ## Remarks
 
-An automaton with an equicontinuous point is never sensitive, so the three classes are disjoint and cover all automata; in dimension one Kůrka showed that every automaton is either sensitive or has equicontinuous points, so the third class is empty there.
+The source's version.
+
+Sablik and Theyssier, Section 1 (Introduction): "P. Kůrka has shown in [2] that 1D cellular automata are partitioned into two classes: $\mathcal{E}_{qu}$, the set of cellular automata with equicontinuous points, $\mathcal{S}_{ens}$, the set of sensitive cellular automata." (list set inline)
 
 ## Sources
 

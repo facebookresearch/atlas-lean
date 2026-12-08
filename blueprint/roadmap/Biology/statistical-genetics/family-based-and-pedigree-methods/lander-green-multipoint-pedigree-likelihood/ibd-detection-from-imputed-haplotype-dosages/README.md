@@ -2,6 +2,21 @@
 
 A hidden Markov model for identity-by-descent segments between two diploid genomes whose genotypes are imputed and phased from low-coverage (for example ancient) DNA. The observed data are haploid dosages, phase errors are absorbed by switch transitions between IBD states, and segments are called from posterior decoding (ancIBD).
 
+- [Five-state IBD rate generator](generator.md)
+- [Five-state IBD transition matrix](transition-2.md)
+- [Initial Weights](initial-weights.md)
+- [Step Weights](step-weights.md)
+- [Evidence](evidence.md)
+- [Posterior](posterior.md)
+- [Segment](segment.md)
+- [Genetic Length](genetic-length.md)
+- [Calling Parameters](calling-parameters.md)
+- [Maximal Run](maximal-run.md)
+- [Long Runs](long-runs.md)
+- [Merge Next](merge-next.md)
+- [Merged Runs](merged-runs.md)
+- [Marker Density](marker-density.md)
+- [Called Segments](called-segments.md)
 - [Five-state IBD hidden Markov model with phase switching](five-state-ibd-hidden-markov-model.md)
 - [Genotype](genotype.md)
 - [Dosages](dosages.md)
