@@ -19,5 +19,5 @@ Construct the homotopy-coherent spectral colimit of the topological classifying-
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Math. 221 (2018), 203–409 — [published article](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Definition I.1.2 and §I.4.
+- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Math. 221 (2018), 203–409 — [published article](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Definition I.1.5(i), p. 215.
 - Dustin Clausen, Akhil Mathew and Matthew Morrow, *K-theory and topological cyclic homology of henselian pairs*, J. Amer. Math. Soc. 34 (2021), 411–473 — [published article](https://doi.org/10.1090/jams/961), §2.1 and Lemma 2.11.

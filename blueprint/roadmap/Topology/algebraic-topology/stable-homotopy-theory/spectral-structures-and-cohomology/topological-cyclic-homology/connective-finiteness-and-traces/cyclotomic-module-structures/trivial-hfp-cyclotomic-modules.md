@@ -8,7 +8,7 @@ Specify the module action in the published cyclotomic symmetric-monoidal categor
 
 ## Depends on
 
-- [The native HR model and the Eilenberg–MacLane coefficient spectrum](../../../spectral-algebra/eilenberg-maclane-coefficient-models/native-hr-coefficient-spectrum-comparison.md)
+- [Eilenberg–MacLane commutative ring spectra](../../../spectral-algebra/eilenberg-maclane-coefficient-models/eilenberg-maclane-commutative-ring-spectrum.md)
 - [cyclotomic spectrum](../../cyclotomic-spectra-and-tc-maps/cyclotomic-spectrum.md)
 - [The trivial cyclotomic spectrum functor](trivial-cyclotomic-spectrum-functor.md)
 - [The symmetric-monoidal cyclotomic category](symmetric-monoidal-cyclotomic-category.md)
@@ -17,7 +17,7 @@ Specify the module action in the published cyclotomic symmetric-monoidal categor
 
 ## Expansion
 
-Construct the coherent module category over the trivial cyclotomic coefficient algebra. Compare its coefficient and action with the symmetric-spectrum Eilenberg–MacLane construction.
+Construct the coherent module category over the trivial cyclotomic coefficient algebra.
 
 ## Sources
 

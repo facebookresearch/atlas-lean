@@ -1,15 +1,16 @@
 # The native HR model and the Eilenberg–MacLane coefficient spectrum
 
-For every commutative ring R:Type, the native symmetric spectrum MathlibExt.SpectraSource.SymmetricSpectrum.eilenbergMacLane R represents the usual Eilenberg–MacLane coefficient spectrum HR in the category of spectra. The comparison is natural in R and identifies its reduced-free simplicial sphere levels, coordinate permutations and suspension structure maps with the standard HR model. No noetherian or nontriviality hypothesis is imposed.
-
-## Proof sketch
-
-Compare the reduced-free simplicial modules with the free modules on the non-basepoint sphere simplices and verify the suspension coordinates and permutation actions. Compare the resulting symmetric spectra under stable localization, including naturality in the coefficient ring.
+For a commutative ring $R$, the native symmetric spectrum is the sphere
+module obtained from the reduced-free symmetric sequence on the simplicial
+spheres by restriction along the sphere unit. The comparison problem is to
+identify its derived image as a commutative ring spectrum with $HR$,
+compatibly with maps of coefficient rings.
 
 ## Depends on
 
 - [MathlibExt.SpectraSource.SymmetricSpectrum.eilenbergMacLane](eilenberg-maclane-symmetric-spectrum.md)
 - [MathlibExt.SpectraSource.SymmetricSequence.eilenbergMacLane](eilenberg-maclane-symmetric-sequence.md)
+- [Eilenberg–MacLane commutative ring spectra](eilenberg-maclane-commutative-ring-spectrum.md)
 
 ## Proof depends on
 
@@ -18,8 +19,13 @@ Compare the reduced-free simplicial modules with the free modules on the non-bas
 
 ## Expansion
 
-Identify the simplicial carriers, permutations, and structure maps and show that the resulting comparison induces the stated natural equivalence after stable localization. Compare the coherent coefficient and module actions separately.
+Construct the maps on the native strict commutative symmetric ring spectra
+induced by coefficient homomorphisms and compare the strict ring structures
+under stable localization. On the resulting commutative algebras in
+$\mathrm{Sp}$, identify $\pi_0$ with $R$ as a ring, naturally in $R$, and
+show that the other homotopy groups vanish. This is the missing input for
+the comparison with the discrete commutative ring spectrum $HR$.
 
 ## Sources
 
-- Hovey–Shipley–Smith, [Symmetric spectra](https://doi.org/10.1090/S0894-0347-99-00320-3), JAMS13(2000)149–208, Example 1.2.5 and §§2.2–3.
+- M. Hovey, B. Shipley and J. Smith, [“Symmetric spectra”](https://doi.org/10.1090/S0894-0347-99-00320-3), *Journal of the American Mathematical Society* **13** (2000), 149–208, Example 1.2.5 and §2.2 for the classical reduced-free symmetric-spectrum model.

@@ -11,7 +11,7 @@ Build the actual finite-connective simplicial resolution used in the published a
 - [spectra](../../../../spectra.md)
 - [connective spectrum t structure](../../../../stable-structure/homotopy-groups-and-t-structures/connective-spectrum-t-structure.md)
 - [finite spectra](../../../../finite-spectra.md)
-- [native hr coefficient spectrum comparison](../../../spectral-algebra/eilenberg-maclane-coefficient-models/native-hr-coefficient-spectrum-comparison.md)
+- [Eilenberg–MacLane commutative ring spectra](../../../spectral-algebra/eilenberg-maclane-coefficient-models/eilenberg-maclane-commutative-ring-spectrum.md)
 
 ## Proof depends on
 

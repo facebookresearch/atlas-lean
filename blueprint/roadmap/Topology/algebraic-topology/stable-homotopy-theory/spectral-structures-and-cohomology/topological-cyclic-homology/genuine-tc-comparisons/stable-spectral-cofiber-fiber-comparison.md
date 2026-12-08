@@ -17,5 +17,5 @@ Identify the natural rotation comparison in the stable ∞-category of spectra, 
 
 ## Sources
 
-- Jacob Lurie, *Higher Algebra*, September 2017 — [text](https://www.math.ias.edu/~lurie/papers/HA.pdf), Lemma 1.1.3.3 and its proof, and Proposition 1.1.3.4.
+- Jacob Lurie, *Higher Algebra*, September 2017 — [text](https://www.math.ias.edu/~lurie/papers/HA.pdf), Theorem 1.1.2.14, as used for the canonical fiber–cofiber equivalence in the proof of Lemma 1.1.3.3, p. 31; Proposition 1.1.3.4 for bicartesian squares.
 - Douglas C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Princeton University Press, 1992 — [book](https://doi.org/10.1515/9781400882489), Definition A.5.14.

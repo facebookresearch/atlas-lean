@@ -1,19 +1,26 @@
-# Circle Borel geometric fixed points recover relative finite Tate
+# The circle Borel-geometric comparison with relative Tate
 
-For a prime $p$, let $q:B\mathbb T\to B(\mathbb T/C_p)$ be the quotient map and let $Y$ be any spectrum with continuous circle action. With $U_G$ the underlying Borel functor and $\beta_{\mathbb T}$ its right adjoint for the finite-family circle category, there is a natural equivalence
-$$
-U_{\mathbb T/C_p}\Phi^{C_p}\beta_{\mathbb T}Y\simeq
-\operatorname{cofib}\big(q_!Y\xrightarrow{\mathrm{Nm}_q}q_*Y\big)
-=Y^{tC_p}
-\quad\text{in }\operatorname{Fun}(B(\mathbb T/C_p),\mathrm{Sp}).
-$$
-In particular, the map $U_{\mathbb T/C_p}\Phi^{C_p}X\to(U_{\mathbb T}X)^{tC_p}$ is obtained by applying $U_{\mathbb T/C_p}\Phi^{C_p}$ to the unit $X\to\beta_{\mathbb T}U_{\mathbb T}X$. The $\mathbb T/C_p$-action on the right is the one from the quotient map $q$.
+Let $p$ be prime, $Q=\mathbb T/C_p$, and $q:B\mathbb T\to BQ$ the
+quotient. In the finite-family genuine circle category, applying
+$U_Q\Phi^{C_p}$ to the Borel unit gives a natural map
+$U_Q\Phi^{C_p}X\to U_Q\Phi^{C_p}\beta_{\mathbb T}U_{\mathbb T}X$.
+The proof of Lemma II.6.6 uses the identification of its target with
+$(U_{\mathbb T}X)^{tC_p}$ for bounded-below Borel input, with the circle
+action interpreted via the $p$th-power isomorphism $Q\cong\mathbb T$.
+The unrestricted quotient-equivariant norm comparison is the expansion
+target below.
 
 ## Proof sketch
 
-Use the two strata $1<C_p$ of the genuine circle category. The family $\{1,C_p\}$ is downward closed. Restriction to it carries the Borel right adjoint at the trivial stratum to the Borel right adjoint for this family, and leaves the $C_p$-stratum unchanged. The $C_p$-stratum is $\operatorname{Fun}(B(\mathbb T/C_p),\mathrm{Sp})$ and its gluing from the trivial stratum is $U_{\mathbb T/C_p}\Phi^{C_p}\beta_{\mathbb T}$.
-
-In the two-stratum recollement, the cofiber of the free-to-Borel map lies in the kernel of restriction to the trivial family. On this kernel, geometric and categorical $C_p$-fixed points agree. Evaluating the cofiber at $C_p$ therefore computes the gluing. The first of these extensions has $C_p$-fixed points $q_!Y$ and the second $q_*Y$, with transport over $B(\mathbb T/C_p)$. The free-to-Borel map identifies with the relative norm in the recollement calculation. There is only one proper subgroup of $C_p$, so the free term uses the ordinary finite-fiber norm, with the Kan extensions and the norm formed over the quotient rather than after forgetting it. This describes the map of extensions over the quotient, so the cofiber retains the original residual action. The unit of the recollement gives the transformation in the statement.
+For genuine compact Lie spectra the proper Tate gluing from the
+trivial stratum to the $C_p$-stratum is the composite of the Borel right
+adjoint, geometric $C_p$-fixed points, and the underlying Borel functor
+for $Q$ (Observation 5.2.1 and Definition 5.2.3). In a recollement
+$L\dashv U\dashv R$, Definition 5.9 of Antieau–Nikolaus constructs the Tate
+object as $\operatorname{cofib}(LY\to RY)$ in $\ker U$. Comparing these
+constructions in the finite-family circle model requires identifying the
+two extensions and their comparison map over $BQ$; the finite cyclic
+recollement by itself does not supply this identification.
 
 ## Depends on
 
@@ -26,14 +33,33 @@ In the two-stratum recollement, the cofiber of the free-to-Borel map lies in the
 
 ## Proof depends on
 
+- [Tate objects in a stable recollement](recollement-tate-object.md)
 - [The genuine norm has the homotopy norm as its Borel composite](../genuine-tc-comparisons/genuine-norm-borel-compatibility.md)
 
 ## Expansion
 
-Identify the finite-family Borel and geometric constructions in the orthogonal universe with the two-stratum adjoints, including the comparison of the free-to-Borel map with $\mathrm{Nm}_q$ before forgetting the quotient action.
+Identify the finite-family Borel and geometric functors in
+the selected orthogonal circle universe with the corresponding
+trivial-to-$C_p$ gluing. Justify any restriction used to pass to the two
+strata, including its compatibility with the free and Borel adjoints.
+Identify their $C_p$-fixed-point values with $q_!Y$ and $q_*Y$ and identify
+the free-to-Borel map with $\mathrm{Nm}_q$ as a natural transformation over
+$BQ$, before forgetting the quotient action. In particular, the target
+for arbitrary $Y$ is
+
+$$
+U_Q\Phi^{C_p}\beta_{\mathbb T}Y\simeq
+\operatorname{cofib}\bigl(q_!Y\xrightarrow{\mathrm{Nm}_q}q_*Y\bigr)
+\quad\text{in }\operatorname{Fun}(BQ,\mathrm{Sp}).
+$$
+
+Identify the comparison for $X$ through the Borel unit with this
+quotient-equivariant equivalence. A calculation only in the Prüfer or
+finite cyclic family, or after forgetting the $Q$-action, does not give
+the required comparison.
 
 ## Sources
 
-- David Ayala, Aaron Mazel-Gee and Nick Rozenblyum, *Stratified Noncommutative Geometry*, Mem. Amer. Math. Soc. 297 (2024), no. 1485 — [published monograph](https://doi.org/10.1090/memo/1485), Theorem 5.1.27, Observation 5.2.1 and Definition 5.2.3.
-- Benjamin Antieau and Thomas Nikolaus, *Cartier modules and cyclotomic spectra*, J. Amer. Math. Soc. 34 (2021), 1–78 — [published article](https://doi.org/10.1090/jams/951), Example 5.7, the Tate-object definition in §5.2, and proof of Theorem 5.11, pp. 53–56.
-- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Construction I.1.7, Definition I.1.13, Proposition II.2.13 and Lemma II.6.6.
+- David Ayala, Aaron Mazel-Gee and Nick Rozenblyum, *Stratified Noncommutative Geometry*, Mem. Amer. Math. Soc. 297 (2024), no. 1485 — [published monograph](https://doi.org/10.1090/memo/1485), Theorem 5.1.27, Observation 5.2.1 and Definition 5.2.3 (compact-Lie gluing); Remark 5.2.4 describes the norm quotient under a finite ambient group hypothesis.
+- Benjamin Antieau and Thomas Nikolaus, *Cartier modules and cyclotomic spectra*, J. Amer. Math. Soc. 34 (2021), 1–78, DOI 10.1090/jams/951 — [published article](https://doi.org/10.1090/jams/951), Definition 5.6 (p. 53) and Definition 5.9 (p. 55), and Example 5.7 (p. 53; prime-power finite stages, not the circle model).
+- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Construction I.1.7, Definition I.1.10, Example I.1.12 and Definition I.1.13, pp. 216–218; Definition II.2.15(ii), p. 256; the selected circle universe, p. 258; Lemma II.6.6 and proof, pp. 281–282 (bounded-below Borel-complete input).

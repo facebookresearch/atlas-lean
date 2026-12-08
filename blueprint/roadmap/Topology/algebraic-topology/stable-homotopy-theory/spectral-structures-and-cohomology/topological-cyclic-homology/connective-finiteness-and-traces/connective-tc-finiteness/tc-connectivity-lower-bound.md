@@ -18,6 +18,7 @@ The canonical comparison from integral $\mathrm{TC}(Y)$ to this fiber is an equi
 
 - [Connective cyclotomic spectra](../cyclotomic-module-structures/connective-cyclotomic-subcategory.md)
 - [topological cyclic homology](../../cyclotomic-spectra-and-tc-maps/topological-cyclic-homology.md)
+- [P-complete objects in a stable category](../../../../stable-structure/stable-limits-and-exactness/p-complete-stable-category.md)
 
 ## Proof depends on
 
@@ -27,7 +28,6 @@ The canonical comparison from integral $\mathrm{TC}(Y)$ to this fiber is an equi
 - [Finite homotopy orbits preserve connectivity](../../../../../homotopy-theory/equivariant-homotopy-theory/tate-constructions/cyclic-prime-power-comparisons/finite-homotopy-orbits-preserve-connectivity.md)
 - [p-completeness of bounded-below cyclic Tate spectra](../../../../../homotopy-theory/equivariant-homotopy-theory/tate-constructions/bounded-below-cyclic-tate-p-completeness.md)
 - [The Milnor exact sequence of a tower](../../../../milnor-exact-sequence-of-a-tower.md)
-- [P-complete objects in a stable category](../../../../stable-structure/stable-limits-and-exactness/p-complete-stable-category.md)
 - [The integral TC fiber formula](../../cyclotomic-spectra-and-tc-maps/integral-tc-fiber-formula.md)
 
 ## Sources

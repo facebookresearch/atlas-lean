@@ -1,10 +1,10 @@
 # p-completion commutes with homotopy fixed points
 
-For a prime $p$, a Kan complex $S$, and $X\in\mathrm{Fun}(S,\mathrm{Sp})$, the canonical map $(\lim_S X)^\wedge_p\to\lim_S(X^\wedge_p)$ is an equivalence. In particular, p-completion commutes with homotopy fixed points of a group action.
+For a prime $p$, a group $G$, and a Borel spectrum $X\in\mathrm{Fun}(BG,\mathrm{Sp})$, the canonical map $(X^{hG})^\wedge_p\to(X^\wedge_p)^{hG}$ is an equivalence.
 
 ## Proof sketch
 
-Apply the limit over $S$ to the pointwise completion units. Reducing this map modulo $p$ identifies it with the limit of the pointwise mod-$p$ equivalences by limit commutation for the Moore spectrum. Its target is p-complete because local objects are closed under limits: mapping from every mod-p-acyclic spectrum into that limit is the limit of contractible spaces. Apply the reflector's universal property.
+Take Borel homotopy fixed points of the pointwise completion unit. The stable Moore spectrum $\mathbb S/p$ is finite and hence dualizable, so smashing with it commutes with the limit over $BG$. The resulting map is therefore a mod-$p$ equivalence. The target is $p$-complete because limits of $p$-complete spectra are $p$-complete. The universal property of $p$-completion gives the stated equivalence.
 
 ## Depends on
 
@@ -19,5 +19,3 @@ Apply the limit over $S$ to the pointwise completion units. Reducing this map mo
 ## Sources
 
 - Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), discussion after diagram (1), p. 266.
-- Jacob Lurie, *Higher Algebra*, September 2017 — [text](https://www.math.ias.edu/~lurie/papers/HA.pdf), Propositions 1.1.3.1 and 1.1.4.1.
-- Piotr Pstrągowski, *Synthetic spectra and the cellular motivic category*, Invent. Math. 232 (2023), 553–681 — [published article](https://doi.org/10.1007/s00222-022-01173-2), §7.4 ($p$-complete objects).

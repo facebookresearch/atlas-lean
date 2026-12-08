@@ -4,7 +4,7 @@ For spectra A and cyclotomic spectra X there is a natural equivalence Map_CycSp(
 
 ## Proof sketch
 
-For A^triv, the lax-equalizer mapping compatibility compares phi_X after f with Tate(f) after phi_A. Naturality of the full quotient-equivariant coaugmentation A→A^hCp→A^tCp identifies the second leg with can after the constant-diagram/fixed-point adjunction. Thus the mapping space is Map_Sp(A, the full integral TC homotopy equalizer), since Map_Sp(A,−) preserves that limit. Retain every prime and residual circle action; there is no boundedness hypothesis.
+By the universal property of spectra, the colimit-preserving symmetric monoidal functor of Definition 2.9 tensors the cyclotomic unit $\mathbb 1=S^{\mathrm{triv}}$ by the input spectrum $A$. The right adjoint to tensoring the unit by spectra is the mapping spectrum $\operatorname{MapSpec}_{\mathrm{CycSp}}(\mathbb 1,-)$. This is integral $\mathrm{TC}$, yielding the stated mapping-space adjunction on all cyclotomic spectra.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ Construct the mapping-spectrum adjunction in the presentably monoidal stable cat
 
 ## Sources
 
-- Clausen–Mathew–Morrow, K-theory and topological cyclic homology of henselian pairs — [source](https://doi.org/10.1090/jams/961), Definition 2.9.
+- Dustin Clausen, Akhil Mathew and Matthew Morrow, *K-theory and topological cyclic homology of henselian pairs*, J. Amer. Math. Soc. 34 (2021), 411–473 — [published article](https://doi.org/10.1090/jams/961), Definition 2.9, p. 419, and §2.1 for the description of integral TC by maps from the cyclotomic sphere.

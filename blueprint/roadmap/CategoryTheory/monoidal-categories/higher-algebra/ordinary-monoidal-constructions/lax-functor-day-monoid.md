@@ -26,5 +26,4 @@ variable {C : Type u₁} [Category.{v₁} C] {V : Type u₂} [Category.{v₂} V]
 variable (F : C ⊛⥤ V) [F.functor.LaxMonoidal]
 ```
 
-The Day convolution monoid structure on a lax monoidal functor `F`: its unit and
-multiplication are induced by the unit `ε` and the tensorator `μ` of `F`.
+`DayFunctor.monObj` equips `F` with a `MonObj F` structure for Day convolution. Its unit is `unitDesc` applied to the lax monoidal unit of `F.functor`; its multiplication is `tensorDesc` applied to the tensorator of `F.functor`.

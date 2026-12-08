@@ -13,5 +13,4 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C
   (f : A ⟶ B) [IsMonHom f]
 ```
 
-A commutative monoid `B` under a commutative monoid `A` is a commutative monoid object of
-`A`-modules.
+`isCommMonObjComapRegular` gives `IsCommMonObj (comapRegular f)`: the monoid structure on the restriction of the regular `B`-module along `f` is commutative in `Mod C A`.

@@ -4,7 +4,7 @@ For X∈Sp, X^triv has trivial circle action and, for every prime q, Frobenius X
 
 ## Proof sketch
 
-Construct the circle-equivariant coaugmentation to the relative fixed points and compose with can to Tate for every prime. Its naturality defines the functor. The actual monoidal cyclotomic pullback C30 and the compatible lax refinement of fixed points to Tate give its tensor and unit maps. Colimit preservation follows from underlying constant-diagram preservation and the lax-equalizer colimit creation. No free-Sp evaluation theorem or unrelated exact-endofunctor initiality is used.
+The symmetric monoidal cyclotomic category is presentably symmetric monoidal. The universal property of spectra gives the unique colimit-preserving symmetric monoidal functor from $\mathrm{Sp}$ to it, taking the sphere to the cyclotomic unit. Definition 2.9 identifies its underlying action as trivial and its Frobenius at each prime $q$ as the circle-equivariant coaugmentation to $X^{hC_q}$ followed by the canonical map to $X^{tC_q}$, using the residual circle action.
 
 ## Depends on
 
@@ -24,4 +24,4 @@ Construct the trivial circle action and its coherent Frobenius maps in the spect
 
 ## Sources
 
-- Clausen–Mathew–Morrow, K-theory and topological cyclic homology of henselian pairs — [source](https://doi.org/10.1090/jams/961), Definition 2.9.
+- Dustin Clausen, Akhil Mathew and Matthew Morrow, *K-theory and topological cyclic homology of henselian pairs*, J. Amer. Math. Soc. 34 (2021), 411–473 — [published article](https://doi.org/10.1090/jams/961), Definition 2.9, p. 419 (both the universal characterization and its Frobenius formula).

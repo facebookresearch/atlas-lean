@@ -1,6 +1,6 @@
 # Eilenberg–MacLane symmetric spectrum
 
-For a commutative ring `R : Type`, regard the regular module of the symmetric sequence `HR` as a sphere module by restricting scalars along its unit `S → HR`. This defines the symmetric spectrum with reduced-free simplicial sphere levels and their coordinate permutations.
+For a commutative ring `R : Type`, `SymmetricSpectrum.eilenbergMacLane R` is `Mod.comapRegular (SymmetricSequence.sphereToEilenbergMacLane R)`: the regular module of the Eilenberg–MacLane symmetric sequence restricted along the unit map from the sphere symmetric sequence. The restricted-module instances equip this spectrum with a commutative monoid structure for smash over the sphere.
 
 ## Sources
 

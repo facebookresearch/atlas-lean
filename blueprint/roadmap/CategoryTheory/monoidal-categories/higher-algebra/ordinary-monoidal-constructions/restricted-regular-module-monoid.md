@@ -13,5 +13,4 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [BraidedCategory C]
   (f : A ⟶ B) [IsMonHom f]
 ```
 
-A commutative monoid `B` under a commutative monoid `A` is a monoid object of `A`-modules, with
-multiplication that of `B` on representatives and unit `f : A ⟶ B`.
+`monObjComapRegular` makes `comapRegular f`, the restriction of the regular `B`-module along `f`, a monoid object in `Mod C A`. Its unit has underlying map `f : A ⟶ B`; its multiplication is `comapRegularMul f`, obtained by descending the multiplication of `B` to the balanced tensor product.

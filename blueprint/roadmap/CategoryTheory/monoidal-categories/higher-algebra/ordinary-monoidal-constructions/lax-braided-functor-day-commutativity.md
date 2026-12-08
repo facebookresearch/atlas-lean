@@ -27,5 +27,4 @@ variable {C : Type u₁} [Category.{v₁} C] {V : Type u₂} [Category.{v₂} V]
 variable [SymmetricCategory C] [BraidedCategory V] (F : C ⊛⥤ V) [F.functor.LaxBraided]
 ```
 
-The Day convolution monoid of a lax braided functor out of a symmetric monoidal category is
-commutative.
+`DayFunctor.isCommMonObj` gives `IsCommMonObj F` for the Day convolution monoid on the lax braided functor `F`, with `C` symmetric and `V` braided.
