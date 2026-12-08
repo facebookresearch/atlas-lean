@@ -66,8 +66,8 @@ noncomputable def a (n : ℕ) : ℤ :=
     (fun _ : ¬ ∃ m : PNat, P m =>
       (-1 : ℤ)
     )
-/-- `a 254602 = -1`, and `a n ≠ -1` for every `1 ≤ n < 254602`: `509203 = 2 * 254602 - 1` is the
-least odd `k` such that `k * 2 ^ m - 1` is composite for every `m ≥ 1`, that is, the smallest Riesel
-number. -/
+/-- The conjecture that 509203 = 2 * 254602 - 1 is the smallest Riesel number, the least odd `k`
+such that `k * 2 ^ m - 1` is composite for every `m ≥ 1` (OEIS A108129): `a 254602 = -1`, and
+`a n ≠ -1` for every `1 ≤ n < 254602`. -/
 def smallestRieselIndex : Prop := a 254602 = -1 ∧ (∀ n : ℕ, 1 ≤ n ∧ n < 254602 → a n ≠ -1)
 end OpenConjectures.NumberTheory.OeisA108129
