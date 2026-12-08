@@ -22,7 +22,8 @@ namespace Cslib.MachineLearning
 
 /-- Online convex optimization and projected online gradient descent.
 
-For a feasible set in a real inner product space, a Pythagorean projection into the set,
+For a set `K` in a real inner product space `E`, a map `proj : E → K` satisfying
+`‖proj y - z‖ ≤ ‖y - z‖` for every `y : E` and `z : K`,
 positive step sizes, and a feasible initial point, construct a learner, its round payments,
 and its regret against feasible comparators. At round `t` the learner receives only the
 `t` previously revealed loss/subgradient pairs, so it plays before the current loss is
