@@ -31422,6 +31422,7 @@
   "WantedExt/Logic/SupercriticalTradeoffsWanted": {"to": "Logic/proof-theory", "title": "Resolution Separations and Supercritical Trade-offs", "folder": "resolution-separations-and-supercritical-tradeoffs"},
   "WantedExt/Physics/DecayRecoveryConstantSupplyWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Radioactive change and counting statistics"},
   "WantedExt/Physics/LocalEntropyBalanceWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Linear irreversible transport and Onsager reciprocal relations", "folder": "linear-irreversible-transport-and-onsager"},
+  "WantedExt/Physics/PrincipalEhresmannConnectionsWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Principal-bundle connections and Yang–Mills theory"},
   "WantedExt/Probability/RenewalProcessesWanted": {"to": "Probability/point-processes", "title": "Renewal processes"}
  },
  "mathlib_exclusions": {
