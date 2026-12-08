@@ -18,6 +18,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.LinearAlgebra.Matrix.PowApplyPos
 
 /-!
 # The robust isothermal theorem
@@ -75,7 +76,7 @@ open Finset
 namespace Domains.Biology.Ecology.RobustIsothermalTheorem
 
 open WantedExt.Biology.Ecology.IsothermalTheoremWanted (fitness totalFitness replace
-  IsFixationFunction outgoing)
+  IsFixationFunction)
 open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation moranFixation_self
   moranFixation_zero)
 
@@ -838,7 +839,9 @@ theorem isothermal_theorem (hN : 0 < N) (hW : ∀ i j, 0 ≤ W i j) (hrow : ∀ 
     (hcol : ∀ j, ∑ i, W i j = 1) (hirr : ∀ i j, ∃ k : ℕ, 0 < (W ^ k) i j) {r : ℝ} (hr : 0 < r) :
     (∃ φ, IsFixationFunction r W φ) ∧ ∀ φ, IsFixationFunction r W φ →
       (∀ S, φ S = moranFixation r N #S) ∧ (∑ v, φ {v}) / N = moranFixation r N 1 := by
-  have hout : HasOutEdges W := fun S hS0 hSU => outgoing W hW hirr S hS0 hSU
+  have hout : HasOutEdges W := fun S hS0 hSU =>
+    Matrix.exists_pos_entry_compl_of_forall_exists_pow_pos hW hirr (nonempty_iff_ne_empty.mpr hS0)
+      hSU
   have heq := outWeight_eq_inWeight hrow hcol
   obtain ⟨φ₀, hφ₀⟩ := exists_isEdgeFixationFunction hN hr hW hout
   refine ⟨⟨φ₀, (isEdgeFixationFunction_iff hrow φ₀).mp hφ₀⟩, fun φ hφ => ?_⟩

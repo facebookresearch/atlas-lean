@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Moments.SubGaussian
 import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Probability.Independence.Basic
+import MathlibExt.Probability.HoeffdingBounded
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -29,21 +30,20 @@ finite set `s` of indices and every `t ≥ 0` Hoeffding's inequality bounds each
 * `ProbabilityTheory.measure_pi_le_abs_sum_sub_integral_le`: the two-sided bound
   `2 exp (-2 t² / (|s| (b - a)²))`.
 
-Public helpers: the upper and lower tails `measure_pi_le_sum_sub_integral_le` and
-`measure_pi_le_neg_sum_sub_integral_le`; the law of one coordinate `measure_pi_preimage_eval`; a
-bound on the binomial sums `∑_{0 < k < n} C(n, k) e^{-a k (n - k)}` that a union bound over the
-subsets of an `n`-element set produces (`sum_choose_mul_exp_le`); and the fact that a measure with
-positive mass on `(0, ∞)` charges some interval `[a, a κ]`, `κ > 1` (`exists_pos_measure_Icc`).
+Public helpers: the lower tail `measure_pi_le_neg_sum_sub_integral_le`; the law of one coordinate
+`measure_pi_preimage_eval`; a bound on the binomial sums `∑_{0 < k < n} C(n, k) e^{-a k (n - k)}`
+that a union bound over the subsets of an `n`-element set produces
+(`sum_choose_mul_exp_neg_mul_mul_sub_le`); and the fact that a measure with positive mass on
+`(0, ∞)` charges some interval `[a, a κ]`, `κ > 1`
+(`MeasureTheory.exists_measure_Icc_mul_pos_of_measure_Ioi_pos`).
 
 ## Implementation notes
 
-The tails come from Mathlib's Hoeffding inequality for sums of independent sub-Gaussian variables
-(`HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun`), with Hoeffding's lemma
-(`hasSubgaussianMGF_of_mem_Icc`) and the independence of the coordinates of a product measure
-(`iIndepFun_pi`). `MathlibExt.Probability.HoeffdingBounded` states the inequality for averages of
-independent variables indexed by `Fin n`; here the variables are coordinates of a product measure
-and the sum runs over any finite set of indices, the form in which a union bound over the sets of
-edges of a random graph uses it.
+The tails are those of `MathlibExt.Probability.HoeffdingBounded` for averages of independent
+variables indexed by `Fin n`, applied to the values of `f` at the coordinates in `s`, indexed by
+`Fin #s` through `Finset.equivFin`: these are independent by `iIndepFun_pi`, and their means are
+`E_μ f`. The form here, a sum over any finite set of coordinates of a product measure, is the one
+in which a union bound over the sets of edges of a random graph uses the inequality.
 -/
 
 @[expose] public section
@@ -72,50 +72,59 @@ theorem measure_pi_preimage_eval {A : Set Ω} (hA : MeasurableSet A) (c : ι) :
     (Measure.pi fun _ : ι => μ) {x | x c ∈ A} = μ A :=
   (measurePreserving_eval (μ := fun _ : ι => μ) c).measure_preimage hA.nullMeasurableSet
 
--- The upper tail of Hoeffding's inequality for a bounded function of the coordinates.
-theorem measure_pi_le_sum_sub_integral_le {f : Ω → ℝ} (hf : Measurable f) {a b : ℝ}
-    (hfab : ∀ y, f y ∈ Set.Icc a b) (s : Finset ι) {t : ℝ} (ht : 0 ≤ t) :
-    (Measure.pi fun _ : ι => μ) {x | t ≤ ∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)} ≤
-      ENNReal.ofReal (Real.exp (-2 * t ^ 2 / (#s * (b - a) ^ 2))) := by
-  set P := Measure.pi fun _ : ι => μ
-  set m := ∫ y, f y ∂μ
-  have hindep : iIndepFun (fun c (x : ι → Ω) => f (x c) - m) P :=
-    iIndepFun_pi (X := fun _ y => f y - m) fun _ => (hf.sub_const m).aemeasurable
-  have hsub : ∀ c ∈ s, HasSubgaussianMGF (fun x : ι → Ω => f (x c) - m)
-      ((‖b - a‖₊ / 2) ^ 2) P := by
-    intro c _
-    have h := hasSubgaussianMGF_of_mem_Icc (μ := P) (X := fun x : ι → Ω => f (x c))
-      (hf.comp (measurable_pi_apply c)).aemeasurable (ae_of_all _ fun x => hfab (x c))
-    have hint : ∫ x, f (x c) ∂P = m := integral_comp_eval hf c
-    rw [hint] at h
-    exact h
-  have h := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun hindep hsub ht
-  rw [← ofReal_measureReal]
-  refine ENNReal.ofReal_le_ofReal (h.trans_eq ?_)
-  congr 1
-  rw [sum_const, nsmul_eq_mul]
-  push_cast
-  rw [Real.norm_eq_abs, div_pow, sq_abs]
-  have e : (2 : ℝ) * (#s * ((b - a) ^ 2 / 2 ^ 2)) = #s * (b - a) ^ 2 / 2 := by ring
-  rw [e, div_div_eq_mul_div]
+-- The values of `f` at the coordinates in `s`, indexed by `Fin #s`, are independent.
+private theorem iIndepFun_comp_equivFin {f : Ω → ℝ} (hf : Measurable f) (s : Finset ι) :
+    iIndepFun (fun (k : Fin #s) (x : ι → Ω) => f (x (s.equivFin.symm k)))
+      (Measure.pi fun _ : ι => μ) :=
+  (iIndepFun_pi (μ := fun _ : ι => μ) (X := fun _ y => f y) fun _ => hf.aemeasurable).precomp
+    (g := fun k : Fin #s => (s.equivFin.symm k : ι))
+    (Subtype.val_injective.comp s.equivFin.symm.injective)
+
+-- The centred average of these values is the centred sum over `s` divided by `#s`.
+private theorem avg_sub_eq {f : Ω → ℝ} (hf : Measurable f) (s : Finset ι) (x : ι → Ω) :
+    (1 / #s : ℝ) * ∑ k : Fin #s, f (x (s.equivFin.symm k)) -
+        (1 / #s : ℝ) * ∑ k : Fin #s, ∫ z, f (z (s.equivFin.symm k)) ∂(Measure.pi fun _ : ι => μ) =
+      (∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)) / #s := by
+  simp only [integral_comp_eval hf]
+  have e : ∑ k : Fin #s, f (x (s.equivFin.symm k)) = ∑ c ∈ s, f (x c) := by
+    rw [← Finset.sum_coe_sort s (fun c => f (x c))]
+    exact Equiv.sum_comp s.equivFin.symm (fun c : s => f (x c))
+  rw [e, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, sum_sub_distrib, sum_const,
+    nsmul_eq_mul]
   ring
 
--- The lower tail, from the upper tail of `-f`.
+-- The bound for `#s = 0`.
+private theorem le_two_mul_ofReal_exp {A : Set (ι → Ω)} (c : ℝ) :
+    (Measure.pi fun _ : ι => μ) A ≤ 2 * ENNReal.ofReal (Real.exp (c / 0)) := by
+  rw [div_zero, Real.exp_zero, ENNReal.ofReal_one, mul_one]
+  exact prob_le_one.trans (by norm_num)
+
+-- The lower tail of Hoeffding's inequality for a bounded function of the coordinates, from
+-- `HoeffdingBounded.measureReal_avg_sub_le_neg_le`.
 theorem measure_pi_le_neg_sum_sub_integral_le {f : Ω → ℝ} (hf : Measurable f) {a b : ℝ}
     (hfab : ∀ y, f y ∈ Set.Icc a b) (s : Finset ι) {t : ℝ} (ht : 0 ≤ t) :
     (Measure.pi fun _ : ι => μ) {x | t ≤ -∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)} ≤
       ENNReal.ofReal (Real.exp (-2 * t ^ 2 / (#s * (b - a) ^ 2))) := by
-  have hg : ∀ y, -f y ∈ Set.Icc (-b) (-a) := fun y =>
-    ⟨neg_le_neg (hfab y).2, neg_le_neg (hfab y).1⟩
-  have h := measure_pi_le_sum_sub_integral_le (μ := μ) (f := fun y => -f y) hf.neg hg s ht
-  rw [show (-a - -b) ^ 2 = (b - a) ^ 2 by ring, integral_neg] at h
-  refine le_trans (measure_mono fun x hx => ?_) h
-  simp only [Set.mem_ofPred_eq] at hx ⊢
-  have : ∑ c ∈ s, (-f (x c) - -∫ y, f y ∂μ) = -∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ) := by
-    rw [← sum_neg_distrib]
-    exact sum_congr rfl fun c _ => by ring
-  rw [this]
-  exact hx
+  rcases Nat.eq_zero_or_pos #s with h0 | hpos
+  · rw [h0, Nat.cast_zero, zero_mul, div_zero, Real.exp_zero, ENNReal.ofReal_one]
+    exact prob_le_one
+  have hn : (0 : ℝ) < #s := by exact_mod_cast hpos
+  have h := MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_le_neg_le
+    (iIndepFun_comp_equivFin (μ := μ) hf s)
+    (fun k => (hf.comp (measurable_pi_apply _)).aemeasurable)
+    (fun k => ae_of_all _ fun x => hfab _) (div_nonneg ht hn.le)
+  have hset : {x : ι → Ω | t ≤ -∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)} =
+      {x | (1 / #s : ℝ) * ∑ k : Fin #s, f (x (s.equivFin.symm k)) -
+        (1 / #s : ℝ) * ∑ k : Fin #s,
+          ∫ z, f (z (s.equivFin.symm k)) ∂(Measure.pi fun _ : ι => μ) ≤ -(t / #s)} := by
+    ext x
+    simp only [Set.mem_ofPred_eq, avg_sub_eq hf, div_le_iff₀ hn, neg_mul,
+      div_mul_cancel₀ _ hn.ne']
+    constructor <;> intro h <;> linarith
+  rw [hset, ← ofReal_measureReal]
+  refine ENNReal.ofReal_le_ofReal (h.trans_eq ?_)
+  congr 1
+  field_simp
 
 /-- **Hoeffding's inequality for a bounded function of the coordinates of a product measure.** Let
 `μ` be a probability measure on a measurable space `Ω`, `ι` a finite type, `f : Ω → ℝ` a
@@ -124,32 +133,43 @@ measure `μ^ι` on `ι → Ω`, for every `t ≥ 0`, the set of `x` with
 `|∑_{c ∈ s} (f (x c) - E_μ f)| ≥ t` has measure at most `2 exp (-2 t² / (|s| (b - a)²))`, where a
 quotient with denominator `0` is read as `0`.
 
-Source: derived here, from Hoeffding's inequality for sums of independent bounded random
-variables. -/
+Source: W. Hoeffding, "Probability inequalities for sums of bounded random variables", J. Amer.
+Statist. Assoc. 58 (1963); numbering of the preprint, Institute of Statistics Mimeo Series No. 326,
+University of North Carolina at Chapel Hill (1962) (the version read), Theorem 2, inequality
+(2.10), which is stated there for the upper tail of a sum of independent random variables with
+values in bounded intervals; the form for the coordinates of a product measure and the two-sided
+bound are derived here. -/
 theorem measure_pi_le_abs_sum_sub_integral_le {f : Ω → ℝ} (hf : Measurable f) {a b : ℝ}
     (hfab : ∀ y, f y ∈ Set.Icc a b) (s : Finset ι) {t : ℝ} (ht : 0 ≤ t) :
     (Measure.pi fun _ : ι => μ) {x | t ≤ |∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)|} ≤
       2 * ENNReal.ofReal (Real.exp (-2 * t ^ 2 / (#s * (b - a) ^ 2))) := by
-  have hsub : {x : ι → Ω | t ≤ |∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)|} ⊆
-      {x | t ≤ ∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)} ∪
-        {x | t ≤ -∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)} := fun x hx => by
-    simp only [Set.mem_ofPred_eq, Set.mem_union] at hx ⊢
-    rcases le_abs'.mp hx with h | h
-    · right
-      linarith
-    · left
-      exact h
-  refine (measure_mono hsub).trans ((measure_union_le _ _).trans ?_)
-  rw [two_mul]
-  exact add_le_add (measure_pi_le_sum_sub_integral_le hf hfab s ht)
-    (measure_pi_le_neg_sum_sub_integral_le hf hfab s ht)
+  rcases Nat.eq_zero_or_pos #s with h0 | hpos
+  · rw [h0, Nat.cast_zero, zero_mul]
+    exact le_two_mul_ofReal_exp _
+  have hn : (0 : ℝ) < #s := by exact_mod_cast hpos
+  have h := MathlibExt.Probability.HoeffdingBounded.measureReal_abs_avg_sub_ge_le
+    (iIndepFun_comp_equivFin (μ := μ) hf s)
+    (fun k => (hf.comp (measurable_pi_apply _)).aemeasurable)
+    (fun k => ae_of_all _ fun x => hfab _) (div_nonneg ht hn.le)
+  have hset : {x : ι → Ω | t ≤ |∑ c ∈ s, (f (x c) - ∫ y, f y ∂μ)|} =
+      {x | t / #s ≤ |(1 / #s : ℝ) * ∑ k : Fin #s, f (x (s.equivFin.symm k)) -
+        (1 / #s : ℝ) * ∑ k : Fin #s,
+          ∫ z, f (z (s.equivFin.symm k)) ∂(Measure.pi fun _ : ι => μ)|} := by
+    ext x
+    simp only [Set.mem_ofPred_eq, avg_sub_eq hf, abs_div, abs_of_pos hn,
+      div_le_div_iff_of_pos_right hn]
+  rw [hset, ← ofReal_measureReal]
+  refine (ENNReal.ofReal_le_ofReal h).trans_eq ?_
+  rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat]
+  congr 2
+  field_simp
 
 end Hoeffding
 
 /-! ### Union bounds over subsets -/
 
 -- `∑_{0 < k < n} C(n, k) e^{-a k (n - k)} ≤ 4 ρ` for `a ≥ 0`, where `ρ = n e^{-a n / 2} ≤ 1 / 2`.
-theorem sum_choose_mul_exp_le {a : ℝ} (ha : 0 ≤ a) (n : ℕ)
+theorem sum_choose_mul_exp_neg_mul_mul_sub_le {a : ℝ} (ha : 0 ≤ a) (n : ℕ)
     (hρ : (n : ℝ) * Real.exp (-(a * n / 2)) ≤ 1 / 2) :
     ∑ k ∈ Ioo 0 n, (n.choose k : ℝ) * Real.exp (-(a * k * (n - k))) ≤
       4 * ((n : ℝ) * Real.exp (-(a * n / 2))) := by
@@ -223,11 +243,15 @@ theorem sum_choose_mul_exp_le {a : ℝ} (ha : 0 ≤ a) (n : ℕ)
         rw [mul_div_assoc', div_le_iff₀ h1]
         nlinarith
 
+end ProbabilityTheory
+
 /-! ### Intervals of positive measure -/
 
+namespace MeasureTheory
+
 -- A measure with positive mass on `(0, ∞)` gives positive mass to some `[a, a κ]` with `a > 0`.
-theorem exists_pos_measure_Icc {μ : Measure ℝ} (hμ : 0 < μ (Set.Ioi 0)) {κ : ℝ} (hκ : 1 < κ) :
-    ∃ a > 0, 0 < μ (Set.Icc a (a * κ)) := by
+theorem exists_measure_Icc_mul_pos_of_measure_Ioi_pos {μ : Measure ℝ} (hμ : 0 < μ (Set.Ioi 0))
+    {κ : ℝ} (hκ : 1 < κ) : ∃ a > 0, 0 < μ (Set.Icc a (a * κ)) := by
   by_contra h
   push Not at h
   have hsub : Set.Ioi (0 : ℝ) ⊆ ⋃ k : ℤ, Set.Icc (κ ^ k) (κ ^ k * κ) := by
@@ -241,4 +265,4 @@ theorem exists_pos_measure_Icc {μ : Measure ℝ} (hμ : 0 < μ (Set.Ioi 0)) {κ
       le_antisymm (h _ (zpow_pos (by linarith) k)) zero_le)
   exact hμ.ne' h0
 
-end ProbabilityTheory
+end MeasureTheory
