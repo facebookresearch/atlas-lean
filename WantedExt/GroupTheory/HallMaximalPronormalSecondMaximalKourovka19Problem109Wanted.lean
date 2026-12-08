@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.HallMaximalPronormalSecondMaximalKourovka19Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.109 (V. I.
-Zenkov). UnsolvedMath record UM-00701657 (`KOU-19.109`), dataset ulamai/UnsolvedMath v1.8.0.
+Zenkov). UnsolvedMath record UM-00701657 (`KOU-19.109`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Maximal subgroups are coatoms; Hall means `|M|` coprime to `|G : M|`; a second maximal subgroup is
 `K < M` with `M` maximal and no subgroup strictly between.

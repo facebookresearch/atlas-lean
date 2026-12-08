@@ -45,8 +45,8 @@ This module extends `CSLibExt.Foundations.Nominal.Basic` and
   `Cslib.Nominal.supp x` for the restricted `FinPerm Atom`-action.
 * `Cslib.Nominal.suppOver C x`: the least finite support of `x` over the expansion of equality
   atoms by constants `C`, namely `permSupp x \ C`.
-* `Cslib.Nominal.HasAtMostOrbits G K l`: a `G`-invariant set `K` covered by the `G`-orbits of at
-  most `l` representatives.
+* `Cslib.Nominal.HasAtMostOrbits G K l`: a set `K` covered by the `G`-orbits of at most `l`
+  representatives.
 
 ## Main results
 
@@ -571,8 +571,8 @@ theorem HasAtMostOrbits.subset [MulAction G X] {K₁ K₂ : Set X} {l : ℕ}
     dsimp only at hg₂ ⊢
     rw [mul_smul, ← hg₂, inv_smul_smul]
 
-/-- If `f : X → Y` is equivariant and injective on `K₁` with `f '' K₁ ⊆ K₂`, then `K₁` has at
-most as many orbits as `K₂`. -/
+/-- For a `G`-invariant set `K₁`, if `f : X → Y` is equivariant and injective on `K₁` with
+`f '' K₁ ⊆ K₂`, then `K₁` has at most as many orbits as `K₂`. -/
 theorem HasAtMostOrbits.of_injOn [MulAction G X] [MulAction G Y]
     {K₁ : Set X} {K₂ : Set Y} {l : ℕ} (hK₂ : HasAtMostOrbits G K₂ l)
     {f : X → Y} (hf_eqv : ∀ (g : G) (x : X), f (g • x) = g • f x)
@@ -648,8 +648,8 @@ theorem orbitFinite_iff_exists_hasAtMostOrbits [MulAction G A] [MulAction G X]
       exact ⟨y, hy, ⟨g, hg⟩, rfl⟩
 
 /-- **Lemma 2** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): adding a finite set `T` of constants
-preserves orbit-finiteness over equality atoms, with explicit orbit bound
-`l * (|T| + 1) ^ d`. -/
+preserves orbit-finiteness over equality atoms: if a `C`-invariant set `K` has at most `l` orbits
+of `C`-dimension at most `d`, then `K` has at most `l * (|T| + 1) ^ d` orbits over `C ∪ T`. -/
 theorem hasAtMostOrbits_add_constants {Atom X : Type*} [Infinite Atom] [DecidableEq Atom]
     [MulAction (Equiv.Perm Atom) X] [PermNominalSet Atom X]
     {C : Finset Atom} (T : Finset Atom) {K : Set X} {l d : ℕ}

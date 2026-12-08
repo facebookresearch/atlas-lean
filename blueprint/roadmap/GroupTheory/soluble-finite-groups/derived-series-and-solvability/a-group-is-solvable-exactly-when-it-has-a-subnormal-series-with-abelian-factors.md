@@ -8,7 +8,9 @@ $$
 
 such that each $G_{i+1}$ is normal in $G_i$ and each quotient $G_i / G_{i+1}$ is abelian. For any such series, $G^{(i)} \le G_i$ for every $0 \le i \le n$, so the derived series is a shortest series of this kind.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Solvable group](../solvable-group.md), for solvability through the derived series
 - [Normal subgroup](../../group-basics/normal-subgroup.md), for the subnormality condition
@@ -16,7 +18,7 @@ such that each $G_{i+1}$ is normal in $G_i$ and each quotient $G_i / G_{i+1}$ is
 - [Abelian group](../../group-basics/abelian-group.md), for abelian factors
 - [Derived series](derived-series.md), for $G^{(i)}$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Terms of the derived series are characteristic](terms-of-the-derived-series-are-characteristic.md), so that the derived series is itself such a series
 - [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md), for $G^{(i)} \le G_i$ by induction: $G_i / G_{i+1}$ abelian gives $[G_i, G_i] \le G_{i+1}$

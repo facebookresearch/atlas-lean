@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/AlternatingHyperharmonicTypeIIISquarefree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc944339e633d7e8886cd3b6739380fda912e3f1b50644435c2b69d511d19ee4", "rationale": "Moved from WantedExt/NumberTheory/HyperharmonicPrimeSumsWanted.lean when the wanted statement was proved; same names and statements. Also: Prove the type III alternating hyperharmonic asymptotics `alternatingHyperharmonic_typeIII_isEquivalent` here, from the four proofs this module already holds, and move it from WantedExt/NumberTheory/HyperharmonicPrimeSumsWanted.lean with its original name, statement and docstring. Also: Rewrite the three counting arguments through the public finite-filter characterization. Also: Prove the five type I alternating hyperharmonic asymptotics moved from WantedExt/NumberTheory/HyperharmonicPrimeSumsWanted.lean and expose the existing type III even-index formula for opaque tests. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
