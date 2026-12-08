@@ -24,8 +24,9 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 /-!
 # Union bound for centered-binomial polynomial noise
 
-On a probability space, the integer coefficients of `k` polynomials with `n` coefficients
-each, all with law `centeredBinomial η`, reduce modulo `q` without wraparound when `2η < q`.
+On a probability space, the independent integer coefficients of `k` polynomials with `n`
+coefficients each, all with law `centeredBinomial η`, reduce modulo `q` without wraparound
+when `2η < q`.
 This module proves `centeredBinomial_polynomial_noise_tail`: for every real `t ≥ 0`, the
 probability that some centered coefficient strictly exceeds `t` in absolute value is at most
 `kn` times the single-coefficient tail, which is at most `2kn exp(-t²/η)`; almost surely, all
