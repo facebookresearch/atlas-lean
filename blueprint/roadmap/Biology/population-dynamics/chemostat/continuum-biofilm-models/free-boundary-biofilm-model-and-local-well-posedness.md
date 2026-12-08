@@ -60,10 +60,6 @@ $$T=\min\left\{T_0,\frac{b_x}{2M_B},\frac{b_c}{L_0M_A},\frac{b_J}{M_A}\right\}>0
 
 The positive substrate integral corresponds to `$-D_j S_j''=r_{S,j}$`, no flux at zero and Dirichlet data at the moving surface. The solution also satisfies `$\partial_a c(a,t)=J(a,t)$` and `$\partial_t c(a,t)=\int_0^a A_F(\alpha,t)\,d\alpha$`, with derivatives taken within `$[0,L_0]$` and `$[0,T]$`, respectively, including endpoints. Any other admissible field satisfying the same integral equations and integrand continuity requirements equals this solution on `$[0,L_0]\times[0,T]$`. Extensions outside that rectangle are not compared.
 
-## Expansion
-
-Along characteristics the transport equations become ordinary differential equations in $t$ for each $z_0$, and without detachment the free boundary is simply $L(t) = c(L_0, t)$, which removes the moving domain. The quasi-steady substrate equations are converted to integral equations on the fixed interval. Detachment $\sigma_d = \delta L^2$ and parabolic substrates are used in the source's simulations but are not covered by Theorem 1. The full system then becomes a fixed-point problem $\mathcal{A}(c, \partial_{z_0} c, x, s) = (c, \partial_{z_0} c, x, s)$ on a closed ball of continuous functions around the initial data, and in the weighted sup-norm $\max e^{-\alpha t} |\cdot|$ with $\alpha$ large the Lipschitz hypotheses make $\mathcal{A}$ a contraction; the small time $T$ keeps iterates in the ball. The application in the paper models plasmid conjugation regulated by local recipient density and promoted by trace metals, and shows numerically that contaminants favour plasmid persistence.
-
 ## Sources
 
-- J. Vincent, A. Tenore, M. R. Mattei, L. Frunzo, "Modelling plasmid-mediated horizontal gene transfer in biofilms", Bulletin of Mathematical Biology 86 (2024) 63, Equations (1)–(3), (23), (27)–(29), Theorem 1, <https://doi.org/10.1007/s11538-024-01289-x> (PMC11561024).
+- J. Vincent, A. Tenore, M. R. Mattei, L. Frunzo, "Modelling plasmid-mediated horizontal gene transfer in biofilms", Bulletin of Mathematical Biology 86 (2024) 63, Equations (1)–(3), (23), (27)–(29), Theorem 1 and Appendix A, <https://doi.org/10.1007/s11538-024-01289-x> (PMC11561024).
