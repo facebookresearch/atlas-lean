@@ -16,11 +16,13 @@ $$
 
 Unlike the order statistics of i.i.d. samples, the entries of $(S_0, \dots, S_n)$ are strongly correlated, producing dense clustering of near-extrema around $M_{1,n}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partial sums of a random walk](../../drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Partial sums of a random walk](../../drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)
 
