@@ -18,11 +18,15 @@ namespace WantedExt.Biology.MorphogenPositionalErrorWanted
 
 open MathlibExt.Biology.Dynamics.MorphogenGradient
 
-/-- Linearized positional error for shot-noise concentration variance `α * c(x)`. -/
+/-- The linearized positional error `√(α c(x)) / |c'(x)|` at readout position `x` of the
+steady-state morphogen profile `c = profile D k j` (diffusion coefficient `D`, degradation rate `k`,
+source flux `j`), for shot-noise concentration variance `α * c(x)`; `c'(x)` is the derivative of `c`
+at `x`, and a zero derivative gives `0` (`t / 0 = 0`). -/
 noncomputable def positionalError (D k j α x : ℝ) : ℝ :=
   Real.sqrt (α * profile D k j x) / |deriv (profile D k j) x|
 
-/-- Express positional error using the established slope of the exponential profile. -/
+/-- For all real `D`, `k`, `j`, `α` and `x`, the positional error `positionalError D k j α x`
+equals `√(α c(x)) / |-c(x) / λ|`, where `c = profile D k j` and `λ = decayLength D k`. -/
 theorem positionalError_eq_slope (D k j α x : ℝ) :
     positionalError D k j α x =
       Real.sqrt (α * profile D k j x) / |-profile D k j x / decayLength D k| := by
