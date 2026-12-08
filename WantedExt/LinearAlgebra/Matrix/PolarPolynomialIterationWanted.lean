@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Matrix.Normed
 public import MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIteration
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIterationTendstoPolarNewtonSchulzIterateOfCompactSvd
+public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIterationOddPolarPolynomialEvalIterateError
 
 /-!
 # Singular-value calculus and convergence of odd polar iterations
@@ -68,18 +69,6 @@ public theorem_wanted oddPolarPolynomialEval_worst_case (q : Polynomial ℝ)
         X = U * diagonal s * Vᵀ ∧ ∀ i, s i ∈ Icc l u}
     ∃ e : ℝ, IsGreatest ((fun X => ‖X.polarFactor - oddPolarPolynomialEval q X‖) '' admissible) e ∧
       IsGreatest ((fun x => |1 - oddPolarScalarEval q x|) '' Icc l u) e
-
-open scoped Matrix.Norms.L2Operator in
-/-- On a positive-rank compact SVD, the spectral error after finitely many odd steps is the
-largest of the scalar errors. The diagonal iterate itself is given by
-`oddPolarPolynomialEval_iterate_factorization`, which also applies to signed diagonal data. -/
-public theorem_wanted oddPolarPolynomialEval_iterate_error (q : Polynomial ℝ) (k : ℕ)
-    (X : Matrix (Fin m) (Fin n) ℝ) (U : Matrix (Fin m) (Fin r) ℝ)
-    (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
-    (hX : X = U * diagonal s * Vᵀ) (hs : ∀ i, 0 < s i) (hr : 0 < r) :
-    let Y := (oddPolarPolynomialEval q)^[k] X
-    let sₖ := fun i => (oddPolarScalarEval q)^[k] (s i)
-    IsGreatest (range fun i => |1 - sₖ i|) ‖X.polarFactor - Y‖
 
 /-- With $p(x)=(15x-10x^3+3x^5)/8$, iterating the classical quintic on a compact SVD with
 positive singular values in $(0,1]$ converges to the canonical polar factor. See *The Polar
