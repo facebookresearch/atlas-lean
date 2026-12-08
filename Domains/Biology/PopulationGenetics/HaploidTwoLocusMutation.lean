@@ -12,6 +12,7 @@ public import MathlibExt.GameTheory.CoordinationReplicator
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Domains.Biology.PopulationGenetics.DiploidSelection
+import MathlibExt.Analysis.SpecialFunctions.SoftmaxLimits
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -34,8 +35,8 @@ Without mutation this is the discrete replicator dynamics of the coordination ga
 (`MathlibExt.GameTheory.CoordinationReplicator.replicatorMap`), whose mean fitness `xᵀ W y`
 increases. With mutation the mean fitness can decrease, but for `0 ≤ τ ≤ 1/n` the potential
 `P(x, y) = (xᵀ W y)^(1 - nτ) ∏ᵢ xᵢ^τ ∏ⱼ yⱼ^τ` strictly increases away from fixed points and every
-orbit approaches the fixed points; for `0 < τ < 1/n` the fixed points are the solutions of explicit
-equations (`potential_mutationMap`, after Mehta, Panageas, Piliouras, Tetali and Vazirani).
+orbit approaches the fixed points, which are the solutions of explicit equations
+(`potential_mutationMap`, after Mehta, Panageas, Piliouras, Tetali and Vazirani).
 
 ## Main definitions
 
@@ -45,14 +46,15 @@ equations (`potential_mutationMap`, after Mehta, Panageas, Piliouras, Tetali and
 ## Main results
 
 * `potential_mutationMap`: invariance of the simplices, strict increase of `P`, convergence to the
-  fixed points, the equilibrium equations for `0 < τ < 1/n`, and the increase of the mean fitness
-  or of the product of the allele frequencies at each step.
+  fixed points, the equilibrium equations (on the whole range of `τ`, and in the source's form for
+  `0 < τ < 1/n`), and the increase of the mean fitness or of the product of the allele frequencies
+  at each step.
 
 ## Implementation notes
 
 * At `τ = 0`, `P` is the mean fitness. The halves `(x/2, y/2)` form one vector of allele
   frequencies on `A ⊕ A`. With genotype fitness `W i j` between a first-locus allele `i` and a
-  second-locus allele `j`, and `0` between alleles of the same locus, main's diploid viability
+  second-locus allele `j`, and `0` between alleles of the same locus, the diploid viability
   selection `MathlibExt.Biology.PopulationGenetics.Selection.diploidSelect` maps it to the halves
   of the replicator step, with mean fitness `xᵀ W y / 2`. The strict Baum–Eagon inequality for
   diploid selection, `Selection.diploidMeanFitness_lt_diploidMeanFitness_diploidSelect`, then
@@ -65,8 +67,13 @@ equations (`potential_mutationMap`, after Mehta, Panageas, Piliouras, Tetali and
   power of `P` for rational `τ` instead.
 * Convergence is the source's argument: `P` increases along an orbit and is continuous on the
   compact simplices, so it takes one value at all cluster points, which are therefore fixed.
-* The equilibrium equations are read with `x/0` as `0`, but any solution has positive frequencies:
-  summing `pᵢ (1 - τ / pᵢ)` over the alleles counts those present.
+* With mutation probability `τ` to each other allele, selected frequencies `x̂` that sum to `1`
+  become `(1 - (n - 1)τ) x̂ᵢ + τ (1 - x̂ᵢ) = (1 - nτ) x̂ᵢ + τ`, the affine part of `mutationMap`.
+* The first form of the equilibrium equations is the fixed-point equation cleared of the
+  denominator `xᵀ W y`. At `τ = 0` it says that every allele present has the mean fitness, and at
+  `τ = 1/n` that the frequencies are uniform. The source's form is read with `x/0` as `0`, but for
+  `0 < τ < 1/n` any solution has positive frequencies: summing `pᵢ (1 - τ / pᵢ)` over the alleles
+  counts those present.
 
 ## References
 
@@ -98,15 +105,15 @@ the two loci, `mutationMap W τ z = (x', y')` with
 with `x/0` read as `0`. The quotients are one generation of selection in linkage equilibrium, the
 discrete replicator map `MathlibExt.GameTheory.CoordinationReplicator.replicatorMap W` of the
 coordination game `(W, W)`. When `0 ≤ τ ≤ 1/n`, the affine part is mutation of each allele to each
-other allele of its locus with probability `τ`: for selected frequencies `x̂` that sum to `1`,
-`(1 - (n - 1)τ) x̂ᵢ + τ (1 - x̂ᵢ) = (1 - nτ) x̂ᵢ + τ`.
+other allele of its locus with probability `τ`.
 
 Source: introduced here, for the dynamics with mutation, equation (2) of §3.1, of R. Mehta,
 I. Panageas, G. Piliouras, P. Tetali and V. V. Vazirani, *Mutation, sexual reproduction and
 survival in dynamic environments*, 8th Innovations in Theoretical Computer Science Conference
 (ITCS 2017), LIPIcs 67 (2017), 16:1–16:29 (the version read), derived there in Appendix C.8 from
 mutation to each other allele with probability `τ`, which is stated there for a positive fitness
-matrix and `0 ≤ τ ≤ 1/n`. -/
+matrix (§3.1), with `τ > 0` in §3.1, `τ ≤ 1/n` in Appendix C.8 and the feasible values
+`0 ≤ τ ≤ 1/n` in §7. -/
 noncomputable def mutationMap (W : Matrix A A ℝ) (τ : ℝ) (z : (A → ℝ) × (A → ℝ)) :
     (A → ℝ) × (A → ℝ) :=
   (fun i => (1 - (Fintype.card A : ℝ) * τ) * (replicatorMap W z).1 i + τ,
@@ -115,8 +122,9 @@ noncomputable def mutationMap (W : Matrix A A ℝ) (τ : ℝ) (z : (A → ℝ) �
 /-- **Potential of two-locus selection with uniform mutation.** For an `A × A` matrix `W`, with
 `n` the number of elements of `A`, a real number `τ` and a pair `z = (x, y)` of vectors,
 `potential W τ z = (xᵀ W y)^(1 - nτ) · ∏ᵢ xᵢ^τ · ∏ⱼ yⱼ^τ`, with real powers: for a positive base
-`a`, `a^b = exp (b log a)`; `a^0 = 1` for every `a`, and `0^b = 0` for `b ≠ 0`. On pairs of
-allele-frequency vectors with positive mean fitness every base is nonnegative.
+`a`, `a^b = exp (b log a)`; `a^0 = 1` for every `a`, and `0^b = 0` for `b ≠ 0`. Every base is
+nonnegative wherever the potential is used: on pairs of allele-frequency vectors with positive mean
+fitness.
 
 Source: introduced here, for the potential function of Theorem 20 of R. Mehta, I. Panageas,
 G. Piliouras, P. Tetali and V. V. Vazirani, *Mutation, sexual reproduction and survival in dynamic
@@ -132,24 +140,13 @@ section Basics
 
 variable {W : Matrix A A ℝ} {τ : ℝ} {z : (A → ℝ) × (A → ℝ)}
 
-private lemma mulVec_pos' (hW : ∀ i j, 0 < W i j) {y : A → ℝ} (hy0 : ∀ j, 0 ≤ y j)
-    (hy1 : ∑ j, y j = 1) (i : A) : 0 < (W *ᵥ y) i := by
-  obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hy1.trans_ne one_ne_zero)
-  exact Finset.sum_pos' (fun k _ => mul_nonneg (hW i k).le (hy0 k))
-    ⟨j, mem_univ j, mul_pos (hW i j) ((hy0 j).lt_of_ne' hj)⟩
-
-private lemma vecMul_pos' (hW : ∀ i j, 0 < W i j) {x : A → ℝ} (hx0 : ∀ i, 0 ≤ x i)
-    (hx1 : ∑ i, x i = 1) (j : A) : 0 < (x ᵥ* W) j := by
-  obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hx1.trans_ne one_ne_zero)
-  exact Finset.sum_pos' (fun k _ => mul_nonneg (hx0 k) (hW k j).le)
-    ⟨i, mem_univ i, mul_pos ((hx0 i).lt_of_ne' hi) (hW i j)⟩
-
-private lemma payoff_pos' (hW : ∀ i j, 0 < W i j)
-    (hz : z ∈ Set.range (profileVec (M := A) (N := A))) : 0 < payoff W z := by
-  obtain ⟨hx0, hx1, hy0, hy1⟩ := mem_range_profileVec_iff.1 hz
-  obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hx1.trans_ne one_ne_zero)
-  exact Finset.sum_pos' (fun k _ => mul_nonneg (hx0 k) (mulVec_pos' hW hy0 hy1 k).le)
-    ⟨i, mem_univ i, mul_pos ((hx0 i).lt_of_ne' hi) (mulVec_pos' hW hy0 hy1 i)⟩
+-- On the simplices the mean fitness and the fitness vectors are positive: CoordinationReplicator's
+-- `payoff_profileVec_pos`, `mulVec_weights_pos` and `vecMul_weights_pos`, unpacked.
+private lemma pos_of_mem (hW : ∀ i j, 0 < W i j)
+    (hz : z ∈ Set.range (profileVec (M := A) (N := A))) :
+    0 < payoff W z ∧ (∀ i, 0 < (W *ᵥ z.2) i) ∧ ∀ j, 0 < (z.1 ᵥ* W) j := by
+  obtain ⟨w, rfl⟩ := hz
+  exact ⟨payoff_profileVec_pos hW w, mulVec_weights_pos hW w.2, vecMul_weights_pos hW w.1⟩
 
 private lemma replicator_mem (hW : ∀ i j, 0 < W i j)
     (hz : z ∈ Set.range (profileVec (M := A) (N := A))) :
@@ -270,7 +267,7 @@ private lemma payoff_lt_payoff_replicatorMap (hW : ∀ i j, 0 < W i j)
     (hz : z ∈ Set.range (profileVec (M := A) (N := A))) (hne : replicatorMap W z ≠ z) :
     payoff W z < payoff W (replicatorMap W z) := by
   obtain ⟨hx0, hx1, hy0, hy1⟩ := mem_range_profileVec_iff.1 hz
-  have hS := payoff_pos' hW hz
+  have hS := (pos_of_mem hW hz).1
   have hp0 : ∀ a, 0 ≤ embed z a := by
     rintro (i | j)
     · exact div_nonneg (hx0 i) zero_le_two
@@ -303,35 +300,13 @@ section Mutation
 variable {W : Matrix A A ℝ} {τ : ℝ} {z : (A → ℝ) × (A → ℝ)}
 
 -- Gibbs' inequality for positive vectors of equal total mass: `∑ aᵢ log (aᵢ / bᵢ) ≥ 0`, with
--- equality only for `a = b`.
+-- equality only for `a = b` (`Real.sum_mul_log_div_nonneg_eq_zero_iff`).
 private lemma relEntropy_nonneg_and_pos {a b : A → ℝ} (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     (hab : ∑ i, a i = ∑ i, b i) :
     0 ≤ ∑ i, a i * Real.log (a i / b i) ∧ (a ≠ b → 0 < ∑ i, a i * Real.log (a i / b i)) := by
-  have hlog : ∀ i, Real.log (a i / b i) = -Real.log (b i / a i) := fun i => by
-    rw [← Real.log_inv, inv_div]
-  have hmul : ∀ i, a i * (b i / a i - 1) = b i - a i := fun i => by
-    field_simp [(ha i).ne']
-  have key : ∀ i, a i - b i ≤ a i * Real.log (a i / b i) := by
-    intro i
-    have h := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (div_pos (hb i) (ha i)))
-      (ha i).le
-    rw [hlog, mul_neg]
-    linarith [hmul i]
-  have hsum : ∑ i, (a i - b i) = 0 := by rw [sum_sub_distrib, hab, sub_self]
-  refine ⟨hsum.symm.le.trans (sum_le_sum fun i _ => key i), fun hne => ?_⟩
-  obtain ⟨k, hk⟩ : ∃ k, a k ≠ b k := by
-    by_contra h
-    push Not at h
-    exact hne (funext h)
-  have hk1 : b k / a k ≠ 1 := fun h1 => hk ((div_eq_one_iff_eq (ha k).ne').1 h1).symm
-  have hstrict : a k - b k < a k * Real.log (a k / b k) := by
-    have h := mul_lt_mul_of_pos_left
-      (Real.log_lt_sub_one_of_pos (div_pos (hb k) (ha k)) hk1) (ha k)
-    rw [hlog, mul_neg]
-    linarith [hmul k]
-  calc (0 : ℝ) = ∑ i, (a i - b i) := hsum.symm
-    _ < ∑ i, a i * Real.log (a i / b i) :=
-      sum_lt_sum (fun i _ => key i) ⟨k, mem_univ k, hstrict⟩
+  obtain ⟨h0, heq⟩ := Real.sum_mul_log_div_nonneg_eq_zero_iff a b (fun i => (ha i).le)
+    (fun i => (hb i).le) (fun i h => absurd h (hb i).ne') hab
+  exact ⟨h0, fun hne => h0.lt_of_ne fun h => hne (funext (heq.1 h.symm))⟩
 
 private lemma potential_pos (hS : 0 < payoff W z) (hx : ∀ i, 0 < z.1 i) (hy : ∀ j, 0 < z.2 j) :
     0 < potential W τ z :=
@@ -370,18 +345,18 @@ private lemma core (hW : ∀ i j, 0 < W i j) (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1 
           ∑ j, (mutationMap W τ z).2 j * Real.log ((mutationMap W τ z).2 j / z.2 j) ≤
         Real.log (potential W τ (mutationMap W τ z)) - Real.log (potential W τ z) := by
   obtain ⟨hx0, hx1, hy0, hy1⟩ := mem_range_profileVec_iff.1 hz
-  have hS := payoff_pos' hW hz
+  have hS := (pos_of_mem hW hz).1
   have hc : 0 ≤ 1 - (Fintype.card A : ℝ) * τ := by linarith [card_mul_le hz hτ1]
   have hz'K := mutationMap_mem hW hτ0 hτ1 hz
-  have hS' := payoff_pos' hW hz'K
+  have hS' := (pos_of_mem hW hz'K).1
   set S := payoff W z with hSdef
   set c := 1 - (Fintype.card A : ℝ) * τ with hcdef
   set z' := mutationMap W τ z with hz'def
   -- the selected frequencies
   set r : A → ℝ := fun i => z.1 i * (W *ᵥ z.2) i / S with hr
   set s : A → ℝ := fun j => z.2 j * (z.1 ᵥ* W) j / S with hs
-  have hr0 : ∀ i, 0 < r i := fun i => div_pos (mul_pos (hx i) (mulVec_pos' hW hy0 hy1 i)) hS
-  have hs0 : ∀ j, 0 < s j := fun j => div_pos (mul_pos (hy j) (vecMul_pos' hW hx0 hx1 j)) hS
+  have hr0 : ∀ i, 0 < r i := fun i => div_pos (mul_pos (hx i) ((pos_of_mem hW hz).2.1 i)) hS
+  have hs0 : ∀ j, 0 < s j := fun j => div_pos (mul_pos (hy j) ((pos_of_mem hW hz).2.2 j)) hS
   have hx' : ∀ i, z'.1 i = c * r i + τ := fun i => rfl
   have hy' : ∀ j, z'.2 j = c * s j + τ := fun j => rfl
   have hpos_aux : ∀ t : ℝ, 0 < t → 0 < c * t + τ := by
@@ -485,11 +460,11 @@ private lemma potential_lt (hW : ∀ i j, 0 < W i j) (hτ0 : 0 ≤ τ)
       add_pos_of_nonneg_of_pos (mul_nonneg hc (hrep.1 i)) hτ
     have hy'0 : ∀ j, 0 < (mutationMap W τ z).2 j := fun j =>
       add_pos_of_nonneg_of_pos (mul_nonneg hc (hrep.2.2.1 j)) hτ
-    have hP' := potential_pos (τ := τ) (payoff_pos' hW hz'K) hx'0 hy'0
+    have hP' := potential_pos (τ := τ) ((pos_of_mem hW hz'K).1) hx'0 hy'0
     by_cases hint : (∀ i, 0 < z.1 i) ∧ ∀ j, 0 < z.2 j
     · obtain ⟨hx, hy⟩ := hint
       obtain ⟨-, -, hcore⟩ := core hW hτ0 hτ1 hz hx hy
-      have hP := potential_pos (τ := τ) (payoff_pos' hW hz) hx hy
+      have hP := potential_pos (τ := τ) ((pos_of_mem hW hz).1) hx hy
       obtain ⟨g1, g1'⟩ := relEntropy_nonneg_and_pos hx'0 hx (by rw [hx'1, hx1])
       obtain ⟨g2, g2'⟩ := relEntropy_nonneg_and_pos hy'0 hy (by rw [hy'1, hy1])
       have hKL : 0 < ∑ i, (mutationMap W τ z).1 i * Real.log ((mutationMap W τ z).1 i / z.1 i) +
@@ -533,32 +508,12 @@ private lemma continuous_potential (W : Matrix A A ℝ) (hτ0 : 0 ≤ τ)
 private lemma continuousOn_mutationMap (hW : ∀ i j, 0 < W i j) :
     ContinuousOn (mutationMap W τ) (Set.range (profileVec (M := A) (N := A))) := by
   have hrep : ContinuousOn (replicatorMap W) (Set.range (profileVec (M := A) (N := A))) :=
-    (contDiffOn_replicatorMap W).continuousOn.mono fun z hz => (payoff_pos' hW hz).ne'
+    (contDiffOn_replicatorMap W).continuousOn.mono fun z hz => ((pos_of_mem hW hz).1).ne'
   have hlin : Continuous fun r : (A → ℝ) × (A → ℝ) =>
       ((fun i => (1 - (Fintype.card A : ℝ) * τ) * r.1 i + τ),
         fun j => (1 - (Fintype.card A : ℝ) * τ) * r.2 j + τ) := by
     fun_prop
   exact hlin.comp_continuousOn hrep
-
-private lemma isCompact_simplexPair : IsCompact {z : (A → ℝ) × (A → ℝ) |
-    (∀ i, 0 ≤ z.1 i) ∧ ∑ i, z.1 i = 1 ∧ (∀ j, 0 ≤ z.2 j) ∧ ∑ j, z.2 j = 1} := by
-  have hbox : IsCompact ((Set.univ.pi fun _ : A => Set.Icc (0 : ℝ) 1) ×ˢ
-      (Set.univ.pi fun _ : A => Set.Icc (0 : ℝ) 1)) :=
-    (isCompact_univ_pi fun _ => isCompact_Icc).prod (isCompact_univ_pi fun _ => isCompact_Icc)
-  have hclosed : IsClosed {z : (A → ℝ) × (A → ℝ) |
-      (∀ i, 0 ≤ z.1 i) ∧ ∑ i, z.1 i = 1 ∧ (∀ j, 0 ≤ z.2 j) ∧ ∑ j, z.2 j = 1} := by
-    simp only [Set.ofPred_and, Set.ofPred_forall]
-    refine (isClosed_iInter fun i => isClosed_le continuous_const (by fun_prop)).inter
-      ((isClosed_eq (by fun_prop) continuous_const).inter
-        ((isClosed_iInter fun j => isClosed_le continuous_const (by fun_prop)).inter
-          (isClosed_eq (by fun_prop) continuous_const)))
-  refine hbox.of_isClosed_subset hclosed fun z hz => ?_
-  obtain ⟨hx0, hx1, hy0, hy1⟩ := hz
-  refine ⟨fun i _ => ⟨hx0 i, ?_⟩, fun j _ => ⟨hy0 j, ?_⟩⟩
-  · rw [← hx1]
-    exact single_le_sum (fun k _ => hx0 k) (mem_univ i)
-  · rw [← hy1]
-    exact single_le_sum (fun k _ => hy0 k) (mem_univ j)
 
 -- Every orbit has a cluster point, every cluster point is a fixed point, and the orbit
 -- approaches the set of fixed points.
@@ -582,11 +537,7 @@ private lemma convergence (hW : ∀ i j, 0 < W i j) (hτ0 : 0 ≤ τ)
     | succ t ih => rw [hsucc]; exact mutationMap_mem hW hτ0 hτ1 ih
   have hPc := continuous_potential W hτ0 hc
   have hfc : ContinuousOn f K := continuousOn_mutationMap hW
-  have hKc : IsCompact K := by
-    rw [hKdef, show Set.range (profileVec (M := A) (N := A)) = {z : (A → ℝ) × (A → ℝ) |
-        (∀ i, 0 ≤ z.1 i) ∧ ∑ i, z.1 i = 1 ∧ (∀ j, 0 ≤ z.2 j) ∧ ∑ j, z.2 j = 1} from
-      Set.ext fun z => mem_range_profileVec_iff]
-    exact isCompact_simplexPair
+  have hKc : IsCompact K := isCompact_range (by unfold profileVec; fun_prop)
   have hle : ∀ w ∈ K, potential W τ w ≤ potential W τ (f w) := by
     intro w hw
     by_cases h : f w = w
@@ -730,7 +681,7 @@ private lemma mutationMap_eq_self_iff (hW : ∀ i j, 0 < W i j) (hτ0 : 0 < τ)
         payoff W z / (1 - (Fintype.card A : ℝ) * τ)) ∧
       ∀ j, (z.1 ᵥ* W) j / (1 - τ / z.2 j) = payoff W z / (1 - (Fintype.card A : ℝ) * τ) := by
   obtain ⟨hx0, hx1, hy0, hy1⟩ := mem_range_profileVec_iff.1 hz
-  have hS := payoff_pos' hW hz
+  have hS := (pos_of_mem hW hz).1
   have hn : (0 : ℝ) < Fintype.card A := by
     obtain ⟨i, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hx1.trans_ne one_ne_zero)
     exact_mod_cast Fintype.card_pos_iff.2 ⟨i⟩
@@ -742,8 +693,27 @@ private lemma mutationMap_eq_self_iff (hW : ∀ i j, 0 < W i j) (hτ0 : 0 < τ)
     rw [payoff_eq_vecMul_dotProduct, dotProduct_comm]
     rfl
   rw [Prod.ext_iff]
-  exact Iff.and (fixed_iff_aux hx0 hx1 (mulVec_pos' hW hy0 hy1) hpa hS hτ0 rfl hc0)
-    (fixed_iff_aux hy0 hy1 (vecMul_pos' hW hx0 hx1) hqa hS hτ0 rfl hc0)
+  exact Iff.and (fixed_iff_aux hx0 hx1 ((pos_of_mem hW hz).2.1) hpa hS hτ0 rfl hc0)
+    (fixed_iff_aux hy0 hy1 ((pos_of_mem hW hz).2.2) hqa hS hτ0 rfl hc0)
+
+-- The fixed points on the simplices, for any `τ`: the fixed-point equations cleared of the
+-- denominator `xᵀ W y`.
+private lemma mutationMap_eq_self_iff_mul (hW : ∀ i j, 0 < W i j)
+    (hz : z ∈ Set.range (profileVec (M := A) (N := A))) :
+    mutationMap W τ z = z ↔
+      (∀ i, (1 - (Fintype.card A : ℝ) * τ) * z.1 i * (W *ᵥ z.2) i = payoff W z * (z.1 i - τ)) ∧
+      ∀ j, (1 - (Fintype.card A : ℝ) * τ) * z.2 j * (z.1 ᵥ* W) j = payoff W z * (z.2 j - τ) := by
+  have hS := (pos_of_mem hW hz).1
+  have key : ∀ x v : ℝ, (1 - (Fintype.card A : ℝ) * τ) * (x * v / payoff W z) + τ = x ↔
+      (1 - (Fintype.card A : ℝ) * τ) * x * v = payoff W z * (x - τ) := by
+    intro x v
+    have e : (1 - (Fintype.card A : ℝ) * τ) * (x * v / payoff W z) + τ - x =
+        ((1 - (Fintype.card A : ℝ) * τ) * x * v - payoff W z * (x - τ)) / payoff W z := by
+      field_simp
+      ring
+    rw [← sub_eq_zero, e, div_eq_zero_iff, sub_eq_zero, or_iff_left hS.ne']
+  rw [Prod.ext_iff, funext_iff, funext_iff]
+  exact Iff.and (forall_congr' fun i => key _ _) (forall_congr' fun j => key _ _)
 
 -- Along every step from a non-fixed point, the mean fitness or the product of the allele
 -- frequencies strictly increases.
@@ -770,9 +740,9 @@ private lemma payoff_lt_or_prod_lt (hW : ∀ i j, 0 < W i j) (hτ0 : 0 ≤ τ)
   obtain ⟨hx'0, -, hy'0, -⟩ := mem_range_profileVec_iff.1 hz'K
   have hprod' : 0 ≤ (∏ i, (mutationMap W τ z).1 i) * ∏ j, (mutationMap W τ z).2 j :=
     mul_nonneg (prod_nonneg fun i _ => hx'0 i) (prod_nonneg fun j _ => hy'0 j)
-  have := mul_le_mul (Real.rpow_le_rpow (payoff_pos' hW hz'K).le h1 hc)
+  have := mul_le_mul (Real.rpow_le_rpow ((pos_of_mem hW hz'K).1).le h1 hc)
     (Real.rpow_le_rpow hprod' h2 hτ0) (Real.rpow_nonneg hprod' _)
-    (Real.rpow_nonneg (payoff_pos' hW hz).le _)
+    (Real.rpow_nonneg ((pos_of_mem hW hz).1).le _)
   linarith
 
 end Equilibria
@@ -790,21 +760,24 @@ generation of selection followed by uniform mutation (`mutationMap W τ`), and
 3. For every `z ∈ Δ`, the orbit `t ↦ fᵗ z` has a cluster point, every cluster point is a fixed
    point of `f` in `Δ`, and the distance from `fᵗ z` to the set of fixed points of `f` in `Δ`
    tends to `0`.
-4. If moreover `0 < τ < 1/n`, a point `z = (p, q) ∈ Δ` is a fixed point of `f` exactly when
-   `(W q)ᵢ / (1 - τ / pᵢ) = pᵀ W q / (1 - nτ)` for every `i` and
+4. A point `z = (p, q) ∈ Δ` is a fixed point of `f` exactly when
+   `(1 - nτ) pᵢ (W q)ᵢ = pᵀ W q (pᵢ - τ)` for every `i` and
+   `(1 - nτ) qⱼ (pᵀ W)ⱼ = pᵀ W q (qⱼ - τ)` for every `j`. If moreover `0 < τ < 1/n`, it is a fixed
+   point exactly when `(W q)ᵢ / (1 - τ / pᵢ) = pᵀ W q / (1 - nτ)` for every `i` and
    `(pᵀ W)ⱼ / (1 - τ / qⱼ) = pᵀ W q / (1 - nτ)` for every `j`, with `x/0` read as `0`.
 5. For every `z = (x, y) ∈ Δ` with `f z ≠ z`, the mean fitness `xᵀ W y` or the product
    `∏ᵢ xᵢ ∏ⱼ yⱼ` of the allele frequencies strictly increases from `z` to `f z`.
 
-Source's version: the source states the characterization of the equilibria in item 4 for every
-`τ ≤ 1/n`.
+Source's version (Theorem 20): the source states the second characterization of the equilibria
+in item 4 for every `τ ≤ 1/n`.
 
 Source: R. Mehta, I. Panageas, G. Piliouras, P. Tetali and V. V. Vazirani, *Mutation, sexual
 reproduction and survival in dynamic environments*, 8th Innovations in Theoretical Computer
-Science Conference (ITCS 2017), LIPIcs 67 (2017), 16:1–16:29 (the version read): Theorem 20 and
-its proof in Appendix C.7 (items 2 to 4), Corollary 21 (item 5) and §3.1, where the dynamics is a
-map of `Δ` to itself (item 1); arXiv:1511.01409v3 numbers the theorem and the corollary 7.2 and
-7.3. -/
+Science Conference (ITCS 2017), LIPIcs 67 (2017), 16:1–16:29 (the version read): Theorem 20
+(items 2 and 3, and item 4's second characterization) and its proof in Appendix C.7 (items 2
+and 3), Corollary 21 (item 5) and §3.1, where the dynamics is a map of `Δ` to itself (item 1);
+item 4's first characterization is derived here. arXiv:1511.01409v3 numbers the theorem and the
+corollary 7.2 and 7.3. -/
 theorem potential_mutationMap {W : Matrix A A ℝ} (hW : ∀ i j, 0 < W i j) {τ : ℝ}
     (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1 / Fintype.card A) :
     (∀ z ∈ Set.range (profileVec (M := A) (N := A)),
@@ -817,6 +790,12 @@ theorem potential_mutationMap {W : Matrix A A ℝ} (hW : ∀ i j, 0 < W i j) {τ
         w ∈ Set.range profileVec ∧ mutationMap W τ w = w) ∧
       Tendsto (fun t => Metric.infDist ((mutationMap W τ)^[t] z)
         {w | w ∈ Set.range profileVec ∧ mutationMap W τ w = w}) atTop (𝓝 0)) ∧
+    (∀ z ∈ Set.range (profileVec (M := A) (N := A)),
+      (mutationMap W τ z = z ↔
+        (∀ i, (1 - (Fintype.card A : ℝ) * τ) * z.1 i * (W *ᵥ z.2) i =
+          payoff W z * (z.1 i - τ)) ∧
+        ∀ j, (1 - (Fintype.card A : ℝ) * τ) * z.2 j * (z.1 ᵥ* W) j =
+          payoff W z * (z.2 j - τ))) ∧
     (0 < τ → τ < 1 / Fintype.card A → ∀ z ∈ Set.range (profileVec (M := A) (N := A)),
       (mutationMap W τ z = z ↔
         (∀ i, (W *ᵥ z.2) i / (1 - τ / z.1 i) =
@@ -830,6 +809,7 @@ theorem potential_mutationMap {W : Matrix A A ℝ} (hW : ∀ i j, 0 < W i j) {τ
   ⟨fun _ hz => mutationMap_mem hW hτ0 hτ1 hz,
     fun _ hz hne => potential_lt hW hτ0 hτ1 hz hne,
     fun _ hz => convergence hW hτ0 hτ1 hz,
+    fun _ hz => mutationMap_eq_self_iff_mul hW hz,
     fun hτ hτ' _ hz => mutationMap_eq_self_iff hW hτ hτ' hz,
     fun _ hz hne => payoff_lt_or_prod_lt hW hτ0 hτ1 hz hne⟩
 
