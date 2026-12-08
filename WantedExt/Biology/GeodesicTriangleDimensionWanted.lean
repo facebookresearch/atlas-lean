@@ -41,8 +41,7 @@ noncomputable def bhvDist {ι : Type*} [Fintype ι] (R : ι → ι → Prop)
       (∀ i : Fin k, SameOrthant R (p i.castSucc) (p i.succ)) ∧
         L = ∑ i : Fin k, dist (p i.castSucc).val (p i.succ).val}
 
-/-- Closure under metric intervals. In a CAT(0) orthant space, the equality in this
-predicate says exactly that `z` lies on the unique geodesic from `x` to `y`. -/
+/-- Closure under metric intervals. -/
 def GeodesicallyConvex {X : Type*} (ρ : X → X → ℝ) (S : Set X) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, ∀ z, ρ x z + ρ z y = ρ x y → z ∈ S
 
@@ -69,7 +68,7 @@ def ContainsSimplex {ι : Type*} [Fintype ι] (R : ι → ι → Prop)
         convexHull ℝ (Set.range v) ⊆ Subtype.val '' S
 
 /-- Dimension at least `d`, measured by the affine dimension of an intersection with
-an orthant. For a geodesically convex set these intersections are Euclidean convex. -/
+an orthant. -/
 noncomputable def DimensionAtLeast {ι : Type*} [Fintype ι] (R : ι → ι → Prop)
     (S : Set (OrthantPoint ι R)) (d : ℕ) : Prop :=
   ∃ s : Finset ι, (s : Set ι).Pairwise R ∧
@@ -98,7 +97,7 @@ dimension at least `d`. Thus geodesic triangles have no uniform dimension bound.
 Ultrametric trees are represented modulo common additive distances by their clade
 lengths. Each orthant carries the right-angled Euclidean metric in these lengths;
 `bhvDist` is its intrinsic path metric. Dimension of a geodesically convex set is
-measured within orthants, using the affine spans of its Euclidean convex intersections.
+measured within orthants, using the affine spans of its intersections with orthants.
 
 Source: B. Lin, B. Sturmfels, X. Tang and R. Yoshida, "Convexity in Tree Spaces",
 Theorem 3.4 and Corollary 3.5, arXiv:1510.08797 (2015),
