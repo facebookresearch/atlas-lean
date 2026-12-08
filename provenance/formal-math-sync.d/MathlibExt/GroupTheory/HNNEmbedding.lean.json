@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/HNNEmbedding.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4359d9ca1fa1cd72ff8112f8879d810af6f0135a174c81a9546c63a7c079e4a0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "95e0e0d9d676dd30c21f4c7a9ce17d7551fd3e714b9230464e7dcdb82e47f8f5"}
+  ]
+}
