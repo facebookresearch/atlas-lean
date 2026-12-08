@@ -7,7 +7,7 @@ Methionine adenosyltransferase makes S-adenosylmethionine (SAM) from methionine 
 **Statement.** The reaction of methionine adenosyltransferase (EC 2.5.1.6) is ATP $+$ L-methionine $+$ $\mathrm{H_2O}$ $=$ phosphate $+$ diphosphate $+$ *S*-adenosyl-L-methionine.
 
 1. One ATP, one methionine and one water are used for each SAM.
-2. The products are phosphate, diphosphate and SAM; no ADP or AMP appears in the entry.
+2. The products are phosphate, diphosphate and SAM.
 
 The page does not cover regulation, the isoenzymes, or the uses of SAM.
 
