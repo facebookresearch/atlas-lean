@@ -218,9 +218,11 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
 
 ### Placing pages
 
-- **A page sits where `scripts/taxonomy.json` places it:** subject, field, an
-  optional subfield, then topic folders. A subject with fields holds only
-  field folders, regions only group subjects on the root page, and
+- **A page sits where `scripts/taxonomy.json` places it:** subject, field,
+  optional subfields, each of which may hold subfields of its own, then topic
+  folders; a placement names a field or a subfield at any depth. A subject
+  with fields holds only field folders, regions only group subjects on the
+  root page, and
   `not-yet-classified/` holds modules the taxonomy has not placed yet. The
   taxonomy is the one record of the hierarchy; the generator and the sync
   follow it. A topic folder, or a folder inside one, may be a card
@@ -367,7 +369,7 @@ pages a folder of its own, counting only pages that credit a declaration
 Autoform's index resolves. It moves each entry with `autoform move`, writes the
 new folder pages and their rows, lists the moved entries on the new page in
 the order FOLDER listed them, adds a row to the move ledger for every page and
-folder that moves, makes a folder nested in a field a subfield in
+folder that moves, makes a folder nested in a field or a subfield a subfield in
 `scripts/taxonomy.json` and moves the placements of the topics it takes there
 (it refuses a nest that would leave a page of a moved placement behind), then
 runs `card_moves.py check` and `autoform check`. `--base` (`origin/main` by
