@@ -25,7 +25,7 @@ Separate the orders $6$ and $4$ of the two given generators and the computation 
 
 ## Background
 
-- [Amalgams and actions on trees](../bass-serre-theory/amalgam-tree-characterization.md): the tree-action viewpoint on amalgams.
+- [Bass–Serre tree characterization of amalgamated free products](../bass-serre-theory/amalgam-tree-characterization.md): the tree-action viewpoint on amalgams.
 
 ## Sources
 
